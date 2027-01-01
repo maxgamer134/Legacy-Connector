@@ -416,6 +416,48 @@ class OreRegistrationQuestionsTest {
         assertEquals(List.of(FULL), asked(false, OneOfTwoRecipes.class, Recipe.class, Shaped.class));
     }
 
+    /** A dust of the mod's own stands in the dictionary only when there is no other: the next mod brings its own when this one leaves it out. */
+    static class Materials {
+        static final ItemStack DUST = new ItemStack();
+
+        static void unique() {
+            ItemStack other = null;
+            for (ItemStack s : OreDictionary.getOres("dustIron")) other = s;
+            if (other == null) OreDictionary.registerOre("dustIron", DUST);
+        }
+
+        static void secondName() {
+            for (ItemStack s : OreDictionary.getOres("ingotAluminum")) OreDictionary.registerOre("ingotAluminium", s);
+        }
+    }
+
+    @Test
+    void aNameForAThingOfItsOwnButNotASecondNameForAnothers() {
+        assertEquals(List.of(OLD, "registerOre", FULL, "registerOre"), asked(false, Materials.class));
+    }
+
+    /** A helper that tells whether a name is there serves the recipes too: an ore name that hangs on it does not take the full answer from them. */
+    static class NameIsThere {
+        static final ItemStack DUST = new ItemStack();
+
+        static boolean there(String name) {
+            return !OreDictionary.getOres(name).isEmpty();
+        }
+
+        static void names() {
+            if (!there("dustIron")) OreDictionary.registerOre("dustIron", DUST);
+        }
+
+        static void recipes() {
+            if (there("dustOsmium")) GameRegistry.addRecipe(new Recipe("dustOsmium"));
+        }
+    }
+
+    @Test
+    void aHelperOfTheRecipesKeepsTheFullAnswer() {
+        assertEquals(List.of(FULL, "registerOre"), asked(false, NameIsThere.class, Recipe.class));
+    }
+
     /** A jar too large to be followed to the end: every question keeps the answer of old, a recipe's too, and is counted. */
     @Test
     void givingUpIsTheSafeSide() {

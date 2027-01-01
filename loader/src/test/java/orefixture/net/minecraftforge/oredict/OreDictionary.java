@@ -16,4 +16,6 @@ public class OreDictionary {
     public static String[] getOreNames() {
         return new String[0];
     }
+
+    public static void registerOre(String name, orefixture.net.minecraft.item.ItemStack stack) {}
 }

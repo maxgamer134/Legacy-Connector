@@ -40,7 +40,8 @@ import org.objectweb.asm.tree.analysis.Value;
  * gone from every world that holds it.
  *
  * <p>Rule. A question to the dictionary whose answer decides whether blocks, items and fluids are registered is sent to the dictionary's
- * {@code mcc$old} methods, which leave out what modern mods' tags say while mods load. Every other question, a recipe's above all, keeps the full answer.</p>
+ * {@code mcc$old} methods, which leave out what modern mods' tags say while mods load. So is one that decides, in the same method, whether a thing of the mod's own gets an ore name.
+ * Every other question, a recipe's above all, keeps the full answer.</p>
  *
  * <p>Read backwards, through one jar: from each place that registers something, to the branches that decide whether it runs, and
  * from those to what the values they ask were made from, through variables, fields, collections, parameters and results. A question that is met on the way decides.
@@ -105,6 +106,27 @@ public final class OreRegistrationQuestions {
         void go(OreRegistrationQuestions all, Inside inside) {
             all.work(by.size());
             for (Node n : by) all.way(n, inside);
+        }
+    }
+
+    /** That something happens, not what it is made from. */
+    private abstract static class Decided extends Node {
+        abstract void find();
+    }
+
+    /** What a field holds. */
+    private static class Kept extends Node {}
+
+    private static final class Question extends Node {
+        final int number;
+
+        Question(int number) {
+            this.number = number;
+        }
+
+        @Override
+        void go(OreRegistrationQuestions all, Inside inside) {
+            all.found.set(number);
         }
     }
 
@@ -192,18 +214,22 @@ public final class OreRegistrationQuestions {
         /** What decides whether the instructions of a block run, once the method does. */
         Node decided(int block) {
             if (decided[block] != null) return decided[block];
-            return decided[block] = new Node() {
+            return decided[block] = new Decided() {
                 private boolean known;
 
                 @Override
-                void go(OreRegistrationQuestions all, Inside inside) {
-                    if (!known) {
-                        known = true;
-                        for (int b : flow.deciders(block)) {
-                            by.add(decided(b));
-                            by.addAll(branches.getOrDefault(b, Set.of()));
-                        }
+                void find() {
+                    if (known) return;
+                    known = true;
+                    for (int b : flow.deciders(block)) {
+                        by.add(decided(b));
+                        by.addAll(branches.getOrDefault(b, Set.of()));
                     }
+                }
+
+                @Override
+                void go(OreRegistrationQuestions all, Inside inside) {
+                    find();
                     super.go(all, inside);
                 }
             };
@@ -332,7 +358,7 @@ public final class OreRegistrationQuestions {
 
     /** A field of the jar: everything any method puts into it, whichever object it belongs to. */
     private Node fieldNode(String field) {
-        return fields.computeIfAbsent(field, k -> new Node() {
+        return fields.computeIfAbsent(field, k -> new Kept() {
             @Override
             void go(OreRegistrationQuestions all, Inside inside) {
                 for (Method m : users.getOrDefault(k, Set.of())) {
@@ -507,13 +533,42 @@ public final class OreRegistrationQuestions {
             Type[] types = Type.getArgumentTypes(call.desc);
             int top = f.getStackSize() - 1;
             if (!registers(call, f, top, types)) continue;
-            way(m.runs(i), null);
+            if (call.owner.equals(dictionary)) names(m, i, f.getStack(top));
+            else way(m.runs(i), null);
         }
+    }
+
+    /**
+     * A mod that finds a name taken may give up its own thing under it: the next mod, which gets the old answer, would find the name empty and bring one
+     * more. Only questions of the same method count. Helpers that tell whether a name is there also serve the recipes, which need the full answer.
+     */
+    private void names(Method m, int at, Val thing) {
+        // an answer given another name is no thing of the mod's own
+        if (!here(thing.of, false).isEmpty()) return;
+        for (Question q : here(Set.of(m.decided(m.flow.blockOf[at])), true)) found.set(q.number);
+    }
+
+    /** The questions these come from without leaving the method, through its branches too or through values only. */
+    private Set<Question> here(Set<Node> from, boolean branches) {
+        var open = new ArrayDeque<>(from);
+        Set<Node> seen = new HashSet<>();
+        Set<Question> out = new LinkedHashSet<>();
+        while (!open.isEmpty()) {
+            Node n = open.poll();
+            if (!seen.add(n) || n instanceof Kept || n instanceof Decided && !branches) continue;
+            work(1 + n.by.size());
+            if (n instanceof Question q) out.add(q);
+            if (n instanceof Decided d) d.find();
+            open.addAll(n.by);
+        }
+        return out;
     }
 
     /** Whether the call can be a registration, by its name and owner alone. */
     private boolean mayRegister(MethodInsnNode call) {
         if (call.owner.startsWith(prefix)) {
+            // what one mod leaves out of the dictionary the next one brings itself
+            if (call.owner.equals(dictionary)) return call.name.equals("registerOre");
             if (call.owner.endsWith("/fluids/FluidRegistry")) return call.name.equals("registerFluid");
             boolean game = call.owner.endsWith("/fml/common/registry/GameRegistry");
             if (game && (call.name.equals("registerBlock") || call.name.equals("registerItem"))) return true;
@@ -617,15 +672,6 @@ public final class OreRegistrationQuestions {
         }
     }
 
-    private Node question(int n) {
-        return new Node() {
-            @Override
-            void go(OreRegistrationQuestions all, Inside inside) {
-                found.set(n);
-            }
-        };
-    }
-
     private final class Values extends Interpreter<Val> {
         private final Method m;
 
@@ -707,7 +753,7 @@ public final class OreRegistrationQuestions {
             if (i.getOpcode() == Opcodes.MULTIANEWARRAY) return make(1, i, null);
             Type returns = Type.getReturnType(i instanceof MethodInsnNode c ? c.desc : ((InvokeDynamicInsnNode) i).desc);
             Integer question = asked.get(i);
-            if (question != null) m.made(i).by.add(question(question));
+            if (question != null) m.made(i).by.add(new Question(question));
             // what a method of the jar makes is added with its call
             else if (!(i instanceof MethodInsnNode c) || targets(c).isEmpty()) for (Val v : values) m.made(i).by.addAll(v.of);
             // gives back the thing it was called on
