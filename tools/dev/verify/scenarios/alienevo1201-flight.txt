@@ -19,16 +19,17 @@ cmd /time set noon
 cmd /superpower set alienevo_aliens:necrofriggian @s
 cmd /ability unlock @s alienevo_aliens:necrofriggian all
 wait 60
-js lcOut=[];lcOn=false; Java.type('net.neoforged.neoforge.common.NeoForge').EVENT_BUS.addListener(Java.type('net.neoforged.bus.api.EventPriority').LOWEST,false,Java.type('net.neoforged.neoforge.client.event.ClientTickEvent$Post').class,new (Java.type('java.util.function.Consumer'))({accept:function(e){if(!lcOn||mc.player===null||lcOut.length>=400)return;var p=mc.player,s=server.getPlayerList().getPlayers().get(0);lcOut.push({x:p.getX(),y:p.getY(),z:p.getZ(),sx:s.getX(),sy:s.getY(),sz:s.getZ(),sw:p.swinging?1:0,st:p.swingTime,aa:p.attackAnim,bob:p.bob,fly:p.getAbilities().flying?1:0,g:p.onGround()?1:0,vy:p.getDeltaMovement().y});}})); lcStart=function(){lcOut=[];lcOn=true;return 'sampling';}; lcF=function(v){return (Math.round(v*100)/100).toString();}; "sampler"
+js lcOut=[];lcOn=false; Java.type('net.neoforged.neoforge.common.NeoForge').EVENT_BUS.addListener(Java.type('net.neoforged.bus.api.EventPriority').LOWEST,false,Java.type('net.neoforged.neoforge.client.event.ClientTickEvent$Post').class,new (Java.type('java.util.function.Consumer'))({accept:function(e){if(!lcOn||mc.player===null||lcOut.length>=400)return;var p=mc.player,s=server.getPlayerList().getPlayers().get(0);lcOut.push({x:p.getX(),y:p.getY(),z:p.getZ(),sx:s.getX(),sy:s.getY(),sz:s.getZ(),sw:p.swinging?1:0,st:p.swingTime,aa:p.attackAnim,bob:p.bob,fly:(p.getAbilities().flying||lcType(p)!=='NONE')?1:0,g:p.onGround()?1:0,vy:p.getDeltaMovement().y});}})); lcStart=function(){lcOut=[];lcOn=true;return 'sampling';}; lcF=function(v){return (Math.round(v*100)/100).toString();}; "sampler"
 js lcFly=function(l){var n=lcOut.length,fl=0,gr=0,back=0,max=0,sum=0,steps=[],jolt=0,last=null,ld=null;lcOut.forEach(function(r){fl+=r.fly;gr+=r.g;var d=Math.sqrt((r.x-r.sx)*(r.x-r.sx)+(r.y-r.sy)*(r.y-r.sy)+(r.z-r.sz)*(r.z-r.sz));if(d>max)max=d;sum+=d;if(last!==null){var dz=r.z-last.z,dy=r.y-last.y,v=Math.sqrt(dz*dz+dy*dy+(r.x-last.x)*(r.x-last.x));if(dz<-0.01||dy<-0.5)back++;if(ld!==null&&Math.abs(v-ld)>0.15)jolt++;ld=v;if(steps.length<40)steps.push(lcF(v));}last=r;});return 'FLY '+l+' ticks='+n+' flying='+fl+' onGround='+gr+' y='+lcF(lcOut[0].y)+'->'+lcF(lcOut[n-1].y)+' z='+lcF(lcOut[0].z)+'->'+lcF(lcOut[n-1].z)+' backwards='+back+' jolts='+jolt+' serverDistance mean='+lcF(sum/n)+' max='+lcF(max)+' steps='+steps.join(',');}; "ok"
-js lcStart()
-jump 2
-wait 3
-jump 2
-wait 2
-jump 30
-wait 20
+# Palladium's flight is its own flight handler, not the abilities' flying flag. The double jump is timed in game ticks: between two commands more than the
+# seven ticks a double jump allows can pass.
+js lcType=function(p){return String(p['palladium$getFlightHandler']().getFlightType().name());}; lcAvail=function(l){var R=Java.type('net.minecraft.core.registries.BuiltInRegistries'),h=R.ATTRIBUTE.getHolder(Java.type('net.minecraft.resources.ResourceLocation').parse('palladium:flight_speed')).get(),s=server.getPlayerList().getPlayers().get(0);return 'AVAIL '+l+' speed client='+mc.player.getAttributeValue(h)+' server='+s.getAttributeValue(h)+' type client='+lcType(mc.player)+' server='+lcType(s)+' mayfly='+mc.player.getAbilities().mayfly;}; "ok"
+js lcKeys=[]; Java.type('net.neoforged.neoforge.common.NeoForge').EVENT_BUS.addListener(Java.type('net.neoforged.bus.api.EventPriority').LOWEST,false,Java.type('net.neoforged.neoforge.client.event.ClientTickEvent$Pre').class,new (Java.type('java.util.function.Consumer'))({accept:function(e){if(lcKeys.length===0)return;mc.options.keyJump.setDown(lcKeys.shift());}})); lcTakeoff=function(){var k=[],add=function(n,v){for(var i=0;i<n;i++)k.push(v);};add(2,true);add(3,false);add(2,true);add(2,false);add(30,true);add(1,false);lcKeys=k;return 'keys';}; "keys"
+expect ^AVAIL ground .*speed client=(?!0\.0 )[0-9.]+ :: lcAvail('ground')
+js lcStart(); lcTakeoff()
+wait 60
 expect ^FLY takeoff .*flying=[1-9] :: lcFly('takeoff')
+expect ^AVAIL up  :: lcAvail('up')
 shot alienevo1201-flight-up
 js lcStart()
 wait 40

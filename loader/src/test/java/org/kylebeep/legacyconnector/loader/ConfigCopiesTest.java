@@ -28,7 +28,7 @@ class ConfigCopiesTest {
     }
 
     private void write(String file, String text) throws IOException {
-        Path p = game.resolve("config").resolve(file);
+        Path p = game.resolve("config").resolve(file).normalize();
         Files.createDirectories(p.getParent());
         Files.writeString(p, text);
     }

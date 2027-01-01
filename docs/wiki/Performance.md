@@ -486,3 +486,13 @@ Found but not changed: `VillageAdditions` (worldgen, owned elsewhere) calls `Chu
 Legacy mods' `Path.toRealPath` and `File.getCanonicalPath/File` calls go through `compat/jdk/FileCompat`, which remembers each answer for 10 s: Windows asks the file system once per folder, and ChromatiCraft's dungeon generator resolved its save folder for every chunk under its generation lock (an 18 s arrival stall in Alfheim).
 
 ChromatiCraft's End overhaul works out every tendril and island of the world seed the first time it decorates an End chunk (about 13-16 s under its generation lock), so the first End arrival of a session stalls for that long. That is the mod's own behaviour and the layer leaves it as it is.
+
+## SwiftBoot
+
+[SwiftBoot](https://github.com/Coldobird/swiftboot) 0.5.42 speeds the start up with a Java agent, caches under `.cache/swiftboot`, an early main
+menu and, on the next start with the same mods, no bytecode verification; it also switches ModernFix's dynamic resources on. Beside it the layer
+writes a cached jar again even while SwiftBoot holds the one of the last start open (Windows), lets it verify again after a legacy mod failed, and
+does not take a menu frame that SwiftBoot throws away for a broken legacy screen. If a legacy mod misbehaves with it, these settings narrow it
+down, each set by the player (the layer changes none): `showMenuEarly=false` and `skipRepeatedCodeChecks=false` in `config/swiftboot.properties`,
+and the Java argument `-Dswiftboot.eagerModels=true` to keep ModernFix's dynamic resources as you set them. Client scenarios `swiftboot-legacy`
+and `swiftboot-inplace` start one game folder four times with it.

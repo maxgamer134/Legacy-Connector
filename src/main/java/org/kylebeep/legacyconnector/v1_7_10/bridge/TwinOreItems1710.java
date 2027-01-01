@@ -61,6 +61,34 @@ public final class TwinOreItems1710 {
         return twin == null ? null : new net.minecraft.world.item.ItemStack(twin.builtInRegistryHolder(), stack.getCount(), stack.getComponentsPatch());
     }
 
+    /**
+     * The drops a legacy block named for the block at that place, with a variant's ore as the variant's item where the variant stands or stood until this
+     * tick. The list itself when nothing changes; a copy otherwise, the block may keep the one it answered.
+     */
+    public static ArrayList<legacyconnector.v1_7_10.net.minecraft.item.ItemStack> dropsAt(ArrayList<legacyconnector.v1_7_10.net.minecraft.item.ItemStack> drops,
+            legacyconnector.v1_7_10.net.minecraft.world.World world, int x, int y, int z) {
+        if (drops == null || TWINS.isEmpty() || world == null || !(world.mcc$liveLevel() instanceof net.minecraft.world.level.Level level) || level.isClientSide) {
+            return drops;
+        }
+        ArrayList<legacyconnector.v1_7_10.net.minecraft.item.ItemStack> out = null;
+        for (int i = 0; i < drops.size(); i++) {
+            var drop = drops.get(i);
+            var twin = drop == null || drop.getItem() == null ? null : twinStack(drop.mcc$modern());
+            if (twin == null || !standsAt(level, new net.minecraft.core.BlockPos(x, y, z), ((TwinOreItem1710) twin.getItem()).getBlock())) continue;
+            var legacy = legacyconnector.v1_7_10.net.minecraft.item.ItemStack.mcc$wrap(twin);
+            if (legacy == null || legacy.getItem() == null) continue;
+            if (out == null) out = new ArrayList<>(drops);
+            out.set(i, legacy);
+        }
+        return out != null ? out : drops;
+    }
+
+    private static boolean standsAt(net.minecraft.world.level.Level level, net.minecraft.core.BlockPos pos, net.minecraft.world.level.block.Block variant) {
+        if (level.getBlockState(pos).getBlock() == variant) return true;
+        var broken = BROKEN.get(new Broken(level, pos.asLong()));
+        return broken != null && broken.getKey() == level.getGameTime() && broken.getValue() == variant;
+    }
+
     public static synchronized void register() {
         for (Block block : BlockBridge.blocksWithDeepVariant()) {
             try {

@@ -620,7 +620,7 @@ This workflow and the client one build through `tools/dev/verify/ci_build.py`: a
 after a pause (at most 4 tries); a compile error, a missing artifact and everything the suite or scenario itself finds are never retried.
 
 - **Jars** come from Modrinth at run time, and from MCArchive (`b2.mcarchive.net`, its address names the SHA-256) when Modrinth does not have the file, else from CurseForge's
-  download server for the files that `tools/dev/verify/jars/curseforge.txt` names by number; no other host is accepted. Each is the exact file pinned in `tools/dev/verify/jars/<suite>.json` (project, version id, size, SHA-512). They are
+  download server for the files that `tools/dev/verify/jars/curseforge.txt` names by number, and from a GitHub release (`jars/github.txt`: repository, tag, asset) for a mod published nowhere else; no other host is accepted. Each is the exact file pinned in `tools/dev/verify/jars/<suite>.json` (project, version id, size, SHA-512). They are
   never cached, uploaded or committed. Jars without that source are listed under `missing`: the suite then runs without them, the report names them, and
   neither the baseline nor an owed check is applied (`NOT COMPARED`). A suite with less than half of its jars there has no manifest and cannot be named.
 - **A wrong name** (unknown, without a manifest, or with one that no longer fits) is left out, here and in the client workflow: the others run, and the job

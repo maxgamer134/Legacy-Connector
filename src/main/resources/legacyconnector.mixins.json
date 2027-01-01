@@ -128,6 +128,7 @@
     "SmallFireballPickableLegacy1201Mixin",
     "HangingEntityLoadLegacy1201Mixin",
     "CriterionLegacyReplacedTrigger1201Mixin",
+    "EarlyClientExtensions1201Mixin",
     "EnchantedItemTriggerLegacyReplacement1201Mixin",
     "InventoryChangeTriggerLegacyReplacement1201Mixin",
     "LivingEntityMobTypeLegacy1201Mixin",
@@ -1186,6 +1187,7 @@
     "FakePlayers1201Mixin",
     "BonemealEventAsksLater1201Mixin",
     "FluidHandlerItemTag1201Mixin",
+    "FluidTypeEarlyExtensions1201Mixin",
     "FluidHandlerItemTagSimple1201Mixin"
   ],
   "injectors": {

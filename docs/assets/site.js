@@ -248,9 +248,19 @@
   function versionsWithData() { var seen = {}; state.all.forEach(function (m) { seen[m.mc] = true; }); return seen; }
   function tabMods() { return state.all.filter(function (m) { return m.mc === state.tab; }); }
   // Runs come from different jar populations ("source": the maintainer's corpus, MCArchive, Modrinth in CI, none = local). They are never mixed:
-  // the page shows one source per Minecraft version (the one whose latest run has the most mods unless the reader picks another),
-  // so a small run of one source does not look like a collapse of a large run of another.
+  // the page shows one source per Minecraft version (the one with the newest run unless the reader picks another; 1.7.2 jars never lead the
+  // 1.7.10 page), so a small run of one source does not look like a collapse of a large run of another.
   function sourceOf(r) { return r.source || "local"; }
+  // Maintainer, 2027-01-01: the page shows the top downloads, not one computer's mods folder. Left out: every run over the ATM 9 pack, a local run of a
+  // version that has Modrinth runs, and the 1.20.1 mod results only those runs wrote (the last is of 2026-12-08, the first kept one of 2026-12-23).
+  function withoutLocalRuns(runs) {
+    var top = {};
+    runs.forEach(function (r) { if (r.source === "modrinth") top[r.mc] = true; });
+    return runs.filter(function (r) { return r.source !== "atm9" && !(sourceOf(r) === "local" && top[r.mc]); });
+  }
+  function withoutPackResults(mods) {
+    return mods.filter(function (m) { return !(m.mc === "1.20.1" && m.source === "probe" && (m.date || "") < "2026-12-09"); });
+  }
   function runsOfSource(mc, src) {
     return state.runs.filter(function (r) { return r.mc === mc && sourceOf(r) === src; })
       // newest first; on the same day and version the larger population leads
@@ -263,7 +273,7 @@
     state.runs.forEach(function (r) { if (r.mc === mc) seen[sourceOf(r)] = 1; });
     return Object.keys(seen).sort(function (a, b) {
       var ra = runsOfSource(mc, a)[0], rb = runsOfSource(mc, b)[0];
-      return jarsIn(rb.counts) - jarsIn(ra.counts) || (rb.date || "").localeCompare(ra.date || "") || (a < b ? -1 : 1);
+      return /-1\.7\.2$/.test(a) - /-1\.7\.2$/.test(b) || (rb.date || "").localeCompare(ra.date || "") || jarsIn(rb.counts) - jarsIn(ra.counts) || (a < b ? -1 : 1);
     });
   }
   function sourceFor(mc) {
@@ -1249,9 +1259,9 @@
   }
 
   function boot(res) {
-    state.all = merge(res[0].mods || [], res[1].reports || []);
+    state.all = merge(withoutPackResults(res[0].mods || []), res[1].reports || []);
     state.all.forEach(function (m) { m.nn = norm(m.name); m.low = m.name.toLowerCase(); });
-    state.runs = res[2].runs || [];
+    state.runs = withoutLocalRuns(res[2].runs || []);
     // 1.7.2 has no section of its own: its jars run on the 1.7.10 layer, so its probe runs show under 1.7.10 as a separate jar population
     state.runs.forEach(function (r) { if (r.mc === "1.7.2") { r.mc = "1.7.10"; r.source = (r.source || "local") + "-1.7.2"; } });
     state.res = (res[3] && res[3].runs) || {};
@@ -1267,6 +1277,6 @@
     renderRoute();
   }
 
-  if (window.LC_TEST) { window.LC_TEST.merge = merge; window.LC_TEST.state = state; } // tools/compat/test_site_merge.js
+  if (window.LC_TEST) { window.LC_TEST.merge = merge; window.LC_TEST.state = state; window.LC_TEST.sourcesOf = sourcesOf; window.LC_TEST.withoutLocalRuns = withoutLocalRuns; window.LC_TEST.withoutPackResults = withoutPackResults; } // tools/compat/test_site_merge.js
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
 })();

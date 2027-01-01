@@ -111,6 +111,7 @@ public final class ClientEvents1122 {
         });
         bus.addListener(ClientEvents1122::onStage);
         bus.addListener(ClientEvents1122::onHighlight);
+        bus.addListener(ClientEvents1122::onEntityHighlight);
         // after the legacy highlight event: a handler that drew its own outline has canceled it
         bus.addListener(ClientEvents1122::onSelectedBox);
         org.kylebeep.legacyconnector.v1_7_10.client.HostedOutline.register(org.kylebeep.legacyconnector.v1_12_2.adapter.Legacy1122BlockHostBase.class::isInstance);
@@ -643,9 +644,19 @@ public final class ClientEvents1122 {
     }
 
     private static void onHighlight(net.neoforged.neoforge.client.event.RenderHighlightEvent.Block e) {
+        if (postHighlight(e)) e.setCanceled(true);
+    }
+
+    /** Forge posted the event for an entity under the crosshair too; there is no outline to cancel then. */
+    private static void onEntityHighlight(net.neoforged.neoforge.client.event.RenderHighlightEvent.Entity e) {
+        if (!Minecraft.getInstance().options.hideGui) postHighlight(e);
+    }
+
+    /** True when a handler cancelled. */
+    private static boolean postHighlight(net.neoforged.neoforge.client.event.RenderHighlightEvent e) {
         Minecraft mc = Minecraft.getInstance();
-        if (!wants(DrawBlockHighlightEvent.class) || mc.player == null) return;
-        if (!(EntityBridge1122.wrap(mc.player) instanceof legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer player)) return;
+        if (!wants(DrawBlockHighlightEvent.class) || mc.player == null) return false;
+        if (!(EntityBridge1122.wrap(mc.player) instanceof legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer player)) return false;
         var legacy = new DrawBlockHighlightEvent(legacyconnector.v1_12_2.net.minecraft.client.Minecraft.mcc$get$renderGlobal(legacyMc()), player,
                 Minecraft1122.hit(e.getTarget()), 0, e.getDeltaTracker().getGameTimeDeltaPartialTick(false));
         // the pose is at the camera; 1.12 handlers draw relative to the player's feet (player.lastTickPosY + ..., drawSelectionBox's own offset) in a
@@ -665,7 +676,7 @@ public final class ClientEvents1122 {
         RenderContext.beginWorld(pose, e.getMultiBufferSource(), LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
         RenderContext.startHighlightEvent(); // 1.12 switched these off right before the outline
         try {
-            if (post(legacy, "block highlight")) e.setCanceled(true);
+            return post(legacy, "block highlight");
         } finally {
             RenderContext.end();
             pose.popPose();

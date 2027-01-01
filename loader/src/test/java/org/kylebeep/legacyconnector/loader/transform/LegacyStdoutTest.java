@@ -89,8 +89,42 @@ class LegacyStdoutTest {
 
         String out = console.toString(StandardCharsets.UTF_8);
         assertTrue(out.contains("[some.mod.Logger] an event of another logger"), out);
-        assertTrue(out.contains("[STDOUT] a raw print"), out);
+        assertTrue(out.contains("[STDOUT] [" + LegacyStdoutTest.class.getName() + ":appenderOnTheWrappedStreamKeepsEveryLogger:"), out);
+        assertTrue(out.contains("]: a raw print"), out);
         assertTrue(out.indexOf("an event of another logger") == out.lastIndexOf("an event of another logger"), out);
+    }
+
+    @Test
+    void aStackTraceNamesItsCatchAndAFloodIsCutShort() {
+        ByteArrayOutputStream console = new ByteArrayOutputStream();
+        PrintStream original = new PrintStream(console, true, StandardCharsets.UTF_8);
+        context = new LoggerContext("legacy-stdout-flood-test");
+        context.start();
+        Configuration config = context.getConfiguration();
+        Appender appender = OutputStreamAppender.newBuilder()
+                .setName("Memory")
+                .setTarget(original)
+                .setLayout(PatternLayout.newBuilder().withPattern("%m%n").withConfiguration(config).build())
+                .build();
+        appender.start();
+        config.addAppender(appender);
+        LoggerConfig root = config.getRootLogger();
+        for (String name : root.getAppenders().keySet()) root.removeAppender(name);
+        root.addAppender(appender, Level.INFO, null);
+        root.setLevel(Level.INFO);
+        context.updateLoggers();
+        PrintStream wrapped = LegacyStdout.wrap(original, context.getLogger("STDERR"), true);
+
+        new IllegalStateException("boom").printStackTrace(wrapped);
+        for (int i = 0; i < LegacyStdout.LIMIT + 20; i++) wrapped.println("spam " + i);
+
+        String out = console.toString(StandardCharsets.UTF_8);
+        String site = "[" + LegacyStdoutTest.class.getName() + ":aStackTraceNamesItsCatchAndAFloodIsCutShort:";
+        assertTrue(out.startsWith(site), out.substring(0, 200));
+        assertTrue(out.contains("]: java.lang.IllegalStateException: boom"), out.substring(0, 200));
+        assertTrue(out.contains("]: spam " + (LegacyStdout.LIMIT - 1)), "the last line inside the limit");
+        assertTrue(out.contains("the next ones are left out"), "the notice");
+        assertTrue(!out.contains("spam " + (LegacyStdout.LIMIT + 5)), "a line past the limit");
     }
 
     /**

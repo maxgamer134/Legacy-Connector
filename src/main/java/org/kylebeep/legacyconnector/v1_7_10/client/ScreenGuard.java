@@ -55,6 +55,7 @@ public final class ScreenGuard {
             org.kylebeep.legacyconnector.v1_6_4.bridge.SingleWorldUse.inGui(shown(screen), code);
             return true;
         } catch (RuntimeException | LinkageError e) {
+            if (e instanceof RuntimeException r && org.kylebeep.legacyconnector.compat.swiftboot.SwiftBootCompat.abortedFrame(r)) throw r;
             failures++;
             LOG.error("The legacy GUI {} failed and was closed", screen.getClass().getName(), e);
             if (screen instanceof Host host && host.mcc$hosted() != null) BROKEN.add(host.mcc$hosted().getClass().getName());

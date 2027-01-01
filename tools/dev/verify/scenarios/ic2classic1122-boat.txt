@@ -25,7 +25,7 @@ js ic.give('Rubber Boat')
 wait 10
 useitem
 wait 40
-expect ^placed drift=0\.[0-4] :: ic.boat('placed')
+expect ^placed drift=0\.[0-4]\d :: ic.boat('placed')
 shot ic2boat-placed
 js ic.srv(function(l,p){p.setItemInHand(ic.MAIN,ic.STACK.EMPTY);p.inventoryMenu.broadcastChanges();return 'empty hand';})
 wait 10
@@ -42,14 +42,14 @@ js ic.boat('driving3')
 walk forward 30
 js ic.boat('driving4')
 wait 60
-expect ^driven drift=0\.[0-4] :: ic.boat('driven')
+expect ^driven drift=0\.[0-4]\d :: ic.boat('driven')
 shot ic2boat-driven
 sneak 5
 wait 40
-expect ^left drift=0\.[0-4] .*vehicle=false$ :: ic.boat('left')
+expect ^left drift=0\.[0-4]\d .*vehicle=false$ :: ic.boat('left')
 js ic.me('left')
 wait 60
-expect ^rested drift=0\.[0-4] :: ic.boat('rested')
+expect ^rested drift=0\.[0-4]\d :: ic.boat('rested')
 js ic.aimboat()
 wait 5
 expect ^CROSSHAIR boat$ :: (function(){var h=mc.hitResult,r='CROSSHAIR '+(h!=null&&h.getEntity!==undefined&&ic.is(h.getEntity(),/Boat/)?'boat':String(h==null?'nothing':h.getType()));log.info('IC2 '+r+' distance to boat '+mc.player.distanceTo(ic.cl(/Boat/)).toFixed(2));return r;})()
@@ -71,7 +71,7 @@ js ic.give('Rubber Boat')
 wait 10
 useitem
 wait 40
-expect ^land drift=0\.[0-4] :: ic.boat('land')
+expect ^land drift=0\.[0-4]\d :: ic.boat('land')
 js ic.srv(function(l,p){var e=ic.sv(/Boat/);p.connection.teleport(e.getX()-3,151,e.getZ(),-90,0);return 'west of the boat';})
 wait 20
 walk forward 25
@@ -98,6 +98,18 @@ expect ^dynamite 1 :: ic.dyn()
 js ic.srv(function(l,p){var e=ic.d;p.getAbilities().flying=true;p.onUpdateAbilities();p.connection.teleport(e.getX(),152-1.62+0.2,e.getZ()-2,0,0);return 'level with the platform';})
 wait 20
 shot ic2-dynamite
+cmd /kill @e[type=!player]
+cmd /tick unfreeze
+cmd /tp @s 0.5 152 59.2 0 90
+cmd /fill 0 151 59 0 151 59 minecraft:smooth_stone
+wait 20
+js ic.give('Dynamite')
+wait 10
+useitem
+wait 30
+cmd /tick freeze
+wait 10
+expect ^dynamite 1 :: ic.dyn()
 cmd /kill @e[type=!player]
 cmd /tick unfreeze
 logabsent the renderer \S+ failed
