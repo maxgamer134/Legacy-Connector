@@ -1,0 +1,35 @@
+# An item of a 1.7.10 mod that only counts itself down when it is used in the air (Actually Additions' ball of fur): in creative 1.7.10's server gave the stack
+# its size back after the use (ItemInWorldManager.tryUseItem), so it is not used up; in survival it is.
+# judge: creative-use-1710: the balls of fur still in the first slot after the clicks.
+mods: 1.7.10 ActuallyAdditions-1.7.10-r21
+world: minecraft:flat
+failures: all
+cmd /gamerule doMobSpawning false
+cmd /time set noon
+cmd /fill -2 120 -6 10 120 8 minecraft:stone
+cmd /tp @s 1.5 121 3.5 180 -60
+cmd /gamemode creative @s
+wait 40
+slot 0
+js lcHand=Java.type('net.minecraft.world.InteractionHand').MAIN_HAND;lcBall=Java.type('de.ellpeck.actuallyadditions.mod.items.InitItems').itemHairyBall;lcS=function(f){var o='not run';server.executeBlocking(function(){try{o=String(f(server.getPlayerList().getPlayers().get(0)));}catch(e){o='error '+e;}});log.info('CREATIVE '+o);return o;};lcGive=function(n){return lcS(function(p){var v=p.getInventory();v.clearContent();v.selected=0;v.setItem(0,new (Java.type('legacyconnector.v1_7_10.net.minecraft.item.ItemStack'))(lcBall,n,0).mcc$modern());return 'GAVE '+v.getItem(0).getCount();});};lcHas=function(k){var s=lcS(function(p){var v=p.getInventory(),n=0;for(var i=1;i<36;i++)n+=v.getItem(i).getCount();return p.getMainHandItem().getCount()+' others '+(n>0);});return k+' server '+s+' client '+mc.player.getMainHandItem().getCount();};'ready'
+expect ^GAVE 1$ :: lcGive(1)
+wait 10
+js mc.gameMode.useItem(mc.player,lcHand); 'clicked'
+wait 20
+expect ^LAST server 1 others true client 1$ :: lcHas('LAST')
+expect ^GAVE 3$ :: lcGive(3)
+wait 10
+js mc.gameMode.useItem(mc.player,lcHand); 'clicked'
+wait 10
+js mc.gameMode.useItem(mc.player,lcHand); 'clicked'
+wait 20
+expect ^THREE server 3 others true client 3$ :: lcHas('THREE')
+shot creative-use-1710
+cmd /gamemode survival @s
+wait 10
+expect ^GAVE 3$ :: lcGive(3)
+wait 10
+js mc.gameMode.useItem(mc.player,lcHand); 'clicked'
+wait 20
+expect ^SURVIVAL server 2 others true client 2$ :: lcHas('SURVIVAL')
+logabsent NoSuchMethodError
