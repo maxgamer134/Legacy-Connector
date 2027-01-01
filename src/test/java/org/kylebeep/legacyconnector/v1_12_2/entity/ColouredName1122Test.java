@@ -125,7 +125,7 @@ class ColouredName1122Test {
         var level = BlocksLevel.of(Map.of()).withWorldData();
         var rat = HostedMob1122.in(Named.class, level);
         var team = new net.minecraft.world.scores.Scoreboard().addPlayerTeam("coloured"); // the level's own tells a server, which a unit test has not
-        var members = new java.util.HashMap<String, net.minecraft.world.scores.PlayerTeam>();
+        var members = new it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap<String, net.minecraft.world.scores.PlayerTeam>();
         org.kylebeep.legacyconnector.Allocated.set(level.getScoreboard(), net.minecraft.world.scores.Scoreboard.class, "teamsByPlayer", members);
         team.setPlayerPrefix(Component.literal("<"));
         team.setPlayerSuffix(Component.literal(">"));
