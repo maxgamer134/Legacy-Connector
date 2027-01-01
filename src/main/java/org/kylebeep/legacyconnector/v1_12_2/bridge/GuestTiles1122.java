@@ -210,6 +210,7 @@ public final class GuestTiles1122 {
     /** The block goes: its class spilled the contents. */
     public static void broken(Level level, net.minecraft.core.BlockPos pos, TileEntity tile) {
         if (tile instanceof IInventory inventory) InventoryHelper.dropInventoryItems(WorldBridge1122.wrap(level), BlockPos.mcc$of(pos), inventory);
+        if (level.getBlockEntity(pos) instanceof Legacy1122BlockEntity host) host.mcc$dropKept();
     }
 
     /** What a comparator reads, -1 for a block without a guest. */

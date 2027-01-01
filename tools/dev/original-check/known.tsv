@@ -51,10 +51,8 @@
 1.7.10	net.minecraft.nbt.NBTTagList.hashCode()	-0\.0	the modern tags have no negative zero (net.minecraft.nbt.FloatTag and DoubleTag keep one shared zero); no number changes
 1.7.10	net.minecraft.util.RegistryNamespaced.addObject(int,String,Object)	original IllegalArgumentException	the original refuses a second name for one value; ours does not mind
 1.7.10	net.minecraft.world.gen.NoiseGeneratorSimplex.<init>()	.	draws a random value of its own
-1.12.2	net.minecraft.block.Block.BLOCK_STATE_IDS	.	ours keeps the number of a state in a property of its own (meta), and lists properties in another order
 1.12.2	net.minecraft.block.Block.getActualState(IBlockState,IBlockAccess,BlockPos)	^\w+ minecraft:(nether_brick_fence|stained_glass_pane)\W	Forge changed it: fences and panes ask canBeConnectedTo
 1.12.2	net.minecraft.block.Block.getBlockFaceShape(IBlockAccess,IBlockState,BlockPos,EnumFacing)	throws: original (NullPointerException)	a shulker box asks its tile entity and a gate its state in the world
-1.12.2	net.minecraft.block.Block.getBlockState()	^\w+ minecraft:(brick_block|coal_block|cobblestone|diamond_block|emerald_block|end_bricks|end_stone|gold_block|iron_block|lapis_block|mossy_cobblestone|nether_wart_block|purpur_block)\W	ours keeps the number of a state in a property of its own (meta), and lists properties in another order
 1.12.2	net.minecraft.block.Block.getBoundingBox(IBlockState,IBlockAccess,BlockPos)	^\w+ minecraft:(nether_brick_fence)\W	Forge changed it: fences and panes ask canBeConnectedTo
 1.12.2	net.minecraft.block.Block.getCollisionBoundingBox(IBlockState,IBlockAccess,BlockPos)	^\w+ minecraft:(nether_brick_fence|stained_glass_pane)\W	Forge changed it: fences and panes ask canBeConnectedTo
 1.12.2	net.minecraft.block.Block.getItemDropped(IBlockState,Random,int)	^\w+ minecraft:(tallgrass)\W	tall grass draws the seeds with another random number
@@ -77,7 +75,6 @@
 1.12.2	net.minecraft.block.properties.PropertyEnum.hashCode()	.	the hash has the identity hash of an enum in it: another one in every run of the original too	240
 1.12.2	net.minecraft.block.state.IBlockProperties.getActualState(IBlockAccess,BlockPos)	.	Forge changed it: fences and panes ask canBeConnectedTo	2
 1.12.2	net.minecraft.block.state.IBlockProperties.getBlockFaceShape(IBlockAccess,BlockPos,EnumFacing)	throws: original (NullPointerException)	a shulker box asks its tile entity and a gate its state in the world
-1.12.2	net.minecraft.block.state.IBlockState.getProperties()	.	ours keeps the number of a state in a property of its own (meta), and lists properties in another order	26
 1.12.2	net.minecraft.block.state.IBlockState.getPropertyKeys()	.	ours keeps the number of a state in a property of its own (meta), and lists properties in another order	102
 1.12.2	net.minecraft.creativetab.CreativeTabs.CREATIVE_TAB_ARRAY	.	the array is reached through a method in ours
 1.12.2	net.minecraft.creativetab.CreativeTabs.displayAllRelevantItems(NonNullList)	.	every spawn egg is an item of its own in today's game	163
@@ -119,7 +116,6 @@
 1.12.2	net.minecraft.item.crafting.Ingredient.fromStacks(ItemStack[])	.	Forge changed it: empty stacks are left out	3
 1.12.2	net.minecraft.item.crafting.Ingredient.getMatchingStacks()	.	Forge changed it: empty stacks are left out	3
 1.12.2	net.minecraft.item.crafting.Ingredient.getValidItemStacksPacked()	.	Forge changed it: empty stacks are left out	2
-1.12.2	net.minecraft.nbt.NBTUtil.writeBlockState(NBTTagCompound,IBlockState)	.	the number of a state is written too: it is a property of its own (meta) in ours	13
 1.12.2	net.minecraft.potion.PotionEffect.hashCode()	.	the hash has the identity hash of the effect in it	240
 1.12.2	net.minecraft.potion.PotionEffect.writeCustomPotionEffectToNBT(NBTTagCompound)	.	Forge changed it: the curative items are written too	240
 1.12.2	net.minecraft.potion.PotionUtils.appendEffects(ItemStack,Collection)	.	Forge changed it: the curative items are written too	195

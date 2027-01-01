@@ -619,7 +619,8 @@ public final class Gap1201 {
             for (Path p : parents) addJars(p, jars);
         }
         jars.removeIf(j -> !isNativeJar(j));
-        return jars;
+        // a jar that only wraps its mod: the mod's classes are in the jar it carries
+        return org.kylebeep.legacyconnector.loader.CarriedMods.real(jars, Path.of("build", "carried-mods"));
     }
 
     private static void addJars(Path p, List<Path> jars) {

@@ -252,6 +252,7 @@ public final class GuestTiles1710 {
         } else if (tile instanceof BlockJukebox.TileEntityJukebox jukebox && jukebox.func_145856_a() != null) {
             Block.popResource(level, pos, ItemStack.mcc$toModern(jukebox.func_145856_a()));
         }
+        if (level.getBlockEntity(pos) instanceof LegacyBlockEntity host) host.mcc$dropKept();
     }
 
     /** What a comparator reads, -1 for what 1.7.10 did not ask the contents for. */
