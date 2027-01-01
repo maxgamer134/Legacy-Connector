@@ -1,0 +1,37 @@
+# LittleTiles (GTNH) 1.7.10: with a tool held at the pointer, a middle click on a block in an inventory makes that block the tool's. Its mixin at the head of
+# GuiContainer.mouseClicked cancels the click. Asked in the game's own inventory (place CoremodSitesClient.WINDOW_CLICK); a left click stays the game's.
+# judge: pick: the survival inventory, the chisel at the pointer over the gold block, nothing else moved; picked: the gold block still in its slot; swapped: the
+# gold block at the pointer, the chisel in the slot.
+mods: 1.7.10 littletiles-1.6.67
+mods: 1.7.10 modularui2-2.3.99
+mods: 1.7.10 gtnhlib-0.11.60
+mods: 1.7.10 +unimixins-all-1.7.10-0.3.1
+world: minecraft:flat
+failures: all
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set 6000
+cmd /gamemode survival @s
+cmd /clear @s
+wait 20
+js (function(){LCR=Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM;LCID=function(s){return s.isEmpty()?'nothing':String(LCR.getKey(s.getItem()));};LCP=function(){return server.getPlayerList().getPlayers().get(0);};LCT=function(){var w=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge').wrap(LCP());var s=w.inventory.getItemStack();if(s==null)return 'nothing held';var H=Java.type('com.creativemd.littletiles.common.utils.LittleToolHandler');return 'the tool has '+new H(s).getBlock().getUnlocalizedName();};var ids=[];LCR.keySet().forEach(function(k){if(String(k).match(/^littletiles:.*chisel/))ids.push(String(k));});LCC=ids[0];return LCC;})()
+js server.executeBlocking(function(){var p=LCP(),S=Java.type('net.minecraft.world.item.ItemStack'),R=Java.type('net.minecraft.resources.ResourceLocation');p.getInventory().setItem(0,new S(LCR.get(R.parse(LCC))));p.getInventory().setItem(1,new S(LCR.get(R.parse('minecraft:gold_block')),5));p.inventoryMenu.broadcastChanges();})
+wait 20
+expect ^place true$ :: (function(){var s=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesClient').WINDOW_CLICK;return 'place '+(s.active()&&s.failureCount()==0);})()
+js mc.executeBlocking(function(){mc.setScreen(new (Java.type('net.minecraft.client.gui.screens.inventory.InventoryScreen'))(mc.player));})
+wait 20
+js (function(){LCCLICK=function(n,b){mc.executeBlocking(function(){var s=mc.screen,t=mc.player.inventoryMenu.slots.get(n),x=s.getGuiLeft()+t.x+8,y=s.getGuiTop()+t.y+8;s.mouseMoved(x,y);s.mouseClicked(x,y,b);s.mouseReleased(x,y,b);});return 'clicked';};LCSEE=function(){return 'pointer '+LCID(mc.player.inventoryMenu.getCarried())+', slot '+LCID(mc.player.inventoryMenu.slots.get(37).getItem())+' '+mc.player.inventoryMenu.slots.get(37).getItem().getCount();};return 'ready';})()
+js LCCLICK(36,0)
+wait 20
+expect ^pointer littletiles:\S+, slot minecraft:gold_block 5$ :: LCSEE()
+expect ^the tool has (?!tile\.blockGold).*$ :: LCT()
+shot littletiles-pick1710-pick
+js LCCLICK(37,2)
+wait 20
+expect ^the tool has tile\.blockGold$ :: LCT()
+expect ^pointer littletiles:\S+, slot minecraft:gold_block 5$ :: LCSEE()
+shot littletiles-pick1710-picked
+js LCCLICK(37,0)
+wait 20
+expect ^pointer minecraft:gold_block, slot littletiles:\S+ 1$ :: LCSEE()
+shot littletiles-pick1710-swapped
