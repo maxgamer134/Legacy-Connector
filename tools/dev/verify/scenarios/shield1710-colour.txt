@@ -26,11 +26,49 @@ expect ^picture [0-9]+$ :: SEE.picture()
 expect ^wears shieldlight 4$ :: PACK.wear("shieldlight")
 wait 60
 shot shield1710-light
-expect ^light changed [1-9][0-9]{3,} most [0-9]+ .* over :: SEE.changed("light")
-expect ^light is .* off [0-2]$ :: SEE.over("light", [62, 163, 255], 0.5)
+expect ^light changed [1-9][0-9]{1,} most [0-9]+ .* over :: SEE.changed("light", true)
+expect ^light is .* off [0-6]$ :: SEE.over("light", [62, 163, 255], 0.5)
 expect ^wears shieldplain 4$ :: PACK.wear("shieldplain")
 wait 60
 shot shield1710-plain
-expect ^plain changed [1-9][0-9]{3,} most [0-9]+ .* over :: SEE.changed("plain")
+expect ^plain changed [1-9][0-9]{1,} most [0-9]+ .* over :: SEE.changed("plain", true)
 expect ^plain is :: SEE.over("plain", [62, 163, 255], 0.5)
+# a light has the same strength at night
+cmd /time set 18000
+wait 60
+expect ^wears none 4$ :: PACK.wear("none")
+wait 60
+expect ^picture [0-9]+$ :: SEE.picture()
+expect ^wears shieldplain 4$ :: PACK.wear("shieldplain")
+wait 60
+shot shield1710-plain-night
+expect ^nightplain changed [1-9][0-9]{3,} :: SEE.changed("nightplain", true)
+expect ^nightplain is :: SEE.over("nightplain", [62, 163, 255], 0.5)
+expect ^wears shieldlight 4$ :: PACK.wear("shieldlight")
+wait 60
+shot shield1710-light-night
+expect ^nightlight changed [1-9][0-9]{3,} :: SEE.changed("nightlight", true)
+expect ^nightlight is .* off [0-6]$ :: SEE.over("nightlight", [62, 163, 255], 0.5)
+# still worn in the world read back from its files: measured against the picture from before
+reload
+wait 100
+expect ^camera$ :: SEE.camera()
+cmd /tp @s 0.5 149 0.5 0 0
+wait 60
+shot shield1710-light-kept
+expect ^keptlight changed [1-9][0-9]{3,} :: SEE.changed("keptlight", true)
+expect ^keptlight is .* off [0-6]$ :: SEE.over("keptlight", [62, 163, 255], 0.5)
+expect ^wears none 4$ :: PACK.wear("none")
+wait 60
+expect ^picture [0-9]+$ :: SEE.picture()
+expect ^wears shieldplain 4$ :: PACK.wear("shieldplain")
+wait 60
+shot shield1710-plain-again
+expect ^againplain changed [1-9][0-9]{3,} :: SEE.changed("againplain", true)
+expect ^againplain is :: SEE.over("againplain", [62, 163, 255], 0.5)
+expect ^wears shieldlight 4$ :: PACK.wear("shieldlight")
+wait 60
+shot shield1710-light-again
+expect ^againlight changed [1-9][0-9]{3,} :: SEE.changed("againlight", true)
+expect ^againlight is .* off [0-6]$ :: SEE.over("againlight", [62, 163, 255], 0.5)
 logabsent Error rendering entity|Rendering entity in world

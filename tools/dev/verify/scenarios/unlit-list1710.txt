@@ -1,0 +1,134 @@
+# Display lists with GL lighting off, drawn turned by their caller (#151 is where it was seen: the glowing shields of hero packs at half their strength).
+# 1.7.10 gives such a list its full colour whichever way it is turned. Draconic Evolution's reactor stabiliser has both kinds in one model: the glowing parts are drawn with lighting off,
+# the rest with lighting on. Facing 2 is the model as it was made, facing 3 is turned upside down; from the other side it is the same picture, half a turn around its middle, so the
+# glowing parts must be as bright. The pictures without the glow are lit lists only: their number must be the same before and after a change that is about unlit lists.
+# Control: with the lights of an unlit list turned like those of a lit one the second is about 0.4 of the first.
+mods: 1.7.10 BrandonsCore-1.0.0.12
+mods: 1.7.10 Draconic-Evolution-1.7.10-1.0.2h
+failures: all
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/unlit-list1710.js").normalize().toAbsolutePath())); "loaded"
+wait 40
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /weather clear
+cmd /time set 6000
+cmd /fill -7 145 -7 7 145 7 minecraft:black_concrete
+cmd /fill -7 145 -7 7 163 -7 minecraft:black_concrete
+cmd /fill -7 145 7 7 163 7 minecraft:black_concrete
+cmd /fill -7 145 -7 -7 163 7 minecraft:black_concrete
+cmd /fill 7 145 -7 7 163 7 minecraft:black_concrete
+cmd /gamemode spectator @s
+js mc.options.hideGui = true; 'no hud'
+expect ^placed [a-z] :: LISTS.place()
+wait 60
+expect ^tile [A-Za-z]+$ :: LISTS.there()
+cmd /tp @s 0.5 148.88 -1.5 0 0
+js LISTS.set(2, 0)
+wait 30
+expect ^kept [^ ]+ picture -?[0-9]+$ :: LISTS.keep('daya2off')
+js LISTS.set(2, 1)
+wait 30
+expect ^kept [^ ]+ picture -?[0-9]+$ :: LISTS.keep('daya2on')
+shot lists-day-a2
+cmd /tp @s 0.5 148.88 2.5 180 0
+js LISTS.set(3, 0)
+wait 30
+expect ^kept [^ ]+ picture -?[0-9]+$ :: LISTS.keep('daya3off')
+js LISTS.set(3, 1)
+wait 30
+expect ^kept [^ ]+ picture -?[0-9]+$ :: LISTS.keep('daya3on')
+shot lists-day-a3
+expect ^glow (0\.9[5-9]|1\.0[0-5]) of the upright one, [1-9][0-9]{2,} :: LISTS.glow('daya2', 'daya3')
+cmd /tp @s 0.5 148.88 2.5 180 0
+js LISTS.set(2, 0)
+wait 30
+expect ^kept [^ ]+ picture -?[0-9]+$ :: LISTS.keep('dayb2off')
+js LISTS.set(2, 1)
+wait 30
+expect ^kept [^ ]+ picture -?[0-9]+$ :: LISTS.keep('dayb2on')
+shot lists-day-b2
+cmd /tp @s 0.5 148.88 -1.5 0 0
+js LISTS.set(3, 0)
+wait 30
+expect ^kept [^ ]+ picture -?[0-9]+$ :: LISTS.keep('dayb3off')
+js LISTS.set(3, 1)
+wait 30
+expect ^kept [^ ]+ picture -?[0-9]+$ :: LISTS.keep('dayb3on')
+shot lists-day-b3
+expect ^glow (0\.9[5-9]|1\.0[0-5]) of the upright one, [1-9][0-9]{2,} :: LISTS.glow('dayb2', 'dayb3')
+cmd /time set 18000
+wait 60
+cmd /tp @s 0.5 148.88 -1.5 0 0
+js LISTS.set(2, 0)
+wait 30
+expect ^kept [^ ]+ picture -?[0-9]+$ :: LISTS.keep('nighta2off')
+js LISTS.set(2, 1)
+wait 30
+expect ^kept [^ ]+ picture -?[0-9]+$ :: LISTS.keep('nighta2on')
+shot lists-night-a2
+cmd /tp @s 0.5 148.88 2.5 180 0
+js LISTS.set(3, 0)
+wait 30
+expect ^kept [^ ]+ picture -?[0-9]+$ :: LISTS.keep('nighta3off')
+js LISTS.set(3, 1)
+wait 30
+expect ^kept [^ ]+ picture -?[0-9]+$ :: LISTS.keep('nighta3on')
+shot lists-night-a3
+expect ^glow (0\.9[5-9]|1\.0[0-5]) of the upright one, [1-9][0-9]{2,} :: LISTS.glow('nighta2', 'nighta3')
+cmd /tp @s 0.5 148.88 2.5 180 0
+js LISTS.set(2, 0)
+wait 30
+expect ^kept [^ ]+ picture -?[0-9]+$ :: LISTS.keep('nightb2off')
+js LISTS.set(2, 1)
+wait 30
+expect ^kept [^ ]+ picture -?[0-9]+$ :: LISTS.keep('nightb2on')
+shot lists-night-b2
+cmd /tp @s 0.5 148.88 -1.5 0 0
+js LISTS.set(3, 0)
+wait 30
+expect ^kept [^ ]+ picture -?[0-9]+$ :: LISTS.keep('nightb3off')
+js LISTS.set(3, 1)
+wait 30
+expect ^kept [^ ]+ picture -?[0-9]+$ :: LISTS.keep('nightb3on')
+shot lists-night-b3
+expect ^glow (0\.9[5-9]|1\.0[0-5]) of the upright one, [1-9][0-9]{2,} :: LISTS.glow('nightb2', 'nightb3')
+# the same in the world read back from its files
+reload
+wait 100
+expect ^tile [A-Za-z]+$ :: LISTS.there()
+cmd /tp @s 0.5 148.88 -1.5 0 0
+js LISTS.set(2, 0)
+wait 30
+expect ^kept [^ ]+ picture -?[0-9]+$ :: LISTS.keep('againa2off')
+js LISTS.set(2, 1)
+wait 30
+expect ^kept [^ ]+ picture -?[0-9]+$ :: LISTS.keep('againa2on')
+shot lists-again-a2
+cmd /tp @s 0.5 148.88 2.5 180 0
+js LISTS.set(3, 0)
+wait 30
+expect ^kept [^ ]+ picture -?[0-9]+$ :: LISTS.keep('againa3off')
+js LISTS.set(3, 1)
+wait 30
+expect ^kept [^ ]+ picture -?[0-9]+$ :: LISTS.keep('againa3on')
+shot lists-again-a3
+expect ^glow (0\.9[5-9]|1\.0[0-5]) of the upright one, [1-9][0-9]{2,} :: LISTS.glow('againa2', 'againa3')
+cmd /tp @s 0.5 148.88 2.5 180 0
+js LISTS.set(2, 0)
+wait 30
+expect ^kept [^ ]+ picture -?[0-9]+$ :: LISTS.keep('againb2off')
+js LISTS.set(2, 1)
+wait 30
+expect ^kept [^ ]+ picture -?[0-9]+$ :: LISTS.keep('againb2on')
+shot lists-again-b2
+cmd /tp @s 0.5 148.88 -1.5 0 0
+js LISTS.set(3, 0)
+wait 30
+expect ^kept [^ ]+ picture -?[0-9]+$ :: LISTS.keep('againb3off')
+js LISTS.set(3, 1)
+wait 30
+expect ^kept [^ ]+ picture -?[0-9]+$ :: LISTS.keep('againb3on')
+shot lists-again-b3
+expect ^glow (0\.9[5-9]|1\.0[0-5]) of the upright one, [1-9][0-9]{2,} :: LISTS.glow('againb2', 'againb3')
+logabsent Error rendering|Rendering Block Entity
