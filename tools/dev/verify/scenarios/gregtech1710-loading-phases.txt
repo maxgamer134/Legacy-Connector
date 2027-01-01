@@ -24,8 +24,11 @@ mods: 1.7.10 ae2fc-1.6.3-gtnh
 mods: 1.7.10 Avaritia-1.102
 mods: 1.7.10 endercore-0.5.16
 mods: 1.7.10 BaublesExpanded-2.2.30-GTNH
-# GregTech looks up cryotheum and ender only with CoFH Core there; without it its recipes name a fluid that is null and its last phase stops, in 1.7.10 too
+# GregTech looks up the fluids cryotheum and ender only with CoFH Core there; without it its recipes name a fluid that is null and its last phase stops, in
+# 1.7.10 too. The ender fluid itself is Tinkers' Construct's.
 mods: 1.7.10 CoFHCore-[1.7.10]3.1.4-329
+mods: 1.7.10 Mantle-0.5.4
+mods: 1.7.10 TConstruct-1.14.126-GTNH
 mods: . curios-neoforge-9.6.1+1.21.1
 mods: . jei-1.21.1-neoforge-19.70.0.469
 mods: . Jade-1.21.1-NeoForge-15.10.6
