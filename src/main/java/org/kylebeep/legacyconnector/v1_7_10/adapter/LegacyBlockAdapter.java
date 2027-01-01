@@ -15,7 +15,15 @@ import net.minecraft.world.level.block.state.properties.IntegerProperty;
 public interface LegacyBlockAdapter extends LegacyBlockHostBase, net.minecraft.world.level.block.Fallable,
         org.kylebeep.legacyconnector.core.HostedBeds.Host, org.kylebeep.legacyconnector.core.BeyondCell, org.kylebeep.legacyconnector.core.SolidFaces,
         org.kylebeep.legacyconnector.core.CodeNames.Named, org.kylebeep.legacyconnector.core.RayPassed,
-        org.kylebeep.legacyconnector.core.FluidProof, org.kylebeep.legacyconnector.core.DrawnWhole, org.kylebeep.legacyconnector.core.PlacedOpacity {
+        org.kylebeep.legacyconnector.core.FluidProof, org.kylebeep.legacyconnector.core.DrawnWhole, org.kylebeep.legacyconnector.core.PlacedOpacity,
+        org.kylebeep.legacyconnector.core.SilkExperience {
+    @Override
+    default Integer mcc$refusedSilkExperience(net.minecraft.server.level.ServerLevel level, net.minecraft.world.entity.player.Player player, BlockPos pos, BlockState state,
+            net.minecraft.world.level.block.entity.BlockEntity tile, net.minecraft.world.item.ItemStack tool) {
+        LegacyBlockCore core = mcc$core();
+        return core == null ? null : core.refusedSilkExperience(level, player, pos, state, tile, tool);
+    }
+
     @Override
     default boolean mcc$opacityByPlace(BlockState state) {
         LegacyBlockCore core = mcc$core();

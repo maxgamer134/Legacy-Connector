@@ -5,7 +5,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.event.level.BlockDropsEvent;
 import net.neoforged.neoforge.event.level.BlockEvent;
 import org.kylebeep.legacyconnector.core.BreakExperience;
 import org.kylebeep.legacyconnector.v1_12_2.adapter.Legacy1122Item;
@@ -29,7 +28,7 @@ final class Breaks1122 {
         bus.addListener(EventPriority.LOWEST, BlockEvent.BreakEvent.class, e -> {
             if (!ForgeHooks.mcc$inLegacyBreak()) Shears1122.onBreak(e);
         });
-        bus.addListener(BlockDropsEvent.class, BreakExperience::onDrops);
+        org.kylebeep.legacyconnector.core.SilkExperience.register(bus, org.kylebeep.legacyconnector.v1_12_2.adapter.Legacy1122Block.class);
     }
 
     private static void post(BlockEvent.BreakEvent e) {

@@ -510,7 +510,7 @@ public final class EventBridge1710 {
                 org.kylebeep.legacyconnector.core.BreakExperience.set(level, p, legacy.getExpToDrop(), e.getPlayer());
             }
         });
-        gameBus.addListener(net.neoforged.neoforge.event.level.BlockDropsEvent.class, org.kylebeep.legacyconnector.core.BreakExperience::onDrops);
+        org.kylebeep.legacyconnector.core.SilkExperience.register(gameBus, org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyBlockAdapter.class);
         // Forge's Item.onBlockStartBreak (NeoForge dropped the hook): after the break event, true cancels the break. Thaumcraft's elemental
         // axe fells the tree, the shovel and the crusher dig areas, Tinkers' hammers... Blocks legacy code breaks itself are no new start.
         gameBus.addListener(net.neoforged.bus.api.EventPriority.LOWEST, (net.neoforged.neoforge.event.level.BlockEvent.BreakEvent e) -> {
