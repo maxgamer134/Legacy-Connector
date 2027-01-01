@@ -16,7 +16,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {name: server-nightly, os: ubuntu-latest, heap: 4G, jar: nightly/legacyconnector-0.6.3-nightly.879.9514114.jar, sample: 5, more: --server}
+          - {name: server-new, os: ubuntu-latest, heap: 4G, jar: build, sample: 15, more: --server}
     defaults:
       run:
         shell: bash
@@ -25,6 +25,13 @@ jobs:
         with: {persist-credentials: false}
       - uses: actions/setup-java@v6
         with: {distribution: temurin, java-version: 21}
+      - uses: actions/checkout@v7
+        with: {persist-credentials: false, ref: claude/scene-919-ma, path: new}
+      - uses: gradle/actions/setup-gradle@v6
+      - name: Build the changed jar
+        run: |
+          cd new && chmod +x gradlew && ./gradlew bundleJar -Pmod_version=0.6.4-try919 --console=plain
+          cp build/dist/legacyconnector-0.6.4-try919.jar ../built.jar
       - name: Virtual screen and software OpenGL
         if: runner.os == 'Linux'
         run: |
@@ -44,10 +51,9 @@ jobs:
           LIBGL_ALWAYS_SOFTWARE: '1'
           GALLIUM_DRIVER: llvmpipe
         run: |
-          curl -fsSL --retry 3 -o "$(basename '${{ matrix.jar }}')" 'https://github.com/KyleBeep/Legacy-Connector/releases/download/${{ matrix.jar }}'
           PY=python3; command -v python3 > /dev/null || PY=python
           $PY -c "import sys; sys.path.insert(0, 'tools/dev/verify'); import suite_jars, json; suite_jars.download(json.load(open('tools/dev/verify/jars/client/gregtech1710-start.json')), 'start-mods')"
-          run="$PY tools/dev/verify/release_client.py --jar $(basename '${{ matrix.jar }}') --neo 21.1.269 --heap ${{ matrix.heap }} --mods start-mods --out start-out --sample ${{ matrix.sample }} ${{ matrix.more }}"
+          run="$PY tools/dev/verify/release_client.py --jar built.jar --neo 21.1.269 --heap ${{ matrix.heap }} --mods start-mods --out start-out --sample ${{ matrix.sample }} ${{ matrix.more }}"
           if [ "$RUNNER_OS" = Linux ]; then xvfb-run -a -s "-screen 0 854x480x24 +extension GLX -nolisten tcp" $run; else $run; fi
       - uses: actions/upload-artifact@v6
         if: always()
