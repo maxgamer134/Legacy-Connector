@@ -1,0 +1,36 @@
+# Quark is installed for 1.12.2, the Aether for 1.20.1. The Aether asks FML whether the mod "quark" is there and then uses classes only Quark for
+# 1.20.1 has: it stopped in its constructor, and again whenever a window opened.
+failures: all
+mods: 1.12.2 Quark-r1.6-179
+mods: 1.12.2 AutoRegLib-1.3-32
+mods: 1.20.1 aether-1.20.1-1.5.2-neoforge
+mods: 1.20.1 curios-forge-5.14.1
+world: minecraft:flat
+wait 60
+js lcT=Java.type; lcList=lcT("net.neoforged.fml.ModList").get(); lcLog=function(){return String(lcT("java.nio.file.Files").readString(lcT("java.nio.file.Path").of("logs/latest.log")));}; lcBlocks=function(ns){var n=0;lcT("net.minecraft.core.registries.BuiltInRegistries").BLOCK.keySet().forEach(function(k){if(String(k.getNamespace())==ns)n++;});return n;}; "ready"
+# both mods are in the game with what they add, and everybody else still sees Quark
+expect ^quark true autoreglib true aether true curios true$ :: "quark "+lcList.isLoaded("quark")+" autoreglib "+lcList.isLoaded("autoreglib")+" aether "+lcList.isLoaded("aether")+" curios "+lcList.isLoaded("curios")
+expect ^QUARK BLOCKS [1-9][0-9]+$ :: "QUARK BLOCKS "+lcBlocks("quark")
+expect ^AETHER BLOCKS [1-9][0-9][0-9]+$ :: "AETHER BLOCKS "+lcBlocks("aether")
+expect ^SAID aether does not see quark: the one here is for 1\.12\.2 and [0-9]+ class :: (function(){var m=/aether does not see quark[^\r\n]*/.exec(lcLog());return "SAID "+(m==null?"nothing":m[0]);})()
+# the windows: the inventory with the Aether's button, which opens its accessories through a packet
+cmd /gamemode survival
+wait 20
+inv
+wait 10
+expect ^InventoryScreen with [1-9][0-9]* AccessoryButton$ :: (function(){var n=0;mc.screen.children().forEach(function(c){if(c.getClass().getSimpleName()=="AccessoryButton")n++;});return mc.screen.getClass().getSimpleName()+" with "+n+" AccessoryButton";})()
+shot askedmods-aether-inventory
+js (function(){var b=null;mc.screen.children().forEach(function(c){if(c.getClass().getSimpleName()=="AccessoryButton")b=c;});if(b==null)return "no button";b.onPress();return "pressed";})()
+expect ^AccessoriesScreen$ :: mc.screen==null?"none":mc.screen.getClass().getSimpleName()
+wait 20
+shot askedmods-aether-accessories
+close
+# and a window of Quark: one of its chests, put down and opened by the player
+wait 10
+expect ^OPENED quark:\S*chest\S* (SUCCESS|CONSUME)\S*$ :: (function(){var o="";server.executeBlocking(function(){try{var R=lcT("net.minecraft.core.registries.BuiltInRegistries").BLOCK,k=null;R.keySet().forEach(function(r){if(k==null&&String(r.getNamespace())=="quark"&&String(r.getPath()).indexOf("chest")>=0)k=r;});if(k==null){o="no chest";return;}var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel(),at=p.blockPosition().offset(0,0,2),s=R.get(k).defaultBlockState();l.setBlockAndUpdate(at,s);var h=new (lcT("net.minecraft.world.phys.BlockHitResult"))(at.getCenter(),lcT("net.minecraft.core.Direction").UP,at,false);o="OPENED "+k+" "+l.getBlockState(at).useWithoutItem(l,p,h);}catch(x){o="failed "+x;}});return o;})()
+expect ^(?!none).*(Chest|Container|Gui|Legacy).*$ :: mc.screen==null?"none":mc.screen.getClass().getSimpleName()
+wait 20
+shot askedmods-quark-chest
+close
+logabsent aether cannot run here
+logabsent (NoClassDefFoundError|ClassNotFoundException).*violetmoon
