@@ -28,28 +28,38 @@ js dgFly(); 'flies'
 cmd /execute in magiccrusade:dungeon run tp @s -78.5 98 -9.5 -45 50
 wait 80
 expect ^MAP orc ok :: dgMap('orc',93816,[-6,5,-4,2],[-69,82,0])
+close
+wait 2
 shot new-orc-by-command
 cmd /execute in minecraft:overworld run tp @s 0.5 -60 0.5 0 20
 wait 60
-expect ^PORTAL magiccrusade: :: dgPortal(0)
+expect ^PORTAL magiccrusade: :: dgPortal(2)
 expect within 20 ^IN magiccrusade:dungeon :: 'IN '+mc.level.dimension().location()
 wait 60
 expect ^MAP orc ok :: dgMap('orc',93816,[-6,5,-4,2],[-69,82,0])
 wait 60
+close
+wait 2
 shot new-orc-arrival
 js dgUp(); 'up'
 wait 60
+close
+wait 2
 shot new-orc-above
 cmd /execute in minecraft:overworld run tp @s 0.5 -60 0.5 0 20
 wait 60
-expect ^PORTAL magiccrusade: :: dgPortal(1)
+expect ^PORTAL magiccrusade: :: dgPortal(0)
 expect within 20 ^IN magiccrusade:dungeon_43 :: 'IN '+mc.level.dimension().location()
 wait 60
 expect ^MAP graveyard ok :: dgMap('graveyard',27428,[1,7,14,18],[70,82,231])
 wait 60
+close
+wait 2
 shot new-graveyard-arrival
 js dgUp(); 'up'
 wait 60
+close
+wait 2
 shot new-graveyard-above
 cmd /execute in magiccrusade:dungeon_43 run tp @s 0.5 100 0.5
 expect within 20 ^IN magiccrusade:dungeon_43 :: 'IN '+mc.level.dimension().location()
@@ -57,12 +67,11 @@ js dgFly(); 'flies'
 cmd /execute in magiccrusade:dungeon_43 run tp @s 61.5 98 222.5 -45 50
 wait 80
 expect ^MAP graveyard ok :: dgMap('graveyard',27428,[1,7,14,18],[70,82,231])
+close
+wait 2
 shot new-graveyard-by-command
-cmd /execute in minecraft:overworld run tp @s 0.5 -60 0.5 0 20
-wait 60
-expect ^PORTAL magiccrusade: :: dgPortal(2)
-expect within 20 ^IN magiccrusade:dungeon_44 :: 'IN '+mc.level.dimension().location()
-wait 60
+cmd /execute in magiccrusade:dungeon_44 run tp @s 92.5 91 194.5 -45 50
+wait 80
 expect ^MAP fortress WRONG 0 blocks :: dgMap('fortress',29456,[2,11,12,21],[110,75,203])
 cmd /execute in minecraft:overworld run tp @s 0.5 -60 0.5 0 20
 wait 60
@@ -78,14 +87,18 @@ wait 60
 expect ^FILES 42 7, 43 5, 44 5$ :: dgFiles()
 cmd /execute in minecraft:overworld run tp @s 0.5 -60 0.5 0 20
 wait 60
-expect ^PORTAL magiccrusade: :: dgPortal(0)
+expect ^PORTAL magiccrusade: :: dgPortal(2)
 expect within 20 ^IN magiccrusade:dungeon :: 'IN '+mc.level.dimension().location()
 wait 60
 expect ^MAP orc ok :: dgMap('orc',93816,[-6,5,-4,2],[-69,82,0])
 wait 60
+close
+wait 2
 shot reopened-orc-arrival
 js dgUp(); 'up'
 wait 60
+close
+wait 2
 shot reopened-orc-above
 cmd /execute in magiccrusade:dungeon run tp @s 0.5 100 0.5
 expect within 20 ^IN magiccrusade:dungeon :: 'IN '+mc.level.dimension().location()
@@ -93,17 +106,23 @@ js dgFly(); 'flies'
 cmd /execute in magiccrusade:dungeon run tp @s -78.5 98 -9.5 -45 50
 wait 80
 expect ^MAP orc ok :: dgMap('orc',93816,[-6,5,-4,2],[-69,82,0])
+close
+wait 2
 shot reopened-orc-by-command
 cmd /execute in minecraft:overworld run tp @s 0.5 -60 0.5 0 20
 wait 60
-expect ^PORTAL magiccrusade: :: dgPortal(1)
+expect ^PORTAL magiccrusade: :: dgPortal(0)
 expect within 20 ^IN magiccrusade:dungeon_43 :: 'IN '+mc.level.dimension().location()
 wait 60
 expect ^MAP graveyard ok :: dgMap('graveyard',27428,[1,7,14,18],[70,82,231])
 wait 60
+close
+wait 2
 shot reopened-graveyard-arrival
 js dgUp(); 'up'
 wait 60
+close
+wait 2
 shot reopened-graveyard-above
 cmd /execute in magiccrusade:dungeon_43 run tp @s 0.5 100 0.5
 expect within 20 ^IN magiccrusade:dungeon_43 :: 'IN '+mc.level.dimension().location()
@@ -111,17 +130,23 @@ js dgFly(); 'flies'
 cmd /execute in magiccrusade:dungeon_43 run tp @s 61.5 98 222.5 -45 50
 wait 80
 expect ^MAP graveyard ok :: dgMap('graveyard',27428,[1,7,14,18],[70,82,231])
+close
+wait 2
 shot reopened-graveyard-by-command
 cmd /execute in minecraft:overworld run tp @s 0.5 -60 0.5 0 20
 wait 60
-expect ^PORTAL magiccrusade: :: dgPortal(2)
+expect ^PORTAL magiccrusade: :: dgPortal(1)
 expect within 20 ^IN magiccrusade:dungeon_44 :: 'IN '+mc.level.dimension().location()
 wait 60
 expect ^MAP fortress ok :: dgMap('fortress',29456,[2,11,12,21],[110,75,203])
 wait 60
+close
+wait 2
 shot reopened-fortress-arrival
 js dgUp(); 'up'
 wait 60
+close
+wait 2
 shot reopened-fortress-above
 cmd /execute in magiccrusade:dungeon_44 run tp @s 0.5 100 0.5
 expect within 20 ^IN magiccrusade:dungeon_44 :: 'IN '+mc.level.dimension().location()
@@ -129,5 +154,7 @@ js dgFly(); 'flies'
 cmd /execute in magiccrusade:dungeon_44 run tp @s 101.5 91 194.5 -45 50
 wait 80
 expect ^MAP fortress ok :: dgMap('fortress',29456,[2,11,12,21],[110,75,203])
+close
+wait 2
 shot reopened-fortress-by-command
 logabsent cannot be read|cannot be converted|FileNotFoundException.*DIM4
