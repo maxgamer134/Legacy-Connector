@@ -95,7 +95,12 @@ public final class Registry1182 {
     /** Hooks the event into the layer's mod bus; {@code modIds} are the hosted Forge mods (1.18.2 jars among them). */
     public static void install(IEventBus layerBus, Collection<String> modIds) {
         installedModIds = List.copyOf(modIds);
-        layerBus.addListener((RegisterEvent e) -> post(e, modIds));
+        // what waited for the items: before any mod's handler or deferred register of the next registry (a potion made with the mod's own effect)
+        layerBus.addListener(net.neoforged.bus.api.EventPriority.HIGHEST, (RegisterEvent e) -> {
+            if (itemsDueBefore(e.getRegistryKey())) refreshBlockItems();
+            afterItems(e.getRegistryKey(), modIds);
+        });
+        layerBus.addListener((RegisterEvent e) -> post(e.getRegistryKey(), modIds));
         // the LOW and LOWEST handlers of the legacy events posted so far: by this phase every mod's deferred register has registered its entries
         layerBus.addListener(net.neoforged.bus.api.EventPriority.LOW, (RegisterEvent e) -> postLate(modIds, e.getRegistryKey()));
         // Forge 40 fluid attributes become fluid types, registered after the fluids
@@ -149,55 +154,97 @@ public final class Registry1182 {
     }
 
     /**
-     * Registries NeoForge fires before blocks whose 1.18.2 event comes after the block event, in Forge 40's order (blocks, items, then the rest by name;
-     * the held ones are released right after the block event, before items, which build buckets of the fluids). 1.18.2 code cannot rely on these
-     * entries at block construction, since Forge 40 had none then, and libraries take the block event as the first one (Cyclops Core refuses entries
-     * after "its registration event"). A liquid block built on a fluid supplier gets its fluid once that answers ({@code LiquidBlocks1201}).
-     * Only the legacy event moves: deferred registers and native mods keep NeoForge's order, and the registries stay open until every event has been posted.
+     * Forge 25 to 40 posted the events of blocks, then items, then every other registry by name. NeoForge fires attributes before blocks; their legacy event
+     * goes out right after the block event, before the items, whose modifiers name them: no 1.13.2 to 1.18.2 mod was found whose attribute handler reads an item.
+     * 1.18.2 code cannot rely on these entries at block construction, and libraries take the block event as the first one (Cyclops Core refuses entries
+     * after "its registration event"). Only the legacy event moves: deferred registers and native mods keep NeoForge's order, and the registries stay open
+     * until every event has been posted.
      */
-    static final List<ResourceKey<? extends Registry<?>>> AFTER_BLOCKS_IN_FORGE_40 =
-            List.of(Registries.ATTRIBUTE, Registries.FLUID, Registries.MOB_EFFECT);
+    static final List<ResourceKey<? extends Registry<?>>> AFTER_BLOCKS_IN_FORGE_40 = List.of(Registries.ATTRIBUTE);
 
     private static final List<ResourceKey<? extends Registry<?>>> HELD = new ArrayList<>();
     private static boolean blocksPosted;
 
     /**
-     * Registries NeoForge fires between blocks and items whose 1.16.5/1.18.2 event came after the item event (Forge 36 and 40: blocks, items, then
-     * the rest). A mod's entity type handler that reads one of its items ({@code RegistryObject.get()} of a deferred register: an entity's drop or
-     * a projectile's item) found it registered on Forge and an unbound value here. The legacy event goes out with the first register event after
-     * the item event, when every mod bus has had its items; deferred registers and native mods keep NeoForge's order. Sound events, which NeoForge fires
-     * before blocks, were among the rest too (Forge 25 to 40): an instrument mod's sound handler names its sounds after its items.
+     * Registries NeoForge fires before the items whose legacy event came after the item event, in Forge's order (by name). A mod's handler that reads one of
+     * its items found it registered on Forge and nothing here: an entity's drop or a projectile's item, sounds named after an instrument mod's items, an
+     * effect named after the item that gives it ({@code @ObjectHolder} field: null, and every effect of the handler was lost). The events go out before
+     * the first register event after the item event, when every mod bus has had its items; deferred registers and native mods keep NeoForge's order.
+     * What the items were made with before is looked up later: an effect by {@code HolderCompat.holder}, a bucket's fluid by {@code LiquidBlocks1201}.
      */
-    static final List<ResourceKey<? extends Registry<?>>> AFTER_ITEMS_IN_FORGE_40 = List.of(Registries.ENTITY_TYPE, Registries.SOUND_EVENT);
+    static final List<ResourceKey<? extends Registry<?>>> AFTER_ITEMS_IN_FORGE_40 =
+            List.of(Registries.ENTITY_TYPE, Registries.FLUID, Registries.MOB_EFFECT, Registries.SOUND_EVENT);
+
+    /**
+     * NeoForge fires villager professions right before points of interest; by name, Forge posted them after: a profession handler reads the mod's point of
+     * interest (the field its own handler filled). Theirs goes out before the first register event after the points of interest.
+     */
+    private static boolean professionsHeld, pointsPosted;
 
     private static final List<ResourceKey<? extends Registry<?>>> HELD_FOR_ITEMS = new ArrayList<>();
     private static boolean itemsPosted;
-
-    /** Whether block item caches were checked after the item event (BlockItems1182). */
-    private static boolean blockItemsRefreshed;
+    private static boolean afterItemsPosted;
 
     /**
-     * Whether the legacy event of {@code key} is still held until after the block event ({@link #AFTER_BLOCKS_IN_FORGE_40}). A mod's supplier of such
+     * Whether the legacy event of {@code key} is still held until after the block or the item event. A mod's supplier of such
      * an entry must not be asked yet: a memoizing one would keep the null for good, and Forge 40 did not ask while blocks were built.
      */
     public static boolean legacyEventPending(ResourceKey<?> key) {
-        if (installedModIds == null || !AFTER_BLOCKS_IN_FORGE_40.contains(key)) return false;
+        if (installedModIds == null) return false;
         synchronized (HELD) {
-            return !blocksPosted;
+            return AFTER_BLOCKS_IN_FORGE_40.contains(key) ? !blocksPosted : AFTER_ITEMS_IN_FORGE_40.contains(key) && !afterItemsPosted;
         }
     }
 
-    private static void post(RegisterEvent e, Collection<String> modIds) {
+    /** Before the first register event after the item event: every mod bus (deferred registers included) has had its items. */
+    static void afterItems(ResourceKey<? extends Registry<?>> next, Collection<String> modIds) {
+        if (!next.equals(Registries.POINT_OF_INTEREST_TYPE)) postHeldProfessions(modIds);
+        if (itemsDueBefore(next)) postHeldForItems(modIds);
+    }
+
+    /** Whether {@code next} is the first register event after the item event. */
+    private static boolean itemsDueBefore(ResourceKey<? extends Registry<?>> next) {
+        synchronized (HELD) {
+            return itemsPosted && !afterItemsPosted && !next.equals(Registries.ITEM);
+        }
+    }
+
+    private static void refreshBlockItems() {
+        int fixed = org.kylebeep.legacyconnector.v1_18_2.migrate.BlockItems1182.refresh();
+        if (fixed > 0) org.slf4j.LoggerFactory.getLogger("LegacyConnector").info("{} block(s) asked for their item before it was registered: item found again", fixed);
+    }
+
+    private static void postHeldProfessions(Collection<String> modIds) {
+        synchronized (HELD) {
+            if (!professionsHeld || !pointsPosted) return;
+            professionsHeld = false;
+        }
+        postWhole(Registries.VILLAGER_PROFESSION, modIds);
+    }
+
+    private static void postHeldForItems(Collection<String> modIds) {
+        List<ResourceKey<? extends Registry<?>>> held;
+        synchronized (HELD) {
+            held = inForgeOrder(HELD_FOR_ITEMS);
+            HELD_FOR_ITEMS.clear();
+            afterItemsPosted = true;
+        }
+        for (ResourceKey<? extends Registry<?>> key : held) postWhole(key, modIds);
+    }
+
+    /** The registries of {@link #AFTER_ITEMS_IN_FORGE_40} in the order Forge posted them, whatever order NeoForge fired them in. */
+    static List<ResourceKey<? extends Registry<?>>> inForgeOrder(Collection<ResourceKey<? extends Registry<?>>> held) {
+        return AFTER_ITEMS_IN_FORGE_40.stream().filter(held::contains).toList();
+    }
+
+    static void post(ResourceKey<? extends Registry<?>> key, Collection<String> modIds) {
         // stairs whose base block and liquid blocks whose fluid was a supplier: written once what they wait for is registered
-        if (!e.getRegistryKey().equals(Registries.BLOCK)) {
+        if (!key.equals(Registries.BLOCK)) {
             org.kylebeep.legacyconnector.v1_20_1.migrate.StairBases1201.resolvePending();
             org.kylebeep.legacyconnector.v1_20_1.migrate.LiquidBlocks1201.resolvePending();
         }
-        ResourceKey<? extends Registry<?>> key = e.getRegistryKey();
         if (typeOf(key) == null) return;
         List<ResourceKey<? extends Registry<?>>> release = null;
-        List<ResourceKey<? extends Registry<?>>> releaseAfterItems = null;
-        boolean refreshBlockItems = false;
         synchronized (HELD) {
             if (!blocksPosted && AFTER_BLOCKS_IN_FORGE_40.contains(key)) {
                 HELD.add(key);
@@ -207,21 +254,12 @@ public final class Registry1182 {
                 HELD_FOR_ITEMS.add(key);
                 return;
             }
-            if (itemsPosted && !key.equals(Registries.ITEM) && !blockItemsRefreshed) {
-                blockItemsRefreshed = true;
-                refreshBlockItems = true;
+            if (!pointsPosted && key.equals(Registries.VILLAGER_PROFESSION)) {
+                professionsHeld = true;
+                return;
             }
-            if (itemsPosted && !key.equals(Registries.ITEM) && !HELD_FOR_ITEMS.isEmpty()) {
-                releaseAfterItems = new ArrayList<>(HELD_FOR_ITEMS);
-                HELD_FOR_ITEMS.clear();
-            }
+            if (key.equals(Registries.POINT_OF_INTEREST_TYPE)) pointsPosted = true;
         }
-        // the next event after the item event: every mod bus (deferred registers included) has had its items
-        if (refreshBlockItems) {
-            int fixed = org.kylebeep.legacyconnector.v1_18_2.migrate.BlockItems1182.refresh();
-            if (fixed > 0) org.slf4j.LoggerFactory.getLogger("LegacyConnector").info("{} block(s) asked for their item before it was registered: item found again", fixed);
-        }
-        if (releaseAfterItems != null) for (ResourceKey<? extends Registry<?>> held : releaseAfterItems) postLegacy(held, modIds);
         // Forge 36/40 sorted the events after blocks and items by registry name: minecraft:worldgen/biome came before every other worldgen registry
         // (carvers, features, structure features, tree decorators...), whose handlers may read the mod's biomes (a structure's biome set)
         if (key.location().getPath().startsWith("worldgen/") && !key.equals(Registries.BIOME)) postBiomesOnce(modIds);
@@ -312,12 +350,8 @@ public final class Registry1182 {
             if (worldTypesPosted) return;
             worldTypesPosted = true;
         }
-        List<ResourceKey<? extends Registry<?>>> stillHeld;
-        synchronized (HELD) {
-            stillHeld = new ArrayList<>(HELD_FOR_ITEMS);
-            HELD_FOR_ITEMS.clear();
-        }
-        for (ResourceKey<? extends Registry<?>> held : stillHeld) postLegacy(held, modIds);
+        postHeldForItems(modIds);
+        postHeldProfessions(modIds);
         // no LOW phase of a registry event follows: the late part of what is still pending goes out now
         postLate(modIds);
         org.kylebeep.legacyconnector.v1_15_2.migrate.LegacyStructures1152.registerStructures();
@@ -437,7 +471,7 @@ public final class Registry1182 {
     }
 
     /** {@code running}: the registry whose {@code RegisterEvent} is being posted (its handlers run once that is over), or null. */
-    private static void postLate(Collection<String> modIds, ResourceKey<? extends Registry<?>> running) {
+    static void postLate(Collection<String> modIds, ResourceKey<? extends Registry<?>> running) {
         List<ResourceKey<? extends Registry<?>>> late;
         synchronized (PENDING_LATE) {
             if (PENDING_LATE.isEmpty()) return;
