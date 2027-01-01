@@ -29,8 +29,13 @@ import net.minecraft.world.level.gameevent.GameEvent;
 public final class HolderCompat {
     private HolderCompat() {}
 
+    /**
+     * An effect that is not registered yet is looked up again when it is used: up to Forge 40 the items came before the effects, and a food made with the
+     * mod's effect object kept the object itself.
+     */
     public static Holder<MobEffect> holder(MobEffect e) {
-        return BuiltInRegistries.MOB_EFFECT.wrapAsHolder(e);
+        Holder<MobEffect> registered = BuiltInRegistries.MOB_EFFECT.wrapAsHolder(e);
+        return e == null || registered.kind() == Holder.Kind.REFERENCE ? registered : new LateHolder<>(BuiltInRegistries.MOB_EFFECT, () -> e);
     }
 
     public static Holder<net.minecraft.world.item.alchemy.Potion> holder(net.minecraft.world.item.alchemy.Potion p) {
@@ -77,6 +82,7 @@ public final class HolderCompat {
     public static Holder<?> holderOf(Object value) {
         if (value == null || value instanceof Holder<?>) return (Holder<?>) value;
         if (value instanceof LegacyEnchantment e) return holderOrNull(e);
+        if (value instanceof MobEffect e) return holder(e);
         if (value instanceof LegacyArmorMaterial m) return ArmorCompat.lookup(m);
         // biomes are data: the world registry's entry, found by the id a mod registered its code-built biome under (a direct one cannot be saved in a chunk)
         if (value instanceof net.minecraft.world.level.biome.Biome biome) return org.kylebeep.legacyconnector.v1_19_2.migrate.BiomeSources1192.serverHolder(biome);
