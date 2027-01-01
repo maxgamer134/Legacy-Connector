@@ -20,6 +20,9 @@ js lcErr=null; lcDeg=0; lcN=0; lcType=function(c){for(var p of ['','legacyconnec
 js Java.type('net.neoforged.neoforge.common.NeoForge').EVENT_BUS.addListener(Java.type('net.neoforged.neoforge.client.event.RenderLevelStageEvent').class,new (Java.type('java.util.function.Consumer'))({accept:function(e){try{if(String(e.getStage()).indexOf('sky')<0)return;lcDeg=2*Math.atan(1/e.getProjectionMatrix().m11())*180/Math.PI;lcN++;}catch(x){lcErr=String(x);}}})); 'frames'
 js lcWrite=function(v){var r='';mc.executeBlocking(function(){try{IM.clientInterface.setFOV(v);r='written '+v;}catch(x){r=String(x);}});return r;}; lcSay=function(n){var o='';mc.executeBlocking(function(){o='the mod reads '+Number(IM.clientInterface.getFOV()).toFixed(1);});return n+lcDeg.toFixed(1)+' degrees, '+o+', the setting '+mc.options.fov().get();}; 'say'
 look 0 0
+js mc.executeBlocking(function(){mc.setScreen(null);}); 'the notice that no content pack is there is closed'
+wait 10
+expect ^no screen true$ :: 'no screen '+(mc.screen==null)
 js mc.executeBlocking(function(){var a=mc.player.getAbilities();a.flying=false;mc.player.onUpdateAbilities();}); 'down'
 wait 40
 expect ^flying false, on the ground true, factor 1\.00$ :: 'flying '+mc.player.getAbilities().flying+', on the ground '+mc.player.onGround()+', factor '+Number(mc.player.getFieldOfViewModifier()).toFixed(2)
@@ -45,6 +48,9 @@ reload
 wait 80
 cmd /tp @s 0.5 -60 0.5 0 0
 look 0 0
+js mc.executeBlocking(function(){mc.setScreen(null);}); 'the notice that no content pack is there is closed'
+wait 10
+expect ^no screen true$ :: 'no screen '+(mc.screen==null)
 js mc.executeBlocking(function(){var a=mc.player.getAbilities();a.flying=false;mc.player.onUpdateAbilities();}); 'down'
 wait 40
 expect ^flying false, on the ground true, factor 1\.00$ :: 'flying '+mc.player.getAbilities().flying+', on the ground '+mc.player.onGround()+', factor '+Number(mc.player.getFieldOfViewModifier()).toFixed(2)
