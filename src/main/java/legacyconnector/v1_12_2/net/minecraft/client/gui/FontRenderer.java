@@ -93,7 +93,8 @@ public class FontRenderer implements legacyconnector.v1_12_2.net.minecraft.clien
     }
 
     private static Font font() {
-        return net.minecraft.client.Minecraft.getInstance().font;
+        var game = net.minecraft.client.Minecraft.getInstance();
+        return game == null ? null : game.font;
     }
 
     /**

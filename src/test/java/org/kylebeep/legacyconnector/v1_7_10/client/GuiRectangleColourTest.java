@@ -67,6 +67,13 @@ class GuiRectangleColourTest {
             return 0;
         }
 
+        /** 1.12.2's text goes here: its positions are fractions. */
+        @Override
+        public int drawString(net.minecraft.client.gui.Font font, String text, float x, float y, int color, boolean shadow) {
+            waiting.add(color);
+            return 0;
+        }
+
         @Override
         public void blit(ResourceLocation texture, int x, int y, int u, int v, int width, int height) {
             float[] c = RenderSystem.getShaderColor();
@@ -104,6 +111,51 @@ class GuiRectangleColourTest {
     private Object threadBefore;
     private Recorder gui;
 
+    /** A switch of the graphics driver that only notes its setting: a test has no driver, and a call to one ends the whole test run. */
+    private static final class NotedSwitch extends com.mojang.blaze3d.platform.GlStateManager.BooleanState {
+        NotedSwitch() {
+            super(0);
+        }
+
+        @Override
+        public void setEnabled(boolean on) {
+            enabled = on;
+        }
+    }
+
+    private Object blendSwitch, depthSwitch;
+
+    private static Object replaceSwitch(Object state, Object by) throws ReflectiveOperationException {
+        var mode = state.getClass().getDeclaredField("mode");
+        mode.setAccessible(true);
+        Object before = mode.get(state);
+        mode.set(state, by);
+        return before;
+    }
+
+    /** The driver's blending and depth test are noted only; their functions stand at the values the old screens set, so that nothing asks for a change. */
+    private void withoutADriver() throws ReflectiveOperationException {
+        var blend = com.mojang.blaze3d.platform.GlStateManager.BLEND;
+        var depth = com.mojang.blaze3d.platform.GlStateManager.DEPTH;
+        blendSwitch = replaceSwitch(blend, new NotedSwitch());
+        depthSwitch = replaceSwitch(depth, new NotedSwitch());
+        blend.srcRgb = 770;
+        blend.dstRgb = 771;
+        blend.srcAlpha = 1;
+        blend.dstAlpha = 0;
+        depth.func = 515;
+    }
+
+    private void driverAsBefore() throws ReflectiveOperationException {
+        var blend = com.mojang.blaze3d.platform.GlStateManager.BLEND;
+        var depth = com.mojang.blaze3d.platform.GlStateManager.DEPTH;
+        replaceSwitch(blend, blendSwitch);
+        replaceSwitch(depth, depthSwitch);
+        blend.srcRgb = 1;
+        blend.dstRgb = 0;
+        depth.func = 513;
+    }
+
     private static java.lang.reflect.Field renderThread() throws ReflectiveOperationException {
         var field = RenderSystem.class.getDeclaredField("renderThread");
         field.setAccessible(true);
@@ -113,6 +165,7 @@ class GuiRectangleColourTest {
     @BeforeEach
     void openAScreen() throws Exception {
         org.kylebeep.legacyconnector.GameForTests.boot();
+        withoutADriver();
         threadBefore = renderThread().get(null);
         renderThread().set(null, Thread.currentThread());
         gui = Recorder.make();
@@ -121,6 +174,7 @@ class GuiRectangleColourTest {
 
     @AfterEach
     void closeIt() throws ReflectiveOperationException {
+        if (DisplayLists.recording()) GL11.glEndList(); // a list a failed test left open
         if (gui != null) {
             RenderContext.color(1, 1, 1, 1);
             RenderContext.setTexture2d(true);
@@ -128,6 +182,7 @@ class GuiRectangleColourTest {
         }
         renderThread().set(null, threadBefore); // on the render thread the end of a screen talks to the graphics driver
         if (gui != null) RenderContext.end();
+        driverAsBefore();
     }
 
     @Test

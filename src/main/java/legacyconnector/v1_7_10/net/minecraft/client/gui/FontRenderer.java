@@ -124,7 +124,8 @@ public class FontRenderer implements IResourceManagerReloadListener {
     }
 
     private static Font font() {
-        return Minecraft.getInstance().font;
+        var game = Minecraft.getInstance();
+        return game == null ? null : game.font;
     }
 
     /**
