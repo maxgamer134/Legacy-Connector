@@ -12,15 +12,17 @@ import org.objectweb.asm.tree.MethodNode;
 
 /**
  * Mods of 1.12.2 and before that ask with code of their own whether two stacks are the same: item, damage, and then the tags of both. What today's game keeps
- * and the old one had no place for (the place a lodestone compass points to, an armor trim) is in the tag under a key of the layer's own. Where a recipe is
- * looked for, a compass with such a place is good for a recipe that asks for a compass: {@code ItemStack.areItemStackTagsEqual} sees to it itself, and here
- * the tags a method compares are without the key then. A stack a mod gave a tag without the key shows its parts in the comparison too, so that two different
- * ones are never counted together.
+ * beside the old tag (the place a lodestone compass points to, an armor trim, a goat horn's tune) is not in the tag such a mod gets, so two different
+ * compasses were one and the same to it, and the second one was counted onto the first. {@code ItemStack.areItemStackTagsEqual} compares those parts
+ * itself; here the tags a method compares hold them too, for the comparison only.
  *
  * <p>Rule, per method: it takes the tag of a stack at least twice, compares tags ({@code equals}, or a method that takes two tags and answers yes or no), and
  * only reads them: it changes, returns, stores or hands on no tag. 1.7.10's stacks need none of this, their tag says it all.</p>
  *
- * <p>A second kind makes a key of a tag, its hash or its text.</p>
+ * <p>A second kind sorts by the tag object itself ({@code System.identityHashCode}), as the item lists of Applied Energistics do. Two stacks without a
+ * tag are one entry there, so a stack that only has such parts answers one object that stands for them ({@code orderedTag}).</p>
+ *
+ * <p>A third kind makes a key of a tag, its hash or its text. Not covered: a mod that keeps the tag itself and builds the stack from it again.</p>
  */
 public final class TagComparisons {
     static final String PREFIX = "legacyconnector/v1_12_2/net/minecraft/", STACK = PREFIX + "item/ItemStack", NBT = PREFIX + "nbt/";
@@ -38,19 +40,36 @@ public final class TagComparisons {
         int n = 0;
         for (MethodNode m : node.methods) {
             if (m.instructions == null || m.instructions.size() == 0) continue;
-            if (!compares(m) && !names(m)) continue;
+            boolean sorts = sorts(m);
+            if (!sorts && !compares(m) && !names(m)) continue;
             for (AbstractInsnNode in = m.instructions.getFirst(); in != null; in = in.getNext()) {
                 if (!(in instanceof MethodInsnNode c) || c.getOpcode() != Opcodes.INVOKEVIRTUAL || !c.owner.equals(STACK)) continue;
                 boolean tag = tagOf(c);
                 if (!tag && !(c.name.equals("hasTagCompound") && c.desc.equals("()Z"))) continue;
                 c.setOpcode(Opcodes.INVOKESTATIC);
                 c.owner = BRIDGE;
-                c.name = tag ? "comparedTag" : "hasComparedTag";
+                c.name = tag ? sorts ? "orderedTag" : "comparedTag" : sorts ? "hasOrderedTag" : "hasComparedTag";
                 c.desc = "(L" + STACK + ";)" + Type.getReturnType(c.desc).getDescriptor();
             }
             n++;
         }
         return n;
+    }
+
+    /** Whether the method answers the order of two stacks by which object their tags are, and does nothing else with a tag. */
+    private static boolean sorts(MethodNode m) {
+        if (Type.getReturnType(m.desc) != Type.INT_TYPE) return false;
+        int tags = 0;
+        boolean identity = false;
+        for (AbstractInsnNode in = m.instructions.getFirst(); in != null; in = in.getNext()) {
+            if (in instanceof FieldInsnNode f && (f.getOpcode() == Opcodes.PUTFIELD || f.getOpcode() == Opcodes.PUTSTATIC) && nbt(Type.getType(f.desc))) return false;
+            if (!(in instanceof MethodInsnNode c)) continue;
+            if (tagOf(c)) tags++;
+            if (c.owner.startsWith(NBT) || c.owner.equals(STACK) && STACK_WRITES.contains(c.name)) return false;
+            for (Type t : Type.getArgumentTypes(c.desc)) if (nbt(t)) return false;
+            identity |= c.owner.equals("java/lang/System") && c.name.equals("identityHashCode");
+        }
+        return identity && tags >= 2;
     }
 
     private static boolean compares(MethodNode m) {

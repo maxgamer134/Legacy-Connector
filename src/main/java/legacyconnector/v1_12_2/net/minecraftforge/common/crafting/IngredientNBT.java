@@ -21,7 +21,7 @@ public class IngredientNBT extends Ingredient {
     public boolean apply(ItemStack input) {
         if (input == null) return false;
         return stack.getItem() == input.getItem() && stack.getItemDamage() == input.getItemDamage()
-                && ItemStack.mcc$shareTagsFit(stack, input);
+                && ItemStack.areItemStackShareTagsEqual(stack, input);
     }
 
     /** It wants exactly the stack's tag; a data pack ingredient can only ask for at least that. */

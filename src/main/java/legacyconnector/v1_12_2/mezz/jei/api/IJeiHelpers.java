@@ -35,11 +35,7 @@ public interface IJeiHelpers {
 
             @Override
             public void registerNbtInterpreter(legacyconnector.v1_12_2.net.minecraft.item.Item item, INbtInterpreter interpreter) {
-                subtypes.registerSubtypeInterpreter(item, stack -> {
-                    // without the modern parts, which no recipe of the mod was registered with
-                    var tag = org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.withoutParts(stack.getTagCompound());
-                    return tag == null ? null : interpreter.getSubtypeInfoFromNbt(tag);
-                });
+                subtypes.registerSubtypeInterpreter(item, stack -> stack.getTagCompound() == null ? null : interpreter.getSubtypeInfoFromNbt(stack.getTagCompound()));
             }
 
             @Override

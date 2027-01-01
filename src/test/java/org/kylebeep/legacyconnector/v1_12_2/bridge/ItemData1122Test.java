@@ -690,7 +690,7 @@ class ItemData1122Test {
         ItemStack stack = new ItemStack(Items.FILLED_MAP);
         var village = new MapDecorations.Entry(MapDecorationTypes.DESERT_VILLAGE, 3, 4, 0);
         stack.set(DataComponents.MAP_DECORATIONS, new MapDecorations(Map.of("v", village)));
-        assertEquals(java.util.Set.of(Stacks1122.COMPONENTS), shown(stack).getAllKeys(), "no old key says it, the layer's own does");
+        assertTrue(shown(stack).isEmpty());
         var view = Stacks1122.view(stack);
         view.setTagCompound(new NBTTagCompound(tag("{Decorations:[{type:9b,id:\"m\",x:1.0d,z:2.0d,rot:0.0d}]}")));
         assertEquals(Map.of("v", village, "m", new MapDecorations.Entry(MapDecorationTypes.OCEAN_MONUMENT, 1, 2, 0)), stack.get(DataComponents.MAP_DECORATIONS).decorations());

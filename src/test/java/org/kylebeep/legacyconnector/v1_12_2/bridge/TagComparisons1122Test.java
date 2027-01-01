@@ -179,51 +179,28 @@ class TagComparisons1122Test {
         tellsApart(Writes2Text.class);
     }
 
-    /** AE2's AEItemStackRegistry: one stack of each kind, found by the tag's hash and areItemStacksEqual, stands for all. */
-    private record Shared(ItemStack stack) {
-        @Override
-        public int hashCode() {
-            return java.util.Objects.hash(stack.getItem(), stack.getItemDamage(), stack.hasTagCompound() ? stack.getTagCompound() : 0);
-        }
-
-        @Override
-        public boolean equals(Object other) {
-            return other instanceof Shared s && ItemStack.areItemStacksEqual(stack, s.stack);
-        }
-    }
-
     @Test
     @SuppressWarnings("unchecked")
-    void oneThatSortsByTheTagObjectOfSharedStacks() throws Exception {
+    void oneThatSortsByTheTagObject() throws Exception {
         Asks mod = mod(Sorts.class);
-        assertEquals(0, changed, "the order is the mod's own");
-        var shared = new java.util.HashMap<Shared, ItemStack>();
-        java.util.function.UnaryOperator<ItemStack> one = s -> shared.computeIfAbsent(new Shared(s), k -> s);
+        assertEquals(1, changed);
+        assertFalse(mod.same(compass(1), compass(2)), "two places");
+        assertFalse(mod.same(compass(1), plain()), "a place and none");
+        assertFalse(mod.same(plain(), compass(1)), "none and a place");
+        assertTrue(mod.same(compass(1), compass(1)), "one place");
+        assertTrue(mod.same(plain(), plain()));
+        ItemStack own = tagged(compass(1), 1);
+        assertTrue(mod.same(own, own));
+        assertFalse(mod.same(own, tagged(compass(1), 1)), "two tag objects are two, as in the old game");
         var list = new java.util.concurrent.ConcurrentSkipListMap<ItemStack, Integer>((java.util.Comparator<ItemStack>) mod);
-        for (int place : new int[] {1, 2, 1, 3, 2, 1}) list.merge(one.apply(compass(place)), 1, Integer::sum);
-        list.merge(one.apply(plain()), 1, Integer::sum);
-        assertEquals(4, list.size());
-        assertEquals(java.util.Arrays.asList(3, 2, 1, 1), java.util.Arrays.asList(list.get(one.apply(compass(1))), list.get(one.apply(compass(2))),
-                list.get(one.apply(compass(3))), list.get(one.apply(plain()))));
-    }
-
-    /** What a mod's recipe asks of its input. */
-    private static boolean matches(Asks mod, ItemStack a, ItemStack b) {
-        return mod.same(a, b);
-    }
-
-    @Test
-    void aRecipeForAPlainOneTakesOneWithAPlace() throws Exception {
-        for (Class<? extends Asks> type : java.util.List.of(AsksWhetherThereIsOne.class, HandsBothOn.class)) {
-            Asks mod = mod(type);
-            assertTrue(matches(mod, plain(), compass(1)), type.getName());
-            assertTrue(matches(mod, compass(1), plain()), type.getName());
-            assertFalse(matches(mod, plain(), tagged(compass(1), 1)), type.getName());
-        }
-        Asks game = ItemStack::areItemStackTagsEqual;
-        assertTrue(matches(game, plain(), compass(1)));
-        assertFalse(game.same(plain(), compass(1)));
-        assertFalse(matches(game, plain(), tagged(compass(1), 1)));
+        for (int place : new int[] {1, 2, 1, 3, 2, 1}) list.merge(compass(place), 1, Integer::sum);
+        list.merge(plain(), 1, Integer::sum);
+        System.gc();
+        assertEquals(java.util.Arrays.asList(3, 2, 1, 1), java.util.Arrays.asList(list.get(compass(1)), list.get(compass(2)), list.get(compass(3)), list.get(plain())));
+        ItemStack bound = compass(1);
+        bound.setTagCompound((NBTTagCompound) mod.getClass().getField("LOW").get(null));
+        assertTrue(((java.util.Comparator<ItemStack>) mod).compare(bound, compass(1)) < 0, "a mod's own mark is still known");
+        assertNull(compass(1).getTagCompound());
     }
 
     @Test
@@ -237,9 +214,9 @@ class TagComparisons1122Test {
     @Test
     void theStacksOwnTagStaysAsItWas() {
         ItemStack stack = compass(1);
-        assertSame(stack.getTagCompound(), SentStacks1122.comparedTag(stack));
-        assertFalse(SentStacks1122.hasComparedTag(plain()));
-        assertNull(plain().getTagCompound());
+        assertTrue(SentStacks1122.hasComparedTag(stack));
+        assertFalse(stack.hasTagCompound());
+        assertNull(stack.getTagCompound());
         ItemStack old = tagged(plain(), 1);
         assertSame(old.getTagCompound(), SentStacks1122.comparedTag(old));
         NBTTagCompound own = tagged(stack, 1).getTagCompound();

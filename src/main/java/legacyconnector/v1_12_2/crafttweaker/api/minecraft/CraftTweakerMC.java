@@ -132,8 +132,7 @@ public final class CraftTweakerMC {
     }
 
     public static boolean matches(IItemStack item, ItemStack stack, boolean wildcardSize) {
-        // what today's game adds to a stack no script can name
-        if (item != null && stack != null && org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.withoutParts(stack.getTagCompound()) != null) return matchesExact(item, stack);
+        if (item != null && stack != null && stack.hasTagCompound()) return matchesExact(item, stack);
         ItemStack own = getItemStack(item);
         return !own.isEmpty() && stack != null && !stack.isEmpty() && own.getItem() == stack.getItem()
                 && (wildcardSize || own.getCount() >= stack.getCount())
@@ -147,7 +146,7 @@ public final class CraftTweakerMC {
      */
     public static boolean matchesExact(IItemStack item, ItemStack stack) {
         ItemStack own = getItemStack(item);
-        NBTTagCompound tag = org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.withoutParts(own.getTagCompound()), other = org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.withoutParts(stack.getTagCompound());
+        NBTTagCompound tag = own.getTagCompound(), other = stack.getTagCompound();
         if ((tag == null) != (other == null)) return false;
         if (tag != null && tag.getKeySet().equals(other.getKeySet())) {
             for (String key : tag.getKeySet()) if (!tag.getTag(key).equals(other.getTag(key))) return false;
