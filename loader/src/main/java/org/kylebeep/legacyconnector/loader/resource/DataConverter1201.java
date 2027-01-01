@@ -1715,6 +1715,12 @@ public final class DataConverter1201 {
                     r.remove("conditions");
                     r.add("conditions", branch.get("conditions"));
                 }
+                // Forge's recipe manager asked the conditions of the file itself before it looked at the branches (its advancements never did)
+                if (o.get("conditions") instanceof JsonArray whole && !whole.isEmpty()) {
+                    JsonArray all = whole.deepCopy();
+                    if (r.get("conditions") instanceof JsonArray own) all.addAll(own);
+                    r.add("conditions", all);
+                }
                 Ctx bc = new Ctx();
                 JsonObject original = keepsOriginal(r) ? r.deepCopy() : null;
                 recipeBody(r, bc);

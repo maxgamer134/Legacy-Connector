@@ -491,6 +491,28 @@ class DataConverter1201Test {
         assertTrue(second.contains("\"neoforge:not\"") && second.contains("\"id\":\"x:w\"") && second.contains("neoforge:conditions"), second);
     }
 
+    /** Forge's RecipeManager skipped the whole file when its own conditions did not hold; its advancements asked the branches only. */
+    @Test
+    void theConditionsOfAConditionalRecipeFileHoldForEveryBranch() {
+        String json = """
+                {"type":"forge:conditional","conditions":[{"type":"forge:mod_loaded","modid":"a"}],"recipes":[
+                 {"conditions":[{"type":"forge:true"}],"recipe":{"type":"m:ore","ingredient":{"item":"a:b"}}},
+                 {"conditions":[{"type":"forge:mod_loaded","modid":"c"}],"recipe":{"type":"m:ore","ingredient":{"item":"a:d"}}}]}""";
+        List<DataConverter1201.Out> outs = DataConverter1201.convert("data/m/recipes/c.json", json.getBytes(StandardCharsets.UTF_8), new DataConverter1201.Stats());
+        assertEquals(2, outs.size());
+        same("[{\"type\":\"neoforge:mod_loaded\",\"modid\":\"a\"},{\"type\":\"neoforge:true\"}]", conditions(outs.get(0)));
+        same("[{\"type\":\"neoforge:mod_loaded\",\"modid\":\"a\"},{\"type\":\"neoforge:mod_loaded\",\"modid\":\"c\"}]", conditions(outs.get(1)));
+        String advancement = """
+                {"conditions":[{"type":"forge:mod_loaded","modid":"a"}],"advancements":[
+                 {"conditions":[{"type":"forge:true"}],"advancement":{"criteria":{"x":{"trigger":"minecraft:tick"}}}}]}""";
+        outs = DataConverter1201.convert("data/m/advancements/c.json", advancement.getBytes(StandardCharsets.UTF_8), new DataConverter1201.Stats());
+        same("[{\"type\":\"neoforge:true\"}]", conditions(outs.get(0)));
+    }
+
+    private static JsonElement conditions(DataConverter1201.Out out) {
+        return JsonParser.parseString(new String(out.data(), StandardCharsets.UTF_8)).getAsJsonObject().get("neoforge:conditions");
+    }
+
     /**
      * A mod's own shears-only match_tool (1.16 "item", now "items"; or 1.20 "items") also takes NeoForge's shears_dig ability, as NeoForge gave vanilla's
      * tables; a match_tool with more than the item stays as it is.
