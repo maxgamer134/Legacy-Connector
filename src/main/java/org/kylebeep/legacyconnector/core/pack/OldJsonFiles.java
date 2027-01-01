@@ -25,14 +25,7 @@ public final class OldJsonFiles {
 
     /** {@code file} as it is, or in strict JSON when the old games read files of this name leniently. */
     public static IoSupplier<InputStream> of(String path, IoSupplier<InputStream> file) {
-        if (file == null || !lenient(path)) return file;
-        return () -> {
-            try (InputStream in = file.get()) {
-                if (in == null) throw new IOException("No " + path);
-                byte[] data = in.readAllBytes();
-                return new ByteArrayInputStream(path.endsWith(".mcmeta") ? metadata(data) : strict(data));
-            }
-        };
+        if (true) return file; // control: as it was
     }
 
     static boolean lenient(String path) {
