@@ -1,0 +1,64 @@
+# The released 0.6.3: a wire and a latch of ProjectRed and a cable of Mekanism, all parts of ForgeMultipart, the world closed.
+# judge: a red wire, a latch and a grey cable on the floor in every picture.
+mods: 1.7.10 ForgeMultipart-1.7.10-1.2.0.345-universal.jar
+mods: 1.7.10 CodeChickenCore-1.7.10-1.0.7.48-universal.jar
+mods: 1.7.10 MrTJPCore-1.1.0.33-universal.jar
+mods: 1.7.10 ProjectRed-1.7.10-4.7.0pre12.95-Base.jar
+mods: 1.7.10 ProjectRed-1.7.10-4.7.0pre12.95-Integration.jar
+mods: 1.7.10 Mekanism-1.7.10-9.1.1.1031.jar
+world: minecraft:flat
+failures: all
+cmd /difficulty peaceful
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set noon
+cmd /fill -3 149 -6 12 149 6 minecraft:smooth_stone
+cmd /fill -3 150 -6 12 155 6 minecraft:air
+cmd /gamemode creative @s
+cmd /clear @s
+slot 0
+wait 20
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/covers-saved.js").normalize().toAbsolutePath())); msOld=true; "loaded"
+cmd /tp @s 0.5 151 0.5 0 90
+wait 10
+expect ^given true$ :: msPart("wire")
+wait 5
+use
+wait 10
+js msNow=msServer(0)
+expect ^1 parts :: msNow
+js msNow=msDisk(0)
+expect ^disk \{.*id :: msNow
+cmd /tp @s 2.5 151 0.5 0 90
+wait 10
+expect ^given true$ :: msPart("latch")
+wait 5
+use
+wait 10
+js msNow=msServer(2)
+expect ^1 parts :: msNow
+cmd /clear @s
+wait 5
+js msWas=msServer(2)
+use
+wait 10
+expect ^switched true$ :: "switched "+(msServer(2)!==msWas)
+js msNow=msDisk(2)
+expect ^disk \{.*id :: msNow
+cmd /tp @s 4.5 151 0.5 0 90
+wait 10
+expect ^given true$ :: msPart("cable")
+wait 5
+use
+wait 10
+js msNow=msServer(4)
+expect ^1 parts :: msNow
+js msNow=msDisk(4)
+expect ^disk \{.*id :: msNow
+cmd /clear @s
+cmd /tp @s 2.5 151 -3.5 0 40
+wait 40
+shot covers1710-parts-made-before
+expect ^kept 3$ :: msKeep([0,2,4])
+expect ^saved$ :: msSave()
+wait 20
