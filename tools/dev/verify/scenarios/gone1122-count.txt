@@ -1,4 +1,4 @@
-# Ender Utilities (1.12.2) saves 200 of something as Count 127 and ActualCount 200. Its tile entity stands in five of the game's furnaces; the mod goes, slots are
+# Ender Utilities (1.12.2) saves 200 of something as Count 72 (the lower seven bits) and ActualCount 200, and 256 as Count 0. Its tile entity stands in five of the game's furnaces; the mod goes, slots are
 # used and blocks broken, the mod comes back. All that was not used is the mod's again, what was left of a used slot lies there, and nothing is there twice.
 # judge: furnaces between glass walls; items lie in the second pen after the mod is back.
 mods: 1.12.2 enderutilities-1.12.2-0.7.15.jar
@@ -44,34 +44,34 @@ js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenari
 expect ^put TileEntityJSU$ :: gmPutHandler(0,"fi.dy.masa.enderutilities.tileentity.TileEntityJSU",{0:["stone",200],2:["iron_ingot",5],10:["gold_ingot",200]})
 expect ^put TileEntityJSU$ :: gmPutHandler(4,"fi.dy.masa.enderutilities.tileentity.TileEntityJSU",{0:["stone",200],2:["iron_ingot",5],10:["gold_ingot",200]})
 expect ^put TileEntityJSU$ :: gmPutHandler(8,"fi.dy.masa.enderutilities.tileentity.TileEntityJSU",{0:["stone",200],2:["iron_ingot",5],10:["gold_ingot",200]})
-expect ^put TileEntityJSU$ :: gmPutHandler(12,"fi.dy.masa.enderutilities.tileentity.TileEntityJSU",{0:["stone",200],2:["iron_ingot",5],10:["gold_ingot",200]})
+expect ^put TileEntityJSU$ :: gmPutHandler(12,"fi.dy.masa.enderutilities.tileentity.TileEntityJSU",{0:["stone",200],2:["iron_ingot",5],10:["gold_ingot",256]})
 expect ^put TileEntityJSU$ :: gmPutHandler(16,"fi.dy.masa.enderutilities.tileentity.TileEntityJSU",{0:["stone",200],2:["iron_ingot",5],10:["gold_ingot",200]})
 wait 20
 expect ^minecraft:furnace TileEntityJSU gold_ingot=200 iron_ingot=5 stone=200\.$ :: gmHas(0)
 expect ^minecraft:furnace TileEntityJSU gold_ingot=200 iron_ingot=5 stone=200\.$ :: gmHas(4)
 expect ^minecraft:furnace TileEntityJSU gold_ingot=200 iron_ingot=5 stone=200\.$ :: gmHas(8)
-expect ^minecraft:furnace TileEntityJSU gold_ingot=200 iron_ingot=5 stone=200\.$ :: gmHas(12)
+expect ^minecraft:furnace TileEntityJSU gold_ingot=256 iron_ingot=5 stone=200\.$ :: gmHas(12)
 expect ^minecraft:furnace TileEntityJSU gold_ingot=200 iron_ingot=5 stone=200\.$ :: gmHas(16)
 js gmDisk(0)
 shot gone1122-count-made
 restart -enderutilities-1.12.2-0.7.15.jar
 wait 100
 js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/gone-count.js").normalize().toAbsolutePath())); gmOld=false; "loaded"
-expect ^minecraft:furnace \w+ iron_ingot=5 stone=127\.$ :: gmHas(0)
-expect ^minecraft:furnace \w+ iron_ingot=5 stone=127\.$ :: gmHas(4)
-expect ^minecraft:furnace \w+ iron_ingot=5 stone=127\.$ :: gmHas(8)
-expect ^minecraft:furnace \w+ iron_ingot=5 stone=127\.$ :: gmHas(12)
-expect ^minecraft:furnace \w+ iron_ingot=5 stone=127\.$ :: gmHas(16)
+expect ^minecraft:furnace \w+ iron_ingot=5 stone=72\.$ :: gmHas(0)
+expect ^minecraft:furnace \w+ iron_ingot=5 stone=72\.$ :: gmHas(4)
+expect ^minecraft:furnace \w+ iron_ingot=5 stone=72\.$ :: gmHas(8)
+expect ^minecraft:furnace \w+ iron_ingot=5 stone=72\.$ :: gmHas(12)
+expect ^minecraft:furnace \w+ iron_ingot=5 stone=72\.$ :: gmHas(16)
 js gmDisk(4)
-expect ^taken 100$ :: gmTakeSome(4,0,100)
+expect ^taken 50$ :: gmTakeSome(4,0,50)
 expect ^taken 5$ :: gmTakeSome(12,2,5)
-expect ^taken 100$ :: gmTakeSome(16,0,100)
+expect ^taken 50$ :: gmTakeSome(16,0,50)
 wait 5
 expect ^broken true$ :: gmBreak(8)
 expect ^broken true$ :: gmBreak(16)
 wait 20
-expect ^lies gold_ingot=127 iron_ingot=5 stone=127\.$ :: gmPen(8)
-expect ^lies gold_ingot=127 iron_ingot=5 stone=27\.$ :: gmPen(16)
+expect ^lies gold_ingot=72 iron_ingot=5 stone=72\.$ :: gmPen(8)
+expect ^lies gold_ingot=72 iron_ingot=5 stone=22\.$ :: gmPen(16)
 shot gone1122-count-broken
 cmd /kill @e[type=item]
 wait 5
@@ -85,9 +85,9 @@ shot gone1122-count-many
 restart
 wait 100
 js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/gone-count.js").normalize().toAbsolutePath())); gmOld=false; "loaded"
-expect ^minecraft:furnace \w+ iron_ingot=5 stone=27\.$ :: gmHas(4)
-expect ^minecraft:furnace \w+ iron_ingot=5 stone=127\.$ :: gmHas(0)
-expect ^minecraft:furnace \w+ stone=127\.$ :: gmHas(12)
+expect ^minecraft:furnace \w+ iron_ingot=5 stone=22\.$ :: gmHas(4)
+expect ^minecraft:furnace \w+ iron_ingot=5 stone=72\.$ :: gmHas(0)
+expect ^minecraft:furnace \w+ stone=72\.$ :: gmHas(12)
 expect ^minecraft:air nothing$ :: gmHas(8)
 expect ^lies stone=4096\.$ :: gmPen(20)
 cmd /kill @e[type=item]
@@ -101,8 +101,8 @@ wait 100
 js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/gone-count.js").normalize().toAbsolutePath())); gmOld=false; "loaded"
 expect ^minecraft:furnace TileEntityJSU gold_ingot=200 iron_ingot=5 stone=200\.$ :: gmHas(0)
 expect ^minecraft:furnace TileEntityJSU gold_ingot=200 iron_ingot=5\.$ :: gmHas(4)
-expect ^lies stone=27\.$ :: gmPen(4)
-expect ^minecraft:furnace TileEntityJSU gold_ingot=200 stone=200\.$ :: gmHas(12)
+expect ^lies stone=22\.$ :: gmPen(4)
+expect ^minecraft:furnace TileEntityJSU gold_ingot=256 stone=200\.$ :: gmHas(12)
 js gmDisk(4)
 shot gone1122-count-back
 restart
@@ -110,6 +110,6 @@ wait 100
 js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/gone-count.js").normalize().toAbsolutePath())); gmOld=false; "loaded"
 expect ^minecraft:furnace TileEntityJSU gold_ingot=200 iron_ingot=5 stone=200\.$ :: gmHas(0)
 expect ^minecraft:furnace TileEntityJSU gold_ingot=200 iron_ingot=5\.$ :: gmHas(4)
-expect ^lies stone=27\.$ :: gmPen(4)
-expect ^minecraft:furnace TileEntityJSU gold_ingot=200 stone=200\.$ :: gmHas(12)
+expect ^lies stone=22\.$ :: gmPen(4)
+expect ^minecraft:furnace TileEntityJSU gold_ingot=256 stone=200\.$ :: gmHas(12)
 expect ^lies \.$ :: gmPen(20)
