@@ -109,8 +109,20 @@ public final class ItemStack implements legacyconnector.v1_12_2.net.minecraftfor
                 if (tag.hasKey("ForgeCaps", 10)) this.mcc$capNbt = tag.getCompoundTag("ForgeCaps");
                 this.mcc$deepslate = tag.getBoolean("mcc$deepslate");
                 this.mcc$modernExtra = org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.readExtra(tag);
+                org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.settleExtra(this);
             }
         }
+    }
+
+    /** The item as it is, also of an empty stack. */
+    public Item mcc$rawItem() {
+        return item;
+    }
+
+    /** The tag says now what was kept beside it. */
+    public void mcc$settled(NBTTagCompound tag) {
+        stackTagCompound = tag;
+        mcc$modernExtra = null;
     }
 
     public boolean isEmpty() {
@@ -1367,6 +1379,7 @@ public final class ItemStack implements legacyconnector.v1_12_2.net.minecraftfor
                 if (mcc$backing != null) mcc$commit();
             }
         }
+        if (mcc$backing == null) org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.settleExtra(this);
     }
 
     // ------------------------------------------------------------------ more 1.12.2 / Forge stack API
