@@ -35,25 +35,25 @@ var SEE = (function () {
             return place + ' half ' + say(k('half')) + ' wanted ' + say(half) + ' hole ' + say(hole) + ' both ' + say(k('both')) + ' wanted ' + say(both)
                 + ' apart ' + off(half, hole) + ' off ' + off(k('half'), half) + ' ' + off(k('both'), both);
         },
-        // beside the head, the mean of many pictures: what a force field adds to a black wall
+        // beside the body and inside the field (a ball, 0.2 of the picture's height in radius around 0.6 of it), the mean of many pictures: what it adds to a black wall
         gather: function (what, pictures) {
             var all = [0, 0, 0], n = 0, frame = 0, E = Java.type('net.neoforged.neoforge.client.event.RenderFrameEvent$Post'), B = Java.type('net.neoforged.neoforge.common.NeoForge').EVENT_BUS;
             kept[what] = null;
             B.addListener(Java.type('net.neoforged.bus.api.EventPriority').LOWEST, false, E.class, function (e) {
                 if (n >= pictures || ++frame % 7) return;
                 var t = mc.getMainRenderTarget(), image = Java.type('net.minecraft.client.Screenshot').takeScreenshot(t);
-                try { for (var i = -2; i <= 2; i++) { var c = mean(image, t.width / 2 + t.height * 0.16 | 0, t.height / 2 + i * t.height * 0.03 | 0); for (var k = 0; k < 3; k++) all[k] += c[k] / 5; } }
+                try { for (var i = -2; i <= 2; i++) { var c = mean(image, t.width / 2 + t.height * 0.12 | 0, t.height * (0.53 + i * 0.03) | 0); for (var k = 0; k < 3; k++) all[k] += c[k] / 5; } }
                 finally { image.close(); }
                 if (++n == pictures) kept[what] = all.map(function (v) { return v / n; });
             });
             return 'gathering ' + what;
         },
         gathered: function (what) { return kept[what] ? 'gathered ' + what : 'not yet'; },
-        // The old drawing adds picture * colour * strength for every layer; the picture is grey, 127 of 255 in the mean.
+        // The mod draws the ball twice, with the picture moving at two speeds, and the old game showed its near side only: each time picture * colour * strength is added.
+        // The picture of 1.7.10 is opaque and grey, 126.7 of 255 in the mean.
         field: function (what, colour, strength) {
-            var add = kept[what].map(function (v, i) { return v - kept.bare[i]; }), one = colour.map(function (c) { return 127 * strength * c / 255; });
-            var layers = Math.max(1, Math.round((add[0] + add[1] + add[2]) / (one[0] + one[1] + one[2]))), want = one.map(function (v) { return v * layers; });
-            return what + ' adds ' + add.map(function (v) { return v.toFixed(1); }).join(',') + ' wanted ' + want.map(function (v) { return v.toFixed(1); }).join(',') + ' layers ' + layers + ' off ' + off(add, want);
+            var add = kept[what].map(function (v, i) { return v - kept.bare[i]; }), one = colour.map(function (c) { return 2 * 126.7 * strength * c / 255; });
+            return what + ' adds ' + add.map(function (v) { return v.toFixed(1); }).join(',') + ' wanted ' + one.map(function (v) { return v.toFixed(1); }).join(',') + ' off ' + off(add, one);
         },
         // the colour most of the changed points have, against the picture without the thing
         picture: function () {

@@ -4,6 +4,8 @@
 # colour is only written down, for the eye.
 mods: 1.7.10 FiskHeroes-1.7.10-2.4.0
 failures: all
+# the mod asks its author's server for a list at each start: the workflow closes that address before the game
+expect ^closed true$ :: "closed " + Java.type("java.net.InetAddress").getByName("gist.githubusercontent.com").isLoopbackAddress()
 js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/see-through-suit.js").normalize().toAbsolutePath())); "loaded"
 js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/see-through-suit-fisk.js").normalize().toAbsolutePath())); "loaded"
 wait 40

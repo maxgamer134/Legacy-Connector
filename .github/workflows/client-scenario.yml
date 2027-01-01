@@ -146,6 +146,23 @@ jobs:
           chmod +x gradlew
           python3 tools/dev/verify/ci_build.py writeScreenshotTestLaunch
 
+      # one of the old mods asks its author's servers at each start: here the names lead back to this runner, and nothing is played unless Java sees it that way
+      - name: Close the web addresses an old mod asks
+        run: |
+          for h in gist.githubusercontent.com raw.githubusercontent.com api.curseforge.com; do printf '127.0.0.1 %s\n::1 %s\n' "$h" "$h"; done | sudo tee -a /etc/hosts
+          cat > "$RUNNER_TEMP/Closed.java" <<'JAVA'
+          public class Closed {
+              public static void main(String[] hosts) throws Exception {
+                  for (String h : hosts) {
+                      for (var a : java.net.InetAddress.getAllByName(h)) if (!a.isLoopbackAddress()) { System.out.println("OPEN " + h + " " + a); System.exit(1); }
+                      try { new java.net.URL("https://" + h + "/").openConnection().getInputStream(); System.out.println("ANSWERED " + h); System.exit(1); }
+                      catch (java.net.ConnectException e) { System.out.println("closed " + h + ": " + e.getMessage()); }
+                  }
+              }
+          }
+          JAVA
+          java "$RUNNER_TEMP/Closed.java" gist.githubusercontent.com raw.githubusercontent.com api.curseforge.com
+
       - name: Run the scenarios
         env:
           SCENARIOS: ${{ matrix.scenarios }}

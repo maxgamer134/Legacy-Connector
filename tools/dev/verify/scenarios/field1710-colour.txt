@@ -1,10 +1,12 @@
 # A force field of an old mod (Fisk's Superheroes, 1.7.10) in the colour the suit's file asks for (#151).
 # The mod draws it with the picture of the enchantment glint, added to what is behind it. That picture was grey until 1.14.4 and is purple since 1.15: white fields were purple.
-# Before a black wall, the mean of many pictures beside the head (see-through-suit.js): a white field adds the same to red, green and blue, and as much as the grey picture times
+# Before a black wall, the mean of many pictures beside the body (see-through-suit.js): a white field adds the same to red, green and blue, and as much as the grey picture times
 # the strength, for every layer of it. Two suits of plain fields, one white and one in the colour of a suit of the mod.
 # The old picture comes from the original client jar; this mod has old coremods, so the jar is there.
 mods: 1.7.10 FiskHeroes-1.7.10-2.4.0
 failures: all
+# the mod asks its author's server for a list at each start: the workflow closes that address before the game
+expect ^closed true$ :: "closed " + Java.type("java.net.InetAddress").getByName("gist.githubusercontent.com").isLoopbackAddress()
 js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/see-through-suit.js").normalize().toAbsolutePath())); "loaded"
 js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/see-through-suit-fisk.js").normalize().toAbsolutePath())); "loaded"
 wait 40
