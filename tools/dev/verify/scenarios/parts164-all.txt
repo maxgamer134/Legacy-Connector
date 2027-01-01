@@ -1,0 +1,66 @@
+# ForgeMultipart (1.6.4) and the mods that register parts with it
+# Each kind of part the mods registered stands in a block of its own, then a block with six plates and one with all kinds that fit together. The chunk is saved,
+# unloaded and read again, the game is started again, and both once more: the same parts with the same data on the server, the same kinds on the client.
+# judge: the same rows of parts in all pictures, none missing.
+mods: 1.6.4 ForgeMultipart-universal-1.6.4-1.0.1.268.jar
+mods: 1.6.4 CodeChickenCore-1.6.4-0.9.0.9-universal.jar
+mods: 1.6.4 CoFHCore-2.0.0.5.jar
+mods: 1.6.4 ThermalExpansion-3.0.0.7.jar
+mods: 1.6.4 Mekanism-6.0.3.30.jar
+world: minecraft:flat
+failures: all
+cmd /difficulty peaceful
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule randomTickSpeed 0
+cmd /time set noon
+cmd /gamemode spectator @s
+js load(String((java.lang.System.getenv("LC_REPO_ROOT") ? java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")) : mc.gameDirectory.toPath().resolve("../..")).resolve("tools/dev/verify/scenarios/parts-all.js")))
+js paOld=true
+cmd /tp @s 829.5 178 20.5 0 90
+wait 100
+cmd /fill 796 149 -4 862 149 62 minecraft:smooth_stone
+js paNow=paPut()
+expect ^put [1-9]\d* places: .* six 6, together [1-9]\d*; kinds  :: paNow
+wait 40
+js paIds()
+expect ^kept \d+, empty 0 $ :: paKeep()
+expect ^client differs 0 of :: paClient()
+shot parts164-all-placed
+js paMark()
+cmd /tp @s -600.5 158 0.5 0 45
+wait 200
+expect ^loaded 0$ :: paLoaded()
+cmd /tp @s 829.5 178 20.5 0 90
+wait 100
+expect ^still the old ones 0$ :: paFresh()
+expect ^lost 0 other 0 of [1-9]\d*$ :: paSame()
+expect ^client differs 0 of :: paClient()
+expect ^saved as \{"savedMultipart":\d+\}$ :: paIds()
+shot parts164-all-read-again
+restart
+wait 100
+js load(String((java.lang.System.getenv("LC_REPO_ROOT") ? java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")) : mc.gameDirectory.toPath().resolve("../..")).resolve("tools/dev/verify/scenarios/parts-all.js")))
+js paOld=true
+expect ^lost 0 other 0 of [1-9]\d*$ :: paSame()
+expect ^client differs 0 of :: paClient()
+expect ^saved as \{"savedMultipart":\d+\}$ :: paIds()
+shot parts164-all-started-again
+js paMark()
+cmd /tp @s -600.5 158 0.5 0 45
+wait 200
+expect ^loaded 0$ :: paLoaded()
+cmd /tp @s 829.5 178 20.5 0 90
+wait 100
+expect ^still the old ones 0$ :: paFresh()
+expect ^lost 0 other 0 of [1-9]\d*$ :: paSame()
+expect ^client differs 0 of :: paClient()
+expect ^saved as \{"savedMultipart":\d+\}$ :: paIds()
+restart
+wait 100
+js load(String((java.lang.System.getenv("LC_REPO_ROOT") ? java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")) : mc.gameDirectory.toPath().resolve("../..")).resolve("tools/dev/verify/scenarios/parts-all.js")))
+js paOld=true
+expect ^lost 0 other 0 of [1-9]\d*$ :: paSame()
+expect ^client differs 0 of :: paClient()
+expect ^saved as \{"savedMultipart":\d+\}$ :: paIds()
+shot parts164-all-second-start
