@@ -18,11 +18,11 @@ public class OreDictionary {
     }
 
     public static ArrayList<ItemStack> getOres(String name) {
-        return legacyconnector.v1_7_10.net.minecraftforge.oredict.OreDictionary.getOres(name);
+        return legacyconnector.v1_6_4.facade.net.minecraftforge.oredict.OreDictionary.mcc$legacy$getOres(name);
     }
 
     public static ArrayList<ItemStack> getOres(Integer id) {
-        return legacyconnector.v1_7_10.net.minecraftforge.oredict.OreDictionary.getOres(id);
+        return legacyconnector.v1_6_4.facade.net.minecraftforge.oredict.OreDictionary.mcc$legacy$getOres(id);
     }
 
     public static void registerOreHandler(IOreHandler handler) {

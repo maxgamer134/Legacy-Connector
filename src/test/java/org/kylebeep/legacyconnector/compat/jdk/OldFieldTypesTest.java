@@ -73,6 +73,7 @@ class OldFieldTypesTest {
         assertSame(float.class, OldFieldTypes.typeAs(field(EntityLivingBase.class, "lastDamage"), float.class, "1.6.4"));
         assertTrue(LegacyFieldOrder.wasStatic(manager, "sndSystem", "1.2.5"));
         assertTrue(LegacyFieldOrder.wasStatic(manager, "loaded", "1.4.7"));
+        assertTrue(LegacyFieldOrder.wasStatic(manager, "loaded", "1.3.2"));
         assertFalse(LegacyFieldOrder.wasStatic(manager, "options", "1.4.7"));
         assertSame(system.getType(), ReflectionCompat.getType(system), "no mod on the stack");
     }

@@ -253,6 +253,7 @@ public class CraftingManager {
                 }
             }
         }
+        if (recipes instanceof OfTheTime) own();
         // one list object, refreshed when either side changed: mods keep the list they got and compare it by identity
         if (recipes instanceof WithVanilla) {
             WithVanilla list = asked();
@@ -276,6 +277,7 @@ public class CraftingManager {
         if (list == null) return false;
         if (list == recipes) return true;
         for (WithVanilla l : older.values()) if (l == list) return true;
+        for (OfTheTime l : ofTheTime.values()) if (l == list) return true;
         return false;
     }
 
@@ -283,6 +285,7 @@ public class CraftingManager {
     @SuppressWarnings({"rawtypes", "unchecked"})
     private List<Object> own() {
         List now = recipes;
+        if (now instanceof OfTheTime) recipes = now = withVanilla; // a mod wrote back the list it was given
         if (now instanceof WithVanilla || now == null) return registered;
         if (now != adopted) adopt(now);
         return now;
@@ -290,11 +293,12 @@ public class CraftingManager {
 
     /**
      * A mod wrote its own list into the field. One copied from the old list holds vanilla's views where the mod wants them; those it left out are
-     * removed, as they were in 1.7.10. Any other is given them ({@link #syncSwappedViews}).
+     * removed, as they were in 1.7.10, but not those the mod never saw ({@link OfTheTime}). Any other is given them ({@link #syncSwappedViews}).
      */
     private synchronized void adopt(List<?> list) {
         if (list == adopted) return;
         adopted = list;
+        java.util.Set<Object> unseen = unseen(list);
         var views = new org.kylebeep.legacyconnector.v1_7_10.bridge.SwappedListViews();
         // the release whose list it was copied from, else the one of the mod that asks
         WithVanilla from = asked();
@@ -310,8 +314,22 @@ public class CraftingManager {
         }
         swappedForm = from.form;
         List<Object> shown = from.views();
-        if (views.adopt(list, shown, from.vanilla)) for (Object view : shown) if (!views.contains(view)) VanillaRecipes1710.remove(view);
+        if (views.adopt(list, shown, from.vanilla)) for (Object view : shown) if (!views.contains(view) && !unseen.contains(view)) VanillaRecipes1710.remove(view);
         swappedViews = views;
+    }
+
+    /** Puts the recipes back that were hidden from the mod that copied the list, and answers all that are hidden from some mod: none of them was taken out. */
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    private java.util.Set<Object> unseen(List list) {
+        java.util.Set<Object> out = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
+        if (ofTheTime.isEmpty()) return out;
+        for (OfTheTime l : ofTheTime.values()) l.hidden(out);
+        try {
+            for (java.util.ListIterator it = list.listIterator(); it.hasNext();) if (it.next() instanceof NoRecipe n && n.hidden != null) it.set(n.hidden);
+        } catch (RuntimeException e) {
+            // a list that cannot be changed keeps the empty places
+        }
+        return out;
     }
 
     static {
@@ -322,6 +340,20 @@ public class CraftingManager {
         withVanilla.dropped.clear();
         withVanilla.release();
         older.values().forEach(WithVanilla::release);
+    }
+
+    private final java.util.Map<String, OfTheTime> ofTheTime = new java.util.HashMap<>();
+
+    /**
+     * {@link #getRecipeList} for the mods of a release that lacked some of what the game has now: where {@code hiding}, a recipe with a thing the
+     * release lacked shows as one that makes nothing. The same list object for every mod of the {@code release}.
+     *
+     * @param results whether every recipe of that release had a result: 1.3.2 and older knew only shaped and shapeless ones
+     */
+    @SuppressWarnings("rawtypes")
+    public synchronized List mcc$recipeList(String release, boolean results, java.util.function.BooleanSupplier hiding, java.util.function.Predicate<ItemStack> lacks) {
+        if (!(getRecipeList() instanceof WithVanilla all)) return recipes;
+        return ofTheTime.computeIfAbsent(release + (results ? " results " : " ") + all.form, k -> new OfTheTime(all, results, hiding, lacks));
     }
 
     /**
@@ -473,6 +505,19 @@ public class CraftingManager {
             backingMods = backing.mcc$mods();
         }
 
+        /** Entries set in place; the list's own count of changes leaves them out. */
+        private int replaced;
+
+        /** Another number after every change. */
+        long changes() {
+            fresh();
+            return (long) replaced << 32 | modCount & 0xFFFFFFFFL;
+        }
+
+        boolean ofMod(int index) {
+            return ofMods.get(index);
+        }
+
         /** Takes over what was registered another way since (Applied Energistics of 1.6.4 stopped in postInit: its position was past the copy's end). */
         @Override
         protected void fresh() {
@@ -555,6 +600,7 @@ public class CraftingManager {
             if (!ofMods.get(index)) return rawGet(index);
             backing.set(inBacking(index), o);
             Object old = rawSet(index, o);
+            replaced++;
             synced();
             return old;
         }
@@ -576,8 +622,205 @@ public class CraftingManager {
         }
     }
 
+    /**
+     * The list as a release without some of the game's things shows it (see {@link #mcc$recipeList}). An entry stands at the same position as in the
+     * whole list, and every change goes to that one. A mod that takes an empty place out (each recipe without a result) took out nothing its game had: the
+     * place goes here, the recipe stays. The mods wrote their recipes themselves: of those only one with a stack of such a thing is
+     * hidden, not one whose ore name also has it.
+     */
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    private static final class OfTheTime extends org.kylebeep.legacyconnector.core.LiveArrayList<Object> {
+        private final WithVanilla all;
+        private final boolean results;
+        private final java.util.function.BooleanSupplier hiding;
+        private final java.util.function.Predicate<ItemStack> lacks;
+        /** What stands here for each entry of the whole list. */
+        private java.util.Map<Object, Object> shown = new java.util.IdentityHashMap<>();
+        /** Recipes mods added through this list: never hidden. */
+        private final java.util.Set<Object> own = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
+        /** Where each entry stands in the whole list. */
+        private final List<Integer> places = new ArrayList<>();
+        /** The hidden recipes whose empty place a mod took out, the game's by their id: a world makes new objects for them. */
+        private final java.util.Set<Object> gone = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
+        private final java.util.Set<net.minecraft.resources.ResourceLocation> goneIds = new java.util.HashSet<>();
+        private boolean hid;
+        private boolean filled;
+        private long seen;
+
+        OfTheTime(WithVanilla all, boolean results, java.util.function.BooleanSupplier hiding, java.util.function.Predicate<ItemStack> lacks) {
+            this.all = all;
+            this.results = results;
+            this.hiding = hiding;
+            this.lacks = lacks;
+        }
+
+        @Override
+        protected void fresh() {
+            boolean hide = hiding.getAsBoolean();
+            long now = all.changes();
+            if (filled && now == seen && hide == hid) return;
+            java.util.Map<Object, Object> known = hide == hid ? shown : java.util.Map.of(), next = new java.util.IdentityHashMap<>();
+            List<Object> entries = new ArrayList<>(all.size());
+            places.clear();
+            for (int i = 0; i < all.size(); i++) {
+                Object recipe = all.get(i);
+                if (isGone(recipe)) continue;
+                Object entry = recipe == null || !hide && !results || own.contains(recipe) ? recipe : known.get(recipe);
+                if (entry == null && recipe != null) {
+                    boolean ofGame = !all.ofMod(i);
+                    entry = hide && lacking(recipe, ofGame) || results && ofGame && withoutResult(recipe) ? new NoRecipe(results, recipe) : recipe;
+                }
+                next.put(recipe, entry);
+                entries.add(entry);
+                places.add(i);
+            }
+            shown = hide || results ? next : new java.util.IdentityHashMap<>();
+            rawReplace(entries);
+            filled = true;
+            hid = hide;
+            seen = now;
+        }
+
+        private boolean isGone(Object recipe) {
+            if (gone.isEmpty() && goneIds.isEmpty() || recipe == null) return false;
+            if (gone.contains(recipe)) return true;
+            var id = goneIds.isEmpty() ? null : VanillaRecipes1710.idOf(recipe);
+            return id != null && goneIds.contains(id);
+        }
+
+        /** Adds the recipes this list does not show. */
+        void hidden(java.util.Set<Object> out) {
+            for (Object entry : shown.values()) if (entry instanceof NoRecipe n && n.hidden != null) out.add(n.hidden);
+            if (gone.isEmpty() && goneIds.isEmpty()) return;
+            for (int i = 0; i < all.size(); i++) if (isGone(all.get(i))) out.add(all.get(i));
+        }
+
+        /** The place in the whole list of the entry at {@code index}. */
+        private int place(int index) {
+            return index < places.size() ? places.get(index) : all.size();
+        }
+
+        private static boolean withoutResult(Object o) {
+            try {
+                return o instanceof IRecipe recipe && recipe.getRecipeOutput() == null;
+            } catch (RuntimeException | LinkageError e) {
+                return false;
+            }
+        }
+
+        private boolean lacking(Object o, boolean ofGame) {
+            if (!(o instanceof IRecipe recipe)) return false;
+            try {
+                if (lacks.test(recipe.getRecipeOutput())) return true;
+                Object[] cells = o instanceof ShapedRecipes s ? s.recipeItems : o instanceof ShapelessRecipes s ? s.recipeItems.toArray()
+                        : o instanceof legacyconnector.v1_7_10.net.minecraftforge.oredict.ShapedOreRecipe s ? s.getInput()
+                        : o instanceof legacyconnector.v1_7_10.net.minecraftforge.oredict.ShapelessOreRecipe s ? s.getInput().toArray() : new Object[0];
+                for (Object cell : cells) {
+                    if (cell instanceof ItemStack stack && lacks.test(stack)) return true;
+                    if (ofGame && cell instanceof List<?> any) for (Object e : any) if (e instanceof ItemStack stack && lacks.test(stack)) return true;
+                }
+            } catch (RuntimeException | LinkageError e) {
+                return false; // a mod's own recipe that cannot say what it makes yet
+            }
+            return false;
+        }
+
+        private void written() {
+            seen = all.changes();
+        }
+
+        @Override
+        public boolean add(Object o) {
+            fresh();
+            all.add(o);
+            own.add(o);
+            shown.put(o, o); // the mod wrote it
+            rawAdd(rawSize(), o);
+            places.add(all.size() - 1);
+            written();
+            return true;
+        }
+
+        @Override
+        public void add(int index, Object o) {
+            fresh();
+            all.add(place(index), o);
+            own.add(o);
+            shown.put(o, o);
+            fresh();
+        }
+
+        @Override
+        public boolean addAll(int index, Collection c) {
+            fresh();
+            List<Object> added = new ArrayList<>(c);
+            boolean changed = all.addAll(place(index), added);
+            own.addAll(added);
+            for (Object o : added) shown.put(o, o);
+            fresh();
+            return changed;
+        }
+
+        @Override
+        public Object remove(int index) {
+            fresh();
+            Object old = rawGet(index);
+            if (old instanceof NoRecipe n && n.hidden != null) {
+                var id = VanillaRecipes1710.idOf(n.hidden);
+                if (id != null) goneIds.add(id);
+                else gone.add(n.hidden);
+                shown.remove(n.hidden);
+                rawRemove(index);
+                places.remove(index);
+                return old;
+            }
+            all.remove(place(index));
+            rawRemove(index);
+            places.remove(index);
+            for (int i = index; i < places.size(); i++) places.set(i, places.get(i) - 1);
+            own.remove(old);
+            written();
+            return old;
+        }
+
+        @Override
+        public Object set(int index, Object o) {
+            fresh();
+            Object old = rawGet(index);
+            all.set(place(index), o);
+            if (all.get(place(index)) != o) return old; // the game's own stay
+            own.add(o);
+            shown.put(o, o);
+            rawSet(index, o);
+            written();
+            return old;
+        }
+
+        @Override
+        public void sort(java.util.Comparator c) {
+            fresh();
+            java.util.Map<Object, Object> now = shown;
+            all.sort(c == null ? null : (a, b) -> c.compare(now.getOrDefault(a, a), now.getOrDefault(b, b)));
+            fresh();
+        }
+    }
+
     /** Holds the place of a vanilla recipe that is gone (see {@link WithVanilla}). Vanilla's own special recipes answered no output either. */
     private static final class NoRecipe implements IRecipe {
+        private final boolean result;
+        /** The recipe a release without it does not see here, null where there is none. */
+        final Object hidden;
+
+        NoRecipe() {
+            this(false, null);
+        }
+
+        /** @param result whether it says it makes a stack of nothing, for mods whose game had no recipe without a result */
+        NoRecipe(boolean result, Object hidden) {
+            this.result = result;
+            this.hidden = hidden;
+        }
+
         @Override
         public boolean matches(InventoryCrafting inv, World world) {
             return false;
@@ -595,7 +838,7 @@ public class CraftingManager {
 
         @Override
         public ItemStack getRecipeOutput() {
-            return null;
+            return result ? new ItemStack((Item) null) : null;
         }
     }
 

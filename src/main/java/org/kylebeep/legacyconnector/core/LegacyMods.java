@@ -69,6 +69,11 @@ public final class LegacyMods {
         return "1.2.5".equals(sourceVersion) || "1.1".equals(sourceVersion) || "1.0".equals(sourceVersion);
     }
 
+    /** The release a mod that is hosted as 1.4.7 was made for, as the number tables know it ("1.2.5" for that and older ones); null for a mod of the hosting release. */
+    public static String hostedRelease(LegacyModRecord mod) {
+        return isPre13(mod) ? "1.2.5" : mod != null && "1.3.2".equals(mod.minecraftVersion()) ? "1.3.2" : null;
+    }
+
     /** Whether the mod is for Minecraft 1.3.2 or older, where a block was drawn, hit and outlined by the one set of bounds it had at that moment. */
     public static boolean isPre14(LegacyModRecord mod) {
         return isPre13(mod) || mod != null && "1.3.2".equals(mod.minecraftVersion());

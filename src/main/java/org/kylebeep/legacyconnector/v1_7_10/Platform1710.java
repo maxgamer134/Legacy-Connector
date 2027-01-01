@@ -85,7 +85,9 @@ public final class Platform1710 implements LegacyPlatform {
         } catch (ClassNotFoundException | LinkageError e) {
             return; // the construction reports it
         }
-        if (LegacyMods.isPre13(mod)) legacyconnector.v1_6_4.net.minecraft.util.Ids.markSource("1.2.5", main.getClassLoader(), main);
+        String release = LegacyMods.hostedRelease(mod);
+        if (release != null) legacyconnector.v1_6_4.net.minecraft.util.Ids.markSource(release, main.getClassLoader(), main);
+        legacyconnector.v1_6_4.net.minecraft.util.Ids.markRelease(mod.minecraftVersion(), main.getClassLoader(), main);
         legacyconnector.v1_6_4.net.minecraft.util.Ids.register(mod.version, main.getClassLoader(), main);
     }
 

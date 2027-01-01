@@ -198,7 +198,7 @@ public final class LegacyFieldOrder {
     /** Whether the field, which the shim has per object, was static in the game of {@code version}. */
     static boolean wasStatic(Class<?> type, String name, String version) {
         String[] legacy = legacyName(type);
-        Entry entry = legacy != null && legacy[0].equals("1.7.10") ? load(version).entries().get(legacy[1]) : null;
+        Entry entry = legacy != null && legacy[0].equals("1.7.10") ? load(version.equals("1.3.2") ? "1.4.7" : version).entries().get(legacy[1]) : null; // as in view
         if (entry == null) return false;
         int at = java.util.Arrays.asList(entry.names()).indexOf(name);
         return at >= 0 && entry.statics()[at];
@@ -208,7 +208,7 @@ public final class LegacyFieldOrder {
         if (type == CONNECTION && CONNECTION_WAS_A_CLASS.contains(version)) return CONNECTION_FIELDS.get(type).clone();
         return switch (version) {
             case "1.5.2" -> ORDERED_1_5_2.get(type);
-            case "1.4.7" -> ORDERED_1_4_7.get(type);
+            case "1.4.7", "1.3.2" -> ORDERED_1_4_7.get(type); // there is no table for 1.3.2
             case "1.2.5" -> ORDERED_1_2_5.get(type);
             default -> ORDERED_PRE_1_7.get(type);
         };

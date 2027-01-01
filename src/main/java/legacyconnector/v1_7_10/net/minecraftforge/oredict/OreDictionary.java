@@ -378,6 +378,21 @@ public class OreDictionary {
         return settled;
     }
 
+    /**
+     * {@link #getOres} for the mods of a release that lacked some of what the game has now: where {@code hiding}, without the stacks it lacked. The same
+     * list object each time for every mod of the {@code release}; what such a mod changes is changed for everybody.
+     */
+    public static ArrayList<ItemStack> mcc$ofTheTime(ArrayList<ItemStack> ores, String release, java.util.function.BooleanSupplier hiding,
+            java.util.function.Predicate<ItemStack> left) {
+        if (!(ores instanceof UnmodifiableArrayList whole) || whole instanceof OfTheTime || whole.oreName == null) return ores;
+        return whole.ofTheTime.computeIfAbsent(release, r -> new OfTheTime(whole, hiding, left));
+    }
+
+    /** The name to ask again for a recipe's ore list: one made while the name had nothing yet, or without stacks its mod does not know; null for any other. */
+    public static String mcc$wholeName(List<?> list) {
+        return list.isEmpty() || list instanceof OfTheTime u && u.shortened ? oreNameOf(list) : null;
+    }
+
     private static void addModern(List<ItemStack> out, List<ItemStack> modern) {
         if (modern.isEmpty()) return;
         // itemMatches(registered, modern): the same item, at any metadata (wildcard) or at the modern stack's own
@@ -422,6 +437,10 @@ public class OreDictionary {
         private long expires;
         /** Stacks of tags or other versions that a mod took out (old versions only). */
         private java.util.Set<Object> takenOut;
+        /** Another number after every change of the entries. */
+        private volatile int refreshed;
+        /** The list as mods of older releases see it, by release ({@link #mcc$ofTheTime}). */
+        final Map<String, OfTheTime> ofTheTime = new java.util.concurrent.ConcurrentHashMap<>(2);
 
         /** Forge's own constructor: a view of exactly this list. */
         UnmodifiableArrayList(ArrayList<ItemStack> list) {
@@ -458,15 +477,22 @@ public class OreDictionary {
                 if (!settled) expires = System.nanoTime() + 2_000_000_000L | 1;
             }
             apply(now);
+            refreshed++;
             seenVersion = version;
             seenStamp = stamp;
         }
 
-        private synchronized void apply(List<ItemStack> now) {
+        final synchronized void apply(List<ItemStack> now) {
             int both = Math.min(rawSize(), now.size());
             for (int i = 0; i < both; i++) if (rawGet(i) != now.get(i)) rawSet(i, now.get(i));
             while (rawSize() > now.size()) rawRemove(rawSize() - 1);
             while (rawSize() < now.size()) rawAdd(rawSize(), now.get(rawSize()));
+        }
+
+        private synchronized List<ItemStack> entries() {
+            List<ItemStack> out = new ArrayList<>(rawSize());
+            for (int i = 0; i < rawSize(); i++) out.add(rawGet(i));
+            return out;
         }
 
         private boolean takenOut(ItemStack s) {
@@ -582,6 +608,84 @@ public class OreDictionary {
         @Override
         public Object clone() {
             return this;
+        }
+    }
+
+    /** A name's list without the stacks a release lacked (see {@link #mcc$ofTheTime}); every change goes to the whole one. */
+    private static final class OfTheTime extends UnmodifiableArrayList {
+        private final UnmodifiableArrayList whole;
+        private final java.util.function.BooleanSupplier hiding;
+        private final java.util.function.Predicate<ItemStack> left;
+        /** Where each entry stands in the whole list. */
+        private List<Integer> places = List.of();
+        private int seen = -1;
+        private boolean hid;
+        /** Stacks were left out at some time: a recipe made with the list takes them all the same. */
+        private volatile boolean shortened;
+
+        OfTheTime(UnmodifiableArrayList whole, java.util.function.BooleanSupplier hiding, java.util.function.Predicate<ItemStack> left) {
+            super(whole.oreName, whole.list);
+            this.whole = whole;
+            this.hiding = hiding;
+            this.left = left;
+        }
+
+        @Override
+        protected void fresh() {
+            whole.fresh();
+            boolean hide = hiding.getAsBoolean();
+            int now = whole.refreshed;
+            if (now == seen && hide == hid) return;
+            List<ItemStack> all = whole.entries(), shown = new ArrayList<>(all.size());
+            List<Integer> at = new ArrayList<>(all.size());
+            for (int i = 0; i < all.size(); i++) {
+                if (hide && left.test(all.get(i))) {
+                    shortened = true;
+                    continue;
+                }
+                shown.add(all.get(i));
+                at.add(i);
+            }
+            apply(shown);
+            places = at;
+            hid = hide;
+            seen = now;
+        }
+
+        @Override
+        public boolean add(ItemStack stack) {
+            whole.add(stack);
+            fresh();
+            return true;
+        }
+
+        @Override
+        public void add(int index, ItemStack stack) {
+            fresh();
+            whole.add(index < places.size() ? places.get(index) : whole.size(), stack);
+            fresh();
+        }
+
+        @Override
+        public ItemStack set(int index, ItemStack stack) {
+            fresh();
+            ItemStack old = whole.set(places.get(index), stack);
+            fresh();
+            return old;
+        }
+
+        @Override
+        public ItemStack remove(int index) {
+            fresh();
+            ItemStack old = whole.remove((int) places.get(index));
+            fresh();
+            return old;
+        }
+
+        @Override
+        public void sort(java.util.Comparator<? super ItemStack> c) {
+            whole.sort(c);
+            fresh();
         }
     }
 

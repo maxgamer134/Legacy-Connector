@@ -149,12 +149,12 @@ public final class Configuration {
 
     public static Property getBlock(legacyconnector.v1_7_10.net.minecraftforge.common.config.Configuration self, String category, String key, int defaultId,
             String comment) {
-        return pick(self, category, key, defaultId, comment, Ids.blockTableSize(), 256, 0, Ids::blockIdFree);
+        return pick(self, category, key, defaultId, comment, Ids.blockTableSize(), 256, 0, Ids::blockIdFree, Ids::blockIdUnused);
     }
 
     public static Property getTerrainBlock(legacyconnector.v1_7_10.net.minecraftforge.common.config.Configuration self, String category, String key,
             int defaultId, String comment) {
-        return pick(self, category, key, defaultId, comment, Ids.blockTableSize(), 1, 0, Ids::blockIdFree);
+        return pick(self, category, key, defaultId, comment, Ids.blockTableSize(), 1, 0, Ids::blockIdFree, Ids::blockIdUnused);
     }
 
     public static Property getItem(legacyconnector.v1_7_10.net.minecraftforge.common.config.Configuration self, String key, int defaultId) {
@@ -168,15 +168,17 @@ public final class Configuration {
     public static Property getItem(legacyconnector.v1_7_10.net.minecraftforge.common.config.Configuration self, String category, String key, int defaultId,
             String comment) {
         int shift = defaultId < 256 ? 256 : 0;
-        return pick(self, category, key, defaultId + shift, comment, Ids.itemTableSize(), defaultId + shift + 1, shift, Ids::itemIdFree);
+        return pick(self, category, key, defaultId + shift, comment, Ids.itemTableSize(), defaultId + shift + 1, shift, Ids::itemIdFree, Ids::itemIdUnused);
     }
 
     /**
      * @param searchFrom where the search for a free id starts when the default is taken
      * @param shift      removed from the id before it is stored
+     * @param free       whether the default may be had
+     * @param unused     whether the search may hand out an id
      */
     private static Property pick(legacyconnector.v1_7_10.net.minecraftforge.common.config.Configuration self, String category, String key, int defaultId,
-            String comment, int size, int searchFrom, int shift, IntPredicate free) {
+            String comment, int size, int searchFrom, int shift, IntPredicate free, IntPredicate unused) {
         Property prop = self.get(category, key, -1, comment);
         BitSet used = markers(self, category, size);
         boolean block = size == Ids.blockTableSize();
@@ -207,7 +209,7 @@ public final class Configuration {
                 return prop;
             }
             for (int j = Math.max(searchFrom, 1); j < size; j++) {
-                if (free.test(j) && !used.get(j) && !all.get(j)) {
+                if (unused.test(j) && !used.get(j) && !all.get(j)) {
                     if (defaultId > 0 && defaultId < size && all.get(defaultId) && free.test(defaultId)) {
                         noteSharedId(what, self, category, key, defaultId, "the default " + what + " id " + defaultId + " of " + self + " (" + category + "." + key
                                 + ") was already handed to " + String.valueOf(HANDED_BY.get(what + defaultId)).replace('|', ' ') + "; moved to " + j

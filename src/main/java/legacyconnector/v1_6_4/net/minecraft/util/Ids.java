@@ -40,6 +40,8 @@ public final class Ids {
         World world;
         /** The same claims while mods load, numbered as builds did before worlds kept their numbers ({@link Ids#earlier}). Done with the first world. */
         IdRegistry earlier;
+        /** Numbers of what the game got after these mods' release and no mod asked for: the lists show nothing there, as that release's did. */
+        java.util.BitSet later = new java.util.BitSet();
     }
 
     /** An open world's finished tables. */
@@ -54,6 +56,8 @@ public final class Ids {
     private static final java.util.Map<Object, String> SOURCE_VERSION = new java.util.concurrent.ConcurrentHashMap<>();
     /** The Minecraft version each mod's jar is for, "1.3.2" too, keyed as {@link #LOADER_VERSION}. */
     private static final java.util.Map<Object, String> RELEASE = new java.util.concurrent.ConcurrentHashMap<>();
+    /** The newest release among the mods that share a number space (1.2.5 mods share that of 1.4.7). */
+    private static final java.util.Map<String, String> NEWEST = new java.util.concurrent.ConcurrentHashMap<>();
     private static volatile String phaseVersion;
     private static Space current;
     private static String currentVersion;
@@ -76,10 +80,23 @@ public final class Ids {
         return previous;
     }
 
-    /** The version of a mod's classes. Before the main class is initialized: a mod that makes its biomes and blocks in its constructor is asked for it there. */
+    /**
+     * The version of a mod's classes. Before the main class is initialized: a mod that makes its biomes and blocks in its constructor is asked for it there.
+     * A release of its own ({@link #markSource}) is marked before this: it decides what the lists of the number space show.
+     */
     public static void register(String version, ClassLoader modLoader, Class<?> mainClass) {
-        if (mainClass != null && mainClass.getModule().isNamed()) LOADER_VERSION.putIfAbsent(mainClass.getModule(), version);
-        else if (modLoader != null) LOADER_VERSION.putIfAbsent(modLoader, version);
+        Object key = mainClass != null && mainClass.getModule().isNamed() ? mainClass.getModule() : modLoader;
+        if (key != null && LOADER_VERSION.putIfAbsent(key, version) == null) joined(version, SOURCE_VERSION.getOrDefault(key, version));
+    }
+
+    /** A mod of {@code release} uses the number space of {@code version}: what its game had is in the lists. */
+    private static synchronized void joined(String version, String release) {
+        String newest = NEWEST.get(version);
+        if (newest != null && lastOwn(newest, true) >= lastOwn(release, true)) return;
+        NEWEST.put(version, release);
+        Space s = SPACES.get(version);
+        if (s == null) return;
+        for (int id = s.later.nextSetBit(0); id >= 0; id = s.later.nextSetBit(id + 1)) if (id <= lastOwn(release, id < 256)) show(version, s, id);
     }
 
     /** Marks a mod hosted as another version's (a 1.2.5 mod, hosted as 1.4.7) with its own version, for {@link #sourceVersionOnStack}. */
@@ -117,6 +134,11 @@ public final class Ids {
                     String source = own.get(key);
                     return source != null ? source : LOADER_VERSION.get(key);
                 }).filter(java.util.Objects::nonNull).findFirst().orElse(null));
+    }
+
+    /** Whether every recipe of that release was a shaped or a shapeless one, with a result: 1.4 added dyed armour and copied maps, whose result is null. */
+    public static boolean beforeSpecialRecipes(String source) {
+        return source != null && source.matches("(b1\\..*|1\\.[0-3](\\..*)?)");
     }
 
     public static void leave(String previous) {
@@ -293,11 +315,36 @@ public final class Ids {
             space.items = it;
             space.registry = r;
             space.earlier = r.copy().logTo(message -> {});
+            String newest = NEWEST.getOrDefault(version, version);
+            for (int id = 123; id < 2256; id++) {
+                if (id <= lastOwn(newest, id < 256) || !"minecraft".equals(r.ownerOf(id < 256 ? IdRegistry.Kind.BLOCK : IdRegistry.Kind.ITEM, id))) continue;
+                space.later.set(id);
+                it[id] = null;
+                if (id < 256) b[id] = null;
+            }
             // chunk generators that work on block ids (MapGenBase.recursiveGenerate with a byte[]) read the same tables
             legacyconnector.v1_7_10.net.minecraft.world.gen.MapGenBase.mcc$blockById = Ids::block;
             legacyconnector.v1_7_10.net.minecraft.world.gen.MapGenBase.mcc$idOfBlock = Ids::claimedBlockId;
         }
         return space;
+    }
+
+    /** Puts what came after the mods' release into the lists: a mod asked for its number and may look there for it. */
+    private static void show(String version, Space s, int id) {
+        if (!s.later.get(id)) return;
+        s.later.clear(id);
+        if (id < 256) {
+            Block block = (Block) s.registry.block(id);
+            s.blocks[id] = block;
+            if (block != null) BlockTables.claimed(version, id, block, false);
+        }
+        s.items[id] = (Item) s.registry.item(id);
+    }
+
+    /** {@link #show} for the number a question was answered with. */
+    private static int asked(int id) {
+        if (id > 0) show(currentVersion, current, id);
+        return id;
     }
 
     // ------------------------------------------------------------------ the open world's numbers
@@ -399,6 +446,7 @@ public final class Ids {
         s.displaced.putAll(old.displaced);
         s.start = started(version);
         s.earlier = old.earlier;
+        s.later = (java.util.BitSet) old.later.clone();
         for (Object o : old.chosen) drop(s, o);
         s.world = b == null ? null : new World(b, i);
         if (b != null) {
@@ -459,6 +507,7 @@ public final class Ids {
         if (newerThanTheMod(id)) {
             if (o != null) drop(current, o);
             else registry.vacate(id < 256 ? IdRegistry.Kind.BLOCK : IdRegistry.Kind.ITEM, id);
+            current.later.clear(id);
             return o == null ? null : new Object[] {o};
         }
         if (o == null || !current.chosen.contains(o)) return null;
@@ -482,10 +531,47 @@ public final class Ids {
      */
     private static boolean newerThanTheMod(int id) {
         boolean block = id < 256;
+        if (id > 0 && current.later.get(id)) return true;
         if (id <= 122 || id >= 2256 || !"minecraft".equals(registry.ownerOf(block ? IdRegistry.Kind.BLOCK : IdRegistry.Kind.ITEM, id))) return false;
         String version = sourceVersionOnStack();
         if (version == null) version = phaseVersion;
         return version != null && id > lastOwn(version, block);
+    }
+
+    /**
+     * The number space of the asking mod when the lists of the game's things (recipes, smelting, ore names) hold some its release did not have, else null.
+     * A mod that walks one and asks each entry for its number would bring those into {@link #itemsList} while other mods still look for free places.
+     */
+    public static synchronized String lacking() {
+        reg();
+        return lastOwn(NEWEST.getOrDefault(currentVersion, currentVersion), true) == Integer.MAX_VALUE ? null : currentVersion;
+    }
+
+    /** The newest release among the mods of a number space: a list made for an older one still leaves out what this one had. */
+    public static String newest(String space) {
+        return NEWEST.getOrDefault(space, space);
+    }
+
+    /** Whether such lists leave those out: while mods load. In an open world every number is given away. */
+    public static boolean leavesOut(String space) {
+        return !worlds.containsKey(space);
+    }
+
+    /** Whether the game got the stack's item after the newest release among the mods of the number space ({@link #lacking}). */
+    public static synchronized boolean lacks(String space, legacyconnector.v1_7_10.net.minecraft.item.ItemStack stack) {
+        Item item = stack == null ? null : stack.getItem();
+        if (item == null) return false;
+        IdRegistry r = space(space).registry;
+        int id = r.itemId(item);
+        boolean block = id < 256;
+        return id > 122 && id < 2256 && id > lastOwn(NEWEST.getOrDefault(space, space), block)
+                && "minecraft".equals(r.ownerOf(block ? IdRegistry.Kind.BLOCK : IdRegistry.Kind.ITEM, id));
+    }
+
+    /** What such a list leaves out for the asking mod now; null when nothing. */
+    public static java.util.function.Predicate<legacyconnector.v1_7_10.net.minecraft.item.ItemStack> leftOut() {
+        String space = lacking();
+        return space == null || !leavesOut(space) ? null : stack -> lacks(space, stack);
     }
 
     private static void again(Object[] moved) {
@@ -579,6 +665,7 @@ public final class Ids {
         BlockTables.forgetForTest();
         REFUSED.clear();
         SPACES.clear();
+        NEWEST.clear();
         worlds = java.util.Map.of();
         phaseVersion = null;
         current = null;
@@ -626,6 +713,10 @@ public final class Ids {
         synchronized (Ids.class) {
             reg();
             if (id <= 0 || id >= blocks.length) return null;
+            if (current.later.get(id)) {
+                if (current.world != null) asked(id);
+                return (Block) registry.block(id);
+            }
             if (blocks[id] != null || registry.isTaken(IdRegistry.Kind.BLOCK, id)) return blocks[id];
         }
         return (Block) ofWorld(id, true);
@@ -651,7 +742,7 @@ public final class Ids {
             synchronized (Ids.class) {
                 Space s = SPACES.get(version);
                 if (s == null || s.blocks == null) return block(id);
-                return id > 0 && id < s.blocks.length ? s.blocks[id] : null;
+                return id <= 0 || id >= s.blocks.length ? null : s.later.get(id) ? (Block) s.registry.block(id) : s.blocks[id];
             }
         };
     }
@@ -676,7 +767,7 @@ public final class Ids {
         synchronized (Ids.class) {
             int id = reg().blockId(block);
             if (id < 0) id = displacedId(block);
-            if (id >= 0) return id;
+            if (id >= 0) return asked(id);
         }
         return choose(block, wanted(block));
     }
@@ -794,6 +885,11 @@ public final class Ids {
             if (held == stored) continue;
             int had = registry.blockId(stored);
             if (had >= 0 && had != id) continue; // the same block at two ids (a mod's alias): the table keeps its own id
+            if (newerThanTheMod(id)) { // nothing of the mod's game stood there: nothing is replaced
+                again(makeRoom(id));
+                blocks[id] = stored;
+                held = null;
+            }
             if (held != null) registry.release(IdRegistry.Kind.BLOCK, id);
             if (!registry.isFreeId(IdRegistry.Kind.BLOCK, id)) continue; // a reserved vanilla id without an object: nothing to take over
             claimEarlier(IdRegistry.Kind.BLOCK, stored, id, held);
@@ -865,6 +961,10 @@ public final class Ids {
     private static synchronized Item ownItem(int id) {
         reg();
         if (id < 0 || id >= items.length) return null;
+        if (current.later.get(id)) {
+            if (current.world != null) asked(id);
+            return (Item) registry.item(id);
+        }
         if (items[id] == null && id < blocks.length && id > 0) resolvePendingItemBlocks();
         return items[id];
     }
@@ -877,7 +977,7 @@ public final class Ids {
             if (id < 0) id = displacedId(item);
             // the item of a replaced block had the block's number
             if (id < 0 && item instanceof ItemBlock ib && ib.mcc$block() != null && registry.blockId(ib.mcc$block()) < 0) id = displacedId(ib.mcc$block());
-            if (id >= 0) return id;
+            if (id >= 0) return asked(id);
         }
         Integer own = ofWorld(item);
         if (own == null && item instanceof ItemBlock ib && ib.mcc$block() != null) {
@@ -958,9 +1058,16 @@ public final class Ids {
             Item stored = items[id];
             if (stored == null) continue;
             Object held = registry.get(IdRegistry.Kind.ITEM, id);
-            if (held == stored || "minecraft".equals(registry.ownerOf(IdRegistry.Kind.ITEM, id))) continue;
+            if (held == stored) continue;
+            boolean later = id >= 256 && newerThanTheMod(id);
+            if (!later && "minecraft".equals(registry.ownerOf(IdRegistry.Kind.ITEM, id))) continue;
             int had = registry.itemId(stored);
             if (had >= 0 && had != id) continue; // the same item at two ids: the table keeps its own id
+            if (later) {
+                again(makeRoom(id));
+                items[id] = stored;
+                held = null;
+            }
             if (held != null) registry.release(IdRegistry.Kind.ITEM, id);
             boolean ok = id < blocks.length && stored instanceof ItemBlock ? registry.claimBlockItem(id, stored)
                     : registry.isFreeId(IdRegistry.Kind.ITEM, id) && registry.claimItem(stored, id, ownerLabel(stored)) == id;
@@ -1049,7 +1156,28 @@ public final class Ids {
     public static synchronized boolean blockIdFree(int id) {
         IdRegistry r = reg();
         if (id <= 0 || id >= blocks.length) return false;
-        return r.isFreeId(IdRegistry.Kind.BLOCK, id) || chosenHas(id) || newerThanTheMod(id) || (blocks[id] == null && r.get(IdRegistry.Kind.BLOCK, id) != null && id != 0);
+        return blockIdUnused(id) || chosenHas(id) || newerThanTheMod(id);
+    }
+
+    /**
+     * Whether nothing at all has a block id: what a search for another number may hand out. A number something newer or the layer's choice has is free for
+     * the mod that names it, but it is in the lists until the mod's block is made, or gets there when another mod asks for it, and a mod that looks first
+     * (Immibis Core: "Slot 404 already occupied") stops.
+     */
+    public static synchronized boolean blockIdUnused(int id) {
+        IdRegistry r = reg();
+        if (id <= 0 || id >= blocks.length) return false;
+        return r.isFreeId(IdRegistry.Kind.BLOCK, id) || blocks[id] == null && r.get(IdRegistry.Kind.BLOCK, id) != null && !current.later.get(id);
+    }
+
+    /** {@link #blockIdUnused} for an item id. */
+    public static synchronized boolean itemIdUnused(int id) {
+        return id > 0 && id < items().length && registry.isFreeId(IdRegistry.Kind.ITEM, id);
+    }
+
+    private static Item[] items() {
+        reg();
+        return items;
     }
 
     public static synchronized boolean itemIdFree(int id) {

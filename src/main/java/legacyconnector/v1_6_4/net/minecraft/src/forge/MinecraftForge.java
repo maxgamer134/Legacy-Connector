@@ -198,7 +198,7 @@ public class MinecraftForge {
     }
 
     public static List<ItemStack> getOreClass(String oreClass) {
-        return OreDictionary.getOres(oreClass);
+        return legacyconnector.v1_6_4.facade.net.minecraftforge.oredict.OreDictionary.mcc$legacy$getOres(oreClass);
     }
 
     // ---- tools and blocks
