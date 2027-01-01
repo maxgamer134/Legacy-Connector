@@ -49,6 +49,31 @@ public final class EnchantmentWorld {
         return this;
     }
 
+    /** With one armor trim: {@link #trim}. */
+    public EnchantmentWorld withTrim() {
+        var materials = new MappedRegistry<net.minecraft.world.item.armortrim.TrimMaterial>(Registries.TRIM_MATERIAL, Lifecycle.stable());
+        materials.register(net.minecraft.world.item.armortrim.TrimMaterials.GOLD, net.minecraft.world.item.armortrim.TrimMaterial.create("gold",
+                net.minecraft.world.item.Items.GOLD_INGOT, 0.6F, Component.literal("gold"), java.util.Map.of()), RegistrationInfo.BUILT_IN);
+        materials.freeze();
+        var patterns = new MappedRegistry<net.minecraft.world.item.armortrim.TrimPattern>(Registries.TRIM_PATTERN, Lifecycle.stable());
+        patterns.register(net.minecraft.world.item.armortrim.TrimPatterns.SENTRY, new net.minecraft.world.item.armortrim.TrimPattern(ResourceLocation.parse("sentry"),
+                net.minecraft.core.registries.BuiltInRegistries.ITEM.wrapAsHolder(net.minecraft.world.item.Items.SENTRY_ARMOR_TRIM_SMITHING_TEMPLATE),
+                Component.literal("sentry"), false), RegistrationInfo.BUILT_IN);
+        patterns.freeze();
+        var all = new java.util.ArrayList<net.minecraft.core.Registry<?>>();
+        access.registries().forEach(r -> all.add(r.value()));
+        all.add(materials);
+        all.add(patterns);
+        access = new RegistryAccess.ImmutableRegistryAccess(all).freeze();
+        return this;
+    }
+
+    public net.minecraft.world.item.armortrim.ArmorTrim trim() {
+        return new net.minecraft.world.item.armortrim.ArmorTrim(
+                access.registryOrThrow(Registries.TRIM_MATERIAL).getHolderOrThrow(net.minecraft.world.item.armortrim.TrimMaterials.GOLD),
+                access.registryOrThrow(Registries.TRIM_PATTERN).getHolderOrThrow(net.minecraft.world.item.armortrim.TrimPatterns.SENTRY));
+    }
+
     public static ResourceKey<Enchantment> key(String id) {
         return ResourceKey.create(Registries.ENCHANTMENT, ResourceLocation.parse(id));
     }
