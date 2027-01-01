@@ -1,0 +1,5 @@
+{"suite": "minemenu1710-used",
+ "jars": [
+  {"line": ["1.7.10", "MineMenu-1.7.10"], "file": "MineMenu-1.7.10-1.2.0.B44-universal.jar", "project": "6HtC1GYa", "version": "HNivj4HD", "size": 71524, "sha1": "d4c0e077aacd4fed83f346ae28d0d320b1f6978e", "sha512": "504a5cb2b4fcf9377db0c3d1dcf0076a804236ee78ec78e4f5becb682590ec73c72a2ce02bd6074f61ddf4eac20cb26823c304ff5671915fff117d814cb41317", "url": "https://cdn.modrinth.com/data/6HtC1GYa/versions/HNivj4HD/MineMenu-1.7.10-1.2.0.B44-universal.jar"}
+ ],
+ "missing": []}

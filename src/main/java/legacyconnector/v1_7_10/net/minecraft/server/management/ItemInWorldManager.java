@@ -314,6 +314,7 @@ public class ItemInWorldManager {
         if (sp == null || stack == null) return false;
         net.minecraft.world.level.Level level = world == null ? sp.level() : world.mcc$liveLevel();
         if (level == null) return false; // no player acts in a chunk that is being generated
+        if (true) return mcc$withHeld(sp, stack, () -> sp.gameMode.useItem(sp, level, sp.getMainHandItem(), InteractionHand.MAIN_HAND).consumesAction());
         net.minecraft.world.item.ItemStack modern = stack.mcc$modern(), held = sp.getMainHandItem();
         int size = modern.getCount(), damage = stack.getItemDamage();
         if (held != modern) sp.setItemInHand(InteractionHand.MAIN_HAND, modern);
