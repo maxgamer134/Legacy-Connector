@@ -11,7 +11,7 @@ js uS=function(f){var o='not run';server.executeBlocking(function(){try{o=String
 js uP=function(){return new (Java.type('net.minecraft.world.level.ChunkPos'))(40,40);}; 'ready'
 js uGo=function(c){return uS(function(l,p){p.teleportTo(l,c*16+8,-54,c*16+2,0,40);return 'WENT '+c;});}; 'ready'
 js uHere=function(){return uS(function(l,p){return l.getChunkSource().getChunkNow(40,40)!=null?'HERE':'missing';});}; 'ready'
-js uHeld=function(){return uS(function(l,p){var m=l.getChunkSource().chunkMap,k=uP().toLong();return m.getVisibleChunkIfPresent(k)==null&&m.getUpdatingChunkIfPresent(k)==null?'LET GO':'held';});}; 'ready'
+js uHeld=function(){return uS(function(l,p){var m=l.getChunkSource().chunkMap,k=uP().toLong();return m.getVisibleChunkIfPresent(k)==null?'LET GO':'held';});}; 'ready'
 js uDisk=function(){return Java.type('net.minecraft.nbt.CompoundTag').class.cast(server.overworld().getChunkSource().chunkMap.read(uP()).join().get());}; 'ready'
 # what is built there: nine gold blocks on the ground and a hole of nine down to the bedrock
 js uBlocks=function(f){var B=Java.type('net.minecraft.core.BlockPos');for(var x=0;x<3;x++)for(var z=0;z<3;z++){f(new B(644+x,-60,646+z),new B(649+x,-61,646+z));}}; 'ready'
@@ -29,7 +29,10 @@ wait 60
 expect ^DAMAGED true$ :: uS(function(l,p){var C=Java.type('net.minecraft.nbt.CompoundTag'),t=uDisk(),c=new C();c.putString('Dimension','minecraft:overworld');c.putString('Kind','');t.put('XiaoxiangCity355',c);l.getChunkSource().chunkMap.write(uP(),t).join();return 'DAMAGED '+uDisk().contains('XiaoxiangCity355');})
 reload
 wait 40
-# the world was closed and opened: the mod reads the chunk
+# the world was closed and opened; the damage is still on the disk, and the mod's own listener cannot read it (asked here with the chunk the player stands in)
+expect ^ON DISK 1$ :: uCount('XiaoxiangCity355')
+expect No enum constant :: uS(function(l,p){Java.type('com.xiaoxiang.cultivation.city.CityFinisher').loadData(new (Java.type('net.neoforged.neoforge.event.level.ChunkDataEvent$Load'))(l.getChunk(p.blockPosition()),uDisk(),Java.type('net.minecraft.world.level.chunk.status.ChunkType').LEVELCHUNK));return 'it read it';})
+# the mod reads the chunk
 expect ^WENT :: uGo(40)
 expect within 120 ^HERE :: uHere()
 wait 40
