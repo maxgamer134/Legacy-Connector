@@ -1,0 +1,5 @@
+{"suite": "see-through1122-plain",
+ "jars": [
+  {"line": ["1.12.2", "RebornCore-1.12.2"], "file": "RebornCore-1.12.2-3.19.5-universal.jar", "project": "3NCrJdj3", "version": "9QJTQQ6n", "size": 2285146, "sha1": "7a296b3ea8cbffce723b9949bf3726af3a4e8215", "sha512": "19433144a60e65a0fe3207e8c64151495e8504d7b5b87293c79395148fb819c5b34ddea33e1c9ed5e69631f179549049aa4e47ceb95ac4c806fe8e2903f8fbbd", "url": "https://cdn.modrinth.com/data/3NCrJdj3/versions/9QJTQQ6n/RebornCore-1.12.2-3.19.5-universal.jar"}
+ ],
+ "missing": []}
