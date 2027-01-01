@@ -1,0 +1,45 @@
+# Schematica (1.7.10) saves a building with its creatures: NBTHelper.reloadEntity makes each one again in WorldDummy, a World of the mod's own, and
+# SchematicAlpha writes that one to the file (read from the mod's bytecode). The file holds what 1.7.10 wrote: id, name, health, gear and effects.
+# This Schematica never puts creatures back, other programs read them from the file: the scene does it with the game's own createEntityFromNBT.
+mods: 1.7.10 LunatriusCore-1.7.10-1.1.2.21-universal
+mods: 1.7.10 Schematica-1.7.10-1.7.6.131-universal
+world: minecraft:flat
+player: falls
+failures: all
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule naturalRegeneration false
+cmd /time set noon
+cmd /fill 2 120 -2 8 120 8 minecraft:stone
+cmd /fill 2 125 -2 8 125 8 minecraft:glowstone
+cmd /tp @s 5.5 121 5.5 180 10
+wait 40
+cmd /summon minecraft:zombie 4.5 121 0.5 {NoAI:1b,PersistenceRequired:1b,CustomName:'"Guard"',CustomNameVisible:1b,Health:7f,ArmorItems:[{},{},{},{id:"minecraft:iron_helmet",count:1}],HandItems:[{id:"minecraft:iron_sword",count:1},{}],active_effects:[{id:"minecraft:speed",amplifier:1b,duration:600000}]}
+cmd /summon minecraft:cow 6.5 121 0.5 {NoAI:1b,CustomName:'"Bess"',CustomNameVisible:1b,Health:4f}
+wait 20
+js lcS=function(f){var o='not run';server.executeBlocking(function(){try{o=String(f(server.overworld()));}catch(e){o='error '+e;}});log.info('CREATURES '+o);return o;};lcA=Java.type('net.minecraft.world.phys.AABB');lcL=Java.type('net.minecraft.world.entity.LivingEntity');lcSlot=Java.type('net.minecraft.world.entity.EquipmentSlot');lcSpeed=Java.type('net.minecraft.world.effect.MobEffects').MOVEMENT_SPEED;'ready'
+js lcLive=function(k){return lcS(function(l){var r=[],it=l.getEntities(null,new lcA(3,119,-2,8,125,2)).iterator();while(it.hasNext()){var e=it.next();if(!(e instanceof lcL))continue;var s=e.getEffect(lcSpeed);r.push(e.getType().toShortString()+' '+(e.getCustomName()==null?'-':e.getCustomName().getString())+' '+e.getHealth().toFixed(1)+' '+e.getItemBySlot(lcSlot.HEAD).getItem()+' '+e.getMainHandItem().getItem()+' speed '+(s==null?'-':s.getAmplifier()));}r.sort();return k+' '+r.length+' '+r.join(', ');});};'ready'
+expect ^BEFORE 2 cow Bess 4\.0 minecraft:air minecraft:air speed -, zombie Guard 7\.0 minecraft:iron_helmet minecraft:iron_sword speed 1$ :: lcLive('BEFORE')
+shot schematica1710-creatures-before
+expect ^SAVED true$ :: lcS(function(l){var V=Java.type('com.github.lunatrius.core.util.vector.Vector3i'),d=new (Java.type('java.io.File'))('schematics');d.mkdirs();return 'SAVED '+Java.type('com.github.lunatrius.schematica.Schematica').proxy.saveSchematic(Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge').wrap(server.getPlayerList().getPlayers().get(0)),d,'lc-creatures.schematic',Java.type('legacyconnector.v1_7_10.net.minecraft.world.World').mcc$wrap(l),new V(4,120,-1),new V(6,122,1));})
+# the mod writes the file a few chunks a tick
+wait 60
+expect ^LEFT 2 :: lcLive('LEFT')
+cmd /kill @e[type=minecraft:zombie]
+cmd /kill @e[type=minecraft:cow]
+cmd /kill @e[type=minecraft:item]
+wait 40
+expect ^GONE 0 *$ :: lcLive('GONE')
+restart
+wait 40
+js lcS=function(f){var o='not run';server.executeBlocking(function(){try{o=String(f(server.overworld()));}catch(e){o='error '+e;}});log.info('CREATURES '+o);return o;};lcA=Java.type('net.minecraft.world.phys.AABB');lcL=Java.type('net.minecraft.world.entity.LivingEntity');lcSlot=Java.type('net.minecraft.world.entity.EquipmentSlot');lcSpeed=Java.type('net.minecraft.world.effect.MobEffects').MOVEMENT_SPEED;'ready'
+js lcLive=function(k){return lcS(function(l){var r=[],it=l.getEntities(null,new lcA(3,119,-2,8,125,2)).iterator();while(it.hasNext()){var e=it.next();if(!(e instanceof lcL))continue;var s=e.getEffect(lcSpeed);r.push(e.getType().toShortString()+' '+(e.getCustomName()==null?'-':e.getCustomName().getString())+' '+e.getHealth().toFixed(1)+' '+e.getItemBySlot(lcSlot.HEAD).getItem()+' '+e.getMainHandItem().getItem()+' speed '+(s==null?'-':s.getAmplifier()));}r.sort();return k+' '+r.length+' '+r.join(', ');});};'ready'
+js lcN='legacyconnector.v1_7_10.net.minecraft.';lcI=Java.type(lcN+'init.Items');lcSt=Java.type(lcN+'item.ItemStack');lcF=new (Java.type('java.io.FileInputStream'))('schematics/lc-creatures.schematic');lcR=Java.type(lcN+'nbt.CompressedStreamTools').readCompressed(lcF);lcF.close();lcE=lcR.getTagList('Entities',10);'creatures in the file: '+lcE.tagCount()
+js lcFile=function(){var r=[];for(var i=0;i<lcE.tagCount();i++){var t=lcE.getCompoundTagAt(i),q=t.getTagList('Equipment',10),a=t.getTagList('ActiveEffects',10),g=function(n){var s=q.tagCount()>n?lcSt.loadItemStackFromNBT(q.getCompoundTagAt(n)):null;return s==null?'-':s.getItem()==lcI.iron_helmet?'helmet':s.getItem()==lcI.iron_sword?'sword':'other';};r.push(t.getString('id')+' '+t.getString('CustomName')+' '+t.getFloat('HealF').toFixed(1)+' '+t.getShort('Health')+' '+g(4)+' '+g(0)+' effects '+a.tagCount()+(a.tagCount()>0?' '+a.getCompoundTagAt(0).getByte('Id')+'x'+a.getCompoundTagAt(0).getByte('Amplifier'):''));}r.sort();var o='FILE '+r.length+' '+r.join(', ');log.info('CREATURES '+o);return o;};lcFile()
+expect ^FILE 2 Cow Bess 4\.0 4 - - effects 0, Zombie Guard 7\.0 7 helmet sword effects 1 1x1$ :: lcFile()
+expect ^PUT 2$ :: lcS(function(l){var w=Java.type(lcN+'world.World').mcc$wrap(l),L=Java.type(lcN+'entity.EntityList'),n=0;for(var i=0;i<lcE.tagCount();i++){var t=lcE.getCompoundTagAt(i),p=t.getTagList('Pos',6),e=L.createEntityFromNBT(t,w);if(e==null)continue;e.setLocationAndAngles(p.getDoubleAt(0)+4,p.getDoubleAt(1)+120,p.getDoubleAt(2)-1,0,0);if(w.spawnEntityInWorld(e))n++;}return 'PUT '+n;})
+wait 20
+expect ^AGAIN 2 cow Bess 4\.0 minecraft:air minecraft:air speed -, zombie Guard 7\.0 minecraft:iron_helmet minecraft:iron_sword speed 1$ :: lcLive('AGAIN')
+shot schematica1710-creatures-again
+logabsent NoSuchMethodError
