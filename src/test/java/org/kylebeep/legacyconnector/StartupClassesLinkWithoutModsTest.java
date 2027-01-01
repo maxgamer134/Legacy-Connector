@@ -60,6 +60,11 @@ class StartupClassesLinkWithoutModsTest {
             "compat/LibraryCompat$Client -> compat/forestry/Backpacks",
             "compat/LibraryCompat$Forestry -> compat/forestry/Backpacks",
             "compat/forestry/genetics/ModernGenomes -> compat/forestry/genetics/Effects$Alias",
+            // ForestryBridge.install and installBlocks return first when ForestryBridge.active() says that the modern Forestry is not there
+            "compat/forestry/ForestryBridge -> compat/forestry/Backpacks",
+            "compat/forestry/ForestryBridge -> compat/forestry/genetics/BeeRoot",
+            "compat/forestry/ForestryBridge -> compat/forestry/genetics/OwnCondition",
+            "compat/forestry/OldStacks -> compat/forestry/genetics/OldBees",
             "compat/forestry/genetics/SpeciesData -> compat/forestry/genetics/BeeRoot",
             // the machine test asks for JEI's categories only behind ModList.isLoaded("jei")
             "compat/nei/MachineAudit -> compat/jei/JeiMachines",
