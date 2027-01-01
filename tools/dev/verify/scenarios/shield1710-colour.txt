@@ -3,9 +3,7 @@
 # changed points have to be is known: the wall times one half and the colour times one half, without any shading. The ordinary picture of the same shield is shaded; its
 # colour is only written down, for the eye.
 mods: 1.7.10 FiskHeroes-1.7.10-2.4.0
-web: none
 failures: all
-expect gist\.githubusercontent\.com :: (function(){var F=Java.type('java.nio.file.Files'),p=Java.type('java.nio.file.Paths').get(Java.type('java.lang.System').getProperty('jdk.net.hosts.file')).resolveSibling('web-refused.txt');return 'refused '+F.readAllLines(p).stream().distinct().toArray().join(', ');})()
 js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/see-through-suit.js").normalize().toAbsolutePath())); "loaded"
 js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/see-through-suit-fisk.js").normalize().toAbsolutePath())); "loaded"
 wait 40

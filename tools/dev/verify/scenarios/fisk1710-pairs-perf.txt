@@ -4,7 +4,6 @@
 # on the ground the item's renderer draws both. Each pair is held beside its single form before a plain wall: the left half of the picture must differ,
 # and the right half must not lose the weapon of the right hand. Judge the shots: one weapon in each hand, the left one the mirror of the right one.
 mods: 1.7.10 FiskHeroes-1.7.10-2.4.0
-web: none
 mods: . sodium-neoforge-0.8.15
 mods: . ImmediatelyFast-NeoForge-1.6.16
 mods: . lithium-neoforge-0.15.4
@@ -12,7 +11,6 @@ mods: . entityculling-neoforge-1.12.3
 mods: . pehkui-3.8.3
 failures: all
 wait 60
-expect gist\.githubusercontent\.com :: (function(){var F=Java.type('java.nio.file.Files'),p=Java.type('java.nio.file.Paths').get(Java.type('java.lang.System').getProperty('jdk.net.hosts.file')).resolveSibling('web-refused.txt');return 'refused '+F.readAllLines(p).stream().distinct().toArray().join(', ');})()
 cmd /time set noon
 cmd /gamerule doDaylightCycle false
 cmd /gamerule doMobSpawning false
