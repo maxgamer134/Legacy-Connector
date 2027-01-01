@@ -115,6 +115,53 @@ class LegacySurface1165Test {
         }
     }
 
+    /** A nether-like column: rock from y 0 to 199 with a gap of four blocks above every floor, a floor each 20 blocks. */
+    private static ProtoChunk floors() {
+        ProtoChunk chunk = chunk();
+        BlockState rock = Blocks.NETHERRACK.defaultBlockState();
+        for (int y = 0; y < 200; y++) chunk.setBlockState(new BlockPos(3, y, 5), y % 20 < 16 ? rock : Blocks.AIR.defaultBlockState(), false);
+        return chunk;
+    }
+
+    private static void layBadlands(SurfaceBuilder1165 builder, ProtoChunk chunk, double noise) {
+        builder.initNoise(790L);
+        builder.apply(new Random(1), chunk, plains(), 3, 5, 200, noise, Blocks.NETHERRACK.defaultBlockState(), Blocks.LAVA.defaultBlockState(), 125, 790L,
+                SurfaceBuilder1165.CONFIG_BADLANDS);
+    }
+
+    /** 1.16's badlands builder counted the blocks it met and stopped at 15: the rock below the first floors stays, and a nether cave can dig it. */
+    @Test
+    void theBadlandsCoverFifteenBlocksOfAColumn() {
+        for (SurfaceBuilder1165 builder : List.of(SurfaceBuilder1165.BADLANDS, SurfaceBuilder1165.WOODED_BADLANDS)) {
+            ProtoChunk chunk = floors();
+            layBadlands(builder, chunk, 0.0D);
+            int laid = 0, lowest = 999;
+            for (int y = 0; y < 200; y++) {
+                if (y % 20 >= 16 || at(chunk, y) == Blocks.NETHERRACK) continue;
+                laid++;
+                lowest = Math.min(lowest, y);
+            }
+            assertEquals(15, laid, builder.toString());
+            assertEquals(181, lowest, builder.toString());
+            assertEquals(Blocks.NETHERRACK, at(chunk, 175), "the next floor is bare rock: " + builder);
+        }
+    }
+
+    /** The wooded ones carry grass or coarse dirt high up (over 86 and twice the thickness), the plain ones terracotta. */
+    @Test
+    void highWoodedBadlandsHaveSoilOnTop() {
+        ProtoChunk coarse = floors();
+        layBadlands(SurfaceBuilder1165.WOODED_BADLANDS, coarse, 0.0D);
+        assertEquals(Blocks.COARSE_DIRT, at(coarse, 195));
+        ProtoChunk grass = floors();
+        layBadlands(SurfaceBuilder1165.WOODED_BADLANDS, grass, 3.0D);
+        assertEquals(Blocks.GRASS_BLOCK, at(grass, 195));
+        assertTrue(at(grass, 194).getDescriptionId().endsWith("terracotta"), () -> at(grass, 194).toString());
+        ProtoChunk plain = floors();
+        layBadlands(SurfaceBuilder1165.BADLANDS, plain, 3.0D);
+        assertEquals(Blocks.ORANGE_TERRACOTTA, at(plain, 195));
+    }
+
     /** As javac wrote a 1.16 mod's {@code class Mine extends DefaultSurfaceBuilder}: the general form hands over to its own, which calls {@code super.apply}. */
     private static final class SandInstead extends SurfaceBuilder1165 {
         SandInstead() {

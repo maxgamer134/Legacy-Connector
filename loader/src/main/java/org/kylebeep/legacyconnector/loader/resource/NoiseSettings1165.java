@@ -253,7 +253,13 @@ final class NoiseSettings1165 {
     }
 
     /**
-     * The biomes whose 1.16 surface builder runs at run time: with a mod's builder in their file, or built in code (the builder their code gave
+     * The game's 1.16 builders whose own code lays the ground, not the surface rule that keeps their pattern. The badlands builders stop after 15 blocks of
+     * a column. A surface rule has no such end: it covered every floor of a layered dimension with terracotta, which a nether cave does not dig through.
+     */
+    private static final java.util.Set<String> OWN_CODE = java.util.Set.of("minecraft:badlands", "minecraft:wooded_badlands");
+
+    /**
+     * The biomes whose 1.16 surface builder runs at run time: with a mod's builder or one of {@link #OWN_CODE} in their file, or built in code (the builder their code gave
      * them, or the configured one their file names and their code registered). These come before the bedrock rules, since such a rule lays a whole
      * column with its bedrock; a column no builder laid falls through to bedrock and the patterns. Where the file does not tell the dimension's biomes
      * (a mod's own biome source, settings no dimension file names), the rule stands for every biome: 1.16 asked the biome of each column.
@@ -271,7 +277,7 @@ final class NoiseSettings1165 {
             id.add(b.id());
             if (!b.known() || b.top() == null && !b.id().startsWith("minecraft:")) {
                 if (!code.contains(id.get(0))) code.add(b.id());
-            } else if (b.top() != null && b.builder() != null && !b.builder().startsWith("minecraft:")) {
+            } else if (b.top() != null && b.builder() != null && (!b.builder().startsWith("minecraft:") || OWN_CODE.contains(b.builder()))) {
                 JsonObject own = legacyRule(old, defaultBlock, seaLevel, ctx.seed());
                 own.addProperty("builder", b.builder());
                 own.add("top", b.top());

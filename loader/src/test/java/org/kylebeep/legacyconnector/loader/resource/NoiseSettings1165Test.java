@@ -281,6 +281,38 @@ class NoiseSettings1165Test {
         assertEquals("m:icy", frozen.getAsJsonArray("values").get(0).getAsJsonObject().get("id").getAsString());
     }
 
+    /** 1.16's badlands builder ends after 15 blocks of a column, which no surface rule can say: its own code lays the ground, the rule stands behind it. */
+    @Test
+    void theBadlandsBuildersRunTheirOwnCode() {
+        for (String builder : new String[] {"badlands", "wooded_badlands"}) {
+            Map<String, byte[]> m = jar("{\"type\":\"minecraft:fixed\",\"biome\":\"m:sandy\"}");
+            m.put("data/m/worldgen/biome/sandy.json", ("{\"depth\":0.1,\"scale\":0.2,\"surface_builder\":\"minecraft:" + builder + "\"}")
+                    .getBytes(StandardCharsets.UTF_8));
+            JsonObject first = json(NoiseSettings1165.applyAll(m, new DataConverter1201.Stats()).get(OTHER)).getAsJsonObject("surface_rule")
+                    .getAsJsonArray("sequence").get(0).getAsJsonObject();
+            assertEquals("[\"m:sandy\"]", first.getAsJsonObject("if_true").get("biome_is").toString());
+            JsonObject rule = first.getAsJsonObject("then_run");
+            assertEquals("legacyconnector:surface_builder_1165", rule.get("type").getAsString(), builder);
+            assertEquals("minecraft:" + builder, rule.get("builder").getAsString());
+            assertEquals("minecraft:white_terracotta", rule.getAsJsonObject("under").get("Name").getAsString());
+            assertEquals("minecraft:netherrack", rule.getAsJsonObject("default_block").get("Name").getAsString());
+            assertEquals(32, rule.get("sea_level").getAsInt());
+            assertEquals(0, rule.getAsJsonObject("bedrock").get("floor").getAsInt());
+        }
+    }
+
+    /** The eroded badlands builder has no such end, and the game's own ground and a plain one keep their rules. */
+    @Test
+    void theOtherGameBuildersKeepTheirRules() {
+        for (String builder : new String[] {"eroded_badlands", "grass", "nether"}) {
+            Map<String, byte[]> m = jar("{\"type\":\"minecraft:fixed\",\"biome\":\"m:sandy\"}");
+            m.put("data/m/worldgen/biome/sandy.json", ("{\"depth\":0.1,\"scale\":0.2,\"surface_builder\":\"minecraft:" + builder + "\"}")
+                    .getBytes(StandardCharsets.UTF_8));
+            String settings = new String(NoiseSettings1165.applyAll(m, new DataConverter1201.Stats()).get(OTHER), StandardCharsets.UTF_8);
+            assertFalse(settings.contains("legacyconnector:surface_builder_1165"), builder);
+        }
+    }
+
     @Test
     void badlandsBuilderKeepsItsBands() {
         Map<String, byte[]> m = jar("{\"type\":\"minecraft:fixed\",\"biome\":\"m:sandy\"}");
