@@ -263,6 +263,7 @@ public class RenderBiped extends RenderLiving {
         if (rightArm == null || held == null || pose == null) return;
         var modern = held.mcc$modern();
         if (modern == null || modern.isEmpty()) return;
+        if (hold == null) modern = org.kylebeep.legacyconnector.v1_7_10.client.HookStick1710.held(entity.mcc$entity, modern); // RenderPlayer's own
         var mc = net.minecraft.client.Minecraft.getInstance();
         RenderContext.push();
         try {
