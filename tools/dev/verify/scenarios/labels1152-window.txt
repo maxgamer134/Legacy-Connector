@@ -31,7 +31,7 @@ wait 5
 cmd /setblock 4 -60 5 extendedcrafting:crafting_core
 cmd /tp @s 4.5 -60 2.5 0 25
 wait 10
-useat 4 -60 5
+use
 wait 20
 expect (?i)CraftingCore :: ''+(mc.screen==null?'no window':mc.screen.getClass().getName())
 wait 10
