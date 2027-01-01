@@ -49,21 +49,6 @@ class TinkersStationHooks1710Test implements Opcodes {
     }
 
     @Test
-    void thePanelAsksFirst() throws Exception {
-        ClassNode node = node("tconstruct/tools/gui/ToolStationGuiHelper", "drawToolStats", "(" + STACK + "II)V");
-        MethodNode m = node.methods.get(0);
-        m.access |= ACC_STATIC;
-        m.maxLocals = 3;
-        assertEquals(1, TinkersStationHooks1710.apply(node, LegacyVersion.V1_7_10));
-        MethodInsnNode call = null;
-        for (AbstractInsnNode insn : m.instructions) if (insn instanceof MethodInsnNode c) call = c;
-        assertEquals("org/kylebeep/legacyconnector/compat/tinkers/ToolPanel1122", call.owner);
-        assertEquals("draw", call.name);
-        assertEquals(IFEQ, call.getNext().getOpcode());
-        new Analyzer<>(new BasicVerifier()).analyze(node.name, m);
-    }
-
-    @Test
     void otherClassesAndVersionsStay() {
         assertEquals(0, TinkersStationHooks1710.apply(node("tconstruct/tools/logic/ToolStationLogic", "buildTool", "(Ljava/lang/String;)V"), LegacyVersion.V1_12_2));
         assertEquals(0, TinkersStationHooks1710.apply(node("tconstruct/tools/logic/Other", "buildTool", "(Ljava/lang/String;)V"), LegacyVersion.V1_7_10));

@@ -166,11 +166,9 @@ public final class Tools1122On1710 {
             fail(e);
             return false;
         }
-        boolean worked = false; // 1.7.10 saws only when something lay beside the tool
-        for (int i = 2; i < size; i++) worked |= station.getStackInSlot(i) != null;
         for (int i = 1; i < size; i++) if (use[i] > 0 && station.getStackInSlot(i) != null) station.decrStackSize(i, use[i]);
         var world = player == null ? null : EntityPlayer.mcc$get$worldObj(player);
-        if (worked && world != null && !world.isRemote) {
+        if (world != null && !world.isRemote) {
             world.playSoundEffect(EntityPlayer.mcc$get$posX(player), EntityPlayer.mcc$get$posY(player), EntityPlayer.mcc$get$posZ(player), "tinker:little_saw", 1.0F,
                     java.util.concurrent.ThreadLocalRandom.current().nextFloat() * 0.2F + 0.9F);
         }
@@ -254,8 +252,8 @@ public final class Tools1122On1710 {
                 if (e.getCause() != null && e.getCause().getClass().getSimpleName().equals("TinkerGuiException")) return null;
                 throw e;
             }
-        } else {
-            result = tool.copy(); // the 1.7.10 station hands a tool that lies there alone back as it is
+        } else if (name != null && !name.isEmpty()) {
+            result = tool.copy();
         }
         if (remove) for (int i = 1; i < in.length; i++) if (in[i] != null) use[i + 1] = in[i].mcc$modern().getCount() - list.get(i - 1).getCount();
         if (result.isEmpty()) return null;
@@ -284,11 +282,6 @@ public final class Tools1122On1710 {
             return part;
         }
         return Stacks1122.fromModern(stack.mcc$modern().copy());
-    }
-
-    /** {@link #isTool} for {@link ToolPanel1122}: false while no add-on has a tool. */
-    static boolean isAddonTool(ItemStack stack) {
-        return installed && isTool(stack);
     }
 
     /** Whether the stack is an add-on's 1.12.2 tool. */
