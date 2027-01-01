@@ -357,13 +357,14 @@ Iris and the test pack; with Complementary no crash.
 | ISBRH blocks (`IsbrhBlockModel`) | baked quads through `ModelData`, cutout and translucent passes | the same: Sodium calls `getModelData` with its `LevelSlice`, `getRenderTypes` and `getQuads` with the data and each type (`NeoForgeModelAccess`) → gbuffers_terrain / water |
 | Tile entity and entity renderers, opaque | `entityCutoutNoCull` | gbuffers_entities, gbuffers_block during the block entity phase |
 | ... alpha blended | `entityTranslucent` | the same programs, translucent; a model drawn with plain alpha blending at full colour alpha, depth writes on, whose texture has only opaque and clear texels (`TextureAlpha`, read once per texture) draws as `entityCutoutNoCull`, which looks the same: Iris's translucent batch did not stay behind the opaque models drawn with it (Fisk's Heroes' claw lamp layer showed its whole eye cube through the claw) |
-| ... additive (glows, halos, beams: `GL_SRC_ALPHA, GL_ONE` or `GL_ONE, GL_ONE`) | `additiveAlpha` / `eyes` | `glow`: the beacon beam shader → gbuffers_beaconbeam (falls back to gbuffers_textured; the same in every phase, while the eyes shader becomes the lit gbuffers_block while block entities draw) |
+| ... additive (glows, halos, beams: `GL_SRC_ALPHA, GL_ONE` or `GL_ONE, GL_ONE`) | `additiveAlpha` / `eyes` | as an item's light below (`packGlow`): the glowing eyes shader → gbuffers_spidereyes, drawn after the pack's deferred passes. `glow`, the beacon beam shader → gbuffers_beaconbeam, only for what a block entity draws into a picture of its own, which cannot wait (the eyes shader becomes the lit gbuffers_block while block entities draw) |
+| ... a blended layer of a model that shines by itself (GL lighting off, the lightmap off or held at full block light: a suit's eyes), outside the block entity phase | `shining` | the glowing eyes shader → gbuffers_spidereyes, blended by its alpha, as the game's own see-through glowing layers |
 | ... without a depth test (overlays through walls) | `cutoutNoDepth`, `translucentNoDepth`, `untexturedNoDepth`, `additiveAlpha` no-depth | same programs; Iris's batched rendering draws them last (the class of vanilla's no-depth types) |
 | ... untextured | `debugQuads` / `lightning` | gbuffers_basic / gbuffers_lightning (falls back to gbuffers_entities) |
-| Additive light, and untextured unlit parts, of an item in the world (held, dropped, framed) | as above | light: `itemGlow`, the glowing eyes shader → gbuffers_spidereyes, drawn after the pack's deferred passes, which would paint sky and clouds over it (`LateItemGlow`; while Iris draws block entities: the beacon beam type); unlit parts: plain colour → gbuffers_basic, model boxes too. The beacon beam program cuts faint light into dots and the hand program shades it as a surface |
+| Additive light, and untextured unlit parts, of an item in the world (held, dropped, framed) | as above | light: `itemGlow`, the glowing eyes shader → gbuffers_spidereyes, drawn after the pack's deferred passes, which would paint sky and clouds over it (`LateItemGlow`); unlit parts: plain colour → gbuffers_basic, model boxes too. The beacon beam program cuts faint light into dots and the hand program shades it as a surface |
 | GL_LINES | `lines` | gbuffers_line, drawn with the other lines |
-| Legacy particles (`AFTER_PARTICLES`) | entity types | `particle`: the particle shader → gbuffers_particles (falls back to gbuffers_textured_lit; gbuffers_weather in the rain phase); additive ones `glow` |
-| Legacy sky renderers (`LegacyDimensionEffects.renderSky`, custom sky phase) | entity types | `skyTextured` / `skyUntextured`: position_tex_color / position_color → gbuffers_skytextured / skybasic, no depth writes |
+| Legacy particles (`AFTER_PARTICLES`) | entity types | `particle`: the particle shader → gbuffers_particles (falls back to gbuffers_textured_lit; gbuffers_weather in the rain phase); additive ones as other light |
+| Legacy sky renderers (`LegacyDimensionEffects.renderSky`, custom sky phase) | entity types | `skyTextured` / `skyUntextured`: position_tex_color / position_color → gbuffers_skytextured / skybasic, no depth writes; additive ones (`skyTexturedAdditive`, `skyUntexturedAdditive`) stay additive (`packSky`) |
 | Legacy cloud and weather renderers, `RenderWorldLastEvent` (`AFTER_LEVEL`), DragonAPI's entity loop events | entity types | entity programs (drawn into the gbuffers before Iris's composite passes) |
 | Screens and HUD (`guiUnlit`, `guiAdditive`, Stated wrappers) | position_tex_color, depth/blend state carried by the type | unchanged: Iris overrides nothing outside the level render |
 
@@ -453,7 +454,7 @@ section compiler; quads without a cull face are never culled. The `LevelSlice` c
 
 **Not covered.** Legacy code that binds a framebuffer of its own while the level is drawn (1.12.2 `Framebuffer.bindFramebuffer`) draws into
 it only until the next draw: Iris binds its gbuffers when it applies a program. Iris's `block.properties` ids do not know legacy blocks, so a
-pack treats them as plain blocks (no waving leaves, no emissive ores).
+pack treats them as plain blocks (no waving leaves, no emissive ores, and no brighter portal: the packs raise the Nether portal by its id).
 
 ## OpenGL calls of old mods
 
