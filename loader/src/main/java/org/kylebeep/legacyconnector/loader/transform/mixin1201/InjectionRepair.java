@@ -4258,7 +4258,7 @@ public final class InjectionRepair {
         }
         // a hook on every call: a second one for the call that is as it was, which the handler fits by itself (not when it takes locals or shares)
         AnnotationNode still = kept != null && ordinal < 0 && handler.visibleParameterAnnotations == null && handler.invisibleParameterAnnotations == null
-                ? InstanceToStatic.copy(injector) : null;
+                ? null : null;
         if (!CallShape1201.wrap(node, handler, injector, m.group(1), oldDesc, row)) return false;
         if (still != null) {
             keepHook(handler, still);
