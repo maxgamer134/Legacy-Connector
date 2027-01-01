@@ -33,6 +33,8 @@ js lcItems=[Java.type('powercrystals.minefactoryreloaded.setup.MFRThings').safar
 # the items' own way: what right-clicking the animal calls; a vial puts the full one into the inventory, the other two fill the one in the hand
 js lcCatch=lcS(function(l){var p=lcPlayer(),W=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge'),all=[],it=lcAll(l).iterator(),r=[];while(it.hasNext()){var e=it.next();if(e instanceof lcH)all.push(e);}all.sort(function(a,b){return a.getX()-b.getX();});p.mcc$player().getInventory().clearContent();for(var i=0;i<3;i++){var s=new lcSt(lcItems[i],1,0);p.inventory.setInventorySlotContents(0,s);var ok=lcItems[i].itemInteractionForEntity(s,p,W.wrap(all[i]));var full=null;for(var k=0;k<36&&full==null;k++){var x=p.inventory.getStackInSlot(k);if(x!=null&&x.getItem()==lcItems[i]&&x.hasTagCompound()&&x.getTagCompound().hasKey('id'))full=x.copy();}if(full==null&&s.hasTagCompound()&&s.getTagCompound().hasKey('id'))full=s.copy();p.mcc$player().getInventory().clearContent();r.push(full==null?'nothing ('+ok+')':full.getTagCompound().getString('id'));lcFull[i]=full;}return 'CAUGHT '+r.join(', ');})
 expect ^CAUGHT [^,(]+, [^,(]+, [^,(]+$ :: lcCatch
+# what this version writes into each item, whole in the log: the same items are let go by a later version in a scene of its own
+js lcS(function(l){for(var i=0;i<3;i++)log.info('ITEM '+i+' '+(lcFull[i]==null?'nothing':String(lcFull[i].mcc$modern().save(l.registryAccess()))));return 'ITEMS written';})
 wait 20
 expect ^GONE whole 0 other 0 *$ :: lcLive('GONE')
 # six into the inventory: each as caught, and a copy as 0.6.3 left it
