@@ -45,7 +45,10 @@ class ForgeSliderTest {
         s.keyPressed(GLFW.GLFW_KEY_LEFT, 0, 0);
         s.keyPressed(GLFW.GLFW_KEY_LEFT, 0, 0);
         assertEquals(4.0, s.getValue());
-        assertEquals(3, s.changes);
+        // Forge 1.20.1's setValue, which a stepped key press goes through, only wrote the text anew: no applyValue
+        assertEquals(0, s.changes);
+        s.onClick(4 + 100, 10);
+        assertEquals(1, s.changes);
     }
 
     @Test
