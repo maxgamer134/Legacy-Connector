@@ -206,6 +206,18 @@ class UnsaidParts1201Test {
     }
 
     @Test
+    void theyMakeNoSubtypeInJei() {
+        var byTag = JeiCompat.<ItemStack>tolerant((s, context) -> ItemStackNbt.hasTag(s) ? ItemStackNbt.getTag(s).toString() : "");
+        ItemStack sized = samples().get("stack size"), named = samples().get("with a name and data of a mod");
+        ItemStack before = named.copy(), old = named.copy();
+        old.remove(DataComponents.MAX_STACK_SIZE);
+        assertEquals("", byTag.apply(sized, null));
+        assertEquals(byTag.apply(old, null), byTag.apply(named, null));
+        assertTrue(byTag.apply(named, null).contains("pages_read"), "the mod's own data still does");
+        assertTrue(ItemStack.matches(before, named), "the stack that was asked about keeps them");
+    }
+
+    @Test
     void anIngredientWithTagsAsksForNoneOfThem() {
         ItemStack s = samples().get("stack size");
         assertTrue(MiddleCompat.areShareTagsEqual(s, new ItemStack(Items.PAPER)));
