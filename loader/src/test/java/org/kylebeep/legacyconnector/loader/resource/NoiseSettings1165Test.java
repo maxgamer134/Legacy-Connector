@@ -264,6 +264,23 @@ class NoiseSettings1165Test {
                 .get("data/m/" + NoiseSettings1165.VANILLA_GRIDS_FOLDER + "/other.json"));
     }
 
+    /** {@code generator.getSettings()} answered the list in the file, 1.16's own grids included; a settings object written into the dimension has one too. */
+    @Test
+    void aDimensionsWholeStructureListIsWrittenBesideIt() {
+        String list = "{\"structures\":{\"minecraft:village\":{\"spacing\":32,\"separation\":8,\"salt\":10387312},"
+                + "\"m:tower\":{\"spacing\":4,\"separation\":2,\"salt\":20011}}}";
+        String settings = SETTINGS.replace("{\"structures\":{}}", list);
+        String path = "data/m/" + NoiseSettings1165.STRUCTURE_LIST_FOLDER + "/other.json";
+        Map<String, byte[]> m = jar("{\"type\":\"minecraft:fixed\",\"biome\":\"m:sandy\"}");
+        m.put("data/m/worldgen/noise_settings/other.json", settings.getBytes(StandardCharsets.UTF_8));
+        assertEquals(json(list.getBytes(StandardCharsets.UTF_8)), json(NoiseSettings1165.applyAll(m, new DataConverter1201.Stats()).get(path)));
+        JsonObject dimension = json(m.get("data/m/dimension/other.json"));
+        dimension.getAsJsonObject("generator").add("settings", json(settings.getBytes(StandardCharsets.UTF_8)));
+        m.remove("data/m/worldgen/noise_settings/other.json");
+        m.put("data/m/dimension/other.json", dimension.toString().getBytes(StandardCharsets.UTF_8));
+        assertEquals(json(list.getBytes(StandardCharsets.UTF_8)), json(NoiseSettings1165.applyAll(m, new DataConverter1201.Stats()).get(path)), "inline");
+    }
+
     @Test
     void erodedBadlandsAndFrozenOceanBiomesJoinTheSurfaceExtensionTags() {
         Map<String, byte[]> m = new LinkedHashMap<>();

@@ -591,6 +591,7 @@ final class NoiseSettings1165 {
             }
             if (gen.get("settings") instanceof JsonObject inline && isOld(inline)) {
                 vanillaGrids(dimId, inline, out, stats);
+                structureList(dimId, inline, out, stats);
                 Context ctx = context(source, biomeFiles, entries, gen);
                 gen.add("settings", approximate(inline, ctx));
                 out.put(d.getKey(), GSON.toJson(d.getValue()).getBytes(StandardCharsets.UTF_8));
@@ -600,7 +601,10 @@ final class NoiseSettings1165 {
             }
             if (!(gen.get("settings") instanceof com.google.gson.JsonPrimitive p) || !p.isString()) continue;
             String settings = withNamespace(p.getAsString());
-            if (oldSettings.get(settings) != null) vanillaGrids(dimId, oldSettings.get(settings), out, stats);
+            if (oldSettings.get(settings) != null) {
+                vanillaGrids(dimId, oldSettings.get(settings), out, stats);
+                structureList(dimId, oldSettings.get(settings), out, stats);
+            }
             if (!oldSettings.containsKey(settings)) continue;
             Context ctx = context(source, biomeFiles, entries, gen);
             allow(allowed, ctx, oldSettings.get(settings), stats);
@@ -747,6 +751,21 @@ final class NoiseSettings1165 {
         String[] parts = dimId.split(":", 2);
         out.put("data/" + parts[0] + "/" + VANILLA_GRIDS_FOLDER + "/" + parts[1] + ".json", GSON.toJson(grids).getBytes(StandardCharsets.UTF_8));
         stats.add("structure_spacing_per_dimension");
+    }
+
+    /** Where the whole structure settings of a dimension's 1.16 or 1.17 noise settings go: {@code data/<namespace>/<this>/<path>.json} of the dimension's id. */
+    public static final String STRUCTURE_LIST_FOLDER = "legacyconnector/structure_settings_1165";
+
+    /**
+     * The {@code structures} part of a dimension's old noise settings as it was written. {@code generator.getSettings()} answered exactly that list (a
+     * structure it leaves out has no grid there); 1.21.1's noise settings have no place for it, so the runtime reads it from here
+     * (DimensionStructures1165).
+     */
+    private static void structureList(String dimId, JsonObject settings, Map<String, byte[]> out, DataConverter1201.Stats stats) {
+        if (dimId == null || !(settings.get("structures") instanceof JsonObject structures) || !(structures.get("structures") instanceof JsonObject)) return;
+        String[] parts = dimId.split(":", 2);
+        out.put("data/" + parts[0] + "/" + STRUCTURE_LIST_FOLDER + "/" + parts[1] + ".json", GSON.toJson(structures).getBytes(StandardCharsets.UTF_8));
+        stats.add("structure_settings_per_dimension");
     }
 
     /** The placement grids a dimension's settings give mods' structures, by structure id (the first dimension's grid for a structure in several). */
