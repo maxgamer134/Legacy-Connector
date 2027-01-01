@@ -166,4 +166,16 @@ function hive() {
 }
 /** A letter as the gem cutter's table hands it to the player who makes it. */
 function letter(p, id) { var S = T("org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122"), L = T(AA + "recipe.gct.GCTRecipeList").instance; return L.getRecipe(new (T("legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation"))("arcanearchives", id)); }
+
+// ---- gems
+/** A gem with so much charge left, switched on or off. */
+function sGem(slot, id, charge, on) {
+  return onServer(function (l, p) {
+    var c = new (T("net.minecraft.nbt.CompoundTag"))(); c.putInt("charge", charge); if (on !== undefined) c.putBoolean("toggle", on);
+    var s = new IS(item(id)); s.set(T("net.minecraft.core.component.DataComponents").CUSTOM_DATA, T("net.minecraft.world.item.component.CustomData").of(c));
+    p.getInventory().setItem(slot, s); p.inventoryMenu.broadcastChanges(); return "gem " + id + " " + charge;
+  });
+}
+function sCharge(slot) { return onServer(function (l, p) { var t = T("org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122").view(p.getInventory().getItem(slot)).getTagCompound(); return "charge " + (t == null || !t.hasKey("charge") ? "none" : t.getInteger("charge")) + (t != null && t.hasKey("toggle") ? t.getBoolean("toggle") ? " on" : " off" : ""); }); }
+function sMob(type, x, z, tag) { return onServer(function (l, p) { var e = BR.ENTITY_TYPE.get(RL.parse(type)).create(l); e.moveTo(x, 150, z, 0, 0); if (tag) tag(e); l.addFreshEntity(e); K.mob = e; return "mob " + type; }); }
 "loaded";

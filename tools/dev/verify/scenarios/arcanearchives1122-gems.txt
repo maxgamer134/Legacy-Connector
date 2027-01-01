@@ -1,0 +1,259 @@
+# Arcane Archives 0.2.0.25 (1.12.2) with the gems switched on in its configuration ("Enable Arsenal", off by default): every gem is used in the world, loses its charge and gets it back.
+#   NOPERF=1 tools/dev/verify-client.sh arcanearchives1122-gems
+player: mortal
+mods: 1.12.2 arcanearchives-0.2.0.25
+mods: 1.12.2 mysticallib-1.12.2-1.13
+failures: all
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/arcane1122.js").normalize().toAbsolutePath()))
+cmd /gamerule doMobSpawning false
+cmd /fill -4 149 -8 60 149 8 minecraft:bedrock
+cmd /gamemode survival @s
+cmd /clear @s
+slot 0
+js K.t0=server.overworld().getGameTime(); K.t0
+js function arsenal(){return "arsenal "+T(AA+"config.ConfigHandler").ArsenalConfig.EnableArsenal+" recipes "+T(AA+"recipe.gct.GCTRecipeList").instance.getRecipeList().size();} arsenal()
+expect ^arsenal false :: arsenal()
+js (function(){var F=T("java.nio.file.Files"),p=mc.gameDirectory.toPath().resolve("config/arcanearchives.cfg");if(!F.exists(p))return "error: no config file";var a=F.readString(p),b=a.replace('B:"Enable Arsenal"=false','B:"Enable Arsenal"=true');F.writeString(p,b);return "changed "+(a!=b);})()
+restart
+wait 60
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/arcane1122.js").normalize().toAbsolutePath()))
+js function arsenal(){return "arsenal "+T(AA+"config.ConfigHandler").ArsenalConfig.EnableArsenal+" recipes "+T(AA+"recipe.gct.GCTRecipeList").instance.getRecipeList().size();} arsenal()
+expect ^arsenal true :: arsenal()
+cmd /gamemode survival @s
+cmd /clear @s
+slot 0
+cmd /tp @s 0.5 150 0.5 180 45
+wait 20
+# the charge bar beside the hotbar
+js sGive(0,":rivertear",1)
+wait 10
+shot hud-full
+js sGem(0,":rivertear",5)
+wait 10
+shot hud-low
+# water, lava, fire, each at the block looked at, one charge each
+js cLook(0,149,-4,0.5,1,0.5)
+wait 3
+button 1 2
+wait 8
+expect ^water :: sBlock(0,150,-4)
+expect ^charge 4$ :: sCharge(0)
+# the black one takes the fluid away round the place looked at
+js sGem(0,":parchtear",100)
+wait 5
+js cLook(0,150,-4,0.5,0.8,0.5)
+wait 3
+button 1 2
+wait 8
+expect ^(:fake_air|air) :: sBlock(0,150,-4)
+js sCharge(0)
+expect ^charge 99$ :: sCharge(0)
+js sGem(0,":mountaintear",3)
+wait 5
+js cLook(0,149,-5,0.5,1,0.5)
+wait 3
+button 1 2
+wait 8
+expect ^lava :: sBlock(0,150,-5)
+expect ^charge 2$ :: sCharge(0)
+cmd /fill -3 150 -9 3 152 -3 minecraft:air
+js sClear();sGem(0,":phoenixway",1);sGive(9,"gunpowder",4)
+wait 5
+js cLook(0,149,-4,0.5,1,0.5)
+wait 3
+button 1 2
+wait 8
+expect ^fire :: sBlock(0,150,-4)
+# the last charge used: it takes three gunpowder for 75
+expect ^charge 75$ :: sCharge(0)
+expect ^all gunpowder 1$ :: sAll("gunpowder")
+cmd /fill -3 150 -9 3 152 -3 minecraft:air
+# fire does not hurt who holds it
+cmd /effect clear @s
+js onServer(function(l,p){p.hurt(l.damageSources().inFire(),2);return "burnt";})
+wait 5
+expect ^charge 63$ :: sCharge(0)
+expect fire_resistance :: onServer(function(l,p){return "effects "+p.getActiveEffects();})
+cmd /effect clear @s
+# lightning where the sky is seen
+js sGem(0,":stormway",10)
+wait 5
+js cLook(0,149,-7,0.5,1,0.5)
+wait 3
+button 1 2
+wait 4
+js K.bolt=sCharge(0)
+expect ^charge 9 :: K.bolt
+# the order of stone: gravel, cobblestone, stone; coarse dirt, dirt, mycelium, podzol, grass; chiselled bricks cost four; an anvil 25
+js sClear();sGem(0,":orderstone",100)
+cmd /setblock 0 150 -2 minecraft:gravel
+wait 5
+js cLook(0,150,-2)
+wait 3
+button 1 2
+wait 8
+expect ^cobblestone :: sBlock(0,150,-2)
+button 1 2
+wait 8
+expect ^stone :: sBlock(0,150,-2)
+expect ^charge 98$ :: sCharge(0)
+cmd /setblock 0 150 -2 minecraft:sand
+wait 5
+button 1 2
+wait 8
+expect ^coarse_dirt :: sBlock(0,150,-2)
+button 1 2
+wait 8
+expect ^dirt :: sBlock(0,150,-2)
+button 1 2
+wait 8
+expect ^mycelium :: sBlock(0,150,-2)
+button 1 2
+wait 8
+expect ^podzol :: sBlock(0,150,-2)
+button 1 2
+wait 8
+expect ^grass_block :: sBlock(0,150,-2)
+expect ^charge 93$ :: sCharge(0)
+cmd /setblock 0 150 -2 minecraft:cracked_stone_bricks
+wait 5
+button 1 2
+wait 8
+expect ^stone_bricks :: sBlock(0,150,-2)
+button 1 2
+wait 8
+expect ^chiseled_stone_bricks :: sBlock(0,150,-2)
+expect ^charge 88$ :: sCharge(0)
+cmd /setblock 0 150 -2 minecraft:damaged_anvil
+wait 5
+button 1 2
+wait 8
+expect ^chipped_anvil :: sBlock(0,150,-2)
+expect ^charge 63$ :: sCharge(0)
+# food from blocks: a log is four
+js sClear();sGem(0,":munchstone",60)
+cmd /setblock 0 150 -2 minecraft:oak_log
+js onServer(function(l,p){p.getFoodData().setFoodLevel(6);p.getFoodData().setSaturation(0);return "hungry";})
+wait 5
+js cLook(0,150,-2)
+wait 3
+button 1 2
+wait 8
+expect ^air :: sBlock(0,150,-2)
+expect ^food 10 :: onServer(function(l,p){return "food "+p.getFoodData().getFoodLevel();})
+expect ^charge 55$ :: sCharge(0)
+# grows young animals, 8000 ticks each
+js sClear();sGem(0,":agegleam",30)
+js sMob("minecraft:cow",1.5,-0.5,function(e){e.setAge(-12000);e.setNoAi(true);})
+wait 5
+cmd /tp @s 0.5 150 0.5 0 -60
+wait 5
+button 1 2
+wait 3
+expect ^age -(40\d\d|39\d\d)$ :: onServer(function(l,p){return "age "+K.mob.getAge();})
+expect ^charge 29$ :: sCharge(0)
+js onServer(function(l,p){K.mob.discard();return "gone";})
+# takes poison, hunger and nausea away for one charge
+js sClear();sGem(0,":cleansegleam",30)
+cmd /effect give @s minecraft:poison 60 0
+cmd /effect give @s minecraft:hunger 60 0
+cmd /effect give @s minecraft:speed 60 0
+wait 5
+button 1 2
+wait 8
+expect ^effects \[[^,]*speed[^,]*(, [A-Z][^,]*)*\]$ :: onServer(function(l,p){return "effects "+p.getActiveEffects();})
+expect ^charge 29$ :: sCharge(0)
+cmd /effect clear @s
+js sClear();sGem(0,":cleansegleam",0);sGive(9,"milk_bucket",1)
+wait 5
+button 1 2
+wait 8
+js sInv()
+expect 9=bucket|=bucket\*1 :: sInv()
+js sCharge(0)
+# heals, one a second or so, as long as it is on
+js sGem(0,":salvegleam",10,true);1
+js onServer(function(l,p){p.setHealth(10);p.getFoodData().setFoodLevel(10);return "health "+p.getHealth();})
+wait 100
+js K.h=onServer(function(l,p){return "health "+p.getHealth();})+" "+sCharge(0)
+expect ^health 1[456] charge [4567] on$ :: K.h
+# a book fills the one for experience; experience gets half as much again
+js sClear();sGem(0,":mindspindle",0);sGive(9,"book",2)
+wait 5
+button 1 2
+wait 8
+expect ^charge 800$ :: sCharge(0)
+expect ^all book 1$ :: sAll("book")
+cmd /experience set @s 0 points
+cmd /experience set @s 0 levels
+js onServer(function(l,p){l.addFreshEntity(new (T("net.minecraft.world.entity.ExperienceOrb"))(l,p.getX(),p.getY()+0.5,p.getZ(),100));return "orb";})
+wait 40
+expect ^xp 150 :: onServer(function(l,p){return "xp "+p.totalExperience;})
+expect ^charge 700$ :: sCharge(0)
+# nether wart fills the one for potions; a potion drunk is not used up
+js sClear();sGem(0,":elixirspindle",0);sGive(9,"nether_wart",7)
+wait 5
+button 1 2
+wait 8
+expect ^charge 5$ :: sCharge(0)
+expect ^all nether_wart 2$ :: sAll("nether_wart")
+cmd /effect clear @s
+js onServer(function(l,p){var g=p.getInventory().getItem(0).copy();p.getInventory().clearContent();p.getInventory().setItem(40,g);var C=T("net.minecraft.world.item.alchemy.PotionContents"),P=T("net.minecraft.world.item.alchemy.Potions");p.getInventory().setItem(0,C.createItemStack(item("potion"),P.SWIFTNESS));p.inventoryMenu.broadcastChanges();return inv(p);})
+wait 5
+holduse 45
+wait 10
+expect speed :: onServer(function(l,p){return "effects "+p.getActiveEffects();})
+expect ^charge 4$ :: sCharge(40)
+expect 0=potion\*1 :: sInv()
+cmd /effect clear @s
+# swaps the player with the mob looked at
+js sClear();sGem(0,":switchgleam",30)
+js sMob("minecraft:cow",0.5,-9.5,function(e){e.setNoAi(true);})
+cmd /tp @s 0.5 150 0.5 180 6
+wait 10
+button 1 2
+wait 8
+expect ^player -9[.]5 cow 0[.]5$ :: onServer(function(l,p){return "player "+p.getZ()+" cow "+K.mob.getZ();})
+js onServer(function(l,p){K.mob.discard();return "gone";})
+cmd /tp @s 0.5 150 0.5 180 30
+# crits with the yellow one, one charge each
+js sClear();sGem(40,":murdergleam",2,true);sGive(0,"diamond_sword",1)
+js sMob("minecraft:cow",0.5,-1.5,function(e){e.setNoAi(true);e.getAttribute(T("net.minecraft.world.entity.ai.attributes.Attributes").MAX_HEALTH).setBaseValue(200);e.setHealth(200);})
+wait 30
+js cLook(0,150,-2,0.5,0.7,0.5)
+wait 3
+button 0 1
+wait 10
+# 7 damage and half as much again
+expect ^health 189[.]5$ :: onServer(function(l,p){return "health "+K.mob.getHealth();})
+expect ^charge 1 on$ :: sCharge(40)
+js onServer(function(l,p){K.mob.discard();return "gone";})
+# the orange one thrown into lava stays, and is full again
+js sClear();sGem(0,":mountaintear",1)
+cmd /setblock 0 149 -3 minecraft:lava
+js onServer(function(l,p){var e=new (T("net.minecraft.world.entity.item.ItemEntity"))(l,0.5,150.2,-2.5,p.getInventory().getItem(0).copy());e.setDeltaMovement(0,0,0);p.getInventory().clearContent();l.addFreshEntity(e);return "thrown";})
+wait 60
+js onServer(function(l,p){var o=[];lying(l).forEach(function(e){o.push(nameOf(e.getItem())+" "+T("org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122").view(e.getItem()).getTagCompound());});K.lava=o.join(" ");return K.lava;})
+expect ^:mountaintear .*charge:25 :: K.lava
+cmd /setblock 0 149 -3 minecraft:bedrock
+js sSweep()
+# the socket takes a gem and keeps it
+js sClear();sGive(0,":gemsocket",1);sGem(9,":rivertear",7)
+wait 5
+cmd /tp @s 0.5 150 0.5 180 -40
+wait 5
+button 1 2
+wait 15
+expect old GUIGemSocket :: cScreen()
+js cShift(":rivertear")
+wait 8
+shot socket
+js sMenu()
+close
+wait 5
+js K.socket=sInv()+" "+sData(0); K.socket
+expect ^has 0=:gemsocket\*1 .*rivertear.*charge:7 :: K.socket
+reload
+wait 60
+expect ^true$ :: sInv()+" "+sData(0)==K.socket
+logabsent NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError|AbstractMethodError
