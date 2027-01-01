@@ -53,21 +53,6 @@ public final class ModernViews1710 {
         }
     }
 
-    /** NeoForge's list of mods, for a coremod that hooks FML's. */
-    public static final class ModList extends legacyconnector.v1_7_10.cpw.mods.fml.client.GuiModList implements View {
-        private final Screen modern;
-
-        ModList(Screen modern) {
-            super(null);
-            this.modern = modern;
-        }
-
-        @Override
-        public Screen modern() {
-            return modern;
-        }
-    }
-
     public static final class MainMenu extends GuiMainMenu implements View {
         private final Screen modern;
 
@@ -564,7 +549,7 @@ public final class ModernViews1710 {
         }
     }
 
-    /** FML's list of mods, which is NeoForge's. */
+    /** FML's list of mods, which is NeoForge's; a coremod's hook at the end of its initGui gets it too. */
     public static final class ModList extends legacyconnector.v1_7_10.cpw.mods.fml.client.GuiModList implements View {
         private final Screen modern;
 
@@ -859,7 +844,6 @@ public final class ModernViews1710 {
     static GuiScreen viewOf(Screen s) {
         try {
             if (s instanceof net.minecraft.client.gui.screens.TitleScreen) return new MainMenu(s);
-            if (modList(s)) return new ModList(s);
             if (s instanceof net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen cs && Minecraft.mcc$get$thePlayer(Minecraft.getMinecraft()) != null) return new Creative(cs);
             if (s instanceof net.minecraft.client.gui.screens.inventory.InventoryScreen inv && Minecraft.mcc$get$thePlayer(Minecraft.getMinecraft()) != null) return new Inventory(inv);
             if (s instanceof net.minecraft.client.gui.screens.worldselection.CreateWorldScreen create) return createWorld(create);
@@ -874,11 +858,6 @@ public final class ModernViews1710 {
             LoggerFactory.getLogger("LegacyConnector/Gui").debug("No typed legacy view of {}: {}", s.getClass().getName(), e.toString());
         }
         return new Plain(s);
-    }
-
-    /** The list of mods, when a coremod hooks FML's (else it is a screen like any other). */
-    private static boolean modList(Screen s) {
-        return org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesEdits.Client.MOD_LIST.listed() && s instanceof net.neoforged.neoforge.client.gui.ModListScreen;
     }
 
     /**
