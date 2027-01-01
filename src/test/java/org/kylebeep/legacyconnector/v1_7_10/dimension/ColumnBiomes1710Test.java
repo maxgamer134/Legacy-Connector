@@ -69,14 +69,14 @@ class ColumnBiomes1710Test {
         }
     }
 
-    private static LegacyBiomeSource source(WorldChunkManager manager) throws Exception {
+    static LegacyBiomeSource source(WorldChunkManager manager) throws Exception {
         var lookup = VanillaRegistries.createLookup().lookupOrThrow(Registries.BIOME);
         var source = new LegacyBiomeSource(7, HolderSet.direct(lookup.listElements().toList()));
         Allocated.set(source, LegacyBiomeSource.class, "manager", manager);
         return source;
     }
 
-    private static Loaded chunk(LegacyBiomeSource source) throws Exception {
+    static Loaded chunk(LegacyBiomeSource source) throws Exception {
         Loaded chunk = Allocated.of(Loaded.class);
         chunk.source = source;
         chunk.written = new HashMap<>();
@@ -85,7 +85,7 @@ class ColumnBiomes1710Test {
     }
 
     /** The world of a level whose chunk 0,0 is {@code chunk} (none: null), asked on the server's thread. */
-    private static World world(LegacyBiomeSource source, WorldChunkManager manager, LevelChunk chunk) throws Exception {
+    static World world(LegacyBiomeSource source, WorldChunkManager manager, LevelChunk chunk) throws Exception {
         ServerLevel level = Allocated.withGenerator(new LegacyChunkGenerator(7, source, ""));
         var server = Allocated.of(DedicatedServer.class);
         Allocated.set(server, MinecraftServer.class, "serverThread", Thread.currentThread());

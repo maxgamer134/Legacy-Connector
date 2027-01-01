@@ -332,13 +332,10 @@ public class ChunkProviderGenerate implements IChunkProvider {
             for (int z = 0; z < 16; z++) {
                 int bx = k + x, bz = l + z;
                 int top = worldObj.getPrecipitationHeight(bx, bz);
-                if (iceHook) {
-                    // 1.7.10's own pass: World.isBlockFreezable below the top and World.func_147478_e at it, each answered by the hook
-                    if (org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesGen.iceOnGen(worldObj, bx, top - 1, bz)) {
-                        worldObj.setBlock(bx, top - 1, bz, Blocks.ice, 0, 2);
-                    }
-                } else if (top > 0 && top < 255 && biome.getFloatTemperature(bx, top, bz) < 0.15F && worldObj.getBlock(bx, top, bz) == Blocks.air
-                        && worldObj.getBlock(bx, top - 1, bz) == Blocks.water) {
+                // 1.7.10's own pass: World.isBlockFreezable below the top and World.func_147478_e at it, each answered by a coremod's hook when there is one,
+                // else by the dimension's provider, which asks the biome of the column
+                if (iceHook ? org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesGen.iceOnGen(worldObj, bx, top - 1, bz)
+                        : worldObj.isBlockFreezable(bx, top - 1, bz)) {
                     worldObj.setBlock(bx, top - 1, bz, Blocks.ice, 0, 2);
                 }
                 if (org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesGen.snowOnGen(worldObj, bx, top, bz, true)) {

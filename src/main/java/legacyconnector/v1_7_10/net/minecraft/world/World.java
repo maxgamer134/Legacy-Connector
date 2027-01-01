@@ -3492,8 +3492,12 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
                 : org.kylebeep.legacyconnector.core.worldgen.GenerationTurns.turn(monitor, full, x >> 4, z >> 4)) { // nearest a player first
             synchronized (monitor) {
                 synchronized (provided) {
-                    biome = provided.getBiomeGenAt(x, z);
-                    if (whole) {
+                    if (provided.mcc$hasOwnChunks()) { // what the chunk of the column has or will have
+                        var area = provided.mcc$chunkArea(x >> 4, z >> 4);
+                        biome = area[(z & 15) << 4 | (x & 15)];
+                        if (source != null) for (int i = 0; i < 256; i++) source.rememberExact((x & ~15) + (i & 15), (z & ~15) + (i >> 4), area[i]);
+                    } else biome = provided.getBiomeGenAt(x, z);
+                    if (whole && !provided.mcc$hasOwnChunks()) {
                         int x0 = x & ~15, z0 = z & ~15;
                         for (int i = 0; i < 256; i++) source.rememberExact(x0 + (i & 15), z0 + (i >> 4), provided.getBiomeGenAt(x0 + (i & 15), z0 + (i >> 4)));
                     }

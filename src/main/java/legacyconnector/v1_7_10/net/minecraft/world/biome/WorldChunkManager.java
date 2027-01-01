@@ -102,6 +102,37 @@ public class WorldChunkManager {
         return GenLayer.mcc$randoms.area(this, this, mcc$columnCache, x, z, 16, 16, () -> getBiomeGenAt(null, x, z, 16, 16, false));
     }
 
+    private static final ClassValue<Boolean> MCC_OWN_CHUNKS = new ClassValue<>() {
+        @Override
+        protected Boolean computeValue(Class<?> type) {
+            return org.kylebeep.legacyconnector.v1_7_10.entity.LegacyHosts.overrides(type, "loadBlockGeneratorData", BiomeGenBase[].class, int.class, int.class, int.class, int.class)
+                    && !org.kylebeep.legacyconnector.v1_7_10.entity.LegacyHosts.overrides(type, "getBiomeGenAt", int.class, int.class);
+        }
+    };
+
+    /**
+     * Whether a mod's manager answers the generators itself ({@link #loadBlockGeneratorData}) and leaves the question for one column to the game. The old
+     * generators wrote what they were answered into the chunk, and the world answered from the chunk: those are the biomes of its land.
+     */
+    public final boolean mcc$hasOwnChunks() {
+        return MCC_OWN_CHUNKS.get(getClass());
+    }
+
+    /**
+     * What the manager tells a generator for a chunk (index {@code z << 4 | x}); where it says nothing there, its answer for the column. The caller holds
+     * the manager's lock.
+     */
+    public final BiomeGenBase[] mcc$chunkArea(int cx, int cz) {
+        int x0 = cx << 4, z0 = cz << 4;
+        BiomeGenBase[] said = GenLayer.mcc$randoms.area(this, this, mcc$columnCache, x0, z0, 16, 16, () -> loadBlockGeneratorData(new BiomeGenBase[256], x0, z0, 16, 16));
+        BiomeGenBase[] out = new BiomeGenBase[256];
+        for (int i = 0; i < 256; i++) {
+            out[i] = said != null && i < said.length ? said[i] : null;
+            if (out[i] == null) out[i] = getBiomeGenAt(x0 + (i & 15), z0 + (i >> 4));
+        }
+        return out;
+    }
+
     public BiomeGenBase getBiomeGenAt(int x, int z) {
         long key = ((long) (x >> 4) << 32) | ((z >> 4) & 0xFFFFFFFFL);
         BiomeGenBase[] block;
