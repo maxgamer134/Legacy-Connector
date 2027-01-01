@@ -1,0 +1,41 @@
+# A 1.20.1 mod's shape that is compared with the whole crafting grid, empty rows and columns included (GregTech CEu's extruder shapes and casting molds): every
+# one is made in the table, its tools come back to their slots, a step to the side it is not made; the other shapes go in any corner of the table and of the
+# player's own grid; the game's crafter makes it, and the "+" of JEI and of EMI lays it out.
+# judge: a crafting table with an extruder shape's recipe laid out by JEI, then by EMI: tools in their corners and the shape as the result.
+failures: all
+mods: 1.20.1 gtceu-1.20.1-7.2.0
+mods: 1.20.1 ldlib-forge-1.20.1-1.0.45
+mods: 1.20.1 configuration-forge-1.20.1-3.1.0
+mods: . jei-1.21.1-neoforge-19.76.1.484
+mods: . mezz_config-1.21.1-neoforge-0.7.6
+mods: . emi-1.1.24+1.21.1+neoforge
+world: minecraft:flat
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/gtceu1201-drops.js").normalize().toAbsolutePath())); load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/gtceu1201-grid.js").normalize().toAbsolutePath())); "loaded"
+expect ^object object$ :: typeof GD + ' ' + typeof GG
+cmd /gamerule doMobSpawning false
+cmd /fill -6 148 -4 9 148 8 minecraft:stone
+cmd /gamemode survival @s
+cmd /effect give @s minecraft:resistance infinite 5
+cmd /tp @s 1.5 149 -1.5 0 25
+wait 20
+expect ^MADE 89 OF 89$ :: GD.made()
+expect ^TOOK shape_extruder_ingot of shape_extruder_ingot, tools [1-9], left in place, strict$ :: GG.take('shape_extruder_ingot')
+expect ^TOOK shape_extruder_gear of shape_extruder_gear, tools [1-9], left in place, strict$ :: GG.take('shape_extruder_gear')
+expect ^TOOK shape_mold_ball of shape_mold_ball, tools [1-9], left in place, strict$ :: GG.take('shape_mold_ball')
+expect ^SHIFTED gives -$ :: GG.shifted('shape_extruder_block')
+expect ^CORNERS right, recipes [1-9][0-9]*, by hand [1-9][0-9]*$ :: GG.corners()
+expect ^crafter filled$ :: GG.crafter('shape_mold_ball')
+wait 30
+expect ^CRAFTER threw (\S+ )*shape_mold_ball( \S+)*$ :: GG.crafted()
+expect ^ready$ :: GG.ready('shape_extruder_ingot')
+wait 20
+expect ^JEI filled$ :: GG.jei('shape_extruder_ingot')
+wait 20
+expect ^GRID as the recipe, gives shape_extruder_ingot$ :: GG.filled('shape_extruder_ingot')
+shot gtceu1201-grid-jei
+expect ^ready$ :: GG.ready('shape_extruder_gear')
+wait 20
+expect ^EMI filled$ :: GG.emi('shape_extruder_gear')
+wait 20
+expect ^GRID as the recipe, gives shape_extruder_gear$ :: GG.filled('shape_extruder_gear')
+shot gtceu1201-grid-emi
