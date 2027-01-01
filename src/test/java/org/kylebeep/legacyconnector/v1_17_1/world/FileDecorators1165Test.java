@@ -11,6 +11,7 @@ import com.mojang.serialization.MapCodec;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Random;
 import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
@@ -19,6 +20,7 @@ import net.minecraft.world.level.levelgen.LegacyRandomSource;
 import net.minecraft.world.level.levelgen.placement.PlacementModifier;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.kylebeep.legacyconnector.Allocated;
 import org.kylebeep.legacyconnector.loader.resource.DataConverter1201;
 import org.kylebeep.legacyconnector.v1_15_2.migrate.Placements1152;
 
@@ -158,18 +160,49 @@ class FileDecorators1165Test {
         });
     }
 
+    /** A context in a dimension whose generator has this sea level; its level answers 63, as every level of 1.21.1 does. */
+    private static net.minecraft.world.level.levelgen.placement.PlacementContext dimension(int seaLevel) throws Exception {
+        var d = net.minecraft.world.level.levelgen.NoiseGeneratorSettings.dummy();
+        var generator = Allocated.of(net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator.class);
+        Allocated.set(generator, net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator.class, "settings",
+                net.minecraft.core.Holder.direct(new net.minecraft.world.level.levelgen.NoiseGeneratorSettings(d.noiseSettings(), d.defaultBlock(), d.defaultFluid(),
+                        d.noiseRouter(), d.surfaceRule(), d.spawnTarget(), seaLevel, false, false, false, false)));
+        var level = (net.minecraft.world.level.WorldGenLevel) java.lang.reflect.Proxy.newProxyInstance(FileDecorators1165Test.class.getClassLoader(),
+                new Class<?>[] {net.minecraft.world.level.WorldGenLevel.class}, (proxy, m, args) -> {
+                    if (m.getName().equals("getSeaLevel")) return 63;
+                    throw new UnsupportedOperationException(m.toString());
+                });
+        var context = Allocated.of(net.minecraft.world.level.levelgen.placement.PlacementContext.class);
+        Allocated.set(context, net.minecraft.world.level.levelgen.placement.PlacementContext.class, "generator", generator);
+        Allocated.set(context, net.minecraft.world.level.levelgen.placement.PlacementContext.class, "level", level);
+        return context;
+    }
+
     /** The nether's sea level is 32, a dimension of a mod may have another. */
     @Test
-    void magmaLiesAroundTheSeaLevelOfItsDimension() {
-        int least = 999, most = 0;
-        RandomSource random = RandomSource.create(4);
-        for (int i = 0; i < 1000; i++) {
-            int y = Placements1171.AroundSeaLevel.height(random, 63);
-            least = Math.min(least, y);
-            most = Math.max(most, y);
+    void magmaLiesAroundTheSeaLevelOfItsDimension() throws Exception {
+        for (int sea : new int[] {32, 63}) {
+            var context = dimension(sea);
+            int least = 999, most = 0;
+            RandomSource random = RandomSource.create(4);
+            for (int i = 0; i < 1000; i++) {
+                int y = Placements1171.AroundSeaLevel.INSTANCE.getPositions(context, random, CHUNK).findFirst().orElseThrow().getY();
+                least = Math.min(least, y);
+                most = Math.max(most, y);
+            }
+            assertEquals(sea - 5, least);
+            assertEquals(sea + 4, most);
         }
-        assertEquals(58, least);
-        assertEquals(67, most);
         assertEquals(List.of(Placements1171.AroundSeaLevel.INSTANCE), FeatureDecorator1171.MAGMA.configured(NoneDecoratorConfiguration1171.INSTANCE).modifiers());
+    }
+
+    /** A mod's own decorator asks its context, the lava lakes' rule the same: both had the generator's answer in 1.16.5. */
+    @Test
+    void aDecoratorIsToldTheGeneratorsSeaLevel() throws Exception {
+        var nether = dimension(32);
+        assertEquals(32, new DecorationContext1171(nether).getSeaLevel());
+        var lakes = new Placements1171.BelowSeaLevelOr(1_000_000, Optional.empty());
+        assertEquals(1, lakes.getPositions(nether, RandomSource.create(1), CHUNK.atY(31)).count());
+        assertEquals(0, lakes.getPositions(nether, RandomSource.create(1), CHUNK.atY(40)).count(), "above the nether's sea");
     }
 }

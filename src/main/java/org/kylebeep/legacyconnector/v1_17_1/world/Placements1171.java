@@ -105,14 +105,14 @@ public final class Placements1171 {
         }
     }
 
-    /** 1.16's {@code magma}: the height is the dimension's sea level - 5 + nextInt(10). */
+    /** 1.16's {@code magma}: the height is the generator's sea level (the nether's 32; a level always answers 63) - 5 + nextInt(10). */
     public static final class AroundSeaLevel extends PlacementModifier {
         public static final AroundSeaLevel INSTANCE = new AroundSeaLevel();
         static final MapCodec<AroundSeaLevel> CODEC = MapCodec.unit(() -> INSTANCE);
 
         @Override
         public Stream<BlockPos> getPositions(PlacementContext context, RandomSource random, BlockPos pos) {
-            return Stream.of(pos.atY(height(random, context.getLevel().getSeaLevel())));
+            return Stream.of(pos.atY(height(random, context.generator().getSeaLevel())));
         }
 
         static int height(RandomSource random, int seaLevel) {
@@ -147,7 +147,7 @@ public final class Placements1171 {
 
     /**
      * The lava lakes' rule of 1.13 to 1.17: a position below the sea level stays, one at or above it with a chance of one in {@code chance}. 1.17 wrote the
-     * sea level as 63 ({@code y}); before, it was the level's (no {@code y}).
+     * sea level as 63 ({@code y}); 1.16 asked the generator (no {@code y}), and 1.13 to 1.15 the level, which answered 63 in the nether too.
      */
     public static final class BelowSeaLevelOr extends net.minecraft.world.level.levelgen.placement.PlacementFilter {
         static final MapCodec<BelowSeaLevelOr> CODEC = com.mojang.serialization.codecs.RecordCodecBuilder.mapCodec(i -> i.group(
@@ -163,7 +163,7 @@ public final class Placements1171 {
 
         @Override
         protected boolean shouldPlace(PlacementContext context, RandomSource random, BlockPos pos) {
-            return keeps(random, pos.getY(), y.orElseGet(() -> context.getLevel().getSeaLevel()));
+            return keeps(random, pos.getY(), y.orElseGet(() -> context.generator().getSeaLevel()));
         }
 
         boolean keeps(RandomSource random, int height, int seaLevel) {

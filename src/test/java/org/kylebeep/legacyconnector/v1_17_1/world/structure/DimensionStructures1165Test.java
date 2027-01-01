@@ -111,6 +111,22 @@ class DimensionStructures1165Test {
         assertTrue(Structures1171.places(generator, other));
     }
 
+    /** 1.16.5 asked {@code getConfig}, which a mod's mixin may answer for a structure no list names. */
+    @Test
+    void aModsAnswerToGetConfigPlacesAStructure() throws Exception {
+        var generator = dimension(FILE);
+        var grid = new StructureFeatureConfiguration1171(9, 3, 5);
+        Structures1171.setSettings(generator, new StructureSettings1171(Optional.empty(), Structures1171.settings(generator).structureConfig()) {
+            @Override
+            public StructureFeatureConfiguration1171 getConfig(StructureFeature1171<?> feature) {
+                return feature == other ? grid : feature == tower ? null : super.getConfig(feature);
+            }
+        });
+        assertTrue(Structures1171.places(generator, other), "answered, though the list does not name it");
+        assertFalse(Structures1171.places(generator, tower), "listed, but the mod answers no grid");
+        assertTrue(Structures1171.places(generator, StructureFeature1171.VILLAGE));
+    }
+
     /** Kept out by every list a mod had asked for before, too: no list ever names it. */
     @Test
     void aStructureThatAsksEveryChunkNeedsNoGrid() throws Exception {
