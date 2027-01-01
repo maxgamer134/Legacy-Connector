@@ -353,11 +353,46 @@ public final class Legacy1122BlockCore {
             try {
                 core.refreshProperties();
                 if (cachesBuilt) org.kylebeep.legacyconnector.util.StateCaches.rebuild(core.block);
+                if (ownDefaults) core.takeOwnDefault();
             } catch (RuntimeException | LinkageError e) {
                 org.slf4j.LoggerFactory.getLogger("LegacyConnector/Blocks").warn("Registry override of {}: its properties could not be read",
                         core.legacy.getClass().getName(), e);
             }
         }
+    }
+
+    /** Whether {@link #takeOwnDefaults} ran: a block replaced later takes the replacement's default at once. */
+    private static volatile boolean ownDefaults;
+
+    /**
+     * After the mods' postInit, when every modern block exists: a 1.12.2 block's default is the state its mod chose ({@code setDefaultState}),
+     * which {@code /setblock}, {@code /fill} and everything else that names a block without a state take. Saved chunks always name the
+     * metadata, so they do not ask for it.
+     */
+    public static void takeOwnDefaults() {
+        ownDefaults = true;
+        java.util.List<Legacy1122Block> all;
+        synchronized (BY_LEGACY) {
+            all = BY_LEGACY.values().stream().flatMap(java.util.List::stream).toList();
+        }
+        int changed = 0;
+        for (Legacy1122Block host : all) if (host.mcc$core().takeOwnDefault()) changed++;
+        org.slf4j.LoggerFactory.getLogger("LegacyConnector/Blocks").info("1.12.2 default states: {} of {} blocks have another default than metadata 0", changed, all.size());
+    }
+
+    /** Whether the block's default is another than metadata 0 now. */
+    private boolean takeOwnDefault() {
+        int meta;
+        try {
+            meta = legacy.getMetaFromState(legacy.getDefaultState()) & 15;
+        } catch (RuntimeException | LinkageError e) {
+            meta = 0; // as StatesBridge1122.toModern reads such a state
+        }
+        // one of several blocks of an ore block holds only some of the metadata
+        var held = org.kylebeep.legacyconnector.v1_12_2.bridge.SubtypeBlocks1122.held(block);
+        if (!held.isEmpty() && !held.contains(meta)) meta = java.util.Collections.min(held);
+        if (block.defaultBlockState().getValue(META) != meta) host.mcc$registerDefaultState(stateForMeta(meta));
+        return meta != 0;
     }
 
     /** What {@code BlockBridge1122.register} read of the legacy block's settable fields. */
