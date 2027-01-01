@@ -31,6 +31,9 @@ class StandardBlockLight1710Test {
         public String getIconName() { return "test:plain"; }
     };
 
+    /** What stands everywhere in the dark world the renderer is given. */
+    private static final Block STONE = new Block(Material.rock) {};
+
     /** The light "at" a place names the place: block light 1 at the block itself, 2 at any neighbour. */
     private static Block litBlock() {
         return new Block(Material.rock) {
@@ -48,7 +51,7 @@ class StandardBlockLight1710Test {
 
     private static RenderContext.Capture drawAfterGlow(double top) {
         var access = (IBlockAccess) java.lang.reflect.Proxy.newProxyInstance(IBlockAccess.class.getClassLoader(),
-                new Class<?>[] {IBlockAccess.class}, (proxy, method, args) -> null);
+                new Class<?>[] {IBlockAccess.class}, (proxy, method, args) -> method.getReturnType() == Block.class ? STONE : method.getReturnType() == int.class ? (Object) 0 : null);
         var renderer = new RenderBlocks(access);
         renderer.setRenderAllFaces(true);
         renderer.setRenderBounds(0, 0, 0, 1, top, 1);
