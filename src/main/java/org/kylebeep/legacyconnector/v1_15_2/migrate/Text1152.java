@@ -94,7 +94,7 @@ public final class Text1152 {
 
     /** A text where old code holds the {@code Iterable} of its parts that it was ({@code ValueAdapters1201}); an iterable stays itself, null stays null. */
     public static Iterable<?> iterable(Object value) {
-        return value instanceof Component text && !(value instanceof Iterable<?>) ? () -> iterator(text) : (Iterable<?>) value;
+        return value instanceof Component text && !(value instanceof Iterable<?>) ? (Iterable<Component>) () -> iterator(text) : (Iterable<?>) value;
     }
 
     /** 1.15's {@code getFormattedText()}/{@code getColoredString()}: the text with section-sign codes per part. */
