@@ -378,6 +378,11 @@ public final class Forward164 {
         return false;
     }
 
+    /** {@code Property.getInt()} up to 1.6.4: -1 for a value that is no whole number (a mod may ask so for a setting it made with a decimal default). */
+    public static int settingNumber(legacyconnector.v1_7_10.net.minecraftforge.common.config.Property setting) {
+        return setting.getInt(-1);
+    }
+
     /** A profile for a player object built without one ({@code new EntityPlayer(world)} of 1.5.2 and 1.4.7 subclasses): a fresh UUID under a placeholder name. */
     public static com.mojang.authlib.GameProfile anonymousProfile() {
         return new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "[Player]");
