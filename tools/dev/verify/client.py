@@ -206,7 +206,7 @@ def parse_scenario(name, text, scenario_dir=None, seen=None):
             steps.append(Step("restart", line, no, text=line))
         elif low.startswith("date:"):  # the game's clock starts at this moment (UTC); only on a throwaway runner (quick-shots.sh, LC_FAKE_DATE)
             date = line[5:].strip()
-            if not re.match(r"\d{4}-\d\d-\d\d \d\d:\d\d:\d\d$", date):
+            if not re.match(r"\d{4}-\d\d-\d\d \d\d(:[0-5]\d){2}$", date):
                 raise ScenarioError("%s:%d: date needs 'YYYY-MM-DD hh:mm:ss'" % (name, no))
         elif low.startswith("serve:"):  # fake_servers.py
             serve.append(line[6:].split(None, 3))
