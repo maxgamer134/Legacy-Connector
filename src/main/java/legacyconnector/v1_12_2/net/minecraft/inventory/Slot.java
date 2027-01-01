@@ -38,6 +38,11 @@ public class Slot {
     protected void onSwapCraft(int amount) {
     }
 
+    /** {@link #onSwapCraft} for the menu that shows this slot. */
+    public final void mcc$swapCraft(int amount) {
+        onSwapCraft(amount);
+    }
+
     protected void onCrafting(ItemStack stack) {
     }
 
