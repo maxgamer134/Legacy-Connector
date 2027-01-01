@@ -602,7 +602,22 @@ public final class Caps1201 {
         if (a == b || a.isEmpty() || b.isEmpty() || !org.kylebeep.legacyconnector.core.data.CompatComponents.FORGE_CAPS.isBound()) return null;
         var type = org.kylebeep.legacyconnector.core.data.CompatComponents.FORGE_CAPS.get();
         if (!hasSaved(a, type) && !hasSaved(b, type)) return null;
+        // this answer takes the place of the game's: what 1.12.2 providers of the same stacks hold has to be in the components by now
+        org.kylebeep.legacyconnector.core.LegacyStackData.beforeComparing(a, b);
         return a.getComponentsPatch().forget(t -> t == type).equals(b.getComponentsPatch().forget(t -> t == type)) && capsCompatible(a, b);
+    }
+
+    /**
+     * The hash of the stack's components without {@code forge_caps}, which two stacks that are the {@link #sameStack} may hold differently (one was saved, the
+     * other never asked): Forge's {@code ItemStackLinkedSet.hashStackAndTag} hashed the item and the tag only. Null when the stack has no such data.
+     */
+    public static Integer hashWithoutCaps(ItemStack stack) {
+        if (stack == null || stack.isEmpty() || !org.kylebeep.legacyconnector.core.data.CompatComponents.FORGE_CAPS.isBound()) return null;
+        var type = org.kylebeep.legacyconnector.core.data.CompatComponents.FORGE_CAPS.get();
+        if (!stack.has(type) || !(stack.getComponents() instanceof net.minecraft.core.component.PatchedDataComponentMap components)) return null;
+        var others = components.copy();
+        others.remove(type);
+        return 31 * (31 + stack.getItem().hashCode()) + others.hashCode();
     }
 
     private static boolean hasSaved(ItemStack stack, net.minecraft.core.component.DataComponentType<?> type) {

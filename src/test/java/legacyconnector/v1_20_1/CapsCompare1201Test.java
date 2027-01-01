@@ -200,4 +200,39 @@ class CapsCompare1201Test {
         same.set(CompatComponents.FORGE_CAPS.get(), tag.copy());
         assertEquals(true, Caps1201.sameStack(dirt, same));
     }
+
+    /** A set by item and data finds a stack it holds, whether its data was written into the component or not; the other components still count. */
+    @Test
+    void stacksThatAreTheSameHaveTheSameHash() {
+        var saved = stick(0);
+        Caps1201.writeBack(saved);
+        var fresh = new ItemStack(Items.STICK);
+        assertNull(Caps1201.hashWithoutCaps(fresh), "the game's own hash stands");
+        assertEquals(ItemStack.hashItemAndComponents(fresh), Caps1201.hashWithoutCaps(saved));
+        saved.set(DataComponents.CUSTOM_NAME, Component.literal("mine"));
+        fresh.set(DataComponents.CUSTOM_NAME, Component.literal("mine"));
+        assertEquals(ItemStack.hashItemAndComponents(fresh), Caps1201.hashWithoutCaps(saved));
+    }
+
+    /** A 1.12.2 mod's data in the same stacks is brought up to date before the answer, which takes the place of the game's. */
+    @Test
+    void whatA1122ModHoldsInTheStacksCountsToo() throws ReflectiveOperationException {
+        var field = org.kylebeep.legacyconnector.core.LegacyStackData.class.getDeclaredField("keeper");
+        field.setAccessible(true);
+        var before = (org.kylebeep.legacyconnector.core.LegacyStackData.Keeper) field.get(null);
+        org.kylebeep.legacyconnector.core.LegacyStackData.keeper(new org.kylebeep.legacyconnector.core.LegacyStackData.Keeper() {
+            @Override
+            public void keep(ItemStack stack) {}
+
+            @Override
+            public void beforeComparing(ItemStack a, ItemStack b) {
+                b.set(DataComponents.CUSTOM_NAME, Component.literal("what a provider held"));
+            }
+        });
+        try {
+            assertEquals(false, Caps1201.sameStack(stick(1), stick(1)));
+        } finally {
+            org.kylebeep.legacyconnector.core.LegacyStackData.keeper(before);
+        }
+    }
 }
