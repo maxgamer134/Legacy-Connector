@@ -602,20 +602,30 @@ public class FontRenderer implements legacyconnector.v1_12_2.net.minecraft.clien
 
     /** Splits text into lines no wider than {@code wrapWidth}, carrying the formatting of each line over to the next (1.12 behaviour). */
     public List<String> listFormattedStringToWidth(String str, int wrapWidth) {
-        return str == null ? new ArrayList<>() : java.util.Arrays.asList(wrapFormattedStringToWidth(str, wrapWidth).split("\n"));
+        List<String> out = new ArrayList<>();
+        if (str == null) return out;
+        wrapFormatted(str, wrapWidth, out);
+        return out;
     }
 
-    /** The text with a line break wherever a line would get wider than {@code wrapWidth}; each line begins with the formatting the one before ended with. */
-    public String wrapFormattedStringToWidth(String str, int wrapWidth) {
-        int i = sizeStringToWidth(str, wrapWidth);
-        if (str.length() <= i) return str;
-        String head = str.substring(0, i);
-        char c = str.charAt(i);
-        boolean space = c == ' ' || c == '\n';
-        String tail = getFormatFromString(head) + str.substring(i + (space ? 1 : 0));
-        // nothing fits into a width smaller than one character: 1.12.2 went on until it crashed
-        if (i == 0 && tail.length() >= str.length()) return head + "\n" + tail;
-        return head + "\n" + wrapFormattedStringToWidth(tail, wrapWidth);
+    private void wrapFormatted(String str, int wrapWidth, List<String> out) {
+        while (true) {
+            int i = sizeStringToWidth(str, wrapWidth);
+            if (str.length() <= i) {
+                out.add(str);
+                return;
+            }
+            String head = str.substring(0, i);
+            char c = str.charAt(i);
+            boolean space = c == ' ' || c == '\n';
+            String tail = getFormatFromString(head) + str.substring(i + (space ? 1 : 0));
+            out.add(head);
+            if (tail.length() >= str.length() && i == 0) {
+                out.add(tail);
+                return; // nothing fits: avoid looping forever on a width smaller than one character
+            }
+            str = tail;
+        }
     }
 
     /** How many characters of {@code str} fit into {@code wrapWidth}, preferring to break at a space or newline. */
