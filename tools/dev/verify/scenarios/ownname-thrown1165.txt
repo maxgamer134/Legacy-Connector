@@ -1,0 +1,76 @@
+# A chest of Quark (1.16.5) with a name of its own keeps it: placed, broken, picked up, placed again, and after the world was closed and opened.
+# Then a flint shuriken of Tinkers' Construct is thrown: 1.16.5 did not store a plain stack of the thing's own item (ThrowableItemProjectile.setItem), it asked for it when it was needed.
+# Control: the build without the two rules says "item saved true"; the lines about the name are the same there.
+mods: 1.16.5 Quark-r2.4-322
+mods: 1.16.5 AutoRegLib-1.6-49
+mods: 1.16.5 TConstruct-1.16.5-3.3
+mods: 1.16.5 Mantle-1.16.5
+world: minecraft:flat
+failures: all
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set 6000
+cmd /tp @s 0.5 149 0.5 0 32
+cmd /fill -8 148 -8 8 148 8 minecraft:smooth_stone
+cmd /fill -8 149 -8 8 156 8 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 32
+cmd /gamemode survival @s
+cmd /clear @s
+cmd /give @s quark:spruce_chest[minecraft:custom_name='"Winter store"'] 1
+wait 20
+js oT=Java.type;oBP=oT('net.minecraft.core.BlockPos');oR=oT('net.minecraft.core.registries.BuiltInRegistries');oDC=oT('net.minecraft.core.component.DataComponents');oOn=function(f){var o='not run';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);o=String(f(p,p.serverLevel()));}catch(e){o='error '+e;}});return o;};oSay=function(s){var n=s.get(oDC.CUSTOM_NAME);return oR.ITEM.getKey(s.getItem())+' x'+s.getCount()+' '+(n==null?'no name':n.getString());};oHas=function(p){var r=[];for(var i=0;i<p.getInventory().getContainerSize();i++){var s=p.getInventory().getItem(i);if(/quark:/.test(''+oR.ITEM.getKey(s.getItem())))r.push(oSay(s));}return r.length?r.join(', '):'none';};oTile=function(l){var t=l.getBlockEntity(new oBP(0,149,3));if(t==null)return 'no tile';return t.getClass().getSimpleName()+' '+(t.hasCustomName()?t.getCustomName().getString():'no name')+' holds '+t.getItem(0).getCount();};oFly=function(l){var i=l.getAllEntities().iterator();while(i.hasNext()){var e=i.next();if((''+oR.ENTITY_TYPE.getKey(e.getType()))=='tconstruct:flint_shuriken')return e;}return null;};oSaved=function(l){var e=oFly(l);if(e==null)return 'none flying';var t=new (oT('net.minecraft.nbt.CompoundTag'))();e.saveWithoutId(t);return 'shows '+oR.ITEM.getKey(e.getItem().getItem())+' item saved '+t.contains('Item');};oSeen=function(){var i=mc.level.entitiesForRendering().iterator();while(i.hasNext()){var e=i.next();if((''+oR.ENTITY_TYPE.getKey(e.getType()))=='tconstruct:flint_shuriken')return 'client '+oR.ITEM.getKey(e.getItem().getItem());}return 'client none';}; 'ready'
+slot 0
+wait 5
+expect ^quark:spruce_chest x1 Winter store$ :: oOn(function(p,l){return oHas(p);})
+use
+wait 20
+js oOn(function(p,l){var t=l.getBlockEntity(new oBP(0,149,3));if(t!=null)t.setItem(0,new (oT("net.minecraft.world.item.ItemStack"))(oT("net.minecraft.world.item.Items").DIAMOND,7));return "filled";})
+expect ^VariantChestTileEntity Winter store holds 7$ :: oOn(function(p,l){return oTile(l);})
+shot chest-placed
+use
+wait 20
+expect ^screen .*Winter store$ :: "screen "+(mc.screen==null?"none":mc.screen.getTitle().getString())
+shot chest-open
+js mc.player.closeContainer(); "closed"
+wait 10
+expect ^broken true$ :: oOn(function(p,l){return "broken "+p.gameMode.destroyBlock(new oBP(0,149,3));})
+wait 20
+cmd /tp @s 0.5 149 3.5 0 32
+wait 50
+expect ^quark:spruce_chest x1 Winter store$ :: oOn(function(p,l){return oHas(p);})
+cmd /tp @s 0.5 149 0.5 0 32
+wait 10
+js oOn(function(p,l){var v=p.getInventory();for(var i=0;i<36;i++)if(/quark:/.test(""+oR.ITEM.getKey(v.getItem(i).getItem()))){var s=v.getItem(i).copy();v.setItem(i,v.getItem(0).copy());v.setItem(0,s);break;}return "first";})
+slot 0
+wait 10
+use
+wait 20
+expect ^VariantChestTileEntity Winter store holds 0$ :: oOn(function(p,l){return oTile(l);})
+cmd /clear @s
+cmd /give @s tconstruct:flint_shuriken 2
+cmd /tp @s 0.5 149 0.5 180 -60
+wait 20
+slot 0
+use
+wait 4
+expect ^caught$ :: oOn(function(p,l){var e=oFly(l);if(e==null)return "none flying";e.setNoGravity(true);e.setDeltaMovement(0,0,0);e.moveTo(0.5,150.6,-2,0,0);return "caught";})
+cmd /tp @s 0.5 149 0.5 180 0
+wait 20
+expect ^shows tconstruct:flint_shuriken item saved false$ :: oOn(function(p,l){return oSaved(l);})
+expect ^client tconstruct:flint_shuriken$ :: oSeen()
+shot thrown
+restart
+wait 100
+js oT=Java.type;oBP=oT('net.minecraft.core.BlockPos');oR=oT('net.minecraft.core.registries.BuiltInRegistries');oDC=oT('net.minecraft.core.component.DataComponents');oOn=function(f){var o='not run';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);o=String(f(p,p.serverLevel()));}catch(e){o='error '+e;}});return o;};oSay=function(s){var n=s.get(oDC.CUSTOM_NAME);return oR.ITEM.getKey(s.getItem())+' x'+s.getCount()+' '+(n==null?'no name':n.getString());};oHas=function(p){var r=[];for(var i=0;i<p.getInventory().getContainerSize();i++){var s=p.getInventory().getItem(i);if(/quark:/.test(''+oR.ITEM.getKey(s.getItem())))r.push(oSay(s));}return r.length?r.join(', '):'none';};oTile=function(l){var t=l.getBlockEntity(new oBP(0,149,3));if(t==null)return 'no tile';return t.getClass().getSimpleName()+' '+(t.hasCustomName()?t.getCustomName().getString():'no name')+' holds '+t.getItem(0).getCount();};oFly=function(l){var i=l.getAllEntities().iterator();while(i.hasNext()){var e=i.next();if((''+oR.ENTITY_TYPE.getKey(e.getType()))=='tconstruct:flint_shuriken')return e;}return null;};oSaved=function(l){var e=oFly(l);if(e==null)return 'none flying';var t=new (oT('net.minecraft.nbt.CompoundTag'))();e.saveWithoutId(t);return 'shows '+oR.ITEM.getKey(e.getItem().getItem())+' item saved '+t.contains('Item');};oSeen=function(){var i=mc.level.entitiesForRendering().iterator();while(i.hasNext()){var e=i.next();if((''+oR.ENTITY_TYPE.getKey(e.getType()))=='tconstruct:flint_shuriken')return 'client '+oR.ITEM.getKey(e.getItem().getItem());}return 'client none';}; 'ready'
+expect ^VariantChestTileEntity Winter store holds 0$ :: oOn(function(p,l){return oTile(l);})
+expect ^shows tconstruct:flint_shuriken item saved false$ :: oOn(function(p,l){return oSaved(l);})
+expect ^client tconstruct:flint_shuriken$ :: oSeen()
+shot thrown-again
+cmd /tp @s 0.5 149 0.5 0 32
+wait 20
+shot chest-again
+expect ^broken true$ :: oOn(function(p,l){return "broken "+p.gameMode.destroyBlock(new oBP(0,149,3));})
+wait 20
+cmd /tp @s 0.5 149 3.5 0 32
+wait 50
+expect ^quark:spruce_chest x1 Winter store$ :: oOn(function(p,l){return oHas(p);})

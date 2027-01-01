@@ -19,7 +19,7 @@ import org.spongepowered.asm.mixin.injection.At;
 public abstract class CopyNameOwnHasNameLegacy1201Mixin {
     @WrapOperation(method = "run", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/Nameable;getCustomName()Lnet/minecraft/network/chat/Component;"))
     private Component legacyconnector$ownHasName(Nameable named, Operation<Component> original) {
-        if (org.kylebeep.legacyconnector.util.LegacyCallers.fromTranslatedJar(named.getClass())) return CopiedNames1201.name(named);
+        
         Component name = original.call(named);
         return name == null && named.hasCustomName() ? named.getDisplayName() : name;
     }
