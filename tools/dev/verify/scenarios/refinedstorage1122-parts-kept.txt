@@ -1,0 +1,45 @@
+# Two storages that do not keep the stack itself: Refined Storage 1.12.2 saves a disk's items as number, count, damage and tag, Applied Energistics 2 for 1.10.2 keeps item,
+# damage and tag and builds the item from them. A lodestone compass, an armor trim and a goat horn's tune are in no old tag. The stick with a name and the stone are kept in any case.
+# Each storage is filled through its own code from a chest, looked at, and looked at again after the world was opened anew.
+mods: 1.12.2 refinedstorage-1.6.14
+mods: 1.10.2 appliedenergistics2-rv4
+failures: all
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/real1122.js").normalize().toAbsolutePath())); "loaded"
+js NewStacks=Java.type("org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122"); DC=Java.type("net.minecraft.core.component.DataComponents"); "ready"
+js SAY=function(t){var l=t.get(DC.LODESTONE_TRACKER),r=t.get(DC.TRIM),h=t.get(DC.INSTRUMENT),n=t.get(DC.CUSTOM_NAME);return R.id(t).replace("minecraft:","")+(l!=null&&l.target().isPresent()?" to "+l.target().get().pos().getX():"")+(r!=null?" trimmed "+r.pattern().getRegisteredName().replace("minecraft:",""):"")+(h!=null?" "+h.getRegisteredName().replace("minecraft:",""):"")+(n!=null?" named "+n.getString():"");}; "ready"
+js CHEST=function(p){return p.serverLevel().getBlockEntity(new R.BP(-5,149,4));}; GIVEN=function(p){var h=CHEST(p),o=[];for(var i=1;i<6;i++)o.push(NewStacks.fromModern(h.getItem(i).copy()));return o;}; LIST=function(name,all){var o=[];for(var i=0;i<all.length;i++){var t=NewStacks.toModern(all[i][1]);o.push(all[i][0]+" "+SAY(t));}o.sort();return name+": "+o.join(", ");}; "ready"
+js DISKID=Java.type("java.util.UUID").fromString("11111111-2222-3333-4444-555555555555"); DISKS=function(p){return R.type("com.raoulvdberge.refinedstorage.apiimpl.API").instance().getStorageDiskManager(R.tile(p.serverLevel(),1,149,4).getWorld());}; "ready"
+js FILLDISK=function(){return R.onServer(function(p){var A=R.type("com.raoulvdberge.refinedstorage.apiimpl.API").instance(),w=R.tile(p.serverLevel(),1,149,4).getWorld(),m=DISKS(p),d=A.createDefaultItemDisk(w,1000),g=GIVEN(p),left=0;for(var i=0;i<g.length;i++){var r=d.insert(g[i],g[i].getCount(),R.type("com.raoulvdberge.refinedstorage.api.util.Action").PERFORM);if(r!=null&&!r.isEmpty())left+=r.getCount();}m.set(DISKID,d);m.markForSaving();return "disk left over "+left;});}; "ready"
+js DISK=function(){return R.onServer(function(p){var d=DISKS(p).get(DISKID),o=[];if(d==null)return "no disk";for(var it=d.getStacks().iterator();it.hasNext();){var s=it.next();o.push([s.getCount(),s]);}return LIST("disk",o);});}; "ready"
+js CELLOF=function(stack){var A=R.type("appeng.api.AEApi").instance();return {api:A,act:R.type("appeng.api.config.Actionable").MODULATE,from:new (R.type("appeng.api.networking.security.BaseActionSource"))(),inv:A.registries().cell().getCellInventory(stack,null,R.type("appeng.api.storage.StorageChannel").ITEMS)};}; "ready"
+js FILLCELL=function(){return R.onServer(function(p){var h=CHEST(p),cell=NewStacks.fromModern(h.getItem(0)),c=CELLOF(cell),g=GIVEN(p),left=0;for(var i=0;i<g.length;i++){var r=c.inv.injectItems(c.api.storage().createItemStack(g[i]),c.act,c.from);if(r!=null)left+=r.getStackSize();}h.setItem(0,NewStacks.toModern(cell));return "cell left over "+left;});}; "ready"
+js CELL=function(){return R.onServer(function(p){var c=CELLOF(NewStacks.fromModern(CHEST(p).getItem(0))),o=[];for(var it=c.inv.getAvailableItems(c.api.storage().createItemList()).iterator();it.hasNext();){var s=it.next();o.push([s.getStackSize(),s.getItemStack()]);}return LIST("cell",o);});}; "ready"
+js GIVENLIST=function(){return R.onServer(function(p){var g=GIVEN(p),o=[];for(var i=0;i<g.length;i++)o.push([g[i].getCount(),g[i]]);return LIST("given",o);});}; "ready"
+cmd /fill -6 148 -4 6 148 6 minecraft:smooth_stone
+cmd /fill -6 149 -4 6 153 6 minecraft:air
+cmd /tp @s -2.0 149 0.0 0 20
+wait 20
+cmd /setblock -5 149 4 minecraft:chest
+cmd /setblock 1 149 4 refinedstorage:disk_drive
+wait 20
+cmd /item replace block -5 149 4 container.0 with appliedenergistics2:storage_cell_1k
+cmd /item replace block -5 149 4 container.1 with minecraft:compass[minecraft:lodestone_tracker={target:{dimension:"minecraft:overworld",pos:[I;111,64,5]},tracked:0b}]
+cmd /item replace block -5 149 4 container.2 with minecraft:iron_chestplate[minecraft:trim={material:"minecraft:redstone",pattern:"minecraft:sentry"}]
+cmd /item replace block -5 149 4 container.3 with minecraft:goat_horn[minecraft:instrument="minecraft:ponder_goat_horn"]
+cmd /item replace block -5 149 4 container.4 with minecraft:stick[minecraft:custom_name='"Edge"']
+cmd /item replace block -5 149 4 container.5 with minecraft:stone 64
+wait 20
+expect ^given: 1 compass to 111, 1 goat_horn ponder_goat_horn, 1 iron_chestplate trimmed sentry, 1 stick named Edge, 64 stone$ :: GIVENLIST()
+js DISKLEFT=FILLDISK(); DISKLEFT
+expect ^disk left over 0$ :: DISKLEFT
+js CELLLEFT=FILLCELL(); CELLLEFT
+expect ^cell left over 0$ :: CELLLEFT
+expect ^disk: 1 compass to 111, 1 goat_horn ponder_goat_horn, 1 iron_chestplate trimmed sentry, 1 stick named Edge, 64 stone$ :: DISK()
+expect ^cell: 1 compass to 111, 1 goat_horn ponder_goat_horn, 1 iron_chestplate trimmed sentry, 1 stick named Edge, 64 stone$ :: CELL()
+shot kept-tags
+reload
+wait 60
+expect ^given: 1 compass to 111, 1 goat_horn ponder_goat_horn, 1 iron_chestplate trimmed sentry, 1 stick named Edge, 64 stone$ :: GIVENLIST()
+expect ^disk: 1 compass to 111, 1 goat_horn ponder_goat_horn, 1 iron_chestplate trimmed sentry, 1 stick named Edge, 64 stone$ :: DISK()
+expect ^cell: 1 compass to 111, 1 goat_horn ponder_goat_horn, 1 iron_chestplate trimmed sentry, 1 stick named Edge, 64 stone$ :: CELL()
+shot kept-tags-after-reload

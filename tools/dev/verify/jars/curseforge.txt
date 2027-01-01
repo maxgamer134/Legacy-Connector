@@ -43,3 +43,4 @@ fe0899048f1796df04e9727bbf1898df30492a00 2629023 Thaumcraft-1.12.2-6.1.BETA26.ja
 863e1524fe0087d434a5e44d27cc2dd0353b9399 2920434 CoFHWorld-1.12.2-1.4.0.1-universal.jar
 7835c1dcc006e5d4a406a6b0615012b825e25044 2920436 RedstoneFlux-1.12-2.1.1.1-universal.jar
 e5c3c11eafc5daf73652a2dabe855e3759caa8b5 2747063 appliedenergistics2-rv6-stable-7.jar
+8a15aa919ec9c0ed54999e0eed80b927ddf27103 2454983 appliedenergistics2-rv4-stable-1.jar
