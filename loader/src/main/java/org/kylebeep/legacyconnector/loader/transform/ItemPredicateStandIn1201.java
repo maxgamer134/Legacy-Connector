@@ -3,6 +3,7 @@ package org.kylebeep.legacyconnector.loader.transform;
 import org.objectweb.asm.ClassWriter;
 import org.objectweb.asm.MethodVisitor;
 import org.objectweb.asm.Opcodes;
+import org.objectweb.asm.tree.MethodInsnNode;
 
 /**
  * The base class of a 1.20.1 mod's subclasses of {@code ItemPredicate}, written into the translated jar. In 1.21.1 {@code ItemPredicate} is a record: javac refuses
@@ -23,6 +24,25 @@ final class ItemPredicateStandIn1201 {
     private static final String STACK = "net/minecraft/world/item/ItemStack";
 
     private ItemPredicateStandIn1201() {}
+
+    /**
+     * Whether a super call found at {@code ancestor} is {@code super.matches(stack)}. It keeps that name: the stand-in has the method, and its {@code test}, the
+     * name any other call gets, asks the mod's {@code matches} again and never returns.
+     */
+    static boolean keepsSuperCall(String ancestor, MethodInsnNode call) {
+        return call.getOpcode() == Opcodes.INVOKESPECIAL && ancestor.equals(PRED) && call.name.equals("matches") && call.desc.equals("(L" + STACK + ";)Z");
+    }
+
+    /**
+     * Hands a call of a direct subclass's super class to the stand-in: the constructor, and {@code super.matches(stack)}, which the renaming of the names before
+     * this step has turned into {@code test} already where the call names {@code ItemPredicate} itself (1.20.1's had no {@code test}, so it is no other call).
+     */
+    static void retarget(MethodInsnNode call, String standIn) {
+        if (call.getOpcode() != Opcodes.INVOKESPECIAL || !call.owner.equals(PRED)) return;
+        if (call.desc.equals("(L" + STACK + ";)Z") && (call.name.equals("test") || call.name.equals("matches"))) call.name = "matches";
+        else if (!call.name.equals("<init>")) return;
+        call.owner = standIn;
+    }
 
     static byte[] generate(String name) {
         ClassWriter cw = new ClassWriter(ClassWriter.COMPUTE_FRAMES | ClassWriter.COMPUTE_MAXS);
