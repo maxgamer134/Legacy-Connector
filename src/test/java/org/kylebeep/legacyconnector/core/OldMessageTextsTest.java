@@ -48,6 +48,14 @@ class OldMessageTextsTest {
         assertEquals("It's Bob's", OldMessageTexts.fill("older.text", "It's Bob's", ARGS), "a text without a placeholder keeps its apostrophes");
     }
 
+    /** The one format whose answer changed between the two generations, as forge-texts.tsv has it for parseFormat, which the handler called. */
+    @Test
+    void anErrorIsToldAsTheModsForgeDid() {
+        Object[] error = {new IllegalStateException("went wrong")};
+        assertEquals("Failed: went wrong", OldMessageTexts.fill("older.text", "Failed: {0,exc,msg}", error));
+        assertEquals("Failed: java.lang.IllegalStateException: went wrong", OldMessageTexts.fill("old.text", "Failed: {0,exc,msg}", error));
+    }
+
     @Test
     void keysComeFromTheModsLanguageFiles(@TempDir Path assets) throws Exception {
         Files.createDirectories(assets.resolve("one/lang"));
