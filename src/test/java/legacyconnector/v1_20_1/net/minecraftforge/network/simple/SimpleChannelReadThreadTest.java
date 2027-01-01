@@ -1,7 +1,9 @@
 package legacyconnector.v1_20_1.net.minecraftforge.network.simple;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.netty.buffer.Unpooled;
 import java.util.ArrayDeque;
@@ -20,7 +22,10 @@ import net.minecraft.resources.ResourceLocation;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 import org.junit.jupiter.api.Test;
 
-/** A message that comes over the network is read when it arrives, and its handler waits for the game's thread (Forge 1.20.1). */
+/**
+ * A message that comes over the network is read when it arrives where the mod's Forge did that (1.19.2, 1.20.1), and on the game's thread for older mods
+ * (1.16.5 to 1.18.2); its handler waits for the game's thread.
+ */
 class SimpleChannelReadThreadTest {
     private record Msg(int value) {}
 
@@ -46,13 +51,17 @@ class SimpleChannelReadThreadTest {
     }
 
     private SimpleChannel channel(String path, Optional<NetworkDirection> direction) {
+        return channel(path, direction, true);
+    }
+
+    private SimpleChannel channel(String path, Optional<NetworkDirection> direction, boolean onArrival) {
         SimpleChannel c = new SimpleChannel(ResourceLocation.fromNamespaceAndPath("readthread", path), () -> "1", v -> true, v -> true);
         c.registerMessage(0, Msg.class, (m, b) -> b.writeInt(m.value()), b -> {
             int value = b.readInt();
             order.add("read " + value);
             if (value < 0) throw new IllegalArgumentException("negative");
             return new Msg(value);
-        }, (m, ctx) -> order.add("handled " + m.value()), direction);
+        }, (m, ctx) -> order.add("handled " + m.value()), direction).readOnArrival = onArrival;
         return c;
     }
 
@@ -108,23 +117,58 @@ class SimpleChannelReadThreadTest {
         assertEquals(List.of("layers from the login", "origins from the login"), found);
     }
 
+    /** On the network thread, where the connection ends with it; nothing waits for the game. */
     @Test
-    void aFailureToReadIsThrownOnTheGamesThread() {
+    void aFailureToReadIsThrownWhereItWasRead() {
         SimpleChannel c = channel("failing", TO_CLIENT);
-        comes(c, -1);
+        assertThrows(IllegalArgumentException.class, () -> comes(c, -1));
         assertEquals(List.of("read -1"), order);
-        assertThrows(IllegalArgumentException.class, this::gameRuns);
-        assertEquals(List.of("read -1"), order);
+        assertEquals(0, game.size());
     }
 
     @Test
     void aMessageFromTheWrongSideIsNotRead() {
         SimpleChannel c = channel("wrong", TO_CLIENT);
         flow = PacketFlow.SERVERBOUND;
-        comes(c, 1);
+        assertThrows(IllegalStateException.class, () -> comes(c, 1));
         assertEquals(List.of("disconnected"), order);
-        assertThrows(IllegalStateException.class, this::gameRuns);
-        assertEquals(List.of("disconnected"), order);
+        assertEquals(0, game.size());
+    }
+
+    @Test
+    void anOlderModsMessageIsReadJustBeforeItsHandler() {
+        for (SimpleChannel c : List.of(channel("old_directed", TO_CLIENT, false), channel("old_any", Optional.empty(), false))) {
+            order.clear();
+            comes(c, 1);
+            comes(c, 2);
+            assertEquals(List.of(), order);
+            gameRuns();
+            assertEquals(List.of("read 1", "handled 1", "read 2", "handled 2"), order);
+        }
+    }
+
+    @Test
+    void anOlderModsFailureToReadLeavesTheConnectionAlone() {
+        SimpleChannel c = channel("old_failing", Optional.empty(), false);
+        comes(c, -1);
+        assertEquals(List.of(), order);
+        assertThrows(IllegalArgumentException.class, this::gameRuns);
+    }
+
+    @Test
+    void eachOfTheChannelsThatShareANameReadsWhereItsModDid() {
+        SimpleChannel first = channel("mixed", TO_CLIENT);
+        channel("mixed", TO_CLIENT, false);
+        comes(first, 6);
+        assertEquals(List.of("read 6"), order);
+        gameRuns();
+        assertEquals(List.of("read 6", "handled 6", "read 6", "handled 6"), order);
+    }
+
+    @Test
+    void theVersionOfTheModDecides() {
+        for (String v : List.of("1.13.2", "1.14.4", "1.15.2", "1.16.1", "1.16.5", "1.17.1", "1.18", "1.18.2")) assertFalse(SimpleChannel.readOnArrival(v), v);
+        for (String v : List.of("1.19.2", "1.20.1")) assertTrue(SimpleChannel.readOnArrival(v), v);
     }
 
     @Test

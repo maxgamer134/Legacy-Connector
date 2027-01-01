@@ -76,9 +76,12 @@ class SimpleChannelFailureReportTest {
     }
 
     @Test
-    void anUnknownIndexIsReportedAndTheSummaryHasTheCount() {
-        assertThrows(IllegalStateException.class, () -> channel("index").decode(new FriendlyByteBuf(Unpooled.buffer().writeByte(9))));
+    void anUnknownIndexAndAnEmptyPayloadAreReportedAndTheConnectionStays() {
+        SimpleChannel c = channel("index");
+        c.arrive(c.decode(new FriendlyByteBuf(Unpooled.buffer().writeByte(9))), CONTEXT);
         assertEquals(1, counted("index", "READ")[1]);
+        c.arrive(c.decode(new FriendlyByteBuf(Unpooled.buffer())), CONTEXT);
+        assertEquals(2, counted("index", "READ")[1]);
         assertTrue(LedgerSummary.line(0).contains(" packet_failed="), LedgerSummary.line(0));
     }
 }
