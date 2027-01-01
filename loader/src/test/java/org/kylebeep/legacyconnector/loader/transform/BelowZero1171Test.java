@@ -98,6 +98,22 @@ public class BelowZero1171Test {
         }
     }
 
+    /** A contraption as Create 0.3 has it: it cuts the box of the other class. */
+    public static class Lighter {
+        public Grid volume(Grid box) {
+            box.minY = Math.max(box.minY, 0);
+            box.maxY = Math.min(box.maxY, 255);
+            return box;
+        }
+    }
+
+    /** Two boxes, each cut at one end only. */
+    public static class Halves {
+        public int cut(Grid low, Above high) {
+            return Math.max(low.minY, 0) + Math.min(high.maxY, 255);
+        }
+    }
+
     private static ClassNode read(Class<?> type) throws Exception {
         try (InputStream in = type.getResourceAsStream("/" + type.getName().replace('.', '/') + ".class")) {
             ClassNode node = new ClassNode();
@@ -189,6 +205,20 @@ public class BelowZero1171Test {
         List<Integer> out = new ArrayList<>();
         for (String name : new String[] {"minX", "minY", "minZ", "maxX", "maxY", "maxZ"}) out.add(grid.getClass().getField(name).getInt(grid));
         return out;
+    }
+
+    @Test
+    void aBoxCutByAnotherClassReachesTheWorldsLimits() throws Exception {
+        assertEquals(List.of(0, 0, 0, 1, -50, 1), numbers(new Lighter().volume(new Grid(0, -60, 0, 1, -50, 1))), "the old cut: nothing left of it");
+        ClassNode node = read(Lighter.class);
+        assertEquals(2, WorldCutBoxes1171.apply(node));
+        Class<?> type = load(node);
+        Object lighter = type.getConstructor().newInstance();
+        var volume = type.getMethod("volume", Grid.class);
+        assertEquals(List.of(0, -60, 0, 1, -50, 1), numbers(volume.invoke(lighter, new Grid(0, -60, 0, 1, -50, 1))));
+        assertEquals(List.of(0, 258, 0, 1, 264, 1), numbers(volume.invoke(lighter, new Grid(0, 258, 0, 1, 264, 1))));
+        assertEquals(List.of(0, -64, 0, 1, 319, 1), numbers(volume.invoke(lighter, new Grid(0, -99, 0, 1, 999, 1))), "no further than the world");
+        assertEquals(0, WorldCutBoxes1171.apply(read(Halves.class)));
     }
 
     @Test
