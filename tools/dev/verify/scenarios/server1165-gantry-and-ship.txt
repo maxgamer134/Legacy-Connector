@@ -1,3 +1,4 @@
+# The ship stands at height 100: the mod looks for the water from height 0 up, as the boat of 1.16.5 did, and below 0 it is pushed into the sky (PRF-31).
 # Create's gantry and a ship of Small Ships (1.16.5) on a dedicated server with a player: used, saved with the land, and there again after the server was started anew.
 # judge: a wooden ship with a red banner on the water, before and after; the gantry carriage above its shaft, before and after.
 mods: 1.16.5 create-mc1.16.5_v0.3.2g
@@ -15,8 +16,9 @@ cmd /gamerule doMobSpawning false
 expect ^on the server true$ :: 'on the server '+(mc.getSingleplayerServer()==null&&mc.player!=null&&mc.getConnection()!=null)
 serverexpect ^frozen false$ :: 'frozen '+server.tickRateManager().isFrozen()
 js F=function(id){var r=null;mc.level.entitiesForRendering().forEach(function(e){if(String(e.getType())==id)r=e;});return r;}; 'defined'
-cmd /fill -9 -63 -24 9 -61 -6 minecraft:water
-cmd /tp @s 0.5 -60 -4.5 180 25
+cmd /fill -70 96 -26 62 99 14 minecraft:stone
+cmd /fill -9 97 -24 9 99 -6 minecraft:water
+cmd /tp @s 0.5 100 -4.5 180 25
 wait 20
 cmd /item replace entity @s hotbar.0 with smallships:oak_cog
 cmd /item replace entity @s hotbar.1 with minecraft:red_banner
@@ -51,20 +53,20 @@ wait 10
 js mc.options.keyShift.setDown(false); 'off'
 wait 10
 serverexpect ^rides false$ :: 'rides '+server.getPlayerList().getPlayers().get(0).isPassenger()
-cmd /tp @s 0.5 -58 -3.5 180 25
+cmd /tp @s 0.5 102 -3.5 180 25
 wait 20
 shot server1165-ship-before
-cmd /fill -60 -59 8 60 -59 8 create:gantry_shaft[facing=east]
-cmd /setblock -61 -59 8 create:creative_motor[facing=east]
-cmd /tp @s 0.5 -58 4.5 0 20
+cmd /fill -60 101 8 60 101 8 create:gantry_shaft[facing=east]
+cmd /setblock -61 101 8 create:creative_motor[facing=east]
+cmd /tp @s 0.5 102 4.5 0 20
 wait 60
-serverexpect ^shaft turns true$ :: (function(){var P=Java.type('net.minecraft.core.BlockPos'),b=server.overworld().getBlockEntity(new P(0,-59,8));return 'shaft turns '+(b!=null&&b.getSpeed()!=0);})()
+serverexpect ^shaft turns true$ :: (function(){var P=Java.type('net.minecraft.core.BlockPos'),b=server.overworld().getBlockEntity(new P(0,101,8));return 'shaft turns '+(b!=null&&b.getSpeed()!=0);})()
 cmd /item replace entity @s hotbar.4 with create:gantry_carriage
 wait 10
 slot 4
-useat 0 -59 8
+useat 0 101 8
 slot 2
-useat 0 -58 8
+useat 0 102 8
 expect within 10 ^gantry true$ :: 'gantry '+(F('entity.create.gantry_contraption')!=null)
 js X1=F('entity.create.gantry_contraption').getX(); 'at '+X1
 wait 40
@@ -82,10 +84,10 @@ expect within 20 ^gantry went on true :: (function(){var g=F('entity.create.gant
 js X3=F('entity.create.gantry_contraption').getX(); 'at '+X3
 wait 40
 expect ^gantry still moves true :: (function(){var g=F('entity.create.gantry_contraption');return 'gantry still moves '+(g!=null&&Math.abs(g.getX()-X3)>0.5);})()
-js mc.player.connection.sendCommand('tp @s '+(Math.round(F('entity.create.gantry_contraption').getX()*10)/10)+' -58 4.5 0 20'); 'beside it'
+js mc.player.connection.sendCommand('tp @s '+(Math.round(F('entity.create.gantry_contraption').getX()*10)/10)+' 102 4.5 0 20'); 'beside it'
 wait 30
 shot server1165-gantry-after
-cmd /tp @s 0.5 -58 -3.5 180 25
+cmd /tp @s 0.5 102 -3.5 180 25
 wait 30
 expect ^banner seen true$ :: 'banner seen '+(F('entity.smallships.cog')!=null&&F('entity.smallships.cog').getHasBanner())
 shot server1165-ship-after
