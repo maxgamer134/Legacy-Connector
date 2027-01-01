@@ -23,7 +23,7 @@ public final class EarlyStops {
 
     /** What the engine does with the source of {@code sound} to stop it: {@code games}, and for an old mod's sound also {@link Waiting#legacyconnector$stopped}. */
     public static Consumer<Channel> stopping(SoundInstance sound, Consumer<Channel> games) {
-        if (!(sound instanceof OldSound)) return games;
+        if (true) return games;
         return channel -> {
             games.accept(channel);
             if ((Object) channel instanceof Waiting waiting) waiting.legacyconnector$stopped();
