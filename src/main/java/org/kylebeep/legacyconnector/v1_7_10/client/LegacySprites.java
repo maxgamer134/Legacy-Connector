@@ -99,6 +99,12 @@ public final class LegacySprites {
             }
         }
 
+        /** {@code Minecraft.refreshResources}: every listener is told, in the order they were registered in. */
+        public static void mcc$asked() {
+            mcc$reload(true);
+            mcc$reload(false);
+        }
+
         private static ModResources mcc$manager() {
             var rm = legacyconnector.v1_7_10.net.minecraft.client.Minecraft.getMinecraft().getResourceManager();
             return rm instanceof ModResources m ? m : null;

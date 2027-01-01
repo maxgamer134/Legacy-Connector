@@ -16,7 +16,8 @@ import org.slf4j.LoggerFactory;
 
 /** Modern block entity hosting a 1.12.2 tile entity; the legacy NBT is stored verbatim under "legacy". */
 public class Legacy1122BlockEntity extends net.minecraft.world.level.block.entity.BlockEntity
-        implements org.kylebeep.legacyconnector.core.perf.StaticTickers.Host, org.kylebeep.legacyconnector.core.crossversion.Hybrid.Outer,
+        implements org.kylebeep.legacyconnector.core.perf.StaticTickers.Host, org.kylebeep.legacyconnector.core.LeftHost,
+        org.kylebeep.legacyconnector.core.GuestDispenser.Host, org.kylebeep.legacyconnector.core.crossversion.Hybrid.Outer,
         org.kylebeep.legacyconnector.core.BlockEntityJoins.HostsOnLoad, org.kylebeep.legacyconnector.core.UnchangedChunkSaves.Tile {
     private static final Logger LOG = LoggerFactory.getLogger("LegacyConnector/TileEntities");
     private TileEntity legacy;
@@ -170,14 +171,14 @@ public class Legacy1122BlockEntity extends net.minecraft.world.level.block.entit
     }
 
     /** The same legacy block got another state: its tile entity goes when that state has another kind, and the new one is made at once, as in 1.12. */
-    private void refreshFor(BlockState before, BlockState after) {
-        if (legacy == null || hosted != null || level == null || before == after) return;
+    private void refreshFor(BlockState before, BlockState after, legacyconnector.v1_12_2.net.minecraft.world.World world) {
+        if (legacy == null || hosted != null || world == null || before == after) return;
         var block = StatesBridge1122.legacyBlock(after);
         if (block == null || block != StatesBridge1122.legacyBlock(before)) return;
         boolean refresh;
         try {
             IBlockState placing = mcc$placingOf(block);
-            refresh = replaces(legacy, WorldBridge1122.wrap(level), legacy.getPos(), StatesBridge1122.toLegacy(before),
+            refresh = replaces(legacy, world, legacy.getPos(), StatesBridge1122.toLegacy(before),
                     placing != null ? placing : StatesBridge1122.toLegacy(after));
         } catch (RuntimeException | LinkageError e) {
             org.kylebeep.legacyconnector.core.degraded.LegacyCall.failed("shouldRefresh", legacy, e, null);
@@ -190,11 +191,12 @@ public class Legacy1122BlockEntity extends net.minecraft.world.level.block.entit
             // replaced regardless
         }
         org.kylebeep.legacyconnector.v1_12_2.bridge.DataFix1122.forget(this);
+        unknown = lent = null;
         legacy = null;
         failed = false;
         pending = null;
         mcc$adoptPlacing();
-        legacy();
+        mcc$legacyForGeneration(world);
         org.kylebeep.legacyconnector.core.NeighbourUpdates.changed(this);
         tickerMayChange();
     }
@@ -203,9 +205,15 @@ public class Legacy1122BlockEntity extends net.minecraft.world.level.block.entit
     @Override
     @SuppressWarnings("deprecation")
     public void setBlockState(net.minecraft.world.level.block.state.BlockState state) {
+        mcc$setBlockState(state, level == null ? null : WorldBridge1122.wrap(level));
+    }
+
+    /** As {@link #setBlockState}, in the world of a generator: an unfinished chunk tells its block entities nothing. */
+    @SuppressWarnings("deprecation")
+    public void mcc$setBlockState(BlockState state, legacyconnector.v1_12_2.net.minecraft.world.World world) {
         BlockState before = getBlockState();
         super.setBlockState(state);
-        refreshFor(before, state);
+        refreshFor(before, state, world);
         if (legacy == null) return;
         try {
             legacy.updateContainingBlockInfo();
@@ -230,6 +238,34 @@ public class Legacy1122BlockEntity extends net.minecraft.world.level.block.entit
      */
     private boolean creating;
 
+    /** Beside the data of the game's own tile entity: those of a mod that is not here, which the game's has read. Not in 1.12.2, where they were lost. */
+    private static final String UNKNOWN = "mcc$unknown";
+    private CompoundTag unknown;
+    /**
+     * What the game's tile entity took over of them. They go back to their mod only while it still has just that: what a player has taken out of the furnace
+     * since would be there twice.
+     */
+    private static final String LENT = "mcc$lent";
+    private CompoundTag lent;
+    private static final String VERSIONS = legacyconnector.v1_12_2.net.minecraftforge.common.util.CompoundDataFixer.VERSIONS;
+    /** The versions of the mods' data fixes that came with {@link #pending}. */
+    private CompoundTag versions;
+
+    private void setAside(legacyconnector.v1_12_2.net.minecraft.block.Block block) {
+        if (block == null || block.mcc$vanilla == null || !TileEntityBridge1122.nobodys(pending)) return;
+        unknown = pending.copy();
+        if (versions != null) org.kylebeep.legacyconnector.v1_12_2.bridge.DataFix1122.setAside(unknown, versions);
+        lent = TileEntityBridge1122.saved(legacy);
+    }
+
+    /** The data set aside, when their mod is here again and the game's tile entity, saved as {@code own}, has nothing else by now; else null. */
+    private CompoundTag back(CompoundTag own) {
+        if (unknown == null || lent == null || TileEntityBridge1122.nobodys(unknown) || !org.kylebeep.legacyconnector.core.data.LentTile.untouched(own, lent)) return null;
+        CompoundTag back = unknown;
+        unknown = lent = null;
+        return back;
+    }
+
     private void create(legacyconnector.v1_12_2.net.minecraft.world.World world) {
         creating = true;
         try {
@@ -240,7 +276,10 @@ public class Legacy1122BlockEntity extends net.minecraft.world.level.block.entit
                 if (pending != null) {
                     legacy = TileEntityBridge1122.createAndLoad(block, world, state, new NBTTagCompound(pending));
                     // nothing made of the data (no tile for the state, no class for its id): it is kept and saved as it is
-                    if (legacy != null) pending = null;
+                    if (legacy != null) {
+                        setAside(block);
+                        pending = null;
+                    }
                 } else if (block != null && block.hasTileEntity(placedState != null ? placedState : state)) {
                     legacy = block.createTileEntity(world, placedState != null ? placedState : state);
                 }
@@ -270,6 +309,12 @@ public class Legacy1122BlockEntity extends net.minecraft.world.level.block.entit
         }
     }
 
+    @Override
+    public net.minecraft.world.level.block.entity.DispenserBlockEntity mcc$dispenser(
+            net.minecraft.world.level.block.entity.BlockEntityType<? extends net.minecraft.world.level.block.entity.DispenserBlockEntity> type) {
+        return org.kylebeep.legacyconnector.v1_12_2.bridge.GuestTiles1122.dispenser(this, type);
+    }
+
     /** {@code World.setTileEntity}: this block entity now hosts the given tile entity. */
     public void mcc$setLegacy(TileEntity te) {
         if (te == null || te == legacy) return;
@@ -285,6 +330,7 @@ public class Legacy1122BlockEntity extends net.minecraft.world.level.block.entit
             hosted = null;
         }
         org.kylebeep.legacyconnector.v1_12_2.bridge.DataFix1122.forget(this);
+        unknown = lent = null;
         legacy = te;
         failed = false;
         pending = null;
@@ -302,6 +348,7 @@ public class Legacy1122BlockEntity extends net.minecraft.world.level.block.entit
         tag.putInt("y", worldPosition.getY());
         tag.putInt("z", worldPosition.getZ());
         org.kylebeep.legacyconnector.v1_12_2.bridge.DataFix1122.forget(this);
+        unknown = lent = null;
         if (!readInPlace(tag)) {
             legacy = null;
             failed = false;
@@ -327,6 +374,7 @@ public class Legacy1122BlockEntity extends net.minecraft.world.level.block.entit
     public void mcc$arriveWith(TileEntity te) {
         if (te == legacy) return;
         org.kylebeep.legacyconnector.v1_12_2.bridge.DataFix1122.forget(this);
+        unknown = lent = null;
         legacy = te;
         failed = false;
         pending = null;
@@ -512,6 +560,10 @@ public class Legacy1122BlockEntity extends net.minecraft.world.level.block.entit
                 tag.put("legacy", lastGood);
                 org.kylebeep.legacyconnector.v1_12_2.bridge.DataFix1122.stamp(tag, this);
             }
+            if (unknown != null) {
+                tag.put(UNKNOWN, unknown);
+                tag.put(LENT, lent);
+            }
         } else if (pending != null) {
             tag.put("legacy", pending);
             org.kylebeep.legacyconnector.v1_12_2.bridge.DataFix1122.stamp(tag, this);
@@ -555,6 +607,8 @@ public class Legacy1122BlockEntity extends net.minecraft.world.level.block.entit
                     var modern = description.mcc$modern();
                     if (modern != null) return (net.minecraft.network.protocol.Packet<net.minecraft.network.protocol.game.ClientGamePacketListener>) modern;
                 }
+                var shown = org.kylebeep.legacyconnector.v1_12_2.bridge.GuestTiles1122.shown(this); // a client has the game's own there
+                if (shown != this) return (net.minecraft.network.protocol.Packet<net.minecraft.network.protocol.game.ClientGamePacketListener>) shown.getUpdatePacket();
                 if (description instanceof legacyconnector.v1_12_2.net.minecraft.network.play.server.SPacketUpdateTileEntity packet) {
                     CompoundTag tag = new CompoundTag();
                     tag.putInt("mcc$type", packet.getTileEntityType());
@@ -650,9 +704,18 @@ public class Legacy1122BlockEntity extends net.minecraft.world.level.block.entit
         CompoundTag game = tag.contains("legacy") ? null : org.kylebeep.legacyconnector.core.GameTileData.read(this, tag, registries,
                 stack -> org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.view(stack).writeToNBT(new NBTTagCompound()).mcc$modern());
         CompoundTag own = game != null ? game : org.kylebeep.legacyconnector.core.data.TileFields.of(tag, legacy != null);
+        unknown = tag.contains(UNKNOWN) ? tag.getCompound(UNKNOWN) : null;
+        lent = tag.contains(LENT) ? tag.getCompound(LENT) : null;
         if (own != null) {
+            CompoundTag back = back(own), holder = back == null ? tag : back; // those set aside have their versions in them
+            if (back != null) {
+                own = back.copy();
+                own.remove(VERSIONS);
+            }
+            versions = new CompoundTag();
+            if (holder.contains(VERSIONS)) versions.put(VERSIONS, holder.getCompound(VERSIONS));
             // the layer's own saves get mods' data fixes, as the original's chunk loading ran them (not the client's copy of the data)
-            pending = !tag.contains("legacy") || level != null && level.isClientSide ? own : org.kylebeep.legacyconnector.v1_12_2.bridge.DataFix1122.tile(own, tag, this);
+            pending = !tag.contains("legacy") || level != null && level.isClientSide ? own : org.kylebeep.legacyconnector.v1_12_2.bridge.DataFix1122.tile(own, holder, this);
             // Saved at another position (Create contraptions and Sable/Create Aeronautics sub-levels load a moved block's tag into a new
             // block entity, fixing only the modern x/y/z): readFromNBT must see where the tile entity is now.
             if (pending.contains("x") && (pending.getInt("x") != worldPosition.getX() || pending.getInt("y") != worldPosition.getY()
