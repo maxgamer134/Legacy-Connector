@@ -19,10 +19,18 @@ import legacyconnector.v1_20_1.net.minecraftforge.network.RawChannels;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.kylebeep.legacyconnector.GameForTests;
 
 /** Forge 1.20.1 login messages of a SimpleChannel (sent in the configuration phase here) and the channel's wire format for hand-built packets. */
 class SimpleChannelLoginTest {
+    /** The game's packets name things of the registries. */
+    @BeforeAll
+    static void game() {
+        GameForTests.boot();
+    }
+
     /** A login message the way mods write them: an index field the channel sets (given back as Forge's IntSupplier), one int of content. */
     public static final class Sync implements java.util.function.IntSupplier {
         int loginIndex = -1;
@@ -145,5 +153,57 @@ class SimpleChannelLoginTest {
         assertNull(RawChannels.fromWire(ResourceLocation.fromNamespaceAndPath("lctest", "nobody"), wire));
         FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.wrappedBuffer(wire));
         assertEquals(5, buf.readableBytes());
+    }
+
+    /** Forge's encodeMessage writes the packet as it goes out, the message index first, and answers the login index (none: Integer.MIN_VALUE). */
+    @Test
+    void aMessageTheModEncodesItselfIsTheWholePacket() {
+        SimpleChannel ch = channel("encoded");
+        ch.messageBuilder(Sync.class, 9).encoder((m, b) -> b.writeInt(m.value)).decoder(b -> new Sync(b.readInt()))
+                .consumerMainThread(SimpleChannelLoginTest::noop).add();
+        FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
+        int login = ch.encodeMessage(new Sync(256), buf);
+        byte[] wire = {9, 0, 0, 1, 0};
+        assertArrayEquals(wire, java.util.Arrays.copyOf(buf.array(), buf.writerIndex()));
+        assertEquals(Integer.MIN_VALUE, login);
+        // the two ways such a buffer is sent: as a reply of the dispatcher, and as a packet made by the direction
+        assertArrayEquals(wire, ((RawChannels.WireBytes) RawChannels.fromWire(ch.getName(), buf)).wireBytes());
+        var packet = (net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket) legacyconnector.v1_20_1.net.minecraftforge.network.NetworkDirection.PLAY_TO_CLIENT
+                .buildPacket(org.apache.commons.lang3.tuple.Pair.of(buf, login), ch.getName()).getThis();
+        assertArrayEquals(wire, ((RawChannels.WireBytes) packet.payload()).wireBytes());
+    }
+
+    /**
+     * A mod that splits large messages gives the encoder a buffer with a number of its own in front; the encoder takes that number away, writes the message
+     * and reads the index back from the front, to write the header of the first part.
+     */
+    @Test
+    void anEncoderFindsTheIndexInFrontOfItsMessage() {
+        SimpleChannel ch = channel("split");
+        int[] read = new int[2];
+        ch.messageBuilder(Sync.class, 7).encoder((m, b) -> {
+            read[0] = b.readInt();
+            b.discardReadBytes();
+            b.writeInt(m.value);
+            read[1] = b.readUnsignedByte();
+            b.setIndex(0, 0);
+            b.writeByte(read[1]);
+            b.writeShort(2);
+        }).decoder(b -> new Sync(b.readInt())).consumerMainThread(SimpleChannelLoginTest::noop).add();
+        FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
+        buf.writeInt(1234);
+        ch.encodeMessage(new Sync(5), buf);
+        assertArrayEquals(new int[] {1234, 7}, read);
+        assertArrayEquals(new byte[] {7, 0, 2}, ((RawChannels.WireBytes) RawChannels.fromWire(ch.getName(), buf)).wireBytes());
+    }
+
+    @Test
+    void encodeMessageAnswersTheLoginIndex() {
+        SimpleChannel ch = channel("encoded_login");
+        ch.messageBuilder(Sync.class, 3).loginIndex(m -> m.loginIndex, (m, i) -> m.loginIndex = i).encoder((m, b) -> b.writeInt(m.value))
+                .decoder(b -> new Sync(b.readInt())).consumerMainThread(SimpleChannelLoginTest::noop).add();
+        Sync message = new Sync(1);
+        message.loginIndex = 42;
+        assertEquals(42, ch.encodeMessage(message, new FriendlyByteBuf(Unpooled.buffer())));
     }
 }
