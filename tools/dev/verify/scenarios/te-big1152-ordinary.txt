@@ -8,7 +8,6 @@ serve: http mc-drama.herokuapp.com /none -
 date: 2026-05-12 12:00:00
 mods: 1.15.2 Mekanism-1.15.2-9.10.9.422
 mods: 1.15.2 supplementaries-1.15.2-0.9.27 
-mods: 1.15.2 BiomesOPlenty-1.15.2-10.0.0.366-universal
 mods: 1.15.2 industrial-foregoing-1.15.2-2.3.3-e356e61
 mods: 1.15.2 iceandfire-2.1.0-1.15.2
 mods: 1.15.2 productivebees-1.15.2-0.6.9.3
