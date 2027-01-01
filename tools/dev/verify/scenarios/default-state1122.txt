@@ -2,7 +2,7 @@
 # Every block of three mods is set by command and compared with its own getDefaultState; all sixteen states of every block without a tile entity are written
 # into the land, saved, and read again after the world was left and opened. The line OWNDEFAULT saved names the saved palette's sum: the same with and without the repair.
 # judge: -stands: a crystal with its points up, its stem on the stone; three more beside it.
-#   NOPERF=1 tools/dev/verify-client.sh own-default1122
+#   NOPERF=1 tools/dev/verify-client.sh default-state1122
 mods: 1.12.2 arcanearchives-0.2.0.25
 mods: 1.12.2 mysticallib-1.12.2-1.13
 mods: 1.12.2 Botania r1.10-364.4
