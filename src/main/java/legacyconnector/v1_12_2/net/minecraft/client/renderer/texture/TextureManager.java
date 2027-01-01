@@ -36,11 +36,7 @@ public class TextureManager implements ITickable, IResourceManagerReloadListener
         return legacyconnector.v1_12_2.net.minecraft.client.Minecraft.getMinecraft().renderEngine;
     }
 
-    /**
-     * Locations a mod registered a TextureMap under (JEI's "jei:textures"). Their sprites are block atlas sprites (TextureMap.registerSprite adds
-     * them to its sources and synchronizes their UVs with it), so binding such a location binds the modern block atlas: a second GL atlas built
-     * next to the block atlas turned every block icon grey.
-     */
+    /** Further locations the game's own map was registered under: they bind the modern block atlas. A map a mod made for itself has a texture of its own. */
     private static final java.util.Set<ResourceLocation> ATLAS_ALIASES = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
     /** The modern texture a legacy location shows. */
@@ -81,7 +77,21 @@ public class TextureManager implements ITickable, IResourceManagerReloadListener
     }
 
     public boolean loadTickableTexture(ResourceLocation textureLocation, ITickableTextureObject textureObj) {
+        synchronized (pending) {
+            ticked.add(textureObj);
+        }
         return loadTexture(textureLocation, textureObj);
+    }
+
+    /** Textures given to {@link #loadTickableTexture}: the game ticks them with its own. */
+    private final java.util.Set<ITextureObject> ticked = java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>());
+
+    private net.minecraft.client.renderer.texture.AbstractTexture wrapped(ITextureObject texture) {
+        boolean ticks;
+        synchronized (pending) {
+            ticks = ticked.contains(texture);
+        }
+        return ticks ? new LegacyGlTexture1122.Ticking((ITickableTextureObject) texture) : new LegacyGlTexture1122(texture);
     }
 
     public boolean loadTexture(ResourceLocation textureLocation, ITextureObject textureObj) {
@@ -89,7 +99,7 @@ public class TextureManager implements ITickable, IResourceManagerReloadListener
         synchronized (this) {
             mapTextureObjects.put(textureLocation, textureObj);
         }
-        if (textureObj instanceof TextureMap) {
+        if (textureObj == TextureMap.mcc$blocks() || textureObj instanceof TextureMap && textureLocation.getPath().equals("textures/atlas/blocks.png")) {
             ATLAS_ALIASES.add(textureLocation); // the block atlas is the modern one
             mcc$loaded(textureLocation, textureObj);
             return true;
@@ -132,7 +142,7 @@ public class TextureManager implements ITickable, IResourceManagerReloadListener
 
     private boolean register(net.minecraft.client.renderer.texture.TextureManager manager, ResourceLocation location, ITextureObject texture) {
         var modern = mcc$modern(location);
-        net.minecraft.client.renderer.texture.AbstractTexture wrapper = texture instanceof DynamicTexture dynamic ? dynamic.mcc$modern() : new LegacyGlTexture1122(texture);
+        net.minecraft.client.renderer.texture.AbstractTexture wrapper = texture instanceof DynamicTexture dynamic ? dynamic.mcc$modern() : wrapped(texture);
         try {
             manager.register(modern, wrapper);
         } catch (RuntimeException | LinkageError e) {
@@ -257,10 +267,7 @@ public class TextureManager implements ITickable, IResourceManagerReloadListener
         synchronized (this) {
             old = mapTextureObjects.remove(textureLocation);
         }
-        if (old instanceof TextureMap) {
-            ATLAS_ALIASES.remove(textureLocation);
-            return;
-        }
+        if (ATLAS_ALIASES.remove(textureLocation)) return; // the block atlas is the game's
         var manager = modernManager();
         if (old != null && manager != null) {
             var modern = mcc$modern(textureLocation);

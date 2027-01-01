@@ -101,7 +101,16 @@ public class TextureAtlasSprite {
 
     /** Whether a mod gave this sprite its uvs ({@link #initSprite}) and no atlas sprite has replaced them. */
     public boolean mcc$placedByMod() {
-        return mcc$modern == null && maxU > 0.0F && maxV > 0.0F;
+        return mcc$ofOwnMap || mcc$modern == null && maxU > 0.0F && maxV > 0.0F;
+    }
+
+    /** The sprite lies on the sheet of a texture map a mod made for itself: the block atlas' sprite of its name has nothing to do with it. */
+    private boolean mcc$ofOwnMap;
+
+    void mcc$ofOwnMap() {
+        mcc$ofOwnMap = mcc$pinned = true;
+        mcc$modern = null;
+        mcc$animated = null;
     }
 
     /** Pixels being generated while the resources are built: the atlas of an earlier build must not overwrite them. */
@@ -392,7 +401,7 @@ public class TextureAtlasSprite {
     }
 
     public boolean hasAnimationMetadata() {
-        return animationMetadata != null || Client.animated(this);
+        return animationMetadata != null || !mcc$ofOwnMap && Client.animated(this);
     }
 
     public void setFramesTextureData(List<int[][]> newFramesTextureData) {
