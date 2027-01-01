@@ -1169,6 +1169,12 @@ def run_scenarios(scs, out_root, without=()):
                 shutil.copytree(os.path.join(made, first.original), saves)
             else:
                 original_world.build(first.original, saves, [j for line, j in jars if line != "."])
+            for also in original_world.plan_of(first.original).get("also", []):  # more worlds of the original, to compare it with itself
+                beside = os.path.join(game_dir, "saves", "original-" + also)
+                if made and os.path.isdir(os.path.join(made, also)):
+                    shutil.copytree(os.path.join(made, also), beside)
+                else:
+                    original_world.build(also, beside, [j for line, j in jars if line != "."])
         except original_world.Unavailable as e:
             return [("NO-SERVER", str(e))]
         except (Exception, SystemExit) as e:  # whatever goes wrong there is this scenario's failure

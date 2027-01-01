@@ -1,0 +1,25 @@
+{
+ "mc": "1.12.2",
+ "forge": "1.12.2-14.23.5.2860",
+ "level-type": "tfc_classic",
+ "seed": 20241022,
+ "spawn": [
+  1608,
+  150,
+  1608
+ ],
+ "commands": [],
+ "player": {
+  "name": "Alex",
+  "commands": [
+   "tp Alex 264 200 264",
+   "wait 20",
+   "tp Alex 136 200 136",
+   "wait 20",
+   "tp Alex 72 200 72",
+   "wait 20",
+   "tp Alex 8 200 8",
+   "wait 40"
+  ]
+ }
+}

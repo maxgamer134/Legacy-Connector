@@ -1,0 +1,15 @@
+{
+ "mc": "1.12.2",
+ "forge": "1.12.2-14.23.5.2860",
+ "level-type": "tfc_classic",
+ "seed": 20241022,
+ "spawn": [
+  8,
+  150,
+  8
+ ],
+ "commands": [],
+ "also": [
+  "forge1122tfcfar"
+ ]
+}

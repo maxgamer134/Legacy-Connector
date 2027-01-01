@@ -1,0 +1,57 @@
+# The land of TerraFirmaCraft's world type: ours, the ORIGINAL 1.12.2 game's, and the ORIGINAL's made in another order of chunks (a player comes from outside,
+# so the chunks are made from the nearest on, not in the sweep of the spawn area). TOTAL: how much of each kind there is. DIFF/PAIRS/TOPS: places that are other:
+# OURS-SWEEP, OURS-WALK, and SWEEP-WALK, which is the original against itself. `inmiddle`: in the middle 8x8 columns of a chunk, a quarter of the land.
+mods: 1.12.2 TerraFirmaCraft-MC1.12.2
+world: tfc:tfc_classic
+original: forge1122tfcboth
+failures: all
+cmd /gamerule randomTickSpeed 0
+wait 60
+cmd /gamemode spectator @s
+js J=Java.type;oS=function(f){var o='not run';server.executeBlocking(function(){try{o=String(f(server.overworld()));}catch(e){o='error '+e;}});log.info(o);return o;};BP=J('net.minecraft.core.BlockPos');RG=J('net.minecraft.core.registries.BuiltInRegistries');tN=new (J('java.util.IdentityHashMap'))();tName=function(s){var k=tN.get(s);if(k===null||k===undefined){k=String(RG.BLOCK.getKey(s.getBlock()));tN.put(s,k);}return String(k);};'ready'
+expect ^SEED 20241022$ :: oS(function(l){return 'SEED '+l.getSeed();})
+js fId=J('net.minecraft.world.level.block.Block');fA=J('int[]');fN={};fS={};fB={};fTake=function(say,T,i){return oS(function(l){var got=0;for(var j=-3;j<=3;j++){var c=l.getChunk(i,j),sec=c.getSections(),lo=c.getMinBuildHeight(),o=new fA(65536);for(var k=0;k<sec.length;k++){var b=lo+k*16;if(b<0||b>255||sec[k].hasOnlyAir())continue;for(var y=0;y<16;y++)for(var z=0;z<16;z++)for(var x=0;x<16;x++){var s=sec[k].getBlockState(x,y,z);if(!s.isAir()){o[(b+y)*256+z*16+x]=fId.getId(s);got++;}}}T[i+' '+j]=o;}return say+' FULL '+i+' blocks '+got;});};'ready'
+expect ^OURS FULL -3 blocks [1-9]\d{5,} :: fTake('OURS',fN,-3)
+expect ^OURS FULL -2 blocks [1-9]\d{5,} :: fTake('OURS',fN,-2)
+expect ^OURS FULL -1 blocks [1-9]\d{5,} :: fTake('OURS',fN,-1)
+expect ^OURS FULL 0 blocks [1-9]\d{5,} :: fTake('OURS',fN,0)
+expect ^OURS FULL 1 blocks [1-9]\d{5,} :: fTake('OURS',fN,1)
+expect ^OURS FULL 2 blocks [1-9]\d{5,} :: fTake('OURS',fN,2)
+expect ^OURS FULL 3 blocks [1-9]\d{5,} :: fTake('OURS',fN,3)
+title
+wait 60
+open original-forge1122tfcboth
+wait 40
+cmd /gamerule randomTickSpeed 0
+cmd /gamemode spectator @s
+expect ^SWEEP FULL -3 blocks [1-9]\d{5,} :: fTake('SWEEP',fS,-3)
+expect ^SWEEP FULL -2 blocks [1-9]\d{5,} :: fTake('SWEEP',fS,-2)
+expect ^SWEEP FULL -1 blocks [1-9]\d{5,} :: fTake('SWEEP',fS,-1)
+expect ^SWEEP FULL 0 blocks [1-9]\d{5,} :: fTake('SWEEP',fS,0)
+expect ^SWEEP FULL 1 blocks [1-9]\d{5,} :: fTake('SWEEP',fS,1)
+expect ^SWEEP FULL 2 blocks [1-9]\d{5,} :: fTake('SWEEP',fS,2)
+expect ^SWEEP FULL 3 blocks [1-9]\d{5,} :: fTake('SWEEP',fS,3)
+title
+wait 60
+open original-forge1122tfcfar
+wait 40
+cmd /gamerule randomTickSpeed 0
+cmd /tp @s 8 200 8
+cmd /gamemode spectator @s
+wait 40
+expect ^WALK FULL -3 blocks [1-9]\d{5,} :: fTake('WALK',fB,-3)
+expect ^WALK FULL -2 blocks [1-9]\d{5,} :: fTake('WALK',fB,-2)
+expect ^WALK FULL -1 blocks [1-9]\d{5,} :: fTake('WALK',fB,-1)
+expect ^WALK FULL 0 blocks [1-9]\d{5,} :: fTake('WALK',fB,0)
+expect ^WALK FULL 1 blocks [1-9]\d{5,} :: fTake('WALK',fB,1)
+expect ^WALK FULL 2 blocks [1-9]\d{5,} :: fTake('WALK',fB,2)
+expect ^WALK FULL 3 blocks [1-9]\d{5,} :: fTake('WALK',fB,3)
+js fK={};fG=function(v){if(v==0)return 'air';var g=fK[v];if(g)return g;var n=tName(fId.stateById(v));g=/^tfc:wood_/.test(n)||/fruit_trees/.test(n)?'tree':/^tfc:(plants_|crop|berry)/.test(n)?'plant':/placed_item/.test(n)?'loose':/fluid|water|lava/.test(n)?'fluid':/spike/.test(n)?'spike':/ore_/.test(n)?'ore':/bedrock|deepslate/.test(n)?'floor':/^tfc:(grass|dry_grass|dirt)_/.test(n)?'soil':/^tfc:(raw|cobble|gravel|sand|clay|peat)/.test(n)?'ground':'else';fK[v]=g;return g;};fTot=function(say,T){var c={},k,i,o=[];for(k in T){var u=T[k];for(i=0;i<65536;i++)if(u[i]!=0){var g=fG(u[i]);c[g]=(c[g]||0)+1;}}for(k in c)o.push(k+' '+c[k]);o.sort();var s='TOTAL '+say+' '+o.join(', ');log.info(s);return s;};'ready'
+js fCmp=function(say,A,B){var d={},pairs={},first={},k,i,n=0,inner=0,tops=[],nm=function(v){return v==0?'air':tName(fId.stateById(v)).replace('tfc:','').replace('minecraft:','');};for(k in A){var u=A[k],v=B[k],at=k.split(' ');for(i=0;i<65536;i++){if(u[i]==v[i])continue;var a=nm(u[i]),b=nm(v[i]);if(a==b||(i>>8)<5&&/bedrock|deepslate/.test(a)&&/bedrock|deepslate/.test(b))continue;n++;var x=i&15,z=i>>4&15;if(x>3&&x<12&&z>3&&z<12)inner++;var g=[fG(u[i]),fG(v[i])].sort().join('~');d[g]=(d[g]||0)+1;var p=a+' / '+b;pairs[p]=(pairs[p]||0)+1;if(!first[p])first[p]=(at[0]*16+x)+' '+(i>>8)+' '+(at[1]*16+z);}for(i=0;i<256;i++){var t=function(w){for(var y=255;y>=0;y--){var s=w[y*256+i];if(s!=0&&/^(soil|ground)$/.test(fG(s)))return y+' '+nm(s);}return 'none';},q=t(u),r=t(v);if(q!=r)tops.push((at[0]*16+(i&15))+' '+(at[1]*16+(i>>4))+': '+q+' / '+r);}}var gs=[],ps=[];for(k in d)gs.push(k);gs.sort(function(a,b){return d[b]-d[a];});for(k in pairs)ps.push(k);ps.sort(function(a,b){return pairs[b]-pairs[a];});var s='DIFF '+say+' places '+n+' inmiddle '+inner+' kinds '+gs.map(function(g){return g+' '+d[g];}).join(', ');log.info(s);log.info('PAIRS '+say+' '+ps.slice(0,70).map(function(p){return pairs[p]+'x '+p+' @'+first[p];}).join('; '));log.info('TOPS '+say+' '+tops.length+' '+tops.slice(0,60).join('; '));return s;};'ready'
+expect ^TOTAL :: fTot('OURS',fN)
+expect ^TOTAL :: fTot('SWEEP',fS)
+expect ^TOTAL :: fTot('WALK',fB)
+expect ^DIFF \S+ places [1-9] :: fCmp('OURS-SWEEP',fN,fS)
+expect ^DIFF \S+ places [1-9] :: fCmp('OURS-WALK',fN,fB)
+expect ^DIFF \S+ places [1-9] :: fCmp('SWEEP-WALK',fS,fB)
+logabsent (NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError|AbstractMethodError|IllegalAccessError|VerifyError|Reported exception thrown)

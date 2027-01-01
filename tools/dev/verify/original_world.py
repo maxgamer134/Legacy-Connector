@@ -459,6 +459,8 @@ def join(server, mc, plan, ids, base):
                 player.use()
             elif command.startswith("place "):
                 player.place(*(int(v) for v in command.split()[1:]))
+            elif command.startswith("wait "):
+                time.sleep(int(command[5:]))
             else:
                 server.send(fill(command, ids, base))
             time.sleep(2)

@@ -277,7 +277,8 @@ def make_originals(names):
             continue
         jars = suite_jars.download(manifest(name), os.path.join(ROOT, "test-mods-ci", "original-" + name))
         try:
-            original_world.build(spec, os.path.join(ORIGINALS, spec), [path for line, path in jars if line != "."])
+            for one in [spec] + original_world.plan_of(spec).get("also", []):
+                original_world.build(one, os.path.join(ORIGINALS, one), [path for line, path in jars if line != "."])
         except original_world.Unavailable as e:
             return no_server(e)
         except (Exception, SystemExit) as e:
