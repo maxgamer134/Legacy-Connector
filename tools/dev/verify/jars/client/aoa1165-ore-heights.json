@@ -1,0 +1,5 @@
+{"suite": "aoa1165-ore-heights",
+ "jars": [
+  {"line": ["1.16.5", "AoA3-1.16.5"], "file": "AoA3-1.16.5-3.6.11.jar", "project": "9qn2AQBc", "version": "VCCCalGp", "size": 137118802, "sha1": "dc8ebeb449ae8428304a616a3727276ad94a80c9", "sha512": "3e701fa076d83ee8449956bfebdf5f010789a883798e95c19fc64784d58f520236ba441568910b00eb5aa7dee049c4582ad20cdc18ad3412725938f871b3162c", "url": "https://cdn.modrinth.com/data/9qn2AQBc/versions/VCCCalGp/AoA3-1.16.5-3.6.11.jar"}
+ ],
+ "missing": []}
