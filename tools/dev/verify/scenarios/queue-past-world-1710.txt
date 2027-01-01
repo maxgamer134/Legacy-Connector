@@ -1,0 +1,52 @@
+# A mod that keeps the cables of a world in a queue of its own (MineFactory Reloaded 2.8.1, for the next server tick) asks the old world for a block when the next one opens.
+# The server of the old world has ended and nobody answers: the new world never finished its first tick. The old game read the block without waiting.
+# judge: -laid and -reopened show the same cables.
+mods: 1.7.10 MineFactoryReloaded-[1.7.10]2.8.1
+mods: 1.7.10 CoFHCore-[1.7.10]3.1.4
+world: minecraft:flat
+failures: all
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set 6000
+cmd /gamerule doWeatherCycle false
+cmd /fill 56 148 -14 92 148 -2 minecraft:stone
+cmd /tp @s 63 151 -12.5 0 35
+wait 40
+js lcT=Java.type;lcBR=lcT('net.minecraft.core.registries.BuiltInRegistries');lcBP=lcT('net.minecraft.core.BlockPos');lcSK=lcT('net.minecraft.world.item.ItemStack');lcCap=lcT('net.neoforged.neoforge.capabilities.Capabilities');lcFS=lcT('net.neoforged.neoforge.fluids.FluidStack');lcFA=lcT('net.neoforged.neoforge.fluids.capability.IFluidHandler$FluidAction');lcHit=lcT('net.minecraft.world.phys.BlockHitResult');lcV=lcT('net.minecraft.world.phys.Vec3');lcDir=lcT('net.minecraft.core.Direction');lcHand=lcT('net.minecraft.world.InteractionHand');lcAt={};lcPow=[];lcSnd=[];lcChat=[];lcFind=function(reg,name){for(var x of reg){var s=reg===lcBR.BLOCK?String(x.getName().getString()):String(new lcSK(x).getHoverName().getString());if(s==name&&String(x).indexOf('minecraft:')!=0)return x;}throw 'no '+name;};lcItem=function(n,c){var it;if(String(n).indexOf(':')>0)it=lcBR.ITEM.get(lcT('net.minecraft.resources.ResourceLocation').parse(n));else it=lcFind(lcBR.ITEM,n);var s=new lcSK(it);s.setCount(c||1);return s;};lcUseOn=function(p,l,stack,pos){p.setItemInHand(lcHand.MAIN_HAND,stack);return String(p.gameMode.useItemOn(p,l,p.getMainHandItem(),lcHand.MAIN_HAND,new lcHit(new lcV(pos.getX()+0.5,pos.getY()+1,pos.getZ()+0.5),lcDir.UP,pos,false)));};lcPlace=function(p,l,key,name,x,z){var under=new lcBP(x,148,z),at=new lcBP(x,149,z);p.teleportTo(x+0.5,149,z-1.5);p.setYRot(0);var res=lcUseOn(p,l,lcItem(name,1),under);lcAt[key]=at;var got=String(l.getBlockState(at).getBlock().getName().getString());return key+':'+got;};lcFill=function(l,key,fl,mb){var h=l.getCapability(lcCap.FluidHandler.BLOCK,lcAt[key],null);if(h==null)return -1;var f=lcBR.FLUID.get(lcT('net.minecraft.resources.ResourceLocation').parse(fl));return h.fill(new lcFS(f,mb),lcFA.EXECUTE);};lcTanks=function(l,key){var h=l.getCapability(lcCap.FluidHandler.BLOCK,lcAt[key],null);if(h==null)return 'nocap';var o=[];for(var i=0;i<h.getTanks();i++){var s=h.getFluidInTank(i);o.push(s.isEmpty()?'empty':String(lcBR.FLUID.getKey(s.getFluid()))+'='+s.getAmount());}return o.join(',');};lcIn=function(l,key,stack){var h=l.getCapability(lcCap.ItemHandler.BLOCK,lcAt[key],null);if(h==null)return 'nocap';var left=stack;for(var i=0;i<h.getSlots()&&!left.isEmpty();i++)left=h.insertItem(i,left,false);return 'left '+left.getCount();};lcSlots=function(l,key){var h=l.getCapability(lcCap.ItemHandler.BLOCK,lcAt[key],null);if(h==null)return 'nocap';var o=[];for(var i=0;i<h.getSlots();i++){var s=h.getStackInSlot(i);if(!s.isEmpty())o.push(i+':'+String(lcBR.ITEM.getKey(s.getItem()))+'x'+s.getCount());}return o.join(' ')||'empty';};lcDrops=function(l,x,z){var o=[];for(var e of l.getEntities(null,new (lcT('net.minecraft.world.phys.AABB'))(x-5,140,z-5,x+6,160,z+6))){var s=String(e.getType());if(s.indexOf('item')>=0)o.push(String(e.getItem().getHoverName().getString())+'x'+e.getItem().getCount());}return o.join(';')||'nothing';};lcT('net.neoforged.neoforge.common.NeoForge').EVENT_BUS.addListener(lcT('net.neoforged.bus.api.EventPriority').NORMAL,false,lcT('net.neoforged.neoforge.event.tick.ServerTickEvent$Post').class,new (lcT('java.util.function.Consumer'))({accept:function(ev){for(var i=0;i<lcPow.length;i++){var e=server.overworld().getCapability(lcCap.EnergyStorage.BLOCK,lcAt[lcPow[i]],null);if(e!=null)e.receiveEnergy(100000,false);}}}));lcT('net.neoforged.neoforge.common.NeoForge').EVENT_BUS.addListener(lcT('net.neoforged.bus.api.EventPriority').NORMAL,false,lcT('net.neoforged.neoforge.client.event.sound.PlaySoundEvent').class,new (lcT('java.util.function.Consumer'))({accept:function(ev){var n=String(ev.getName());if(/record|disc|jukebox/i.test(n))lcSnd.push(n);}}));lcT('net.neoforged.neoforge.common.NeoForge').EVENT_BUS.addListener(lcT('net.neoforged.bus.api.EventPriority').NORMAL,false,lcT('net.neoforged.neoforge.client.event.ClientChatReceivedEvent').class,new (lcT('java.util.function.Consumer'))({accept:function(ev){lcChat.push(String(ev.getMessage().getString()));}}));'ready'
+js lcW=lcT('legacyconnector.v1_7_10.net.minecraft.world.World');lcField=function(o,n){var k=o.getClass();while(k!=null){try{var f=k.getDeclaredField(n);f.setAccessible(true);return f.get(o);}catch(e){k=k.getSuperclass();}}throw 'no '+n;};lcFD=Java.from(lcT('legacyconnector.v1_7_10.net.minecraftforge.common.util.ForgeDirection').VALID_DIRECTIONS);'ready'
+js lcGrid=function(){for(var x=84;x<89;x++)for(var z=-12;z<-7;z++){(function(x,z){server.executeBlocking(function(){var p=server.getPlayerList().getPlayers().get(0);p.teleportTo(86.5,152,-14.5);lcUseOn(p,p.serverLevel(),lcItem('RedNet Energy Cable',1),new lcBP(x,148,z));});})(x,z);lcT('java.lang.Thread').sleep(150);}return 'laid';}; 'ready'
+js lcSides=function(){var a=lcW.mcc$wrap(server.overworld()),b=lcW.mcc$wrap(mc.level),A=lcT('java.util.Arrays'),same=0,n=[0,0],bad=[];for(var x=84;x<89;x++)for(var z=-12;z<-7;z++){var s=a.getTileEntity(x,149,z),c=b.getTileEntity(x,149,z);if(s==null||c==null){bad.push(x+','+z+' none');continue;}var S=A.toString(lcField(s,'sideMode')),C=A.toString(lcField(c,'sideMode'));if(S==C)same++;else bad.push(x+','+z+' '+S+' '+C);lcFD.forEach(function(d){if(s.isInterfacing(d))n[0]++;if(c.isInterfacing(d))n[1]++;});}var r='GRID same '+same+' sides '+n[0]+' '+n[1]+' '+bad.slice(0,4).join(' ; ');log.info('[REP] '+r);return r;}; 'ready'
+expect ^CABLE :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();var items=['RedNet Cable','RedNet Energy Cable','Plastic Pipe'];var o=[];for(var k=0;k<3;k++){for(var i=0;i<6;i++){var under=new lcBP(60+i,148,-9+k*2);p.teleportTo(60.5+i,150,-11.5);lcUseOn(p,l,lcItem(items[k],1),under);}o.push(String(l.getBlockState(new lcBP(62,149,-9+k*2)).getBlock().getName().getString()));}r='CABLE '+o.join(',');}catch(e){r='error: '+e+' '+(e.stack||'');}});log.info('[REP] '+r);return r;})()
+expect ^laid$ :: lcGrid()
+cmd /tp @s 86.5 152 -13.5 0 50
+wait 60
+expect ^GRID same 25 sides 80 80 ?$ :: lcSides()
+shot laid
+js lcOld=server.overworld(); lcOldWorld=lcW.mcc$wrap(lcOld); 'the world that is left'
+js lcWatch=function(){new (lcT('java.lang.Thread'))(new (lcT('java.lang.Runnable'))({run:function(){lcT('java.lang.Thread').sleep(25000);lcT('java.lang.Thread').getAllStackTraces().forEach(function(t,e){if(String(t.getName())!='Server thread')return;log.info('[REP] SERVER '+t.getState());var a=Java.from(e);for(var i=0;i<a.length&&i<60;i++){var f=String(a[i]);log.info('[REP] FRAME '+f.substring(f.lastIndexOf('/')+1));}});}})).start();return 'watches the server thread while the world opens again';}; lcWatch()
+reload
+wait 60
+js lcAsk=function(f){var r='none',t=lcT('java.lang.System').nanoTime();server.executeBlocking(function(){try{r=String(f());}catch(e){r='error '+e;}});r='OLD '+r+' in '+Math.round((lcT('java.lang.System').nanoTime()-t)/1000000)+' ms';log.info('[REP] '+r);return r;}; 'ready'
+expect ^another world$ :: lcOld===server.overworld()?'the same world':'another world'
+expect ^OLD Air in [0-9]{1,3} ms$ :: lcAsk(function(){return lcOld.getBlockState(new lcBP(4000,70,4000)).getBlock().getName().getString();})
+expect ^OLD true in [0-9]{1,3} ms$ :: lcAsk(function(){return lcOldWorld.isAirBlock(-4000,70,4000);})
+# each way a mod asks or writes, with the world of 1.7.10, of 1.12.2 and the level itself (newer mods), at the place of a cable that stands in the new world
+js lcOld12=lcT('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122').wrap(lcOld); lcP12=lcT('legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos'); lcCable=new lcBP(86,149,-10); 'ready'
+expect ^OLD read [nos]+e [nos]+e none in [0-9]{1,3} ms$ :: lcAsk(function(){return 'read '+[lcOldWorld.getTileEntity(86,149,-10),lcOld12.getTileEntity(new lcP12(86,149,-10)),lcOld.getBlockEntity(lcCable)].map(function(b){return b==null?'none':'one';}).join(' ');})
+expect ^OLD biomes [^ ]+ [^ ]+ [^ ]+ in [0-9]{1,3} ms$ :: lcAsk(function(){return 'biomes '+[lcOldWorld.getBiomeGenForCoords(4000,4000),lcOld12.getBiome(new lcP12(4000,70,4000)),lcOld.getBiome(new lcBP(4000,70,4000))].map(function(b){return b==null?'none':'one';}).join(' ');})
+expect ^OLD light [0-9 -]+ in [0-9]{1,3} ms$ :: lcAsk(function(){return 'light '+[lcOldWorld.getBlockLightValue(4000,70,4000),lcOldWorld.getHeightValue(4000,4000),lcOld12.getLight(new lcP12(4000,70,4000)),lcOld12.getHeight(4000,4000),lcOld.getMaxLocalRawBrightness(new lcBP(4000,70,4000))].join(' ');})
+expect ^OLD chunks .* in [0-9]{1,3} ms$ :: lcAsk(function(){return 'chunks '+(lcOldWorld.getChunkFromChunkCoords(250,250)!=null)+' '+(lcOld12.getChunk(250,250)!=null)+' '+lcOldWorld.blockExists(4000,70,4000);})
+expect ^OLD wrote in [0-9]{1,3} ms$ :: lcAsk(function(){var S=lcT('legacyconnector.v1_7_10.net.minecraft.init.Blocks').stone,S12=lcT('legacyconnector.v1_12_2.net.minecraft.init.Blocks').STONE.getDefaultState(),M=lcT('net.minecraft.world.level.block.Blocks').STONE.defaultBlockState();lcOldWorld.setBlock(86,149,-10,S,0,3);lcOld12.setBlockState(new lcP12(86,150,-10),S12,3);lcOld.setBlock(new lcBP(86,151,-10),M,3);lcOldWorld.removeTileEntity(85,149,-10);lcOldWorld.setBlockToAir(85,149,-10);return 'wrote';})
+wait 20
+expect ^NEW RedNet Energy Cable, Air, Air, RedNet Energy Cable$ :: (function(){var l=server.overworld();return 'NEW '+[[86,149],[86,150],[86,151],[85,149]].map(function(q){return String(l.getBlockState(new lcBP(q[0],q[1],-10)).getBlock().getName().getString());}).join(', ');})()
+cmd /tp @s 86.5 152 -13.5 0 50
+wait 60
+expect ^GRID same 25 sides 80 80 ?$ :: lcSides()
+shot reopened
+reload
+wait 60
+cmd /tp @s 86.5 152 -13.5 0 50
+wait 60
+expect ^GRID same 25 sides 80 80 ?$ :: lcSides()
+logabsent stops ticking|Exception ticking
