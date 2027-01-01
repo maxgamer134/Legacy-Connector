@@ -53,6 +53,11 @@ public final class PlayerListeners1165 {
         return o instanceof ServerPlayer p ? p.containerListener : (ContainerListener) o;
     }
 
+    /** For a menu's own super call ({@code mc-calls.tsv}), whose argument is typed as a listener. */
+    public static ContainerListener listenerOf(ContainerListener listener) {
+        return asListener((Object) listener);
+    }
+
     /** {@code menu.addSlotListener(player)} was how a menu came to be sent to the player: 1.21.1 adds its listener and its synchronizer together. */
     public static void addSlotListener(AbstractContainerMenu menu, ContainerListener listener) {
         ServerPlayer p = player(listener);

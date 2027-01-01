@@ -64,6 +64,11 @@ final class Random1182Pass {
             // RandomSource now; the handler does not receive the call's arguments, so only the selector changes
             org.objectweb.asm.tree.AnnotationNode at = annotation(m, INJECT);
             if (at != null) n += randomInAtTargets(at, h);
+            // the other injectors whose handler takes no Random (an argument or a result changed at random.nextInt(n)): only the selector, as well
+            if (!m.desc.contains(RANDOM)) for (String other : OTHER_INJECTORS) {
+                org.objectweb.asm.tree.AnnotationNode a = annotation(m, other);
+                if (a != null) n += randomInAtTargets(a, h);
+            }
         }
         for (MethodNode m : node.methods) {
             // a @Redirect of a Minecraft call that took a Random (BakedModel.getQuads): the handler gets the call's values and then the target's
@@ -95,6 +100,9 @@ final class Random1182Pass {
         return n;
     }
 
+    private static final List<String> OTHER_INJECTORS = List.of("Lorg/spongepowered/asm/mixin/injection/ModifyArg;",
+            "Lorg/spongepowered/asm/mixin/injection/ModifyArgs;", "Lorg/spongepowered/asm/mixin/injection/ModifyVariable;",
+            "Lcom/llamalad7/mixinextras/injector/ModifyExpressionValue;");
     private static final String REDIRECT = "Lorg/spongepowered/asm/mixin/injection/Redirect;";
     private static final String SHADOW = "Lorg/spongepowered/asm/mixin/Shadow;";
 
@@ -178,7 +186,8 @@ final class Random1182Pass {
                     if (!"target".equals(a.values.get(k)) || !(a.values.get(k + 1) instanceof String t) || !t.contains(RANDOM)) continue;
                     int semi = t.indexOf(';');
                     String owner = t.startsWith("L") && semi > 0 ? t.substring(1, semi) : null;
-                    if (owner == null || !h.isMinecraft(owner)) continue;
+                    // the Random's own call too (the chicken's random.nextFloat()): the target's method draws from a RandomSource
+                    if (owner == null || !t.startsWith(RANDOM) && !h.isMinecraft(owner)) continue;
                     a.values.set(k + 1, t.replace(RANDOM, SOURCE));
                     n++;
                 }

@@ -8,7 +8,7 @@ import org.objectweb.asm.tree.AbstractInsnNode;
 import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.MethodInsnNode;
 
-/** The HUD draws the chat in one place, the one {@link GuiChatCancelledLegacy1182Mixin} leaves out for a cancelled chat. */
+/** The HUD draws the chat in one place, the one {@link GuiChatEvents1182Mixin} leaves out for a cancelled chat. */
 class GuiChatCancelledTargetTest {
     @Test
     void theChatIsDrawnInOnePlace() throws Exception {

@@ -4771,6 +4771,12 @@ class Mc1201MigrationTest implements Opcodes {
         make.instructions.add(new InsnNode(ARETURN));
         make.maxStack = 7;
         make.maxLocals = 0;
+        // mods register a type under new ResourceLocation(type.toString()): it was the type's name
+        MethodNode name = method(node, ACC_PUBLIC | Opcodes.ACC_STATIC, "name", "(L" + type + ";)Ljava/lang/String;");
+        name.instructions.add(new org.objectweb.asm.tree.VarInsnNode(Opcodes.ALOAD, 0));
+        name.instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, type, "toString", "()Ljava/lang/String;", false));
+        name.instructions.add(new InsnNode(ARETURN));
+        name.maxStack = name.maxLocals = 1;
         MethodNode init = method(node, ACC_PUBLIC, "<init>", "(Ljava/util/function/Predicate;)V");
         init.instructions.add(new org.objectweb.asm.tree.VarInsnNode(Opcodes.ALOAD, 0));
         init.instructions.add(new InsnNode(ACONST_NULL));
@@ -4788,13 +4794,14 @@ class Mc1201MigrationTest implements Opcodes {
         assertTrue(node.interfaces.contains("org/kylebeep/legacyconnector/v1_18_2/migrate/LegacyPoiPredicate"), node.interfaces.toString());
         assertNotNull(find(pred, villagers, "predicateDefault"));
         assertNotNull(find(make, villagers, "newPoiType"));
+        assertNotNull(find(name, "org/kylebeep/legacyconnector/v1_18_2/migrate/Members1182", "poiName"), "the type's toString()");
         // the subclass's own super call: the record's constructor, then the predicate it passed is kept against the new object
         MethodInsnNode sup = find(init, type, "<init>");
         assertNotNull(sup);
         assertEquals("(Ljava/util/Set;II)V", sup.desc);
-        MethodInsnNode keep = find(init, villagers, "keepPredicate");
+        MethodInsnNode keep = find(init, villagers, "keepNamed");
         assertNotNull(keep, "post hook after the super call");
-        assertEquals("(Ljava/lang/Object;Ljava/lang/Object;)V", keep.desc);
+        assertEquals("(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)V", keep.desc);
         assertTrue(init.instructions.indexOf(keep) > init.instructions.indexOf(sup));
         try {
             new org.objectweb.asm.tree.analysis.Analyzer<>(new org.objectweb.asm.tree.analysis.BasicVerifier()).analyze(node.name, init);

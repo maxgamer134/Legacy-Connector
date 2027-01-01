@@ -44,6 +44,95 @@ class PackResources1192Test {
         }
     }
 
+    abstract static class Trees extends LegacyAbstractPackResources1192 implements PackResources1192.Listing1182 {
+        Trees() {
+            super(new java.io.File("dummy"));
+        }
+
+        public InputStream open(PackType type, ResourceLocation id) throws FileNotFoundException {
+            if (!id.equals(A)) throw new FileNotFoundException(id.toString());
+            return new ByteArrayInputStream("tree".getBytes(StandardCharsets.UTF_8));
+        }
+
+        @Override
+        protected InputStream getResource(String path) throws FileNotFoundException {
+            throw new FileNotFoundException(path);
+        }
+
+        @Override
+        protected boolean hasResource(String path) {
+            return false;
+        }
+
+        @Override
+        public Collection<ResourceLocation> getResources(PackType type, String namespace, String path, Predicate<ResourceLocation> filter) {
+            return List.of();
+        }
+
+        @Override
+        public Collection<ResourceLocation> getResources(PackType type, String namespace, String path, int maxDepth, Predicate<String> filter) {
+            return maxDepth == 3 ? List.of(A) : List.of();
+        }
+
+        @Override
+        public java.util.Set<String> getNamespaces(PackType type) {
+            return java.util.Set.of("m");
+        }
+
+        @Override
+        public void close() {}
+    }
+
+    /** The pack as the loader leaves it: its old {@code getResource}, which answers a stream, beside the game's, which answers a supplier. */
+    private static Trees trees() {
+        var type = org.objectweb.asm.Type.getInternalName(Trees.class);
+        var open = "(Lnet/minecraft/server/packs/PackType;Lnet/minecraft/resources/ResourceLocation;)Ljava/io/InputStream;";
+        var w = new org.objectweb.asm.ClassWriter(org.objectweb.asm.ClassWriter.COMPUTE_MAXS);
+        w.visit(org.objectweb.asm.Opcodes.V21, org.objectweb.asm.Opcodes.ACC_SUPER, type + "Loaded", null, type,
+                new String[] {org.objectweb.asm.Type.getInternalName(PackResources1192.Open.class)});
+        var init = w.visitMethod(0, "<init>", "()V", null, null);
+        init.visitVarInsn(org.objectweb.asm.Opcodes.ALOAD, 0);
+        init.visitMethodInsn(org.objectweb.asm.Opcodes.INVOKESPECIAL, type, "<init>", "()V", false);
+        init.visitInsn(org.objectweb.asm.Opcodes.RETURN);
+        init.visitMaxs(0, 0);
+        var get = w.visitMethod(org.objectweb.asm.Opcodes.ACC_PUBLIC, "getResource", open, null, null);
+        for (int i = 0; i < 3; i++) get.visitVarInsn(org.objectweb.asm.Opcodes.ALOAD, i);
+        get.visitMethodInsn(org.objectweb.asm.Opcodes.INVOKEVIRTUAL, type, "open", open, false);
+        get.visitInsn(org.objectweb.asm.Opcodes.ARETURN);
+        get.visitMaxs(0, 0);
+        try {
+            var made = java.lang.invoke.MethodHandles.lookup().defineClass(w.toByteArray()).getDeclaredConstructor();
+            made.setAccessible(true);
+            return (Trees) made.newInstance();
+        } catch (ReflectiveOperationException e) {
+            throw new AssertionError(e);
+        }
+    }
+
+    /**
+     * A mod's pack of its own file kind: it is asked with no pack type and opens the files itself, while the game's base class, whose {@code hasResource}
+     * it leaves alone, knows none of them (a tree pack).
+     */
+    @Test
+    void aModsPackOpensItsFilesItselfWithoutAPackType() throws java.io.IOException {
+        var trees = trees();
+        try (InputStream in = PackResources1192.getResource(trees, null, A)) {
+            assertEquals("tree", new String(in.readAllBytes(), StandardCharsets.UTF_8));
+        }
+        assertEquals(List.of(A), List.copyOf(org.kylebeep.legacyconnector.v1_18_2.migrate.PackListing1182.getResources(trees, null, "m", "trees", 3, name -> true)),
+                "its own listing, with the depth it was asked for");
+        org.junit.jupiter.api.Assertions.assertThrows(FileNotFoundException.class,
+                () -> PackResources1192.getResource(trees, null, ResourceLocation.fromNamespaceAndPath("m", "none")));
+        // its super.getResource(type, id), marked by the loader, is not answered by the method that makes it
+        String key = "getResource" + java.lang.invoke.MethodType.methodType(InputStream.class, PackType.class, ResourceLocation.class).toMethodDescriptorString();
+        org.kylebeep.legacyconnector.v1_20_1.migrate.SuperCalls.enter(trees, key, trees.getClass().getName().replace('.', '/'));
+        try {
+            org.junit.jupiter.api.Assertions.assertThrows(FileNotFoundException.class, () -> PackResources1192.getResource(trees, PackType.SERVER_DATA, A));
+        } finally {
+            org.kylebeep.legacyconnector.v1_20_1.migrate.SuperCalls.exit();
+        }
+    }
+
     /**
      * A pack that matches by prefix and keeps a recipe under 1.18.2's {@code recipes/} (Selene's generated packs): 1.21.1 asks for {@code recipe}, the pack
      * is asked for {@code recipes}, and the recipe comes back as {@code recipe/a.json}, not as the id {@code /a} of a cut-off {@code recipes/a.json}.

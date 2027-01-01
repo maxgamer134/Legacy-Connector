@@ -12,6 +12,6 @@ import org.spongepowered.asm.mixin.injection.At;
 public abstract class ItemStackStateSpeed1165Mixin {
     @ModifyReturnValue(method = "getDestroySpeed", at = @At("RETURN"), require = 0)
     private float legacyconnector$byState(float speed, BlockState state) {
-        return Harvest1165.answersByState(state.getBlock()) ? Harvest1165.stateSpeed((ItemStack) (Object) this, state, speed) : speed;
+        return Harvest1165.beyondTags(state.getBlock()) ? Harvest1165.stateSpeed((ItemStack) (Object) this, state, speed) : speed;
     }
 }

@@ -965,4 +965,11 @@ class Stage1182ChainTest {
         assertEquals("org/kylebeep/legacyconnector/v1_18_2/world/structure/StructureSpawnListGatherEvent1182",
                 Forge1201Transformer.forgeClasses("1.18.2").get("net/minecraftforge/event/world/StructureSpawnListGatherEvent"));
     }
+
+    /** Forge 28 to 40 posted it after {@code TextureStitchEvent.Post}: a mod keeps the sprites it gets there and builds its models of them. */
+    @Test
+    void theModelBakeEventComesAfterTheAtlasesInEveryOldVersion() {
+        for (String v : new String[] {"1.14.4", "1.15.2", "1.16.5", "1.17.1", "1.18.2"})
+            assertEquals("net/minecraftforge/client/event/ModelEvent$BakingCompleted", Forge1201Transformer.forgeClasses(v).get("net/minecraftforge/client/event/ModelBakeEvent"), v);
+    }
 }

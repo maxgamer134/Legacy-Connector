@@ -803,4 +803,22 @@ class Forge1201ApiTest {
             assertFalse(ForgeApiRewrites1201.markCancelable(node), "only once");
         }
     }
+
+    /** Forge's other way to say it: {@code isCancelable()} overridden, without the annotation. */
+    @Test
+    void anEventThatSaysByAMethodThatItIsCancelableIsMarked() {
+        for (int answer : new int[] { Opcodes.ICONST_1, Opcodes.ICONST_0 }) {
+            org.objectweb.asm.tree.ClassNode node = new org.objectweb.asm.tree.ClassNode();
+            node.name = "lib/api/SpellEvent";
+            node.superName = "net/neoforged/bus/api/Event";
+            var m = new org.objectweb.asm.tree.MethodNode(Opcodes.ACC_PUBLIC, "isCancelable", "()Z", null, null);
+            m.visitLabel(new org.objectweb.asm.Label());
+            m.visitInsn(answer);
+            m.visitInsn(Opcodes.IRETURN);
+            node.methods.add(m);
+            boolean yes = answer == Opcodes.ICONST_1;
+            assertEquals(yes, ForgeApiRewrites1201.markCancelable(node));
+            assertEquals(yes ? List.of("net/neoforged/bus/api/ICancellableEvent") : List.of(), node.interfaces);
+        }
+    }
 }

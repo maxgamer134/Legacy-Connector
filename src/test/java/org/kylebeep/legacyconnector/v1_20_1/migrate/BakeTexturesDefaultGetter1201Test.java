@@ -75,4 +75,27 @@ class BakeTexturesDefaultGetter1201Test {
         BakeTextures.during(event, () -> BakeTextures.atlasSprite(atlasId, null, n -> null));
         assertSame(net.minecraft.client.renderer.texture.MissingTextureAtlasSprite.getLocation(), asked.get().texture());
     }
+
+    /** A mod looks its sprites up in {@code TextureStitchEvent.Pre}: on the first load there were none and it got null. */
+    @Test
+    void anAtlasThatWasNotStitchedYetAnswersNull() throws Exception {
+        org.kylebeep.legacyconnector.GameForTests.boot();
+        var atlas = org.kylebeep.legacyconnector.Allocated.of(net.minecraft.client.renderer.texture.TextureAtlas.class);
+        org.kylebeep.legacyconnector.Allocated.set(atlas, net.minecraft.client.renderer.texture.TextureAtlas.class, "texturesByName", java.util.Map.of());
+        assertNull(BakeTextures.atlasSprite(atlas, net.minecraft.resources.ResourceLocation.withDefaultNamespace("block/beacon")));
+    }
+
+    /** Up to 1.18.2 the event comes when the atlases are installed: a handler bakes with the event's bakery and the installed sprites. */
+    @Test
+    void afterTheUploadOnlyTheBakeryIsTheBakes() throws Exception {
+        var bakery = org.kylebeep.legacyconnector.Allocated.of(net.minecraft.client.resources.model.ModelBakery.class);
+        var event = new ModelEvent.BakingCompleted(null, new HashMap<>(), bakery);
+        AtomicReference<Object> seen = new AtomicReference<>();
+        BakeTextures.during(event, () -> {
+            seen.set(BakeTextures.bakery());
+            assertNull(BakeTextures.current());
+        });
+        assertSame(bakery, seen.get());
+        assertNull(BakeTextures.bakery());
+    }
 }

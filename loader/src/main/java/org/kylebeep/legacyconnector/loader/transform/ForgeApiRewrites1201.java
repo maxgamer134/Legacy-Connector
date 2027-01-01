@@ -338,11 +338,10 @@ public final class ForgeApiRewrites1201 {
 
     /**
      * A mod event annotated {@code @Cancelable} (Forge) gets NeoForge's {@code ICancellableEvent}: the bus then honours {@code setCanceled}, which Forge's Event
-     * had itself. Subclasses inherit the interface.
+     * had itself. So does one that says it by overriding Forge's {@code isCancelable()}, unless that only answers no. Subclasses inherit the interface.
      */
     static boolean markCancelable(ClassNode node) {
-        if (node.invisibleAnnotations == null && node.visibleAnnotations == null) return false;
-        boolean annotated = false;
+        boolean annotated = saysCancelable(node);
         for (var list : java.util.List.of(node.visibleAnnotations == null ? java.util.List.<org.objectweb.asm.tree.AnnotationNode>of() : node.visibleAnnotations,
                 node.invisibleAnnotations == null ? java.util.List.<org.objectweb.asm.tree.AnnotationNode>of() : node.invisibleAnnotations)) {
             // the pass runs after the remap: the annotation carries the event bus package's new name by then
@@ -351,6 +350,16 @@ public final class ForgeApiRewrites1201 {
         if (!annotated || node.interfaces.contains(CANCELLABLE_EVENT)) return false;
         node.interfaces.add(CANCELLABLE_EVENT);
         return true;
+    }
+
+    private static boolean saysCancelable(ClassNode node) {
+        for (MethodNode m : node.methods) {
+            if (!m.name.equals("isCancelable") || !m.desc.equals("()Z") || (m.access & (Opcodes.ACC_STATIC | Opcodes.ACC_ABSTRACT)) != 0) continue;
+            AbstractInsnNode first = m.instructions.getFirst();
+            while (first != null && first.getOpcode() < 0) first = first.getNext();
+            return first != null && first.getOpcode() != Opcodes.ICONST_0;
+        }
+        return false;
     }
 
     /** Forge Event methods a mod interface can ask its event classes for: name, descriptor, helper of ForgeApi1201 (receiver as Object). */

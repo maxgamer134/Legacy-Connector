@@ -142,8 +142,8 @@ net/minecraft/world/entity/npc/VillagerProfession	<init>	(Ljava/lang/String;Lnet
 # a point type subclass's super(...) call (the record is no longer final, see the access transformer): the canonical constructor; the name is the
 # registry entry's. The predicate the five-argument call passes is kept against the new object after the call (post hook), as a type made with the
 # constructor keeps its own (Villagers1182.newPoiType); a subclass's own getPredicate override is asked first (mc-bridges.tsv)
-net/minecraft/world/entity/ai/village/poi/PoiType	<init>	(Ljava/lang/String;Ljava/util/Set;II)V@special	=args	1,2,3	(Ljava/util/Set;II)V
-net/minecraft/world/entity/ai/village/poi/PoiType	<init>	(Ljava/lang/String;Ljava/util/Set;ILjava/util/function/Predicate;I)V@special	=args	1,2,4;org/kylebeep/legacyconnector/v1_18_2/migrate/Villagers1182.keepPredicate@3	(Ljava/util/Set;II)V
+net/minecraft/world/entity/ai/village/poi/PoiType	<init>	(Ljava/lang/String;Ljava/util/Set;II)V@special	=args	1,2,3;org/kylebeep/legacyconnector/v1_18_2/migrate/Villagers1182.keepName@0	(Ljava/util/Set;II)V
+net/minecraft/world/entity/ai/village/poi/PoiType	<init>	(Ljava/lang/String;Ljava/util/Set;ILjava/util/function/Predicate;I)V@special	=args	1,2,4;org/kylebeep/legacyconnector/v1_18_2/migrate/Villagers1182.keepNamed@0+3	(Ljava/util/Set;II)V
 # 1.16-1.18's profession.getJobPoiType(): the first type its job site predicate holds; as a super call inside an override, the record's own predicate's
 net/minecraft/world/entity/npc/VillagerProfession	getJobPoiType	()Lnet/minecraft/world/entity/ai/village/poi/PoiType;	org/kylebeep/legacyconnector/v1_18_2/migrate/Villagers1182	jobPoiType	-
 net/minecraft/world/entity/npc/VillagerProfession	getJobPoiType	()Lnet/minecraft/world/entity/ai/village/poi/PoiType;@special	org/kylebeep/legacyconnector/v1_18_2/migrate/Villagers1182	jobPoiTypeDefault	-
@@ -598,6 +598,8 @@ net/minecraft/world/entity/decoration/Painting	$set$motive	(Lnet/minecraft/world
 net/minecraft/world/entity/decoration/Painting	<init>	(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/Direction;)V	org/kylebeep/legacyconnector/v1_18_2/migrate/Members1182	newPainting	(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/Direction;)Lnet/minecraft/world/entity/decoration/Painting;
 # point of interest types (a record since 1.19: no name, states and predicate under other names, lookups by key)
 net/minecraft/world/entity/ai/village/poi/PoiType	getName	()Ljava/lang/String;	org/kylebeep/legacyconnector/v1_18_2/migrate/Members1182	poiName	(Lnet/minecraft/world/entity/ai/village/poi/PoiType;)Ljava/lang/String;
+# the type's toString() was its name too, and mods register their types by it
+net/minecraft/world/entity/ai/village/poi/PoiType	toString	()Ljava/lang/String;@virtual	org/kylebeep/legacyconnector/v1_18_2/migrate/Members1182	poiName	(Lnet/minecraft/world/entity/ai/village/poi/PoiType;)Ljava/lang/String;
 net/minecraft/world/entity/ai/village/poi/PoiType	getPredicate	()Ljava/util/function/Predicate;	org/kylebeep/legacyconnector/v1_18_2/migrate/Villagers1182	predicate	-
 net/minecraft/world/entity/ai/village/poi/PoiType	getPredicate	()Ljava/util/function/Predicate;@special	org/kylebeep/legacyconnector/v1_18_2/migrate/Villagers1182	predicateDefault	-
 # advancements (1.20.2: children live in the advancement tree's nodes, requirements are their own type)

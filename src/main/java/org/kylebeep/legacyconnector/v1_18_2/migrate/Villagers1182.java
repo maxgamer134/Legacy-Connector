@@ -34,17 +34,38 @@ public final class Villagers1182 {
      */
     private static final java.util.Map<PoiType, java.util.function.Predicate<PoiType>> PREDICATES = new com.google.common.collect.MapMaker().weakKeys().makeMap();
 
-    /** {@code new PoiType(name, states, maxTickets, validRange)}: the name comes from the registry entry since 1.19; the type takes only itself. */
+    /** {@code new PoiType(name, states, maxTickets, validRange)}: the record has no name since 1.19, so it is kept beside it; the type takes only itself. */
     @SuppressWarnings({"unchecked", "rawtypes"})
     public static PoiType newPoiType(String name, Set states, int maxTickets, int validRange) {
-        return new PoiType(states, maxTickets, validRange);
+        PoiType type = new PoiType(states, maxTickets, validRange);
+        keepName(type, name);
+        return type;
+    }
+
+    /** The names mods gave their types: {@code getName()} and {@code toString()} answered it before the type was registered, and mods register by it. */
+    private static final java.util.Map<PoiType, String> NAMES = new com.google.common.collect.MapMaker().weakKeys().makeMap();
+
+    /** After a type is made, also by a subclass's {@code super(name, ...)} call (the loader's post hook). */
+    public static void keepName(Object type, Object name) {
+        if (type instanceof PoiType poi && name instanceof String s) NAMES.put(poi, s);
+    }
+
+    /** {@link #keepName} and {@link #keepPredicate} after one {@code super(name, states, maxTickets, predicate, validRange)} call. */
+    public static void keepNamed(Object type, Object name, Object predicate) {
+        keepName(type, name);
+        keepPredicate(type, predicate);
+    }
+
+    /** The name a mod gave this type, or null. */
+    static String givenName(PoiType type) {
+        return NAMES.get(type);
     }
 
     /** {@code new PoiType(name, states, maxTickets, predicate, validRange)}: the record of the states, tickets and range, its predicate kept beside it. */
     @SuppressWarnings({"unchecked", "rawtypes"})
     public static PoiType newPoiType(String name, Set states, int maxTickets, java.util.function.Predicate predicate, int validRange) {
         PoiType type = new PoiType(states, maxTickets, validRange);
-        if (predicate != null) PREDICATES.put(type, predicate);
+        keepNamed(type, name, predicate);
         return type;
     }
 

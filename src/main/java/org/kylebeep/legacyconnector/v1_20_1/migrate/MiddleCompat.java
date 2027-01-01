@@ -703,13 +703,22 @@ public final class MiddleCompat {
     /** Forge's default {@code canSustainPlant}: what the plant type needs under it. */
     public static boolean defaultCanSustainPlant(BlockState soil, net.minecraft.world.level.BlockGetter level, BlockPos pos, net.minecraft.core.Direction facing,
             legacyconnector.v1_20_1.net.minecraftforge.common.IPlantable plantable) {
+        // the plant itself comes before its type: a seed that is no block says cactus by its state only
+        var plant = plantableOf(plantable).getPlant(level, pos.relative(facing));
         var type = plantableOf(plantable).getPlantType(level, pos.relative(facing));
-        if (type == legacyconnector.v1_20_1.net.minecraftforge.common.PlantType.DESERT) return soil.is(net.minecraft.tags.BlockTags.SAND);
+        if (plant.is(net.minecraft.world.level.block.Blocks.CACTUS)) return soil.is(net.minecraft.world.level.block.Blocks.CACTUS) || soil.is(net.minecraft.tags.BlockTags.SAND);
+        if (plant.is(net.minecraft.world.level.block.Blocks.SUGAR_CANE) && soil.is(net.minecraft.world.level.block.Blocks.SUGAR_CANE)) return true;
+        if (plantable instanceof org.kylebeep.legacyconnector.mixin.BushSoilAccessor bush && bush.legacyconnector$mayPlaceOn(soil, level, pos)) return true;
+        if (type == legacyconnector.v1_20_1.net.minecraftforge.common.PlantType.DESERT) {
+            return soil.is(net.minecraft.tags.BlockTags.SAND) || soil.is(net.minecraft.world.level.block.Blocks.TERRACOTTA)
+                    || soil.getBlock() instanceof net.minecraft.world.level.block.GlazedTerracottaBlock;
+        }
         if (type == legacyconnector.v1_20_1.net.minecraftforge.common.PlantType.NETHER) return soil.is(net.minecraft.world.level.block.Blocks.SOUL_SAND);
         if (type == legacyconnector.v1_20_1.net.minecraftforge.common.PlantType.CROP) return soil.is(net.minecraft.world.level.block.Blocks.FARMLAND);
         if (type == legacyconnector.v1_20_1.net.minecraftforge.common.PlantType.CAVE) return soil.isFaceSturdy(level, pos, net.minecraft.core.Direction.UP);
         if (type == legacyconnector.v1_20_1.net.minecraftforge.common.PlantType.WATER) {
-            return soil.getFluidState().is(net.minecraft.tags.FluidTags.WATER) || soil.getBlock() instanceof net.minecraft.world.level.block.IceBlock;
+            return (soil.is(net.minecraft.world.level.block.Blocks.WATER) || soil.getBlock() instanceof net.minecraft.world.level.block.IceBlock)
+                    && level.getFluidState(pos.relative(facing)).isEmpty();
         }
         if (type == legacyconnector.v1_20_1.net.minecraftforge.common.PlantType.BEACH) {
             boolean sandy = soil.is(net.minecraft.tags.BlockTags.DIRT) || soil.is(net.minecraft.tags.BlockTags.SAND);
@@ -720,7 +729,8 @@ public final class MiddleCompat {
             }
             return sandy && water;
         }
-        return soil.is(net.minecraft.tags.BlockTags.DIRT) || soil.is(net.minecraft.world.level.block.Blocks.FARMLAND);
+        return type == legacyconnector.v1_20_1.net.minecraftforge.common.PlantType.PLAINS
+                && (soil.is(net.minecraft.tags.BlockTags.DIRT) || soil.is(net.minecraft.world.level.block.Blocks.FARMLAND));
     }
 
     /** {@code super.canSustainPlant(...)} of a block whose parent is Minecraft's: the default rules, through mods' hooks on them. */

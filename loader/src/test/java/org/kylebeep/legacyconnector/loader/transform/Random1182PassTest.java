@@ -238,6 +238,35 @@ class Random1182PassTest {
         assertEquals(4, ((VarInsnNode) c.get(3)).var);
     }
 
+    /** A draw of the target's own random: the call is the RandomSource's now, whichever injector names it. */
+    @Test
+    void theRandomsOwnCallIsFoundAsTheRandomSources() {
+        needIndex();
+        for (String kind : List.of("Inject", "Redirect", "ModifyArg")) {
+            ClassNode n = cls("x/ChickenMixin", "java/lang/Object");
+            var mixin = new org.objectweb.asm.tree.AnnotationNode("Lorg/spongepowered/asm/mixin/Mixin;");
+            mixin.values = new ArrayList<>(List.of("value", new ArrayList<>(List.of(org.objectweb.asm.Type.getObjectType("net/minecraft/world/entity/animal/Chicken")))));
+            n.invisibleAnnotations = new ArrayList<>(List.of(mixin));
+            var at = new org.objectweb.asm.tree.AnnotationNode("Lorg/spongepowered/asm/mixin/injection/At;");
+            at.values = new ArrayList<>(List.of("value", "INVOKE", "target", "Ljava/util/Random;nextInt(I)I"));
+            var injector = new org.objectweb.asm.tree.AnnotationNode("Lorg/spongepowered/asm/mixin/injection/" + kind + ";");
+            injector.values = new ArrayList<>(List.of("method", new ArrayList<>(List.of("aiStep")), "at", at));
+            String desc = switch (kind) {
+                case "Inject" -> "(Lorg/spongepowered/asm/mixin/injection/callback/CallbackInfo;)V";
+                case "Redirect" -> "(" + R + "I)I";
+                default -> "(I)I";
+            };
+            MethodNode m = new MethodNode(Opcodes.ACC_PRIVATE, "draw", desc, null, null);
+            m.visibleAnnotations = new ArrayList<>(List.of(injector));
+            if (!kind.equals("Inject")) m.instructions.add(new InsnNode(Opcodes.ICONST_0));
+            m.instructions.add(new InsnNode(kind.equals("Inject") ? Opcodes.RETURN : Opcodes.IRETURN));
+            n.methods.add(m);
+            Random1182Pass.injectHandlers(n, new Mc1201Hierarchy());
+            assertEquals(S + "nextInt(I)I", at.values.get(3), kind);
+            assertEquals(desc.replace(R, S), m.desc, kind);
+        }
+    }
+
     @Test
     void injectHandlerIntoAModClassKeepsItsSignature() {
         ClassNode n = cls("x/OtherModMixin", "java/lang/Object");
