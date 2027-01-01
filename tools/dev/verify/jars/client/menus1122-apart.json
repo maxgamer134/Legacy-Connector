@@ -1,0 +1,6 @@
+{"suite": "menus1122-apart",
+ "jars": [
+  {"line": ["1.12.2", "StorageDrawers-1.12.2-5.3.8"], "file": "StorageDrawers-1.12.2-5.3.8.jar", "project": "curseforge", "version": "2642386", "size": 596220, "sha1": "7a5ad491379a53cd45eced598c2ece3155bffb51", "sha512": "046c3ff4efcceb0fa287738e71f99c6becf76e5df9575edbadc5feb057a6993851dd19d3cc41f8ddbd58afc96fac424d7e6256b2ca153baef74d77e2ec25b451", "url": "https://mediafilez.forgecdn.net/files/2642/386/StorageDrawers-1.12.2-5.3.8.jar"},
+  {"line": ["1.12.2", "Chameleon-1.12"], "file": "Chameleon-1.12.2-4.1.3.jar", "project": "rZrAKGe1", "version": "rwV3yGi9", "size": 94972, "sha1": "77c74d2311db380ba8251617b131f2f7fe5a7b44", "sha512": "50def09ba7c254adc7cbcf21a8d52f3e17beee59003d779a2f3bcde627270474183e9e0d0592f4e314b37922a91ab364e60290bc7a0c4cc7bf6c17cc4e52c0c0", "url": "https://cdn.modrinth.com/data/rZrAKGe1/versions/rwV3yGi9/Chameleon-1.12.2-4.1.3.jar"}
+ ],
+ "missing": []}
