@@ -51,14 +51,14 @@ public abstract class LootEntry {
                     : json.has("entryName") ? json.get("entryName").getAsString() : json.has("name") ? json.get("name").getAsString() : kind;
             switch (kind) {
                 case "item": {
-                    var item = legacyconnector.v1_12_2.net.minecraft.item.Item.getByNameOrId(json.get("name").getAsString());
+                    var item = legacyconnector.v1_12_2.net.minecraft.item.Item.getByNameOrId(legacyconnector.v1_12_2.net.minecraft.util.JsonUtils.getString(json, "name"));
                     legacyconnector.v1_12_2.net.minecraft.world.storage.loot.functions.LootFunction[] functions = json.has("functions")
                             ? context.deserialize(json.get("functions"), legacyconnector.v1_12_2.net.minecraft.world.storage.loot.functions.LootFunction[].class)
                             : new legacyconnector.v1_12_2.net.minecraft.world.storage.loot.functions.LootFunction[0];
                     return new LootEntryItem(item, weight, quality, functions, conditions, name);
                 }
                 case "loot_table":
-                    return new LootEntryTable(new legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation(json.get("name").getAsString()), weight, quality, conditions,
+                    return new LootEntryTable(new legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation(legacyconnector.v1_12_2.net.minecraft.util.JsonUtils.getString(json, "name")), weight, quality, conditions,
                             name);
                 default:
                     return new LootEntryEmpty(weight, quality, conditions, name);

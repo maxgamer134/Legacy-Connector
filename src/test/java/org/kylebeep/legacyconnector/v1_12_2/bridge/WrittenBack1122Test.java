@@ -93,6 +93,14 @@ class WrittenBack1122Test {
                 () -> gson.toJsonTree(new LootEntryItem(null, 1, 0, new LootFunction[0], new LootCondition[0], "x"), LootEntry.class));
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"{'type':'item'}", "{'type':'loot_table'}", "{'type':'item','name':'minecraft:stick','functions':[{}]}", "{'type':'empty','conditions':[{}]}",
+        "{'type':'empty','conditions':[{'condition':'minecraft:random_chance'}]}",
+        "{'type':'item','name':'minecraft:stick','functions':[{'function':'minecraft:set_count','count':{'min':1}}]}"})
+    void aMissingValueIsABrokenTable(String text) {
+        assertThrows(com.google.gson.JsonParseException.class, () -> LootTableManager.GSON_INSTANCE.fromJson(json(text), LootEntry.class));
+    }
+
     private static final class Scores extends EntityHasScore {
         Scores() {
             super(Map.of(), LootContext.EntityTarget.THIS);

@@ -139,14 +139,14 @@ public final class LootSerializers1122 {
         LootConditionManager.registerCondition(new LootCondition.Serializer<RandomChance>(new ResourceLocation("random_chance"), RandomChance.class) {
             @Override public void serialize(JsonObject o, RandomChance v, JsonSerializationContext c) { v.mcc$write(o, c); }
             @Override public RandomChance deserialize(JsonObject o, JsonDeserializationContext c) {
-                return new RandomChance(o.get("chance").getAsFloat());
+                return new RandomChance(legacyconnector.v1_12_2.net.minecraft.util.JsonUtils.getFloat(o, "chance"));
             }
         });
         LootConditionManager.registerCondition(new LootCondition.Serializer<RandomChanceWithLooting>(new ResourceLocation("random_chance_with_looting"),
                 RandomChanceWithLooting.class) {
             @Override public void serialize(JsonObject o, RandomChanceWithLooting v, JsonSerializationContext c) { v.mcc$write(o, c); }
             @Override public RandomChanceWithLooting deserialize(JsonObject o, JsonDeserializationContext c) {
-                return new RandomChanceWithLooting(o.get("chance").getAsFloat(), o.has("looting_multiplier") ? o.get("looting_multiplier").getAsFloat() : 0.0F);
+                return new RandomChanceWithLooting(legacyconnector.v1_12_2.net.minecraft.util.JsonUtils.getFloat(o, "chance"), o.has("looting_multiplier") ? o.get("looting_multiplier").getAsFloat() : 0.0F);
             }
         });
         LootConditionManager.registerCondition(new LootCondition.Serializer<KilledByPlayer>(new ResourceLocation("killed_by_player"), KilledByPlayer.class) {

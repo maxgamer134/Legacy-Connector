@@ -83,7 +83,7 @@ public class RandomValueRange {
         public RandomValueRange deserialize(com.google.gson.JsonElement json, java.lang.reflect.Type type, com.google.gson.JsonDeserializationContext context) {
             if (json.isJsonPrimitive()) return new RandomValueRange(json.getAsFloat());
             var o = json.getAsJsonObject();
-            return new RandomValueRange(o.get("min").getAsFloat(), o.get("max").getAsFloat());
+            return new RandomValueRange(legacyconnector.v1_12_2.net.minecraft.util.JsonUtils.getFloat(o, "min"), legacyconnector.v1_12_2.net.minecraft.util.JsonUtils.getFloat(o, "max"));
         }
 
         @Override
