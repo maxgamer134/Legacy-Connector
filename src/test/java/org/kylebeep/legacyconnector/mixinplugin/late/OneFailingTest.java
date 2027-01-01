@@ -13,7 +13,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 /**
- * One structure, one placement modifier and one feature of a chunk throw, and everything else of its decoration stands exactly where it stands when they
+ * One structure, one placement modifier and two features of a chunk, one of them in no registry, throw, and everything else of its decoration stands exactly where it stands when they
  * do nothing: the game's own decoration with its classes as the real Mixin makes them ({@link OneFailingRun}).
  */
 class OneFailingTest {
@@ -58,7 +58,7 @@ class OneFailingTest {
 
     @Test
     void eachFailingOneIsNamedOnceWithTheChunk() {
-        for (String name : List.of("structure newmod:broken_house", "feature newmod:b_modifier", "feature newmod:d_feature")) {
+        for (String name : List.of("structure newmod:broken_house", "feature newmod:b_modifier", "feature newmod:d_feature", "feature " + OneFailingRun.class.getName() + "$Ore")) {
             assertEquals(1, failing.stream().filter(l -> l.contains(name + " threw while chunk [0, 0] generated")).count(), name + " in " + String.join(" | ", failing));
         }
         assertFalse(String.join(" ", failing).contains("newmod:house "));
