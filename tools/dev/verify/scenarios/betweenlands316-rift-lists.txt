@@ -2,10 +2,15 @@
 # texture matrix (the rift's shape and its two overlays, turned and sized on the dome). The matrix stays the same as long as the rift is there, so each of them
 # is drawn from a copy on the graphics card: with the rift open, closed and open again no call is left out because of the texture matrix (the seventh number of
 # "ineligible calls" in DisplayLists.bakeStats), and the picture is the one the written out lists give.
+# Counted over 1,200 frames in each state, as in the report. Then the view straight into the crack by day, at dusk and at night: the first overlay is as strong as the
+# sky is bright, the second as it is dark, at dusk both are there; each picture once from the copies and once written out. Last what a frame draws and where the render
+# thread's time goes, with the Beam Origin and without it (RIFTCOST lines: shares of samples, no frame rates).
+# judge: -day, -dusk, -night: the crack large, its edge and glow the same as in the picture ending in -replayed.
 # judge: -open, -again: the crack in the sky over the Beam Origin, its edge glowing, the same as -open-replayed and -again-replayed; -closed: no crack.
 #   SEARCH_EXTRA=<test jars> VERIFY_CLIENT_DIR=<scratch dir> NOPERF=1 tools/dev/verify-client.sh betweenlands316-rift-lists
 failures: all
 mods: 1.12.2 TheBetweenlands-3.9.6
+prop: legacyconnector.memoryLog=true
 cmd /gamemode creative @s
 cmd /gamerule doMobSpawning false
 cmd /gamerule doDaylightCycle false
@@ -18,7 +23,7 @@ js mc.options.renderDistance().set(8); mc.options.broadcastOptions(); mc.options
 js load(String((java.lang.System.getenv("LC_REPO_ROOT") ? java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")) : mc.gameDirectory.toPath().resolve("../..")).resolve("tools/dev/verify/scenarios/betweenlands316-world.js").normalize().toAbsolutePath())); "loaded"
 js DL316=Java.type('org.kylebeep.legacyconnector.v1_7_10.client.DisplayLists'); KD316=Java.type('org.kylebeep.legacyconnector.v1_7_10.client.KeptDraw'); rift316=function(){return Java.type('thebetweenlands.common.world.storage.BetweenlandsWorldStorage').forWorld(Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122').wrap(mc.level)).getEnvironmentEventRegistry().rift;}; 'ready'
 js grab316=function(){var r=null;mc.executeBlocking(function(){var i=Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget()),w=i.getWidth(),h=i.getHeight(),a=[];for(var y=0;y<h;y+=3)for(var x=0;x<w;x+=3)a.push(i.getPixelRGBA(x,y));i.close();r=a;});return r;}; count316=function(a,b){var n=0;for(var k=0;k<a.length;k++){var p=a[k],q=b[k];if(Math.abs((p&255)-(q&255))+Math.abs((p>>8&255)-(q>>8&255))+Math.abs((p>>16&255)-(q>>16&255))>12)n++;}return n;}; 'ready'
-js mark316=null; rate316=function(w){var r=null;mc.executeBlocking(function(){var t=String(DL316.bakeStats()),x=/ineligible calls \[([^\]]*)\]/.exec(t)[1].split(', '),n={f:KD316.frame(),x:parseInt(x[6]),d:parseInt(/(\d+) draws/.exec(t)[1])},o=mark316;if(o!=null&&o.w==w&&n.f-o.f<10){r='RIFTLISTS '+w+' wait';return;}mark316={w:w,f:n.f,x:n.x,d:n.d};if(o==null||o.w!=w){r='RIFTLISTS '+w+' begun';return;}r='RIFTLISTS '+w+' drawn '+(n.d>o.d)+' excluded '+Math.round(n.x-o.x)+' :: draws '+Math.round(n.d-o.d)+' in '+Math.round(n.f-o.f)+' frames';log.info(r);});return r;}; 'ready'
+js mark316=null; rate316=function(w,least){least=least||10;var r=null;mc.executeBlocking(function(){var t=String(DL316.bakeStats()),x=/ineligible calls \[([^\]]*)\]/.exec(t)[1].split(', '),n={f:KD316.frame(),x:parseInt(x[6]),d:parseInt(/(\d+) draws/.exec(t)[1])},o=mark316;if(o!=null&&o.w==w&&n.f-o.f<least){r='RIFTLISTS '+w+' wait';return;}mark316={w:w,f:n.f,x:n.x,d:n.d};if(o==null||o.w!=w){r='RIFTLISTS '+w+' begun';return;}r='RIFTLISTS '+w+' drawn '+(n.d>o.d)+' excluded '+Math.round(n.x-o.x)+' :: draws '+Math.round(n.d-o.d)+' in '+Math.round(n.f-o.f)+' frames';log.info(r);});return r;}; 'ready'
 expect ^moved to .*betweenlands :: BL.on(function(p,l){return BL.fly(p,BL.dimension(),0.5,201.0,0.5,-25.0);})
 expect within 180 ^client full .*betweenlands :: (function(){var p=mc.player,l=mc.level,n=0,all=0;for(var x=-2;x<=2;x++)for(var z=-2;z<=2;z++){all++;if(l.getChunkSource().hasChunk(p.chunkPosition().x+x,p.chunkPosition().z+z))n++;}return (n==all?'client full ':'client missing ')+n+' of '+all+' in '+l.dimension().location();})()
 cmd /blevent off thebetweenlands:rift
@@ -32,6 +37,7 @@ expect ^BIG set :: (function(){var r='BIG no answer';server.executeBlocking(func
 expect within 120 ^VISIBLE 1 :: 'VISIBLE '+rift316().getVisibility(1)
 expect ^CLIENT BIG .*mask_3.* scale 1 :: (function(){var w=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122').wrap(mc.level),e=Java.type('thebetweenlands.common.world.storage.BetweenlandsWorldStorage').forWorld(w).getEnvironmentEventRegistry().rift,r='CLIENT BIG '+e.getVariant().getMaskTexture()+' scale '+e.getRiftScale(1)+' visible '+e.getVisibility(1);log.info(r);return r;})()
 expect within 180 ^RIFTLISTS open drawn true excluded 0 :: rate316('open')
+expect within 900 ^RIFTLISTS open1200 drawn true excluded 0 :: rate316('open1200',1200)
 cmd /tick freeze
 wait 10
 js openA=grab316(); 'copies'
@@ -46,8 +52,9 @@ expect ^SAME open true :: (function(){var n=count316(openA,openB),m=count316(ope
 cmd /tick unfreeze
 # closed
 cmd /blevent off thebetweenlands:rift
-expect within 120 ^VISIBLE -?0 :: 'VISIBLE '+rift316().getVisibility(1)
+expect within 120 ^VISIBLE -?0$ :: 'VISIBLE '+rift316().getVisibility(1)
 expect within 60 ^RIFTLISTS closed drawn true excluded 0 :: rate316('closed')
+expect within 900 ^RIFTLISTS closed1200 drawn true excluded 0 :: rate316('closed1200',1200)
 wait 10
 js closedA=grab316(); 'grabbed'
 shot betweenlands316-rift-lists-closed
@@ -58,6 +65,7 @@ wait 20
 expect ^BIG set :: (function(){var r='BIG no answer';server.executeBlocking(function(){try{var it=server.getAllLevels().iterator(),l=null;while(it.hasNext()){var k=it.next();if((''+k.dimension().location()).indexOf('betweenlands')>=0)l=k;}var w=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122').wrap(l),e=Java.type('thebetweenlands.common.world.storage.BetweenlandsWorldStorage').forWorld(w).getEnvironmentEventRegistry().rift,E=Java.type('thebetweenlands.common.world.event.EventRift'),C=Java.type('thebetweenlands.common.world.event.EventRift$RiftConfiguration'),v=Java.type('thebetweenlands.common.TheBetweenlands').proxy.getRiftVariants(),n=-1;for(var i=0;i<v.size();i++)if((''+v.get(i).getMaskTexture()).indexOf('mask_3')>=0)n=i;var f=E.class.getDeclaredField('RIFT_CONFIGURATION');f.setAccessible(true);e.getDataManager().set(f.get(null),new C(n,0.5,0.5,0.0,1.0,false,false)).syncImmediately();r='BIG '+(n>=0?'set':'missing')+' shape '+n+' of '+v.size();}catch(x){r='BIG error '+x;}});log.info(r);return r;})()
 expect within 120 ^VISIBLE 1 :: 'VISIBLE '+rift316().getVisibility(1)
 expect within 180 ^RIFTLISTS again drawn true excluded 0 :: rate316('again')
+expect within 900 ^RIFTLISTS again1200 drawn true excluded 0 :: rate316('again1200',1200)
 cmd /tick freeze
 wait 10
 js againA=grab316(); 'copies'
@@ -70,4 +78,64 @@ shot betweenlands316-rift-lists-again-replayed
 js DL316.setBake(true); 'copies again'
 expect ^SAME again true :: (function(){var n=count316(againA,againB),m=count316(againA,againN),r='SAME again '+(n<=m+againA.length/500)+' changed '+n+' noise '+m+' of '+againA.length;log.info('RIFTLISTS '+r);return r;})()
 cmd /tick unfreeze
+# into the crack: by day, at dusk, at night
+js sky316=function(){var w=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122').wrap(mc.level),b=Math.cos(w.getCelestialAngle(1)*Math.PI*2)*2+0.5;b=Math.max(0,Math.min(1,b));return 'SKY '+(b>=1?'bright':b<=0?'dark':b>0.2&&b<0.8?'between':'nearly '+b);}; mc.options.fov().set(40); 'ready'
+look 180 -62
+wait 20
+expect within 60 ^SKY bright$ :: sky316()
+expect within 180 ^RIFTLISTS day drawn true excluded 0 :: rate316('day')
+cmd /tick freeze
+wait 10
+js dayA=grab316(); 'copies'
+shot betweenlands316-rift-lists-day
+wait 6
+js dayN=grab316(); DL316.setBake(false); 'written out'
+wait 20
+js dayB=grab316(); 'grabbed'
+shot betweenlands316-rift-lists-day-replayed
+js DL316.setBake(true); 'copies again'
+expect ^SAME day true :: (function(){var n=count316(dayA,dayB),m=count316(dayA,dayN),r='SAME day '+(n<=m+dayA.length/500)+' changed '+n+' noise '+m+' of '+dayA.length;log.info('RIFTLISTS '+r);return r;})()
+cmd /tick unfreeze
+cmd /time set 13000
+expect within 60 ^SKY between$ :: sky316()
+expect within 180 ^RIFTLISTS dusk drawn true excluded 0 :: rate316('dusk')
+cmd /tick freeze
+wait 10
+js dayA=grab316(); 'copies'
+shot betweenlands316-rift-lists-dusk
+wait 6
+js dayN=grab316(); DL316.setBake(false); 'written out'
+wait 20
+js dayB=grab316(); 'grabbed'
+shot betweenlands316-rift-lists-dusk-replayed
+js DL316.setBake(true); 'copies again'
+expect ^SAME dusk true :: (function(){var n=count316(dayA,dayB),m=count316(dayA,dayN),r='SAME dusk '+(n<=m+dayA.length/500)+' changed '+n+' noise '+m+' of '+dayA.length;log.info('RIFTLISTS '+r);return r;})()
+cmd /tick unfreeze
+cmd /time set 18000
+expect within 60 ^SKY dark$ :: sky316()
+expect within 180 ^RIFTLISTS night drawn true excluded 0 :: rate316('night')
+cmd /tick freeze
+wait 10
+js dayA=grab316(); 'copies'
+shot betweenlands316-rift-lists-night
+wait 6
+js dayN=grab316(); DL316.setBake(false); 'written out'
+wait 20
+js dayB=grab316(); 'grabbed'
+shot betweenlands316-rift-lists-night-replayed
+js DL316.setBake(true); 'copies again'
+expect ^SAME night true :: (function(){var n=count316(dayA,dayB),m=count316(dayA,dayN),r='SAME night '+(n<=m+dayA.length/500)+' changed '+n+' noise '+m+' of '+dayA.length;log.info('RIFTLISTS '+r);return r;})()
+cmd /tick unfreeze
+# what a frame draws and where the time goes, with the Beam Origin and without it
+cmd /time set 6000
+js mc.options.fov().set(70); DS316=Java.type('org.kylebeep.legacyconnector.v1_7_10.client.DrawStats'); WC316=Java.type('org.kylebeep.legacyconnector.client.WorldLastCount'); cost316={}; jfr316=function(w){var c=cost316[w];if(c==null){var R=new (Java.type('jdk.jfr.Recording'))(Java.type('jdk.jfr.Configuration').getConfiguration('profile'));R.start();cost316[w]={r:R,f:KD316.frame()};mc.executeBlocking(function(){DS316.startView();WC316.start();});return 'RIFTCOST '+w+' begun';}if(c.done)return c.done;if(KD316.frame()-c.f<1200)return 'RIFTCOST '+w+' wait';var d=null,k=null;mc.executeBlocking(function(){k=String(WC316.depth());d=String(DS316.endView(w));});var P=java.nio.file.Files.createTempFile('rift','.jfr');c.r.stop();c.r.dump(P);c.r.close();var F=new (Java.type('jdk.jfr.consumer.RecordingFile'))(P),all=0,ours={},leaf={},inc={};while(F.hasMoreEvents()){var e=F.readEvent(),t=String(e.getEventType().getName());if(t!='jdk.ExecutionSample'&&t!='jdk.NativeMethodSample')continue;var h=e.getThread('sampledThread'),s=e.getStackTrace();if(h==null||s==null||String(h.getJavaName())!='Render thread')continue;all++;var fr=s.getFrames(),seen={},n=fr.size();for(var i=0;i<n;i++){var m=fr.get(i).getMethod(),q=String(m.getType().getName())+'.'+m.getName();if(i==0)leaf[q]=(leaf[q]||0)+1;if(!seen[q]){seen[q]=1;inc[q]=(inc[q]||0)+1;}}}F.close();java.nio.file.Files.delete(P);var top=function(name,o,n,keep){var a=[];for(var q in o)if(keep==null||keep.test(q))a.push(q);a.sort(function(x,y){return o[y]-o[x];});for(var i=0;i<Math.min(n,a.length);i++)log.info('RIFTCOST '+w+' '+name+' '+(o[a[i]]*100/all).toFixed(1)+'% '+a[i]);};top('in',inc,45,/^(thebetweenlands|org\.kylebeep|legacyconnector)/);top('game',inc,30,/^(net\.(minecraft|caffeinemc|neoforged)|com\.mojang)/);top('at',leaf,30,null);log.info('RIFTCOST '+w+' '+k);log.info('RIFTCOST '+w+' draws '+d);c.done='RIFTCOST '+w+' done '+(all>100)+' samples '+all;log.info(c.done);return c.done;}; 'ready'
+look 180 -25
+wait 100
+expect within 900 ^RIFTCOST origin done true :: jfr316('origin')
+cmd /execute in thebetweenlands:betweenlands run setblock 0 202 5 minecraft:air
+wait 100
+expect within 900 ^RIFTCOST removed done true :: jfr316('removed')
+cmd /blevent off thebetweenlands:rift
+expect within 120 ^VISIBLE -?0$ :: 'VISIBLE '+rift316().getVisibility(1)
+expect within 900 ^RIFTCOST closed done true :: jfr316('closed')
 logabsent StackOverflowError|NoSuchMethodError|AbstractMethodError

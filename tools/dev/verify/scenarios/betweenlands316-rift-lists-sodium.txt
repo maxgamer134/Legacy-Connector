@@ -1,0 +1,5 @@
+# betweenlands316-rift-lists with Sodium.
+mods: 1.12.2 TheBetweenlands-3.9.6
+mods: . sodium-neoforge-0.8.15
+prop: legacyconnector.memoryLog=true
+steps: betweenlands316-rift-lists
