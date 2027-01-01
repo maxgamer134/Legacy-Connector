@@ -46,7 +46,9 @@ public class ClickEvent {
             case TWITCH_USER_INFO -> null;
         };
         if (a == null) return null;
-        return new net.minecraft.network.chat.ClickEvent(a, value == null ? "" : value);
+        String does = value == null ? "" : value;
+        if (action == Action.RUN_COMMAND) does = org.kylebeep.legacyconnector.core.commands.OldCommandLine.clicked(does, org.kylebeep.legacyconnector.v1_12_2.bridge.OldCommands1122::translate);
+        return new net.minecraft.network.chat.ClickEvent(a, does);
     }
 
     public enum Action {

@@ -27,6 +27,11 @@ public final class OldCommandLine {
         /** A block with its state and data. {@code data}: metadata, {@code property=value,...} or "" for none. */
         String block(String name, String data, String tag);
 
+        /** A data tag for a block that is there already, as the game's parser reads it. */
+        default String data(String tag) {
+            return tag;
+        }
+
         /** An effect's id, from its number or name. */
         String effect(String name);
 
@@ -40,7 +45,7 @@ public final class OldCommandLine {
     private static final Set<String> FILL_MODES = Set.of("replace", "keep", "destroy", "hollow", "outline");
     private static final Set<String> EXECUTE_NOW = Set.of("align", "anchored", "as", "at", "facing", "if", "in", "on", "positioned", "rotated", "run", "store", "summon", "unless");
 
-    private static final Set<String> GAMES = Set.of("summon", "give", "setblock", "fill", "effect", "clear", "xp", "gamemode", "defaultgamemode", "difficulty", "weather",
+    private static final Set<String> GAMES = Set.of("summon", "give", "setblock", "blockdata", "fill", "effect", "clear", "xp", "gamemode", "defaultgamemode", "difficulty", "weather",
             "scoreboard", "execute", "enchant", "locate", "replaceitem", "kill", "tp", "teleport", "tell", "tellraw", "title", "playsound", "stopsound", "particle", "spawnpoint");
 
     private OldCommandLine() {}
@@ -52,6 +57,13 @@ public final class OldCommandLine {
     public static String sent(String line, java.util.function.Predicate<String> present, java.util.function.UnaryOperator<String> translate) {
         String command = line.substring(1);
         return !isGames(line) || present.test(command) ? command : translate.apply(line);
+    }
+
+    /** The command of a text that runs it when clicked: the player's game sends it as it is, so it has the present form already. */
+    public static String clicked(String line, java.util.function.UnaryOperator<String> translate) {
+        if (!isGames(line)) return line;
+        var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
+        return "/" + sent(line, command -> server != null && NativeCommands.understands(server.getCommands().getDispatcher(), server.createCommandSourceStack(), command), translate);
     }
 
     /** Whether a line with a slash is for one of the game's commands {@link #translate} knows; a mod's own takes its words as they are. */
@@ -146,6 +158,7 @@ public final class OldCommandLine {
                 case "summon" -> summon();
                 case "give" -> give();
                 case "setblock" -> setblock();
+                case "blockdata" -> words.length < 5 ? null : join("data merge block", word(1), word(2), word(3), names.data(rest(4)));
                 case "fill" -> fill();
                 case "effect" -> effect();
                 case "clear" -> clear();

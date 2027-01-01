@@ -166,6 +166,12 @@ public final class OldCommands1122 {
         }
 
         @Override
+        public String data(String tag) {
+            NBTTag data = parse(tag);
+            return data == null ? tag : data.tag().toString();
+        }
+
+        @Override
         public String enchantment(int id) {
             var enchantment = legacyconnector.v1_12_2.net.minecraft.enchantment.Enchantment.getEnchantmentByID(id);
             return enchantment == null || enchantment.getRegistryName() == null ? null : enchantment.getRegistryName().toString();

@@ -72,7 +72,8 @@ public class ClickEvent {
     public net.minecraft.network.chat.ClickEvent mcc$modern() {
         if (value == null) return null;
         for (var modern : net.minecraft.network.chat.ClickEvent.Action.values()) {
-            if (modern.getSerializedName().equals(action.getCanonicalName())) return new net.minecraft.network.chat.ClickEvent(modern, value);
+            if (modern.getSerializedName().equals(action.getCanonicalName())) return new net.minecraft.network.chat.ClickEvent(modern,
+                    action == Action.RUN_COMMAND ? org.kylebeep.legacyconnector.core.commands.OldCommandLine.clicked(value, org.kylebeep.legacyconnector.v1_7_10.bridge.OldCommands1710::translate) : value);
         }
         return null;
     }
