@@ -86,7 +86,7 @@ public final class DataFix1122 {
      * A tile entity or entity of {@code chunk} that is kept because it has no host here: it has the versions of the mods that are here, whose fixes have
      * run, and for the others, its own mod mostly, the one the chunk was saved with.
      */
-    static void setAside(CompoundTag kept, CompoundTag chunk) {
+    public static void setAside(CompoundTag kept, CompoundTag chunk) {
         setAside(CompoundDataFixer.INSTANCE, kept, chunk);
     }
 

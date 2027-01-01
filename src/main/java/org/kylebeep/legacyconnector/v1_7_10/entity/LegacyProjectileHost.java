@@ -1,7 +1,6 @@
 package org.kylebeep.legacyconnector.v1_7_10.entity;
 
 import legacyconnector.v1_7_10.net.minecraft.entity.Entity;
-import legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -370,6 +369,12 @@ public class LegacyProjectileHost extends net.minecraft.world.entity.projectile.
     }
 
     @Override
+    public void checkBelowWorld() {
+        if (legacy == null) super.checkBelowWorld();
+        else if (org.kylebeep.legacyconnector.core.OldVoid.below(getY(), level().getMinBuildHeight())) onBelowWorld();
+    }
+
+    @Override
     protected void onBelowWorld() {
         if (legacy == null) super.onBelowWorld();
         else legacy.mcc$kill();
@@ -475,11 +480,9 @@ public class LegacyProjectileHost extends net.minecraft.world.entity.projectile.
 
     @Override
     protected void readAdditionalSaveData(CompoundTag tag) {
-        if (legacy != null && !LegacyHosts.bareTag(tag)) {
-            unread.read(tag, saved -> {
-                legacy.mcc$readEntityFromNBT(new NBTTagCompound(saved));
-                legacy.mcc$loadExtended(new NBTTagCompound(saved));
-            }, e -> LegacyHosts.nbtFailure(this, "reading", e));
+        CompoundTag own = legacy == null ? null : LegacyHosts.ownData(tag, legacy::mcc$saveHosted);
+        if (own != null) {
+            unread.read(own, legacy::mcc$loadHosted, e -> LegacyHosts.nbtFailure(this, "reading", e));
         }
     }
 
@@ -487,10 +490,7 @@ public class LegacyProjectileHost extends net.minecraft.world.entity.projectile.
     protected void addAdditionalSaveData(CompoundTag tag) {
         if (legacy != null && !unread.write(tag)) {
             // a throwing writeEntityToNBT must not fail the chunk save: the last good legacy keys are saved instead
-            lastGoodNbt = org.kylebeep.legacyconnector.core.NbtSaveGuard.guardInPlace(tag, lastGoodNbt, () -> {
-                legacy.mcc$writeEntityToNBT(new NBTTagCompound(tag));
-                legacy.mcc$saveExtended(new NBTTagCompound(tag));
-            }, legacy, net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(getType()), blockPosition().toShortString());
+            lastGoodNbt = org.kylebeep.legacyconnector.core.NbtSaveGuard.guardInPlace(tag, lastGoodNbt, () -> legacy.mcc$saveHosted(tag), legacy, net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(getType()), blockPosition().toShortString());
         }
     }
 
@@ -683,7 +683,7 @@ public class LegacyProjectileHost extends net.minecraft.world.entity.projectile.
 
     @Override
     public boolean isPushedByFluid(net.neoforged.neoforge.fluids.FluidType type) {
-        boolean water = type == net.neoforged.neoforge.common.NeoForgeMod.WATER_TYPE.value();
+        boolean water = org.kylebeep.legacyconnector.v1_12_2.bridge.FluidBridge1122.isWaterType(type);
         return !(water ? waterAnswered : waterAsked) && super.isPushedByFluid(type);
     }
 

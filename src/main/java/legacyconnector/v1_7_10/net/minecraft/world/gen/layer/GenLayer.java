@@ -11,6 +11,10 @@ public abstract class GenLayer {
     private static final long MUL = 6364136223846793005L;
     private static final long ADD = 1442695040888963407L;
 
+    /** For the layers of mods that go on drawing from a random of their own (LayerRandoms). */
+    public static final org.kylebeep.legacyconnector.core.worldgen.LayerRandoms mcc$randoms = new org.kylebeep.legacyconnector.core.worldgen.LayerRandoms(
+            GenLayer.class, l -> ((GenLayer) l).worldGenSeed * 31 + ((GenLayer) l).baseSeed);
+
     private long worldGenSeed;
     protected GenLayer parent;
     private long chunkSeed;

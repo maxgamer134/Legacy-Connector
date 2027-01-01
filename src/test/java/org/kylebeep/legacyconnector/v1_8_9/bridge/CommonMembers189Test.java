@@ -282,7 +282,11 @@ class CommonMembers189Test {
         Enchantment sharpness = Enchantment.getEnchantmentByLocation("sharpness");
         ((ItemEnchantedBook) Items.ENCHANTED_BOOK).getAll(sharpness, books);
         assertEquals(5, books.size());
-        assertEquals(5, EnchantmentHelper.getMaxEnchantmentLevel(Enchantment.getEnchantmentID(sharpness), new ItemStack[] {null, books.get(1), books.get(4)}));
+        // 1.8.9 read the enchantments that work (ItemStack.getEnchantmentTagList), not what a book stores
+        ItemStack sword = new ItemStack(Items.DIAMOND_SWORD);
+        sword.addEnchantment(sharpness, 3);
+        assertEquals(3, EnchantmentHelper.getMaxEnchantmentLevel(Enchantment.getEnchantmentID(sharpness), new ItemStack[] {null, sword, books.get(4)}));
+        assertEquals(0, EnchantmentHelper.getMaxEnchantmentLevel(Enchantment.getEnchantmentID(sharpness), new ItemStack[] {null, books.get(1), books.get(4)}));
     }
 
     @Test

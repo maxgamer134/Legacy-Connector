@@ -84,11 +84,19 @@ public abstract class EntityFireball extends Entity {
 
     public EntityFireball(World world) {
         super(world);
+        mcc$unpushed();
         mcc$kindSize(1.0F, 1.0F);
+    }
+
+    /** A new one is pushed by nothing until its acceleration is set; today's starts with a push of 0.1 along its motion. */
+    private void mcc$unpushed() {
+        var m = mcc$games();
+        if (m != null && !mcc$existingNativeView()) m.accelerationPower = 0.0D;
     }
 
     public EntityFireball(World world, double x, double y, double z, double ax, double ay, double az) {
         super(world);
+        mcc$unpushed();
         mcc$kindSize(1.0F, 1.0F);
         setLocationAndAngles(x, y, z, mcc$get$rotationYaw(this), mcc$get$rotationPitch(this));
         setPosition(x, y, z);
@@ -102,6 +110,7 @@ public abstract class EntityFireball extends Entity {
 
     public EntityFireball(World world, EntityLivingBase shooter, double ax, double ay, double az) {
         super(world);
+        mcc$unpushed();
         mcc$set$shootingEntity(this, shooter);
         mcc$kindSize(1.0F, 1.0F);
         setLocationAndAngles(mcc$get$posX(shooter), mcc$get$posY(shooter), mcc$get$posZ(shooter), mcc$get$rotationYaw(shooter), mcc$get$rotationPitch(shooter));

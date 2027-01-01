@@ -18,7 +18,7 @@ public interface StructureStartFactory1171<C extends FeatureConfiguration> {
 
     /** 1.17's form. */
     default StructureStart1171<C> create(StructureFeature1171<C> feature, ChunkPos chunk, int references, long seed) {
-        return create(feature, chunk.x, chunk.z, BoundingBox.infinite(), references, seed);
+        return create(feature, chunk.x, chunk.z, org.kylebeep.legacyconnector.v1_16_5.migrate.Misc1165.unknownBox(), references, seed);
     }
 
     /** 1.16's form. */

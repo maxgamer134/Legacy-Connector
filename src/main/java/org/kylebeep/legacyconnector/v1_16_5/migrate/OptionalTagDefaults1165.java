@@ -28,6 +28,14 @@ public final class OptionalTagDefaults1165 {
     /** NeoForge's tag directory of a registry -> its optional tags' defaults. */
     private static final Map<String, Defaults> BY_DIRECTORY = new ConcurrentHashMap<>();
 
+    /** NeoForge's tag directory of a registry -> the optional tags the last load found no file of. */
+    private static final Map<String, Set<ResourceLocation>> FILLED = new ConcurrentHashMap<>();
+
+    /** Whether the tag holds its mod's defaults because no data pack defined it (Forge 36's {@code isDefaulted()}). */
+    public static boolean filled(ResourceKey<? extends Registry<?>> registry, ResourceLocation tag) {
+        return FILLED.getOrDefault(Registries.tagsDirPath(registry), Set.of()).contains(tag);
+    }
+
     /** Records the defaults of an optional tag ({@code Set<Supplier<T>>}); an empty or absent set records nothing. */
     public static void add(ResourceKey<? extends Registry<?>> registry, ResourceLocation tag, Set<?> defaults) {
         if (defaults != null && !defaults.isEmpty()) addKnown(registry, tag, defaults);
@@ -50,6 +58,7 @@ public final class OptionalTagDefaults1165 {
         Defaults d = directory == null ? null : BY_DIRECTORY.get(directory);
         if (d == null) return;
         Registry<?> registry = BuiltInRegistries.REGISTRY.get(d.registry().location());
+        Set<ResourceLocation> filled = ConcurrentHashMap.newKeySet();
         for (Map.Entry<ResourceLocation, Set<?>> e : d.tags().entrySet()) {
             if (tags.containsKey(e.getKey())) continue;
             List<TagLoader.EntryWithSource> list = newList.get();
@@ -58,7 +67,9 @@ public final class OptionalTagDefaults1165 {
                 if (id != null) list.add(new TagLoader.EntryWithSource(TagEntry.element(id), SOURCE));
             }
             tags.put(e.getKey(), list);
+            filled.add(e.getKey());
         }
+        FILLED.put(directory, filled);
     }
 
     /**
@@ -81,5 +92,6 @@ public final class OptionalTagDefaults1165 {
     /** For tests. */
     static void clear() {
         BY_DIRECTORY.clear();
+        FILLED.clear();
     }
 }

@@ -39,6 +39,12 @@ public final class ContainerHooks {
 
     public static void register(IEventBus bus) {
         registerDrawing(bus);
+        bus.addListener((net.neoforged.neoforge.client.event.ClientTickEvent.Post e) -> {
+            var mc = net.minecraft.client.Minecraft.getInstance();
+            boolean any = !GuiContainerManager.objectHandlers.isEmpty() || !legacyconnector.v1_7_10.codechicken.nei.forge.GuiContainerManager.objectHandlers.isEmpty();
+            GuiContainer gui = any && mc.player != null && mc.screen instanceof AbstractContainerScreen<?> s ? ScreenEvents1710.windowOf(s) : null;
+            if (gui != null) tick(gui);
+        });
         bus.addListener((ScreenEvent.KeyPressed.Pre e) -> {
             leftOverAsked = false;
             GuiContainer gui = input(e.getScreen());
@@ -115,6 +121,18 @@ public final class ContainerHooks {
             if (gui == null) return;
             int dx = ScreenEvents1710.offsetOf(gui);
             inFrame(e.getGuiGraphics(), dx - screen.getGuiLeft(), -screen.getGuiTop(), OBJECTS_Z, () -> objects(gui, e.getMouseX() - dx, e.getMouseY()));
+        });
+    }
+
+    /** A tick of an open window, which the object handlers of both shapes were told of. */
+    static void tick(GuiContainer gui) {
+        for (var h : GuiContainerManager.objectHandlers) ask(h, null, () -> {
+            h.guiTick(gui);
+            return null;
+        });
+        for (var h : legacyconnector.v1_7_10.codechicken.nei.forge.GuiContainerManager.objectHandlers) ask(h, null, () -> {
+            h.guiTick(gui);
+            return null;
         });
     }
 

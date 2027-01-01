@@ -17,6 +17,8 @@ import net.minecraft.world.entity.EntityType;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import org.kylebeep.legacyconnector.v1_14_4.migrate.ClassRenderers1144;
+import org.kylebeep.legacyconnector.v1_14_4.migrate.Renderers1144;
 import org.kylebeep.legacyconnector.v1_16_5.migrate.Render1165;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -47,11 +49,17 @@ public final class EntityRenderers1165 {
     }
 
     /** The {@code renderers} field of a 1.16 mod's dispatcher. */
-    public static Map<EntityType<?>, EntityRenderer<?>> renderers(EntityRenderDispatcher dispatcher) {
+    public static Map<Object, EntityRenderer<?>> renderers(EntityRenderDispatcher dispatcher) {
         return new View(dispatcher);
     }
 
-    private static final class View extends AbstractMap<EntityType<?>, EntityRenderer<?>> {
+    /** {@link #renderers} for a mixin of the dispatcher, whose own class stands for it until it is applied. */
+    public static Map<Object, EntityRenderer<?>> ofDispatcher(Object dispatcher) {
+        return new View((EntityRenderDispatcher) dispatcher);
+    }
+
+    /** Its keys are entity types; 1.13.2 and 1.14.4 had the entities' classes there, which {@link ClassRenderers1144} binds to types. */
+    private static final class View extends AbstractMap<Object, EntityRenderer<?>> {
         private final EntityRenderDispatcher dispatcher;
 
         View(EntityRenderDispatcher dispatcher) {
@@ -64,6 +72,10 @@ public final class EntityRenderers1165 {
 
         @Override
         public EntityRenderer<?> get(Object key) {
+            if (key instanceof Class<?> c) {
+                EntityRenderer<?> put = ClassRenderers1144.given(c);
+                return put != null ? put : Renderers1144.getRenderer(dispatcher, c);
+            }
             if (built()) return dispatcher.renderers.get(key);
             return key instanceof EntityType<?> type ? early(dispatcher, type) : null;
         }
@@ -74,16 +86,18 @@ public final class EntityRenderers1165 {
         }
 
         @Override
-        public EntityRenderer<?> put(EntityType<?> type, EntityRenderer<?> renderer) {
+        public EntityRenderer<?> put(Object key, EntityRenderer<?> renderer) {
+            if (key instanceof Class<?> c) return ClassRenderers1144.give(c, renderer);
+            EntityType<?> type = (EntityType<?>) key;
             EntityRenderer<?> before = get(type);
             Renderers1165.register(dispatcher, type, renderer);
             return before;
         }
 
         @Override
-        public Set<Entry<EntityType<?>, EntityRenderer<?>>> entrySet() {
-            if (built()) return Collections.unmodifiableMap(dispatcher.renderers).entrySet();
-            Map<EntityType<?>, EntityRenderer<?>> out = new LinkedHashMap<>();
+        public Set<Entry<Object, EntityRenderer<?>>> entrySet() {
+            if (built()) return Collections.<Object, EntityRenderer<?>>unmodifiableMap(dispatcher.renderers).entrySet();
+            Map<Object, EntityRenderer<?>> out = new LinkedHashMap<>();
             for (EntityType<?> type : new ArrayList<>(providers().keySet())) {
                 EntityRenderer<?> r = early(dispatcher, type);
                 if (r != null) out.put(type, r);

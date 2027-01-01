@@ -43,6 +43,12 @@ public final class LevelTells1710 implements LevelTells.Teller {
         else tell(level, l -> l.playSound(called, x, y, z, volume, pitch));
     }
 
+    /** The sound packet went to {@code WorldClient.playSound}, which hands it to the sound engine and asks no {@code IWorldAccess}. */
+    @Override
+    public boolean hearsServersSounds() {
+        return false;
+    }
+
     @Override
     public void effect(Level level, Player except, int type, BlockPos pos, int data) {
         int[] old = LevelEvents1710.toLegacy(level, type, data);

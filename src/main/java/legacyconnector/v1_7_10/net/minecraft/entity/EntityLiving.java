@@ -85,9 +85,16 @@ public abstract class EntityLiving extends EntityLivingBase {
         // (Witchery adds a "target Elle" goal to every EntityZombie, which includes the pigman, and 1.7.10 pigmen ignored it); only vanilla types are skipped, other mods' mobs keep their goals
         boolean oldAi = !isAIEnabled() && "minecraft".equals(net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(modern.getType()).getNamespace());
         if (!oldAi && modern instanceof org.kylebeep.legacyconnector.mixin.MobGoalsAccess goals) {
-            this.tasks.mcc$host(goals.legacyconnector$goals(), false);
-            this.targetTasks.mcc$host(goals.legacyconnector$targets(), true);
+            this.tasks.mcc$host(modern instanceof Mob m ? m : null, goals.legacyconnector$goals(), false);
+            this.targetTasks.mcc$host(modern instanceof Mob m ? m : null, goals.legacyconnector$targets(), true);
         }
+    }
+
+    @Override
+    public void mcc$left() {
+        super.mcc$left();
+        tasks.mcc$left();
+        targetTasks.mcc$left();
     }
 
     private Mob mcc$mob() {
@@ -445,12 +452,20 @@ public abstract class EntityLiving extends EntityLivingBase {
 
     /** {@code mob.onSpawnWithEgg(null)} for a mob of the game made by another one: the modern mob's own spawn setup, which gives it its gear. */
     protected static void mcc$setUp(EntityLiving mob, net.minecraft.world.entity.MobSpawnType reason) {
-        World world = mob.mcc$world();
-        if (mob.mcc$entity instanceof Mob modern && !mob.mcc$hosted() && world != null && world.mcc$level() instanceof net.minecraft.world.level.ServerLevelAccessor level) {
-            modern.finalizeSpawn(level, level.getCurrentDifficultyAt(modern.blockPosition()), reason, null);
-        } else {
-            mob.onSpawnWithEgg(null);
-        }
+        if (!mob.mcc$setUpByTheGame(reason)) mob.onSpawnWithEgg(null);
+    }
+
+    /**
+     * A mob of the game gets its gear, its age and 31 October's pumpkin from its modern spawn setup, in the world or the generation region it stands in.
+     * False for a mod's own mob, which has the old setup of its class, and where there is no server world to set it up in.
+     */
+    private boolean mcc$setUpByTheGame(net.minecraft.world.entity.MobSpawnType reason) {
+        if (!(mcc$entity instanceof Mob modern) || mcc$hosted()) return false;
+        World world = mcc$world();
+        if (world == null || !(world.mcc$level() instanceof net.minecraft.world.level.ServerLevelAccessor level)
+                || level instanceof net.minecraft.server.level.ServerLevel live && !live.getServer().isSameThread()) return false;
+        modern.finalizeSpawn(level, org.kylebeep.legacyconnector.core.LocalDifficulty.at(level, modern.blockPosition()), reason, null);
+        return true;
     }
 
     /**
@@ -481,8 +496,12 @@ public abstract class EntityLiving extends EntityLivingBase {
         return data;
     }
 
-    /** 1.5.2 and 1.4.7: called once when the mob is spawned into the world (equipment, variants); 1.6.4 moved this into {@code onSpawnWithEgg}. */
+    /**
+     * 1.5.2 and 1.4.7: called once when the mob is spawned into the world (equipment, variants); 1.6.4 moved this into {@code onSpawnWithEgg}. A mod that
+     * makes a mob of the game calls the one or the other before it spawns it, and both come here.
+     */
     public void initCreature() {
+        mcc$setUpByTheGame(net.minecraft.world.entity.MobSpawnType.MOB_SUMMONED);
     }
 
     public boolean canBeSteered() {
@@ -564,6 +583,7 @@ public abstract class EntityLiving extends EntityLivingBase {
             // the host has read it, except what only 1.7.10 wrote: a mod's own tag, given to readFromNBT or a command
             super.readEntityFromNBT(tag);
             if (m == null) return;
+            tag = mcc$present(tag); // without what the layer added and no mod changed
             if (tag.hasKey("CustomName", 8) && !tag.getString("CustomName").isEmpty()) {
                 String name = mcc$savedName(tag); // the host does not understand a plain name with a space
                 if (m.getCustomName() == null || !m.getCustomName().getString().equals(name)) setCustomNameTag(name);

@@ -62,7 +62,7 @@ public class InventoryCrafting implements IInventory {
 
     @Override
     public ItemStack decrStackSize(int slot, int amount) {
-        if (stackList == null) return ItemStack.mcc$wrap(mcc$grid.removeItem(slot, amount));
+        if (stackList == null) return ItemStack.mcc$take(mcc$grid, slot, amount);
         ItemStack s = stackList[slot];
         if (s == null) return null;
         ItemStack out;

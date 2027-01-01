@@ -348,7 +348,8 @@ The mod's land stays block for block what its generator makes. On top of it come
 
 The mod's lists of mobs stay as they are. The game's own newer ones join them with the weights they have in `nether_wastes`: piglins and striders, and endermen for
 1.7.10, whose Nether did not list them. A mob the mod lists itself keeps the mod's entry. Where the mod's generator answers with a list of its own
-(inside its fortress, or everywhere) nothing joins. Striders come with the normal spawning, not already when a chunk is made.
+(inside its fortress, or everywhere) nothing joins. A new chunk also starts with striders (and creatures of modern mods) by the game's own chance and rules, in the
+step in which the game's Nether gets them; if the mod's generator asks for the animals of the game's Nether biome itself, they do not come a second time.
 
 A feature stands where the block tags let it: ancient debris needs a block of `minecraft:base_stone_nether` (netherrack, basalt, blackstone). In land that a mod makes
 of blocks of its own that are not in the tag there is none. The additions of a chunk are made after every old population that builds in it, with random numbers of

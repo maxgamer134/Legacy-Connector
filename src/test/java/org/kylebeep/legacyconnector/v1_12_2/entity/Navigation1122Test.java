@@ -2,6 +2,8 @@ package org.kylebeep.legacyconnector.v1_12_2.entity;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 import java.util.List;
 import java.util.Map;
@@ -102,7 +104,7 @@ class Navigation1122Test {
 
     private static int visited(java.util.function.Function<NodeEvaluator, PathFinder> search) throws ReflectiveOperationException {
         var corridor = new Corridor();
-        search.apply(corridor).findPath((Region) unsafe.allocateInstance(Region.class), null, Set.of(new BlockPos(5000, 0, 0)), 4000, 0, 1);
+        search.apply(corridor).findPath((Region) unsafe.allocateInstance(Region.class), null, Set.of(new BlockPos(3900, 0, 0)), 4000, 0, 1);
         return corridor.visited;
     }
 
@@ -121,6 +123,78 @@ class Navigation1122Test {
         for (var version : List.of("", "1.9.4", "1.10.2", "1.11.2")) {
             for (int offered : new int[] {0, 96, 448}) assertEquals(limit, visited(e -> search(e, offered, version)), version + " offered " + offered);
         }
+    }
+
+    /** Two ways to (3, 0, 3): three corners, a little worse to walk on, or along the two sides. */
+    private static final class Corners extends NodeEvaluator {
+        private final Map<BlockPos, Node> nodes = new java.util.HashMap<>();
+
+        private Node at(int x, int z) {
+            return nodes.computeIfAbsent(new BlockPos(x, 0, z), p -> {
+                var node = new Node(x, 0, z);
+                if (x == z && x < 3) node.costMalus = 0.1F;
+                return node;
+            });
+        }
+
+        @Override
+        public void prepare(PathNavigationRegion region, Mob mob) {
+        }
+
+        @Override
+        public void done() {
+        }
+
+        @Override
+        public Node getStart() {
+            return at(0, 0);
+        }
+
+        @Override
+        public Target getTarget(double x, double y, double z) {
+            return new Target(at((int) x, (int) z));
+        }
+
+        @Override
+        public int getNeighbors(Node[] neighbors, Node node) {
+            int n = 0;
+            if (node.x == node.z && node.x < 3) neighbors[n++] = at(node.x + 1, node.z + 1);
+            if (node.z == 0 && node.x < 3) neighbors[n++] = at(node.x + 1, 0);
+            if (node.x == 3 && node.z < 3) neighbors[n++] = at(3, node.z + 1);
+            return n;
+        }
+
+        @Override
+        public PathType getPathTypeOfMob(PathfindingContext context, int x, int y, int z, Mob mob) {
+            return PathType.WALKABLE;
+        }
+
+        @Override
+        public PathType getPathType(PathfindingContext context, int x, int y, int z) {
+            return PathType.WALKABLE;
+        }
+    }
+
+    private static net.minecraft.world.level.pathfinder.Path way(PathFinder search, BlockPos to) throws ReflectiveOperationException {
+        return search.findPath((Region) unsafe.allocateInstance(Region.class), null, Set.of(to), 100, 0, 1);
+    }
+
+    /** {@code PathPoint.distanceManhattan} measured the steps: a corner costs as much as the two steps around it. */
+    @Test
+    void aCornerIsNoShortCut() throws ReflectiveOperationException {
+        var to = new BlockPos(3, 0, 3);
+        assertEquals(4, way(new PathFinder(new Corners(), 200), to).getNodeCount(), "the game of today cuts the corners");
+        var path = way(search(new Corners(), 0, ""), to);
+        assertEquals(7, path.getNodeCount());
+        assertEquals(to, path.getNode(6).asBlockPos());
+        assertEquals(new BlockPos(3, 0, 0), path.getNode(3).asBlockPos());
+    }
+
+    @Test
+    void thereIsNoPathWhereEveryStepLeadsAway() throws ReflectiveOperationException {
+        var behind = new BlockPos(-5, 0, 0);
+        assertNotNull(way(new PathFinder(new Corridor(), 200), behind), "the game of today: a path of the place it stands on");
+        assertNull(way(search(new Corridor(), 0, ""), behind));
     }
 
     @Test

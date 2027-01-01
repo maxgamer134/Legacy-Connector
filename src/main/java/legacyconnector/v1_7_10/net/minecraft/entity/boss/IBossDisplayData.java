@@ -8,6 +8,11 @@ public interface IBossDisplayData {
 
     float getHealth();
 
+    /** The health the bar shows. Up to 1.5.2 a boss had a method of its own for it (getBossHealth, 1.4.7's getDragonHealth), which a mod's boss answers here. */
+    default float mcc$bossHealth() {
+        return getHealth();
+    }
+
     /** The boss bar's title (every entity has it). */
     IChatComponent getFormattedCommandSenderName();
 

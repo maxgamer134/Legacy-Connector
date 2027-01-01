@@ -93,12 +93,15 @@ public final class Client1710 {
         LoadingScreens1710.register(net.neoforged.neoforge.common.NeoForge.EVENT_BUS);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST,
                 (net.neoforged.neoforge.client.event.ClientTickEvent.Pre e) -> ReplacedKeys1710.tick());
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.HIGHEST,
+                (net.neoforged.neoforge.client.event.RenderFrameEvent.Pre e) -> LeafGraphics.tellGameLeaves(false)); // before the mods' render ticks, which copy it
         WorldScreenshotTest.register();
         ScreenEvents1710.register();
         org.kylebeep.legacyconnector.core.client.TooltipOnTop.register();
         org.kylebeep.legacyconnector.compat.gtnhlib.RenderTooltipEvents.register();
         org.kylebeep.legacyconnector.compat.gtnhlib.MeshTessellator.register();
         RenderEvents1710.register();
+        RenderContext.guardListeners();
         FirstPersonPose.register();
         LegacyKeyConflicts.register();
         LegacyArmorLayer.registerOverlayHiding();

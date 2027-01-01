@@ -301,9 +301,11 @@ public abstract class RenderLivingBase<T extends EntityLivingBase> extends Rende
     protected void renderLayers(T entitylivingbaseIn, float limbSwing, float limbSwingAmount, float partialTicks, float ageInTicks, float netHeadYaw, float headPitchIn, float scaleIn) {
         for (LayerRenderer<T> layer : layerRenderers) {
             boolean bright = setBrightness(entitylivingbaseIn, partialTicks, layer.shouldCombineTextures());
+            var before = org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.mark();
             try {
                 layer.doRenderLayer(entitylivingbaseIn, limbSwing, limbSwingAmount, partialTicks, ageInTicks, netHeadYaw, headPitchIn, scaleIn);
             } catch (RuntimeException | LinkageError e) {
+                org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.back(before);
                 RenderErrors1122.report("rendering the layer " + layer.getClass().getName(), e);
             }
             if (bright) unsetBrightness();

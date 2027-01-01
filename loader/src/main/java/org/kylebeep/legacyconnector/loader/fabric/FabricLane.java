@@ -124,7 +124,7 @@ public final class FabricLane {
                 }
                 String toml = text(zip, "META-INF/neoforge.mods.toml");
                 if (toml.contains("\"fabric_api\"") && toml.contains("Forgified Fabric API")) fabricApi = jar;
-                for (var m = MOD_ID.matcher(toml); m.find(); ) installed.put(key(m.group(1)), jar.getFileName().toString());
+                for (String id : org.kylebeep.legacyconnector.loader.ModsToml.modIds(toml)) installed.put(key(id), jar.getFileName().toString());
                 // a jar with a Forge or NeoForge part is that lane's
                 if ((!toml.isEmpty() || zip.getEntry("META-INF/mods.toml") != null) && !ConnectorPlaceholder.is(zip)) continue;
             } catch (IOException | RuntimeException e) {
@@ -699,8 +699,6 @@ public final class FabricLane {
             // one class that cannot be read leaves the others
         }
     }
-
-    private static final java.util.regex.Pattern MOD_ID = java.util.regex.Pattern.compile("(?ms)^\\s*\\[\\[mods]]\\s*$(?:(?!^\\s*\\[).)*?^\\s*modId\\s*=\\s*[\"']([^\"']+)[\"']");
 
     /** Fabric's {@code my-mod} is {@code my_mod} on NeoForge. */
     private static String key(String id) {

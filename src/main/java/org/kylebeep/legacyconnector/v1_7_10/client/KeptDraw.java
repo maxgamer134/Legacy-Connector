@@ -17,6 +17,11 @@ public final class KeptDraw {
     static final int MAX_COPIES = 32;
     /** Copies made before the draw may be given up, and the draws each of them has to be good for. */
     static final int MIN_BAKES = 6, DRAWS_PER_BAKE = 6;
+    /**
+     * Draws after which both counts are halved: what was good for a long time must not pay for a copy in every frame later on (stars drawn alike all night
+     * fade in the morning, each frame with another colour).
+     */
+    static final int REMEMBERED = 360;
     /** Draws of data that stays the same after which a draw given up while its data changed all the time gets another chance. */
     static final int RETRY = 120;
     /** Draws after which copies given up because every draw came under another state are tried again (fog that settles once the player stands still). */
@@ -212,7 +217,10 @@ public final class KeptDraw {
                 off = changed = false;
                 draws = bakes = 0;
             }
-            draws++;
+            if (++draws >= REMEMBERED) {
+                draws /= 2;
+                bakes /= 2;
+            }
             for (int i = kept.size() - 1; i >= 0; i--) {
                 C c = kept.get(i);
                 if (!copies.matches(c, state)) continue;

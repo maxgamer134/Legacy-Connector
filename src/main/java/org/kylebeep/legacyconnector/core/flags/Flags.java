@@ -151,6 +151,8 @@ public enum Flags implements Switch {
     SHOT_PACE("legacyconnector.shotPace", Type.STRING, "ready", Category.TEST, "How the screenshot test waits before a shot: ready = until the chunks around the camera are loaded and drawn (tick-driven); fixed = the old fixed tick counts."),
     /** Test clients are muted from launch; any value but false turns the game's sound back on. */
     SHOT_SOUND("legacyconnector.shotSound", Type.FLAG, "false", Category.TEST, "Test clients (screenshot test) are muted from launch (every sound category at zero, for the session only); true keeps the game's sound settings."),
+    /** Client: serve resource packs of pack_format 1-3 with the game's own reader (no lower-cased names, no legacy sounds.json conversion). */
+    NO_LEGACY_PACK_ADAPTER("legacyconnector.noLegacyPackAdapter", Type.FLAG, "false", Category.WORKAROUND, "Client: serve resource packs of pack_format 1-3 (1.6-1.12) with the game's own reader instead of LegacyFormatPacks (no lower-cased file names, no legacy sounds.json conversion)."),
     /** 1.20.1: diagnostics in the compat buffer builder. */
     NO_LOAD_CONTAINMENT("legacyconnector.noLoadContainment", Type.FLAG, "false", Category.WORKAROUND, "1.20.1: do not contain exceptions of a translated mod's load-phase handlers (let FML stop the start as NeoForge does)."),
     BUFFER_DIAG("legacyconnector.bufferDiag", Type.FLAG, "false", Category.DEBUG, "1.20.1: diagnostics in the compat buffer builder."),

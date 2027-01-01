@@ -186,6 +186,24 @@ class WorldCapabilities1122Test {
         assertEquals(9, load(level("b")).getCapability(COUNTER, null).value);
     }
 
+    /** Forge kept them as the saved data "capabilities" in the world's own storage, where mods look for them. */
+    @Test
+    void theWorldsStorageShowsThemAndDoesNotSaveThem() throws Exception {
+        attach("counter", () -> new Saved(COUNTER));
+        var level = level("a");
+        var world = load(level);
+        world.getCapability(COUNTER, null).value = 7;
+        var shown = world.getPerWorldStorage().getOrLoadData(legacyconnector.v1_12_2.net.minecraftforge.common.util.WorldCapabilityData.class, "capabilities");
+        var data = assertInstanceOf(legacyconnector.v1_12_2.net.minecraftforge.common.util.WorldCapabilityData.class, shown);
+        assertEquals(7, data.writeToNBT(new NBTTagCompound()).getCompoundTag("legacytest:counter").getInteger("value"));
+        save(level);
+        world.getPerWorldStorage().saveAllData();
+        net.neoforged.neoforge.common.IOUtilities.waitUntilIOWorkerComplete();
+        try (var files = Files.list(folder("a"))) {
+            assertEquals(List.of(WorldCapabilities1122.FILE + ".dat"), files.map(f -> f.getFileName().toString()).toList());
+        }
+    }
+
     /** The client works out the sky's darkness in the constructor of its world, where Forge had gathered nothing yet. */
     @Test
     void whatIsAskedWhileTheWorldIsMadeFindsNoData() throws Exception {

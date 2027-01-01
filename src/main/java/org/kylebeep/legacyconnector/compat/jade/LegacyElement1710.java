@@ -49,6 +49,7 @@ final class LegacyElement1710 extends Element {
             renderer.draw(params, looking);
             GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         } catch (RuntimeException | LinkageError e) {
+            RenderContext.failed();
             broken = true;
         } finally {
             RenderContext.end();

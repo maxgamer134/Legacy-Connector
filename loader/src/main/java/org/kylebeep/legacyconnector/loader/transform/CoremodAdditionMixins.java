@@ -50,7 +50,7 @@ public final class CoremodAdditionMixins {
 
     private CoremodAdditionMixins() {}
 
-    /** Changes of Forge's own classes: only code at the start and the returns of their methods is taken. */
+    /** Changes of Forge's own classes and of the old game's libraries: code at the start and the returns of their methods is taken, a library's method changed inside as a whole. */
     private static final Map<String, List<CoremodHookScan.Change>> FORGE_CHANGES = new ConcurrentHashMap<>();
 
     static void recordForge(String mc, List<CoremodHookScan.Change> changes) {
@@ -168,7 +168,12 @@ public final class CoremodAdditionMixins {
             var info = shim == null ? null : shim.get(jar.version.shimPrefix() + c.before().name);
             if (info == null || !classes.containsKey(c.transformer().replace('.', '/'))) continue;
             try {
-                put(mixins, ends(c, jar, shim, info.methods, CoremodInPlaceSwaps.selector(jar.version, shim)));
+                var selector = CoremodInPlaceSwaps.selector(jar.version, shim);
+                ClassNode ends = ends(c, jar, shim, info.methods, selector);
+                put(mixins, ends);
+                if (CoremodHookScan.ofLibrary(c.before().name)) {
+                    put(mixins, CoremodInPlaceSwaps.changedInside(c.before(), c.after(), packageOf(jar), m -> info.methods.containsKey(selector.apply(m)), selector, ends, c.transformer()));
+                }
             } catch (RuntimeException e) {
                 // an unreadable change: the class stays as the shim has it
             }

@@ -11,7 +11,8 @@ import net.minecraft.world.item.ItemStack;
  * returned; 1.17 made both void. 1.16 answered (checked in the 1.16.5 game classes) for a plain or right click ({@code PICKUP}, button 0 or 1, no
  * drag going on) on a slot a copy of the stack it held before the click; for a shift click ({@code QUICK_MOVE}) a copy of the last stack
  * {@code transferStackInSlot} moved while the slot still held that item (empty when one move emptied it); anything else empty. The shift click
- * result is recorded where 1.21.1's loop tests the same condition ({@code ContainerClickResult1165Mixin}).
+ * result is recorded where 1.21.1's loop tests the same condition ({@code ContainerClickResult1165Mixin}). A menu whose class overrides the click
+ * answers what the override returned, which its bridge hands to {@link #answered}.
  */
 public final class ClickResult1165 {
     private static final ThreadLocal<ItemStack[]> RECORDING = new ThreadLocal<>();
@@ -43,16 +44,44 @@ public final class ClickResult1165 {
         return click.answer()[0];
     }
 
+    /** A whole click a mod makes, whose answer an override of the menu's class decides. */
+    private static final class Whole {
+        final AbstractContainerMenu menu;
+        final Whole outer = WHOLE.get();
+        boolean answered;
+        ItemStack answer;
+
+        Whole(AbstractContainerMenu menu) {
+            this.menu = menu;
+        }
+    }
+
+    private static final ThreadLocal<Whole> WHOLE = new ThreadLocal<>();
+
+    /** A menu's own 1.16 click, reached through the game's void one, returned {@code answer}: the mod that made the click gets it. */
+    public static void answered(ItemStack answer, Object menu) {
+        for (Whole w = WHOLE.get(); w != null; w = w.outer) {
+            if (w.menu != menu) continue;
+            w.answered = true;
+            w.answer = answer;
+            return;
+        }
+    }
+
     /** Runs {@code click} (the 1.21.1 click) and answers what 1.16's {@code slotClick} returned for it. */
     public static ItemStack around(AbstractContainerMenu menu, int slot, int button, ClickType type, Runnable click) {
+        Whole whole = new Whole(menu);
         Object started = start(menu, slot, button, type, null);
+        WHOLE.set(whole);
         ItemStack out = ItemStack.EMPTY;
         try {
             click.run();
         } finally {
             out = finish(started);
+            if (whole.outer == null) WHOLE.remove();
+            else WHOLE.set(whole.outer);
         }
-        return out;
+        return whole.answered ? whole.answer : out;
     }
 
     /** The shift click loop found the slot still holding the moved item: 1.16 kept a copy of the moved stack as the result. */

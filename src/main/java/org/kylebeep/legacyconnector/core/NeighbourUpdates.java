@@ -53,8 +53,17 @@ public final class NeighbourUpdates {
     }
 
     private static boolean write(LevelAccessor level, BlockPos pos, BlockState state, int flags) {
-        if (UnloadingChunk.writing()) UnloadingChunk.wrote(level, pos);
         int how = level instanceof ServerLevel ? quiet(flags) : flags;
+        if (UnloadingChunk.writing()) {
+            if (UnloadingChunk.keeps(level, pos, state, flags)) return true;
+            if (UnloadingChunk.leavingTile() && level instanceof ServerLevel server) {
+                // the blocks around may stand in the chunk that goes: they hear of it when that is done
+                boolean changed = level.setBlock(pos, state, how & ~Block.UPDATE_NEIGHBORS | Block.UPDATE_KNOWN_SHAPE);
+                if (changed && (flags & Block.UPDATE_NEIGHBORS) != 0) UnloadingChunk.tellLater(server, pos, state);
+                return changed;
+            }
+            UnloadingChunk.wrote(level, pos);
+        }
         if (!enter(level, pos)) return level.setBlock(pos, state, how);
         try {
             return level.setBlock(pos, state, how);
@@ -288,6 +297,7 @@ public final class NeighbourUpdates {
     /**
      * The other thing a change of a block entity told the blocks around it ({@code onNeighborChange}, with the place of the block entity): right beside it all of
      * them, behind a solid block those that ask for it, as comparators do. For an update that waited, which knows the block that changed and not where it is.
+     * It waited for the block right beside; where that one is solid, the one behind it is told as well.
      */
     public static void changedBeside(ServerLevel level, BlockPos pos, BlockState source) {
         if (!source.hasBlockEntity()) return;
@@ -301,6 +311,11 @@ public final class NeighbourUpdates {
                         || !level.getBlockState(from).is(source.getBlock())) continue;
             }
             told.onNeighborChange(level, pos, from);
+            if (from.distManhattan(pos) != 1 || !told.isRedstoneConductor(level, pos)) continue;
+            BlockPos behind = pos.relative(side.getOpposite());
+            if (!readable(level, behind)) continue;
+            BlockState there = level.getBlockState(behind);
+            if (there.getWeakChanges(level, behind)) there.onNeighborChange(level, behind, from);
         }
     }
 
@@ -350,6 +365,32 @@ public final class NeighbourUpdates {
             if (ReadyChunks.ready(level, at.getX() >> 4, at.getZ() >> 4)) state = state.updateShape(side, level.getBlockState(at), level, pos, at);
         }
         return state;
+    }
+
+    /**
+     * What the old games drew from the blocks beside it and today's keeps in the state (1.12.2 {@code getActualState}, 1.7.10 the renderer): the arms of
+     * fences, panes and walls, the corners of stairs, the low gate, the lines of redstone and tripwire, the chorus plant, snow on grass. Old code writes
+     * the plain block, so it is joined here as it stands. Only the state to write is worked out: nothing is written or told, and the flags of the write
+     * stay the mod's. For a level that lives; a chunk being made is joined when it is finished.
+     */
+    public static BlockState drawn(BlockState written, LevelAccessor level, BlockPos pos) {
+        if (!WrittenKinds.joins(written) || level instanceof net.minecraft.server.level.WorldGenRegion) return written;
+        Block block = written.getBlock();
+        boolean wire = block instanceof net.minecraft.world.level.block.RedStoneWireBlock, chorus = block instanceof net.minecraft.world.level.block.ChorusPlantBlock;
+        if (wire) {
+            BlockState stood = level.getBlockState(pos);
+            var power = net.minecraft.world.level.block.RedStoneWireBlock.POWER;
+            if (stood.is(block)) return stood.setValue(power, written.getValue(power)); // its lines are there, and a player may have made it a dot
+            // joined to nothing it gave power to all sides, as today's cross does and its dot does not
+            for (var side : net.minecraft.world.level.block.RedStoneWireBlock.PROPERTY_BY_DIRECTION.values())
+                written = written.setValue(side, net.minecraft.world.level.block.state.properties.RedstoneSide.SIDE);
+        }
+        // these look at every side whichever one they are told of: beside a chunk that isn't loaded they are joined when it arrives, never waited for
+        if ((wire || chorus || block instanceof net.minecraft.world.level.block.StairBlock || block instanceof net.minecraft.world.level.block.FenceGateBlock)
+                && level instanceof ServerLevel server && besideMissing(pos, (cx, cz) -> ReadyChunks.ready(server, cx, cz))) return written;
+        if (chorus) return net.minecraft.world.level.block.ChorusPlantBlock.getStateWithConnections(level, pos, written);
+        BlockState joined = connected(written, level, pos);
+        return joined.is(block) ? joined : written; // the old game wrote what nothing holds, too
     }
 
     /** Whether {@code from} is two blocks away in a straight line: a comparator update that went through a solid block (every other update comes from beside). */

@@ -269,7 +269,8 @@ public class RenderPlayer extends RendererLivingEntity {
 
     /** The ears of the player deadmau5, turned with the head: two copies of the model's ear. */
     void mcc$renderEars(legacyconnector.v1_7_10.net.minecraft.client.entity.AbstractClientPlayer player, float partialTicks) {
-        if (modelBipedMain == null || org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.pose() == null) return;
+        // no matrix is needed: a mod may ask its renderer between two frames, and the model's own steps are asked then too
+        if (modelBipedMain == null) return;
         bindTexture(player.getLocationSkin());
         float yaw = EntityPlayer.mcc$get$prevRotationYaw(player) + (EntityPlayer.mcc$get$rotationYaw(player) - EntityPlayer.mcc$get$prevRotationYaw(player)) * partialTicks
                 - (EntityPlayer.mcc$get$prevRenderYawOffset(player)
@@ -305,9 +306,15 @@ public class RenderPlayer extends RendererLivingEntity {
      * the modern xCloak/yCloak/zCloak), swung by walking (camera bob) and by sneaking. Not drawn for an invisible player or one who hides it.
      */
     void mcc$renderCape(legacyconnector.v1_7_10.net.minecraft.client.entity.AbstractClientPlayer player, float partialTicks) {
-        if (modelBipedMain == null || org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.pose() == null) return;
+        if (modelBipedMain == null) return;
         if (!player.hasCape() || player.isInvisible() || player.getHideCape()) return;
         bindTexture(player.getLocationCape());
+        mcc$drawCape(player, partialTicks);
+    }
+
+    /** The cape alone, with the texture that is bound. */
+    public void mcc$drawCape(EntityPlayer player, float partialTicks) {
+        if (modelBipedMain == null) return;
         org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.push();
         try {
             float pt = partialTicks;

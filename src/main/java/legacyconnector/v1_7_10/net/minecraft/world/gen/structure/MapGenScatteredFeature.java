@@ -33,6 +33,10 @@ public class MapGenScatteredFeature extends MapGenStructure {
     /** Whether the position is inside a swamp hut of this generator (chunk providers spawn witches there). */
     public boolean func_143030_a(int x, int y, int z) {
         StructureStart start = func_143028_c(x, y, z);
+        if (start == null && mcc$gamesHere()) {
+            return org.kylebeep.legacyconnector.v1_7_10.bridge.GameStructures1710.inPiece(this.worldObj, org.kylebeep.legacyconnector.v1_7_10.bridge.GameStructures1710.HUT,
+                    new net.minecraft.core.BlockPos(x, y, z));
+        }
         if (start == null || start.getComponents().isEmpty()) return false;
         return start.getComponents().get(0).getClass().getSimpleName().equals("SwampHut");
     }

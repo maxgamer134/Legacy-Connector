@@ -79,7 +79,7 @@ public final class WorldTypes1152 implements CodeDimensions.LevelSource {
         // a type without a generator of its own made the normal world
         boolean own = ownGenerator(type.getClass());
         return new LegacyWorldPresetPack.Preset(id, type.getName(), owner, "generator." + type.getName(), own ? generator(LevelStem.OVERWORLD) : null,
-                own ? Map.of(LevelStem.NETHER.location().toString(), generator(LevelStem.NETHER), LevelStem.END.location().toString(), generator(LevelStem.END)) : Map.of());
+                own ? Map.of(LevelStem.NETHER.location().toString(), generator(LevelStem.NETHER), LevelStem.END.location().toString(), generator(LevelStem.END)) : Map.of(), false);
     }
 
     static boolean ownGenerator(Class<?> type) {

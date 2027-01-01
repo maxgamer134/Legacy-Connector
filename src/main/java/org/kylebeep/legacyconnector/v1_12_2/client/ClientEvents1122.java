@@ -145,6 +145,7 @@ public final class ClientEvents1122 {
         bus.addListener(ClientEvents1122::onScreenshot);
         bus.addListener(ClientEvents1122::onSoundSource);
         bus.addListener(ClientEvents1122::onStreamingSource);
+        bus.addListener(net.neoforged.bus.api.EventPriority.LOWEST, (net.neoforged.neoforge.client.event.ClientTickEvent.Pre e) -> ReplacedKeys1122.tick());
         bus.addListener((net.neoforged.neoforge.client.event.ClientTickEvent.Post e) -> tickMusic());
         bus.addListener((net.neoforged.neoforge.client.event.ClientTickEvent.Post e) -> postPushOut());
         bus.addListener((net.neoforged.neoforge.client.event.ClientTickEvent.Post e) -> legacyconnector.v1_12_2.net.minecraft.client.renderer.RenderGlobal.mcc$countClouds());
@@ -274,6 +275,7 @@ public final class ClientEvents1122 {
             stack.getItem().renderHelmetOverlay(stack, legacyconnector.v1_12_2.net.minecraft.client.Minecraft.mcc$get$player(legacyMc()),
                     new ScaledResolution(legacyMc()), partial);
         } catch (RuntimeException | LinkageError ex) {
+            RenderContext.failed();
             org.kylebeep.legacyconnector.core.degraded.Ledgers.swallowed("1.12.2 helmet overlay", null, ex);
             if (FAILURES.merge("helmet " + ex, 1, Integer::sum) == 1) {
                 LOG.warn("The helmet overlay of {} failed (reported once): {}", stack.getItem().getClass().getName(), ex.toString());
@@ -790,7 +792,7 @@ public final class ClientEvents1122 {
      * The legacy renderer handed to RenderLivingEvent: a player's skin renderer, a legacy entity's own renderer, or null for a modern entity
      * the legacy side has no renderer of (handlers read {@code event.getRenderer().getMainModel()}; null made Techguns' handler throw).
      */
-    private static legacyconnector.v1_12_2.net.minecraft.client.renderer.entity.RenderLivingBase<legacyconnector.v1_12_2.net.minecraft.entity.EntityLivingBase> livingRenderer(
+    static legacyconnector.v1_12_2.net.minecraft.client.renderer.entity.RenderLivingBase<legacyconnector.v1_12_2.net.minecraft.entity.EntityLivingBase> livingRenderer(
             net.minecraft.world.entity.LivingEntity entity, legacyconnector.v1_12_2.net.minecraft.entity.EntityLivingBase living) {
         Object found;
         if (entity instanceof net.minecraft.world.entity.player.Player player) {
@@ -887,7 +889,7 @@ public final class ClientEvents1122 {
     }
 
     /** The legacy renderer of a player's skin model ("default" or "slim"). */
-    private static legacyconnector.v1_12_2.net.minecraft.client.renderer.entity.RenderPlayer playerRenderer(net.minecraft.world.entity.player.Player player) {
+    static legacyconnector.v1_12_2.net.minecraft.client.renderer.entity.RenderPlayer playerRenderer(net.minecraft.world.entity.player.Player player) {
         var manager = legacyMc().getRenderManager();
         if (manager == null) return null;
         String type = player instanceof net.minecraft.client.player.AbstractClientPlayer p
@@ -1466,12 +1468,14 @@ public final class ClientEvents1122 {
     // ---------------------------------------------------------------- sound engine
 
     private static void onSoundSource(net.neoforged.neoforge.client.event.sound.PlaySoundSourceEvent e) {
+        SoundSources1122.started(e.getSound(), e.getChannel(), false);
         if (!wants(legacyconnector.v1_12_2.net.minecraftforge.client.event.sound.PlaySoundSourceEvent.class)) return;
         post(new legacyconnector.v1_12_2.net.minecraftforge.client.event.sound.PlaySoundSourceEvent(legacyconnector.v1_12_2.net.minecraft.client.audio.SoundManager.mcc$INSTANCE,
                 LegacySounds1122.legacy(e.getSound()), Integer.toHexString(System.identityHashCode(e.getChannel()))), "sound source");
     }
 
     private static void onStreamingSource(net.neoforged.neoforge.client.event.sound.PlayStreamingSourceEvent e) {
+        SoundSources1122.started(e.getSound(), e.getChannel(), true);
         if (!wants(legacyconnector.v1_12_2.net.minecraftforge.client.event.sound.PlayStreamingSourceEvent.class)) return;
         post(new legacyconnector.v1_12_2.net.minecraftforge.client.event.sound.PlayStreamingSourceEvent(
                 legacyconnector.v1_12_2.net.minecraft.client.audio.SoundManager.mcc$INSTANCE, LegacySounds1122.legacy(e.getSound()),

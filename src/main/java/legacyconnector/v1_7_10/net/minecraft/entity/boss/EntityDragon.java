@@ -1,23 +1,28 @@
 package legacyconnector.v1_7_10.net.minecraft.entity.boss;
 
+import java.util.List;
+import legacyconnector.v1_7_10.net.minecraft.block.Block;
 import legacyconnector.v1_7_10.net.minecraft.block.BlockEndPortal;
 import legacyconnector.v1_7_10.net.minecraft.entity.Entity;
 import legacyconnector.v1_7_10.net.minecraft.entity.EntityLiving;
+import legacyconnector.v1_7_10.net.minecraft.entity.EntityLivingBase;
 import legacyconnector.v1_7_10.net.minecraft.entity.IEntityMultiPart;
 import legacyconnector.v1_7_10.net.minecraft.entity.SharedMonsterAttributes;
+import legacyconnector.v1_7_10.net.minecraft.entity.item.EntityEnderCrystal;
 import legacyconnector.v1_7_10.net.minecraft.entity.monster.IMob;
 import legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayer;
 import legacyconnector.v1_7_10.net.minecraft.init.Blocks;
+import legacyconnector.v1_7_10.net.minecraft.util.AxisAlignedBB;
 import legacyconnector.v1_7_10.net.minecraft.util.DamageSource;
 import legacyconnector.v1_7_10.net.minecraft.util.IChatComponent;
 import legacyconnector.v1_7_10.net.minecraft.util.MathHelper;
+import legacyconnector.v1_7_10.net.minecraft.util.Vec3;
 import legacyconnector.v1_7_10.net.minecraft.world.World;
 
 /**
- * 1.7.10 ender dragon, the base of mods' dragon bosses (Draconic Evolution's), which usually replace its flight AI with
- * their own copy: the body parts, the 64-tick position ring buffer their models read and the part-damage rules. The parts
- * are not entities of the world; the dragon itself takes the hits (a modern player cannot target a part), counted as body
- * hits.
+ * 1.7.10's ender dragon, the base of mods' dragon bosses and what a mod makes with {@code new EntityDragon(world)}: its flight, attacks, body parts, the 64-tick
+ * position ring buffer the models read and its death. Today's dragon is not used for them: it circles points around the middle of the world and looks for
+ * players only there. One of today's dragons seen by old code is a view and does nothing of this itself.
  */
 public class EntityDragon extends EntityLiving implements IBossDisplayData, IEntityMultiPart, IMob {
     public double targetX;
@@ -124,6 +129,7 @@ public class EntityDragon extends EntityLiving implements IBossDisplayData, IEnt
         mcc$set$noClip(this, true);
         this.isImmuneToFire = true;
         this.targetY = 100.0D;
+        mcc$set$ignoreFrustumCheck(this, true); // its boss bar is set by its renderer, so it is asked for also when the player looks away
     }
 
     /** The hit box that stands for this one of the game's dragon, or null. Its neck is not among 1.7.10's seven. */
@@ -182,29 +188,290 @@ public class EntityDragon extends EntityLiving implements IBossDisplayData, IEnt
         return out;
     }
 
-    /** Records this tick's yaw and height (what vanilla's flight AI did first each tick; mods' copies do it themselves). */
+    private Entity target;
+
+    /**
+     * 1.7.10's flight and attacks, read from its bytecode: to a point within 60 blocks of the middle of the world or to a player, the wings push, the head bites, and what
+     * the head and the body touch is gone. It never ran the walking and AI of other mobs.
+     */
     @Override
     public void onLivingUpdate() {
-        mcc$local_prevAnimTime = mcc$local_animTime;
-        mcc$local_animTime += 0.1F;
-        float yaw = MathHelper.wrapAngleTo180_float(mcc$get$rotationYaw(this));
-        mcc$set$rotationYaw(this, yaw);
-        double y = mcc$get$posY(this);
+        World world = mcc$world();
+        if (!mcc$hosted() || world == null) {
+            super.onLivingUpdate();
+            return;
+        }
+        if (world.isRemote) {
+            float beat = MathHelper.cos(mcc$get$animTime(this) * (float) Math.PI * 2.0F);
+            float before = MathHelper.cos(mcc$get$prevAnimTime(this) * (float) Math.PI * 2.0F);
+            if (before <= -0.3F && beat >= -0.3F) {
+                world.playSound(mcc$get$posX(this), mcc$get$posY(this), mcc$get$posZ(this), "mob.enderdragon.wings", 5.0F, 0.8F + rand.nextFloat() * 0.3F, false);
+            }
+        }
+        mcc$set$prevAnimTime(this, mcc$get$animTime(this));
+        if (getHealth() <= 0.0F) {
+            float i = (rand.nextFloat() - 0.5F) * 8.0F;
+            float j = (rand.nextFloat() - 0.5F) * 4.0F;
+            float k = (rand.nextFloat() - 0.5F) * 8.0F;
+            world.spawnParticle("largeexplode", mcc$get$posX(this) + i, mcc$get$posY(this) + 2.0D + j, mcc$get$posZ(this) + k, 0.0D, 0.0D, 0.0D);
+            return;
+        }
+        updateDragonEnderCrystal();
+        float beat = 0.2F / (mcc$speed() * 10.0F + 1.0F);
+        beat *= (float) Math.pow(2.0D, mcc$get$motionY(this));
+        mcc$set$animTime(this, mcc$get$animTime(this) + (slowed ? beat * 0.5F : beat));
+        mcc$set$rotationYaw(this, MathHelper.wrapAngleTo180_float(mcc$get$rotationYaw(this)));
         if (ringBufferIndex < 0) {
             for (double[] entry : ringBuffer) {
-                entry[0] = yaw;
-                entry[1] = y;
+                entry[0] = mcc$get$rotationYaw(this);
+                entry[1] = mcc$get$posY(this);
             }
         }
         if (++ringBufferIndex == ringBuffer.length) ringBufferIndex = 0;
-        ringBuffer[ringBufferIndex][0] = yaw;
-        ringBuffer[ringBufferIndex][1] = y;
-        super.onLivingUpdate();
+        ringBuffer[ringBufferIndex][0] = mcc$get$rotationYaw(this);
+        ringBuffer[ringBufferIndex][1] = mcc$get$posY(this);
+        if (world.isRemote) mcc$followServer();
+        else mcc$fly();
+        mcc$set$renderYawOffset(this, mcc$get$rotationYaw(this));
+        mcc$moveParts(world);
+        if (!world.isRemote) slowed = destroyBlocksInAABB(mcc$get$boundingBox(dragonPartHead)) | destroyBlocksInAABB(mcc$get$boundingBox(dragonPartBody));
+    }
+
+    /** How fast it goes over the ground. */
+    private float mcc$speed() {
+        return MathHelper.sqrt_double(mcc$get$motionX(this) * mcc$get$motionX(this) + mcc$get$motionZ(this) * mcc$get$motionZ(this));
+    }
+
+    private void mcc$followServer() {
+        if (newPosRotationIncrements <= 0) return;
+        double x = mcc$get$posX(this), y = mcc$get$posY(this), z = mcc$get$posZ(this);
+        x += (newPosX - x) / newPosRotationIncrements;
+        y += (newPosY - y) / newPosRotationIncrements;
+        z += (newPosZ - z) / newPosRotationIncrements;
+        float yaw = mcc$get$rotationYaw(this), pitch = mcc$get$rotationPitch(this);
+        double turn = MathHelper.wrapAngleTo180_double(newRotationYaw - yaw);
+        yaw = (float) (yaw + turn / newPosRotationIncrements);
+        pitch = (float) (pitch + (newRotationPitch - pitch) / newPosRotationIncrements);
+        --newPosRotationIncrements;
+        setPosition(x, y, z);
+        setRotation(yaw, pitch);
+    }
+
+    private void mcc$fly() {
+        double dx = targetX - mcc$get$posX(this);
+        double dy = targetY - mcc$get$posY(this);
+        double dz = targetZ - mcc$get$posZ(this);
+        double far = dx * dx + dy * dy + dz * dz;
+        if (target != null) {
+            targetX = mcc$get$posX(target);
+            targetZ = mcc$get$posZ(target);
+            double x = targetX - mcc$get$posX(this), z = targetZ - mcc$get$posZ(this);
+            double above = Math.min(0.4000000059604645D + Math.sqrt(x * x + z * z) / 80.0D - 1.0D, 10.0D);
+            targetY = mcc$get$boundingBox(target).minY + above;
+        } else {
+            targetX += rand.nextGaussian() * 2.0D;
+            targetZ += rand.nextGaussian() * 2.0D;
+        }
+        if (forceNewTarget || far < 100.0D || far > 22500.0D || mcc$get$isCollidedHorizontally(this) || mcc$get$isCollidedVertically(this)) setNewTarget();
+        // (the way to the target of before, as the original: the new one counts from the next tick)
+        dy /= MathHelper.sqrt_double(dx * dx + dz * dz);
+        float climb = 0.6F;
+        if (dy < -climb) dy = -climb;
+        if (dy > climb) dy = climb;
+        mcc$set$motionY(this, mcc$get$motionY(this) + dy * 0.10000000149011612D);
+        mcc$set$rotationYaw(this, MathHelper.wrapAngleTo180_float(mcc$get$rotationYaw(this)));
+        double wanted = 180.0D - Math.atan2(dx, dz) * 180.0D / Math.PI;
+        double turn = MathHelper.wrapAngleTo180_double(wanted - mcc$get$rotationYaw(this));
+        if (turn > 50.0D) turn = 50.0D;
+        if (turn < -50.0D) turn = -50.0D;
+        Vec3 way = Vec3.createVectorHelper(targetX - mcc$get$posX(this), targetY - mcc$get$posY(this), targetZ - mcc$get$posZ(this)).normalize();
+        float facing = mcc$get$rotationYaw(this) * (float) Math.PI / 180.0F;
+        Vec3 nose = Vec3.createVectorHelper(MathHelper.sin(facing), mcc$get$motionY(this), -MathHelper.cos(facing)).normalize();
+        float straight = (float) (nose.dotProduct(way) + 0.5D) / 1.5F;
+        if (straight < 0.0F) straight = 0.0F;
+        randomYawVelocity *= 0.8F;
+        float fast = mcc$speed() + 1.0F;
+        double faster = Math.sqrt(mcc$get$motionX(this) * mcc$get$motionX(this) + mcc$get$motionZ(this) * mcc$get$motionZ(this)) + 1.0D;
+        if (faster > 40.0D) faster = 40.0D;
+        randomYawVelocity = (float) (randomYawVelocity + turn * (0.699999988079071D / faster / fast));
+        mcc$set$rotationYaw(this, mcc$get$rotationYaw(this) + randomYawVelocity * 0.1F);
+        float part = (float) (2.0D / (faster + 1.0D));
+        moveFlying(0.0F, -1.0F, 0.06F * (straight * part + (1.0F - part)));
+        double mx = mcc$get$motionX(this), my = mcc$get$motionY(this), mz = mcc$get$motionZ(this);
+        if (slowed) moveEntity(mx * 0.800000011920929D, my * 0.800000011920929D, mz * 0.800000011920929D);
+        else moveEntity(mx, my, mz);
+        Vec3 going = Vec3.createVectorHelper(mcc$get$motionX(this), mcc$get$motionY(this), mcc$get$motionZ(this)).normalize();
+        float kept = 0.8F + 0.15F * ((float) (going.dotProduct(nose) + 1.0D) / 2.0F);
+        mcc$set$motionX(this, mcc$get$motionX(this) * kept);
+        mcc$set$motionZ(this, mcc$get$motionZ(this) * kept);
+        mcc$set$motionY(this, mcc$get$motionY(this) * 0.9100000262260437D);
+    }
+
+    private static void mcc$partSize(EntityDragonPart part, float width, float height) {
+        mcc$set$width(part, width);
+        mcc$set$height(part, height);
+    }
+
+    /** Head, body, wings and tail where its flight of the last ticks has them; in between the wings push and the head bites. */
+    private void mcc$moveParts(World world) {
+        mcc$partSize(dragonPartHead, 3.0F, 3.0F);
+        mcc$partSize(dragonPartTail1, 2.0F, 2.0F);
+        mcc$partSize(dragonPartTail2, 2.0F, 2.0F);
+        mcc$partSize(dragonPartTail3, 2.0F, 2.0F);
+        mcc$partSize(dragonPartBody, 5.0F, 3.0F);
+        mcc$partSize(dragonPartWing1, 4.0F, 2.0F);
+        mcc$partSize(dragonPartWing2, 4.0F, 3.0F);
+        float tilt = (float) (getMovementOffsets(5, 1.0F)[1] - getMovementOffsets(10, 1.0F)[1]) * 10.0F / 180.0F * (float) Math.PI;
+        float level = MathHelper.cos(tilt);
+        float drop = -MathHelper.sin(tilt);
+        float yaw = mcc$get$rotationYaw(this) * (float) Math.PI / 180.0F;
+        float sin = MathHelper.sin(yaw);
+        float cos = MathHelper.cos(yaw);
+        double x = mcc$get$posX(this), y = mcc$get$posY(this), z = mcc$get$posZ(this);
+        dragonPartBody.onUpdate();
+        dragonPartBody.setLocationAndAngles(x + sin * 0.5F, y, z - cos * 0.5F, 0.0F, 0.0F);
+        dragonPartWing1.onUpdate();
+        dragonPartWing1.setLocationAndAngles(x + cos * 4.5F, y + 2.0D, z + sin * 4.5F, 0.0F, 0.0F);
+        dragonPartWing2.onUpdate();
+        dragonPartWing2.setLocationAndAngles(x - cos * 4.5F, y + 2.0D, z - sin * 4.5F, 0.0F, 0.0F);
+        if (!world.isRemote && mcc$get$hurtTime(this) == 0) {
+            collideWithEntities(world.getEntitiesWithinAABBExcludingEntity(this, mcc$get$boundingBox(dragonPartWing1).expand(4.0D, 2.0D, 4.0D).offset(0.0D, -2.0D, 0.0D)));
+            collideWithEntities(world.getEntitiesWithinAABBExcludingEntity(this, mcc$get$boundingBox(dragonPartWing2).expand(4.0D, 2.0D, 4.0D).offset(0.0D, -2.0D, 0.0D)));
+            attackEntitiesInList(world.getEntitiesWithinAABBExcludingEntity(this, mcc$get$boundingBox(dragonPartHead).expand(1.0D, 1.0D, 1.0D)));
+        }
+        double[] shoulders = getMovementOffsets(5, 1.0F);
+        double[] now = getMovementOffsets(0, 1.0F);
+        float ahead = mcc$get$rotationYaw(this) * (float) Math.PI / 180.0F - randomYawVelocity * 0.01F;
+        float headSin = MathHelper.sin(ahead);
+        float headCos = MathHelper.cos(ahead);
+        x = mcc$get$posX(this);
+        y = mcc$get$posY(this);
+        z = mcc$get$posZ(this);
+        dragonPartHead.onUpdate();
+        dragonPartHead.setLocationAndAngles(x + headSin * 5.5F * level, y + (now[1] - shoulders[1]) + drop * 5.5F, z - headCos * 5.5F * level, 0.0F, 0.0F);
+        for (int i = 0; i < 3; ++i) {
+            EntityDragonPart tail = i == 0 ? dragonPartTail1 : i == 1 ? dragonPartTail2 : dragonPartTail3;
+            double[] then = getMovementOffsets(12 + i * 2, 1.0F);
+            float bend = mcc$get$rotationYaw(this) * (float) Math.PI / 180.0F + simplifyAngle(then[0] - shoulders[0]) * (float) Math.PI / 180.0F;
+            float tailSin = MathHelper.sin(bend);
+            float tailCos = MathHelper.cos(bend);
+            float root = 1.5F;
+            float along = (i + 1) * 2.0F;
+            tail.onUpdate();
+            tail.setLocationAndAngles(x - (sin * root + tailSin * along) * level, y + (then[1] - shoulders[1]) - (along + root) * drop + 1.5D,
+                    z + (cos * root + tailCos * along) * level, 0.0F, 0.0F);
+        }
+    }
+
+    /** The nearest crystal within 32 blocks gives a point of health every half second; one that is destroyed meanwhile costs ten. */
+    private void updateDragonEnderCrystal() {
+        World world = mcc$world();
+        var crystal = mcc$get$healingEnderCrystal(this);
+        if (crystal != null) {
+            if (mcc$get$isDead(crystal)) {
+                if (!world.isRemote) attackEntityFromPart(dragonPartHead, DamageSource.setExplosionSource(null), 10.0F);
+                mcc$set$healingEnderCrystal(this, null);
+            } else if (mcc$get$ticksExisted(this) % 10 == 0 && getHealth() < getMaxHealth()) {
+                setHealth(getHealth() + 1.0F);
+            }
+        }
+        if (rand.nextInt(10) != 0) return;
+        EntityEnderCrystal nearest = null;
+        double best = Double.MAX_VALUE;
+        for (Object found : world.getEntitiesWithinAABB(EntityEnderCrystal.class, mcc$get$boundingBox(this).expand(32.0D, 32.0D, 32.0D))) {
+            EntityEnderCrystal one = (EntityEnderCrystal) found;
+            double far = one.getDistanceSqToEntity(this);
+            if (far < best) {
+                best = far;
+                nearest = one;
+            }
+        }
+        mcc$set$healingEnderCrystal(this, nearest);
+    }
+
+    /** The wings throw what lives away from the body. */
+    private void collideWithEntities(List entities) {
+        var body = mcc$get$boundingBox(dragonPartBody);
+        double x = (body.minX + body.maxX) / 2.0D;
+        double z = (body.minZ + body.maxZ) / 2.0D;
+        for (Object o : entities) {
+            if (!(o instanceof EntityLivingBase)) continue;
+            Entity entity = (Entity) o;
+            double dx = mcc$get$posX(entity) - x;
+            double dz = mcc$get$posZ(entity) - z;
+            double far = dx * dx + dz * dz;
+            entity.addVelocity(dx / far * 4.0D, 0.20000000298023224D, dz / far * 4.0D);
+        }
+    }
+
+    /** The head bites what lives. */
+    private void attackEntitiesInList(List entities) {
+        for (int i = 0; i < entities.size(); ++i) {
+            if (entities.get(i) instanceof EntityLivingBase entity) entity.attackEntityFrom(DamageSource.causeMobDamage(this), 10.0F);
+        }
+    }
+
+    /** One of the players, or a point around the middle of the world. */
+    private void setNewTarget() {
+        forceNewTarget = false;
+        List players = World.mcc$get$playerEntities(mcc$world());
+        if (rand.nextInt(2) == 0 && !players.isEmpty()) {
+            target = (Entity) players.get(rand.nextInt(players.size()));
+            return;
+        }
+        boolean far;
+        do {
+            targetX = 0.0D;
+            targetY = 70.0F + rand.nextFloat() * 50.0F;
+            targetZ = 0.0D;
+            targetX += rand.nextFloat() * 120.0F - 60.0F;
+            targetZ += rand.nextFloat() * 120.0F - 60.0F;
+            double dx = mcc$get$posX(this) - targetX;
+            double dy = mcc$get$posY(this) - targetY;
+            double dz = mcc$get$posZ(this) - targetZ;
+            far = dx * dx + dy * dy + dz * dz > 100.0D;
+        } while (!far);
+        target = null;
+    }
+
+    private float simplifyAngle(double angle) {
+        return (float) MathHelper.wrapAngleTo180_double(angle);
+    }
+
+    /** Takes away what the box touches; whether something in it stays, which slows the dragon. */
+    private boolean destroyBlocksInAABB(AxisAlignedBB box) {
+        World world = mcc$world();
+        int minX = MathHelper.floor_double(box.minX), minY = MathHelper.floor_double(box.minY), minZ = MathHelper.floor_double(box.minZ);
+        int maxX = MathHelper.floor_double(box.maxX), maxY = MathHelper.floor_double(box.maxY), maxZ = MathHelper.floor_double(box.maxZ);
+        boolean stays = false, gone = false;
+        for (int x = minX; x <= maxX; ++x) {
+            for (int y = minY; y <= maxY; ++y) {
+                for (int z = minZ; z <= maxZ; ++z) {
+                    Block block = world.getBlock(x, y, z);
+                    if (block.isAir(world, x, y, z)) continue;
+                    if (block.canEntityDestroy(world, x, y, z, this) && world.getGameRules().getGameRuleBooleanValue("mobGriefing")) gone = world.setBlockToAir(x, y, z) || gone;
+                    else stays = true;
+                }
+            }
+        }
+        if (gone) {
+            double x = box.minX + (box.maxX - box.minX) * rand.nextFloat();
+            double y = box.minY + (box.maxY - box.minY) * rand.nextFloat();
+            double z = box.minZ + (box.maxZ - box.minZ) * rand.nextFloat();
+            world.spawnParticle("largeexplode", x, y, z, 0.0D, 0.0D, 0.0D);
+        }
+        return stays;
     }
 
     @Override
     public Entity[] getParts() {
         return dragonPartArray;
+    }
+
+    /** Nothing hits the dragon itself, only its parts. */
+    @Override
+    public boolean canBeCollidedWith() {
+        return false;
     }
 
     @Override
@@ -229,7 +496,7 @@ public class EntityDragon extends EntityLiving implements IBossDisplayData, IEnt
     @Override
     public boolean attackEntityFrom(DamageSource source, float damage) {
         if (mcc$games() != null) return super.attackEntityFrom(source, damage); // it takes the hit on its body itself
-        return attackEntityFromPart(dragonPartBody, source, damage);
+        return false; // only its parts are hit
     }
 
     /** The plain living-entity damage (what the parts' hits end in). */

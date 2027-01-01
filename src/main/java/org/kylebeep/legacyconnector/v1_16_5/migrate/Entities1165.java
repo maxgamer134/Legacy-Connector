@@ -152,6 +152,14 @@ public final class Entities1165 {
         }
     }
 
+    /** The client's level drops an entity: one whose class has a 1.16 {@code remove()} or {@code remove(keepData)} is asked. False when it has none. */
+    public static boolean removedByClient(Entity entity, Entity.RemovalReason reason) {
+        if (!(entity instanceof Hooks1165.Remove) && !(entity instanceof Hooks1165.RemoveKeep)) return false;
+        entity.remove(reason);
+        if (!entity.isRemoved()) entity.setRemoved(reason);   // an override that kept the entity: the client's level holds it no longer all the same
+        return true;
+    }
+
     /** {@code super.remove()}: Forge 36's {@code remove(false)}, which a 1.16 {@code remove(keepData)} override of the entity answers. */
     public static void removeDefault(Entity entity) {
         SuperCalls.consume(entity, "remove()V");

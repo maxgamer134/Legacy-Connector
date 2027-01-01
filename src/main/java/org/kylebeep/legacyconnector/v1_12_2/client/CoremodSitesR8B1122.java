@@ -4,6 +4,13 @@ import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.nio.ByteBuffer;
+import java.util.ArrayList;
+import java.util.EnumSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.function.Function;
+import legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState;
 import legacyconnector.v1_12_2.net.minecraft.client.renderer.BufferBuilder;
 import legacyconnector.v1_12_2.net.minecraft.client.renderer.RegionRenderCacheBuilder;
 import legacyconnector.v1_12_2.net.minecraft.client.renderer.chunk.ChunkCompileTaskGenerator;
@@ -11,7 +18,9 @@ import legacyconnector.v1_12_2.net.minecraft.client.renderer.chunk.CompiledChunk
 import legacyconnector.v1_12_2.net.minecraft.client.renderer.chunk.RenderChunk;
 import legacyconnector.v1_12_2.net.minecraft.client.renderer.vertex.VertexFormat;
 import legacyconnector.v1_12_2.net.minecraft.client.renderer.vertex.VertexFormatElement;
+import legacyconnector.v1_12_2.net.minecraft.tileentity.TileEntity;
 import legacyconnector.v1_12_2.net.minecraft.util.BlockRenderLayer;
+import legacyconnector.v1_12_2.net.minecraft.util.EnumBlockRenderType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.RenderType;
@@ -19,10 +28,16 @@ import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.client.renderer.chunk.SectionRenderDispatcher;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.SectionPos;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
+import org.kylebeep.legacyconnector.v1_12_2.adapter.Legacy1122BlockEntity;
+import org.kylebeep.legacyconnector.v1_12_2.bridge.StatesBridge1122;
+import org.kylebeep.legacyconnector.v1_12_2.bridge.TileViews1122;
+import org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122;
 import org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSites;
 import org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSites.Site;
+import org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodState;
 import org.kylebeep.legacyconnector.v1_7_10.client.RenderContext;
 
 /**
@@ -35,9 +50,11 @@ import org.kylebeep.legacyconnector.v1_7_10.client.RenderContext;
  * <li>{@code RenderChunk.setPosition} (a section placed at a new origin): {@code RenderSection.setOrigin}, which 1.21 calls only when the origin
  * changes (as 1.12's hook, inside its "position changed" branch), once from the constructor.</li>
  * <li>{@code RenderChunk.postRenderBlocks} and {@code ChunkRenderDispatcher.uploadChunk} (a compiled layer, before it is finished and uploaded):
- * {@code SectionCompiler.compile}, each started layer before its mesh is built. The hooks get a legacy buffer begun as 1.12 began a chunk layer (block
+ * {@code SectionCompiler.compile}, the started layers in 1.12's order before their meshes are built. The hooks get a legacy buffer begun as 1.12 began a chunk layer (block
  * format, origin at the section's corner); what they put in it is appended to the section's 1.21 mesh, so geometry a hook adds is drawn with the
  * section (and sorted with it when translucent). They see only what legacy code adds, not the 1.21 blocks' vertices.</li>
+ * <li>{@code RenderChunk.rebuildChunk} (a tile entity of the chunk found; all blocks compiled): {@code SectionCompiler.compile}, where it asks for a block's
+ * block entity, and between the two places above.</li>
  * <li>{@code RenderChunk.resortTransparency} (a hook that does the translucent resort): the 1.21 resort task, before it sorts. The 1.21 resort still
  * runs: it orders the section's index buffer, which covers every quad, including those hooks appended.</li>
  * </ul>
@@ -73,17 +90,27 @@ public final class CoremodSitesR8B1122 {
     public static final Site UPLOAD = CoremodSites.site("chunk layer uploaded", new Class<?>[] {LAYER, BUFFER, RENDER_CHUNK, COMPILED, double.class},
             R + "chunk/ChunkRenderDispatcher.func_188245_a(Lnet/minecraft/util/BlockRenderLayer;Lnet/minecraft/client/renderer/BufferBuilder;Lnet/minecraft/client/renderer/chunk/RenderChunk;Lnet/minecraft/client/renderer/chunk/CompiledChunk;D)Lcom/google/common/util/concurrent/ListenableFuture;#head")
             .returns(void.class);
+    /**
+     * RenderChunk.rebuildChunk, for each tile entity of the chunk's blocks, before its renderer is looked up. Values: a list that lives as long as the compile
+     * (the transformer made one at the method's start and hands it to {@link #BLOCKS_DONE} as well), the tile entity.
+     */
+    public static final Site TILE_FOUND = CoremodSites.site("tile entity of a compiled chunk", new Class<?>[] {List.class, TileEntity.class},
+            R + "chunk/RenderChunk.func_178581_b(FFFLnet/minecraft/client/renderer/chunk/ChunkCompileTaskGenerator;)V#after:ifnull").returns(void.class);
+    /** RenderChunk.rebuildChunk, after its blocks and layers, before the sides are computed. Values: the chunk, the list of {@link #TILE_FOUND}. */
+    public static final Site BLOCKS_DONE = CoremodSites.site("blocks of a chunk compiled", new Class<?>[] {RENDER_CHUNK, List.class},
+            R + "chunk/RenderChunk.func_178581_b(FFFLnet/minecraft/client/renderer/chunk/ChunkCompileTaskGenerator;)V#after:goto").returns(void.class);
     /** RenderChunk.resortTransparency, where it takes the task's buffers: the hook does the resort. Values: the chunk, the camera x, y, z, the task. */
     public static final Site RESORT = CoremodSites.site("chunk translucency resorted", new Class<?>[] {RENDER_CHUNK, float.class, float.class, float.class, GENERATOR},
             R + "chunk/RenderChunk.func_178570_a(FFFLnet/minecraft/client/renderer/chunk/ChunkCompileTaskGenerator;)V#replace:func_178545_d()Lnet/minecraft/client/renderer/RegionRenderCacheBuilder;")
             .returns(void.class);
 
     /** Whether a place of the section compile is listed (fixed at start). */
-    public static final boolean COMPILE = POST_RENDER.listed() || UPLOAD.listed();
+    public static final boolean COMPILE = POST_RENDER.listed() || UPLOAD.listed() || TILE_FOUND.listed() || BLOCKS_DONE.listed();
 
     /** The camera position of the section renderer (any thread), or null before a level is drawn. */
     public static Vec3 camera() {
-        var renderer = Minecraft.getInstance().levelRenderer;
+        Minecraft mc = Minecraft.getInstance();
+        var renderer = mc == null ? null : mc.levelRenderer;
         SectionRenderDispatcher dispatcher = renderer == null ? null : renderer.getSectionRenderDispatcher();
         return dispatcher == null ? null : dispatcher.getCameraPosition();
     }
@@ -208,26 +235,32 @@ public final class CoremodSitesR8B1122 {
 
     /** The section a thread compiles, and the legacy compiled chunk its layers fill. */
     static final class Compile {
-        final SectionRenderDispatcher.RenderSection section;
         final RenderChunk view;
+        final net.minecraft.core.BlockPos origin;
+        /** What the hooks of {@link #TILE_FOUND} collect for those of {@link #BLOCKS_DONE}: the list a coremod's {@code rebuildChunk} made at its start. */
+        final List<Object> found = new ArrayList<>(0);
+        /** The layers 1.12 started for the blocks with a tile entity. */
+        final Set<BlockRenderLayer> asked = EnumSet.noneOf(BlockRenderLayer.class);
         CompiledChunk compiled;
-        /** The render type of the layer the compile builds next. */
-        RenderType type;
 
-        Compile(SectionRenderDispatcher.RenderSection section) {
-            this.section = section;
-            this.view = RenderChunk.mcc$view(section);
+        Compile(RenderChunk view, net.minecraft.core.BlockPos origin) {
+            this.view = view;
+            this.origin = origin;
         }
     }
 
     private static final ThreadLocal<Compile> COMPILING = new ThreadLocal<>();
-    /** One legacy buffer per compile thread, reused for every layer (1.12's per-worker region buffers). */
-    private static final ThreadLocal<BufferBuilder> LAYER_BUFFER = ThreadLocal.withInitial(() -> new BufferBuilder(2048));
+    /** A legacy buffer per compile thread and layer, made when first needed (1.12's per-worker region buffers). */
+    private static final ThreadLocal<BufferBuilder[]> LAYER_BUFFERS = ThreadLocal.withInitial(() -> new BufferBuilder[BlockRenderLayer.values().length]);
 
     /** A rebuild task is about to compile this section on this thread. */
     public static void compileStarts(SectionRenderDispatcher.RenderSection section) {
         if (!COMPILE || section == null) return;
-        COMPILING.set(new Compile(section));
+        compiling(new Compile(RenderChunk.mcc$view(section), section.getOrigin().immutable()));
+    }
+
+    static void compiling(Compile compile) {
+        COMPILING.set(compile);
     }
 
     /** The compile of this thread ended: when it finished, the legacy compiled chunk becomes the view of the section's next compiled state. */
@@ -239,51 +272,90 @@ public final class CoremodSitesR8B1122 {
         if (finished && c.compiled != null) c.view.mcc$compiled(c.compiled);
     }
 
-    /** The compile's layer loop took the render type of the layer it builds next (the key of its map of started layers). */
-    public static void layerType(Object key) {
+    /**
+     * The compile found a block entity: 1.12's {@code rebuildChunk} asked for the tile entity of each block that has one, whether anything draws it or not.
+     * The layers its block is drawn in are started, as 1.12 started them, also when the block's model has nothing to draw there: hooks add to started layers only.
+     */
+    public static void blockEntity(BlockEntity be) {
         Compile c = COMPILING.get();
-        if (c != null) c.type = key instanceof RenderType type ? type : null;
+        if (c == null || be == null) return;
+        try {
+            startsLayersOf(c, StatesBridge1122.toLegacy(be.getBlockState()));
+            if (!TILE_FOUND.listed() || !TILE_FOUND.active()) return;
+            TileEntity tile = be instanceof Legacy1122BlockEntity own ? own.legacy() : TileViews1122.view(WorldBridge1122.wrap(be.getLevel()), be);
+            if (tile != null) TILE_FOUND.fire(c.found, tile);
+        } catch (RuntimeException e) {
+            RenderErrors1122.report("running the chunk's tile entity hooks", e);
+        }
+    }
+
+    /** The layers of a block 1.12 drew in the chunk (every one it says it renders in, unless it is not drawn at all). */
+    static void startsLayersOf(Compile c, IBlockState state) {
+        if (state == null || state.getBlock().getDefaultState().getRenderType() == EnumBlockRenderType.INVISIBLE) return;
+        for (BlockRenderLayer layer : BlockRenderLayer.values()) if (state.getBlock().canRenderInLayer(state, layer)) c.asked.add(layer);
     }
 
     /**
-     * A started layer of the compile, before 1.21 builds its mesh: 1.12's {@code postRenderBlocks} and {@code uploadChunk} for it. What the hooks put in
-     * the legacy buffer is appended to {@code builder}.
+     * All blocks of the compile are in their layers, before 1.21 builds the meshes: 1.12's {@code postRenderBlocks} for every started layer, the end of
+     * {@code rebuildChunk}, then {@code uploadChunk} for every started layer, each time in the order of 1.12's layers (a hook can ask which layers are still to
+     * come). What the hooks put in the legacy buffers is appended to the layers.
+     *
+     * @param started the layers with their mesh builders
+     * @param begin   starts a layer that is not started yet
      */
-    public static void layerBuilt(com.mojang.blaze3d.vertex.BufferBuilder builder, SectionPos pos) {
+    public static void layersFilled(Map<RenderType, com.mojang.blaze3d.vertex.BufferBuilder> started, SectionPos pos,
+            Function<RenderType, com.mojang.blaze3d.vertex.BufferBuilder> begin) {
         Compile c = COMPILING.get();
-        if (c == null) return;
-        RenderType type = c.type;
-        c.type = null;
-        if (builder == null || pos == null) return;
-        BlockRenderLayer layer = CompiledChunk.mcc$layer(type);
-        if (layer == null) return;
-        boolean post = POST_RENDER.listed() && POST_RENDER.active(), upload = UPLOAD.listed() && UPLOAD.active();
-        if (!post && !upload) return;
+        if (c == null || started == null || pos == null) return;
         int ox = pos.minBlockX(), oy = pos.minBlockY(), oz = pos.minBlockZ();
-        net.minecraft.core.BlockPos origin = c.section.getOrigin();
-        if (origin.getX() != ox || origin.getY() != oy || origin.getZ() != oz) return; // not the section this thread was told about
-        CompiledChunk compiled = c.compiled;
-        if (compiled == null) c.compiled = compiled = new CompiledChunk();
-        compiled.setLayerStarted(layer);
-        compiled.mcc$setLayerUsed(layer);
-        BufferBuilder buffer = LAYER_BUFFER.get();
-        if (buffer.isDrawing) buffer.mcc$abort();
+        if (c.origin.getX() != ox || c.origin.getY() != oy || c.origin.getZ() != oz) return; // not the section this thread was told about
+        boolean post = POST_RENDER.listed() && POST_RENDER.active(), done = BLOCKS_DONE.listed() && BLOCKS_DONE.active(), upload = UPLOAD.listed() && UPLOAD.active();
+        if (!post && !done && !upload) return;
+        CompiledChunk compiled = c.compiled = new CompiledChunk();
+        BlockRenderLayer[] layers = BlockRenderLayer.values();
+        com.mojang.blaze3d.vertex.BufferBuilder[] meshes = new com.mojang.blaze3d.vertex.BufferBuilder[layers.length];
+        for (BlockRenderLayer layer : layers) {
+            RenderType type = CompiledChunk.mcc$type(layer);
+            meshes[layer.ordinal()] = started.get(type);
+            if (meshes[layer.ordinal()] != null) compiled.mcc$setLayerUsed(layer);
+            else if (c.asked.contains(layer)) meshes[layer.ordinal()] = begin.apply(type);
+            if (meshes[layer.ordinal()] != null) compiled.setLayerStarted(layer);
+        }
         Vec3 camera = camera();
         double cx = camera == null ? ox + 8.0D : camera.x, cy = camera == null ? oy + 8.0D : camera.y, cz = camera == null ? oz + 8.0D : camera.z;
+        BufferBuilder[] buffers = LAYER_BUFFERS.get();
         try {
-            c.view.preRenderBlocks(buffer, new legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos(ox, oy, oz));
-            // 1.12's postRenderBlocks, with its hook place: sorts a translucent layer and finishes the buffer
-            c.view.postRenderBlocks(layer, (float) cx, (float) cy, (float) cz, buffer, compiled);
-            if (upload) {
-                double dx = ox + 8.0D - cx, dy = oy + 8.0D - cy, dz = oz + 8.0D - cz;
-                UPLOAD.fire(layer, buffer, c.view, compiled, dx * dx + dy * dy + dz * dz);
+            if (post || upload) {
+                for (BlockRenderLayer layer : layers) {
+                    if (meshes[layer.ordinal()] == null) continue;
+                    BufferBuilder buffer = fresh(buffers, layer);
+                    c.view.preRenderBlocks(buffer, new legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos(ox, oy, oz));
+                    // 1.12's postRenderBlocks, with its hook place: sorts a translucent layer and finishes the buffer
+                    c.view.postRenderBlocks(layer, (float) cx, (float) cy, (float) cz, buffer, compiled);
+                }
             }
-            append(buffer, builder);
+            if (done) BLOCKS_DONE.fire(c.view, c.found);
+            double dx = ox + 8.0D - cx, dy = oy + 8.0D - cy, dz = oz + 8.0D - cz;
+            for (BlockRenderLayer layer : layers) {
+                if (!post && !upload || meshes[layer.ordinal()] == null) continue;
+                BufferBuilder buffer = buffers[layer.ordinal()];
+                if (upload) UPLOAD.fire(layer, buffer, c.view, compiled, dx * dx + dy * dy + dz * dz);
+                append(buffer, meshes[layer.ordinal()]);
+            }
         } catch (RuntimeException e) {
             RenderErrors1122.report("running the chunk compile hooks", e);
         } finally {
-            buffer.mcc$abort();
+            for (BufferBuilder buffer : buffers) if (buffer != null) buffer.mcc$abort();
         }
+    }
+
+    /** The thread's buffer of a layer, empty and without what hooks kept in fields they added to it (1.12's {@code begin} reset it, and hooks do so there). */
+    private static BufferBuilder fresh(BufferBuilder[] buffers, BlockRenderLayer layer) {
+        BufferBuilder buffer = buffers[layer.ordinal()];
+        if (buffer == null) return buffers[layer.ordinal()] = new BufferBuilder(2048);
+        buffer.mcc$abort();
+        CoremodState.forget(buffer);
+        return buffer;
     }
 
     /** Appends the quads of a legacy chunk buffer (positions relative to the section's corner) to a 1.21 section mesh in the block format. */
@@ -293,7 +365,8 @@ public final class CoremodSitesR8B1122 {
         if (format == null || n < 4 || legacy.getDrawMode() != 7) return;
         int stride = format.getSize();
         if (stride <= 0) return;
-        ByteBuffer bytes = legacy.getByteBuffer();
+        // finishDrawing set the limit to the quads it had; what a hook added at the upload lies behind it, and the vertex count says how much there is
+        ByteBuffer bytes = legacy.getByteBuffer().duplicate().order(java.nio.ByteOrder.nativeOrder()).clear();
         n = Math.min(n, bytes.capacity() / stride);
         n -= n % 4;
         int pos = format.mcc$offsetOf(VertexFormatElement.EnumUsage.POSITION, 0);

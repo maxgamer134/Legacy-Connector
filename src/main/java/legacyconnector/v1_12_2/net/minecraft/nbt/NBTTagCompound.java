@@ -73,7 +73,6 @@ public class NBTTagCompound extends NBTBase {
     @Deprecated
     public Map<String, NBTBase> tagMap;
 
-    /** A live view of the compound as 1.12's key-to-tag map: reads and writes go to the tag. */
     /** 1.12's equals compared the tag maps, a place coremods replaced (CoremodSitesGame1122b.TAG_MAPS_EQUAL). */
     @Override
     public boolean equals(Object o) {
@@ -88,8 +87,9 @@ public class NBTTagCompound extends NBTBase {
         return super.hashCode();
     }
 
+    /** The tags by name, in the HashMap 1.12.2 kept (mods cast it); every change goes to the compound. */
     public static Map<String, NBTBase> mcc$get$tagMap(NBTTagCompound c) {
-        return new java.util.AbstractMap<String, NBTBase>() {
+        return new org.kylebeep.legacyconnector.core.HashMapView<>(new java.util.AbstractMap<String, NBTBase>() {
             @Override
             public Set<Map.Entry<String, NBTBase>> entrySet() {
                 return new java.util.AbstractSet<>() {
@@ -134,12 +134,12 @@ public class NBTTagCompound extends NBTBase {
 
             @Override
             public NBTBase get(Object key) {
-                return key instanceof String k && c.hasKey(k) ? c.getTag(k) : null;
+                return containsKey(key) ? c.getTag((String) key) : null;
             }
 
             @Override
             public boolean containsKey(Object key) {
-                return key instanceof String k && c.hasKey(k);
+                return key instanceof String k && c.mcc$tag.contains(c.mcc$key(k));
             }
 
             @Override
@@ -151,22 +151,17 @@ public class NBTTagCompound extends NBTBase {
 
             @Override
             public NBTBase remove(Object key) {
-                if (!(key instanceof String k)) return null;
-                NBTBase old = get(k);
-                c.mcc$dropTag(k);
+                NBTBase old = get(key);
+                if (old != null) c.mcc$dropTag((String) key);
                 return old;
             }
-
-            @Override
-            public int size() {
-                return c.mcc$names().size();
-            }
-        };
+        });
     }
 
     public static void mcc$set$tagMap(NBTTagCompound c, Map<String, NBTBase> map) {
+        Map<String, NBTBase> taken = map == null ? Map.of() : new java.util.LinkedHashMap<>(map); // it may be this compound's own view
         for (String key : new java.util.ArrayList<>(c.getKeySet())) c.mcc$dropTag(key);
-        if (map != null) for (Map.Entry<String, NBTBase> e : map.entrySet()) c.mcc$putTag(e.getKey(), e.getValue());
+        for (Map.Entry<String, NBTBase> e : taken.entrySet()) c.mcc$putTag(e.getKey(), e.getValue());
     }
 
     public Set<String> getKeySet() {

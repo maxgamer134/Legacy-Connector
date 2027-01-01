@@ -27,6 +27,22 @@ public class TileEntityNote extends TileEntity implements org.kylebeep.legacycon
         this.mcc$pos = null;
     }
 
+    /** There is no block entity behind it: it has the level itself. */
+    @Override
+    public net.minecraft.world.level.LevelAccessor mcc$keptOn() {
+        return mcc$level == null ? null : mcc$level.isRegion() ? mcc$level.fullLevel() : mcc$level.get();
+    }
+
+    @Override
+    public void mcc$left() {
+        try {
+            mcc$note = mcc$get$note(this);
+            mcc$powered = mcc$get$previousRedstoneState(this);
+        } finally {
+            mcc$level = null;
+        }
+    }
+
     /** View of the vanilla note block at a position. */
     public TileEntityNote(net.minecraft.world.level.LevelAccessor level, net.minecraft.core.BlockPos pos) {
         this.mcc$level = new org.kylebeep.legacyconnector.core.worldgen.RegionRef(level);

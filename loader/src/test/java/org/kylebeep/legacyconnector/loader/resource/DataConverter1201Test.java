@@ -1090,8 +1090,8 @@ class DataConverter1201Test {
                  "results":[{"fluid":"create:potion","amount":50,"nbt":{"Bottle":"REGULAR","Potion":"minecraft:healing"}},{"fluid":"m:goo","amount":7,"nbt":{"level":4}}]}""",
                 "data/m/recipe/brew.json").getAsJsonObject();
         var in = o.getAsJsonArray("ingredients");
-        same("{\"type\":\"neoforge:components\",\"amount\":250,\"fluids\":\"create:potion\",\"components\":{\"minecraft:potion_contents\":{\"potion\":\"minecraft:swiftness\"},\"create:potion_fluid_bottle_type\":\"splash\"}}", in.get(0));
-        same("{\"type\":\"neoforge:components\",\"amount\":10,\"fluids\":\"m:goo\",\"components\":{\"minecraft:custom_data\":\"{level:3}\"}}", in.get(1));
+        same("{\"type\":\"legacyconnector:old_fluid_data\",\"amount\":250,\"fluids\":\"create:potion\",\"components\":{\"minecraft:potion_contents\":{\"potion\":\"minecraft:swiftness\"},\"create:potion_fluid_bottle_type\":\"splash\"}}", in.get(0));
+        same("{\"type\":\"legacyconnector:old_fluid_data\",\"amount\":10,\"fluids\":\"m:goo\",\"components\":{\"minecraft:custom_data\":\"{level:3}\"}}", in.get(1));
         same("{\"type\":\"neoforge:single\",\"amount\":5,\"fluid\":\"minecraft:water\"}", in.get(2));
         var out = o.getAsJsonArray("results");
         same("{\"id\":\"create:potion\",\"amount\":50,\"components\":{\"minecraft:potion_contents\":{\"potion\":\"minecraft:healing\"},\"create:potion_fluid_bottle_type\":\"regular\"}}", out.get(0));
@@ -1830,5 +1830,21 @@ class DataConverter1201Test {
         same("{\"id\":\"m:planks\",\"count\":6}", sawing.get("main_output"));
         same("{\"id\":\"m:sawdust\"}", sawing.get("secondary_output"));
         assertEquals(0.25, sawing.get("secondary_chance").getAsDouble());
+    }
+
+    @Test
+    void copyNbtReadsWhatModsKeepWhereItIsSavedNow() {
+        same("[{\"function\":\"legacyconnector:copy_nbt\",\"source\":\"this\",\"ops\":[{\"source\":\"NeoForgeData.m.soul\",\"target\":\"Soul\",\"op\":\"replace\"},"
+                        + "{\"source\":\"ForgeDataX\",\"target\":\"X\",\"op\":\"replace\"}]}]",
+                lootFunctions("[{\"function\":\"minecraft:copy_nbt\",\"source\":\"this\",\"ops\":[{\"source\":\"ForgeData.m.soul\",\"target\":\"Soul\",\"op\":\"replace\"},"
+                        + "{\"source\":\"ForgeDataX\",\"target\":\"X\",\"op\":\"replace\"}]}]"));
+    }
+
+    @Test
+    void aConditionOnForgeIsOneOnNeoForge() {
+        String in = "{\"type\":\"minecraft:crafting_shapeless\",\"conditions\":[{\"type\":\"forge:mod_loaded\",\"modid\":\"forge\"},{\"type\":\"forge:mod_loaded\",\"modid\":\"other\"}],"
+                + "\"ingredients\":[{\"item\":\"minecraft:dirt\"}],\"result\":{\"item\":\"m:a\"}}";
+        String out = one("data/m/recipes/a.json", in, "data/m/recipe/a.json").toString();
+        assertTrue(out.contains("\"modid\":\"neoforge\"") && out.contains("\"modid\":\"other\"") && !out.contains("\"modid\":\"forge\""), out);
     }
 }

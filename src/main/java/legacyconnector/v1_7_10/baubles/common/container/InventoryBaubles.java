@@ -247,19 +247,24 @@ public class InventoryBaubles implements IInventory {
 
     public void dropItems(ArrayList<EntityItem> drops) {
         EntityPlayer owner = mcc$player();
-        if (owner != null) mcc$drop(drops, owner, false);
+        if (owner != null) mcc$drop(drops, owner, false, slot -> true);
     }
 
     /** Adds the worn stacks to {@code drops} as items lying at the entity, and empties the slots without calling any bauble. Soul bound ones stay. */
     public void dropItemsAt(ArrayList<EntityItem> drops, Entity at) {
-        mcc$drop(drops, at, true);
+        mcc$drop(drops, at, true, slot -> true);
     }
 
-    private void mcc$drop(ArrayList<EntityItem> drops, Entity at, boolean keepsBound) {
+    /** {@link #dropItemsAt} for some slots. */
+    public void mcc$dropAt(ArrayList<EntityItem> drops, Entity at, java.util.function.IntPredicate slots) {
+        mcc$drop(drops, at, true, slots);
+    }
+
+    private void mcc$drop(ArrayList<EntityItem> drops, Entity at, boolean keepsBound, java.util.function.IntPredicate slots) {
         mcc$sync();
         World world = Entity.mcc$get$worldObj(at);
         for (int i = 0; i < stackList.length; i++) {
-            if (stackList[i] == null || keepsBound && ItemStackHelper.isSoulBound(stackList[i])) continue;
+            if (stackList[i] == null || !slots.test(i) || keepsBound && ItemStackHelper.isSoulBound(stackList[i])) continue;
             EntityItem item = new EntityItem(world, Entity.mcc$get$posX(at), Entity.mcc$get$posY(at) + at.getEyeHeight(), Entity.mcc$get$posZ(at), stackList[i].copy());
             EntityItem.mcc$set$delayBeforeCanPickup(item, 40);
             float speed = world.rand.nextFloat() * 0.5F;

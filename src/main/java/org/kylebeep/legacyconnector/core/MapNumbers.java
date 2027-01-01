@@ -22,4 +22,15 @@ public final class MapNumbers {
             return id;
         }
     }
+
+    /** The game's counter goes on after {@code taken}, if it is not there yet. */
+    static void pass(DimensionDataStorage storage, int taken) {
+        if (taken < 0) return;
+        synchronized (storage) {
+            MapIndex index = storage.computeIfAbsent(MapIndex.factory(), MapIndex.FILE_NAME);
+            if (index.usedAuxIds.getInt(KEY) >= taken) return;
+            index.usedAuxIds.put(KEY, taken);
+            index.setDirty();
+        }
+    }
 }

@@ -37,7 +37,7 @@ class Client1192HelpersTest {
     void callRowHelpersExist() throws Exception {
         int checked = 0;
         for (String[] f : stage3("mc-calls.tsv")) {
-            String rowDesc = f[2].replace("@special", "").replace("@virtual", "");
+            String rowDesc = f[2].replace("@special", "").replace("@default", "").replace("@virtual", "");
             if (f[3].startsWith("=args")) {
                 Type[] old = Type.getArgumentTypes(rowDesc);
                 Type[] now = Type.getArgumentTypes(f[5]);

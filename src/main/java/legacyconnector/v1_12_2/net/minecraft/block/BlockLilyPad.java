@@ -25,12 +25,12 @@ public class BlockLilyPad extends BlockBush {
 
     @Override
     protected boolean canSustainBush(IBlockState state) {
-        return state.getMaterial() == Material.WATER || state.getMaterial() == Material.ICE;
+        return state.getBlock() == legacyconnector.v1_12_2.net.minecraft.init.Blocks.WATER || state.getMaterial() == Material.ICE;
     }
 
     @Override
     public boolean canBlockStay(World worldIn, BlockPos pos, IBlockState state) {
-        if (pos.getY() < 0 || pos.getY() >= 256) return false;
+        if (pos.getY() < worldIn.mcc$buildBottom() || pos.getY() >= worldIn.mcc$buildTop()) return false;
         IBlockState below = worldIn.getBlockState(pos.down());
         Material m = below.getMaterial();
         return m == Material.WATER && below.getPropertyKeys().contains(BlockLiquid.LEVEL) && below.getValue(BlockLiquid.LEVEL) == 0 || m == Material.ICE;

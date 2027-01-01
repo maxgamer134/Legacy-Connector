@@ -22,6 +22,15 @@ public class ItemFood extends Item {
         this.healAmount = food == null ? 0 : food.nutrition();
         this.saturationModifier = food == null || food.nutrition() <= 0 ? 0.6F : food.saturation() / (2.0F * food.nutrition());
         this.isWolfsFavoriteMeat = info.legacyName().endsWith("beef") || info.legacyName().endsWith("porkchop") || info.legacyName().endsWith("chicken") || info.legacyName().endsWith("rotten_flesh");
+        // what Item.registerItems gave these five
+        switch (info.legacyName()) {
+            case "minecraft:golden_apple" -> setPotionEffect(legacyconnector.v1_7_10.net.minecraft.potion.Potion.regeneration.id, 5, 1, 1.0F);
+            case "minecraft:chicken" -> setPotionEffect(legacyconnector.v1_7_10.net.minecraft.potion.Potion.hunger.id, 30, 0, 0.3F);
+            case "minecraft:rotten_flesh" -> setPotionEffect(legacyconnector.v1_7_10.net.minecraft.potion.Potion.hunger.id, 30, 0, 0.8F);
+            case "minecraft:spider_eye" -> setPotionEffect(legacyconnector.v1_7_10.net.minecraft.potion.Potion.poison.id, 5, 0, 1.0F);
+            case "minecraft:poisonous_potato" -> setPotionEffect(legacyconnector.v1_7_10.net.minecraft.potion.Potion.poison.id, 5, 0, 0.6F);
+            default -> {}
+        }
     }
 
     public ItemFood(int heal, float saturation, boolean wolfMeat) {

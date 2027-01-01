@@ -111,6 +111,33 @@ class ItemVariantModels1122Test {
         }
     }
 
+    /** A thousand items that name one variant draw one generated model: the game bakes a model per file, 1.12 baked one per location. */
+    @Test
+    void itemsOfOneVariantShareItsFile(@org.junit.jupiter.api.io.TempDir java.nio.file.Path dir) throws Exception {
+        var states = java.nio.file.Files.createDirectories(dir.resolve("assets/variantshared/blockstates"));
+        java.nio.file.Files.writeString(states.resolve("many.json"), file().toString().replace("items/", "items/shared_"));
+        java.nio.file.Files.writeString(java.nio.file.Files.createDirectories(dir.resolve("assets/variantshared/models/item")).resolve("many.json"), "{\"parent\": \"item/generated\"}");
+        var thread = Thread.currentThread();
+        var before = thread.getContextClassLoader();
+        try (var loader = new java.net.URLClassLoader(new java.net.URL[] {dir.toUri().toURL()}, before)) {
+            thread.setContextClassLoader(loader);
+            var out = new java.util.HashMap<String, java.util.function.Supplier<byte[]>>();
+            var models = new java.util.HashSet<Object>();
+            for (int i = 0; i < 1000; i++) {
+                var item = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("variantshared", "item_" + i);
+                assertTrue(Assets1122.writeNamedVariant(new ModelResourceLocation("variantshared:many", "upgrade=solar"), item, java.util.Set.of(), out));
+                models.add(Assets1122.collidingItemModels().get(item));
+            }
+            assertEquals(1, models.size());
+            assertEquals(1, out.keySet().stream().filter(k -> k.contains("legacy_variant/variantshared")).count());
+            var speed = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("variantshared", "speed");
+            assertTrue(Assets1122.writeNamedVariant(new ModelResourceLocation("variantshared:many", "upgrade=speed"), speed, java.util.Set.of(), out));
+            assertFalse(models.contains(Assets1122.collidingItemModels().get(speed)), "another variant is another model");
+        } finally {
+            thread.setContextClassLoader(before);
+        }
+    }
+
     /**
      * An item of several parts takes the variant's textures when its own file is a Forge one, whatever file was translated last: after a resource reload
      * that is the last block of the load before, and items lost their textures when it was a vanilla file.

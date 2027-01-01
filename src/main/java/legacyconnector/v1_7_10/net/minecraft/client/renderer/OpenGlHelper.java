@@ -22,7 +22,7 @@ public class OpenGlHelper {
     /** The unit later GL_TEXTURE_2D switches and binds apply to (emulated, see RenderContext.setActiveTexture). */
     public static void setActiveTexture(int unit) {
         if (org.kylebeep.legacyconnector.client.renderoracle.RenderTrace.on) org.kylebeep.legacyconnector.client.renderoracle.RenderTrace.op("OGH.setActiveTexture", unit);
-        if (org.kylebeep.legacyconnector.v1_7_10.client.DisplayLists.recording() && org.kylebeep.legacyconnector.v1_7_10.client.DisplayLists.record(() -> setActiveTexture(unit))) return;
+        if (org.kylebeep.legacyconnector.v1_7_10.client.DisplayLists.recording() && org.kylebeep.legacyconnector.v1_7_10.client.DisplayLists.recordBind(null, false, () -> setActiveTexture(unit))) return;
         RenderContext.setActiveTexture(unit);
     }
 
@@ -50,6 +50,7 @@ public class OpenGlHelper {
 
     public static void glBlendFunc(int srcRgb, int dstRgb, int srcAlpha, int dstAlpha) {
         if (org.kylebeep.legacyconnector.client.renderoracle.RenderTrace.on) org.kylebeep.legacyconnector.client.renderoracle.RenderTrace.op("OGH.glBlendFunc", srcRgb, dstRgb, srcAlpha, dstAlpha);
+        if (org.kylebeep.legacyconnector.v1_7_10.client.DisplayLists.recording() && org.kylebeep.legacyconnector.v1_7_10.client.DisplayLists.record(() -> glBlendFunc(srcRgb, dstRgb, srcAlpha, dstAlpha))) return;
         if (!RenderSystem.isOnRenderThread()) return; // as GL11.glBlendFunc: a block renderer on a chunk-building thread has nothing to draw into
         RenderContext.setBlendFunc(srcRgb, dstRgb, srcAlpha, dstAlpha);
         RenderContext.mcc$beforeGlChange(0x0BE1); // GL_BLEND_SRC

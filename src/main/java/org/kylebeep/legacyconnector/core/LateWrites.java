@@ -143,8 +143,16 @@ public final class LateWrites {
 
     /** A block entity in such a chunk has changed: the chunk is marked with the rest. False for any other chunk. */
     static boolean changed(LevelAccessor level, BlockPos pos) {
+        return marked(level, pos.getX() >> 4, pos.getZ() >> 4);
+    }
+
+    /**
+     * An old mod says of such a chunk that it is to be saved ({@code markDirty}, {@code setChunkModified}): a late generator that found no place for its ore
+     * marks the chunk all the same, so that its note reaches the disk and the work is not done again. False for any other chunk.
+     */
+    public static boolean marked(LevelAccessor level, int cx, int cz) {
         if (!LegacyTickTurns.running() || !(level instanceof ServerLevel server)) return false;
-        LevelChunk chunk = told(server, pos.getX() >> 4, pos.getZ() >> 4);
+        LevelChunk chunk = told(server, cx, cz);
         if (chunk == null) return false;
         if (!WRITTEN.contains(chunk)) WRITTEN.add(chunk);
         return true;

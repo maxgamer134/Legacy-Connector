@@ -80,6 +80,12 @@ public interface Legacy1122Block extends Legacy1122BlockHostBase, net.minecraft.
     }
 
     @Override
+    default boolean mcc$lavaMaterial(BlockState state) {
+        Legacy1122BlockCore core = mcc$core();
+        return core != null && core.mcc$lavaMaterial(state);
+    }
+
+    @Override
     default Boolean mcc$sideSolid(BlockState state, net.minecraft.world.level.BlockGetter getter, net.minecraft.core.BlockPos pos, net.minecraft.core.Direction face) {
         Legacy1122BlockCore core = mcc$core();
         return core == null ? null : core.mcc$sideSolid(state, getter, pos, face);
@@ -110,6 +116,13 @@ public interface Legacy1122Block extends Legacy1122BlockHostBase, net.minecraft.
     default void onBrokenAfterFall(net.minecraft.world.level.Level level, net.minecraft.core.BlockPos pos, net.minecraft.world.entity.item.FallingBlockEntity entity) {
         Legacy1122BlockCore core = mcc$core();
         if (core != null && org.kylebeep.legacyconnector.v1_12_2.entity.ModernAccess1122.fallingNotPlaced(entity)) core.mcc$brokeFalling(level, pos);
+    }
+
+    @Override
+    default Boolean mcc$holds(Asker asker, net.minecraft.world.level.block.Block who, BlockState state, net.minecraft.world.level.BlockGetter getter,
+            net.minecraft.core.BlockPos pos, net.minecraft.core.Direction face) {
+        Legacy1122BlockCore core = mcc$core();
+        return core == null ? null : core.mcc$holds(asker, who, state, getter, pos, face);
     }
 
     @Override

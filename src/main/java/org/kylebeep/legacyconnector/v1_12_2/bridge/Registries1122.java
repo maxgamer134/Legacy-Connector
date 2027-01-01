@@ -499,6 +499,7 @@ public final class Registries1122 {
                     if (name != null) own.add(name);
                 }
             }
+            if (value instanceof Block block) Block.mcc$askStates(block);
             super.mcc$added(value);
         }
 
@@ -1060,7 +1061,7 @@ public final class Registries1122 {
             // Keep the original registration callback and its position in the legacy registry.
             if ("minecraft".equals(name.getNamespace())) vanillaFirst();
             V seen = byName.get(name);
-            boolean replacesStandIn = seen instanceof Vanilla1122.VanillaBlock && !"minecraft".equals(name.getNamespace());
+            boolean replacesStandIn = seen instanceof Vanilla1122.StandIn && !"minecraft".equals(name.getNamespace());
             if (replacesStandIn) {
                 byValue.remove(seen);
                 byId = null;
@@ -1084,7 +1085,7 @@ public final class Registries1122 {
                 // the mod's own namespace, so the mod's items and code that use it work as they did (the world's vanilla block does not run it).
                 if (first != value && name.getNamespace().equals("minecraft") && value instanceof legacyconnector.v1_12_2.net.minecraft.block.Block
                         && value instanceof legacyconnector.v1_12_2.net.minecraftforge.registries.IForgeRegistryEntry.Impl<?> impl
-                        && (first.getClass().getName().startsWith("legacyconnector.v1_12_2.net.minecraft.") || first instanceof Vanilla1122.VanillaBlock)) {
+                        && (first.getClass().getName().startsWith("legacyconnector.v1_12_2.net.minecraft.") || first instanceof Vanilla1122.StandIn)) {
                     String modId = legacyconnector.v1_12_2.net.minecraftforge.registries.IForgeRegistryEntry.Impl.mcc$activeModId();
                     ResourceLocation alias = new ResourceLocation(modId, name.getResourcePath());
                     if (!modId.equals("minecraft") && !byName.containsKey(alias)) {
@@ -1128,6 +1129,12 @@ public final class Registries1122 {
             }
             if (!replacesStandIn && byName.containsKey(name)) {
                 V first = byName.get(name);
+                if (first != value && this == ENTITIES && "minecraft".equals(name.getNamespace())) {
+                    // a mod's class under the name of one of 1.12.2's mobs: the game's keeps the name, and the mod's mobs get a type they are saved with
+                    LOG.info("{} {} stays the game's; the one a mod registers under the name has a type of its own", type.getSimpleName(), name);
+                    onRegister.accept(value);
+                    return;
+                }
                 // the same object registered again (a mod that fills the event from two paths) is a no-op, as in Forge
                 if (first != value) LOG.warn("{} {} registered twice; keeping the first (other instance of {}, first was {})", type.getSimpleName(), name, value.getClass().getName(), first.getClass().getName());
                 return;
@@ -1152,7 +1159,7 @@ public final class Registries1122 {
             boolean gameNamed = "minecraft".equals(name.getNamespace());
             if (gameNamed && this != RECIPES && !(this == ENTITIES && !isVanillaEntity(name.getPath()))) return false;
             // a vanilla stand-in or a modern item's view: nothing of a mod's to rebind
-            if (first instanceof Vanilla1122.VanillaBlock || first instanceof Item i && i.mcc$vanillaModern != null) return false;
+            if (first instanceof Vanilla1122.StandIn || first instanceof Item i && i.mcc$vanillaModern != null) return false;
             if (!allowOverrides) return false;
             // both of the registry's type (a block and an item never replace each other)
             return type == null || type.isInstance(first) && type.isInstance(value);
@@ -1219,6 +1226,7 @@ public final class Registries1122 {
                 if (aliased != null && !aliased.equals(key)) v = find(aliased);
             }
             if (v == null && mcc$defaultKey != null) return defaultValue();
+            if (v == null && key != null && this == POTION_TYPES) return find(EMPTY); // the other registry of the game with a default
             return v == null && key != null && type == Block.class ? find(new ResourceLocation("minecraft", "air")) : v;
         }
 

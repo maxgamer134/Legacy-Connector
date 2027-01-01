@@ -36,6 +36,12 @@ public final class ResizedScreens {
         WATCHED.put(screen, watch);
     }
 
+    /** The screen is set up anew: {@code relayout} runs before the next frame, unless the screen's init runs and watches again. */
+    public static void again(Screen screen) {
+        Watch watch = WATCHED.get(screen);
+        if (watch != null) watch.width = -1;
+    }
+
     private static void onRender(ScreenEvent.Render.Pre e) {
         Screen screen = e.getScreen();
         Watch watch = WATCHED.get(screen);

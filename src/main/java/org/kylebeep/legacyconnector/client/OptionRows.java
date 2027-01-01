@@ -38,7 +38,7 @@ public final class OptionRows {
                 continue;
             }
             a.mcc$inRow();
-            if (w.getWidth() > HALF) {
+            if (!half(w)) {
                 list.addSmall(w, null);
             } else if (left == null) {
                 left = w;
@@ -50,7 +50,12 @@ public final class OptionRows {
         if (left != null) list.addSmall(left, null);
     }
 
-    private static boolean over(OptionsList list, AbstractWidget w) {
+    /** Whether the widget takes one of the two places of a row. */
+    static boolean half(AbstractWidget w) {
+        return w.getWidth() <= HALF;
+    }
+
+    static boolean over(OptionsList list, AbstractWidget w) {
         return ButtonPlacement.overlaps(new int[] {w.getX(), w.getY(), w.getWidth(), w.getHeight()},
                 new int[] {list.getX(), list.getY(), list.getWidth(), list.getHeight()});
     }

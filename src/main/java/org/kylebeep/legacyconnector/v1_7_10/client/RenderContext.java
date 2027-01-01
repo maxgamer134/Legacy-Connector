@@ -41,17 +41,138 @@ public final class RenderContext {
 
     /** {@code open}: the matrices this frame's legacy code pushed and has not popped yet (what the frame may still pop at its end). */
     record Frame(GuiGraphics gui, PoseStack pose, MultiBufferSource buffers, int light, int overlay, PoseStack.Pose base, boolean locked,
-            int kind, boolean exactDepthState, int[] open, boolean isolated, DrawOrder order) {
+            int kind, boolean exactDepthState, int[] open, boolean isolated, DrawOrder order, Mark began) {
         Frame(GuiGraphics gui, PoseStack pose, MultiBufferSource buffers, int light, int overlay, PoseStack.Pose base, boolean locked, int kind) {
             this(gui, pose, buffers, light, overlay, base, locked, kind, false, new int[1], false);
         }
         Frame(GuiGraphics gui, PoseStack pose, MultiBufferSource buffers, int light, int overlay, PoseStack.Pose base, boolean locked, int kind, boolean exactDepthState,
                 int[] open, boolean isolated) {
-            this(gui, pose, buffers, light, overlay, base, locked, kind, exactDepthState, open, isolated, new DrawOrder());
+            this(gui, pose, buffers, light, overlay, base, locked, kind, exactDepthState, open, isolated, new DrawOrder(), mark());
         }
         Frame(GuiGraphics gui, PoseStack pose, MultiBufferSource buffers, int light, int overlay, PoseStack.Pose base, boolean locked, int kind, boolean exactDepthState) {
             this(gui, pose, buffers, light, overlay, base, locked, kind, exactDepthState, new int[1], false);
         }
+    }
+
+    /**
+     * How drawing stood at one moment. Old mods' renderers put back what they change, except when they throw: 1.7.10 and 1.12.2 ended there, here the game goes
+     * on, and whatever is drawn next would have the translation, matrices, texture and switches the renderer left. Used only where this layer catches the
+     * error ({@link #back}, {@link #failed}); what a renderer that ends well leaves, and what a mod does after an error it catches itself, is the mod's.
+     *
+     * <p>Taken for every frame, so it only holds depths, references and the switches this class keeps anyway: nothing is asked of GL and nothing is copied.
+     */
+    public static final class Mark {
+        private final double[][] tessellators = org.kylebeep.legacyconnector.core.client.SharedTessellators.now();
+        private final Frame frame;
+        private final int open, attribs, textures, switches;
+        private final ResourceLocation texture;
+        private final String sheet;
+        private final Object list = DisplayLists.open();
+
+        private Mark(State s) {
+            frame = s.frames.peek();
+            open = frame == null ? 0 : frame.open[0];
+            attribs = s.attribs.size();
+            textures = s.textureStack.size();
+            switches = switches(s);
+            texture = s.texture;
+            sheet = s.sheet;
+        }
+    }
+
+    private static final int TEXTURED = 1, BLEND = 2, OLD_DEPTH_TEST = 4, DEPTH_TEST = 8, DEPTH_WRITE = 16, LIGHTING = 32, ALPHA_TEST = 64, LIGHTMAP = 128,
+            PLAIN_TEXTURE_MATRIX = 256, CULL_SHIFT = 9, COLOUR_MASK_SHIFT = 12;
+
+    private static int switches(State s) {
+        return (s.texture2d ? TEXTURED : 0) | (s.blend ? BLEND : 0) | (s.legacyDepthTest ? OLD_DEPTH_TEST : 0) | (s.depthTest ? DEPTH_TEST : 0)
+                | (s.depthWrite ? DEPTH_WRITE : 0) | (s.lighting ? LIGHTING : 0) | (s.alphaTest ? ALPHA_TEST : 0) | (s.lightmap ? LIGHTMAP : 0)
+                | (s.textureMatrix == null ? PLAIN_TEXTURE_MATRIX : 0) | saveCull() << CULL_SHIFT | (s.colorWrite & 15) << COLOUR_MASK_SHIFT;
+    }
+
+    /** How drawing stands now: to be taken before a renderer that may fail runs inside a frame others draw in too, for {@link #back}. */
+    public static Mark mark() {
+        return new Mark(st());
+    }
+
+    /** The renderer of the innermost frame failed: drawing stands again as it did when that frame began. Called where the failure is caught, before the frame ends. */
+    public static void failed() {
+        Frame f = st().frames.peek();
+        if (f != null) back(f.began, f, 0);
+    }
+
+    /** A renderer failed: drawing stands again as it did at the mark. */
+    public static void back(Mark was) {
+        back(was, was.frame, was.open);
+    }
+
+    /** The factors and functions of blending, depth and alpha test, and the colour are not in the mark: they are again what the old game drew with. */
+    private static void back(Mark was, Frame frame, int open) {
+        DisplayLists.dropOpened(was.list); // first: what is switched below would go into that list
+        org.kylebeep.legacyconnector.core.client.SharedTessellators.back(was.tessellators);
+        State s = st();
+        while (s.attribs.size() > was.attribs) popAttrib();
+        while (s.textureStack.size() > was.textures) s.textureMatrix = unlessIdentity(s.textureStack.pop());
+        int then = was.switches;
+        if ((then & PLAIN_TEXTURE_MATRIX) != 0) s.textureMatrix = null;
+        if (frame != null && s.frames.peek() == frame) {
+            while (frame.open[0] > open && !frame.pose.clear() && frame.pose.last() != frame.base) {
+                frame.pose.popPose();
+                frame.open[0]--;
+            }
+        }
+        s.matrixMode = 5888; // GL_MODELVIEW
+        s.activeUnit = 0;
+        int now = switches(s);
+        // through GL as well, for what the renderer switched there itself; GL is left alone on other threads
+        if (((now ^ then) & TEXTURED) != 0) enable(3553, (then & TEXTURED) != 0);
+        s.texture2d = (then & TEXTURED) != 0;
+        if (((now ^ then) & BLEND) != 0) enable(3042, (then & BLEND) != 0);
+        setBlend((then & BLEND) != 0);
+        setBlendFunc(770, 771);
+        if (((now ^ then) & OLD_DEPTH_TEST) != 0) enable(2929, (then & OLD_DEPTH_TEST) != 0);
+        s.legacyDepthTest = (then & OLD_DEPTH_TEST) != 0;
+        s.depthTest = (then & DEPTH_TEST) != 0;
+        if (s.depthFunc != 515) legacyconnector.v1_7_10.org.lwjgl.opengl.GL11.glDepthFunc(515);
+        if (((now ^ then) & DEPTH_WRITE) != 0) legacyconnector.v1_7_10.org.lwjgl.opengl.GL11.glDepthMask((then & DEPTH_WRITE) != 0);
+        setDepthWrite((then & DEPTH_WRITE) != 0);
+        if (((now ^ then) & LIGHTING) != 0) enable(2896, (then & LIGHTING) != 0);
+        s.lighting = (then & LIGHTING) != 0;
+        if (((now ^ then) & ALPHA_TEST) != 0) enable(3008, (then & ALPHA_TEST) != 0);
+        setAlphaTest((then & ALPHA_TEST) != 0);
+        setAlphaFunc(516, 0.1F);
+        int mask = then >> COLOUR_MASK_SHIFT & 15;
+        if (s.colorWrite != mask) {
+            legacyconnector.v1_7_10.org.lwjgl.opengl.GL11.glColorMask((mask & 1) != 0, (mask & 2) != 0, (mask & 4) != 0, (mask & 8) != 0);
+        }
+        restoreCull(then >> CULL_SHIFT & 7);
+        s.lightmap = (then & LIGHTMAP) != 0;
+        color(1, 1, 1, 1);
+        if (was.texture != null && !was.texture.equals(s.texture)) bindTexture(was.texture);
+        s.sheet = was.sheet;
+    }
+
+    /** For event handlers and coremod hooks: each that draws is one renderer, see {@link #back}. */
+    private static final class ListenerDraws implements org.kylebeep.legacyconnector.core.event.ReflectiveEventBus.DrawGuard {
+        /** Most of them draw nothing: outside every frame nothing is noted, and a failed one leaves the tessellators at rest. */
+        @Override
+        public Object before() {
+            if (net.minecraft.client.Minecraft.getInstance() != null && !RenderSystem.isOnRenderThread()) return null;
+            return active() || DisplayLists.recording() ? mark() : org.kylebeep.legacyconnector.core.client.SharedTessellators.AT_REST;
+        }
+
+        @Override
+        public void failed(Object before) {
+            if (before instanceof Mark mark) back(mark);
+            else {
+                DisplayLists.dropOpened(null);
+                org.kylebeep.legacyconnector.core.client.SharedTessellators.back((double[][]) before);
+            }
+        }
+    }
+
+    /** From the client's start on, what a failed event handler left of its drawing is taken back. */
+    public static void guardListeners() {
+        org.kylebeep.legacyconnector.core.event.ReflectiveEventBus.drawGuard = new ListenerDraws();
     }
 
     /** Matrix state owned by the caller of a GUI frame, including a surrounding legacy projection. */
@@ -158,6 +279,10 @@ public final class RenderContext {
         boolean bakeFacing;
         /** While a list is baked: it set something of its own that no {@link BakeState} holds (see {@link #unkept}). */
         boolean bakeOwn;
+        /** While a list is baked: 1 the caller's texture is bound, 2 the list bound one. */
+        int bakeTexture;
+        /** Whether something of the list being baked was drawn with the caller's texture. */
+        boolean bakeTextureDep;
         boolean bakeColorDep;
         /** While a display list is baked: the light directions in the list's own space, and whether a colour was made for them ({@link LitTint}). */
         org.joml.Vector3f[] bakeLights;
@@ -255,6 +380,8 @@ public final class RenderContext {
         boolean flatGuiQuad;
         /** Set while a quad the legacy code gave no normal is emitted (LegacyVertices). */
         boolean noOwnNormal;
+        /** How long the current quad's normal is in a slot where the mod wrote its bytes itself; 1 for all others. */
+        float normalLength = 1.0F;
         /** Set while a quad of a draw the legacy code gave a normal is emitted (LegacyVertices). */
         boolean ownNormal;
         /** Set while RenderBlocks draws a standard block's faces (see {@link Capture#smooth}). */
@@ -1261,6 +1388,13 @@ public final class RenderContext {
     }
 
     public static void bindTexture(ResourceLocation rl) {
+        // while a display list is compiled the bind is part of the list: every way a mod binds a texture ended in glBindTexture
+        if (DisplayLists.recording() && DisplayLists.recordBind(rl, false, () -> bindTexture(rl))) return;
+        bindUnkept(rl);
+    }
+
+    /** {@link #bindTexture} for a caller that has kept the bind in the list being compiled itself. */
+    public static void bindUnkept(ResourceLocation rl) {
         // the resources being reloaded are not visible yet while the pack is built (mods bind textures in TextureStitchEvent.Pre)
         if (org.kylebeep.legacyconnector.core.pack.GeneratedPack.building()) return;
         bindNow(rl);
@@ -1288,6 +1422,7 @@ public final class RenderContext {
         }
         checkExists(rl);
         State st = st();
+        if (st.activeUnit != 0) uncomparedWhileBaking(st);
         if (st.activeUnit != 0 && st.capture == null && rl != null && RenderSystem.isOnRenderThread()) {
             // bound on another unit (a pass's sampler input, through the texture manager): that unit's texture, not the one geometry draws with
             var manager = Minecraft.getInstance().getTextureManager();
@@ -1303,6 +1438,7 @@ public final class RenderContext {
             org.kylebeep.legacyconnector.core.glsl.LegacyPrograms.bindUnit(st.activeUnit, rl);
             return;
         }
+        if (st.bakeTexture == 1) st.bakeTexture = 2;
         st.texture = rl;
         st.sheet = null;
         if (RenderSystem.isOnRenderThread()) boundById = -1;
@@ -1328,7 +1464,8 @@ public final class RenderContext {
         }
         if (boundById >= 0) {
             com.mojang.blaze3d.platform.GlStateManager._bindTexture(boundById);
-            return null;
+            // a dynamic texture stays bound by its number after an update: a filter set now is that texture's, and its draws have to keep it
+            return org.kylebeep.legacyconnector.core.client.PatientDynamicTexture.byNumber(boundById);
         }
         return bindMainTextureToGl();
     }
@@ -1342,6 +1479,7 @@ public final class RenderContext {
 
     /** Legacy code bound this GL texture and no location stands for it (render thread). */
     public static void mcc$boundById(int id) {
+        uncomparedWhileBaking(st()); // a baked list leaves only a texture that has a name
         boundById = id;
     }
 
@@ -1385,6 +1523,7 @@ public final class RenderContext {
     }
 
     public static void setSheet(String path) {
+        if (DisplayLists.recording() && DisplayLists.record(() -> setSheet(path))) return; // goes with the bind before it
         st().sheet = path;
     }
 
@@ -1876,7 +2015,16 @@ public final class RenderContext {
         return st().pointSize;
     }
 
-    /** What GL answers for GL_LINE_WIDTH: the width the mod set last, 1 where it set none. */
+    /** A list being replayed changes state that {@link BakeState} does not compare (fog, lights, materials): it is not baked, or its later calls would lose the change. */
+    public static void mcc$changesUncompared() {
+        st().gl.changes++;
+    }
+
+    /** {@link #mcc$changesUncompared} for state whose change matters to nobody but a list being baked now. */
+    private static void uncomparedWhileBaking(State s) {
+        if (s.bakeColor != 0) s.gl.changes++;
+    }
+
     /** {@code glEnable(GL_LINE_STIPPLE)}: the dots are window pixels, so a display list that switches it on is not baked. */
     public static void setLineStipple(boolean on) {
         State s = st();
@@ -1910,6 +2058,7 @@ public final class RenderContext {
         return st().lineStipple;
     }
 
+    /** What GL answers for GL_LINE_WIDTH: the width the mod set last, 1 where it set none. */
     public static float lineWidth() {
         float width = st().lineWidth;
         return width <= 0.0F ? LineStrip.LEFT_BY_THE_GAME : width;
@@ -1964,6 +2113,11 @@ public final class RenderContext {
     /** The lights the shader has where the old game had others: in slots, and in screens whose code set the lighting; else null. */
     private static SlotLight shaderLight(State s) {
         return shaderLight(s, placedLights(s));
+    }
+
+    /** Whether lights a mod set itself light what it draws now, as GL did; else the shader's own lights do. */
+    static boolean followsOwnLights(State s) {
+        return s.oldLights != null && shaderLight(s) != null;
     }
 
     private static SlotLight shaderLight(State s, SlotLight.Lights placed) {
@@ -2084,6 +2238,11 @@ public final class RenderContext {
         State s = st();
         float length = (float) Math.sqrt(x * x + y * y + z * z);
         s.shortNormal = s.rescaleNormal && length > 1.0E-4F && length < 0.95F ? new float[] {x / length, y / length, z / length, length} : null;
+    }
+
+    /** Whether a draw without a normal of its own is lit by a current one that a copy would not hold (see {@link #currentNormal}). */
+    static boolean litByCurrentNormal() {
+        return st().shortNormal != null;
     }
 
     /** The normal, as long as GL had it, of a draw without one of its own; null for the usual way. */
@@ -3088,7 +3247,8 @@ public final class RenderContext {
                 else if (s.noOwnNormal) slot.lit(vc, oldLights(s), 0.0F, 0.0F, 1.0F);
                 else {
                     org.joml.Vector3f n = last.transformNormal(nx, ny, nz, new org.joml.Vector3f());
-                    slot.lit(vc, oldLights(s), n.x, n.y, n.z);
+                    if (s.normalLength == 1.0F) slot.lit(vc, oldLights(s), n.x, n.y, n.z);
+                    else slot.put(vc, oldLights(s).brightness(n.x, n.y, n.z, s.normalLength));
                 }
             } else if (!s.lighting && gui(s) == null) {
                 // in a flat slot the full light comes from the front
@@ -3415,6 +3575,7 @@ public final class RenderContext {
         }
         // GL_TEXTURE_BIT also saves the bound texture: DragonAPI's tooltip pushes every attribute, draws its text (binding the font sheet)
         // and pops, and ChromatiCraft's Lexicon then drew its book art without binding it again, as the font atlas (a wall of characters)
+        if ((m & GL_TEXTURE_BIT) != 0) st.bakeTextureDep |= st.bakeTexture != 0; // back to what it was: maybe the caller's
         if ((m & GL_TEXTURE_BIT) != 0 && s.texture() != null && !s.texture().equals(st.texture)) {
             bindTexture(s.texture());
             st.sheet = s.sheet();
@@ -3737,6 +3898,7 @@ public final class RenderContext {
 
         private final org.joml.Matrix4f startPose;
         private final org.joml.Matrix3f startNormal;
+        private final int boundBefore;
 
         private BakeRun(State s, PoseStack pose, Frame frame) {
             this.startPose = new org.joml.Matrix4f(pose.last().pose());
@@ -3748,6 +3910,7 @@ public final class RenderContext {
             this.attribs = s.attribs.size();
             this.cullSet = s.cullSet;
             this.ownBefore = s.bakeOwn;
+            this.boundBefore = boundById;
             this.colorSum = s.colorSum;
             for (int i = 0; i < 6; i++) clipPlanes[i] = s.clipPlanes[i].clone();
             this.secondary = s.secondary.clone();
@@ -3762,6 +3925,7 @@ public final class RenderContext {
 
         /** Puts back what {@link #ownState} is about; all of it was off at the call ({@link RenderContext#unkept}). */
         private void restoreOwn() {
+            boundById = boundBefore;
             for (int i = 0; i < 6; i++) System.arraycopy(clipPlanes[i], 0, s.clipPlanes[i], 0, 4);
             System.arraycopy(secondary, 0, s.secondary, 0, 3);
             System.arraycopy(stippleRows, 0, s.stippleRows, 0, 32);
@@ -3969,6 +4133,8 @@ public final class RenderContext {
         s.bakeFacing = false;
         s.bakeOwn = false;
         s.bakeColorDep = false;
+        s.bakeTexture = 1;
+        s.bakeTextureDep = false;
         s.bakeProj = slot == null && projected(s) ? texProj(s, pose) : null;
         s.bakeProjLost = false;
         return r;
@@ -3994,11 +4160,51 @@ public final class RenderContext {
         s.a = c[3];
     }
 
+    /** A texture as {@link #bindTexture} and {@link #setSheet} leave it. */
+    record BoundTexture(ResourceLocation texture, String sheet) {}
+
+    /** The recorder of a baking run takes geometry now. */
+    static void bakeDraws() {
+        State s = st();
+        if (s.bakeTexture == 1) s.bakeTextureDep = true;
+    }
+
+    /** Whether what the list drew, or the texture it leaves, depends on the texture it was called with. */
+    static boolean bakeTextureDependent(BakeRun run) {
+        return run.s.bakeTextureDep;
+    }
+
+    /** The texture bound after the list when it bound one itself, else null. */
+    static BoundTexture bakeTextureSet(BakeRun run, BakeState before) {
+        State s = run.s;
+        return s.bakeTexture == 2 || !java.util.Objects.equals(s.sheet, before.sheet()) ? new BoundTexture(s.texture, s.sheet) : null;
+    }
+
+    /** Binds the texture a baked list leaves bound (what its replay would have bound last). */
+    static void setTextureAfterBake(BoundTexture left) {
+        State s = st();
+        s.texture = left.texture();
+        s.sheet = left.sheet();
+        boundById = -1;
+        shaderTexture(left.texture());
+    }
+
+    private static void shaderTexture(ResourceLocation rl) {
+        var game = Minecraft.getInstance(); // none in unit tests
+        if (rl != null && rl != UNKNOWN_TEXTURE && game != null && game.getTextureManager() != null) RenderSystem.setShaderTexture(0, rl);
+    }
+
     /** The same state with the colour left out of the comparison. */
     static BakeState withoutColor(BakeState k) {
-        return new BakeState(k.texture(), k.sheet(), k.texture2d(), k.blend(), k.depthTest(), k.additive(), k.additiveAlpha(), k.lighting(), k.lightmap(),
+        return without(k, true, false);
+    }
+
+    /** The same state with the colour or the texture left out of the comparison. */
+    static BakeState without(BakeState k, boolean color, boolean texture) {
+        if (!color && !texture) return k;
+        return new BakeState(texture ? null : k.texture(), texture ? null : k.sheet(), k.texture2d(), k.blend(), k.depthTest(), k.additive(), k.additiveAlpha(), k.lighting(), k.lightmap(),
                 k.legacyDepthTest(), k.depthWrite(), k.polygonFront(), k.polygonBack(), k.lineWidth(), k.armorLayering(), k.overSkin(), k.exactDepthState(), k.compatPack(), k.forcedLight(), k.blendSrc(),
-                k.blendDst(), k.depthFunc(), k.colorWrite(), k.light(), k.overlay(), k.kind(), 0, 0, 0, 0, k.alphaTest(), k.alphaFunc(), k.alphaRef(),
+                k.blendDst(), k.depthFunc(), k.colorWrite(), k.light(), k.overlay(), k.kind(), color ? 0 : k.r(), color ? 0 : k.g(), color ? 0 : k.b(), color ? 0 : k.a(), k.alphaTest(), k.alphaFunc(), k.alphaRef(),
                 k.fog(), k.cull(), k.startCulled(), k.cullFace(), k.frontFace(), k.flat(), k.smooth(), k.worldFog(), k.skyFog(), k.projected());
     }
 
@@ -4009,8 +4215,10 @@ public final class RenderContext {
         if (f == run.frame) s.frames.pop();
         run.restoreOwn();
         s.bakeColor = 0;
+        s.bakeTexture = 0;
         s.bakeLights = null;
         s.bakeProj = null;
+        if (!java.util.Objects.equals(s.texture, before.texture())) shaderTexture(before.texture());
         s.texture = before.texture();
         s.sheet = before.sheet();
         s.texture2d = before.texture2d();
@@ -4051,6 +4259,21 @@ public final class RenderContext {
 
     /** Whether the emulated state is what {@code before} says (a list that changes the state for its caller cannot be baked). */
     static boolean bakeStateIs(BakeState before, boolean ignoreColor, boolean inSlot) {
+        State st = st();
+        ResourceLocation texture = st.texture;
+        String sheet = st.sheet;
+        // another texture left bound is no obstacle: the baked list binds it (bakeTextureSet)
+        st.texture = before.texture();
+        st.sheet = before.sheet();
+        try {
+            return bakeStateIsButTexture(before, ignoreColor, inSlot);
+        } finally {
+            st.texture = texture;
+            st.sheet = sheet;
+        }
+    }
+
+    private static boolean bakeStateIsButTexture(BakeState before, boolean ignoreColor, boolean inSlot) {
         State s = st();
         Frame f = s.frames.peek();
         if (f == null || s.matrixMode != GL_MODELVIEW || s.activeUnit != 0 || !inSlot && !s.itemBrightness.isEmpty()) return false;
@@ -4453,7 +4676,9 @@ public final class RenderContext {
     public static void mcc$texGeni(int coord, int pname, int param) {
         coord -= 0x2000;
         if (coord < 0 || coord > 3 || pname != 0x2500) return;
-        st().texGenMode[coord] = param;
+        State s = st();
+        uncomparedWhileBaking(s);
+        s.texGenMode[coord] = param;
     }
 
     /** {@code glGetTexGen}: the mode or a plane (an eye plane as GL keeps it, in eye space); empty for anything else. */
@@ -4474,6 +4699,7 @@ public final class RenderContext {
         coord -= 0x2000;
         if (coord < 0 || coord > 3) return;
         State s = st();
+        uncomparedWhileBaking(s);
         if (pname == 0x2501) {
             s.texGenObjPlane[coord] = new float[] {x, y, z, w};
         } else if (pname == 0x2502) {

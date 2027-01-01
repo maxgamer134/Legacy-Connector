@@ -106,6 +106,24 @@ class GameClassNamesTest implements Opcodes {
         }));
     }
 
+    /** CGLIB and other class generators carry ASM under a package of their own; the name of a game class they write into a class is the real one. */
+    @Test
+    void namesForAMovedByteCodeLibraryStayReal() {
+        for (String type : List.of("net/sf/cglib/asm/Type", "example/repackage/net/sf/cglib/asm/Type", "example/shadow/net/sf/cglib/asm/$Type", "org/mvel2/asm/ClassWriter")) {
+            assertEquals(List.of("Class.getName", type.substring(type.lastIndexOf('/') + 1) + ".take"), run(LegacyVersion.V1_7_10, m -> {
+                askName(m);
+                m.visitMethodInsn(INVOKESTATIC, type, "take", "(Ljava/lang/String;)V", false);
+            }), type);
+        }
+        // a mod's own class in a package called asm is no library
+        for (String own : List.of("example/asm/Types", "example/asm/Hooks")) {
+            assertEquals(List.of("LegacyClassNames.getName", own.substring(own.lastIndexOf('/') + 1) + ".take"), run(LegacyVersion.V1_7_10, m -> {
+                askName(m);
+                m.visitMethodInsn(INVOKESTATIC, own, "take", "(Ljava/lang/String;)V", false);
+            }), own);
+        }
+    }
+
     @Test
     void aModsOwnClassIsAskedDirectly() {
         assertEquals(List.of("Class.getName", "Object.getClass", "Class.getSimpleName"), run(m -> {

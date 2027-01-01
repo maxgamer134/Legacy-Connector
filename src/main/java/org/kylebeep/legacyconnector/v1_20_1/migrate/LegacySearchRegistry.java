@@ -69,6 +69,14 @@ public class LegacySearchRegistry {
         trees.put(key, new Entry<>(builder));
     }
 
+    /** The trees registered as such, up to 1.18.2; one takes the place of the game's own for its key. */
+    private final Map<Key<?>, SearchTree<?>> given = new ConcurrentHashMap<>();
+
+    /** 1.16 to 1.18.2's {@code register(key, tree)}: the mod fills and refreshes the tree itself; a resource reload refreshes it too. */
+    public <T> void register(Key<T> key, SearchTree<T> tree) {
+        given.put(key, tree);
+    }
+
     @SuppressWarnings("unchecked")
     public <T> void populate(Key<T> key, List<T> values) {
         if (key == null) return;
@@ -87,6 +95,8 @@ public class LegacySearchRegistry {
     @SuppressWarnings("unchecked")
     public <T> SearchTree<T> getTree(Key<T> key) {
         if (key == null) return SearchTree.empty();
+        SearchTree<T> own = (SearchTree<T>) given.get(key);
+        if (own != null) return own;
         if (key == RECIPE_COLLECTIONS) return (SearchTree<T>) recipes;
         if (key.vanilla != null) return (SearchTree<T>) creativeTree(key == CREATIVE_TAGS);
         Entry<T> e = (Entry<T>) trees.get(key);
@@ -215,8 +225,10 @@ public class LegacySearchRegistry {
     /** The stacks mods added to the two creative stand-in trees, in the order added. */
     List<ItemStack> addedStacks() {
         List<ItemStack> out = new java.util.ArrayList<>();
-        for (CreativeTree tree : new CreativeTree[] {names, tags}) {
-            if (tree == null) continue;
+        for (SearchTree<?> any : new SearchTree<?>[] {names, tags, given.get(CREATIVE_NAMES), given.get(CREATIVE_TAGS)}) {
+            if (!(any instanceof org.kylebeep.legacyconnector.v1_18_2.client.ReloadableIdSearchTree1182<?>)) continue;
+            @SuppressWarnings("unchecked")
+            var tree = (org.kylebeep.legacyconnector.v1_18_2.client.ReloadableIdSearchTree1182<ItemStack>) any;
             synchronized (tree) {
                 out.addAll(tree.contents);
             }
@@ -224,8 +236,18 @@ public class LegacySearchRegistry {
         return out;
     }
 
-    /** 1.20.1's resource reload of the registry: the trees of the mods' keys are built again from their last lists by the next populate. */
-    public void onResourceManagerReload(net.minecraft.server.packs.resources.ResourceManager manager) {}
+    /**
+     * The resource reload of the registry (the language may have changed): registered trees are refreshed, as up to 1.18.2; those of 1.20.1's builders are
+     * built again by the next populate.
+     */
+    public void onResourceManagerReload(net.minecraft.server.packs.resources.ResourceManager manager) {
+        for (SearchTree<?> tree : given.values()) refresh(tree);
+    }
+
+    /** The client's registry reloads with its resources. */
+    public static void registerListener(net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent event) {
+        event.registerReloadListener((net.minecraft.server.packs.resources.ResourceManagerReloadListener) INSTANCE::onResourceManagerReload);
+    }
 
     private static SessionSearchTrees session() {
         Minecraft mc = Minecraft.getInstance();

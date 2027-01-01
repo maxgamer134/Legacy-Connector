@@ -41,7 +41,7 @@ public class SoundManager {
     private java.util.Map playingSounds;
 
     public static java.util.Map mcc$get$playingSounds(SoundManager manager) {
-        return manager.sndHandler == null ? new java.util.HashMap<>() : manager.sndHandler.mcc$playingSounds();
+        return manager.sndHandler == null ? new java.util.HashMap<>() : manager.sndHandler.mcc$livePlayingSounds();
     }
 
     /** Phantom: 1.7.10's private {@code invPlayingSounds} (sound -> id). Mekanism's machines ask it every tick whether to start their sound again. */

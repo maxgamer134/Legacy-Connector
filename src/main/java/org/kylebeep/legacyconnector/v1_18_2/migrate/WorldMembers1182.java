@@ -45,10 +45,15 @@ public final class WorldMembers1182 {
         return placed;
     }
 
-    /** 1.17-1.18 {@code Mob.getMeleeAttackRangeSqr(target)}: twice the mob's width, squared, plus the target's width (1.20 checks boxes instead). */
+    /** {@code Mob.getMeleeAttackRangeSqr(target)} of 1.17 to 1.20.1 (1.21 checks boxes instead): the mob's own answer, else the game's. */
     public static double meleeAttackRangeSqr(Mob mob, LivingEntity target) {
         var own = AskedOverrides1201.own(mob, AskedOverrides1201.MeleeRange.class, "getMeleeAttackRangeSqr(Lnet/minecraft/world/entity/LivingEntity;)D");
-        if (own != null) return own.getMeleeAttackRangeSqr(target);
+        return own != null ? own.getMeleeAttackRangeSqr(target) : meleeAttackRangeSqrSuper(mob, target);
+    }
+
+    /** The game's own answer, also {@code super} in a mod's: twice the mob's width, squared, plus the target's width; an axolotl's went by the target alone. */
+    public static double meleeAttackRangeSqrSuper(Mob mob, LivingEntity target) {
+        if (mob instanceof net.minecraft.world.entity.animal.axolotl.Axolotl) return 1.5 + target.getBbWidth() * 2.0;
         float reach = mob.getBbWidth() * 2.0F;
         return reach * reach + target.getBbWidth();
     }

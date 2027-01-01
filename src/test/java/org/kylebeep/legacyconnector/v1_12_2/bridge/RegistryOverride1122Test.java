@@ -30,6 +30,7 @@ import org.kylebeep.legacyconnector.v1_12_2.adapter.Legacy1122Item;
  * id and made the first one's delegate answer the replacement. The modern block or item made for the first object then runs the
  * replacement; no second modern entry is registered.
  */
+@org.junit.jupiter.api.extension.ExtendWith(org.kylebeep.legacyconnector.HostTypesForTests.class)
 class RegistryOverride1122Test {
     @BeforeAll
     static void bootstrap() throws Exception {
@@ -350,6 +351,11 @@ class RegistryOverride1122Test {
         Registries1122.ENTITIES.register(third);
         assertSame(third, Registries1122.ENTITIES.getValue(name));
         assertSame(BrightWisp.class, org.kylebeep.legacyconnector.v1_12_2.entity.Hosts1122.info(info.type()).legacyClass());
+        // and the mob has a type of its own, which is saved, under the name the legacy registry has it
+        var own = org.kylebeep.legacyconnector.v1_12_2.entity.Hosts1122.info(Ghoul.class);
+        assertNotNull(own);
+        assertTrue(own.type().canSerialize() && own.type() != info.type());
+        assertEquals(own.id(), org.kylebeep.legacyconnector.v1_12_2.entity.Hosts1122.hostedType(name.toString()));
     }
 
     abstract static class BareWisp extends Wisp {
@@ -399,14 +405,17 @@ class RegistryOverride1122Test {
         assertEquals(secondInfo.id(), org.kylebeep.legacyconnector.v1_12_2.entity.Hosts1122.hostedType("minecraft:lcbarewisp")); // mobs of an original world
     }
 
-    /** A mod's own version of one of the game's mobs does not become a mob beside it. */
+    /** A mod's own version of one of the game's mobs is saved as the mod's; the game's zombie keeps the name in worlds and commands. */
     @Test
-    void aModsZombieUnderTheGamesNameIsNoNewMob() {
+    void aModsZombieUnderTheGamesNameIsSavedAndTheGamesStays() {
         Registries1122.ENTITIES.getValues(); // the game's are there first, so the entry other tests see stays
+        org.kylebeep.legacyconnector.v1_12_2.entity.Hosts1122.registerFallbacks(); // the shared types, which the first mob brings along
         int before = BuiltInRegistries.ENTITY_TYPE.size();
         bare(OwnZombie.class, "minecraft:zombie");
-        assertNull(org.kylebeep.legacyconnector.v1_12_2.entity.Hosts1122.info(OwnZombie.class));
-        assertEquals(before, BuiltInRegistries.ENTITY_TYPE.size());
+        var own = org.kylebeep.legacyconnector.v1_12_2.entity.Hosts1122.info(OwnZombie.class);
+        assertNotNull(own);
+        assertTrue(own.type().canSerialize() && !own.id().getNamespace().equals("minecraft"), own.id().toString());
+        assertEquals(before + 1, BuiltInRegistries.ENTITY_TYPE.size());
         GameNamed1122.aliases();
         assertSame(net.minecraft.world.entity.EntityType.ZOMBIE, BuiltInRegistries.ENTITY_TYPE.get(net.minecraft.resources.ResourceLocation.parse("minecraft:zombie")));
     }

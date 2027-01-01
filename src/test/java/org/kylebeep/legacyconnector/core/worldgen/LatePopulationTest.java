@@ -63,12 +63,13 @@ class LatePopulationTest {
     @Test
     void whatWaitsIsSavedWithTheChunk() {
         var waiting = LatePopulation.Waiting.CODEC.parse(com.mojang.serialization.JsonOps.INSTANCE, com.google.gson.JsonParser.parseString(
-                "{\"features\":[\"legacyconnector:legacy_worldgen\",\"a:legacy_worldgen/b\"],\"asked\":[\"TREE\",\"NOT_A_KIND\"],\"stood\":8}")).getOrThrow();
+                "{\"features\":[\"legacyconnector:legacy_worldgen\",\"a:legacy_worldgen/b\"],\"asked\":[\"TREE\",\"NOT_A_KIND\"],\"stood\":8,\"sent\":[\"1.12.2/Step.PRE\"]}")).getOrThrow();
         var saved = LatePopulation.Waiting.CODEC.encodeStart(NbtOps.INSTANCE, waiting).getOrThrow();
         var back = LatePopulation.Waiting.CODEC.parse(NbtOps.INSTANCE, saved).getOrThrow();
         assertEquals(List.of(LegacyWorldGenFeature.ID, ResourceLocation.parse("a:legacy_worldgen/b")), back.features);
         assertEquals(EnumSet.of(Kind.TREE), back.asked());
         assertEquals(LatePopulation.beside(-1, 0), back.stood);
+        assertEquals(List.of("1.12.2/Step.PRE"), back.sent());
     }
 
     @Test
@@ -114,6 +115,12 @@ class LatePopulationTest {
                 assertFalse(DeniedKinds.holdsAnswers());
             }
             assertEquals(List.of(Kind.TREE), posts);
+            // after a restart the names tell, for one version each
+            assertEquals(List.of(mod.id() + "/DeniedKinds.TREE"), kept[0].sent());
+            DeniedKinds.answered(level, 2, 3, null, EnumSet.noneOf(Kind.class), kept[0].sent(), () -> {
+                assertTrue(DeniedKinds.asked(mod, level, 2, 3, Kind.TREE));
+                assertFalse(DeniedKinds.asked(mod, level, 2, 3, Kind.ICE));
+            });
         } finally {
             DeniedKinds.removeSource(mod);
         }

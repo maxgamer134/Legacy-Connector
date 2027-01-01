@@ -203,6 +203,7 @@ public final class Legacy1122BlockCore {
         this.acceleration = legacy.getMaterialLegacy() == legacyconnector.v1_12_2.net.minecraft.block.material.Material.WATER
                 && modDeclares(legacy.getClass(), "modifyAcceleration", W, P, legacyconnector.v1_12_2.net.minecraft.entity.Entity.class,
                         legacyconnector.v1_12_2.net.minecraft.util.math.Vec3d.class);
+        if (legacy.getMaterialLegacy() == legacyconnector.v1_12_2.net.minecraft.block.material.Material.LAVA) org.kylebeep.legacyconnector.core.MaterialLava.known();
         this.walk = overrides(legacy, "onEntityWalk", W, P, legacyconnector.v1_12_2.net.minecraft.entity.Entity.class);
         this.fallen = overrides(legacy, "onFallenUpon", W, P, legacyconnector.v1_12_2.net.minecraft.entity.Entity.class, float.class);
         this.landed = overrides(legacy, "onLanded", W, legacyconnector.v1_12_2.net.minecraft.entity.Entity.class);
@@ -456,6 +457,16 @@ public final class Legacy1122BlockCore {
     boolean mcc$waterMaterial(BlockState state) {
         try {
             return state(state).getMaterial() == legacyconnector.v1_12_2.net.minecraft.block.material.Material.WATER;
+        } catch (RuntimeException | LinkageError e) {
+            LegacyCall.failed("getMaterial", legacy, e, null);
+            return false;
+        }
+    }
+
+    /** What Entity.isInLava asks of every block the entity is in. */
+    boolean mcc$lavaMaterial(BlockState state) {
+        try {
+            return state(state).getMaterial() == legacyconnector.v1_12_2.net.minecraft.block.material.Material.LAVA;
         } catch (RuntimeException | LinkageError e) {
             LegacyCall.failed("getMaterial", legacy, e, null);
             return false;
@@ -939,7 +950,7 @@ public final class Legacy1122BlockCore {
         // A tile entity block removed as "moving" is carried away whole (Create contraptions, Sable sub-levels copy its NBT); 1.12.2's
         // pistons never moved tile entities, so breakBlock meant destruction and would drop the inventory that also travels (a duplicate).
         boolean carried = moving && state.hasBlockEntity() && level.getBlockEntity(pos) instanceof Legacy1122BlockEntity;
-        if (broken && !newState.is(block) && !carried) {
+        if (broken && !newState.is(block) && !carried && !org.kylebeep.legacyconnector.core.UnloadingChunk.swaps(level, pos)) {
             try {
                 legacy.breakBlock(world(level), pos(pos), state(state));
             } catch (RuntimeException | LinkageError e) {
@@ -996,7 +1007,7 @@ public final class Legacy1122BlockCore {
         // what a legacy tile offers per side can depend on its neighbours: let cached capabilities (Create, pipes) re-ask
         if (!level.isClientSide && state.hasBlockEntity()) level.invalidateCapabilities(pos);
         // the changed tile entity stands behind a solid block: 1.12.2's updateComparatorOutputLevel called onNeighborChange there too, today's this
-        if (weakChanges && org.kylebeep.legacyconnector.core.NeighbourUpdates.throughABlock(pos, from)) {
+        if (weakChanges && org.kylebeep.legacyconnector.core.NeighbourUpdates.throughABlock(pos, from) && getWeakChanges(state, level, pos)) {
             onNeighborChange(state, level, pos, from);
             return;
         }
@@ -1442,6 +1453,34 @@ public final class Legacy1122BlockCore {
             return null;
         } finally {
             guard[0] = false;
+        }
+    }
+
+    /**
+     * The block's own answer to a look from {@code eye} that the game says ended at {@code hit}, when it has more in it than such a result: an object of a mod's
+     * class, the part that was hit. 1.12.2 kept the object the block made ({@code Minecraft.objectMouseOver}) and gave it to the highlight event,
+     * {@code getPickBlock} and {@code addHitEffects}; mods cast it. Null otherwise.
+     */
+    public legacyconnector.v1_12_2.net.minecraft.util.math.RayTraceResult ownHit(Level level, BlockHitResult hit, net.minecraft.world.phys.Vec3 eye) {
+        BlockPos pos = hit.getBlockPos();
+        var to = (rayTraced || tracedBoxes) && hit.getType() == net.minecraft.world.phys.HitResult.Type.BLOCK ? org.kylebeep.legacyconnector.core.TraceContext.through(eye, hit.getLocation()) : null;
+        if (to == null) return null;
+        boolean[] guard = IN_LEGACY_SHAPE.get();
+        boolean before = guard[0];
+        guard[0] = true;
+        try {
+            var from = org.kylebeep.legacyconnector.core.WorldPositions.toFrame(level, pos, eye);
+            to = org.kylebeep.legacyconnector.core.WorldPositions.toFrame(level, pos, to);
+            var start = org.kylebeep.legacyconnector.core.TraceContext.entry(pos, from, to);
+            var own = legacy.collisionRayTrace(state(level.getBlockState(pos)), world(level), pos(pos), new legacyconnector.v1_12_2.net.minecraft.util.math.Vec3d(start.x, start.y, start.z),
+                    new legacyconnector.v1_12_2.net.minecraft.util.math.Vec3d(to.x, to.y, to.z));
+            if (own == null || own.typeOfHit != legacyconnector.v1_12_2.net.minecraft.util.math.RayTraceResult.Type.BLOCK || !pos(pos).equals(own.getBlockPos())) return null;
+            return own.getClass() != legacyconnector.v1_12_2.net.minecraft.util.math.RayTraceResult.class || own.subHit != -1 || own.hitInfo != null ? own : null;
+        } catch (RuntimeException | LinkageError e) {
+            failure("collisionRayTrace", e);
+            return null;
+        } finally {
+            guard[0] = before;
         }
     }
 
@@ -1967,10 +2006,9 @@ public final class Legacy1122BlockCore {
         if (!explosionDrops || !(level instanceof Level l)) return host.mcc$super$canDropFromExplosion(state, level, pos, explosion);
         try {
             World world = world(l);
-            var center = explosion.center();
             var source = explosion.getDirectSourceEntity();
-            return legacy.canDropFromExplosion(new legacyconnector.v1_12_2.net.minecraft.world.Explosion(world, source == null ? null : entity(source), center.x,
-                    center.y, center.z, explosion.radius(), false, true));
+            return legacy.canDropFromExplosion(
+                    legacyconnector.v1_12_2.net.minecraft.world.Explosion.mcc$of(world, source == null ? null : entity(source), explosion));
         } catch (RuntimeException | LinkageError e) {
             LegacyCall.failed("canDropFromExplosion", legacy, e, null);
             failure("canDropFromExplosion", e);
@@ -2143,7 +2181,7 @@ public final class Legacy1122BlockCore {
     @HostOverride
     public net.minecraft.world.level.pathfinder.PathType getBlockPathType(BlockState state, net.minecraft.world.level.BlockGetter level, BlockPos pos,
             @javax.annotation.Nullable net.minecraft.world.entity.Mob mob) {
-        if (!pathNode && !passable) return host.mcc$super$getBlockPathType(state, level, pos, mob);
+        if (!pathNode && !passable) return mcc$pathByMaterial(state, level, pos, mob);
         try {
             var access = WorldBridge1122.access(level);
             IBlockState legacyState = state(state);
@@ -2163,7 +2201,7 @@ public final class Legacy1122BlockCore {
                 }
                 var walked = passable ? walkable(legacy, access, pos(pos)) : null;
                 if (walked != null) return walked;
-                return host.mcc$super$getBlockPathType(state, level, pos, mob);
+                return mcc$pathByMaterial(state, level, pos, mob);
             }
             return switch (node.name()) {
                 case "DANGER_CACTUS" -> net.minecraft.world.level.pathfinder.PathType.DANGER_OTHER;
@@ -2174,6 +2212,13 @@ public final class Legacy1122BlockCore {
             LegacyCall.failed("getAiPathNodeType", legacy, e, null);
             return host.mcc$super$getBlockPathType(state, level, pos, mob);
         }
+    }
+
+    /** WalkNodeProcessor.getPathNodeTypeRaw: a block of the lava material is lava, one without a fluid of today's game too. */
+    private net.minecraft.world.level.pathfinder.PathType mcc$pathByMaterial(BlockState state, net.minecraft.world.level.BlockGetter level, BlockPos pos,
+            net.minecraft.world.entity.Mob mob) {
+        return org.kylebeep.legacyconnector.core.MaterialLava.isLava(state) ? net.minecraft.world.level.pathfinder.PathType.LAVA
+                : host.mcc$super$getBlockPathType(state, level, pos, mob);
     }
 
     /** The last question about a block on a mob's path: 1.12.2 asked {@code isPassable} (its material), the modern game asks whether the collision box is a full cube. */
@@ -2321,6 +2366,25 @@ public final class Legacy1122BlockCore {
             falling.onBroken(world(level), pos(pos));
         } catch (RuntimeException | LinkageError e) {
             LegacyCall.failed("onBroken", legacy, e, null);
+        }
+    }
+
+    /** The mod's answer to a block of the game that 1.12.2 had ({@code BlockAskers1122}). */
+    Boolean mcc$holds(org.kylebeep.legacyconnector.core.SolidFaces.Asker asker, net.minecraft.world.level.block.Block who, BlockState state,
+            net.minecraft.world.level.BlockGetter getter, BlockPos pos, net.minecraft.core.Direction face) {
+        if (face == null) return null;
+        if (writtenFor == null) writtenFor = org.kylebeep.legacyconnector.util.LegacyCallers.sourceVersion(legacy.getClass());
+        if (!writtenFor.isEmpty() && !writtenFor.startsWith("1.12")) return null;
+        boolean[] guard = IN_LEGACY_SHAPE.get();
+        boolean before = guard[0];
+        guard[0] = true; // a mod's answer may ask for the block's shape
+        try {
+            return org.kylebeep.legacyconnector.v1_12_2.bridge.BlockAskers1122.holds(asker, who, state(state), WorldBridge1122.access(getter), pos(pos), facing(face));
+        } catch (RuntimeException | LinkageError e) {
+            LegacyCall.failed("getBlockFaceShape", legacy, e, null);
+            return null;
+        } finally {
+            guard[0] = before;
         }
     }
 
@@ -2516,6 +2580,8 @@ public final class Legacy1122BlockCore {
                         : legacyconnector.v1_12_2.net.minecraft.util.EnumFacing.UP;
                 var hit = new legacyconnector.v1_12_2.net.minecraft.util.math.RayTraceResult(
                         new legacyconnector.v1_12_2.net.minecraft.util.math.Vec3d(at.x, at.y, at.z), side, pos(pos));
+                var own = player != null && target instanceof BlockHitResult met ? ownHit(l, met, player.getEyePosition()) : null;
+                if (own != null) hit = own;
                 var s = legacy.getPickBlock(state(state), hit, world(l), pos(pos), player == null ? null : player(player));
                 if (s != null && !s.isEmpty()) return Stacks1122.toModern(s);
             } catch (RuntimeException | LinkageError | StackOverflowError e) { // a mod's two shapes of this method can call each other

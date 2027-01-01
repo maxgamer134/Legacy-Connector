@@ -30,7 +30,10 @@ public final class LibraryCompat {
 
     /** Asked by the 1.20.1 runtime in NeoForge's own registration event, after the capabilities NeoForge has itself. */
     public static void registerCapabilities(net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent event) {
-        org.kylebeep.legacyconnector.core.NativeMods.startOptional("mekanism", () -> org.kylebeep.legacyconnector.compat.mekanism.ChemicalCapabilities.register(event));
+        org.kylebeep.legacyconnector.core.NativeMods.startOptional("mekanism", () -> {
+            org.kylebeep.legacyconnector.compat.mekanism.ChemicalCapabilities.register(event);
+            org.kylebeep.legacyconnector.compat.mekanism.EnergyCapability.register(event);
+        });
     }
 
     /** The capability of a type that an installed library still has under its 1.20.1 name, with the library's own keys; null for any other type. */

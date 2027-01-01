@@ -37,3 +37,9 @@ net/minecraft/world/biome/BiomeCache	org/kylebeep/legacyconnector/v1_13_2/world/
 net/minecraft/world/biome/BiomeCache$Entry	org/kylebeep/legacyconnector/v1_13_2/world/BiomeCache1132$Entry	hand
 net/minecraft/world/gen/area/AreaDimension	org/kylebeep/legacyconnector/v1_13_2/world/AreaDimension1132	hand
 net/minecraft/client/renderer/entity/model/IMultipassModel	org/kylebeep/legacyconnector/v1_13_2/client/SecondPassModel1132	hand
+# the game's carvers: 1.13.2's own, over the world and without a codec (a mod's carver extends them)
+net/minecraft/world/level/levelgen/carver/CaveWorldCarver	org/kylebeep/legacyconnector/v1_13_2/world/CaveWorldCarver1132	hand
+net/minecraft/world/level/levelgen/carver/CanyonWorldCarver	org/kylebeep/legacyconnector/v1_13_2/world/CanyonWorldCarver1132	hand
+net/minecraft/world/level/levelgen/carver/HellCaveWorldCarver	org/kylebeep/legacyconnector/v1_13_2/world/NetherCaveWorldCarver1132	hand
+net/minecraft/world/level/levelgen/carver/UnderwaterCanyonWorldCarver	org/kylebeep/legacyconnector/v1_13_2/world/UnderwaterCanyonWorldCarver1132	hand
+net/minecraft/world/level/levelgen/carver/UnderwaterCaveWorldCarver	org/kylebeep/legacyconnector/v1_13_2/world/UnderwaterCaveWorldCarver1132	hand

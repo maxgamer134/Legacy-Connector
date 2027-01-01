@@ -103,8 +103,6 @@ public class ReflectionHelper {
     public static <T, E> T getPrivateValue(Class<? super E> cls, E instance, String... names) {
         try {
             return (T) read(findField(cls, names), instance);
-        } catch (UnableToFindFieldException e) {
-            throw e;
         } catch (Exception e) {
             throw new UnableToAccessFieldException(names, e);
         }
@@ -122,8 +120,6 @@ public class ReflectionHelper {
     public static <T, E> void setPrivateValue(Class<? super T> cls, T instance, E value, String... names) {
         try {
             write(findField(cls, names), instance, value);
-        } catch (UnableToFindFieldException e) {
-            throw e;
         } catch (Exception e) {
             throw new UnableToAccessFieldException(names, e);
         }
@@ -159,7 +155,10 @@ public class ReflectionHelper {
 
     private static Object read(Field f, Object instance) throws Exception {
         Method getter = accessor(f, "mcc$get$");
-        if (getter != null) return java.lang.reflect.Modifier.isStatic(f.getModifiers()) ? getter.invoke(null) : getter.invoke(null, instance);
+        if (getter != null) {
+            Object value = java.lang.reflect.Modifier.isStatic(f.getModifiers()) ? getter.invoke(null) : getter.invoke(null, instance);
+            return org.kylebeep.legacyconnector.compat.jdk.OldFieldTypes.asRead(f, value);
+        }
         return ReflectionCompat.get(f, instance);
     }
 

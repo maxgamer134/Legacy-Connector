@@ -30,4 +30,13 @@ class JigsawConfiguration1182Test {
         assertNull(config.startPool());
         assertEquals(1, asked.get());
     }
+
+    /** A structure registered in code may be deeper than a data file of its time could say. */
+    @org.junit.jupiter.api.Test
+    void aDepthGivenInCodeIsWrittenAndReadAsItIs() {
+        var ops = com.mojang.serialization.JsonOps.INSTANCE;
+        var json = JigsawConfiguration1182.DEPTH.encodeStart(ops, 10).getOrThrow();
+        org.junit.jupiter.api.Assertions.assertEquals(10, JigsawConfiguration1182.DEPTH.parse(ops, json).getOrThrow());
+        org.junit.jupiter.api.Assertions.assertTrue(JigsawConfiguration1182.DEPTH.parse(ops, new com.google.gson.JsonPrimitive(-1)).error().isPresent());
+    }
 }

@@ -101,6 +101,23 @@ public class EntityItem extends Entity {
         return mcc$entity instanceof ItemEntity && !mcc$hosted();
     }
 
+    /** The item, its age and its delays are the kept object's own from now on. */
+    @Override
+    public void mcc$left() {
+        var i = mcc$item();
+        ItemStack stack = i == null ? null : Stacks1122.fromModern(i.getItem().copy());
+        int age = mcc$get$age(this), lifespan = mcc$get$lifespan(this), delay = mcc$get$pickupDelay(this);
+        float hover = mcc$get$hoverStart(this);
+        super.mcc$left();
+        mcc$slot = null;
+        if (i == null) return;
+        setItem(stack);
+        mcc$set$age(this, age);
+        mcc$set$lifespan(this, lifespan);
+        mcc$set$pickupDelay(this, delay);
+        mcc$set$hoverStart(this, hover);
+    }
+
     @Override
     protected void mcc$hostBound() {
         mcc$item();

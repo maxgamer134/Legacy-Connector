@@ -86,8 +86,7 @@ public final class LibraryFallbackSurvey1201 {
             var e = z.getEntry("META-INF/mods.toml");
             if (e == null) return false;
             String toml = new String(z.getInputStream(e).readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
-            return java.util.regex.Pattern.compile("(?m)^\\s*modId\\s*=\\s*\"" + java.util.regex.Pattern.quote(modId) + "\"").matcher(
-                    toml.substring(Math.max(0, toml.indexOf("[[dependencies")))).find() && toml.contains("[[dependencies");
+            return org.kylebeep.legacyconnector.loader.ModsToml.dependencyIds(toml).contains(modId);
         } catch (IOException | RuntimeException ex) {
             return false;
         }
@@ -106,8 +105,7 @@ public final class LibraryFallbackSurvey1201 {
             var e = z.getEntry("META-INF/neoforge.mods.toml");
             if (e == null) return out;
             String toml = new String(z.getInputStream(e).readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
-            var m = java.util.regex.Pattern.compile("(?m)^\\s*modId\\s*=\\s*\"([^\"]+)\"").matcher(toml.split("(?m)^\\s*\\[\\[dependencies")[0]);
-            while (m.find()) out.add(m.group(1).toLowerCase(java.util.Locale.ROOT));
+            for (String id : org.kylebeep.legacyconnector.loader.ModsToml.modIds(toml)) out.add(id.toLowerCase(java.util.Locale.ROOT));
         } catch (IOException | RuntimeException ignored) {
             // unreadable: no ids
         }

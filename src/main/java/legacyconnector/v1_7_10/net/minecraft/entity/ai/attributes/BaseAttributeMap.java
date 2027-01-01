@@ -86,6 +86,15 @@ public abstract class BaseAttributeMap {
         return out;
     }
 
+    /** The instances only this map holds, by name: the modern entity has no such attribute and does not save it. */
+    public Map<String, IAttributeInstance> mcc$held() {
+        Map<String, IAttributeInstance> out = new LinkedHashMap<>();
+        attributesByName.forEach((name, i) -> {
+            if (SharedMonsterAttributes.mcc$instance(mcc$entity.get(), i.getAttribute()) == null) out.put(name, i);
+        });
+        return out;
+    }
+
     public void removeAttributeModifiers(Multimap<String, AttributeModifier> modifiers) {
         for (var e : modifiers.entries()) {
             IAttributeInstance i = getAttributeInstanceByName(e.getKey());

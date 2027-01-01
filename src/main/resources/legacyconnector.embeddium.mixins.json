@@ -1,0 +1,33 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "org.kylebeep.legacyconnector.mixin.embeddium",
+  "compatibilityLevel": "JAVA_21",
+  "plugin": "org.kylebeep.legacyconnector.mixinplugin.LegacyMixinPlugin",
+  "client": [
+    "EmbeddiumMeshingHeldFluidMixin",
+    "EmbeddiumFluidHeightMixin",
+    "EmbeddiumMeshingLegacyBlockEntityMixin",
+    "EmbeddiumSliceHeldFluidMixin",
+    "EmbeddiumSliceSkyLightMixin",
+    "EmbeddiumOcclusionSideMixin",
+    "EmbeddiumSectionDirtyMixin",
+    "EmbeddiumExpFogMixin",
+    "EmbeddiumDrawnAsMixin",
+    "EmbeddiumDrawnBlockMixin",
+    "EmbeddiumHookedQuadsMixin",
+    "EmbeddiumQuadTintMixin",
+    "EmbeddiumModelPartsMixin",
+    "EmbeddiumDistanceRangeMixin",
+    "EmbeddiumReplacedPolygonsMixin",
+    "EmbeddiumSidesAskedMixin",
+    "EmbeddiumNeighborLightMixin",
+    "EmbeddiumCornerLightMixin",
+    "EmbeddiumOwnLightMixin",
+    "EmbeddiumReplacedMesherMixin",
+    "EmbeddiumSpriteMarkMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

@@ -121,6 +121,13 @@ public abstract class EntityLiving extends EntityLivingBase {
         targetTasks.mcc$bindGoals(this, true);
     }
 
+    @Override
+    public void mcc$left() {
+        super.mcc$left();
+        tasks.mcc$left();
+        targetTasks.mcc$left();
+    }
+
     private Mob mcc$mob() {
         return mcc$entity instanceof Mob m ? m : null;
     }
@@ -697,6 +704,11 @@ public abstract class EntityLiving extends EntityLivingBase {
         if (m instanceof org.kylebeep.legacyconnector.v1_12_2.entity.LivingHost1122 h && h.mcc$legacy() == this && player.mcc$entity instanceof net.minecraft.world.entity.player.Player p) {
             return h.mcc$superMobInteract(p, mcc$hand(hand)).consumesAction();
         }
+        // a creature of the game: the mod calls it itself (feeding a wolf bones from a machine), so the game's own answer; not while the game's click is asked about
+        if (m instanceof org.kylebeep.legacyconnector.mixin.MobInteractInvoker1122 own && !mcc$hosted() && player != null
+                && player.mcc$entity instanceof net.minecraft.world.entity.player.Player p && !org.kylebeep.legacyconnector.v1_12_2.entity.MixedViews1122.forwarding()) {
+            return own.legacyconnector$mobInteract(p, mcc$hand(hand)).consumesAction();
+        }
         return false;
     }
 
@@ -891,7 +903,7 @@ public abstract class EntityLiving extends EntityLivingBase {
         if (m instanceof Mob modern && world != null && world.mcc$access() instanceof net.minecraft.world.level.ServerLevelAccessor level
                 && (!(level instanceof net.minecraft.server.level.ServerLevel live) || live.getServer().isSameThread())) {
             // a mob of the game: its modern spawn setup, which gives it its gear
-            modern.finalizeSpawn(level, difficulty == null ? level.getCurrentDifficultyAt(modern.blockPosition()) : mcc$modernDifficulty(difficulty, m),
+            modern.finalizeSpawn(level, difficulty == null ? org.kylebeep.legacyconnector.core.LocalDifficulty.at(level, modern.blockPosition()) : mcc$modernDifficulty(difficulty, m),
                     net.minecraft.world.entity.MobSpawnType.MOB_SUMMONED, org.kylebeep.legacyconnector.v1_12_2.entity.SpawnData1122.Group.modern(livingdata));
             return livingdata;
         }

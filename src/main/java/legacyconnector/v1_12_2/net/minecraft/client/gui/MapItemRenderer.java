@@ -91,6 +91,11 @@ public class MapItemRenderer {
             if (gui != null) gui.flush();
         } catch (RuntimeException | LinkageError e) {
             org.kylebeep.legacyconnector.v1_12_2.client.RenderErrors1122.report("drawing a map", e);
+        } finally {
+            // as 1.12.2 left them, for what the caller draws next
+            GlStateManager.tryBlendFuncSeparate(1, 771, 0, 1);
+            GlStateManager.enableAlpha();
+            GlStateManager.disableBlend();
         }
     }
 
@@ -107,9 +112,9 @@ public class MapItemRenderer {
     private static synchronized Detached detached(MapData legacy, boolean create) {
         Detached d = DETACHED.get(legacy);
         if (d == null && create) {
-            var dim = legacy.dimension == -1 ? net.minecraft.world.level.Level.NETHER
-                    : legacy.dimension == 1 ? net.minecraft.world.level.Level.END : net.minecraft.world.level.Level.OVERWORLD;
-            var data = net.minecraft.world.level.saveddata.maps.MapItemSavedData.createForClient(legacy.scale, false, dim);
+            var dim = MapData.mcc$get$dimension(legacy) == -1 ? net.minecraft.world.level.Level.NETHER
+                    : MapData.mcc$get$dimension(legacy) == 1 ? net.minecraft.world.level.Level.END : net.minecraft.world.level.Level.OVERWORLD;
+            var data = net.minecraft.world.level.saveddata.maps.MapItemSavedData.createForClient(MapData.mcc$get$scale(legacy), false, dim);
             d = new Detached(new net.minecraft.world.level.saveddata.maps.MapId(nextPrivateId--), data);
             DETACHED.put(legacy, d);
         }
@@ -197,7 +202,7 @@ public class MapItemRenderer {
             BufferBuilder buffer = tessellator.getBuffer();
             RenderContext.bindRawTexture(mapTexture.getGlTextureId());
             GlStateManager.enableBlend();
-            GlStateManager.blendFunc(770, 771);
+            GlStateManager.tryBlendFuncSeparate(1, 771, 0, 1);
             GlStateManager.disableAlpha();
             buffer.begin(7, DefaultVertexFormats.POSITION_TEX);
             buffer.pos(0.0D, 128.0D, -0.01D).tex(0.0D, 1.0D).endVertex();

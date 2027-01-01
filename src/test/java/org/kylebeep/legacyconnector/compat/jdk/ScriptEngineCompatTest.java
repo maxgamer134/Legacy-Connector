@@ -51,6 +51,20 @@ class ScriptEngineCompatTest {
         assertEquals("my_func_82737_E(func_1_a, func_x)", SrgNames.rename("my_func_82737_E(func_1_a, func_x)", names::get));
     }
 
+    /** A script names the game's classes as the released game had them; the text gets the names the layer's have. */
+    @Test void gameClassesInAScriptAreTheLayers() throws Exception {
+        String[] api = {"legacyconnector.v1_12_2.", "legacyconnector_synth.v1_12_2."};
+        java.util.function.UnaryOperator<String> names = n -> ReflectionCompat.gameClassName(n, api);
+        assertEquals("var T = Java.type('legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation'), g = Packages.legacyconnector.v1_12_2.net.minecraft.util.EnumFacing.UP;",
+                SrgNames.renameClasses("var T = Java.type('net.minecraft.util.ResourceLocation'), g = Packages.net.minecraft.util.EnumFacing.UP;", names));
+        for (String same : List.of("'net.minecraft.util.NoSuchThing'", "Packages.net.minecraft.util", "'my.net.minecraft.util.ResourceLocation'"))
+            assertEquals(same, SrgNames.renameClasses(same, names));
+        assertEquals("'legacyconnector.v1_7_10.cpw.mods.fml.common.Loader'",
+                SrgNames.renameClasses("'cpw.mods.fml.common.Loader'", n -> ReflectionCompat.gameClassName(n, new String[] {"legacyconnector.v1_7_10."})));
+        ScriptEngine engine = ScriptEngineCompat.getEngineByName(new ScriptEngineManager(null), "Nashorn");
+        assertEquals("b", engine.eval(SrgNames.renameClasses("new (Java.type('net.minecraft.util.ResourceLocation'))('a', 'b').getPath()", names)));
+    }
+
     @Test void theScriptCallsRunTheirText() throws Exception {
         ScriptEngine engine = ScriptEngineCompat.getEngineByName(new ScriptEngineManager(null), "Nashorn");
         var bindings = engine.createBindings();

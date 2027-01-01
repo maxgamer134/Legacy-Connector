@@ -13,10 +13,10 @@ public class NBTTagList extends NBTBase {
     @Deprecated
     public java.util.List tagList;
 
-    /** A live view of the tags as legacy wrappers; writes go through to the list. */
+    /** The tags as legacy wrappers, in the ArrayList 1.7.10 kept (mods cast it); every change goes to the list. */
     public static java.util.List mcc$get$tagList(NBTTagList list) {
         ListTag backing = list.mcc$list;
-        java.util.AbstractList<NBTBase> inner = new java.util.AbstractList<NBTBase>() {
+        return new org.kylebeep.legacyconnector.core.ArrayListView<>(new java.util.AbstractList<NBTBase>() {
             @Override
             public NBTBase get(int index) {
                 return NBTBase.mcc$wrap(backing.get(index), list);
@@ -30,14 +30,14 @@ public class NBTTagList extends NBTBase {
             @Override
             public NBTBase set(int index, NBTBase value) {
                 NBTBase old = get(index);
-                backing.set(index, value.mcc$modern());
+                backing.set(index, taken(value));
                 list.mcc$markDirty();
                 return old;
             }
 
             @Override
             public void add(int index, NBTBase value) {
-                backing.add(index, value.mcc$modern());
+                backing.add(index, taken(value));
                 list.mcc$markDirty();
             }
 
@@ -48,43 +48,27 @@ public class NBTTagList extends NBTBase {
                 list.mcc$markDirty();
                 return old;
             }
-        };
-        return new View(inner);
+
+            @Override
+            public void clear() {
+                backing.clear();
+                list.mcc$markDirty();
+            }
+
+            /** What the mod goes on writing into a tag it put here is a change of this list. */
+            private Tag taken(NBTBase value) {
+                if (value instanceof NBTTagCompound || value instanceof NBTTagList) value.mcc$attach(list);
+                return value.mcc$modern();
+            }
+        });
     }
 
-    /** 1.7.10 kept an ArrayList and mods cast to it (Railcraft), so the live view is one that forwards to the tags. */
-    private static final class View extends java.util.ArrayList<NBTBase> {
-        private final java.util.AbstractList<NBTBase> inner;
-
-        View(java.util.AbstractList<NBTBase> inner) {
-            super(0);
-            this.inner = inner;
-        }
-
-        @Override public NBTBase get(int i) { return inner.get(i); }
-        @Override public int size() { return inner.size(); }
-        @Override public boolean isEmpty() { return inner.isEmpty(); }
-        @Override public NBTBase set(int i, NBTBase v) { return inner.set(i, v); }
-        @Override public boolean add(NBTBase v) { return inner.add(v); }
-        @Override public void add(int i, NBTBase v) { inner.add(i, v); }
-        @Override public NBTBase remove(int i) { return inner.remove(i); }
-        @Override public boolean remove(Object o) { return inner.remove(o); }
-        @Override public void clear() { inner.clear(); }
-        @Override public boolean contains(Object o) { return inner.contains(o); }
-        @Override public int indexOf(Object o) { return inner.indexOf(o); }
-        @Override public int lastIndexOf(Object o) { return inner.lastIndexOf(o); }
-        @Override public java.util.Iterator<NBTBase> iterator() { return inner.iterator(); }
-        @Override public java.util.ListIterator<NBTBase> listIterator() { return inner.listIterator(); }
-        @Override public java.util.ListIterator<NBTBase> listIterator(int i) { return inner.listIterator(i); }
-        @Override public java.util.List<NBTBase> subList(int a, int b) { return inner.subList(a, b); }
-        @Override public Object[] toArray() { return inner.toArray(); }
-        @Override public <T> T[] toArray(T[] a) { return inner.toArray(a); }
-        @Override public java.util.stream.Stream<NBTBase> stream() { return inner.stream(); }
-        @Override public void forEach(java.util.function.Consumer<? super NBTBase> c) { inner.forEach(c); }
-        @Override public boolean addAll(java.util.Collection<? extends NBTBase> c) { return inner.addAll(c); }
-        @Override public boolean equals(Object o) { return inner.equals(o); }
-        @Override public int hashCode() { return inner.hashCode(); }
-        @Override public String toString() { return inner.toString(); }
+    /** A mod puts a list of its own in the field: its tags become this list's. */
+    public static void mcc$set$tagList(NBTTagList list, java.util.List tags) {
+        java.util.List<NBTBase> taken = tags == null ? java.util.List.of() : new java.util.ArrayList<>(tags);
+        java.util.List<NBTBase> view = mcc$get$tagList(list);
+        view.clear();
+        view.addAll(taken);
     }
 
     public NBTTagList() {

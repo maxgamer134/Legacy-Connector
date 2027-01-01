@@ -4,10 +4,12 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import java.lang.ref.WeakReference;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.BiConsumer;
@@ -30,6 +32,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import org.kylebeep.legacyconnector.core.LegacyMods;
 import org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122;
 import org.kylebeep.legacyconnector.v1_12_2.bridge.ItemBridge1122;
 import org.kylebeep.legacyconnector.v1_12_2.bridge.ItemCapabilities1122;
@@ -55,7 +58,15 @@ public final class CuriosBaubles1122 {
     /** The Curios slots Baubles 1.12 had, each once. */
     private static final String[] SLOTS = {"necklace", "ring", "belt", "head", "body", "charm"};
 
+    private static final WaitingBaubles WAITING = new WaitingBaubles();
+
     private CuriosBaubles1122() {}
+
+    /** Before the mods' preInit, where Baubles registered its handlers: those of its add-ons come after them. */
+    public static void beforeMods() {
+        MinecraftForge.EVENT_BUS.register(new DeadBaubles1122(p -> p.mcc$entity instanceof LivingEntity living ? WAITING.take(living) : Set.of(),
+                legacyconnector.v1_12_2.baubles.api.BaublesApi::getBaublesHandler));
+    }
 
     /** The Curios slot ids a bauble type fits (a trinket fits all). */
     static Set<String> slotsOf(BaubleType type) {
@@ -116,7 +127,12 @@ public final class CuriosBaubles1122 {
         });
         if (n[0] == 0) return;
         LOG.info("Registered {} 1.12.2 bauble item(s) with Curios", n[0]);
+        SavedPlaces.listen(stack -> baubleOf(Stacks1122.view(stack)) != null);
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, (PlayerEvent.PlayerLoggedInEvent e) -> settle(e.getEntity()));
+        if (!LegacyMods.isBridged("Baubles", "1.12.2")) return;
+        List<DeathDrops.Place> places = new ArrayList<>();
+        for (int i = 0; i < INV_ID.length; i++) places.add(new DeathDrops.Place(INV_ID[i], INV_INDEX[i]));
+        DeathDrops.listen(WAITING, () -> places, stack -> baubleOf(Stacks1122.view(stack)) != null);
     }
 
     /** What a player comes in with is on already: Baubles called no {@code onEquipped} for it, Curios "equips" everything it finds then. */
@@ -251,6 +267,7 @@ public final class CuriosBaubles1122 {
             ItemStack legacyStack = Stacks1122.view(stack);
             IBauble b = baubleOf(legacyStack);
             if (b == null) return false;
+            if (SavedPlaces.reading(ctx)) return true;
             EntityLivingBase e = legacy(ctx.entity());
             return slotsOf(b.getBaubleType(legacyStack)).contains(ctx.identifier()) && (e == null || b.canEquip(legacyStack, e));
         }

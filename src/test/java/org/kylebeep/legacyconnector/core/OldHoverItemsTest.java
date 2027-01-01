@@ -1,6 +1,7 @@
 package org.kylebeep.legacyconnector.core;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -99,6 +100,13 @@ class OldHoverItemsTest {
         assertEquals(Items.LAPIS_LAZULI, lapis.getItem());
         assertEquals(2, lapis.getCount());
         for (String other : new String[] {"{id:\"minecraft:stick\",count:2}", "{id:\"minecraft:stick\",components:{}}", "{Count:1b}", "no nbt", ""}) assertNull(ofText(other), other);
+    }
+
+    /** A stack of more than 99 is one the game cannot write. */
+    @Test
+    void whatCannotBeSentIsLeftToTheGame() {
+        assertTrue(OldHoverItems.sendable(new ItemStack(Items.STICK, 99), JsonOps.INSTANCE));
+        assertFalse(OldHoverItems.sendable(new ItemStack(Items.STICK, 100), JsonOps.INSTANCE));
     }
 
     /** The mixin's places in the game's class, and its line in the list. */

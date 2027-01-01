@@ -452,7 +452,7 @@ public final class ReflectiveAdapters1201 {
     }
 
     @SuppressWarnings({"deprecation", "removal"})
-    private static java.lang.invoke.MethodHandles.Lookup trustedLookup() throws ReflectiveOperationException {
+    static java.lang.invoke.MethodHandles.Lookup trustedLookup() throws ReflectiveOperationException {
         java.lang.reflect.Field unsafeField = sun.misc.Unsafe.class.getDeclaredField("theUnsafe");
         unsafeField.setAccessible(true);
         sun.misc.Unsafe unsafe = (sun.misc.Unsafe) unsafeField.get(null);

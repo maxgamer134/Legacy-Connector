@@ -77,9 +77,9 @@ public class SPacketEntityEffect implements Packet<INetHandlerPlayClient> {
         buf.writeByte(flags);
     }
 
-    /** Handled by the modern client as the modern packet. */
     @Override
     public void processPacket(INetHandlerPlayClient handler) {
+        handler.handleEntityEffect(this);
     }
 
     @Override

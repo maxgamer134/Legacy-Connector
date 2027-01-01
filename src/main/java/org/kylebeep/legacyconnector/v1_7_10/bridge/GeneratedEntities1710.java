@@ -45,6 +45,14 @@ public final class GeneratedEntities1710 {
     private static final ConcurrentLinkedQueue<Waiting> WAITING = new ConcurrentLinkedQueue<>();
     private static boolean installed;
 
+    static {
+        // an unloaded level and the entities made in it are not kept until the server stops
+        org.kylebeep.legacyconnector.core.LevelReleases.onLevelUnload(level -> {
+            KNOWN.remove(level);
+            WAITING.removeIf(w -> w.level == level);
+        });
+    }
+
     private GeneratedEntities1710() {}
 
     /** The legacy entities generators spawned that such a search finds; {@code level} is only a key here. */

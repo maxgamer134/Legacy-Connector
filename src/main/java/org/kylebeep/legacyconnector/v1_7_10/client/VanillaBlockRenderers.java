@@ -53,11 +53,11 @@ public final class VanillaBlockRenderers {
     }
 
     /**
-     * The built-in handler for a block: its render type's, or the standard renderer for cubes whose icons or bounds depend on the world or that are
-     * bigger than their place.
+     * The built-in handler for a block: its render type's, or the standard renderer for cubes whose icons or bounds depend on the world, leaves whose
+     * icons depend on the graphics level, and cubes bigger than their place.
      */
     public static ISimpleBlockRenderingHandler forBlock(Block block, int renderType) {
-        if (renderType == 0 && (worldIcons(block) || worldBounds(block) || beyondItsPlace(block))) return STANDARD;
+        if (renderType == 0 && (worldIcons(block) || worldBounds(block) || beyondItsPlace(block) || LeafGraphics.dependsOnGraphics(block))) return STANDARD;
         return forRenderType(renderType);
     }
 

@@ -133,8 +133,7 @@ public final class LegacyProgramShader extends ShaderInstance {
     private int real(String name) {
         Integer l = realLocations.get(name);
         if (l == null) {
-            l = GL20.glGetUniformLocation(getId(), name);
-            if (l < 0) l = GL20.glGetUniformLocation(getId(), GlslTranslator.RENAMED + name); // a name GLSL 1.50 took
+            l = GlslTranslator.location(name, n -> GL20.glGetUniformLocation(getId(), n));
             realLocations.put(name, l);
         }
         return l;
@@ -206,15 +205,30 @@ public final class LegacyProgramShader extends ShaderInstance {
             int unit = set.getOrDefault(u.name(), 0);
             if (!units.contains(unit)) units.add(unit);
         }
-        for (int unit : units) {
-            int id = unit == 0 ? RenderSystem.getShaderTexture(0) : textureId(LegacyPrograms.unitTexture(unit), unit);
+        bindUnits(units, unit -> unit == 0 ? RenderSystem.getShaderTexture(0) : textureId(LegacyPrograms.unitTexture(unit), unit),
+                (unit, id) -> {
             RenderSystem.activeTexture(33984 + unit);
             RenderSystem.bindTexture(id);
             boundUnits.add(unit);
-        }
+        });
         RenderSystem.activeTexture(33984);
         boundUnits.remove(0);
         boundUnits.addAll(units.stream().filter(u -> u != 0).toList());
+    }
+
+    /** Takes a unit and the texture for it. */
+    interface UnitBinding {
+        void bind(int unit, int texture);
+    }
+
+    /**
+     * All textures are found before one is bound: to find one may bind it to the unit in use (the game's lightmap, a texture loaded now), and the
+     * program read the lightmap in place of the texture bound just before.
+     */
+    static void bindUnits(List<Integer> units, java.util.function.IntUnaryOperator textures, UnitBinding binding) {
+        int[] ids = new int[units.size()];
+        for (int i = 0; i < ids.length; i++) ids[i] = textures.applyAsInt(units.get(i));
+        for (int i = 0; i < ids.length; i++) binding.bind(units.get(i), ids[i]);
     }
 
     private static int textureId(Object tex, int unit) {
@@ -228,9 +242,10 @@ public final class LegacyProgramShader extends ShaderInstance {
             // the lightmap unit of the old pipeline: the game's lightmap
             try {
                 var gr = Minecraft.getInstance().gameRenderer;
+                int before = RenderSystem.getShaderTexture(2);
                 gr.lightTexture().turnOnLightLayer();
                 int id = RenderSystem.getShaderTexture(2);
-                gr.lightTexture().turnOffLightLayer();
+                RenderSystem.setShaderTexture(2, before); // on or off as the draw around this one has it
                 return id;
             } catch (RuntimeException e) {
                 return 0;

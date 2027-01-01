@@ -53,7 +53,7 @@ public final class Screens1132 {
         return event.getCamera().getEntity() instanceof Player player ? player : Minecraft.getInstance().player;
     }
 
-    /** Forge 25's {@code DrawBlockHighlightEvent.getSubID()}, always 0. */
+    /** Forge 25's and 28's {@code DrawBlockHighlightEvent.getSubID()}, always 0. */
     public static int highlightPart(RenderHighlightEvent event) {
         return 0;
     }

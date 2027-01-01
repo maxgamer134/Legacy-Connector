@@ -94,6 +94,31 @@ public final class ArmorBridge1122 {
         if (view != null) Stacks1122.flushViews();
     }
 
+    /** One hit of the game on an entity in special armour, from its absorption to the wear of the other pieces. */
+    public static final class Hit {
+        private final java.lang.ref.WeakReference<LivingEntity> entity;
+        private final java.lang.ref.WeakReference<net.minecraft.world.damagesource.DamageSource> source;
+        private EntityLivingBase asked;
+        /** What every worn {@code ItemArmor} loses; 0 when the special pieces left nothing of the hit or no armour counts against it. */
+        public int wear;
+
+        private Hit(LivingEntity entity, net.minecraft.world.damagesource.DamageSource source, EntityLivingBase asked) {
+            this.entity = new java.lang.ref.WeakReference<>(entity);
+            this.source = new java.lang.ref.WeakReference<>(source);
+            this.asked = asked;
+        }
+    }
+
+    private static final ThreadLocal<Hit> HIT = new ThreadLocal<>();
+
+    /** For {@code applyArmor}: the hit the game is asking about for this entity, once; null for a mod's own call. */
+    public static Hit takeHit(EntityLivingBase entity) {
+        Hit hit = HIT.get();
+        if (hit == null || hit.asked == null || hit.asked != entity) return null;
+        hit.asked = null;
+        return hit;
+    }
+
     private static float absorb(LivingEntity entity, net.minecraft.world.damagesource.DamageSource source, DamageContainer container, float reduction) {
         float before = container.getNewDamage();
         if (before <= 0.0F) return reduction;
@@ -103,23 +128,44 @@ public final class ArmorBridge1122 {
             for (int i = 0; i < SLOTS.length; i++) {
                 if (legacy(entity, SLOTS[i]) instanceof ISpecialArmor) worn.set(i, Stacks1122.view(entity.getItemBySlot(SLOTS[i])));
             }
-            float left = ISpecialArmor.ArmorProperties.applyArmor(victim, worn, DamageSource.mcc$of(source), before);
+            Hit hit = new Hit(entity, source, victim);
+            HIT.set(hit);
+            float left;
+            try {
+                left = ISpecialArmor.ArmorProperties.applyArmor(victim, worn, DamageSource.mcc$of(source), before);
+            } finally {
+                hit.asked = null;
+                // hits that a piece's own code dealt meanwhile are over
+                HIT.set(hit);
+            }
             Stacks1122.flushViews();
             if (left >= before) return reduction;
             if (left <= 0.0F) return before;
             container.setNewDamage(left);
             return reduction * (left / before);
         } catch (RuntimeException | LinkageError e) {
+            HIT.remove();
             failed("ISpecialArmor", e);
             return reduction;
         }
     }
 
-    /** Every worn {@code ItemArmor} of a player loses max(1, damage / 4) durability for a hit armor counts against. */
+    /**
+     * Every worn {@code ItemArmor} of a player loses max(1, damage / 4) durability for a hit armor counts against; beside special armour, a quarter of what
+     * that left of the hit. The special pieces themselves have worn in {@code applyArmor}.
+     */
     private static void wear(LivingDamageEvent.Post e) {
         if (!(e.getEntity() instanceof net.minecraft.world.entity.player.Player player) || player.level().isClientSide()) return;
-        if (e.getSource().is(DamageTypeTags.BYPASSES_ARMOR) || e.getOriginalDamage() <= 0.0F) return;
-        int amount = Math.max(1, (int) (e.getOriginalDamage() / 4.0F));
+        Hit hit = HIT.get();
+        int amount;
+        if (hit != null && hit.entity.get() == player && hit.source.get() == e.getSource()) {
+            HIT.remove();
+            if (hit.wear <= 0) return;
+            amount = hit.wear;
+        } else {
+            if (e.getSource().is(DamageTypeTags.BYPASSES_ARMOR) || e.getOriginalDamage() <= 0.0F) return;
+            amount = Math.max(1, (int) (e.getOriginalDamage() / 4.0F));
+        }
         for (var slot : SLOTS) {
             Item item = legacy(player, slot);
             var stack = player.getItemBySlot(slot);

@@ -105,13 +105,11 @@ final class FabricLibraries {
         return out;
     }
 
-    private static final java.util.regex.Pattern TOML_ID = java.util.regex.Pattern.compile("(?ms)^\\s*\\[\\[mods]]\\s*$(?:(?!^\\s*\\[).)*?^\\s*modId\\s*=\\s*[\"']([^\"']+)[\"']");
-
     private static void tomlIds(byte[] jar, int depth, ArchiveBudget budget, Set<String> out) throws IOException {
         try (ZipInputStream in = new ZipInputStream(new ByteArrayInputStream(jar))) {
             for (ZipEntry e; (e = in.getNextEntry()) != null; ) {
                 if (e.getName().equals("META-INF/neoforge.mods.toml")) {
-                    for (var m = TOML_ID.matcher(new String(budget.read(in), java.nio.charset.StandardCharsets.UTF_8)); m.find(); ) out.add(m.group(1));
+                    out.addAll(org.kylebeep.legacyconnector.loader.ModsToml.modIds(new String(budget.read(in), java.nio.charset.StandardCharsets.UTF_8)));
                 } else if (e.getName().endsWith(".jar") && depth < MAX_DEPTH) tomlIds(budget.read(in), depth + 1, budget, out);
             }
         }

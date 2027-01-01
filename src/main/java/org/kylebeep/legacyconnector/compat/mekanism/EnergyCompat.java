@@ -47,6 +47,15 @@ public final class EnergyCompat {
         return got <= 0 ? FloatingLong.ZERO : FloatingLong.create(got).min(amount).copy();
     }
 
+    /** A mod's own handler answers in the old numbers ({@code lib-bridges.tsv}): what it has or gave is no more than that, what it left is no less. */
+    public static long whole(FloatingLong amount) {
+        return amount.longValue();
+    }
+
+    public static long left(FloatingLong amount) {
+        return up(amount);
+    }
+
     // ---- handlers
 
     public static FloatingLong getEnergy(IStrictEnergyHandler handler, int container) {
@@ -121,6 +130,16 @@ public final class EnergyCompat {
     }
 
     // ---- units
+
+    /** {@code EnergyConversionHelper.feConversion()}. */
+    public static IEnergyConversion feConversion() {
+        return mekanism.api.energy.IEnergyConversionHelper.INSTANCE.feConversion();
+    }
+
+    /** {@code EnergyConversionHelper.jouleConversion()}. */
+    public static IEnergyConversion jouleConversion() {
+        return mekanism.api.energy.IEnergyConversionHelper.INSTANCE.jouleConversion();
+    }
 
     private static FloatingLong rate(IEnergyConversion unit) {
         return FloatingLong.createConst(unit.getConversion());

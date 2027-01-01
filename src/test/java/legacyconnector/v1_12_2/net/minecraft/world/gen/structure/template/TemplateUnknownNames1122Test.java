@@ -34,7 +34,7 @@ class TemplateUnknownNames1122Test {
     @Test
     void anUnknownNameIsAirAndTheOthersKeepTheirStates() throws ReflectiveOperationException {
         var palette = new ListTag();
-        for (var name : List.of("UNKNOWN_NAME", "gonemod:Machine", "minecraft:oak_stairs", "Minecraft:Stone")) {
+        for (var name : List.of("UNKNOWN_NAME", "gonemod:Machine", "minecraft:oak_stairs", "Minecraft:Stone", "minecraft:planks", "wool")) {
             var entry = new CompoundTag();
             entry.putString("Name", name);
             if (name.endsWith("stairs")) {
@@ -74,5 +74,8 @@ class TemplateUnknownNames1122Test {
         assertEquals(net.minecraft.core.Direction.WEST, stairs.getValue(StairBlock.FACING));
         assertEquals(net.minecraft.world.level.block.state.properties.Half.TOP, stairs.getValue(StairBlock.HALF));
         assertSame(Blocks.STONE, level.getBlockState(new net.minecraft.core.BlockPos(3, 64, 0)).getBlock());
+        // a block of several kinds named without one: its default state
+        assertSame(Blocks.OAK_PLANKS, level.getBlockState(new net.minecraft.core.BlockPos(4, 64, 0)).getBlock());
+        assertSame(Blocks.WHITE_WOOL, level.getBlockState(new net.minecraft.core.BlockPos(5, 64, 0)).getBlock());
     }
 }

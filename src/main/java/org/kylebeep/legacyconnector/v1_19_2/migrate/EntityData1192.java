@@ -1,8 +1,10 @@
 package org.kylebeep.legacyconnector.v1_19_2.migrate;
 
+import java.util.AbstractList;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.protocol.game.ClientboundSetEntityDataPacket;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.network.syncher.SynchedEntityData.DataItem;
@@ -94,6 +96,46 @@ public final class EntityData1192 {
         List<DataItem<?>> items = new ArrayList<>(values.size());
         for (DataValue<?> v : values) items.add(item(v));
         return items;
+    }
+
+    /** 1.19.2 {@code packet.getUnpackedData()}: the packet's own list, which 1.19.3 and later fill with wire values ({@link #live}). */
+    public static List<DataItem<?>> unpackedData(ClientboundSetEntityDataPacket packet) {
+        return live(packet.packedItems());
+    }
+
+    /**
+     * A list of wire values as 1.19.2's items. What a mod removes, adds or replaces is removed, added or replaced in the list itself: Debugify takes the
+     * player's own pose out of the packet before the game reads it (its repair of MC-159163).
+     */
+    static List<DataItem<?>> live(List<DataValue<?>> values) {
+        return new AbstractList<>() {
+            @Override
+            public DataItem<?> get(int index) {
+                return item(values.get(index));
+            }
+
+            @Override
+            public int size() {
+                return values.size();
+            }
+
+            @Override
+            public DataItem<?> set(int index, DataItem<?> item) {
+                return item(values.set(index, value(item)));
+            }
+
+            @Override
+            public void add(int index, DataItem<?> item) {
+                values.add(index, value(item));
+                modCount++;
+            }
+
+            @Override
+            public DataItem<?> remove(int index) {
+                modCount++;
+                return item(values.remove(index));
+            }
+        };
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})

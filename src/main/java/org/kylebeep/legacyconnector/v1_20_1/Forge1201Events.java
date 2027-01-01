@@ -73,27 +73,15 @@ final class Forge1201Events {
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, Forge1201Events::onGrowFeature);
     }
 
-    private static final ThreadLocal<Boolean> IN_SET_TARGET = new ThreadLocal<>();
 
     /**
      * {@code LivingSetAttackTargetEvent} from {@code LivingChangeTargetEvent} (not when a mod cancelled the change). Forge posted it after the target was set,
-     * and handlers that refuse a target call {@code mob.setTarget(null)}: here the event comes before the field is written, so a target the handlers set
-     * becomes the one this change sets. Their own {@code setTarget} does not post the event again.
+     * and handlers that refuse a target call {@code mob.setTarget(null)} ({@link org.kylebeep.legacyconnector.core.AttackTargets}).
      */
     private static void onChangeTarget(net.neoforged.neoforge.event.entity.living.LivingChangeTargetEvent e) {
-        if (e.isCanceled() || IN_SET_TARGET.get() != null) return;
-        LivingEntity entity = e.getEntity();
-        net.minecraft.world.entity.Mob mob = entity instanceof net.minecraft.world.entity.Mob m
-                && e.getTargetType() == net.neoforged.neoforge.event.entity.living.LivingChangeTargetEvent.LivingTargetType.MOB_TARGET ? m : null;
-        LivingEntity before = mob == null ? null : mob.getTarget();
-        IN_SET_TARGET.set(Boolean.TRUE);
-        try {
-            NeoForge.EVENT_BUS.post(new legacyconnector.v1_20_1.net.minecraftforge.event.entity.living.LivingSetAttackTargetEvent(entity,
-                    e.getNewAboutToBeSetTarget(), e.getTargetType()));
-        } finally {
-            IN_SET_TARGET.remove();
-        }
-        if (mob != null && mob.getTarget() != before) e.setNewAboutToBeSetTarget(mob.getTarget());
+        if (e.isCanceled()) return;
+        org.kylebeep.legacyconnector.core.AttackTargets.tell(e, () -> NeoForge.EVENT_BUS.post(
+                new legacyconnector.v1_20_1.net.minecraftforge.event.entity.living.LivingSetAttackTargetEvent(e.getEntity(), e.getNewAboutToBeSetTarget(), e.getTargetType())));
     }
 
     /**

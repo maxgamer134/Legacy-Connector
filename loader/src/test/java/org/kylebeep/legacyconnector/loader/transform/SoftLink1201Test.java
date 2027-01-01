@@ -358,6 +358,7 @@ class SoftLink1201Test implements Opcodes {
         SoftLink1201 s = link(c);
         assertEquals(1, s.apply(c));
         assertEquals(Set.of(SUB + ".gone:J"), s.stats.missingFields);
+        assertTrue(has(m, INVOKESTATIC, "fieldDefaulted"), "counted and named in the log");
         boolean lconst = false;
         for (AbstractInsnNode in : m.instructions) {
             assertFalse(in instanceof FieldInsnNode);

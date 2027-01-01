@@ -95,6 +95,19 @@ class Worldgen1165Test {
         assertFalse(carvers.contains("underwater"), carvers);
     }
 
+    /** 1.16's oceans list a cave of their own: the ordinary one, about half as often (1.18's second cave is another, and the land of 1.16 leaves it out). */
+    @Test
+    void theOceansCaveIsKept() {
+        Map<String, byte[]> m = jar();
+        m.put("data/m/worldgen/biome/b.json", BIOME.replace("minecraft:cave", "minecraft:ocean_cave").getBytes(StandardCharsets.UTF_8));
+        Map<String, byte[]> out = Worldgen1165.applyAll(m, new DataConverter1201.Stats());
+        assertEquals("{\"air\":[\"legacyconnector:ocean_cave_1165\"]}", json(out.get("data/m/worldgen/biome/b.json")).getAsJsonObject("carvers").toString());
+        JsonObject cave = json(out.get("data/legacyconnector/worldgen/configured_carver/ocean_cave_1165.json"));
+        assertEquals("minecraft:cave", cave.get("type").getAsString());
+        assertEquals(0.06666667, cave.getAsJsonObject("config").get("probability").getAsDouble(), 1e-6);
+        assertTrue(cave.getAsJsonObject("config").has("y"));
+    }
+
     /** The vanilla features of a mod's biome that 1.18 renamed or dropped: Twilight Forest's and Ars Nouveau's 1.16.5 biomes list the first six. */
     @Test
     void aBiomesRenamedAndDroppedVanillaFeaturesAreKept() {
@@ -217,7 +230,7 @@ class Worldgen1165Test {
 
     /** Pixelmon 9's shrine pools: an element of weight 0 (never picked in 1.16) made 1.21.1 reject the pool and with it every new world. */
     @Test
-    void poolElementsOfWeightZeroAreLeftOutAndHugeWeightsCapped() {
+    void poolElementsOfWeightZeroAreLeftOutAndHugeWeightsSplit() {
         Map<String, byte[]> m = new LinkedHashMap<>();
         m.put("pack.mcmeta", "{\"pack\":{\"pack_format\":6,\"description\":\"x\"}}".getBytes(StandardCharsets.UTF_8));
         m.put("data/m/worldgen/template_pool/shrine.json", """
@@ -229,11 +242,32 @@ class Worldgen1165Test {
         DataConverter1201.Stats stats = new DataConverter1201.Stats();
         Map<String, byte[]> out = Worldgen1165.applyAll(m, stats);
         var elements = json(out.get("data/m/worldgen/template_pool/shrine.json")).getAsJsonArray("elements");
-        assertEquals(2, elements.size());
+        assertEquals(4, elements.size());
         assertEquals("m:a", elements.get(0).getAsJsonObject().getAsJsonObject("element").get("location").getAsString());
         assertEquals(2, elements.get(0).getAsJsonObject().get("weight").getAsInt());
-        assertEquals("m:b", elements.get(1).getAsJsonObject().getAsJsonObject("element").get("location").getAsString());
-        assertEquals(150, elements.get(1).getAsJsonObject().get("weight").getAsInt());
+        int b = 0;
+        for (int i = 1; i < 4; i++) {
+            assertEquals("m:b", elements.get(i).getAsJsonObject().getAsJsonObject("element").get("location").getAsString());
+            int weight = elements.get(i).getAsJsonObject().get("weight").getAsInt();
+            assertTrue(weight >= 1 && weight <= 150, "weight " + weight);
+            b += weight;
+        }
+        assertEquals(400, b);
+    }
+
+    /** A selector without a decorator in an old pack, naming features the mod registers in code. */
+    @Test
+    void anOldPacksSelectorNamesPlacedFeatures() {
+        Map<String, byte[]> m = new LinkedHashMap<>();
+        m.put("pack.mcmeta", "{\"pack\":{\"pack_format\":6,\"description\":\"x\"}}".getBytes(StandardCharsets.UTF_8));
+        m.put("data/m/worldgen/configured_feature/figure.json",
+                "{\"type\":\"minecraft:simple_random_selector\",\"config\":{\"features\":[\"m:figure_oak\",\"m:figure_birch\"]}}".getBytes(StandardCharsets.UTF_8));
+        Map<String, byte[]> out = Worldgen1165.applyAll(m, new DataConverter1201.Stats());
+        var features = json(out.get("data/m/worldgen/configured_feature/figure.json")).getAsJsonObject("config").getAsJsonArray("features");
+        assertEquals("[{\"feature\":\"m:figure_oak\",\"placement\":[]},{\"feature\":\"m:figure_birch\",\"placement\":[]}]", features.toString());
+        assertEquals("m:figure", json(out.get("data/m/worldgen/placed_feature/figure.json")).get("feature").getAsString());
+        m.put("pack.mcmeta", "{\"pack\":{\"pack_format\":15,\"description\":\"x\"}}".getBytes(StandardCharsets.UTF_8));
+        assertTrue(Worldgen1165.applyAll(m, new DataConverter1201.Stats()) == m, "a pack of today's form is left alone");
     }
 
     @Test
@@ -409,5 +443,30 @@ class Worldgen1165Test {
         assertEquals(JsonParser.parseString("""
                 {"type": "legacyconnector:named_features_1165", "biome": "m:meadow",
                  "named": [{"step": 6, "at": 0, "feature": "m:vein"}, {"step": 6, "at": 2, "feature": "other:seam"}]}"""), modifier);
+    }
+
+    /** 1.17's growing plant is the layer's feature; its vegetation patch names a tag by the plain id and its plants as a configured feature. */
+    @Test
+    void growingPlantsAndVegetationPatchesOf1171() {
+        String provider = "{\"type\":\"minecraft:simple_state_provider\",\"state\":{\"Name\":\"minecraft:moss_block\"}}";
+        String plant = "{\"type\":\"minecraft:growing_plant\",\"config\":{\"height_distribution\":[{\"data\":3,\"weight\":1}],\"direction\":\"down\",\"body_provider\":"
+                + provider + ",\"head_provider\":" + provider + ",\"allow_water\":false}}";
+        String patch = "{\"type\":\"minecraft:vegetation_patch\",\"config\":{\"replaceable\":\"minecraft:moss_replaceable\",\"ground_state\":" + provider
+                + ",\"vegetation_feature\":\"m:plant\",\"surface\":\"floor\",\"depth\":1,\"extra_bottom_block_chance\":0,\"vertical_range\":5,"
+                + "\"vegetation_chance\":0.8,\"xz_radius\":4,\"extra_edge_column_chance\":0.3}}";
+        Map<String, byte[]> m = new LinkedHashMap<>();
+        m.put("data/m/worldgen/configured_feature/plant.json", plant.getBytes(StandardCharsets.UTF_8));
+        m.put("data/m/worldgen/configured_feature/patch.json", patch.getBytes(StandardCharsets.UTF_8));
+        Map<String, byte[]> out = Worldgen1165.applyAll(m, new DataConverter1201.Stats());
+        JsonObject p = json(out.get("data/m/worldgen/configured_feature/plant.json"));
+        assertEquals("legacyconnector:growing_plant_1171", p.get("type").getAsString());
+        assertEquals("down", p.getAsJsonObject("config").get("direction").getAsString());
+        JsonObject v = json(out.get("data/m/worldgen/configured_feature/patch.json"));
+        assertEquals("minecraft:vegetation_patch", v.get("type").getAsString());
+        assertEquals("#minecraft:moss_replaceable", v.getAsJsonObject("config").get("replaceable").getAsString());
+        assertEquals(5, v.getAsJsonObject("config").get("vertical_range").getAsInt());
+        // already in today's form: left alone
+        Map<String, byte[]> again = Worldgen1165.applyAll(out, new DataConverter1201.Stats());
+        assertEquals(v, json(again.get("data/m/worldgen/configured_feature/patch.json")));
     }
 }

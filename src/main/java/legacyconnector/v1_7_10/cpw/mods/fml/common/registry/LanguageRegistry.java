@@ -21,7 +21,7 @@ public class LanguageRegistry {
     }
 
     public String getStringLocalization(String key) {
-        return getStringLocalization(key, "en_US");
+        return getStringLocalization(key, legacyconnector.v1_7_10.cpw.mods.fml.common.FMLCommonHandler.instance().getCurrentLanguage());
     }
 
     public String getStringLocalization(String key, String lang) {

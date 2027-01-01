@@ -27,6 +27,8 @@ public class GuiContainerCreative extends InventoryEffectRenderer {
         });
     }
     private static int selectedTabIndex = CreativeTabs.BUILDING_BLOCKS.getTabIndex();
+    /** The index the layer wrote last ({@link #mcc$shown}): another one in {@link #selectedTabIndex} is a mod's. */
+    private static int mcc$written = selectedTabIndex;
     /** Forge's creative tab page (the modern screen pages its tabs itself). */
     private static int tabPage = 0;
     /** The creative search box (also accessed reflectively by 1.12 mods). */
@@ -49,6 +51,32 @@ public class GuiContainerCreative extends InventoryEffectRenderer {
         this.searchField = java.util.Objects.requireNonNull(field);
     }
 
+    /** The game's own screen shows the tab of this index. */
+    public static void mcc$shown(int index) {
+        selectedTabIndex = mcc$written = index;
+    }
+
+    /** The index a mod wrote since a tab was shown last, or -1: 1.12.2's initGui opened the screen on the tab the field named. */
+    public static int mcc$chosen() {
+        return selectedTabIndex == mcc$written ? -1 : selectedTabIndex;
+    }
+
+    /** One object with the view of the game's screen: its list and its search box too. */
+    @Override
+    public void mcc$twinOf(legacyconnector.v1_12_2.net.minecraft.client.gui.GuiScreen view) {
+        super.mcc$twinOf(view);
+        if (view instanceof GuiContainerCreative shown) {
+            inventorySlots = shown.inventorySlots;
+            searchField = shown.searchField;
+        }
+    }
+
+    /** Keys go to the game's screen when it stands for this one: its search box, or its own keys. */
+    @Override
+    protected void keyTyped(char typedChar, int keyCode) throws java.io.IOException {
+        if (!org.kylebeep.legacyconnector.v1_12_2.client.CreativeScreen1122.type(this, typedChar, keyCode)) super.keyTyped(typedChar, keyCode);
+    }
+
     public int getSelectedTabIndex() {
         return selectedTabIndex;
     }
@@ -59,7 +87,7 @@ public class GuiContainerCreative extends InventoryEffectRenderer {
 
     /** Selects a tab and fills the grid with its items, scrolled to the top. */
     protected void setCurrentCreativeTab(CreativeTabs tab) {
-        if (tab == null) return;
+        if (tab == null || org.kylebeep.legacyconnector.v1_12_2.client.CreativeScreen1122.select(this, tab)) return;
         selectedTabIndex = tab.getTabIndex();
         ContainerCreative container = (ContainerCreative) inventorySlots;
         container.itemList.clear();

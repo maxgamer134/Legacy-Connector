@@ -69,7 +69,59 @@ public class Mouse {
         return mcc$pixelX(scaled - 1 - at, scaled, pixels);
     }
 
+    /**
+     * LWJGL 2's private state, which mods write by reflection: TooManyItems sets {@code event_dwheel} and {@code dwheel} to 0 when it used the wheel itself, Logistics Pipes
+     * moves {@code x} and {@code y} away while it draws the screen under a sub window. A written position holds until the next frame's poll, a written event wheel until
+     * the next event.
+     */
+    @Deprecated
+    private static int x, y, dwheel, event_dwheel;
+    private static volatile Integer writtenX;
+    private static volatile Integer writtenY;
+    private static volatile Integer writtenEventWheel;
+
+    public static int mcc$get$x() {
+        return getX();
+    }
+
+    public static void mcc$set$x(int value) {
+        writtenX = value;
+    }
+
+    public static int mcc$get$y() {
+        return getY();
+    }
+
+    public static void mcc$set$y(int value) {
+        writtenY = value;
+    }
+
+    public static int mcc$get$dwheel() {
+        return wheel;
+    }
+
+    public static void mcc$set$dwheel(int value) {
+        wheel = value;
+    }
+
+    public static int mcc$get$event_dwheel() {
+        return getEventDWheel();
+    }
+
+    public static void mcc$set$event_dwheel(int value) {
+        writtenEventWheel = value;
+    }
+
+    /** The start of a frame, where LWJGL 2 was polled. */
+    public static void mcc$beginFrame() {
+        writtenX = null;
+        writtenY = null;
+        mcc$poll();
+    }
+
     public static int getX() {
+        Integer written = writtenX;
+        if (written != null) return written;
         try {
             var mc = net.minecraft.client.Minecraft.getInstance();
             java.awt.Point standIn = STAND_IN.get();
@@ -89,6 +141,8 @@ public class Mouse {
 
     /** LWJGL 2's origin is the bottom left. */
     public static int getY() {
+        Integer written = writtenY;
+        if (written != null) return written;
         try {
             var mc = net.minecraft.client.Minecraft.getInstance();
             java.awt.Point standIn = STAND_IN.get();
@@ -106,6 +160,7 @@ public class Mouse {
 
     /** Scroll steps (one notch is 120, as in LWJGL 2) the game has seen since the last {@link #getDWheel()}. */
     public static void mcc$scrolled(double vertical) {
+        writtenEventWheel = null;
         wheel += (int) Math.round(vertical * 120.0D);
     }
 
@@ -198,6 +253,7 @@ public class Mouse {
 
     /** The next waiting event of a button or the wheel ({@link org.kylebeep.legacyconnector.core.client.MouseQueue}); false when there is none. */
     public static boolean next() {
+        writtenEventWheel = null;
         return org.kylebeep.legacyconnector.core.client.MouseQueue.GAME.next();
     }
 
@@ -259,9 +315,12 @@ public class Mouse {
     public static void mcc$setEventWheel(int dwheel, boolean active) {
         eventWheel = dwheel;
         inScreenEvent = active;
+        if (active) writtenEventWheel = null;
     }
 
     public static int getEventDWheel() {
+        Integer written = writtenEventWheel;
+        if (written != null) return written;
         if (inScreenEvent) return eventWheel;
         var taken = taken();
         if (taken != null) return taken.wheel;

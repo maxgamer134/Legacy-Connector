@@ -44,6 +44,13 @@ public final class ToldByTile {
         if (before.getBlock() instanceof FlowerPotBlock a && then.getBlock() instanceof FlowerPotBlock b) return a.getEmptyPot() == b.getEmptyPot() ? before : then;
         if (before.getBlock() instanceof net.minecraft.world.level.block.NoteBlock && then.getBlock() == before.getBlock()) return before;
         if (before.getBlock() instanceof BedBlock bed && then.getBlock() instanceof BedBlock) return bed(then, bed.getColor().getId());
+        Block stand = VanillaFlattening.standIn(before.getBlock());
+        if (stand != null && then.is(stand)) {
+            // the block that reads as the one written: what stands there is that already. A pumpkin without a face has none to turn either
+            if (VanillaFlattening.legacyKey(before) == VanillaFlattening.legacyKey(then)) return before;
+            BlockState same = before.getBlock().withPropertiesOf(then);
+            return before.is(Blocks.PUMPKIN) || VanillaFlattening.legacyKey(same) == VanillaFlattening.legacyKey(then) ? same : then;
+        }
         int kind = headKind(before);
         return kind < 0 || headKind(then) < 0 ? then : head(then, kind, before.hasProperty(SkullBlock.ROTATION) ? before.getValue(SkullBlock.ROTATION) : 0);
     }
@@ -57,6 +64,11 @@ public final class ToldByTile {
     /** Whether the block keeps what an old tile entity held with no block entity of its own today: a flower pot, a note block. */
     public static boolean alone(BlockState state) {
         return state.getBlock() instanceof FlowerPotBlock || state.getBlock() instanceof net.minecraft.world.level.block.NoteBlock;
+    }
+
+    /** Whether what stands where {@code then} is written may have to stay ({@link #stays}): the old block was, or is today, more than one. */
+    public static boolean several(BlockState then) {
+        return then.hasBlockEntity() || alone(then) || VanillaFlattening.standsForOthers(then.getBlock());
     }
 
     /** The note block at that pitch (0 to 24), or the same state when it is none. */

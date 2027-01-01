@@ -77,6 +77,7 @@ public final class LegacyConnectorEmiPlugin implements EmiPlugin {
             EmiSpill.areas(screen).forEach(out);
         });
         if (!NeiBridge.emiNative()) return; // the real JEI is installed: EMI shows the JEI half's categories
+        NeiBridge.forgetLookups();
         boolean configs = true;
         try {
             NeiBridge.loadConfigs();
@@ -204,7 +205,7 @@ public final class LegacyConnectorEmiPlugin implements EmiPlugin {
         }
         for (Category c : handlers) {
             long start = System.nanoTime();
-            Set<String> seen = new HashSet<>();
+            Set<Object> seen = new HashSet<>();
             List<NeiBridge.Recipe> found = new ArrayList<>();
             boolean cut = false;
             for (boolean usage : new boolean[] {false, true}) {
@@ -227,19 +228,24 @@ public final class LegacyConnectorEmiPlugin implements EmiPlugin {
         }
     }
 
-    private static String key(NeiBridge.Recipe r) {
+    /** What a page shows, the stacks' data included: jars of two essences have a page each. */
+    static Object key(NeiBridge.Recipe r) {
+        List<Object> data = new ArrayList<>();
         StringBuilder sb = new StringBuilder();
         for (var group : List.of(r.inputs(), r.outputs(), r.others())) {
             for (NeiBridge.Slot s : group) {
                 sb.append(s.x()).append(',').append(s.y()).append(':');
-                for (ItemStack st : s.stacks()) sb.append(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(st.getItem())).append('@')
-                        .append(st.get(CompatComponents.legacyMeta())).append('x').append(st.getCount()).append(';');
+                for (ItemStack st : s.stacks()) {
+                    sb.append(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(st.getItem())).append('@')
+                            .append(st.get(CompatComponents.legacyMeta())).append('x').append(st.getCount()).append(';');
+                    data.add(NeiBridge.data(st));
+                }
                 for (var f : s.fluids()) sb.append(net.minecraft.core.registries.BuiltInRegistries.FLUID.getKey(f.getFluid())).append('x').append(f.getAmount()).append(';');
                 sb.append('|');
             }
             sb.append('/');
         }
-        return sb.toString();
+        return List.of(sb.toString(), data);
     }
 
     /** A mod with at least this many table categories of its own shows them as one ("LOTR Crafting"). */
@@ -538,6 +544,7 @@ public final class LegacyConnectorEmiPlugin implements EmiPlugin {
             try {
                 new RecipeScreen(h, recipe.index(), mouseX + left, mouseY + shift).draw(h, recipe.index());
             } catch (RuntimeException | LinkageError e) {
+                org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.failed();
                 if (DRAW_FAILED.add(h.getClass())) LOG.warn("NEI handler {} failed to draw a recipe: {}", h.getClass().getName(), e.toString());
             } finally {
                 NeiBridge.drawn(recipe, org.kylebeep.legacyconnector.v1_7_10.client.IconDrawLog.end());

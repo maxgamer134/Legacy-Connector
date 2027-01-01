@@ -103,3 +103,4 @@ org/kylebeep/legacyconnector/v1_18_2/client/ExperimentalDialogType1182	java/lang
 org/kylebeep/legacyconnector/v1_18_2/client/ReloadableSearchTree1182	org/kylebeep/legacyconnector/v1_18_2/client/ReloadableIdSearchTree1182
 org/kylebeep/legacyconnector/v1_18_2/world/structure/OceanMonumentFeature1182	org/kylebeep/legacyconnector/v1_18_2/world/structure/StructureFeature1182
 org/kylebeep/legacyconnector/v1_18_2/client/model/BakedModelWrapper1182	net/neoforged/neoforge/client/model/BakedModelWrapper
+org/kylebeep/legacyconnector/v1_16_5/client/WorldGenSettingsComponent1165	java/lang/Object

@@ -21,6 +21,9 @@ public abstract class GameDataRegisterGuardMixin {
     private static void legacyconnector$containRegister(Event event, Operation<Void> original) {
         // Logging repair is needed for native callbacks too, independently of failure containment.
         LoadGuard1201.postInModOrder(event);
+        if (event instanceof net.neoforged.neoforge.registries.RegisterEvent done) {
+            org.kylebeep.legacyconnector.v1_20_1.ObjectHolders1201.registered(done.getRegistryKey().location());
+        }
     }
 
     /** After the last registry event, registries still open: Forge 40's last legacy event (RegistryEvent.Register<ForgeWorldPreset>, 1.18.2 jars). */

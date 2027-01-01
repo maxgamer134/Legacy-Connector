@@ -54,8 +54,13 @@ repositories {
     // groups that are only on a server of their own below: Maven Central is asked first and answers 429 to such requests at times, which failed the build
     mavenCentral {
         content {
-            ['dev.latvian.mods', 'dev.emi', 'maven.modrinth', 'com.github.glitchfiend', 'org.sinytra.forgified-fabric-api', 'com.simibubi.create'].each { excludeGroup it }
+            ['dev.latvian.mods', 'dev.emi', 'maven.modrinth', 'com.github.glitchfiend', 'org.sinytra.forgified-fabric-api', 'com.simibubi.create', 'net.sourceforge.argo'].each { excludeGroup it }
         }
+    }
+    maven { // argo 2.25 (Minecraft 1.6.4's JSON library): its pom has a DOCTYPE, which Gradle refuses to read, so only the jar is asked for
+        url = 'https://repo.maven.apache.org/maven2/'
+        metadataSources { artifact() }
+        content { includeGroup 'net.sourceforge.argo' }
     }
     maven { // Rhino is an optional KubeJS integration; compile-only for its Context-injection method signature
         url = 'https://maven.latvian.dev/releases'
@@ -422,8 +427,9 @@ dependencies {
                  // The last 2.x line keeps the javax package; its implementation needs txw2 and istack.
                  'jakarta.xml.bind:jakarta.xml.bind-api:2.3.3', 'org.glassfish.jaxb:jaxb-runtime:2.3.9', 'org.glassfish.jaxb:txw2:2.3.9',
                  'com.sun.istack:istack-commons-runtime:3.0.12',
-                 // Minecraft 1.6.4's launcher libraries included argo (JSON; 3.x keeps the 2.x argo.jdom API, whose 2.25 pom Gradle cannot parse); CodeChickenCore's DepLoader reads its dependency list with it.
-                 'net.sourceforge.argo:argo:3.5',
+                 // Minecraft 1.6.4's launcher libraries included argo 2.25 (JSON), and the older games carried a 2.x copy in their own jar; CodeChickenCore's DepLoader reads
+                 // its dependency list with it. That release exactly: 3.x dropped methods of the 2.x API (JsonNodeFactories.aJsonString, aJsonObject, ...).
+                 'net.sourceforge.argo:argo:2.25',
                  // Forge 1.7.10 / 1.6.4 shipped lzma:lzma:0.0.1 (LZMA.LzmaInputStream); mods use it to read compressed model data.
                  'lzma:lzma:0.0.1',
                  // Minecraft 1.7.10 / 1.12.2 servers shipped commons-codec; the 1.21.1 client has it, its dedicated server does not (the
@@ -708,6 +714,20 @@ def checkProjectileHost = tasks.register('checkProjectileHost', Exec) {
     commandLine isWin ? ['python', 'tools/dev/gen_projectile_host.py', '--check'] : ['python3', 'tools/dev/gen_projectile_host.py', '--check']
 }
 tasks.named('check') { dependsOn checkProjectileHost }
+// the block hosts of 1.7.10 and 1.12.2 are generated from LegacyBlockCore and Legacy1122BlockCore (tools/dev/gen_block_hosts.py): they must be current
+def checkBlockHosts = tasks.register('checkBlockHosts', Exec) {
+    outputs.upToDateWhen { false }
+    def isWin = System.getProperty('os.name').toLowerCase().contains('win')
+    commandLine isWin ? ['python', 'tools/dev/gen_block_hosts.py', '--check'] : ['python3', 'tools/dev/gen_block_hosts.py', '--check']
+}
+tasks.named('check') { dependsOn checkBlockHosts }
+// the Forestry 4 base classes are generated from the API interfaces beside them (tools/gen_forestry_bases_1710.py): they must be current
+def checkForestryBases = tasks.register('checkForestryBases', Exec) {
+    outputs.upToDateWhen { false }
+    def isWin = System.getProperty('os.name').toLowerCase().contains('win')
+    commandLine isWin ? ['python', 'tools/gen_forestry_bases_1710.py', '--check'] : ['python3', 'tools/gen_forestry_bases_1710.py', '--check']
+}
+tasks.named('check') { dependsOn checkForestryBases }
 // the unit tests of the Python tools: no build, no game
 def checkTools = tasks.register('checkTools', Exec) {
     outputs.upToDateWhen { false }

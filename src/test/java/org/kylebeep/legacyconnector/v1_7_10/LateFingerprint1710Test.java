@@ -209,7 +209,7 @@ class LateFingerprint1710Test {
         assertEquals(List.of("violation the proxy 00 lateproxy null"), HEARD);
         assertSame(UsesProxy.class, mod.instance.getClass());
         assertEquals("nobody", active());
-        assertEquals("CONSTRUCTED", state("lateproxy"));
+        assertEquals("Constructed", state("lateproxy"));
     }
 
     @Test
@@ -224,7 +224,7 @@ class LateFingerprint1710Test {
         assertSame(Fails.REFUSED, assertThrows(IllegalStateException.class, () -> platform.construct(mod)));
         assertEquals(List.of("construction"), HEARD);
         assertEquals("nobody", active());
-        assertEquals("ERRORED", state("latefailure"));
+        assertEquals("Errored", state("latefailure"));
     }
 
     @Test

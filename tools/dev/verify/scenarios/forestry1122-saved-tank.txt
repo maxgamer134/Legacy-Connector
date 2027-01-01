@@ -1,0 +1,30 @@
+# Forestry (1.12.2): the honey tank of an analyzer, sent in the mod's own packet, copied with /clone and read from the saved world twice.
+# The mod reads the list of tanks out of NBTTagList's private field as an ArrayList, and its packet handler does nothing when it is told it runs on the main thread.
+# Control: a build without the two repairs: tank 0 in the player's world and in the copy, on disk too, and "dead" machines after each reload (the first one's data stays on disk).
+mods: 1.12.2 forestry_1.12.2-5.8.2.427
+world: minecraft:flat
+failures: all
+wait 40
+cmd /gamerule doMobSpawning false
+cmd /tp @s 4.5 -60 -1.5 0 20
+wait 40
+expect ^placed TileAnalyzer$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var T=Java.type,BP=T('net.minecraft.core.BlockPos'),L=server.overworld(),p=server.getPlayerList().getPlayers().get(0);var F=T('net.minecraft.core.registries.BuiltInRegistries').BLOCK,i=F.iterator();while(i.hasNext()){var b=i.next(),k=''+F.getKey(b);if(k.indexOf('forestry:')==0&&k.indexOf('analyzer')>0){L.setBlockAndUpdate(new BP(4,-60,2),b.defaultBlockState());return 'placed '+L.getBlockEntity(new BP(4,-60,2)).legacy().getClass().getSimpleName();}}return 'no analyzer';}catch(e){return 'failed: '+e;}}})).join()
+wait 20
+expect ^sent with 3000$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var T=Java.type,BP=T('net.minecraft.core.BlockPos'),L=server.overworld(),p=server.getPlayerList().getPlayers().get(0);var t=L.getBlockEntity(new BP(4,-60,2)).legacy(),n=t.getTankManager().fill(new (T('legacyconnector.v1_12_2.net.minecraftforge.fluids.FluidStack'))(T('forestry.core.fluids.Fluids').FOR_HONEY.getFluid(),3000),true);t.markDirty();T('forestry.core.utils.NetworkUtil').sendToPlayer(new (T('forestry.core.network.packets.PacketTileStream'))(t),T('org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122').wrap(p));return 'sent with '+n;}catch(e){return 'failed: '+e;}}})).join()
+# the packet reached the player's machine
+expect within 15 ^tank 3000 copy no machine$ :: (function(){var T=Java.type,BP=T('net.minecraft.core.BlockPos');var one=function(w,x){var e=w.getBlockEntity(new BP(x,-60,2));if(e==null)return 'no machine';var t=e.legacy();if(t==null)return 'dead';var c=t.getTankManager().getTankProperties()[0].getContents();return c==null?0:c.amount;};return 'tank '+one(mc.level,4)+' copy '+one(mc.level,6);})()
+cmd /clone 4 -60 2 4 -60 2 6 -60 2
+wait 20
+expect ^tank 3000 copy 3000$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var T=Java.type,BP=T('net.minecraft.core.BlockPos'),L=server.overworld(),p=server.getPlayerList().getPlayers().get(0);var one=function(w,x){var e=w.getBlockEntity(new BP(x,-60,2));if(e==null)return 'no machine';var t=e.legacy();if(t==null)return 'dead';var c=t.getTankManager().getTankProperties()[0].getContents();return c==null?0:c.amount;};return 'tank '+one(L,4)+' copy '+one(L,6);}catch(e){return 'failed: '+e;}}})).join()
+expect ^on disk true true$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var T=Java.type,BP=T('net.minecraft.core.BlockPos'),L=server.overworld(),p=server.getPlayerList().getPlayers().get(0);return 'on disk '+[4,6].map(function(x){return (''+L.getBlockEntity(new BP(x,-60,2)).saveWithoutMetadata(L.registryAccess())).indexOf('Amount:3000')>=0;}).join(' ');}catch(e){return 'failed: '+e;}}})).join()
+reload
+wait 100
+expect within 30 ^tank 3000 copy 3000$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var T=Java.type,BP=T('net.minecraft.core.BlockPos'),L=server.overworld(),p=server.getPlayerList().getPlayers().get(0);var one=function(w,x){var e=w.getBlockEntity(new BP(x,-60,2));if(e==null)return 'no machine';var t=e.legacy();if(t==null)return 'dead';var c=t.getTankManager().getTankProperties()[0].getContents();return c==null?0:c.amount;};return 'tank '+one(L,4)+' copy '+one(L,6);}catch(e){return 'failed: '+e;}}})).join()
+expect ^on disk true true$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var T=Java.type,BP=T('net.minecraft.core.BlockPos'),L=server.overworld(),p=server.getPlayerList().getPlayers().get(0);return 'on disk '+[4,6].map(function(x){return (''+L.getBlockEntity(new BP(x,-60,2)).saveWithoutMetadata(L.registryAccess())).indexOf('Amount:3000')>=0;}).join(' ');}catch(e){return 'failed: '+e;}}})).join()
+expect within 15 ^tank 3000 copy 3000$ :: (function(){var T=Java.type,BP=T('net.minecraft.core.BlockPos');var one=function(w,x){var e=w.getBlockEntity(new BP(x,-60,2));if(e==null)return 'no machine';var t=e.legacy();if(t==null)return 'dead';var c=t.getTankManager().getTankProperties()[0].getContents();return c==null?0:c.amount;};return 'tank '+one(mc.level,4)+' copy '+one(mc.level,6);})()
+reload
+wait 100
+expect within 30 ^tank 3000 copy 3000$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var T=Java.type,BP=T('net.minecraft.core.BlockPos'),L=server.overworld(),p=server.getPlayerList().getPlayers().get(0);var one=function(w,x){var e=w.getBlockEntity(new BP(x,-60,2));if(e==null)return 'no machine';var t=e.legacy();if(t==null)return 'dead';var c=t.getTankManager().getTankProperties()[0].getContents();return c==null?0:c.amount;};return 'tank '+one(L,4)+' copy '+one(L,6);}catch(e){return 'failed: '+e;}}})).join()
+expect ^on disk true true$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var T=Java.type,BP=T('net.minecraft.core.BlockPos'),L=server.overworld(),p=server.getPlayerList().getPlayers().get(0);return 'on disk '+[4,6].map(function(x){return (''+L.getBlockEntity(new BP(x,-60,2)).saveWithoutMetadata(L.registryAccess())).indexOf('Amount:3000')>=0;}).join(' ');}catch(e){return 'failed: '+e;}}})).join()
+shot saved-tank
+logabsent cannot be cast to class java.util.ArrayList|InvalidInjectionException|MixinApplyError

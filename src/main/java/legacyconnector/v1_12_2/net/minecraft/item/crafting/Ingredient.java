@@ -30,13 +30,13 @@ public class Ingredient implements Predicate<ItemStack> {
         this(new ItemStack[0]);
     }
 
-    /** The stacks to show or choose from: a wildcard is the item's subtypes, as in the game. */
+    /** The stacks to show or choose from: a wildcard is the item's subtypes and an empty stack is left out, as in Forge. */
     public ItemStack[] getMatchingStacks() {
         ItemStack[] known = mcc$shown;
         if (known != null) return known;
-        boolean wildcard = false;
-        for (ItemStack s : matchingStacks) wildcard |= s != null && !s.isEmpty() && s.mcc$rawDamage() == 32767;
-        known = wildcard ? mcc$exploded().toArray(new ItemStack[0]) : matchingStacks;
+        boolean other = false;
+        for (ItemStack s : matchingStacks) other |= s == null || s.isEmpty() || s.mcc$rawDamage() == 32767;
+        known = other ? mcc$exploded().toArray(new ItemStack[0]) : matchingStacks;
         mcc$shown = known;
         return known;
     }
@@ -78,7 +78,7 @@ public class Ingredient implements Predicate<ItemStack> {
         return mcc$explode(java.util.Arrays.asList(matchingStacks));
     }
 
-    /** The stacks, a wildcard as the item's subtypes. */
+    /** The stacks, a wildcard as the item's subtypes: what it lists for the search tab, so none for an item without a creative tab. */
     protected static java.util.List<ItemStack> mcc$explode(java.util.List<ItemStack> stacks) {
         java.util.List<ItemStack> out = new java.util.ArrayList<>();
         for (ItemStack stack : stacks) {
@@ -89,8 +89,8 @@ public class Ingredient implements Predicate<ItemStack> {
                     stack.getItem().getSubItems(legacyconnector.v1_12_2.net.minecraft.creativetab.CreativeTabs.SEARCH, subs);
                 } catch (RuntimeException | LinkageError e) {
                     // the item lists no subtypes outside the client
+                    if (subs.isEmpty()) subs.add(new ItemStack(stack.getItem()));
                 }
-                if (subs.isEmpty()) subs.add(new ItemStack(stack.getItem()));
                 out.addAll(subs);
             } else {
                 out.add(stack);
@@ -118,18 +118,22 @@ public class Ingredient implements Predicate<ItemStack> {
         return false;
     }
 
+    /** One item stands for all its kinds. */
     public static Ingredient fromItem(Item item) {
         return fromStacks(new ItemStack(item, 1, 32767));
     }
 
+    /** Several items stand for their plain kind only (damage 0), and so does one given this way: not what {@link #fromItem} makes. */
     public static Ingredient fromItems(Item... items) {
         ItemStack[] stacks = new ItemStack[items.length];
-        for (int i = 0; i < items.length; i++) stacks[i] = new ItemStack(items[i], 1, 32767);
+        for (int i = 0; i < items.length; i++) stacks[i] = new ItemStack(items[i]);
         return fromStacks(stacks);
     }
 
     public static Ingredient fromStacks(ItemStack... stacks) {
-        if (stacks.length == 0) return EMPTY;
+        boolean empty = true;
+        for (ItemStack s : stacks) empty &= s == null || s.isEmpty();
+        if (empty) return EMPTY;
         Ingredient ing = new Ingredient(stacks);
         ing.mcc$source = stacks;
         return ing;

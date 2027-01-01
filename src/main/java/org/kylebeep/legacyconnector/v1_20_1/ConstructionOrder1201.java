@@ -49,6 +49,7 @@ public final class ConstructionOrder1201 {
     /** Before a translated mod of 1.16 to 1.19 is constructed: wait for the translated mods it requires. */
     public static void awaitDependencies(String modId) {
         try {
+            MainThreadInit1165.await(modId);
             if ("1.20.1".equals(Forge1201Runtime.sourceVersion(modId))) return;
             List<String> deps = requiredTranslatedDependencies(modId);
             if (!deps.isEmpty()) await(modId, deps, TIMEOUT_MS);
@@ -62,21 +63,29 @@ public final class ConstructionOrder1201 {
         for (String dep : deps) {
             CompletableFuture<Void> constructed = future(dep);
             if (constructed.isDone()) continue;
-            ForkJoinPool pool = ForkJoinTask.getPool();
-            boolean replaced = pool != null && changeWorkers(pool, 1);
             try {
-                constructed.get(timeoutMs, TimeUnit.MILLISECONDS);
+                if (!join(constructed, timeoutMs)) return;
             } catch (TimeoutException e) {
                 LOG.warn("Mod {} is constructed without waiting for {}, which it requires: {} was not constructed within {} ms", modId, dep, dep, timeoutMs);
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-                return;
-            } catch (java.util.concurrent.ExecutionException e) {
-                // never completed exceptionally
-            } finally {
-                if (replaced) changeWorkers(pool, -1);
             }
         }
+    }
+
+    /** Waits on a loading worker, with another worker in its place meanwhile; false when the thread was interrupted. */
+    static boolean join(CompletableFuture<Void> done, long timeoutMs) throws TimeoutException {
+        ForkJoinPool pool = ForkJoinTask.getPool();
+        boolean replaced = pool != null && changeWorkers(pool, 1);
+        try {
+            done.get(timeoutMs, TimeUnit.MILLISECONDS);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            return false;
+        } catch (java.util.concurrent.ExecutionException e) {
+            // never completed exceptionally
+        } finally {
+            if (replaced) changeWorkers(pool, -1);
+        }
+        return true;
     }
 
     /**

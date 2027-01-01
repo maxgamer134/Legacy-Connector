@@ -52,6 +52,11 @@ public final class VanillaLangKeys {
         return out.toString();
     }
 
+    /** The old vanilla keys with a text here or under a modern key. */
+    public static java.util.Set<String> keys() {
+        return java.util.Collections.unmodifiableSet(KEYS.keySet());
+    }
+
     static int size() {
         return KEYS.size();
     }

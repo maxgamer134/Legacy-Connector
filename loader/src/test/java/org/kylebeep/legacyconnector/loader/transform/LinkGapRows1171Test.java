@@ -55,6 +55,59 @@ class LinkGapRows1171Test {
                 "1.16.5", "1.17.1", "1.18.2", "1.19.2");
     }
 
+    /** Forge 43's bordered boxes with one width for all four borders: NeoForge has both, drawn on a GuiGraphics. */
+    @Test
+    void boxesWithOneBorderWidthOf1192() {
+        String owner = "net/neoforged/neoforge/client/gui/ScreenUtils.blitWithBorder(Lcom/mojang/blaze3d/vertex/PoseStack;";
+        call(owner + "Lnet/minecraft/resources/ResourceLocation;IIIIIIIIIF)V", "=args", "1.19.2");
+        call(owner + "IIIIIIIIIF)V", "=args", "1.19.2");
+    }
+
+    /** Biomes had numbers of their own up to 1.17.1 (Biomes.TO_NAME, the registry's ids); from 1.18 on a registry's ids are its own. */
+    @Test
+    void biomeNumbersReach1171AndEndThere() {
+        String ids = W + "v1_16_5/newbiome/LegacyBiomeIds1165.";
+        for (String owner : List.of("IdMap", "Registry", "WritableRegistry", "MappedRegistry")) {
+            call("net/minecraft/core/" + owner + ".getId(Ljava/lang/Object;)I", ids + "registryGetId", "1.16.5", "1.17.1");
+            call("net/minecraft/core/" + owner + ".byId(I)Ljava/lang/Object;", ids + "registryById", "1.16.5", "1.17.1");
+            for (String v : List.of("1.18.1", "1.18.2", "1.19.2")) {
+                for (String m : List.of("getId(Ljava/lang/Object;)I", "byId(I)Ljava/lang/Object;")) {
+                    Mc1201Tables.Call c = Mc1201Tables.forSource(v).calls.get("net/minecraft/core/" + owner + "." + m);
+                    assertTrue(c == null || !c.helper().endsWith("LegacyBiomeIds1165"), v + " " + owner + "." + m);
+                }
+            }
+        }
+        call(W + "v1_16_5/world/DataBiomes1165.byId(I)Lnet/minecraft/resources/ResourceKey;", ids + "key", "1.16.5", "1.17.1");
+        String getId = "legacyconnector/v1_20_1/net/minecraftforge/registries/ForgeRegistry.getID(Ljava/lang/Object;)I";
+        assertEquals(ids + "forgeGetID", ForgeApiRewrites1201.table("1.17.1").get(getId));
+        assertEquals(ids + "forgeGetID", ForgeApiRewrites1201.table("1.16.5").get(getId));
+        for (String v : List.of("1.18.1", "1.18.2")) assertTrue(!(ids + "forgeGetID").equals(ForgeApiRewrites1201.table(v).get(getId)), v);
+        // the way back answers for the same numbers: getKey(getID(biome)) is the biome's key in every version
+        String getKey = "legacyconnector/v1_20_1/net/minecraftforge/registries/ForgeRegistry.getKey(I)Lnet/minecraft/resources/ResourceKey;";
+        call(getKey, W + "v1_16_5/migrate/LinkGaps1165.registryKeyById", "1.16.5", "1.17.1");
+        for (String v : List.of("1.18.1", "1.18.2", "1.19.2")) {
+            Mc1201Tables.Call c = Mc1201Tables.forSource(v).calls.get(getKey);
+            assertTrue(c == null || !c.helper().endsWith("LinkGaps1165"), v + " getKey(int)");
+        }
+        call(getKey, W + "v1_20_1/migrate/MemberGaps1201.registryKeyById", "1.20.1");
+    }
+
+    /** 1.18 renamed many vanilla biomes: a name read from a data file is looked up under the new one for 1.16.5 and 1.17.1 mods, and only for them. */
+    @Test
+    void oldBiomeNamesReach1171AndEndThere() {
+        String names = W + "v1_16_5/world/BiomeNames1165.", id = "(Lnet/minecraft/resources/ResourceLocation;)";
+        for (String owner : List.of("Registry", "WritableRegistry", "MappedRegistry")) {
+            for (String m : List.of("getOptional" + id + "Ljava/util/Optional;", "get" + id + "Ljava/lang/Object;", "containsKey" + id + "Z")) {
+                String key = "net/minecraft/core/" + owner + "." + m;
+                call(key, names + m.substring(0, m.indexOf('(')), "1.16.5", "1.17.1");
+                for (String v : List.of("1.18.1", "1.18.2", "1.19.2")) {
+                    Mc1201Tables.Call c = Mc1201Tables.forSource(v).calls.get(key);
+                    assertTrue(c == null || !c.helper().endsWith("BiomeNames1165"), v + " " + key);
+                }
+            }
+        }
+    }
+
     /** Read with Mojang's names in each version's client. */
     @Test
     void whatTheGameKept() {
@@ -202,5 +255,33 @@ class LinkGapRows1171Test {
         assertEquals("org/kylebeep/legacyconnector/v1_15_2/migrate/Blocks1152", Mc1201Tables.forSource("1.15.2").calls.get(key).helper());
         for (String v : new String[] {"fabric-1.18.2", "fabric-1.19.2"}) assertEquals("copy", Mc1201Tables.forSource(v).calls.get(fabric).helperName(), v);
         assertEquals("copyProperties", Mc1201Tables.forSource("fabric-1.20.1").calls.get(fabric).helperName());
+    }
+
+    /** 1.17.1 and 1.18.1 name a vegetation patch's tag by its id; 1.19.2 has three helpers for a structure's settings. Read in each version's client. */
+    @Test
+    void worldGenerationHelpers() {
+        call("net/minecraft/world/level/levelgen/feature/configurations/VegetationPatchConfiguration.<init>(Lnet/minecraft/resources/ResourceLocation;"
+                + "Lnet/minecraft/world/level/levelgen/feature/stateproviders/BlockStateProvider;Ljava/util/function/Supplier;Lnet/minecraft/world/level/levelgen/placement/CaveSurface;"
+                + "Lnet/minecraft/util/valueproviders/IntProvider;FIFLnet/minecraft/util/valueproviders/IntProvider;F)V",
+                W + "v1_16_5/world/FeatureConfigs1165.vegetationPatch", "1.17.1", "1.18.1");
+        String step = "Lnet/minecraft/world/level/levelgen/GenerationStep$Decoration;";
+        for (String args : List.of("Ljava/util/Map;" + step, step, "")) {
+            call("net/minecraft/data/worldgen/Structures.structure(Lnet/minecraft/tags/TagKey;" + args + "Lnet/minecraft/world/level/levelgen/structure/TerrainAdjustment;)"
+                    + "Lnet/minecraft/world/level/levelgen/structure/Structure$StructureSettings;", W + "v1_19_2/migrate/Worldgen1192.structureSettings", "1.19.2");
+        }
+    }
+
+    /** What 1.17.1 alone had, read in its client: the growing plant (a block column since 1.18) and the prototype carvers. */
+    @Test
+    void whatOnly1171Had() {
+        Mc1201Tables t = Mc1201Tables.forSource("1.17.1");
+        String feature = "net/minecraft/world/level/levelgen/feature/";
+        assertEquals(W + "v1_17_1/world/GrowingPlantFeature1171", t.classes.get(feature + "GrowingPlantFeature"));
+        assertEquals(W + "v1_17_1/world/GrowingPlantConfiguration1171", t.classes.get(feature + "configurations/GrowingPlantConfiguration"));
+        field(feature + "Feature.GROWING_PLANT:L" + feature + "Feature;", W + "v1_17_1/world/GrowingPlantFeature1171.growingPlant", "1.17.1");
+        for (String carver : List.of("PROTOTYPE_CAVE", "PROTOTYPE_CANYON", "PROTOTYPE_CREVICE")) {
+            field("net/minecraft/data/worldgen/Carvers." + carver + ":Lnet/minecraft/world/level/levelgen/carver/ConfiguredWorldCarver;",
+                    W + "v1_16_5/world/VanillaCarvers1165.field", "1.17.1");
+        }
     }
 }

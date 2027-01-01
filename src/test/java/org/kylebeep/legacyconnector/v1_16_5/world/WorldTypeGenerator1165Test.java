@@ -56,6 +56,20 @@ class WorldTypeGenerator1165Test {
         assertEquals("m:islands", preset.get("world_type").getAsString());
     }
 
+    /** A nether of the type's own names its dimension, in the generator and in its biome source, and reads it back. */
+    @Test
+    void aDimensionOfTheTypeIsKept() {
+        ResourceLocation nether = ResourceLocation.withDefaultNamespace("the_nether");
+        WorldTypeGenerator1165 g = new WorldTypeGenerator1165(ResourceLocation.fromNamespaceAndPath("m", "islands"), false, nether);
+        var json = WorldTypeGenerator1165.CODEC.codec().encodeStart(JsonOps.INSTANCE, g).getOrThrow();
+        assertEquals("{\"world_type\":\"m:islands\",\"dimension\":\"minecraft:the_nether\"}", json.toString());
+        assertEquals(nether, WorldTypeGenerator1165.CODEC.codec().parse(JsonOps.INSTANCE, json).getOrThrow().dimension());
+        var source = WorldTypeGenerator1165.SOURCE_CODEC.codec().encodeStart(JsonOps.INSTANCE, g.getBiomeSourceOfConstruction()).getOrThrow();
+        assertEquals(json, source);
+        BiomeSource back = WorldTypeGenerator1165.SOURCE_CODEC.codec().parse(JsonOps.INSTANCE, source).getOrThrow();
+        assertEquals(json, WorldTypeGenerator1165.SOURCE_CODEC.codec().encodeStart(JsonOps.INSTANCE, back).getOrThrow());
+    }
+
     @Test
     void everyOverridableMethodIsForwarded() {
         assertForwards(ChunkGenerator.class, org.kylebeep.legacyconnector.core.worldgen.SeededChunkGenerator.class);

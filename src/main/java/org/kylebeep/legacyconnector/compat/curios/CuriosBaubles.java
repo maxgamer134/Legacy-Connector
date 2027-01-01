@@ -3,8 +3,10 @@ package org.kylebeep.legacyconnector.compat.curios;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -17,8 +19,10 @@ import legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayer;
 import legacyconnector.v1_7_10.net.minecraft.inventory.IInventory;
 import legacyconnector.v1_7_10.net.minecraft.item.Item;
 import legacyconnector.v1_7_10.net.minecraft.item.ItemStack;
+import legacyconnector.v1_7_10.net.minecraftforge.common.MinecraftForge;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.LivingEntity;
+import org.kylebeep.legacyconnector.core.LegacyMods;
 import org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge;
 import org.kylebeep.legacyconnector.v1_7_10.bridge.ItemBridge;
 import org.slf4j.Logger;
@@ -43,7 +47,14 @@ public final class CuriosBaubles {
     /** Server side: whom Curios' calls still have to reach. */
     private static final WornTold TOLD = new WornTold();
 
+    private static final WaitingBaubles WAITING = new WaitingBaubles();
+
     private CuriosBaubles() {}
+
+    /** Before the mods' preInit, where Baubles registered its handlers: those of its add-ons come after them. */
+    public static void beforeMods() {
+        MinecraftForge.EVENT_BUS.register(new DeadBaubles1710(p -> p.mcc$entity() instanceof LivingEntity living ? WAITING.take(living) : Set.of()));
+    }
 
     /** After legacy postInit: every IBauble item (all metadata variants) becomes a curio. */
     public static void registerItems() {
@@ -55,7 +66,16 @@ public final class CuriosBaubles {
                 n++;
             }
         }
-        if (n > 0) LOG.info("Registered {} legacy bauble item(s) with Curios", n);
+        if (n == 0) return;
+        LOG.info("Registered {} legacy bauble item(s) with Curios", n);
+        SavedPlaces.listen(stack -> ItemStack.mcc$wrap(stack).getItem() instanceof IBauble);
+        if (!LegacyMods.isBridged("Baubles", "1.7.10")) return;
+        DeathDrops.listen(WAITING, () -> {
+            BaubleSlotLayout layout = BaubleSlotLayout.now();
+            List<DeathDrops.Place> places = new ArrayList<>();
+            for (int i = 0; i < layout.size(); i++) places.add(new DeathDrops.Place(layout.id(i), layout.index(i)));
+            return places;
+        }, stack -> ItemStack.mcc$wrap(stack).getItem() instanceof IBauble);
     }
 
     /** Slot definitions and slot tags for the generated data pack. */
@@ -190,15 +210,21 @@ public final class CuriosBaubles {
             if (next.isEmpty() || !(ItemStack.mcc$wrap(next).getItem() instanceof IBauble)) tellClients(e, ctx);
         }
 
-        /** Curios drops the worn stacks of a dead player itself; those the pack calls soul bound stayed on. */
+        /**
+         * Curios drops the worn stacks of a dead player itself; those the pack calls soul bound stayed on. Curios has this method with and without the
+         * looting level: it asks its own items with it, and the form without it goes on to this one.
+         */
         @Override
-        public ICurio.DropRule getDropRule(SlotContext ctx, net.minecraft.world.damagesource.DamageSource source, boolean recentlyHit, net.minecraft.world.item.ItemStack stack) {
+        @SuppressWarnings("removal")
+        public ICurio.DropRule getDropRule(SlotContext ctx, net.minecraft.world.damagesource.DamageSource source, int looting, boolean recentlyHit,
+                net.minecraft.world.item.ItemStack stack) {
             return !stack.isEmpty() && ItemStackHelper.isSoulBound(ItemStack.mcc$wrap(stack)) ? ICurio.DropRule.ALWAYS_KEEP
-                    : ICurioItem.super.getDropRule(ctx, source, recentlyHit, stack);
+                    : ICurioItem.super.getDropRule(ctx, source, looting, recentlyHit, stack);
         }
 
         @Override
         public boolean canEquip(SlotContext ctx, net.minecraft.world.item.ItemStack stack) {
+            if (SavedPlaces.reading(ctx)) return true;
             ItemStack legacyStack = ItemStack.mcc$wrap(stack);
             EntityLivingBase e = legacy(ctx.entity());
             return BaubleSlotLayout.now().slotsOf(bauble, legacyStack).contains(ctx.identifier()) && (e == null || bauble.canEquip(legacyStack, e));

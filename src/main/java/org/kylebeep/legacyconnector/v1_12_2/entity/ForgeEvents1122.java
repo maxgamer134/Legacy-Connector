@@ -137,6 +137,20 @@ public final class ForgeEvents1122 {
                 : legacyconnector.v1_12_2.net.minecraft.util.EnumHand.MAIN_HAND;
     }
 
+    /** A mod's own harvest check of a player is running on this thread. */
+    private static final ThreadLocal<Boolean> HARVEST_ASKED = ThreadLocal.withInitial(() -> Boolean.FALSE);
+
+    /** Posts the harvest check a mod asked for itself ({@code EntityPlayer.canHarvestBlock}, {@code ForgeEventFactory.doPlayerHarvestCheck}). */
+    public static boolean mcc$harvestAsked(net.neoforged.neoforge.event.entity.player.PlayerEvent.HarvestCheck event) {
+        boolean before = HARVEST_ASKED.get();
+        HARVEST_ASKED.set(Boolean.TRUE);
+        try {
+            return net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(event).canHarvest();
+        } finally {
+            HARVEST_ASKED.set(before);
+        }
+    }
+
     public static void register(net.neoforged.bus.api.IEventBus game) {
         Looting1122.register(game);
         org.kylebeep.legacyconnector.core.HostedBeds.install(game);
@@ -177,8 +191,10 @@ public final class ForgeEvents1122 {
             if (!wants(legacyconnector.v1_12_2.net.minecraftforge.event.entity.player.PlayerEvent.HarvestCheck.class)) return;
             EntityPlayer p = player(e.getEntity());
             if (p == null) return;
-            var event = new legacyconnector.v1_12_2.net.minecraftforge.event.entity.player.PlayerEvent.HarvestCheck(p,
-                    org.kylebeep.legacyconnector.v1_12_2.bridge.StatesBridge1122.toLegacy(e.getTargetBlock()), e.canHarvest());
+            var state = org.kylebeep.legacyconnector.v1_12_2.bridge.StatesBridge1122.toLegacy(e.getTargetBlock());
+            // ForgeHooks.canHarvestBlock asked nobody about a block any hand harvests; a mod that asks the player itself is always answered
+            if (!HARVEST_ASKED.get() && state != null && state.getMaterial().isToolNotRequired()) return;
+            var event = new legacyconnector.v1_12_2.net.minecraftforge.event.entity.player.PlayerEvent.HarvestCheck(p, state, e.canHarvest());
             post(event);
             e.setCanHarvest(event.canHarvest());
         });
@@ -199,8 +215,9 @@ public final class ForgeEvents1122 {
             EntityPlayer p = player(e.getPlayer() == null && level instanceof net.minecraft.server.level.ServerLevel server
                     ? net.neoforged.neoforge.common.util.FakePlayerFactory.getMinecraft(server) : e.getPlayer());
             if (p == null) return;
+            var given = legacyconnector.v1_12_2.net.minecraft.item.ItemDye.mcc$given(e.getStack());
             var event = new BonemealEvent(p, WorldBridge1122.wrap(level), BlockPos.mcc$of(e.getPos()), StatesBridge1122.toLegacy(e.getState()),
-                    legacyconnector.v1_12_2.net.minecraft.util.EnumHand.MAIN_HAND, Stacks1122.view(e.getStack()));
+                    given != null ? given.hand() : legacyconnector.v1_12_2.net.minecraft.util.EnumHand.MAIN_HAND, given != null ? given.stack() : Stacks1122.view(e.getStack()));
             boolean canceled = post(event);
             if (canceled) e.setCanceled(true);
             else if (event.getResult() == Event.Result.ALLOW) {
@@ -419,17 +436,37 @@ public final class ForgeEvents1122 {
         return true;
     }
 
+    private static Event.Result checkSpawn(net.minecraft.world.entity.Entity modern, net.minecraft.world.level.LevelAccessor level, double x, double y, double z,
+            net.minecraft.world.level.BaseSpawner spawner) {
+        if (!(entity(modern) instanceof legacyconnector.v1_12_2.net.minecraft.entity.EntityLiving mob)) return Event.Result.DEFAULT;
+        var event = new legacyconnector.v1_12_2.net.minecraftforge.event.entity.living.LivingSpawnEvent.CheckSpawn(mob, WorldBridge1122.wrap(level),
+                (float) x, (float) y, (float) z, Spawners1122.logic(spawner));
+        post(event);
+        return event.getResult();
+    }
+
+    /** {@code MobSpawnerBaseLogic.updateSpawner} asked about every mob it had made, also where the mob's own rule says no. */
+    static final org.kylebeep.legacyconnector.core.SpawnerRules.Question SPAWNER = new org.kylebeep.legacyconnector.core.SpawnerRules.Question() {
+        @Override
+        public boolean listens() {
+            return wants(legacyconnector.v1_12_2.net.minecraftforge.event.entity.living.LivingSpawnEvent.CheckSpawn.class);
+        }
+
+        @Override
+        public boolean allows(net.minecraft.world.entity.Mob mob, net.minecraft.server.level.ServerLevel level, net.minecraft.world.level.BaseSpawner spawner) {
+            return checkSpawn(mob, level, mob.getX(), mob.getY(), mob.getZ(), spawner) == Event.Result.ALLOW;
+        }
+    };
+
     /** Entity, spawn, sound, container, dimension, taming, sleeping, minecart and save-file events (only built when a mod listens). */
     private static void registerEntityEvents(net.neoforged.bus.api.IEventBus game) {
         game.addListener(net.neoforged.bus.api.EventPriority.HIGHEST, ForgeEvents1122::groundRefuses);
+        org.kylebeep.legacyconnector.core.SpawnerRules.ask(SPAWNER);
         game.addListener((net.neoforged.neoforge.event.entity.living.MobSpawnEvent.PositionCheck e) -> {
             if (!org.kylebeep.legacyconnector.core.SpawnAsk.due(e.getSpawnType()) || !wants(legacyconnector.v1_12_2.net.minecraftforge.event.entity.living.LivingSpawnEvent.CheckSpawn.class)) return;
-            if (!(entity(e.getEntity()) instanceof legacyconnector.v1_12_2.net.minecraft.entity.EntityLiving mob)) return;
-            var event = new legacyconnector.v1_12_2.net.minecraftforge.event.entity.living.LivingSpawnEvent.CheckSpawn(mob, WorldBridge1122.wrap(e.getLevel()),
-                    (float) e.getX(), (float) e.getY(), (float) e.getZ(), Spawners1122.logic(e.getSpawner()));
-            post(event);
-            if (event.getResult() == Event.Result.ALLOW) e.setResult(net.neoforged.neoforge.event.entity.living.MobSpawnEvent.PositionCheck.Result.SUCCEED);
-            else if (event.getResult() == Event.Result.DENY) e.setResult(net.neoforged.neoforge.event.entity.living.MobSpawnEvent.PositionCheck.Result.FAIL);
+            Event.Result result = checkSpawn(e.getEntity(), e.getLevel(), e.getX(), e.getY(), e.getZ(), e.getSpawner());
+            if (result == Event.Result.ALLOW) e.setResult(net.neoforged.neoforge.event.entity.living.MobSpawnEvent.PositionCheck.Result.SUCCEED);
+            else if (result == Event.Result.DENY) e.setResult(net.neoforged.neoforge.event.entity.living.MobSpawnEvent.PositionCheck.Result.FAIL);
         });
         game.addListener((net.neoforged.neoforge.event.entity.living.SpawnClusterSizeEvent e) -> {
             if (!wants(legacyconnector.v1_12_2.net.minecraftforge.event.entity.living.LivingPackSizeEvent.class)) return;

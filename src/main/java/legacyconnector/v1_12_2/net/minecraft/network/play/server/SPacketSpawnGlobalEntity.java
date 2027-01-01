@@ -87,8 +87,8 @@ public class SPacketSpawnGlobalEntity implements Packet<INetHandlerPlayClient> {
                 net.minecraft.world.entity.EntityType.LIGHTNING_BOLT, 0, net.minecraft.world.phys.Vec3.ZERO, 0.0D);
     }
 
-    /** Handled by the modern client as the modern packet. */
     @Override
     public void processPacket(INetHandlerPlayClient handler) {
+        handler.handleSpawnGlobalEntity(this);
     }
 }

@@ -25,6 +25,7 @@ class ResourceCompatNamesTest {
         assertNull(ResourceCompat.original("com/example/models/a.json"));
         assertEquals("legacyconnector_written/assets/mod/blockstates/frame.json", ResourceCompat.written("/assets/mod/blockstates/frame.json"));
         assertNull(ResourceCompat.written("assets/mod/lang/models.json"));
+        assertEquals("legacyconnector_written/assets/mod/textures/items/a_b.png.mcmeta", ResourceCompat.written("/assets/mod/textures/items/A B.png.mcmeta"));
         assertNull(ResourceCompat.written("pack.mcmeta"));
     }
 

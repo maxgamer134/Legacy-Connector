@@ -206,8 +206,9 @@ public final class Round12ClientCompat {
 
     /** {@code AbstractSelectionList.updateSize(width, height, top, bottom)} (1.20.1): the list is as wide as the screen, {@code bottom - top} high, starting at {@code top}. */
     public static void updateSize(AbstractSelectionList<?> list, int width, int height, int top, int bottom) {
-        list.updateSizeAndPosition(width, bottom - top, top);
+        ListEdges1201.all((org.kylebeep.legacyconnector.mixin.WidgetPlaceAccess) list, width, top, bottom);
         ((LegacyListLook) list).legacyconnector$size(width, height);
+        list.clampScrollAmount();
     }
 
     /** The three colour floats of 1.20.1's layer renderers as the opaque ARGB int 1.21.1's take. */

@@ -11,11 +11,16 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.netty.buffer.Unpooled;
+import java.lang.reflect.Proxy;
 import java.util.List;
 import java.util.Map;
+import legacyconnector.v1_20_1.net.minecraftforge.common.capabilities.Capability;
+import legacyconnector.v1_20_1.net.minecraftforge.common.capabilities.ICapabilityProvider;
+import legacyconnector.v1_20_1.net.minecraftforge.common.util.LazyOptional;
 import mekanism.api.Action;
 import mekanism.api.energy.IEnergyConversion;
 import mekanism.api.energy.ISidedStrictEnergyHandler;
+import mekanism.api.energy.IStrictEnergyHandler;
 import mekanism.common.capabilities.Capabilities;
 import mekanism.common.config.IMekanismConfig;
 import mekanism.common.config.value.CachedDoubleValue;
@@ -27,10 +32,15 @@ import net.minecraft.SharedConstants;
 import net.minecraft.core.Direction;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.Bootstrap;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.fml.config.ModConfig;
+import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.common.ModConfigSpec;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.kylebeep.legacyconnector.Allocated;
 
 /** 1.20.1's Mekanism counted energy with four decimals, its 1.21.1 build counts whole joules: the numbers, and transfers between the two. */
 class EnergyBridge1201Test {
@@ -313,5 +323,131 @@ class EnergyBridge1201Test {
         assertSame(Capabilities.STRICT_ENERGY.entity(), cap.mcc$entity);
         assertNull(cap.mcc$view);
         assertEquals("mekanism/api/energy/IStrictEnergyHandler", cap.getName());
+    }
+
+    /** A mod's block entity that has an energy handler of Mekanism's kind on one side, and asks the game for its own while it answers. */
+    private static final class Battery extends BlockEntity implements ICapabilityProvider {
+        final IStrictEnergyHandler handler = (IStrictEnergyHandler) Proxy.newProxyInstance(EnergyBridge1201Test.class.getClassLoader(),
+                new Class<?>[] {IStrictEnergyHandler.class}, (proxy, method, args) -> null);
+
+        Battery() {
+            super(BlockEntityType.BELL, net.minecraft.core.BlockPos.ZERO, Blocks.BELL.defaultBlockState());
+        }
+
+        @Override
+        public <T> LazyOptional<T> getCapability(Capability<T> cap, Direction side) {
+            if (cap != (Object) EnergyCapability.strictEnergy() || side != Direction.NORTH) return ICapabilityProvider.super.getCapability(cap, side);
+            return LazyOptional.of(() -> handler).cast();
+        }
+    }
+
+    private static IStrictEnergyHandler asked(BlockEntity be, Direction side) {
+        return Capabilities.STRICT_ENERGY.block().getCapability(null, be.getBlockPos(), be.getBlockState(), be, side);
+    }
+
+    @Test
+    void theLibraryFindsTheHandlerOfAModsBlock() throws ReflectiveOperationException {
+        Battery battery = new Battery();
+        assertNull(asked(battery, Direction.NORTH));
+        EnergyCapability.blocks(Allocated.of(RegisterCapabilitiesEvent.class), BlockEntityType.BELL);
+        assertSame(battery.handler, asked(battery, Direction.NORTH));
+        assertNull(asked(battery, Direction.SOUTH), "no handler there, and no endless asking");
+        assertNull(asked(new net.minecraft.world.level.block.entity.BellBlockEntity(battery.getBlockPos(), battery.getBlockState()), Direction.NORTH));
+    }
+
+    private static LazyOptional<?> handed(Capability<?> cap, IStrictEnergyHandler handler) {
+        return cap == (Object) EnergyCapability.strictEnergy() ? LazyOptional.of(() -> handler) : LazyOptional.empty();
+    }
+
+    private static IStrictEnergyHandler handler() {
+        return (IStrictEnergyHandler) Proxy.newProxyInstance(EnergyBridge1201Test.class.getClassLoader(), new Class<?>[] {IStrictEnergyHandler.class}, (proxy, method, args) -> null);
+    }
+
+    /** A mod's item whose {@code initCapabilities} hands out an energy handler of Mekanism's kind. */
+    private static final class Cell extends net.minecraft.world.item.Item implements legacyconnector.v1_20_1.Caps1201.InitCapabilities1201 {
+        final IStrictEnergyHandler handler = handler();
+
+        Cell() {
+            super(new Properties());
+        }
+
+        @Override
+        public ICapabilityProvider initCapabilities(net.minecraft.world.item.ItemStack stack, net.minecraft.nbt.CompoundTag nbt) {
+            return new ICapabilityProvider() {
+                @Override
+                public <T> LazyOptional<T> getCapability(Capability<T> cap, Direction side) {
+                    return handed(cap, handler).cast();
+                }
+            };
+        }
+    }
+
+    @Test
+    void theLibraryFindsTheHandlerOfAModsItem() throws ReflectiveOperationException {
+        org.kylebeep.legacyconnector.core.data.TestComponents.bindForgeCaps();
+        var open = org.kylebeep.legacyconnector.util.OpenItemRegistry.open();
+        try {
+            Cell cell = new Cell();
+            var stack = new net.minecraft.world.item.ItemStack(cell);
+            assertNull(Capabilities.STRICT_ENERGY.item().getCapability(stack, null));
+            EnergyCapability.items(Allocated.of(RegisterCapabilitiesEvent.class), cell);
+            assertSame(cell.handler, Capabilities.STRICT_ENERGY.item().getCapability(stack, null));
+        } finally {
+            open.restore();
+        }
+    }
+
+    /** A mod's entity (a charged cart) that answers for itself. */
+    private static class Cart extends net.minecraft.world.entity.Marker implements ICapabilityProvider {
+        static final IStrictEnergyHandler HANDLER = handler();
+
+        Cart(net.minecraft.world.level.Level level) {
+            super(net.minecraft.world.entity.EntityType.MARKER, level);
+        }
+
+        @Override
+        public net.minecraft.world.entity.EntityType<?> getType() {
+            return net.minecraft.world.entity.EntityType.MARKER;
+        }
+
+        @Override
+        public <T> LazyOptional<T> getCapability(Capability<T> cap, Direction side) {
+            return handed(cap, HANDLER).cast();
+        }
+    }
+
+    @Test
+    void theLibraryFindsTheHandlerOfAModsEntity() throws ReflectiveOperationException {
+        Cart cart = Allocated.of(Cart.class);
+        assertNull(Capabilities.STRICT_ENERGY.entity().getCapability(cart, null));
+        EnergyCapability.entities(Allocated.of(RegisterCapabilitiesEvent.class), net.minecraft.world.entity.EntityType.MARKER);
+        assertSame(Cart.HANDLER, Capabilities.STRICT_ENERGY.entity().getCapability(cart, null));
+    }
+
+    /** The same under a type that is the game's: only an object that answers for itself is asked. */
+    @Test
+    void theLibraryFindsTheHandlerOfAModsBlockUnderTheGamesType() throws ReflectiveOperationException {
+        class Lectern extends net.minecraft.world.level.block.entity.LecternBlockEntity implements ICapabilityProvider {
+            final IStrictEnergyHandler handler = handler();
+
+            Lectern() {
+                super(net.minecraft.core.BlockPos.ZERO, Blocks.LECTERN.defaultBlockState());
+            }
+
+            @Override
+            public <T> LazyOptional<T> getCapability(Capability<T> cap, Direction side) {
+                return handed(cap, handler).cast();
+            }
+        }
+        EnergyCapability.borrowed(Allocated.of(RegisterCapabilitiesEvent.class), BlockEntityType.LECTERN);
+        Lectern own = new Lectern();
+        assertSame(own.handler, asked(own, Direction.NORTH));
+        assertNull(asked(new net.minecraft.world.level.block.entity.LecternBlockEntity(own.getBlockPos(), own.getBlockState()), Direction.NORTH));
+    }
+
+    @Test
+    void theUnitsOfTheOldHelperAreTheLibrarysOwn() {
+        assertSame(EnergyUnit.FORGE_ENERGY, EnergyCompat.feConversion());
+        assertSame(EnergyUnit.JOULES, EnergyCompat.jouleConversion());
     }
 }

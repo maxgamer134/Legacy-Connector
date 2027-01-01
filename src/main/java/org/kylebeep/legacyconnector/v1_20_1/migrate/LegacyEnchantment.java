@@ -339,6 +339,14 @@ public class LegacyEnchantment {
         return this != other;
     }
 
+    /**
+     * Whether an enchantment is a mod's own object. The data of a vanilla entry names no such enchantment, so a view answers about it by 1.20.1's rule of
+     * its class (sharpness refused every {@code DamageEnchantment}).
+     */
+    protected static boolean mcc$ofAMod(LegacyEnchantment other) {
+        return other != null && !other.mcc$isView() && other.wrappedId() == null;
+    }
+
     /** Calls the mod's (protected) compatibility check for the pack generator. */
     boolean mcc$checkCompatibility(LegacyEnchantment other) {
         return checkCompatibility(other);

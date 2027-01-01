@@ -284,16 +284,55 @@ public final class SavedDataFiles {
         }
     }
 
+    /** The data of one of the game's maps as the original game wrote it, or null. */
+    public static net.minecraft.nbt.CompoundTag originalMap(DimensionDataStorage storage, String name) {
+        net.minecraft.nbt.CompoundTag own = originalData(storage, name);
+        return own != null ? own : originalData(storage, ORIGINAL + name);
+    }
+
+    /** Before the names of files of the original game that are kept because the game writes its own under their names. */
+    private static final String ORIGINAL = "legacyconnector_original_";
+
+    /** Copies the original game's file of a map beside itself, once. */
+    static void keepOriginalMap(DimensionDataStorage storage, String name) throws java.io.IOException, IllegalAccessException {
+        Path folder = folder(storage), copy = folder.resolve(ORIGINAL + name + ".dat");
+        if (Files.exists(copy)) return;
+        Path part = folder.resolve(ORIGINAL + name + ".dat.part");
+        Files.copy(folder.resolve(name + ".dat"), part, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+        Files.move(part, copy, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+    }
+
     /**
      * The counters of the original game's {@code idcounts.dat} (not compressed, one number per key): mods number their data files with them, and counting
      * from 0 again would give a new backpack or map the file of an old one. Empty when there is no such file.
      */
     public static java.util.Map<String, Integer> originalCounts(DimensionDataStorage storage) {
-        java.util.Map<String, Integer> out = new java.util.HashMap<>();
         try {
             Path folder = storage == null ? null : folder(storage);
-            Path file = folder == null ? null : folder.resolve("idcounts.dat");
-            if (file == null || !Files.isRegularFile(file)) return out;
+            if (folder == null) return new java.util.HashMap<>();
+            var counts = originalCounts(folder.resolve("idcounts.dat"));
+            return counts.isEmpty() ? originalCounts(folder.resolve(ORIGINAL_COUNTS)) : counts;
+        } catch (IllegalAccessException e) {
+            return new java.util.HashMap<>();
+        }
+    }
+
+    /** The original game's counters, kept: the game writes its own file under that name with the next map, and knows no other counter than the maps'. */
+    static final String ORIGINAL_COUNTS = ORIGINAL + "idcounts.dat";
+
+    /** Copies the original game's {@code idcounts.dat} beside itself, once. */
+    static void keepOriginalCounts(Path folder) throws java.io.IOException {
+        Path file = folder.resolve("idcounts.dat"), copy = folder.resolve(ORIGINAL_COUNTS);
+        if (Files.exists(copy) || originalCounts(file).isEmpty()) return;
+        Path part = folder.resolve(ORIGINAL_COUNTS + ".part");
+        Files.copy(file, part, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+        Files.move(part, copy, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+    }
+
+    private static java.util.Map<String, Integer> originalCounts(Path file) {
+        java.util.Map<String, Integer> out = new java.util.HashMap<>();
+        try {
+            if (!Files.isRegularFile(file)) return out;
             net.minecraft.nbt.CompoundTag root;
             try (var in = new java.io.DataInputStream(new java.io.BufferedInputStream(Files.newInputStream(file)))) {
                 root = net.minecraft.nbt.NbtIo.read(in, net.minecraft.nbt.NbtAccounter.unlimitedHeap());
@@ -339,7 +378,9 @@ public final class SavedDataFiles {
 
     /**
      * A mod that names its data after a class of the game asked for it under the relocated name until mods were told the original ones
-     * ({@code SavedNameKeys}): that file gets the name asked for now, if there is none of it yet.
+     * ({@code SavedNameKeys}): that file gets the name asked for now, if there is none of it yet. The original game's file of that name is no reason to stop:
+     * in a world that came from it, it is from before the first start here, and the other has all that was played since. It is kept beside it
+     * ({@code <name>.dat.original-<n>}). To be asked before {@link #adoptOriginal}, which puts the original's file in place where there is no other.
      */
     public static void adoptOlder(DimensionDataStorage storage, String name, String[] roots) {
         if (storage == null) return;
@@ -348,15 +389,48 @@ public final class SavedDataFiles {
                 Path folder = folder(storage);
                 if (folder == null) return;
                 Path source = folder.resolve(file(storage, older) + ".dat"), target = folder.resolve(file(storage, name) + ".dat");
-                if (Files.exists(target)) return;
                 if (!Files.isRegularFile(source)) continue;
-                Files.move(source, target);
+                if (Files.exists(target)) {
+                    if (NEWER.contains(target)) return; // mods ask for data they do not take every tick
+                    if (!ofOriginal(target)) {
+                        NEWER.add(target);
+                        return;
+                    }
+                    keepOriginal(target);
+                }
+                // in one step: after a crash there is the one or the other under the name, never nothing
+                Files.move(source, target, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
                 LOG.info("Legacy saved data {} is {} now", source.getFileName(), target.getFileName());
                 return;
             } catch (Exception e) {
                 LOG.error("Could not look for the saved data {} under its older name", name, e);
             }
         }
+    }
+
+    /** Files that are no original game's, though there is one of the older name too. */
+    private static final Set<Path> NEWER = ConcurrentHashMap.newKeySet();
+
+    /** Whether the original game wrote the file: it put no {@code DataVersion} in. */
+    private static boolean ofOriginal(Path file) {
+        try {
+            var root = net.minecraft.nbt.NbtIo.readCompressed(file, net.minecraft.nbt.NbtAccounter.unlimitedHeap());
+            return !root.contains("DataVersion") && root.contains("data", net.minecraft.nbt.Tag.TAG_COMPOUND);
+        } catch (java.io.IOException | RuntimeException e) {
+            return false; // it cannot be told: it stays where it is
+        }
+    }
+
+    /** Puts a copy of an original game's file beside it; one that is there already, from a start that was cut off, is enough. */
+    private static void keepOriginal(Path file) throws java.io.IOException {
+        int n = 1;
+        for (Path copy; Files.exists(copy = file.resolveSibling(file.getFileName() + ".original-" + n)); n++) {
+            if (Files.mismatch(file, copy) == -1) return;
+        }
+        Path part = file.resolveSibling(file.getFileName() + ".original.part"); // half a copy must not stand for the file
+        Files.copy(file, part, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+        Files.move(part, file.resolveSibling(file.getFileName() + ".original-" + n));
+        LOG.info("The original game's {} is kept as {}.original-{}: a later one is used", file, file.getFileName(), n);
     }
 
     /**

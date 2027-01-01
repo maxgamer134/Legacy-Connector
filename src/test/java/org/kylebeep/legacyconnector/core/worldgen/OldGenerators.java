@@ -56,6 +56,11 @@ public final class OldGenerators {
     }
 
     public static GenRegionForTests region() {
+        return region(land());
+    }
+
+    /** A region in the middle of being made, with these blocks. */
+    public static GenRegionForTests region(Map<BlockPos, BlockState> land) {
         try {
             var mild = net.minecraft.core.Holder.direct(new net.minecraft.world.level.biome.Biome.BiomeBuilder().hasPrecipitation(true).temperature(.8F).downfall(.5F)
                     .specialEffects(new net.minecraft.world.level.biome.BiomeSpecialEffects.Builder().fogColor(0).waterColor(0).waterFogColor(0).skyColor(0).build())
@@ -66,7 +71,7 @@ public final class OldGenerators {
             var region = GenRegionForTests.modernHeights().in(live);
             region.biome = mild;
             Allocated.set(region, net.minecraft.server.level.WorldGenRegion.class, "dimensionType", live.dimensionType());
-            land().forEach((p, s) -> region.setBlock(p, s, 2));
+            land.forEach((p, s) -> region.setBlock(p, s, 2));
             Allocated.set(region, net.minecraft.server.level.WorldGenRegion.class, "center", region.getChunk(0, 0));
             Allocated.set(region, net.minecraft.server.level.WorldGenRegion.class, "generatingStep",
                     net.minecraft.world.level.chunk.status.ChunkPyramid.GENERATION_PYRAMID.getStepTo(net.minecraft.world.level.chunk.status.ChunkStatus.FEATURES));
@@ -76,14 +81,14 @@ public final class OldGenerators {
         }
     }
 
-    private static Function<GenRegionForTests, Call> old1710(legacyconnector.v1_7_10.net.minecraft.world.gen.feature.WorldGenerator generator) {
+    static Function<GenRegionForTests, Call> old1710(legacyconnector.v1_7_10.net.minecraft.world.gen.feature.WorldGenerator generator) {
         return region -> {
             var world = legacyconnector.v1_7_10.net.minecraft.world.World.mcc$wrap(region);
             return (random, x, y, z) -> generator.generate(world, random, x, y, z);
         };
     }
 
-    private static Function<GenRegionForTests, Call> old1122(legacyconnector.v1_12_2.net.minecraft.world.gen.feature.WorldGenerator generator) {
+    static Function<GenRegionForTests, Call> old1122(legacyconnector.v1_12_2.net.minecraft.world.gen.feature.WorldGenerator generator) {
         return region -> {
             var world = org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122.wrap(region);
             return (random, x, y, z) -> generator.generate(world, random, new legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos(x, y, z));
@@ -111,6 +116,12 @@ public final class OldGenerators {
             all.put("1.7.10 lake of lava", old1710(new legacyconnector.v1_7_10.net.minecraft.world.gen.feature.WorldGenLakes(legacyconnector.v1_7_10.net.minecraft.init.Blocks.lava)));
             all.put("1.7.10 spring of water", old1710(new legacyconnector.v1_7_10.net.minecraft.world.gen.feature.WorldGenLiquids(legacyconnector.v1_7_10.net.minecraft.init.Blocks.flowing_water)));
             all.put("1.7.10 spring of lava", old1710(new legacyconnector.v1_7_10.net.minecraft.world.gen.feature.WorldGenLiquids(legacyconnector.v1_7_10.net.minecraft.init.Blocks.flowing_lava)));
+            var lilacs = new legacyconnector.v1_7_10.net.minecraft.world.gen.feature.WorldGenDoublePlant();
+            lilacs.func_150548_a(1);
+            all.put("1.7.10 double plants", old1710(lilacs));
+            all.put("1.7.10 pumpkins", old1710(new legacyconnector.v1_7_10.net.minecraft.world.gen.feature.WorldGenPumpkin()));
+            all.put("1.7.10 well", old1710(new legacyconnector.v1_7_10.net.minecraft.world.gen.feature.WorldGenDesertWells()));
+            all.put("1.7.10 big oak", old1710(new legacyconnector.v1_7_10.net.minecraft.world.gen.feature.WorldGenBigTree(false)));
         }
         all.put("1.12.2 ore 9", old1122(new legacyconnector.v1_12_2.net.minecraft.world.gen.feature.WorldGenMinable(
                 legacyconnector.v1_12_2.net.minecraft.init.Blocks.IRON_ORE.getDefaultState(), 9)));
@@ -130,6 +141,12 @@ public final class OldGenerators {
         all.put("1.12.2 lake of lava", old1122(new legacyconnector.v1_12_2.net.minecraft.world.gen.feature.WorldGenLakes(legacyconnector.v1_12_2.net.minecraft.init.Blocks.LAVA)));
         all.put("1.12.2 spring of water", old1122(new legacyconnector.v1_12_2.net.minecraft.world.gen.feature.WorldGenLiquids(legacyconnector.v1_12_2.net.minecraft.init.Blocks.FLOWING_WATER)));
         all.put("1.12.2 spring of lava", old1122(new legacyconnector.v1_12_2.net.minecraft.world.gen.feature.WorldGenLiquids(legacyconnector.v1_12_2.net.minecraft.init.Blocks.FLOWING_LAVA)));
+        var lilacs = new legacyconnector.v1_12_2.net.minecraft.world.gen.feature.WorldGenDoublePlant();
+        lilacs.setPlantType(legacyconnector.v1_12_2.net.minecraft.block.BlockDoublePlant.EnumPlantType.SYRINGA);
+        all.put("1.12.2 double plants", old1122(lilacs));
+        all.put("1.12.2 pumpkins", old1122(new legacyconnector.v1_12_2.net.minecraft.world.gen.feature.WorldGenPumpkin()));
+        all.put("1.12.2 well", old1122(new legacyconnector.v1_12_2.net.minecraft.world.gen.feature.WorldGenDesertWells()));
+        all.put("1.12.2 big oak", old1122(new legacyconnector.v1_12_2.net.minecraft.world.gen.feature.WorldGenBigTree(false)));
         return all;
     }
 

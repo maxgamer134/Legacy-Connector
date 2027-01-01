@@ -28,6 +28,8 @@ public class WorldType {
 
     /** Modern id of the legacy mod that registered this world type (null for vanilla types). */
     public final String mcc$owner;
+    /** Before 1.7: the type's own list of biomes ({@code TypeBiomes}); null while it has none. */
+    public BiomeGenBase[] mcc$biomes;
     private final int worldTypeId;
     private final String worldType;
     private final int generatorVersion;
@@ -38,6 +40,7 @@ public class WorldType {
     /** 1.6.4 and earlier: a mod world type takes its own id (the id is only a slot of the table here, so a taken or out-of-range one moves to the next free). */
     protected WorldType(int id, String name) {
         this(id >= 0 && id < worldTypes.length && worldTypes[id] == null ? id : getNextID(), name, 0, mcc$activeMod());
+        this.mcc$biomes = org.kylebeep.legacyconnector.v1_6_4.bridge.TypeBiomes.BASE_12;
     }
 
     /** Vanilla types (no owner, even when this class is first loaded while a legacy mod is initialising). */

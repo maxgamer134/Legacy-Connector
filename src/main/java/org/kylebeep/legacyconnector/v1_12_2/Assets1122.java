@@ -71,6 +71,20 @@ public final class Assets1122 implements GeneratedPack.Contributor {
         boolean empty;
         /** Nothing names a model or a submodel for the state: {@code model} is the stand-in cube. */
         boolean modelless;
+        /** No part of a multipart file applies to the state: a model without faces, with the particles and the display of the file's first part. */
+        JsonElement nothing;
+        /** Of a metadata's look that is another state's: the one of the state itself ({@link #nothing}), which 1.12 drew there. */
+        JsonElement ofStored;
+
+        /** All that is drawn in the world. */
+        List<JsonElement> drawn() {
+            if (ofStored != null) return List.of(ofStored);
+            List<JsonElement> all = new ArrayList<>();
+            if (model != null) all.add(model);
+            all.addAll(parts);
+            if (all.isEmpty() && nothing != null) all.add(nothing);
+            return all;
+        }
     }
 
     @Override
@@ -407,6 +421,7 @@ public final class Assets1122 implements GeneratedPack.Contributor {
         preload();
         clientProxies();
         vanillaModelAliases(out);
+        addedDomains = clientPack ? addedDomains() : java.util.Set.of();
         itemModels(out);
         foreignParentTextures(out);
         displayKeys18(out);
@@ -595,6 +610,9 @@ public final class Assets1122 implements GeneratedPack.Contributor {
     /**
      * A model a mod hands to the game's reader as text of its own, not through a resource ({@link #ownModelRead} converts those): 1.8's hand keys count when
      * the mod was {@code writtenFor} 1.8, and are left where they are for 1.9 to 1.12.2, whose reader did not know them.
+     *
+     * <p>Limit: a text whose display names no hand (only gui, head, ground or fixed) keeps its numbers. It looks the same as a file of today's game or
+     * one {@link #ownModelRead} rewrote, and those must not be rewritten.</p>
      */
     public static void ownText(JsonObject json, java.util.function.Supplier<String> writtenFor) {
         if (!json.has("display") || !json.get("display").isJsonObject()) return;
@@ -602,6 +620,28 @@ public final class Assets1122 implements GeneratedPack.Contributor {
         boolean old = false;
         for (String k : new String[] {"thirdperson", "firstperson"}) old |= display.has(k) && !display.has(k + "_righthand");
         if (old && writtenFor.get().startsWith("1.8")) convertDisplay18(json, true, parent -> readJson(modelFile(parent, "minecraft")));
+    }
+
+    /** Whether the parent is one of the game's own block models: none of 1.8.9's 1080 had a transform, today's hold a block in the hands. */
+    private static boolean gamesBlock(JsonObject json) {
+        if (!json.has("parent") || !json.get("parent").isJsonPrimitive()) return false;
+        String parent = json.get("parent").getAsString();
+        String path = parent.startsWith("minecraft:") ? parent.substring(10) : parent;
+        return path.startsWith("block/") && !in189Jar("assets/minecraft/models/" + path + ".json");
+    }
+
+    private static final Map<String, Boolean> IN_189_JAR = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /** Whether a 1.8 mod's own jar has the file. The game's files are listed beside the mods', so that a file is found says nothing about whose it is. */
+    private static boolean in189Jar(String path) {
+        return IN_189_JAR.computeIfAbsent(path, p -> {
+            for (var r : org.kylebeep.legacyconnector.core.LegacyMods.all()) {
+                if (r.container == null || r.metadata == null || !r.metadata.has("sourceVersion") || !"1.8.9".equals(r.metadata.get("sourceVersion").getAsString())) continue;
+                var file = r.container.getModInfo().getOwningFile().getFile().findResource(p.split("/"));
+                if (file != null && java.nio.file.Files.isRegularFile(file)) return true;
+            }
+            return false;
+        });
     }
 
     /** A 1.8 model file with its camera transforms in 1.9+ form; the same bytes when there are none or the file cannot be read. */
@@ -663,7 +703,8 @@ public final class Assets1122 implements GeneratedPack.Contributor {
         Kind18 kind = flat18(json, parents) ? Kind18.FLAT : builtin18(json, parents) ? Kind18.ENTITY : Kind18.BLOCK;
         // 1.8 took a transform no model of the chain has as the identity, which the newer game draws at another size and turn: the first model of the
         // chain (1.8 allowed elements or a parent, not both) gets those written out, the models under it inherit them
-        boolean root = json.has("elements") || !json.has("parent") || json.get("parent").isJsonPrimitive() && json.get("parent").getAsString().replace("minecraft:", "").startsWith("builtin/");
+        boolean root = json.has("elements") || !json.has("parent") || json.get("parent").isJsonPrimitive() && json.get("parent").getAsString().replace("minecraft:", "").startsWith("builtin/")
+                || gamesBlock(json);
         boolean changed = false;
         for (String k : new String[] {"thirdperson", "firstperson", "gui", "ground", "fixed", "head"}) {
             boolean hand = k.endsWith("person");
@@ -1044,6 +1085,7 @@ public final class Assets1122 implements GeneratedPack.Contributor {
 
     private static void findCollidingItemModels() {
         COLLIDING_ITEM_MODELS.clear();
+        BOUND_BY_CONTENT.clear();
         for (var item : org.kylebeep.legacyconnector.v1_12_2.bridge.ItemBridge1122.modItems()) {
             if (item.getRegistryName() == null) continue;
             for (int meta : org.kylebeep.legacyconnector.v1_12_2.bridge.ItemBridge1122.variants(item).keySet()) {
@@ -1180,9 +1222,7 @@ public final class Assets1122 implements GeneratedPack.Contributor {
                         if (variantModel != null) {
                             String path = "item/legacy_inventory/" + id.getNamespace() + "/" + id.getPath();
                             ResourceLocation generated = ResourceLocation.fromNamespaceAndPath("legacyconnector", path);
-                            byte[] bytes = GSON.toJson(variantModel).getBytes(StandardCharsets.UTF_8);
-                            out.put("assets/legacyconnector/models/" + path + ".json", () -> bytes);
-                            COLLIDING_ITEM_MODELS.put(id, generated);
+                            bindItemModel(id, generated, GSON.toJson(variantModel), out);
                             continue;
                         }
                     }
@@ -1217,7 +1257,8 @@ public final class Assets1122 implements GeneratedPack.Contributor {
                 }
                 // a model location with no file (a mesh definition naming a model a baked-model replacement stands behind: Botania's 3D lexicon):
                 // the item's model is another one it registered, if one has a file
-                if (!ObjAssets1122.isObj(mrl.getPath()) && !modelExists(UnitIds1122.namespace(mrl.getNamespace()), "item/" + Ids.normalizePath(mrl.getPath()))) {
+                if (!ObjAssets1122.isObj(mrl.getPath()) && !modelExists(UnitIds1122.namespace(mrl.getNamespace()), "item/" + Ids.normalizePath(mrl.getPath()))
+                        && !inAddedPack(target, out)) {
                     for (var variant : legacyconnector.v1_12_2.net.minecraftforge.client.model.ModelLoader.mcc$itemVariants(item)) {
                         String vNs = UnitIds1122.namespace(variant.getNamespace());
                         String vPath = Ids.normalizePath(variant.getPath());
@@ -1279,10 +1320,25 @@ public final class Assets1122 implements GeneratedPack.Contributor {
             named.addProperty("parent", named.get("parent").getAsString() + SHADOW);
         }
         String path = "item/legacy_variant/" + id.getNamespace() + "/" + id.getPath();
-        byte[] bytes = GSON.toJson(named).getBytes(StandardCharsets.UTF_8);
-        out.put("assets/legacyconnector/models/" + path + ".json", () -> bytes);
-        COLLIDING_ITEM_MODELS.put(id, ResourceLocation.fromNamespaceAndPath("legacyconnector", path));
+        bindItemModel(id, ResourceLocation.fromNamespaceAndPath("legacyconnector", path), GSON.toJson(named), out);
         return true;
+    }
+
+    /** The files of {@link #bindItemModel} by what is in them. */
+    private static final Map<String, ResourceLocation> BOUND_BY_CONTENT = new java.util.HashMap<>();
+
+    /**
+     * Has an item draw a model of the layer's own pack, written as {@code file} unless the same model is there for another item: 1.12 baked one model per
+     * location, however many items named it, and the game bakes one per file.
+     */
+    private static void bindItemModel(ResourceLocation item, ResourceLocation file, String json, Map<String, Supplier<byte[]>> out) {
+        ResourceLocation known = BOUND_BY_CONTENT.putIfAbsent(json, file);
+        if (known == null || !out.containsKey("assets/" + known.getNamespace() + "/models/" + known.getPath() + ".json")) {
+            BOUND_BY_CONTENT.put(json, known = file);
+            byte[] bytes = json.getBytes(StandardCharsets.UTF_8);
+            out.put("assets/" + file.getNamespace() + "/models/" + file.getPath() + ".json", () -> bytes);
+        }
+        COLLIDING_ITEM_MODELS.put(item, known);
     }
 
     /** The model of the variant an item location names when the blockstate file really has it, whatever model files there are; else null. */
@@ -2008,6 +2064,13 @@ public final class Assets1122 implements GeneratedPack.Contributor {
                 if (renderType.endsWith("translucent")) translucentMeta = true;
                 else cutoutMeta = true;
             }
+            if (best.nothing == null) {
+                for (IBlockState state : candidates) {
+                    if (state == bestState || !StatesBridge1122.metaHolds(state)) continue;
+                    best.ofStored = nothing(original, multipart, id, state, mapped == null ? null : mapped.get(state), out);
+                    break;
+                }
+            }
             results.put(meta, best);
             if (best.fallback != null) FALLBACK_STATES.add(id + "#meta=" + meta);
             collectModelTextures(best, out);
@@ -2023,7 +2086,7 @@ public final class Assets1122 implements GeneratedPack.Contributor {
         // of a machine): nothing is missing; nor for one whose state mapper answers that no state has a model
         if (!namesModel(original) && (mapper == null ? drawnWithoutModel(block, def) : mapped != null && mapped.isEmpty() && drawnByTileEntity(block, def))) reasons.clear();
         boolean anyParts = false;
-        for (Res r : results.values()) anyParts |= !r.parts.isEmpty();
+        for (Res r : results.values()) anyParts |= !r.parts.isEmpty() || r.nothing != null || r.ofStored != null;
         JsonObject result = new JsonObject();
         Map<Integer, String> itemModels = new TreeMap<>();
         if (multipart || anyParts) {
@@ -2035,7 +2098,8 @@ public final class Assets1122 implements GeneratedPack.Contributor {
                 List<JsonElement> all = new ArrayList<>();
                 if (r.model != null) all.add(r.model);
                 all.addAll(r.parts);
-                for (JsonElement apply : all) {
+                // an item of the block shows the look that stands for the metadata
+                for (JsonElement apply : r.drawn()) {
                     JsonObject when = new JsonObject();
                     when.addProperty("meta", String.valueOf(meta));
                     JsonObject part = new JsonObject();
@@ -2232,10 +2296,7 @@ public final class Assets1122 implements GeneratedPack.Contributor {
             }
             Res metaRes = results.get(meta);
             if (metaRes != null) {
-                List<JsonElement> metaAll = new ArrayList<>();
-                if (metaRes.model != null) metaAll.add(metaRes.model);
-                metaAll.addAll(metaRes.parts);
-                if (GSON.toJson(metaAll).equals(GSON.toJson(all))) {
+                if (GSON.toJson(metaRes.drawn()).equals(GSON.toJson(all))) {
                     alike.add(name);
                     continue;
                 }
@@ -2579,6 +2640,7 @@ public final class Assets1122 implements GeneratedPack.Contributor {
         List<JsonElement> all = new ArrayList<>();
         if (r.model != null) all.add(withRenderType(r.model, renderType, id, out));
         for (JsonElement part : r.parts) all.add(withRenderType(part, renderType, id, out));
+        if (all.isEmpty() && r.nothing != null) all.add(r.nothing);
         return all;
     }
 
@@ -2766,12 +2828,8 @@ public final class Assets1122 implements GeneratedPack.Contributor {
                 acc = vanilla;
             } else if (mappedFile != null) {
                 // Forge looked the variant up by the mapper's variant string ("type=plastic" for a block whose state has no such property)
-                TreeMap<String, String> viaProps = new TreeMap<>(props);
-                for (String part : mapped.getVariant().split(",")) {
-                    int eq = part.indexOf('=');
-                    if (eq > 0) viaProps.put(part.substring(0, eq), part.substring(eq + 1));
-                }
-                if (mappedFile.has("multipart") && mappedFile.get("multipart").isJsonArray() && !mappedFile.has("variants")) {
+                TreeMap<String, String> viaProps = viaMapper(props, mapped);
+                if (onlyParts(mappedFile)) {
                     // the mapper's file is multipart (Immersive Engineering's fences: wooden_decoration_fence.json): Forge evaluated its parts with the
                     // mapper's properties. Looked up as variants, nothing matched, so the connection states got no models of their own and drew
                     // the bare post while the collision boxes reached the neighbours.
@@ -2779,7 +2837,7 @@ public final class Assets1122 implements GeneratedPack.Contributor {
                     FORGE_MARKER.set(mappedFile.has("forge_marker"));
                     try {
                         Res parts = resolveMultipart(mappedFile, id, viaProps, key, out);
-                        if (!parts.empty) return parts;
+                        if (!parts.empty || parts.nothing != null) return parts;
                     } finally {
                         FORGE_MARKER.set(before);
                     }
@@ -3575,7 +3633,82 @@ public final class Assets1122 implements GeneratedPack.Contributor {
         // no part applies to this state (a wall or fence without connections draws nothing in a connection-keyed file): another state of the
         // metadata, one that draws something, stands for the meta (the wall's post)
         r.empty = r.parts.isEmpty();
+        if (r.empty && knowsConditions(original, props)) r.nothing = nothing(original, id, out);
         return r;
+    }
+
+    private static boolean onlyParts(JsonObject file) {
+        return file != null && file.has("multipart") && file.get("multipart").isJsonArray() && !file.has("variants");
+    }
+
+    /** A state's properties with those of the variant its state mapper names. */
+    private static TreeMap<String, String> viaMapper(Map<String, String> props,
+            legacyconnector.v1_12_2.net.minecraft.client.renderer.block.model.ModelResourceLocation mapped) {
+        TreeMap<String, String> all = new TreeMap<>(props);
+        for (String part : mapped.getVariant().split(",")) {
+            int eq = part.indexOf('=');
+            if (eq > 0) all.put(part.substring(0, eq), part.substring(eq + 1));
+        }
+        return all;
+    }
+
+    /** What 1.12 drew for a state no part of its multipart file applies to ({@link Res#nothing}); null when one does, or the state has another file. */
+    private static JsonElement nothing(JsonObject original, boolean multipart, ResourceLocation id, IBlockState state,
+            legacyconnector.v1_12_2.net.minecraft.client.renderer.block.model.ModelResourceLocation mapped, Map<String, Supplier<byte[]>> out) {
+        JsonObject file = original;
+        Map<String, String> props = propsOf(state);
+        if (!multipart) {
+            if (mapped == null) return null;
+            file = readOriginal(ResourceLocation.fromNamespaceAndPath(UnitIds1122.namespace(mapped.getNamespace()), Ids.normalizePath(mapped.getPath())));
+            if (!onlyParts(file)) return null;
+            props = viaMapper(props, mapped);
+        }
+        for (JsonElement e : file.getAsJsonArray("multipart")) {
+            if (!e.isJsonObject() || !e.getAsJsonObject().has("apply")) continue;
+            JsonObject part = e.getAsJsonObject();
+            if (!part.has("when") || !part.get("when").isJsonObject() || whenMatches(part.getAsJsonObject("when"), props)) return null;
+        }
+        return knowsConditions(file, props) ? nothing(file, id, out) : null;
+    }
+
+    /** 1.12's multipart model answered an empty list of faces then, and took all else from the model of its first part. */
+    private static JsonElement nothing(JsonObject file, ResourceLocation id, Map<String, Supplier<byte[]>> out) {
+        JsonObject first = null;
+        for (JsonElement e : file.getAsJsonArray("multipart")) {
+            JsonElement apply = e.isJsonObject() ? e.getAsJsonObject().get("apply") : null;
+            while (apply != null && apply.isJsonArray()) apply = apply.getAsJsonArray().isEmpty() ? null : apply.getAsJsonArray().get(0);
+            if (apply == null || !apply.isJsonObject()) continue;
+            first = blockModels(normalizeApply(apply.getAsJsonObject()), id, "first_part", out);
+            break;
+        }
+        JsonObject model = new JsonObject();
+        if (first != null && first.has("model")) model.add("parent", first.get("model"));
+        model.addProperty("loader", "neoforge:composite");
+        JsonObject children = new JsonObject();
+        children.add("none", new JsonObject()); // the loader wants a child
+        model.add("children", children);
+        JsonObject variant = new JsonObject();
+        variant.addProperty("model", contentModel(id, model, out));
+        return variant;
+    }
+
+    /** Whether every condition of the file is about a property that is there: 1.12 refused the whole file over one that is not. */
+    private static boolean knowsConditions(JsonObject file, Map<String, String> props) {
+        for (JsonElement e : file.getAsJsonArray("multipart")) {
+            if (e.isJsonObject() && e.getAsJsonObject().get("when") instanceof JsonObject when && !knows(when, props)) return false;
+        }
+        return true;
+    }
+
+    private static boolean knows(JsonObject when, Map<String, String> props) {
+        for (var e : when.entrySet()) {
+            if (e.getValue() instanceof JsonArray several) {
+                for (JsonElement x : several) if (x.isJsonObject() && !knows(x.getAsJsonObject(), props)) return false;
+            } else if (!props.containsKey(e.getKey())) {
+                return false;
+            }
+        }
+        return true;
     }
 
     private static JsonObject normalizeApply(JsonObject apply) {
@@ -3596,7 +3729,9 @@ public final class Assets1122 implements GeneratedPack.Contributor {
         for (var e : when.entrySet()) {
             if (!e.getValue().isJsonPrimitive()) return false;
             String have = props.get(e.getKey());
-            if (have == null || !Arrays.asList(e.getValue().getAsString().split("\\|")).contains(have)) return false;
+            String wanted = e.getValue().getAsString();
+            boolean not = wanted.startsWith("!"); // before all of its values
+            if (have == null || Arrays.asList((not ? wanted.substring(1) : wanted).split("\\|")).contains(have) == not) return false;
         }
         return true;
     }
@@ -3674,6 +3809,7 @@ public final class Assets1122 implements GeneratedPack.Contributor {
                 chainOf(model, out, chain, 0);
                 for (String texture : chain.textures) {
                     int colon = texture.indexOf(':');
+                    if (gameFolder(texture)) MODEL_TEXTURES.add("minecraft:" + Ids.normalizePath(texture.substring(colon + 1)));
                     if (colon < 0) continue;
                     String path = texture.substring(colon + 1);
                     if (texture.startsWith("minecraft:") || path.startsWith("blocks/") || path.startsWith("items/") || path.startsWith("block/") || path.startsWith("item/")) continue;
@@ -3681,6 +3817,14 @@ public final class Assets1122 implements GeneratedPack.Contributor {
                 }
             }
         }
+    }
+
+    /** Whether a texture is one of the game's own in a folder the atlas does not scan: the picture of a bed or a shulker ("entity/bed/red"). */
+    private static boolean gameFolder(String texture) {
+        int colon = texture.indexOf(':');
+        if (texture.startsWith("#") || colon >= 0 && !UnitIds1122.namespace(texture.substring(0, colon)).equals("minecraft")) return false;
+        String path = Ids.normalizePath(texture.substring(colon + 1));
+        return !path.startsWith("block") && !path.startsWith("item") && path.indexOf('/') > 0;
     }
 
     private static List<String> modelsOf(JsonElement variant) {
@@ -3866,7 +4010,7 @@ public final class Assets1122 implements GeneratedPack.Contributor {
             int colon = target.indexOf(':');
             String ns = target.substring(0, colon);
             String path = target.substring(colon + 1);
-            if (!ns.equals("minecraft") && !modelExists(ns, path) && !out.containsKey("assets/" + ns + "/models/" + path + ".json")) continue;
+            if (!ns.equals("minecraft") && !modelExists(ns, path) && !inAddedPack(target, out)) continue;
             if (fallback == null) fallback = target;
             JsonObject predicate = new JsonObject();
             predicate.addProperty(MESH_PROPERTY.toString(), i + 1);
@@ -3993,14 +4137,35 @@ public final class Assets1122 implements GeneratedPack.Contributor {
         if (more > 0) LOG.info("1.12.2 model textures outside blocks/ and items/: {} added to the atlas", more);
     }
 
+    /** {@link #addedDomains()} of the translation that runs. */
+    private static java.util.Set<String> addedDomains = java.util.Set.of();
+
+    /**
+     * Whether the generated pack has the model ("namespace:path"), after a look into the packs mods added: an item whose model only such a pack has was
+     * taken for one drawn by code and showed nothing.
+     */
+    private static boolean inAddedPack(String model, Map<String, Supplier<byte[]>> out) {
+        return inAddedPack(model, addedDomains, out);
+    }
+
+    static boolean inAddedPack(String model, java.util.Set<String> domains, Map<String, Supplier<byte[]>> out) {
+        int colon = model.indexOf(':');
+        String ns = model.substring(0, colon), path = model.substring(colon + 1), file = "assets/" + ns + "/models/" + path + ".json";
+        if (out.containsKey(file)) return true;
+        if (!domains.contains(ns)) return false;
+        JsonObject json = modelJson(model, out);
+        if (json == null) return false;
+        addedModel(ns, path, json, out);
+        return out.containsKey(file);
+    }
+
     /** Gives the atlas a source for a texture it does not find by itself; 1 when it was one of a folder the atlas does not scan, else 0. */
     private static int registerTexture(String ref, Set<String> added, Map<String, Supplier<byte[]>> out) {
         if (ref.startsWith("#")) return 0;
         int c = ref.indexOf(':');
         String tns = c < 0 ? "minecraft" : UnitIds1122.namespace(ref.substring(0, c));
         String path = Ids.normalizePath(ref.substring(c + 1));
-        if (tns.equals("minecraft") && !path.startsWith("block") && !path.startsWith("item") && path.indexOf('/') > 0) {
-            // the game's own picture of a bed or a shulker on a mod's block ("entity/bed/red")
+        if (gameFolder(ref)) {
             org.kylebeep.legacyconnector.v1_12_2.client.Sprites1122.register("minecraft:" + path);
             return 1;
         }
@@ -4775,7 +4940,7 @@ public final class Assets1122 implements GeneratedPack.Contributor {
                 ResourceLocation id = BuiltInRegistries.ITEM.getKey(modern);
                 String ns = id.getNamespace();
                 String file = "assets/" + ns + "/models/item/" + id.getPath() + ".json";
-                if (out.containsKey(file) || modelExists(ns, "item/" + id.getPath())) continue;
+                if (modelExists(ns, "item/" + id.getPath()) || inAddedPack(ns + ":item/" + id.getPath(), out)) continue;
                 JsonObject model = new JsonObject();
                 String base = id.getPath().replaceFirst("_\\d+$", "");
                 String texture = null;

@@ -53,6 +53,20 @@ class ForwardRedirectsTest {
         assertEquals(Opcodes.INVOKEVIRTUAL, call(node).getOpcode());
     }
 
+    /** Before 1.7 a world type had its own biomes; a 1.7.10 mod's call stays. */
+    @Test
+    void aWorldTypesBiomesAreItsOwnBefore17() {
+        String type = "legacyconnector/v1_7_10/net/minecraft/world/WorldType", desc = "(Llegacyconnector/v1_7_10/net/minecraft/world/biome/BiomeGenBase;)V";
+        for (String name : new String[] {"addNewBiome", "removeBiome"}) {
+            for (LegacyVersion v : new LegacyVersion[] {LegacyVersion.V1_2_5, LegacyVersion.V1_3_2, LegacyVersion.V1_4_7, LegacyVersion.V1_5_2, LegacyVersion.V1_6_4}) {
+                ClassNode node = withCall(Opcodes.INVOKEVIRTUAL, type, name, desc);
+                assertEquals(1, ForwardRedirects.apply(node, v), v.id());
+                assertEquals("org/kylebeep/legacyconnector/v1_6_4/bridge/TypeBiomes", call(node).owner);
+            }
+            assertEquals(0, ForwardRedirects.apply(withCall(Opcodes.INVOKEVIRTUAL, type, name, desc), LegacyVersion.V1_7_10));
+        }
+    }
+
     /** A wood type has a getMapColor() of its own: a rule with "=owner" holds for that class only (TechReborn 1.9.4). */
     @Test
     void aRuleWithAnExactOwnerLeavesOtherClassesAlone() {

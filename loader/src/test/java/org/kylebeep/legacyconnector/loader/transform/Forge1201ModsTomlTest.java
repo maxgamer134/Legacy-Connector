@@ -5,6 +5,8 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.List;
+
 import org.junit.jupiter.api.Test;
 
 class Forge1201ModsTomlTest {
@@ -163,5 +165,21 @@ class Forge1201ModsTomlTest {
         String letters = new String(Character.toChars(0x1D421)) + new String(Character.toChars(0x1D626));
         org.junit.jupiter.api.Assertions.assertTrue(out.contains("description=\"\\u0372" + letters + " x \uFFFD y \\\\uD835\""), out);
         org.junit.jupiter.api.Assertions.assertEquals("no escape", Forge1201Transformer.surrogateEscapes("no escape"));
+    }
+
+    /** Tables written in one line are rewritten like the usual ones: a config the manifest names too is registered once, the dependencies get NeoForge's keys. */
+    @Test
+    void tablesInOneLineAreRewrittenToo() {
+        String toml = Forge1201Transformer.modsToml("modLoader = 'javafml'\nloaderVersion = '*'\nlicense = 'MIT'\n"
+                + "mods = [{modId = 'first', version = '1.0', displayTest = 'NONE', description = \"One, {two}\\n\"}, {modId = 'second', version = '2.0'}]\n"
+                + "dependencies.first = [{modId = 'second', mandatory = true, versionRange = '*', ordering = 'AFTER', side = 'BOTH'}, "
+                + "{modId = 'minecraft', mandatory = true, versionRange = '1.17.x', ordering = 'NONE', side = 'BOTH'}]\n"
+                + "mixins = [{config = 'a.mixins.json'}, {config = 'b.mixins.json'}]\n", List.of("a.mixins.json", "c.mixins.json"), "1.0");
+        assertEquals(List.of("first", "second"), org.kylebeep.legacyconnector.loader.ModsToml.modIds(toml), toml);
+        for (String config : List.of("a", "b", "c")) assertEquals(2, toml.split(config + "\\.mixins\\.json", -1).length, config + " in " + toml);
+        assertEquals(java.util.Map.of("second", true, "minecraft", true), org.kylebeep.legacyconnector.loader.ModsToml.dependencies(toml), toml);
+        assertFalse(toml.contains("mandatory"), toml);
+        assertFalse(toml.contains("1.17.x"), toml);
+        assertFalse(toml.contains("displayTest"), toml);
     }
 }

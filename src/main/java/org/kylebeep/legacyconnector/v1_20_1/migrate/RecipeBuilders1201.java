@@ -16,6 +16,7 @@ import net.minecraft.data.recipes.SimpleCookingRecipeBuilder;
 import net.minecraft.data.recipes.SingleItemRecipeBuilder;
 import net.minecraft.data.recipes.SmithingTransformRecipeBuilder;
 import net.minecraft.data.recipes.SmithingTrimRecipeBuilder;
+import net.minecraft.data.recipes.SpecialRecipeBuilder;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.crafting.AbstractCookingRecipe;
@@ -90,6 +91,32 @@ public final class RecipeBuilders1201 {
         JsonObject json = Recipe.CODEC.encodeStart(ops, recipe).getOrThrow().getAsJsonObject();
         JsonObject adv = advancement == null ? null : Advancement.CODEC.encodeStart(ops, advancement.value()).getOrThrow().getAsJsonObject();
         return new LegacyRecipeResult(id, json, recipe.getSerializer(), advancement == null ? null : advancement.id(), adv);
+    }
+
+    /** 1.20.1's special recipe builder: it knows the serializer only. */
+    private static final class Special extends SpecialRecipeBuilder {
+        final RecipeSerializer<?> serializer;
+
+        Special(RecipeSerializer<?> serializer) {
+            super(category -> null);
+            this.serializer = serializer;
+        }
+    }
+
+    public static SpecialRecipeBuilder special(RecipeSerializer<?> serializer) {
+        return new Special(serializer);
+    }
+
+    /** The consumer gets a recipe of nothing but its type and the category "misc", without an advancement, as from 1.20.1's anonymous result. */
+    public static void save(SpecialRecipeBuilder builder, Consumer<Object> out, String id) {
+        if (!(builder instanceof Special special)) {
+            builder.save(output(out), id);
+            return;
+        }
+        JsonObject json = new JsonObject();
+        json.addProperty("type", net.minecraft.core.registries.BuiltInRegistries.RECIPE_SERIALIZER.getKey(special.serializer).toString());
+        json.addProperty("category", CraftingBookCategory.MISC.getSerializedName());
+        out.accept(new LegacyRecipeResult(ResourceLocation.parse(id), json, special.serializer, ResourceLocation.parse(""), null));
     }
 
     // ---- unlockedBy(String, CriterionTriggerInstance): one per builder, each answers its own type ----------------------------------------------

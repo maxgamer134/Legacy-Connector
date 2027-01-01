@@ -66,6 +66,23 @@ class LevelTellsTest {
         assertEquals(List.of("playSound mob.cow.say 1.0 2.0 3.0 0.5 1.5"), heard1710);
     }
 
+    /** NetHandlerPlayClient.handleSoundEffect of 1.7.10: WorldClient.playSound, which tells no IWorldAccess. */
+    @Test
+    void aSoundTheServerSentIsNotToldTo1710Again() {
+        LevelTells.sent(() -> {
+            boolean sent = LevelTells.takeSent();
+            assertTrue(sent);
+            // what a mod plays while it is asked about the sound is its own
+            assertFalse(LevelTells.takeSent());
+            LevelTells.place(level, null, 1, 2, 3, event(), sent);
+        });
+        assertEquals(List.of(), heard1710);
+        LevelTells.sent(() -> {}); // one that never came to a level
+        assertFalse(LevelTells.takeSent());
+        LevelTells.place(level, null, 1, 2, 3, event());
+        assertEquals(1, heard1710.size(), heard1710.toString());
+    }
+
     @Test
     void notOneThatWasRefused() {
         var refused = event();

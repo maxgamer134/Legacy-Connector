@@ -12,6 +12,7 @@ org/kylebeep/legacyconnector/v1_13_2/client/RenderWorldLast1132	net/neoforged/bu
 org/kylebeep/legacyconnector/v1_13_2/migrate/MultiPart1132	java/lang/Object
 org/kylebeep/legacyconnector/v1_13_2/client/PerspectiveMapWrapper1132	org/kylebeep/legacyconnector/v1_14_4/client/model/PerspectiveMapWrapper1144
 org/kylebeep/legacyconnector/v1_13_2/client/Particle1132	net/minecraft/client/particle/TextureSheetParticle
+org/kylebeep/legacyconnector/v1_13_2/client/ArmorLayer1132	net/minecraft/client/renderer/entity/layers/HumanoidArmorLayer
 org/kylebeep/legacyconnector/v1_13_2/migrate/Animal1132	java/lang/Object
 org/kylebeep/legacyconnector/v1_13_2/migrate/ConfirmCallback1132	java/lang/Object
 org/kylebeep/legacyconnector/v1_13_2/migrate/WorldListener1132	java/lang/Object
@@ -44,3 +45,10 @@ org/kylebeep/legacyconnector/v1_13_2/migrate/OnFireProperty1132$Serializer	org/k
 org/kylebeep/legacyconnector/v1_13_2/client/SecondPassModel1132	java/lang/Object
 org/kylebeep/legacyconnector/v1_13_2/world/AreaDimension1132	java/lang/Object
 org/kylebeep/legacyconnector/v1_13_2/world/BiomeCache1132	java/lang/Object
+org/kylebeep/legacyconnector/v1_13_2/world/Carver1132	net/minecraft/world/level/levelgen/carver/WorldCarver
+org/kylebeep/legacyconnector/v1_13_2/world/WorldCarver1132	org/kylebeep/legacyconnector/v1_13_2/world/Carver1132
+org/kylebeep/legacyconnector/v1_13_2/world/CaveWorldCarver1132	org/kylebeep/legacyconnector/v1_13_2/world/WorldCarver1132
+org/kylebeep/legacyconnector/v1_13_2/world/CanyonWorldCarver1132	org/kylebeep/legacyconnector/v1_13_2/world/WorldCarver1132
+org/kylebeep/legacyconnector/v1_13_2/world/NetherCaveWorldCarver1132	org/kylebeep/legacyconnector/v1_13_2/world/CaveWorldCarver1132
+org/kylebeep/legacyconnector/v1_13_2/world/UnderwaterCanyonWorldCarver1132	org/kylebeep/legacyconnector/v1_13_2/world/CanyonWorldCarver1132
+org/kylebeep/legacyconnector/v1_13_2/world/UnderwaterCaveWorldCarver1132	org/kylebeep/legacyconnector/v1_13_2/world/CaveWorldCarver1132

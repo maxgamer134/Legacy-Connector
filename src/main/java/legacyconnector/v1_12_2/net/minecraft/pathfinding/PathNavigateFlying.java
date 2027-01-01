@@ -18,6 +18,11 @@ public class PathNavigateFlying extends PathNavigate {
     }
 
     @Override
+    public Path getPathToEntityLiving(legacyconnector.v1_12_2.net.minecraft.entity.Entity target) {
+        return target == null ? null : getPathToPos(new BlockPos(target));
+    }
+
+    @Override
     protected boolean canNavigate() {
         return entity != null && (canFloat() && isInLiquid() || !entity.isRiding());
     }

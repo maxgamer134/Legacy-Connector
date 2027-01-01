@@ -33,6 +33,8 @@ public class EntityTNTPrimed extends Entity {
         mcc$set$prevPosY(this, y);
         mcc$set$prevPosZ(this, z);
         tntPlacedBy = igniter;
+        var tnt = mcc$hosted() ? null : mcc$tnt();
+        if (tnt != null && igniter != null && igniter.mcc$entity instanceof net.minecraft.world.entity.LivingEntity living) tnt.owner = living; // gets the credit
     }
 
     protected EntityTNTPrimed(net.minecraft.world.entity.Entity modern) {

@@ -73,6 +73,22 @@ public final class Platform1710 implements LegacyPlatform {
     /** The construction event has yet to reach what listens on FML's bus for the base event. */
     private boolean constructionUnfinished;
 
+    /**
+     * The later phases tell the id tables a mod's version from its main class ({@code LegacyLifecycle.phase}), which the construction only finds. A 1.6.4 mod that
+     * makes its biomes in its constructor was taken for a 1.7.10 one then: ids 23 to 39, free in 1.6.4, replaced vanilla biomes instead of adding new ones (#847).
+     */
+    static void knowVersion(LegacyModRecord mod, ClassLoader loader) {
+        if (!mod.version.equals("1.6.4") && !mod.version.equals("1.5.2") && !mod.version.equals("1.4.7")) return;
+        Class<?> main;
+        try {
+            main = Class.forName(mod.mainClassName, false, loader);
+        } catch (ClassNotFoundException | LinkageError e) {
+            return; // the construction reports it
+        }
+        if (LegacyMods.isPre13(mod)) legacyconnector.v1_6_4.net.minecraft.util.Ids.markSource("1.2.5", main.getClassLoader(), main);
+        legacyconnector.v1_6_4.net.minecraft.util.Ids.register(mod.version, main.getClassLoader(), main);
+    }
+
     @Override
     public void construct(LegacyModRecord mod) throws Exception {
         legacyconnector.v1_7_10.cpw.mods.fml.common.Loader.mcc$setState(legacyconnector.v1_7_10.cpw.mods.fml.common.LoaderState.CONSTRUCTING);
@@ -89,6 +105,7 @@ public final class Platform1710 implements LegacyPlatform {
             coreModPhase("construct");
         }
         legacyconnector.v1_7_10.cpw.mods.fml.common.Loader.mcc$loadApiPackages(loader);
+        knowVersion(mod, loader);
         // FML's Scala adapter: an `object` mod is the singleton Foo$.MODULE$, and its handlers live on Foo$.
         Class<?> scalaModule = null;
         try {
@@ -102,6 +119,7 @@ public final class Platform1710 implements LegacyPlatform {
         LegacyModContainer1710 container = mod.platformData instanceof LegacyModContainer1710 c ? c : new LegacyModContainer1710(mod);
         mod.platformData = container;
         LegacyModContainer1710.setActive(container);
+        container.constructed();
         legacyconnector.v1_7_10.cpw.mods.fml.common.event.FMLFingerprintViolationEvent violation;
         try {
             // @Mod(modLanguageAdapter): the adapter constructs the mod and sets its proxies (Kotlin objects), as FML's FMLModContainer did
@@ -131,7 +149,7 @@ public final class Platform1710 implements LegacyPlatform {
 
     /**
      * FML's check of the jar's signature, asked of the jar as the user installed it; the event FML posted, or null. It was posted to a mod that asks for no
-     * fingerprint too. {@code source} is null when that jar is not there any more: the translated one has no signature and says nothing about the author's.
+     * fingerprint too, {@code asked} being null when it wrote none. {@code source} is null when that jar is not there any more: the translated one has no signature and says nothing about the author's.
      */
     static legacyconnector.v1_7_10.cpw.mods.fml.common.event.FMLFingerprintViolationEvent fingerprintViolation(String modId, String asked, java.nio.file.Path source, String mainClass) {
         if (source == null) {
@@ -148,12 +166,12 @@ public final class Platform1710 implements LegacyPlatform {
             return null;
         }
         boolean directory = java.nio.file.Files.isDirectory(source);
-        if (!asked.isEmpty()) {
+        if (asked != null && !asked.isEmpty()) {
             if (found.contains(asked)) return null;
             if (!directory) LOG.error("The mod {} is expecting signature {} for source {}, however there is no signature matching that description", modId, asked, source.getFileName());
         }
         return new legacyconnector.v1_7_10.cpw.mods.fml.common.event.FMLFingerprintViolationEvent(directory, source.toFile(), com.google.common.collect.ImmutableSet.copyOf(found),
-                asked.isEmpty() ? null : asked);
+                asked);
     }
 
     /** The event for a mod that listens to it and whose jar lacks the signature, or null. Only a mod that asks for a fingerprint or listens has its jar read. */
@@ -166,7 +184,7 @@ public final class Platform1710 implements LegacyPlatform {
             listens |= m.getParameterTypes()[0].isAssignableFrom(legacyconnector.v1_7_10.cpw.mods.fml.common.event.FMLFingerprintViolationEvent.class);
         }
         if (!listens && annotation.certificateFingerprint().isEmpty()) return null;
-        var event = fingerprintViolation(mod.legacyId, annotation.certificateFingerprint(), mod.installedFile(), mod.mainClassName);
+        var event = fingerprintViolation(mod.legacyId, org.kylebeep.legacyconnector.core.ModValues.fingerprint(org.kylebeep.legacyconnector.core.ModValues.of(mod), annotation.certificateFingerprint()), mod.installedFile(), mod.mainClassName);
         return listens ? event : null;
     }
 
@@ -507,6 +525,11 @@ public final class Platform1710 implements LegacyPlatform {
         step("the replaced libraries", org.kylebeep.legacyconnector.compat.Compat1710::beforePreInit);
         step("the vanilla structures", org.kylebeep.legacyconnector.v1_7_10.bridge.MapGenStructures1710::provide);
         step("the version bridges", org.kylebeep.legacyconnector.v1_7_10.bridge.VersionBridges1710::beforePreInit); // declared bridges' old names (findItem/findBlock)
+        step("Baubles' place at a death", () -> {
+            if (org.kylebeep.legacyconnector.core.NativeMods.isLoaded("curios") && org.kylebeep.legacyconnector.core.LegacyMods.isBridged("Baubles", "1.7.10")) {
+                org.kylebeep.legacyconnector.compat.curios.CuriosBaubles.beforeMods();
+            }
+        });
     }
 
     @Override
@@ -657,6 +680,7 @@ public final class Platform1710 implements LegacyPlatform {
         step("the coremods' mob hooks", () -> org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesMobs.afterPostInit()); // coremod hooks that add eggs or change effect amounts
         step("the mobs registered by name only", () -> org.kylebeep.legacyconnector.v1_7_10.entity.LegacyHosts.registerMapped());
         step("the spawn eggs", () -> org.kylebeep.legacyconnector.v1_7_10.entity.LegacyHosts.registerMissingEggs());
+        step("the statistics per block and item", () -> legacyconnector.v1_7_10.net.minecraft.stats.StatList.mcc$fill());
         step("the creative tabs", () -> CreativeTabBridge.registerTabs());
         step("the Baubles items", () -> {
             if (org.kylebeep.legacyconnector.core.NativeMods.isLoaded("curios")) {
@@ -704,6 +728,12 @@ public final class Platform1710 implements LegacyPlatform {
     @Override
     public void loaded() {
         org.kylebeep.legacyconnector.v1_7_10.bridge.LegacyBiomeClimate.readAhead();
+        legacyconnector.v1_7_10.net.minecraft.init.Blocks.fire.mcc$takeHeldOdds();
+        // their field is filled lazily, and a mod may read it by reflection
+        for (var stem : new legacyconnector.v1_7_10.net.minecraft.block.Block[] {legacyconnector.v1_7_10.net.minecraft.init.Blocks.pumpkin_stem,
+                legacyconnector.v1_7_10.net.minecraft.init.Blocks.melon_stem}) {
+            if (stem instanceof legacyconnector.v1_7_10.net.minecraft.block.BlockStem s) s.mcc$fruit();
+        }
     }
 
     @Override

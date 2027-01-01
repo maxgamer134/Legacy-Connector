@@ -61,7 +61,10 @@ public final class DataBiomes1165 {
             Map.entry("shattered_savanna_plateau", "windswept_savanna"), Map.entry("modified_wooded_badlands_plateau", "wooded_badlands"),
             Map.entry("modified_badlands_plateau", "badlands"), Map.entry("bamboo_jungle_hills", "bamboo_jungle"));
 
-    /** 1.16's {@code Biomes.TO_NAME}: numeric id to the 1.21.1 biome key that took that biome's place. */
+    /**
+     * 1.16's {@code Biomes.TO_NAME}: numeric id to the 1.21.1 biome key that took that biome's place. A mod with biome layers adds its own biomes to it
+     * (1.17.1's {@code Layer.get} read the biome of a number from it), so it can be changed.
+     */
     public static final Int2ObjectMap<ResourceKey<Biome>> TO_NAME;
 
     static {
@@ -69,12 +72,17 @@ public final class DataBiomes1165 {
         for (int i = 0; i < NAMES_1165.length; i++) {
             if (NAMES_1165[i] != null) map.put(i, key(NAMES_1165[i]));
         }
-        TO_NAME = Int2ObjectMaps.unmodifiable(map);
+        TO_NAME = Int2ObjectMaps.synchronize(map);
     }
 
     /** A 1.16 vanilla biome name as the 1.21.1 biome key. */
     public static ResourceKey<Biome> key(String name1165) {
         return ResourceKey.create(Registries.BIOME, ResourceLocation.withDefaultNamespace(TO_121.getOrDefault(name1165, name1165)));
+    }
+
+    /** The game's own biome of a 1.16 number, whatever a mod has put in {@link #TO_NAME}; null for an unknown number. */
+    public static ResourceKey<Biome> vanilla(int id) {
+        return id < 0 || id >= NAMES_1165.length || NAMES_1165[id] == null ? null : key(NAMES_1165[id]);
     }
 
     /** 1.16's {@code Biomes.byId(id)}: the biome key of a 1.16 numeric id, null for an unknown id (as 1.16's map answered). */

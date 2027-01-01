@@ -92,6 +92,15 @@ class ForgeCommonMembers1122Test {
     }
 
     @Test
+    void theHandlerGetsTheEntriesTheListShows() {
+        List<Object> failed = new ArrayList<>();
+        EventBus bus = new EventBus((b, event, listeners, index, failure) -> failed.add(listeners[index]));
+        bus.register(new Failing());
+        assertThrows(IllegalStateException.class, () -> bus.post(new Ping()));
+        org.junit.jupiter.api.Assertions.assertInstanceOf(legacyconnector.v1_12_2.net.minecraftforge.fml.common.eventhandler.ASMEventHandler.class, failed.get(0));
+    }
+
+    @Test
     void aBusWithoutAHandlerGoesOnAndAShutDownOneIsSilent() {
         EventBus bus = new EventBus();
         bus.register(new Failing());

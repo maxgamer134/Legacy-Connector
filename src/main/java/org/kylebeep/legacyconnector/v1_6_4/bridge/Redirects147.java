@@ -297,11 +297,11 @@ public final class Redirects147 {
 
     /** {@code MapData.dimension} was a byte (Forge widened it to an int for dimension ids above 127). */
     public static byte mapDimension(legacyconnector.v1_7_10.net.minecraft.world.storage.MapData map) {
-        return (byte) map.dimension;
+        return (byte) legacyconnector.v1_7_10.net.minecraft.world.storage.MapData.mcc$get$dimension(map);
     }
 
     public static void setMapDimension(legacyconnector.v1_7_10.net.minecraft.world.storage.MapData map, byte dimension) {
-        map.dimension = dimension;
+        legacyconnector.v1_7_10.net.minecraft.world.storage.MapData.mcc$set$dimension(map, dimension);
     }
 
     /** {@code EntityLiving.lastDamage} was an int (1.7.10: float): the damage of the last hit, as the modern entity keeps it. */
@@ -398,6 +398,11 @@ public final class Redirects147 {
     /** The sheet path of a slot background for its atlas (see {@link #slotBackgroundIconTexture}); takes and returns Object for the bridge methods. */
     public static Object sheetPath(Object location) {
         return location instanceof legacyconnector.v1_7_10.net.minecraft.util.ResourceLocation l && l.getResourcePath().equals("textures/atlas/blocks.png") ? "/terrain.png" : "/gui/items.png";
+    }
+
+    /** The block of a number a mod's own block view answered: air for 0 and for a number without a block, as 1.7.10's getBlock, which never answers null. */
+    public static Object blockOrAir(Object block) {
+        return block != null ? block : legacyconnector.v1_7_10.net.minecraft.init.Blocks.air;
     }
 
     /** The atlas for a sheet path a slot override answers; a sheet of the mod's own keeps its path (it has no atlas sprite, so the slot shows nothing). */

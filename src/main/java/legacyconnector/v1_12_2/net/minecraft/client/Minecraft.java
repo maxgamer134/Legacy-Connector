@@ -188,6 +188,7 @@ public class Minecraft implements legacyconnector.v1_12_2.net.minecraft.util.ITh
     }
 
     public boolean isCallingFromMinecraftThread() {
+        if (org.kylebeep.legacyconnector.v1_12_2.bridge.PacketThread1122.handling()) return false;
         // legacy mod loading (preInit..postInit) runs on a mod loading worker; 1.12 ran it on the Minecraft thread, and mods (Xaero's) check that
         return !net.neoforged.fml.loading.FMLEnvironment.dist.isClient() || mc().isSameThread() || org.kylebeep.legacyconnector.core.LegacyLifecycle.isRegistrationOpen();
     }
@@ -218,7 +219,7 @@ public class Minecraft implements legacyconnector.v1_12_2.net.minecraft.util.ITh
             }
         };
         if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient() && !mc().isSameThread()) mc().execute(run);
-        else run.run();
+        else org.kylebeep.legacyconnector.v1_12_2.bridge.PacketThread1122.scheduled(run);
         return future;
     }
 
@@ -596,6 +597,11 @@ public class Minecraft implements legacyconnector.v1_12_2.net.minecraft.util.ITh
             }
         }
         return searchTreeManager;
+    }
+
+    /** The tree registered for the key, or null. */
+    public <T> legacyconnector.v1_12_2.net.minecraft.client.util.ISearchTree<T> getSearchTree(legacyconnector.v1_12_2.net.minecraft.client.util.SearchTreeManager.Key<T> key) {
+        return getSearchTreeManager().get(key);
     }
 
     private boolean mcc$searchTreesFilled;

@@ -66,7 +66,6 @@ net/minecraft/network/chat/OutgoingPlayerChatMessage	serverContent	()Lnet/minecr
 net/minecraft/network/chat/PlayerChatMessage	headerSignature	()Lnet/minecraft/network/chat/MessageSignature;	signature	gen
 net/minecraft/network/chat/PlayerChatMessage	headerSignature	:Lnet/minecraft/network/chat/MessageSignature;	signature	gen
 net/minecraft/network/chat/SignedMessageValidator$KeyBased	isChainConsistent	:Z	isChainValid	gen
-net/minecraft/network/protocol/game/ClientboundSetEntityDataPacket	getUnpackedData	()Ljava/util/List;	packedItems	gen
 net/minecraft/network/protocol/login/ClientboundHelloPacket	getNonce	()[B	getChallenge	gen
 net/minecraft/network/protocol/login/ClientboundHelloPacket	nonce	:[B	challenge	gen
 net/minecraft/network/protocol/login/ServerboundKeyPacket	isNonceValid	([BLjava/security/PrivateKey;)Z	isChallengeValid	gen
@@ -144,6 +143,8 @@ net/minecraft/server/level/ChunkHolder$FullChunkStatus	TICKING	:*	BLOCK_TICKING	
 net/minecraft/client/MouseHandler	accumulatedScroll	:D	accumulatedScrollY	hand
 # LevelRenderer.playingRecords: the jukebox sounds playing by position, playingJukeboxSongs since 1.21 (same map)
 net/minecraft/client/renderer/LevelRenderer	playingRecords	:Ljava/util/Map;	playingJukeboxSongs	hand
+# the entity data packet's list held DataItems up to 1.19.2, DataValues since: kept, EntityData1192.unpackedData answers it (mc-calls.tsv)
+net/minecraft/network/protocol/game/ClientboundSetEntityDataPacket	getUnpackedData	()Ljava/util/List;	getUnpackedData	hand
 # Entity.getControllingPassenger() kept: 1.19.4 typed it LivingEntity, and the generated match to 1.20's getControlledVehicle (the vehicle this entity
 # steers, the other way round) answered null for a mount's rider. The call and the override are bridged (mc-calls.tsv, mc-bridges.tsv, Entities1192)
 net/minecraft/world/entity/Entity	getControllingPassenger	()Lnet/minecraft/world/entity/Entity;	getControllingPassenger	hand
@@ -154,3 +155,5 @@ net/minecraft/client/gui/components/events/ContainerEventHandler	magicalSpecialH
 # the glint texture up to 1.19.2 (1.19.4 has one for items and one for entities)
 net/minecraft/client/renderer/entity/ItemRenderer	ENCHANT_GLINT_LOCATION	:Lnet/minecraft/resources/ResourceLocation;	ENCHANTED_GLINT_ITEM	hand
 net/minecraft/server/PlayerAdvancements	advancements	:Ljava/util/Map;	progress	hand
+# our tab keeps the field by the name it had up to 1.19.2 (1.20.1's row would rename it to NeoForge's)
+net/minecraft/world/item/CreativeModeTab	backgroundLocation	:Lnet/minecraft/resources/ResourceLocation;	backgroundLocation	hand

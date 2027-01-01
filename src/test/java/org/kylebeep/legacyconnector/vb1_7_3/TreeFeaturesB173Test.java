@@ -47,8 +47,8 @@ class TreeFeaturesB173Test {
         for (int seed = 0; seed < 400; seed++) {
             var land = new Land();
             var random = new Random(seed);
-            if (mode == 1) for (int i = 0; i < 12; i++)
-                land.placed.put((random.nextInt(9) - 4) + "," + (60 + random.nextInt(16)) + "," + (random.nextInt(9) - 4), new int[] {1, 18, 17, 20}[random.nextInt(4)]);
+            if (mode == 1 || mode == 4) for (int i = 0; i < 12; i++)
+                land.placed.put((random.nextInt(9) - 4) + "," + (60 + random.nextInt(16)) + "," + (random.nextInt(9) - 4), new int[] {1, mode == 4 ? 18 | 2 << 8 : 18, 17, 20}[random.nextInt(4)]);
             int y = mode == 2 ? 112 + random.nextInt(14) : 60;
             if (mode == 2) land.placed.put("0," + (y - 1) + ",0", 3);
             var feature = tree.get();
@@ -62,6 +62,14 @@ class TreeFeaturesB173Test {
         assertEquals(expected, digest, "blocks and random numbers in mode " + mode);
     }
 
+    /** The last one with a birch's leaves in the way: they stay. */
+    @Test void smallOak() {
+        digest(OakTreeFeature::new, 0, 400, 2138753306);
+        digest(OakTreeFeature::new, 1, 179, -1125122272);
+        digest(OakTreeFeature::new, 2, 287, 1146050044);
+        digest(OakTreeFeature::new, 3, 400, -606216054);
+        digest(OakTreeFeature::new, 4, 179, -7904480);
+    }
     @Test void birch() {
         digest(BirchTreeFeature::new, 0, 400, 1908597183);
         digest(BirchTreeFeature::new, 1, 176, 1492827008);

@@ -11,7 +11,7 @@ final class Fingerprints1122 {
 
     /**
      * FML's check of the jar's signature, asked of the jar as the user installed it; the event FML posted, or null. It was posted to a mod that asks for no
-     * fingerprint too. {@code source} is null when that jar is not there any more: the translated one has no signature and says nothing about the author's.
+     * fingerprint too, {@code asked} being null when it wrote none. {@code source} is null when that jar is not there any more: the translated one has no signature and says nothing about the author's.
      */
     static legacyconnector.v1_12_2.net.minecraftforge.fml.common.event.FMLFingerprintViolationEvent violation(String modId, String asked, java.nio.file.Path source, String mainClass) {
         if (source == null) {
@@ -28,11 +28,11 @@ final class Fingerprints1122 {
             return null;
         }
         boolean directory = java.nio.file.Files.isDirectory(source);
-        if (!asked.isEmpty()) {
+        if (asked != null && !asked.isEmpty()) {
             if (found.contains(asked)) return null;
             if (!directory) LOG.error("The mod {} is expecting signature {} for source {}, however there is no signature matching that description", modId, asked, source.getFileName());
         }
         return new legacyconnector.v1_12_2.net.minecraftforge.fml.common.event.FMLFingerprintViolationEvent(directory, source.toFile(), com.google.common.collect.ImmutableSet.copyOf(found),
-                asked.isEmpty() ? null : asked);
+                asked);
     }
 }

@@ -149,6 +149,31 @@ class CoremodMethodEndsTest {
         assertEquals("false [body]", ran.get("flag"), "no other method is touched");
     }
 
+    /** A coremod's code in front of the sound library's {@code checkPitch()}: it runs once the engine has started a sound, with the sound's OpenAL source. */
+    @Test
+    void codeInsideAMethodOfTheSoundLibrary(@TempDir Path dir) throws Exception {
+        String sound = "legacyconnector/v1_12_2/paulscode/sound/libraries/SourceLWJGLOpenAL", channel = sound.replace("Source", "Channel");
+        ClassNode after = read(sound);
+        for (MethodNode m : after.methods) {
+            if (!m.name.equals("play")) continue;
+            for (AbstractInsnNode i : m.instructions.toArray()) {
+                if (!(i instanceof org.objectweb.asm.tree.MethodInsnNode call) || !call.name.equals("checkPitch")) continue;
+                MethodNode code = new MethodNode();
+                code.visitVarInsn(Opcodes.ALOAD, 0);
+                code.visitFieldInsn(Opcodes.GETFIELD, sound, "channelOpenAL", "L" + channel + ";");
+                code.visitFieldInsn(Opcodes.GETFIELD, channel, "ALSource", "Ljava/nio/IntBuffer;");
+                code.visitInsn(Opcodes.ICONST_0);
+                code.visitMethodInsn(Opcodes.INVOKEVIRTUAL, "java/nio/IntBuffer", "get", "(I)I", false);
+                hook(code, "enter", "(I)V");
+                m.instructions.insertBefore(i, code.instructions);
+            }
+            m.maxStack += 2;
+        }
+        assertNull(mixin(read(sound), after), "neither its start nor its returns");
+        ClassNode inside = CoremodInPlaceSwaps.changedInside(read(sound), after, PACKAGE, m -> true, m -> m, null, "test");
+        assertEquals(Map.of("asked", "null []", "started", "null [enter 42]"), run(dir, "sound", inside));
+    }
+
     @Test
     void anotherChangeIsLeftAlone() throws Exception {
         assertReason("changed inside", "flag", m -> {
@@ -196,6 +221,10 @@ class CoremodMethodEndsTest {
     }
 
     private static Map<String, String> run(Path dir, ClassNode... mixins) throws Exception {
+        return run(dir, null, mixins);
+    }
+
+    private static Map<String, String> run(Path dir, String what, ClassNode... mixins) throws Exception {
         Path root = dir.resolve("root"), log = dir.resolve("log.txt"), argFile = dir.resolve("args");
         StringBuilder names = new StringBuilder();
         for (ClassNode mixin : mixins) {
@@ -215,7 +244,9 @@ class CoremodMethodEndsTest {
         // the class path is longer than a Windows command line takes
         String cp = (root + File.pathSeparator + System.getProperty("java.class.path")).replace('\\', '/');
         Files.writeString(argFile, "-Xmx512m\n-Dmixin.service=" + FixtureMixinService.class.getName() + "\n-cp\n\"" + cp + "\"\n");
-        Process p = new ProcessBuilder(Path.of(System.getProperty("java.home"), "bin", "java").toString(), "@" + argFile, MethodEndsRun.class.getName(), "ends.json")
+        var command = new ArrayList<>(List.of(Path.of(System.getProperty("java.home"), "bin", "java").toString(), "@" + argFile, MethodEndsRun.class.getName(), "ends.json"));
+        if (what != null) command.add(what);
+        Process p = new ProcessBuilder(command)
                 .redirectErrorStream(true).redirectOutput(log.toFile()).start();
         if (!p.waitFor(180, TimeUnit.SECONDS)) {
             p.destroyForcibly();

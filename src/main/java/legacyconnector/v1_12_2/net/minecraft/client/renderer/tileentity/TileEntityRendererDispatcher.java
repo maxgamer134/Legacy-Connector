@@ -122,6 +122,7 @@ public class TileEntityRendererDispatcher {
     public void render(TileEntity tileEntityIn, double x, double y, double z, float partialTicks, int destroyStage, float alpha) {
         TileEntitySpecialRenderer renderer = getRenderer(tileEntityIn);
         if (renderer == null) return;
+        var before = org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.mark();
         try {
             // 1.12.2 asked the tile, while the batch was open; a renderer that is fast itself opened a batch of its own otherwise
             if (drawingBatch && tileEntityIn.hasFastRenderer() || renderer.hasFastRenderer()) {
@@ -144,6 +145,7 @@ public class TileEntityRendererDispatcher {
                 renderer.render(tileEntityIn, x, y, z, partialTicks, destroyStage, alpha);
             }
         } catch (RuntimeException | LinkageError e) {
+            org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.back(before);
             org.kylebeep.legacyconnector.v1_12_2.client.RenderErrors1122.report("rendering tile entity " + tileEntityIn.getClass().getName(), e);
         }
     }

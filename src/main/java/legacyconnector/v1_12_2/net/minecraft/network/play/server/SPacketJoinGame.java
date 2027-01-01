@@ -81,5 +81,6 @@ public class SPacketJoinGame implements Packet<INetHandlerPlayClient> {
 
     @Override
     public void processPacket(INetHandlerPlayClient handler) {
+        handler.handleJoinGame(this);
     }
 }

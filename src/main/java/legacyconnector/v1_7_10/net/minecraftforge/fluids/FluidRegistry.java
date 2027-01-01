@@ -18,8 +18,19 @@ public abstract class FluidRegistry {
     /** Forge's name to fluid table (kept with every registration; mods read it to look fluids up in both directions). */
     public static final com.google.common.collect.BiMap<String, Fluid> masterFluidReference = com.google.common.collect.HashBiMap.create();
 
-    public static final Fluid WATER = new Fluid("water").setUnlocalizedName("water");
-    public static final Fluid LAVA = new Fluid("lava").setUnlocalizedName("lava").setLuminosity(15).setDensity(3000).setViscosity(6000).setTemperature(1300);
+    // Forge named the two after their blocks ("fluid.tile.water") and showed the blocks' names
+    public static final Fluid WATER = new Fluid("water") {
+        @Override
+        public String getLocalizedName() {
+            return legacyconnector.v1_7_10.net.minecraft.util.StatCollector.translateToLocal("tile.water.name");
+        }
+    }.setUnlocalizedName("tile.water");
+    public static final Fluid LAVA = new Fluid("lava") {
+        @Override
+        public String getLocalizedName() {
+            return legacyconnector.v1_7_10.net.minecraft.util.StatCollector.translateToLocal("tile.lava.name");
+        }
+    }.setUnlocalizedName("tile.lava").setLuminosity(15).setDensity(3000).setViscosity(6000).setTemperature(1300);
     /** The render id of fluid blocks (Forge assigned it at client start; the handler is {@link RenderBlockFluid}). */
     public static int renderIdFluid = legacyconnector.v1_7_10.cpw.mods.fml.client.registry.RenderingRegistry.getNextAvailableRenderId();
 

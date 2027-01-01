@@ -349,12 +349,14 @@ public final class GlAttributes1165 {
 
         @Override
         public int[] viewport() {
-            return new int[] {GlStateManager.Viewport.x(), GlStateManager.Viewport.y(), GlStateManager.Viewport.width(), GlStateManager.Viewport.height()};
+            int[] box = new int[4]; // as GL has it: the game does not know of a size a mod set itself
+            org.lwjgl.opengl.GL11C.glGetIntegerv(org.lwjgl.opengl.GL11C.GL_VIEWPORT, box);
+            return box;
         }
 
         @Override
         public void viewport(int[] b) {
-            GlStateManager._viewport(b[0], b[1], b[2], b[3]);
+            org.kylebeep.legacyconnector.core.client.DrawTargets.glViewport(b[0], b[1], b[2], b[3]);
         }
 
         @Override

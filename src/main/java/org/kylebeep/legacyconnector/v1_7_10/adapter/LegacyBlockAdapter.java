@@ -67,6 +67,17 @@ public interface LegacyBlockAdapter extends LegacyBlockHostBase, net.minecraft.w
         return core != null && core.mcc$waterMaterial();
     }
 
+    /** Whether the state is a 1.7.10 mod's block of a liquid material. */
+    static boolean liquid(BlockState state) {
+        return state.getBlock() instanceof LegacyBlockAdapter a && a.legacy() instanceof Block block && block.getMaterial().isLiquid();
+    }
+
+    @Override
+    default boolean mcc$lavaMaterial(BlockState state) {
+        LegacyBlockCore core = mcc$core();
+        return core != null && core.mcc$lavaMaterial();
+    }
+
     /** The host of a legacy block: a rail for a mod's track, an entity block when the legacy block has tile entities. */
     static LegacyBlockAdapter create(Block legacy) {
         return LegacyBlockCore.create(legacy);
@@ -102,11 +113,6 @@ public interface LegacyBlockAdapter extends LegacyBlockHostBase, net.minecraft.w
     /** A render id outside the vanilla ones (above 41 or negative) with no handler behind it: the block is invisible. */
     static boolean drawnByNobody(int type) {
         return LegacyBlockCore.drawnByNobody(type);
-    }
-
-    /** See {@link LegacyBlockCore#mcc$addedNow}. */
-    static void mcc$addedNow(Level level, BlockPos pos) {
-        LegacyBlockCore.mcc$addedNow(level, pos);
     }
 
     /**
@@ -145,6 +151,13 @@ public interface LegacyBlockAdapter extends LegacyBlockHostBase, net.minecraft.w
     default boolean mcc$holdsVine() {
         LegacyBlockCore core = mcc$core();
         return core != null && core.holdsVine();
+    }
+
+    @Override
+    default Boolean mcc$holds(Asker asker, net.minecraft.world.level.block.Block who, net.minecraft.world.level.block.state.BlockState state,
+            net.minecraft.world.level.BlockGetter getter, BlockPos pos, net.minecraft.core.Direction face) {
+        LegacyBlockCore core = mcc$core();
+        return core == null ? null : core.mcc$holds(asker, getter, pos, face);
     }
 
     @Override

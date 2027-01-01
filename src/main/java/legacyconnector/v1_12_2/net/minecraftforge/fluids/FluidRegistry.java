@@ -19,19 +19,31 @@ public abstract class FluidRegistry {
     // Keep the snapshot stable for callers while avoiding a full copy for every membership check.
     private static java.util.Set<Fluid> bucketSnapshot = java.util.Set.of();
 
-    public static final Fluid WATER = new Fluid("water", new ResourceLocation("blocks/water_still"), new ResourceLocation("blocks/water_flow")) {
+    // Forge named the two after their blocks ("fluid.tile.water") and showed the blocks' names
+    public static final Fluid WATER = new Fluid("water", new ResourceLocation("blocks/water_still"), new ResourceLocation("blocks/water_flow"),
+            new ResourceLocation("blocks/water_overlay")) {
+        @Override
+        public String getLocalizedName(FluidStack stack) {
+            return legacyconnector.v1_12_2.net.minecraft.util.text.translation.I18n.translateToLocal("tile.water.name");
+        }
+
         @Override
         protected legacyconnector.v1_12_2.net.minecraft.block.Block vanillaBlock() {
             return legacyconnector.v1_12_2.net.minecraft.init.Blocks.WATER;
         }
-    };
+    }.setUnlocalizedName("tile.water");
     public static final Fluid LAVA = new Fluid("lava", new ResourceLocation("blocks/lava_still"), new ResourceLocation("blocks/lava_flow")) {
+        @Override
+        public String getLocalizedName(FluidStack stack) {
+            return legacyconnector.v1_12_2.net.minecraft.util.text.translation.I18n.translateToLocal("tile.lava.name");
+        }
+
         @Override
         protected legacyconnector.v1_12_2.net.minecraft.block.Block vanillaBlock() {
             return legacyconnector.v1_12_2.net.minecraft.init.Blocks.LAVA;
         }
     }
-            .setLuminosity(15).setDensity(3000).setViscosity(6000).setTemperature(1300);
+            .setUnlocalizedName("tile.lava").setLuminosity(15).setDensity(3000).setViscosity(6000).setTemperature(1300);
 
     static {
         registerFluid(WATER);

@@ -20,8 +20,8 @@ import org.objectweb.asm.tree.MethodNode;
 
 /**
  * The part of a mixin on a legacy API class that only adds something: the mod's own interfaces and the methods and fields behind them. The
- * changes such a mixin makes to the game's code are not applied when the API class has other code (1.7.10: never; 1.12.2: when a member the
- * mixin needs is absent), but the mod's code casts every object of the class to the interface, so without that part each cast throws a
+ * changes such a mixin makes to the game's code are not applied when the API class has other code (1.7.10: all but those {@link MixinsInPlace1710}
+ * picks; 1.12.2: when a member the mixin needs is absent), but the mod's code casts every object of the class to the interface, so without that part each cast throws a
  * ClassCastException. {@link #reduce} takes the {@code @Overwrite}s and injectors out of the mixin class and leaves the interfaces whose every
  * method the rest of the mixin, or the API class itself, implements. A method the API class declares is never replaced. The mixin's overrides of
  * methods the API class only inherits, which run the inherited code too, add something as well and stay (the timers behind an interface's getters).
@@ -65,6 +65,11 @@ final class MixinInterfaceParts {
 
     /** Reduces the (translated) mixin class in place; false, with the class unchanged, when it adds no interface that can be kept. */
     static boolean reduce(ClassNode mixin, Hierarchy hierarchy) {
+        return reduce(mixin, hierarchy, Set.of());
+    }
+
+    /** As above; of {@code changes}, methods of the mixin that change the class, those stay whose code finds all it uses. */
+    static boolean reduce(ClassNode mixin, Hierarchy hierarchy, Set<MethodNode> changes) {
         return reduce(mixin, new Classes() {
             @Override
             public ClassInfo target(String name) {
@@ -80,11 +85,15 @@ final class MixinInterfaceParts {
             public boolean hasField(ClassInfo target, String name, String desc) {
                 return target.hasFieldNamed(name);
             }
-        });
+        }, changes);
     }
 
     static boolean reduce(ClassNode mixin, Classes hierarchy) {
-        if ((mixin.access & Opcodes.ACC_INTERFACE) != 0 || mixin.interfaces.isEmpty() || has(mixin.visibleAnnotations, mixin.invisibleAnnotations, IMPLEMENTS)) return false;
+        return reduce(mixin, hierarchy, Set.of());
+    }
+
+    private static boolean reduce(ClassNode mixin, Classes hierarchy, Set<MethodNode> changes) {
+        if ((mixin.access & Opcodes.ACC_INTERFACE) != 0 || mixin.interfaces.isEmpty() && changes.isEmpty() || has(mixin.visibleAnnotations, mixin.invisibleAnnotations, IMPLEMENTS)) return false;
         List<ClassInfo> targets = new ArrayList<>();
         for (String t : targets(mixin)) {
             ClassInfo info = hierarchy.target(t);
@@ -93,10 +102,10 @@ final class MixinInterfaceParts {
         }
         if (targets.isEmpty()) return false;
         MixinInterfaceParts parts = new MixinInterfaceParts(mixin, hierarchy, targets);
-        return parts.superFits() && parts.run();
+        return parts.superFits() && parts.run(changes);
     }
 
-    private boolean run() {
+    private boolean run(Set<MethodNode> changes) {
         // the field initialisers are merged whatever else is kept
         for (MethodNode m : mixin.methods) if (m.name.startsWith("<") && !fits(m)) return false;
         List<String> interfaces = new ArrayList<>();
@@ -112,7 +121,10 @@ final class MixinInterfaceParts {
                 onTarget = onTargetBefore;
             }
         }
-        if (interfaces.isEmpty()) return false;
+        adding = null;
+        boolean changing = false;
+        for (MethodNode m : changes) changing |= keepIfFits(m);
+        if (interfaces.isEmpty() && !changing) return false;
         for (MethodNode m : mixin.methods) if (extendsInherited(m)) keepIfFits(m);
         mixin.interfaces = interfaces;
         mixin.methods.removeIf(m -> !m.name.startsWith("<") && !kept.contains(m.name + m.desc));
@@ -165,13 +177,15 @@ final class MixinInterfaceParts {
         return true;
     }
 
-    private void keepIfFits(MethodNode m) {
+    /** Keeps the method and what it uses, or, where something is missing, nothing of it. */
+    private boolean keepIfFits(MethodNode m) {
         Set<String> keptBefore = new LinkedHashSet<>(kept);
         Map<org.objectweb.asm.tree.AbstractInsnNode, String> onTargetBefore = new java.util.LinkedHashMap<>(onTarget);
         adding = null;
-        if (keep(m)) return;
+        if (keep(m)) return true;
         kept = keptBefore;
         onTarget = onTargetBefore;
+        return false;
     }
 
     private boolean keep(MethodNode m) {
@@ -286,7 +300,7 @@ final class MixinInterfaceParts {
         return true;
     }
 
-    private static List<String> targets(ClassNode mixin) {
+    static List<String> targets(ClassNode mixin) {
         List<String> out = new ArrayList<>();
         for (List<AnnotationNode> list : lists(mixin.visibleAnnotations, mixin.invisibleAnnotations)) {
             for (AnnotationNode a : list) {

@@ -1,14 +1,10 @@
 package org.kylebeep.legacyconnector.loader;
 
-import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
-import com.google.gson.stream.JsonReader;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
-import java.io.StringReader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -640,8 +636,6 @@ public final class LegacyJarInspector {
         }
     }
 
-    private static final java.util.regex.Pattern TOML_STRING = java.util.regex.Pattern.compile("^\\s*([A-Za-z]+)\\s*=\\s*(?:\"([^\"]*)\"|'([^']*)')");
-
     /**
      * A Forge 1.20.1 jar: {@code mods.toml} with {@code modLoader} {@code javafml}, {@code lowcodefml}, {@code kotlinforforge} or {@code kotori_scala} (the
      * Kotlin and Scala language providers have NeoForge 1.21.1 builds that keep these loader names; {@code scorge}, the Scala loader of Forge 1.16, is hosted by
@@ -676,9 +670,9 @@ public final class LegacyJarInspector {
         try (InputStream in = zip.getInputStream(zip.getEntry("META-INF/neoforge.mods.toml"))) {
             neo = new String(in.readAllBytes(), StandardCharsets.UTF_8).replaceAll("(?s)'''.*?'''|\"\"\".*?\"\"\"", "\"\"");
         }
-        var loader = java.util.regex.Pattern.compile("(?m)^\\s*loaderVersion\\s*=\\s*[\"']([^\"']*)[\"']").matcher(neo);
+        String loader = ModsToml.value(neo, "loaderVersion");
         String mc = dependencyRange(neo, "minecraft");
-        return (loader.find() && loader.group(1).contains("${")) || (mc != null && mc.contains("${"));
+        return (loader != null && loader.contains("${")) || (mc != null && mc.contains("${"));
     }
 
     /** Whether a class of the jar (outside META-INF) carries NeoForge's {@code @Mod} entry annotation. */
@@ -809,28 +803,17 @@ public final class LegacyJarInspector {
         }
         // multi-line strings (descriptions) can contain anything, including lines that look like tables or keys
         text = text.replaceAll("(?s)'''.*?'''|\"\"\".*?\"\"\"", "\"\"");
+        text = ModsToml.expandInlineTables(text);
         String loader = null;
-        String table = "";
         List<LegacyModDecl> mods = new ArrayList<>();
-        LegacyModDecl current = null;
-        for (String raw : text.split("\\R")) {
-            String line = raw.strip();
-            if (line.startsWith("#") || line.isEmpty()) continue;
-            if (line.startsWith("[")) {
-                table = line;
-                current = null;
-                if (line.startsWith("[[mods]]")) {
-                    current = new LegacyModDecl();
-                    mods.add(current);
-                }
-                continue;
-            }
-            var m = TOML_STRING.matcher(line);
-            if (!m.find()) continue;
-            String key = m.group(1), value = m.group(2) != null ? m.group(2) : m.group(3);
-            if (table.isEmpty() && key.equals("modLoader")) loader = value;
-            if (current != null) {
-                switch (key) {
+        for (ModsToml.Table t : ModsToml.parse(text)) {
+            if (t.name().isEmpty()) loader = t.values().get("modLoader");
+            if (!t.array() || !t.name().equals("mods")) continue;
+            LegacyModDecl current = new LegacyModDecl();
+            mods.add(current);
+            for (var entry : t.values().entrySet()) {
+                String value = entry.getValue();
+                switch (entry.getKey()) {
                     case "modId" -> current.legacyId = value;
                     case "displayName" -> current.name = value;
                     case "version" -> current.version = value;
@@ -841,19 +824,6 @@ public final class LegacyJarInspector {
                     case "authors" -> current.authors.add(value);
                     default -> { }
                 }
-            }
-        }
-        if (mods.isEmpty()) {
-            // inline form: mods = [ { modId = "x", version = "1", displayName = "X" } ]
-            var inline = java.util.regex.Pattern.compile("\\{[^{}]*?modId\\s*=\\s*[\"']([^\"']+)[\"']([^{}]*)\\}").matcher(text);
-            while (inline.find()) {
-                LegacyModDecl d = new LegacyModDecl();
-                d.legacyId = inline.group(1);
-                var v = java.util.regex.Pattern.compile("version\\s*=\\s*[\"']([^\"']*)[\"']").matcher(inline.group(0));
-                if (v.find()) d.version = v.group(1);
-                var n = java.util.regex.Pattern.compile("displayName\\s*=\\s*[\"']([^\"']*)[\"']").matcher(inline.group(0));
-                if (n.find()) d.name = n.group(1);
-                mods.add(d);
             }
         }
         // Forge 1.20.1 dependency tables are separate TOML tables; preserve them for NeoForge mod dependency validation and ordering.
@@ -965,35 +935,16 @@ public final class LegacyJarInspector {
      */
     private static void readForge1201Dependencies(String text, List<LegacyModDecl> mods) {
         if (mods.isEmpty()) return;
-        java.util.regex.Pattern table = java.util.regex.Pattern.compile(
-                "(?ms)^\\s*\\[\\[dependencies\\.([^\\]]+)\\]\\]\\s*(.*?)(?=^\\s*\\[|\\z)");
-        java.util.regex.Pattern mandatoryPattern = java.util.regex.Pattern.compile(
-                "(?i)^\\s*mandatory\\s*=\\s*(true|false)\\s*(?:#.*)?$");
         Map<String, LegacyModDecl> byId = new HashMap<>();
         for (LegacyModDecl mod : mods) byId.put(mod.legacyId, mod);
-        var blocks = table.matcher(text);
-        while (blocks.find()) {
-            String owner = blocks.group(1).trim();
-            String modId = null;
-            String ordering = "NONE";
-            String versionRange = null;
-            boolean mandatory = false;
-            for (String raw : blocks.group(2).split("\\R")) {
-                var string = TOML_STRING.matcher(raw);
-                if (string.find()) {
-                    String key = string.group(1);
-                    String value = string.group(2) != null ? string.group(2) : string.group(3);
-                    switch (key) {
-                        case "modId" -> modId = value;
-                        case "ordering" -> ordering = value;
-                        case "versionRange" -> versionRange = value;
-                        default -> { }
-                    }
-                } else {
-                    var bool = mandatoryPattern.matcher(raw);
-                    if (bool.find()) mandatory = Boolean.parseBoolean(bool.group(1));
-                }
-            }
+        for (ModsToml.Table t : ModsToml.parse(text)) {
+            String owner = ModsToml.dependencyOwner(t);
+            if (owner == null) continue;
+            String modId = t.values().get("modId");
+            String ordering = t.values().getOrDefault("ordering", "NONE");
+            String versionRange = t.values().get("versionRange");
+            boolean mandatory = "true".equalsIgnoreCase(t.values().get("mandatory"));
+            String side = t.values().getOrDefault("side", "BOTH");
             if (modId == null || modId.isBlank()) continue;
             LegacyModDecl declaration = byId.get(owner);
             if (declaration == null && mods.size() == 1) declaration = mods.get(0);
@@ -1003,7 +954,13 @@ public final class LegacyJarInspector {
                 case "BEFORE" -> "before";
                 default -> "none";
             };
-            String dependency = (mandatory ? "required-" : "") + order + ":" + modId;
+            // the side it is asked for on, in the word 1.12.2's dependency strings have for it
+            String where = switch (side.trim().toUpperCase(java.util.Locale.ROOT)) {
+                case "CLIENT" -> "-client";
+                case "SERVER" -> "-server";
+                default -> "";
+            };
+            String dependency = (mandatory ? "required-" : "") + order + where + ":" + modId;
             if (versionRange != null && !versionRange.isBlank() && !versionRange.equals("*")) dependency += "@" + versionRange;
             declaration.dependencies = declaration.dependencies == null || declaration.dependencies.isBlank()
                     ? dependency : declaration.dependencies + ";" + dependency;
@@ -1066,13 +1023,9 @@ public final class LegacyJarInspector {
 
     /** The version range a {@code [[dependencies.X]]} table gives for {@code modId}, or null. */
     static String dependencyRange(String text, String modId) {
-        var sections = java.util.regex.Pattern.compile("(?ms)^\\s*\\[\\[([^]]+)]]\\s*(.*?)(?=^\\s*\\[|\\z)").matcher(text);
-        while (sections.find()) {
-            if (!sections.group(1).startsWith("dependencies.")) continue;
-            String block = sections.group(2);
-            if (!java.util.regex.Pattern.compile("(?m)^\\s*modId\\s*=\\s*[\"']" + java.util.regex.Pattern.quote(modId) + "[\"']\\h*(?:#.*)?$").matcher(block).find()) continue;
-            var r = java.util.regex.Pattern.compile("(?m)^\\s*versionRange\\s*=\\s*[\"']([^\"']*)[\"']\\h*(?:#.*)?$").matcher(block);
-            return r.find() ? r.group(1) : "";
+        for (ModsToml.Table t : ModsToml.parse(text)) {
+            if (ModsToml.dependencyOwner(t) == null || !modId.equals(t.values().get("modId"))) continue;
+            return t.values().getOrDefault("versionRange", "");
         }
         return null;
     }
@@ -1081,8 +1034,7 @@ public final class LegacyJarInspector {
     private static int forgeMajor(String text) {
         int forge = lowerBoundMajor(dependencyRange(text, "forge"));
         if (forge >= 0) return forge;
-        var l = java.util.regex.Pattern.compile("(?m)^\\s*loaderVersion\\s*=\\s*[\"']([^\"']*)[\"']").matcher(text);
-        return l.find() ? lowerBoundMajor(l.group(1)) : -1;
+        return lowerBoundMajor(ModsToml.value(text, "loaderVersion"));
     }
 
     private static int lowerBoundMajor(String range) {
@@ -1107,11 +1059,7 @@ public final class LegacyJarInspector {
         }
         // 1.20.0 alone ([1.20], [1.20,1.20.1)) is taken too: the same data pack format and, but for a handful of members, the same API
         if (mc != null) return rangeContains(mc, new int[] {1, 20, 1}) || rangeContains(mc, new int[] {1, 20}) ? "mods.toml depends on minecraft " + mc : null;
-        int forge = lowerBoundMajor(dependencyRange(text, "forge"));
-        if (forge < 0) {
-            var l = java.util.regex.Pattern.compile("(?m)^\\s*loaderVersion\\s*=\\s*[\"']([^\"']*)[\"']").matcher(text);
-            forge = l.find() ? lowerBoundMajor(l.group(1)) : -1;
-        }
+        int forge = forgeMajor(text);
         if (forge == 46 || forge == 47) return "mods.toml needs Forge " + forge + " (Minecraft 1.20.1)";
         if (forge >= 48) return null;
         boolean hasCode = false;
@@ -1566,21 +1514,22 @@ public final class LegacyJarInspector {
         return null;
     }
 
-    private static final java.util.regex.Pattern DECOY_MC_RANGE = java.util.regex.Pattern.compile(
-            "modId\\s*=\\s*[\"']minecraft[\"'][^\\[]*?versionRange\\s*=\\s*[\"']\\[1\\.([0-9]|1[0-2])(\\.[0-9]+)?\\][\"']", java.util.regex.Pattern.DOTALL);
+    private static final java.util.regex.Pattern DECOY_MC_RANGE = java.util.regex.Pattern.compile("\\[1\\.([0-9]|1[0-2])(\\.[0-9]+)?\\]");
 
     /** A mods.toml that only exists to stop modern loaders: it pins {@code minecraft} to one pre-1.13 version and the jar also carries an {@code mcmod.info}. */
     static boolean decoyModsToml(ZipFile zip) throws IOException {
         ZipEntry toml = zip.getEntry("META-INF/mods.toml");
         if (toml == null || zip.getEntry("mcmod.info") == null || zip.getEntry("META-INF/neoforge.mods.toml") != null || zip.getEntry("fabric.mod.json") != null) return false;
         try (InputStream in = zip.getInputStream(toml)) {
-            return DECOY_MC_RANGE.matcher(new String(in.readAllBytes(), StandardCharsets.UTF_8)).find();
+            String range = dependencyRange(new String(in.readAllBytes(), StandardCharsets.UTF_8), "minecraft");
+            return range != null && DECOY_MC_RANGE.matcher(range.strip()).matches();
         }
     }
 
     /** The lower bound of {@code loaderVersion} in a mods.toml ("[28,)" is 28), or -1. Forge 1.20.1 is loader 47. */
     static int loaderLowerBound(String toml) {
-        var m = java.util.regex.Pattern.compile("(?m)^\\s*loaderVersion\\s*=\\s*[\"']\\s*[\\[(]\\s*(\\d+)").matcher(toml);
+        String range = ModsToml.value(toml, "loaderVersion");
+        var m = java.util.regex.Pattern.compile("^\\s*[\\[(]\\s*(\\d+)").matcher(range == null ? "" : range);
         return m.find() ? Integer.parseInt(m.group(1)) : -1;
     }
 
@@ -1654,23 +1603,19 @@ public final class LegacyJarInspector {
         int loader = loaderLowerBound(text);
         if (loader < 0 || loader >= 47) return false;
         String tomlId = null;
-        var idPattern = java.util.regex.Pattern.compile("(?m)^\\s*modId\\s*=\\s*[\"']([^\"']+)[\"']");
         int minecraftDeps = 0;
         boolean otherOwner = false, removedApi = false;
-        for (String block : text.split("(?m)^\\s*\\[\\[")) {
-            if (block.startsWith("mods]]")) {
-                var id = idPattern.matcher(block);
-                if (!id.find() || tomlId != null) return false; // no id, or several mods: not one 1.12 mod's leftover
-                tomlId = id.group(1);
-            } else if (block.startsWith("dependencies.")) {
-                int end = block.indexOf("]]");
-                if (end < 0) return false;
-                var id = idPattern.matcher(block);
-                if (!id.find() || !"minecraft".equals(id.group(1))) continue;
+        for (ModsToml.Table t : ModsToml.parse(text)) {
+            String id = t.values().get("modId"), owner = ModsToml.dependencyOwner(t);
+            if (t.array() && t.name().equals("mods")) {
+                if (id == null || tomlId != null) return false; // no id, or several mods: not one 1.12 mod's leftover
+                tomlId = id;
+            } else if (owner != null) {
+                if (!"minecraft".equals(id)) continue;
                 // there must be one minecraft dependency, of the one mod; under another id (a renamed mod whose template was not: "geckolib" beside the mod
                 // "geckolib3" of the 1.12.2 build) only with code that no Forge from 1.13 on can run
                 if (++minecraftDeps > 1 || tomlId == null) return false;
-                otherOwner = !tomlId.equals(block.substring("dependencies.".length(), end));
+                otherOwner = !tomlId.equals(owner);
             }
         }
         if (tomlId == null) return false;
@@ -1745,22 +1690,17 @@ public final class LegacyJarInspector {
         String tomlId = null;
         String minecraftRange = null;
         String dependencyOwner = null;
-        var idPattern = java.util.regex.Pattern.compile("(?m)^\\s*modId\\s*=\\s*[\"']([^\"']+)[\"']");
-        for (String block : metadata.split("(?m)^\\s*\\[\\[")) {
-            if (block.startsWith("mods]]")) {
-                var id = idPattern.matcher(block);
-                if (!id.find() || tomlId != null) return false; // ambiguous multi-mod metadata
-                tomlId = id.group(1);
-            } else if (block.startsWith("dependencies.")) {
-                var end = block.indexOf("]]");
-                if (end < 0) return false;
-                var id = idPattern.matcher(block);
-                if (!id.find() || !"minecraft".equals(id.group(1))) continue;
+        for (ModsToml.Table t : ModsToml.parse(metadata)) {
+            String id = t.values().get("modId"), owner = ModsToml.dependencyOwner(t);
+            if (t.array() && t.name().equals("mods")) {
+                if (id == null || tomlId != null) return false; // ambiguous multi-mod metadata
+                tomlId = id;
+            } else if (owner != null) {
+                if (!"minecraft".equals(id)) continue;
                 if (minecraftRange != null) return false;
-                var version = java.util.regex.Pattern.compile("(?m)^\\s*versionRange\\s*=\\s*[\"']([^\"']*)[\"']").matcher(block);
-                if (!version.find()) return false;
-                minecraftRange = version.group(1);
-                dependencyOwner = block.substring("dependencies.".length(), end);
+                minecraftRange = t.values().get("versionRange");
+                if (minecraftRange == null) return false;
+                dependencyOwner = owner;
             }
         }
         // Old jars sometimes ship an early template with no Minecraft dependency at all.
@@ -1869,6 +1809,15 @@ public final class LegacyJarInspector {
         }
     }
 
+    /** As FML read it: 0 when it is missing or no number. */
+    static int tweakOrder(String value) {
+        try {
+            return value == null ? 0 : Integer.parseInt(value);
+        } catch (NumberFormatException e) {
+            return 0;
+        }
+    }
+
     private static void readManifest(ZipFile zip, LegacyJar jar) throws IOException {
         ZipEntry entry = zip.getEntry(JarFile.MANIFEST_NAME);
         if (entry == null) return;
@@ -1877,6 +1826,7 @@ public final class LegacyJarInspector {
             jar.coreModClass = attrs.getValue("FMLCorePlugin");
             jar.coreModContainsMod = "true".equalsIgnoreCase(attrs.getValue("FMLCorePluginContainsFMLMod"));
             jar.tweakClass = attrs.getValue("TweakClass");
+            jar.tweakOrder = tweakOrder(attrs.getValue("TweakOrder"));
             jar.mixinConfigs = attrs.getValue("MixinConfigs");
             jar.accessTransformer = attrs.getValue("FMLAT");
         } catch (IOException | RuntimeException e) {
@@ -1891,18 +1841,7 @@ public final class LegacyJarInspector {
         if (entry == null) return out;
         try (InputStream in = zip.getInputStream(entry)) {
             String text = OldText.decode(in.readAllBytes());
-            JsonReader reader = new JsonReader(new StringReader(text));
-            reader.setLenient(true); // plenty of legacy files have trailing commas or comments
-            JsonElement root = JsonParser.parseReader(reader);
-            JsonArray list = root.isJsonArray() ? root.getAsJsonArray()
-                    : root.getAsJsonObject().getAsJsonArray("modList");
-            if (list == null && root.isJsonObject()) list = root.getAsJsonObject().getAsJsonArray("modlist"); // TreeCapitator, ...
-            if (list == null) return out;
-            for (JsonElement e : list) {
-                if (e.isJsonObject() && e.getAsJsonObject().has("modid")) {
-                    out.put(e.getAsJsonObject().get("modid").getAsString(), e.getAsJsonObject());
-                }
-            }
+            for (JsonObject mod : LenientJson.modInfos(text)) out.put(mod.get("modid").getAsString(), mod);
         } catch (Exception e) {
             jar.notes.add("Could not parse mcmod.info: " + e.getMessage());
         }

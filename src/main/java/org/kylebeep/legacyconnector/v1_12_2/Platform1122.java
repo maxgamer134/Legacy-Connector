@@ -188,6 +188,7 @@ public final class Platform1122 implements LegacyPlatform {
         LegacyModContainer1122 container = (LegacyModContainer1122) mod.platformData;
         // the active container is set before the mod class loads: static initializers ask FML which mod they belong to
         LegacyModContainer1122.setActive(container);
+        container.constructed();
         org.kylebeep.legacyconnector.compat.Compat1122.beforeConstruct(mod.legacyId);
         legacyconnector.v1_12_2.net.minecraftforge.fml.common.event.FMLFingerprintViolationEvent violation;
         try {
@@ -240,7 +241,7 @@ public final class Platform1122 implements LegacyPlatform {
             listens |= m.getParameterTypes()[0].isAssignableFrom(legacyconnector.v1_12_2.net.minecraftforge.fml.common.event.FMLFingerprintViolationEvent.class);
         }
         if (!listens && annotation.certificateFingerprint().isEmpty()) return null;
-        var event = Fingerprints1122.violation(mod.legacyId, annotation.certificateFingerprint(), mod.installedFile(), mod.mainClassName);
+        var event = Fingerprints1122.violation(mod.legacyId, org.kylebeep.legacyconnector.core.ModValues.fingerprint(org.kylebeep.legacyconnector.core.ModValues.of(mod), annotation.certificateFingerprint()), mod.installedFile(), mod.mainClassName);
         return listens ? event : null;
     }
 
@@ -531,6 +532,11 @@ public final class Platform1122 implements LegacyPlatform {
         // Baubles' capabilities exist before any mod's @CapabilityInject for them is resolved (only with Curios: the Baubles bridge)
         step("the Baubles capabilities", () -> {
             if (org.kylebeep.legacyconnector.core.NativeMods.isLoaded("curios")) legacyconnector.v1_12_2.baubles.api.cap.BaublesCapabilities.mcc$init();
+        });
+        step("Baubles' place at a death", () -> {
+            if (org.kylebeep.legacyconnector.core.NativeMods.isLoaded("curios") && LegacyMods.isBridged("Baubles", "1.12.2")) {
+                org.kylebeep.legacyconnector.compat.curios.CuriosBaubles1122.beforeMods();
+            }
         });
         // Patchouli's guide book is a modern item 1.12 recipes and loot name
         step("the guide book", () -> {

@@ -48,10 +48,15 @@ public class BlockCocoa extends BlockDirectional implements IGrowable {
         world.setBlock(x, y, z, Blocks.air, 0, 2);
     }
 
+    /** 1.7.10 asked only for a free spot here; its item looks for the jungle wood. */
+    @Override
+    public boolean canPlaceBlockAt(World world, int x, int y, int z) {
+        return mcc$spotFree(world, x, y, z);
+    }
+
     /** On jungle wood only. */
     @Override
     public boolean canBlockStay(World world, int x, int y, int z) {
-        if (mcc$vanilla != null) return super.canBlockStay(world, x, y, z);
         int side = getDirection(world.getBlockMetadata(x, y, z));
         x += Direction.offsetX[side];
         z += Direction.offsetZ[side];

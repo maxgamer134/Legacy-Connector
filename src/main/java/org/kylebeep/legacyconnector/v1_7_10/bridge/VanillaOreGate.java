@@ -18,7 +18,7 @@ import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 /**
  * 1.7.10 mods turn vanilla ores off by denying Forge's {@code OreGenEvent.GenerateMinable} (CustomOreGen with
  * {@code vanillaOreGen = false}). The modern overworld's ores are placed features that never asked: before one of them is
- * placed, the event for its ore type is posted for the chunk, and a denied type is not placed. Nothing is posted unless a
+ * placed, the event for its ore type is posted once for the chunk, after those that stood before it, and a denied type is not placed. Nothing is posted unless a
  * legacy mod listens for the event.
  */
 public final class VanillaOreGate {
@@ -38,7 +38,9 @@ public final class VanillaOreGate {
                 .flatMap(r -> r.getResourceKey(f)).map(k -> k.location()).filter(id -> id.getNamespace().equals("minecraft"))
                 .map(id -> typeOf(id.getPath())));
         if (type.isEmpty()) return true;
-        try {
+        Boolean denied = org.kylebeep.legacyconnector.core.worldgen.DeniedKinds.denied(TerrainEvents1710.KINDS, level, origin.getX() >> 4, origin.getZ() >> 4, type.get());
+        if (denied != null) return !denied;
+        try { // a feature placed outside a chunk's decoration
             var world = legacyconnector.v1_7_10.net.minecraft.world.World.mcc$wrap(level);
             return TerrainGen.generateOre(world, new java.util.Random(origin.asLong()), generator(type.get()), origin.getX() & ~15, origin.getZ() & ~15, type.get());
         } catch (RuntimeException | LinkageError e) {
@@ -64,11 +66,12 @@ public final class VanillaOreGate {
         });
     }
 
-    private static OreGenEvent.GenerateMinable.EventType typeOf(String path) {
+    static OreGenEvent.GenerateMinable.EventType typeOf(String path) {
         if (!path.startsWith("ore_")) return null;
         String ore = path.substring(4);
         if (ore.startsWith("coal")) return OreGenEvent.GenerateMinable.EventType.COAL;
         if (ore.startsWith("iron")) return OreGenEvent.GenerateMinable.EventType.IRON;
+        if (ore.equals("gold_nether") || ore.equals("gold_deltas")) return null; // the old Nether had no gold and no question for it
         if (ore.startsWith("gold")) return OreGenEvent.GenerateMinable.EventType.GOLD;
         if (ore.startsWith("redstone")) return OreGenEvent.GenerateMinable.EventType.REDSTONE;
         if (ore.startsWith("diamond")) return OreGenEvent.GenerateMinable.EventType.DIAMOND;

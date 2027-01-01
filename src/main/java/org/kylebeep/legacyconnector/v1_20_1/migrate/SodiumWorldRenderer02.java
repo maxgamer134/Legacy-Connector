@@ -13,12 +13,12 @@ import net.minecraft.client.multiplayer.ClientLevel;
  * when no world renderer exists) and {@code onChunkAdded(x, z)} / {@code onChunkRemoved(x, z)} on it. Sodium 0.5 and later track the
  * client level's chunks in its {@code ChunkTracker} ({@code ChunkTrackerHolder.get(level)}), fed by flags (block data, light data); a
  * chunk 0.2 was told about has both, so it is {@code onChunkStatusAdded(x, z, ChunkStatus.FLAG_ALL)}. The tracker is looked up by name
- * (Sodium is not a build dependency): native Sodium's package first, then the old package Embeddium keeps; with neither, the calls do nothing.
+ * (Sodium is not a build dependency): native Sodium's package first, then Embeddium's; with neither, the calls do nothing.
  */
 public final class SodiumWorldRenderer02 {
     private static final String[] PACKAGES = {
         "net.caffeinemc.mods.sodium.client.render.chunk.map.",
-        "me.jellysquid.mods.sodium.client.render.chunk.map."
+        "org.embeddedt.embeddium.impl.render.chunk.map."
     };
 
     private static volatile boolean resolved;

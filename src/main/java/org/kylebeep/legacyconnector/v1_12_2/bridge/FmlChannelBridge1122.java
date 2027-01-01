@@ -159,9 +159,9 @@ public final class FmlChannelBridge1122 {
 
     private static void receive(LegacyPayload payload, IPayloadContext context) {
         boolean server = context.player() instanceof ServerPlayer;
-        Runnable deliver = () -> deliver(payload.channel(), payload.data(), server ? Side.SERVER : Side.CLIENT,
+        Runnable deliver = () -> PacketThread1122.handle(() -> deliver(payload.channel(), payload.data(), server ? Side.SERVER : Side.CLIENT,
                 server ? EntityPlayerMP.mcc$get$connection((EntityPlayerMP) EntityBridge1122.wrap(context.player())) : MessageContext.clientHandler(),
-                legacyconnector.v1_12_2.net.minecraft.network.NetworkManager.mcc$of(context.connection()));
+                legacyconnector.v1_12_2.net.minecraft.network.NetworkManager.mcc$of(context.connection())));
         // a player's packet: what its handler reads is loaded, as in 1.12
         context.enqueueWork(server ? () -> org.kylebeep.legacyconnector.core.worldgen.LegacySearches.request(context.player(), deliver) : deliver);
     }
@@ -201,6 +201,8 @@ public final class FmlChannelBridge1122 {
                     if (netHandler instanceof NetHandlerPlayServer s) send(reply, FMLOutboundHandler.OutboundTarget.PLAYER, s.player);
                     else send(reply, FMLOutboundHandler.OutboundTarget.TOSERVER, null);
                 }
+            } catch (legacyconnector.v1_12_2.net.minecraft.network.ThreadQuickExitException e) {
+                throw e; // the handler scheduled its work
             } catch (RuntimeException | LinkageError e) {
                 if (org.kylebeep.legacyconnector.core.network.PacketFailures.failed(org.kylebeep.legacyconnector.core.network.PacketFailures.Step.HANDLE, null, null, channelName, e))
                     LOG.error("Legacy event channel {} failed to handle a packet", channelName, e);
@@ -220,6 +222,8 @@ public final class FmlChannelBridge1122 {
             while (channel.readInbound() != null) {
                 // messages nobody consumed would pile up in the embedded channel
             }
+        } catch (legacyconnector.v1_12_2.net.minecraft.network.ThreadQuickExitException e) {
+            throw e;
         } catch (RuntimeException | LinkageError e) {
             if (org.kylebeep.legacyconnector.core.network.PacketFailures.failed(org.kylebeep.legacyconnector.core.network.PacketFailures.Step.HANDLE, null, null, channelName, e))
                 LOG.error("Legacy channel {} failed to handle a message", channelName, e);

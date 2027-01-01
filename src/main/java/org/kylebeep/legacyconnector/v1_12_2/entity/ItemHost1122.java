@@ -273,6 +273,12 @@ public class ItemHost1122 extends net.minecraft.world.entity.item.ItemEntity imp
     }
 
     @Override
+    public void checkBelowWorld() {
+        if (legacy == null) super.checkBelowWorld();
+        else if (org.kylebeep.legacyconnector.core.OldVoid.below(getY(), level().getMinBuildHeight())) onBelowWorld();
+    }
+
+    @Override
     protected void onBelowWorld() {
         if (legacy == null) super.onBelowWorld();
         else legacy.mcc$outOfWorld();
@@ -419,7 +425,9 @@ public class ItemHost1122 extends net.minecraft.world.entity.item.ItemEntity imp
 
     @Override
     protected net.minecraft.world.phys.AABB makeBoundingBox() {
-        return legacy instanceof EntityLeashKnot ? EntityLeashKnot.mcc$box(getX(), getY(), getZ()).mcc$modern() : super.makeBoundingBox();
+        if (legacy instanceof EntityLeashKnot) return EntityLeashKnot.mcc$box(getX(), getY(), getZ()).mcc$modern();
+        var hung = legacy instanceof legacyconnector.v1_12_2.net.minecraft.entity.EntityHanging h ? h.mcc$hungAt(getX(), getY(), getZ()) : null;
+        return hung != null ? hung.mcc$modern() : super.makeBoundingBox();
     }
 
     /** Where the game's own knot holds a lead: that one stands 0.375 up in its block, this one in the middle. */
@@ -768,7 +776,7 @@ public class ItemHost1122 extends net.minecraft.world.entity.item.ItemEntity imp
 
     @Override
     public boolean isPushedByFluid(net.neoforged.neoforge.fluids.FluidType type) {
-        return (!waterAnswered || type != net.neoforged.neoforge.common.NeoForgeMod.WATER_TYPE.value()) && super.isPushedByFluid(type);
+        return (!waterAnswered || !org.kylebeep.legacyconnector.v1_12_2.bridge.FluidBridge1122.isWaterType(type)) && super.isPushedByFluid(type);
     }
 
     @Override

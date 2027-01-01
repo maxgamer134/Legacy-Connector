@@ -545,6 +545,37 @@ public class Template {
     }
 
     /**
+     * After reading a file of today's game: the blocks as an old mod knows them, in the order 1.12.2 saved them, which says what a random number of the
+     * placement decides. Full blocks came first, then those with a tile entity, then the rest, each by z, y and x. A flower pot had a tile entity then, a bed none.
+     * The mansion's leaves were marked as never decaying, and where a marker calls allays today there was air.
+     */
+    void mcc$asSavedThen(boolean airFirst) {
+        blocks.replaceAll(info -> {
+            if (info.tileentityData == null || !"Group of Allays".equals(info.tileentityData.getString("metadata"))) return info;
+            var air = new BlockInfo(info.pos, info.blockState, null);
+            air.mcc$modern = net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();
+            return air;
+        });
+        Map<BlockInfo, Integer> group = new java.util.IdentityHashMap<>();
+        for (BlockInfo info : blocks) {
+            info.mcc$modern = org.kylebeep.legacyconnector.core.flatten.OldLeaves.lasting(info.mcc$modern);
+            info.blockState = org.kylebeep.legacyconnector.v1_12_2.bridge.StatesBridge1122.toLegacy(info.mcc$modern);
+            var today = info.mcc$modern.getBlock();
+            boolean tile = info.tileentityData != null && !(today instanceof net.minecraft.world.level.block.BedBlock)
+                    || today instanceof net.minecraft.world.level.block.FlowerPotBlock;
+            boolean first = info.mcc$modern.isAir() ? airFirst : info.blockState.isFullBlock() || info.blockState.isFullCube();
+            group.put(info, tile ? 1 : first ? 0 : 2);
+        }
+        blocks.sort(java.util.Comparator.<BlockInfo>comparingInt(group::get).thenComparingInt(b -> b.pos.getZ()).thenComparingInt(b -> b.pos.getY())
+                .thenComparingInt(b -> b.pos.getX()));
+    }
+
+    /** The blocks in the order they are placed. */
+    List<BlockInfo> mcc$blocks() {
+        return java.util.Collections.unmodifiableList(blocks);
+    }
+
+    /**
      * 1.12.2 stores a door's state in two halves of the metadata: the lower block has facing and open, the upper block hinge and powered, and
      * a template (saved from the raw block states) holds each half with the other half's properties at their defaults. A modern door has all
      * four on both halves, so the halves of every vanilla door in the template are combined: facing/open from the lower, hinge/powered from the
@@ -599,7 +630,10 @@ public class Template {
         return name.toLowerCase(java.util.Locale.ROOT);
     }
 
-    /** The palette upgraded by the modern data fixer (1.12.2 is data version 1343), or null when that fails; a name that cannot be one is air. */
+    /**
+     * The palette upgraded by the modern data fixer (1.12.2 is data version 1343), or null when that fails; a name that cannot be one is air. Null in it: the
+     * fixer knows a block only with its properties ({@code minecraft:planks} alone, which the old game read as the block's default state) and left the old name.
+     */
     private static List<net.minecraft.world.level.block.state.BlockState> modernPalette(NBTTagCompound compound, int count) {
         try {
             // the palette alone: the blocks of a big structure need no upgrade here
@@ -621,8 +655,9 @@ public class Template {
             var blocks = net.minecraft.core.registries.BuiltInRegistries.BLOCK.asLookup();
             for (int i = 0; i < list.size(); i++) {
                 var entry = list.getCompound(i);
-                boolean name = net.minecraft.resources.ResourceLocation.tryParse(entry.getString("Name")) != null;
-                out.add(name ? leaves(net.minecraft.nbt.NbtUtils.readBlockState(blocks, entry), entry) : net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+                var id = net.minecraft.resources.ResourceLocation.tryParse(entry.getString("Name"));
+                boolean name = id != null;
+                out.add(name && !net.minecraft.core.registries.BuiltInRegistries.BLOCK.containsKey(id) ? null : name ? leaves(net.minecraft.nbt.NbtUtils.readBlockState(blocks, entry), entry) : net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
             }
             return out;
         } catch (RuntimeException e) {

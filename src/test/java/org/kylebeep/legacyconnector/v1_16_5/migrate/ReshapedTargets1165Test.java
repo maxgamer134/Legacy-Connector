@@ -77,4 +77,12 @@ class ReshapedTargets1165Test {
     void theCamerasBlockIsTheOneAroundIt() {
         assertEquals(new BlockPos(-1, 64, 2), MixinTargetCompat.blockAt(new Vec3(-0.25, 64.9, 2.0)));
     }
+
+    /** NeoForge's language manager selects the language in its constructor, before the game holds it: no language yet, and no stop. */
+    @Test
+    void noLanguageWhileTheGameHasNoLanguageManager() {
+        var client = net.minecraft.client.Minecraft.getInstance();
+        org.junit.jupiter.api.Assumptions.assumeTrue(client == null || client.getLanguageManager() == null);
+        org.junit.jupiter.api.Assertions.assertNull(MixinTargets1165.languageOf("en_us"));
+    }
 }

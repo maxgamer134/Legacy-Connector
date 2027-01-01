@@ -261,7 +261,7 @@ public final class PotionBridge {
     }
 
     /** A legacy mod potion as a modern effect: ticking defers to the legacy isReady/performEffect. */
-    static final class LegacyMobEffect extends MobEffect {
+    static final class LegacyMobEffect extends MobEffect implements org.kylebeep.legacyconnector.core.EndlessEffects.OldPotion {
         private final Potion potion;
 
         /** The potion applies or removes its attribute changes itself (overrides 1.7.10's methods for them). */

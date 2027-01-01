@@ -32,7 +32,8 @@ class Fingerprints1122Test {
 
     @Test
     void aModThatAsksForNothingAndAFolderAreToldToo() throws Exception {
-        var none = Fingerprints1122.violation("example", "", SignedJars.unsigned(dir, "unsigned.jar"), "example.Main");
+        assertEquals("", Fingerprints1122.violation("example", "", SignedJars.unsigned(dir, "empty.jar"), "example.Main").getExpectedFingerprint(), "written, but empty");
+        var none = Fingerprints1122.violation("example", null, SignedJars.unsigned(dir, "unsigned.jar"), "example.Main");
         assertNull(none.getExpectedFingerprint());
         assertTrue(none.getFingerprints().isEmpty());
         assertTrue(Fingerprints1122.violation("example", "00", dir, "example.Main").isDirectory());

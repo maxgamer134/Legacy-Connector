@@ -548,6 +548,12 @@ public class StructureVillagePieces {
             return mcc$build("library", world, rand, box);
         }
 
+        /** The library's villager is a librarian. */
+        @Override
+        protected int getVillagerType(int index) {
+            return 1;
+        }
+
         public static House1 func_74898_a(Start start, List list, Random rand, int x, int y, int z, int facing, int type) {
             StructureBoundingBox plot = mcc$plot("library", start, list, x, y, z, facing);
             return plot == null ? null : new House1(start, type, rand, plot, facing);
@@ -571,6 +577,12 @@ public class StructureVillagePieces {
         @Override
         public boolean addComponentParts(World world, Random rand, StructureBoundingBox box) {
             return mcc$build("smithy", world, rand, box);
+        }
+
+        /** The smithy's villager is a smith. */
+        @Override
+        protected int getVillagerType(int index) {
+            return 3;
         }
 
         public static House2 func_74915_a(Start start, List list, Random rand, int x, int y, int z, int facing, int type) {
@@ -655,6 +667,12 @@ public class StructureVillagePieces {
         @Override
         public boolean addComponentParts(World world, Random rand, StructureBoundingBox box) {
             return mcc$build("hall", world, rand, box);
+        }
+
+        /** The first villager of the hall is a butcher, the others are farmers. */
+        @Override
+        protected int getVillagerType(int index) {
+            return index == 0 ? 4 : 0;
         }
 
         public static Hall func_74906_a(Start start, List list, Random rand, int x, int y, int z, int facing, int type) {

@@ -162,7 +162,7 @@ public class MinecraftServer implements legacyconnector.v1_12_2.net.minecraft.co
         var m = modern();
         if (m == null) {
             try {
-                runnableToSchedule.run();
+                org.kylebeep.legacyconnector.v1_12_2.bridge.PacketThread1122.scheduled(runnableToSchedule);
                 return com.google.common.util.concurrent.Futures.immediateFuture(null);
             } catch (Throwable t) {
                 return com.google.common.util.concurrent.Futures.immediateFailedFuture(t);
@@ -181,7 +181,7 @@ public class MinecraftServer implements legacyconnector.v1_12_2.net.minecraft.co
             }
         };
         var m = modern();
-        if (m == null || m.isSameThread()) task.run();
+        if (m == null || m.isSameThread()) org.kylebeep.legacyconnector.v1_12_2.bridge.PacketThread1122.scheduled(task);
         else m.execute(task);
         return f;
     }
@@ -189,7 +189,7 @@ public class MinecraftServer implements legacyconnector.v1_12_2.net.minecraft.co
     @Override
     public boolean isCallingFromMinecraftThread() {
         var m = modern();
-        return m == null || m.isSameThread();
+        return !org.kylebeep.legacyconnector.v1_12_2.bridge.PacketThread1122.handling() && (m == null || m.isSameThread());
     }
 
     // the server as a command sender (the console)
@@ -633,7 +633,7 @@ public class MinecraftServer implements legacyconnector.v1_12_2.net.minecraft.co
         public boolean offer(java.util.concurrent.FutureTask<?> task) {
             if (task == null) return false;
             var server = mcc$modern();
-            if (server == null || server.isSameThread()) task.run();
+            if (server == null || server.isSameThread()) org.kylebeep.legacyconnector.v1_12_2.bridge.PacketThread1122.scheduled(task);
             else server.execute(task);
             return true;
         }

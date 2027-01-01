@@ -17,9 +17,10 @@ public enum CapabilityManager {
     private final Map<String, List<java.lang.reflect.Member>> injections = new HashMap<>();
 
     public synchronized <T> void register(Class<T> type, Capability.IStorage<T> storage, Callable<? extends T> factory) {
-        Capability<T> cap = new Capability<>(type.getName().intern(), storage, factory);
-        providers.put(cap.getName(), cap);
-        List<java.lang.reflect.Member> list = injections.get(cap.getName());
+        String key = type.getName().intern();
+        Capability<T> cap = new Capability<>(key, storage, factory);
+        providers.put(key, cap);
+        List<java.lang.reflect.Member> list = injections.get(key);
         if (list != null) for (var m : new ArrayList<>(list)) inject(cap, m);
     }
 

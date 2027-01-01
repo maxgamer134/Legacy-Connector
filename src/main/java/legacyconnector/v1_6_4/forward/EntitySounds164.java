@@ -19,11 +19,21 @@ public final class EntitySounds164 {
 
     private static final Map<Entity, List<Following>> BOUND = new WeakHashMap<>();
 
+    static {
+        // a sound holds its entity, so the weak keys let nothing go: the entries of an unloaded level go with it
+        org.kylebeep.legacyconnector.core.LevelReleases.onLevelUnload(level -> {
+            synchronized (BOUND) {
+                BOUND.keySet().removeIf(entity -> entity.mcc$entity != null && entity.mcc$entity.level() == level);
+            }
+        });
+    }
+
     /** Starts {@code name} at the entity; it follows the entity until it ends, the entity dies or {@link #stop} is called. */
     public static void play(SoundManager manager, String name, Entity entity, float volume, float pitch) {
         if (entity == null || name == null) return;
         Following sound = new Following(new ResourceLocation(name), entity, volume, pitch);
         synchronized (BOUND) {
+            BOUND.values().removeIf(sounds -> sounds.stream().allMatch(Following::finished));
             List<Following> list = BOUND.computeIfAbsent(entity, e -> new ArrayList<>());
             list.removeIf(Following::finished);
             list.add(sound);

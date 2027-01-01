@@ -129,6 +129,18 @@ public class KeyBinding implements Comparable<KeyBinding> {
         return k;
     }
 
+    /** A key of the game that has no mapping to stand for (the options are not there yet). */
+    static KeyBinding mcc$unbound() {
+        KeyBinding key = new KeyBinding("key.legacy.unbound", 0, "key.categories.misc");
+        key.mcc$fromGame = true;
+        return key;
+    }
+
+    /** Whether this is a key of the game's own, not one a mod made. */
+    public boolean mcc$ofGame() {
+        return mcc$fromGame;
+    }
+
     private static int legacyCode(com.mojang.blaze3d.platform.InputConstants.Key key) {
         if (key.getType() == com.mojang.blaze3d.platform.InputConstants.Type.MOUSE) return org.kylebeep.legacyconnector.core.input.MouseButtons.valid(key.getValue()) ? key.getValue() - 100 : 0;
         if (key.getType() == com.mojang.blaze3d.platform.InputConstants.Type.KEYSYM) return org.kylebeep.legacyconnector.v1_7_10.client.KeyCodes.fromGlfw(key.getValue());

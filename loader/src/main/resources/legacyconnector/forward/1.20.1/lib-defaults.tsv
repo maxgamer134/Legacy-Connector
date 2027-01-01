@@ -6,3 +6,5 @@ mezz/jei/api/ingredients/ITypedIngredient	normalize	(Lmezz/jei/api/ingredients/I
 mezz/jei/api/recipe/vanilla/IJeiBrewingRecipe	getUid	()Lnet/minecraft/resources/ResourceLocation;	JeiCompat.brewingUid	-
 # Iris 1.8: a block-sensitive buffer can be told to skip the mid-block attribute; a 1.20.1 buffer (a renderer's own) never wrote one, so it does nothing
 net/irisshaders/iris/vertices/BlockSensitiveBufferBuilder	ignoreMidBlock	(Z)V	AbstractGaps1201.ignoreMidBlock	-
+# Embeddium 1.0: an option's id was optional (a body that gave null); no id is an identifier of its own now
+org/embeddedt/embeddium/api/options/structure/Option	getId	()Lorg/embeddedt/embeddium/api/options/OptionIdentifier;	EmbeddiumCompat.noId	-

@@ -4,6 +4,12 @@ package legacyconnector.v1_6_4.facade.net.minecraft.client.renderer;
 public final class RenderGlobal {
     private RenderGlobal() {}
 
+    /** 1.0 to 1.2.5's progress of the block the player is breaking, 0 to 1 (the loader names it {@code mcc125$<Feather name>}). */
+    public static float mcc$get$mcc125$miningProgress(legacyconnector.v1_7_10.net.minecraft.client.renderer.RenderGlobal self) {
+        return legacyconnector.v1_7_10.net.minecraft.client.multiplayer.PlayerControllerMP.mcc$get$isHittingBlock(null)
+                ? legacyconnector.v1_7_10.net.minecraft.client.multiplayer.PlayerControllerMP.mcc$get$curBlockDamageMP(null) : 0.0F;
+    }
+
     // the same methods as in 1.7.10, but a particle's name holds this version's numbers
 
     public static legacyconnector.v1_7_10.net.minecraft.client.particle.EntityFX mcc$legacy$doSpawnParticle(legacyconnector.v1_7_10.net.minecraft.client.renderer.RenderGlobal self,

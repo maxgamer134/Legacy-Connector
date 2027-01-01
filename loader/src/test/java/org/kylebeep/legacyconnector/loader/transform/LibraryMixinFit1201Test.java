@@ -36,6 +36,7 @@ class LibraryMixinFit1201Test implements Opcodes {
     private static final String LIB = "net/caffeinemc/mods/sodium/client/";
     private static final String RENDERER = LIB + "test/Renderer";
     private static final String CHILD = LIB + "test/Child";
+    private static final String SCREEN = LIB + "test/Screen", PAGES = LIB + "test/Pages";
     private static final String CONTRACT = LIB + "test/Contract";
     private static final String SP = "Lorg/spongepowered/asm/mixin/";
     private static final String CI = SP + "injection/callback/CallbackInfo;";
@@ -57,6 +58,7 @@ class LibraryMixinFit1201Test implements Opcodes {
             add(z, CHILD, ACC_PUBLIC, RENDERER);
             add(z, LIB + "gl/device/GLRenderDevice", ACC_PUBLIC);
             add(z, LIB + "SodiumClientMod", ACC_PUBLIC);
+            addScreen(z);
         }
         Path jar = dir.resolve("library.jar");
         try (ZipOutputStream z = new ZipOutputStream(Files.newOutputStream(jar))) {
@@ -70,6 +72,25 @@ class LibraryMixinFit1201Test implements Opcodes {
     @AfterEach
     void reset() {
         NativeClasses1201.setJars(List.of());
+    }
+
+    /** The constructor made the pages once; now {@code pages()} does and the constructor only reads the size, which {@code first} and {@code second} do too. */
+    private static void addScreen(ZipOutputStream z) throws IOException {
+        ClassWriter cw = new ClassWriter(0);
+        cw.visit(V17, ACC_PUBLIC, SCREEN, null, "java/lang/Object", null);
+        for (String[] m : new String[][] {{"<init>", "(J)V", "stay"}, {"pages", "()V", "general"}, {"first", "()V", "both"}, {"second", "()V", "both"}}) {
+            var v = cw.visitMethod(m[0].equals("<init>") ? ACC_PUBLIC : ACC_PUBLIC | ACC_STATIC, m[0], m[1], null, null);
+            v.visitCode();
+            v.visitMethodInsn(INVOKESTATIC, PAGES, m[2], "()I", false);
+            v.visitInsn(POP);
+            v.visitInsn(RETURN);
+            v.visitMaxs(1, 3);
+            v.visitEnd();
+        }
+        cw.visitEnd();
+        z.putNextEntry(new ZipEntry(SCREEN + ".class"));
+        z.write(cw.toByteArray());
+        z.closeEntry();
     }
 
     private static void add(ZipOutputStream z, String name, int access) throws IOException {
@@ -455,5 +476,61 @@ class LibraryMixinFit1201Test implements Opcodes {
         ClassNode n = mixin(RENDERER, ACC_PUBLIC);
         method(n, "old", "(I" + CI + ")V", INJECT, "draw");
         assertKept(n);
+    }
+
+    /** A wrapper of the call {@code Pages.<call>()} in the screen's constructor. */
+    private static MethodNode wrapper(ClassNode n, String injector, String desc, String call, boolean readsThis) {
+        MethodNode m = method(n, "hook", desc, injector, "<init>");
+        at(m, "L" + PAGES + ";" + call + "()I");
+        m.instructions.clear();
+        if (readsThis) {
+            m.visitVarInsn(ALOAD, 0);
+            m.visitInsn(POP);
+        }
+        m.visitVarInsn(ALOAD, 1);
+        m.visitInsn(POP);
+        m.visitInsn(desc.endsWith("V") ? RETURN : ICONST_0);
+        if (!desc.endsWith("V")) m.visitInsn(IRETURN);
+        m.maxStack = 1;
+        m.maxLocals = 2;
+        return m;
+    }
+
+    private static Object hooked(MethodNode m) {
+        AnnotationNode a = m.visibleAnnotations.get(0);
+        return a.values.get(a.values.indexOf("method") + 1);
+    }
+
+    /** Chloride's hook on the first page the settings screen made in its constructor: Embeddium 1.0 makes the pages in a static method. */
+    @Test
+    void aHookOnACallFollowsItToTheMethodThatMakesItNow() {
+        String wrap = EXTRAS + "injector/wrapoperation/WrapOperation;";
+        ClassNode n = mixin(SCREEN, ACC_PUBLIC);
+        MethodNode m = wrapper(n, wrap, "(" + OPERATION + ")I", "general", false);
+        assertKept(n);
+        assertEquals(List.of("pages()V"), hooked(m));
+        assertEquals(ACC_STATIC, m.access & ACC_STATIC, "a static method takes a static handler");
+        assertEquals(0, ((org.objectweb.asm.tree.VarInsnNode) m.instructions.getFirst()).var);
+        assertEquals("[pages()V]", NativeClasses1201.answer("native-callers", SCREEN + " L" + PAGES + ";general()I"));
+    }
+
+    /** The call is still there, two methods make it, the hook needs the object or is not about the call: it stays where the mod put it. */
+    @Test
+    void otherwiseTheHookStaysWhereItWas() {
+        String wrap = EXTRAS + "injector/wrapoperation/WrapOperation;";
+        for (String call : List.of("stay", "both", "nowhere")) {
+            ClassNode n = mixin(SCREEN, ACC_PUBLIC);
+            assertStays(n, wrapper(n, wrap, "(" + OPERATION + ")I", call, false));
+        }
+        ClassNode n = mixin(SCREEN, ACC_PUBLIC);
+        assertStays(n, wrapper(n, wrap, "(" + OPERATION + ")I", "general", true));
+        n = mixin(SCREEN, ACC_PUBLIC);
+        assertStays(n, wrapper(n, INJECT, "(" + CI + ")V", "general", false));
+    }
+
+    private static void assertStays(ClassNode n, MethodNode m) {
+        assertKept(n);
+        assertEquals(List.of("<init>"), hooked(m));
+        assertEquals(0, m.access & ACC_STATIC);
     }
 }

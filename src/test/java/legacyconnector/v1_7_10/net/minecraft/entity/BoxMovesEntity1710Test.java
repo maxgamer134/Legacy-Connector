@@ -62,6 +62,27 @@ class BoxMovesEntity1710Test {
         assertEquals(modern.getBoundingBox().maxY, box.maxY, 1e-9);
     }
 
+    /** What 1.7.10's moveEntity does without collisions, done by a coremod's hook in its place: the box first, then the three fields from it. */
+    @Test
+    void aHookInPlaceOfTheMoveMovesInAllDirections() {
+        Entity view = view(false);
+        boolean moved = Entity.mcc$movedByHook(view, () -> {
+            Entity.mcc$get$boundingBox(view).offset(0.25, 0.5, 0.75);
+            Entity.mcc$set$posX(view, (Entity.mcc$get$boundingBox(view).minX + Entity.mcc$get$boundingBox(view).maxX) / 2);
+            Entity.mcc$set$posY(view, Entity.mcc$get$boundingBox(view).minY + (Entity.mcc$get$posY(view) - modern.getY()));
+            Entity.mcc$set$posZ(view, (Entity.mcc$get$boundingBox(view).minZ + Entity.mcc$get$boundingBox(view).maxZ) / 2);
+            return true;
+        });
+        assertEquals(true, moved);
+        assertEquals(0.75, modern.getX(), 1e-6);
+        assertEquals(64.5, modern.getY(), 1e-6);
+        assertEquals(1.25, modern.getZ(), 1e-6);
+        assertEquals(64.5, modern.getBoundingBox().minY, 1e-6);
+        // afterwards a written position takes the box along again
+        Entity.mcc$set$posX(view, 8.5);
+        assertEquals(8.5, (modern.getBoundingBox().minX + modern.getBoundingBox().maxX) / 2, 1e-6);
+    }
+
     /** Smart Moving's setHeightOffset(-1), which it calls again every tick: the bottom goes up by one once, and stays there. */
     @Test
     void aRaisedBottomIsRaisedOnce() {

@@ -22,7 +22,7 @@ public class BiomeCache {
         synchronized (cache) {
             if (cacheMap.getValueByKey(key) instanceof BiomeCacheBlock known) return known;
         }
-        BiomeCacheBlock made = new BiomeCacheBlock(this, bx, bz, chunkManager.getBiomeGenAt(null, bx << 4, bz << 4, 16, 16, false));
+        BiomeCacheBlock made = new BiomeCacheBlock(this, bx, bz, chunkManager.mcc$cacheArea(bx << 4, bz << 4));
         synchronized (cache) {
             if (cacheMap.getValueByKey(key) instanceof BiomeCacheBlock known) return known;
             if (cache.size() > 4096) clear();

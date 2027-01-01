@@ -9,6 +9,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import org.kylebeep.legacyconnector.mixinplugin.CoremodHook;
+import org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesBodies1122;
 import org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesRender1122;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -37,5 +38,12 @@ public abstract class ElytraLayerRender1122Mixin {
         ItemStack stack = original.call(entity, slot);
         if (slot != EquipmentSlot.CHEST || !CoremodSitesRender1122.ELYTRA_STACK.listed()) return stack;
         return CoremodSitesRender1122.elytraStack(entity, stack);
+    }
+
+    @WrapOperation(method = RENDER, at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/client/renderer/RenderType;armorCutoutNoCull(Lnet/minecraft/resources/ResourceLocation;)Lnet/minecraft/client/renderer/RenderType;"), require = 0)
+    private net.minecraft.client.renderer.RenderType legacyconnector$coremodBodies1122Wings(net.minecraft.resources.ResourceLocation picture,
+            Operation<net.minecraft.client.renderer.RenderType> original, @com.llamalad7.mixinextras.sugar.Local(argsOnly = true) LivingEntity entity) {
+        return original.call(CoremodSitesBodies1122.WING_PICTURE.listed() ? CoremodSitesBodies1122.wings(entity, picture) : picture);
     }
 }

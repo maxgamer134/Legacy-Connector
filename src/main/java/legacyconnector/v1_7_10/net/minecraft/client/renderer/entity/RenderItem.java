@@ -217,7 +217,7 @@ public class RenderItem extends Render {
 
     public void renderItemOverlayIntoGUI(FontRenderer font, TextureManager tm, ItemStack stack, int x, int y, String text) {
         var gui = RenderContext.gui();
-        if (gui != null && stack != null) raised(() -> gui.renderItemDecorations(mcc$font(font), stack.mcc$modern(), x, y, text));
+        if (gui != null && stack != null) raised(() -> gui.renderItemDecorations(mcc$font(font), stack.mcc$count() > 0 ? stack.mcc$modern() : stack.mcc$asOne(), x, y, text));
     }
 
     /** The font that writes the count: a mod's own, or the game's. */
@@ -300,5 +300,16 @@ public class RenderItem extends Render {
             drawInGui(stack, x, y, renderWithColor, zLevel, renderEffect && !own);
             if (own) this.renderEffect(tm, x, y);
         });
+    }
+
+    /** A plain quad in the given colour (the bar of a damaged item). */
+    private void renderQuad(legacyconnector.v1_7_10.net.minecraft.client.renderer.Tessellator tessellator, int x, int y, int width, int height, int color) {
+        tessellator.startDrawingQuads();
+        tessellator.setColorOpaque_I(color);
+        tessellator.addVertex(x, y, 0.0D);
+        tessellator.addVertex(x, y + height, 0.0D);
+        tessellator.addVertex(x + width, y + height, 0.0D);
+        tessellator.addVertex(x + width, y, 0.0D);
+        tessellator.draw();
     }
 }

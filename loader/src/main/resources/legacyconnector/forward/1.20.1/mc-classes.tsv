@@ -400,3 +400,4 @@ net/minecraft/world/item/enchantment/EnchantmentCategory$11	org/kylebeep/legacyc
 net/minecraft/world/item/enchantment/EnchantmentCategory$12	org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyEnchantmentCategory$12
 net/minecraft/world/item/enchantment/EnchantmentCategory$13	org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyEnchantmentCategory$13
 net/minecraft/world/item/enchantment/EnchantmentCategory$14	org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyEnchantmentCategory$14
+net/minecraft/world/level/block/entity/DecoratedPotBlockEntity$Decorations	net/minecraft/world/level/block/entity/PotDecorations

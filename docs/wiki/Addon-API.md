@@ -139,6 +139,7 @@ Use REGISTERED only when the legacy mod must see your data before its own loadCo
 | `LegacyWorlds` | `toLegacy(Level, version)`, `fromLegacy(legacyWorld)` |
 | `LegacyOreVeins` | `sinkBy(rule)`: an addon's own spread of legacy ore veins over the heights (0.5) |
 | `LegacyGenerators` | `answerWith(answer)`: an addon places what old mods ask the old game's generators for: ore veins, flowers, grass, dead bushes, lakes, springs (0.5) |
+| `LegacyItemGroups` | `findWith(finder)`: an addon finds more groups for EMI's list, which Reliable EMI folds into one entry each (0.5) |
 | `LegacyContentHooks` | `itemKey(id or stack, version)` -> `LegacyItemKey(version, legacyName, damage, legacyItem)`, `legacyStack(id, count, version)`, `legacyBlockStack(id, count, version)`, `modernItemId(legacyStack)`, `numericBlockId` / `numericItemId` / `legacyBlockById` / `legacyItemById` (numeric-id versions and Beta 1.7.3) |
 | `LegacyCapabilities` | `forTile(modId, className, capability, adapter)`, `forAnyTile(capability, adapter)`, adapter constants |
 | `LegacyFluids` | `modernFluid(legacyFluid)`, `legacyFluid(modern, version)`, `fromLegacy(legacyFluidStack)`, `toLegacy(FluidStack, version)`, `bucketOf(legacyFluid)` (added in 0.3) |
@@ -311,8 +312,12 @@ Helpers for addon code that runs inside legacy mods' code paths (hooks called fr
   world-generation region's view); null for anything else.
 - `LegacyOreVeins.sinkBy((y, choices, roll) -> choice)`: how far each ore vein of a legacy generator sinks into the deeper modern world (0 stays, `choices - 1`
   sinks all the way). Without a rule every choice has the same chance; the number of veins and their shape stay the mod's in any case.
+- `LegacyItemGroups.findWith((items, fileOfPack) -> groups)`: groups of items that Reliable EMI folds into one entry of EMI's list. The layer itself shows only those a pack's
+  NEI file or an old mod names. The finder gets every item of the list with its stacks, its ore dictionary names, the old item it is a kind of and whether it is in a group already;
+  items of a pack's group stay there. Only asked with EMI and Reliable EMI installed, each time EMI makes its list.
 - `LegacyGenerators.answerWith((generator, land, random, x, y, z) -> result)`: answers in the place of the old game's generators `WorldGenMinable`, `WorldGenFlowers`
-  (1.12.2 also `WorldGenBush`), `WorldGenTallGrass`, `WorldGenDeadBush`, `WorldGenLakes` and `WorldGenLiquids`, wherever a mod uses one or its subclass calls `super.generate`.
+  (1.12.2 also `WorldGenBush`), `WorldGenTallGrass`, `WorldGenDeadBush`, `WorldGenDoublePlant`, `WorldGenPumpkin`, `WorldGenLakes`,
+  `WorldGenLiquids`, `WorldGenBigTree` and `WorldGenDesertWells`, wherever a mod uses one or its subclass calls `super.generate`. Answer `NOT_MINE` for a kind you do not know: more may come.
   - `YES` and `NO` are what `generate` returns. `NOT_MINE` runs the old generator; only an answer that has placed nothing and drawn nothing from `random` may say it.
     Without an addon the old generators run as always.
   - Set it once, while the game loads (`onLegacyRegistered`, common setup). A second one, or one given when a world is there, is refused.
@@ -321,7 +326,9 @@ Helpers for addon code that runs inside legacy mods' code paths (hooks called fr
   - Read and write through `land`, in the mod's own heights. The deep layer, buildings that must stay whole and chunks that are not there yet are taken care of behind it: an ore
     vein lands at the depth the layer chose, once. Do not move veins yourself. One call of the mod comes once for each depth and has to draw the same numbers each time;
     for kinds that are no ore `land.oresOnly()` tells such a pass, in which nothing can be placed.
-  - `land.takes` asks the old rules, with the mod's own blocks: what an ore replaces, where a plant stays. `land.place` puts the mod's block with its metadata; `land.put` one of today's.
+  - `land.takes` asks the old rules, with the mod's own blocks: what an ore or a tree's wood replaces, where a plant stays, which sand a well stands on. `land.place` puts the mod's block with its metadata; `land.put` one of today's.
+  - A big oak is asked for only where the ground holds a tree by the old rule, also when a sapling grows into one; one with proportions of a mod's own (`setScale`) stays old. Its leaves go into air and
+    other leaves only.
   - If the answer throws, the log says so once for each generator class. The old generator then runs for that call, unless something was placed already: then the call ends there.
 - `LegacyEntities.aiTask(legacyLiving, mutexBits, mob -> goal)`: a legacy AI task that runs a modern goal, for a legacy mob's `tasks` list.
 - `LegacyEffects.byLegacyId(id, version)`: the modern effect behind a legacy potion id.
@@ -433,6 +440,7 @@ to rewrite this block).
 | `LegacyApi.minecraftClass` (API 0.5) | yes (1.6.4 layer, then 1.7.10 names) | yes (1.6.4 layer, then 1.7.10 names) | yes (1.6.4 layer, then 1.7.10 names) | yes | yes | yes | yes (Forge facades, else the modern class) | yes (1.6.4 layer, then 1.7.10 names) | yes (1.6.4 layer, then 1.7.10 names) | yes | yes | yes | yes | yes | yes (1.6.4 layer, then 1.7.10 names) | yes (1.6.4 layer, then 1.7.10 names) |
 | `LegacyOreVeins.sinkBy` (API 0.5) | limited (generators set to `shifted`; `split` is the default) | limited (generators set to `shifted`; `split` is the default) | limited (generators set to `shifted`; `split` is the default) | yes | yes | no-op (never asked) | n.a. (the mods' own placed features) | limited (generators set to `shifted`; `split` is the default) | limited (generators set to `shifted`; `split` is the default) | yes | yes | yes | yes | yes | limited (generators set to `shifted`; `split` is the default) | limited (generators set to `shifted`; `split` is the default) |
 | `LegacyGenerators.answerWith` (API 0.5) | yes | yes | yes | yes | yes | no-op (never asked) | n.a. (the mods' own placed features) | yes | yes | yes | yes | yes | yes | yes | yes | yes |
+| `LegacyItemGroups.findWith` (API 0.5) | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes |
 
 <!-- support-matrix:end -->
 
@@ -534,14 +542,45 @@ Beta mods are ModLoader `BaseMod`s on their own platform. The API treats them as
 Forge 1.20.1 mods are translated in place (class files remapped to the 1.21.1 names), so after translation they are ordinary NeoForge mods: their blocks, items,
 block entities, levels and creative tabs are the modern objects, and the conversions return them unchanged. What an addon can do:
 
-- everything a NeoForge mod can do to another NeoForge mod: events (`RegisterEvent`, `RegisterCapabilitiesEvent`, ...), registry lookups under the mod's namespace, mixins,
-  data packs; the legacy API adds `LegacyApi.mods(V1_20_1)` / `mod(id)` / `versionOf`, the lifecycle phases (`DISCOVERED` and `REGISTERED` back to back, then
+- everything a NeoForge mod can do to another NeoForge mod: events (`RegisterEvent`, `RegisterCapabilitiesEvent`, ...), registry lookups under the mod's namespace, data packs, and
+  mixins (see [Mixins into hosted mods](#mixins-into-hosted-mods)); the legacy API adds `LegacyApi.mods(V1_20_1)` / `mod(id)` / `versionOf`, the lifecycle phases (`DISCOVERED` and `REGISTERED` back to back, then
   `LOAD_COMPLETE`) and `forTile` rules on the mods' block entity types (the adapter's "tile" is the block entity);
 - call the mod's classes by name with `LegacyAccess` (`classOf` uses the mod's own class loader; use the 1.21.1 names of Minecraft types because the classes were remapped);
 - the mods' own capabilities (item, fluid, energy) are already NeoForge's: Forge `ForgeCapabilities` queries are bridged (`Forge1201Runtime`), no adapter is needed.
 
 What it cannot: `failed()` is always false and there are no failure events (FML loads the mods and reports its own errors), `instance()` is empty (FML keeps no instance of a
 NeoForge mod), `missingDependencies()` is empty, there is no legacy `meta` or `IBlockState`. Nothing is unreachable that needs new API: the objects are the modern ones.
+
+## Mixins into hosted mods
+
+A native NeoForge mod can mix into the classes of a hosted mod of any version. Mixins of native mods are kept off translated classes otherwise: a legacy mod and its
+modern port often share class names, and an add-on of the port would hit the wrong class. So your mod has to say that it is written for the hosted one. In its
+`neoforge.mods.toml`, declare a dependency on **both** Legacy Connector and the hosted mod, `required` or `optional`:
+
+```toml
+[[dependencies.myaddon]]
+modId = "legacyconnector"
+type = "required"
+versionRange = "*"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.myaddon]]
+modId = "examplemod"
+type = "optional"
+versionRange = "*"
+ordering = "AFTER"
+side = "BOTH"
+```
+
+- The same mod must declare both. In a jar with several mods, or with mods nested in it, each one speaks for itself.
+- The hosted mod's id is the one NeoForge lists (always lower case), which can differ from the id in the old jar. A hosted mod loads as `<id>_legacy` while another
+  mod of the pack uses its id. Name the plain id all the same, and make that dependency `optional`: a `required` one would stop the game in such a pack. Only when the
+  modern port itself is installed does the plain id mean the port, and the hosted mod is `<id>_legacy`.
+- Libraries inside the hosted mod's jar are covered by the dependency on that mod.
+- Write the mixin against the translated class. Its Minecraft types are the 1.21.1 ones for Forge 1.13.2 to 1.20.1 mods, and Legacy Connector's own
+  `legacyconnector.v1_7_10...` or `legacyconnector.v1_12_2...` classes for older ones.
+- When a mixin config is kept off a hosted class, the log says so once, with the class and the ids to declare: `Mixins of ... are not applied to ...`.
 
 ## Data packs and assets of legacy mods
 

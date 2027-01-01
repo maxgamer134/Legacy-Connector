@@ -52,6 +52,17 @@ class OwnFilesStayTest {
         assertTrue(out.containsKey(LegacyResourceConverter.RAW_ROOT + "pack.mcmeta"));
     }
 
+    /** The game's copy of an animation is mended; the mod's own code reads the file as it is in the archive. */
+    @Test
+    void aChangedAnimationFileIsKeptAsWritten() {
+        String loose = "{ // slow\n\"animation\":{\"frames\":[0,1,]}}", strict = "{ \"animation\" : { \"frametime\" : 2 } }";
+        var out = convert(Map.of("assets/m/textures/a.png.mcmeta", loose, "assets/m/textures/b.png.mcmeta", strict));
+        assertArrayEquals(loose.getBytes(StandardCharsets.UTF_8), out.get(LegacyResourceConverter.WRITTEN_ROOT + "assets/m/textures/a.png.mcmeta"));
+        assertTrue(LegacyResourceConverter.strictJson(out.get("assets/m/textures/a.png.mcmeta")));
+        assertArrayEquals(strict.getBytes(StandardCharsets.UTF_8), out.get("assets/m/textures/b.png.mcmeta"), "nothing to mend");
+        assertFalse(out.containsKey(LegacyResourceConverter.WRITTEN_ROOT + "assets/m/textures/b.png.mcmeta"));
+    }
+
     /** In whatever folder: at its own path, or among the originals the lookups ask first. */
     @Test
     void noFileUnderAssetsIsLost() {

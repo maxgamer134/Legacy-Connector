@@ -31,7 +31,7 @@ public class NBTTagLongArray extends NBTBase {
 
     @Override
     public Tag mcc$modern() {
-        return new LongArrayTag(data.clone());
+        return new LongArrayTag(data);
     }
 
     /** Not in 1.12.2 (its array was private); kept for the layer's own readers. */

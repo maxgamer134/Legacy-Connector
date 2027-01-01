@@ -26,7 +26,7 @@ public class BlockCocoa extends BlockHorizontal implements IGrowable {
 
     @Override
     public void updateTick(World worldIn, BlockPos pos, IBlockState state, Random rand) {
-        if (!canBlockStay(worldIn, pos, state)) {
+        if (!canBlockStay(worldIn, pos, state) && !mcc$standsToday(worldIn, pos)) {
             dropBlock(worldIn, pos, state);
             return;
         }
