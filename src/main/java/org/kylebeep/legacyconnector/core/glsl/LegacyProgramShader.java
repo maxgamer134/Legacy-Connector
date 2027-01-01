@@ -156,7 +156,7 @@ public final class LegacyProgramShader extends ShaderInstance {
     private void upload() {
         if (getId() != located) locate();
         if (colorAttribute >= 0) {
-            float[] c = GlCurrentColour.get();
+            float[] c = {1f, 1f, 1f, 1f};
             GL30.glVertexAttrib4f(colorAttribute, c[0], c[1], c[2], c[3]);
         }
         if (normalAttribute >= 0) GL30.glVertexAttrib4f(normalAttribute, 0f, 0f, 1f, 0f);
