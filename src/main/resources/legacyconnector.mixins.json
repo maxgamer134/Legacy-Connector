@@ -251,7 +251,7 @@
     "PlayerGame1122Mixin",
     "ItemEntityHookModern1122Mixin",
     "ServerGamePacketListenerHookModern1122Mixin",
-    "ServerSendOldModPayloadMixin", "ServerPacketListenerPayload1201Mixin", "BookPagesLegacy1201Mixin",
+    "ServerSendOldModPayloadMixin", "ConnectionSendOldModPayloadMixin", "ServerPacketListenerPayload1201Mixin", "BookPagesLegacy1201Mixin",
     "PlayerPostHurtEffectsLegacy1201Mixin",
     "ServerPlayerFudgeSpawnLegacy1201Mixin",
     "EntityLeashingPlayer1201Mixin",

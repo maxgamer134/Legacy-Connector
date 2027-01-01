@@ -21,6 +21,8 @@ cmd /gamemode survival Second
 cmd /tp Second 2.5 -60 4.5 180 0
 serverexpect within 30 ^sent (?:[5-9]|[1-9][0-9]+)$ :: 'sent '+MP.sent
 serverexpect ^players 2$ :: 'players '+server.getPlayerList().getPlayerCount()
+# and one that a mod sends on the connection itself, past the list of players
+serverexpect ^sent on the connection$ :: (function(){try{var c=server.getPlayerList().getPlayerByName('Second').connection.getConnection();Java.type('legacyconnector.v1_12_2.net.minecraft.network.NetworkManager').mcc$of(c).sendPacket(new (Java.type('legacyconnector.v1_12_2.net.minecraftforge.fml.common.network.internal.FMLProxyPacket'))(Java.type('io.netty.buffer.Unpooled').wrappedBuffer(Java.to([0],'byte[]')),'actuallyadditions'));return 'sent on the connection';}catch(e){return 'error '+e;}})()
 # none of the mods' messages, and the game's own packets as ever
 serverexpect ^of the mod 0, of the game true$ :: (function(){var n=0,game=0,C=Java.type('net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket');MP.line.outboundMessages().forEach(function(m){if(m instanceof C&&(''+m.payload().type().id()).indexOf('legacyconnector:legacy')==0)n++;else game++;});return 'of the mod '+n+', of the game '+(game>0);})()
 expect ^in the world true, sees Second true$ :: 'in the world '+(mc.getSingleplayerServer()==null&&mc.level!=null&&mc.getConnection()!=null)+', sees Second '+mc.level.players().stream().anyMatch(function(p){return p.getName().getString()=='Second';})
@@ -39,6 +41,8 @@ cmd /gamemode survival Second
 cmd /tp Second 2.5 -60 4.5 180 0
 serverexpect within 30 ^sent (?:[5-9]|[1-9][0-9]+)$ :: 'sent '+MP.sent
 serverexpect ^players 2$ :: 'players '+server.getPlayerList().getPlayerCount()
+# and one that a mod sends on the connection itself, past the list of players
+serverexpect ^sent on the connection$ :: (function(){try{var c=server.getPlayerList().getPlayerByName('Second').connection.getConnection();Java.type('legacyconnector.v1_12_2.net.minecraft.network.NetworkManager').mcc$of(c).sendPacket(new (Java.type('legacyconnector.v1_12_2.net.minecraftforge.fml.common.network.internal.FMLProxyPacket'))(Java.type('io.netty.buffer.Unpooled').wrappedBuffer(Java.to([0],'byte[]')),'actuallyadditions'));return 'sent on the connection';}catch(e){return 'error '+e;}})()
 # none of the mods' messages, and the game's own packets as ever
 serverexpect ^of the mod 0, of the game true$ :: (function(){var n=0,game=0,C=Java.type('net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket');MP.line.outboundMessages().forEach(function(m){if(m instanceof C&&(''+m.payload().type().id()).indexOf('legacyconnector:legacy')==0)n++;else game++;});return 'of the mod '+n+', of the game '+(game>0);})()
 expect ^in the world true, sees Second true$ :: 'in the world '+(mc.getSingleplayerServer()==null&&mc.level!=null&&mc.getConnection()!=null)+', sees Second '+mc.level.players().stream().anyMatch(function(p){return p.getName().getString()=='Second';})
