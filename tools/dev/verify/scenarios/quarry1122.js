@@ -68,7 +68,8 @@ Q12 = (function () {
     };
     /**
      * Loads the chunk of the quarry alone and lets it tick at once. The server is then held back for a moment, as by a slow disk: it is behind with its ticks
-     * and takes no arriving chunk in, so the quarry ticks before the chunks of its area are there.
+     * and takes no arriving chunk in, so the quarry ticks before the chunks of its area are there. It switched itself off as its chunk went (TileBasic.onChunkUnload
+     * puts the tile entity back with its mode NONE), so it is switched on again first.
      */
     o.alone = function () {
         return call(function (level) {
@@ -77,9 +78,12 @@ Q12 = (function () {
             var m = source.getClass().getDeclaredMethod('runDistanceManagerUpdates');
             m.setAccessible(true);
             m.invoke(source);
-            var q = quarry(level), r = 'ALONE ' + q.G_getNow() + ', beside it ' + beside(level);
+            var q = quarry(level), now = field(q, 'now');
+            now.set(q, now.getType().getField('MOVE_HEAD').get(null));
+            var r = 'ALONE ' + q.G_getNow() + ', beside it ' + beside(level);
             q.setStoredEnergy(java.lang.Long.valueOf('1000000000000000'));
             java.lang.Thread.sleep(1500);
+            o.was = r;
             return r;
         });
     };

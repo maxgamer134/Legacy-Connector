@@ -27,7 +27,8 @@ shot quarry1122-starved-before
 expect ^TICKET given back$ :: Q12.letGo()
 cmd /tp @s 3000.5 102 0.5
 expect within 90 ^GONE quarry true, beside it not loaded, not loaded$ :: Q12.gone()
-expect ^ALONE (MOVE_HEAD|BREAK_BLOCK), beside it not loaded, not loaded$ :: Q12.alone()
+js Q12.alone()
+expect ^ALONE MOVE_HEAD, beside it not loaded, not loaded$ :: Q12.was
 wait 100
 expect ^STATE (MOVE_HEAD|BREAK_BLOCK) at .* :: Q12.state()
 expect ^LAND dug, passed over 0 .* :: Q12.land()
