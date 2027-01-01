@@ -25,7 +25,7 @@ var CP = (function () {
     if (s == null || s.isEmpty()) return '-';
     return BR.ITEM.getKey(s.getItem()) + ' ' + T('net.minecraft.core.component.DataComponentPatch').CODEC.encodeStart(level.registryAccess().createSerializationContext(T('net.minecraft.nbt.NbtOps').INSTANCE), s.getComponentsPatch()).getOrThrow();
   }
-  function tile(level, i) { return W.wrap(level).getTileEntity(new OP(i - 4, 150, 3)); }
+  function tile(level, i) { return W.wrap(level).getTileEntity(new OP((i - 4) | 0, 150, 3)); }
   function put(level, slot, s) { return tile(level, slot).putItemsIntoSlot(0, OLD.fromModern(s.copy()), s.getCount()); }
   function compare(what, level, given) {
     var want = stacks(level), wrong = [], same = 0;
