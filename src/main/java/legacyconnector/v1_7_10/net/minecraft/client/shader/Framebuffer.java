@@ -1,12 +1,13 @@
 package legacyconnector.v1_7_10.net.minecraft.client.shader;
 
 import com.mojang.blaze3d.pipeline.RenderTarget;
+import com.mojang.blaze3d.pipeline.TextureTarget;
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.Minecraft;
 
 /**
- * 1.7.10 framebuffer, backed by a modern {@link RenderTarget}: a mod's own framebuffer is a {@link org.kylebeep.legacyconnector.client.OwnedTarget} of its size, and
+ * 1.7.10 framebuffer, backed by a modern {@link RenderTarget}: a mod's own framebuffer is a {@link TextureTarget} of its size, and
  * {@link #mcc$main()} ({@code Minecraft.getFramebuffer()}) is the game's main target. The public ids (framebuffer object, colour texture,
  * depth buffer) are the real GL ids, so legacy code that binds them itself ({@code OpenGlHelper.func_153171_g}) reaches the right target.
  * {@link #framebufferRender} draws the colour texture over the bound target; with a legacy shader program bound it draws through that program
@@ -88,9 +89,10 @@ public class Framebuffer {
         if (mcc$isMain || !renderThread() || width <= 0 || height <= 0) return;
         Minecraft mc = Minecraft.getInstance();
         if (mc == null || mc.getMainRenderTarget() == null) return;
-        if (mcc$target == null) mcc$target = org.kylebeep.legacyconnector.client.OwnedTarget.make(width, height, useDepth);
-        else if (org.kylebeep.legacyconnector.client.OwnedTarget.letGo(mcc$target, framebufferObject, framebufferTexture, depthBuffer)
-                || mcc$target.width != width || mcc$target.height != height) mcc$target.resize(width, height, Minecraft.ON_OSX);
+        // through Object: an implicit TextureTarget -> RenderTarget upcast makes the verifier load both client classes to check the subtype (a
+        // dedicated server refuses that when it loads this class); a checkcast is only resolved when it runs
+        if (mcc$target == null) mcc$target = (RenderTarget) (Object) new TextureTarget(width, height, useDepth, Minecraft.ON_OSX);
+        else if (mcc$target.width != width || mcc$target.height != height) mcc$target.resize(width, height, Minecraft.ON_OSX);
         mcc$target.setClearColor(framebufferColor[0], framebufferColor[1], framebufferColor[2], framebufferColor[3]);
         mcc$sync();
         mc.getMainRenderTarget().bindWrite(false);
@@ -104,8 +106,7 @@ public class Framebuffer {
     public void deleteFramebuffer() {
         if (org.kylebeep.legacyconnector.client.renderoracle.RenderTrace.on) org.kylebeep.legacyconnector.client.renderoracle.RenderTrace.op("FB7.deleteFramebuffer", this);
         if (mcc$isMain || mcc$target == null || !renderThread()) return;
-        org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.mcc$beforeTargetChange();
-        org.kylebeep.legacyconnector.client.OwnedTarget.delete(mcc$target, framebufferObject, framebufferTexture, depthBuffer);
+        mcc$target.destroyBuffers();
         mcc$target = null;
         framebufferObject = framebufferTexture = depthBuffer = -1;
     }

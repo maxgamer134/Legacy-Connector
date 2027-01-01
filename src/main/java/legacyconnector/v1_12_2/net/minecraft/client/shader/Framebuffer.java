@@ -1,10 +1,11 @@
 package legacyconnector.v1_12_2.net.minecraft.client.shader;
 
 import com.mojang.blaze3d.pipeline.RenderTarget;
+import com.mojang.blaze3d.pipeline.TextureTarget;
 import net.minecraft.client.Minecraft;
 
 /**
- * 1.12.2 framebuffer, backed by a modern {@link RenderTarget}: a mod's own framebuffer is a {@link org.kylebeep.legacyconnector.client.OwnedTarget} of its size, and
+ * 1.12.2 framebuffer, backed by a modern {@link RenderTarget}: a mod's own framebuffer is a {@link TextureTarget} of its size, and
  * {@link #mcc$main()} ({@code Minecraft.getFramebuffer()}) is the game's main target. The public ids (framebuffer object, colour
  * texture, depth buffer) are the modern target's GL names, so mods that bind them with raw GL calls get the real objects. Unbinding
  * returns drawing to the main target, as binding framebuffer 0 returned it to the window in 1.12.
@@ -87,9 +88,8 @@ public class Framebuffer {
         // creating or resizing a target clears it and leaves framebuffer 0 (the window) bound: what was batched is drawn first, and the main
         // target is bound again after (1.12 left its own default bound; draws that followed went to the window and were lost)
         org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.mcc$beforeTargetChange();
-        if (mcc$target == null) mcc$target = org.kylebeep.legacyconnector.client.OwnedTarget.make(width, height, useDepth);
-        else if (org.kylebeep.legacyconnector.client.OwnedTarget.letGo(mcc$target, framebufferObject, framebufferTexture, depthBuffer)
-                || mcc$target.width != width || mcc$target.height != height) mcc$target.resize(width, height, Minecraft.ON_OSX);
+        if (mcc$target == null) mcc$target = new TextureTarget(width, height, useDepth, Minecraft.ON_OSX);
+        else if (mcc$target.width != width || mcc$target.height != height) mcc$target.resize(width, height, Minecraft.ON_OSX);
         mcc$target.setClearColor(framebufferColor[0], framebufferColor[1], framebufferColor[2], framebufferColor[3]);
         mcc$sync();
         mc.getMainRenderTarget().bindWrite(false);
@@ -103,9 +103,7 @@ public class Framebuffer {
     public void deleteFramebuffer() {
         if (org.kylebeep.legacyconnector.client.renderoracle.RenderTrace.on) org.kylebeep.legacyconnector.client.renderoracle.RenderTrace.op("FB12.deleteFramebuffer", this);
         if (mcc$isMain || mcc$target == null || !renderThread()) return;
-        org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.mcc$beforeTargetChange();
-        org.kylebeep.legacyconnector.client.OwnedTarget.delete(mcc$target, framebufferObject, framebufferTexture, depthBuffer);
-        if (mcc$bound == this) mcc$bound = null;
+        mcc$target.destroyBuffers();
         mcc$target = null;
         framebufferObject = framebufferTexture = depthBuffer = -1;
     }
