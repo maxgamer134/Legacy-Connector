@@ -1,0 +1,5 @@
+{"suite": "ancientrealms1165-caves",
+ "jars": [
+  {"line": ["1.16.5", "Ancient Realms V1.2.1"], "file": "Ancient Realms V1.2.1 (1.16.5).jar", "project": "curseforge", "version": "3800511", "size": 117043620, "sha1": "774dba5dfe5374903da3758bd9cd1f2787de7f2f", "sha512": "f59ce24da1b663b1edef91c0aaa57e224cbfcdafbf436d0642beb36ffe55e234c204b5cf0dbd40ae333a74ff31f5f91ec64c99874addd3f93b2cf32a8e0c644d", "url": "https://mediafilez.forgecdn.net/files/3800/511/Ancient%20Realms%20V1.2.1%20%281.16.5%29.jar"}
+ ],
+ "missing": []}

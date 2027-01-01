@@ -4,8 +4,7 @@
 # every fire of the terrain has to be a red flame; one a modern building brings (a bastion's, "built") is set outside WorldGenFire and has the plain 20. LIT is the same for a fire set in play, with the chance at 100.
 # Run: SEARCH_EXTRA=<folder of these jars> VERIFY_EXTRA="-PshotSeed=7075129770057340151" tools/dev/verify-client.sh alfheim1710-red-flame
 mods: 1.7.10 Baubles-1.7.10
-mods: 1.7.10 gtnhlib-
-mods: 1.7.10 Botania-1.13.7-GTNH
+mods: 1.7.10 Botania r1.8-249
 mods: 1.7.10 Thaumcraft-1.7.10-4.2.3.5
 mods: 1.7.10 1.7.10-ASJCore
 mods: 1.7.10 Alfheim-67

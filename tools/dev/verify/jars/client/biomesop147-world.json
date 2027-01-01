@@ -1,0 +1,5 @@
+{"suite": "biomesop147-world",
+ "jars": [
+  {"line": ["1.4.7", "Biomes-O-Plenty"], "file": "Biomes-O-Plenty.zip", "project": "mcarchive", "version": "11a6c1e61d8641b50c89abff17bf58f004ca1cd602e9cd40dc305dcb1f8208c7", "size": 536115, "sha1": "a8174682f976001baa6a0d9a90448b8ef122e159", "sha512": "40add1177b8b2e021da33c079a24c3087f6669cb3554eb10fab367c674e59eaa6f7e253de519d6dcf19b51b0ce346b36e80f7d68854eb8c3fb22c2d9a8d5128a", "url": "https://b2.mcarchive.net/file/mcarchive/11a6c1e61d8641b50c89abff17bf58f004ca1cd602e9cd40dc305dcb1f8208c7/Biomes-O-Plenty.zip"}
+ ],
+ "missing": []}
