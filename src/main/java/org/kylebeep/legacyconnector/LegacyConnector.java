@@ -494,6 +494,7 @@ public final class LegacyConnector {
         game.addListener(net.neoforged.bus.api.EventPriority.HIGHEST, org.kylebeep.legacyconnector.v1_7_10.bridge.ItemBridge::onAttributeModifiers);
         // translated 1.20.1 mods read enchantments in their tags-updated handlers: the registries of that reload are the ones to read from (before the server exists)
         game.addListener(net.neoforged.bus.api.EventPriority.HIGHEST, (net.neoforged.neoforge.event.TagsUpdatedEvent e) -> {
+            org.kylebeep.legacyconnector.core.tags.StartTags.end();
             org.kylebeep.legacyconnector.v1_7_10.bridge.OresGivingWay1710.forget();
             org.kylebeep.legacyconnector.v1_20_1.migrate.MigrateContext.remember(e.getRegistryAccess());
             org.kylebeep.legacyconnector.v1_20_1.migrate.MiddleCompat.invalidateAll();

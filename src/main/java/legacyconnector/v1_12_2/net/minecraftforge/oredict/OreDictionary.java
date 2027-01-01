@@ -115,7 +115,8 @@ public class OreDictionary {
         synchronized (OreDictionary.class) {
             if (NAME_TO_ID.containsKey(name)) return true;
         }
-        return org.kylebeep.legacyconnector.v1_12_2.bridge.CrossVersion1122.foreignOreNames().contains(name);
+        return org.kylebeep.legacyconnector.v1_12_2.bridge.CrossVersion1122.foreignOreNames().contains(name)
+                || org.kylebeep.legacyconnector.v1_12_2.bridge.ModernOres1122.has(name);
     }
 
     public static int[] getOreIDs(ItemStack stack) {

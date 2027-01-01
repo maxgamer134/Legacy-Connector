@@ -619,7 +619,8 @@ public class OreDictionary {
     }
 
     public static boolean doesOreNameExist(String name) {
-        return nameToId.containsKey(name) || org.kylebeep.legacyconnector.v1_7_10.bridge.CrossVersion1710.foreignOreNames().contains(name);
+        return nameToId.containsKey(name) || org.kylebeep.legacyconnector.v1_7_10.bridge.CrossVersion1710.foreignOreNames().contains(name)
+                || !OreDictBridge.modernItemsCached(name).isEmpty();
     }
 
     public static boolean containsMatch(boolean strict, ItemStack[] inputs, ItemStack... targets) {

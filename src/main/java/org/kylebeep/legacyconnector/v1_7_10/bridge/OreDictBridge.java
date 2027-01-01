@@ -16,6 +16,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
+import org.kylebeep.legacyconnector.core.tags.StartTags;
 
 /**
  * Ore dictionary names <-> modern item tags. {@code ingotCopper} is {@code c:ingots/copper}, the NeoForge common
@@ -329,8 +330,13 @@ public final class OreDictBridge {
         return tagGeneration;
     }
 
+    private static int generation() {
+        return tagGeneration + StartTags.changes();
+    }
+
     /** Tags were (re)bound: what {@link #modernItemsCached} remembered is out of date. */
     public static void tagsChanged() {
+        StartTags.end();
         tagGeneration++;
         MODERN_ITEMS.clear();
     }
@@ -341,36 +347,48 @@ public final class OreDictBridge {
      */
     public static List<ItemStack> modernItemsCached(String oreName) {
         if (oreName == null) return List.of();
-        int generation = tagGeneration;
+        int generation = generation();
         ModernItems known = MODERN_ITEMS.get(oreName);
         if (known != null && known.generation() == generation) return known.items();
         List<ItemStack> items = List.copyOf(modernItemsFor(oreName));
-        if (generation == tagGeneration) MODERN_ITEMS.put(oreName, new ModernItems(generation, items));
+        if (generation == generation()) MODERN_ITEMS.put(oreName, new ModernItems(generation, items));
         return items;
     }
 
-    /** Modern items carrying the tag for {@code oreName} (only once tags are bound, i.e. in a running world). */
+    /** Modern items carrying the tag for {@code oreName}: the tag files' while old mods load ({@link StartTags}), the game's own once tags are bound. */
     public static List<ItemStack> modernItemsFor(String oreName) {
         List<ItemStack> out = new ArrayList<>();
-        TagKey<Item> key = TagKey.create(Registries.ITEM, tagFor(oreName));
-        BuiltInRegistries.ITEM.getTag(key).ifPresent(set -> {
-            for (var holder : set) {
-                if (isolated(holder.value())) continue;
-                ItemStack s = ItemStack.mcc$wrap(new net.minecraft.world.item.ItemStack(holder));
-                if (s != null) out.add(s);
-            }
+        for (Item item : tagged(tagFor(oreName))) {
+            ItemStack s = ItemStack.mcc$wrap(new net.minecraft.world.item.ItemStack(item));
+            if (s != null) out.add(s);
+        }
+        return out;
+    }
+
+    /** The items of a tag that legacy ore names may show. */
+    public static List<Item> tagged(ResourceLocation tag) {
+        List<Item> out = new ArrayList<>();
+        var start = StartTags.items(tag);
+        if (start != null) out.addAll(start);
+        else BuiltInRegistries.ITEM.getTag(TagKey.create(Registries.ITEM, tag)).ifPresent(set -> set.forEach(holder -> out.add(holder.value())));
+        out.removeIf(OreDictBridge::isolated);
+        return out;
+    }
+
+    /** The ore names of the tags of an item. */
+    public static Set<String> taggedNames(net.minecraft.world.item.ItemStack modern) {
+        Set<String> out = new LinkedHashSet<>();
+        if (modern.isEmpty() || isolated(modern.getItem())) return out;
+        var start = StartTags.tags(modern.getItem());
+        (start != null ? start.stream() : modern.getTags().map(TagKey::location)).forEach(tag -> {
+            String name = oreNameFor(tag);
+            if (name != null) out.add(name);
         });
         return out;
     }
 
     public static Set<String> modernNamesFor(ItemStack stack) {
-        Set<String> out = new LinkedHashSet<>();
-        if (isolated(stack.mcc$modern().getItem())) return out;
-        stack.mcc$modern().getTags().forEach(t -> {
-            String name = oreNameFor(t.location());
-            if (name != null) out.add(name);
-        });
-        return out;
+        return taggedNames(stack.mcc$modern());
     }
 
     /** Registers an item 1.7.10 did not have under an ore name. */

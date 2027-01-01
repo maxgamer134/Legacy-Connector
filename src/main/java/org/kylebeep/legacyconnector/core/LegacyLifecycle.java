@@ -283,6 +283,7 @@ public final class LegacyLifecycle {
 
     private static void runPhases(List<LegacyModRecord> mods, long start) {
         loading = true;
+        org.kylebeep.legacyconnector.core.tags.StartTags.begin();
 
         org.kylebeep.legacyconnector.api.internal.AddonHost.enter(org.kylebeep.legacyconnector.api.LegacyPhase.DISCOVERED);
         phase(mods, "construction", m -> LegacyMods.platform(m.version).construct(m));
