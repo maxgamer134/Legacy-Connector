@@ -80,7 +80,7 @@ expect ^HOLE .*oil :: lcS(function(l,p){return 'HOLE '+l.getBlockState(new (Java
 shot last-bucket
 js mc.gameMode.useItem(mc.player,lcHand); 'clicked'
 wait 20
-expect ^FILLED has \[0 buildcraft[a-z]*:[a-zA-Z_]* x1\] ground \[\] :: lcWhat('FILLED')
+expect ^FILLED has \[0 buildcraft[a-zA-Z_]*:[a-zA-Z_]* x1\] ground \[\] :: lcWhat('FILLED')
 expect ^HOLE .*air :: lcS(function(l,p){return 'HOLE '+l.getBlockState(new (Java.type('net.minecraft.core.BlockPos'))(1,120,2));})
 # the same calls a mod makes, in the running world. Two stacks used up before the gift (the hand and a slot beside it), both cleared after it
 cmd /kill @e[type=item]
