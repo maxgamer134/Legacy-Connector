@@ -33,7 +33,7 @@ public final class TagComparisons {
 
     /** @return the number of methods whose comparison was completed */
     public static int apply(ClassNode node, LegacyVersion version) {
-        return version.family() == LegacyVersion.V1_12_2 ? apply(node) : 0;
+        return 0;
     }
 
     public static int apply(ClassNode node) {

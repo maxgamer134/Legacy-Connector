@@ -826,8 +826,7 @@ public final class ItemStack implements legacyconnector.v1_12_2.net.minecraftfor
     public static boolean areItemStacksEqualUsingNBTShareTag(ItemStack a, ItemStack b) {
         if (a.isEmpty() && b.isEmpty()) return true;
         return !a.isEmpty() && !b.isEmpty() && a.getCount() == b.getCount() && a.getItem() == b.getItem() && a.getItemDamage() == b.getItemDamage()
-                && mcc$sameVariant(a, b) && areItemStackShareTagsEqual(a, b)
-                && org.kylebeep.legacyconnector.v1_12_2.bridge.SentStacks1122.sameUnsaid(a, b);
+                && mcc$sameVariant(a, b) && areItemStackShareTagsEqual(a, b);
     }
 
     /**
@@ -1295,8 +1294,7 @@ public final class ItemStack implements legacyconnector.v1_12_2.net.minecraftfor
      * that two compasses for different places do not become two for one.
      */
     public static boolean mcc$sameCaps(ItemStack a, ItemStack b) {
-        return (!a.mcc$mayKeepCaps() && !b.mcc$mayKeepCaps() || a.areCapsCompatible(b))
-                && org.kylebeep.legacyconnector.v1_12_2.bridge.SentStacks1122.sameUnsaid(a, b);
+        return !a.mcc$mayKeepCaps() && !b.mcc$mayKeepCaps() || a.areCapsCompatible(b);
     }
 
     /**
