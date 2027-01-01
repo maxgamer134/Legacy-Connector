@@ -1260,7 +1260,6 @@ public final class RenderContext {
 
     private static PoseStack pose(State s) {
         Frame f = s.frames.peek();
-        if (f == null && TickDrawing.begins()) f = s.frames.peek();
         return f == null ? null : f.pose;
     }
 
