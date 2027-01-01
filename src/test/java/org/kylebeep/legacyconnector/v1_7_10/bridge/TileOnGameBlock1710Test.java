@@ -422,4 +422,94 @@ class TileOnGameBlock1710Test {
         for (var e : level.added) if (e instanceof net.minecraft.world.entity.item.ItemEntity item && item.getItem().is(Items.IRON_ORE)) ore += item.getItem().getCount();
         assertEquals(5, ore);
     }
+
+    /** With a slot past the game's three. */
+    public static class RoomyFurnace extends ModFurnace {
+        legacyconnector.v1_7_10.net.minecraft.item.ItemStack tenth;
+
+        @Override
+        public void readFromNBT(NBTTagCompound tag) {
+            super.readFromNBT(tag);
+            var items = tag.getTagList("Items", 10);
+            for (int i = 0; i < items.tagCount(); i++) {
+                if (items.getCompoundTagAt(i).getByte("Slot") == 10) tenth = legacyconnector.v1_7_10.net.minecraft.item.ItemStack.loadItemStackFromNBT(items.getCompoundTagAt(i));
+            }
+        }
+    }
+
+    private static LegacyBlockEntity read(BlocksLevel level, net.minecraft.nbt.CompoundTag saved) {
+        var host = new LegacyBlockEntity(AT, Blocks.FURNACE.defaultBlockState());
+        host.loadWithComponents(saved, level.registryAccess());
+        level.setBlockEntity(host);
+        host.setLevel(level);
+        return host;
+    }
+
+    /** The game's furnace for a mod's that is away, which had five ore in its first slot and seven gold in its tenth. */
+    private static LegacyBlockEntity away(BlocksLevel level, String id) {
+        put(level);
+        var saved = level.getBlockEntity(AT).saveWithoutMetadata(level.registryAccess());
+        var gold = legacyconnector.v1_7_10.net.minecraft.item.ItemStack.mcc$wrap(new ItemStack(Items.GOLD_INGOT, 7));
+        var stack = gold.writeToNBT(new NBTTagCompound()).mcc$modern();
+        stack.putByte("Slot", (byte) 10);
+        saved.getCompound("legacy").getList("Items", 10).add(stack);
+        saved.getCompound("legacy").putString("id", id);
+        var host = read(level, saved);
+        assertSame(TileEntityFurnace.class, host.legacy().getClass());
+        return host;
+    }
+
+    private static void nextTick(BlocksLevel level) throws Exception {
+        var tasks = net.minecraft.util.thread.BlockableEventLoop.class.getDeclaredField("pendingRunnables");
+        tasks.setAccessible(true);
+        var queue = (java.util.Queue<?>) tasks.get(level.getServer());
+        for (Object task = queue.poll(); task != null; task = queue.poll()) ((Runnable) task).run();
+    }
+
+    private static int lying(BlocksLevel level, net.minecraft.world.item.Item kind) {
+        int count = 0;
+        for (var e : level.added) if (e instanceof net.minecraft.world.entity.item.ItemEntity item && item.getItem().is(kind)) count += item.getItem().getCount();
+        return count;
+    }
+
+    @Test
+    void theModGetsBackWhatTheGamesFurnaceNeverShowed() throws Exception {
+        var level = level().withWorldData();
+        var host = away(level, "legacytest:away_back_1710");
+        var games = (TileEntityFurnace) host.legacy();
+        games.setInventorySlotContents(0, ore(2)); // three were taken
+        games.setInventorySlotContents(1, old(Items.COAL));
+        var used = host.saveWithoutMetadata(level.registryAccess());
+
+        TileEntityBridge.addMapping(RoomyFurnace.class, "legacytest:away_back_1710");
+        host = read(level, used);
+        var tile = assertInstanceOf(RoomyFurnace.class, host.legacy());
+        assertEquals(2, tile.getStackInSlot(0).mcc$count());
+        assertNull(tile.getStackInSlot(1), "its data had none there");
+        assertEquals(7, tile.tenth.mcc$count());
+        assertEquals(9, tile.mark);
+        var saved = host.saveWithoutMetadata(level.registryAccess());
+        assertFalse(saved.contains("mcc$unknown"));
+        assertTrue(saved.contains("mcc$left"), "the coal waits for the next tick, also over a save");
+
+        host.onLoad();
+        host.onLoad();
+        nextTick(level);
+        assertEquals(1, lying(level, Items.COAL), "once");
+        assertEquals(0, lying(level, Items.IRON_ORE) + lying(level, Items.GOLD_INGOT));
+        assertFalse(host.saveWithoutMetadata(level.registryAccess()).contains("mcc$left"));
+    }
+
+    @Test
+    void itFallsOutWhenTheBlockGoesBeforeTheModIsBack() throws Exception {
+        var level = level().withWorldData();
+        var host = away(level, "legacytest:away_broken_1710");
+        ((TileEntityFurnace) host.legacy()).setInventorySlotContents(0, ore(2));
+        GuestTiles1710.broken(level.getBlockState(AT), level, AT, host.legacy());
+        assertEquals(2, lying(level, Items.IRON_ORE));
+        assertEquals(7, lying(level, Items.GOLD_INGOT));
+        assertFalse(host.saveWithoutMetadata(level.registryAccess()).contains("mcc$unknown"));
+        GuestTiles1710.broken(level.getBlockState(AT), level, AT, host.legacy());
+        assertEquals(7, lying(level, Items.GOLD_INGOT), "once");
+    }
 }
