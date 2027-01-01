@@ -1387,6 +1387,8 @@ net/minecraft/Util$OS	openUrl	(Ljava/net/URL;)V	Round11Compat	openUrl	-
 # TagLoader.directory up to 1.20.6 ("tags/items"; 1.21 made the folders singular), read by accessor mixins that name script events after it
 net/minecraft/tags/TagLoader	$get$directory	()Ljava/lang/String;	Round11Compat	tagLoaderDirectory	-
 net/minecraft/tags/TagManager	getTagDir	(Lnet/minecraft/resources/ResourceKey;)Ljava/lang/String;	Round11Compat	tagDir	-
+# a loader of a mod's own, made for such a folder, reads the files where 1.21.1 has them
+net/minecraft/tags/TagLoader	<init>	(Ljava/util/function/Function;Ljava/lang/String;)V	=args	0,PackPaths1201.modernFolder@1	(Ljava/util/function/Function;Ljava/lang/String;)V
 net/minecraft/world/item/BlockItem	updateState	(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/block/state/properties/Property;Ljava/lang/String;)Lnet/minecraft/world/level/block/state/BlockState;	Round11Compat	blockItemUpdateState	-
 net/minecraft/world/level/portal/PortalForcer	findPortalAround	(Lnet/minecraft/core/BlockPos;ZLnet/minecraft/world/level/border/WorldBorder;)Ljava/util/Optional;	Round11Compat	findPortalAround	-
 net/minecraft/client/gui/screens/ConfirmLinkScreen	confirmLinkNow	(Ljava/lang/String;Lnet/minecraft/client/gui/screens/Screen;Z)V	Round11ClientCompat	confirmLinkNow	-

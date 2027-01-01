@@ -1,0 +1,33 @@
+# A 1.18.2 recipe viewer reads the finished tags at the end of TagLoader.build and casts them to 1.18.2's Tag (BuiltTag1182); the client ended there before.
+# It keeps, per tag, what the tag file named: single entries by number and other tags by name. It knows a tag again by the object that Tag.Builder.build gave it.
+# Without the repair: ClassCastException "cannot be cast to ... Tag1171" in loadPost before the world is there.
+failures: all
+mods: 1.18.2 RoughlyEnoughItems-8
+mods: 1.18.2 architectury-4
+mods: 1.18.2 cloth-config-6
+wait 60
+expect ^LOADED true$ :: 'LOADED '+Java.type('net.neoforged.fml.ModList').get().isLoaded('roughlyenoughitems')
+js var TAG=function(name){var T=Java.type('me.shedaniel.rei.plugin.common.displays.tag.TagNodes'),R=Java.type('net.minecraft.core.registries.Registries'),L=Java.type('net.minecraft.resources.ResourceLocation'),m=T.TAG_DATA_MAP.get(R.ITEM);if(m==null)return name+' no item tags';var d=m.get(L.parse(name));if(d==null)return name+' missing of '+m.size();var I=Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM,out=[];Java.from(d.otherElements().toArray()).forEach(function(i){out.push(String(I.getKey(I.byId(i)).getPath()));});return name+' items '+out.sort().slice(0,3).join(',')+' ('+out.length+') tags '+Java.from(d.otherTags().toArray()).map(function(t){return String(t);}).sort().slice(0,3).join(',')+' ('+d.otherTags().size()+')';}
+js var BLOCKTAG=function(name){var T=Java.type('me.shedaniel.rei.plugin.common.displays.tag.TagNodes'),R=Java.type('net.minecraft.core.registries.Registries'),L=Java.type('net.minecraft.resources.ResourceLocation'),m=T.TAG_DATA_MAP.get(R.BLOCK);if(m==null)return name+' no block tags';var d=m.get(L.parse(name));if(d==null)return name+' missing of '+m.size();var I=Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK,out=[];Java.from(d.otherElements().toArray()).forEach(function(i){out.push(String(I.getKey(I.byId(i)).getPath()));});return name+' items '+out.sort().slice(0,3).join(',')+' ('+out.length+') tags '+Java.from(d.otherTags().toArray()).map(function(t){return String(t);}).sort().slice(0,3).join(',')+' ('+d.otherTags().size()+')';}
+# the game's own file: eleven planks, no other tag
+expect ^minecraft:planks items acacia_planks,bamboo_planks,birch_planks \(11\) tags  \(0\)$ :: TAG('minecraft:planks')
+# a tag of tags; the single blocks in front are the layer's own additions for the 1.7.10 ore names, in the game's tag as well
+expect ^minecraft:logs items .*\(\d+\) tags minecraft:crimson_stems,minecraft:logs_that_burn,minecraft:warped_stems \(3\)$ :: TAG('minecraft:logs')
+# the same of the blocks, whose folder has two names as well
+expect ^minecraft:planks items acacia_planks,bamboo_planks,birch_planks \(11\) tags  \(0\)$ :: BLOCKTAG('minecraft:planks')
+# the game has the same tags
+expect ^GAME planks 11$ :: (function(){var T=Java.type('net.minecraft.tags.ItemTags');return 'GAME planks '+Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.getTag(T.PLANKS).get().size();})()
+cmd /reload
+wait 100
+expect within 20 ^minecraft:planks items acacia_planks,bamboo_planks,birch_planks \(11\) tags  \(0\)$ :: TAG('minecraft:planks')
+expect ^minecraft:logs items .*\(\d+\) tags minecraft:crimson_stems,minecraft:logs_that_burn,minecraft:warped_stems \(3\)$ :: TAG('minecraft:logs')
+expect ^minecraft:planks items acacia_planks,bamboo_planks,birch_planks \(11\) tags  \(0\)$ :: BLOCKTAG('minecraft:planks')
+inv
+wait 40
+shot rei1182-inventory
+# the world opened again
+reload
+wait 60
+expect within 20 ^minecraft:planks items acacia_planks,bamboo_planks,birch_planks \(11\) tags  \(0\)$ :: TAG('minecraft:planks')
+expect ^minecraft:planks items acacia_planks,bamboo_planks,birch_planks \(11\) tags  \(0\)$ :: BLOCKTAG('minecraft:planks')
+logabsent (NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError|AbstractMethodError|IllegalAccessError|ClassCastException|MixinApplyError|InvalidInjectionException|InjectionError|Reported exception thrown)

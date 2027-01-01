@@ -289,9 +289,13 @@ public final class Round11Compat {
         }
     }
 
-    /** {@code TagManager.getTagDir(registryKey)}: {@code Registries.tagsDirPath}. */
+    /**
+     * {@code TagManager.getTagDir(registryKey)}: {@code Registries.tagsDirPath}, in the spelling of 1.18.2 to 1.20.1. Mods look a registry up by the folder
+     * of its tag loader, which they are told in that spelling too ({@link #tagLoaderDirectory}): REI found no item tags while the two differed.
+     */
     public static String tagDir(ResourceKey<? extends Registry<?>> key) {
-        return net.minecraft.core.registries.Registries.tagsDirPath(key);
+        String now = net.minecraft.core.registries.Registries.tagsDirPath(key);
+        return PLURAL_TAG_FOLDERS.getOrDefault(now, now);
     }
 
     /** The tag folders of vanilla registries that 1.21 renamed ({@code TagManager.CUSTOM_REGISTRY_DIRECTORIES} of 1.18.2 to 1.20.1). */

@@ -16,25 +16,17 @@ import org.kylebeep.legacyconnector.v1_17_1.migrate.Tag1171;
 public final class Tags1182 {
     private Tags1182() {}
 
+    private static final Tag1171<?> EMPTY = BuiltTag1182.copyOf(List.of());
+
     /** {@code Tag.empty()}. */
+    @SuppressWarnings("unchecked")
     public static <T> Tag1171<T> empty() {
-        return Tag1171.empty();
+        return (Tag1171<T>) EMPTY;
     }
 
     /** {@code new Tag(values)}: the values in their order (1.18.2 kept them as a list). */
     public static <T> Tag1171<T> of(Collection<T> values) {
-        List<T> list = List.copyOf(values);
-        return new Tag1171<>() {
-            @Override
-            public boolean contains(T value) {
-                return list.contains(value);
-            }
-
-            @Override
-            public List<T> getValues() {
-                return list;
-            }
-        };
+        return BuiltTag1182.copyOf(values);
     }
 
     /** {@code tag.getValues()}. */
@@ -49,7 +41,7 @@ public final class Tags1182 {
     @SuppressWarnings({"unchecked", "rawtypes"})
     public static Map<ResourceLocation, Tag1171<?>> loadResultTags(TagManager.LoadResult<?> result) {
         Map<ResourceLocation, Collection<?>> tags = (Map) result.tags();
-        return Maps.transformValues(tags, values -> of((Collection) values));
+        return Maps.transformValues(tags, values -> BuiltTag1182.of((Collection) values));
     }
 
     /*
@@ -100,7 +92,7 @@ public final class Tags1182 {
 
     static <T> Map<ResourceLocation, Tag1171<T>> asTags(Map<ResourceLocation, ? extends Collection<T>> built) {
         Map<ResourceLocation, Tag1171<T>> out = new java.util.LinkedHashMap<>();
-        for (var e : built.entrySet()) out.put(e.getKey(), of(e.getValue()));
+        for (var e : built.entrySet()) out.put(e.getKey(), BuiltTag1182.of(e.getValue()));
         return out;
     }
 }

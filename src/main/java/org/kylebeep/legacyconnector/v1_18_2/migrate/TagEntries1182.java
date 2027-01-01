@@ -20,7 +20,7 @@ import org.kylebeep.legacyconnector.v1_17_1.migrate.Tag1171;
  * (SRG {@code ITag$ItemEntry}, ...), one class each with a public {@code id}. 1.19 folded them into the class {@code TagEntry} (an id and two flags).
  * Each stand-in is a 1.21.1 {@code TagEntry} of its kind (so the tag loader and builders take it) that keeps 1.18's public {@code id} field and type,
  * so a mod's {@code new}, {@code instanceof} and field reads keep working on the entries it made. Entries the game's loader made are plain
- * {@code TagEntry}s, not instances of these classes (1.21.1 builds them from the tag file itself).
+ * {@code TagEntry}s (1.21.1 builds them from the tag file itself); a mod that takes one out of its builder entry gets the kind it is ({@link #entry}).
  * {@link #serializeTo} is 1.18's {@code Tag.Entry.serializeTo(JsonArray)} on any entry: its tag-file form, as 1.18 wrote it.
  *
  * <p>The builder calls of 1.16-1.18's {@code Tag.Builder} that {@link TagBuilder1182} (a list of the loader's entries) cannot declare itself:
@@ -75,6 +75,18 @@ public final class TagEntries1182 {
         }
     }
 
+    /**
+     * {@code builderEntry.entry()} ({@code getEntry()} up to 1.17): the entry as one of the four kinds, which a mod tells apart with {@code instanceof} and
+     * whose {@code id} it reads. An entry a mod made itself, of these or its own kinds, is the same object; the game's list stays as it is.
+     */
+    public static TagEntry entry(TagLoader.EntryWithSource from) {
+        TagEntry entry = from.entry();
+        if (entry == null || entry.getClass() != TagEntry.class) return entry;
+        ResourceLocation id = entry.getId();
+        if (entry.isTag()) return entry.isRequired() ? new TagRefEntry(id) : new OptionalTagEntry(id);
+        return entry.isRequired() ? new ElementEntry(id) : new OptionalElementEntry(id);
+    }
+
     /** {@code entry.serializeTo(array)}: a mod's own entry kind writes itself; a built-in kind is written as its tag-file form (TagEntry.CODEC). */
     public static void serializeTo(TagEntry entry, JsonArray array) {
         if (entry instanceof LegacyTagEntry1182 legacy) {
@@ -116,7 +128,7 @@ public final class TagEntries1182 {
         }
     }
 
-    private static <T> TagEntry.Lookup<T> lookup(Function<ResourceLocation, Tag1171<T>> tags, Function<ResourceLocation, T> elements) {
+    static <T> TagEntry.Lookup<T> lookup(Function<ResourceLocation, Tag1171<T>> tags, Function<ResourceLocation, T> elements) {
         return new TagEntry.Lookup<>() {
             @Override
             public T element(ResourceLocation id) {
