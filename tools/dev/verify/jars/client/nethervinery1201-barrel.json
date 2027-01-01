@@ -1,0 +1,7 @@
+{"suite": "nethervinery1201-barrel",
+ "jars": [
+  {"line": ["1.20.1", "letsdo-nethervinery-forge-1.2.19"], "file": "letsdo-nethervinery-forge-1.2.19.jar", "project": "4TTDxtOx", "version": "am5K7Gy8", "size": 650907, "sha1": "6df80983483698e392179d4eab3e75e4afdc22b7", "sha512": "7da52de48e9d7143b6421155a7cc2c0c119759c32a6d5cc787034e6e7e7ac81820a77ef63e9aec90a3c657b68bd06577adda80176e800a832555cf50679bca75", "url": "https://cdn.modrinth.com/data/4TTDxtOx/versions/am5K7Gy8/letsdo-nethervinery-forge-1.2.19.jar"},
+  {"line": ["1.20.1", "letsdo-vinery-forge-1.4.41"], "file": "letsdo-vinery-forge-1.4.41.jar", "project": "1DWmBJVA", "version": "2I4cH49O", "size": 2041283, "sha1": "68ed3fa9524bef601064f49f60a30423db2f8fdc", "sha512": "22c900eb1542d9d47b21f9708e76f25d82dc2393a800ed5e447ba34ef8756d6460e4b981a7d7585ddcf2796c5e6b2d8355403e5c830966bc5aa628f6468500e9", "url": "https://cdn.modrinth.com/data/1DWmBJVA/versions/2I4cH49O/letsdo-vinery-forge-1.4.41.jar"},
+  {"line": ["1.20.1", "architectury-9.2.14-forge"], "file": "architectury-9.2.14-forge.jar", "project": "lhGA9TYQ", "version": "1MKTLiiG", "size": 580602, "sha1": "a52918a500ff421180a1cbd1a0cabee712134ec4", "sha512": "cf67f2050cafa00f0bee42e6d7bef77fdb808ac4f71742f7b4d6d5c1e6ffb49561a5a252f332d2b78a9767bdb5faa284611790dba303fbdc736ae36d794f61c7", "url": "https://cdn.modrinth.com/data/lhGA9TYQ/versions/1MKTLiiG/architectury-9.2.14-forge.jar"}
+ ],
+ "missing": []}

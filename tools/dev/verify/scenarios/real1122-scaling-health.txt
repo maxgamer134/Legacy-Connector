@@ -1,0 +1,44 @@
+# Scaling Health 1.12.2 (with Silent Lib): a heart container adds a heart for good, kept through a death; the mod's own hearts and its difficulty bar are on the screen.
+# judge: scaling-hearts shows eleven or more hearts (a second row or the mod's coloured hearts over the first), no missing textures; scaling-crystal the heart crystal ore and items.
+failures: all
+mods: 1.12.2 ScalingHealth-1.12.2-1.3.42
+mods: 1.12.2 SilentLib-1.12.2-3.0.14
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/real1122.js").normalize().toAbsolutePath())); "loaded"
+expect ^function$ :: typeof R.client
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doMobSpawning false
+cmd /time set 6000
+cmd /weather clear
+cmd /fill -12 148 -12 12 148 12 minecraft:stone
+cmd /fill -12 149 -12 12 162 12 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 0
+cmd /clear @s
+wait 20
+cmd /gamemode survival @s
+cmd /experience set @s 30 levels
+expect ^MAX 20 20$ :: 'MAX '+R.onServer(function(p){return p.getMaxHealth();})+' '+mc.player.getMaxHealth()
+cmd /item replace entity @s hotbar.0 with scalinghealth:heartcontainer 3
+slot 0
+wait 5
+useitem
+wait 20
+expect ^MAX 22 22 left 2$ :: 'MAX '+R.onServer(function(p){return p.getMaxHealth();})+' '+mc.player.getMaxHealth()+' left '+R.onServer(function(p){return p.getInventory().getItem(0).getCount();})
+cmd /setblock 0 150 3 scalinghealth:crystalore
+cmd /item replace entity @s hotbar.1 with scalinghealth:crystalshard
+cmd /item replace entity @s hotbar.2 with scalinghealth:medkit
+cmd /item replace entity @s hotbar.3 with scalinghealth:bandage
+wait 10
+shot scaling-crystal
+useitem
+wait 20
+useitem
+wait 20
+expect ^MAX 26 26$ :: 'MAX '+R.onServer(function(p){return p.getMaxHealth();})+' '+mc.player.getMaxHealth()
+expect ^HEALTH 26$ :: 'HEALTH '+Math.round(mc.player.getHealth())
+shot scaling-hearts
+cmd /gamerule keepInventory true
+cmd /gamerule doImmediateRespawn true
+cmd /kill @s
+wait 60
+expect ^ALIVE true 26$ :: 'ALIVE '+mc.player.isAlive()+' '+mc.player.getMaxHealth()
+logabsent (?i)(exception|failed).{0,80}(scalinghealth|silentchaos)

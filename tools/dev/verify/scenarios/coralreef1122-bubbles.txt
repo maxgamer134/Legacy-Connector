@@ -1,0 +1,27 @@
+# CoralReef 2.5 (1.12.2, #546): the bubbles over a reef. They are the mod's own (BlockCoral.randomDisplayTick makes one for each open side of a coral under water, its
+# option "bubbles" turns them off), and both games ask 667 blocks within 16 and 667 within 32 blocks in each tick. This looks at how many there are and what they cost.
+# judge: a reef floor full of corals under water, bubbles rising between them, no block missing or see-through.
+mods: 1.12.2 CoralReef-2.5-1.12.2
+world: minecraft:flat
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule randomTickSpeed 0
+cmd /time set 6000
+cmd /gamemode spectator @s
+cmd /fill -16 99 -16 16 99 16 minecraft:stone
+cmd /fill -17 100 -17 17 106 17 minecraft:glass outline
+cmd /fill -16 100 -16 16 105 16 minecraft:water
+js lcT=Java.type; lcR=lcT("net.minecraft.core.registries.BuiltInRegistries"); lcBP=lcT("net.minecraft.core.BlockPos"); lcOn=function(f){var o="";server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);o=String(f(p,server.overworld()));}catch(x){o="failed "+x;}});return o;}; "ready"
+js lcOn(function(p,l){var c=[],r=null;for(var b of lcR.BLOCK){var k=String(lcR.BLOCK.getKey(b));if(/^coralreef:.*reef/.test(k)&&r==null)r=b;else if(/^coralreef:.*coral/.test(k))c.push(b);}lcReef=r;lcCoral=c;return r+" "+c;})
+expect ^[1-9][0-9]* corals$ :: lcOn(function(p,l){for(var x=-16;x<=16;x++)for(var z=-16;z<=16;z++){l.setBlock(new lcBP(x,100,z),lcReef.defaultBlockState(),2);if((x+z)%2==0)l.setBlock(new lcBP(x,101,z),lcCoral[Math.abs(x*7+z)%lcCoral.length].defaultBlockState(),2);}var n=0;for(var x=-16;x<=16;x++)for(var z=-16;z<=16;z++){if(lcCoral.indexOf(l.getBlockState(new lcBP(x,101,z)).getBlock())>=0)n++;}return n+" corals";})
+cmd /tp @s 0 103 12 180 20
+wait 200
+shot coralreef1122-reef
+# how many there are at once, and the time of a frame with them and (the option off) without
+js lcBubbles=function(){var n=0;mc.executeBlocking(function(){var f=mc.particleEngine.getClass().getDeclaredField("particles");f.setAccessible(true);for(var q of f.get(mc.particleEngine).values())for(var p of q)if(/BubbleParticle/.test(p.getClass().getName()))n++;});return n;}; "counted by their class: the water makes particles of its own"
+js lcMs=function(){var t=0;mc.executeBlocking(function(){t=mc.getFps();});return t;}; "frames "+lcMs()+", particles "+lcBubbles()
+expect ^bubbles rise :: (function(){var n=lcBubbles();return (n>20?"bubbles rise":"few")+", "+n+" at once, "+lcMs()+" frames a second";})()
+js (function(){var c=lcT("primetoxinz.coralreef.CoralReef$ConfigHandler");c.bubbles=false;return "off";})()
+wait 200
+expect ^none left :: (function(){var n=lcBubbles();return (n<20?"none left":"left")+", "+n+" at once, "+lcMs()+" frames a second";})()
+logabsent (NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError|AbstractMethodError|IllegalAccessError)

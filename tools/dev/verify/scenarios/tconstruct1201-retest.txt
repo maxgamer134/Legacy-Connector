@@ -1,0 +1,115 @@
+# Tinkers' Construct 1.20.1, the points its first client test left open (docs/agent-notes/tinkers-construct-client-retest.md): the world opens and closes and
+# opens again, the world list has its background, the guidebook opens, and every EMI page of the mod's recipes draws (the durability of a tool in a recipe
+# once called itself until the stack overflowed). EMI and JEI are the pack's native ones.
+#   SEARCH_EXTRA=<test jars> VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh tconstruct1201-retest
+failures: all
+mods: 1.20.1 TConstruct-1.20.1-3.12.1
+mods: 1.20.1 Mantle-1.20.1-1.11.128
+mods: . emi-1.1.24+1.21.1+neoforge
+mods: . jei-1.21.1-neoforge-19.70.0.469
+world: minecraft:flat
+cmd /gamemode creative @s
+cmd /time set 6000
+cmd /give @s tconstruct:materials_and_you
+wait 20
+slot 0
+expect ^BOOK open$ :: (function(){try{var H=Java.type('net.minecraft.world.InteractionHand').MAIN_HAND;mc.execute(function(){mc.player.getMainHandItem().use(mc.level,mc.player,H);});return 'BOOK open';}catch(e){return 'ERR '+e;}})()
+wait 40
+expect ^SCREEN slimeknights\.mantle.*BookScreen$ :: 'SCREEN '+(mc.screen==null?'none':mc.screen.getClass().getName())
+shot tconstruct1201-retest-book
+js mc.execute(function(){mc.setScreen(null);}); 'closed'
+expect within 90 ^EMI loaded$ :: 'EMI '+(Java.type('dev.emi.emi.runtime.EmiReloadManager').isLoaded()?'loaded':'loading')
+expect ^PAGES [1-9][0-9]*  :: (function(){var P=Java.type('dev.emi.emi.api.EmiApi').getRecipeManager(),l=[],n=[];P.getCategories().forEach(function(c){if(String(c.getId().getNamespace())=='tconstruct'&&P.getRecipes(c).size()>0){l.push(c);n.push(c.getId().getPath()+'='+P.getRecipes(c).size());}});emiCats=l;emiSeen=[];var r='PAGES '+l.length+'  '+n.join(' ');log.info(r);return r;})()
+js emiOpen=function(i){var l=emiCats;if(i>=l.length)return 'none';mc.execute(function(){Java.type('dev.emi.emi.api.EmiApi').displayRecipeCategory(l[i]);});return 'PAGE '+l[i].getId();}; 'ready'
+js emiOpen(0)
+wait 10
+shot tconstruct1201-retest-emi0
+js emiSeen.push(mc.screen==null?'none':mc.screen.getClass().getSimpleName()); emiSeen.length
+js emiOpen(1)
+wait 10
+js emiSeen.push(mc.screen==null?'none':mc.screen.getClass().getSimpleName()); emiSeen.length
+js emiOpen(2)
+wait 10
+js emiSeen.push(mc.screen==null?'none':mc.screen.getClass().getSimpleName()); emiSeen.length
+js emiOpen(3)
+wait 10
+js emiSeen.push(mc.screen==null?'none':mc.screen.getClass().getSimpleName()); emiSeen.length
+js emiOpen(4)
+wait 10
+shot tconstruct1201-retest-emi4
+js emiSeen.push(mc.screen==null?'none':mc.screen.getClass().getSimpleName()); emiSeen.length
+js emiOpen(5)
+wait 10
+js emiSeen.push(mc.screen==null?'none':mc.screen.getClass().getSimpleName()); emiSeen.length
+js emiOpen(6)
+wait 10
+js emiSeen.push(mc.screen==null?'none':mc.screen.getClass().getSimpleName()); emiSeen.length
+js emiOpen(7)
+wait 10
+js emiSeen.push(mc.screen==null?'none':mc.screen.getClass().getSimpleName()); emiSeen.length
+js emiOpen(8)
+wait 10
+js emiSeen.push(mc.screen==null?'none':mc.screen.getClass().getSimpleName()); emiSeen.length
+js emiOpen(9)
+wait 10
+js emiSeen.push(mc.screen==null?'none':mc.screen.getClass().getSimpleName()); emiSeen.length
+js emiOpen(10)
+wait 10
+js emiSeen.push(mc.screen==null?'none':mc.screen.getClass().getSimpleName()); emiSeen.length
+js emiOpen(11)
+wait 10
+js emiSeen.push(mc.screen==null?'none':mc.screen.getClass().getSimpleName()); emiSeen.length
+js emiOpen(12)
+wait 10
+js emiSeen.push(mc.screen==null?'none':mc.screen.getClass().getSimpleName()); emiSeen.length
+js emiOpen(13)
+wait 10
+js emiSeen.push(mc.screen==null?'none':mc.screen.getClass().getSimpleName()); emiSeen.length
+js emiOpen(14)
+wait 10
+js emiSeen.push(mc.screen==null?'none':mc.screen.getClass().getSimpleName()); emiSeen.length
+js emiOpen(15)
+wait 10
+js emiSeen.push(mc.screen==null?'none':mc.screen.getClass().getSimpleName()); emiSeen.length
+js emiOpen(16)
+wait 10
+js emiSeen.push(mc.screen==null?'none':mc.screen.getClass().getSimpleName()); emiSeen.length
+js emiOpen(17)
+wait 10
+js emiSeen.push(mc.screen==null?'none':mc.screen.getClass().getSimpleName()); emiSeen.length
+js emiOpen(18)
+wait 10
+js emiSeen.push(mc.screen==null?'none':mc.screen.getClass().getSimpleName()); emiSeen.length
+js emiOpen(19)
+wait 10
+js emiSeen.push(mc.screen==null?'none':mc.screen.getClass().getSimpleName()); emiSeen.length
+js emiOpen(20)
+wait 10
+js emiSeen.push(mc.screen==null?'none':mc.screen.getClass().getSimpleName()); emiSeen.length
+js emiOpen(21)
+wait 10
+js emiSeen.push(mc.screen==null?'none':mc.screen.getClass().getSimpleName()); emiSeen.length
+js emiOpen(22)
+wait 10
+js emiSeen.push(mc.screen==null?'none':mc.screen.getClass().getSimpleName()); emiSeen.length
+js emiOpen(23)
+wait 10
+js emiSeen.push(mc.screen==null?'none':mc.screen.getClass().getSimpleName()); emiSeen.length
+expect ^SEEN RecipeScreen$ :: 'SEEN '+emiSeen.filter(function(v,i,a){return a.indexOf(v)==i;}).join(' ')
+js mc.execute(function(){mc.setScreen(null);}); 'closed'
+js java.lang.System.setProperty("lc.level", String(mc.getLevelSource().getBaseDir().toFile().list()[0]))
+js var G = Java.type("net.minecraft.client.gui.screens.GenericMessageScreen"); var C = Java.type("net.minecraft.network.chat.Component"); var T = Java.type("net.minecraft.client.gui.screens.TitleScreen"); mc.level.disconnect(); mc.disconnect(new G(C.translatable("menu.savingLevel"))); mc.setScreen(new T()); "left"
+expect within 60 true :: String(mc.level == null && mc.getSingleplayerServer() == null)
+wait 20
+js mc.execute(function(){var T=Java.type('net.minecraft.client.gui.screens.TitleScreen'),S=Java.type('net.minecraft.client.gui.screens.worldselection.SelectWorldScreen');mc.setScreen(new S(new T()));}); 'list'
+wait 40
+expect ^SCREEN SelectWorldScreen$ :: 'SCREEN '+(mc.screen==null?'none':mc.screen.getClass().getSimpleName())
+shot tconstruct1201-retest-worldlist
+js mc.createWorldOpenFlows().openWorld(String(java.lang.System.getProperty("lc.level")), function () {})
+expect within 120 ^Player$ :: mc.player == null ? "none" : "Player"
+wait 60
+expect ^KEPT tconstruct:materials_and_you$ :: 'KEPT '+Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.getKey(mc.player.getInventory().getItem(0).getItem())
+shot tconstruct1201-retest-back
+logabsent StackOverflowError
+logabsent (NoSuchMethodError|AbstractMethodError|NoSuchFieldError).*(slimeknights|dev\.emi)
+logabsent Failed to encode|Exception (generating|loading) .*recipe screen

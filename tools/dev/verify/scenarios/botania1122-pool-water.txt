@@ -1,0 +1,30 @@
+# Botania (1.12.2) with Sodium: the water of a mana pool is an animated icon the mod draws itself every frame, by its place in the atlas. Sodium leaves out the animation of an
+# icon nobody draws, and only hears of this one when the place is asked for. The atlas is read back: the icon stands still while no pool is there and moves in the pool.
+# judge: the two pictures show the pool full of blue water, with another pattern on it.
+mods: 1.12.2 Botania r1.10-363
+mods: 1.12.2 Baubles-1.12-1.5
+world: minecraft:flat
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /time set 6000
+cmd /fill -8 100 -8 8 100 8 minecraft:stone
+cmd /tp @s 0.5 101 -0.7 0 50
+wait 60
+js lcT=Java.type; lcGL=lcT("org.lwjgl.opengl.GL45C"); lcB=lcT("org.lwjgl.BufferUtils"); lcA=function(){return mc.getTextureManager().getTexture(lcT("net.minecraft.client.renderer.texture.TextureAtlas").LOCATION_BLOCKS);}; lcSp=null; lcA().getTextures().forEach(function(k,v){if(String(k).indexOf("botania:")==0&&String(k).indexOf("mana_water")>0)lcSp=v;}); lcHash=function(){var w=lcSp.contents().width(),h=lcSp.contents().height(),b=lcB.createByteBuffer(w*h*4);lcGL.glGetTextureSubImage(lcA().getId(),0,lcSp.getX(),lcSp.getY(),0,w,h,1,0x1908,0x1401,b);var x=7;for(var i=0;i<w*h*4;i++)x=(x*31+b.get(i))|0;return x;}; "ready"
+expect ^only visible true, botania:[a-z0-9_/]*mana_water$ :: "only visible "+lcT("net.caffeinemc.mods.sodium.client.SodiumClientMod").options().performance.animateOnlyVisibleTextures+", "+lcSp.contents().name()
+js lcOld=lcHash(); "read"
+wait 37
+expect ^stands still$ :: lcHash()===lcOld?"stands still":"moves"
+cmd /setblock 0 101 1 botania:pool[meta=1]
+wait 60
+js lcOld=lcHash(); "read"
+expect within 10 ^moves$ :: lcHash()===lcOld?"stands still":"moves"
+shot pool1122-water-1
+wait 25
+shot pool1122-water-2
+cmd /setblock 0 101 1 minecraft:air
+wait 60
+js lcOld=lcHash(); "read"
+wait 37
+expect ^stands still$ :: lcHash()===lcOld?"stands still":"moves"

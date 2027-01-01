@@ -1,0 +1,23 @@
+# 1.12.2 mods' mobs are told of their data changes (notifyDataManagerChange), on the client too: a fish, a slime and a zombie of a mod
+# take their size from a synced value, and a mod's villager is drawn beside them. Then the server sets the fish's size value itself.
+mods: 1.12.2 OceanicExpanse
+mods: 1.12.2 inventorypets
+world: minecraft:flat
+cmd /difficulty normal
+cmd /fill -8 148 -3 8 148 10 minecraft:stone
+cmd /tp @s 0.5 149 -0.5 0 12
+wait 20
+cmd /time set 13000
+cmd /summon oe:salmon -3.5 149 5.5 {Size:2,NoAI:1b,Invulnerable:1b,PersistenceRequired:1b}
+cmd /summon oe:tropical_slime 2.5 149 6.5 {Size:3,NoAI:1b,Invulnerable:1b,PersistenceRequired:1b}
+cmd /summon oe:drowned -1.0 149 5.5 {IsBaby:1b,NoAI:1b,Invulnerable:1b,PersistenceRequired:1b}
+cmd /summon inventorypets:entitybillgates 0.5 149 5.5 {NoAI:1b,Invulnerable:1b,PersistenceRequired:1b}
+wait 60
+expect oe:salmon=1\.05( |$) :: (function(){var o=[];mc.level.entitiesForRendering().forEach(function(e){var k=String(Java.type('net.minecraft.core.registries.BuiltInRegistries').ENTITY_TYPE.getKey(e.getType()));if(k.indexOf('oe:')==0||k.indexOf('inventorypets:')==0)o.push(k+'='+Math.round(e.getBbWidth()*100)/100);});return o.sort().join(' ');})()
+expect oe:tropical_slime=2\.04( |$) :: (function(){var o=[];mc.level.entitiesForRendering().forEach(function(e){var k=String(Java.type('net.minecraft.core.registries.BuiltInRegistries').ENTITY_TYPE.getKey(e.getType()));if(k.indexOf('oe:')==0||k.indexOf('inventorypets:')==0)o.push(k+'='+Math.round(e.getBbWidth()*100)/100);});return o.sort().join(' ');})()
+expect oe:drowned=0\.3( |$) :: (function(){var o=[];mc.level.entitiesForRendering().forEach(function(e){var k=String(Java.type('net.minecraft.core.registries.BuiltInRegistries').ENTITY_TYPE.getKey(e.getType()));if(k.indexOf('oe:')==0||k.indexOf('inventorypets:')==0)o.push(k+'='+Math.round(e.getBbWidth()*100)/100);});return o.sort().join(' ');})()
+expect inventorypets:entitybillgates=0\.6( |$) :: (function(){var o=[];mc.level.entitiesForRendering().forEach(function(e){var k=String(Java.type('net.minecraft.core.registries.BuiltInRegistries').ENTITY_TYPE.getKey(e.getType()));if(k.indexOf('oe:')==0||k.indexOf('inventorypets:')==0)o.push(k+'='+Math.round(e.getBbWidth()*100)/100);});return o.sort().join(' ');})()
+shot mob-data1122
+# the server side: the fish is told of a value it sets itself (only its data callback resizes it here)
+expect ^SHRUNK 0\.55$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var l=server.getPlayerList().getPlayers().get(0).serverLevel(),R=Java.type('net.minecraft.core.registries.BuiltInRegistries').ENTITY_TYPE,f=null;l.getAllEntities().forEach(function(e){if(String(R.getKey(e.getType()))=='oe:salmon')f=e;});var x=f.mcc$legacy(),F=x.getClass().getDeclaredField('SALMON_SIZE');F.setAccessible(true);x.getDataManager().set(F.get(null),0);return 'SHRUNK '+Math.round(f.getBbWidth()*100)/100;}catch(e){return 'error '+e;}}})).join()
+logabsent (NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError|AbstractMethodError|IllegalAccessError|ClassCastException|NullPointerException|Reported exception thrown|failed \(logged once\)|An exception was thrown in the code of legacy)

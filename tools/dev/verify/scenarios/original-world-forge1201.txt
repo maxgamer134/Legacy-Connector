@@ -1,0 +1,31 @@
+# Survey: a small world of the ORIGINAL 1.20.1 Forge server (spec forge1201) opened here; what of the mods' blocks, block entities, items and entities is there.
+#   SEARCH_EXTRA=<test jars> JAVA8_HOME=<Java 8> MINECRAFT_EULA=true tools/dev/verify-client.sh original-world-forge1201
+mods: 1.20.1 alexsmobs-1.22.9
+mods: 1.20.1 citadel-2.6.3-1.20.1
+mods: 1.20.1 TConstruct-1.20.1-3.12.1.231
+mods: 1.20.1 Mantle-1.20.1-1.11.128
+world: minecraft:flat
+original: forge1201
+failures: all
+wait 40
+open original-forge1201
+wait 300
+cmd /tp @s 7 104 14 180 15
+wait 300
+expect ^BLOCKS :: (function(){var out='none';server.executeBlocking(function(){try{var BP=Java.type('net.minecraft.core.BlockPos');var O=server.overworld();var reg=server.registryAccess();var a=[];[1,3,5,7,9,11].forEach(function(x){var p=new BP(x,100,1);O.getChunk(x>>4,0);var s=String(O.getBlockState(p)).replace('Block','');var be=O.getBlockEntity(p);a.push(x+':'+s+(be?' '+String(be.saveWithFullMetadata(reg)):' no-be'));});out='BLOCKS '+a.join(' || ').substring(0,3500);}catch(e){out='err '+e;}});return out;})()
+expect ^ENTITIES 6\b :: (function(){var out='none';server.executeBlocking(function(){try{var O=server.overworld();var R=Java.type('net.minecraft.core.registries.BuiltInRegistries');var Tag=Java.type('net.minecraft.nbt.CompoundTag');var a=[];var it=O.getAllEntities().iterator();while(it.hasNext()){var e=it.next();var k=String(R.ENTITY_TYPE.getKey(e.getType()));if(k=='minecraft:player'||k=='alexsmobs:grizzly_bear'&&e.getCustomName()==null)continue;var t=new Tag();e.saveWithoutId(t);var s=k+' at '+Math.round(e.getX())+','+Math.round(e.getY())+','+Math.round(e.getZ());['CustomName','NeoForgeData','ForgeData','ForgeCaps','neoforge:attachments','HandItems','Item'].forEach(function(n){if(t.contains(n))s+=' '+n+'='+String(t.get(n));});if(t.contains('attributes'))s+=' attributes='+String(t.get('attributes')).substring(0,400);if(e.getX()<16&&e.getY()>99)a.push(s);}out='ENTITIES '+a.length+' '+a.join(' || ').substring(0,3500);}catch(e){out='err '+e;}});return out;})()
+shot original-world-forge1201
+expect ^MORE :: (function(){var out='none';server.executeBlocking(function(){try{var O=server.overworld();var reg=server.registryAccess();var BP=Java.type('net.minecraft.core.BlockPos');var a=[];[[3,100,3],[9,100,3],[12,100,1],[14,100,1],[6,100,10]].forEach(function(q){var p=new BP(q[0],q[1],q[2]);var be=O.getBlockEntity(p);a.push(q.join(',')+':'+(be?String(be.saveWithFullMetadata(reg)):' no-be '+O.getBlockState(p)));});out='MORE '+a.join(' || ').substring(0,3500);}catch(e){out='err '+e;}});return out;})()
+# the player stands by the spawner while it is watched
+expect ^STANDS :: (function(){var out='none';server.executeBlocking(function(){try{var P=server.getPlayerList().getPlayers().get(0);server.getCommands().performPrefixedCommand(server.createCommandSourceStack(),'gamemode creative @a');P.teleportTo(6.5,100.0,13.5);out='STANDS '+P.blockPosition();}catch(e){out='err '+e;}});return out;})()
+wait 40
+wait 600
+expect ^BEARS [1-9] :: (function(){var out='none';server.executeBlocking(function(){try{var O=server.overworld();var reg=server.registryAccess();var BP=Java.type('net.minecraft.core.BlockPos');var n=0,it=O.getAllEntities().iterator();while(it.hasNext()){var e=it.next();if(String(e.getType()).indexOf('grizzly_bear')>=0&&e.getCustomName()==null)n++;}var P=server.getPlayerList().getPlayers().get(0);var be=O.getBlockEntity(new BP(6,100,10));out='BEARS '+n+' player '+P.gameMode.getGameModeForPlayer()+' '+P.blockPosition()+' alive '+P.isAlive()+' ticking '+O.isPositionEntityTicking(new BP(6,100,10))+' spawner '+String(be.saveWithoutMetadata(reg)).substring(0,80);}catch(e){out='err '+e;}});return out;})()
+# the marker a missing mod leaves, put here with the mod installed, then the chunk is read again
+expect ^MARKER [1-9] :: (function(){var out='none';server.executeBlocking(function(){try{server.getCommands().performPrefixedCommand(server.createCommandSourceStack(),'summon minecraft:marker 4 101 9 {NeoForgeData:{legacyconnector_missing_mod:1b,legacyconnector_unread_entity:{id:"alexsmobs:grizzly_bear",Pos:[4.5d,101.0d,9.5d],NoAI:1b,PersistenceRequired:1b,CustomName:\'{"text":"Back"}\'}}}');var n=0,it=server.overworld().getAllEntities().iterator();while(it.hasNext()){if(String(it.next().getType()).indexOf('marker')>=0)n++;}out='MARKER '+n;}catch(e){out='err '+e;}});return out;})()
+wait 40
+reload
+wait 400
+expect ^ENTITIES 7\b :: (function(){var out='none';server.executeBlocking(function(){try{var O=server.overworld();var R=Java.type('net.minecraft.core.registries.BuiltInRegistries');var Tag=Java.type('net.minecraft.nbt.CompoundTag');var a=[];var it=O.getAllEntities().iterator();while(it.hasNext()){var e=it.next();var k=String(R.ENTITY_TYPE.getKey(e.getType()));if(k=='minecraft:player'||k=='alexsmobs:grizzly_bear'&&e.getCustomName()==null)continue;var t=new Tag();e.saveWithoutId(t);var s=k+' at '+Math.round(e.getX())+','+Math.round(e.getY())+','+Math.round(e.getZ());['CustomName','NeoForgeData','ForgeData','ForgeCaps','neoforge:attachments','HandItems','Item'].forEach(function(n){if(t.contains(n))s+=' '+n+'='+String(t.get(n));});if(t.contains('attributes'))s+=' attributes='+String(t.get('attributes')).substring(0,400);if(e.getX()<16&&e.getY()>99)a.push(s);}out='ENTITIES '+a.length+' '+a.join(' || ').substring(0,3500);}catch(e){out='err '+e;}});return out;})()
+expect ^BACK 1$ :: (function(){var out='none';server.executeBlocking(function(){try{var n=0,it=server.overworld().getAllEntities().iterator();while(it.hasNext()){var c=it.next().getCustomName();if(c!=null&&String(c.getString())=='Back')n++;}out='BACK '+n;}catch(e){out='err '+e;}});return out;})()
+expect ^MORE :: (function(){var out='none';server.executeBlocking(function(){try{var O=server.overworld();var reg=server.registryAccess();var BP=Java.type('net.minecraft.core.BlockPos');var a=[];[[3,100,3],[9,100,3],[12,100,1],[14,100,1],[6,100,10]].forEach(function(q){var p=new BP(q[0],q[1],q[2]);var be=O.getBlockEntity(p);a.push(q.join(',')+':'+(be?String(be.saveWithFullMetadata(reg)):' no-be '+O.getBlockState(p)));});out='MORE '+a.join(' || ').substring(0,3500);}catch(e){out='err '+e;}});return out;})()

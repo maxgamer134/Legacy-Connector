@@ -1,0 +1,50 @@
+# #114 HBM Nuclear Tech CE 1.12.2: "Radiation doesn't work, most models fail to load, bombs don't work". The reporter's steps: hold something radioactive,
+# place a nuclear bomb, fill it, light it with redstone. The bomb carves copies of whole chunk sections in threads of its own and puts them into
+# the array of Chunk.getBlockStorageArray(), and its fallout does the same. Little Boy's radius is set from 120 to 40 to keep the run short.
+# <test jars> need the mod and CTM. Pictures: the bomb and the radioactive item, the cloud, the crater.
+mods: 1.12.2 NTM-CE-1.12.2-2.6.1.0
+mods: 1.12.2 CTM-MC1.12.2
+cmd /gamerule doMobSpawning false
+cmd /fill -32 88 -32 31 91 31 minecraft:stone
+cmd /fill -32 92 -32 31 95 31 minecraft:stone
+cmd /fill -32 96 -32 31 99 31 minecraft:stone
+# a field where the fallout comes down: the mod lays a fallout block with the chance 0.1 - (d / 100 - 0.7)^2, d in blocks (the range is 2.5 times the radius of 40), so none near the crater and about one column in eleven here
+cmd /fill 56 99 -16 87 99 15 minecraft:stone
+cmd /fill 70 110 -24 73 110 -21 minecraft:barrier
+cmd /tp @s 6.5 101 0.5 90 10
+wait 40
+cmd /setblock 0 100 0 hbm:nuke_boy
+cmd /gamemode survival @s
+cmd /item replace entity @s weapon.mainhand with hbm:ingot_polonium
+wait 40
+shot ntm1122-bomb
+# the item in the hand irradiates its holder, who had none before
+expect within 30 ^RAD [0-9.E-]*[1-9][0-9.E-]*$ :: (function(){var r="RAD";server.executeBlocking(function(){try{var p=Java.type("org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122").wrap(server.getPlayerList().getPlayers().get(0));r="RAD "+Java.type("com.hbm.capability.HbmLivingProps").getRadiation(p);}catch(e){r="RAD "+e;}});return r;})()
+cmd /clear @s
+cmd /gamemode creative @s
+expect ^READY true$ :: (function(){var r="READY";server.executeBlocking(function(){try{var W=Java.type("org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122").wrap(server.overworld()),P=Java.type("legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos");Java.type("com.hbm.config.BombConfig").boyRadius=40;var t=W.getTileEntity(new P(0,100,0)),M=Java.type("com.hbm.items.ModItems"),S=Java.type("legacyconnector.v1_12_2.net.minecraft.item.ItemStack"),l=[M.boy_shielding,M.boy_target,M.boy_bullet,M.boy_propellant,M.boy_igniter];for(var i=0;i<5;i++)t.inventory.setStackInSlot(i,new S(l[i]));r="READY "+t.isReady();}catch(e){r="READY "+e;}});return r;})()
+# a place to stand outside the crater, and a view that reaches the far end of the slab (6 chunks away; the test client sees 4)
+js mc.options.renderDistance().set(java.lang.Integer.valueOf(10)); mc.options.broadcastOptions(); "ok"
+cmd /fill 74 124 -1 77 124 1 minecraft:barrier
+cmd /tp @s 75.5 125 0.5 90 25
+wait 100
+expect within 30 ^STANDS true$ :: 'STANDS '+(mc.player.getY()>124)
+expect ^BEFORE stone=9 client=9$ :: (function(){var c=[[3,97,0],[-8,95,0],[0,93,12],[0,97,-16],[15,96,3],[-20,98,2],[2,98,20],[-14,97,-14],[24,98,0]],B=Java.type("net.minecraft.core.BlockPos"),T=Java.type("net.minecraft.world.level.block.Blocks").STONE,a=0,b=0;for(var i=0;i<9;i++)if(mc.level.getBlockState(new B(c[i][0],c[i][1],c[i][2])).is(T))b++;server.executeBlocking(function(){var l=server.overworld();for(var i=0;i<9;i++)if(l.getBlockState(new B(c[i][0],c[i][1],c[i][2])).is(T))a++;});return "BEFORE stone="+a+" client="+b;})()
+cmd /setblock 1 100 0 minecraft:redstone_block
+wait 60
+shot ntm1122-cloud
+# nine places of the slab 3 to 24 blocks from the bomb are gone, for the server and on the player's screen
+expect within 180 ^AFTER stone=0 client=0$ :: (function(){var c=[[3,97,0],[-8,95,0],[0,93,12],[0,97,-16],[15,96,3],[-20,98,2],[2,98,20],[-14,97,-14],[24,98,0]],B=Java.type("net.minecraft.core.BlockPos"),T=Java.type("net.minecraft.world.level.block.Blocks").STONE,a=0,b=0;for(var i=0;i<9;i++)if(mc.level.getBlockState(new B(c[i][0],c[i][1],c[i][2])).is(T))b++;server.executeBlocking(function(){var l=server.overworld();for(var i=0;i<9;i++)if(l.getBlockState(new B(c[i][0],c[i][1],c[i][2])).is(T))a++;});return "AFTER stone="+a+" client="+b;})()
+wait 100
+shot ntm1122-crater
+# the fallout turned the slab to slag and came down on the field, and gives off no radiation there: the original (Forge 1.12.2, the same slab and field) had
+# 54 fallout blocks of 1024 and 0 for 220 seconds. The bomb writes them into the chunk sections, so they never get the first tick that raises the radiation;
+# a fallout block that is placed does (3.3 there). Ten seconds are several of its ticks.
+expect within 400 ^FALLOUT blocks=(3[5-9]|[4-9][0-9]) of 1024 rad=\S+ changed=[1-9][0-9]*$ :: (function(){var r="FALLOUT";server.executeBlocking(function(){try{var l=server.overworld(),W=Java.type("org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122").wrap(l),P=Java.type("legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos"),R=Java.type("com.hbm.handler.radiation.RadiationSystemNT"),B=Java.type("net.minecraft.core.BlockPos"),H=Java.type("net.minecraft.world.level.levelgen.Heightmap$Types").WORLD_SURFACE,K=Java.type("net.minecraft.core.registries.BuiltInRegistries").BLOCK,n=0,f=0,m=0;for(var x=56;x<88;x++)for(var z=-16;z<16;z++){var q=new B(x,100,z);if(K.getKey(l.getBlockState(q).getBlock())=="hbm:fallout"){f++;m=Math.max(m,R.getRadForCoord(W,new P(q.getX(),q.getY(),q.getZ())));}}for(var x=-32;x<32;x+=4)for(var z=-32;z<32;z+=4){var y=l.getHeight(H,x,z)-1;for(var d=0;d<3;d++)if(K.getKey(l.getBlockState(new B(x,y-d,z)).getBlock()).getNamespace()=="hbm"){n++;break;}}r="FALLOUT blocks="+f+" of 1024 rad="+m+" changed="+n;}catch(e){r="FALLOUT "+e;}});return r;})()
+wait 200
+expect ^FALLOUT blocks=(3[5-9]|[4-9][0-9]) of 1024 rad=0(\.0)? changed=[1-9][0-9]*$ :: (function(){var r="FALLOUT";server.executeBlocking(function(){try{var l=server.overworld(),W=Java.type("org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122").wrap(l),P=Java.type("legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos"),R=Java.type("com.hbm.handler.radiation.RadiationSystemNT"),B=Java.type("net.minecraft.core.BlockPos"),H=Java.type("net.minecraft.world.level.levelgen.Heightmap$Types").WORLD_SURFACE,K=Java.type("net.minecraft.core.registries.BuiltInRegistries").BLOCK,n=0,f=0,m=0;for(var x=56;x<88;x++)for(var z=-16;z<16;z++){var q=new B(x,100,z);if(K.getKey(l.getBlockState(q).getBlock())=="hbm:fallout"){f++;m=Math.max(m,R.getRadForCoord(W,new P(q.getX(),q.getY(),q.getZ())));}}for(var x=-32;x<32;x+=4)for(var z=-32;z<32;z+=4){var y=l.getHeight(H,x,z)-1;for(var d=0;d<3;d++)if(K.getKey(l.getBlockState(new B(x,y-d,z)).getBlock()).getNamespace()=="hbm"){n++;break;}}r="FALLOUT blocks="+f+" of 1024 rad="+m+" changed="+n;}catch(e){r="FALLOUT "+e;}});return r;})()
+cmd /tp @s 71.5 111 -22.5 0 40
+wait 100
+shot ntm1122-fallout
+# a cable asked for its shape by what is no World failed on a cast the height check had copied
+logabsent ClassCastException

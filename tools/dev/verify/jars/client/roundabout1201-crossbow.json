@@ -1,0 +1,5 @@
+{"suite": "roundabout1201-crossbow",
+ "jars": [
+  {"line": ["1.20.1", "Roundabout-forge-1.20.1-3.8.1"], "file": "Roundabout-forge-1.20.1-3.8.1.jar", "project": "IDI5Ie1o", "version": "rcHxUf7r", "size": 57659799, "sha1": "36246f159805396e7395f7451441f0253714eada", "sha512": "34a15b62835d2aa62b66f7758c0cac6b9604f2dd39fc9e8a6575f99e7f0b9a55849279b00f1d3ef78ee033cc9e3423a1b1503c6121ff3d777920e38d9be98a46", "url": "https://cdn.modrinth.com/data/IDI5Ie1o/versions/rcHxUf7r/Roundabout-forge-1.20.1-3.8.1.jar"}
+ ],
+ "missing": []}

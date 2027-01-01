@@ -1,0 +1,19 @@
+# Issue 765: MultifaceBlock was a plain block in 1.18.2 and is abstract in 1.21.1, so four of the mod's blocks were stand-ins without the face
+# properties; their configured features then failed, and with them the mod's biome handler (NoSuchElementException) and tree decorator.
+mods: 1.18.2 verdure-1.18.2-1.1.3a
+world: minecraft:normal
+wait 40
+expect ^FACES 4$ :: (function(){try{var B=Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK;var RL=Java.type('net.minecraft.resources.ResourceLocation');var n=0;['daisies','blue_daisies','pink_daisies','wildflowers'].forEach(function(p){var it=B.get(RL.parse('verdure:'+p)).getStateDefinition().getProperties().iterator();while(it.hasNext()){if(String(it.next().getName())=='down'){n++;break;}}});return 'FACES '+n;}catch(x){return 'ERR '+x;}})()
+cmd /setblock ~2 ~ ~ minecraft:stone
+cmd /setblock ~2 ~1 ~ verdure:daisies[down=true]
+wait 10
+expect ^PLACED 1$ :: (function(){try{var p=server.getPlayerList().getPlayers().get(0);var s=p.serverLevel().getBlockState(p.blockPosition().offset(2,1,0));return 'PLACED '+(String(s.getBlock()).indexOf('verdure:daisies')>=0?1:s);}catch(x){return 'ERR '+x;}})()
+expect ^FEATURE true$ :: (function(){try{var R=Java.type('net.minecraft.core.registries.Registries');var RL=Java.type('net.minecraft.resources.ResourceLocation');return 'FEATURE '+server.registryAccess().registryOrThrow(R.PLACED_FEATURE).containsKey(RL.parse('verdure:patch_daisies'));}catch(x){return 'ERR '+x;}})()
+cmd /tp @p 3000 150 3000
+wait 300
+cmd /tp @p -3000 150 3000
+wait 300
+shot verdure-terrain
+logabsent threw in its BiomeLoading1182 handler
+logabsent verdure:patch_daisies could not be made
+logabsent as it does not exist in Block{verdure:

@@ -1,0 +1,5 @@
+{"suite": "real1122-techguns",
+ "jars": [
+  {"line": ["1.12.2", "techguns-2.2.0.1"], "file": "techguns-2.2.0.1.jar", "project": "U6fWJkVe", "version": "fbzBNaZi", "size": 28618850, "sha1": "7c51aa3d11c08e9b10d7191a796f7d1c33b623b5", "sha512": "dba6eb6ece8cc9c9b3a8316dcae6d1ec02ed0ce5cbd1f12c7210ea2ffb4478cff29682f9f5bbfbd738db59853586f282de8445a5e569db1ad1c069d44999fbf7", "url": "https://cdn.modrinth.com/data/U6fWJkVe/versions/fbzBNaZi/techguns-2.2.0.1.jar"}
+ ],
+ "missing": []}

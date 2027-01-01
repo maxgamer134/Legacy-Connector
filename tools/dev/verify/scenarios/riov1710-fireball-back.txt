@@ -1,0 +1,20 @@
+# #644 (NewDreamer23187 12-16: the Demon Angel's fireball cannot be hit back). The mob shoots 1.7.10's own EntityLargeFireball (its attackEntity), an entity no
+# mod registers. In 1.7.10 EntityFireball.canBeCollidedWith is true and a hit sends it along the attacker's look (attackEntityFrom). The fireball stands
+# still in front of the player, who aims at it and hits; it must fly away from them and count as theirs. Mists of RioV 2.2.3 stands in for the 2.1.9 (1.6.4) of the report.
+mods: 1.7.10 RioV
+cmd /difficulty normal
+cmd /gamerule doMobSpawning false
+cmd /gamerule doMobGriefing false
+cmd /fill -6 148 -6 6 148 60 minecraft:bedrock
+cmd /tp @s 0.5 149 0.5 0 0
+wait 40
+slot 0
+expect ^placed$ :: (function(){var W=Java.type("legacyconnector.v1_7_10.net.minecraft.world.World"),F=Java.type("legacyconnector.v1_7_10.net.minecraft.entity.projectile.EntityLargeFireball"),D=Java.type("sheenrox82.RioV.src.entity.mob.hostile.boss.EntityDemonAngel");server.executeBlocking(function(){var w=W.mcc$wrap(server.overworld());var a=new D(w);a.setPosition(0.5,149,30.5);var f=new F(w,a,0,0,-1);f.accelerationX=0;f.accelerationY=0;f.accelerationZ=0;f.setPosition(0.5,150.1,3.0);w.spawnEntityInWorld(f);lcBall=f;});return "placed";})()
+wait 20
+shot before
+expect ^AIM true :: (function(){var e=mc.crosshairPickEntity;return "AIM "+(e!=null&&String(e.getClass().getSimpleName()).indexOf("Projectile")>=0)+" "+e;})()
+expect ^BALL still at 3.0 shooter EntityDemonAngel$ :: "BALL still at "+lcBall.mcc$entity().getZ().toFixed(1)+" shooter "+lcBall.shootingEntity.getClass().getSimpleName()
+attack
+wait 6
+shot after
+expect ^AWAY true shooter EntityPlayerMP$ :: "AWAY "+(lcBall.accelerationZ>0.09&&lcBall.mcc$entity().getZ()>5)+" shooter "+lcBall.shootingEntity.getClass().getSimpleName()

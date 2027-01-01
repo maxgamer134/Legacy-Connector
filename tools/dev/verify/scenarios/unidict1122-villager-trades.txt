@@ -1,0 +1,9 @@
+# #744: UniDict's villager integration beside a modern Immersive Engineering. Its constructor looks for IE 1.12's trade classes by name when IE counts
+# as loaded; a guard answers "not loaded" for that one call. Without the guard UniDict logs "Couldn't load villager fields/classes!".
+mods: 1.12.2 UniDict-1.12.2-3.0.10
+mods: 1.12.2 WanionLib-1.12.2
+mods: . ImmersiveEngineering-1.21.1
+failures: all
+world: minecraft:flat
+expect within 60 ^UNIDICT ie true villagers true$ :: (function(){var J=Java.type,t=String(J('java.nio.file.Files').readString(mc.gameDirectory.toPath().resolve('logs/latest.log'),J('java.nio.charset.StandardCharsets').ISO_8859_1));return 'UNIDICT ie '+J('net.neoforged.fml.ModList').get().isLoaded('immersiveengineering')+' villagers '+(t.indexOf('Villagers now offer even better deals')>=0);})()
+logabsent Couldn't load villager fields

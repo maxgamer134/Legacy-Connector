@@ -99,6 +99,7 @@ js (function(){mc.setScreen(null);return 'closed';})()
 wait 5
 inv
 wait 20
+expect ^CreativeModeInventoryScreen$ :: mc.screen == null ? 'none' : mc.screen.getClass().getSimpleName()
 expect ^TAB minecraft:textures/gui/container/creative_inventory/tab_furniture\.png$ :: (function(){try{var r='';var s=mc.screen;var tab=null;Java.type('net.minecraft.core.registries.BuiltInRegistries').CREATIVE_MODE_TAB.entrySet().forEach(function(e){if(String(e.getKey().location()).indexOf('legacyconnector:legacy12_')==0&&tab==null)tab=e.getValue();});var m=null;for(var c=s.getClass();c!=null&&m==null;c=c.getSuperclass())Java.from(c.getDeclaredMethods()).forEach(function(q){if(String(q.getName())=='selectTab')m=q;});m.setAccessible(true);m.invoke(s,tab);r='TAB '+tab.getBackgroundTexture();log.info(r);return r;}catch(e){log.info('CFM err '+e);return 'CFM err '+e;}})()
 wait 15
 shot furniture705-tab

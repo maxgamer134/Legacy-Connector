@@ -1,0 +1,18 @@
+# NetherCraft 1.9b (Beta 1.7.3) makes the vanilla swords, shovels, picks and axes again at their numbers and under their names (mod_Nether.<clinit>: new ItemCustomPickaxe(22, ..)
+# named pickaxeDiamond, id 278), to give them its own list of blocks. They are the vanilla items, not a second set; its other items are its own.
+# judge: -tools: the hotbar shows the vanilla iron sword, diamond pick, stone axe and golden shovel.
+#   NOPERF=1 SEARCH_EXTRA=<test jars> tools/dev/verify-client.sh b173-nethercraft-tools
+mods: b1.7.3 NetherCraftv1.9b - Client-Side
+world: minecraft:flat
+failures: all
+js T=Java.type;I=T("legacyconnector.vb1_7_3.net.minecraft.item.Item");S=T("org.kylebeep.legacyconnector.vb1_7_3.StacksB173");ST=T("net.minecraft.world.item.ItemStack");BR=T("net.minecraft.core.registries.BuiltInRegistries");"ready"
+expect ^made again 15 of 15, vanilla 15$ :: (function(){var n=0,v=0,all=[269,270,271,272,273,274,275,276,277,278,279,283,284,285,286];for(var i of all){if(/ItemCustom/.test(I.ITEMS[i].getClass().getName()))n++;if(BR.ITEM.getKey(S.modernItem(i,0)).getNamespace()=="minecraft")v++;}return "made again "+n+" of "+all.length+", vanilla "+v;})()
+expect ^swords 5 vanilla 5$ :: (function(){var n=0,v=0;for(var i of [267,268,272,276,283]){if(/ItemCustomSword/.test(I.ITEMS[i].getClass().getName()))n++;if(BR.ITEM.getKey(S.modernItem(i,0)).getNamespace()=="minecraft")v++;}return "swords "+n+" vanilla "+v;})()
+expect ^own [1-9]\d* tools 0$ :: (function(){var n=0,t=0;for(var k of BR.ITEM.keySet())if((""+k.getNamespace()).indexOf("b173_")==0){n++;if(/^(iron|wood|stone|diamond|gold)_?(sword|shovel|pick|hatchet|axe)|^(sword|shovel|pickaxe|hatchet)_(iron|wood|stone|diamond|gold)$/.test(""+k.getPath()))t++;}return "own "+n+" tools "+t;})()
+cmd /item replace entity @s hotbar.0 with minecraft:iron_sword
+cmd /item replace entity @s hotbar.1 with minecraft:diamond_pickaxe
+cmd /item replace entity @s hotbar.2 with minecraft:stone_axe
+cmd /item replace entity @s hotbar.3 with minecraft:golden_shovel
+wait 20
+shot nethercraft-tools
+logabsent NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError|AbstractMethodError|IllegalAccessError|VerifyError

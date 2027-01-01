@@ -1,0 +1,8 @@
+# Builds made for Minecraft 1.9 only (no 1.9.4 in their file): the line 1.9.x, and the folder mods/1.9/. Jars from Modrinth (jars/mc19.json).
+1.9.4 Bookshelf-1.9-1.2.0.243.jar
+1.9.4 BiomesOPlenty-1.9-4.0.2.2018-universal.jar
+1.9.4 CodeChickenLib-1.9-2.0.1.29-universal.jar
+1.9.4 DarkUtilities-1.9-1.1.0.35.jar
+1.9.4 refinedstorage-0.6.15.jar
+1.9.4 BadMobs-1.9-1.1.0.15.jar
+1.9 AdditionalBanners-1.9-1.1.0.16.jar

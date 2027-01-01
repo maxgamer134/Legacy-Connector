@@ -1,0 +1,59 @@
+# Thaumcraft 4.2.3.5 (1.7.10, #75): the six golem cores nobody had tried: liquid (5), essentia (6), lumber (7), use (8), sort (10) and fish (11).
+# Read in the mod: a golem's home is the block it was put on (home minus the side); lumber cuts logs within six blocks of its home, fish wants water under open air within
+# eight, liquid carries from a marked source block to the tank at home, essentia from the jar under it to a marked jar, use holds what the chest at home has and
+# right-clicks the marked block, sort brings what the chest at home has to the marked chest that already holds the same.
+# judge: -start: six stone golems on a stone floor, each at its work place; -end: the logs gone, wheat sprouts on the farmland. The checks look at the work done, not at the golem.
+mods: 1.7.10 Thaumcraft-1.7.10-4.2.3.5
+world: minecraft:flat
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /gamerule randomTickSpeed 0
+cmd /weather clear
+cmd /time set 6000
+cmd /fill -20 146 -10 20 148 12 minecraft:stone
+cmd /fill -20 149 -10 20 158 12 minecraft:air
+cmd /gamemode creative @s
+cmd /tp @s 0.5 153 -8.5 0 30
+wait 40
+# lumber
+cmd /fill -16 149 5 -16 152 5 minecraft:oak_log
+# fish
+cmd /fill -8 148 4 -5 148 7 minecraft:water
+# use: a chest with seeds, farmland beside it
+cmd /setblock 9 149 3 minecraft:chest
+cmd /fill 10 148 6 11 148 6 minecraft:farmland[moisture=7]
+# sort: the chest at home and two chests that hold one of a kind
+cmd /setblock 16 149 3 minecraft:chest
+cmd /setblock 14 149 7 minecraft:chest
+cmd /setblock 18 149 7 minecraft:chest
+# liquid: a source block
+cmd /setblock 0 148 7 minecraft:water
+wait 10
+js lcT=Java.type; lcS=lcT("net.minecraft.world.item.ItemStack"); lcI=lcT("net.minecraft.world.item.Items"); lcBP=lcT("net.minecraft.core.BlockPos"); lcBR=lcT("net.minecraft.core.registries.BuiltInRegistries"); lcLS=lcT("legacyconnector.v1_7_10.net.minecraft.item.ItemStack"); lcW=lcT("legacyconnector.v1_7_10.net.minecraft.world.World"); lcDir=lcT("legacyconnector.v1_7_10.net.minecraftforge.common.util.ForgeDirection"); lcOn=function(f){var o="";server.executeBlocking(function(){try{o=String(f(server.getPlayerList().getPlayers().get(0)));}catch(x){o="failed "+x;}});return o;}; lcGive=function(p,i,s){p.getInventory().setItem(i,s);p.inventoryMenu.broadcastChanges();return "given "+!s.isEmpty();}; lcTile=function(x,y,z){return lcW.mcc$wrap(server.overworld()).getTileEntity(x,y,z);}; lcId=function(l,x,y,z){return String(lcBR.BLOCK.getKey(l.getBlockState(new lcBP(x,y,z)).getBlock()));}; lcHand=function(p){var s=p.getMainHandItem();return s.isEmpty()?"empty":s.getCount()+" "+lcBR.ITEM.getKey(s.getItem());}; lcTake=function(i){mc.executeBlocking(function(){var m=mc.player.containerMenu;mc.gameMode.handleInventoryMouseClick(m.containerId,i,0,lcT("net.minecraft.world.inventory.ClickType").PICKUP,mc.player);});return "clicked";}; lcSlot=function(p,i){return p.containerMenu.getSlot(i).getItem();}; lcName=function(s){return s.isEmpty()?"empty":String(lcBR.ITEM.getKey(s.getItem()));}; "ready"
+js lcGW=function(){return lcW.mcc$wrap(server.overworld());}; lcMark=function(l){var a=new (lcT("java.util.ArrayList"))();for(var i=0;i<l.length;i++){var m=l[i];a.add(new (lcT("thaumcraft.common.entities.golems.Marker"))(m[0],m[1],m[2],0,1,-1));}return a;}; lcGolem=function(p,core,x,y,z,side,marks,filter){var C=lcT("thaumcraft.common.config.ConfigItems").itemGolemPlacer;var s=new lcLS(C,1,5);var t=new (lcT("legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound"))();t.setByte("core",core);s.setTagCompound(t);var E=lcT("org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge");var ok=C.spawnCreature(lcGW(),x+0.5,y,z+0.5,side,s,E.wrap(p));var n=0;for(var e of server.overworld().getAllEntities()){var g=E.wrap(e);if(g instanceof lcT("thaumcraft.common.entities.golems.EntityGolemBase")&&g.getCore()==core){n++;g.setMarkers(lcMark(marks));if(filter!=null)g.inventory.setInventorySlotContents(0,filter);}}return "core "+core+" placed "+ok+" golems "+n;}; "ready"
+js lcCount=function(x,y,z,item){var c=server.overworld().getBlockEntity(new lcBP(x,y,z));return c==null?-1:c.countItem(item);}; lcPut=function(x,y,z,slot,item,n){server.overworld().getBlockEntity(new lcBP(x,y,z)).setItem(slot,new lcS(item,n));}; "ready"
+expect ^tiles TileCrucible TileJarFillable TileJarFillable$ :: lcOn(function(p){var B=lcT("thaumcraft.common.config.ConfigBlocks"),w=lcGW();w.setBlock(0,149,3,B.blockMetalDevice,0,3);w.setBlock(5,149,3,B.blockJar,0,3);w.setBlock(7,149,4,B.blockJar,0,3);w.getTileEntity(5,149,3).addToContainer(lcT("thaumcraft.api.aspects.Aspect").WATER,40);var n=function(x,z){return String(w.getTileEntity(x,149,z).getClass().getSimpleName());};return "tiles "+n(0,3)+" "+n(5,3)+" "+n(7,4);})
+expect ^filled 16 8 8 1 1$ :: lcOn(function(p){lcPut(9,149,3,0,lcI.WHEAT_SEEDS,16);lcPut(16,149,3,0,lcI.COBBLESTONE,8);lcPut(16,149,3,1,lcI.DIRT,8);lcPut(14,149,7,0,lcI.COBBLESTONE,1);lcPut(18,149,7,0,lcI.DIRT,1);return "filled "+lcCount(9,149,3,lcI.WHEAT_SEEDS)+" "+lcCount(16,149,3,lcI.COBBLESTONE)+" "+lcCount(16,149,3,lcI.DIRT)+" "+lcCount(14,149,7,lcI.COBBLESTONE)+" "+lcCount(18,149,7,lcI.DIRT);})
+js lcR5=lcOn(function(p){return lcGolem(p,5,0,149,4,3,[[0,148,7]],null);}); lcR5
+expect ^core 5 placed true golems 1$ :: lcR5
+js lcR6=lcOn(function(p){return lcGolem(p,6,5,150,3,1,[[7,149,4]],null);}); lcR6
+expect ^core 6 placed true golems 1$ :: lcR6
+js lcR7=lcOn(function(p){return lcGolem(p,7,-14,149,3,1,[],null);}); lcR7
+expect ^core 7 placed true golems 1$ :: lcR7
+js lcR8=lcOn(function(p){return lcGolem(p,8,9,149,4,3,[[10,148,6],[11,148,6]],new lcLS(lcT("legacyconnector.v1_7_10.net.minecraft.init.Items").wheat_seeds,1,0));}); lcR8
+expect ^core 8 placed true golems 1$ :: lcR8
+js lcR10=lcOn(function(p){return lcGolem(p,10,16,149,4,3,[[14,149,7],[18,149,7]],null);}); lcR10
+expect ^core 10 placed true golems 1$ :: lcR10
+js lcR11=lcOn(function(p){return lcGolem(p,11,-6,149,2,1,[],null);}); lcR11
+expect ^core 11 placed true golems 1$ :: lcR11
+wait 20
+shot tc4-cores-start
+expect within 120 ^logs 0$ :: lcOn(function(p){var n=0;for(var y=149;y<153;y++)if(lcId(server.overworld(),-16,y,5)=="minecraft:oak_log")n++;return "logs "+n;})
+expect within 60 ^crucible has water$ :: lcOn(function(p){return "crucible "+(lcTile(0,149,3).tank.getFluidAmount()>0?"has water":"empty");})
+expect within 60 ^jar has essentia$ :: lcOn(function(p){return "jar "+(lcTile(7,149,4).amount>0?"has essentia":"empty")+(lcTile(5,149,3).amount+lcTile(7,149,4).amount>40?" too much":"");})
+expect within 60 ^planted 2$ :: lcOn(function(p){var n=0;for(var x=10;x<12;x++)if(lcId(server.overworld(),x,149,6)=="minecraft:wheat")n++;return "planted "+n;})
+expect within 90 ^sorted 9 9 left 0$ :: lcOn(function(p){return "sorted "+lcCount(14,149,7,lcI.COBBLESTONE)+" "+lcCount(18,149,7,lcI.DIRT)+" left "+(lcCount(16,149,3,lcI.COBBLESTONE)+lcCount(16,149,3,lcI.DIRT));})
+expect within 300 ^fished [1-9]\d*$ :: lcOn(function(p){var n=0;for(var e of server.overworld().getAllEntities())if(e instanceof lcT("net.minecraft.world.entity.item.ItemEntity")&&e.getX()<-1&&e.getX()>-12)n++;return "fished "+n;})
+shot tc4-cores-end
+logabsent (AIHarvestLogs|AIFish|AILiquid|AIEssentia|AISorting|AIUseItem).*(Exception|Error)

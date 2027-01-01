@@ -1,0 +1,46 @@
+# KyleBeep/Legacy-Connector#105: enchanted armour of an old mod glints when worn (1.12.2).
+# judge: -plain: up to three sets of the mod and the game's diamond, no glint. -enchanted and -close: every set shines as the diamond beside it does, over the whole
+#   piece (a band that moves, so there are several pictures), without stripes or holes; nothing is painted over with the glint's texture. -worn: the player from behind and the figure in the inventory shine too.
+# SEARCH_EXTRA=<test jars> VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh armour-glint1122
+mods: 1.12.2 TechReborn-1.12.2-2
+mods: 1.12.2 RebornCore-1.12.2
+failures: all
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/armour-glint.js").normalize().toAbsolutePath())); "loaded"
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set 6000
+cmd /weather clear
+cmd /difficulty peaceful
+cmd /fill -8 148 -8 8 148 8 minecraft:smooth_stone
+cmd /fill -8 149 -8 8 156 8 minecraft:air
+cmd /gamemode creative @s
+js mc.options.glintStrength().set(java.lang.Double.valueOf(1.0)); "ok"
+cmd /tp @s 0.6 149 -3.4 0 8
+wait 40
+expect ^DRESSED 4 :: GLINT.dress("techreborn")
+wait 40
+expect ^FOIL 0 of :: GLINT.seen()
+shot armour-glint1122-plain
+expect ^ENCHANTED :: GLINT.enchant()
+wait 40
+expect ^FOIL (\d+) of \1$ :: GLINT.seen()
+shot armour-glint1122-enchanted
+wait 40
+shot armour-glint1122-enchanted2
+wait 40
+shot armour-glint1122-enchanted3
+cmd /tp @s 2.2 149 -1.4 0 8
+wait 20
+shot armour-glint1122-close
+wait 40
+shot armour-glint1122-close2
+expect ^WORN :: GLINT.wear(0)
+cmd /tp @s 0.6 149 -3.4 180 8
+js mc.options.setCameraType(Java.type("net.minecraft.client.CameraType").THIRD_PERSON_BACK); "ok"
+wait 40
+shot armour-glint1122-worn
+cmd /gamemode survival @s
+wait 10
+inv
+wait 20
+shot armour-glint1122-inventory

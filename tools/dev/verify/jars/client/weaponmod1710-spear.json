@@ -1,0 +1,5 @@
+{"suite": "weaponmod1710-spear",
+ "jars": [
+  {"line": ["1.7.10", "weaponmod-forge-1.7.10-1.26.0"], "file": "weaponmod-forge-1.7.10-1.26.0.jar", "project": "MCF15nCy", "version": "eI0uv4ky", "size": 1020257, "sha1": "dab16bb6021457831340eec61956c66fdbfe98c9", "sha512": "98b07ef702654494159f0829714387c0e96924d178a753cedd507e8a7ebb16fd2216d5569caebc980e5121a6df2a728b0bf13dfd349c32c8ce6a8b871002d920", "url": "https://cdn.modrinth.com/data/MCF15nCy/versions/eI0uv4ky/weaponmod-forge-1.7.10-1.26.0.jar"}
+ ],
+ "missing": []}

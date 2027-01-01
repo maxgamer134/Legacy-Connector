@@ -1,0 +1,7 @@
+# Builds made for 1.4.2, in the folder of that release (docs/wiki/In-Between-Versions.md). A set of its own: between14 holds later builds of the same mods
+1.4.2 BuildCraft-3.1.8.206.jar
+1.4.2 EquivalentExchange3-1.4.2-0.0.1-pre1a.jar
+1.4.2 ObsidianIngots-1.4.2-4.3.jar
+1.4.2 ThermalExpansion-2.0.2.zip
+1.4.2 mystcraft-uni-1.4.2-0.9.4.00.zip
+1.4.2 portalgun1.4.2v0.2_universal.zip

@@ -1,0 +1,24 @@
+# Gany's Surface (1.7.10): its inverted daylight sensor extends the game's BlockDaylightDetector and brings only its own sum (func_149957_e). The slab, the tile entity that
+# asks for that sum every 20 ticks and the metadata as the signal are inherited; the class was empty here, so the sensor never gave a signal.
+# judge: the thin sensor plate on the left and the lit lamp beside it, at night.
+mods: 1.7.10 Ganys Surface-1.12.8
+cmd /gamemode creative @s
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doMobSpawning false
+cmd /fill -4 199 -4 4 199 6 minecraft:stone
+cmd /tp @s 0.5 200 -0.5 0 35
+cmd /time set 6000
+wait 40
+js gsR=Java.type("net.minecraft.core.registries.BuiltInRegistries").BLOCK;gsId=(function(){for(var b of gsR){var k=String(gsR.getKey(b));if(/^ganys\w*:daylight_detector/.test(k))return k;}return "none";})(); gsId
+expect ^placed$ :: (function(){var o="not run";server.executeBlocking(function(){try{var BP=Java.type("net.minecraft.core.BlockPos"),l=server.overworld(),b=gsR.get(Java.type("net.minecraft.resources.ResourceLocation").parse(gsId));l.setBlock(new BP(1,200,2),b.defaultBlockState(),3);l.setBlock(new BP(0,200,2),Java.type("net.minecraft.world.level.block.Blocks").REDSTONE_LAMP.defaultBlockState(),3);o=l.getBlockState(new BP(1,200,2)).getBlock()==b?"placed":"not there";}catch(e){o="error "+e;}});return o;})()
+js gsLamp=function(){var o="not run";server.executeBlocking(function(){var s=server.overworld().getBlockState(new (Java.type("net.minecraft.core.BlockPos"))(0,200,2));o="lamp "+s.getValue(Java.type("net.minecraft.world.level.block.RedstoneLampBlock").LIT);});return o;}; "x"
+wait 50
+expect ^lamp false$ :: gsLamp()
+cmd /time set 18000
+wait 50
+expect ^lamp true$ :: gsLamp()
+shot ganyssurface1710-night-sensor
+cmd /time set 6000
+wait 60
+expect ^lamp false$ :: gsLamp()
+logabsent (NoSuchMethodError|NoSuchFieldError|AbstractMethodError)

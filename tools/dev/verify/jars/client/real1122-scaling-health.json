@@ -1,0 +1,6 @@
+{"suite": "real1122-scaling-health",
+ "jars": [
+  {"line": ["1.12.2", "ScalingHealth-1.12.2-1.3.42"], "file": "ScalingHealth-1.12.2-1.3.42+147.jar", "project": "UvEHlX52", "version": "rVZWSpuL", "size": 369985, "sha1": "e621a6b6319bd3a854055af2b21826068852f0ea", "sha512": "bdd1483f78651f82321e63b066c06a0590e5b53576b86d6a284ce3a416f7a64b6e8bc74587f889f8b1f2cf3fdd048127b6305fe69147805d93cb0ce286b4fc13", "url": "https://cdn.modrinth.com/data/UvEHlX52/versions/rVZWSpuL/ScalingHealth-1.12.2-1.3.42%2B147.jar"},
+  {"line": ["1.12.2", "SilentLib-1.12.2-3.0.14"], "file": "SilentLib-1.12.2-3.0.14+168.jar", "project": "BQhuHQo4", "version": "Tn81upOl", "size": 369314, "sha1": "5fca3fcef48502fdb26d020eb1d8427516724cb9", "sha512": "5c9511c1e4cd1f0c6d58c9c073070687b1dceda7384da05b9070762f7040380d75e110b9c735ffa19ddaf57b640304bb16e8b5dd9d9913807ed56b50e7c33376", "url": "https://cdn.modrinth.com/data/BQhuHQo4/versions/Tn81upOl/SilentLib-1.12.2-3.0.14%2B168.jar"}
+ ],
+ "missing": []}

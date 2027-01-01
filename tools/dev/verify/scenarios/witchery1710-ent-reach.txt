@@ -1,0 +1,28 @@
+# Witchery 0.24.1 (1.7.10): a wide mob's melee reach. 1.7.10 (EntityAIAttackOnCollide.updateTask, read in the original) let a mob hit when the squared distance between the middles was
+# at most (twice its width) squared plus the victim's width: the mod's Ent (1.2 wide) hits a cow (0.9) from 2.58 blocks. The modern goal measures from the edge of the mob's box and
+# wants about 1.9, so before the fix an Ent that cannot come closer never hit the first cow. Both Ents have no walking speed here; the second cow stands out of both reaches.
+# judge: two Ents, each facing its cow with a gap between them; the left cow red or with fewer hearts is not visible by itself, the numbers are in the lines.
+mods: 1.7.10 witchery-1.7.10-0.24.1
+world: minecraft:flat
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /difficulty normal
+cmd /time set 18000
+cmd /fill -14 148 -6 14 148 14 minecraft:obsidian
+cmd /fill -14 149 -6 14 162 14 minecraft:air
+cmd /effect give @s minecraft:night_vision 600 0 true
+cmd /tp @s 4.5 149 -4.5 0 10
+wait 40
+js lcT=Java.type; lcL="legacyconnector.v1_7_10.net.minecraft."; lcR=lcT("net.minecraft.core.registries.BuiltInRegistries"); lcE=lcT("net.minecraft.world.effect.MobEffects"); lcW=lcT(lcL+"world.World"); lcBP=lcT("net.minecraft.core.BlockPos"); lcEB=lcT("org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge"); lcOn=function(f){var o="";server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);o=String(f(p,p.serverLevel(),lcW.mcc$wrap(p.serverLevel())));}catch(x){o="failed "+x;}});return o;}; lcTag=function(l,t){for(var e of l.getAllEntities())if(e.getTags().contains(t))return e;return null;}; "ready"
+cmd /summon minecraft:cow 0.5 149 5.9 {NoAI:1b,Tags:["lcnear"],attributes:[{id:"minecraft:generic.max_health",base:1000.0d}],Health:1000.0f}
+cmd /summon minecraft:cow 8.5 149 6.3 {NoAI:1b,Tags:["lcfar"],attributes:[{id:"minecraft:generic.max_health",base:1000.0d}],Health:1000.0f}
+wait 20
+js lcEnt=function(l,x,at){for(var k of lcR.ENTITY_TYPE.keySet())if(/witchery/i.test(k.getNamespace())&&/(^|[._])ent$/i.test(k.getPath())){var e=lcR.ENTITY_TYPE.get(k).spawn(l,new lcBP(x,149,3),lcT("net.minecraft.world.entity.MobSpawnType").COMMAND);if(e==null)return "none made";e.addTag("lcent");e.getAttribute(lcT("net.minecraft.world.entity.ai.attributes.Attributes").MOVEMENT_SPEED).setBaseValue(0.0);e.moveTo(x+0.5,149.0,3.5,0.0,0.0);var v=lcEB.wrap(e);v.setAttackTarget(lcEB.wrap(lcTag(l,at)));return "ent "+e.getBbWidth().toFixed(1);}return "no such mob";}; lcGap=function(l,at){var c=lcTag(l,at);for(var e of l.getAllEntities())if(e.getTags().contains("lcent")&&Math.abs(e.getX()-c.getX())<1)return Math.sqrt(e.distanceToSqr(c)).toFixed(1);return "none";}; "ready"
+expect ^ent 1.2, ent 1.2$ :: lcOn(function(p,l,w){return lcEnt(l,0,"lcnear")+", "+lcEnt(l,8,"lcfar");})
+expect within 20 ^hit$ :: lcOn(function(p,l,w){var h=lcTag(l,"lcnear").getHealth();return h<1000?"hit":"health "+h+", gap "+lcGap(l,"lcnear");})
+wait 5
+shot witchery1710-ent-reach
+wait 100
+expect ^near 2.4 hurt, far 2.8 whole$ :: lcOn(function(p,l,w){return "near "+lcGap(l,"lcnear")+" "+(lcTag(l,"lcnear").getHealth()<1000?"hurt":"whole")+", far "+lcGap(l,"lcfar")+" "+(lcTag(l,"lcfar").getHealth()<1000?"hurt":"whole");})
+logabsent NullPointerException

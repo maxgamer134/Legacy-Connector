@@ -1,0 +1,10 @@
+# Caveworld 2 (1.7.10): rain is switched on in every dimension. WorldProviderCaveworld.updateWeather sets the strengths to 0 and does not run the game's step.
+mods: 1.7.10 Caveworld_1.7.10
+world: minecraft:flat
+cmd /gamemode creative @s
+js (function(){wx={set:function(on){var n=0;mc.getSingleplayerServer().executeBlocking(function(){mc.getSingleplayerServer().getAllLevels().forEach(function(l){l.setWeatherParameters(on?0:6000,on?6000:0,on,false);n++;});});return 'set '+n;},all:function(){var out=[];mc.getSingleplayerServer().executeBlocking(function(){mc.getSingleplayerServer().getAllLevels().forEach(function(l){var p='';try{p=Java.type('legacyconnector.v1_7_10.net.minecraft.world.World').mcc$get$provider(Java.type('legacyconnector.v1_7_10.net.minecraft.world.World').mcc$wrap(l)).getClass().getSimpleName();}catch(e){p='none';}out.push(p+'='+l.getRainLevel(1).toFixed(2)+(l.getLevelData().isRaining()?'r':'c'));});});var r=out.join(' ');log.info('WEATHER '+r);return r;}};return 'ready';})()
+js wx.set(true)
+wait 140
+js wx.all()
+expect ^(?=.*WorldProviderCaveworld=0\.00)(?=.*WorldProviderSurface=1\.00r) :: wx.all()
+logabsent The weather of .* failed

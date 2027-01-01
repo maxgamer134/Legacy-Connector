@@ -1,0 +1,27 @@
+# Blocks a 1.7.10 mod builds on the game's repeater, comparator, redstone wire and tripwire, with nothing of their own (tools/dev/redstone-probe, build.sh makes the jar).
+# The probe sets them over the spawn point and prints what they did. The lines below are what the same jar printed in an original server (measured on Forge 10.13.4.1614 for 1.7.10):
+# a placed repeater or comparator tells the five other sides of the block it points at, in every direction; wire beside a redstone block has 15;
+# the game's tripwire hook takes the mod's wire for ten ticks and then lets go, and a wire set a second time falls off. Three blocks with a tile entity:
+# setBlock with the block that stands there and another metadata breaks it, adds it and replaces a tile entity that does not ask to stay; a metadata change
+# alone does none of it. The same 29 lines came from three seeds; the probe waits 600 ticks, because the hook's tick comes later while a new world is busy.
+# These lines are made with doTileDrops off: the string of a broken wire falls past the wire beside it and holds it down, or not. With drops, 64 broken wires
+# held down 29, 28 and 25 of the 128 beside them in the original (three seeds), so the last line wants 13 to 41, about three standard deviations.
+#   tools/dev/redstone-probe/build.sh <forge 1.7.10 universal jar> <test jars>/lcredstone-1.7.10-3.jar
+#   SEARCH_EXTRA=<test jars> VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh redstone-parts1710
+# judge: around each stone in front of a repeater or comparator all blocks are emerald, no coal block is left; no missing texture.
+mods: 1.7.10 lcredstone-1.7.10
+failures: all
+cmd /gamemode spectator
+cmd /time set 6000
+js SAID=function(){var t=Java.type('java.nio.file.Files').readString(Java.type('java.nio.file.Path').of('logs/latest.log'));var out=[];t.split('\n').forEach(function(l){var i=l.indexOf('REDSTONE ');if(i>=0&&l.indexOf('SAID')<0)out.push((''+l.substring(i+9)).trim());});return out;}; 'ready'
+js WANT=['repeater 0 told down up north west east not told tile false','repeater 1 told down up north south east not told tile false','repeater 2 told down up south west east not told tile false','repeater 3 told down up north south west not told tile false','comparator 0 told down up north west east not told tile true','comparator 1 told down up north south east not told tile true','comparator 2 told down up south west east not told tile true','comparator 3 told down up north south west not told tile true','dust beside a redstone block has 15','line before the wire: hook 0 game 0 none game 0 hook 2','line wire set: hook 4 game 4 mod 6 game 4 hook 6','line after 5 ticks: hook 4 game 4 mod 6 game 4 hook 6','line after 15 ticks: hook 0 game 0 mod 6 game 0 hook 2','line wire set again: hook 0 game 4 none game 0 hook 2','line wire broken: hook 0 game 4 none game 0 hook 2','line 15 ticks after breaking: hook 0 game 4 none game 0 hook 2','box set: added 1, metadata 1 number 7 same tile true','box set again: broken 1 now 3 added 3, metadata 3 number 0 same tile false','box metadata:, metadata 5 number 7 same tile true','box as it is false:, metadata 5 number 7 same tile true','shell set: added 1, metadata 1 number 7 same tile true','shell set again: broken 1 now 3 added 3, metadata 3 number 0 same tile false','shell metadata:, metadata 5 number 7 same tile true','shell as it is false:, metadata 5 number 7 same tile true','staying set: added 1, metadata 1 number 7 same tile true','staying set again: broken 1 now 3 added 3, metadata 3 number 7 same tile true','staying metadata:, metadata 5 number 7 same tile true','staying as it is false:, metadata 5 number 7 same tile true','END']; 'ready'
+expect within 120 ^ended true$ :: 'ended '+(SAID().indexOf('END')>=0)
+js server.execute(function(){var L=server.overworld(),p=L.getSharedSpawnPos();server.getPlayerList().getPlayers().get(0).teleportTo(L,p.getX()+9.5,209.0,p.getZ()-6.5,0.0,42.0);}); 'over the rows'
+wait 60
+shot redstone-parts-diodes
+js server.execute(function(){var L=server.overworld(),p=L.getSharedSpawnPos();server.getPlayerList().getPlayers().get(0).teleportTo(L,p.getX()+11.5,202.5,p.getZ()+14.5,90.0,35.0);}); 'at the wire'
+wait 60
+shot redstone-parts-line
+expect ^29 of 29 as the original$ :: (function(){var s=SAID(),bad=[],n=0;for(var i=0;i<WANT.length;i++){if(s[i]===WANT[i])n++;else bad.push('['+s[i]+' INSTEAD OF '+WANT[i]+']');}return n+' of '+WANT.length+' as the original'+bad.join(' ');})()
+expect within 30 ^strings \d+ in range$ :: (function(){var l=SAID().filter(function(x){return x.indexOf('strings of 64')===0;})[0];if(!l)return 'none yet';var n=parseInt(/hold down (\d+) of 128/.exec(l)[1]);return 'strings '+n+(n>=13&&n<=41?' in range':' OUT OF RANGE');})()
+logabsent (NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError|AbstractMethodError|IllegalAccessError|Reported exception thrown)

@@ -1,0 +1,22 @@
+# A mod's own chat screen (JourneyMap's WaypointChat, a GuiChat subclass, 1.7.10): the chat window stays under it with its whole history, a click on a link
+# asks first (GuiConfirmOpenLink), No comes back to the same chat screen without opening anything, Enter sends the line. Yes is never clicked: it would
+# open the browser (ChatLinkAnswer1710Test covers it).
+mods: 1.7.10 journeymap-forge-1.7.10
+cmd /gamerule doMobSpawning false
+cmd /time set noon
+wait 40
+js (function(){var r='not run';server.executeBlocking(function(){try{var p=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge').wrap(server.getPlayerList().getPlayers().get(0)),T=Java.type('legacyconnector.v1_7_10.net.minecraft.util.ChatComponentText'),C=Java.type('legacyconnector.v1_7_10.net.minecraft.event.ClickEvent'),A=Java.type('legacyconnector.v1_7_10.net.minecraft.event.ClickEvent$Action');var t=new T('LCLINK here');t.getChatStyle().setChatClickEvent(new C(A.OPEN_URL,'https://example.org/lc'));p.addChatMessage(t);r='sent';}catch(e){r='ERR '+e;}});return r;})()
+# (a shot without the word chat empties the chat window)
+# long enough for the closed chat to have faded the line out: only an open chat shows it
+wait 260
+expect ^OPEN chat focused :: (function(){var r='OPEN nothing';mc.executeBlocking(function(){try{mc.options.chatLinks().set(true);mc.options.chatLinksPrompt().set(true);var S=Java.type('journeymap.client.ui.waypointmanager.WaypointChat');Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').getMinecraft().displayGuiScreen(new S('lc draft'));var g=mc.screen!=null&&typeof mc.screen.legacy=='function'?mc.screen.legacy():null;r='OPEN '+(g instanceof S?'chat':g)+' '+(mc.gui.getChat().isChatFocused()?'focused':'closed');}catch(e){r='ERR '+e;}});return r;})()
+wait 10
+shot modchat1710-links-open chat
+expect ^ASKED https://example.org/lc$ :: (function(){var r='ASKED nothing';mc.executeBlocking(function(){try{var k=mc.getWindow().getGuiScale(),D=Java.type('double').class,M=mc.mouseHandler.getClass().getDeclaredMethod('onMove',Java.type('long').class,D,D);M.setAccessible(true);var go=function(x,y){M.invoke(mc.mouseHandler,mc.getWindow().getWindow(),x*k,y*k);};var H=mc.gui.getChat(),P=Java.type('org.kylebeep.legacyconnector.core.client.ChatPieces'),X=-1,Y=-1;for(var y=0;y<mc.getWindow().getGuiScaledHeight()&&X<0;y+=2)for(var x=0;x<200;x+=2){var c=P.under(x,y);if(c!=null&&String(c.getString()).indexOf('LCLINK')>=0){X=x+4;Y=y+2;break;}}if(X<0){r='ASKED no link found';return;}go(X,Y);mc.screen.mouseClicked(X,Y,0);var g=mc.screen!=null&&typeof mc.screen.legacy=='function'?mc.screen.legacy():null;r='ASKED '+(g!=null&&typeof g.mcc$link=='function'?g.mcc$link():g);}catch(e){r='ERR '+e;}});return r;})()
+wait 10
+shot modchat1710-links-question chat
+expect ^BACK chat lc draft$ :: (function(){var r='BACK nothing';mc.executeBlocking(function(){try{var k=mc.getWindow().getGuiScale(),D=Java.type('double').class,M=mc.mouseHandler.getClass().getDeclaredMethod('onMove',Java.type('long').class,D,D);M.setAccessible(true);var go=function(x,y){M.invoke(mc.mouseHandler,mc.getWindow().getWindow(),x*k,y*k);};var w=mc.screen.width,h=mc.screen.height,x=Math.floor(w/2)+60,y=Math.floor(h/6)+106;go(x,y);mc.screen.mouseClicked(x,y,0);var g=mc.screen!=null&&typeof mc.screen.legacy=='function'?mc.screen.legacy():null;r='BACK '+(g instanceof Java.type('journeymap.client.ui.waypointmanager.WaypointChat')?'chat '+g.inputField.getText():g);}catch(e){r='ERR '+e;}});return r;})()
+wait 5
+expect ^SENT closed true$ :: (function(){var r='SENT nothing';mc.executeBlocking(function(){try{mc.screen.keyPressed(257,0,0);if(mc.screen!=null)mc.screen.keyReleased(257,0,0);r='SENT '+(mc.screen==null?'closed':'open')+' '+mc.gui.getChat().getRecentChat().contains('lc draft');}catch(e){r='ERR '+e;}});return r;})()
+wait 20
+expect ^SAID true$ :: (function(){var r='SAID nothing';mc.executeBlocking(function(){try{var n=false;mc.gui.getChat().allMessages.forEach(function(m){if(String(m.content().getString()).indexOf('lc draft')>=0)n=true;});r='SAID '+n;}catch(e){r='ERR '+e;}});return r;})()

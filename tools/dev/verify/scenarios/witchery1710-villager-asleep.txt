@@ -1,0 +1,30 @@
+# Witchery 0.24.1 (1.7.10, #249): a villager asleep lies in the bed the mod draws around it. The mod turns the GL matrix in RenderLivingEvent.Pre and pops it in Post.
+# judge: -asleep: the villager on the left stands, the one on the right lies on its bed. -awake: both stand, nothing else on the screen is turned.
+mods: 1.7.10 witchery-1.7.10-0.24.1
+world: minecraft:flat
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set 6000
+cmd /fill -6 148 -6 6 148 6 minecraft:stone
+cmd /fill -6 149 -6 6 153 6 minecraft:air
+cmd /gamemode creative @s
+cmd /tp @s 0.5 150 -3.5 0 25
+wait 60
+cmd /summon minecraft:villager 2.5 149 1.5 {NoAI:1b,Invulnerable:1b,PersistenceRequired:1b,Tags:["awake"]}
+cmd /summon minecraft:villager -1.5 149 1.5 {NoAI:1b,Invulnerable:1b,PersistenceRequired:1b,Tags:["sleeper"]}
+wait 40
+js witSleep=function(on){var o="none";server.executeBlocking(function(){try{var l=server.overworld();l.getAllEntities().forEach(function(e){if(e.getTags().contains("sleeper")){var x=Java.type("com.emoniph.witchery.common.ExtendedVillager").get(Java.type("org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge").wrap(e));x.setSleeping(on);o="sleeping "+x.isSleeping();}});}catch(e){o="error "+e;}});return o;}; "ready"
+expect ^sleeping true$ :: witSleep(true)
+wait 40
+expect ^1 asleep$ :: (function(){var n=0;mc.level.entitiesForRendering().forEach(function(e){if(String(e.getType()).indexOf("villager")>=0&&Java.type("com.emoniph.witchery.common.ExtendedVillager").get(Java.type("org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge").wrap(e)).isSleeping())n++;});return n+" asleep";})()
+cmd /tick freeze
+wait 5
+shot witchery-villager-asleep
+cmd /tick unfreeze
+expect ^sleeping false$ :: witSleep(false)
+wait 40
+cmd /tick freeze
+wait 5
+shot witchery-villager-awake
+cmd /tick unfreeze
+logabsent Pose stack not empty

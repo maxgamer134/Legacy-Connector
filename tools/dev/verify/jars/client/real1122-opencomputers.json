@@ -1,0 +1,5 @@
+{"suite": "real1122-opencomputers",
+ "jars": [
+  {"line": ["1.12.2", "OpenComputers-MC1.12.2-1.8.10"], "file": "OpenComputers-MC1.12.2-1.8.10+258943363.jar", "project": "YiAbZis2", "version": "J90kUiyR", "size": 16641399, "sha1": "fe7a9b9af4b952eedcaa21633e3f83e443ee693b", "sha512": "ee6ea9fc8f7438608a7cab5ccbd4db309c3f8905724a2c0a7eff15d765f4ced8f49417458f731f8fc712d4fe0871cf5d7d99cdbc8d330c1065e146375e976823", "url": "https://cdn.modrinth.com/data/YiAbZis2/versions/J90kUiyR/OpenComputers-MC1.12.2-1.8.10%2B258943363.jar"}
+ ],
+ "missing": []}

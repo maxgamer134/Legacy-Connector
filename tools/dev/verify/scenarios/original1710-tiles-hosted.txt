@@ -1,0 +1,8 @@
+# Conversion of an original 1.7.10 world: every tile entity a loaded mod's block makes has a host there, for every metadata (BuildCraft; MrCrayfish's Furniture
+# beside a mod that asks a stack's entity for its level, which failed the furniture mod's whole start and with it all its tile entities).
+mods: 1.7.10 buildcraft-7.1.27
+mods: 1.7.10 cfm-3.4.7
+mods: 1.16.5 JJBA-RipplesOfThePast
+wait 20
+expect ^blocks with tiles [1-9]\d*, tiles [1-9]\d*, without a host 0:$ :: (function(){var B=Java.type('legacyconnector.v1_7_10.net.minecraft.block.Block'),O=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.OriginalBlocks1710'),N=Java.type('legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound'),P=Java.type('net.minecraft.core.BlockPos'),W=Java.type('legacyconnector.v1_7_10.net.minecraft.world.World').mcc$wrap(mc.level),lane=new O(),R=B.blockRegistry,it=R.getKeys().iterator(),n=0,t=0,bad=[];while(it.hasNext()){var k=String(it.next());if(!/^(BuildCraft|cfm)/i.test(k))continue;var b=R.getObject(k),any=false;for(var m=0;m<16;m++){var te=null;try{if(b.hasTileEntity(m))te=b.createTileEntity(W,m);}catch(x){}if(te==null)continue;any=true;t++;var why='';try{var g=new N();te.writeToNBT(g);var s=lane.block(k,m);if(s==null)why='no state';else if(lane.blockEntity(s,new P(1,64,1),g.mcc$modern())==null)why=g.getString('id')+' on '+s;}catch(x){why='ERR '+x;}if(why)bad.push(k+'@'+m+' '+why);}if(any)n++;}bad.forEach(function(x){log.info('NOHOST '+x);});return 'blocks with tiles '+n+', tiles '+t+', without a host '+bad.length+':'+(bad.length?' '+bad.slice(0,6).join(' | '):'');})()
+expect ^furniture tiles known true$ :: 'furniture tiles known '+Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.TileEntityBridge').knows('cfmCookieJar')

@@ -93,6 +93,8 @@ def find_jar(mc, key, index):
         status, path, note = picker.pick(mc, b, roots)
         if status == "ok":
             ver = picker.infer(path)
+            if ver and ver != mc:
+                continue   # the picker takes a jar named in full whatever its version; here the name comes from the index, not from a person
             rank = 0 if ver == mc else 1
             if best is None or rank < best[0]:
                 best = (rank, path, note)

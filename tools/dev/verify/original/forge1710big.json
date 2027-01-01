@@ -1,0 +1,27 @@
+{
+ "mc": "1.7.10",
+ "forge": "1.7.10-10.13.4.1614-1.7.10",
+ "level-type": "BIOMESOP",
+ "seed": 8812,
+ "census": 8,
+ "commands": [
+  "setblock <x+1> 150 <z+1> minecraft:chest 0 replace {Items:[{Slot:0,id:<ActuallyAdditions:itemDust>,Count:17,Damage:0},{Slot:1,id:1,Count:7,Damage:0},{Slot:2,id:<IronChest:BlockIronChest>,Count:3,Damage:0}]}",
+  "setblock <x+3> 150 <z+1> IronChest:BlockIronChest 1 replace {Items:[{Slot:0,id:<ActuallyAdditions:itemDust>,Count:5,Damage:0},{Slot:40,id:264,Count:9,Damage:0}]}",
+  "setblock <x+5> 150 <z+1> ActuallyAdditions:blockGrinder 0 replace {Items:[{Slot:0,id:15,Count:11,Damage:0}]}",
+  "setblock <x+7> 149 <z+1> stone 0",
+  "setblock <x+6> 150 <z+1> glass",
+  "setblock <x+8> 150 <z+1> glass",
+  "setblock <x+7> 150 <z+0> glass",
+  "setblock <x+7> 150 <z+2> glass",
+  "setblock <x+6> 151 <z+1> glass",
+  "setblock <x+8> 151 <z+1> glass",
+  "setblock <x+7> 151 <z+0> glass",
+  "setblock <x+7> 151 <z+2> glass",
+  "setblock <x+7> 152 <z+1> glass",
+  "summon BiomesOPlenty.Wasp <x+7> 150 <z+1> {PersistenceRequired:1}",
+  "summon Item <x+9> 150 <z+1> {Age:-32768,Item:{id:<ActuallyAdditions:itemDust>,Count:4,Damage:0}}",
+  "setblock <x+11> 150 <z+1> minecraft:chest 0 replace {Items:[{Slot:0,id:<ActuallyAdditions:itemDust>,Count:2,Damage:1},{Slot:1,id:<ActuallyAdditions:itemDust>,Count:3,Damage:2},{Slot:3,id:35,Count:5,Damage:14},{Slot:4,id:351,Count:6,Damage:4}]}",
+  "setblock <x+12> 150 <z+2> stone",
+  "summon ItemFrame <x+12> 150 <z+1> {Direction:2b,TileX:<x+12>,TileY:150,TileZ:<z+2>,Item:{id:<ActuallyAdditions:itemDust>,Count:1,Damage:3}}"
+ ]
+}

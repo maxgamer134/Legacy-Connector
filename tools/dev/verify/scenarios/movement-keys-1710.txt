@@ -1,0 +1,9 @@
+# A 1.7.10 mod's player class with an onLivingUpdate of its own asks movementInput to read the keys, and lets updateEntityActionState pass them on (#666, the space
+# station of Galacticraft, which GitHub cannot fetch for 1.7.10). Here both are called on the game's own player while the forward key is held.
+# judge: movement-keys-1710: the measure is the step before it; the picture shows only sky.
+mods: 1.7.10 IronChest-6.2.0
+world: minecraft:flat
+failures: all
+wait 20
+expect ^KEYS MovementInputFromOptions 1 0 passed 1 jump true$ :: (function(){try{var o=mc.options,p=mc.player;var v=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge').wrap(p);var i=v.movementInput;o.keyUp.setDown(true);o.keyJump.setDown(true);p.input.forwardImpulse=0;p.input.jumping=false;i.moveForward=0;i.jump=false;i.updatePlayerMoveState();var a=i.moveForward+' '+i.moveStrafe;p.zza=0;v.updateEntityActionState();var r='KEYS '+i.getClass().getSimpleName()+' '+a+' passed '+p.zza+' jump '+i.jump;o.keyUp.setDown(false);o.keyJump.setDown(false);return r;}catch(e){mc.options.keyUp.setDown(false);mc.options.keyJump.setDown(false);return 'err '+e;}})()
+shot movement-keys-1710

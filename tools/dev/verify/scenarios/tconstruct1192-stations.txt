@@ -1,0 +1,50 @@
+# Tinkers' Construct 1.19.2 on Mantle: the tables are drawn, tinker station and part builder open their screens, a pickaxe made of parts has its parts' model and durability.
+failures: all
+mods: 1.19.2 TConstruct-1.19.2-3.8.5.58
+mods: 1.19.2 Mantle-1.19.2-1.10.48
+world: minecraft:flat
+expect ^LOADED true true$ :: 'LOADED'+' '+Java.type('net.neoforged.fml.ModList').get().isLoaded('tconstruct')+' '+Java.type('net.neoforged.fml.ModList').get().isLoaded('mantle')
+cmd /gamemode creative @s
+cmd /fill -12 148 -12 12 148 12 minecraft:smooth_stone
+cmd /fill -12 149 -12 12 158 12 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 15
+cmd /clear @s
+wait 20
+expect ^RECIPE tconstruct:tables/part_builder :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var o=server.getRecipeManager().byKey(Java.type('net.minecraft.resources.ResourceLocation').parse('tconstruct:tables/part_builder'));return o.isPresent()?'RECIPE tconstruct:tables/part_builder '+o.get().value().getClass().getSimpleName():'ABSENT';}catch(e){return 'ERR '+e;}}})).get()
+cmd /setblock 0 149 3 tconstruct:tinker_station
+wait 10
+expect ^BLOCK tconstruct:tinker_station$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'),RL=Java.type('net.minecraft.resources.ResourceLocation');var a='0 149 3'.split(' ');return 'BLOCK '+BR.BLOCK.getKey(p.serverLevel().getBlockState(new (Java.type('net.minecraft.core.BlockPos'))(a[0]|0,a[1]|0,a[2]|0)).getBlock());}catch(e){return 'ERR '+e;}}})).get()
+cmd /setblock -2 149 4 tconstruct:part_builder
+wait 10
+expect ^BLOCK tconstruct:part_builder$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'),RL=Java.type('net.minecraft.resources.ResourceLocation');var a='-2 149 4'.split(' ');return 'BLOCK '+BR.BLOCK.getKey(p.serverLevel().getBlockState(new (Java.type('net.minecraft.core.BlockPos'))(a[0]|0,a[1]|0,a[2]|0)).getBlock());}catch(e){return 'ERR '+e;}}})).get()
+cmd /setblock 2 149 4 tconstruct:seared_melter
+wait 10
+expect ^BLOCK tconstruct:seared_melter$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'),RL=Java.type('net.minecraft.resources.ResourceLocation');var a='2 149 4'.split(' ');return 'BLOCK '+BR.BLOCK.getKey(p.serverLevel().getBlockState(new (Java.type('net.minecraft.core.BlockPos'))(a[0]|0,a[1]|0,a[2]|0)).getBlock());}catch(e){return 'ERR '+e;}}})).get()
+cmd /setblock 4 149 5 tconstruct:crafting_station
+wait 10
+expect ^BLOCK tconstruct:crafting_station$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'),RL=Java.type('net.minecraft.resources.ResourceLocation');var a='4 149 5'.split(' ');return 'BLOCK '+BR.BLOCK.getKey(p.serverLevel().getBlockState(new (Java.type('net.minecraft.core.BlockPos'))(a[0]|0,a[1]|0,a[2]|0)).getBlock());}catch(e){return 'ERR '+e;}}})).get()
+wait 10
+shot tables
+expect ^used (SUCCESS|CONSUME) :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var a='0 149 3'.split(' '),pos=new (Java.type('net.minecraft.core.BlockPos'))(a[0]|0,a[1]|0,a[2]|0);var hit=new (Java.type('net.minecraft.world.phys.BlockHitResult'))(Java.type('net.minecraft.world.phys.Vec3').atCenterOf(pos),Java.type('net.minecraft.core.Direction').NORTH,pos,false);return 'used '+mc.gameMode.useItemOn(mc.player,Java.type('net.minecraft.world.InteractionHand').MAIN_HAND,hit);}catch(e){return 'ERR '+e;}}})).get()
+expect ^TinkerStationScreen$ :: mc.screen==null?'none':mc.screen.getClass().getSimpleName()
+wait 20
+wait 10
+shot tinker-station
+expect ^closed$ :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{mc.player.closeContainer();mc.setScreen(null);return 'closed';}catch(e){return 'ERR '+e;}}})).get()
+wait 10
+expect ^used (SUCCESS|CONSUME) :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var a='-2 149 4'.split(' '),pos=new (Java.type('net.minecraft.core.BlockPos'))(a[0]|0,a[1]|0,a[2]|0);var hit=new (Java.type('net.minecraft.world.phys.BlockHitResult'))(Java.type('net.minecraft.world.phys.Vec3').atCenterOf(pos),Java.type('net.minecraft.core.Direction').NORTH,pos,false);return 'used '+mc.gameMode.useItemOn(mc.player,Java.type('net.minecraft.world.InteractionHand').MAIN_HAND,hit);}catch(e){return 'ERR '+e;}}})).get()
+expect ^PartBuilderScreen$ :: mc.screen==null?'none':mc.screen.getClass().getSimpleName()
+wait 20
+wait 10
+shot part-builder
+expect ^closed$ :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{mc.player.closeContainer();mc.setScreen(null);return 'closed';}catch(e){return 'ERR '+e;}}})).get()
+wait 10
+cmd /clear @s
+expect ^PICK [1-9] :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'),RL=Java.type('net.minecraft.resources.ResourceLocation');var T=Java.type('slimeknights.tconstruct.library.tools.nbt.ToolStack'),M=Java.type('slimeknights.tconstruct.library.tools.nbt.MaterialNBT'),V=Java.type('slimeknights.tconstruct.library.materials.definition.MaterialVariantId'),I=BR.ITEM.get(RL.parse('tconstruct:pickaxe')),B=Java.type('slimeknights.tconstruct.library.tools.nbt.MaterialNBT$Builder'),b=new B();b.add(V.parse('tconstruct:iron'));b.add(V.parse('tconstruct:wood'));b.add(V.parse('tconstruct:copper'));var t=T.createTool(I,I.getToolDefinition(),b.build()),s=t.createStack();p.getInventory().setItem(0,s);return 'PICK '+s.getMaxDamage()+' '+s.getHoverName().getString();}catch(e){return 'ERR '+e;}}})).get()
+slot 0
+wait 20
+wait 10
+shot pickaxe
+logabsent An exception was thrown in the code of legacy 1.19.2 mod
+logabsent NoSuchFieldError
+logabsent NoSuchMethodError

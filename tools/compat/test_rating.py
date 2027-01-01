@@ -33,14 +33,19 @@ def javac():
 SOURCES = {
     # stand-ins that are compiled against and then left out of the jar: they are the "unresolved" classes
     "net/minecraftforge/fml/common/Mod.java": "package net.minecraftforge.fml.common; public @interface Mod { String value(); }",
-    "net/minecraft/Missing.java": "package net.minecraft; public class Missing { public static void hard() {} public static void dead() {} public static void alive() {} }",
+    "net/minecraft/Missing.java": "package net.minecraft; public class Missing { public static void hard() {} public static void dead() {} public static void alive() {} public static void generated() {} public static void gathered() {} }",
     "other/mod/api/Thing.java": "package other.mod.api; public class Thing { public static void call() {} public static void optional() {} }",
     # the jar: Main (@Mod) -> Used (hard symbol) and -> compat.JeiPlugin (integration class, optional symbol); Orphan nothing reaches
-    "a/Main.java": "package a; @net.minecraftforge.fml.common.Mod(\"a\") public class Main { public void go() { new Used().run(); new a.compat.JeiPlugin().register(); Helper.used(); new Marked().go(); } }",
+    "a/Main.java": "package a; @net.minecraftforge.fml.common.Mod(\"a\") public class Main { public void go() { new Used().run(); new a.compat.JeiPlugin().register(); Helper.used(); new Marked().go(); new Recipes(); new Gather(); } }",
     # Helper is reached, but its static method unused() is called by nothing in the jar: what only it holds sits in dead code
     "a/Helper.java": "package a; public class Helper { public static void unused() { net.minecraft.Missing.dead(); } public static void used() { net.minecraft.Missing.alive(); } }",
     # a translated jar: the layer's stand-in leaves the reference as a marker string ("symbol @ holder") for its runtime
     "a/Marked.java": "package a; public class Marked { public void go() { note(\"net/minecraft/Missing.marked()V @ a/Marked\"); } static void note(String s) {} }",
+    # a data generator the mod class hands to the data event: what only it holds never runs in a game
+    "net/minecraft/data/DataProvider.java": "package net.minecraft.data; public interface DataProvider {}",
+    "a/Recipes.java": "package a; public class Recipes implements net.minecraft.data.DataProvider { public void run() { net.minecraft.Missing.generated(); } }",
+    "net/minecraftforge/data/event/GatherDataEvent.java": "package net.minecraftforge.data.event; public class GatherDataEvent {}",
+    "a/Gather.java": "package a; public class Gather { public void gather(net.minecraftforge.data.event.GatherDataEvent e) { net.minecraft.Missing.gathered(); } }",
     "a/Used.java": "package a; public class Used { public void run() { net.minecraft.Missing.hard(); } }",
     "a/Orphan.java": "package a; public class Orphan { public void run() { other.mod.api.Thing.call(); } }",
     "a/compat/JeiPlugin.java": "package a.compat; public class JeiPlugin { public void register() { other.mod.api.Thing.optional(); } }",
@@ -110,9 +115,26 @@ class Reachability(unittest.TestCase):
         self.assertFalse(e["syms"][0]["dead"])
         self.assertEqual(soft_links.soft_verdict(e)[:2], (False, 1))
 
+    def test_symbol_only_in_a_data_generator_is_soft(self):
+        e = self.entry([("method", "net/minecraft/Missing.generated()V")])
+        self.assertEqual(e["syms"][0]["holderClass"], "a/Recipes")
+        self.assertEqual(soft_links.soft_verdict(e)[:2], (True, 0))
+
+    def test_symbol_only_in_a_data_event_handler_is_soft(self):
+        e = self.entry([("method", "net/minecraft/Missing.gathered()V")])
+        self.assertTrue(e["syms"][0]["dead"])
+        self.assertEqual(soft_links.soft_verdict(e)[:2], (True, 0))
+
     def test_one_hard_symbol_makes_the_jar_hard(self):
         e = self.entry([("method", "other/mod/api/Thing.call()V"), ("method", "net/minecraft/Missing.hard()V")])
         self.assertEqual(soft_links.soft_verdict(e)[:2], (False, 1))
+
+
+class Cause(unittest.TestCase):
+    def test_intermediary_names_in_a_forge_jar_are_not_ours(self):
+        self.assertEqual("gap_mod", probe.cause(["net.minecraft.class_1041"]))
+        self.assertEqual("gap_shim", probe.cause(["net.minecraft.class_1041", "net.minecraft.world.level.Level.gone"]))
+        self.assertEqual("gap_shim", probe.cause(["net.minecraft.class_1041"], fabric=True))
 
 
 class FabricOnlyMixins(unittest.TestCase):

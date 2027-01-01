@@ -1,0 +1,36 @@
+# BuildCraft 6.0.16 (1.7.2, #751 item 18): registration, a recipe, a model and a drawn fluid, by a player's own clicks. Read in the mod: BuildCraftFactory makes the
+# tank of eight glass blocks around an empty middle; BlockTank.onBlockActivated empties a full container into the tank and fills an empty one from it.
+# judge: the tank with its own glass texture; in the second picture water stands in it (one bucket of sixteen), in the third the tank is empty again.
+mods: 1.7.2 buildcraft-6.0.16
+world: minecraft:flat
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set 6000
+cmd /fill -5 148 -6 5 148 6 minecraft:stone
+cmd /fill -5 149 -6 5 154 6 minecraft:air
+cmd /tp @s 0.5 149 -1.5 0 45
+wait 40
+cmd /gamemode survival @s
+cmd /clear @s
+wait 10
+slot 0
+js lcT=Java.type; lcS=lcT("net.minecraft.world.item.ItemStack"); lcI=lcT("net.minecraft.world.item.Items"); lcBP=lcT("net.minecraft.core.BlockPos"); lcBR=lcT("net.minecraft.core.registries.BuiltInRegistries"); lcOn=function(f){var o="";server.executeBlocking(function(){try{o=String(f(server.getPlayerList().getPlayers().get(0)));}catch(x){o="failed "+x;}});return o;}; lcTank=function(){return lcT("legacyconnector.v1_7_10.net.minecraft.world.World").mcc$wrap(server.overworld()).getTileEntity(0,149,0).tank.getFluidAmount();}; lcHand=function(p){return String(lcBR.ITEM.getKey(p.getMainHandItem().getItem()));}; "ready"
+expect ^crafted buildcraft.*tank :: lcOn(function(p){var g=new lcS(lcI.GLASS),L=new (lcT("java.util.ArrayList"))();for(var i=0;i<9;i++)L.add(i==4?lcS.EMPTY:g);var C=lcT("net.minecraft.world.item.crafting.CraftingInput").of(3,3,L),l=server.overworld(),h=server.getRecipeManager().getRecipeFor(lcT("net.minecraft.world.item.crafting.RecipeType").CRAFTING,C,l),r=h.isPresent()?h.get().value().assemble(C,l.registryAccess()):lcS.EMPTY;lcMade=r.copy();p.getInventory().setItem(0,r);return "crafted "+(r.isEmpty()?"nothing":lcBR.ITEM.getKey(r.getItem()));})
+wait 10
+shot bc172-item
+use
+wait 20
+expect ^buildcraft.*tank.* hand empty true$ :: lcOn(function(p){return lcBR.BLOCK.getKey(server.overworld().getBlockState(new lcBP(0,149,0)).getBlock())+" hand empty "+p.getMainHandItem().isEmpty();})
+expect ^item has its own model$ :: (mc.getItemRenderer().getModel(lcMade,mc.level,null,0)==mc.getModelManager().getMissingModel()?"item without a model":"item has its own model")
+cmd /item replace entity @s hotbar.0 with minecraft:water_bucket
+look 0 37
+wait 10
+use
+wait 20
+expect ^tank 1000 hand minecraft:bucket$ :: lcOn(function(p){return "tank "+lcTank()+" hand "+lcHand(p);})
+shot bc172-full
+use
+wait 20
+expect ^tank 0 hand minecraft:water_bucket$ :: lcOn(function(p){return "tank "+lcTank()+" hand "+lcHand(p);})
+shot bc172-empty
+logabsent NullPointerException

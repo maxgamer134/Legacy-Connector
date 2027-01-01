@@ -1,0 +1,42 @@
+# Et Futurum Requiem's own inverted daylight sensor (a BlockDaylightDetector of 1.7.10) beside the game's. Read from the mod's bytecode: 15 minus what a
+# plain sensor gives, so 0 at noon and 15 at midnight; its own top picture, the plain sensor's sides; a right click turns it into the game's plain one.
+# The copies are switched on here: by default the game's own inverted sensor takes this one's place.
+# From left to right as the player sees them: the mod's inverted sensor, the game's inverted one, the game's plain one, each with a lamp behind it.
+# Look at the pictures: all three 6 pixels high, the first two alike from the side, from above and by day and night.
+mods: 1.7.10 etfuturum-2.6.2.jar
+prop: legacyconnector.disableBackportCopies=false
+world: minecraft:flat
+failures: all
+cmd /gamemode creative @s
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /gamerule doMobSpawning false
+cmd /weather clear
+cmd /time set 6000
+cmd /tp @s 0.5 -60 0.5 0 15
+wait 40
+cmd /fill -4 -61 -2 4 -61 7 minecraft:stone
+cmd /setblock 2 -60 4 minecraft:redstone_lamp
+cmd /setblock 0 -60 4 minecraft:redstone_lamp
+cmd /setblock -2 -60 4 minecraft:redstone_lamp
+cmd /setblock 2 -60 3 etfuturum:daylight_detector_inverted
+cmd /setblock 0 -60 3 minecraft:daylight_detector[inverted=true]
+cmd /setblock -2 -60 3 minecraft:daylight_detector
+wait 60
+js sensor=function(n){var r=n;server.executeBlocking(function(){var B=Java.type('net.minecraft.core.BlockPos'),l=server.overworld(),q=0;[2,0,-2].forEach(function(x){var s=l.getBlockState(new B((x)|0,(-60)|0,3)),m=l.getBlockState(new B((x)|0,(-60)|0,4)),h=s.getShape(l,new B((x)|0,(-60)|0,3)).max(Java.type('net.minecraft.core.Direction$Axis').Y);r+=' | '+Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK.getKey(s.getBlock())+' high '+Math.round(h*16)+' lamp '+(String(m).indexOf('lit=true')>=0);});});log.info(r);return r;}; 'ready'
+expect ^NOON \| etfuturum:daylight_detector_inverted high 6 lamp false \| minecraft:daylight_detector high 6 lamp false \| minecraft:daylight_detector high 6 lamp true$ :: sensor('NOON')
+shot etfuturum1710-sensor-side
+cmd /tp @s 0.5 -57 1.5 0 60
+wait 20
+shot etfuturum1710-sensor-above
+cmd /time set 18000
+wait 60
+expect ^NIGHT \| etfuturum:daylight_detector_inverted high 6 lamp true \| minecraft:daylight_detector high 6 lamp true \| minecraft:daylight_detector high 6 lamp false$ :: sensor('NIGHT')
+shot etfuturum1710-sensor-night
+cmd /time set 6000
+cmd /tp @s 2.5 -60 1.5 0 33
+wait 20
+use
+wait 60
+expect ^CLICKED \| minecraft:daylight_detector high 6 lamp true \| minecraft:daylight_detector high 6 lamp false \| minecraft:daylight_detector high 6 lamp true$ :: sensor('CLICKED')
+shot etfuturum1710-sensor-clicked

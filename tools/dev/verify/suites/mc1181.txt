@@ -1,0 +1,9 @@
+# Mods built only for Minecraft 1.18 and 1.18.1 (forward stage B0 in front of the 1.18.2 lane; docs/wiki/In-Between-Versions.md). Jars from Modrinth (jars/mc1181.json).
+1.18.1 another_furniture-1.18.1-1.0.3.jar
+1.18.1 toms_storage-1.18-1.2.23.jar
+1.18.1 StorageDrawers-1.18.1-10.1.1.jar
+1.18.1 advancednetherite-1.10.2-1.18.1.jar
+1.18.1 mcw-bridges-3.1.2-mc1.18.1forge.jar
+1.18.1 smarterfarmers-1.18-1.2.1.jar
+1.18.1 weirdinggadget-1.18.1-2.2.11.jar
+1.18.1 winteressentials-1.1.1 (1).jar

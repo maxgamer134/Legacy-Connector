@@ -1,0 +1,22 @@
+# The land of ChromatiCraft's Luminous Cliffs in the overworld: how high it goes, how steep it is, what lies on top, and pictures from above and from the side
+mods: 1.7.10 DragonAPI
+mods: 1.7.10 ChromatiCraft
+failures: all
+world: minecraft:normal
+cmd /gamemode spectator @s
+cmd /time set noon
+cmd /gamerule doDaylightCycle false
+cmd /weather clear
+expect ^VIEW 12 :: (function(){mc.getWindow().setWindowed(1280,720);mc.options.renderDistance().set(Java.type('java.lang.Integer').valueOf(12));mc.options.broadcastOptions();mc.options.hideGui=true;return 'VIEW '+mc.options.renderDistance().get();})()
+expect ^PLACE -?\d :: (function(){var out='PLACE none';server.executeBlocking(function(){var J=Java.type,l=server.overworld(),s=l.getChunkSource(),src=s.getGenerator().getBiomeSource(),smp=s.randomState().sampler(),best=null;for(var r=0;r<=200&&best==null;r++)for(var x=-r;x<=r&&best==null;x++)for(var z=-r;z<=r;z+=(Math.abs(x)==r?1:Math.max(1,2*r))){if(String(src.getNoiseBiome(x*32,16,z*32,smp).unwrapKey().get().location())=='chromaticraft:luminous_cliffs'){best=[x*128,z*128];break;}}if(best==null)return;J('java.lang.System').setProperty('lc.cliffs',best[0]+','+best[1]);out='PLACE '+best[0]+' '+best[1];});return out;})()
+expect ^THERE :: (function(){var a=String(Java.type('java.lang.System').getProperty('lc.cliffs')).split(',');server.executeBlocking(function(){server.getPlayerList().getPlayers().get(0).teleportTo(server.overworld(),+a[0]+(0)+0.5,170,+a[1]+(0)+0.5,0,90);});return 'THERE '+a;})()
+wait 600
+expect within 55 ^LAND columns [1-9]\d* :: (function(){var r='';server.executeBlocking(function(){var J=Java.type,P=J('net.minecraft.core.BlockPos'),H=J('net.minecraft.world.level.levelgen.Heightmap').Types.WORLD_SURFACE,R=J('net.minecraft.core.registries.BuiltInRegistries'),l=server.overworld(),a=String(J('java.lang.System').getProperty('lc.cliffs')).split(','),cx=+a[0],cz=+a[1],lo=999,hi=-999,n=0,steep=0,tops={},line=[];for(var x=cx-96;x<=cx+96;x+=4)for(var z=cz-96;z<=cz+96;z+=4){var y=l.getHeight(H,x,z),b=String(l.getBiome(new P(x,y,z)).unwrapKey().get().location());if(b!='chromaticraft:luminous_cliffs')continue;n++;lo=Math.min(lo,y);hi=Math.max(hi,y);if(Math.abs(y-l.getHeight(H,x+4,z))>=8)steep++;var t=String(R.BLOCK.getKey(l.getBlockState(new P(x,y-1,z)).getBlock()));tops[t]=(tops[t]||0)+1;if(z==cz)line.push(y);}r='LAND columns '+n+' lowest '+lo+' highest '+hi+' steps of 8 or more '+steep+' tops '+JSON.stringify(tops)+' middle line: '+line.join(' ');});return r;})()
+expect within 30 ^EDGE :: (function(){var r='EDGE';server.executeBlocking(function(){var J=Java.type,P=J('net.minecraft.core.BlockPos'),H=J('net.minecraft.world.level.levelgen.Heightmap').Types.OCEAN_FLOOR,l=server.overworld(),a=String(J('java.lang.System').getProperty('lc.cliffs')).split(','),cx=+a[0],cz=+a[1];for(var k=0;k<2;k++){r+=k?' | along z:':' along x:';for(var d=-112;d<=112;d+=8){var x=k?cx:cx+d,z=k?cz+d:cz,y=l.getHeight(H,x,z),b=String(l.getBiome(new P(x,y,z)).unwrapKey().get().location());r+=' '+y+(b=='chromaticraft:luminous_cliffs'?'*':b.replace(/^.*:/,'').replace(/(.)[a-z]*_?/g,'$1'));}}});return r;})()
+shot from-above
+expect ^THERE :: (function(){var a=String(Java.type('java.lang.System').getProperty('lc.cliffs')).split(',');server.executeBlocking(function(){server.getPlayerList().getPlayers().get(0).teleportTo(server.overworld(),+a[0]+(0)+0.5,130,+a[1]+(-74)+0.5,0,25);});return 'THERE '+a;})()
+wait 200
+shot side-a
+expect ^THERE :: (function(){var a=String(Java.type('java.lang.System').getProperty('lc.cliffs')).split(',');server.executeBlocking(function(){server.getPlayerList().getPlayers().get(0).teleportTo(server.overworld(),+a[0]+(78)+0.5,120,+a[1]+(0)+0.5,90,20);});return 'THERE '+a;})()
+wait 200
+shot side-b

@@ -1,0 +1,9 @@
+# Builds made for 1.6.1 and 1.6.2, each in the folder of its release (docs/wiki/Legacy-1.6.4-Estimate.md)
+1.6.1 EnchantingPlus-1.16.jar
+1.6.2 ComputerCraft1.56.zip
+1.6.2 buildcraft-A-1.6.2-4.1.2.jar
+1.6.2 forestry-A-2.3.0.1.jar
+1.6.2 immibis-core-56.0.5.jar
+1.6.2 redlogic-56.1.1.jar
+1.6.2 tubestuff-56.0.3.jar
+1.6.2 mystcraft-uni-1.6.2-0.10.7.00.zip

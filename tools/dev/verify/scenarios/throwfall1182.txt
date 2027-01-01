@@ -1,0 +1,55 @@
+# Calls explosive mods make, from a test mod of our own for 1.18.2 (tools/dev/verify/gen_throw_mod.py; issue 764): a Snowball subclass thrown with the
+# item's stack reaches the client with that item; blocks an Explosion destroys fly as a FallingBlockEntity subclass. Look at the pictures.
+# Run: py -3 tools/dev/verify/gen_throw_mod.py <dir>; SEARCH_EXTRA=<dir> tools/dev/verify-client.sh throwfall1182
+mods: 1.18.2 lctestthrow-1.0
+world: minecraft:flat
+failures: all
+wait 40
+cmd /gamemode creative @a
+cmd /gamerule doMobSpawning false
+cmd /time set noon
+cmd /tp @a 0.5 -60 0.5 0 0
+cmd /item replace entity @a weapon.mainhand with lctestthrow:thrower
+wait 10
+shot throw-hand
+look 0 -60
+wait 5
+button 1 2
+wait 3
+cmd /tick freeze
+wait 5
+expect within 5 ^BALL server lctestthrow:thrower hand minecraft:air$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){var P=Java.type('net.minecraft.core.BlockPos'),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries');var lv=server.overworld();try{function balls(it){var o=[];while(it.hasNext()){var e=it.next();if(''+BR.ENTITY_TYPE.getKey(e.getType())=='minecraft:snowball')o.push(''+BR.ITEM.getKey(e.getItem().getItem()));}return o.join(',');}var p=server.getPlayerList().getPlayers().get(0);return 'BALL server '+balls(lv.getAllEntities().iterator())+' hand '+BR.ITEM.getKey(p.getMainHandItem().getItem());}catch(x){var e=x;while(e.getCause&&e.getCause()!=null)e=e.getCause();return 'err '+e;}}})).get()
+expect ^BALL client lctestthrow:thrower$ :: (function(){var BR=Java.type('net.minecraft.core.registries.BuiltInRegistries');function balls(it){var o=[];while(it.hasNext()){var e=it.next();if(''+BR.ENTITY_TYPE.getKey(e.getType())=='minecraft:snowball')o.push(''+BR.ITEM.getKey(e.getItem().getItem()));}return o.join(',');}return 'BALL client '+balls(mc.level.entitiesForRendering().iterator());})()
+shot throw-in-flight
+cmd /tick unfreeze
+wait 80
+cmd /item replace entity @a weapon.mainhand with lctestthrow:lob
+look 0 -35
+wait 10
+button 1 2
+wait 3
+cmd /tick freeze
+wait 5
+expect within 5 ^BALL server lctestthrow:lob hand minecraft:air$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){var P=Java.type('net.minecraft.core.BlockPos'),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries');var lv=server.overworld();try{function balls(it){var o=[];while(it.hasNext()){var e=it.next();if(''+BR.ENTITY_TYPE.getKey(e.getType())=='minecraft:snowball')o.push(''+BR.ITEM.getKey(e.getItem().getItem()));}return o.join(',');}var p=server.getPlayerList().getPlayers().get(0);return 'BALL server '+balls(lv.getAllEntities().iterator())+' hand '+BR.ITEM.getKey(p.getMainHandItem().getItem());}catch(x){var e=x;while(e.getCause&&e.getCause()!=null)e=e.getCause();return 'err '+e;}}})).get()
+expect ^BALL client lctestthrow:lob$ :: (function(){var BR=Java.type('net.minecraft.core.registries.BuiltInRegistries');function balls(it){var o=[];while(it.hasNext()){var e=it.next();if(''+BR.ENTITY_TYPE.getKey(e.getType())=='minecraft:snowball')o.push(''+BR.ITEM.getKey(e.getItem().getItem()));}return o.join(',');}return 'BALL client '+balls(mc.level.entitiesForRendering().iterator());})()
+shot throw-lob-in-flight
+cmd /tick unfreeze
+wait 60
+cmd /tp @a 0.5 -55 -4 0 15
+cmd /fill -1 -60 11 1 -58 13 minecraft:stone
+wait 20
+shot fall-before
+expect ^BLOWN blown [1-9][0-9]* thrown [1-9][0-9]* :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){var P=Java.type('net.minecraft.core.BlockPos'),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries');var lv=server.overworld();try{var L=Java.type('net.minecraft.world.entity.Entity').class.getClassLoader();var c=java.lang.Class.forName('lctest.throwing.LcThrow',true,L);var k=java.lang.System.getProperty('lctestthrow.done');if(k!=null)return k;var ms=c.getMethods();for(var i=0;i<ms.length;i++)if(ms[i].getName()=='blast')ms[i].invoke(null,lv,java.lang.Double.valueOf(0.5),java.lang.Double.valueOf(-58.5),java.lang.Double.valueOf(12.5));k='BLOWN '+c.getField('report').get(null);java.lang.System.setProperty('lctestthrow.done',k);return k;}catch(x){var e=x;while(e.getCause&&e.getCause()!=null)e=e.getCause();return 'err '+e;}}})).get()
+wait 2
+cmd /tick freeze
+wait 10
+shot fall-flying
+expect ^FALL server [1-9][0-9]* far [1-9] :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){var P=Java.type('net.minecraft.core.BlockPos'),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries');var lv=server.overworld();try{function fall(it){var n=0,up=0,at='';while(it.hasNext()){var e=it.next();if(''+BR.ENTITY_TYPE.getKey(e.getType())=='lctestthrow:falling'){n++;if(Math.abs(e.getX()-0.5)+Math.abs(e.getZ()-12.5)+Math.abs(e.getY()+58.5)>3)up++;at+=' '+Math.round(e.getX())+','+Math.round(e.getY())+','+Math.round(e.getZ());}}return n+' far '+up+' at'+at;}return 'FALL server '+fall(lv.getAllEntities().iterator());}catch(x){var e=x;while(e.getCause&&e.getCause()!=null)e=e.getCause();return 'err '+e;}}})).get()
+expect ^FALL client [1-9][0-9]* far [1-9] :: (function(){var BR=Java.type('net.minecraft.core.registries.BuiltInRegistries');function fall(it){var n=0,up=0,at='';while(it.hasNext()){var e=it.next();if(''+BR.ENTITY_TYPE.getKey(e.getType())=='lctestthrow:falling'){n++;if(Math.abs(e.getX()-0.5)+Math.abs(e.getZ()-12.5)+Math.abs(e.getY()+58.5)>3)up++;at+=' '+Math.round(e.getX())+','+Math.round(e.getY())+','+Math.round(e.getZ());}}return n+' far '+up+' at'+at;}return 'FALL client '+fall(mc.level.entitiesForRendering().iterator());})()
+cmd /tick unfreeze
+wait 100
+shot fall-after
+logabsent (?i)NoSuchMethodError
+logabsent (?i)AbstractMethodError
+logabsent (?i)NoSuchFieldError
+logabsent (?i)IllegalArgumentException

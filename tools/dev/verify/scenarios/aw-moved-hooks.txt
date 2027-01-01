@@ -38,6 +38,7 @@ wait 20
 expect ^ghost after 0$ :: var D=Java.type('java.lang.Class').forName('moe.plushie.armourers_workshop.core.client.other.EntityRenderData',true,Java.type('java.lang.Thread').currentThread().getContextClassLoader()).static;function skins(d){var f=Java.type('java.lang.Class').forName('moe.plushie.armourers_workshop.core.client.other.EntitySlotsHandler',true,Java.type('java.lang.Thread').currentThread().getContextClassLoader()).getDeclaredField('allSkins');f.setAccessible(true);return f.get(d).size();}var d=D.of(Java.type('java.lang.System').getProperties().get('legacyconnector.test.awghost'),false);'ghost after '+(d==null?0:skins(d))
 inv
 wait 20
+expect ^CreativeModeInventoryScreen$ :: mc.screen == null ? 'none' : mc.screen.getClass().getSimpleName()
 shot aw-moved-hooks-inv
 logabsent Mixin apply for mod armourers_workshop failed
 # rerouted shadows are no loss: the skin mod gets no degraded line

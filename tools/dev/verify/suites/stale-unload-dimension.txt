@@ -1,0 +1,8 @@
+# A dimension is unloaded on a running server while an unload order of a chunk that is wanted again is queued (server-scripts/scenarios/stale-unload-dimension.js).
+# With C2ME, without ChunkMapStaleUnloadMixin, the server stays in that one tick and the launch runs into its time limit.
+# script: stale-unload-dimension 200 100
+# no-mods: yes
+# expect-log: STALE DIMENSION order set
+# expect-log: STALE DIMENSION claim given back
+# expect-log: STALE DIMENSION answer UNLOADED, order made true
+# expect-log: All dimensions are saved

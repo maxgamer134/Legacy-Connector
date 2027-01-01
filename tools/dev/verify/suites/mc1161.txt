@@ -1,0 +1,10 @@
+# Minecraft 1.16.1 (Forge 32, in-place pipeline with stages A01, A1 to D; docs/wiki/Legacy-1.16.5.md): popular content mods that have a 1.16.1 build.
+# The folder column is 1.16.1: the jars go to mods/1.16.1/
+1.16.1 Mekanism-1.16.1
+1.16.1 MekanismGenerators-1.16.1
+1.16.1 Cucumber-1.16.1
+1.16.1 MysticalAgriculture-1.16.1
+1.16.1 IronJetpacks-1.16.1
+1.16.1 ExtendedCrafting-1.16.1
+1.16.1 constructionwand-1.16.1
+1.16.1 TreeChop-1.16.1

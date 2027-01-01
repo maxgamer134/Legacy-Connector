@@ -50,7 +50,7 @@ def order(name):
 
 
 # tiles drawn by animations or redrawn too much for the pixel match
-MANUAL = {"terrain.png": {12: "flower_rose", 144: "lapis_block", 205: "water_still", 206: "water_flow", 237: "lava_still", 238: "lava_flow", 31: "fire_layer_0", 47: "fire_layer_1"},
+MANUAL = {"terrain.png": {12: "flower_rose", 14: "portal", 144: "lapis_block", 205: "water_still", 206: "water_flow", 237: "lava_still", 238: "lava_flow", 31: "fire_layer_0", 47: "fire_layer_1"},
           "gui/items.png": {70: "clock"}}
 
 

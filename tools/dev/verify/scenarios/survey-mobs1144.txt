@@ -1,0 +1,14 @@
+# 1.14.4 creature mods, surveyed: every living entity type and every block with a renderer is put in front of the camera; the ones that change nothing,
+# throw or log errors are listed (RemoteControlSurvey), with a contact sheet. docs/wiki/Development.md, "Drawing survey".
+# Run: SEARCH_EXTRA=<test jars> tools/dev/verify-client.sh survey-mobs1144
+mods: 1.14.4 The-Endergetic-Expansion-1.14.4-v1.2.0
+mods: 1.14.4 themidnight-0.4.7
+mods: 1.14.4 illagers_plus-2.1
+mods: 1.14.4 lava-monster-1.14.4-1.0.4
+failures: all
+wait 100
+expect ^LOADED all$ :: (function(){var L=Java.type('net.neoforged.fml.ModList').get(),m=['endergetic','midnight','illagers_plus','lava_monster'].filter(function(i){return !L.isLoaded(i);});return 'LOADED '+(m.length?'without '+m.join(' '):'all');})()
+survey entities
+shot survey-mobs1144-end
+survey blocks
+logabsent (Reported exception thrown|Rendering entity in world|Rendering Block Entity)

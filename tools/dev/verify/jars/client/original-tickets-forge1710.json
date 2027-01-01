@@ -1,0 +1,32 @@
+{
+ "suite": "original-tickets-forge1710",
+ "jars": [
+  {
+   "line": [
+    "1.7.10",
+    "immibis-core-59.1.4"
+   ],
+   "file": "immibis-core-59.1.4.jar",
+   "project": "iwfxqPXL",
+   "version": "QlL6BVEI",
+   "size": 340513,
+   "sha1": "a911edff7fb5e44a7c4cbff5a6b05ce41ea3e2f9",
+   "sha512": "7a0ae3858106272b351bb1ad2acb88f5107f2c0d560a18e1d90de4984ac4d475e4b910634230dc65420cbf049f00ea59db3e8c1fe701d45daaaf58c2c289d6c7",
+   "url": "https://cdn.modrinth.com/data/iwfxqPXL/versions/QlL6BVEI/immibis-core-59.1.4.jar"
+  },
+  {
+   "line": [
+    "1.7.10",
+    "dimensional-anchor-59.0.3"
+   ],
+   "file": "dimensional-anchor-59.0.3.jar",
+   "project": "7KBwhwjK",
+   "version": "PsyeK4gt",
+   "size": 142283,
+   "sha1": "8593090607f5b880f2d645b09c16a41fba26fee5",
+   "sha512": "a3ea8ce0a041f68e616afe39c0e8ebeaa4e79a85a190186c7a4926b6ed7e1a244a4bbf0e4313c4a3badec4333fc616e1767d772382938b950c8cfb87ae618113",
+   "url": "https://cdn.modrinth.com/data/7KBwhwjK/versions/PsyeK4gt/dimensional-anchor-59.0.3.jar"
+  }
+ ],
+ "missing": []
+}

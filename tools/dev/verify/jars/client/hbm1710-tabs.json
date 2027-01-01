@@ -1,0 +1,6 @@
+{"suite": "hbm1710-tabs",
+ "jars": [
+  {"line": ["1.7.10", "HBM-NTM-[1.0.27_X5687]"], "file": "HBM-NTM-[1.0.27_X5687].jar", "project": "M4Z75E5X", "version": "5Ak9HR2n", "size": 53862985, "sha1": "7b9f6d86f16782a431f6acd096556871864ecb7d", "sha512": "d1a8e80efa332c8c12254691e0bf55b992a5889983f5f442a098b82ed72c6a747344718a418581adc5e1fbd709d697bdbc6c3e1bc72fb02b6923a4ad7a5fb2e1", "url": "https://cdn.modrinth.com/data/M4Z75E5X/versions/5Ak9HR2n/HBM-NTM-%5B1.0.27_X5687%5D.jar"},
+  {"line": [".", "jei-1.21.1-neoforge-19.70"], "file": "jei-1.21.1-neoforge-19.70.0.469.jar", "project": "u6dRKJwZ", "version": "1vC6z8wV", "size": 4784333, "sha1": "363f10ce1d8918381a125cc1e8d800caf1bcb40e", "sha512": "65e9ed5d032e6f284dbdc7f5a41ca43f35ffb9e086419105ee6b360333b1349dc5967bf6ca250f8f02adf73326318945b6c4e57624c0e0a09fc566731e328bc1", "url": "https://cdn.modrinth.com/data/u6dRKJwZ/versions/1vC6z8wV/jei-1.21.1-neoforge-19.70.0.469.jar"}
+ ],
+ "missing": []}

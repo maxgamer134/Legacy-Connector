@@ -1,0 +1,5 @@
+{"suite": "constructionwand1182-wall",
+ "jars": [
+  {"line": ["1.18.2", "constructionwand-1.18.2"], "file": "constructionwand-1.18.2-2.9.jar", "project": "bV2crgLh", "version": "wOUcCQZq", "size": 206446, "sha1": "a65a82775dd9fbddfb6239d0a5c0b7a0eb7a0c11", "sha512": "7daa1a5bebeaaa92934a2d2ab6786f4ae3c00046adf49870cf27c44c447f2def361b6f1ee9ff7ddfaa05bd7da407184577c874f5da56ef9a607e2a3af42ad13e", "url": "https://cdn.modrinth.com/data/bV2crgLh/versions/wOUcCQZq/constructionwand-1.18.2-2.9.jar"}
+ ],
+ "missing": []}

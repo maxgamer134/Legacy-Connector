@@ -1,0 +1,134 @@
+# #338 Rival Rebels 1.7.10Z1: every hand weapon fires what the original fires, uses its ammunition up and hurts what it hits.
+# Read from the mod's own classes: Tesla cannon (batteries) sends EntityRaytrace every tick it is held; flamethrower (fuel; ItemFlameThrower.onUpdate sets mode 2 on one that
+# has none: one EntityFlameBall a tick, fire); the Einstein (redstone rods) EntityLaserBurst after its first 20 ticks; the plasma cannon
+# (hydrogen rods) one EntityPlasmoid when let go; RPG (rockets) one EntityRocket at once; knife one EntityCuchillo when let go; gas grenade one
+# EntityGasGrenade when let go, which leaves toxic gas blocks. The M202s fire nuclear warheads: see rivalrebels-seeker-homing.
+# The target is a golem that is there to be hit; everything it is hurt by here is what is being tested.
+mods: 1.7.10 rivalrebels-1.7.10Z1
+cmd /difficulty normal
+cmd /gamerule fallDamage false
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set 6000
+cmd /fill -8 148 -4 8 148 24 minecraft:bedrock
+cmd /fill -8 149 16 8 158 16 minecraft:bedrock
+cmd /tp @s 0.5 149 0.5 0 0
+wait 40
+cmd /gamemode survival @s
+cmd /effect give @s minecraft:resistance infinite 4 true
+cmd /effect give @s minecraft:fire_resistance infinite 0 true
+cmd /clear @s
+slot 0
+js lcT=Java.type; lcS=lcT("net.minecraft.world.item.ItemStack"); lcI=lcT("net.minecraft.world.item.Items"); lcBP=lcT("net.minecraft.core.BlockPos"); lcBR=lcT("net.minecraft.core.registries.BuiltInRegistries"); lcLS=lcT("legacyconnector.v1_7_10.net.minecraft.item.ItemStack"); lcW=lcT("legacyconnector.v1_7_10.net.minecraft.world.World"); lcDir=lcT("legacyconnector.v1_7_10.net.minecraftforge.common.util.ForgeDirection"); lcOn=function(f){var o="";server.executeBlocking(function(){try{o=String(f(server.getPlayerList().getPlayers().get(0)));}catch(x){o="failed "+x;}});return o;}; lcGive=function(p,i,s){p.getInventory().setItem(i,s);p.inventoryMenu.broadcastChanges();return "given "+!s.isEmpty();}; lcTile=function(x,y,z){return lcW.mcc$wrap(server.overworld()).getTileEntity(x,y,z);}; lcId=function(l,x,y,z){return String(lcBR.BLOCK.getKey(l.getBlockState(new lcBP(x,y,z)).getBlock()));}; lcHand=function(p){var s=p.getMainHandItem();return s.isEmpty()?"empty":s.getCount()+" "+lcBR.ITEM.getKey(s.getItem());}; lcTake=function(i){mc.executeBlocking(function(){var m=mc.player.containerMenu;mc.gameMode.handleInventoryMouseClick(m.containerId,i,0,lcT("net.minecraft.world.inventory.ClickType").PICKUP,mc.player);});return "clicked";}; lcSlot=function(p,i){return p.containerMenu.getSlot(i).getItem();}; lcName=function(s){return s.isEmpty()?"empty":String(lcBR.ITEM.getKey(s.getItem()));}; "ready"
+js lcRR=(function(){for(var n of ["","legacyconnector_relocated.v1_7_10."])try{return lcT(n+"assets.rivalrebels.RivalRebels");}catch(e){}return null;})(); lcSeen=new (lcT("java.util.concurrent.ConcurrentHashMap"))(); lcKinds=new (lcT("java.util.concurrent.ConcurrentHashMap"))(); lcT("org.kylebeep.legacyconnector.v1_7_10.entity.LegacyHosts").all().forEach(function(i){lcKinds.put(String(i.id()),String(i.legacyClass().getSimpleName()));}); lcArm=function(w,a,n){return lcOn(function(p){lcSeen.clear();p.getInventory().clearContent();p.setHealth(p.getMaxHealth());var W=lcRR[w];if(W==null)return "no "+w;p.getInventory().setItem(0,lcLS.mcc$toModern(new lcLS(W,1,0)));if(a!="")p.getInventory().setItem(9,lcLS.mcc$toModern(new lcLS(lcRR[a],n,0)));p.inventoryMenu.broadcastChanges();return "armed "+w;});}; lcLeft=function(p){var s=p.getInventory().getItem(9);return s.isEmpty()?0:s.getCount();}; lcGolem=function(){var g=null;server.overworld().getAllEntities().forEach(function(e){if(e.getTags().contains("lcg"))g=e;});return g;}; lcHurt=function(){var g=lcGolem();return g==null||g.getHealth()<g.getMaxHealth()||!g.isAlive();}; lcCount=function(n){var v=lcSeen.get(n);return v==null?0:v;}; "ready"
+expect ^listening [1-9] :: (function(){var C=lcT("java.util.function.Consumer"),E=lcT("net.neoforged.neoforge.event.entity.EntityJoinLevelEvent"),P=lcT("net.neoforged.bus.api.EventPriority");var L=new C({accept:function(e){if(e.getLevel().isClientSide())return;var k=lcKinds.get(String(lcBR.ENTITY_TYPE.getKey(e.getEntity().getType())));if(k!=null)lcSeen.put(k,(lcSeen.containsKey(k)?lcSeen.get(k):0)+1);}});lcT("net.neoforged.neoforge.common.NeoForge").EVENT_BUS.addListener(P.LOWEST,false,E.class,L);return "listening "+lcKinds.size();})()
+cmd /kill @e[tag=lcg]
+cmd /fill -8 149 -4 8 158 15 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 5
+cmd /summon minecraft:iron_golem 0.5 149 9.5 {NoAI:1b,PersistenceRequired:1b,Tags:["lcg"]}
+wait 15
+expect ^armed tesla$ :: lcArm("tesla","battery",16)
+wait 10
+look 0 5
+wait 3
+holduse 15
+shot rivalrebels1710-tesla
+expect ^tesla ok :: lcOn(function(p){var c=lcCount("EntityRaytrace"),n=lcLeft(p);return "tesla "+(c>=5&&c<=400&&n<16?"ok":"wrong")+": "+c+" shots, ammunition left "+n+", all seen "+lcSeen;})
+wait 20
+expect ^hit true :: lcOn(function(p){var g=lcGolem();return "hit "+lcHurt()+(g==null?", gone":", health "+g.getHealth()+", fire "+g.getRemainingFireTicks());})
+logabsent Exception in entity tick
+cmd /kill @e[tag=lcg]
+cmd /fill -8 149 -4 8 158 15 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 5
+cmd /summon minecraft:iron_golem 0.5 149 5.5 {NoAI:1b,PersistenceRequired:1b,Tags:["lcg"]}
+wait 15
+expect ^armed flamethrower$ :: lcArm("flamethrower","fuel",64)
+wait 10
+look 0 5
+wait 3
+holduse 20
+shot rivalrebels1710-flamethrower
+expect ^flamethrower ok :: lcOn(function(p){var c=lcCount("EntityFlameBall"),n=lcLeft(p);return "flamethrower "+(c>=10&&c<=40&&n<64?"ok":"wrong")+": "+c+" shots, ammunition left "+n+", all seen "+lcSeen;})
+wait 20
+expect ^hit true :: lcOn(function(p){var g=lcGolem();return "hit "+lcHurt()+(g==null?", gone":", health "+g.getHealth()+", fire "+g.getRemainingFireTicks());})
+logabsent Exception in entity tick
+cmd /kill @e[tag=lcg]
+cmd /fill -8 149 -4 8 158 15 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 5
+cmd /summon minecraft:iron_golem 0.5 149 9.5 {NoAI:1b,PersistenceRequired:1b,Tags:["lcg"]}
+wait 15
+expect ^armed einsten$ :: lcArm("einsten","redrod",4)
+wait 10
+look 0 5
+wait 3
+holduse 50
+shot rivalrebels1710-einstein
+expect ^einsten ok :: lcOn(function(p){var c=lcCount("EntityLaserBurst"),n=lcLeft(p);return "einsten "+(c>=5&&c<=200&&n==4?"ok":"wrong")+": "+c+" shots, ammunition left "+n+", all seen "+lcSeen;})
+wait 20
+expect ^hit true :: lcOn(function(p){var g=lcGolem();return "hit "+lcHurt()+(g==null?", gone":", health "+g.getHealth()+", fire "+g.getRemainingFireTicks());})
+logabsent Exception in entity tick
+cmd /kill @e[tag=lcg]
+cmd /fill -8 149 -4 8 158 15 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 5
+cmd /summon minecraft:iron_golem 0.5 149 9.5 {NoAI:1b,PersistenceRequired:1b,Tags:["lcg"]}
+wait 15
+expect ^armed plasmacannon$ :: lcArm("plasmacannon","hydrod",4)
+wait 10
+look 0 5
+wait 3
+holduse 25
+shot rivalrebels1710-plasma
+wait 10
+expect ^plasmacannon ok :: lcOn(function(p){var c=lcCount("EntityPlasmoid"),n=lcLeft(p);return "plasmacannon "+(c>=1&&c<=1&&n==4?"ok":"wrong")+": "+c+" shots, ammunition left "+n+", all seen "+lcSeen;})
+wait 20
+expect ^hit true :: lcOn(function(p){var g=lcGolem();return "hit "+lcHurt()+(g==null?", gone":", health "+g.getHealth()+", fire "+g.getRemainingFireTicks());})
+logabsent Exception in entity tick
+cmd /kill @e[tag=lcg]
+cmd /fill -8 149 -4 8 158 15 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 5
+cmd /summon minecraft:iron_golem 0.5 149 9.5 {NoAI:1b,PersistenceRequired:1b,Tags:["lcg"]}
+wait 15
+expect ^armed rpg$ :: lcArm("rpg","rocket",8)
+wait 10
+look 0 5
+wait 3
+useitem
+wait 2
+shot rivalrebels1710-rocket
+wait 20
+expect ^rpg ok :: lcOn(function(p){var c=lcCount("EntityRocket"),n=lcLeft(p);return "rpg "+(c>=1&&c<=1&&n==7?"ok":"wrong")+": "+c+" shots, ammunition left "+n+", all seen "+lcSeen;})
+wait 20
+expect ^hit true :: lcOn(function(p){var g=lcGolem();return "hit "+lcHurt()+(g==null?", gone":", health "+g.getHealth()+", fire "+g.getRemainingFireTicks());})
+logabsent Exception in entity tick
+cmd /kill @e[tag=lcg]
+cmd /fill -8 149 -4 8 158 15 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 5
+cmd /summon minecraft:iron_golem 0.5 149 9.5 {NoAI:1b,PersistenceRequired:1b,Tags:["lcg"]}
+wait 15
+expect ^armed knife$ :: lcArm("knife","",0)
+wait 10
+look 0 5
+wait 3
+holduse 25
+shot rivalrebels1710-knife
+wait 10
+expect ^knife ok :: lcOn(function(p){var c=lcCount("EntityCuchillo"),n=lcLeft(p);return "knife "+(c>=1&&c<=1&&n==0?"ok":"wrong")+": "+c+" shots, ammunition left "+n+", all seen "+lcSeen;})
+wait 20
+expect ^hit true :: lcOn(function(p){var g=lcGolem();return "hit "+lcHurt()+(g==null?", gone":", health "+g.getHealth()+", fire "+g.getRemainingFireTicks());})
+logabsent Exception in entity tick
+cmd /kill @e[tag=lcg]
+cmd /fill -8 149 -4 8 158 15 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 5
+cmd /summon minecraft:iron_golem 0.5 149 9.5 {NoAI:1b,PersistenceRequired:1b,Tags:["lcg"]}
+wait 15
+expect ^armed gasgrenade$ :: lcArm("gasgrenade","",0)
+wait 10
+look 0 5
+wait 3
+holduse 25
+wait 60
+shot rivalrebels1710-gas
+expect ^gasgrenade ok :: lcOn(function(p){var c=lcCount("EntityGasGrenade"),n=lcLeft(p);return "gasgrenade "+(c>=1&&c<=1&&n==0?"ok":"wrong")+": "+c+" shots, ammunition left "+n+", all seen "+lcSeen;})
+expect ^gas [1-9] :: lcOn(function(p){var w=lcW.mcc$wrap(server.overworld()),n=0;for(var x=-8;x<=8;x++)for(var y=149;y<156;y++)for(var z=-4;z<16;z++)if(w.getBlock(x,y,z)==lcRR.toxicgas)n++;return "gas "+n;})
+logabsent Exception in entity tick
+cmd /kill @e[tag=lcg]

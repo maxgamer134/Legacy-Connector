@@ -1,0 +1,60 @@
+# The Lord of the Rings Mod, Update 36.15 (1.7.10): the window of its mounts. Read in the mod: a tame mount used while sneaking opens LOTRGuiMountInventory, which is the
+# game's own horse screen (GuiScreenHorseInventory) with a container of the mod; a camel is no horse by type but says itself that it wears armour (a carpet).
+# The horse takes the mod's own armour only (isMountArmorValid), so it gets the Gondorian one.
+# judge: whole horses, no part loose or striped with a wrong piece of the skin: one with saddle, bridle and armour; then white horse, brown donkey with a chest, white foal.
+# judge: the horse screen of 1.7.10 with "Horse" (or its name) and "Inventory" over the slots, saddle and the Gondorian horse armour in the two slots left, the horse itself turning
+# its head in the black box; then the camel with fifteen bag slots, a saddle and its carpet.
+mods: 1.7.10 LOTRMod-v36.15
+world: minecraft:flat
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set 6000
+cmd /fill -6 148 -6 6 148 6 minecraft:stone
+cmd /fill -6 149 -6 6 156 6 minecraft:air
+cmd /tp @s 0.5 149 -1.5 0 20
+wait 40
+cmd /gamemode survival @s
+cmd /clear @s
+slot 4
+js lcT=Java.type; lcS=lcT("net.minecraft.world.item.ItemStack"); lcI=lcT("net.minecraft.world.item.Items"); lcBP=lcT("net.minecraft.core.BlockPos"); lcBR=lcT("net.minecraft.core.registries.BuiltInRegistries"); lcLS=lcT("legacyconnector.v1_7_10.net.minecraft.item.ItemStack"); lcW=lcT("legacyconnector.v1_7_10.net.minecraft.world.World"); lcDir=lcT("legacyconnector.v1_7_10.net.minecraftforge.common.util.ForgeDirection"); lcOn=function(f){var o="";server.executeBlocking(function(){try{o=String(f(server.getPlayerList().getPlayers().get(0)));}catch(x){o="failed "+x;}});return o;}; lcGive=function(p,i,s){p.getInventory().setItem(i,s);p.inventoryMenu.broadcastChanges();return "given "+!s.isEmpty();}; lcPut=function(c){var w=lcW.mcc$wrap(server.overworld()),h=new (lcT(c))(w);h.setPosition(0.5,149,0.5);h.setHorseTamed(true);h.setGrowingAge(0);w.spawnEntityInWorld(h);lcM=h.mcc$entity;lcL=h;lcM.setNoAi(true);lcM.setInvulnerable(true);lcM.setPersistenceRequired();return h;}; lcArmor=function(n){return lcLS.mcc$toModern(new lcLS(lcT("lotr.common.LOTRMod")[n]));}; lcShift=function(i){mc.executeBlocking(function(){var m=mc.player.containerMenu;mc.gameMode.handleInventoryMouseClick(m.containerId,i,0,lcT("net.minecraft.world.inventory.ClickType").QUICK_MOVE,mc.player);});return "clicked";}; lcSlots=function(){return lcOn(function(p){var m=p.containerMenu,o=m.slots.size()+":";for(var i=0;i<2;i++){var s=m.slots.get(i).getItem();o+=" "+(s.isEmpty()?"empty":String(lcBR.ITEM.getKey(s.getItem())));}return o;});}; "ready"
+expect ^horse true$ :: lcOn(function(p){var h=lcPut("lotr.common.entity.animal.LOTREntityHorse");lcGive(p,0,new lcS(lcI.SADDLE));lcGive(p,1,lcArmor("horseArmorGondor"));return "horse "+h.isTame();})
+wait 20
+js mc.options.keyShift.setDown(true); "sneaking"
+wait 5
+button 1 3
+js mc.options.keyShift.setDown(false); "standing"
+wait 20
+expect ^38: empty empty$ :: lcSlots()
+js lcShift(29)
+wait 5
+js lcShift(30)
+wait 10
+expect ^38: minecraft:saddle lotr:(item\.)?horsearmorgondor$ :: lcSlots()
+expect ^saddled true armor lotr:.*horse_gondor.*png$ :: lcOn(function(p){return "saddled "+lcL.isHorseSaddled()+" armor "+lcL.getMountArmorTexture();})
+shot lotr-horse-window
+close
+wait 10
+cmd /tp @s 3.5 149 0.5 90 12
+wait 10
+shot lotr-horse-armoured
+expect ^gone$ :: lcOn(function(p){lcM.discard();return "gone";})
+# the old horse model with the game's own skins: a horse without tack, a donkey with a chest and a foal, seen from the side
+js lcTurn=function(h,x,z){h.setPosition(x,149,z);var e=h.mcc$entity;e.setYRot(0);e.yBodyRot=0;e.yBodyRotO=0;e.setYHeadRot(0);e.yHeadRotO=0;return h;}; lcAll=[]; "turned"
+expect ^three 0 1 0$ :: lcOn(function(p){if(lcAll.length==0){for(var i=0;i<3;i++){var h=lcTurn(lcPut("lotr.common.entity.animal.LOTREntityHorse"),0.5,-2.5+i*3);h.setHorseType(i==1?1:0);h.setHorseVariant(0);if(i==1)h.setChested(true);if(i==2)h.setGrowingAge(-24000);lcAll.push(h);}}var o="three";for(var i=0;i<3;i++)o+=" "+lcAll[i].getHorseType();return o;})
+cmd /tp @s 5.5 149 0.5 90 10
+wait 20
+shot lotr-horse-kinds
+expect ^cleared$ :: lcOn(function(p){for(var i=0;i<lcAll.length;i++)lcAll[i].mcc$entity.discard();return "cleared";})
+cmd /tp @s 0.5 149 -1.5 0 20
+wait 10
+expect ^camel true true$ :: lcOn(function(p){var h=lcPut("lotr.common.entity.animal.LOTREntityCamel");h.setNomadChestAndCarpet();return "camel "+h.isTame()+" "+h.isChested();})
+wait 20
+js mc.options.keyShift.setDown(true); "sneaking"
+wait 5
+button 1 3
+js mc.options.keyShift.setDown(false); "standing"
+wait 20
+expect ^53: :: lcSlots()
+shot lotr-camel-window
+close
+logabsent GuiScreenHorseInventory

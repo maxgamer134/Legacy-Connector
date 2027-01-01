@@ -1,0 +1,3 @@
+# 1.16.5: a mod boat's getBoatType/setType overrides (bridged), Vampirism (its library is in the jar)
+# Jars from Modrinth (tools/dev/verify/jars/gen1165.json), never committed.
+1.16.5 Vampirism-1.16.5-1.9.10.jar

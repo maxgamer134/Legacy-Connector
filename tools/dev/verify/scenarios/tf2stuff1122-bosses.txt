@@ -11,16 +11,17 @@ cmd /tp @s 0.5 149 -8.5 0 0
 cmd /gamemode creative
 cmd /difficulty normal
 cmd /gamerule doMobLoot false
-cmd /summon rafradek_tf2_weapons:hhh -5 149 0 {TimeLeft:2400s,Level:1s}
-cmd /summon rafradek_tf2_weapons:monoculus 0 152 0 {TimeLeft:2400s,Level:1s}
-cmd /summon rafradek_tf2_weapons:merasmus 5 149 0 {TimeLeft:2400s,Level:1s}
+cmd /summon rafradek_tf2_weapons:hhh -5 149 0 {TimeLeft:2400s,Level:1s,NoAI:1b,Invulnerable:1b,PersistenceRequired:1b}
+cmd /summon rafradek_tf2_weapons:monoculus 0 152 0 {TimeLeft:2400s,Level:1s,NoAI:1b,Invulnerable:1b,PersistenceRequired:1b}
+cmd /summon rafradek_tf2_weapons:merasmus 5 149 0 {TimeLeft:2400s,Level:1s,NoAI:1b,Invulnerable:1b,PersistenceRequired:1b}
 wait 60
 expect ^BOSSES bars \[[^\]]*Horseless Headless Horsemann[^\]]*\] .*hhh name Horseless Headless Horsemann renderer rafradek\..* monoculus name Monoculus renderer rafradek\..* merasmus name Merasmus renderer rafradek\..*$ :: (function(){var out='not run';mc.executeBlocking(function(){try{var ov=mc.gui.getBossOverlay();var f=ov.getClass().getDeclaredField('events');f.setAccessible(true);var bars=[];var it=f.get(ov).values().iterator();while(it.hasNext()){bars.push(it.next().getName().getString());}var r=['BOSSES bars ['+bars.join(', ')+']'];var ids=['hhh','monoculus','merasmus'];var all=mc.level.entitiesForRendering().iterator();var found={};while(all.hasNext()){var e=all.next();var key=Java.type('net.minecraft.core.registries.BuiltInRegistries').ENTITY_TYPE.getKey(e.getType());if(key.getNamespace()=='rafradek_tf2_weapons'&&ids.indexOf(key.getPath())>=0&&!found[key.getPath()]){found[key.getPath()]=e.getName().getString()+' renderer '+Java.type('legacyconnector.v1_12_2.net.minecraft.client.renderer.entity.RenderManager').mcc$instance().getEntityRenderObject(Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122').wrap(e)).getClass().getName();}}for(var i=0;i<ids.length;i++){r.push(ids[i]+' name '+(found[ids[i]]||'absent'));}out=r.join(' ');}catch(e){out='error '+e;}});log.info('[tf2stuff1122-bosses] '+out);return out;})()
 shot tf2stuff1122-bosses
 cmd /execute as @e[type=rafradek_tf2_weapons:hhh,limit=1] at @s run tp @a ^ ^ ^6 facing entity @s eyes
 wait 4
 shot tf2stuff1122-hhh
-cmd /execute as @e[type=rafradek_tf2_weapons:monoculus,limit=1] at @s run tp @a ^ ^ ^6 facing entity @s eyes
+# the eye is some blocks wide: from 6 blocks the picture showed only its underside
+cmd /execute as @e[type=rafradek_tf2_weapons:monoculus,limit=1] at @s run tp @a ^ ^ ^16 facing entity @s eyes
 wait 4
 shot tf2stuff1122-monoculus
 cmd /execute as @e[type=rafradek_tf2_weapons:merasmus,limit=1] at @s run tp @a ^ ^ ^6 facing entity @s eyes

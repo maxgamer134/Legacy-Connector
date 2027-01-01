@@ -1,0 +1,10 @@
+{
+ "suite": "mc1181-blocks",
+ "jars": [
+  {"line": ["1.18.2", "another_furniture-1.18.1-1.0.3"], "file": "another_furniture-1.18.1-1.0.3.jar", "project": "ulloLmqG", "version": "9faTODEN", "size": 853180, "sha1": "72c487aa8063a05b103ff4c8cf0d7e4f2e319162", "sha512": "85179c468e729fee1e2193927bd5dd7b0202a5301209c4d2af885d965b53ef900221c9a52d041ebdab2f5fd40bc9c98bf4447f78eb834dd83a1d34177b8a46d1", "url": "https://cdn.modrinth.com/data/ulloLmqG/versions/1.18.1-1.0.3/another_furniture-1.18.1-1.0.3.jar"},
+  {"line": ["1.18.2", "StorageDrawers-1.18.1-10.1.1"], "file": "StorageDrawers-1.18.1-10.1.1.jar", "project": "guitPqEi", "version": "SyIcJHJD", "size": 578108, "sha1": "80e0ab8d61cc897e57332af6414cb4418d804243", "sha512": "9b0055c074154fe526118f60bf478436d71d326e19ad91eba8e276b4ace1a079a5bf2da4fedc5db1d656a30c7cc5bc1457cbb951809012854bdfa5ae94615e2a", "url": "https://cdn.modrinth.com/data/guitPqEi/versions/SyIcJHJD/StorageDrawers-1.18.1-10.1.1.jar"},
+  {"line": ["1.18.2", "toms_storage-1.18-1.2.23"], "file": "toms_storage-1.18-1.2.23.jar", "project": "XZNI4Cpy", "version": "OuVq5op5", "size": 316066, "sha1": "de4614483f7456e596efcd47b278e24aa12483b7", "sha512": "ee613f273c3ca5e954b6e57cfc6d33f5172ac14c66f7fa4d80590dec62ff205a9745bafb254911d84c21d64847597a04d53b93976d4bcd5e12ac812bc2c0e56e", "url": "https://cdn.modrinth.com/data/XZNI4Cpy/versions/1.18-1.2.23/toms_storage-1.18-1.2.23.jar"},
+  {"line": ["1.18.2", "mcw-bridges-3.1.2-mc1.18.1forge"], "file": "mcw-bridges-3.1.2-mc1.18.1forge.jar", "project": "GURcjz8O", "version": "n8ubVyxI", "size": 632897, "sha1": "178738b5d15d34b95a94942aba68cb0d6e826d50", "sha512": "d8a2123bf95249fb8a7c3f1b8af115a8b235e0e88583a11870bb14371f751d2a210e4909bd110d507636ef218ec7bb75b3991d4a9884faf37ae55f0b1df3131c", "url": "https://cdn.modrinth.com/data/GURcjz8O/versions/n8ubVyxI/mcw-bridges-3.1.2-mc1.18.1forge.jar"}
+ ],
+ "missing": []
+}

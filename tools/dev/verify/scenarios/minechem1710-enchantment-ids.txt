@@ -1,0 +1,17 @@
+# Minechem 5.0.5.394 (1.7.10): its coated-weapon enchantments have readable ids (minechem:aspartic_acid_coated), and the ids earlier builds gave
+# (minechem:molecule.asparticacid.coated) still lead to them: in the registries of server and client, in a command, and in a saved stack.
+# judge: the tooltip names the enchantment as before ("Aspartic Acid ... Coated"), and the list behind "/enchant @s minechem:" has no dotted id.
+#   SEARCH_EXTRA=<test jars> VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh minechem1710-enchantment-ids
+mods: 1.7.10 Minechem-1.7.10-5.0.5.394
+cmd /gamemode creative @s
+wait 20
+expect ^minechem [1-9][0-9]* dotted 0 :: (function(){var it=mc.level.registryAccess().registryOrThrow(Java.type('net.minecraft.core.registries.Registries').ENCHANTMENT).keySet().iterator(),n=0,d=[];while(it.hasNext()){var k=it.next();if((''+k.getNamespace())!='minechem')continue;n++;if((''+k.getPath()).indexOf('.')>=0)d.push(''+k);}return 'minechem '+n+' dotted '+d.length+' '+d.slice(0,5);})()
+expect ^server minechem:aspartic_acid_coated client minechem:aspartic_acid_coated :: (function(){var R=Java.type('net.minecraft.core.registries.Registries').ENCHANTMENT,id=Java.type('net.minecraft.resources.ResourceLocation').parse('minechem:molecule.asparticacid.coated');var f=function(a){var h=a.registryOrThrow(R).getHolder(id);return h.isPresent()?''+h.get().key().location():'nothing';};return 'server '+f(server.registryAccess())+' client '+f(mc.level.registryAccess());})()
+cmd /give @s minecraft:diamond_sword[enchantments={levels:{"minechem:molecule.asparticacid.coated":2}}]
+wait 20
+expect within 60 ^held minechem:aspartic_acid_coated 2 :: (function(){var it=mc.player.getMainHandItem().getEnchantments().entrySet().iterator(),o='held';while(it.hasNext()){var e=it.next();o+=' '+e.getKey().unwrapKey().get().location()+' '+e.getIntValue();}return o;})()
+inv
+wait 20
+shot minechem1710-enchantment-ids
+logabsent No alias .* for the enchantment
+logabsent The former ids of old mods' enchantments are not known

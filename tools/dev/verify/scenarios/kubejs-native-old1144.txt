@@ -1,0 +1,21 @@
+# A copied kubejs folder of a 1.14.4 or 1.15.2 pack (tools/dev/verify/scenarios/kubejs/old1144, unedited) on the native KubeJS for 1.21.1: what the scripts make is there.
+failures: all
+kubejs: old1144
+mods: . kubejs-neoforge-2101.7.2-build.381
+mods: . rhino-2101.2.8-build.91
+mods: . better-advanced-tooltips-2101.1.0-build.5
+mods: . jei-1.21.1-neoforge-19.76.1.484
+mods: . mezz_config-1.21.1-neoforge
+world: minecraft:flat
+js T=Java.type; RL=T('net.minecraft.resources.ResourceLocation'); BR=T('net.minecraft.core.registries.BuiltInRegistries'); IS=T('net.minecraft.world.item.ItemStack'); id=function(s){return String(BR.ITEM.getKey(s.getItem()));}; rec=function(n){var r=server.getRecipeManager().byKey(RL.parse(n));return r.isPresent()?r.get().value():null;}; out=function(n){var r=rec(n);if(r===null)return n+' missing';var s=r.getResultItem(server.registryAccess());return s.getCount()+'x '+id(s);}; ins=function(n){var r=rec(n);if(r===null)return n+' missing';var o=[],l=r.getIngredients();for(var i=0;i<l.size();i++){var it=l.get(i).getItems(),p=[];for(var j=0;j<it.length;j++)p.push(id(it[j]).replace('minecraft:',''));p.sort();o.push(p.slice(0,3).join('/'));}return o.join(',');}; comp=function(n,c){var s=rec(n).getResultItem(server.registryAccess());return String(s.getComponentsPatch());}; 'ready'
+expect ^2x kubejs:lc_gear iron_ingot,iron_ingot,gold_ingot,gold_ingot$ :: out('kubejs:lc/gear')+' '+ins('kubejs:lc/gear')
+expect ^minecraft:stick missing$ :: out('minecraft:stick')
+expect ^1x minecraft:clay dirt,diamond$ :: out('kubejs:lc/clay')+' '+ins('kubejs:lc/clay')
+js tag=function(t,i){return BR.ITEM.get(RL.parse(i)).builtInRegistryHolder().is(T('net.minecraft.tags.TagKey').create(T('net.minecraft.core.registries.Registries').ITEM,RL.parse(t)));}; 'ready'
+expect ^true$ :: String(tag('c:gems/check','kubejs:lc_gear'))
+expect ^true$ :: String(server.getPlayerList().getPlayers().get(0).getTags().contains('lc_logged_in'))
+cmd /reload
+wait 100
+expect ^2x kubejs:lc_gear iron_ingot,iron_ingot,gold_ingot,gold_ingot$ :: out('kubejs:lc/gear')+' '+ins('kubejs:lc/gear')
+logabsent InvalidInjectionException.*KubeJSOldScripts
+logabsent The old KubeJS calls could not be set up

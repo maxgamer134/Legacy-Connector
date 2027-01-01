@@ -1,0 +1,6 @@
+{"suite": "ic2132-macerator",
+ "jars": [
+  {"line": ["1.3.2", "industrialcraft-2_1.106"], "file": "industrialcraft-2_1.106.jar", "project": "mcarchive", "version": "c591fb44984051936083c66f3be07061ac3a6c0af70951e683264026750f54cf", "size": 2807051, "sha1": "d0fabb9accdee89dd78b1e98a7ed6fd739224a92", "sha512": "658f383beea2db767909f401e9ffe4d82d82f6442de8b13736488e1e7ac8bdb59b330251f0ea151e1dc695dc67c6b71247816563720e2231df4525d8e84b5791", "url": "https://b2.mcarchive.net/file/mcarchive/c591fb44984051936083c66f3be07061ac3a6c0af70951e683264026750f54cf/industrialcraft-2_1.106.jar"},
+  {"line": ["1.3.2", "buildcraft-A-3.2.0pre9"], "file": "buildcraft-A-3.2.0pre9.jar", "project": "mcarchive", "version": "88034a65da49796e1783606c0a16460cb875b1b6c3d0f098036107b700782a47", "size": 829653, "sha1": "c43f886bde05f572c14b50c7d5fc263b07163ec4", "sha512": "20a8ddfedf6f49f6d02508aaef3a39b7cf7b5886f02fa8f271ca3dedbf2750efe274d0fd9ac693fb6fc7620080b4e955e5d6b96163139d361ee4d0cdd04feaf5", "url": "https://b2.mcarchive.net/file/mcarchive/88034a65da49796e1783606c0a16460cb875b1b6c3d0f098036107b700782a47/buildcraft-A-3.2.0pre9.jar"}
+ ],
+ "missing": []}

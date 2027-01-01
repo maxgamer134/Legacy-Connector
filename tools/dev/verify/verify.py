@@ -3,7 +3,7 @@
 
   verify.py parse <latest.log> [<crash-dir> [<degraded.txt> [<verify-jars.txt> [<report.txt>]]]] prints the metrics as JSON
   verify.py compare <baseline.json> <suite> <metrics.json>    prints {"status", "regressions"} as JSON
-  verify.py report <baseline.json> <results.json> [--update]  prints the table, exit 1 when a suite failed
+  verify.py report <baseline.json> <results.json> [--update]  prints the table, exit 1 when a suite failed, 3 when none failed but one was skipped
   verify.py report [<baseline.json>] --run <id> [--dir D] [--update]   same, rebuilt from the per-suite result files of run <id>
   verify.py result-write <dir> <suite> <run> <rev>            stdin: the suite's result object; writes <dir>/verify-<suite>-result.json
   verify.py resume-check <dir> <suite> <run> <rev>            exit 0 when that suite already has a finished result of this run and revision
@@ -51,7 +51,7 @@ FLOORS = ["entities_alive"]
 # the diagnostics ledgers (LEDGER SUMMARY line of core/degraded/LedgerSummary): distinct keys per heading; more keys than the baseline is
 # a regression past a small slack (stub hits and swallowed failures depend a little on tick timing); miss_name and miss_reflection are
 # recorded but not compared (mods probe for absent names on purpose)
-LEDGERS = ["swallowed", "stub_hit", "miss_reflection", "miss_class", "miss_name", "event_never_posted", "packet_dropped", "gen_dropped",
+LEDGERS = ["swallowed", "stub_hit", "miss_reflection", "miss_class", "miss_name", "event_never_posted", "packet_dropped", "packet_failed", "gen_dropped",
            "gen_tile_lost", "gen_entity_rejected", "render_empty", "render_texture", "model_empty", "shader"]
 LEDGER_BAD = ["ledger_" + n for n in LEDGERS if n not in ("miss_reflection", "miss_name")] + ["ledger_event_never_posted_pairs"]
 # ledger_event_never_posted_pairs: the (mod, event) pairs of the end-of-session logs/legacyconnector-degraded.txt, when the run wrote one. The
@@ -59,7 +59,7 @@ LEDGER_BAD = ["ledger_" + n for n in LEDGERS if n not in ("miss_reflection", "mi
 # its event_never_posted key count moves between identical runs (85, 91, 97 on one mod set), while the final file lists the same pairs every
 # time. Both are measured; a suite's baseline compares the keys it holds, and "--update" stores the pairs without the summary count, so
 # old baselines keep comparing the summary count until their next update.
-NEVER_POSTED_HEADING = re.compile(r"^    legacy event with subscribers that the layer never posted: (\d+) distinct")
+NEVER_POSTED_HEADING = re.compile(r"^    legacy event with subscribers that the layer never posted: (?:more than )?(\d+) distinct")
 COLUMNS = ["b173_mods_constructed", "b173_blocks", "b173_callbacks_failed", "b173_tests_failed", "mods_failed", "mods_failed_1201", "mods_loaded_1201", "mods_loaded_fabric", "mods_failed_fabric", "mods_left_out_fabric", "stand_ins", "blocks_placed", "blocks_ok", "blocks_fell", "blocks_flowed", "blocks_unsupported", "blocks_lost", "blocks_problems", "entities_alive", "entities_failed", "entities_not_spawned",
            "inplace_blocks_placed", "inplace_blocks_problems", "inplace_entities_alive", "inplace_entities_problems", "silent_failed", "placement_placed", "placement_total", "dimensions_ok", "dimensions_total", "dimensions_empty", "content_items", "content_blocks", "content_entities",
            "crash_reports", "out_of_memory", "jars_not_located", "discovery_failed", "verify_errors", "real_level_sites", "mixins_applied", "mixins_not_applied", "launcher_fatal", "server_done", "reached_selftest",
@@ -176,6 +176,16 @@ def parse_log(text, crash_dir=None, degraded_text=None, jars_text=None, report_t
 OUT_OF_MEMORY = re.compile(r"java\.lang\.OutOfMemoryError|insufficient memory for the Java Runtime Environment")
 STAND_IN = re.compile(r"Legacy Connector: (\S+) entry (\S+) could not be created on 1\.21\.1, a plain stand-in")
 CONTAINED_1201 = re.compile(r"Legacy \S+ mod '?([\w.\-]+)'? cannot run here")
+
+
+SUPPORTED = ("1.2.5", "1.3.2", "1.4.7", "1.5.2", "1.6.4", "1.7.10", "1.8.9", "1.9.4", "1.10.2", "1.11.2", "1.12.2", "1.13.2", "1.14.4", "1.15.2", "1.16.5", "1.17.1",
+             "1.18.2", "1.19.2", "1.20.1")
+
+
+def supported_release(version):
+    """The supported release of a version's line, whose folder a jar for one of its neighbours is sorted into (1.4.5 -> 1.4.7); the version itself without one."""
+    line = version.split(".")[:2]
+    return next((s for s in SUPPORTED if s.split(".")[:2] == line), version)
 
 
 PLACED_JAR = re.compile(r"^\s*jar \[\w+\] (\S+) .*? -> (.+?)(?:\s+NOTE: .*)?$")
@@ -350,7 +360,7 @@ def launch_metrics(launches, jars_text="", mods_dir=None, place=""):
             hit = PLACED_JAR.match(line)
             if hit and hit.group(1) != "lib" and hit.group(2) != "<none>":
                 name = re.split(r"[\\/]", hit.group(2).strip())[-1]
-                if not os.path.isfile(os.path.join(mods_dir, hit.group(1), name)):
+                if not any(os.path.isfile(os.path.join(mods_dir, ver, name)) for ver in (hit.group(1), supported_release(hit.group(1)))):
                     problems.append("not sorted into mods/%s/: %s" % (hit.group(1), name))
     out["launches"] = len(launches)
     out["launch_problems"] = problems
@@ -470,24 +480,32 @@ EXPECTED_FAILURE = re.compile(r"^#\s*expected-failure:\s*(\S+)\s+/(.+)/\s+-\s*(\
 def without_expected_failures(metrics, suite, suites_dir=None):
     """The metrics without the in-place mods that a suite file says cannot load there: lines '# expected-failure: <mod id> /<regex of the cause>/ - <reason>'.
     Only that mod with that cause is taken out of mods_failed_1201 (and named in expected_failures); every other failing mod, and that one with another
-    cause, counts as before. A line whose mod did not fail that way is named in expected_failures_absent, so it can be removed."""
+    cause, counts as before. A line whose mod did not fail that way is named in expected_failures_absent, so it can be removed. The same lines name a Fabric
+    mod the server cannot have (a client-only one): taken out of mods_failed_fabric."""
     wanted = EXPECTED_FAILURE.findall(suite_text(suite, suites_dir))
     if not wanted or not metrics or "expected_failures" in metrics:
         return metrics
     out = dict(metrics)
     causes = dict(metrics.get("handler_failures_1201") or {})
-    met, absent = {}, []
+    met, absent, forge = {}, [], 0
+    fabric = dict(metrics.get("failed_mods_fabric") or {})
     for mod, cause, reason in wanted:
-        if metrics.get("mods_failed_1201", 0) > len(met) and re.search(cause, causes.get(mod, "")):
+        if mod in fabric and re.search(cause, fabric[mod]):
             met[mod] = reason
+            del fabric[mod]
+            out["mods_failed_fabric"] = len(fabric)
+            out["failed_mods_fabric"] = fabric
+        elif metrics.get("mods_failed_1201", 0) > forge and re.search(cause, causes.get(mod, "")):
+            met[mod] = reason
+            forge += 1
             del causes[mod]
         else:
             absent.append(mod)
     out["expected_failures"] = met
     if absent:
         out["expected_failures_absent"] = absent
-    if met:
-        out["mods_failed_1201"] = metrics["mods_failed_1201"] - len(met)
+    if forge:
+        out["mods_failed_1201"] = metrics["mods_failed_1201"] - forge
         out["handler_failures_1201"] = causes
         out["contained_mods_1201"] = [n for n in metrics.get("contained_mods_1201") or [] if n not in met]
     return out
@@ -607,6 +625,16 @@ def reusable(d, suite, run, rev):
     return bool(r.get("metrics")) and not r.get("note")
 
 
+SKIPPED = 3  # exit code of a run that failed nothing but did not run everything it was asked for (a missing jar, a suite's script): no pass
+
+
+def tally(asked, failed, skipped, what, new=0):
+    """The last line of a run: how many passed, failed and never ran. What was skipped is named here too, a line far up in a long table is overlooked."""
+    text = "%d %s(s): %d passed, %d failed" % (asked, what, asked - failed - len(skipped) - new, failed)
+    text += ", %d without a baseline (nothing compared)" % new if new else ""
+    return text + (", %d SKIPPED, NOT TESTED: %s" % (len(skipped), ", ".join(skipped)) if skipped else "")
+
+
 def collect(d, run, suites=None):
     docs = []
     if suites:
@@ -632,13 +660,26 @@ def load(path, default):
         return default
 
 
+def script_note(suite_text, log):
+    """What to say of a suite whose `# script:` left no output in the log: its other checks measured nothing. Empty for a suite without one, or when it ran."""
+    import ci_suite
+    script = ci_suite.headers(suite_text, "script")
+    # a script that prints through `log` itself has no SERVERSCRIPT in front; the logger's name is there either way, and only when a script was given
+    if not script or re.search(r"\bSERVERSCRIPT(?::| failed\b)|\bLegacyConnector/ServerTickScript\b", log):
+        return ""
+    return "its script did not run (%s): only its reject-log lines were judged; ci_suite.py, or GRADLE_EXTRA with -PserverTickScript, runs it" % script[0]
+
+
 def own_checks(suite_text, metrics, log):
-    """What the suite file's own checks (`# expect:`, `# expect-log:`, `# reject-log:`, `# control-log:`) say against a run. A suite with a `# script:` is judged
-    by ci_suite.py only: verify.sh runs no script, and the checks are about what it prints."""
+    """What the suite file's own checks (`# expect:`, `# expect-log:`, `# reject-log:`, `# control-log:`) say against a run. verify.sh does not
+    start a suite's `# script:` itself: without the script's output in the log only the `# reject-log:` lines are judged, a line that must not be there is wrong
+    whoever printed it (script_note says what was left out)."""
     import ci_suite  # it imports this module, so not at the top
     checks = {k: ci_suite.headers(suite_text, k) for k in ("expect", "expect-log", "reject-log", "control-log")}
     checks = {k: v for k, v in checks.items() if v}
-    if not checks or ci_suite.headers(suite_text, "script"):
+    if script_note(suite_text, log):
+        checks = {k: v for k, v in checks.items() if k == "reject-log"}
+    if not checks:
         return []
     status, detail = ci_suite.owed_checks.evaluate(checks, metrics, log, [])
     return [] if status == "PASS" else ["the suite's own check: " + detail]
@@ -650,9 +691,14 @@ def main(argv):
             with open(path, encoding="utf-8", errors="replace") as f:
                 return f.read()
         metrics = load(argv[3], {})
-        found = own_checks(whole(argv[2]), metrics, "\n".join(whole(p) for p in argv[4:] if os.path.isfile(p)))
+        suite_text, log = whole(argv[2]), "\n".join(whole(p) for p in argv[4:] if os.path.isfile(p))
+        found, note = own_checks(suite_text, metrics, log), script_note(suite_text, log)
         if found:
             metrics["launch_problems"] = (metrics.get("launch_problems") or []) + found
+        if note:
+            metrics["launch_notes"] = (metrics.get("launch_notes") or []) + [note]
+            metrics["script_not_run"] = 1  # the report calls the suite SKIP: what it is for was not measured
+        if found or note:
             with open(argv[3], "w", encoding="utf-8") as f:
                 json.dump(metrics, f, indent=1, sort_keys=True)
         return 0
@@ -733,6 +779,9 @@ def main(argv):
                 rows.append({"suite": r["suite"], "status": "SKIP", "note": "missing jar: " + r["skipped"]})
                 continue
             r = dict(r, metrics=without_expected_failures(r["metrics"], r["suite"]))
+            if r["metrics"].get("script_not_run") and not r.get("note") and compare(base.get(r["suite"]), r["metrics"], unstable_metrics(r["suite"]), r["suite"])[0] != "FAIL":
+                rows.append({"suite": r["suite"], "status": "SKIP", "metrics": r["metrics"]})  # its note is one of the launch notes
+                continue
             # never record a server that ran out of memory or lost a jar: it falls through to the comparison and fails
             if update and r["metrics"].get("reached_selftest") and not r["metrics"].get("out_of_memory") and not r["metrics"].get("jars_not_located") \
                     and not r["metrics"].get("launch_problems") and not r["metrics"].get("discovery_failed"):
@@ -753,7 +802,10 @@ def main(argv):
                 json.dump(base, f, indent=1, sort_keys=True)
                 f.write("\n")
         print(format_table(rows))
-        return 1 if any(r["status"] in ("FAIL", "SETUP") for r in rows) else 0
+        failed = [r["suite"] for r in rows if r["status"] in ("FAIL", "SETUP")]
+        skipped = [r["suite"] for r in rows if r["status"] == "SKIP"]
+        print(tally(len(rows), len(failed), skipped, "suite", sum(1 for r in rows if r["status"] == "NEW")))
+        return 1 if failed else SKIPPED if skipped else 0
     sys.stderr.write(__doc__)
     return 2
 

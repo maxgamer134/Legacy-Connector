@@ -1,0 +1,8 @@
+# Vampirism 1.6.2 (1.12.2) sets the overworld's villages 18 chunks apart, at least 6 (fields of the MapGenVillage it is shown in InitMapGenEvent; its
+# config defaults): a new overworld places its villages by them, and has one.
+mods: 1.12.2 Vampirism-1.12.2-1.6.2
+world: minecraft:normal
+logabsent 1.16 structure grids of .* left out
+expect ^villages 18/6$ :: (function(){var o='no village set';server.executeBlocking(function(){try{server.overworld().getChunkSource().getGeneratorState().possibleStructureSets().forEach(function(h){if(h.unwrapKey().get().location().toString()=='minecraft:villages'){var p=h.value().placement();o='villages '+p.spacing()+'/'+p.separation();}});}catch(x){o='error '+x;}});return o;})()
+# and one is found from the middle of the world
+expect within 60 ^village [0-9]+ blocks away$ :: (function(){var o='none';server.executeBlocking(function(){try{var l=server.overworld();var B=Java.type('net.minecraft.core.BlockPos');var at=l.findNearestMapStructure(Java.type('net.minecraft.tags.StructureTags').VILLAGE,B.ZERO,40,false);if(at!=null)o='village '+Math.round(Math.sqrt(at.distSqr(B.ZERO)))+' blocks away';}catch(x){o='error '+x;}});return o;})()

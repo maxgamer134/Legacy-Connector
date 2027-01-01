@@ -1,0 +1,11 @@
+# The scripts of kubejs-native-new2101 all run in the scope of the old scripts: a call that is valid in 1.21.1 means the same there.
+failures: all
+kubejs: new2101
+prop: legacyconnector.kubejsOldScripts=all
+mods: . kubejs-neoforge-2101.7.2-build.381
+mods: . rhino-2101.2.8-build.91
+mods: . better-advanced-tooltips-2101.1.0-build.5
+mods: . jei-1.21.1-neoforge-19.76.1.484
+mods: . mezz_config-1.21.1-neoforge
+world: minecraft:flat
+steps: kubejs-native-new2101

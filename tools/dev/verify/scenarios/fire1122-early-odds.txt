@@ -1,0 +1,36 @@
+# Blue Skies 1.1.3 (1.12.2) gives its wood its fire odds in the blocks' constructors, before Forge registers them: the game's fire has to hear of them when
+# the blocks get their modern ones. Two walls stand beside fires that never go out, the mod's planks and the game's.
+# judge: fire1122-early-odds-before: a wall of blue planks and one of oak behind fires; fire1122-early-odds-after: both walls mostly burnt away
+#   NOPERF=1 SEARCH_EXTRA=<test jars> tools/dev/verify-client.sh fire1122-early-odds
+failures: all
+mods: 1.12.2 blue_skies-1.12.2-v1.1.3
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/real1122.js").normalize().toAbsolutePath())); "loaded"
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doMobSpawning false
+cmd /time set 6000
+cmd /weather clear
+cmd /gamemode creative @s
+cmd /clear @s
+cmd /fill -12 148 -12 12 148 12 minecraft:stone
+cmd /fill -12 149 -12 12 160 12 minecraft:air
+cmd /tp @s 0.5 150 -2.5 0 10
+wait 40
+js odds=function(id){return R.onServer(function(){var B=Java.type("net.minecraft.core.registries.BuiltInRegistries").BLOCK,L=Java.type("net.minecraft.resources.ResourceLocation"),P=Java.type("net.minecraft.core.BlockPos").ZERO,U=Java.type("net.minecraft.core.Direction").UP,s=B.get(L.parse(id)).defaultBlockState(),w=server.overworld();return id+" "+s.getFireSpreadSpeed(w,P,U)+" "+s.getFlammability(w,P,U);});}; "ready"
+expect ^blue_skies:bluebright_planks 5 20$ :: odds("blue_skies:bluebright_planks")
+expect ^minecraft:oak_planks 5 20$ :: odds("minecraft:oak_planks")
+cmd /tick freeze
+cmd /fill -6 149 6 -2 151 6 blue_skies:bluebright_planks
+cmd /fill 2 149 6 6 151 6 minecraft:oak_planks
+cmd /fill -6 148 5 6 148 5 minecraft:netherrack
+cmd /fill -6 149 5 -2 149 5 minecraft:fire
+cmd /fill 2 149 5 6 149 5 minecraft:fire
+wait 20
+shot fire1122-early-odds-before
+cmd /tick unfreeze
+js left=function(x0){return R.onServer(function(){var n=0,P=Java.type("net.minecraft.core.BlockPos"),w=server.overworld();for(var x=x0;x<x0+5;x++)for(var y=149;y<=151;y++)if(String(w.getBlockState(new P(x,y,6)).getBlock()).indexOf("planks")>=0)n++;return n<=9?"burnt":n+" of 15 left";});}; "ready"
+expect within 180 ^oak burnt$ :: "oak "+left(2)
+expect within 60 ^bluebright burnt$ :: "bluebright "+left(-6)
+cmd /tick freeze
+wait 20
+shot fire1122-early-odds-after
+logabsent NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError|AbstractMethodError|IllegalAccessError|ClassCastException|VerifyError
