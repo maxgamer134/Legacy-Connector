@@ -90,6 +90,24 @@ class LegacyGlintPictureTest {
     }
 
     @Test
+    void theTextureIsReadAnewOnlyWhenThePictureCame() {
+        var anew = new java.util.concurrent.atomic.AtomicInteger();
+        LegacyGlintPicture.ask(() -> null, anew::incrementAndGet);
+        assertEquals(0, anew.get());
+        LegacyGlintPicture.ask(() -> ORIGINAL, anew::incrementAndGet);
+        assertEquals(1, anew.get());
+    }
+
+    /** The generated pack keeps what it read once; this one is today's picture first and may be the original's a moment later. */
+    @Test
+    void theAnswerIsNotKeptByThePack() {
+        int[] asked = {0};
+        Supplier<byte[]> content = org.kylebeep.legacyconnector.core.pack.GeneratedPack.uncached(() -> new byte[] {(byte) ++asked[0]});
+        assertEquals(1, content.get()[0]);
+        assertEquals(2, content.get()[0]);
+    }
+
+    @Test
     void itIsSmoothedAsTheOldFileAskedFor() {
         Map<String, Supplier<byte[]>> out = new HashMap<>();
         LegacyGlintPicture.contribute(out);

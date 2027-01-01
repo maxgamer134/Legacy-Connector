@@ -532,7 +532,7 @@ public final class LibraryBridges {
         }
     }
 
-    static Properties readConfig(Path modsDir) {
+    public static Properties readConfig(Path modsDir) {
         Properties p = new Properties();
         Path file = modsDir.resolveSibling("config").resolve("legacyconnector.properties");
         if (Files.isRegularFile(file)) {
