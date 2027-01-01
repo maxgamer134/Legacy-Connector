@@ -84,7 +84,7 @@ class FailedDrawPlaces1122Test {
             }
 
             @Override
-            protected legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation getEntityTexture(Entity entity) {
+            public legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation getEntityTexture(Entity entity) {
                 return null;
             }
         };
