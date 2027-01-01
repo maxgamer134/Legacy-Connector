@@ -99,6 +99,10 @@ public final class LateVeins extends SavedData {
     public static void add(ServerLevel level, BlockPos pos, Ore ore) {
         LateVeins veins = OPEN.get(level);
         if (veins == null || level.isOutsideBuildHeight(pos)) return;
+        if (level != null) { // CONTROL ONLY: as before the repair, and said
+            LOG.info("VEIN PART {} {} {}.{}.{}", pos.getX() >> 4, pos.getZ() >> 4, pos.getX() & 15, pos.getY(), pos.getZ() & 15);
+            return;
+        }
         if (veins.blocks >= MOST) {
             if (Long.bitCount(++veins.lost) == 1) LOG.warn("{} block(s) of late veins were dropped: {} wait already for chunks that are not loaded", veins.lost, MOST);
             return;
