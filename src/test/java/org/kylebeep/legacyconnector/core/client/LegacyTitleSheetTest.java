@@ -49,8 +49,10 @@ class LegacyTitleSheetTest {
                 assertEquals(0xFF000000, now.getPixelRGBA(0, 0));
                 // LogoRenderer draws 256 x 44 of 256 x 64
                 assertEquals(0xFF000000 | 44 * s - 1 << 12, now.getPixelRGBA(0, 175));
-                assertEquals(0xFF000000 | 45 * s << 12 | 119 * s - 1, now.getPixelRGBA(1023, 0), "the end of the second piece");
-                assertEquals(155 * s - 1, column(now.getPixelRGBA(579, 0)), "the end of the first");
+                assertEquals(45 * s, now.getPixelRGBA(1023, 0) >> 12 & 0xFFF, "the second piece");
+                // 274 columns become 256, so the last column shown is the last or the one before it
+                assertEquals(119 * s - 1, column(now.getPixelRGBA(1023, 0)), 1, "the end of the second piece");
+                assertEquals(155 * s - 1, column(now.getPixelRGBA(579, 0)), 1, "the end of the first");
                 assertEquals(0, now.getPixelRGBA(0, 176), "below the logo");
             }
         }
