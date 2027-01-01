@@ -2644,16 +2644,20 @@ public abstract class Entity implements ICommandSender, org.kylebeep.legacyconne
     }
 
     public boolean writeToNBTOptional(NBTTagCompound tag) {
-        if (mcc$get$isDead(this) || mcc$entity == null) return false;
-        if (mcc$entity.getType().canSerialize()) {
-            tag.setString("id", net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(mcc$entity.getType()).toString());
-        }
+        if (mcc$get$isDead(this) || mcc$entity == null || !mcc$entity.getType().canSerialize()) return false;
+        tag.setString("id", mcc$savedId());
         writeToNBT(tag);
         return true;
     }
 
+    /** The name this entity is saved by; one without a name that the world saves all the same goes by its type, and is not lost. */
+    private String mcc$savedId() {
+        String name = getEntityString();
+        return name != null ? name : net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(mcc$entity.getType()).toString();
+    }
+
     public String getEntityString() {
-        return EntityBridge.legacyName(this);
+        return EntityList.getEntityString(this);
     }
 
     @Override
@@ -3045,7 +3049,7 @@ public abstract class Entity implements ICommandSender, org.kylebeep.legacyconne
     /** Saves this entity as a mount ("id" and its data); false when it is dead or has no name to be saved under. */
     public boolean writeMountToNBT(NBTTagCompound tag) {
         if (mcc$get$isDead(this) || mcc$entity == null || !mcc$entity.getType().canSerialize()) return false;
-        tag.setString("id", net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(mcc$entity.getType()).toString());
+        tag.setString("id", mcc$savedId());
         writeToNBT(tag);
         return true;
     }

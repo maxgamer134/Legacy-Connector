@@ -61,7 +61,7 @@ public class EntityRegistry {
         Class<?> c = MCC_GLOBAL_CLASSES.get(id);
         if (c == null) return null;
         try {
-            // the registered entry only (EntityList.getKey would guess a vanilla name from the class name)
+            // the registered entry only
             @SuppressWarnings("unchecked")
             EntityEntry e = getEntry((Class<? extends Entity>) c);
             return e == null ? null : e.getRegistryName();

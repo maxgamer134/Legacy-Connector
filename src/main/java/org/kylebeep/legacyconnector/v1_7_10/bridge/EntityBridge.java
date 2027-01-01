@@ -530,12 +530,6 @@ public final class EntityBridge {
                 && !level.getBlockState(p.below()).getCollisionShape(level, p.below()).isEmpty();
     }
 
-    public static String legacyName(Entity entity) {
-        if (entity.mcc$entity == null) return entity.getClass().getSimpleName();
-        var key = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(entity.mcc$entity.getType());
-        return key.getPath();
-    }
-
     public static EntityPlayer clientPlayer() {
         if (!FMLEnvironment.dist.isClient()) return null;
         return ClientAccess.player();
