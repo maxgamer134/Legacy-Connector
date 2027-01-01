@@ -33,4 +33,41 @@ class JeiTagSubtypes1122Test {
         assertNotEquals(Jei1122Host.Subtypes.tagText(listed), Jei1122Host.Subtypes.tagText(cell(1, "Level", "Energy")));
         assertEquals(ISubtypeInterpreter.NONE, Jei1122Host.Subtypes.tagText(new ItemStack(Items.STICK)));
     }
+
+    /** A compass that points to a lodestone, as the viewer hands it over. */
+    private static net.minecraft.world.item.ItemStack placed() {
+        var stack = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.COMPASS);
+        stack.set(net.minecraft.core.component.DataComponents.LODESTONE_TRACKER, new net.minecraft.world.item.component.LodestoneTracker(java.util.Optional.of(
+                net.minecraft.core.GlobalPos.of(net.minecraft.world.level.Level.NETHER, new net.minecraft.core.BlockPos(1, 2, 3))), true));
+        return stack;
+    }
+
+    private static void noSubtypeOfItsOwn(java.util.function.Consumer<Jei1122Host.Subtypes> register) {
+        GameForTests.boot();
+        org.kylebeep.legacyconnector.core.data.TestComponents.bindLegacyMeta();
+        var subtypes = new Jei1122Host.Subtypes();
+        register.accept(subtypes);
+        var plain = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.COMPASS);
+        assertEquals(subtypes.infoOf(plain), subtypes.infoOf(placed()));
+        var tagged = net.minecraft.world.item.component.CustomData.of(cell(1, "Level").getTagCompound().mcc$modern());
+        var both = placed();
+        plain.set(net.minecraft.core.component.DataComponents.CUSTOM_DATA, tagged);
+        both.set(net.minecraft.core.component.DataComponents.CUSTOM_DATA, tagged);
+        assertEquals(subtypes.infoOf(plain), subtypes.infoOf(both));
+        assertNotEquals(subtypes.infoOf(placed()), subtypes.infoOf(both), "the mod's own data still does");
+        var asked = org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.fromModern(both);
+        String before = asked.getTagCompound().toString();
+        subtypes.getSubtypeInfo(asked);
+        assertEquals(before, asked.getTagCompound().toString(), "the stack that was asked about keeps its parts");
+    }
+
+    @Test
+    void partsOfTodayMakeNoSubtype() {
+        noSubtypeOfItsOwn(s -> s.useNbtForSubtypes(Items.COMPASS));
+    }
+
+    @Test
+    void norForAnInterpreterOfTheMod() {
+        noSubtypeOfItsOwn(s -> s.registerSubtypeInterpreter(Items.COMPASS, stack -> stack.hasTagCompound() ? stack.getTagCompound().toString() : ""));
+    }
 }

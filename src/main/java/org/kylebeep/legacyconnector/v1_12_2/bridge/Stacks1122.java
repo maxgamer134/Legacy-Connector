@@ -672,6 +672,16 @@ public final class Stacks1122 {
         return out == null ? null : new NBTTagCompound(out);
     }
 
+    /** The stack as a mod made it, for a question about its kind: a copy without today's parts, the same stack when it has none. */
+    public static ItemStack withoutParts(ItemStack stack) {
+        NBTTagCompound tag = stack.getTagCompound();
+        if (!hasParts(tag)) return stack;
+        ItemStack out = stack.copy();
+        out.mcc$modernExtra = null;
+        out.setTagCompound(withoutParts(tag));
+        return out;
+    }
+
     /** A copy of the tag with these parts beside the ones it has; those win. */
     public static NBTTagCompound withParts(NBTTagCompound tag, net.minecraft.nbt.CompoundTag parts) {
         var out = tag == null ? new net.minecraft.nbt.CompoundTag() : tag.mcc$modern().copy();
