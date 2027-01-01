@@ -1,0 +1,58 @@
+{
+ "suite": "belowland-with-old-mods",
+ "jars": [
+  {
+   "line": [
+    "1.7.10",
+    "HBM-NTM-[1.0.27_X5687]"
+   ],
+   "file": "HBM-NTM-[1.0.27_X5687].jar",
+   "project": "M4Z75E5X",
+   "version": "5Ak9HR2n",
+   "size": 53862985,
+   "sha1": "7b9f6d86f16782a431f6acd096556871864ecb7d",
+   "sha512": "d1a8e80efa332c8c12254691e0bf55b992a5889983f5f442a098b82ed72c6a747344718a418581adc5e1fbd709d697bdbc6c3e1bc72fb02b6923a4ad7a5fb2e1",
+   "url": "https://cdn.modrinth.com/data/M4Z75E5X/versions/5Ak9HR2n/HBM-NTM-%5B1.0.27_X5687%5D.jar"
+  },
+  {
+   "line": [
+    "1.12.2",
+    "Galacticraft-1.12.2-4.0"
+   ],
+   "file": "Galacticraft-1.12.2-4.0.6.jar",
+   "project": "ZnmdXAk2",
+   "version": "GPQtYzIX",
+   "size": 15682126,
+   "sha1": "425ef01a8625c68452a9ab29873e9252e1089330",
+   "sha512": "eed4e0f5750cdaedf8932a67bb7b24fb0a67822e9e5dbe2482d52264963f7c7b11aafef0cf47be13ccd92ae225140a24885c0dd63232806265b61a72206173b0",
+   "url": "https://cdn.modrinth.com/data/ZnmdXAk2/versions/GPQtYzIX/Galacticraft-1.12.2-4.0.6.jar"
+  },
+  {
+   "line": [
+    ".",
+    "belowland-0.3.1.5"
+   ],
+   "file": "belowland-0.3.1.5.jar",
+   "project": "34yoGR5W",
+   "version": "Vh6ta3Iu",
+   "size": 199856690,
+   "sha1": "5c01fa48f2b97d922b6dbbe6eeb7df07e88ca2c2",
+   "sha512": "52b5484cd95d6ba187f3e721f7d1f51a93f4c5b64b6aa10d23a3596abd18a38cb7e9e9815f3a116491f49a7d4222128f020ccbce1bf2b1777ea9cdcb8bbe3e37",
+   "url": "https://cdn.modrinth.com/data/34yoGR5W/versions/Vh6ta3Iu/belowland-0.3.1.5.jar"
+  },
+  {
+   "line": [
+    ".",
+    "TerraBlender-neoforge-1.21.1-4.1.0.8"
+   ],
+   "file": "TerraBlender-neoforge-1.21.1-4.1.0.8.jar",
+   "project": "kkmrDlKT",
+   "version": "6e8GCrLb",
+   "size": 120365,
+   "sha1": "744394d979b422be560babf9df7a6800ede9ac5b",
+   "sha512": "9d4b2a1be5139c0fb2fad92ed21805b17d9e83b6ea48e637e018bb14063c1823a206390755dbfe8d025c20fd62ac11cdd84db53ddb956dabaeda01bff57bac50",
+   "url": "https://cdn.modrinth.com/data/kkmrDlKT/versions/6e8GCrLb/TerraBlender-neoforge-1.21.1-4.1.0.8.jar"
+  }
+ ],
+ "missing": []
+}
