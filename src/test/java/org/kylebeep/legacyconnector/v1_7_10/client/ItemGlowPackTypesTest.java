@@ -89,6 +89,45 @@ class ItemGlowPackTypesTest {
     }
 
     @Test
+    void lightOfMobsAndBlockEntitiesIsDrawnAsGlowingEyesWhereItCan() {
+        org.junit.jupiter.api.Assertions.assertTrue(RenderContext.eyesProgram(false, false), "a mob's, in its own turn");
+        org.junit.jupiter.api.Assertions.assertTrue(RenderContext.eyesProgram(true, true), "a block entity's, once it has waited");
+        assertFalse(RenderContext.eyesProgram(false, true), "at once among block entities the eyes shader is the lit block program");
+    }
+
+    @Test
+    void onlyLightOfTheLevelItselfWaits() {
+        org.joml.Matrix4f world = new org.joml.Matrix4f().perspective(1.2F, 1.7F, 0.05F, 1000), picture = new org.joml.Matrix4f().ortho(0, 64, 64, 0, -1, 1);
+        org.joml.Matrix4f second = new org.joml.Matrix4f().perspective(1, 1, 0.05F, 500);
+        LateItemGlow.newFrame();
+        try {
+            assertFalse(LateItemGlow.waits(world), "no level is drawn");
+            LateItemGlow.start(world);
+            org.junit.jupiter.api.Assertions.assertTrue(LateItemGlow.waits(new org.joml.Matrix4f(world)));
+            assertFalse(LateItemGlow.waits(picture), "a picture a mod draws in the middle of the level");
+            LateItemGlow.start(second);
+            assertFalse(LateItemGlow.waits(world), "a second camera's level has its own projection");
+            org.junit.jupiter.api.Assertions.assertTrue(LateItemGlow.waits(second));
+            LateItemGlow.end();
+            org.junit.jupiter.api.Assertions.assertTrue(LateItemGlow.waits(world), "the outer level goes on");
+            LateItemGlow.end();
+            assertFalse(LateItemGlow.waits(world), "after the level light is drawn at once");
+        } finally {
+            LateItemGlow.newFrame();
+        }
+    }
+
+    @Test
+    void additiveSkyStaysAdditiveUnderAPack() {
+        assertSame(LegacyRenderTypes.skyTexturedAdditive(TEXTURE, false), RenderContext.packSky(TEXTURE, true, true, true, false), "GL_ONE, GL_ONE");
+        assertSame(LegacyRenderTypes.skyTexturedAdditive(TEXTURE, true), RenderContext.packSky(TEXTURE, true, true, true, true), "GL_SRC_ALPHA, GL_ONE");
+        assertSame(LegacyRenderTypes.skyUntexturedAdditive(true), RenderContext.packSky(TEXTURE, false, true, true, true));
+        assertSame(LegacyRenderTypes.skyTextured(TEXTURE, true), RenderContext.packSky(TEXTURE, true, true, false, false));
+        assertSame(LegacyRenderTypes.skyTextured(TEXTURE, false), RenderContext.packSky(TEXTURE, true, false, true, false), "blending off: no blending whatever the function");
+        assertSame(LegacyRenderTypes.skyUntextured(), RenderContext.packSky(TEXTURE, false, true, false, false));
+    }
+
+    @Test
     void onlyTheItemsOwnGeometryCounts() {
         assertFalse(RenderContext.drawingItem());
         RenderContext.beginItem(new com.mojang.blaze3d.vertex.PoseStack(), type -> null, 0, 0);

@@ -274,10 +274,15 @@ final class LegacyFixedFunction {
      * off, vanished at 0.1. The fog stays the program's.
      */
     static RenderType packAlpha(RenderType type, boolean alphaTest, int alphaFunc, float alphaRef) {
+        return packAlpha(type, true, alphaTest, alphaFunc, alphaRef);
+    }
+
+    /** {@code cutoff}: the pack's program drops faint fragments by itself; the one for glowing eyes drops only alpha 0. */
+    static RenderType packAlpha(RenderType type, boolean cutoff, boolean alphaTest, int alphaFunc, float alphaRef) {
         if (!ENABLED || !IrisState.overridingShaders()) return type;
         int func = alphaTest && alphaFunc >= 512 && alphaFunc <= 519 ? alphaFunc : 519;
         float ref = Math.max(0.0F, Math.min(1.0F, alphaRef));
-        if (FixedFunctionPrograms.sameAlphaTest(true, func, ref)) return type;
+        if (FixedFunctionPrograms.sameAlphaTest(cutoff, func, ref)) return type;
         PackAlphaKey key = new PackAlphaKey(type, func, func == 519 ? 0 : Math.round(ref * 1024.0F));
         RenderType known = PACK_ALPHA_TYPES.get(key);
         if (known != null) return known;
