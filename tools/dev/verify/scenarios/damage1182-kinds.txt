@@ -1,0 +1,36 @@
+# damage1165-kinds for a 1.18.2 mod: Corail Tombstone's bone shield keeps a blow off and sends it back; arrows, a falling stalactite and an anvil hurt.
+mods: 1.18.2 tombstone-1.18.2-7.8.0.jar
+mods: 1.16.5 MaFgLib-0.1.15-mc1.16.5
+failures: all
+js J=Java.type;on=function(f){var o='not run';server.executeBlocking(function(){try{o=String(f());}catch(e){o='error '+e;}});return o;};me=function(){return server.getPlayerList().getPlayers().get(0);};near=function(c,t){var r=null;server.overworld().getEntitiesOfClass(J(c).class,me().getBoundingBox().inflate(14)).forEach(function(e){if(t===undefined||e.getTags().contains(t))r=e;});return r;};hit=function(s,n){var p=me();p.setHealth(20);p.invulnerableTime=0;p.hurt(s,n);return p.getHealth()<20?' hurt':' unhurt';};state=function(){return me().getHealth()<20?'hurt':'unhurt';};ready=function(){var p=me();p.setHealth(20);p.invulnerableTime=0;return 'ready';}; 'defined'
+cmd /difficulty normal
+cmd /gamerule naturalRegeneration false
+cmd /fill -8 148 -8 8 148 8 minecraft:stone
+cmd /tp @s 0.5 149 0.5 -90 10
+cmd /summon minecraft:zombie 3.5 149 0.5 {NoAI:1b,PersistenceRequired:1b,Silent:1b,ArmorItems:[{},{},{},{id:"minecraft:iron_helmet",count:1}],Tags:["attacker"]}
+cmd /gamemode survival @s
+cmd /effect give @s tombstone:bone_shield 600 4
+wait 120
+expect ^mob unhurt arrow hurt cactus hurt thorns unhurt stalactite hurt$ :: on(function(){var z=near('net.minecraft.world.entity.monster.Zombie','attacker');if(z==null)return 'no zombie';var l=server.overworld(),d=l.damageSources(),A=J('net.minecraft.world.entity.projectile.Arrow'),I=J('net.minecraft.world.item.ItemStack'),T=J('net.minecraft.world.item.Items');var a=new A(l,z,new I(T.ARROW),new I(T.BOW));var r='mob'+hit(d.mobAttack(z),6)+' arrow'+hit(d.arrow(a,z),6)+' cactus'+hit(d.cactus(),6)+' thorns'+hit(d.thorns(z),6)+' stalactite'+hit(d.fallingStalactite(z),6);ready();return r;})
+# the blow goes back to the attacker (thorns damage), a thorn's does not
+expect ^back from the blow true from thorns false$ :: on(function(){var z=near('net.minecraft.world.entity.monster.Zombie','attacker');if(z==null)return 'no zombie';var p=me(),d=server.overworld().damageSources();function back(s){z.setHealth(20);z.invulnerableTime=0;p.invulnerableTime=0;p.hurt(s,19);return z.getHealth()<20;}var r='back from the blow '+back(d.mobAttack(z))+' from thorns '+back(d.thorns(z));ready();return r;})
+# a dispenser shoots at the player: the game names the arrow itself as the attacker
+cmd /setblock -6 149 0 minecraft:dispenser[facing=east]{Items:[{Slot:0b,id:"minecraft:arrow",count:1}]}
+js on(ready)
+cmd /setblock -6 150 0 minecraft:redstone_block
+wait 30
+expect ^the dispenser's arrow hurt$ :: "the dispenser's arrow "+on(state)
+shot 1182-arrow
+cmd /setblock -6 150 0 minecraft:air
+# an anvil falls on the player
+js on(ready)
+cmd /setblock 0 156 0 minecraft:anvil
+wait 40
+expect ^the anvil hurt$ :: 'the anvil '+on(state)
+shot 1182-anvil
+cmd /setblock 0 149 0 minecraft:air
+js on(ready)
+logabsent ClassCastException
+logabsent NoSuchMethodError
+logabsent VerifyError
+logabsent Exception caught during firing event

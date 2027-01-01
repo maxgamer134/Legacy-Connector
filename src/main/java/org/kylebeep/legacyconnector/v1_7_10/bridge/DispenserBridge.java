@@ -73,7 +73,7 @@ public final class DispenserBridge {
      * A modern dispenser behaviour as a 1.7.10 one: runs on the real dispenser at the source's position. A {@code BehaviorDefaultDispenseItem}, as all but one
      * of those the old game registered were (Bootstrap; the splash potion's is not): mods cast the water bucket's to it.
      */
-    public static final class ModernBehavior extends BehaviorDefaultDispenseItem {
+    public static final class ModernBehavior extends BehaviorDefaultDispenseItem implements org.kylebeep.legacyconnector.compat.jdk.GameClasses.Subclass {
         final DispenseItemBehavior modern;
 
         ModernBehavior(DispenseItemBehavior modern) {

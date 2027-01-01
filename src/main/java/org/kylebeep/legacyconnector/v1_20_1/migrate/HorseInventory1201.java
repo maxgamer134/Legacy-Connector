@@ -84,6 +84,11 @@ public final class HorseInventory1201 {
         return view instanceof View v && v.modern == modern;
     }
 
+    /** {@code getClass()} where a mod compares it with {@code SimpleContainer.class}: a horse's inventory was exactly that. */
+    public static Class<?> classOf(Object o) {
+        return o instanceof View ? SimpleContainer.class : o.getClass();
+    }
+
     /** The game's own inventory behind a view, for its menu and its check whether the inventory is still the horse's. */
     public static Container modern(Container container) {
         return container instanceof View v ? v.modern : container;

@@ -1,0 +1,14 @@
+# Lycanites Mobs 1.12.2 adds its tabs above the player's inventory only when the open screen's getClass() == GuiInventory.class (KeyHandler, TabManager). The
+# inventory it is handed is a subclass of the shim's GuiInventory, so without GameClassCompares the tabs never came.
+failures: all
+mods: 1.12.2 lycanitesmobs-1.12.2-2.0.8.10
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/real1122.js").normalize().toAbsolutePath())); "loaded"
+expect ^TABS registered [1-9] :: "TABS registered " + R.type("com.lycanitesmobs.client.gui.buttons.TabManager").getTabList().size()
+cmd /gamemode survival
+wait 20
+js R.client(function () { mc.setScreen(new (Java.type("net.minecraft.client.gui.screens.inventory.InventoryScreen"))(mc.player)); return "inventory"; })
+wait 20
+expect within 10 ^TABS shown [1-9] :: (function () { var g = R.type("legacyconnector.v1_12_2.net.minecraft.client.Minecraft").mcc$get$currentScreen(null), l = g ? R.field(g, "buttonList") : [], n = 0; for (var i = 0; i < l.size(); i++) if (/lycanitesmobs/.test(String(l.get(i).getClass().getName()))) n++; return "TABS shown " + n + " of " + l.size() + " in " + (g ? g.getClass().getName() : "none"); })()
+shot lycanites1122-inventory-tabs
+js R.client(function () { mc.setScreen(null); return "closed"; })
+logabsent adding custom inventory tabs

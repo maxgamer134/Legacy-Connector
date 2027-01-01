@@ -7,7 +7,7 @@ import legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntity;
 import net.minecraft.world.Container;
 
 /** Legacy view of any modern block entity that is a {@link Container} (furnaces, hoppers, barrels, modern mods). */
-public class VanillaInventoryTile extends TileEntity implements IInventory {
+public class VanillaInventoryTile extends TileEntity implements IInventory, org.kylebeep.legacyconnector.compat.jdk.GameClasses.Subclass {
     private Container inv;
 
     public VanillaInventoryTile(Container inv) {

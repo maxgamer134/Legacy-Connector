@@ -783,7 +783,7 @@ public final class ScreenEvents1122 {
     }
 
     /** A modern screen as a GuiScreen: its size, the buttons mods add to it. */
-    public static final class View extends GuiScreen implements Modern {
+    public static final class View extends GuiScreen implements Modern, org.kylebeep.legacyconnector.compat.jdk.GameClasses.Subclass {
         private final Screen modern;
 
         View(Screen modern) {

@@ -21,7 +21,7 @@ import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
  * adjacent {@code IEnergyHandler}), so a modern machine that only pulls through the capability would never get anything from them.
  * Every call goes to the live capability, so the view follows sides and state changes of the modern block.
  */
-public class ModernCapabilityTile extends TileEntity implements IEnergyHandler, IFluidHandler {
+public class ModernCapabilityTile extends TileEntity implements IEnergyHandler, IFluidHandler, org.kylebeep.legacyconnector.compat.jdk.GameClasses.Subclass {
     protected BlockEntity host;
 
     public ModernCapabilityTile(BlockEntity host) {

@@ -509,6 +509,10 @@ net/minecraft/world/damagesource/DamageSource	isNoAggro	()Z	Damage1192	isNoAggro
 net/minecraft/world/damagesource/DamageSource	isMagic	()Z	Damage1192	isMagic
 net/minecraft/world/damagesource/DamageSource	isFall	()Z	Damage1192	isFall
 net/minecraft/world/damagesource/CombatTracker	recordDamage	(Lnet/minecraft/world/damagesource/DamageSource;FF)V	=args	0,2	(Lnet/minecraft/world/damagesource/DamageSource;F)V
+# a falling block was no attacker and an explosion no direct entity up to 1.19.2
+net/minecraft/world/damagesource/DamageSource	getEntity	()Lnet/minecraft/world/entity/Entity;@virtual	org/kylebeep/legacyconnector/v1_19_2/migrate/DamageKinds1192	getEntity	(Lnet/minecraft/world/damagesource/DamageSource;)Lnet/minecraft/world/entity/Entity;
+net/minecraft/world/damagesource/DamageSource	getDirectEntity	()Lnet/minecraft/world/entity/Entity;@virtual	org/kylebeep/legacyconnector/v1_19_2/migrate/DamageKinds1192	getDirectEntity	(Lnet/minecraft/world/damagesource/DamageSource;)Lnet/minecraft/world/entity/Entity;
+net/minecraft/world/damagesource/DamageSource	getSourcePosition	()Lnet/minecraft/world/phys/Vec3;@virtual	org/kylebeep/legacyconnector/v1_19_2/migrate/DamageKinds1192	getSourcePosition	(Lnet/minecraft/world/damagesource/DamageSource;)Lnet/minecraft/world/phys/Vec3;
 net/minecraft/world/damagesource/DamageSource	$get$msgId	()Ljava/lang/String;	Damage1192	msgId
 net/minecraft/world/damagesource/DamageSource	sting	(Lnet/minecraft/world/entity/LivingEntity;)Lnet/minecraft/world/damagesource/DamageSource;	Damage1192	sting
 net/minecraft/world/damagesource/DamageSource	mobAttack	(Lnet/minecraft/world/entity/LivingEntity;)Lnet/minecraft/world/damagesource/DamageSource;	Damage1192	mobAttack

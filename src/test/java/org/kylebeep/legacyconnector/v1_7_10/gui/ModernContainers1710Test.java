@@ -126,6 +126,44 @@ class ModernContainers1710Test {
         }
     }
 
+    /** The places whose slot was a {@code Slot} and no subclass, as mods ask ({@code slot.getClass() == Slot.class}). */
+    private static String plainSlots(Container view) {
+        var out = new StringBuilder();
+        for (Object slot : view.inventorySlots) {
+            Class<?> c = org.kylebeep.legacyconnector.compat.jdk.GameClasses.standsFor(slot.getClass());
+            out.append(c == legacyconnector.v1_7_10.net.minecraft.inventory.Slot.class ? '+' : '-');
+        }
+        return out.toString();
+    }
+
+    private static final class FuelMenu extends net.minecraft.world.inventory.AbstractContainerMenu {
+        FuelMenu() {
+            super(null, 9);
+            addSlot(new net.minecraft.world.inventory.Slot(new SimpleContainer(1), 0, 0, 0));
+            addSlot(new net.minecraft.world.inventory.FurnaceFuelSlot(null, new SimpleContainer(1), 0, 0, 0));
+        }
+
+        @Override
+        public ItemStack quickMoveStack(net.minecraft.world.entity.player.Player player, int index) {
+            return ItemStack.EMPTY;
+        }
+
+        @Override
+        public boolean stillValid(net.minecraft.world.entity.player.Player player) {
+            return true;
+        }
+    }
+
+    /** ContainerRepair, ContainerMerchant, ContainerPlayer and ContainerFurnace of 1.7.10. */
+    @Test
+    void onlyPlainSlotsArePlain() {
+        String player = "+".repeat(36);
+        assertEquals("++-" + player, plainSlots(ModernContainers1710.of(new net.minecraft.world.inventory.AnvilMenu(3, new Inventory(null)))));
+        assertEquals("++-" + player, plainSlots(ModernContainers1710.of(new MerchantMenu(7, new Inventory(null)))));
+        assertEquals("-++++----" + player, plainSlots(ModernContainers1710.of(new net.minecraft.world.inventory.InventoryMenu(new Inventory(null), true, null))));
+        assertEquals("++", plainSlots(ModernContainers1710.of(new FuelMenu())));
+    }
+
     @Test
     void windowThatDidNotExist() {
         Container view = ModernContainers1710.of(new SimpleMenu());

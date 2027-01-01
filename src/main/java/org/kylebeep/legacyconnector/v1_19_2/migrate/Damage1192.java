@@ -241,62 +241,62 @@ public final class Damage1192 {
 
     public static DamageSource bypassArmor(DamageSource s) {
         LegacyDamageSource1192 l = legacy(s);
-        return l != null ? l.bypassArmor() : s;
+        return l != null ? l.bypassArmor() : ChangedDamage1192.add(s, ChangedDamage1192.ARMOR);
     }
 
     public static DamageSource damageHelmet(DamageSource s) {
         LegacyDamageSource1192 l = legacy(s);
-        return l != null ? l.damageHelmet() : s;
+        return l != null ? l.damageHelmet() : ChangedDamage1192.add(s, ChangedDamage1192.HELMET);
     }
 
     public static DamageSource bypassInvul(DamageSource s) {
         LegacyDamageSource1192 l = legacy(s);
-        return l != null ? l.bypassInvul() : s;
+        return l != null ? l.bypassInvul() : ChangedDamage1192.add(s, ChangedDamage1192.INVULNERABILITY);
     }
 
     public static DamageSource bypassMagic(DamageSource s) {
         LegacyDamageSource1192 l = legacy(s);
-        return l != null ? l.bypassMagic() : s;
+        return l != null ? l.bypassMagic() : ChangedDamage1192.add(s, ChangedDamage1192.MAGIC_TOO);
     }
 
     public static DamageSource bypassEnchantments(DamageSource s) {
         LegacyDamageSource1192 l = legacy(s);
-        return l != null ? l.bypassEnchantments() : s;
+        return l != null ? l.bypassEnchantments() : ChangedDamage1192.add(s, ChangedDamage1192.ENCHANTMENTS);
     }
 
     public static DamageSource setIsFire(DamageSource s) {
         LegacyDamageSource1192 l = legacy(s);
-        return l != null ? l.setIsFire() : s;
+        return l != null ? l.setIsFire() : ChangedDamage1192.add(s, ChangedDamage1192.FIRE);
     }
 
     public static DamageSource setProjectile(DamageSource s) {
         LegacyDamageSource1192 l = legacy(s);
-        return l != null ? l.setProjectile() : s;
+        return l != null ? l.setProjectile() : ChangedDamage1192.add(s, ChangedDamage1192.PROJECTILE);
     }
 
     public static DamageSource setExplosion(DamageSource s) {
         LegacyDamageSource1192 l = legacy(s);
-        return l != null ? l.setExplosion() : s;
+        return l != null ? l.setExplosion() : ChangedDamage1192.add(s, ChangedDamage1192.EXPLOSION);
     }
 
     public static DamageSource setNoAggro(DamageSource s) {
         LegacyDamageSource1192 l = legacy(s);
-        return l != null ? l.setNoAggro() : s;
+        return l != null ? l.setNoAggro() : ChangedDamage1192.add(s, ChangedDamage1192.NO_AGGRO);
     }
 
     public static DamageSource setScalesWithDifficulty(DamageSource s) {
         LegacyDamageSource1192 l = legacy(s);
-        return l != null ? l.setScalesWithDifficulty() : s;
+        return l != null ? l.setScalesWithDifficulty() : ChangedDamage1192.add(s, ChangedDamage1192.DIFFICULTY);
     }
 
     public static DamageSource setMagic(DamageSource s) {
         LegacyDamageSource1192 l = legacy(s);
-        return l != null ? l.setMagic() : s;
+        return l != null ? l.setMagic() : ChangedDamage1192.add(s, ChangedDamage1192.MAGIC);
     }
 
     public static DamageSource setIsFall(DamageSource s) {
         LegacyDamageSource1192 l = legacy(s);
-        return l != null ? l.setIsFall() : s;
+        return l != null ? l.setIsFall() : ChangedDamage1192.add(s, ChangedDamage1192.FALL);
     }
 
     // ------------------------------------------------------------------ the old getters (tags of the source's type)

@@ -196,7 +196,7 @@ public final class WorldBridge1122 {
         return 1000 + Math.floorMod(key.location().toString().hashCode(), 1_000_000);
     }
 
-    private static final class WorldView extends World {
+    private static final class WorldView extends World implements org.kylebeep.legacyconnector.compat.jdk.GameClasses.Subclass {
         WorldView(Level level) {
             super(level);
         }

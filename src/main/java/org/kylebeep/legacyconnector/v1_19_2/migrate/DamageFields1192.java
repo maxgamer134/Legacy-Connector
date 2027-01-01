@@ -9,8 +9,8 @@ import net.minecraft.world.damagesource.DamageType;
  * 1.19.2 {@code DamageSource}'s flag fields ({@code bypassArmor}, {@code exhaustion}...) read and written by a mixin's {@code @Shadow} fields (mc-calls.tsv
  * {@code $get$}/{@code $set$} rows; the mixin pass routes the shadow's accesses here). 1.19.4 moved the flags into the damage type and its tags; a source a
  * 1.19.2 mod made is a {@link LegacyDamageSource1192}, which keeps them as fields, so a mixin that copies one source's flags onto another (a library's
- * damage source copy) reads and writes those. A 1.21.1 source answers what its type says (the tag the flag became, its exhaustion and scaling) and keeps
- * its type when written.
+ * damage source copy) reads and writes those. A 1.21.1 source answers what its type says (the tag the flag became, its exhaustion and scaling); a flag
+ * written to it is kept beside the type ({@link ChangedDamage1192}).
  */
 public final class DamageFields1192 {
     private DamageFields1192() {
@@ -36,6 +36,7 @@ public final class DamageFields1192 {
     public static void damageHelmet(DamageSource s, boolean v) {
         LegacyDamageSource1192 l = legacy(s);
         if (l != null) { l.damageHelmet = v; l.modified = true; }
+        else ChangedDamage1192.set(s, ChangedDamage1192.HELMET, v);
     }
 
     public static boolean bypassArmor(DamageSource s) {
@@ -46,6 +47,7 @@ public final class DamageFields1192 {
     public static void bypassArmor(DamageSource s, boolean v) {
         LegacyDamageSource1192 l = legacy(s);
         if (l != null) { l.bypassArmor = v; l.modified = true; }
+        else ChangedDamage1192.set(s, ChangedDamage1192.ARMOR, v);
     }
 
     public static boolean bypassInvul(DamageSource s) {
@@ -56,6 +58,7 @@ public final class DamageFields1192 {
     public static void bypassInvul(DamageSource s, boolean v) {
         LegacyDamageSource1192 l = legacy(s);
         if (l != null) { l.bypassInvul = v; l.modified = true; }
+        else ChangedDamage1192.set(s, ChangedDamage1192.INVULNERABILITY, v);
     }
 
     public static boolean bypassMagic(DamageSource s) {
@@ -66,6 +69,7 @@ public final class DamageFields1192 {
     public static void bypassMagic(DamageSource s, boolean v) {
         LegacyDamageSource1192 l = legacy(s);
         if (l != null) { l.bypassMagic = v; l.modified = true; }
+        else ChangedDamage1192.set(s, ChangedDamage1192.MAGIC_TOO, v);
     }
 
     public static boolean bypassEnchantments(DamageSource s) {
@@ -76,6 +80,7 @@ public final class DamageFields1192 {
     public static void bypassEnchantments(DamageSource s, boolean v) {
         LegacyDamageSource1192 l = legacy(s);
         if (l != null) { l.bypassEnchantments = v; l.modified = true; }
+        else ChangedDamage1192.set(s, ChangedDamage1192.ENCHANTMENTS, v);
     }
 
     public static float exhaustion(DamageSource s) {
@@ -96,6 +101,7 @@ public final class DamageFields1192 {
     public static void isFireSource(DamageSource s, boolean v) {
         LegacyDamageSource1192 l = legacy(s);
         if (l != null) { l.isFireSource = v; l.modified = true; }
+        else ChangedDamage1192.set(s, ChangedDamage1192.FIRE, v);
     }
 
     public static boolean isProjectile(DamageSource s) {
@@ -106,6 +112,7 @@ public final class DamageFields1192 {
     public static void isProjectile(DamageSource s, boolean v) {
         LegacyDamageSource1192 l = legacy(s);
         if (l != null) { l.isProjectile = v; l.modified = true; }
+        else ChangedDamage1192.set(s, ChangedDamage1192.PROJECTILE, v);
     }
 
     public static boolean scalesWithDifficulty(DamageSource s) {
@@ -116,6 +123,7 @@ public final class DamageFields1192 {
     public static void scalesWithDifficulty(DamageSource s, boolean v) {
         LegacyDamageSource1192 l = legacy(s);
         if (l != null) { l.scalesWithDifficulty = v; l.modified = true; }
+        else ChangedDamage1192.set(s, ChangedDamage1192.DIFFICULTY, v);
     }
 
     public static boolean isMagic(DamageSource s) {
@@ -126,6 +134,7 @@ public final class DamageFields1192 {
     public static void isMagic(DamageSource s, boolean v) {
         LegacyDamageSource1192 l = legacy(s);
         if (l != null) { l.isMagic = v; l.modified = true; }
+        else ChangedDamage1192.set(s, ChangedDamage1192.MAGIC, v);
     }
 
     public static boolean isExplosion(DamageSource s) {
@@ -136,6 +145,7 @@ public final class DamageFields1192 {
     public static void isExplosion(DamageSource s, boolean v) {
         LegacyDamageSource1192 l = legacy(s);
         if (l != null) { l.isExplosion = v; l.modified = true; }
+        else ChangedDamage1192.set(s, ChangedDamage1192.EXPLOSION, v);
     }
 
     public static boolean isFall(DamageSource s) {
@@ -146,6 +156,7 @@ public final class DamageFields1192 {
     public static void isFall(DamageSource s, boolean v) {
         LegacyDamageSource1192 l = legacy(s);
         if (l != null) { l.isFall = v; l.modified = true; }
+        else ChangedDamage1192.set(s, ChangedDamage1192.FALL, v);
     }
 
     public static boolean noAggro(DamageSource s) {
@@ -156,5 +167,6 @@ public final class DamageFields1192 {
     public static void noAggro(DamageSource s, boolean v) {
         LegacyDamageSource1192 l = legacy(s);
         if (l != null) { l.noAggro = v; l.modified = true; }
+        else ChangedDamage1192.set(s, ChangedDamage1192.NO_AGGRO, v);
     }
 }

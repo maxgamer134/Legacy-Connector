@@ -110,6 +110,12 @@ class HorseArmourSlot1201Test {
         var inventory = net.minecraft.world.entity.animal.horse.AbstractHorse.class.getDeclaredField("inventory");
         inventory.setAccessible(true);
         // the first of the chest, which 1.20.1's inventory counted as 2
-        assertEquals(3, HorseInventory1201.view(donkey, (SimpleContainer) inventory.get(donkey)).getItem(2).getCount());
+        SimpleContainer seen = HorseInventory1201.view(donkey, (SimpleContainer) inventory.get(donkey));
+        assertEquals(3, seen.getItem(2).getCount());
+        // and was a SimpleContainer itself, unlike a mod's own
+        assertSame(SimpleContainer.class, HorseInventory1201.classOf(seen));
+        assertSame(SimpleContainer.class, HorseInventory1201.classOf(new SimpleContainer(1)));
+        SimpleContainer own = new SimpleContainer(1) {};
+        assertSame(own.getClass(), HorseInventory1201.classOf(own));
     }
 }
