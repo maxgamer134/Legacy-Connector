@@ -1,0 +1,56 @@
+# Two stacks merge only when what mods' capability providers hold in them is the same NOW (Forge 1.20.1: ItemStack.isSameItemSameTags and ItemEntity.areMergable ask
+# areCapsCompatible, which compares what both would save). The layer writes that data into a component when a stack is copied, saved or sent; compared by the component
+# alone, two quivers filled after that looked alike, became one pile, and the arrows of one of them were gone.
+# Supplementaries' quiver keeps its arrows in such a provider. It does not stack by itself, so these get max_stack_size 16 (the component of 1.21.1).
+#   on the ground: both lie there with 5 arrows, then one holds 24 and one 7, and they are moved together -> still two, 24 and 7
+#   in the inventory: the quiver in slot 9 goes from 5 to 24 arrows, one with 5 is picked up          -> it takes a slot of its own
+#   after the world was closed and opened: a new quiver with the same arrows joins the saved one       -> one pile of two, nothing kept apart for no reason
+mods: 1.20.1 moonlight-1.20-2.16.14-forge
+mods: 1.20.1 supplementaries-1.20-3.1.40
+cmd /gamerule doMobSpawning false
+cmd /fill -6 148 -6 12 148 6 minecraft:stone
+cmd /fill -6 149 -6 12 153 6 minecraft:air
+cmd /gamemode survival @s
+cmd /tp @s -4.5 149 0.5
+cmd /clear @s
+wait 20
+js qOn=function(f){ return String(server.submit(new (Java.type('java.util.function.Supplier'))({ get: function(){ try { return f(server.overworld(), server.getPlayerList().getPlayers().get(0)); } catch (e) { return 'error ' + e; } } })).join()); }; qR=function(s){ return Java.type('net.minecraft.resources.ResourceLocation').parse(s); }; qH=function(s){ return Java.type('legacyconnector.v1_20_1.Caps1201').getCapability(s, Java.type('legacyconnector.v1_20_1.net.minecraftforge.common.capabilities.ForgeCapabilities').ITEM_HANDLER, null).resolve().orElse(null); }; 'ready'
+js qAdd=function(s,n){ qH(s).insertItem(0, new (Java.type('net.minecraft.world.item.ItemStack'))(Java.type('net.minecraft.world.item.Items').ARROW, n), false); return s; }; qNew=function(n){ var s=new (Java.type('net.minecraft.world.item.ItemStack'))(Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.get(qR('supplementaries:quiver'))); s.set(Java.type('net.minecraft.core.component.DataComponents').MAX_STACK_SIZE, Java.type('java.lang.Integer').valueOf(16)); return qAdd(s,n); }; 'ready'
+js qSay=function(s){ var x=qH(s), n=0; for (var i=0; i<x.getSlots(); i++) n+=x.getStackInSlot(i).getCount(); return s.getCount() + 'x' + n; }; qIs=function(s){ return String(Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.getKey(s.getItem())) == 'supplementaries:quiver'; }; 'ready'
+js qGround=function(x){ return qOn(function(l){ var out=[], it=l.getEntitiesOfClass(Java.type('net.minecraft.world.entity.item.ItemEntity').class, new (Java.type('net.minecraft.world.phys.AABB'))(x-1.5,148,-2,x+1.5,152,2)).iterator(); while (it.hasNext()) { var s=it.next().getItem(); if (qIs(s)) out.push(qSay(s)); } return 'ground ' + out.sort().join(' '); }); }; qBag=function(){ return qOn(function(l,p){ var out=[]; for (var i=0; i<p.getInventory().getContainerSize(); i++) { var s=p.getInventory().getItem(i); if (qIs(s)) out.push(qSay(s)); } return 'bag ' + out.sort().join(' '); }); }; 'ready'
+js qDrop=function(l,x,n){ var e=new (Java.type('net.minecraft.world.entity.item.ItemEntity'))(l, x, 149.1, 0.5, qNew(n), 0, 0, 0); e.setPickUpDelay(20000); l.addFreshEntity(e); return e; }; 'ready'
+# on the ground, not alike. Not setNeverPickUp: the game never merges such items (ItemEntity.isMergable)
+js qOn(function(l){ qA=qDrop(l,2.5,5); qB=qDrop(l,7.5,5); return 'dropped'; })
+wait 60
+expect ^ground 1x5$ :: qGround(2.5)
+expect ^ground 1x5$ :: qGround(7.5)
+js qOn(function(l){ qAdd(qA.getItem(),19); qAdd(qB.getItem(),2); qB.setPos(2.7,149.1,0.5); return 'filled and moved'; })
+wait 100
+expect ^ground 1x24 1x7$ :: qGround(2.5)
+look -90 20
+cmd /tp @s 0.5 149 0.5
+wait 20
+shot stackcaps1201-two-quivers
+# on the ground, alike: one of them was sent and saved, the other's data is newer than its component
+js qOn(function(l){ qA.discard(); qB.discard(); qC=qDrop(l,2.5,5); qD=qDrop(l,7.5,5); return 'dropped'; })
+wait 60
+js qOn(function(l){ qAdd(qC.getItem(),4); qAdd(qD.getItem(),4); qD.setPos(2.7,149.1,0.5); return 'filled and moved'; })
+wait 100
+expect ^ground 2x9$ :: qGround(2.5)
+# in the inventory
+js qOn(function(l,p){ p.getInventory().setItem(9, qNew(5)); return 'given'; })
+wait 20
+js qOn(function(l,p){ qAdd(p.getInventory().getItem(9),19); return 'added ' + p.getInventory().add(qNew(5)); })
+wait 20
+expect ^bag 1x24 1x5$ :: qBag()
+# the world closed and opened again
+reload
+wait 40
+expect within 25 ^bag 1x24 1x5$ :: qBag()
+js qOn(function(l,p){ return 'added ' + p.getInventory().add(qNew(24)); })
+wait 20
+expect ^bag 1x5 2x24$ :: qBag()
+expect ^ground 2x9$ :: qGround(2.5)
+# a set that tells stacks apart by item and data holds the saved and the new one once, as Forge's did (its hash left the capabilities out)
+expect ^one$ :: qOn(function(l,p){ var set=Java.type('net.minecraft.world.item.ItemStackLinkedSet').createTypeAndComponentsSet(), saved=qNew(0).copy(), fresh=qNew(0); set.add(saved); set.add(fresh); return set.size() == 1 ? 'one' : 'size ' + set.size(); })
+logabsent Could not compare
