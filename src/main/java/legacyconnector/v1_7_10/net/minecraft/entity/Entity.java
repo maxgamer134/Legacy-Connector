@@ -543,6 +543,18 @@ public abstract class Entity implements ICommandSender, org.kylebeep.legacyconne
     }
 
     /**
+     * Whether the game's mob has what 1.7.10 wrote under {@code old}, for one that reads a whole tag: today's save says it under {@code now}. Where only
+     * the old key is there (a save of 1.7.10 itself, or of one in a world a mod made) nobody else reads it.
+     */
+    protected final boolean mcc$hasRead(NBTTagCompound tag, String old, String now) {
+        return mcc$ownTag(tag) && (!tag.hasKey(old) || !mcc$hosted() && tag.hasKey(now));
+    }
+
+    /** One of the game's mobs is about to read {@code tag}: where 1.7.10 wrote a kind that is another entity today, or what comes before the rest, it becomes that. */
+    protected void mcc$becomeSaved(NBTTagCompound tag) {
+    }
+
+    /**
      * The game's entity has read a tag 1.7.10 itself wrote: its height there is {@link #mcc$posYShift} above the bottom and its yaw the old one.
      * Not for a tag of today's save, which a key only today's game writes tells.
      */
@@ -3060,6 +3072,7 @@ public abstract class Entity implements ICommandSender, org.kylebeep.legacyconne
             if (shouldSetPosAfterLoading()) setPosition(mcc$local_posX, mcc$local_posY, mcc$local_posZ);
             return;
         }
+        if (!mcc$hosted()) mcc$becomeSaved(tag);
         // one that is being made reads them in the reading of its maker
         boolean own = !mcc$hosted() && mcc$hasExtended()
                 && org.kylebeep.legacyconnector.core.EntityLegacyData.Reading.of(mcc$entity, EntityBridge.EXTENDED_KEY) == null;

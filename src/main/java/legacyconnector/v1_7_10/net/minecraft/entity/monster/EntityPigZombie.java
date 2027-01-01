@@ -63,7 +63,7 @@ public class EntityPigZombie extends EntityZombie {
     @Override
     public void readEntityFromNBT(legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound tag) {
         super.readEntityFromNBT(tag);
-        if (mcc$keepsOwn(tag, "Anger")) return;
+        if (mcc$hasRead(tag, "Anger", "AngerTime")) return;
         if (mcc$entity instanceof net.minecraft.world.entity.monster.ZombifiedPiglin p && !mcc$hosted()) p.setRemainingPersistentAngerTime(tag.getShort("Anger"));
         else angerLevel = tag.getShort("Anger");
     }
