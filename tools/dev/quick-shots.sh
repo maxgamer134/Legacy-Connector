@@ -82,7 +82,11 @@ if [ -n "${LAUNCH_FILE:-}" ] && [ -s "$LAUNCH_FILE" ]; then
     if [ -n "${LC_FAKE_DATE:-}" ]; then   # the calendar only: ticks, sleeps and timeouts stay real
       [ "${GITHUB_ACTIONS:-}" = true ] || { echo "LC_FAKE_DATE only on a throwaway runner"; exit 1; }
       off=$(( $(date -u -d "$LC_FAKE_DATE" +%s) - $(date +%s) ))
-      export LC_FAKE_OFFSET="$off" LD_PRELOAD="$LC_FAKEDATE_LIB"
+      # no faked game without the firewall's group (client-scenario.yml): mods ask real servers by themselves
+      getent group lcoffline >/dev/null || { echo "no lcoffline group: the game could reach real servers"; exit 1; }
+      # sg is setuid and drops LD_PRELOAD, so it is set again behind it
+      { printf 'export LC_FAKE_OFFSET=%q LD_PRELOAD=%q\nexec' "$off" "$LC_FAKEDATE_LIB"; printf ' %q' "${cmd[@]}"; echo; } > "$gd_abs/.lc-launch/offline.sh"
+      exec sg lcoffline -c "exec bash '$gd_abs/.lc-launch/offline.sh'"
     fi
     MSYS2_ARG_CONV_EXCL='*' exec "${cmd[@]}"
   fi
