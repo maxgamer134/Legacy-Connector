@@ -66,6 +66,7 @@ public class TemplateManager {
         String ns = org.kylebeep.legacyconnector.v1_12_2.UnitIds1122.own(id.getNamespace());
         String path = id.getPath() + ".nbt";
         try {
+            if (id.getNamespace().equals("minecraft") && mcc$readOfTheGame(id.getPath())) return true;
             for (var mod : net.neoforged.fml.ModList.get().getModFiles()) {
                 var p = mod.getFile().findResource("assets", ns, "structures", path);
                 if (p == null || !java.nio.file.Files.isRegularFile(p)) continue;
@@ -85,6 +86,18 @@ public class TemplateManager {
             org.slf4j.LoggerFactory.getLogger("LegacyConnector/Structures").warn("Cannot read structure template {}: {}", id, e.toString());
         }
         return false;
+    }
+
+    /** One of the game's own by its old name; the original too looked into its own jar before the mods'. */
+    boolean mcc$readOfTheGame(String path) throws java.io.IOException {
+        try (InputStream in = org.kylebeep.legacyconnector.v1_12_2.bridge.GameTemplates1122.open(path)) {
+            if (in == null) return false;
+            Template template = new Template();
+            template.read(CompressedStreamTools.readCompressed(in));
+            template.mcc$asSavedThen(org.kylebeep.legacyconnector.v1_12_2.bridge.GameTemplates1122.airFirst(path));
+            templates.put(path, template);
+            return true;
+        }
     }
 
     private void readTemplateFromStream(String id, InputStream stream) throws java.io.IOException {
