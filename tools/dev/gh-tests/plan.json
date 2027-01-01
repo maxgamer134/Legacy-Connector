@@ -1,0 +1,11 @@
+{
+ "main": [
+  "*.SetMaps1122Test",
+  "*.SharedMapColours1122Test",
+  "*.StoredMaps1122Test",
+  "*.MapNumbersTest",
+  "*.LayerSavedDataTest"
+ ],
+ "loader": [],
+ "controls": []
+}
