@@ -37,10 +37,10 @@ public final class HeldDisplay1710 {
         int type = block.getRenderType();
         if (!turned(type, legacyconnector.v1_6_4.net.minecraft.util.Ids.madeFor125(block))) return 0.0F;
         // the game's own furnace or dispenser faces north as an item today, it was south
-        boolean faces = org.kylebeep.legacyconnector.v1_7_10.client.ItemBlockShapes.cube(type) && block.getClass().getName().startsWith("legacyconnector.") && block.mcc$modern != null
-                && (block.mcc$modern.defaultBlockState().hasProperty(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING)
-                || block.mcc$modern.defaultBlockState().hasProperty(net.minecraft.world.level.block.state.properties.BlockStateProperties.FACING));
-        return faces ? 270.0F : 90.0F;
+        if (!org.kylebeep.legacyconnector.v1_7_10.client.ItemBlockShapes.cube(type) || !block.getClass().getName().startsWith("legacyconnector.")) return 90.0F;
+        var state = org.kylebeep.legacyconnector.v1_7_10.bridge.BlockBridge.modernBlock(block).defaultBlockState();
+        return state.hasProperty(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING)
+                || state.hasProperty(net.minecraft.world.level.block.state.properties.BlockStateProperties.FACING) ? 270.0F : 90.0F;
     }
 
     /**

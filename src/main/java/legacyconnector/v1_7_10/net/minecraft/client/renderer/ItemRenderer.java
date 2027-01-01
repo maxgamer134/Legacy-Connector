@@ -222,7 +222,7 @@ public class ItemRenderer {
                 var block = legacyconnector.v1_7_10.net.minecraft.block.Block.getBlockFromItem(stack.getItem());
                 block3d = block != null && RenderBlocks.renderItemIn3d(block.getRenderType());
                 // what has a renderer calls renderBlockAsItem, which turns by itself
-                if (block3d && !mc.getItemRenderer().getModel(modern, mc.level, living, 0).isCustomRenderer()) turn = org.kylebeep.legacyconnector.v1_7_10.HeldDisplay1710.turn(block);
+                if (block3d && !mc.getItemRenderer().getModel(modern, (net.minecraft.world.level.Level) (Object) mc.level, living, 0).isCustomRenderer()) turn = org.kylebeep.legacyconnector.v1_7_10.HeldDisplay1710.turn(block);
             } catch (RuntimeException | LinkageError ignored) {
                 // a block that cannot answer its render type is drawn flat
             }
