@@ -89,28 +89,6 @@ public final class ConfigManager {
         return cfg;
     }
 
-    /** The categories of a mod's {@link Config} classes in their config files (what Forge's config GUI lists for the mod). */
-    public static List<ConfigCategory> mcc$categories(String modid) {
-        List<ConfigCategory> out = new ArrayList<>();
-        for (Class<?> cls : classesOf(modid)) {
-            Config c = cls.getAnnotation(Config.class);
-            if (c == null) continue;
-            String name = c.name().isEmpty() ? modid : c.name();
-            Configuration cfg = FILES.get(modid + "/" + name);
-            if (cfg == null) continue;
-            if (c.category().isEmpty()) {
-                for (String categoryName : cfg.getCategoryNames()) {
-                    ConfigCategory category = cfg.getCategory(categoryName);
-                    if (!category.isChild() && !out.contains(category)) out.add(category);
-                }
-            } else if (cfg.hasCategory(c.category())) {
-                ConfigCategory category = cfg.getCategory(c.category());
-                if (!out.contains(category)) out.add(category);
-            }
-        }
-        return out;
-    }
-
     public static Class<?>[] getModConfigClasses(String modid) {
         return classesOf(modid).toArray(new Class<?>[0]);
     }
