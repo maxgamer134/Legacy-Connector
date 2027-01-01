@@ -937,7 +937,7 @@
     "CameraHook1122r8AMixin",
     "GameRendererHook1122r8AMixin",
     "ItemRendererGlintHook1122r8AMixin",
-    "LevelRendererHook1122r8AMixin", "LevelRendererOwnCracks1122Mixin", "SpriteOwnTicker1122Mixin", "LightStorageSets1122Mixin", "LightEngineRun1122Mixin", "TextureAtlasOwnTicks1122Mixin",
+    "LevelRendererHook1122r8AMixin", "LevelRendererOwnCracks1122Mixin", "BlockCracksHandlerMixin", "SpriteOwnTicker1122Mixin", "LightStorageSets1122Mixin", "LightEngineRun1122Mixin", "TextureAtlasOwnTicks1122Mixin",
     "LevelRendererSectionHook1122r8BMixin",
     "RebuildTaskHook1122r8BMixin",
     "RebuildTaskLegacy1201Mixin",
