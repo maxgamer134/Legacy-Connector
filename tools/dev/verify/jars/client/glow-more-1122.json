@@ -1,0 +1,84 @@
+{
+ "suite": "glow-more-1122",
+ "jars": [
+  {
+   "line": [
+    "1.12.2",
+    "twilightforest-1.12.2-3.11.1021-universal"
+   ],
+   "file": "twilightforest-1.12.2-3.11.1021-universal.jar",
+   "project": "curseforge",
+   "version": "3051450",
+   "size": 28721862,
+   "sha1": "a4c2d01f98350fe41374666db8e1419f770a1609",
+   "sha512": "81d4d01dc4bb53c0c9d4dae13411667959ffbd760e346d792eb2c23beb37a9410380fd16037308cc5103de69e828faed2e4ca45bb82521abf7eb486156280899",
+   "url": "https://mediafilez.forgecdn.net/files/3051/450/twilightforest-1.12.2-3.11.1021-universal.jar"
+  },
+  {
+   "line": [
+    "1.12.2",
+    "ElectroblobsWizardry-4.3.20"
+   ],
+   "file": "ElectroblobsWizardry-4.3.20.jar",
+   "project": "curseforge",
+   "version": "10632523",
+   "size": 11142175,
+   "sha1": "21c34b7ebf96b9f721f7e0025993e7cec2559e62",
+   "sha512": "1a47025460739cf0a19e16e604b250668d00f36617cf6f6272f90ff40138560f5d834527273f1e09905840c5cdfeea3df0cf85fcffa3ad88f40fd675befea55f",
+   "url": "https://mediafilez.forgecdn.net/files/10632/523/ElectroblobsWizardry-4.3.20.jar"
+  },
+  {
+   "line": [
+    ".",
+    "ferritecore-7.0.3-neoforge"
+   ],
+   "file": "ferrite-core__ferritecore-7.0.3-neoforge.jar",
+   "project": "uXXizFIs",
+   "version": "x7kQWVju",
+   "size": 121559,
+   "sha1": "9563692efb708b6b568df27a01ec52f6311928ef",
+   "sha512": "19af89a2075bb10a63884fa853ebf84b02c79dc3242430ecdad056fd764fdcde367a7303276b329df01b0736e2ef264c5d80c7dc92c6aebd244f556a230bb417",
+   "url": "https://cdn.modrinth.com/data/uXXizFIs/versions/x7kQWVju/ferritecore-7.0.3-neoforge.jar"
+  },
+  {
+   "line": [
+    ".",
+    "iris-neoforge-1.8.14-beta.1"
+   ],
+   "file": "iris__iris-neoforge-1.8.14-beta.1+mc1.21.1.jar",
+   "project": "YL57xq9U",
+   "version": "KduFYu4t",
+   "size": 2540723,
+   "sha1": "1bd129cf7bce65d6b1c0543045f0620c98a0f885",
+   "sha512": "33fddb430e16222902eac75b8b3d57c381b0f3cc729f3b56c4628df12ca108f23a0b11e2feb167923d6d14d1fc7e8ee1a977ec421b19d1951bdca74c4092b9c5",
+   "url": "https://cdn.modrinth.com/data/YL57xq9U/versions/KduFYu4t/iris-neoforge-1.8.14-beta.1%2Bmc1.21.1.jar"
+  },
+  {
+   "line": [
+    ".",
+    "modernfix-neoforge-5.28.0"
+   ],
+   "file": "modernfix__modernfix-neoforge-5.28.0+mc1.21.1.jar",
+   "project": "nmDcB62a",
+   "version": "bxqTIGhS",
+   "size": 643128,
+   "sha1": "394ceee6751bb4139972337828d6b2fb61272a85",
+   "sha512": "360e6f10ca3c88c65d3a579a17990bb9a385221376948e69b07856f71400b283815b746b7e8c844a1cb53830a2bf34fb7d4f2f060fda46a8355f45b3a2b88d90",
+   "url": "https://cdn.modrinth.com/data/nmDcB62a/versions/bxqTIGhS/modernfix-neoforge-5.28.0%2Bmc1.21.1.jar"
+  },
+  {
+   "line": [
+    ".",
+    "sodium-neoforge-0.8.15"
+   ],
+   "file": "sodium-neoforge-0.8.15+mc1.21.1.jar",
+   "project": "AANobbMI",
+   "version": "npJ9iftz",
+   "size": 1298426,
+   "sha1": "68c5a80d9b4d9a11ff585862cc2ad4b5d44f1d2e",
+   "sha512": "6908e26136de93527135ac8985e2db6908a44f4d6177caae384a435a9cc1ca5f8f9bea8caa074ccee683284c5ee3512d30129011ae990eebacdab7a5ef8715a4",
+   "url": "https://cdn.modrinth.com/data/AANobbMI/versions/npJ9iftz/sodium-neoforge-0.8.15%2Bmc1.21.1.jar"
+  }
+ ],
+ "missing": []
+}

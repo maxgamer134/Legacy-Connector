@@ -1,0 +1,95 @@
+# What the first glow scenes left open, 1.16.5. Dark night, old mod on the left, stone in the middle, the game's own on the right: no pack, Complementary Reimagined r5.10.1, BSL 10.1.9.
+failures: all
+mods: 1.16.5 twilightforest-1.16.5-4.0.870-universal
+mods: . ferritecore-7.0.3-neoforge
+mods: . iris-neoforge-1.8.14-beta.1
+mods: . modernfix-neoforge-5.28.0
+mods: . sodium-neoforge-0.8.15
+world: minecraft:flat
+wait 60
+cmd /difficulty normal
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /gamerule mobGriefing false
+cmd /gamerule doFireTick false
+cmd /gamerule sendCommandFeedback false
+cmd /time set 18000
+cmd /gamemode creative
+cmd /clear @s
+js mc.options.renderDistance().set(4); mc.options.pauseOnLostFocus=false; mc.options.fov().set(50); mc.options.bobView().set(false); mc.options.hideGui=true; mc.options.gamma().set(0.5); 'options'
+js mc.execute(new (Java.type('java.lang.Runnable'))({run:function(){var w=mc.getWindow(),t=mc.getMainRenderTarget();if(w.getWidth()!=t.width||w.getHeight()!=t.height){w.setWidth(t.width);w.setHeight(t.height);mc.resizeDisplay();}}})); 'size'
+js glR=Java.type('net.minecraft.core.registries.BuiltInRegistries'); glFind=function(kind,re){if(!re)return '';var a=[],it=glR[kind].keySet().iterator();while(it.hasNext()){var k=String(it.next());if(re.test(k))a.push(k);}a.sort(function(x,y){return x.length-y.length||(x<y?-1:1);});return a.length?a[0]:'NONE';}; 'find'
+js glRun=function(c){server.executeBlocking(function(){server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(),c);});return c;}; 'run'
+js glOld=function(name,kind,re,cmds){var id=glFind(kind,re),r='OLD '+name+' '+id;if(id!='NONE')for(var i=0;i<cmds.length;i++)glRun(cmds[i].split('@id').join(id).replace(/@\{(\w+)>(\w+)\}/g,function(m,a,b){return id.replace(a,b);}));log.info(r);return r;}; 'old'
+js glThere=function(name,kind,re,x){var id=glFind(kind,re),r='GONE '+name+' '+id,BP=Java.type('net.minecraft.core.BlockPos');server.executeBlocking(function(){var l=server.overworld(),n=0;if(kind=='BLOCK'){for(var dx=-3;dx<2;dx++)for(var y=98;y<103;y++)for(var z=-1;z<4;z++)if(String(glR.BLOCK.getKey(l.getBlockState(new BP(x+dx,y,z)).getBlock()))==id)n++;}else{var it=l.getAllEntities().iterator();while(it.hasNext()){var e=it.next();if(Math.abs(e.getX()-x)<5&&String(glR.ENTITY_TYPE.getKey(e.getType()))==(kind=='ITEM'?'minecraft:armor_stand':id))n++;}}if(n)r='THERE '+name+' '+id+' '+n;});log.info(r);return r;}; 'there'
+js lcFetch=function(name,url,sha){var F=Java.type('java.nio.file.Files'),p=mc.gameDirectory.toPath().resolve('shaderpacks/'+name);F.createDirectories(p.getParent());var s=new (Java.type('java.net.URI'))(url).toURL().openStream(),b=s.readAllBytes();s.close();var h=Java.type('java.util.HexFormat').of().formatHex(Java.type('java.security.MessageDigest').getInstance('SHA-1').digest(b));if(h!=sha)return 'WRONG '+name+' '+h;F.write(p,b);return 'PACKFILE '+name;}; 'fetch'
+expect ^PACKFILE :: lcFetch('ComplementaryReimagined_r5.10.1.zip','https://cdn.modrinth.com/data/HVnmMxH1/versions/fokAwHpM/ComplementaryReimagined_r5.10.1.zip','7fc947d1e7032616e39d6adf8a7c5e6fc171b807')
+expect ^PACKFILE :: lcFetch('BSL_v10.1.9.zip','https://cdn.modrinth.com/data/Q1vvjJYV/versions/UOovZBcu/BSL_v10.1.9.zip','ca1e7c1ca62e131dec5fc2955f103066be92e92d')
+js lcPack=function(name){var r='NOPACK';mc.executeBlocking(function(){try{var I=Java.type('net.irisshaders.iris.Iris'),c=I.getIrisConfig();if(name)c.setShaderPackName(name);c.setShadersEnabled(!!name);c.save();I.reload();r='PACK '+(name?name:'none')+' on '+I.isPackInUseQuick();}catch(e){r='NOPACK '+e;}});log.info(r);return r;}; 'packs'
+cmd /tp @s 0.5 110 0.5
+wait 20
+# sign
+cmd /tp @s 12.5 110 0.5
+wait 4
+cmd /fill 6 98 -3 18 106 8 minecraft:black_concrete
+cmd /fill 7 100 -1 17 105 7 minecraft:air
+cmd /fill 7 106 -1 17 106 7 minecraft:bedrock
+cmd /fill 7 99 -1 17 99 7 minecraft:smooth_stone
+cmd /setblock 12 100 1 minecraft:stone
+cmd /setblock 14 100 1 minecraft:oak_sign[rotation=0]{front_text:{has_glowing_text:1b,color:"white",messages:['"GLOW"','"GLOW"','"GLOW"','"GLOW"']}}
+expect ^OLD sign [a-z0-9_]+: :: glOld('sign','BLOCK',/^twilightforest:twilight_oak_sign$/,['setblock 10 100 1 @id[rotation=0]{front_text:{has_glowing_text:1b,color:"white",messages:[\'"GLOW"\',\'"GLOW"\',\'"GLOW"\',\'"GLOW"\']}}'])
+# projectile
+cmd /tp @s 132.5 110 0.5
+wait 4
+cmd /fill 126 98 -3 138 106 8 minecraft:black_concrete
+cmd /fill 127 100 -1 137 105 7 minecraft:air
+cmd /fill 127 106 -1 137 106 7 minecraft:bedrock
+cmd /fill 127 99 -1 137 99 7 minecraft:smooth_stone
+cmd /setblock 132 100 1 minecraft:stone
+wait 60
+cmd /tp @s 12.5 110 0.5
+wait 10
+expect ^THERE sign :: glThere('sign','BLOCK',/^twilightforest:twilight_oak_sign$/,12)
+expect ^PACK .* on false$ :: lcPack('')
+wait 200
+cmd /tp @s 12.5 100 6.5 180 6
+wait 34
+shot sign-none
+cmd /tp @s 132.5 100 6.5 180 6
+wait 34
+expect ^LATE [a-z0-9_]+: :: (function(){var id=glFind('ENTITY_TYPE',/^twilightforest:moonworm_shot/);if(id=='NONE')return 'LATE NONE';glRun('kill @e[type='+id+']');glRun('kill @e[type=minecraft:shulker_bullet]');glRun('tick freeze');glRun('summon '+id+' '+(132-2+0.5)+' 101 1.5 {NoGravity:1b,Silent:1b}');glRun('summon minecraft:shulker_bullet '+(132+2+0.5)+' 101 1.5 {Silent:1b}');return 'LATE '+id;})()
+wait 6
+expect ^THERE projectile :: glThere('projectile','ENTITY_TYPE',/^twilightforest:moonworm_shot/,132)
+wait 10
+shot projectile-none
+cmd /tick unfreeze
+wait 2
+expect ^PACK .* on true$ :: lcPack('ComplementaryReimagined_r5.10.1.zip')
+wait 200
+cmd /tp @s 12.5 100 6.5 180 6
+wait 34
+shot sign-comp
+cmd /tp @s 132.5 100 6.5 180 6
+wait 34
+expect ^LATE [a-z0-9_]+: :: (function(){var id=glFind('ENTITY_TYPE',/^twilightforest:moonworm_shot/);if(id=='NONE')return 'LATE NONE';glRun('kill @e[type='+id+']');glRun('kill @e[type=minecraft:shulker_bullet]');glRun('tick freeze');glRun('summon '+id+' '+(132-2+0.5)+' 101 1.5 {NoGravity:1b,Silent:1b}');glRun('summon minecraft:shulker_bullet '+(132+2+0.5)+' 101 1.5 {Silent:1b}');return 'LATE '+id;})()
+wait 6
+expect ^THERE projectile :: glThere('projectile','ENTITY_TYPE',/^twilightforest:moonworm_shot/,132)
+wait 10
+shot projectile-comp
+cmd /tick unfreeze
+wait 2
+expect ^PACK .* on true$ :: lcPack('BSL_v10.1.9.zip')
+wait 200
+cmd /tp @s 12.5 100 6.5 180 6
+wait 34
+shot sign-bsl
+cmd /tp @s 132.5 100 6.5 180 6
+wait 34
+expect ^LATE [a-z0-9_]+: :: (function(){var id=glFind('ENTITY_TYPE',/^twilightforest:moonworm_shot/);if(id=='NONE')return 'LATE NONE';glRun('kill @e[type='+id+']');glRun('kill @e[type=minecraft:shulker_bullet]');glRun('tick freeze');glRun('summon '+id+' '+(132-2+0.5)+' 101 1.5 {NoGravity:1b,Silent:1b}');glRun('summon minecraft:shulker_bullet '+(132+2+0.5)+' 101 1.5 {Silent:1b}');return 'LATE '+id;})()
+wait 6
+expect ^THERE projectile :: glThere('projectile','ENTITY_TYPE',/^twilightforest:moonworm_shot/,132)
+wait 10
+shot projectile-bsl
+cmd /tick unfreeze
+wait 2

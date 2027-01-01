@@ -1,0 +1,84 @@
+{
+ "suite": "glow-more-1710",
+ "jars": [
+  {
+   "line": [
+    "1.7.10",
+    "HBM-NTM-[1.0.27_X5687]"
+   ],
+   "file": "HBM-NTM-[1.0.27_X5687].jar",
+   "project": "M4Z75E5X",
+   "version": "5Ak9HR2n",
+   "size": 53862985,
+   "sha1": "7b9f6d86f16782a431f6acd096556871864ecb7d",
+   "sha512": "d1a8e80efa332c8c12254691e0bf55b992a5889983f5f442a098b82ed72c6a747344718a418581adc5e1fbd709d697bdbc6c3e1bc72fb02b6923a4ad7a5fb2e1",
+   "url": "https://cdn.modrinth.com/data/M4Z75E5X/versions/5Ak9HR2n/HBM-NTM-%5B1.0.27_X5687%5D.jar"
+  },
+  {
+   "line": [
+    "1.7.10",
+    "twilightforest-1.7.10-2.3.7"
+   ],
+   "file": "twilightforest-1.7.10-2.3.7.jar",
+   "project": "curseforge",
+   "version": "2238492",
+   "size": 3682125,
+   "sha1": "80b3f24487fca03f659909adfc235512f6a60d97",
+   "sha512": "cf5c6809e496f0081b692078dbc6cd7984153ede76082c322d434ef7e0500369cc9eeec96e991619763e2bf9ee8df7fa71e5692ab2883b56d705116dd8104b2e",
+   "url": "https://mediafilez.forgecdn.net/files/2238/492/twilightforest-1.7.10-2.3.7.jar"
+  },
+  {
+   "line": [
+    ".",
+    "ferritecore-7.0.3-neoforge"
+   ],
+   "file": "ferrite-core__ferritecore-7.0.3-neoforge.jar",
+   "project": "uXXizFIs",
+   "version": "x7kQWVju",
+   "size": 121559,
+   "sha1": "9563692efb708b6b568df27a01ec52f6311928ef",
+   "sha512": "19af89a2075bb10a63884fa853ebf84b02c79dc3242430ecdad056fd764fdcde367a7303276b329df01b0736e2ef264c5d80c7dc92c6aebd244f556a230bb417",
+   "url": "https://cdn.modrinth.com/data/uXXizFIs/versions/x7kQWVju/ferritecore-7.0.3-neoforge.jar"
+  },
+  {
+   "line": [
+    ".",
+    "iris-neoforge-1.8.14-beta.1"
+   ],
+   "file": "iris__iris-neoforge-1.8.14-beta.1+mc1.21.1.jar",
+   "project": "YL57xq9U",
+   "version": "KduFYu4t",
+   "size": 2540723,
+   "sha1": "1bd129cf7bce65d6b1c0543045f0620c98a0f885",
+   "sha512": "33fddb430e16222902eac75b8b3d57c381b0f3cc729f3b56c4628df12ca108f23a0b11e2feb167923d6d14d1fc7e8ee1a977ec421b19d1951bdca74c4092b9c5",
+   "url": "https://cdn.modrinth.com/data/YL57xq9U/versions/KduFYu4t/iris-neoforge-1.8.14-beta.1%2Bmc1.21.1.jar"
+  },
+  {
+   "line": [
+    ".",
+    "modernfix-neoforge-5.28.0"
+   ],
+   "file": "modernfix__modernfix-neoforge-5.28.0+mc1.21.1.jar",
+   "project": "nmDcB62a",
+   "version": "bxqTIGhS",
+   "size": 643128,
+   "sha1": "394ceee6751bb4139972337828d6b2fb61272a85",
+   "sha512": "360e6f10ca3c88c65d3a579a17990bb9a385221376948e69b07856f71400b283815b746b7e8c844a1cb53830a2bf34fb7d4f2f060fda46a8355f45b3a2b88d90",
+   "url": "https://cdn.modrinth.com/data/nmDcB62a/versions/bxqTIGhS/modernfix-neoforge-5.28.0%2Bmc1.21.1.jar"
+  },
+  {
+   "line": [
+    ".",
+    "sodium-neoforge-0.8.15"
+   ],
+   "file": "sodium-neoforge-0.8.15+mc1.21.1.jar",
+   "project": "AANobbMI",
+   "version": "npJ9iftz",
+   "size": 1298426,
+   "sha1": "68c5a80d9b4d9a11ff585862cc2ad4b5d44f1d2e",
+   "sha512": "6908e26136de93527135ac8985e2db6908a44f4d6177caae384a435a9cc1ca5f8f9bea8caa074ccee683284c5ee3512d30129011ae990eebacdab7a5ef8715a4",
+   "url": "https://cdn.modrinth.com/data/AANobbMI/versions/npJ9iftz/sodium-neoforge-0.8.15%2Bmc1.21.1.jar"
+  }
+ ],
+ "missing": []
+}
