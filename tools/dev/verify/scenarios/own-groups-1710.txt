@@ -1,5 +1,5 @@
 # Reliable EMI folds the facades of Applied Energistics 2 (1.7.10) into one entry of EMI's list: one item whose stacks differ only in their data. The layer gives it the group as a
-#   file of a resource pack, made when EMI builds its list. Checked: the file, and how many entries the search for "facade" leaves. Whether a group opens is Reliable EMI's own.
+#   file of a resource pack, made when EMI builds its list. Checked: the file, and that the search for "facade" leaves the one folded entry. Whether a group opens is Reliable EMI's own.
 # judge: groups-1710: beside the inventory one folded entry with the group mark for the facades, not rows of them.
 mods: 1.7.10 appliedenergistics2-rv3-beta-6
 mods: . emi-1.1.24+1.21.1+neoforge.jar
@@ -18,7 +18,7 @@ inv
 wait 20
 js gM(function(){Java.type('dev.emi.emi.api.EmiApi').setSearchText('facade');return 'searched';})
 wait 60
-js gK.shown=gM(function(){var l=Java.type('dev.emi.emi.search.EmiSearch').stacks,c={};for(var i=0;i<l.size();i++){var n=l.get(i).getClass().getSimpleName();c[n]=(c[n]||0)+1;}return 'shown '+l.size()+' '+JSON.stringify(c);})
-expect ^fewer$ :: (function(){var a=+gK.stacks.substring(8),b=+gK.shown.split(' ')[1];return b>0&&b<a/4?'fewer':gK.stacks+' / '+gK.shown;})()
+js gK.shown=gM(function(){var l=Java.type('com.evandev.remi.integration.emi.StackManager').displayedStacks,c={};for(var i=0;i<l.size();i++){var n=l.get(i).getClass().getSimpleName();c[n]=(c[n]||0)+1;}return 'shown '+l.size()+' '+JSON.stringify(c);})
+expect ^shown 1 \{"EmiGroupStack":1\}$ :: gK.shown
 shot groups-1710
 logabsent InvalidInjectionException|MixinApplyError|The items of legacy mods are not grouped
