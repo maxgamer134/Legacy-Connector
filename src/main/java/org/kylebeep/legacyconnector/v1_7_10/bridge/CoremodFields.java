@@ -375,6 +375,52 @@ public final class CoremodFields {
         }
     }
 
+    /** Per shim class, the stand-ins of its facade's accessors of fields each object had, by name; the accessors take the shim's object. */
+    private static final ClassValue<Map<String, Field>> OBJECT_FIELDS = new ClassValue<>() {
+        @Override
+        protected Map<String, Field> computeValue(Class<?> owner) {
+            if (!owner.getName().startsWith(SHIM_1710)) return Map.of();
+            java.lang.reflect.Method[] methods;
+            try {
+                methods = Declared.methods(Class.forName(FACADE_164 + owner.getName().substring(SHIM_1710.length()), false, owner.getClassLoader()));
+            } catch (ClassNotFoundException | LinkageError e) {
+                return Map.of(); // no facade, or a type of the other side in some signature
+            }
+            Map<String, Field> out = new HashMap<>();
+            for (java.lang.reflect.Method get : methods) {
+                if (!get.getName().startsWith("mcc$get$") || !java.lang.reflect.Modifier.isStatic(get.getModifiers()) || get.getParameterCount() != 1
+                        || get.getParameterTypes()[0] != owner) continue;
+                String name = get.getName().substring("mcc$get$".length());
+                Class<?> type = get.getReturnType();
+                java.lang.reflect.Method set = null;
+                for (java.lang.reflect.Method m : methods) {
+                    if (m.getName().equals("mcc$set$" + name) && java.lang.reflect.Modifier.isStatic(m.getModifiers()) && m.getParameterCount() == 2
+                            && m.getParameterTypes()[0] == owner && m.getParameterTypes()[1] == type) set = m;
+                }
+                Spec spec = new Spec(legacyName(owner), name, type.isPrimitive() ? type.descriptorString() : "Ljava/lang/Object;", java.lang.reflect.Modifier.PUBLIC, null, null);
+                try {
+                    Field f = Slot.class.getDeclaredField(slot(spec.desc()));
+                    get.setAccessible(true);
+                    if (set != null) set.setAccessible(true);
+                    PLACEHOLDERS.put(f, spec);
+                    LIVE.put(f, new Live(owner, false, get, set));
+                    out.put(name, f);
+                } catch (NoSuchFieldException e) {
+                    throw new IllegalStateException(e);
+                }
+            }
+            return out;
+        }
+    };
+
+    /**
+     * As {@link #facade}, for a field each object had before 1.7 ({@code NetClientHandler.netManager}): a stand-in that reads and writes it, or null. A mod
+     * is not handed it.
+     */
+    public static Field facadeOfObject(Class<?> owner, String name) {
+        return owner == null || name == null ? null : OBJECT_FIELDS.get(owner).get(name);
+    }
+
     /** Reads and writes the value of a stand-in that {@link #constant} made. */
     private record Constant(java.util.function.Supplier<Object> read, java.util.function.Consumer<Object> write) {}
 
@@ -403,6 +449,24 @@ public final class CoremodFields {
         Live live = LIVE.get(field);
         boolean constant = CONSTANTS.containsKey(field) || live != null && live.owner().getName().startsWith(FACADE_164);
         return constant ? spec.access() : field.getModifiers();
+    }
+
+    /** The name of the field a stand-in stands for. */
+    public static String nameOf(Field field) {
+        Spec spec = PLACEHOLDERS.get(field);
+        return spec == null ? field.getName() : spec.name();
+    }
+
+    /** The game class (internal name) a stand-in's field belongs to, or null. */
+    public static String ownerOf(Field field) {
+        Spec spec = PLACEHOLDERS.get(field);
+        return spec == null ? null : spec.owner();
+    }
+
+    /** The type of the value a stand-in reads, as far as it is known. */
+    public static Class<?> typeOf(Field field) {
+        Live live = LIVE.get(field);
+        return live != null && live.getter() != null ? live.getter().getReturnType() : field.getType();
     }
 
     /** The class a stand-in's field belongs to and whether it is static, for method handles: the parameters of its getter. */

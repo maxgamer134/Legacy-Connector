@@ -31,6 +31,10 @@ public class LegacyEntityRenderer1122 extends EntityRenderer<Entity> implements 
     private static final Map<Class<?>, Integer> FAILURES = new ConcurrentHashMap<>();
     private static final int MAX_FAILURES = 20;
     private static final ThreadLocal<Entity> DRAWING = new ThreadLocal<>();
+    /** The manager asked the renderer that runs now, and draws the shadow and the flames after it (render thread only). */
+    private static boolean managerAsks;
+    /** Another one in tests. */
+    static java.util.function.Supplier<net.minecraft.client.renderer.entity.EntityRenderDispatcher> dispatcher = () -> Minecraft.getInstance().getEntityRenderDispatcher();
 
     public LegacyEntityRenderer1122(EntityRendererProvider.Context context) {
         super(context);
@@ -193,6 +197,7 @@ public class LegacyEntityRenderer1122 extends EntityRenderer<Entity> implements 
                 RenderContext.startCulled(); // a living entity's renderer switches it off
                 var asked = org.kylebeep.legacyconnector.client.HostedNames.of(entity, this, pose, buffers, light, partialTicks);
                 var outerNames = asked.open();
+                boolean outerAsks = managerAsks(false);
                 pose.pushPose();
                 double[] shift = legacyconnector.v1_12_2.net.minecraft.client.renderer.Tessellator.mcc$shift();
                 try {
@@ -214,6 +219,7 @@ public class LegacyEntityRenderer1122 extends EntityRenderer<Entity> implements 
                     RenderErrors1122.report("running the entity renderer " + renderer.getClass().getName(), e);
                     if (n == MAX_FAILURES) LoggerFactory.getLogger("LegacyConnector/Render1122").error("Legacy entity renderer {} keeps failing and is disabled", renderer.getClass().getName());
                 } finally {
+                    managerAsks(outerAsks);
                     org.kylebeep.legacyconnector.client.HostedNames.close(outerNames);
                     names = asked;
                     legacyconnector.v1_12_2.net.minecraft.client.renderer.Tessellator.mcc$reset();
@@ -315,9 +321,17 @@ public class LegacyEntityRenderer1122 extends EntityRenderer<Entity> implements 
         return DRAWING.get() == modern;
     }
 
+    /** {@code RenderManager.renderEntity} runs a renderer (true) or a renderer runs without it (false); the answer from before goes back afterwards. */
+    public static boolean managerAsks(boolean now) {
+        boolean before = managerAsks;
+        managerAsks = now;
+        return before;
+    }
+
     /**
      * Draws a modern entity with its modern renderer at (x, y, z) of the legacy matrix (a vanilla entity, or an item a mod draws as an
-     * EntityItem), with the light and buffers of the render context.
+     * EntityItem), with the light and buffers of the render context. {@code doRender} drew the entity alone: its shadow and flames come with it only
+     * where the manager asked, which drew them behind it, and only once.
      */
     public static void drawModern(Entity modern, double x, double y, double z, float yaw, float partialTicks) {
         PoseStack pose = RenderContext.pose();
@@ -325,14 +339,29 @@ public class LegacyEntityRenderer1122 extends EntityRenderer<Entity> implements 
         if (pose == null || buffers == null || modern == null) return;
         // An entity whose modern renderer is this legacy renderer (a host drawn as its own "EntityItem", e.g. CodeChickenLib's
         // WrappedEntityItemRenderer) would re-enter doRender without end: StackOverflowError, then a client crash in the crash handler.
-        if (DRAWING.get() == modern) return;
+        Entity outer = DRAWING.get();
+        if (outer == modern) return;
         DRAWING.set(modern);
         try {
-            Minecraft.getInstance().getEntityRenderDispatcher().render(modern, x, y, z, yaw, partialTicks, pose, buffers, RenderContext.vertexLight());
-        } catch (RuntimeException e) {
+            if (managerAsks(false)) dispatcher.get().render(modern, x, y, z, yaw, partialTicks, pose, buffers, RenderContext.vertexLight());
+            else drawAlone(modern, x, y, z, yaw, partialTicks, pose, buffers);
+        } catch (RuntimeException | LinkageError | StackOverflowError e) {
             RenderErrors1122.report("drawing the modern entity " + modern.getType(), e);
         } finally {
-            DRAWING.remove();
+            if (outer == null) DRAWING.remove();
+            else DRAWING.set(outer);
+        }
+    }
+
+    private static void drawAlone(Entity modern, double x, double y, double z, float yaw, float partialTicks, PoseStack pose, MultiBufferSource buffers) {
+        var renderer = dispatcher.get().getRenderer(modern);
+        Vec3 moved = renderer.getRenderOffset(modern, partialTicks);
+        pose.pushPose();
+        try {
+            pose.translate(x + moved.x, y + moved.y, z + moved.z);
+            renderer.render(modern, yaw, partialTicks, pose, buffers, RenderContext.vertexLight());
+        } finally {
+            pose.popPose();
         }
     }
 }

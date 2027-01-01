@@ -114,6 +114,7 @@ public class ItemTool extends Item {
     static boolean effectiveFor(String toolClass, Block block, int meta) {
         if (block == null || toolClass == null) return false;
         if (block.isToolEffective(toolClass, meta)) return true;
+        if (block.mcc$isDull(toolClass, meta)) return false;
         TagKey<net.minecraft.world.level.block.Block> tag = mineable(toolClass);
         var modern = modernOf(block);
         return tag != null && modern != null && modern.defaultBlockState().is(tag);

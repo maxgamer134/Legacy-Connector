@@ -36,6 +36,17 @@ public final class RegionChunks {
         }
     }
 
+    /** Whether a chunk the region can read has land yet. The step keeps chunks farther off that have only got their structure starts: those are empty. */
+    public static boolean hasLand(WorldGenRegion region, int cx, int cz) {
+        if (!readable(region, cx, cz)) return false;
+        if (preview(region)) return true;
+        var dependencies = region.generatingStep.directDependencies();
+        ChunkStatus required = dependencies.get(region.getCenter().getChessboardDistance(cx, cz));
+        if (required.isOrAfter(ChunkStatus.NOISE)) return true;
+        var chunk = region.cache.get(cx, cz).getChunkIfPresentUnchecked(required);
+        return chunk != null && chunk.getPersistedStatus().isOrAfter(ChunkStatus.NOISE);
+    }
+
     /**
      * The level's own chunk where the region had one and the game has let go of it, or null. That happens only after the region's step: while it runs the
      * game holds every chunk the step depends on. A mod may keep the world its generator was handed and read it later from a thread of its own (Mystcraft

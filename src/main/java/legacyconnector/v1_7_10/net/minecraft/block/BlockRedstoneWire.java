@@ -8,7 +8,20 @@ public class BlockRedstoneWire extends legacyconnector.v1_7_10.net.minecraft.blo
      * Vanilla's first declared field ({@code field_150181_a}, 1.5.2 {@code wiresProvidePower}); RedLogic reads it as {@code getDeclaredFields()[0]} and asserts its
      * type. Keep it first.
      */
-    private boolean wiresProvidePower = true;
+    @Deprecated private boolean canProvidePower;
+    private boolean mcc$gives = true;
+
+    /** The game's own dust is asked in its modern block, so its flag is that block's. */
+    public static boolean mcc$get$canProvidePower(BlockRedstoneWire wire) {
+        return wire.mcc$vanilla != null ? net.minecraft.world.level.block.Blocks.REDSTONE_WIRE instanceof net.minecraft.world.level.block.RedStoneWireBlock dust
+                && dust.shouldSignal : wire.mcc$gives;
+    }
+
+    /** A mod that switches the flag off asks for the power around without that of the dust. */
+    public static void mcc$set$canProvidePower(BlockRedstoneWire wire, boolean gives) {
+        wire.mcc$gives = gives;
+        if (wire.mcc$vanilla != null && net.minecraft.world.level.block.Blocks.REDSTONE_WIRE instanceof net.minecraft.world.level.block.RedStoneWireBlock dust) dust.shouldSignal = gives;
+    }
 
     public BlockRedstoneWire(org.kylebeep.legacyconnector.v1_7_10.bridge.VanillaInfo info) {
         super(info);
@@ -121,12 +134,12 @@ public class BlockRedstoneWire extends legacyconnector.v1_7_10.net.minecraft.blo
     private void func_150175_a(legacyconnector.v1_7_10.net.minecraft.world.World world, int x, int y, int z, int fromX, int fromY, int fromZ) {
         int before = world.getBlockMetadata(x, y, z);
         int power = func_150178_a(world, fromX, fromY, fromZ, 0);
-        wiresProvidePower = false;
+        mcc$gives = false;
         int given;
         try {
             given = world.getStrongestIndirectPower(x, y, z);
         } finally {
-            wiresProvidePower = true;
+            mcc$gives = true;
         }
         if (given > 0 && given > power - 1) power = given;
         int wires = 0;
@@ -234,13 +247,13 @@ public class BlockRedstoneWire extends legacyconnector.v1_7_10.net.minecraft.blo
 
     @Override
     public boolean canProvidePower() {
-        return mcc$vanilla != null ? super.canProvidePower() : wiresProvidePower;
+        return mcc$get$canProvidePower(this);
     }
 
     @Override
     public int isProvidingStrongPower(legacyconnector.v1_7_10.net.minecraft.world.IBlockAccess world, int x, int y, int z, int side) {
         if (mcc$vanilla != null) return super.isProvidingStrongPower(world, x, y, z, side);
-        return wiresProvidePower ? isProvidingWeakPower(world, x, y, z, side) : 0;
+        return mcc$gives ? isProvidingWeakPower(world, x, y, z, side) : 0;
     }
 
     /** Whether the wire runs on to that side: level, or down past a block that is not a full cube. */
@@ -252,7 +265,7 @@ public class BlockRedstoneWire extends legacyconnector.v1_7_10.net.minecraft.blo
     @Override
     public int isProvidingWeakPower(legacyconnector.v1_7_10.net.minecraft.world.IBlockAccess world, int x, int y, int z, int side) {
         if (mcc$vanilla != null) return super.isProvidingWeakPower(world, x, y, z, side);
-        if (!wiresProvidePower) return 0;
+        if (!mcc$gives) return 0;
         int power = world.getBlockMetadata(x, y, z);
         if (power == 0 || side == 1) return power;
         boolean west = mcc$runsTo(world, x - 1, y, z, 1), east = mcc$runsTo(world, x + 1, y, z, 3);

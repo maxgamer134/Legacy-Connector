@@ -30,6 +30,13 @@ public class SharedMonsterAttributes {
         return list;
     }
 
+    /** The same for some of them. */
+    static NBTTagList mcc$write(Collection<IAttributeInstance> instances) {
+        NBTTagList list = new NBTTagList();
+        for (IAttributeInstance i : instances) list.appendTag(writeAttributeInstanceToNBT(i));
+        return list;
+    }
+
     private static NBTTagCompound writeAttributeInstanceToNBT(IAttributeInstance instance) {
         NBTTagCompound tag = new NBTTagCompound();
         tag.setString("Name", instance.getAttribute().getAttributeUnlocalizedName());

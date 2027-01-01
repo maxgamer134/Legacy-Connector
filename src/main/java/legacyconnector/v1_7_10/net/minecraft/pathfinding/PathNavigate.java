@@ -72,7 +72,7 @@ public class PathNavigate {
     public PathEntity getPathToXYZ(double x, double y, double z) {
         PathNavigation n = nav();
         // the middle of the block, as the finder's own entry for a block took it
-        var p = n == null ? null : n.createPath(PathFinder.mcc$target(theEntity, Math.floor(x) + 0.5D, (int) y, Math.floor(z) + 0.5D), 0);
+        var p = n == null ? null : org.kylebeep.legacyconnector.core.entity.OldPaths.orNone(n.createPath(PathFinder.mcc$target(theEntity, Math.floor(x) + 0.5D, (int) y, Math.floor(z) + 0.5D), 0));
         return p == null ? null : new PathEntity(p);
     }
 
@@ -89,7 +89,7 @@ public class PathNavigate {
         PathNavigation n = nav();
         if (n == null || target == null || target.mcc$entity == null) return null;
         var to = target.mcc$entity;
-        var p = n.createPath(PathFinder.mcc$target(theEntity, to.getX(), to.getBoundingBox().minY, to.getZ()), 0);
+        var p = org.kylebeep.legacyconnector.core.entity.OldPaths.orNone(n.createPath(PathFinder.mcc$target(theEntity, to.getX(), to.getBoundingBox().minY, to.getZ()), 0));
         return p == null ? null : new PathEntity(p);
     }
 

@@ -35,7 +35,7 @@ class LinkGaps1192RowsTest {
             String[] f = l.split("\t", -1);
             if (f.length < 6 || !f[3].endsWith("/LinkGaps1192") && !f[3].endsWith("/Tooltips1192") && !f[3].endsWith("/PlayerInfo1192")
                     && !f[3].endsWith("/GuiGaps1192") && !f[3].endsWith("/EntityData1192")) continue;
-            String desc = f[2].replace("@special", "").replace("@virtual", "");
+            String desc = f[2].replace("@special", "").replace("@default", "").replace("@virtual", "");
             String helperDesc = f[5];
             if (helperDesc.equals("-")) continue;   // a descriptor derived at the call site (some 1.20.1 rows): nothing to compare
             String args = desc.substring(1, desc.indexOf(')'));
@@ -64,6 +64,7 @@ class LinkGaps1192RowsTest {
         // 154: and the reads of FolderRepositorySource.folder and ChunkGenerator.placementsForStructure
         // 155: and Forge's getTooltipFont
         // 154: PlaceRecipe.placeRecipe goes by the row of 1.20.1, which keeps the super call (BridgedSuperCallTest)
-        assertEquals(154, checked);
+        // 155: and the entity data packet's own list
+        assertEquals(155, checked);
     }
 }

@@ -56,10 +56,28 @@ public final class ReflectionB173 {
             List<Entry> list = table().get(legacy);
             if (list != null) {
                 for (Entry e : list) if (e.named().equals(name)) return byName(owner, e.named());
-                for (Entry e : list) if (e.client().equals(name) || e.server().equals(name)) return byName(owner, e.named());
+                Entry entry = obfuscated(list, name, org.kylebeep.legacyconnector.compat.jdk.ReflectionCompat::betaServerNames);
+                if (entry != null) return byName(owner, entry.named());
             }
         }
         return owner.getDeclaredField(name);
+    }
+
+    /** The readable name of the field a mod means by {@code name}, or null; {@code server}: whether the mod was built against the dedicated server. */
+    static String readable(String legacy, String name, boolean server) {
+        Entry entry = obfuscated(table().getOrDefault(legacy, List.of()), name, () -> server);
+        return entry == null ? null : entry.named();
+    }
+
+    /** Client and server gave the same letters to different fields (126 of the entity classes'), so the side the asking mod was built for decides. */
+    private static Entry obfuscated(List<Entry> list, String name, java.util.function.BooleanSupplier server) {
+        Entry client = null, onServer = null;
+        for (Entry e : list) {
+            if (client == null && e.client().equals(name)) client = e;
+            if (onServer == null && e.server().equals(name)) onServer = e;
+        }
+        if (client == null || onServer == null || client == onServer) return client != null ? client : onServer;
+        return server.getAsBoolean() ? onServer : client;
     }
 
     /** What {@code Field.getName()} said in b1.7.3 of a vanilla class's field: its obfuscated (client) name, the literal a mod may compare by identity. */

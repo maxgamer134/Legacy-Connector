@@ -1,8 +1,7 @@
 package legacyconnector.v1_12_2.net.minecraftforge.fml.common.eventhandler;
 
-/** Something run on behalf of a mod (an event listener): makes that mod the active one while it runs. */
+/** An event whose listeners run with their own mod as the active one: the {@link EventBus} sets it and names the mod here before each of them. */
 public interface IContextSetter {
     default void setModContainer(legacyconnector.v1_12_2.net.minecraftforge.fml.common.ModContainer mod) {
-        legacyconnector.v1_12_2.net.minecraftforge.fml.common.Loader.instance().setActiveModContainer(mod);
     }
 }

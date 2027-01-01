@@ -26,36 +26,7 @@ public class ItemMap extends legacyconnector.v1_7_10.net.minecraft.item.ItemMapB
         setHasSubtypes(true);
     }
 
-    /** A legacy view of a modern map: same centre, scale and dimension, sharing its colour array. */
-    private static final class ModernView extends MapData {
-        final MapItemSavedData modern;
-
-        ModernView(String name, MapItemSavedData modern) {
-            super(name);
-            this.modern = modern;
-            this.xCenter = modern.centerX;
-            this.zCenter = modern.centerZ;
-            this.scale = modern.scale;
-            this.dimension = WorldProvider.dimensionId(modern.dimension);
-            this.colors = modern.colors;
-        }
-
-        @Override
-        public void markDirty() {
-            super.markDirty();
-            modern.setDirty();
-        }
-
-        @Override
-        public void setColumnDirty(int x, int minZ, int maxZ) {
-            super.markDirty();
-            for (int z = minZ; z <= maxZ && x >= 0 && x < 128; z++) {
-                if (z >= 0 && z < 128) modern.setColor(x, z, colors[x + z * 128]);
-            }
-        }
-    }
-
-    private static final Map<MapItemSavedData, ModernView> VIEWS = java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
+    private static final Map<MapItemSavedData, MapData> VIEWS = java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
 
     /** Modern maps standing in for mods' legacy map data while it is drawn (the scan keeps per-player progress in them). */
     private static final Map<MapData, MapItemSavedData> SCRATCH = java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
@@ -66,23 +37,32 @@ public class ItemMap extends legacyconnector.v1_7_10.net.minecraft.item.ItemMapB
         org.kylebeep.legacyconnector.core.WorldStateReset.onWorldLeft(SCRATCH::clear);
     }
 
-    private static MapData mcc$view(int id, MapItemSavedData modern) {
+    /** A view of a modern map: its centre, scale, dimension, colours and markers are the map's own, read and written. */
+    public static MapData mcc$view(int id, MapItemSavedData modern) {
         if (modern == null) return null;
         synchronized (VIEWS) {
-            ModernView view = VIEWS.get(modern);
+            MapData view = VIEWS.get(modern);
             if (view == null || view.colors != modern.colors) {
-                view = new ModernView("map_" + id, modern);
+                view = new MapData("map_" + id);
+                view.mcc$bind(modern);
                 VIEWS.put(modern, view);
             }
             return view;
         }
     }
 
+    /** What the mods have the map with already, which may be a class of their own, else a view of it. */
+    private static MapData mcc$known(int id, Level level, MapItemSavedData modern) {
+        MapData known = modern == null || !(level instanceof net.minecraft.server.level.ServerLevel server) ? null
+                : World.mcc$storage(server.getServer().overworld().getDataStorage()).mcc$showing("map_" + id, modern);
+        return known != null ? known : mcc$view(id, modern);
+    }
+
     /** {@code func_150912_a}: the data of map {@code id} ("map_" + id), or null. */
     public static MapData loadMapData(int id, World world) {
         Level level = world == null ? null : world.mcc$fullLevel();
         if (level != null) {
-            MapData view = mcc$view(id, level.getMapData(new MapId(id)));
+            MapData view = mcc$known(id, level, level.getMapData(new MapId(id)));
             if (view != null) return view;
         }
         return world == null ? null : (MapData) world.loadItemData(MapData.class, "map_" + id);
@@ -112,7 +92,7 @@ public class ItemMap extends legacyconnector.v1_7_10.net.minecraft.item.ItemMapB
                 server.setMapData(id, data);
                 modernStack.set(net.minecraft.core.component.DataComponents.MAP_ID, id);
             }
-            return id == null ? null : mcc$view(id.id(), data);
+            return id == null ? null : mcc$known(id.id(), level, data);
         }
         String name = "map_" + stack.getItemDamage();
         MapData data = (MapData) world.loadItemData(MapData.class, name);
@@ -120,11 +100,11 @@ public class ItemMap extends legacyconnector.v1_7_10.net.minecraft.item.ItemMapB
             stack.setItemDamage(world.getUniqueDataId("map"));
             name = "map_" + stack.getItemDamage();
             data = new MapData(name);
-            data.scale = 3;
-            int size = 128 * (1 << data.scale);
-            data.xCenter = Math.round((float) world.getWorldInfo().getSpawnX() / size) * size;
-            data.zCenter = Math.round((float) world.getWorldInfo().getSpawnZ() / size) * size;
-            data.dimension = World.mcc$get$provider(world).dimensionId;
+            MapData.mcc$set$scale(data, (byte) 3);
+            int size = 128 * (1 << MapData.mcc$get$scale(data));
+            MapData.mcc$set$xCenter(data, Math.round((float) world.getWorldInfo().getSpawnX() / size) * size);
+            MapData.mcc$set$zCenter(data, Math.round((float) world.getWorldInfo().getSpawnZ() / size) * size);
+            MapData.mcc$set$dimension(data, World.mcc$get$provider(world).dimensionId);
             data.markDirty();
             world.setItemData(name, data);
         }
@@ -152,15 +132,15 @@ public class ItemMap extends legacyconnector.v1_7_10.net.minecraft.item.ItemMapB
         Level level = world.mcc$liveLevel();
         if (level == null || level.isClientSide) return;
         MapItemSavedData modern;
-        if (data instanceof ModernView view) {
-            modern = view.modern;
+        if (data.mcc$live != null) {
+            modern = data.mcc$live;
         } else {
-            if (WorldProvider.dimensionId(level.dimension()) != data.dimension) return;
+            if (WorldProvider.dimensionId(level.dimension()) != MapData.mcc$get$dimension(data)) return;
             synchronized (SCRATCH) {
                 modern = SCRATCH.get(data);
-                if (modern == null || modern.centerX != data.xCenter || modern.centerZ != data.zCenter || modern.scale != data.scale
+                if (modern == null || modern.centerX != MapData.mcc$get$xCenter(data) || modern.centerZ != MapData.mcc$get$zCenter(data) || modern.scale != MapData.mcc$get$scale(data)
                         || modern.dimension != level.dimension()) {
-                    modern = mcc$newModern(data.xCenter, data.zCenter, (byte) Math.max(0, Math.min(4, data.scale)), level.dimension());
+                    modern = mcc$newModern(MapData.mcc$get$xCenter(data), MapData.mcc$get$zCenter(data), (byte) Math.max(0, Math.min(4, MapData.mcc$get$scale(data))), level.dimension());
                     SCRATCH.put(data, modern);
                 }
             }
@@ -168,8 +148,19 @@ public class ItemMap extends legacyconnector.v1_7_10.net.minecraft.item.ItemMapB
         }
         if (net.minecraft.world.item.Items.FILLED_MAP instanceof net.minecraft.world.item.MapItem map) {
             boolean dirty = modern.isDirty();
+            // the game tells those who hold its own item; the holders of a mod's get their packets from the data
+            byte[] before = data.mcc$live == null || data.playersArrayList.isEmpty() ? null : modern.colors.clone();
             map.update(level, entity.mcc$entity, modern);
-            if (!(data instanceof ModernView) && modern.isDirty() && !dirty) data.markDirty();
+            if (data.mcc$live == null && modern.isDirty() && !dirty) data.markDirty();
+            for (int x = 0; before != null && x < 128; x++) {
+                int first = -1, last = -1;
+                for (int z = 0; z < 128; z++) {
+                    if (before[x + z * 128] == modern.colors[x + z * 128]) continue;
+                    if (first < 0) first = z;
+                    last = z;
+                }
+                if (first >= 0) data.mcc$tellHolders(x, first, last);
+            }
         }
     }
 
@@ -229,8 +220,8 @@ public class ItemMap extends legacyconnector.v1_7_10.net.minecraft.item.ItemMapB
         if (data == null) {
             list.add("Unknown map");
         } else {
-            list.add("Scaling at 1:" + (1 << data.scale));
-            list.add("(Level " + data.scale + "/" + 4 + ")");
+            list.add("Scaling at 1:" + (1 << MapData.mcc$get$scale(data)));
+            list.add("(Level " + MapData.mcc$get$scale(data) + "/" + 4 + ")");
         }
     }
 
@@ -243,17 +234,17 @@ public class ItemMap extends legacyconnector.v1_7_10.net.minecraft.item.ItemMapB
         if (mcc$vanilla != null) {
             if (old == null || !(level instanceof net.minecraft.server.level.ServerLevel server)) return;
             MapId id = server.getFreeMapId();
-            server.setMapData(id, mcc$newModern(old.xCenter, old.zCenter, (byte) Math.min(old.scale + 1, 4), server.dimension()));
+            server.setMapData(id, mcc$newModern(MapData.mcc$get$xCenter(old), MapData.mcc$get$zCenter(old), (byte) Math.min(MapData.mcc$get$scale(old) + 1, 4), server.dimension()));
             stack.mcc$modern().set(net.minecraft.core.component.DataComponents.MAP_ID, id);
             return;
         }
         if (old == null) return; // the client does not know the map yet: the server numbers the new one
         stack.setItemDamage(world.getUniqueDataId("map"));
         MapData data = new MapData("map_" + stack.getItemDamage());
-        data.scale = (byte) Math.min(old.scale + 1, 4);
-        data.xCenter = old.xCenter;
-        data.zCenter = old.zCenter;
-        data.dimension = old.dimension;
+        MapData.mcc$set$scale(data, (byte) Math.min(MapData.mcc$get$scale(old) + 1, 4));
+        MapData.mcc$set$xCenter(data, MapData.mcc$get$xCenter(old));
+        MapData.mcc$set$zCenter(data, MapData.mcc$get$zCenter(old));
+        MapData.mcc$set$dimension(data, MapData.mcc$get$dimension(old));
         data.markDirty();
         world.setItemData("map_" + stack.getItemDamage(), data);
     }

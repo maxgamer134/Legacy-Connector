@@ -637,7 +637,8 @@ public final class ForgeApi1201 {
         // a handler of the HUD's events is wrapped (none comes while the HUD is hidden); the bus itself would call it always
         for (java.lang.reflect.Method m : listenerCandidates(listenerType, target instanceof Class<?>)) {
             if (m.getParameterCount() == 1 && m.getAnnotation(net.neoforged.bus.api.SubscribeEvent.class) != null
-                    && org.kylebeep.legacyconnector.core.client.HudShown.isHudEvent(m.getParameterTypes()[0])) {
+                    && (org.kylebeep.legacyconnector.core.client.HudShown.isHudEvent(m.getParameterTypes()[0])
+                    || org.kylebeep.legacyconnector.v1_13_2.migrate.UnpostedEvents1132.never(m.getDeclaringClass(), m.getParameterTypes()[0]))) {
                 registerEachMethod(bus, target);
                 onModBus(bus, target);
                 return;
@@ -776,6 +777,7 @@ public final class ForgeApi1201 {
             java.util.List<Class<? extends net.neoforged.bus.api.Event>> types = java.lang.reflect.Modifier.isAbstract(eventType.getModifiers())
                     ? concreteEvents(eventType) : java.util.List.of(eventType);
             for (Class<? extends net.neoforged.bus.api.Event> t : types) {
+                if (org.kylebeep.legacyconnector.v1_13_2.migrate.UnpostedEvents1132.never(m.getDeclaringClass(), t)) continue;
                 try {
                     java.util.function.Consumer callback = event -> {
                         try {

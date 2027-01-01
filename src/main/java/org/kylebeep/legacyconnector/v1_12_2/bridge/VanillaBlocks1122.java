@@ -103,7 +103,7 @@ public final class VanillaBlocks1122 {
                 var map = (Map<net.minecraft.world.level.block.Block, Block>) f.get(null);
                 Block old = map.get(modern);
                 // (water and lava read back as their still block, whichever of the two was made first)
-                if (old == null || old instanceof Vanilla1122.VanillaBlock
+                if (old == null || old instanceof Vanilla1122.StandIn
                         || b instanceof legacyconnector.v1_12_2.net.minecraft.block.BlockStaticLiquid && old instanceof legacyconnector.v1_12_2.net.minecraft.block.BlockDynamicLiquid) map.put(modern, b);
             }
         } catch (ReflectiveOperationException | RuntimeException e) {

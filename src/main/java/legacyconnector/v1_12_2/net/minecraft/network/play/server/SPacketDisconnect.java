@@ -30,9 +30,9 @@ public class SPacketDisconnect implements Packet<INetHandlerPlayClient> {
         buf.writeTextComponent(reason);
     }
 
-    /** Handled by the modern client as the modern packet. */
     @Override
     public void processPacket(INetHandlerPlayClient handler) {
+        handler.handleDisconnect(this);
     }
 
     @Override

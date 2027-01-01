@@ -149,7 +149,7 @@ public class LegacyEntityRenderer extends EntityRenderer<Entity> implements org.
                 // every entity with a posY shift (carts: mid-height, 0.65 for Traincraft's stock) yShift too low, wheels in the ground.
                 pose.translate(-x, -yFeet, -z);
                 long quadsBefore = RenderContext.quadCount(), drawsBefore = RenderContext.drawCount();
-                float legacyYaw = Mth.lerp(partialTicks, entity.yRotO, entity.getYRot());
+                float legacyYaw = oldYaw(legacy, entity, partialTicks);
                 // a coremod hook may stand in for this call (RenderManager.renderEntityWithPosYaw's renderer call)
                 if (!org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesRender.ENTITY_RENDER.listed()
                         || !org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesRender.legacyEntity(renderer, legacy, x, y, z, legacyYaw, partialTicks)) {
@@ -201,6 +201,11 @@ public class LegacyEntityRenderer extends EntityRenderer<Entity> implements org.
         }
     }
 
+    /** The yaw a mod's renderer is given: the {@code rotationYaw} it reads of the entity itself (a boat's bow was at its side). */
+    static float oldYaw(legacyconnector.v1_7_10.net.minecraft.entity.Entity legacy, Entity entity, float partialTicks) {
+        return legacy.mcc$oldYaw(Mth.lerp(partialTicks, entity.yRotO, entity.getYRot()));
+    }
+
     @Override
     public boolean mcc$shadowAndFire(Entity entity, float partialTicks, PoseStack pose, MultiBufferSource buffers, int light) {
         var legacy = legacy(entity);
@@ -218,7 +223,7 @@ public class LegacyEntityRenderer extends EntityRenderer<Entity> implements org.
         pose.pushPose();
         try {
             pose.translate(-x, -yFeet, -z); // the feet: see render
-            return Render.mcc$shadowAndFire(renderer, legacy, x, yFeet + legacy.mcc$yShift(), z, Mth.lerp(partialTicks, entity.yRotO, entity.getYRot()), partialTicks);
+            return Render.mcc$shadowAndFire(renderer, legacy, x, yFeet + legacy.mcc$yShift(), z, oldYaw(legacy, entity, partialTicks), partialTicks);
         } catch (RuntimeException | LinkageError e) {
             if (TOTAL.merge(renderer.getClass(), 1, Integer::sum) == 1) {
                 LoggerFactory.getLogger("LegacyConnector/Render").error("Legacy entity renderer {} failed at the shadow and flames (logged once)", renderer.getClass().getName(), e);

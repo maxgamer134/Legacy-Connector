@@ -127,6 +127,7 @@ public class FluidTank implements IFluidTank, IFluidHandler {
         if (fluid == null) {
             fluid = new FluidStack(resource, Math.min(capacity, resource.amount));
             onContentsChanged();
+            mcc$filled(fluid.amount);
             return fluid.amount;
         }
         if (!fluid.isFluidEqual(resource)) return 0;
@@ -139,6 +140,7 @@ public class FluidTank implements IFluidTank, IFluidHandler {
             fluid.amount = capacity;
         }
         onContentsChanged();
+        mcc$filled(filled);
         return filled;
     }
 
@@ -168,10 +170,15 @@ public class FluidTank implements IFluidTank, IFluidHandler {
             fluid.amount -= drained;
             if (fluid.amount <= 0) fluid = null;
             onContentsChanged();
+            if (tile != null) FluidEvent.fireEvent(new FluidEvent.FluidDrainingEvent(fluid, tile.getWorld(), tile.getPos(), this, drained));
         }
         return stack;
     }
 
     protected void onContentsChanged() {
+    }
+
+    private void mcc$filled(int amount) {
+        if (tile != null) FluidEvent.fireEvent(new FluidEvent.FluidFillingEvent(fluid, tile.getWorld(), tile.getPos(), this, amount));
     }
 }

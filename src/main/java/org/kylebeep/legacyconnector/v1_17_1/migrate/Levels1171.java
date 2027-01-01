@@ -20,6 +20,13 @@ public final class Levels1171 {
         return source.getNoiseBiome(x, y, z).value();
     }
 
+    /** {@code LevelReader.super.getNoiseBiome(x, y, z)} of a mod's own level: the chunk's biome, else the generator's. */
+    public static Biome noiseBiomeByDefault(LevelReader self, int x, int y, int z) {
+        var chunk = self.getChunk(net.minecraft.core.QuartPos.toSection(x), net.minecraft.core.QuartPos.toSection(z),
+                net.minecraft.world.level.chunk.status.ChunkStatus.BIOMES, false);
+        return (chunk != null ? chunk.getNoiseBiome(x, y, z) : self.getUncachedNoiseBiome(x, y, z)).value();
+    }
+
     /** {@code level.getUncachedNoiseBiome(x, y, z)}: the generator's biome, not the chunk's. */
     public static Biome getUncachedNoiseBiome(LevelReader level, int x, int y, int z) {
         return level.getUncachedNoiseBiome(x, y, z).value();

@@ -231,8 +231,10 @@ public final class RenderEvents1710 {
         lift = 0.0;
         if (local == null || !(EntityBridge.wrap(local) instanceof legacyconnector.v1_7_10.net.minecraft.client.entity.EntityPlayerSP sp)) return;
         double applied = sp.mcc$appliedEyeChange();
-        lift = applied + LegacyRendererOverrides.cameraRaise(local);
-        double eye = camera.getEntity() == local && !camera.isDetached()
+        boolean ownEye = camera.getEntity() == local && !camera.isDetached();
+        double held = ownEye ? LegacyRendererOverrides.heldEyeChange(camera, local, partial) : applied;
+        lift = held + LegacyRendererOverrides.cameraRaise(local, held);
+        double eye = ownEye
                 ? camera.getPosition().y - net.minecraft.util.Mth.lerp(partial, local.yOld, local.getY()) - lift
                 : local.getEyeHeight() - applied;
         if (eye > 0.05 && eye < 4.0) sp.mcc$pinEye(eye);

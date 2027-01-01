@@ -26,9 +26,9 @@ public class SPacketCloseWindow implements Packet<INetHandlerPlayClient> {
         buf.writeByte(windowId);
     }
 
-    /** Handled by the modern client as the modern packet. */
     @Override
     public void processPacket(INetHandlerPlayClient handler) {
+        handler.handleCloseWindow(this);
     }
 
     @Override

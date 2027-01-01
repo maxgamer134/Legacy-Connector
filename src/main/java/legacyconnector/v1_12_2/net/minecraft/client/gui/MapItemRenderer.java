@@ -107,9 +107,9 @@ public class MapItemRenderer {
     private static synchronized Detached detached(MapData legacy, boolean create) {
         Detached d = DETACHED.get(legacy);
         if (d == null && create) {
-            var dim = legacy.dimension == -1 ? net.minecraft.world.level.Level.NETHER
-                    : legacy.dimension == 1 ? net.minecraft.world.level.Level.END : net.minecraft.world.level.Level.OVERWORLD;
-            var data = net.minecraft.world.level.saveddata.maps.MapItemSavedData.createForClient(legacy.scale, false, dim);
+            var dim = MapData.mcc$get$dimension(legacy) == -1 ? net.minecraft.world.level.Level.NETHER
+                    : MapData.mcc$get$dimension(legacy) == 1 ? net.minecraft.world.level.Level.END : net.minecraft.world.level.Level.OVERWORLD;
+            var data = net.minecraft.world.level.saveddata.maps.MapItemSavedData.createForClient(MapData.mcc$get$scale(legacy), false, dim);
             d = new Detached(new net.minecraft.world.level.saveddata.maps.MapId(nextPrivateId--), data);
             DETACHED.put(legacy, d);
         }

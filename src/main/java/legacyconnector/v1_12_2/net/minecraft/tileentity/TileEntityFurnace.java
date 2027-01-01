@@ -235,7 +235,10 @@ public class TileEntityFurnace extends TileEntityLockable implements ITickable, 
             } else if (!isBurning() && cookTime > 0) {
                 cookTime = legacyconnector.v1_12_2.net.minecraft.util.math.MathHelper.clamp(cookTime - 2, 0, totalCookTime);
             }
-            if (wasBurning != isBurning()) dirty = true;
+            if (wasBurning != isBurning()) {
+                dirty = true;
+                legacyconnector.v1_12_2.net.minecraft.block.BlockFurnace.setState(isBurning(), world, pos);
+            }
         }
         if (dirty) markDirty();
     }

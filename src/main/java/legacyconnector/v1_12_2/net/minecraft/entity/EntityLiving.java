@@ -704,6 +704,11 @@ public abstract class EntityLiving extends EntityLivingBase {
         if (m instanceof org.kylebeep.legacyconnector.v1_12_2.entity.LivingHost1122 h && h.mcc$legacy() == this && player.mcc$entity instanceof net.minecraft.world.entity.player.Player p) {
             return h.mcc$superMobInteract(p, mcc$hand(hand)).consumesAction();
         }
+        // a creature of the game: the mod calls it itself (feeding a wolf bones from a machine), so the game's own answer; not while the game's click is asked about
+        if (m instanceof org.kylebeep.legacyconnector.mixin.MobInteractInvoker1122 own && !mcc$hosted() && player != null
+                && player.mcc$entity instanceof net.minecraft.world.entity.player.Player p && !org.kylebeep.legacyconnector.v1_12_2.entity.MixedViews1122.forwarding()) {
+            return own.legacyconnector$mobInteract(p, mcc$hand(hand)).consumesAction();
+        }
         return false;
     }
 

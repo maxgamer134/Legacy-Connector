@@ -638,7 +638,12 @@ public final class Vanilla1122 {
         Block existing = BLOCK_REVERSE.get(modern); // the registered one, once there is one
         if (existing != null || (existing = STAND_IN_BLOCKS.get(modern)) != null) return existing;
         ResourceLocation id = BuiltInRegistries.BLOCK.getKey(modern);
-        Block b = new VanillaBlock(standInMaterial(modern));
+        Block b = switch (org.kylebeep.legacyconnector.core.LaterBlocks.kind(modern)) {
+            case PLANT -> new LaterPlant1122(modern);
+            case SHEARED_PLANT -> new LaterPlant1122.Sheared(modern);
+            case LEAVES -> new LaterLeaves(standInMaterial(modern));
+            case OTHER -> new VanillaBlock(standInMaterial(modern));
+        };
         b.setRegistryName(id.getNamespace(), id.getPath());
         VanillaBlocks1122.bind(b, modern);
         STAND_IN_BLOCKS.put(modern, b);
@@ -1416,8 +1421,30 @@ public final class Vanilla1122 {
         return ITEM_REVERSE.get(modern);
     }
 
+    /** A block that stands for one of the game and has no class of 1.12.2's own. */
+    public interface StandIn {}
+
+    /** Leaves 1.12.2 never had (cherry, mangrove, a modern mod's): shears and mowers take them as they took the old ones. */
+    private static final class LaterLeaves extends VanillaBlock implements legacyconnector.v1_12_2.net.minecraftforge.common.IShearable {
+        LaterLeaves(Material material) {
+            super(material);
+        }
+
+        @Override
+        public boolean isShearable(legacyconnector.v1_12_2.net.minecraft.item.ItemStack item, legacyconnector.v1_12_2.net.minecraft.world.IBlockAccess world,
+                legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos pos) {
+            return true;
+        }
+
+        @Override
+        public java.util.List<legacyconnector.v1_12_2.net.minecraft.item.ItemStack> onSheared(legacyconnector.v1_12_2.net.minecraft.item.ItemStack item,
+                legacyconnector.v1_12_2.net.minecraft.world.IBlockAccess world, legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos pos, int fortune) {
+            return java.util.List.of(new legacyconnector.v1_12_2.net.minecraft.item.ItemStack(this));
+        }
+    }
+
     /** A vanilla block as a legacy object. */
-    public static final class VanillaBlock extends Block {
+    public static sealed class VanillaBlock extends Block implements StandIn permits LaterLeaves {
         /**
          * The block's 1.12 metadata (facing, open, colour, age...), kept as is: this stand-in has none of the vanilla class's properties, so
          * without it getStateFromMeta answered the default state and a generator's open trapdoor, wall torch or east-facing ladder came out

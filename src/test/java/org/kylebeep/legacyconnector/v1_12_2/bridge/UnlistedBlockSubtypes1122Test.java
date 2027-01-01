@@ -68,4 +68,19 @@ class UnlistedBlockSubtypes1122Test {
     void anItemThatIsNoBlockHasNone() {
         assertEquals(List.of(), ItemBridge1122.unlistedBlockMetas(new legacyconnector.v1_12_2.net.minecraft.item.Item()));
     }
+
+    /** A mod may list its stacks in any order, also another one on each start (a hash map of enum constants): the order of the items stays the same. */
+    @Test
+    void theOrderOfTheModsListDoesNotMatter() {
+        for (int[] order : new int[][] {{3, 0, 2, 1}, {1, 2, 3, 0}, {0, 1, 2, 3}}) {
+            ItemBlock item = new ItemBlock(new MachineBlock()) {
+                @Override public void getSubItems(legacyconnector.v1_12_2.net.minecraft.creativetab.CreativeTabs tab,
+                        legacyconnector.v1_12_2.net.minecraft.util.NonNullList<legacyconnector.v1_12_2.net.minecraft.item.ItemStack> items) {
+                    for (int meta : order) items.add(new legacyconnector.v1_12_2.net.minecraft.item.ItemStack(this, 1, meta));
+                }
+            };
+            item.setHasSubtypes(true);
+            assertEquals(List.of(0, 1, 2, 3), ItemBridge1122.metas(item));
+        }
+    }
 }

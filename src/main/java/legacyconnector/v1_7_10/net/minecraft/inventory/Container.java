@@ -11,9 +11,8 @@ import legacyconnector.v1_7_10.net.minecraft.item.ItemStack;
 import legacyconnector.v1_7_10.net.minecraft.util.MathHelper;
 
 /**
- * 1.7.10 container. Hosted by a modern {@code LegacyMenu}, which performs clicking and syncing with modern code
- * and calls back here for {@link #transferStackInSlot}, {@link #canInteractWith}, {@link #onContainerClosed} and
- * {@link #detectAndSendChanges} (progress bars). {@link #mergeItemStack} is the verbatim 1.7.10 algorithm.
+ * 1.7.10 container. Hosted by a modern {@code LegacyMenu}, which syncs with modern code and calls back here for the clicks
+ * ({@link #slotClick}), {@link #canInteractWith}, {@link #onContainerClosed} and {@link #detectAndSendChanges} (progress bars). {@link #mergeItemStack} is the verbatim 1.7.10 algorithm.
  */
 public abstract class Container {
     public List inventoryItemStacks = new ArrayList();
@@ -86,14 +85,42 @@ public abstract class Container {
 
     /**
      * A click in the container (mode: 0 pickup, 1 quick move, 2 swap, 3 clone, 4 throw, 5 quick craft, 6 pickup all).
-     * The behaviour is the modern menu's; containers that override this (ghost slots, filters, sort buttons) are called by the
-     * hosting menu for every click and reach it through {@code super.slotClick}. One that no window shows (a mod's machine clicks in a container of
-     * its own) does what 1.7.10 did.
+     * What 1.7.10 did, asking the slots as often and in the order it did, in a window as in a container no window shows (a mod's machine clicks in one of its
+     * own). The hosting menu answers the few clicks that stay the modern game's (see {@code LegacyMenu.mcc$modernClick}).
      */
     public ItemStack slotClick(int slotId, int mouseButton, int mode, EntityPlayer player) {
-        if (mcc$menu instanceof org.kylebeep.legacyconnector.v1_7_10.gui.LegacyMenu menu) menu.mcc$modernClick(slotId, mouseButton, mode, player);
-        else return mcc$click(slotId, mouseButton, mode, player);
-        return null;
+        if (!(mcc$menu instanceof org.kylebeep.legacyconnector.v1_7_10.gui.LegacyMenu menu)) {
+            // a window's click was put to the coremods' hooks by its menu
+            if (player.mcc$player() != null
+                    && org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesWorld.slotClickCanceled(this, slotId, mouseButton, mode, player.mcc$player())) return null;
+            return mcc$click(slotId, mouseButton, mode, player);
+        }
+        if (menu.mcc$runsOldClicks()) return menu.mcc$modernClick(slotId, mouseButton, mode, player) ? null : mcc$click(slotId, mouseButton, mode, player);
+        // the modern game does the click; the answer is the old one
+        boolean left = (mouseButton == 0 || mouseButton == 1) && slotId >= 0 && slotId < inventorySlots.size();
+        if (left && mode == 1) {
+            ItemStack outer = mcc$told;
+            mcc$told = null;
+            try {
+                menu.mcc$modernClick(slotId, mouseButton, mode, player);
+                return mcc$told;
+            } finally {
+                mcc$told = outer;
+            }
+        }
+        boolean answers = left && mode == 0;
+        ItemStack before = answers ? ((Slot) inventorySlots.get(slotId)).getStack() : null;
+        if (before != null) before = before.copy();
+        menu.mcc$modernClick(slotId, mouseButton, mode, player);
+        return before;
+    }
+
+    /** What the running shift-click answers: the stack its first {@link #transferStackInSlot} answered (the answers of the repeats were dropped). */
+    private ItemStack mcc$told;
+
+    /** The menu asked {@link #transferStackInSlot} for a shift-click and got {@code answer}. */
+    public final void mcc$transferred(ItemStack answer) {
+        if (mcc$told == null && answer != null) mcc$told = answer.copy();
     }
 
     private static boolean mcc$mayTake(Slot slot, EntityPlayer player) {
@@ -102,10 +129,8 @@ public abstract class Container {
         return hooks != null ? hooks : slot.canTakeStack(player);
     }
 
-    /** 1.7.10's slotClick, for a container without a menu. */
+    /** 1.7.10's slotClick. */
     private ItemStack mcc$click(int slotId, int button, int mode, EntityPlayer player) {
-        if (player.mcc$player() != null
-                && org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesWorld.slotClickCanceled(this, slotId, button, mode, player.mcc$player())) return null;
         InventoryPlayer inv = player.inventory;
         if (mode == 5) {
             mcc$drag(slotId, button, inv);
@@ -184,7 +209,8 @@ public abstract class Container {
                     ItemStack put = rest.copy();
                     int there = slot.getHasStack() ? slot.getStack().mcc$count() : 0;
                     func_94525_a(dragSlots, dragMode, put, there);
-                    put.mcc$setCount(Math.min(put.mcc$count(), Math.min(put.getMaxStackSize(), slot.getSlotStackLimit())));
+                    if (put.mcc$count() > put.getMaxStackSize()) put.mcc$setCount(put.getMaxStackSize());
+                    if (put.mcc$count() > slot.getSlotStackLimit()) put.mcc$setCount(slot.getSlotStackLimit());
                     left -= put.mcc$count() - there;
                     slot.putStack(put);
                 }
@@ -197,12 +223,34 @@ public abstract class Container {
 
     private ItemStack mcc$quickMove(Slot slot, int slotId, int button, EntityPlayer player) {
         if (!mcc$mayTake(slot, player)) return null;
+        List<ItemStack> before = new ArrayList<>();
+        for (Object o : inventorySlots) {
+            ItemStack stack = ((Slot) o).getStack();
+            before.add(stack == null ? null : stack.copy());
+        }
         ItemStack moved = transferStackInSlot(player, slotId);
         if (moved == null) return null;
         var item = moved.getItem();
         ItemStack out = moved.copy();
-        if (slot.getStack() != null && slot.getStack().getItem() == item) retrySlotClick(slotId, button, true, player);
+        if (slot.getStack() != null && slot.getStack().getItem() == item) {
+            boolean outer = mcc$lastRound;
+            mcc$lastRound = !mcc$changedSince(before);
+            try {
+                retrySlotClick(slotId, button, true, player);
+            } finally {
+                mcc$lastRound = outer;
+            }
+        }
         return out;
+    }
+
+    /** The round of a shift-click that just ended changed no slot: {@link #retrySlotClick} ends it, where 1.7.10 went on asking and never came back. */
+    private boolean mcc$lastRound;
+
+    private boolean mcc$changedSince(List<ItemStack> before) {
+        if (inventorySlots.size() != before.size()) return true;
+        for (int i = 0; i < before.size(); i++) if (!ItemStack.areItemStacksEqual(before.get(i), ((Slot) inventorySlots.get(i)).getStack())) return true;
+        return false;
     }
 
     private ItemStack mcc$pickup(Slot slot, int button, EntityPlayer player) {
@@ -212,7 +260,8 @@ public abstract class Container {
         ItemStack out = there == null ? null : there.copy();
         if (there == null) {
             if (held != null && slot.isItemValid(held)) {
-                int count = Math.min(button == 0 ? held.mcc$count() : 1, slot.getSlotStackLimit());
+                int count = button == 0 ? held.mcc$count() : 1;
+                if (count > slot.getSlotStackLimit()) count = slot.getSlotStackLimit();
                 if (held.mcc$count() >= count) slot.putStack(held.splitStack(count));
                 if (held.mcc$count() == 0) inv.setItemStack(null);
             }
@@ -224,7 +273,8 @@ public abstract class Container {
                 slot.onPickupFromSlot(player, inv.getItemStack());
             } else if (slot.isItemValid(held)) {
                 if (there.getItem() == held.getItem() && there.getItemDamage() == held.getItemDamage() && ItemStack.areItemStackTagsEqual(there, held)) {
-                    int count = Math.min(button == 0 ? held.mcc$count() : 1, slot.getSlotStackLimit() - there.mcc$count());
+                    int count = button == 0 ? held.mcc$count() : 1;
+                    if (count > slot.getSlotStackLimit() - there.mcc$count()) count = slot.getSlotStackLimit() - there.mcc$count();
                     count = Math.min(count, held.getMaxStackSize() - there.mcc$count());
                     held.splitStack(count);
                     if (held.mcc$count() == 0) inv.setItemStack(null);
@@ -258,9 +308,12 @@ public abstract class Container {
             ItemStack there = slot.getStack();
             int count = there.mcc$count();
             inv.setInventorySlotContents(hotbar, there.copy());
-            if (!direct) inv.addItemStackToInventory(other);
+            // 1.7.10 asked the slot a second time here, for "nothing" too
+            boolean swaps = slot.inventory == inv && slot.isItemValid(other) || other == null;
+            if (!swaps && empty < 0) return;
+            if (!swaps) inv.addItemStackToInventory(other);
             slot.decrStackSize(count);
-            slot.putStack(direct ? other : null);
+            slot.putStack(swaps ? other : null);
             slot.onPickupFromSlot(player, there);
         } else if (!slot.getHasStack() && other != null && slot.isItemValid(other)) {
             inv.setInventorySlotContents(hotbar, null);
@@ -288,6 +341,7 @@ public abstract class Container {
     }
 
     public void retrySlotClick(int slotId, int mouseButton, boolean mode, EntityPlayer player) {
+        if (mcc$lastRound) return;
         slotClick(slotId, mouseButton, 1, player);
     }
 
@@ -307,7 +361,7 @@ public abstract class Container {
         return ok;
     }
 
-    // Drag helpers legacy containers call or override (the drag itself is handled by modern code).
+    // Drag helpers legacy containers call or override.
     public static int extractDragMode(int mask) {
         return mask >> 2 & 3;
     }

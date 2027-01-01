@@ -173,11 +173,18 @@ public final class GuiEvents1182 {
         }
     }
 
+    /** Up to 1.18.2 the chat was posted 48 pixels above the bottom edge; now it is 40, and the chat's own lines are drawn for that. */
+    private static final int CHAT_HIGHER = 8;
+
     private static void onChat(CustomizeGuiOverlayEvent.Chat e) {
-        var chat = new RenderGameOverlay1182.Chat(e.getGuiGraphics().pose(), partial(e.getPartialTick()), e.getWindow(), e.getPosX(), e.getPosY());
-        NeoForge.EVENT_BUS.post(chat);
+        chatPlace(e, NeoForge.EVENT_BUS::post);
+    }
+
+    static void chatPlace(CustomizeGuiOverlayEvent.Chat e, java.util.function.Consumer<RenderGameOverlay1182.Chat> post) {
+        var chat = new RenderGameOverlay1182.Chat(e.getGuiGraphics().pose(), partial(e.getPartialTick()), e.getWindow(), e.getPosX(), e.getPosY() - CHAT_HIGHER);
+        post.accept(chat);
         e.setPosX(chat.getPosX());
-        e.setPosY(chat.getPosY());
+        e.setPosY(chat.getPosY() + CHAT_HIGHER);
     }
 
     private static void onBoss(CustomizeGuiOverlayEvent.BossEventProgress e) {

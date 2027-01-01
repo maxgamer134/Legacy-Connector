@@ -216,15 +216,16 @@ public class MinecraftForge {
     }
 
     public static void removeBlockEffectiveness(Block block, int metadata, String toolClass) {
-        legacyconnector.v1_7_10.net.minecraftforge.common.MinecraftForge.removeBlockEffectiveness(block, toolClass);
+        if (block != null && toolClass != null) block.mcc$notEffective(toolClass, metadata);
     }
 
     public static void removeBlockEffectiveness(Block block, String toolClass) {
-        legacyconnector.v1_7_10.net.minecraftforge.common.MinecraftForge.removeBlockEffectiveness(block, toolClass);
+        for (int metadata = 0; metadata < 16; metadata++) removeBlockEffectiveness(block, metadata, toolClass);
     }
 
     public static int getBlockHarvestLevel(Block block, int metadata, String toolClass) {
-        return block.getHarvestLevel(metadata);
+        Integer level = org.kylebeep.legacyconnector.v1_6_4.bridge.OldToolTables.FLAT.level(block, metadata, toolClass);
+        return level == null ? -1 : level;
     }
 
     public static void addGrassPlant(int blockId, int metadata, int weight) {

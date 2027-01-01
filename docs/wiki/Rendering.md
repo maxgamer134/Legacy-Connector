@@ -699,6 +699,8 @@ Not tested in a game client.
 1.20.2 split the GUI sheets into sprites, and other vanilla textures moved or went. Mods of older versions still name the old files. The generated
 pack puts them back from the pictures of the running game, so a resource pack's sprites show in them too; a file a mod ships itself is kept.
 
+- `core/client/ForgeOwnTextures`: Forge's own pictures and shader of 1.14.4 to 1.20.1 (`forge:textures/gui/icons.png`) answer with NeoForge's file of the same path; only files
+  that are the same in both are listed, and a `forge:` file of a mod or resource pack wins.
 - `core/client/LegacyGuiIcons`: `textures/gui/icons.png`. `v1_7_10/client/LegacyWidgets`, `LegacyToastSheet` and the creative tab sheets are composed
   the first time they are bound.
 - `core/client/LegacySplitSheets`: the other removed sheets (recipe button, checkbox, boss bars, server, world and resource pack lists, slider,

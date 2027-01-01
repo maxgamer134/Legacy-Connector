@@ -101,9 +101,9 @@ public final class Tags1171 {
     }
 
     // ---- Forge's tag constants (Tags.Items, Tags.Blocks, Tags.Fluids: IOptionalNamedTag in Forge 36 and 37)
-    /** Forge constants NeoForge has no field for: the tag they named (1.16/1.17 Forge ids; DIRT is the game's own tag since 1.17). */
+    /** Forge constants NeoForge has no field for: the tag they named (1.16/1.17 Forge ids). */
     private static final java.util.Map<String, String> FORGE_GONE = java.util.Map.of(
-            "DIRT", "minecraft:dirt",
+            "DIRT", "forge:dirt",
             "STAINED_GLASS", "forge:stained_glass",
             "STAINED_GLASS_PANES", "forge:stained_glass_panes",
             "STORAGE_BLOCKS_QUARTZ", "forge:storage_blocks/quartz",

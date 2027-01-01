@@ -41,9 +41,9 @@ public class SPacketEntityHeadLook implements Packet<INetHandlerPlayClient> {
         buf.writeByte(yaw);
     }
 
-    /** Handled by the modern client as the modern packet. */
     @Override
     public void processPacket(INetHandlerPlayClient handler) {
+        handler.handleEntityHeadLook(this);
     }
 
     @Override

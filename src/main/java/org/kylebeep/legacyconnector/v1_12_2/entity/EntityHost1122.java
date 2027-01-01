@@ -416,7 +416,9 @@ public class EntityHost1122 extends net.minecraft.world.entity.Entity implements
 
     @Override
     protected net.minecraft.world.phys.AABB makeBoundingBox() {
-        return legacy instanceof EntityLeashKnot ? EntityLeashKnot.mcc$box(getX(), getY(), getZ()).mcc$modern() : super.makeBoundingBox();
+        if (legacy instanceof EntityLeashKnot) return EntityLeashKnot.mcc$box(getX(), getY(), getZ()).mcc$modern();
+        var hung = legacy instanceof legacyconnector.v1_12_2.net.minecraft.entity.EntityHanging h ? h.mcc$hungAt(getX(), getY(), getZ()) : null;
+        return hung != null ? hung.mcc$modern() : super.makeBoundingBox();
     }
 
     /** Where the game's own knot holds a lead: that one stands 0.375 up in its block, this one in the middle. */

@@ -106,7 +106,7 @@ public class FMLClientHandler implements legacyconnector.v1_12_2.net.minecraftfo
     }
 
     public void refreshResources() {
-        org.kylebeep.legacyconnector.core.client.LegacyResourceRefresh.request();
+        org.kylebeep.legacyconnector.v1_12_2.client.Minecraft1122.refreshResources();
     }
 
     public legacyconnector.v1_12_2.net.minecraftforge.fml.relauncher.Side getSide() {
@@ -136,7 +136,18 @@ public class FMLClientHandler implements legacyconnector.v1_12_2.net.minecraftfo
 
     /** Reloads the resource packs; the modern game reloads everything (Forge's selective reload has no counterpart). */
     public void refreshResources(legacyconnector.v1_12_2.net.minecraftforge.client.resource.IResourceType... inclusion) {
-        refreshResources();
+        refreshResources(legacyconnector.v1_12_2.net.minecraftforge.client.resource.ReloadRequirements.include(inclusion));
+    }
+
+    /** The listeners are asked with this predicate when Forge's selective reload is on in its configuration; the reload itself is a whole one. */
+    public void refreshResources(java.util.function.Predicate<legacyconnector.v1_12_2.net.minecraftforge.client.resource.IResourceType> predicate) {
+        var state = legacyconnector.v1_12_2.net.minecraftforge.client.resource.SelectiveReloadStateHandler.INSTANCE;
+        state.beginReload(predicate);
+        try {
+            refreshResources();
+        } finally {
+            state.endReload();
+        }
     }
 
     public legacyconnector.v1_12_2.net.minecraft.network.NetworkManager getClientToServerNetworkManager() {

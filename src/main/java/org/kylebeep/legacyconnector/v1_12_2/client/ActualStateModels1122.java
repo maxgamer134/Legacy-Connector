@@ -120,6 +120,16 @@ final class ActualStateModels1122 {
         if (wrapped > 0) org.slf4j.LoggerFactory.getLogger("LegacyConnector/Models").info("1.12.2 actual-state models: {} block model(s) draw their neighbours' shape", wrapped);
     }
 
+    /** The models a block's model picks from by the state at the position, or null for one that is drawn as it is. */
+    static java.util.Collection<BakedModel> choices(BakedModel model) {
+        return model instanceof View view ? view.drawn() : null;
+    }
+
+    /** Whether some of {@link #choices} are built only when they are drawn. */
+    static boolean buildsLater(BakedModel model) {
+        return model instanceof View view && view.looks != null;
+    }
+
     /** A metadata state's model that draws the model of the block's actual state at the position. */
     static final class View extends BakedModelWrapper<BakedModel> {
         private final Block legacy;

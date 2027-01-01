@@ -20,6 +20,7 @@ import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
+import org.kylebeep.legacyconnector.core.recipe.GridPlace;
 
 /** A Beta mod's own {@code IRecipe} class at the game's crafting tables: the original's {@code matches} and {@code craft} decide. */
 public final class CustomRecipeB173 extends CustomRecipe {
@@ -62,17 +63,22 @@ public final class CustomRecipeB173 extends CustomRecipe {
         return index >= 0 && index < RECIPES.size() ? RECIPES.get(index) : null;
     }
 
-    /** The 3x3 grid Beta's recipes read, or null when a stack has no Beta counterpart. */
+    /** The grid Beta's recipes read, or null when it is larger than Beta's or a stack has no Beta counterpart. */
     static CraftingInventory grid(CraftingInput input) {
-        if (input.width() > 3 || input.height() > 3) return null;
-        var grid = new CraftingInventory(null, 3, 3);
+        int width = GridPlace.width(input), height = GridPlace.height(input), left = GridPlace.left(input), top = GridPlace.top(input);
+        if (width > 3 || height > 3) {
+            if (input.width() > 3 || input.height() > 3) return null;
+            width = height = 3; // a larger grid of today: the shape in the upper left
+            left = top = 0;
+        }
+        var grid = new CraftingInventory(null, width, height);
         for (int y = 0; y < input.height(); y++) {
             for (int x = 0; x < input.width(); x++) {
                 ItemStack modern = input.getItem(x, y);
                 if (modern.isEmpty()) continue;
                 var legacy = StacksB173.toLegacy(modern);
                 if (legacy == null) return null;
-                grid.stacks[x + y * 3] = legacy;
+                grid.stacks[left + x + (top + y) * width] = legacy;
             }
         }
         return grid;

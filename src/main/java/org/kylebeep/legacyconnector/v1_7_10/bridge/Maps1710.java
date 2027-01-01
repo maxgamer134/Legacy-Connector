@@ -51,7 +51,8 @@ public final class Maps1710 {
             throw new java.io.UncheckedIOException(e);
         }
         String name = "map_" + packet.getMapId();
-        MapData map = world.loadItemData(MapData.class, name) instanceof MapData known ? known : null;
+        // of the mods' own only: the game may have another map of that number
+        MapData map = World.mcc$get$mapStorage(world).loadData(MapData.class, name) instanceof MapData known ? known : null;
         if (map == null) world.setItemData(name, map = new MapData(name));
         map.updateMPMapData(packet.getData());
         return map;

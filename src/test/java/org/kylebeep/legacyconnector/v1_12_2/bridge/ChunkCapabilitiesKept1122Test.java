@@ -66,6 +66,44 @@ class ChunkCapabilitiesKept1122Test {
         return all;
     }
 
+    private static CompoundTag saved(int value) {
+        var attachments = new CompoundTag();
+        attachments.put("legacyconnector:forge_chunk_capabilities_1122", aura(value));
+        attachments.putInt("other:mod", 5);
+        var root = new CompoundTag();
+        root.put("neoforge:attachments", attachments);
+        root.put("Level", new CompoundTag());
+        return root;
+    }
+
+    /** {@code AnvilChunkLoader} kept a chunk's capabilities in {@code Level/ForgeCaps}, where a listener of the chunk's data events finds them. */
+    @Test
+    void theDataEventsShowThemWhereForgeHadThem() {
+        var root = saved(40);
+        ChunkCapabilities1122.during(root, () -> {
+            var caps = root.getCompound("Level").getCompound("ForgeCaps");
+            assertEquals(aura(40), caps);
+            caps.getCompound("legacytest:aura").putInt("value", 41);
+        });
+        assertEquals(saved(41), root, "what the listener changed is saved, and nothing else is there");
+        ChunkCapabilities1122.during(root, () -> root.getCompound("Level").remove("ForgeCaps"));
+        assertEquals(5, root.getCompound("neoforge:attachments").getInt("other:mod"));
+        assertEquals(1, root.getCompound("neoforge:attachments").size(), "taken out by the listener");
+    }
+
+    @Test
+    void nothingIsLostWhereTheyCannotBeShown() {
+        var root = saved(40);
+        root.remove("Level");
+        var before = root.copy();
+        ChunkCapabilities1122.during(root, () -> {});
+        assertEquals(before, root);
+        var none = new CompoundTag();
+        none.put("Level", new CompoundTag());
+        ChunkCapabilities1122.during(none, () -> assertEquals(new CompoundTag(), none.getCompound("Level")));
+        assertEquals(1, none.size());
+    }
+
     @Test
     void theOldDataStaysUntilItHoldsSomethingNew() {
         var attacher = new Attacher();

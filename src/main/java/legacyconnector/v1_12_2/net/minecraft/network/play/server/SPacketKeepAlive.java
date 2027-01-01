@@ -40,8 +40,8 @@ public class SPacketKeepAlive implements Packet<INetHandlerPlayClient> {
         return new net.minecraft.network.protocol.common.ClientboundKeepAlivePacket(id);
     }
 
-    /** Handled by the modern client as the modern packet. */
     @Override
     public void processPacket(INetHandlerPlayClient handler) {
+        handler.handleKeepAlive(this);
     }
 }

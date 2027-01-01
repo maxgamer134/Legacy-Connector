@@ -35,7 +35,7 @@ public final class CoremodClientSites {
         }
         if (CoremodSites.Client.FIRST_PERSON_ARM.listed() || CoremodSites.Client.FIRST_PERSON_ARM_DRAWS.listed() || CoremodSites.Client.FIRST_PERSON_ARM_END.listed()
                 || CoremodSites.Client.FIRST_PERSON_ARM_START.listed())
-            gameBus.addListener(net.neoforged.bus.api.EventPriority.LOW, CoremodClientSites::onRenderArm);
+            watchArm(gameBus);
         if (CoremodSites.Client.GAME_STARTED.listed()) {
             gameBus.addListener((ClientTickEvent.Post e) -> {
                 // 1.7.10's startGame, last thing: the first tick on which the mods' classes can be called
@@ -64,6 +64,15 @@ public final class CoremodClientSites {
         }
     }
 
+    private static boolean armWatched;
+
+    /** Has {@link #onRenderArm} run for the first-person arm, once. */
+    public static void watchArm(IEventBus gameBus) {
+        if (armWatched) return;
+        armWatched = true;
+        gameBus.addListener(net.neoforged.bus.api.EventPriority.LOW, CoremodClientSites::onRenderArm);
+    }
+
     /**
      * {@link CoremodSites.Client#BOW_FULL_DRAW} / {@link CoremodSites.Client#BOW_HALF_DRAW}: the bow's {@code pull} property (registered by vanilla, or
      * by a mod before) wrapped, through the registration a mod would use; for a player drawing the bow its value goes through
@@ -90,7 +99,8 @@ public final class CoremodClientSites {
         var player = e.getPlayer();
         if (drawingArm || e.isCanceled() || handFailures > 5 || player != net.minecraft.client.Minecraft.getInstance().player || e.getArm() != player.getMainArm()
                 || !(CoremodSites.Client.FIRST_PERSON_ARM.active() || CoremodSites.Client.FIRST_PERSON_ARM_DRAWS.active() || CoremodSites.Client.FIRST_PERSON_ARM_END.active()
-                        || CoremodSites.Client.FIRST_PERSON_ARM_START.active() || org.kylebeep.legacyconnector.v1_6_4.bridge.RenderPlayerHooks.active()))
+                        || CoremodSites.Client.FIRST_PERSON_ARM_START.active() || org.kylebeep.legacyconnector.v1_6_4.bridge.RenderPlayerHooks.active()
+                        || PlayerExtras.any()))
             return;
         if (!(EntityBridge.wrap(player) instanceof legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayer legacy)) return;
         var renderer = legacyconnector.v1_7_10.net.minecraft.client.renderer.entity.RenderManager.instance.mcc$playerRenderer();
@@ -115,7 +125,8 @@ public final class CoremodClientSites {
             boolean legacyArm = draws && renderer != null && e.getArm() == net.minecraft.world.entity.HumanoidArm.RIGHT
                     && (legacyconnector.v1_7_10.net.minecraft.client.renderer.entity.RenderPlayer.mcc$partsReplaced(renderer.modelBipedMain)
                             || org.kylebeep.legacyconnector.v1_6_4.bridge.RenderPlayerHooks.takesHand(renderer));
-            if (!CoremodSites.Client.FIRST_PERSON_ARM_END.active() && !legacyArm) {
+            boolean extras = draws && PlayerExtras.any() && e.getArm() == net.minecraft.world.entity.HumanoidArm.RIGHT;
+            if (!CoremodSites.Client.FIRST_PERSON_ARM_END.active() && !legacyArm && !extras) {
                 if (!draws) e.setCanceled(true);
                 return;
             }
@@ -146,6 +157,7 @@ public final class CoremodClientSites {
                 followArm(e.getPoseStack(), RenderContext.pose());
             }
             if (CoremodSites.Client.FIRST_PERSON_ARM_END.active()) CoremodSites.Client.FIRST_PERSON_ARM_END.fire(renderer, legacy);
+            if (extras) PlayerExtras.firstPersonArm(renderer, legacy);
         } catch (RuntimeException | LinkageError ex) {
             if (handFailures++ < 3) org.slf4j.LoggerFactory.getLogger("LegacyConnector/Coremods").warn("A coremod hook failed (first person arm)", ex);
         } finally {

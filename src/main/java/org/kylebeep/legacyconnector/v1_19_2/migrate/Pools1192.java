@@ -207,6 +207,25 @@ public final class Pools1192 {
         return Holder.direct(pool);
     }
 
+    /** The largest weight 1.21.1 reads in a pool's file (since 1.17; the smallest is 1). */
+    private static final int MAX_WEIGHT = 150;
+
+    /**
+     * The pool as its file can hold it. A pool made in code could give an element any weight: it stands in the pool's list as often as that. One of more than
+     * 150 is written as several entries of the same element, which make the same list; one of less than 1 was never in it.
+     */
+    static StructureTemplatePool writable(StructureTemplatePool pool) {
+        List<Pair<StructurePoolElement, Integer>> raw = rawTemplates(pool);
+        boolean fits = true;
+        for (Pair<StructurePoolElement, Integer> e : raw) fits &= e.getSecond() >= 1 && e.getSecond() <= MAX_WEIGHT;
+        if (fits) return pool;
+        List<Pair<StructurePoolElement, Integer>> out = new java.util.ArrayList<>();
+        for (Pair<StructurePoolElement, Integer> e : raw) {
+            for (int left = e.getSecond(); left > 0; left -= MAX_WEIGHT) out.add(Pair.of(e.getFirst(), Math.min(left, MAX_WEIGHT)));
+        }
+        return new StructureTemplatePool(pool.getFallback(), out);
+    }
+
     @SuppressWarnings("unchecked")
     static List<Pair<StructurePoolElement, Integer>> rawTemplates(StructureTemplatePool pool) {
         try {

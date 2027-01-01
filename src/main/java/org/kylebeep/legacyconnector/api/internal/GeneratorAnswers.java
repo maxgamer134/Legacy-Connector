@@ -156,10 +156,14 @@ public final class GeneratorAnswers {
 
         abstract boolean modern(int x, int y, int z, BlockState state);
 
+        /** Air or leaves, by the old rule. */
+        abstract boolean leavesFit(int x, int y, int z);
+
         @Override
         public final boolean put(int x, int y, int z, BlockState state) {
             open();
-            return !oresOnly() && write(() -> modern(x, y, z, state));
+            return !oresOnly() && (kind != Kind.BIG_OAK || !(state.getBlock() instanceof net.minecraft.world.level.block.LeavesBlock) || leavesFit(x, y, z))
+                    && write(() -> modern(x, y, z, state));
         }
     }
 
@@ -191,7 +195,38 @@ public final class GeneratorAnswers {
         });
     }
 
+    /** What a 1.7.10 tree lets its wood replace. */
+    @FunctionalInterface
+    public interface Wood1710 {
+        boolean takes(int x, int y, int z);
+    }
+
+    /** How a 1.7.10 tree sets a block. */
+    @FunctionalInterface
+    public interface Write1710 {
+        void set(int x, int y, int z, legacyconnector.v1_7_10.net.minecraft.block.Block block, int meta);
+    }
+
+    /** Whether an addon answers. A tree asks before it looks at the ground. */
+    public static boolean answered() {
+        return answer != null;
+    }
+
+    /** Asked by a 1.7.10 big oak that stands on ground for trees. */
+    @Nullable
+    public static Boolean oak1710(Object generator, legacyconnector.v1_7_10.net.minecraft.world.World world, Random random, int x, int y, int z, Wood1710 wood, Write1710 write) {
+        Answer by = answer;
+        if (by == null) return null;
+        var log = legacyconnector.v1_7_10.net.minecraft.init.Blocks.log;
+        var land = new Call1710(Kind.BIG_OAK, world, random, log, 0, BlockBridge.toModern(log, 0), null, 0);
+        land.wood = wood;
+        land.write = write;
+        return run(by, generator, land, random, x, y, z);
+    }
+
     private static final class Call1710 extends Call {
+        private Wood1710 wood;
+        private Write1710 write;
         private final legacyconnector.v1_7_10.net.minecraft.world.World world;
         private final legacyconnector.v1_7_10.net.minecraft.block.Block own, target;
         private final int meta;
@@ -263,25 +298,42 @@ public final class GeneratorAnswers {
                 if (notes != null) notes.add(BlockPos.asLong(x, y, z));
                 return leaves == legacyconnector.v1_7_10.net.minecraft.world.World.MCC_WRITES && replaces(x, y, z);
             }
-            return world.isAirBlock(x, y, z) && (kind != Kind.FLOWERS || y < 255 || !legacyconnector.v1_7_10.net.minecraft.world.World.mcc$get$provider(world).hasNoSky)
+            if (kind == Kind.BIG_OAK) return wood.takes(x, y, z);
+            if (!world.isAirBlock(x, y, z)) return false;
+            if (kind == Kind.PUMPKINS) return world.getBlock(x, y - 1, z) == legacyconnector.v1_7_10.net.minecraft.init.Blocks.grass && own.canPlaceBlockAt(world, x, y, z);
+            if (kind == Kind.DOUBLE_PLANTS) {
+                return (y < 254 || !legacyconnector.v1_7_10.net.minecraft.world.World.mcc$get$provider(world).hasNoSky) && own.canPlaceBlockAt(world, x, y, z);
+            }
+            return (kind != Kind.FLOWERS || y < 255 || !legacyconnector.v1_7_10.net.minecraft.world.World.mcc$get$provider(world).hasNoSky)
                     && own.canBlockStay(world, x, y, z);
         }
 
         @Override
         boolean own(int x, int y, int z) {
-            if (kind != Kind.SPRING) return world.setBlock(x, y, z, own, meta, 2);
+            if (kind == Kind.BIG_OAK) {
+                write.set(x, y, z, own, meta);
+                return true;
+            }
+            if (kind != Kind.SPRING) return world.setBlock(x, y, z, own, meta, 2) | (kind == Kind.DOUBLE_PLANTS && world.setBlock(x, y + 1, z, own, 8, 2));
             return legacyconnector.v1_7_10.net.minecraft.world.gen.feature.LegacyFeatures.mcc$spring(world, own, x, y, z, random);
         }
 
         @Override
         boolean modern(int x, int y, int z, BlockState state) {
             // the old block it reads as, then its own state where the old one has no word for it (the air of caves)
-            if (!world.setBlock(x, y, z, BlockBridge.rawLegacyBlock(state), BlockBridge.legacyMeta(state), 2)) return false;
+            if (write != null) write.set(x, y, z, BlockBridge.rawLegacyBlock(state), BlockBridge.legacyMeta(state));
+            else if (!world.setBlock(x, y, z, BlockBridge.rawLegacyBlock(state), BlockBridge.legacyMeta(state), 2)) return false;
             LevelAccessor level = world.mcc$access();
             if (level == null || world.mcc$standing(x, y, z) == state) return true;
             if (level instanceof WorldGenRegion) world.mcc$restate(x, y, z, state);
             else level.setBlock(new BlockPos(x, y, z), state, 2);
             return true;
+        }
+
+        @Override
+        boolean leavesFit(int x, int y, int z) {
+            var there = world.getBlock(x, y, z);
+            return there == null || there.isAir(world, x, y, z) || there.isLeaves(world, x, y, z);
         }
     }
 
@@ -312,7 +364,27 @@ public final class GeneratorAnswers {
         return OreSpread.vein(x, y, z, () -> run(by, generator, land, random, x, y, z));
     }
 
+    /** How a 1.12.2 tree sets a block of today's game. */
+    @FunctionalInterface
+    public interface Write1122 {
+        boolean set(legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos pos, BlockState state);
+    }
+
+    /** Asked by a 1.12.2 big oak that stands on ground for trees. */
+    @Nullable
+    public static Boolean oak1122(Object generator, legacyconnector.v1_12_2.net.minecraft.world.World world, Random random,
+            legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos pos, Rule1122 wood, Rule1122 leaves, Write1122 write) {
+        Answer by = answer;
+        if (by == null) return null;
+        var land = new Call1122(Kind.BIG_OAK, world, null, net.minecraft.world.level.block.Blocks.OAK_LOG.defaultBlockState(), 0, wood);
+        land.leaves = leaves;
+        land.write = write;
+        return run(by, generator, land, random, pos.getX(), pos.getY(), pos.getZ());
+    }
+
     private static final class Call1122 extends Call {
+        private Rule1122 leaves;
+        private Write1122 write;
         private final legacyconnector.v1_12_2.net.minecraft.world.World world;
         private final legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState own;
         private final Rule1122 rule;
@@ -358,6 +430,11 @@ public final class GeneratorAnswers {
         @Override
         boolean own(int x, int y, int z) {
             var at = pos(x, y, z);
+            if (write != null) return write.set(at, block);
+            if (kind == Kind.DOUBLE_PLANTS) {
+                var upper = block.setValue(net.minecraft.world.level.block.DoublePlantBlock.HALF, net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER);
+                return world.mcc$setModernState(at, block, 2) | world.mcc$setModernState(at.up(), upper, 2);
+            }
             if (!(own == null ? world.mcc$setModernState(at, block, 2) : world.setBlockState(at, own, 2))) return false;
             LevelAccessor level = world.mcc$access();
             if (kind != Kind.SPRING || level == null || RegionChunks.outOfReach(level, x, z)) return true;
@@ -370,7 +447,12 @@ public final class GeneratorAnswers {
 
         @Override
         boolean modern(int x, int y, int z, BlockState state) {
-            return world.mcc$setModernState(pos(x, y, z), state, 2);
+            return write != null ? write.set(pos(x, y, z), state) : world.mcc$setModernState(pos(x, y, z), state, 2);
+        }
+
+        @Override
+        boolean leavesFit(int x, int y, int z) {
+            return leaves.takes(pos(x, y, z));
         }
     }
 }

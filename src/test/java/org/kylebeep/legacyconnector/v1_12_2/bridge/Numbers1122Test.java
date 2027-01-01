@@ -348,11 +348,13 @@ class Numbers1122Test {
         var items = places(Registries1122.ITEMS);
         assertTrue(items.containsKey("minecraft:trident"));
         assertTrue(items.containsKey("minecraft:lit_redstone_lamp") && items.containsKey("minecraft:redstone_lamp"));
+        int start = Block.getIdFromBlock(a);
         var tables = lane.build(Map.of(), true);
         lane.use(tables, true);
         check(blocks, items);
         assertNotEquals(1, Block.getIdFromBlock(Blocks.STONE), "it never was the original's");
-        assertTrue(told.get(0).getRemaps(BLOCKS).stream().anyMatch(r -> r.key.equals(a.getRegistryName()) && r.newId == blocks.get("numbers1122:j")));
+        // the number it had since loading can be the same by chance, with as many blocks registered before it
+        assertTrue(start == blocks.get("numbers1122:j") || told.get(0).getRemaps(BLOCKS).stream().anyMatch(r -> r.key.equals(a.getRegistryName()) && r.newId == blocks.get("numbers1122:j")));
         Map<String, WorldNumbers.Saved> file = new HashMap<>();
         tables.forEach((name, t) -> file.put(name, t.saved()));
         lane.use(null, false);

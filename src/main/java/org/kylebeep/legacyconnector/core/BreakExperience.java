@@ -30,11 +30,27 @@ public final class BreakExperience {
 
     private BreakExperience() {}
 
-    /** The experience the block would drop for this player: nothing when the player cannot harvest it (silk touch already answers 0). */
+    /** The experience the block would drop for this player: nothing when the player cannot harvest it (nor with silk touch, where the block's rule says so). */
     public static int of(net.minecraft.world.entity.player.Player player, Level level, BlockPos pos, net.minecraft.world.level.block.state.BlockState state) {
         // the player and the event, not the block's own canHarvestBlock: Forge 1.20.1's break event asked ForgeHooks.isCorrectToolForDrops
         if (player == null || !net.neoforged.neoforge.event.EventHooks.doPlayerHarvestCheck(player, state, level, pos)) return 0;
-        return state.getExpDrop(level, pos, level.getBlockEntity(pos), player, player.getMainHandItem());
+        int exp = state.getExpDrop(level, pos, level.getBlockEntity(pos), player, player.getMainHandItem());
+        return exp > 0 && level instanceof net.minecraft.server.level.ServerLevel world && gameOre(state.getBlock()) && silkTouch(world, player.getMainHandItem()) ? 0 : exp;
+    }
+
+    /**
+     * An ore whose experience is the game's own rule. Forge's ores answered 0 for a tool with silk touch; 1.21.1's answer leaves the tool to the enchantment, after
+     * the block was asked. A mod's own rule was given the tool and stays as it answers.
+     */
+    static boolean gameOre(net.minecraft.world.level.block.Block block) {
+        if (!(block instanceof net.minecraft.world.level.block.DropExperienceBlock) && !(block instanceof net.minecraft.world.level.block.RedStoneOreBlock)) return false;
+        try {
+            return org.kylebeep.legacyconnector.util.Declared.publicOwner(block.getClass(), "getExpDrop", net.minecraft.world.level.block.state.BlockState.class, net.minecraft.world.level.LevelAccessor.class, BlockPos.class,
+                    net.minecraft.world.level.block.entity.BlockEntity.class, net.minecraft.world.entity.Entity.class, net.minecraft.world.item.ItemStack.class)
+                    .getName().startsWith("net.minecraft.");
+        } catch (ReflectiveOperationException | LinkageError e) {
+            return false;
+        }
     }
 
     private static boolean listening;

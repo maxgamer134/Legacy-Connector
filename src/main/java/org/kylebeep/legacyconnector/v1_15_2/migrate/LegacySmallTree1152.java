@@ -56,4 +56,14 @@ public class LegacySmallTree1152 extends TreeConfiguration {
     public static LegacySmallTree1152 deserialize(com.mojang.serialization.Dynamic<?> data) {
         throw new IllegalArgumentException("a 1.15 tree configuration cannot be read from data");
     }
+
+    /** Forge 31's {@code deserializeJungle(dynamic)}: {@link #deserialize} with the jungle sapling as the tree's plant. */
+    public static LegacySmallTree1152 deserializeJungle(com.mojang.serialization.Dynamic<?> data) {
+        return deserialize(data);
+    }
+
+    /** Forge 31's {@code deserializeAcacia(dynamic)}: the same with the acacia sapling. */
+    public static LegacySmallTree1152 deserializeAcacia(com.mojang.serialization.Dynamic<?> data) {
+        return deserialize(data);
+    }
 }

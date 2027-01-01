@@ -378,6 +378,30 @@ public final class ScreenEvents1122 {
         }
     }
 
+    /** The object whose {@code initGui} 1.12.2 ran for this screen: the one a mod made and opened, with the view's size and buttons, or the view. */
+    static GuiScreen made(Screen modern, GuiScreen view) {
+        GuiScreen twin = twinOf(modern);
+        if (twin == null) return view;
+        twin.mcc$twinOf(view);
+        return twin;
+    }
+
+    /**
+     * A mod calls {@code setWorldAndResolution} of a screen that stands for the one the game shows, to have it set up anew: the game's screen does that, with
+     * its init events. False for any other screen, which sets itself up.
+     */
+    public static boolean setUpAgain(GuiScreen screen, int width, int height) {
+        var mc = net.minecraft.client.Minecraft.getInstance();
+        return mc != null && mc.isSameThread() && setUpAgain(screen, mc.screen, width, height);
+    }
+
+    static boolean setUpAgain(GuiScreen screen, Screen shown, int width, int height) {
+        if (shown == null || !(screen instanceof Modern view && view.mcc$modern() == shown) && twinOf(shown) != screen) return false;
+        org.kylebeep.legacyconnector.client.ResizedScreens.again(shown);
+        shown.resize(net.minecraft.client.Minecraft.getInstance(), width, height);
+        return true;
+    }
+
     static void adopt(Screen modern, GuiScreen legacy) {
         synchronized (ADOPTED) {
             ADOPTED.put(modern, legacy);
@@ -523,7 +547,8 @@ public final class ScreenEvents1122 {
         else initPre(view);
         // a coremod's hooks in initGui itself: before the screen's own buttons, and with them there
         var hooked = org.kylebeep.legacyconnector.v1_12_2.bridge.CoremodAsked1122.Client.screen(view);
-        org.kylebeep.legacyconnector.v1_12_2.bridge.CoremodAsked1122.Client.start(hooked, view);
+        GuiScreen self = hooked.isEmpty() ? view : made(screen, view);
+        org.kylebeep.legacyconnector.v1_12_2.bridge.CoremodAsked1122.Client.start(hooked, self);
         // the screen's own buttons, as GuiButtons, so handlers can find "Mods", place theirs beside it, move or remove vanilla ones
         List<Mirror> mirrors = new ArrayList<>();
         int index = 0;
@@ -535,7 +560,7 @@ public final class ScreenEvents1122 {
             }
         }
         nameButtons(view, mirrors);
-        org.kylebeep.legacyconnector.v1_12_2.bridge.CoremodAsked1122.Client.end(hooked, view);
+        org.kylebeep.legacyconnector.v1_12_2.bridge.CoremodAsked1122.Client.end(hooked, self);
         post(new GuiScreenEvent.InitGuiEvent.Post(view, buttons));
         List<int[]> taken = new ArrayList<>();
         for (Mirror m : mirrors) {

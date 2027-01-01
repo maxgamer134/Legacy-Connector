@@ -60,4 +60,28 @@ class UnlistedItems147Test {
         assertFalse(CreativeTabBridge.listsNothing(new Listed()));
         assertFalse(CreativeTabBridge.listsNothing(new Plain()));
     }
+
+    private static class Block extends legacyconnector.v1_7_10.net.minecraft.block.Block {
+        private final Object listed;
+
+        Block(Object listed) {
+            super(legacyconnector.v1_7_10.net.minecraft.block.material.Material.wood);
+            this.listed = listed;
+        }
+
+        @Override
+        @SuppressWarnings({"rawtypes", "unchecked"})
+        public void addCreativeItems(ArrayList itemList) {
+            if (listed != null) itemList.add(listed);
+        }
+    }
+
+    /** A 1.2.5 block that hands the question to an item without an answer (#312): listed when a recipe makes it. */
+    @Test
+    void aCraftedBlockWithAnEmptyListingIsListed() {
+        var made = java.util.List.of(new ItemStack(new Plain()));
+        assertEquals(made, CreativeTabBridge.blockListing(new Block(null), made));
+        assertEquals(java.util.List.of("own"), CreativeTabBridge.blockListing(new Block("own"), made), "the block's own list wins");
+        assertTrue(CreativeTabBridge.blockListing(new Block(null), null).isEmpty(), "nobody can make it");
+    }
 }

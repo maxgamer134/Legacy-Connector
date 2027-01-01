@@ -40,7 +40,7 @@ class Lwjgl2DebugCallbackRemapTest {
     void fixedFunctionClassesAreRelocatedForEveryShimVersion() {
         for (LegacyVersion version : new LegacyVersion[] {LegacyVersion.V1_4_7, LegacyVersion.V1_5_2, LegacyVersion.V1_6_4, LegacyVersion.V1_7_10}) {
             LegacyRemapper r = new LegacyRemapper(version, McpMappings.forVersion(version), null, null);
-            for (String name : new String[] {"GL13", "GL14", "ARBMultitexture", "ARBTransposeMatrix", "ARBVertexBufferObject", "ARBWindowPos", "EXTSecondaryColor", "EXTFogCoord",
+            for (String name : new String[] {"GL12", "GL30", "GL13", "GL14", "ARBMultitexture", "ARBTransposeMatrix", "ARBVertexBufferObject", "ARBWindowPos", "EXTSecondaryColor", "EXTFogCoord",
                     "EXTCompiledVertexArray"}) {
                 assertTrue(r.relocatedForVersion("org/lwjgl/opengl/" + name), version + " " + name);
             }

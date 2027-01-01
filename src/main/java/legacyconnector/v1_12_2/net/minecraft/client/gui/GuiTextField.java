@@ -47,10 +47,9 @@ public class GuiTextField extends Gui {
         if (!validator.apply(textIn)) return;
         this.text = textIn.length() > maxStringLength ? textIn.substring(0, maxStringLength) : textIn;
         setCursorPositionEnd();
-        setResponderEntryValue(id, text);
     }
 
-    /** The listener told about every change of the text (vanilla's world customisation pages use it). */
+    /** The listener told about every change a player makes to the text (vanilla's world customisation pages use it). */
     public void setGuiResponder(GuiPageButtonList.GuiResponder guiResponderIn) {
         this.guiResponder = guiResponderIn;
     }

@@ -51,6 +51,7 @@ public final class OwnWear1122Run {
                 System.out.println("huge " + tool.getClass().getSimpleName() + " left=" + stack.getCount());
             }
             byLegacyCode();
+            StackNumbers1122.print();
         } finally {
             registry.restore();
         }

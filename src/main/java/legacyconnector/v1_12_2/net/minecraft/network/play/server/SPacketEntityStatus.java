@@ -44,9 +44,9 @@ public class SPacketEntityStatus implements Packet<INetHandlerPlayClient> {
         buf.writeByte(logicOpcode);
     }
 
-    /** Handled by the modern client as the modern packet. */
     @Override
     public void processPacket(INetHandlerPlayClient handler) {
+        handler.handleEntityStatus(this);
     }
 
     @Override

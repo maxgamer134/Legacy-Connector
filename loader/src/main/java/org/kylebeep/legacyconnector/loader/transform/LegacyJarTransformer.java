@@ -45,6 +45,8 @@ public final class LegacyJarTransformer {
     public static final int TRANSFORMER_VERSION = 310;
     /** Names the legacy coremod plugin class of a translated jar. */
     public static final String COREMOD_RESOURCE = "META-INF/legacyconnector-coremod.txt";
+    /** The tweaker of the manifest (its translated name, the {@code TweakOrder}), which the run time sets up beside the coremod plugins. */
+    public static final String TWEAKER_RESOURCE = "META-INF/legacyconnector-tweaker.txt";
 
     /**
      * Class files before Java 6 (version 50) carry no stack map frames: the JVM verifies them by type inference, and ASM refuses to write a
@@ -284,6 +286,8 @@ public final class LegacyJarTransformer {
         jar.mixinHooks = VanillaMixinHooks.extract(jar, c.classes, c.other);
         // Beta 1.7.3 jars are obfuscated: named first, then relocated like the other families
         if (jar.version == LegacyVersion.VB1_7_3) c.notes.addAll(BetaDeobfuscator.apply(jar, c.classes, c.other, shim));
+        String ownArmor = OwnArmorNames.keep(jar.sourceVersion != null ? jar.sourceVersion : jar.version, c.classes, c.other);
+        if (ownArmor != null) c.notes.add(ownArmor);
         // Minecraft 1.2.5 jars (opt-in) are renamed to 1.4.7's obfuscation first and are 1.4.7 jars from here on
         if (jar.sourceVersion != null && jar.sourceVersion.isNotchSource()) {
             if (!jar.droppedClasses.isEmpty()) {
@@ -356,6 +360,8 @@ public final class LegacyJarTransformer {
         /** Legacy API this jar needs synthesized (see {@code SynthJarBuilder}). */
         public final SynthDemand demand = new SynthDemand();
         public final List<String> notes = new ArrayList<>();
+        /** 1.7.10: every handler of the jar's mixins on the game's own classes and what became of it ({@link MixinsInPlace1710}), for the offline check. */
+        public final List<String> mixinsInPlace = new ArrayList<>();
         /** 1.20.1 pipeline: what became of the jar's mixins, for the offline survey ({@link Mixin1201Survey}); null when the jar went another way. */
         Mixin1201.Stats mixins;
         public int classes;
@@ -801,10 +807,12 @@ public final class LegacyJarTransformer {
 
     private static String decisionsOf(MixinQueue.Decisions d) {
         // no answer and an answer that changes nothing are the same to a translation: the first coremod of a set is what brings the queue
-        if (d == null || d.off().isEmpty() && d.refused().isEmpty() && d.notes().isEmpty()) return "none";
+        if (d == null || d.off().isEmpty() && d.refused().isEmpty() && d.notes().isEmpty() && d.listed().isEmpty()) return "none";
         java.util.Map<String, java.util.Set<String>> refused = new java.util.TreeMap<>();
         d.refused().forEach((config, mixins) -> refused.put(config, new java.util.TreeSet<>(mixins)));
-        return TranslationDeps.digest(new java.util.TreeSet<>(d.off()) + "|" + refused + "|" + d.notes());
+        java.util.Map<String, java.util.Set<String>> listed = new java.util.TreeMap<>();
+        d.listed().forEach((config, mixins) -> listed.put(config, new java.util.TreeSet<>(mixins)));
+        return TranslationDeps.digest(new java.util.TreeSet<>(d.off()) + "|" + refused + "|" + d.notes() + (listed.isEmpty() ? "" : "|" + listed));
     }
 
     private LegacyModSet modSet(LegacyVersion version) {
@@ -919,9 +927,9 @@ public final class LegacyJarTransformer {
 
     /**
      * Copies of obfuscated vanilla classes a mod jar carries in its default package (Crafting Dead ships the reobfuscated ModelBiped,
-     * RenderPlayer and ThreadDownloadImageData$1 of its build): Forge's class loader read the game's own jar first, so the copy was never
-     * used. Dropping it lets the mod's references resolve to the vanilla class they name, as they did. Recognised by a notch name of the
-     * version whose SourceFile is the vanilla class's simple name.
+     * RenderPlayer and ThreadDownloadImageData$1 of its build). Its coremod put them in the place of the game's; here the game's renderer draws, so
+     * the copies are left out and the mod's references resolve to the vanilla class they name. What the copies did besides runs from
+     * {@code v1_6_4.compat.craftingdead.CraftingDeadPlayers}. Recognised by a notch name of the version whose SourceFile is the vanilla class's simple name.
      */
     static int dropBundledVanilla(Map<String, byte[]> classes, LegacyVersion version) {
         if (!version.numericIds()) return 0; // 1.7.10 has a notch table too (CoremodHookScan), but its mods are in SRG names
@@ -1495,13 +1503,18 @@ public final class LegacyJarTransformer {
             jar.mixinConfigResources.clear();
             java.util.Set<String> droppedMixins = new java.util.HashSet<>(), reducedMixins = new java.util.HashSet<>();
             LegacyModSet mods = modSet(version).recorded();
-            MixinQueue.Decisions own = mixinDecisions == null || version != LegacyVersion.V1_12_2 ? null : mixinDecisions.apply(jar, mods);
-            if (mixinDecisions != null && version == LegacyVersion.V1_12_2) TranslationDeps.record(SetAnswersHosted.MIXINS, "", () -> decisionsOf(own));
-            result.notes.addAll(LegacyMixinConfigs.apply(jar, outResources, nodes, hierarchy, droppedMixins, remapper::map, mods, own, reducedMixins));
+            // 1.12.2: the booter's conditions and plugins; 1.7.10: the lists its early and late mixin loaders give in code
+            boolean asked = mixinDecisions != null && (version == LegacyVersion.V1_12_2 || version == LegacyVersion.V1_7_10 && nodes.values().stream().anyMatch(LateMixinLists1710::isLoader));
+            MixinsInPlace1710.Result inPlace = new MixinsInPlace1710.Result();
+            MixinQueue.Decisions own = asked ? mixinDecisions.apply(jar, mods) : null;
+            if (asked) TranslationDeps.record(SetAnswersHosted.MIXINS, "", () -> decisionsOf(own));
+            result.notes.addAll(LegacyMixinConfigs.apply(jar, outResources, nodes, hierarchy, droppedMixins, remapper::map, mods, own, reducedMixins, inPlace));
+            result.mixinsInPlace.addAll(inPlace.table());
             for (String name : reducedMixins) outClasses.put(name + ".class", bytes(nodes.get(name)));
             java.util.Set<String> withoutHandlers = new java.util.HashSet<>(droppedMixins);
             withoutHandlers.addAll(reducedMixins);
-            result.notes.addAll(VanillaMixinHooks.finish(jar.mixinHooks, outResources, withoutHandlers, remapper::map, result.links));
+            result.notes.addAll(VanillaMixinHooks.finish(jar.mixinHooks, outResources, withoutHandlers, remapper::map, result.links,
+                    version == LegacyVersion.V1_7_10 ? shim.places() : java.util.Set.of(), inPlace, own == null ? Map.of() : own.listed()));
             // a mixin that is not applied is never loaded: what it references of the legacy API is not a placeholder in use
             result.links.forgetReferencesFrom(droppedMixins);
         }
@@ -1519,6 +1532,10 @@ public final class LegacyJarTransformer {
             // under the name the class has in the translated jar: a relocated package moves the plugin too (Rival Rebels beside a modern mod, #338)
             String plugin = remapper.map(jar.coreModClass.trim().replace('.', '/')).replace('/', '.');
             outResources.put(COREMOD_RESOURCE, (plugin + "\n" + version.id()).getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        }
+        if (jar.ownTweaker() != null) {
+            String tweaker = remapper.map(jar.ownTweaker().replace('.', '/')).replace('/', '.');
+            outResources.put(TWEAKER_RESOURCE, (tweaker + "\n" + jar.tweakOrder).getBytes(java.nio.charset.StandardCharsets.UTF_8));
         }
         if (!jar.hasMods() && jar.containerMod != null) {
             // a coremod's mod container listed as a mod (CoreModContainers): a mod file, so NeoForge registers its mixin configs; no legacy lifecycle

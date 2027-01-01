@@ -4,9 +4,11 @@ import net.minecraft.client.Camera;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.phys.Vec3;
+import org.kylebeep.legacyconnector.v1_7_10.client.EasedEye;
 import org.kylebeep.legacyconnector.v1_7_10.client.LegacyRendererOverrides;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
@@ -17,7 +19,24 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * (see {@link LegacyRendererOverrides}). A no-op without such a subclass.
  */
 @Mixin(Camera.class)
-public abstract class CameraLegacyOverrideMixin1710 {
+public abstract class CameraLegacyOverrideMixin1710 implements EasedEye.Holder {
+    @Unique
+    private final EasedEye legacyconnector$eased = new EasedEye();
+
+    @Shadow
+    private Entity entity;
+
+    @Override
+    public EasedEye legacyconnector$easedEye() {
+        return legacyconnector$eased;
+    }
+
+    /** The mod's change of the eye height goes the way the camera's own eye height goes. */
+    @Inject(method = "tick", at = @At("TAIL"), require = 0)
+    private void legacyconnector$easeEye(CallbackInfo ci) {
+        if (entity != null) legacyconnector$eased.tick(LegacyRendererOverrides.eyeChange(entity), LegacyRendererOverrides.placesCamera());
+    }
+
     @Shadow
     public abstract Vec3 getPosition();
 
@@ -35,7 +54,7 @@ public abstract class CameraLegacyOverrideMixin1710 {
      */
     @Inject(method = "setup", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Camera;setPosition(DDD)V", shift = At.Shift.AFTER), require = 0)
     private void legacyconnector$eyeHeight(BlockGetter level, Entity entity, boolean detached, boolean reverse, float partialTick, CallbackInfo ci) {
-        double raise = LegacyRendererOverrides.eyeRaise(entity);
+        double raise = LegacyRendererOverrides.eyeRaise((Camera) (Object) this, entity, partialTick);
         if (raise == 0.0) return;
         Vec3 p = getPosition();
         setPosition(p.x, p.y + raise, p.z);

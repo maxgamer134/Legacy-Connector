@@ -2342,6 +2342,25 @@ public final class Legacy1122BlockCore {
         }
     }
 
+    /** The mod's answer to a block of the game that 1.12.2 had ({@code BlockAskers1122}). */
+    Boolean mcc$holds(org.kylebeep.legacyconnector.core.SolidFaces.Asker asker, net.minecraft.world.level.block.Block who, BlockState state,
+            net.minecraft.world.level.BlockGetter getter, BlockPos pos, net.minecraft.core.Direction face) {
+        if (face == null) return null;
+        if (writtenFor == null) writtenFor = org.kylebeep.legacyconnector.util.LegacyCallers.sourceVersion(legacy.getClass());
+        if (!writtenFor.isEmpty() && !writtenFor.startsWith("1.12")) return null;
+        boolean[] guard = IN_LEGACY_SHAPE.get();
+        boolean before = guard[0];
+        guard[0] = true; // a mod's answer may ask for the block's shape
+        try {
+            return org.kylebeep.legacyconnector.v1_12_2.bridge.BlockAskers1122.holds(asker, who, state(state), WorldBridge1122.access(getter), pos(pos), facing(face));
+        } catch (RuntimeException | LinkageError e) {
+            LegacyCall.failed("getBlockFaceShape", legacy, e, null);
+            return null;
+        } finally {
+            guard[0] = before;
+        }
+    }
+
     /** Whether the mod's own {@code canPlaceTorchOnTop} lets a torch stand here. */
     boolean mcc$torchOnTop(BlockState state, net.minecraft.world.level.BlockGetter getter, BlockPos pos) {
         if (!torchTop) return false;

@@ -132,7 +132,8 @@ public final class LegacyBlockEntityRenderer1122 implements BlockEntityRenderer<
         TileEntity te = be.legacy();
         if (te == null) return false;
         TileEntitySpecialRenderer<TileEntity> renderer = TileEntityRendererDispatcher.instance.getRenderer(te);
-        return renderer != null && renderer.isGlobalRenderer(te);
+        boolean global = renderer != null && renderer.isGlobalRenderer(te);
+        return org.kylebeep.legacyconnector.core.VirtualLevels.isVirtual(be.getLevel()) ? global : GlobalTiles1122.told(te, global);
     }
 
     @Override

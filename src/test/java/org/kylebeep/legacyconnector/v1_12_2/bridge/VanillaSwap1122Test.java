@@ -120,6 +120,103 @@ class VanillaSwap1122Test {
         assertNull(VanillaSwap1122.swapOf(net.minecraft.world.level.block.Blocks.STONE));
     }
 
+    /** A mod's torch, which burns down: today a torch on a wall is another block than the one on the floor. */
+    static class Burning extends legacyconnector.v1_12_2.net.minecraft.block.BlockTorch {
+        int broken, added;
+
+        @Override
+        public void updateTick(World world, BlockPos pos, IBlockState state, Random random) {}
+
+        @Override
+        public void onBlockAdded(World world, BlockPos pos, IBlockState state) {
+            added++;
+        }
+
+        @Override
+        public void breakBlock(World world, BlockPos pos, IBlockState state) {
+            broken++;
+        }
+    }
+
+    @Test
+    void aBlockThatIsSeveralTodayRunsInEachOfThem() throws Exception {
+        var name = new ResourceLocation("minecraft", "torch");
+        Block vanilla = Registries1122.BLOCKS.getValue(name);
+        var floor = net.minecraft.world.level.block.Blocks.TORCH;
+        var wall = net.minecraft.world.level.block.Blocks.WALL_TORCH;
+        keep(Blocks.class, "TORCH", vanilla, floor);
+        UNDO.add(() -> VanillaSwap1122.forget(wall));
+        int modernBlocks = BuiltInRegistries.BLOCK.size();
+        var torch = new Burning();
+        torch.setRegistryName(name);
+        Registries1122.BLOCKS.register(torch);
+        UNDO.add(() -> Registries1122.BLOCKS.register(vanilla));
+
+        assertEquals(name, torch.getRegistryName());
+        assertEquals(modernBlocks, BuiltInRegistries.BLOCK.size(), "no block of its own");
+        assertSame(torch, Blocks.TORCH);
+        var swap = VanillaSwap1122.swapOf(floor);
+        assertSame(torch, swap.replacement());
+        var facing = net.minecraft.world.level.block.WallTorchBlock.FACING;
+        var FACING = legacyconnector.v1_12_2.net.minecraft.block.BlockTorch.FACING;
+        for (var side : net.minecraft.core.Direction.Plane.HORIZONTAL) {
+            var state = wall.defaultBlockState().setValue(facing, side);
+            assertSame(swap, VanillaSwap1122.swapOf(wall, state));
+            var old = StatesBridge1122.toLegacy(state);
+            assertSame(torch, old.getBlock());
+            assertEquals(side.getName(), ((legacyconnector.v1_12_2.net.minecraft.util.EnumFacing) old.getValue(FACING)).getName());
+            assertSame(state, StatesBridge1122.toModern(old));
+        }
+        assertSame(floor.defaultBlockState(), StatesBridge1122.toModern(torch.getDefaultState()));
+        assertTrue(swap.ticksRandomly(), "1.12.2's torch ticked, today's does not");
+        assertFalse(wall.defaultBlockState().isRandomlyTicking());
+
+        // another state of the same old block is no new block
+        Runnable none = () -> {};
+        assertFalse(VanillaSwap1122.onRemove(swap, floor.defaultBlockState(), null, net.minecraft.core.BlockPos.ZERO, wall.defaultBlockState(), none));
+        assertFalse(VanillaSwap1122.onPlace(swap, wall.defaultBlockState(), null, net.minecraft.core.BlockPos.ZERO, floor.defaultBlockState(), none));
+        assertEquals(0, torch.broken + torch.added);
+    }
+
+    /** What a pot holds was in its tile entity, and each plant is a pot of its own today: the game's pots stay the game's. */
+    @Test
+    void aModsFlowerPotStaysABlockOfItsOwn() {
+        class Pot extends legacyconnector.v1_12_2.net.minecraft.block.BlockFlowerPot {}
+        var pot = new Pot();
+        pot.setRegistryName("minecraft", "flower_pot");
+        var vanilla = Registries1122.BLOCKS.getValue(new ResourceLocation("minecraft", "flower_pot"));
+        assertFalse(VanillaSwap1122.adoptBlock(vanilla, pot));
+        org.kylebeep.legacyconnector.core.HandedPot.set(null);
+        assertNull(VanillaSwap1122.swapOf(net.minecraft.world.level.block.Blocks.FLOWER_POT));
+        assertNull(VanillaSwap1122.swapOf(net.minecraft.world.level.block.Blocks.POTTED_POPPY));
+    }
+
+    /** Its metadata is not the plant, so it must not run in the pots of today that hold one. */
+    @Test
+    void aFlowerPotWithoutATileEntityStaysABlockOfItsOwnToo() {
+        class Pot extends legacyconnector.v1_12_2.net.minecraft.block.BlockFlowerPot {
+            @Override
+            public boolean hasTileEntity(IBlockState state) {
+                return false;
+            }
+
+            @Override
+            public IBlockState getStateFromMeta(int meta) {
+                return getDefaultState().withProperty(LEGACY_DATA, meta);
+            }
+
+            @Override
+            public int getMetaFromState(IBlockState state) {
+                return state.getValue(LEGACY_DATA);
+            }
+        }
+        var pot = new Pot();
+        pot.setRegistryName("minecraft", "flower_pot");
+        assertFalse(pot.hasTileEntity(pot.getDefaultState()));
+        String why = VanillaSwap1122.misfit(pot, net.minecraft.world.level.block.Blocks.FLOWER_POT, new java.util.LinkedHashSet<>());
+        assertEquals("its metadata 1 is no state of the vanilla block", why);
+    }
+
     /** A mod's obsidian with its own breaking and ticks, passing the break on to the base class. */
     static class Crumbling extends Block {
         int broken, ticks;

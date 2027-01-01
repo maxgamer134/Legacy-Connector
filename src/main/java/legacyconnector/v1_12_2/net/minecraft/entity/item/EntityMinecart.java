@@ -103,17 +103,7 @@ public abstract class EntityMinecart extends Entity implements legacyconnector.v
             mcc$cartCollision(other);
             return;
         }
-        if (other != null && !mcc$get$world(this).isRemote) {
-            var bus = legacyconnector.v1_12_2.net.minecraftforge.common.MinecraftForge.EVENT_BUS;
-            if (bus.mcc$hasListeners(legacyconnector.v1_12_2.net.minecraftforge.event.entity.minecart.MinecartCollisionEvent.class)) {
-                try {
-                    bus.post(new legacyconnector.v1_12_2.net.minecraftforge.event.entity.minecart.MinecartCollisionEvent(this, other));
-                } catch (RuntimeException | LinkageError e) {
-                    // a failing handler never breaks the collision
-                }
-            }
-        }
-        super.applyEntityCollision(other);
+        super.applyEntityCollision(other); // the push of a cart of the game posts it (CartCollisions)
     }
 
     @Override

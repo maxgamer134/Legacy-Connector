@@ -563,8 +563,10 @@ public class Chunk implements legacyconnector.v1_12_2.net.minecraftforge.common.
     }
 
     public void markDirty() {
+        if (access != null) org.kylebeep.legacyconnector.v1_12_2.bridge.ChunkSections1122.settle(access);
+        // one that is only read yet is marked when the mod's callback is over
+        if (world != null && org.kylebeep.legacyconnector.core.LateWrites.marked(world.mcc$levelObject(), x, z)) return;
         if (access == null) return;
-        org.kylebeep.legacyconnector.v1_12_2.bridge.ChunkSections1122.settle(access);
         access.setUnsaved(true);
         // a view a mod kept from the time the chunk was generated: the game made a new chunk of it since, and that one is saved
         if (access instanceof net.minecraft.world.level.chunk.ProtoChunk && world != null && world.mcc$levelObject() instanceof net.minecraft.server.level.ServerLevel level

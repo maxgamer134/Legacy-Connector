@@ -160,6 +160,10 @@ public final class EntityViewsB173 {
             if(modern.level()==level&&!modern.isRemoved())wrap(modern);
     }
 
+    /** Beta's {@code World.updateEntity} kept the chunk of every entity in it; a view has it from its position. */
+    static void chunkOf(Entity view){
+        view.chunkX=net.minecraft.util.Mth.floor(view.x/16D);view.chunkSlice=net.minecraft.util.Mth.floor(view.y/16D);view.chunkZ=net.minecraft.util.Mth.floor(view.z/16D);
+    }
     public static Entity wrap(net.minecraft.world.entity.Entity modern) {
         if (modern == null) return null;
         if (modern instanceof B173EntityHost host && host.legacy()!=null) {
@@ -179,6 +183,7 @@ public final class EntityViewsB173 {
         if(!(modern instanceof net.minecraft.world.entity.player.Player))view.setPosition(modern.getX(),modern.getY()+view.standingEyeHeight,modern.getZ());
         var b=modern.getBoundingBox();
         view.boundingBox=legacyconnector.vb1_7_3.net.minecraft.util.math.Box.create(b.minX,b.minY,b.minZ,b.maxX,b.maxY,b.maxZ);
+        chunkOf(view);
         view.fireTicks=modern.getRemainingFireTicks();
         if(!(modern instanceof net.minecraft.world.entity.player.Player)){
             view.velocityX=modern.getDeltaMovement().x;view.velocityY=modern.getDeltaMovement().y;view.velocityZ=modern.getDeltaMovement().z;

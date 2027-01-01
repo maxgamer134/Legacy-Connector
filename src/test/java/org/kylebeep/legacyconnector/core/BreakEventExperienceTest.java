@@ -55,4 +55,30 @@ class BreakEventExperienceTest {
             blocks.restore();
         }
     }
+
+    private static final class OwnRule extends net.minecraft.world.level.block.DropExperienceBlock {
+        OwnRule() {
+            super(net.minecraft.util.valueproviders.ConstantInt.of(3), BlockBehaviour.Properties.of());
+        }
+
+        @Override
+        public int getExpDrop(BlockState state, LevelAccessor level, BlockPos pos, BlockEntity tile, Entity breaker, ItemStack tool) {
+            return 7;
+        }
+    }
+
+    /** Forge's ores gave no experience to silk touch; a mod's ore that decides itself keeps its answer. */
+    @Test
+    void onlyTheGamesOreRuleLeavesSilkTouchToUs() throws Exception {
+        GameForTests.boot();
+        org.junit.jupiter.api.Assertions.assertTrue(BreakExperience.gameOre(net.minecraft.world.level.block.Blocks.COAL_ORE));
+        org.junit.jupiter.api.Assertions.assertTrue(BreakExperience.gameOre(net.minecraft.world.level.block.Blocks.REDSTONE_ORE));
+        org.junit.jupiter.api.Assertions.assertFalse(BreakExperience.gameOre(net.minecraft.world.level.block.Blocks.STONE));
+        var blocks = RegistryAsItWas.open(BuiltInRegistries.BLOCK);
+        try {
+            org.junit.jupiter.api.Assertions.assertFalse(BreakExperience.gameOre(new OwnRule()));
+        } finally {
+            blocks.restore();
+        }
+    }
 }

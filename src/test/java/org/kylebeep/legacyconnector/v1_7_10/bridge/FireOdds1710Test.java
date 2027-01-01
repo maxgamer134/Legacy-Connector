@@ -12,6 +12,7 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.kylebeep.legacyconnector.GameForTests;
 
+@org.junit.jupiter.api.extension.ExtendWith(org.kylebeep.legacyconnector.NumberTablesReset.class)
 /** 1.7.10's fire table: the game's fire has its own blocks in it, a mod's fire a table of its own. */
 class FireOdds1710Test {
     @BeforeAll
@@ -21,6 +22,32 @@ class FireOdds1710Test {
     }
 
     static class MyFire extends BlockFire {}
+
+    static class Machine extends Block {
+        Machine() {
+            super(legacyconnector.v1_7_10.net.minecraft.block.material.Material.wood);
+        }
+    }
+
+    /** A mod up to 1.6.4 writes the odds at its own number, which is not 1.7.10's, and often before the block is made. */
+    @Test
+    void theNumbersAreThoseOfTheModThatHasTheArray() {
+        String before = legacyconnector.v1_6_4.net.minecraft.util.Ids.enter("1.4.7", null);
+        try {
+            int[] odds = BlockFire.mcc$get$abilityToCatchFire(Blocks.fire);
+            odds[2345] = 17;
+            assertEquals(0, Blocks.fire.getFlammability(null));
+            assertSame(odds, BlockFire.mcc$get$abilityToCatchFire(Blocks.fire), "read again before the block is there");
+            Block late = new Machine();
+            legacyconnector.v1_6_4.net.minecraft.util.Ids.claimBlock(late, 2345);
+            assertEquals(0, Blocks.fire.getFlammability(late), "not registered yet");
+            BlockBridge.register(late, null, "fireOddsLate", null, new Object[0]);
+            odds(late, 0, 17);
+            assertEquals(17, odds[2345]);
+        } finally {
+            legacyconnector.v1_6_4.net.minecraft.util.Ids.leave(before);
+        }
+    }
 
     private static void odds(Block block, int encouragement, int flammability) {
         assertEquals(encouragement, Blocks.fire.getEncouragement(block), block + " encouragement");
@@ -64,5 +91,23 @@ class FireOdds1710Test {
         assertEquals(8, mine.getFlammability(Blocks.stone));
         odds(Blocks.stone, 0, 0);
         assertEquals(0, modern(net.minecraft.world.level.block.Blocks.STONE));
+    }
+
+    /** Up to 1.6.4 the odds were two arrays by block id: what a mod writes into the array it got counts (IC2 1.43 sets its own blocks that way). */
+    @Test
+    void theArrayAModHoldsIsTheGames() {
+        int wool = Block.getIdFromBlock(Blocks.wool);
+        int[] odds = BlockFire.mcc$get$abilityToCatchFire(Blocks.fire);
+        try {
+            assertEquals(60, odds[wool]);
+            odds[wool] = 3;
+            odds(Blocks.wool, 30, 3);
+            assertEquals(3, modern(net.minecraft.world.level.block.Blocks.RED_WOOL));
+            assertSame(odds, BlockFire.mcc$get$abilityToCatchFire(Blocks.fire));
+            Blocks.fire.setFireInfo(Blocks.wool, 30, 4);
+            odds(Blocks.wool, 30, 4);
+        } finally {
+            Blocks.fire.setFireInfo(Blocks.wool, 30, 60);
+        }
     }
 }

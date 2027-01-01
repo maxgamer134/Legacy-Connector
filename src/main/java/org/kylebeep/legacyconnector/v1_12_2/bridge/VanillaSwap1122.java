@@ -47,9 +47,11 @@ public final class VanillaSwap1122 {
 
     /** The swap of a vanilla modern block: the replacement and the hooks its own classes declare. */
     public static final class BlockSwap {
-        final Block replacement;
+        public final Block replacement;
+        /** The mod declares {@code onBlockAdded}. */
+        public final boolean added;
         final Block original;
-        final boolean collision, walk, fallen, landed, tick, randomTick, neighbor, added, broken, display;
+        final boolean collision, walk, fallen, landed, tick, randomTick, neighbor, broken, display;
         /** The replacement's tile entity is the mod's own, and the vanilla block holds it ({@link org.kylebeep.legacyconnector.core.SwappedTiles}). */
         final boolean tiles;
         /** The states of the modern block that were the replaced one (the lit furnace was a block of its own), or null for all of them. */
@@ -98,6 +100,11 @@ public final class VanillaSwap1122 {
 
         boolean runs(BlockState state) {
             return states == null || states.contains(state);
+        }
+
+        /** Whether the world ticks it at random: a block that says so, with code of its own for it. Vanilla's may do so no more (a torch did in 1.12.2). */
+        public boolean ticksRandomly() {
+            return randomTick && replacement.getTickRandomly();
         }
     }
 
@@ -160,7 +167,8 @@ public final class VanillaSwap1122 {
         if (!(original.mcc$modern instanceof net.minecraft.world.level.block.Block modern) || modern instanceof org.kylebeep.legacyconnector.v1_12_2.adapter.Legacy1122Block) {
             return false;
         }
-        String why = misfit(replacement, modern);
+        var moderns = new java.util.LinkedHashSet<net.minecraft.world.level.block.Block>();
+        String why = misfit(replacement, modern, moderns);
         if (why != null && modern == net.minecraft.world.level.block.Blocks.FLOWER_POT && replacement instanceof legacyconnector.v1_12_2.net.minecraft.block.BlockFlowerPot) {
             org.kylebeep.legacyconnector.core.HandedPot.set(() -> StatesBridge1122.toModern(replacement.getDefaultState()));
             LOG.info("Registry override of {} by {}: a plant the game's pot does not take goes into the mod's, a block of its own", replacement.getRegistryName(),
@@ -172,17 +180,29 @@ public final class VanillaSwap1122 {
                     replacement.getRegistryName(), replacement.getClass().getName(), why, replacement.getRegistryName());
             return false;
         }
-        var swap = new BlockSwap(original, replacement, ownTile(replacement), states(replacement, modern));
-        add(modern, swap);
+        var swap = new BlockSwap(original, replacement, ownTile(replacement), states(replacement, moderns));
+        for (var each : moderns) add(each, swap);
         if (swap.tiles) org.kylebeep.legacyconnector.core.SwappedTiles.set(modern, new Tiles(modern));
         replacement.mcc$modern = modern;
-        String numbers = numbers(replacement).write(numbers(original), modern, swap::runs);
+        String numbers = "";
+        for (var each : moderns) numbers = numbers(replacement).write(numbers(original), each, swap::runs);
         if (!numbers.isEmpty()) LOG.info("Its constructor's values go into the vanilla block:{}", numbers);
         int statics = constants(legacyconnector.v1_12_2.net.minecraft.init.Blocks.class, original, replacement);
+        String mod = legacyconnector.v1_12_2.net.minecraftforge.registries.IForgeRegistryEntry.Impl.mcc$activeModId();
         LOG.info("Registry override: {} ({}) now runs {} in place of the vanilla block (by {}; {} constant(s) answer it)", replacement.getRegistryName(),
-                net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(modern), replacement.getClass().getName(),
-                legacyconnector.v1_12_2.net.minecraftforge.registries.IForgeRegistryEntry.Impl.mcc$activeModId(), statics);
+                net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(modern), replacement.getClass().getName(), mod, statics);
+        if (moderns.size() > 1) formerly(mod, replacement.getRegistryName().getPath(), modern);
         return true;
+    }
+
+    /** Before a block that is several today could be swapped, the mod's had an id of its own ({@code Registries1122}): worlds saved with it. */
+    private static void formerly(String mod, String path, net.minecraft.world.level.block.Block modern) {
+        if (mod == null || mod.equals("minecraft")) return;
+        int id = VanillaFlattening.blockId(path);
+        org.kylebeep.legacyconnector.core.SwappedNames.add(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(mod, path), meta -> {
+            BlockState state = VanillaFlattening.state(id, meta);
+            return state == null || state.isAir() ? modern.defaultBlockState() : state;
+        });
     }
 
     private static org.kylebeep.legacyconnector.core.SwappedNumbers numbers(Block block) {
@@ -216,7 +236,21 @@ public final class VanillaSwap1122 {
         return tile == null || !tile.startsWith(SHIM_TILES);
     }
 
-    /** The states of the modern block that were the replacement's legacy block, or null when all of them were. */
+    /** The states of the modern blocks that were the replacement's legacy block, or null when all of them were. */
+    private static java.util.Set<BlockState> states(Block replacement, java.util.Collection<net.minecraft.world.level.block.Block> moderns) {
+        var mine = new java.util.HashSet<BlockState>();
+        boolean all = true;
+        for (var modern : moderns) {
+            var of = states(replacement, modern);
+            if (of == null) mine.addAll(modern.getStateDefinition().getPossibleStates());
+            else {
+                mine.addAll(of);
+                all = false;
+            }
+        }
+        return all ? null : java.util.Set.copyOf(mine);
+    }
+
     private static java.util.Set<BlockState> states(Block replacement, net.minecraft.world.level.block.Block modern) {
         String name = replacement.getRegistryName().toString();
         var mine = new java.util.HashSet<BlockState>();
@@ -290,8 +324,12 @@ public final class VanillaSwap1122 {
         return java.util.List.copyOf(TILE_BLOCKS);
     }
 
-    /** Why the vanilla block cannot hold the replacement's states, or null when every metadata value it uses is a state of the vanilla block. */
-    private static String misfit(Block replacement, net.minecraft.world.level.block.Block modern) {
+    /**
+     * Why the vanilla block cannot hold the replacement's states, or null when every metadata value it uses is a state of the vanilla block, or of one of the
+     * blocks it is today (a torch on a wall is a block of its own, as is each colour of wool): {@code moderns} gets them all.
+     */
+    static String misfit(Block replacement, net.minecraft.world.level.block.Block modern, java.util.Set<net.minecraft.world.level.block.Block> moderns) {
+        moderns.add(modern);
         boolean tiles;
         try {
             tiles = replacement.hasTileEntity(replacement.getDefaultState());
@@ -317,7 +355,10 @@ public final class VanillaSwap1122 {
             }
             if (meta == 0 && id < 0) continue; // one state: the vanilla block's default
             BlockState flat = id < 0 ? null : VanillaFlattening.state(id, meta);
-            if (flat == null || flat.getBlock() != modern) return "its metadata " + meta + " is no state of the vanilla block";
+            // what a tile entity holds besides the metadata (a plant, a colour, a face) is today a block of its own: one legacy state, several blocks
+            boolean split = !tiles && modern != net.minecraft.world.level.block.Blocks.FLOWER_POT;
+            if (flat == null || flat.isAir() || flat.getBlock() != modern && !split) return "its metadata " + meta + " is no state of the vanilla block";
+            moderns.add(flat.getBlock());
         }
         return null;
     }
@@ -649,14 +690,19 @@ public final class VanillaSwap1122 {
         return true;
     }
 
+    /** Whether the other state is the same legacy block (a torch moved from the floor to the wall): 1.12.2 told a block nothing of a change of its state. */
+    private static boolean same(BlockSwap s, BlockState state, BlockState other) {
+        return other.is(state.getBlock()) || swapOf(other.getBlock(), other) == s;
+    }
+
     public static boolean onPlace(BlockSwap s, BlockState state, Level level, BlockPos pos, BlockState old, Runnable vanilla) {
-        if (!s.added || old.is(state.getBlock())) return false;
+        if (!s.added || same(s, state, old)) return false;
         forward("onPlace", s, vanilla, () -> s.replacement.onBlockAdded(world(level), pos(pos), StatesBridge1122.toLegacy(state)));
         return true;
     }
 
     public static boolean onRemove(BlockSwap s, BlockState state, Level level, BlockPos pos, BlockState next, Runnable vanilla) {
-        if (!s.broken || next.is(state.getBlock())) return false;
+        if (!s.broken || same(s, state, next)) return false;
         forward("onRemove", s, vanilla, () -> s.replacement.breakBlock(world(level), pos(pos), StatesBridge1122.toLegacy(state)));
         if (s.tiles) level.removeBlockEntity(pos); // the game's own part of the call: a block entity never outlives its block
         return true;

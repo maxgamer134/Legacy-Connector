@@ -54,9 +54,9 @@ public class SPacketEffect implements Packet<INetHandlerPlayClient> {
         buf.writeBoolean(serverWide);
     }
 
-    /** Handled by the modern client as the modern packet. */
     @Override
     public void processPacket(INetHandlerPlayClient handler) {
+        handler.handleEffect(this);
     }
 
     @Override

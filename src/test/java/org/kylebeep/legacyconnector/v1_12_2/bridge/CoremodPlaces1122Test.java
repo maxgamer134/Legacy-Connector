@@ -57,6 +57,22 @@ class CoremodPlaces1122Test {
         }
     }
 
+    /** 1.12.2 asked every player for its eye height, a mod's own that never joined the world too. */
+    @org.junit.jupiter.api.Test
+    void aPlayerOutsideTheWorldHasEyes() throws ReflectiveOperationException {
+        org.kylebeep.legacyconnector.GameForTests.boot();
+        var player = org.kylebeep.legacyconnector.Allocated.of(net.minecraft.server.level.ServerPlayer.class);
+        assertEquals(false, CoremodSitesMore1122.made(player), "its constructor asks");
+        org.kylebeep.legacyconnector.Allocated.set(player, net.minecraft.world.entity.player.Player.class, "inventory", new net.minecraft.world.entity.player.Inventory(player));
+        org.kylebeep.legacyconnector.Allocated.set(player, net.minecraft.world.entity.player.Player.class, "inventoryMenu",
+                org.kylebeep.legacyconnector.Allocated.of(net.minecraft.world.inventory.InventoryMenu.class));
+        assertEquals(false, CoremodSitesMore1122.made(player), "still in its constructor");
+        org.kylebeep.legacyconnector.Allocated.set(player, net.minecraft.server.level.ServerPlayer.class, "gameMode",
+                org.kylebeep.legacyconnector.Allocated.of(net.minecraft.server.level.ServerPlayerGameMode.class));
+        assertTrue(CoremodSitesMore1122.made(player));
+        assertEquals(false, player.isAddedToLevel());
+    }
+
     private static void check(CoremodSites.Site s, String key, String offered, String answer) throws Exception {
         String[] keys = (String[]) read(s, "keys");
         assertTrue(Arrays.asList(keys).contains("net/minecraft/" + key), () -> Arrays.toString(keys));

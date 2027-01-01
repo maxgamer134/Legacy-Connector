@@ -232,6 +232,8 @@ public final class LegacyConnector {
         org.kylebeep.legacyconnector.mixinplugin.LegacyMixinPlugin.recordDroppedInjections();
         modBus.addListener(net.neoforged.fml.event.lifecycle.FMLLoadCompleteEvent.class,
                 e -> org.kylebeep.legacyconnector.mixinplugin.LegacyMixinPlugin.recordDroppedInjections());
+        // the types converted 1.20.1 data names: a copied kubejs folder has such data without any old mod
+        modBus.addListener(org.kylebeep.legacyconnector.v1_20_1.ForgeIds1201::onRegisterTypes);
         if (org.kylebeep.legacyconnector.v1_20_1.Forge1201Runtime.needed()) {
             org.kylebeep.legacyconnector.v1_20_1.Forge1201Runtime.init(modBus);
             // translated 1.20.1 jars are plain NeoForge mods or Connector's: the problems collector knows them by id
@@ -247,6 +249,9 @@ public final class LegacyConnector {
         org.kylebeep.legacyconnector.v1_7_10.bridge.BreakingTool.register(); // LegacyItems.breakingTool for every block break
         org.kylebeep.legacyconnector.core.ExitWatchdog.install();
         org.kylebeep.legacyconnector.core.worldgen.GenerationStallLog.register();
+        org.kylebeep.legacyconnector.core.worldgen.LateVeins.reader("1.12.2", legacyconnector.v1_12_2.net.minecraft.world.gen.feature.WorldGenMinable::mcc$late);
+        org.kylebeep.legacyconnector.core.worldgen.LateVeins.reader("1.7.10", legacyconnector.v1_7_10.net.minecraft.world.gen.feature.WorldGenMinable::mcc$late);
+        org.kylebeep.legacyconnector.core.worldgen.LateVeins.register();
         org.kylebeep.legacyconnector.core.degraded.LedgerStage.register(modBus, net.neoforged.neoforge.common.NeoForge.EVENT_BUS, net.neoforged.fml.loading.FMLEnvironment.dist);
         org.kylebeep.legacyconnector.core.problems.LegacyProblems.register(modBus);
         org.kylebeep.legacyconnector.core.LegacyCrashInfo.register();
@@ -404,6 +409,7 @@ public final class LegacyConnector {
             org.kylebeep.legacyconnector.core.client.LegacyGuiIcons.register();
             org.kylebeep.legacyconnector.core.client.LegacySplitSheets.register();
             org.kylebeep.legacyconnector.core.client.LegacySoundFileNames.register();
+            org.kylebeep.legacyconnector.core.client.ForgeOwnTextures.register();
         }
         // LOWEST: legacy loading runs after every modern mod registered its own entries for that registry.
         modBus.addListener(EventPriority.LOWEST, LegacyLifecycle::onRegister);
@@ -472,6 +478,7 @@ public final class LegacyConnector {
         org.kylebeep.legacyconnector.compat.LibraryCompat.init(modBus);
         org.kylebeep.legacyconnector.v1_7_10.bridge.Achievements1710.register();
         org.kylebeep.legacyconnector.core.worldgen.LegacyStructureIndex.register();
+        org.kylebeep.legacyconnector.core.worldgen.KnownStarts.register();
         GeneratedPack.addRecipeContributor((type, out) -> {
             if (type == net.minecraft.server.packs.PackType.SERVER_DATA) org.kylebeep.legacyconnector.v1_12_2.bridge.RecipeBridge1122.generate(out);
         });
@@ -506,6 +513,7 @@ public final class LegacyConnector {
         org.kylebeep.legacyconnector.core.save.SaveVersion.check();
         org.kylebeep.legacyconnector.core.LevelUnloads.register(game);
         org.kylebeep.legacyconnector.core.DimensionWeather.register(game);
+        org.kylebeep.legacyconnector.core.SeenEffects.register(game);
         org.kylebeep.legacyconnector.core.pack.LegacyRecipeSync.register(game);
         org.kylebeep.legacyconnector.core.recipe.SameGridRecipes.register(game);
         EventBridge1710.register(game);
@@ -540,6 +548,14 @@ public final class LegacyConnector {
         // what old mods keep in level.dat (core/WorldNotes): after their own handlers of this event and before the first level is made, as in Forge
         game.addListener(net.neoforged.bus.api.EventPriority.LOWEST, (net.neoforged.neoforge.event.server.ServerAboutToStartEvent e) -> org.kylebeep.legacyconnector.core.WorldNotes.onServerStarting());
         game.addListener(org.kylebeep.legacyconnector.core.numbers.NumbersSync::onLevelLoad);
+        // the maps of old mods and the game's have one counter and one store (core/StoredMaps): before anybody asks for a map
+        game.addListener(net.neoforged.bus.api.EventPriority.HIGHEST, (net.neoforged.neoforge.event.level.LevelEvent.Load e) -> {
+            if (e.getLevel() instanceof net.minecraft.server.level.ServerLevel level && level.dimension() == net.minecraft.world.level.Level.OVERWORLD)
+                org.kylebeep.legacyconnector.core.StoredMaps.prepare(level.getDataStorage());
+        });
+        // last, so that the dimensions mods register while the server starts are known
+        game.addListener(net.neoforged.bus.api.EventPriority.LOWEST, (net.neoforged.neoforge.event.server.ServerStartedEvent e) ->
+                org.kylebeep.legacyconnector.core.StoredMaps.copies(e.getServer().overworld().getDataStorage()));
         // subtypes renamed since an earlier start keep their former ids as aliases (core/LearnedNames), before any level reads a stack
         game.addListener((net.neoforged.neoforge.event.server.ServerAboutToStartEvent e) -> org.kylebeep.legacyconnector.core.NameMappings.aliasRenamedSubtypes());
         // the names legacy content resolved to (core/NameMappings), for the player to look up instead of guessing numbers
