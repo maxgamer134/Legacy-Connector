@@ -51,8 +51,12 @@ class EarlyAndCloneHooks1165Test implements Opcodes {
 
     /** What is left of the hook: the method it names and the handler Mixin calls. */
     private static String translated(ClassNode n) {
+        return translated(n, Mc1201Tables.get());
+    }
+
+    private static String translated(ClassNode n, Mc1201Tables tables) {
         Mixin1201.Stats st = new Mixin1201.Stats();
-        Mixin1201.apply(n, Map.of(), new Mc1201Hierarchy(), Mc1201Tables.get(), st);
+        Mixin1201.apply(n, Map.of(), new Mc1201Hierarchy(), tables, st);
         List<String> out = new ArrayList<>(List.of("dropped " + st.repair.dropped));
         for (MethodNode m : n.methods) {
             List<AnnotationNode> all = new ArrayList<>();
@@ -79,9 +83,17 @@ class EarlyAndCloneHooks1165Test implements Opcodes {
     void theKeyOfATextIsTakenWhereTheGameMakesIt() {
         keyOfAText("Lorg/kylebeep/legacyconnector/v1_18_2/migrate/LegacyTranslatableComponent1182;<init>");
         keyOfAText("org/kylebeep/legacyconnector/v1_18_2/migrate/LegacyTranslatableComponent1182.<init>"); // Mixin's other form, the one in the mod's jar
+        // and the class under the name it still has when this step sees it
+        keyOfAText("Lnet/minecraft/network/chat/TranslatableComponent;<init>");
+        keyOfAText("net/minecraft/network/chat/TranslatableComponent.<init>");
     }
 
     private static void keyOfAText(String constructor) {
+        keyOfAText(constructor, Mc1201Tables.get());
+        keyOfAText(constructor, Mc1201Tables.forSource("1.16.5"));
+    }
+
+    private static void keyOfAText(String constructor, Mc1201Tables tables) {
         String text = constructor + "(Ljava/lang/String;[Ljava/lang/Object;)V";
         ClassNode n = hook("net/minecraft/client/multiplayer/ClientPacketListener", "(Ljava/lang/String;)Ljava/lang/String;",
                 "handleSetEntityPassengersPacket(Lnet/minecraft/network/protocol/game/ClientboundSetPassengersPacket;)V", "INVOKE", -1, -1);
@@ -92,7 +104,7 @@ class EarlyAndCloneHooks1165Test implements Opcodes {
         AnnotationNode a = m.visibleAnnotations.get(0), at = (AnnotationNode) a.values.get(a.values.indexOf("at") + 1);
         at.values.addAll(List.of("target", text));
         a.desc = "Lorg/spongepowered/asm/mixin/injection/ModifyArg;";
-        assertEquals("dropped 0", translated(n));
+        assertEquals("dropped 0", translated(n, tables));
         assertEquals("Lnet/minecraft/network/chat/Component;translatable(Ljava/lang/String;[Ljava/lang/Object;)Lnet/minecraft/network/chat/MutableComponent;",
                 at.values.get(at.values.indexOf("target") + 1));
     }

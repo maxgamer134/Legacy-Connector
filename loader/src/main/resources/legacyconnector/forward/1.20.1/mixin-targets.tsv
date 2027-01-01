@@ -1970,3 +1970,7 @@ M	net/minecraft/world/entity/npc/VillagerProfession	register	(Ljava/lang/String;
 A	org/kylebeep/legacyconnector/v1_18_2/migrate/LegacyTranslatableComponent1182	<init>	(Ljava/lang/String;[Ljava/lang/Object;)V	translatable	(Ljava/lang/String;[Ljava/lang/Object;)Lnet/minecraft/network/chat/MutableComponent;	net/minecraft/network/chat/Component
 A	org/kylebeep/legacyconnector/v1_18_2/migrate/LegacyTranslatableComponent1182	<init>	(Ljava/lang/String;)V	translatable	(Ljava/lang/String;)Lnet/minecraft/network/chat/MutableComponent;	net/minecraft/network/chat/Component
 A	org/kylebeep/legacyconnector/v1_18_2/migrate/LegacyTextComponent1182	<init>	(Ljava/lang/String;)V	literal	(Ljava/lang/String;)Lnet/minecraft/network/chat/MutableComponent;	net/minecraft/network/chat/Component
+# a mixin of a class of the game names them as the game did
+A	net/minecraft/network/chat/TranslatableComponent	<init>	(Ljava/lang/String;[Ljava/lang/Object;)V	translatable	(Ljava/lang/String;[Ljava/lang/Object;)Lnet/minecraft/network/chat/MutableComponent;	net/minecraft/network/chat/Component
+A	net/minecraft/network/chat/TranslatableComponent	<init>	(Ljava/lang/String;)V	translatable	(Ljava/lang/String;)Lnet/minecraft/network/chat/MutableComponent;	net/minecraft/network/chat/Component
+A	net/minecraft/network/chat/TextComponent	<init>	(Ljava/lang/String;)V	literal	(Ljava/lang/String;)Lnet/minecraft/network/chat/MutableComponent;	net/minecraft/network/chat/Component

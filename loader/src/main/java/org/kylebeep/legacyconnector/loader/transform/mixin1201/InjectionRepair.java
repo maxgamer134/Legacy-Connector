@@ -4737,6 +4737,13 @@ public final class InjectionRepair {
             boolean takes = injector.equals(MODIFY_ARG) || !nowOwner.equals(owner) && (injector.equals(MODIFY_ARGS) || injector.equals(INJECT) || injector.equals(MODIFY_VARIABLE));
             return takes ? Outcome.repair("L" + nowOwner + ";" + now, List.of()) : Outcome.KEEP;
         }
+        // the constructor of a class that is gone (a stand-in's old name stays in these texts), made by a static method with the same arguments now
+        if (call && rest != null && name.equals("<init>") && !idx.hasClass(owner)) {
+            String now = TargetRemap.at(owner, name, rest);
+            boolean same = now != null && now.startsWith(rest.substring(0, rest.indexOf(')') + 1), now.indexOf('('));
+            if (same && (injector.equals(MODIFY_ARG) || injector.equals(MODIFY_ARGS) || injector.equals(INJECT) || injector.equals(MODIFY_VARIABLE)))
+                return Outcome.repair("L" + TargetRemap.atOwner(owner, name, rest) + ";" + now, List.of());
+        }
         if (!idx.hasClass(owner) && !(call && rest != null && AT_SELECTOR_ONLY.contains(injector) && TargetRemap.at(owner, name, rest) != null)) return Outcome.dead("class " + owner.replace('/', '.') + " does not exist in 1.21.1 (@At target " + name + ")");
         if (field) {
             Boolean has = idx.hasField(owner, name);
