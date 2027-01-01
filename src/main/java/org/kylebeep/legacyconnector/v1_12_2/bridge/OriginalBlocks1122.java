@@ -92,6 +92,17 @@ public final class OriginalBlocks1122 implements OriginalLane {
         return entity;
     }
 
+    /** {@code ForgeRegistry.add}: a block gets the lowest free number, and the game itself has all up to 255 but 253 and 254. Stacks are saved by name. */
+    @Override
+    public org.kylebeep.legacyconnector.core.original.OriginalIds numbersOfNewWorld() {
+        var own = Registries1122.BLOCKS.mcc$ownNumbers().stream().filter(e -> !e.modern())
+                .sorted(java.util.Comparator.comparingInt(org.kylebeep.legacyconnector.core.numbers.WorldNumbers.Entry::handle)).toList();
+        var free = org.kylebeep.legacyconnector.core.original.OriginalNumbers.lowestFree(own.size(), n -> n < 253 || n == 255);
+        java.util.Map<Integer, String> names = new java.util.LinkedHashMap<>();
+        for (int i = 0; i < free.size(); i++) names.put(free.get(i), own.get(i).name());
+        return org.kylebeep.legacyconnector.core.original.OriginalIds.of(names, java.util.Map.of(), true);
+    }
+
     @Override
     public net.minecraft.resources.ResourceLocation biome(String name, int id) {
         if (name == null || name.startsWith("minecraft:")) return null;

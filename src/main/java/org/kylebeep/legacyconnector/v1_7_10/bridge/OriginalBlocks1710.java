@@ -15,6 +15,8 @@ import org.kylebeep.legacyconnector.v1_7_10.dimension.LegacyDimensions;
 import net.minecraft.world.level.block.state.BlockState;
 import org.kylebeep.legacyconnector.compat.backport.BackportStandIns1710;
 import org.kylebeep.legacyconnector.core.SavedName;
+import org.kylebeep.legacyconnector.core.numbers.WorldNumbers;
+import org.kylebeep.legacyconnector.core.original.OriginalIds;
 import org.kylebeep.legacyconnector.core.original.OriginalLane;
 import org.kylebeep.legacyconnector.util.Declared;
 import org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyBlockEntity;
@@ -88,6 +90,34 @@ public final class OriginalBlocks1710 implements OriginalLane {
         // 1.7.10 saved a name as plain text, which the host's legacy reading has to be told
         if (entity.contains("CustomName", 8) && !entity.getString("CustomName").isEmpty()) SavedName.plain(entity);
         return entity;
+    }
+
+    /**
+     * {@code FMLControlledNamespacedRegistry.add}: a block gets the lowest free number of the list blocks and items share, where the game's own items and
+     * records have theirs too; an item of its own the lowest from 4096 on, a block's item the block's.
+     */
+    @Override
+    public OriginalIds numbersOfNewWorld() {
+        return numbersOfNewWorld(BlockBridge.numbered(), ItemBridge.numbered());
+    }
+
+    static OriginalIds numbersOfNewWorld(java.util.List<WorldNumbers.Entry> blocks, java.util.List<WorldNumbers.Entry> items) {
+        var own = blocks.stream().filter(e -> !e.modern()).toList();
+        var free = org.kylebeep.legacyconnector.core.original.OriginalNumbers.lowestFree(own.size(),
+                n -> n < 165 || n >= 170 && n <= 175 || n >= 256 && n <= 422 || n >= 2256 && n <= 2267);
+        java.util.Map<Integer, String> blockNames = new java.util.LinkedHashMap<>(), itemNames = new java.util.LinkedHashMap<>();
+        java.util.Map<Integer, Integer> numbers = new java.util.HashMap<>();
+        for (int i = 0; i < free.size(); i++) {
+            blockNames.put(free.get(i), own.get(i).name());
+            numbers.put(own.get(i).handle(), free.get(i));
+        }
+        int next = 4096;
+        for (var item : items) {
+            if (item.modern()) continue;
+            Integer ofBlock = numbers.get(item.handle());
+            itemNames.put(ofBlock != null ? ofBlock : next++, item.name());
+        }
+        return OriginalIds.of(blockNames, itemNames, false);
     }
 
     @Override

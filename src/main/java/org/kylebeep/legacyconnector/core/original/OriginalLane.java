@@ -84,6 +84,11 @@ public interface OriginalLane {
         return null;
     }
 
+    /** The numbers the old game would give these mods' blocks and items in a new world, which is what a mod's prepared chunks count on; null: unknown. */
+    default OriginalIds numbersOfNewWorld() {
+        return null;
+    }
+
     /** The key of the installed mod's biome that the old world numbered {@code id} and, from 1.8.9 on, called {@code name}; null when it is none. */
     default net.minecraft.resources.ResourceLocation biome(String name, int id) {
         return null;

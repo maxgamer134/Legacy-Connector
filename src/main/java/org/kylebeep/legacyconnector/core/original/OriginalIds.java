@@ -60,9 +60,30 @@ public record OriginalIds(Map<Integer, String> blocks, Map<Integer, String> item
         return origin == Origin.UNTOLD;
     }
 
+    /** The table of a chunk being read on this thread that is not of an original world ({@link PreparedChunks}). */
+    private static final ThreadLocal<OriginalIds> READING = new ThreadLocal<>();
+
     /** The table of the world being played, or null: then there is nothing to convert. */
     public static OriginalIds current() {
-        return current;
+        OriginalIds reading = READING.get();
+        return reading != null ? reading : current;
+    }
+
+    /** Runs {@code read} with the table in use on this thread. */
+    static <T> T reading(OriginalIds ids, java.util.function.Supplier<T> read) {
+        OriginalIds before = READING.get();
+        READING.set(ids);
+        try {
+            return read.get();
+        } finally {
+            if (before == null) READING.remove();
+            else READING.set(before);
+        }
+    }
+
+    /** A table of blocks' and items' numbers alone. */
+    public static OriginalIds of(Map<Integer, String> blocks, Map<Integer, String> items, boolean on1122) {
+        return new OriginalIds(blocks, items, Map.of(), Map.of(), Map.of(), !on1122, on1122, CONVERTER);
     }
 
     public static synchronized void onLevelRead(CompoundTag root, Path levelDat) {
