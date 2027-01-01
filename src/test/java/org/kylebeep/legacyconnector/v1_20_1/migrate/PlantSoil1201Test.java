@@ -184,6 +184,8 @@ class PlantSoil1201Test {
     private static IPlantable ofState(org.kylebeep.legacyconnector.testsupport.ModJars mod) throws Exception {
         Object lily = org.kylebeep.legacyconnector.Allocated.of(
                 mod.get(org.kylebeep.legacyconnector.modprobes.ModProbes.Lily.class, net.minecraft.world.level.block.Block.class));
+        org.kylebeep.legacyconnector.Allocated.set(lily, net.minecraft.world.level.block.state.BlockBehaviour.class, "properties",
+                net.minecraft.world.level.block.state.BlockBehaviour.Properties.of());
         return MiddleCompat.plantable(new BlockState((net.minecraft.world.level.block.Block) lily, new it.unimi.dsi.fastutil.objects.Reference2ObjectArrayMap<>(), null));
     }
 }
