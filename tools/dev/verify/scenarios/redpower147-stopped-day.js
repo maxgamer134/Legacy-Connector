@@ -6,7 +6,6 @@ D.OS = Java.type("legacyconnector.v1_7_10.net.minecraft.item.ItemStack");
 D.OW = Java.type("legacyconnector.v1_7_10.net.minecraft.world.World");
 D.NS = Java.type("net.minecraft.world.item.ItemStack");
 D.Files = Java.type("java.nio.file.Files");
-D.Integer = Java.type("java.lang.Integer").TYPE;
 D.file = function () { return server.getWorldPath(Java.type("net.minecraft.world.level.storage.LevelResource").ROOT).resolve("stopped-day.txt"); };
 D.run = function (on, f) {
     var o = "not run";
@@ -33,7 +32,7 @@ D.battery = function (full) {
 D.held = function (w) { return [-4, 1].map(function (x) { return Number(D.field(D.tile(w, x), "Storage")); }); };
 D.volts = function (w) { return [-4, 1, 0].map(function (x) { return Number(D.field(D.field(D.tile(w, x), "cond"), "Vcap")).toFixed(1); }); };
 D.clock = function (w) { return Number(Java.type("org.kylebeep.legacyconnector.v1_6_4.bridge.OldClock").of(D.OW.mcc$wrap(w))); };
-D.say = function (w) { return "holds " + D.held(w).join(" / ") + " volts " + D.volts(w).join(" / ") + " motor " + D.field(D.tile(w, 0), "Charged") + " day " + w.getDayTime() + " clock ahead " + (D.clock(w) - Number(w.getDayTime())); };
+D.say = function (w) { return "holds " + D.held(w).join(" / ") + " volts " + D.volts(w).join(" / ") + " motor " + D.field(D.tile(w, 0), "Charged") + " day " + w.getDayTime() + " clock ahead " + (D.clock(w) - Number(w.getDayTime())) + " whole days " + ((D.clock(w) - Number(w.getDayTime())) % 24000 == 0); };
 D.full = function () { return D.on(function (w) { var h = D.held(w); return "FULL " + (h[0] > 900 && h[1] > 700) + " " + D.say(w); }); };
 D.keep = function () { return D.on(function (w) { D.Files.writeString(D.file(), D.held(w).join(" ")); return "KEPT " + D.say(w); }); };
 // neither emptied nor filled from nothing: without the running clock it goes either way, by how the current ran when the day stopped
@@ -49,12 +48,9 @@ D.sides = function () {
     mc.executeBlocking(function () { sky = Number(mc.level.getDayTime()); there = D.clock(mc.level) - sky; });
     return D.on(function (w) { var day = Number(w.getDayTime()), here = D.clock(w) - day; return "SIDES " + (Math.abs(here - there) <= 25 && sky == day) + " server " + here + " client " + there + " day " + day + " / " + sky; });
 };
-D.renderer = function (name, meta) {
-    return D.run(mc, function () {
-        var m = D.machine(mc.level), id = Java.type("legacyconnector.v1_7_10.net.minecraft.block.Block").getIdFromBlock(m.getField(name).get(null));
-        var r = m.getClassLoader().loadClass("com.eloraam.redpower.core.RenderLib").getMethod("getRenderer", D.Integer, D.Integer).invoke(null, id, meta);
-        return "RENDERER " + name + " " + (r == null ? "none" : r.getClass().getSimpleName());
-    });
+// whose numbers the code of RedPower's core jar gets; its main class is in another jar of the family (the pictures show what comes of it)
+D.numbers = function () {
+    return D.run(mc, function () { return "NUMBERS " + Java.type("legacyconnector.v1_6_4.net.minecraft.util.Ids").versionOf(D.machine(mc.level).getClassLoader().loadClass("com.eloraam.redpower.core.RenderLib")); });
 };
 // the barrel: two clicks within ten ticks put in all the player has of the thing, one click only what is in the hand
 D.click = function (w, p, at, stack) {

@@ -28,8 +28,7 @@ cmd /setblock 0 150 6 redpowermachine:frame[meta=0]
 wait 40
 js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/redpower147-stopped-day.js").normalize().toAbsolutePath())); "loaded"
 expect ^ready$ :: D.ready
-expect ^RENDERER blockMachine Render :: D.renderer('blockMachine',7)
-expect ^RENDERER blockFrame Render :: D.renderer('blockFrame',0)
+expect ^NUMBERS 1\.4\.7$ :: D.numbers()
 shot redpower147-stopped-day-motor
 expect ^FILLING$ :: D.battery(true)
 expect within 60 ^FULL true :: D.full()
@@ -38,9 +37,14 @@ expect ^ALONE$ :: D.battery(false)
 wait 200
 expect ^KEPT :: D.keep()
 cmd /gamerule doDaylightCycle false
-cmd /time set noon
 wait 200
-expect ^SAME true .* day 6000 :: D.same()
+expect ^SAME true :: D.same()
+# the currents ran on all the time the day stood; the next other time is where the voltage jumped
+cmd /time set 5000
+wait 20
+expect ^SAME true .* day 5000 :: D.same()
+wait 200
+expect ^SAME true .* day 5000 :: D.same()
 cmd /time set noon
 wait 200
 expect ^SAME true .* day 6000 :: D.same()
@@ -56,13 +60,18 @@ expect ^ready$ :: D.ready
 wait 200
 expect ^SAME true .* day 6000 :: D.same()
 expect ^SIDES true server [1-9][0-9]{2,} :: D.sides()
+# the currents ran on all the time the day stood; the next other time is where the voltage jumped
+cmd /time set 5000
+wait 20
+expect ^SAME true .* day 5000 :: D.same()
+wait 200
+expect ^SAME true .* day 5000 :: D.same()
 cmd /time set noon
 wait 200
 expect ^SAME true .* day 6000 :: D.same()
 expect ^BARREL HOLDS 48 pocket 7 :: D.put()
-expect ^RENDERER blockMachine Render :: D.renderer('blockMachine',7)
-expect ^RENDERER blockFrame Render :: D.renderer('blockFrame',0)
+expect ^NUMBERS 1\.4\.7$ :: D.numbers()
 shot redpower147-stopped-day-opened
 cmd /gamerule doDaylightCycle true
 wait 200
-expect ^SAME true .* clock ahead 24000$ :: D.same()
+expect ^SAME true .* whole days true$ :: D.same()

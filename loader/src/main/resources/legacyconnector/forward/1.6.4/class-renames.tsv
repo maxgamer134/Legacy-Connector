@@ -11,6 +11,7 @@ net/minecraft/client/resources/ResourceManagerReloadListener	net/minecraft/clien
 net/minecraft/client/resources/ResourcePack	net/minecraft/client/resources/IResourcePack
 net/minecraft/client/resources/Resource	net/minecraft/client/resources/IResource
 net/minecraft/client/resources/data/MetadataSection	net/minecraft/client/resources/data/IMetadataSection
+net/minecraft/client/resources/data/MetadataSectionSerializer	net/minecraft/client/resources/data/IMetadataSectionSerializer
 net/minecraft/client/resources/data/MetadataSerializer	net/minecraft/client/resources/data/IMetadataSerializer
 net/minecraft/client/renderer/tileentity/TileEntityRenderer	net/minecraft/client/renderer/tileentity/TileEntityRendererDispatcher
 net/minecraft/client/renderer/ChestItemRenderHelper	net/minecraft/client/renderer/tileentity/TileEntityRendererChestHelper
