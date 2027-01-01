@@ -50,7 +50,9 @@ public class DefaultArtifactVersion implements ArtifactVersion {
 
     @Override
     public boolean containsVersion(ArtifactVersion source) {
-        if (source.getLabel() != null && !source.getLabel().equalsIgnoreCase(getLabel())) return false; // ids are matched in any case (the container of the game is "Minecraft", dependency strings say "minecraft")
+        // ids of 1.12.2 are all lower case and compared as written. Jars of 1.10.2 and older still name "Forge" or "IC2", which have a lower-case id here.
+        if (source.getLabel() != null && !source.getLabel().equals(getLabel())
+                && !(source.getLabel().equalsIgnoreCase(getLabel()) && org.kylebeep.legacyconnector.core.LegacyMods.hasJarsWithMixedCaseIds())) return false;
         return unbounded || range != null && range.containsVersion(source);
     }
 

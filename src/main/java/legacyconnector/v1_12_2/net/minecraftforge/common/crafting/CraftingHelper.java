@@ -22,7 +22,15 @@ public class CraftingHelper {
         public NonNullList<Ingredient> input = NonNullList.create();
     }
 
+    /** Null for what is no ingredient, which mods ask about. */
     public static Ingredient getIngredient(Object obj) {
+        if (obj instanceof com.google.gson.JsonElement) throw new IllegalArgumentException("JsonObjects must use getIngredient(JsonObject, JsonContext)");
+        boolean known = obj instanceof Ingredient || obj instanceof ItemStack || obj instanceof Item || obj instanceof Block || obj instanceof String || obj instanceof List<?>;
+        return known ? mcc$ingredient(obj) : null;
+    }
+
+    /** For the recipe classes: what is no ingredient (an item that is missing here) is an empty one, where Forge stopped the start. */
+    public static Ingredient mcc$ingredient(Object obj) {
         if (obj instanceof Ingredient i) return i;
         if (obj instanceof ItemStack given) {
             ItemStack s = org.kylebeep.legacyconnector.v1_10_2.bridge.ZeroSizeStacks1102.ingredient(given);
@@ -65,7 +73,7 @@ public class CraftingHelper {
         Map<Character, Ingredient> key = new HashMap<>();
         key.put(' ', Ingredient.EMPTY);
         for (; i + 1 < recipe.length; i += 2) {
-            if (recipe[i] instanceof Character c) key.put(c, getIngredient(recipe[i + 1]));
+            if (recipe[i] instanceof Character c) key.put(c, mcc$ingredient(recipe[i + 1]));
         }
         primer.height = rows.size();
         primer.width = rows.isEmpty() ? 0 : rows.get(0).length();

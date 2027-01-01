@@ -74,8 +74,9 @@ public abstract class FluidRegistry {
         return fluidName == null ? null : FLUIDS.get(fluidName);
     }
 
+    /** Null for a fluid that is not the registered one of its name (never registered, or another mod was first). */
     public static synchronized String getFluidName(Fluid fluid) {
-        return fluid == null ? null : fluid.getName();
+        return fluid != null && FLUIDS.get(fluid.getName()) == fluid ? fluid.getName() : null;
     }
 
     public static synchronized String getFluidName(FluidStack stack) {

@@ -20,6 +20,13 @@ public class DependencyParser {
     }
 
     public DependencyInfo parseDependencies(String dependencyString) {
+        return mcc$parse(dependencyString, (entry, e) -> {
+            throw e;
+        });
+    }
+
+    /** As {@link #parseDependencies}, but an entry with a version text FML refuses is told to {@code refused} and left out. */
+    public DependencyInfo mcc$parse(String dependencyString, java.util.function.BiConsumer<String, RuntimeException> refused) {
         DependencyInfo info = new DependencyInfo();
         if (dependencyString == null || dependencyString.isEmpty()) return info;
         // ';' separates entries; a comma that starts another instruction does too (mods wrote "required-after:a, after:b", which loaded)
@@ -56,7 +63,13 @@ public class DependencyParser {
                 }
             }
             if (!valid || !required && order == null || only != null && only != side) continue;
-            ArtifactVersion ref = VersionParser.parseVersionReference(target);
+            ArtifactVersion ref;
+            try {
+                ref = VersionParser.parseVersionReference(target);
+            } catch (RuntimeException e) {
+                refused.accept(dep.trim(), e);
+                continue;
+            }
             if (required) info.requirements.add(ref);
             if ("before".equals(order)) info.dependants.add(ref);
             else if ("after".equals(order)) info.dependencies.add(ref);

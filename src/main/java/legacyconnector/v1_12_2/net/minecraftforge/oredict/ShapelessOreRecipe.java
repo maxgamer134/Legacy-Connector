@@ -50,7 +50,7 @@ public class ShapelessOreRecipe extends IForgeRegistryEntry.Impl<IRecipe> implem
         this.group = group;
         this.output = result.copy();
         for (Object o : recipe) {
-            Ingredient ing = CraftingHelper.getIngredient(o);
+            Ingredient ing = CraftingHelper.mcc$ingredient(o);
             if (ing == null) throw new RuntimeException("Invalid shapeless ore recipe: " + java.util.Arrays.toString(recipe) + ", " + output);
             input.add(ing);
             isSimple &= ing.isSimple();

@@ -356,6 +356,14 @@ public final class LegacyMods {
         return compatible(MODS, id, version);
     }
 
+    private static final java.util.Set<String> MIXED_CASE_IDS = java.util.Set.of("1.8.9", "1.9.4", "1.10.2");
+
+    /** Whether a jar of 1.8 to 1.10.2 is hosted beside the 1.12.2 ones: mod ids had upper-case letters there ("Forge", "IC2"), from 1.11 on they have none. */
+    public static synchronized boolean hasJarsWithMixedCaseIds() {
+        for (LegacyModRecord mod : MODS) if (MIXED_CASE_IDS.contains(mod.minecraftVersion())) return true;
+        return false;
+    }
+
     /** All mods, in the same order in every start. */
     public static synchronized List<LegacyModRecord> all() {
         return Collections.unmodifiableList(new ArrayList<>(MODS));

@@ -16,16 +16,21 @@ public class DecorateBiomeEvent extends Event {
     private final World world;
     private final Random rand;
     private final ChunkPos chunkPos;
+    private final BlockPos pos;
 
     public DecorateBiomeEvent(World world, Random rand, ChunkPos chunkPos) {
         this.world = world;
         this.rand = rand;
         this.chunkPos = chunkPos;
+        this.pos = chunkPos.getBlock(0, 0, 0);
     }
 
     @Deprecated
     public DecorateBiomeEvent(World world, Random rand, BlockPos pos) {
-        this(world, rand, new ChunkPos(pos));
+        this.world = world;
+        this.rand = rand;
+        this.chunkPos = new ChunkPos(pos);
+        this.pos = pos;
     }
 
     public World getWorld() {
@@ -40,9 +45,9 @@ public class DecorateBiomeEvent extends Event {
         return chunkPos;
     }
 
-    /** The decorated chunk's corner block (1.12's {@code pos}). */
+    /** The decorated chunk's corner block, or the place the event was made with (a decorator of a mod that gives one). */
     public BlockPos getPos() {
-        return chunkPos.getBlock(0, 0, 0);
+        return pos;
     }
 
     public static class Pre extends DecorateBiomeEvent {
@@ -80,7 +85,9 @@ public class DecorateBiomeEvent extends Event {
 
         @Deprecated
         public Decorate(World world, Random rand, BlockPos pos, EventType type) {
-            this(world, rand, new ChunkPos(pos), null, type);
+            super(world, rand, pos);
+            this.type = type;
+            this.placementPos = null;
         }
 
         public EventType getType() {

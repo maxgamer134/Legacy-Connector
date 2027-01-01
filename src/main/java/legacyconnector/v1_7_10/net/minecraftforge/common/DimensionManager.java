@@ -137,7 +137,7 @@ public class DimensionManager {
 
     public static int[] unregisterProviderType(int providerId) {
         providerId = org.kylebeep.legacyconnector.v1_7_10.dimension.DimensionIds.TYPES.resolve(providerId, null);
-        providers.remove(providerId);
+        if (providers.remove(providerId) == null) return new int[0];
         // Forge only reports the dimensions of the type; they stay registered. Mods that replace a provider (the overworld's,
         // type 0) unregister the type and register their own under the same id, and removing the dimensions unregistered
         // the overworld (Mystcraft then took its home dimension for dead and failed every login).
