@@ -13,12 +13,7 @@ import net.minecraft.world.level.block.state.BlockState;
 public interface IPlantable {
     /** Forge 1.20.1's default: by the vanilla class (crops and stems grow on farmland, nether wart on soul sand, ...), else plains. */
     default PlantType getPlantType(BlockGetter level, BlockPos pos) {
-        if (this instanceof net.minecraft.world.level.block.CropBlock || this instanceof net.minecraft.world.level.block.StemBlock) return PlantType.CROP;
-        if (this == net.minecraft.world.level.block.Blocks.DEAD_BUSH) return PlantType.DESERT;
-        if (this == net.minecraft.world.level.block.Blocks.LILY_PAD) return PlantType.WATER;
-        if (this == net.minecraft.world.level.block.Blocks.RED_MUSHROOM || this == net.minecraft.world.level.block.Blocks.BROWN_MUSHROOM) return PlantType.CAVE;
-        if (this == net.minecraft.world.level.block.Blocks.NETHER_WART) return PlantType.NETHER;
-        return PlantType.PLAINS;
+        return org.kylebeep.legacyconnector.v1_20_1.migrate.PlantTypes1201.byDefault(this);
     }
 
     /** Forge's {@code BushBlock} and its crops implemented this, so mod plants extending them do not: the block's own state at the position, else its default one. */

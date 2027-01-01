@@ -23,7 +23,7 @@ public abstract class HumanoidArmorLayerResource1201Mixin {
             require = 0)
     private ResourceLocation legacyconnector$ownTexture(Entity entity, ItemStack armor, ArmorMaterial.Layer layer, boolean innerModel, EquipmentSlot slot,
             Operation<ResourceLocation> original) {
-        boolean overlay = armor.getItem() instanceof ArmorItem item && ArmorCompat.isOverlay(item.getMaterial().value(), layer);
+        boolean overlay = armor.getItem() instanceof ArmorItem item && ArmorCompat.isOverlay(ArmorCompat.askedHolder(item).value(), layer);
         return ArmorTexture1201.ask(this, entity, armor, slot, overlay ? "overlay" : null, () -> original.call(entity, armor, layer, innerModel, slot));
     }
 }

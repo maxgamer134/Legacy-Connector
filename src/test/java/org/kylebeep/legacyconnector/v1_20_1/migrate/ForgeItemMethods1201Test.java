@@ -89,7 +89,7 @@ class ForgeItemMethods1201Test {
         }
     }
 
-    private static Item ticks, passing, silent, worn;
+    private static Item ticks, passing, silent, worn, first, late;
 
     private static org.kylebeep.legacyconnector.util.OpenItemRegistry items;
     private static java.util.function.Predicate<Class<?>> hosted;
@@ -115,6 +115,48 @@ class ForgeItemMethods1201Test {
         passing = new Passing();
         silent = new Silent();
         worn = new WornOnly();
+        first = new WornFirst();
+        late = new WornLate();
+    }
+
+    /** {@code Inventory.tick} as the mixin has it: each stack that is there, then the end of the method. */
+    private static void tick(Player player) {
+        var inventory = player.getInventory();
+        for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
+            ItemStack stack = inventory.getItem(slot);
+            if (!stack.isEmpty() && !InventoryTicks1201.ownTick(inventory, stack, player.level(), slot)) {
+                stack.inventoryTick(player.level(), player, slot, inventory.selected == slot);
+            }
+        }
+        InventoryTicks1201.afterTick(inventory);
+    }
+
+    /** A worn piece that says when it was ticked; {@link WornLate} is the same from a mod for 1.19.2. */
+    public static class WornFirst extends Ticks {
+        public void onArmorTick(ItemStack stack, Level level, Player player) {
+            seen.add("armour");
+        }
+    }
+
+    public static class WornLate extends WornFirst {}
+
+    /** 1.20.1 ticked a worn piece's armour just before the piece itself; up to 1.19.2 that came after everything carried. Once per tick in both. */
+    @Test
+    void theArmourTickHasItsOldPlaceInTheInventorysTick() throws ReflectiveOperationException {
+        var player = org.kylebeep.legacyconnector.AServerPlayer.source(org.kylebeep.legacyconnector.BlocksLevel.of(java.util.Map.of()));
+        var before = InventoryTicks1201.writtenFor;
+        InventoryTicks1201.writtenFor = c -> c == WornLate.class ? "1.19.2" : "";
+        try {
+            for (Item piece : new Item[] {first, late}) {
+                Ticks.seen.clear();
+                player.getInventory().setItem(37, new ItemStack(piece));
+                player.getInventory().setItem(40, new ItemStack(ticks));
+                tick(player);
+                assertEquals(piece == first ? java.util.List.of("armour", "37", "40") : java.util.List.of("37", "40", "armour"), Ticks.seen);
+            }
+        } finally {
+            InventoryTicks1201.writtenFor = before;
+        }
     }
 
     /** Forge's armour tick: once a tick for a worn piece, also of a class with an inventoryTick of its own, and not for a carried one. */
@@ -124,14 +166,14 @@ class ForgeItemMethods1201Test {
         var player = org.kylebeep.legacyconnector.AServerPlayer.source(org.kylebeep.legacyconnector.BlocksLevel.of(java.util.Map.of()));
         player.getInventory().setItem(4, new ItemStack(worn));
         player.getInventory().setItem(40, new ItemStack(worn));
-        InventoryTicks1201.tick(player);
+        tick(player);
         assertEquals(0, WornOnly.ticks);
         for (int slot = 36; slot < 40; slot++) player.getInventory().setItem(slot, new ItemStack(worn));
-        InventoryTicks1201.tick(player);
+        tick(player);
         assertEquals(4, WornOnly.ticks);
         // an own onInventoryTick took the place of Forge's default, which asked onArmorTick; its super call is that default
         player.getInventory().setItem(38, new ItemStack(both));
-        InventoryTicks1201.tick(player);
+        tick(player);
         assertEquals(7, WornOnly.ticks);
         assertEquals(0, BothTicks.armorTicks);
         InventoryTicks1201.superOnInventoryTick(both, player.getInventory().getItem(38), player.level(), player, 38, 0);

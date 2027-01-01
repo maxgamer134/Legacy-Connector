@@ -181,6 +181,24 @@ public final class ArmorCompat {
         return own.isPresent() ? (LegacyArmorMaterial) OwnMethods1201.invoke(own.get(), item) : getMaterial(item);
     }
 
+    /** Whether the item's class is a mod's with a {@code getMaterial()} of its own. */
+    public static boolean hasOwnMaterial(ArmorItem item) {
+        return OWN_MATERIAL.get(item.getClass()).isPresent();
+    }
+
+    /** The entry of the material {@link #askMaterial} names, where the game itself asks an item: Forge 1.20.1's armour layer, equip sound and piglins did. */
+    public static Holder<ArmorMaterial> askedHolder(ArmorItem item) {
+        return askedHolder(item, item.getMaterial());
+    }
+
+    /** {@link #askedHolder(ArmorItem)}, with the entry the item was made with. */
+    public static Holder<ArmorMaterial> askedHolder(ArmorItem item, Holder<ArmorMaterial> made) {
+        var own = OWN_MATERIAL.get(item.getClass());
+        if (own.isEmpty()) return made;
+        LegacyArmorMaterial asked = (LegacyArmorMaterial) OwnMethods1201.invoke(own.get(), item);
+        return asked == null || made != null && BACK.get(made.value()) == asked ? made : lookup(asked);
+    }
+
     /** {@code super.getMaterial()}, and what an item without a method of its own answers. */
     public static LegacyArmorMaterial getMaterial(ArmorItem item) {
         return material(item.getMaterial());

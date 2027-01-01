@@ -42,10 +42,13 @@ public abstract class ThrownItemLegacyDefault1201Mixin implements ThrownItems120
         return getDefaultItem();
     }
 
-    /** A plain stack of the default item was not stored, so a default that changes with the entity's data still shows. */
+    /** A plain stack of the default item is not stored, so a default that changes with the entity's data still shows. (1.20.1 left another stack stored before in place.) */
     @Inject(method = "setItem", at = @At("HEAD"), cancellable = true)
     private void legacyconnector$defaultIsNotStored(ItemStack stack, CallbackInfo ci) {
-        if (ThrownItems1201.legacy(this) && ThrownItems1201.isDefault(stack, getDefaultItem())) ci.cancel();
+        if (ThrownItems1201.legacy(this) && ThrownItems1201.isDefault(stack, getDefaultItem())) {
+            ((ThrowableItemProjectile) (Object) this).getEntityData().set(DATA_ITEM_STACK, ItemStack.EMPTY);
+            ci.cancel();
+        }
     }
 
     /** An empty stack in the data; also for a saved entity without one. */

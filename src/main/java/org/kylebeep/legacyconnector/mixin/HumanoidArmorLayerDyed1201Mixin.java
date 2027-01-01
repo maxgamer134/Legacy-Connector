@@ -60,7 +60,7 @@ public abstract class HumanoidArmorLayerDyed1201Mixin {
         original.call(self, pose, buffers, light, model, color, texture);
         ItemStack stack = entity.getItemBySlot(slot);
         if (!(stack.getItem() instanceof LegacyDyeableLeatherItem) || !(stack.getItem() instanceof ArmorItem armor)) return;
-        ArmorMaterial.Layer overlay = ArmorCompat.overlay(armor.getMaterial().value());
+        ArmorMaterial.Layer overlay = ArmorCompat.overlay(ArmorCompat.askedHolder(armor).value());
         if (overlay == null) return;
         // the layer's getArmorResource is asked, as for the piece itself (HumanoidArmorLayerResource1201Mixin)
         boolean inner = this.usesInnerModel(slot);

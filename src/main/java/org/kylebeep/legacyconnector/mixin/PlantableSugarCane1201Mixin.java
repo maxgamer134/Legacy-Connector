@@ -14,4 +14,10 @@ public abstract class PlantableSugarCane1201Mixin implements IPlantable {
     public PlantType getPlantType(BlockGetter level, BlockPos pos) {
         return PlantType.BEACH;
     }
+
+    /** Always the default state, whatever stands there. */
+    @Override
+    public net.minecraft.world.level.block.state.BlockState getPlant(BlockGetter level, BlockPos pos) {
+        return ((net.minecraft.world.level.block.Block) (Object) this).defaultBlockState();
+    }
 }
