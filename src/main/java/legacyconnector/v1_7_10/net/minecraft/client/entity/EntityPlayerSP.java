@@ -227,6 +227,59 @@ public class EntityPlayerSP extends AbstractClientPlayer {
         mcc$set$moveForward(this, movementInput.moveForward);
     }
 
+<<<<<<< ours
+=======
+    private boolean mcc$sneakRead;
+
+    /** 1.7.10 answered what {@link #movementInput} says: what a mod wrote there counts at once, not only when the game takes the keys over. */
+    @Override
+    public boolean isSneaking() {
+        if (movementInput != null && movementInput.sneak != mcc$sneakRead) return movementInput.sneak && !isPlayerSleeping();
+        return super.isSneaking();
+    }
+
+    /**
+     * The client player's own rule (1.7.10's {@code EntityPlayerSP}): 0.1 a tick towards the nearest side with room, and only when full blocks fill the whole
+     * place it stands in. The game does this inside its own living update; a mod's player class that runs a copy of that calls it here (Galacticraft's
+     * where there is no gravity). Always false, as there. One difference on purpose: 1.7.10 looked at the blocks one further south and took a side that was
+     * blocked; 1.12.2 and today's game take an open one, and so does this.
+     */
+    @Override
+    public boolean pushOutOfBlocks(double x, double y, double z) {
+        var m = mcc$player();
+        if (m == null || m.noPhysics) return false;
+        var level = m.level();
+        var at = net.minecraft.core.BlockPos.containing(x, y, z);
+        var side = mcc$wayOut(p -> level.getBlockState(p).isRedstoneConductor(level, p), at, x - at.getX(), z - at.getZ(), Math.max(Math.round(m.getBbHeight()), 1));
+        if (side == null) return false;
+        if (side.getAxis() == net.minecraft.core.Direction.Axis.X) mcc$set$motionX(this, 0.1F * side.getStepX());
+        else mcc$set$motionZ(this, 0.1F * side.getStepZ());
+        return false;
+    }
+
+    /** The nearest of the four sides that is open over {@code height} blocks; null when the place itself has room, or no side has. */
+    static net.minecraft.core.Direction mcc$wayOut(java.util.function.Predicate<net.minecraft.core.BlockPos> full, net.minecraft.core.BlockPos at, double inX, double inZ, int height) {
+        for (int up = 0; up < height; up++) if (!full.test(at.above(up))) return null;
+        net.minecraft.core.Direction best = null;
+        double nearest = 9999.0D;
+        for (var side : new net.minecraft.core.Direction[] {net.minecraft.core.Direction.WEST, net.minecraft.core.Direction.EAST, net.minecraft.core.Direction.NORTH,
+                net.minecraft.core.Direction.SOUTH}) {
+            double along = side.getAxis() == net.minecraft.core.Direction.Axis.X ? inX : inZ;
+            double way = side.getAxisDirection() == net.minecraft.core.Direction.AxisDirection.POSITIVE ? 1.0D - along : along;
+            if (way < nearest && mcc$open(full, at.relative(side), height)) {
+                nearest = way;
+                best = side;
+            }
+        }
+        return best;
+    }
+
+    private static boolean mcc$open(java.util.function.Predicate<net.minecraft.core.BlockPos> full, net.minecraft.core.BlockPos at, int height) {
+        for (int up = 0; up < height; up++) if (full.test(at.above(up))) return false;
+        return true;
+    }
+
+>>>>>>> theirs
     /** Copies the modern keyboard input into {@link #movementInput}, which legacy code reads as plain fields. */
     public void mcc$syncInput() {
         if (mcc$player() instanceof net.minecraft.client.player.LocalPlayer local) GameInput.read(local, movementInput);
