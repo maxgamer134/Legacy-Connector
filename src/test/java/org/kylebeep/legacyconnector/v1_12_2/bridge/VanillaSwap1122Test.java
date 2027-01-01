@@ -208,12 +208,13 @@ class VanillaSwap1122Test {
     }
 
     @Test
-    void aBlockWhoseTileIsTheModsOwnKeepsItInTheVanillaBlock() {
+    void aBlockWhoseTileIsTheModsOwnKeepsItInTheVanillaBlock() throws Exception {
         // the vanilla comparator's own block entity holds vanilla data: the mod's tile (its colour) is there in its place
         var comparator = new ColouredComparator();
         comparator.setRegistryName("minecraft", "unpowered_comparator");
         var vanilla = Registries1122.BLOCKS.getValue(new ResourceLocation("minecraft", "unpowered_comparator"));
         var modern = (net.minecraft.world.level.block.Block) vanilla.mcc$modern;
+        keep(Blocks.class, "UNPOWERED_COMPARATOR", vanilla, modern);
         assertTrue(VanillaSwap1122.adoptBlock(vanilla, comparator));
         try {
             assertSame(comparator, VanillaSwap1122.swapOf(modern).replacement());
