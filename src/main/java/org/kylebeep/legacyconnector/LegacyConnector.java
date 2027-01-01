@@ -579,6 +579,7 @@ public final class LegacyConnector {
             }
         });
         game.addListener((net.neoforged.neoforge.event.server.ServerStoppedEvent e) -> org.kylebeep.legacyconnector.core.numbers.SavedNumbers.onServerStopped());
+        org.kylebeep.legacyconnector.core.UsedUpHand.register(game);
         game.addListener((net.neoforged.neoforge.event.tick.ServerTickEvent.Post e) -> {
             var server = e.getServer();
             // numbers a mod asked for since the file was written: a chunk may be saved with one long before the game saves the file
