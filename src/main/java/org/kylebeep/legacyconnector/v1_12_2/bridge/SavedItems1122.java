@@ -35,6 +35,32 @@ public final class SavedItems1122 {
         return has != item && (has != null || name.getNamespace().equals("minecraft") && VanillaNumbers1122.ITEMS.containsKey(name.getPath()));
     }
 
+    /**
+     * Takes the marks out of the stacks in a read stack's tag that say no more than the name beside them. Earlier builds wrote those, and a box they saved
+     * was another thing to a storage than the same box of today.
+     */
+    public static void settle(NBTTagCompound tag) {
+        if (tag != null) settle(tag.mcc$modern());
+    }
+
+    private static void settle(Tag tag) {
+        if (tag instanceof CompoundTag c) {
+            if (c.contains(WAS, Tag.TAG_STRING) && c.contains("id", Tag.TAG_STRING) && sayTheSame(c.getString("id"), c.getString(WAS))) c.remove(WAS);
+            for (String key : c.getAllKeys()) settle(c.get(key));
+        } else if (tag instanceof ListTag list && (list.getElementType() == Tag.TAG_COMPOUND || list.getElementType() == Tag.TAG_LIST)) {
+            for (Tag t : list) settle(t);
+        }
+    }
+
+    /** Whether {@link #read} finds the marked item by the name alone. */
+    private static boolean sayTheSame(String name, String was) {
+        ResourceLocation id = ResourceLocation.tryParse(name);
+        if (id == null) return false;
+        Item has = Registries1122.ITEMS.mcc$has(new legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation(name));
+        if (has != null) return has.mcc$vanillaModern instanceof net.minecraft.world.item.Item modern && BuiltInRegistries.ITEM.getKey(modern).toString().equals(was);
+        return name.equals(was) && !(id.getNamespace().equals("minecraft") && VanillaNumbers1122.ITEMS.containsKey(id.getPath()));
+    }
+
     /** The tag without marks, in the stacks inside it too: the same things, whichever build wrote them. */
     static Tag unmarked(Tag tag) {
         if (tag instanceof CompoundTag c) {
