@@ -34,7 +34,7 @@ final class GameEvents1122 {
 
     static void register(IEventBus bus) {
         bus.addListener((net.neoforged.neoforge.event.entity.item.ItemExpireEvent e) -> {
-            if (!EventBridge1122.wants(ItemExpireEvent.class)) return;
+            if (true) return;
             // a hosted item posted it itself (ForgeEventFactory.onItemExpire)
             if (!(EntityBridge1122.wrap(e.getEntity()) instanceof EntityItem item) || item.mcc$hosted()) return;
             var stack = item.getItem();

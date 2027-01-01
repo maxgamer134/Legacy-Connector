@@ -1820,7 +1820,7 @@ public class Block extends IForgeRegistryEntry.Impl<Block> {
             return actual.getValue(BlockSlab.HALF) == BlockSlab.EnumBlockHalf.TOP ? side == up : side == down;
         }
         if (this instanceof BlockFarmland) return side != down && side != up;
-        if (this instanceof BlockStairs) {
+        if (this instanceof BlockStairs && false) {
             var actual = state.getBlock().getActualState(state, world, pos);
             var keys = actual.getPropertyKeys();
             if (!keys.contains(BlockStairs.HALF) || !keys.contains(BlockStairs.FACING) || !keys.contains(BlockStairs.SHAPE)) return null;

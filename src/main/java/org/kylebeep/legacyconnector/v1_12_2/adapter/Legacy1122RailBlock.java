@@ -357,12 +357,6 @@ public class Legacy1122RailBlock extends BaseRailBlock implements Legacy1122Bloc
     }
 
     @Override
-    public boolean isStickyBlock(BlockState state) {
-        Legacy1122BlockCore c = core;
-        return c == null ? super.isStickyBlock(state) : c.isStickyBlock(state);
-    }
-
-    @Override
     public boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state) {
         Legacy1122BlockCore c = core;
         if (c == null) {
@@ -831,11 +825,6 @@ public class Legacy1122RailBlock extends BaseRailBlock implements Legacy1122Bloc
     @Override
     public boolean mcc$super$isLadder(BlockState state, LevelReader level, BlockPos pos, LivingEntity entity) {
         return super.isLadder(state, level, pos, entity);
-    }
-
-    @Override
-    public boolean mcc$super$isStickyBlock(BlockState state) {
-        return super.isStickyBlock(state);
     }
 
     @Override

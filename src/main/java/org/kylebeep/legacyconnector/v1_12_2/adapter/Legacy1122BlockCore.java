@@ -1158,7 +1158,7 @@ public final class Legacy1122BlockCore {
                 failure("onEntityCollision", e);
             }
         }
-        if (acceleration) {
+        if (acceleration && false) {
             // 1.12.2 asked every water block an entity was in (World.handleMaterialAcceleration); mods' fluids give their effects there. The push it
             // returns is left alone: the modern fluid moves the entity
             try {

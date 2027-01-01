@@ -123,8 +123,6 @@ public interface Legacy1122BlockHostBase {
 
     boolean mcc$super$isLadder(BlockState state, LevelReader level, BlockPos pos, LivingEntity entity);
 
-    boolean mcc$super$isStickyBlock(BlockState state);
-
     net.minecraft.world.phys.shapes.VoxelShape mcc$super$getShape(BlockState state, net.minecraft.world.level.BlockGetter getter, BlockPos pos, net.minecraft.world.phys.shapes.CollisionContext context);
 
     net.minecraft.world.phys.shapes.VoxelShape mcc$super$getCollisionShape(BlockState state, net.minecraft.world.level.BlockGetter getter, BlockPos pos, net.minecraft.world.phys.shapes.CollisionContext context);
