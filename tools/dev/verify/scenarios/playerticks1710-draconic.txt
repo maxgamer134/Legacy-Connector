@@ -1,0 +1,74 @@
+# Draconic Evolution 1.0.2h wyvern armour (CustomArmorHandler.onPlayerTick, START and END both): shield entropy falls by the same amount in each mod tick.
+# Steady, long frames, and sitting in a boat.
+mods: 1.7.10 BrandonsCore-1.0.0.12
+mods: 1.7.10 Draconic-Evolution-1.7.10-1.0.2h
+player: real
+failures: all
+wait 60
+cmd /time set noon
+cmd /difficulty easy
+cmd /gamerule doMobSpawning false
+cmd /gamerule keepInventory true
+cmd /fill -12 148 -12 12 148 12 minecraft:stone
+cmd /fill -12 149 -12 12 175 12 minecraft:air
+cmd /tp @s 0.5 149 0.5 180 0
+wait 40
+cmd /gamemode survival
+wait 20
+js (function(){var MH=Java.type('java.lang.invoke.MethodHandles'),MT=Java.type('java.lang.invoke.MethodType'),L=MH.publicLookup(),A=Java.type('java.util.concurrent.atomic.AtomicInteger'),O=Java.type('java.lang.Object').class,v=Java.type('java.lang.Void').TYPE,z=Java.type('boolean').class,i=Java.type('int').class,K='legacyconnector.v1_7_10.cpw.mods.fml.',Ev=Java.type(K+'common.gameevent.TickEvent$PlayerTickEvent').class,Te=Java.type(K+'common.gameevent.TickEvent').class,Sd=Java.type(K+'relauncher.Side'),Ph=Java.type(K+'common.gameevent.TickEvent$Phase');var is=function(f,c,x){return MH.filterArguments(L.findVirtual(O,'equals',MT.methodType(z,O)).bindTo(x).asType(MT.methodType(z,c)),0,L.findGetter(Te,f,c)).asType(MT.methodType(z,Ev));};var add=function(a){return MH.dropArguments(L.findVirtual(A,'incrementAndGet',MT.methodType(i)).bindTo(a).asType(MT.methodType(v)),0,Ev);};lcN=[new A(),new A(),new A(),new A()];var st=is('phase',Ph.class,Ph.START);var h=MH.guardWithTest(is('side',Sd.class,Sd.SERVER),MH.guardWithTest(st,add(lcN[0]),add(lcN[1])),MH.guardWithTest(st,add(lcN[2]),add(lcN[3])));var b=Java.type(K+'common.FMLCommonHandler').instance().bus(),r=Java.type('legacyconnector.v1_7_10.cpw.mods.fml.common.eventhandler.EventBus').class.getDeclaredMethod('mcc$registerDirect',O,Java.type('java.lang.Class').class,i,Java.type('java.lang.invoke.MethodHandle').class);r.setAccessible(true);r.invoke(b,new A(),Ev,5,h);})();'counting'
+js lcNow=function(){var o;server.executeBlocking(function(){o=[server.getTickCount(),lcN[0].get(),lcN[1].get(),lcN[2].get(),lcN[3].get()];});return o;};lcSnap=function(){lcFrom=lcNow();return 'from '+lcFrom.join(' ');};lcOver=function(t){var n=lcNow(),d=n.map(function(x,k){return x-lcFrom[k];});return (Math.abs(d[0]-d[2])<=t&&d[1]==d[2]&&d[2]>0?'even ':'UNEVEN ')+'server ticks '+d[0]+', mods START '+d[1]+' END '+d[2]+', client START '+d[3]+' END '+d[4];};lcEB=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge');lcItem=function(c){var it=Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.iterator();while(it.hasNext()){var i=it.next(),o=i.legacyItem?i.legacyItem():null;if(o!=null&&o.getClass().getSimpleName()==c)return o;}return null;};lcLag=0;(function(){var C=Java.type('java.util.function.Consumer'),P=Java.type('net.neoforged.bus.api.EventPriority');Java.type('net.neoforged.neoforge.common.NeoForge').EVENT_BUS.addListener(P.HIGHEST,false,Java.type('net.neoforged.neoforge.client.event.RenderFrameEvent$Pre').class,new C({accept:function(e){if(lcLag)Java.type('java.lang.Thread').sleep(lcLag);}}));})();'helpers'
+js (function(){var MH=Java.type('java.lang.invoke.MethodHandles'),MT=Java.type('java.lang.invoke.MethodType'),L=MH.publicLookup(),A=Java.type('java.util.concurrent.atomic.AtomicInteger'),B=Java.type('java.util.concurrent.atomic.AtomicBoolean'),O=Java.type('java.lang.Object').class,C=Java.type('java.lang.Class').class,v=Java.type('java.lang.Void').TYPE,z=Java.type('boolean').class,i=Java.type('int').class,K='legacyconnector.v1_7_10.',F=K+'cpw.mods.fml.',M=K+'net.minecraftforge.',Ev=Java.type(F+'common.gameevent.TickEvent$PlayerTickEvent').class,Te=Java.type(F+'common.gameevent.TickEvent').class,Sd=Java.type(F+'relauncher.Side'),Ph=Java.type(F+'common.gameevent.TickEvent$Phase'),LU=Java.type(M+'event.entity.living.LivingEvent$LivingUpdateEvent').class,LE=Java.type(M+'event.entity.living.LivingEvent').class,ELB=Java.type(K+'net.minecraft.entity.EntityLivingBase').class,MP=Java.type(K+'net.minecraft.entity.player.EntityPlayerMP').class;var open=new B(false);lcIn=new A();lcBare=new A();var is=function(f,c,x){return MH.filterArguments(L.findVirtual(O,'equals',MT.methodType(z,O)).bindTo(x).asType(MT.methodType(z,c)),0,L.findGetter(Te,f,c)).asType(MT.methodType(z,Ev));};var set=L.findVirtual(B,'set',MT.methodType(v,z)).bindTo(open),put=function(b){return MH.dropArguments(MH.insertArguments(set,0,b),0,Ev);};var tick=MH.guardWithTest(is('side',Sd.class,Sd.SERVER),MH.guardWithTest(is('phase',Ph.class,Ph.START),put(true),put(false)),MH.empty(MT.methodType(v,Ev)));var add=function(a){return MH.dropArguments(L.findVirtual(A,'incrementAndGet',MT.methodType(i)).bindTo(a).asType(MT.methodType(v)),0,LU);};var mine=MH.filterArguments(L.findVirtual(C,'isInstance',MT.methodType(z,O)).bindTo(MP).asType(MT.methodType(z,ELB)),0,L.findGetter(LE,'entityLiving',ELB)).asType(MT.methodType(z,LU));var live=MH.guardWithTest(mine,MH.guardWithTest(MH.dropArguments(L.findVirtual(B,'get',MT.methodType(z)).bindTo(open),0,LU),add(lcIn),add(lcBare)),MH.empty(MT.methodType(v,LU)));var r=Java.type(F+'common.eventhandler.EventBus').class.getDeclaredMethod('mcc$registerDirect',O,C,i,Java.type('java.lang.invoke.MethodHandle').class);r.setAccessible(true);r.invoke(Java.type(F+'common.FMLCommonHandler').instance().bus(),new A(),Ev,5,tick);r.invoke(Java.type(M+'common.MinecraftForge').EVENT_BUS,new A(),LU,5,live);})();'bracket counter'
+js lcBr=function(){return 'own ticks with a mod tick around them '+lcIn.get()+', without '+lcBare.get();};lcZero=function(){lcIn.set(0);lcBare.set(0);return lcSnap();};'ok'
+expect ^wyvern 4$ :: (function(){var o='none';server.executeBlocking(function(){try{var q=server.getPlayerList().getPlayers().get(0),p=lcEB.wrap(q);var n=0,R=Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.iterator();while(R.hasNext()){var m=R.next(),i=m.legacyItem?m.legacyItem():null;if(i==null||i.getClass().getSimpleName()!='WyvernArmor')continue;var s=new (Java.type('legacyconnector.v1_7_10.net.minecraft.item.ItemStack'))(i);for(var k=0;k<3000;k++)i.receiveEnergy(s,2000000000,false);p.setCurrentItemOrArmor(4-i.armorType,s);n++;}o='wyvern '+n;}catch(t){o='err '+t;}});return o;})()
+wait 20
+js lcLag=0;lcZero()
+wait 600
+expect ^even :: lcOver(2)
+expect ^bracketed :: (lcBare.get()==0&&lcIn.get()>0?'bracketed ':'BARE ')+'steady counts: '+lcBr()
+js (function(){var o='none';server.executeBlocking(function(){try{var q=server.getPlayerList().getPlayers().get(0),p=lcEB.wrap(q);var H=Java.type('com.brandon3055.brandonscore.common.utills.ItemNBTHelper');for(var k=1;k<=4;k++)H.setFloat(p.getEquipmentInSlot(k),'ShieldEntropy',100);o='entropy 100';}catch(t){o='err '+t;}});return o;})()
+wait 5
+js lcLag=0;lcE=(function(){var o='none';server.executeBlocking(function(){try{var q=server.getPlayerList().getPlayers().get(0),p=lcEB.wrap(q);var H=Java.type('com.brandon3055.brandonscore.common.utills.ItemNBTHelper'),e=0;for(var k=1;k<=4;k++)e+=H.getFloat(p.getEquipmentInSlot(k),'ShieldEntropy',-1000);o=[e/4,lcN[1].get()];}catch(t){o='err '+t;}});return o;})();lcZero()
+wait 100
+js lcD=(function(){var o='none';server.executeBlocking(function(){try{var q=server.getPlayerList().getPlayers().get(0),p=lcEB.wrap(q);var H=Java.type('com.brandon3055.brandonscore.common.utills.ItemNBTHelper'),e=0;for(var k=1;k<=4;k++)e+=H.getFloat(p.getEquipmentInSlot(k),'ShieldEntropy',-1000);var d=lcE[0]-e/4,n=lcN[1].get()-lcE[1];o=[d,n,e/4];}catch(t){o='err '+t;}});return o;})();'drop '+lcD[0]+' in '+lcD[1]+' mod ticks, left '+lcD[2]
+js lcR=lcD[0]/lcD[1];'rate '+lcR
+expect ^shield :: (lcD[0]>0&&lcD[2]>0?'shield ':'SHIELD NOT MEASURED ')+lcR
+expect ^even :: lcOver(2)
+expect ^bracketed :: (lcBare.get()==0&&lcIn.get()>0?'bracketed ':'BARE ')+'steady: '+lcBr()
+js lcLag=0;'smooth'
+wait 40
+js (function(){var o='none';server.executeBlocking(function(){try{var q=server.getPlayerList().getPlayers().get(0),p=lcEB.wrap(q);var H=Java.type('com.brandon3055.brandonscore.common.utills.ItemNBTHelper');for(var k=1;k<=4;k++)H.setFloat(p.getEquipmentInSlot(k),'ShieldEntropy',100);o='entropy 100';}catch(t){o='err '+t;}});return o;})()
+wait 5
+js lcLag=150;lcE=(function(){var o='none';server.executeBlocking(function(){try{var q=server.getPlayerList().getPlayers().get(0),p=lcEB.wrap(q);var H=Java.type('com.brandon3055.brandonscore.common.utills.ItemNBTHelper'),e=0;for(var k=1;k<=4;k++)e+=H.getFloat(p.getEquipmentInSlot(k),'ShieldEntropy',-1000);o=[e/4,lcN[1].get()];}catch(t){o='err '+t;}});return o;})();lcZero()
+wait 100
+js lcD=(function(){var o='none';server.executeBlocking(function(){try{var q=server.getPlayerList().getPlayers().get(0),p=lcEB.wrap(q);var H=Java.type('com.brandon3055.brandonscore.common.utills.ItemNBTHelper'),e=0;for(var k=1;k<=4;k++)e+=H.getFloat(p.getEquipmentInSlot(k),'ShieldEntropy',-1000);var d=lcE[0]-e/4,n=lcN[1].get()-lcE[1];o=[d,n,e/4];}catch(t){o='err '+t;}});return o;})();'drop '+lcD[0]+' in '+lcD[1]+' mod ticks, left '+lcD[2]
+expect ^shield even :: (lcD[2]>0&&Math.abs(lcD[0]-lcR*lcD[1])<=3*lcR?'shield even ':'SHIELD UNEVEN ')+lcD[0]+' want '+(lcR*lcD[1])+', long frames'
+expect ^even :: lcOver(10)
+expect ^bracketed :: (lcBare.get()==0&&lcIn.get()>0?'bracketed ':'BARE ')+'long frames: '+lcBr()
+js lcLag=0;'smooth'
+wait 40
+cmd /summon minecraft:boat 3.5 149 0.5
+wait 10
+cmd /ride @s mount @e[type=minecraft:boat,limit=1]
+wait 20
+expect ^riding :: mc.player.isPassenger()?'riding':'ON FOOT'
+js (function(){var o='none';server.executeBlocking(function(){try{var q=server.getPlayerList().getPlayers().get(0),p=lcEB.wrap(q);var H=Java.type('com.brandon3055.brandonscore.common.utills.ItemNBTHelper');for(var k=1;k<=4;k++)H.setFloat(p.getEquipmentInSlot(k),'ShieldEntropy',100);o='entropy 100';}catch(t){o='err '+t;}});return o;})()
+wait 5
+js lcLag=0;lcE=(function(){var o='none';server.executeBlocking(function(){try{var q=server.getPlayerList().getPlayers().get(0),p=lcEB.wrap(q);var H=Java.type('com.brandon3055.brandonscore.common.utills.ItemNBTHelper'),e=0;for(var k=1;k<=4;k++)e+=H.getFloat(p.getEquipmentInSlot(k),'ShieldEntropy',-1000);o=[e/4,lcN[1].get()];}catch(t){o='err '+t;}});return o;})();lcZero()
+wait 100
+js lcD=(function(){var o='none';server.executeBlocking(function(){try{var q=server.getPlayerList().getPlayers().get(0),p=lcEB.wrap(q);var H=Java.type('com.brandon3055.brandonscore.common.utills.ItemNBTHelper'),e=0;for(var k=1;k<=4;k++)e+=H.getFloat(p.getEquipmentInSlot(k),'ShieldEntropy',-1000);var d=lcE[0]-e/4,n=lcN[1].get()-lcE[1];o=[d,n,e/4];}catch(t){o='err '+t;}});return o;})();'drop '+lcD[0]+' in '+lcD[1]+' mod ticks, left '+lcD[2]
+expect ^shield even :: (lcD[2]>0&&Math.abs(lcD[0]-lcR*lcD[1])<=3*lcR?'shield even ':'SHIELD UNEVEN ')+lcD[0]+' want '+(lcR*lcD[1])+', in a boat'
+expect ^even :: lcOver(2)
+expect ^bracketed :: (lcBare.get()==0&&lcIn.get()>0?'bracketed ':'BARE ')+'in a boat: '+lcBr()
+js lcLag=0;'smooth'
+wait 40
+cmd /ride @s dismount
+cmd /kill @e[type=minecraft:boat]
+cmd /tp @s 0.5 149 0.5 180 0
+wait 40
+reload
+wait 60
+js lcLag=0;lcZero()
+wait 300
+expect ^even :: lcOver(2)
+expect ^bracketed :: (lcBare.get()==0&&lcIn.get()>0?'bracketed ':'BARE ')+'reopened: '+lcBr()
+shot ticks-end

@@ -13,11 +13,23 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 /** Fisk's Superheroes: EntityIronMan.getBoundingBox() of an open suit is a plate at its feet, a fifth narrower on each side. */
 class SolidBoxesTest {
     private static final AABB PLATE = new AABB(0.12, 64, 0.12, 0.48, 64, 0.48);
+
+    /** The class Entity needs the registries. */
+    @BeforeAll
+    static void registries() throws Exception {
+        var dist = net.neoforged.fml.loading.FMLLoader.class.getDeclaredField("dist");
+        dist.setAccessible(true);
+        dist.set(null, net.neoforged.api.distmarker.Dist.CLIENT);
+        net.neoforged.fml.loading.LoadingModList.of(List.of(), List.of(), List.of(), List.of(), java.util.Map.of());
+        net.minecraft.SharedConstants.tryDetectVersion();
+        net.minecraft.server.Bootstrap.bootStrap();
+    }
 
     @Test
     void thePilotWalksIntoTheOpenSuit() {

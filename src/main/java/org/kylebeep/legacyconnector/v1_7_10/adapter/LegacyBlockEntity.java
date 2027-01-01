@@ -961,18 +961,24 @@ public class LegacyBlockEntity extends BlockEntity implements org.kylebeep.legac
         if (tag.contains("mcc$msg")) {
             if (org.kylebeep.legacyconnector.core.VirtualLevels.isVirtual(level)) return;
             legacy(); // the message's handler finds the tile by coordinates
-            org.kylebeep.legacyconnector.v1_7_10.bridge.NetworkBridge.deliverToClient(tag.getString("mcc$channel"), tag.getInt("mcc$msgId"), tag.getByteArray("mcc$msg"));
-            remeshAfterDescription();
+            byte[] data = tag.getByteArray("mcc$msg");
+            org.kylebeep.legacyconnector.v1_7_10.bridge.PlayerTickOrder1710.onClient(data, () -> {
+                org.kylebeep.legacyconnector.v1_7_10.bridge.NetworkBridge.deliverToClient(tag.getString("mcc$channel"), tag.getInt("mcc$msgId"), data);
+                remeshAfterDescription();
+            });
             return;
         }
         if (tag.contains("mcc$fml")) {
             // The mod's handler finds its tile entity in the client's world by coordinates: for a copy of this block in a moving
             // contraption's render world they are contraption-local and would hit an unrelated block of the real world.
             if (org.kylebeep.legacyconnector.core.VirtualLevels.isVirtual(level)) return;
-            org.kylebeep.legacyconnector.v1_7_10.bridge.FmlChannelBridge.deliver(tag.getString("mcc$channel"), tag.getByteArray("mcc$fml"),
-                    legacyconnector.v1_7_10.cpw.mods.fml.relauncher.Side.CLIENT, legacyconnector.v1_7_10.net.minecraft.client.network.NetHandlerPlayClient.INSTANCE);
-            // a block drawn from its tile (a mod's track, whose texture the tile names) was meshed before the packet said what it is
-            remeshAfterDescription();
+            byte[] data = tag.getByteArray("mcc$fml");
+            org.kylebeep.legacyconnector.v1_7_10.bridge.PlayerTickOrder1710.onClient(data, () -> {
+                org.kylebeep.legacyconnector.v1_7_10.bridge.FmlChannelBridge.deliver(tag.getString("mcc$channel"), data,
+                        legacyconnector.v1_7_10.cpw.mods.fml.relauncher.Side.CLIENT, legacyconnector.v1_7_10.net.minecraft.client.network.NetHandlerPlayClient.INSTANCE);
+                // a block drawn from its tile (a mod's track, whose texture the tile names) was meshed before the packet said what it is
+                remeshAfterDescription();
+            });
             return;
         }
         if (tag.contains("mcc$wire")) {

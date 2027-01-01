@@ -15,7 +15,12 @@ public final class LegacyClientPayloads {
     private LegacyClientPayloads() {}
 
     public static void send(CustomPacketPayload payload) {
-        if (onClient(FMLEnvironment.dist.isClient()) && !org.kylebeep.legacyconnector.core.AfterClick.later(() -> Client.send(payload))) Client.send(payload);
+        send(payload, () -> {});
+    }
+
+    /** @param leaving told right before the payload goes to the connection, which a click can put off */
+    public static void send(CustomPacketPayload payload, Runnable leaving) {
+        if (onClient(FMLEnvironment.dist.isClient()) && !org.kylebeep.legacyconnector.core.AfterClick.later(() -> Client.send(payload, leaving))) Client.send(payload, leaving);
     }
 
     /** Whether a serverbound send can go anywhere in this distribution. */
@@ -30,9 +35,12 @@ public final class LegacyClientPayloads {
     }
 
     private static final class Client {
-        private static void send(CustomPacketPayload payload) {
+        private static void send(CustomPacketPayload payload, Runnable leaving) {
             // no game yet while mods load
-            dispatch(() -> connection(net.minecraft.client.Minecraft.getInstance()), listener -> listener.send(payload));
+            dispatch(() -> connection(net.minecraft.client.Minecraft.getInstance()), listener -> {
+                leaving.run();
+                listener.send(payload);
+            });
         }
 
         private static net.minecraft.client.multiplayer.ClientPacketListener connection(net.minecraft.client.Minecraft game) {
