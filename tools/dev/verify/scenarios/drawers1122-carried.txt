@@ -1,0 +1,28 @@
+# What a 1.12.2 tag had no place for (a horn's tune, a nest's bees, the targets of two compasses, a stack size of its own, a box's contents, a chestplate's trim)
+# in a 1.12.2 mod's drawers, which save the thing with ItemStack.writeToNBT: it comes out as it went in, also after the world was left and entered again;
+# equal things still lie together, different ones do not.
+# judge: carried-in-drawers1122: ten drawers in a row with a horn, a nest, a compass, paper, a shulker box, a sword, cobblestone, a horn, a trimmed chestplate and a compass.
+failures: all
+mods: 1.12.2 StorageDrawers-1.12.2-5.3.8
+mods: 1.12.2 Chameleon-1.12
+world: minecraft:flat
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/drawers1122-carried.js").normalize().toAbsolutePath())); "loaded"
+cmd /gamerule doMobSpawning false
+cmd /fill -5 149 -5 6 149 6 minecraft:stone
+cmd /tp @s 1.0 150 -1.5 0 20
+wait 40
+js CP.place()
+wait 10
+js CP.put()
+expect ^counts 2 1 2 32 1 2 128 1 2 1$ :: CP.counts()
+expect ^others taken in 0 0 0 0$ :: CP.refused()
+expect ^held 10 of 10 same$ :: CP.held()
+wait 20
+shot carried-in-drawers1122
+reload
+wait 40
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/drawers1122-carried.js").normalize().toAbsolutePath())); "loaded"
+expect ^counts 2 1 2 32 1 2 128 1 2 1$ :: CP.counts()
+expect ^held 10 of 10 same$ :: CP.held()
+js CP.take()
+expect ^taken 10 of 10 same$ :: CP.taken()

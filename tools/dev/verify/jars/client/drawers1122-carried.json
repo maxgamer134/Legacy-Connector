@@ -1,0 +1,6 @@
+{"suite": "drawers1122-carried",
+ "jars": [
+  {"line": ["1.12.2", "StorageDrawers-1.12.2-5.3.8"], "file": "StorageDrawers-1.12.2-5.3.8.jar", "project": "curseforge", "version": "2642386", "size": 596220, "sha1": "7a5ad491379a53cd45eced598c2ece3155bffb51", "sha512": "046c3ff4efcceb0fa287738e71f99c6becf76e5df9575edbadc5feb057a6993851dd19d3cc41f8ddbd58afc96fac424d7e6256b2ca153baef74d77e2ec25b451", "url": "https://mediafilez.forgecdn.net/files/2642/386/StorageDrawers-1.12.2-5.3.8.jar"},
+  {"line": ["1.12.2", "Chameleon-1.12"], "file": "Chameleon-1.12-4.1.3.jar", "project": "curseforge", "version": "2450900", "size": 96859, "sha1": "5ed3dd5fd1ebded57bfe525b4ece11232bd14e5e", "sha512": "4711328d97ea49ae9090f145609c4ac2c69e6bc1bf4605f7df2ee50db4b01596fbcfba3b5b8ad6dc38bb56e240995afaf2f94ce2e7a9fb3bae66dde581520a12", "url": "https://mediafilez.forgecdn.net/files/2450/900/Chameleon-1.12-4.1.3.jar"}
+ ],
+ "missing": []}
