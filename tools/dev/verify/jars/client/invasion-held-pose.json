@@ -1,5 +1,5 @@
 {"suite": "invasion-held-pose",
  "jars": [
-  {"line": ["1.7.10", "Invasion_1.1.2"], "file": "Invasion_1.1.2_1.7.10.jar", "project": "curseforge", "version": "2758834", "size": 1189673, "sha1": "be07920e0e793d331f5eb934c884448363a4cf52", "sha512": "e1ddcd877236b8acce3129159e3e2f1d07807aab0f9287749430bba95036d712518b2769351669db5e48a6a5f00e7e4f903e556ed66a55484782e33bad78f391", "url": "https://mediafilez.forgecdn.net/files/2758/834/Invasion_1.1.2_1.7.10.jar"}
+  {"line": ["1.7.10", "Invasion-1.7.10-1.1.5"], "file": "Invasion-1.7.10-1.1.5.jar", "project": "TvoJRdgw", "version": "RXkinEZk", "size": 1192485, "sha1": "3d31dea685df69bdc15adba10f23bbf0aea74c6b", "sha512": "8f0b9fa1ecef4ed8a64311775c33fe85d5a5cc527c218af73db5ab6af2f12751c22529748494e61906de47345fa91135d792144485187cd6d47c8d98b547e59e", "url": "https://cdn.modrinth.com/data/TvoJRdgw/versions/RXkinEZk/Invasion-1.7.10-1.1.5.jar"}
  ],
  "missing": []}

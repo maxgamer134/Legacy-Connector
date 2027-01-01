@@ -1,0 +1,192 @@
+# #311: torches must still be plain after minutes beside items that are switched on: every one-per-slot item of the tech mods lies charged and active in the
+# inventory for 1200 ticks, in each of its modes, and is used once. Torches are in the hand, the hotbar and the inventory. The first difference is logged.
+mods: 1.12.2 CoFHCore-1.12.2-4.6.6.1
+mods: 1.12.2 CoFHWorld-1.12.2-1.4.0.1
+mods: 1.12.2 CodeChickenLib-1.12.2-3.2.3.358
+mods: 1.12.2 RedstoneFlux-1.12-2.1.1.1
+mods: 1.12.2 ThermalFoundation-1.12.2-2.6.7.1
+mods: 1.12.2 ThermalExpansion-1.12.2-5.5.7.1
+mods: 1.12.2 ThermalDynamics-1.12.2-2.5.6.1
+mods: 1.12.2 ThermalCultivation-1.12.2-0.3.6.1
+mods: 1.12.2 ThermalInnovation-1.12.2-0.3.6.1
+mods: 1.12.2 DynamicDynamos-1.12.2-1.10
+mods: 1.12.2 quantumflux-1.12.2-2.0.18
+mods: 1.12.2 Redwoods-1.12-1.2.3
+mods: 1.12.2 zpmmod-1.2.3
+mods: 1.2.5 RedPowerCore-2.0pr5b2
+mods: 1.2.5 RedPowerControl-2.0pr5b2
+mods: 1.2.5 RedPowerLighting-2.0pr5b2
+mods: 1.2.5 RedPowerLogic-2.0pr5b2
+mods: 1.2.5 RedPowerMachine-2.0pr5b2
+mods: 1.2.5 RedPowerWiring-2.0pr5b2
+mods: 1.2.5 RedPowerWorld-2.0pr5b2
+mods: 1.16.5 DungeonCrawl-1.16.3-2.2.4
+mods: 1.16.5 engineersdecor-1.16.4-1.1.11
+mods: . curios-neoforge-9.6.1
+mods: . pehkui-3.8.3
+mods: . jei-1.21.1-neoforge-19.76
+mods: . mezz_config-1.21.1-neoforge
+world: minecraft:flat
+player: mortal
+failures: all
+cmd /gamerule doMobSpawning false
+cmd /difficulty peaceful
+cmd /time set 6000
+cmd /fill -6 148 -6 6 148 6 minecraft:stone
+cmd /fill -6 149 -6 6 153 6 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 0
+cmd /gamemode survival
+cmd /clear @s
+wait 100
+js T=function(n){return Java.type(n);};IS=T("net.minecraft.world.item.ItemStack");ITEMS=T("net.minecraft.world.item.Items");R=T("net.minecraft.core.registries.BuiltInRegistries").ITEM;BP=T("net.minecraft.core.BlockPos");RL=T("net.minecraft.resources.ResourceLocation");CT=T("net.minecraft.world.inventory.ClickType");CAP=T("net.neoforged.neoforge.capabilities.Capabilities$ItemHandler");ID=function(s){return ""+R.getKey(s.getItem());};FIRST="";SEEN=[0,0];CONT=[[0,149,2],[2,149,0],[-2,150,0],[-2,149,0],[-2,148,0],[-2,150,-2],[-2,149,-2],[-2,148,-2],[1,149,-3],[-1,149,-3]];"ok"
+js look1=function(where,s){if(s.isEmpty()||ID(s)!="minecraft:torch")return;SEEN[0]++;SEEN[1]+=s.getCount();if((!s.getComponentsPatch().isEmpty()||s.getComponents().size()!=new IS(ITEMS.TORCH).getComponents().size())&&BAD.length<4)BAD.push(where+" x"+s.getCount()+" "+s.getComponentsPatch().toString()+" all "+s.getComponents().keySet().toString());};"ok"
+js lookP=function(side,p){var I=p.getInventory();for(var i=0;i<I.getContainerSize();i++)look1(side+" inventory "+i,I.getItem(i));var m=p.containerMenu;for(var i=0;i<m.slots.size();i++)look1(side+" menu "+i,m.slots.get(i).getItem());look1(side+" cursor",m.getCarried());};"ok"
+js lookW=function(){var l=server.overworld();var p=server.getPlayerList().getPlayers().get(0);lookP("server",p);for(var k=0;k<CONT.length;k++){var c=CONT[k],h=l.getCapability(CAP.BLOCK,new BP(c[0],c[1],c[2]),null);if(h!=null)for(var i=0;i<h.getSlots();i++)look1("block "+c+" slot "+i,h.getStackInSlot(i));}var es=l.getEntitiesOfClass(T("net.minecraft.world.entity.item.ItemEntity").class,p.getBoundingBox().inflate(24));for(var i=0;i<es.size();i++)look1("on the ground",es.get(i).getItem());};"ok"
+js chk=function(a){BAD=[];SEEN=[0,0];server.executeBlocking(function(){try{lookW();}catch(e){BAD.push("error "+e);}});lookP("client",mc.player);if(BAD.length==0)return "CLEAN "+SEEN[0]+" stacks "+SEEN[1]+" torches after "+a;var d="DIFF after "+a+": "+BAD.join(" | ");if(FIRST==""){FIRST=d;log.info("TORCH311 FIRST "+d);}return d;};"ok"
+js cnt=function(x,y,z){var n=0;server.executeBlocking(function(){var h=server.overworld().getCapability(CAP.BLOCK,new BP(x,y,z),null);if(h!=null)for(var i=0;i<h.getSlots();i++){var s=h.getStackInSlot(i);if(!s.isEmpty()&&ID(s)=="minecraft:torch")n+=s.getCount();}});return n;};"ok"
+js mine=function(){var n=0,I=mc.player.getInventory();for(var i=0;i<I.getContainerSize();i++){var s=I.getItem(i);if(!s.isEmpty()&&ID(s)=="minecraft:torch")n+=s.getCount();}return n;};"ok"
+js click=function(i,b,t){mc.gameMode.handleInventoryMouseClick(mc.player.containerMenu.containerId,i,b,t,mc.player);};"ok"
+js shift=function(fromMine){var m=mc.player.containerMenu,n=0;for(var i=0;i<m.slots.size();i++){var s=m.slots.get(i),it=s.getItem();if((s.container==mc.player.getInventory())==fromMine&&!it.isEmpty()&&ID(it)=="minecraft:torch"){click(i,0,CT.QUICK_MOVE);n++;}}return n;};"ok"
+js named=function(ns,name){var it=R.keySet().iterator();while(it.hasNext()){var k=it.next();if(""+k.getNamespace()!=ns)continue;var i=R.get(k);if(""+new IS(i).getHoverName().getString()==name)return i;}return null;};"ok"
+js put=function(slot,stack){server.executeBlocking(function(){server.getPlayerList().getPlayers().get(0).getInventory().setItem(slot,stack.copy());});};"ok"
+js aim=function(x,y,z){mc.player.lookAt(T("net.minecraft.commands.arguments.EntityAnchorArgument$Anchor").EYES,new (T("net.minecraft.world.phys.Vec3"))(x,y,z));};"ok"
+expect ^true true true :: ""+(named("thermaldynamics","Itemduct")!=null)+" "+(named("thermaldynamics","Servo")!=null)+" "+(""+R.getKey(R.get(RL.parse("thermalexpansion:satchel")))=="thermalexpansion:satchel")
+js HELD=function(){return "HELD "+mine();};"ok"
+expect ^FRESH :: "FRESH "+new IS(ITEMS.TORCH).getComponents().size()+" "+new IS(ITEMS.TORCH).getComponents().keySet().toString()
+js lcL=[];(function(){var it=R.keySet().iterator();while(it.hasNext()){var k=it.next();if(["thermalexpansion","thermalinnovation","thermalfoundation","thermalcultivation","cofhcore","quantumflux","zpmmod"].indexOf(""+k.getNamespace())<0)continue;var i=R.get(k);if(new IS(i).getMaxStackSize()==1&&!(i instanceof T("net.minecraft.world.item.BlockItem")))lcL.push(""+k);}lcL.sort();log.info("TORCH311 items "+lcL.length+": "+lcL.join(" "));})();"ok"
+expect ^ITEMS\s([2-9]\d|\d{3}) :: "ITEMS "+lcL.length
+js lcB=function(b,mode){var r="";server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),I=p.getInventory();p.closeContainer();I.clearContent();I.selected=0;I.setItem(0,new IS(ITEMS.TORCH,20));I.setItem(4,new IS(ITEMS.TORCH,7));I.setItem(35,new IS(ITEMS.TORCH,64));var tag=T("net.minecraft.nbt.TagParser").parseTag("{Active:1b,Energy:400000,Mode:"+mode+"}");for(var k=0;k<24;k++){var id=lcL[b*24+k];if(!id)break;var s=new IS(R.get(RL.parse(id)));s.set(T("net.minecraft.core.component.DataComponents").CUSTOM_DATA,T("net.minecraft.world.item.component.CustomData").of(tag.copy()));I.setItem(9+k,s);}lcT=server.overworld().getGameTime();r="PUT "+b;}catch(e){r="error "+e;}});return r;};"ok"
+js lcU=function(){server.executeBlocking(function(){var p=server.getPlayerList().getPlayers().get(0),I=p.getInventory();for(var k=9;k<33;k++){var s=I.getItem(k);if(s.isEmpty())continue;try{I.setItem(8,s);I.setItem(k,IS.EMPTY);I.selected=8;p.gameMode.useItem(p,p.serverLevel(),I.getItem(8),T("net.minecraft.world.InteractionHand").MAIN_HAND);}catch(e){log.info("TORCH311 use "+ID(s)+" "+e);}p.stopUsingItem();I.setItem(k,I.getItem(8));I.setItem(8,IS.EMPTY);I.selected=0;}});return "USED";};"ok"
+js lcG=function(w){var c=chk(w);if(!/^CLEAN/.test(c))return c;var t=server.overworld().getGameTime()-lcT;return (t>=1200?"CLEAN ":"SHORT ")+t+" ticks "+SEEN[1]+" torches "+w;};"ok"
+js lcL.length>0?lcB(0,0):"none"
+wait 5
+js lcU()
+wait 10
+cmd /tick sprint 1200
+wait 120
+expect ^(CLEAN\s\d+\sticks\s[1-9]|NONE) :: lcL.length>0?lcG("batch 0 mode 0"):"NONE"
+js lcL.length>0?lcB(0,1):"none"
+wait 5
+cmd /tick sprint 1200
+wait 120
+expect ^(CLEAN\s\d+\sticks\s[1-9]|NONE) :: lcL.length>0?lcG("batch 0 mode 1"):"NONE"
+js lcL.length>0?lcB(0,2):"none"
+wait 5
+cmd /tick sprint 1200
+wait 120
+expect ^(CLEAN\s\d+\sticks\s[1-9]|NONE) :: lcL.length>0?lcG("batch 0 mode 2"):"NONE"
+js lcL.length>0?lcB(0,3):"none"
+wait 5
+cmd /tick sprint 1200
+wait 120
+expect ^(CLEAN\s\d+\sticks\s[1-9]|NONE) :: lcL.length>0?lcG("batch 0 mode 3"):"NONE"
+js lcL.length>0?lcB(0,4):"none"
+wait 5
+cmd /tick sprint 1200
+wait 120
+expect ^(CLEAN\s\d+\sticks\s[1-9]|NONE) :: lcL.length>0?lcG("batch 0 mode 4"):"NONE"
+js lcL.length>0?lcB(0,5):"none"
+wait 5
+cmd /tick sprint 1200
+wait 120
+expect ^(CLEAN\s\d+\sticks\s[1-9]|NONE) :: lcL.length>0?lcG("batch 0 mode 5"):"NONE"
+js lcL.length>24?lcB(1,0):"none"
+wait 5
+js lcU()
+wait 10
+cmd /tick sprint 1200
+wait 120
+expect ^(CLEAN\s\d+\sticks\s[1-9]|NONE) :: lcL.length>24?lcG("batch 1 mode 0"):"NONE"
+js lcL.length>24?lcB(1,1):"none"
+wait 5
+cmd /tick sprint 1200
+wait 120
+expect ^(CLEAN\s\d+\sticks\s[1-9]|NONE) :: lcL.length>24?lcG("batch 1 mode 1"):"NONE"
+js lcL.length>24?lcB(1,2):"none"
+wait 5
+cmd /tick sprint 1200
+wait 120
+expect ^(CLEAN\s\d+\sticks\s[1-9]|NONE) :: lcL.length>24?lcG("batch 1 mode 2"):"NONE"
+js lcL.length>24?lcB(1,3):"none"
+wait 5
+cmd /tick sprint 1200
+wait 120
+expect ^(CLEAN\s\d+\sticks\s[1-9]|NONE) :: lcL.length>24?lcG("batch 1 mode 3"):"NONE"
+js lcL.length>24?lcB(1,4):"none"
+wait 5
+cmd /tick sprint 1200
+wait 120
+expect ^(CLEAN\s\d+\sticks\s[1-9]|NONE) :: lcL.length>24?lcG("batch 1 mode 4"):"NONE"
+js lcL.length>24?lcB(1,5):"none"
+wait 5
+cmd /tick sprint 1200
+wait 120
+expect ^(CLEAN\s\d+\sticks\s[1-9]|NONE) :: lcL.length>24?lcG("batch 1 mode 5"):"NONE"
+js lcL.length>48?lcB(2,0):"none"
+wait 5
+js lcU()
+wait 10
+cmd /tick sprint 1200
+wait 120
+expect ^(CLEAN\s\d+\sticks\s[1-9]|NONE) :: lcL.length>48?lcG("batch 2 mode 0"):"NONE"
+js lcL.length>48?lcB(2,1):"none"
+wait 5
+cmd /tick sprint 1200
+wait 120
+expect ^(CLEAN\s\d+\sticks\s[1-9]|NONE) :: lcL.length>48?lcG("batch 2 mode 1"):"NONE"
+js lcL.length>48?lcB(2,2):"none"
+wait 5
+cmd /tick sprint 1200
+wait 120
+expect ^(CLEAN\s\d+\sticks\s[1-9]|NONE) :: lcL.length>48?lcG("batch 2 mode 2"):"NONE"
+js lcL.length>48?lcB(2,3):"none"
+wait 5
+cmd /tick sprint 1200
+wait 120
+expect ^(CLEAN\s\d+\sticks\s[1-9]|NONE) :: lcL.length>48?lcG("batch 2 mode 3"):"NONE"
+js lcL.length>48?lcB(2,4):"none"
+wait 5
+cmd /tick sprint 1200
+wait 120
+expect ^(CLEAN\s\d+\sticks\s[1-9]|NONE) :: lcL.length>48?lcG("batch 2 mode 4"):"NONE"
+js lcL.length>48?lcB(2,5):"none"
+wait 5
+cmd /tick sprint 1200
+wait 120
+expect ^(CLEAN\s\d+\sticks\s[1-9]|NONE) :: lcL.length>48?lcG("batch 2 mode 5"):"NONE"
+js lcL.length>72?lcB(3,0):"none"
+wait 5
+js lcU()
+wait 10
+cmd /tick sprint 1200
+wait 120
+expect ^(CLEAN\s\d+\sticks\s[1-9]|NONE) :: lcL.length>72?lcG("batch 3 mode 0"):"NONE"
+js lcL.length>72?lcB(3,1):"none"
+wait 5
+cmd /tick sprint 1200
+wait 120
+expect ^(CLEAN\s\d+\sticks\s[1-9]|NONE) :: lcL.length>72?lcG("batch 3 mode 1"):"NONE"
+js lcL.length>72?lcB(3,2):"none"
+wait 5
+cmd /tick sprint 1200
+wait 120
+expect ^(CLEAN\s\d+\sticks\s[1-9]|NONE) :: lcL.length>72?lcG("batch 3 mode 2"):"NONE"
+js lcL.length>72?lcB(3,3):"none"
+wait 5
+cmd /tick sprint 1200
+wait 120
+expect ^(CLEAN\s\d+\sticks\s[1-9]|NONE) :: lcL.length>72?lcG("batch 3 mode 3"):"NONE"
+js lcL.length>72?lcB(3,4):"none"
+wait 5
+cmd /tick sprint 1200
+wait 120
+expect ^(CLEAN\s\d+\sticks\s[1-9]|NONE) :: lcL.length>72?lcG("batch 3 mode 4"):"NONE"
+js lcL.length>72?lcB(3,5):"none"
+wait 5
+cmd /tick sprint 1200
+wait 120
+expect ^(CLEAN\s\d+\sticks\s[1-9]|NONE) :: lcL.length>72?lcG("batch 3 mode 5"):"NONE"
+inv
+wait 10
+shot torch311-powered
+close

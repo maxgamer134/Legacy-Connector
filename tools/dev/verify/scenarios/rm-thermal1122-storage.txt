@@ -17,7 +17,8 @@ cmd /fill -6 148 -6 60 148 24 minecraft:stone
 cmd /tp @s 0.5 149 -3
 wait 60
 js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/rm-thermal1122.js").normalize().toAbsolutePath())); "loaded"
-expect ^RMT.MODS.9$ :: say("MODS "+["cofhcore","cofhworld","redstoneflux","codechickenlib","thermalfoundation","thermalexpansion","thermaldynamics","thermalcultivation","thermalinnovation"].filter(function(m){return Java.type("net.neoforged.fml.ModList").get().isLoaded(m);}).length)
+# RedstoneFlux is left out on purpose: its API is NeoForge's energy
+expect ^RMT.MODS.8$ :: say("MODS "+["cofhcore","cofhworld","codechickenlib","thermalfoundation","thermalexpansion","thermaldynamics","thermalcultivation","thermalinnovation"].filter(function(m){return Java.type("net.neoforged.fml.ModList").get().isLoaded(m);}).length)
 js fluidIds()
 cmd /fill -1 149 2 -1 149 2 minecraft:water
 cmd /setblock 1 149 2 minecraft:water
@@ -27,7 +28,7 @@ js put(10,149,2,"Arboreal Extractor")
 js put(18,149,2,"Aquatic Entangler")
 js put(24,149,2,"Lexical Transmuter")
 js put(27,149,2,"Insightful Condenser")
-js put(30,149,2,"Acquisition Apparatus")
+js put(30,149,2,"Vacuumulator")
 js put(33,149,2,"Fluid Allocator")
 js put(36,149,2,"Item Allocator")
 js put(39,149,2,"Factorizer")
@@ -60,7 +61,7 @@ js read("Insightful Condenser",27,149,2)
 wait 10
 shot rmt-dev-27
 js shut()
-js read("Acquisition Apparatus",30,149,2)
+js read("Vacuumulator",30,149,2)
 wait 10
 shot rmt-dev-30
 js shut()

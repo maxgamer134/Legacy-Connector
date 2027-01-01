@@ -44,6 +44,7 @@ function stack(what, count) {
     if (what.indexOf(":") >= 0) s = new Stack(Reg.ITEM.get(RL.parse(what)));
     else {
         if (names === null) buildNames();
+        if (names[what] === undefined && names[what + " (Basic)"] !== undefined) what += " (Basic)";
         if (names[what] === undefined) throw "no item named " + what;
         s = new Stack(Reg.ITEM.get(RL.parse(names[what][0])));
     }

@@ -108,7 +108,7 @@ function thermalOreDrops(itemId, min, max, xpExpected) {
     thermalOreEvents.forEach(function (event) {
         if (event.block !== thermalOreFixture.block || event.fortune !== (thermalOreFixture.enchantment === "fortune" ? 3 : 0) || event.silk !== (thermalOreFixture.enchantment === "silk" ? 1 : 0)) throw new Error("Wrong loot context: " + JSON.stringify(event));
     });
-    if (xpExpected ? xp <= 0 : xp !== 0) throw new Error("Unexpected experience: " + xp);
+    if (xpExpected instanceof Array ? xp < xpExpected[0] || xp > xpExpected[1] : xpExpected ? xp <= 0 : xp !== 0) throw new Error("Unexpected experience: " + xp);
     log.info("THERMAL311 mode=" + thermalOreFixture.mode + " block=" + thermalOreFixture.block + " enchantment=" + thermalOreFixture.enchantment + " canceled=" + thermalOreFixture.cancel + " drops=" + itemId + "x" + count + " events=" + thermalOreEvents.length + " xp=" + xp);
     return "ore drops passed";
 }

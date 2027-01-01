@@ -66,6 +66,7 @@ expect ore fixture prepared :: thermalOrePrepare(2, "minecraft:deepslate_diamond
 wait 10
 expect survival attack queued :: thermalOreAttack()
 wait 40
-expect ore drops passed :: thermalOreDrops("minecraft:diamond", 0, 0, false)
+# The mod gives the experience of the eight blocks around itself (Block.dropXpOnBlockBreak after harvestBlock), cancelled drops or not: 3 to 7 each
+expect ore drops passed :: thermalOreDrops("minecraft:diamond", 0, 0, [24, 56])
 expect loot observer removed :: thermalOreUnwatch()
 logabsent onBlockStartBreak.*failed

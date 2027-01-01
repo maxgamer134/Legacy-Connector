@@ -18,7 +18,8 @@ cmd /fill -6 148 -6 60 148 24 minecraft:stone
 cmd /tp @s 0.5 149 -3
 wait 60
 js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/rm-thermal1122.js").normalize().toAbsolutePath())); "loaded"
-expect ^RMT.MODS.9$ :: say("MODS "+["cofhcore","cofhworld","redstoneflux","codechickenlib","thermalfoundation","thermalexpansion","thermaldynamics","thermalcultivation","thermalinnovation"].filter(function(m){return Java.type("net.neoforged.fml.ModList").get().isLoaded(m);}).length)
+# RedstoneFlux is left out on purpose: its API is NeoForge's energy
+expect ^RMT.MODS.8$ :: say("MODS "+["cofhcore","cofhworld","codechickenlib","thermalfoundation","thermalexpansion","thermaldynamics","thermalcultivation","thermalinnovation"].filter(function(m){return Java.type("net.neoforged.fml.ModList").get().isLoaded(m);}).length)
 js fluidIds()
 js dumpNames()
 js put(0,149,2,"Redstone Furnace")
