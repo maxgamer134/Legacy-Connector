@@ -610,4 +610,55 @@ public final class Redirects194 {
             return java.util.Collections.unmodifiableMap(all).entrySet();
         }
     };
+
+    // ------------------------------------------------------------------ potions: until 1.10.2 a bottle without a tag was a water bottle, since 1.11 it is the empty potion
+
+    /** {@code PotionUtils.getPotionFromItem(stack)}. */
+    public static legacyconnector.v1_12_2.net.minecraft.potion.PotionType potionOf(legacyconnector.v1_12_2.net.minecraft.item.ItemStack stack) {
+        return potionOf(stack.getTagCompound());
+    }
+
+    /** {@code PotionUtils.getPotionTypeFromNBT(tag)}. */
+    public static legacyconnector.v1_12_2.net.minecraft.potion.PotionType potionOf(legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound tag) {
+        return tag == null ? legacyconnector.v1_12_2.net.minecraft.init.PotionTypes.WATER : legacyconnector.v1_12_2.net.minecraft.potion.PotionUtils.getPotionTypeFromNBT(tag);
+    }
+
+    /** {@code BrewingRecipeRegistry.getOutput(input, ingredient)}. */
+    public static legacyconnector.v1_12_2.net.minecraft.item.ItemStack brewed(legacyconnector.v1_12_2.net.minecraft.item.ItemStack input,
+            legacyconnector.v1_12_2.net.minecraft.item.ItemStack ingredient) {
+        if (input.getCount() == 1 && untaggedBottle(input)) {   // the game's own mixes were the registry's first recipe
+            var mixed = new legacyconnector.v1_12_2.net.minecraftforge.common.brewing.VanillaBrewingRecipe().getOutput(water(input), ingredient);
+            if (!mixed.isEmpty()) return mixed;
+        }
+        return legacyconnector.v1_12_2.net.minecraftforge.common.brewing.BrewingRecipeRegistry.getOutput(input, ingredient);
+    }
+
+    /** {@code BrewingRecipeRegistry.hasOutput(input, ingredient)}. */
+    public static boolean brews(legacyconnector.v1_12_2.net.minecraft.item.ItemStack input, legacyconnector.v1_12_2.net.minecraft.item.ItemStack ingredient) {
+        return !brewed(input, ingredient).isEmpty();
+    }
+
+    /** {@code PotionHelper.doReaction(reagent, potionIn)}: {@code potionIn} itself when nothing brews. */
+    public static legacyconnector.v1_12_2.net.minecraft.item.ItemStack reaction(legacyconnector.v1_12_2.net.minecraft.item.ItemStack reagent,
+            legacyconnector.v1_12_2.net.minecraft.item.ItemStack potionIn) {
+        if (!untaggedBottle(potionIn)) return legacyconnector.v1_12_2.net.minecraft.potion.PotionHelper.doReaction(reagent, potionIn);
+        var water = water(potionIn);
+        var out = legacyconnector.v1_12_2.net.minecraft.potion.PotionHelper.doReaction(reagent, water);
+        return out == water ? potionIn : out;
+    }
+
+    /** {@code PotionHelper.hasConversions(input, reagent)}. */
+    public static boolean reacts(legacyconnector.v1_12_2.net.minecraft.item.ItemStack input, legacyconnector.v1_12_2.net.minecraft.item.ItemStack reagent) {
+        return legacyconnector.v1_12_2.net.minecraft.potion.PotionHelper.hasConversions(untaggedBottle(input) ? water(input) : input, reagent);
+    }
+
+    /** One of the brewing stand's bottles without a tag. 1.8.9 wrote the potion into the damage value: such a bottle is no water. */
+    private static boolean untaggedBottle(legacyconnector.v1_12_2.net.minecraft.item.ItemStack stack) {
+        return !stack.isEmpty() && stack.getTagCompound() == null && stack.getItemDamage() == 0
+                && legacyconnector.v1_12_2.net.minecraft.potion.PotionHelper.IS_POTION_ITEM.apply(stack);
+    }
+
+    private static legacyconnector.v1_12_2.net.minecraft.item.ItemStack water(legacyconnector.v1_12_2.net.minecraft.item.ItemStack stack) {
+        return legacyconnector.v1_12_2.net.minecraft.potion.PotionUtils.addPotionToItemStack(stack.copy(), legacyconnector.v1_12_2.net.minecraft.init.PotionTypes.WATER);
+    }
 }
