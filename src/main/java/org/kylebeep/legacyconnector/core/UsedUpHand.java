@@ -1,6 +1,7 @@
 package org.kylebeep.legacyconnector.core;
 
 import java.lang.ref.WeakReference;
+import java.util.ArrayDeque;
 import java.util.function.Supplier;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
@@ -11,7 +12,9 @@ import net.minecraft.world.item.Items;
  * beside it, and the mod then wrote the used-up stack back to the hand. Today the slot counts as free: the full vial went there and was written over.
  */
 public final class UsedUpHand {
-    private static final ThreadLocal<WeakReference<ItemStack>> LAST = new ThreadLocal<>();
+    /** The last few of this tick: a mod may use up a second stack (a bottle beside the tool in the hand) before it gives anything. */
+    private static final ThreadLocal<ArrayDeque<WeakReference<ItemStack>>> LAST = ThreadLocal.withInitial(ArrayDeque::new);
+    private static final int KNOWN = 16;
 
     private UsedUpHand() {}
 
@@ -22,7 +25,14 @@ public final class UsedUpHand {
 
     /** A mod, not the game, used {@code stack} up. */
     public static void usedUp(ItemStack stack) {
-        LAST.set(new WeakReference<>(stack));
+        var last = LAST.get();
+        if (last.size() >= KNOWN) last.pollFirst();
+        last.addLast(new WeakReference<>(stack));
+    }
+
+    private static boolean known(ItemStack held) {
+        for (var used : LAST.get()) if (used.get() == held) return true;
+        return false;
     }
 
     /** Whether a used-up stack kept its slot in the version a mod was written for. */
@@ -35,8 +45,7 @@ public final class UsedUpHand {
         int slot = inventory.selected;
         if (slot < 0 || slot >= inventory.items.size()) return run.get();
         ItemStack held = inventory.items.get(slot);
-        var last = LAST.get();
-        if (!held.isEmpty() || last == null || last.get() != held) return run.get();
+        if (!held.isEmpty() || held == ItemStack.EMPTY || !known(held)) return run.get();
         ItemStack taken = new ItemStack(Items.BARRIER, 64); // nothing is added to a full one; no event or sound: nothing changes for the player
         inventory.items.set(slot, taken);
         try {

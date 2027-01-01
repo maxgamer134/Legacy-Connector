@@ -249,7 +249,9 @@ public final class Redirects1102 {
         int n = Math.min(amount, stack.mcc$size());
         ItemStack part = stack.mcc$copyOfAnySize();
         part.setCount(n);
+        var live = stack.mcc$backing();
         stack.shrink(n);
+        if (live != null && live.isEmpty()) org.kylebeep.legacyconnector.core.UsedUpHand.usedUp(live);
         return part;
     }
 
