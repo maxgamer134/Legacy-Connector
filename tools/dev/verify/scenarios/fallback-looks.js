@@ -51,7 +51,7 @@
             server.executeBlocking(function () {
                 var level = server.overworld(), n = 0, names = String(System.getProperty('lc.looks')).split(' ');
                 names.forEach(function (name, i) {
-                    if (i >= 60 || name == '') return;
+                    if (i >= 210 || name == '') return;
                     try {
                         var block = Blocks.get(Id.parse(name.split('#')[0]));
                         level.setBlock(new Pos(2 * (i % 6), -59, 8 * Math.floor(i / 6)), block.getStateDefinition().getPossibleStates().get(Number(name.split('#')[1])), 2);
