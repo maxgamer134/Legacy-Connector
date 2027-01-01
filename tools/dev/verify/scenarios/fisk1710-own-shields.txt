@@ -14,7 +14,7 @@ cmd /fill -8 149 -7 8 158 -7 minecraft:black_concrete
 cmd /tp @s 0.5 149 0.5 0 0
 cmd /gamemode survival
 wait 20
-expect ^ready$ :: (function(){hCl=Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').class.getClassLoader();hEB=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge');hV=hCl.loadClass('com.fiskmods.heroes.common.data.var.Vars');hEng=hCl.loadClass('com.fiskmods.heroes.pack.HeroPackEngine').getField('INSTANCE').get(null);hE=function(w){return ['SHIELD','SHIELD_TIMER','SHIELD_BLOCKING','SHIELD_BLOCKING_TIMER','BLADE','BLADE_TIMER'].map(function(n){return n.toLowerCase()+' '+hV.getField(n).get(null).get(w);}).join(' ');};hState=function(){var s='';server.executeBlocking(function(){s=hE(hEB.wrap(server.getPlayerList().getPlayers().get(0)));});return 'C '+hE(hEB.wrap(mc.player))+' | S '+s;};hWear=function(name){var r='none';server.executeBlocking(function(){try{var H=hCl.loadClass('com.fiskmods.heroes.common.hero.Hero'),Str=Java.type('java.lang.String'),IA=hCl.loadClass('com.fiskmods.heroes.common.hero.ItemHeroArmor'),It=hCl.loadClass('legacyconnector.v1_7_10.net.minecraft.item.Item');var h=H.getMethod('getHeroFromName',Str.class).invoke(null,name);if(h==null){r='no hero '+name;return;}var make=IA.getMethod('create',It,H,Java.type('boolean').class),p=hEB.wrap(server.getPlayerList().getPlayers().get(0)),k=0;for(var i=0;i<4;i++){var it=h.getItem(i);p.setCurrentItemOrArmor(4-i,it==null?null:make.invoke(null,it,h,false));if(it!=null)k++;}r='wears '+k;}catch(e){r='err '+e;}});return r;};hCam=function(n){mc.options.setCameraType(Java.type('net.minecraft.client.CameraType')[n]);return n;};hKey=function(down){mc.options.keyShift.setDown(down);return 'sneak '+down;};return 'ready';})()
+expect ^ready$ :: (function(){hCl=Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').class.getClassLoader();hEB=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge');hV=hCl.loadClass('com.fiskmods.heroes.common.data.var.Vars');hEng=hCl.loadClass('com.fiskmods.heroes.pack.HeroPackEngine').getField('INSTANCE').get(null);hE=function(w){return ['SHIELD','SHIELD_TIMER','SHIELD_BLOCKING','SHIELD_BLOCKING_TIMER','BLADE','BLADE_TIMER'].map(function(n){return n.toLowerCase()+' '+hV.getField(n).get(null).get(w);}).join(' ');};hState=function(){var s='';server.executeBlocking(function(){s=hE(hEB.wrap(server.getPlayerList().getPlayers().get(0)));});return 'C '+hE(hEB.wrap(mc.player))+' | S '+s;};hWear=function(name){var r='none';server.executeBlocking(function(){try{var H=hCl.loadClass('com.fiskmods.heroes.common.hero.Hero'),Str=Java.type('java.lang.String'),IA=hCl.loadClass('com.fiskmods.heroes.common.hero.ItemHeroArmor'),It=hCl.loadClass('legacyconnector.v1_7_10.net.minecraft.item.Item');var h=H.getMethod('getHeroFromName',Str.class).invoke(null,name);if(h==null){r='no hero '+name;return;}var make=IA.getMethod('create',It,H,Java.type('boolean').class),p=hEB.wrap(server.getPlayerList().getPlayers().get(0)),k=0;for(var i=0;i<4;i++){var it=h.getItem(i);p.setCurrentItemOrArmor(4-i,it==null?null:make.invoke(null,it,h,false));if(it!=null)k++;}r='wears '+k;}catch(e){r='err '+e;}});return r;};hCam=function(n){mc.options.setCameraType(Java.type('net.minecraft.client.CameraType')[n]);return n;};hPress=function(name,down){for(var k of mc.options.keyMappings)if(String(k.getName()).toLowerCase().indexOf(name)>=0){mc.keyboardHandler.keyPress(mc.getWindow().getWindow(),k.getKey().getValue(),0,down?1:0,0);return name+' '+down;}return 'no key';};hKey=function(down){mc.options.keyShift.setDown(down);return 'sneak '+down;};return 'ready';})()
 expect ^wears [1-4]$ :: hWear('fiskheroes:iron_man_mk50')
 wait 50
 holdkey suitAbility5 1
@@ -23,7 +23,7 @@ shot mk50-closed
 # Mk 50's shield is there only while sneak and its key are held, and it blocks all that time (its power says "isToggle": false)
 js hKey(true)
 wait 6
-holdkey suitAbility2 200
+js hPress('suitability2',true)
 wait 30
 expect ^C shield true shield_timer 1(\.0)? shield_blocking true .*\| S shield true shield_timer 1(\.0)? shield_blocking true :: hState()
 js hCam('THIRD_PERSON_FRONT')
@@ -35,7 +35,8 @@ shot mk50-open-back
 js hCam('FIRST_PERSON')
 wait 6
 shot mk50-open-first
-wait 200
+js hPress('suitability2',false)
+wait 30
 expect ^C shield false shield_timer 0(\.0)? .*\| S shield false shield_timer 0(\.0)? :: hState()
 js hKey(false)
 wait 20
