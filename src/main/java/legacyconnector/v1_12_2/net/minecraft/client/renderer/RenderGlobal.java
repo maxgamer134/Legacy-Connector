@@ -244,18 +244,19 @@ public class RenderGlobal implements legacyconnector.v1_12_2.net.minecraft.clien
         return list;
     }
 
-    // The pass entry points of 1.12's chunk renderer. The modern level renderer owns these passes. On the game's own instance they draw
-    // nothing (the modern renderer has drawn the frame). A mod's own instance bound to the client's world draws the block layers again
-    // under its own camera (a second view: iChunUtil's world portals in Portal Gun, see client/SecondWorldView); one bound to a world of
-    // its own (a world drawn into a framebuffer, as NTM's FakeWorldRenderer does) gets no output, but links and runs.
+    // The pass entry points of 1.12's chunk renderer. The modern level renderer owns these passes, so while it draws the frame's world they draw
+    // nothing on the game's own instance. Asked at any other time the game's instance draws them where the mod is drawing (a gun's scope: an
+    // EntityRenderer of the mod's own draws the world into a framebuffer with Minecraft.renderGlobal). A mod's own instance bound to the client's world
+    // always draws under the mod's camera (a second view: iChunUtil's world portals in Portal Gun, see client/SecondWorldView); one bound to a
+    // world of its own (a world drawn into a framebuffer, as NTM's FakeWorldRenderer does) gets no output, but links and runs.
 
     /** The world a mod bound to its own instance ({@link #setWorldAndLoadRenderers}); null: the client's world. */
     private legacyconnector.v1_12_2.net.minecraft.client.multiplayer.WorldClient mcc$boundWorld;
 
-    /** Whether this is a mod's own instance drawing the client's world (a second view), not the game's instance. */
+    /** Whether a pass asked for now is drawn for a view of a mod's own of the client's world. */
     private boolean mcc$secondView() {
-        if (this == instance) return false;
         var world = Minecraft.mcc$get$world(mc);
+        if (this == instance) return world != null && com.mojang.blaze3d.systems.RenderSystem.isOnRenderThread() && !org.kylebeep.legacyconnector.client.SecondWorldView.gameDraws();
         if (mcc$boundWorld == null || mcc$boundWorld == world) return world != null;
         try {
             return world != null && mcc$boundWorld.mcc$level() == world.mcc$level();
@@ -284,30 +285,127 @@ public class RenderGlobal implements legacyconnector.v1_12_2.net.minecraft.clien
     /** Tile entities drawn outside their chunks (the modern renderer tracks block entities itself). */
     public Set<Object> setTileEntities = new java.util.HashSet<>();
 
+    /** What {@link #setupTerrain} found for a view outside the frame, and the frame it was found after; 1.12.2 kept such a choice until the next one too. */
+    private Object mcc$terrain;
+    private long mcc$terrainFrame;
+
+    /** Chooses the sections the next block layers of a view outside the frame show; the frame's own are the modern renderer's. */
     public void setupTerrain(Entity viewEntity, double partialTicks, legacyconnector.v1_12_2.net.minecraft.client.renderer.culling.ICamera camera, int frameCount,
             boolean playerSpectator) {
+        if (viewEntity == null || !mcc$secondView()) return;
+        mcc$terrain = org.kylebeep.legacyconnector.client.SecondWorldView.terrainFor(viewEntity.mcc$entity, partialTicks);
+        mcc$terrainFrame = org.kylebeep.legacyconnector.client.SecondWorldView.frames();
     }
 
     public void updateChunks(long finishTimeNano) {
     }
 
     /**
-     * Draws a chunk layer. The game's instance draws nothing (the modern renderer has drawn the layers); a second view draws the layer's
-     * sections under the camera the mod loaded, from {@code entityIn}'s position (see client/SecondWorldView).
+     * Draws a chunk layer under the camera the mod loaded, from {@code entityIn}'s position (see client/SecondWorldView). In the frame's own world the
+     * game's instance draws nothing: the modern renderer has drawn the layers.
      */
     public int renderBlockLayer(legacyconnector.v1_12_2.net.minecraft.util.BlockRenderLayer blockLayerIn, double partialTicks, int pass, Entity entityIn) {
         if (blockLayerIn == null || entityIn == null || !mcc$secondView()) return 0;
-        return org.kylebeep.legacyconnector.client.SecondWorldView.drawLayer(blockLayerIn.ordinal(), entityIn.mcc$entity, partialTicks);
+        var terrain = mcc$terrainFrame == org.kylebeep.legacyconnector.client.SecondWorldView.frames() ? mcc$terrain : null;
+        return org.kylebeep.legacyconnector.client.SecondWorldView.drawLayer(blockLayerIn.ordinal(), entityIn.mcc$entity, partialTicks,
+                (org.kylebeep.legacyconnector.client.SecondWorldView.Terrain) terrain);
     }
 
     /**
-     * Draws nothing itself (the modern renderer has drawn the entities); for mods' mixins it runs at its place of the frame
-     * ({@code WorldPasses1122}), with the tile entity batch 1.12.2 opened and closed here, where they inject.
+     * The entities and tile entities {@code camera} sees, drawn from the render view entity's place for the current render pass: for a view of a mod's
+     * own. In the frame's own world the game's instance draws nothing itself (the modern renderer has drawn the entities); for mods' mixins it runs at
+     * its place of the frame ({@code WorldPasses1122}), with the tile entity batch 1.12.2 opened and closed here, where they inject.
+     *
+     * <p>1.12.2 went through the entities and tile entities of the visible chunks; the modern renderer keeps no such lists for a view of the mod's, so the
+     * world's own are asked, and the same questions leave out what is out of range or sight. The coloured outline of glowing entities is not
+     * drawn: 1.12.2 went on with the window's framebuffer after it, so the rest of a view in a framebuffer of the mod's own landed in the window.
      */
     public void renderEntities(Entity renderViewEntity, legacyconnector.v1_12_2.net.minecraft.client.renderer.culling.ICamera camera, float partialTicks) {
         var tiles = legacyconnector.v1_12_2.net.minecraft.client.renderer.tileentity.TileEntityRendererDispatcher.instance;
-        tiles.preDrawBatch();
-        tiles.drawBatch(legacyconnector.v1_12_2.net.minecraftforge.client.MinecraftForgeClient.getRenderPass());
+        int pass = legacyconnector.v1_12_2.net.minecraftforge.client.MinecraftForgeClient.getRenderPass();
+        World world = renderViewEntity == null || camera == null || !mcc$secondView() ? null : Minecraft.mcc$get$world(mc);
+        Entity eye = world == null ? null : mc.getRenderViewEntity();
+        if (eye == null) {
+            tiles.preDrawBatch();
+            tiles.drawBatch(pass);
+            return;
+        }
+        double x = mcc$between(Entity.mcc$get$prevPosX(renderViewEntity), Entity.mcc$get$posX(renderViewEntity), partialTicks);
+        double y = mcc$between(Entity.mcc$get$prevPosY(renderViewEntity), Entity.mcc$get$posY(renderViewEntity), partialTicks);
+        double z = mcc$between(Entity.mcc$get$prevPosZ(renderViewEntity), Entity.mcc$get$posZ(renderViewEntity), partialTicks);
+        var settings = Minecraft.mcc$get$gameSettings(mc);
+        double px = mcc$between(Entity.mcc$get$lastTickPosX(eye), Entity.mcc$get$posX(eye), partialTicks);
+        double py = mcc$between(Entity.mcc$get$lastTickPosY(eye), Entity.mcc$get$posY(eye), partialTicks);
+        double pz = mcc$between(Entity.mcc$get$lastTickPosZ(eye), Entity.mcc$get$posZ(eye), partialTicks);
+        double tileX = tiles.staticPlayerX, tileY = tiles.staticPlayerY, tileZ = tiles.staticPlayerZ;
+        double oldX = renderManager.renderPosX, oldY = renderManager.renderPosY, oldZ = renderManager.renderPosZ;
+        try {
+            tiles.prepare(world, mc.getTextureManager(), mc.fontRenderer, eye, Minecraft.mcc$get$objectMouseOver(mc), partialTicks);
+            renderManager.cacheActiveRenderInfo(world, mc.fontRenderer, eye, Minecraft.mcc$get$pointedEntity(mc), settings, partialTicks);
+            tiles.staticPlayerX = px;
+            tiles.staticPlayerY = py;
+            tiles.staticPlayerZ = pz;
+            renderManager.setRenderPosition(px, py, pz);
+            var renderer = Minecraft.mcc$get$entityRenderer(mc);
+            renderer.enableLightmap();
+            for (Object o : world.weatherEffects.toArray()) {
+                Entity e = (Entity) o;
+                if (e.shouldRenderInPass(pass) && e.isInRangeToRender3d(x, y, z)) renderManager.renderEntityStatic(e, partialTicks, false);
+            }
+            boolean sleeping = eye instanceof legacyconnector.v1_12_2.net.minecraft.entity.EntityLivingBase living && living.isPlayerSleeping();
+            boolean eyeShown = sleeping || legacyconnector.v1_12_2.net.minecraft.client.settings.GameSettings.mcc$get$thirdPersonView(settings) != 0;
+            Entity player = Minecraft.mcc$get$player(mc);
+            List<Entity> again = new java.util.ArrayList<>();
+            for (Object o : world.getLoadedEntityList().toArray()) {
+                Entity e = (Entity) o;
+                if (e == null || !e.shouldRenderInPass(pass) || e == eye && !eyeShown) continue;
+                if (!renderManager.shouldRender(e, camera, x, y, z) && !e.isRidingOrBeingRiddenBy(player)) continue;
+                if (!world.isBlockLoaded(new BlockPos(e))) continue;
+                renderManager.renderEntityStatic(e, partialTicks, false);
+                if (renderManager.isRenderMultipass(e)) again.add(e);
+            }
+            for (Entity e : again) renderManager.renderMultipass(e, partialTicks);
+            RenderHelper.enableStandardItemLighting();
+            tiles.preDrawBatch();
+            for (Object o : World.mcc$get$loadedTileEntityList(world).toArray()) {
+                var tile = (legacyconnector.v1_12_2.net.minecraft.tileentity.TileEntity) o;
+                if (tile != null && tiles.getRenderer(tile) != null && tile.shouldRenderInPass(pass) && camera.isBoundingBoxInFrustum(tile.getRenderBoundingBox()))
+                    tiles.render(tile, partialTicks, -1);
+            }
+            tiles.drawBatch(pass);
+            // the game's own and newer mods' have no view in that list; the modern renderers draw both kinds of pass at once
+            if (pass <= 0) org.kylebeep.legacyconnector.client.SecondWorldView.drawBlockEntities(renderViewEntity.mcc$entity, partialTicks,
+                    be -> be instanceof org.kylebeep.legacyconnector.v1_12_2.adapter.Legacy1122BlockEntity);
+            mcc$brokenTiles(world, tiles, partialTicks);
+            renderer.disableLightmap();
+        } finally {
+            tiles.staticPlayerX = tileX;
+            tiles.staticPlayerY = tileY;
+            tiles.staticPlayerZ = tileZ;
+            renderManager.setRenderPosition(oldX, oldY, oldZ);
+        }
+    }
+
+    /** The cracks on tile entities that draw them with their own renderer (chests: the half that draws both). */
+    private void mcc$brokenTiles(World world, legacyconnector.v1_12_2.net.minecraft.client.renderer.tileentity.TileEntityRendererDispatcher tiles, float partialTicks) {
+        if (damagedBlocks.isEmpty()) return;
+        preRenderDamagedBlocks();
+        for (DestroyBlockProgress cracks : damagedBlocks.values()) {
+            BlockPos pos = cracks.getPosition();
+            if (!world.getBlockState(pos).getBlock().hasTileEntity()) continue;
+            var tile = world.getTileEntity(pos);
+            if (tile instanceof legacyconnector.v1_12_2.net.minecraft.tileentity.TileEntityChest chest) {
+                if (chest.adjacentChestXNeg != null) pos = pos.offset(legacyconnector.v1_12_2.net.minecraft.util.EnumFacing.WEST);
+                else if (chest.adjacentChestZNeg != null) pos = pos.offset(legacyconnector.v1_12_2.net.minecraft.util.EnumFacing.NORTH);
+                tile = world.getTileEntity(pos);
+            }
+            if (tile != null && world.getBlockState(pos).hasCustomBreakingProgress()) tiles.render(tile, partialTicks, cracks.getPartialBlockDamage());
+        }
+        postRenderDamagedBlocks();
+    }
+
+    private static double mcc$between(double before, double now, float partialTicks) {
+        return before + (now - before) * partialTicks;
     }
 
     public void renderWorldBorder(Entity entityIn, float partialTicks) {

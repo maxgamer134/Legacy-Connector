@@ -83,6 +83,57 @@ class RendererOverrides1122Test {
         assertEquals(List.of("before frame 0.5", "frame", "before world", "world", "after world", "after frame"), LOG);
     }
 
+    /** {@code Minecraft.renderGlobal} draws nothing while the modern renderer draws the frame's world, and only then. */
+    @Test
+    void thePassesOfTheFrameAreTheGamesOwnOnlyWhileItsWorldIsDrawn() throws Exception {
+        var seen = new ArrayList<Boolean>();
+        Runnable look = () -> seen.add(org.kylebeep.legacyconnector.client.SecondWorldView.gameDraws());
+        long frames = org.kylebeep.legacyconnector.client.SecondWorldView.frames();
+        look.run();
+        RendererOverrides1122.frame(0.5F, 0L, () -> {
+            look.run(); // before the world: a render tick handler draws a view of its own
+            RendererOverrides1122.world(0.5F, 0L, look);
+            look.run();
+        });
+        assertEquals(List.of(false, false, true, false), seen);
+        assertEquals(frames + 1, org.kylebeep.legacyconnector.client.SecondWorldView.frames());
+        assertThrows(IllegalStateException.class, () -> RendererOverrides1122.world(0.5F, 0L, () -> {
+            throw new IllegalStateException();
+        }));
+        seen.clear();
+        look.run();
+        org.kylebeep.legacyconnector.client.SecondWorldView.inGameWorld(() -> org.kylebeep.legacyconnector.client.SecondWorldView.inGameWorld(look));
+        look.run();
+        assertEquals(List.of(false, true, false), seen);
+    }
+
+    /** What a mod's copy of the old frame draws before the modern one lies under it. */
+    @Test
+    void aFrameOfAModIsKnownUntilItsSuperCall() throws Exception {
+        var seen = new ArrayList<Boolean>();
+        before = () -> seen.add(RendererOverrides1122.beforeFrame());
+        RendererOverrides1122.replaced(Allocated.of(Asking.class));
+        seen.add(RendererOverrides1122.beforeFrame());
+        frame();
+        seen.add(RendererOverrides1122.beforeFrame());
+        assertEquals(List.of(false, true, false, false), seen);
+    }
+
+    private static Runnable before;
+
+    public static class Asking extends EntityRenderer {
+        public Asking() {
+            super(null, null);
+        }
+
+        @Override
+        public void updateCameraAndRender(float partialTicks, long nanoTime) {
+            before.run();
+            super.updateCameraAndRender(partialTicks, nanoTime);
+            before.run();
+        }
+    }
+
     @Test
     void aStepWithoutItsSuperCallIsStillDoneOnce() throws Exception {
         RendererOverrides1122.replaced(Allocated.of(Copied.class));

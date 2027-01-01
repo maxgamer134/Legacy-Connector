@@ -41,6 +41,13 @@ public final class LegacyRendererOverrides {
         return p;
     }
 
+    /** A mod's {@code updateCameraAndRender} runs and has not reached its {@code super} call: the modern frame is still to come, over whatever it draws now. */
+    public static boolean beforeFrame() {
+        return CONTINUATION.get() != null && !frameDrawn;
+    }
+
+    private static boolean frameDrawn;
+
     private static legacyconnector.v1_7_10.net.minecraft.client.Minecraft legacyMc() {
         return legacyconnector.v1_7_10.net.minecraft.client.Minecraft.getMinecraft();
     }
@@ -64,9 +71,10 @@ public final class LegacyRendererOverrides {
         boolean[] drawn = new boolean[1];
         Runnable once = () -> {
             if (drawn[0]) return;
-            drawn[0] = true;
+            drawn[0] = frameDrawn = true;
             modernFrame.run();
         };
+        frameDrawn = false;
         CONTINUATION.set(once);
         try {
             renderer.updateCameraAndRender(partialTick);

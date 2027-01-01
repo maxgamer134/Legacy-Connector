@@ -39,6 +39,15 @@ public final class RendererOverrides1122 {
 
     /** The world of a frame ({@code GameRenderer.renderLevel}); a second view a mod draws in between is no part of it. */
     public static void world(float partialTicks, long nanoTime, Runnable modern) {
+        org.kylebeep.legacyconnector.client.SecondWorldView.frameWorld(() -> worldOf(partialTicks, nanoTime, modern));
+    }
+
+    /** A mod's {@code updateCameraAndRender} runs and has not reached its {@code super} call: the modern frame is still to come, over whatever it draws now. */
+    public static boolean beforeFrame() {
+        return RUNNING[FRAME] && WAITING[FRAME] != null;
+    }
+
+    private static void worldOf(float partialTicks, long nanoTime, Runnable modern) {
         if (mods == null || !RUNNING[FRAME]) modern.run();
         else run(WORLD, renderer -> renderer.renderWorld(partialTicks, nanoTime), modern);
     }

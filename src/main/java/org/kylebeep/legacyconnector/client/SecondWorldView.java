@@ -14,15 +14,110 @@ import org.joml.Matrix4f;
  * after loading its own camera into the GL matrices. The chunks belong to the modern level renderer, so each pass draws that layer's
  * sections with the legacy camera: the model-view and projection the legacy code holds now, seen from the view entity's position.
  *
- * <p>Only sections the frame's own camera found visible are drawn (the vanilla and Sodium visibility lists), so a view facing away from
- * the player can lack terrain outside the player's view. The game's own world renderer instance never comes here: the modern renderer
- * has drawn its passes already.
+ * <p>Inside the frame only sections the frame's own camera found visible are drawn (the vanilla and Sodium visibility lists), so a view facing away
+ * from the player can lack terrain outside the player's view; before or after it a view picks its own ({@link #terrainFor}). The game's own world
+ * renderer instance draws here as well when a mod asks it for a pass outside the frame's world: an {@code EntityRenderer} of the mod's own draws
+ * its view (a scope, a camera) with {@code Minecraft.renderGlobal}. While the game draws its own world ({@link #gameDraws}) that
+ * instance draws nothing, because the modern renderer has drawn the passes already.
  */
 public final class SecondWorldView {
     /** Block layers in 1.12's order ({@code BlockRenderLayer}): solid, cutout mipped, cutout, translucent. */
     public static final int SOLID = 0, CUTOUT_MIPPED = 1, CUTOUT = 2, TRANSLUCENT = 3;
 
     private static boolean drawing;
+    /** How many of the game's own world renders are running (a hook that calls the legacy passes at their place counts too). */
+    private static int gameWorld;
+
+    /** Runs {@code world}, in which the modern renderer draws the passes of the world itself ({@link #gameDraws}). */
+    public static void inGameWorld(Runnable world) {
+        gameWorld++;
+        try {
+            world.run();
+        } finally {
+            gameWorld--;
+        }
+    }
+
+    /**
+     * Whether a pass asked of the game's own world renderer now is one the modern renderer draws itself: the frame's world, a whole second view, or the
+     * frame a mod's copy of {@code updateCameraAndRender} draws into the window before the modern one.
+     */
+    public static boolean gameDraws() {
+        return gameWorld > 0 || wholeView || drawing || (org.kylebeep.legacyconnector.v1_12_2.client.RendererOverrides1122.beforeFrame()
+                || org.kylebeep.legacyconnector.v1_7_10.client.LegacyRendererOverrides.beforeFrame())
+                && org.lwjgl.opengl.GL11.glGetInteger(org.lwjgl.opengl.GL30.GL_DRAW_FRAMEBUFFER_BINDING) == Minecraft.getInstance().getMainRenderTarget().frameBufferId;
+    }
+
+    /** The sections a view before or after the frame draws ({@link #terrainFor}). */
+    public static final class Terrain {
+        private final java.util.List<net.minecraft.client.renderer.chunk.SectionRenderDispatcher.RenderSection> sections;
+
+        private Terrain(java.util.List<net.minecraft.client.renderer.chunk.SectionRenderDispatcher.RenderSection> sections) {
+            this.sections = sections;
+        }
+    }
+
+    private static long frames;
+
+    /** Counts the frame's worlds: what a view chose before the last one is no longer what is visible. */
+    public static long frames() {
+        return frames;
+    }
+
+    /**
+     * 1.12.2's {@code setupTerrain} for a view outside the frame's world: the compiled sections {@code camera} sees under the legacy matrices, within the
+     * render distance, the changed ones rebuilt. Null inside the frame (its lists are still in use there), or with nothing to draw with: the
+     * layers then show what the last frame saw, as they did when no {@code setupTerrain} was called.
+     */
+    public static Terrain terrainFor(Entity camera, double partialTicks) {
+        if (!RenderSystem.isOnRenderThread() || gameDraws() || camera == null) return null;
+        Minecraft mc = Minecraft.getInstance();
+        var lr = mc.levelRenderer;
+        if (mc.level == null || lr == null || lr.viewArea == null || camera.level() != mc.level) return null;
+        Matrix4f modelView = new Matrix4f(), projection = new Matrix4f();
+        if (!org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.legacyViewMatrices(modelView, projection)) return null;
+        double x = Mth.lerp(partialTicks, camera.xOld, camera.getX());
+        double y = Mth.lerp(partialTicks, camera.yOld, camera.getY());
+        double z = Mth.lerp(partialTicks, camera.zOld, camera.getZ());
+        var frustum = new net.minecraft.client.renderer.culling.Frustum(modelView, projection);
+        frustum.prepare(x, y, z);
+        var eyes = new net.minecraft.world.phys.Vec3(x, y + camera.getEyeHeight(), z);
+        if (org.kylebeep.legacyconnector.compat.SodiumSecondView.renders()) {
+            // its lists stay until the next frame, which searches again from the player's camera
+            Runnable next = org.kylebeep.legacyconnector.compat.SodiumSecondView.begin(new LegacyViewCamera(camera, (float) partialTicks, eyes.x, eyes.y, eyes.z), frustum);
+            if (next != null) next.run();
+            return null;
+        }
+        var frame = new java.util.ArrayList<>(lr.visibleSections);
+        try {
+            visibleFrom(lr, frustum, eyes, mc.options.getEffectiveRenderDistance() * 16.0);
+            return new Terrain(new java.util.ArrayList<>(lr.visibleSections));
+        } finally {
+            lr.visibleSections.clear();
+            lr.visibleSections.addAll(frame);
+        }
+    }
+
+    /** {@link #drawLayer(int, Entity, double)} with the sections {@link #terrainFor} chose; null: those of the frame. */
+    public static int drawLayer(int layer, Entity camera, double partialTicks, Terrain terrain) {
+        var lr = terrain == null ? null : Minecraft.getInstance().levelRenderer;
+        if (lr == null || !RenderSystem.isOnRenderThread()) return drawLayer(layer, camera, partialTicks);
+        var frame = new java.util.ArrayList<>(lr.visibleSections);
+        lr.visibleSections.clear();
+        lr.visibleSections.addAll(terrain.sections);
+        try {
+            return drawLayer(layer, camera, partialTicks);
+        } finally {
+            lr.visibleSections.clear();
+            lr.visibleSections.addAll(frame);
+        }
+    }
+
+    /** The world of the game's frame ({@code GameRenderer.renderLevel}). */
+    public static void frameWorld(Runnable world) {
+        frames++;
+        inGameWorld(world);
+    }
     private static boolean failureLogged;
 
     private SecondWorldView() {}
@@ -63,6 +158,79 @@ public final class SecondWorldView {
             return 0;
         } finally {
             drawing = false;
+        }
+    }
+
+    /**
+     * The block entities around {@code camera} under the legacy matrices and fog, drawn by the game's own renderers, for a view the legacy code draws itself.
+     * {@code drawnByMod} names those the caller draws with the mods' renderers.
+     */
+    public static void drawBlockEntities(Entity camera, double partialTicks, java.util.function.Predicate<net.minecraft.world.level.block.entity.BlockEntity> drawnByMod) {
+        if (!RenderSystem.isOnRenderThread() || drawing || camera == null) return;
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null || camera.level() != mc.level) return;
+        org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.flushPending();
+        Matrix4f modelView = new Matrix4f(), projection = new Matrix4f();
+        if (!org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.legacyViewMatrices(modelView, projection)) return;
+        double x = Mth.lerp(partialTicks, camera.xOld, camera.getX());
+        double y = Mth.lerp(partialTicks, camera.yOld, camera.getY());
+        double z = Mth.lerp(partialTicks, camera.zOld, camera.getZ());
+        var frustum = new net.minecraft.client.renderer.culling.Frustum(modelView, projection);
+        frustum.prepare(x, y, z);
+        var dispatcher = mc.getBlockEntityRenderDispatcher();
+        var seen = new java.util.ArrayList<net.minecraft.world.level.block.entity.BlockEntity>();
+        int cx = Mth.floor(x) >> 4, cz = Mth.floor(z) >> 4, reach = mc.options.getEffectiveRenderDistance();
+        for (int dx = -reach; dx <= reach; dx++) {
+            for (int dz = -reach; dz <= reach; dz++) {
+                var chunk = mc.level.getChunkSource().getChunk(cx + dx, cz + dz, net.minecraft.world.level.chunk.status.ChunkStatus.FULL, false);
+                if (chunk == null) continue;
+                for (var be : chunk.getBlockEntities().values()) {
+                    if (be.isRemoved() || drawnByMod.test(be) || dispatcher.getRenderer(be) == null) continue;
+                    if (net.neoforged.neoforge.client.ClientHooks.isBlockEntityRendererVisible(dispatcher, be, frustum)) seen.add(be);
+                }
+            }
+        }
+        if (seen.isEmpty()) return;
+        var buffers = mc.renderBuffers().bufferSource();
+        Matrix4f savedProjection = new Matrix4f(RenderSystem.getProjectionMatrix());
+        var savedSorting = RenderSystem.getVertexSorting();
+        float[] colour = RenderSystem.getShaderColor().clone();
+        var savedCamera = dispatcher.camera;
+        var savedView = viewCamera;
+        var stack = RenderSystem.getModelViewStack();
+        stack.pushMatrix().set(modelView);
+        RenderSystem.applyModelViewMatrix();
+        RenderSystem.setProjectionMatrix(projection, com.mojang.blaze3d.vertex.VertexSorting.DISTANCE_TO_ORIGIN);
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+        com.mojang.blaze3d.platform.Lighting.setupLevel();
+        drawing = true;
+        viewCamera = new LegacyViewCamera(camera, (float) partialTicks, x, y + camera.getEyeHeight(), z);
+        dispatcher.camera = viewCamera; // what their range is measured from
+        try {
+            org.kylebeep.legacyconnector.v1_7_10.client.LegacyFog.under(() -> {
+                var pose = new com.mojang.blaze3d.vertex.PoseStack();
+                for (var be : seen) {
+                    var at = be.getBlockPos();
+                    pose.pushPose();
+                    pose.translate(at.getX() - x, at.getY() - y, at.getZ() - z);
+                    dispatcher.render(be, (float) partialTicks, pose, buffers);
+                    pose.popPose();
+                }
+                buffers.endBatch();
+            });
+        } catch (RuntimeException e) {
+            if (!failureLogged) {
+                failureLogged = true;
+                org.slf4j.LoggerFactory.getLogger("LegacyConnector/SecondView").warn("A legacy second world view could not draw its block entities", e);
+            }
+        } finally {
+            drawing = false;
+            viewCamera = savedView;
+            dispatcher.camera = savedCamera;
+            stack.popMatrix();
+            RenderSystem.applyModelViewMatrix();
+            RenderSystem.setProjectionMatrix(savedProjection, savedSorting);
+            RenderSystem.setShaderColor(colour[0], colour[1], colour[2], colour[3]);
         }
     }
 
