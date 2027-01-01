@@ -223,7 +223,7 @@ def bad_entries(suite, doc):
             out.append("%s: '%s' took another mod's file, %s (name the file more exactly)" % (suite, e["line"][1], e["file"]))
         if not FILE.match(e["file"]) or not VERSION.match(e["line"][0]):
             out.append("%s: bad file or version: %s" % (suite, e["file"]))
-        if "generator" in e:  # a test mod of the repository's own, built where it is used (download)
+        if "generator" in e:
             if not (GENERATOR.match(e["generator"]) and os.path.isfile(os.path.join(HERE, e["generator"])) and e["sha512"] == e["generator"]):
                 out.append("%s: bad generator: %s" % (suite, e["file"]))
         elif not (known_source(e) and re.match(r"^[0-9a-f]{128}$", e["sha512"]) and 0 < e["size"] <= MAX_BYTES):
