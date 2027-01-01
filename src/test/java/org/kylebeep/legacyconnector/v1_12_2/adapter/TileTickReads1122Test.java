@@ -179,6 +179,9 @@ class TileTickReads1122Test {
         var most = org.kylebeep.legacyconnector.core.TileTickReads.class.getDeclaredField("mostNanos");
         most.setAccessible(true);
         most.setLong(null, nanos);
+        var lines = org.kylebeep.legacyconnector.core.TileTickReads.class.getDeclaredField("lines"); // the servers of these tests are all in the same tick
+        lines.setAccessible(true);
+        lines.setInt(null, 0);
     }
 
     @org.junit.jupiter.api.AfterEach
