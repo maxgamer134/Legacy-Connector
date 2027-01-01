@@ -75,8 +75,8 @@ public final class BakeTextures {
      * {@code getModelManager().getAtlas(blocks)} in the bake event, before 1.21.1 installs the atlas); the atlas's own otherwise. A null name is the
      * missing sprite, as 1.16's atlas answered it (a hash map lookup that found nothing; a mod asks for {@code getSprite(null)} to get the missing
      * sprite to compare quads with): 1.21.1's atlas keeps its sprites in an immutable map, which throws on a null key. An atlas that is not stitched yet
-     * answers null, as up to 1.20.1 (its sprite map was empty): mods look their sprites up in {@code TextureStitchEvent.Pre} and again in {@code Post}
-     * (Blood Magic's rune and altar sprites), and 1.21.1 throws "Tried to lookup sprite, but atlas is not initialized" for the first.
+     * answers null, as up to 1.20.1 (its sprite map was empty): mods look sprites up in {@code TextureStitchEvent.Pre} (Blood Magic), where 1.21.1
+     * throws "Tried to lookup sprite, but atlas is not initialized".
      */
     public static TextureAtlasSprite atlasSprite(net.minecraft.client.renderer.texture.TextureAtlas atlas, net.minecraft.resources.ResourceLocation name) {
         return atlasSprite(atlas.location(), name, atlas::getSprite);

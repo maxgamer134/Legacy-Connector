@@ -57,7 +57,7 @@ class BakeTexturesDefaultGetter1201Test {
         assertSame(name, installedAsked.get(), "outside a bake the atlas answers");
     }
 
-    /** Blood Magic (1.16.5) keeps its rune sprites in {@code TextureStitchEvent.Pre} and looks them up again in {@code Post}. */
+    /** Blood Magic (1.16.5) looks sprites up in {@code TextureStitchEvent.Pre}. */
     @Test
     void anAtlasThatIsNotStitchedYetAnswersNull() {
         var atlasId = net.minecraft.resources.ResourceLocation.withDefaultNamespace("textures/atlas/blocks.png");
