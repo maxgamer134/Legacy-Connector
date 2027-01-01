@@ -1,0 +1,47 @@
+# 1.16.5: a mod adds its two farmlands to the blocks a farmer works at, while the game makes its trades. That makes the mod's blocks long before it registers
+# them, and the game closes its registries in between. Another mod lifts the limit of /fill and /clone (32768 blocks) where the command counts them.
+# Read in the jars: VillagerProfession.register, the second set of blocks at its head; CloneCommands.clone and FillCommand.fillBlocks, the first number kept.
+mods: 1.16.5 blue_skies-1.16.5-1.1.3
+mods: 1.16.5 structure_gel-1.16.5-1.7.8
+world: minecraft:flat
+failures: all
+cmd /gamerule doMobSpawning false
+cmd /gamerule randomTickSpeed 0
+cmd /gamerule doDaylightCycle false
+cmd /time set 3000
+js T=Java.type;N=function(n){return T('net.minecraft.'+n);};L=N('resources.ResourceLocation');BR=N('core.registries.BuiltInRegistries');BP=N('core.BlockPos'); SV=function(f){return server.submit(new (T('java.util.function.Supplier'))({get:function(){try{return ''+f();}catch(e){return 'threw '+e;}}})).get();}; AT=function(x,y,z){return SV(function(){return BR.BLOCK.getKey(server.overworld().getBlockState(new BP(x,y,z)).getBlock());});}; WORK=function(n){return SV(function(){var a=[];BR.VILLAGER_PROFESSION.get(L.parse(n)).secondaryPoi().forEach(function(b){a.push(''+BR.BLOCK.getKey(b));});a.sort();return 'blocks '+a.join(' ');});}; SEEN=function(){return SV(function(){var o='no villager';server.overworld().getAllEntities().forEach(function(e){if(!(e instanceof N('world.entity.npc.Villager')))return;var m=e.getBrain().getMemory(N('world.entity.ai.memory.MemoryModuleType').SECONDARY_JOB_SITE),a=[];if(m.isPresent())m.get().forEach(function(p){a.push(p.pos().getX()+','+p.pos().getZ());});a.sort();o='works at '+a.join(' ');});return o;});}; 1
+expect ^blocks blue_skies:lunar_farmland blue_skies:turquoise_farmland minecraft:farmland$ :: WORK('farmer')
+expect ^blocks $ :: WORK('librarian')
+# a farmer finds them
+cmd /tp @s 8 -60 2 0 25
+wait 40
+cmd /setblock 7 -61 6 blue_skies:turquoise_farmland
+cmd /setblock 8 -61 6 minecraft:farmland
+cmd /setblock 9 -61 6 blue_skies:lunar_farmland
+cmd /summon minecraft:villager 8 -60 7 {NoAI:0b,Invulnerable:1b,VillagerData:{profession:"minecraft:farmer",level:2,type:"minecraft:plains"}}
+expect within 30 ^works at 7,6 8,6 9,6$ :: SEEN()
+shot farmer-at-the-farmlands
+# 33 x 33 x 33 = 35937 blocks
+cmd /gamemode spectator @s
+cmd /tp @s 16 110 16
+wait 100
+cmd /fill 0 120 0 32 152 32 minecraft:stone
+wait 20
+expect ^minecraft:stone$ :: AT(32,152,32)
+cmd /clone 0 120 0 32 152 32 0 200 0
+wait 20
+expect ^minecraft:stone$ :: AT(32,232,32)
+expect ^minecraft:stone$ :: AT(0,200,0)
+cmd /tp @s -40 215 -40 -45 15
+wait 60
+shot cloned-over-the-limit
+reload
+wait 60
+expect within 60 ^blocks blue_skies:lunar_farmland blue_skies:turquoise_farmland minecraft:farmland$ :: WORK('farmer')
+cmd /tp @s 8 -58 2 0 25
+expect within 60 ^works at 7,6 8,6 9,6$ :: SEEN()
+expect ^blue_skies:turquoise_farmland$ :: AT(7,-61,6)
+logabsent Missing intrusive holder
+logabsent \[mixin\] blue_skies: [1-9][0-9]* mixin injection
+logabsent CloneCommands.clone
+logabsent (NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError|MixinApplyError|InvalidInjectionException)

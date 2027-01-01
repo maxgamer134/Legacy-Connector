@@ -3,6 +3,7 @@ package org.kylebeep.legacyconnector.core;
 import java.util.IdentityHashMap;
 import java.util.Map;
 import java.util.function.Predicate;
+import net.minecraft.core.Holder;
 
 /**
  * The map of objects a built-in registry made holders for and that were not registered yet ({@code MappedRegistry.unregisteredIntrusiveHolders}, an
@@ -17,6 +18,17 @@ public final class IntrusiveHolders {
     public record Result(int dropped, int reportedSize, int entries) {
         public boolean countWasWrong() {
             return reportedSize != entries;
+        }
+    }
+
+    /**
+     * Hands a registry that opens again the holders it was closed without, save those bound since. Before 1.18.2 a block was no more than an object, so a
+     * mod's hook of a game class could make the mod's blocks while the game built its own registries, long before the mod registered them.
+     */
+    public static <T> void putBack(Map<T, Holder.Reference<T>> pending, Map<T, Holder.Reference<T>> aside) {
+        synchronized (pending) {
+            aside.values().removeIf(Holder.Reference::isBound);
+            aside.forEach(pending::putIfAbsent);
         }
     }
 

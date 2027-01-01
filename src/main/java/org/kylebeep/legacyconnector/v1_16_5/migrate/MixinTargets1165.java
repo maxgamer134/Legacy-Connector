@@ -28,6 +28,11 @@ import org.joml.Matrix4f;
 public final class MixinTargets1165 {
     private MixinTargets1165() {}
 
+    /** The place of a level and a place, which {@code CloneCommands.clone} takes since 1.19.4. */
+    public static BlockPos clonePosition(Object place) {
+        return ((net.minecraft.server.commands.CloneCommands.DimensionAndPosition) place).position();
+    }
+
     public static WorldGenLevel level(FeaturePlaceContext<?> ctx) {
         return ctx.level();
     }
