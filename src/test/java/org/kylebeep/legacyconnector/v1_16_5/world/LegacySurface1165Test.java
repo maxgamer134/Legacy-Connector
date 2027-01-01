@@ -156,7 +156,7 @@ class LegacySurface1165Test {
             int laid = 0;
             for (int y = top; y > top - 16; y--) if (at(chunk, y) != Blocks.NETHERRACK) laid++;
             assertEquals(top >= 155 ? 16 : top == 135 ? 14 : 4, laid, "floor " + top);
-            if (top < 124) assertEquals(Blocks.ORANGE_TERRACOTTA, at(chunk, top), "floor " + top);
+            if (top < 124) assertEquals(Blocks.DIRT, at(chunk, top), "the under block of the biome itself, here the plains, on floor " + top);
         }
     }
 
