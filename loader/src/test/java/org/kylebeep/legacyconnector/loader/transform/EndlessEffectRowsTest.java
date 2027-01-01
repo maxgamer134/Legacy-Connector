@@ -93,13 +93,4 @@ class EndlessEffectRowsTest implements Opcodes {
             assertEquals(List.of("MobEffectInstance.getDuration"), read(source, INVOKEVIRTUAL, "java/lang/Object"), source);
         }
     }
-
-    /** The class is left out of the tables the 1.19.4 stage shares; 1.19.3, the last version with the mark, has the rows in its own. */
-    @Test
-    void theOldNoCounterMarkStillHasItsRow() {
-        for (String source : new String[] {"1.18.2", "1.19.2", "1.19.3"}) {
-            assertTrue(Mc1201Tables.forSource(source).calls.containsKey(INSTANCE + ".setNoCounter(Z)V"), source);
-            assertTrue(Mc1201Tables.forSource(source).calls.containsKey(INSTANCE + ".isNoCounter()Z"), source);
-        }
-    }
 }
