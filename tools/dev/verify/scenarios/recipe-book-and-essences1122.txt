@@ -1,0 +1,21 @@
+# Mystical Agriculture 1.7.5 (1.12.2) makes its essence recipes in code, with setMirrored(false): the shape turned round makes nothing. Quark r1.6-179 unlocks every
+# recipe of the registry when a player joins (EntityPlayer.unlockRecipes). Both as in 1.12.2: the recipes made in code are in the book, and go one way only.
+# judge: recipe-book-essences: the open recipe book beside the inventory shows recipes, some of them essences or seeds.
+mods: 1.12.2 MysticalAgriculture-1.12.2-1.7.5
+mods: 1.12.2 Cucumber-1.12.2-1.1.3
+mods: 1.12.2 Quark-r1.6-179
+mods: 1.12.2 AutoRegLib-1.3-32
+world: minecraft:flat
+failures: all
+wait 100
+js bmAsk=function(own){var out='none';server.executeBlocking(function(){try{var S=Java.type('net.minecraft.world.item.ItemStack'),C=Java.type('net.minecraft.world.item.crafting.CraftingInput'),L=Java.type('java.util.ArrayList'),P=Java.type('net.minecraft.world.item.crafting.ShapedRecipe'),n=0,right=0,turned=0,first='';server.getRecipeManager().getRecipes().forEach(function(h){var r=h.value();if(!(r instanceof P)||!own(h,r))return;var w=r.getWidth(),t=r.getHeight(),a=new L(),b=new L(),same=true,ing=r.getIngredients(),at=function(x,y){var i=ing.get(x+y*w);return i.isEmpty()?S.EMPTY:i.getItems()[0].copy();};for(var y=0;y<t;y++)for(var x=0;x<w;x++){var p=at(x,y),q=at(w-1-x,y);a.add(p);b.add(q);if(!S.isSameItemSameComponents(p,q)&&!(p.isEmpty()&&q.isEmpty()))same=false;}if(same)return;n++;if(r.matches(C.of(w,t,a),server.overworld()))right++;if(r.matches(C.of(w,t,b),server.overworld())){turned++;first=String(h.id());}});out='n '+n+' right '+right+' turned '+turned+' '+first;}catch(x){out='failed '+x;}});return out;};typeof bmAsk
+js bmE=bmAsk(function(h,r){var ok=String(h.id()).indexOf('mysticalagriculture:')==0,some=false;r.getIngredients().forEach(function(i){if(i.isEmpty())return;some=true;if(String(Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.getKey(i.getItems()[0].getItem())).indexOf('_essence')<0)ok=false;});return ok&&some;});'ESSENCES '+bmE
+js bmB=(function(){var out='none';server.executeBlocking(function(){try{var b=server.getPlayerList().getPlayers().get(0).getRecipeBook(),n=0,k=0;server.getRecipeManager().getRecipes().forEach(function(h){var id=String(h.id());if(id.indexOf('mysticalagriculture:')!=0||!/_code$/.test(id))return;n++;if(b.contains(h))k++;});out='n '+n+' in the book '+k;}catch(x){out='failed '+x;}});return out;})();'BOOK '+bmB
+expect ^one way true$ :: (function(){var m=/^n (\d+) right (\d+) turned (\d+)/.exec(bmE);return 'one way '+(m!=null&&+m[1]>=10&&m[1]==m[2]&&m[3]=='0');})()
+expect ^book true$ :: (function(){var m=/^n (\d+) in the book (\d+)$/.exec(bmB);return 'book '+(m!=null&&+m[1]>=50&&m[1]==m[2]);})()
+cmd /gamemode survival @s
+wait 10
+js mc.player.getRecipeBook().setOpen(Java.type('net.minecraft.world.inventory.RecipeBookType').CRAFTING,true);'open'
+inv
+wait 30
+shot recipe-book-essences
