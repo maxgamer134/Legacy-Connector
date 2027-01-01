@@ -1,0 +1,20 @@
+# Origins (1.20.1) on a dedicated server: a power that works through the stacks a player holds.
+# judge: the number of levels above the bar.
+mods: 1.20.1 origins-forge-1.20.1-1.10.0.9
+mods: 1.20.1 caelus-forge-3.2.0
+world: minecraft:flat
+server:
+failures: all
+connect
+wait 100
+# A power that works through the stacks an entity holds: once a second each stack asks its holder for an experience level. The holder is written into the stack
+# by the handler that goes through all slots each tick; while it threw, the stack knew nobody and nothing happened.
+serverexpect ^pack written$ :: (function(){var d=server.getWorldPath(Java.type('net.minecraft.world.level.storage.LevelResource').DATAPACK_DIR).resolve('held'),F=Java.type('java.nio.file.Files');F.createDirectories(d.resolve('data/held/powers'));F.writeString(d.resolve('pack.mcmeta'),'{"pack":{"pack_format":48,"description":"held"}}');F.writeString(d.resolve('data/held/powers/holder.json'),'{"type":"apoli:action_over_time","interval":20,"entity_action":{"type":"apoli:modify_inventory","item_action":{"type":"apoli:holder","entity_action":{"type":"apoli:add_xp","levels":1}}}}');server.getCommands().performPrefixedCommand(server.createCommandSourceStack(),'reload');return 'pack written';})()
+wait 200
+serverexpect ^without a stack 0$ :: (function(){server.getCommands().performPrefixedCommand(server.createCommandSourceStack(),'power grant @a held:holder');return 'without a stack '+server.getPlayerList().getPlayers().get(0).experienceLevel.toFixed(0);})()
+wait 100
+serverexpect ^still 0$ :: (function(){var p=server.getPlayerList().getPlayers().get(0),l=p.experienceLevel;server.getCommands().performPrefixedCommand(server.createCommandSourceStack(),'give @a minecraft:stick');return 'still '+l.toFixed(0);})()
+wait 100
+serverexpect within 20 ^levels [1-9]\d*$ :: 'levels '+server.getPlayerList().getPlayers().get(0).experienceLevel.toFixed(0)
+shot origins-levels
+logabsent Could not apply accessor|slots\(\)

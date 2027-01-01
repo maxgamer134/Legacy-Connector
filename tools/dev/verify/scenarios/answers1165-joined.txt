@@ -52,7 +52,7 @@ cmd /summon minecraft:villager 6 201 5
 cmd /tp @s 5.5 201 0.5 0 5
 expect ^true$ :: (function(){var R=N('core.registries.BuiltInRegistries'),S=L.parse('iceandfire:scribe');return R.VILLAGER_PROFESSION.get(S).heldJobSite().test(R.POINT_OF_INTEREST_TYPE.getHolder(S).get());})()
 wait 400
-expect ^iceandfire:scribe$ :: SV(function(lv,p){var l=lv.getAllEntities().iterator();while(l.hasNext()){var e=l.next();if(e.getType().toShortString()=='villager')return N('core.registries.BuiltInRegistries').VILLAGER_PROFESSION.getKey(e.getVillagerData().getProfession());}return 'no villager';})
+expect ^iceandfire:scribe$ :: SV(function(lv,p){var l=lv.getAllEntities().iterator();while(l.hasNext()){var e=l.next();if(e.getType().toShortString()=='villager'&&e.getY()>190)return N('core.registries.BuiltInRegistries').VILLAGER_PROFESSION.getKey(e.getVillagerData().getProfession());}return 'no villager';})
 shot scribe
 cmd /kill @e[type=minecraft:villager]
 cmd /fill 2 200 2 8 204 8 minecraft:air
