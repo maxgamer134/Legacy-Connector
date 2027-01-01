@@ -2,6 +2,7 @@
 # on the server; the client shows them, their suit (worn armour, the mod's own hero lookup), a power switched on and off for them, and the own player's data
 # goes to the server and status effects and the forced slow motion come back. The last step lists every packet class that arrived with its count.
 mods: 1.7.10 FiskHeroes-1.7.10-2.4.0
+web: raw.githubusercontent.com
 failures: all
 cmd /gamerule doMobSpawning false
 cmd /fill -12 148 -12 12 148 12 minecraft:stone

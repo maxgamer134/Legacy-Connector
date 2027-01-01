@@ -1,6 +1,7 @@
 # What the superhero mod saves, through a closed and reopened world and a restarted game: the suit worn (items with their hero),
 # a status effect, an arrow entity of the mod's, the mod's tiles and the world's own data (the forced slow motion).
 mods: 1.7.10 FiskHeroes-1.7.10-2.4.0
+web: raw.githubusercontent.com
 failures: all
 cmd /gamerule doMobSpawning false
 cmd /fill -12 148 -12 12 148 12 minecraft:stone
