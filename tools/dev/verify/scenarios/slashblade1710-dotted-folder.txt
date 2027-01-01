@@ -1,0 +1,36 @@
+# SlashBlade keeps all its files under assets/flammpfeil.slashblade/, a folder with a dot in its name (1.7.10). FILES: each is found both by the game under the name
+# a texture bind asks for and by the mod's own read through the old resource manager; PICTURE: no item of the mod has the missing picture.
+# judge: the blade is drawn with its own shape and colours in the hand, in the frames and in the slots; nothing is magenta and black.
+failures: all
+mods: 1.7.10 SlashBlade-mc1.7.10-r88
+wait 60
+cmd /gamemode creative
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set 6000
+cmd /clear @s
+cmd /fill -6 199 -6 6 199 6 minecraft:smooth_stone
+cmd /fill -4 200 4 4 203 4 minecraft:white_concrete
+cmd /tp @s 0.5 200 0.5 0 0
+wait 40
+expect ^ITEMS [1-9] :: lcIt=[]; (function(){var R=Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM,i=R.keySet().iterator();while(i.hasNext()){var k=String(i.next());if(/slashblade/.test(k))lcIt.push(k);}lcIt.sort();var r='ITEMS '+lcIt.length+' '+lcIt.join(' ');log.info(r);return r;})()
+expect ^FILES model/blade\.png=true/true model/blade\.obj=true/true textures/items/proudsoul\.png=true/true$ :: (function(){var r='FILES';mc.executeBlocking(function(){var T=Java.type('org.kylebeep.legacyconnector.v1_7_10.client.TextureLocations'),RL=Java.type('legacyconnector.v1_7_10.net.minecraft.util.ResourceLocation'),P=Java.type('org.kylebeep.legacyconnector.v1_7_10.client.LegacySprites'),f=['model/blade.png', 'model/blade.obj', 'textures/items/proudsoul.png'];for(var i=0;i<f.length;i++){var a='?',b='?';try{var m=T.modern('flammpfeil.slashblade',f[i]);a=String(mc.getResourceManager().getResource(m).isPresent());}catch(e){a=String(e).substring(0,90);}try{b=String(P.modTextureExists('flammpfeil.slashblade',f[i]));}catch(e){b=String(e).substring(0,90);}r+=' '+f[i]+'='+a+'/'+b;}});log.info(r);return r;})()
+expect ^PICTURE missing 0 of [1-9] :: (function(){var r='?';mc.executeBlocking(function(){var R=Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM,I=Java.type('net.minecraft.world.item.ItemStack'),RL=Java.type('net.minecraft.resources.ResourceLocation'),n=0,w=[];for(var i=0;i<lcIt.length;i++){var s=new I(R.get(RL.parse(lcIt[i]))),q=mc.getItemRenderer().getModel(s,mc.level,mc.player,0).getParticleIcon();if(/missingno/.test(String(q.contents().name()))){n++;w.push(lcIt[i]);}}r='PICTURE missing '+n+' of '+lcIt.length+' '+w.join(' ');});log.info(r);return r;})()
+js server.executeBlocking(function(){var R=Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM,I=Java.type('net.minecraft.world.item.ItemStack'),RL=Java.type('net.minecraft.resources.ResourceLocation'),p=server.getPlayerList().getPlayers().get(0);for(var i=0;i<lcIt.length&&i<9;i++)p.getInventory().setItem(i,new I(R.get(RL.parse(lcIt[i]))));}); 'given'
+js for(var i=0;i<lcIt.length&&i<7;i++){var c='summon minecraft:item_frame '+(3-i)+' 201 3 {Facing:2b,Fixed:1b,Item:{id:"'+lcIt[i]+'",count:1}}';(function(c){server.executeBlocking(function(){server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(),c);});})(c);} 'frames'
+slot 0
+wait 30
+look 0 0
+wait 5
+shot hand-frames
+slot 1
+wait 20
+shot hand-second
+js mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').THIRD_PERSON_FRONT); 'view'
+look 0 10
+wait 10
+shot body
+js mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').FIRST_PERSON); 'view'
+inv
+wait 15
+shot slots
