@@ -1,0 +1,69 @@
+# A light an old mod's suit draws around the arm, and the block the game puts into that hand after it (#151, Fisk's Superheroes 1.7.10): the light must not lie over the block.
+# Without performance mods: what the game's own order gives, for comparison. How it is judged: light-hand.js.
+mods: 1.7.10 FiskHeroes-1.7.10-2.4.0
+failures: all
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/see-through-suit-fisk.js").normalize().toAbsolutePath())); "loaded"
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/light-hand.js").normalize().toAbsolutePath())); "loaded"
+wait 40
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set 6000
+cmd /weather clear
+cmd /fill -12 148 -8 12 148 12 minecraft:smooth_stone
+cmd /fill -12 149 -6 12 160 -6 minecraft:red_concrete
+expect ^pack written$ :: PACK.write()
+expect ^reloaded :: PACK.load()
+wait 40
+expect ^camera$ :: HAND.camera()
+cmd /tp @s 0.5 149 0.5 0 0
+expect ^wears none 4$ :: PACK.wear("none")
+cmd /item replace entity @s weapon.mainhand with minecraft:white_concrete
+wait 60
+expect ^kept white$ :: HAND.keep("white")
+shot light-hand1710-new-white
+cmd /item replace entity @s weapon.mainhand with minecraft:black_concrete
+wait 60
+expect ^kept black$ :: HAND.keep("black")
+shot light-hand1710-new-black
+expect ^wears shieldlight 4$ :: PACK.wear("shieldlight")
+cmd /item replace entity @s weapon.mainhand with minecraft:white_concrete
+wait 60
+expect ^kept lightwhite$ :: HAND.keep("lightwhite")
+shot light-hand1710-new-lightwhite
+cmd /item replace entity @s weapon.mainhand with minecraft:black_concrete
+wait 60
+expect ^kept lightblack$ :: HAND.keep("lightblack")
+shot light-hand1710-new-lightblack
+# the block is in the picture, the light too, and nowhere a mixture of the two (edges of the block: up to 1 in 50 of its points)
+expect ^block [1-9][0-9]{3,} light [1-9][0-9]{3,} :: HAND.judge()
+expect ^unmixed true :: (function(){var j=HAND.judge(),n=j.match(/[0-9]+/g);return 'unmixed '+(+n[4]*50<=+n[0])+' '+j;})()
+# saved, left and opened again
+reload
+wait 60
+expect ^reloaded :: PACK.load()
+wait 40
+expect ^camera$ :: HAND.camera()
+cmd /tp @s 0.5 149 0.5 0 0
+expect ^wears none 4$ :: PACK.wear("none")
+cmd /item replace entity @s weapon.mainhand with minecraft:white_concrete
+wait 60
+expect ^kept white$ :: HAND.keep("white")
+shot light-hand1710-reopened-white
+cmd /item replace entity @s weapon.mainhand with minecraft:black_concrete
+wait 60
+expect ^kept black$ :: HAND.keep("black")
+shot light-hand1710-reopened-black
+expect ^wears shieldlight 4$ :: PACK.wear("shieldlight")
+cmd /item replace entity @s weapon.mainhand with minecraft:white_concrete
+wait 60
+expect ^kept lightwhite$ :: HAND.keep("lightwhite")
+shot light-hand1710-reopened-lightwhite
+cmd /item replace entity @s weapon.mainhand with minecraft:black_concrete
+wait 60
+expect ^kept lightblack$ :: HAND.keep("lightblack")
+shot light-hand1710-reopened-lightblack
+# the block is in the picture, the light too, and nowhere a mixture of the two (edges of the block: up to 1 in 50 of its points)
+expect ^block [1-9][0-9]{3,} light [1-9][0-9]{3,} :: HAND.judge()
+expect ^unmixed true :: (function(){var j=HAND.judge(),n=j.match(/[0-9]+/g);return 'unmixed '+(+n[4]*50<=+n[0])+' '+j;})()
+logabsent Error rendering entity|Rendering entity in world
