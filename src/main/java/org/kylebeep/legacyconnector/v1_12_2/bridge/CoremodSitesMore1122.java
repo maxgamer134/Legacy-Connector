@@ -754,6 +754,8 @@ public final class CoremodSitesMore1122 {
             CoremodEnds1122.Client.touch();
             // the other client site classes of 1.12.2 (initialised here so the start report sees their keys)
             org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesRender1122.touch();
+            org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesBodies1122.touch();
+            org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesClock1122.touch();
             org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesRender1122b.touch();
             org.kylebeep.legacyconnector.v1_12_2.client.CoremodLightmap1122.touch();
             org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesR8B1122.touch();

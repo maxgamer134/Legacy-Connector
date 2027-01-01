@@ -7,6 +7,7 @@ import net.minecraft.client.renderer.entity.layers.HumanoidArmorLayer;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import org.kylebeep.legacyconnector.v1_12_2.bridge.CoremodSites1122;
+import org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesBodies1122;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -20,10 +21,23 @@ import org.kylebeep.legacyconnector.mixinplugin.CoremodHook;
 @CoremodHook
 @Mixin(HumanoidArmorLayer.class)
 public abstract class ArmorLayerHiddenHookMixin {
-    @Inject(method = "renderArmorPiece(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;Lnet/minecraft/world/entity/LivingEntity;"
-            + "Lnet/minecraft/world/entity/EquipmentSlot;ILnet/minecraft/client/model/HumanoidModel;FFFFFF)V", at = @At("HEAD"), cancellable = true, require = 0)
+    private static final String PIECE = "renderArmorPiece(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;Lnet/minecraft/world/entity/LivingEntity;"
+            + "Lnet/minecraft/world/entity/EquipmentSlot;ILnet/minecraft/client/model/HumanoidModel;FFFFFF)V";
+
+    @Inject(method = PIECE, at = @At("HEAD"), cancellable = true, require = 0)
     private void legacyconnector$coremodArmorHidden(PoseStack pose, MultiBufferSource buffers, LivingEntity entity, EquipmentSlot slot, int light, HumanoidModel<?> model,
             float limbSwing, float limbSwingAmount, float partialTick, float ageInTicks, float netHeadYaw, float headPitch, CallbackInfo ci) {
-        if (CoremodSites1122.ARMOR_HIDDEN.listed() && CoremodSites1122.armorHidden(entity, entity.getItemBySlot(slot))) ci.cancel();
+        if (CoremodSites1122.ARMOR_HIDDEN.listed() && CoremodSites1122.armorHidden(entity, entity.getItemBySlot(slot))
+                || CoremodSitesBodies1122.ARMOR_LEFT.listed() && CoremodSitesBodies1122.armorLeft(entity, slot)) ci.cancel();
+    }
+
+    @com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation(method = PIECE, at = @At(value = "INVOKE",
+            target = "Lnet/neoforged/neoforge/client/ClientHooks;getArmorTexture(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/item/ItemStack;"
+                    + "Lnet/minecraft/world/item/ArmorMaterial$Layer;ZLnet/minecraft/world/entity/EquipmentSlot;)Lnet/minecraft/resources/ResourceLocation;"), require = 0)
+    private net.minecraft.resources.ResourceLocation legacyconnector$coremodBodies1122Armor(net.minecraft.world.entity.Entity entity,
+            net.minecraft.world.item.ItemStack stack, net.minecraft.world.item.ArmorMaterial.Layer layer, boolean inner, EquipmentSlot slot,
+            com.llamalad7.mixinextras.injector.wrapoperation.Operation<net.minecraft.resources.ResourceLocation> original) {
+        var own = original.call(entity, stack, layer, inner, slot);
+        return CoremodSitesBodies1122.ARMOR_PICTURE.listed() ? CoremodSitesBodies1122.armor(entity, stack, slot, own) : own;
     }
 }

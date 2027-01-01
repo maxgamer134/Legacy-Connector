@@ -790,7 +790,7 @@ public final class ClientEvents1122 {
      * The legacy renderer handed to RenderLivingEvent: a player's skin renderer, a legacy entity's own renderer, or null for a modern entity
      * the legacy side has no renderer of (handlers read {@code event.getRenderer().getMainModel()}; null made Techguns' handler throw).
      */
-    private static legacyconnector.v1_12_2.net.minecraft.client.renderer.entity.RenderLivingBase<legacyconnector.v1_12_2.net.minecraft.entity.EntityLivingBase> livingRenderer(
+    static legacyconnector.v1_12_2.net.minecraft.client.renderer.entity.RenderLivingBase<legacyconnector.v1_12_2.net.minecraft.entity.EntityLivingBase> livingRenderer(
             net.minecraft.world.entity.LivingEntity entity, legacyconnector.v1_12_2.net.minecraft.entity.EntityLivingBase living) {
         Object found;
         if (entity instanceof net.minecraft.world.entity.player.Player player) {
@@ -887,7 +887,7 @@ public final class ClientEvents1122 {
     }
 
     /** The legacy renderer of a player's skin model ("default" or "slim"). */
-    private static legacyconnector.v1_12_2.net.minecraft.client.renderer.entity.RenderPlayer playerRenderer(net.minecraft.world.entity.player.Player player) {
+    static legacyconnector.v1_12_2.net.minecraft.client.renderer.entity.RenderPlayer playerRenderer(net.minecraft.world.entity.player.Player player) {
         var manager = legacyMc().getRenderManager();
         if (manager == null) return null;
         String type = player instanceof net.minecraft.client.player.AbstractClientPlayer p

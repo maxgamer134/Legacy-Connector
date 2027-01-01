@@ -259,7 +259,7 @@ public final class CoremodSitesRender1122 {
 
     private static int failures;
 
-    private static void failed(String what, Throwable t) {
+    static void failed(String what, Throwable t) {
         if (failures++ < 5) LOG.warn("A coremod hook site failed ({})", what, t);
     }
 

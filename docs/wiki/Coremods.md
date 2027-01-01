@@ -446,6 +446,12 @@ patches there. Astral Sorcery's change what a method answers; their places are i
 sun brightness, drag in water, both ends of the elytra update, a potion effect that started or changed. No place yet: the enchantment tags
 of the tooltip (the levels count, the tooltip shows the stack's own) and the attribute values (`ModifiableAttributeInstance.computeValue`).
 
+Ends of drawing methods, and what is drawn (`CoremodSitesBodies1122`): the scale and the turning of a living model, the parts and arm poses of a player, the colour of
+the arm in first person, the pose and the start of the biped model of vanilla mobs, whether an entity is drawn and by which renderer, the picture of armour and
+wings, an armour slot left out, a block drawn as another, the end of the hotbar, the crosshair left out. `CoremodSitesClock1122`: the client's timer, the tick of the single
+player server, the text of a server address. A mob's hook runs on the legacy model posed like the modern one; 1.12.2's zombies, skeletons and endermen set
+their arms after that hook, here it has the last word. Not seen in a game yet.
+
 ## Which coremods find nothing
 
 `CoremodMissReport` (loader, package `tools`) shows Forge's patched classes to each coremod jar alone and notes what did not come of it; `tools/dev/coremod-hooks/rank_misses.py`
