@@ -98,7 +98,7 @@ public class LegacyMenu1122 extends AbstractContainerMenu {
     public void clicked(int slotId, int button, net.minecraft.world.inventory.ClickType type, Player player) {
         if (!overridesSlotClick || inSlotClick) {
             try {
-                super.clicked(slotId, button, type, player);
+                modernClick(slotId, button, type, player);
             } finally {
                 // an inventory backed by an item's tag (a bag, a gauntlet) wrote its slots into that stack: it reaches the modern stack now
                 if (!inSlotClick) Stacks1122.flushViews();
@@ -116,7 +116,30 @@ public class LegacyMenu1122 extends AbstractContainerMenu {
 
     /** The modern click algorithm, for {@code Container.slotClick} to fall back to. */
     public void mcc$modernClick(int slotId, int button, ClickType type) {
-        super.clicked(slotId, button, type == null ? net.minecraft.world.inventory.ClickType.PICKUP : type.mcc$modern(), player);
+        modernClick(slotId, button, type == null ? net.minecraft.world.inventory.ClickType.PICKUP : type.mcc$modern(), player);
+    }
+
+    /** The kind of click the modern algorithm is at, null outside of one. */
+    private net.minecraft.world.inventory.ClickType clicking;
+
+    private void modernClick(int slotId, int button, net.minecraft.world.inventory.ClickType type, Player player) {
+        var before = clicking;
+        clicking = type;
+        try {
+            super.clicked(slotId, button, type, player);
+        } finally {
+            clicking = before;
+        }
+    }
+
+    /**
+     * The stack 1.12.2's {@code Container.slotClick} gives {@code Slot.onTake} where today's game gives {@code taken}: a plain click the whole stack in
+     * the hand, also when it held some before; a double click one that is in the hand already, so a stack of its own that nobody keeps (today's
+     * game adds its count to the hand only afterwards); a number key and a throw the same as today.
+     */
+    net.minecraft.world.item.ItemStack mcc$given(net.minecraft.world.item.ItemStack taken) {
+        if (clicking == net.minecraft.world.inventory.ClickType.PICKUP && !getCarried().isEmpty()) return getCarried();
+        return clicking == net.minecraft.world.inventory.ClickType.PICKUP_ALL ? taken.copy() : taken;
     }
 
     /**
