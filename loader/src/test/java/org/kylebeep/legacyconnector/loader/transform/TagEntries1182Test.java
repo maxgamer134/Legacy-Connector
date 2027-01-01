@@ -87,9 +87,12 @@ class TagEntries1182Test {
     /** The loader's entries are plain: a mod that takes one out of its builder entry gets one of the four kinds, in a call and in a method reference. */
     @Test
     void theEntryOfABuilderEntryIsOneOfTheFourKinds() {
-        String from = "net/minecraft/tags/Tag$BuilderEntry", entry = "()Lnet/minecraft/tags/Tag$Entry;";
+        // the names after the class and member renames, as the rows of calls are asked
+        String from = "net/minecraft/tags/TagLoader$EntryWithSource", entry = "()Lnet/minecraft/tags/TagEntry;", name = "entry";
         for (String source : List.of("1.16.5", "1.17.1", "1.18.2")) {
-            String name = source.equals("1.18.2") ? "entry" : "getEntry";
+            Mc1201Tables t = Mc1201Tables.forSource(source);
+            assertEquals(from, t.classes.get("net/minecraft/tags/Tag$BuilderEntry"), source);
+            if (!source.equals("1.18.2")) assertEquals(name, t.members.get("net/minecraft/tags/Tag$BuilderEntry.getEntry()Lnet/minecraft/tags/Tag$Entry;"), source);
             MethodNode m = run(source, l -> {
                 l.add(virt(from, name, entry));
                 l.add(new InsnNode(Opcodes.POP));
@@ -99,7 +102,7 @@ class TagEntries1182Test {
                                         + "Ljava/lang/invoke/MethodHandle;Ljava/lang/invoke/MethodType;)Ljava/lang/invoke/CallSite;", false),
                         org.objectweb.asm.Type.getType("(Ljava/lang/Object;)Ljava/lang/Object;"),
                         new org.objectweb.asm.Handle(Opcodes.H_INVOKEVIRTUAL, from, name, entry, false),
-                        org.objectweb.asm.Type.getType("(L" + from + ";)Lnet/minecraft/tags/Tag$Entry;")));
+                        org.objectweb.asm.Type.getType("(L" + from + ";)Lnet/minecraft/tags/TagEntry;")));
                 l.add(new InsnNode(Opcodes.POP));
             });
             List<String> reached = new ArrayList<>();

@@ -7,9 +7,11 @@ import com.google.gson.JsonParser;
 import com.mojang.serialization.JsonOps;
 import java.io.InputStream;
 import java.io.InputStreamReader;
+import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -29,9 +31,19 @@ public final class OldTagFilesRun {
     private static void file(String name) throws Exception {
         ResourceLocation id = ResourceLocation.withDefaultNamespace(name);
         if (TAGS.containsKey(id)) return;
-        try (InputStream in = TagFile.class.getResourceAsStream("/data/minecraft/tags/item/" + name + ".json")) {
-            read(id, JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject());
+        // mods on the class path add to the game's tags with files of the same name: the game's own one names only its own things
+        for (URL url : Collections.list(OldTagFilesRun.class.getClassLoader().getResources("data/minecraft/tags/item/" + name + ".json"))) {
+            try (InputStream in = url.openStream()) {
+                JsonObject json = JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject();
+                boolean own = true;
+                for (JsonElement v : json.getAsJsonArray("values")) own &= v.isJsonPrimitive() && v.getAsString().matches("#?minecraft:.*");
+                if (own) {
+                    read(id, json);
+                    return;
+                }
+            }
         }
+        throw new IllegalStateException("the game has no item tag " + name);
     }
 
     private static void read(ResourceLocation id, JsonObject json) throws Exception {
