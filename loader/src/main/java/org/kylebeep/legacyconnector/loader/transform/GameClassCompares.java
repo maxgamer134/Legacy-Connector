@@ -171,7 +171,7 @@ final class GameClassCompares {
         return key == Kind.ASKED || key == Kind.ANY;
     }
 
-    private static boolean isCompare(AbstractInsnNode i) {
+    static boolean isCompare(AbstractInsnNode i) {
         int op = i.getOpcode();
         return op == Opcodes.IF_ACMPEQ || op == Opcodes.IF_ACMPNE || i instanceof MethodInsnNode call && (isEquals(call) || isEqualsOrNull(call));
     }
@@ -234,7 +234,7 @@ final class GameClassCompares {
         return new MethodInsnNode(Opcodes.INVOKESTATIC, HELPER, name, desc, false);
     }
 
-    private static boolean isGetClass(AbstractInsnNode i) {
+    static boolean isGetClass(AbstractInsnNode i) {
         return i instanceof MethodInsnNode call && call.getOpcode() == Opcodes.INVOKEVIRTUAL && call.name.equals("getClass") && call.desc.equals("()" + CLASS);
     }
 
