@@ -1,7 +1,7 @@
 // Every kind of part the mods have registered with ForgeMultipart (1.6.4, 1.7.10 and 1.12.2), each in a block of its own and many of them in one block: in a chunk
 // that is saved, unloaded and read again, and after the game was started again. Loaded by the parts*-all scenarios, after each start anew; what has to stay is
 // kept with the player. The places lie far from the spawn, whose chunks stay loaded.
-var paT = Java.type, paMc = paT('net.minecraft.client.Minecraft').getInstance(), paBP = paT('net.minecraft.core.BlockPos'), paOld = true, paX = 800, paWide = 20, paNow = '';
+var paT = Java.type, paMc = paT('net.minecraft.client.Minecraft').getInstance(), paBP = paT('net.minecraft.core.BlockPos'), paOld = true, paX = 800, paWide = 20, paNow = '', paMcmp = false;
 function paOn(f) {
     var out = 'not run', s = paMc.getSingleplayerServer();
     s.executeBlocking(function() { try { out = String(f(s.getPlayerList().getPlayers().get(0), s.overworld())); } catch (e) { out = 'error ' + e; } });
@@ -37,9 +37,49 @@ function paAdd(level, p, part) {
     TM.addPart(w, at, part);
     return true;
 }
+// MCMultiPart 2 (1.12.2): a block state in each slot, and the tile entities of those that have one
+function paSlots(t, whole) {
+    var out = [];
+    t.getParts().forEach(function(slot, info) { out.push(String(slot) + '=' + info.getState()); });
+    return out.length + ' ' + out.sort().join(' & ') + (whole ? ' ' + t.writeToNBT(paTag()) : '');
+}
+// every block that can be a part, with the first other one that fits beside it, and as many as fit into one block
+function paPutMcmp() {
+    return paOn(function(pl, l) {
+        var reg = paT('mcmultipart.multipart.MultipartRegistry').INSTANCE, MH = paT('mcmultipart.api.multipart.MultipartHelper'), UP = paT('legacyconnector.v1_12_2.net.minecraft.util.EnumFacing').UP, w = paWorld(l), player = paPlayer(pl);
+        var f = reg.getClass().getDeclaredField('PART_MAP'), n = 0, bad = [], put = [], all = 0;
+        f.setAccessible(true);
+        var blocks = [];
+        f.get(reg).forEach(function(b, part) { blocks.push([b, part]); });
+        blocks.sort(function(a, b) { return String(a[0].getRegistryName()) < String(b[0].getRegistryName()) ? -1 : 1; });
+        var add = function(x, p, meta) {
+            var at = paPos(p), s = x[0].getStateFromMeta(meta);
+            return MH.addPart(w, at, x[1].getSlotForPlacement(w, at, s, UP, 0.5, 0, 0.5, player), s, false);
+        };
+        blocks.forEach(function(x) {
+            for (var meta = 0; meta < 16; meta++) {
+                var name = x[0].getRegistryName() + '/' + meta, p = paAt(n);
+                try {
+                    if (x[0].getMetaFromState(x[0].getStateFromMeta(meta)) !== meta) continue;
+                    if (!add(x, p, meta)) { bad.push(name); continue; }
+                    var two = blocks.some(function(y) { try { return y !== x && add(y, p, 0); } catch (e) { return false; } });
+                    if (!two) { bad.push(name + ' alone'); l.removeBlock(p, false); continue; }
+                    put.push(name);
+                    n++;
+                } catch (e) { bad.push(name + ' ' + String(e).substring(0, 120)); n++; }
+                if (meta >= 3) break;
+            }
+        });
+        blocks.forEach(function(x) { for (var meta = 0; meta < 6; meta++) try { if (add(x, paAt(n), meta)) all++; } catch (e) { } });
+        n++;
+        pl.getPersistentData().putInt('paCount', n);
+        return 'put ' + n + ' places of ' + blocks.length + ' blocks, together ' + all + '; ' + put.join(' ') + ' | not placed: ' + bad.join(' ; ');
+    });
+}
 function paText(level, p, whole) {
     var t = paTile(level, p);
     if (t == null) return 'no tile';
+    if (paMcmp && t.getParts) return paSlots(t, whole);
     if (!t.jPartList) return 'no parts, ' + t.getClass().getSimpleName();
     var out = [];
     t.jPartList().forEach(function(q) { var tag = paTag(); if (whole) q.save(tag); out.push(String(q.getType()) + (whole ? tag : '')); });
