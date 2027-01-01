@@ -92,5 +92,32 @@ MV = (function () {
             return 'CHECKED ' + (wrong === 0 ? 'all right ' : 'wrong ' + wrong + ' ') + out.join(', ');
         });
     };
+    /** Puts this game's config/legacyconnector into the save, as it is and as a game would have it that gave the signs' names to the hatchet heads. */
+    o.folders = function () {
+        return call(function (level, player) {
+            var F = Java.type('java.nio.file.Files'), from = server.getServerDirectory().resolve('config/legacyconnector'),
+                save = server.getWorldPath(Java.type('net.minecraft.world.level.storage.LevelResource').ROOT), files = 0;
+            ['config-own', 'config-other'].forEach(function (n) {
+                var to = save.resolve(n);
+                F.createDirectories(to);
+                var all = F.list(from).iterator();
+                while (all.hasNext()) { var f = all.next(); if (F.isRegularFile(f)) { F.copy(f, to.resolve(f.getFileName())); files++; } }
+            });
+            var other = save.resolve('config-other/learned-names.txt'), lines = ('' + F.readString(other)).split('\n'), at = {}, swapped = [];
+            lines.forEach(function (l, i) { var c = l.split('\t'), m = c[0] === 'tconstruct' && c.length > 2 ? /^(signhead|hatchethead)_(\d+)$/.exec(c[1]) : null; if (m) at[m[1] + m[2]] = i; });
+            for (var k in at) {
+                var n = /^signhead(\d+)$/.exec(k);
+                if (n === null || at['hatchethead' + n[1]] === undefined) continue;
+                var a = lines[at[k]].split('\t'), b = lines[at['hatchethead' + n[1]]].split('\t'), name = a[2];
+                swapped.push(n[1] + ' ' + a[2] + '/' + b[2]);
+                a[2] = b[2]; b[2] = name;
+                lines[at[k]] = a.join('\t'); lines[at['hatchethead' + n[1]]] = b.join('\t');
+            }
+            F.writeString(other, lines.join('\n'));
+            F.deleteIfExists(save.resolve('config-other/names.txt'));
+            log.info('MV swapped ' + swapped.join(', '));
+            return 'FOLDERS files ' + files + ' swapped ' + swapped.length;
+        });
+    };
     return o;
 })();

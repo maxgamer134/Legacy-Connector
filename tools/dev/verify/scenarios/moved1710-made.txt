@@ -20,3 +20,4 @@ expect ^NOTED items [1-9]\d* blocks [1-9]\d* full [1-9]\d*$ :: MV.note()
 shot moved1710-made
 wait 20
 expect ^CHECKED all right .* :: MV.check()
+expect ^FOLDERS files [1-9]\d* swapped [1-9]\d*$ :: MV.folders()
