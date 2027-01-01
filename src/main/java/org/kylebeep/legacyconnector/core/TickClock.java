@@ -26,7 +26,10 @@ public final class TickClock {
         }
     }
 
-    /** The tick counts from now. Only for a server that has not begun to tick: it sets the time itself before its first tick. */
+    /**
+     * The tick counts from now. For a server that has not begun to tick (it sets the time itself before its first tick), and in a tick that is late by
+     * seconds already: the game would drop the ticks it missed in any case, and say that it cannot keep up.
+     */
     public static void restart(MinecraftServer server) {
         if (TIME == null) return;
         try {

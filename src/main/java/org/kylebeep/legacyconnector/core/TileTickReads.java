@@ -19,8 +19,11 @@ import org.slf4j.LoggerFactory;
  * <p>So the server thread waits while a tile entity ticks, near or far ({@code legacy.tileTicksLoadFarLand}; off: only for a chunk within one chunk of it,
  * one the game has asked for already, and one a legacy ticket holds). It never waits under a monitor that generation takes ({@code GenerationMonitors}),
  * nor while a tile entity is told that it goes (unload, invalidate), nor while mods are told of a chunk that arrives ({@link ArrivingChunks}), nor in what
- * the server runs while it waits for any chunk ({@code ChunkWaitLendsModLocksMixin}), nor for far land once the waits of one server tick took
- * {@link #mostNanos}: the watchdog ends a server whose tick takes a minute.
+ * the server runs while it waits for any chunk ({@code ChunkWaitLendsModLocksMixin}).
+ *
+ * <p>There is no limit to what one tick may wait for, as there was none. The watchdog ends a server whose tick takes a minute, and it cannot tell a server that
+ * gets chunk after chunk from one that hangs: past {@link #longNanos} the tick counts from the last chunk that came ({@link TickClock}). A chunk that never
+ * comes is still its case.
  *
  * <p>Where such a read finds air all the same, the tile entity may act on it in the same tick. What really stands there is not written over then
  * ({@link #refuses}).
@@ -32,10 +35,12 @@ public final class TileTickReads {
 
     /** The tile entity whose tick runs. Only the server thread sets it, so a client level's tile entities never do; other threads must not trust it. */
     private static BlockEntity ticking;
-    /** How long the tile entities may wait for far land in one tick of the server. */
-    private static long mostNanos = 10_000_000_000L;
-    /** What they waited in {@link #spentTick} of {@link #spentOn}. */
+    /** From here on a tick of the server is a long one: the watchdog counts from the last chunk that came, and the log says what goes on. */
+    private static long longNanos = 10_000_000_000L;
+    /** What the tile entities waited in {@link #spentTick} of {@link #spentOn}, for how many chunks, and when the log speaks of it next. */
     private static long spent;
+    private static int spentFor;
+    private static long tellAt;
     private static int spentTick;
     private static java.lang.ref.WeakReference<net.minecraft.server.MinecraftServer> spentOn = new java.lang.ref.WeakReference<>(null);
 
@@ -146,7 +151,7 @@ public final class TileTickReads {
         BlockEntity host = ticking;
         if (host == null) return false;
         boolean far = far(host, level, cx, cz);
-        if (mayWaitNow(level) && (!far || LegacyConfig.tileTicksLoadFarLand() && !spentAll(server))) return true;
+        if (mayWaitNow(level) && (!far || LegacyConfig.tileTicksLoadFarLand())) return true;
         if (!ArrivingChunks.telling()) missing(host, level, cx, cz, far); // who is told of a chunk then is another mod
         return false;
     }
@@ -165,17 +170,24 @@ public final class TileTickReads {
         return !(host.getLevel() == level && beside(host.getBlockPos(), cx, cz) || asked(level, cx, cz));
     }
 
-    private static boolean spentAll(net.minecraft.server.MinecraftServer server) {
-        return spent >= mostNanos && spentTick == server.getTickCount() && spentOn.get() == server;
-    }
-
-    private static void spend(net.minecraft.server.MinecraftServer server, long nanos) {
+    /** A wait is over; {@code came}: with the chunk. */
+    private static void spend(net.minecraft.server.MinecraftServer server, BlockEntity host, long nanos, boolean came) {
         if (spentTick != server.getTickCount() || spentOn.get() != server) {
             spent = 0;
+            spentFor = 0;
+            tellAt = longNanos;
             spentTick = server.getTickCount();
             if (spentOn.get() != server) spentOn = new java.lang.ref.WeakReference<>(server);
         }
         spent += nanos;
+        if (!came) return;
+        spentFor++;
+        if (spent < longNanos) return;
+        TickClock.restart(server);
+        if (spent < tellAt) return;
+        tellAt = spent * 2;
+        LOG.warn("Old mods' machines have waited {} ms for {} chunks in this tick of the server, the last one {} at {}, and it goes on", spent / 1_000_000L, spentFor, kind(host),
+                host.getBlockPos().toShortString());
     }
 
     /** The read finds air although the old game had land there. */
@@ -185,8 +197,7 @@ public final class TileTickReads {
         if (!far) return;
         far(host).air++;
         if (LegacyConfig.tileTicksLoadFarLand() && REPORTED.add("far " + kind(host))) {
-            LOG.warn("{} at {} read chunk {}, {} as air: {}", kind(host), host.getBlockPos(), cx, cz,
-                    spentAll(level.getServer()) ? "the tile entities waited " + spent / 1_000_000L + " ms for far land in this tick" : "no chunk can be waited for at this moment");
+            LOG.warn("{} at {} read chunk {}, {} as air: no chunk can be waited for at this moment", kind(host), host.getBlockPos(), cx, cz);
         }
     }
 
@@ -277,7 +288,7 @@ public final class TileTickReads {
         });
         long nanos = System.nanoTime() - start, millis = nanos / 1_000_000L;
         if (host != null) {
-            spend(level.getServer(), nanos);
+            spend(level.getServer(), host, nanos, there[0]);
             if (!there[0]) missing(host, level, cx, cz, far);
             else if (MISSED.remove(new Missed(level, ChunkPos.asLong(cx, cz))) && MISSED.isEmpty()) missed = !WRITES.isEmpty();
             if (far && there[0]) {

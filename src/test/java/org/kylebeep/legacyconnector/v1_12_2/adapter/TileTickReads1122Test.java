@@ -174,9 +174,9 @@ class TileTickReads1122Test {
         values.set(null, value == null ? null : props);
     }
 
-    /** How long the waits for far land of one server tick may take. */
+    /** How long the waits of one server tick may take before the watchdog is told of them. */
     private static void bound(long nanos) throws Exception {
-        var most = org.kylebeep.legacyconnector.core.TileTickReads.class.getDeclaredField("mostNanos");
+        var most = org.kylebeep.legacyconnector.core.TileTickReads.class.getDeclaredField("longNanos");
         most.setAccessible(true);
         most.setLong(null, nanos);
         var lines = org.kylebeep.legacyconnector.core.TileTickReads.class.getDeclaredField("lines"); // the servers of these tests are all in the same tick
@@ -241,13 +241,48 @@ class TileTickReads1122Test {
         assertEquals(0, chunks.waits);
     }
 
-    /** The waits of one server tick have an end before the watchdog ends the server. What was read as air then is not written over. */
+    /** Far land as air, from the middle of a tick on: in a game a chunk cannot be waited for at some moments. */
+    private static void noMoreLand() {
+        try {
+            setting("false");
+        } catch (Exception e) {
+            throw new AssertionError(e);
+        }
+    }
+
+    private long tickFrom() {
+        return level.getServer().getNextTickTime();
+    }
+
+    /** There is no limit, as there was none. The watchdog, which ends a server whose tick takes a minute, counts from the last chunk that came. */
     @Test
-    void pastTheBoundLandReadsAsAirAndIsNotWrittenOver() throws Exception {
-        bound(0);
+    void slowLandIsWaitedForToTheLastChunk() throws Exception {
+        bound(40_000_000L);
+        chunks.meanwhile = () -> java.util.concurrent.locks.LockSupport.parkNanos(15_000_000L);
+        reads(16, 64, 5);
+        tile.first = () -> {
+            assertSame(Blocks.STONE, block(1600, 64, 5));
+            assertEquals(0, tickFrom(), "a short wait is the game's own matter");
+            long last = 0;
+            for (int i = 1; i < 12; i++) {
+                last = net.minecraft.Util.getNanos();
+                assertSame(Blocks.STONE, block(1600 + 160 * i, 64, 5), "chunk " + i);
+            }
+            assertEquals(12, chunks.waits);
+            assertTrue(tickFrom() > last, "the tick counts from the chunk that came");
+        };
+        host.tick();
+        assertSame(Blocks.STONE, tile.inTick);
+    }
+
+    /** What was read as air is not written over. */
+    @Test
+    void whatWasReadAsAirIsNotWrittenOver() throws Exception {
+        bound(10_000_000_000L);
         reads(16, 64, 5);
         tile.first = () -> {
             assertSame(Blocks.STONE, block(1600, 64, 5), "the first one is waited for");
+            noMoreLand();
             assertSame(Blocks.AIR, block(100, 64, 5));
             assertEquals(1, chunks.waits);
             assertFalse(world.setBlockState(new legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos(100, 64, 5), Blocks.STONE.getDefaultState(), 3), "a block stands there");
@@ -263,7 +298,7 @@ class TileTickReads1122Test {
     /** What a machine has taken away for a write that is refused is said with its place. */
     @Test
     void aRefusedWriteSaysWhatWasTakenAway() throws Exception {
-        bound(0);
+        bound(10_000_000_000L);
         reads(16, 64, 5);
         var said = new java.util.ArrayList<String>();
         var log = (org.apache.logging.log4j.core.Logger) org.apache.logging.log4j.LogManager.getLogger("LegacyConnector/TileEntity");
@@ -278,6 +313,7 @@ class TileTickReads1122Test {
         try {
             tile.first = () -> {
                 world.isAirBlock(new legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos(1600, 64, 5));
+                noMoreLand();
                 world.isAirBlock(new legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos(100, 64, 5));
                 org.kylebeep.legacyconnector.core.TileTickReads.refuses(level, new BlockPos(3, 70, 4)); // the write that takes the block away
                 assertFalse(world.setBlockState(new legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos(100, 64, 5), Blocks.STONE.getDefaultState(), 3));
