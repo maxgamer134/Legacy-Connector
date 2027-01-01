@@ -137,6 +137,11 @@ public final class RegistryOps1192 {
         org.kylebeep.legacyconnector.core.WorldStateReset.onServerStopped(() -> lastStem = null); // its registries, recipes and tags
     }
 
+    /** World data of the layer that holds its settings whole, as 1.19.2's did. */
+    public interface OwnSettings {
+        net.minecraft.world.level.levelgen.WorldGenSettings legacyconnector$worldGenSettings();
+    }
+
     /** World generation settings handed out by {@link #worldGenSettings}, with the live dimension registry they stand for. */
     private static final java.util.Map<net.minecraft.world.level.levelgen.WorldGenSettings, Registry<net.minecraft.world.level.dimension.LevelStem>> LIVE_DIMENSIONS =
             java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
@@ -147,6 +152,7 @@ public final class RegistryOps1192 {
      * the world stem the data belongs to (else of the running server), so a mod adding a level stem to {@link #dimensions} adds a dimension.
      */
     public static net.minecraft.world.level.levelgen.WorldGenSettings worldGenSettings(net.minecraft.world.level.storage.WorldData data) {
+        if (data instanceof OwnSettings own) return own.legacyconnector$worldGenSettings();
         Registry<net.minecraft.world.level.dimension.LevelStem> live = null;
         net.minecraft.server.WorldStem stem = lastStem;
         if (stem != null && stem.worldData() == data) {

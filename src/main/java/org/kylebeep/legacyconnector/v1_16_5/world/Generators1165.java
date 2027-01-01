@@ -267,8 +267,13 @@ public final class Generators1165 {
         return org.kylebeep.legacyconnector.v1_19_2.migrate.Pools1192.register(pool).value();
     }
 
-    /** 1.16 {@code RegistryAccess.builtin()}: the built-in data registries (the layer's stand-ins of 1.19.2's, which take registrations in code). */
+    /**
+     * 1.16 {@code RegistryAccess.builtin()}: the built-in data registries (the layer's stand-ins of 1.19.2's, which take registrations in code). While a
+     * mod registers its dimensions ({@link ServerStartDimensions1165}), the ones that take its dimension types.
+     */
     public static net.minecraft.core.RegistryAccess builtin() {
+        net.minecraft.core.RegistryAccess collecting = ServerStartDimensions1165.collecting();
+        if (collecting != null) return collecting;
         return org.kylebeep.legacyconnector.v1_19_2.migrate.BuiltinRegistries1192.access();
     }
 

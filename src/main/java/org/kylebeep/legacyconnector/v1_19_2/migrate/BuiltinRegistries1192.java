@@ -800,6 +800,11 @@ public final class BuiltinRegistries1192 {
         }
 
         private Holder.Reference<Object> registerLocked(ResourceKey<Object> id, Object value) {
+            // mods register their dimensions again for each world's seed: what goes with them (noise settings) is known and written since the first time
+            if (org.kylebeep.legacyconnector.v1_16_5.world.ServerStartDimensions1165.collecting() != null) {
+                var known = local.getHolder(id);
+                if (known.isPresent() && known.get().isBound()) return known.get();
+            }
             if (value instanceof ConfiguredFeature<?, ?> feature && key.equals(Registries.CONFIGURED_FEATURE)) {
                 WorldgenData1192.configured(id.location().toString(), feature);
             } else if (value instanceof PlacedFeature feature && key.equals(Registries.PLACED_FEATURE)) {
