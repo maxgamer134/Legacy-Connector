@@ -1,6 +1,0 @@
-{"suite": "easymagic1201-hint",
- "jars": [
-  {"line": ["1.20.1", "EasyMagic-v8.0.1-1.20.1-Forge"], "file": "EasyMagic-v8.0.1-1.20.1-Forge.jar", "project": "9hx3AbJM", "version": "W2xPEG9I", "size": 115947, "sha1": "9bfb5d63ac2e03ecdab8755c968ffa25b799469b", "sha512": "ac4bc9cbca15e4b07361a84d90357e53edb0d9e336f16138b0644545061299c51c9b4af1554fac0e5f891021035b0bcd9e4b57c39ee9188324b6bca9d63cd90f", "url": "https://cdn.modrinth.com/data/9hx3AbJM/versions/W2xPEG9I/EasyMagic-v8.0.1-1.20.1-Forge.jar"},
-  {"line": ["1.20.1", "PuzzlesLib-v8.1.36-1.20.1-Forge"], "file": "PuzzlesLib-v8.1.36-1.20.1-Forge.jar", "project": "QAGBst4M", "version": "hOfDHA4g", "size": 1790007, "sha1": "d2e79bc84f0f2e75e3212ab236af08528117b213", "sha512": "232c7c052c32d07bbb9daa02e16eab3ff45d41cf91488dca79e099965cb33983b09554c758c7e0df0516c33a9327880068ceb167ed3f0df60d590588aad55d99", "url": "https://cdn.modrinth.com/data/QAGBst4M/versions/hOfDHA4g/PuzzlesLib-v8.1.36-1.20.1-Forge.jar"}
- ],
- "missing": []}
