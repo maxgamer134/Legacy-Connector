@@ -18,7 +18,7 @@ shot border-chests-before
 js rlAsked=0;rlMissing=0;rlWrong="";rlE=Java.type("net.neoforged.neoforge.event.level.ChunkEvent$Load");rlL=new (Java.extend(Java.type("java.util.function.Consumer"),{accept:function(e){var l=e.getLevel();if(l.isClientSide())return;var c=e.getChunk().getPos(),x=c.x*16,z=c.z*16,w=bcT("legacyconnector.v1_7_10.net.minecraft.world.World").mcc$wrap(l);bcT("org.kylebeep.legacyconnector.core.NeighbourUpdates").arriving(l,new (Java.extend(Java.type("java.lang.Runnable"),{run:function(){[[-1,7,0,7],[16,7,15,7],[7,-1,7,0],[7,16,7,15]].forEach(function(s){if(l.getChunkSource().getChunkNow((x+s[0])>>4,(z+s[1])>>4)==null)rlMissing++;try{w.getTileEntity(x+s[0],149,z+s[1]);w.isBlockIndirectlyGettingPowered(x+s[2],149,z+s[3]);}catch(t){rlWrong=""+t;}rlAsked++;});}}))());}}))();Java.type("net.neoforged.neoforge.common.NeoForge").EVENT_BUS.addListener(Java.type("net.neoforged.bus.api.EventPriority").LOWEST,false,rlE.class,rlL);1
 reload
 wait 60
-expect ^READS [1-9][0-9]* beside [1-9][0-9]* missing $ :: "READS "+rlAsked+" beside "+rlMissing+" missing "+rlWrong
+expect ^READS [1-9][0-9]* beside [1-9][0-9]* missing$ :: "READS "+rlAsked+" beside "+rlMissing+" missing"+(rlWrong?" "+rlWrong:"")
 expect within 30 ^IN 10 11 12 13$ :: "IN "+bcServer(function(l){return bcAt.map(function(p){var s=bcTile(l,p).getStackInSlot(0);return s==null?"none":s.mcc$modern().getCount();}).join(" ");})
 expect ^TILES( TileEntityPersonalChest){4}$ :: "TILES "+bcServer(function(l){return bcAt.map(function(p){return bcTile(l,p).getClass().getSimpleName();}).join(" ");})
 shot border-chests-after
