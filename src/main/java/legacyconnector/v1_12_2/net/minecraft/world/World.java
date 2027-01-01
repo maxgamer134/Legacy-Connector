@@ -1478,6 +1478,9 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
         boolean moving = org.kylebeep.legacyconnector.v1_12_2.bridge.MovingLiquids1122.placing(p, state);
         try {
             boolean placed = mcc$writeLevel(p, modernState, flags);
+            // 1.12.2 told the tile entity after the block was in: one already asked for may have read what stood there before
+            if (placed && modernState.hasBlockEntity()
+                    && acc().getBlockEntity(p) instanceof org.kylebeep.legacyconnector.v1_12_2.adapter.Legacy1122BlockEntity host) host.mcc$toldItsBlock(false);
             if (placed && stood != null) {
                 org.kylebeep.legacyconnector.v1_12_2.adapter.Legacy1122BlockCore.addedWhileRecorded(acc(), p, stood);
                 if (org.kylebeep.legacyconnector.core.PlacedSpawner.made(stood, modernState)) org.kylebeep.legacyconnector.core.PlacedSpawner.pig(acc(), p);

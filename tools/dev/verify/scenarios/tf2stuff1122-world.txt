@@ -1,0 +1,34 @@
+# #178/#184: TF2 Stuff Reloaded 1.12.2 in newly generated land. Australium ore (on by default: 4 veins of size 3 below y 24 in every new chunk, beside the mod's lead)
+# is counted over 11x11 chunks far from the spawn. A Mann Co store is found by asking the mod's own structure generator, the player goes there, and the
+# store's blocks and its Saxton Hale are counted. The mod's own copper is 0 by its config ("Generate copper = Default": only when no one else lists an oreCopper,
+# and the game's own copper ore is listed), so the game's copper is counted instead.
+# judge: the first picture shows the gold-yellow Australium ore blocks (cleared out of the stone, night vision); the second the Mann Co store from above; the third Saxton Hale.
+mods: 1.12.2 TF2-Stuff-Reloaded-1.12.2-1.7.3a
+world: minecraft:normal
+failures: all
+cmd /gamemode spectator @s
+cmd /gamerule doDaylightCycle false
+cmd /time set noon
+js mc.options.renderDistance().set(Java.type('java.lang.Integer').valueOf(7));mc.options.broadcastOptions();'view'
+js aS=function(f){var o='not run';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);o=String(f(server.overworld(),p));}catch(e){o='error '+e;}});log.info('[tf2world] '+o);return o;}; 'ready'
+js aTp=function(p,l,x,y,z,tx,ty,tz){var dx=tx-x,dy=ty-y-1.62,dz=tz-z;p.teleportTo(l,x,y,z,Math.atan2(-dx,dz)*180/Math.PI,-Math.atan2(dy,Math.sqrt(dx*dx+dz*dz))*180/Math.PI);}; 'ready'
+js aFull=function(cx,cz,R){return aS(function(l,p){var n=0,a=0;for(var x=-R;x<=R;x++)for(var z=-R;z<=R;z++){a++;if(l.getChunkSource().getChunkNow(cx+x,cz+z)!=null)n++;}return (n==a?'FULL ':'missing ')+n+' of '+a;});}; 'ready'
+expect ^WENT$ :: aS(function(l,p){p.teleportTo(l,1608,120,1608,0,0);return 'WENT';})
+expect within 500 ^FULL :: aFull(100,100,5)
+wait 100
+expect ^ore chunks 121 australium [1-9]\d+ copper 0 lead [1-9]\d+ vanilla copper [1-9]\d+ :: aS(function(l,p){var BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'),tot={},n=0,vc=0;aOre=null;for(var x=-5;x<=5;x++)for(var z=-5;z<=5;z++){var c=l.getChunkSource().getChunkNow(100+x,100+z);if(c==null)continue;n++;var secs=c.getSections();for(var i=0;i<secs.length;i++){var here=false;secs[i].getStates().count(function(st,k){var id=String(BR.BLOCK.getKey(st.getBlock()));if(id.indexOf('rafradek_tf2_weapons:')==0){tot[id]=(tot[id]||0)+Number(k);if(id.indexOf('australium_ore')>0)here=true;}if(id=='minecraft:copper_ore'||id=='minecraft:deepslate_copper_ore')vc+=Number(k);});if(here&&aOre==null&&x*x+z*z<=4){for(var a=0;a<16;a++)for(var b=0;b<16;b++)for(var d=0;d<16;d++){if(String(BR.BLOCK.getKey(secs[i].getBlockState(a,b,d).getBlock())).indexOf('australium_ore')>0)aOre=[(100+x)*16+a,c.getSectionYFromSectionIndex(i)*16+b,(100+z)*16+d];}}}}var g=function(k){var s=0;for(var id in tot)if(id.indexOf(k)>=0&&id.indexOf('ore')>=0)s+=tot[id];return s;};return 'ore chunks '+n+' australium '+g('australium')+' copper '+g('copper')+' lead '+g('lead')+' vanilla copper '+vc+' at '+aOre+' | '+JSON.stringify(tot);})
+expect ^SHOWN [1-9] :: aS(function(l,p){var BP=Java.type('net.minecraft.core.BlockPos'),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'),air=Java.type('net.minecraft.world.level.block.Blocks').AIR.defaultBlockState(),o=aOre,n=0;for(var x=-4;x<=4;x++)for(var y=-2;y<=3;y++)for(var z=-4;z<=4;z++){var q=new BP(o[0]+x,o[1]+y,o[2]+z);if(String(BR.BLOCK.getKey(l.getBlockState(q).getBlock())).indexOf('australium_ore')>0)n++;else l.setBlock(q,air,2);}aTp(p,l,o[0]+3.5,o[1]+0.5,o[2]-2.5,o[0]+0.5,o[1]+0.5,o[2]+0.5);return 'SHOWN '+n;})
+cmd /effect give @s minecraft:night_vision 600 0 true
+wait 100
+shot tf2stuff1122-australium-ore
+expect ^STORE chunk :: aS(function(l,p){var CL=Java.type('org.kylebeep.legacyconnector.v1_12_2.Platform1122').class.getClassLoader();var TF=CL.loadClass('rafradek.TF2weapons.TF2weapons');var W=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122').wrap(l);var st=W.getCapability(TF.getField('WORLD_CAP').get(null),null);var g=st.getClass().getField('mannCoGenerator').get(st);aBox=null;for(var r=24;r<=70&&aBox==null;r++)for(var i=-r;i<=r&&aBox==null;i++){var cand=[[i,-r],[i,r],[-r,i],[r,i]];for(var k=0;k<4&&aBox==null;k++){var s=g.mcc$startAt(W,cand[k][0],cand[k][1]);if(s!=null){var b=s.getBoundingBox();aBox=[b.minX,b.minZ,b.maxX,b.maxZ,cand[k][0],cand[k][1]];}}}if(aBox==null)return 'no store start within 70 chunks';p.teleportTo(l,(aBox[0]+aBox[2])/2,140,(aBox[1]+aBox[3])/2,0,90);return 'STORE chunk '+aBox[4]+' '+aBox[5]+' box x '+aBox[0]+'..'+aBox[2]+' z '+aBox[1]+'..'+aBox[3];})
+expect within 500 ^FULL :: aFull(aBox[4],aBox[5],4)
+wait 200
+expect ^store hale [1-9] built [1-9]\d+ :: aS(function(l,p){var BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'),BP=Java.type('net.minecraft.core.BlockPos'),tot={},built=0,hale=0;aHale=null;l.getAllEntities().forEach(function(e){if(String(BR.ENTITY_TYPE.getKey(e.getType()))=='rafradek_tf2_weapons:hale'&&e.getX()>aBox[0]-8&&e.getX()<aBox[2]+8&&e.getZ()>aBox[1]-8&&e.getZ()<aBox[3]+8){hale++;aHale=e;}});for(var x=aBox[0];x<=aBox[2];x++)for(var z=aBox[1];z<=aBox[3];z++)for(var y=40;y<140;y++){var id=String(BR.BLOCK.getKey(l.getBlockState(new BP(x,y,z)).getBlock()));if(/planks|stairs|glass|slab|_door|fence|wool|bookshelf|torch|chest|rafradek/.test(id)){built++;tot[id]=(tot[id]||0)+1;}}return 'store hale '+hale+' built '+built+' '+(aHale==null?'':'hale at '+Math.floor(aHale.getX())+' '+Math.floor(aHale.getY())+' '+Math.floor(aHale.getZ()))+' | '+JSON.stringify(tot);})
+expect ^SEEN :: aS(function(l,p){var x=(aBox[0]+aBox[2])/2+0.5,z=(aBox[1]+aBox[3])/2+0.5,y=aHale==null?70:aHale.getY();aTp(p,l,aBox[0]-10,y+14,aBox[1]-10,x,y+2,z);return 'SEEN';})
+wait 100
+shot tf2stuff1122-mannco
+expect ^SEEN :: aS(function(l,p){if(aHale==null)return 'no hale';aTp(p,l,aHale.getX()+2.5,aHale.getY()+0.3,aHale.getZ()+0.5,aHale.getX(),aHale.getY()+1.2,aHale.getZ());return 'SEEN';})
+wait 60
+shot tf2stuff1122-mannco-hale
+logabsent NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError|AbstractMethodError

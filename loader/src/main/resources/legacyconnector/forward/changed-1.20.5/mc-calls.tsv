@@ -1,0 +1,15 @@
+# Calls of 1.20.2 to 1.20.4 whose signature 1.20.5 changed and no 1.20.1 row describes (format: forward/1.20.1/mc-calls.tsv).
+net/minecraft/world/level/saveddata/SavedData$Factory	<init>	(Ljava/util/function/Supplier;Ljava/util/function/Function;)V	=args	0,RemovedMembers1201.withRegistries@1	(Ljava/util/function/Supplier;Ljava/util/function/BiFunction;)V
+net/minecraft/world/level/storage/loot/predicates/LootItemConditionType	<init>	(Lcom/mojang/serialization/Codec;)V	=args	RemovedAfter1204.mapCodec@0	(Lcom/mojang/serialization/MapCodec;)V
+net/minecraft/world/level/storage/loot/functions/LootItemFunctionType	<init>	(Lcom/mojang/serialization/Codec;)V	=args	RemovedAfter1204.mapCodec@0	(Lcom/mojang/serialization/MapCodec;)V
+net/minecraft/world/level/storage/loot/entries/LootPoolEntryType	<init>	(Lcom/mojang/serialization/Codec;)V	=args	RemovedAfter1204.mapCodec@0	(Lcom/mojang/serialization/MapCodec;)V
+net/minecraft/world/level/storage/loot/providers/nbt/LootNbtProviderType	<init>	(Lcom/mojang/serialization/Codec;)V	=args	RemovedAfter1204.mapCodec@0	(Lcom/mojang/serialization/MapCodec;)V
+net/minecraft/world/level/storage/loot/providers/number/LootNumberProviderType	<init>	(Lcom/mojang/serialization/Codec;)V	=args	RemovedAfter1204.mapCodec@0	(Lcom/mojang/serialization/MapCodec;)V
+net/minecraft/world/level/storage/loot/providers/score/LootScoreProviderType	<init>	(Lcom/mojang/serialization/Codec;)V	=args	RemovedAfter1204.mapCodec@0	(Lcom/mojang/serialization/MapCodec;)V
+net/neoforged/neoforge/event/EventHooks	onSleepingTimeCheck	(Lnet/minecraft/world/entity/player/Player;Ljava/util/Optional;)Z	RemovedAfter1204	onSleepingTimeCheck	-
+net/neoforged/neoforge/network/handling/IPayloadContext	packetHandler	()Llegacyconnector/v1_20_4/net/neoforged/neoforge/network/handling/IPacketHandler;	RemovedAfter1204	packetHandler	-
+net/neoforged/neoforge/network/handling/IPayloadContext	workHandler	()Llegacyconnector/v1_20_4/net/neoforged/neoforge/network/handling/ISynchronizedWorkHandler;	RemovedAfter1204	workHandler	-
+net/minecraft/world/item/crafting/Ingredient	toJson	(Z)Lcom/google/gson/JsonElement;	RemovedCodecs1204	ingredientToJson	-
+net/minecraft/world/item/crafting/Ingredient	of	(ZLnet/minecraft/world/item/ItemStack;)Lnet/minecraft/world/item/crafting/Ingredient;	RemovedCodecs1204	nbtIngredient	-
+net/minecraft/world/item/crafting/Ingredient	of	(ZLnet/minecraft/nbt/CompoundTag;[Lnet/minecraft/world/level/ItemLike;)Lnet/minecraft/world/item/crafting/Ingredient;	RemovedCodecs1204	nbtIngredient	-
+net/minecraft/world/effect/MobEffect	getAttributeModifiers	()Ljava/util/Map;	RemovedCodecs1204	attributeTemplates	-

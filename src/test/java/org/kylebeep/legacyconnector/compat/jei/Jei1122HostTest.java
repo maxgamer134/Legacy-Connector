@@ -312,6 +312,24 @@ public class Jei1122HostTest {
         assertEquals(List.of(61, 1, 16, 58, 500), List.of(tank.x, tank.y, tank.width(), tank.height(), tank.capacity()));
     }
 
+    /** A fluid slot drawn by a renderer that is not JEI's fluid renderer: the modern JEI throws for a fluid slot of capacity 0 (#342). */
+    @Test
+    void aFluidSlotWithARendererOfTheModsOwnStillHasACapacity() {
+        class Plain implements legacyconnector.v1_12_2.mezz.jei.api.ingredients.IIngredientRenderer<legacyconnector.v1_12_2.net.minecraftforge.fluids.FluidStack> {
+            @Override
+            public void render(legacyconnector.v1_12_2.net.minecraft.client.Minecraft minecraft, int x, int y, legacyconnector.v1_12_2.net.minecraftforge.fluids.FluidStack fluid) {}
+
+            @Override
+            public List<String> getTooltip(legacyconnector.v1_12_2.net.minecraft.client.Minecraft minecraft, legacyconnector.v1_12_2.net.minecraftforge.fluids.FluidStack fluid,
+                    legacyconnector.v1_12_2.net.minecraft.client.util.ITooltipFlag flag) {
+                return List.of();
+            }
+        }
+        var layout = new Jei1122Host.Layout(new Category()) {};
+        layout.getFluidStacks().init(0, true, new Plain(), 0, 0, 16, 16, 0, 0);
+        assertEquals(1, layout.placed().get(0).capacity());
+    }
+
     @Test
     void anAnvilRecipeKeepsItsThreeLists() {
         var modern = VanillaRecipes.modern(VanillaRecipes.FACTORY.createAnvilRecipe(new ItemStack(Items.STICK), List.of(new ItemStack(Items.COAL)), List.of(new ItemStack(Items.DIAMOND))), null, 0);

@@ -404,7 +404,7 @@ public final class Advancements1122 {
             java.io.File file;
             try {
                 java.net.URI uri = location.get();
-                String path = "file".equals(uri.getScheme()) ? uri.getPath() : java.net.URLDecoder.decode(uri.getRawPath().replaceAll("%23\\d+!.*$", ""), StandardCharsets.UTF_8);
+                String path = "file".equals(uri.getScheme()) ? uri.getPath() : org.kylebeep.legacyconnector.util.UrlPaths.decode(uri.getRawPath().replaceAll("%23\\d+!.*$", ""));
                 file = new java.io.File(path);
             } catch (RuntimeException e) {
                 continue;

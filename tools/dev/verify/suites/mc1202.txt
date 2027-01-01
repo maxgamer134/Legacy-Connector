@@ -1,0 +1,14 @@
+# Forge 48 (1.20.2) mods, loaded from mods/1.20.2/ (docs/wiki/Legacy-1.20.2-to-1.20.6-Estimate.md). Jars from Modrinth (jars/mc1202.json).
+# Most of them register a SimpleChannel. Registration: each must register its blocks, items and creatures.
+# expect-log: ^  comforts: [1-9]\d* blocks, [1-9]\d* items, \d+ entities
+# expect-log: ^  travelersbackpack: [1-9]\d* blocks, [1-9]\d* items, \d+ entities
+# expect-log: ^  gravestone: [1-9]\d* blocks, [1-9]\d* items, \d+ entities
+# expect-log: ^  toms_storage: [1-9]\d* blocks, [1-9]\d* items, \d+ entities
+# expect-log: ^  guardvillagers: \d+ blocks, [1-9]\d* items, [1-9]\d* entities
+# expect-log: ^  naturescompass: \d+ blocks, [1-9]\d* items, \d+ entities
+1.20.2 NaturesCompass-1.20.2-1.11.5-forge.jar
+1.20.2 TravelersBackpack-1.20.2-9.2.4.jar
+1.20.2 comforts-forge-7.0.1+1.20.2.jar
+1.20.2 gravestone-1.20.2-1.0.10.jar
+1.20.2 guardvillagers-1.20.2-1.6.3.jar
+1.20.2 toms_storage-1.20.2-1.6.10.jar

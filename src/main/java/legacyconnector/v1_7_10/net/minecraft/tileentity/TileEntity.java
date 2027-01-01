@@ -129,13 +129,18 @@ public class TileEntity implements org.kylebeep.legacyconnector.core.StoppedServ
     }
 
     public int getBlockMetadata() {
-        if (blockMetadata == -1 && worldObj != null) blockMetadata = worldObj.getBlockMetadata(xCoord, yCoord, zCoord);
-        return blockMetadata;
+        if (blockMetadata != -1 || worldObj == null) return blockMetadata;
+        int meta = worldObj.getBlockMetadata(xCoord, yCoord, zCoord);
+        // not kept while nothing stands there yet: a tile entity asked before its block is in would answer air's for good
+        if (meta != 0 || worldObj.getBlock(xCoord, yCoord, zCoord) != legacyconnector.v1_7_10.net.minecraft.init.Blocks.air) blockMetadata = meta;
+        return meta;
     }
 
     public Block getBlockType() {
-        if (blockType == null && worldObj != null) blockType = worldObj.getBlock(xCoord, yCoord, zCoord);
-        return blockType;
+        if (blockType != null || worldObj == null) return blockType;
+        Block type = worldObj.getBlock(xCoord, yCoord, zCoord);
+        if (type != legacyconnector.v1_7_10.net.minecraft.init.Blocks.air) blockType = type;
+        return type;
     }
 
     public void markDirty() {

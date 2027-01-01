@@ -721,6 +721,11 @@ pack puts them back from the pictures of the running game, so a resource pack's 
   Not covered: the two slots of the smithing table up to 1.19.2, whose window itself changed.
 - Not served: `stream_indicator.png` (no successor).
 
+**Old pictures of screens that were laid out anew.** A jar's copy of a container picture drawn for an older layout (`smithing.png` before 1.20,
+`inventory.png`, `tab_inventory.png` and `brewing_stand.png` before 1.9, `enchanting_table.png` before 1.8, a `villager.png` that is not twice as wide as high)
+does not replace the game's: the loader moves it to `textures/legacyconnector_old/<mod>/` and rewrites the jar's string constants that name it
+(`loader/resource/OldGuiLayouts`, #934). A name the code builds from parts is not caught. Fabric jars are not covered.
+
 **The sheet bound at HUD events.** Up to 1.19.2 `icons.png` was bound when Forge posted the events of the hearts, armour, food, bubbles and bars, and
 mods that draw their own hearts blit from it without binding it. `core/client/LegacyHudIcons` binds it before these events (1.12.2, 1.16.5 to
 1.20.1; `HudEvents1710` does the same for 1.7.10). `GuiEvents1182.drawn` posts Forge 36's element events only where Forge drew the element: no hearts

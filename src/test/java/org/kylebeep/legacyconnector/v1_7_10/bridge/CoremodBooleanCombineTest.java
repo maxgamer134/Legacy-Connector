@@ -60,6 +60,52 @@ class CoremodBooleanCombineTest {
                 "the bound site's callback supplies 3 and the bridge combines it with 6");
     }
 
+    /** A factor the transformer asks for with an argument of its own, multiplied onto a value that is 0 here (a view bob height of a standing player). */
+    public static float factor(float partialTick) { return partialTick == 0.25F ? 2.0F : -1.0F; }
+
+    @Test void aHookWithItsOwnArgumentsMultipliesTheValueInsteadOfReplacingIt() throws Exception {
+        var type = Class.forName(CoremodSites.class.getName() + "$Bound");
+        var ctor = type.getDeclaredConstructors()[0]; ctor.setAccessible(true);
+        var raw = MethodHandles.lookup().findStatic(CoremodBooleanCombineTest.class, "factor", MethodType.methodType(float.class, float.class));
+        var handle = raw.asType(raw.type().generic().changeReturnType(Object.class)).asSpreader(Object[].class, 1).asType(MethodType.methodType(Object.class, Object[].class));
+        Object hooks = Array.newInstance(type, 1);
+        // bound by type: the first float the place offers is the value itself
+        Array.set(hooks, 0, ctor.newInstance("factor", handle, new int[] {0}, new Class<?>[1], new Object[1], false, getClassLoader(), null, "fmul_own"));
+        var siteCtor = CoremodSites.Site.class.getDeclaredConstructor(String.class, Class[].class, String[].class);
+        siteCtor.setAccessible(true);
+        var site = siteCtor.newInstance("test", new Class<?>[] {float.class, float.class}, new String[0]);
+        var field = CoremodSites.Site.class.getDeclaredField("hooks"); field.setAccessible(true); field.set(site, hooks);
+        assertEquals(0.0F, site.modify(0, 0.0F, 0.25F));
+        assertEquals(1.0F, site.modify(0, 0.5F, 0.25F));
+    }
+
+    public static float one(float partialTick) { return partialTick == 0.5F ? 1.0F : -100.0F; }
+    public static float multiply(float a, float b) { return a * b; }
+
+    private static Object bound(String method, int[] from, boolean combiner, String op) throws Exception {
+        var ctor = Class.forName(CoremodSites.class.getName() + "$Bound").getDeclaredConstructors()[0]; ctor.setAccessible(true);
+        Class<?>[] params = new Class<?>[from.length];
+        java.util.Arrays.fill(params, float.class);
+        var raw = MethodHandles.lookup().findStatic(CoremodBooleanCombineTest.class, method, MethodType.methodType(float.class, params));
+        var handle = raw.asType(raw.type().generic().changeReturnType(Object.class)).asSpreader(Object[].class, from.length)
+                .asType(MethodType.methodType(Object.class, Object[].class));
+        return ctor.newInstance(method, handle, from, new Class<?>[from.length], new Object[from.length], combiner, getClassLoader(), null, op);
+    }
+
+    /** The shape of a view bob hook in a real coremod: {@code multiply(value, multiplier(partialTicks))}, with the mod's own helper. */
+    @Test void aFactorJoinedByTheModsHelperLeavesAValueOfZeroAtZero() throws Exception {
+        var type = Class.forName(CoremodSites.class.getName() + "$Bound");
+        Object hooks = Array.newInstance(type, 2);
+        Array.set(hooks, 0, bound("one", new int[] {0}, false, "_own"));
+        Array.set(hooks, 1, bound("multiply", new int[] {0, 1}, true, ""));
+        var siteCtor = CoremodSites.Site.class.getDeclaredConstructor(String.class, Class[].class, String[].class);
+        siteCtor.setAccessible(true);
+        var site = siteCtor.newInstance("test", new Class<?>[] {float.class, float.class}, new String[0]);
+        var field = CoremodSites.Site.class.getDeclaredField("hooks"); field.setAccessible(true); field.set(site, hooks);
+        assertEquals(0.0F, site.modify(0, 0.0F, 0.5F));
+        assertEquals(0.5F, site.modify(0, 0.5F, 0.5F));
+    }
+
     public static Object[] ends(int value) { return value > 0 ? new Object[] {value > 5} : null; }
     public static int doubled(int value) { return value * 2; }
 

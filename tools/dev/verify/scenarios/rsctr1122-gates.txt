@@ -1,6 +1,6 @@
 # #138, Redstone Control 2: XOR gates placed by the player on all six faces of a stone block at four yaws each (24 gates), then the four sockets on four faces.
 # judge (the numbers are in the log, tag RSC): every gate reports the same block state and orientation on server and client (mismatch=0) and the mod's ports lie
-#   on the model the client draws (portsOutsideModel=0, the box of its quads in block units is printed), before and after the world is left and loaded again; for each of its ports the line says what the click from 1.8 blocks in front of it hit and whether the wire took hold;
+#   on the model the client draws (portsOutsideModel=0, the box of its quads in block units is printed), before and after the world is left and loaded again; for each of its ports the line says what the click from beside the port, on the side it faces, about 2 blocks in front of it hit and whether the wire took hold;
 #   `skins` names the sprites of the sockets' block and item models (missing=0, empty=0). Pictures: rsctr-<face> (that face's four gates, yaw 0, 90, 180, -90
 #   left to right or near to far), rsctr-<face>-reload, rsctr-sockets.
 #   SEARCH_EXTRA=<test jars> tools/dev/verify-client.sh rsctr1122-gates
@@ -139,6 +139,9 @@ wait 4
 js rsc.put(23)
 wait 30
 expect ^placed placed=24 of 24 mismatch=0 portsOutsideModel=0$ :: rsc.dump('placed',24)
+# why a wall gate keeps its ports in orientation N (a floor gate takes its block's): what the tile entity itself reads, and whether asking again changes it
+js rsc.why=function(l,p){var be=l.getBlockEntity(p);if(be==null)return 'no tile';var t=be.legacy(),r='';var say=function(n,f){try{r+=' '+n+'='+f();}catch(e){r+=' '+n+'=error '+e;}};say('orient',function(){return t.getOrientation();});say('own',function(){return t.getBlockState();});say('type',function(){return t.getBlockType();});say('world',function(){return t.getWorld().getBlockState(t.getPos());});say('chunk',function(){return t.getWorld().getChunk(t.getPos()).getBlockState(t.getPos());});say('again',function(){t.updateContainingBlockInfo();return t.getOrientation();});say('ownAfter',function(){return t.getBlockState();});return r;}; 'ready'
+js for(var i=0;i<24;i+=4){var p=rsc.gate(i);log.info('RSC why #'+i+' '+rsc.srv(function(l){return rsc.why(l,p);}));} 'asked'
 cmd /tp @s 5.00 162.38 0.50 0 90
 wait 20
 shot rsctr-up
@@ -158,370 +161,485 @@ cmd /tp @s 7.00 155.88 65.00 90 0
 wait 20
 shot rsctr-east
 cmd /item replace entity @s weapon.mainhand with rs_ctr:wire 64
-js rsc.aim=function(i,j){var p=rsc.gate(i),d=rsc.D.byName(rsc.at[i][3]);rsc.port=null;return rsc.srv(function(l,pl){var be=l.getBlockEntity(p);if(be==null||be.legacy===undefined)return 'no tile';var ps=be.legacy().availablePorts();if(j>=ps.length)return 'no port '+j;var q=ps[j],v=rsc.pos(q);rsc.port=[i,j];var x=p.getX()+v.x,y=p.getY()+v.y,z=p.getZ()+v.z,ex=x+1.8*d.getStepX(),ey=y+1.8*d.getStepY(),ez=z+1.8*d.getStepZ();var dx=x-ex,dy=y-ey,dz=z-ez,yaw=d.getStepY()!=0?0:Math.atan2(-dx,dz)*180/Math.PI,pitch=-Math.atan2(dy,Math.sqrt(dx*dx+dz*dz))*180/Math.PI;pl.setItemInHand(rsc.MAIN,new rsc.STACK(rsc.REG.ITEM.get(rsc.RL.parse('rs_ctr:wire')),64));pl.inventoryMenu.broadcastChanges();pl.connection.teleport(ex,ey-1.62,ez,yaw,pitch);return 'aimed '+q.pin;});}; 'ready'
-js rsc.click=function(){if(rsc.port==null){rsc.hit='no port';return rsc.hit;}var h=mc.player.pick(5.0,0,false),g=rsc.gate(rsc.port[0]);if(String(h.getType())!=='BLOCK'){rsc.hit='hit nothing';return rsc.hit;}var q=h.getBlockPos();rsc.hit=q.equals(g)?'hit the gate on its '+h.getDirection():'hit '+mc.level.getBlockState(q).getBlock().getDescriptionId()+' at '+q.getX()+','+q.getY()+','+q.getZ()+' not the gate';mc.gameMode.useItemOn(mc.player,rsc.MAIN,h);return rsc.hit;}; 'ready'
+js rsc.aim=function(i,j,keep){var p=rsc.gate(i),d=rsc.D.byName(rsc.at[i][3]);rsc.port=null;return rsc.srv(function(l,pl){var be=l.getBlockEntity(p);if(be==null||be.legacy===undefined)return 'no tile';var ps=be.legacy().availablePorts();if(j>=ps.length)return 'no port '+j;var q=ps[j],v=rsc.pos(q),f=rsc.D.byName(String(q.getClass().getField('face').get(q)).toLowerCase());rsc.port=[i,j];var x=p.getX()+v.x,y=p.getY()+v.y,z=p.getZ()+v.z,side=(f!=d&&f!=d.getOpposite()),u=side?1.5:1.8,w=side?1.2:0;var ex=x+u*d.getStepX()+w*f.getStepX(),ey=y+u*d.getStepY()+w*f.getStepY(),ez=z+u*d.getStepZ()+w*f.getStepZ();var dx=x-ex,dy=y-ey,dz=z-ez,yaw=(Math.abs(dx)<1e-6&&Math.abs(dz)<1e-6)?0:Math.atan2(-dx,dz)*180/Math.PI,pitch=-Math.atan2(dy,Math.sqrt(dx*dx+dz*dz))*180/Math.PI;if(!keep){pl.setItemInHand(rsc.MAIN,new rsc.STACK(rsc.REG.ITEM.get(rsc.RL.parse('rs_ctr:wire')),64));pl.inventoryMenu.broadcastChanges();}pl.connection.teleport(ex,ey-1.62,ez,yaw,pitch);return 'aimed '+q.pin+' face '+f+' master='+q.getClass().getField('isMaster').get(q);});}; 'ready'
+js rsc.see=function(){if(rsc.port==null){rsc.hit='no port';return rsc.hit;}var h=mc.player.pick(6.0,0,false),g=rsc.gate(rsc.port[0]);if(String(h.getType())!=='BLOCK'){rsc.hit='hit nothing';return rsc.hit;}var q=h.getBlockPos();rsc.hit=q.equals(g)?'hit the gate on its '+h.getDirection():'hit '+mc.level.getBlockState(q).getBlock().getDescriptionId()+' at '+q.getX()+','+q.getY()+','+q.getZ()+' not the gate';return rsc.hit;}; 'ready'
 js rsc.after=function(){if(rsc.port==null)return 'no port';var i=rsc.port[0],j=rsc.port[1],g=rsc.at[i],p=rsc.gate(i);var r=rsc.srv(function(l,pl){var q=l.getBlockEntity(p).legacy().availablePorts()[j],st=pl.getMainHandItem();return 'connector='+(q.getConnector()!=null)+' wire='+st.getCount()+' '+st.getComponentsPatch();});var took=/connector=true/.test(r)||!/wire=64 \{\}$/.test(r);rsc.out[i+'/'+j]=took;var line='port '+j+' of #'+i+' on '+g[3]+' yaw '+g[4]+': '+rsc.hit+', took='+took+' '+r;log.info('RSC '+line);return line;}; 'ready'
 js rsc.aim(0,0)
 wait 5
-js rsc.click()
+js rsc.see()
+use
 wait 4
 js rsc.after()
 js rsc.aim(0,2)
 wait 5
-js rsc.click()
+js rsc.see()
+use
 wait 4
 js rsc.after()
 js rsc.aim(0,4)
 wait 5
-js rsc.click()
+js rsc.see()
+use
 wait 4
 js rsc.after()
 js rsc.aim(1,0)
 wait 5
-js rsc.click()
+js rsc.see()
+use
 wait 4
 js rsc.after()
 js rsc.aim(1,2)
 wait 5
-js rsc.click()
+js rsc.see()
+use
 wait 4
 js rsc.after()
 js rsc.aim(1,4)
 wait 5
-js rsc.click()
+js rsc.see()
+use
 wait 4
 js rsc.after()
 js rsc.aim(2,0)
 wait 5
-js rsc.click()
+js rsc.see()
+use
 wait 4
 js rsc.after()
 js rsc.aim(2,2)
 wait 5
-js rsc.click()
+js rsc.see()
+use
 wait 4
 js rsc.after()
 js rsc.aim(2,4)
 wait 5
-js rsc.click()
+js rsc.see()
+use
 wait 4
 js rsc.after()
 js rsc.aim(3,0)
 wait 5
-js rsc.click()
+js rsc.see()
+use
 wait 4
 js rsc.after()
 js rsc.aim(3,2)
 wait 5
-js rsc.click()
+js rsc.see()
+use
 wait 4
 js rsc.after()
 js rsc.aim(3,4)
 wait 5
-js rsc.click()
+js rsc.see()
+use
 wait 4
 js rsc.after()
 js rsc.aim(4,0)
 wait 5
-js rsc.click()
+js rsc.see()
+use
 wait 4
 js rsc.after()
 js rsc.aim(4,2)
 wait 5
-js rsc.click()
+js rsc.see()
+use
 wait 4
 js rsc.after()
 js rsc.aim(4,4)
 wait 5
-js rsc.click()
+js rsc.see()
+use
 wait 4
 js rsc.after()
 js rsc.aim(5,0)
 wait 5
-js rsc.click()
+js rsc.see()
+use
 wait 4
 js rsc.after()
 js rsc.aim(5,2)
 wait 5
-js rsc.click()
+js rsc.see()
+use
 wait 4
 js rsc.after()
 js rsc.aim(5,4)
 wait 5
-js rsc.click()
+js rsc.see()
+use
 wait 4
 js rsc.after()
 js rsc.aim(6,0)
 wait 5
-js rsc.click()
+js rsc.see()
+use
 wait 4
 js rsc.after()
 js rsc.aim(6,2)
 wait 5
-js rsc.click()
+js rsc.see()
+use
 wait 4
 js rsc.after()
 js rsc.aim(6,4)
 wait 5
-js rsc.click()
+js rsc.see()
+use
 wait 4
 js rsc.after()
 js rsc.aim(7,0)
 wait 5
-js rsc.click()
+js rsc.see()
+use
 wait 4
 js rsc.after()
 js rsc.aim(7,2)
 wait 5
-js rsc.click()
+js rsc.see()
+use
 wait 4
 js rsc.after()
 js rsc.aim(7,4)
 wait 5
-js rsc.click()
+js rsc.see()
+use
 wait 4
 js rsc.after()
 js rsc.aim(8,0)
 wait 5
-js rsc.click()
+js rsc.see()
+use
 wait 4
 js rsc.after()
 js rsc.aim(8,2)
 wait 5
-js rsc.click()
+js rsc.see()
+use
 wait 4
 js rsc.after()
 js rsc.aim(8,4)
 wait 5
-js rsc.click()
+js rsc.see()
+use
 wait 4
 js rsc.after()
 js rsc.aim(9,0)
 wait 5
-js rsc.click()
+js rsc.see()
+use
 wait 4
 js rsc.after()
 js rsc.aim(9,2)
 wait 5
-js rsc.click()
+js rsc.see()
+use
 wait 4
 js rsc.after()
 js rsc.aim(9,4)
 wait 5
-js rsc.click()
+js rsc.see()
+use
 wait 4
 js rsc.after()
 js rsc.aim(10,0)
 wait 5
-js rsc.click()
+js rsc.see()
+use
 wait 4
 js rsc.after()
 js rsc.aim(10,2)
 wait 5
-js rsc.click()
+js rsc.see()
+use
 wait 4
 js rsc.after()
 js rsc.aim(10,4)
 wait 5
-js rsc.click()
+js rsc.see()
+use
 wait 4
 js rsc.after()
 js rsc.aim(11,0)
 wait 5
-js rsc.click()
+js rsc.see()
+use
 wait 4
 js rsc.after()
 js rsc.aim(11,2)
 wait 5
-js rsc.click()
+js rsc.see()
+use
 wait 4
 js rsc.after()
 js rsc.aim(11,4)
 wait 5
-js rsc.click()
+js rsc.see()
+use
 wait 4
 js rsc.after()
 js rsc.aim(12,0)
 wait 5
-js rsc.click()
+js rsc.see()
+use
 wait 4
 js rsc.after()
 js rsc.aim(12,2)
 wait 5
-js rsc.click()
+js rsc.see()
+use
 wait 4
 js rsc.after()
 js rsc.aim(12,4)
 wait 5
-js rsc.click()
+js rsc.see()
+use
 wait 4
 js rsc.after()
 js rsc.aim(13,0)
 wait 5
-js rsc.click()
+js rsc.see()
+use
 wait 4
 js rsc.after()
 js rsc.aim(13,2)
 wait 5
-js rsc.click()
+js rsc.see()
+use
 wait 4
 js rsc.after()
 js rsc.aim(13,4)
 wait 5
-js rsc.click()
+js rsc.see()
+use
 wait 4
 js rsc.after()
 js rsc.aim(14,0)
 wait 5
-js rsc.click()
+js rsc.see()
+use
 wait 4
 js rsc.after()
 js rsc.aim(14,2)
 wait 5
-js rsc.click()
+js rsc.see()
+use
 wait 4
 js rsc.after()
 js rsc.aim(14,4)
 wait 5
-js rsc.click()
+js rsc.see()
+use
 wait 4
 js rsc.after()
 js rsc.aim(15,0)
 wait 5
-js rsc.click()
+js rsc.see()
+use
 wait 4
 js rsc.after()
 js rsc.aim(15,2)
 wait 5
-js rsc.click()
+js rsc.see()
+use
 wait 4
 js rsc.after()
 js rsc.aim(15,4)
 wait 5
-js rsc.click()
+js rsc.see()
+use
 wait 4
 js rsc.after()
 js rsc.aim(16,0)
 wait 5
-js rsc.click()
+js rsc.see()
+use
 wait 4
 js rsc.after()
 js rsc.aim(16,2)
 wait 5
-js rsc.click()
+js rsc.see()
+use
 wait 4
 js rsc.after()
 js rsc.aim(16,4)
 wait 5
-js rsc.click()
+js rsc.see()
+use
 wait 4
 js rsc.after()
 js rsc.aim(17,0)
 wait 5
-js rsc.click()
+js rsc.see()
+use
 wait 4
 js rsc.after()
 js rsc.aim(17,2)
 wait 5
-js rsc.click()
+js rsc.see()
+use
 wait 4
 js rsc.after()
 js rsc.aim(17,4)
 wait 5
-js rsc.click()
+js rsc.see()
+use
 wait 4
 js rsc.after()
 js rsc.aim(18,0)
 wait 5
-js rsc.click()
+js rsc.see()
+use
 wait 4
 js rsc.after()
 js rsc.aim(18,2)
 wait 5
-js rsc.click()
+js rsc.see()
+use
 wait 4
 js rsc.after()
 js rsc.aim(18,4)
 wait 5
-js rsc.click()
+js rsc.see()
+use
 wait 4
 js rsc.after()
 js rsc.aim(19,0)
 wait 5
-js rsc.click()
+js rsc.see()
+use
 wait 4
 js rsc.after()
 js rsc.aim(19,2)
 wait 5
-js rsc.click()
+js rsc.see()
+use
 wait 4
 js rsc.after()
 js rsc.aim(19,4)
 wait 5
-js rsc.click()
+js rsc.see()
+use
 wait 4
 js rsc.after()
 js rsc.aim(20,0)
 wait 5
-js rsc.click()
+js rsc.see()
+use
 wait 4
 js rsc.after()
 js rsc.aim(20,2)
 wait 5
-js rsc.click()
+js rsc.see()
+use
 wait 4
 js rsc.after()
 js rsc.aim(20,4)
 wait 5
-js rsc.click()
+js rsc.see()
+use
 wait 4
 js rsc.after()
 js rsc.aim(21,0)
 wait 5
-js rsc.click()
+js rsc.see()
+use
 wait 4
 js rsc.after()
 js rsc.aim(21,2)
 wait 5
-js rsc.click()
+js rsc.see()
+use
 wait 4
 js rsc.after()
 js rsc.aim(21,4)
 wait 5
-js rsc.click()
+js rsc.see()
+use
 wait 4
 js rsc.after()
 js rsc.aim(22,0)
 wait 5
-js rsc.click()
+js rsc.see()
+use
 wait 4
 js rsc.after()
 js rsc.aim(22,2)
 wait 5
-js rsc.click()
+js rsc.see()
+use
 wait 4
 js rsc.after()
 js rsc.aim(22,4)
 wait 5
-js rsc.click()
+js rsc.see()
+use
 wait 4
 js rsc.after()
 js rsc.aim(23,0)
 wait 5
-js rsc.click()
+js rsc.see()
+use
 wait 4
 js rsc.after()
 js rsc.aim(23,2)
 wait 5
-js rsc.click()
+js rsc.see()
+use
 wait 4
 js rsc.after()
 js rsc.aim(23,4)
 wait 5
-js rsc.click()
+js rsc.see()
+use
 wait 4
 js rsc.after()
 expect ^PORTS ([0-9]+) of \1 :: (function(){var n=0,t=0,no=[];for(var k in rsc.out){n++;if(rsc.out[k])t++;else no.push(k);}var r='PORTS '+t+' of '+n+' took the wire'+(no.length?', not (gate/port): '+no.join(' '):'');log.info('RSC '+r);return r;})()
+js rsc.find=function(i,master){var p=rsc.gate(i);return Number(rsc.srv(function(l,pl){var ps=l.getBlockEntity(p).legacy().availablePorts();for(var j=0;j<ps.length;j++)if(ps[j].getClass().getField('isMaster').get(ps[j])==master&&ps[j].getConnector()==null)return j;return -1;}));}; 'ready'
+js rsc.links=[[0,1],[4,5],[8,9]]; rsc.ends=[]; 'ready'
+js rsc.link=function(){var n=0,all=[];for(var k=0;k<rsc.ends.length;k++){var e=rsc.ends[k],r=rsc.srv(function(l,pl){var s='';for(var m=0;m<2;m++){var c=l.getBlockEntity(rsc.gate(e[m][0])).legacy().availablePorts()[e[m][1]].getConnector();s+=(m?' -> ':'')+e[m][0]+'/'+e[m][1]+':'+(c==null?'free':String(c.getClass().getSimpleName()));}return s;});if(!/free|error/.test(r))n++;all.push(r);}var line='LINKS '+n+' of '+rsc.links.length+' joined: '+all.join('; ');log.info('RSC '+line);return line;}; 'ready'
+js rsc.ends[0]=[[rsc.links[0][0],rsc.find(rsc.links[0][0],false)],[rsc.links[0][1],rsc.find(rsc.links[0][1],true)]]; JSON.stringify(rsc.ends[0])
+js rsc.aim(rsc.ends[0][0][0],rsc.ends[0][0][1])
+wait 5
+js rsc.see()
+use
+wait 4
+js rsc.after()
+js rsc.aim(rsc.ends[0][1][0],rsc.ends[0][1][1],true)
+wait 5
+js rsc.see()
+use
+wait 4
+js rsc.after()
+js rsc.ends[1]=[[rsc.links[1][0],rsc.find(rsc.links[1][0],false)],[rsc.links[1][1],rsc.find(rsc.links[1][1],true)]]; JSON.stringify(rsc.ends[1])
+js rsc.aim(rsc.ends[1][0][0],rsc.ends[1][0][1])
+wait 5
+js rsc.see()
+use
+wait 4
+js rsc.after()
+js rsc.aim(rsc.ends[1][1][0],rsc.ends[1][1][1],true)
+wait 5
+js rsc.see()
+use
+wait 4
+js rsc.after()
+js rsc.ends[2]=[[rsc.links[2][0],rsc.find(rsc.links[2][0],false)],[rsc.links[2][1],rsc.find(rsc.links[2][1],true)]]; JSON.stringify(rsc.ends[2])
+js rsc.aim(rsc.ends[2][0][0],rsc.ends[2][0][1])
+wait 5
+js rsc.see()
+use
+wait 4
+js rsc.after()
+js rsc.aim(rsc.ends[2][1][0],rsc.ends[2][1][1],true)
+wait 5
+js rsc.see()
+use
+wait 4
+js rsc.after()
+expect ^LINKS 3 of 3 joined :: rsc.link()
 cmd /tp @s 0.5 157 -4 0 0
 wait 20
 reload
@@ -529,6 +647,7 @@ expect Player :: mc.player == null ? 'none' : 'Player'
 js mc.player.getAbilities().flying=true; mc.player.onUpdateAbilities(); 'flying'
 wait 60
 expect ^reloaded placed=24 of 24 mismatch=0 portsOutsideModel=0$ :: rsc.dump('reloaded',24)
+expect ^LINKS 3 of 3 joined :: rsc.link()
 cmd /tp @s 5.00 162.38 0.50 0 90
 wait 20
 shot rsctr-up-reload

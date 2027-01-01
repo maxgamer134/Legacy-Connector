@@ -1492,6 +1492,8 @@ public final class Forge1201Transformer {
         int scalaPickles = 0;
         java.util.concurrent.atomic.AtomicInteger collapsedTypeTests = new java.util.concurrent.atomic.AtomicInteger();
         int interfaceFlagsFixed = 0;
+        // a NeoForge 1.20.2 to 1.20.6 jar: its net.neoforged annotations are its own (@Mod among them), not a sibling project's leftovers
+        boolean neoForgeJar = org.kylebeep.legacyconnector.loader.Mc120xJars.isRelease(source) && !ForeignLoaderAnnotations1201.declaresForgeMod(classes.values());
         for (var e : classes.entrySet()) {
             if (PalladiumAddonPackCheckbox1201.dropLegacyClass(e.getKey())) {
                 palladiumLegacyCheckboxClassesDropped++;
@@ -1516,7 +1518,8 @@ public final class Forge1201Transformer {
                     String arg = RegistryEntry1182Pass.entryTypeArgument(sig[0]);
                     if (arg != null) entryType = mapper.map(arg);
                 }
-                ClassVisitor renamed = new ForeignLoaderAnnotations1201(new CollapsedTypeTests1201(new ClassRemapper(node, mapper), collapsedTypeTests, reader));
+                ClassVisitor renamed = new CollapsedTypeTests1201(new ClassRemapper(node, mapper), collapsedTypeTests, reader);
+                if (!neoForgeJar) renamed = new ForeignLoaderAnnotations1201(renamed);
                 // an event whose class stands for more than it did (up to 1.19.2), judged by the name the mod wrote
                 if (ForwardStage.reads1192(ForwardStage.chainFrom(source))) renamed = new NarrowedEvents(renamed);
                 reader.accept(SerialUids.head(serializable, e.getValue(), renamed), 0);
@@ -1842,6 +1845,8 @@ public final class Forge1201Transformer {
             viaCalls += ForcerTeleporter1201Pass.apply(node);
             // command lines the code runs are in the version's dialect, as its functions are
             viaCalls += CommandLines1201Pass.apply(node);
+            // 1.20.2 to 1.20.4: payloads with an id and a write method
+            if (org.kylebeep.legacyconnector.loader.Mc120xJars.isRelease(source) && source.compareTo("1.20.5") < 0) viaCalls += Payload120Pass.apply(node);
             // 1.13.2: a recipe class that names no type is a crafting recipe
             if (olderSource() && ForwardStage.chainFrom(source).contains(ForwardStage.Y0_1132)) viaCalls += CraftingRecipe1132Pass.apply(node, hierarchy);
             Mc1201Migration.Counts changed = Mc1201Migration.apply(node, hierarchy, tables());
@@ -2301,6 +2306,10 @@ public final class Forge1201Transformer {
         for (ClassNode entry : ModConstructors1201.entryClasses(nodes)) {
             nodes.add(entry);
             migrated.put(entry, 1);
+        }
+        // NeoForge constructs a jar without a @Mod class without a word and the mod registers nothing: say it when translation took the last one away
+        if (unnamed.isEmpty() && ForeignLoaderAnnotations1201.declaresMod(classes.values()) && !ForeignLoaderAnnotations1201.hasMod(nodes)) {
+            result.notes.add("Loss: no @Mod class is left after translation: the mod is not constructed and registers nothing");
         }
         org.kylebeep.legacyconnector.loader.transform.compat.BalmConfigAnnotation1201.annotateListFields(nodes);
         // the soft link runs when every class of the jar has been migrated: references to the mod's own members are judged by their final declarations
@@ -3423,6 +3432,10 @@ public final class Forge1201Transformer {
             }
             if (nested == null || nested.version != LegacyVersion.V1_20_1) return gameLibrary(data, path, result);
             // a library nested in a 1.19.2 or 1.18.2 jar that names no version of its own was built with the mod around it
+            // a library nested in a jar of 1.20.2 to 1.20.6 without a version of its own was built against that release
+            if (nested.release == null && org.kylebeep.legacyconnector.loader.Mc120xJars.isRelease(source) && !nested.versionEvidence.startsWith("mods.toml depends on minecraft")) {
+                nested.release = source;
+            }
             if (nested.sourceVersion == null && olderSource() && !nested.versionEvidence.startsWith("mods.toml depends on minecraft")) {
                 for (LegacyVersion v : LegacyVersion.values()) if (v.forward() == LegacyVersion.V1_20_1 && v.id().equals(source)) nested.sourceVersion = v;
                 if (source.equals(ForwardStage.B0_1181.source())) { // a stage with no version of its own

@@ -1,0 +1,42 @@
+# #178/#184: joining a team at a Mann Co store and Mann vs. Machine. A survival player without a team right-clicks Saxton Hale, the mod asks "Choose your team"
+# (GuiYesNo, RED / BLU), RED is clicked, the server's scoreboard has the player in RED, and a second right click opens Hale's trade window. Then the mod's
+# /invasion 1 starts a robot invasion: its boss bar and robots appear.
+# judge: the pictures show the team question, the trade window (with the Leave Team and Recover Lost Items buttons) and the invasion's boss bar with robots.
+mods: 1.12.2 TF2-Stuff-Reloaded-1.12.2-1.7.3a
+failures: all
+cmd /gamerule doDaylightCycle false
+cmd /time set noon
+cmd /difficulty normal
+cmd /fill -60 148 -60 60 148 60 minecraft:stone
+cmd /tp @s 0.5 149 -1.8 0 10
+cmd /gamemode survival
+wait 40
+cmd /summon rafradek_tf2_weapons:hale 0.5 149 0.5 {NoAI:1b,Invulnerable:1b,PersistenceRequired:1b}
+wait 40
+js aTeam=function(){var r='not run';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);var t=server.getScoreboard().getPlayersTeam(p.getScoreboardName());r='team '+(t==null?'none':t.getName())+' of '+String(server.getScoreboard().getTeamNames());}catch(e){r='error '+e;}});log.info('[tf2mvm] '+r);return r;}; 'ready'
+js aScreen=function(){var s=mc.screen,r='screen '+(s==null?'none':s.getClass().getSimpleName()+' '+(s.legacy?s.legacy().getClass().getSimpleName():''));log.info('[tf2mvm] '+r);return r;}; 'ready'
+expect ^team none :: aTeam()
+button 1 2
+wait 20
+expect ^screen .*GuiYesNo :: aScreen()
+shot tf2stuff1122-teamchoice
+js (function(){var s=mc.screen;if(s==null)return 'no screen';var x=s.width/2-80,y=s.height/6+106;s.mouseClicked(x,y,0);s.mouseReleased(x,y,0);return 'clicked RED';})()
+wait 20
+expect ^team RED :: aTeam()
+js mc.setScreen(null); "closed"
+wait 10
+button 1 2
+wait 30
+expect ^screen MerchantScreen :: aScreen()
+shot tf2stuff1122-hale-trades
+js (function(){if(mc.screen!=null)mc.player.closeContainer();return 'closed';})()
+wait 10
+cmd /tp @s 0.5 149 -20.5 0 0
+cmd /invasion 1 0 149 0
+expect within 120 ^invasion bar \[.*Robot Invasion - Wave \d+/\d+.*\]$ :: (function(){var ov=mc.gui.getBossOverlay();var f=ov.getClass().getDeclaredField('events');f.setAccessible(true);var bars=[];var it=f.get(ov).values().iterator();while(it.hasNext())bars.push(String(it.next().getName().getString()));return 'invasion bar ['+bars.join(', ')+']';})()
+expect within 400 ^robots [1-9] :: (function(){var r='not run';server.executeBlocking(function(){var BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'),n=0,by={};server.overworld().getAllEntities().forEach(function(e){var id=String(BR.ENTITY_TYPE.getKey(e.getType()));if(id.indexOf('rafradek_tf2_weapons:')==0&&e.isAlive()&&id!='rafradek_tf2_weapons:hale'&&e instanceof Java.type('net.minecraft.world.entity.Mob')){n++;by[id]=(by[id]||0)+1;aBot=[e.getX(),e.getY(),e.getZ()];}});r='robots '+n+' '+JSON.stringify(by);});log.info('[tf2mvm] '+r);return r;})()
+wait 40
+js (function(){if(typeof aBot=='undefined')return 'no robot';server.executeBlocking(function(){var p=server.getPlayerList().getPlayers().get(0),x=aBot[0]+5,y=aBot[1]+1,z=aBot[2]+5;p.teleportTo(server.overworld(),x,y,z,Math.atan2(5,-5)*180/Math.PI,10);});return 'went to a robot';})()
+wait 40
+shot tf2stuff1122-invasion
+logabsent NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError|AbstractMethodError

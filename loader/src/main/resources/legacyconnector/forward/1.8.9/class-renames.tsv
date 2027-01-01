@@ -326,6 +326,7 @@ net/minecraft/world/gen/ChunkProviderGenerate	net/minecraft/world/gen/ChunkGener
 net/minecraft/world/gen/ChunkProviderHell	net/minecraft/world/gen/ChunkGeneratorHell
 net/minecraft/world/gen/ChunkProviderSettings	net/minecraft/world/gen/ChunkGeneratorSettings
 net/minecraft/world/gen/ChunkProviderSettings$Factory	net/minecraft/world/gen/ChunkGeneratorSettings$Factory
+net/minecraft/world/gen/feature/WorldGenForest	net/minecraft/world/gen/feature/WorldGenBirchTree
 net/minecraft/world/pathfinder/NodeProcessor	net/minecraft/pathfinding/NodeProcessor
 net/minecraft/world/pathfinder/SwimNodeProcessor	net/minecraft/pathfinding/SwimNodeProcessor
 net/minecraft/world/pathfinder/WalkNodeProcessor	net/minecraft/pathfinding/WalkNodeProcessor

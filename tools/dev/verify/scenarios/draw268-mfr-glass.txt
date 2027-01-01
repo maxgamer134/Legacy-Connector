@@ -6,7 +6,6 @@
 failures: all
 mods: 1.7.10 MineFactoryReloaded-[1.7.10]
 mods: 1.7.10 CoFHCore-[1.7.10]
-mods: 1.7.10 CoFHLib-[1.7.10]
 mods: 1.7.10 CodeChickenCore-1.7.10
 cmd /gamemode creative @s
 cmd /gamerule doMobSpawning false

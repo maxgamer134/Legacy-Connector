@@ -69,6 +69,7 @@ public final class EventBridge1122 {
         registered = true;
         IEventBus bus = net.neoforged.neoforge.common.NeoForge.EVENT_BUS;
         WrittenBookRepairCommand1122.register(bus);
+        WorldPlayers1122.register(bus);
         org.kylebeep.legacyconnector.core.LegacyArrowKnockback.register(bus);
         bus.addListener((net.neoforged.neoforge.event.server.ServerStoppingEvent e) -> org.kylebeep.legacyconnector.core.event.ReflectiveEventBus.dropWaitingTicks());
         bus.addListener((net.neoforged.neoforge.event.tick.ServerTickEvent.Pre e) -> serverTick(TickEvent.Phase.START));

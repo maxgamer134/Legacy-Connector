@@ -147,6 +147,21 @@ class PlacedByMods1122Test {
     void aBlockWithATileEntityIsAddedBeforeThePlacementGoesOn() throws ReflectiveOperationException {
         var box = registered(new Box());
         var plain = registered(new Plain());
+        // the game has the tile entities' one type from registration on; the world asks for the tile entity once the block stands
+        ((net.minecraft.core.MappedRegistry<?>) net.minecraft.core.registries.BuiltInRegistries.BLOCK_ENTITY_TYPE).unfreeze();
+        var type = TileEntityBridge1122.class.getDeclaredField("type");
+        type.setAccessible(true);
+        Object before = type.get(null);
+        type.set(null, net.minecraft.world.level.block.entity.BlockEntityType.Builder
+                .of(org.kylebeep.legacyconnector.v1_12_2.adapter.Legacy1122BlockEntity::new, modern(box).getBlock()).build(null));
+        try {
+            addedBefore(box, plain);
+        } finally {
+            type.set(null, before);
+        }
+    }
+
+    private static void addedBefore(Box box, Plain plain) throws ReflectiveOperationException {
         var level = writing();
         var world = WorldBridge1122.wrap(level);
         var air = net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();

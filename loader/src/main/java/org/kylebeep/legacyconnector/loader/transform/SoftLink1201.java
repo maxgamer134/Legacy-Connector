@@ -1515,6 +1515,18 @@ public final class SoftLink1201 implements Opcodes {
             });
             return;
         }
+        String codec = switch (fi.desc) {
+            case "Lcom/mojang/serialization/Codec;" -> "codec";
+            case "Lcom/mojang/serialization/MapCodec;" -> "mapCodec";
+            case "Lnet/minecraft/network/codec/StreamCodec;" -> "streamCodec";
+            default -> null;
+        };
+        if (codec != null && fi.getOpcode() == GETSTATIC) {
+            // not null: the mod's own codec is built from it while its class initializes
+            l.add(new LdcInsnNode(fi.owner + "." + fi.name));
+            l.add(new MethodInsnNode(INVOKESTATIC, Mc1201Tables.HELPER_PACKAGE + "MissingCodecs1201", codec, "(Ljava/lang/String;)" + fi.desc, false));
+            return;
+        }
         if (!fi.desc.equals("Lnet/minecraft/tags/TagKey;")) {
             l.add(defaultValue(t));
             return;

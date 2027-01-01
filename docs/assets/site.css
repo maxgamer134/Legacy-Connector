@@ -284,3 +284,20 @@ main, .card, .entry, .hit, .vcard, .mhead, .vhead, .vsec { min-width: 0; overflo
 .hit .badge.retest { margin-left: 0; }
 .hit .meta { white-space: normal; }
 .fresh .badge { vertical-align: middle; }
+
+/* automated checks in short, above the version cards */
+.autosum { padding: 14px 16px; margin: 18px 0 10px; }
+.autosum[hidden] { display: none; }
+.ashead { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; margin-bottom: 8px; }
+.ashead h2 { margin: 0; font-family: var(--display); font-size: 1.1rem; }
+.aspct { font-family: var(--display); font-size: 1.35rem; font-variant-numeric: tabular-nums; }
+.asall { margin-left: auto; }
+.askey { display: flex; flex-wrap: wrap; gap: 2px 14px; margin: 8px 0 10px; }
+.askey .small { font-size: .8rem; display: inline-flex; align-items: center; gap: 6px; }
+.askey .dot { width: 9px; height: 9px; border-radius: 50%; flex: none; }
+.aslist { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 6px 14px; }
+.asver { color: inherit; text-decoration: none; font-size: .82rem; padding: 3px 0; }
+.asver:hover .astop > span { text-decoration: underline; }
+.astop { display: flex; justify-content: space-between; gap: 6px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.asver .bar { min-width: 0; height: 5px; margin-top: 3px; }
+@media (max-width: 600px) { .aslist { grid-template-columns: repeat(3, 1fr); gap: 6px 10px; } .asall { margin-left: 0; } }

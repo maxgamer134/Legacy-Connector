@@ -37,7 +37,7 @@ wait 30
 js 'EYE mark3 THIRD_PERSON_BACK '+lcEye()
 shot legends103-eye-mark3
 js mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').FIRST_PERSON); 'first'
-js lcWho={}; lcArm=[]; lcP=Java.type('net.neoforged.bus.api.EventPriority'); lcC=Java.type('java.util.function.Consumer'); lcBus=Java.type('net.neoforged.neoforge.common.NeoForge').EVENT_BUS; lcOn=function(cls,f){lcBus.addListener(lcP.LOWEST,true,Java.type(cls).class,new lcC({accept:f}));}; lcOn('net.neoforged.neoforge.client.event.RenderArmEvent',function(e){lcArm.push('arm:'+e.getArm()+(e.isCanceled()?':canceled':''));var t=new (Java.type('java.lang.Throwable'))().getStackTrace(),w=[];for(var i=0;i<t.length&&w.length<5;i++){var c=String(t[i].getClassName());if(/legacyconnector|tihyo|ItemInHandRenderer|PlayerRenderer/.test(c))w.push(c.substring(c.lastIndexOf('.')+1)+'.'+t[i].getMethodName());}lcWho[e.getArm()+(e.isCanceled()?':canceled':'')+' '+w.join('<')]=1;}); lcOn('net.neoforged.neoforge.client.event.RenderHandEvent',function(e){lcArm.push('hand:'+e.getHand()+':'+(e.getItemStack().isEmpty()?'empty':String(e.getItemStack().getItem()))+(e.isCanceled()?':canceled':''));}); 'listening'
+js lcWho={}; lcArm=[]; lcP=Java.type('net.neoforged.bus.api.EventPriority'); lcC=Java.type('java.util.function.Consumer'); lcBus=Java.type('net.neoforged.neoforge.common.NeoForge').EVENT_BUS; lcOn=function(cls,f){lcBus.addListener(lcP.LOWEST,true,Java.type(cls).class,new lcC({accept:f}));}; lcOn('net.neoforged.neoforge.client.event.RenderArmEvent',function(e){lcArm.push('arm:'+e.getArm()+(e.isCanceled()?':canceled':''));var t=new (Java.type('java.lang.Throwable'))().getStackTrace(),w=[];for(var i=0;i<t.length&&w.length<9;i++){var c=String(t[i].getClassName());if(/legacyconnector|tihyo|ItemInHandRenderer|PlayerRenderer/.test(c))w.push(c.substring(c.lastIndexOf('.')+1).replace('Render','R')+'.'+t[i].getMethodName().substring(0,14));}lcWho[e.getArm()+(e.isCanceled()?':canceled':'')+' '+w.join('<')]=1;}); lcOn('net.neoforged.neoforge.client.event.RenderHandEvent',function(e){lcArm.push('hand:'+e.getHand()+':'+(e.getItemStack().isEmpty()?'empty':String(e.getItemStack().getItem()))+(e.isCanceled()?':canceled':''));}); 'listening'
 js lcPart=function(p){return p==null?'-':(p.showModel&&!p.isHidden?'1':'0');}; lcLegacy=function(m){return m==null?'none':'head'+lcPart(m.bipedHead)+' hat'+lcPart(m.bipedHeadwear)+' body'+lcPart(m.bipedBody)+' rarm'+lcPart(m.bipedRightArm)+' larm'+lcPart(m.bipedLeftArm)+' rleg'+lcPart(m.bipedRightLeg)+' lleg'+lcPart(m.bipedLeftLeg);}; lcModels=function(){var R=Java.type('legacyconnector.v1_7_10.net.minecraft.client.renderer.entity.RenderManager'),H=Java.type('com.tihyo.legends.handlers.LegendsClientEventHandler').INSTANCE.renderHand;return 'playerRenderer['+lcLegacy(R.instance.mcc$playerRenderer().modelBipedMain)+'] legendsHand['+(H==null?'none':lcLegacy(H.modelBipedMain))+']';}; lcFrames=function(){var s={};for(var i=0;i<lcArm.length;i++)s[lcArm[i]]=(s[lcArm[i]]||0)+1;var o=[];for(var k in s)o.push(k+' x'+s[k]);lcArm=[];return o.join(' ');}; 'ok'
 wait 20
 js lcArm=[]; 'reset'
@@ -108,6 +108,16 @@ js lcBody.pre=0;lcBody.canceled=0;lcBody.living=0;lcBody.parts='never drawn'; 'r
 wait 20
 js 'BODY Mark21 inventory: pre '+lcBody.pre+' canceled '+lcBody.canceled+' drawn '+lcBody.living+' | modern '+lcBody.parts+' | '+lcModels()
 shot legends103-inv-mark21
+# the figure turns to the mouse: the suit has to cover the body from every side (armour that lies on the body lost to the skin on the turned side)
+mouse 100 140
+wait 5
+shot legends103-inv-mark21-mouse-left
+mouse 520 140
+wait 5
+shot legends103-inv-mark21-mouse-right
+mouse 283 140
+wait 5
+shot legends103-inv-mark21-mouse-centre
 js mc.setScreen(null); 'closed'
 cmd /gamemode creative @s
 js mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').THIRD_PERSON_FRONT); 'front'
@@ -116,8 +126,22 @@ js lcBody.pre=0;lcBody.canceled=0;lcBody.living=0;lcBody.parts='never drawn'; 'r
 wait 10
 js 'BODY Mark21 world: pre '+lcBody.pre+' canceled '+lcBody.canceled+' drawn '+lcBody.living+' | modern '+lcBody.parts+' | '+lcModels()
 shot legends103-front-mark21
+# the same suit from the side: the camera stays, the figure is turned
+js lcSide={on:true}; lcOn('net.neoforged.neoforge.client.event.RenderPlayerEvent$Pre',function(e){var p=e.getEntity();if(lcSide.on&&p==mc.player){p.yBodyRot=p.yRot+90;p.yBodyRotO=p.yRot+90;p.yHeadRot=p.yRot+90;p.yHeadRotO=p.yRot+90;}}); 'side'
+wait 5
+shot legends103-side-mark21
+js lcSide.on=false; 'turned back'
 js mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').FIRST_PERSON); 'first'
 js lcWear(null)
+wait 20
+js mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').FIRST_PERSON); lcWho={}; lcArm=[]; 'bare'
+wait 20
+js 'BAREARMS '+lcFrames()
+js 'BAREWHO0 '+Object.keys(lcWho)[0]
+js 'BAREWHO1 '+Object.keys(lcWho)[1]
+js 'BAREWHO2 '+Object.keys(lcWho)[2]
+js 'BAREHAND hidden gui '+mc.options.hideGui+' camera '+mc.options.getCameraType()+' invisible '+mc.player.isInvisible()+' renderer '+mc.getEntityRenderDispatcher().getRenderer(mc.player).getClass().getSimpleName()+' arm visible '+mc.getEntityRenderDispatcher().getRenderer(mc.player).getModel().rightArm.visible
+shot legends103-arm-bare-after
 cmd /time set midnight
 wait 40
 js lcLight={}; lcOn('net.neoforged.neoforge.client.event.RenderLivingEvent$Pre',function(e){if(e.getEntity()==mc.player)return;var l=e.getPackedLight();lcLight[String(e.getEntity().getType())]='event block '+((l>>4)&15)+' sky '+((l>>20)&15);}); 'listening'

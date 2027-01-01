@@ -349,6 +349,7 @@ public final class Vanilla1122 {
      */
     private static Item wrapForeign(net.minecraft.world.item.Item modern) {
         Item i = wrap(modern);
+        if (modern != null && oldName(modern) == null) laterStacking(i, modern);
         if (org.kylebeep.legacyconnector.core.crossversion.CrossVersion.foreignSubtypes("1.12.2", modern)) i.setHasSubtypes(true);
         return i;
     }
@@ -380,6 +381,17 @@ public final class Vanilla1122 {
 
     private static String withoutName(String key) {
         return key != null && key.endsWith(".name") ? key.substring(0, key.length() - ".name".length()) : null;
+    }
+
+    /**
+     * An item 1.12.2 had not (a crossbow, a modern mod's drill) stacks and wears as it does today: it answered 64 and no durability, so an old mod's
+     * inventory took two of a thing that does not stack.
+     */
+    private static void laterStacking(Item i, net.minecraft.world.item.Item modern) {
+        var stack = new net.minecraft.world.item.ItemStack(modern);
+        if (stack.isEmpty()) return;
+        i.setMaxStackSize(stack.getMaxStackSize());
+        if (stack.getMaxDamage() > 0) i.setMaxDamage(stack.getMaxDamage());
     }
 
     /** Block items become {@code ItemBlock}s over the legacy block (mods cast them: Thermal Expansion's tapper). */
@@ -1785,6 +1797,11 @@ public final class Vanilla1122 {
 
     /** A vanilla item as a legacy object. */
     public static final class VanillaItem extends Item {
+        /** An item that came later answers as today; one 1.12.2 had keeps its answer (horse armor was not enchantable then). */
+        @Override
+        public int getItemEnchantability() {
+            return mcc$modern instanceof net.minecraft.world.item.Item m && oldName(m) == null ? new net.minecraft.world.item.ItemStack(m).getEnchantmentValue() : 0;
+        }
     }
 
     /**

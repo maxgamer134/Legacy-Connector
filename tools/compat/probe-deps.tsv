@@ -1,0 +1,39 @@
+# Dependencies the Modrinth search does not find by name (resolve_probe_deps.py asks this table first).
+# mc (or *) <tab> mod id or package root <tab> Modrinth project slug, or an https file URL <tab> SHA-256 of that file (URL rows).
+# Confirmed 2027-01-01: the project's newest file for the version holds the package.
+1.7.10	xonin.backhand	backhand
+1.7.10	com.gtnewhorizon.gtnhlib	gtnhlib
+1.7.10	ruiseki.okcore	ok-core
+1.7.10	vazkii.botania	botania
+1.7.10	mekanism	mekanism
+1.7.10	com.tom.cpm	custom-player-models
+1.9.4	com.mattdahepic.mdecore	mdecore
+1.10.2	com.mattdahepic.mdecore	mdecore
+1.12.2	kotlin	forgelin-continuous
+1.12.2	com.cleanroommc.modularui	modularui
+1.12.2	com.supermartijn642.core	supermartijn642s-core-lib
+1.12.2	micdoodle8.mods.galacticraft	galacticraft-legacy
+1.12.2	xaero.lib	xaerolib
+1.16.5	scala	scalable-cats-force
+1.16.5	kotlin	kotlin-for-forge
+1.16.5	com.mamiyaotaru.voxelmap	voxelmap-updated
+1.16.5	cofh.core	cofh-core
+1.17.1	kotlin	kotlin-for-forge
+1.18.2	scala	scalable-cats-force
+1.18.2	kotlin	kotlin-for-forge
+1.18.2	net.blay09.mods.craftingtweaks	crafting-tweaks
+1.19.2	scala	scalable-cats-force
+1.19.2	kotlin	kotlin-for-forge
+1.19.2	com.alrex.parcool	parcool
+1.20.1	scala	scalable-cats-force
+1.20.1	kotlin	kotlin-for-forge
+1.20.1	com.alrex.parcool	parcool
+1.20.1	mod.azure.azurelib	azurelib
+1.20.1	software.bernie.geckolib	geckolib
+1.16.5 Fabric	software.bernie.geckolib3	geckolib
+1.19.2 Fabric	io.vram.frex	frex
+1.20.1 Fabric	net.spell_engine	spell-engine
+1.20.1 Fabric	software.bernie.geckolib	geckolib
+1.20.1 Fabric	com.moulberry.axiom	axiom
+1.20.1 Fabric	com.mamiyaotaru.voxelmap	voxelmap-updated
+1.20.1 Fabric	io.github.fabricators_of_create.porting_lib	porting_lib

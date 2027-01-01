@@ -1049,6 +1049,8 @@ public abstract class EntityLivingBase extends Entity {
     }
 
     public void onDeath(DamageSource cause) {
+        // a mixed view's death forwarded from the modern one: what the mod's override adds has run, the entity dies on its own
+        if (org.kylebeep.legacyconnector.v1_12_2.entity.MixedViews1122.dying(this)) return;
         var h = mcc$livingHost();
         if (h != null) {
             if (cause != null) h.mcc$superDie(cause.mcc$modern(mcc$entity.level()));

@@ -191,18 +191,36 @@ public final class VanillaSwap1122 {
         String mod = legacyconnector.v1_12_2.net.minecraftforge.registries.IForgeRegistryEntry.Impl.mcc$activeModId();
         LOG.info("Registry override: {} ({}) now runs {} in place of the vanilla block (by {}; {} constant(s) answer it)", replacement.getRegistryName(),
                 net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(modern), replacement.getClass().getName(), mod, statics);
-        if (moderns.size() > 1) formerly(mod, replacement.getRegistryName().getPath(), modern);
+        formerly(mod, replacement.getRegistryName().getPath(), modern);
         return true;
     }
 
-    /** Before a block that is several today could be swapped, the mod's had an id of its own ({@code Registries1122}): worlds saved with it. */
-    private static void formerly(String mod, String path, net.minecraft.world.level.block.Block modern) {
+    private record Former(net.minecraft.resources.ResourceLocation name, net.minecraft.world.level.block.Block modern) {}
+
+    private static final java.util.List<Former> FORMER = new java.util.ArrayList<>();
+
+    /** Before a block could be swapped, the mod's had an id of its own ({@code Registries1122}), and its item had that id too: worlds saved with them. */
+    static synchronized void formerly(String mod, String path, net.minecraft.world.level.block.Block modern) {
         if (mod == null || mod.equals("minecraft")) return;
-        int id = VanillaFlattening.blockId(path);
-        org.kylebeep.legacyconnector.core.SwappedNames.add(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(mod, path), meta -> {
-            BlockState state = VanillaFlattening.state(id, meta);
-            return state == null || state.isAir() ? modern.defaultBlockState() : state;
-        });
+        FORMER.add(new Former(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(mod, path), modern));
+    }
+
+    /** When everything is registered, so that a mod's other block or item of that name keeps it. */
+    public static synchronized void formerNames() {
+        for (Former f : FORMER) {
+            int id = VanillaFlattening.blockId(f.name.getPath());
+            java.util.function.IntFunction<BlockState> states = meta -> {
+                BlockState state = id < 0 ? null : VanillaFlattening.state(id, meta);
+                return state == null || state.isAir() ? f.modern.defaultBlockState() : state;
+            };
+            var items = net.minecraft.core.registries.BuiltInRegistries.ITEM;
+            if (net.minecraft.core.registries.BuiltInRegistries.BLOCK.containsKey(f.name)) continue;
+            org.kylebeep.legacyconnector.core.SwappedNames.add(f.name, states);
+            var item = states.apply(0).getBlock().asItem();
+            if (item == net.minecraft.world.item.Items.AIR || items.containsKey(f.name) || !items.resolve(f.name).equals(f.name)) continue;
+            items.addAlias(f.name, items.getKey(item));
+        }
+        FORMER.clear();
     }
 
     private static org.kylebeep.legacyconnector.core.SwappedNumbers numbers(Block block) {

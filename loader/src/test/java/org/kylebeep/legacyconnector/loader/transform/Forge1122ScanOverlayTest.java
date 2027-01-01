@@ -78,6 +78,10 @@ class Forge1122ScanOverlayTest {
         var complex = new CoremodHookDiscovery.Hook("site", "example/Hooks", "change", "(I)I",
                 java.util.List.of("dup", "iconst_1", "iadd", "invokestatic example/Hooks.change(I)I", "iand"), java.util.List.of());
         assertEquals("iand", complex.combineOp());
+        // setupViewBobbing: abs(...) * multiplier(partialTicks), every argument pushed by the transformer
+        var own = new CoremodHookDiscovery.Hook("site", "example/Hooks", "multiplier", "(F)F",
+                java.util.List.of("fload 1", "invokestatic example/Hooks.multiplier(F)F", "fmul"), java.util.List.of());
+        assertEquals("fmul_own", own.combineOp());
     }
 
     @Test void patchesVanillaFireExpressionsAndCopiesBurnBody() {
