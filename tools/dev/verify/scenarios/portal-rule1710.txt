@@ -1,0 +1,27 @@
+# A 1.7.10 mod whose mixin ends BlockPortal.onEntityCollidedWithBlock while its game rule allowEnteringNetherUsingPortals is off: the player stands in a lit
+# nether portal and stays in the overworld; with the rule on again the same portal takes the player to the nether.
+# judge: stays: inside the purple portal, the grass and stone of the overworld around it.
+mods: 1.7.10 GameRuler-1.0.1
+mods: 1.7.10 unimixins
+world: minecraft:flat
+failures: all
+cmd /gamemode creative @s
+cmd /difficulty peaceful
+cmd /gamerule doMobSpawning false
+cmd /time set 6000
+cmd /fill -1 -61 4 2 -57 4 minecraft:obsidian
+cmd /fill 0 -60 4 1 -58 4 minecraft:nether_portal[axis=x]
+js (function(){LCRULE=function(on){var r='not run';server.executeBlocking(function(){try{var W=Java.type('legacyconnector.v1_7_10.net.minecraft.world.World').mcc$wrap(server.overworld()),g=W.getGameRules();g.setOrCreateGameRule('allowEnteringNetherUsingPortals',on);r='rule '+Java.type('decok.dfcdvadstf.gameruler.GameRuleHelper').getBool(W,'allowEnteringNetherUsingPortals');}catch(x){r='error '+x;}});return r;};LCDIM=function(){return mc.level.dimension().location().toString()+' '+server.overworld().getBlockState(new (Java.type('net.minecraft.core.BlockPos'))(0,-60,4)).getBlock().getDescriptionId();};return 'ready';})()
+expect ^rule false$ :: LCRULE('false')
+cmd /tp @s 1.0 -60 4.5 0 0
+wait 160
+expect ^minecraft:overworld block.minecraft.nether_portal$ :: LCDIM()
+shot portal-rule1710-stays
+cmd /tp @s 1.0 -60 0.5 0 0
+wait 20
+expect ^rule true$ :: LCRULE('true')
+cmd /tp @s 1.0 -60 4.5 0 0
+wait 300
+expect ^minecraft:the_nether block.minecraft.nether_portal$ :: LCDIM()
+logabsent VerifyError
+logabsent NoSuchMethodError
