@@ -40,6 +40,32 @@ public class LegacyLootData implements net.minecraft.server.packs.resources.Prep
     private java.util.Map<LegacyLootDataId<?>, ?> elements = java.util.Map.of();
     private com.google.common.collect.Multimap<net.minecraft.world.level.storage.loot.LootDataType<?>, ResourceLocation> typeKeys = com.google.common.collect.ImmutableMultimap.of();
 
+    /**
+     * 1.14-1.19.2's {@code PredicateManager.conditions} and 1.17-1.19.2's {@code ItemModifierManager.functions} (both managers are this class): the
+     * loaded predicates and item modifiers by id, which mods read by reflection to walk them all. Views of what this manager answers from, read each
+     * time; the values are the game's own objects, so what a mod changes in one of them counts. Empty where there is no loot data.
+     */
+    private final java.util.Map<ResourceLocation, net.minecraft.world.level.storage.loot.predicates.LootItemCondition> conditions =
+            new Loaded<>(() -> net.minecraft.world.level.storage.loot.LootDataType.PREDICATE);
+    private final java.util.Map<ResourceLocation, net.minecraft.world.level.storage.loot.functions.LootItemFunction> functions =
+            new Loaded<>(() -> net.minecraft.world.level.storage.loot.LootDataType.MODIFIER);
+
+    /** The loaded entries of one type, read-only. The type is asked for late: a manager can be made before the game's registries exist. */
+    private final class Loaded<T> extends java.util.AbstractMap<ResourceLocation, T> {
+        private final Supplier<net.minecraft.world.level.storage.loot.LootDataType<T>> type;
+
+        Loaded(Supplier<net.minecraft.world.level.storage.loot.LootDataType<T>> type) {
+            this.type = type;
+        }
+
+        @Override
+        public java.util.Set<Entry<ResourceLocation, T>> entrySet() {
+            java.util.Map<ResourceLocation, T> now = new java.util.LinkedHashMap<>();
+            for (ResourceLocation id : getKeys(type.get())) getElementOptional(type.get(), id).ifPresent(value -> now.put(id, value));
+            return java.util.Collections.unmodifiableMap(now).entrySet();
+        }
+    }
+
     /** {@code new LootDataManager()}: an empty one that nothing loads into (mods make it where there is no server, on a remote client). */
     public LegacyLootData() {
         this.registries = null;
