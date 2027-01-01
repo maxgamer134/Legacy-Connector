@@ -1,0 +1,54 @@
+# #158: Scape and Run's walls, fences, panes, stairs, trapdoors and relay tower, placed and looked at close; the player walks into a fence and a pane and
+# where they stop is read.
+failures: all
+mods: 1.12.2 SRParasites-1.10.9
+world: minecraft:flat
+cmd /gamemode creative @s
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doMobSpawning false
+cmd /gamerule mobGriefing false
+cmd /time set 6000
+cmd /difficulty peaceful
+cmd /fill -12 99 -4 12 99 14 minecraft:smooth_stone
+cmd /tp @s 0.5 100 0.5 0 0
+wait 40
+cmd /fill -8 100 6 -4 100 6 srparasites:bruisewood_plank_wall
+cmd /fill -8 100 6 -8 100 9 srparasites:bruisewood_plank_wall
+cmd /fill -2 100 6 2 100 6 srparasites:bruisewood_fence
+cmd /fill 4 100 6 8 100 6 srparasites:bloody_glass_pane
+cmd /fill 4 100 9 6 100 9 srparasites:bruisewood_plank_stairs
+cmd /setblock -2 100 9 srparasites:brusewood_trapdoor
+cmd /setblock -1 100 9 srparasites:brusewood_door
+cmd /setblock 2 100 9 srparasites:relaycontroller
+cmd /fill -6 100 11 -4 100 11 srparasites:parasiterubble_metal_wall
+wait 40
+cmd /tp @s -6 101.5 3 0 30
+wait 30
+shot wd-srp-wall
+cmd /tp @s 0.5 101.5 3 0 30
+wait 30
+shot wd-srp-fence
+cmd /tp @s 6 101.5 3 0 30
+wait 30
+shot wd-srp-pane
+cmd /tp @s 1 102 12 180 35
+wait 30
+shot wd-srp-others
+cmd /gamemode survival @s
+js z=function(s){var r='WD stop '+s+' z='+(Math.round(mc.player.getZ()*100)/100)+' y='+(Math.round(mc.player.getY()*100)/100);log.info(r);return r;}; 'z'
+cmd /tp @s 0.5 100 4.5 0 0
+wait 10
+walk forward 60
+wait 10
+js z('fence')
+cmd /tp @s 6.5 100 4.5 0 0
+wait 10
+walk forward 60
+wait 10
+js z('pane')
+cmd /tp @s -6.5 100 4.5 0 0
+wait 10
+walk forward 60
+wait 10
+js z('wall')
+expect ^SEEN :: "SEEN"
