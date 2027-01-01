@@ -25,6 +25,11 @@ js mc.gameMode.useItem(mc.player,lcHand); 'clicked'
 wait 20
 expect ^THREE server 3 others true client 3$ :: lcHas('THREE')
 shot creative-use-1710
+# saved and opened again
+restart
+wait 40
+js lcHand=Java.type('net.minecraft.world.InteractionHand').MAIN_HAND;lcBall=Java.type('de.ellpeck.actuallyadditions.mod.items.InitItems').itemHairyBall;lcS=function(f){var o='not run';server.executeBlocking(function(){try{o=String(f(server.getPlayerList().getPlayers().get(0)));}catch(e){o='error '+e;}});log.info('CREATIVE '+o);return o;};lcGive=function(n){return lcS(function(p){var v=p.getInventory();v.clearContent();v.selected=0;v.setItem(0,new (Java.type('legacyconnector.v1_7_10.net.minecraft.item.ItemStack'))(lcBall,n,0).mcc$modern());return 'GAVE '+v.getItem(0).getCount();});};lcHas=function(k){var s=lcS(function(p){var v=p.getInventory(),n=0;for(var i=1;i<36;i++)n+=v.getItem(i).getCount();return p.getMainHandItem().getCount()+' others '+(n>0);});return k+' server '+s+' client '+mc.player.getMainHandItem().getCount();};'ready'
+expect ^KEPT server 3 others true client 3$ :: lcHas('KEPT')
 cmd /gamemode survival @s
 wait 10
 expect ^GAVE 3$ :: lcGive(3)
