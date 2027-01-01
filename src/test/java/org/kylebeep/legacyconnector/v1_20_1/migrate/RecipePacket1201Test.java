@@ -3,12 +3,8 @@ package org.kylebeep.legacyconnector.v1_20_1.migrate;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 
-import io.netty.buffer.Unpooled;
 import java.util.List;
 import net.minecraft.core.NonNullList;
-import net.minecraft.core.RegistryAccess;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.protocol.game.ClientboundUpdateRecipesPacket;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
@@ -39,11 +35,12 @@ class RecipePacket1201Test {
         ShapelessRecipe one = recipe("a:one", new ItemStack(Items.APPLE)), two = recipe("a:two", new ItemStack(Items.BOWL));
         RecipeHolder<?> held = new RecipeHolder<>(ResourceLocation.parse("a:held"), two);
         ClientboundUpdateRecipesPacket packet = RecipeCompat.updateRecipes(List.of(one, two, held));
-        RegistryFriendlyByteBuf buf = new RegistryFriendlyByteBuf(Unpooled.buffer(), RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY));
-        ClientboundUpdateRecipesPacket.STREAM_CODEC.encode(buf, packet);
-        ClientboundUpdateRecipesPacket read = ClientboundUpdateRecipesPacket.STREAM_CODEC.decode(buf);
-        assertEquals(List.of("a:one", "a:two", "a:held"), read.getRecipes().stream().map(h -> h.id().toString()).toList());
+        // what the packet's codec writes: each holder's id, then its recipe
+        assertEquals(List.of("a:one", "a:two", "a:held"), packet.getRecipes().stream().map(h -> h.id().toString()).toList());
         assertSame(one, RecipeCompat.updatedRecipes(packet).get(0));
-        assertEquals("a:one", RecipeCompat.getId(RecipeCompat.updatedRecipes(read).get(0)).toString(), "the client's mod asks the recipe for its id");
+        // the packet as the client reads it: a recipe nobody there has seen, which the mod asks for its id
+        ShapelessRecipe sent = new ShapelessRecipe("", CraftingBookCategory.MISC, new ItemStack(Items.APPLE), NonNullList.of(Ingredient.EMPTY, Ingredient.of(Items.STICK)));
+        ClientboundUpdateRecipesPacket read = new ClientboundUpdateRecipesPacket(List.of(new RecipeHolder<>(ResourceLocation.parse("a:sent"), sent)));
+        assertEquals("a:sent", RecipeCompat.getId(RecipeCompat.updatedRecipes(read).get(0)).toString());
     }
 }

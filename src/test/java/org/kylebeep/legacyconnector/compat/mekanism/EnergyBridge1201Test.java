@@ -384,6 +384,7 @@ class EnergyBridge1201Test {
 
     @Test
     void theLibraryFindsTheHandlerOfAModsItem() throws ReflectiveOperationException {
+        org.kylebeep.legacyconnector.core.data.TestComponents.bindForgeCaps();
         var open = org.kylebeep.legacyconnector.util.OpenItemRegistry.open();
         try {
             Cell cell = new Cell();

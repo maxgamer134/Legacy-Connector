@@ -50,10 +50,11 @@ class RecipePacketAndDrawStateRows1201Test implements Opcodes {
 
     @Test
     void thePlacesInAMeshsBufferAreCountedFromItsDrawState() {
+        // under the name mc-classes.tsv gives BufferBuilder$DrawState before the calls are looked at
         for (String name : List.of("vertexBufferSize", "vertexBufferStart", "vertexBufferEnd", "indexBufferStart", "indexBufferEnd", "bufferSize")) {
-            assertEquals(List.of("DrawState1201." + name), call("com/mojang/blaze3d/vertex/BufferBuilder$DrawState", name, "()I"));
+            assertEquals(List.of("DrawState1201." + name), call("com/mojang/blaze3d/vertex/MeshData$DrawState", name, "()I"));
         }
-        assertEquals(List.of("DrawState1201.indexOnly"), call("com/mojang/blaze3d/vertex/BufferBuilder$DrawState", "indexOnly", "()Z"));
+        assertEquals(List.of("DrawState1201.indexOnly"), call("com/mojang/blaze3d/vertex/MeshData$DrawState", "indexOnly", "()Z"));
     }
 
     @Test
