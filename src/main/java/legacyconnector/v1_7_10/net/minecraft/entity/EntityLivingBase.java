@@ -556,10 +556,10 @@ public abstract class EntityLivingBase extends Entity {
     /** Ray from the eyes along the look direction, against blocks (null on a miss). */
     public legacyconnector.v1_7_10.net.minecraft.util.MovingObjectPosition rayTrace(double distance, float partialTicks) {
         var eye = mcc$entity.getEyePosition(partialTicks);
-        var look = mcc$entity.getViewVector(partialTicks);
+        var look = getLook(partialTicks);
         return ((legacyconnector.v1_7_10.net.minecraft.world.World) legacyconnector.v1_7_10.net.minecraft.world.World.mcc$wrap(mcc$entity.level())).rayTraceBlocks(
                 legacyconnector.v1_7_10.net.minecraft.util.Vec3.createVectorHelper(eye.x, eye.y, eye.z),
-                legacyconnector.v1_7_10.net.minecraft.util.Vec3.createVectorHelper(eye.x + look.x * distance, eye.y + look.y * distance, eye.z + look.z * distance));
+                legacyconnector.v1_7_10.net.minecraft.util.Vec3.createVectorHelper(eye.x + look.xCoord * distance, eye.y + look.yCoord * distance, eye.z + look.zCoord * distance));
     }
 
     public ItemStack getHeldItem() {
