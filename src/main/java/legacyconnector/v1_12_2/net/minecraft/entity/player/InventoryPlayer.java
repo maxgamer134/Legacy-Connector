@@ -84,8 +84,14 @@ public class InventoryPlayer implements IInventory {
         return known != null && known.inventory() == inv ? known : (mcc$slots[index] = new LiveStacks1122.InventorySlot(inv, index));
     }
 
+    /** The modern slot of an index: for a handler of a 1.8.9 mod the selected slot is the off hand while the item there is used ({@code ActingHand.oneHandedSlot}). */
+    private int mcc$at(int index) {
+        return index >= 0 && index == org.kylebeep.legacyconnector.core.ActingHand.oneHandedSlot(player.mcc$player()) ? Inventory.SLOT_OFFHAND : index;
+    }
+
     private ItemStack view(int index) {
         if (own() != null) return mcc$own[index];
+        index = mcc$at(index);
         return LiveStacks1122.view(player.mcc$entity, LiveStacks1122.InventorySlot.key(index), slot(index));
     }
 
@@ -94,6 +100,7 @@ public class InventoryPlayer implements IInventory {
             mcc$own[index] = stack == null ? ItemStack.EMPTY : stack;
             return;
         }
+        index = mcc$at(index);
         LiveStacks1122.put(player.mcc$entity, LiveStacks1122.InventorySlot.key(index), slot(index), stack == null ? ItemStack.EMPTY : stack);
     }
 
@@ -271,6 +278,12 @@ public class InventoryPlayer implements IInventory {
     public int getFirstEmptyStack() {
         if (own() != null) {
             for (int i = 0; i < 36; i++) if (mcc$own[i].isEmpty()) return i;
+            return -1;
+        }
+        if (org.kylebeep.legacyconnector.core.ActingHand.oneHandedSlot(player.mcc$player()) >= 0) { // what the off hand holds has the selected slot
+            for (int i = 0; i < 36; i++) {
+                if (inv().getItem(mcc$at(i)).isEmpty() && !org.kylebeep.legacyconnector.core.UsedUpHand.holds(inv(), mcc$at(i))) return i;
+            }
             return -1;
         }
         return org.kylebeep.legacyconnector.v1_12_2.entity.LentHand.withHeld(inv(), () -> org.kylebeep.legacyconnector.core.UsedUpHand.keeping(inv(), inv()::getFreeSlot));
@@ -690,7 +703,7 @@ public class InventoryPlayer implements IInventory {
             return out;
         }
         LiveStacks1122.flushAll();
-        return Stacks1122.fromModern(inv().removeItem(index, count));
+        return Stacks1122.fromModern(inv().removeItem(mcc$at(index), count));
     }
 
     @Override
@@ -702,7 +715,7 @@ public class InventoryPlayer implements IInventory {
             return s;
         }
         LiveStacks1122.flushAll();
-        return Stacks1122.fromModern(inv().removeItemNoUpdate(index));
+        return Stacks1122.fromModern(inv().removeItemNoUpdate(mcc$at(index)));
     }
 
     @Override

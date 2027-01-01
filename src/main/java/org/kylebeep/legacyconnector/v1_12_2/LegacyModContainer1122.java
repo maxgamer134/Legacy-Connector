@@ -96,6 +96,11 @@ public final class LegacyModContainer1122 extends legacyconnector.v1_12_2.net.mi
         }
     }
 
+    /** Whether the mod was written for 1.8 to 1.8.9, where a player had one hand. */
+    public boolean mcc$oneHanded() {
+        return record.metadata != null && record.metadata.has("sourceVersion") && "1.8.9".equals(record.metadata.get("sourceVersion").getAsString());
+    }
+
     @Override
     public String getModId() {
         return record.legacyId;

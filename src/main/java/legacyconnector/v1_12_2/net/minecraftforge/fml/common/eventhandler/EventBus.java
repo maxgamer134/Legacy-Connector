@@ -60,6 +60,8 @@ public class EventBus implements IEventExceptionHandler {
                 context.setModContainer(owner);
                 return new Context(context, previous);
             }
+            Object hand = org.kylebeep.legacyconnector.core.ActingHand.offHandActs() && owner != null && owner.mcc$oneHanded() ? org.kylebeep.legacyconnector.core.ActingHand.enterOneHanded() : null;
+            if (hand != null) return new OneHanded(hand);
             return org.kylebeep.legacyconnector.v1_12_2.client.RenderShift1122.worldLast && org.kylebeep.legacyconnector.v1_12_2.client.ClientEvents1122.enterOwner(ownerToken)
                     ? SHIFTED : null;
         }
@@ -68,12 +70,17 @@ public class EventBus implements IEventExceptionHandler {
         public void exit(Object saved) {
             if (saved == SHIFTED) {
                 org.kylebeep.legacyconnector.v1_12_2.client.ClientEvents1122.exitOwner(true);
+            } else if (saved instanceof OneHanded one) {
+                org.kylebeep.legacyconnector.core.ActingHand.leaveOneHanded(one.hand());
             } else if (saved instanceof Context context) {
                 org.kylebeep.legacyconnector.v1_12_2.LegacyModContainer1122.setActive(context.previous());
                 context.event().setModContainer(null); // the next listener may be the layer's own, of no mod
             }
         }
     };
+
+    /** A 1.8.9 mod's handler run in an event about the off hand's item. */
+    private record OneHanded(Object hand) {}
 
     /** A handler run whose drawing was moved (see ClientEvents1122.enterOwner). */
     private record Shifted(Object previous) {}

@@ -105,6 +105,102 @@ public final class EventBridge1710 {
         e.setAction(p.isUsingItem() ? net.minecraft.world.InteractionResultHolder.consume(out) : net.minecraft.world.InteractionResultHolder.fail(out));
     }
 
+    /** A hoe, from either hand: to a handler it is the held item. */
+    public static void mcc$useHoe(net.neoforged.neoforge.event.level.BlockEvent.BlockToolModificationEvent e) {
+        if (e.getItemAbility() != net.neoforged.neoforge.common.ItemAbilities.HOE_TILL || e.isSimulated() || e.getPlayer() == null
+                || !(e.getLevel() instanceof net.minecraft.world.level.Level level)
+                || !wants(forge(), legacyconnector.v1_7_10.net.minecraftforge.event.entity.player.UseHoeEvent.class)) return;
+        var p = e.getPos();
+        var legacy = new legacyconnector.v1_7_10.net.minecraftforge.event.entity.player.UseHoeEvent(player(e.getPlayer()),
+                ItemStack.mcc$wrap(e.getHeldItemStack()), World.mcc$wrap(level), p.getX(), p.getY(), p.getZ());
+        if (mcc$post(e.getPlayer(), e.getContext().getHand(), legacy)) {
+            e.setCanceled(true);
+        } else if (legacy.getResult() == Event.Result.ALLOW) {
+            // the handler tilled the block itself; the modern change is skipped and the hoe is worn
+            e.setCanceled(true);
+            if (level.isClientSide()) e.getPlayer().swing(e.getContext().getHand()); // it was a click that did something
+            var context = e.getContext();
+            if (context.getPlayer() != null) context.getItemInHand().hurtAndBreak(1, context.getPlayer(),
+                    net.minecraft.world.entity.LivingEntity.getSlotForHand(context.getHand()));
+        }
+    }
+
+    /** Bone meal, from either hand: to a handler it is the held item. */
+    public static void mcc$bonemeal(net.neoforged.neoforge.event.entity.player.BonemealEvent e) {
+        var block = BlockBridge.legacyBlock(e.getState());
+        var p = e.getPos();
+        World world = World.mcc$wrap(e.getLevel());
+        if (wants(forge(), legacyconnector.v1_7_10.net.minecraftforge.event.entity.player.BonemealEvent.class)) {
+            // a dispenser's bone meal was applied by the fake player of its world
+            var user = e.getPlayer() == null && e.getLevel() instanceof net.minecraft.server.level.ServerLevel server
+                    ? net.neoforged.neoforge.common.util.FakePlayerFactory.getMinecraft(server) : e.getPlayer();
+            var legacy = new legacyconnector.v1_7_10.net.minecraftforge.event.entity.player.BonemealEvent(player(user), world,
+                    block, p.getX(), p.getY(), p.getZ());
+            if (mcc$post(user, user == null ? null : org.kylebeep.legacyconnector.core.ActingHand.holding(user, e.getStack()), legacy)) {
+                e.setCanceled(true);
+                return;
+            }
+            if (legacy.getResult() == Event.Result.ALLOW) {
+                // a canceled event's item is not consumed by the game: 1.7.10 used one bone meal on ALLOW
+                if (org.kylebeep.legacyconnector.core.EventRules.usesBonemeal(true, e.getLevel().isClientSide)) e.getStack().shrink(1);
+                e.setSuccessful(true);
+                e.setCanceled(true);
+                return;
+            }
+        }
+        if (block instanceof legacyconnector.v1_7_10.net.minecraft.block.IGrowable growable && !(e.getState().getBlock() instanceof net.minecraft.world.level.block.BonemealableBlock)) {
+            boolean remote = e.getLevel().isClientSide;
+            if (growable.canFertilize(world, p.getX(), p.getY(), p.getZ(), remote)) {
+                if (!remote && growable.shouldFertilize(world, world.rand, p.getX(), p.getY(), p.getZ())) {
+                    growable.fertilize(world, world.rand, p.getX(), p.getY(), p.getZ());
+                }
+                if (!remote) e.getStack().shrink(1);
+                e.setSuccessful(true);
+            }
+            e.setCanceled(true);
+        }
+    }
+
+    /** Posts an event about the item in {@code hand}, which is the held one of 1.7.10's only hand. */
+    private static boolean mcc$post(net.minecraft.world.entity.player.Player user, net.minecraft.world.InteractionHand hand, Event event) {
+        return org.kylebeep.legacyconnector.core.ActingHand.with(user, hand, () -> forge().post(event));
+    }
+
+    private static boolean mcc$postUse(net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent e, Event event) {
+        var user = (net.minecraft.world.entity.player.Player) e.getEntity();
+        return mcc$post(user, org.kylebeep.legacyconnector.core.ActingHand.using(user, e.getItem()), event);
+    }
+
+    /** An item in use, from either hand: to a handler it is the held item. */
+    public static void mcc$useStart(net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent.Start e) {
+        var legacy = playerUse(e, 0);
+        if (legacy == null) return;
+        if (mcc$postUse(e, legacy)) e.setCanceled(true);
+        else e.setDuration(legacy.duration);
+    }
+
+    /** An item in use, from either hand: to a handler it is the held item. */
+    public static void mcc$useTick(net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent.Tick e) {
+        var legacy = playerUse(e, 1);
+        if (legacy == null) return;
+        if (mcc$postUse(e, legacy)) e.setCanceled(true);
+        else e.setDuration(legacy.duration);
+    }
+
+    /** An item in use, from either hand: to a handler it is the held item. */
+    public static void mcc$useStop(net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent.Stop e) {
+        var legacy = playerUse(e, 2);
+        if (legacy != null && mcc$postUse(e, legacy)) e.setCanceled(true);
+    }
+
+    /** An item in use, from either hand: to a handler it is the held item. */
+    public static void mcc$useFinish(net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent.Finish e) {
+        if (!(playerUse(e, 3) instanceof legacyconnector.v1_7_10.net.minecraftforge.event.entity.player.PlayerUseItemEvent.Finish legacy)) return;
+        ItemStack result = legacy.result;
+        mcc$postUse(e, legacy);
+        if (legacy.result != result) e.setResultStack(legacy.result == null ? net.minecraft.world.item.ItemStack.EMPTY : legacy.result.mcc$modern());
+    }
+
     private static final ThreadLocal<Integer> LOOSE_CHARGE = new ThreadLocal<>();
 
     private static EventBus forge() {
@@ -470,7 +566,7 @@ public final class EventBridge1710 {
             }
             var legacy = new legacyconnector.v1_7_10.net.minecraftforge.event.entity.player.FillBucketEvent(player(player),
                     legacyconnector.v1_7_10.net.minecraft.item.ItemStack.mcc$wrap(e.getItemStack()), World.mcc$wrap(level), mop);
-            forge().post(legacy);
+            mcc$post(player, e.getHand(), legacy);
             if (legacy.isCanceled()) {
                 e.setCanceled(true);
             } else if (legacy.getResult() == Event.Result.ALLOW && legacy.result != null) {
@@ -579,40 +675,7 @@ public final class EventBridge1710 {
                 ? harvested(level, p, state, items, null, net.minecraft.world.item.ItemStack.EMPTY) : items);
         // Bone meal, as 1.7.10's ItemDye.applyBonemeal: the legacy BonemealEvent first (handlers grow the block and answer ALLOW),
         // then a legacy IGrowable block (Thaumcraft's greatwood/silverwood saplings) is fertilized directly.
-        gameBus.addListener((net.neoforged.neoforge.event.entity.player.BonemealEvent e) -> {
-            var block = BlockBridge.legacyBlock(e.getState());
-            var p = e.getPos();
-            World world = World.mcc$wrap(e.getLevel());
-            if (wants(forge(), legacyconnector.v1_7_10.net.minecraftforge.event.entity.player.BonemealEvent.class)) {
-                // a dispenser's bone meal was applied by the fake player of its world
-                var user = e.getPlayer() == null && e.getLevel() instanceof net.minecraft.server.level.ServerLevel server
-                        ? net.neoforged.neoforge.common.util.FakePlayerFactory.getMinecraft(server) : e.getPlayer();
-                var legacy = new legacyconnector.v1_7_10.net.minecraftforge.event.entity.player.BonemealEvent(player(user), world,
-                        block, p.getX(), p.getY(), p.getZ());
-                if (forge().post(legacy)) {
-                    e.setCanceled(true);
-                    return;
-                }
-                if (legacy.getResult() == Event.Result.ALLOW) {
-                    // a canceled event's item is not consumed by the game: 1.7.10 used one bone meal on ALLOW
-                    if (org.kylebeep.legacyconnector.core.EventRules.usesBonemeal(true, e.getLevel().isClientSide)) e.getStack().shrink(1);
-                    e.setSuccessful(true);
-                    e.setCanceled(true);
-                    return;
-                }
-            }
-            if (block instanceof legacyconnector.v1_7_10.net.minecraft.block.IGrowable growable && !(e.getState().getBlock() instanceof net.minecraft.world.level.block.BonemealableBlock)) {
-                boolean remote = e.getLevel().isClientSide;
-                if (growable.canFertilize(world, p.getX(), p.getY(), p.getZ(), remote)) {
-                    if (!remote && growable.shouldFertilize(world, world.rand, p.getX(), p.getY(), p.getZ())) {
-                        growable.fertilize(world, world.rand, p.getX(), p.getY(), p.getZ());
-                    }
-                    if (!remote) e.getStack().shrink(1);
-                    e.setSuccessful(true);
-                }
-                e.setCanceled(true);
-            }
-        });
+        gameBus.addListener(EventBridge1710::mcc$bonemeal);
         gameBus.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.BreakSpeed e) -> {
             if (!wants(forge(), legacyconnector.v1_7_10.net.minecraftforge.event.entity.player.PlayerEvent.BreakSpeed.class)) return;
             var pos = e.getPosition().orElse(net.minecraft.core.BlockPos.ZERO);
@@ -632,24 +695,7 @@ public final class EventBridge1710 {
             LOOSE_CHARGE.remove();
             e.setCharge(charge);
         });
-        gameBus.addListener((net.neoforged.neoforge.event.level.BlockEvent.BlockToolModificationEvent e) -> {
-            if (e.getItemAbility() != net.neoforged.neoforge.common.ItemAbilities.HOE_TILL || e.isSimulated() || e.getPlayer() == null
-                    || !(e.getLevel() instanceof net.minecraft.world.level.Level level)
-                    || !wants(forge(), legacyconnector.v1_7_10.net.minecraftforge.event.entity.player.UseHoeEvent.class)) return;
-            var p = e.getPos();
-            var legacy = new legacyconnector.v1_7_10.net.minecraftforge.event.entity.player.UseHoeEvent(player(e.getPlayer()),
-                    ItemStack.mcc$wrap(e.getHeldItemStack()), World.mcc$wrap(level), p.getX(), p.getY(), p.getZ());
-            if (forge().post(legacy)) {
-                e.setCanceled(true);
-            } else if (legacy.getResult() == Event.Result.ALLOW) {
-                // the handler tilled the block itself; the modern change is skipped and the hoe is worn
-                e.setCanceled(true);
-                if (level.isClientSide()) e.getPlayer().swing(e.getContext().getHand()); // it was a click that did something
-                var context = e.getContext();
-                if (context.getPlayer() != null) context.getItemInHand().hurtAndBreak(1, context.getPlayer(),
-                        net.minecraft.world.entity.LivingEntity.getSlotForHand(context.getHand()));
-            }
-        });
+        gameBus.addListener(EventBridge1710::mcc$useHoe);
         gameBus.addListener((net.neoforged.neoforge.event.entity.EntityTeleportEvent.EnderEntity e) -> {
             if (!wants(forge(), legacyconnector.v1_7_10.net.minecraftforge.event.entity.living.EnderTeleportEvent.class)) return;
             var legacy = new legacyconnector.v1_7_10.net.minecraftforge.event.entity.living.EnderTeleportEvent((EntityLivingBase) EntityBridge.wrap(e.getEntityLiving()),
@@ -928,28 +974,10 @@ public final class EventBridge1710 {
             e.setDroppedExperience(0);
         });
         gameBus.addListener(Drops1710::onDrops);
-        gameBus.addListener((net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent.Start e) -> {
-            var legacy = playerUse(e, 0);
-            if (legacy == null) return;
-            if (forge().post(legacy)) e.setCanceled(true);
-            else e.setDuration(legacy.duration);
-        });
-        gameBus.addListener((net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent.Tick e) -> {
-            var legacy = playerUse(e, 1);
-            if (legacy == null) return;
-            if (forge().post(legacy)) e.setCanceled(true);
-            else e.setDuration(legacy.duration);
-        });
-        gameBus.addListener((net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent.Stop e) -> {
-            var legacy = playerUse(e, 2);
-            if (legacy != null && forge().post(legacy)) e.setCanceled(true);
-        });
-        gameBus.addListener((net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent.Finish e) -> {
-            if (!(playerUse(e, 3) instanceof legacyconnector.v1_7_10.net.minecraftforge.event.entity.player.PlayerUseItemEvent.Finish legacy)) return;
-            ItemStack result = legacy.result;
-            forge().post(legacy);
-            if (legacy.result != result) e.setResultStack(legacy.result == null ? net.minecraft.world.item.ItemStack.EMPTY : legacy.result.mcc$modern());
-        });
+        gameBus.addListener(EventBridge1710::mcc$useStart);
+        gameBus.addListener(EventBridge1710::mcc$useTick);
+        gameBus.addListener(EventBridge1710::mcc$useStop);
+        gameBus.addListener(EventBridge1710::mcc$useFinish);
         // 1.7.10 posted Watch after the chunk packet was sent and mods send their tile entities' data from it (IC2's initial data):
         // NeoForge's Watch fires while the chunk is only queued (the client does not know it yet), its Sent fires right after the packet.
         gameBus.addListener((net.neoforged.neoforge.event.level.ChunkWatchEvent.Sent e) -> {

@@ -5,6 +5,7 @@
 # gives the bottle or the bowl after; BuildCraft: the bucket): a drink, a soup, the drink with no other slot free, an oil bucket poured out and filled again.
 # At last two stacks used up at once, the same item given with no slot free, and the world opened again.
 # judge: last-shot-off-hand: three diamonds in the main hand, an empty off hand, an arrow in the floor or the air.
+# judge: off-hand-hoe: three diamonds in the main hand, an empty off hand, tilled soil in the floor.
 # judge: last-drink, last-soup: an empty hand, the bottle and the bowl in the second slot. last-bucket: oil in the hole, an empty bucket in the hand.
 mods: 1.7.10 EnderCore-1.7.10-0.2.0.39
 mods: 1.7.10 EnderIO-1.7.10-2.3.0.429
@@ -122,6 +123,33 @@ wait 20
 expect ^SHOT \[0 minecraft:diamond x3, 1 minecraft:glass_bottle x1, 5 minecraft:arrow x3\] off - worn 0$ :: lcS(function(l,p){return lcHands('SHOT',p.getInventory());})
 expect ^SEEN \[0 minecraft:diamond x3, 1 minecraft:glass_bottle x1, 5 minecraft:arrow x3\] off - worn 0$ :: lcHands('SEEN',mc.player.getInventory())
 shot last-shot-off-hand
+# a hoe and bone meal in the off hand, diamonds in the main hand, by the player's own clicks on dirt. A subscriber on the old bus reads the held item and writes to
+# the selected slot, as handlers did that replace the game's own use: it meets the item in use, and the diamonds stay
+cmd /setblock 1 120 2 minecraft:dirt
+look 180 50
+expect ^listening$ :: (function(){try{var T=Java.type,B='legacyconnector.v1_7_10.net.minecraftforge.event.entity.player.',R='legacyconnector.v1_7_10.cpw.mods.fml.common.eventhandler',id=T('legacyconnector.v1_7_10.net.minecraftforge.common.MinecraftForge').EVENT_BUS.mcc$busId(),LL=T(R+'.ListenerList'),I=T(R+'.IEventListener'),V=T(lcN+'entity.player.InventoryPlayer');lcHeld=new (T('java.util.concurrent.ConcurrentLinkedQueue'))();lcTold=function(k,take){var c=LL.class.getDeclaredConstructor(T('java.lang.Class').class);c.setAccessible(true);c.newInstance(T(B+k).class).register(id,T(R+'.EventPriority').NORMAL,new I({invoke:function(e){try{var h=e.entityPlayer.getHeldItem(),v=e.entityPlayer.inventory,n=h==null?'-':lcN2(h.mcc$modern());take(v,V.mcc$get$currentItem(v));if(String(T('java.lang.Thread').currentThread().getName()).indexOf('Server')==0)lcHeld.add(k+' '+n);}catch(x){lcHeld.add(k+' error '+x);}}}));};lcTold('UseHoeEvent',function(v,i){v.setInventorySlotContents(i,null);});lcTold('BonemealEvent',function(v,i){v.decrStackSize(i,1);});return 'listening';}catch(e){return 'error '+e;}})()
+js lcPut=function(k,it,n){return lcS(function(l,p){p.getInventory().setItem(40,new (Java.type('net.minecraft.world.item.ItemStack'))(Java.type('net.minecraft.world.item.Items')[it],n));return k;});};lcPut('BONEMEAL','BONE_MEAL',3)
+wait 10
+holduse 2
+wait 15
+expect ^BONEMEAL BonemealEvent minecraft:bone_meal x3 \[0 minecraft:diamond x3, 1 minecraft:glass_bottle x1, 5 minecraft:arrow x3\] off minecraft:bone_meal x2 worn 0$ :: lcS(function(l,p){return lcHands('BONEMEAL '+Java.from(lcHeld.toArray()).join(', '),p.getInventory());})
+js lcHeld.clear();lcPut('HOE','IRON_HOE',1)
+wait 10
+holduse 2
+wait 15
+expect ^HOE UseHoeEvent minecraft:iron_hoe x1 \[0 minecraft:diamond x3, 1 minecraft:glass_bottle x1, 5 minecraft:arrow x3\] off - worn 0$ :: lcS(function(l,p){return lcHands('HOE '+Java.from(lcHeld.toArray()).join(', '),p.getInventory());})
+expect ^FIELD .*farmland :: lcS(function(l,p){return 'FIELD '+l.getBlockState(new (Java.type('net.minecraft.core.BlockPos'))(1,120,2));})
+shot off-hand-hoe
+# Chunks: a mod takes the player off a chunk's watchers and looks the chunk up anew each time. It comes to an end, and who walks away and back watches it again
+js lcWatch=function(k){return lcS(function(l,p){var m=Java.type(lcN+'world.World').mcc$wrap(l).getPlayerManager(),P=Java.type(lcN+'server.management.PlayerManager$PlayerInstance'),me=lcE.wrap(p),n=0,w;if(k=='TAKEOFF'){while(n<9&&(w=m.getOrCreateChunkWatcher(2,2,false))!=null){n++;w.removePlayer(P.mcc$get$playersWatchingChunk(w).get(0));}k+=' steps '+n;}return k+' watching '+m.isPlayerWatchingChunk(me,2,2);});};'ready'
+expect ^TAKEOFF steps 1 watching false$ :: lcWatch('TAKEOFF')
+cmd /gamemode spectator @s
+cmd /tp @s 1500 130 1500
+wait 60
+cmd /tp @s 1.5 121 3.5 180 50
+cmd /gamemode survival @s
+wait 60
+expect ^CAMEBACK watching true$ :: lcWatch('CAMEBACK')
 # saved and opened again: a vial, the bottle, the diamonds and the arrows are there, the bow is not
 js lcR9=lcS(function(l,p){p.getInventory().setItem(3,new lcSt(lcI,1,0).mcc$modern());return 'KEPT '+lcHas(p.getInventory());})
 wait 20
