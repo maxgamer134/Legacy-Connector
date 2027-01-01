@@ -1,0 +1,5 @@
+{"suite": "slashblade1122-dotted-folder",
+ "jars": [
+  {"line": ["1.12.2", "SlashBlade-mc1.12-r33"], "file": "SlashBlade-mc1.12-r33.jar", "project": "curseforge", "version": "3039993", "size": 3729004, "sha1": "79334d8886a985d5b799c1df8589733251407caf", "sha512": "bbb3fece2611a9f2b4b2141187683f42b327f1180134fdcc5caf7d0e49df055286fde00bbd87f2a4c70005ba7bfb5ce7212e4eb98225d222ae172fa65b817875", "url": "https://mediafilez.forgecdn.net/files/3039/993/SlashBlade-mc1.12-r33.jar"}
+ ],
+ "missing": []}
