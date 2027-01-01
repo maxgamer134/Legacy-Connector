@@ -391,13 +391,18 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
      * shifted pass keeps all but them. An ore write replaces natural overworld stone with a block that is not.
      */
     private boolean refusedByOrePartition(net.minecraft.core.BlockPos p, BlockState state) {
+        return refusedByOrePartition(p, state, null);
+    }
+
+    /** @param there the block at the place where the region does not hold its chunk ({@link #deferOutsideRegion}), or null to read it */
+    private boolean refusedByOrePartition(net.minecraft.core.BlockPos p, BlockState state, BlockState there) {
         int[] s = SHIFT.get();
         if (s[0] == 0 && s[1] == 0) return false;
         if (!(acc() instanceof net.minecraft.server.level.WorldGenRegion region)) return false;
         int min = region.getMinBuildHeight();
         int passes = org.kylebeep.legacyconnector.core.worldgen.OreSpread.deepPasses(min);
         int pass = org.kylebeep.legacyconnector.core.worldgen.OreSpread.passIndex(s[0], min, passes);
-        return mcc$refuseOrePartition(region.getBlockState(p), state, pass, s[0] != 0 && s[0] == min, passes, p.getX(), p.getY() - s[0], p.getZ(), min,
+        return mcc$refuseOrePartition(there != null ? there : region.getBlockState(p), state, pass, s[0] != 0 && s[0] == min, passes, p.getX(), p.getY() - s[0], p.getZ(), min,
                 (x, z) -> org.kylebeep.legacyconnector.core.worldgen.RegionChunks.ground(region, x, z));
     }
 
@@ -543,8 +548,11 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
 
     /** An ore a legacy generator put into deepslate, or in the place of a deepslate ore, becomes its deepslate variant (vanilla's, or the one made for the mod's ore). */
     private BlockState deepslateVariant(net.minecraft.core.BlockPos p, BlockState state) {
-        if (!(acc() instanceof net.minecraft.server.level.WorldGenRegion region)) return state;
-        BlockState there = region.getBlockState(p);
+        return acc() instanceof net.minecraft.server.level.WorldGenRegion region ? mcc$deepslateForm(region.getBlockState(p), state) : state;
+    }
+
+    /** The form {@link #deepslateVariant} gives an ore that is written over {@code there}. */
+    public static BlockState mcc$deepslateForm(BlockState there, BlockState state) {
         if (!mcc$deepslateHost(there) && org.kylebeep.legacyconnector.core.worldgen.StoneOres.of(there) == there) return state;
         if (state.getBlock() instanceof org.kylebeep.legacyconnector.v1_12_2.adapter.Legacy1122Block) {
             return org.kylebeep.legacyconnector.v1_12_2.bridge.TwinOres1122.inDeepslate(state);
@@ -1526,8 +1534,10 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
     /**
      * A write of a populator past its generation region is placed once that chunk is loaded: 1.12 generated the chunk on the spot
      * (Aether's bronze dungeon spans several chunks; overworld generators place templates of cities and ruins wider than the three
-     * chunks a region holds, #339). Never applied with neighbour updates, so it cannot wait on another chunk. The shifted deep-layer
-     * pass defers nothing: it reruns the whole generator lower down and keeps only its ore writes, which cannot be judged here.
+     * chunks a region holds, #339). Never applied with neighbour updates, so it cannot wait on another chunk. An ore is kept by one pass
+     * of its generator here as inside the region: the normal pass left every vein at the mod's own height past it as well, and the shifted
+     * passes, which keep ores only, lost theirs. A chunk populated after a crash holds itself alone ({@code LateRegion.alone}), so the larger
+     * part of its veins is written from here.
      */
     private void deferOutsideRegion(net.minecraft.core.BlockPos p, IBlockState state) {
         if (state == null) return;
@@ -1535,16 +1545,19 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
     }
 
     private void deferOutsideRegion(net.minecraft.core.BlockPos p, BlockState modernState) {
-        if (!(acc() instanceof net.minecraft.server.level.WorldGenRegion r) || shifted()) return;
+        if (!(acc() instanceof net.minecraft.server.level.WorldGenRegion r)) return;
+        boolean ore = modernState != null && modernState.is(net.neoforged.neoforge.common.Tags.Blocks.ORES) && !modernState.hasBlockEntity();
+        if (shifted() && !ore) return; // a wall of the structure the normal pass builds
         if (r instanceof org.kylebeep.legacyconnector.core.worldgen.StructurePreviews.Land land) land.goOn();
         if (org.kylebeep.legacyconnector.core.worldgen.RegionChunks.oldLand(r, p)) return; // refused inside the region too
         // air too: the corridors a maze generator carves into rock it spilled past the region (Erebus' antlion maze) are air writes
         if (modernState == null) return;
         // an ore goes where rock is once the chunk is there: what its generator found was the predicted terrain
-        if (modernState.is(net.neoforged.neoforge.common.Tags.Blocks.ORES) && !modernState.hasBlockEntity())
-            org.kylebeep.legacyconnector.v1_7_10.bridge.DeferredGenWrites.ore(r.getLevel(), p, modernState,
-                    org.kylebeep.legacyconnector.v1_7_10.bridge.GenerationFarReads.state(r, p));
-        else org.kylebeep.legacyconnector.v1_7_10.bridge.DeferredGenWrites.block(r.getLevel(), p, modernState);
+        if (ore) {
+            BlockState there = org.kylebeep.legacyconnector.v1_7_10.bridge.GenerationFarReads.state(r, p);
+            if (refusedByOrePartition(p, modernState, there)) return;
+            org.kylebeep.legacyconnector.v1_7_10.bridge.DeferredGenWrites.ore(r.getLevel(), p, modernState, there); // it takes its deepslate form when it is placed
+        } else org.kylebeep.legacyconnector.v1_7_10.bridge.DeferredGenWrites.block(r.getLevel(), p, modernState);
     }
 
     /**

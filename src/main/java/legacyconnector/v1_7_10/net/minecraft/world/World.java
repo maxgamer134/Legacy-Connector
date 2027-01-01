@@ -1701,6 +1701,9 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
     /** {@code land} is where the block at the place is read. */
     private static BlockState mcc$deepslateOre(net.minecraft.world.level.BlockGetter land, LevelAccessor level, BlockState state, BlockPos p, boolean worldgen) {
         if (state == null || level == null) return state;
+        if (state.getBlock() instanceof org.kylebeep.legacyconnector.v1_12_2.adapter.Legacy1122Block) { // one that waited for its chunk
+            return worldgen ? legacyconnector.v1_12_2.net.minecraft.world.World.mcc$deepslateForm(land.getBlockState(p), state) : state;
+        }
         boolean belowZero = worldgen && p.getY() < 0;
         if (!(state.getBlock() instanceof org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyBlockAdapter)) {
             // vanilla ores placed by legacy generators below y=0 or into deepslate/tuff use the deepslate variant

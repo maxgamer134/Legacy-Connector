@@ -77,8 +77,9 @@ public final class ShiftedChunkViewSelfTest1122 {
                     "fixture starts without a deferred outside write");
             require(outsideView.setBlockState(shiftedLegacy, ore) == null && outside.getBlockState(outsideShifted).is(Blocks.DEEPSLATE),
                     "out-of-region shifted write is not applied");
-            require(org.kylebeep.legacyconnector.v1_7_10.bridge.DeferredGenWrites.pendingState(level, outsideShifted) == null,
-                    "out-of-region shifted write is not deferred");
+            require(!org.kylebeep.legacyconnector.core.worldgen.OreSpread.farOreOfOtherPass(outsideShifted.getX(), 40, outsideShifted.getZ(), -64, level.getMinBuildHeight())
+                            || org.kylebeep.legacyconnector.v1_7_10.bridge.DeferredGenWrites.pendingState(level, outsideShifted) == null,
+                    "an out-of-region ore of another pass is not deferred");
             World.mcc$leaveShifted();
             World.mcc$setRefuseOres(true);
             require(view.setBlockState(normalLegacy, ore) == null && center.getBlockState(normal).is(Blocks.STONE),
