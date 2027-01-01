@@ -77,6 +77,48 @@ final class LegacyItemNames {
                 "golden_electron_tube", "diamantine_electron_tube", "obsidian_electron_tube", "blazing_electron_tube",
                 "rubber_electron_tube|electron_tube_rubber", "emerald_electron_tube", "apatine_electron_tube", "lapis_electron_tube", "ender_electron_tube", "orchid_electron_tube|electron_tube_orchid");
         name("crate", "crate");
+        for (String bag : new String[] {"miner", "digger", "forester", "hunter", "adventurer", "builder"}) {
+            name(bag + "Bag", bag + "_backpack");
+            name(bag + "BagT2", "woven_" + bag + "_backpack");
+        }
+        name("apiaristBag", "apiarists_backpack");
+        name("lepidopteristBag", "lepidopterists_backpack");
+        name("chipsets", "basic_circuit_board", "enhanced_circuit_board", "refined_circuit_board", "intricate_circuit_board");
+        name("solderingIron", "soldering_iron");
+        name("wrench", "wrench");
+        name("pipette", "pipette");
+        name("grafter", "grafter");
+        name("grafterProven", "proven_grafter");
+        name("bronzePickaxe", "survivalists_pickaxe");
+        name("bronzeShovel", "survivalists_shovel");
+        name("brokenBronzePickaxe", "broken_survivalists_pickaxe");
+        name("brokenBronzeShovel", "broken_survivalists_shovel");
+        name("kitPickaxe", "pickaxe_kit");
+        name("kitShovel", "shovel_kit");
+        name("carton", "carton");
+        name("oakStick", "impregnated_stick");
+        name("woodPulp", "wood_pulp");
+        name("phosphor", "phosphor");
+        name("waxCast", "wax_cast");
+        name("mouldyWheat", "mouldy_wheat");
+        name("decayingWheat", "decaying_wheat");
+        name("iodineCapsule", "iodine_capsule");
+        name("ambrosia", "ambrosia");
+        name("honeyedSlice", "honeyed_slice");
+        name("honeyPot", "honey_pot");
+        name("infuser", "infuser");
+        name("fruits", "cherry", "walnut", "chestnut", "lemon", "plum", "date", "papaya");
+        name("stamps", "stamp_1n", "stamp_2n", "stamp_5n", "stamp_10n", "stamp_20n", "stamp_50n", "stamp_100n");
+        name("letters", "letter");
+        name("catalogue", "catalog");
+        name("researchNote", "research_note");
+        name("habitatLocator", "habitat_locator");
+        name("imprinter", "imprinter");
+        name("beealyzer", "portable_analyzer"); // one for all three in CE
+        name("treealyzer", "portable_analyzer");
+        name("flutterlyzer", "portable_analyzer");
+        name("naturalistHelmet", "spectacles");
+        name("cart.beehouse", "cart_bee_house", "cart_apiary");
         // the block names of Forestry 1.4.7 to 1.6.4 (its block list, BlockInterface): four woods a log block, sixteen a planks block, in the order
         // of its wood types (its desert acacia is camelthorn now, its citrus lemon, its cherry sour cherry, its giganteum giant sequoia)
         name("log1", "larch_log", "teak_log", "camelthorn_log", "lime_log");
@@ -115,8 +157,9 @@ final class LegacyItemNames {
             }
             if (!any) continue;
             String legacy = "Forestry:" + e.getKey();
-            if (paths.length == 1) ItemBridge.wrapModern(legacy, modern[0]);
-            else ItemBridge.wrapModernSubtypes(legacy, modern);
+            // the exact kinds: a subtype CE has no item for is not the first one in a world that has it
+            ItemBridge.originalForm(paths.length == 1 ? ItemBridge.wrapModern(legacy, modern[0]) : ItemBridge.wrapModernSubtypes(legacy, modern),
+                    OldStacks.form(e.getKey(), modern));
             done++;
         }
         return done;

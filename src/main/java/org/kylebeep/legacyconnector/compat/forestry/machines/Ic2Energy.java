@@ -102,7 +102,7 @@ final class Ic2Energy implements EuStore {
 
     private static boolean fits(Class<?>[] wanted, Object[] args) {
         for (int i = 0; i < args.length; i++) {
-            if (wanted[i] == double.class ? !(args[i] instanceof Double) : wanted[i] == int.class ? !(args[i] instanceof Integer) : !wanted[i].isInstance(args[i])) return false;
+            if (wanted[i] == double.class ? !(args[i] instanceof Double || args[i] instanceof Integer) : wanted[i] == int.class ? !(args[i] instanceof Integer) : !wanted[i].isInstance(args[i])) return false;
         }
         return true;
     }
@@ -115,6 +115,12 @@ final class Ic2Energy implements EuStore {
     @Override
     public double free() {
         return ((Number) call("getFreeCapacity")).doubleValue();
+    }
+
+    /** A whole number in some releases of IC2, as in the constructor; an int fits both. */
+    @Override
+    public void capacity(int eu) {
+        call("setCapacity", eu);
     }
 
     @Override

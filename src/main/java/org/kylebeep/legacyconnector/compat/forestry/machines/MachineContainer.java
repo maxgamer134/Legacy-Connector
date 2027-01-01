@@ -47,6 +47,15 @@ public final class MachineContainer extends Container {
         return machine.isUseableByPlayer(player);
     }
 
+    /** The engine's socket is no slot: the window sends a click on it as a button. */
+    @Override
+    public boolean enchantItem(EntityPlayer player, int button) {
+        if (button != 0 || !(machine instanceof ElectricalEngineTile engine)) return false;
+        engine.socket(player);
+        detectAndSendChanges();
+        return true;
+    }
+
     @Override
     public void addCraftingToCrafters(ICrafting crafter) {
         super.addCraftingToCrafters(crafter);

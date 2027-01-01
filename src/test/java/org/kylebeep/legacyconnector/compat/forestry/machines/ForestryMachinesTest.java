@@ -37,7 +37,7 @@ class ForestryMachinesTest {
 
     /** IC2's buffer without IC2. */
     private static final class Store implements EuStore {
-        final double capacity;
+        double capacity;
         double eu;
 
         Store(double capacity, double eu) {
@@ -47,6 +47,7 @@ class ForestryMachinesTest {
 
         @Override public double stored() { return eu; }
         @Override public double free() { return capacity - eu; }
+        @Override public void capacity(int most) { capacity = most; }
         @Override public boolean canUse(double wanted) { return eu >= wanted; }
 
         @Override
@@ -84,6 +85,28 @@ class ForestryMachinesTest {
         assertEquals(2, store.eu);
         assertEquals(40, engine.energy.getEnergyStored());
         assertEquals(0, engine.output);
+    }
+
+    @Test
+    void circuitsChangeWhatTheEngineUsesAndMakes() {
+        assertArrayEquals(new int[] {-3, -10}, EngineCircuit.change(EngineCircuit.CHOKE, EngineCircuit.EFFICIENCY, null, null));
+        assertArrayEquals(new int[] {-2, -10}, EngineCircuit.change(EngineCircuit.CHOKE, EngineCircuit.CHOKE, EngineCircuit.CHOKE, EngineCircuit.CHOKE), "one choke counts");
+        assertArrayEquals(new int[] {30, 80}, EngineCircuit.change(EngineCircuit.BOOST_2, EngineCircuit.BOOST_2, EngineCircuit.BOOST_2, null), "two boosts count");
+        Store store = new Store(10, 10);
+        ElectricCore engine = new ElectricCore(store);
+        engine.fit(7, 20);
+        assertEquals(24, store.capacity);
+        engine.tick(true, null);
+        assertEquals(10, store.eu, "12 EU a tick are not there");
+        store.eu = 24;
+        engine.tick(true, null);
+        assertEquals(12, store.eu);
+        assertEquals(40, engine.output);
+        engine.fit(0, 0);
+        engine.tick(true, null);
+        assertEquals(7, store.eu);
+        assertEquals(20, engine.output);
+        assertEquals("forestry.electric.boost.2", EngineCircuit.BOOST_2.getId(), "a saved board's name of it");
     }
 
     @Test

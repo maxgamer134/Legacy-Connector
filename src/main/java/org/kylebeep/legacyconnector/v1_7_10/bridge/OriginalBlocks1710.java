@@ -42,7 +42,13 @@ public final class OriginalBlocks1710 implements OriginalLane {
     @Override
     public CompoundTag item(String name, CompoundTag stack, HolderLookup.Provider registries) {
         var item = ItemBridge.byName(name);
-        if (item == null || modernOnly(item.mcc$vanilla) && BackportStandIns1710.item(name) == null) return null;
+        if (item == null) return null;
+        ItemBridge.OriginalForm form = ItemBridge.originalForm(item);
+        if (form != null) {
+            var read = form.of(stack.getShort("Damage"), stack.getByte("Count"), stack.getCompound("tag"), registries);
+            return read == null || read.isEmpty() ? null : (CompoundTag) read.save(registries);
+        }
+        if (modernOnly(item.mcc$vanilla) && BackportStandIns1710.item(name) == null) return null;
         // the number the item has now, in a stack that is otherwise the saved one: read as 1.7.10 read it, with its tag and capabilities
         CompoundTag now = stack.copy();
         now.putShort("id", (short) legacyconnector.v1_7_10.net.minecraft.item.Item.getIdFromItem(item));

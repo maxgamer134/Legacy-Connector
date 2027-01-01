@@ -112,6 +112,11 @@ public final class LegacyForestryPlugin implements IForestryPlugin {
         }
     }
 
+    @Override
+    public void registerCircuits(forestry.api.plugin.ICircuitRegistration circuits) {
+        org.kylebeep.legacyconnector.compat.forestry.machines.ForestryMachines.circuits(circuits);
+    }
+
     // ---- effects, jubilances ----
 
     @Override

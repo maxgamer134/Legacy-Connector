@@ -101,10 +101,18 @@ public final class ModernGenomes {
             case NOCTURNAL -> a instanceof IAlleleBoolean b ? (b.getValue() ? ForestryActivityTypes.CATHEMERAL : ForestryActivityTypes.DIURNAL) : null;
             case TOLERANT_FLYER, CAVE_DWELLING -> a instanceof IAlleleBoolean b ? b.getValue() : null;
             case FLOWER_PROVIDER -> a instanceof IAlleleFlowers f ? flowerTypeId(f.getProvider()) : null;
-            case TERRITORY -> a instanceof IAlleleArea t && t.getValue().length >= 3 ? new Vec3i(t.getValue()[0], t.getValue()[1], t.getValue()[2]) : null;
+            case TERRITORY -> a instanceof IAlleleArea t && t.getValue().length >= 3 ? territory(t.getValue()[0], t.getValue()[1], t.getValue()[2]) : null;
             case EFFECT -> a instanceof IAlleleBeeEffect ? effectId(a) : null;
             case HUMIDITY -> null;
         };
+    }
+
+    /**
+     * A territory in which bees can find a flower. Forestry 4 looked for flowers in three times the territory, Forestry CE looks in the territory itself, and in
+     * one of a single block it looks at nothing but the housing: those bees would never work.
+     */
+    public static Vec3i territory(int x, int y, int z) {
+        return new Vec3i(x > 0 ? Math.max(3, x) : x, y > 0 ? Math.max(3, y) : y, z > 0 ? Math.max(3, z) : z);
     }
 
     public static ToleranceType tolerance(EnumTolerance t) {

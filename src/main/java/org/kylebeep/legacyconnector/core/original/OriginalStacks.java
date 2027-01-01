@@ -88,6 +88,27 @@ public final class OriginalStacks {
         if (slot != null) c.put("Slot", slot);
     }
 
+    /**
+     * A stack saved inside another one's data, as the game saves it now: a mod's item hosted, or held by a stand-in when nobody here has it, so that it is
+     * there again once its mod is. Null when it is no mod's stack.
+     */
+    public static CompoundTag inside(CompoundTag original, HolderLookup.Provider registries) {
+        OriginalIds ids = OriginalIds.current();
+        String name = ids == null ? null : modName(original, ids);
+        if (name == null) return null;
+        CompoundTag hosted = host(original, ids, registries);
+        if (hosted != null) return hosted;
+        CompoundTag held = new CompoundTag();
+        held.put(ORIGINAL, original.copy());
+        held.putString(NAME, name);
+        CompoundTag components = new CompoundTag(), out = new CompoundTag();
+        components.put("minecraft:custom_data", held);
+        out.putString("id", STAND_IN);
+        out.putInt("count", 1);
+        out.put("components", components);
+        return out;
+    }
+
     /** The hosted stack of an original one, from the first platform that has its item. */
     static CompoundTag host(CompoundTag original, OriginalIds ids, HolderLookup.Provider registries) {
         String name = modName(original, ids);

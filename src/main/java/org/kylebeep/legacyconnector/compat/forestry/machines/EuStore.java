@@ -9,6 +9,8 @@ interface EuStore {
 
     double free();
 
+    void capacity(int eu);
+
     boolean canUse(double eu);
 
     boolean use(double eu);

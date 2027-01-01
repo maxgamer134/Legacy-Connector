@@ -61,7 +61,9 @@ public final class Backpacks extends IBackpackInterfaceBase {
             LegacyRegistrar.register(BuiltInRegistries.ITEM, id, modern);
             MADE.add(new Made(id, type == EnumBackpackType.T2 ? "woven" : "normal", def, modern));
             BackpackManager.definitions.put(def.getKey(), def);
-            return ItemBridge.wrapModern("forestry_backpack:" + id, modern);
+            Item wrapper = ItemBridge.wrapModern("forestry_backpack:" + id, modern);
+            ItemBridge.originalForm(wrapper, (damage, count, tag, registries) -> OldStacks.bag(modern, damage, count, tag, registries));
+            return wrapper;
         } catch (RuntimeException | LinkageError e) {
             AlleleRegistry.LOG.warn("Legacy Forestry backpack {} could not be made a Forestry backpack ({}); it is a plain item", id, e.toString());
             return new Item();

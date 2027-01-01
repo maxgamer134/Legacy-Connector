@@ -3,6 +3,7 @@ package org.kylebeep.legacyconnector.compat.forestry.machines;
 import legacyconnector.v1_7_10.cofh.api.energy.IEnergyConnection;
 import legacyconnector.v1_7_10.cofh.api.energy.IEnergyReceiver;
 import legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayer;
+import legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayerMP;
 import legacyconnector.v1_7_10.net.minecraft.item.ItemStack;
 import legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound;
 import legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntity;
@@ -14,7 +15,7 @@ public final class ElectricalEngineTile extends MachineTile implements IEnergyCo
 
     private final EuStore sink = Ic2Energy.sink(this, 2 * ElectricCore.EU, 3);
     final ElectricCore core = new ElectricCore(sink);
-    /** The circuit board in its socket: kept, and given back when the engine is broken. Forestry CE has no circuits of this kind. */
+    /** The circuit board in its socket. */
     private final ItemStack[] socket = new ItemStack[1];
     /** What the client knows of the EU in it, in hundredths. */
     private int meter;
@@ -48,10 +49,10 @@ public final class ElectricalEngineTile extends MachineTile implements IEnergyCo
         error(!redstone, "noRedstone");
         if (core.forceCooldown) return;
         if (slots[0] != null && redstone) {
-            sink.discharge(slots[0], ElectricCore.EU * 3);
+            sink.discharge(slots[0], core.eu * 3);
             markDirty();
         }
-        if (every(80)) error(!sink.canUse(ElectricCore.EU), "noFuel");
+        if (every(80)) error(!sink.canUse(core.eu), "noFuel");
     }
 
     private EngineCore.Target target(ForgeDirection side) {
@@ -109,9 +110,43 @@ public final class ElectricalEngineTile extends MachineTile implements IEnergyCo
         return out;
     }
 
+    ItemStack board() {
+        return socket[0];
+    }
+
+    private void setBoard(ItemStack stack) {
+        socket[0] = stack;
+        fit();
+        markDirty();
+        tell();
+    }
+
+    private void fit() {
+        var board = socket[0] == null ? null : EngineCircuit.board(socket[0].mcc$modern());
+        int[] change = board == null ? new int[2] : EngineCircuit.change(board.getCircuits());
+        core.fit(change[0], change[1]);
+    }
+
+    /** A click on the socket: a fitting board goes in, a soldering iron takes it out. */
+    void socket(EntityPlayer player) {
+        ItemStack held = player.inventory.getItemStack();
+        if (held == null) return;
+        if (socket[0] == null) {
+            if (EngineCircuit.board(held.mcc$modern()) == null) return;
+            setBoard(held.splitStack(1));
+        } else {
+            if (!(held.mcc$modern().getItem() instanceof forestry.core.engine.circuits.ISolderingIron)) return;
+            if (!player.inventory.addItemStackToInventory(socket[0].copy())) return;
+            setBoard(null);
+            held.damageItem(1, player);
+        }
+        if (Containers.size(held) <= 0) player.inventory.setItemStack(null);
+        if (player instanceof EntityPlayerMP server) server.updateHeldItem();
+    }
+
     /** How full the EU store is, in parts of {@code of}. */
     int charge(int of) {
-        return Math.min(of, meter * of / (200 * ElectricCore.EU));
+        return Math.min(of, meter * of / (100 * core.capacity()));
     }
 
     @Override
@@ -147,6 +182,7 @@ public final class ElectricalEngineTile extends MachineTile implements IEnergyCo
         core.read(tag);
         if (sink != null) sink.read(tag);
         Parts.readItems(tag, "sockets", socket);
+        fit();
     }
 
     @Override
@@ -163,6 +199,7 @@ public final class ElectricalEngineTile extends MachineTile implements IEnergyCo
         tag.setBoolean("a", core.active);
         tag.setInteger("h", core.heat);
         tag.setFloat("s", core.speed);
+        if (socket[0] != null) tag.setTag("k", socket[0].writeToNBT(new NBTTagCompound()));
     }
 
     @Override
@@ -171,5 +208,7 @@ public final class ElectricalEngineTile extends MachineTile implements IEnergyCo
         core.active = tag.getBoolean("a");
         core.heat = tag.getInteger("h");
         core.speed = tag.getFloat("s");
+        socket[0] = tag.hasKey("k") ? ItemStack.loadItemStackFromNBT(tag.getCompoundTag("k")) : null;
+        fit();
     }
 }

@@ -2,8 +2,11 @@ package org.kylebeep.legacyconnector.compat.forestry.machines;
 
 import java.util.ArrayList;
 import java.util.List;
+import legacyconnector.v1_7_10.net.minecraft.client.Minecraft;
 import legacyconnector.v1_7_10.net.minecraft.client.gui.inventory.GuiContainer;
 import legacyconnector.v1_7_10.net.minecraft.client.renderer.texture.TextureMap;
+import legacyconnector.v1_7_10.net.minecraft.item.ItemStack;
+import legacyconnector.v1_7_10.net.minecraft.util.EnumChatFormatting;
 import legacyconnector.v1_7_10.net.minecraft.util.IIcon;
 import legacyconnector.v1_7_10.net.minecraft.util.ResourceLocation;
 import legacyconnector.v1_7_10.net.minecraft.util.StatCollector;
@@ -12,7 +15,7 @@ import legacyconnector.v1_7_10.org.lwjgl.opengl.GL11;
 
 /** The windows of the three machines. The engine's and the generator's pictures are still in Forestry CE; the rain tank's is this mod's. */
 final class MachineScreen extends GuiContainer {
-    private static final int TANK_Y = 17, TANK_WIDTH = 16, TANK_HEIGHT = 58;
+    private static final int TANK_Y = 17, TANK_WIDTH = 16, TANK_HEIGHT = 58, SOCKET_X = 30, SOCKET_Y = 40;
 
     private final MachineTile machine;
     private final ResourceLocation picture;
@@ -41,6 +44,7 @@ final class MachineScreen extends GuiContainer {
             int percent = engine.charge(100), high = engine.charge(46);
             int step = percent < 5 ? 0 : percent < 30 ? 1 : percent < 60 ? 2 : percent < 90 ? 3 : 4;
             drawTexturedModalRect(guiLeft + 74, guiTop + 25 + 46 - high, 176 + step * 4, 46 - high, 4, high);
+            if (engine.board() != null) itemRender.renderItemIntoGUI(fontRendererObj, mc.getTextureManager(), engine.board(), guiLeft + SOCKET_X, guiTop + SOCKET_Y);
             return;
         }
         if (machine instanceof GeneratorTile generator) {
@@ -51,6 +55,17 @@ final class MachineScreen extends GuiContainer {
             if (left > 0) drawTexturedModalRect(guiLeft + 80, guiTop + 39, 176, 74, 24 - left, 16);
         }
         tank(((TankTile) machine).tank.getFluid(), ((TankTile) machine).tank.getCapacity());
+    }
+
+    private boolean overSocket(int mouseX, int mouseY) {
+        int x = mouseX - guiLeft, y = mouseY - guiTop;
+        return machine instanceof ElectricalEngineTile && x >= SOCKET_X && x < SOCKET_X + 16 && y >= SOCKET_Y && y < SOCKET_Y + 16;
+    }
+
+    @Override
+    protected void mouseClicked(int mouseX, int mouseY, int button) {
+        super.mouseClicked(mouseX, mouseY, button);
+        if (overSocket(mouseX, mouseY) && Minecraft.mcc$get$thePlayer(mc).inventory.getItemStack() != null) mc.playerController.sendEnchantPacket(inventorySlots.windowId, 0);
     }
 
     private void tank(FluidStack fluid, int capacity) {
@@ -80,6 +95,14 @@ final class MachineScreen extends GuiContainer {
             FluidStack fluid = tank.tank.getFluid();
             if (fluid != null) lines.add(fluid.getLocalizedName());
             lines.add((fluid == null ? 0 : fluid.amount) + " / " + tank.tank.getCapacity() + " mB");
+        } else if (overSocket(mouseX, mouseY)) {
+            ItemStack board = ((ElectricalEngineTile) machine).board();
+            if (board == null) {
+                lines.add(StatCollector.translateToLocal("for.gui.emptysocket"));
+            } else {
+                for (Object line : board.getTooltip(Minecraft.mcc$get$thePlayer(mc), false)) lines.add((String) line);
+                lines.add(EnumChatFormatting.ITALIC + StatCollector.translateToLocal("for.gui.socket.remove"));
+            }
         } else if (machine instanceof ElectricalEngineTile engine && x >= 68 && x < 106 && y >= 19 && y < 76 && !(x >= 84 && x < 100 && y >= 53 && y < 69)) {
             lines.add(StatCollector.translateToLocal("for.gui.energy"));
             lines.add(StatCollector.translateToLocal("for.gui.currentOutput") + ": " + engine.core.output + " RF/t");

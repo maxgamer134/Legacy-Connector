@@ -484,6 +484,22 @@ public final class ItemBridge {
         return item;
     }
 
+    /** A stack of an original world as the modern item that took the old one's place; null when that item cannot hold all of it, and the old stack is kept. */
+    public interface OriginalForm {
+        net.minecraft.world.item.ItemStack of(int damage, int count, net.minecraft.nbt.CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries);
+    }
+
+    private static final Map<Item, OriginalForm> ORIGINAL_FORMS = java.util.Collections.synchronizedMap(new IdentityHashMap<>());
+
+    /** Says how a wrapper's stacks of an original world are read ({@link #wrapModern}: only the bridge that made it knows what the old item saved). */
+    public static void originalForm(Item wrapper, OriginalForm form) {
+        ORIGINAL_FORMS.put(wrapper, form);
+    }
+
+    static OriginalForm originalForm(Item wrapper) {
+        return ORIGINAL_FORMS.get(wrapper);
+    }
+
     /**
      * Makes {@code item} the item of {@code block} ({@code Item.getItemFromBlock}, so {@code new ItemStack(block, 1, meta)}): for a block object a bridge
      * hands out in place of a legacy library's block, whose stacks are modern items of another mod ({@link #wrapModernSubtypes}).

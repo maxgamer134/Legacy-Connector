@@ -1,4 +1,13 @@
 {
+  "circuit.layout.forestry.engine.tin": "Electrical Engine",
+  "circuit.layout.forestry.engine.tin.usage": "In Electrical Engines",
+  "legacyconnector.forestry.electric.choke.1.1": "Reduces output by 10 RF/t",
+  "legacyconnector.forestry.electric.choke.1.2": "Reduces intake by 2 EU/t",
+  "legacyconnector.forestry.electric.boost.1.1": "Increases output by 20 RF/t",
+  "legacyconnector.forestry.electric.boost.1.2": "Increases intake by 7 EU/t",
+  "legacyconnector.forestry.electric.boost.2.1": "Increases output by 40 RF/t",
+  "legacyconnector.forestry.electric.boost.2.2": "Increases intake by 15 EU/t",
+  "legacyconnector.forestry.electric.efficiency.1.1": "Reduces intake by 1 EU/t",
   "tile.legacyconnector.forestry_raintank.name": "Rain Tank",
   "attribute.name.legacyconnector.hitbox_width": "Hitbox Width",
   "attribute.name.legacyconnector.hitbox_height": "Hitbox Height",

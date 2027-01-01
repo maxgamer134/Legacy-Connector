@@ -62,8 +62,9 @@ public final class Bee extends IBeeBase {
         health = nbt.getInteger("Health");
         maxHealth = nbt.getInteger("MaxH");
         if (maxHealth <= 0) maxHealth = genome.getLifespan();
-        natural = !nbt.hasKey("IsNatural") || nbt.getBoolean("IsNatural");
-        generation = nbt.getInteger("Generation");
+        // Forestry 4's keys, and the ones this layer wrote before it used them
+        natural = nbt.hasKey("NA") ? nbt.getBoolean("NA") : !nbt.hasKey("IsNatural") || nbt.getBoolean("IsNatural");
+        generation = nbt.getInteger(nbt.hasKey("GEN") ? "GEN" : "Generation");
         irregularMating = nbt.getBoolean("IM");
     }
 
@@ -80,8 +81,8 @@ public final class Bee extends IBeeBase {
         nbt.setBoolean("IsAnalyzed", analyzed);
         nbt.setInteger("Health", health);
         nbt.setInteger("MaxH", maxHealth);
-        nbt.setBoolean("IsNatural", natural);
-        nbt.setInteger("Generation", generation);
+        if (!natural) nbt.setBoolean("NA", false);
+        if (generation > 0) nbt.setInteger("GEN", generation);
         if (irregularMating) nbt.setBoolean("IM", true);
     }
 

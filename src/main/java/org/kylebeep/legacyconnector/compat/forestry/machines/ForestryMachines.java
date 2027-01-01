@@ -53,6 +53,11 @@ public final class ForestryMachines {
         if (FMLEnvironment.dist.isClient()) MachineLooks.register(ItemBridge.fromBlock(engine), ItemBridge.fromBlock(generator));
     }
 
+    /** The circuits of the electrical engine. */
+    public static void circuits(forestry.api.plugin.ICircuitRegistration circuits) {
+        if (generator) EngineCircuit.register(circuits);
+    }
+
     private static void add(MachineBlock block, String name, Class<? extends TileEntity> tile, String id) {
         block.setCreativeTab(Tabs.tabApiculture);
         BlockBridge.register(block, MachineBlock.ItemMachine.class, name, OWNER, new Object[0]);

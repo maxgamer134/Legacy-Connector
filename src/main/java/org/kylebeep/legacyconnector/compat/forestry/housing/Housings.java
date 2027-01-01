@@ -275,7 +275,9 @@ public final class Housings {
             @Override
             public Vec3i modifyTerritory(IGenome genome, Vec3i current) {
                 float f = legacy.getTerritoryModifier(lg(genome), 1.0f);
-                return new Vec3i(Math.round(current.getX() * f), Math.round(current.getY() * f), Math.round(current.getZ() * f));
+                if (f == 1) return current;
+                if (f <= 0) return Vec3i.ZERO;
+                return ModernGenomes.territory(Math.max(1, Math.round(current.getX() * f)), Math.max(1, Math.round(current.getY() * f)), Math.max(1, Math.round(current.getZ() * f)));
             }
 
             @Override

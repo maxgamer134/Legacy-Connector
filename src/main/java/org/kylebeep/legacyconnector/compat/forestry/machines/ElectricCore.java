@@ -1,10 +1,12 @@
 package org.kylebeep.legacyconnector.compat.forestry.machines;
 
-/** Forestry 4's electrical engine: 5 EU make 20 RF a tick, with a redstone signal. */
+/** Forestry 4's electrical engine: 5 EU make 20 RF a tick, with a redstone signal; a circuit board changes both. */
 final class ElectricCore extends EngineCore {
     static final int EU = 5, RF = 20;
 
     private final EuStore store;
+    /** EU used and RF made a tick. */
+    int eu = EU, rf = RF;
     /** RF made in the last tick. */
     int output;
 
@@ -13,8 +15,19 @@ final class ElectricCore extends EngineCore {
         this.store = store;
     }
 
+    /** The circuits of its board; its EU store holds two ticks' worth. */
+    void fit(int moreEu, int moreRf) {
+        eu = EU + moreEu;
+        rf = RF + moreRf;
+        if (store != null) store.capacity(capacity());
+    }
+
+    int capacity() {
+        return 2 * eu;
+    }
+
     boolean burning() {
-        return mayBurn() && store != null && store.canUse(EU);
+        return mayBurn() && store != null && store.canUse(eu);
     }
 
     private boolean mayBurn() {
@@ -40,8 +53,8 @@ final class ElectricCore extends EngineCore {
     @Override
     void burn(boolean redstone) {
         output = 0;
-        if (!redstone || store == null || !store.use(EU)) return;
-        output = RF;
-        energy.modifyEnergyStored(RF);
+        if (!redstone || store == null || !store.use(eu)) return;
+        output = rf;
+        energy.modifyEnergyStored(rf);
     }
 }
