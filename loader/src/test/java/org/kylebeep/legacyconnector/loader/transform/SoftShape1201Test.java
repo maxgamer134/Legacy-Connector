@@ -51,7 +51,7 @@ class SoftShape1201Test {
             assertEquals(Treatment.THROW, d("write", desc).treatment(), desc);
         }
         assertEquals(Treatment.THROW, d("toNetwork", "(" + buffer + ")V").treatment());
-        assertEquals(Treatment.THROW, d("parse", "(Ljava/io/DataInput;Lnet/minecraft/nbt/StreamTagVisitor;)V").treatment());
+        assertEquals(Treatment.NOOP, d("handle", "(" + buffer + ")V").treatment(), "not known to write or read: quiet as before");
         assertEquals(Treatment.THROW, d("load", "(Ljava/io/File;)V").treatment(), "a mod that goes on without what the file holds writes over it");
         assertEquals(Treatment.THROW, SoftShape1201.decide("net/minecraft/nbt/NbtIo", "write", "(" + tag + ")V", false, false, true).treatment());
         assertEquals(Treatment.THROW, SoftShape1201.decide("net/minecraft/network/FriendlyByteBuf", "writeIt", "(" + tag + ")V", false, false, true).treatment());

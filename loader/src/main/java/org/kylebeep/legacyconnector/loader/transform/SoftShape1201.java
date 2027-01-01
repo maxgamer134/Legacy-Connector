@@ -16,7 +16,7 @@ import org.objectweb.asm.Type;
  *       collection, map, Optional, stream, iterator or a nullable reference: the empty/zero/null answer.</li>
  *   <li>{@link Treatment#LOST}: a method that puts data into a tag or JSON object, or reads it from one: one error line per mod and member, and the call goes
  *       on with an empty answer. The game saves a chunk, a player or a level's data as a whole, so a throw there would lose the rest of it too. A method
- *       that is given a stream, a writer or a packet buffer, or writes a file, throws instead: a file that is cut off must not take the place of a good one,
+ *       that writes or reads a stream, a packet or a file throws instead: a file that is cut off must not take the place of a good one,
  *       and whoever reads a packet would take every later value for another.</li>
  *   <li>{@link Treatment#THROW}: everything else (constructors, factories, state-changing calls that return a value, calls of a class that does
  *       not exist): a {@code SoftLinkException} naming the mod and the member, caught at the load boundary.</li>
@@ -39,6 +39,8 @@ public final class SoftShape1201 {
             "grow", "give", "take", "drain", "fill", "commit", "flush", "serialize", "encode", "dump");
     /** Those of them that write data: what they leave out is said, and the save they are part of goes on. */
     private static final List<String> WRITES = List.of("write", "save", "store", "commit", "flush", "serialize", "encode", "dump");
+    /** Names of a method that fills a packet. */
+    private static final List<String> TO_PACKET = List.of("toNetwork", "toBytes", "toBuffer");
     private static final List<String> READS = List.of("read", "load", "deserialize", "decode");
     /** One piece among others, which are kept. */
     private static final Pattern PIECE = Pattern.compile("Lnet/minecraft/nbt/\\w*Tag;|Lcom/google/gson/Json(?:Object|Element|Array);");
@@ -69,7 +71,7 @@ public final class SoftShape1201 {
         boolean writes = startsWithAny(name, WRITES), data = startsWithAny(name, DATA), nothing = r.getSort() == Type.VOID;
         if (name.equals("setDirty") || name.equals("markDirty")) return nothing ? new Decision(Treatment.LOST, Answer.VOID) : new Decision(Treatment.THROW, Answer.VOID);
         if (writes || nothing && !data) {
-            if (whole(owner, desc, writes || startsWithAny(name, READS))) return new Decision(Treatment.THROW, Answer.VOID);
+            if ((writes || startsWithAny(name, READS) || startsWithAny(name, TO_PACKET)) && whole(owner, desc)) return new Decision(Treatment.THROW, Answer.VOID);
             Answer left = PIECE.matcher(desc).find() && !name.startsWith("render") ? written(r) : null;
             if (left != null) return new Decision(Treatment.LOST, left);
         }
@@ -103,10 +105,10 @@ public final class SoftShape1201 {
         return startsWithAny(rest, QUERY) || startsWithAny(rest, DATA) || startsWithAny(rest, FACTORY) ? rest : name;
     }
 
-    /** Whether what the method writes or reads is a whole file, stream or packet, in which nothing may be left out. {@code named}: its name says it writes or reads. */
-    private static boolean whole(String owner, String desc, boolean named) {
+    /** Whether what the method writes or reads is a whole file, stream or packet, in which nothing may be left out. */
+    private static boolean whole(String owner, String desc) {
         String args = desc.substring(0, desc.indexOf(')'));
-        return STREAM.matcher(args).find() || named && (FILE.matcher(args).find() || owner != null && STREAM_OWNER.matcher(owner).find());
+        return STREAM.matcher(args).find() || FILE.matcher(args).find() || owner != null && STREAM_OWNER.matcher(owner).find();
     }
 
     /** The answer of a method that was to write data, null when the caller cannot go on without a real one. */

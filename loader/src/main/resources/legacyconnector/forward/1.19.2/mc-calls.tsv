@@ -260,6 +260,7 @@ net/minecraft/advancements/critereon/DamageSourcePredicate$Builder	isProjectile	
 # client members the 1.16.5 stage already answers (copies of its rows)
 com/mojang/blaze3d/platform/NativeImage	fromBase64	(Ljava/lang/String;)Lcom/mojang/blaze3d/platform/NativeImage;	org/kylebeep/legacyconnector/v1_16_5/migrate/Images1165	fromBase64	-
 com/mojang/blaze3d/platform/Window	setIcon	(Ljava/io/InputStream;Ljava/io/InputStream;)V	org/kylebeep/legacyconnector/v1_16_5/migrate/Images1165	setIcon	-
+com/mojang/blaze3d/platform/MacosUtil	loadIcon	(Ljava/io/InputStream;)V	org/kylebeep/legacyconnector/v1_16_5/migrate/Images1165	loadMacIcon	-
 com/mojang/realmsclient/dto/RealmsServer	$get$ownerUUID	()Ljava/lang/String;	org/kylebeep/legacyconnector/v1_16_5/migrate/LinkGaps1165	realmsOwnerUuid	-
 net/minecraft/client/Minecraft	getGame	()Lorg/kylebeep/legacyconnector/v1_19_2/client/Game1192;	org/kylebeep/legacyconnector/v1_19_2/client/Game1192	of	-
 # stage 2: stand-ins (creative tabs, Material, com.mojang.math, damage sources, entities, loot)
