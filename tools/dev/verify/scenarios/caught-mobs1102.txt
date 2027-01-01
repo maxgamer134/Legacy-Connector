@@ -8,10 +8,7 @@ mods: 1.10.2 Cyclic-1.10.2
 mods: 1.10.2 enderutilities-1.10.2
 world: minecraft:flat
 failures: all
-# The mod's potions are switched off in its own settings: its first one asks the brewing stand's recipes while mods are loaded, which has no answer yet, and the
-# mod stops there, before it has made its nets. This scene is about the nets.
-js (function(){var F=Java.type('java.nio.file.Files'),p=Java.type('com.lothrazar.cyclicmagic.registry.ConfigRegistry').getConfig().getConfigFile().toPath(),t=''+F.readString(p),n=0;t=t.replace(/(B:"?Potion[A-Za-z]*"?=)true/g,function(a,b){n++;return b+'false';});F.writeString(p,t);return 'switched off '+n;})()
-restart
+js 'CYCLIC '+['BLOCK','ITEM'].map(function(k){var n=0;Java.type('net.minecraft.core.registries.BuiltInRegistries')[k].keySet().forEach(function(i){if((''+i.getNamespace())=='cyclicmagic')n++;});return k+' '+n;}).join(' ')
 expect ^net made$ :: (Java.type('com.lothrazar.cyclicmagic.entity.projectile.EntityMagicNetEmpty').renderSnowball==null?'no net':'net made')
 cmd /gamerule doMobSpawning false
 cmd /gamerule doDaylightCycle false
@@ -76,3 +73,4 @@ logabsent NoSuchMethodError
 reload
 wait 60
 expect within 30 ^NETHER donkey 1 horse 0 CHEST minecraft:diamond 3$ :: unSrv(function(l){var n=server.getLevel(Java.type('net.minecraft.world.level.Level').NETHER),d=unE(n,'minecraft:donkey');return 'NETHER donkey '+d.length+' horse '+unE(n,'minecraft:horse').length+' CHEST '+d.map(function(e){var s=e.getSlot(500).get();return Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.getKey(s.getItem())+' '+s.getCount();}).join(' ');})
+logabsent failed during init
