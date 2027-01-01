@@ -27,6 +27,7 @@ public abstract class CommonHooksMissingMappings1201Mixin {
         org.kylebeep.legacyconnector.v1_20_1.migrate.IdMappings1201.onLevelRead();
         org.kylebeep.legacyconnector.core.UnitWorlds.onLevelRead(rootTag, levelDirectory.path());
         org.kylebeep.legacyconnector.core.MissingContent.onLevelRead(rootTag);
+        org.kylebeep.legacyconnector.core.AbsentBlocks.onLevelRead(rootTag);
         org.kylebeep.legacyconnector.core.WorldNotes.onLevelRead(rootTag, levelDirectory.path());
         org.kylebeep.legacyconnector.core.numbers.SavedNumbers.onLevelRead(rootTag, levelDirectory.dataFile());
         org.kylebeep.legacyconnector.core.UnreadWorld.onLevelRead(levelDirectory.path());
@@ -37,6 +38,7 @@ public abstract class CommonHooksMissingMappings1201Mixin {
         if (org.kylebeep.legacyconnector.core.UnreadWorld.keep(levelTag)) return;
         MissingMappings1201.onLevelWrite(levelTag);
         org.kylebeep.legacyconnector.core.MissingContent.onLevelWrite(levelTag);
+        org.kylebeep.legacyconnector.core.AbsentBlocks.onLevelWrite(levelTag);
         org.kylebeep.legacyconnector.core.UnitWorlds.onLevelWrite(levelTag);
     }
 }

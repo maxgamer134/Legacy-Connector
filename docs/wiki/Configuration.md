@@ -173,7 +173,8 @@ items of 1.2.5 to 1.12.2 mods or anything else of 1.8.9 to 1.15.2 mods that Forg
 that are there but did not load, mods that are not installed, and names a newer version of a mod dropped. Nothing in the world is written before the answer.
 
 - **Back up and continue** makes a zip of the world and opens it without them (a client's zip is in `backups/`, a server's beside the world folder:
-  `world-<date>-<time>.zip`). They are asked about once. If the backup fails, the world stays closed.
+  `world-<date>-<time>.zip`). They are asked about once. If the backup fails, the world stays closed. Blocks of old mods are air while their mod is missing and stand
+  again, with their contents, when it is back, except where something else was built; items and entities are gone for good.
 - **Cancel** leaves the world as it was.
 - When a mod itself refuses to open the world without its content, there is no choice: the world stays closed until that content is back. (Mods up to 1.11.2; Forge
   1.12.2 to 1.15.2 opened the world all the same, so for those it is an error in the log that names what is lost.)
