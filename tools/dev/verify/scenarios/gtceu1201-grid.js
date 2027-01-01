@@ -3,7 +3,7 @@
 var GG = (function () {
   var T = Java.type, RL = T('net.minecraft.resources.ResourceLocation'), BP = T('net.minecraft.core.BlockPos'), BR = T('net.minecraft.core.registries.BuiltInRegistries');
   var S = T('net.minecraft.world.item.ItemStack'), CLICK = T('net.minecraft.world.inventory.ClickType'), BL = T('net.minecraft.world.level.block.Blocks');
-  var TABLE = new BP(0, 149, 2), CRAFTER = new BP(4, 149, 2), strictId = null;
+  var TABLE = new BP(0, 149, 2), CRAFTER = new BP(4, 149, 2), ENDER = new BP(-3, 149, 2), strictId = null;
   function on(f) { var o = ''; server.executeBlocking(function () { try { o = String(f(server.overworld(), server.getPlayerList().getPlayers().get(0))); } catch (x) { o = 'failed ' + x; } }); return o; }
   function onClient(f) { var o = ''; mc.executeBlocking(function () { try { o = String(f()); } catch (x) { o = 'failed ' + x; } }); return o; }
   function name(s) { return s.isEmpty() ? '-' : String(BR.ITEM.getKey(s.getItem())).replace('gtceu:', ''); }
@@ -96,6 +96,41 @@ var GG = (function () {
         var o = [];
         level.getEntitiesOfClass(T('net.minecraft.world.entity.item.ItemEntity').class, new (T('net.minecraft.world.phys.AABB'))(CRAFTER).inflate(4)).forEach(function (e) { o.push(name(e.getItem())); });
         return 'CRAFTER threw ' + (o.sort().join(' ') || 'nothing');
+      });
+    },
+    // Immersive Engineering's torch takes creosote out of a bucket: wool and bucket above three sticks, 'down' rows lower; the empty bucket stays where it was
+    bucket: function (down) {
+      return on(function (level, player) {
+        var m = open(level, player), at = down * 3, put = function (slot, id) { var i = BR.ITEM.get(RL.parse(id)); m.getSlot(1 + at + slot).set(new S(i, 1)); return i; };
+        clear(m, 1, 9);
+        put(0, 'minecraft:white_wool'); var full = put(1, 'immersiveengineering:creosote_bucket'); put(3, 'minecraft:stick'); put(4, 'minecraft:stick'); put(5, 'minecraft:stick');
+        if (full === T('net.minecraft.world.item.Items').AIR) return 'no creosote bucket';
+        m.clicked(0, 0, CLICK.PICKUP, player);
+        var held = m.getCarried().getCount() + ' ' + name(m.getCarried()), o = [];
+        for (var i = 0; i < 9; i++) if (!m.getSlot(1 + i).getItem().isEmpty()) o.push(name(m.getSlot(1 + i).getItem()) + ' in ' + i);
+        m.setCarried(S.EMPTY); clear(m, 1, 9); player.closeContainer();
+        return 'TOOK ' + held + ', left ' + (o.join(', ') || 'nothing');
+      });
+    },
+    // Ender IO's crafter: its pattern slots, its items, a capacitor and power
+    enderFill: function (id) {
+      return on(function (level) {
+        var g = laid(holder(server.getRecipeManager(), id)), C = T('com.enderio.machines.common.blockentity.CrafterBlockEntity');
+        level.setBlockAndUpdate(ENDER, BR.BLOCK.get(RL.parse('enderio:crafter')).defaultBlockState());
+        var be = level.getBlockEntity(ENDER), inv = be.getInventory();
+        for (var i = 0; i < 9; i++) inv.setStackInSlot(C.GHOST.get(i).getIndex(), g.l[i].copy());
+        var shows = name(C.PREVIEW.getItemStack(inv));
+        for (i = 0; i < 9; i++) inv.setStackInSlot(C.INPUT.get(i).getIndex(), g.l[i].copy());
+        inv.setStackInSlot(be.getCapacitorSlot(), new S(BR.ITEM.get(RL.parse('enderio:octadic_capacitor'))));
+        be.getEnergyStorage().setEnergyStored(100000);
+        return 'ENDER shows ' + shows;
+      });
+    },
+    enderTake: function () {
+      return on(function (level) {
+        var be = level.getBlockEntity(ENDER), C = T('com.enderio.machines.common.blockentity.CrafterBlockEntity'), inv = be.getInventory(), s = C.OUTPUT.getItemStack(inv), o = name(s);
+        inv.setStackInSlot(C.OUTPUT.getIndex(), S.EMPTY);
+        return 'ENDER made ' + o;
       });
     },
     // the player has the things and stands at the table
