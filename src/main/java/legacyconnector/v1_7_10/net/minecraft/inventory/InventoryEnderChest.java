@@ -36,8 +36,7 @@ public class InventoryEnderChest extends InventoryBasic {
     @Override
     public ItemStack decrStackSize(int slot, int amount) {
         if (mcc$modern == null) return super.decrStackSize(slot, amount);
-        var taken = mcc$modern.removeItem(slot, amount);
-        return taken.isEmpty() ? null : ItemStack.mcc$wrap(taken);
+        return ItemStack.mcc$take(mcc$modern, slot, amount);
     }
 
     @Override

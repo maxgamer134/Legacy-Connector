@@ -205,10 +205,20 @@ public abstract class Container {
         if (moved == null) return null;
         var item = moved.getItem();
         ItemStack out = moved.copy();
-        // a round that changed no slot is the last one: 1.7.10 went on asking and never came back
-        if (slot.getStack() != null && slot.getStack().getItem() == item && mcc$changedSince(before)) retrySlotClick(slotId, button, true, player);
+        if (slot.getStack() != null && slot.getStack().getItem() == item) {
+            boolean outer = mcc$lastRound;
+            mcc$lastRound = !mcc$changedSince(before);
+            try {
+                retrySlotClick(slotId, button, true, player);
+            } finally {
+                mcc$lastRound = outer;
+            }
+        }
         return out;
     }
+
+    /** The round of a shift-click that just ended changed no slot: {@link #retrySlotClick} ends it, where 1.7.10 went on asking and never came back. */
+    private boolean mcc$lastRound;
 
     private boolean mcc$changedSince(List<ItemStack> before) {
         if (inventorySlots.size() != before.size()) return true;
@@ -304,6 +314,7 @@ public abstract class Container {
     }
 
     public void retrySlotClick(int slotId, int mouseButton, boolean mode, EntityPlayer player) {
+        if (mcc$lastRound) return;
         slotClick(slotId, mouseButton, 1, player);
     }
 

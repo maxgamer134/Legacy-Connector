@@ -255,7 +255,7 @@ public class TileEntityChest extends TileEntity implements IInventory {
             markDirty();
             return stack;
         }
-        ItemStack out = ItemStack.mcc$wrap(mcc$inv.removeItem(slot, amount));
+        ItemStack out = ItemStack.mcc$take(mcc$inv, slot, amount);
         mcc$refresh();
         return out;
     }

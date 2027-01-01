@@ -247,6 +247,18 @@ public final class ItemStack {
         return legacy == null ? net.minecraft.world.item.ItemStack.EMPTY : legacy.mcc$modern();
     }
 
+    /**
+     * {@code decrStackSize} over one of the game's own inventories. 1.7.10 left nothing in a slot it emptied; the modern game leaves the used-up stack there, which
+     * the old code would still find as a stack of 0.
+     */
+    public static ItemStack mcc$take(net.minecraft.world.Container from, int slot, int amount) {
+        net.minecraft.world.item.ItemStack taken = from.removeItem(slot, amount);
+        if (taken.isEmpty()) return null;
+        net.minecraft.world.item.ItemStack left = from.getItem(slot);
+        if (left != net.minecraft.world.item.ItemStack.EMPTY && left.isEmpty()) from.setItem(slot, net.minecraft.world.item.ItemStack.EMPTY);
+        return mcc$wrap(taken);
+    }
+
     // ------------------------------------------------------------------ virtual fields
 
     public static int mcc$get$stackSize(ItemStack s) {

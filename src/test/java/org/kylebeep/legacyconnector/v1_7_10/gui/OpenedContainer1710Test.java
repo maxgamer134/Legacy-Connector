@@ -119,7 +119,7 @@ class OpenedContainer1710Test {
     /** Slot 0 takes 64, slot 1 only 5, then the hotbar. A shift-click gives one item and leaves the slot as it is when {@code endless}. */
     private final class Box extends Container {
         final InventoryBasic inside = new InventoryBasic("Box", true, 2);
-        boolean endless;
+        boolean endless, retries, another;
 
         Box(EntityPlayer player) {
             addSlotToContainer(new Asking(inside, 0, 64));
@@ -130,6 +130,13 @@ class OpenedContainer1710Test {
         @Override
         public boolean canInteractWith(EntityPlayer player) {
             return true;
+        }
+
+        @Override
+        public void retrySlotClick(int slot, int button, boolean shift, EntityPlayer player) {
+            if (retries) asked.add("retry " + slot);
+            if (another && slot == 0) slotClick(1, button, 1, player);
+            super.retrySlotClick(slot, button, shift, player);
         }
 
         @Override
@@ -195,12 +202,45 @@ class OpenedContainer1710Test {
         assertEquals(10, player.getInventory().getItem(3).getCount());
     }
 
+    /** The second round goes over the slots again and has to find those of the first one empty, the player's own too. */
+    @Test
+    void aDoubleClickEmptiesTheBagAndHasRoomLeft() {
+        fill(0, Items.coal, 10);
+        player.getInventory().setItem(3, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.COAL, 30));
+        menu.setCarried(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.COAL, 5));
+        menu.clicked(1, 0, ClickType.PICKUP_ALL, player);
+        assertEquals(45, menu.getCarried().getCount());
+        assertNull(box.inside.getStackInSlot(0));
+        assertEquals(0, player.getInventory().getItem(3).getCount());
+    }
+
     @Test
     void aShiftClickThatMovesNothingEnds() {
         fill(0, Items.coal, 10);
         box.endless = true;
         menu.clicked(0, 0, ClickType.QUICK_MOVE, player);
         assertEquals(1, asked.stream().filter("transfer 0"::equals).count());
+    }
+
+    /** 1.7.10 asked a container's own retrySlotClick after every round that left the same item in the slot, whatever the round had moved. */
+    @Test
+    void aRetryOfTheModsOwnIsAskedAfterARoundThatMovedNothing() {
+        fill(0, Items.coal, 10);
+        box.endless = true;
+        box.retries = true;
+        click("take, transfer 0, retry 0", 0, 0, ClickType.QUICK_MOVE);
+    }
+
+    /** A retry of a mod's own may shift-click another slot first; the round it was asked for is still the last one. */
+    @Test
+    void aShiftClickInsideTheLastRetryDoesNotStartTheOuterOneAgain() {
+        fill(0, Items.coal, 10);
+        fill(1, Items.coal, 2);
+        box.endless = true;
+        box.another = true;
+        menu.clicked(0, 0, ClickType.QUICK_MOVE, player);
+        assertEquals(1, asked.stream().filter("transfer 0"::equals).count());
+        assertEquals(1, asked.stream().filter("transfer 1"::equals).count());
     }
 
     /** Bundles and other mods' items answer before the old code, as in every window of today's game. */

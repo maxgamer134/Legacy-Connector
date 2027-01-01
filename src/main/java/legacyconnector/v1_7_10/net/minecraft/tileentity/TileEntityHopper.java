@@ -74,7 +74,7 @@ public class TileEntityHopper extends TileEntity implements IHopper {
 
     @Override
     public ItemStack decrStackSize(int slot, int amount) {
-        if (mcc$hopper != null) return ItemStack.mcc$wrap(mcc$hopper.removeItem(slot, amount));
+        if (mcc$hopper != null) return ItemStack.mcc$take(mcc$hopper, slot, amount);
         ItemStack stack = field_145900_a[slot];
         if (stack == null) return null;
         if (stack.mcc$count() <= amount) {

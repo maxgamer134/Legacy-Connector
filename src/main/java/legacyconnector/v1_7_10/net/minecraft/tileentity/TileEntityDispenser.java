@@ -46,7 +46,7 @@ public class TileEntityDispenser extends TileEntity implements IInventory {
 
     @Override
     public ItemStack decrStackSize(int slot, int amount) {
-        if (mcc$dispenser != null) return ItemStack.mcc$wrap(mcc$dispenser.removeItem(slot, amount));
+        if (mcc$dispenser != null) return ItemStack.mcc$take(mcc$dispenser, slot, amount);
         ItemStack stack = field_146022_i[slot];
         if (stack == null) return null;
         if (stack.mcc$count() <= amount) {

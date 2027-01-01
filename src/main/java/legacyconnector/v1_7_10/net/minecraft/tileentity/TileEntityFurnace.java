@@ -284,7 +284,7 @@ public class TileEntityFurnace extends TileEntity implements ISidedInventory, le
 
     @Override
     public ItemStack decrStackSize(int slot, int amount) {
-        if (mcc$furnace != null) return ItemStack.mcc$wrap(mcc$furnace.removeItem(slot, amount));
+        if (mcc$furnace != null) return ItemStack.mcc$take(mcc$furnace, slot, amount);
         ItemStack stack = furnaceItemStacks[slot];
         if (stack == null) return null;
         if (ItemStack.mcc$get$stackSize(stack) <= amount) {
