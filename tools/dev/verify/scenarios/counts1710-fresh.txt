@@ -1,0 +1,54 @@
+# A world that release 0.6.3 makes: every block and item of a 1.7.10 mod, animals, its dimension and its maps. counts1710-fresh-ours opens it with this build and
+# counts1710-fresh-back with release 0.6.3 again. What is in it is written down once (kept063.js) and has to be there in every later start.
+mods: 1.7.10 twilightforest-1.7.10-2.3.7
+world: minecraft:flat
+failures: all
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/counts063.js").normalize().toAbsolutePath())); C63.v="1.7.10"; "loaded"
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/kept063.js").normalize().toAbsolutePath())); "loaded"
+wait 40
+cmd /gamerule randomTickSpeed 0
+cmd /gamerule doMobSpawning false
+cmd /gamerule mobGriefing false
+cmd /difficulty easy
+cmd /time set day
+cmd /gamerule doDaylightCycle false
+wait 10
+expect ^AT 8$ :: C63.go(8)
+wait 80
+expect ^FILLED blocks [1-9]\d* items [1-9]\d* mobs [1-9]\d* dimension 16$ :: K63.fill("first",640)
+wait 40
+expect ^NOTED [1-9]\d*$ :: K63.note("first")
+expect ^STILL first (\d+) of \1 all$ :: K63.check("first")
+expect ^AT 8$ :: C63.go(8)
+wait 80
+js C63.hold("magicmap")
+slot 0
+wait 5
+useitem
+wait 20
+expect ^MADE magicmap 0 new$ :: C63.made("magicmap")
+js C63.hold("mazemap")
+slot 0
+wait 5
+useitem
+wait 20
+expect ^MADE mazemap 0 new$ :: C63.made("mazemap")
+js C63.hold("map")
+slot 0
+wait 5
+useitem
+wait 20
+expect ^MADE map 0 new$ :: C63.made("map")
+expect ^DRESSED$ :: K63.dress()
+wait 20
+expect ^NOTED [1-9]\d*$ :: K63.noteDress()
+wait 20
+restart
+wait 40
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/counts063.js").normalize().toAbsolutePath())); C63.v="1.7.10"; "loaded"
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/kept063.js").normalize().toAbsolutePath())); "loaded"
+expect ^AT 8$ :: C63.go(8)
+wait 80
+expect ^STILL first (\d+) of \1 all$ :: K63.check("first")
+expect ^STILL player (\d+) of \1 all$ :: K63.dressed()
+shot counts1710-fresh

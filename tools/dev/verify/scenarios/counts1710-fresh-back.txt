@@ -1,0 +1,48 @@
+# The world of counts1710-fresh-ours, which this build saved, in release 0.6.3 again: what 0.6.3 made and what this build added.
+mods: 1.7.10 twilightforest-1.7.10-2.3.7
+world: minecraft:flat
+failures: all
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/counts063.js").normalize().toAbsolutePath())); C63.v="1.7.10"; "loaded"
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/kept063.js").normalize().toAbsolutePath())); "loaded"
+wait 40
+expect ^CAME true$ :: C63.came()
+expect ^AT 8$ :: C63.go(8)
+wait 80
+expect ^STILL first (\d+) of \1 all$ :: K63.check("first")
+expect ^STILL ours (\d+) of \1 all$ :: K63.check("ours")
+expect ^STILL player (\d+) of \1 all$ :: K63.dressed()
+expect ^AT 8192$ :: C63.go(8192)
+wait 80
+js C63.hold("magicmap")
+slot 0
+wait 5
+useitem
+wait 20
+expect ^MADE magicmap 2 new$ :: C63.made("magicmap")
+js C63.hold("mazemap")
+slot 0
+wait 5
+useitem
+wait 20
+expect ^MADE mazemap 2 new$ :: C63.made("mazemap")
+js C63.hold("map")
+slot 0
+wait 5
+useitem
+wait 20
+expect ^MADE map 2 new$ :: C63.made("map")
+expect ^KEPT magicmap 3 of 3: 0 0, 4096 0, others as noted true$ :: C63.kept("magicmap",3)
+expect ^KEPT mazemap 3 of 3: 10 10, 4106 10, others as noted true$ :: C63.kept("mazemap",3)
+expect ^KEPT map 3 of 3: 0 0, 4096 0, others as noted true$ :: C63.kept("map",3)
+restart
+wait 40
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/counts063.js").normalize().toAbsolutePath())); C63.v="1.7.10"; "loaded"
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/kept063.js").normalize().toAbsolutePath())); "loaded"
+expect ^AT 8$ :: C63.go(8)
+wait 80
+expect ^STILL first (\d+) of \1 all$ :: K63.check("first")
+expect ^STILL ours (\d+) of \1 all$ :: K63.check("ours")
+expect ^KEPT magicmap 3 of 3: 0 0, 4096 0, others as noted true$ :: C63.kept("magicmap",3)
+expect ^KEPT mazemap 3 of 3: 10 10, 4106 10, others as noted true$ :: C63.kept("mazemap",3)
+expect ^KEPT map 3 of 3: 0 0, 4096 0, others as noted true$ :: C63.kept("map",3)
+shot counts1710-fresh-back
