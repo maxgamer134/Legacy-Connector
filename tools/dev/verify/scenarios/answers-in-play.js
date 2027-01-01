@@ -36,14 +36,14 @@ var AP = (function () {
       for (var k = 0; k < list.size(); k++) { var b = list.get(k); (ask.invoke(null, T('java.lang.Integer').valueOf(Gen.mcc$get$biomeID ? Gen.mcc$get$biomeID(b) : b.biomeID)) ? yes : no).push('' + b.biomeName); }
       return 'oceans ' + yes.length + ' not taken ' + no.length + ' plains ' + ask.invoke(null, T('java.lang.Integer').valueOf(1)) + ': ' + yes.join(', ') + ' / ' + no.join(', ');
     },
-    // settings without a comment have no empty comment line in the files mods saved
+    // settings without a comment have no empty comment line in the files mods saved (one between other lines of a comment is the mod's own)
     files: function () {
       var F = T('java.nio.file.Files'), n = 0, odd = [], all = F.walk(mc.gameDirectory.toPath().resolve('config')).iterator();
       while (all.hasNext()) {
         var f = all.next();
         if (!/\.cfg$/.test('' + f)) continue;
         n++;
-        if (/^[ \t]*#[ \t]*$/m.test('' + new (T('java.lang.String'))(F.readAllBytes(f), 'UTF-8'))) odd.push('' + f.getFileName());
+        if (/\n(?![ \t]*#)[^\n]*\n[ \t]*#[ \t]*\r?\n(?![ \t]*#)/.test('' + new (T('java.lang.String'))(F.readAllBytes(f), 'UTF-8'))) odd.push('' + f.getFileName());
       }
       return 'files ' + (n > 0) + ' with an empty comment ' + odd.length + ' of ' + n + ' ' + odd.slice(0, 5);
     },
