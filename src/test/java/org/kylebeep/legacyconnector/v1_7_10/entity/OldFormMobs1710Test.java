@@ -340,8 +340,19 @@ class OldFormMobs1710Test {
         var enderman = assertInstanceOf(net.minecraft.world.entity.monster.EnderMan.class, copied("{id:\"minecraft:enderman\",carriedBlockState:{Name:\"minecraft:grass_block\"}}"));
         assertTrue(enderman.getCarriedBlock() != null && enderman.getCarriedBlock().is(net.minecraft.world.level.block.Blocks.GRASS_BLOCK));
         var villager = assertInstanceOf(net.minecraft.world.entity.npc.Villager.class,
-                copied("{id:\"minecraft:villager\",VillagerData:{profession:\"minecraft:librarian\",level:2,type:\"minecraft:plains\"}}"));
-        assertEquals(net.minecraft.world.entity.npc.VillagerProfession.LIBRARIAN, villager.getVillagerData().getProfession());
+                copied("{id:\"minecraft:villager\",VillagerData:{profession:\"minecraft:cleric\",level:1,type:\"minecraft:plains\"}}"));
+        assertEquals(net.minecraft.world.entity.npc.VillagerProfession.CLERIC, villager.getVillagerData().getProfession());
+    }
+
+    @Test
+    void oneWithoutANameIsNotReportedAsBroken() {
+        var tag = new net.minecraft.nbt.CompoundTag();
+        tag.putString("CustomName", "");
+        tag.putBoolean("CustomNameVisible", false);
+        var present = org.kylebeep.legacyconnector.core.SavedName.present(tag, world.mcc$fullLevel().registryAccess());
+        assertFalse(present.contains("CustomName"));
+        assertTrue(present.contains("CustomNameVisible"));
+        assertTrue(tag.contains("CustomName"), "the mod's own tag stays");
     }
 
     /** The old keys are beside today's for mods to read, and the game's own mob is made from today's. */
