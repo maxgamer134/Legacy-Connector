@@ -57,6 +57,32 @@ public final class ClientArrays {
 
     private ClientArrays() {}
 
+    /** What a vertex array object holds: every pointer with its switch, and the index buffer (not the bound GL_ARRAY_BUFFER). */
+    private record VertexArray(Pointer[] pointers, int elements) {}
+
+    /** The vertex array objects that are not bound now; 0 is the one the context starts with. */
+    private static final java.util.Map<Integer, VertexArray> VERTEX_ARRAYS = new java.util.HashMap<>();
+    private static int vertexArray;
+
+    /** {@code glBindVertexArray}: the pointers set up so far stay with the object bound until now, and the other one's are in force. */
+    public static synchronized void bindVertexArray(int id) {
+        if (id == vertexArray) return;
+        Pointer[] kept = new Pointer[ALL.length];
+        for (int i = 0; i < ALL.length; i++) (kept[i] = new Pointer()).set(ALL[i]);
+        VERTEX_ARRAYS.put(vertexArray, new VertexArray(kept, boundElements));
+        vertexArray = id;
+        VertexArray to = VERTEX_ARRAYS.remove(id);
+        for (int i = 0; i < ALL.length; i++) ALL[i].set(to == null ? new Pointer() : to.pointers[i]);
+        boundElements = to == null || to.elements != 0 && !BUFFERS.containsKey(to.elements) ? 0 : to.elements;
+    }
+
+    /** {@code glDeleteVertexArrays}: the bound one goes back to 0 first. */
+    public static synchronized void deleteVertexArray(int id) {
+        if (id == 0) return;
+        if (id == vertexArray) bindVertexArray(0);
+        VERTEX_ARRAYS.remove(id);
+    }
+
     /** The id bound to {@code target} now (0 when none). */
     public static int boundId(int target) {
         return bound(target);
