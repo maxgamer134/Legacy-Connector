@@ -849,7 +849,7 @@ public class Item extends IForgeRegistryEntry.Impl<Item> {
         var level = worldIn == null ? null : worldIn.mcc$liveLevel(); // a chunk being generated has no level to look into
         if (player == null || level == null) return null;
         var eye = player.getEyePosition();
-        var end = eye.add(player.getViewVector(1.0F).scale(org.kylebeep.legacyconnector.core.host.BlockReach.of(player)));
+        var end = eye.add(player.getLookAngle().scale(org.kylebeep.legacyconnector.core.host.BlockReach.of(player)));
         Object[] hooked = org.kylebeep.legacyconnector.v1_12_2.bridge.CoremodSitesGame1122b.legacyItemRayTrace(worldIn, legacyconnector.v1_12_2.net.minecraft.util.math.Vec3d.mcc$of(eye),
                 legacyconnector.v1_12_2.net.minecraft.util.math.Vec3d.mcc$of(end), useLiquids); // coremod hook site (no-op unless listed)
         if (hooked != null) return hooked[0] instanceof legacyconnector.v1_12_2.net.minecraft.util.math.RayTraceResult r ? r : null;

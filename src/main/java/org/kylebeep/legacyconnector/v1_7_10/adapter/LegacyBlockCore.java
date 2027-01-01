@@ -2069,7 +2069,7 @@ public final class LegacyBlockCore {
      */
     private VoxelShape targetedPart(net.minecraft.world.level.Level level, BlockPos pos, net.minecraft.world.entity.player.Player player, boolean drawn) {
         var eye = player.getEyePosition();
-        var look = player.getViewVector(1.0F);
+        var look = level.isClientSide ? player.getViewVector(1.0F) : player.getLookAngle(); // the server's items look where the body does
         double reach = player.blockInteractionRange() + 1.0;
         var end = eye.add(look.scale(reach));
         // in the block's own frame: a block on a ship is stored in the ship's plot, the player looks at it from the world (see WorldPositions)

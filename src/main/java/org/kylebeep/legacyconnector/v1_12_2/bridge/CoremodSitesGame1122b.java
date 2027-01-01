@@ -287,7 +287,7 @@ public final class CoremodSitesGame1122b {
 
     /** The trace's end: the eyes plus the look at the player's reach (as the game's own trace). */
     private static Vec3 traceEnd(Player player, Vec3 eye) {
-        return eye.add(player.getViewVector(1.0F).scale(player.blockInteractionRange()));
+        return eye.add(player.getLookAngle().scale(player.blockInteractionRange()));
     }
 
     /** {@link #ITEM_RAY_TRACE} in Item.getPlayerPOVHitResult: the hook's hit, or null for the game's own trace. */

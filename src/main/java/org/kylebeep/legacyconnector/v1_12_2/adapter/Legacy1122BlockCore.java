@@ -1504,7 +1504,7 @@ public final class Legacy1122BlockCore {
         var box = shape.bounds().move(pos);
         if (!org.kylebeep.legacyconnector.core.WholeBox.leaves(box, pos)) return shape;
         var eye = player.getEyePosition();
-        var end = eye.add(player.getViewVector(1.0F).scale(player.blockInteractionRange() + 1.0));
+        var end = eye.add((level.isClientSide ? player.getViewVector(1.0F) : player.getLookAngle()).scale(player.blockInteractionRange() + 1.0));
         return org.kylebeep.legacyconnector.core.WholeBox.target(box, pos, org.kylebeep.legacyconnector.core.WorldPositions.toFrame(level, pos, eye),
                 org.kylebeep.legacyconnector.core.WorldPositions.toFrame(level, pos, end), met -> {
                     var other = level.getBlockState(met);
