@@ -16,7 +16,13 @@ public interface LegacyBlockAdapter extends LegacyBlockHostBase, net.minecraft.w
         org.kylebeep.legacyconnector.core.HostedBeds.Host, org.kylebeep.legacyconnector.core.BeyondCell, org.kylebeep.legacyconnector.core.SolidFaces,
         org.kylebeep.legacyconnector.core.CodeNames.Named, org.kylebeep.legacyconnector.core.RayPassed,
         org.kylebeep.legacyconnector.core.FluidProof, org.kylebeep.legacyconnector.core.DrawnWhole, org.kylebeep.legacyconnector.core.PlacedOpacity,
-        org.kylebeep.legacyconnector.core.SilkExperience {
+        org.kylebeep.legacyconnector.core.SilkExperience, org.kylebeep.legacyconnector.core.OwnToolRule {
+    @Override
+    default boolean mcc$rightTool(BlockState state, net.minecraft.world.item.ItemStack tool) {
+        LegacyBlockCore core = mcc$core();
+        return core != null && core.rightTool(state, tool);
+    }
+
     @Override
     default Integer mcc$refusedSilkExperience(net.minecraft.server.level.ServerLevel level, net.minecraft.world.entity.player.Player player, BlockPos pos, BlockState state,
             net.minecraft.world.level.block.entity.BlockEntity tile, net.minecraft.world.item.ItemStack tool) {

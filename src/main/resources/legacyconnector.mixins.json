@@ -175,7 +175,7 @@
     "RecipeManagerEmulationMixin", "RecipeManagerNoRecipe1201Mixin",
     "LootModifierListMissingEntryMixin",
     "LootModifierLocationsLegacy1182Mixin",
-    "ExplosionHarvestMixin", "ItemStackStateSpeed1165Mixin", "LootModifierOldOreDropsMixin",
+    "ExplosionHarvestMixin", "ItemStackStateSpeed1165Mixin", "ItemStackOwnToolRuleMixin", "LootModifierOldOreDropsMixin",
     "LootParamsLegacyCreateHooks1192Mixin",
     "LegacyRecipeIdBindMixin",
     "ModLoadedConditionLegacyMixin",

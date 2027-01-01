@@ -229,6 +229,8 @@ public final class LegacyBlockCore {
         final boolean explosionDrops;
         /** The mod's class or the vanilla one it is built on has Forge's {@code getExpDrop(world, meta, fortune)}. */
         final boolean expDrop;
+        /** The mod overrides Forge's {@code isToolEffective(type, meta)}. */
+        final boolean ownToolRule;
         /** The mod overrides Forge's {@code rotateBlock(world, x, y, z, axis)} (what wrenches call). */
         final boolean customRotate;
         /** The mod overrides {@code fillWithRain(world, x, y, z)} (cauldron-like blocks). */
@@ -323,6 +325,7 @@ public final class LegacyBlockCore {
             this.explosionDrops = declaresBelowBlock(legacy, "canDropFromExplosion", X); // the TNT's no counts too: a mod's TNT lights instead of dropping
             // an ore or a spawner built on the vanilla ones inherits their experience
             this.expDrop = declaresBelowBlock(legacy, "getExpDrop", legacyconnector.v1_7_10.net.minecraft.world.IBlockAccess.class, int.class, int.class);
+            this.ownToolRule = overrides(legacy, "isToolEffective", String.class, int.class);
             this.customRotate = overrides(legacy, "rotateBlock", World.class, int.class, int.class, int.class,
                     legacyconnector.v1_7_10.net.minecraftforge.common.util.ForgeDirection.class);
             this.rainFill = overrides(legacy, "fillWithRain", World.class, int.class, int.class, int.class);
@@ -1693,6 +1696,17 @@ public final class LegacyBlockCore {
             LegacyCall.failed("onFallenUpon", legacy, e, null);
         }
         host.mcc$super$fallOn(level, state, pos, entity, distance);
+    }
+
+    /** See {@link org.kylebeep.legacyconnector.core.OwnToolRule}. */
+    boolean rightTool(BlockState state, net.minecraft.world.item.ItemStack tool) {
+        if (!bound.ownToolRule) return false;
+        try {
+            return legacyconnector.v1_7_10.net.minecraftforge.common.ForgeHooks.isToolEffective(ItemStack.mcc$wrap(tool), legacy, meta(state));
+        } catch (RuntimeException | LinkageError e) {
+            LegacyCall.failed("isToolEffective", legacy, e, null);
+            return false;
+        }
     }
 
     @HostOverride

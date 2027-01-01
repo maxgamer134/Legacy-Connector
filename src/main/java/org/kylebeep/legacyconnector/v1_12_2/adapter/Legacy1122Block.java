@@ -24,8 +24,14 @@ import net.minecraft.world.level.block.state.properties.IntegerProperty;
 public interface Legacy1122Block extends Legacy1122BlockHostBase, net.minecraft.world.level.block.BonemealableBlock,
         org.kylebeep.legacyconnector.core.HostedBeds.Host, org.kylebeep.legacyconnector.core.BeyondCell, org.kylebeep.legacyconnector.core.PlacedOpacity, org.kylebeep.legacyconnector.core.SolidFaces,
         org.kylebeep.legacyconnector.core.RayPassed, org.kylebeep.legacyconnector.core.FluidProof, org.kylebeep.legacyconnector.core.SilkExperience,
-        net.minecraft.world.level.block.Fallable {
+        org.kylebeep.legacyconnector.core.OwnToolRule, net.minecraft.world.level.block.Fallable {
     IntegerProperty META = Legacy1122BlockCore.META;
+
+    @Override
+    default boolean mcc$rightTool(BlockState state, net.minecraft.world.item.ItemStack tool) {
+        Legacy1122BlockCore core = mcc$core();
+        return core != null && core.rightTool(state, tool);
+    }
 
     @Override
     default Integer mcc$refusedSilkExperience(net.minecraft.server.level.ServerLevel level, net.minecraft.world.entity.player.Player player, net.minecraft.core.BlockPos pos,
