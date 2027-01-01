@@ -1,8 +1,13 @@
 # The last soul vial (Ender IO 1.7.10) in the hand, used on a cow as a player's click does it. The mod uses the vial up, gives the full one and puts the
 # used-up one back into the hand; the full one went into that same slot and was gone, with the cow. Full elsewhere, the vial drops; in creative nothing is used up.
 # judge: soul-vial-caught: a filled vial in the second slot, no cow. soul-vial-released: the cow "Bess" stands there again.
+# Then what other mods give for the last one in the hand, by the player's own clicks (Actually Additions: the food counts itself down in the game's own part and
+# gives the bottle or the bowl after; BuildCraft: the bucket): a drink, a soup, the drink with no other slot free, an oil bucket poured out and filled again.
+# judge: last-drink, last-soup: an empty hand, the bottle and the bowl in the second slot. last-bucket: oil in the hole, an empty bucket in the hand.
 mods: 1.7.10 EnderCore-1.7.10-0.2.0.39
 mods: 1.7.10 EnderIO-1.7.10-2.3.0.429
+mods: 1.7.10 ActuallyAdditions-1.7.10-r21
+mods: 1.7.10 buildcraft-7.1.23
 world: minecraft:flat
 failures: all
 cmd /gamemode survival @s
@@ -37,4 +42,43 @@ shot soul-vial-released
 js lcR4=lcClick('FULL CLICK',true)
 expect ^FULL cows 0 has \[(0 full x1)?\] ground \[(full x1)?\]$ :: lcSee('FULL')
 expect ^ONE full$ :: lcS(function(l,p){var n=0;for(var i=0;i<36;i++)if(lcKind(p.getInventory().getItem(i))=='full x1')n++;lcAll(l,lcDrop).forEach(function(e){if(lcKind(e.getItem())=='full x1')n++;});return n==1?'ONE full':'vials '+n;})
+# what other mods give for the last one: a clean floor with a hole, a hungry player
+cmd /kill @e[type=!player]
+cmd /fill -2 119 -6 10 119 8 minecraft:stone
+cmd /setblock 1 120 2 minecraft:air
+js lcFood=function(k){var F=Java.type('de.ellpeck.actuallyadditions.mod.items.metalists.TheFoods'),I=Java.type('de.ellpeck.actuallyadditions.mod.items.InitItems').itemFoods,a=F.values();for(var i=0;i<a.length;i++)if(a[i].name()==k)return new lcSt(I,1,i).mcc$modern();return null;};lcName=function(s){return s.isEmpty()?'-':String(Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.getKey(s.getItem()))+' x'+s.getCount();};lcGive=function(st,full){return lcS(function(l,p){var v=p.getInventory();lcAll(l,lcDrop).forEach(function(e){e.discard();});v.clearContent();v.selected=0;if(full)for(var i=1;i<36;i++)v.setItem(i,new (Java.type('net.minecraft.world.item.ItemStack'))(Java.type('net.minecraft.world.item.Items').STONE,64));v.setItem(0,st());p.getFoodData().setFoodLevel(4);p.getFoodData().setSaturation(0);return 'GAVE '+lcName(v.getItem(0));});};lcWhat=function(k){return lcS(function(l,p){var r=[],v=p.getInventory();for(var i=0;i<36;i++){var n=lcName(v.getItem(i));if(n!='-'&&n!='minecraft:stone x64')r.push(i+' '+n);}var d=[];lcAll(l,lcDrop).forEach(function(e){d.push(lcName(e.getItem()));});return k+' has ['+r.join(', ')+'] ground ['+d.join(', ')+'] food '+(p.getFoodData().getFoodLevel()>4?'eaten':'not eaten');});};'ready'
+slot 0
+look 180 -60
+expect ^GAVE actuallyadditions: :: lcGive(function(){return lcFood('CARROT_JUICE');},false)
+wait 10
+holduse 45
+wait 60
+expect ^DRINK has \[1 minecraft:glass_bottle x1\] ground \[\] food eaten$ :: lcWhat('DRINK')
+shot last-drink
+expect ^GAVE actuallyadditions: :: lcGive(function(){return lcFood('PUMPKIN_STEW');},false)
+wait 10
+holduse 45
+wait 60
+expect ^SOUP has \[1 minecraft:bowl x1\] ground \[\] food eaten$ :: lcWhat('SOUP')
+shot last-soup
+# no other slot free: the bottle drops beside the player, who picks it up into the hand, free by then
+expect ^GAVE actuallyadditions: :: lcGive(function(){return lcFood('CARROT_JUICE');},true)
+wait 10
+holduse 45
+wait 60
+expect ^FULLDRINK has \[(0 minecraft:glass_bottle x1)?\] ground \[(minecraft:glass_bottle x1)?\] food eaten$ :: lcWhat('FULLDRINK')
+expect ^ONE bottle$ :: lcS(function(l,p){var n=0,G=Java.type('net.minecraft.world.item.Items').GLASS_BOTTLE;for(var i=0;i<36;i++)if(p.getInventory().getItem(i).is(G))n++;lcAll(l,lcDrop).forEach(function(e){if(e.getItem().is(G))n++;});return n==1?'ONE bottle':'bottles '+n;})
+# the mod's bucket, poured into the hole and filled again, with no other slot free
+expect ^GAVE buildcraft :: lcGive(function(){return new lcSt(Java.type('buildcraft.BuildCraftEnergy').bucketOil,1,0).mcc$modern();},true)
+look 180 50
+wait 10
+js mc.gameMode.useItem(mc.player,lcHand); 'clicked'
+wait 20
+expect ^POURED has \[0 minecraft:bucket x1\] ground \[\] :: lcWhat('POURED')
+expect ^HOLE .*oil :: lcS(function(l,p){return 'HOLE '+l.getBlockState(new (Java.type('net.minecraft.core.BlockPos'))(1,120,2));})
+shot last-bucket
+js mc.gameMode.useItem(mc.player,lcHand); 'clicked'
+wait 20
+expect ^FILLED has \[0 buildcraft[a-z]*:[a-zA-Z_]* x1\] ground \[\] :: lcWhat('FILLED')
+expect ^HOLE .*air :: lcS(function(l,p){return 'HOLE '+l.getBlockState(new (Java.type('net.minecraft.core.BlockPos'))(1,120,2));})
 logabsent NoSuchMethodError
