@@ -6,6 +6,7 @@ failures: all
 mods: 1.4.7 RedPowerCore-2.0pr6
 mods: 1.4.7 RedPowerMechanical-2.0pr6
 mods: . jei-1.21.1-neoforge-19.76
+mods: . mezz_config-1.21.1-neoforge
 cmd /gamemode creative @s
 cmd /gamerule doMobSpawning false
 cmd /gamerule doDaylightCycle false
