@@ -23,9 +23,9 @@ wait 5
 expect ^CHAT Old blade$ :: (function(){var y=mc.getWindow().getGuiScaledHeight()-44-9*2;var st=mc.gui.getChat().getClickedComponentStyleAt(20,y);if(st==null||st.getHoverEvent()==null)return 'nothing';return 'CHAT '+st.getHoverEvent().getValue(Java.type('net.minecraft.network.chat.HoverEvent').Action.SHOW_ITEM).getItemStack().getHoverName().getString();})()
 js (function(){var w=mc.getWindow();var M=Java.type('net.minecraft.client.MouseHandler');var L=Java.type('java.lang.Long').TYPE;var F=Java.type('java.lang.Double').TYPE;var m=M.class.getDeclaredMethod('onMove',L,F,F);m.setAccessible(true);m.invoke(mc.mouseHandler,w.getWindow(),20*w.getGuiScale(),(w.getGuiScaledHeight()-44-9*2)*w.getGuiScale());return 'moved';})()
 wait 5
-shot oldhover-contents
+shot oldhover-contents chat
 expect ^CHAT Old blade$ :: (function(){var y=mc.getWindow().getGuiScaledHeight()-44-9*1;var st=mc.gui.getChat().getClickedComponentStyleAt(20,y);if(st==null||st.getHoverEvent()==null)return 'nothing';return 'CHAT '+st.getHoverEvent().getValue(Java.type('net.minecraft.network.chat.HoverEvent').Action.SHOW_ITEM).getItemStack().getHoverName().getString();})()
 js (function(){var w=mc.getWindow();var M=Java.type('net.minecraft.client.MouseHandler');var L=Java.type('java.lang.Long').TYPE;var F=Java.type('java.lang.Double').TYPE;var m=M.class.getDeclaredMethod('onMove',L,F,F);m.setAccessible(true);m.invoke(mc.mouseHandler,w.getWindow(),20*w.getGuiScale(),(w.getGuiScaledHeight()-44-9*1)*w.getGuiScale());return 'moved';})()
 wait 5
-shot oldhover-value
+shot oldhover-value chat
 js mc.setScreen(null)
