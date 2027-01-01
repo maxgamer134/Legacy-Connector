@@ -1,0 +1,194 @@
+# KyleBeep/Legacy-Connector#848, Magic Crusade (1.7.10): its dungeon dimensions were empty. Their generator makes nothing at all: the mod carries each dungeon as finished region files of
+# 1.7.10 and unpacks them into the old folder of the dimension (DIM42 to DIM44) when a player joins. The numbers come from those files: their blocks, and a place where the mod's own portal stands.
+# Each is entered through the mod's portal as a player does, in a group, and with a command. The third dungeon is entered once before its files are there, as in a world from before the repair: the mod puts five chests into five
+# chunks of the empty land. After the restart the whole dungeon stands there. What is dug away in a dungeon stays away: one chunk of the first is cleared and is still empty a restart later.
+# judge: -arrival and -above: a built dungeon around the player, no empty sky; the same after the restart.
+failures: all
+mods: 1.7.10 magiccrusade-1.0
+world: minecraft:flat
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /gamerule sendCommandFeedback false
+cmd /difficulty peaceful
+cmd /time set 6000
+cmd /team add group
+cmd /team join group @s
+js dgT=Java.type;dgR=dgT('net.minecraft.core.registries.BuiltInRegistries');dgP=dgT('net.minecraft.core.BlockPos');dgF=dgT('java.nio.file.Files');dgRoot=server.getWorldPath(dgT('net.minecraft.world.level.storage.LevelResource').ROOT).toAbsolutePath().normalize();dgOn=function(f){var r='not run';server.executeBlocking(function(){try{r=String(f(server.getPlayerList().getPlayers().get(0)));}catch(e){r='error '+e+' '+(e.stack||'');}});log.info('DUNGEON '+r);return r;};'world '+dgRoot.getFileName()+' beside '+dgT('java.lang.System').getProperty('user.dir').equals(String(mc.gameDirectory.toPath().toAbsolutePath().normalize()))
+js dgFiles=function(){var o=[];[42,43,44].forEach(function(n){var d=dgRoot.resolve('DIM'+n),k=0;if(dgF.isDirectory(d.resolve('region')))dgF.list(d.resolve('region')).forEach(function(p){k++;});o.push(n+(dgF.isDirectory(d)?'':' no folder')+' '+k);});var r='FILES '+o.join(', ');log.info('DUNGEON '+r);return r;}; 'ready'
+js dgPortal=function(k){return dgOn(function(p){var l=[];for(var b of dgR.BLOCK.keySet())if(String(b).indexOf('portal_dungeon')>=0)l.push(b);l.sort(function(a,b){return String(a)<String(b)?-1:1;});var w=server.overworld(),at=new dgP(3+3*k,-60,5);w.setBlock(at,dgR.BLOCK.get(l[k]).defaultBlockState(),2);w.setBlock(at.above(),dgR.BLOCK.get(l[k]).defaultBlockState(),2);p.teleportTo(w,at.getX()+0.5,-60,at.getZ()+0.5,0,10);return 'PORTAL '+l[k]+' of '+l.length;});}; 'ready'
+js dgMap=function(n,total,b,por){return dgOn(function(p){var w=p.serverLevel(),sum=0,full=0,q=new (dgT('net.minecraft.core.BlockPos$MutableBlockPos'))();for(var x=b[0];x<=b[1];x++)for(var z=b[2];z<=b[3];z++){var c=w.getChunk(x,z),k=0;for(var s of c.getSections()){if(s.hasOnlyAir())continue;for(var i=0;i<4096;i++)if(!s.getBlockState(i&15,i>>8,i>>4&15).isAir())k++;}sum+=k;if(k>0)full++;}var at=String(dgR.BLOCK.getKey(w.getBlockState(new dgP(por[0],por[1],por[2])).getBlock()));var ok=Math.abs(sum-total)<=total/100&&at.indexOf('magiccrusade:portal_dungeon')==0;return 'MAP '+n+(ok?' ok ':' WRONG ')+sum+' blocks of '+total+' in '+full+' chunks, own portal '+at+', player at '+p.getX().toFixed(1)+' '+p.getY().toFixed(1)+' '+p.getZ().toFixed(1);});}; 'ready'
+js dgCount=function(w,x,z,clear){var c=w.getChunk(x,z),k=0,q=dgT('net.minecraft.core.BlockPos');for(var y=0;y<256;y++)for(var i=0;i<256;i++){var at=new q(x*16+(i&15),y,z*16+(i>>4));if(c.getBlockState(at).isAir())continue;k++;if(clear)w.setBlock(at,dgT('net.minecraft.world.level.block.Blocks').AIR.defaultBlockState(),18);}return k;};dgDig=function(){return dgOn(function(p){var w=p.serverLevel();for(var x=-6;x<=5;x++)for(var z=-4;z<=2;z++){var n=dgCount(w,x,z,false);if(n<1||n>600)continue;dgCount(w,x,z,true);dgF.writeString(dgRoot.resolve('dug.txt'),x+' '+z);return 'DUG '+n+' blocks in '+x+' '+z;}return 'nothing small';});};dgLeft=function(){return dgOn(function(p){var a=String(dgF.readString(dgRoot.resolve('dug.txt'))).split(' ');return 'LEFT '+dgCount(p.serverLevel(),Number(a[0]),Number(a[1]),false)+' blocks in '+a.join(' ');});}; 'ready'
+js dgSlots=function(w,at){var b=w.getBlockEntity(at),n=0;if(b==null)return 'no chest data';for(var i=0;i<b.getContainerSize();i++)if(!b.getItem(i).isEmpty())n++;return n+' stacks';};dgTake=function(){return dgOn(function(p){var w=p.serverLevel(),a=new dgP(54,111,296),b=new dgP(54,111,265);w.getBlockEntity(a).clearContent();w.getBlockEntity(a).setChanged();w.getBlockEntity(b).clearContent();w.removeBlock(b,false);return 'CHESTS '+(dgSlots(w,a)=='0 stacks'?'emptied':'FULL')+', '+(w.getBlockState(b).isAir()?'broken':'THERE');});};dgChests=function(){return dgOn(function(p){var w=p.serverLevel(),a=new dgP(54,111,296),b=new dgP(54,111,265),n=function(q){return w.getBlockState(q).getBlock().getName().getString()+' with '+dgSlots(w,q);};return 'CHESTS '+n(a)+', '+n(b);});}; 'ready'
+js dgFly=function(){return dgOn(function(p){p.getAbilities().flying=true;p.onUpdateAbilities();return 'flies';});}; 'ready'
+js dgUp=function(){dgOn(function(p){p.getAbilities().flying=true;p.onUpdateAbilities();p.teleportTo(p.serverLevel(),p.getX()-14,p.getY()+28,p.getZ()-14,-45,50);return 'up';});}; 'ready'
+expect within 60 ^FILES 42 7, 43 5, 44 5$ :: dgFiles()
+js dgF.move(dgRoot.resolve('DIM44/region'),dgRoot.resolve('DIM44/later')); 'the third is not there yet'
+cmd /execute in magiccrusade:dungeon run tp @s 0.5 100 0.5
+expect within 20 ^IN magiccrusade:dungeon :: 'IN '+mc.level.dimension().location()
+js dgFly(); 'flies'
+cmd /execute in magiccrusade:dungeon run tp @s -78.5 98 -9.5 -45 50
+wait 80
+expect ^MAP orc ok :: dgMap('orc',93816,[-6,5,-4,2],[-69,82,0])
+close
+wait 2
+shot new-orc-by-command
+cmd /execute in minecraft:overworld run tp @s 0.5 -60 0.5 0 20
+wait 60
+expect ^PORTAL magiccrusade: :: dgPortal(2)
+expect within 20 ^IN magiccrusade:dungeon :: 'IN '+mc.level.dimension().location()
+wait 60
+expect ^MAP orc ok :: dgMap('orc',93816,[-6,5,-4,2],[-69,82,0])
+wait 60
+close
+wait 2
+shot new-orc-arrival
+js dgUp(); 'up'
+wait 60
+close
+wait 2
+shot new-orc-above
+cmd /execute in minecraft:overworld run tp @s 0.5 -60 0.5 0 20
+wait 60
+expect ^PORTAL magiccrusade: :: dgPortal(0)
+expect within 20 ^IN magiccrusade:dungeon_43 :: 'IN '+mc.level.dimension().location()
+wait 60
+expect ^MAP graveyard ok :: dgMap('graveyard',27428,[1,7,14,18],[70,82,231])
+wait 60
+close
+wait 2
+shot new-graveyard-arrival
+js dgUp(); 'up'
+wait 60
+close
+wait 2
+shot new-graveyard-above
+cmd /execute in magiccrusade:dungeon_43 run tp @s 0.5 100 0.5
+expect within 20 ^IN magiccrusade:dungeon_43 :: 'IN '+mc.level.dimension().location()
+js dgFly(); 'flies'
+cmd /execute in magiccrusade:dungeon_43 run tp @s 61.5 98 222.5 -45 50
+wait 80
+expect ^MAP graveyard ok :: dgMap('graveyard',27428,[1,7,14,18],[70,82,231])
+close
+wait 2
+shot new-graveyard-by-command
+cmd /execute in minecraft:overworld run tp @s 0.5 -60 0.5 0 20
+wait 60
+expect ^PORTAL magiccrusade: :: dgPortal(1)
+expect within 20 ^IN magiccrusade:dungeon_44 :: 'IN '+mc.level.dimension().location()
+wait 100
+# the mod fills its chests in the empty land
+expect ^MAP fortress WRONG 5 blocks of 29456 in 5 chunks :: dgMap('fortress',29456,[2,11,12,21],[110,75,203])
+expect ^CHESTS emptied, broken :: dgTake()
+cmd /execute in minecraft:overworld run tp @s 0.5 -60 0.5 0 20
+wait 60
+js dgF.move(dgRoot.resolve('DIM44/later'),dgRoot.resolve('DIM44/region')); 'now it is'
+restart
+js dgT=Java.type;dgR=dgT('net.minecraft.core.registries.BuiltInRegistries');dgP=dgT('net.minecraft.core.BlockPos');dgF=dgT('java.nio.file.Files');dgRoot=server.getWorldPath(dgT('net.minecraft.world.level.storage.LevelResource').ROOT).toAbsolutePath().normalize();dgOn=function(f){var r='not run';server.executeBlocking(function(){try{r=String(f(server.getPlayerList().getPlayers().get(0)));}catch(e){r='error '+e+' '+(e.stack||'');}});log.info('DUNGEON '+r);return r;};'world '+dgRoot.getFileName()+' beside '+dgT('java.lang.System').getProperty('user.dir').equals(String(mc.gameDirectory.toPath().toAbsolutePath().normalize()))
+js dgFiles=function(){var o=[];[42,43,44].forEach(function(n){var d=dgRoot.resolve('DIM'+n),k=0;if(dgF.isDirectory(d.resolve('region')))dgF.list(d.resolve('region')).forEach(function(p){k++;});o.push(n+(dgF.isDirectory(d)?'':' no folder')+' '+k);});var r='FILES '+o.join(', ');log.info('DUNGEON '+r);return r;}; 'ready'
+js dgPortal=function(k){return dgOn(function(p){var l=[];for(var b of dgR.BLOCK.keySet())if(String(b).indexOf('portal_dungeon')>=0)l.push(b);l.sort(function(a,b){return String(a)<String(b)?-1:1;});var w=server.overworld(),at=new dgP(3+3*k,-60,5);w.setBlock(at,dgR.BLOCK.get(l[k]).defaultBlockState(),2);w.setBlock(at.above(),dgR.BLOCK.get(l[k]).defaultBlockState(),2);p.teleportTo(w,at.getX()+0.5,-60,at.getZ()+0.5,0,10);return 'PORTAL '+l[k]+' of '+l.length;});}; 'ready'
+js dgMap=function(n,total,b,por){return dgOn(function(p){var w=p.serverLevel(),sum=0,full=0,q=new (dgT('net.minecraft.core.BlockPos$MutableBlockPos'))();for(var x=b[0];x<=b[1];x++)for(var z=b[2];z<=b[3];z++){var c=w.getChunk(x,z),k=0;for(var s of c.getSections()){if(s.hasOnlyAir())continue;for(var i=0;i<4096;i++)if(!s.getBlockState(i&15,i>>8,i>>4&15).isAir())k++;}sum+=k;if(k>0)full++;}var at=String(dgR.BLOCK.getKey(w.getBlockState(new dgP(por[0],por[1],por[2])).getBlock()));var ok=Math.abs(sum-total)<=total/100&&at.indexOf('magiccrusade:portal_dungeon')==0;return 'MAP '+n+(ok?' ok ':' WRONG ')+sum+' blocks of '+total+' in '+full+' chunks, own portal '+at+', player at '+p.getX().toFixed(1)+' '+p.getY().toFixed(1)+' '+p.getZ().toFixed(1);});}; 'ready'
+js dgCount=function(w,x,z,clear){var c=w.getChunk(x,z),k=0,q=dgT('net.minecraft.core.BlockPos');for(var y=0;y<256;y++)for(var i=0;i<256;i++){var at=new q(x*16+(i&15),y,z*16+(i>>4));if(c.getBlockState(at).isAir())continue;k++;if(clear)w.setBlock(at,dgT('net.minecraft.world.level.block.Blocks').AIR.defaultBlockState(),18);}return k;};dgDig=function(){return dgOn(function(p){var w=p.serverLevel();for(var x=-6;x<=5;x++)for(var z=-4;z<=2;z++){var n=dgCount(w,x,z,false);if(n<1||n>600)continue;dgCount(w,x,z,true);dgF.writeString(dgRoot.resolve('dug.txt'),x+' '+z);return 'DUG '+n+' blocks in '+x+' '+z;}return 'nothing small';});};dgLeft=function(){return dgOn(function(p){var a=String(dgF.readString(dgRoot.resolve('dug.txt'))).split(' ');return 'LEFT '+dgCount(p.serverLevel(),Number(a[0]),Number(a[1]),false)+' blocks in '+a.join(' ');});}; 'ready'
+js dgSlots=function(w,at){var b=w.getBlockEntity(at),n=0;if(b==null)return 'no chest data';for(var i=0;i<b.getContainerSize();i++)if(!b.getItem(i).isEmpty())n++;return n+' stacks';};dgTake=function(){return dgOn(function(p){var w=p.serverLevel(),a=new dgP(54,111,296),b=new dgP(54,111,265);w.getBlockEntity(a).clearContent();w.getBlockEntity(a).setChanged();w.getBlockEntity(b).clearContent();w.removeBlock(b,false);return 'CHESTS '+(dgSlots(w,a)=='0 stacks'?'emptied':'FULL')+', '+(w.getBlockState(b).isAir()?'broken':'THERE');});};dgChests=function(){return dgOn(function(p){var w=p.serverLevel(),a=new dgP(54,111,296),b=new dgP(54,111,265),n=function(q){return w.getBlockState(q).getBlock().getName().getString()+' with '+dgSlots(w,q);};return 'CHESTS '+n(a)+', '+n(b);});}; 'ready'
+js dgFly=function(){return dgOn(function(p){p.getAbilities().flying=true;p.onUpdateAbilities();return 'flies';});}; 'ready'
+js dgUp=function(){dgOn(function(p){p.getAbilities().flying=true;p.onUpdateAbilities();p.teleportTo(p.serverLevel(),p.getX()-14,p.getY()+28,p.getZ()-14,-45,50);return 'up';});}; 'ready'
+wait 60
+expect ^FILES 42 7, 43 5, 44 5$ :: dgFiles()
+# by command first: the mod itself fills every chest again each time a group enters through the portal
+cmd /execute in magiccrusade:dungeon_44 run tp @s 101.5 91 194.5 -45 50
+wait 80
+expect ^MAP fortress ok :: dgMap('fortress',29456,[2,11,12,21],[110,75,203])
+expect ^CHESTS Chest with 0 stacks, Chest :: dgChests()
+cmd /execute in minecraft:overworld run tp @s 0.5 -60 0.5 0 20
+wait 60
+expect ^PORTAL magiccrusade: :: dgPortal(2)
+expect within 20 ^IN magiccrusade:dungeon :: 'IN '+mc.level.dimension().location()
+wait 60
+expect ^MAP orc ok :: dgMap('orc',93816,[-6,5,-4,2],[-69,82,0])
+wait 60
+close
+wait 2
+shot reopened-orc-arrival
+js dgUp(); 'up'
+wait 60
+close
+wait 2
+shot reopened-orc-above
+cmd /execute in magiccrusade:dungeon run tp @s 0.5 100 0.5
+expect within 20 ^IN magiccrusade:dungeon :: 'IN '+mc.level.dimension().location()
+js dgFly(); 'flies'
+cmd /execute in magiccrusade:dungeon run tp @s -78.5 98 -9.5 -45 50
+wait 80
+expect ^MAP orc ok :: dgMap('orc',93816,[-6,5,-4,2],[-69,82,0])
+close
+wait 2
+shot reopened-orc-by-command
+cmd /execute in minecraft:overworld run tp @s 0.5 -60 0.5 0 20
+wait 60
+expect ^PORTAL magiccrusade: :: dgPortal(0)
+expect within 20 ^IN magiccrusade:dungeon_43 :: 'IN '+mc.level.dimension().location()
+wait 60
+expect ^MAP graveyard ok :: dgMap('graveyard',27428,[1,7,14,18],[70,82,231])
+wait 60
+close
+wait 2
+shot reopened-graveyard-arrival
+js dgUp(); 'up'
+wait 60
+close
+wait 2
+shot reopened-graveyard-above
+cmd /execute in magiccrusade:dungeon_43 run tp @s 0.5 100 0.5
+expect within 20 ^IN magiccrusade:dungeon_43 :: 'IN '+mc.level.dimension().location()
+js dgFly(); 'flies'
+cmd /execute in magiccrusade:dungeon_43 run tp @s 61.5 98 222.5 -45 50
+wait 80
+expect ^MAP graveyard ok :: dgMap('graveyard',27428,[1,7,14,18],[70,82,231])
+close
+wait 2
+shot reopened-graveyard-by-command
+cmd /execute in minecraft:overworld run tp @s 0.5 -60 0.5 0 20
+wait 60
+expect ^PORTAL magiccrusade: :: dgPortal(1)
+expect within 20 ^IN magiccrusade:dungeon_44 :: 'IN '+mc.level.dimension().location()
+wait 60
+expect ^MAP fortress ok :: dgMap('fortress',29456,[2,11,12,21],[110,75,203])
+wait 60
+close
+wait 2
+shot reopened-fortress-arrival
+js dgUp(); 'up'
+wait 60
+close
+wait 2
+shot reopened-fortress-above
+cmd /execute in magiccrusade:dungeon_44 run tp @s 0.5 100 0.5
+expect within 20 ^IN magiccrusade:dungeon_44 :: 'IN '+mc.level.dimension().location()
+js dgFly(); 'flies'
+cmd /execute in magiccrusade:dungeon_44 run tp @s 101.5 91 194.5 -45 50
+wait 80
+expect ^MAP fortress ok :: dgMap('fortress',29456,[2,11,12,21],[110,75,203])
+close
+wait 2
+shot reopened-fortress-by-command
+cmd /execute in magiccrusade:dungeon run tp @s -78.5 98 -9.5 -45 50
+wait 80
+expect ^DUG [1-9][0-9]* blocks :: dgDig()
+cmd /execute in minecraft:overworld run tp @s 0.5 -60 0.5 0 20
+wait 60
+restart
+js dgT=Java.type;dgR=dgT('net.minecraft.core.registries.BuiltInRegistries');dgP=dgT('net.minecraft.core.BlockPos');dgF=dgT('java.nio.file.Files');dgRoot=server.getWorldPath(dgT('net.minecraft.world.level.storage.LevelResource').ROOT).toAbsolutePath().normalize();dgOn=function(f){var r='not run';server.executeBlocking(function(){try{r=String(f(server.getPlayerList().getPlayers().get(0)));}catch(e){r='error '+e+' '+(e.stack||'');}});log.info('DUNGEON '+r);return r;};'world '+dgRoot.getFileName()+' beside '+dgT('java.lang.System').getProperty('user.dir').equals(String(mc.gameDirectory.toPath().toAbsolutePath().normalize()))
+js dgFiles=function(){var o=[];[42,43,44].forEach(function(n){var d=dgRoot.resolve('DIM'+n),k=0;if(dgF.isDirectory(d.resolve('region')))dgF.list(d.resolve('region')).forEach(function(p){k++;});o.push(n+(dgF.isDirectory(d)?'':' no folder')+' '+k);});var r='FILES '+o.join(', ');log.info('DUNGEON '+r);return r;}; 'ready'
+js dgPortal=function(k){return dgOn(function(p){var l=[];for(var b of dgR.BLOCK.keySet())if(String(b).indexOf('portal_dungeon')>=0)l.push(b);l.sort(function(a,b){return String(a)<String(b)?-1:1;});var w=server.overworld(),at=new dgP(3+3*k,-60,5);w.setBlock(at,dgR.BLOCK.get(l[k]).defaultBlockState(),2);w.setBlock(at.above(),dgR.BLOCK.get(l[k]).defaultBlockState(),2);p.teleportTo(w,at.getX()+0.5,-60,at.getZ()+0.5,0,10);return 'PORTAL '+l[k]+' of '+l.length;});}; 'ready'
+js dgMap=function(n,total,b,por){return dgOn(function(p){var w=p.serverLevel(),sum=0,full=0,q=new (dgT('net.minecraft.core.BlockPos$MutableBlockPos'))();for(var x=b[0];x<=b[1];x++)for(var z=b[2];z<=b[3];z++){var c=w.getChunk(x,z),k=0;for(var s of c.getSections()){if(s.hasOnlyAir())continue;for(var i=0;i<4096;i++)if(!s.getBlockState(i&15,i>>8,i>>4&15).isAir())k++;}sum+=k;if(k>0)full++;}var at=String(dgR.BLOCK.getKey(w.getBlockState(new dgP(por[0],por[1],por[2])).getBlock()));var ok=Math.abs(sum-total)<=total/100&&at.indexOf('magiccrusade:portal_dungeon')==0;return 'MAP '+n+(ok?' ok ':' WRONG ')+sum+' blocks of '+total+' in '+full+' chunks, own portal '+at+', player at '+p.getX().toFixed(1)+' '+p.getY().toFixed(1)+' '+p.getZ().toFixed(1);});}; 'ready'
+js dgCount=function(w,x,z,clear){var c=w.getChunk(x,z),k=0,q=dgT('net.minecraft.core.BlockPos');for(var y=0;y<256;y++)for(var i=0;i<256;i++){var at=new q(x*16+(i&15),y,z*16+(i>>4));if(c.getBlockState(at).isAir())continue;k++;if(clear)w.setBlock(at,dgT('net.minecraft.world.level.block.Blocks').AIR.defaultBlockState(),18);}return k;};dgDig=function(){return dgOn(function(p){var w=p.serverLevel();for(var x=-6;x<=5;x++)for(var z=-4;z<=2;z++){var n=dgCount(w,x,z,false);if(n<1||n>600)continue;dgCount(w,x,z,true);dgF.writeString(dgRoot.resolve('dug.txt'),x+' '+z);return 'DUG '+n+' blocks in '+x+' '+z;}return 'nothing small';});};dgLeft=function(){return dgOn(function(p){var a=String(dgF.readString(dgRoot.resolve('dug.txt'))).split(' ');return 'LEFT '+dgCount(p.serverLevel(),Number(a[0]),Number(a[1]),false)+' blocks in '+a.join(' ');});}; 'ready'
+js dgSlots=function(w,at){var b=w.getBlockEntity(at),n=0;if(b==null)return 'no chest data';for(var i=0;i<b.getContainerSize();i++)if(!b.getItem(i).isEmpty())n++;return n+' stacks';};dgTake=function(){return dgOn(function(p){var w=p.serverLevel(),a=new dgP(54,111,296),b=new dgP(54,111,265);w.getBlockEntity(a).clearContent();w.getBlockEntity(a).setChanged();w.getBlockEntity(b).clearContent();w.removeBlock(b,false);return 'CHESTS '+(dgSlots(w,a)=='0 stacks'?'emptied':'FULL')+', '+(w.getBlockState(b).isAir()?'broken':'THERE');});};dgChests=function(){return dgOn(function(p){var w=p.serverLevel(),a=new dgP(54,111,296),b=new dgP(54,111,265),n=function(q){return w.getBlockState(q).getBlock().getName().getString()+' with '+dgSlots(w,q);};return 'CHESTS '+n(a)+', '+n(b);});}; 'ready'
+js dgFly=function(){return dgOn(function(p){p.getAbilities().flying=true;p.onUpdateAbilities();return 'flies';});}; 'ready'
+js dgUp=function(){dgOn(function(p){p.getAbilities().flying=true;p.onUpdateAbilities();p.teleportTo(p.serverLevel(),p.getX()-14,p.getY()+28,p.getZ()-14,-45,50);return 'up';});}; 'ready'
+wait 60
+cmd /execute in magiccrusade:dungeon run tp @s -78.5 98 -9.5 -45 50
+wait 80
+expect ^LEFT 0 blocks :: dgLeft()
+expect ^MAP fortress ok :: dgOn(function(p){p.teleportTo(server.getLevel(dgT('net.minecraft.resources.ResourceKey').create(dgT('net.minecraft.core.registries.Registries').DIMENSION,dgT('net.minecraft.resources.ResourceLocation').parse('magiccrusade:dungeon_44'))),101.5,91,194.5,0,0);return 'there';})&&dgMap('fortress',29456,[2,11,12,21],[110,75,203])
+logabsent cannot be read|cannot be taken over|cannot be converted|FileNotFoundException.*DIM4
