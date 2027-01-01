@@ -1,0 +1,154 @@
+# A suit of an old mod (Fisk's Superheroes, 1.7.10) whose picture is half see-through: the skin has to show through it (#151).
+# With ImmediatelyFast, which collects what is drawn and draws the types not marked as sorted first: the suit came before the skin, and one looked through the head.
+# Measured on the face, seen from the front before a red wall: in the open, behind stained glass, before stained glass and behind water (see-through-suit.js). "off" is how far the
+# half see-through suit, and the one with a second half see-through layer over it, are from what blending over the skin gives (0 to 255); "apart" how far a hole would be.
+# Coloured glass and water take part of the colour away, so a hole is only 18, 16 and 8 from the right colour there (29 in the open). Right is 3 or less, a hole 8 or more,
+# and "apart" has to be 8 or more, so that the two can be told from each other.
+# Last the time of a frame with 100 dressed figures in view, to compare before and after a change; no number is asked for.
+mods: 1.7.10 FiskHeroes-1.7.10-2.4.0
+mods: . ImmediatelyFast-NeoForge-1.6.16
+failures: all
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/see-through-suit.js").normalize().toAbsolutePath())); "loaded"
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/see-through-suit-fisk.js").normalize().toAbsolutePath())); "loaded"
+wait 40
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set 6000
+cmd /weather clear
+cmd /fill -8 148 -8 72 148 16 minecraft:smooth_stone
+cmd /fill -8 149 -4 72 156 -4 minecraft:red_concrete
+cmd /fill 15 149 2 25 153 2 minecraft:lime_stained_glass
+cmd /fill 35 149 -2 45 153 -2 minecraft:lime_stained_glass
+cmd /fill 56 149 1 64 152 3 minecraft:glass
+cmd /fill 57 149 2 63 151 2 minecraft:water
+expect ^source \w+$ :: SEE.source()
+expect ^pack written$ :: PACK.write()
+expect ^reloaded :: PACK.load()
+wait 40
+expect ^camera$ :: SEE.camera()
+cmd /tp @s 0.5 149 0.5 0 0
+expect ^wears none 4$ :: PACK.wear("none")
+wait 40
+cmd /tp @s 0.5 149 0.5 0 0
+wait 20
+expect ^kept open none [0-9]+,[0-9]+,[0-9]+$ :: SEE.keep("open","none")
+cmd /tp @s 20.5 149 0.5 0 0
+wait 20
+expect ^kept glass-front none [0-9]+,[0-9]+,[0-9]+$ :: SEE.keep("glass-front","none")
+cmd /tp @s 40.5 149 0.5 0 0
+wait 20
+expect ^kept glass-behind none [0-9]+,[0-9]+,[0-9]+$ :: SEE.keep("glass-behind","none")
+cmd /tp @s 60.5 149 0.5 0 0
+wait 20
+expect ^kept water none [0-9]+,[0-9]+,[0-9]+$ :: SEE.keep("water","none")
+cmd /tp @s 0.5 149 0.5 0 0
+expect ^wears full 4$ :: PACK.wear("full")
+wait 40
+cmd /tp @s 0.5 149 0.5 0 0
+wait 20
+expect ^kept open full [0-9]+,[0-9]+,[0-9]+$ :: SEE.keep("open","full")
+cmd /tp @s 20.5 149 0.5 0 0
+wait 20
+expect ^kept glass-front full [0-9]+,[0-9]+,[0-9]+$ :: SEE.keep("glass-front","full")
+cmd /tp @s 40.5 149 0.5 0 0
+wait 20
+expect ^kept glass-behind full [0-9]+,[0-9]+,[0-9]+$ :: SEE.keep("glass-behind","full")
+cmd /tp @s 60.5 149 0.5 0 0
+wait 20
+expect ^kept water full [0-9]+,[0-9]+,[0-9]+$ :: SEE.keep("water","full")
+cmd /tp @s 0.5 149 0.5 0 0
+expect ^wears half 4$ :: PACK.wear("half")
+wait 40
+cmd /tp @s 0.5 149 0.5 0 0
+wait 20
+expect ^kept open half [0-9]+,[0-9]+,[0-9]+$ :: SEE.keep("open","half")
+shot see-through1710-collected-open-half
+cmd /tp @s 20.5 149 0.5 0 0
+wait 20
+expect ^kept glass-front half [0-9]+,[0-9]+,[0-9]+$ :: SEE.keep("glass-front","half")
+shot see-through1710-collected-glass-front-half
+cmd /tp @s 40.5 149 0.5 0 0
+wait 20
+expect ^kept glass-behind half [0-9]+,[0-9]+,[0-9]+$ :: SEE.keep("glass-behind","half")
+shot see-through1710-collected-glass-behind-half
+cmd /tp @s 60.5 149 0.5 0 0
+wait 20
+expect ^kept water half [0-9]+,[0-9]+,[0-9]+$ :: SEE.keep("water","half")
+shot see-through1710-collected-water-half
+cmd /tp @s 0.5 149 0.5 0 0
+expect ^wears light 4$ :: PACK.wear("light")
+wait 40
+cmd /tp @s 0.5 149 0.5 0 0
+wait 20
+expect ^kept open light [0-9]+,[0-9]+,[0-9]+$ :: SEE.keep("open","light")
+cmd /tp @s 20.5 149 0.5 0 0
+wait 20
+expect ^kept glass-front light [0-9]+,[0-9]+,[0-9]+$ :: SEE.keep("glass-front","light")
+cmd /tp @s 40.5 149 0.5 0 0
+wait 20
+expect ^kept glass-behind light [0-9]+,[0-9]+,[0-9]+$ :: SEE.keep("glass-behind","light")
+cmd /tp @s 60.5 149 0.5 0 0
+wait 20
+expect ^kept water light [0-9]+,[0-9]+,[0-9]+$ :: SEE.keep("water","light")
+cmd /tp @s 0.5 149 0.5 0 0
+expect ^wears both 4$ :: PACK.wear("both")
+wait 40
+cmd /tp @s 0.5 149 0.5 0 0
+wait 20
+expect ^kept open both [0-9]+,[0-9]+,[0-9]+$ :: SEE.keep("open","both")
+shot see-through1710-collected-open-both
+cmd /tp @s 20.5 149 0.5 0 0
+wait 20
+expect ^kept glass-front both [0-9]+,[0-9]+,[0-9]+$ :: SEE.keep("glass-front","both")
+shot see-through1710-collected-glass-front-both
+cmd /tp @s 40.5 149 0.5 0 0
+wait 20
+expect ^kept glass-behind both [0-9]+,[0-9]+,[0-9]+$ :: SEE.keep("glass-behind","both")
+shot see-through1710-collected-glass-behind-both
+cmd /tp @s 60.5 149 0.5 0 0
+wait 20
+expect ^kept water both [0-9]+,[0-9]+,[0-9]+$ :: SEE.keep("water","both")
+shot see-through1710-collected-water-both
+expect ^open .* apart ([89]|[1-9][0-9]+) off [0-3] [0-3]$ :: SEE.judge("open")
+expect ^glass-front .* apart ([89]|[1-9][0-9]+) off [0-3] [0-3]$ :: SEE.judge("glass-front")
+expect ^glass-behind .* apart ([89]|[1-9][0-9]+) off [0-3] [0-3]$ :: SEE.judge("glass-behind")
+expect ^water .* apart ([89]|[1-9][0-9]+) off [0-3] [0-3]$ :: SEE.judge("water")
+cmd /tp @s 0.5 149 -0.5 0 0
+expect ^figures 100$ :: PACK.crowd(0, 149, 4, 10)
+js mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').FIRST_PERSON); 'first person'
+wait 60
+expect ^timing$ :: SEE.time(300)
+wait 400
+expect ^frames [0-9]+ middle :: SEE.timed()
+shot see-through1710-collected-crowd
+cmd /kill @e[type=minecraft:armor_stand]
+# saved, closed, started again and opened again: the same suit in the same world
+cmd /tp @s 0.5 149 0.5 0 0
+wait 20
+restart
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/see-through-suit.js").normalize().toAbsolutePath())); "loaded"
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/see-through-suit-fisk.js").normalize().toAbsolutePath())); "loaded"
+wait 40
+expect ^worn 4$ :: "worn " + server.getPlayerList().getPlayers().get(0).getInventory().armor.stream().filter(function (s) { return !s.isEmpty(); }).count()
+expect ^source \w+$ :: SEE.source()
+expect ^camera$ :: SEE.camera()
+cmd /tp @s 0.5 149 0.5 0 0
+expect ^wears none 4$ :: PACK.wear("none")
+wait 40
+expect ^kept open none [0-9]+,[0-9]+,[0-9]+$ :: SEE.keep("open","none")
+expect ^wears full 4$ :: PACK.wear("full")
+wait 40
+expect ^kept open full [0-9]+,[0-9]+,[0-9]+$ :: SEE.keep("open","full")
+expect ^wears half 4$ :: PACK.wear("half")
+wait 40
+expect ^kept open half [0-9]+,[0-9]+,[0-9]+$ :: SEE.keep("open","half")
+shot see-through1710-collected-again-half
+expect ^wears light 4$ :: PACK.wear("light")
+wait 40
+expect ^kept open light [0-9]+,[0-9]+,[0-9]+$ :: SEE.keep("open","light")
+expect ^wears both 4$ :: PACK.wear("both")
+wait 40
+expect ^kept open both [0-9]+,[0-9]+,[0-9]+$ :: SEE.keep("open","both")
+expect ^open .* apart ([89]|[1-9][0-9]+) off [0-3] [0-3]$ :: SEE.judge("open")
+logabsent Error rendering entity|Rendering entity in world
