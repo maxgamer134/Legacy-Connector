@@ -1219,7 +1219,7 @@ public final class RenderContext {
     private record LoadedIdentity(Frame frame, int open, PoseStack.Pose pose, org.joml.Matrix4f undo, LoadedIdentity below) {
         static LoadedIdentity of(State s) {
             Frame f = s.frames.peek();
-            if (f == null || f.pose != pose(s)) return null;
+            if (f == null) return null;
             org.joml.Matrix4f undo = new org.joml.Matrix4f(f.pose.last().pose()).invert();
             if (!undo.isFinite()) return null;
             LoadedIdentity below = s.loadedIdentity;
