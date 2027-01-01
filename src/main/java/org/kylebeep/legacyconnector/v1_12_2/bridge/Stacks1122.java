@@ -337,20 +337,24 @@ public final class Stacks1122 {
         return backing;
     }
 
-    /**
-     * A legacy mod that sets the damage of a stack of a subtype item (IC2 Classic's mower and Nano saber switch on and off that way) selects
-     * another subtype, which is another modern item: the stack the view stands for becomes that item in place (1.12 changed the stack
-     * the slot held, and the modern stack's item is final, so it goes through the accessor, as 1.7.10's ItemStack.setItem does).
-     */
     /** The legacy-meta component type, or null while the registry is not bound (unit tests, early loading). */
     private static net.minecraft.core.component.DataComponentType<Integer> legacyMetaType() {
         var holder = org.kylebeep.legacyconnector.core.data.CompatComponents.LEGACY_META;
         return holder.isBound() ? holder.get() : null;
     }
 
+    /**
+     * A legacy mod that sets the damage of a stack of a subtype item (IC2 Classic's mower and Nano saber switch on and off that way) selects
+     * another subtype, which is another modern item: the stack the view stands for becomes that item in place (1.12 changed the stack
+     * the slot held, and the modern stack's item is final, so it goes through the accessor, as 1.7.10's ItemStack.setItem does).
+     */
     public static void followSubtype(ItemStack view, net.minecraft.world.item.ItemStack backing, int meta) {
         Item item = view.getItem();
-        if (item == null || item.mcc$vanillaModern != null || item.isDamageable() || item.getMaxDamage() > 0) return;
+        if (item == null || item.isDamageable() || item.getMaxDamage() > 0) return;
+        if (item.mcc$vanillaModern != null) {
+            followVanillaSubtype(item, backing, meta);
+            return;
+        }
         var meta$ = legacyMetaType();
         if (meta$ == null) return;
         if (!ItemBridge1122.hasVariant(item, meta)) {
@@ -360,11 +364,51 @@ public final class Stacks1122 {
         }
         backing.remove(meta$);
         net.minecraft.world.item.Item variant = ItemBridge1122.modern(item, meta);
-        if (variant == null || variant == backing.getItem()) return;
-        var patch = backing.getComponentsPatch();
-        var access = (org.kylebeep.legacyconnector.mixin.ItemStackItemAccess) (Object) backing;
-        access.legacyconnector$setItem(variant);
-        access.legacyconnector$setComponents(net.minecraft.core.component.PatchedDataComponentMap.fromPatch(variant.components(), patch));
+        if (variant != null && variant != backing.getItem()) become(backing, variant);
+    }
+
+    /** The same for the game's own items (white wool set to 14 is red wool) and the number of a map. A value no item of today stands for changes nothing. */
+    private static void followVanillaSubtype(Item item, net.minecraft.world.item.ItemStack backing, int meta) {
+        if (meta < 0 || meta == Short.MAX_VALUE) return;
+        if (backing.is(net.minecraft.world.item.Items.FILLED_MAP)) {
+            backing.set(DataComponents.MAP_ID, new net.minecraft.world.level.saveddata.maps.MapId(meta));
+            return;
+        }
+        var variant = Vanilla1122.modernVariant(item, meta);
+        if (variant != backing.getItem() && vanillaNumber(item, variant) == meta) become(backing, variant);
+    }
+
+    /** Makes a modern stack another item in place, with its own components kept. */
+    private static void become(net.minecraft.world.item.ItemStack stack, net.minecraft.world.item.Item item) {
+        var patch = stack.getComponentsPatch();
+        var access = (org.kylebeep.legacyconnector.mixin.ItemStackItemAccess) (Object) stack;
+        access.legacyconnector$setItem(item);
+        access.legacyconnector$setComponents(net.minecraft.core.component.PatchedDataComponentMap.fromPatch(item.components(), patch));
+    }
+
+    /** What a modern stack keeps beside its item that a view reads as metadata: a value no subtype stands for, or the number of a map. Null for neither. */
+    public static Object numberValue(net.minecraft.world.item.ItemStack stack) {
+        var type = legacyMetaType();
+        Object value = type == null ? null : stack.get(type);
+        return value != null ? value : stack.get(DataComponents.MAP_ID);
+    }
+
+    /** The metadata a modern stack stands for as a stack of this legacy item without durability, as {@link #fromModern} reads it; -1 when it says nothing. */
+    public static int storedNumber(Item item, net.minecraft.world.item.ItemStack stack) {
+        if (item.isDamageable() || item.getMaxDamage() > 0 || legacyOf(stack.getItem()) != item) return -1;
+        var type = legacyMetaType();
+        Integer value = type == null ? null : stack.get(type);
+        if (value != null && value > 0) return value;
+        var map = stack.get(DataComponents.MAP_ID);
+        if (map != null) return map.id();
+        int variant = variantMeta(stack.getItem());
+        return variant >= 0 ? variant : vanillaNumber(item, stack.getItem());
+    }
+
+    /** The metadata under which a modern item is the legacy one, -1 when it is another item's or no subtype. */
+    private static int vanillaNumber(Item item, net.minecraft.world.item.Item modern) {
+        Object[] variant = Vanilla1122.legacyVariant(modern);
+        return variant != null && variant[0] == item ? (Integer) variant[1] : -1;
     }
 
     /**
@@ -379,10 +423,7 @@ public final class Stacks1122 {
             if (backing.isEmpty()) return;
             net.minecraft.world.item.ItemStack now = toModern(new ItemStack(view.getItem(), 1, view.mcc$rawDamage()));
             if (now.isEmpty() || now.getItem() == backing.getItem()) return;
-            var patch = backing.getComponentsPatch();
-            var access = (org.kylebeep.legacyconnector.mixin.ItemStackItemAccess) (Object) backing;
-            access.legacyconnector$setItem(now.getItem());
-            access.legacyconnector$setComponents(net.minecraft.core.component.PatchedDataComponentMap.fromPatch(now.getItem().components(), patch));
+            become(backing, now.getItem());
             var meta = legacyMetaType();
             if (meta != null) {
                 Integer value = now.get(meta);
