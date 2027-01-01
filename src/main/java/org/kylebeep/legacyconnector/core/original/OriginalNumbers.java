@@ -27,6 +27,13 @@ public final class OriginalNumbers {
         return out;
     }
 
+    /** What Forge gave blocks in a world without numbers yet, in the order of registration: each the lowest that is free. */
+    public static java.util.List<Integer> lowestFree(int count, java.util.function.IntPredicate taken) {
+        java.util.List<Integer> out = new java.util.ArrayList<>(count);
+        for (int n = 1; out.size() < count && n < 4096; n++) if (!taken.test(n)) out.add(n);
+        return out;
+    }
+
     private static CompoundTag table(Map<Integer, String> names, boolean block) {
         CompoundTag numbers = new CompoundTag();
         names.forEach((number, name) -> {
