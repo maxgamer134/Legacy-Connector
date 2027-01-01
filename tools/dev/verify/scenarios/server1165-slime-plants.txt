@@ -1,0 +1,18 @@
+# A dedicated server with Tinkers' Construct 1.16.5: its slime plants say their offset by a method for clients only, which a server's class does not have; the old
+# server asked the game's class above. The layer threw and logged for each of them. A server also knows the textures and the colour of the game's fluids, as Forge's did.
+mods: 1.16.5 TConstruct-1.16.5-3.3
+mods: 1.16.5 Mantle-1.16.5
+world: minecraft:flat
+server:
+connect
+wait 60
+serverexpect ^plants [1-9] :: (function(){var n=0;Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK.forEach(function(b){if(String(b.getClass().getSimpleName())=='SlimeTallGrassBlock')n++;});return 'plants '+n.toFixed(0);})()
+serverexpect ^minecraft:block/water_still minecraft:block/lava_flow null -12618012 0$ :: (function(){var F=Java.type('org.kylebeep.legacyconnector.v1_18_2.fluids.Fluids1182'),W=Java.type('net.minecraft.world.level.material.Fluids'),w=F.attributes(W.WATER),l=F.attributes(W.LAVA);return w.getStillTexture()+' '+l.getFlowingTexture()+' '+l.getOverlayTexture()+' '+w.getColor().toFixed(0)+' '+F.attributes(W.EMPTY).getColor().toFixed(0);})()
+cmd /tp @s 0.5 -60 0.5 0 30
+wait 40
+expect ^joined true$ :: 'joined '+(mc.getSingleplayerServer()==null&&mc.player!=null)
+shot slime-plants-server
+serverrestart
+wait 40
+serverexpect ^plants [1-9] :: (function(){var n=0;Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK.forEach(function(b){if(String(b.getClass().getSimpleName())=='SlimeTallGrassBlock')n++;});return 'plants '+n.toFixed(0);})()
+serverlogabsent Offset or loot table of block

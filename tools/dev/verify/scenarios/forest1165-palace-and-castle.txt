@@ -1,0 +1,70 @@
+# Twilight Forest 1.16.5: the Aurora Palace and the Final Castle are built, and the mod's own loading picture goes away when the forest is there.
+# The palace's wings ask the structure's list for its first piece while it grows, the castle's maze puts pieces in and takes them out of it, and the castle's
+# foundation is a box whose top lies below its bottom (1.16 allowed it). Without the list neither gets more than one piece: "made 0" or "threw".
+# The loading picture takes the place of "loading terrain" in the mod's own dimension; 1.16 closed any screen when the player's position arrived.
+#   NOPERF=1 SEARCH_EXTRA=<folder with the jar> tools/dev/verify-client.sh forest1165-palace-and-castle
+mods: 1.16.5 twilightforest-1.16.5
+failures: all
+expect ^loaded true$ :: 'loaded '+Java.type('net.neoforged.fml.ModList').get().isLoaded('twilightforest')
+js ON=function(f){var r='not run';server.executeBlocking(function(){try{r=f();}catch(e){r='error '+e;}});return r;}; T=function(n){return Java.type(n);}; 'defined'
+js TF=function(){var L=null;server.getAllLevels().forEach(function(l){if(String(l.dimension().location())=='twilightforest:twilightforest')L=l;});return L;}; 'defined'
+js FIND=function(kind,biome,want){return ON(function(){var L=TF(),M=java.lang.System.getProperties();if(L==null)return 'no twilight forest';if(M.get('lc.'+kind)!=null)return M.get('lc.said.'+kind);var I=T('java.lang.Integer'),R=L.registryAccess().registryOrThrow(T('net.minecraft.core.registries.Registries').STRUCTURE),id=null;R.keySet().forEach(function(k){if(k.getNamespace()=='twilightforest'&&k.getPath().indexOf(kind)>=0)id=k;});if(id==null)return 'no structure '+kind;var s=R.get(id),center=s.getClass().getClassLoader().loadClass('twilightforest.TFFeature').getMethod('getNearestCenterXYZ',I.TYPE,I.TYPE);var cs=L.getChunkSource(),gen=cs.getGenerator(),sm=cs.randomState().sampler(),C=T('net.minecraft.world.level.ChunkPos');var ring=M.get('lc.ring.'+kind)==null?0:Number(M.get('lc.ring.'+kind)),sizes=M.get('lc.sizes.'+kind)==null?[]:String(M.get('lc.sizes.'+kind)).split(',');var end=java.lang.System.currentTimeMillis()+12000;while(java.lang.System.currentTimeMillis()<end&&ring<90){for(var a=-ring;a<=ring;a++)for(var b=-ring;b<=ring;b++){if(Math.max(Math.abs(a),Math.abs(b))!=ring||sizes.length>=want)continue;var p=center.invoke(null,I.valueOf(String(a*16+8)),I.valueOf(String(b*16+8)));var k=gen.getBiomeSource().getNoiseBiome(p.getX()>>2,8,p.getZ()>>2,sm).unwrapKey();if(!k.isPresent()||k.get().location().getPath()!=biome)continue;var n;try{var start=s.generate(L.registryAccess(),gen,gen.getBiomeSource(),cs.randomState(),L.getStructureManager(),L.getSeed(),new C(p.getX()>>4,p.getZ()>>4),0,L,function(x){return true;});n=start.isValid()?start.getPieces().size():0;if(n>1&&M.get('lc.first.'+kind)==null)M.put('lc.first.'+kind,start);}catch(e){n='threw '+e;}sizes.push(n);}ring++;M.put('lc.ring.'+kind,String(ring));M.put('lc.sizes.'+kind,sizes.join(','));if(sizes.length>=want){M.put('lc.'+kind,M.get('lc.first.'+kind)==null?'none':M.get('lc.first.'+kind));M.put('lc.said.'+kind,'made '+sizes.join(','));return 'made '+sizes.join(',');}}return 'looked '+ring+' rings '+sizes.join(',');});}; 'defined'
+js CHUNKS=function(kind,part){return ON(function(){var st=java.lang.System.getProperties().get('lc.'+kind),C=T('net.minecraft.world.level.ChunkPos'),todo=new java.util.ArrayList();if(st==null||st=='none')return 'nothing to build';var ps=st.getPieces();for(var i=0;i<ps.size()&&todo.size()<140;i++){var q=ps.get(i);if(part!=null&&!part.test(String(q.getClass().getSimpleName())))continue;var bb=q.getBoundingBox(),x0=Math.min(bb.minX(),bb.maxX())>>4,x1=Math.max(bb.minX(),bb.maxX())>>4,z0=Math.min(bb.minZ(),bb.maxZ())>>4,z1=Math.max(bb.minZ(),bb.maxZ())>>4;for(var x=x0;x<=x1;x++)for(var z=z0;z<=z1;z++){var c=new C(x,z);if(!todo.contains(c))todo.add(c);}}java.lang.System.getProperties().put('lc.chunks.'+kind,todo);return 'chunks '+todo.size();});}; 'defined'
+js ASK=function(kind){return ON(function(){var L=TF(),todo=java.lang.System.getProperties().get('lc.chunks.'+kind),F=T('net.minecraft.server.level.TicketType').FORCED;for(var i=0;i<todo.size();i++)L.getChunkSource().addRegionTicket(F,todo.get(i),0,todo.get(i));return 'asked';});}; 'defined'
+js LEFT=function(kind){return ON(function(){var L=TF(),todo=java.lang.System.getProperties().get('lc.chunks.'+kind),n=0;for(var i=0;i<todo.size();i++)if(L.getChunkSource().getChunkNow(todo.get(i).x,todo.get(i).z)==null)n++;return 'left '+n.toFixed(0);});}; 'defined'
+js COUNT=function(kind,what){return ON(function(){var L=TF(),todo=java.lang.System.getProperties().get('lc.chunks.'+kind),n=0;for(var i=0;i<todo.size();i++){var ss=L.getChunk(todo.get(i).x,todo.get(i).z).getSections();for(var j=0;j<ss.length;j++)ss[j].getStates().count(function(s,c){if(what.test(String(s.getBlock().builtInRegistryHolder().key().location())))n+=c;});}return 'blocks '+n.toFixed(0);});}; 'defined'
+js KEEP=function(kind,what){var n=COUNT(kind,what);java.lang.System.getProperties().put('lc.count.'+kind,n);return n;}; 'defined'
+js VIEW=function(kind,far){return ON(function(){var st=java.lang.System.getProperties().get('lc.'+kind),bb=st.getBoundingBox(),x=(bb.minX()+bb.maxX())/2,y=(bb.minY()+bb.maxY())/2,z=Math.min(bb.minZ(),bb.maxZ())-far;server.getPlayerList().getPlayers().get(0).teleportTo(TF(),x,y+25,z,0,25);return 'there';});}; 'defined'
+js SEEN=[]; NB=Java.type('net.neoforged.neoforge.common.NeoForge').EVENT_BUS; OP=Java.type('net.neoforged.neoforge.client.event.ScreenEvent$Opening'); NB.addListener(Java.type('net.neoforged.bus.api.EventPriority').LOWEST,true,OP.class,new (Java.extend(Java.type('java.util.function.Consumer')))({accept:function(e){var s=e.getNewScreen();SEEN.push(s==null?'none':String(s.getClass().getSimpleName()));}})); 'listening'
+cmd /gamemode spectator @s
+cmd /effect give @s minecraft:night_vision infinite 0 true
+wait 20
+js SEEN=[]; 'from here'
+cmd /execute in twilightforest:twilightforest run tp @s 8 160 8
+expect within 90 ^in the forest, no screen$ :: mc.level!=null&&String(mc.level.dimension().location())=='twilightforest:twilightforest'&&mc.screen==null?'in the forest, no screen':'screen '+(mc.screen==null?'none':mc.screen.getClass().getSimpleName())
+expect ^seen .*LoadingScreenGui :: 'seen '+SEEN.join(' ')
+shot forest-entered
+expect within 400 ^made ([2-9]|[1-9][0-9]+),([2-9]|[1-9][0-9]+),([2-9]|[1-9][0-9]+)$ :: FIND('aurora','glacier',3)
+expect ^chunks [1-9] :: CHUNKS('aurora',null)
+expect ^asked$ :: ASK('aurora')
+expect within 600 ^left 0$ :: LEFT('aurora')
+wait 40
+js KEEP('aurora',/aurora/)
+expect ^blocks [1-9][0-9]{3,}$ :: COUNT('aurora',/aurora/)
+js VIEW('aurora',40)
+wait 200
+shot aurora-palace
+expect within 400 ^made ([1-9][0-9]+),([1-9][0-9]+),([1-9][0-9]+)$ :: FIND('final_castle','final_plateau',3)
+expect ^chunks [1-9] :: CHUNKS('final_castle',/Foundation|Main|Gazebo/)
+expect ^asked$ :: ASK('final_castle')
+expect within 600 ^left 0$ :: LEFT('final_castle')
+wait 40
+js KEEP('final_castle',/castle/)
+expect ^blocks [1-9][0-9]{3,}$ :: COUNT('final_castle',/castle/)
+js VIEW('final_castle',45)
+wait 200
+shot final-castle
+js SEEN=[]; 'from here'
+reload
+expect within 90 ^in the forest, no screen$ :: mc.level!=null&&String(mc.level.dimension().location())=='twilightforest:twilightforest'&&mc.screen==null?'in the forest, no screen':'screen '+(mc.screen==null?'none':mc.screen.getClass().getSimpleName())
+js 'screens of the login: '+SEEN.join(' ')
+js ON=function(f){var r='not run';server.executeBlocking(function(){try{r=f();}catch(e){r='error '+e;}});return r;}; T=function(n){return Java.type(n);}; 'defined'
+js TF=function(){var L=null;server.getAllLevels().forEach(function(l){if(String(l.dimension().location())=='twilightforest:twilightforest')L=l;});return L;}; 'defined'
+js FIND=function(kind,biome,want){return ON(function(){var L=TF(),M=java.lang.System.getProperties();if(L==null)return 'no twilight forest';if(M.get('lc.'+kind)!=null)return M.get('lc.said.'+kind);var I=T('java.lang.Integer'),R=L.registryAccess().registryOrThrow(T('net.minecraft.core.registries.Registries').STRUCTURE),id=null;R.keySet().forEach(function(k){if(k.getNamespace()=='twilightforest'&&k.getPath().indexOf(kind)>=0)id=k;});if(id==null)return 'no structure '+kind;var s=R.get(id),center=s.getClass().getClassLoader().loadClass('twilightforest.TFFeature').getMethod('getNearestCenterXYZ',I.TYPE,I.TYPE);var cs=L.getChunkSource(),gen=cs.getGenerator(),sm=cs.randomState().sampler(),C=T('net.minecraft.world.level.ChunkPos');var ring=M.get('lc.ring.'+kind)==null?0:Number(M.get('lc.ring.'+kind)),sizes=M.get('lc.sizes.'+kind)==null?[]:String(M.get('lc.sizes.'+kind)).split(',');var end=java.lang.System.currentTimeMillis()+12000;while(java.lang.System.currentTimeMillis()<end&&ring<90){for(var a=-ring;a<=ring;a++)for(var b=-ring;b<=ring;b++){if(Math.max(Math.abs(a),Math.abs(b))!=ring||sizes.length>=want)continue;var p=center.invoke(null,I.valueOf(String(a*16+8)),I.valueOf(String(b*16+8)));var k=gen.getBiomeSource().getNoiseBiome(p.getX()>>2,8,p.getZ()>>2,sm).unwrapKey();if(!k.isPresent()||k.get().location().getPath()!=biome)continue;var n;try{var start=s.generate(L.registryAccess(),gen,gen.getBiomeSource(),cs.randomState(),L.getStructureManager(),L.getSeed(),new C(p.getX()>>4,p.getZ()>>4),0,L,function(x){return true;});n=start.isValid()?start.getPieces().size():0;if(n>1&&M.get('lc.first.'+kind)==null)M.put('lc.first.'+kind,start);}catch(e){n='threw '+e;}sizes.push(n);}ring++;M.put('lc.ring.'+kind,String(ring));M.put('lc.sizes.'+kind,sizes.join(','));if(sizes.length>=want){M.put('lc.'+kind,M.get('lc.first.'+kind)==null?'none':M.get('lc.first.'+kind));M.put('lc.said.'+kind,'made '+sizes.join(','));return 'made '+sizes.join(',');}}return 'looked '+ring+' rings '+sizes.join(',');});}; 'defined'
+js CHUNKS=function(kind,part){return ON(function(){var st=java.lang.System.getProperties().get('lc.'+kind),C=T('net.minecraft.world.level.ChunkPos'),todo=new java.util.ArrayList();if(st==null||st=='none')return 'nothing to build';var ps=st.getPieces();for(var i=0;i<ps.size()&&todo.size()<140;i++){var q=ps.get(i);if(part!=null&&!part.test(String(q.getClass().getSimpleName())))continue;var bb=q.getBoundingBox(),x0=Math.min(bb.minX(),bb.maxX())>>4,x1=Math.max(bb.minX(),bb.maxX())>>4,z0=Math.min(bb.minZ(),bb.maxZ())>>4,z1=Math.max(bb.minZ(),bb.maxZ())>>4;for(var x=x0;x<=x1;x++)for(var z=z0;z<=z1;z++){var c=new C(x,z);if(!todo.contains(c))todo.add(c);}}java.lang.System.getProperties().put('lc.chunks.'+kind,todo);return 'chunks '+todo.size();});}; 'defined'
+js ASK=function(kind){return ON(function(){var L=TF(),todo=java.lang.System.getProperties().get('lc.chunks.'+kind),F=T('net.minecraft.server.level.TicketType').FORCED;for(var i=0;i<todo.size();i++)L.getChunkSource().addRegionTicket(F,todo.get(i),0,todo.get(i));return 'asked';});}; 'defined'
+js LEFT=function(kind){return ON(function(){var L=TF(),todo=java.lang.System.getProperties().get('lc.chunks.'+kind),n=0;for(var i=0;i<todo.size();i++)if(L.getChunkSource().getChunkNow(todo.get(i).x,todo.get(i).z)==null)n++;return 'left '+n.toFixed(0);});}; 'defined'
+js COUNT=function(kind,what){return ON(function(){var L=TF(),todo=java.lang.System.getProperties().get('lc.chunks.'+kind),n=0;for(var i=0;i<todo.size();i++){var ss=L.getChunk(todo.get(i).x,todo.get(i).z).getSections();for(var j=0;j<ss.length;j++)ss[j].getStates().count(function(s,c){if(what.test(String(s.getBlock().builtInRegistryHolder().key().location())))n+=c;});}return 'blocks '+n.toFixed(0);});}; 'defined'
+js KEEP=function(kind,what){var n=COUNT(kind,what);java.lang.System.getProperties().put('lc.count.'+kind,n);return n;}; 'defined'
+js VIEW=function(kind,far){return ON(function(){var st=java.lang.System.getProperties().get('lc.'+kind),bb=st.getBoundingBox(),x=(bb.minX()+bb.maxX())/2,y=(bb.minY()+bb.maxY())/2,z=Math.min(bb.minZ(),bb.maxZ())-far;server.getPlayerList().getPlayers().get(0).teleportTo(TF(),x,y+25,z,0,25);return 'there';});}; 'defined'
+expect ^asked$ :: ASK('final_castle')
+expect within 300 ^left 0$ :: LEFT('final_castle')
+expect ^same true$ :: 'same '+(COUNT('final_castle',/castle/)==String(java.lang.System.getProperties().get('lc.count.final_castle')))
+expect ^asked$ :: ASK('aurora')
+expect within 300 ^left 0$ :: LEFT('aurora')
+expect ^same true$ :: 'same '+(COUNT('aurora',/aurora/)==String(java.lang.System.getProperties().get('lc.count.aurora')))
+js VIEW('aurora',40)
+wait 200
+shot aurora-palace-reopened
+logabsent the chunk step applyBiomeDecoration
+logabsent Exception loading structure piece

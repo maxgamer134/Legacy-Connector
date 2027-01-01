@@ -1,0 +1,65 @@
+# What hangs on the rope of Create's pulley (1.16.5) is lit below height 0 as above it: the mod lets the load's light box down to "minY = 1", the ground of the
+# old world, so for a load below 0 the box ended above it and the load was black. A white block hangs at 101 and at -30, in full daylight.
+# Control: a build without the repair: lit at 101, dark at -30.
+mods: 1.16.5 create-mc1.16.5_v0.3.2g
+mods: 1.16.5 flywheel-1.16-0.2.5
+mods: 1.16.5 supplementaries-1.16.5-0.18.5
+mods: 1.16.5 selene-1.16.5-1.9.0
+mods: 1.16.5 Vampirism-1.16.5-1.9.10
+world: minecraft:flat
+failures: all
+expect ^loaded true$ :: 'loaded '+Java.type('net.neoforged.fml.ModList').get().isLoaded('create')
+cmd /gamemode creative @s
+cmd /time set 6000
+cmd /gamerule doMobSpawning false
+cmd /forceload add -16 -16 16 24
+wait 20
+js F=function(y){var r=null;mc.level.entitiesForRendering().forEach(function(e){if(String(e.getClass().getSimpleName())=='ControlledContraptionEntity'&&Math.abs(e.getY()-y)<14)r=e;});return r;}; 'defined'
+js AIM=function(y){var g=F(y);if(g==null)return 'nothing hangs';var c=g.position(),A=Java.type('net.minecraft.world.phys.Vec3');mc.player.lookAt(Java.type('net.minecraft.commands.arguments.EntityAnchorArgument$Anchor').EYES,new A(c.x+0.5,c.y+0.5,c.z+0.5));return 'aimed';}; 'defined'
+js LUM=function(y){var o='none';mc.executeBlocking(function(){try{if(F(y)==null){o='nothing hangs';return;}var i=Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget()),w=i.getWidth(),h=i.getHeight(),n=0,r=0,g=0,b=0;for(var a=-12;a<=12;a+=2)for(var c=-12;c<=12;c+=2){if(a*a<16&&c*c<16)continue;var p=i.getPixelRGBA((w/2+a)|0,(h/2+c)|0);r+=p&255;g+=(p>>8)&255;b+=(p>>16)&255;n++;}i.close();var v=Math.round((r+g+b)/n/3);o=((b-r)/n>40?'sky ':v>=90?'lit ':'dark ')+v;}catch(e){o='error '+e;}});return o;}; 'defined'
+cmd /fill 0 79 8 0 105 8 minecraft:air
+cmd /setblock 0 104 8 minecraft:white_concrete
+cmd /setblock 0 105 8 create:rope_pulley[axis=x]
+cmd /setblock -1 105 8 create:creative_motor[facing=east]
+cmd /tp @s 0.5 101 4.5 0 0
+wait 100
+js F(101)==null?(mc.player.connection.sendCommand('setblock -1 105 8 minecraft:air'),'the other way round'):'hangs'
+wait 5
+js F(101)==null?(mc.player.connection.sendCommand('setblock 1 105 8 create:creative_motor[facing=west]'),'the other way round'):'hangs'
+expect within 15 ^hangs true$ :: 'hangs '+(F(101)!=null)
+wait 30
+js AIM(101)
+wait 2
+expect ^lit \d+$ :: LUM(101)
+js AIM(101)
+wait 2
+shot pulley-at-101
+cmd /fill 0 -52 8 0 -26 8 minecraft:air
+cmd /setblock 0 -27 8 minecraft:white_concrete
+cmd /setblock 0 -26 8 create:rope_pulley[axis=x]
+cmd /setblock -1 -26 8 create:creative_motor[facing=east]
+cmd /tp @s 0.5 -30 4.5 0 0
+wait 100
+js F(-30)==null?(mc.player.connection.sendCommand('setblock -1 -26 8 minecraft:air'),'the other way round'):'hangs'
+wait 5
+js F(-30)==null?(mc.player.connection.sendCommand('setblock 1 -26 8 create:creative_motor[facing=west]'),'the other way round'):'hangs'
+expect within 15 ^hangs true$ :: 'hangs '+(F(-30)!=null)
+wait 30
+js AIM(-30)
+wait 2
+expect ^lit \d+$ :: LUM(-30)
+js AIM(-30)
+wait 2
+shot pulley-at-30-below
+reload
+wait 40
+js F=function(y){var r=null;mc.level.entitiesForRendering().forEach(function(e){if(String(e.getClass().getSimpleName())=='ControlledContraptionEntity'&&Math.abs(e.getY()-y)<14)r=e;});return r;}; 'defined'
+js AIM=function(y){var g=F(y);if(g==null)return 'nothing hangs';var c=g.position(),A=Java.type('net.minecraft.world.phys.Vec3');mc.player.lookAt(Java.type('net.minecraft.commands.arguments.EntityAnchorArgument$Anchor').EYES,new A(c.x+0.5,c.y+0.5,c.z+0.5));return 'aimed';}; 'defined'
+js LUM=function(y){var o='none';mc.executeBlocking(function(){try{if(F(y)==null){o='nothing hangs';return;}var i=Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget()),w=i.getWidth(),h=i.getHeight(),n=0,r=0,g=0,b=0;for(var a=-12;a<=12;a+=2)for(var c=-12;c<=12;c+=2){if(a*a<16&&c*c<16)continue;var p=i.getPixelRGBA((w/2+a)|0,(h/2+c)|0);r+=p&255;g+=(p>>8)&255;b+=(p>>16)&255;n++;}i.close();var v=Math.round((r+g+b)/n/3);o=((b-r)/n>40?'sky ':v>=90?'lit ':'dark ')+v;}catch(e){o='error '+e;}});return o;}; 'defined'
+expect within 20 ^hangs true$ :: 'hangs '+(F(-30)!=null)
+js AIM(-30)
+wait 2
+expect ^lit \d+$ :: LUM(-30)
+js AIM(-30)
+wait 2
+shot pulley-reopened
