@@ -9,9 +9,9 @@ import java.util.List;
 
 /**
  * FML's class loader of mods. Legacy mods are loaded by the game's class loader here, so this one delegates to it;
- * files added to it (libraries a mod downloads) are searched after the game's classes. FML added every mod's jar to the
- * launch class loader, whose files are the "parent sources" (CodeChickenCore's class discoverer looks through them for
- * NEI's plug-ins): here the hosted mods' jars as the user installed them, then the added files. Minecraft's own is no legacy jar.
+ * files added to it (libraries a mod downloads) are searched after the game's classes. Its "parent sources" (the
+ * Minecraft jar and libraries mods scanned for classes, as CodeChickenCore's class discoverer did) are none: Minecraft
+ * is not a legacy jar, and the mods' own jars are listed by their containers.
  */
 public class ModClassLoader extends URLClassLoader {
     private static final List<String> STANDARD_LIBRARIES = List.of("jinput.jar", "lwjgl.jar", "lwjgl_util.jar", "rt.jar");
@@ -35,12 +35,7 @@ public class ModClassLoader extends URLClassLoader {
     }
 
     public File[] getParentSources() {
-        var files = new java.util.LinkedHashSet<File>();
-        for (ModContainer mod : Loader.instance().getModList()) {
-            if (mod instanceof org.kylebeep.legacyconnector.v1_7_10.LegacyModContainer1710 hosted) files.add(hosted.getSource());
-        }
-        files.addAll(mcc$added);
-        return files.toArray(new File[0]);
+        return new File[0];
     }
 
     public List<String> getDefaultLibraries() {

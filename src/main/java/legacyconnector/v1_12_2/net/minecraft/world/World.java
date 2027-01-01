@@ -2125,13 +2125,9 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
         if (!(box.getXsize() < 512.0D && box.getYsize() < 512.0D && box.getZsize() < 512.0D)
                 || Double.isNaN(box.minX) || Double.isNaN(box.minY) || Double.isNaN(box.minZ)) return;
         var modernEntity = entity == null ? null : entity.mcc$modern();
-        List<Object> found = new ArrayList<>();
-        try (var query = org.kylebeep.legacyconnector.core.BoxQuery.open(this, bb, entity, found)) {
-            for (var shape : acc().getBlockCollisions(modernEntity, box)) {
-                for (var part : shape.toAabbs()) found.add(AxisAlignedBB.mcc$of(part));
-            }
+        for (var shape : acc().getBlockCollisions(modernEntity, box)) {
+            for (var part : shape.toAabbs()) out.add(AxisAlignedBB.mcc$of(part));
         }
-        for (Object own : found) if (own != null) out.add((AxisAlignedBB) own);
         if (entity == null) return;
         for (Object o : getEntitiesWithinAABBExcludingEntity(entity, bb.grow(0.25D))) {
             Entity other = (Entity) o;

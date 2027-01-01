@@ -112,7 +112,7 @@ public class BlockFence extends Block {
     /** The outline: the post stretched to each connected side, one block high. */
     @Override
     public void setBlockBoundsBasedOnState(IBlockAccess world, int x, int y, int z) {
-        if (mcc$gamesOutline(world)) {
+        if (mcc$vanilla != null) {
             super.setBlockBoundsBasedOnState(world, x, y, z);
             return;
         }

@@ -7,10 +7,6 @@ public class FMLConstructionEvent extends FMLStateEvent {
         return legacyconnector.v1_7_10.cpw.mods.fml.common.LoaderState.ModState.CONSTRUCTED;
     }
 
-    public legacyconnector.v1_7_10.cpw.mods.fml.common.ModClassLoader getModClassLoader() {
-        return (legacyconnector.v1_7_10.cpw.mods.fml.common.ModClassLoader) legacyconnector.v1_7_10.cpw.mods.fml.common.Loader.instance().getModClassLoader();
-    }
-
     public legacyconnector.v1_7_10.cpw.mods.fml.common.discovery.ASMDataTable getASMHarvestedData() {
         return legacyconnector.v1_7_10.cpw.mods.fml.common.discovery.ASMDataTable.mcc$get();
     }

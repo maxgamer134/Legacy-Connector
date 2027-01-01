@@ -229,8 +229,6 @@ public final class LegacyBlockCore {
         final boolean explosionDrops;
         /** The mod's class or the vanilla one it is built on has Forge's {@code getExpDrop(world, meta, fortune)}. */
         final boolean expDrop;
-        /** The mod overrides Forge's {@code isToolEffective(type, meta)}. */
-        final boolean ownToolRule;
         /** The mod overrides Forge's {@code rotateBlock(world, x, y, z, axis)} (what wrenches call). */
         final boolean customRotate;
         /** The mod overrides {@code fillWithRain(world, x, y, z)} (cauldron-like blocks). */
@@ -280,8 +278,7 @@ public final class LegacyBlockCore {
             this.customCollisionBox = declaresBelowBlock(legacy, "getCollisionBoundingBoxFromPool", World.class, int.class, int.class, int.class);
             this.collisionList = declaresBelowBlock(legacy, "addCollisionBoxesToList", World.class, int.class, int.class, int.class, AxisAlignedBB.class,
                     java.util.List.class, legacyconnector.v1_7_10.net.minecraft.entity.Entity.class);
-            // a mod's vine or ladder inherits the climbing of the game's
-            this.ladder = declaresBelowBlock(legacy, "isLadder", legacyconnector.v1_7_10.net.minecraft.world.IBlockAccess.class, int.class, int.class, int.class,
+            this.ladder = overrides(legacy, "isLadder", legacyconnector.v1_7_10.net.minecraft.world.IBlockAccess.class, int.class, int.class, int.class,
                     EntityLivingBase.class);
             this.pickBlock = overrides(legacy, "getPickBlock", legacyconnector.v1_7_10.net.minecraft.util.MovingObjectPosition.class, World.class, int.class, int.class, int.class)
                     || overrides(legacy, "getPickBlock", legacyconnector.v1_7_10.net.minecraft.util.MovingObjectPosition.class, World.class, int.class, int.class, int.class,
@@ -325,7 +322,6 @@ public final class LegacyBlockCore {
             this.explosionDrops = declaresBelowBlock(legacy, "canDropFromExplosion", X); // the TNT's no counts too: a mod's TNT lights instead of dropping
             // an ore or a spawner built on the vanilla ones inherits their experience
             this.expDrop = declaresBelowBlock(legacy, "getExpDrop", legacyconnector.v1_7_10.net.minecraft.world.IBlockAccess.class, int.class, int.class);
-            this.ownToolRule = overrides(legacy, "isToolEffective", String.class, int.class);
             this.customRotate = overrides(legacy, "rotateBlock", World.class, int.class, int.class, int.class,
                     legacyconnector.v1_7_10.net.minecraftforge.common.util.ForgeDirection.class);
             this.rainFill = overrides(legacy, "fillWithRain", World.class, int.class, int.class, int.class);
@@ -1698,17 +1694,6 @@ public final class LegacyBlockCore {
         host.mcc$super$fallOn(level, state, pos, entity, distance);
     }
 
-    /** See {@link org.kylebeep.legacyconnector.core.OwnToolRule}. */
-    boolean rightTool(BlockState state, net.minecraft.world.item.ItemStack tool) {
-        if (!bound.ownToolRule) return false;
-        try {
-            return legacyconnector.v1_7_10.net.minecraftforge.common.ForgeHooks.isToolEffective(ItemStack.mcc$wrap(tool), legacy, meta(state));
-        } catch (RuntimeException | LinkageError e) {
-            LegacyCall.failed("isToolEffective", legacy, e, null);
-            return false;
-        }
-    }
-
     @HostOverride
     protected float getDestroyProgress(BlockState state, Player player, BlockGetter getter, BlockPos pos) {
         try {
@@ -2083,7 +2068,7 @@ public final class LegacyBlockCore {
      */
     private VoxelShape targetedPart(net.minecraft.world.level.Level level, BlockPos pos, net.minecraft.world.entity.player.Player player, boolean drawn) {
         var eye = player.getEyePosition();
-        var look = level.isClientSide ? player.getViewVector(1.0F) : player.getLookAngle(); // the server's items look where the body does
+        var look = player.getViewVector(1.0F);
         double reach = player.blockInteractionRange() + 1.0;
         var end = eye.add(look.scale(reach));
         // in the block's own frame: a block on a ship is stored in the ship's plot, the player looks at it from the world (see WorldPositions)
@@ -2247,11 +2232,6 @@ public final class LegacyBlockCore {
             VoxelShape met = bound.ownRaycast ? metInFlight(flown, pos, flying) : tracedBounds(world(flown), pos);
             if (met != null) return met;
         }
-        if ((bound.collisionList || bound.customCollisionBox) && !(context instanceof LegacyRayContext)) {
-            var query = org.kylebeep.legacyconnector.core.BoxQuery.at(pos, AxisAlignedBB.class);
-            LevelAccessor asked = query == null ? null : org.kylebeep.legacyconnector.core.LevelViews.of(getter);
-            if (asked != null) return ownBoxes(query, asked, pos);
-        }
         if (!bound.hasCollision) return Shapes.empty();
         if (context instanceof LegacyRayContext trace) {
             // ignoreBlockWithoutBoundingBox: 1.7.10 asked only whether there is a collision box, then traced the block as always
@@ -2322,26 +2302,6 @@ public final class LegacyBlockCore {
             return org.kylebeep.legacyconnector.core.OwnBoxShape.hasRules(type, AxisAlignedBB.class, "calculateXOffset", "calculateYOffset", "calculateZOffset");
         }
     };
-
-    /** A mod asks the world for the boxes in a box: the block puts its own into the list, as in 1.7.10, and there is no shape left to add. */
-    private VoxelShape ownBoxes(org.kylebeep.legacyconnector.core.BoxQuery query, LevelAccessor level, BlockPos pos) {
-        synchronized (legacy) {
-            int[] here = org.kylebeep.legacyconnector.core.worldgen.GenerationMonitors.enter();
-            try {
-                query.answer(() -> {
-                    updateBounds(level, pos);
-                    legacy.addCollisionBoxesToList((World) query.world, pos.getX(), pos.getY(), pos.getZ(), (AxisAlignedBB) query.mask, query.boxes,
-                            (legacyconnector.v1_7_10.net.minecraft.entity.Entity) query.entity);
-                });
-                return Shapes.empty();
-            } catch (RuntimeException | LinkageError e) {
-                shapeFailure(e);
-                return Shapes.block();
-            } finally {
-                org.kylebeep.legacyconnector.core.worldgen.GenerationMonitors.leave(here);
-            }
-        }
-    }
 
     private VoxelShape collisionShape(BlockState state, BlockGetter level, LevelAccessor viewed, BlockPos pos, CollisionContext context) {
         if (bound.collisionList && viewed instanceof LevelAccessor acc) {
@@ -2751,19 +2711,6 @@ public final class LegacyBlockCore {
         player.causeFoodExhaustion(HARVEST_EXHAUSTION - 0.005F); // the game's own playerDestroy took 0.005
     }
 
-    /** See {@link org.kylebeep.legacyconnector.core.SilkExperience}. */
-    Integer refusedSilkExperience(ServerLevel level, Player player, BlockPos pos, BlockState state, net.minecraft.world.level.block.entity.BlockEntity be,
-            net.minecraft.world.item.ItemStack tool) {
-        if (!bound.expDrop) return null;
-        try {
-            if (legacy.canSilkHarvest(World.mcc$wrap(level), player(player), pos.getX(), pos.getY(), pos.getZ(), meta(state))) return null;
-            return getExpDrop(state, level, pos, be, player, tool);
-        } catch (RuntimeException | LinkageError e) {
-            LegacyCall.failed("canSilkHarvest", legacy, e, null);
-            return null;
-        }
-    }
-
     /** 1.7.10 dropped the experience after harvestBlock, whoever dropped the items: what the break event answered, by default the block's getExpDrop without silk touch. */
     private void ownExperience(ServerLevel level, Player player, BlockPos pos, BlockState state, net.minecraft.world.level.block.entity.BlockEntity be,
             net.minecraft.world.item.ItemStack tool) {
@@ -2837,40 +2784,12 @@ public final class LegacyBlockCore {
     }
 
     /**
-     * The classes below {@code Block} that have a {@code dropBlockAsItem(world, x, y, z, stack)} of their own, where every stack of every break ended, Silk
-     * Touch's too: mods leave it empty (a barrel that drops itself, filled, when it is removed), change the stack or put it into the world themselves.
-     */
-    private static final ClassValue<Boolean> DROPS_EACH_ITSELF = new ClassValue<>() {
-        @Override
-        protected Boolean computeValue(Class<?> type) {
-            for (Class<?> c = type; c != null && c != Block.class && c != Object.class; c = c.getSuperclass()) {
-                if (org.kylebeep.legacyconnector.util.OwnMethods.declares(c, "dropBlockAsItem", World.class, int.class, int.class, int.class, ItemStack.class)) return true;
-            }
-            return false;
-        }
-    };
-
-    /** What Silk Touch gives: the block itself, as its own {@code dropBlockAsItem} lets it through. */
-    private static List<ItemStack> silkDrops(Block legacy, World world, BlockPos pos, int meta) {
-        ItemStack s = legacy.mcc$createStackedBlock(meta);
-        if (s == null) return List.of();
-        if (legacy.mcc$vanilla != null || !DROPS_EACH_ITSELF.get(legacy.getClass())) return List.of(s);
-        try {
-            return legacy.mcc$listDrop(world, pos.getX(), pos.getY(), pos.getZ(), s);
-        } catch (RuntimeException | LinkageError e) {
-            LegacyCall.failed("dropBlockAsItem", legacy, e, null);
-            return List.of(s);
-        }
-    }
-
-    /**
      * The classes below {@code Block} that have a {@code dropBlockAsItemWithChance} of their own, the game's included: crops leave Fortune out, a bed drops
      * at its foot only, leaves do not mind an explosion, and mods drop a second kind of item there.
      */
     private static final ClassValue<Boolean> DROPS_ITS_OWN_WAY = new ClassValue<>() {
         @Override
         protected Boolean computeValue(Class<?> type) {
-            if (DROPS_EACH_ITSELF.get(type)) return true;
             for (Class<?> c = type; c != null && c != Block.class && c != Object.class; c = c.getSuperclass()) {
                 if (org.kylebeep.legacyconnector.util.OwnMethods.declares(c, "dropBlockAsItemWithChance", World.class, int.class, int.class, int.class, int.class,
                         float.class, int.class)) return true;
@@ -2917,7 +2836,9 @@ public final class LegacyBlockCore {
         Entity breaker = params.getOptionalParameter(LootContextParams.THIS_ENTITY);
         List<ItemStack> legacyDrops;
         if (silk && breaker instanceof Player p && legacy.canSilkHarvest(w, player(p), pos.getX(), pos.getY(), pos.getZ(), meta)) {
-            legacyDrops = silkDrops(legacy, w, pos, meta);
+            legacyDrops = new ArrayList<>();
+            ItemStack s = legacy.mcc$createStackedBlock(meta);
+            if (s != null) legacyDrops.add(s);
         } else {
             // 1.7.10's harvestBlock named the player to getDrops through the block's harvesters
             try {

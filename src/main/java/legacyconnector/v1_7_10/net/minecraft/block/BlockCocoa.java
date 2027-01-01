@@ -78,7 +78,7 @@ public class BlockCocoa extends BlockDirectional implements IGrowable {
     /** The pod grows by two pixels a stage in width and height. */
     @Override
     public void setBlockBoundsBasedOnState(IBlockAccess world, int x, int y, int z) {
-        if (mcc$gamesOutline(world)) {
+        if (mcc$vanilla != null) {
             super.setBlockBoundsBasedOnState(world, x, y, z);
             return;
         }

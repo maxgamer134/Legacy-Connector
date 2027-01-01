@@ -54,10 +54,10 @@ public final class VanillaBlockRenderers {
 
     /**
      * The built-in handler for a block: its render type's, or the standard renderer for cubes whose icons or bounds depend on the world, leaves whose
-     * icons depend on the graphics level, cubes bigger than their place, and cubes that answer their own light.
+     * icons depend on the graphics level, and cubes bigger than their place.
      */
     public static ISimpleBlockRenderingHandler forBlock(Block block, int renderType) {
-        if (renderType == 0 && (worldIcons(block) || worldBounds(block) || beyondItsPlace(block) || ownLight(block) || LeafGraphics.dependsOnGraphics(block))) return STANDARD;
+        if (renderType == 0 && (worldIcons(block) || worldBounds(block) || beyondItsPlace(block) || LeafGraphics.dependsOnGraphics(block))) return STANDARD;
         return forRenderType(renderType);
     }
 
@@ -100,30 +100,10 @@ public final class VanillaBlockRenderers {
      * (Thaumcraft's obsidian totem shows a face on its top block, connected textures), which no static model shows.
      */
     static boolean worldIcons(Block block) {
-        return ofAMod(block.getClass(), "getIcon", IBlockAccess.class, int.class, int.class, int.class, int.class);
-    }
-
-    /**
-     * Whether a mod class overrides {@code getMixedBrightnessForBlock(IBlockAccess, x, y, z)}: 1.7.10's RenderBlocks asked the block itself for the
-     * light of each of its faces, so an ore or a lamp that answers full light shines in the dark without giving any. A static model takes the world's.
-     */
-    public static boolean ownLight(Block block) {
-        return OWN_LIGHT.get(block.getClass());
-    }
-
-    /** Asked for every face that is drawn, so looked up once per class. */
-    private static final ClassValue<Boolean> OWN_LIGHT = new ClassValue<>() {
-        @Override
-        protected Boolean computeValue(Class<?> type) {
-            return ofAMod(type, "getMixedBrightnessForBlock", IBlockAccess.class, int.class, int.class, int.class);
-        }
-    };
-
-    private static boolean ofAMod(Class<?> type, String method, Class<?>... arguments) {
-        for (Class<?> c = type; c != null && c != Block.class; c = c.getSuperclass()) {
+        for (Class<?> c = block.getClass(); c != null && c != Block.class; c = c.getSuperclass()) {
             if (c.getName().startsWith("legacyconnector.")) continue;
             try {
-                c.getDeclaredMethod(method, arguments);
+                c.getDeclaredMethod("getIcon", IBlockAccess.class, int.class, int.class, int.class, int.class);
                 return true;
             } catch (NoSuchMethodException ignored) {
             } catch (LinkageError e) {
@@ -188,9 +168,7 @@ public final class VanillaBlockRenderers {
     static ISimpleBlockRenderingHandler inFront(Block block, int renderType) {
         if (renderType == 0 && StateShapes1710.iconsByPlace(block)) return OTHER_ICONS;
         // a coremod may still draw it (1.7.10 asked in front of every render type but -1)
-        if (renderType == -1) return null;
-        // or draw something of its own beside it
-        return org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesBlockRender.BLOCK_DRAWN.active() || org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesBlockRender.drawsLast(block) ? DISPATCH : null;
+        return renderType != -1 && org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesBlockRender.BLOCK_DRAWN.active() ? DISPATCH : null;
     }
 
     /** Whether the handler goes through 1.7.10's dispatcher itself, with the coremod places in it. */

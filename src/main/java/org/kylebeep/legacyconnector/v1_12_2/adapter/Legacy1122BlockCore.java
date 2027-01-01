@@ -159,8 +159,6 @@ public final class Legacy1122BlockCore {
     private final boolean pathNode;
     private final boolean powerSource;
     private final boolean expDrop;
-    /** The mod overrides Forge's {@code isToolEffective(type, state)}. */
-    private final boolean ownToolRule;
     private final boolean weakPower;
     private final boolean strongPower;
     private final boolean landingEffects;
@@ -265,7 +263,6 @@ public final class Legacy1122BlockCore {
         this.pickBlock = overrides(legacy, "getPickBlock", S, legacyconnector.v1_12_2.net.minecraft.util.math.RayTraceResult.class, W, P, EntityPlayer.class);
         this.powerSource = overrides(legacy, "canProvidePower", S);
         this.expDrop = overrides(legacy, "getExpDrop", S, A, P, int.class);
-        this.ownToolRule = overrides(legacy, "isToolEffective", String.class, S);
         this.weakPower = overrides(legacy, "getWeakPower", S, A, P, EnumFacing.class);
         this.strongPower = overrides(legacy, "getStrongPower", S, A, P, EnumFacing.class);
         this.explosionResistance = ownResistance(legacy);
@@ -1507,7 +1504,7 @@ public final class Legacy1122BlockCore {
         var box = shape.bounds().move(pos);
         if (!org.kylebeep.legacyconnector.core.WholeBox.leaves(box, pos)) return shape;
         var eye = player.getEyePosition();
-        var end = eye.add((level.isClientSide ? player.getViewVector(1.0F) : player.getLookAngle()).scale(player.blockInteractionRange() + 1.0));
+        var end = eye.add(player.getViewVector(1.0F).scale(player.blockInteractionRange() + 1.0));
         return org.kylebeep.legacyconnector.core.WholeBox.target(box, pos, org.kylebeep.legacyconnector.core.WorldPositions.toFrame(level, pos, eye),
                 org.kylebeep.legacyconnector.core.WorldPositions.toFrame(level, pos, end), met -> {
                     var other = level.getBlockState(met);
@@ -1701,31 +1698,9 @@ public final class Legacy1122BlockCore {
             }
             return host.mcc$super$getCollisionShape(state, getter, pos, context);
         }
-        var query = org.kylebeep.legacyconnector.core.BoxQuery.at(pos, legacyconnector.v1_12_2.net.minecraft.util.math.AxisAlignedBB.class);
-        if (query != null && ownBoxes(query, state, pos)) return net.minecraft.world.phys.shapes.Shapes.empty();
         var entity = context instanceof net.minecraft.world.phys.shapes.EntityCollisionContext ec && ec.getEntity() != null ? entity(ec.getEntity()) : null;
         var shape = collisionBoxes(state, level, pos, entity);
         return shape != null ? shape : host.mcc$super$getCollisionShape(state, getter, pos, context);
-    }
-
-    /** A mod asks the world for the boxes in a box: the block puts its own into the list, as in 1.12.2. False when it failed. */
-    @SuppressWarnings({"unchecked", "rawtypes"})
-    private boolean ownBoxes(org.kylebeep.legacyconnector.core.BoxQuery query, BlockState state, BlockPos pos) {
-        boolean[] guard = IN_LEGACY_SHAPE.get();
-        List<Object> mine = new ArrayList<>();
-        guard[0] = true;
-        try {
-            query.answer(() -> legacy.addCollisionBoxToList(state(state), (World) query.world, pos(pos), (legacyconnector.v1_12_2.net.minecraft.util.math.AxisAlignedBB) query.mask,
-                    (List) mine, (legacyconnector.v1_12_2.net.minecraft.entity.Entity) query.entity, false));
-            query.boxes.addAll(mine);
-            return true;
-        } catch (RuntimeException | LinkageError e) {
-            LegacyCall.failed("collisionBoxes", legacy, e, null);
-            failure("addCollisionBoxToList", e);
-            return false;
-        } finally {
-            guard[0] = false;
-        }
     }
 
     /**
@@ -1790,18 +1765,6 @@ public final class Legacy1122BlockCore {
             LegacyCall.failed("getPistonPushReaction", legacy, e, null);
             return host.mcc$super$getPistonPushReaction(state);
         }
-    }
-
-    /** See {@link org.kylebeep.legacyconnector.core.OwnToolRule}. */
-    boolean rightTool(BlockState state, net.minecraft.world.item.ItemStack tool) {
-        if (!ownToolRule) return false;
-        try {
-            var held = org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.view(tool);
-            for (String type : held.getItem().getToolClasses(held)) if (legacy.isToolEffective(type, state(state))) return true;
-        } catch (RuntimeException | LinkageError e) {
-            LegacyCall.failed("isToolEffective", legacy, e, null);
-        }
-        return false;
     }
 
     @HostOverride
@@ -2531,18 +2494,6 @@ public final class Legacy1122BlockCore {
             failure("harvestBlock", e);
         } finally {
             Stacks1122.flushViews();
-        }
-    }
-
-    /** See {@link org.kylebeep.legacyconnector.core.SilkExperience}. */
-    Integer refusedSilkExperience(ServerLevel level, Player player, BlockPos pos, BlockState state, BlockEntity blockEntity, net.minecraft.world.item.ItemStack tool) {
-        if (!expDrop) return null;
-        try {
-            if (legacy.canSilkHarvest(world(level), pos(pos), state(state), player(player))) return null;
-            return getExpDrop(state, level, pos, blockEntity, player, tool);
-        } catch (RuntimeException | LinkageError e) {
-            LegacyCall.failed("canSilkHarvest", legacy, e, null);
-            return null;
         }
     }
 

@@ -92,7 +92,7 @@ public class Item {
         if (hooked != null) return hooked;
         double reach = mcc$reach(player);
         var eye = player.mcc$player().getEyePosition(1.0F);
-        var look = player.mcc$player().getLookAngle(); // rotationYaw: a machine's player turns its body and no tick turns the head after it
+        var look = player.mcc$player().getViewVector(1.0F);
         return world.rayTraceBlocks(
                 legacyconnector.v1_7_10.net.minecraft.util.Vec3.createVectorHelper(eye.x, eye.y, eye.z),
                 legacyconnector.v1_7_10.net.minecraft.util.Vec3.createVectorHelper(eye.x + look.x * reach, eye.y + look.y * reach, eye.z + look.z * reach),

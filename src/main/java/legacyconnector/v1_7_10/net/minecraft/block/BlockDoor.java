@@ -114,8 +114,8 @@ public class BlockDoor extends Block {
 
     @Override
     public void setBlockBoundsBasedOnState(legacyconnector.v1_7_10.net.minecraft.world.IBlockAccess world, int x, int y, int z) {
-        if (mcc$gamesOutline(world)) super.setBlockBoundsBasedOnState(world, x, y, z);
-        else func_150011_b(getFullMetadata(world, x, y, z));
+        if (mcc$modDoor()) func_150011_b(getFullMetadata(world, x, y, z));
+        else super.setBlockBoundsBasedOnState(world, x, y, z);
     }
 
     @Override

@@ -55,7 +55,7 @@ public class ItemTool extends Item {
     public float getDestroySpeed(ItemStack stack, IBlockState state) {
         try {
             for (String type : getToolClasses(stack)) {
-                if (state != null && state.getBlock().isToolEffective(type, state) || mcc$effective(type, state)) return efficiency; // the block is asked first, whether it names a tool or not
+                if (mcc$effective(type, state)) return efficiency;
             }
             return effectiveBlocks != null && state != null && effectiveBlocks.contains(state.getBlock()) ? efficiency : 1.0F;
         } catch (RuntimeException | LinkageError e) {

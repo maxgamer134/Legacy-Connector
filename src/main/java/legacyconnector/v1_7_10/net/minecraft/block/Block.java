@@ -1827,14 +1827,6 @@ public class Block {
         }
     }
 
-    /**
-     * Whether a block of the game is measured by its modern outline in this view: not in one of a mod's own (a blueprint, a cover), which has no block states. There
-     * 1.7.10's classes set the box from what the view answers; the last box of the shared block object would be that of some other place.
-     */
-    protected final boolean mcc$gamesOutline(IBlockAccess world) {
-        return mcc$vanilla != null && (world == null || world.mcc$blockGetter() != null);
-    }
-
     /** The modern collision (or outline) shape at the position, for a vanilla shell; null where it cannot be read. */
     private net.minecraft.world.phys.shapes.VoxelShape mcc$shellShape(IBlockAccess world, int x, int y, int z, boolean collision) {
         var state = mcc$shellState(world, x, y, z);
@@ -2061,36 +2053,14 @@ public class Block {
 
     /**
      * What the block's own {@link #dropBlockAsItemWithChance} drops, as a list: 1.7.10 broke, blew up and lost every block through it, the game now asks
-     * for the stacks. Item entities the block's code makes itself join the list; whatever else it puts into the world is there already.
+     * for the stacks. What the block's code puts into the world some other way is there already.
      */
     public final java.util.List<ItemStack> mcc$listDrops(World world, int x, int y, int z, int meta, float chance, int fortune) {
-        return mcc$list(() -> dropBlockAsItemWithChance(world, x, y, z, meta, chance, fortune));
-    }
-
-    /** The same for one stack: what the block's own {@link #dropBlockAsItem(World, int, int, int, ItemStack)} makes of it. */
-    public final java.util.List<ItemStack> mcc$listDrop(World world, int x, int y, int z, ItemStack stack) {
-        return mcc$list(() -> dropBlockAsItem(world, x, y, z, stack));
-    }
-
-    /**
-     * Whether the item entity belongs to the drops being listed: a block that puts its drops into the world itself is asked for the list by every break,
-     * and by mods that only want to know, so its items join the list and the game drops them.
-     */
-    public static boolean mcc$listsEntity(EntityItem item) {
-        Listing asked = mcc$LISTING.get();
-        if (asked == null || item.getClass() != EntityItem.class) return false;
-        ItemStack stack = item.getEntityItem();
-        if (stack == null || stack.mcc$count() <= 0) return false;
-        asked.drops.add(stack);
-        return true;
-    }
-
-    private java.util.List<ItemStack> mcc$list(Runnable drop) {
         Listing outer = mcc$LISTING.get();
         java.util.List<ItemStack> out = new ArrayList<>();
         mcc$LISTING.set(new Listing(this, out));
         try {
-            drop.run();
+            dropBlockAsItemWithChance(world, x, y, z, meta, chance, fortune);
         } finally {
             if (outer == null) mcc$LISTING.remove();
             else mcc$LISTING.set(outer);

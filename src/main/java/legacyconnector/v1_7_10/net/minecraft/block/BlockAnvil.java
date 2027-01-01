@@ -113,12 +113,11 @@ public class BlockAnvil extends BlockFalling {
 
     @Override
     protected void onStartFalling(legacyconnector.v1_7_10.net.minecraft.entity.item.EntityFallingBlock entity) {
-        entity.setHurtEntities(true);
     }
 
     @Override
     public void playSoundWhenFallen(World world, int x, int y, int z, int meta) {
-        world.playAuxSFX(1022, x, y, z, 0);
+        world.playSoundEffect(x + 0.5D, y + 0.5D, z + 0.5D, "random.anvil_land", 0.3F, world.rand.nextFloat() * 0.1F + 0.9F);
     }
 
     @Override

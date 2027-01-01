@@ -361,8 +361,6 @@ public final class LegacyJarTransformer {
         public final List<String> notes = new ArrayList<>();
         /** 1.7.10: every handler of the jar's mixins on the game's own classes and what became of it ({@link MixinsInPlace1710}), for the offline check. */
         public final List<String> mixinsInPlace = new ArrayList<>();
-        /** Every change by the jar's mixins that runs nowhere, with its reason ({@link LostMixins}), for the offline check. */
-        public final List<String> mixinsLost = new ArrayList<>();
         /** 1.20.1 pipeline: what became of the jar's mixins, for the offline survey ({@link Mixin1201Survey}); null when the jar went another way. */
         Mixin1201.Stats mixins;
         public int classes;
@@ -808,12 +806,12 @@ public final class LegacyJarTransformer {
 
     private static String decisionsOf(MixinQueue.Decisions d) {
         // no answer and an answer that changes nothing are the same to a translation: the first coremod of a set is what brings the queue
-        if (d == null || d.off().isEmpty() && d.refused().isEmpty() && d.notes().isEmpty() && d.listed().isEmpty() && d.registered().isEmpty()) return "none";
+        if (d == null || d.off().isEmpty() && d.refused().isEmpty() && d.notes().isEmpty() && d.listed().isEmpty()) return "none";
         java.util.Map<String, java.util.Set<String>> refused = new java.util.TreeMap<>();
         d.refused().forEach((config, mixins) -> refused.put(config, new java.util.TreeSet<>(mixins)));
         java.util.Map<String, java.util.Set<String>> listed = new java.util.TreeMap<>();
         d.listed().forEach((config, mixins) -> listed.put(config, new java.util.TreeSet<>(mixins)));
-        return TranslationDeps.digest(new java.util.TreeSet<>(d.off()) + "|" + refused + "|" + d.notes() + (listed.isEmpty() ? "" : "|" + listed) + (d.registered().isEmpty() ? "" : "|registered " + new java.util.TreeSet<>(d.registered())));
+        return TranslationDeps.digest(new java.util.TreeSet<>(d.off()) + "|" + refused + "|" + d.notes() + (listed.isEmpty() ? "" : "|" + listed));
     }
 
     private LegacyModSet modSet(LegacyVersion version) {
@@ -1506,10 +1504,8 @@ public final class LegacyJarTransformer {
             java.util.Set<String> droppedMixins = new java.util.HashSet<>(), reducedMixins = new java.util.HashSet<>();
             LegacyModSet mods = modSet(version).recorded();
             // 1.12.2: the booter's conditions and plugins; 1.7.10: the lists its early and late mixin loaders give in code
-            boolean asked = mixinDecisions != null && (version == LegacyVersion.V1_12_2 || version == LegacyVersion.V1_7_10 && (nodes.values().stream().anyMatch(LateMixinLists1710::isLoader)
-                    || outResources.entrySet().stream().anyMatch(e -> ConfigPlugins.read(e.getKey(), e.getValue()) != null)));
+            boolean asked = mixinDecisions != null && (version == LegacyVersion.V1_12_2 || version == LegacyVersion.V1_7_10 && nodes.values().stream().anyMatch(LateMixinLists1710::isLoader));
             MixinsInPlace1710.Result inPlace = new MixinsInPlace1710.Result();
-            LostMixins lostMixins = new LostMixins(String.join(", ", jar.mods.stream().map(m -> m.legacyId).filter(java.util.Objects::nonNull).sorted().limit(1).toList()) + " (" + jar.fileName() + ")", nodes.values());
             MixinQueue.Decisions own = asked ? mixinDecisions.apply(jar, mods) : null;
             if (asked) TranslationDeps.record(SetAnswersHosted.MIXINS, "", () -> decisionsOf(own));
             result.notes.addAll(LegacyMixinConfigs.apply(jar, outResources, nodes, hierarchy, droppedMixins, remapper::map, mods, own, reducedMixins, inPlace));
@@ -1518,15 +1514,7 @@ public final class LegacyJarTransformer {
             java.util.Set<String> withoutHandlers = new java.util.HashSet<>(droppedMixins);
             withoutHandlers.addAll(reducedMixins);
             result.notes.addAll(VanillaMixinHooks.finish(jar.mixinHooks, outResources, withoutHandlers, remapper::map, result.links,
-                    version == LegacyVersion.V1_7_10 ? shim.places() : java.util.Set.of(), inPlace, own == null ? Map.of() : own.listed(), lostMixins,
-                    c -> jar.mixinConfigsAlways.contains(c) || own != null && own.registered().contains(c)));
-            java.util.Set<String> refused = new java.util.HashSet<>();
-            if (own != null) own.refused().values().forEach(refused::addAll);
-            // (1.7.10: each change on a class of the game was judged by itself)
-            lostMixins.leftOut(nodes, droppedMixins, hierarchy, version != LegacyVersion.V1_7_10,
-                    m -> !MixinToggleConfigs.applies(m, mods) || refused.stream().anyMatch(n -> m.name.endsWith("/" + n.replace('.', '/'))));
-            lostMixins.write(outResources);
-            for (LostMixins.Lost l : lostMixins.all()) result.mixinsLost.add(l.line());
+                    version == LegacyVersion.V1_7_10 ? shim.places() : java.util.Set.of(), inPlace, own == null ? Map.of() : own.listed()));
             // a mixin that is not applied is never loaded: what it references of the legacy API is not a placeholder in use
             result.links.forgetReferencesFrom(droppedMixins);
         }

@@ -296,13 +296,10 @@ public class BiomeDecorator {
         bus.post(new legacyconnector.v1_7_10.net.minecraftforge.event.terraingen.DecorateBiomeEvent.Post(world, rand, cx, cz));
     }
 
-    /**
-     * Whether the legacy decorators make everything here: a mod's dimension, a mod's biome in a vanilla one's place after the game's own pass, or a
-     * mod that has a biome decorate by itself: the modern biome's features only stand for the decoration of a chunk being made.
-     */
+    /** Whether the legacy decorators make everything here: a mod's dimension, or a mod's biome in a vanilla one's place after the game's own pass. */
     static boolean mcc$own(World world) {
         var vanilla = org.kylebeep.legacyconnector.core.worldgen.LegacyBiomeFeature.vanillaPass();
-        return !org.kylebeep.legacyconnector.core.worldgen.LegacyBiomeFeature.running() || ownsDecoration(world) || vanilla != null && vanilla.made;
+        return ownsDecoration(world) || vanilla != null && vanilla.made;
     }
 
     /**
