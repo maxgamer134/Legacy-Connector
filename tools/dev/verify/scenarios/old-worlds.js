@@ -17,6 +17,9 @@ OW = (function () {
     }
     // NovaCraft's EntityVoidLightningBolt: its readEntityFromNBT is nothing but setDead(), so the mod itself ends it whenever a world is opened (0.5.8 loses it as well).
     var ENDS = {'nova_craft:void_lightning_bolt': true};
+    // Shots, arcs and a crystal of 1.16.5 mods: 0.6.3 itself does not find them when it opens its world again (log 2 of run 53185615004), no world holds them.
+    ['bloodmagic:throwing_dagger', 'bloodmagic:throwing_dagger_syringe', 'cofh_core:electric_arc', 'cofh_core:electric_field', 'draconicevolution:guardian_crystal', 'immersiveengineering:revolvershot',
+        'immersiveengineering:revolver_shot_flare', 'immersiveengineering:revolver_shot_homing', 'immersiveengineering:revolver_shot_wolfpack'].forEach(function (n) { ENDS[n] = true; });
     function made() {
         var l = Files.readAllLines(server.getWorldPath(Root).resolve('lcs-made.tsv')), out = [];
         for (var i = 0; i < l.size(); i++) { var c = ('' + l.get(i)).split('\t'); if (!ENDS[c[2]] || c[0] !== 'entity_type') out.push({kind: c[0], n: +c[1], name: c[2]}); }
