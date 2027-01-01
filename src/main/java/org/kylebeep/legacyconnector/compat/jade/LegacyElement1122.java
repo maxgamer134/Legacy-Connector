@@ -42,6 +42,7 @@ final class LegacyElement1122 extends Element {
             GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
             draw.run();
         } catch (RuntimeException | LinkageError e) {
+            RenderContext.failed();
             broken = true;
         } finally {
             RenderContext.end();

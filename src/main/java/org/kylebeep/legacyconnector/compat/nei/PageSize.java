@@ -308,6 +308,7 @@ public final class PageSize {
                 if (b != null) out[i] = new int[] {b[0], b[1] - FAR, b[0] + b[2], b[1] + b[3] - FAR};
             }
         } catch (RuntimeException | LinkageError e) {
+            RenderContext.failed();
             if (FAILED.add(h.getClass())) LOG.warn("NEI handler {}: a recipe could not be measured: {}", h.getClass().getName(), e.toString());
         } finally {
             RenderContext.end();

@@ -1117,6 +1117,7 @@ public final class EventBridge1710 {
             fml().post(new TickEvent.RenderTickEvent(phase, partial));
             if (legacyLocal != null) frameShiftY = legacyLocal.mcc$y() - before;
         } catch (RuntimeException | LinkageError e) {
+            org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.failed();
             org.slf4j.LoggerFactory.getLogger("LegacyConnector/Hud").warn("A render tick handler failed: {}", e.toString());
         } finally {
             org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.end();
@@ -1371,6 +1372,7 @@ public final class EventBridge1710 {
             org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.bindModernSkin(skinned.getSkin().texture()); // 64x64, the part's boxes are 64x32
             part.render(0.0625F);
         } catch (RuntimeException | LinkageError ex) {
+            org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.failed();
             if (hatFailures++ < 3) org.slf4j.LoggerFactory.getLogger("LegacyConnector/Render").warn("A mod's own hat part failed to draw", ex);
         } finally {
             org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.endModernSkin();

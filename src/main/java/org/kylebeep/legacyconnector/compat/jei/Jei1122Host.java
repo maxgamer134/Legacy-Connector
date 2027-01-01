@@ -310,6 +310,7 @@ public abstract class Jei1122Host {
         try {
             legacy.render(legacyconnector.v1_12_2.net.minecraft.client.Minecraft.getMinecraft(), 0, 0, ingredient);
         } catch (RuntimeException | LinkageError e) {
+            RenderContext.failed();
             if (FAILED.add(legacy.getClass())) LOG.debug("1.12.2 JEI renderer {} failed: {}", legacy.getClass().getName(), e.toString());
         } finally {
             RenderContext.end();
@@ -1226,6 +1227,7 @@ public abstract class Jei1122Host {
                 recipe.wrapper().drawInfo(mc, getWidth(), getHeight(), (int) mouseX, (int) mouseY);
                 for (Layout layout : ownSlots.getOrDefault(recipe.wrapper(), List.of())) layout.drawExtras(mc, (int) mouseX, (int) mouseY);
             } catch (RuntimeException | LinkageError e) {
+                RenderContext.failed();
                 if (FAILED.add(recipe.wrapper().getClass())) LOG.warn("1.12.2 JEI category {} failed to draw a recipe", uid, e);
             } finally {
                 org.kylebeep.legacyconnector.compat.nei.PageWindow.end();
@@ -1893,6 +1895,7 @@ public abstract class Jei1122Host {
         try {
             legacy.draw(legacyconnector.v1_12_2.net.minecraft.client.Minecraft.getMinecraft(), x, y);
         } catch (RuntimeException | LinkageError e) {
+            RenderContext.failed();
             if (FAILED.add(legacy.getClass())) LOG.debug("1.12.2 JEI drawable {} failed: {}", legacy.getClass().getName(), e.toString());
         } finally {
             RenderContext.end();

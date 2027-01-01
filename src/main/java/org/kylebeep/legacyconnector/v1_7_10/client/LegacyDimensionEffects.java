@@ -329,6 +329,7 @@ public final class LegacyDimensionEffects extends DimensionSpecialEffects {
             handler.render(partialTick, (WorldClient) World.mcc$wrap(level), legacyconnector.v1_7_10.net.minecraft.client.Minecraft.getMinecraft());
             return true;
         } catch (RuntimeException | LinkageError e) {
+            RenderContext.failed();
             fail(p, what, e);
             return false;
         } finally {

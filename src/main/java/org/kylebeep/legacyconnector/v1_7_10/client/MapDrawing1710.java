@@ -35,6 +35,7 @@ public final class MapDrawing1710 {
             if (custom != null) custom.renderItem(IItemRenderer.ItemRenderType.FIRST_PERSON_MAP, view, Minecraft.mcc$get$thePlayer(mc), mc.getTextureManager(), data);
             else if (data != null) mc.entityRenderer.getMapItemRenderer().func_148250_a(data, false);
         } catch (RuntimeException | LinkageError e) {
+            RenderContext.failed();
             if (!failed) org.slf4j.LoggerFactory.getLogger("LegacyConnector/Maps").warn("Drawing the held map {} failed (reported once)", stack, e);
             failed = true;
         } finally {

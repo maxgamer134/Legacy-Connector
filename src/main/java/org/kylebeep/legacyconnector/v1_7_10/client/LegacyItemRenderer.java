@@ -164,7 +164,6 @@ public class LegacyItemRenderer extends BlockEntityWithoutLevelRenderer {
         pose.pushPose();
         int outer = RenderContext.saveCull();
         RenderContext.beginItem(pose, buffers, light, overlay);
-        double[] shift = legacyconnector.v1_7_10.net.minecraft.client.renderer.Tessellator.mcc$shift();
         Runnable unblend = null;
         boolean mirrored = RenderContext.mirrored();
         try {
@@ -262,8 +261,9 @@ public class LegacyItemRenderer extends BlockEntityWithoutLevelRenderer {
                 if (flatInventory) RenderContext.setLighting(lightingBefore);
             }
         } catch (RuntimeException | LinkageError e) {
+            RenderContext.failed();
             // a broken legacy renderer must not take the inventory down
-            legacyconnector.v1_7_10.net.minecraft.client.renderer.Tessellator.mcc$takeBack(shift);
+            RenderContext.failed();
             logOnce(renderer.getClass().getName(), e);
         } finally {
             if (unblend != null) unblend.run();
@@ -377,7 +377,6 @@ public class LegacyItemRenderer extends BlockEntityWithoutLevelRenderer {
             pose.translate(0, up, 0);
             int outer = RenderContext.saveCull();
             RenderContext.beginItem(pose, buffers, light, net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY);
-            double[] shift = legacyconnector.v1_7_10.net.minecraft.client.renderer.Tessellator.mcc$shift();
             try {
                 RenderContext.setCull(true);
                 RenderContext.setSheet(ownSheet(view));
@@ -385,7 +384,7 @@ public class LegacyItemRenderer extends BlockEntityWithoutLevelRenderer {
                 DroppedItemLook.draw(legacyconnector.v1_7_10.net.minecraft.client.renderer.entity.RenderItem.getInstance(), entity, 0, 0, 0,
                         partialTicks, textures, dropBlocks);
             } catch (RuntimeException | LinkageError e) {
-                legacyconnector.v1_7_10.net.minecraft.client.renderer.Tessellator.mcc$takeBack(shift);
+                RenderContext.failed();
                 logOnce(view.getItem().getClass().getName() + "#dropped", e);
             } finally {
                 RenderContext.setSheet(null);
@@ -491,6 +490,7 @@ public class LegacyItemRenderer extends BlockEntityWithoutLevelRenderer {
                 }
             }
         } catch (RuntimeException | LinkageError e) {
+            RenderContext.failed();
             logOnce(item.getClass().getName() + "#icon", e);
         } finally {
             legacyconnector.v1_7_10.org.lwjgl.opengl.GL11.glColor4f(1F, 1F, 1F, 1F);
@@ -576,7 +576,6 @@ public class LegacyItemRenderer extends BlockEntityWithoutLevelRenderer {
         pose.pushPose();
         int outer = RenderContext.saveCull();
         RenderContext.beginItem(pose, buffers, light, overlay);
-        double[] shift = legacyconnector.v1_7_10.net.minecraft.client.renderer.Tessellator.mcc$shift();
         try {
             RenderContext.setCull(culls(context, view, (outer & 1) != 0));
             RenderContext.bindTexture(net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_BLOCKS);
@@ -600,7 +599,7 @@ public class LegacyItemRenderer extends BlockEntityWithoutLevelRenderer {
                 if (blend) RenderContext.popAttrib();
             }
         } catch (RuntimeException | LinkageError e) {
-            legacyconnector.v1_7_10.net.minecraft.client.renderer.Tessellator.mcc$takeBack(shift);
+            RenderContext.failed();
             logOnce(block.getClass().getName() + "#held", e);
         } finally {
             RenderContext.setSheet(null);
@@ -631,7 +630,6 @@ public class LegacyItemRenderer extends BlockEntityWithoutLevelRenderer {
         pose.pushPose();
         int outer = RenderContext.saveCull();
         RenderContext.beginItem(pose, buffers, light, overlay);
-        double[] shift = legacyconnector.v1_7_10.net.minecraft.client.renderer.Tessellator.mcc$shift();
         try {
             RenderContext.setCull(culls(context, view, (outer & 1) != 0));
             if (!handler.shouldRender3DInInventory(renderId)) return false;
@@ -675,7 +673,7 @@ public class LegacyItemRenderer extends BlockEntityWithoutLevelRenderer {
             // AE2: renderInventoryBlock does nothing, its block items are drawn by an IItemRenderer instead.
             return RenderContext.drawCount() != before;
         } catch (RuntimeException | LinkageError e) {
-            legacyconnector.v1_7_10.net.minecraft.client.renderer.Tessellator.mcc$takeBack(shift);
+            RenderContext.failed();
             logOnce(handler.getClass().getName(), e);
             return true; // a broken legacy renderer must not take the inventory down
         } finally {

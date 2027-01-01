@@ -98,6 +98,7 @@ public final class LegacyEffectIcons {
             potion.renderInventoryEffect(x, y, legacyconnector.v1_7_10.net.minecraft.potion.PotionEffect.mcc$wrap(instance),
                     legacyconnector.v1_7_10.net.minecraft.client.Minecraft.getMinecraft());
         } catch (RuntimeException | LinkageError e) {
+            RenderContext.failed();
             // the row keeps the icon drawn above
         } finally {
             RenderContext.end();
