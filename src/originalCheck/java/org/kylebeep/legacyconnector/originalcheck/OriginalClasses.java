@@ -33,7 +33,16 @@ final class OriginalClasses extends ClassLoader {
     private final Path file;
     private final boolean beta;
 
+    /** Forge's own classes (obfuscated names) and the access its files open: class to member to the words; empty for the plain game. */
+    private final Map<String, byte[]> forge = new HashMap<>();
+    private final Map<String, Map<String, String>> opened = new HashMap<>();
+
     OriginalClasses(Path clientJar, LegacyVersion version) throws IOException {
+        this(clientJar, version, java.util.List.of());
+    }
+
+    /** {@code forgeJars}: Forge's universal jar and the launcher's: the game is then the one Forge patched, as mods met it. */
+    OriginalClasses(Path clientJar, LegacyVersion version, java.util.List<Path> forgeJars) throws IOException {
         super("original-" + version.id(), OriginalClasses.class.getClassLoader());
         file = clientJar;
         beta = version == LegacyVersion.VB1_7_3;
@@ -43,11 +52,25 @@ final class OriginalClasses extends ClassLoader {
             for (String name : jar.keySet()) obfuscated.put(names.map(name).replace('/', '.'), name);
             return;
         }
-        CoremodHookScan.OldClasses old = CoremodHookScan.oldClasses(clientJar, version.id(), ForgeBinPatches.NONE);
+        ForgeBinPatches patches = ForgeBinPatches.NONE;
+        if (!forgeJars.isEmpty()) {
+            Path cache = java.nio.file.Files.createTempDirectory("patches");
+            patches = ForgeBinPatches.read(forgeJars.get(0), cache.resolve("patches"));
+            if (patches.isEmpty()) throw new IOException("no patches of Forge in " + forgeJars.get(0).getFileName());
+        }
+        CoremodHookScan.OldClasses old = CoremodHookScan.oldClasses(clientJar, version.id(), patches);
         McpMappings mcp = McpMappings.forVersion(version);
         Remapper srg = old.srg();
-        jar = old.classes();
-        for (String name : jar.keySet()) obfuscated.put(srg.map(name).replace('/', '.'), name);
+        jar = new HashMap<>(old.classes());
+        for (Path p : forgeJars) {
+            for (var e : classesOf(p).entrySet()) {
+                // Forge's jar also has the inner classes its patches add to the game, under obfuscated names without a package
+                if (e.getKey().matches("net/minecraftforge/.*|cpw/mods/.*|net/minecraft/launchwrapper/.*|[a-z]+\\$\\w+")) forge.putIfAbsent(e.getKey(), e.getValue());
+            }
+            access(p, mcp);
+        }
+        jar.putAll(forge);
+        for (String name : jar.keySet()) obfuscated.put(renamed(srg, name).replace('/', '.'), name);
         // two members of one class may have got the same MCP name: the second keeps its SRG name
         Set<String> kept = new HashSet<>();
         for (Map.Entry<String, byte[]> e : jar.entrySet()) {
@@ -71,21 +94,59 @@ final class OriginalClasses extends ClassLoader {
         names = new Remapper() {
             @Override
             public String map(String name) {
-                return srg.map(name);
+                return renamed(srg, name);
             }
 
             @Override
             public String mapFieldName(String owner, String name, String desc) {
-                String id = srg.mapFieldName(owner, name, desc);
+                String id = above(owner, c -> srg.mapFieldName(c, name, desc), name);
                 return kept.contains(id) ? id : mcp.field(id);
             }
 
             @Override
             public String mapMethodName(String owner, String name, String desc) {
-                String id = srg.mapMethodName(owner, name, desc);
+                String id = above(owner, c -> srg.mapMethodName(c, name, desc), name);
                 return kept.contains(id) ? id : mcp.method(id);
             }
         };
+    }
+
+    /** An inner class Forge's patch added has no name of its own in the table: it goes with the class around it, as FML's own remapper names it. */
+    private static String renamed(Remapper srg, String name) {
+        String own = srg.map(name);
+        int inner = name.lastIndexOf('$');
+        return inner > 0 && (own == null || own.equals(name)) ? renamed(srg, name.substring(0, inner)) + name.substring(inner) : own == null ? name : own;
+    }
+
+    /** A member of one of Forge's classes has its name from the class of the game above it that has it too. */
+    private String above(String owner, java.util.function.UnaryOperator<String> name, String plain) {
+        String found = name.apply(owner);
+        byte[] b = found.equals(plain) ? forge.get(owner) : null;
+        if (b == null) return found;
+        ClassReader r = new ClassReader(b);
+        if (r.getSuperName() != null) found = above(r.getSuperName(), name, plain);
+        for (String i : r.getInterfaces()) if (found.equals(plain)) found = above(i, name, plain);
+        return found;
+    }
+
+    /** Forge's access transformer files: {@code public-f net.minecraft.block.Block field_149764_J}. */
+    private void access(Path forgeJar, McpMappings mcp) throws IOException {
+        try (ZipFile zip = new ZipFile(forgeJar.toFile())) {
+            for (var e : java.util.Collections.list(zip.entries())) {
+                if (!e.getName().endsWith("_at.cfg")) continue;
+                try (var in = zip.getInputStream(e)) {
+                    for (String line : new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8).split("\\R")) {
+                        String[] p = line.replaceFirst("#.*", "").trim().split("\\s+");
+                        if (p.length < 2) continue;
+                        Map<String, String> row = opened.computeIfAbsent(p[1], k -> new HashMap<>());
+                        String member = p.length == 2 ? "" : p[2].startsWith("<init>") ? p[2] : p[2].replaceFirst("\\(.*", p[2].startsWith("*") ? "()" : "");
+                        row.put(member, p[0]);
+                        row.put(mcp.method(member), p[0]);
+                        row.put(mcp.field(member), p[0]);
+                    }
+                }
+            }
+        }
     }
 
     private static Map<String, byte[]> classesOf(Path clientJar) throws IOException {
@@ -126,7 +187,7 @@ final class OriginalClasses extends ClassLoader {
 
     @Override
     protected Class<?> loadClass(String name, boolean resolve) throws ClassNotFoundException {
-        if (!name.startsWith("net.minecraft.")) return super.loadClass(name, resolve);
+        if (!name.startsWith("net.minecraft.") && !forge.containsKey(name.replace('.', '/'))) return super.loadClass(name, resolve);
         synchronized (getClassLoadingLock(name)) {
             Class<?> c = findLoadedClass(name);
             return c != null ? c : findClass(name);
@@ -160,12 +221,37 @@ final class OriginalClasses extends ClassLoader {
         }
     }
 
+    private ClassVisitor opener(ClassVisitor next, String name) {
+        Map<String, String> rows = opened.getOrDefault(name, Map.of());
+        return new ClassVisitor(Opcodes.ASM9, next) {
+            @Override
+            public void visit(int version, int access, String n, String signature, String above, String[] interfaces) {
+                super.visit(version, Access.open(access, rows.get("")), n, signature, above, interfaces);
+            }
+
+            @Override
+            public void visitInnerClass(String n, String outer, String inner, int access) {
+                super.visitInnerClass(n, outer, inner, Access.open(access, opened.getOrDefault(n.replace('/', '.'), Map.of()).get("")));
+            }
+
+            @Override
+            public FieldVisitor visitField(int access, String n, String desc, String signature, Object value) {
+                return super.visitField(Access.open(access, rows.getOrDefault(n, rows.get("*"))), n, desc, signature, value);
+            }
+
+            @Override
+            public MethodVisitor visitMethod(int access, String n, String desc, String signature, String[] exceptions) {
+                return Access.noEnd(super.visitMethod(Access.open(access, rows.getOrDefault(n.equals("<init>") ? n + desc : n, rows.get("*()"))), n, desc, signature, exceptions));
+            }
+        };
+    }
+
     @Override
     protected Class<?> findClass(String name) throws ClassNotFoundException {
         String obf = obfuscated.get(name);
         if (obf == null) throw new ClassNotFoundException(name);
         ClassWriter w = new ClassWriter(0);
-        new ClassReader(jar.get(obf)).accept(new ClassRemapper(w, names), 0);
+        new ClassReader(jar.get(obf)).accept(new ClassRemapper(opened.isEmpty() ? w : opener(w, name), names), 0);
         byte[] b = w.toByteArray();
         return defineClass(name, b, 0, b.length);
     }

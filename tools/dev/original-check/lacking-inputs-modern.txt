@@ -1,0 +1,800 @@
+.addCurativeItem
+.allowMipmapLowering
+.allowedInCreativeTab
+.apply
+.areCapsCompatible
+.areShareTagsEqual
+.asProvider
+.background
+.badlandsBiome
+.bambooJungleBiome
+.bambooJungleHillsBiome
+.basaltDeltasBiome
+.bind
+.birchForestBiome
+.bootstrap
+.bredAnimals
+.calculateAllNormals
+.calculateNormals
+.canBuild
+.checkCompatibility
+.coldOceanBiome
+.configuredCodec
+.containedIn
+.createInstance
+.createNumberFlags
+.createOptionalTagKey
+.createPiece
+.createVanillaFluidAttributes
+.crimsonForestBiome
+.darkForestBiome
+.deepWarmOceanBiome
+.deserializeFromLegacy
+.desertBiome
+.elementKey
+.endBarrensBiome
+.endHighlandsBiome
+.endMidlandsBiome
+.erodedBadlandsBiome
+.findCorridorSize
+.findCrossing
+.findStairs
+.fixUpDimensionsData
+.fixed
+.flowerForestBiome
+.foreground
+.forestBiome
+.frozenOceanBiome
+.getASMType
+.getAdd
+.getAllStates
+.getAllowModifications
+.getAllowOverrides
+.getBake
+.getBlend
+.getBundlerInfo
+.getCaveY
+.getClear
+.getCreate
+.getDecorations
+.getDefault
+.getElementOptional
+.getFMLVersionNumber
+.getGuiGraphics
+.getGuiSortColor
+.getLegacyNames
+.getLootTableDeserializer
+.getMaxId
+.getMetadataSection
+.getMinId
+.getMissingFactory
+.getName
+.getOriginalState
+.getOutcome
+.getPacketData
+.getPacketsByIds
+.getPart
+.getPartialTick
+.getParts
+.getPistonMoveType
+.getPlayer
+.getRawBuilder
+.getRootResource
+.getRot
+.getSaveToDisc
+.getScale
+.getStructureHelper
+.getSync
+.getType
+.getValidate
+.getWindow
+.giantTreeTaiga
+.handleEscape
+.handleEscapePretty
+.homogeneousList
+.isBoxFullyWithinWorldBorder
+.isBuiltin
+.isCurativeItem
+.isFoil
+.isSkippable
+.isStartChunk
+.isSystem
+.isValidSlotForItem
+.isVanilla
+.isXZRectangleFull
+.isZStripFull
+.itemPickedUpByEntity
+.jungleBiome
+.jungleEdgeBiome
+.jungleHillsBiome
+.legacyName
+.listRawPaths
+.lukeWarmOceanBiome
+.mapColors
+.modifiedJungleBiome
+.modifiedJungleEdgeBiome
+.mountainBiome
+.mushroomFieldsBiome
+.netherWastesBiome
+.numberHasMax
+.numberHasMin
+.oceanBiome
+.onEventTriggered
+.onResourceManagerReload
+.packId
+.passThrough
+.pastEvents
+.plainsBiome
+.putAttributesOld
+.queuedUpdateSize
+.registerMapping
+.removeElement
+.removeTag
+.render
+.riverBiome
+.sampleAndLerp
+.savanaPlateauBiome
+.savannaBiome
+.savePlayerScores
+.sendsTelemetryEvent
+.serializeToJson
+.setAdvancement
+.setCanceled
+.setContents
+.setDirty
+.setOutput
+.setResult
+.showLoadWarnings
+.smallEndIslandsBiome
+.sortMap
+.soulSandValleyBiome
+.special
+.stable
+.startX
+.startY
+.swampBiome
+.taigaBiome
+.tamedAnimal
+.test
+.theEndBiome
+.toCountAndSize
+.toString
+.travelledThroughNether
+.tundraBiome
+.updateAndValidate
+.warmOceanBiome
+.warpedForestBiome
+.withBiomeConfig
+.woodedBadlandsPlateauBiome
+.writeBees
+AccessTransformerEngine.values
+Advancement.getRoot
+AdvancementRewards.deserialize
+AdvancementVisibilityEvaluator.isVisible
+AndHolderSet.codec
+AnimationStateMachine.getMissing
+AnyHolderSet.codec
+Arrow.getCustomColor
+AxolotlAi.getTemptations
+B3DClip.values
+B3DLoader.values
+BannerBlockEntity.TAG_PATTERNS
+BeehiveBlock.getRandomOffset
+BeehiveBlockEntity.BEES
+BeehiveBlockEntity.TAG_FLOWER_POS
+BiomeManager.getAdditionalOverworldBiomes
+Block.stateById
+BlockEntitySignTextStrictJsonFix.GSON
+Camel.TEMPTATION_ITEM
+CamelAi.getTemptations
+CapabilityManager.values
+Carving.byName
+ColourScheme.BLACK
+ColourScheme.RED
+ColourScheme.values
+CommandBuildContext.configurable
+CommonClipTypeAdapterFactory.values
+CommonLinks.extendRealms
+CommonTimeValueTypeAdapterFactory.values
+ConditionReference.conditionReference
+ConditionalAdvancement.processConditional
+ConfigTracker.INSTANCE
+ConnectionType.forVersionFlag
+ConnectionType.values
+ContextAwarePredicate.toJson
+CriteriaTriggers.all
+Criterion.criterionFromNetwork
+DamageEnchantment.ALL
+DamageEnchantment.ARTHROPODS
+DamageEnchantment.UNDEAD
+DebugLevelSource.getBlockStateFor
+Decoder.unsigned
+DecoratedPotPatterns.location
+Decorations.EMPTY
+Decorations.load
+DeferredWorkQueue.lookup
+DyeableLeatherItem.DEFAULT_LEATHER_COLOR
+DyeableLeatherItem.TAG_COLOR
+DyeableLeatherItem.TAG_DISPLAY
+Effect.byId
+Element.values
+Enchantment.byId
+EnchantmentPredicate.fromJson
+EntityEquipmentPredicate.fromJson
+EntityPredicate.fromJsonArray
+EntitySubPredicate.fromJson
+EntityTooltipInfo.create
+EntityType.byId
+EntityTypePredicate.fromJson
+EntityTypePredicate.of
+EntityVariantPredicate.create
+Event.values
+EventGenerator.fromFunction
+FailureReason.values
+FinalState.CONFLICT
+FinalState.MAKEFINAL
+FinalState.values
+FishingHookPredicate.fromJson
+FluidPredicate.fromJson
+ForgeDeferredRegistriesSetup.setup
+ForgeHooks.getLootTableDeserializer
+ForgeI18n.loadLanguageData
+ForgeI18n.stripSpecialChars
+ForgeRegistries.SOUND_EVENTS
+ForgeTextureMetadata.SERIALIZER
+Format.values
+FrameTimer.LOGGING_LENGTH
+FriendlyByteBuf.getVarLongSize
+Frog.TEMPTATION_ITEM
+FrogAi.getTemptations
+FunctionReference.functionReference
+GameData.generateRegistryEvents
+GameData.register_impl
+GoatAi.getTemptations
+GossipType.byId
+GrassColorModifier.byName
+GsonAdapterFactory.builder
+GuiOverlayManager.getOverlays
+GuiOverlayManager.init
+IModStateTransition.buildNoopTransition
+IdentityClip.values
+IdentityJointClip.values
+IdentityValue.values
+Item.byId
+Lazy.of
+LightPredicate.fromJson
+LighthingBoltPredicate.fromJson
+ListenerList.clearBusID
+LootDataManager.EMPTY_LOOT_TABLE_KEY
+LootItemConditions.createGsonAdapter
+LootItemFunctions.createGsonAdapter
+LootPoolEntries.createGsonAdapter
+MappedRegistry.getKnownRegistries
+MobEffect.byId
+MobEffect.getIdFromNullable
+ModLauncherFactory.hasPendingWrapperClass
+ModLoadingPhase.values
+ModLoadingState.empty
+ModLoadingState.withInline
+Mode.values
+Models.getHiddenModelPart
+Models.getParts
+Models.values
+Modifier.DEFAULT
+Modifier.PROTECTED
+Modifier.PUBLIC
+Modifier.values
+ModifierProcessor.finalState
+NamedEventListener.DEBUG
+NbtProviders.createGsonAdapter
+NotHolderSet.codec
+NumberProviders.createGsonAdapter
+ObjectHolderRegistry.removeHandler
+OrHolderSet.codec
+PackCompatibility.forFormat
+PacketFlow.CLIENTBOUND
+PacketFlow.SERVERBOUND
+PlayerPredicate.fromJson
+PotionUtils.TAG_CUSTOM_POTION_COLOR
+PotionUtils.TAG_CUSTOM_POTION_EFFECTS
+PotionUtils.TAG_POTION
+PrimaryLevelData.parse
+Rabbit.EVIL_ARMOR_VALUE
+RegistryCodecs.fullCodec
+RegistryCodecs.networkCodec
+RegistryManager.generateRegistryPackets
+RegistryManager.getRegistryNamesForSyncToClient
+RegistryManager.getVanillaRegistryKeys
+RegistryManager.postNewRegistryEvent
+RenderElement.clamp
+RenderElement.hsvToRGB
+RenderType.values
+ReplaceItemCommand.register
+ResourceAccess.forResourceManager
+RuleSource.bootstrap
+ScoreboardNameProviders.createGsonAdapter
+SectionPos.aroundChunk
+SetAttributesFunction.modifier
+SetContainerLootTable.withLootTable
+SetNameFunction.setName
+SharedConstants.filterText
+ShulkerItemStackInvWrapper.createDefaultProvider
+SkullBlockEntity.TAG_NOTE_BLOCK_SOUND
+SnifferAi.getTemptations
+SoundEvent.byId
+StartupMessageManager.addModMessage
+StartupMessageManager.addProgressBar
+StartupMessageManager.mcLoaderConsumer
+StartupMessageManager.modLoaderConsumer
+StartupMessageManager.prependProgressBar
+StatusOnly.read
+TargetType.values
+TextComponentMessageFormatHandler.handle
+TextureAtlasSpriteLoaderManager.init
+ThreadSelector.values
+TooltipPart.CAN_PLACE
+TransformationHelper.slerp
+TransformerProcessor.main
+TriggerInstance.bredAnimals
+TriggerInstance.changedDurability
+TriggerInstance.channeledLightning
+TriggerInstance.entityKilledPlayer
+TriggerInstance.fallFromHeight
+TriggerInstance.gotEffectsFrom
+TriggerInstance.hasEffects
+TriggerInstance.lighthingStrike
+TriggerInstance.located
+TriggerInstance.lootTableUsed
+TriggerInstance.playerHurtEntity
+TriggerInstance.playerKilledEntity
+TriggerInstance.shotCrossbow
+TriggerInstance.tamedAnimal
+TriggerInstance.targetHit
+TriggerInstance.thrownItemPickedUpByEntity
+TriggerInstance.thrownItemPickedUpByPlayer
+Turtle.FOOD_ITEMS
+Type.byIcon
+Type.byName
+Type.values
+UsernameCache.getLastKnownUsername
+UsernameCache.getMap
+WorldPresets.fromSettings
+new AccessTransformerList
+new AccessTransformerService
+new Action
+new AddPackFindersEvent
+new AddReloadListenerEvent
+new Added
+new AdvancementEarnEvent
+new AdvancementEvent
+new AdvancementLoadFix
+new AdvancementProgressEvent
+new AdvancementRewards
+new AdventureModeCheck
+new AllowDespawn
+new AlterGroundEvent
+new AnimalTameEvent
+new AnvilRepairEvent
+new AnvilUpdateEvent
+new Applicable
+new ArrowLooseEvent
+new ArrowNockEvent
+new ArtifactVersionSerializer
+new AtEntity
+new AtParserBaseListener
+new AtParserBaseVisitor
+new AtParserErrorListener
+new AtPosition
+new AttachCapabilitiesEvent
+new AttackEntityEvent
+new AttributeSupplier
+new AzaleaTreeGrower
+new BabyEntitySpawnEvent
+new BakingCompleted
+new BasaltDeltasSurfaceBuilder
+new BlockEvent
+new BlockFlags
+new BlockPredicate
+new BlockPredicateArgument
+new BlockStateArgument
+new BlockToolModificationEvent
+new BonemealEvent
+new BreakEvent
+new BreakSpeed
+new BrewingRecipeRegistry
+new ByteBufUtils
+new CapabilityAnimation
+new CapabilityInjectDefinalize
+new CapabilityTokenSubclass
+new Change
+new ChannelList
+new Chat
+new CherryTreeGrower
+new ChorusFruit
+new ChunkDataEvent
+new ChunkEvent
+new ChunkTicketLevelUpdatedEvent
+new ChunkWatchEvent
+new ClassLoaderFactory
+new ClassTarget
+new ClientChatReceivedEvent
+new ClientForgeMod
+new ClientPlayerChangeGameTypeEvent
+new ClientPlayerNetworkEvent
+new ClientboundDamageEventPacket
+new ClientboundDisguisedChatPacket
+new ClientboundGameProfilePacket
+new ClientboundHelloPacket
+new ClientboundLoginPacket
+new ClientboundPingPacket
+new ClientboundPlayerCombatEnterPacket
+new ClientboundPongResponsePacket
+new ClientboundServerDataPacket
+new ClientboundSetDisplayObjectivePacket
+new ClientboundSetScorePacket
+new ClientboundUpdateEnabledFeaturesPacket
+new Clips
+new Clone
+new Close
+new Color
+new Colour
+new CombatEntry
+new CommandEvent
+new CompositeLootItemCondition
+new CompositeModelData
+new CompositionValue
+new ComputeCameraAngles
+new ComputeFogColor
+new ComputeFov
+new ComputeFovModifierEvent
+new ConditionalAdvancement
+new ConditionalRecipe
+new ConfigScreenHandler
+new ConstValue
+new Constants
+new ContainedJarIdentifier
+new ContainedJarIdentifierSerializer
+new ContainedJarMetadataSerializer
+new ContainedVersionSerializer
+new CraftingHelper
+new CreateFluidSourceEvent
+new CreateSpawnPosition
+new CriticalHitEvent
+new CropGrowEvent
+new CustomizeGuiOverlayEvent
+new DamagePredicate
+new DamageSourcePredicate
+new DebugText
+new DecodeException
+new DecoratedFeature
+new Decorations
+new DefaultItemAnimationCapabilityProvider
+new DeferredWorkQueue
+new Deserializers
+new Detonate
+new DisplayText
+new DisplayWindow
+new DoubleArgumentSerializer
+new DungeonHooks
+new DungeonMob
+new ElementShader
+new EnchantmentLevelSetEvent
+new EnchantmentPredicate
+new EnderEntity
+new EnderManAngerEvent
+new EnderPearl
+new EnteringSection
+new EntityAttributeCreationEvent
+new EntityAttributeModificationEvent
+new EntityConstructing
+new EntityEquipmentPredicate
+new EntityInteract
+new EntityInteractSpecific
+new EntityItemPickupEvent
+new EntityJoinLevelEvent
+new EntityLeaveLevelEvent
+new EntityMobGriefingEvent
+new EntityMountEvent
+new EntityMultiPlaceEvent
+new EntityPlaceEvent
+new EntitySelectorParser
+new EntityStruckByLightningEvent
+new EntityTeleportEvent
+new EntityTravelToDimensionEvent
+new EntityTypeTags
+new ErodedBadlandsSurfaceBuilder
+new EventAccessTransformer
+new EventBusEngine
+new EventDispatcher
+new EventListenerHelper
+new EventSubclassTransformer
+new Expired
+new ExplosionEvent
+new ExtendedServerListData
+new EyeHeight
+new FMLClientSetupEvent
+new FMLCommonSetupEvent
+new FMLConstructModEvent
+new FMLDedicatedServerSetupEvent
+new FMLLoadCompleteEvent
+new FMLWorldPersistenceHook
+new Face
+new FarmlandTrampleEvent
+new FieldTarget
+new FillBucketEvent
+new FillPlayerHead
+new FinalizeSpawn
+new Finish
+new FloatArgumentSerializer
+new FluidModel
+new FluidPlaceBlockEvent
+new FluidPredicate
+new ForgeChunkManager
+new ForgeDeferredRegistriesSetup
+new ForgeI18n
+new ForgeRegistries
+new ForgeStatesProvider
+new ForgeWorldTypeScreens
+new FrameTimer
+new FrozenOceanSurfaceBuilder
+new FurnaceFuelBurnTimeEvent
+new GatherComponents
+new GiantTreeTaigaSurfaceBuilder
+new GravellyMountainSurfaceBuilder
+new GrindstoneEvent
+new GsonAdapterFactory
+new Hands
+new HarvestCheck
+new IdentityNameHandler
+new InlineSerializer
+new InnerClassTarget
+new InterModEnqueueEvent
+new InterModProcessEvent
+new InteractionKeyMappingTriggered
+new ItemAttributeModifierEvent
+new ItemCraftedEvent
+new ItemEvent
+new ItemExpireEvent
+new ItemFishedEvent
+new ItemPickupEvent
+new ItemPredicateArgument
+new ItemResult
+new ItemSmeltedEvent
+new ItemStackedOnOtherEvent
+new ItemTooltipEvent
+new ItemTossEvent
+new JointClips
+new JunglePyramidPiece
+new KeyBased
+new KeyDispatchDataCodec
+new Keys
+new LambdaExceptionUtils
+new LayeredZipFileSystemProvider
+new LeftClickBlock
+new LeftClickEmpty
+new LevelCapabilityData
+new LevelChange
+new LevelEvent
+new LevelTickEvent
+new LivingAttackEvent
+new LivingBreatheEvent
+new LivingChangeTargetEvent
+new LivingConversionEvent
+new LivingDamageEvent
+new LivingDeathEvent
+new LivingDestroyBlockEvent
+new LivingDropsEvent
+new LivingDrownEvent
+new LivingEntityUseItemEvent
+new LivingEquipmentChangeEvent
+new LivingEvent
+new LivingExperienceDropEvent
+new LivingFallEvent
+new LivingGetProjectileEvent
+new LivingHealEvent
+new LivingHurtEvent
+new LivingJumpEvent
+new LivingKnockBackEvent
+new LivingMakeBrainEvent
+new LivingPackSizeEvent
+new LivingSwapItemsEvent
+new LivingTickEvent
+new LivingUseTotemEvent
+new LivingVisibilityEvent
+new Load
+new LoadFromFile
+new LocationPredicate
+new LockHelper
+new LoggerChunkProgressListener
+new LoggingIn
+new LoggingOut
+new LongArgumentSerializer
+new LootItemConditionType
+new LootNbtProviderType
+new LootNumberProviderType
+new LootPoolEntryType
+new LootScoreProviderType
+new LootingLevelEvent
+new MangroveTreeGrower
+new Mapping
+new MavenVersionStringHelper
+new MetadataSerializer
+new MinecraftModTarget
+new MobEffectEvent
+new MobSpawnEvent
+new ModLauncherFactory
+new ModLauncherService
+new ModLifecycleEvent
+new ModLoadingState
+new ModMismatchEvent
+new ModStateProvider
+new ModelDataManager
+new ModifierBuilder
+new ModifyBakingResult
+new MountainSurfaceBuilder
+new MouseButton
+new MouseScrollingEvent
+new MultiLayerModel
+new NBT
+new NameFormat
+new NeighborNotifyEvent
+new NetherSurfaceBuilder
+new NetherTravelTrigger
+new NetworkedRegistryData
+new NewRegistryEvent
+new NonNullList
+new NoteBlockEvent
+new ObjectHolderDefinalize
+new ObjectHolderRegistry
+new OnDatapackSyncEvent
+new Open
+new PacketBundlePacker
+new PacketBundleUnpacker
+new PacketCountAndSize
+new PacketDecoder
+new PacketEncoder
+new PacketIdentification
+new PacketLoggingHandler
+new ParallelDispatchEvent
+new ParameterValue
+new ParserRuleContext
+new ParticleArgument
+new PathFileSystemProvider
+new PermissionsChangedEvent
+new PickedUpItemTrigger
+new PickupXp
+new PistonEvent
+new Play
+new PlayLevelSoundEvent
+new PlaySoundEvent
+new PlayerBrewedPotionEvent
+new PlayerChangeGameModeEvent
+new PlayerChangedDimensionEvent
+new PlayerContainerEvent
+new PlayerDestroyItemEvent
+new PlayerEvent
+new PlayerFlyableFallEvent
+new PlayerInteractEvent
+new PlayerLoggedInEvent
+new PlayerLoggedOutEvent
+new PlayerNegotiationEvent
+new PlayerRespawnEvent
+new PlayerSetSpawnEvent
+new PlayerSleepInBedEvent
+new PlayerSpawnPhantomsEvent
+new PlayerTickEvent
+new PlayerWakeUpEvent
+new PlayerXpEvent
+new PortalSpawnEvent
+new PositionCheck
+new PotentialSpawns
+new PotionBrewEvent
+new PotionColorCalculationEvent
+new ProjectileImpactEvent
+new QuadHelper
+new RegisterClientTooltipComponentFactoriesEvent
+new RegisterCommandsEvent
+new RegisterEvent
+new RegisterGameTestsEvent
+new RegisterGuiOverlaysEvent
+new RegisterItemDecorationsEvent
+new RegisterKeyMappingsEvent
+new RegisterPresetEditorsEvent
+new RegisterTextureAtlasSpriteLoadersEvent
+new RegistryAccess
+new RegistryData
+new RegistryManager
+new Remove
+new RenderBlockScreenEffectEvent
+new RenderGuiEvent
+new RenderLevelStageEvent
+new RenderTooltipEvent
+new ResetChunksCommand
+new ResourcePackLoader
+new RightClickBlock
+new RightClickEmpty
+new RightClickItem
+new RoomCrossing
+new RuinedPortalFeature
+new RuntimeEnumExtender
+new STBHelper
+new SaplingGrowTreeEvent
+new Save
+new SaveToFile
+new ScoreboardSaveData
+new Serializer
+new SerializerType
+new ServerAboutToStartEvent
+new ServerAdvancementManager
+new ServerChatEvent
+new ServerLifecycleEvent
+new ServerStartedEvent
+new ServerStartingEvent
+new ServerStatus
+new ServerStoppedEvent
+new ServerStoppingEvent
+new ServerTickEvent
+new ServerboundClientInformationPacket
+new ServerboundCustomQueryPacket
+new ServerboundPingRequestPacket
+new ServerboundPlayerAbilitiesPacket
+new ServerboundResourcePackPacket
+new ServerboundSetJigsawBlockPacket
+new ServerboundStatusRequestPacket
+new ServiceNameHandler
+new ShieldBlockEvent
+new SimpleExprValue
+new SingleItemRecipeBuilder
+new Size
+new SleepFinishedTimeEvent
+new SleepingLocationCheckEvent
+new SleepingTimeCheckEvent
+new SmithingTransformRecipeBuilder
+new SmithingTrimRecipeBuilder
+new Snapshot
+new SoulSandValleySurfaceBuilder
+new SoundEngineLoadEvent
+new SoundEvent
+new SpawnPlacementCheck
+new SpawnPlacementRegisterEvent
+new SpreadPlayersCommand
+new Start
+new StartTracking
+new StartupMessageManager
+new Stop
+new StopTracking
+new SummonAidEvent
+new SwampSurfaceBuilder
+new System
+new TabListNameFormat
+new TeleportCommand
+new TextComponentMessageFormatHandler
+new Tick
+new TickTrigger
+new TierSortingRegistry
+new TimeArgument
+new TimeValues
+new TradeWithVillagerEvent
+new TransformerProcessor
+new Turn
+new UnWatch
+new Unload
+new UnsafeHacks
+new ValidationContext
+new VanillaGameEvent
+new VariableValue
+new Varint21FrameDecoder
+new VersionRangeSerializer
+new VertexBufferConsumer
+new ViewportEvent
+new VillageSiegeEvent
+new VillagerTradesEvent
+new WandererTradesEvent
+new Watch
+new WildcardTarget
+new WoodedBadlandsSurfaceBuilder
+new WorldEvents
+new WorldGenTickList
+new WorldPersistenceHooks
+new XpChange
+new ZombieEvent

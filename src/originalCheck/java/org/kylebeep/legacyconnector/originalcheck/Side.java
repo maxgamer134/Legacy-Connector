@@ -61,6 +61,6 @@ class Side {
     }
 
     static boolean isGame(String name) {
-        return name.startsWith("net.minecraft.");
+        return name.startsWith("net.minecraft.") || name.startsWith("net.minecraftforge.") || name.startsWith("cpw.mods.fml.");
     }
 }

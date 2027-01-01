@@ -1545,14 +1545,34 @@ tasks.register('originalCheck', JavaExec) {
     mainClass = 'org.kylebeep.legacyconnector.originalcheck.OriginalCheck'
     maxHeapSize = '1g'
     systemProperty 'org.apache.logging.log4j.level', 'OFF'
+    // -PoriginalForge=<universal jar><path separator><launchwrapper jar>: Forge's own classes, in the game as Forge patched it
+    if (project.findProperty('originalForge')) systemProperty 'original.forge', project.findProperty('originalForge').toString()
     argumentProviders.add({
         def version = (project.findProperty('originalVersion') ?: '1.12.2').toString()
-        def report = layout.buildDirectory.file("devtools/original-check/${version}.tsv").get().asFile
+        def forge = project.findProperty('originalForge') ? '-forge' : ''
+        def report = layout.buildDirectory.file("devtools/original-check/${version}${forge}.tsv").get().asFile
         report.parentFile.mkdirs()
         def at = file('tools/dev/original-check')
-        [version, project.findProperty('originalJar').toString(), "${at}/classes-${version}.txt".toString(), "${at}/known.tsv".toString(), report.absolutePath] +
+        [version, project.findProperty('originalJar').toString(), "${at}/classes-${version}${forge}.txt".toString(), "${at}/known.tsv".toString(), report.absolutePath] +
                 (project.findProperty('originalFilter') ? [project.findProperty('originalFilter').toString()] : [])
     } as CommandLineArgumentProvider)
+}
+
+// The same for 1.16.5 and 1.20.1 (tools/dev/original-check/modern.sh): the class paths its Java programs are started with, which run without Gradle.
+tasks.register('originalModernFiles') {
+    dependsOn tasks.named('classes'), tasks.named('originalCheckClasses'), generateShimIndex
+    def folder = layout.buildDirectory.dir('original-modern').get().asFile
+    def program = sourceSets.originalCheck.output + configurations.loaderTools.filter { it.name.startsWith('asm') }
+    def ours = sourceSets.originalCheck.runtimeClasspath
+    def targets = sourceSets.main.compileClasspath
+    inputs.files(program, ours, targets)
+    outputs.dir(folder)
+    doLast {
+        folder.mkdirs()
+        new File(folder, 'program.txt').text = program.files.findAll { it.exists() }.collect { it.absolutePath }.join('\n') + '\n'
+        new File(folder, 'ours.txt').text = ours.files.findAll { it.exists() }.collect { it.absolutePath }.unique().join('\n') + '\n'
+        new File(folder, 'targets.txt').text = targets.files.findAll { it.name.endsWith('.jar') }.collect { it.absolutePath }.join('\n') + '\n'
+    }
 }
 
 // The process runner build steps use (Gradle 9 removed Project.exec / Project.javaexec).

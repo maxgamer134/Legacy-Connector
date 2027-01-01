@@ -74,7 +74,7 @@ final class Registered {
                 if (h instanceof Object[] a) {
                     for (int i = 0; i < a.length; i++) if (wanted.isInstance(a[i])) out.add(i);
                 } else {
-                    for (Object k : (Iterable<?>) h.getClass().getMethod("getKeys").invoke(h)) if (wanted.isInstance(get(original, kind(t), k.toString()))) out.add(k.toString());
+                    for (Object k : (Iterable<?>) ask(h, "getKeys")) if (wanted.isInstance(get(original, kind(t), k.toString()))) out.add(k.toString());
                     java.util.Collections.sort(out, java.util.Comparator.comparing(Object::toString));
                 }
             } catch (ReflectiveOperationException e) {

@@ -7,10 +7,11 @@ import net.neoforged.fml.loading.FMLLoader;
 import net.neoforged.fml.loading.LoadingModList;
 
 /** Starts the registries of both games: the original's by its own bootstrap, today's (which the shim's blocks and items stand on) as a unit test does. No world, no window. */
-final class Boot {
+public final class Boot {
     private Boot() {}
 
-    static void both(Side original, String version) throws Exception {
+    /** Today's game alone. */
+    public static void today() throws Exception {
         var dist = FMLLoader.class.getDeclaredField("dist");
         dist.setAccessible(true);
         dist.set(null, Dist.DEDICATED_SERVER); // a client is asked for its render thread, which needs a window
@@ -21,7 +22,12 @@ final class Boot {
         if (numbers.size() == 0) {
             for (var block : net.minecraft.core.registries.BuiltInRegistries.BLOCK) block.getStateDefinition().getPossibleStates().forEach(numbers::add);
         }
+    }
+
+    static void both(Side original, String version) throws Exception {
+        today();
         legacyMeta();
+        loaderWithoutMods(original);
         // what the layer loads before the mods
         for (String c : new String[] {"Blocks", "Items", "MobEffects", "Enchantments"}) {
             try {
@@ -52,6 +58,24 @@ final class Boot {
         } finally {
             System.setOut(out);
             System.setErr(err);
+        }
+    }
+
+    /** Forge's registries ask its loader for the mod at work. Its constructor wants the launcher's class loader, so it is made without: a loader that found no mod. */
+    private static void loaderWithoutMods(Side original) throws ReflectiveOperationException {
+        for (String name : new String[] {"net.minecraftforge.fml.common.Loader", "cpw.mods.fml.common.Loader"}) {
+            if (!original.has(name)) continue;
+            Class<?> type = original.type(name);
+            var field = sun.misc.Unsafe.class.getDeclaredField("theUnsafe");
+            field.setAccessible(true);
+            Object loader = ((sun.misc.Unsafe) field.get(null)).allocateInstance(type);
+            for (var f : type.getDeclaredFields()) {
+                f.setAccessible(true);
+                boolean fixed = java.lang.reflect.Modifier.isStatic(f.getModifiers());
+                if (fixed && f.getType() == type) f.set(null, loader);
+                else if (!fixed && f.getType() == List.class) f.set(loader, new java.util.ArrayList<>());
+                else if (!fixed && f.getType() == Map.class) f.set(loader, new java.util.HashMap<>());
+            }
         }
     }
 

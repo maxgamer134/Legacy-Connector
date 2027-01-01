@@ -1,0 +1,57 @@
+name: Original against ours, whole lists
+
+# The official classes of 1.16.5 and 1.20.1 (Forge's own installer) against the game's after our translation, and Forge's own classes of 1.12.2 and
+# 1.7.10 against the shim (docs/wiki/Development.md). Too long for every
+# push: once a day and by hand. The official files live in a temporary folder of the runner; they are neither cached nor uploaded nor printed.
+on:
+  schedule:
+    - cron: '20 5 * * *'
+  workflow_dispatch:
+    inputs:
+      classes:
+        description: "Pattern on class names, empty = all"
+        default: ""
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: original-modern-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  compare:
+    name: ${{ matrix.version }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ['1.20.1', '1.16.5', '1.12.2', '1.7.10']
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      - name: Compare
+        env:
+          CLASSES: ${{ inputs.classes }}
+          VERSION: ${{ matrix.version }}
+        run: case "$VERSION" in 1.12.2|1.7.10) bash tools/dev/original-check/forge.sh "$VERSION" "$CLASSES";; *) bash tools/dev/original-check/modern.sh "$VERSION" "$CLASSES";; esac
+
+      # our lists only: member names, a status each, and the answers that differ
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: original-modern-${{ matrix.version }}
+          path: build/devtools/original-check
+          if-no-files-found: ignore
+          retention-days: 7

@@ -887,6 +887,24 @@ bash tools/dev/original-check/run.sh 1.7.10
 
 On GitHub it is a step of the Check workflow, after the gate. The jars are checked by their SHA-1 and are in no cache and no artifact.
 
+**1.16.5 and 1.20.1** have no shim: a mod's calls are translated onto the game's own classes. So the check plans calls on the original's public and protected
+members, lets the layer translate them like a mod's, and holds the answers of the game against the original's:
+
+```
+bash tools/dev/original-check/modern.sh 1.20.1                           # all members that can be called without a world
+bash tools/dev/original-check/modern.sh 1.16.5 'net[.]minecraft[.]nbt[.].*'    # some classes
+```
+
+Forge's official installer (SHA-1 pinned) leaves the server files in a temporary folder, which is deleted at the end. Calls that open files, sockets or
+windows, or end the program, are left out by name with a reason (`left-out-modern.tsv`); differences that are meant to be are in `known-modern.tsv`. Each member
+ends with one status in `build/devtools/original-check/status-<version>.tsv`: `same`, `differs`, `lacking`, `by design`, `only linked` (called, but the answer says
+too little), `not comparable` (the original answers another thing each time, or gives no answer), `needs a world`, `not checked`. Only `same` counts as
+checked. The workflow "Original against ours, whole lists" runs it once a day and by hand, not on every push. A pull request asks only the classes it touches (`touched.py`: changed shim classes and those that
+name a changed bridge; the classes of changed table rows and of changed helpers), each version in a job of its own.
+
+**Forge's own classes of 1.12.2 and 1.7.10** are compared by `tools/dev/original-check/forge.sh <version>`: the official jar with Forge's patches and classes
+(`classes-<version>-forge.txt`, `left-out-forge.tsv`, known differences under `<version>-forge` in `known.tsv`). It runs in the same workflow.
+
 **The last line is the result.**
 
 | Line | Exit code | Meaning |

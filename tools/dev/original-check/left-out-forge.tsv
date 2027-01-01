@@ -1,0 +1,4 @@
+# What the check of Forge's own classes never calls (version or *, pattern on "class" or "class.member", reason).
+*	.*\.(exit\w*|halt\w*|handleExit|showGui\w*|open\w*File|openGui|save|load|saveAll|shutdown\w*|startVersionCheck|initialize|dump\w*|writeVersionData|computeLanguage|reloadRenderers|stopTracking|raiseException)	ends the game, opens something or touches files
+*	.*\.config\.(Configuration|ConfigManager)\.(<init>|sync\w*|loadData|save|load)	files of the settings
+*	.*\.FMLCommonHandler\.(begin\w*|finish\w*|onServer\w*|handleServer\w*|getMinecraftServerInstance|expectServerStopped|reloadSearchTrees|getDataFixer|handleWorldDataLoad)	the game's own start

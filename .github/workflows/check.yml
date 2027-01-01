@@ -112,6 +112,58 @@ jobs:
           path: build/devtools/original-check
           if-no-files-found: ignore
 
+  # The long lists (original-modern.yml) run once a day; here only the classes the change touches, each version beside the others.
+  original-touched:
+    name: Original API, what the change touches (${{ matrix.version }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ['1.7.10', '1.12.2', '1.16.5', '1.20.1']
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+
+      - name: Classes the change touches
+        id: touched
+        env:
+          BEFORE: ${{ github.event_name == 'push' && github.event.before || '' }}
+          VERSION: ${{ matrix.version }}
+        run: |
+          base=HEAD^
+          if [[ "$BEFORE" =~ ^[0-9a-f]{40}$ && ! "$BEFORE" =~ ^0+$ ]] && git fetch -q --depth=1 origin "$BEFORE"; then base=$BEFORE; fi
+          python3 -I tools/dev/original-check/touched.py "$VERSION" "$base" > "$RUNNER_TEMP/touched.txt"
+          count=$(wc -l < "$RUNNER_TEMP/touched.txt")
+          echo "original check $VERSION: the change touches $count classes" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "count=$count" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-java@v6
+        if: steps.touched.outputs.count != '0'
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v6
+        if: steps.touched.outputs.count != '0'
+
+      # The official files live in a temporary folder of this step: never cached, uploaded, or printed.
+      - name: Compare
+        if: steps.touched.outputs.count != '0'
+        env:
+          VERSION: ${{ matrix.version }}
+        run: case "$VERSION" in 1.12.2|1.7.10) bash tools/dev/original-check/forge.sh "$VERSION" "@$RUNNER_TEMP/touched.txt";; *) bash tools/dev/original-check/modern.sh "$VERSION" "@$RUNNER_TEMP/touched.txt" || [ $? -eq 4 ];; esac
+
+      - name: Upload the comparison's reports
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: original-touched-reports-${{ matrix.version }}
+          path: build/devtools/original-check
+          if-no-files-found: ignore
+
   server-smoke:
     name: NeoForge Server Smoke Test
     runs-on: ubuntu-latest

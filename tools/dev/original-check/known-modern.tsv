@@ -1,0 +1,8 @@
+# Differences of 1.16.5 and 1.20.1 to the original that are meant to be (docs/wiki/Development.md "Original against ours").
+# Tab separated: version (* for both), pattern on "class.member" (the jar's name or the readable one), pattern on the difference, reason, most calls that differ.
+# A line whose difference is gone fails the check, and so do more calls than it allows.
+# With "=original", "=ours" or "=both" in the second column: another way to write the same thing. The pattern is replaced by the fourth column in the answers
+# of that side before they are compared. Forge's tags are written as the layer's own lists name them (forge-c-tag-pairs.tsv, c-tags.txt).
+*	=both	=throws [\w.]+	=throws	a getter inside an answer that throws on both sides: what it throws is compared where the getter itself is called
+1.20.1	=original	getPhase=null	getPhase=NORMAL	an event that is not being sent has no phase in Forge; NeoForge says NORMAL
+1.20.1	=both	getType=INTRUSIVE	getType=STAND_ALONE	which holders are made by the thing itself and which by the registry is the game's own business

@@ -1,0 +1,16 @@
+# What the check of 1.16.5 and 1.20.1 never calls (version or *, pattern on "class" or "class.member" with readable member names, reason).
+# Everything here reaches outside the game or ends it; the run is fenced in all the same.
+*	net\.minecraft\.(server\.(Main|MinecraftServer|dedicated\..*|rcon\..*|gui\..*)|data\.Main)([$.].*)?	a server program: ports, files, its own end
+*	net\.minecraft\.(client|realms)\..*	the client, which the server files do not hold
+*	net\.minecraft\.gametest\..*	the game's own test server
+*	net\.minecraft\.network\.(Connection|NetworkManager|NetworkSystem)([$.].*)?	sockets
+*	net\.minecraft\.server\.network\.(ServerConnectionListener|LegacyQueryHandler)([$.].*)?	sockets
+*	net\.minecraft\.(util|util\.datafix)\.(HttpUtil|HTTPUtil)([$.].*)?	the network
+*	net\.minecraft\.(util|world)\..*(Session\w*Lock|DirectoryLock|LevelStorage\w*|SaveFormat|RegionFile\w*|IOWorker|ChunkStorage|ChunkLoader)([$.].*)?	the files of a world
+*	net\.minecraft\.(server\.)?packs\.repository\..*	folders of packs
+*	net\.minecraft\.(Crash\w*|crash\..*)\.(save\w*|saveToFile)	a file
+*	net\.minecraftforge\.(fml|fmlserverevents|fmlclient|fmllegacy)\.(loading|server|packs|relauncher|util\.thread|config\.ConfigFileTypeHandler|VersionChecker|ModLoader|ModWorkManager|network\.NetworkHooks).*	the mod loader at work
+*	net\.minecraftforge\.(server|network|gametest|internal|coremod|userdev|installer|versions|logging|forgespi)\..*	the loader's and the server's own
+*	.*\.(exit|halt|shutdown\w*|close\w*|bootStrap|validate|openUri|openUrl|openFile|openFolder|browse|delete\w*|dump\w*|getClipboard|setClipboard|startTimerHack\w*|startUp\w*|pauseInIde|wrapStreams|realStdoutPrintln|func_179870_a)	ends something, opens something or writes a file
+*	.*\.(hashCode|generateHashCode)	a hash: it rests on the identity of objects, another number at each start
+*	net\.minecraftforge\.(accesstransformer|eventbus\.(ASM|Event[BS]\w*Engine|BusBuilderImpl|ModLauncher\w*|Class\w*|NamedEventListener|LockHelper|InternalUtils)).*	the launcher's own library, no mod calls it

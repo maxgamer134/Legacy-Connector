@@ -175,6 +175,7 @@ final class Inputs {
             Expr[] k = new Expr[r.nextInt(4)], v = new Expr[k.length];
             for (int i = 0; i < k.length; i++) {
                 k[i] = numbers ? Expr.of(new int[] {0, 1, 7, 16, 32, 34, 35, 48}[r.nextInt(8)]) : make("net.minecraft.enchantment.Enchantment", r);
+                if (k[i] == null) return null;
                 v[i] = Expr.of(1 + r.nextInt(5));
             }
             return Expr.expr("map" + Expr.show(k) + Expr.show(v), side -> {

@@ -38,7 +38,7 @@ public final class OriginalCheck {
     private static final int SECONDS = 20;
     private static final String STATE = "net.minecraft.block.state.IBlockState";
 
-    enum Outcome { SAME, DIFFERS, KNOWN, ABSENT, NO_INPUT, ORIGINAL_FAILED, OURS_FAILED, NEEDS_WORLD, TIMEOUT }
+    enum Outcome { SAME, DIFFERS, KNOWN, ABSENT, NO_INPUT, ORIGINAL_FAILED, OURS_FAILED, NEEDS_WORLD, TIMEOUT, LEFT_OUT }
 
     static final class Result {
         Outcome outcome = Outcome.SAME;
@@ -90,9 +90,21 @@ public final class OriginalCheck {
             out.println("original check: NOT RUN (" + e + ")");
             e.printStackTrace(out);
             code = 3;
+            // also where no logging of a game class can close it
+            try (PrintStream file = new PrintStream(Path.of(args[4] + ".failed").toFile(), StandardCharsets.UTF_8)) {
+                e.printStackTrace(file);
+            } catch (IOException | RuntimeException x) {
+                e.addSuppressed(x);
+            }
         }
         out.flush();
         Runtime.getRuntime().halt(code);
+    }
+
+    /** Text in the class names, or {@code @file}: the classes of the file, one a line. */
+    public static java.util.function.Predicate<String> named(String filter) throws IOException {
+        if (!filter.startsWith("@")) return name -> name.contains(filter);
+        return java.util.Set.copyOf(lines(Path.of(filter.substring(1))))::contains;
     }
 
     private static int run(String[] args, PrintStream out) throws Exception {
@@ -102,14 +114,20 @@ public final class OriginalCheck {
             return 3;
         }
         String filter = args.length > 5 ? args[5] : "";
-        Side original = new Side("original", new OriginalClasses(Path.of(args[1]), version), "");
+        String forge = System.getProperty("original.forge", "");
+        String label = args[0] + (forge.isEmpty() ? "" : "-forge");
+        List<Path> forgeJars = forge.isEmpty() ? List.of() : Arrays.stream(forge.split(java.util.regex.Pattern.quote(java.io.File.pathSeparator))).map(Path::of).toList();
+        Side original = new Side("original", new OriginalClasses(Path.of(args[1]), version, forgeJars), "");
+        out.println("the original is read");
         Side ours = new Side("ours", OriginalCheck.class.getClassLoader(), "legacyconnector.v" + args[0].replace('.', '_') + ".");
         if (args[0].equals("1.12.2") || args[0].equals("1.7.10")) Boot.both(original, args[0]);
-        OriginalCheck check = new OriginalCheck(original, ours, known(Path.of(args[3]), args[0]));
-        List<String> classes = lines(Path.of(args[2])).stream().filter(l -> l.contains(filter)).toList();
+        OriginalCheck check = new OriginalCheck(original, ours, known(Path.of(args[3]), label));
+        List<String> classes = lines(Path.of(args[2])).stream().filter(named(filter)).toList();
         if (classes.isEmpty()) throw new IOException("no class to compare in " + args[2]);
+        out.println("both sides started, " + classes.size() + " classes to compare");
+        if (!forge.isEmpty()) check.leftOut(Path.of(args[3]).resolveSibling("left-out-forge.tsv"), args[0]);
         for (String c : classes) check.type(c);
-        return check.report(args[0], out, Path.of(args[4]), filter.isEmpty());
+        return check.report(label, out, Path.of(args[4]), filter.isEmpty());
     }
 
     static List<String> lines(Path file) throws IOException {
@@ -128,7 +146,33 @@ public final class OriginalCheck {
 
     // ---- the calls
 
+    /** Members of Forge's own that are never called: they reach outside the game or start it. */
+    private final Map<Pattern, String> never = new LinkedHashMap<>();
+
+    private void leftOut(Path file, String version) throws IOException {
+        for (String line : lines(file)) {
+            String[] p = line.split("\t");
+            if (p.length != 3) throw new IOException("version, pattern, reason expected: " + line);
+            if (p[0].equals(version) || p[0].equals("*")) never.put(Pattern.compile(p[1]), p[2]);
+        }
+        if (never.isEmpty()) throw new IOException("nothing is left out by " + file);
+    }
+
+    private boolean isLeftOut(String key) {
+        String name = key.replaceFirst("\\(.*", "");
+        for (var e : never.entrySet()) {
+            if (!e.getKey().matcher(name).matches()) continue;
+            Result r = new Result();
+            r.outcome = Outcome.LEFT_OUT;
+            r.note = e.getValue();
+            results.put(key, r);
+            return true;
+        }
+        return false;
+    }
+
     void type(String name) {
+        if (isLeftOut(name)) return;
         Class<?> c;
         try {
             c = original.type(name);
@@ -237,6 +281,7 @@ public final class OriginalCheck {
     }
 
     private void member(String key, String receiver, String[] parameters, Lookup lookup) {
+        if (isLeftOut(key)) return;
         Subject theirs, own;
         try {
             theirs = lookup.in(original);
@@ -261,8 +306,14 @@ public final class OriginalCheck {
             work.cancel(true);
             r.outcome = Outcome.TIMEOUT;
             r.note = "no answer after " + SECONDS + " s";
-        } catch (InterruptedException | ExecutionException e) {
+        } catch (InterruptedException e) {
             throw new IllegalStateException(key, e);
+        } catch (ExecutionException e) {
+            // an input that could not be made: what was compared before it counts, and without that the member is not compared
+            Throwable why = e.getCause();
+            r.note = "an input could not be made: " + why;
+            if (r.calls == 0 && r.outcome == Outcome.SAME) r.outcome = why instanceof LinkageError ? Outcome.ORIGINAL_FAILED : Outcome.NO_INPUT;
+            System.out.println("INPUT FAILED " + key + ": " + why + (why.getStackTrace().length > 0 ? " at " + why.getStackTrace()[0] : ""));
         }
         if (System.getProperty("originalcheck.trace") != null) {
             System.err.println((Runtime.getRuntime().totalMemory() - Runtime.getRuntime().freeMemory() >> 20) + " MB " + r.outcome + " " + key + " " + r.note);
@@ -429,7 +480,8 @@ public final class OriginalCheck {
                 + results.values().stream().filter(r -> r.calls > 0 && r.opaque).count() + " compared in part, " + results.values().stream().filter(r -> r.calls > 0 && r.answered == 0).count()
                 + " only by their exceptions; not compared: " + count.getOrDefault(Outcome.ABSENT, 0L) + " missing in the shim, " + count.getOrDefault(Outcome.NO_INPUT, 0L) + " without inputs, "
                 + count.getOrDefault(Outcome.ORIGINAL_FAILED, 0L) + " where the original does not run alone, " + count.getOrDefault(Outcome.OURS_FAILED, 0L) + " where ours does not, "
-                + count.getOrDefault(Outcome.NEEDS_WORLD, 0L) + " that need a world, " + count.getOrDefault(Outcome.TIMEOUT, 0L) + " too slow";
+                + count.getOrDefault(Outcome.NEEDS_WORLD, 0L) + " that need a world, " + count.getOrDefault(Outcome.TIMEOUT, 0L) + " too slow"
+                + (count.containsKey(Outcome.LEFT_OUT) ? ", " + count.get(Outcome.LEFT_OUT) + " left out on purpose" : "");
         for (String line : text) out.println(line);
         out.println(summary);
         List<String> full = new ArrayList<>(List.of(summary, ""));
@@ -452,7 +504,10 @@ public final class OriginalCheck {
             return 3;
         }
         boolean ok = count.getOrDefault(Outcome.DIFFERS, 0L) == 0 && stale.isEmpty();
-        out.println("original check " + version + ": " + (ok ? "ok" : "FAILED"));
+        String verdict = "original check " + version + ": " + (ok ? "ok" : "FAILED");
+        // in a file as well: a member that was called can have closed what the program prints to
+        Files.write(file.resolveSibling(file.getFileName() + ".verdict"), List.of(summary, verdict), StandardCharsets.UTF_8);
+        out.println(verdict);
         return ok ? 0 : 1;
     }
 
