@@ -28,6 +28,8 @@ wait 10
 js D7.was=D7.guest()
 expect ^GUEST TileEntityTreasureChest in Block.minecraft:chest.$ :: D7.was
 cmd /setblock 11 101 -9 minecraft:comparator[facing=south]
+# a comparator set by a command looks at nothing until something changes beside it; a player's does at once
+cmd /setblock 11 102 -9 minecraft:glass
 expect within 10 ^HALVES 8$ :: D7.both()
 shot quarry-and-comparators-1710-chests
 # the edge of the loaded land: a forced chunk (10) loads two more around it, 12 is the last
@@ -37,8 +39,18 @@ cmd /fill 200 100 0 215 100 12 minecraft:stone
 cmd /setblock 207 101 5 aether_legacy:treasure_chest
 cmd /setblock 208 101 5 minecraft:stone
 cmd /setblock 209 101 5 minecraft:comparator[facing=west]
+cmd /setblock 207 101 2 aether_legacy:treasure_chest
+cmd /setblock 208 101 2 minecraft:comparator[facing=west]
 wait 10
 expect ^BEHIND 0$ :: D7.behind()
+# while all is loaded
+js D7.both12(true)
+expect within 10 ^ANSWER 15$ :: D7.answer()
+expect within 10 ^BEHIND 15$ :: D7.behind()
+expect within 10 ^BESIDE 15$ :: D7.beside()
+js D7.both12(false)
+expect within 10 ^BEHIND 0$ :: D7.behind()
+expect within 10 ^BESIDE 0$ :: D7.beside()
 cmd /forceload add 160 0
 cmd /tp @s 3000.5 120 0.5 0 0
 wait 200
@@ -46,7 +58,14 @@ js D7.was=D7.edge()
 expect ^EDGE filled, comparator not loaded$ :: D7.was
 wait 20
 cmd /tp @s 207.5 101 9.5 180 30
+expect within 30 ^ANSWER 15$ :: D7.answer()
+expect within 30 ^BESIDE 15$ :: D7.beside()
 expect within 30 ^BEHIND 15$ :: D7.behind()
+# a change beside them: shows whether only the word was lost
+cmd /setblock 209 102 5 minecraft:glass
+cmd /setblock 208 102 2 minecraft:glass
+wait 20
+js D7.behind()+', '+D7.beside()
 wait 40
 shot quarry-and-comparators-1710-edge
 cmd /forceload remove 160 0

@@ -63,9 +63,24 @@ var D7 = (function () {
             if (!there(l, 12, 0)) return 'EDGE chest not loaded';
             if (there(l, 13, 0)) return 'EDGE comparator still loaded';
             fill(l.getBlockEntity(new BP(207, 101, 5)).legacy());
+            fill(l.getBlockEntity(new BP(207, 101, 2)).legacy());
             return 'EDGE filled, comparator ' + (there(l, 13, 0) ? 'loaded' : 'not loaded');
         });
     };
     o.behind = function () { return on(function (l) { return there(l, 13, 0) ? 'BEHIND ' + out(l, 209, 101, 5) : 'BEHIND not loaded'; }); };
+    /** The second chest, whose comparator lies right beside it across the same edge. */
+    o.beside = function () { return on(function (l) { return there(l, 13, 0) ? 'BESIDE ' + out(l, 208, 101, 2) : 'BESIDE not loaded'; }); };
+    /** What the chest itself answers a comparator. */
+    o.answer = function () { return on(function (l) { var p = new BP(207, 101, 5); return 'ANSWER ' + l.getBlockState(p).getAnalogOutputSignal(l, p); }); };
+    /** Both chests of the edge full, or empty again, while all is loaded. */
+    o.both12 = function (full) {
+        return on(function (l) {
+            [5, 2].forEach(function (z) {
+                var tile = l.getBlockEntity(new BP(207, 101, z)).legacy();
+                if (full) fill(tile); else for (var i = 0; i < 27; i++) tile.setInventorySlotContents(i, null);
+            });
+            return full ? 'FULL' : 'EMPTY';
+        });
+    };
     return o;
 })();
