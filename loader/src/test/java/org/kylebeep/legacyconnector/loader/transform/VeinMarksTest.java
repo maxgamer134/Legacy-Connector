@@ -1,5 +1,6 @@
 package org.kylebeep.legacyconnector.loader.transform;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
@@ -41,6 +42,15 @@ public class VeinMarksTest implements Opcodes {
         public static void exit() {
             SAID.add("exit");
         }
+
+        /** The two of {@link BuildingMarks}. */
+        public static void enter(Object building) {
+            SAID.add("building");
+        }
+
+        public static void exit(Object building) {
+            SAID.add("built");
+        }
     }
 
     /** Stands for the shim's world. */
@@ -71,13 +81,17 @@ public class VeinMarksTest implements Opcodes {
     }
 
     private static int marked(ClassNode n, LegacyVersion v) {
+        return VeinMarks.apply(n, hierarchy(v), v);
+    }
+
+    private static Hierarchy hierarchy(LegacyVersion v) {
         Map<String, ClassInfo> shim = new HashMap<>();
         String object = "java/lang/Object", generator = feature(v, "WorldGenerator"), minable = feature(v, "WorldGenMinable");
         shim.put(object, new ClassInfo(object, null, List.of(), ACC_PUBLIC));
         shim.put(generator, new ClassInfo(generator, object, List.of(), ACC_PUBLIC));
         shim.put(minable, new ClassInfo(minable, generator, List.of(), ACC_PUBLIC));
         shim.put("mod/Base", new ClassInfo("mod/Base", generator, List.of(), ACC_PUBLIC));
-        return VeinMarks.apply(n, new Hierarchy(new ShimIndex(shim), null, Map.of(), v), v);
+        return new Hierarchy(new ShimIndex(shim), null, Map.of(), v);
     }
 
     /** {@code boolean generate(World, Random, position) { while (true) { if (random == null) throw new IllegalStateException(); return world != null; } }} */
@@ -119,7 +133,7 @@ public class VeinMarksTest implements Opcodes {
     /** The class as the game loads it (its frames are checked by the machine), with this test's classes in the place of the runtime's. */
     private static Object call(ClassNode n, LegacyVersion v, World world, Random random) throws Exception {
         ClassWriter w = new ClassWriter(ClassWriter.COMPUTE_MAXS);
-        Map<String, String> names = Map.of(VeinMarks.RUNTIME, Type.getInternalName(Runtime.class), VeinMarks.RUNTIME_1122, Type.getInternalName(Runtime.class),
+        Map<String, String> names = Map.of(BuildingMarks.RUNTIME, Type.getInternalName(Runtime.class), VeinMarks.RUNTIME, Type.getInternalName(Runtime.class), VeinMarks.RUNTIME_1122, Type.getInternalName(Runtime.class),
                 v.linkPrefix() + "net/minecraft/world/World", Type.getInternalName(World.class), v.linkPrefix() + "net/minecraft/util/math/BlockPos", Type.getInternalName(Pos.class),
                 feature(v, "WorldGenerator"), Type.getInternalName(Generator.class));
         n.accept(new ClassRemapper(w, new Remapper(ASM9) {
@@ -159,6 +173,44 @@ public class VeinMarksTest implements Opcodes {
             marked(n, v);
             Throwable t = assertThrows(InvocationTargetException.class, () -> call(n, v, new World(), null)).getCause();
             assertEquals(IllegalStateException.class, t.getClass());
+            assertEquals(List.of("enter 5 -6 7", "exit"), SAID, v.toString());
+        }
+    }
+
+    /** Every class built on the API's generator itself gets both marks, in this order. */
+    @Test
+    void theMarkOfABuildingGoesAroundIt() throws Exception {
+        for (LegacyVersion v : BOTH) {
+            SAID.clear();
+            ClassNode n = vein(v, feature(v, "WorldGenerator"), ACC_PUBLIC, desc(v));
+            assertEquals(1, marked(n, v), v.toString());
+            assertEquals(1, BuildingMarks.apply(n, hierarchy(v), v), v.toString());
+            assertEquals(true, assertDoesNotThrow(() -> call(n, v, new World(), new Random()), "the machine takes the class, " + v), v.toString());
+            assertEquals(List.of("building", "enter 5 -6 7", "exit", "built"), SAID, v.toString());
+            SAID.clear();
+            Throwable t = assertThrows(InvocationTargetException.class, () -> call(n, v, new World(), null)).getCause();
+            assertEquals(IllegalStateException.class, t.getClass());
+            assertEquals(List.of("building", "enter 5 -6 7", "exit", "built"), SAID, "ended by an exception, " + v);
+        }
+    }
+
+    /** A handler of the mod's own that knows no variable any more, as a program that shrinks jars leaves it. */
+    @Test
+    void aMethodThatForgetsItsObjectGetsTheVeinsMarkOnly() {
+        for (LegacyVersion v : BOTH) {
+            SAID.clear();
+            ClassNode n = vein(v, feature(v, "WorldGenerator"), ACC_PUBLIC, desc(v));
+            MethodNode m = n.methods.get(1);
+            var from = new org.objectweb.asm.tree.LabelNode();
+            var handler = new org.objectweb.asm.tree.LabelNode();
+            m.instructions.insert(from);
+            m.instructions.add(handler);
+            m.instructions.add(new org.objectweb.asm.tree.FrameNode(F_FULL, 0, new Object[0], 1, new Object[] {"java/lang/Throwable"}));
+            m.instructions.add(new org.objectweb.asm.tree.InsnNode(ATHROW));
+            m.tryCatchBlocks.add(new org.objectweb.asm.tree.TryCatchBlockNode(from, handler, handler, null));
+            assertEquals(1, marked(n, v), v.toString());
+            assertEquals(0, BuildingMarks.apply(n, hierarchy(v), v), v.toString());
+            assertEquals(true, assertDoesNotThrow(() -> call(n, v, new World(), new Random()), "the machine takes the class, " + v), v.toString());
             assertEquals(List.of("enter 5 -6 7", "exit"), SAID, v.toString());
         }
     }

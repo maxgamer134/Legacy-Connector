@@ -42,7 +42,7 @@ public final class BuildingMarks {
             if ((m.access & (Opcodes.ACC_STATIC | Opcodes.ACC_PRIVATE | Opcodes.ACC_ABSTRACT | Opcodes.ACC_NATIVE)) != 0 || m.name.startsWith("<")) continue;
             String arguments = m.desc.substring(0, m.desc.indexOf(')'));
             if (!arguments.contains(world) || !arguments.contains("Ljava/util/Random;")) continue;
-            if (m.instructions == null || m.instructions.size() == 0 || m.instructions.size() > MOST || losesThis(m)) continue;
+            if (m.instructions == null || m.instructions.size() == 0 || m.instructions.size() > MOST || losesThis(node.name, m)) continue;
             mark(node.name, m);
             marked++;
         }
@@ -63,9 +63,20 @@ public final class BuildingMarks {
         return false;
     }
 
-    /** Whether the method puts something else in the place of {@code this} (no compiler does). */
-    private static boolean losesThis(MethodNode m) {
+    /** Whether the method puts something else in the place of {@code this} or forgets it somewhere (no compiler does, a program that shrinks jars can). */
+    static boolean losesThis(String owner, MethodNode m) {
+        int locals = 1 + org.objectweb.asm.Type.getArgumentTypes(m.desc).length;
         for (AbstractInsnNode in = m.instructions.getFirst(); in != null; in = in.getNext()) {
+            if (in instanceof FrameNode f) {
+                if (f.type == Opcodes.F_FULL || f.type == Opcodes.F_NEW) {
+                    locals = f.local.size();
+                    if (locals == 0 || !owner.equals(f.local.get(0))) return true;
+                } else if (f.type == Opcodes.F_APPEND) {
+                    locals += f.local.size();
+                } else if (f.type == Opcodes.F_CHOP && (locals -= f.local.size()) < 1) {
+                    return true;
+                }
+            }
             if (in instanceof VarInsnNode v && v.var == 0 && v.getOpcode() >= Opcodes.ISTORE && v.getOpcode() <= Opcodes.ASTORE) return true;
         }
         return false;

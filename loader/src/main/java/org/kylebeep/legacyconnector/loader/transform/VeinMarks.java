@@ -42,19 +42,22 @@ public final class VeinMarks {
             InsnList enter = new InsnList();
             for (int i = 3; i < (old ? 6 : 4); i++) enter.add(new VarInsnNode(old ? Opcodes.ILOAD : Opcodes.ALOAD, i));
             enter.add(new MethodInsnNode(Opcodes.INVOKESTATIC, old ? RUNTIME : RUNTIME_1122, "enter", old ? "(III)V" : "(" + pos + ")V", false));
-            mark(m, enter);
+            mark(BuildingMarks.losesThis(node.name, m) ? null : node.name, m, enter);
             marked++;
         }
         return marked;
     }
 
-    private static void mark(MethodNode m, InsnList enter) {
+    /** @param owner the class when {@code this} is known all through the method, else null */
+    private static void mark(String owner, MethodNode m, InsnList enter) {
         for (AbstractInsnNode in : m.instructions.toArray()) if (in.getOpcode() == Opcodes.IRETURN) m.instructions.insertBefore(in, exit());
         LabelNode start = new LabelNode(), end = new LabelNode();
         enter.add(start);
         m.instructions.insert(enter); // before the first label: a loop back to the start of the method is no new call
         m.instructions.add(end);
-        m.instructions.add(new FrameNode(Opcodes.F_FULL, 0, new Object[0], 1, new Object[] {"java/lang/Throwable"}));
+        // this stays known: BuildingMarks puts a handler around the whole method, this one included, and that one needs it
+        Object[] known = owner == null ? new Object[0] : new Object[] {owner};
+        m.instructions.add(new FrameNode(Opcodes.F_FULL, known.length, known, 1, new Object[] {"java/lang/Throwable"}));
         m.instructions.add(exit());
         m.instructions.add(new InsnNode(Opcodes.ATHROW));
         if (m.tryCatchBlocks == null) m.tryCatchBlocks = new java.util.ArrayList<>();
