@@ -28,7 +28,7 @@ expect ^TICKET given back$ :: Q12.letGo()
 cmd /tp @s 3000.5 102 0.5
 expect within 90 ^GONE quarry true, beside it not loaded, not loaded$ :: Q12.gone()
 js Q12.alone()
-expect ^ALONE MOVE_HEAD, beside it not loaded, not loaded$ :: Q12.was
+expect ^ALONE MOVE_HEAD, mobs read, beside it not loaded, not loaded, then .* :: Q12.was
 wait 100
 expect ^STATE (MOVE_HEAD|BREAK_BLOCK) at .* :: Q12.state()
 expect ^LAND dug, passed over 0 .* :: Q12.land()

@@ -1,6 +1,6 @@
 // A quarry of QuarryPlus for 1.12.2 whose ticket holds only the chunk it stands in, with its whole area in the chunks beside it (quarry1122-edge-of-ticket.txt).
 Q12 = (function () {
-    var o = {}, BP = Java.type('net.minecraft.core.BlockPos'), AT = new BP(1007, 101, 0), TOP = 100, BOTTOM = 80;
+    var o = {}, BP = Java.type('net.minecraft.core.BlockPos'), AT = new BP(1007, 101, 0), TOP = 100, BOTTOM = 80, AT_CHUNK = Java.type('net.minecraft.world.level.ChunkPos').asLong(62, 0);
     function call(f) {
         var r = 'none';
         server.executeBlocking(function () { try { r = '' + f(server.overworld()); } catch (e) { r = 'error ' + e; } });
@@ -67,9 +67,9 @@ Q12 = (function () {
         return call(function (level) { return 'GONE quarry ' + (level.getChunkSource().getChunkNow(62, 0) === null) + ', beside it ' + beside(level); });
     };
     /**
-     * Loads the chunk of the quarry alone and lets it tick at once. The server is then held back for a moment, as by a slow disk: it is behind with its ticks
-     * and takes no arriving chunk in, so the quarry ticks before the chunks of its area are there. It switched itself off as its chunk went (TileBasic.onChunkUnload
-     * puts the tile entity back with its mode NONE), so it is switched on again first.
+     * Loads the chunk of the quarry alone and ticks it there 200 times at once, as a server does that is behind with its ticks: it takes no arriving chunk in meanwhile, so
+     * the chunks of the area are not there. A chunk ticks only when its mobs are read as well, so that is waited for first. The quarry switched itself off as its
+     * chunk went (TileBasic.onChunkUnload puts the tile entity back with its mode NONE), so it is switched on again before.
      */
     o.alone = function () {
         return call(function (level) {
@@ -80,9 +80,15 @@ Q12 = (function () {
             m.invoke(source);
             var q = quarry(level), now = field(q, 'now');
             now.set(q, now.getType().getField('MOVE_HEAD').get(null));
-            var r = 'ALONE ' + q.G_getNow() + ', beside it ' + beside(level);
             q.setStoredEnergy(java.lang.Long.valueOf('1000000000000000'));
-            java.lang.Thread.sleep(1500);
+            var mobs = field(level, 'entityManager').get(level), ticks = null;
+            for (var i = 0; i < 500 && !level.areEntitiesLoaded(AT_CHUNK); i++) { java.lang.Thread.sleep(10); mobs.tick(); }
+            for (var c = level.getClass(); c !== null && ticks === null; c = c.getSuperclass()) {
+                try { ticks = c.getDeclaredMethod('tickBlockEntities'); ticks.setAccessible(true); } catch (e) { /* the next one up */ }
+            }
+            var r = 'ALONE ' + q.G_getNow() + ', mobs ' + (level.areEntitiesLoaded(AT_CHUNK) ? 'read' : 'not read') + ', beside it ' + beside(level);
+            for (var n = 0; n < 200; n++) ticks.invoke(level);
+            r += ', then ' + q.G_getNow() + ' at ' + where(q) + ', beside it ' + beside(level);
             o.was = r;
             return r;
         });
