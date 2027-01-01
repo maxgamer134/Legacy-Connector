@@ -1,6 +1,7 @@
 package org.kylebeep.legacyconnector.core;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -30,7 +31,8 @@ public final class TwinNames {
         }
     }
 
-    private static final Map<Registry<?>, List<Twin>> TWINS = new IdentityHashMap<>();
+    /** Per registry the forms by their name, in the order they were noted: a pack notes thousands, one by one. */
+    private static final Map<Registry<?>, Map<ResourceLocation, Twin>> TWINS = new IdentityHashMap<>();
 
     private TwinNames() {}
 
@@ -44,8 +46,7 @@ public final class TwinNames {
             LOG.warn("The deepslate form {} is not called after {}: it does not follow its ore", id, stem);
             return;
         }
-        List<Twin> all = TWINS.computeIfAbsent(registry, r -> new ArrayList<>());
-        if (all.stream().noneMatch(t -> t.id.equals(id))) all.add(new Twin(version, id, base, stem));
+        TWINS.computeIfAbsent(registry, r -> new LinkedHashMap<>()).putIfAbsent(id, new Twin(version, id, base, stem));
     }
 
     /**
@@ -64,8 +65,8 @@ public final class TwinNames {
         return true;
     }
 
-    private static List<Twin> of(Registry<?> registry) {
-        return TWINS.getOrDefault(registry, List.of());
+    private static Collection<Twin> of(Registry<?> registry) {
+        return TWINS.getOrDefault(registry, Map.of()).values();
     }
 
     /** When everything is registered: the former names the ores have by now. */
@@ -150,6 +151,6 @@ public final class TwinNames {
 
     /** For tests. */
     static synchronized void forget(String version) {
-        TWINS.values().forEach(all -> all.removeIf(t -> t.version.equals(version)));
+        TWINS.values().forEach(all -> all.values().removeIf(t -> t.version.equals(version)));
     }
 }

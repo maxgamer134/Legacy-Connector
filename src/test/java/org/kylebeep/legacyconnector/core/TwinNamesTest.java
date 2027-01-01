@@ -259,4 +259,28 @@ class TwinNamesTest {
         MissingMappings1201.clear();
         assertNull(now(BLOCKS, "twintest:rock_deepslate"));
     }
+
+    /** A search through all noted names for each new one took minutes at this number; a map takes a fraction of a second. */
+    @Test
+    void manyNamesAreNotedWithoutASearch() {
+        try {
+            org.junit.jupiter.api.Assertions.assertTimeoutPreemptively(java.time.Duration.ofSeconds(10), () -> {
+                for (int i = 0; i < 200_000; i++) TwinNames.note("many", BLOCKS, id("twintest:many" + i + "_deepslate"), id("twintest:many" + i));
+            });
+        } finally {
+            TwinNames.forget("many");
+        }
+    }
+
+    /** The first note of a name stays: a later one with another ore does not replace it. */
+    @Test
+    void aNameIsNotedOnce() {
+        try {
+            TwinNames.note("once", BLOCKS, id("twintest:ore_deepslate"), id("twintest:copper_ore"), id("twintest:ore"));
+            assertTrue(TwinNames.saved("once").isEmpty());
+            assertEquals(id("twintest:ore_deepslate"), TwinNames.twinOf(BLOCKS, id("twintest:ore")));
+        } finally {
+            TwinNames.forget("once");
+        }
+    }
 }
