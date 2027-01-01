@@ -7,7 +7,7 @@
   "mixins": [
     "ServerLevelTellsMixin", "ServerLevelKnownStartsMixin", "HoverItemOldFormsMixin",
     "EntityOwnSoundMixin", "PlayerOwnSoundMixin",
-    "ServerItemRefusedMixin", "ServerToolRefusedMixin",
+    "ServerItemRefusedMixin", "ServerToolRefusedMixin", "CreativeUseMixin",
     "BlockableEventLoopReceiverTasksMixin", "PackFilterSectionMixin", "WorldGenSettingsStableLegacy1182Mixin", "WorldDimensionsStableLegacy1182Mixin", "DustParticleOptionsColorAccess", "DustColorTransitionOptionsColorAccess", "PlayerDisplayNameAccess",
     "PassengerTickMixin", "QuietShapeUpdateMixin", "PlantCheckTickMixin",
     "ScoreboardNamedTeamMixin",
