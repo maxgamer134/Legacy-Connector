@@ -40,17 +40,17 @@ class ToolPanel1122Test {
 
     @Test
     void aLongListIsWrittenSmallerUntilItFits() {
-        for (int traits : new int[] {2, 11, 12, 16, 17, 27, 28, 60}) { // 3 lines, a blank one and the heading come before them
+        for (int traits : new int[] {2, 9, 10, 14, 15, 23, 24, 30, 31, 60}) { // 3 lines, a blank one and the heading come before them
             List<Integer> widths = new ArrayList<>();
             var text = ToolPanel1122.fit(new ToolPanel1122.Content("Katana", KATANA.information(), "Traits", Collections.nCopies(traits, "Sharp")), (line, width) -> {
                 widths.add(width);
                 return List.of(line);
             });
-            float size = traits <= 11 ? 1 : traits <= 16 ? 0.75F : 0.5F;
+            float size = traits <= 9 ? 1 : traits <= 14 ? 0.75F : traits <= 23 ? 0.5F : 0.4F;
             assertEquals(size, text.size(), traits + " traits");
             assertEquals((int) (115 / size), widths.get(widths.size() - 1), traits + " traits");
-            assertEquals(Math.min(5 + traits, 32), text.lines().size(), traits + " traits");
-            assertEquals(traits <= 27 ? "Sharp" : "...", text.lines().get(text.lines().size() - 1), traits + " traits");
+            assertEquals(Math.min(5 + traits, 35), text.lines().size(), traits + " traits");
+            assertEquals(traits <= 30 ? "Sharp" : "...", text.lines().get(text.lines().size() - 1), traits + " traits");
         }
     }
 }
