@@ -12,6 +12,7 @@ wait 60
 shot first-values-before
 js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/first-values.js").normalize().toAbsolutePath())); "loaded"
 expect within 30 new colour 51 153 102, texture 6[34] 191 0, light 12[78] 6[34] 0; :: FV.read()
+expect ^TOLD .*late tile :: FV.told()
 expect old colour 51 153 102, texture 6[34] 191 0, light 12[78] 6[34] 0$ :: FV.read()
 wait 20
 shot first-values-after
