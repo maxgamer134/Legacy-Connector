@@ -27,6 +27,8 @@ expect ^pressed$ :: lgOpen()
 wait 20
 expect AccessoriesScreen$ :: mc.screen==null?'none':mc.screen.getClass().getName()
 shot curios1201-aether-buttons-screen
+# the knobs come from Curios' sheet by its 1.20.1 name
+expect ^sheet drawn true$ :: lgClient(function(){var L=Java.type('net.minecraft.resources.ResourceLocation'),t=mc.getTextureManager().getTexture(L.fromNamespaceAndPath('curios','textures/gui/inventory.png'));return 'sheet drawn '+(t!==Java.type('net.minecraft.client.renderer.texture.MissingTextureAtlasSprite').getTexture())})
 expect ^clicked$ :: lgClient(function(){var R=Java.type('top.theillusivec4.curios.client.gui.RenderButton'),F=R.class.getDeclaredField('slot'),b=null;F.setAccessible(true);mc.screen.children().forEach(function(c){if(c instanceof R&&F.get(c).getIdentifier()=='aether_gloves')b=c});if(b==null)return 'no button';mc.screen.mouseClicked(b.getX()+4,b.getY()+4,0);mc.screen.mouseReleased(b.getX()+4,b.getY()+4,0);return 'clicked'})
 wait 20
 expect ^gloves aether:golden_gloves drawn false$ :: lgGloves()

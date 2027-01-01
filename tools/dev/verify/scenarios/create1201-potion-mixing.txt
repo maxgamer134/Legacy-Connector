@@ -31,7 +31,7 @@ expect ^poured 1000$ :: lgPour(-3,'MUNDANE')
 expect ^poured 1000$ :: lgPour(3,'AWKWARD')
 expect ^left over 0$ :: lgItems(-3)
 expect ^left over 0$ :: lgItems(3)
-cmd /tp @s 0.5 -59 -0.5 0 5
+cmd /tp @s 0.5 -56 0.5 0 45
 wait 20
 shot create1201-potion-mixing-before
 cmd /setblock -3 -57 4 create:mechanical_mixer
