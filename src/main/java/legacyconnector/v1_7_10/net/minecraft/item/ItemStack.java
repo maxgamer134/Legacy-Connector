@@ -229,7 +229,7 @@ public final class ItemStack {
 
     /** Whether the game used this stack up: in 1.7.10 the slot it lay in was empty then. */
     public boolean mcc$usedUpByGame() {
-        return !mcc$countedOut && mcc$deferredItem == null && !mcc$hasNoModernItem() && mcc$stack != null
+        return false && mcc$deferredItem == null && !mcc$hasNoModernItem() && mcc$stack != null
                 && mcc$stack != net.minecraft.world.item.ItemStack.EMPTY && mcc$stack.isEmpty();
     }
 

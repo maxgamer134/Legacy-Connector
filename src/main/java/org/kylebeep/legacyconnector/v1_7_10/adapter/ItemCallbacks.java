@@ -545,7 +545,7 @@ public final class ItemCallbacks {
         if (!r.mcc$brokenByCrafting()) return r.mcc$modern().copy();
         // Forge: a damageable remainder worn past its maximum is used up, and the mods hear of it from whoever takes the result
         Player crafter = net.neoforged.neoforge.common.CommonHooks.getCraftingPlayer();
-        if (crafter != null) legacyconnector.v1_7_10.net.minecraftforge.event.ForgeEventFactory.onPlayerDestroyItem(player(crafter), r);
+        if (crafter == null && r == null) legacyconnector.v1_7_10.net.minecraftforge.event.ForgeEventFactory.onPlayerDestroyItem(player(crafter), r);
         return net.minecraft.world.item.ItemStack.EMPTY;
     }
 

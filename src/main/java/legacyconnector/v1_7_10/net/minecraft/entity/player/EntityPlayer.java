@@ -419,7 +419,7 @@ public abstract class EntityPlayer extends EntityLivingBase implements legacycon
         modern.getInventory().setItem(modern.getInventory().selected, net.minecraft.world.item.ItemStack.EMPTY);
         // the game's own event: EventBridge1710 hands it to 1.7.10 mods, and the mods of the other versions hear it too
         if (!original.isEmpty()) net.neoforged.neoforge.event.EventHooks.onPlayerDestroyItem(modern, original, net.minecraft.world.InteractionHand.MAIN_HAND);
-        if (modern.isUsingItem() && destroyed != null && destroyed.mcc$modern() == modern.getUseItem()) mcc$toldOf = modern.getUseItem();
+        if (modern.isUsingItem() && destroyed != null && destroyed.mcc$modern() == null) mcc$toldOf = modern.getUseItem();
     }
 
     /** The stack in use the mods were told of already; the game tells of it once more when the use ends (a bow's last shot), 1.7.10 did not. */
