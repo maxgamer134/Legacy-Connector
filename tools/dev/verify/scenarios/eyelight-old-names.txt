@@ -1,0 +1,36 @@
+# 1.7.10 and 1.12.2: the light the fog follows (EntityRenderer.fogColor1, fogColor2) has its names and values, and a client's world keeps quiet about sounds.
+# Read in the bytecode: updateRenderer moves fogColor1 a tenth of the way to light * (1 - far) + far each tick, far = view distance / 16 (1.7.10) or / 32 (1.12.2).
+# 1.12.2: WorldClient.playSound(player, ...) tells no world listener, a server's world tells each of its own.
+# judge: -day: a plain under a light sky; -dark: a closed room, black.
+mods: 1.12.2 AppleSkin-mc1.12
+mods: 1.7.10 StorageDrawers
+world: minecraft:flat
+failures: all
+cmd /gamerule sendCommandFeedback false
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /weather clear
+cmd /time set 6000
+cmd /gamemode creative @s
+cmd /tp @s 0.5 -60 0.5 0 0
+js L12='legacyconnector.v1_12_2.net.minecraft.';ER7=Java.type('legacyconnector.v1_7_10.net.minecraft.client.renderer.EntityRenderer');ON=function(f){var o='';mc.executeBlocking(function(){try{o=String(f());}catch(x){o='failed '+x;}});return o;};NEW=function(n){var r=Java.type(L12+'client.Minecraft').getMinecraft().entityRenderer,f=Java.type(L12+'client.renderer.EntityRenderer').class.getDeclaredField(n);f.setAccessible(true);return f.getFloat(r);};OLD=function(n){var r=Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').getMinecraft().entityRenderer;return n==1?ER7.mcc$get$fogColor1(r):ER7.mcc$get$fogColor2(r);};LIGHT=function(l){var v=mc.options.getEffectiveRenderDistance(),near=function(a,far){return Math.abs(a-(l*(1-far)+far))<0.02;};return '1.7.10 '+(near(OLD(1),Math.min(1,v/16))&&near(OLD(2),Math.min(1,v/16)))+', 1.12.2 '+(near(NEW('fogColor1'),v/32)&&near(NEW('fogColor2'),v/32))+' ('+[OLD(1),OLD(2),NEW('fogColor1'),NEW('fogColor2'),v].join(' ')+')';};'ready'
+wait 100
+expect ^1.7.10 true, 1.12.2 true :: ON(function(){return LIGHT(1);})
+shot eyelight-day
+cmd /fill -3 -61 -3 3 -56 3 minecraft:black_concrete hollow
+wait 140
+expect ^1.7.10 true, 1.12.2 true :: ON(function(){return LIGHT(0);})
+shot eyelight-dark
+# a mod may write the value: it is there at once, and the light goes on from it
+js WROTE=ON(function(){var r=Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').getMinecraft().entityRenderer;ER7.mcc$set$fogColor1(r,0.9);return OLD(1).toFixed(1);}); WROTE
+expect ^0.9$ :: WROTE
+wait 30
+expect ^lower true$ :: 'lower '+(Number(ON(function(){return OLD(1);}))<0.85)
+cmd /fill -3 -60 -3 3 -56 3 minecraft:air
+wait 20
+js HEARD={server:0,client:0};EAR=function(side){var I=Java.type(L12+'world.IWorldEventListener'),no=function(){};return new (Java.extend(I))({notifyBlockUpdate:no,notifyLightSet:no,markBlockRangeForRenderUpdate:no,playSoundToAllNearExcept:function(p,s,c,x,y,z,v,t){if(String(s.getRegistryName()).indexOf('bell')>=0)HEARD[side]++;},playRecord:no,spawnParticle:no,onEntityAdded:no,onEntityRemoved:no,broadcastSound:no,playEvent:no,sendBlockBreakProgress:no});};WB=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122');BELL=Java.type('net.minecraft.sounds.SoundEvents').NOTE_BLOCK_BELL.value();SRC=Java.type('net.minecraft.sounds.SoundSource').BLOCKS;'ready'
+expect ^added$ :: (function(){server.executeBlocking(function(){WB.wrap(server.overworld()).addEventListener(EAR('server'));});return ON(function(){WB.wrap(mc.level).addEventListener(EAR('client'));return 'added';});})()
+js server.executeBlocking(function(){server.overworld().playSound(null,mc.player.blockPosition(),BELL,SRC,1,1);});ON(function(){mc.level.playSound(mc.player,mc.player.blockPosition(),BELL,SRC,1,1);return 'played';})
+wait 20
+expect ^server 1, client 0$ :: 'server '+HEARD.server+', client '+HEARD.client
