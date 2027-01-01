@@ -1,0 +1,30 @@
+# Botania (1.16.5) makes its brews in RegistryEvent.NewRegistry and asks for the colour of their effects there; Alex's Caves (1.20.1) hooks that question and
+# reads an effect of its own, which is registered later. The brews have to be there, with names and colours, and so has the other mod's effect.
+mods: . curios-neoforge-9.6.1
+mods: . TerraBlender-neoforge-1.21.1-4.1.0.8
+mods: 1.16.5 Botania-1.16.5
+mods: 1.16.5 Patchouli-1.16
+mods: . citadel-2.7.1-1.21.1
+mods: 1.20.1 alexscaves-2.0.2
+cmd /fill -6 148 -6 6 148 6 minecraft:stone
+cmd /tp @s 0.5 149 0.5
+cmd /gamemode creative @s
+wait 40
+logabsent VerifyError
+logabsent Mixin apply failed
+logabsent Trying to access unbound value
+logabsent botania threw in its NewRegistry1165 handler
+expect ^both$ :: (function(){ var B=Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM, R=Java.type('net.minecraft.resources.ResourceLocation'); return B.containsKey(R.parse('botania:brew_flask')) && B.containsKey(R.parse('alexscaves:uranium_shard')) ? 'both' : 'missing'; })()
+expect ^brews 21$ :: (function(){ var r=Java.type('net.minecraft.core.registries.BuiltInRegistries').REGISTRY.get(Java.type('net.minecraft.resources.ResourceLocation').parse('botania:brews')); return r == null ? 'no registry' : 'brews ' + r.size(); })()
+expect ^alexscaves:irradiated$ :: (function(){ var B=Java.type('net.minecraft.core.registries.BuiltInRegistries').MOB_EFFECT, R=Java.type('net.minecraft.resources.ResourceLocation'); var e=B.get(R.parse('alexscaves:irradiated')); return e == null ? 'no effect' : String(B.getKey(e)); })()
+cmd /give @s botania:brew_flask[minecraft:custom_data={brewKey:"botania:absorption"}]
+cmd /give @s botania:brew_flask[minecraft:custom_data={brewKey:"botania:speed"}]
+cmd /give @s botania:brew_flask[minecraft:custom_data={brewKey:"botania:overload"}]
+cmd /give @s botania:brew_flask[minecraft:custom_data={brewKey:"botania:healing"}]
+cmd /effect give @s alexscaves:irradiated 60 0
+wait 40
+expect ^3 or more names$ :: (function(){ var seen={}, n=0; for (var i=0;i<9;i++){ var s=mc.player.getInventory().getItem(i); if(s.isEmpty()) continue; var t=s.getHoverName().getString(); if(!seen[t]){seen[t]=1;n++;} } return n >= 3 ? '3 or more names' : n + ' ' + JSON.stringify(seen); })()
+expect ^irradiated$ :: (function(){ var found='none'; mc.player.getActiveEffects().forEach(function(e){ if(String(e.getEffect().value()).indexOf('rradiat') >= 0 || e.getDescriptionId().indexOf('irradiated') >= 0) found='irradiated'; }); return found; })()
+inv
+wait 20
+shot brews1165-caves1201-flasks
