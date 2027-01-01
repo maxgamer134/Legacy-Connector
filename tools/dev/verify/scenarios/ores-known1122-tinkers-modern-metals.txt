@@ -7,6 +7,7 @@ mods: 1.12.2 Mantle-1.12
 mods: 1.12.2 TConstruct-1.12.2-2.13
 mods: 1.12.2 moartinkers-0.6.0
 mods: . Mekanism-1.21.1-10.7
+failures: all
 cmd /gamerule doMobSpawning false
 cmd /time set noon
 cmd /fill -6 148 -6 6 148 6 minecraft:stone
@@ -20,6 +21,8 @@ expect ^mekanism:ingot_lead melts to lead 144$ :: lcMelt("mekanism:ingot_lead")
 expect ^mekanism:ingot_bronze melts to bronze 144$ :: lcMelt("mekanism:ingot_bronze")
 expect ^mekanism:ingot_steel melts to steel 144$ :: lcMelt("mekanism:ingot_steel")
 expect ^lead false bronze false steel false silver true$ :: lcOn(function(){return ["lead","bronze","steel","silver"].map(function(n){return n+" "+lcTR.getMaterial(n).isHidden();}).join(" ");})
+# what the dictionary gives for silver, and whether the config shows every material
+expect ^SILVER list 0 force false$ :: lcOn(function(){var l=lcOD.getOres("ingotSilver",false),o=[];for(var i=l.iterator();i.hasNext();)o.push(String(i.next()));return "SILVER list "+l.size()+(o.length?" "+o.join(","):"")+" force "+lcJ("slimeknights.tconstruct.common.config.Config").forceRegisterAll;})
 # the reported one, of Moar Tinkers
 expect ^mekanism:ingot_refined_obsidian melts to .*obsidian.* 144$ :: lcMelt("mekanism:ingot_refined_obsidian")
 # one item, one entry
