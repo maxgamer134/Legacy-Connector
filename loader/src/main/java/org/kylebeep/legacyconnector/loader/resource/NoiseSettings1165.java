@@ -259,9 +259,9 @@ final class NoiseSettings1165 {
      */
     private static final java.util.Set<String> OWN_CODE = java.util.Set.of("minecraft:badlands", "minecraft:wooded_badlands", "minecraft:eroded_badlands");
 
-    /** Whether the biome's ground is laid by one of them (and its pillars raised: {@code SurfaceExtensions1165Mixin} keeps the game from raising its own). */
+    /** Whether the biome's ground is laid by one of them. The game raises the pillars of its own eroded badlands by the biome's name, so that one keeps its rule. */
     private static boolean ownCode(Biome b) {
-        return b.top() != null && b.builder() != null && OWN_CODE.contains(b.builder());
+        return b.top() != null && b.builder() != null && OWN_CODE.contains(b.builder()) && !b.id().equals("minecraft:eroded_badlands");
     }
 
     /**
@@ -301,10 +301,9 @@ final class NoiseSettings1165 {
         }
     }
 
-    /** 1.16 asked for the biome once per column, one block above the ground; the game's condition asks at the height of every block. */
     private static JsonObject biomeIs(JsonArray ids) {
         JsonObject is = new JsonObject();
-        is.addProperty("type", "legacyconnector:column_biome_1165");
+        is.addProperty("type", "minecraft:biome");
         is.add("biome_is", ids);
         return is;
     }
