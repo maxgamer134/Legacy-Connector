@@ -168,6 +168,7 @@ How they behave:
 
 | Switch | Type | Default | Read by | What it does |
 |---|---|---|---|---|
+| `legacyconnector.askedMods` | toggle | `true` | loader | false: a mod that asks FML whether another mod is there hears yes from any release of it, also from one hosted for another Minecraft version that lacks the classes the asker names; true answers no there. |
 | `legacyconnector.bridges` | string | empty | loader | Comma list of library bridges to force on (replacement mod does not have to be present). |
 | `legacyconnector.crossVersion` | toggle | `true` | both | false turns off the bridge between legacy versions: calls from one version's mods into another version's classes (game objects converted), the shared ore dictionary and inter-mod messages, and other-version mods whose API links counting as loaded. |
 | `legacyconnector.deserializationFilter` | string | `unset` | runtime | Java deserialization filter for hosted legacy mods: enforce, log (allow, but report what enforce would refuse) or off; unset reads legacy.deserializationFilter from legacyconnector.properties (default enforce). |

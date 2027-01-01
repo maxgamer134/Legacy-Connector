@@ -343,6 +343,7 @@
     "CustomStatReregisterMixin",
     "LateVanillaHelperMixin",
     "StatTypeCanonicalCustomMixin",
+    "CommonModLoaderAskedModsMixin",
     "CommonModLoaderSubscribers1201Mixin",
     "ClientSetupDone1182Mixin",
     "ReloadableServerRegistriesLegacyLoot1201Mixin",
