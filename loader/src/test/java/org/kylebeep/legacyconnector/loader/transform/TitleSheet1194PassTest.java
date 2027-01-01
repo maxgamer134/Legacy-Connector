@@ -14,7 +14,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.kylebeep.legacyconnector.loader.LegacyJar;
 import org.kylebeep.legacyconnector.loader.LegacyVersion;
-import org.kylebeep.legacyconnector.loader.synth.ShimIndex;
+import org.kylebeep.legacyconnector.loader.shim.ShimIndex;
 import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.ClassWriter;
 import org.objectweb.asm.Opcodes;
