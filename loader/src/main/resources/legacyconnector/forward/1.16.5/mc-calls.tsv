@@ -419,10 +419,6 @@ net/minecraft/world/level/levelgen/feature/stateproviders/SimpleStateProvider	<i
 net/minecraft/world/level/block/Block	box	(DDDDDD)Lnet/minecraft/world/phys/shapes/VoxelShape;	org/kylebeep/legacyconnector/v1_16_5/migrate/Misc1165	box
 net/minecraft/world/phys/shapes/Shapes	box	(DDDDDD)Lnet/minecraft/world/phys/shapes/VoxelShape;	org/kylebeep/legacyconnector/v1_16_5/migrate/Misc1165	shapesBox
 net/minecraft/world/phys/shapes/Shapes	create	(Lnet/minecraft/world/phys/AABB;)Lnet/minecraft/world/phys/shapes/VoxelShape;	org/kylebeep/legacyconnector/v1_16_5/migrate/Misc1165	shape	(Lnet/minecraft/world/phys/AABB;)Lnet/minecraft/world/phys/shapes/VoxelShape;
-# an empty namespace was minecraft; a clamp of whole numbers asked the lower bound first
-net/minecraft/resources/ResourceLocation	<init>	(Ljava/lang/String;Ljava/lang/String;)V	=args	org/kylebeep/legacyconnector/v1_16_5/migrate/Misc1165.namespace@0,1	(Ljava/lang/String;Ljava/lang/String;)V
-net/minecraft/resources/ResourceLocation	<init>	(Ljava/lang/String;Ljava/lang/String;)V@special	=args	org/kylebeep/legacyconnector/v1_16_5/migrate/Misc1165.namespace@0,1	(Ljava/lang/String;Ljava/lang/String;)V
-net/minecraft/util/Mth	clamp	(III)I	org/kylebeep/legacyconnector/v1_16_5/migrate/Misc1165	clamp	(III)I
 # Forge 36's RegistryObject.updateReference(IForgeRegistry): a DeferredHolder binds itself when read
 net/neoforged/neoforge/registries/DeferredHolder	updateReference	(Llegacyconnector/v1_20_1/net/minecraftforge/registries/IForgeRegistry;)V	org/kylebeep/legacyconnector/v1_20_1/migrate/ReflectiveAdapters1201	updateReference	(Lnet/neoforged/neoforge/registries/DeferredHolder;Ljava/lang/Object;)V
 # (Forge 36's GameData.getWrapper: rows in the 1.20.1 stage, which 1.16.5 jars pass too)
