@@ -1,0 +1,69 @@
+# Factorization 0.8.01 (1.5.2): its barrel writes the metadata of its own block when it is saved. While a player's item is used the game saves a block entity before each write,
+# so the two call each other. What was put in after such a failed save must be kept: 64 and 10 more, saved, opened again, and once more with a full barrel in that circle.
+# judge: -before and -after show two barrels on the ground.
+failures: all
+mods: 1.5.2 Factorization-0.8.01.jar
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule sendCommandFeedback false
+cmd /time set 6000
+cmd /clear @s
+cmd /fill -14 148 -6 14 148 14 minecraft:stone
+cmd /fill -14 149 -6 14 156 14 minecraft:air
+cmd /tp @s 2.5 149 2.5 0 15
+wait 60
+js dPos=Java.type('net.minecraft.core.BlockPos'); 'ready'
+js dS=function(f){var o='not run';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);o=String(f(p.serverLevel(),p));}catch(e){o='error '+e;}});log.info('CARRY '+o);return o;}; 'ready'
+js dAt=function(w,x,y,z){var b=w.getBlockEntity(new dPos(x,y,z));return b==null?null:Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.TileEntityBridge').viewOf(b);}; 'ready'
+js dR=Java.type('net.minecraft.core.registries.BuiltInRegistries'); dUse=function(w,p,stack,x,y,z){var H=Java.type('net.minecraft.world.InteractionHand').MAIN_HAND;p.setItemInHand(H,stack);var q=new dPos(x,y,z);return String(p.gameMode.useItemOn(p,w,p.getItemInHand(H),H,new (Java.type('net.minecraft.world.phys.BlockHitResult'))(Java.type('net.minecraft.world.phys.Vec3').atCenterOf(q),Java.type('net.minecraft.core.Direction').UP,q,false)));}; 'ready'
+js dStack=function(i,n){return new (Java.type('net.minecraft.world.item.ItemStack'))(i,n);}; dBarrelItem=function(){var it=dR.ITEM.iterator(),o=[];while(it.hasNext()){var i=it.next();if(/^factorization:/.test(String(dR.ITEM.getKey(i)))&&/barrel/i.test(dStack(i,1).getHoverName().getString())&&!/upgrade/i.test(dStack(i,1).getHoverName().getString()))o.push(i);}return o;}; 'ready'
+js dBB=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.BlockBridge'); dLP=Java.type('org.kylebeep.legacyconnector.core.problems.LegacyProblems'); dN=function(){var f=dLP.class.getDeclaredField('BUCKETS'),n=0,k=Java.type('org.kylebeep.legacyconnector.core.problems.LegacyProblems$Kind').NBT_FAILURE.ordinal();f.setAccessible(true);var it=f.get(null).values().iterator();while(it.hasNext()){var b=it.next(),g=b.getClass().getDeclaredField('seen');g.setAccessible(true);var m=g.get(b)[k];n+=m.size();m.clear();}return n;}; 'ready'
+js dSaved=function(w,x){return w.getBlockEntity(new dPos(x,149,6)).saveWithFullMetadata(w.registryAccess()).getCompound('legacy').getInt('item_count');}; dMeta=function(w,x){return dBB.legacyMeta(w.getBlockState(new dPos(x,149,6)));}; 'ready'
+js dLine=function(w,x){return x+': '+dAt(w,x,149,6).getItemCount()+' meta '+dMeta(w,x)+' saved '+dSaved(w,x);}; dAll=function(){return dS(function(w,p){dN();return 'HOLDS '+dLine(w,0)+', '+dLine(w,4)+' new failures '+dN();});}; 'ready'
+expect ^PLACED TileEntityBarrel failures [0-9]+ meta [1-9][0-9]*$ :: dS(function(w,p){dN();dUse(w,p,dStack(dBarrelItem()[0],1),0,148,6);var t=dAt(w,0,149,6);return 'PLACED '+(t==null?'nothing':t.getClass().getSimpleName())+' failures '+dN()+' meta '+dMeta(w,0);})
+wait 30
+expect ^PUT 64$ :: dS(function(w,p){dUse(w,p,dStack(Java.type('net.minecraft.world.item.Items').COBBLESTONE,64),0,149,6);return 'PUT '+dAt(w,0,149,6).getItemCount();})
+wait 30
+expect ^PUT 74$ :: dS(function(w,p){dUse(w,p,dStack(Java.type('net.minecraft.world.item.Items').COBBLESTONE,10),0,149,6);return 'PUT '+dAt(w,0,149,6).getItemCount();})
+wait 30
+expect ^PLACED TileEntityBarrel failures [0-9]+ meta [1-9][0-9]*$ :: dS(function(w,p){dN();dUse(w,p,dStack(dBarrelItem()[0],1),4,148,6);var t=dAt(w,4,149,6);return 'PLACED '+(t==null?'nothing':t.getClass().getSimpleName())+' failures '+dN()+' meta '+dMeta(w,4);})
+wait 30
+expect ^PUT 64$ :: dS(function(w,p){dUse(w,p,dStack(Java.type('net.minecraft.world.item.Items').COBBLESTONE,64),4,149,6);return 'PUT '+dAt(w,4,149,6).getItemCount();})
+wait 30
+expect ^PUT 74$ :: dS(function(w,p){dUse(w,p,dStack(Java.type('net.minecraft.world.item.Items').COBBLESTONE,10),4,149,6);return 'PUT '+dAt(w,4,149,6).getItemCount();})
+wait 30
+expect ^HOLDS 0: 74 meta [1-9][0-9]* saved 74, 4: 74 meta [1-9][0-9]* saved 74 new failures 0$ :: dAll()
+shot factorization152-barrel-keeps-before
+expect ^TURNED captured false was 0 now [1-9][0-9]* answered 74 failures 0 snapshots 0$ :: dS(function(w,p){var q=new dPos(4,149,6);dN();w.setBlock(q,dBB.withMeta(w.getBlockState(q),0),2);var was=dMeta(w,4),o;w.captureBlockSnapshots=false;try{o=dSaved(w,4);}finally{w.captureBlockSnapshots=false;}var s=w.capturedBlockSnapshots.size();w.capturedBlockSnapshots.clear();return 'TURNED captured false was '+was+' now '+dMeta(w,4)+' answered '+o+' failures '+dN()+' snapshots '+s;})
+js dS(function(w,p){var q=new dPos(4,149,6);dN();w.setBlock(q,dBB.withMeta(w.getBlockState(q),0),2);var was=dMeta(w,4),o;w.captureBlockSnapshots=true;try{o=dSaved(w,4);}finally{w.captureBlockSnapshots=false;}var s=w.capturedBlockSnapshots.size();w.capturedBlockSnapshots.clear();return 'TURNED captured true was '+was+' now '+dMeta(w,4)+' answered '+o+' failures '+dN()+' snapshots '+s;})
+wait 20
+expect ^HOLDS 0: 74 meta [1-9][0-9]* saved 74, 4: 74 meta [1-9][0-9]* saved 74 new failures 0$ :: dAll()
+cmd /clear @s
+wait 20
+restart
+wait 60
+cmd /tp @s 2.5 149 2.5 0 15
+wait 20
+js dPos=Java.type('net.minecraft.core.BlockPos'); 'ready'
+js dS=function(f){var o='not run';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);o=String(f(p.serverLevel(),p));}catch(e){o='error '+e;}});log.info('CARRY '+o);return o;}; 'ready'
+js dAt=function(w,x,y,z){var b=w.getBlockEntity(new dPos(x,y,z));return b==null?null:Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.TileEntityBridge').viewOf(b);}; 'ready'
+js dR=Java.type('net.minecraft.core.registries.BuiltInRegistries'); dUse=function(w,p,stack,x,y,z){var H=Java.type('net.minecraft.world.InteractionHand').MAIN_HAND;p.setItemInHand(H,stack);var q=new dPos(x,y,z);return String(p.gameMode.useItemOn(p,w,p.getItemInHand(H),H,new (Java.type('net.minecraft.world.phys.BlockHitResult'))(Java.type('net.minecraft.world.phys.Vec3').atCenterOf(q),Java.type('net.minecraft.core.Direction').UP,q,false)));}; 'ready'
+js dStack=function(i,n){return new (Java.type('net.minecraft.world.item.ItemStack'))(i,n);}; dBarrelItem=function(){var it=dR.ITEM.iterator(),o=[];while(it.hasNext()){var i=it.next();if(/^factorization:/.test(String(dR.ITEM.getKey(i)))&&/barrel/i.test(dStack(i,1).getHoverName().getString())&&!/upgrade/i.test(dStack(i,1).getHoverName().getString()))o.push(i);}return o;}; 'ready'
+js dBB=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.BlockBridge'); dLP=Java.type('org.kylebeep.legacyconnector.core.problems.LegacyProblems'); dN=function(){var f=dLP.class.getDeclaredField('BUCKETS'),n=0,k=Java.type('org.kylebeep.legacyconnector.core.problems.LegacyProblems$Kind').NBT_FAILURE.ordinal();f.setAccessible(true);var it=f.get(null).values().iterator();while(it.hasNext()){var b=it.next(),g=b.getClass().getDeclaredField('seen');g.setAccessible(true);var m=g.get(b)[k];n+=m.size();m.clear();}return n;}; 'ready'
+js dSaved=function(w,x){return w.getBlockEntity(new dPos(x,149,6)).saveWithFullMetadata(w.registryAccess()).getCompound('legacy').getInt('item_count');}; dMeta=function(w,x){return dBB.legacyMeta(w.getBlockState(new dPos(x,149,6)));}; 'ready'
+js dLine=function(w,x){return x+': '+dAt(w,x,149,6).getItemCount()+' meta '+dMeta(w,x)+' saved '+dSaved(w,x);}; dAll=function(){return dS(function(w,p){dN();return 'HOLDS '+dLine(w,0)+', '+dLine(w,4)+' new failures '+dN();});}; 'ready'
+expect ^HOLDS 0: 74 meta [1-9][0-9]* saved 74, 4: 74 meta [1-9][0-9]* saved 74 new failures 0$ :: dAll()
+shot factorization152-barrel-keeps-after
+expect ^PUT 79$ :: dS(function(w,p){dUse(w,p,dStack(Java.type('net.minecraft.world.item.Items').COBBLESTONE,5),0,149,6);return 'PUT '+dAt(w,0,149,6).getItemCount();})
+wait 20
+restart
+wait 60
+js dPos=Java.type('net.minecraft.core.BlockPos'); 'ready'
+js dS=function(f){var o='not run';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);o=String(f(p.serverLevel(),p));}catch(e){o='error '+e;}});log.info('CARRY '+o);return o;}; 'ready'
+js dAt=function(w,x,y,z){var b=w.getBlockEntity(new dPos(x,y,z));return b==null?null:Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.TileEntityBridge').viewOf(b);}; 'ready'
+js dR=Java.type('net.minecraft.core.registries.BuiltInRegistries'); dUse=function(w,p,stack,x,y,z){var H=Java.type('net.minecraft.world.InteractionHand').MAIN_HAND;p.setItemInHand(H,stack);var q=new dPos(x,y,z);return String(p.gameMode.useItemOn(p,w,p.getItemInHand(H),H,new (Java.type('net.minecraft.world.phys.BlockHitResult'))(Java.type('net.minecraft.world.phys.Vec3').atCenterOf(q),Java.type('net.minecraft.core.Direction').UP,q,false)));}; 'ready'
+js dStack=function(i,n){return new (Java.type('net.minecraft.world.item.ItemStack'))(i,n);}; dBarrelItem=function(){var it=dR.ITEM.iterator(),o=[];while(it.hasNext()){var i=it.next();if(/^factorization:/.test(String(dR.ITEM.getKey(i)))&&/barrel/i.test(dStack(i,1).getHoverName().getString())&&!/upgrade/i.test(dStack(i,1).getHoverName().getString()))o.push(i);}return o;}; 'ready'
+js dBB=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.BlockBridge'); dLP=Java.type('org.kylebeep.legacyconnector.core.problems.LegacyProblems'); dN=function(){var f=dLP.class.getDeclaredField('BUCKETS'),n=0,k=Java.type('org.kylebeep.legacyconnector.core.problems.LegacyProblems$Kind').NBT_FAILURE.ordinal();f.setAccessible(true);var it=f.get(null).values().iterator();while(it.hasNext()){var b=it.next(),g=b.getClass().getDeclaredField('seen');g.setAccessible(true);var m=g.get(b)[k];n+=m.size();m.clear();}return n;}; 'ready'
+js dSaved=function(w,x){return w.getBlockEntity(new dPos(x,149,6)).saveWithFullMetadata(w.registryAccess()).getCompound('legacy').getInt('item_count');}; dMeta=function(w,x){return dBB.legacyMeta(w.getBlockState(new dPos(x,149,6)));}; 'ready'
+js dLine=function(w,x){return x+': '+dAt(w,x,149,6).getItemCount()+' meta '+dMeta(w,x)+' saved '+dSaved(w,x);}; dAll=function(){return dS(function(w,p){dN();return 'HOLDS '+dLine(w,0)+', '+dLine(w,4)+' new failures '+dN();});}; 'ready'
+expect ^HOLDS 0: 79 meta [1-9][0-9]* saved 79, 4: 74 meta [1-9][0-9]* saved 74 new failures 0$ :: dAll()
