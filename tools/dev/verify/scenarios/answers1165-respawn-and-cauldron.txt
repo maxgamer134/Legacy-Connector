@@ -1,10 +1,11 @@
 # 1.16.5 mods in a real client: what a mod set as the base value of an attribute is gone after a death (and a value set by a command stays), the way out of the End is asked
-# about, one cauldron with a level from 0 to 3, and a mod's particle written the old way in /particle.
+# about, one cauldron with a level from 0 to 3, a mod's particle written the old way in /particle, and a block whose block entity depends on its state.
 mods: 1.16.5 inventorypets-1.16.5-2.2
 mods: 1.16.5 antiportals-mc1.16.5-1.3
 mods: 1.16.5 sophisticatedbackpacks-1.16.5-3.15.20.755
 mods: 1.16.5 relics-1.16.5-0.3.4.4
 mods: 1.16.5 curios-forge-1.16.5-4.1.0.0
+mods: 1.16.5 DynamicTrees-1.16.5-0.10.5
 world: minecraft:flat
 failures: all
 cmd /gamerule doMobSpawning false
@@ -52,15 +53,29 @@ cmd /clear @s
 expect ^sent 1$ :: SV(function(lv,p){return 'sent '+server.getCommands().getDispatcher().execute('particle relics:spark_tint 255 60 20 0.9 200 0.5 202 1.5 0.6 0.5 0.3 0 60 force',p.createCommandSourceStack().withPermission(4));})
 wait 5
 shot particle-old-text
+# a rooty block has a block entity only as a variant: it comes and goes with the state, on the server and on the client
+js TILE=function(l){var t=l.getBlockEntity(new BP(2,201,2));return t==null?'none':(''+t.getClass().getSimpleName())+' '+(t.getLevel()==l);}; 1
+cmd /setblock 2 201 2 dynamictrees:rooty_dirt[is_variant=true]
+wait 20
+expect ^server SpeciesTileEntity true client SpeciesTileEntity true$ :: 'server '+SV(function(lv,p){return TILE(lv);})+' client '+TILE(mc.level)
+cmd /setblock 2 201 2 dynamictrees:rooty_dirt[is_variant=false]
+wait 20
+expect ^server none client none$ :: 'server '+SV(function(lv,p){return TILE(lv);})+' client '+TILE(mc.level)
+cmd /setblock 2 201 2 minecraft:air
 # the shield of a pet gives full knockback resistance; a command gives a health of 30
 cmd /attribute @s minecraft:generic.max_health base set 30
 cmd /item replace entity @s hotbar.0 with inventorypets:pet_juggernaut
 slot 0
 wait 20
 expect ^knockback 0(\.0)? health 30(\.0)?$ :: BASES()
+# in survival the shield waits for its two minutes first
+cmd /gamemode creative @s
+wait 5
 useitem
 expect within 300 ^knockback 1(\.0)? health 30(\.0)?$ :: BASES()
 expect ^saved \["minecraft:generic.knockback_resistance"\]$ :: SAVED()
+cmd /gamemode survival @s
+wait 5
 js SV(function(lv,p){p.setHealth(0);p.die(p.damageSources().genericKill());return 'dead';})
 wait 5
 js SV(function(lv,p){server.getCommands().performPrefixedCommand(server.createCommandSourceStack(),'kill @e[type=item]');return 'nothing to pick up again';})
