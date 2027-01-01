@@ -91,7 +91,8 @@ class RedAnswers1165RowsTest implements Opcodes {
         String wanted = LAYER + "v1_17_1/migrate/BlockEntities1171.getTag (L" + packet + ";" + desc.substring(1);
         assertEquals(wanted, called(OLD, packet, "getTag", desc));
         assertEquals(wanted, called(Mc1201Tables.loadChain(ForwardStage.chainFrom("1.18.1")), packet, "getTag", desc));
-        assertEquals(packet + ".getTag " + desc, called(Mc1201Tables.get(), packet, "getTag", desc), "1.18.2 and later name a type, no number");
+        assertEquals(LAYER + "v1_20_1/migrate/ApiCompat.blockEntityTag (L" + packet + ";" + desc.substring(1), called(Mc1201Tables.get(), packet, "getTag", desc),
+                "1.18.2 and later name a type, no number");
     }
 
     @Test
