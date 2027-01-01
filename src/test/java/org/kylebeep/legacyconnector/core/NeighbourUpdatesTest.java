@@ -181,4 +181,19 @@ class NeighbourUpdatesTest {
             assertEquals(java.util.List.of(at), looks(java.util.Map.of(at, lower, at.above(), upper), at), block + " without ground");
         }
     }
+
+    /** {@code BlockStaticLiquid} of 1.7.10 and 1.12.2 moved when it was told that something beside it changed: a quiet write told it nothing. */
+    @Test
+    void stillLiquidBesideAQuietWriteStays() throws Exception {
+        org.kylebeep.legacyconnector.GameForTests.boot();
+        var at = new BlockPos(5, 64, 5);
+        int quiet = NeighbourUpdates.quiet(2) & ~33, told = NeighbourUpdates.quiet(3) & ~33;
+        for (var liquid : java.util.List.of(net.minecraft.world.level.block.Blocks.WATER, net.minecraft.world.level.block.Blocks.LAVA)) {
+            var level = org.kylebeep.legacyconnector.BlocksLevel.of(java.util.Map.of(at, liquid.defaultBlockState()));
+            assertTrue(NeighbourUpdates.staysStill(level, at, quiet), liquid.toString());
+            assertFalse(NeighbourUpdates.staysStill(level, at, told), liquid.toString());
+        }
+        var fence = org.kylebeep.legacyconnector.BlocksLevel.of(java.util.Map.of(at, net.minecraft.world.level.block.Blocks.OAK_FENCE.defaultBlockState()));
+        assertFalse(NeighbourUpdates.staysStill(fence, at, quiet), "a fence still connects");
+    }
 }

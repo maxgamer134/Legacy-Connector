@@ -89,6 +89,16 @@ public final class NeighbourUpdates {
     }
 
     /**
+     * Whether the block a shape update comes to is water or lava that an old mod's quiet write left alone: {@code BlockStaticLiquid} moved when it was told that
+     * something beside it changed, and nobody told it. Today the shape update itself lets the liquid flow. One that moves already has its next update waiting.
+     */
+    public static boolean staysStill(LevelAccessor level, BlockPos pos, int flags) {
+        if ((flags & QUIET) == 0) return false;
+        BlockState state = level.getBlockState(pos);
+        return state.is(Blocks.WATER) || state.is(Blocks.LAVA);
+    }
+
+    /**
      * Up to 1.12 plants and cocoa looked at their support at every random tick, told or not ({@code BlockBush.updateTick}); today's do not. One that a quiet
      * write left without support gets one tick for it, at a time its position gives, on average as far away as the random one was. The lower half of a tall
      * plant also asked for its upper one there ({@code BlockDoublePlant.canBlockStay}); today's asks for its ground only.
