@@ -906,7 +906,7 @@ public final class ModernViews1710 {
     static void onInit(ScreenEvent.Init.Post e) {
         Screen screen = e.getScreen();
         if (screen instanceof LegacyScreen || screen instanceof LegacyContainerScreen) return;
-        if (!dressed(screen) && !modList(screen) && !ScreenEvents1710.wants(GuiScreenEvent.InitGuiEvent.Post.class) && !ScreenEvents1710.wants(GuiScreenEvent.InitGuiEvent.Pre.class)) {
+        if (madeFor(screen) == null && !dressed(screen) && !modList(screen) && !ScreenEvents1710.wants(GuiScreenEvent.InitGuiEvent.Post.class) && !ScreenEvents1710.wants(GuiScreenEvent.InitGuiEvent.Pre.class)) {
             // setWorldAndResolution emptied the list before initGui: what a tick handler added is placed anew for this size
             synchronized (ModernViews1710.class) {
                 if (slotScreen == screen && slotView != null) slotView.mcc$buttons().clear();
@@ -952,6 +952,8 @@ public final class ModernViews1710 {
         boolean gameButtons = view instanceof View || SuperCalls.made(view.getClass(), "initGui", "()V");
         var buttons = view.mcc$buttons();
         buttons.clear();
+        GuiScreen made = madeFor(screen);
+        if (made != null && made != view) made.mcc$twinOf(view);
         // the screen's own buttons, as GuiButtons, so handlers can find "Mods", place theirs beside it, move or remove vanilla ones
         List<Mirror> mirrors = new ArrayList<>();
         int index = 0;
