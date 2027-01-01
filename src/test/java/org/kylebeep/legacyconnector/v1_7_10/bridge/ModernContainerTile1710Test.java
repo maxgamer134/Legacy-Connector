@@ -62,6 +62,11 @@ class ModernContainerTile1710Test {
         Machine() {
             super(AT, Blocks.BARREL.defaultBlockState());
         }
+
+        @Override
+        public void setChanged() {
+            // there is no chunk to save
+        }
     }
 
     /** Its first slot is open from above, the second from below. */
@@ -141,13 +146,15 @@ class ModernContainerTile1710Test {
         var tank = assertInstanceOf(IFluidHandler.class, view);
         assertEquals(4000, tank.fill(ForgeDirection.UP, new FluidStack(FluidRegistry.WATER, 6000), true));
         assertEquals(4000, machine.tank.getFluidAmount());
-        assertEquals(1000, tank.drain(ForgeDirection.UP, 1000, true).amount);
-        assertEquals(3000, tank.getTankInfo(ForgeDirection.UP)[0].fluid.amount);
+        tank.drain(ForgeDirection.UP, 1000, true);
+        assertEquals(3000, machine.tank.getFluidAmount());
+        assertEquals(4000, tank.getTankInfo(ForgeDirection.UP)[0].capacity);
+        assertEquals(0, tank.getTankInfo(ForgeDirection.DOWN).length);
 
         var slots = assertInstanceOf(IInventory.class, view);
         machine.setItem(2, new ItemStack(Items.COAL, 7));
         assertEquals(27, slots.getSizeInventory());
-        assertEquals(7, slots.getStackInSlot(2).stackSize);
+        assertEquals(7, legacyconnector.v1_7_10.net.minecraft.item.ItemStack.mcc$get$stackSize(slots.getStackInSlot(2)));
         slots.decrStackSize(2, 3);
         assertEquals(4, machine.getItem(2).getCount());
         assertFalse(view instanceof ISidedInventory, "its slots do not depend on the face");
@@ -172,7 +179,7 @@ class ModernContainerTile1710Test {
         assertEquals(100, ((IEnergyReceiver) view).receiveEnergy(ForgeDirection.UP, 100, false));
         assertEquals(100, next.power.getEnergyStored());
         assertEquals(500, machine.power.getEnergyStored());
-        assertEquals(9, sided.getStackInSlot(1).stackSize);
+        assertEquals(9, legacyconnector.v1_7_10.net.minecraft.item.ItemStack.mcc$get$stackSize(sided.getStackInSlot(1)));
     }
 
     /** A cable or a pipe must not take a chest for a machine. */

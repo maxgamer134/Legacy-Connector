@@ -37,6 +37,7 @@ class LegacyBlockNamesTest {
     @BeforeAll
     static void boot() throws ReflectiveOperationException {
         GameForTests.boot();
+        org.kylebeep.legacyconnector.core.data.TestComponents.bindLegacyMeta();
         MODERN.putAll(Map.of("forestry:bottler", Blocks.LODESTONE, "forestry:carpenter", Blocks.RESPAWN_ANCHOR, "forestry:centrifuge", Blocks.CRYING_OBSIDIAN,
                 "forestry:tin_ore", Blocks.ANCIENT_DEBRIS, "forestry:apatite_ore", Blocks.GILDED_BLACKSTONE, "minecraft:copper_ore", Blocks.COPPER_ORE,
                 "forestry:forest_hive", Blocks.SHROOMLIGHT, "forestry:apiary", Blocks.BEEHIVE, "forestry:apiarists_chest", Blocks.BARREL));
