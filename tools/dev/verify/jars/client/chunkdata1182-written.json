@@ -1,0 +1,45 @@
+{
+ "suite": "chunkdata1182-written",
+ "jars": [
+  {
+   "line": [
+    "1.18.2",
+    "NaturesAura-36.3"
+   ],
+   "file": "NaturesAura-36.3.jar",
+   "project": "4cJkN3aF",
+   "version": "E7Ahrfc7",
+   "size": 1392122,
+   "sha1": "ada7419829bf331c1a8b0a89aee989d389a0f7a0",
+   "sha512": "3140226620ba9179b1b3c249f5f300c2ae02c3ee9efd180679cc1156d6f01744092753d696e27f5f900a27d711781ea0092cd1154ded3456eb1fb1bb07373b4b",
+   "url": "https://cdn.modrinth.com/data/4cJkN3aF/versions/E7Ahrfc7/NaturesAura-36.3.jar"
+  },
+  {
+   "line": [
+    "1.18.2",
+    "Patchouli-1.18.2"
+   ],
+   "file": "Patchouli-1.18.2-71.1.jar",
+   "project": "nU0bVIaL",
+   "version": "VReLlKMv",
+   "size": 631415,
+   "sha1": "89e1aa7994794a3476ef6de31461eb1ce78da02d",
+   "sha512": "ff5ca0df84c42dc2334269b1faf2020270b1f5aed12fc3ef18c749068257f488918918b18f92d12ebd65fd32dc305a513019a5856395ab562db0daf9ef6d4f7a",
+   "url": "https://cdn.modrinth.com/data/nU0bVIaL/versions/1.18.2-71.1-forge/Patchouli-1.18.2-71.1.jar"
+  },
+  {
+   "line": [
+    "1.18.2",
+    "curios-forge-1.18.2"
+   ],
+   "file": "curios-forge-1.18.2-5.0.9.2.jar",
+   "project": "vvuO3ImH",
+   "version": "sVuCrC2E",
+   "size": 277670,
+   "sha1": "80af44f216a7dd4787abb8309939325d07b1672b",
+   "sha512": "c171d7c1c27595dddd1c58f47bdc1f76a1d229d4e830b642cb3531b06281a74bc625deb1d77d5708b73bd04a760e5f3ba40ac087b2febb58be7559243f6a7439",
+   "url": "https://cdn.modrinth.com/data/vvuO3ImH/versions/sVuCrC2E/curios-forge-1.18.2-5.0.9.2.jar"
+  }
+ ],
+ "missing": []
+}

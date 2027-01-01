@@ -1,0 +1,16 @@
+# 1.18.2: data a mod keeps with a chunk (Nature's Aura: the aura of the chunk) is in what the game's ChunkSerializer.write answers, as for a mod that writes a
+# chunk itself (a copier, a saver). The chunk's own save had it before too; this asks only write.
+mods: 1.18.2 NaturesAura-36.3
+mods: 1.18.2 Patchouli-1.18.2-71.1
+mods: 1.18.2 curios-forge-1.18.2-5.0.9.2
+world: minecraft:flat
+failures: all
+wait 40
+expect ^loaded true$ :: 'loaded '+Java.type('net.neoforged.fml.ModList').get().isLoaded('naturesaura')
+expect ^frozen false$ :: 'frozen '+server.tickRateManager().isFrozen()
+expect within 20 ^ForgeCaps .*naturesaura:aura.* sections true$ :: (function(){var out='none';server.executeBlocking(function(){try{var L=server.overworld();var t=Java.type('net.minecraft.world.level.chunk.storage.ChunkSerializer').write(L,L.getChunk(0,0));out='ForgeCaps '+(t.contains('ForgeCaps')?t.getCompound('ForgeCaps').getAllKeys():'none')+' sections '+t.contains('sections');}catch(e){out='err '+e;}});return out;})()
+reload
+wait 40
+expect within 20 ^ForgeCaps .*naturesaura:aura.* sections true$ :: (function(){var out='none';server.executeBlocking(function(){try{var L=server.overworld();var t=Java.type('net.minecraft.world.level.chunk.storage.ChunkSerializer').write(L,L.getChunk(0,0));out='ForgeCaps '+(t.contains('ForgeCaps')?t.getCompound('ForgeCaps').getAllKeys():'none')+' sections '+t.contains('sections');}catch(e){out='err '+e;}});return out;})()
+logabsent Failed to save
+logabsent Could not (save|load) the attached capabilities

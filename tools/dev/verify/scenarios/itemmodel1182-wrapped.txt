@@ -1,0 +1,38 @@
+# 1.18.2: a mod's item model that wraps another one (Botania's floating flowers: the flower, and the island under it) draws its own faces in the hand and the
+# inventory. The expect reads the faces the game's item renderer draws, by the names of their pictures.
+# judge: item: in the hotbar and the inventory both floating flowers stand on a small island of grass and dirt, as the placed one does.
+mods: 1.18.2 Botania-1.18.2-435
+mods: 1.18.2 Patchouli-1.18.2-71.1
+mods: 1.18.2 curios-forge-1.18.2-5.0.9.2
+world: minecraft:flat
+failures: all
+wait 40
+expect ^loaded true$ :: 'loaded '+Java.type('net.neoforged.fml.ModList').get().isLoaded('botania')
+expect ^frozen false$ :: 'frozen '+server.tickRateManager().isFrozen()
+cmd /gamerule doMobSpawning false
+cmd /time set noon
+cmd /gamemode creative @s
+cmd /clear @s
+cmd /fill -4 148 -4 4 148 6 minecraft:stone
+cmd /tp @s 0.5 149 0.5 0 25
+cmd /setblock 0 149 3 botania:floating_pure_daisy
+cmd /item replace entity @s hotbar.0 with botania:floating_pure_daisy
+cmd /item replace entity @s hotbar.1 with botania:white_floating_flower
+slot 0
+wait 40
+js Q=function(id){var J=Java.type,RL=J('net.minecraft.resources.ResourceLocation'),S=new (J('net.minecraft.world.item.ItemStack'))(J('net.minecraft.core.registries.BuiltInRegistries').ITEM.get(RL.parse(id))),RS=J('net.minecraft.util.RandomSource'),D=J('net.minecraft.core.Direction').values();var m=mc.getItemRenderer().getModel(S,mc.level,mc.player,0);m=J('net.neoforged.neoforge.client.ClientHooks').handleCameraTransforms(new (J('com.mojang.blaze3d.vertex.PoseStack'))(),m,J('net.minecraft.world.item.ItemDisplayContext').GUI,false);var names=[],passes=m.getRenderPasses(S,true);for(var i=0;i<passes.size();i++){var p=passes.get(i);for(var d=0;d<=D.length;d++){var q=p.getQuads(null,d<D.length?D[d]:null,RS.create(42));for(var k=0;k<q.size();k++){var n=''+q.get(k).getSprite().contents().name();if(names.indexOf(n)<0)names.push(n);}}}return names.sort().join(' ');};'ready'
+expect within 10 ^botania:block/island_side botania:block/island_top botania:block/pure_daisy minecraft:block/dirt$ :: Q('botania:floating_pure_daisy')
+expect within 10 botania:block/island_side botania:block/island_top .*minecraft:block/dirt$ :: Q('botania:white_floating_flower')
+shot itemmodel1182-item
+inv
+wait 10
+shot itemmodel1182-inventory
+close
+reload
+wait 40
+js Q=function(id){var J=Java.type,RL=J('net.minecraft.resources.ResourceLocation'),S=new (J('net.minecraft.world.item.ItemStack'))(J('net.minecraft.core.registries.BuiltInRegistries').ITEM.get(RL.parse(id))),RS=J('net.minecraft.util.RandomSource'),D=J('net.minecraft.core.Direction').values();var m=mc.getItemRenderer().getModel(S,mc.level,mc.player,0);m=J('net.neoforged.neoforge.client.ClientHooks').handleCameraTransforms(new (J('com.mojang.blaze3d.vertex.PoseStack'))(),m,J('net.minecraft.world.item.ItemDisplayContext').GUI,false);var names=[],passes=m.getRenderPasses(S,true);for(var i=0;i<passes.size();i++){var p=passes.get(i);for(var d=0;d<=D.length;d++){var q=p.getQuads(null,d<D.length?D[d]:null,RS.create(42));for(var k=0;k<q.size();k++){var n=''+q.get(k).getSprite().contents().name();if(names.indexOf(n)<0)names.push(n);}}}return names.sort().join(' ');};'ready'
+expect within 10 ^botania:block/island_side botania:block/island_top botania:block/pure_daisy minecraft:block/dirt$ :: Q('botania:floating_pure_daisy')
+expect within 10 botania:block/island_side botania:block/island_top .*minecraft:block/dirt$ :: Q('botania:white_floating_flower')
+shot itemmodel1182-again
+logabsent AbstractMethodError
+logabsent StackOverflowError
