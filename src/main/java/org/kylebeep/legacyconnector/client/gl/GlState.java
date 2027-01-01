@@ -1,6 +1,7 @@
 package org.kylebeep.legacyconnector.client.gl;
 
 import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.vertex.BufferUploader;
 import java.nio.IntBuffer;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -47,7 +48,7 @@ final class GlState {
         if (array != 0) for (Input in : p.inputs) inputs.add(input(in));
         List<Integer> unwritten = new ArrayList<>();
         List<GlDraw.Attached> attached = frame == 0 || !complete ? List.of() : attached(p, unwritten);
-        return new GlDraw(id, p.linked, array, inputs, textures(id, p), frame, complete, attached, unwritten, range, caches());
+        return new GlDraw(id, p.linked, array, inputs, textures(id, p), frame, complete, attached, unwritten, range, caches(array));
     }
 
     // ------------------------------------------------------------------ the program
@@ -236,8 +237,10 @@ final class GlState {
 
     // ------------------------------------------------------------------ what the game keeps in mind instead of asking
 
+    private static final StackWalker GAME = StackWalker.getInstance();
+
     /** The game skips a call that would set what it believes is set: a mod's own call behind its back, or a deleted texture, makes the next draw wrong. */
-    private static List<String> caches() {
+    private static List<String> caches(int array) {
         List<String> out = new ArrayList<>(0);
         differs(out, "blending", GlStateManager.BLEND.mode.enabled, GL11C.glIsEnabled(GL11C.GL_BLEND));
         differs(out, "the depth test", GlStateManager.DEPTH.mode.enabled, GL11C.glIsEnabled(GL11C.GL_DEPTH_TEST));
@@ -248,9 +251,15 @@ final class GlState {
         for (int i = 0; i < GlStateManager.TEXTURES.length; i++) {
             GL13C.glActiveTexture(GL13C.GL_TEXTURE0 + i);
             int is = GL11C.glGetInteger(GL11C.GL_TEXTURE_BINDING_2D), believed = GlStateManager.TEXTURES[i].binding;
-            if (is != believed) out.add("texture " + believed + " is in unit " + i + ", OpenGL has " + is);
+            if (is != believed && believed != -1) out.add( // -1: deleted by the game itself, its next bind is never left out
+                    "texture " + believed + " is in unit " + i + ", OpenGL has " + is);
         }
         GL13C.glActiveTexture(before);
+        var buffer = BufferUploader.lastImmediateBuffer;
+        // only the game's own draws rely on it: a mod that draws from its own array leaves the game wrong only when it is still bound afterwards
+        if (buffer != null && buffer.arrayObjectId != array && GAME.walk(frames -> frames.anyMatch(f -> f.getClassName().equals(BufferUploader.class.getName())))) {
+            out.add("its own vertex array is bound, OpenGL has another one");
+        }
         return out;
     }
 

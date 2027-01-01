@@ -1,0 +1,15 @@
+# Two faults old mods met here, made through the calls the layer gives them: with the repairs nothing is found, and without them each one is.
+failures: all
+wait 40
+js lcG=Java.type('org.lwjgl.opengl.GL11C');lcS=Java.type('com.mojang.blaze3d.platform.GlStateManager');lcR=Java.type('com.mojang.blaze3d.systems.RenderSystem');lcL=Java.type('org.kylebeep.legacyconnector.client.gl.GlLog');lcGL=function(f){mc.executeBlocking(f);return 'done';};lcText=function(){lcGL(function(){lcL.refresh();});return String(Java.type('java.nio.file.Files').readString(mc.gameDirectory.toPath().resolve('logs/legacyconnector-opengl.txt')));};lcQuad=function(t){lcR.setShader(function(){return Java.type('net.minecraft.client.renderer.GameRenderer').getPositionTexShader();});lcR.setShaderTexture(0,t);var b=Java.type('com.mojang.blaze3d.vertex.Tesselator').getInstance().begin(Java.type('com.mojang.blaze3d.vertex.VertexFormat$Mode').QUADS,Java.type('com.mojang.blaze3d.vertex.DefaultVertexFormat').POSITION_TEX);for(var i=0;i<4;i++)b.addVertex(-5,-5,0).setUv(0,0);Java.type('com.mojang.blaze3d.vertex.BufferUploader').drawWithShader(b.buildOrThrow());}; 'ready'
+js lcO=Java.type('legacyconnector.v1_7_10.org.lwjgl.opengl.GL11');lcA=Java.type('org.kylebeep.legacyconnector.v1_16_5.client.ClientArrays1165');lcU=Java.type('com.mojang.blaze3d.vertex.BufferUploader');lcPic=function(){lcG.glTexParameteri(3553,10241,9728);lcG.glTexParameteri(3553,10240,9728);lcG.glTexImage2D(3553,0,32856,16,16,0,6408,5121,0);};lcFound=function(r){return lcText().split('\n').filter(function(l){return /CHECK/.test(l)&&r.test(l);}).join(' // ')||'NOTHING';};lcN={}; 'ready'
+js lcGL(function(){lcL.check(0);})
+# a mod deletes the texture that is bound, and the driver gives the name out again (#742)
+js lcGL(function(){lcS._activeTexture(33984);var t=lcO.glGenTextures();lcO.glBindTexture(3553,t);lcO.glDeleteTextures(t);var u=lcO.glGenTextures();lcN.same=t==u;lcO.glBindTexture(3553,u);lcPic();lcQuad(u);lcS._deleteTexture(u);})
+expect ^true$ :: String(lcN.same)
+expect ^NOTHING$ :: lcFound(/texture/)
+# a 1.16.5 mod leaves its own vertex array bound, and the game draws from the buffer it drew from before (#772)
+js lcGL(function(){var V=Java.type('org.lwjgl.opengl.GL30C');lcN.t=lcS._genTexture();lcS._bindTexture(lcN.t);lcPic();lcQuad(lcN.t);lcN.a=V.glGenVertexArrays();lcA.glBindVertexArray(lcN.a);lcQuad(lcN.t);lcU.reset();lcA.glBindVertexArray(0);V.glDeleteVertexArrays(lcN.a);lcS._deleteTexture(lcN.t);})
+expect ^NOTHING$ :: lcFound(/array/)
+js lcGL(function(){lcL.stop();})
+shot after
