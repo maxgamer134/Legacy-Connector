@@ -2,9 +2,15 @@
 // that is saved, unloaded and read again, and after the game was started again. Loaded by the parts*-all scenarios, after each start anew; what has to stay is
 // kept with the player. The places lie far from the spawn, whose chunks stay loaded.
 var paT = Java.type, paMc = paT('net.minecraft.client.Minecraft').getInstance(), paBP = paT('net.minecraft.core.BlockPos'), paOld = true, paX = 800, paWide = 20, paNow = '', paMcmp = false;
+// an error with the places in the mod's code it came through
+function paWhy(e) {
+    var out = String(e).substring(0, 200);
+    try { var t = e.getStackTrace(), i; for (i = 0; i < t.length && i < 9; i++) out += ' < ' + t[i].getClassName().replace(/^.*\./, '') + '.' + t[i].getMethodName() + ':' + t[i].getLineNumber(); } catch (x) { }
+    return out;
+}
 function paOn(f) {
     var out = 'not run', s = paMc.getSingleplayerServer();
-    s.executeBlocking(function() { try { out = String(f(s.getPlayerList().getPlayers().get(0), s.overworld())); } catch (e) { out = 'error ' + e; } });
+    s.executeBlocking(function() { try { out = String(f(s.getPlayerList().getPlayers().get(0), s.overworld())); } catch (e) { out = 'error ' + paWhy(e); } });
     return out;
 }
 function paWorld(level) { return paOld ? paT('legacyconnector.v1_7_10.net.minecraft.world.World').mcc$wrap(level) : paT('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122').wrap(level); }
@@ -36,8 +42,7 @@ function paMicro(name) { return /^(ccmb:)?mcr_/.test(String(name)); }
 function paMake(name, size, slot) {
     var R = paT('codechicken.multipart.MultiPartRegistry'), tag = paTag();
     if (paMicro(name)) { tag.setByte('shape', size << 4 | slot); tag.setString('material', paOld ? 'tile.stone' : 'minecraft:stone'); }
-    if (!paOld) return R.loadPart(name, tag);
-    var part = R.createPart(name, false);
+    var part = paOld ? R.createPart(name, false) : R.loadPart(name, tag); // 1.12.2's only makes it, too
     if (part != null && paMicro(name)) part.load(tag);
     return part;
 }
@@ -60,7 +65,7 @@ function paPutMcmp() {
         var f = reg.getClass().getDeclaredField('PART_MAP'), n = 0, bad = [], put = [], all = 0;
         f.setAccessible(true);
         var blocks = [];
-        f.get(reg).forEach(function(b, part) { blocks.push([b, part]); });
+        f.get(reg).forEach(function(b, part) { if (b != null && b.getRegistryName() != null) blocks.push([b, part]); });
         blocks.sort(function(a, b) { return String(a[0].getRegistryName()) < String(b[0].getRegistryName()) ? -1 : 1; });
         var add = function(x, p, meta) {
             var at = paPos(p), s = x[0].getStateFromMeta(meta);
@@ -76,7 +81,7 @@ function paPutMcmp() {
                     if (!two) { bad.push(name + ' alone'); l.removeBlock(p, false); continue; }
                     put.push(name);
                     n++;
-                } catch (e) { bad.push(name + ' ' + String(e).substring(0, 120)); n++; }
+                } catch (e) { bad.push(name + ' ' + paWhy(e)); n++; }
                 if (meta >= 3) break;
             }
         });
@@ -120,7 +125,7 @@ function paItems(pl, level) {
 function paBlocks() {
     if (!paOld) return [];
     var reg = paT('codechicken.multipart.MultiPartRegistry$').MODULE$, c = reg.codechicken$multipart$MultiPartRegistry$$converters(), out = [], i;
-    if (c.keySet) c.keySet().forEach(function(b) { out.push(b); });
+    if (c.keySet) c.keySet().forEach(function(b) { if (b != null) out.push(b); });
     else for (i = 0; i < c.length; i++) { var q = c[i]; if (q != null && q.size() > 0) { var b = paT('legacyconnector.v1_7_10.net.minecraft.block.Block').getBlockById(i); if (b != null) out.push(b); } }
     return out;
 }
@@ -137,7 +142,7 @@ function paPut() {
                 if (!paAdd(l, paAt(n), part)) { bad.push(name + ' does not fit'); return 0; }
                 n++; stood[kind] = 1;
                 return 1;
-            } catch (e) { bad.push(name + ' ' + String(e).substring(0, 120)); try { l.removeBlock(paAt(n), false); } catch (f) { n++; } return 0; }
+            } catch (e) { bad.push(name + ' ' + paWhy(e)); try { l.removeBlock(paAt(n), false); } catch (f) { n++; } return 0; }
         };
         names.forEach(function(name) { bare += put(String(name), function() { return paMake(name, 1, 0); }); });
         paItems(pl, l).forEach(function(x) { made += put(x[0], x[1]); });
@@ -147,9 +152,9 @@ function paPut() {
             try {
                 paWorld(l).setBlock(p.getX(), p.getY(), p.getZ(), b, 5, 3);
                 if (paAdd(l, p, paMake(corner, 1, 7))) { turned++; n++; paTile(l, p).jPartList().forEach(function(q) { stood[String(q.getType())] = 1; }); } else { bad.push(name + ' takes no corner'); l.removeBlock(p, false); }
-            } catch (e) { bad.push(name + ' ' + String(e).substring(0, 120)); n++; }
+            } catch (e) { bad.push(name + ' ' + paWhy(e)); n++; }
         });
-        for (slot = 0; slot < 6; slot++) if (paAdd(l, paAt(n), paMake(face, 1, slot))) six++;
+        for (slot = 0; slot < 6; slot++) try { if (paAdd(l, paAt(n), paMake(face, 1, slot))) six++; } catch (e) { bad.push('plate ' + slot + ' ' + paWhy(e)); }
         n++;
         names.forEach(function(name) { try { var part = paMake(name, 1, 0); if (part != null) { paWhole(part); if (paAdd(l, paAt(n), part)) all++; } } catch (e) { } });
         for (slot = 1; slot < 8; slot++) names.filter(paMicro).forEach(function(name) { try { if (slot < 6 || !/face|hllw/.test(String(name))) if (paAdd(l, paAt(n), paMake(name, 1, slot))) all++; } catch (e) { } });

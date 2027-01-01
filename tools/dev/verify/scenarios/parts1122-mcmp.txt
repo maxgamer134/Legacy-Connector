@@ -5,6 +5,7 @@
 mods: 1.12.2 MCMultiPart-2.5.3.jar
 mods: 1.12.2 Mekanism-1.12.2-9.8.3.390.jar
 mods: 1.12.2 logisticspipes-0.10.4.49.jar
+mods: 1.12.2 CodeChickenLib-1.12.2-3.2.3.358-universal.jar
 mods: 1.12.2 Slab_Machines-1.0.6.jar
 mods: 1.12.2 chiselsandbits-14.33.jar
 world: minecraft:flat
