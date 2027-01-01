@@ -37,6 +37,8 @@ var HOOKS = (function () {
             return name + " " + c.join(" ");
         });
     }
+    /** Earth on a stone floor: brown has clearly more red than blue, stone as much of both. */
+    function brown(dx, dy) { return onClient(function () { var c = rgb(dx, dy), d = c[0] - c[2]; return (d > 25 ? "brown " : Math.abs(d) < 12 ? "grey " : "other ") + c.join(" "); }); }
     function loaded(ids) { var L = J("legacyconnector.v1_12_2.net.minecraftforge.fml.common.Loader"); return ids.map(function (i) { return i + " " + L.isModLoaded(i); }).join(", "); }
-    return { quads: quads, more: more, colour: colour, loaded: loaded, onClient: onClient };
+    return { quads: quads, more: more, colour: colour, brown: brown, loaded: loaded, onClient: onClient };
 })();

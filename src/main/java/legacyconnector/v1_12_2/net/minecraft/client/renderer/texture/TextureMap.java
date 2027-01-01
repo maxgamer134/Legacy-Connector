@@ -286,7 +286,7 @@ public class TextureMap extends AbstractTexture implements ITickableTextureObjec
         synchronized (this) {
             sprite = mapRegisteredSprites.get(name);
             if (sprite == null) {
-                sprite = mapUploadedSprites.get(name);
+                if (this == blocks) sprite = mapUploadedSprites.get(name); // a map of a mod's own asks for its sprites anew each time it is loaded
                 if (sprite == null) sprite = TextureAtlasSprite.makeAtlasSprite(location);
                 mapRegisteredSprites.put(name, sprite);
                 made = sprite; // newly registered: 1.12 made it here
