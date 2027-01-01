@@ -1,0 +1,66 @@
+# Ice and Fire for 1.20.1: the three dragons and the stone statue are created, grow through their stages, are saved and loaded, and their hit boxes are
+# those of the original (0.78 x 1.2 blocks times 0.35 of the drawn size, which comes from the age in days). A dragon answers its size from a field that is
+# set after the game's constructor, which asks for the size too.
+failures: all
+mods: 1.20.1 iceandfire-2.1.13-1.20.1-beta-5
+mods: . citadel-2.7.1-1.21.1
+world: minecraft:flat
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/iaf-dragons.js").normalize().toAbsolutePath())); "loaded"
+cmd /gamemode creative @s
+cmd /gamerule mobGriefing false
+cmd /gamerule doDaylightCycle false
+cmd /time set noon
+cmd /fill -28 148 -20 28 148 32 minecraft:smooth_stone
+cmd /tp @s 0.5 150 -12.5 0 5
+wait 20
+cmd /summon iceandfire:fire_dragon -14.5 149 16.5 {NoAI:1b,AgeTicks:240000,Variant:0,Gender:1b,Rotation:[180f,0f]}
+cmd /summon iceandfire:ice_dragon 0.5 149 16.5 {NoAI:1b,AgeTicks:240000,Variant:1,Gender:0b,Rotation:[180f,0f]}
+cmd /summon iceandfire:lightning_dragon 15.5 149 16.5 {NoAI:1b,AgeTicks:240000,Variant:2,Gender:1b,Rotation:[180f,0f]}
+js DG.boxes()
+wait 30
+expect ^fire_dragon age 10 stage 1 variant 0 male server 0\.491x0\.756 client 0\.491x0\.756$ :: DG.dragon("fire_dragon")
+expect ^ice_dragon age 10 stage 1 variant 1 female server 0\.491x0\.756 client 0\.491x0\.756$ :: DG.dragon("ice_dragon")
+expect ^lightning_dragon age 10 stage 1 variant 2 male server 0\.491x0\.756 client 0\.491x0\.756$ :: DG.dragon("lightning_dragon")
+shot iaf1201-dragons-grow-stage1
+js DG.grow(20)
+wait 20
+expect ^fire_dragon age 30 stage 2 variant 0 male server 1\.037x1\.596 client 1\.037x1\.596$ :: DG.dragon("fire_dragon")
+expect ^ice_dragon age 30 stage 2 variant 1 female server 1\.037x1\.596 client 1\.037x1\.596$ :: DG.dragon("ice_dragon")
+expect ^lightning_dragon age 30 stage 2 variant 2 male server 1\.037x1\.596 client 1\.037x1\.596$ :: DG.dragon("lightning_dragon")
+shot iaf1201-dragons-grow-stage2
+js DG.grow(30)
+wait 20
+expect ^fire_dragon age 60 stage 3 variant 0 male server 2\.512x3\.864 client 2\.512x3\.864$ :: DG.dragon("fire_dragon")
+expect ^ice_dragon age 60 stage 3 variant 1 female server 2\.512x3\.864 client 2\.512x3\.864$ :: DG.dragon("ice_dragon")
+expect ^lightning_dragon age 60 stage 3 variant 2 male server 2\.512x3\.864 client 2\.512x3\.864$ :: DG.dragon("lightning_dragon")
+shot iaf1201-dragons-grow-stage3
+js DG.petrify("cow", -4.5, 149, 2.5)
+js DG.petrify("fire_dragon", 5.5, 149, 2.5)
+wait 30
+expect ^statues 2 minecraft:cow server 0\.900x1\.400 client 0\.900x1\.400 ; iceandfire:fire_dragon server 2\.512x3\.864 client 2\.512x3\.864$ :: DG.statues()
+shot iaf1201-dragons-grow-statues
+# saved, the game ended and started again
+restart
+wait 60
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/iaf-dragons.js").normalize().toAbsolutePath())); "loaded"
+expect ^fire_dragon age 60 stage 3 variant 0 male server 2\.512x3\.864 client 2\.512x3\.864$ :: DG.dragon("fire_dragon")
+expect ^ice_dragon age 60 stage 3 variant 1 female server 2\.512x3\.864 client 2\.512x3\.864$ :: DG.dragon("ice_dragon")
+expect ^lightning_dragon age 60 stage 3 variant 2 male server 2\.512x3\.864 client 2\.512x3\.864$ :: DG.dragon("lightning_dragon")
+expect ^statues 2 minecraft:cow server 0\.900x1\.400 client 0\.900x1\.400 ; iceandfire:fire_dragon server 2\.512x3\.864 client 2\.512x3\.864$ :: DG.statues()
+js DG.boxes()
+wait 20
+shot iaf1201-dragons-grow-loaded
+js DG.grow(20)
+wait 20
+expect ^fire_dragon age 80 stage 4 variant 0 male server 3\.822x5\.880 client 3\.822x5\.880$ :: DG.dragon("fire_dragon")
+expect ^ice_dragon age 80 stage 4 variant 1 female server 3\.822x5\.880 client 3\.822x5\.880$ :: DG.dragon("ice_dragon")
+expect ^lightning_dragon age 80 stage 4 variant 2 male server 3\.822x5\.880 client 3\.822x5\.880$ :: DG.dragon("lightning_dragon")
+shot iaf1201-dragons-grow-stage4
+js DG.grow(30)
+wait 20
+expect ^fire_dragon age 110 stage 5 variant 0 male server 5\.460x8\.400 client 5\.460x8\.400$ :: DG.dragon("fire_dragon")
+expect ^ice_dragon age 110 stage 5 variant 1 female server 5\.460x8\.400 client 5\.460x8\.400$ :: DG.dragon("ice_dragon")
+expect ^lightning_dragon age 110 stage 5 variant 2 male server 5\.460x8\.400 client 5\.460x8\.400$ :: DG.dragon("lightning_dragon")
+shot iaf1201-dragons-grow-stage5
+logabsent Exception caught during firing event
+logabsent An exception was thrown in the code of legacy .* mod .iceandfire
