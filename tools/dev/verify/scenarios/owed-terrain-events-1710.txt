@@ -1,0 +1,54 @@
+# The terrain events a 1.7.10 mod gets for a chunk of new land, in the order of its Forge: PopulateChunkEvent.Pre first, each ore asked for once and in the old
+# order, the Nether for quartz alone, and the End for the ores of the overworld (read in Forge's ChunkProviderGenerate/Hell/End and BiomeDecorator). EMERALD and SILVERFISH belong to
+# the hills' own biome, a second GOLD to the mesa's: they are left out. Then a mob of the mod below y -64, where the old game's void begins, in an overworld that goes down to -64.
+# Control: without EventOrder QUARTZ and GOLD are asked for before Pre in the Nether, and nothing in the End; the mob is left alone down to -128.
+# Run: NOPERF=1 VERIFY_EXTRA="-PshotSeed=7075129770057340151" tools/dev/verify-client.sh owed-terrain-events-1710
+mods: 1.7.10 Baubles-1.7.10
+mods: 1.7.10 Thaumcraft-1.7.10-4.2.3.5
+failures: all
+world: minecraft:normal
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /difficulty easy
+wait 100
+js eQ=new (Java.type('java.util.concurrent.ConcurrentLinkedQueue'))();eR=new (Java.type('java.util.Random'))(1);eBus=Java.type('legacyconnector.v1_7_10.net.minecraftforge.common.MinecraftForge'); 'ready'
+js eId=function(bus){var f=bus.getClass().getDeclaredField('busID');f.setAccessible(true);return f.getInt(bus);}; eId(eBus.EVENT_BUS)+' '+eId(eBus.TERRAIN_GEN_BUS)+' '+eId(eBus.ORE_GEN_BUS)
+js eSee=function(what,typed){return function(e){var w=e.world,x,z;if(what.indexOf('populate')==0){x=e.chunkX;z=e.chunkZ;}else if(what.indexOf('ore')==0){x=e.worldX>>4;z=e.worldZ>>4;}else{x=e.chunkX>>4;z=e.chunkZ>>4;}eQ.add(String(w.mcc$liveLevel().dimension().location())+'|'+x+' '+z+'|'+what+(typed?' '+e.type:''));};}; 'ready'
+js eOn=function(what,ev,typed){var P=Java.type('legacyconnector.v1_7_10.cpw.mods.fml.common.eventhandler.EventPriority').HIGHEST,L=new (Java.extend(Java.type('legacyconnector.v1_7_10.cpw.mods.fml.common.eventhandler.IEventListener')))({invoke:eSee(what,typed)});[eBus.EVENT_BUS,eBus.TERRAIN_GEN_BUS,eBus.ORE_GEN_BUS].filter(function(b,i,a){return a.indexOf(b)==i;}).forEach(function(b){ev.getListenerList().register(eId(b),P,L);});return what;}; 'ready'
+expect ^populate Pre$ :: eOn('populate Pre',new (Java.type('legacyconnector.v1_7_10.net.minecraftforge.event.terraingen.PopulateChunkEvent$Pre'))(null,null,eR,0,0,false),false)
+expect ^populate Post$ :: eOn('populate Post',new (Java.type('legacyconnector.v1_7_10.net.minecraftforge.event.terraingen.PopulateChunkEvent$Post'))(null,null,eR,0,0,false),false)
+expect ^populate$ :: eOn('populate',new (Java.type('legacyconnector.v1_7_10.net.minecraftforge.event.terraingen.PopulateChunkEvent$Populate'))(null,null,eR,0,0,false,Java.type('legacyconnector.v1_7_10.net.minecraftforge.event.terraingen.PopulateChunkEvent$Populate$EventType').LAKE),true)
+expect ^decorate Pre$ :: eOn('decorate Pre',new (Java.type('legacyconnector.v1_7_10.net.minecraftforge.event.terraingen.DecorateBiomeEvent$Pre'))(null,eR,0,0),false)
+expect ^decorate Post$ :: eOn('decorate Post',new (Java.type('legacyconnector.v1_7_10.net.minecraftforge.event.terraingen.DecorateBiomeEvent$Post'))(null,eR,0,0),false)
+expect ^decorate$ :: eOn('decorate',new (Java.type('legacyconnector.v1_7_10.net.minecraftforge.event.terraingen.DecorateBiomeEvent$Decorate'))(null,eR,0,0,Java.type('legacyconnector.v1_7_10.net.minecraftforge.event.terraingen.DecorateBiomeEvent$Decorate$EventType').TREE),true)
+expect ^ore Pre$ :: eOn('ore Pre',new (Java.type('legacyconnector.v1_7_10.net.minecraftforge.event.terraingen.OreGenEvent$Pre'))(null,eR,0,0),false)
+expect ^ore Post$ :: eOn('ore Post',new (Java.type('legacyconnector.v1_7_10.net.minecraftforge.event.terraingen.OreGenEvent$Post'))(null,eR,0,0),false)
+expect ^ore$ :: eOn('ore',new (Java.type('legacyconnector.v1_7_10.net.minecraftforge.event.terraingen.OreGenEvent$GenerateMinable'))(null,eR,null,0,0,Java.type('legacyconnector.v1_7_10.net.minecraftforge.event.terraingen.OreGenEvent$GenerateMinable$EventType').COAL),true)
+js eDim=function(d){var l=null,it=server.getAllLevels().iterator();while(it.hasNext()){var k=it.next();if(String(k.dimension().location())==d)l=k;}return l;}; 'ready'
+js eRun=function(f){var o='not run';server.executeBlocking(function(){try{o=String(f());}catch(e){o='error '+e;}});log.info('EVENTS '+o);return o;}; 'ready'
+js eAsk=function(d,cx){return eRun(function(){var l=eDim(d),cp=new (Java.type('net.minecraft.world.level.ChunkPos'))(cx,cx),n=0;for(var x=-5;x<=5;x++)for(var z=-5;z<=5;z++)if(l.getChunkSource().getChunkNow(cx+x,cx+z)!=null)n++;l.getChunkSource().addRegionTicket(Java.type('net.minecraft.server.level.TicketType').FORCED,cp,7,cp);return 'NEW '+n;});}; 'ready'
+js eThere=function(d,cx){return eRun(function(){var l=eDim(d),n=0;for(var x=-5;x<=5;x++)for(var z=-5;z<=5;z++)if(l.getChunkSource().getChunkNow(cx+x,cx+z)!=null)n++;return 'THERE '+n;});}; 'ready'
+js eJudge=function(d,cx,ores){return eRun(function(){var by={},all=eQ.toArray();for(var i=0;i<all.length;i++){var p=String(all[i]).split('|');if(p[0]!=d)continue;var c=p[1].split(' ');if(Math.abs(+c[0]-cx)>5||Math.abs(+c[1]-cx)>5)continue;(by[p[1]]=by[p[1]]||[]).push(p[2]);}var n=0,first=0,twice=0,order=0,shown='';for(var k in by){n++;var s=by[k];var bad='';if(s[0]!='populate Pre'){first++;bad+=' FIRST';}if(s.filter(function(v){return v=='populate Pre';}).length!=1||s.filter(function(v){return v=='populate Post';}).length!=1){twice++;bad+=' TWICE';}var o=[],gold=0;s.forEach(function(v){if(v.indexOf('ore ')!=0)return;v=v.substring(4);if(v=='EMERALD'||v=='SILVERFISH')return;if(v=='GOLD'&&d=='minecraft:overworld'&&gold++)return;o.push(v);});if(o.join(' ')!=ores){order++;bad+=' ORES';}if(bad&&shown.length<900){shown+=k;log.info('EVENTS '+d+' '+k+bad+': '+s.join(', '));}else if(n==1)log.info('EVENTS '+d+' '+k+': '+s.join(', '));}return 'CHUNKS '+n+' another first '+first+' Pre or Post not once '+twice+' other ores '+order;});}; 'ready'
+expect ^NEW 0$ :: eAsk('minecraft:overworld',60)
+expect within 1200 ^THERE 121$ :: eThere('minecraft:overworld',60)
+wait 20
+expect ^CHUNKS 121 another first 0 Pre or Post not once 0 other ores 0$ :: eJudge('minecraft:overworld',60,'Pre DIRT GRAVEL COAL IRON GOLD REDSTONE DIAMOND LAPIS Post')
+expect ^NEW 0$ :: eAsk('minecraft:the_nether',60)
+expect within 1200 ^THERE 121$ :: eThere('minecraft:the_nether',60)
+wait 20
+expect ^CHUNKS 121 another first 0 Pre or Post not once 0 other ores 0$ :: eJudge('minecraft:the_nether',60,'QUARTZ')
+expect ^NEW 0$ :: eAsk('minecraft:the_end',90)
+expect within 1200 ^THERE 121$ :: eThere('minecraft:the_end',90)
+wait 20
+expect ^CHUNKS 121 another first 0 Pre or Post not once 0 other ores 0$ :: eJudge('minecraft:the_end',90,'Pre DIRT GRAVEL COAL IRON GOLD REDSTONE DIAMOND LAPIS Post')
+# the void of the old game: a mob without gravity and will of its own
+js eMob=function(y){return eRun(function(){var R=Java.type('net.minecraft.core.registries.BuiltInRegistries').ENTITY_TYPE,l=server.overworld(),p=server.getPlayerList().getPlayers().get(0),it=R.keySet().iterator(),ids=[];while(it.hasNext()){var k=it.next();if(k.getNamespace()=='thaumcraft')ids.push(k);}ids.sort();for(var i=0;i<ids.length;i++){var m=R.get(ids[i]).create(l);if(!(m instanceof Java.type('net.minecraft.world.entity.monster.Monster'))&&!(m instanceof Java.type('net.minecraft.world.entity.Mob')))continue;m.setNoGravity(true);m.setNoAi(true);m.setPersistenceRequired();m.moveTo(p.getX(),y,p.getZ(),0,0);if(!l.addFreshEntity(m))continue;eM=m;eH=m.getHealth();return 'MOB '+ids[i]+' at '+Math.round(m.getY())+' health '+eH;}return 'no mob of '+ids.length;});}; 'ready'
+js eHurt=function(){return eRun(function(){return (eM.isAlive()&&eM.getHealth()>=eH?'UNHURT':'HURT')+' health '+eM.getHealth()+' of '+eH+' at '+Math.round(eM.getY())+' age '+eM.tickCount+(eM.isRemoved()?' removed '+eM.getRemovalReason():'');});}; 'ready'
+cmd /execute at @s run fill ~-3 -54 ~-3 ~3 -45 ~3 air
+expect ^MOB \S+ at -50 :: eMob(-50)
+wait 60
+expect ^UNHURT .* age [1-9]\d :: eHurt()
+expect ^MOB \S+ at -80 :: eMob(-80)
+wait 60
+expect ^HURT :: eHurt()
+logabsent NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError
