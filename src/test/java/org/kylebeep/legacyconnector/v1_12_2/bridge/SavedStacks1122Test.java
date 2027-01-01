@@ -229,6 +229,26 @@ class SavedStacks1122Test {
         assertEquals(box.getComponentsPatch().toString(), Stacks1122.toModern(new ItemStack(tag)).getComponentsPatch().toString());
     }
 
+    /** A storage that holds the box of an earlier build takes today's equal one; a mark that says more than the name beside it stays. */
+    @Test
+    void aBoxOfAnEarlierBuildIsTheBoxOfToday() {
+        var box = new net.minecraft.world.item.ItemStack(Items.SHULKER_BOX);
+        box.set(DataComponents.CONTAINER, net.minecraft.world.item.component.ItemContainerContents.fromItems(java.util.List.of(new net.minecraft.world.item.ItemStack(Items.ECHO_SHARD, 2),
+                new net.minecraft.world.item.ItemStack(Items.STONE_STAIRS))));
+        ItemStack today = Stacks1122.fromModern(box.copy());
+        NBTTagCompound tag = saved(box), again;
+        var items = tag.getCompoundTag("tag").getCompoundTag("BlockEntityTag").getTagList("Items", 10);
+        assertEquals("minecraft:stone_stairs", items.getCompoundTagAt(1).getString(SavedItems1122.WAS));
+        items.getCompoundTagAt(0).setString(SavedItems1122.WAS, "minecraft:echo_shard");
+        again = tag.copy();
+        ItemStack read = new ItemStack(tag), filled = new ItemStack(legacyconnector.v1_12_2.net.minecraft.init.Items.STICK);
+        filled.readFromNBT(again);
+        for (ItemStack old : new ItemStack[] {read, filled}) {
+            assertTrue(ItemStack.areItemStackTagsEqual(old, today), old.getTagCompound() + " and " + today.getTagCompound());
+            assertEquals(box.getComponentsPatch().toString(), Stacks1122.toModern(old).getComponentsPatch().toString());
+        }
+    }
+
     /** The original's save, without a key of ours, for everything its tag says. */
     @Test
     void whatTheTagSaysIsNotSaidTwice() {
