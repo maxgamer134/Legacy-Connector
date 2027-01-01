@@ -29,6 +29,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.kylebeep.legacyconnector.Allocated;
 import org.kylebeep.legacyconnector.GameForTests;
+import org.kylebeep.legacyconnector.GenRegionForTests;
 
 /** Village pieces of mods ask for the nearest village while their chunk is made (Village Names): the level's points of interest are not read there. */
 class VillagesInGeneration1122Test {
@@ -96,9 +97,8 @@ class VillagesInGeneration1122Test {
     }
 
     private WorldGenRegion region() throws Exception {
-        var region = Allocated.of(WorldGenRegion.class);
-        Allocated.set(region, WorldGenRegion.class, "level", level);
-        return region;
+        // a step that still runs: its centre is there and not all done, which a world view asks first
+        return GenRegionForTests.empty().in(level);
     }
 
     private static <T> T elsewhere(Callable<T> asked) throws Exception {

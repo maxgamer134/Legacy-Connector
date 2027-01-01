@@ -37,6 +37,11 @@ public final class EffectIcons1122 {
 
     private EffectIcons1122() {}
 
+    /** Whether the client's own player has an effect that the inventory lists. A shim class must not name that player's type (a dedicated server verifies it). */
+    public static boolean anyListed() {
+        return anyListed(net.minecraft.client.Minecraft.getInstance().player);
+    }
+
     public static void register(RegisterClientExtensionsEvent event) {
         var effects = Effects1122.all();
         if (effects.isEmpty()) return;

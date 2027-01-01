@@ -3,6 +3,7 @@ package org.kylebeep.legacyconnector.compat.backport;
 import java.lang.reflect.Method;
 import legacyconnector.v1_7_10.net.minecraft.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import org.kylebeep.legacyconnector.util.Declared;
 import org.kylebeep.legacyconnector.v1_7_10.bridge.BlockBridge;
 import org.kylebeep.legacyconnector.v1_7_10.bridge.ImcHooks;
 import org.kylebeep.legacyconnector.v1_7_10.bridge.VanillaEquivalents;
@@ -72,13 +73,13 @@ public final class BackportMicroblocks {
     private static int fill() throws ReflectiveOperationException {
         ClassLoader loader = Thread.currentThread().getContextClassLoader();
         Object config = module(loader, "ConfigContent$"), registry = module(loader, "MicroMaterialRegistry$"), materials = module(loader, "BlockMicroMaterial$");
-        Object names = config.getClass().getMethod("codechicken$microblock$ConfigContent$$nameMap").invoke(config);
+        Object names = Declared.publicMethod(config.getClass(), "codechicken$microblock$ConfigContent$$nameMap").invoke(config);
         Class<?> map = Class.forName("scala.collection.Map", false, loader);
         Method has = map.getMethod("contains", Object.class), get = map.getMethod("apply", Object.class),
                 holds = Class.forName("scala.collection.Seq", false, loader).getMethod("contains", Object.class);
         var make = Class.forName("codechicken.microblock.BlockMicroMaterial", true, loader).getConstructor(Block.class, int.class);
-        Method key = materials.getClass().getMethod("materialKey", String.class, int.class);
-        Method add = registry.getClass().getMethod("registerMaterial", Class.forName("codechicken.microblock.MicroMaterialRegistry$IMicroMaterial", false, loader), String.class);
+        Method key = Declared.publicMethod(materials.getClass(), "materialKey", String.class, int.class);
+        Method add = Declared.publicMethod(registry.getClass(), "registerMaterial", Class.forName("codechicken.microblock.MicroMaterialRegistry$IMicroMaterial", false, loader), String.class);
         return add((name, meta) -> (boolean) has.invoke(names, name) && (boolean) holds.invoke(get.invoke(names, name), meta),
                 (name, meta, block, blockMeta) -> add.invoke(registry, make.newInstance(block, blockMeta), key.invoke(materials, name, meta)));
     }

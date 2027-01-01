@@ -23,6 +23,7 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.common.Tags;
 import org.junit.jupiter.api.AfterAll;
@@ -34,8 +35,10 @@ import org.kylebeep.legacyconnector.GameForTests;
 import org.kylebeep.legacyconnector.GenRegionForTests;
 import org.kylebeep.legacyconnector.NumberTablesReset;
 import org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyBlockAdapter;
+import org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyBlockEntity;
 import org.kylebeep.legacyconnector.v1_7_10.bridge.BlockBridge;
 import org.kylebeep.legacyconnector.v1_7_10.bridge.DeferredGenWrites;
+import org.kylebeep.legacyconnector.v1_7_10.bridge.TileEntityBridge;
 import org.kylebeep.legacyconnector.v1_7_10.bridge.WorldGenBridge;
 
 /** The ores of a mod's own dimension lie where its generators put them, once: no pass below the ground and no share of them elsewhere, whatever their class. */
@@ -43,6 +46,8 @@ import org.kylebeep.legacyconnector.v1_7_10.bridge.WorldGenBridge;
 class OwnDimensionOres1710Test {
     private static final Map<Block, List<TagKey<Block>>> BEFORE = new HashMap<>();
     private static Moon moon;
+    private static java.lang.reflect.Field hostType;
+    private static Object hostTypeBefore;
 
     /** One block for a moon's ores, its rock (4) and, with a tile entity, its spawner (15): as Galacticraft's BlockBasicMoon. */
     private static final class Moon extends BlockContainer {
@@ -60,11 +65,17 @@ class OwnDimensionOres1710Test {
     }
 
     @BeforeAll
-    static void boot() {
+    static void boot() throws ReflectiveOperationException {
         GameForTests.boot();
         ((net.minecraft.core.MappedRegistry<?>) net.minecraft.core.registries.BuiltInRegistries.BLOCK).unfreeze();
         moon = new Moon();
         moon.mcc$modern = LegacyBlockAdapter.create(moon).block();
+        // the host of old tile entities, which the game makes at the end of loading
+        ((net.minecraft.core.MappedRegistry<?>) net.minecraft.core.registries.BuiltInRegistries.BLOCK_ENTITY_TYPE).unfreeze();
+        hostType = TileEntityBridge.class.getDeclaredField("type");
+        hostType.setAccessible(true);
+        hostTypeBefore = hostType.get(null);
+        hostType.set(null, BlockEntityType.Builder.of(LegacyBlockEntity::new, moon.mcc$modern).build(null));
         for (int meta : new int[] {0, 4}) {
             var state = BlockBridge.toModern(moon, meta);
             if (Block.BLOCK_STATE_REGISTRY.getId(state) < 0) Block.BLOCK_STATE_REGISTRY.add(state);
@@ -73,7 +84,8 @@ class OwnDimensionOres1710Test {
     }
 
     @AfterAll
-    static void unbind() {
+    static void unbind() throws ReflectiveOperationException {
+        hostType.set(null, hostTypeBefore);
         BEFORE.forEach(OwnDimensionOres1710Test::bindNow);
         moon = null;
     }
@@ -96,6 +108,8 @@ class OwnDimensionOres1710Test {
     /** The moon's rock in the west, plain stone in the east. */
     private static GenRegionForTests land() throws ReflectiveOperationException {
         var region = GenRegionForTests.empty();
+        // its server keeps what waits for a chunk outside the step
+        Allocated.set(region.getLevel().getServer(), net.minecraft.util.thread.BlockableEventLoop.class, "pendingRunnables", new java.util.concurrent.ConcurrentLinkedQueue<>());
         for (int x = -16; x < 32; x++) for (int z = -16; z < 32; z++) for (int y = 0; y < 70; y++) {
             region.blocks.put(new BlockPos(x, y, z), x < 12 ? BlockBridge.toModern(moon, 4) : Blocks.STONE.defaultBlockState());
         }

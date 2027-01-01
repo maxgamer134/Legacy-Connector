@@ -23,7 +23,7 @@ public abstract class InventoryEffectRenderer extends GuiContainer {
     }
 
     protected void updateActivePotionEffects() {
-        boolean visible = org.kylebeep.legacyconnector.v1_12_2.client.EffectIcons1122.anyListed(net.minecraft.client.Minecraft.getInstance().player);
+        boolean visible = org.kylebeep.legacyconnector.v1_12_2.client.EffectIcons1122.anyListed();
         boolean stays = !visible || legacyconnector.v1_12_2.net.minecraftforge.common.MinecraftForge.EVENT_BUS
                 .post(new legacyconnector.v1_12_2.net.minecraftforge.client.event.GuiScreenEvent.PotionShiftEvent(this));
         guiLeft = stays ? (width - xSize) / 2 : 160 + (width - xSize - 200) / 2;

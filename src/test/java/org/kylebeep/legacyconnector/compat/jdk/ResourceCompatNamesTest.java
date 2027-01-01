@@ -21,10 +21,13 @@ class ResourceCompatNamesTest {
         assertEquals("legacyconnector_raw/assets/mod/models/pack/2017_full.json", ResourceCompat.original("/assets/mod/models/Pack/2017_Full.json"));
         assertEquals("legacyconnector_raw/assets/mod/blockstates/frame.json", ResourceCompat.original("assets/mod/blockstates/frame.json"));
         assertNull(ResourceCompat.original("/assets/mod/models/Pack/2017_Full.pack"));
-        assertNull(ResourceCompat.original("assets/mod/lang/models.json"));
+        // before 1.13 a .json below lang/ is the mod's own data
+        assertEquals("legacyconnector_raw/assets/mod/lang/models.json", ResourceCompat.original("assets/mod/lang/models.json"));
+        assertNull(ResourceCompat.original("assets/mod/texts/models.json"));
         assertNull(ResourceCompat.original("com/example/models/a.json"));
         assertEquals("legacyconnector_written/assets/mod/blockstates/frame.json", ResourceCompat.written("/assets/mod/blockstates/frame.json"));
-        assertNull(ResourceCompat.written("assets/mod/lang/models.json"));
+        assertEquals("legacyconnector_written/assets/mod/lang/models.json", ResourceCompat.written("assets/mod/lang/models.json"));
+        assertNull(ResourceCompat.written("assets/mod/texts/models.json"));
         assertEquals("legacyconnector_written/assets/mod/textures/items/a_b.png.mcmeta", ResourceCompat.written("/assets/mod/textures/items/A B.png.mcmeta"));
         assertNull(ResourceCompat.written("pack.mcmeta"));
     }
