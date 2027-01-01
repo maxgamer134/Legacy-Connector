@@ -20,13 +20,13 @@ class EntityRules1710Test {
         net.neoforged.fml.loading.LoadingModList.of(java.util.List.of(), java.util.List.of(), java.util.List.of(), java.util.List.of(), java.util.Map.of());
         net.minecraft.SharedConstants.tryDetectVersion();
         net.minecraft.server.Bootstrap.bootStrap();
+        org.kylebeep.legacyconnector.GameForTests.entities();
+        org.kylebeep.legacyconnector.GameForTests.living();
     }
 
-    /** A modern entity without its constructor (that one needs a level): only its plain fields are used here. */
-    private static net.minecraft.world.entity.Entity host() throws Exception {
-        var unsafe = sun.misc.Unsafe.class.getDeclaredField("theUnsafe");
-        unsafe.setAccessible(true);
-        return (net.minecraft.world.entity.Entity) ((sun.misc.Unsafe) unsafe.get(null)).allocateInstance(net.minecraft.world.entity.item.ItemEntity.class);
+    private static net.minecraft.world.entity.Entity host() {
+        return new net.minecraft.world.entity.Marker(net.minecraft.world.entity.EntityType.MARKER,
+                org.kylebeep.legacyconnector.BlocksLevel.of(java.util.Map.of()).withWorldData().withServer());
     }
 
     @Test
