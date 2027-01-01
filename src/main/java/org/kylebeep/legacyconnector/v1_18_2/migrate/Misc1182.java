@@ -300,4 +300,9 @@ public final class Misc1182 {
             net.minecraft.world.level.material.FluidState state, java.util.Random random) {
         (state.getType() == fluid ? state : fluid.defaultFluidState()).animateTick(level, pos, Random1182.source(random));
     }
+
+    /** {@code arm.toString()} until 1.18.2: the hand's name in the player's language; the enum's own text from 1.19 on. */
+    public static String armName(net.minecraft.world.entity.HumanoidArm arm) {
+        return arm.getCaption().getString();
+    }
 }
