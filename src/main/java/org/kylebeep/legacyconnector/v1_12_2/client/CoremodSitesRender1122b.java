@@ -304,13 +304,7 @@ public final class CoremodSitesRender1122b {
         org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.beginWorld(pose, buffers, light, net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY);
         try {
             var legacy = org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122.wrap(boat);
-            var tiles = legacyconnector.v1_12_2.net.minecraft.client.renderer.tileentity.TileEntityRendererDispatcher.instance;
-            if (tiles.world == null) {
-                // no old renderer prepared the dispatcher yet: a hook that draws a tile on the boat reads the world and the viewer from it
-                var mc = legacyconnector.v1_12_2.net.minecraft.client.Minecraft.getMinecraft();
-                tiles.prepare(legacy.getEntityWorld(), legacyconnector.v1_12_2.net.minecraft.client.renderer.texture.TextureManager.mcc$instance(), null,
-                        mc == null ? null : mc.getRenderViewEntity(), null, partialTick);
-            }
+            prepareTiles(legacy.getEntityWorld(), partialTick);
             legacyconnector.v1_12_2.net.minecraft.client.renderer.Tessellator.mcc$reset();
             legacyconnector.v1_12_2.net.minecraft.client.renderer.OpenGlHelper.setLightmapTextureCoords(
                     legacyconnector.v1_12_2.net.minecraft.client.renderer.OpenGlHelper.lightmapTexUnit, light & 0xFFFF, light >>> 16);
@@ -321,6 +315,19 @@ public final class CoremodSitesRender1122b {
             legacyconnector.v1_12_2.net.minecraft.client.renderer.Tessellator.mcc$reset();
             org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.end();
             pose.popPose();
+        }
+    }
+
+    /** No old renderer may have prepared the tile dispatcher yet: a hook that draws a tile reads the world and the viewer from it. */
+    private static void prepareTiles(legacyconnector.v1_12_2.net.minecraft.world.World world, float partialTick) {
+        var tiles = legacyconnector.v1_12_2.net.minecraft.client.renderer.tileentity.TileEntityRendererDispatcher.instance;
+        if (tiles.world != null) return;
+        try {
+            var mc = legacyconnector.v1_12_2.net.minecraft.client.Minecraft.getMinecraft();
+            tiles.prepare(world, legacyconnector.v1_12_2.net.minecraft.client.renderer.texture.TextureManager.mcc$instance(), null,
+                    mc == null ? null : mc.getRenderViewEntity(), null, partialTick);
+        } catch (RuntimeException | LinkageError e) {
+            failed("tile dispatcher", e); // the hook may draw no tile
         }
     }
 
