@@ -230,8 +230,8 @@ public abstract class Entity implements ICommandSender {
      * (primed explosives: height / 2, drawn centred on posY by the original renderer) has posY above its bottom.
      */
     private double mcc$offsetShift() {
-        if (yOffset != 0 && mcc$entity != null && !(this instanceof legacyconnector.v1_7_10.net.minecraft.entity.EntityLivingBase)
-                && mcc$hosted()) return yOffset;
+        if (yOffset != 0 && !(this instanceof legacyconnector.v1_7_10.net.minecraft.entity.EntityLivingBase)
+                && (mcc$entity == null || mcc$hosted())) return yOffset;
         return 0;
     }
 
@@ -1730,6 +1730,9 @@ public abstract class Entity implements ICommandSender {
             mcc$rememberPrev(x, y, z); // 1.7.10 set prevPos with the position here
         } else {
             setPosition(x, y + mcc$yShift(), z);
+            mcc$local_prevPosX = mcc$local_lastTickPosX = mcc$local_posX;
+            mcc$local_prevPosY = mcc$local_lastTickPosY = mcc$local_posY;
+            mcc$local_prevPosZ = mcc$local_lastTickPosZ = mcc$local_posZ;
             mcc$set$rotationYaw(this, yaw);
             mcc$set$rotationPitch(this, pitch);
         }
@@ -1743,8 +1746,13 @@ public abstract class Entity implements ICommandSender {
             mcc$rememberPrev(x, feet, z);
         } else {
             setPosition(x, y, z);
+            mcc$local_prevPosX = mcc$local_posX;
+            mcc$local_prevPosY = mcc$local_posY;
+            mcc$local_prevPosZ = mcc$local_posZ;
             mcc$set$rotationYaw(this, yaw);
             mcc$set$rotationPitch(this, pitch);
+            mcc$set$prevRotationYaw(this, yaw);
+            mcc$set$prevRotationPitch(this, pitch);
         }
     }
 

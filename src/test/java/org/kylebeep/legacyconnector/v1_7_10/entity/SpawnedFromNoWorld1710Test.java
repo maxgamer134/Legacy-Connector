@@ -90,6 +90,9 @@ class SpawnedFromNoWorld1710Test {
         entity.setSize(0.75F, 1.25F);
         entity.setLocationAndAngles(40.5, 70, -8.5, 90, 10);
         double y = Entity.mcc$get$posY(entity);
+        assertEquals(70 + entity.yOffset, y, 1.0E-9, "the box stands at 70");
+        assertEquals(y, Entity.mcc$get$prevPosY(entity));
+        assertEquals(y, Entity.mcc$get$lastTickPosY(entity));
         Entity.mcc$set$motionX(entity, 0.5);
         Entity.mcc$set$fire(entity, 60);
         var id = entity.getUniqueID();
