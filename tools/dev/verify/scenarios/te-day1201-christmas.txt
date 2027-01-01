@@ -1,0 +1,32 @@
+# 25 December with 1.20.1 mods: the red merchant in Christmas clothes.
+failures: all
+date: 2026-12-25 12:00:00
+mods: 1.20.1 supplementaries-1.20
+mods: 1.20.1 moonlight-1.20
+mods: 1.20.1 alexsmobs-1.22.9
+mods: 1.20.1 citadel-2.6.3-1.20.1
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/real1122.js").normalize().toAbsolutePath())); "loaded"
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/te-dates.js").normalize().toAbsolutePath())); "loaded"
+expect ^TODAY .*Dec 25.*Dec 25.*2026-12-25 :: TE.today()
+expect ^false$ :: server.tickRateManager().isFrozen()
+js TE.chat(/./)
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /weather clear
+cmd /time set 6000
+cmd /fill -12 147 -12 12 148 12 minecraft:stone
+cmd /fill -12 149 -12 12 162 12 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 15
+wait 20
+expect ^CHRISTMAS$ :: String(R.type("net.mehvahdjukaar.supplementaries.common.utils.MiscUtils").FESTIVITY)
+expect ^false$ :: R.type("com.github.alexthe666.alexsmobs.AlexsMobs").isAprilFools()
+expect ^false$ :: R.type("com.github.alexthe666.alexsmobs.AlexsMobs").isHalloween()
+cmd /summon supplementaries:red_merchant -1.5 149 4 {NoAI:1b,Invulnerable:1b,PersistenceRequired:1b,Rotation:[180f,0f]}
+cmd /summon alexsmobs:underminer 1.5 149 4 {NoAI:1b,Invulnerable:1b,PersistenceRequired:1b,Rotation:[180f,0f]}
+cmd /setblock 3 149 4 supplementaries:pedestal
+cmd /setblock -3 149 4 supplementaries:statue[facing=north]
+cmd /time set 6000
+wait 40
+shot christmas-merchant-underminer
+js TE.chat(/./)
+logabsent running the layer

@@ -1,0 +1,35 @@
+# 15 August with the same 1.16.5 mods: nothing of their days shows.
+failures: all
+date: 2026-08-15 12:00:00
+mods: 1.16.5 Mekanism-1.16.5
+mods: 1.16.5 cc-tweaked-1.16.5
+mods: 1.16.5 inventorypets-1.16.5
+mods: 1.16.5 firstaid-1.9.8
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/real1122.js").normalize().toAbsolutePath())); "loaded"
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/te-dates.js").normalize().toAbsolutePath())); "loaded"
+expect ^TODAY .*Aug 15.*Aug 15.*2026-08-15 :: TE.today()
+expect ^false$ :: server.tickRateManager().isFrozen()
+js TE.chat(/./)
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /weather clear
+cmd /time set 6000
+cmd /fill -12 147 -12 12 148 12 minecraft:stone
+cmd /fill -12 149 -12 12 162 12 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 15
+wait 20
+wait 200
+expect ^CHAT 0 :: TE.chat(/Christmas|New Year|Petmas|April|May the 4th/i)
+expect ^NONE$ :: String(R.type("dan200.computercraft.shared.util.HolidayUtil").getCurrentHoliday())
+expect ^false$ :: R.type("ichttt.mods.firstaid.client.util.EventCalendar").isNewYear()
+expect ^false$ :: R.type("ichttt.mods.firstaid.client.util.EventCalendar").isAFDay()
+expect ^false$ :: R.type("ichttt.mods.firstaid.client.util.EventCalendar").isHalloween()
+expect ^false$ :: R.type("ichttt.mods.firstaid.client.util.EventCalendar").isChristmas()
+js TE.names(/computercraft.*:.*turtle/i)
+js TE.pits(/computercraft.*:.*turtle/i, 4)
+cmd /fill -12 148 -12 12 148 12 minecraft:stone replace minecraft:air
+cmd /tp @s 0.5 150 0.5 0 45
+wait 20
+shot ordinary-turtles-1165
+js TE.chat(/./)
+logabsent running the layer
