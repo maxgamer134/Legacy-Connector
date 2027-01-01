@@ -294,6 +294,7 @@ net/neoforged/fml/loading/LoadingModList.getModFileById(Ljava/lang/String;)Lnet/
 net/neoforged/fml/loading/moddiscovery/ModFileInfo.versionString()Ljava/lang/String;	Early.modFileVersionString
 net/neoforged/fml/loading/moddiscovery/ModFileInfo.getTrustData()Ljava/util/Optional;	Early.modFileTrustData
 net/neoforged/fml/loading/moddiscovery/ModFileInfo.getModLoaderVersion()Lorg/apache/maven/artifact/versioning/VersionRange;	Early.modFileLoaderVersion
+net/neoforged/fml/loading/moddiscovery/ModFileInfo.getModLoader()Ljava/lang/String;	Early.modFileLoader
 net/neoforged/neoforge/event/entity/EntityAttributeCreationEvent.put(Lnet/minecraft/world/entity/EntityType;Lnet/minecraft/world/entity/ai/attributes/AttributeSupplier;)V	Tail.attributeCreationPut
 net/neoforged/fml/ModLoadingContext.getActiveContainer()Lnet/neoforged/fml/ModContainer;	Tail.activeContainer
 net/neoforged/fml/ModLoadingContext.getActiveNamespace()Ljava/lang/String;	Tail.activeNamespace
