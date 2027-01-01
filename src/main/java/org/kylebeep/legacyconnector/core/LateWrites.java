@@ -32,6 +32,14 @@ import net.minecraft.world.level.lighting.LightEngine;
 public final class LateWrites {
     private LateWrites() {}
 
+    /** CONTROL ONLY: what a mod puts into the save of such a chunk is taken out again, its blocks stay. */
+    private static final Set<LevelChunk> WITHOUT_NOTE = java.util.Collections.synchronizedSet(java.util.Collections.newSetFromMap(new WeakHashMap<>()));
+    static {
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST, (net.neoforged.neoforge.event.level.ChunkDataEvent.Save e) -> {
+            if (WITHOUT_NOTE.remove(e.getChunk())) e.getData().remove("RFToolsGen");
+        });
+    }
+
     private static final List<Heightmap.Types> KEPT_HEIGHTS = List.of(Heightmap.Types.MOTION_BLOCKING, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
             Heightmap.Types.OCEAN_FLOOR, Heightmap.Types.WORLD_SURFACE);
 
@@ -79,6 +87,7 @@ public final class LateWrites {
             chunk.setUnsaved(false);
             return asked;
         }
+        WITHOUT_NOTE.add(chunk);
         chunk.setLightCorrect(false);
         chunk.setUnsaved(true);
         return chunk;
