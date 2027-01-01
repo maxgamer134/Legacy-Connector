@@ -221,6 +221,34 @@ class StandIns1192Test {
 
     @Test
     void itemWithoutTabHasNoCategory() {
-        assertNull(Tabs1192.getItemCategory(net.minecraft.world.item.Items.STICK));
+        assertNull(Tabs1192.getItemCategory(net.minecraft.world.item.Items.DRAGON_EGG));
+    }
+
+    /** The game's items name the tab they had; 1.21.1's tabs have them already, so the old tabs are not filled with them a second time. */
+    @Test
+    void theGamesItemsNameTheirOldTab() {
+        assertSame(LegacyCreativeModeTab1192.TAB_MATERIALS, Tabs1192.getItemCategory(net.minecraft.world.item.Items.STICK));
+        assertSame(LegacyCreativeModeTab1192.TAB_FOOD, Tabs1192.getItemCategory1165(net.minecraft.world.item.Items.APPLE));
+        assertSame(LegacyCreativeModeTab1192.TAB_REDSTONE, Tabs1192.getItemCategory(net.minecraft.world.item.Items.SLIME_BLOCK));
+        assertSame(LegacyCreativeModeTab1192.TAB_DECORATIONS, Tabs1192.getItemCategory1165(net.minecraft.world.item.Items.SLIME_BLOCK));
+        assertSame(LegacyCreativeModeTab1192.TAB_DECORATIONS, Tabs1192.getItemCategory1165(net.minecraft.world.item.Items.COMPOSTER));
+        assertSame(LegacyCreativeModeTab1192.TAB_MISC, Tabs1192.getItemCategory1152(net.minecraft.world.item.Items.COMPOSTER));
+        assertEquals(false, Tabs1192.allowedIn(net.minecraft.world.item.Items.STICK, LegacyCreativeModeTab1192.TAB_MATERIALS));
+        for (String name : OldTabs1192.items()) {
+            assertTrue(net.minecraft.core.registries.BuiltInRegistries.ITEM.containsKey(net.minecraft.resources.ResourceLocation.withDefaultNamespace(name)), name);
+        }
+    }
+
+    @Test
+    void aModMayMoveAGamesItem() {
+        var hide = net.minecraft.world.item.Items.RABBIT_HIDE;
+        try {
+            Tabs1192.setItemCategory(hide, LegacyCreativeModeTab1192.TAB_COMBAT);
+            assertSame(LegacyCreativeModeTab1192.TAB_COMBAT, Tabs1192.getItemCategory1165(hide));
+            Tabs1192.setItemCategory(hide, null);
+            assertNull(Tabs1192.getItemCategory1165(hide));
+        } finally {
+            Tabs1192.setItemCategory(hide, null);
+        }
     }
 }

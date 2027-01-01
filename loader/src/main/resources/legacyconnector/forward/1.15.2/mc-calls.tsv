@@ -1424,3 +1424,7 @@ net/minecraft/world/level/block/state/BlockState	tick	(Lnet/minecraft/server/lev
 net/minecraft/network/chat/Component$Serializer	toJson	(Lnet/minecraft/network/chat/Component;)Ljava/lang/String;	Text1152	toJson	(Lnet/minecraft/network/chat/Component;)Ljava/lang/String;
 net/minecraft/network/chat/Component$Serializer	toJsonTree	(Lnet/minecraft/network/chat/Component;)Lcom/google/gson/JsonElement;	Text1152	toJsonTree	(Lnet/minecraft/network/chat/Component;)Lcom/google/gson/JsonElement;
 net/minecraft/network/chat/Component$Serializer	<init>	()V	Text1152	serializer	()Lorg/kylebeep/legacyconnector/v1_20_1/migrate/LegacyComponentSerializer;
+
+# the tab of the game's own items as this version had it (old-tabs.tsv)
+net/minecraft/world/item/Item	getItemCategory	()Lorg/kylebeep/legacyconnector/v1_19_2/migrate/LegacyCreativeModeTab1192;	org/kylebeep/legacyconnector/v1_19_2/migrate/Tabs1192	getItemCategory1152	(Lnet/minecraft/world/item/Item;)Lorg/kylebeep/legacyconnector/v1_19_2/migrate/LegacyCreativeModeTab1192;
+net/minecraft/world/item/Item	$get$category	()Lorg/kylebeep/legacyconnector/v1_19_2/migrate/LegacyCreativeModeTab1192;	org/kylebeep/legacyconnector/v1_19_2/migrate/Tabs1192	getItemCategory1152	(Lnet/minecraft/world/item/Item;)Lorg/kylebeep/legacyconnector/v1_19_2/migrate/LegacyCreativeModeTab1192;
