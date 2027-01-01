@@ -13,6 +13,7 @@ public class ByteBufUtils {
     }
 
     public static int readVarInt(ByteBuf buf, int maxSize) {
+        if (maxSize <= 0 || maxSize > 5) throw new IllegalArgumentException("Varint length is between 1 and 5, not " + maxSize);
         int i = 0, j = 0;
         byte b;
         do {
@@ -42,6 +43,7 @@ public class ByteBufUtils {
     }
 
     public static void writeVarInt(ByteBuf to, int toWrite, int maxSize) {
+        if (varIntByteCount(toWrite) > maxSize) throw new IllegalArgumentException("Integer is too big for " + maxSize + " bytes");
         while ((toWrite & -128) != 0) {
             to.writeByte(toWrite & 127 | 128);
             toWrite >>>= 7;
