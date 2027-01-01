@@ -30,10 +30,12 @@ public final class TriggerCalls1201 {
     }
 
     /** 1.20.1's {@code EntityPredicate.ANY}: it asks nothing, not even that there is an entity. */
-    private static final EntityPredicate ANYONE = EntityPredicate.Builder.entity().build();
+    private static final class Any {
+        private static final EntityPredicate ONE = EntityPredicate.Builder.entity().build();
+    }
 
     private static Optional<ContextAwarePredicate> who(EntityPredicate entity) {
-        return entity == null || entity.equals(ANYONE) ? Optional.empty() : Optional.of(EntityPredicate.wrap(entity));
+        return entity == null || entity.equals(Any.ONE) ? Optional.empty() : Optional.of(EntityPredicate.wrap(entity));
     }
 
     private static List<ContextAwarePredicate> all(ContextAwarePredicate[] predicates) {
