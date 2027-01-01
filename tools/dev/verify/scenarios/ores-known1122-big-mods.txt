@@ -8,6 +8,7 @@ mods: 1.12.2 EnderCore-1.12.2-0.5.78
 mods: 1.12.2 Thaumcraft-1.12.2-6.1
 mods: 1.12.2 Baubles-1.12
 mods: . Mekanism-1.21.1-10.7
+failures: all
 cmd /gamerule doMobSpawning false
 cmd /time set noon
 cmd /fill -6 148 -6 6 148 6 minecraft:stone
