@@ -289,6 +289,14 @@ public final class EntityBridge {
         else record(modern, legacy);
     }
 
+    /** {@code arrived} is the entity in another level that {@code legacy} went there as: the object stands for it from here on. Null when it did not go. */
+    public static net.minecraft.world.entity.Entity followed(Entity legacy, net.minecraft.world.entity.Entity arrived) {
+        if (arrived == null) return null;
+        if (legacy.mcc$entity != arrived) bind(legacy, arrived);
+        Entity.mcc$set$worldObj(legacy, World.mcc$wrap(arrived.level())); // not a stand-in for the world it left
+        return arrived;
+    }
+
     /** The legacy entity a host was made for; null for the game's own entities, and while the host is being made. */
     private static Entity own(net.minecraft.world.entity.Entity modern) {
         return modern instanceof org.kylebeep.legacyconnector.v1_7_10.entity.LegacyHost host ? host.mcc$legacy() : null;
@@ -454,6 +462,7 @@ public final class EntityBridge {
 
     /** {@code Entity.travelToDimension}: the target world's own teleporter places the traveller, at a nether portal it finds or builds. */
     public static void travelToDimension(Entity entity, int dimension) {
+        if (org.kylebeep.legacyconnector.v1_7_10.entity.PortalTravel1710.onward(entity, dimension)) return;
         if (entity.mcc$entity == null || !(entity.mcc$entity.level() instanceof ServerLevel current)) return;
         var target = DimensionBridge.level(current.getServer(), dimension);
         if (target == null || target == current || current.dimension() == net.minecraft.world.level.Level.END || target.dimension() == net.minecraft.world.level.Level.END
@@ -462,7 +471,6 @@ public final class EntityBridge {
             return;
         }
         var travel = legacyconnector.v1_7_10.net.minecraft.server.MinecraftServer.mcc$wrap(current.getServer()).getConfigurationManager();
-        if (org.kylebeep.legacyconnector.v1_7_10.entity.PortalTravel1710.onward(entity, dimension)) return;
         if (entity.mcc$entity instanceof ServerPlayer player && entity instanceof legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayerMP legacy) {
             travel.transferPlayerToDimension(legacy, dimension, world.getDefaultTeleporter());
             // no portal could be built (outside the world's border): not left in the rock
@@ -471,7 +479,7 @@ public final class EntityBridge {
                 player.teleportTo(target, spot.getX() + 0.5D, spot.getY(), spot.getZ() + 0.5D, player.getYRot(), player.getXRot());
             }
         } else {
-            travel.transferEntityToWorld(entity, 0, null, world, world.getDefaultTeleporter());
+            travel.mcc$transfer(entity, world, world.getDefaultTeleporter(), false);
         }
     }
 

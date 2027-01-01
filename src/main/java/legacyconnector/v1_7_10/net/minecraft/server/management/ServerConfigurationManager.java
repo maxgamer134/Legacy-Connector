@@ -311,12 +311,18 @@ public class ServerConfigurationManager {
 
     /**
      * Moves an entity to another world and lets the teleporter place it (Forge's variant: mods pass their own
-     * teleporter). Coordinates are scaled as in {@link #transferPlayerToDimension}; an entity other than a player is
-     * re-created in the target world, so the teleporter places the new one.
+     * teleporter). Coordinates are scaled as in {@link #transferPlayerToDimension}. The mod's object is the entity
+     * there, as in 1.7.10: what the mod does with it afterwards (a push, or {@code isDead} when it spawns a copy) counts.
      */
     public void transferEntityToWorld(legacyconnector.v1_7_10.net.minecraft.entity.Entity entity, int fromDimension,
             legacyconnector.v1_7_10.net.minecraft.world.WorldServer from, legacyconnector.v1_7_10.net.minecraft.world.WorldServer to,
             legacyconnector.v1_7_10.net.minecraft.world.Teleporter teleporter) {
+        mcc$transfer(entity, to, teleporter, true);
+    }
+
+    /** {@code same}: the object itself goes; else a copy arrives and the object is left behind dead, as {@code Entity.travelToDimension} did it. */
+    public void mcc$transfer(legacyconnector.v1_7_10.net.minecraft.entity.Entity entity, legacyconnector.v1_7_10.net.minecraft.world.WorldServer to,
+            legacyconnector.v1_7_10.net.minecraft.world.Teleporter teleporter, boolean same) {
         if (entity == null || to == null || !(to.mcc$fullLevel() instanceof net.minecraft.server.level.ServerLevel target)) return;
         var m = entity.mcc$entity;
         if (m == null) return;
@@ -328,8 +334,11 @@ public class ServerConfigurationManager {
         org.kylebeep.legacyconnector.core.LegacyTravel.<net.minecraft.world.entity.Entity, net.minecraft.world.level.Level>go(target,
                 net.minecraft.world.entity.Entity::level, () -> {
             if (m instanceof net.minecraft.server.level.ServerPlayer sp) return org.kylebeep.legacyconnector.core.LegacyTravel.move(sp, target, arrival.x, y, arrival.z);
-            return m.level() == target ? m : m.changeDimension(new net.minecraft.world.level.portal.DimensionTransition(target, arrival,
+            if (m.level() == target) return m;
+            if (same && entity.mcc$hosted()) return EntityBridge.followed(entity, org.kylebeep.legacyconnector.core.LevelMoves.carry(m, target, arrival));
+            var copy = m.changeDimension(new net.minecraft.world.level.portal.DimensionTransition(target, arrival,
                     m.getDeltaMovement(), yaw, m.getXRot(), net.minecraft.world.level.portal.DimensionTransition.DO_NOTHING));
+            return same ? EntityBridge.followed(entity, copy) : copy;
         }, mcc$staysPut(teleporter, m.level()) ? null : there -> {
             var moved = there == m ? entity : EntityBridge.wrap(there);
             if (moved == null) return;

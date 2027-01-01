@@ -73,7 +73,8 @@ class LegacyTravelTest {
                 "legacyconnector/v1_12_2/net/minecraft/server/management/PlayerList", "mcc$arrival"));
         // 1.7.10: with the target world's teleporter by the player list's transfers, without one by the bridge itself
         String bridge = "org/kylebeep/legacyconnector/v1_7_10/bridge/EntityBridge", list = "legacyconnector/v1_7_10/net/minecraft/server/management/ServerConfigurationManager";
-        for (String transfer : List.of("transferPlayerToDimension", "transferEntityToWorld")) {
+        assertTrue(calls(list, "transferEntityToWorld", list, "mcc$transfer"));
+        for (String transfer : List.of("transferPlayerToDimension", "mcc$transfer")) {
             assertTrue(calls(bridge, "travelToDimension", list, transfer), transfer);
             assertTrue(calls(list, transfer, list, "mcc$arrival"), transfer);
         }
