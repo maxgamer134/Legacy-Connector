@@ -44,9 +44,10 @@ public final class ArrivingChunks {
         }
     }
 
-    /** Whether the wait for this chunk would never end. A chunk that is finished and only not handed out any more is there at once. */
+    /** Whether the wait for this chunk would never end. A finished chunk that is not handed out any more, or dropped and not saved yet, comes back at once. */
     public static boolean never(ServerLevel level, int cx, int cz) {
         if (!level.getServer().isSameThread() || !TELLING.contains(level) || ReadyChunks.ready(level, cx, cz)) return false;
+        if (ReadyChunks.kept(level, cx, cz) != null) return false;
         var holder = ReadyChunks.holder(level, cx, cz);
         return holder == null || holder.getChunkIfPresentUnchecked(ChunkStatus.FULL) == null;
     }
@@ -77,17 +78,23 @@ public final class ArrivingChunks {
         @Override
         public BlockState getBlockState(BlockPos pos) {
             if (level.isOutsideBuildHeight(pos)) return Blocks.VOID_AIR.defaultBlockState();
-            BlockState state = DeferredGenWrites.pendingState(level, pos);
-            if (state == null && land != null) state = land.getBlockState(pos);
+            BlockState state = known(pos);
             return state == null || state.hasBlockEntity() ? Blocks.AIR.defaultBlockState() : state;
+        }
+
+        /** The block that waits for the place, else the one of the land; null where the game has none yet. */
+        private BlockState known(BlockPos pos) {
+            BlockState waiting = DeferredGenWrites.pendingState(level, pos);
+            return waiting != null || land == null ? waiting : land.getBlockState(pos);
         }
 
         @Override
         public BlockState setBlockState(BlockPos pos, BlockState state, boolean isMoving) {
-            BlockState before = getBlockState(pos);
+            if (level.isOutsideBuildHeight(pos)) return null;
+            BlockState before = known(pos); // not what is shown: a chest that is cleared has to go
             if (before == state) return null;
             DeferredGenWrites.block(level, pos.immutable(), state);
-            return before;
+            return before == null ? Blocks.AIR.defaultBlockState() : before;
         }
 
         @Override

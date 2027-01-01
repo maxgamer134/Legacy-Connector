@@ -230,6 +230,36 @@ class ReadsWhileAChunkArrivesTest {
         assertEquals(Blocks.STONE.defaultBlockState(), land.get(BESIDE));
     }
 
+    /** A chest is shown as air, and land the game has nothing of too: air that is written there is a change all the same. */
+    @Test
+    void aBlockThatIsNotShownCanBeCleared() throws Exception {
+        var air = Blocks.AIR.defaultBlockState();
+        land.put(BESIDE, Blocks.CHEST.defaultBlockState());
+        told(() -> {
+            var chunk = level.getChunk(5, 5);
+            assertEquals(Blocks.CHEST.defaultBlockState(), chunk.setBlockState(BESIDE, air, false));
+            assertNull(chunk.setBlockState(BESIDE, air, false), "nothing changes");
+            assertEquals(air, level.getChunk(6, 5).setBlockState(BESIDE.east(16), air, false));
+            return true;
+        });
+        assertEquals(air, DeferredGenWrites.pendingState(level, BESIDE));
+        assertEquals(air, DeferredGenWrites.pendingState(level, BESIDE.east(16)));
+    }
+
+    /** A chunk the game has dropped and not saved yet, or only does not hand out any more, is whole: asked for it comes back at once. */
+    @Test
+    void aDroppedChunkIsNotWaitedForEither() throws Exception {
+        var left = BlocksLevel.of(Map.of()).withServer();
+        var leaving = org.kylebeep.legacyconnector.LeavingChunk.of(left);
+        int x = org.kylebeep.legacyconnector.LeavingChunk.X, z = org.kylebeep.legacyconnector.LeavingChunk.Z;
+        leaving.isOnItsWay();
+        NeighbourUpdates.arriving(left, () -> assertFalse(ArrivingChunks.never(left, x, z)));
+        leaving.isDropped();
+        NeighbourUpdates.arriving(left, () -> assertFalse(ArrivingChunks.never(left, x, z)));
+        leaving.isGone();
+        NeighbourUpdates.arriving(left, () -> assertTrue(ArrivingChunks.never(left, x, z)));
+    }
+
     /** Only where the wait would not end: not for a chunk that is there, not after the handlers, and not in a level that tells nobody anything. */
     @Test
     void otherwiseTheGameAnswers() throws Exception {
