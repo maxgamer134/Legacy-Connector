@@ -22,15 +22,17 @@ function wcStack(t) { // 'coal*10', 'coal*80^99' (a stack size of its own)
 }
 function wcName(s) { return String(wcR.getKey(s.getItem())).replace('minecraft:', ''); }
 function wcText(s) { return s.isEmpty() ? '' : wcName(s) + '*' + s.getCount(); }
+// a mod's slot class may be private: read the members where the slot of 1.7.10 has them
+var wcSlotType = wcT('legacyconnector.v1_7_10.net.minecraft.inventory.Slot').class, wcInvField = wcSlotType.getField('inventory'), wcIndexOf = wcSlotType.getMethod('getSlotIndex');
 function wcOld(slot) { return slot.legacy ? slot.legacy() : null; }
-function wcIsBag(slot) { var l = wcOld(slot); return l != null && String(l.inventory.getClass().getSimpleName()).indexOf('InventoryPlayer') === 0; }
+function wcIsBag(slot) { var l = wcOld(slot); return l != null && String(wcInvField.get(l).getClass().getSimpleName()).indexOf('InventoryPlayer') === 0; }
 function wcIsResult(slot) { var l = wcOld(slot); return l != null && /Craft/.test(String(l.getClass().getSimpleName())); }
 function wcPlaces(menu) { // the window's own slots in order, the bag's by the number the inventory gives them, the result slot
     var p = {own: [], bag: {}, result: -1};
     for (var i = 0; i < menu.slots.size(); i++) {
         var s = menu.slots.get(i);
         if (wcIsResult(s)) p.result = i;
-        else if (wcIsBag(s)) p.bag[wcOld(s).getSlotIndex()] = i;
+        else if (wcIsBag(s)) p.bag[wcIndexOf.invoke(wcOld(s))] = i;
         else p.own.push(i);
     }
     return p;
