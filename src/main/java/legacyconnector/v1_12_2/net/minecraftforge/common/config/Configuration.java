@@ -49,8 +49,12 @@ public class Configuration {
     private String definedConfigVersion;
     private String loadedConfigVersion;
 
+    /** The Minecraft version whose mod opened the file: each has its own record of defaults (core.ConfigDefaults). */
+    private final String mcc$reader;
+
     public Configuration() {
         this.file = null;
+        this.mcc$reader = "1.12.2";
     }
 
     public Configuration(File file) {
@@ -66,7 +70,14 @@ public class Configuration {
     }
 
     public Configuration(File file, String configVersion, boolean caseSensitiveCustomCategories) {
+        this(file, configVersion, caseSensitiveCustomCategories, null);
+    }
+
+    /** {@code owner}: the class whose jar the file belongs to, when the layer opens it for a mod; null when the mod does it itself. */
+    Configuration(File file, String configVersion, boolean caseSensitiveCustomCategories, Class<?> owner) {
         this.file = file;
+        String written = org.kylebeep.legacyconnector.util.LegacyCallers.writtenFor(owner);
+        this.mcc$reader = !written.isEmpty() ? written : file == null ? "1.12.2" : org.kylebeep.legacyconnector.core.ConfigDefaults.reader("1.12.2");
         this.definedConfigVersion = configVersion;
         this.caseSensitiveCustomCategories = caseSensitiveCustomCategories;
         if (file != null) {
@@ -259,13 +270,13 @@ public class Configuration {
     /** A toggle read from the file: one the player never changed follows the mod's current default (core.ConfigDefaults). */
     void mcc$followDefault(String category, String key, Property prop, String defaultValue) {
         if (isChild) return;
-        String follow = org.kylebeep.legacyconnector.core.ConfigDefaults.follow(file, category, key, prop.getString(), defaultValue);
+        String follow = org.kylebeep.legacyconnector.core.ConfigDefaults.follow(file, mcc$reader, category, key, prop.getString(), defaultValue);
         if (follow != null) prop.set(follow);
     }
 
     /** A toggle the file did not have was written with this default. */
     void mcc$defaultWritten(String category, String key, String defaultValue) {
-        if (!isChild) org.kylebeep.legacyconnector.core.ConfigDefaults.created(file, category, key, defaultValue);
+        if (!isChild) org.kylebeep.legacyconnector.core.ConfigDefaults.created(file, mcc$reader, category, key, defaultValue);
     }
 
     public Property get(String category, String key, String defaultValue, String comment, java.util.regex.Pattern validationPattern) {
@@ -645,7 +656,7 @@ public class Configuration {
                 }
             }
             resetChangedState();
-            org.kylebeep.legacyconnector.core.ConfigDefaults.saved(file);
+            org.kylebeep.legacyconnector.core.ConfigDefaults.saved(file, mcc$reader);
         } catch (IOException e) {
             org.slf4j.LoggerFactory.getLogger("LegacyConnector/Config").error("Error while saving config {}", fileName, e);
         }
