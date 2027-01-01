@@ -266,21 +266,21 @@ public final class CuriosCompat {
         entity.level().playSound(null, entity.blockPosition(), sound.soundEvent(), entity.getSoundSource(), sound.volume(), sound.pitch());
     }
 
-    // ---- defaults of 5's ICurioItem that asked the item or its stack; 9's ask an empty curio instead
+    // ---- defaults of 5's ICurioItem that asked the item or its stack; 9's ask an empty curio instead. The loader passes a library's types as Object (mc-defaults.tsv)
 
     /** {@code ICurioItem.onEquipFromUse(context, stack)}. */
-    public static void equipFromUse(Object item, SlotContext context, ItemStack stack) {
-        playRightClickEquipSound((ICurioItem) item, context.entity(), stack);
+    public static void equipFromUse(Object item, Object context, ItemStack stack) {
+        playRightClickEquipSound((ICurioItem) item, ((SlotContext) context).entity(), stack);
     }
 
     /** {@code ICurioItem.getLootingLevel}: the worn stack's looting enchantment. */
-    public static int ownLooting(Object item, SlotContext context, LootContext loot, ItemStack stack) {
-        return enchantment(context, net.minecraft.world.item.enchantment.Enchantments.LOOTING, stack);
+    public static int ownLooting(Object item, Object context, LootContext loot, ItemStack stack) {
+        return enchantment((SlotContext) context, net.minecraft.world.item.enchantment.Enchantments.LOOTING, stack);
     }
 
     /** {@code ICurioItem.getFortuneLevel}: the worn stack's fortune enchantment. */
-    public static int ownFortune(Object item, SlotContext context, LootContext loot, ItemStack stack) {
-        return enchantment(context, net.minecraft.world.item.enchantment.Enchantments.FORTUNE, stack);
+    public static int ownFortune(Object item, Object context, LootContext loot, ItemStack stack) {
+        return enchantment((SlotContext) context, net.minecraft.world.item.enchantment.Enchantments.FORTUNE, stack);
     }
 
     private static int enchantment(SlotContext context, net.minecraft.resources.ResourceKey<net.minecraft.world.item.enchantment.Enchantment> key, ItemStack stack) {

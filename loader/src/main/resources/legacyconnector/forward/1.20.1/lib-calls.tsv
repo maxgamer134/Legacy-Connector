@@ -15,7 +15,7 @@ top/theillusivec4/curios/api/type/capability/ICuriosItemHandler	getLootingLevel	
 top/theillusivec4/curios/api/type/capability/ICurioItem	playRightClickEquipSound	(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/item/ItemStack;)V	CuriosCompat	playRightClickEquipSound	-
 top/theillusivec4/curios/api/type/capability/ICurio	playRightClickEquipSound	(Lnet/minecraft/world/entity/LivingEntity;)V	CuriosCompat	playRightClickEquipSound	-
 # super.onEquipFromUse(context, stack) played the item's own sound
-top/theillusivec4/curios/api/type/capability/ICurioItem	onEquipFromUse	(Ltop/theillusivec4/curios/api/SlotContext;Lnet/minecraft/world/item/ItemStack;)V@special	CuriosCompat	equipFromUse	(Ljava/lang/Object;Ltop/theillusivec4/curios/api/SlotContext;Lnet/minecraft/world/item/ItemStack;)V
+top/theillusivec4/curios/api/type/capability/ICurioItem	onEquipFromUse	(Ltop/theillusivec4/curios/api/SlotContext;Lnet/minecraft/world/item/ItemStack;)V@special	CuriosCompat	equipFromUse	(Ljava/lang/Object;Ljava/lang/Object;Lnet/minecraft/world/item/ItemStack;)V
 # Curios 9 makes both events with looting 0
 top/theillusivec4/curios/api/event/DropRulesEvent	getLootingLevel	()I@native	CuriosCompat	lootingLevel	-
 top/theillusivec4/curios/api/event/CurioDropsEvent	getLootingLevel	()I@native	CuriosCompat	lootingLevel	-
