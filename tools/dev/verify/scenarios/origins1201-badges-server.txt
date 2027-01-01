@@ -12,8 +12,11 @@ expect ^in the world true$ :: 'in the world '+(mc.player!=null&&mc.level!=null&&
 serverexpect ^badges on the server [1-9]\d*$ :: (function(){var B=Java.type('io.github.apace100.origins.badge.BadgeManager'),R=Java.type('net.minecraft.resources.ResourceLocation'),n=0;['phantomize','launch_into_air','webbing','throw_ender_pearl','climbing','water_breathing'].forEach(function(p){n+=B.getPowerBadges(R.parse('origins:'+p)).size();});return 'badges on the server '+n.toFixed(0);})()
 expect within 30 ^badges here [1-9]\d* .*text.* :: (function(){var B=Java.type('io.github.apace100.origins.badge.BadgeManager'),R=Java.type('net.minecraft.resources.ResourceLocation'),n=0,t='';['phantomize','launch_into_air','webbing','throw_ender_pearl','climbing','water_breathing'].forEach(function(p){var l=B.getPowerBadges(R.parse('origins:'+p));n+=l.size();for(var i=0;i<l.size();i++)t+=' '+l.get(i);});return 'badges here '+n.toFixed(0)+t;})()
 # the window came while joining and was closed by the test; the mod opens it again when it is told to
+# written down, not judged: the mod looks each frame whether a layer without an origin is there, and opens its window only then
+expect ^layers here .* :: (function(){var A=Java.type('io.github.edwinmindcraft.origins.api.OriginsAPI').getActiveLayers(),C=Java.type('io.github.edwinmindcraft.origins.api.capabilities.IOriginContainer').get(mc.player).resolve(),n=0;if(!C.isPresent())return 'layers here '+A.size().toFixed(0)+', the player has no place for origins';for(var i=0;i<A.size();i++)if(!C.get().hasOrigin(A.get(i)))n++;return 'layers here '+A.size().toFixed(0)+', still to choose '+n.toFixed(0)+', asked for '+Java.type('io.github.edwinmindcraft.origins.client.OriginsClient').AWAITING_DISPLAY.get();})()
 js Java.type('io.github.edwinmindcraft.origins.client.OriginsClient').AWAITING_DISPLAY.set(true)
 expect within 30 ^window .*origins\.screen\. :: 'window '+(mc.screen==null?'none':mc.screen.getClass().getName())
+expect ^layers here .* :: (function(){var A=Java.type('io.github.edwinmindcraft.origins.api.OriginsAPI').getActiveLayers(),C=Java.type('io.github.edwinmindcraft.origins.api.capabilities.IOriginContainer').get(mc.player).resolve(),n=0;if(!C.isPresent())return 'layers here '+A.size().toFixed(0)+', the player has no place for origins';for(var i=0;i<A.size();i++)if(!C.get().hasOrigin(A.get(i)))n++;return 'layers here '+A.size().toFixed(0)+', still to choose '+n.toFixed(0)+', asked for '+Java.type('io.github.edwinmindcraft.origins.client.OriginsClient').AWAITING_DISPLAY.get();})()
 shot origins-choose
 # A power that works through the stacks an entity holds: once a second each stack asks its holder for an experience level. The holder is written into the stack
 # by the handler that goes through all slots each tick; while it threw, the stack knew nobody and nothing happened.
@@ -25,8 +28,9 @@ serverexpect ^still 0$ :: (function(){var p=server.getPlayerList().getPlayers().
 wait 100
 serverexpect within 20 ^levels [1-9]\d*$ :: 'levels '+server.getPlayerList().getPlayers().get(0).experienceLevel.toFixed(0)
 shot origins-levels
-# nothing of the kind while the player was in
-logabsent SoftLinkException|Internal Exception|Network Protocol Error
+# nothing of the kind while the player was in. Leaving a world of one's own closes its line under the server's last messages; any other failure counts
+logabsent SoftLinkException|Network Protocol Error
+expect ^failures of the line besides leaving 0$ :: (function(){var n=0;String(java.nio.file.Files.readString(java.nio.file.Paths.get('logs','latest.log'))).split('\n').forEach(function(l){if(l.indexOf('Internal Exception')>=0&&l.indexOf('lost connection: Internal Exception: java.nio.channels.ClosedChannelException')<0)n++;});return 'failures of the line besides leaving '+n.toFixed(0);})()
 # and once more
 connect
 wait 100
