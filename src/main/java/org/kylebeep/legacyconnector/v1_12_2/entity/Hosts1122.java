@@ -580,14 +580,11 @@ public final class Hosts1122 {
 
     private static final Set<String> LOGGED_TICK_FAILURES = ConcurrentHashMap.newKeySet();
 
-    /** Consecutive failing server ticks after which an entity is removed (it would otherwise be stuck broken). */
-    static final int MAX_FAILED_TICKS = 200;
-
     /**
-     * A legacy entity threw while ticking. Logged once per class, side and exception type; never removes anything on the client, and
-     * on the server only removes an entity that keeps failing.
+     * A legacy entity threw while ticking. Logged once per class, side and exception type; on the server one that keeps failing
+     * stands still, on a client it is tried on.
      *
-     * @return true when the entity should be removed
+     * @return true when the entity ticks no more in this session ({@link org.kylebeep.legacyconnector.core.StoppedTicks})
      */
     static boolean tickFailed(net.minecraft.world.entity.Entity host, Class<?> cls, Throwable t, int consecutive) {
         boolean client = host.level().isClientSide();
@@ -595,11 +592,7 @@ public final class Hosts1122 {
         if (LOGGED_TICK_FAILURES.add(cls.getName() + (client ? "@client:" : "@server:") + t.getClass().getName())) {
             LOG.error("1.12.2 entity {} failed while ticking on the {} (logged once)", cls.getName(), client ? "client" : "server", t);
         }
-        if (!client && consecutive >= MAX_FAILED_TICKS) {
-            LOG.warn("Removing {} at {}: it failed {} ticks in a row", cls.getName(), host.blockPosition().toShortString(), consecutive);
-            return true;
-        }
-        return false;
+        return !client && org.kylebeep.legacyconnector.core.StoppedTicks.failed(host, cls, t, consecutive);
     }
 
     // ------------------------------------------------------------------ spawn placements

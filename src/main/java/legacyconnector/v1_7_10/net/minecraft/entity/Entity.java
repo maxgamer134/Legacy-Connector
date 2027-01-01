@@ -598,18 +598,10 @@ public abstract class Entity implements ICommandSender, org.kylebeep.legacyconne
     }
 
     public final void mcc$writeEntityToNBT(NBTTagCompound tag) {
+        String name = org.kylebeep.legacyconnector.core.SavedName.saved(tag.mcc$modern());
         mcc$callWrite(tag);
-        // A mod that writes the plain name itself (1.7.10 format) would make the modern loader fail to parse it: write the JSON text
-        // component, or nothing for an empty name.
-        net.minecraft.nbt.CompoundTag modern = tag.mcc$modern();
-        if (modern.contains("CustomName", 8)) {
-            String s = modern.getString("CustomName");
-            if (s.isEmpty()) modern.remove("CustomName");
-            else if (s.charAt(0) != '"' && s.charAt(0) != '{' && s.charAt(0) != '[') {
-                modern.putString("CustomName", net.minecraft.network.chat.Component.Serializer.toJson(
-                        net.minecraft.network.chat.Component.literal(s), mcc$entity != null ? mcc$entity.registryAccess() : net.minecraft.core.RegistryAccess.EMPTY));
-            }
-        }
+        // A mod that writes the plain name itself (1.7.10 format) would make the modern loader fail to parse it
+        org.kylebeep.legacyconnector.core.SavedName.written(tag.mcc$modern(), name, mcc$entity != null ? mcc$entity.registryAccess() : net.minecraft.core.RegistryAccess.EMPTY);
     }
 
     /**

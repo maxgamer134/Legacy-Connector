@@ -37,12 +37,7 @@ public abstract class LegacyBiomeSource1152 extends BiomeSource {
 
     private boolean writes(String name, Class<?>... parameters) {
         for (Class<?> c = getClass(); c != null && c != LegacyBiomeSource1152.class; c = c.getSuperclass()) {
-            try {
-                c.getDeclaredMethod(name, parameters);
-                return true;
-            } catch (NoSuchMethodException e) {
-                // the next class up
-            }
+            if (org.kylebeep.legacyconnector.util.OwnMethods.declares(c, name, parameters)) return true;
         }
         return false;
     }

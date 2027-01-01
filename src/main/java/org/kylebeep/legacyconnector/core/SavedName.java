@@ -62,6 +62,27 @@ public final class SavedName {
         return text != null && text.getString().equals(plain) ? text : Component.literal(plain);
     }
 
+    /**
+     * After a mod's writer had the tag the game saves: bare text it put there becomes a text component, without which the game would not read the name.
+     * The game's own, with its colour, stays where the mod left it alone or wrote the same text.
+     *
+     * @param before the name the game had written, null for none
+     */
+    public static void written(CompoundTag saved, String before, HolderLookup.Provider registries) {
+        if (!saved.contains(KEY, Tag.TAG_STRING)) return;
+        String now = saved.getString(KEY);
+        if (now.equals(before)) return;
+        Component text = before == null ? null : text(before, registries);
+        if (now.isEmpty()) saved.remove(KEY);
+        else if (text != null && text.getString().equals(now)) saved.putString(KEY, before);
+        else saved.putString(KEY, Component.Serializer.toJson(Component.literal(now), registries));
+    }
+
+    /** The name in the tag the game saves, for {@link #written}; null for none. */
+    public static String saved(CompoundTag tag) {
+        return tag.contains(KEY, Tag.TAG_STRING) ? tag.getString(KEY) : null;
+    }
+
     private static Component text(String json, HolderLookup.Provider registries) {
         try {
             return Component.Serializer.fromJson(json, registries);

@@ -29,7 +29,8 @@ public final class CapsSave1201 {
         active = true;
         org.kylebeep.legacyconnector.core.OldForgeStacks.enable();
         gameBus.addListener(net.neoforged.bus.api.EventPriority.HIGHEST, CapsSave1201::onLevelLoad);
-        gameBus.addListener(CapsSave1201::onChunkLoad);
+        // before every mod's listener: Forge read them while it read the chunk
+        gameBus.addListener(net.neoforged.bus.api.EventPriority.HIGHEST, CapsSave1201::onChunkLoad);
         gameBus.addListener(CapsSave1201::onChunkSave);
     }
 
@@ -56,16 +57,16 @@ public final class CapsSave1201 {
     }
 
     /** What a provider could not read is written again at the next save. */
-    private static void restore(Object object, CompoundTag caps) {
+    static void restore(Object object, CompoundTag caps) {
         try {
             Caps1201.attach(object);
             CapabilityDispatcher saved = Caps1201.saved(object);
+            java.util.function.Predicate<String> installed = Caps1201.incomplete(object) ? id -> false : org.kylebeep.legacyconnector.core.AbsentModData::installed;
             if (object instanceof net.minecraft.world.entity.Entity entity) {
                 // a missing mod's part is put aside: the next save writes only what has a provider
-                caps = org.kylebeep.legacyconnector.core.AbsentModData.caps(entity.getPersistentData(), caps, saved == null ? java.util.Set.of() : saved.mcc$names(),
-                        org.kylebeep.legacyconnector.core.AbsentModData::installed);
+                caps = org.kylebeep.legacyconnector.core.AbsentModData.caps(entity.getPersistentData(), caps, saved == null ? java.util.Set.of() : saved.mcc$names(), installed);
             } else if (saved == null) {
-                Caps1201.absent(object, org.kylebeep.legacyconnector.core.AbsentModData.unattached(caps, java.util.Set.of()));
+                Caps1201.absent(object, org.kylebeep.legacyconnector.core.AbsentModData.unattached(caps, java.util.Set.of(), installed));
             }
             Throwable failed = saved == null ? null : saved.mcc$load(caps);
             if (failed != null) warn("load", object, failed);
