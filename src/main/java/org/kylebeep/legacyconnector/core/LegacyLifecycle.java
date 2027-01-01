@@ -323,6 +323,7 @@ public final class LegacyLifecycle {
         } catch (RuntimeException | LinkageError e) {
             LOG.warn("The plain names of a mod's older version are not known", e);
         }
+        LoadSteps.step("1.7.10", "the deepslate names of earlier builds", org.kylebeep.legacyconnector.v1_7_10.bridge.BlockBridge::formerTwins);
         try {
             TwinNames.aliasFormer();
         } catch (RuntimeException | LinkageError e) {
