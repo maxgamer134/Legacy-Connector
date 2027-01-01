@@ -663,6 +663,17 @@ java/util/Optional	toString	()Ljava/lang/String;@virtual	ObjectNames1201	objectN
 java/util/TreeMap	toString	()Ljava/lang/String;@virtual	ObjectNames1201	objectName	(Ljava/lang/Object;)Ljava/lang/String;
 java/util/TreeSet	toString	()Ljava/lang/String;@virtual	ObjectNames1201	objectName	(Ljava/lang/Object;)Ljava/lang/String;
 net/minecraft/core/NonNullList	toString	()Ljava/lang/String;@virtual	ObjectNames1201	objectName	(Ljava/lang/Object;)Ljava/lang/String;
+# ... and fastutil's, which the game hands out (loot as an ObjectArrayList)
+it/unimi/dsi/fastutil/objects/ObjectArrayList	toString	()Ljava/lang/String;@virtual	ObjectNames1201	objectName	(Ljava/lang/Object;)Ljava/lang/String;
+it/unimi/dsi/fastutil/objects/AbstractObjectList	toString	()Ljava/lang/String;@virtual	ObjectNames1201	objectName	(Ljava/lang/Object;)Ljava/lang/String;
+it/unimi/dsi/fastutil/objects/AbstractObjectCollection	toString	()Ljava/lang/String;@virtual	ObjectNames1201	objectName	(Ljava/lang/Object;)Ljava/lang/String;
+it/unimi/dsi/fastutil/objects/ReferenceArrayList	toString	()Ljava/lang/String;@virtual	ObjectNames1201	objectName	(Ljava/lang/Object;)Ljava/lang/String;
+it/unimi/dsi/fastutil/objects/ObjectOpenHashSet	toString	()Ljava/lang/String;@virtual	ObjectNames1201	objectName	(Ljava/lang/Object;)Ljava/lang/String;
+it/unimi/dsi/fastutil/objects/ObjectLinkedOpenHashSet	toString	()Ljava/lang/String;@virtual	ObjectNames1201	objectName	(Ljava/lang/Object;)Ljava/lang/String;
+it/unimi/dsi/fastutil/objects/Object2ObjectOpenHashMap	toString	()Ljava/lang/String;@virtual	ObjectNames1201	objectName	(Ljava/lang/Object;)Ljava/lang/String;
+it/unimi/dsi/fastutil/objects/Object2ObjectLinkedOpenHashMap	toString	()Ljava/lang/String;@virtual	ObjectNames1201	objectName	(Ljava/lang/Object;)Ljava/lang/String;
+it/unimi/dsi/fastutil/objects/Object2IntOpenHashMap	toString	()Ljava/lang/String;@virtual	ObjectNames1201	objectName	(Ljava/lang/Object;)Ljava/lang/String;
+it/unimi/dsi/fastutil/objects/Reference2IntOpenHashMap	toString	()Ljava/lang/String;@virtual	ObjectNames1201	objectName	(Ljava/lang/Object;)Ljava/lang/String;
 java/lang/String	valueOf	(Ljava/lang/Object;)Ljava/lang/String;	ObjectNames1201	stringOf	-
 # the same text through Java 8's string concatenation (jars up to 1.16.5) and through the other ways of making text of an object
 java/lang/StringBuilder	append	(Ljava/lang/Object;)Ljava/lang/StringBuilder;@virtual	ObjectNames1201	append	-

@@ -54,18 +54,27 @@ public final class ObjectNames1201 {
     /** A container inside a container is looked into this deep; one that holds itself ends here. */
     private static final int DEPTH = 8;
 
-    /** Whether the text of a class is the one java.util's containers build from their elements' texts ({@code [a, b]}, {@code {k=v}}, {@code Optional[a]}). */
+    /**
+     * Whether the text of a class is one a container builds from its elements' texts: java.util's ({@code [a, b]}, {@code {k=v}}, {@code Optional[a]}) or
+     * fastutil's object containers (the game hands loot out as an {@code ObjectArrayList}: {@code [a, b]}; sets {@code {a, b}}, maps {@code {k=>v}}).
+     */
     private static final ClassValue<Boolean> JAVA_TEXT = new ClassValue<>() {
         @Override
         protected Boolean computeValue(Class<?> type) {
             if (!java.util.Collection.class.isAssignableFrom(type) && !java.util.Map.class.isAssignableFrom(type) && type != java.util.Optional.class) return false;
             try {
-                return type.getMethod("toString").getDeclaringClass().getName().startsWith("java.util.");
+                String text = type.getMethod("toString").getDeclaringClass().getName();
+                return text.startsWith("java.util.") || fastutil(text);
             } catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
                 return false; // a class that cannot be looked through keeps its own text
             }
         }
     };
+
+    /** The fastutil classes whose {@code toString} asks each element, key and value for its text. */
+    private static boolean fastutil(String declaring) {
+        return declaring.startsWith("it.unimi.dsi.fastutil.objects.Abstract");
+    }
 
     /** Whether a java.util container holds an item or a stack: its own {@code toString} asks each of them inside java.util, where no call is redirected. */
     private static boolean holdsItem(Object object, int depth) {
@@ -83,17 +92,32 @@ public final class ObjectNames1201 {
         return isItem(element) || isStack(element) || holdsItem(element, depth + 1);
     }
 
-    /** What java.util writes for the container, with each element's {@link #stringOf} text. */
+    /** What the container's own {@code toString} writes, with each element's {@link #stringOf} text. */
     private static String contents(Object object) {
         if (object instanceof java.util.Optional<?> o) return "Optional[" + inside(o.get(), object, "") + "]";
+        String declaring = textClass(object.getClass());
+        boolean fastutil = fastutil(declaring);
         if (object instanceof java.util.Map<?, ?> map) {
             java.util.StringJoiner text = new java.util.StringJoiner(", ", "{", "}");
-            for (java.util.Map.Entry<?, ?> e : map.entrySet()) text.add(inside(e.getKey(), object, "(this Map)") + "=" + inside(e.getValue(), object, "(this Map)"));
+            String itself = fastutil ? "(this map)" : "(this Map)";
+            for (java.util.Map.Entry<?, ?> e : map.entrySet()) {
+                text.add(inside(e.getKey(), object, itself) + (fastutil ? "=>" : "=") + inside(e.getValue(), object, itself));
+            }
             return text.toString();
         }
-        java.util.StringJoiner text = new java.util.StringJoiner(", ", "[", "]");
-        for (Object element : (java.util.Collection<?>) object) text.add(inside(element, object, "(this Collection)"));
+        boolean braces = fastutil && declaring.endsWith("Collection");
+        java.util.StringJoiner text = new java.util.StringJoiner(", ", braces ? "{" : "[", braces ? "}" : "]");
+        String itself = !fastutil ? "(this Collection)" : braces ? "(this collection)" : "(this list)";
+        for (Object element : (java.util.Collection<?>) object) text.add(inside(element, object, itself));
         return text.toString();
+    }
+
+    private static String textClass(Class<?> type) {
+        try {
+            return type.getMethod("toString").getDeclaringClass().getName();
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e); // every class has a toString
+        }
     }
 
     private static String inside(Object element, Object container, String itself) {

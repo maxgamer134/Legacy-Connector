@@ -55,6 +55,22 @@ class StackText1201Test {
         assertEquals("[2 iron_ingot] {}", (String) site.getTarget().invokeExact((List) List.of(two), (Map) Map.of()));
     }
 
+    /** The game hands rolled loot out as fastutil's list, which asks each stack itself, as java.util's do. */
+    @Test
+    void fastutilContainersOfStacksReadAsIn1201() {
+        ItemStack two = new ItemStack(Items.IRON_INGOT, 2);
+        var list = new it.unimi.dsi.fastutil.objects.ObjectArrayList<ItemStack>();
+        list.add(two);
+        assertEquals("[2 iron_ingot]", ObjectNames1201.objectName(list));
+        assertEquals("[2 iron_ingot]", ObjectNames1201.stringOf((Object) list));
+        var set = new it.unimi.dsi.fastutil.objects.ObjectOpenHashSet<>(List.of(Items.DIAMOND));
+        assertEquals("{diamond}", ObjectNames1201.objectName(set));
+        var map = new it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap<net.minecraft.world.item.Item>();
+        map.put(Items.DIAMOND, 3);
+        assertEquals("{diamond=>3}", ObjectNames1201.objectName(map));
+        assertEquals("[a]", ObjectNames1201.objectName(new it.unimi.dsi.fastutil.objects.ObjectArrayList<>(new String[] {"a"})));
+    }
+
     @Test
     void otherContainersKeepTheirOwnText() {
         List<Object> self = new java.util.ArrayList<>();

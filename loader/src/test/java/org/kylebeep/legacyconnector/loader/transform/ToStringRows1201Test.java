@@ -69,7 +69,8 @@ class ToStringRows1201Test implements Opcodes {
     /** java.util builds a container's text from its elements' own {@code toString}, where no call is redirected. */
     @Test
     void theTextOfAContainerGoesToTheItemAwareHelper() {
-        for (String owner : new String[] {"java/util/ArrayList", "java/util/LinkedHashMap", "java/util/Optional", "net/minecraft/core/NonNullList"}) {
+        for (String owner : new String[] {"java/util/ArrayList", "java/util/LinkedHashMap", "java/util/Optional", "net/minecraft/core/NonNullList",
+                "it/unimi/dsi/fastutil/objects/ObjectArrayList"}) {
             assertEquals(NAMES + ".objectName(Ljava/lang/Object;)Ljava/lang/String;",
                     target(migrate("java/lang/Object", owner, "toString", "()Ljava/lang/String;", INVOKEVIRTUAL)), owner);
         }
