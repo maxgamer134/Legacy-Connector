@@ -133,8 +133,7 @@ public final class LegacyProgramShader extends ShaderInstance {
     private int real(String name) {
         Integer l = realLocations.get(name);
         if (l == null) {
-            l = GL20.glGetUniformLocation(getId(), name);
-            if (l < 0) l = GL20.glGetUniformLocation(getId(), GlslTranslator.RENAMED + name); // a name GLSL 1.50 took
+            l = GlslTranslator.location(name, n -> GL20.glGetUniformLocation(getId(), n));
             realLocations.put(name, l);
         }
         return l;

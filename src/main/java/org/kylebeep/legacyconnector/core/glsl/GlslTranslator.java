@@ -6,6 +6,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.ToIntFunction;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -242,6 +243,22 @@ public final class GlslTranslator {
     /** Names 1.10/1.20 code could use for its variables that 1.50 made keywords, reserved words or (texture, inverse) built-in functions. */
     private static final Pattern TAKEN_NAME = Pattern.compile("\\b(?!return\\b|else\\b)[A-Za-z_]\\w*\\s+(texture|inverse|smooth|flat|noperspective|layout|common|"
             + "partition|active|filter|sample|precise|patch|subroutine)\\s*[;=,)\\[]");
+    /** Those no member of a structure may have either: the keywords and reserved words. */
+    private static final Pattern TAKEN_MEMBER = Pattern.compile("\\.(smooth|flat|noperspective|layout|common|partition|active|filter|sample|precise|patch|subroutine)\\b");
+
+    /**
+     * The location of a uniform under the name the mod gave it, or -1; {@code driver} looks a name of the translated source up. A variable and a
+     * member have a name of their own there when GLSL 1.50 took the mod's ({@link #RENAMED}): {@code "sample"}, {@code "light[0].sample"}.
+     */
+    public static int location(String name, ToIntFunction<String> driver) {
+        int l = driver.applyAsInt(name);
+        if (l < 0) l = driver.applyAsInt(RENAMED + name);
+        if (l >= 0) return l;
+        String members = TAKEN_MEMBER.matcher(name).replaceAll("." + RENAMED + "$1");
+        if (members.equals(name)) return l;
+        l = driver.applyAsInt(members);
+        return l >= 0 ? l : driver.applyAsInt(RENAMED + members);
+    }
     private static final Pattern TEXCOORD_REDECLARED = Pattern.compile("\\bvarying\\s+vec4\\s+gl_TexCoord\\s*\\[\\s*\\w*\\s*\\]\\s*;");
     /** The compatibility profile let a stage declare {@code gl_FragColor} itself; the translation declares its output. */
     private static final Pattern FRAGCOLOR_REDECLARED = Pattern.compile("\\bout\\s+(?:(?:highp|mediump|lowp)\\s+)?vec4\\s+gl_FragColor\\s*;");
@@ -253,16 +270,27 @@ public final class GlslTranslator {
      * translated), since what it declares is allowed by that version: 1.50 has no {@code layout(location = n)} on a varying or a uniform, and a
      * compiler that keeps to the rules refuses it. The extensions the source switched on stay on, {@code enable} also for {@code require}: in the
      * game's context some are missing whose functions are part of the version, and a missing one is no error before something of it is used.
-     * {@code layout(location = n)} on attributes and outputs came with GLSL 3.30: before, the extension allows it.
+     * {@code layout(location = n)} on attributes and outputs came with GLSL 3.30: before, the extension allows it. A version the driver does not
+     * offer (4.20 and later where OpenGL ends at 4.1) is refused whatever the source uses of it: such a stage is tried as the latest there is.
      */
     private static String withHead(String code, Info in) {
         if (!code.startsWith(VERSION_LINE)) return code;
-        int version = in == null || in.es ? 150 : Math.max(150, in.version);
+        int version = in == null || in.es ? 150 : Math.max(150, Math.min(in.version, offered));
         StringBuilder head = new StringBuilder("#version ").append(version).append('\n');
         if (version < 330 && LOCATION.matcher(code).find() && (in == null || !in.extensions.contains(LOCATION_EXTENSION))) head.append(extension(LOCATION_EXTENSION));
         if (in != null) for (String e : in.extensions) head.append(extension(e));
         return head + code.substring(VERSION_LINE.length());
     }
+
+    private static volatile int offered = Integer.MAX_VALUE;
+
+    /** What the driver calls its GLSL version ({@code "4.10"}, {@code "4.60.5 ..."}); a text that says none changes nothing. */
+    public static void offered(String shadingLanguageVersion) {
+        Matcher m = shadingLanguageVersion == null ? null : OFFERED.matcher(shadingLanguageVersion);
+        offered = m != null && m.find() ? Integer.parseInt(m.group(1)) * 100 + Integer.parseInt(m.group(2)) : Integer.MAX_VALUE;
+    }
+
+    private static final Pattern OFFERED = Pattern.compile("(\\d)\\.(\\d\\d)");
 
     private static String extension(String name) {
         return "#extension " + name + " : enable\n";
@@ -300,7 +328,8 @@ public final class GlslTranslator {
      * with names the translation needs for something else, renamed wherever the source itself declares them. Before GLSL 1.30 those are all names
      * 1.50 took ({@code uniform sampler2D texture;}). Later sources could not use the keywords, but a variable may hide a function
      * there: {@code texture} beside {@code texture2D}, which becomes {@code texture}; a call of that name is the function. {@code own}: names the
-     * translation gives its attributes that the program has for other things.
+     * translation gives its attributes that the program has for other things. A member of a structure hides nothing and keeps its name, unless the
+     * name is a keyword now: the mod asks for {@code light.Position}.
      */
     private static String prepare(String source, Set<String> own) {
         String s = TEXCOORD_REDECLARED.matcher(source).replaceAll("");
@@ -308,6 +337,8 @@ public final class GlslTranslator {
         Matcher v = SOURCE_VERSION.matcher(s);
         boolean functions = v.find() && Integer.parseInt(v.group(1)) >= 130;
         Set<String> names = new LinkedHashSet<>(own);
+        List<Tok> toks = lex(s);
+        java.util.BitSet members = members(toks);
         String code = withoutComments(s);
         Matcher m = TAKEN_NAME.matcher(code);
         while (m.find()) {
@@ -316,18 +347,51 @@ public final class GlslTranslator {
         }
         if (names.isEmpty()) return s;
         StringBuilder out = new StringBuilder();
-        List<Tok> toks = lex(s);
         for (int i = 0; i < toks.size(); i++) {
             Tok t = toks.get(i);
             String text = t.text;
-            if (t.type == T.IDENT && names.contains(text)) {
+            if (t.type == T.IDENT && names.contains(text) && (!members.get(i) || keyword(text))) {
                 int next = nextSig(toks, i);
                 if (!functions || next >= toks.size() || !toks.get(next).text.equals("(")) out.append(RENAMED);
             }
-            if (t.type == T.PP) for (String n : names) text = text.replaceAll("\\b" + n + "\\b" + (functions ? "(?!\\s*\\()" : ""), RENAMED + n);
+            if (t.type == T.PP) for (String n : names) text = text.replaceAll((keyword(n) ? "" : "(?<!\\.\\s{0,9})") + "\\b" + n + "\\b" + (functions ? "(?!\\s*\\()" : ""), RENAMED + n);
             out.append(text);
         }
         return out.toString();
+    }
+
+    private static boolean keyword(String name) {
+        return TAKEN_MEMBER.matcher("." + name).matches();
+    }
+
+    /**
+     * The tokens that name a member: after a dot, and declared in a structure or in a block with a name of its own ({@code uniform Lights { vec3
+     * Position; } lights;}). Without one the members of a block are variables.
+     */
+    private static java.util.BitSet members(List<Tok> toks) {
+        java.util.BitSet out = new java.util.BitSet();
+        for (int i = 0; i < toks.size(); i++) {
+            Tok t = toks.get(i);
+            if (t.type == T.IDENT) {
+                int before = prevSig(toks, i);
+                if (before >= 0 && toks.get(before).text.equals(".")) out.set(i);
+            }
+            if (!t.text.equals("{")) continue;
+            int name = prevSig(toks, i), word = name < 0 ? -1 : prevSig(toks, name);
+            boolean struct = name >= 0 && toks.get(name).text.equals("struct") || word >= 0 && toks.get(word).text.equals("struct");
+            boolean block = word >= 0 && Set.of("uniform", "in", "out", "buffer").contains(toks.get(word).text);
+            if (!struct && !block) continue;
+            int end = i + 1;
+            while (end < toks.size() && !toks.get(end).text.equals("}")) end++;
+            int after = nextSig(toks, end);
+            if (!struct && (after >= toks.size() || toks.get(after).type != T.IDENT)) continue;
+            // the name before ; , or [ is the member's, the one before that its type
+            for (int k = i + 1; k < end; k++) {
+                int next = nextSig(toks, k);
+                if (toks.get(k).type == T.IDENT && next <= end && next < toks.size() && Set.of(";", ",", "[").contains(toks.get(next).text)) out.set(k);
+            }
+        }
+        return out;
     }
 
     /** The names the translation gives the game's vertex attributes. */

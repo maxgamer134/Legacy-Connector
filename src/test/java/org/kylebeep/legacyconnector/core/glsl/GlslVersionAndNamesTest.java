@@ -115,4 +115,66 @@ class GlslVersionAndNamesTest {
         String alone = GlslTranslator.stage(GlslTranslator.Stage.VERTEX, "#version 120\nvarying vec4 Color;\nvoid main() { Color = vec4(1.0); gl_Position = ftransform(); }\n");
         assertTrue(alone.contains("out vec4 Color;") && !alone.contains("lc_r_"), alone);
     }
+
+    /** What a driver answers that knows the uniforms with these names only. */
+    private static int asked(String name, String... there) {
+        return GlslTranslator.location(name, n -> java.util.List.of(there).indexOf(n));
+    }
+
+    @Test
+    void aMemberOfAStructureKeepsItsName() {
+        var l = GlslTranslator.link("struct Light { vec3 Position; vec3 Color, Normal[2]; };\nuniform Light light;\nuniform vec4 Position;\n#define AT light . Position\n"
+                + "void main() { gl_Position = ftransform() + Position + vec4(light.Position + AT + light.Normal[1], 0.0); gl_FrontColor = vec4(light.Color, 1.0); }\n", null);
+        assertTrue(l.vertex().contains("struct Light { vec3 Position; vec3 Color, Normal[2]; };"), l.vertex());
+        assertTrue(l.vertex().contains("uniform vec4 lc_r_Position;") && l.vertex().contains("+ lc_r_Position + vec4(light.Position + AT + light.Normal[1], 0.0)"), l.vertex());
+        assertTrue(l.vertex().contains("#define AT light . Position"), l.vertex());
+        assertEquals(0, asked("light.Position", "light.Position", "lc_r_Position"));
+        assertEquals(1, asked("Position", "light.Position", "lc_r_Position"));
+    }
+
+    @Test
+    void aSamplerInAStructureKeepsItsName() {
+        for (String version : new String[] {"", "#version 130\n"}) {
+            String f = GlslTranslator.link(null, version + "struct Material { sampler2D texture; float inverse; };\nuniform Material material;\n"
+                    + "void main() { gl_FragColor = texture2D(material.texture, vec2(0.0)) * material.inverse; }\n").fragment();
+            assertTrue(f.contains("struct Material { sampler2D texture; float inverse; };") && f.contains("texture(material.texture, vec2(0.0)) * material.inverse"), f);
+        }
+    }
+
+    /** A keyword of 1.50 is none for a member either: it is renamed, and found by the mod's name. */
+    @Test
+    void aMemberNamedLikeAKeywordIsFoundByItsOldName() {
+        String f = GlslTranslator.link(null, "struct Noise { float sample; };\nuniform Noise noise[2];\nvoid main() { gl_FragColor = vec4(noise[1].sample); }\n").fragment();
+        assertTrue(f.contains("float lc_r_sample;") && f.contains("noise[1].lc_r_sample"), f);
+        assertEquals(0, asked("noise[1].sample", "noise[1].lc_r_sample"));
+        assertEquals(0, asked("texture.sample", "lc_r_texture.lc_r_sample"));
+        assertEquals(-1, asked("noise[1].other", "noise[1].lc_r_sample"));
+    }
+
+    @Test
+    void theMembersOfABlockAreVariablesUnlessItHasAName() {
+        String main = "void main() { gl_Position = ftransform() + ";
+        String open = GlslTranslator.link("#version 140\nuniform Block { vec4 Position; };\nuniform vec4 a;\nin vec4 b;\n" + main + "Position; }\n", null).vertex();
+        assertTrue(open.contains("{ vec4 lc_r_Position; };") && open.contains("+ lc_r_Position;"), open);
+        String named = GlslTranslator.link("#version 140\nuniform Block { vec4 Position; } block;\n" + main + "block.Position; }\n", null).vertex();
+        assertTrue(named.contains("{ vec4 Position; } block;") && named.contains("+ block.Position;"), named);
+    }
+
+    /** OpenGL ends at 4.1 on one system: a stage that names 4.60 is tried as 4.10 there, and was tried as 1.50 before. */
+    @Test
+    void aVersionTheDriverHasNotBecomesItsLatest() {
+        String source = "#version 460\nvoid main() { gl_Position = vec4(0.0); }\n";
+        try {
+            GlslTranslator.offered("4.10");
+            assertTrue(GlslTranslator.link(source, null).vertex().startsWith("#version 410\n"));
+            assertTrue(GlslTranslator.link(source.replace("460", "330"), null).vertex().startsWith("#version 330\n"));
+            GlslTranslator.offered("4.60.0 some driver 26.8.1");
+            assertTrue(GlslTranslator.link(source, null).vertex().startsWith("#version 460\n"));
+            GlslTranslator.offered("1.40");
+            assertTrue(GlslTranslator.link(source, null).vertex().startsWith("#version 150\n"));
+        } finally {
+            GlslTranslator.offered(null);
+        }
+        assertTrue(GlslTranslator.link(source, null).vertex().startsWith("#version 460\n"));
+    }
 }
