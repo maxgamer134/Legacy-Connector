@@ -3,6 +3,7 @@ package org.kylebeep.legacyconnector.core.worldgen;
 import net.minecraft.server.level.GenerationChunkHolder;
 import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.world.level.chunk.ChunkAccess;
+import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
 
 /**
@@ -249,13 +250,28 @@ public final class RegionChunks {
         return finished(region, cx, cz) || orderedBefore(region, cx, cz);
     }
 
+    /**
+     * Whether no generation step runs on the region any more: its centre is all done (the last step alone makes a chunk of the level), or the region does
+     * not hand it out (the chunk was let go), while a step always has its centre. Before that a region may still be at work on another thread. A region over copies ({@link #preview}) is never called over
+     * here: the level can have the same chunk finished while the copy is made.
+     */
+    public static boolean over(WorldGenRegion region) {
+        if (!(region instanceof LateRegion) && preview(region)) return false;
+        var center = region.getCenter();
+        return full(region, center.x, center.z) instanceof LevelChunk || !readable(region, center.x, center.z);
+    }
+
     /** A chunk that is all done, not one another thread is at work on: the player came from there. */
     private static boolean finished(WorldGenRegion region, int cx, int cz) {
+        return full(region, cx, cz) != null;
+    }
+
+    private static ChunkAccess full(WorldGenRegion region, int cx, int cz) {
         try {
             GenerationChunkHolder holder = region.cache.get(cx, cz);
-            return holder != null && holder.getChunkIfPresentUnchecked(ChunkStatus.FULL) != null;
+            return holder == null ? null : holder.getChunkIfPresentUnchecked(ChunkStatus.FULL);
         } catch (RuntimeException e) {
-            return false;
+            return null;
         }
     }
 

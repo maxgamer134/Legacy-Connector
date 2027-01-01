@@ -273,12 +273,14 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
 
     /**
      * A mod kept the world its generator was handed and works on it from a tick: on the server thread a region that is not the one this thread
-     * generates with is over, and the live level answers (as in the 1.7.10 shim). Generation threads pay one thread check.
+     * generates with is over, and the live level answers (as in the 1.7.10 shim). On a thread of the mod's own the region's centre tells
+     * ({@code RegionRef.overElsewhere}). Generation threads pay two thread checks.
      */
-    private static boolean mcc$regionOver(net.minecraft.server.level.WorldGenRegion region) {
+    private boolean mcc$regionOver(net.minecraft.server.level.WorldGenRegion region) {
         ServerLevel full = region.getLevel();
-        return full != null && full.getServer() != null && full.getServer().isSameThread() && REGION.get() != region
-                && org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122.mcc$currentRegion() != region;
+        if (full == null || full.getServer() == null) return false;
+        if (!full.getServer().isSameThread() && !mcc$accessRef.overElsewhere(region)) return false;
+        return REGION.get() != region && org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122.mcc$currentRegion() != region;
     }
 
     /** Whether this thread is outside a mod dimension's chunk generation (where a synchronous chunk load must not happen). */

@@ -4,6 +4,8 @@ import java.lang.ref.WeakReference;
 import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
+import org.kylebeep.legacyconnector.core.LegacyModLocks;
+import org.kylebeep.legacyconnector.core.ServerWork;
 import org.kylebeep.legacyconnector.core.StoppedServerViews;
 
 /**
@@ -15,6 +17,8 @@ import org.kylebeep.legacyconnector.core.StoppedServerViews;
 public final class RegionRef {
     private LevelAccessor strong;
     private final WeakReference<WorldGenRegion> region;
+    /** The thread that made the view of a region, which is the one that generates with it. */
+    private final long maker;
     /** The region's full level, let go with all others of its server ({@link StoppedServerViews}). */
     private volatile StoppedServerViews.Hold hold;
     /** The view this belongs to while its region was never seen to be over. */
@@ -30,11 +34,13 @@ public final class RegionRef {
     public RegionRef(LevelAccessor access, StoppedServerViews.View view) {
         if (access instanceof WorldGenRegion r) {
             strong = null;
+            maker = Thread.currentThread().threadId();
             region = new WeakReference<>(r);
             hold = StoppedServerViews.hold(r.getLevel());
             this.view = view;
         } else {
             strong = access;
+            maker = 0;
             region = null;
         }
     }
@@ -68,6 +74,18 @@ public final class RegionRef {
     private LevelAccessor held() {
         StoppedServerViews.Hold h = hold;
         return h == null ? null : h.level();
+    }
+
+    /**
+     * Whether another thread than the one that generated with the region uses it now that it is over ({@link RegionChunks#over}): a mod's own thread that
+     * works on the chunks its generator was handed (Mystcraft's profiler, #308). Costs the generating thread one comparison.
+     *
+     * <p>A thread that generates itself is none of those: a generator can keep the world of an earlier chunk and run on another worker with it. The full
+     * level would make it wait for the chunk it is making. A step of the game's generation is known by {@link ServerWork}, also when it had to run without
+     * its mod's lock; what runs beside a step (the biomes) by the lock.</p>
+     */
+    public boolean overElsewhere(WorldGenRegion own) {
+        return maker != Thread.currentThread().threadId() && !ServerWork.serverSide() && RegionChunks.over(own) && !LegacyModLocks.holdsAny();
     }
 
     /** The view is used although its region is over. */
