@@ -30,7 +30,7 @@ class OwnWorldEntities1122Test {
 
     private static World building() {
         var world = new OwnWorld1122.Building();
-        for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++) world.getChunk(x, z);
+        for (int x = -2; x <= 3; x++) for (int z = -2; z <= 2; z++) world.getChunk(x, z);
         return world;
     }
 

@@ -415,10 +415,10 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
      */
     public final void mcc$hostIn(World world) {
         if (mcc$entity != null || mcc$isView() || this instanceof EntityLivingBase) return;
+        var id = mcc$get$entityUniqueID(this); // before the host is there: from then on its own number is the answer
         var host = org.kylebeep.legacyconnector.v1_12_2.entity.Hosts1122.adopt(this, world);
         if (host == null) return;
         var modern = host.mcc$self();
-        var id = mcc$get$entityUniqueID(this);
         int age = mcc$local_ticksExisted;
         boolean ground = mcc$local_onGround;
         float fallen = mcc$local_fallDistance, width = mcc$local_width, height = mcc$local_height;
