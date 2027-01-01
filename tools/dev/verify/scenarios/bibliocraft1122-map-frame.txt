@@ -41,4 +41,5 @@ expect ^held twilightforest:magic_map$ :: 'held '+Java.type('net.minecraft.core.
 cmd /tp @s 0.5 100 -1.5 180 55
 wait 100
 shot twilight1122-magic-map-held
-expect ^black 0 of \d+$ :: (function(){var i=Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget()),b=0,n=0,o={};for(var x=0.3;x<0.7;x+=0.02)for(var y=0.35;y<0.95;y+=0.03){var c=i.getPixelRGBA((i.getWidth()*x)|0,(i.getHeight()*y)|0),R=c&255,G=(c>>8)&255,B=(c>>16)&255;n++;if(R+G+B<40)b++;o[(R>>5)+'.'+(G>>5)+'.'+(B>>5)]=1;}i.close();log.info('MAGICMAP colours '+Object.keys(o).join(' '));return 'black '+b+' of '+n;})()
+# the icons have dark outlines; a map whose empty part is drawn black has hundreds of dark points
+expect ^black 1?\d of \d+$ :: (function(){var i=Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget()),b=0,n=0,o={};for(var x=0.3;x<0.7;x+=0.02)for(var y=0.35;y<0.95;y+=0.03){var c=i.getPixelRGBA((i.getWidth()*x)|0,(i.getHeight()*y)|0),R=c&255,G=(c>>8)&255,B=(c>>16)&255;n++;if(R+G+B<40)b++;o[(R>>5)+'.'+(G>>5)+'.'+(B>>5)]=1;}i.close();log.info('MAGICMAP colours '+Object.keys(o).join(' '));return 'black '+b+' of '+n;})()
