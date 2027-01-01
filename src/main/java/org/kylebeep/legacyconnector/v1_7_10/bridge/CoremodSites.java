@@ -1022,19 +1022,22 @@ public final class CoremodSites {
          */
         public static final Site[] PASS_MODEL_RENDER = occurrences("render pass model draw", new Class<?>[] {
                 legacyconnector.v1_7_10.net.minecraft.client.model.ModelBase.class, ENTITY, float.class, float.class, float.class, float.class, float.class,
-                float.class, LIVING_RENDERER, int.class}, RLE + "#replace:func_78088_a(Lnet/minecraft/entity/Entity;FFFFFF)V", 3);
+                float.class, LIVING_RENDERER, int.class}, RLE + "#replace:func_78088_a(Lnet/minecraft/entity/Entity;FFFFFF)V",
+                RLE + "#replace:func_78088_a(Lnet/minecraft/entity/Entity;FFFFFF)V@2",
+                RLE + "#replace:func_78088_a(Lnet/minecraft/entity/Entity;FFFFFF)V@3");
         /**
          * RendererLivingEntity.doRender's colour calls of the enchantment glint, in 1.7.10's order (before the glint, each glint layer, after it). A hook
          * stands in for the call (a coremod that tracks the colour sets it itself). Values: red, green, blue, alpha. The calls 4 to 7 (the hurt and the colour
          * tint) have no place, as above.
          */
-        public static final Site[] LIVING_COLOR = occurrences("living entity render colour", COLOR4, RLE + "#replace:glColor4f(FFFF)V", 3);
+        public static final Site[] LIVING_COLOR = occurrences("living entity render colour", COLOR4, RLE + "#replace:glColor4f(FFFF)V", RLE + "#replace:glColor4f(FFFF)V@2", RLE + "#replace:glColor4f(FFFF)V@3");
         /** RenderPlayer.doRender's colour reset before the player is drawn. Values: red, green, blue. */
         public static final Site PLAYER_COLOR = site("player render colour", COLOR3,
                 RP + "func_76986_a(Lnet/minecraft/client/entity/AbstractClientPlayer;DDDFF)V#replace:glColor3f(FFF)V");
         /** RenderPlayer.shouldRenderPass's colours: dyed armour's colour, then plain armour's white. Values: red, green, blue. */
         public static final Site[] ARMOR_COLOR = occurrences("armour pass colour", COLOR3,
-                RP + "func_77032_a(Lnet/minecraft/client/entity/AbstractClientPlayer;IF)I#replace:glColor3f(FFF)V", 2);
+                RP + "func_77032_a(Lnet/minecraft/client/entity/AbstractClientPlayer;IF)I#replace:glColor3f(FFF)V",
+                RP + "func_77032_a(Lnet/minecraft/client/entity/AbstractClientPlayer;IF)I#replace:glColor3f(FFF)V@2");
         /** RenderPlayer.func_82408_c's colour (the overlay layer of dyed armour). Values: red, green, blue. */
         public static final Site ARMOR_OVERLAY_COLOR = site("armour overlay colour", COLOR3,
                 RP + "func_82408_c(Lnet/minecraft/client/entity/AbstractClientPlayer;IF)V#replace:glColor3f(FFF)V");
@@ -1075,10 +1078,10 @@ public final class CoremodSites {
         /** TileEntitySkullRenderer.func_152674_a, last thing. Values as {@link #SKULL_MODEL}. */
         public static final Site SKULL_END = site("skull drawn", SKULL_VALUES, SKULL + "#tail");
 
-        /** One place per occurrence of a call in a method: the first key without a number, the others {@code @2}, {@code @3}... */
-        private static Site[] occurrences(String label, Class<?>[] offered, String key, int count) {
-            Site[] out = new Site[count];
-            for (int i = 0; i < count; i++) out[i] = site(label + " (" + (i + 1) + ")", offered, i == 0 ? key : key + "@" + (i + 1));
+        /** One place per occurrence of a call in a method: the first key without a number, the others {@code @2}, {@code @3}... (written out, see {@link #keysOfAllPlaces}). */
+        private static Site[] occurrences(String label, Class<?>[] offered, String... keys) {
+            Site[] out = new Site[keys.length];
+            for (int i = 0; i < keys.length; i++) out[i] = site(label + " (" + (i + 1) + ")", offered, keys[i]);
             return out;
         }
 
@@ -2119,6 +2122,16 @@ public final class CoremodSites {
         Site s = new Site(label, offered, keys);
         SITES.add(s);
         return s;
+    }
+
+    /**
+     * The keys of the places made so far. A mixin's handler is only carried over when the loader's index names its place, and the index reads the keys as constants of the
+     * compiled classes: a key put together at run time is a place no mixin reaches. {@code CoremodPlacesInIndexTest} compares the two.
+     */
+    static java.util.Set<String> keysOfAllPlaces() {
+        java.util.Set<String> out = new java.util.TreeSet<>();
+        for (Site s : List.copyOf(SITES)) java.util.Collections.addAll(out, s.keys);
+        return out;
     }
 
     /** The keys the loader listed hooks under (without the {@code @n} of repeats), for places made from the list. */

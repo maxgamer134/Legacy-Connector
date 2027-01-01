@@ -18,19 +18,23 @@ public final class CoremodLightmap1122 {
 
     private static final String LM = "net/minecraft/client/renderer/EntityRenderer.func_78472_g(F)V#";
 
-    /** A constant of the method and its repeats ({@code @2}...): 1.12.2 builds the three colour channels with the same numbers, each patched apart. */
-    private static Site constant(String label, String constant, int repeats) {
-        String[] keys = new String[repeats];
-        for (int i = 0; i < repeats; i++) keys[i] = LM + "const:" + constant + (i == 0 ? "" : "@" + (i + 1));
+    /**
+     * A constant of the method and its repeats ({@code @2}...): 1.12.2 builds the three colour channels with the same numbers, each patched apart. The keys are
+     * written out at every place: the loader's index of places reads them as constants of this class ({@code ShimIndexGenerator}).
+     */
+    private static Site constant(String label, String... keys) {
         return CoremodSites.site(label, new Class<?>[] {float.class}, keys).returns(float.class).plain();
     }
 
-    public static final Site SKY_FACTOR = constant("lightmap sky factor (0.95)", "0.95", 1);
-    public static final Site SKY_BASE = constant("lightmap sky base (0.05)", "0.05", 1);
-    public static final Site COLOUR_FACTOR = constant("lightmap colour factor (0.96)", "0.96", 6);
-    public static final Site COLOUR_BASE = constant("lightmap colour base (0.03)", "0.03", 6);
+    public static final Site SKY_FACTOR = constant("lightmap sky factor (0.95)", LM + "const:0.95");
+    public static final Site SKY_BASE = constant("lightmap sky base (0.05)", LM + "const:0.05");
+    public static final Site COLOUR_FACTOR = constant("lightmap colour factor (0.96)", LM + "const:0.96", LM + "const:0.96@2",
+            LM + "const:0.96@3", LM + "const:0.96@4", LM + "const:0.96@5", LM + "const:0.96@6");
+    public static final Site COLOUR_BASE = constant("lightmap colour base (0.03)", LM + "const:0.03", LM + "const:0.03@2",
+            LM + "const:0.03@3", LM + "const:0.03@4", LM + "const:0.03@5", LM + "const:0.03@6");
     /** The red and green of the sky's light, 1.7.10 to 1.12.2: {@code sky * 0.65 + 0.35}; 1.21 mixes the same share of white in. */
-    public static final Site SKY_COLOUR_BASE = constant("lightmap sky colour base (0.35)", "0.35", 4);
+    public static final Site SKY_COLOUR_BASE = constant("lightmap sky colour base (0.35)", LM + "const:0.35", LM + "const:0.35@2",
+            LM + "const:0.35@3", LM + "const:0.35@4");
     /** The gamma setting as the lightmap reads it. Value: the setting. */
     public static final Site GAMMA = CoremodSites.site("lightmap gamma", new Class<?>[] {float.class},
             LM + "after:getfield net/minecraft/client/settings/GameSettings.field_74333_Y F").returns(float.class).plain();
@@ -84,13 +88,14 @@ public final class CoremodLightmap1122 {
     private static final Class<?> RENDERER_1710 = legacyconnector.v1_7_10.net.minecraft.client.renderer.EntityRenderer.class;
 
     /** 1.7.10's finished red, green and blue of a texel (0 to 1), before they became bytes: the hook answers the one to use. Values: the colour, the renderer. */
-    public static final Site RED_1710 = local1710("red", 11, float.class), GREEN_1710 = local1710("green", 12, float.class), BLUE_1710 = local1710("blue", 13, float.class);
+    public static final Site RED_1710 = local1710("red", LM + "local:11", float.class), GREEN_1710 = local1710("green", LM + "local:12", float.class),
+            BLUE_1710 = local1710("blue", LM + "local:13", float.class);
     /** The bytes (0 to 255), after them. */
-    public static final Site RED_BYTE_1710 = local1710("red byte", 19, int.class), GREEN_BYTE_1710 = local1710("green byte", 20, int.class),
-            BLUE_BYTE_1710 = local1710("blue byte", 21, int.class);
+    public static final Site RED_BYTE_1710 = local1710("red byte", LM + "local:19", int.class), GREEN_BYTE_1710 = local1710("green byte", LM + "local:20", int.class),
+            BLUE_BYTE_1710 = local1710("blue byte", LM + "local:21", int.class);
 
-    private static Site local1710(String label, int variable, Class<?> type) {
-        return CoremodSites.site("lightmap " + label + " (1.7.10)", new Class<?>[] {type, RENDERER_1710}, LM + "local:" + variable).returns(type).plain();
+    private static Site local1710(String label, String key, Class<?> type) {
+        return CoremodSites.site("lightmap " + label + " (1.7.10)", new Class<?>[] {type, RENDERER_1710}, key).returns(type).plain();
     }
 
     /** WorldProvider.dimensionId as 1.7.10's method reads it: 1 (the End) has a light of its own. Value: the number. */

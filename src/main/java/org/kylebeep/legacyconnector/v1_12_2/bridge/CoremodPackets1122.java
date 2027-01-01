@@ -16,18 +16,16 @@ import org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSites.Site;
  * 1.7.10's are {@code CoremodSites.SERVER_PAYLOAD} and {@code CoremodSites.Client.CUSTOM_PAYLOAD}.
  */
 public final class CoremodPackets1122 {
-    private static final String[] PLACES = {"#head-cancel", "#cancel-after:aload 0",
-            "#cancel-after:invokestatic net/minecraft/network/PacketThreadUtil.func_180031_a(Lnet/minecraft/network/Packet;Lnet/minecraft/network/INetHandler;Lnet/minecraft/util/IThreadListener;)V"};
+    private static final String FIRST = "#head-cancel", LOADED = "#cancel-after:aload 0",
+            CHECKED = "#cancel-after:invokestatic net/minecraft/network/PacketThreadUtil.func_180031_a(Lnet/minecraft/network/Packet;Lnet/minecraft/network/INetHandler;Lnet/minecraft/util/IThreadListener;)V";
+    private static final String FROM_CLIENT = "net/minecraft/network/NetHandlerPlayServer.func_147349_a(Lnet/minecraft/network/play/client/CPacketCustomPayload;)V",
+            FROM_SERVER = "net/minecraft/client/network/NetHandlerPlayClient.func_147240_a(Lnet/minecraft/network/play/server/SPacketCustomPayload;)V";
 
     private CoremodPackets1122() {}
 
     /** Values: packet, net handler. */
     public static final Site SERVER = CoremodSites.site("custom payload (server)", new Class<?>[] {CPacketCustomPayload.class, NetHandlerPlayServer.class},
-            keys("net/minecraft/network/NetHandlerPlayServer.func_147349_a(Lnet/minecraft/network/play/client/CPacketCustomPayload;)V")).returns(boolean.class);
-
-    private static String[] keys(String method) {
-        return java.util.Arrays.stream(PLACES).map(place -> method + place).toArray(String[]::new);
-    }
+            FROM_CLIENT + FIRST, FROM_CLIENT + LOADED, FROM_CLIENT + CHECKED).returns(boolean.class);
 
     /** Whether a hook took the packet of a channel no mod registered. */
     public static boolean takes(String channel, byte[] data, Side side, Object handler) {
@@ -44,7 +42,7 @@ public final class CoremodPackets1122 {
 
         /** Values: packet, net handler. */
         public static final Site CLIENT = CoremodSites.site("custom payload (client)", new Class<?>[] {SPacketCustomPayload.class, NetHandlerPlayClient.class},
-                keys("net/minecraft/client/network/NetHandlerPlayClient.func_147240_a(Lnet/minecraft/network/play/server/SPacketCustomPayload;)V")).returns(boolean.class);
+                FROM_SERVER + FIRST, FROM_SERVER + LOADED, FROM_SERVER + CHECKED).returns(boolean.class);
 
         static boolean takes(String channel, byte[] data, Object handler) {
             return handler instanceof NetHandlerPlayClient && CLIENT.active()

@@ -47,11 +47,12 @@ public final class CoremodSitesPlayer1122 {
             MC + "model/ModelBiped.func_78087_a(FFFFFFLnet/minecraft/entity/Entity;)V#head-cancel").returns(boolean.class);
 
     /** RenderPlayer.renderRightArm / renderLeftArm, first thing. Values: renderer, player. */
-    public static final Site RIGHT_ARM_START = arm("right", "func_177138_b"), LEFT_ARM_START = arm("left", "func_177139_c");
+    public static final Site RIGHT_ARM_START = arm("right", RP + "func_177138_b(Lnet/minecraft/client/entity/AbstractClientPlayer;)V#head"),
+            LEFT_ARM_START = arm("left", RP + "func_177139_c(Lnet/minecraft/client/entity/AbstractClientPlayer;)V#head");
 
-    private static Site arm(String side, String method) {
+    private static Site arm(String side, String key) {
         return CoremodSites.site("first person " + side + " arm (start, 1.12.2)", new Class<?>[] {RenderPlayer.class, AbstractClientPlayer.class},
-                RP + method + "(Lnet/minecraft/client/entity/AbstractClientPlayer;)V#head").returns(void.class);
+                key).returns(void.class);
     }
 
     /** LayerArmorBase.doRenderLayer, before and after the four pieces. Values: layer, wearer. */

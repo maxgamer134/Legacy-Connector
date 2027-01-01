@@ -202,9 +202,11 @@ public final class CoremodSitesGame1122b {
 
     // ---- stack limits of containers: the hook answers the limit (64); the most a 1.21 stack may hold is 99
 
-    private static Site stackLimit(String owner) {
-        return CoremodSites.site("stack limit of " + owner.substring(owner.lastIndexOf('/') + 1), new Class<?>[0],
-                CoremodSites.withSwapped(MC + owner + ".func_70297_j_()I#const:64"))
+    private static final String LIMIT = ".func_70297_j_()I#const:64";
+
+    private static Site stackLimit(String key) {
+        return CoremodSites.site("stack limit of " + key.substring(key.lastIndexOf('/') + 1, key.indexOf(".func")), new Class<?>[0],
+                CoremodSites.withSwapped(key))
                 .returns(int.class).plain();
     }
 
@@ -230,16 +232,16 @@ public final class CoremodSitesGame1122b {
         PLAYER_SLOT_SET.fire(legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer.mcc$get$inventory(legacy), slot, Stacks1122.fromModern(stack));
     }
 
-    public static final Site LIMIT_PLAYER = stackLimit("entity/player/InventoryPlayer");
-    public static final Site LIMIT_ENCHANTING = stackLimit("inventory/ContainerEnchantment$1");
-    public static final Site LIMIT_BASIC = stackLimit("inventory/InventoryBasic");
-    public static final Site LIMIT_CRAFT_RESULT = stackLimit("inventory/InventoryCraftResult");
-    public static final Site LIMIT_CRAFTING = stackLimit("inventory/InventoryCrafting");
-    public static final Site LIMIT_MERCHANT = stackLimit("inventory/InventoryMerchant");
-    public static final Site LIMIT_DISPENSER = stackLimit("tileentity/TileEntityDispenser");
-    public static final Site LIMIT_FURNACE = stackLimit("tileentity/TileEntityFurnace");
-    public static final Site LIMIT_HOPPER = stackLimit("tileentity/TileEntityHopper");
-    public static final Site LIMIT_SHULKER_BOX = stackLimit("tileentity/TileEntityShulkerBox");
+    public static final Site LIMIT_PLAYER = stackLimit(MC + "entity/player/InventoryPlayer" + LIMIT);
+    public static final Site LIMIT_ENCHANTING = stackLimit(MC + "inventory/ContainerEnchantment$1" + LIMIT);
+    public static final Site LIMIT_BASIC = stackLimit(MC + "inventory/InventoryBasic" + LIMIT);
+    public static final Site LIMIT_CRAFT_RESULT = stackLimit(MC + "inventory/InventoryCraftResult" + LIMIT);
+    public static final Site LIMIT_CRAFTING = stackLimit(MC + "inventory/InventoryCrafting" + LIMIT);
+    public static final Site LIMIT_MERCHANT = stackLimit(MC + "inventory/InventoryMerchant" + LIMIT);
+    public static final Site LIMIT_DISPENSER = stackLimit(MC + "tileentity/TileEntityDispenser" + LIMIT);
+    public static final Site LIMIT_FURNACE = stackLimit(MC + "tileentity/TileEntityFurnace" + LIMIT);
+    public static final Site LIMIT_HOPPER = stackLimit(MC + "tileentity/TileEntityHopper" + LIMIT);
+    public static final Site LIMIT_SHULKER_BOX = stackLimit(MC + "tileentity/TileEntityShulkerBox" + LIMIT);
 
     /** The stack limit after the hooks of a site, kept to 1-99 (a 1.21 stack cannot hold more, saving it would fail). */
     public static int stackLimit(Site site, int value) {
