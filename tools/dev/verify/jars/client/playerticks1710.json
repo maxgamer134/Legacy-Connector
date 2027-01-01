@@ -1,0 +1,7 @@
+{"suite": "playerticks1710",
+ "jars": [
+  {"line": ["1.7.10", "Mekanism-1.7.10-9.1.1.1031.jar"], "file": "Mekanism-1.7.10-9.1.1.1031.jar", "project": "Ce6I4WUE", "version": "gqJMEABX", "size": 15392975, "sha1": "cd3caa76541a58e55e1b68d1e6a1aef881523cd2", "sha512": "a2a2b71a6849312576877fd5fc1e6ed7456b1cd1941fe777cca4c17753b67bd4d67b4f827c36ca85a311c9fbefa69e72895ee28d2d2564e252146244a293634b", "url": "https://cdn.modrinth.com/data/Ce6I4WUE/versions/9.1.1/Mekanism-1.7.10-9.1.1.1031.jar"},
+  {"line": ["1.7.10", "Botania+r1.8-249.jar"], "file": "Botania+r1.8-249.jar", "project": "pfjLUfGv", "version": "Vez9CKSz", "size": 15977344, "sha1": "eee543e33c0f57c93d3d83815576cc96236f56f4", "sha512": "6ef7e504051323a7099482b7584279b0d2534a110cf629c4b78d40bfc8aaa0d7037f517f787d2bb1e7c761ceb0509b3e528bddc229faa50e48362c5e1d6b0e3c", "url": "https://cdn.modrinth.com/data/pfjLUfGv/versions/1.8-249-forge/Botania%2Br1.8-249.jar"},
+  {"line": [".", "curios-neoforge-9.5.1"], "file": "curios-neoforge-9.5.1+1.21.1.jar", "project": "vvuO3ImH", "version": "yohfFbgD", "size": 410690, "sha1": "418fcd42e3a7844c9bdc71c9b6401fdb3894e0c4", "sha512": "5981a267686b744e7e3c227f78cbcd5267c14ac6979a28e814695f4589273998563147207fef4a5cdb7cdbdc39797cd95d9e4abadb55869f18e02a38d0654ae5", "url": "https://cdn.modrinth.com/data/vvuO3ImH/versions/yohfFbgD/curios-neoforge-9.5.1%2B1.21.1.jar"}
+ ],
+ "missing": []}

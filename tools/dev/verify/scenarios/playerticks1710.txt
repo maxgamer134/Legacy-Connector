@@ -1,0 +1,89 @@
+# The player ticks of 1.7.10 mods on the server (PlayerTickEvent, onArmorTick) follow the client's ticks, as they did up to 1.8: their number stays the
+# server's over a minute, with long frames, a client that hangs, death, another dimension, the pause screen and a world opened again. Two mods count for themselves:
+# Mekanism's jetpack uses one unit of hydrogen in each server player tick it hovers, Botania's terrasteel armor heals one half heart each time ticksExisted is a multiple of 80.
+mods: 1.7.10 Mekanism-1.7.10-9.1.1.1031.jar
+mods: 1.7.10 Botania+r1.8-249.jar
+mods: . curios-neoforge-9.5.1
+player: real
+failures: all
+wait 60
+cmd /time set noon
+cmd /difficulty easy
+cmd /gamerule doMobSpawning false
+cmd /gamerule keepInventory true
+cmd /fill -12 148 -12 12 148 12 minecraft:stone
+cmd /fill -12 149 -12 12 175 12 minecraft:air
+cmd /tp @s 0.5 149 0.5 180 0
+wait 40
+cmd /gamemode survival
+wait 20
+js (function(){var MH=Java.type('java.lang.invoke.MethodHandles'),MT=Java.type('java.lang.invoke.MethodType'),L=MH.publicLookup(),A=Java.type('java.util.concurrent.atomic.AtomicInteger'),O=Java.type('java.lang.Object').class,v=Java.type('java.lang.Void').TYPE,z=Java.type('boolean').class,i=Java.type('int').class,K='legacyconnector.v1_7_10.cpw.mods.fml.',Ev=Java.type(K+'common.gameevent.TickEvent$PlayerTickEvent').class,Te=Java.type(K+'common.gameevent.TickEvent').class,Sd=Java.type(K+'relauncher.Side'),Ph=Java.type(K+'common.gameevent.TickEvent$Phase');var is=function(f,c,x){return MH.filterArguments(L.findVirtual(O,'equals',MT.methodType(z,O)).bindTo(x).asType(MT.methodType(z,c)),0,L.findGetter(Te,f,c)).asType(MT.methodType(z,Ev));};var add=function(a){return MH.dropArguments(L.findVirtual(A,'incrementAndGet',MT.methodType(i)).bindTo(a).asType(MT.methodType(v)),0,Ev);};lcN=[new A(),new A(),new A(),new A()];var st=is('phase',Ph.class,Ph.START);var h=MH.guardWithTest(is('side',Sd.class,Sd.SERVER),MH.guardWithTest(st,add(lcN[0]),add(lcN[1])),MH.guardWithTest(st,add(lcN[2]),add(lcN[3])));var b=Java.type(K+'common.FMLCommonHandler').instance().bus(),r=Java.type('legacyconnector.v1_7_10.cpw.mods.fml.common.eventhandler.EventBus').class.getDeclaredMethod('mcc$registerDirect',O,Java.type('java.lang.Class').class,i,Java.type('java.lang.invoke.MethodHandle').class);r.setAccessible(true);r.invoke(b,new A(),Ev,5,h);})();'counting'
+js lcNow=function(){var o;server.executeBlocking(function(){o=[server.getTickCount(),lcN[0].get(),lcN[1].get(),lcN[2].get(),lcN[3].get()];});return o;};lcSnap=function(){lcFrom=lcNow();return 'from '+lcFrom.join(' ');};lcOver=function(t){var n=lcNow(),d=n.map(function(x,k){return x-lcFrom[k];});return (Math.abs(d[0]-d[2])<=t&&d[1]==d[2]&&d[2]>0?'even ':'UNEVEN ')+'server ticks '+d[0]+', mods START '+d[1]+' END '+d[2]+', client START '+d[3]+' END '+d[4];};lcEB=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge');lcItem=function(c){var it=Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.iterator();while(it.hasNext()){var i=it.next(),o=i.legacyItem?i.legacyItem():null;if(o!=null&&o.getClass().getSimpleName()==c)return o;}return null;};lcLag=0;(function(){var C=Java.type('java.util.function.Consumer'),P=Java.type('net.neoforged.bus.api.EventPriority');Java.type('net.neoforged.neoforge.common.NeoForge').EVENT_BUS.addListener(P.HIGHEST,false,Java.type('net.neoforged.neoforge.client.event.RenderFrameEvent$Pre').class,new C({accept:function(e){if(lcLag)Java.type('java.lang.Thread').sleep(lcLag);}}));})();'helpers'
+js lcSnap()
+wait 1200
+expect ^even :: lcOver(2)
+js (function(){var o='none';server.executeBlocking(function(){try{var q=server.getPlayerList().getPlayers().get(0),p=lcEB.wrap(q);var i=lcItem('ItemJetpack'),s=new (Java.type('legacyconnector.v1_7_10.net.minecraft.item.ItemStack'))(i);i.setGas(s,new (Java.type('mekanism.api.gas.GasStack'))(Java.type('mekanism.api.gas.GasRegistry').getGas('hydrogen'),i.getMaxGas(s)));i.setMode(s,Java.type('mekanism.common.item.ItemJetpack$JetpackMode').NORMAL);p.setCurrentItemOrArmor(3,s);o='jetpack '+i.getGas(s).amount;}catch(t){o='err '+t;}});return o;})()
+wait 20
+js lcY=mc.player.getY();mc.options.keyJump.setDown(true);'up'
+wait 30
+expect ^flew :: (function(){var d=mc.player.getY()-lcY;return (d>3?'flew ':'STAYED ')+d.toFixed(2);})()
+shot ticks-jetpack
+js mc.options.keyJump.setDown(false);'down'
+wait 80
+js (function(){var o='none';server.executeBlocking(function(){try{var q=server.getPlayerList().getPlayers().get(0),p=lcEB.wrap(q);var i=lcItem('ItemJetpack'),s=new (Java.type('legacyconnector.v1_7_10.net.minecraft.item.ItemStack'))(i);i.setGas(s,new (Java.type('mekanism.api.gas.GasStack'))(Java.type('mekanism.api.gas.GasRegistry').getGas('hydrogen'),i.getMaxGas(s)));i.setMode(s,Java.type('mekanism.common.item.ItemJetpack$JetpackMode').HOVER);p.setCurrentItemOrArmor(3,s);o='jetpack '+i.getGas(s).amount;}catch(t){o='err '+t;}});return o;})()
+cmd /tp @s 0.5 165 0.5 180 0
+wait 40
+js lcGas=(function(){var o='none';server.executeBlocking(function(){try{var q=server.getPlayerList().getPlayers().get(0),p=lcEB.wrap(q);var s=p.getEquipmentInSlot(3),g=s.getItem().getGas(s);o=g==null?0:g.amount;}catch(t){o='err '+t;}});return o;})();lcSnap()
+wait 300
+expect ^gas even :: (function(){var g=(function(){var o='none';server.executeBlocking(function(){try{var q=server.getPlayerList().getPlayers().get(0),p=lcEB.wrap(q);var s=p.getEquipmentInSlot(3),g=s.getItem().getGas(s);o=g==null?0:g.amount;}catch(t){o='err '+t;}});return o;})(),n=lcNow(),a=lcGas-g,b=n[2]-lcFrom[2];return (a>200&&Math.abs(a-b)<=2?'gas even ':'GAS UNEVEN ')+a+' for '+b+' ticks, height '+mc.player.getY().toFixed(1);})()
+expect ^even :: lcOver(2)
+shot ticks-hover
+js (function(){var o='none';server.executeBlocking(function(){try{var q=server.getPlayerList().getPlayers().get(0),p=lcEB.wrap(q);p.setCurrentItemOrArmor(3,null);o='off';}catch(t){o='err '+t;}});return o;})()
+cmd /tp @s 0.5 149 0.5 180 0
+wait 40
+js (function(){var o='none';server.executeBlocking(function(){try{var q=server.getPlayerList().getPlayers().get(0),p=lcEB.wrap(q);q.setHealth(q.getMaxHealth());o='whole';}catch(t){o='err '+t;}});return o;})()
+expect ^terrasteel 4$ :: (function(){var o='none';server.executeBlocking(function(){try{var q=server.getPlayerList().getPlayers().get(0),p=lcEB.wrap(q);var n=0;var R=Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.iterator();while(R.hasNext()){var m=R.next(),i=m.legacyItem?m.legacyItem():null;if(i==null||i.getClass().getName().indexOf('.terrasteel.')<0||i.armorType===undefined)continue;p.setCurrentItemOrArmor(4-i.armorType,new (Java.type('legacyconnector.v1_7_10.net.minecraft.item.ItemStack'))(i));n++;}o='terrasteel '+n;}catch(t){o='err '+t;}});return o;})()
+wait 10
+js (function(){var o='none';server.executeBlocking(function(){try{var q=server.getPlayerList().getPlayers().get(0),p=lcEB.wrap(q);q.setHealth(4);q.getFoodData().setFoodLevel(15);q.getFoodData().setSaturation(0);lcT0=q.tickCount;o='health 4 at tick '+lcT0;}catch(t){o='err '+t;}});return o;})()
+wait 640
+expect ^healed right :: (function(){var o='none';server.executeBlocking(function(){try{var q=server.getPlayerList().getPlayers().get(0),p=lcEB.wrap(q);var want=Math.floor(q.tickCount/80)-Math.floor(lcT0/80),got=q.getHealth()-4;o=(want>=7&&Math.abs(got-want)<0.01?'healed right ':'HEALED WRONG ')+got+' for '+want+' eightieth ticks';}catch(t){o='err '+t;}});return o;})()
+js lcLag=150;lcSnap()
+wait 200
+expect ^even :: lcOver(10)
+js lcLag=0;'smooth'
+wait 40
+js (function(){var o='none';server.executeBlocking(function(){try{var q=server.getPlayerList().getPlayers().get(0),p=lcEB.wrap(q);q.setHealth(4);q.getFoodData().setFoodLevel(15);lcT0=q.tickCount;o='again';}catch(t){o='err '+t;}});return o;})();lcLag=120;lcSnap()
+wait 320
+js lcLag=0;'smooth'
+wait 20
+expect ^healed right :: (function(){var o='none';server.executeBlocking(function(){try{var q=server.getPlayerList().getPlayers().get(0),p=lcEB.wrap(q);var want=Math.floor(q.tickCount/80)-Math.floor(lcT0/80),got=q.getHealth()-4;o=(want>=4&&Math.abs(got-want)<0.01?'healed right ':'HEALED WRONG ')+got+' for '+want+' eightieth ticks';}catch(t){o='err '+t;}});return o;})()
+js lcSnap();Java.type('java.lang.Thread').sleep(3000);'hung for three seconds'
+wait 100
+expect ^even :: lcOver(10)
+js lcSnap()
+cmd /kill @s
+wait 40
+expect ^dead :: (mc.player.isDeadOrDying()?'dead ':'alive ')+lcOver(10)
+js mc.player.respawn();'respawn'
+wait 100
+expect ^alive even :: (mc.player.isDeadOrDying()?'dead ':'alive ')+lcOver(10)
+js lcSnap()
+cmd /gamemode creative
+cmd /execute in minecraft:the_nether run tp @s 0.5 100 0.5
+wait 100
+expect ^minecraft:the_nether even :: String(mc.level.dimension().location())+' '+lcOver(10)
+cmd /execute in minecraft:overworld run tp @s 0.5 149 0.5 180 0
+wait 100
+expect ^minecraft:overworld even :: String(mc.level.dimension().location())+' '+lcOver(10)
+cmd /gamemode survival
+js lcSnap();mc.pauseGame(false);'paused'
+wait 60
+js mc.setScreen(null);'on'
+wait 100
+expect ^even :: lcOver(10)
+reload
+wait 60
+js lcSnap()
+wait 300
+expect ^even :: lcOver(2)
+shot ticks-reopened
