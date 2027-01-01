@@ -156,6 +156,8 @@ public final class Mc1201Migration {
         c.calls += IngredientClassCompare1201.apply(node);
         // getClass() == SimpleContainer.class: a horse's inventory was one itself, the view with the old slots extends it
         c.calls += ExactClassTests.apply(node, java.util.Set.of("net/minecraft/world/SimpleContainer"), "org/kylebeep/legacyconnector/v1_20_1/migrate/HorseInventory1201");
+        // a curio's drop rule gets the looting level of the kill, which Curios 9 hands over as 0
+        c.calls += CurioDropRules1201.apply(node);
         // a pose's own matrix handed to VertexBuffer.drawWithShader: the camera's rotation is in RenderSystem's model view there (LevelPose1201)
         c.calls += PoseDraw1201Pass.apply(node);
         // the pose of a level stage in a jar that fills the matrices of its own GL programs: with the rotation, and RenderSystem without it (StageModelView1201)

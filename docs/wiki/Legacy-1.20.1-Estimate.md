@@ -384,9 +384,9 @@ What each bridged library needed (measured with `libApiDiff` and `gap1201 -Pgap.
   `ICurioItem.getAttributeModifiers(SlotContext, UUID, ItemStack)` / `ICurio.getAttributeModifiers` override is the one Curios calls, converting the keys), `getLootingLevel` (bridge), `playRightClickEquipSound` (generic sound). Result: 27 missing classes became 7 methods and 1 field with
   the 1.21.1 jar, and 0. Not handled: `Item.initCapabilities` + `CuriosApi.createCurioProvider` (needs the item-capability facade of the Forge agents), `CurioEquipEvent`/`CurioUnequipEvent` (events renamed in 9), data generators.
 - **What Curios 5 did by itself and 9 does not**: a curio put on by right click plays the item's own `getEquipSound`; the looting of worn items is in
-  `LivingDropsEvent`, `DropRulesEvent` and `CurioDropsEvent.getLootingLevel()` (9 adds it only where a loot table says "looting adds items", and not to
+  `LivingDropsEvent`, `DropRulesEvent`, `CurioDropsEvent` and the number given to `getDropRule` (9 adds it only where a loot table says "looting adds items", and not to
   "the chance rises with looting"); the looting and fortune enchantment of a worn item counts; `conditions` in `data/<mod>/curios/slots` and `entities`
-  are NeoForge's. Not handled: the looting number `getDropRule` is given (9 hands out 0).
+  are NeoForge's.
 - **Patchouli 85 to 93** (2 mods): the variable API takes a `HolderLookup.Provider`; seven calls rewrite to `PatchouliCompat` (registries of the running server/client). 26 missing classes became 8 methods, and 0.
 - **Framework 0.7/0.8 to 0.13** (MrCrayfish; gun mods and their add-ons): messages were classes (`PlayMessage`: encode, decode, handle) registered by class; now they are a
   name, a stream codec and a handler. The old classes live in `v1_20_1/compat/framework`, and `FrameworkCompat` registers them with the native builder on both sides.
