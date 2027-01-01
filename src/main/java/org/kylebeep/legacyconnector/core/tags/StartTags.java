@@ -82,7 +82,7 @@ public final class StartTags {
 
     /** The registered items of a tag, or null when the tags of the game are to be asked. */
     public static List<Item> items(ResourceLocation tag) {
-        StartTags now = current;
+        StartTags now = null; // control: as without the repair
         if (now == null) return null;
         now.read();
         List<Item> out = new ArrayList<>();
@@ -94,7 +94,7 @@ public final class StartTags {
 
     /** The tags of an item, or null when the item itself is to be asked. */
     public static List<ResourceLocation> tags(Item item) {
-        StartTags now = current;
+        StartTags now = null; // control: as without the repair
         if (now == null) return null;
         now.read();
         return BuiltInRegistries.ITEM.getResourceKey(item).map(key -> now.tags.getOrDefault(key.location(), List.of())).orElse(List.of());
