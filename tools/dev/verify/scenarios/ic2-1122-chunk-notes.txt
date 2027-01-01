@@ -1,0 +1,37 @@
+# IndustrialCraft 2 (2.8.221, 1.12.2) keeps a note for every chunk in an IdentityHashMap by Chunk object, writes it with the chunk (ic2WorldGen) and drops it when the
+# chunk leaves. 1.12.2 has ONE Chunk object from the generator to the unload. Then every note's object is the loaded chunk's, the save holds the note, and a journey
+# leaves nothing behind. With a new object after the generation the notes of the generator are never saved and never dropped: the list only grows.
+mods: 1.12.2 industrialcraft-2
+failures: all
+world: minecraft:normal
+cmd /gamemode spectator @s
+js mc.options.renderDistance().set(Java.type('java.lang.Integer').valueOf(5));mc.options.broadcastOptions();'view'
+js iP=Java.type('net.minecraft.world.level.ChunkPos'); iLW=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122'); iD=Java.type('ic2.core.WorldData'); iAt=60; 'ready'
+js iS=function(f){var o='not run';server.executeBlocking(function(){try{var l=server.overworld();o=String(f(l,server.getPlayerList().getPlayers().get(0),iD.get(iLW.wrap(l))));}catch(e){o='error '+e;}});log.info('IC2NOTES '+o);return o;}; 'ready'
+js iGo=function(cx){return iS(function(l,p,d){p.teleportTo(l,cx*16+8,200,8,0,60);return 'WENT '+cx;});}; 'ready'
+js iFull=function(cx){return iS(function(l,p,d){var n=0,a=0;for(var x=-4;x<=4;x++)for(var z=-4;z<=4;z++){a++;if(l.getChunkSource().getChunkNow(cx+x,z)!=null)n++;}return (n==a?'FULL ':'missing ')+n+' of '+a;});}; 'ready'
+# per place: how many notes, and whether one of them belongs to the chunk that is loaded there
+js iNotes=function(cx){return iS(function(l,p,d){var by={},n=0,own=0,more=0,none=0,w=iLW.wrap(l);for(var it=d.worldGenData.keySet().iterator();it.hasNext();){var c=it.next(),k=c.x+' '+c.z;if(Math.abs(c.x-cx)>30||Math.abs(c.z)>30)continue;n++;(by[k]=by[k]||[]).push(c);}for(var x=-3;x<=3;x++)for(var z=-3;z<=3;z++){var q=by[(cx+x)+' '+z],c=w.getChunk(cx+x,z);if(!q){none++;continue;}if(q.length>1)more++;if(q.some(function(e){return Java.type('java.util.Objects').equals(Java.type('java.lang.System').identityHashCode(e),Java.type('java.lang.System').identityHashCode(c));}))own++;}return 'NOTES of 49 loaded chunks: own '+own+' without '+none+' twice '+more+' | '+n+' within 30';});}; 'ready'
+js iHeld=function(cx){return iS(function(l,p,d){var h=0;for(var x=-30;x<=30;x++)for(var z=-30;z<=30;z++)if(l.getChunkSource().getVisibleChunkIfPresent(iP.asLong(cx+x,z))!=null)h++;return 'HELD '+h;});}; 'ready'
+js iLeft=function(cx){return iS(function(l,p,d){var n=0;for(var it=d.worldGenData.keySet().iterator();it.hasNext();){var c=it.next();if(Math.abs(c.x-cx)<=30&&Math.abs(c.z)<=30)n++;}return 'LEFT '+n+' of '+d.worldGenData.size();});}; 'ready'
+js iDisk=function(cx){return iS(function(l,p,d){var n=0,w=0,k={};for(var x=-3;x<=3;x++)for(var z=-3;z<=3;z++){var t=l.getChunkSource().chunkMap.read(new iP(cx+x,z)).join();if(!t.isPresent())continue;n++;var g=t.get().getCompound('ic2WorldGen');if(!g.isEmpty()){w++;for(var i=g.getAllKeys().iterator();i.hasNext();)k[i.next()]=1;}}return 'DISK '+n+' chunks, with the note '+w+' '+Object.keys(k).sort().join(',');});}; 'ready'
+expect ^WENT :: iGo(iAt)
+expect within 600 ^FULL :: iFull(iAt)
+wait 200
+expect ^NOTES\ of\ 49\ loaded\ chunks:\ own\ 49\ without\ 0\ twice\ 0 :: iNotes(iAt)
+expect ^WENT :: iGo(iAt+400)
+expect within 600 ^FULL :: iFull(iAt+400)
+expect within 600 ^HELD 0$ :: iHeld(iAt)
+wait 100
+expect ^LEFT 0 of :: iLeft(iAt)
+cmd /save-all flush
+wait 100
+expect ^DISK\ 49\ chunks,\ with\ the\ note\ 49\ [a-zA-Z] :: iDisk(iAt)
+# the chunks come back from the disk with their notes, again one object each
+expect ^WENT :: iGo(iAt)
+expect within 600 ^FULL :: iFull(iAt)
+wait 100
+expect ^NOTES\ of\ 49\ loaded\ chunks:\ own\ 49\ without\ 0\ twice\ 0 :: iNotes(iAt)
+shot notes
+# IC2 asks for BuildCraft, which is not there
+logabsent (NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError: (?!buildcraft)|AbstractMethodError|IllegalAccessError|Reported exception thrown)
