@@ -85,6 +85,11 @@ class ExplicitLoadsTest {
             if (ticketed != null) ticketed.add(pos.toLong());
             tickets.add(pos.x + "," + pos.z + (distance == 0 ? "" : " ticking " + distance));
         }
+
+        @Override
+        public <T> void removeRegionTicket(TicketType<T> type, ChunkPos pos, int distance, T value) {
+            tickets.add("no more " + pos.x + "," + pos.z + (distance == 0 ? "" : " ticking " + distance));
+        }
     }
 
     private static final class Holder extends ChunkHolder {
@@ -271,6 +276,22 @@ class ExplicitLoadsTest {
         chunks.there = false;
         assertTrue(of1122(0, 0));
         assertEquals(List.of("0,0", "0,0"), chunks.loads);
+    }
+
+    /** 1.7.10's chunksToUnload: the hold ends with both tickets it can have, and only a hold of the layer's own. */
+    @Test
+    void aChunkThatAModWantsUnloadedIsLetGo() throws Exception {
+        explored();
+        tick(0);
+        ExplicitLoads.letGo(level, 0, 0);
+        assertEquals(List.of(), chunks.tickets, "nobody asked for it, so others keep it");
+        assertTrue(of1710(0, 0));
+        tick(1);
+        ExplicitLoads.letGo(level, 0, 0);
+        assertEquals(List.of("no more 0,0", "no more 0,0 ticking 1"), chunks.tickets);
+        tick(2);
+        assertTrue(of1710(0, 0));
+        assertEquals(List.of(), chunks.tickets, "the next call finds it there and holds nothing that was let go");
     }
 
     private void tick(int tick) throws ReflectiveOperationException {

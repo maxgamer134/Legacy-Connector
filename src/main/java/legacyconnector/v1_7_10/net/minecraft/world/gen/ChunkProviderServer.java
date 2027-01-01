@@ -1,7 +1,6 @@
 package legacyconnector.v1_7_10.net.minecraft.world.gen;
 
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import legacyconnector.v1_7_10.net.minecraft.world.World;
@@ -21,7 +20,8 @@ public class ChunkProviderServer implements IChunkProvider {
     }
 
     public final World mcc$world;
-    public Set<Long> chunksToUnload = new HashSet<>();
+    private final org.kylebeep.legacyconnector.core.UnloadQueue mcc$unloads = new org.kylebeep.legacyconnector.core.UnloadQueue();
+    public Set<Long> chunksToUnload = mcc$unloads.asked();
     public boolean loadChunkOnProvideRequest = true;
     /** Phantom: redirected to {@link #mcc$get$currentChunkProvider}/{@link #mcc$set$currentChunkProvider}. */
     @Deprecated
@@ -131,7 +131,7 @@ public class ChunkProviderServer implements IChunkProvider {
 
     /**
      * 1.7.10's list of the loaded chunks (mods walk it every few ticks, and may read the field once per step of a loop, so it is made
-     * again only in a new tick or when the number of chunks changed). Taking a chunk out of it unloads nothing.
+     * again only in a new tick or when the number of chunks changed). Taking a chunk out of it unloads nothing; {@link #unloadQueuedChunks} takes out what it works off.
      */
     public static List mcc$get$loadedChunks(ChunkProviderServer p) {
         if (!(p.mcc$world.mcc$fullLevel() instanceof net.minecraft.server.level.ServerLevel level) || !level.getServer().isSameThread()) return new ArrayList();
@@ -141,7 +141,7 @@ public class ChunkProviderServer implements IChunkProvider {
             List<Chunk> out = new ArrayList<>();
             for (var holder : source.chunkMap.getChunks()) {
                 var pos = holder.getPos();
-                if (source.getChunkNow(pos.x, pos.z) == null) continue;
+                if (source.getChunkNow(pos.x, pos.z) == null || p.mcc$isGone(level, pos.x, pos.z)) continue;
                 Chunk chunk = p.mcc$world.mcc$chunkOrNull(pos.x, pos.z);
                 if (chunk != null) out.add(chunk);
             }
@@ -188,11 +188,58 @@ public class ChunkProviderServer implements IChunkProvider {
 
     private static final org.slf4j.Logger LOG = org.slf4j.LoggerFactory.getLogger("LegacyConnector/1.7.10");
 
-    /** The game unloads its chunks itself; a mod's own storage has its tick here, and the generator its turn, as in 1.7.10. */
+    private boolean mcc$isGone(net.minecraft.server.level.ServerLevel level, int x, int z) {
+        return mcc$unloads.isGone(legacyconnector.v1_7_10.net.minecraft.world.ChunkCoordIntPair.chunkXZ2Int(x, z), level.getServer().getTickCount());
+    }
+
+    /** The chunk is loaded for a mod: it is not in line any more, and there again if it went in this tick. */
+    private void mcc$comes(int x, int z) {
+        if (mcc$unloads.comes(legacyconnector.v1_7_10.net.minecraft.world.ChunkCoordIntPair.chunkXZ2Int(x, z))) mcc$loaded = null;
+    }
+
+    /** One chunk of the queue: from a mod's own storage it is saved there and gone; of the game's the layer's own hold ends, and the game unloads and saves it once nobody needs it. */
+    private void mcc$unload(long key) {
+        Chunk own = mcc$ofLoader.remove(key);
+        if (own != null) {
+            own.onChunkUnload();
+            try {
+                if (mcc$world != null) own.lastSaveTime = mcc$world.getTotalWorldTime();
+                currentChunkLoader.saveChunk(mcc$world, own);
+                currentChunkLoader.saveExtraChunkData(mcc$world, own);
+            } catch (Exception e) {
+                LOG.error("Couldn't save chunk", e);
+            }
+            return;
+        }
+        int x = (int) key, z = (int) (key >>> 32);
+        if (mcc$world == null || !(mcc$world.mcc$liveLevel() instanceof net.minecraft.server.level.ServerLevel level) || !level.getServer().isSameThread()
+                || level.getChunkSource().getChunkNow(x, z) == null) return;
+        org.kylebeep.legacyconnector.core.ExplicitLoads.letGo(level, x, z);
+        mcc$unloads.goes(key, level.getServer().getTickCount());
+        if (mcc$loaded != null) mcc$loaded.removeIf(c -> c.xPosition == x && c.zPosition == z);
+        if (!level.players().isEmpty() || !mcc$get$loadedChunks(this).isEmpty() || !mcc$world.getPersistentChunks().isEmpty()) return;
+        int dimension = World.mcc$get$provider(mcc$world).dimensionId;
+        if (!legacyconnector.v1_7_10.net.minecraftforge.common.DimensionManager.shouldLoadSpawn(dimension)) {
+            legacyconnector.v1_7_10.net.minecraftforge.common.DimensionManager.unloadWorld(dimension); // Forge's, with the last chunk of a dimension
+        }
+    }
+
+    /**
+     * Works off up to a hundred chunks of {@link #chunksToUnload}, none that a chunk loading ticket holds; then a mod's own storage has its tick and the generator its
+     * turn, as in 1.7.10. The generator of a dimension of the game's has its own ({@code LegacyChunkGenerator.unloadQueued}).
+     */
     @Override
     public boolean unloadQueuedChunks() {
-        if (!mcc$ownLoader() || mcc$world instanceof legacyconnector.v1_7_10.net.minecraft.world.WorldServer server
+        if (mcc$world instanceof legacyconnector.v1_7_10.net.minecraft.world.WorldServer server
                 && legacyconnector.v1_7_10.net.minecraft.world.WorldServer.mcc$get$levelSaving(server)) return false;
+        if (!chunksToUnload.isEmpty()) {
+            List<Long> kept = new ArrayList<>();
+            if (mcc$world != null) for (var at : mcc$world.getPersistentChunks().keySet()) {
+                kept.add(legacyconnector.v1_7_10.net.minecraft.world.ChunkCoordIntPair.chunkXZ2Int(at.chunkXPos, at.chunkZPos));
+            }
+            mcc$unloads.work(kept, this::mcc$unload);
+        }
+        if (!mcc$ownLoader()) return false;
         currentChunkLoader.chunkTick();
         return mcc$generator != null && mcc$generator != this && mcc$generator.unloadQueuedChunks();
     }
@@ -217,6 +264,8 @@ public class ChunkProviderServer implements IChunkProvider {
 
     @Override
     public Chunk provideChunk(int x, int z) {
+        // as in 1.7.10 this only reads a chunk that is there, and leaves it in line; one that went in this tick was loaded again
+        if (mcc$world != null && mcc$world.mcc$liveLevel() instanceof net.minecraft.server.level.ServerLevel level && mcc$isGone(level, x, z)) mcc$comes(x, z);
         Chunk own = mcc$fromLoader(x, z);
         return own != null ? own : mcc$fromGame(x, z);
     }
@@ -234,6 +283,7 @@ public class ChunkProviderServer implements IChunkProvider {
      */
     @Override
     public Chunk loadChunk(int x, int z) {
+        mcc$comes(x, z);
         Chunk own = mcc$fromLoader(x, z); // a mod's own storage before the game's, once, as in 1.7.10
         if (own != null) return own;
         if (!World.mcc$inLoadScope() && mcc$world.mcc$liveLevel() instanceof net.minecraft.server.level.ServerLevel level) {
@@ -262,14 +312,26 @@ public class ChunkProviderServer implements IChunkProvider {
 
     @Override
     public int getLoadedChunkCount() {
-        return mcc$world.mcc$fullLevel() instanceof net.minecraft.server.level.ServerLevel s ? s.getChunkSource().getLoadedChunksCount() : 0;
+        if (!(mcc$world.mcc$fullLevel() instanceof net.minecraft.server.level.ServerLevel s)) return 0;
+        return mcc$unloads.anyGone(s.getServer().getTickCount()) ? mcc$get$loadedChunks(this).size() : s.getChunkSource().getLoadedChunksCount();
     }
 
-    /** The modern chunk cache unloads chunks itself. */
+    /** Puts the chunk in line for {@link #unloadQueuedChunks}, but for those within 128 blocks of the spawn of a dimension that keeps its spawn loaded. */
     public void unloadChunksIfNotNearSpawn(int x, int z) {
+        var provider = World.mcc$get$provider(mcc$world);
+        if (provider != null && provider.canRespawnHere() && legacyconnector.v1_7_10.net.minecraftforge.common.DimensionManager.shouldLoadSpawn(provider.dimensionId)) {
+            var spawn = mcc$world.getSpawnPoint();
+            int dx = x * 16 + 8 - spawn.posX, dz = z * 16 + 8 - spawn.posZ;
+            if (dx >= -128 && dx <= 128 && dz >= -128 && dz <= 128) return;
+        }
+        chunksToUnload.add(legacyconnector.v1_7_10.net.minecraft.world.ChunkCoordIntPair.chunkXZ2Int(x, z));
     }
 
     public void unloadAllChunks() {
+        for (Object o : mcc$get$loadedChunks(this)) {
+            Chunk chunk = (Chunk) o;
+            unloadChunksIfNotNearSpawn(chunk.xPosition, chunk.zPosition);
+        }
     }
 
     /** Phantom: the server world of these chunks. */

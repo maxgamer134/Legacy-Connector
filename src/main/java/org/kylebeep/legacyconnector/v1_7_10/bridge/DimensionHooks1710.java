@@ -39,9 +39,20 @@ public final class DimensionHooks1710 {
         gameBus.addListener((LevelTickEvent.Post e) -> {
             // 1.7.10 asked the teleporters on every tick; their own work is a modulo 100 check, so every 20th tick is plenty
             if (!(e.getLevel() instanceof ServerLevel level) || !org.kylebeep.legacyconnector.core.WorldRuns.now(level)) return;
+            unloadQueue(level);
             villages(level);
             if ((level.getGameTime() % 20L) == 0L) staleTeleporters(level);
         });
+    }
+
+    /** 1.7.10 worked off a hundred of the chunks to unload in each tick. */
+    private static void unloadQueue(ServerLevel level) {
+        if (!(((org.kylebeep.legacyconnector.core.perf.LegacySlot) level).legacyconnector$slot1710() instanceof WorldServer ws)) return;
+        try {
+            if (ws.getChunkProvider() instanceof legacyconnector.v1_7_10.net.minecraft.world.gen.ChunkProviderServer p && !p.chunksToUnload.isEmpty()) p.unloadQueuedChunks();
+        } catch (Throwable t) {
+            if (failures++ < 3) LOG.warn("The chunks that mods want unloaded in {} were not worked off", level.dimension().location(), t);
+        }
     }
 
     private static void villages(ServerLevel level) {

@@ -1,0 +1,42 @@
+# 1.7.10: a mod puts every chunk in line for unloading and works the queue off until nothing is left, as it could in the original. Without the repair the server's queue never
+# gets empty (the loop here stops after 500 calls). A chunk that the player sees stays with the game and its client; one that only the mod's own loadChunk held goes.
+failures: all
+mods: 1.7.10 lctestbag-1.0
+world: minecraft:flat
+wait 60
+cmd /gamemode creative @s
+cmd /tp @s 8.5 150 8.5
+wait 60
+cmd /setblock 8 148 10 minecraft:chest{Items:[{Slot:0b,id:"minecraft:diamond",count:5}]}
+# a chunk far away is made and saved, and the player comes back
+cmd /tp @s 1600.5 150 8.5
+wait 100
+cmd /tp @s 8.5 150 8.5
+wait 200
+js dPos=Java.type('net.minecraft.core.BlockPos'); dQ=function(f){var o='not run';server.executeBlocking(function(){try{var E=Java.type('legacyconnector.v1_7_10.net.minecraft.entity.Entity'),B=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge');o=String(f(E['mcc$get$worldObj'](B.wrap(server.getPlayerList().getPlayers().get(0)))));}catch(e){o='error '+e;}});return o;}; 'ready'
+js dFar=function(){return String(server.overworld().getChunkSource().getChunkNow(100,0)!=null);}; 'ready'
+expect within 30 ^FAR false$ :: dQ(function(w){return 'FAR '+dFar();})
+js dQ(function(w){w.getChunkProvider().loadChunk(100,0);return 'LOADED';})
+wait 100
+expect ^FAR true$ :: dQ(function(w){return 'FAR '+dFar();})
+js dSeen=mc.level.getChunkSource().getLoadedChunksCount(); 'chunks of the client '+dSeen
+expect ^EMPTY after [0-9]+ calls, left of the list [0-9]+ in line 0$ :: dQ(function(w){var p=w.getChunkProvider(),n=0;p.unloadAllChunks();if(p.chunksToUnload.isEmpty())return 'NOTHING IN LINE';while(!p.chunksToUnload.isEmpty()&&n<500){p.unloadQueuedChunks();n++;}var l=Java.type('legacyconnector.v1_7_10.net.minecraft.world.gen.ChunkProviderServer')['mcc$get$loadedChunks'](p).size();return (n<500?'EMPTY':'NEVER EMPTY')+' after '+n+' calls, left of the list '+l+' in line '+p.chunksToUnload.size();})
+wait 100
+# the layer's own hold lasts 600 ticks from the call: gone long before that
+expect within 15 ^FAR false$ :: dQ(function(w){return 'FAR '+dFar();})
+expect ^THERE true HOLDS 5 minecraft:diamond$ :: dQ(function(w){var l=server.overworld();return 'THERE '+(l.getChunkSource().getChunkNow(0,0)!=null)+' HOLDS '+l.getBlockEntity(new dPos(8,148,10)).getItem(0);})
+expect ^SAME [1-9] :: (mc.level.getChunkSource().getLoadedChunksCount()==dSeen?'SAME ':'OTHER than '+dSeen+': ')+mc.level.getChunkSource().getLoadedChunksCount()
+cmd /setblock 9 148 10 minecraft:gold_block
+wait 20
+expect ^CLIENT .*gold_block :: 'CLIENT '+mc.level.getBlockState(new dPos(9,148,10))
+# a mod that only puts a chunk in line: the world's own tick works it off
+js dQ(function(w){w.getChunkProvider().loadChunk(100,0);return 'LOADED';})
+wait 100
+expect ^FAR true$ :: dQ(function(w){return 'FAR '+dFar();})
+js dQ(function(w){w.getChunkProvider().unloadChunksIfNotNearSpawn(100,0);return 'IN LINE '+w.getChunkProvider().chunksToUnload.size();})
+wait 100
+expect within 15 ^FAR false in line 0$ :: dQ(function(w){return 'FAR '+dFar()+' in line '+w.getChunkProvider().chunksToUnload.size();})
+reload
+wait 60
+js dPos=Java.type('net.minecraft.core.BlockPos'); dQ=function(f){var o='not run';server.executeBlocking(function(){try{var E=Java.type('legacyconnector.v1_7_10.net.minecraft.entity.Entity'),B=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge');o=String(f(E['mcc$get$worldObj'](B.wrap(server.getPlayerList().getPlayers().get(0)))));}catch(e){o='error '+e;}});return o;}; 'ready'
+expect ^HOLDS 5 minecraft:diamond$ :: dQ(function(w){return 'HOLDS '+server.overworld().getBlockEntity(new dPos(8,148,10)).getItem(0);})
