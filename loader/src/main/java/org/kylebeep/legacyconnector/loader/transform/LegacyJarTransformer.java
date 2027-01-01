@@ -1388,6 +1388,7 @@ public final class LegacyJarTransformer {
             org.kylebeep.legacyconnector.loader.transform.compat.HeeEndReset1710.apply(node, version);
             org.kylebeep.legacyconnector.loader.transform.compat.GtnhlibMainThread1710.apply(node, version);
             org.kylebeep.legacyconnector.loader.transform.compat.ArtificeClusterQueue1710.apply(node, version);
+            org.kylebeep.legacyconnector.loader.transform.compat.MultipartUnknownMaterials.apply(node, version);
             org.kylebeep.legacyconnector.loader.transform.compat.TinkersTraitHooks1710.apply(node, version);
             org.kylebeep.legacyconnector.loader.transform.compat.TinkersStationHooks1710.apply(node, version);
             org.kylebeep.legacyconnector.loader.transform.compat.TinkersProjectileHooks1710.apply(node, version);

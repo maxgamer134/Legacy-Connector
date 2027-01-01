@@ -80,6 +80,7 @@ class ChunkUnload1122Test {
         var level = org.kylebeep.legacyconnector.BlocksLevel.of(Map.of()).withServer();
         var chunk = org.kylebeep.legacyconnector.Allocated.of(net.minecraft.world.level.chunk.LevelChunk.class);
         var at = new net.minecraft.world.level.ChunkPos(0, 0);
+        org.kylebeep.legacyconnector.Allocated.set(level.getServer(), net.minecraft.server.MinecraftServer.class, "running", true);
         org.kylebeep.legacyconnector.Allocated.set(chunk, net.minecraft.world.level.chunk.ChunkAccess.class, "chunkPos", at);
         Object[] found = new Object[2];
         var host = host(new TileEntity() {

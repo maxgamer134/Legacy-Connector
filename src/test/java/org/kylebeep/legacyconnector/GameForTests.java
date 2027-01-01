@@ -24,6 +24,10 @@ public final class GameForTests {
         LoadingModList.of(List.of(), List.of(), List.of(), List.of(), Map.of());
         SharedConstants.tryDetectVersion();
         Bootstrap.bootStrap();
+        // the layer's own components are there in every game: a test that needs them must not wait for another test to bind them
+        org.kylebeep.legacyconnector.core.data.TestComponents.bindLegacyMeta();
+        org.kylebeep.legacyconnector.core.data.TestComponents.bindForgeCaps();
+        org.kylebeep.legacyconnector.core.data.TestComponents.bindForgeCaps1122();
         org.kylebeep.legacyconnector.core.data.TestComponents.bindTradeRule();
         states();
     }

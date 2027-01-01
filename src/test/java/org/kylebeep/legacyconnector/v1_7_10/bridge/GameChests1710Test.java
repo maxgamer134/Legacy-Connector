@@ -6,7 +6,6 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Random;
@@ -33,7 +32,7 @@ class GameChests1710Test {
         {"strongholdCorridor", 19, 99, 2, 4}, {"strongholdLibrary", 5, 44, 1, 5}, {"strongholdCrossing", 8, 62, 1, 5}, {"villageBlacksmith", 17, 94, 3, 9},
         {"bonusChest", 10, 64, 10, 10}, {"dungeonChest", 16, 120, 8, 8}};
 
-    private List<WeightedRandomChestContent> dungeon;
+    private org.kylebeep.legacyconnector.EmptiedForTest others;
 
     @BeforeAll
     static void boot() throws Exception {
@@ -41,22 +40,15 @@ class GameChests1710Test {
         org.kylebeep.legacyconnector.core.data.TestComponents.bindLegacyMeta();
     }
 
-    @SuppressWarnings("unchecked")
-    private static List<WeightedRandomChestContent> live() throws Exception {
-        var f = ChestGenHooks.class.getDeclaredField("contents");
-        f.setAccessible(true);
-        return (List<WeightedRandomChestContent>) f.get(ChestGenHooks.getInfo(ChestGenHooks.DUNGEON_CHEST));
-    }
-
+    /** Every test finds the chests as the game starts with them, also what a mod took out. */
     @BeforeEach
-    void keep() throws Exception {
-        dungeon = new ArrayList<>(live());
+    void anew() {
+        others = new org.kylebeep.legacyconnector.EmptiedForTest().and(ChestGenHooks.class, "chestInfo");
     }
 
     @AfterEach
-    void restore() throws Exception {
-        live().clear();
-        live().addAll(dungeon);
+    void restore() {
+        others.close();
     }
 
     private static int weight(WeightedRandomChestContent[] items) {

@@ -615,6 +615,16 @@ public final class ForgeApiTail1201 {
         return json.getAsJsonObject();
     }
 
+    /** The call on an item value: a translated call names the class it was made on. */
+    public static com.google.gson.JsonObject ingredientValueSerialize(net.minecraft.world.item.crafting.Ingredient.ItemValue value) {
+        return ingredientValueSerialize((net.minecraft.world.item.crafting.Ingredient.Value) value);
+    }
+
+    /** The call on a tag value. */
+    public static com.google.gson.JsonObject ingredientValueSerialize(net.minecraft.world.item.crafting.Ingredient.TagValue value) {
+        return ingredientValueSerialize((net.minecraft.world.item.crafting.Ingredient.Value) value);
+    }
+
     /** The {@code serialize()} a value class of a mod declares (1.20.1's abstract method of {@code Ingredient.Value}), or null for the game's own values. */
     private static final ClassValue<java.lang.reflect.Method> OWN_VALUE_SERIALIZE = new ClassValue<>() {
         @Override

@@ -10,3 +10,5 @@ net/minecraft/world/item/enchantment/EnchantmentHelper	getEnchantmentLevel	(Lnet
 # adapter of JsCoremods1201).
 # damage = getDamageAfterArmorAbsorb(source, damage) became the armour's reduction in a DamageContainer.
 net/minecraft/world/entity/player/Player	actuallyHurt	(Lnet/minecraft/world/damagesource/DamageSource;F)V	net/minecraft/world/entity/player/Player	actuallyHurt	(Lnet/minecraft/world/damagesource/DamageSource;F)V	armor-absorb
+# the HUD's effect icons take the frame time besides (slot 1 is the graphics in both)
+net/minecraft/client/gui/Gui	renderEffects	(Lnet/minecraft/client/gui/GuiGraphics;)V	net/minecraft/client/gui/Gui	renderEffects	(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/client/DeltaTracker;)V

@@ -491,7 +491,8 @@ public final class Stacks1122 {
         boolean standIn = false;
         // the game's own deepslate ore is the stone ore to legacy code, marked so it converts back to the deepslate one
         var stoneOre = org.kylebeep.legacyconnector.core.flatten.VanillaFlattening.stoneOreItem(stack.getItem());
-        Item oreView = stoneOre == null ? null : Vanilla1122.legacyOf(stoneOre);
+        // the one object of the stone ore, asked for before or not: else the first deepslate ores of a game were another item than the later ones
+        Item oreView = stoneOre == null ? null : Vanilla1122.standIn(stoneOre);
         if (oreView != null) {
             legacy = oreView;
             meta = 0;
@@ -552,7 +553,8 @@ public final class Stacks1122 {
         if (stack.getItem() == net.minecraft.world.item.Items.ENCHANTED_BOOK) StoredEnchantments1122.fromModern(stack, out);
         // the item's modern enchantments (enchanting table, anvil, modern loot) as its ench list, which 1.12 code reads
         else if (stack.isEnchanted() || stack.getComponentsPatch().get(DataComponents.ENCHANTMENTS) != null) StoredEnchantments1122.enchFromModern(stack, out);
-        if (standIn) keepComponents(stack, out);
+        // by what the item is: by whether it had its number already, two equal stacks were different ones, and a box with such a thing in it changed
+        if (legacy.mcc$later) keepComponents(stack, out);
         else out.mcc$modernExtra = modernOnly(stack);
         out.mcc$capKey(stack);
         out.mcc$deepslate = oreView != null || stack.getItem() instanceof org.kylebeep.legacyconnector.v1_12_2.adapter.TwinOreItem1122;
@@ -622,6 +624,51 @@ public final class Stacks1122 {
     public static net.minecraft.core.component.DataComponentPatch readExtra(NBTTagCompound tag) {
         var saved = org.kylebeep.legacyconnector.core.data.PatchTags.read(tag.mcc$modern().get(COMPONENTS));
         return saved.isEmpty() ? null : saved;
+    }
+
+    /** A stack an earlier build saved while its item had a number, with the components beside the tag: as it is made today. */
+    public static void settleExtra(ItemStack stack) {
+        Item item = stack.mcc$rawItem();
+        if (item == null || !item.mcc$later || stack.mcc$modernExtra == null || stack.isEmpty()) return;
+        try {
+            stack.mcc$settled(fromModern(toModern(stack)).getTagCompound());
+        } catch (RuntimeException | LinkageError e) {
+            org.slf4j.LoggerFactory.getLogger("LegacyConnector/Stacks").debug("The saved components of {} stay beside its tag", item.getRegistryName(), e);
+        }
+    }
+
+    private static final String DEEPSLATE = "mcc$deepslate", ORE = "mcc$ore", BOOK = "mcc$book";
+
+    /** What {@link ItemStack#copy()} carries beside item, damage, tag and capabilities, or null when there is nothing. */
+    public static net.minecraft.nbt.CompoundTag unsaid(ItemStack stack) {
+        if (stack.isEmpty()) return null;
+        ItemStack copy = stack.copy();
+        var out = new net.minecraft.nbt.CompoundTag();
+        if (copy.mcc$modernExtra != null && !copy.mcc$modernExtra.isEmpty()) {
+            var encoded = org.kylebeep.legacyconnector.core.data.PatchTags.write(copy.mcc$modernExtra);
+            if (encoded != null) out.put(COMPONENTS, encoded);
+        }
+        if (copy.mcc$deepslate) out.putBoolean(DEEPSLATE, true);
+        if (copy.mcc$shownAsOre) out.putBoolean(ORE, true);
+        if (copy.mcc$bookBaseline != null) out.put(BOOK, copy.mcc$bookBaseline);
+        return out.isEmpty() ? null : out;
+    }
+
+    /** Puts what {@link #unsaid} gave into {@code stack}; the capability data without it, {@code data} itself when it holds none. */
+    public static NBTTagCompound takeUnsaid(ItemStack stack, NBTTagCompound data) {
+        if (data == null) return null;
+        net.minecraft.nbt.CompoundTag all = data.mcc$modern();
+        if (!all.contains(COMPONENTS) && !all.contains(DEEPSLATE) && !all.contains(ORE) && !all.contains(BOOK)) return data;
+        stack.mcc$modernExtra = readExtra(data);
+        stack.mcc$deepslate = all.getBoolean(DEEPSLATE);
+        stack.mcc$shownAsOre = all.getBoolean(ORE);
+        stack.mcc$bookBaseline = all.contains(BOOK) ? all.getCompound(BOOK).copy() : null;
+        var rest = all.copy();
+        rest.remove(COMPONENTS);
+        rest.remove(DEEPSLATE);
+        rest.remove(ORE);
+        rest.remove(BOOK);
+        return rest.isEmpty() ? null : new NBTTagCompound(rest);
     }
 
     /** Applies the component changes {@link #keepComponents} stored, and takes them out of the custom data. */

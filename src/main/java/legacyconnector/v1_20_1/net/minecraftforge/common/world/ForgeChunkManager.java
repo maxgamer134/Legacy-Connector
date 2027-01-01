@@ -151,21 +151,33 @@ public final class ForgeChunkManager {
 
     public static boolean forceChunk(ServerLevel level, String modId, BlockPos owner, int chunkX, int chunkZ, boolean add, boolean ticking) {
         TicketController c = CONTROLLERS.get(modId);
-        return c != null ? c.forceChunk(level, owner, chunkX, chunkZ, add, ticking) : level.setChunkForced(chunkX, chunkZ, add);
+        if (c != null) return c.forceChunk(level, owner, chunkX, chunkZ, add, ticking);
+        return loaded(modId) && level.setChunkForced(chunkX, chunkZ, add);
     }
 
     public static boolean forceChunk(ServerLevel level, String modId, Entity owner, int chunkX, int chunkZ, boolean add, boolean ticking) {
         TicketController c = CONTROLLERS.get(modId);
-        return c != null ? c.forceChunk(level, owner, chunkX, chunkZ, add, ticking) : level.setChunkForced(chunkX, chunkZ, add);
+        if (c != null) return c.forceChunk(level, owner, chunkX, chunkZ, add, ticking);
+        return loaded(modId) && level.setChunkForced(chunkX, chunkZ, add);
     }
 
     public static boolean forceChunk(ServerLevel level, String modId, UUID owner, int chunkX, int chunkZ, boolean add, boolean ticking) {
         TicketController c = CONTROLLERS.get(modId);
-        return c != null ? c.forceChunk(level, owner, chunkX, chunkZ, add, ticking) : level.setChunkForced(chunkX, chunkZ, add);
+        if (c != null) return c.forceChunk(level, owner, chunkX, chunkZ, add, ticking);
+        return loaded(modId) && level.setChunkForced(chunkX, chunkZ, add);
     }
 
-    /** Whether any chunk of the level is force loaded. */
+    /** Forge forced nothing for a mod that is not there. */
+    private static boolean loaded(String modId) {
+        net.neoforged.fml.ModList mods = net.neoforged.fml.ModList.get();
+        if (mods != null && mods.isLoaded(modId)) return true;
+        org.slf4j.LoggerFactory.getLogger("LegacyConnector/Forge1201").warn("A mod attempted to force a chunk for an unloaded mod of id: {}", modId);
+        return false;
+    }
+
+    /** Whether any chunk of the level is force loaded, by a command or a mod's ticket. */
     public static boolean hasForcedChunks(ServerLevel level) {
-        return !level.getForcedChunks().isEmpty();
+        var data = level.getDataStorage().get(net.minecraft.world.level.ForcedChunksSavedData.factory(), "chunks");
+        return data != null && (!data.getChunks().isEmpty() || !data.getBlockForcedChunks().isEmpty() || !data.getEntityForcedChunks().isEmpty());
     }
 }
