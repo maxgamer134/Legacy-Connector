@@ -2729,6 +2729,12 @@ public final class Forge1201Transformer {
                     ForwardStage.chainFrom(source).contains(ForwardStage.B_1182))));
             if (options.total() > 0) result.notes.add("model loader options in today's names: " + options);
         }
+        // a 1.16.5 or older jar (forward stage A1): the entries its tag files list as "optional", which Forge read up to then
+        if (ForwardStage.chainFrom(source).contains(ForwardStage.A1_1165)) {
+            DataConverter1201.Stats optional = new DataConverter1201.Stats();
+            outResources = new LinkedHashMap<>(org.kylebeep.legacyconnector.loader.resource.JarPacks.convertEach(outResources, m -> org.kylebeep.legacyconnector.loader.resource.OptionalTags1165.convertAll(m, optional)));
+            if (optional.total() > 0) result.notes.add("1.16.5 optional tag entries kept: " + optional);
+        }
         // a 1.17.1 or older jar (forward stage A2): the explorer maps in its loot name a structure, not a structure tag
         if (ForwardStage.chainFrom(source).contains(ForwardStage.A2_1171)) {
             DataConverter1201.Stats stats1171 = new DataConverter1201.Stats();
