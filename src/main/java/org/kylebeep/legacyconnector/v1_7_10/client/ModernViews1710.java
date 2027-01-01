@@ -549,7 +549,7 @@ public final class ModernViews1710 {
         }
     }
 
-    /** FML's list of mods, which is NeoForge's. */
+    /** FML's list of mods, which is NeoForge's; a coremod's hook at the end of its initGui gets it too. */
     public static final class ModList extends legacyconnector.v1_7_10.cpw.mods.fml.client.GuiModList implements View {
         private final Screen modern;
 
@@ -717,7 +717,7 @@ public final class ModernViews1710 {
         composing = view;
         gamePart = game;
         try {
-            view.drawScreen(mouseX, mouseY, partialTick);
+            view.drawScreen(mouseX, mouseY, LegacyScreen.partialTicks(partialTick));
             return true;
         } catch (RuntimeException | LinkageError ex) {
             if (ex == gameFault) throw ex;
@@ -867,7 +867,7 @@ public final class ModernViews1710 {
     static void onInit(ScreenEvent.Init.Post e) {
         Screen screen = e.getScreen();
         if (screen instanceof LegacyScreen || screen instanceof LegacyContainerScreen) return;
-        if (!dressed(screen) && !ScreenEvents1710.wants(GuiScreenEvent.InitGuiEvent.Post.class) && !ScreenEvents1710.wants(GuiScreenEvent.InitGuiEvent.Pre.class)) {
+        if (!dressed(screen) && !modList(screen) && !ScreenEvents1710.wants(GuiScreenEvent.InitGuiEvent.Post.class) && !ScreenEvents1710.wants(GuiScreenEvent.InitGuiEvent.Pre.class)) {
             // setWorldAndResolution emptied the list before initGui: what a tick handler added is placed anew for this size
             synchronized (ModernViews1710.class) {
                 if (slotScreen == screen && slotView != null) slotView.mcc$buttons().clear();
@@ -931,6 +931,7 @@ public final class ModernViews1710 {
                 buttons.clear();
                 if (!(view instanceof View)) view.initGui(); // a mod's own version of this screen
                 if (gameButtons) buttons.addAll(0, mirrors);
+                if (view instanceof ModList list) org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesEdits.Client.modList(list); // the end of its initGui
             }
             MinecraftForge.EVENT_BUS.post(new GuiScreenEvent.InitGuiEvent.Post(view, buttons));
         } catch (RuntimeException | LinkageError ex) {

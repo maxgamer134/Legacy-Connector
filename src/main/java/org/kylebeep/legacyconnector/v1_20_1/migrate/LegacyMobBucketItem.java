@@ -18,13 +18,12 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.material.Fluid;
-import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.entity.animal.Bucketable;
 
 /**
  * {@code new MobBucketItem(Supplier<EntityType>, Supplier<Fluid>, Supplier<SoundEvent>, Properties)} of Forge 1.20.1 (the suppliers let a mod name its own
  * entity type before it is registered); 1.21.1 takes the values. The entity type and sound are read when the bucket is emptied; the fluid (almost always
- * water) when the item is built.
+ * water) when the item is built, or once it is registered.
  */
 public class LegacyMobBucketItem extends MobBucketItem {
     private final Supplier<? extends EntityType<?>> entityType;
@@ -39,11 +38,7 @@ public class LegacyMobBucketItem extends MobBucketItem {
     }
 
     private static Fluid contentOf(Supplier<?> fluid) {
-        try {
-            return fluid.get() instanceof Fluid f ? f : Fluids.WATER;
-        } catch (RuntimeException e) {
-            return Fluids.WATER;
-        }
+        return LiquidBlocks1201.bucketFluid(() -> fluid.get() instanceof Fluid f ? f : null); // one that is not registered yet is written in later
     }
 
     /** The call a translated {@code new MobBucketItem(..)} makes (through {@code mc-calls.tsv}). */

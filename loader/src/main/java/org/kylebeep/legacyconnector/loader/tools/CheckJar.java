@@ -266,7 +266,7 @@ public final class CheckJar {
             System.out.println("cross-version: these count as loaded (family:mod): " + fit.fit());
             fit.notes().forEach(x -> System.out.println("cross-version: " + x));
         }
-        transformer.presentMods(jars.stream().flatMap(j -> j.mods.stream()).map(m -> m.legacyId).toList());
+        transformer.presentMods(jars.stream().flatMap(j -> java.util.stream.Stream.concat(j.mods.stream().map(m -> m.legacyId), j.containerModIds.stream())).toList());
         transformer.installedMods(jars.stream().flatMap(j -> j.mods.stream()).toList());
         transformer.accessTransformers(org.kylebeep.legacyconnector.loader.transform.LegacyAccessTransformers.of(jars));
         // -Pcoremods=true: the set's coremod class transformers run over every class of every jar, as in the game (a coremod that adds a field or an interface to

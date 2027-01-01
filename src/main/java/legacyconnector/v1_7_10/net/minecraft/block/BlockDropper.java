@@ -31,7 +31,7 @@ public class BlockDropper extends BlockDispenser {
 
     @Override
     public TileEntity createNewTileEntity(World world, int meta) {
-        return mcc$vanilla != null ? super.createNewTileEntity(world, meta) : new TileEntityDropper();
+        return mcc$games() ? super.createNewTileEntity(world, meta) : new TileEntityDropper();
     }
 
     @Override

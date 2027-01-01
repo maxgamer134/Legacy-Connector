@@ -107,7 +107,9 @@ public class EntityIronGolem extends EntityGolem {
     }
 
     public static void mcc$set$holdRoseTick(EntityIronGolem e, int v) {
-        e.mcc$holdRoseTick = v;
+        var g = e.mcc$golem();
+        if (g != null) org.kylebeep.legacyconnector.v1_12_2.entity.VanillaFields1122.IRON_GOLEM_HOLD_ROSE_TICK.set(g, v);
+        else e.mcc$holdRoseTick = v;
     }
 
     public static int mcc$get$attackTimer(EntityIronGolem e) {
@@ -116,7 +118,9 @@ public class EntityIronGolem extends EntityGolem {
     }
 
     public static void mcc$set$attackTimer(EntityIronGolem e, int v) {
-        e.mcc$attackTimer = v;
+        var g = e.mcc$golem();
+        if (g != null) org.kylebeep.legacyconnector.v1_12_2.entity.VanillaFields1122.IRON_GOLEM_ATTACK_TIMER.set(g, v);
+        else e.mcc$attackTimer = v;
     }
 
     /** Ticks since the golem started its swing (the arm animation); a mod's golem counts it down itself. */
@@ -164,7 +168,10 @@ public class EntityIronGolem extends EntityGolem {
 
     /** The village it guards (null: none within 32 blocks). */
     public Village getVillage() {
-        return villageObj;
+        if (mcc$golem() == null) return villageObj;
+        // the game's golem looks for none itself: the one 1.7.10's would have found
+        return World.mcc$get$villageCollectionObj(mcc$world()).findNearestVillage(MathHelper.floor_double(mcc$get$posX(this)),
+                MathHelper.floor_double(mcc$get$posY(this)), MathHelper.floor_double(mcc$get$posZ(this)), 32);
     }
 
     /** It looks for its village every three seconds or so and keeps to the inner part of it. */

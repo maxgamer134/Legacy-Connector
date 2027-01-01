@@ -284,6 +284,7 @@ public class BlockLeaves extends legacyconnector.v1_7_10.net.minecraft.block.Blo
             super.updateTick(world, x, y, z, rand);
             return;
         }
+        if (org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesEdits.LEAVES.listed() && org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesEdits.leavesTicked(this, world, x, y, z, rand)) return;
         if (world.isRemote) return;
         int meta = world.getBlockMetadata(x, y, z);
         if ((meta & 8) == 0 || (meta & 4) != 0) return;

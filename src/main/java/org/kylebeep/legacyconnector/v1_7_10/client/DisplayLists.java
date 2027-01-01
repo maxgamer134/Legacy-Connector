@@ -6,6 +6,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReferenceArray;
+import net.minecraft.resources.ResourceLocation;
 import org.kylebeep.legacyconnector.core.flags.Flags;
 
 /**
@@ -72,7 +73,20 @@ public final class DisplayLists {
     private static final ThreadLocal<Recording> RECORDING = new ThreadLocal<>();
     private static final ThreadLocal<int[]> DEPTH = ThreadLocal.withInitial(() -> new int[1]);
 
-    private record Recording(int id, List<Runnable> actions, boolean execute, List<String> sprites) {}
+    private static final class Recording {
+        final int id;
+        final List<Runnable> actions = new ArrayList<>();
+        final boolean execute;
+        /** The animated icons the list draws, see {@link #drawsSprite}. */
+        final List<String> sprites = new ArrayList<>(0);
+        /** The texture the list's code believes bound (1.12.2's state cache, see {@link #recordBind}); null when that is not known. */
+        ResourceLocation bound = RenderContext.texture();
+
+        Recording(int id, boolean execute) {
+            this.id = id;
+            this.execute = execute;
+        }
+    }
 
     /** The list being called from outside any list; render thread only. */
     private static Entry calling;
@@ -107,7 +121,7 @@ public final class DisplayLists {
         return id >= 0 && id < PAGES * PAGE;
     }
 
-    private static Entry get(int id) {
+    static Entry get(int id) {
         if (!inTable(id)) return OTHER.get(id);
         AtomicReferenceArray<Entry> page = TABLE.get(id >>> PAGE_BITS);
         return page == null ? null : page.get(id & (PAGE - 1));
@@ -152,7 +166,7 @@ public final class DisplayLists {
 
     public static void begin(int list, int mode) {
         if (RECORDING.get() == null) COMPILING.incrementAndGet();
-        RECORDING.set(new Recording(list, new ArrayList<>(), mode == GL_COMPILE_AND_EXECUTE, new ArrayList<>(0)));
+        RECORDING.set(new Recording(list, mode == GL_COMPILE_AND_EXECUTE));
     }
 
     public static void end() {
@@ -219,6 +233,22 @@ public final class DisplayLists {
         Recording r = RECORDING.get();
         if (r == null) return false;
         r.actions.add(action);
+        return !r.execute;
+    }
+
+    /**
+     * Keeps a bind of a texture in the list being compiled, as the driver kept the {@code glBindTexture} both games' texture managers end in: a call
+     * of the list draws with that texture whatever is bound then, and leaves it bound. 1.12.2 ({@code cached}) made the GL call only when its state
+     * manager had another texture noted, so binding the texture that is already bound is not part of its list.
+     *
+     * @return as {@link #record}
+     */
+    public static boolean recordBind(ResourceLocation texture, boolean cached, Runnable bind) {
+        Recording r = RECORDING.get();
+        if (r == null) return false;
+        if (cached && texture != null && texture.equals(r.bound)) return !r.execute;
+        r.bound = texture;
+        r.actions.add(bind);
         return !r.execute;
     }
 

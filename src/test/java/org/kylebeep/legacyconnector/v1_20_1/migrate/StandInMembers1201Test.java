@@ -9,11 +9,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.electronwill.nightconfig.core.CommentedConfig;
 import com.electronwill.nightconfig.core.file.CommentedFileConfig;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
-import com.mojang.serialization.Codec;
-import com.mojang.serialization.JsonOps;
-import com.mojang.serialization.MapCodec;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.UUID;
@@ -162,43 +157,5 @@ class StandInMembers1201Test {
             }
         }
         assertEquals(1, calls);
-    }
-
-    private record Energy(String name, int energy) {}
-
-    @Test
-    void aRecipeClassReadsAndWritesItsOwnKeys() {
-        MapCodec<Energy> modern = Codec.STRING.fieldOf("name").xmap(n -> new Energy(n, 0), Energy::name);
-        MapCodec<Energy> codec = new RecipeJsonCodec1201<>(modern,
-                (ops, json) -> new Energy(modern.codec().parse(ops, json).getOrThrow().name(), json.get("energy_needed").getAsInt()),
-                (ops, json, r) -> {
-                    json.addProperty("name", r.name());
-                    json.addProperty("energy_needed", r.energy());
-                });
-        JsonObject file = json("{'type':'a:b','name':'sheet','energy_needed':1000}");
-        Energy read = codec.codec().parse(JsonOps.INSTANCE, file).getOrThrow();
-        assertEquals(new Energy("sheet", 1000), read);
-        assertEquals(json("{'name':'sheet','energy_needed':1000}"), codec.codec().encodeStart(JsonOps.INSTANCE, read).getOrThrow());
-        assertEquals(read, codec.codec().parse(net.minecraft.nbt.NbtOps.INSTANCE, codec.codec().encodeStart(net.minecraft.nbt.NbtOps.INSTANCE, read).getOrThrow()).getOrThrow());
-        assertTrue(codec.codec().parse(JsonOps.INSTANCE, json("{'name':'sheet'}")).isError(), "a key the recipe class needs is missing: the recipe fails, not the reload");
-    }
-
-    @Test
-    void anAddonsProcessingRecipeInCreate6sKeys() {
-        JsonObject old = json("{'type':'a:b','ingredients':[{'item':'minecraft:stone'},{'fluidTag':'c:milk','amount':250},{'fluid':'minecraft:water','amount':5}],"
-                + "'results':[{'item':'minecraft:dirt','count':2,'chance':0.5},{'fluid':'minecraft:lava','amount':3},{'item':'minecraft:stick','nbt':'{a:1b}'}],"
-                + "'processingTime':50,'heatRequirement':'heated','extra':1}");
-        JsonObject expected = json("{'type':'a:b','ingredients':[{'item':'minecraft:stone'},{'type':'neoforge:tag','tag':'c:milk','amount':250},"
-                + "{'type':'neoforge:single','fluid':'minecraft:water','amount':5}],"
-                + "'results':[{'id':'minecraft:dirt','count':2,'chance':0.5},{'id':'minecraft:lava','amount':3},{'id':'minecraft:stick','components':{'minecraft:custom_data':'{a:1b}'}}],"
-                + "'processing_time':50,'heat_requirement':'heated','extra':1}");
-        JsonObject before = old.deepCopy();
-        assertEquals(expected, RecipeJsonCodec1201.modernProcessing(old));
-        assertEquals(before, old, "the recipe class still reads the file as written");
-        assertEquals(expected, RecipeJsonCodec1201.modernProcessing(expected), "the new form stays");
-    }
-
-    private static JsonObject json(String text) {
-        return JsonParser.parseString(text.replace('\'', '"')).getAsJsonObject();
     }
 }

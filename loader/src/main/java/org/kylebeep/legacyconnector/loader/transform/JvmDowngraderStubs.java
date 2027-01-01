@@ -34,7 +34,8 @@ public final class JvmDowngraderStubs {
     private static final Map<String, Optional<Target>> RESOLVED = new ConcurrentHashMap<>();
     private static final Map<String, Optional<Class<?>>> CLASSES = new ConcurrentHashMap<>();
 
-    private record Target(int opcode, String owner, String name, String desc, boolean itf) {}
+    /** {@code widened}: the stub takes and returns an older supertype of the JDK's own types, so only a call may take its place, never a method handle. */
+    private record Target(int opcode, String owner, String name, String desc, boolean itf, boolean widened) {}
 
     private JvmDowngraderStubs() {}
 
@@ -55,7 +56,7 @@ public final class JvmDowngraderStubs {
                         if (indy.bsmArgs[i] instanceof Handle handle && handle.getTag() == Opcodes.H_INVOKESTATIC
                                 && handle.getOwner().startsWith("xyz/wagyourtail/jvmdg/")) {
                             Target target = resolve(handle.getOwner(), handle.getName(), handle.getDesc());
-                            if (target == null) continue;
+                            if (target == null || target.widened) continue;
                             int tag = switch (target.opcode) {
                                 case Opcodes.INVOKESTATIC -> Opcodes.H_INVOKESTATIC;
                                 case Opcodes.INVOKEINTERFACE -> Opcodes.H_INVOKEINTERFACE;
@@ -68,7 +69,48 @@ public final class JvmDowngraderStubs {
                 }
             }
         }
-        return count;
+        return count + types(node);
+    }
+
+    /**
+     * What is left are stub classes used as a type: every downgraded record extends {@code J_L_Record}, a switch without a fitting case throws
+     * {@code J_L_MatchException}. The JDK class takes their place. A stub class that a static call still names keeps its name: the JDK has no such method.
+     */
+    private static int types(ClassNode node) {
+        java.util.Set<String> kept = new java.util.HashSet<>();
+        for (MethodNode method : node.methods) {
+            for (AbstractInsnNode insn = method.instructions.getFirst(); insn != null; insn = insn.getNext()) {
+                if (insn instanceof MethodInsnNode call && call.getOpcode() == Opcodes.INVOKESTATIC) {
+                    kept.add(call.owner);
+                } else if (insn instanceof InvokeDynamicInsnNode indy) {
+                    for (Object arg : indy.bsmArgs) if (arg instanceof Handle handle && handle.getTag() == Opcodes.H_INVOKESTATIC) kept.add(handle.getOwner());
+                }
+            }
+        }
+        int[] renamed = {0};
+        org.objectweb.asm.commons.Remapper toJdk = new org.objectweb.asm.commons.Remapper() {
+            @Override
+            public String map(String name) {
+                if (!name.startsWith("xyz/wagyourtail/jvmdg/") || kept.contains(name)) return name;
+                Class<?> type = jdkClass(name);
+                // jvmdg keeps what newer annotations say in one of its own beside the JDK's (@Deprecated(since, forRemoval)): renamed, the element
+                // would carry the same annotation twice, which reflection refuses for the whole class
+                if (type == null || type.isAnnotation()) return name;
+                renamed[0]++;
+                return Type.getInternalName(type);
+            }
+        };
+        ClassNode out = new ClassNode();
+        node.accept(new org.objectweb.asm.commons.ClassRemapper(out, toJdk));
+        if (renamed[0] == 0) return 0;
+        node.signature = out.signature;
+        node.superName = out.superName;
+        node.interfaces = out.interfaces;
+        node.fields = out.fields;
+        node.methods = out.methods;
+        node.visibleAnnotations = out.visibleAnnotations;
+        node.invisibleAnnotations = out.invisibleAnnotations;
+        return renamed[0];
     }
 
     private static Target resolve(String owner, String name, String desc) {
@@ -85,18 +127,39 @@ public final class JvmDowngraderStubs {
         for (Method m : type.getDeclaredMethods()) {
             if (Modifier.isStatic(m.getModifiers()) && Modifier.isPublic(m.getModifiers()) && m.getName().equals(name)
                     && Type.getMethodDescriptor(m).equals(desc)) {
-                return new Target(Opcodes.INVOKESTATIC, internal, name, desc, type.isInterface());
+                return new Target(Opcodes.INVOKESTATIC, internal, name, desc, type.isInterface(), false);
             }
         }
         // a stubbed instance method: the receiver is the first argument and has the JDK class's type
-        if (args.length == 0 || !args[0].getInternalName().equals(internal)) return null;
+        if (args.length == 0) return null;
+        if (!args[0].getInternalName().equals(internal)) return widened(type, args, ret, name);
         Type[] rest = new Type[args.length - 1];
         System.arraycopy(args, 1, rest, 0, rest.length);
         String instanceDesc = Type.getMethodDescriptor(ret, rest);
         for (Method m : type.getMethods()) {
             if (!Modifier.isStatic(m.getModifiers()) && m.getName().equals(name) && Type.getMethodDescriptor(m).equals(instanceDesc)) {
-                return new Target(type.isInterface() ? Opcodes.INVOKEINTERFACE : Opcodes.INVOKEVIRTUAL, internal, name, instanceDesc, type.isInterface());
+                return new Target(type.isInterface() ? Opcodes.INVOKEINTERFACE : Opcodes.INVOKEVIRTUAL, internal, name, instanceDesc, type.isInterface(), false);
             }
+        }
+        return null;
+    }
+
+    /**
+     * A type Java 8 did not have is an older supertype of it in the stub's signature: {@code J_U_SequencedCollection.removeFirst(Collection)}. The call on the
+     * JDK's interface takes the same receiver (the verifier lets any object stand for an interface), and what it returns is at least what the stub returned.
+     */
+    private static Target widened(Class<?> type, Type[] args, Type ret, String name) {
+        if (!type.isInterface() || args[0].getSort() != Type.OBJECT) return null;
+        // a type without such a supertype is Object there: J_U_R_RandomGenerator.nextInt(Object, int)
+        if (!args[0].getInternalName().equals("java/lang/Object")
+                && java.util.Arrays.stream(type.getInterfaces()).noneMatch(i -> Type.getInternalName(i).equals(args[0].getInternalName()))) return null;
+        for (Method m : type.getMethods()) {
+            Type[] own = Type.getArgumentTypes(m);
+            if (Modifier.isStatic(m.getModifiers()) || !m.getName().equals(name) || own.length != args.length - 1) continue;
+            if (!java.util.Arrays.equals(own, java.util.Arrays.copyOfRange(args, 1, args.length))) continue;
+            Type returned = Type.getReturnType(m);
+            if (!returned.equals(ret) && java.util.Arrays.stream(m.getReturnType().getInterfaces()).noneMatch(i -> Type.getType(i).equals(ret))) continue;
+            return new Target(Opcodes.INVOKEINTERFACE, Type.getInternalName(type), name, Type.getMethodDescriptor(m), true, true);
         }
         return null;
     }

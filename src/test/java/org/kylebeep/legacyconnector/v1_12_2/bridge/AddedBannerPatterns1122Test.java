@@ -32,7 +32,7 @@ import org.kylebeep.legacyconnector.core.data.TestComponents;
 import org.kylebeep.legacyconnector.v1_20_1.migrate.MigrateContext;
 
 /** A banner pattern that a mod adds to {@code BannerPattern} with Forge's EnumHelper: made in the crafting grid, kept by the item, shown by the block. */
-class AddedBannerPatterns1122Test {
+public class AddedBannerPatterns1122Test {
     private static final String RECIPE = "data/legacyconnector/recipe/banner_add_pattern.json";
     private BannerPattern[] before;
     private BannerPattern shaped, ofItem;
@@ -119,6 +119,39 @@ class AddedBannerPatterns1122Test {
         assertFalse(RecipesBanners.mcc$Added.RECIPE.matches(grid("B     ddd"), null), "the game's own are made in the loom");
         assertTrue(new RecipesBanners.RecipeAddPattern().matches(grid("B     ddd"), null));
         assertFalse(RecipesBanners.mcc$Added.RECIPE.matches(grid("d dd    d"), null), "no banner");
+    }
+
+    /** The shape a coremod uses to allow sixteen layers: the count as the limit of six sees it. */
+    public static int tenLess(int layers) {
+        return layers - 10;
+    }
+
+    /** The shaped pattern's grid with a banner that has layers already. */
+    private static boolean takes(int layers) {
+        var inv = grid("dBddd  dd");
+        var list = new legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagList();
+        for (int i = 0; i < layers; i++) {
+            var layer = new legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound();
+            layer.setString("Pattern", "bs");
+            layer.setInteger("Color", i);
+            list.appendTag(layer);
+        }
+        var banner = banner();
+        banner.getOrCreateSubCompound("BlockEntityTag").setTag("Patterns", list);
+        inv.mcc$fill(1, banner);
+        return RecipesBanners.mcc$Added.RECIPE.matches(inv, null);
+    }
+
+    @Test
+    void theGridKeepsTheLimitACoremodSets() throws Exception {
+        assertTrue(takes(5));
+        assertFalse(takes(6), "six is the game's limit");
+        EnchantmentLevelLoop1122Test.with(AddedBannerPatterns1122Test.class, CoremodSites1122.BANNER_LAYERS, "tenLess", "(I)I", new Class<?>[] {int.class}, () -> {
+            assertTrue(takes(6));
+            assertTrue(takes(15));
+            assertFalse(takes(16), "sixteen is the coremod's");
+        });
+        assertFalse(takes(6));
     }
 
     @Test

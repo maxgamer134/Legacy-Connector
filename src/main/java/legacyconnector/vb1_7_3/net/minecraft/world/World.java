@@ -1100,11 +1100,11 @@ public class World implements BlockView {
     }
     public legacyconnector.vb1_7_3.net.minecraft.entity.ai.pathing.Path findPath(legacyconnector.vb1_7_3.net.minecraft.entity.Entity entity,legacyconnector.vb1_7_3.net.minecraft.entity.Entity target,float range){
         if(entity==null||target==null||!(entity.mcc$modern instanceof net.minecraft.world.entity.Mob mob)||target.mcc$modern==null)return null;
-        return legacyconnector.vb1_7_3.net.minecraft.entity.ai.pathing.Path.mcc$wrap(mob.getNavigation().createPath(target.mcc$modern.blockPosition(),0,Math.max(1,(int)Math.ceil(range))));
+        return legacyconnector.vb1_7_3.net.minecraft.entity.ai.pathing.Path.mcc$wrap(org.kylebeep.legacyconnector.core.entity.OldPaths.orNone(mob.getNavigation().createPath(target.mcc$modern.blockPosition(),0,Math.max(1,(int)Math.ceil(range)))));
     }
     public legacyconnector.vb1_7_3.net.minecraft.entity.ai.pathing.Path findPath(legacyconnector.vb1_7_3.net.minecraft.entity.Entity entity,int x,int y,int z,float range){
         if(entity==null||!(entity.mcc$modern instanceof net.minecraft.world.entity.Mob mob))return null;
-        return legacyconnector.vb1_7_3.net.minecraft.entity.ai.pathing.Path.mcc$wrap(mob.getNavigation().createPath(new BlockPos(x,y,z),0,Math.max(1,(int)Math.ceil(range))));
+        return legacyconnector.vb1_7_3.net.minecraft.entity.ai.pathing.Path.mcc$wrap(org.kylebeep.legacyconnector.core.entity.OldPaths.orNone(mob.getNavigation().createPath(new BlockPos(x,y,z),0,Math.max(1,(int)Math.ceil(range)))));
     }
     /** Biny's historical name refers to the daytime sky-darkening test, not a spawn gamerule. */
     public boolean canMonsterSpawn(){return mcc$level!=null&&mcc$level.getSkyDarken()<4;}

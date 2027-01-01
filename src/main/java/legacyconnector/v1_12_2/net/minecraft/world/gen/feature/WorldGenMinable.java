@@ -52,6 +52,9 @@ public class WorldGenMinable extends WorldGenerator {
 
     @Override
     public boolean generate(World worldIn, Random rand, BlockPos position) {
+        Boolean answered = org.kylebeep.legacyconnector.api.internal.GeneratorAnswers.ask1122(org.kylebeep.legacyconnector.api.LegacyGenerators.Kind.ORE, this, worldIn, rand, position, oreBlock, null, numberOfBlocks,
+                pos -> replaceable(worldIn, pos));
+        if (answered != null) return answered;
         return org.kylebeep.legacyconnector.core.worldgen.OreSpread.vein(position.getX(), position.getY(), position.getZ(), () -> mcc$vein(worldIn, rand, position));
     }
 

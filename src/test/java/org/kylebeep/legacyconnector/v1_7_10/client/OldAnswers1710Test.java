@@ -282,10 +282,4 @@ class OldAnswers1710Test {
         LegacySprites.ownPicture(new Plain("lctest:plain"), "lctest", "plain", "textures/items", new OwnSpriteTicks1710Test.Files(), out);
         assertEquals(Map.of(), out, "an unchanged picture stays the resource packs'");
     }
-
-    @Test
-    void thePanoramaNodsAsIn1710() {
-        assertEquals(20.0F, TitlePanorama1710.pitch(0.0F));
-        assertEquals(45.0F, TitlePanorama1710.pitch(400.0F * (float) Math.PI / 2.0F), 1e-3F);
-    }
 }

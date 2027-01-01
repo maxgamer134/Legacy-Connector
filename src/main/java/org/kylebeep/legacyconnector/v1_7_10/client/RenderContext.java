@@ -158,6 +158,10 @@ public final class RenderContext {
         boolean bakeFacing;
         /** While a list is baked: it set something of its own that no {@link BakeState} holds (see {@link #unkept}). */
         boolean bakeOwn;
+        /** While a list is baked: 1 the caller's texture is bound, 2 the list bound one. */
+        int bakeTexture;
+        /** Whether something of the list being baked was drawn with the caller's texture. */
+        boolean bakeTextureDep;
         boolean bakeColorDep;
         /** While a display list is baked: the light directions in the list's own space, and whether a colour was made for them ({@link LitTint}). */
         org.joml.Vector3f[] bakeLights;
@@ -1261,6 +1265,13 @@ public final class RenderContext {
     }
 
     public static void bindTexture(ResourceLocation rl) {
+        // while a display list is compiled the bind is part of the list: every way a mod binds a texture ended in glBindTexture
+        if (DisplayLists.recording() && DisplayLists.recordBind(rl, false, () -> bindTexture(rl))) return;
+        bindUnkept(rl);
+    }
+
+    /** {@link #bindTexture} for a caller that has kept the bind in the list being compiled itself. */
+    public static void bindUnkept(ResourceLocation rl) {
         // the resources being reloaded are not visible yet while the pack is built (mods bind textures in TextureStitchEvent.Pre)
         if (org.kylebeep.legacyconnector.core.pack.GeneratedPack.building()) return;
         bindNow(rl);
@@ -1288,6 +1299,7 @@ public final class RenderContext {
         }
         checkExists(rl);
         State st = st();
+        if (st.activeUnit != 0) uncomparedWhileBaking(st);
         if (st.activeUnit != 0 && st.capture == null && rl != null && RenderSystem.isOnRenderThread()) {
             // bound on another unit (a pass's sampler input, through the texture manager): that unit's texture, not the one geometry draws with
             var manager = Minecraft.getInstance().getTextureManager();
@@ -1303,6 +1315,7 @@ public final class RenderContext {
             org.kylebeep.legacyconnector.core.glsl.LegacyPrograms.bindUnit(st.activeUnit, rl);
             return;
         }
+        if (st.bakeTexture == 1) st.bakeTexture = 2;
         st.texture = rl;
         st.sheet = null;
         if (RenderSystem.isOnRenderThread()) boundById = -1;
@@ -1342,6 +1355,7 @@ public final class RenderContext {
 
     /** Legacy code bound this GL texture and no location stands for it (render thread). */
     public static void mcc$boundById(int id) {
+        uncomparedWhileBaking(st()); // a baked list leaves only a texture that has a name
         boundById = id;
     }
 
@@ -1385,6 +1399,7 @@ public final class RenderContext {
     }
 
     public static void setSheet(String path) {
+        if (DisplayLists.recording() && DisplayLists.record(() -> setSheet(path))) return; // goes with the bind before it
         st().sheet = path;
     }
 
@@ -1876,7 +1891,16 @@ public final class RenderContext {
         return st().pointSize;
     }
 
-    /** What GL answers for GL_LINE_WIDTH: the width the mod set last, 1 where it set none. */
+    /** A list being replayed changes state that {@link BakeState} does not compare (fog, lights, materials): it is not baked, or its later calls would lose the change. */
+    public static void mcc$changesUncompared() {
+        st().gl.changes++;
+    }
+
+    /** {@link #mcc$changesUncompared} for state whose change matters to nobody but a list being baked now. */
+    private static void uncomparedWhileBaking(State s) {
+        if (s.bakeColor != 0) s.gl.changes++;
+    }
+
     /** {@code glEnable(GL_LINE_STIPPLE)}: the dots are window pixels, so a display list that switches it on is not baked. */
     public static void setLineStipple(boolean on) {
         State s = st();
@@ -1910,6 +1934,7 @@ public final class RenderContext {
         return st().lineStipple;
     }
 
+    /** What GL answers for GL_LINE_WIDTH: the width the mod set last, 1 where it set none. */
     public static float lineWidth() {
         float width = st().lineWidth;
         return width <= 0.0F ? LineStrip.LEFT_BY_THE_GAME : width;
@@ -3415,6 +3440,7 @@ public final class RenderContext {
         }
         // GL_TEXTURE_BIT also saves the bound texture: DragonAPI's tooltip pushes every attribute, draws its text (binding the font sheet)
         // and pops, and ChromatiCraft's Lexicon then drew its book art without binding it again, as the font atlas (a wall of characters)
+        if ((m & GL_TEXTURE_BIT) != 0) st.bakeTextureDep |= st.bakeTexture != 0; // back to what it was: maybe the caller's
         if ((m & GL_TEXTURE_BIT) != 0 && s.texture() != null && !s.texture().equals(st.texture)) {
             bindTexture(s.texture());
             st.sheet = s.sheet();
@@ -3737,6 +3763,7 @@ public final class RenderContext {
 
         private final org.joml.Matrix4f startPose;
         private final org.joml.Matrix3f startNormal;
+        private final int boundBefore;
 
         private BakeRun(State s, PoseStack pose, Frame frame) {
             this.startPose = new org.joml.Matrix4f(pose.last().pose());
@@ -3748,6 +3775,7 @@ public final class RenderContext {
             this.attribs = s.attribs.size();
             this.cullSet = s.cullSet;
             this.ownBefore = s.bakeOwn;
+            this.boundBefore = boundById;
             this.colorSum = s.colorSum;
             for (int i = 0; i < 6; i++) clipPlanes[i] = s.clipPlanes[i].clone();
             this.secondary = s.secondary.clone();
@@ -3762,6 +3790,7 @@ public final class RenderContext {
 
         /** Puts back what {@link #ownState} is about; all of it was off at the call ({@link RenderContext#unkept}). */
         private void restoreOwn() {
+            boundById = boundBefore;
             for (int i = 0; i < 6; i++) System.arraycopy(clipPlanes[i], 0, s.clipPlanes[i], 0, 4);
             System.arraycopy(secondary, 0, s.secondary, 0, 3);
             System.arraycopy(stippleRows, 0, s.stippleRows, 0, 32);
@@ -3969,6 +3998,8 @@ public final class RenderContext {
         s.bakeFacing = false;
         s.bakeOwn = false;
         s.bakeColorDep = false;
+        s.bakeTexture = 1;
+        s.bakeTextureDep = false;
         s.bakeProj = slot == null && projected(s) ? texProj(s, pose) : null;
         s.bakeProjLost = false;
         return r;
@@ -3994,11 +4025,51 @@ public final class RenderContext {
         s.a = c[3];
     }
 
+    /** A texture as {@link #bindTexture} and {@link #setSheet} leave it. */
+    record BoundTexture(ResourceLocation texture, String sheet) {}
+
+    /** The recorder of a baking run takes geometry now. */
+    static void bakeDraws() {
+        State s = st();
+        if (s.bakeTexture == 1) s.bakeTextureDep = true;
+    }
+
+    /** Whether what the list drew, or the texture it leaves, depends on the texture it was called with. */
+    static boolean bakeTextureDependent(BakeRun run) {
+        return run.s.bakeTextureDep;
+    }
+
+    /** The texture bound after the list when it bound one itself, else null. */
+    static BoundTexture bakeTextureSet(BakeRun run, BakeState before) {
+        State s = run.s;
+        return s.bakeTexture == 2 || !java.util.Objects.equals(s.sheet, before.sheet()) ? new BoundTexture(s.texture, s.sheet) : null;
+    }
+
+    /** Binds the texture a baked list leaves bound (what its replay would have bound last). */
+    static void setTextureAfterBake(BoundTexture left) {
+        State s = st();
+        s.texture = left.texture();
+        s.sheet = left.sheet();
+        boundById = -1;
+        shaderTexture(left.texture());
+    }
+
+    private static void shaderTexture(ResourceLocation rl) {
+        var game = Minecraft.getInstance(); // none in unit tests
+        if (rl != null && rl != UNKNOWN_TEXTURE && game != null && game.getTextureManager() != null) RenderSystem.setShaderTexture(0, rl);
+    }
+
     /** The same state with the colour left out of the comparison. */
     static BakeState withoutColor(BakeState k) {
-        return new BakeState(k.texture(), k.sheet(), k.texture2d(), k.blend(), k.depthTest(), k.additive(), k.additiveAlpha(), k.lighting(), k.lightmap(),
+        return without(k, true, false);
+    }
+
+    /** The same state with the colour or the texture left out of the comparison. */
+    static BakeState without(BakeState k, boolean color, boolean texture) {
+        if (!color && !texture) return k;
+        return new BakeState(texture ? null : k.texture(), texture ? null : k.sheet(), k.texture2d(), k.blend(), k.depthTest(), k.additive(), k.additiveAlpha(), k.lighting(), k.lightmap(),
                 k.legacyDepthTest(), k.depthWrite(), k.polygonFront(), k.polygonBack(), k.lineWidth(), k.armorLayering(), k.overSkin(), k.exactDepthState(), k.compatPack(), k.forcedLight(), k.blendSrc(),
-                k.blendDst(), k.depthFunc(), k.colorWrite(), k.light(), k.overlay(), k.kind(), 0, 0, 0, 0, k.alphaTest(), k.alphaFunc(), k.alphaRef(),
+                k.blendDst(), k.depthFunc(), k.colorWrite(), k.light(), k.overlay(), k.kind(), color ? 0 : k.r(), color ? 0 : k.g(), color ? 0 : k.b(), color ? 0 : k.a(), k.alphaTest(), k.alphaFunc(), k.alphaRef(),
                 k.fog(), k.cull(), k.startCulled(), k.cullFace(), k.frontFace(), k.flat(), k.smooth(), k.worldFog(), k.skyFog(), k.projected());
     }
 
@@ -4009,8 +4080,10 @@ public final class RenderContext {
         if (f == run.frame) s.frames.pop();
         run.restoreOwn();
         s.bakeColor = 0;
+        s.bakeTexture = 0;
         s.bakeLights = null;
         s.bakeProj = null;
+        if (!java.util.Objects.equals(s.texture, before.texture())) shaderTexture(before.texture());
         s.texture = before.texture();
         s.sheet = before.sheet();
         s.texture2d = before.texture2d();
@@ -4051,6 +4124,21 @@ public final class RenderContext {
 
     /** Whether the emulated state is what {@code before} says (a list that changes the state for its caller cannot be baked). */
     static boolean bakeStateIs(BakeState before, boolean ignoreColor, boolean inSlot) {
+        State st = st();
+        ResourceLocation texture = st.texture;
+        String sheet = st.sheet;
+        // another texture left bound is no obstacle: the baked list binds it (bakeTextureSet)
+        st.texture = before.texture();
+        st.sheet = before.sheet();
+        try {
+            return bakeStateIsButTexture(before, ignoreColor, inSlot);
+        } finally {
+            st.texture = texture;
+            st.sheet = sheet;
+        }
+    }
+
+    private static boolean bakeStateIsButTexture(BakeState before, boolean ignoreColor, boolean inSlot) {
         State s = st();
         Frame f = s.frames.peek();
         if (f == null || s.matrixMode != GL_MODELVIEW || s.activeUnit != 0 || !inSlot && !s.itemBrightness.isEmpty()) return false;
@@ -4453,7 +4541,9 @@ public final class RenderContext {
     public static void mcc$texGeni(int coord, int pname, int param) {
         coord -= 0x2000;
         if (coord < 0 || coord > 3 || pname != 0x2500) return;
-        st().texGenMode[coord] = param;
+        State s = st();
+        uncomparedWhileBaking(s);
+        s.texGenMode[coord] = param;
     }
 
     /** {@code glGetTexGen}: the mode or a plane (an eye plane as GL keeps it, in eye space); empty for anything else. */
@@ -4474,6 +4564,7 @@ public final class RenderContext {
         coord -= 0x2000;
         if (coord < 0 || coord > 3) return;
         State s = st();
+        uncomparedWhileBaking(s);
         if (pname == 0x2501) {
             s.texGenObjPlane[coord] = new float[] {x, y, z, w};
         } else if (pname == 0x2502) {

@@ -564,7 +564,7 @@ public final class CoremodSitesGame1122 {
         var item = legacyStack.getItem() instanceof legacyconnector.v1_12_2.net.minecraft.item.ItemFood f ? f : null;
         int hunger = food.nutrition();
         float modifier = food.nutrition() > 0 ? food.saturation() / (2.0F * food.nutrition()) : 0.0F;
-        eat(legacyconnector.v1_12_2.net.minecraft.util.FoodStats.mcc$of(data), data, item, legacyStack, legacyPlayer, hunger, modifier, original, data::eat);
+        eat(org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesHeads.foodStats1122(data), data, item, legacyStack, legacyPlayer, hunger, modifier, original, data::eat);
     }
 
     /** FoodStats.addStats(ItemFood, ItemStack) of the shim: true when the hooks ran the eating (else the shim adds the food's values itself). */

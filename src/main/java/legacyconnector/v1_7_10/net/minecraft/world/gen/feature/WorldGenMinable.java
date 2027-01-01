@@ -70,6 +70,9 @@ public class WorldGenMinable extends WorldGenerator {
 
     @Override
     public boolean generate(World world, Random rand, int x, int y, int z) {
+        Boolean answered = org.kylebeep.legacyconnector.api.internal.GeneratorAnswers.ask1710(org.kylebeep.legacyconnector.api.LegacyGenerators.Kind.ORE, this, world, rand, x, y, z, field_150519_a, mcc$oreById, mineableBlockMeta,
+                field_150518_c, mcc$targetById, numberOfBlocks);
+        if (answered != null) return answered;
         mcc$lookUp();
         if (field_150519_a == null || field_150518_c == null) return false;
         return org.kylebeep.legacyconnector.core.worldgen.OreSpread.vein(x, y, z, () -> mcc$vein(world, rand, x, y, z));

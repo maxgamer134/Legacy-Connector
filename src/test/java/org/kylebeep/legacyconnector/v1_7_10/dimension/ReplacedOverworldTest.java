@@ -62,7 +62,8 @@ class ReplacedOverworldTest {
         swap(OwnAnswers1710.Sky.class);
         var sky = new OwnAnswers1710.Sky();
         sky.registerWorld(seeded());
-        assertNull(sky.worldChunkMgr, "the game's terrain keeps the biomes it has");
+        assertEquals(legacyconnector.v1_7_10.net.minecraft.world.biome.WorldChunkManager.WorldView.class, sky.worldChunkMgr.getClass(), "the game's terrain keeps the biomes it has");
+        assertNotNull(sky.worldChunkMgr.getBiomesToSpawnIn(), "what a provider asks for its spawn");
     }
 
     private static Broken1710.Yard seeded() {

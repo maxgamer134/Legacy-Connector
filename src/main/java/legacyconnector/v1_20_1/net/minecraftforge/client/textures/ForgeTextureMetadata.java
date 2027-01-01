@@ -2,6 +2,7 @@ package legacyconnector.v1_20_1.net.minecraftforge.client.textures;
 
 import com.google.gson.JsonObject;
 import java.io.IOException;
+import java.util.Optional;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.metadata.MetadataSectionSerializer;
 import net.minecraft.server.packs.resources.Resource;
@@ -33,18 +34,19 @@ public final class ForgeTextureMetadata {
     /** Layer: the loader name the texture's {@code forge} section gives, registered or not; null when it names none. */
     @Nullable
     public static ResourceLocation mcc$loaderName(@Nullable Resource resource) throws IOException {
-        return resource == null ? null : resource.metadata().getSection(NAME).orElse(null);
+        return resource == null ? null : resource.metadata().getSection(NAME).flatMap(name -> name).orElse(null);
     }
 
-    private static final MetadataSectionSerializer<ResourceLocation> NAME = new MetadataSectionSerializer<>() {
+    /** An Optional: the game takes no null for a section that is there. */
+    private static final MetadataSectionSerializer<Optional<ResourceLocation>> NAME = new MetadataSectionSerializer<>() {
         @Override
         public String getMetadataSectionName() {
             return "forge";
         }
 
         @Override
-        public ResourceLocation fromJson(JsonObject json) {
-            return json.has("loader") ? ResourceLocation.tryParse(GsonHelper.getAsString(json, "loader")) : null;
+        public Optional<ResourceLocation> fromJson(JsonObject json) {
+            return json.has("loader") ? Optional.ofNullable(ResourceLocation.tryParse(GsonHelper.getAsString(json, "loader"))) : Optional.empty();
         }
     };
 

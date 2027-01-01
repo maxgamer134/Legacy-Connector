@@ -36,6 +36,8 @@ public class WorldGenFlowers extends WorldGenerator {
 
     @Override
     public boolean generate(World world, Random random, int x, int y, int z) {
+        Boolean answered = org.kylebeep.legacyconnector.api.internal.GeneratorAnswers.ask1710(org.kylebeep.legacyconnector.api.LegacyGenerators.Kind.FLOWERS, this, world, random, x, y, z, field_150552_a, mcc$byId, field_150551_b, null, null, 0);
+        if (answered != null) return answered;
         Block plant = plant();
         if (plant == null) return false;
         for (int i = 0; i < 64; i++) {

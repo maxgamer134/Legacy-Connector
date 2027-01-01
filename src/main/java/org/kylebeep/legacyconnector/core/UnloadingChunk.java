@@ -78,6 +78,36 @@ public final class UnloadingChunk {
         during(level, going.getPos().toLong(), going, saved, post);
     }
 
+    /**
+     * Tells the tile entities of an unloaded chunk that they go, after its data was made. Up to 1.12.2 the chunk was still one of the loaded ones then: a
+     * hosted tile entity ({@link #leaving}) that looks at its neighbours finds it. Without that the server loaded it again for the question, which unloaded
+     * it again, and so on.
+     */
+    public static void tiles(ServerLevel level, LevelChunk going, Runnable tell) {
+        if (going.loaded || !level.getServer().isSameThread() || !LegacyConfig.unloadEventChunk()) tell.run();
+        else tiles(level, going.getPos().toLong(), going, tell);
+    }
+
+    static void tiles(Object ofLevel, long at, Object unloading, Runnable tell) {
+        Supplier<Void> run = () -> {
+            tell.run();
+            return null;
+        };
+        within(ofLevel, at, unloading, LATE, () -> asking(false, run), run);
+    }
+
+    /** A hosted tile entity's own unload callback. */
+    public static void leaving(Runnable callback) {
+        if (!writing()) {
+            callback.run();
+            return;
+        }
+        asking(true, () -> {
+            callback.run();
+            return null;
+        });
+    }
+
     static void during(Object ofLevel, long at, Object unloading, boolean saved, Runnable post) {
         Supplier<Void> run = () -> {
             post.run();

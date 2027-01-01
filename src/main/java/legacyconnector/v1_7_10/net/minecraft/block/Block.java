@@ -114,6 +114,13 @@ public class Block {
     public net.minecraft.world.level.block.Block mcc$modern;
     /** Non-null for wrappers of vanilla (or modern-only) blocks. */
     public org.kylebeep.legacyconnector.v1_7_10.bridge.VanillaInfo mcc$vanilla;
+    /** This mod's block runs in the vanilla one, which holds its own tile entity ({@code VanillaSwap1710}): what the old game's class did with the tile entity is done here. */
+    public boolean mcc$ownTiles;
+
+    /** Whether the game does today what this block's 1.7.10 class did: a vanilla block, or a mod's in its place that uses the game's tile entity. */
+    protected final boolean mcc$games() {
+        return mcc$vanilla != null && !mcc$ownTiles;
+    }
     /** LC: the legacy id registered for this object, plus one (0: none yet); kept in step with the bridge's id table (lock-free idOf). */
     public volatile int mcc$registeredIdPlusOne;
     /** LC: a modern-only id, packed with the {@code IdCache} generation it was computed in (0: none). */

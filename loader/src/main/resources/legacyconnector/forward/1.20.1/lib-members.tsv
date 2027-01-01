@@ -1,0 +1,10 @@
+# Library bridges: renamed methods and fields of libraries whose 1.21.1 build changed (format of mc-members.tsv, read after it).
+# Mekanism Generators 10.4 to 10.7: gases are chemicals
+mekanism/generators/common/config/GeneratorsConfig	turbineVentGasFlow	:*	turbineVentChemicalFlow
+mekanism/generators/common/config/GeneratorsConfig	turbineDisperserGasFlow	:*	turbineDisperserChemicalFlow
+mekanism/generators/common/config/GeneratorsConfig	turbineGasPerTank	:*	turbineChemicalPerTank
+# Mekanism 10.4 to 10.7: the four builders merged (lib-classes.tsv); only the old owner tells whose builder() it was. The forms with a texture go on to ChemicalCompat (lib-calls.tsv)
+mekanism/api/chemical/infuse/InfuseTypeBuilder	builder	*	infuseType
+mekanism/api/chemical/pigment/PigmentBuilder	builder	*	pigment
+mekanism/api/chemical/gas/GasBuilder	builder	(Lnet/minecraft/resources/ResourceLocation;)Lmekanism/api/chemical/gas/GasBuilder;	gas
+mekanism/api/chemical/slurry/SlurryBuilder	builder	(Lnet/minecraft/resources/ResourceLocation;)Lmekanism/api/chemical/slurry/SlurryBuilder;	slurry

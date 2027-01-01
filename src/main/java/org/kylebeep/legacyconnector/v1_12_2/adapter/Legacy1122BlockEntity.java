@@ -135,9 +135,22 @@ public class Legacy1122BlockEntity extends net.minecraft.world.level.block.entit
         var block = now.getBlock();
         if (old.getBlock() != block) return true;
         if (!block.hasTileEntity(now)) return true;
-        TileEntity next = block.createTileEntity(world, now);
+        TileEntity next = tried(block, world, pos, now);
         if (next == null || next.getClass() != tile.getClass()) return true;
-        return block.hasTileEntity(old) && org.kylebeep.legacyconnector.util.TileKinds.differ(() -> block.createTileEntity(world, old), () -> block.createTileEntity(world, now), TileEntity.class);
+        return block.hasTileEntity(old) && org.kylebeep.legacyconnector.util.TileKinds.differ(() -> tried(block, world, pos, old), () -> tried(block, world, pos, now), TileEntity.class);
+    }
+
+    /**
+     * A tile entity made only to be looked at. It gets its world and place like every one the old chunk made: a mod whose constructor hands the tile to its own
+     * scheduler asks the world there whether the tile still stands, and without a world that task failed at every tick and held up the ones after it.
+     */
+    private static TileEntity tried(legacyconnector.v1_12_2.net.minecraft.block.Block block, legacyconnector.v1_12_2.net.minecraft.world.World world,
+            legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos pos, IBlockState state) {
+        TileEntity tile = block.createTileEntity(world, state);
+        if (tile == null || world == null) return tile;
+        tile.setWorld(world);
+        tile.setPos(pos);
+        return tile;
     }
 
     /** The same legacy block got another state: its tile entity goes when that state has another kind, and the new one is made at once, as in 1.12. */
@@ -386,7 +399,7 @@ public class Legacy1122BlockEntity extends net.minecraft.world.level.block.entit
         TileEntity te = legacy;
         if (te != null) {
             try {
-                te.onChunkUnload();
+                org.kylebeep.legacyconnector.core.UnloadingChunk.leaving(te::onChunkUnload);
             } catch (RuntimeException | LinkageError e) {
                 LOG.warn("Legacy tile entity {} failed in onChunkUnload: {}", te.getClass().getName(), e.toString());
             }
@@ -598,13 +611,13 @@ public class Legacy1122BlockEntity extends net.minecraft.world.level.block.entit
             else hostedPending = tag.getCompound("hosted");
             return;
         }
-        CompoundTag flat = tag.contains("legacy") ? null : flatLegacyTag(tag);
-        if (tag.contains("legacy") || flat != null) {
-            // a tag in the 1.12 shape (fields of the tile entity at the top level: /setblock ...{color:5}, /data merge, a structure template, an item's
-            // BlockEntityTag) is the legacy tile entity's own data; the layer's saves keep it under "legacy"
+        // the game's own block entity stood here (a furnace of a world from before the mod): 1.12.2 saved both in one shape
+        CompoundTag game = tag.contains("legacy") ? null : org.kylebeep.legacyconnector.core.GameTileData.read(this, tag, registries,
+                stack -> org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.view(stack).writeToNBT(new NBTTagCompound()).mcc$modern());
+        CompoundTag own = game != null ? game : org.kylebeep.legacyconnector.core.data.TileFields.of(tag, legacy != null);
+        if (own != null) {
             // the layer's own saves get mods' data fixes, as the original's chunk loading ran them (not the client's copy of the data)
-            pending = flat != null ? flat : level != null && level.isClientSide ? tag.getCompound("legacy")
-                    : org.kylebeep.legacyconnector.v1_12_2.bridge.DataFix1122.tile(tag.getCompound("legacy"), tag, this);
+            pending = !tag.contains("legacy") || level != null && level.isClientSide ? own : org.kylebeep.legacyconnector.v1_12_2.bridge.DataFix1122.tile(own, tag, this);
             // Saved at another position (Create contraptions and Sable/Create Aeronautics sub-levels load a moved block's tag into a new
             // block entity, fixing only the modern x/y/z): readFromNBT must see where the tile entity is now.
             if (pending.contains("x") && (pending.getInt("x") != worldPosition.getX() || pending.getInt("y") != worldPosition.getY()
@@ -615,7 +628,7 @@ public class Legacy1122BlockEntity extends net.minecraft.world.level.block.entit
                 pending.putInt("z", worldPosition.getZ());
             }
             lastGood = pending;
-            if (flat != null) org.kylebeep.legacyconnector.v1_12_2.bridge.DataFix1122.forget(this);
+            if (!tag.contains("legacy")) org.kylebeep.legacyconnector.v1_12_2.bridge.DataFix1122.forget(this);
             String kept = tag.getString(org.kylebeep.legacyconnector.v1_12_2.bridge.TileTurns1122.KEY);
             turns = kept.isEmpty() ? null : kept;
             if (readInPlace(pending)) {
@@ -626,18 +639,6 @@ public class Legacy1122BlockEntity extends net.minecraft.world.level.block.entit
             legacy = null;
             failed = false;
         }
-    }
-
-    /** The keys every modern block entity tag may carry; anything else at the top level is a 1.12 tile entity field. */
-    private static final java.util.Set<String> MODERN_KEYS = java.util.Set.of("x", "y", "z", "id", "components", "neoforge:attachments", "keepPacked",
-            "ForgeDataVersion");
-
-    /** The tag as the legacy tile entity's data when it holds fields of its own, else null. */
-    private static CompoundTag flatLegacyTag(CompoundTag tag) {
-        for (String key : tag.getAllKeys()) {
-            if (!MODERN_KEYS.contains(key)) return tag.copy();
-        }
-        return null;
     }
 
     /** The legacy NBT of the last successful save or load (see NbtSaveGuard). */

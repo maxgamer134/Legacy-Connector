@@ -274,7 +274,7 @@ public final class EntityCompat {
     }
 
     public static Fluid bucketFluid(Supplier<? extends Fluid> fluid) {
-        return fluid.get();
+        return LiquidBlocks1201.bucketFluid(fluid); // Forge asked it when the bucket was used: one not registered yet is written in later
     }
 
     /**

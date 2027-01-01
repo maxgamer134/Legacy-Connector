@@ -94,7 +94,7 @@ public final class VanillaOverrides1710 {
         for (Class<?> cls : classes) {
             for (EntityType<?> type : types(cls)) {
                 EntityRenderer<?> before = (next == null ? now : next).get(type);
-                if (before == null || before instanceof Override1710) continue;
+                if (before == null || org.kylebeep.legacyconnector.client.ReplacedLivingRenderer.inside(before) instanceof Override1710) continue;
                 if (next == null) next = new HashMap<>(now);
                 next.put(type, wrap.apply(before));
             }
@@ -109,7 +109,7 @@ public final class VanillaOverrides1710 {
     /** The game's renderer behind one of these, else the renderer itself: for a draw that is to have the game's look. */
     @SuppressWarnings("unchecked")
     public static <T extends Entity> EntityRenderer<T> original(EntityRenderer<T> renderer) {
-        return renderer instanceof Override1710 o ? (EntityRenderer<T>) (EntityRenderer<?>) o.vanilla : renderer;
+        return org.kylebeep.legacyconnector.client.ReplacedLivingRenderer.inside(renderer) instanceof Override1710 o ? (EntityRenderer<T>) (EntityRenderer<?>) o.vanilla : renderer;
     }
 
     /** Client state apart from the class the renderer map calls. */
@@ -133,7 +133,7 @@ public final class VanillaOverrides1710 {
         private static void install(List<Class<?>> classes) {
             var dispatcher = context.getEntityRenderDispatcher();
             var before = dispatcher.renderers;
-            var next = wrapped(before, classes, r -> new Override1710(context, r));
+            var next = wrapped(before, classes, r -> org.kylebeep.legacyconnector.client.ReplacedLivingRenderer.around(context, r, new Override1710(context, r)));
             if (next == null) return;
             dispatcher.renderers = next;
             next.forEach((type, renderer) -> {

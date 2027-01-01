@@ -10,11 +10,11 @@ import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ArmorMaterial;
 import net.minecraft.world.item.ItemStack;
 import org.kylebeep.legacyconnector.v1_20_1.migrate.ArmorCompat;
-import org.kylebeep.legacyconnector.v1_20_1.migrate.LegacyArmorResource;
+import org.kylebeep.legacyconnector.v1_20_1.migrate.ArmorTexture1201;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
-/** Forge asked the armor layer for the texture ({@code getArmorResource}, to 1.20.1): a mod's own layer class answers for the armor it draws. */
+/** Forge asked the armor layer for the texture ({@code getArmorResource}, to 1.20.1): a mod's own layer class or its injection there answers for the armor drawn. */
 @Mixin(HumanoidArmorLayer.class)
 public abstract class HumanoidArmorLayerResource1201Mixin {
     @WrapOperation(method = "renderArmorPiece(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/entity/EquipmentSlot;ILnet/minecraft/client/model/HumanoidModel;FFFFFF)V",
@@ -23,11 +23,7 @@ public abstract class HumanoidArmorLayerResource1201Mixin {
             require = 0)
     private ResourceLocation legacyconnector$ownTexture(Entity entity, ItemStack armor, ArmorMaterial.Layer layer, boolean innerModel, EquipmentSlot slot,
             Operation<ResourceLocation> original) {
-        if (this instanceof LegacyArmorResource own) {
-            boolean overlay = armor.getItem() instanceof ArmorItem item && ArmorCompat.isOverlay(item.getMaterial().value(), layer);
-            ResourceLocation texture = own.getArmorResource(entity, armor, slot, overlay ? "overlay" : null);
-            if (texture != null) return texture;
-        }
-        return original.call(entity, armor, layer, innerModel, slot);
+        boolean overlay = armor.getItem() instanceof ArmorItem item && ArmorCompat.isOverlay(item.getMaterial().value(), layer);
+        return ArmorTexture1201.ask(this, entity, armor, slot, overlay ? "overlay" : null, () -> original.call(entity, armor, layer, innerModel, slot));
     }
 }

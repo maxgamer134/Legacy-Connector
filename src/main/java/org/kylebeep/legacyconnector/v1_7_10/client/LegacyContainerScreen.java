@@ -241,7 +241,7 @@ public class LegacyContainerScreen extends AbstractContainerScreen<LegacyMenu> {
                 graphics.pose().translate(0.0F, 0.0F, FOREGROUND_Z); // for what follows the super call
             };
             // Runs the mod's own drawScreen override (CoFH draws its tooltips and gauge hovers there).
-            if (!ScreenGuard.run(this, () -> legacy.drawScreen(mouseX, mouseY, partialTick))) failed = true;
+            if (!ScreenGuard.run(this, () -> legacy.drawScreen(mouseX, mouseY, LegacyScreen.partialTicks(partialTick)))) failed = true;
         } finally {
             legacy.mcc$window = null;
             RenderContext.end();
@@ -381,7 +381,7 @@ public class LegacyContainerScreen extends AbstractContainerScreen<LegacyMenu> {
         if (legacy == null || failed) return;
         RenderContext.beginGui(graphics);
         try {
-            failed = !ScreenGuard.run(this, () -> legacy.mcc$drawBackground(partialTick, mouseX, mouseY));
+            failed = !ScreenGuard.run(this, () -> legacy.mcc$drawBackground(LegacyScreen.partialTicks(partialTick), mouseX, mouseY));
         } finally {
             RenderContext.end();
         }
@@ -506,7 +506,7 @@ public class LegacyContainerScreen extends AbstractContainerScreen<LegacyMenu> {
             if (keyPairing.press(key, legacyKey, modifiers, this::sendKey)) return true;
             if (legacyKey != 0 && legacyKey != 1) {
                 boolean[] textInput = {false};
-                failed = !ScreenGuard.run(this, () -> textInput[0] = legacy.mcc$keyPressed(legacyKey));
+                failed = !ScreenGuard.run(this, () -> textInput[0] = legacy.mcc$keyPressed(org.kylebeep.legacyconnector.core.input.KeyCharacters.control(key), legacyKey));
                 if (textInput[0]) return true;
                 // the legacy GuiContainer.keyTyped decides whether the inventory key closes (a text field of the GUI's own keeps it)
                 if (!failed && this.minecraft != null && this.minecraft.options.keyInventory.matches(key, scanCode)) return true;

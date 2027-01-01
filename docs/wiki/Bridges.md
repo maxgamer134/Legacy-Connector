@@ -13,7 +13,7 @@ add-on needs others:
 
 | Legacy library | Modern replacement | Status |
 |---|---|---|
-| Baubles 1.0 (`baubles.api`) | [Curios](https://www.curseforge.com/minecraft/mc-mods/curios) | Baubles is skipped; `IBauble` items become curios in the ring/necklace/belt slots; `BaublesApi.getBaubles` reads the Curios slots. Slots that mods add through Baubles Expanded (`BaubleExpandedSlots`) become Curios slots. Eight are in every pack (amulet, two rings, belt, head, body, charm, trinket); the first head, body, charm or trinket slot a mod asks for is the one that is there, every further slot comes after the eight: `cape` is `back`, `gauntlet` is `hands`, any other kind gets a slot of its own name. When bauble mods of 1.7.10 and 1.12.2 want a different number of places in a slot, the larger one counts. The manual slot list in `Baubles.cfg` is not read. |
+| Baubles 1.0 (`baubles.api`) | [Curios](https://www.curseforge.com/minecraft/mc-mods/curios) | Baubles is skipped; `IBauble` items become curios in the ring/necklace/belt slots; `BaublesApi.getBaubles` reads the Curios slots. Slots that mods add through Baubles Expanded (`BaubleExpandedSlots`) become Curios slots. The four of Baubles are there from the start (amulet, two rings, belt), those mods ask for follow in their order: `cape` is `back`, `gauntlet` is `hands`, any other kind gets a slot of its own name. When bauble mods of 1.7.10 and 1.12.2 want a different number of places in a slot, the larger one counts. A pack that switches on `manualSlotSelection` in `config/Baubles.cfg` has exactly the slots of its list; the stack limits per slot and the kinds allowed in the universal slot are read from there as well. Baubles with an enchantment of its `soulBoundEnchantments` list stay on a player who dies. An item in a slot that is no longer there comes back to the player's inventory. The file is never written, and the settings of Baubles' own screen do nothing. A bauble is called when it is put on or taken off, on the server and on the clients (1.12.2: the wearer's); a player who comes in wearing it does not put it on again, it hears Baubles Expanded's `onPlayerLoad` (1.12.2: nothing, as in Baubles). |
 | NotEnoughItems (`codechicken.nei`) | [JEI](https://www.curseforge.com/minecraft/mc-mods/jei) | NEI is skipped; mods' `NEI*Config` plugins run; the input and tooltip handlers they register run in every window with slots; each legacy recipe handler becomes a JEI category drawn by the handler itself ([details](#nei--jei-recipe-categories)); NEI-hidden items are hidden in JEI. NEI always came with CodeChickenLib, so without a 1.7.10 CodeChickenLib jar its API (`codechicken.lib`: `GuiDraw`, `Rectangle4i`, ...) is bridged too (a modern CodeChickenLib in the pack does not count); the transfer areas handlers put on machine GUIs (`getRecipeTransferRectGuis`, `API.setGuiOffset`) work on the machine's screen: left click or the recipe key opens the recipes, right click or the usage key the uses, and a lookup by recipe id opens the viewer at that category. Slot click handlers (`GuiContainerManager.addSlotClickHandler`) run around the screen's own click. NEI's search field and item list (`LayoutManager.searchField`, `ItemPanel`, `ItemInfo.hiddenItems`) are the viewer's: text is read and set there, and `hiddenItems` hides in JEI and EMI as soon as it changes. NEI's options have no screen, but `API.addOption`, `Option`, `DataDumper` and `NEIClientConfig` work on NEI's own `config/NEI/client.cfg`. NEI's panel hooks (`INEIGuiHandler`, `INEIGuiAdapter`, `API.registerNEIGuiHandler`, layout styles, search providers, item subsets) are accepted and ignored, as JEI lays out its own panel. The 1.12.2 build of NEI (mod id `nei`) is skipped beside JEI too. Subtypes an item listed when it registered but no longer lists once the world loaded (its variants were rebuilt from config or another mod's state) are hidden from the recipe viewers too, unless the item still names that subtype. |
 | CodeChickenLib (`codechicken.lib`, 1.7.10) | none (built in) | Without a legacy CodeChickenLib jar the 1.7.10 shim's own implementation answers: `lib.asm`, the render pipeline with its models and light matrix, `lib.vec`, world and chunk extensions, packets and handshakes (ForgeMultipart and the mods on it use all of them). A real jar in the pack is loaded instead. 1.6.4 mods get that version's render types (`IUVTransformation`, `IVertexModifier`), handler signatures and `LangUtil` on top of it. Pictures computed each tick (`TextureFX`) show their first state only. CodeChickenCore is not covered: mods that need it declare it and are reported. For 1.12.2 there is no such implementation: a mod built on the library is told to add its jar. |
 | JEI 4 (`mezz.jei.api`, 1.12.2 only) | [JEI](https://www.curseforge.com/minecraft/mc-mods/jei) | A JEI 1.12.2 jar is skipped; `@JEIPlugin` plugins run on the modern JEI and each legacy category becomes a modern one drawn by the category itself ([details](#jei-112--jei-recipe-categories)). |
@@ -825,9 +825,28 @@ the viewer, the depth and a boss (`FluidFog1710`, `Fluids1122`, `OldFogColor`). 
 ladders, trapdoors, signs, chests, ender chests, leaves; `LegacyWaterlogging.waterloggable`) gets a waterloggable host
 (`LegacyWaterloggedBlockAdapter`, `LegacyWaterloggedEntityBlockAdapter`: the vanilla `waterlogged` property, buckets and flowing water
 through `SimpleWaterloggedBlock`). Legacy tracks waterlog through their rail host (1.7.10 and 1.12.2, `gen_block_hosts.py`). Every other
-legacy block keeps a plain host, which flowing water washes away. Legacy writes (`World.setBlock`, `setBlockMetadataWithNotify`) set the
+legacy block keeps a plain host without that property; the next section says which of them flowing water washes away. Legacy writes (`World.setBlock`, `setBlockMetadataWithNotify`) set the
 property from the water source at the position, so a metadata change keeps the water and a generator's stairs in the sea are waterlogged,
 as modern structures place them. Blockstate files key variants by `meta` only, which matches the waterlogged states too.
+
+## What flowing water and lava wash away (1.7.10, 1.12.2)
+
+The old games asked the block's material alone (`blocksMovement`, and never into a portal or the liquid's own material). 1.21.1 goes by the collision box and
+gives many blocks an answer of their own: candles, lanterns and chains stay. For a legacy block on a plain host (`FluidProof`) the first of these that
+answers counts:
+
+1. the block tags `legacyconnector:stays_in_flowing_liquid` and `legacyconnector:washed_away_by_liquid`, both empty, for packs;
+2. a material that keeps the liquid out: the block stays;
+3. a block of a kind today's game has does as that one does, which is asked of the game itself (`WaterKinds`). The kind is told by the registered name, then
+   the class name (`water-kinds.tsv`: words, today's block), then by the vanilla class the block extends if its material is that class's. A name that tells two
+   kinds (a candle in a flower pot) tells none, and a block whose mod answers `getMaterial` or `blocksMovement` itself has no name here;
+4. every other block is washed away, as in the original.
+
+A block that is washed away gives its drops while its tile entity is still there, then its `breakBlock` runs, as in the original. Nothing happens when a world
+loads; it happens when water beside the block flows or gets a block update. A mod's own fluid (`BlockFluidBase`) asks the material alone, as Forge's did.
+
+Two more questions the old games asked the material: the last one about a block on a mob's path (`getBlocksMovement`, `isPassable`; `isPathfindable` here), and
+what a teleport lands on and rain stops at (`blocksMotion`, set when the block registers).
 
 ## 1.12.2 fluids
 
@@ -1172,7 +1191,9 @@ start (`NameMappings.aliasRenamedSubtypes`), so stacks saved under it load. A fo
 content holds now, cannot be aliased and is logged as lost. A name in the file belongs to its subtype: another subtype that calls itself the
 same (every tool part of a material does) never takes it, whatever is registered first. Where files of earlier builds give one name to several
 subtypes, it stays with the one that had it on the last start (`names.txt`), the others keep the ids they had then. 1.12.2 subtypes are named
-the same way (`ItemBridge1122.subtypeId`, English name from the generated translations). Two unregistered 1.6.4 blocks or items with the same
+the same way (`ItemBridge1122.subtypeId`, English name from the generated translations). A 1.12.2 block item's subtypes are taken in the order of their
+metadata, not of the mod's list; without a metadata 0 the lowest one has the block's own id, and the name and number it had before lead there
+(`NameMappings.plainSubtype`). Two unregistered 1.6.4 blocks or items with the same
 name get the class name as suffix (`_v2` only when that is taken too).
 
 1.12.2 is not flattened yet: there an `ItemBlock` is one modern item (no per-subtype items), so the flattening would first
@@ -1344,11 +1365,17 @@ swapped (`RegistrySwapRebindTest`; the fixture add-on `LegacyTestSwap` swaps `Le
 `GameRegistry.addSubstitutionAlias` (with FML's checks and its two exceptions), runs in the world's vanilla block: `VanillaSwap1710` forwards the hooks the mod's
 class declares (placing, breaking, ticks, neighbours, clicks, touching, walking, falling, block events, harvest and drops) from the game's call sites;
 hardness, explosion resistance and light its constructor set are written into the vanilla block (`core/SwappedNumbers`), the hooks run from
-(`mixin/VanillaSwap*`), and a call the mod passes on to `super` runs vanilla's part of the same call. Hooks the class does not declare stay vanilla's. Two limits:
-a replacement with a tile entity of its own class does not run (the vanilla block entity could not hold its data; logged), and a mod that only
-writes the `Blocks` constant changes lookups, not the world, as in 1.7.10. A substituted item answers lookups; its code does not run in the vanilla
+(`mixin/VanillaSwap*`), and a call the mod passes on to `super` runs vanilla's part of the same call. Hooks the class does not declare stay vanilla's. One limit:
+a mod that only writes the `Blocks` constant changes lookups, not the world, as in 1.7.10.
+A replacement with a tile entity of its own class has it in the vanilla block, whether or not that block has a block entity today (`core/SwappedTiles`: the block
+makes, ticks and compares by the host of the mod's tile entity; the other blocks of the kind stay the game's). The hooks the old game's class had for its tile
+entity (open it, drop what is in it, name it) then run too, and a furnace of a world from before the mod keeps its contents (`core/GameTileData`). A 1.7.10
+replacement that draws itself (render type -1 or a block handler: a door mod's doors) also has the outline, collision boxes and look of the mod's; doors saved
+without a tile entity get one when their chunk loads. Limits: such a block blocks light as the game's does, and when the mod or the layer is
+taken out of a pack, what its tile entities held is gone, as in the old game. In 1.12.2 a mod's flower pot keeps a block of its own, since a filled pot is a block for each plant today; a plant
+the game's empty pot does not take is offered to the mod's, which then stands there (`core/HandedPot`). The comparator value such a mod gives to the game's own plants is missing. A substituted item answers lookups; its code does not run in the vanilla
 item (`VanillaSwap1710Test`). When a second mod replaces the same block, its object takes the first one's place. Placed by a player, a replacement
-hears `onBlockAdded` before `onBlockPlacedBy` (and, without a tile entity, once more after it, as Forge replayed it); in an explosion one that says its own drops is asked with the chance 1 / size, both as in 1.7.10. Two
+hears `onBlockAdded` before `onBlockPlacedBy` (and, without a tile entity, once more after it, as Forge replayed it; `core/PlacedAdds` holds the rule for all blocks of 1.7.10 to 1.12.2 mods: 1.8.9 to 1.12.2 add a block with a tile entity in the write and any other one after the use); in an explosion one that says its own drops is asked with the chance 1 / size, both as in 1.7.10. Two
 small differences stay: `setBlock` with the same block and another metadata does not call the breaking and adding hooks (it looks like
 `setBlockMetadata`; mods' own blocks have the same), and harvesting a replacement without harvest code of its own costs the game's present 0.005
 exhaustion, one with it 1.7.10's 0.025. 1.12.2's (`VanillaSwap1122`) run the same way: `removedByPlayer`, `harvestBlock`, the drops (`getDrops` and what its default asks,

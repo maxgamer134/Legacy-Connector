@@ -1082,6 +1082,23 @@ class DataConverter1201Test {
     }
 
     @Test
+    void theDataOfACreateRecipesFluidIsKept() {
+        JsonObject o = one("data/m/recipes/brew.json", """
+                {"type":"create:mixing",
+                 "ingredients":[{"fluid":"create:potion","nbt":{"Bottle":"SPLASH","Potion":"minecraft:swiftness"},"amount":250},
+                                {"fluid":"m:goo","nbt":"{level:3}","amount":10},{"fluid":"minecraft:water","nbt":{},"amount":5}],
+                 "results":[{"fluid":"create:potion","amount":50,"nbt":{"Bottle":"REGULAR","Potion":"minecraft:healing"}},{"fluid":"m:goo","amount":7,"nbt":{"level":4}}]}""",
+                "data/m/recipe/brew.json").getAsJsonObject();
+        var in = o.getAsJsonArray("ingredients");
+        same("{\"type\":\"neoforge:components\",\"amount\":250,\"fluids\":\"create:potion\",\"components\":{\"minecraft:potion_contents\":{\"potion\":\"minecraft:swiftness\"},\"create:potion_fluid_bottle_type\":\"splash\"}}", in.get(0));
+        same("{\"type\":\"neoforge:components\",\"amount\":10,\"fluids\":\"m:goo\",\"components\":{\"minecraft:custom_data\":\"{level:3}\"}}", in.get(1));
+        same("{\"type\":\"neoforge:single\",\"amount\":5,\"fluid\":\"minecraft:water\"}", in.get(2));
+        var out = o.getAsJsonArray("results");
+        same("{\"id\":\"create:potion\",\"amount\":50,\"components\":{\"minecraft:potion_contents\":{\"potion\":\"minecraft:healing\"},\"create:potion_fluid_bottle_type\":\"regular\"}}", out.get(0));
+        same("{\"id\":\"m:goo\",\"amount\":7,\"components\":{\"minecraft:custom_data\":\"{level:4}\"}}", out.get(1));
+    }
+
+    @Test
     void createMechanicalCraftingAcceptsMirroredAndHasAnIdResult() {
         JsonObject o = one("data/m/recipes/mc.json", """
                 {"type":"create:mechanical_crafting","pattern":["A","B"],"key":{"A":{"item":"minecraft:stick"},"B":{"item":"m:x"}},"result":{"item":"m:match","count":4}}""", "data/m/recipe/mc.json").getAsJsonObject();

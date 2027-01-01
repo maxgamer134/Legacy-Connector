@@ -197,6 +197,10 @@ public class Tessellator {
         if (org.kylebeep.legacyconnector.client.renderoracle.RenderTrace.on) org.kylebeep.legacyconnector.client.renderoracle.RenderTrace.op("T7.draw", this);
         Tessellator target = mcc$target();
         if (target != this) return target.draw();
+        if (org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesEdits.Client.TESSELLATOR.listed()) { // coremod place at its head
+            Integer answer = org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesEdits.Client.tessellatorDraws(this);
+            if (answer != null) return answer;
+        }
         if (!isDrawing) throw new IllegalStateException("Not tesselating!");
         mcc$applyRaw();
         isDrawing = false;

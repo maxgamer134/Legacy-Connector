@@ -17,10 +17,15 @@ import org.kylebeep.legacyconnector.v1_7_10.bridge.OreDictBridge;
  * The Forge ore dictionary. Legacy registrations are kept here and exported as modern item tags
  * ({@code ingotCopper} -> {@code c:ingots/copper}) by {@link OreDictBridge}; lookups also see modern
  * items carrying the equivalent tag once tags are loaded, so legacy machines accept modern copper.
+ * <p>
+ * Every table is read and written under this class's lock: mods ask from threads of their own while others register, and asking for a name
+ * nobody used makes it. Other versions' dictionaries, the bridges and event listeners are only called outside it.
  */
 public class OreDictionary {
     /** Registrations of stacks whose block had no item yet (see {@link #drainPending}). */
     private static final List<Object[]> PENDING = new ArrayList<>();
+    /** Whether {@link #PENDING} holds anything: read without the lock on every lookup. */
+    private static volatile boolean pending;
 
     public static final int WILDCARD_VALUE = Short.MAX_VALUE;
     private static final List<String> idToName = new ArrayList<>();
@@ -162,7 +167,7 @@ public class OreDictionary {
         VANILLA_ENTRIES = List.copyOf(registeredCount);
     }
 
-    public static int getOreID(String name) {
+    public static synchronized int getOreID(String name) {
         Integer id = nameToId.get(name);
         if (id == null) {
             idToName.add(name);
@@ -176,13 +181,15 @@ public class OreDictionary {
         return id;
     }
 
-    public static String getOreName(int id) {
+    public static synchronized String getOreName(int id) {
         return id >= 0 && id < idToName.size() ? idToName.get(id) : "Unknown";
     }
 
     public static String[] getOreNames() {
         for (String name : org.kylebeep.legacyconnector.v1_7_10.bridge.CrossVersion1710.foreignOreNames()) getOreID(name);
-        return idToName.toArray(new String[0]);
+        synchronized (OreDictionary.class) {
+            return idToName.toArray(new String[0]);
+        }
     }
 
     /**
@@ -231,41 +238,54 @@ public class OreDictionary {
     }
 
     private static boolean listsChangedByMods() {
-        for (int i : CHANGED) if (idToStack.get(i).size() != registeredCount.get(i)) return true;
+        if (CHANGED.isEmpty()) return false;
+        synchronized (OreDictionary.class) {
+            for (int i : CHANGED) if (idToStack.get(i).size() != registeredCount.get(i)) return true;
+        }
         return false;
     }
 
     private static int[] findIds(ItemStack stack) {
         drainPending(); // registrations made before their block had an item (Forestry's ores) count too
         java.util.TreeSet<Integer> found = new java.util.TreeSet<>();
-        Map<Integer, List<Integer>> forItem = byItem.get(stack.getItem());
-        if (forItem != null) {
-            List<Integer> any = forItem.get(-1);
-            if (any != null) found.addAll(any);
-            int damage = stack.getItemDamage();
-            List<Integer> exact = damage == WILDCARD_VALUE ? null : forItem.get(damage);
-            if (exact != null) found.addAll(exact);
+        Item item = stack.getItem();
+        int damage = stack.getItemDamage();
+        java.util.Set<Integer> own;
+        Map<Integer, List<ItemStack>> changed = null; // by a mod directly
+        synchronized (OreDictionary.class) {
+            Map<Integer, List<Integer>> forItem = byItem.get(item);
+            if (forItem != null) {
+                List<Integer> any = forItem.get(-1);
+                if (any != null) found.addAll(any);
+                List<Integer> exact = damage == WILDCARD_VALUE ? null : forItem.get(damage);
+                if (exact != null) found.addAll(exact);
+            }
+            java.util.Set<Integer> ids = itemToIds.get(item);
+            own = ids == null ? java.util.Set.of() : java.util.Set.copyOf(ids);
+            for (int i : CHANGED) {
+                ArrayList<ItemStack> list = idToStack.get(i);
+                if (list.size() == registeredCount.get(i)) continue;
+                if (changed == null) changed = new HashMap<>();
+                changed.put(i, new ArrayList<>(list));
+            }
         }
-        for (int i : CHANGED) {
-            ArrayList<ItemStack> list = idToStack.get(i);
-            if (list.size() == registeredCount.get(i)) continue;
-            found.remove(i);
+        if (changed != null) changed.forEach((id, list) -> {
+            found.remove(id);
             for (ItemStack s : list) {
                 if (itemMatches(s, stack, false)) {
-                    found.add(i);
+                    found.add(id);
                     break;
                 }
             }
-        }
+        });
         List<Integer> out = new ArrayList<>(found);
         // What a script took out of a name stays out, whatever the item is tagged with.
         // Names from the modern item's tags (a modern mod's or vanilla's copper in c:ingots/copper). Tags cannot tell metadata apart: a
         // name this item was registered under at some metadata is in the tag of the whole item (Mariculture's materials item carried every
         // one of its subtypes' names, dyes included, on each subtype), and the metadata-exact entries above have already answered for it.
-        java.util.Set<Integer> own = itemToIds.get(stack.getItem());
         for (String name : OreDictBridge.modernNamesFor(stack)) {
             int id = getOreID(name);
-            if (own != null && own.contains(id) || tookOut(id, stack)) continue;
+            if (own.contains(id) || tookOut(id, stack)) continue;
             if (!out.contains(id)) out.add(id);
         }
         for (String name : org.kylebeep.legacyconnector.v1_7_10.bridge.CrossVersion1710.foreignOreNames(stack)) {
@@ -303,9 +323,14 @@ public class OreDictionary {
         return (stack.getItemDamage() == WILDCARD_VALUE || !item.getHasSubtypes()) && out.contains(List.of(item, 0));
     }
 
+    /** The number a name has, null for a name nobody used. */
+    private static synchronized Integer numberOf(String name) {
+        return nameToId.get(name);
+    }
+
     /** Whether the items of the name's own tag stay out of it: a script took the stack out, or the name shows another one's list. */
     public static boolean mcc$refuses(String name, ItemStack stack) {
-        Integer id = nameToId.get(name);
+        Integer id = numberOf(name);
         return id != null && (listOf(id) != id || tookOut(id, stack));
     }
 
@@ -337,7 +362,7 @@ public class OreDictionary {
     }
 
     /** {@link #getOres(String)} for a recipe that only keeps the list: nothing is looked up yet, so an empty name is not reported as missed. */
-    static ArrayList<ItemStack> mcc$view(String name) {
+    static synchronized ArrayList<ItemStack> mcc$view(String name) {
         return idToStackUn.get(listOf(getOreID(name)));
     }
 
@@ -419,7 +444,10 @@ public class OreDictionary {
         /** Changes only the entries that differ, so a walk is disturbed only when this name's stacks changed, and no reader sees it empty. */
         private void refresh(int version, long stamp) {
             // gathered outside the lock: the other versions lock their own dictionaries
-            List<ItemStack> now = new ArrayList<>(list);
+            List<ItemStack> now;
+            synchronized (OreDictionary.class) {
+                now = new ArrayList<>(list);
+            }
             expires = 0;
             if (oreName != null) {
                 int own = now.size();
@@ -586,7 +614,7 @@ public class OreDictionary {
      * {@link #EMPTY_LIST} (unless modern items carry the equivalent tag) and is not registered.
      */
     public static ArrayList<ItemStack> getOres(String name, boolean alwaysCreateEntry) {
-        if (alwaysCreateEntry || name == null || nameToId.containsKey(name)) return getOres(name);
+        if (alwaysCreateEntry || name == null || numberOf(name) != null) return getOres(name);
         ArrayList<ItemStack> others = new ArrayList<>();
         others.addAll(OreDictBridge.modernItemsCached(name));
         org.kylebeep.legacyconnector.v1_7_10.bridge.CrossVersion1710.addForeignOres(name, others);
@@ -600,26 +628,37 @@ public class OreDictionary {
     /** Forge: numbers changed, so the maps that are keyed by them are made again. */
     public static void rebakeMap() {
         // a finished map takes the old one's place: a tooltip on the client's thread may ask while the server's changes the numbers
+        List<Item> items;
+        synchronized (OreDictionary.class) {
+            items = new ArrayList<>(byItem.keySet());
+        }
+        Map<Item, Integer> numbers = numbersOf(items);
         Map<Integer, List<Integer>> baked = new HashMap<>();
-        byItem.forEach((item, metas) -> {
-            int itemId = Item.getIdFromItem(item);
-            metas.forEach((meta, ids) -> {
-                if (ids.isEmpty()) return;
-                int key = meta < 0 ? itemId : itemId | (meta + 1) << 16;
-                List<Integer> list = baked.computeIfAbsent(key, k -> new ArrayList<>());
-                for (Integer id : ids) if (!list.contains(id)) list.add(id);
+        synchronized (OreDictionary.class) {
+            byItem.forEach((item, metas) -> {
+                int itemId = numberIn(numbers, item);
+                metas.forEach((meta, ids) -> {
+                    if (ids.isEmpty()) return;
+                    int key = meta < 0 ? itemId : itemId | (meta + 1) << 16;
+                    List<Integer> list = baked.computeIfAbsent(key, k -> new ArrayList<>());
+                    for (Integer id : ids) if (!list.contains(id)) list.add(id);
+                });
             });
-        });
-        stackToId = baked;
+            stackToId = baked;
+        }
     }
 
     public static ArrayList<ItemStack> getOres(Integer id) {
         // Forge answers its empty list for a number no name has
-        return id >= 0 && id < idToName.size() ? getOres(idToName.get(id)) : EMPTY_LIST;
+        String name;
+        synchronized (OreDictionary.class) {
+            name = id >= 0 && id < idToName.size() ? idToName.get(id) : null;
+        }
+        return name != null ? getOres(name) : EMPTY_LIST;
     }
 
     public static boolean doesOreNameExist(String name) {
-        return nameToId.containsKey(name) || org.kylebeep.legacyconnector.v1_7_10.bridge.CrossVersion1710.foreignOreNames().contains(name);
+        return numberOf(name) != null || org.kylebeep.legacyconnector.v1_7_10.bridge.CrossVersion1710.foreignOreNames().contains(name);
     }
 
     public static boolean containsMatch(boolean strict, ItemStack[] inputs, ItemStack... targets) {
@@ -655,13 +694,19 @@ public class OreDictionary {
      * registered (Forestry's ores): the stack has no item yet. Such registrations wait until the block has one, then count (they were dropped, so
      * oreCopper, oreTin and oreApatite never reached the ore tags, #382).
      */
-    private static synchronized void drainPending() {
-        if (PENDING.isEmpty()) return;
-        for (var it = new ArrayList<>(PENDING).iterator(); it.hasNext();) {
-            Object[] e = it.next();
+    private static void drainPending() {
+        if (!pending) return;
+        List<Object[]> waiting;
+        synchronized (OreDictionary.class) {
+            waiting = new ArrayList<>(PENDING);
+        }
+        for (Object[] e : waiting) {
             ItemStack stack = (ItemStack) e[1];
             if (stack.getItem() == null) continue;
-            PENDING.remove(e);
+            synchronized (OreDictionary.class) {
+                if (!PENDING.remove(e)) continue; // another thread has it
+                pending = !PENDING.isEmpty();
+            }
             registerOre((String) e[0], stack);
         }
     }
@@ -670,6 +715,7 @@ public class OreDictionary {
         if (name != null && !name.isEmpty() && ore != null && ore.mcc$pending()) {
             synchronized (OreDictionary.class) {
                 PENDING.add(new Object[] {name, ore});
+                pending = true;
             }
             return;
         }
@@ -677,10 +723,13 @@ public class OreDictionary {
         if (name == null || name.isEmpty() || ore == null || ore.getItem() == null) return;
         int id = listOf(getOreID(name));
         ItemStack copy = ore.copy();
-        if (idToStack.get(id) instanceof Registered list) list.register(copy);
-        else idToStack.get(id).add(copy);
-        registeredCount.set(id, registeredCount.get(id) + 1);
-        index(id, copy);
+        Map<Item, Integer> numbers = numbersOf(List.of(copy.getItem()));
+        synchronized (OreDictionary.class) {
+            if (idToStack.get(id) instanceof Registered list) list.register(copy);
+            else idToStack.get(id).add(copy);
+            registeredCount.set(id, registeredCount.get(id) + 1);
+            index(id, copy, numbers);
+        }
         java.util.Set<Object> takenOut = TAKEN_OUT.get(id);
         if (takenOut != null) { // a registration brings back what was taken out
             if (copy.getItemDamage() == WILDCARD_VALUE) takenOut.removeIf(k -> ((List<?>) k).get(0) == copy.getItem());
@@ -700,22 +749,42 @@ public class OreDictionary {
     }
 
     /** Notes a registered stack in the tables {@link #getOreIDs} and mods read. */
-    private static void index(int id, ItemStack stack) {
+    private static void index(int id, ItemStack stack, Map<Item, Integer> numbers) {
         int meta = stack.getItemDamage() == WILDCARD_VALUE ? -1 : stack.getItemDamage();
-        List<Integer> ids = stackToId.computeIfAbsent(tableKey(stack.getItem(), meta), k -> new ArrayList<>());
+        List<Integer> ids = stackToId.computeIfAbsent(tableKey(numberIn(numbers, stack.getItem()), meta), k -> new ArrayList<>());
         if (!ids.contains(id)) ids.add(id);
         List<Integer> mine = byItem.computeIfAbsent(stack.getItem(), k -> new HashMap<>()).computeIfAbsent(meta, k -> new ArrayList<>());
         if (!mine.contains(id)) mine.add(id);
         itemToIds.computeIfAbsent(stack.getItem(), k -> new java.util.HashSet<>()).add(id);
     }
 
-    private static int tableKey(Item item, int meta) {
-        int key = Item.getIdFromItem(item);
+    /** The items' numbers, asked before the lock is taken: finding one can take the item registry's own lock. */
+    private static Map<Item, Integer> numbersOf(java.util.Collection<Item> items) {
+        Map<Item, Integer> out = new java.util.IdentityHashMap<>();
+        for (Item item : items) out.put(item, Item.getIdFromItem(item));
+        return out;
+    }
+
+    /** One of those numbers; an item that came in between is asked now. */
+    private static int numberIn(Map<Item, Integer> numbers, Item item) {
+        Integer number = numbers.get(item);
+        return number != null ? number : Item.getIdFromItem(item);
+    }
+
+    private static int tableKey(int key, int meta) {
         return meta < 0 ? key : key | (meta + 1) << 16;
     }
 
     /** Gives an id these registrations. Nothing is registered: no event, and the count and the tables say what the list holds. */
     private static void setList(int id, List<ItemStack> stacks) {
+        java.util.Set<Item> items = new java.util.HashSet<>();
+        for (ItemStack s : stacksOf(id)) if (s != null && s.getItem() != null) items.add(s.getItem());
+        for (ItemStack s : stacks) if (s != null && s.getItem() != null) items.add(s.getItem());
+        fillList(id, stacks, numbersOf(items));
+        org.kylebeep.legacyconnector.core.crossversion.CrossOreDict.changed("1.7.10");
+    }
+
+    private static synchronized void fillList(int id, List<ItemStack> stacks, Map<Item, Integer> numbers) {
         ArrayList<ItemStack> list = idToStack.get(id);
         java.util.Set<Item> touched = new java.util.HashSet<>();
         for (ItemStack s : list) if (s != null && s.getItem() != null) touched.add(s.getItem());
@@ -732,14 +801,13 @@ public class OreDictionary {
             Map<Integer, List<Integer>> metas = byItem.get(item);
             if (metas != null) metas.forEach((meta, of) -> {
                 of.remove(Integer.valueOf(id));
-                int key = tableKey(item, meta);
+                int key = tableKey(numberIn(numbers, item), meta);
                 List<Integer> table = stackToId.get(key);
                 if (table != null && table.remove(Integer.valueOf(id)) && table.isEmpty()) stackToId.remove(key);
             });
         }
-        for (ItemStack s : stacks) if (s != null && s.getItem() != null) index(id, s);
+        for (ItemStack s : stacks) if (s != null && s.getItem() != null) index(id, s, numbers);
         if (list instanceof Registered) CHANGED.remove(id);
-        org.kylebeep.legacyconnector.core.crossversion.CrossOreDict.changed("1.7.10");
     }
 
     /**
@@ -756,7 +824,7 @@ public class OreDictionary {
         for (Object kind : kinds) if (takenOut.add(kind)) marked.add(kind);
         List<ItemStack> kept = new ArrayList<>();
         Map<Integer, ItemStack> gone = new java.util.TreeMap<>(); // by place
-        List<ItemStack> list = idToStack.get(id);
+        List<ItemStack> list = stacksOf(id);
         for (int i = 0; i < list.size(); i++) {
             ItemStack s = list.get(i);
             // Forge refused a second registration of the same kind, here there can be several
@@ -766,7 +834,7 @@ public class OreDictionary {
         setList(id, kept);
         return () -> {
             marked.forEach(takenOut::remove);
-            List<ItemStack> now = new ArrayList<>(idToStack.get(id));
+            List<ItemStack> now = stacksOf(id);
             gone.forEach((place, s) -> now.add(Math.min(place, now.size()), s));
             setList(id, now);
         };
@@ -780,7 +848,7 @@ public class OreDictionary {
         java.util.Set<Object> back = new java.util.HashSet<>(takenOut);
         java.util.Set<ItemStack> added = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
         java.util.Set<ItemStack> before = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
-        before.addAll(idToStack.get(id));
+        before.addAll(stacksOf(id));
         java.util.Set<Object> kinds = new java.util.HashSet<>();
         for (ItemStack s : List.copyOf(stacks)) {
             registerOre(name, s);
@@ -790,11 +858,11 @@ public class OreDictionary {
             for (ItemStack h : had) known |= itemMatches(h, s, false);
             if (!known) back.add(kind(s));
         }
-        for (ItemStack s : idToStack.get(id)) if (s != null && s.getItem() != null && !before.contains(s) && kinds.contains(kind(s))) added.add(s);
+        for (ItemStack s : stacksOf(id)) if (s != null && s.getItem() != null && !before.contains(s) && kinds.contains(kind(s))) added.add(s);
         back.removeAll(takenOut); // what it brought back, and what is new to the name
         return () -> {
             takenOut.addAll(back);
-            List<ItemStack> now = new ArrayList<>(idToStack.get(id));
+            List<ItemStack> now = stacksOf(id);
             now.removeIf(added::contains);
             setList(id, now);
         };
@@ -815,25 +883,41 @@ public class OreDictionary {
         org.kylebeep.legacyconnector.core.crossversion.CrossOreDict.changed("1.7.10");
     }
 
+    /** What is registered under an id now. */
+    private static synchronized List<ItemStack> stacksOf(int id) {
+        return new ArrayList<>(idToStack.get(id));
+    }
+
     /** Snapshot of every legacy registration, for tag generation. */
     public static Map<String, List<ItemStack>> mcc$registrations() {
         drainPending();
         Map<String, List<ItemStack>> out = new HashMap<>();
-        for (int i = 0; i < idToName.size(); i++) {
-            List<ItemStack> list = idToStack.get(listOf(i));
-            if (!list.isEmpty()) out.put(idToName.get(i), list);
+        synchronized (OreDictionary.class) {
+            for (int i = 0; i < idToName.size(); i++) {
+                List<ItemStack> list = idToStack.get(listOf(i));
+                if (!list.isEmpty()) out.put(idToName.get(i), new ArrayList<>(list));
+            }
         }
         return out;
+    }
+
+    /** What {@link #mcc$registrations()} has under one name, without copying the rest; empty for a name nobody registered. */
+    public static List<ItemStack> mcc$registrations(String name) {
+        drainPending();
+        Integer id = numberOf(name);
+        return id == null ? List.of() : stacksOf(listOf(id));
     }
 
     /** What the mods registered, without the game's own items: Forge had no entries of its own before Minecraft 1.4. */
     public static Map<String, List<ItemStack>> mcc$modRegistrations() {
         drainPending();
         Map<String, List<ItemStack>> out = new HashMap<>();
-        for (int i = 0; i < idToName.size(); i++) {
-            List<ItemStack> all = idToStack.get(i);
-            int own = i < VANILLA_ENTRIES.size() ? VANILLA_ENTRIES.get(i) : 0;
-            if (all.size() > own) out.put(idToName.get(i), List.copyOf(all.subList(own, all.size())));
+        synchronized (OreDictionary.class) {
+            for (int i = 0; i < idToName.size(); i++) {
+                List<ItemStack> all = idToStack.get(i);
+                int own = i < VANILLA_ENTRIES.size() ? VANILLA_ENTRIES.get(i) : 0;
+                if (all.size() > own) out.put(idToName.get(i), List.copyOf(all.subList(own, all.size())));
+            }
         }
         return out;
     }

@@ -11,7 +11,8 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
 
 /**
- * The shared title panorama draws the cube map and overlay a 1.19.2/1.20.1 mod put in place of the title screen's ({@link MenuBackgrounds1201}); other
+ * The shared title panorama draws the cube map and overlay a 1.19.2/1.20.1 mod put in place of the title screen's ({@link MenuBackgrounds1201}), or
+ * the six pictures of a 1.7.10 or 1.12.2 mod ({@link org.kylebeep.legacyconnector.client.TitlePictures}); other
  * panorama renderers, and the title one while no mod changed it, draw as before.
  */
 @Mixin(PanoramaRenderer.class)
@@ -19,6 +20,7 @@ public abstract class PanoramaRenderer1201Mixin {
     @ModifyExpressionValue(method = "render", at = @At(value = "FIELD", target = "Lnet/minecraft/client/renderer/PanoramaRenderer;cubeMap:Lnet/minecraft/client/renderer/CubeMap;"))
     private CubeMap legacyconnector$cubeMap(CubeMap own) {
         CubeMap swapped = MenuBackgrounds1201.panorama();
+        if (swapped == null) swapped = org.kylebeep.legacyconnector.client.TitlePictures.panorama();
         return swapped != null && (Object) this == Round15ClientCompat.titlePanorama(null) ? swapped : own;
     }
 

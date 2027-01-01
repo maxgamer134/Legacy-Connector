@@ -143,3 +143,16 @@ org/kylebeep/legacyconnector/v1_20_1/migrate/RegistryLoader1201	java/lang/Object
 org/kylebeep/legacyconnector/fabric/v1_20_1/LegacyLootPoolBuilder	net/minecraft/world/level/storage/loot/LootPool$Builder
 org/kylebeep/legacyconnector/fabric/v1_20_1/LegacyLootTableBuilder	net/minecraft/world/level/storage/loot/LootTable$Builder
 org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyPopupScreen1201	net/minecraft/client/gui/screens/Screen
+org/kylebeep/legacyconnector/compat/mekanism/FloatingLong	java/lang/Number
+# Iron's Spells: the armour materials' enum
+org/kylebeep/legacyconnector/v1_20_1/compat/ironsspells/ExtendedArmorMaterials	java/lang/Enum
+# Mekanism: classes add-ons extend or meet
+org/kylebeep/legacyconnector/compat/mekanism/ModuleView	java/lang/Object
+org/kylebeep/legacyconnector/compat/mekanism/ModuleBooleanData	java/lang/Object
+org/kylebeep/legacyconnector/compat/mekanism/ModuleIntegerData	java/lang/Object
+org/kylebeep/legacyconnector/compat/mekanism/ModuleColorData	org/kylebeep/legacyconnector/compat/mekanism/ModuleIntegerData
+org/kylebeep/legacyconnector/compat/mekanism/ModuleEnumData	java/lang/Object
+org/kylebeep/legacyconnector/compat/mekanism/ChemicalTankBuilder	java/lang/Object
+org/kylebeep/legacyconnector/compat/mekanism/Coord4D	java/lang/Object
+org/kylebeep/legacyconnector/compat/mekanism/BasePacketHandler	java/lang/Object
+org/kylebeep/legacyconnector/compat/mekanism/Coolants	java/lang/Object

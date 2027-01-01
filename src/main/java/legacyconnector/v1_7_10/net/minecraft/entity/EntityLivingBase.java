@@ -943,6 +943,20 @@ public abstract class EntityLivingBase extends Entity {
         return getAttributeMap().getAttributeInstance(attribute);
     }
 
+    /** What only the old game's attributes say goes into the modern entity's {@code persistent} data, right before the entity is saved. */
+    public final void mcc$saveOwnAttributes(net.minecraft.nbt.CompoundTag persistent) {
+        if (mcc$attributeMap == null) return;
+        var held = mcc$attributeMap.mcc$held();
+        org.kylebeep.legacyconnector.core.OwnAttributes.write(persistent, "1.7.10", SharedMonsterAttributes.mcc$write(held.values()).mcc$modern(), held.keySet());
+    }
+
+    /** Read back when the entity's data is, so before it joins the world. As in the old game, one that no mod has registered is passed over. */
+    public final void mcc$loadOwnAttributes(net.minecraft.nbt.CompoundTag persistent) {
+        if (mcc$attributeMap == null) return;
+        var saved = org.kylebeep.legacyconnector.core.OwnAttributes.read(persistent, "1.7.10");
+        if (!saved.isEmpty()) SharedMonsterAttributes.func_151475_a(mcc$attributeMap, new legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagList(saved));
+    }
+
     public EnumCreatureAttribute getCreatureAttribute() {
         if (mcc$entity instanceof LivingEntity l && !mcc$hosted()) {
             if (l.getType().is(net.minecraft.tags.EntityTypeTags.UNDEAD)) return EnumCreatureAttribute.UNDEAD;
@@ -1087,7 +1101,8 @@ public abstract class EntityLivingBase extends Entity {
     public void readEntityFromNBT(legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound tag) {
         var living = mcc$entity instanceof LivingEntity l ? l : null;
         if (mcc$ownTag(tag)) {
-            // the host has read its own keys; these are 1.7.10's
+            // the host has read its own keys; these are 1.7.10's, but for those the layer added and no mod changed
+            tag = mcc$present(tag);
             mcc$readOldAttributes(tag);
             mcc$readOldEffects(tag, living);
             if (tag.hasKey("HealF", 99)) setHealth(tag.getFloat("HealF"));
@@ -1289,6 +1304,11 @@ public abstract class EntityLivingBase extends Entity {
 
     protected boolean isMovementBlocked() {
         return getHealth() <= 0.0F;
+    }
+
+    /** A player's arm swings in the modern game; what a mod added to the method runs here, once per tick as 1.7.10 ran it. */
+    public final void mcc$armSwingTick() {
+        updateArmSwingProgress();
     }
 
     protected void updateArmSwingProgress() {

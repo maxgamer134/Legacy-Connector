@@ -409,17 +409,10 @@ public abstract class Entity implements ICommandSender {
 
     public final void mcc$readEntityFromNBT(NBTTagCompound tag) {
         if (mcc$entity != null) mcc$rememberPrev(mcc$entity.getX(), mcc$entity.getY(), mcc$entity.getZ()); // readFromNBT set prevPos too
-        // The modern tag holds CustomName as a JSON text component; 1.7.10 mods read it as the plain name (Witchery's broom).
         net.minecraft.nbt.CompoundTag modern = tag.mcc$modern();
-        if (modern.contains("CustomName", 8) && mcc$entity != null) {
+        if (modern.contains("CustomName", 8) && mcc$entity != null && !org.kylebeep.legacyconnector.core.SavedName.isOld(modern)) {
             net.minecraft.nbt.CompoundTag plain = modern.copy();
-            try {
-                var c = net.minecraft.network.chat.Component.Serializer.fromJson(modern.getString("CustomName"), mcc$entity.registryAccess());
-                plain.putString("CustomName", c == null ? "" : c.getString());
-            } catch (RuntimeException e) {
-                // already plain text
-            }
-            org.kylebeep.legacyconnector.core.SavedName.plain(plain); // "[Guard]" is no text to read once more
+            mcc$plainName(plain);
             mcc$callRead(new NBTTagCompound(plain));
             return;
         }
@@ -439,6 +432,47 @@ public abstract class Entity implements ICommandSender {
                         net.minecraft.network.chat.Component.literal(s), mcc$entity != null ? mcc$entity.registryAccess() : net.minecraft.core.RegistryAccess.EMPTY));
             }
         }
+    }
+
+    /**
+     * The end of 1.7.10's {@code readFromNBT}, for a host whose modern class has read {@code saved}: the extended properties, then the entity's own
+     * data, all from one tag, so that what a property puts into it reaches the entity. The tag has the old game's keys as well (a mob's {@code HealF},
+     * {@code Attributes}, {@code Equipment}: a property of Gadomancy's golems reads the health there).
+     */
+    public final void mcc$loadHosted(net.minecraft.nbt.CompoundTag saved) {
+        var modern = saved.copy();
+        if (mcc$entity != null && modern.contains("CustomName", 8) && !org.kylebeep.legacyconnector.core.SavedName.isOld(modern)) mcc$plainName(modern);
+        var tag = new NBTTagCompound(modern);
+        try {
+            mcc$addOldKeys(tag);
+        } catch (RuntimeException | LinkageError e) {
+            // a mod's getter that needs the data still to be read: the present keys alone, and the data is not lost
+            org.slf4j.LoggerFactory.getLogger("LegacyConnector/Entities").debug("{} could not say what 1.7.10 saved while it is loaded", getClass().getName(), e);
+        }
+        mcc$loadExtended(tag);
+        if (mcc$entity != null) mcc$rememberPrev(mcc$entity.getX(), mcc$entity.getY(), mcc$entity.getZ()); // readFromNBT set prevPos too
+        mcc$callRead(tag); // this very tag: the name in it is plain already, and a copy would lose a property's own number tag
+    }
+
+    /** The end of 1.7.10's {@code writeToNBT}: the extended properties, the entity's own data, then what it rides. */
+    public final void mcc$saveHosted(net.minecraft.nbt.CompoundTag modern) {
+        var tag = new NBTTagCompound(modern);
+        mcc$saveExtended(tag);
+        mcc$writeEntityToNBT(tag);
+        if (!mcc$outside(mcc$standIn)) return;
+        var mount = new NBTTagCompound();
+        if (mcc$standIn.writeMountToNBT(mount)) tag.setTag("Riding", mount);
+    }
+
+    /** The modern tag holds CustomName as a JSON text component; 1.7.10 mods read it as the plain name (Witchery's broom). */
+    private void mcc$plainName(net.minecraft.nbt.CompoundTag tag) {
+        try {
+            var c = net.minecraft.network.chat.Component.Serializer.fromJson(tag.getString("CustomName"), mcc$entity.registryAccess());
+            tag.putString("CustomName", c == null ? "" : c.getString());
+        } catch (RuntimeException e) {
+            // already plain text
+        }
+        org.kylebeep.legacyconnector.core.SavedName.plain(tag); // "[Guard]" is no text to read once more
     }
 
     public final DataWatcher mcc$dataWatcher() {
@@ -521,7 +555,15 @@ public abstract class Entity implements ICommandSender {
     public final void mcc$loadExtended(NBTTagCompound tag) {
         if (mcc$extended == null) return;
         mcc$extended.forEach((id, p) -> {
-            Throwable e = mcc$unread.readShared(id, tag.mcc$modern(), t -> p.loadNBTData(t == tag.mcc$modern() ? tag : new NBTTagCompound(t)), t -> p.saveNBTData(new NBTTagCompound(t)));
+            Throwable e = mcc$unread.readShared(id, tag.mcc$modern(), t -> p.loadNBTData(t == tag.mcc$modern() ? tag : new NBTTagCompound(t)), t -> {
+                // only asked which keys are its own, which 1.7.10 never did here: what it puts into ridingEntity for the end of a save is taken out again
+                Entity mount = mcc$standIn;
+                try {
+                    p.saveNBTData(new NBTTagCompound(t));
+                } finally {
+                    mcc$standIn = mount;
+                }
+            });
             if (e != null) org.slf4j.LoggerFactory.getLogger("LegacyConnector/Entities").warn("Extended properties {} failed to load: {}", id, e.toString());
         });
     }
@@ -1491,7 +1533,24 @@ public abstract class Entity implements ICommandSender {
         return m != null ? EntityBridge.wrap(org.kylebeep.legacyconnector.core.host.PartRiding.firstOwnRider(m)) : null;
     }
 
+    /** What a mod put into {@code ridingEntity} that is in no level: an object of its own, to be asked when the game saves the field. */
+    private Entity mcc$standIn;
+
+    /**
+     * Only such an object is kept (Gadomancy's golems put one there while they are saved and end their save in its {@code writeMountToNBT}), until the field
+     * is written again. Getting on and off is {@link #mountEntity}'s: mods also empty the field for a moment and put the mount back.
+     */
+    public static void mcc$set$ridingEntity(Entity e, Entity vehicle) {
+        e.mcc$standIn = mcc$outside(vehicle) ? vehicle : null;
+    }
+
+    /** Whether it is in no level: made by a mod and never spawned, and no part of an entity that is. */
+    private static boolean mcc$outside(Entity vehicle) {
+        return vehicle != null && vehicle.mcc$partOwner == null && (vehicle.mcc$entity == null || !vehicle.mcc$entity.isAddedToLevel());
+    }
+
     public static Entity mcc$get$ridingEntity(Entity e) {
+        if (mcc$outside(e.mcc$standIn)) return e.mcc$standIn;
         var m = e.mcc$entity;
         if (m == null) return null;
         Entity vehicle = EntityBridge.wrap(m.getVehicle());
@@ -2976,16 +3035,6 @@ public abstract class Entity implements ICommandSender {
 
     /** Client: watcher slot {@code id} received a new value from the server. */
     public void func_145781_i(int id) {
-    }
-
-    /** What the game's own entity behind this view holds instead of the watcher's slot {@code id}; null: the watcher holds it. */
-    public Object mcc$heldValue(int id) {
-        return null;
-    }
-
-    /** Gives the game's own entity behind this view what a mod writes in slot {@code id}; false: the watcher holds that slot. */
-    public boolean mcc$holdValue(int id, Object value) {
-        return false;
     }
 
     /** Whether flowing water pushes the entity (flying players are not pushed). */

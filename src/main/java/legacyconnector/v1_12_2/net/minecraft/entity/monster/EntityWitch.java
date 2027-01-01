@@ -142,7 +142,8 @@ public class EntityWitch extends EntityMob implements legacyconnector.v1_12_2.ne
     private static final java.util.UUID MODIFIER_UUID = java.util.UUID.fromString("5CD17E52-A79A-43D3-A529-90FDE04B181E");
     private static final legacyconnector.v1_12_2.net.minecraft.entity.ai.attributes.AttributeModifier MODIFIER =
             new legacyconnector.v1_12_2.net.minecraft.entity.ai.attributes.AttributeModifier(MODIFIER_UUID, "Drinking speed penalty", -0.25D, 0).setSaved(false);
-    private static final DataParameter<Boolean> IS_DRINKING = EntityDataManager.createKey(EntityWitch.class, DataSerializers.BOOLEAN);
+    private static final DataParameter<Boolean> IS_DRINKING =
+            org.kylebeep.legacyconnector.v1_12_2.entity.VanillaDataKey1122.same(EntityWitch.class, legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.BOOLEAN, net.minecraft.world.entity.monster.Witch.class, "DATA_USING_ITEM");
 
     @Override
     protected void entityInit() {

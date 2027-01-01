@@ -7,6 +7,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
+import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.material.FluidState;
 
 /**
@@ -51,6 +52,16 @@ public final class LightViews {
     public static boolean hasLitChunks(BlockGetter view) {
         while (view instanceof StateAtView at) view = at.under;
         return view instanceof LightingView;
+    }
+
+    /**
+     * The level a view of {@link #forQuery} looks at, when this is the thread that ticks it; else null. A chunk asks for the light of a block before the
+     * block's tile entity is there, where the old game made it on the spot: legacy code gets one of its own then, in this level.
+     */
+    public static Level ownLevel(BlockGetter view) {
+        while (view instanceof StateAtView at) view = at.under;
+        Level level = view instanceof Level l ? l : view instanceof OneChunkView one && one.chunk instanceof LevelChunk chunk ? chunk.getLevel() : null;
+        return level != null && onOwnThread(level) ? level : null;
     }
 
     private static boolean onOwnThread(Level level) {

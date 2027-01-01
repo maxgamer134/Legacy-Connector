@@ -152,6 +152,12 @@ public class LegacyRailBlockAdapter extends BaseRailBlock implements LegacyBlock
     }
 
     @Override
+    protected boolean isPathfindable(BlockState state, net.minecraft.world.level.pathfinder.PathComputationType type) {
+        LegacyBlockCore c = core;
+        return c == null ? super.isPathfindable(state, type) : c.isPathfindable(state, type);
+    }
+
+    @Override
     protected boolean canBeReplaced(BlockState state, net.minecraft.world.item.context.BlockPlaceContext context) {
         LegacyBlockCore c = core;
         return c == null ? super.canBeReplaced(state, context) : c.canBeReplaced(state, context);
@@ -620,6 +626,11 @@ public class LegacyRailBlockAdapter extends BaseRailBlock implements LegacyBlock
     @Override
     public net.minecraft.world.level.pathfinder.PathType mcc$super$getBlockPathType(net.minecraft.world.level.block.state.BlockState state, net.minecraft.world.level.BlockGetter level, BlockPos pos, @javax.annotation.Nullable net.minecraft.world.entity.Mob mob) {
         return super.getBlockPathType(state, level, pos, mob);
+    }
+
+    @Override
+    public boolean mcc$super$isPathfindable(BlockState state, net.minecraft.world.level.pathfinder.PathComputationType type) {
+        return super.isPathfindable(state, type);
     }
 
     @Override

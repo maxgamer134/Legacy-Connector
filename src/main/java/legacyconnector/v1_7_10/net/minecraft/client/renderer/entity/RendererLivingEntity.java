@@ -359,13 +359,13 @@ public abstract class RendererLivingEntity extends Render {
         if (mcc$tagHidden != null) return;
         GL11.glAlphaFunc(GL11.GL_GREATER, 0.1F);
         // the calls stand in this method, as in 1.7.10: a mod's mixin looks for them here
-        if (mcc$namesHere(entity) && canRenderName(entity)) {
+        if (mcc$namesHere(entity) && org.kylebeep.legacyconnector.client.HostedNames.shown(entity.mcc$entity, canRenderName(entity))) {
             RenderManager manager = renderManager != null ? renderManager : RenderManager.instance;
             float scale = 0.016666668F * 1.6F;
             double distance = manager.livingPlayer == null ? 0.0D : entity.getDistanceSqToEntity(manager.livingPlayer);
             float range = entity.isSneaking() ? NAME_TAG_RANGE_SNEAK : NAME_TAG_RANGE;
             if (distance < range * range) {
-                String name = entity.getFormattedCommandSenderName().getFormattedText();
+                String name = org.kylebeep.legacyconnector.client.HostedNames.text(entity.mcc$entity, entity.getFormattedCommandSenderName().getFormattedText());
                 if (entity.isSneaking()) mcc$faintName(manager, entity, x, y, z, name, scale);
                 else renderOffsetLivingLabel(entity, x, y, z, name, scale, distance);
             }

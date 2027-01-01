@@ -42,7 +42,7 @@ final class MissingLegacyApi {
             for (LegacyModDecl mod : jar.mods) {
                 for (LegacyDependencies.Dep dep : LegacyDependencies.parse(mod.dependencies)) {
                     String id = dep.id().toLowerCase(Locale.ROOT);
-                    if (!dep.required() || legacyIds.contains(id) || !nativeIds.contains(id)) continue;
+                    if (!dep.required() || dep.otherSide("CLIENT".equals(LegacyModLocator.side())) || legacyIds.contains(id) || !nativeIds.contains(id)) continue;
                     Set<String> missing = named(jar.existing(), id);
                     missing.removeIf(shim);
                     if (missing.isEmpty()) continue;

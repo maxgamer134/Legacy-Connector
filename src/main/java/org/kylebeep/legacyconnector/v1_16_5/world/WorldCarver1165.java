@@ -33,6 +33,7 @@ import net.minecraft.world.level.levelgen.carver.CarvingContext;
 import net.minecraft.world.level.levelgen.carver.CaveCarverConfiguration;
 import net.minecraft.world.level.levelgen.carver.ConfiguredWorldCarver;
 import net.minecraft.world.level.levelgen.carver.WorldCarver;
+import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.ProbabilityFeatureConfiguration;
 import net.minecraft.world.level.levelgen.heightproviders.BiasedToBottomHeight;
 import net.minecraft.world.level.levelgen.heightproviders.HeightProvider;
@@ -351,6 +352,10 @@ public class WorldCarver1165 extends WorldCarver<CarverConfiguration> {
      */
     @SuppressWarnings({"unchecked", "rawtypes"})
     public static ConfiguredWorldCarver<?> configured(WorldCarver<?> carver, Object config) {
+        if (carver instanceof org.kylebeep.legacyconnector.v1_13_2.world.Carver1132<?> older) {
+            // 1.13.2's carvers take any feature configuration and get the very one back
+            return new ConfiguredWorldCarver(older, new org.kylebeep.legacyconnector.v1_13_2.world.CarverConfig1132((FeatureConfiguration) config));
+        }
         float p = config instanceof ProbabilityFeatureConfiguration probability ? probability.probability : 0.1F;
         if (carver == WorldCarver.CAVE) return WorldCarver.CAVE.configured(cave(p, false));
         if (carver == WorldCarver.NETHER_CAVE) return WorldCarver.NETHER_CAVE.configured(cave(p, true));

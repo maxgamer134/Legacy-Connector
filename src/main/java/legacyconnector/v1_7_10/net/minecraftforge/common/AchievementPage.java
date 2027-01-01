@@ -31,6 +31,11 @@ public class AchievementPage {
         return achievements;
     }
 
+    /** What the page was made with, whatever a mod's own {@link #getAchievements} answers. */
+    public final List<Achievement> mcc$registered() {
+        return java.util.Collections.unmodifiableList(achievements);
+    }
+
     public static synchronized void registerAchievementPage(AchievementPage page) {
         if (getAchievementPage(page.getName()) != null) {
             throw new RuntimeException("Duplicate achievement page name \"" + page.getName() + "\"!");

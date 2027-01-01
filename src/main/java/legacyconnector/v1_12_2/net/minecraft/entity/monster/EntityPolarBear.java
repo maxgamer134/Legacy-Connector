@@ -74,7 +74,8 @@ public class EntityPolarBear extends legacyconnector.v1_12_2.net.minecraft.entit
         else e.mcc$local_warningSoundTicks = mcc$get$ticksExisted(e) + v;
     }
 
-    private static final DataParameter<Boolean> IS_STANDING = EntityDataManager.createKey(EntityPolarBear.class, DataSerializers.BOOLEAN);
+    private static final DataParameter<Boolean> IS_STANDING =
+            org.kylebeep.legacyconnector.v1_12_2.entity.VanillaDataKey1122.same(EntityPolarBear.class, legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.BOOLEAN, net.minecraft.world.entity.animal.PolarBear.class, "DATA_STANDING_ID");
 
     @Override
     protected void entityInit() {

@@ -183,6 +183,7 @@ public final class LegacySprites {
             if (!once.equals(rawPath)) return getResource(new ResourceLocation(location.getResourceDomain(), once));
             byte[] fallback = ns.equals("minecraft") ? org.kylebeep.legacyconnector.core.client.LegacyHorseSheets.png(path) : null;
             if (fallback == null) fallback = modernResource(ns, path);
+            if (fallback == null && ns.equals("minecraft")) fallback = LegacyEntityTextures.sheetFile(path); // all paintings on one sheet
             if (fallback != null) {
                 byte[] bytes = legacyFontPixels(ns, path, org.kylebeep.legacyconnector.core.pack.GreyPng.coloured(fallback));
                 return new IResource() {

@@ -60,11 +60,15 @@ public final class LegacyJar {
      */
     public LegacyModDecl containerMod;
     public String tweakClass;
+    /** The manifest's {@code TweakOrder}, 0 without one. */
+    public int tweakOrder;
     public String mixinConfigs;
     /** Resource names of the mixin configs of the translated jar that NeoForge should register ({@code [[mixins]]}); set by the transformer. */
     public final List<String> mixinConfigResources = new ArrayList<>();
     /** Handlers of the jar's mixins on Minecraft's own classes, found before its translation ({@code VanillaMixinHooks}). */
     public List<org.kylebeep.legacyconnector.loader.transform.VanillaMixinHooks.Row> mixinHooks = List.of();
+    /** The mixin configs (file names) that apply as they are listed: registered under no condition, and without a config plugin that decides. */
+    public final java.util.Set<String> mixinConfigsAlways = new java.util.HashSet<>();
     /** Files another jar of the set gives this one (a mixin-only jar's configs, see {@code MixinOnlyJars}); read as if the jar held them. */
     public final java.util.Map<String, byte[]> adoptedResources = new java.util.TreeMap<>();
     public String accessTransformer;
@@ -94,6 +98,22 @@ public final class LegacyJar {
 
     public String fileName() {
         return path.getFileName().toString();
+    }
+
+    /**
+     * The LaunchWrapper tweaker the manifest of a 1.7.10 mod names, when it is the mod's own: FML ran it before the first class was loaded, and it registers
+     * class transformers like a coremod plugin. Null for none, and for the tweakers of Mixin, FML and LiteLoader, whose work the layer does itself.
+     */
+    public String ownTweaker() {
+        if (version != LegacyVersion.V1_7_10 || tweakClass == null || tweakClass.isBlank()) return null;
+        String name = tweakClass.trim();
+        for (String theirs : new String[] {"org.spongepowered.", "cpw.mods.fml.", "com.mumfrey.liteloader."}) if (name.startsWith(theirs)) return null;
+        return name;
+    }
+
+    /** Whether code of the jar runs before the translation and may change classes: a coremod plugin or a tweaker of its own. */
+    public boolean changesClasses() {
+        return coreModClass != null && !coreModClass.isBlank() || ownTweaker() != null;
     }
 
     /**

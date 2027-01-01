@@ -109,8 +109,9 @@ public final class ForgeEvents1710 {
             if (!wants(legacyconnector.v1_7_10.net.minecraftforge.event.entity.player.PlayerEvent.HarvestCheck.class)) return;
             EntityPlayer p = player(e.getEntity());
             if (p == null) return;
-            var legacy = new legacyconnector.v1_7_10.net.minecraftforge.event.entity.player.PlayerEvent.HarvestCheck(p,
-                    BlockBridge.legacyBlock(e.getTargetBlock()), e.canHarvest());
+            var block = BlockBridge.legacyBlock(e.getTargetBlock());
+            if (block != null && block.getMaterial().isToolNotRequired()) return; // ForgeHooks.canHarvestBlock asked nobody about a block any hand harvests
+            var legacy = new legacyconnector.v1_7_10.net.minecraftforge.event.entity.player.PlayerEvent.HarvestCheck(p, block, e.canHarvest());
             forge().post(legacy);
             e.setCanHarvest(legacy.success);
         });

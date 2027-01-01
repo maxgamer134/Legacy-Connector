@@ -28,6 +28,12 @@ class CoremodEnds1122MixinTest {
         everyReturn(dir, "ActiveProfilerGame1122Mixin", "net.minecraft.util.profiling.ActiveProfiler", "popPush", "coremodProfilerSwitched");
     }
 
+    @Test
+    void theLoomsMenuAndItsScreenAskForTheLayers(@TempDir Path dir) throws Exception {
+        assertEquals(1, calls(dir, "LoomLayersHookMixin", "net.minecraft.world.inventory.LoomMenu", "slotsChanged", "coremodBannerLayers")[0]);
+        assertEquals(1, calls(dir, "LoomScreenLayersHookMixin", "net.minecraft.client.gui.screens.inventory.LoomScreen", "containerChanged", "coremodBannerLayers")[0]);
+    }
+
     /** One call at each way out; how many there are differs between the game as released and as built from its sources. */
     private static void everyReturn(Path dir, String mixin, String target, String method, String handler) throws Exception {
         int[] found = calls(dir, mixin, target, method, handler);

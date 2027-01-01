@@ -39,6 +39,20 @@ public class CompressedStreamTools {
         return new NBTTagCompound(org.kylebeep.legacyconnector.v1_7_10.bridge.PlayerTags1710.give(NbtIo.read(in)));
     }
 
+    /** A tag of any type as {@link #writeTag} writes it, its name dropped; {@code depth} is how deep it lies. Private in 1.7.10, mods reach it by reflection. */
+    public static NBTBase func_152455_a(DataInput in, int depth, NBTSizeTracker tracker) throws IOException {
+        var tag = PeerNbt.readAny(in, tracker == null ? bytes -> {} : bytes -> tracker.func_152450_a(bytes * 8L), tracker == null ? 0 : tracker.mcc$max());
+        return tag.getId() == 0 ? new NBTTagEnd() : NBTBase.mcc$wrap(tag, null);
+    }
+
+    /** A tag of any type: its id and, unless it is the end tag, an empty name and the payload. Private in 1.7.10, mods reach it by reflection. */
+    public static void writeTag(NBTBase tag, DataOutput out) throws IOException {
+        out.writeByte(tag.getId());
+        if (tag.getId() == 0) return;
+        out.writeUTF("");
+        tag.mcc$modern().write(out);
+    }
+
     public static void write(NBTTagCompound tag, DataOutput out) throws IOException {
         NbtIo.write(org.kylebeep.legacyconnector.v1_7_10.bridge.PlayerTags1710.take(tag.mcc$modern()), out);
     }

@@ -32,6 +32,23 @@ public abstract class EntityForgeCapsMixin implements Caps1201.Holder1201, ICapa
         legacyconnector$caps = caps;
     }
 
+    /**
+     * Set at the end of {@code Entity}'s constructor, where Forge gathered the capabilities. No initializer: Mixin would put it into the constructor after
+     * the calls of overridden methods.
+     */
+    @Unique
+    private boolean legacyconnector$built;
+
+    @Override
+    public boolean legacyconnector$built() {
+        return legacyconnector$built;
+    }
+
+    @Inject(method = "<init>", at = @At("RETURN"))
+    private void legacyconnector$built(CallbackInfo ci) {
+        legacyconnector$built = true;
+    }
+
     /** Forge's tick switch, stored as "off" so that the default needs no initializer (see {@link EntityTickSwitch1201}). */
     @Unique
     private boolean legacyconnector$tickOff;

@@ -89,7 +89,7 @@ public final class Achievements1710 {
         if (mods.isEmpty()) return;
         Map<Achievement, AchievementPage> pageOf = new HashMap<>();
         for (AchievementPage page : AchievementPage.getAchievementPages()) {
-            for (Achievement a : page.getAchievements()) pageOf.putIfAbsent(a, page);
+            for (Achievement a : achievementsOf(page)) pageOf.putIfAbsent(a, page);
         }
         List<Entry> entries = new ArrayList<>();
         for (Achievement a : mods) {
@@ -99,6 +99,20 @@ public final class Achievements1710 {
             entries.add(new Entry(a.statId, key, a.mcc$descriptionKey(), () -> iconOf(a), a.getSpecial(), parent, page == null ? null : page.getName()));
         }
         write(entries, out, "1.7.10");
+    }
+
+    /**
+     * The page's achievements. A page whose own list needs a player (it shows the unlocked ones only) was asked by the achievement screen in 1.7.10, never
+     * before a world: then what it was made with counts, and the other pages stay.
+     */
+    static List<Achievement> achievementsOf(AchievementPage page) {
+        try {
+            List<Achievement> own = page.getAchievements();
+            return own == null ? List.of() : new ArrayList<>(own);
+        } catch (RuntimeException | LinkageError e) {
+            LOG.debug("Achievement page {} does not list its achievements yet: {}", page.getName(), e.toString());
+            return page.mcc$registered();
+        }
     }
 
     private static net.minecraft.world.item.ItemStack iconOf(Achievement a) {

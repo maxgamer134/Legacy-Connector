@@ -55,21 +55,21 @@ class AskedSlotsTest {
     void aKindOfAModsOwnGetsItsSlots() {
         assertFalse(BaubleExpandedSlots.tryAssignSlotOfType("Test Canister"));
         assertTrue(BaubleExpandedSlots.tryRegisterType("Test Canister"));
-        assertEquals(15, BaubleExpandedSlots.getIndexOfTypeInRegisteredTypes("Test Canister"));
+        assertEquals(14, BaubleExpandedSlots.getIndexOfTypeInRegisteredTypes("Test Canister"));
         assertTrue(BaubleExpandedSlots.tryAssignSlotsUpToMinimum("Test Canister", 2));
         assertTrue(BaubleExpandedSlots.tryAssignSlotsUpToMinimum("Test Canister", 1));
-        assertArrayEquals(new int[] {8, 9}, BaubleExpandedSlots.getIndexesOfAssignedSlotsOfType("Test Canister"));
-        assertEquals(10, BaubleExpandedSlots.slotsCurrentlyUsed());
-        assertEquals("Test Canister", BaubleExpandedSlots.getCurrentSlotAssignments()[9]);
+        assertArrayEquals(new int[] {4, 5}, BaubleExpandedSlots.getIndexesOfAssignedSlotsOfType("Test Canister"));
+        assertEquals(6, BaubleExpandedSlots.slotsCurrentlyUsed());
+        assertEquals("Test Canister", BaubleExpandedSlots.getCurrentSlotAssignments()[5]);
 
         BaubleSlotLayout layout = BaubleSlotLayout.now();
-        assertEquals(10, layout.size());
-        assertEquals("test_canister", layout.id(9));
-        assertEquals(1, layout.index(9));
+        assertEquals(6, layout.size());
+        assertEquals("test_canister", layout.id(5));
+        assertEquals(1, layout.index(5));
         assertEquals(2, layout.sizes().get("test_canister"));
         assertEquals(Set.of("test_canister"), slotsOf("Test Canister"));
-        assertTrue(slotsOf("universal").containsAll(Set.of("ring", "necklace", "test_canister")));
-        assertTrue(BaubleType.UNIVERSAL.hasSlot(9));
+        assertEquals(Set.of("necklace", "ring", "belt", "test_canister"), slotsOf("universal"));
+        assertTrue(BaubleType.UNIVERSAL.hasSlot(5));
     }
 
     @Test
@@ -86,26 +86,24 @@ class AskedSlotsTest {
         assertEquals(Set.of("back", "wings"), slotsOf("cape", "wings"));
         assertEquals(Set.of("hands"), slotsOf("gauntlet"));
         assertEquals(3, BaubleSlotLayout.now().sizes().get("ring"));
-        assertEquals("ring", BaubleSlotLayout.now().id(12));
-        assertEquals(2, BaubleSlotLayout.now().index(12));
-        assertArrayEquals(new int[] {1, 2, 12}, BaubleType.RING.getValidSlots());
+        assertEquals("ring", BaubleSlotLayout.now().id(8));
+        assertEquals(2, BaubleSlotLayout.now().index(8));
+        assertArrayEquals(new int[] {1, 2, 8}, BaubleType.RING.getValidSlots());
     }
 
-    /** The layer's views always have a head slot: the first one a mod asks for is that. */
+    /** The four places of Baubles, then one after the other what was asked for; every place can be taken away again. */
     @Test
-    void aFixedPlaceIsTheFirstOneAskedFor() {
+    void onlyWhatWasAskedForIsThere() {
+        assertArrayEquals(new String[] {"amulet", "ring", "ring", "belt"}, BaubleExpandedSlots.getCurrentSlotAssignments());
+        assertEquals(Map.of("necklace", 1, "ring", 2, "belt", 1), BaubleSlotLayout.now().sizes());
         assertEquals(0, BaubleExpandedSlots.totalCurrentlyAssignedSlotsOfType("head"));
         assertTrue(BaubleExpandedSlots.tryAssignSlotOfType("head"));
-        assertEquals(8, BaubleExpandedSlots.slotsCurrentlyUsed());
-        assertEquals(1, BaubleExpandedSlots.totalCurrentlyAssignedSlotsOfType("head"));
         assertTrue(BaubleExpandedSlots.tryAssignSlotsUpToMinimum("head", 2));
-        assertArrayEquals(new int[] {4, 8}, BaubleExpandedSlots.getIndexesOfAssignedSlotsOfType("head"));
+        assertArrayEquals(new int[] {4, 5}, BaubleExpandedSlots.getIndexesOfAssignedSlotsOfType("head"));
         assertTrue(BaubleExpandedSlots.tryUnassignSlotsDownToMaximum("head", 0));
         assertFalse(BaubleExpandedSlots.tryUnassignSlotOfType("head"));
-        assertEquals(8, BaubleExpandedSlots.slotsCurrentlyUsed());
-        assertFalse(BaubleExpandedSlots.tryUnassignSlotsDownToMaximum("ring", 1), "the first four are in every pack");
-        Loader.mcc$setState(LoaderState.AVAILABLE);
-        assertEquals(1, BaubleExpandedSlots.totalCurrentlyAssignedSlotsOfType("body"));
+        assertTrue(BaubleExpandedSlots.tryUnassignSlotsDownToMaximum("ring", 1));
+        assertArrayEquals(new String[] {"amulet", "ring", "belt"}, BaubleExpandedSlots.getCurrentSlotAssignments());
     }
 
     @Test

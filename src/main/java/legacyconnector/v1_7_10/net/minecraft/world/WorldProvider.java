@@ -76,10 +76,19 @@ public class WorldProvider {
         registerWorldChunkManager();
         // the class of the game's Nether and End names one biome for the whole world; the real ones have the biomes they have
         if (mcc$ofLevel && !(this instanceof WorldProviderSurface) || overTheGamesNether) worldChunkMgr = null;
+        // the old base class always gave a provider its manager, and mods ask the field without a look: where the land is the game's, the world's own biomes
+        if (worldChunkMgr == null && mcc$onTheGamesLand(overTheGamesNether)) worldChunkMgr = new legacyconnector.v1_7_10.net.minecraft.world.biome.WorldChunkManager.WorldView(world);
         generateLightBrightnessTable();
     }
 
     private boolean mcc$ofLevel;
+
+    /** Whether the game or a modern mod makes the land here; a mod's own world without a manager has none on purpose, or its class assigns it later. */
+    private boolean mcc$onTheGamesLand(boolean overTheGamesNether) {
+        if (terrainType != null && org.kylebeep.legacyconnector.v1_7_10.bridge.LegacyWorldPresets.hasOwnGenerator(terrainType)) return false;
+        if (mcc$ofLevel || overTheGamesNether || getClass() == WorldProvider.class) return true;
+        return dimensionId == 0 && !mcc$makesItsLand() && !org.kylebeep.legacyconnector.v1_7_10.entity.LegacyHosts.overrides(getClass(), "registerWorldChunkManager");
+    }
 
     /** A mod's provider of the Nether that makes neither its terrain nor its biomes: the land is the game's, with the biomes it has. */
     private boolean mcc$overTheGamesNether() {

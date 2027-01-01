@@ -62,6 +62,8 @@ public final class LegacyHookTargets {
             "org/kylebeep/legacyconnector/v1_20_1/migrate/ForgeReach1201",
             // the stand-in of PotionUtils: its put-back addPotionTooltip takes the potion items' tooltips only when hooked (PotionTooltipLegacy1201Mixin)
             "org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyPotionUtils",
+            // the game's own music discs run the legacy disc's useOn only when hooked (GameDisc1201)
+            "org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyRecordItem",
             // the put-back ItemStack(CompoundTag): the old form of a stack is made only when hooked (ItemStackNbt.loaded)
             "net/minecraft/world/item/ItemStack",
             // zip packs: 1.21.1 reads through the put-back 1.19.2 reads only when hooked (FilePackResourcesLegacy1201Mixin, LegacyPackReads1201)

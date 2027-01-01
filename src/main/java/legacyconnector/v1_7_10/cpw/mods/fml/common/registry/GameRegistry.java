@@ -121,7 +121,8 @@ public class GameRegistry {
     }
 
     public static Item registerItem(Item item, String name, String modId) {
-        ItemBridge.register(item, name, modId);
+        ItemBridge.register(item, name, BlockBridge.givenModId(modId));
+        BlockBridge.aliasGivenModId(item, null, modId);
         return item;
     }
 
@@ -134,7 +135,8 @@ public class GameRegistry {
     }
 
     public static Block registerBlock(Block block, Class<? extends ItemBlock> itemclass, String name, String modId, Object... itemCtorArgs) {
-        BlockBridge.register(block, itemclass, name, modId, itemCtorArgs);
+        BlockBridge.register(block, itemclass, name, BlockBridge.givenModId(modId), itemCtorArgs);
+        BlockBridge.aliasGivenModId(null, block, modId);
         return block;
     }
 

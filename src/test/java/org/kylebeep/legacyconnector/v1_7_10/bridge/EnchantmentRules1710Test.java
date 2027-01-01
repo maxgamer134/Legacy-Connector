@@ -41,6 +41,22 @@ class EnchantmentRules1710Test {
         assertFalse(new Ench(201).canApplyAtEnchantingTable(null));
     }
 
+    /** A minimum that asks for the maximum, which asks for the minimum: 1.7.10 and 1.12.2 asked in the enchanting table only, the layer asks at the start. */
+    @Test
+    void aCostThatNeverReturnsIsTheBaseClasss() {
+        Enchantment loop = new Ench(206) {
+            @Override
+            public int getMinEnchantability(int level) {
+                return super.getMaxEnchantability(level);
+            }
+        };
+        Enchantment plain = new Ench(207);
+        for (int level = 1; level < 4; level++) {
+            assertEquals(plain.getMinEnchantability(level), Enchantments1710.safeCost(loop, true, level));
+            assertEquals(plain.getMaxEnchantability(level), Enchantments1710.safeCost(loop, false, level));
+        }
+    }
+
     @Test
     void damageComesFromTheMethodTheModOverrides() throws Exception {
         // an entity without a world: only its creature attribute is asked

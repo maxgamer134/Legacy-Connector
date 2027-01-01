@@ -46,9 +46,9 @@ public class SPacketEntityEquipment implements Packet<INetHandlerPlayClient> {
         buf.writeItemStack(itemStack);
     }
 
-    /** Handled by the modern client as the modern packet. */
     @Override
     public void processPacket(INetHandlerPlayClient handler) {
+        handler.handleEntityEquipment(this);
     }
 
     @Override

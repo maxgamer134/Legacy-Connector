@@ -124,10 +124,11 @@ public class RenderItemFrame extends Render<EntityItemFrame> {
 
     protected void renderName(EntityItemFrame entity, double x, double y, double z) {
         ItemStack stack = entity.getDisplayedItem();
-        if (!Minecraft.isGuiEnabled() || stack == null || stack.isEmpty() || !stack.hasDisplayName() || renderManager.pointedEntity != entity) return;
+        boolean named = Minecraft.isGuiEnabled() && stack != null && !stack.isEmpty() && stack.hasDisplayName() && renderManager.pointedEntity == entity;
+        if (!org.kylebeep.legacyconnector.client.HostedNames.shown(entity.mcc$entity, named) || stack == null) return;
         double distance = renderManager.renderViewEntity == null ? 0.0D : entity.getDistanceSq(renderManager.renderViewEntity);
         float range = entity.isSneaking() ? 32.0F : 64.0F;
-        if (distance < (double) (range * range)) renderLivingLabel(entity, stack.getDisplayName(), x, y, z, 64);
+        if (distance < (double) (range * range)) renderLivingLabel(entity, org.kylebeep.legacyconnector.client.HostedNames.text(entity.mcc$entity, stack.getDisplayName()), x, y, z, 64);
     }
 
     @Override

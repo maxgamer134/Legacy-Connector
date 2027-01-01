@@ -28,7 +28,13 @@ public class GuiWinGame extends GuiScreen {
 
     /** The modern credits screen this one stands for. */
     public net.minecraft.client.gui.screens.Screen mcc$modern() {
-        return new net.minecraft.client.gui.screens.WinScreen(poem, onFinished == null ? () -> net.minecraft.client.Minecraft.getInstance().setScreen(null) : onFinished);
+        return new net.minecraft.client.gui.screens.WinScreen(poem, this::sendRespawnPacket);
+    }
+
+    /** At its end or at escape: what is to be done then, and no screen any more. */
+    private void sendRespawnPacket() {
+        if (onFinished != null) onFinished.run();
+        net.minecraft.client.Minecraft.getInstance().setScreen(null);
     }
 
     @Override

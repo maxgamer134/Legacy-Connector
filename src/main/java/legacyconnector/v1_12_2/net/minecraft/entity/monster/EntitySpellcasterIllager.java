@@ -16,7 +16,8 @@ import net.minecraft.sounds.SoundEvents;
 
 /** 1.12.2 spell-casting illager (evokers, illusioners): the spell being cast, shown to clients. */
 public abstract class EntitySpellcasterIllager extends AbstractIllager {
-    private static final DataParameter<Byte> SPELL = EntityDataManager.createKey(EntitySpellcasterIllager.class, DataSerializers.BYTE);
+    private static final DataParameter<Byte> SPELL =
+            org.kylebeep.legacyconnector.v1_12_2.entity.VanillaDataKey1122.same(EntitySpellcasterIllager.class, legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.BYTE, net.minecraft.world.entity.monster.SpellcasterIllager.class, "DATA_SPELL_CASTING_ID");
     protected int spellTicks;
 
     public EntitySpellcasterIllager(World world) {

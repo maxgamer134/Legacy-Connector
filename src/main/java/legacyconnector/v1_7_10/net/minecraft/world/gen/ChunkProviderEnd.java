@@ -113,8 +113,7 @@ public class ChunkProviderEnd implements IChunkProvider {
         // record their structures there (Hardcore Ender Expansion's biome islands and towers), listeners edit the End's terrain
         replaceBiomeBlocks(cx, cz, blocks, biomes, meta);
         Chunk chunk = new Chunk(endWorld, blocks, meta, cx, cz);
-        byte[] ids = chunk.getBiomeArray();
-        for (int i = 0; i < ids.length && biomes != null && i < biomes.length; i++) ids[i] = (byte) (biomes[i] == null ? 9 : biomes[i].biomeID);
+        for (int i = 0; i < 256 && biomes != null && i < biomes.length; i++) chunk.mcc$setBiomeId(i, biomes[i] == null ? 9 : biomes[i].biomeID);
         chunk.resetRelightChecks();
         return chunk;
     }

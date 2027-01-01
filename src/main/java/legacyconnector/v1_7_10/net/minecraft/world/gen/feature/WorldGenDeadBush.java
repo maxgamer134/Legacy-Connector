@@ -21,6 +21,8 @@ public class WorldGenDeadBush extends WorldGenerator {
 
     @Override
     public boolean generate(World world, Random random, int x, int y, int z) {
+        Boolean answered = org.kylebeep.legacyconnector.api.internal.GeneratorAnswers.ask1710(org.kylebeep.legacyconnector.api.LegacyGenerators.Kind.DEAD_BUSHES, this, world, random, x, y, z, field_150547_a, mcc$byId, 0, null, null, 0);
+        if (answered != null) return answered;
         if (field_150547_a == null && mcc$byId != null) field_150547_a = mcc$byId.get();
         if (field_150547_a == null) return false;
         while (y > 0 && LegacyFeatures.airOrLeaves(world, x, y, z)) y--;

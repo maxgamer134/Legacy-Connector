@@ -38,9 +38,9 @@ public class SPacketMultiBlockChange implements Packet<INetHandlerPlayClient> {
         // written as the modern packets
     }
 
-    /** Handled by the modern client as the modern packets. */
     @Override
     public void processPacket(INetHandlerPlayClient handler) {
+        handler.handleMultiBlockChange(this);
     }
 
     @Override

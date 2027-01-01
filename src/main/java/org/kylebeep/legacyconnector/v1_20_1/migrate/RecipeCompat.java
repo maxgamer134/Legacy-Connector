@@ -101,6 +101,15 @@ public final class RecipeCompat {
     }
 
     /**
+     * What mod code takes out of a collection and casts to a recipe. The game's own collections hold {@code RecipeHolder}s since 1.20.2 and recipes up to
+     * 1.20.1, under the same erased types: a mixin that gets such a collection as an argument, a local or a shadow field (the recipe book's groups, the
+     * recipe manager's maps) failed its cast. Anything else is answered as it is.
+     */
+    public static Object listed(Object entry) {
+        return entry instanceof RecipeHolder<?> holder ? unwrap(holder) : entry;
+    }
+
+    /**
      * {@code getAllRecipesFor(type)}: 1.21.1 lists {@code RecipeHolder}s, 1.20.1 listed the recipes (the erased list type is the same: a cast failed in the mod).
      * Like the lists of {@code getRecipesFor} and {@code getRecipes}, a new mutable list, as 1.18.2-1.20.1 collected it: mods sort it in place
      * (an immutable list threw UnsupportedOperationException in a JEI plugin's registerRecipes).

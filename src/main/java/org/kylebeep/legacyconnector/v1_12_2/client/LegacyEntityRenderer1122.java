@@ -26,11 +26,15 @@ import org.slf4j.LoggerFactory;
  * {@link RenderManager}). Legacy renderers take camera-relative coordinates and translate by them, so the pose (at the entity) is moved
  * back to the camera first. The modern renderer draws the shadow (the legacy shadow size) and fire, unless the legacy one does or leaves them out; name tags are the legacy renderer's.
  */
-public class LegacyEntityRenderer1122 extends EntityRenderer<Entity> implements org.kylebeep.legacyconnector.client.OwnShadowAndFire {
+public class LegacyEntityRenderer1122 extends EntityRenderer<Entity> implements org.kylebeep.legacyconnector.client.ReplacedLivingRenderer.Old {
     private static final ResourceLocation NONE = ResourceLocation.withDefaultNamespace("textures/misc/white.png");
     private static final Map<Class<?>, Integer> FAILURES = new ConcurrentHashMap<>();
     private static final int MAX_FAILURES = 20;
     private static final ThreadLocal<Entity> DRAWING = new ThreadLocal<>();
+    /** The manager asked the renderer that runs now, and draws the shadow and the flames after it (render thread only). */
+    private static boolean managerAsks;
+    /** Another one in tests. */
+    static java.util.function.Supplier<net.minecraft.client.renderer.entity.EntityRenderDispatcher> dispatcher = () -> Minecraft.getInstance().getEntityRenderDispatcher();
 
     public LegacyEntityRenderer1122(EntityRendererProvider.Context context) {
         super(context);
@@ -87,11 +91,24 @@ public class LegacyEntityRenderer1122 extends EntityRenderer<Entity> implements 
         boolean drawn = drawLegacy(legacy, entity, partialTicks, pose, buffers, light);
         leadTaken = drawn;
         try {
-            super.render(entity, yaw, partialTicks, pose, buffers, light);
+            org.kylebeep.legacyconnector.client.HostedNames.afterwards(names, () -> super.render(entity, yaw, partialTicks, pose, buffers, light));
         } finally {
             leadTaken = false;
         }
     }
+
+    @Override
+    public float mcc$shadowRadius(Entity entity) {
+        return getShadowRadius(entity);
+    }
+
+    @Override
+    public float mcc$shadowStrength() {
+        return shadowStrength;
+    }
+
+    /** What the mods said to the name in the last {@link #drawLegacy}; null when no legacy renderer ran. */
+    protected org.kylebeep.legacyconnector.client.HostedNames names;
 
     /** The legacy renderer drew the entity, and with it the lead if 1.12.2 had one ({@code RenderLiving.renderLeash}). */
     private boolean leadTaken;
@@ -114,6 +131,7 @@ public class LegacyEntityRenderer1122 extends EntityRenderer<Entity> implements 
     protected boolean drawLegacy(legacyconnector.v1_12_2.net.minecraft.entity.Entity legacy, Entity entity, float partialTicks, PoseStack pose,
             MultiBufferSource buffers, int light) {
         boolean drawn = false;
+        names = null;
         if (legacy != null) {
             RenderManager manager = RenderManager.mcc$instance();
             Render<legacyconnector.v1_12_2.net.minecraft.entity.Entity> renderer = manager.getEntityRenderObject(legacy);
@@ -131,6 +149,9 @@ public class LegacyEntityRenderer1122 extends EntityRenderer<Entity> implements 
                 int given = light;
                 RenderContext.beginWorld(pose, buffers, light, overlay, RenderContext.KIND_WORLD, org.kylebeep.legacyconnector.v1_12_2.compat.OrbBoomPasses1122.needed(renderer));
                 RenderContext.startCulled(); // a living entity's renderer switches it off
+                var asked = org.kylebeep.legacyconnector.client.HostedNames.of(entity, this, pose, buffers, light, partialTicks);
+                var outerNames = asked.open();
+                boolean outerAsks = managerAsks(false);
                 pose.pushPose();
                 try {
                     legacyconnector.v1_12_2.net.minecraft.client.renderer.Tessellator.mcc$reset();
@@ -164,12 +185,15 @@ public class LegacyEntityRenderer1122 extends EntityRenderer<Entity> implements 
                     RenderErrors1122.report("running the entity renderer " + renderer.getClass().getName(), e);
                     if (n == MAX_FAILURES) LoggerFactory.getLogger("LegacyConnector/Render1122").error("Legacy entity renderer {} keeps failing and is disabled", renderer.getClass().getName());
                 } finally {
+                    managerAsks(outerAsks);
+                    org.kylebeep.legacyconnector.client.HostedNames.close(outerNames);
+                    names = asked;
                     legacyconnector.v1_12_2.net.minecraftforge.client.ForgeHooksClient.setRenderPass(-1);
                     legacyconnector.v1_12_2.net.minecraft.client.renderer.Tessellator.mcc$reset();
                     pose.popPose();
                     RenderContext.end();
                 }
-                if (later) LatePasses.add(entity, pose, (p, b) -> drawLegacy(legacy, entity, partialTicks, p, b, given));
+                if (later) LatePasses.add(entity, pose, (p, b) -> org.kylebeep.legacyconnector.client.HostedNames.again(asked, () -> drawLegacy(legacy, entity, partialTicks, p, b, given)));
                 if (drawn && !LatePasses.running() && renderer.isMultipass()) {
                     int passLight = light;
                     org.kylebeep.legacyconnector.client.SecondPasses.add(entity, pose, (p, b) -> secondPass(renderer, legacy, entity, partialTicks, p, b, passLight, overlay));
@@ -259,9 +283,17 @@ public class LegacyEntityRenderer1122 extends EntityRenderer<Entity> implements 
         return DRAWING.get() == modern;
     }
 
+    /** {@code RenderManager.renderEntity} runs a renderer (true) or a renderer runs without it (false); the answer from before goes back afterwards. */
+    public static boolean managerAsks(boolean now) {
+        boolean before = managerAsks;
+        managerAsks = now;
+        return before;
+    }
+
     /**
      * Draws a modern entity with its modern renderer at (x, y, z) of the legacy matrix (a vanilla entity, or an item a mod draws as an
-     * EntityItem), with the light and buffers of the render context.
+     * EntityItem), with the light and buffers of the render context. {@code doRender} drew the entity alone: its shadow and flames come with it only
+     * where the manager asked, which drew them behind it, and only once.
      */
     public static void drawModern(Entity modern, double x, double y, double z, float yaw, float partialTicks) {
         PoseStack pose = RenderContext.pose();
@@ -269,14 +301,29 @@ public class LegacyEntityRenderer1122 extends EntityRenderer<Entity> implements 
         if (pose == null || buffers == null || modern == null) return;
         // An entity whose modern renderer is this legacy renderer (a host drawn as its own "EntityItem", e.g. CodeChickenLib's
         // WrappedEntityItemRenderer) would re-enter doRender without end: StackOverflowError, then a client crash in the crash handler.
-        if (DRAWING.get() == modern) return;
+        Entity outer = DRAWING.get();
+        if (outer == modern) return;
         DRAWING.set(modern);
         try {
-            Minecraft.getInstance().getEntityRenderDispatcher().render(modern, x, y, z, yaw, partialTicks, pose, buffers, RenderContext.vertexLight());
-        } catch (RuntimeException e) {
+            if (managerAsks(false)) dispatcher.get().render(modern, x, y, z, yaw, partialTicks, pose, buffers, RenderContext.vertexLight());
+            else drawAlone(modern, x, y, z, yaw, partialTicks, pose, buffers);
+        } catch (RuntimeException | LinkageError | StackOverflowError e) {
             RenderErrors1122.report("drawing the modern entity " + modern.getType(), e);
         } finally {
-            DRAWING.remove();
+            if (outer == null) DRAWING.remove();
+            else DRAWING.set(outer);
+        }
+    }
+
+    private static void drawAlone(Entity modern, double x, double y, double z, float yaw, float partialTicks, PoseStack pose, MultiBufferSource buffers) {
+        var renderer = dispatcher.get().getRenderer(modern);
+        Vec3 moved = renderer.getRenderOffset(modern, partialTicks);
+        pose.pushPose();
+        try {
+            pose.translate(x + moved.x, y + moved.y, z + moved.z);
+            renderer.render(modern, yaw, partialTicks, pose, buffers, RenderContext.vertexLight());
+        } finally {
+            pose.popPose();
         }
     }
 }

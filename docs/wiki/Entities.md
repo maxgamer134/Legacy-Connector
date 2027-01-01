@@ -78,6 +78,11 @@ declares it; otherwise the modern answer stays. `HostForwards1710` and `HostForw
 A legacy damage source answers `isDifficultyScaled` itself, whatever modern type stands for it (1.7.10). A 1.12.2 block's `canEntitySpawn` is asked for the ground under a mob that is about to spawn, before mods'
 `CheckSpawn` handlers and not while a chunk is generated. These were checked by unit tests, not in a game client.
 
+## Effects of other mobs on the client
+
+A player who starts to see a mob is told its active effects while a mod for 1.19.4 or older is loaded (`core/SeenEffects`): those versions sent them with the
+mob, 1.21.1 does not. Effects a watched mob gets or loses later are not told, as in the originals.
+
 ## Mod enchantments in a fight
 
 A legacy mod's enchantment is a generated data-driven entry without combat effects; the layer asks the mod's class where 1.21.1 reads an enchantment's data

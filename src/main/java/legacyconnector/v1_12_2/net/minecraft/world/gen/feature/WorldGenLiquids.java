@@ -20,6 +20,8 @@ public class WorldGenLiquids extends WorldGenerator {
 
     @Override
     public boolean generate(World worldIn, Random rand, BlockPos position) {
+        Boolean answered = org.kylebeep.legacyconnector.api.internal.GeneratorAnswers.ask1122(org.kylebeep.legacyconnector.api.LegacyGenerators.Kind.SPRING, this, worldIn, rand, position, block == null ? null : block.getDefaultState(), null, 0, null);
+        if (answered != null) return answered;
         if (!stone(worldIn, position.up()) || !stone(worldIn, position.down())) return false;
         if (!worldIn.isAirBlock(position) && !stone(worldIn, position)) return false;
         int rock = 0;

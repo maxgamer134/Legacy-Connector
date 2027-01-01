@@ -3,3 +3,5 @@ net/minecraft/client/renderer/entity/layers/RenderLayer	org/kylebeep/legacyconne
 org/kylebeep/legacyconnector/v1_16_5/migrate/SurfaceBuilder1165	org/kylebeep/legacyconnector/v1_13_2/migrate/SurfaceBuilder1132
 # ISaveHandler: its calls change; a mod's own class of it has no adapter
 org/kylebeep/legacyconnector/v1_15_2/migrate/LegacyLevelStorage1152
+# IWorldCarver: a mod's class that implements it alone; one that extends 1.13.2's WorldCarver is moved by Carver1132Pass
+net/minecraft/world/level/levelgen/carver/WorldCarver	org/kylebeep/legacyconnector/v1_13_2/world/Carver1132

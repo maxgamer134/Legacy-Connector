@@ -454,7 +454,7 @@ public final class Dimensions1122 {
             WorldProvider probe = (WorldProvider) ctor.newInstance();
             sky = probe.hasSkyLight() && !initClearsSkyLight(e.getValue().mcc$providerClass());
             ambient = probe.mcc$ambientLight();
-            respawn = probe.canRespawnHere();
+            respawn = org.kylebeep.legacyconnector.core.worldgen.WorldlessAnswers.yes(probe::canRespawnHere);
             vaporizes = probe.doesWaterVaporize() || initVaporizesWater(e.getValue().mcc$providerClass());
         } catch (ReflectiveOperationException | RuntimeException | LinkageError ex) {
             // the overworld-like defaults stay, and the dimension (a save may hold its chunks); newProvider asks again when the world opens

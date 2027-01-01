@@ -33,6 +33,8 @@ import org.objectweb.asm.tree.MethodNode;
  * <p>The added methods keep the transformer's bodies. Their reads and writes of an added field go to the run time's {@code CoremodFields} (over {@code CoremodState}) instead of a field
  * of the shim object: shim views of a game object are not all stable (a chunk view is made per lookup), the state is kept per game object.
  *
+ * <p>An annotation a transformer put on the class goes on the mixin; Mixin copies it to the shim class.
+ *
  * <p>A class that got added methods but no interface gets a mixin with just those methods, in the jar of the transformer that added them (see
  * {@code mixin}). Limits: static members and constructors are not added (no local example: tools/dev/agent-tasks/coremod-structural-additions.md); a class whose
  * additions include an interface that no jar with mods owns is left alone.
@@ -273,6 +275,11 @@ public final class CoremodAdditionMixins {
         AnnotationNode target = new AnnotationNode(MIXIN_DESC);
         target.values = new ArrayList<>(List.of("value", new ArrayList<>(List.of(Type.getObjectType(before.name)))));
         mixin.invisibleAnnotations = new ArrayList<>(List.of(target));
+        for (AnnotationNode a : CoremodHookDiscovery.annotations(before, after)) {
+            if (!done.add(before.name + " @" + a.desc)) continue;
+            if (mixin.visibleAnnotations == null) mixin.visibleAnnotations = new ArrayList<>();
+            mixin.visibleAnnotations.add(a);
+        }
         for (MethodNode m : after.methods) {
             if (oldMethods.contains(m.name + m.desc) || m.name.startsWith("<") || (m.access & (Opcodes.ACC_STATIC | Opcodes.ACC_ABSTRACT)) != 0) continue;
             // a method the shim class declares itself is never copied, also beside an added interface: Mixin would take an added override of the
@@ -317,7 +324,7 @@ public final class CoremodAdditionMixins {
             LOG.info("Legacy Connector: coremod transformer {} replaced {} method(s) of {}: swapped in place on the shim class: {}{}", transformer.isEmpty() ? "?" : transformer,
                     swaps.size() + leftAlone.size(), before.name, swaps.stream().map(CoremodInPlaceSwaps.Swap::method).toList(), leftAlone.isEmpty() ? "" : "; left alone: " + leftAlone);
         }
-        if (methodsOnly && mixin.methods.isEmpty()) return null;
+        if (methodsOnly && mixin.methods.isEmpty() && mixin.visibleAnnotations == null) return null;
         return mixin;
     }
 

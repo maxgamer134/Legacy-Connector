@@ -1,5 +1,5 @@
 # Class stand-ins a mixin of the 1.20.1 class may apply to (StandInTargets1201), with every member each declares (name(desc)ret or name:desc).
-# Every object of the legacy class is an object of the stand-in. Kept equal to the compiled classes by StandInMixinTargets1201Test.
+# Every object of the legacy class is an object of the stand-in. (One exception: the game's own music discs are plain items in 1.21.1, so only a hook into LegacyRecordItem.useOn sees them too (GameDisc1201), any other the mods' discs only.) Kept equal to the compiled classes by StandInMixinTargets1201Test.
 org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyCheckbox	<init>(IIIILnet/minecraft/network/chat/Component;Z)V
 org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyCheckbox	<init>(IIIILnet/minecraft/network/chat/Component;ZZ)V
 org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyCheckbox	HIGHLIGHTED:Lnet/minecraft/resources/ResourceLocation;
@@ -185,3 +185,41 @@ org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyEnchantmentCategory$13	<init>
 org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyEnchantmentCategory$13	canEnchant(Lnet/minecraft/world/item/Item;)Z
 org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyEnchantmentCategory$14	<init>(Ljava/lang/String;I)V
 org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyEnchantmentCategory$14	canEnchant(Lnet/minecraft/world/item/Item;)Z
+org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyRecordItem	<init>(ILjava/util/function/Supplier;Lnet/minecraft/world/item/Item$Properties;)V
+org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyRecordItem	<init>(ILjava/util/function/Supplier;Lnet/minecraft/world/item/Item$Properties;I)V
+org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyRecordItem	<init>(ILjava/util/function/Supplier;Lnet/minecraft/world/item/Item$Properties;IZ)V
+org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyRecordItem	<init>(ILnet/minecraft/sounds/SoundEvent;Lnet/minecraft/world/item/Item$Properties;)V
+org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyRecordItem	<init>(ILnet/minecraft/sounds/SoundEvent;Lnet/minecraft/world/item/Item$Properties;I)V
+org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyRecordItem	BY_NAME:Ljava/util/Map;
+org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyRecordItem	LENGTH_1182_TICKS:I
+org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyRecordItem	analogOutput:I
+org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyRecordItem	getAnalogOutput()I
+org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyRecordItem	getBySound(Lnet/minecraft/sounds/SoundEvent;)Lorg/kylebeep/legacyconnector/v1_20_1/migrate/LegacyRecordItem;
+org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyRecordItem	getDisplayName()Lnet/minecraft/network/chat/MutableComponent;
+org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyRecordItem	getLengthInTicks()I
+org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyRecordItem	getSound()Lnet/minecraft/sounds/SoundEvent;
+org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyRecordItem	isLengthGiven()Z
+org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyRecordItem	lengthGiven:Z
+org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyRecordItem	lengthInTicks:I
+org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyRecordItem	sound:Ljava/util/function/Supplier;
+org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyRecordItem	ticks(I)I
+org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyRecordItem	useOn(Lnet/minecraft/world/item/context/UseOnContext;)Lnet/minecraft/world/InteractionResult;
+org/kylebeep/legacyconnector/v1_20_1/migrate/ClientRenderChunkInfo1201	<init>(Lnet/minecraft/client/renderer/LevelRenderer;Lnet/minecraft/client/renderer/chunk/SectionRenderDispatcher$RenderSection;Lnet/minecraft/core/Direction;I)V
+org/kylebeep/legacyconnector/v1_20_1/migrate/ClientRenderChunkInfo1201	<init>(Lnet/minecraft/client/renderer/chunk/SectionRenderDispatcher$RenderSection;)V
+org/kylebeep/legacyconnector/v1_20_1/migrate/ClientRenderChunkInfo1201	<init>(Lnet/minecraft/client/renderer/chunk/SectionRenderDispatcher$RenderSection;Lnet/minecraft/core/Direction;I)V
+org/kylebeep/legacyconnector/v1_20_1/migrate/ClientRenderChunkInfo1201	VISIBLE_SECTIONS:Ljava/lang/invoke/MethodHandle;
+org/kylebeep/legacyconnector/v1_20_1/migrate/ClientRenderChunkInfo1201	addSourceDirection(Lnet/minecraft/core/Direction;)V
+org/kylebeep/legacyconnector/v1_20_1/migrate/ClientRenderChunkInfo1201	chunk:Lnet/minecraft/client/renderer/chunk/SectionRenderDispatcher$RenderSection;
+org/kylebeep/legacyconnector/v1_20_1/migrate/ClientRenderChunkInfo1201	directions:B
+org/kylebeep/legacyconnector/v1_20_1/migrate/ClientRenderChunkInfo1201	equals(Ljava/lang/Object;)Z
+org/kylebeep/legacyconnector/v1_20_1/migrate/ClientRenderChunkInfo1201	hasDirection(Lnet/minecraft/core/Direction;)Z
+org/kylebeep/legacyconnector/v1_20_1/migrate/ClientRenderChunkInfo1201	hasSourceDirection(I)Z
+org/kylebeep/legacyconnector/v1_20_1/migrate/ClientRenderChunkInfo1201	hasSourceDirections()Z
+org/kylebeep/legacyconnector/v1_20_1/migrate/ClientRenderChunkInfo1201	hashCode()I
+org/kylebeep/legacyconnector/v1_20_1/migrate/ClientRenderChunkInfo1201	inFrustum(Lnet/minecraft/client/renderer/LevelRenderer;)Lit/unimi/dsi/fastutil/objects/ObjectArrayList;
+org/kylebeep/legacyconnector/v1_20_1/migrate/ClientRenderChunkInfo1201	isAxisAlignedWith(III)Z
+org/kylebeep/legacyconnector/v1_20_1/migrate/ClientRenderChunkInfo1201	sections(Lnet/minecraft/client/renderer/LevelRenderer;)Lit/unimi/dsi/fastutil/objects/ObjectArrayList;
+org/kylebeep/legacyconnector/v1_20_1/migrate/ClientRenderChunkInfo1201	setDirections(BLnet/minecraft/core/Direction;)V
+org/kylebeep/legacyconnector/v1_20_1/migrate/ClientRenderChunkInfo1201	sourceDirections:B
+org/kylebeep/legacyconnector/v1_20_1/migrate/ClientRenderChunkInfo1201	step:I
+org/kylebeep/legacyconnector/v1_20_1/migrate/ClientRenderChunkInfo1201	visibleSections()Ljava/lang/invoke/MethodHandle;

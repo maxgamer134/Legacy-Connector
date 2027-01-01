@@ -58,7 +58,7 @@ public abstract class AbstractBuilder {
 
     protected void addClassesForCurrentSide(List<String> common, List<String> side) {
         common.addAll(commonClasses);
-        boolean client = legacyconnector.v1_7_10.cpw.mods.fml.common.FMLCommonHandler.instance().getSide().isClient();
+        boolean client = legacyconnector.v1_7_10.cpw.mods.fml.relauncher.FMLLaunchHandler.side().isClient();
         side.addAll(client ? clientClasses : serverClasses);
     }
 
@@ -101,7 +101,7 @@ public abstract class AbstractBuilder {
         Set<ITargetMod> present = new java.util.LinkedHashSet<>();
         for (ITargetMod m : all) {
             TargetModBuilder t = m.getBuilder();
-            if (t != null && t.isPresent()) present.add(m);
+            if (t != null && t.isTargetPresent(loadedCoreMods, loadedMods)) present.add(m);
         }
         return present;
     }

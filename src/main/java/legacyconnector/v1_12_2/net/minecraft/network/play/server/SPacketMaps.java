@@ -84,6 +84,7 @@ public class SPacketMaps implements Packet<INetHandlerPlayClient> {
 
     @Override
     public void processPacket(INetHandlerPlayClient handler) {
+        handler.handleMaps(this);
     }
 
     /** Applies the icons and the colour rectangle to a map's data (the client's copy). */

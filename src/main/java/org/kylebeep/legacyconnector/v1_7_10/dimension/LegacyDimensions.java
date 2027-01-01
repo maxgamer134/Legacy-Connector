@@ -252,10 +252,11 @@ public final class LegacyDimensions {
      * Whether {@code dimension} is only a provider TYPE's id that no mod registered as a dimension. Such a type gets a level under its own id
      * ({@link DimensionManager#mcc$modDimensions}), because some mods (Galacticraft) register the dimension of that id when the server starts,
      * after the dimension data is written. For the others (Mystcraft: the dimensions are its ages, registered with ids of their own when they
-     * are made) that level is a placeholder 1.7.10 did not have: no mod sends anyone there.
+     * are made) that level is a placeholder 1.7.10 did not have: no mod sends anyone there. It is one for as long as nobody registers a dimension
+     * of that very id, also while the type has dimensions of other ids.
      */
     public static boolean placeholderId(int dimension) {
-        return !DimensionManager.mcc$registered(dimension) && DimensionManager.mcc$modDimensions().containsKey(dimension);
+        return DimensionManager.mcc$typeWithoutDimension(dimension) != null;
     }
 
     /**
@@ -309,7 +310,8 @@ public final class LegacyDimensions {
         if (id != null) {
             Class<?> cls = id == 1 ? ReplacedEnd.provider() : id == 0 ? ReplacedOverworld.provider() : id == -1 ? ReplacedNether.provider()
                     : DimensionManager.mcc$modDimensions().get(id);
-            if (cls != null) {
+            if (cls == null) cls = DimensionManager.mcc$typeWithoutDimension(id); // a placeholder that is asked for after the type's first dimension
+            if (cls != null && !(PLACEHOLDERS.contains(id) && placeholderId(id))) {
                 try {
                     var ctor = Declared.constructor(cls);
                     ctor.setAccessible(true);
@@ -317,7 +319,7 @@ public final class LegacyDimensions {
                     p.setDimension(id);
                     return p;
                 } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
-                    LOG.error("Could not create the world provider {} of dimension {}", cls.getName(), id, e);
+                    if (!placeholderFailed(id, e)) LOG.error("Could not create the world provider {} of dimension {}", cls.getName(), id, e);
                 }
             }
         }
@@ -372,7 +374,7 @@ public final class LegacyDimensions {
                 WorldProvider p = (WorldProvider) ctor.newInstance();
                 sky = p.hasNoSky ? 0.0F : 1.0F;
                 ambient = p.mcc$ambientLight();
-                respawn = p.canRespawnHere() ? 1.0F : 0.0F;
+                respawn = org.kylebeep.legacyconnector.core.worldgen.WorldlessAnswers.yes(p::canRespawnHere) ? 1.0F : 0.0F;
             } catch (ReflectiveOperationException | RuntimeException | LinkageError ex) {
                 // the overworld-like defaults stay, and the dimension (a save may hold its chunks); newProvider asks again when the world opens
                 Throwable cause = ex instanceof java.lang.reflect.InvocationTargetException && ex.getCause() != null ? ex.getCause() : ex;

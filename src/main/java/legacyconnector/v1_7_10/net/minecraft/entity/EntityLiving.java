@@ -564,6 +564,7 @@ public abstract class EntityLiving extends EntityLivingBase {
             // the host has read it, except what only 1.7.10 wrote: a mod's own tag, given to readFromNBT or a command
             super.readEntityFromNBT(tag);
             if (m == null) return;
+            tag = mcc$present(tag); // without what the layer added and no mod changed
             if (tag.hasKey("CustomName", 8) && !tag.getString("CustomName").isEmpty()) {
                 String name = mcc$savedName(tag); // the host does not understand a plain name with a space
                 if (m.getCustomName() == null || !m.getCustomName().getString().equals(name)) setCustomNameTag(name);
@@ -658,6 +659,8 @@ public abstract class EntityLiving extends EntityLivingBase {
     }
 
     public void setCustomNameTag(String name) {
+        // the text it has already, which a mod reads without its colours and its language
+        if (mcc$entity != null && mcc$entity.hasCustomName() && getCustomNameTag().equals(name)) return;
         if (mcc$entity != null) mcc$entity.setCustomName(name == null || name.isEmpty() ? null : Component.literal(name));
     }
 

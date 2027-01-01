@@ -30,9 +30,9 @@ public class SPacketHeldItemChange implements Packet<INetHandlerPlayClient> {
         buf.writeByte(heldItemHotbarIndex);
     }
 
-    /** Handled by the modern client as the modern packet. */
     @Override
     public void processPacket(INetHandlerPlayClient handler) {
+        handler.handleHeldItemChange(this);
     }
 
     @Override

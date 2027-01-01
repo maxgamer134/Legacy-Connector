@@ -504,6 +504,7 @@ public final class LegacyConnector {
         org.kylebeep.legacyconnector.core.save.SaveVersion.check();
         org.kylebeep.legacyconnector.core.LevelUnloads.register(game);
         org.kylebeep.legacyconnector.core.DimensionWeather.register(game);
+        org.kylebeep.legacyconnector.core.SeenEffects.register(game);
         org.kylebeep.legacyconnector.core.pack.LegacyRecipeSync.register(game);
         org.kylebeep.legacyconnector.core.recipe.SameGridRecipes.register(game);
         EventBridge1710.register(game);

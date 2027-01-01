@@ -300,7 +300,7 @@ public class ForgeEventFactory {
         var p = player(player);
         if (p == null || state == null) return success;
         var event = new net.neoforged.neoforge.event.entity.player.PlayerEvent.HarvestCheck(p, state(state), p.level(), p.blockPosition(), success);
-        return net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(event).canHarvest();
+        return org.kylebeep.legacyconnector.v1_12_2.entity.ForgeEvents1122.mcc$harvestAsked(event);
     }
 
     /** The burn time the item and the mods give the stack (-1: the game's own). */

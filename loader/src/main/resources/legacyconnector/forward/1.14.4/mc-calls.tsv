@@ -698,3 +698,7 @@ net/minecraft/world/entity/ai/village/VillageSiege	<init>	(Lnet/minecraft/server
 # an override that calls the interface's own default (IForgeShearable.super.isShearable): Forge's or the old game's answer. The rows without @default ask the object, whose bridge asks the override again
 net/minecraft/client/resources/model/UnbakedModel	retexture	(Lcom/google/common/collect/ImmutableMap;)Lnet/minecraft/client/resources/model/UnbakedModel;@default	org/kylebeep/legacyconnector/v1_20_1/migrate/InterfaceDefaultsClient1201	sameModel	(Lnet/minecraft/client/resources/model/UnbakedModel;Lcom/google/common/collect/ImmutableMap;)Lnet/minecraft/client/resources/model/UnbakedModel;
 net/minecraft/client/resources/model/UnbakedModel	process	(Lcom/google/common/collect/ImmutableMap;)Lnet/minecraft/client/resources/model/UnbakedModel;@default	org/kylebeep/legacyconnector/v1_20_1/migrate/InterfaceDefaultsClient1201	sameModel	(Lnet/minecraft/client/resources/model/UnbakedModel;Lcom/google/common/collect/ImmutableMap;)Lnet/minecraft/client/resources/model/UnbakedModel;
+# FallbackResourceManager had no namespace of its own until 1.14.4
+net/minecraft/server/packs/resources/FallbackResourceManager	<init>	(Lnet/minecraft/server/packs/PackType;)V	org/kylebeep/legacyconnector/v1_14_4/migrate/AllNamespaces1144	of	-
+# Forge 25 and 28 told the block outline's listeners a part number, always 0; Forge 31 dropped it
+net/neoforged/neoforge/client/event/RenderHighlightEvent	getSubID	()I	org/kylebeep/legacyconnector/v1_13_2/client/Screens1132	highlightPart	-

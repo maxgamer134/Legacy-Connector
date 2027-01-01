@@ -1288,6 +1288,20 @@ public abstract class EntityLivingBase extends Entity {
         return getAttributeMap().getAttributeInstance(attribute);
     }
 
+    /** What only the old game's attributes say goes into the modern entity's {@code persistent} data, right before the entity is saved. */
+    public final void mcc$saveOwnAttributes(net.minecraft.nbt.CompoundTag persistent) {
+        if (mcc$attributeMap == null) return;
+        var held = mcc$attributeMap.mcc$held();
+        org.kylebeep.legacyconnector.core.OwnAttributes.write(persistent, "1.12.2", SharedMonsterAttributes.mcc$write(held.values()).mcc$modern(), held.keySet());
+    }
+
+    /** Read back when the entity's data is, so before it joins the world. As in the old game, one that no mod has registered is passed over. */
+    public final void mcc$loadOwnAttributes(net.minecraft.nbt.CompoundTag persistent) {
+        if (mcc$attributeMap == null) return;
+        var saved = org.kylebeep.legacyconnector.core.OwnAttributes.read(persistent, "1.12.2");
+        if (!saved.isEmpty()) SharedMonsterAttributes.setAttributeModifiers(mcc$attributeMap, new legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagList(saved));
+    }
+
     public EnumCreatureAttribute getCreatureAttribute() {
         LivingEntity l = mcc$living();
         if (l != null && !mcc$hosted()) {
@@ -1357,8 +1371,9 @@ public abstract class EntityLivingBase extends Entity {
         return l != null && l.onClimbable();
     }
 
-    /** Particles and sounds of eating or drinking the item in use; nothing here (the modern entity does its own). */
+    /** Particles and sounds of eating or drinking the item in use; the game makes its own for a use it counts itself, this is for one a mod counts. */
     protected void updateItemUse(legacyconnector.v1_12_2.net.minecraft.item.ItemStack stack, int eatingParticleCount) {
+        org.kylebeep.legacyconnector.core.entity.ItemUse.effects(mcc$living(), org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.toModernRead(stack), eatingParticleCount);
     }
 
     public boolean isElytraFlying() {
@@ -1974,25 +1989,17 @@ public abstract class EntityLivingBase extends Entity {
             host.mcc$superCompleteUsingItem();
             return;
         }
-        var l = mcc$living();
-        if (l == null || !l.isUsingItem() || l.getUseItem().isEmpty()) return;
-        // EntityPlayerMP told the player's own client first (status 9: it ends the use there too)
-        if (l instanceof net.minecraft.server.level.ServerPlayer p && p.connection != null) {
-            p.connection.send(new net.minecraft.network.protocol.game.ClientboundEntityEventPacket(p, (byte) 9));
-        }
-        var hand = l.getUsedItemHand();
-        var using = l.getUseItem();
-        var copy = using.copy();
-        var left = net.neoforged.neoforge.event.EventHooks.onItemUseFinish(l, copy, l.getUseItemRemainingTicks(), using.finishUsingItem(l.level(), l));
-        if (left != using) l.setItemInHand(hand, left);
-        l.stopUsingItem();
+        // with the crumbs, and for a server's player the word to its own client first (status 9: it ends the use there too)
+        org.kylebeep.legacyconnector.core.entity.ItemUse.complete(mcc$living());
     }
 
     public final void mcc$onItemUseFinish() {
         onItemUseFinish();
     }
 
+    /** One tick of the item use. The game takes it for every entity it ticks, so only a mod's own player that is never ticked gets here. */
     protected void updateActiveHand() {
+        org.kylebeep.legacyconnector.core.entity.ItemUse.step(mcc$living());
     }
 
     public static net.minecraft.world.InteractionHand mcc$hand(EnumHand hand) {
@@ -2430,8 +2437,14 @@ public abstract class EntityLivingBase extends Entity {
         return m.isUsingItem() ? e.getHeldItem(e.getActiveHand()) : ItemStack.EMPTY; // not getActiveItemStack: a mod's override may read this field
     }
 
+    /** A mod that counts the use itself puts the hand's stack here when it was exchanged for an equal one; the game ends only the use of the very stack in the hand. */
     public static void mcc$set$activeItemStack(EntityLivingBase e, ItemStack v) {
         e.mcc$local_activeItemStack = v;
+        var m = e.mcc$living();
+        if (m == null || !m.isUsingItem() || v == null) return;
+        var held = m.getItemInHand(m.getUsedItemHand());
+        var given = org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.toModernRead(v);
+        org.kylebeep.legacyconnector.core.entity.ItemUse.using(m, net.minecraft.world.item.ItemStack.matches(held, given) ? held : given.copy());
     }
 
     private int mcc$local_activeItemStackUseCount;

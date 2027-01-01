@@ -149,7 +149,7 @@ public final class JsonBake1122 {
                 public net.minecraft.client.renderer.texture.TextureAtlasSprite apply(net.minecraft.client.resources.model.Material material) {
                     TextureAtlasSprite legacy = getter.apply(legacyTexture(material.texture()));
                     var modern = legacy == null ? null : legacy.mcc$modern();
-                    return modern != null ? modern : Minecraft.getInstance().getModelManager().getMissingModel().getParticleIcon();
+                    return modern != null ? modern : Models1122.missingModern().getParticleIcon();
                 }
             };
             ModelBaker baker = (ModelBaker) Proxy.newProxyInstance(JsonBake1122.class.getClassLoader(), new Class<?>[] {ModelBaker.class},

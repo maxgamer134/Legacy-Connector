@@ -24,6 +24,8 @@ public class WorldGenTallGrass extends WorldGenerator {
 
     @Override
     public boolean generate(World world, Random random, int x, int y, int z) {
+        Boolean answered = org.kylebeep.legacyconnector.api.internal.GeneratorAnswers.ask1710(org.kylebeep.legacyconnector.api.LegacyGenerators.Kind.TALL_GRASS, this, world, random, x, y, z, block, mcc$byId, meta, null, null, 0);
+        if (answered != null) return answered;
         if (block == null && mcc$byId != null) block = mcc$byId.get();
         if (block == null) return false;
         while (y > 0 && LegacyFeatures.airOrLeaves(world, x, y, z)) y--;

@@ -89,6 +89,61 @@ class RendererMap1122Test {
         assertNull(manager.mcc$replacement(EntityPig.class), "the game's own was put back");
     }
 
+    private static final class PigModel extends net.minecraft.client.model.EntityModel<net.minecraft.world.entity.LivingEntity> {
+        @Override
+        public void setupAnim(net.minecraft.world.entity.LivingEntity entity, float swing, float amount, float age, float yaw, float pitch) {
+        }
+
+        @Override
+        public void renderToBuffer(com.mojang.blaze3d.vertex.PoseStack pose, com.mojang.blaze3d.vertex.VertexConsumer buffer, int light, int overlay, int color) {
+        }
+    }
+
+    private static final class GamesPig extends net.minecraft.client.renderer.entity.LivingEntityRenderer<net.minecraft.world.entity.LivingEntity,
+            net.minecraft.client.model.EntityModel<net.minecraft.world.entity.LivingEntity>> {
+        GamesPig(net.minecraft.client.renderer.entity.EntityRendererProvider.Context context) {
+            super(context, new PigModel(), 0.5F);
+        }
+
+        @Override
+        public net.minecraft.resources.ResourceLocation getTextureLocation(net.minecraft.world.entity.LivingEntity entity) {
+            return null;
+        }
+    }
+
+    private static net.minecraft.world.entity.Entity mob(Class<? extends net.minecraft.world.entity.Entity> cls, net.minecraft.world.entity.EntityType<?> type) throws Exception {
+        var mob = Allocated.of(cls);
+        Allocated.set(mob, net.minecraft.world.entity.Entity.class, "type", type);
+        return mob;
+    }
+
+    /** Modern mods take the answer for a living entity for a living entity's renderer. */
+    @Test
+    void theGameIsAnsweredALivingEntitysRenderer() throws Exception {
+        var instance = org.kylebeep.legacyconnector.util.Declared.openField(RenderManager.class, "instance");
+        Object before = instance.get(null);
+        instance.set(null, manager);
+        try (var game = new org.kylebeep.legacyconnector.RunningGame()) {
+            Allocated.set(game.minecraft, net.minecraft.client.Minecraft.class, "entityRenderDispatcher",
+                    Allocated.of(net.minecraft.client.renderer.entity.EntityRenderDispatcher.class));
+            var games = new GamesPig(Allocated.of(net.minecraft.client.renderer.entity.EntityRendererProvider.Context.class));
+            var modern = new HashMap<net.minecraft.world.entity.EntityType<?>, net.minecraft.client.renderer.entity.EntityRenderer<?>>(
+                    Map.of(net.minecraft.world.entity.EntityType.PIG, games, net.minecraft.world.entity.EntityType.COW, games));
+            var pigs = mob(net.minecraft.world.entity.animal.Pig.class, net.minecraft.world.entity.EntityType.PIG);
+            assertNull(VanillaOverrideRenderer1122.replaced(pigs, modern), "nothing put there");
+            manager.entityRenderMap.put(EntityPig.class, mine);
+            var answer = VanillaOverrideRenderer1122.replaced(pigs, modern);
+            var living = org.junit.jupiter.api.Assertions.assertInstanceOf(net.minecraft.client.renderer.entity.LivingEntityRenderer.class, answer);
+            assertSame(games.getModel(), living.getModel());
+            assertSame(answer, VanillaOverrideRenderer1122.replaced(pigs, modern), "made once");
+            assertNull(VanillaOverrideRenderer1122.replaced(mob(net.minecraft.world.entity.animal.Cow.class, net.minecraft.world.entity.EntityType.COW), modern));
+            modern.put(net.minecraft.world.entity.EntityType.PIG, answer);
+            assertNull(VanillaOverrideRenderer1122.replaced(pigs, modern), "it is one already");
+        } finally {
+            instance.set(null, before);
+        }
+    }
+
     @Test
     @SuppressWarnings({"unchecked", "rawtypes"})
     void anEntrySetThroughTheMapsEntriesCountsToo() {

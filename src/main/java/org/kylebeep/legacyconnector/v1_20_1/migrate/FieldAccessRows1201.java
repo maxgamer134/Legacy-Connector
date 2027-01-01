@@ -43,6 +43,9 @@ public final class FieldAccessRows1201 {
             new String[] {"fabric-1.20.1", "org.kylebeep.legacyconnector.fabric.v1_20_1."},
             new String[] {"1.20.1", "org.kylebeep.legacyconnector.v1_20_1.migrate."});
 
+    /** The last stage whose Forge had {@code ForgeRegistryEntry}; its members are rows on {@code Object}. */
+    static final int LAST_REGISTRY_ENTRIES = stageOf("1.18.2");
+
     /** A field's helpers: class and method names, and the method descriptor when the row gives one (null: by name and argument count). */
     record Row(String owner, String getterClass, String getter, String getterDesc, String setterClass, String setter, String setterDesc, String oldType) {
         Row(String owner, String getterClass, String getter, String getterDesc, String setterClass, String setter, String setterDesc) {
@@ -130,6 +133,16 @@ public final class FieldAccessRows1201 {
         return find(owner, name, callerStage());
     }
 
+    /** The accessor of a public field of {@code ForgeRegistryEntry} ({@code delegate}), looked up on a class that extended it in the caller's version; else null. */
+    public static Accessor ofRegistryEntry(Class<?> owner, String name) {
+        int stage = callerStage();
+        if (stage > LAST_REGISTRY_ENTRIES || !rows().containsKey("java/lang/Object." + name)
+                || !org.kylebeep.legacyconnector.v1_18_2.migrate.RegistryEntryClasses1182.isEntry(owner)) return null;
+        String key = "java/lang/Object." + name;
+        Row row = rows().get(key)[LAST_REGISTRY_ENTRIES];
+        return row == null ? null : ACCESSORS.computeIfAbsent(key, k -> java.util.Optional.ofNullable(accessor(key, row))).orElse(null);
+    }
+
     static Accessor find(Class<?> owner, String name, int fromStage) {
         if (owner == null || name == null) return null;
         for (Class<?> c : withSupers(owner)) {
@@ -193,7 +206,7 @@ public final class FieldAccessRows1201 {
     }
 
     /** The class, its super classes, then the interfaces of all of them (a 1.16 class that became an interface plus an implementation keeps its row on the interface). */
-    private static List<Class<?>> withSupers(Class<?> owner) {
+    static List<Class<?>> withSupers(Class<?> owner) {
         List<Class<?>> out = new java.util.ArrayList<>();
         for (Class<?> c = owner; c != null && c != Object.class; c = c.getSuperclass()) out.add(c);
         for (int i = 0; i < out.size(); i++) {
@@ -338,7 +351,7 @@ public final class FieldAccessRows1201 {
         return name.contains("/") ? name.replace('/', '.') : stagePackage + name;
     }
 
-    private static List<String[]> table(String dir, String file) {
+    static List<String[]> table(String dir, String file) {
         List<String[]> out = new java.util.ArrayList<>();
         // the runtime's own copy first (the shipped runtime cannot see the loader's tables), the loader's tables on a development classpath
         InputStream own = FieldAccessRows1201.class.getClassLoader().getResourceAsStream("legacyconnector/access-rows/" + dir + "/" + file);

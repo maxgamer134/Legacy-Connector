@@ -977,6 +977,7 @@ public final class LegacyJarInspector {
             String modId = null;
             String ordering = "NONE";
             String versionRange = null;
+            String side = "BOTH";
             boolean mandatory = false;
             for (String raw : blocks.group(2).split("\\R")) {
                 var string = TOML_STRING.matcher(raw);
@@ -987,6 +988,7 @@ public final class LegacyJarInspector {
                         case "modId" -> modId = value;
                         case "ordering" -> ordering = value;
                         case "versionRange" -> versionRange = value;
+                        case "side" -> side = value;
                         default -> { }
                     }
                 } else {
@@ -1003,7 +1005,13 @@ public final class LegacyJarInspector {
                 case "BEFORE" -> "before";
                 default -> "none";
             };
-            String dependency = (mandatory ? "required-" : "") + order + ":" + modId;
+            // the side it is asked for on, in the word 1.12.2's dependency strings have for it
+            String where = switch (side.trim().toUpperCase(java.util.Locale.ROOT)) {
+                case "CLIENT" -> "-client";
+                case "SERVER" -> "-server";
+                default -> "";
+            };
+            String dependency = (mandatory ? "required-" : "") + order + where + ":" + modId;
             if (versionRange != null && !versionRange.isBlank() && !versionRange.equals("*")) dependency += "@" + versionRange;
             declaration.dependencies = declaration.dependencies == null || declaration.dependencies.isBlank()
                     ? dependency : declaration.dependencies + ";" + dependency;
@@ -1869,6 +1877,15 @@ public final class LegacyJarInspector {
         }
     }
 
+    /** As FML read it: 0 when it is missing or no number. */
+    static int tweakOrder(String value) {
+        try {
+            return value == null ? 0 : Integer.parseInt(value);
+        } catch (NumberFormatException e) {
+            return 0;
+        }
+    }
+
     private static void readManifest(ZipFile zip, LegacyJar jar) throws IOException {
         ZipEntry entry = zip.getEntry(JarFile.MANIFEST_NAME);
         if (entry == null) return;
@@ -1877,6 +1894,7 @@ public final class LegacyJarInspector {
             jar.coreModClass = attrs.getValue("FMLCorePlugin");
             jar.coreModContainsMod = "true".equalsIgnoreCase(attrs.getValue("FMLCorePluginContainsFMLMod"));
             jar.tweakClass = attrs.getValue("TweakClass");
+            jar.tweakOrder = tweakOrder(attrs.getValue("TweakOrder"));
             jar.mixinConfigs = attrs.getValue("MixinConfigs");
             jar.accessTransformer = attrs.getValue("FMLAT");
         } catch (IOException | RuntimeException e) {

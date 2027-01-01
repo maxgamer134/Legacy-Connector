@@ -218,13 +218,30 @@ public final class Models1122 {
 
     /** The model the game has under a legacy location (the missing model if none). */
     public static IBakedModel legacyModel(ModelResourceLocation location) {
-        var manager = Minecraft.getInstance().getModelManager();
-        BakedModel missing = missingModern();
         for (var modern : modernLocations(location)) {
-            BakedModel model = manager.getModel(modern);
-            if (model != null && model != missing) return legacyVariant(location, modern, model);
+            BakedModel model = gameModel(modern);
+            if (model != null) return legacyVariant(location, modern, model);
         }
-        return legacy(missing);
+        return legacy(missingModern());
+    }
+
+    /** The model at one of the game's own locations, or null for none (the missing model is none): of the bake in progress, else of the last one. */
+    public static BakedModel gameModel(net.minecraft.client.resources.model.ModelResourceLocation location) {
+        var manager = Minecraft.getInstance().getModelManager();
+        return modelOf(CustomModels1122.baking(), manager == null ? null : manager::getModel, manager == null ? null : manager.getMissingModel(), location);
+    }
+
+    /**
+     * 1.12.2's ModelManager had the new models before it posted ModelBakeEvent. The game's manager keeps those of the last bake until all are baked, so on
+     * a resource reload it is not asked: its missing model is not the new one and passed for a model, and a mod that bakes the variants of its blockstate
+     * file itself kept that cube, with its old place in the atlas (RedstoneControl's gates were gone after F3+T).
+     */
+    static BakedModel modelOf(Map<net.minecraft.client.resources.model.ModelResourceLocation, BakedModel> baking,
+            java.util.function.Function<net.minecraft.client.resources.model.ModelResourceLocation, BakedModel> managers, BakedModel managersMissing,
+            net.minecraft.client.resources.model.ModelResourceLocation location) {
+        if (baking != null) return CustomModels1122.present(baking, location);
+        BakedModel model = managers == null ? null : managers.apply(location);
+        return model == managersMissing ? null : model;
     }
 
     /** Whether the game has baked its block models (before that a state has none to look up). */
@@ -496,6 +513,8 @@ public final class Models1122 {
      */
     public static IBakedModel stateModel(IBlockState state) {
         IBlockState own = StatesBridge1122.canonical(state);
+        IBakedModel placed = PlacedModels1122.get(own);
+        if (placed != null) return placed;
         BakedModel put = bakedLooks.get(own);
         if (put != null) return legacy(put);
         var target = locationIndex().states().get(own);

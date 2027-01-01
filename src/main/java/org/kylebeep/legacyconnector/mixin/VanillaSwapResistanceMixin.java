@@ -19,7 +19,7 @@ public abstract class VanillaSwapResistanceMixin {
     private float legacyconnector$swapResistance(BlockState state, BlockGetter level, BlockPos pos, Explosion explosion, Operation<Float> original) {
         var s = VanillaSwap1710.swapOf(state.getBlock(), state);
         Float answer = s == null ? null : VanillaSwap1710.resistance(s, level, pos, explosion);
-        var later = answer != null ? null : VanillaSwap1122.swapOf(state.getBlock());
+        var later = answer != null ? null : VanillaSwap1122.swapOf(state.getBlock(), state);
         if (later != null) answer = VanillaSwap1122.resistance(later, level, pos, explosion);
         return answer != null ? answer : original.call(state, level, pos, explosion);
     }

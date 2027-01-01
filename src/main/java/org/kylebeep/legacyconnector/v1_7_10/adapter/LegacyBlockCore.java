@@ -99,6 +99,20 @@ public final class LegacyBlockCore {
         return type != null ? type : host.mcc$super$getBlockPathType(state, level, pos, mob);
     }
 
+    /** The last question about a block on a mob's path: 1.7.10 asked {@code getBlocksMovement} (its material), the modern game asks whether the collision box is a full cube. */
+    @HostOverride
+    protected boolean isPathfindable(BlockState state, net.minecraft.world.level.pathfinder.PathComputationType type) {
+        Binding b = bound;
+        if (type == net.minecraft.world.level.pathfinder.PathComputationType.LAND && !b.ownWalkable) { // one that looks at its place was asked before
+            if (b.walked == 0) {
+                var walked = PlacedAnswers1710.walkable(legacy, net.minecraft.world.level.EmptyBlockGetter.INSTANCE, BlockPos.ZERO);
+                b.walked = (byte) (walked == null ? 3 : walked == net.minecraft.world.level.pathfinder.PathType.OPEN ? 1 : 2);
+            }
+            if (b.walked != 3) return b.walked == 1;
+        }
+        return host.mcc$super$isPathfindable(state, type);
+    }
+
     /** A block placed against or into this one takes its place when the block says so for the place. */
     @HostOverride
     protected boolean canBeReplaced(BlockState state, net.minecraft.world.item.context.BlockPlaceContext context) {
@@ -199,6 +213,8 @@ public final class LegacyBlockCore {
         final boolean customExplosion;
         /** The mod overrides {@code isReplaceable}, {@code isBeaconBase}, {@code getBlocksMovement} (see {@link PlacedAnswers1710}). */
         final boolean ownReplaceable, ownBeaconBase, ownWalkable;
+        /** What the material said about a mob's way through, kept because a path asks for many cells: 0 not asked yet, 1 open, 2 blocked, 3 a liquid (the game's own rule). */
+        byte walked;
         /** The mod overrides Forge's {@code isFertile(world, x, y, z)}: crops on its soil grow as on wet farmland. */
         final boolean ownFertile;
         /** The mod overrides {@code canConnectRedstone(world, x, y, z, side)}: it decides whether redstone dust connects to it. */
@@ -235,6 +251,8 @@ public final class LegacyBlockCore {
         final boolean hasCollision;
         /** The shapes of a block whose bounds do not depend on the world, by metadata, made on first use (dropped with the binding). */
         final VoxelShape[] staticShapes = new VoxelShape[16];
+        /** The same for metadata above 15 (a pack with raised limits). */
+        final java.util.Map<Integer, VoxelShape> highShapes = new java.util.concurrent.ConcurrentHashMap<>(1);
         /** The bounds the block's renderer left in it, see {@link #settleBounds}; null until then. */
         volatile Settled settled;
 
@@ -588,6 +606,15 @@ public final class LegacyBlockCore {
             p.noOcclusion();
             p.isViewBlocking((s, g, pos) -> false);
             p.isSuffocating((s, g, pos) -> false);
+        } else {
+            p.isSuffocating((s, g, pos) -> { // Entity.isEntityInsideOpaqueBlock: isNormalCube, so none that gives power
+                try {
+                    return s.blocksMotion() && s.isCollisionShapeFullBlock(g, pos) && legacy.isNormalCube();
+                } catch (RuntimeException | LinkageError e) {
+                    LegacyCall.failed("isNormalCube", legacy, e, null);
+                    return true;
+                }
+            });
         }
         // the isNormalCube without a position: what 1.7.10's dust, comparators and Block.shouldCheckWeakPower went by (Forge's positional one: normalCube)
         boolean otherwise = legacy.isOpaqueCube();
@@ -605,12 +632,12 @@ public final class LegacyBlockCore {
         // A plant that lives IN water (Material.water, no fluid block; see the underwater field): flowing water must neither replace it nor
         // break it as a replaceable block, so it is solid for fluids and not replaceable (Aquatic Abyss' seaweed was washed away, #520).
         boolean waterPlant = isWaterPlant(legacy);
-        if (!material.blocksMovement() && !modCollisionBox(legacy)) {
-            p.noCollission();
+        if (!material.blocksMovement()) {
+            if (!modCollisionBox(legacy)) p.noCollission();
+            // the material alone said so: a carpet or a rope ladder with a box of its own gives way to water, nobody lands on it from a teleport, and rain falls past it
             if (waterPlant) p.forceSolidOn();
+            else p.forceSolidOff();
         }
-        // the material alone said so: a carpet or a circuit with a collision box of the mod's own still gives way to water and is no ground
-        else if (!material.blocksMovement() && !waterPlant) p.forceSolidOff();
         // 1.7.10 flowing liquids displaced only blocks whose material does not block movement (BlockDynamicLiquid.isBlockSolid); the modern
         // fluid spreads into every block whose collision shape is smaller than ~73% of a cube (blocksMotion), which washed away
         // Traincraft's thin rails (material iron) and the trains' tracks. Blocks that block movement are solid for fluids.
@@ -885,14 +912,16 @@ public final class LegacyBlockCore {
     }
 
     /** The metadata values whose ore sits in a rock of the mod's own (limestone, marble...): bit per value; they never become the deepslate twin. */
-    private int ownRock;
+    private volatile java.util.BitSet ownRock = new java.util.BitSet(0);
 
     public void sitsInOwnRock(int meta) {
-        ownRock |= 1 << (meta & 15);
+        java.util.BitSet more = (java.util.BitSet) ownRock.clone();
+        more.set(org.kylebeep.legacyconnector.v1_7_10.compat.ids.WideIds1710.meta(meta));
+        ownRock = more;
     }
 
     public boolean inOwnRock(int meta) {
-        return (ownRock & 1 << (meta & 15)) != 0;
+        return ownRock.get(org.kylebeep.legacyconnector.v1_7_10.compat.ids.WideIds1710.meta(meta));
     }
 
     public LegacyBlockAdapter deepVariant() {
@@ -975,15 +1004,27 @@ public final class LegacyBlockCore {
         return !bound.dynamicBounds && !bound.ownRaycast;
     }
 
+    /** Metadata above 15 without a state was reported. */
+    private boolean noState;
+
     /**
      * The modern state of this legacy block with {@code meta}: the state of the flattened member owning that meta, or of the base.
      * A deepslate twin keeps its own states.
      */
     public BlockState stateForMeta(int meta) {
         if (familyBase != host) return familyBase.stateForMeta(meta);
-        int m = meta & 15;
+        int m = org.kylebeep.legacyconnector.v1_7_10.compat.ids.WideIds1710.meta(meta);
         LegacyBlockAdapter[] owners = byMeta;
-        LegacyBlockAdapter owner = owners == null ? null : owners[m];
+        LegacyBlockAdapter owner = owners == null || m >= owners.length ? null : owners[m];
+        if (owner == null && m > 15) {
+            // no item places this one and none drops from it: no state was made for it
+            if (!noState) {
+                noState = true;
+                org.slf4j.LoggerFactory.getLogger("LegacyConnector/Blocks").warn("{} has no block state for metadata {}; it keeps the low four bits (logged once per block)", legacy, m);
+            }
+            m &= 15;
+            owner = owners == null ? null : owners[m];
+        }
         return owner != null ? owner.mcc$core().ownState(m) : host.mcc$synced(block.defaultBlockState().setValue(META, m));
     }
 
@@ -1177,16 +1218,8 @@ public final class LegacyBlockCore {
 
     // ------------------------------------------------------------------ lifecycle in the world
 
-    /** Positions whose onBlockAdded already ran during a captured placement (see ItemBlock.placeBlockAt); their replayed onPlace skips it once. */
-    private static final java.util.Set<Long> ADDED_NOW = java.util.concurrent.ConcurrentHashMap.newKeySet();
-
-    public static void mcc$addedNow(Level level, BlockPos pos) {
-        ADDED_NOW.add(pos.asLong() ^ ((long) System.identityHashCode(level) << 40));
-    }
-
     @HostOverride
     protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean moving) {
-        if (ADDED_NOW.remove(pos.asLong() ^ ((long) System.identityHashCode(level) << 40))) return;
         if (sameFamily(oldState) && SetAgain1710.placed(level, pos, state)) {
             setAgainAdded(level, pos);
             return;
@@ -1779,7 +1812,7 @@ public final class LegacyBlockCore {
         // passes the empty part of the cell, as vanilla's do: left opaque, the cell stayed dark and so did the step faces inside it
         if (neighborLit()) return 0;
         try {
-            if (bound.dynamicOpacity) {
+            if (bound.dynamicOpacity && (level != net.minecraft.world.level.EmptyBlockGetter.INSTANCE || !opacityByPlace(state))) {
                 // Forge's getLightOpacity(world, x, y, z), which 1.7.10's light engine asked: blocks keyed by metadata answer it per variant
                 // (Thaumcraft's amber dims light, its warded glass does not). Vanilla caches the answer per state over an empty getter, so
                 // the state asked about is what the legacy code reads back.
@@ -1812,6 +1845,11 @@ public final class LegacyBlockCore {
             LegacyCall.failed("getLightEmission", legacy, e, null);
             return host.mcc$super$getLightEmission(state, level, pos);
         }
+    }
+
+    /** Whether it says by place how much light it takes, for a state with a tile entity; every other state's answer is kept with the state. */
+    public boolean opacityByPlace(BlockState state) {
+        return bound.dynamicOpacity && state.hasBlockEntity();
     }
 
     /** Whether the light this block gives can change without its block state changing ({@code getLightValue(IBlockAccess, x, y, z)}). */
@@ -1944,8 +1982,12 @@ public final class LegacyBlockCore {
             Settled settled = bound.settled;
             if (settled != null) return settled.shape;
             int m = meta(state);
-            VoxelShape s = bound.staticShapes[m];
-            if (s == null) bound.staticShapes[m] = s = boundsShape();
+            VoxelShape s = m < 16 ? bound.staticShapes[m] : bound.highShapes.get(m);
+            if (s == null) {
+                s = boundsShape();
+                if (m < 16) bound.staticShapes[m] = s;
+                else bound.highShapes.put(m, s);
+            }
             return s;
         }
         // No world at all (a state cache built at resource load, e.g. MoreCulling's): legacy code that walks neighbours (Booze's grape vine) can loop forever on it
@@ -2238,11 +2280,12 @@ public final class LegacyBlockCore {
         if (viewed == null) {
             // no world at all (a state-only query, Sable's physics voxels): the block's last collision in a world for this metadata,
             // which legacy blocks keyed by metadata answer exactly (an intangible ChromatiCraft relay stays intangible)
-            VoxelShape known = lastCollision[meta(state)];
+            int m = meta(state);
+            VoxelShape known = m < 16 ? lastCollision[m] : null;
             if (known != null) return known;
         }
         VoxelShape shape = collisionShape(state, getter, viewed, pos, context);
-        if (viewed != null) lastCollision[meta(state)] = shape;
+        if (viewed != null && meta(state) < 16) lastCollision[meta(state)] = shape;
         return shape;
     }
 
@@ -2703,17 +2746,17 @@ public final class LegacyBlockCore {
     }
 
     /** BlockDynamicLiquid.func_149809_q: not into its own material or lava's, nor (func_149807_p) into a portal's or one that blocks movement. */
-    boolean mcc$fluidProof(net.minecraft.world.level.material.Fluid fluid) {
+    Boolean mcc$fluidProof(net.minecraft.world.level.material.Fluid fluid) {
         try {
             var material = legacy.getMaterial();
-            if (material == null) return false;
+            if (material == null) return null;
             return material == legacyconnector.v1_7_10.net.minecraft.block.material.Material.portal
                     || material == legacyconnector.v1_7_10.net.minecraft.block.material.Material.lava
                     || material == legacyconnector.v1_7_10.net.minecraft.block.material.Material.water && net.minecraft.world.level.material.Fluids.WATER.isSame(fluid)
                     || material.blocksMovement();
         } catch (RuntimeException | LinkageError e) {
             LegacyCall.failed("getMaterial", legacy, e, null);
-            return false;
+            return null;
         }
     }
 
@@ -2837,7 +2880,7 @@ public final class LegacyBlockCore {
                         legacyconnector.v1_7_10.net.minecraft.util.Vec3.createVectorHelper(loc.x, loc.y, loc.z));
                 ItemStack picked = legacy.getPickBlock(mop, w, pos.getX(), pos.getY(), pos.getZ(), (EntityPlayer) EntityBridge.wrap(player));
                 return picked == null ? net.minecraft.world.item.ItemStack.EMPTY : asDeepStack(picked.mcc$modern());
-            } catch (RuntimeException | LinkageError e) {
+            } catch (RuntimeException | LinkageError | StackOverflowError e) { // a mod's two shapes of this method can call each other
                 LegacyCall.failed("getCloneItemStack", legacy, e, null);
                 // fall through to the plain clone stack
             }

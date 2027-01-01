@@ -209,8 +209,8 @@ class ColumnBiomes1710Test {
         var source = source(manager);
         source.getNoiseBiome(0, 0, 0, null);
         int asked = manager.asked;
-        byte[] ids = new byte[256];
-        for (int i = 0; i < 256; i++) ids[i] = (byte) ((i & 15) < 5 ? BiomeGenBase.desert : BiomeGenBase.plains).biomeID;
+        int[] ids = new int[256];
+        for (int i = 0; i < 256; i++) ids[i] = ((i & 15) < 5 ? BiomeGenBase.desert : BiomeGenBase.plains).biomeID;
         source.rememberGenerated(0, 0, ids);
         assertSame(BiomeGenBase.desert, source.exactLegacy(4, 15));
         assertSame(BiomeGenBase.plains, source.exactLegacy(5, 15));
@@ -222,14 +222,14 @@ class ColumnBiomes1710Test {
         var manager = new Border1710();
         var source = source(manager);
         source.getNoiseBiome(0, 0, 0, null);
-        byte[] ids = new byte[256];
+        int[] ids = new int[256];
         source.rememberGenerated(0, 0, null);
         source.rememberGenerated(0, 0, ids); // oceans: a generator that never filled it in
         assertNull(source.exactLegacy(0, 0));
-        Arrays.fill(ids, (byte) -1);
+        Arrays.fill(ids, -1);
         source.rememberGenerated(0, 0, ids);
         assertNull(source.exactLegacy(0, 0));
-        Arrays.fill(ids, (byte) BiomeGenBase.plains.biomeID);
+        Arrays.fill(ids, BiomeGenBase.plains.biomeID);
         source.rememberGenerated(1, 0, ids);
         assertSame(BiomeGenBase.plains, source.exactLegacy(16, 0));
         source.rememberGenerated(400, 0, ids);

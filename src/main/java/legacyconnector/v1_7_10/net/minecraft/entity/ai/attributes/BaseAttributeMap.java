@@ -15,6 +15,8 @@ import net.minecraft.world.entity.LivingEntity;
 public abstract class BaseAttributeMap {
     protected final Map<IAttribute, IAttributeInstance> attributes = new LinkedHashMap<>();
     protected final Map<String, IAttributeInstance> attributesByName = new LinkedHashMap<>();
+    /** Registered attributes that the modern entity holds, by name: a horse's jump strength, which every living entity has today. */
+    private final Map<String, IAttribute> mcc$held = new java.util.HashMap<>();
     private java.util.function.Supplier<LivingEntity> mcc$entity = () -> null;
 
     public void mcc$bind(java.util.function.Supplier<LivingEntity> entity) {
@@ -43,6 +45,7 @@ public abstract class BaseAttributeMap {
 
     public IAttributeInstance getAttributeInstanceByName(String name) {
         IAttribute vanilla = SharedMonsterAttributes.mcc$byName(name);
+        if (vanilla == null) vanilla = mcc$held.get(name);
         if (vanilla != null) {
             IAttributeInstance modern = SharedMonsterAttributes.mcc$instance(mcc$entity.get(), vanilla);
             if (modern != null) return modern;
@@ -57,7 +60,8 @@ public abstract class BaseAttributeMap {
 
     public IAttributeInstance registerAttribute(IAttribute attribute) {
         IAttributeInstance existing = SharedMonsterAttributes.mcc$instance(mcc$entity.get(), attribute);
-        if (existing == null) existing = attributes.get(attribute);
+        if (existing != null) mcc$held.put(attribute.getAttributeUnlocalizedName(), attribute);
+        else existing = attributes.get(attribute);
         if (existing != null) return existing;
         IAttributeInstance instance = new ModifiableAttributeInstance(this, attribute);
         attributes.put(attribute, instance);
@@ -79,6 +83,15 @@ public abstract class BaseAttributeMap {
             IAttributeInstance modern = SharedMonsterAttributes.mcc$instance(mcc$entity.get(), a);
             if (modern != null) out.add(modern);
         }
+        return out;
+    }
+
+    /** The instances only this map holds, by name: the modern entity has no such attribute and does not save it. */
+    public Map<String, IAttributeInstance> mcc$held() {
+        Map<String, IAttributeInstance> out = new LinkedHashMap<>();
+        attributesByName.forEach((name, i) -> {
+            if (SharedMonsterAttributes.mcc$instance(mcc$entity.get(), i.getAttribute()) == null) out.put(name, i);
+        });
         return out;
     }
 

@@ -55,6 +55,7 @@ class LinkGaps1192RowsTest {
         // 154: and the reads of FolderRepositorySource.folder and ChunkGenerator.placementsForStructure
         // 155: and Forge's getTooltipFont
         // 154: PlaceRecipe.placeRecipe goes by the row of 1.20.1, which keeps the super call (BridgedSuperCallTest)
-        assertEquals(154, checked);
+        // 155: and the entity data packet's own list
+        assertEquals(155, checked);
     }
 }

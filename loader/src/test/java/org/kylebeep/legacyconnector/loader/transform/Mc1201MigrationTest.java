@@ -1882,7 +1882,7 @@ class Mc1201MigrationTest implements Opcodes {
     }
 
     @Test
-    void legacySelectionListSetLeftPosCallsUseTheWidgetXSetter() {
+    void aListsSetLeftPosGoesToTheHelperThatTakesTheRightEdgeAlong() {
         String selectionList = "net/minecraft/client/gui/components/AbstractSelectionList";
         ClassNode list = cls("test/MySelectionList", selectionList);
         ClassNode caller = cls("test/Caller", "java/lang/Object");
@@ -1893,9 +1893,9 @@ class Mc1201MigrationTest implements Opcodes {
                 "setLeftPos", "(I)V", false));
         move.instructions.add(new InsnNode(RETURN));
 
-        Mc1201Migration.Counts counts = apply(list, caller);
-        assertEquals(1, counts.selectionListPositionCalls);
-        assertNotNull(find(move, "test/MySelectionList", "setX"));
+        apply(list, caller);
+        assertNotNull(find(move, "org/kylebeep/legacyconnector/v1_20_1/migrate/MemberGapsClient1201", "setLeftPos"));
+        assertNull(find(move, "test/MySelectionList", "setX"), "setX is the mod's own on some lists, and calls setLeftPos");
         assertNull(find(move, "test/MySelectionList", "setLeftPos"));
     }
 
@@ -1913,9 +1913,9 @@ class Mc1201MigrationTest implements Opcodes {
                 "setLeftPos", "(I)V", false));
         move.instructions.add(new InsnNode(RETURN));
 
-        Mc1201Migration.Counts counts = apply(objectListBase, list, caller);
-        assertEquals(1, counts.selectionListPositionCalls);
-        assertNotNull(find(move, "test/NeoForgeList", "setX"));
+        apply(objectListBase, list, caller);
+        assertNotNull(find(move, "org/kylebeep/legacyconnector/v1_20_1/migrate/MemberGapsClient1201", "setLeftPos"));
+        assertNull(find(move, "test/NeoForgeList", "setX"), "setX is the mod's own on some lists, and calls setLeftPos");
         assertNull(find(move, "test/NeoForgeList", "setLeftPos"));
     }
 
@@ -1935,12 +1935,12 @@ class Mc1201MigrationTest implements Opcodes {
             move.instructions.add(new InsnNode(RETURN));
         }
 
-        Mc1201Migration.Counts counts = apply(grid, below, caller);
-        assertEquals(0, counts.selectionListPositionCalls);
+        apply(grid, below, caller);
         assertNotNull(findDeclared(grid, "setLeftPos", "(I)V"));
         for (MethodNode move : caller.methods) {
             if (!move.name.equals("move")) continue;
             assertNull(find(move, move.desc.substring(2, move.desc.indexOf(';')), "setX"));
+            assertNull(find(move, "org/kylebeep/legacyconnector/v1_20_1/migrate/MemberGapsClient1201", "setLeftPos"));
             assertNotNull(find(move, move.desc.substring(2, move.desc.indexOf(';')), "setLeftPos"));
         }
     }
@@ -1956,8 +1956,7 @@ class Mc1201MigrationTest implements Opcodes {
                 "setLeftPos", "(I)V", false));
         move.instructions.add(new InsnNode(RETURN));
 
-        Mc1201Migration.Counts counts = apply(other, caller);
-        assertEquals(0, counts.selectionListPositionCalls);
+        apply(other, caller);
         assertNotNull(find(move, "test/Other", "setLeftPos"));
         assertNull(find(move, "test/Other", "setX"));
     }

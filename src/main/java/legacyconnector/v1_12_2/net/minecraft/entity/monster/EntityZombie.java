@@ -40,9 +40,16 @@ import net.minecraft.sounds.SoundEvents;
 public class EntityZombie extends EntityMob {
     public static final IAttribute SPAWN_REINFORCEMENTS_CHANCE = new RangedAttribute(null, "zombie.spawnReinforcements", 0.0D, 0.0D, 1.0D)
             .setDescription("Spawn Reinforcements Chance");
-    private static final DataParameter<Boolean> IS_CHILD = EntityDataManager.createKey(EntityZombie.class, DataSerializers.BOOLEAN);
-    private static final DataParameter<Integer> VILLAGER_TYPE = EntityDataManager.createKey(EntityZombie.class, DataSerializers.VARINT);
-    private static final DataParameter<Boolean> ARMS_RAISED = EntityDataManager.createKey(EntityZombie.class, DataSerializers.BOOLEAN);
+    private static final DataParameter<Boolean> IS_CHILD =
+            org.kylebeep.legacyconnector.v1_12_2.entity.VanillaDataKey1122.same(EntityZombie.class, legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.BOOLEAN, net.minecraft.world.entity.monster.Zombie.class, "DATA_BABY_ID");
+    private static final DataParameter<Integer> VILLAGER_TYPE =
+            org.kylebeep.legacyconnector.v1_12_2.entity.VanillaDataKey1122.game(EntityZombie.class, legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.VARINT, net.minecraft.world.entity.monster.Zombie.class,
+                    (v, m) -> v.isVillager() ? v.getVillagerType() + 1 : 0,
+                    (v, m, value) -> v.mcc$setVillager(value > 0, value - 1));
+    private static final DataParameter<Boolean> ARMS_RAISED =
+            org.kylebeep.legacyconnector.v1_12_2.entity.VanillaDataKey1122.game(EntityZombie.class, legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.BOOLEAN, net.minecraft.world.entity.monster.Zombie.class,
+                    (v, m) -> m.isAggressive(),
+                    (v, m, value) -> m.setAggressive(value));
     private static final java.util.UUID BABY_SPEED_BOOST_ID = java.util.UUID.fromString("B9766B59-9566-4402-BC1F-2EE2A276D836");
     private static final AttributeModifier BABY_SPEED_BOOST = new AttributeModifier(BABY_SPEED_BOOST_ID, "Baby speed boost", 0.5D, 1);
     private final EntityAIBreakDoor breakDoor = new EntityAIBreakDoor(this);
@@ -243,7 +250,8 @@ public class EntityZombie extends EntityMob {
         org.kylebeep.legacyconnector.core.EntityKinds.become(z, villager ? net.minecraft.world.entity.EntityType.ZOMBIE_VILLAGER
                 : net.minecraft.world.entity.EntityType.ZOMBIE, e -> {
             if (e != mcc$entity) org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122.bind(this, e);
-            if (profession >= 0 && e instanceof net.minecraft.world.entity.monster.ZombieVillager v) {
+            if (profession >= 0 && e instanceof net.minecraft.world.entity.monster.ZombieVillager v
+                    && !(e == z && legacyconnector.v1_12_2.net.minecraft.entity.passive.EntityVillager.mcc$reads(e, v.getVillagerData().getProfession(), profession))) {
                 v.setVillagerData(v.getVillagerData().setProfession(legacyconnector.v1_12_2.net.minecraft.entity.passive.EntityVillager.mcc$modernProfession(profession)));
             }
         });

@@ -278,6 +278,7 @@ public class GL11Guard extends org.lwjgl.opengl.GL11 {
 
     public static void glCullFace(int p0) {
         if (org.kylebeep.legacyconnector.client.renderoracle.RenderTrace.on) org.kylebeep.legacyconnector.client.renderoracle.RenderTrace.op("GL11.glCullFace", p0);
+        if (org.kylebeep.legacyconnector.v1_7_10.client.DisplayLists.recording() && org.kylebeep.legacyconnector.v1_7_10.client.DisplayLists.record(() -> glCullFace(p0))) return;
         if (RenderSystem.isOnRenderThread()) {
             org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.mcc$cullFace(p0);
         }
@@ -940,6 +941,7 @@ public class GL11Guard extends org.lwjgl.opengl.GL11 {
      */
     public static void glLineWidth(float p0) {
         if (org.kylebeep.legacyconnector.client.renderoracle.RenderTrace.on) org.kylebeep.legacyconnector.client.renderoracle.RenderTrace.op("GL11.glLineWidth", p0);
+        if (org.kylebeep.legacyconnector.v1_7_10.client.DisplayLists.recording() && org.kylebeep.legacyconnector.v1_7_10.client.DisplayLists.record(() -> glLineWidth(p0))) return;
         org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.setLineWidth(p0);
     }
 

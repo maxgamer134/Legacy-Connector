@@ -79,9 +79,9 @@ public class SPacketCustomSound implements Packet<INetHandlerPlayClient> {
         buf.writeFloat(pitch);
     }
 
-    /** Handled by the modern client as the modern packet. */
     @Override
     public void processPacket(INetHandlerPlayClient handler) {
+        handler.handleCustomSound(this);
     }
 
     @Override

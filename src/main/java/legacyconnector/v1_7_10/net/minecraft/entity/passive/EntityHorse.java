@@ -28,7 +28,7 @@ import net.minecraft.world.entity.animal.horse.Horse;
  * 3 diamond). A view of a modern horse, donkey, mule, llama or undead horse answers from the modern animal.
  */
 public class EntityHorse extends EntityAnimal implements legacyconnector.v1_7_10.net.minecraft.inventory.IInvBasic {
-    /** 1.7.10 {@code horseChest}: slot 0 saddle, slot 1 armor, slots 2-16 the chest of a donkey or mule (a mod's horse only). */
+    /** 1.7.10 {@code horseChest}: slot 0 saddle, slot 1 armor, slots 2-16 the chest of a donkey or mule. For a horse of the game it shows what that has. */
     public legacyconnector.v1_7_10.net.minecraft.inventory.AnimalChest horseChest;
 
     private static final String[] horseTextures = {"textures/entity/horse/horse_white.png", "textures/entity/horse/horse_creamy.png",
@@ -54,6 +54,7 @@ public class EntityHorse extends EntityAnimal implements legacyconnector.v1_7_10
     /** View of a modern vanilla mob (mods test and cast vanilla mobs against this class). */
     public EntityHorse(net.minecraft.world.entity.LivingEntity modern) {
         super(modern);
+        if (mcc$horse() != null) func_110226_cD();
     }
 
     public EntityHorse(World world) {
@@ -73,7 +74,10 @@ public class EntityHorse extends EntityAnimal implements legacyconnector.v1_7_10
 
     /** (Re)creates the horse chest at the current size, keeping what fits, and listens to it. */
     protected void func_110226_cD() {
-        if (mcc$horse() != null) return; // a view of a modern horse keeps its own inventory
+        if (mcc$horse() != null) { // the game's horse has its inventory, and makes room in it with the chest
+            if (horseChest == null) horseChest = new GameChest();
+            return;
+        }
         var old = horseChest;
         horseChest = new legacyconnector.v1_7_10.net.minecraft.inventory.AnimalChest("HorseChest", func_110225_cC());
         horseChest.func_110133_a(getCommandSenderName());
@@ -87,6 +91,23 @@ public class EntityHorse extends EntityAnimal implements legacyconnector.v1_7_10
         }
         horseChest.func_110134_a(this);
         func_110232_cE();
+    }
+
+    private final class GameChest extends legacyconnector.v1_7_10.net.minecraft.inventory.AnimalChest {
+        GameChest() {
+            super("HorseChest", 2);
+        }
+
+        @Override
+        protected net.minecraft.world.Container mcc$live() {
+            var h = mcc$horse();
+            return h == null ? null : new org.kylebeep.legacyconnector.core.HorseSlots(h);
+        }
+
+        @Override
+        protected String mcc$liveName() {
+            return getCommandSenderName();
+        }
     }
 
     /** Applies the saddle and armor slots of the chest to the horse's flags. */
@@ -127,9 +148,15 @@ public class EntityHorse extends EntityAnimal implements legacyconnector.v1_7_10
 
     /** Opens the horse inventory for the player (a tame horse without another rider). */
     public void openGUI(legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayer player) {
-        if (horseChest == null || mcc$world().isRemote || !isTame()) return;
+        if (mcc$world().isRemote || !isTame()) return;
         var rider = mcc$get$riddenByEntity(this);
         if (rider != null && rider != player) return;
+        var h = mcc$horse();
+        if (h != null) { // the game's own window, on its own way to a player
+            if (player.mcc$player() != null) h.openCustomInventoryScreen(player.mcc$player());
+            return;
+        }
+        if (horseChest == null) return;
         horseChest.func_110133_a(getCommandSenderName());
         player.displayGUIHorse(this, horseChest);
     }
@@ -297,47 +324,43 @@ public class EntityHorse extends EntityAnimal implements legacyconnector.v1_7_10
 
     /** 0 horse, 1 donkey (and llama), 2 mule, 3 zombie horse, 4 skeleton horse. */
     public int getHorseType() {
-        var h = mcc$horse();
-        if (h != null) {
-            if (h instanceof net.minecraft.world.entity.animal.horse.Mule) return 2;
-            if (h instanceof AbstractChestedHorse) return 1;
-            if (h instanceof net.minecraft.world.entity.animal.horse.ZombieHorse) return 3;
-            if (h instanceof net.minecraft.world.entity.animal.horse.SkeletonHorse) return 4;
-            return 0;
-        }
         return dataWatcher.getWatchableObjectByte(19);
+    }
+
+    /** The number of the game's animal. */
+    public static int mcc$typeOf(AbstractHorse h) {
+        if (h instanceof net.minecraft.world.entity.animal.horse.Mule) return 2;
+        if (h instanceof AbstractChestedHorse) return 1;
+        if (h instanceof net.minecraft.world.entity.animal.horse.ZombieHorse) return 3;
+        if (h instanceof net.minecraft.world.entity.animal.horse.SkeletonHorse) return 4;
+        return 0;
+    }
+
+    /** Makes the game's animal the one of that number; one it has none for stays what it is. */
+    public final void mcc$become(AbstractHorse h, int type) {
+        if (type < 0 || type > 4 || type == mcc$typeOf(h)) return;
+        org.kylebeep.legacyconnector.core.EntityKinds.become(h, switch (type) {
+            case 1 -> net.minecraft.world.entity.EntityType.DONKEY;
+            case 2 -> net.minecraft.world.entity.EntityType.MULE;
+            case 3 -> net.minecraft.world.entity.EntityType.ZOMBIE_HORSE;
+            case 4 -> net.minecraft.world.entity.EntityType.SKELETON_HORSE;
+            default -> net.minecraft.world.entity.EntityType.HORSE;
+        }, e -> org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge.bind(this, e));
     }
 
     /** Changes the type: a vanilla horse becomes the modern animal of that kind, a mod's own keeps the value. */
     public void setHorseType(int type) {
-        var h = mcc$horse();
-        if (h != null) {
-            if (type != getHorseType()) org.kylebeep.legacyconnector.core.EntityKinds.become(h, switch (type) {
-                case 1 -> net.minecraft.world.entity.EntityType.DONKEY;
-                case 2 -> net.minecraft.world.entity.EntityType.MULE;
-                case 3 -> net.minecraft.world.entity.EntityType.ZOMBIE_HORSE;
-                case 4 -> net.minecraft.world.entity.EntityType.SKELETON_HORSE;
-                default -> net.minecraft.world.entity.EntityType.HORSE;
-            }, e -> org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge.bind(this, e));
-            return;
-        }
         dataWatcher.updateObject(19, (byte) type);
-        resetTexturePrefix();
+        if (mcc$horse() == null) resetTexturePrefix();
     }
 
     /** Coat colour (0-6) | markings (0-4) << 8. */
     public int getHorseVariant() {
-        if (mcc$horse() instanceof Horse h) return h.getVariant().getId() | h.getMarkings().getId() << 8;
-        if (mcc$horse() != null) return 0;
         return dataWatcher.getWatchableObjectInt(20);
     }
 
     public void setHorseVariant(int variant) {
-        if (mcc$horse() instanceof Horse h) {
-            org.kylebeep.legacyconnector.v1_7_10.entity.ModernAccess.setHorseTypeVariant(h, variant);
-        } else if (mcc$horse() == null) {
-            dataWatcher.updateObject(20, Integer.valueOf(variant));
-        }
+        dataWatcher.updateObject(20, Integer.valueOf(variant));
         resetTexturePrefix();
     }
 
@@ -370,7 +393,9 @@ public class EntityHorse extends EntityAnimal implements legacyconnector.v1_7_10
     public void setChested(boolean chested) {
         var h = mcc$horse();
         if (h != null) {
-            if (h instanceof AbstractChestedHorse c) c.setChest(chested);
+            // with the chest the game makes room for what goes into it; without that there were no slots to put anything in
+            if (h instanceof AbstractChestedHorse c && chested) c.getSlot(499).set(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.CHEST));
+            else if (h instanceof AbstractChestedHorse c) c.setChest(false);
             return;
         }
         setHorseWatchableBoolean(8, chested);
@@ -382,11 +407,10 @@ public class EntityHorse extends EntityAnimal implements legacyconnector.v1_7_10
         return type == 1 || type == 2;
     }
 
-    /** Tames the horse for the player (a rider that tamed it); false when it is already tame. */
+    /** Makes the player its owner and the horse tame, whether it was before or not. */
     public boolean setTamedBy(legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayer player) {
-        if (!mcc$hosted() && isTame()) return false;
-        setHorseTamed(true);
         if (player != null) func_152120_b(player.getUniqueID().toString());
+        setHorseTamed(true);
         return true;
     }
 
@@ -494,14 +518,13 @@ public class EntityHorse extends EntityAnimal implements legacyconnector.v1_7_10
         hasReproduced = reproduced;
     }
 
-    /** Vanilla's "is breeding" flag (legacy data flag 16): in love, as the modern animal tracks it. */
+    /** Whether it was bred by its parents (flag 16, saved as "Bred"). */
     public boolean func_110205_ce() {
-        return mcc$horse() != null ? isInLove() : getHorseWatchableObjectIntAsBoolean(16);
+        return getHorseWatchableObjectIntAsBoolean(16);
     }
 
-    /** Sets that flag of a mod's horse; a modern one's time in love is its own key. */
     public void func_110242_l(boolean breeding) {
-        if (mcc$horse() == null) setHorseWatchableBoolean(16, breeding);
+        setHorseWatchableBoolean(16, breeding);
     }
 
     /** Whether the horse is eating (lowering its head to the grass). */
@@ -538,7 +561,7 @@ public class EntityHorse extends EntityAnimal implements legacyconnector.v1_7_10
     public void makeHorseRearWithSound() {
         var h = mcc$horse();
         if (h != null) {
-            h.playSound(net.minecraft.sounds.SoundEvents.HORSE_ANGRY, 1.0F, 1.0F);
+            h.makeMad();
             return;
         }
         makeHorseRear();
@@ -567,7 +590,7 @@ public class EntityHorse extends EntityAnimal implements legacyconnector.v1_7_10
     public void setHorseArmorStack(ItemStack armor) {
         var h = mcc$horse();
         if (h != null) {
-            h.setItemSlot(net.minecraft.world.entity.EquipmentSlot.BODY, armor == null ? net.minecraft.world.item.ItemStack.EMPTY : ItemStack.mcc$toModern(armor));
+            h.setBodyArmorItem(armor == null ? net.minecraft.world.item.ItemStack.EMPTY : ItemStack.mcc$toModern(armor)); // dropped with its chest
         } else {
             int type = armor == null || armor.getItem() == null ? 0 : armor.getItem() == Items.iron_horse_armor ? 1 : armor.getItem() == Items.golden_horse_armor ? 2
                     : armor.getItem() == Items.diamond_horse_armor ? 3 : 0;
@@ -582,14 +605,6 @@ public class EntityHorse extends EntityAnimal implements legacyconnector.v1_7_10
 
     /** The armor worn: 0 none, 1 iron, 2 gold, 3 diamond. */
     public int func_110241_cb() {
-        var h = mcc$horse();
-        if (h != null) {
-            var armor = h.getBodyArmorItem().getItem();
-            if (armor == net.minecraft.world.item.Items.IRON_HORSE_ARMOR) return 1;
-            if (armor == net.minecraft.world.item.Items.GOLDEN_HORSE_ARMOR) return 2;
-            if (armor == net.minecraft.world.item.Items.DIAMOND_HORSE_ARMOR) return 3;
-            return 0;
-        }
         return dataWatcher.getWatchableObjectInt(22);
     }
 
@@ -602,13 +617,13 @@ public class EntityHorse extends EntityAnimal implements legacyconnector.v1_7_10
     public void dropChestItems() {
         var h = mcc$horse();
         if (h != null) {
-            if (!mcc$world().isRemote && h instanceof AbstractChestedHorse c && c.hasChest()) {
-                var inv = h.getInventory();
-                // slot 0 is the saddle; the rest is the chest
-                for (int i = 1; i < inv.getContainerSize(); i++) {
-                    var stack = inv.removeItemNoUpdate(i);
-                    if (!stack.isEmpty()) h.spawnAtLocation(stack);
+            if (!mcc$world().isRemote && horseChest != null) {
+                // all of it, saddle and armor too, and off the horse: the game drops what is still there when it dies
+                for (int i = 0; i < horseChest.getSizeInventory(); i++) {
+                    ItemStack stack = horseChest.getStackInSlotOnClosing(i);
+                    if (stack != null) entityDropItem(stack, 0.0F);
                 }
+                horseChest.markDirty();
             }
         } else if (horseChest != null && !mcc$world().isRemote) {
             // a mod's horse: saddle, armor and what a chest holds

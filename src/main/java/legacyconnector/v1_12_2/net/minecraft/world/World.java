@@ -1656,9 +1656,8 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
         if (stale != null && (!stale.getType().isValid(state) || !stale.getBlockState().is(state.getBlock()))) {
             chunk.removeBlockEntity(p);
         }
-        if (!state.hasBlockEntity() || !(state.getBlock() instanceof net.minecraft.world.level.block.EntityBlock entityBlock)) return;
-        if (chunk.getBlockEntity(p) != null) return;
-        var be = entityBlock.newBlockEntity(p, state);
+        if (!state.hasBlockEntity() || chunk.getBlockEntity(p) != null) return;
+        var be = org.kylebeep.legacyconnector.core.SwappedTiles.make(p, state);
         if (be != null) chunk.setBlockEntity(be);
     }
 
@@ -2846,8 +2845,8 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
         }, modernState -> {
             // the server saves while the block waits: the same contents, through a block entity of its own that is in no world
             if (!(org.kylebeep.legacyconnector.v1_7_10.bridge.DeferredGenWrites.standIn(r.getLevel(), p) instanceof TileEntity te)
-                    || !(modernState.getBlock() instanceof net.minecraft.world.level.block.EntityBlock provider)) return null;
-            var detached = provider.newBlockEntity(p.immutable(), modernState);
+                    || !modernState.hasBlockEntity()) return null;
+            var detached = org.kylebeep.legacyconnector.core.SwappedTiles.make(p.immutable(), modernState);
             return detached != null && attachStandIn(detached, te, r.getLevel().registryAccess()) ? detached.saveCustomOnly(r.getLevel().registryAccess()) : null;
         });
         return tile instanceof TileEntity te ? te : null;

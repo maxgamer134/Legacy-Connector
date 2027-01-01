@@ -1398,12 +1398,12 @@ class Mixin1201Test implements Opcodes {
     }
 
     /**
-     * A 1.18.2 constructor invoker of a class the layer hosts with its own stand-in (the music disc): no call row, since a plain {@code new} of it names the
+     * A 1.18.2 constructor invoker of a class the layer hosts with its own stand-in that takes no mixins: no call row, since a plain {@code new} of it names the
      * stand-in's constructor. The interface used to leave its config with its callers still naming it, which Mixin refuses to load.
      */
     @Test
     void constructorInvokerOfAStandInBuildsTheStandInAtItsCallers() throws Exception {
-        String disc = "org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyRecordItem";
+        String disc = "org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyDyeableArmorItem";
         String args = "(ILnet/minecraft/sounds/SoundEvent;Lnet/minecraft/world/item/Item$Properties;)";
         ClassNode n = mixin("m/mixin/DiscAccess", disc);
         n.access = ACC_PUBLIC | ACC_INTERFACE | ACC_ABSTRACT;

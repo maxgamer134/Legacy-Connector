@@ -8,7 +8,7 @@ import legacyconnector.v1_7_10.net.minecraft.inventory.IInventory;
 import legacyconnector.v1_7_10.net.minecraft.item.ItemStack;
 
 /**
- * Baubles' slots (amulet, two rings, belt; Baubles Expanded's head, body, charm, trinket and what mods add) held in memory per player, for packs that have the Baubles API (shaded in
+ * Baubles' slots (amulet, two rings, belt and what mods add through Baubles Expanded) held in memory per player, for packs that have the Baubles API (shaded in
  * mods such as Extra Utilities) but neither Baubles nor Curios: {@code BaublesApi.getBaubles} used to return null there and
  * Thaumcraft's runic shielding crashed every tick. Not persisted; with Curios installed the Curios-backed inventory is used.
  */
@@ -68,10 +68,12 @@ public final class PlainBaubles implements IInventory {
             String[] names = ex.getBaubleTypes(stack);
             if (names != null && names.length > 0) {
                 String here = legacyconnector.v1_7_10.baubles.api.expanded.BaubleExpandedSlots.getSlotType(slot);
-                for (String n : names) if (n != null && (n.equals(here) || n.equals("universal"))) return true;
+                for (String n : names) if (legacyconnector.v1_7_10.baubles.common.BaublesConfig.canTypeFitSlot(n, here)) return true;
                 return false;
             }
         }
         legacyconnector.v1_7_10.baubles.api.BaubleType type = b.getBaubleType(stack);
-        return type != null && type.hasSlot(slot); }
+        return type != null && (type.hasSlot(slot) || legacyconnector.v1_7_10.baubles.common.BaublesConfig.canTypeFitSlot(type.getTypeName(),
+                legacyconnector.v1_7_10.baubles.api.expanded.BaubleExpandedSlots.getSlotType(slot)));
+    }
 }

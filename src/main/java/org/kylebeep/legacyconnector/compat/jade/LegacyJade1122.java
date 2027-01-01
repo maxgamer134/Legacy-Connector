@@ -9,6 +9,7 @@ import legacyconnector.v1_12_2.mcp.mobius.waila.api.IWailaEntityAccessor;
 import legacyconnector.v1_12_2.mcp.mobius.waila.api.IWailaTooltipRenderer;
 import legacyconnector.v1_12_2.mcp.mobius.waila.api.SpecialChars;
 import legacyconnector.v1_12_2.mcp.mobius.waila.api.event.WailaRenderEvent;
+import legacyconnector.v1_12_2.mcp.mobius.waila.api.event.WailaTooltipEvent;
 import legacyconnector.v1_12_2.mcp.mobius.waila.api.impl.ConfigHandler;
 import legacyconnector.v1_12_2.mcp.mobius.waila.api.impl.ModuleRegistrar;
 import legacyconnector.v1_12_2.mcp.mobius.waila.api.impl.TipList;
@@ -29,6 +30,8 @@ import legacyconnector.v1_12_2.net.minecraft.world.World;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import org.kylebeep.legacyconnector.compat.jade.WailaParts.Given;
+import org.kylebeep.legacyconnector.compat.jade.WailaParts.Part;
 import org.kylebeep.legacyconnector.compat.waila.ProviderCalls;
 import org.kylebeep.legacyconnector.v1_12_2.adapter.Legacy1122BlockEntity;
 import org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122;
@@ -257,9 +260,6 @@ final class LegacyJade1122 {
         }
     }
 
-    /** Waila asked for the lines in three parts; the head stands at Jade's name and the tail at its mod name, the only two lines both have. */
-    private enum Part { HEAD, BODY, TAIL }
-
     /** The block Jade looks at as Waila had it, made once for the three parts. */
     private record Look(BlockAccessor of, Accessor legacy, ItemStack stack, boolean given) {}
 
@@ -291,6 +291,75 @@ final class LegacyJade1122 {
         return ProviderCalls.ask(provider, new java.util.ArrayList<String>(), () -> of.apply(new java.util.ArrayList<>()));
     }
 
+    /** Whether a mod wants Waila's tooltip event; without one nothing is put together for it. */
+    private static boolean listened() {
+        return legacyconnector.v1_12_2.net.minecraftforge.common.MinecraftForge.EVENT_BUS.mcc$hasListeners(WailaTooltipEvent.class);
+    }
+
+    /** The three parts after the event, made once for one look. */
+    private record Told(Object of, java.util.Map<Part, Given> parts) {}
+
+    private static Told told;
+
+    private static java.util.Map<Part, Given> told(Object looked, IWailaCommonAccessor accessor, java.util.function.Function<Part, Given> ask,
+            java.util.function.Function<Part, List<String>> own) {
+        Told last = told;
+        if (last == null || last.of() != looked) told = last = new Told(looked, afterEvent(accessor, ask, own));
+        return last.parts();
+    }
+
+    /**
+     * HWYLA put head, body and tail into one list and posted it before it made its box of it ({@code Tooltip}'s constructor), with its own lines in it. What the
+     * listeners changed goes back to the part it stood in; a new line goes to the part of the line before it. {@code own}: Waila's own lines of a part.
+     */
+    static java.util.Map<Part, Given> afterEvent(IWailaCommonAccessor accessor, java.util.function.Function<Part, Given> ask, java.util.function.Function<Part, List<String>> own) {
+        java.util.Map<Part, Given> gave = new java.util.EnumMap<>(Part.class), full = new java.util.EnumMap<>(Part.class);
+        List<String> all = new TipList<>();
+        for (Part part : Part.values()) {
+            Given g;
+            try {
+                g = ask.apply(part);
+            } catch (RuntimeException | LinkageError e) {
+                g = Given.NOTHING;
+            }
+            gave.put(part, g);
+            if (g.lines() == null) {
+                List<String> first = own.apply(part);
+                g = new Given(first, first);
+            }
+            full.put(part, g);
+            all.addAll(g.lines());
+        }
+        List<String> before = new java.util.ArrayList<>(all);
+        var event = new WailaTooltipEvent(all, accessor);
+        try {
+            legacyconnector.v1_12_2.net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(event);
+        } catch (RuntimeException | LinkageError e) {
+            // a broken listener: the lines stay as it left them
+        }
+        List<String> after = event.getCurrentTip();
+        if (before.equals(after)) return gave;
+        List<Part> of = new java.util.ArrayList<>();
+        full.forEach((part, g) -> g.lines().forEach(line -> of.add(part)));
+        java.util.Map<Part, List<String>> left = new java.util.EnumMap<>(Part.class);
+        for (Part part : Part.values()) left.put(part, new java.util.ArrayList<>());
+        Part at = Part.HEAD;
+        int next = 0;
+        for (String line : after) {
+            int found = before.subList(next, before.size()).indexOf(line);
+            if (found >= 0) {
+                at = of.get(next + found);
+                next += found + 1;
+            }
+            left.get(at).add(line);
+        }
+        left.forEach((part, lines) -> {
+            Given g = full.get(part);
+            if (!lines.equals(g.lines())) gave.put(part, new Given(lines, g.own()));
+        });
+        return gave;
+    }
+
     private static final class Blocks implements IBlockComponentProvider {
         private final Part part;
 
@@ -301,37 +370,47 @@ final class LegacyJade1122 {
         @Override
         public void appendTooltip(ITooltip tooltip, BlockAccessor accessor, IPluginConfig config) {
             ModuleRegistrar reg = ModuleRegistrar.instance();
-            var providers = part == Part.HEAD ? reg.head : part == Part.BODY ? reg.body : reg.tail;
-            if (reg.isEmpty() || part != Part.BODY && !config.get(BLOCKS)) return;
+            boolean told = listened();
+            if (reg.isEmpty() && !told || part != Part.BODY && !config.get(BLOCKS)) return;
             try {
                 Look at = look(accessor);
-                Accessor legacy = at.legacy();
-                if (legacy == null) return;
-                List<String> own = null, lines = null;
-                java.util.function.Supplier<List<String>> wailas = () -> part == Part.BODY ? List.of() : ownLines(tip -> part == Part.HEAD
-                        ? OWN_BLOCKS.getWailaHead(at.stack(), tip, legacy, reg) : OWN_BLOCKS.getWailaTail(at.stack(), tip, legacy, reg), OWN_BLOCKS);
-                if (part != Part.BODY && at.given()) {
-                    own = wailas.get();
-                    lines = new TipList<>();
-                    lines.addAll(own);
-                }
-                for (var r : providers) {
-                    if (!matches(r.target(), legacy.block(), legacy.te())) continue;
-                    if (lines == null) {
-                        own = wailas.get();
-                        lines = new TipList<>();
-                        lines.addAll(own);
-                    }
-                    lines = ProviderCalls.ask(lines, r.provider(), tip -> switch (part) {
-                        case HEAD -> r.provider().getWailaHead(at.stack(), tip, legacy, reg);
-                        case BODY -> r.provider().getWailaBody(at.stack(), tip, legacy, reg);
-                        case TAIL -> r.provider().getWailaTail(at.stack(), tip, legacy, reg);
-                    });
-                }
-                if (lines != null) show(tooltip, part, lines, own, at.given());
+                if (at.legacy() == null) return;
+                Given gave = told ? told(accessor, at.legacy(), p -> gave(p, at), p -> wailas(p, at)).get(part) : gave(part, at);
+                if (gave.lines() != null) show(tooltip, part, gave.lines(), gave.own(), at.given());
             } catch (RuntimeException | LinkageError e) {
                 // what is looked at has no legacy form: Jade's own lines stay
             }
+        }
+
+        private static List<String> wailas(Part part, Look at) {
+            ModuleRegistrar reg = ModuleRegistrar.instance();
+            return part == Part.BODY ? List.of() : ownLines(tip -> part == Part.HEAD
+                    ? OWN_BLOCKS.getWailaHead(at.stack(), tip, at.legacy(), reg) : OWN_BLOCKS.getWailaTail(at.stack(), tip, at.legacy(), reg), OWN_BLOCKS);
+        }
+
+        private static Given gave(Part part, Look at) {
+            ModuleRegistrar reg = ModuleRegistrar.instance();
+            Accessor legacy = at.legacy();
+            List<String> own = null, lines = null;
+            if (part != Part.BODY && at.given()) {
+                own = wailas(part, at);
+                lines = new TipList<>();
+                lines.addAll(own);
+            }
+            for (var r : part == Part.HEAD ? reg.head : part == Part.BODY ? reg.body : reg.tail) {
+                if (!matches(r.target(), legacy.block(), legacy.te())) continue;
+                if (lines == null) {
+                    own = wailas(part, at);
+                    lines = new TipList<>();
+                    lines.addAll(own);
+                }
+                lines = ProviderCalls.ask(lines, r.provider(), tip -> switch (part) {
+                    case HEAD -> r.provider().getWailaHead(at.stack(), tip, legacy, reg);
+                    case BODY -> r.provider().getWailaBody(at.stack(), tip, legacy, reg);
+                    case TAIL -> r.provider().getWailaTail(at.stack(), tip, legacy, reg);
+                });
+            }
+            return lines == null ? Given.NOTHING : new Given(lines, own);
         }
 
         @Override
@@ -385,32 +464,49 @@ final class LegacyJade1122 {
         @Override
         public void appendTooltip(ITooltip tooltip, EntityAccessor accessor, IPluginConfig config) {
             ModuleRegistrar reg = ModuleRegistrar.instance();
-            var providers = part == Part.HEAD ? reg.entityHead : part == Part.BODY ? reg.entityBody : reg.entityTail;
-            if (providers.isEmpty() || part != Part.BODY && !config.get(ENTITIES)) return;
+            boolean told = listened();
+            if (providers(part).isEmpty() && !told || part != Part.BODY && !config.get(ENTITIES)) return;
             try {
                 Entity entity = EntityBridge1122.wrap(accessor.getEntity());
                 if (entity == null) return;
                 EntityAccessorView legacy = new EntityAccessorView(accessor, entity);
                 reg.mcc$looking(legacy);
-                List<String> own = null, lines = null;
-                for (var r : providers) {
-                    if (r.target() == null || !r.target().isInstance(entity)) continue;
-                    if (lines == null) {
-                        own = part == Part.BODY ? List.of() : ownLines(tip -> part == Part.HEAD ? OWN_ENTITIES.getWailaHead(entity, tip, legacy, reg)
-                                : OWN_ENTITIES.getWailaTail(entity, tip, legacy, reg), OWN_ENTITIES);
-                        lines = new TipList<>();
-                        lines.addAll(own);
-                    }
-                    lines = ProviderCalls.ask(lines, r.provider(), tip -> switch (part) {
-                        case HEAD -> r.provider().getWailaHead(entity, tip, legacy, reg);
-                        case BODY -> r.provider().getWailaBody(entity, tip, legacy, reg);
-                        case TAIL -> r.provider().getWailaTail(entity, tip, legacy, reg);
-                    });
-                }
-                if (lines != null) show(tooltip, part, lines, own, false);
+                Given gave = told ? told(accessor, legacy, p -> gave(p, legacy), p -> wailas(p, legacy)).get(part) : gave(part, legacy);
+                if (gave.lines() != null) show(tooltip, part, gave.lines(), gave.own(), false);
             } catch (RuntimeException | LinkageError e) {
                 // what is looked at has no legacy form: Jade's own lines stay
             }
+        }
+
+        private static List<ModuleRegistrar.Registration<legacyconnector.v1_12_2.mcp.mobius.waila.api.IWailaEntityProvider>> providers(Part part) {
+            ModuleRegistrar reg = ModuleRegistrar.instance();
+            return part == Part.HEAD ? reg.entityHead : part == Part.BODY ? reg.entityBody : reg.entityTail;
+        }
+
+        private static List<String> wailas(Part part, EntityAccessorView legacy) {
+            ModuleRegistrar reg = ModuleRegistrar.instance();
+            return part == Part.BODY ? List.of() : ownLines(tip -> part == Part.HEAD ? OWN_ENTITIES.getWailaHead(legacy.entity(), tip, legacy, reg)
+                    : OWN_ENTITIES.getWailaTail(legacy.entity(), tip, legacy, reg), OWN_ENTITIES);
+        }
+
+        private static Given gave(Part part, EntityAccessorView legacy) {
+            ModuleRegistrar reg = ModuleRegistrar.instance();
+            Entity entity = legacy.entity();
+            List<String> own = null, lines = null;
+            for (var r : providers(part)) {
+                if (r.target() == null || !r.target().isInstance(entity)) continue;
+                if (lines == null) {
+                    own = wailas(part, legacy);
+                    lines = new TipList<>();
+                    lines.addAll(own);
+                }
+                lines = ProviderCalls.ask(lines, r.provider(), tip -> switch (part) {
+                    case HEAD -> r.provider().getWailaHead(entity, tip, legacy, reg);
+                    case BODY -> r.provider().getWailaBody(entity, tip, legacy, reg);
+                    case TAIL -> r.provider().getWailaTail(entity, tip, legacy, reg);
+                });
+            }
+            return lines == null ? Given.NOTHING : new Given(lines, own);
         }
 
         @Override

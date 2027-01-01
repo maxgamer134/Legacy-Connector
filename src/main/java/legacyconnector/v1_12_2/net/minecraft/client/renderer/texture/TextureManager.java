@@ -8,6 +8,7 @@ import legacyconnector.v1_12_2.net.minecraft.client.resources.IResourceManager;
 import legacyconnector.v1_12_2.net.minecraft.client.resources.IResourceManagerReloadListener;
 import legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation;
 import org.kylebeep.legacyconnector.v1_12_2.client.LegacyGlTexture1122;
+import org.kylebeep.legacyconnector.v1_7_10.client.DisplayLists;
 import org.kylebeep.legacyconnector.v1_7_10.client.RenderContext;
 import org.kylebeep.legacyconnector.v1_7_10.client.TextureLocations;
 
@@ -68,13 +69,15 @@ public class TextureManager implements ITickable, IResourceManagerReloadListener
                 mapTextureObjects.put(resource, new BoundTexture(modern));
             }
         }
+        // while a display list is compiled the bind is part of the list, unless this texture is the bound one (GlStateManager.bindTexture)
+        if (DisplayLists.recording() && DisplayLists.recordBind(modern, true, () -> bindTexture(resource))) return;
         // 1.12's HUD sheet (hearts, armor, food) is gone since 1.20.2: composed from the modern sprites the first time it is bound
         // (Tinkers' Mantle cancels the vanilla hearts and draws its own from it; nothing showed)
         if (modern.equals(org.kylebeep.legacyconnector.v1_7_10.client.LegacyIcons.LOCATION)) org.kylebeep.legacyconnector.v1_7_10.client.LegacyIcons.ensure();
         // and the button and creative tab sheets (legacy buttons and mods' own inventory tabs blit from them)
         if (modern.equals(org.kylebeep.legacyconnector.v1_7_10.client.LegacyWidgets.LOCATION)) org.kylebeep.legacyconnector.v1_7_10.client.LegacyWidgets.ensure();
         if (modern.equals(org.kylebeep.legacyconnector.v1_7_10.client.LegacyCreativeTabs.LOCATION)) org.kylebeep.legacyconnector.v1_7_10.client.LegacyCreativeTabs.ensure();
-        RenderContext.bindTexture(modern);
+        RenderContext.bindUnkept(modern);
     }
 
     public boolean loadTickableTexture(ResourceLocation textureLocation, ITickableTextureObject textureObj) {

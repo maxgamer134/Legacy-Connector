@@ -77,7 +77,7 @@ public class GenLayerHills extends GenLayer {
 
     /** The mutated id of {@code biome} where it may mutate (1.7.10: when a biome is registered at id + 128), else {@code otherwise}. */
     private int mutated(int x, int z, int column, int row, int biome, int otherwise) {
-        boolean vanilla = biome + 128 < 256 && BiomeGenBase.getBiome(biome + 128) != null;
+        boolean vanilla = biome + 128 < BiomeGenBase.getBiomeGenArray().length && BiomeGenBase.getBiome(biome + 128) != null;
         if (!org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesServer.mutationAllowed(this, x, z, column, row, biome, vanilla)) return otherwise;
         return org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesServer.mutatedId(this, x, z, column, row, biome);
     }

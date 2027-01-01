@@ -39,6 +39,15 @@ public class VillagerRegistry {
         return VillagerBridge.addedIds();
     }
 
+    /** By profession id; mods read it by reflection or through an accessor, so it is the list the layer works with. */
+    private final com.google.common.collect.Multimap<Integer, IVillageTradeHandler> tradeHandlers =
+            com.google.common.collect.Multimaps.synchronizedMultimap(com.google.common.collect.ArrayListMultimap.create());
+
+    /** The trade handlers as the layer asks for them, those of one profession in the order they came. */
+    public com.google.common.collect.Multimap<Integer, IVillageTradeHandler> mcc$tradeHandlers() {
+        return tradeHandlers;
+    }
+
     private VillagerRegistry() {}
 
     public static VillagerRegistry instance() {
@@ -86,7 +95,7 @@ public class VillagerRegistry {
     }
 
     public void registerVillageTradeHandler(int villagerId, IVillageTradeHandler handler) {
-        VillagerBridge.registerTradeHandler(villagerId, handler);
+        tradeHandlers.put(villagerId, handler);
     }
 
     /** Adds a trade where the villager buys {@code min}-{@code max} of {@code item} for one emerald. */

@@ -688,7 +688,7 @@ public final class CoremodSitesGame1122b {
             .returns(legacyconnector.v1_12_2.net.minecraft.advancements.DisplayInfo.class);
 
     /**
-     * AdvancementProgress.isDone, first thing: the hook's answer is whether the advancement is done (a coremod that reads requirements its own way,
+     * AdvancementProgress.isDone, first thing: what the method returns there is whether the advancement is done (a coremod that reads requirements its own way,
      * such as negated {@code !criterion} names). 1.21: AdvancementProgress.isDone, first thing, on both sides. Values: the progress.
      */
     public static final Site ADVANCEMENT_DONE = CoremodSites.site("advancement done",
@@ -698,8 +698,7 @@ public final class CoremodSitesGame1122b {
     /** {@link #ADVANCEMENT_DONE}: the hooks' answer for this progress, or null for vanilla's. */
     public static Boolean advancementDone(net.minecraft.advancements.AdvancementProgress progress) {
         if (!ADVANCEMENT_DONE.active()) return null;
-        Object[] a = ADVANCEMENT_DONE.answer(new legacyconnector.v1_12_2.net.minecraft.advancements.AdvancementProgress(progress));
-        return a != null && a[0] instanceof Boolean done ? done : null;
+        return ADVANCEMENT_DONE.answersOr(said -> said, new legacyconnector.v1_12_2.net.minecraft.advancements.AdvancementProgress(progress));
     }
 
     /** {@link #ADVANCEMENT_FILE_READ} and {@link #ADVANCEMENTS_ABOUT_TO_BUILD} over the files the game is about to load (changed in place). */

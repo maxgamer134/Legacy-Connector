@@ -85,7 +85,10 @@ public final class TileEntityBridge1122 {
     @SuppressWarnings({"unchecked", "rawtypes"})
     public static synchronized void registerType() {
         if (type != null) return;
-        var blocks = BLOCKS.toArray(new net.minecraft.world.level.block.Block[0]);
+        var hosts = new java.util.LinkedHashSet<net.minecraft.world.level.block.Block>();
+        for (var b : BLOCKS) hosts.add((net.minecraft.world.level.block.Block) b);
+        hosts.addAll(VanillaSwap1122.tileBlocks()); // vanilla blocks that run a mod's block with its own tile entity
+        var blocks = hosts.toArray(new net.minecraft.world.level.block.Block[0]);
         BlockEntityType<Legacy1122BlockEntity> built = BlockEntityType.Builder.of(Legacy1122BlockEntity::new, blocks).build(null);
         LegacyRegistrar.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath("legacyconnector", "legacy_tile_1_12_2"),
                 (BlockEntityType<?>) built);

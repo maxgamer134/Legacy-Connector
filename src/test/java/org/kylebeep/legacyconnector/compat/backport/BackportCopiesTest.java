@@ -54,12 +54,12 @@ class BackportCopiesTest {
         for (BackportSwitches.Row r : BackportSwitches.table()) switches.add(r.name());
         assertEquals(363, BackportIds.allBlocks().size());
         for (BackportIds.Entry e : BackportIds.allBlocks().values()) {
-            for (String s : e.switches.split(",")) assertTrue(switches.contains(s), e.name + ": " + s);
+            for (String s : e.switches.split("[,|]")) assertTrue(switches.contains(s), e.name + ": " + s);
             assertEquals(16, e.states.length);
             for (int m = 0; m < 16; m++) assertNotNull(e.states[m], e.name + " " + m);
         }
         for (BackportIds.Entry e : BackportIds.allItems().values()) {
-            for (String s : e.switches.split(",")) assertTrue(switches.contains(s), e.name + ": " + s);
+            for (String s : e.switches.split("[,|]")) assertTrue(switches.contains(s), e.name + ": " + s);
             assertNotNull(e.item(0), e.name);
         }
     }
@@ -83,6 +83,18 @@ class BackportCopiesTest {
             for (String line : new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8).split("\\R")) if (!line.startsWith("#")) out.add(line.split("\t"));
         }
         return out;
+    }
+
+    /** Et Futurum 2.6.68: its planks come with any of the woods ({@code woodVariants}), a cherry fence gate with the cherry wood and the gates. */
+    @Test
+    void oneWoodTurnedOffLeavesWhatTheOtherWoodsShare() {
+        assertFalse(BackportSwitches.answer(new File("config/etfuturum/experiments.cfg"), "enableCrimsonBlocks", false));
+        assertFalse(BackportSwitches.answer(new File("config/etfuturum/experiments.cfg"), "enableMangroveBlocks", false));
+        assertFalse(BackportSwitches.offBefore("etfuturum", BackportIds.block("etfuturum:wood_planks").switches), "cherry and bamboo are still on");
+        assertFalse(BackportSwitches.offBefore("etfuturum", BackportIds.block("etfuturum:sapling").switches));
+        assertTrue(BackportSwitches.offBefore("etfuturum", BackportIds.block("etfuturum:crimson_door").switches));
+        assertFalse(BackportSwitches.answer(BLOCKS, "enableCherryBlocks", false));
+        assertTrue(BackportSwitches.offBefore("etfuturum", BackportIds.block("etfuturum:sapling").switches), "neither wood is on");
     }
 
     @Test

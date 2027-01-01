@@ -1723,6 +1723,7 @@ net/minecraft/network/syncher/SynchedEntityData	getAll	()Ljava/util/List;	org/ky
 net/minecraft/network/syncher/SynchedEntityData$DataItem	copy	()Lnet/minecraft/network/syncher/SynchedEntityData$DataItem;	org/kylebeep/legacyconnector/v1_19_2/migrate/EntityData1192	copy	(Lnet/minecraft/network/syncher/SynchedEntityData$DataItem;)Lnet/minecraft/network/syncher/SynchedEntityData$DataItem;
 net/minecraft/network/syncher/SynchedEntityData	packDirty	()Ljava/util/List;	org/kylebeep/legacyconnector/v1_19_2/migrate/EntityData1192	packDirty	(Lnet/minecraft/network/syncher/SynchedEntityData;)Ljava/util/List;
 net/minecraft/network/syncher/SynchedEntityData	assignValues	(Ljava/util/List;)V	org/kylebeep/legacyconnector/v1_19_2/migrate/EntityData1192	assignValues	(Lnet/minecraft/network/syncher/SynchedEntityData;Ljava/util/List;)V
+net/minecraft/network/protocol/game/ClientboundSetEntityDataPacket	getUnpackedData	()Ljava/util/List;	org/kylebeep/legacyconnector/v1_19_2/migrate/EntityData1192	unpackedData	(Lnet/minecraft/network/protocol/game/ClientboundSetEntityDataPacket;)Ljava/util/List;
 # FriendlyByteBuf.writeWithCodec(codec, value) / readWithCodec(codec) wrote NBT up to 1.19.2; the host's same-shaped methods are JSON in one string of at most
 # 32767 characters (writeJsonWithCodec), too small for big values (BYG's biome tracker packet): they keep writing NBT (Buffers1192)
 net/minecraft/network/FriendlyByteBuf	writeWithCodec	(Lcom/mojang/serialization/Codec;Ljava/lang/Object;)V	org/kylebeep/legacyconnector/v1_19_2/migrate/Buffers1192	writeWithCodec	-

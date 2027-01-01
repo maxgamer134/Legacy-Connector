@@ -42,7 +42,7 @@ class VillageLayoutTest {
     private static final int LIMIT = 9;
 
     /** A mod's building. The game's own are sized from the running server's structure templates, which a unit test does not have. */
-    public static final class Hut extends StructureVillagePieces.Village {
+    public static class Hut extends StructureVillagePieces.Village {
         Hut(StructureVillagePieces.Start start, int type, StructureBoundingBox box, int facing) {
             super(start, type);
             this.coordBaseMode = facing;
@@ -55,22 +55,30 @@ class VillageLayoutTest {
         }
     }
 
-    private static final class Huts implements VillagerRegistry.IVillageCreationHandler {
+    /** A second building: 1.7.10 never chooses the same one twice in a row, so a village with a single kind has a single house. */
+    public static final class Barn extends Hut {
+        Barn(StructureVillagePieces.Start start, int type, StructureBoundingBox box, int facing) {
+            super(start, type, box, facing);
+        }
+    }
+
+    private record Huts(Class<? extends Hut> kind) implements VillagerRegistry.IVillageCreationHandler {
         @Override
         public StructureVillagePieces.PieceWeight getVillagePieceWeight(Random random, int size) {
-            return new StructureVillagePieces.PieceWeight(Hut.class, 10, LIMIT);
+            return new StructureVillagePieces.PieceWeight(kind, 10, LIMIT);
         }
 
         @Override
         public Class<?> getComponentClass() {
-            return Hut.class;
+            return kind;
         }
 
         @Override
         public Object buildComponent(StructureVillagePieces.PieceWeight weight, StructureVillagePieces.Start start, List pieces, Random random, int x, int y, int z,
                 int facing, int type) {
             StructureBoundingBox box = StructureBoundingBox.getComponentToAddBoundingBox(x, y, z, 0, 0, 0, 5, 6, 7, facing);
-            return StructureComponent.findIntersecting(pieces, box) == null ? new Hut(start, type, box, facing) : null;
+            if (StructureComponent.findIntersecting(pieces, box) != null) return null;
+            return kind == Barn.class ? new Barn(start, type, box, facing) : new Hut(start, type, box, facing);
         }
     }
 
@@ -87,7 +95,7 @@ class VillageLayoutTest {
         net.neoforged.fml.loading.LoadingModList.of(List.of(), List.of(), List.of(), List.of(), java.util.Map.of());
         SharedConstants.tryDetectVersion();
         Bootstrap.bootStrap();
-        VillagerBridge.creationHandlers().add(new Huts());
+        VillagerBridge.creationHandlers().addAll(List.of(new Huts(Hut.class), new Huts(Barn.class)));
     }
 
     private static List<StructureComponent> layout(BiomeGenBase biome, long seed) {
@@ -105,7 +113,8 @@ class VillageLayoutTest {
             assertTrue(pieces.get(0) instanceof StructureVillagePieces.Start);
             assertTrue(pieces.stream().anyMatch(StructureVillagePieces.Path.class::isInstance), "no road for seed " + seed);
             long huts = pieces.stream().filter(Hut.class::isInstance).count();
-            assertTrue(huts <= LIMIT, huts + " of a building limited to " + LIMIT);
+            long barns = pieces.stream().filter(Barn.class::isInstance).count();
+            assertTrue(barns <= LIMIT && huts - barns <= LIMIT, huts - barns + " and " + barns + " of buildings limited to " + LIMIT);
             houses += (int) huts;
             for (int i = 0; i < pieces.size(); i++) {
                 StructureBoundingBox a = pieces.get(i).getBoundingBox();

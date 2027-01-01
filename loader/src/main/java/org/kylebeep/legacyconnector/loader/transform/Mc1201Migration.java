@@ -61,7 +61,6 @@ public final class Mc1201Migration {
         int fields;
         int bridges;
         int providerCalls;
-        int selectionListPositionCalls;
         int widgetNarrationOverrides;
         /** Classes (names in this jar) generated as the 1.20.1-shaped {@code ItemPredicate} base of the jar's subclasses of it. */
         final java.util.Set<String> itemPredicateStandIns = new java.util.TreeSet<>();
@@ -72,7 +71,7 @@ public final class Mc1201Migration {
         final java.util.List<MethodNode> trampolines = new java.util.ArrayList<>();
 
         int total() {
-            return calls + constructors + fields + bridges + providerCalls + selectionListPositionCalls
+            return calls + constructors + fields + bridges + providerCalls
                     + widgetNarrationOverrides;
         }
 
@@ -82,7 +81,6 @@ public final class Mc1201Migration {
             fields += o.fields;
             bridges += o.bridges;
             providerCalls += o.providerCalls;
-            selectionListPositionCalls += o.selectionListPositionCalls;
             widgetNarrationOverrides += o.widgetNarrationOverrides;
             itemPredicateStandIns.addAll(o.itemPredicateStandIns);
             recordStandIns.putAll(o.recordStandIns);
@@ -91,7 +89,6 @@ public final class Mc1201Migration {
         @Override
         public String toString() {
             return calls + " call(s) redirected to helpers, "
-                    + selectionListPositionCalls + " selection-list position call(s) renamed to setX, "
                     + widgetNarrationOverrides + " AbstractWidget narration override(s) renamed to updateWidgetNarration, "
                     + constructors + " constructor(s) made factory calls, "
                     + fields + " static field read(s) converted, "
@@ -1396,33 +1393,6 @@ public final class Mc1201Migration {
 
     // ------------------------------------------------------------------ calls and fields
 
-    private static final String ABSTRACT_SELECTION_LIST =
-            "net/minecraft/client/gui/components/AbstractSelectionList";
-    private static final String OBJECT_SELECTION_LIST =
-            "net/minecraft/client/gui/components/ObjectSelectionList";
-
-    /**
-     * Minecraft 1.20.1's AbstractSelectionList.setLeftPos(int) only moved the
-     * widget's left edge. In 1.21.1 the list inherits AbstractWidget.setX(int),
-     * with width and row bounds derived from the widget geometry. Redirect
-     * calls on any known selection-list subclass to that equivalent setter.
-     */
-    private static boolean rewriteSelectionListPosition(MethodInsnNode call, Mc1201Hierarchy hierarchy) {
-        if ((call.getOpcode() != Opcodes.INVOKEVIRTUAL && call.getOpcode() != Opcodes.INVOKEINTERFACE)
-                || !"setLeftPos".equals(call.name)
-                || !"(I)V".equals(call.desc)) {
-            return false;
-        }
-        if (!hierarchy.isSubclassOf(call.owner, ABSTRACT_SELECTION_LIST)
-                && !hierarchy.isSubclassOf(call.owner, OBJECT_SELECTION_LIST)) {
-            return false;
-        }
-        // a list with a setLeftPos of its own (a grid that moves its buttons along) keeps the call; its super call has its own row
-        if (hierarchy.declaredIn(call.owner, call.name, call.desc) == Origin.MOD) return false;
-        call.name = "setX";
-        return true;
-    }
-
     private static AbstractInsnNode nextOpcode(AbstractInsnNode instruction) {
         AbstractInsnNode next = instruction.getNext();
         while (next != null && next.getOpcode() < 0) next = next.getNext();
@@ -1532,11 +1502,10 @@ public final class Mc1201Migration {
                 m.instructions.set(ti, new MethodInsnNode(Opcodes.INVOKESTATIC, PACK_SERIALIZER_1192, cast ? "cast" : "isInstance",
                         cast ? "(Ljava/lang/Object;)L" + PACK_SERIALIZER_1192 + ";" : "(Ljava/lang/Object;)Z", false));
                 c.calls++;
+            } else if (in instanceof TypeInsnNode ti && ti.getOpcode() == Opcodes.CHECKCAST && ListedRecipes1201.cast(m, ti, h)) {
+                c.calls++;
             } else if (in instanceof MethodInsnNode call) {
                 if (sizesEquipmentSlotSwitchTable(m, call)) continue;
-                if (rewriteSelectionListPosition(call, h)) {
-                    c.selectionListPositionCalls++;
-                }
                 if (!call.name.equals("<init>")
                         && (h.isMinecraft(call.owner)
                                 || (h.isMod(call.owner) && h.declaredIn(call.owner, call.name, call.desc) != Origin.MOD))) {
@@ -1620,7 +1589,7 @@ public final class Mc1201Migration {
                 if (codecLambda(m, d)) c.calls++;   // the stack grew: counted so the class gets its frames and limits computed again
                 if (holderSetFactoryLambda(m, d)) c.calls++;
                 registryBufferLambda(d);
-                if (adaptLambda(m, d, t, c)) c.calls++;
+                if (adaptLambda(m, d, t, c) || ListedRecipes1201.lambda(c.current, d, h, c.trampolines)) c.calls++;
                 redirectHandles(d, h, t, c);
                 if (concatOfItems(d)) c.calls++;
             } else if (in instanceof FieldInsnNode f && f.getOpcode() == Opcodes.GETFIELD && f.owner.equals("net/minecraft/client/Minecraft")
@@ -1666,6 +1635,11 @@ public final class Mc1201Migration {
                 for (String owner : h.declaredByModOrPeer(f.owner, f.name, f.desc) ? List.<String>of() : h.minecraftAncestors(f.owner)) {
                     rule = t.calls.get(owner + (get ? ".$get$" : ".$set$") + f.name + cd);
                     if (rule != null) break;
+                }
+                // a type that library classes of any name had fields of: the row "* $get$* ()T" hands the object and the field's name to its helper
+                if (rule == null && get && !h.declaredByModOrPeer(f.owner, f.name, f.desc) && (rule = t.calls.get("*.$get$*" + cd)) != null) {
+                    m.instructions.insertBefore(f, new org.objectweb.asm.tree.LdcInsnNode(f.name));
+                    m.maxStack++;
                 }
                 if (rule != null) {
                     String hd = rule.helperDesc() != null ? rule.helperDesc() : "(L" + rule.owner() + ";" + cd.substring(1);
@@ -2446,9 +2420,15 @@ public final class Mc1201Migration {
         return true;
     }
 
-    /** A row with a helper of its own whose parameters are exactly the method's: no place for a receiver. */
+    /** A row with a helper of its own that has a parameter for each of the method's (maybe of a wider type, as LevelReader for LevelAccessor): no place for a receiver. */
     private static boolean takesNoReceiver(Call rule, String desc) {
-        return rule.helperDesc() != null && java.util.Arrays.equals(Type.getArgumentTypes(rule.helperDesc()), Type.getArgumentTypes(desc));
+        if (rule.helperDesc() == null) return false;
+        Type[] takes = Type.getArgumentTypes(rule.helperDesc()), given = Type.getArgumentTypes(desc);
+        if (takes.length != given.length) return false;
+        for (int i = 0; i < takes.length; i++) {
+            if (!takes[i].equals(given[i]) && (takes[i].getSort() != Type.OBJECT || given[i].getSort() < Type.ARRAY)) return false;
+        }
+        return true;
     }
 
     /**
