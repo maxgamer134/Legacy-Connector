@@ -12,6 +12,8 @@ mods: 1.4.7 RedPowerMechanical-2.0pr6
 mods: 1.4.7 RedPowerDigital-2.0pr6
 mods: 1.4.7 RedPowerCompat-2.0pr6
 cmd /gamemode creative @s
+# batteries and motors count by the time of day, which scenes stop
+cmd /gamerule doDaylightCycle true
 cmd /gamerule doMobSpawning false
 cmd /gamerule doWeatherCycle false
 cmd /gamerule sendCommandFeedback false
@@ -26,7 +28,7 @@ js dTab=function(re){var o='NO TAB';mc.executeBlocking(function(){try{var T=Java
 js dT=function(w,x,y){var e=w.getBlockEntity(new dPos(x,y,6));return e==null?null:dTB.viewOf(e);}; 'ready'
 js dSee=function(){return dS(function(w,p){var o=[];for(var x=-3;x<=3;x++){var t=dT(w,x,150);if(t!=null)o.push(t.getClass().getSimpleName()+' '+x);}return 'FRAME '+o.join(', ');});}; 'ready'
 js dBattery=function(x){return dS(function(w,p){var t=dT(w,x,149);if(t==null)return 'NO BOX';var S=Java.type('legacyconnector.v1_7_10.net.minecraft.item.ItemStack'),M=t.getClass().getClassLoader().loadClass('com.eloraam.redpower.RedPowerMachine'),c=dField(t,'contents');c[1]=new S(M.getField('itemBatteryPowered').get(null),1,1);return 'BATTERY '+t.getClass().getSimpleName()+' '+(c[1]!=null);});}; 'ready'
-js dPower=function(){return dS(function(w,p){var a=dT(w,0,149),b=dT(w,-1,149);if(a==null||b==null)return 'NO MOTOR';return 'CHARGED '+dField(a,'Charged')+' '+dField(b,'Charged');});}; 'ready'
+js dPower=function(){return dS(function(w,p){var a=dT(w,0,149),b=dT(w,-1,149);if(a==null||b==null)return 'NO MOTOR';return 'CHARGED '+dField(a,'Charged')+' '+dField(b,'Charged')+' time '+w.getDayTime();});}; 'ready'
 js dTurn=function(){return dS(function(w,p){var a=dT(w,0,149),b=dT(w,-1,149);if(a==null||b==null)return 'NO MOTOR';dField(a,'Rotation',Java.type('java.lang.Integer').valueOf(0));dField(b,'Rotation',Java.type('java.lang.Integer').valueOf(2));a.updateBlock();b.updateBlock();return 'TURNED '+dField(a,'Rotation')+' '+dField(b,'Rotation');});}; 'ready'
 # the player's own click on the button, with an empty hand
 js dPress=function(x){var o='';mc.executeBlocking(function(){var q=new dPos(x,149,5);o=String(mc.gameMode.useItemOn(mc.player,Java.type('net.minecraft.world.InteractionHand').MAIN_HAND,new (Java.type('net.minecraft.world.phys.BlockHitResult'))(Java.type('net.minecraft.world.phys.Vec3').atCenterOf(q),Java.type('net.minecraft.core.Direction').NORTH,q,false)));});return 'PRESS '+o;}; 'ready'
@@ -47,7 +49,7 @@ wait 20
 expect ^TURNED 0 2$ :: dTurn()
 expect ^BATTERY TileBatteryBox true$ :: dBattery(1)
 expect ^BATTERY TileBatteryBox true$ :: dBattery(-2)
-expect within 60 ^CHARGED true true$ :: dPower()
+expect within 60 ^CHARGED true true time :: dPower()
 expect ^BUTTONS out out motors false false$ :: dButtons()
 expect ^FRAME TileFrame 0$ :: dSee()
 creative
@@ -65,7 +67,7 @@ shot redpower147-frame-reporters-steps-moving-1
 expect within 15 ^FRAME TileFrame -1$ :: dSee()
 wait 40
 expect ^BUTTONS out out motors false false$ :: dButtons()
-expect within 30 ^CHARGED true true$ :: dPower()
+expect within 30 ^CHARGED true true time :: dPower()
 expect ^PRESS (SUCCESS|CONSUME) :: dPress(-1)
 expect within 15 ^FRAME TileFrame 0$ :: dSee()
 wait 50
@@ -76,13 +78,13 @@ expect ^COVERED true true$ :: dS(function(w,p){var t=dT(w,0,150);return 'COVERED
 expect ^COVERS 6 0 1$ :: dCovers(0)
 wait 10
 shot redpower147-frame-reporters-steps-covers-before
-expect within 30 ^CHARGED true true$ :: dPower()
+expect within 30 ^CHARGED true true time :: dPower()
 expect ^PRESS (SUCCESS|CONSUME) :: dPress(0)
 wait 3
 shot redpower147-frame-reporters-steps-moving-covers
 expect within 15 ^FRAME TileFrame -1$ :: dSee()
 wait 50
-expect within 30 ^CHARGED true true$ :: dPower()
+expect within 30 ^CHARGED true true time :: dPower()
 expect ^PRESS (SUCCESS|CONSUME) :: dPress(-1)
 expect within 15 ^FRAME TileFrame 0$ :: dSee()
 wait 50
