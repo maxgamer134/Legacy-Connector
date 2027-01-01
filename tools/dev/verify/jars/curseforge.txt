@@ -41,3 +41,4 @@ bca8e21502c69fc7b16bf91b247afced698c67f3 2579934 moartinkers-0.6.0.jar
 cdc3f95c7a0ad28938c3b51a4c8826852818e095 2284130 AgriCraft-1.7.10-1.5.0.jar
 ed02644c3ca497371db18c2d00cfa31350ba34f1 2251709 Resonant-Engine-1.2.0.349-universal.jar
 60dd25744c2d2919f73c2710cff204a4588c42dd 2254023 Universal-Electricity-3.0.0.1-dev.jar
+ac96f0fb50b967bff46f098cde941e1bd49bab23 2214881 Minechem-1.6.4-5.0.5.FINAL.jar
