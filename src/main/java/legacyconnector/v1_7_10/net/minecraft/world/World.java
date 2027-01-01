@@ -2671,6 +2671,12 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
     /** Brightness 0..1 (light level scaled by the dimension's ambient light curve). */
     public float getLightBrightness(int x, int y, int z) {
         if (mcc$level == null) return org.kylebeep.legacyconnector.v1_7_10.bridge.OwnWorldReads1710.brightness(this, x, y, z);
+        WorldProvider own = mcc$get$provider(this);
+        // a mod's provider has the table itself; the dimension type knows only how bright its level 0 is
+        if (own != null && own.lightBrightnessTable != null && !own.getClass().getName().startsWith("legacyconnector.")) {
+            int light = getBlockLightValue(x, y, z);
+            if (light >= 0 && light < own.lightBrightnessTable.length) return own.lightBrightnessTable[light];
+        }
         return lvl().getLightLevelDependentMagicValue(pos(x, y, z));
     }
 

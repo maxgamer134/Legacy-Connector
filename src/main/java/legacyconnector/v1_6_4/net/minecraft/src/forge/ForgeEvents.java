@@ -254,8 +254,16 @@ final class ForgeEvents {
         });
     }
 
+    private static java.util.Set<Long> held(java.util.Map<Object, java.util.Set<Long>> of, Object level) {
+        synchronized (of) {
+            return of.computeIfAbsent(level, k -> new java.util.HashSet<>());
+        }
+    }
+
     private static final java.util.List<IChunkLoadHandler> CHUNK_HANDLERS = new java.util.concurrent.CopyOnWriteArrayList<>();
+    /** Chunks held for the handlers, per level: those they named active, and those only kept from unloading. */
     private static final java.util.Map<Object, java.util.Set<Long>> FORCED = new java.util.WeakHashMap<>();
+    private static final java.util.Map<Object, java.util.Set<Long>> KEPT = new java.util.WeakHashMap<>();
     /** Chunks a handler's {@code canUnloadChunk} refused to let go, per level: kept loaded with the forced chunks until every handler allows the unload. */
     private static final java.util.Map<Object, java.util.Set<Long>> VETOED = new java.util.WeakHashMap<>();
     private static boolean chunkEventsHooked;
@@ -328,14 +336,7 @@ final class ForgeEvents {
                     vetoed.removeIf(k -> unloadAllowed(world.getChunkFromChunkCoords(org.kylebeep.legacyconnector.v1_6_4.bridge.ChunkAnchors125.x(k),
                             org.kylebeep.legacyconnector.v1_6_4.bridge.ChunkAnchors125.z(k))));
                 }
-                wanted.addAll(vetoed);
-                java.util.Set<Long> held;
-                synchronized (FORCED) {
-                    held = FORCED.computeIfAbsent(level, k -> new java.util.HashSet<>());
-                }
-                org.kylebeep.legacyconnector.v1_6_4.bridge.ChunkAnchors125.reconcile(held, wanted,
-                        k -> legacyconnector.v1_7_10.net.minecraftforge.common.ForgeChunkManager.mcc$setForced(level, org.kylebeep.legacyconnector.v1_6_4.bridge.ChunkAnchors125.x(k), org.kylebeep.legacyconnector.v1_6_4.bridge.ChunkAnchors125.z(k), true),
-                        k -> legacyconnector.v1_7_10.net.minecraftforge.common.ForgeChunkManager.mcc$setForced(level, org.kylebeep.legacyconnector.v1_6_4.bridge.ChunkAnchors125.x(k), org.kylebeep.legacyconnector.v1_6_4.bridge.ChunkAnchors125.z(k), false));
+                org.kylebeep.legacyconnector.v1_6_4.bridge.ChunkAnchors125.hold(level, held(FORCED, level), wanted, held(KEPT, level), vetoed);
             }
 
             @Override
