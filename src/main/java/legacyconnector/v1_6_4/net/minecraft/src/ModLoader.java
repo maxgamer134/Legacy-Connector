@@ -467,7 +467,14 @@ public class ModLoader {
         return LOG;
     }
 
+    /**
+     * Up to 1.2.5 a mod came into the list after its constructor: Railcraft asks there for its own name, and a yes means to it that it is installed twice.
+     * From 1.3 on the list is complete before the first constructor.
+     */
     public static boolean isModLoaded(String modname) {
+        var running = org.kylebeep.legacyconnector.core.LegacyLifecycle.running();
+        if (running != null && running.legacyId.equals(modname) && org.kylebeep.legacyconnector.core.LegacyMods.isPre13(running)
+                && legacyconnector.v1_7_10.cpw.mods.fml.common.Loader.instance().isInState(legacyconnector.v1_7_10.cpw.mods.fml.common.LoaderState.CONSTRUCTING)) return false;
         return legacyconnector.v1_7_10.cpw.mods.fml.common.Loader.isModLoaded(modname);
     }
 
