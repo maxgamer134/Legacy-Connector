@@ -627,6 +627,59 @@ class VanillaMixinHooksTest implements Opcodes {
         assertEquals(70F, call("at$storm$fov", two, 70F, 0F), "a handler that sets nothing keeps the result");
     }
 
+    private static final String GAME = "net/minecraft/client/Minecraft", RESOLUTION = "net/minecraft/client/gui/ScaledResolution";
+
+    private static AnnotationNode at(String value, String target, Object... more) {
+        var at = annotation(M + "injection/At;", "value", value, "target", target);
+        at.values.addAll(Arrays.asList(more));
+        return at;
+    }
+
+    private void empty(MethodNode h, int locals) {
+        h.visitInsn(RETURN);
+        h.visitMaxs(0, locals);
+    }
+
+    @Test
+    void aHandlerAfterAKnownCallCanEndTheMethod() throws Exception {
+        on(GAME);
+        empty(handler("storm$keys", "(L" + CI + ";)V", annotation(M + "injection/Inject;", "method", List.of("func_71407_l()V"), "at",
+                List.of(at("INVOKE", "L" + GAME + ";func_184118_az()V", "shift", new String[] {"Lorg/spongepowered/asm/mixin/injection/At$Shift;", "AFTER"})))), 2);
+        var rows = extract();
+        copied();
+        assertEquals(List.of(GAME + ".func_71407_l()V#after:func_184118_az()V ()Z"), rows.stream().map(r -> r.site() + " " + r.desc()).toList());
+    }
+
+    @Test
+    void aHandlerBeforeAFieldIsReadTakesTheLocalsInOrder() throws Exception {
+        on(ER);
+        String hud = "Lnet/minecraft/client/settings/GameSettings;field_74319_N:Z";
+        empty(handler("storm$tint", "(FJL" + CI + ";ZL" + RESOLUTION + ";II)V", annotation(M + "injection/Inject;", "method", List.of("func_181560_a(FJ)V"), "at",
+                List.of(at("FIELD", hud, "opcode", GETFIELD)))), 9);
+        var rows = extract();
+        copied();
+        assertEquals(List.of(ER + ".func_181560_a(FJ)V#before:field_74319_N:Z (FJZL" + RESOLUTION + ";II)Z"), rows.stream().map(r -> r.site() + " " + r.desc()).toList());
+    }
+
+    @Test
+    void aHandlerThatTakesOtherLocalsIsReported() {
+        on(ER);
+        empty(handler("storm$tint", "(FJL" + CI + ";I)V", annotation(M + "injection/Inject;", "method", List.of("func_181560_a(FJ)V"), "at",
+                List.of(at("FIELD", "Lnet/minecraft/client/settings/GameSettings;field_74319_N:Z", "opcode", GETFIELD)))), 6);
+        refused(extract(), "captured values");
+    }
+
+    /** A constant of a 1.12.2 method is a hook where the run time has the place. */
+    @Test
+    void aKnownConstantOf1122IsAHook() throws Exception {
+        on(GAME);
+        changing("views", "(I)I", annotation(M + "injection/ModifyConstant;", "method", List.of("func_184117_aA()V"),
+                "constant", List.of(annotation(M + "injection/Constant;", "intValue", 2))), false);
+        var rows = extract();
+        copied();
+        assertEquals(List.of(GAME + ".func_184117_aA()V#const:2 ()I"), rows.stream().map(r -> r.site() + " " + r.desc()).toList());
+    }
+
     /** GTNHLib's block models: after the bounds are set, with the render type the method has in a local variable. */
     private List<VanillaMixinHooks.Row> afterTheBounds(String local, String extra) {
         on(RB);
