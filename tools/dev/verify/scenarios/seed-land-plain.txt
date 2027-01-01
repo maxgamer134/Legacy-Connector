@@ -1,0 +1,18 @@
+# Land of one seed, chunk by chunk as it would be saved, for a comparison of two starts block by block (SEEDCHUNK lines: gzip and base64).
+# Minecraft with the layer and one old mod that makes no land (scenes without a mod never share a game start).
+# No step that touches the client's options: both worlds of a pair are then made in one game start (client.py, SOLO_STEPS).
+mods: 1.7.10 Baubles-1.7.10
+failures: all
+world: minecraft:normal
+cmd /gamemode spectator @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule randomTickSpeed 0
+cmd /weather clear
+js sS=function(f){var o='not run';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);o=String(f(server.overworld(),p));}catch(e){o='error '+e;}});log.info('SEED '+o);return o;}; 'ready'
+js sFull=function(){return sS(function(l,p){var n=0,a=0;for(var x=-3;x<=3;x++)for(var z=-3;z<=3;z++){a++;if(l.getChunkSource().getChunkNow(162+x,z)!=null)n++;}return (n==a?'FULL ':'missing ')+n+' of '+a;});}; 'ready'
+js sDump=function(){return sS(function(l,p){var S=Java.type('net.minecraft.world.level.chunk.storage.ChunkSerializer'),N=Java.type('net.minecraft.nbt.NbtIo'),O=Java.type('java.io.ByteArrayOutputStream'),E=Java.type('java.util.Base64').getEncoder(),all=0,bytes=0;for(var x=159;x<=165;x++)for(var z=-3;z<=3;z++){var t=S.write(l,l.getChunkSource().getChunkNow(x,z));['Heightmaps','structures','PostProcessing','block_ticks','fluid_ticks','blending_data'].forEach(function(k){t.remove(k);});var q=t.getList('sections',10);for(var i=0;i<q.size();i++){q.getCompound(i).remove('SkyLight');q.getCompound(i).remove('BlockLight');}var o=new O();N.writeCompressed(t,o);var s=E.encodeToString(o.toByteArray());bytes+=s.length;var n=Math.ceil(s.length/190);for(var k=0;k<n;k++)log.info('SEEDCHUNK '+x+' '+z+' '+k+' '+n+' '+s.substring(k*190,Math.min(s.length,k*190+190)));all++;}return 'DUMPED '+all+' seed '+l.getSeed()+' text '+bytes;});}; 'ready'
+js sS(function(l,p){p.teleportTo(l,162*16+8,200,8,0,60);return 'WENT';})
+expect within 400 ^FULL :: sFull()
+wait 200
+expect ^DUMPED 49 :: sDump()
+logabsent NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError
