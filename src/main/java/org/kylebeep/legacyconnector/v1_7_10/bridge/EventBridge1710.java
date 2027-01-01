@@ -1964,6 +1964,8 @@ public final class EventBridge1710 {
         // the owner of a single-player world without cheats is no operator, but the one who can change the mods
         if (player.hasPermissions(2) || player.getServer() != null && player.getServer().isSingleplayerOwner(player.getGameProfile()))
             showNotice(player, "pending-library-notice.txt");
+        if (player.hasPermissions(2) || player.getServer() != null && player.getServer().isSingleplayerOwner(player.getGameProfile()))
+            for (String line : org.kylebeep.legacyconnector.core.ExitRequests.lines()) player.sendSystemMessage(Component.literal("§c[MC Compatibility] " + line));
         var failures = org.kylebeep.legacyconnector.core.LegacyLifecycle.failures();
         if (failures.isEmpty() || !player.hasPermissions(2)) return;
         player.sendSystemMessage(Component.literal("§c[MC Compatibility] " + org.kylebeep.legacyconnector.core.LegacyLifecycle.failureSummary()

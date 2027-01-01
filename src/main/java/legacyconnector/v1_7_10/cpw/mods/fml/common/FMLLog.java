@@ -53,6 +53,7 @@ public final class FMLLog {
     }
 
     public static void severe(String format, Object... data) {
+        org.kylebeep.legacyconnector.core.ExitRequests.said(safeFormat(format, data));
         log(Level.ERROR, format, data);
     }
 

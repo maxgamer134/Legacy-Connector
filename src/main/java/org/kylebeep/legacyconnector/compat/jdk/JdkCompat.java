@@ -92,10 +92,27 @@ public final class JdkCompat {
      * loaded, an anti-modpack check that no pack satisfies) and the game must not end; unwinding the mod's call instead would abandon its client setup half way.
      */
     public static void exit(int code) {
-        StackTraceElement[] stack = new Throwable().getStackTrace();
-        String caller = stack.length > 1 ? stack[1].getClassName() + "." + stack[1].getMethodName() : "?";
+        String caller = "?";
+        for (StackTraceElement e : new Throwable().getStackTrace()) {
+            if (e.getClassName().startsWith(JdkCompat.class.getPackageName() + ".") || e.getClassName().startsWith("java.") || e.getClassName().startsWith("jdk.")) continue;
+            caller = e.getClassName() + "." + e.getMethodName();
+            break;
+        }
         if (EXIT_CALLERS.add(caller)) LOG.warn("Legacy code called System.exit({}) from {}; ignored, the mod carries on", code, caller);
+        org.kylebeep.legacyconnector.core.ExitRequests.asked(code, caller);
     }
+
+    /**
+     * Whether a method a legacy mod calls by reflection ends the JVM: {@code System.exit}, {@code Runtime.exit/halt}, or {@code java.lang.Shutdown} under them, which
+     * mods looked up to get past FML's guard against exits (IndustrialCraft 2's {@code Util.exit}).
+     */
+    static boolean endsTheGame(java.lang.reflect.Method method) {
+        String name = method.getName();
+        if (!name.equals("exit") && !name.equals("halt") && !name.equals("halt0")) return false;
+        return ENDS.contains(method.getDeclaringClass().getName());
+    }
+
+    private static final java.util.Set<String> ENDS = java.util.Set.of("java.lang.System", "java.lang.Runtime", "java.lang.Shutdown");
 
     /** {@code Runtime.halt/exit} from legacy code (Forestry's signature check): ignored like {@link #exit}. */
     public static void halt(Runtime runtime, int code) {

@@ -1,6 +1,8 @@
 package org.kylebeep.legacyconnector.loader.transform;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.tree.AbstractInsnNode;
@@ -660,6 +662,7 @@ public final class JavaCompatRedirects {
         int count = guardDeserialization(node);
         for (MethodNode method : node.methods) {
             InsnList insns = method.instructions;
+            count += dialogOwners(insns);
             for (AbstractInsnNode insn = insns.getFirst(); insn != null; insn = insn.getNext()) {
                 if (insn instanceof InvokeDynamicInsnNode indy) {
                     count += redirectHandles(indy);
@@ -782,6 +785,14 @@ public final class JavaCompatRedirects {
                             && CONSTRUCTOR_REDIRECTS.containsKey(call.owner + call.desc)) {
                         // new ZipFile(file) / new JarFile(file) -> ModJarFiles (a subclass's super(..) call has no NEW and stays)
                         AbstractInsnNode replaced = rewriteConstructor(insns, call, CONSTRUCTOR_REDIRECTS.get(call.owner + call.desc), COMPAT + "ModJarFiles");
+                        if (replaced != null) {
+                            insn = replaced;
+                            count++;
+                        }
+                    } else if (call.getOpcode() == Opcodes.INVOKESPECIAL && call.name.equals("<init>")
+                            && call.owner.equals("java/io/File") && !call.desc.equals("(Ljava/net/URI;)V") && straight(call)) {
+                        // a settings file the mod refused is its own copy (OwnConfigFiles); a subclass's super(..) call has no NEW and stays
+                        AbstractInsnNode replaced = rewriteConstructor(insns, call, "file", COMPAT + "FileCompat");
                         if (replaced != null) {
                             insn = replaced;
                             count++;
@@ -1072,6 +1083,52 @@ public final class JavaCompatRedirects {
             if (f.local != null && f.type == Opcodes.F_FULL) f.local.removeIf(labels::contains);
             if (f.type == Opcodes.F_SAME1 && f.stack != null && f.stack.isEmpty()) f.type = Opcodes.F_SAME;
         }
+    }
+
+    private static final String FRAME = "javax/swing/JFrame";
+    /** What a method does to the window it makes only to put a message in front of: nothing of it is left without a window. */
+    private static final java.util.Set<String> OWNER_CALLS = java.util.Set.of("setVisible(Z)V", "setUndecorated(Z)V", "setLocationRelativeTo(Ljava/awt/Component;)V",
+            "setAlwaysOnTop(Z)V", "setFocusable(Z)V", "setResizable(Z)V", "setSize(II)V", "setLocation(II)V", "setTitle(Ljava/lang/String;)V", "toFront()V", "toBack()V",
+            "requestFocus()V", "dispose()V");
+
+    /**
+     * A window made only as the owner of a message box: the game runs headless, where the window's constructor throws before the message is asked for, and the
+     * mod's text was lost (IndustrialCraft 2's error window). The message box goes to {@code DialogCompat}, which takes no owner for one.
+     */
+    private static int dialogOwners(InsnList insns) {
+        boolean message = false;
+        List<MethodInsnNode> frame = new ArrayList<>();
+        for (AbstractInsnNode p = insns.getFirst(); p != null; p = p.getNext()) {
+            if (!(p instanceof MethodInsnNode call)) continue;
+            if (call.owner.equals("javax/swing/JOptionPane") && call.name.startsWith("show") && redirect(call.owner, call.name, call.desc) != null) message = true;
+            if (!call.owner.equals(FRAME)) continue;
+            boolean made = call.name.equals("<init>") && (call.desc.equals("()V") || call.desc.equals("(Ljava/lang/String;)V")) && straight(call);
+            if (!made && !OWNER_CALLS.contains(call.name + call.desc)) return 0;
+            frame.add(call);
+        }
+        if (!message) return 0;
+        int count = 0;
+        for (MethodInsnNode call : frame) {
+            if (call.name.equals("<init>")) {
+                if (rewriteConstructor(insns, call, "owner", COMPAT + "DialogCompat") == null) return count;
+            } else {
+                insns.set(call, new MethodInsnNode(Opcodes.INVOKESTATIC, COMPAT + "DialogCompat", call.name, "(L" + FRAME + ";" + call.desc.substring(1), false));
+            }
+            count++;
+        }
+        return count;
+    }
+
+    /** Whether the arguments of a constructor call are made without a branch between its NEW and the call. */
+    private static boolean straight(MethodInsnNode init) {
+        int depth = 0;
+        for (AbstractInsnNode p = init.getPrevious(); p != null; p = p.getPrevious()) {
+            if (p instanceof org.objectweb.asm.tree.JumpInsnNode || p instanceof org.objectweb.asm.tree.FrameNode || p.getOpcode() == Opcodes.TABLESWITCH
+                    || p.getOpcode() == Opcodes.LOOKUPSWITCH) return false;
+            if (p instanceof MethodInsnNode m && m.getOpcode() == Opcodes.INVOKESPECIAL && m.name.equals("<init>")) depth++;
+            if (p instanceof TypeInsnNode t && t.getOpcode() == Opcodes.NEW && depth-- == 0) return true;
+        }
+        return false;
     }
 
     /**

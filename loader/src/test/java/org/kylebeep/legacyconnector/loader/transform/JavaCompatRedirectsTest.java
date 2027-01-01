@@ -66,6 +66,91 @@ class JavaCompatRedirectsTest implements Opcodes {
         assertEquals(3, JavaCompatRedirects.apply(n));
     }
 
+    /** A settings file a mod refused is its own copy: the files it names go through the layer. */
+    @Test
+    void theFilesAModNamesGoThroughTheLayer() {
+        ClassNode n = node("t/Files");
+        MethodNode m = method(n, "f", "(Ljava/io/File;)Ljava/io/File;");
+        m.visitTypeInsn(NEW, "java/io/File");
+        m.visitInsn(DUP);
+        m.visitTypeInsn(NEW, "java/io/File");
+        m.visitInsn(DUP);
+        m.visitVarInsn(ALOAD, 0);
+        m.visitLdcInsn("config");
+        m.visitMethodInsn(INVOKESPECIAL, "java/io/File", "<init>", "(Ljava/io/File;Ljava/lang/String;)V", false);
+        m.visitLdcInsn("IC2.ini");
+        m.visitMethodInsn(INVOKESPECIAL, "java/io/File", "<init>", "(Ljava/io/File;Ljava/lang/String;)V", false);
+        m.visitInsn(ARETURN);
+        assertEquals(2, JavaCompatRedirects.apply(n));
+        String file = op(INVOKESTATIC, COMPAT + "FileCompat.file(Ljava/io/File;Ljava/lang/String;)Ljava/io/File;");
+        assertEquals(List.of("25", "18", file, "18", file, "176"), insns(m));
+    }
+
+    /** A file made from arguments with a branch in them, and one from an address, stay as they are. */
+    @Test
+    void aFileMadeAcrossABranchStays() {
+        ClassNode n = node("t/Branch");
+        MethodNode m = method(n, "f", "(Z)V");
+        org.objectweb.asm.Label other = new org.objectweb.asm.Label(), end = new org.objectweb.asm.Label();
+        m.visitTypeInsn(NEW, "java/io/File");
+        m.visitInsn(DUP);
+        m.visitVarInsn(ILOAD, 0);
+        m.visitJumpInsn(IFEQ, other);
+        m.visitLdcInsn("a");
+        m.visitJumpInsn(GOTO, end);
+        m.visitLabel(other);
+        m.visitLdcInsn("b");
+        m.visitLabel(end);
+        m.visitMethodInsn(INVOKESPECIAL, "java/io/File", "<init>", "(Ljava/lang/String;)V", false);
+        m.visitTypeInsn(NEW, "java/io/File");
+        m.visitInsn(DUP);
+        m.visitInsn(ACONST_NULL);
+        m.visitMethodInsn(INVOKESPECIAL, "java/io/File", "<init>", "(Ljava/net/URI;)V", false);
+        assertEquals(0, JavaCompatRedirects.apply(n));
+    }
+
+    private static MethodNode errorWindow(ClassNode n, boolean contents) {
+        MethodNode m = method(n, "error", "(Ljava/lang/String;)V");
+        m.visitTypeInsn(NEW, "javax/swing/JFrame");
+        m.visitInsn(DUP);
+        m.visitLdcInsn("Error");
+        m.visitMethodInsn(INVOKESPECIAL, "javax/swing/JFrame", "<init>", "(Ljava/lang/String;)V", false);
+        m.visitVarInsn(ASTORE, 1);
+        m.visitVarInsn(ALOAD, 1);
+        m.visitInsn(ICONST_1);
+        m.visitMethodInsn(INVOKEVIRTUAL, "javax/swing/JFrame", "setVisible", "(Z)V", false);
+        if (contents) {
+            m.visitVarInsn(ALOAD, 1);
+            m.visitMethodInsn(INVOKEVIRTUAL, "javax/swing/JFrame", "pack", "()V", false);
+        }
+        m.visitVarInsn(ALOAD, 1);
+        m.visitVarInsn(ALOAD, 0);
+        m.visitLdcInsn("Error");
+        m.visitInsn(ICONST_0);
+        m.visitMethodInsn(INVOKESTATIC, "javax/swing/JOptionPane", "showMessageDialog", "(Ljava/awt/Component;Ljava/lang/Object;Ljava/lang/String;I)V", false);
+        return m;
+    }
+
+    /** The window a mod opens only to put its error message in front of it cannot open here: the message is asked for without one. */
+    @Test
+    void aWindowMadeOnlyForAMessageIsNotOpened() {
+        ClassNode n = node("t/Window");
+        MethodNode m = errorWindow(n, false);
+        assertEquals(3, JavaCompatRedirects.apply(n));
+        assertEquals(List.of("18", op(INVOKESTATIC, COMPAT + "DialogCompat.owner(Ljava/lang/String;)Ljavax/swing/JFrame;"), "58", "25", "4",
+                op(INVOKESTATIC, COMPAT + "DialogCompat.setVisible(Ljavax/swing/JFrame;Z)V"), "25", "25", "18", "3",
+                op(INVOKESTATIC, COMPAT + "DialogCompat.showMessageDialog(Ljava/awt/Component;Ljava/lang/Object;Ljava/lang/String;I)V")), insns(m));
+    }
+
+    /** A window with contents of its own is the mod's tool, not the frame of a message. */
+    @Test
+    void aWindowWithContentsStaysAsItIs() {
+        ClassNode n = node("t/Tool");
+        MethodNode m = errorWindow(n, true);
+        assertEquals(1, JavaCompatRedirects.apply(n));
+        assertTrue(insns(m).contains(op(INVOKEVIRTUAL, "javax/swing/JFrame.pack()V")));
+    }
+
     @Test
     void theChoiceOfDrawBuffersGoesThroughTheLayer() {
         ClassNode n = node("t/Buffers");

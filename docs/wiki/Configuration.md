@@ -217,3 +217,15 @@ old recorded default takes the new one, and the log says so ("was never changed 
 never touched, and only the first read of a key per run counts, so a mod that reads one key with two defaults does not flip it back and
 forth. Numbers and text never follow: a changed numeric default could renumber ids. Files written before the record existed start
 recording from their current values.
+
+### A settings file a mod refuses
+
+Mods of every Minecraft version share the `config` folder, so two builds of one mod can use the same file: IndustrialCraft 2 for 1.12.2 writes
+`IC2:scaffold` into `config/IC2.ini`, which its build for 1.7.10 does not know. Some mods then show an error window and end the game while it
+loads. No such window can open here, and the mod is not allowed to end the game. Its message goes to `logs/latest.log` and, in the world, to the
+chat of the player who can change the mods (`core/ExitRequests`).
+
+If the message quotes a line of a settings file the mod asked for, the mod gets its own copy of that file without the line, in
+`config/<version>/<mod id>/`, and uses it from the next start on. All other settings are kept, and the shared file is left alone
+(`core/OwnConfigFiles`). `.legacyconnector-own-files` in that folder lists the copies; delete the folder to let the mod use the shared
+files again. The mod may work only partly in the start in which it refused the file.

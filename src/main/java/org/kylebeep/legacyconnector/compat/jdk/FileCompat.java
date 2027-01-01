@@ -16,6 +16,22 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class FileCompat {
     private FileCompat() {}
 
+    /** {@code new File(...)} of a legacy mod: a settings file the mod refused is its own copy ({@code OwnConfigFiles}). */
+    public static File file(String path) {
+        File file = new File(path);
+        return org.kylebeep.legacyconnector.core.OwnConfigFiles.watching() ? org.kylebeep.legacyconnector.core.OwnConfigFiles.of(file, Reflection.getCallerClass(2)) : file;
+    }
+
+    public static File file(String parent, String child) {
+        File file = new File(parent, child);
+        return org.kylebeep.legacyconnector.core.OwnConfigFiles.watching() ? org.kylebeep.legacyconnector.core.OwnConfigFiles.of(file, Reflection.getCallerClass(2)) : file;
+    }
+
+    public static File file(File parent, String child) {
+        File file = new File(parent, child);
+        return org.kylebeep.legacyconnector.core.OwnConfigFiles.watching() ? org.kylebeep.legacyconnector.core.OwnConfigFiles.of(file, Reflection.getCallerClass(2)) : file;
+    }
+
     private static final long TTL_NANOS = 10_000_000_000L;
     private static final int MAX = 4096;
 

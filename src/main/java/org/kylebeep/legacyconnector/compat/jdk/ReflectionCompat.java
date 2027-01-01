@@ -99,6 +99,10 @@ public final class ReflectionCompat {
         // the stand-in for LaunchWrapper's runTransformers handed out by getDeclaredMethod: nothing is left to transform
         if (method.equals(RUN_TRANSFORMERS) && !(method.getDeclaringClass().isInstance(target))) return args[2];
         if (method.equals(NOTHING)) return null;
+        if (JdkCompat.endsTheGame(method)) {
+            JdkCompat.exit(args != null && args.length == 1 && args[0] instanceof Integer code ? code : 0);
+            return null;
+        }
         if (GameClassPath.added(method, target, args)) return null;
         if (isFacadeInstanceCall(method, args)) {
             Object[] withReceiver = new Object[method.getParameterCount()];
