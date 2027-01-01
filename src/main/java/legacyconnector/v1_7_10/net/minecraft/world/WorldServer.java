@@ -33,8 +33,14 @@ public class WorldServer extends World {
         return real == null ? null : real.mcc$level();
     }
 
+    private legacyconnector.v1_7_10.net.minecraft.server.management.PlayerManager mcc$playerManager;
+
+    /** The level's one manager: it is kept by the level's own view, whichever view is asked. */
     public legacyconnector.v1_7_10.net.minecraft.server.management.PlayerManager getPlayerManager() {
-        return mcc$fullLevel() instanceof ServerLevel s ? new legacyconnector.v1_7_10.net.minecraft.server.management.PlayerManager(s) : null;
+        if (!(mcc$fullLevel() instanceof ServerLevel s)) return null;
+        WorldServer keeper = mcc$wrap(s) instanceof WorldServer w ? w : this;
+        if (keeper.mcc$playerManager == null) keeper.mcc$playerManager = new legacyconnector.v1_7_10.net.minecraft.server.management.PlayerManager(s);
+        return keeper.mcc$playerManager;
     }
 
     /** Writes the loaded chunks to disk (1.7.10 {@code saveChunkData()}, called by mods that edit region data). */

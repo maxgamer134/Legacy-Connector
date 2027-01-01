@@ -544,6 +544,8 @@ public final class LegacyConnector {
             if (!org.kylebeep.legacyconnector.core.LegacyMods.isEmpty()) org.kylebeep.legacyconnector.core.SavedDataFiles.adoptShared(e.getServer().getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT));
         });
         game.addListener((net.neoforged.neoforge.event.server.ServerStoppedEvent e) -> org.kylebeep.legacyconnector.core.UnitWorlds.onServerStopped());
+        // players an old mod took off a chunk's watchers watch it again when they come back (core/TakenOffWatchers)
+        game.addListener((net.neoforged.neoforge.event.tick.ServerTickEvent.Post e) -> org.kylebeep.legacyconnector.core.TakenOffWatchers.lookAround());
         // renamed legacy biomes (core/NameMappings): their old ids resolve in the server's biome registry before any level reads a chunk
         game.addListener((net.neoforged.neoforge.event.server.ServerAboutToStartEvent e) -> org.kylebeep.legacyconnector.core.NameMappings.addAliases(
                 org.kylebeep.legacyconnector.core.NameMappings.Kind.BIOME, e.getServer().registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.BIOME)));

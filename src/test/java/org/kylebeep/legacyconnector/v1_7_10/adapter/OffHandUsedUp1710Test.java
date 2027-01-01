@@ -233,4 +233,83 @@ class OffHandUsedUp1710Test {
             bus.unregister(handler);
         }
     }
+
+    /** Empties the hand of the item every event is about, as handlers did that replace the game's own use of it. */
+    public static final class EmptiesTheHand {
+        final java.util.List<String> met = new java.util.ArrayList<>();
+
+        private void empty(String event, EntityPlayer by) {
+            met.add(event);
+            assertTrue(by.getHeldItem().mcc$modern().is(Items.BOW), event);
+            by.inventory.setInventorySlotContents(legacyconnector.v1_7_10.net.minecraft.entity.player.InventoryPlayer.mcc$get$currentItem(by.inventory), null);
+        }
+
+        @legacyconnector.v1_7_10.cpw.mods.fml.common.eventhandler.SubscribeEvent
+        public void hoe(legacyconnector.v1_7_10.net.minecraftforge.event.entity.player.UseHoeEvent event) {
+            empty("hoe", event.entityPlayer);
+        }
+
+        @legacyconnector.v1_7_10.cpw.mods.fml.common.eventhandler.SubscribeEvent
+        public void bonemeal(legacyconnector.v1_7_10.net.minecraftforge.event.entity.player.BonemealEvent event) {
+            empty("bonemeal", event.entityPlayer);
+        }
+
+        @legacyconnector.v1_7_10.cpw.mods.fml.common.eventhandler.SubscribeEvent
+        public void start(legacyconnector.v1_7_10.net.minecraftforge.event.entity.player.PlayerUseItemEvent.Start event) {
+            empty("start", event.entityPlayer);
+        }
+
+        @legacyconnector.v1_7_10.cpw.mods.fml.common.eventhandler.SubscribeEvent
+        public void tick(legacyconnector.v1_7_10.net.minecraftforge.event.entity.player.PlayerUseItemEvent.Tick event) {
+            empty("tick", event.entityPlayer);
+        }
+
+        @legacyconnector.v1_7_10.cpw.mods.fml.common.eventhandler.SubscribeEvent
+        public void stop(legacyconnector.v1_7_10.net.minecraftforge.event.entity.player.PlayerUseItemEvent.Stop event) {
+            empty("stop", event.entityPlayer);
+        }
+
+        @legacyconnector.v1_7_10.cpw.mods.fml.common.eventhandler.SubscribeEvent
+        public void finish(legacyconnector.v1_7_10.net.minecraftforge.event.entity.player.PlayerUseItemEvent.Finish event) {
+            empty("finish", event.entityPlayer);
+        }
+    }
+
+    /** What a handler writes to the held item in an event about the off hand's item does not go over the main hand's. */
+    @Test
+    void handlersOfOtherEventsMeetTheItemInUse() throws Exception {
+        var handler = new EmptiesTheHand();
+        var bus = legacyconnector.v1_7_10.net.minecraftforge.common.MinecraftForge.EVENT_BUS;
+        bus.register(handler);
+        try {
+            for (InteractionHand hand : InteractionHand.values()) {
+                java.util.Map<String, Runnable> events = new java.util.LinkedHashMap<>();
+                var at = net.minecraft.core.BlockPos.ZERO;
+                var dirt = net.minecraft.world.level.block.Blocks.DIRT.defaultBlockState();
+                events.put("hoe", () -> org.kylebeep.legacyconnector.v1_7_10.bridge.EventBridge1710.mcc$useHoe(
+                        new net.neoforged.neoforge.event.level.BlockEvent.BlockToolModificationEvent(dirt, new net.minecraft.world.item.context.UseOnContext(player.level(), player, hand, used,
+                                new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.ZERO, net.minecraft.core.Direction.UP, at, false)),
+                                net.neoforged.neoforge.common.ItemAbilities.HOE_TILL, false)));
+                events.put("bonemeal", () -> org.kylebeep.legacyconnector.v1_7_10.bridge.EventBridge1710.mcc$bonemeal(
+                        new net.neoforged.neoforge.event.entity.player.BonemealEvent(player, player.level(), at, dirt, used)));
+                events.put("start", () -> org.kylebeep.legacyconnector.v1_7_10.bridge.EventBridge1710.mcc$useStart(
+                        new net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent.Start(player, used, hand, 20)));
+                events.put("tick", () -> org.kylebeep.legacyconnector.v1_7_10.bridge.EventBridge1710.mcc$useTick(
+                        new net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent.Tick(player, used, 20)));
+                events.put("stop", () -> org.kylebeep.legacyconnector.v1_7_10.bridge.EventBridge1710.mcc$useStop(
+                        new net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent.Stop(player, used, 20)));
+                events.put("finish", () -> org.kylebeep.legacyconnector.v1_7_10.bridge.EventBridge1710.mcc$useFinish(
+                        new net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent.Finish(player, used, 20, used)));
+                for (var event : events.entrySet()) {
+                    holding(hand);
+                    handler.met.clear();
+                    event.getValue().run();
+                    assertEquals(java.util.List.of(event.getKey()), handler.met);
+                    onlyEmptied(hand);
+                }
+            }
+        } finally {
+            bus.unregister(handler);
+        }
+    }
 }

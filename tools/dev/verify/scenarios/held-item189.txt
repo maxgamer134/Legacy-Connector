@@ -1,0 +1,55 @@
+# The held item of a 1.8.9 mod is the one in use, also from the off hand. CraftTweaker 1.8.9 tells its scripts of every right click, and its player answers
+# with the item in the selected slot. Three diamonds in the main hand, bone meal in the off hand; a right click on stone tells of both hands.
+# A subscriber takes one from the selected slot, as mods did that replace the game's own use: the bone meal goes down, the diamonds stay.
+# judge: held-off-hand: three diamonds in the main hand, four bone meal in the off hand.
+mods: 1.8.9 CraftTweaker-1.8.9-3.1.0-legacy
+world: minecraft:flat
+failures: all
+cmd /gamemode survival @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set noon
+cmd /fill -2 120 -6 10 120 8 minecraft:stone
+cmd /tp @s 1.5 121 3.5 180 50
+wait 40
+slot 0
+js lcS=function(f){var o='not run';server.executeBlocking(function(){try{o=String(f(server.overworld(),server.getPlayerList().getPlayers().get(0)));}catch(e){o='error '+e;}});log.info('HELD '+o);return o;};lcN=function(s){return s.isEmpty()?'-':String(Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.getKey(s.getItem()))+' x'+s.getCount();};lcSee=function(k){return lcS(function(l,p){return k+' main '+lcN(p.getInventory().getItem(0))+' off '+lcN(p.getInventory().getItem(40));});};lcQ=new (Java.type('java.util.concurrent.ConcurrentLinkedQueue'))();lcTake=false;'ready'
+expect ^listening$ :: (function(){try{var H=Java.type('minetweaker.util.IEventHandler');Java.type('minetweaker.MineTweakerImplementationAPI').events.onPlayerInteract(new H({handle:function(e){try{if(String(Java.type('java.lang.Thread').currentThread().getName()).indexOf('Server')!=0)return;var s=e.getPlayer().getCurrentItem();lcQ.add(s==null?'-':s.getDefinition().getId()+' x'+s.getAmount());if(lcTake&&s!=null&&String(s.getDefinition().getId()).indexOf('diamond')<0){lcTake=false;var v=Java.type('legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer').mcc$get$inventory(Java.type('minetweaker.api.minecraft.MineTweakerMC').getPlayer(e.getPlayer()));v.decrStackSize(Java.type('legacyconnector.v1_12_2.net.minecraft.entity.player.InventoryPlayer').mcc$get$currentItem(v),1);}}catch(x){lcQ.add('error '+x);}}}));return 'listening';}catch(e){return 'error '+e;}})()
+js lcS(function(l,p){var M=Java.type('net.minecraft.world.item.ItemStack'),T=Java.type('net.minecraft.world.item.Items'),v=p.getInventory();v.clearContent();v.selected=0;v.setItem(0,new M(T.DIAMOND,3));v.setItem(40,new M(T.BONE_MEAL,5));return 'given';})
+wait 10
+holduse 2
+wait 15
+expect ^TOLD .*minecraft:diamond x3, .*minecraft:(dye|bone_meal) x5(,| |$) :: 'TOLD '+Java.from(lcQ.toArray()).join(', ')
+expect ^ASKED main minecraft:diamond x3 off minecraft:bone_meal x5$ :: lcSee('ASKED')
+js lcTake=true;lcQ.clear();'taking'
+holduse 2
+wait 15
+expect ^NOERROR$ :: Java.from(lcQ.toArray()).join(', ').indexOf('error')<0?'NOERROR':Java.from(lcQ.toArray()).join(', ')
+expect ^TAKEN main minecraft:diamond x3 off minecraft:bone_meal x4$ :: lcSee('TAKEN')
+shot held-off-hand
+# Chunks: a mod takes the player off a chunk's watchers and looks the chunk up anew each time. It comes to an end, and who walks away and back watches it again
+js lcWatch=function(k){return lcS(function(l,p){var m=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122').wrap(l).getPlayerChunkMap(),me=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122').wrap(p),n=0,w;if(k=='TAKEOFF'){while(n<9&&(w=m.getEntry(2,2))!=null){n++;w.removePlayer(w.getWatchingPlayers().get(0));}k+=' steps '+n;}return k+' watching '+m.isPlayerWatchingChunk(me,2,2);});};'ready'
+expect ^TAKEOFF steps 1 watching false$ :: lcWatch('TAKEOFF')
+cmd /gamemode spectator @s
+cmd /tp @s 1500 130 1500
+wait 60
+cmd /tp @s 1.5 121 3.5 180 50
+cmd /gamemode survival @s
+wait 60
+expect ^CAMEBACK watching true$ :: lcWatch('CAMEBACK')
+# Forge's item handlers up to 1.10.2 met a used-up stack in its slot: something else does not go in there, more of the same goes onto it
+expect ^HANDLER left 3 then 0 has - and minecraft:diamond x3$ :: lcS(function(l,p){var T=Java.type,M=T('net.minecraft.world.item.ItemStack'),I=T('net.minecraft.world.item.Items'),St=T('org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122'),g=p.getInventory(),e=T('org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122').wrap(p),v=T('legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer').mcc$get$inventory(e);g.clearContent();g.setItem(0,new M(I.STICK,1));var s=v.getStackInSlot(0),h=new (T('legacyconnector.v1_12_2.net.minecraftforge.items.wrapper.InvWrapper'))(v);T('org.kylebeep.legacyconnector.v1_10_2.bridge.Redirects1102').setStackSize(s,0);var a=h.insertItem(0,St.fromModern(new M(I.DIAMOND,3)),false).getCount(),b=h.insertItem(1,St.fromModern(new M(I.DIAMOND,3)),false).getCount();g.setItem(0,M.EMPTY);return 'HANDLER left '+a+' then '+b+' has '+lcN(g.getItem(0))+' and '+lcN(g.getItem(1));})
+js lcS(function(l,p){var M=Java.type('net.minecraft.world.item.ItemStack'),T=Java.type('net.minecraft.world.item.Items'),v=p.getInventory();v.clearContent();v.setItem(0,new M(T.DIAMOND,3));v.setItem(40,new M(T.BONE_MEAL,4));return 'given again';})
+wait 10
+# saved and opened again: the same, and the handler still meets the item in use
+restart
+wait 40
+js lcS=function(f){var o='not run';server.executeBlocking(function(){try{o=String(f(server.overworld(),server.getPlayerList().getPlayers().get(0)));}catch(e){o='error '+e;}});log.info('HELD '+o);return o;};lcN=function(s){return s.isEmpty()?'-':String(Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.getKey(s.getItem()))+' x'+s.getCount();};lcSee=function(k){return lcS(function(l,p){return k+' main '+lcN(p.getInventory().getItem(0))+' off '+lcN(p.getInventory().getItem(40));});};lcQ=new (Java.type('java.util.concurrent.ConcurrentLinkedQueue'))();lcTake=false;'ready'
+expect ^listening$ :: (function(){try{var H=Java.type('minetweaker.util.IEventHandler');Java.type('minetweaker.MineTweakerImplementationAPI').events.onPlayerInteract(new H({handle:function(e){try{if(String(Java.type('java.lang.Thread').currentThread().getName()).indexOf('Server')!=0)return;var s=e.getPlayer().getCurrentItem();lcQ.add(s==null?'-':s.getDefinition().getId()+' x'+s.getAmount());if(lcTake&&s!=null&&String(s.getDefinition().getId()).indexOf('diamond')<0){lcTake=false;var v=Java.type('legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer').mcc$get$inventory(Java.type('minetweaker.api.minecraft.MineTweakerMC').getPlayer(e.getPlayer()));v.decrStackSize(Java.type('legacyconnector.v1_12_2.net.minecraft.entity.player.InventoryPlayer').mcc$get$currentItem(v),1);}}catch(x){lcQ.add('error '+x);}}}));return 'listening';}catch(e){return 'error '+e;}})()
+expect ^BACK main minecraft:diamond x3 off minecraft:bone_meal x4$ :: lcSee('BACK')
+look 180 50
+wait 5
+holduse 2
+wait 15
+expect ^TOLD .*minecraft:diamond x3, .*minecraft:(dye|bone_meal) x4(,| |$) :: 'TOLD '+Java.from(lcQ.toArray()).join(', ')
+logabsent NoSuchMethodError

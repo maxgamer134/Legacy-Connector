@@ -465,7 +465,7 @@ public final class EventBridge1122 {
             AutoCloseable aim = org.kylebeep.legacyconnector.core.ClickAim.begin(e.getEntity(), e.getHitVec().getLocation());
             boolean canceled;
             try {
-                canceled = post(event);
+                canceled = org.kylebeep.legacyconnector.v1_12_2.entity.ForgeEvents1122.mcc$post(e.getEntity(), e.getHand(), event);
             } finally {
                 org.kylebeep.legacyconnector.core.ClickAim.end(aim);
             }
@@ -482,7 +482,7 @@ public final class EventBridge1122 {
             EntityPlayer player = player(e.getEntity());
             if (player == null) return;
             var event = new legacyconnector.v1_12_2.net.minecraftforge.event.entity.player.PlayerInteractEvent.RightClickItem(player, hand(e.getHand()));
-            if (post(event)) {
+            if (org.kylebeep.legacyconnector.v1_12_2.entity.ForgeEvents1122.mcc$post(e.getEntity(), e.getHand(), event)) {
                 e.setCanceled(true);
                 e.setCancellationResult(result(event.getCancellationResult()));
             } else if (event.mcc$useItem() == legacyconnector.v1_12_2.net.minecraftforge.fml.common.eventhandler.Event.Result.DENY && e.getEntity() instanceof net.minecraft.server.level.ServerPlayer server) {

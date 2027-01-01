@@ -83,6 +83,22 @@ public final class UsedUpHand {
         return slot >= 0 && (slot < inventory.items.size() || slot == Inventory.SLOT_OFFHAND) && keeps(inventory.getItem(slot));
     }
 
+    /**
+     * A mod puts {@code given} into one slot of the player's item handler. Forge up to 1.10.2 met the used-up stack there: another item was refused, more of the
+     * same went onto it. How many did not fit, or -1 when no used-up stack has the slot.
+     */
+    public static int insert(Inventory inventory, int slot, ItemStack given, boolean simulate) {
+        if (!holds(inventory, slot)) return -1;
+        ItemStack stack = inventory.getItem(slot);
+        if (!like(stack, given)) return given.getCount();
+        int room = Math.min(given.getCount(), inventory.getMaxStackSize(given));
+        if (!simulate) {
+            stack.setCount(room);
+            stack.setPopTime(5);
+        }
+        return given.getCount() - room;
+    }
+
     /** Fills the stacks like {@code given} in the order of the old game, where a used-up one is among them; does nothing otherwise. */
     public static boolean refill(Inventory inventory, ItemStack given, boolean handFirst) {
         if (LAST.get().isEmpty() || !given.isStackable()) return false;

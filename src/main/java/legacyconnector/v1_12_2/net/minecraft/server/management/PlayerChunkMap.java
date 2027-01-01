@@ -76,18 +76,27 @@ public class PlayerChunkMap {
         return level != null && org.kylebeep.legacyconnector.core.ReadyChunks.ready(level, x, z);
     }
 
-    /** The chunk's watcher entry, or null when the chunk is not loaded for players. */
+    /** The chunks' entries, one per chunk as in 1.12.2: what a mod did to one holds for who looks it up again. */
+    private final org.kylebeep.legacyconnector.core.ChunkWatcherTable<PlayerChunkMapEntry> mcc$entries = new org.kylebeep.legacyconnector.core.ChunkWatcherTable<>();
+
+    /** The chunk's watcher entry, or null when nobody watches it, also after a mod took the last player off. */
     public PlayerChunkMapEntry getEntry(int x, int z) {
-        return contains(x, z) ? new PlayerChunkMapEntry(this, x, z) : null;
+        return contains(x, z) ? mcc$entry(x, z, false) : null;
     }
 
     public PlayerChunkMapEntry getOrCreateEntry(int chunkX, int chunkZ) {
-        return new PlayerChunkMapEntry(this, chunkX, chunkZ);
+        return level == null ? new PlayerChunkMapEntry(this, chunkX, chunkZ) : mcc$entry(chunkX, chunkZ, true);
+    }
+
+    private PlayerChunkMapEntry mcc$entry(int x, int z, boolean create) {
+        return mcc$entries.get(level, x, z, create, () -> new PlayerChunkMapEntry(this, x, z), e -> e.getWatchingPlayers().isEmpty());
     }
 
     public boolean isPlayerWatchingChunk(EntityPlayerMP player, int chunkX, int chunkZ) {
         var sp = player == null ? null : player.mcc$serverPlayer();
-        return sp != null && mcc$watchers(chunkX, chunkZ).contains(sp);
+        if (sp == null || !mcc$watchers(chunkX, chunkZ).contains(sp)) return false;
+        var entry = mcc$entries.known(chunkX, chunkZ);
+        return entry == null || entry.containsPlayer(player);
     }
 
     /** Sends the block's new state to the players watching its chunk. */
