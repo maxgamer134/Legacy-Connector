@@ -18,8 +18,8 @@ class OwnEggName1710Test {
     void theMobIsInTheName() {
         var egg = new ItemMonsterPlacer();
         egg.setUnlocalizedName("ownegg");
-        // no language is loaded here: the keys stand for the words
-        assertEquals("item.ownegg.name entity.Zombie.name", egg.getItemStackDisplayName(new ItemStack(egg, 1, 54)));
+        // without a language the keys stand for the words; another test in this JVM may have loaded one
+        assertEquals("item.ownegg.name " + legacyconnector.v1_7_10.net.minecraft.util.StatCollector.translateToLocal("entity.Zombie.name"), egg.getItemStackDisplayName(new ItemStack(egg, 1, 54)));
         assertEquals("item.ownegg.name", egg.getItemStackDisplayName(new ItemStack(egg, 1, 31999)), "no mob has this number");
     }
 }
