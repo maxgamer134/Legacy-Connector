@@ -17,6 +17,8 @@ js mc.player.connection.sendCommand('tk killAllItems'); 'sent'
 wait 20
 expect ^chat .*Removed 3 items\. :: (function(){var c=mc.gui.getChat();var f=c.getClass().getDeclaredField('allMessages');f.setAccessible(true);var l=f.get(c);var out=[];for(var i=0;i<l.size()&&i<4;i++)out.push(l.get(i).content().getString());return 'chat '+out.join(' || ');})()
 expect ^50% \| \{0\} stays$ :: (function(){var C=Java.type('net.minecraft.network.chat.Component'),O=Java.type('java.lang.Object[]');var a=new O(1);a[0]='50%';return C.translatableWithFallback('commands.toolkit.killall.items.done','-',a).getString().replace('Removed ','').replace(' items.','')+' | '+C.translatableWithFallback('somemod.text','{0} stays',a).getString();})()
+# the picture: the first run's had the chat's input line but no lines above it
+js mc.executeBlocking(function(){var o=mc.options,t=mc.gui.getChat().getClass().getDeclaredField('trimmedMessages');t.setAccessible(true);lcWas='visible '+o.chatVisibility().get()+' opacity '+o.chatOpacity().get()+' scale '+o.chatScale().get()+' height '+o.chatHeightFocused().get()+' width '+o.chatWidth().get()+' lines '+t.get(mc.gui.getChat()).size();o.chatVisibility().set(Java.type('net.minecraft.world.entity.player.ChatVisiblity').FULL);o.chatOpacity().set(1.0);o.chatScale().set(1.0);o.chatHeightFocused().set(1.0);o.chatWidth().set(1.0);mc.gui.getChat().rescaleChat();}); lcWas
 js mc.setScreen(new (Java.type('net.minecraft.client.gui.screens.ChatScreen'))('')); 'opened'
 wait 10
 shot toolkit1152-chat
