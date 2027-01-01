@@ -59,18 +59,20 @@ public final class CoremodSitesHeads {
     private static final String CACTUS_STAY = "net/minecraft/block/BlockCactus.func_149718_j(Lnet/minecraft/world/World;III)Z#";
     /** BlockCactus.canBlockStay (1.7.10), first thing. Values: the cactus, world, x, y, z. */
     public static final Site CACTUS = CoremodSites.site("cactus may stay", new Class<?>[] {BLOCK, WORLD, int.class, int.class, int.class},
-            CACTUS_STAY + "head", CACTUS_STAY + "after:aload 1", CACTUS_STAY + "after:iload 2").plain();
+            CACTUS_STAY + "head", CACTUS_STAY + "head-result", CACTUS_STAY + "after:aload 1", CACTUS_STAY + "after:iload 2").plain();
     private static final String CACTUS_STAY_1122 = "net/minecraft/block/BlockCactus.func_176586_d(Lnet/minecraft/world/World;Lnet/minecraft/util/math/BlockPos;)Z#";
     /** BlockCactus.canBlockStay (1.12.2), first thing. Values: the cactus, world, position. */
     public static final Site CACTUS_1122 = CoremodSites.site("cactus may stay (1.12.2)",
             new Class<?>[] {legacyconnector.v1_12_2.net.minecraft.block.Block.class, legacyconnector.v1_12_2.net.minecraft.world.World.class,
-                    legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos.class}, CACTUS_STAY_1122 + "head").plain();
+                    legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos.class}, CACTUS_STAY_1122 + "head", CACTUS_STAY_1122 + "head-result").plain();
 
     private static final String IS_FUEL = "net/minecraft/tileentity/TileEntityFurnace.func_145954_b(Lnet/minecraft/item/ItemStack;)Z#";
     /** TileEntityFurnace.isItemFuel (1.7.10), first thing. Value: stack. */
-    public static final Site FUEL = CoremodSites.site("item is fuel", new Class<?>[] {STACK}, IS_FUEL + "head", IS_FUEL + "after:aload 0").plain();
+    public static final Site FUEL = CoremodSites.site("item is fuel", new Class<?>[] {STACK}, IS_FUEL + "head",
+            IS_FUEL + "head-result", IS_FUEL + "after:aload 0").plain();
     /** The same for 1.12.2, whose own {@code isItemFuel} is asked with its own stack: a mod of one version never hears of the other's call. */
-    public static final Site FUEL_1122 = CoremodSites.site("item is fuel (1.12.2)", new Class<?>[] {STACK_1122}, IS_FUEL + "head", IS_FUEL + "after:aload 0").plain();
+    public static final Site FUEL_1122 = CoremodSites.site("item is fuel (1.12.2)", new Class<?>[] {STACK_1122}, IS_FUEL + "head",
+            IS_FUEL + "head-result", IS_FUEL + "after:aload 0").plain();
 
     public static void touch() {
         // loads the places (the start reports)

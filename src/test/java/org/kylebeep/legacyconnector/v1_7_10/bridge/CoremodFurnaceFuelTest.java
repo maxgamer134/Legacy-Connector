@@ -94,6 +94,24 @@ class CoremodFurnaceFuelTest {
         }
     }
 
+    /** As the copy of a mixin's handler answers: null, or the result it set. */
+    public static Object[] setFor1122(legacyconnector.v1_12_2.net.minecraft.item.ItemStack stack) {
+        var item = stack.getItem();
+        return item == legacyconnector.v1_12_2.net.minecraft.init.Items.DIAMOND ? new Object[] {true}
+                : item == legacyconnector.v1_12_2.net.minecraft.init.Items.COAL ? new Object[] {false} : null;
+    }
+
+    @Test
+    void aMixinsHandlerAnswersWithWhatItSet() throws Exception {
+        try (var hooked = BiomeAmounts1710.hook(CoremodSitesHeads.FUEL_1122,
+                CoremodFurnaceFuelTest.class.getMethod("setFor1122", legacyconnector.v1_12_2.net.minecraft.item.ItemStack.class),
+                "(Lnet/minecraft/item/ItemStack;)[Ljava/lang/Object;", "")) {
+            assertEquals(Boolean.TRUE, CoremodSitesHeads.isFuel(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND)));
+            assertEquals(Boolean.FALSE, CoremodSitesHeads.isFuel(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.COAL)));
+            assertNull(CoremodSitesHeads.isFuel(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.STICK)), "the method goes on");
+        }
+    }
+
     @Test
     void of1122() throws Exception {
         var diamond = new legacyconnector.v1_12_2.net.minecraft.item.ItemStack(legacyconnector.v1_12_2.net.minecraft.init.Items.DIAMOND);

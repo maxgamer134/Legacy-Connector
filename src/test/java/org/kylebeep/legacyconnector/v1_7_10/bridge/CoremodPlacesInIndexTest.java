@@ -58,4 +58,31 @@ class CoremodPlacesInIndexTest {
         assertTrue(asked > 500, "asked " + asked);
         assertEquals(List.of(), absent);
     }
+
+    /**
+     * A 1.12.2 mixin on a class the layer has keeps its handlers there unless the index lists their place as 1.12.2's: Rechiseled's message to a player who joins stayed
+     * on the layer's empty PlayerList.initializeConnectionToPlayer, because the place is declared beside 1.7.10's.
+     */
+    @Test
+    void aPlaceWith1122ValuesIsListedAs1122s() throws Exception {
+        Set<String> places;
+        try (var in = CoremodPlacesInIndexTest.class.getClassLoader().getResourceAsStream(ShimIndex.RESOURCE)) {
+            places = ShimIndex.read(in).places1122();
+        }
+        makeThemAll();
+        Set<String> keys = CoremodSites.keysOfPlacesFor1122();
+        for (String own : List.of("net/minecraft/util/FoodStats.func_75122_a(IF)V#tail", "net/minecraft/entity/EntityLivingBase.func_70691_i(F)V#head-variable",
+                "net/minecraft/tileentity/TileEntityFurnace.func_145954_b(Lnet/minecraft/item/ItemStack;)Z#head-result",
+                "net/minecraft/client/particle/ParticleManager.func_78873_a(Lnet/minecraft/client/particle/Particle;)V#head-cancel",
+                "net/minecraft/server/management/PlayerList.initializeConnectionToPlayer(Lnet/minecraft/network/NetworkManager;Lnet/minecraft/entity/player/EntityPlayerMP;"
+                        + "Lnet/minecraft/network/NetHandlerPlayServer;)V#before:new net/minecraft/network/play/server/SPacketHeldItemChange(I)V")) {
+            assertTrue(keys.contains(own), own);
+        }
+        List<String> absent = new ArrayList<>();
+        for (String key : keys) {
+            String site = key.startsWith("=") ? key.substring(1) : key;
+            if (!site.startsWith("swapped:") && !INSTRUCTION.matcher(site).find() && !places.contains(site)) absent.add(site);
+        }
+        assertEquals(List.of(), absent);
+    }
 }

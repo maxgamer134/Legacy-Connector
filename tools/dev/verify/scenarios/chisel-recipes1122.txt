@@ -2,7 +2,7 @@
 # GameData.fireRegistryEvents and sends them to a player who joins, right before the held slot is told: its window offers the variants of stone and a click turns the stones in it into another block. JourneyMap makes its block
 # colours again at the end of Minecraft.loadWorld.
 # judge: window: stone in the large slot and many variants in the list; changed: another variant in the large slot; placed: that block on the grass. The small
-# map at the top right shows green ground and the grey stone floor.
+# map at the top right shows green ground and the grey stone floor. again: after the world was opened again, the window as the first time.
 mods: 1.12.2 rechiseled-1.3.0
 mods: 1.12.2 supermartijn642corelib
 mods: 1.12.2 supermartijn642configlib
@@ -24,6 +24,7 @@ cmd /item replace entity @s hotbar.1 with minecraft:stone 16
 wait 40
 expect ^recipes true true$ :: (function(){var M=Java.type('com.supermartijn642.rechiseled.chiseling.ChiselingRecipeManagerImpl');var n=function(client){try{return ''+(M.get(client).getAllRecipes().size()>20);}catch(e){return 'none';}};return 'recipes '+n(false)+' '+n(true);})()
 expect ^places true true$ :: (function(){var L=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.CoremodSitesLimits1122').REGISTRIES_POSTED,C=Java.type('org.kylebeep.legacyconnector.v1_12_2.client.CoremodClientTicks1122').WORLD_SET;return 'places '+(L.active()&&L.failureCount()==0)+' '+(C.active()&&C.failureCount()==0);})()
+expect ^held true true 0$ :: (function(){var H=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesJoin').HELD_1122;return 'held '+H.listed()+' '+H.active()+' '+H.failureCount();})()
 use
 wait 20
 js (function(){LCIN=function(){var i=mc.player.containerMenu.slots.get(0).getItem();return 'in the window '+i.getCount()+' '+Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.getKey(i.getItem());};LCMOVE=function(what){mc.executeBlocking(function(){var m=mc.player.containerMenu,n=-1;for(var i=0;i<m.slots.size();i++){var t=m.slots.get(i).getItem();if(n<0&&!t.isEmpty()&&(what==null?i==0:Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.getKey(t.getItem()).toString()==what))n=i;}if(n>=0)mc.gameMode.handleInventoryMouseClick(m.containerId,n,0,Java.type('net.minecraft.world.inventory.ClickType').QUICK_MOVE,mc.player);});return 'moved';};LCMOVE('minecraft:stone');return 'ready';})()
@@ -44,5 +45,22 @@ useat 0 -61 3
 wait 20
 expect ^placed true$ :: (function(){var R=Java.type('net.minecraft.core.registries.BuiltInRegistries'),b=server.overworld().getBlockState(new (Java.type('net.minecraft.core.BlockPos'))(0,-60,3)).getBlock();return 'placed '+(R.ITEM.getKey(b.asItem()).toString()==LCID);})()
 shot chisel-recipes1122-placed
+# the world opened again: the client has the recipes again, the block still stands, and the window takes the stones
+reload
+wait 60
+expect ^recipes true true$ :: (function(){var M=Java.type('com.supermartijn642.rechiseled.chiseling.ChiselingRecipeManagerImpl');var n=function(client){try{return ''+(M.get(client).getAllRecipes().size()>20);}catch(e){return 'none';}};return 'recipes '+n(false)+' '+n(true);})()
+expect ^placed true$ :: (function(){var R=Java.type('net.minecraft.core.registries.BuiltInRegistries'),b=server.overworld().getBlockState(new (Java.type('net.minecraft.core.BlockPos'))(0,-60,3)).getBlock();return 'placed '+(R.ITEM.getKey(b.asItem()).toString()==LCID);})()
+cmd /clear @s
+cmd /item replace entity @s hotbar.0 with rechiseled:chisel 1
+cmd /item replace entity @s hotbar.1 with minecraft:stone 16
+cmd /tp @s 0.5 -60 0.5 0 -40
+slot 0
+wait 20
+use
+wait 20
+js LCMOVE('minecraft:stone')
+wait 20
+expect ^in the window 16 minecraft:stone$ :: LCIN()
+shot chisel-recipes1122-again
 logabsent VerifyError
 logabsent NoSuchMethodError
