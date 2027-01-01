@@ -195,7 +195,7 @@ public final class WorldEvents1122 {
             legacyconnector.v1_12_2.net.minecraft.world.World.mcc$inChunkLoad.set(Boolean.TRUE);
             try {
                 var chunk = legacyconnector.v1_12_2.net.minecraft.world.chunk.Chunk.mcc$of(world(l), e.getChunk());
-                ChunkCapabilities1122.attach(chunk);
+                org.kylebeep.legacyconnector.core.NeighbourUpdates.arriving(l, () -> ChunkCapabilities1122.attach(chunk)); // mods' code as well
                 // posted early, before this chunk's decoration (see earlyLoad): not twice
                 if (listens(ChunkEvent.Load.class) && !EARLY.consume(l, e.getChunk().getPos().toLong()))
                     org.kylebeep.legacyconnector.core.NeighbourUpdates.arriving(l, () -> org.kylebeep.legacyconnector.core.event.ReflectiveEventBus.withModLocks(l.isClientSide(), () -> post(new ChunkEvent.Load(chunk))));
