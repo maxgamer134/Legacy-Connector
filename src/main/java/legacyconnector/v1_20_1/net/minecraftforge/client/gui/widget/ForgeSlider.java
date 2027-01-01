@@ -14,6 +14,7 @@ public class ForgeSlider extends AbstractSliderButton {
     protected final double minValue;
     protected final double maxValue;
     protected final double stepSize;
+    protected final int precision;
     protected final boolean drawString;
     private final DecimalFormat format;
 
@@ -26,6 +27,7 @@ public class ForgeSlider extends AbstractSliderButton {
         this.maxValue = maxValue;
         this.stepSize = Math.abs(stepSize);
         this.value = snapToNearest((currentValue - minValue) / (maxValue - minValue));
+        this.precision = precision;
         this.drawString = drawString;
         this.format = new DecimalFormat(pattern(this.stepSize, precision));
         updateMessage();
