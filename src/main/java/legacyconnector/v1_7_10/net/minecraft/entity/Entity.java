@@ -1270,7 +1270,7 @@ public abstract class Entity implements ICommandSender, org.kylebeep.legacyconne
     public static void mcc$set$isDead(Entity e, boolean v) {
         var m = e.mcc$entity;
         if (m != null) {
-            if (v) m.discard();
+            if (v) org.kylebeep.legacyconnector.core.entity.EffectsAfterRemoval.discard(m);
             // an entity the mod kept after its removal and spawns again; a player's return is the game's own matter
             else if (m.isRemoved() && !(m instanceof net.minecraft.world.entity.player.Player)) m.revive();
         } else {
@@ -1925,7 +1925,7 @@ public abstract class Entity implements ICommandSender, org.kylebeep.legacyconne
     public void setDead() {
         if (mcc$entity != null) {
             if (!(mcc$entity instanceof net.minecraft.world.entity.player.Player)) org.kylebeep.legacyconnector.v1_6_4.bridge.OneWorld125.change(this, Entity::setDead);
-            if (!mcc$entity.isRemoved()) mcc$entity.discard();
+            if (!mcc$entity.isRemoved()) org.kylebeep.legacyconnector.core.entity.EffectsAfterRemoval.discard(mcc$entity);
         } else mcc$set$isDead(this, true);
     }
 

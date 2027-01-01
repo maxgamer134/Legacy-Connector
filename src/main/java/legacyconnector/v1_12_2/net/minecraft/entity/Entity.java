@@ -2013,7 +2013,7 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
                 return;
             }
         }
-        m.discard();
+        org.kylebeep.legacyconnector.core.entity.EffectsAfterRemoval.discard(m);
     }
 
     public void setDropItemsWhenDead(boolean drop) {

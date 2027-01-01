@@ -3262,7 +3262,7 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
         var modern = modernOf(entity);
         // a player is never discarded: legacy code removes it from one world to put it into another (Galacticraft planet travel), see mcc$moveToWorld
         if (modern instanceof net.minecraft.server.level.ServerPlayer) return;
-        if (modern != null) modern.discard();
+        if (modern != null) org.kylebeep.legacyconnector.core.entity.EffectsAfterRemoval.discard(modern);
         // 1.12 left it in loadedEntityList until the world's next tick: a loop by index that removes on its way skips nobody
         if (entity != null) legacyconnector.v1_12_2.net.minecraft.entity.Entity.mcc$set$isDead(entity, true);
     }
@@ -3276,7 +3276,7 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
         var modern = modernOf(entity);
         if (modern instanceof net.minecraft.server.level.ServerPlayer) return;
         if (entity != null) entity.setDropItemsWhenDead(false);
-        if (modern != null) modern.discard();
+        if (modern != null) org.kylebeep.legacyconnector.core.entity.EffectsAfterRemoval.discard(modern);
         List<Entity> held = mcc$entityList;
         if (held != null && entity != null) mcc$entityList = org.kylebeep.legacyconnector.core.GameList.without(held, entity);
         if (entity != null) legacyconnector.v1_12_2.net.minecraft.entity.Entity.mcc$set$isDead(entity, true);
