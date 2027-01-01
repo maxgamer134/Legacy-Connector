@@ -1,0 +1,92 @@
+{
+ "main": [
+  "RecipeTableReplacedTest",
+  "OreFormsByReleaseTest",
+  "RecipeFields1710Test",
+  "VanillaRecipeRemovalTest",
+  "FreePotionIds1710Test",
+  "WideIds1710Test",
+  "CustomPotions1710Test",
+  "ItemData1710Test",
+  "OwnTiles1710Test",
+  "PotionEffectNbt1122Test",
+  "HelperStaticInitTest",
+  "NightLight1122Test",
+  "NeighborLight1122Test",
+  "OwnLight1122Test",
+  "OwnWorlds1122Test",
+  "OwnWorldEntities1122Test",
+  "OwnWorldTrace1122Test",
+  "GenerationRegionReads1122Test",
+  "WorldUpkeep1122Test",
+  "OwnLightOpacity1122Test",
+  "OwnLight1710Test",
+  "LivingWithoutHost1710Test",
+  "SpawnedFromNoWorld1710Test",
+  "OwnWorlds1710Test",
+  "OwnWorldLight1710Test",
+  "EntityRules1710Test",
+  "SavedByOldName1710Test",
+  "OwnSave1710Test",
+  "HostedSave1710Test",
+  "HostedGear1710Test",
+  "HealthHooks1710Test",
+  "StartHealth1710Test",
+  "Monsters1710Test",
+  "Animals1710Test",
+  "AttributeSets1710Test",
+  "OwnEffect1710Test",
+  "OwnEffects1710Test",
+  "PotionRemoval1710Test",
+  "EntityAnswers1710Test",
+  "FieldTwins1710Test",
+  "StandInPlayers1710Test",
+  "RiddenHorse1710Test",
+  "GameMobSetUp1710Test"
+ ],
+ "loader": [
+  "BridgeHostsTest"
+ ],
+ "controls": [
+  {
+   "name": "the old ids, lights and list",
+   "patch": "tools/dev/gh-tests/control1.patch",
+   "main": [
+    "FreePotionIds1710Test",
+    "CustomPotions1710Test",
+    "NightLight1122Test",
+    "OwnLight1122Test",
+    "RecipeTableReplacedTest"
+   ],
+   "loader": [
+    "BridgeHostsTest"
+   ]
+  },
+  {
+   "name": "the place and number left behind",
+   "patch": "tools/dev/gh-tests/control2.patch",
+   "main": [
+    "SpawnedFromNoWorld1710Test",
+    "OwnWorlds1710Test",
+    "LivingWithoutHost1710Test"
+   ],
+   "loader": []
+  },
+  {
+   "name": "the 1.7.10 world and chunk code before the light",
+   "patch": "tools/dev/gh-tests/control3.patch",
+   "main": [
+    "OwnLight1710Test"
+   ],
+   "loader": []
+  },
+  {
+   "name": "removed mobs lose their effects again",
+   "patch": "tools/dev/gh-tests/control4.patch",
+   "main": [
+    "LivingWithoutHost1710Test"
+   ],
+   "loader": []
+  }
+ ]
+}

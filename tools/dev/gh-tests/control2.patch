@@ -1,0 +1,31 @@
+diff --git a/src/main/java/legacyconnector/v1_7_10/net/minecraft/entity/Entity.java b/src/main/java/legacyconnector/v1_7_10/net/minecraft/entity/Entity.java
+index 914b9b3c3f..588f3fae34 100644
+--- a/src/main/java/legacyconnector/v1_7_10/net/minecraft/entity/Entity.java
++++ b/src/main/java/legacyconnector/v1_7_10/net/minecraft/entity/Entity.java
+@@ -287,10 +287,8 @@ public abstract class Entity implements ICommandSender, org.kylebeep.legacyconne
+         byte flags = dataWatcher == null ? 0 : dataWatcher.getWatchableObjectByte(0);
+         this.mcc$entity = host;
+         if (mcc$preventSpawning) host.blocksBuilding = true;
+-        if (mcc$uuid != null) host.setUUID(mcc$uuid);
+         if (mcc$local_width > 0.0F && mcc$host() != null) mcc$host().mcc$setSize(mcc$local_width, mcc$local_height);
+         mcc$bbLive = null; // it was the box of the fields; the next one asked for is the host's
+-        host.moveTo(mcc$local_posX, mcc$local_posY - mcc$placeShift(), mcc$local_posZ, mcc$local_rotationYaw, mcc$local_rotationPitch);
+         host.setYHeadRot(mcc$local_rotationYaw);
+         if (Double.isFinite(mcc$local_motionX + mcc$local_motionY + mcc$local_motionZ)) host.setDeltaMovement(mcc$local_motionX, mcc$local_motionY, mcc$local_motionZ);
+         host.tickCount = mcc$local_ticksExisted;
+@@ -3020,7 +3018,6 @@ public abstract class Entity implements ICommandSender, org.kylebeep.legacyconne
+         org.kylebeep.legacyconnector.core.entity.SavedKind.forget(tag.mcc$modern());
+         if (mcc$entity == null || mcc$hosted()) { // a host's save already includes the legacy data
+             if (mcc$entity == null) {
+-                mcc$writeBase(tag);
+                 mcc$saveExtended(tag);
+                 mcc$callWrite(tag);
+                 return;
+@@ -3054,7 +3051,6 @@ public abstract class Entity implements ICommandSender, org.kylebeep.legacyconne
+     public void readFromNBT(NBTTagCompound saved) {
+         NBTTagCompound tag = mcc$present(saved);
+         if (mcc$entity == null) {
+-            mcc$readBase(tag);
+             mcc$loadExtended(tag);
+             mcc$callRead(tag);
+             if (shouldSetPosAfterLoading()) setPosition(mcc$local_posX, mcc$local_posY, mcc$local_posZ);

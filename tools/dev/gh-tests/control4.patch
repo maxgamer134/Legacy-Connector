@@ -1,0 +1,12 @@
+diff --git a/src/main/java/org/kylebeep/legacyconnector/core/entity/EffectsAfterRemoval.java b/src/main/java/org/kylebeep/legacyconnector/core/entity/EffectsAfterRemoval.java
+index 8cd1468000..0fa6213f3b 100644
+--- a/src/main/java/org/kylebeep/legacyconnector/core/entity/EffectsAfterRemoval.java
++++ b/src/main/java/org/kylebeep/legacyconnector/core/entity/EffectsAfterRemoval.java
+@@ -18,6 +18,6 @@ public final class EffectsAfterRemoval {
+         }
+         var held = new LinkedHashMap<>(living.getActiveEffectsMap());
+         entity.discard();
+-        held.forEach(living.getActiveEffectsMap()::putIfAbsent);
++        held.clear();
+     }
+ }
