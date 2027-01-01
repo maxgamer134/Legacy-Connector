@@ -1,0 +1,5 @@
+{"suite": "bloom1710-read-while-drawn",
+ "jars": [
+  {"line": ["1.7.10", "gtnhlib-0.12.27"], "file": "gtnhlib-0.12.27.jar", "project": "vTvnv7qp", "version": "chHABBfJ", "size": 1582935, "sha1": "5b508755482eca7cf698ef54dd796d2744716cd2", "sha512": "d974e05fb8b864d46f832484d76810eb1f8c7b2ea009f2a30d51ae3d0cce588598a9c62e86bc35ec64cbb5994e57f0bd40fcf270521fff3c0f39257965439e51", "url": "https://cdn.modrinth.com/data/vTvnv7qp/versions/chHABBfJ/gtnhlib-0.12.27.jar"}
+ ],
+ "missing": []}

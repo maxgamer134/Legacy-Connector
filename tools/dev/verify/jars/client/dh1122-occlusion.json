@@ -1,0 +1,5 @@
+{"suite": "dh1122-occlusion",
+ "jars": [
+  {"line": ["1.12.2", "DistantHorizons-3.4.1-1.12.2"], "file": "DistantHorizons-3.4.1-1.12.2-forge.jar", "project": "uCdwusMi", "version": "jRFf4Ok5", "size": 47846633, "sha1": "6cff0c177aa2db35ed608ce18d7082d41040bc96", "sha512": "820312f807b06f23b6c3f52d30e88a03ed302be741738716bc0de453f802117deaba2b352e7451bb54e01f7d4cec79cc2d4baee46c388b2a9b337cbbf9a083ce", "url": "https://cdn.modrinth.com/data/uCdwusMi/versions/jRFf4Ok5/DistantHorizons-3.4.1-1.12.2-forge.jar"}
+ ],
+ "missing": []}

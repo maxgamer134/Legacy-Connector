@@ -1,0 +1,29 @@
+# NTM Extended 3.0.3 (1.12.2): the heat haze behind its jetpack. The particle's program bends the frame it is drawn on, so it reads the texture it draws into.
+# The particles come as the mod's clientTick makes them for one flying player: two at a time, on half of the ticks, five ticks long. The mod's setting for
+# these shaders is off by default; it is read when the class with the programs is made, so the program is made here with the mod's own functions.
+# judge: haze-before has straight coloured stripes on the wall, haze has them bent in the middle, without black or torn places
+mods: 1.12.2 _NTM-Extended-1.12.2
+failures: all
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set 6000
+cmd /weather clear
+cmd /fill -12 148 -6 12 148 14 minecraft:stone
+cmd /fill -12 149 14 12 164 14 minecraft:white_concrete
+cmd /fill -12 149 14 -10 164 14 minecraft:red_concrete
+cmd /fill -6 149 14 -4 164 14 minecraft:blue_concrete
+cmd /fill 0 149 14 2 164 14 minecraft:black_concrete
+cmd /fill 6 149 14 8 164 14 minecraft:green_concrete
+cmd /tp @s 0.5 149 0.5 0 0
+wait 60
+shot haze-before
+js var RD=Java.type('org.kylebeep.legacyconnector.core.glsl.ReadWhileDrawn'),NF=Java.type('net.neoforged.neoforge.common.NeoForge'),EP=Java.type('net.neoforged.bus.api.EventPriority');RC={frames:0,sum:0,most:0,last:RD.made(),err:''};NF.EVENT_BUS.addListener(EP.LOWEST,false,Java.type('net.neoforged.neoforge.client.event.RenderGuiEvent$Post').class,function(e){var n=RD.made(),d=n-RC.last;RC.last=n;RC.frames++;RC.sum+=d;if(d>RC.most)RC.most=d;});RC.start=function(){RC.frames=0;RC.sum=0;RC.most=0;RC.last=RD.made();return 'from here';};RC.says=function(){return 'COPIES a frame '+(RC.sum/Math.max(1,RC.frames)).toFixed(2)+', most '+RC.most+', frames '+RC.frames+RC.err;};try{var H='com.hbm.',RM=Java.type(H+'main.ResourceManager'),SM=Java.type(H+'handler.HbmShaderManager2'),SH=Java.type(H+'handler.HbmShaderManager2$Shader'),RL=Java.type('legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation');Java.type(H+'config.GeneralConfig').useShaders2=true;var un=RM.class.getDeclaredMethod('lambda$static$3',SH.class);un.setAccessible(true);RM.heat_distortion=SM.loadShader(new RL('hbm','shaders/heat_distortion')).withUniforms(Java.to([function(s){un.invoke(null,s);}],H+'handler.HbmShaderManager2$Shader$Uniform[]'));}catch(e){RC.err+=' program '+e;}var PH=Java.type('com.hbm.particle.ParticleHeatDistortion'),LM=Java.type('legacyconnector.v1_12_2.net.minecraft.client.Minecraft'),JR=new (Java.type('java.util.Random'))(7);RC.on=false;RC.made=0;NF.EVENT_BUS.addListener(EP.NORMAL,false,Java.type('net.neoforged.neoforge.client.event.ClientTickEvent$Post').class,function(e){if(!RC.on||JR.nextInt(2)!=0)return;try{var m=LM.getMinecraft(),w=m.world;[1.8,-1.8].forEach(function(x){m.effectRenderer.addEffect(new PH(w,0.5+x*0.4,151,6.5,2,3,5,JR.nextFloat()*20));RC.made++;});}catch(x){if(RC.err=='')RC.err=' particle '+x;}});'ready'+RC.err
+expect ^PROGRAM [1-9][0-9]*$ :: 'PROGRAM '+Java.type('com.hbm.main.ResourceManager').heat_distortion.getShaderId()+RC.err
+js RC.on=true;RC.start()
+wait 200
+shot haze
+expect ^COPIES a frame [0-9.]+, most [1-9][0-9]*, frames [1-9][0-9]+$ :: RC.says()
+expect ^HAZE [1-9][0-9]+$ :: 'HAZE '+RC.made+RC.err
+logabsent Shader Error
+logabsent does not compile and stays unshaded

@@ -1,0 +1,5 @@
+{"suite": "haze1122-read-while-drawn",
+ "jars": [
+  {"line": ["1.12.2", "_NTM-Extended-1.12.2"], "file": "_NTM-Extended-1.12.2-3.0.3.jar", "project": "9Y3a7djB", "version": "WTpRAras", "size": 61014705, "sha1": "f44d5aa88bcb51d5d79900370f59df95674c5a41", "sha512": "c6ee142f1219d51de1977caa25d1632a8df88735c4687838afef807a56b05b6b26ecd277a51af9fbf1bbd38095f35b05c413b1fbf9153bf6908d0faeeb401743", "url": "https://cdn.modrinth.com/data/9Y3a7djB/versions/WTpRAras/_NTM-Extended-1.12.2-3.0.3.jar"}
+ ],
+ "missing": []}
