@@ -1,0 +1,19 @@
+# Better Compatibility Checker 1.20.1 on both sides: the server sends its modpack name with the answer to the ping, a mixin on ServerStatusPinger$1
+# stores it on the ServerData that listener captured, and the server list draws a mark from it. The value is set to "before" ahead of the ping:
+#   still "before"   the mixin did not run (its shadow of the captured local names a field the game does not have)
+#   none             it ran, and the answer carried nothing
+#   the name of the server's config   the whole way works
+#   bcc1201-serverlist   the mark beside the server's entry
+mods: 1.20.1 BetterCompatibilityChecker-forge-4.0.8
+world: minecraft:flat
+server: 25760
+failures: all
+# the original class files, as players have them: a recompiled game calls the captured local val$serverData
+expect ^FIELDS .*val\$data :: 'FIELDS '+Java.from(Java.type('java.lang.Class').forName('net.minecraft.client.multiplayer.ServerStatusPinger$1',false,mc.getClass().getClassLoader()).getDeclaredFields()).map(function(f){return f.getName();}).join(' ')
+js var SD=null,SHOW=function(before){return mc.submit(new (Java.type('java.util.function.Supplier'))(function(){var P='net.minecraft.client.',L=new (Java.type(P+'multiplayer.ServerList'))(mc);L.load();if(L.size()==0){L.add(new (Java.type(P+'multiplayer.ServerData'))('Ping here','127.0.0.1:25760',Java.type(P+'multiplayer.ServerData.Type').OTHER),false);L.save();}var S=new (Java.type(P+'gui.screens.multiplayer.JoinMultiplayerScreen'))(new (Java.type(P+'gui.screens.TitleScreen'))());mc.setScreen(S);SD=S.getServers().get(0);before(SD);return 'SHOWN '+SD.ip;})).get();}; "defined"
+expect ^SHOWN 127 :: SHOW(function(d){d.setBetterData(new (Java.type('dev.wuffs.bcc.data.BetterStatus'))(7,'before','0',0,'release',false));})
+expect within 40 ^STATE (?!INITIAL|PINGING)\S+ DATA (?!before)\S+ :: (function(){var b=SD.getBetterData();return 'STATE '+SD.state()+' DATA '+(b==null?'none':b.name());})()
+expect ^STATE (SUCCESSFUL|INCOMPATIBLE) DATA PLEASE_CHANGE_ME$ :: (function(){var b=SD.getBetterData();return 'STATE '+SD.state()+' DATA '+(b==null?'none':b.name());})()
+wait 20
+shot bcc1201-serverlist
+logabsent drawForgePingInfo failed

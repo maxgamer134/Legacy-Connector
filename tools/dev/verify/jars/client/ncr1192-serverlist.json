@@ -1,0 +1,5 @@
+{"suite": "ncr1192-serverlist",
+ "jars": [
+  {"line": ["1.19.2", "NoChatReports-FORGE-1.19.2-v1.5.1"], "file": "NoChatReports-FORGE-1.19.2-v1.5.1.jar", "project": "qQyHxfxd", "version": "RNAG69Zu", "size": 204615, "sha1": "476312ba20f6da0a9d4a21b874e41d7efe719d2f", "sha512": "1a7f516dd3fa9e8ebd58b7488ef971773a2d370827869b9f567ad07dc48926ac7ad52498e0ae691976faadf96793ad688aeb102209f4f439e12920e2769e8b20", "url": "https://cdn.modrinth.com/data/qQyHxfxd/versions/RNAG69Zu/NoChatReports-FORGE-1.19.2-v1.5.1.jar"}
+ ],
+ "missing": []}
