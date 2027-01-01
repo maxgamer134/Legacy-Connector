@@ -55,4 +55,17 @@ t("a crash is shown by when it happens; without that it stays a plain crash", ()
   assert.deepStrictEqual([s("startup"), s("gameplay"), s()], ["crashes_start", "crashes_play", "crashes"]);
   assert.strictEqual(row([M("client", "crashes", "2026-11-01", { crash: "gameplay" })], []).status, "crashes_play");
 });
+t("the automated page shows the newest top-download run, no local or ATM 9 run", () => {
+  const T = win.LC_TEST, run = (mc, source, date, links) => ({ mc, source, date, version: "1", counts: { links } });
+  T.state.runs = T.withoutLocalRuns([run("1.20.1", "atm9", "2026-11-23", 494), run("1.20.1", undefined, "2026-12-08", 2), run("1.20.1", "modrinth", "2027-01-01", 477),
+    run("b1.7.3", "mcarchive", "2026-11-16", 46), run("b1.7.3", "modrinth", "2027-01-01", 8), run("1.0", undefined, "2026-11-16", 9),
+    run("1.7.10", "modrinth-1.7.2", "2027-01-02", 50), run("1.7.10", "modrinth", "2027-01-01", 555)]);
+  const order = (mc) => Array.from(T.sourcesOf(mc)).join(",");
+  assert.deepStrictEqual(["1.20.1", "b1.7.3", "1.0", "1.7.10"].map(order), ["modrinth", "modrinth,mcarchive", "local", "modrinth,modrinth-1.7.2"]);
+});
+t("1.20.1 results of the ATM 9 run are left out, in-game results are not", () => {
+  const e = (source, date, mc) => ({ source, date, mc: mc || "1.20.1" });
+  const left = win.LC_TEST.withoutPackResults([e("probe", "2026-11-23"), e("client", "2026-11-23"), e("probe", "2026-12-23"), e("probe", "2026-11-23", "1.4.7")]);
+  assert.strictEqual(left.length, 3);
+});
 console.log(n + " merge tests ok");

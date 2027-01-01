@@ -227,7 +227,12 @@ public final class LegacyRenderTypes extends RenderType {
 
     /** What the game draws armour with, a little nearer to the viewer ({@link RenderContext#setOverSkin}). */
     static void nearer(boolean on) {
-        if (on) VIEW_OFFSET_Z_LAYERING.setupRenderState();
+        if (on && org.kylebeep.legacyconnector.client.ScreenLayering.parallel(com.mojang.blaze3d.systems.RenderSystem.getProjectionMatrix())) {
+            var view = com.mojang.blaze3d.systems.RenderSystem.getModelViewStack();
+            view.pushMatrix();
+            view.translate(0.0F, 0.0F, 0.05F); // the game's layering moves a screen's figure sideways and back (ScreenLayering)
+            com.mojang.blaze3d.systems.RenderSystem.applyModelViewMatrix();
+        } else if (on) VIEW_OFFSET_Z_LAYERING.setupRenderState();
         else VIEW_OFFSET_Z_LAYERING.clearRenderState();
     }
 

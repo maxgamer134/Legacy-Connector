@@ -93,10 +93,22 @@ public class RenderPlayer extends RendererLivingEntity {
         }
         if (net.minecraft.client.Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(modern)
                 instanceof net.minecraft.client.renderer.entity.player.PlayerRenderer renderer) {
-            renderer.renderRightHand(pose, org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.buffers(),
-                    org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.light(), modern);
+            boolean before = mcc$drawingGameArm;
+            mcc$drawingGameArm = true;
+            try {
+                renderer.renderRightHand(pose, org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.buffers(),
+                        org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.light(), modern);
+            } finally {
+                mcc$drawingGameArm = before;
+            }
         }
     }
+
+    /**
+     * Set while a legacy renderer's own arm is the game's: the event that drawing posts must not hand the arm to the registered
+     * renderer again (1.7.10's renderFirstPersonArm drew it, once). Render thread only.
+     */
+    public static boolean mcc$drawingGameArm;
 
     /** Name tag with a scoreboard line under it: 1.7.10's overload for players (the one mods override). */
     protected void renderOffsetLivingLabel(legacyconnector.v1_7_10.net.minecraft.client.entity.AbstractClientPlayer player, double x, double y, double z,

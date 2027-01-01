@@ -31,6 +31,8 @@ import org.slf4j.LoggerFactory;
  *     interaction is cancelled with a success;</li>
  *     <li>what the view writes in {@code writeEntityToNBT} is kept in the entity's persistent data (saved with it) and read back when the
  *     view is made after loading;</li>
+ *     <li>methods a mod's mixin adds to the mob's own class and the game would call run too: {@code onDeath} before the modern drops (a wolf's
+ *     chest and what is in it), {@code damageArmor} after a hit the armour counts against, and a sit order given while a click is taken;</li>
  *     <li>values the mod keeps in the view's data manager (armour stack, chest flag) travel to the clients as those of every other view do
  *     ({@link org.kylebeep.legacyconnector.core.ForeignData}).</li>
  * </ul>
@@ -44,6 +46,10 @@ public final class MixedViews1122 {
     public static final String NBT_KEY = "LegacyConnector1122View";
     private static final String MIXIN_MERGED = "org.spongepowered.asm.mixin.transformer.meta.MixinMerged";
     private static final ThreadLocal<Boolean> FORWARDING = new ThreadLocal<>();
+    /** The view whose death is being forwarded: its {@code onDeath} runs for what the mod adds, the modern entity is dying already. */
+    private static final ThreadLocal<Entity> DYING = new ThreadLocal<>();
+    /** While a click is forwarded: the sit order the mod's code gave, if it gave one. */
+    private static final ThreadLocal<Boolean[]> SIT_ORDER = new ThreadLocal<>();
     private static final AtomicInteger FAILURES = new AtomicInteger();
 
     /** Whether a shim class (or a shim superclass) got methods from a mixin that is not this layer's own. */
@@ -99,6 +105,42 @@ public final class MixedViews1122 {
     /** True while a modern call is being forwarded to a view (the view's shim body leaves the work to the modern entity). */
     public static boolean forwarding() {
         return FORWARDING.get() != null;
+    }
+
+    /** True inside the forwarded {@code onDeath} of this view: the shim's base body leaves the death to the modern entity. */
+    public static boolean dying(Entity view) {
+        return DYING.get() == view;
+    }
+
+    /**
+     * A mod ordered a view of one of the game's tameable animals to sit or to stand ({@code getAISit().setSitting}). The order goes to the modern
+     * animal. Given while a click is forwarded, it counts only when the mod takes the click: otherwise the game's own click follows and toggles
+     * the order itself, as the code the mod's injection sits in front of did.
+     */
+    public static void sitOrder(Entity view, boolean sitting) {
+        if (view.mcc$hosted() || !(view.mcc$modern() instanceof net.minecraft.world.entity.TamableAnimal t) || t.level().isClientSide()) return;
+        Boolean[] clicked = SIT_ORDER.get();
+        if (clicked != null) clicked[0] = sitting;
+        else t.setOrderedToSit(sitting);
+    }
+
+    /** Whether a mod's mixin gave the mob's own class (not the living base classes, which the shim runs itself) this method. */
+    static boolean addedByMixin(Class<?> viewClass, String name, Class<?>... parameters) {
+        for (Class<?> c = viewClass; c != null && c != EntityLiving.class && c != EntityLivingBase.class && c != Entity.class; c = c.getSuperclass()) {
+            try {
+                for (var m : Declared.methods(c)) {
+                    if (!m.getName().equals(name) || !java.util.Arrays.equals(m.getParameterTypes(), parameters)) continue;
+                    for (var a : m.getDeclaredAnnotations()) {
+                        if (!a.annotationType().getName().equals(MIXIN_MERGED)) continue;
+                        String mixin = mixinOf(a);
+                        if (mixin != null && !mixin.startsWith("org.kylebeep.")) return true;
+                    }
+                }
+            } catch (RuntimeException | LinkageError e) {
+                return false;
+            }
+        }
+        return false;
     }
 
     public static boolean isMixed(Class<?> viewClass) {
@@ -219,11 +261,38 @@ public final class MixedViews1122 {
             if (v == null || !(v instanceof EntityLiving living)) return;
             if (!(EntityBridge1122.wrap(e.getEntity()) instanceof EntityPlayer player)) return;
             boolean[] used = new boolean[1];
-            forward(v, "a click on", () -> used[0] = living.mcc$processInteract(player, EnumHand.mcc$of(e.getHand())));
+            Boolean[] sit = new Boolean[1];
+            SIT_ORDER.set(sit);
+            try {
+                forward(v, "a click on", () -> used[0] = living.mcc$processInteract(player, EnumHand.mcc$of(e.getHand())));
+            } finally {
+                SIT_ORDER.remove();
+            }
             if (used[0]) {
+                if (sit[0] != null) sitOrder(v, sit[0]);
                 e.setCancellationResult(InteractionResult.SUCCESS);
                 e.setCanceled(true);
             }
+        });
+        // 1.12 ran the class's own onDeath and damageArmor; LOWEST: a death another mod cancels is none
+        game.addListener(net.neoforged.bus.api.EventPriority.LOWEST, (net.neoforged.neoforge.event.entity.living.LivingDeathEvent e) -> {
+            var modern = e.getEntity();
+            if (!any || modern.level().isClientSide()) return;
+            if (!(view(modern, false) instanceof EntityLivingBase v) || !addedByMixin(v.getClass(), "onDeath", legacyconnector.v1_12_2.net.minecraft.util.DamageSource.class)) return;
+            DYING.set(v);
+            try {
+                forward(v, "the death of", () -> v.onDeath(legacyconnector.v1_12_2.net.minecraft.util.DamageSource.mcc$of(e.getSource())));
+            } finally {
+                DYING.remove();
+            }
+        });
+        game.addListener((net.neoforged.neoforge.event.entity.living.LivingDamageEvent.Post e) -> {
+            var modern = e.getEntity();
+            // a player's armour is worn down by the modern step (LivingSteps1122)
+            if (!any || modern.level().isClientSide() || modern instanceof net.minecraft.world.entity.player.Player
+                    || e.getSource().is(net.minecraft.tags.DamageTypeTags.BYPASSES_ARMOR)) return;
+            if (!(view(modern, false) instanceof EntityLivingBase v) || !addedByMixin(v.getClass(), "damageArmor", float.class)) return;
+            forward(v, "damaging the armour of", () -> v.mcc$damageArmor(e.getOriginalDamage()));
         });
         game.addListener((net.neoforged.neoforge.event.level.LevelEvent.Save e) -> saveAll());
         game.addListener((net.neoforged.neoforge.event.server.ServerStoppingEvent e) -> saveAll());

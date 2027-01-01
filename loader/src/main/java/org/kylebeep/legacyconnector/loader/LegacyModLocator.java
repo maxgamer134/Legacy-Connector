@@ -893,6 +893,8 @@ public final class LegacyModLocator implements IModFileCandidateLocator {
                 }
                 return;
             }
+            // old mods print, and report errors with printStackTrace: into latest.log, as under FML
+            org.kylebeep.legacyconnector.loader.transform.LegacyStdout.install();
             // active() first (it records the native mods), then the relocation before duplicates are resolved: a 1.12.2 Tinkers beside
             // Tinkers 1.7.10 is an API library, not a second copy loaded side by side
             List<LibraryBridges.Bridge> bridges = LibraryBridges.withoutOutgrown(legacy, LibraryBridges.active(modsDir), (host, c) -> index.contains(host.shimPrefix() + c));
