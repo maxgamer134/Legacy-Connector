@@ -1,7 +1,7 @@
 # 1.7.10: a plain boat a mod makes (Shadow World puts one into its quicksilver sea for a player who respawned there) is today's boat, goes bow first, and lies the same
 # way wherever it is drawn: by the game, by a mod that has it drawn, made without a world, and by a boat renderer a mod registered. 1.7.10 had the bow at the yaw's side.
 # judge: -bow: the boat is on the water, its length left to right, the way it goes: to the gold blocks on the right (which end is the bow is measured, line BOW). -copies: three more
-# boats straight above it, all lengthwise left to right like it (the top one is 1.7.10's model). -mod: the boat on the water is 1.7.10's model, still lengthwise.
+# boats straight above it, all lengthwise left to right like it (the top one is 1.7.10's model). -things: from left to right a block of sand, a green splash potion, a blue wither skull, all three made without a world. -mod: the boat on the water is 1.7.10's model, still lengthwise.
 mods: 1.7.10 shadowworld-1.3.3
 cmd /gamerule doMobSpawning false
 cmd /gamerule doDaylightCycle false
@@ -23,7 +23,12 @@ js OB.look(3.0, 4.5, 30.0)
 wait 40
 shot boat1710-plain-bow
 expect ^WORLD same .* \| WORLDLESS same :: OB.drawn()
-js OB.show()
+expect ^THINGS block 1\.00 from -0\.50 \| potion true \| skull blue$ :: OB.thingsDrawn()
+js OB.show('things')
+js OB.look(4.0, 4.0, 15.0)
+wait 40
+shot boat1710-plain-things
+js OB.show('boats')
 js OB.look(4.0, 9.0, 5.0)
 wait 40
 shot boat1710-plain-copies

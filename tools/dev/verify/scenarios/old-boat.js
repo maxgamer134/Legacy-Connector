@@ -6,7 +6,7 @@ var OB = (function () {
     var Boat = J('net.minecraft.world.entity.vehicle.Boat'), Pose = J('com.mojang.blaze3d.vertex.PoseStack');
     var Buffers = J('net.minecraft.client.renderer.MultiBufferSource'), none = J('net.minecraft.client.renderer.texture.OverlayTexture').NO_OVERLAY, bright = 15728880;
     var Blocks = J('net.minecraft.world.level.block.Blocks'), Pos = J('net.minecraft.core.BlockPos');
-    var from = null, worldless = null, original = null;
+    var from = null, worldless = null, original = null, drew = '', shown = false, showing = '', items = null;
 
     function onServer(work) {
         var out = null;
@@ -108,6 +108,7 @@ var OB = (function () {
             }
             return parts[key].builder;
         }}));
+        drew = Object.keys(parts).join(' ');
         for (var key in parts) {
             var part = parts[key], mesh = part.builder.build();
             if (mesh !== null) {
@@ -185,8 +186,34 @@ var OB = (function () {
         return 'ok';
     }
 
+    /** A falling block, a splash potion of poison and a charged wither skull as a mod makes them only to have them drawn. */
+    function things() {
+        if (items === null) {
+            var at = V + 'net.minecraft.entity.';
+            var Sand = J(at + 'item.EntityFallingBlock'), Potion = J(at + 'projectile.EntityPotion'), Skull = J(at + 'projectile.EntityWitherSkull'), world = 'legacyconnector.v1_7_10.net.minecraft.world.World';
+            var skull = new (Skull['(' + world + ')'])(null);
+            skull.setInvulnerable(true);
+            items = [new (Sand['(' + world + ',double,double,double,legacyconnector.v1_7_10.net.minecraft.block.Block)'])(null, 0.0, 0.0, 0.0, J(V + 'net.minecraft.init.Blocks').sand),
+                new (Potion['(' + world + ',double,double,double,int)'])(null, 0.0, 0.0, 0.0, 16388), skull];
+        }
+        return items;
+    }
+
+    function thingsDrawn() {
+        var all = things(), Parts = J('net.minecraft.core.component.DataComponents'), out = 'THINGS ';
+        var size = byOld(function () { Manager.instance.renderEntityWithPosYaw(all[0], 0.0, 0.0, 0.0, 0.0, 1.0); });
+        out += size === null ? 'no block' : 'block ' + size[0].toFixed(2) + ' from ' + size[2].toFixed(2);
+        var potion = J('org.kylebeep.legacyconnector.v1_7_10.client.DrawOnly1710').of(all[1]), bottle = byOld(function () { Manager.instance.renderEntityWithPosYaw(all[1], 0.0, 0.0, 0.0, 0.0, 1.0); });
+        out += ' | ' + (bottle === null ? 'no potion' : 'potion ' + potion.getItem().get(Parts.POTION_CONTENTS).is(J('net.minecraft.world.item.alchemy.Potions').POISON));
+        var head = byOld(function () { Manager.instance.renderEntityWithPosYaw(all[2], 0.0, 0.0, 0.0, 0.0, 1.0); });
+        return out + ' | ' + (head === null ? 'no skull' : 'skull ' + (/wither_invulnerable/.test(drew) ? 'blue' : 'black'));
+    }
+
     /** In the world, over the boat: the same boat drawn by a mod (2 above), one without a world (4 above), 1.7.10's own renderer (6 above). */
-    function show() {
+    function show(what) {
+        showing = what;
+        if (shown) return 'ok';
+        shown = true;
         var Stage = J('net.neoforged.neoforge.client.event.RenderLevelStageEvent');
         J('net.neoforged.neoforge.common.NeoForge').EVENT_BUS.addListener(J('net.neoforged.bus.api.EventPriority').NORMAL, false, Stage.class, new (J('java.util.function.Consumer'))({accept: function (event) {
             if (event.getStage() !== J('net.neoforged.neoforge.client.event.RenderLevelStageEvent$Stage').AFTER_ENTITIES) return;
@@ -194,6 +221,14 @@ var OB = (function () {
             if (e === null) return;
             var old = Bridge.wrap(e), yaw = Old.mcc$get$rotationYaw(old), c = event.getCamera().getPosition(), buffers = mc.renderBuffers().bufferSource();
             var x = e.getX() - c.x, y = Old.mcc$get$posY(old) - c.y, z = e.getZ() - c.z;
+            if (showing === 'things') {
+                var all = things();
+                inOld(new Pose(), buffers, function () {
+                    for (var i = 0; i < 3; i++) Manager.instance.renderEntityWithPosYaw(all[i], x + 1.5 * (i - 1), y + 4.2, z, 0.0, 1.0);
+                });
+                buffers.endBatch();
+                return;
+            }
             inOld(new Pose(), buffers, function () {
                 Manager.instance.renderEntityWithPosYaw(old, x, y + 2.0, z, yaw, 1.0);
                 Manager.instance.renderEntityWithPosYaw(noWorld(yaw), x, y + 4.0, z, yaw, 1.0);
@@ -213,6 +248,6 @@ var OB = (function () {
         });
     }
 
-    return {go: go, respawn: respawn, boat: boat, row: row, bow: bow, drawn: drawn, registered: registered, register: register, show: show, look: look,
+    return {go: go, respawn: respawn, boat: boat, row: row, bow: bow, drawn: drawn, registered: registered, thingsDrawn: thingsDrawn, register: register, show: show, look: look,
         where: function () { return 'IN ' + mc.level.dimension().location() + (mc.screen === null ? '' : ' screen'); }};
 })();
