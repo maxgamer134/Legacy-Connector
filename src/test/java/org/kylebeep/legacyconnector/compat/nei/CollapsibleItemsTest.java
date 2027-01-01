@@ -80,4 +80,16 @@ class CollapsibleItemsTest {
         assertTrue(CollapsibleItems.isExpanded(1));
         assertFalse(CollapsibleItems.isExpanded(0));
     }
+
+    @Test
+    void aLineWithoutAFilterLeavesTheNameToTheNextGroup(@TempDir Path game) throws Exception {
+        FMLPaths.loadAbsolutePaths(game);
+        Path file = FMLPaths.CONFIGDIR.get().resolve("NEI/collapsibleitems.cfg");
+        Files.createDirectories(file.getParent());
+        Files.write(file, List.of("; {\"expanded\": true}", "|", "minecraft:stick", "minecraft:wool"));
+        CollapsibleItems.load();
+        assertEquals(2, CollapsibleItems.mcc$groups().size());
+        assertTrue(CollapsibleItems.isExpanded(0));
+        assertFalse(CollapsibleItems.isExpanded(1));
+    }
 }

@@ -131,7 +131,8 @@ public class CollapsibleItems {
         groups.addAll(read);
     }
 
-    /** A line is a group; one that starts with {@code ;} says in JSON how the next is named and whether it is open; {@code #} starts a comment. */
+    /** A line is a group; one that starts with {@code ;} says in JSON how the next is named and whether it is open; {@code #} starts a comment.
+     * A line without a usable filter leaves the name to the group after it, as in NEI. */
     private static void parseFile(List<String> lines, List<GroupItem> into) {
         GroupItem next = new GroupItem();
         for (String line : lines) {
@@ -146,11 +147,12 @@ public class CollapsibleItems {
                     continue;
                 }
                 next.setFilter(line);
+                if (next.filter == null) continue;
                 addGroup(next, into);
+                next = new GroupItem();
             } catch (RuntimeException e) {
                 LOG.error("Item group not understood: {} ({})", line, e.toString());
             }
-            next = new GroupItem();
         }
     }
 
