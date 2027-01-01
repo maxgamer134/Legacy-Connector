@@ -1060,7 +1060,7 @@ public final class Registries1122 {
             // Keep the original registration callback and its position in the legacy registry.
             if ("minecraft".equals(name.getNamespace())) vanillaFirst();
             V seen = byName.get(name);
-            boolean replacesStandIn = seen instanceof Vanilla1122.VanillaBlock && !"minecraft".equals(name.getNamespace());
+            boolean replacesStandIn = seen instanceof Vanilla1122.StandIn && !"minecraft".equals(name.getNamespace());
             if (replacesStandIn) {
                 byValue.remove(seen);
                 byId = null;
@@ -1084,7 +1084,7 @@ public final class Registries1122 {
                 // the mod's own namespace, so the mod's items and code that use it work as they did (the world's vanilla block does not run it).
                 if (first != value && name.getNamespace().equals("minecraft") && value instanceof legacyconnector.v1_12_2.net.minecraft.block.Block
                         && value instanceof legacyconnector.v1_12_2.net.minecraftforge.registries.IForgeRegistryEntry.Impl<?> impl
-                        && (first.getClass().getName().startsWith("legacyconnector.v1_12_2.net.minecraft.") || first instanceof Vanilla1122.VanillaBlock)) {
+                        && (first.getClass().getName().startsWith("legacyconnector.v1_12_2.net.minecraft.") || first instanceof Vanilla1122.StandIn)) {
                     String modId = legacyconnector.v1_12_2.net.minecraftforge.registries.IForgeRegistryEntry.Impl.mcc$activeModId();
                     ResourceLocation alias = new ResourceLocation(modId, name.getResourcePath());
                     if (!modId.equals("minecraft") && !byName.containsKey(alias)) {
@@ -1152,7 +1152,7 @@ public final class Registries1122 {
             boolean gameNamed = "minecraft".equals(name.getNamespace());
             if (gameNamed && this != RECIPES && !(this == ENTITIES && !isVanillaEntity(name.getPath()))) return false;
             // a vanilla stand-in or a modern item's view: nothing of a mod's to rebind
-            if (first instanceof Vanilla1122.VanillaBlock || first instanceof Item i && i.mcc$vanillaModern != null) return false;
+            if (first instanceof Vanilla1122.StandIn || first instanceof Item i && i.mcc$vanillaModern != null) return false;
             if (!allowOverrides) return false;
             // both of the registry's type (a block and an item never replace each other)
             return type == null || type.isInstance(first) && type.isInstance(value);

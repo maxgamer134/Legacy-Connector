@@ -1648,7 +1648,13 @@ public final class BlockBridge {
         if (b == null) {
             // Modern-only block (new vanilla content, other modern mods): a single-meta wrapper.
             ResourceLocation rl = BuiltInRegistries.BLOCK.getKey(state.getBlock());
-            b = new Block(new VanillaInfo(rl.toString(), -1, state.getBlock()));
+            VanillaInfo info = new VanillaInfo(rl.toString(), -1, state.getBlock());
+            b = switch (org.kylebeep.legacyconnector.core.LaterBlocks.kind(state.getBlock())) {
+                case PLANT -> new legacyconnector.v1_7_10.net.minecraft.block.BlockBush(info);
+                case SHEARED_PLANT -> new legacyconnector.v1_7_10.net.minecraft.block.BlockLaterSeagrass(info);
+                case LEAVES -> new legacyconnector.v1_7_10.net.minecraft.block.BlockLaterLeaves(info);
+                case OTHER -> new Block(info);
+            };
             BY_NAME.putIfAbsent(rl.toString(), b);
             NAMES.putIfAbsent(b, rl.toString());
         }

@@ -66,7 +66,7 @@ public final class StatesBridge1122 {
         if (known instanceof Boolean b) return b;
         int changes = LEGACY_CHANGES.get();
         IBlockState legacy = toLegacy(state);
-        boolean modern = legacy == null || legacy.getBlock().mcc$vanilla == null && legacy.getBlock() instanceof Vanilla1122.VanillaBlock;
+        boolean modern = legacy == null || legacy.getBlock().mcc$vanilla == null && legacy.getBlock() instanceof Vanilla1122.StandIn;
         boolean dims = (modern ? state.getLightBlock(blocks, p) : world == null ? legacy.getLightOpacity()
                 : legacy.getLightOpacity(world, new legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos(p.getX(), p.getY() - shift, p.getZ()))) != 0;
         if (known == null) {
@@ -81,7 +81,7 @@ public final class StatesBridge1122 {
 
     /** A block of the shim's own classes with 1.12.2's values: a mod's setLightOpacity does not change what it answers. */
     private static boolean gamesOwn(Block block) {
-        return block.mcc$vanilla != null && (block.getClass().getName().startsWith("legacyconnector.v1_12_2.net.minecraft.") || block instanceof Vanilla1122.VanillaBlock);
+        return block.mcc$vanilla != null && (block.getClass().getName().startsWith("legacyconnector.v1_12_2.net.minecraft.") || block instanceof Vanilla1122.StandIn);
     }
 
     /** Counts {@link #forgetLegacy} calls. */

@@ -573,7 +573,7 @@ public class Block extends IForgeRegistryEntry.Impl<Block> {
      */
     protected final boolean mcc$ofTheGame() {
         if (!(mcc$modern instanceof net.minecraft.world.level.block.Block modern) || modern instanceof org.kylebeep.legacyconnector.v1_12_2.adapter.Legacy1122Block) return false;
-        if (this instanceof org.kylebeep.legacyconnector.v1_12_2.bridge.Vanilla1122.VanillaBlock // the stand-ins of blocks without a class of their own here
+        if (this instanceof org.kylebeep.legacyconnector.v1_12_2.bridge.Vanilla1122.StandIn // the stand-ins of blocks without a class of their own here
                 || this instanceof org.kylebeep.legacyconnector.v1_12_2.bridge.Vanilla1122.VanillaStairs
                 || getClass().getName().startsWith("legacyconnector.v1_12_2.net.minecraft.")) return true;
         return org.kylebeep.legacyconnector.v1_12_2.bridge.VanillaSwap1122.runsIn(modern, this);

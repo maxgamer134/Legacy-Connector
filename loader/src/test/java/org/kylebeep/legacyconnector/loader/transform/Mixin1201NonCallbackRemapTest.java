@@ -1,6 +1,7 @@
 package org.kylebeep.legacyconnector.loader.transform;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -631,6 +632,32 @@ class Mixin1201NonCallbackRemapTest implements Opcodes {
         assertEquals("(" + model + draw + "I" + operation + ref + ")V", wrapper.desc);
         assertNotNull(wrapper.invisibleParameterAnnotations[7], "the shared value stays marked on the method Mixin calls");
         assertEquals(1, pick.invisibleAnnotations.size(), "the partner stays: " + st.repair.notes);
+    }
+
+    /** A captured local keeps the name players have; the name a recompiled development game gives it is only an alias. */
+    @Test
+    void aShadowOfACapturedLocalKeepsThePlayersName() {
+        String data = "Lnet/minecraft/client/multiplayer/ServerData;", listener = "net/minecraft/client/multiplayer/ServerStatusPinger$1";
+        ClassNode n = mixin("m/StatusMixin", listener);
+        org.objectweb.asm.tree.FieldNode captured = new org.objectweb.asm.tree.FieldNode(ACC_FINAL, "val$data", data, null, null);
+        AnnotationNode shadow = new AnnotationNode("Lorg/spongepowered/asm/mixin/Shadow;");
+        captured.visibleAnnotations = new ArrayList<>(List.of(shadow));
+        n.fields.add(captured);
+        MethodNode keep = handler(n, "keep", "(Lnet/minecraft/network/protocol/status/ClientboundStatusResponsePacket;" + CALLBACK + ")V", INJECT, "handleStatusResponse", at("HEAD", null));
+        keep.instructions.clear();
+        keep.instructions.add(new VarInsnNode(ALOAD, 0));
+        org.objectweb.asm.tree.FieldInsnNode read = new org.objectweb.asm.tree.FieldInsnNode(GETFIELD, n.name, "val$data", data);
+        keep.instructions.add(read);
+        keep.instructions.add(new InsnNode(POP));
+        keep.instructions.add(new InsnNode(RETURN));
+        Mixin1201.Stats st = run(n);
+        assertEquals(0, st.repair.dropped, st.repair.notes.toString());
+        assertEquals("val$data", captured.name);
+        assertEquals("val$data", read.name);
+        assertEquals(List.of("aliases", List.of("val$serverData")), shadow.values);
+        assertTrue(n.methods.contains(keep), st.repair.notes.toString());
+        assertTrue(McMembers1201.get(listener).fields().contains("val$data:" + data));
+        assertFalse(McMembers1201.get(listener).fields().contains("val$serverData:" + data));
     }
 
     /** The listener pingServer makes got two constructor parameters: a hook that keeps the ping's ServerData gets the old ones. */

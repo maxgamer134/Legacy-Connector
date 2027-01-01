@@ -8,8 +8,9 @@ import java.util.Map;
 /**
  * Fields a later Minecraft renamed, looked up by the name the mod's version had: the field rows of the forward stages' {@code mc-members.tsv}, which the
  * loader applies to direct accesses and to mixin shadows, answer a lookup by name the same way. A 1.19.2 mod asks
- * {@code ServerStatusPinger$1} for the {@code ServerData} it captured ({@code val$p_105460_}, {@code val$serverData} now) in a static initializer
- * that throws when there is none.
+ * {@code ServerStatusPinger$1} for the {@code ServerData} it captured ({@code val$p_105460_}, {@code val$data} now) in a static initializer
+ * that throws when there is none. The name of a captured local is the compiler's: a recompiled development game has {@code val$serverData}, so where
+ * the class lacks the row's name, the one captured local of the row's type is the field.
  */
 public final class RenamedFields1201 {
     /** A field row: the old type's descriptor ({@code *} for any) and the new name. */
@@ -29,23 +30,42 @@ public final class RenamedFields1201 {
         if (owner == null || name == null || !owner.getName().startsWith("net.minecraft.") && !owner.getName().startsWith("com.mojang.blaze3d.")) return null;
         String prefix = owner.getName().replace('.', '/') + ".";
         String now = name, type = "*";
+        boolean listed = false;
         for (int stage = Math.max(0, fromStage); stage < FieldAccessRows1201.STAGES.size(); stage++) {
             List<Row>[] staged = rows().get(prefix + now);
             if (staged == null || staged[stage] == null) continue;
             if (staged[stage].stream().map(Row::name).distinct().count() != 1) return null;   // told apart by a type the lookup does not give
             Row row = staged[stage].get(0);
+            listed = true;
             now = row.name();
             if (type.equals("*")) type = row.type();
         }
-        if (now.equals(name)) return null;
+        // a row that keeps the name is for a captured local, which another compilation of the game names differently
+        if (!listed || now.equals(name) && !now.startsWith("val$")) return null;
         try {
-            Field field = owner.getDeclaredField(now);
+            Field field = declared(owner, now, type);
             if (!type.equals("*") && (type.length() == 1 || field.getType().isPrimitive() ? !type.equals(field.getType().descriptorString())
                     : !FieldAccessRows1201.fits(field.getType(), type))) return null;
             field.setAccessible(true);
             return field;
         } catch (NoSuchFieldException e) {
             return null;
+        }
+    }
+
+    private static Field declared(Class<?> owner, String name, String type) throws NoSuchFieldException {
+        try {
+            return owner.getDeclaredField(name);
+        } catch (NoSuchFieldException e) {
+            if (!name.startsWith("val$") || type.equals("*")) throw e;
+            Field only = null;
+            for (Field f : owner.getDeclaredFields()) {
+                if (!f.isSynthetic() || !f.getName().startsWith("val$") || !f.getType().descriptorString().equals(type)) continue;
+                if (only != null) throw e;   // two locals of the type: nothing tells which one is meant
+                only = f;
+            }
+            if (only == null) throw e;
+            return only;
         }
     }
 
