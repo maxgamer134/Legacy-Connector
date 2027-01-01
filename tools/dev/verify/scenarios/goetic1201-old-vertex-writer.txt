@@ -1,0 +1,73 @@
+# A 1.20.1 mod with its own vertex buffer for Sodium 0.5 (Goetic Legacy) beside Sodium 0.8: the first model box drawn into it must not end the game. No shader pack.
+# judge: the cow with the glowing body, before and after opening the world again.
+failures: all
+mods: 1.20.1 goety-2.5.61.1.jar
+mods: 1.20.1 goeticlegacy-0.6.2fix1-all.jar
+mods: . curios-neoforge-9.5.1+1.21.1.jar
+mods: . Patchouli-1.21.1-93-NEOFORGE.jar
+mods: . iris-neoforge-1.8.14-beta.1
+mods: . sodium-neoforge-0.8.15
+world: minecraft:flat
+wait 60
+expect ^loaded true true$ :: (function(){var M=Java.type('net.neoforged.fml.ModList').get();return 'loaded '+M.isLoaded('goeticlegacy')+' '+M.isLoaded('sodium');})()
+expect ^frozen false$ :: 'frozen '+server.tickRateManager().isFrozen()
+cmd /difficulty normal
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /gamerule mobGriefing false
+cmd /gamerule doFireTick false
+cmd /gamerule sendCommandFeedback false
+cmd /time set 18000
+cmd /gamemode creative
+cmd /clear @s
+js mc.options.renderDistance().set(4); mc.options.pauseOnLostFocus=false; mc.options.fov().set(50); mc.options.bobView().set(false); mc.options.hideGui=true; mc.options.gamma().set(0.5); 'options'
+js mc.execute(new (Java.type('java.lang.Runnable'))({run:function(){var w=mc.getWindow(),t=mc.getMainRenderTarget();if(w.getWidth()!=t.width||w.getHeight()!=t.height){w.setWidth(t.width);w.setHeight(t.height);mc.resizeDisplay();}}})); 'size'
+js glR=Java.type('net.minecraft.core.registries.BuiltInRegistries'); glFind=function(kind,re){if(!re)return '';var a=[],it=glR[kind].keySet().iterator();while(it.hasNext()){var k=String(it.next());if(re.test(k))a.push(k);}a.sort(function(x,y){return x.length-y.length||(x<y?-1:1);});return a.length?a[0]:'NONE';}; 'find'
+js glRun=function(c){server.executeBlocking(function(){server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(),c);});return c;}; 'run'
+js bloomF=function(n){var f=Java.type('com.qoocies.goeticlegacy.client.render.geomancy.GeomancyBodyBloom').class.getDeclaredField(n);f.setAccessible(true);return f.get(null);}
+js bloomEffect=function(){return Java.type('net.minecraft.core.registries.BuiltInRegistries').MOB_EFFECT.getHolder(Java.type('net.minecraft.resources.ResourceLocation').parse('goeticlegacy:crystallization')).get();}
+js bloomClear=function(){mc.executeBlocking(function(){var t=bloomF('emission');if(t!=null){t.setClearColor(0,0,0,0);t.clear(false);mc.getMainRenderTarget().bindWrite(true);}});}
+js bloomLook=function(){var o=null;mc.executeBlocking(function(){var t=bloomF('emission');if(t==null){o={n:0,none:true};return;}var w=t.width,h=t.height,i=new (Java.type('com.mojang.blaze3d.platform.NativeImage'))(w,h,false);Java.type('com.mojang.blaze3d.systems.RenderSystem').bindTexture(t.getColorTextureId());i.downloadTexture(0,false);var n=0,a=w,b=-1,c=h,d=-1;for(var y=0;y<h;y+=4)for(var x=0;x<w;x+=4)if((i.getPixelRGBA(x,y)&0xFFFFFF)!=0){n++;a=Math.min(a,x);b=Math.max(b,x);c=Math.min(c,h-1-y);d=Math.max(d,h-1-y);}i.close();o={n:n,l:a/w,r:b/w,t:c/h,b:d/h};});return o;}
+js bloomSay=function(o){return o.n+' lit'+(o.n==0?'':', from '+o.l.toFixed(2)+','+o.t.toFixed(2)+' to '+o.r.toFixed(2)+','+o.b.toFixed(2));}
+js bloomCow=function(){var it=mc.level.entitiesForRendering().iterator();while(it.hasNext()){var e=it.next();if(String(e.getType())=='entity.minecraft.cow'&&e.getX()<0)return e;}throw 'no cow';}
+cmd /tp @s 0.5 110 0.5
+wait 4
+cmd /fill -6 98 -3 6 106 8 minecraft:black_concrete
+cmd /fill -5 100 -1 5 105 7 minecraft:air
+cmd /fill -5 106 -1 5 106 7 minecraft:bedrock
+cmd /fill -5 99 -1 5 99 7 minecraft:smooth_stone
+cmd /setblock 0 100 1 minecraft:stone
+cmd /setblock 2 100 1 minecraft:magma_block
+cmd /setblock 2 100 1 minecraft:air
+cmd /summon minecraft:cow -1.5 100 1.5 {NoAI:1b,Invulnerable:1b,PersistenceRequired:1b,Silent:1b,Rotation:[90f,0f]}
+cmd /summon minecraft:cow 2.5 100 1.5 {NoAI:1b,Invulnerable:1b,PersistenceRequired:1b,Silent:1b,Rotation:[90f,0f]}
+cmd /gamemode survival @s
+cmd /tp @s 0.5 100 6.5 180 6
+wait 34
+expect ^effect true$ :: (function(){try{var E=bloomEffect(),c=bloomCow();mc.executeBlocking(function(){c.forceAddEffect(new (Java.type('net.minecraft.world.effect.MobEffectInstance'))(E,100000,0,false,false),null);});return 'effect '+c.hasEffect(E);}catch(e){return 'ERR '+e;}})()
+wait 20
+js bloomClear()
+wait 10
+expect ^bloom failed false, [1-9][0-9]* lit :: (function(){try{return 'bloom failed '+bloomF('failed')+', '+bloomSay(bloomLook());}catch(e){return 'ERR '+e;}})()
+shot bloom-none
+# saved, closed, opened again
+reload
+wait 60
+js glR=Java.type('net.minecraft.core.registries.BuiltInRegistries'); glFind=function(kind,re){if(!re)return '';var a=[],it=glR[kind].keySet().iterator();while(it.hasNext()){var k=String(it.next());if(re.test(k))a.push(k);}a.sort(function(x,y){return x.length-y.length||(x<y?-1:1);});return a.length?a[0]:'NONE';}; 'find'
+js glRun=function(c){server.executeBlocking(function(){server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(),c);});return c;}; 'run'
+js bloomF=function(n){var f=Java.type('com.qoocies.goeticlegacy.client.render.geomancy.GeomancyBodyBloom').class.getDeclaredField(n);f.setAccessible(true);return f.get(null);}
+js bloomEffect=function(){return Java.type('net.minecraft.core.registries.BuiltInRegistries').MOB_EFFECT.getHolder(Java.type('net.minecraft.resources.ResourceLocation').parse('goeticlegacy:crystallization')).get();}
+js bloomClear=function(){mc.executeBlocking(function(){var t=bloomF('emission');if(t!=null){t.setClearColor(0,0,0,0);t.clear(false);mc.getMainRenderTarget().bindWrite(true);}});}
+js bloomLook=function(){var o=null;mc.executeBlocking(function(){var t=bloomF('emission');if(t==null){o={n:0,none:true};return;}var w=t.width,h=t.height,i=new (Java.type('com.mojang.blaze3d.platform.NativeImage'))(w,h,false);Java.type('com.mojang.blaze3d.systems.RenderSystem').bindTexture(t.getColorTextureId());i.downloadTexture(0,false);var n=0,a=w,b=-1,c=h,d=-1;for(var y=0;y<h;y+=4)for(var x=0;x<w;x+=4)if((i.getPixelRGBA(x,y)&0xFFFFFF)!=0){n++;a=Math.min(a,x);b=Math.max(b,x);c=Math.min(c,h-1-y);d=Math.max(d,h-1-y);}i.close();o={n:n,l:a/w,r:b/w,t:c/h,b:d/h};});return o;}
+js bloomSay=function(o){return o.n+' lit'+(o.n==0?'':', from '+o.l.toFixed(2)+','+o.t.toFixed(2)+' to '+o.r.toFixed(2)+','+o.b.toFixed(2));}
+js bloomCow=function(){var it=mc.level.entitiesForRendering().iterator();while(it.hasNext()){var e=it.next();if(String(e.getType())=='entity.minecraft.cow'&&e.getX()<0)return e;}throw 'no cow';}
+cmd /tp @s 0.5 100 6.5 180 6
+wait 34
+expect ^effect true$ :: (function(){try{var E=bloomEffect(),c=bloomCow();mc.executeBlocking(function(){c.forceAddEffect(new (Java.type('net.minecraft.world.effect.MobEffectInstance'))(E,100000,0,false,false),null);});return 'effect '+c.hasEffect(E);}catch(e){return 'ERR '+e;}})()
+wait 20
+js bloomClear()
+wait 10
+expect ^bloom failed false, [1-9][0-9]* lit :: (function(){try{return 'bloom failed '+bloomF('failed')+', '+bloomSay(bloomLook());}catch(e){return 'ERR '+e;}})()
+shot bloom-again
+logabsent AbstractMethodError
