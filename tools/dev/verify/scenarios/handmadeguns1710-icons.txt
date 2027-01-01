@@ -1,0 +1,20 @@
+# HandmadeGuns Overdrive (1.7.10) makes the inventory icons of its guns itself: at the start of a render tick it draws the gun's model into a framebuffer of its own
+# and reads that back. Each gun gets its picture, and the mod counts no failed one.
+mods: 1.7.10 HandmadeGunsOverdrive
+failures: all
+world: minecraft:flat
+cmd /gamemode survival @s
+cmd /gamerule doMobSpawning false
+cmd /time set 6000
+cmd /clear @s
+wait 40
+js var H = {}; (function () { var L = Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').class.getClassLoader(); var C = function (n) { return Java.type('java.lang.Class').forName(n, true, L); }; var M = C('handmadeguns.client.render.HMGInventoryIconManager'), G = C('handmadeguns.items.guns.HMGItem_Unified_Guns'), I = Java.type('legacyconnector.v1_7_10.net.minecraft.item.Item'), S = Java.type('legacyconnector.v1_7_10.net.minecraft.item.ItemStack'); var get = function (n) { var f = M.getDeclaredField(n); f.setAccessible(true); return f.get(null); }; H.guns = []; var it = I.itemRegistry.iterator(); while (it.hasNext()) { var i = it.next(); if (G.isInstance(i) && H.guns.length < 27) H.guns.push(S.mcc$toModern(new S(i, 1, 0))); } H.give = function () { server.execute(function () { var v = server.getPlayerList().getPlayers().get(0).getInventory(); for (var k = 0; k < H.guns.length; k++) v.setItem(9 + k, H.guns[k]); }); return 'guns ' + H.guns.length; }; H.say = function () { var n = {}, e = get('ENTRIES').values().iterator(), all = 0; while (e.hasNext()) { var x = e.next(), f = x.getClass().getDeclaredField('state'); f.setAccessible(true); var s = '' + f.get(x); n[s] = (n[s] || 0) + 1; all++; } return 'ICONS made ' + get('captures') + ' failed ' + get('failures') + ' of ' + all + ' ' + JSON.stringify(n); }; })(); 'ready'
+expect ^guns [1-9] :: H.give()
+wait 40
+js mc.setScreen(new (Java.type('net.minecraft.client.gui.screens.inventory.InventoryScreen'))(mc.player)); 'open'
+wait 200
+shot handmadeguns-icons-early
+wait 600
+expect ^ICONS made [1-9]\d* failed 0 of [1-9]\d* \{"READY":\d+\}$ :: H.say()
+shot handmadeguns-icons
+logabsent \[hmg icons\] Failed

@@ -1,0 +1,5 @@
+{"suite": "handmadeguns1710-icons",
+ "jars": [
+  {"line": ["1.7.10", "HandmadeGunsOverdrive"], "file": "HandmadeGunsOverdrive-4.0.5.1.jar", "project": "tLB5NaAk", "version": "186lPi17", "size": 84985971, "sha1": "45369340396d656de9a53d1e5f70a0cf308765cf", "sha512": "0c47530945cda2dfb8508e650be42b6604c6e4c05088623e6b36d02dc24b466357bffedcb289717fd618ee45729383f93b6dcf5f661423fd55bd9b76c10ab343", "url": "https://cdn.modrinth.com/data/tLB5NaAk/versions/186lPi17/HandmadeGunsOverdrive-4.0.5.1.jar"}
+ ],
+ "missing": []}
