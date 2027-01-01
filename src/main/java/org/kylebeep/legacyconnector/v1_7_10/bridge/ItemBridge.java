@@ -1593,7 +1593,7 @@ public final class ItemBridge {
                 || !(holder.legacyItem() instanceof legacyconnector.v1_7_10.net.minecraft.item.ItemSword sword)
                 || legacyconnector.v1_6_4.net.minecraft.util.Ids.madeBefore16(sword) || Double.isNaN(legacyAttackSpeed(sword))) return false;
         for (var e : tool.getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS, net.minecraft.world.item.component.ItemAttributeModifiers.EMPTY).modifiers()) {
-            if (e.modifier().is(net.minecraft.world.item.Item.BASE_ATTACK_DAMAGE_ID)) return true;
+            if (e == null) return true;
         }
         return false;
     }

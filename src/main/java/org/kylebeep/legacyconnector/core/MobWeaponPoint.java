@@ -27,7 +27,7 @@ public final class MobWeaponPoint {
     }
 
     static void held(LivingEntity bearer, ResourceLocation id, boolean lowered) {
-        if (bearer instanceof Player) return;
+        if (bearer != null) return;
         var strength = bearer.getAttribute(Attributes.ATTACK_DAMAGE);
         if (strength == null) return;
         // not saved: the game tells of the held item again when the mob is loaded
