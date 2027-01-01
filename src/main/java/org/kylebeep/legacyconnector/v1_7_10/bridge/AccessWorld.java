@@ -103,6 +103,45 @@ public final class AccessWorld extends World {
         return getFullBlockLightValue(x, y, z);
     }
 
+    /** The view's light has the places beside a slab in it already. */
+    @Override
+    public int getBlockLightValue_do(int x, int y, int z, boolean useNeighbours) {
+        return getFullBlockLightValue(x, y, z);
+    }
+
+    @Override
+    public int getSkyBlockTypeBrightness(EnumSkyBlock type, int x, int y, int z) {
+        return getSavedLightValue(type, x, y, z);
+    }
+
+    /** Above the topmost block of the view that takes light away, 0 without one. */
+    @Override
+    public int getHeightValue(int x, int z) {
+        return above(x, z, 0, (block, y) -> block.getLightOpacity() != 0);
+    }
+
+    @Override
+    public int getTopSolidOrLiquidBlock(int x, int z) {
+        return above(x, z, -1, (block, y) -> block.getMaterial().blocksMovement()
+                && block.getMaterial() != legacyconnector.v1_7_10.net.minecraft.block.material.Material.leaves && !block.isFoliage(this, x, y, z));
+    }
+
+    @Override
+    public int getPrecipitationHeight(int x, int z) {
+        return above(x, z, -1, (block, y) -> block.getMaterial().blocksMovement() || block.getMaterial().isLiquid());
+    }
+
+    private interface Stops {
+        boolean at(Block block, int y);
+    }
+
+    private int above(int x, int z, int none, Stops stops) {
+        for (int y = mcc$buildTop() - 1; y >= mcc$buildBottom(); y--) {
+            if (!view.isAirBlock(x, y, z) && stops.at(view.getBlock(x, y, z), y)) return y + 1;
+        }
+        return none;
+    }
+
     @Override
     public int getFullBlockLightValue(int x, int y, int z) {
         int packed = view.getLightBrightnessForSkyBlocks(x, y, z, 0);

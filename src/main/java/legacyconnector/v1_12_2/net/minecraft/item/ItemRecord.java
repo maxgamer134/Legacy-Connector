@@ -10,6 +10,8 @@ import legacyconnector.v1_12_2.net.minecraft.util.SoundEvent;
  */
 public class ItemRecord extends Item {
     private static final Map<SoundEvent, ItemRecord> RECORDS = new HashMap<>();
+    /** Every disc: two may have one sound, of which {@link #RECORDS} knows the last, as 1.12.2 did. */
+    private static final java.util.List<ItemRecord> DISCS = new java.util.ArrayList<>();
     private final SoundEvent sound;
     private final String displayName;
 
@@ -20,12 +22,13 @@ public class ItemRecord extends Item {
         setCreativeTab(legacyconnector.v1_12_2.net.minecraft.creativetab.CreativeTabs.MISC);
         synchronized (RECORDS) {
             RECORDS.put(soundIn, this);
+            DISCS.add(this);
         }
     }
 
     public static java.util.List<ItemRecord> mcc$all() {
         synchronized (RECORDS) {
-            return new java.util.ArrayList<>(RECORDS.values());
+            return new java.util.ArrayList<>(DISCS);
         }
     }
 

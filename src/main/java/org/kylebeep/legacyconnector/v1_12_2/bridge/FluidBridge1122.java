@@ -56,6 +56,7 @@ import org.slf4j.LoggerFactory;
  *     {@link BaseFlowingFluid}, and its block ({@link Legacy1122FluidBlock}) holds their states, so rendering, swimming, pushing and buckets go
  *     through vanilla code; the legacy block keeps flowing by its own ticks (the modern fluid never ticks), so mods' flow rules, displacement
  *     and {@code onEntityCollision} effects still run. Fluids without a block get a source-only fluid for tanks and pipes;</li>
+ *     <li>a mod's {@code BlockLiquid} that no fluid names holds the game's own water or lava ({@link org.kylebeep.legacyconnector.core.OwnLiquid});</li>
  *     <li>a fluid with a block or a universal bucket ({@code FluidRegistry.addBucketForFluid}) gets a bucket: the mod's own filled bucket
  *     ({@code new ItemBucket(fluidBlock)}) when it has one, else a modern {@link Legacy1122BucketItem} ({@code <namespace>:<fluid>_bucket}).
  *     Legacy code sees that bucket as Forge's universal bucket with the fluid in its tag ({@link #legacyFilledBucket}).</li>
@@ -151,8 +152,6 @@ public final class FluidBridge1122 {
                     LegacyRegistrar.register(net.neoforged.neoforge.registries.NeoForgeRegistries.FLUID_TYPES, id, type);
                     org.kylebeep.legacyconnector.v1_7_10.bridge.FluidBridge.formerId(net.neoforged.neoforge.registries.NeoForgeRegistries.FLUID_TYPES, id);
                     TYPES.put(type, name);
-                    if (isWaterLike(legacy)) WATER_LIKE.add(type);
-                    else if (isLavaLike(legacy)) LAVA_LIKE.add(type);
                     var modernBlock = block == null ? null : BlockBridge1122.modern(block);
                     if (modernBlock instanceof Legacy1122FluidBlock fluidBlock && fluidBlock.mcc$fluid() == null) {
                         Binding binding = new Binding(fluidBlock);
@@ -186,6 +185,7 @@ public final class FluidBridge1122 {
             NAMES.put(modern, name);
         }
         bindSharedBlocks();
+        bindGameLiquids();
         registered = true;
         LOG.info("Registered {} 1.12.2 fluid(s) as modern fluids ({} placed in the world as fluids, {} with buckets)", MODERN.size(), flowing, buckets);
     }
@@ -212,6 +212,38 @@ public final class FluidBridge1122 {
             }
         }
         if (shared > 0) LOG.info("{} 1.12.2 fluid block(s) hold the fluid of another block of theirs", shared);
+    }
+
+    /** The mods' liquid blocks that no Forge fluid names: water or lava by their material. */
+    private static void bindGameLiquids() {
+        int bound = 0;
+        for (var block : BlockBridge1122.modBlocks()) {
+            try {
+                if (block instanceof legacyconnector.v1_12_2.net.minecraft.block.BlockLiquid liquid && BlockBridge1122.modern(block) instanceof Legacy1122FluidBlock modern
+                        && bindGame(liquid, modern)) bound++;
+            } catch (RuntimeException | LinkageError e) {
+                LOG.warn("Could not make {} the game's water or lava", block, e);
+            }
+        }
+        if (bound > 0) LOG.info("{} 1.12.2 liquid block(s) without a fluid of their own hold the game's water or lava", bound);
+    }
+
+    /** False when it holds a fluid already, is neither water nor lava, or is not drawn as a liquid (the fluid would be drawn over its model). */
+    static boolean bindGame(legacyconnector.v1_12_2.net.minecraft.block.BlockLiquid legacy, Legacy1122FluidBlock modern) {
+        if (modern.mcc$fluid() != null || modern.mcc$holdsGameFluid()) return false;
+        var material = legacy.getMaterialLegacy();
+        boolean lava = material == legacyconnector.v1_12_2.net.minecraft.block.material.Material.LAVA;
+        if (!lava && material != legacyconnector.v1_12_2.net.minecraft.block.material.Material.WATER) return false;
+        if (legacy.getRenderType(legacy.getDefaultState()) != legacyconnector.v1_12_2.net.minecraft.util.EnumBlockRenderType.LIQUID) return false;
+        var source = lava ? net.minecraft.world.level.material.Fluids.LAVA : net.minecraft.world.level.material.Fluids.WATER;
+        var flowing = lava ? net.minecraft.world.level.material.Fluids.FLOWING_LAVA : net.minecraft.world.level.material.Fluids.FLOWING_WATER;
+        FluidState[] byMeta = new FluidState[16];
+        for (int meta = 0; meta < 16; meta++) {
+            int level = Binding.level(legacy, meta);
+            byMeta[meta] = level == 0 ? source.getSource(false) : level < 8 ? flowing.getFlowing(8 - level, false) : flowing.getFlowing(8, true);
+        }
+        modern.mcc$bindGame(byMeta);
+        return true;
     }
 
     /** Whether the legacy fluid is lava in 1.12 terms: its block's material is {@code Material.LAVA} (what burns, slows and lights entities there). */
@@ -281,109 +313,30 @@ public final class FluidBridge1122 {
         return isWaterLike(legacy) ? 0.1F : isLavaLike(legacy) ? 2.0F : 0.0F;
     }
 
-    /** Fluid types of fluids with the water material (not vanilla water). */
-    private static final java.util.List<FluidType> WATER_LIKE = new java.util.concurrent.CopyOnWriteArrayList<>();
-
     /**
      * Whether a modern fluid type is water in 1.12 terms: vanilla water or a legacy fluid of the water material. 1.12's {@code inWater} and
      * drowning went by the material (handleMaterialAcceleration with Material.WATER), so a mod's own water counted: The Betweenlands' fish
      * refill their air while {@code inWater} and drowned in the dimension's swamp water, which is not vanilla water here.
      */
     public static boolean isWaterType(FluidType type) {
-        return type == net.neoforged.neoforge.common.NeoForgeMod.WATER_TYPE.value() || WATER_LIKE.contains(type);
-    }
-
-    /** Whether the entity is in water in 1.12 terms (see {@link #isWaterType}). */
-    public static boolean inWater(net.minecraft.world.entity.Entity entity) {
-        if (entity.isInWater()) return true;
-        for (FluidType type : WATER_LIKE) {
-            if (entity.isInFluidType(type)) return true;
-        }
-        return false;
-    }
-    /** Whether the entity's eyes are in water in 1.12 terms (see {@link #isWaterType}). */
-    public static boolean eyeInWater(net.minecraft.world.entity.Entity entity) {
-        if (entity.isEyeInFluid(net.minecraft.tags.FluidTags.WATER)) return true;
-        for (FluidType type : WATER_LIKE) {
-            if (entity.isEyeInFluidType(type)) return true;
-        }
-        return false;
-    }
-
-    /** Fluid types of fluids with the lava material (not vanilla lava). */
-    private static final java.util.List<FluidType> LAVA_LIKE = new java.util.concurrent.CopyOnWriteArrayList<>();
-    /** Entities inside a water-like fluid, with where they were a tick before: a player's own motion is not known on the server, its positions are. */
-    private static final Map<net.minecraft.world.entity.Entity, net.minecraft.world.phys.Vec3> SWIMMERS = new com.google.common.collect.MapMaker().weakKeys().makeMap(); // identity: Entity.equals compares ids (client and server twins)
-
-    public static void register(net.neoforged.bus.api.IEventBus game) {
-        game.addListener(FluidBridge1122::onEntityTick);
+        return type == net.neoforged.neoforge.common.NeoForgeMod.WATER_TYPE.value() || type instanceof LegacyFluidType legacy && legacy.water();
     }
 
     /**
-     * The modern game plays the splash and swimming sounds only for water itself ({@code isInWater} is the water fluid type): a 1.12 fluid with the
-     * water material (Candy World's liquid chocolate, oil) splashed and sounded like water there, so the sounds are played for it here.
+     * Takes the mods' liquids out of what the game found around an entity ({@code height by type}) and returns how deep it stands in those of the water
+     * material, 0 when in none: they are water to everyone who asks ({@code isInWater}), as 1.12.2 asked the material alone. Lava is looked for by its own rule
+     * ({@link org.kylebeep.legacyconnector.core.MaterialLava}); in a liquid of any other material nobody swam, burned or drowned. Orbs and carts were pushed
+     * by water and no more.
      */
-    private static void onEntityTick(net.neoforged.neoforge.event.tick.EntityTickEvent.Post event) {
-        if (WATER_LIKE.isEmpty() && LAVA_LIKE.isEmpty()) return;
-        var entity = event.getEntity();
-        if (entity.level().isClientSide()) return;
-        // the modern game burns only in vanilla lava (isInLava is the lava fluid type): 1.12 burned in every fluid whose block had the lava material
-        for (FluidType type : LAVA_LIKE) {
-            if (entity.getFluidTypeHeight(type) > 0.0D && !entity.isRemoved()) {
-                entity.lavaHurt();
-                entity.fallDistance *= 0.5F;
-                break;
-            }
+    public static double takeOut(net.minecraft.world.entity.Entity entity, it.unimi.dsi.fastutil.objects.Object2DoubleMap<FluidType> found) {
+        double deep = 0.0D;
+        for (var all = found.object2DoubleEntrySet().iterator(); all.hasNext();) {
+            var one = all.next();
+            if (!(one.getKey() instanceof LegacyFluidType type)) continue;
+            if (type.water()) deep = Math.max(deep, one.getDoubleValue());
+            all.remove();
         }
-        if (WATER_LIKE.isEmpty() || !(entity instanceof net.minecraft.world.entity.LivingEntity)) return;
-        boolean in = false;
-        for (FluidType type : WATER_LIKE) {
-            if (entity.getFluidTypeHeight(type) > 0.0D) {
-                in = true;
-                break;
-            }
-        }
-        if (!in) {
-            SWIMMERS.remove(entity);
-            return;
-        }
-        var last = SWIMMERS.put(entity, entity.position());
-        boolean was = last != null;
-        if (entity.isSpectator()) return;
-        var motion = last == null ? entity.getDeltaMovement() : entity.position().subtract(last);
-        var random = entity.getRandom();
-        if (!was && entity.tickCount > 1) {
-            float volume = Math.min(1.0F, (float) Math.sqrt(motion.x * motion.x * 0.2D + motion.y * motion.y + motion.z * motion.z * 0.2D) * 0.2F);
-            entity.level().playSound(null, entity.getX(), entity.getY(), entity.getZ(), net.minecraft.sounds.SoundEvents.GENERIC_SPLASH,
-                    entity.getSoundSource(), Math.max(0.2F, volume), 1.0F + (random.nextFloat() - random.nextFloat()) * 0.4F);
-            splashParticles(entity, motion);
-        } else if (entity.tickCount % 12 == 0 && motion.horizontalDistanceSqr() > 0.0004D) {
-            entity.level().playSound(null, entity.getX(), entity.getY(), entity.getZ(), net.minecraft.sounds.SoundEvents.GENERIC_SWIM,
-                    entity.getSoundSource(), 0.4F, 1.0F + (random.nextFloat() - random.nextFloat()) * 0.4F);
-        }
-    }
-
-    /**
-     * The bubbles and splash drops of {@code Entity.doWaterSplashEffect}. The modern game calls it only for the water fluid tag
-     * ({@code updateInWaterStateAndDoFluidPushing}), so a fluid of the water material (Candy World's liquid chocolate) showed no bubbles when jumped into;
-     * the server sends the same particles to the clients around.
-     */
-    private static void splashParticles(net.minecraft.world.entity.Entity entity, net.minecraft.world.phys.Vec3 motion) {
-        if (!(entity.level() instanceof net.minecraft.server.level.ServerLevel level)) return;
-        var random = entity.getRandom();
-        float width = entity.getBbWidth();
-        double surface = Math.floor(entity.getY()) + 1.0D;
-        int n = (int) (1.0F + width * 20.0F);
-        for (int i = 0; i < n; i++) {
-            double ox = (random.nextDouble() * 2.0D - 1.0D) * width, oz = (random.nextDouble() * 2.0D - 1.0D) * width;
-            level.sendParticles(net.minecraft.core.particles.ParticleTypes.BUBBLE, entity.getX() + ox, surface - 0.125D, entity.getZ() + oz, 0,
-                    motion.x, motion.y - random.nextDouble() * 0.2D, motion.z, 1.0D);
-        }
-        for (int i = 0; i < n; i++) {
-            double ox = (random.nextDouble() * 2.0D - 1.0D) * width, oz = (random.nextDouble() * 2.0D - 1.0D) * width;
-            level.sendParticles(net.minecraft.core.particles.ParticleTypes.SPLASH, entity.getX() + ox, surface, entity.getZ() + oz, 0,
-                    motion.x, motion.y, motion.z, 1.0D);
-        }
+        return entity instanceof net.minecraft.world.entity.ExperienceOrb || entity instanceof net.minecraft.world.entity.vehicle.AbstractMinecart ? 0.0D : deep;
     }
 
     private static boolean registerBucket(String name, legacyconnector.v1_12_2.net.minecraftforge.fluids.Fluid legacy, Fluid modern, ResourceLocation fluidId) {
@@ -903,14 +856,39 @@ public final class FluidBridge1122 {
             return Properties.create().descriptionId(key == null ? "fluid." + legacy.getName() : key)
                     .density(legacy.getDensity()).temperature(legacy.getTemperature()).viscosity(viscosity)
                     .lightLevel(Math.max(0, Math.min(15, legacy.getLuminosity())))
-                    // water moves entities at 0.014 with viscosity 1000; lava (6000) at a sixth of it
-                    .motionScale(0.014D * Math.min(1.0D, Math.max(0.1D, 1000.0D / viscosity)))
-                    .canSwim(!gas).canDrown(!gas).canPushEntity(!gas).fallDistanceModifier(gas ? 1.0F : 0.0F)
+                    .fallDistanceModifier(gas ? 1.0F : 0.0F)
                     .canExtinguish(!gas && legacy.getTemperature() < 373 && !isLavaLike(legacy)).canHydrate(false).canConvertToSource(false).supportsBoating(false);
         }
 
         private legacyconnector.v1_12_2.net.minecraftforge.fluids.Fluid legacy() {
             return FluidRegistry.getFluid(name);
+        }
+
+        /** Whether its block is of the water material; asked each time, as below. */
+        boolean water() {
+            var legacy = legacy();
+            return legacy != null && isWaterLike(legacy);
+        }
+
+        /** World.handleMaterialAcceleration, Entity.isInsideOfMaterial: only water pushed, by 0.014 whatever its thickness, and only in water one drowned. */
+        @Override
+        public boolean canPushEntity(net.minecraft.world.entity.Entity entity) {
+            return water();
+        }
+
+        @Override
+        public double motionScale(net.minecraft.world.entity.Entity entity) {
+            return 0.014D;
+        }
+
+        @Override
+        public boolean canSwim(net.minecraft.world.entity.Entity entity) {
+            return water();
+        }
+
+        @Override
+        public boolean canDrownIn(net.minecraft.world.entity.LivingEntity entity) {
+            return water();
         }
 
         /** The block is mostly made after the fluid was registered, so it is asked each time. */

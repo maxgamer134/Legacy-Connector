@@ -39,14 +39,20 @@ public final class ContainerHooks {
 
     public static void register(IEventBus bus) {
         registerDrawing(bus);
+        bus.addListener((net.neoforged.neoforge.client.event.ClientTickEvent.Post e) -> {
+            var mc = net.minecraft.client.Minecraft.getInstance();
+            boolean any = !GuiContainerManager.objectHandlers.isEmpty() || !legacyconnector.v1_7_10.codechicken.nei.forge.GuiContainerManager.objectHandlers.isEmpty();
+            GuiContainer gui = any && mc.player != null && mc.screen instanceof AbstractContainerScreen<?> s ? ScreenEvents1710.windowOf(s) : null;
+            if (gui != null) tick(gui);
+        });
         bus.addListener((ScreenEvent.KeyPressed.Pre e) -> {
             leftOverAsked = false;
             GuiContainer gui = input(e.getScreen());
-            if (gui != null && key(gui, character(e.getKeyCode(), e.getModifiers()), LegacyKeys.toLegacy(e.getKeyCode()))) e.setCanceled(true);
+            if (gui != null && key(gui, character(e), LegacyKeys.toLegacy(e.getKeyCode()))) e.setCanceled(true);
         });
         bus.addListener((ScreenEvent.KeyPressed.Post e) -> {
             GuiContainer gui = leftOverAsked ? null : input(e.getScreen());
-            if (gui != null && leftOverKey(gui, character(e.getKeyCode(), e.getModifiers()), LegacyKeys.toLegacy(e.getKeyCode()))) e.setCanceled(true);
+            if (gui != null && leftOverKey(gui, character(e), LegacyKeys.toLegacy(e.getKeyCode()))) e.setCanceled(true);
         });
         bus.addListener((ScreenEvent.MouseButtonPressed.Pre e) -> {
             pressedAt = System.currentTimeMillis();
@@ -115,6 +121,18 @@ public final class ContainerHooks {
             if (gui == null) return;
             int dx = ScreenEvents1710.offsetOf(gui);
             inFrame(e.getGuiGraphics(), dx - screen.getGuiLeft(), -screen.getGuiTop(), OBJECTS_Z, () -> objects(gui, e.getMouseX() - dx, e.getMouseY()));
+        });
+    }
+
+    /** A tick of an open window, which the object handlers of both shapes were told of. */
+    static void tick(GuiContainer gui) {
+        for (var h : GuiContainerManager.objectHandlers) ask(h, null, () -> {
+            h.guiTick(gui);
+            return null;
+        });
+        for (var h : legacyconnector.v1_7_10.codechicken.nei.forge.GuiContainerManager.objectHandlers) ask(h, null, () -> {
+            h.guiTick(gui);
+            return null;
         });
     }
 
@@ -189,10 +207,9 @@ public final class ContainerHooks {
         return (int) x - ScreenEvents1710.offsetOf(gui);
     }
 
-    /** The character LWJGL 2 gave with a key: the letter or digit on it; the modern game sends it apart, after the key. */
-    static char character(int key, int modifiers) {
-        if (key < 32 || key > 126 || (modifiers & org.lwjgl.glfw.GLFW.GLFW_MOD_CONTROL) != 0) return 0;
-        return (modifiers & org.lwjgl.glfw.GLFW.GLFW_MOD_SHIFT) != 0 ? (char) key : Character.toLowerCase((char) key);
+    /** The character LWJGL 2 gave with a key: what it types; the modern game sends it apart, after the key. */
+    private static char character(ScreenEvent.KeyPressed e) {
+        return org.kylebeep.legacyconnector.core.input.KeyCharacters.of(e.getKeyCode(), e.getScanCode(), org.lwjgl.glfw.GLFW.GLFW_PRESS, e.getModifiers());
     }
 
     // ------------------------------------------------------------------ what NEI's manager did, over both shapes of handler

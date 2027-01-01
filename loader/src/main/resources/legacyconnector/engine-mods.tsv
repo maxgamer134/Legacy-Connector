@@ -23,6 +23,7 @@ euphoriacompanion	1.7.10,1.6.4,1.5.2,1.4.7,1.2.5,1.12.2	Euphoria Companion	Iris	
 crash_assistant	1.7.10,1.6.4,1.5.2,1.4.7,1.2.5,1.12.2	Crash Assistant		1.7.10 JVM crash window (AWT); not applicable to 1.21.1
 notfine	1.7.10,1.6.4,1.5.2,1.4.7,1.2.5,1.12.2	NotFine	Sodium / Embeddium	1.7.10 graphics options; use a modern renderer/options mod
 neid	1.7.10,1.6.4,1.5.2,1.4.7,1.2.5,1.12.2	NEID		1.7.10 ID limit extender; 1.21.1 has no ID limits
+sparknh	1.7.10	sparkNH	Spark	spark for the engine of 1.7.10; install the native 1.21.1 version
 fastleafdecay	1.7.10,1.6.4,1.5.2,1.4.7,1.2.5,1.12.2,1.20.1	Fast Leaf Decay	a modern fast leaf decay mod	use a modern fast leaf decay mod
 betterloadingscreen	1.7.10,1.6.4,1.5.2,1.4.7,1.2.5,1.12.2			1.7.10 loading screen; NeoForge has its own
 bettercrashes	1.7.10,1.6.4,1.5.2,1.4.7,1.2.5,1.12.2			1.7.10 crash handling; not applicable

@@ -64,14 +64,14 @@ public class SoundManager {
     public static java.util.Map<ISound, String> mcc$get$invPlayingSounds(SoundManager m) {
         if (!net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) return new java.util.HashMap<>();
         return new org.kylebeep.legacyconnector.core.client.LiveMap<>(org.kylebeep.legacyconnector.v1_12_2.client.LegacySounds1122::playing,
-                org.kylebeep.legacyconnector.v1_12_2.client.LegacySounds1122::source);
+                org.kylebeep.legacyconnector.v1_12_2.client.LegacySounds1122::source, org.kylebeep.legacyconnector.v1_12_2.client.LegacySounds1122::takeOut);
     }
 
     /** This and the setters below do nothing: the modern sound engine has these lists itself, and a mod cannot put others in their place. */
     public static void mcc$set$invPlayingSounds(SoundManager m, java.util.Map<ISound, String> value) {
     }
 
-    /** Phantom: the same sounds by source name (1.12's {@code playingSounds}, the map {@link #invPlayingSounds} is the inverse of), a live view; the game alone adds and removes sounds. */
+    /** Phantom: the same sounds by source name (1.12's {@code playingSounds}, the map {@link #invPlayingSounds} is the inverse of), a live view; the game alone adds sounds, a mod can take one out. */
     @Deprecated
     public java.util.Map<String, ISound> playingSounds;
 
@@ -81,7 +81,7 @@ public class SoundManager {
             java.util.Map<String, ISound> out = new java.util.HashMap<>();
             mcc$get$invPlayingSounds(m).forEach((sound, source) -> out.put(source, sound));
             return out;
-        }, (source, sound) -> {}, source -> {});
+        }, (source, sound) -> {}, source -> mcc$get$invPlayingSounds(m).values().remove(source));
     }
 
     public static void mcc$set$playingSounds(SoundManager m, java.util.Map<String, ISound> value) {
@@ -163,38 +163,52 @@ public class SoundManager {
 
     public SoundManager(SoundHandler handler, legacyconnector.v1_12_2.net.minecraft.client.settings.GameSettings options) {
         this.sndHandler = handler;
+        if (mcc$INSTANCE != null) mcc$setUp(); // one a mod makes; the game's own is set up when its engine first starts, with the mods there to hear it
+    }
+
+    /** No boolean: mods find {@code loaded} as the only one. */
+    private final java.util.concurrent.atomic.AtomicBoolean mcc$isSetUp = new java.util.concurrent.atomic.AtomicBoolean();
+
+    /** Forge's {@code SoundSetupEvent}, once for each manager: mods register their codecs in it. */
+    public void mcc$setUp() {
+        if (mcc$isSetUp.getAndSet(true)) return;
+        legacyconnector.v1_12_2.net.minecraftforge.common.MinecraftForge.EVENT_BUS
+                .post(new legacyconnector.v1_12_2.net.minecraftforge.client.event.sound.SoundSetupEvent(this));
     }
 
     public void playSound(ISound sound) {
-        sndHandler.playSound(sound);
+        org.kylebeep.legacyconnector.v1_12_2.client.LegacySounds1122.play(sound, 0);
     }
 
     public void playDelayedSound(ISound sound, int delay) {
-        sndHandler.playDelayedSound(sound, delay);
+        org.kylebeep.legacyconnector.v1_12_2.client.LegacySounds1122.play(sound, delay);
     }
 
     public boolean isSoundPlaying(ISound sound) {
-        return sndHandler.isSoundPlaying(sound);
+        return org.kylebeep.legacyconnector.v1_12_2.client.LegacySounds1122.isPlaying(sound);
     }
 
     public void stopSound(ISound sound) {
-        sndHandler.stopSound(sound);
+        org.kylebeep.legacyconnector.v1_12_2.client.LegacySounds1122.stop(sound);
     }
 
     public void stopAllSounds() {
-        sndHandler.stopSounds();
+        org.kylebeep.legacyconnector.v1_12_2.client.LegacySounds1122.paused = false;
+        net.minecraft.client.Minecraft.getInstance().getSoundManager().stop();
     }
 
     public void pauseAllSounds() {
-        sndHandler.pauseSounds();
+        org.kylebeep.legacyconnector.v1_12_2.client.LegacySounds1122.paused = true;
+        net.minecraft.client.Minecraft.getInstance().getSoundManager().pause();
     }
 
     public void resumeAllSounds() {
-        sndHandler.resumeSounds();
+        org.kylebeep.legacyconnector.v1_12_2.client.LegacySounds1122.paused = false;
+        net.minecraft.client.Minecraft.getInstance().getSoundManager().resume();
     }
 
     public void setVolume(legacyconnector.v1_12_2.net.minecraft.util.SoundCategory category, float volume) {
-        sndHandler.setSoundLevel(category, volume);
+        net.minecraft.client.Minecraft.getInstance().options.getSoundSourceOptionInstance(net.minecraft.sounds.SoundSource.valueOf(category.name())).set((double) volume);
     }
 
     /** The volume slider of a category; the master volume is the listener's and counts as 1 here. */

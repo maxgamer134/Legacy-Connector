@@ -94,6 +94,7 @@ public final class LegacyParticles1122 {
                     queueState(queue[1]);
                     RenderContext.bindTexture(texture);
                 }
+                var before = RenderContext.mark(); // each particle starts from here, also after one that failed
                 for (Particle p : particles) {
                     try {
                         if (custom(p.getClass())) {
@@ -126,6 +127,7 @@ public final class LegacyParticles1122 {
                         }
                         RenderContext.quad(v, 0.0F, 1.0F, 0.0F);
                     } catch (RuntimeException | LinkageError e) {
+                        RenderContext.back(before);
                         p.setExpired();
                     }
                 }
@@ -160,6 +162,19 @@ public final class LegacyParticles1122 {
     static void queueState(int index) {
         RenderContext.setDepthWrite(index == 1);
         RenderContext.color(1.0F, 1.0F, 1.0F, 1.0F);
+    }
+
+    static void onRegisterProviders(net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent event) {
+        event.registerSpecial(org.kylebeep.legacyconnector.v1_12_2.bridge.AddedParticle1122.TYPE, (added, level, x, y, z, vx, vy, vz) -> {
+            spawnAdded(effects(), added, x, y, z, vx, vy, vz);
+            return null; // the legacy manager ticks and draws it
+        });
+    }
+
+    /** What 1.12.2's RenderGlobal did with a particle in range: the manager makes it with the factory of its number. */
+    static void spawnAdded(ParticleManager manager, org.kylebeep.legacyconnector.v1_12_2.bridge.AddedParticle1122 added, double x, double y, double z,
+            double vx, double vy, double vz) {
+        manager.spawnEffectParticle(added.id(), x, y, z, vx, vy, vz, added.argumentArray());
     }
 
     /** A vanilla particle by its 1.12 {@code EnumParticleTypes} id, as the modern particle with the same look. */

@@ -67,7 +67,10 @@ public final class McMembers1201 {
         String line = all.get(owner);
         if (line == null) return null;
         String[] f = line.split("\t", -1);
-        p = new Members(split(f.length > 1 ? f[1] : ""), split(f.length > 2 ? f[2] : ""));
+        Set<String> fields = new HashSet<>();
+        // the index is of a developer's recompiled game; captured locals have the names of the game players run
+        for (String field : split(f.length > 2 ? f[2] : "")) fields.add(CompilerNames1201.playersField(owner, field));
+        p = new Members(split(f.length > 1 ? f[1] : ""), fields);
         PARSED.put(owner, p);
         return p;
     }

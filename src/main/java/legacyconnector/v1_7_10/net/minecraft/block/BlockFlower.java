@@ -47,7 +47,7 @@ public class BlockFlower extends BlockBush {
         // 1.4.7 BlockFlower drew its constructor's tile (a mod's cattail is not a dandelion)
         IIcon sheet = mcc$sheetTile(0);
         if (sheet != null) return sheet;
-        if (field_149861_N == null || field_149861_N.length == 0 || mcc$vanilla != null) return super.getIcon(side, meta); // a vanilla wrapper keeps the vanilla rule; the fields filled for it (VanillaIconFields) are only for mods that read them
+        if (field_149861_N == null || field_149861_N.length == 0 || mcc$vanilla != null || mcc$before17()) return super.getIcon(side, meta); // a vanilla wrapper keeps the vanilla rule; the fields filled for it (VanillaIconFields) are only for mods that read them
         if (meta < 0 || meta >= field_149861_N.length) meta = 0;
         return field_149861_N[meta];
     }
@@ -59,6 +59,10 @@ public class BlockFlower extends BlockBush {
 
     @Override
     public void registerBlockIcons(IIconRegister register) {
+        if (mcc$before17()) { // up to 1.6.4 a flower block was one flower, with the block's own icon
+            super.registerBlockIcons(register);
+            return;
+        }
         String[] names = field_149860_M[field_149862_O == 1 ? 1 : 0];
         field_149861_N = new IIcon[names.length];
         for (int i = 0; i < names.length; ++i) field_149861_N[i] = register.registerIcon(names[i]);
@@ -66,11 +70,15 @@ public class BlockFlower extends BlockBush {
 
     @Override
     public int damageDropped(int meta) {
-        return meta;
+        return mcc$before17() ? super.damageDropped(meta) : meta;
     }
 
     @Override
     public void getSubBlocks(Item item, CreativeTabs tab, List list) {
+        if (mcc$before17()) {
+            super.getSubBlocks(item, tab, list);
+            return;
+        }
         String[] names = field_149860_M[field_149862_O == 1 ? 1 : 0];
         for (int i = 0; i < names.length; ++i) list.add(new ItemStack(item, 1, i));
     }

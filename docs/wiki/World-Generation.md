@@ -19,7 +19,7 @@ split the dimensions with `instanceof` and let the overworld be the default bran
 block, which ends unbounded downward scans; for generators that layer is 256 blocks deeper, `core/worldgen/WorldFloor`, because "is the block under the
 surface solid" had to say no in the void, #307.) The End gets the populate and ore events but no `DecorateBiomeEvent`, as its decorator posted none.
 The Nether gets what Forge's Nether generators posted, in their order: no `OreGenEvent.Pre`/`Post`, the `Populate` kinds lava, fire and glowstone
-(1.12.2 also magma and trapped lava, after populate Post), `Decorate` for `SHROOM` only, quartz through the ore gate.
+(1.12.2 also magma and trapped lava, after populate Post), `Decorate` for `SHROOM` only, and of the ores `QUARTZ`; the gold of today's Nether asks for nothing.
 `ReplaceBiomeBlocks` goes out in all three vanilla dimensions between the bare terrain and the surface (`NoiseSurfaceHookMixin`; 1.7.10 in block arrays, 128 high in the
 Nether and the End, 1.12.2 in a `ChunkPrimer`): only blocks a handler changed are written back, and `DENY` skips the modern surface. The overworld gets the `Populate` kinds (lake by chance, lava, dungeon, animals, ice) and every `Decorate` kind in the order of
 Forge's decorator (`TerrainEvents1710`/`1122.overworld`): Botania's flowers and Actually Additions' wild plants generate from them. A chunk of a legacy biome
@@ -27,9 +27,12 @@ gets the decoration events from its own decorator, a mod dimension from its own 
 a denied `Populate` `DUNGEON`, `LAVA` or `ICE` and a denied `Decorate` kind (trees, big mushrooms, flowers, grass, dead bushes, lily pads,
 mushrooms, reeds, pumpkins, cacti, springs, sand, clay and gravel disks, mossy rocks, ice spikes, desert wells, fossils) stop the game's features of that
 kind, in 1.7.10 and the versions on it and in 1.8.9 to 1.12.2 (`core/worldgen/DeniedKinds`, which tells trees and huge mushrooms by what a feature builds, whatever the biome, and the other kinds by the name of the `minecraft:` placed feature; switch
-`worldgen.deniedKinds`). 1.12.2 also asked from the classes of some biomes: sixteen times for a tree in a roofed forest (one time in twenty for a big mushroom), once more for flowers in forests and taigas, for grass in plains and savannas, for grass and pumpkins in jungles. Otherwise each event goes out once per chunk: when the first feature of its kind is about to be placed, which is before `Populate.Pre`,
-or else with the other population events. A chunk of a legacy biome is not asked for decoration kinds (its own decorator does). A handler that
-throws has not denied. A denied `ANIMALS` keeps the game's animals out of that new chunk (not those that spawn later). Water lakes (`LAKE`, which the game no longer has) and the Nether's and End's kinds that are denied change nothing.
+`worldgen.deniedKinds`). 1.12.2 also asked from the classes of some biomes: sixteen times for a tree in a roofed forest (one time in twenty for a big mushroom), once more for flowers in forests and taigas, for grass in plains and savannas, for grass and pumpkins in jungles. Otherwise each event goes out once per chunk: when the first feature of its kind is about to be placed,
+or else with the other population events. A question that comes with a feature brings the events that stood before it (`core/worldgen/EventOrder`): in the Nether all of them,
+in the overworld and the End `Populate.Pre`, the lakes and dungeons, `Decorate.Pre` and the ores in their old order, from dirt to lapis, between `OreGenEvent.Pre` and `Post`
+(every kind is asked for once per chunk, also in the End). So with a mod that listens for one of these questions, `Pre` goes out before the chunk's features and not after them.
+Decoration kinds do not wait for each other, and rocks, ice spikes, wells and fossils are asked for before the ores, as the game makes them. A chunk of a legacy biome is not asked for decoration kinds (its own decorator does). A handler that
+throws has not denied. A denied `ANIMALS` keeps the game's animals out of that new chunk (not those that spawn later). A denied water lake (`LAKE`, which the game no longer has) changes nothing. The Nether's denied `NETHER_LAVA`, `FIRE`, `GLOWSTONE`, `NETHER_MAGMA`, `NETHER_LAVA2` and `SHROOM` stop those features there.
 Failures of legacy code on these paths are logged through `core/worldgen/GenerationFailures`: mod, place and stack once per failing thing, then at
 powers of two.
 
@@ -254,6 +257,11 @@ modern feature:
   A name no block has (`UNKNOWN_NAME`, or a block the mod dropped) is air that is placed, as in 1.12.2; it no longer stops the whole file.
   Not read: the upper halves of vanilla doors (their old state lies in the lower half) and formats of a 1.7.10 mod's own.
   Files under `assets/minecraft/structures/` stay where they are: as mod data they would replace the game's own templates, which 1.12.2 found first.
+- **The game's own templates by their old names.** A 1.9 to 1.12.2 mod that asks the template manager for `fossils/fossil_spine_01`, `igloo/igloo_top`, `endcity/ship`
+  or `mansion/entrance` gets today's file (`fossil/spine_1`, `igloo/top`, `end_city/ship`, `woodland_mansion/entrance`) with the blocks in the order 1.12.2 saved them,
+  which decides what a placement with less than full integrity leaves out. 112 of the 113 are there; `endcity/third_floor_b`, which 1.12.2 never built, is gone.
+  Today's files differ in a few places: no mushrooms in `mansion/1x2_a7`, two older wheat plants in `mansion/1x2_a2`, pumpkins without a face and grown stems in `mansion/1x2_a8`,
+  no air around the stairs of `endcity/tower_base`. The contents of chests and brewing stands and the data of banners, skulls and pots are in today's format.
 - **Falling marker blocks** (1.7.10 to 1.12.2): a falling block stays where it is until its entity's first tick, which takes it, or ends the entity when
   another block stands there by then (`core/FallingStart`). Mods use such blocks as markers that place a structure or move themselves in the same update.
   1.12.2's own `BlockFalling` takes the block at once instead, and ends the entity when legacy code writes to its place in the same update tick.
@@ -277,7 +285,7 @@ modern feature:
   worker has already filled with terrain (status NOISE or later), else the chunk generator's base column (rock, water and air without
   surface or carvers; in a dimension a legacy generator makes, that generator's own terrain, column by column, the same blocks the chunk will have).
   Both shims read this way (1.12.2 and the versions hosted on it since 2026-12-23: before, such a read gave air or terrain, depending on how far
-  the other worker threads were). Terrain made for such a read in the middle of a population leaves the population's random numbers alone (`OwnRandoms`). Base columns cost a full noise evaluation each, so they are shared by all generation threads of a level in a
+  the other worker threads were). Terrain made for such a read in the middle of a population leaves the population's random numbers alone (`OwnRandoms`). A mod's biome layer that keeps a random of its own and goes on drawing from it (ATG's volcano heights) gets one seeded with the area while an area is worked out (`LayerRandoms`), so the order of the questions does not move a biome or a stronghold. Base columns cost a full noise evaluation each, so they are shared by all generation threads of a level in a
   lock-free table instead of being recomputed per thread.
 - To remove one generator, use a `neoforge:remove_features` biome modifier with its id (or the tag for all) in step
   `top_layer_modification`; to change it, override its configured or placed feature (e.g. add placement modifiers, or point
@@ -384,7 +392,8 @@ biome features) keep running their deep pass from the legacy decorator.
 Outside world generation, code that hard-codes the old range is rewritten by the loader to ask the world for its real one:
 `y < 0` / `y >= 256` checks on the y parameter of a method taking `(World, x, y, z)` (`BuildHeightRewriter`, RotaryCraft's
 placement bounds; also `y > 0.0` on the `double y` of a `(double x, double y, double z, ...)` method of a class holding one world
-field, IC2's explosion rays, which stopped at once below y=0, #324), and a tile entity's clamp of a height it picked around itself to the bedrock floor, `if (y < K) y = K`
+field, IC2's explosion rays, which stopped at once below y=0, #324; also the height of a position object whose `pos.x, pos.y, pos.z` the same method hands to a call
+right after a world, RedPower's frame motor, #889), and a tile entity's clamp of a height it picked around itself to the bedrock floor, `if (y < K) y = K`
 with K 0..8 on a local computed from `yCoord` (`WorldFloorClampRewriter`, Thaumcraft's Arcane Lamp), which then counts K from
 the world's bottom, and a `Math.abs` that is the last operation of the y argument of `Entity.setPosition` (or of a store into `posY`) is dropped
 (`EntityHeightAbsRewriter`: Traincraft's slope code did `setPosition(x, Math.abs(y), z)`, which threw a train below y=0 into the sky, #105).
@@ -398,7 +407,7 @@ part of a packed key, beside a `ChunkPrimer`, on a position that may be the cons
 The legacy `ChunkCache` (renderers, pathfinding) reads the world's real range too. So does the shim's own copy of vanilla code that
 mods' blocks and saplings run on a live world (the loader rewrites only mod jars): `BlockFalling` (a legacy falling block below y=0 fell no further),
 `BlockMushroom.canBlockStay`, `BlockLilyPad.canBlockStay`, `WorldGenHugeTrees` and `WorldGenBigMushroom` (mega trees and huge mushrooms a mod's
-sapling or bonemeal grows refused anything below y=1) and `EmptyChunk`'s queued raw writes; scenario `mc1710-below-zero`. Generation views and
+sapling or bonemeal grows refused anything below y=1; `WorldGenHugeTrees` made by a 1.4.7 to 1.6.4 mod itself is their own giant jungle tree, not 1.7.10's) and `EmptyChunk`'s queued raw writes; scenario `mc1710-below-zero`. Generation views and
 0..256 dimensions answer the 1.7.10 range, so nothing changes there.
 
 ### Same seed, same place?

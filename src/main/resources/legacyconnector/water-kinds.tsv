@@ -1,0 +1,63 @@
+# Names of blocks and the block of today's game that each is a kind of. Whether a liquid washes such a block away is asked of today's block itself.
+# words, then today's block, then where the words stand in the name: "end" or "any". A name that tells two kinds tells none (candle and lever).
+# Left out on purpose, because names use the word for other things: light, leaves (fallen leaves), wall (paint on a wall), grate.
+candle	candle	any
+candelabra	candle	any
+lantern	lantern	end
+chain	chain	end
+campfire	campfire	end
+scaffolding	scaffolding	end
+hanging sign	oak_hanging_sign	end
+sign	oak_sign	end
+end rod	end_rod	end
+lightning rod	lightning_rod	end
+amethyst cluster	amethyst_cluster	end
+amethyst bud	small_amethyst_bud	end
+pointed dripstone	pointed_dripstone	end
+coral	tube_coral	end
+coral fan	tube_coral_fan	end
+sea pickle	sea_pickle	end
+kelp	kelp	end
+kelp plant	kelp_plant	end
+seagrass	seagrass	end
+conduit	conduit	end
+turtle egg	turtle_egg	end
+bamboo	bamboo	end
+bamboo sapling	bamboo_sapling	end
+bell	bell	end
+beehive	beehive	end
+bee nest	bee_nest	end
+lectern	lectern	end
+grindstone	grindstone	end
+stonecutter	stonecutter	end
+composter	composter	end
+decorated pot	decorated_pot	end
+glow lichen	glow_lichen	end
+sculk vein	sculk_vein	end
+sculk sensor	sculk_sensor	end
+sculk shrieker	sculk_shrieker	end
+mangrove propagule	mangrove_propagule	end
+hanging roots	hanging_roots	end
+big dripleaf	big_dripleaf	end
+big dripleaf stem	big_dripleaf_stem	end
+small dripleaf	small_dripleaf	end
+candle cake	candle_cake	end
+ladder	ladder	end
+rail	rail	end
+pressure plate	stone_pressure_plate	end
+trapdoor	oak_trapdoor	end
+trap door	oak_trapdoor	end
+fence	oak_fence	end
+fence gate	oak_fence_gate	end
+slab	stone_slab	end
+stairs	stone_stairs	end
+pane	glass_pane	end
+torch	torch	any
+lever	lever	any
+button	stone_button	any
+flower pot	flower_pot	any
+flowerpot	flower_pot	any
+lily pad	lily_pad	any
+lilypad	lily_pad	any
+tripwire	tripwire	end
+door	oak_door	end

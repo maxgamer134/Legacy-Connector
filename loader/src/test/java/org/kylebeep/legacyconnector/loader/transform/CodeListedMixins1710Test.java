@@ -67,6 +67,9 @@ class CodeListedMixins1710Test implements Opcodes {
         return n;
     }
 
+    private MixinQueue.Decisions own;
+    private String lists = "";
+
     private Map<String, JsonObject> applied(Set<String> dropped, String... configs) {
         Map<String, ClassInfo> shim = new HashMap<>();
         for (String c : List.of("java/lang/Object", TESSELLATOR, SKULL)) shim.put(c, new ClassInfo(c, c.startsWith("java") ? null : "java/lang/Object", List.of(), ACC_PUBLIC));
@@ -74,10 +77,10 @@ class CodeListedMixins1710Test implements Opcodes {
         Hierarchy h = new Hierarchy(new ShimIndex(shim), getClass().getClassLoader(), Map.of(), LegacyVersion.V1_7_10);
         for (ClassNode n : nodes.values()) h.addLocal(ClassInfo.of(n));
         Map<String, byte[]> files = new LinkedHashMap<>();
-        for (String c : configs) files.put(c, "{\"package\": \"lib.mixins\"}".getBytes(StandardCharsets.UTF_8));
+        for (String c : configs) files.put(c, ("{\"package\": \"lib.mixins\"" + lists + "}").getBytes(StandardCharsets.UTF_8));
         LegacyJar jar = new LegacyJar(Path.of("lib.jar"));
         jar.version = LegacyVersion.V1_7_10;
-        LegacyMixinConfigs.apply(jar, files, nodes, h, dropped);
+        LegacyMixinConfigs.apply(jar, files, nodes, h, dropped, n -> n, LegacyModSet.of(id -> false, List.of(), "1.7.10"), own, new HashSet<>());
         Map<String, JsonObject> out = new LinkedHashMap<>();
         for (String c : jar.mixinConfigResources) out.put(c, new Gson().fromJson(new String(files.get(c), StandardCharsets.UTF_8), JsonObject.class));
         return out;
@@ -107,6 +110,21 @@ class CodeListedMixins1710Test implements Opcodes {
         Set<String> dropped = new HashSet<>();
         assertTrue(applied(dropped, "mixins.lib.late.json").isEmpty());
         assertTrue(dropped.isEmpty());
+    }
+
+    /** What the mod's loader named is applied, and only that; a file that has the lists, but empty, says no more than one without them. */
+    @Test
+    void theMixinsTheModsLoaderNamesAreApplied() {
+        type("other/Machine", 0);
+        mixin("lib/mixins/MixinMachine", "other/Machine", null);
+        mixin("lib/mixins/MixinOff", "other/Machine", null);
+        mixin("lib/mixins/MixinSkull", SKULL, "lib/Rotating");
+        own = new MixinQueue.Decisions(Set.of(), Map.of(), List.of(), Map.of("mixins.lib.late.json", Set.of("MixinMachine")));
+        for (String empty : List.of("", ", \"mixins\": [], \"client\": [], \"server\": []")) {
+            lists = empty;
+            var config = applied(new HashSet<>(), "mixins.lib.late.json").values().iterator().next();
+            assertEquals("[\"MixinSkull\",\"MixinMachine\"]", config.get("mixins").toString());
+        }
     }
 
     @Test

@@ -103,6 +103,15 @@ OWN = {
     "death.fell.accident.water": "%1$s fell out of the water", "title.oldgl1": "This graphics card is old:", "title.oldgl2": "newer versions may not run on it."}
 OWN.update({"commands." + key: text for key, text in {  # what the game's commands told (core/commands/OldAnswers)
     "setblock.noChange": "The block there is already as asked",
+    "setblock.notFound": "There is no block called %s",
+    "setblock.tagError": "The data tag cannot be read: %s",
+    "testforblock.usage": "/testforblock <x> <y> <z> <block> [data or state] [data tag]",
+    "testforblock.outOfWorld": "That place is not loaded or outside of the world",
+    "testforblock.failed.tile": "At %s, %s, %s is %s, not %s",
+    "testforblock.failed.data": "The block at %s, %s, %s has the data %s, not %s",
+    "testforblock.failed.tileEntity": "The block at %s, %s, %s holds no data",
+    "testforblock.failed.nbt": "The block at %s, %s, %s holds other data",
+    "testforblock.success": "The block at %s, %s, %s is as asked",
     "setblock.outOfWorld": "That place is not loaded or outside of the world",
     "fill.tooManyBlocks": "%s blocks are too many, the most is %s",
     "fill.outOfWorld": "Not all of that area is loaded and inside of the world",
@@ -119,6 +128,7 @@ OWN.update({"commands." + key: text for key, text in {  # what the game's comman
     "weather.clear": "The sky clears up",
     "weather.rain": "It begins to rain",
     "weather.thunder": "A thunderstorm begins",
+    "gamerule.norule": "No such game rule: %s",
     "gamerule.success": "The game rule %s is now %s",
     "effect.success": "%s (id %s, level %s) given to %s for %s seconds",
     "effect.success.removed": "%s taken from %s",

@@ -145,6 +145,7 @@ public final class PageInput {
                     h.drawForeground(i);
                 }
             } catch (RuntimeException | LinkageError e) {
+                org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.failed();
                 if (INPUT_FAILED.add(h.getClass())) LOG.warn("NEI handler {} failed to draw a recipe page: {}", h.getClass().getName(), e.toString());
             } finally {
                 org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.end();

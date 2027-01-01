@@ -2,7 +2,6 @@ package org.kylebeep.legacyconnector.v1_12_2.client;
 
 import java.lang.ref.WeakReference;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -63,12 +62,14 @@ public final class Models1122 {
         synchronized (MODERN) {
             MODERN.clear();
         }
-        BLOCK_ONLY.clear();
+        synchronized (BLOCK_ONLY) {
+            BLOCK_ONLY.clear();
+        }
     }
 
     private record LocationIndex(Map<String, List<net.minecraft.client.resources.model.ModelResourceLocation>> modern,
             Map<IBlockState, net.minecraft.client.resources.model.ModelResourceLocation> states,
-            Map<String, ModelResourceLocation> originals) {}
+            Map<String, ModelResourceLocation> originals, Map<String, IBlockState> built) {}
     private static volatile LocationIndex locations;
     private static long locationGeneration;
 
@@ -94,6 +95,7 @@ public final class Models1122 {
     public static IBakedModel legacy(BakedModel modern) {
         if (modern == null) return null;
         if (modern instanceof ModernView view) return view.legacy;
+        if (modern instanceof BlendedBlockItems1122.Picks picks) return legacy(picks.original());
         return wrapper(LEGACY, modern, LegacyView::new);
     }
 
@@ -145,7 +147,7 @@ public final class Models1122 {
     }
 
     private static final ThreadLocal<java.util.Set<Object>> BLOCK_ONLY_ACTIVE = ThreadLocal.withInitial(java.util.HashSet::new);
-    private static final Map<IBakedModel, IBakedModel> BLOCK_ONLY = Collections.synchronizedMap(new WeakHashMap<>());
+    private static final Map<IBakedModel, WeakReference<IBakedModel>> BLOCK_ONLY = new WeakHashMap<>();
 
     /**
      * A mod's own model as the model of a block state its metadata cannot hold, with no item overrides. In 1.12 such a state (a
@@ -156,7 +158,7 @@ public final class Models1122 {
      */
     public static IBakedModel withoutOverrides(IBakedModel model) {
         if (model == null || model instanceof LegacyView) return model;
-        return BLOCK_ONLY.computeIfAbsent(model, BlockOnlyView::new);
+        return wrapper(BLOCK_ONLY, model, BlockOnlyView::new);
     }
 
     /** A mod model whose item overrides are none (see {@link #withoutOverrides}). */
@@ -218,13 +220,30 @@ public final class Models1122 {
 
     /** The model the game has under a legacy location (the missing model if none). */
     public static IBakedModel legacyModel(ModelResourceLocation location) {
-        var manager = Minecraft.getInstance().getModelManager();
-        BakedModel missing = missingModern();
         for (var modern : modernLocations(location)) {
-            BakedModel model = manager.getModel(modern);
-            if (model != null && model != missing) return legacyVariant(location, modern, model);
+            BakedModel model = gameModel(modern);
+            if (model != null) return legacyVariant(location, modern, model);
         }
-        return legacy(missing);
+        return legacy(missingModern());
+    }
+
+    /** The model at one of the game's own locations, or null for none (the missing model is none): of the bake in progress, else of the last one. */
+    public static BakedModel gameModel(net.minecraft.client.resources.model.ModelResourceLocation location) {
+        var manager = Minecraft.getInstance().getModelManager();
+        return modelOf(CustomModels1122.baking(), manager == null ? null : manager::getModel, manager == null ? null : manager.getMissingModel(), location);
+    }
+
+    /**
+     * 1.12.2's ModelManager had the new models before it posted ModelBakeEvent. The game's manager keeps those of the last bake until all are baked, so on
+     * a resource reload it is not asked: its missing model is not the new one and passed for a model, and a mod that bakes the variants of its blockstate
+     * file itself kept that cube, with its old place in the atlas (RedstoneControl's gates were gone after F3+T).
+     */
+    static BakedModel modelOf(Map<net.minecraft.client.resources.model.ModelResourceLocation, BakedModel> baking,
+            java.util.function.Function<net.minecraft.client.resources.model.ModelResourceLocation, BakedModel> managers, BakedModel managersMissing,
+            net.minecraft.client.resources.model.ModelResourceLocation location) {
+        if (baking != null) return CustomModels1122.present(baking, location);
+        BakedModel model = managers == null ? null : managers.apply(location);
+        return model == managersMissing ? null : model;
     }
 
     /** Whether the game has baked its block models (before that a state has none to look up). */
@@ -409,12 +428,15 @@ public final class Models1122 {
         Map<String, List<net.minecraft.client.resources.model.ModelResourceLocation>> map = new HashMap<>();
         Map<IBlockState, net.minecraft.client.resources.model.ModelResourceLocation> byState = new java.util.IdentityHashMap<>();
         Map<String, ModelResourceLocation> originals = new HashMap<>();
+        Map<String, IBlockState> built = new HashMap<>();
         for (Block block : Registries1122.BLOCKS.getValues()) {
             if (!(block.mcc$modern instanceof Legacy1122Block modern)) continue;
             try {
                 var mapper = legacyconnector.v1_12_2.net.minecraftforge.client.model.ModelLoader.mcc$stateMapper(block);
                 if (mapper == null) mapper = new legacyconnector.v1_12_2.net.minecraft.client.renderer.block.statemap.DefaultStateMapper();
                 int[] aliases = metaAliases(block);
+                java.util.Set<String> stored = new java.util.HashSet<>();
+                boolean later = org.kylebeep.legacyconnector.v1_12_2.Assets1122.stateLooks().containsKey(block);
                 Map<String, Integer> held = new java.util.LinkedHashMap<>();
                 for (var e : legacyconnector.v1_12_2.net.minecraftforge.client.model.ModelLoader.mcc$ownStateModels(mapper, block).entrySet()) {
                     String name = e.getValue().toString();
@@ -427,6 +449,10 @@ public final class Models1122 {
                         byState.put(e.getKey(), target);
                         continue;
                     }
+                    if (later) {
+                        if (StatesBridge1122.metaHolds(e.getKey())) stored.add(name);
+                        else built.putIfAbsent(name, e.getKey());
+                    }
                     int meta = block.getMetaFromState(e.getKey()) & 15;
                     BlockState state = org.kylebeep.legacyconnector.v1_12_2.bridge.SubtypeBlocks1122.canonical(modern.stateForMeta(meta));
                     var target = BlockModelShaper.stateToModelLocation(state);
@@ -435,6 +461,7 @@ public final class Models1122 {
                     if (!named.contains(target)) named.add(target);
                     if (aliases != null && StatesBridge1122.metaHolds(e.getKey())) held.put(name, meta);
                 }
+                built.keySet().removeAll(stored); // the name of a stored state is that state's model
                 // the metadata values that only read as one of these states draw its model too (the default state, metadata 0, of a block saved as 2 to 5);
                 // after the state's own, which answers for the name
                 for (var e : held.entrySet()) {
@@ -482,7 +509,7 @@ public final class Models1122 {
         for (var e : legacyconnector.v1_12_2.net.minecraftforge.client.model.ModelLoader.mcc$allItemVariantModels().entrySet()) {
             map.putIfAbsent(e.getKey().contains("#") ? e.getKey() : e.getKey() + "#inventory", new ArrayList<>(List.of(net.minecraft.client.resources.model.ModelResourceLocation.standalone(e.getValue()))));
         }
-        return new LocationIndex(map, byState, originals);
+        return new LocationIndex(map, byState, originals, built);
     }
 
     /** The standalone model location of each block state beyond its metadata that has a model of its own. */
@@ -496,10 +523,16 @@ public final class Models1122 {
      */
     public static IBakedModel stateModel(IBlockState state) {
         IBlockState own = StatesBridge1122.canonical(state);
+        IBakedModel placed = PlacedModels1122.get(own);
+        if (placed != null) return placed;
         BakedModel put = bakedLooks.get(own);
         if (put != null) return legacy(put);
         var target = locationIndex().states().get(own);
-        if (target == null) return null;
+        if (target == null) {
+            var looks = StateLooks1122.of(own.getBlock());
+            BakedModel look = looks == null ? null : looks.look(own);
+            return look == null ? null : legacy(look);
+        }
         var manager = Minecraft.getInstance().getModelManager();
         BakedModel model = manager.getModel(target);
         return model == null || model == manager.getMissingModel() ? null : legacy(model);
@@ -513,6 +546,11 @@ public final class Models1122 {
         Map<IBlockState, BakedModel> all = new HashMap<>(kept);
         all.putAll(put);
         bakedLooks = all;
+    }
+
+    /** The state a legacy name stands for whose look is built when it is asked for (see StateLooks1122), or null. */
+    static IBlockState builtState(String name) {
+        return locationIndex().built().get(name);
     }
 
     /** Legacy names of the modern models of legacy mods (the keys ModelBakeEvent's registry shows). */
@@ -705,6 +743,16 @@ public final class Models1122 {
     /** The legacy (actual, extended) state of a block position, computed in {@code getModelData}. */
     static final net.neoforged.neoforge.client.model.data.ModelProperty<IBlockState> LEGACY_STATE = new net.neoforged.neoforge.client.model.data.ModelProperty<>();
 
+    /** The models a block's model picks from by the state at the position, or null for one that is drawn as it is (ActualStateModels1122). */
+    public static java.util.Collection<BakedModel> choices(BakedModel model) {
+        return ActualStateModels1122.choices(model);
+    }
+
+    /** Whether some of {@link #choices} are built only when they are drawn. */
+    public static boolean buildsLater(BakedModel model) {
+        return ActualStateModels1122.buildsLater(model);
+    }
+
     /** A mod's legacy model as a modern one. */
     public static final class ModernView implements BakedModel {
         final IBakedModel legacy;
@@ -886,18 +934,29 @@ public final class Models1122 {
         /** The legacy perspective handler picks the model and the matrix of a display type (Forge 1.12's handlePerspective). */
         @Override
         public BakedModel applyTransform(net.minecraft.world.item.ItemDisplayContext context, com.mojang.blaze3d.vertex.PoseStack pose, boolean leftHand) {
+            return applyTransform(context, pose, leftHand, CodeModels18.written(legacy));
+        }
+
+        /** {@code of18}: the model was written for 1.8, whose transforms sat at another place of the drawing, see {@link CodeModels18}. */
+        BakedModel applyTransform(net.minecraft.world.item.ItemDisplayContext context, com.mojang.blaze3d.vertex.PoseStack pose, boolean leftHand, boolean of18) {
             Pair<? extends IBakedModel, Matrix4f> pair;
+            org.joml.Matrix4f matrix;
             try {
-                var type = ItemCameraTransforms.TransformType.mcc$of(context);
+                var type = ItemCameraTransforms.TransformType.mcc$of(of18 ? CodeModels18.rightHand(context) : context);
+                CodeModels18.ask();
                 pair = PerspectiveDraw1122.perspective(legacy, pose, () -> legacy.handlePerspective(type));
+                Matrix4f m = pair == null ? null : pair.getRight();
+                matrix = m == null ? null : new legacyconnector.v1_12_2.net.minecraftforge.common.model.TRSRTransformation(m).mcc$joml();
+                if (of18 && pair != null && !CodeModels18.gaveGames()) {
+                    IBakedModel drawn = pair.getLeft() == null ? legacy : pair.getLeft();
+                    matrix = CodeModels18.modern(context, matrix, legacy.isGui3d(), drawn.isBuiltInRenderer());
+                }
             } catch (RuntimeException | LinkageError e) {
                 RenderErrors1122.report("a legacy model's perspective transform", e);
                 return this;
             }
             if (pair == null) return this;
-            Matrix4f m = pair.getRight();
-            if (m != null) {
-                org.joml.Matrix4f matrix = new legacyconnector.v1_12_2.net.minecraftforge.common.model.TRSRTransformation(m).mcc$joml();
+            if (matrix != null) {
                 if (leftHand) {
                     // flip * matrix * flip: JOML's mul changes the receiver, so the chain must not start on (and then multiply by) flip itself,
                     // which gave (flip * matrix)^2 and drew left-hand items with a perspective handler far off (shields floating beside the offhand)

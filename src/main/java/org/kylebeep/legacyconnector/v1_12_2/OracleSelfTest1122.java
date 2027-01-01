@@ -809,7 +809,11 @@ public final class OracleSelfTest1122 {
         try {
             IBlockState def = o.getDefaultState();
             if (o.hasTileEntity(def)) {
-                Object te = o.createTileEntity(world, def);
+                var te = o.createTileEntity(world, def);
+                if (te != null) {
+                    te.setWorld(world); // a task its constructor scheduled asks them
+                    te.setPos(legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos.ORIGIN);
+                }
                 if (te != null) put(all, "te", te.getClass().getSimpleName());
             }
         } catch (RuntimeException | LinkageError ignored) {

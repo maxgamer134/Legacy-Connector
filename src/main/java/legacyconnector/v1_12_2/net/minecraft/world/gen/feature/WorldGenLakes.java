@@ -22,6 +22,8 @@ public class WorldGenLakes extends WorldGenerator {
 
     @Override
     public boolean generate(World worldIn, Random rand, BlockPos position) {
+        Boolean answered = org.kylebeep.legacyconnector.api.internal.GeneratorAnswers.ask1122(org.kylebeep.legacyconnector.api.LegacyGenerators.Kind.LAKE, this, worldIn, rand, position, block == null ? null : block.getDefaultState(), null, 0, null);
+        if (answered != null) return answered;
         if (block == null) return false;
         for (position = position.add(-8, 0, -8); position.getY() > 5 && worldIn.isAirBlock(position); position = position.down()) {
         }
@@ -74,7 +76,8 @@ public class WorldGenLakes extends WorldGenerator {
                     if (!lake[(x * 16 + z) * 8 + y]) continue;
                     BlockPos below = position.add(x, y - 1, z);
                     if (mcc$modernAt(worldIn, below).is(net.minecraft.world.level.block.Blocks.DIRT) && worldIn.canSeeSky(position.add(x, y, z))) {
-                        boolean mycelium = mcc$modernAt(worldIn, below).is(net.minecraft.world.level.block.Blocks.MYCELIUM);
+                        var biome = worldIn.getBiome(below);
+                        boolean mycelium = biome != null && biome.topBlock != null && biome.topBlock.getBlock() == legacyconnector.v1_12_2.net.minecraft.init.Blocks.MYCELIUM;
                         mcc$setModern(worldIn, below, (mycelium ? net.minecraft.world.level.block.Blocks.MYCELIUM : net.minecraft.world.level.block.Blocks.GRASS_BLOCK)
                                 .defaultBlockState());
                     }

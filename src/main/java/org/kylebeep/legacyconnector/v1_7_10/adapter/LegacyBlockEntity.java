@@ -24,7 +24,14 @@ import org.slf4j.LoggerFactory;
  * Modern block entity hosting a 1.7.10 {@link TileEntity}. Persists the legacy NBT verbatim under {@code "legacy"},
  * so the legacy tile entity sees exactly the data it wrote, and forwards ticking and description packets.
  */
-public class LegacyBlockEntity extends BlockEntity implements org.kylebeep.legacyconnector.core.perf.StaticTickers.Host, org.kylebeep.legacyconnector.core.UnchangedChunkSaves.Tile {
+public class LegacyBlockEntity extends BlockEntity implements org.kylebeep.legacyconnector.core.perf.StaticTickers.Host, org.kylebeep.legacyconnector.core.UnchangedChunkSaves.Tile,
+        org.kylebeep.legacyconnector.core.LeftHost, org.kylebeep.legacyconnector.core.GuestDispenser.Host {
+    @Override
+    public net.minecraft.world.level.block.entity.DispenserBlockEntity mcc$dispenser(
+            net.minecraft.world.level.block.entity.BlockEntityType<? extends net.minecraft.world.level.block.entity.DispenserBlockEntity> type) {
+        return org.kylebeep.legacyconnector.v1_7_10.bridge.GuestTiles1710.dispenser(this, type);
+    }
+
     private TileEntity legacy;
     private CompoundTag pending;
     private boolean tickFailed;
@@ -41,6 +48,15 @@ public class LegacyBlockEntity extends BlockEntity implements org.kylebeep.legac
         return legacy;
     }
 
+    /** The legacy block of the host's state: its own modern block's, or the mod's block that runs in a vanilla one ({@code VanillaSwap1710}). */
+    private static Block blockOf(BlockState state) {
+        return state.getBlock() instanceof LegacyBlockAdapter a ? (Block) a.legacy() : org.kylebeep.legacyconnector.v1_7_10.bridge.BlockBridge.rawLegacyBlock(state);
+    }
+
+    private static int metaOf(BlockState state) {
+        return state.getBlock() instanceof LegacyBlockAdapter ? LegacyBlockAdapter.metaOf(state) : org.kylebeep.legacyconnector.v1_7_10.bridge.BlockBridge.legacyMeta(state);
+    }
+
     /** The legacy tile entity, created on first use (legacy createTileEntity may need the world). */
     public TileEntity legacy() {
         return legacy(null);
@@ -48,6 +64,10 @@ public class LegacyBlockEntity extends BlockEntity implements org.kylebeep.legac
 
     /** As {@link #legacy()}; {@code fallback} is the world to create the tile entity in while this block entity has no level yet (world generation). */
     public TileEntity legacy(World fallback) {
+        if (arrivesWith != null && arrivesWith.loaded) {
+            arrivesWith = null;
+            if (legacy != null) validate(legacy);
+        }
         if (legacy == null && !createFailed) {
             try {
                 if (pending != null) {
@@ -62,19 +82,31 @@ public class LegacyBlockEntity extends BlockEntity implements org.kylebeep.legac
                         createFailed = true;
                         return null;
                     }
+                    boolean nobody = legacy == null;
+                    if (nobody) { // the mod is gone: the game's furnace it was has what it held
+                        legacy = org.kylebeep.legacyconnector.v1_7_10.bridge.GuestTiles1710.without(this);
+                        if (legacy != null) {
+                            legacy.readFromNBT(new NBTTagCompound(pending));
+                            lent = TileEntityBridge.saved(legacy);
+                        }
+                    }
+                    // nobody here knows its id: the old game dropped it. It is saved as it was, for the day its mod or a repair of ours knows it again
+                    if (nobody && !pending.getString("id").isEmpty()) unknown = pending;
                     pending = null;
                 }
                 if (legacy == null && (level != null || fallback != null)) {
-                    Block block = (Block) ((LegacyBlockAdapter) getBlockState().getBlock()).legacy();
-                    if (!block.hasTileEntity(LegacyBlockAdapter.metaOf(getBlockState()))) return null;
-                    legacy = block.createTileEntity(level != null ? World.mcc$wrap(level) : fallback, LegacyBlockAdapter.metaOf(getBlockState()));
+                    Block block = blockOf(getBlockState());
+                    int meta = metaOf(getBlockState());
+                    if (block == null || !block.hasTileEntity(meta)) return null;
+                    legacy = block.createTileEntity(level != null ? World.mcc$wrap(level) : fallback, meta);
                 }
             } catch (RuntimeException | LinkageError | AssertionError e) {
                 // A tile entity that cannot be created must not take the server down (this runs while chunks are sent
                 // and saved): the block stays, without its tile entity.
                 createFailed = true;
                 legacy = null;
-                Object block = getBlockState().getBlock() instanceof LegacyBlockAdapter a ? a.legacy() : getBlockState().getBlock();
+                Object block = blockOf(getBlockState());
+                if (block == null) block = getBlockState().getBlock();
                 if (CREATE_FAILURES.add(block.getClass().getName())) {
                     org.slf4j.LoggerFactory.getLogger("LegacyConnector/TileEntities").error("Legacy tile entity of {} could not be created; such blocks have none",
                             block.getClass().getName(), e);
@@ -100,12 +132,12 @@ public class LegacyBlockEntity extends BlockEntity implements org.kylebeep.legac
      */
     public void refreshForMeta(int oldMeta, int newMeta) {
         if (legacy == null || oldMeta == newMeta || metadataWrites > 0) return;
-        // Minecraft 1.2.5 and older kept the tile entity of a block whose metadata alone changed. Forge for 1.4.7 asked shouldRefresh already (Chunk.java.patch):
-        // two tables that become a research table by metadata get its tile entity on the client this way (#721)
-        if (org.kylebeep.legacyconnector.core.LegacyMods.isPre13(org.kylebeep.legacyconnector.util.LegacyCallers.writtenFor(legacy.getClass()))) return;
+        // Forge for 1.4.7 asked shouldRefresh already (Chunk.java.patch): two tables that become a research table by metadata get its tile entity on the client
+        // this way (#721). Forge for 1.2.5 asked nobody: the tile entity went with every change, and the block made the one of the new metadata (a frame that
+        // starts or stops moving, #312). The game itself kept it there, but then a block has one kind only, which sameKind keeps below.
         boolean refresh;
         try {
-            Block block = (Block) ((LegacyBlockAdapter) getBlockState().getBlock()).legacy();
+            Block block = blockOf(getBlockState());
             refresh = legacy.shouldRefresh(block, block, oldMeta, newMeta, legacy.worldObj, worldPosition.getX(), worldPosition.getY(), worldPosition.getZ());
             // Minecraft 1.4.7 sent the tile entity's own packet right after the block change, which gave the new one its state back. Here a mod's packet may not
             // (Railcraft's client track stayed plain when the rail turned, #323), so the tile is only replaced by one of another kind.
@@ -116,6 +148,7 @@ public class LegacyBlockEntity extends BlockEntity implements org.kylebeep.legac
         if (!refresh) return;
         invalidateLegacy(legacy);
         legacy = null;
+        unknown = lent = null;
         describedFirst = true;
         HOSTS.changed(level);
         pending = null;
@@ -142,9 +175,25 @@ public class LegacyBlockEntity extends BlockEntity implements org.kylebeep.legac
     /** Whether the block would make a tile entity of the class {@code now} has for the new metadata, too, and with the same values as for the old. */
     static boolean sameKind(TileEntity now, Block block, World world, int oldMeta, int meta) {
         if (!block.hasTileEntity(meta)) return false;
-        TileEntity next = block.createTileEntity(world, meta);
+        TileEntity next = tried(now, block, world, meta);
         return next != null && next.getClass() == now.getClass() && !(block.hasTileEntity(oldMeta)
-                && org.kylebeep.legacyconnector.util.TileKinds.differ(() -> block.createTileEntity(world, oldMeta), () -> block.createTileEntity(world, meta), TileEntity.class));
+                && org.kylebeep.legacyconnector.util.TileKinds.differ(() -> tried(now, block, world, oldMeta), () -> tried(now, block, world, meta), TileEntity.class));
+    }
+
+    /** A tile entity made only to be compared with {@code now}, with its world and place: a task its constructor gave to a mod's scheduler asks them. */
+    private static TileEntity tried(TileEntity now, Block block, World world, int meta) {
+        TileEntity tile = block.createTileEntity(world, meta);
+        if (tile == null || world == null) return tile;
+        tile.setWorldObj(world);
+        tile.xCoord = now.xCoord;
+        tile.yCoord = now.yCoord;
+        tile.zCoord = now.zCoord;
+        return tile;
+    }
+
+    @Override
+    public boolean mcc$sameBlock(net.minecraft.world.level.block.Block before, net.minecraft.world.level.block.Block now) {
+        return LegacyBlockAdapter.sameFamily(before, now);
     }
 
     /** Client: a metadata change from the server is 1.7.10's client-side setBlock, which refreshes the tile entity as on the server. */
@@ -153,8 +202,9 @@ public class LegacyBlockEntity extends BlockEntity implements org.kylebeep.legac
         BlockState old = getBlockState();
         super.setBlockState(state);
         // the same legacy block: one modern block, or two flattened subtype blocks of it (a metadata change across subtypes)
-        boolean sameLegacyBlock = old.getBlock() instanceof LegacyBlockAdapter && LegacyBlockAdapter.sameFamily(old.getBlock(), state.getBlock());
-        int oldMeta = LegacyBlockAdapter.metaOf(old), newMeta = LegacyBlockAdapter.metaOf(state);
+        boolean sameLegacyBlock = old.getBlock() instanceof LegacyBlockAdapter ? LegacyBlockAdapter.sameFamily(old.getBlock(), state.getBlock())
+                : old.getBlock() == state.getBlock() && blockOf(old) == blockOf(state);
+        int oldMeta = metaOf(old), newMeta = metaOf(state);
         if (level != null && level.isClientSide && sameLegacyBlock) {
             refreshForMeta(oldMeta, newMeta);
         }
@@ -174,10 +224,11 @@ public class LegacyBlockEntity extends BlockEntity implements org.kylebeep.legac
 
     public void replaceLegacy(TileEntity te) {
         if (legacy != null) invalidateLegacy(legacy);
+        if (te != legacy) unknown = lent = null; // those of the tile entity that goes now
         legacy = te;
         HOSTS.changed(level);
         if (te != null) attach(te);
-        setChanged();
+        org.kylebeep.legacyconnector.core.NeighbourUpdates.changed(this);
         tickerMayChange();
     }
 
@@ -199,6 +250,26 @@ public class LegacyBlockEntity extends BlockEntity implements org.kylebeep.legac
             }
         }
         if (mcc$viewOnly) return;
+        // asked for while its chunk was read: many such chunks only border on the world for now, and a machine that is told it is in the world sets to work
+        arrivesWith = org.kylebeep.legacyconnector.core.ArrivingChunks.readAt(level, worldPosition);
+        if (arrivesWith == null) validate(te);
+    }
+
+    /** The chunk whose arrival the tile entity waits for to be told that it is in the world. */
+    private net.minecraft.world.level.chunk.LevelChunk arrivesWith;
+
+    /** What a mod put in the place of this tile entity into the table of a chunk that is being read: the old games kept the object and told neither of the two. */
+    public void arriveWith(TileEntity te) {
+        if (te == legacy) return; // it still waits to be told that it is in the world
+        unknown = lent = null;
+        legacy = te;
+        pending = null;
+        createFailed = false;
+        attach(te);
+        arrivesWith = null;
+    }
+
+    private void validate(TileEntity te) {
         try {
             te.validate();
         } catch (RuntimeException | LinkageError e) {
@@ -219,7 +290,7 @@ public class LegacyBlockEntity extends BlockEntity implements org.kylebeep.legac
     /** {@code invalidate()}, then the hook CoFH Core's patched world called when a tile entity left its list. */
     private static void invalidateLegacy(TileEntity te) {
         // also when a tile entity's own tick takes this one away
-        org.kylebeep.legacyconnector.v1_7_10.bridge.TileTickReads.without(() -> invalidateNow(te));
+        org.kylebeep.legacyconnector.core.TileTickReads.without(() -> invalidateNow(te));
     }
 
     private static void invalidateNow(TileEntity te) {
@@ -284,22 +355,6 @@ public class LegacyBlockEntity extends BlockEntity implements org.kylebeep.legac
         }
     }
 
-    private static final java.util.Map<Class<?>, Boolean> UPDATES = new java.util.concurrent.ConcurrentHashMap<>();
-
-    /**
-     * IndustrialCraft 2's tile entities return false from {@code canUpdate()} (final) and still do all their work in an
-     * {@code updateEntity()} that 1.7.10's world called for them: not a single IC2 machine or generator ran. A tile that
-     * overrides {@code updateEntity} outside the shim ticks whatever {@code canUpdate()} says; the default one is empty.
-     */
-    private static boolean overridesUpdate(Class<?> type) {
-        return UPDATES.computeIfAbsent(type, c -> {
-            for (Class<?> k = c; k != null && !k.getName().startsWith("legacyconnector."); k = k.getSuperclass()) {
-                if (org.kylebeep.legacyconnector.util.OwnMethods.declares(k, "updateEntity")) return true;
-            }
-            return false;
-        });
-    }
-
     // ------------------------------------------------------------------ perf.staticTileEntities
 
     /** Whether {@link #tickedTile} ticks; decided once per tile entity, as 1.7.10 decided when it added the tile entity to the world. */
@@ -321,23 +376,14 @@ public class LegacyBlockEntity extends BlockEntity implements org.kylebeep.legac
         }
     };
 
-    /** Whether 1.7.10 would have ticked this tile entity at all (Forge's canUpdate(), or the IC2 rule of {@link #overridesUpdate}). */
-    private static boolean ticks(TileEntity te) {
+    /** Whether 1.7.10 would have ticked this tile entity at all (Forge's canUpdate(), or the mod put it into the world's list itself, as IndustrialCraft 2 does). */
+    static boolean ticks(TileEntity te) {
         if (te.mcc$unlisted || EMPTY_UPDATE.get(te.getClass())) return false;
         try {
-            return te.canUpdate() || te.mcc$modTicked || !clientSide(te) && overridesUpdate(te.getClass());
+            return te.canUpdate() || te.mcc$modTicked;
         } catch (RuntimeException | LinkageError e) {
             return true;
         }
-    }
-
-    /**
-     * A tile entity on the client: the world there ticks only what asked for it ({@code canUpdate()}, or the mod adding it to the
-     * world's list). IC2's tiles only ask on the server; ticking the client copies made them simulate on their own (their GUI energy
-     * and a generator's active flag drifted away from the server's, which only sends changes).
-     */
-    private static boolean clientSide(TileEntity te) {
-        return te.mcc$host != null && te.mcc$host.getLevel() != null && te.mcc$host.getLevel().isClientSide;
     }
 
     /** The mod added the tile entity to the world's ticking list (a ticker dropped for it is restored) or took it out. */
@@ -444,7 +490,7 @@ public class LegacyBlockEntity extends BlockEntity implements org.kylebeep.legac
         org.kylebeep.legacyconnector.core.perf.StaticTickers.refresh(this);
     }
 
-    void tick() {
+    public void tick() {
         if (tickFailed || org.kylebeep.legacyconnector.core.VirtualLevels.skipTick(level)) return;
         if (org.kylebeep.legacyconnector.core.perf.Perf.STATIC_TILE_ENTITIES) {
             TileEntity te = legacy();
@@ -470,7 +516,7 @@ public class LegacyBlockEntity extends BlockEntity implements org.kylebeep.legac
     }
 
     private void update(TileEntity te) {
-        var outer = org.kylebeep.legacyconnector.v1_7_10.bridge.TileTickReads.enter(this);
+        var outer = org.kylebeep.legacyconnector.core.TileTickReads.enter(this);
         try {
             te.updateEntity();
             settled = te;
@@ -481,7 +527,7 @@ public class LegacyBlockEntity extends BlockEntity implements org.kylebeep.legac
                     te.getClass().getName(), worldPosition, e);
             if (org.kylebeep.legacyconnector.core.perf.Perf.STATIC_TILE_ENTITIES) dropTicker();
         } finally {
-            org.kylebeep.legacyconnector.v1_7_10.bridge.TileTickReads.leave(this, outer);
+            org.kylebeep.legacyconnector.core.TileTickReads.leave(this, outer);
         }
     }
 
@@ -489,7 +535,7 @@ public class LegacyBlockEntity extends BlockEntity implements org.kylebeep.legac
     public void setRemoved() {
         // Forge never invalidated a tile entity whose chunk unloaded (only onChunkUnload): BuildCraft's quarry releases its chunk loading ticket in invalidate()
         // and the ticket would be gone from the world's save.
-        if (legacy != null && !chunkUnloading) invalidateLegacy(legacy);
+        if (legacy != null && !chunkUnloading && arrivesWith == null) invalidateLegacy(legacy);
         HOSTS.remove(level, this);
         super.setRemoved();
     }
@@ -498,15 +544,47 @@ public class LegacyBlockEntity extends BlockEntity implements org.kylebeep.legac
     public void onChunkUnloaded() {
         chunkUnloading = true;
         HOSTS.remove(level, this);
-        if (legacy != null) org.kylebeep.legacyconnector.v1_7_10.bridge.TileTickReads.without(legacy::onChunkUnload);
+        TileEntity te = legacy;
+        // not told when the world is closed: a quarry gives its chunk loading ticket back there, and it was gone in the next session
+        if (te != null && !org.kylebeep.legacyconnector.core.Servers.closing(level)) {
+            try {
+                org.kylebeep.legacyconnector.core.TileTickReads.without(() -> org.kylebeep.legacyconnector.core.UnloadingChunk.leaving(te::onChunkUnload));
+            } catch (RuntimeException | LinkageError e) {
+                LoggerFactory.getLogger("LegacyConnector/TileEntity").warn("Legacy tile entity {} failed in onChunkUnload", te.getClass().getName(), e);
+            }
+        }
         super.onChunkUnloaded();
     }
 
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
-        if (tag.contains("legacy")) {
-            CompoundTag data = atThisPosition(tag.getCompound("legacy"));
+        unknown = tag.contains(UNKNOWN) ? tag.getCompound(UNKNOWN) : null;
+        lent = tag.contains(LENT) ? tag.getCompound(LENT) : null;
+        left = org.kylebeep.legacyconnector.core.data.LentDrops.read(tag);
+        // the game's own block entity stood here (a furnace of a world from before the mod): 1.7.10 saved both in one shape
+        CompoundTag game = tag.contains("legacy") ? null : org.kylebeep.legacyconnector.core.GameTileData.read(this, tag, registries,
+                stack -> legacyconnector.v1_7_10.net.minecraft.item.ItemStack.mcc$wrap(stack).writeToNBT(new NBTTagCompound()).mcc$modern());
+        CompoundTag own = game != null ? game : org.kylebeep.legacyconnector.core.data.TileFields.of(tag, legacy != null);
+        if (own != null) {
+            if (unknown != null && TileEntityBridge.knows(unknown.getString("id"))) {
+                if (lent == null) {
+                    if (TileEntityBridge.untouched(own)) {
+                        own = unknown;
+                        unknown = null;
+                    }
+                } else {
+                    var back = org.kylebeep.legacyconnector.core.data.LentTile.back(own, lent, unknown);
+                    if (back == null) {
+                        org.kylebeep.legacyconnector.core.data.LentDrops.staysAway(unknown, worldPosition);
+                    } else {
+                        left = org.kylebeep.legacyconnector.core.data.LentDrops.of(back, unknown, worldPosition);
+                        own = back.data();
+                        unknown = lent = null;
+                    }
+                }
+            }
+            CompoundTag data = atThisPosition(own);
             lastGood = data;
             if (legacy != null) {
                 try {
@@ -523,6 +601,35 @@ public class LegacyBlockEntity extends BlockEntity implements org.kylebeep.legac
                 createFailed = false;
             }
         }
+        if (left != null) leftSoon();
+    }
+
+    @Override
+    public void onLoad() {
+        super.onLoad();
+        if (left != null) leftSoon();
+    }
+
+    private void leftSoon() {
+        org.kylebeep.legacyconnector.core.data.LentDrops.soon(this, () -> {
+            var stacks = left;
+            left = null;
+            org.kylebeep.legacyconnector.core.data.LentDrops.drop(level, worldPosition, stacks, LegacyBlockEntity::stack);
+            setChanged();
+        });
+    }
+
+    private static net.minecraft.world.item.ItemStack stack(CompoundTag saved) {
+        return legacyconnector.v1_7_10.net.minecraft.item.ItemStack.mcc$toModern(legacyconnector.v1_7_10.net.minecraft.item.ItemStack.loadItemStackFromNBT(new NBTTagCompound(saved)));
+    }
+
+    /** The game's block this stands in goes: what its mod would still get is dropped with the rest. */
+    public void mcc$dropKept() {
+        var stacks = left;
+        CompoundTag away = unknown, shown = lent;
+        left = null;
+        unknown = lent = null;
+        org.kylebeep.legacyconnector.core.data.LentDrops.broken(level, worldPosition, stacks, away, shown, LegacyBlockEntity::stack);
     }
 
     /**
@@ -555,6 +662,7 @@ public class LegacyBlockEntity extends BlockEntity implements org.kylebeep.legac
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         TileEntity te = legacy();
+        if (left != null) tag.put(org.kylebeep.legacyconnector.core.data.LentDrops.KEY, left);
         if (te != null) {
             // a throwing writeToNBT (or a tag the chunk writer rejects) must neither fail the chunk save nor wipe the tile's data: save the last good copy
             CompoundTag fresh = org.kylebeep.legacyconnector.core.NbtSaveGuard.attempt(() -> written(te), te, net.minecraft.core.registries.BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(getType()), getBlockPos().toShortString());
@@ -562,12 +670,31 @@ public class LegacyBlockEntity extends BlockEntity implements org.kylebeep.legac
             if (lastGood != null) tag.put("legacy", lastGood);
             // saved from a chunk still generating (no level yet): the object keeps what its NBT does not carry (GenerationTiles)
             if (level == null) GenerationTiles.keep(worldPosition, te);
+            if (unknown != null) {
+                tag.put(UNKNOWN, unknown);
+                if (lent != null) tag.put(LENT, lent);
+            }
         } else if (pending != null) {
             tag.put("legacy", pending);
+        } else if (unknown != null) {
+            tag.put("legacy", unknown);
         }
     }
 
+    /** Beside the data of a tile entity the block made anew: those it had before, whose id nobody knew. */
+    private static final String UNKNOWN = "mcc$unknown";
+    private CompoundTag unknown;
+    /**
+     * What the game's own tile entity took over of those data. Where it has something else now, somebody used it, and the mod gets that; all the rest goes
+     * back as it was. So nothing is there twice, and nothing the game's could not show is lost.
+     */
+    private static final String LENT = "mcc$lent";
+    private CompoundTag lent;
+    /** Stacks that were put in while the mod was away and have no place in its data. */
+    private net.minecraft.nbt.ListTag left;
+
     private CompoundTag written(TileEntity te) {
+        if (lastGood != null && TileEntityBridge.holdsDataOnly(te, lastGood.getString("id"))) return lastGood;
         NBTTagCompound out = new NBTTagCompound();
         // the tile reads its own block (BuildCraft's engine saves its kind from the metadata) although the saving chunk is not "loaded"
         Object[] previous = World.mcc$enterOwnState(getBlockPos(), getBlockState());
@@ -614,7 +741,7 @@ public class LegacyBlockEntity extends BlockEntity implements org.kylebeep.legac
                 data = data.copy();
                 data.putString("id", tag.getString("mcc$tileId"));
             }
-            te = TileEntityBridge.createAndLoad(new NBTTagCompound(data));
+            te = TileEntityBridge.createFrom(new NBTTagCompound(data));
             if (te != null) replaceLegacy(te);
             else te = legacy();
             if (te == null) return;
@@ -717,6 +844,8 @@ public class LegacyBlockEntity extends BlockEntity implements org.kylebeep.legac
 
     @Override
     public Packet<ClientGamePacketListener> getUpdatePacket() {
+        BlockEntity shown = org.kylebeep.legacyconnector.v1_7_10.bridge.GuestTiles1710.shown(this);
+        if (shown != this) return shown.getUpdatePacket();
         CompoundTag tag = descriptionTag();
         return tag == null ? null : ClientboundBlockEntityDataPacket.create(this, (be, reg) -> tag);
     }

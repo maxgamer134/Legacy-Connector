@@ -34,5 +34,6 @@ class BreakConsumer1201MixinTest {
         String out = Files.readString(log);
         assertEquals(0, p.exitValue(), out);
         assertTrue(out.contains("wear=told the item"), out);
+        assertTrue(out.contains("emptied true told 1 its item"), out);
     }
 }

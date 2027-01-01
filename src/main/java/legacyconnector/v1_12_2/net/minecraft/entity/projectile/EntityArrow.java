@@ -15,6 +15,11 @@ import legacyconnector.v1_12_2.net.minecraft.world.World;
  * up. A mod's arrow class runs this flight itself on its host; views of modern arrows use the modern arrow's state.
  */
 public class EntityArrow extends Entity implements IProjectile {
+    private static final legacyconnector.v1_12_2.net.minecraft.network.datasync.DataParameter<Byte> CRITICAL = org.kylebeep.legacyconnector.v1_12_2.entity.VanillaDataKey1122.of(6,
+            legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.BYTE, EntityArrow.class, (byte) 0,
+            e -> (byte) (e.getIsCritical() ? 1 : 0),
+            (e, flags) -> e.setIsCritical((flags & 1) != 0));
+
     /** What arrows can hit: living, non-spectating, collidable entities. */
     public static final com.google.common.base.Predicate<legacyconnector.v1_12_2.net.minecraft.entity.Entity> ARROW_TARGETS = com.google.common.base.Predicates.and(
             legacyconnector.v1_12_2.net.minecraft.util.EntitySelectors.NOT_SPECTATING, legacyconnector.v1_12_2.net.minecraft.util.EntitySelectors.IS_ALIVE,

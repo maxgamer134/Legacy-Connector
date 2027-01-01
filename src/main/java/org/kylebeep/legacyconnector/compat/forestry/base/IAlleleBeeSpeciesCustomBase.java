@@ -15,7 +15,6 @@ public abstract class IAlleleBeeSpeciesCustomBase implements legacyconnector.v1_
     @Override public legacyconnector.v1_7_10.net.minecraft.util.IIcon getIcon(legacyconnector.v1_7_10.forestry.api.apiculture.EnumBeeType p0, int p1) { return null; }
     @Override public int getIconColour(int p0) { return 0; }
     @Override public legacyconnector.v1_7_10.forestry.api.core.IIconProvider getIconProvider() { return null; }
-    @Override public legacyconnector.v1_7_10.forestry.api.apiculture.IJubilanceProvider getJubilanceProvider() { return null; }
     @Override public java.lang.String getName() { return null; }
     @Override public java.util.Map getProductChances() { return new java.util.HashMap(); }
     @Override public legacyconnector.v1_7_10.net.minecraft.item.ItemStack[] getResearchBounty(legacyconnector.v1_7_10.net.minecraft.world.World p0, com.mojang.authlib.GameProfile p1, legacyconnector.v1_7_10.forestry.api.genetics.IIndividual p2, int p3) { return new legacyconnector.v1_7_10.net.minecraft.item.ItemStack[0]; }

@@ -66,7 +66,7 @@ public final class LegacyFieldOrder {
             String[] legacy = legacyName(type);
             Entry old = legacy != null && legacy[0].equals("1.7.10") ? load("1.6.4").entries().get(legacy[1]) : null;
             if (old != null) {
-                Field[] fields = reorder(type, type.getDeclaredFields(), old);
+                Field[] fields = reorder(type, type.getDeclaredFields(), old, name -> NotchNames.forwardName("1.6.4", type, name));
                 return java.util.Arrays.equals(fields, all) ? all : fields;
             }
             Field[] kept = java.util.Arrays.stream(all).filter(f -> !ADDED_IN_1_7.contains(f.getName())).toArray(Field[]::new);
@@ -94,11 +94,26 @@ public final class LegacyFieldOrder {
                 // not in this version's table: the class did not exist in it (or declared no fields), so a mod of that version never
                 // counted its fields; the 1.6.4 view is as good as any. A class that existed and changed is in the table.
                 if (own == null) return pre17;
-                Field[] fields = reorder(type, type.getDeclaredFields(), own);
+                String tables = version.equals("1.2.5") ? "1.4.7" : version; // 1.2.5 names its members through 1.4.7's
+                Field[] fields = reorder(type, type.getDeclaredFields(), own, name -> NotchNames.forwardName(tables, type, name));
                 return java.util.Arrays.equals(fields, pre17) ? pre17 : fields;
             }
         };
     }
+
+    /** The versions whose {@code NetworkManager} was a class with fields of its own; from 1.3 on the game has the interface the layer has. */
+    private static final java.util.Set<String> CONNECTION_WAS_A_CLASS = java.util.Set.of("1.0", "1.1", "1.2.3", "1.2.5");
+
+    private static final Class<?> CONNECTION = legacyconnector.v1_6_4.net.minecraft.network.INetworkManager.class;
+
+    /** 1.2.5's {@code NetworkManager.getDeclaredFields()} over the layer's interface: stand-ins, the remote address one live. */
+    private static final ClassValue<Field[]> CONNECTION_FIELDS = new ClassValue<>() {
+        @Override
+        protected Field[] computeValue(Class<?> type) {
+            Entry entry = load("1.2.5").entries().get("net/minecraft/network/INetworkManager");
+            return entry == null ? type.getDeclaredFields() : reorder(type, type.getDeclaredFields(), entry);
+        }
+    };
 
     /** Whether a 1.6.4 and older mod may see the class's fields in another order than a 1.7.10 mod: only then is the stack walked. */
     private static final ClassValue<Boolean> OLD_VIEW_DIFFERS = new ClassValue<>() {
@@ -129,6 +144,10 @@ public final class LegacyFieldOrder {
      */
     public static Field[] declaredFields(Class<?> asked) {
         Class<?> type = gameClass(asked);
+        if (type == CONNECTION) {
+            String version = legacyconnector.v1_6_4.net.minecraft.util.Ids.sourceVersionOnStack();
+            return version == null ? type.getDeclaredFields() : declaredFieldsAs(type, version);
+        }
         Field[] ordered = ORDERED.get(type);
         if (ordered == AS_DECLARED) return type.getDeclaredFields();
         // asked only for a class an older version declared otherwise, and walks the stack: a 1.6.4 and older mod's call
@@ -176,7 +195,17 @@ public final class LegacyFieldOrder {
         return null;
     }
 
+    /** Whether the field, which the shim has per object, was static in the game of {@code version}. */
+    static boolean wasStatic(Class<?> type, String name, String version) {
+        String[] legacy = legacyName(type);
+        Entry entry = legacy != null && legacy[0].equals("1.7.10") ? load(version).entries().get(legacy[1]) : null;
+        if (entry == null) return false;
+        int at = java.util.Arrays.asList(entry.names()).indexOf(name);
+        return at >= 0 && entry.statics()[at];
+    }
+
     private static Field[] view(Class<?> type, String version) {
+        if (type == CONNECTION && CONNECTION_WAS_A_CLASS.contains(version)) return CONNECTION_FIELDS.get(type).clone();
         return switch (version) {
             case "1.5.2" -> ORDERED_1_5_2.get(type);
             case "1.4.7" -> ORDERED_1_4_7.get(type);
@@ -215,12 +244,25 @@ public final class LegacyFieldOrder {
     }
 
     static Field[] reorder(Class<?> owner, Field[] raw, Entry entry) {
+        return reorder(owner, raw, entry, null);
+    }
+
+    /** @param renamed the 1.7.10 name of a field an older version's table names, or null; null for a version's own classes */
+    private static Field[] reorder(Class<?> owner, Field[] raw, Entry entry, java.util.function.UnaryOperator<String> renamed) {
+        java.util.Set<String> listed = renamed == null ? null : new java.util.HashSet<>(java.util.Arrays.asList(entry.names()));
         Map<String, Field> byName = new LinkedHashMap<>();
         for (Field f : raw) byName.putIfAbsent(f.getName(), f);
         List<Field> out = new ArrayList<>(raw.length);
         for (int i = 0; i < entry.names().length; i++) {
             String name = entry.names()[i];
-            Field f = byName.remove(name);
+            Field f = byName.get(name);
+            Field other = f == null ? null : otherSort(owner, name, f, entry.kinds()[i]);
+            if (other != null) {
+                out.add(other);
+                continue;
+            }
+            f = byName.remove(name);
+            if (f == null && renamed != null) f = underNewName(owner, name, entry.kinds()[i], renamed, listed, byName);
             if (f == null) {
                 String desc = entry.kinds()[i] == 'L' ? "Ljava/lang/Object;" : String.valueOf(entry.kinds()[i]);
                 f = org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodFields.standIn(owner, name, desc, entry.statics()[i]);
@@ -229,6 +271,36 @@ public final class LegacyFieldOrder {
         }
         out.addAll(byName.values());
         return out.toArray(new Field[0]);
+    }
+
+    /**
+     * The layer's field for one an older version's table names and no class of the layer has under that name: 1.4.7's {@code Block.blockSteel} is the facade's
+     * {@code blockIron}, by the same forward tables the loader renames a mod's direct reads with. Null when the name is there as it is, when the new name has
+     * its own place in the table, or when nothing of the right sort answers to it (the place stays a stand-in under the old name).
+     */
+    private static Field underNewName(Class<?> owner, String name, char kind, java.util.function.UnaryOperator<String> renamed, java.util.Set<String> listed,
+            Map<String, Field> byName) {
+        if (org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodFields.virtual(owner, name) != null
+                || org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodFields.facade(owner, name) != null) return null;
+        String now = renamed.apply(name);
+        if (now == null || listed.contains(now)) return null;
+        boolean primitive = kind != 'L';
+        Field shim = byName.get(now);
+        if (shim != null) return shim.getType().isPrimitive() == primitive ? byName.remove(now) : null;
+        Field live = org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodFields.virtual(owner, now);
+        if (live == null) live = org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodFields.facade(owner, now);
+        return live != null && org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodFields.typeOf(live).isPrimitive() == primitive ? live : null;
+    }
+
+    /**
+     * The facade's stand-in where the shim's field of this name is of the other sort than the class declared (1.6.4's {@code Block.lightOpacity} is the static
+     * {@code int[]} table, 1.7.10's the block's own {@code int}); null to keep the shim's field.
+     */
+    private static Field otherSort(Class<?> owner, String name, Field shim, char kind) {
+        boolean primitive = kind != 'L';
+        if (shim.getType().isPrimitive() == primitive) return null;
+        Field facade = org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodFields.facade(owner, name);
+        return facade != null && org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodFields.typeOf(facade).isPrimitive() == primitive ? facade : null;
     }
 
     static Entry parse(String[] tokens, int from) {

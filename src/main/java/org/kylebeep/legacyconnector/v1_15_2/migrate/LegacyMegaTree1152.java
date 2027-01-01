@@ -10,4 +10,24 @@ public class LegacyMegaTree1152 extends LegacySmallTree1152 {
         heightInterval = b.heightInterval;
         crownHeight = b.crownHeight;
     }
+
+    /** 1.15's {@code deserialize(dynamic)} of the two by two trees; as {@link LegacySmallTree1152#deserialize} they are never read as data. */
+    public static LegacyMegaTree1152 deserialize(com.mojang.serialization.Dynamic<?> data) {
+        throw new IllegalArgumentException("a 1.15 tree configuration cannot be read from data");
+    }
+
+    /** Forge 31's {@code deserializeDarkOak(dynamic)}. */
+    public static LegacyMegaTree1152 deserializeDarkOak(com.mojang.serialization.Dynamic<?> data) {
+        return deserialize(data);
+    }
+
+    /** Forge 31's {@code deserializeSpruce(dynamic)}. */
+    public static LegacyMegaTree1152 deserializeSpruce(com.mojang.serialization.Dynamic<?> data) {
+        return deserialize(data);
+    }
+
+    /** Forge 31's {@code deserializeJungle(dynamic)}. */
+    public static LegacyMegaTree1152 deserializeJungle(com.mojang.serialization.Dynamic<?> data) {
+        return deserialize(data);
+    }
 }

@@ -109,6 +109,11 @@ public final class ReflectedFields1165 {
         return accessorField(org.kylebeep.legacyconnector.v1_20_1.migrate.FieldAccessRows1201.find(owner, name));
     }
 
+    /** The stand-in of a public field Forge's registry entries inherited ({@code Class.getField("delegate")}), or null. */
+    public static Field ofRegistryEntry(Class<?> owner, String name) {
+        return accessorField(org.kylebeep.legacyconnector.v1_20_1.migrate.FieldAccessRows1201.ofRegistryEntry(owner, name));
+    }
+
     /**
      * What a mod's lookup that found {@code real} gets: the field itself, or, when 1.21.1 only kept its name and an access row answers it in the type
      * the mod was written for, a stand-in for that row, as a direct read of the field goes through the row's helper.
@@ -116,6 +121,31 @@ public final class ReflectedFields1165 {
     public static Field retyped(Field real) {
         Field standIn = accessorField(org.kylebeep.legacyconnector.v1_20_1.migrate.FieldAccessRows1201.retyped(real));
         return standIn != null ? standIn : real;
+    }
+
+    /**
+     * The field of a game class that 1.21.1 renamed ({@code RenamedFields1201}) or moved up into a new super class of it
+     * ({@code ChunkHolder.currentlyLoading} into {@code GenerationChunkHolder}), for a lookup of declared fields; null when no game super class declares one of that name. Methods are not looked for: a mod asks a class for a
+     * method it declares to see whether it overrides one.
+     */
+    public static Field movedUp(Class<?> owner, String name) {
+        // the layer's own stand-ins too: a class that extends the very game class it stands for (LegacyMeleeAttackGoal) has that class's fields above it
+        if (owner == null || !owner.getName().startsWith("net.minecraft.") && !owner.getName().startsWith("org.kylebeep.legacyconnector.")
+                && !owner.getName().startsWith("legacyconnector.")) return null;
+        Field renamed = org.kylebeep.legacyconnector.v1_20_1.migrate.RenamedFields1201.find(owner, name);
+        if (renamed != null) return org.kylebeep.legacyconnector.v1_20_1.migrate.FieldAccessRows1201.gameField(renamed) ? retyped(renamed) : renamed;
+        for (Class<?> c = owner.getSuperclass(); c != null; c = c.getSuperclass()) {
+            if (!c.getName().startsWith("net.minecraft.")) continue;   // a stand-in of a stand-in: the game class is further up
+            try {
+                Field field = c.getDeclaredField(name);
+                if (java.lang.reflect.Modifier.isStatic(field.getModifiers())) return null;
+                field.setAccessible(true);
+                return org.kylebeep.legacyconnector.v1_20_1.migrate.FieldAccessRows1201.gameField(field) ? retyped(field) : field;
+            } catch (NoSuchFieldException e) {
+                // the next one up
+            }
+        }
+        return null;
     }
 
     private static Field accessorField(org.kylebeep.legacyconnector.v1_20_1.migrate.FieldAccessRows1201.Accessor accessor) {

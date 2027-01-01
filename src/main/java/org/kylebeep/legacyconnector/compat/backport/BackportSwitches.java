@@ -218,12 +218,13 @@ public final class BackportSwitches {
     }
 
     /**
-     * Whether what {@code switches} (all of them, comma separated) add to {@code mod} is the game's now: none is kept on by the pack.
+     * Whether what {@code switches} (all of them, comma separated; {@code a|b}: either of the two) add to {@code mod} is the game's now: none is kept on
+     * by the pack.
      */
     static boolean replaced(String mod, String switches) {
         Set<String> keep = active().mods.get(lower(mod));
         if (keep == null) return false;
-        if (!keep.isEmpty()) for (String s : lower(switches).split(",")) if (keep.contains(s)) return false;
+        if (!keep.isEmpty()) for (String s : lower(switches).split("[,|]")) if (keep.contains(s)) return false;
         return true;
     }
 
@@ -232,10 +233,15 @@ public final class BackportSwitches {
         return active().standing.contains(lower(mod) + "/" + lower(name));
     }
 
-    /** Whether the player had one of {@code switches} turned off in the mod's own file, so that the mod never had the content. */
+    /** Whether the player had one of {@code switches} (or each of its {@code a|b}) turned off in the mod's own file, so that the mod never had the content. */
     static boolean offBefore(String mod, String switches) {
         Set<String> off = active().offBefore;
-        if (!off.isEmpty()) for (String s : lower(switches).split(",")) if (off.contains(lower(mod) + "/" + s)) return true;
+        if (off.isEmpty()) return false;
+        for (String needed : lower(switches).split(",")) {
+            boolean on = false;
+            for (String either : needed.split("\\|")) on |= !off.contains(lower(mod) + "/" + either);
+            if (!on) return true;
+        }
         return false;
     }
 

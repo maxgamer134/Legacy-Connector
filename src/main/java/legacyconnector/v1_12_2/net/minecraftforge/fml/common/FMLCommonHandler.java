@@ -145,6 +145,14 @@ public class FMLCommonHandler {
         }
     }
 
+    public void fireKeyInput() {
+        bus().post(new legacyconnector.v1_12_2.net.minecraftforge.fml.common.gameevent.InputEvent.KeyInputEvent());
+    }
+
+    public void fireMouseInput() {
+        bus().post(new legacyconnector.v1_12_2.net.minecraftforge.fml.common.gameevent.InputEvent.MouseInputEvent());
+    }
+
     /** Posts that the other end of a connection named channels ({@code side}: the end this happens on). */
     public void fireNetRegistrationEvent(legacyconnector.v1_12_2.net.minecraft.network.NetworkManager manager, java.util.Set<String> channels, String operation,
             legacyconnector.v1_12_2.net.minecraftforge.fml.relauncher.Side side) {
@@ -366,5 +374,31 @@ public class FMLCommonHandler {
         } catch (InterruptedException | java.util.concurrent.ExecutionException e) {
             FMLLog.log.fatal("Exception caught executing FutureTask: {}", e.toString(), e);
         }
+    }
+
+    /**
+     * A language file that starts with {@code #PARSE_ESCAPES} is read here as Java properties, into the map, and there is nothing left to read (null); any
+     * other comes back to be read line by line.
+     */
+    public java.io.InputStream loadLanguage(java.util.Map<String, String> properties, java.io.InputStream input) throws java.io.IOException {
+        byte[] data = input.readAllBytes();
+        boolean escapes = false;
+        for (String line : new String(data, java.nio.charset.StandardCharsets.UTF_8).lines().toList()) {
+            if (!line.isEmpty() && line.charAt(0) == '#' && line.substring(1).trim().equals("PARSE_ESCAPES")) {
+                escapes = true;
+                break;
+            }
+        }
+        if (!escapes) return new java.io.ByteArrayInputStream(data);
+        java.util.Properties read = new java.util.Properties();
+        read.load(new java.io.InputStreamReader(new java.io.ByteArrayInputStream(data), java.nio.charset.StandardCharsets.UTF_8));
+        for (var e : read.entrySet()) properties.put((String) e.getKey(), (String) e.getValue());
+        return null;
+    }
+
+    /** Tells the mods that a player's tick is over (a mod that runs such a tick itself calls it). */
+    public void onPlayerPostTick(legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer player) {
+        bus().post(new legacyconnector.v1_12_2.net.minecraftforge.fml.common.gameevent.TickEvent.PlayerTickEvent(
+                legacyconnector.v1_12_2.net.minecraftforge.fml.common.gameevent.TickEvent.Phase.END, player));
     }
 }

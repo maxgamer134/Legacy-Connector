@@ -302,7 +302,7 @@ public final class LegacySearches {
      */
     public static boolean loadForAction(ServerLevel level, int chunkX, int chunkZ) {
         Budget budget = ACTION.get();
-        if (budget == null || !level.getServer().isSameThread() || !level.getServer().isRunning() || !mayLoad(level, chunkX, chunkZ)) return false;
+        if (budget == null || !level.getServer().isSameThread() || !org.kylebeep.legacyconnector.core.Servers.live(level.getServer()) || !mayLoad(level, chunkX, chunkZ)) return false;
         return waitFor(level, chunkX, chunkZ);
     }
 
@@ -311,7 +311,7 @@ public final class LegacySearches {
      * would load chunks in turn. It is not counted: a write is never left out.
      */
     public static void loadForWrite(ServerLevel level, int chunkX, int chunkZ) {
-        if (ACTION.get() == null || !level.getServer().isSameThread() || !level.getServer().isRunning() || ReadyChunks.ready(level, chunkX, chunkZ)
+        if (ACTION.get() == null || !level.getServer().isSameThread() || !org.kylebeep.legacyconnector.core.Servers.live(level.getServer()) || ReadyChunks.ready(level, chunkX, chunkZ)
                 || GenerationMonitors.heldHere()) return;
         waitFor(level, chunkX, chunkZ);
     }

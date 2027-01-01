@@ -48,6 +48,19 @@ public final class VanillaBlocks1122 {
         return b;
     }
 
+    /** Today's blocks for the vanilla blocks of the vanilla class a mod's block extends, those of its own material: a mod's cable that is a pillar by class is no pillar. */
+    public static java.util.List<net.minecraft.world.level.block.Block> todayOfItsClass(Block legacy) {
+        Class<?> type = org.kylebeep.legacyconnector.core.WaterKinds.vanillaClass(legacy.getClass(), Block.class.getPackageName() + ".");
+        if (type == null) return java.util.List.of();
+        java.util.Objects.requireNonNull(legacyconnector.v1_12_2.net.minecraft.init.Blocks.STONE); // all of them are made now
+        java.util.Set<net.minecraft.world.level.block.Block> out = new java.util.LinkedHashSet<>();
+        for (Block vanilla : Block.REGISTRY) {
+            if (vanilla.mcc$vanilla != null && vanilla.mcc$modern instanceof net.minecraft.world.level.block.Block modern && type.isInstance(vanilla)
+                    && vanilla.getDefaultState().getMaterial() == legacy.getDefaultState().getMaterial()) out.add(modern);
+        }
+        return java.util.List.copyOf(out);
+    }
+
     /** Copies native properties for both typed vanilla blocks and plain wrappers. */
     static void bind(Block legacy, net.minecraft.world.level.block.Block modern) {
         legacy.mcc$modern = modern;
@@ -90,7 +103,7 @@ public final class VanillaBlocks1122 {
                 var map = (Map<net.minecraft.world.level.block.Block, Block>) f.get(null);
                 Block old = map.get(modern);
                 // (water and lava read back as their still block, whichever of the two was made first)
-                if (old == null || old instanceof Vanilla1122.VanillaBlock
+                if (old == null || old instanceof Vanilla1122.StandIn
                         || b instanceof legacyconnector.v1_12_2.net.minecraft.block.BlockStaticLiquid && old instanceof legacyconnector.v1_12_2.net.minecraft.block.BlockDynamicLiquid) map.put(modern, b);
             }
         } catch (ReflectiveOperationException | RuntimeException e) {

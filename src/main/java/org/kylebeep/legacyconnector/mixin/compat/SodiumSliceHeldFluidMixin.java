@@ -4,6 +4,7 @@ import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.material.FluidState;
+import org.kylebeep.legacyconnector.compat.ChunkMeshRules;
 import org.kylebeep.legacyconnector.v1_12_2.bridge.HeldFluids1122;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -27,8 +28,6 @@ public abstract class SodiumSliceHeldFluidMixin {
     @ModifyReturnValue(method = "getFluidState(Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/level/material/FluidState;", at = @At("RETURN"),
             remap = false, require = 0)
     private FluidState legacyconnector$heldFluidSlice(FluidState own, BlockPos pos) {
-        if (!HeldFluids1122.any() || own != null && !own.isEmpty()) return own;
-        FluidState held = HeldFluids1122.at(level, pos);
-        return held != null ? held : own;
+        return ChunkMeshRules.fluid(own, level, pos);
     }
 }

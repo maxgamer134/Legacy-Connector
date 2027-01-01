@@ -1,27 +1,24 @@
 package org.kylebeep.legacyconnector.v1_12_2.entity;
 
-import java.util.EnumSet;
 import legacyconnector.v1_12_2.net.minecraft.entity.ai.EntityAIBase;
-import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.entity.Mob;
+import org.kylebeep.legacyconnector.core.OldTaskGoal;
 
 /**
  * A 1.12.2 AI task a mod added to a vanilla mob, run by the mob's modern goal selector. Mutex bits become goal flags (1 movement,
- * 2 looking, 4 jumping; target tasks claim the target flag). A task that throws stops running (reported once per class).
+ * 2 looking, 4 jumping; for a target task 1 is the target). A task that throws stops running (reported once per class).
  */
-public final class LegacyGoal1122 extends Goal {
+public final class LegacyGoal1122 extends OldTaskGoal {
     private final EntityAIBase task;
     private boolean broken;
     private static final java.util.Set<Class<?>> FAILED = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
-    public LegacyGoal1122(EntityAIBase task, boolean target) {
+    /** @param mob whose selector runs it */
+    public LegacyGoal1122(EntityAIBase task, boolean target, Mob mob) {
+        super(task instanceof NativeGoals1122.NativeTask ? null : mob);
         this.task = task;
-        EnumSet<Flag> flags = EnumSet.noneOf(Flag.class);
-        int bits = task.getMutexBits();
-        if ((bits & 1) != 0) flags.add(Flag.MOVE);
-        if ((bits & 2) != 0) flags.add(Flag.LOOK);
-        if ((bits & 4) != 0) flags.add(Flag.JUMP);
-        if (target) flags.add(Flag.TARGET);
-        setFlags(flags);
+        // a goal of the game keeps its own flags: 1.12's three bits have no word for the target
+        setFlags(task instanceof NativeGoals1122.NativeTask n && n.keepsFlags() ? java.util.EnumSet.copyOf(n.goal().getFlags()) : flags(task.getMutexBits(), target));
     }
 
     public EntityAIBase task() {
@@ -36,7 +33,7 @@ public final class LegacyGoal1122 extends Goal {
     }
 
     @Override
-    public boolean canUse() {
+    protected boolean shouldStart() {
         if (broken) return false;
         try {
             return task.shouldExecute();
@@ -47,7 +44,7 @@ public final class LegacyGoal1122 extends Goal {
     }
 
     @Override
-    public boolean canContinueToUse() {
+    protected boolean goesOn() {
         if (broken) return false;
         try {
             return task.shouldContinueExecuting();
@@ -57,13 +54,19 @@ public final class LegacyGoal1122 extends Goal {
         }
     }
 
+    /** A goal of the game is updated as often as before a mod took it out and added it again. */
+    @Override
+    public boolean requiresUpdateEveryTick() {
+        return !(task instanceof NativeGoals1122.NativeTask n) || n.goal().requiresUpdateEveryTick();
+    }
+
     @Override
     public boolean isInterruptable() {
         return task.isInterruptible();
     }
 
     @Override
-    public void start() {
+    protected void begin() {
         try {
             task.startExecuting();
         } catch (RuntimeException | LinkageError e) {
@@ -72,7 +75,7 @@ public final class LegacyGoal1122 extends Goal {
     }
 
     @Override
-    public void stop() {
+    protected void end() {
         try {
             task.resetTask();
         } catch (RuntimeException | LinkageError e) {
@@ -81,12 +84,7 @@ public final class LegacyGoal1122 extends Goal {
     }
 
     @Override
-    public boolean requiresUpdateEveryTick() {
-        return true;
-    }
-
-    @Override
-    public void tick() {
+    protected void update() {
         if (broken) return;
         try {
             task.updateTask();

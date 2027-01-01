@@ -108,10 +108,10 @@ public final class Members189 {
     private static void takeBack(ItemStack used, ItemStack left) {
         if (used == ItemStack.EMPTY || same(left, used)) return;
         if (!left.isEmpty()) {
+            used.setCount(left.getCount()); // first: a used-up stack does not ask its item where the damage goes
             used.setItemDamage(left.getItemDamage());
             used.setTagCompound(left.getTagCompound());
-        }
-        used.setCount(left.getCount());
+        } else used.setCount(0);
     }
 
     /** {@code item.itemInteractionForEntity(stack, player, target)}. */

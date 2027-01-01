@@ -71,7 +71,8 @@ class Things1122Test {
 
     @Test
     void aFrameTellsWhatItShows() throws ReflectiveOperationException {
-        var frame = HostedMob1122.of(Things1122.Frame.class);
+        // the item tells the comparators beside the frame, which asks whose thread this is
+        var frame = HostedMob1122.in(Things1122.Frame.class, org.kylebeep.legacyconnector.BlocksLevel.of(java.util.Map.of()).withServer().withWorldData());
         frame.setDisplayedItem(new ItemStack(Items.STICK, 5));
         frame.setItemRotation(9);
         assertEquals(1, frame.getDisplayedItem().getCount());

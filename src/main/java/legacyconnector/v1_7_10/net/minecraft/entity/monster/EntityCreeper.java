@@ -67,34 +67,6 @@ public class EntityCreeper extends EntityMob {
         return dataWatcher.getWatchableObjectByte(17) == 1;
     }
 
-    /** The game's own creeper holds its state itself: the slots 16 to 18 of a view are read from it and written to it. */
-    @Override
-    public Object mcc$heldValue(int id) {
-        var c = id < 16 || id > 18 ? null : mcc$creeper();
-        if (c == null) return null;
-        return (byte) (id == 16 ? c.getSwellDir() : id == 17 ? c.isPowered() ? 1 : 0 : c.isIgnited() ? 1 : 0);
-    }
-
-    @Override
-    public boolean mcc$holdValue(int id, Object value) {
-        var c = id < 16 || id > 18 ? null : mcc$creeper();
-        if (c == null || !(value instanceof Number n)) return false;
-        if (id == 16) c.setSwellDir(n.byteValue());
-        else if (id == 17) mcc$charge(c, n.byteValue() == 1);
-        else if (n.byteValue() != 0) c.ignite();
-        return true;
-    }
-
-    @SuppressWarnings("unchecked")
-    private static void mcc$charge(net.minecraft.world.entity.monster.Creeper creeper, boolean charged) {
-        try {
-            var powered = org.kylebeep.legacyconnector.util.Declared.openField(net.minecraft.world.entity.monster.Creeper.class, "DATA_IS_POWERED");
-            if (powered != null) creeper.getEntityData().set((net.minecraft.network.syncher.EntityDataAccessor<Boolean>) powered.get(null), charged);
-        } catch (IllegalAccessException e) {
-            throw new IllegalStateException(e);
-        }
-    }
-
     public int getCreeperState() {
         var c = mcc$creeper();
         if (c != null) return c.getSwellDir();
@@ -141,7 +113,9 @@ public class EntityCreeper extends EntityMob {
             lastActiveTime = timeSinceIgnited;
             if (func_146078_ca()) setCreeperState(1);
             int state = getCreeperState();
-            if (state > 0 && timeSinceIgnited == 0) playSound("creeper.primed", 1.0F, 0.5F);
+            if (state > 0 && timeSinceIgnited == 0 && !org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesMobs.creeperPrimed(this, 1.0F, 0.5F)) {
+                playSound("creeper.primed", 1.0F, 0.5F);
+            }
             timeSinceIgnited += state;
             if (timeSinceIgnited < 0) timeSinceIgnited = 0;
             if (timeSinceIgnited >= fuseTime) {

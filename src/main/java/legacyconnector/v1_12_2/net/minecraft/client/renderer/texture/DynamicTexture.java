@@ -45,6 +45,7 @@ public class DynamicTexture extends AbstractTexture {
         var texture = mcc$modern();
         if (!texture.draw()) return;
         texture.show();
+        org.kylebeep.legacyconnector.v1_7_10.client.LegacyTextureFilters.uploaded(texture);
         org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.mcc$boundById(texture.getId()); // it stays bound, as after TextureUtil.uploadTexture
     }
 

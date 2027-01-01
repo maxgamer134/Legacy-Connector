@@ -66,7 +66,7 @@ class OldAnswers1710Test {
     void theOldKeysHaveWords() {
         for (String key : new String[] {"setblock.noChange", "setblock.outOfWorld", "fill.tooManyBlocks", "fill.outOfWorld", "clone.tooManyBlocks", "clone.noOverlap", "clone.outOfWorld",
                 "summon.outOfWorld", "clear.success", "clear.testing", "clear.failure", "tp.success", "tp.success.coordinates", "weather.clear", "weather.rain", "weather.thunder",
-                "gamerule.success", "effect.success", "effect.success.removed", "effect.success.removed.all", "effect.failure.notActive.all", "xp.success", "xp.success.levels",
+                "gamerule.success", "gamerule.norule", "generic.boolean.invalid", "effect.success", "effect.success.removed", "effect.success.removed.all", "effect.failure.notActive.all", "xp.success", "xp.success.levels",
                 "xp.success.negative.levels", "spawnpoint.success", "playsound.success", "kill.success", "kill.successful", "time.added", "enchant.success", "give.success", "enchant.cantEnchant", "enchant.cantCombine",
                 "effect.failure.notActive", "downfall.success", "generic.num.tooBig",
                 "setblock.usage", "fill.usage", "clone.usage", "give.usage", "clear.usage", "kill.usage", "tp.usage", "teleport.usage", "time.usage", "weather.usage", "gamemode.usage",
@@ -79,6 +79,15 @@ class OldAnswers1710Test {
     void theGamesOwnSendersReadTodaysWords() {
         org.junit.jupiter.api.Assertions.assertTrue(OldAnswers1710.read(CommandBridge1710.sender(new net.minecraft.commands.CommandSourceStack(net.minecraft.commands.CommandSource.NULL, net.minecraft.world.phys.Vec3.ZERO,
                 net.minecraft.world.phys.Vec2.ZERO, null, 2, "@", Component.literal("@"), null, null))));
+    }
+
+    @Test
+    void theRulesOfTheWorld() {
+        assertEquals("aRule = 5", new OldAnswers1710("gamerule aRule").old(Component.translatable("commands.gamerule.query", "aRule", "5")).getUnformattedText());
+        var none = words(new OldAnswers1710("gamerule aRule 5").old(failure(Component.translatable("command.unknown.argument"))));
+        assertEquals("commands.gamerule.norule", none.getKey());
+        assertArrayEquals(new Object[] {"aRule"}, none.getFormatArgs());
+        assertEquals("commands.generic.boolean.invalid", words(new OldAnswers1710("gamerule aRule maybe").old(failure(Component.translatable("parsing.bool.invalid", "maybe")))).getKey());
     }
 
     @Test

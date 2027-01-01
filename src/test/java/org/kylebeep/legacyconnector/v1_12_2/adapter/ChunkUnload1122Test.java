@@ -74,6 +74,59 @@ class ChunkUnload1122Test {
         assertTrue(host.isRemoved());
     }
 
+    /** The other half of a machine may stand in the same chunk; without the chunk in reach the server loaded it again, which unloaded again. */
+    @Test
+    void aTileEntityThatLooksAroundWhileItsChunkGoesFindsTheChunk() throws Exception {
+        var level = org.kylebeep.legacyconnector.BlocksLevel.of(Map.of()).withServer();
+        var chunk = org.kylebeep.legacyconnector.Allocated.of(net.minecraft.world.level.chunk.LevelChunk.class);
+        var at = new net.minecraft.world.level.ChunkPos(0, 0);
+        org.kylebeep.legacyconnector.Allocated.set(level.getServer(), net.minecraft.server.MinecraftServer.class, "running", true);
+        org.kylebeep.legacyconnector.Allocated.set(chunk, net.minecraft.world.level.chunk.ChunkAccess.class, "chunkPos", at);
+        Object[] found = new Object[2];
+        var host = host(new TileEntity() {
+            @Override
+            public void onChunkUnload() {
+                found[0] = org.kylebeep.legacyconnector.core.UnloadingChunk.at(level, at.toLong());
+                found[1] = org.kylebeep.legacyconnector.core.UnloadingChunk.at(level, new net.minecraft.world.level.ChunkPos(1, 0).toLong());
+            }
+        });
+        org.kylebeep.legacyconnector.core.UnloadingChunk.tiles(level, chunk, host::onChunkUnloaded);
+        org.junit.jupiter.api.Assertions.assertSame(chunk, found[0]);
+        org.junit.jupiter.api.Assertions.assertNull(found[1], "only the chunk that goes");
+    }
+
+    /** A mod that draws from the server's world asks on the drawing thread. */
+    @Test
+    void anotherThreadMakesNoTileEntity() throws Exception {
+        var level = org.kylebeep.legacyconnector.BlocksLevel.of(Map.of()).withServer();
+        var chunk = org.kylebeep.legacyconnector.Allocated.of(net.minecraft.world.level.chunk.LevelChunk.class);
+        org.kylebeep.legacyconnector.Allocated.set(chunk, net.minecraft.world.level.chunk.ChunkAccess.class, "chunkPos", new net.minecraft.world.level.ChunkPos(0, 0));
+        org.kylebeep.legacyconnector.Allocated.set(chunk, net.minecraft.world.level.chunk.LevelChunk.class, "level", level);
+        var tiles = new java.util.HashMap<BlockPos, net.minecraft.world.level.block.entity.BlockEntity>();
+        org.kylebeep.legacyconnector.Allocated.set(chunk, net.minecraft.world.level.chunk.ChunkAccess.class, "blockEntities", tiles);
+        int[] made = {0};
+        Tile te = new Tile();
+        BlockPos at = new BlockPos(3, 70, 5);
+        var host = new Legacy1122BlockEntity(at, Blocks.STONE.defaultBlockState()) {
+            @Override
+            public TileEntity legacy() {
+                made[0]++;
+                if (mcc$legacyIfPresent() == null) mcc$setLegacy(te);
+                return mcc$legacyIfPresent();
+            }
+        };
+        tiles.put(at, host);
+        var view = legacyconnector.v1_12_2.net.minecraft.world.chunk.Chunk.mcc$of(null, chunk);
+        var pos = new legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos(3, 70, 5);
+        java.util.function.Supplier<TileEntity> ask = () -> view.getTileEntity(pos, legacyconnector.v1_12_2.net.minecraft.world.chunk.Chunk.EnumCreateEntityType.CHECK);
+        org.junit.jupiter.api.Assertions.assertNull(java.util.concurrent.CompletableFuture.supplyAsync(ask).get(20, java.util.concurrent.TimeUnit.SECONDS));
+        org.junit.jupiter.api.Assertions.assertNull(Legacy1122BlockEntity.mcc$seenFromElsewhere(chunk, at));
+        assertEquals(0, made[0]);
+        org.junit.jupiter.api.Assertions.assertSame(te, ask.get(), "the server's own thread makes it");
+        org.junit.jupiter.api.Assertions.assertSame(te, java.util.concurrent.CompletableFuture.supplyAsync(ask).get(20, java.util.concurrent.TimeUnit.SECONDS));
+        assertEquals(1, made[0]);
+    }
+
     @Test
     void aTileEntityTakenOutIsInvalidated() {
         Tile te = new Tile();

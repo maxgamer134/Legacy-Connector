@@ -49,6 +49,15 @@ public final class ChunkBiomes1122 {
 
     private ChunkBiomes1122() {}
 
+    static {
+        // an array asked for after the last tick (while the server stops) must not wait for the first tick of the next world
+        org.kylebeep.legacyconnector.core.WorldStateReset.onServerStopped(ChunkBiomes1122::forget);
+    }
+
+    private static synchronized void forget() {
+        VIEWS.clear();
+    }
+
     /** The chunk's biome array for this tick, made by {@code read} the first time. */
     public static synchronized byte[] array(ServerLevel level, LevelChunk chunk, Supplier<byte[]> read) {
         View view = VIEWS.get(chunk);

@@ -5,10 +5,14 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import legacyconnector.v1_7_10.baubles.api.IBauble;
 import legacyconnector.v1_7_10.baubles.api.expanded.BaubleExpandedSlots;
+import legacyconnector.v1_7_10.baubles.common.lib.ItemStackHelper;
 import legacyconnector.v1_7_10.baubles.common.lib.PlayerHandler;
+import legacyconnector.v1_7_10.baubles.common.network.PacketHandler;
+import legacyconnector.v1_7_10.baubles.common.network.PacketSyncBauble;
 import legacyconnector.v1_7_10.net.minecraft.entity.Entity;
 import legacyconnector.v1_7_10.net.minecraft.entity.item.EntityItem;
 import legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayer;
+import legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayerMP;
 import legacyconnector.v1_7_10.net.minecraft.inventory.Container;
 import legacyconnector.v1_7_10.net.minecraft.inventory.IInventory;
 import legacyconnector.v1_7_10.net.minecraft.item.ItemStack;
@@ -109,9 +113,13 @@ public class InventoryBaubles implements IInventory {
         this.eventHandler = handler;
     }
 
-    /** Curios sends the slots to the clients by itself; what a mod wrote into the array has to be in them for that. */
+    /**
+     * Tells the player and everyone who sees him what the slot holds. Curios sends the stack by itself, but calls no bauble on a client; Baubles
+     * Expanded's message does ({@link PacketSyncBauble}).
+     */
     public void syncSlotToClients(int slot) {
         mcc$sync();
+        if (PacketHandler.mcc$isOpen() && mcc$player() instanceof EntityPlayerMP owner) PacketHandler.sendToTracking(new PacketSyncBauble(owner, slot), owner, true);
     }
 
     @Override
@@ -145,6 +153,7 @@ public class InventoryBaubles implements IInventory {
         if (all || ItemStack.mcc$get$stackSize(held) == 0) stackList[slot] = null;
         mcc$sync();
         mcc$tellHandler();
+        syncSlotToClients(slot);
         return taken;
     }
 
@@ -156,9 +165,9 @@ public class InventoryBaubles implements IInventory {
         if (!blockEvents && held != null && held.getItem() instanceof IBauble bauble) bauble.onUnequipped(held, mcc$player());
         stackList[slot] = stack;
         mcc$sync();
-        if (!blockEvents && stack != null && stack.getItem() instanceof IBauble bauble) bauble.onEquipped(stack, mcc$player());
+        if (!blockEvents && stack != null && mcc$player() != null && stack.getItem() instanceof IBauble bauble) bauble.onEquipped(stack, mcc$player());
         mcc$tellHandler();
-        mcc$sync();
+        syncSlotToClients(slot);
     }
 
     @Override
@@ -238,15 +247,24 @@ public class InventoryBaubles implements IInventory {
 
     public void dropItems(ArrayList<EntityItem> drops) {
         EntityPlayer owner = mcc$player();
-        if (owner != null) dropItemsAt(drops, owner);
+        if (owner != null) mcc$drop(drops, owner, false, slot -> true);
     }
 
-    /** Adds the worn stacks to {@code drops} as items lying at the entity, and empties the slots without calling any bauble. */
+    /** Adds the worn stacks to {@code drops} as items lying at the entity, and empties the slots without calling any bauble. Soul bound ones stay. */
     public void dropItemsAt(ArrayList<EntityItem> drops, Entity at) {
+        mcc$drop(drops, at, true, slot -> true);
+    }
+
+    /** {@link #dropItemsAt} for some slots. */
+    public void mcc$dropAt(ArrayList<EntityItem> drops, Entity at, java.util.function.IntPredicate slots) {
+        mcc$drop(drops, at, true, slots);
+    }
+
+    private void mcc$drop(ArrayList<EntityItem> drops, Entity at, boolean keepsBound, java.util.function.IntPredicate slots) {
         mcc$sync();
         World world = Entity.mcc$get$worldObj(at);
         for (int i = 0; i < stackList.length; i++) {
-            if (stackList[i] == null) continue;
+            if (stackList[i] == null || !slots.test(i) || keepsBound && ItemStackHelper.isSoulBound(stackList[i])) continue;
             EntityItem item = new EntityItem(world, Entity.mcc$get$posX(at), Entity.mcc$get$posY(at) + at.getEyeHeight(), Entity.mcc$get$posZ(at), stackList[i].copy());
             EntityItem.mcc$set$delayBeforeCanPickup(item, 40);
             float speed = world.rand.nextFloat() * 0.5F;
@@ -256,6 +274,7 @@ public class InventoryBaubles implements IInventory {
             Entity.mcc$set$motionY(item, 0.2F);
             drops.add(item);
             stackList[i] = null;
+            syncSlotToClients(i);
         }
         mcc$sync();
     }

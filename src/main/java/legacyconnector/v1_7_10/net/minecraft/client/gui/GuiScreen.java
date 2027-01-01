@@ -66,7 +66,7 @@ public class GuiScreen extends Gui implements GuiYesNoCallback {
             return;
         }
         var gui = RenderContext.gui();
-        if (gui != null && stack != null) gui.renderTooltip(net.minecraft.client.Minecraft.getInstance().font, stack.mcc$modern(), x, y);
+        if (gui != null && stack != null) gui.renderTooltip(net.minecraft.client.Minecraft.getInstance().font, stack.mcc$asOne(), x, y); // a used up stack keeps its name
     }
 
     /** {@link #renderToolTip} (a GUI's override) for the hosting screen. */
@@ -174,6 +174,7 @@ public class GuiScreen extends Gui implements GuiYesNoCallback {
     }
 
     public void setWorldAndResolution(Minecraft mc, int width, int height) {
+        if (org.kylebeep.legacyconnector.v1_7_10.client.ModernViews1710.setUpAgain(this, width, height)) return;
         this.mc = mc;
         this.fontRendererObj = mc.fontRenderer;
         this.width = width;
@@ -392,8 +393,8 @@ public class GuiScreen extends Gui implements GuiYesNoCallback {
     }
 
     /** Dispatches the physical key and reports whether a focused text field reserved it for text input. */
-    public boolean mcc$keyPressed(int legacyKeyCode) {
-        return mcc$dispatchKey('\0', legacyKeyCode, true);
+    public boolean mcc$keyPressed(char c, int legacyKeyCode) {
+        return mcc$dispatchKey(c, legacyKeyCode, true);
     }
 
     public void mcc$keyReleased(int legacyKeyCode) {

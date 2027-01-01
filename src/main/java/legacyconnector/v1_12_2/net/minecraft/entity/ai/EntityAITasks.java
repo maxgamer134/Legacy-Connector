@@ -106,6 +106,15 @@ public class EntityAITasks {
         }
     }
 
+    /** The mob's world was left: the list stays, the mob and its own goals (which hold its level) go. */
+    public final void mcc$left() {
+        mcc$goalOwner = null;
+        mcc$exposed = true;
+        mcc$entries.removeIf(e -> e.mcc$native != null);
+        executingTaskEntries.removeIf(e -> e.mcc$native != null);
+        for (EntityAITaskEntry e : mcc$entries) e.mcc$goal = null;
+    }
+
     private net.minecraft.world.entity.ai.goal.GoalSelector mcc$selector() {
         var m = mcc$goalOwner;
         if (m == null) return null;
@@ -154,7 +163,7 @@ public class EntityAITasks {
         mcc$entries.add(entry);
         var selector = mcc$selector();
         if (selector != null) {
-            entry.mcc$goal = new org.kylebeep.legacyconnector.v1_12_2.entity.LegacyGoal1122(task, mcc$targets);
+            entry.mcc$goal = new org.kylebeep.legacyconnector.v1_12_2.entity.LegacyGoal1122(task, mcc$targets, mcc$goalOwner);
             selector.addGoal(priority, entry.mcc$goal);
         }
     }
@@ -275,6 +284,7 @@ public class EntityAITasks {
     }
 
     private boolean canUse(EntityAITaskEntry e) {
+        if (executingTaskEntries.isEmpty()) return true; // 1.12 looked at the disabled flags only while a task ran
         if ((e.action.getMutexBits() & disabledControlFlags) != 0) return false;
         for (EntityAITaskEntry other : executingTaskEntries) {
             if (other == e) continue;

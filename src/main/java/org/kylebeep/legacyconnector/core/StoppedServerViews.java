@@ -28,7 +28,24 @@ public final class StoppedServerViews {
         LevelAccessor mcc$standsOn();
     }
 
+    /**
+     * An old mod's own object that leads to a level through its modern counterpart: a tile entity through its block entity, an entity through the game's.
+     * Emptying the world views is not enough for these: mods keep listening tile entities in static sets and the last boss in their boss bar.
+     */
+    public interface Kept {
+        /** The level its modern counterpart is in, or null. */
+        LevelAccessor mcc$keptOn();
+
+        /** That level is left for good: the object stays the mod's, with the values it had, and leads to the level no more. */
+        void mcc$left();
+    }
+
     private static final Set<View> VIEWS = Collections.newSetFromMap(new MapMaker().weakKeys().makeMap());
+
+    /** The views of client levels, which are left when the player goes back to the menu and not when a server stops. */
+    private static final Set<View> CLIENT_VIEWS = Collections.newSetFromMap(new MapMaker().weakKeys().makeMap());
+
+    private static final Set<Kept> KEPT = Collections.newSetFromMap(new MapMaker().weakKeys().makeMap());
 
     /** What the views of a level's generation regions have in place of the level. */
     public static final class Hold {
@@ -56,11 +73,22 @@ public final class StoppedServerViews {
         LevelReleases.onServerStopped(StoppedServerViews::letGo);
     }
 
+    private static final org.slf4j.Logger LOG = org.slf4j.LoggerFactory.getLogger("LegacyConnector/Memory");
+
+    /** Classes whose objects could not let go, each logged once. */
+    private static final Set<String> FAILED = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
     private StoppedServerViews() {}
 
     /** Remembers a view over {@code access} when that belongs to a server and is no generation region. */
     public static void track(View view, LevelAccessor access) {
         if (access instanceof WorldGenLevel && !(access instanceof WorldGenRegion)) VIEWS.add(view);
+        else if (access instanceof net.minecraft.world.level.Level level && level.isClientSide()) CLIENT_VIEWS.add(view);
+    }
+
+    /** Remembers an old mod's tile entity or entity (weakly) for the end of the level it is in then. */
+    public static void keep(Kept kept) {
+        KEPT.add(kept);
     }
 
     /** Remembers the view of a region that is over: from now on it reads the full level and keeps things of it. */
@@ -73,7 +101,42 @@ public final class StoppedServerViews {
         return VIEWS.contains(view);
     }
 
+    /** No world is open any more: what old mods keep of the client levels that were {@code left} lets them go. Client thread. */
+    public static void letGoClient(java.util.function.Predicate<LevelAccessor> left) {
+        leave(on -> on.isClientSide() && left.test(on));
+        for (View view : CLIENT_VIEWS) {
+            LevelAccessor on = view.mcc$standsOn();
+            if (on != null && !left.test(on)) continue;
+            CLIENT_VIEWS.remove(view);
+            if (on != null) view.mcc$letGo();
+        }
+    }
+
+    /** The world view an object goes on with, or null when there is none: the object lets go of its level either way. */
+    public static <T> T lastView(java.util.function.Supplier<T> view) {
+        try {
+            return view.get();
+        } catch (RuntimeException | LinkageError e) {
+            if (FAILED.add("view")) LOG.warn("A world that was left cannot be shown to the old mod objects that were in it", e);
+            return null;
+        }
+    }
+
+    /** Before the views: what is kept may ask for the view of its level a last time. */
+    private static void leave(java.util.function.Predicate<LevelAccessor> left) {
+        for (Kept kept : KEPT) {
+            LevelAccessor on = kept.mcc$keptOn();
+            if (on == null || !left.test(on)) continue;
+            try {
+                kept.mcc$left();
+            } catch (RuntimeException | LinkageError e) {
+                if (FAILED.add(kept.getClass().getName())) LOG.warn("{} still leads to the level it was in", kept.getClass().getName(), e);
+            }
+        }
+    }
+
     static void letGo(MinecraftServer server) {
+        leave(on -> on instanceof WorldGenLevel level && level.getLevel() != null && level.getLevel().getServer() == server);
         for (Hold hold : HOLDS.values()) {
             if (hold.level instanceof WorldGenLevel level && level.getLevel() != null && level.getLevel().getServer() == server) hold.level = null;
         }

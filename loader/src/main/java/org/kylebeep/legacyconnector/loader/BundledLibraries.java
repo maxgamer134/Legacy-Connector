@@ -57,6 +57,12 @@ final class BundledLibraries {
     /** Marks a group to which the jar adds a few classes of its own; the translated jar does not keep them, the bundled copy takes them in. */
     static final String ADDS = "adds:";
 
+    /** In the packages to leave out: the library's module declaration. */
+    static final String MODULE_INFO = "module-info.class";
+
+    /** dom4j's bridge to JAXB, packed into many mods with the rest of dom4j: nothing else of dom4j names it, so alone it is no use of JAXB. */
+    private static final String DOM4J_JAXB = "dom4j/jaxb/";
+
     record Group(String id, String description, List<String> filePrefixes, List<String> usage, boolean always, boolean compatibleWithOthers) {}
 
     private static final List<Group> GROUPS = List.of(
@@ -70,6 +76,10 @@ final class BundledLibraries {
             // The 1.12.2 shim itself is written against vecmath.
             new Group("vecmath", "vecmath", List.of("vecmath-"), List.of("javax/vecmath/"), true, true),
             new Group("activation", "javax.activation", List.of("jakarta.activation-"), List.of("javax/activation/"), false, true),
+            // Not the whole javax/xml/bind/: DatatypeConverter and HexBinaryAdapter have replacements of their own (LegacyRemapper), most mods use only those.
+            new Group("jaxb", "JAXB (javax.xml.bind, part of Java 8)", List.of("jakarta.xml.bind-api-", "jaxb-runtime-", "txw2-", "istack-commons-runtime-"),
+                    List.of("javax/xml/bind/JAXB", "javax/xml/bind/annotation/Xml", "javax/xml/bind/annotation/adapters/Xml", "javax/xml/bind/helpers/",
+                            "javax/xml/bind/attachment/", "javax/xml/bind/util/", "com/sun/xml/bind/", "com/sun/xml/txw2/", "com/sun/istack/"), false, true),
             new Group("lzma", "lzma (LZMA.LzmaInputStream, a Forge 1.7.10 library)", List.of("lzma-"), List.of("LZMA/"), false, true),
             new Group("argo", "argo JSON parser (a Minecraft 1.6.4 launcher library)", List.of("argo-"), List.of("argo/"), false, true),
             // The 1.7.10 / 1.12.2 dedicated servers had commons-codec as well as the clients; the 1.21.1 client still does, its dedicated
@@ -158,7 +168,7 @@ final class BundledLibraries {
                 keys.put(jar, usageKey(jar.existing()));
             }
             Map<LegacyJar, Set<String>> scanned = new java.util.concurrent.ConcurrentHashMap<>();
-            legacy.parallelStream().filter(jar -> cache.getProperty(keys.get(jar)) == null).forEach(jar -> scanned.put(jar, scanUsage(jar.existing())));
+            legacy.parallelStream().filter(jar -> cache.getProperty(keys.get(jar)) == null).forEach(jar -> scanned.put(jar, usageOf(jar)));
             for (LegacyJar jar : legacy) {
                 String key = keys.get(jar);
                 String cached = cache.getProperty(key);
@@ -173,6 +183,7 @@ final class BundledLibraries {
                 }
                 // 1.6.4 / 1.5.2 jars link against Scala 2.10
                 used = new TreeSet<>(used);
+                if (used.contains("jaxb")) used.add("activation"); // JAXB's own classes refer to it
                 if (jar.version.numericIds() && used.remove("scala")) used.add("scala210");
                 // a 1.20.1 Scala mod (modLoader kotori_scala) gets its Scala from the pack's language provider (Scalable Cats Force, Scala 2.13/3 on both
                 // versions), never from these 1.7.10/1.12.2 libraries: it neither needs nor conflicts with them
@@ -268,16 +279,36 @@ final class BundledLibraries {
                         if (other != null) clash.computeIfAbsent(other, k -> new TreeSet<>()).add(pkg.replace('/', '.'));
                     }
                 }
+                List<String> given = byGroup.get(g);
+                if (!clash.isEmpty() && g.compatibleWithOthers) {
+                    // a native mod with only one part of the library (JAXB's API without what implements it): its part is used, the other files are ours
+                    Map<String, Set<String>> contents = new LinkedHashMap<>();
+                    for (String f : given) contents.put(f, packages(read(f)));
+                    Set<String> others = new HashSet<>();
+                    clash.values().forEach(names -> names.forEach(n -> others.add(n.replace('.', '/'))));
+                    List<String> rest = without(contents, others);
+                    if (!rest.isEmpty()) {
+                        LOG.info("Legacy Connector: part of {} is provided by {}; Legacy Connector adds {}", g.description, clash.keySet(), rest);
+                        notes.add(g.description + ": partly provided by " + String.join(", ", clash.keySet()));
+                        given = rest;
+                        clash.clear();
+                    }
+                }
                 if (clash.isEmpty()) {
                     Files.createDirectories(libDir);
                     deleteStaleLibDirs(cacheDir, libDir);
-                    for (String f : byGroup.get(g)) {
+                    for (String f : given) {
                         Map<String, byte[]> added = additions(read(f), g, adders.getOrDefault(g.id, List.of()));
                         // a copy that differs from the bundled one gets a name of its own (what it leaves out and takes in decides its contents)
                         String variant = (carried.isEmpty() ? "" : "-without-" + Integer.toHexString(new TreeSet<>(carried.keySet()).hashCode()))
                                 + (added.isEmpty() ? "" : "-with-" + contentId(added));
                         Path target = libDir.resolve(f.substring(0, f.length() - 4) + variant + ".jar");
-                        if (!Files.exists(target)) writeLibrary(read(f), target, carried.keySet(), added);
+                        if (!Files.exists(target)) {
+                            Set<String> without = new HashSet<>(carried.keySet());
+                            // JAXB's module declarations demand java.compiler, which a player's Java runtime need not have; without one a jar reads every module there is
+                            if (g.id.equals("jaxb")) without.add(MODULE_INFO);
+                            writeLibrary(read(f), target, without, added);
+                        }
                         if (!added.isEmpty()) {
                             notes.add(g.description + ": takes in " + added.size() + " class(es) that legacy mods add to its packages");
                             LOG.info("Legacy Connector: {} takes in the classes legacy mods add to its packages: {}", f, added.keySet());
@@ -286,7 +317,7 @@ final class BundledLibraries {
                         pipeline.addPath(target, ModFileDiscoveryAttributes.DEFAULT, IncompatibleFileReporting.ERROR);
                     }
                     provided.add(g.id);
-                    notes.add(g.description + ": loaded from Legacy Connector (" + String.join(", ", byGroup.get(g)) + ")");
+                    notes.add(g.description + ": loaded from Legacy Connector (" + String.join(", ", given) + ")");
                     continue;
                 }
                 String who = String.join(", ", clash.keySet());
@@ -316,6 +347,11 @@ final class BundledLibraries {
             LOG.error("Legacy Connector: could not set up the bundled libraries", e);
             return Result.NONE;
         }
+    }
+
+    /** The files none of whose packages another jar has. */
+    static List<String> without(Map<String, Set<String>> packagesByFile, Set<String> others) {
+        return packagesByFile.entrySet().stream().filter(e -> java.util.Collections.disjoint(e.getValue(), others)).map(Map.Entry::getKey).toList();
     }
 
     /** Library folders of older loader builds. */
@@ -449,6 +485,7 @@ final class BundledLibraries {
                     continue;
                 }
                 if (n.startsWith("META-INF/") && (n.endsWith(".SF") || n.endsWith(".RSA") || n.endsWith(".DSA") || n.endsWith(".EC"))) continue;
+                if (n.equals(MODULE_INFO) && without.contains(MODULE_INFO)) continue;
                 int slash = n.lastIndexOf('/');
                 if (slash > 0 && n.endsWith(".class") && without.contains(n.substring(0, slash))) continue;
                 entries.put(n, budget.read(in));
@@ -552,6 +589,60 @@ final class BundledLibraries {
 
     // ---- which libraries does a legacy jar reference? ----
 
+    /** {@link #scanUsage} of the jar, and argo for a jar that calls it by the short class names it had inside the obfuscated game. */
+    private static Set<String> usageOf(LegacyJar jar) {
+        Set<String> used = scanUsage(jar.existing());
+        if (!used.contains("argo") && callsGameArgo(jar.existing(), gameClassNames(jar))) used.add("argo");
+        return used;
+    }
+
+    /**
+     * The game's class names in the letters the jar was compiled with, to readable ones; null when the jar names argo itself. Up to Minecraft 1.5.2 argo was
+     * part of the game's jar and obfuscated with it ({@code ol} is {@code JsonNodeFactories} in Beta 1.7.3); translation gives the calls their real names, and
+     * then the library has to be there.
+     */
+    static java.util.function.UnaryOperator<String> gameClassNames(LegacyJar jar) {
+        if (jar.version == LegacyVersion.VB1_7_3) return org.kylebeep.legacyconnector.loader.mapping.BetaMappings.get().side(BetaJars.side(jar)).classes::get;
+        if (jar.version == LegacyVersion.V1_5_2) return org.kylebeep.legacyconnector.loader.mapping.NotchNames.get("1.5.2")::mcpClass;
+        if (jar.version != LegacyVersion.V1_4_7) return null;
+        var names = org.kylebeep.legacyconnector.loader.mapping.NotchNames.get("1.4.7");
+        if (jar.sourceVersion == null || !jar.sourceVersion.isNotchSource()) return names::mcpClass;
+        var tables = org.kylebeep.legacyconnector.loader.transform.Notch125To147.fromResource(jar.neighbour != null ? jar.neighbour : jar.sourceVersion.id());
+        if (tables == null) return null;
+        var table = tables[jar.notchSide == 's' && tables.length > 1 ? 1 : 0];
+        return old -> {
+            String now = table.classIn147(old);
+            return now == null ? null : names.mcpClass(now);
+        };
+    }
+
+    /** Whether a class of the jar refers to a class whose readable name is one of argo's; the jar's own class of that name is not the game's. */
+    static boolean callsGameArgo(Path jar, java.util.function.UnaryOperator<String> names) {
+        if (names == null) return false;
+        try (ZipFile zip = new ZipFile(jar.toFile())) {
+            for (Enumeration<? extends ZipEntry> en = zip.entries(); en.hasMoreElements(); ) {
+                ZipEntry e = en.nextElement();
+                if (!e.getName().endsWith(".class") || e.getName().startsWith("META-INF/")) continue;
+                byte[] data;
+                try (InputStream in = zip.getInputStream(e)) {
+                    data = in.readAllBytes();
+                }
+                if (!ClassRefs.isClassFile(data)) continue;
+                org.objectweb.asm.ClassReader reader = new org.objectweb.asm.ClassReader(data);
+                char[] buffer = new char[reader.getMaxStringLength()];
+                for (int i = 1; i < reader.getItemCount(); i++) {
+                    int at = reader.getItem(i);
+                    if (at == 0 || reader.readByte(at - 1) != 7) continue; // CONSTANT_Class
+                    String name = reader.readUTF8(at, buffer), readable = name == null ? null : names.apply(name);
+                    if (readable != null && readable.startsWith("argo/") && zip.getEntry(name + ".class") == null) return true;
+                }
+            }
+        } catch (IOException | RuntimeException e) {
+            LOG.debug("Legacy Connector: could not look for the game's argo in {}", jar, e);
+        }
+        return false;
+    }
+
     static Set<String> scanUsage(Path jar) {
         Set<String> out = new TreeSet<>();
         List<Group> open = new ArrayList<>(GROUPS);
@@ -571,7 +662,7 @@ final class BundledLibraries {
                         ownClasses.add(n);
                     }
                 }
-                if (open.isEmpty()) continue;
+                if (open.isEmpty() || n.contains(DOM4J_JAXB)) continue;
                 byte[] data;
                 try (InputStream in = zip.getInputStream(e)) {
                     data = in.readAllBytes();
@@ -629,7 +720,7 @@ final class BundledLibraries {
 
     /** The usage cache's key of a jar; the last part changes with what {@link #scanUsage} records. */
     private static String usageKey(Path p) {
-        return p.toAbsolutePath() + "|" + safeSize(p) + "|" + safeMtime(p) + "|g" + GROUPS.size() + "|own3";
+        return p.toAbsolutePath() + "|" + safeSize(p) + "|" + safeMtime(p) + "|g" + GROUPS.size() + "|own4";
     }
 
     private static Properties loadUsageCache(Path cacheDir) {

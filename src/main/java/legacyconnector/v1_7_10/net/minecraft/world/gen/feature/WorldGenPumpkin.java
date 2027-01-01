@@ -8,6 +8,8 @@ import legacyconnector.v1_7_10.net.minecraft.world.World;
 public class WorldGenPumpkin extends WorldGenerator {
     @Override
     public boolean generate(World world, Random random, int x, int y, int z) {
+        Boolean answered = org.kylebeep.legacyconnector.api.internal.GeneratorAnswers.ask1710(org.kylebeep.legacyconnector.api.LegacyGenerators.Kind.PUMPKINS, this, world, random, x, y, z, Blocks.pumpkin, null, 0, null, null, 0);
+        if (answered != null) return answered;
         for (int i = 0; i < 64; i++) {
             int px = x + random.nextInt(8) - random.nextInt(8);
             int py = y + random.nextInt(4) - random.nextInt(4);

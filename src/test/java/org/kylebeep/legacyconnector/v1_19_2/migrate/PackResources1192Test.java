@@ -169,4 +169,88 @@ class PackResources1192Test {
         PackResources1192.list1182(new P(), PackType.SERVER_DATA, "m", "lang", (id, s) -> seen.add(id));
         assertEquals(List.of(ResourceLocation.fromNamespaceAndPath("m", "lang/a.json")), seen);
     }
+
+    /** The base class of a 1.19.2 pack with files of its own, apart from data and assets, as Dynamic Trees' is: {@link #ownPack} adds its getResource. */
+    public abstract static class OwnFiles extends LegacyAbstractPackResources1192 {
+        protected OwnFiles() {
+            super(new java.io.File("own-pack"));
+        }
+
+        public static InputStream open(PackType type, ResourceLocation id) throws FileNotFoundException {
+            if (!id.getPath().equals("species/oak.json")) throw new FileNotFoundException(id.toString());
+            return new ByteArrayInputStream((type + " " + id).getBytes(StandardCharsets.UTF_8));
+        }
+
+        @Override
+        protected InputStream getResource(String path) throws java.io.IOException {
+            throw new FileNotFoundException(path);
+        }
+
+        @Override
+        protected boolean hasResource(String path) {
+            return false;
+        }
+
+        @Override
+        public Collection<ResourceLocation> getResources(PackType type, String namespace, String path, Predicate<ResourceLocation> filter) {
+            return List.of(ResourceLocation.fromNamespaceAndPath(namespace, path + "/oak.json"));
+        }
+
+        @Override
+        public java.util.Set<String> getNamespaces(PackType type) {
+            return java.util.Set.of("m");
+        }
+
+        @Override
+        public void close() {}
+    }
+
+    /** A translated pack class has 1.19.2's getResource beside 1.21.1's: they differ in the return type alone, which Java source cannot write. */
+    private static net.minecraft.server.packs.PackResources ownPack() throws Exception {
+        String base = OwnFiles.class.getName().replace('.', '/'), name = base + "Pack", open = PackResources1192.Open.class.getName().replace('.', '/');
+        String desc = "(Lnet/minecraft/server/packs/PackType;Lnet/minecraft/resources/ResourceLocation;)Ljava/io/InputStream;";
+        var w = new org.objectweb.asm.ClassWriter(org.objectweb.asm.ClassWriter.COMPUTE_MAXS);
+        w.visit(org.objectweb.asm.Opcodes.V21, org.objectweb.asm.Opcodes.ACC_PUBLIC, name, null, base, new String[] {open});
+        var init = w.visitMethod(org.objectweb.asm.Opcodes.ACC_PUBLIC, "<init>", "()V", null, null);
+        init.visitCode();
+        init.visitVarInsn(org.objectweb.asm.Opcodes.ALOAD, 0);
+        init.visitMethodInsn(org.objectweb.asm.Opcodes.INVOKESPECIAL, base, "<init>", "()V", false);
+        init.visitInsn(org.objectweb.asm.Opcodes.RETURN);
+        init.visitMaxs(0, 0);
+        init.visitEnd();
+        var get = w.visitMethod(org.objectweb.asm.Opcodes.ACC_PUBLIC, "getResource", desc, null, null);
+        get.visitCode();
+        get.visitVarInsn(org.objectweb.asm.Opcodes.ALOAD, 1);
+        get.visitVarInsn(org.objectweb.asm.Opcodes.ALOAD, 2);
+        get.visitMethodInsn(org.objectweb.asm.Opcodes.INVOKESTATIC, base, "open", desc, false);
+        get.visitInsn(org.objectweb.asm.Opcodes.ARETURN);
+        get.visitMaxs(0, 0);
+        get.visitEnd();
+        w.visitEnd();
+        Class<?> c = java.lang.invoke.MethodHandles.lookup().defineClass(w.toByteArray());
+        return (net.minecraft.server.packs.PackResources) c.getConstructor().newInstance();
+    }
+
+    /**
+     * Such a pack lists and opens its files with no pack type. 1.19.2 opened what a pack listed, and what a mod asked its pack for, and never asked
+     * {@code hasResource} first, which the base class answers from the type's folder.
+     */
+    @Test
+    void aPackOpensItsOwnFilesWithoutAPackType() throws Exception {
+        var pack = ownPack();
+        ResourceLocation oak = ResourceLocation.fromNamespaceAndPath("m", "species/oak.json");
+        assertEquals("null m:species/oak.json", new String(PackResources1192.getResource(pack, null, oak).readAllBytes(), StandardCharsets.UTF_8));
+        org.junit.jupiter.api.Assertions.assertThrows(FileNotFoundException.class,
+                () -> PackResources1192.getResource(pack, null, ResourceLocation.fromNamespaceAndPath("m", "species/gone.json")));
+        assertEquals(false, PackResources1192.hasResource(pack, PackType.SERVER_DATA, oak));
+        List<String> seen = new ArrayList<>();
+        PackResources1192.list(pack, null, "m", "species", (id, s) -> {
+            try {
+                seen.add(id + " = " + new String(s.get().readAllBytes(), StandardCharsets.UTF_8));
+            } catch (Exception e) {
+                throw new RuntimeException(e);
+            }
+        });
+        assertEquals(List.of("m:species/oak.json = null m:species/oak.json"), seen);
+    }
 }

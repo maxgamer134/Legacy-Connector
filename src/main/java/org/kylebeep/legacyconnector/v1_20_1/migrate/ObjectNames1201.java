@@ -42,12 +42,62 @@ public final class ObjectNames1201 {
     }
 
     /**
-     * {@code object.toString()} called on a receiver typed {@code Object}: an item answers its 1.20.1 name, an item stack its 1.20.1 text, anything
-     * else its own text.
+     * {@code object.toString()} called on a receiver typed {@code Object}: an item answers its 1.20.1 name, an item stack its 1.20.1 text, a java.util
+     * container the same of what it holds, anything else its own text.
      */
     public static String objectName(Object object) {
         if (isItem(object)) return RoundCompat.itemNameOf(object);
-        return isStack(object) ? RoundCompat.stackNameOf(object) : object.toString();
+        if (isStack(object)) return RoundCompat.stackNameOf(object);
+        return holdsItem(object, 0) ? contents(object) : object.toString();
+    }
+
+    /** A container inside a container is looked into this deep; one that holds itself ends here. */
+    private static final int DEPTH = 8;
+
+    /** Whether the text of a class is the one java.util's containers build from their elements' texts ({@code [a, b]}, {@code {k=v}}, {@code Optional[a]}). */
+    private static final ClassValue<Boolean> JAVA_TEXT = new ClassValue<>() {
+        @Override
+        protected Boolean computeValue(Class<?> type) {
+            if (!java.util.Collection.class.isAssignableFrom(type) && !java.util.Map.class.isAssignableFrom(type) && type != java.util.Optional.class) return false;
+            try {
+                return type.getMethod("toString").getDeclaringClass().getName().startsWith("java.util.");
+            } catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
+                return false; // a class that cannot be looked through keeps its own text
+            }
+        }
+    };
+
+    /** Whether a java.util container holds an item or a stack: its own {@code toString} asks each of them inside java.util, where no call is redirected. */
+    private static boolean holdsItem(Object object, int depth) {
+        if (object == null || depth > DEPTH || !JAVA_TEXT.get(object.getClass())) return false;
+        if (object instanceof java.util.Optional<?> o) return o.isPresent() && itemInside(o.get(), depth);
+        if (object instanceof java.util.Map<?, ?> map) {
+            for (java.util.Map.Entry<?, ?> e : map.entrySet()) if (itemInside(e.getKey(), depth) || itemInside(e.getValue(), depth)) return true;
+            return false;
+        }
+        for (Object element : (java.util.Collection<?>) object) if (itemInside(element, depth)) return true;
+        return false;
+    }
+
+    private static boolean itemInside(Object element, int depth) {
+        return isItem(element) || isStack(element) || holdsItem(element, depth + 1);
+    }
+
+    /** What java.util writes for the container, with each element's {@link #stringOf} text. */
+    private static String contents(Object object) {
+        if (object instanceof java.util.Optional<?> o) return "Optional[" + inside(o.get(), object, "") + "]";
+        if (object instanceof java.util.Map<?, ?> map) {
+            java.util.StringJoiner text = new java.util.StringJoiner(", ", "{", "}");
+            for (java.util.Map.Entry<?, ?> e : map.entrySet()) text.add(inside(e.getKey(), object, "(this Map)") + "=" + inside(e.getValue(), object, "(this Map)"));
+            return text.toString();
+        }
+        java.util.StringJoiner text = new java.util.StringJoiner(", ", "[", "]");
+        for (Object element : (java.util.Collection<?>) object) text.add(inside(element, object, "(this Collection)"));
+        return text.toString();
+    }
+
+    private static String inside(Object element, Object container, String itself) {
+        return element == container ? itself : stringOf(element);
     }
 
     /** {@code String.valueOf(object)}: {@link #objectName}, and "null" for null as before. */
@@ -82,7 +132,7 @@ public final class ObjectNames1201 {
         if (arguments == null) return null;
         Object[] out = arguments;
         for (int i = 0; i < arguments.length; i++) {
-            if (!isItem(arguments[i]) && !isStack(arguments[i])) continue;
+            if (!isItem(arguments[i]) && !isStack(arguments[i]) && !holdsItem(arguments[i], 0)) continue;
             if (out == arguments) out = java.util.Arrays.copyOf(arguments, arguments.length, Object[].class);
             out[i] = objectName(arguments[i]);
         }
@@ -121,10 +171,14 @@ public final class ObjectNames1201 {
         return new ConstantCallSite(target);
     }
 
-    /** Whether a value of a static type may be an item or a stack: {@code Object}, an interface outside the JDK, the item hierarchy, {@code ItemStack}. */
+    /**
+     * Whether a value of a static type may be an item, a stack or a container of them: {@code Object}, an interface outside the JDK, the item hierarchy,
+     * {@code ItemStack}, a collection, map or {@code Optional}.
+     */
     static boolean mayBeItem(Class<?> p) {
         if (p.isPrimitive() || p.isArray()) return false;
-        if (p == Object.class) return true;
+        if (p == Object.class || p == Iterable.class || p == java.util.Optional.class) return true;
+        if (java.util.Collection.class.isAssignableFrom(p) || java.util.Map.class.isAssignableFrom(p)) return true;
         if (p.isInterface()) return !p.getName().startsWith("java.");
         return IS_ITEM.get(p) || p.getName().equals(STACK);
     }

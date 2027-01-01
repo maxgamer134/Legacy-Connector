@@ -20,6 +20,40 @@ public class CommandGameRule extends ServerCommandDelegate {
         mcc$changed(rules, rule, server);
     }
 
+    /** The rules of 1.12.2 mods for the game's command. */
+    public static final class Mcc$Table implements org.kylebeep.legacyconnector.core.commands.OldGameRules.Table {
+        private static legacyconnector.v1_12_2.net.minecraft.world.GameRules rules(net.minecraft.server.MinecraftServer server) {
+            return legacyconnector.v1_12_2.net.minecraft.world.GameRules.mcc$of(server.getGameRules(), server);
+        }
+
+        @Override
+        public java.util.Collection<String> names(net.minecraft.server.MinecraftServer server) {
+            return java.util.List.of(rules(server).getRules());
+        }
+
+        @Override
+        public String get(net.minecraft.server.MinecraftServer server, String name) {
+            return rules(server).getString(name);
+        }
+
+        @Override
+        public int number(net.minecraft.server.MinecraftServer server, String name) {
+            return rules(server).getInt(name);
+        }
+
+        @Override
+        public boolean bool(net.minecraft.server.MinecraftServer server, String name) {
+            return rules(server).areSameType(name, legacyconnector.v1_12_2.net.minecraft.world.GameRules.ValueType.BOOLEAN_VALUE);
+        }
+
+        @Override
+        public void set(net.minecraft.server.MinecraftServer server, String name, String value) {
+            var rules = rules(server);
+            rules.setOrCreateGameRule(name, value);
+            notifyGameRuleChange(rules, name, legacyconnector.v1_12_2.net.minecraft.server.MinecraftServer.mcc$instance());
+        }
+    }
+
     private static void mcc$sendReducedDebugInfo(legacyconnector.v1_12_2.net.minecraft.world.GameRules rules, String rule) {
         if (!"reducedDebugInfo".equals(rule) || rules == null) return;
         var m = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();

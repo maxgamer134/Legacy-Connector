@@ -36,7 +36,6 @@ public final class VillagerBridge {
     private static final Map<Integer, VillagerProfession> CUSTOM = new ConcurrentHashMap<>();
     private static final Map<Integer, ResourceLocation> KEYS = new ConcurrentHashMap<>();
     private static final Map<Integer, ResourceLocation> SKINS = new ConcurrentHashMap<>();
-    private static final Map<Integer, List<VillagerRegistry.IVillageTradeHandler>> HANDLERS = new ConcurrentHashMap<>();
     private static final List<VillagerRegistry.IVillageCreationHandler> CREATION_HANDLERS = new java.util.concurrent.CopyOnWriteArrayList<>();
 
     private VillagerBridge() {}
@@ -152,8 +151,8 @@ public final class VillagerBridge {
         return ids;
     }
 
-    public static void registerTradeHandler(int id, VillagerRegistry.IVillageTradeHandler handler) {
-        HANDLERS.computeIfAbsent(id, i -> new ArrayList<>()).add(handler);
+    private static com.google.common.collect.Multimap<Integer, VillagerRegistry.IVillageTradeHandler> handlers() {
+        return VillagerRegistry.instance().mcc$tradeHandlers();
     }
 
     public static void registerCreationHandler(VillagerRegistry.IVillageCreationHandler handler) {
@@ -198,7 +197,7 @@ public final class VillagerBridge {
         Villager villager = net.minecraft.world.entity.EntityType.VILLAGER.create(accessor.getLevel());
         if (villager == null) return;
         villager.moveTo(x, y, z, 0.0F, 0.0F);
-        villager.finalizeSpawn(accessor, accessor.getCurrentDifficultyAt(villager.blockPosition()), net.minecraft.world.entity.MobSpawnType.STRUCTURE, null);
+        villager.finalizeSpawn(accessor, org.kylebeep.legacyconnector.core.LocalDifficulty.at(accessor, villager.blockPosition()), net.minecraft.world.entity.MobSpawnType.STRUCTURE, null);
         var p = professionOf(profession);
         if (p != null) {
             villager.setVillagerData(villager.getVillagerData().setProfession(p));
@@ -211,7 +210,7 @@ public final class VillagerBridge {
     // ------------------------------------------------------------------ trades
 
     public static void applyHandlers(int id, EntityVillager villager, MerchantRecipeList list, Random random) {
-        for (var handler : HANDLERS.getOrDefault(id, List.of())) {
+        for (var handler : handlers().get(id).toArray(new VillagerRegistry.IVillageTradeHandler[0])) {
             try {
                 handler.manipulateTradesForVillager(villager, list, random);
             } catch (RuntimeException | LinkageError e) {
@@ -235,10 +234,10 @@ public final class VillagerBridge {
 
     /** Whether handlers of mods have a say in this villager's trades. */
     public static boolean tradesOfMods(Villager villager) {
-        if (HANDLERS.isEmpty()) return false;
+        if (handlers().isEmpty()) return false;
         VillagerProfession profession = villager.getVillagerData().getProfession();
         int id = idOf(profession);
-        return profession != VillagerProfession.NONE && (id != 0 || profession == VillagerProfession.FARMER) && HANDLERS.containsKey(id);
+        return profession != VillagerProfession.NONE && (id != 0 || profession == VillagerProfession.FARMER) && handlers().containsKey(id);
     }
 
     /**
@@ -247,27 +246,88 @@ public final class VillagerBridge {
      * are picked ({@link #picks}). NeoForge's per-profession pool cannot do this: it is filled before any world is loaded.
      */
     public static void offersMade(Villager villager) {
-        if (HANDLERS.isEmpty() || villager.level().isClientSide() || !tradesOfMods(villager)) return;
+        if (handlers().isEmpty() || villager.level().isClientSide() || !tradesOfMods(villager)) return;
         VillagerProfession profession = villager.getVillagerData().getProfession();
         int id = idOf(profession);
         if (!(EntityBridge.wrap(villager) instanceof EntityVillager view)) return;
+        int[] direct = new int[1];
         int vanilla = vanillaTrades(profession, villager.getVillagerData().getLevel());
         Random random = new Random(villager.getRandom().nextLong());
         MerchantRecipeList added = view.mcc$collectTrades(() -> {
             MerchantRecipeList given = new MerchantRecipeList();
             applyHandlers(id, view, given, random);
+            MerchantRecipeList own = EntityVillager.mcc$get$buyingList(view);
+            direct[0] = own == null ? 0 : own.size();
             List<MerchantRecipe> picked = picks(given, vanilla, random);
             if (picked.isEmpty()) return;
-            MerchantRecipeList own = EntityVillager.mcc$get$buyingList(view);
             if (own == null) EntityVillager.mcc$set$buyingList(view, own = new MerchantRecipeList());
             own.addAll(picked);
         });
         if (added == null) return;
         var offers = villager.getOffers();
+        List<MerchantOffer> handlersOwn = OWN_OFFERS.get();
+        int at = 0;
         for (Object o : added) {
+            boolean own = at++ < direct[0];
             MerchantOffer offer = o instanceof MerchantRecipe r ? listing(r).getOffer(villager, villager.getRandom()) : null;
-            if (offer != null && offers.stream().noneMatch(x -> sameTrade(x, offer))) offers.add(offer);
+            if (offer == null || offers.stream().anyMatch(x -> sameTrade(x, offer))) continue;
+            offers.add(offer);
+            if (own && handlersOwn != null) handlersOwn.add(offer);
         }
+    }
+
+    /** While {@link #addTrades} runs: the offers a handler put into the villager's list itself, which count as no pick. */
+    private static final ThreadLocal<List<MerchantOffer>> OWN_OFFERS = new ThreadLocal<>();
+
+    /**
+     * 1.7.10's {@code addDefaultEquipmentAndRecipies(count)}: at most {@code count} more trades. A modern level makes two at a time and repeats those the
+     * villager has; Village Names asks for one until its villager has as many as before, and with two it went round and round (40 s in one tick).
+     */
+    public static void addTrades(Villager villager, int count) {
+        List<MerchantOffer> before = villager.offers == null ? List.of() : List.copyOf(villager.offers);
+        List<MerchantOffer> own = new ArrayList<>();
+        List<MerchantOffer> outer = OWN_OFFERS.get();
+        OWN_OFFERS.set(own);
+        try {
+            if (villager.offers == null) villager.getOffers(); // makes them
+            else villager.updateTrades();
+        } finally {
+            if (outer == null) OWN_OFFERS.remove();
+            else OWN_OFFERS.set(outer);
+        }
+        var offers = villager.getOffers();
+        List<MerchantOffer> made = new ArrayList<>(offers);
+        made.removeIf(o -> containsIdentity(before, o) || containsIdentity(own, o));
+        java.util.Collections.shuffle(made);
+        offers.clear();
+        offers.addAll(before);
+        offers.addAll(own);
+        addChecked(offers, made, count);
+    }
+
+    private static boolean containsIdentity(List<MerchantOffer> list, MerchantOffer offer) {
+        for (MerchantOffer o : list) if (o == offer) return true;
+        return false;
+    }
+
+    /** The first {@code count} of {@code made} as {@code MerchantRecipeList.addToListWithCheck} added them: one trade per kind, the cheaper one stays. */
+    static void addChecked(List<MerchantOffer> offers, List<MerchantOffer> made, int count) {
+        next:
+        for (int n = 0; n < count && n < made.size(); n++) {
+            MerchantOffer offer = made.get(n);
+            for (int i = 0; i < offers.size(); i++) {
+                MerchantOffer old = offers.get(i);
+                if (!sameItems(offer, old)) continue;
+                if (offer.getBaseCostA().getCount() < old.getBaseCostA().getCount()
+                        || !offer.getCostB().isEmpty() && offer.getCostB().getCount() < old.getCostB().getCount()) offers.set(i, offer);
+                continue next;
+            }
+            offers.add(offer);
+        }
+    }
+
+    private static boolean sameItems(MerchantOffer a, MerchantOffer b) {
+        return a.getBaseCostA().is(b.getBaseCostA().getItem()) && a.getResult().is(b.getResult().getItem()) && a.getCostB().is(b.getCostB().getItem());
     }
 
     private static int vanillaTrades(VillagerProfession profession, int level) {

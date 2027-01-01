@@ -12,7 +12,7 @@ public class BlockRail extends BlockRailBase {
         super(false);
     }
 
-    /** Up to 1.4.7: one class for all rails, the flag says whether this one is powered (straight only). */
+    /** Up to 1.4.7 this class was the base of every rail: the flag says that it cannot curve (1.5 moved it to {@link BlockRailBase}). */
     protected BlockRail(boolean powered) {
         super(powered);
     }
@@ -25,6 +25,8 @@ public class BlockRail extends BlockRailBase {
     @Override
     public legacyconnector.v1_7_10.net.minecraft.util.IIcon getIcon(int side, int meta) {
         if (mcc$ownIcon() == null && mcc$vanilla != null) return mcc$vanillaIcon(meta >= 6 ? "rail_normal_turned" : "rail_normal");
-        return blockIcon;
+        // 1.4.7: the tile given to the constructor; the turned one of a rail that curves is a row above it
+        var sheet = mcc$sheetTile(!isPowered && meta >= 6 ? -16 : 0);
+        return sheet != null ? sheet : blockIcon;
     }
 }

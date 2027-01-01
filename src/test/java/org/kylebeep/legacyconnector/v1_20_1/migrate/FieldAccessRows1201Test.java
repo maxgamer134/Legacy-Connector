@@ -309,6 +309,28 @@ class FieldAccessRows1201Test {
         }
     }
 
+    /** The hoe's map looked up by name is the 1.16 one for the mods written for it, as a direct read of the field is; a write goes there too. */
+    @Test
+    void theHoesMapByName() throws ReflectiveOperationException {
+        org.kylebeep.legacyconnector.GameForTests.boot();
+        var real = net.minecraft.world.item.HoeItem.class.getDeclaredField("TILLABLES");
+        var before = org.kylebeep.legacyconnector.v1_16_5.migrate.Harvest1165.tillables();
+        try {
+            for (String version : List.of("1.14.4", "1.15.2", "1.16.5")) {
+                var accessor = FieldAccessRows1201.retyped(real, FieldAccessRows1201.stageOf(version));
+                assertNotNull(accessor, version);
+                assertFalse(accessor.instance());
+                assertSame(org.kylebeep.legacyconnector.v1_16_5.migrate.Harvest1165.tillables(), accessor.get(null), version);
+                var mine = new java.util.HashMap<net.minecraft.world.level.block.Block, net.minecraft.world.level.block.state.BlockState>();
+                accessor.set(null, mine);
+                assertSame(mine, org.kylebeep.legacyconnector.v1_16_5.migrate.Harvest1165.tillables(), version);
+            }
+        } finally {
+            org.kylebeep.legacyconnector.v1_16_5.migrate.Harvest1165.setTillables(before);
+        }
+        for (String version : List.of("1.18.2", "1.19.2", "1.20.1")) assertNull(FieldAccessRows1201.retyped(real, FieldAccessRows1201.stageOf(version)), version);
+    }
+
     /** The buffer source's map kept its type and holds other values: a mod's reflective read casts them to builders, in every version. */
     @Test
     void theBufferSourcesMapAnswersBuildersToEveryOldCaller() throws ReflectiveOperationException {
@@ -342,5 +364,37 @@ class FieldAccessRows1201Test {
             org.junit.jupiter.api.Assertions.assertEquals(int.class, accessor.type());
             org.junit.jupiter.api.Assertions.assertInstanceOf(Integer.class, accessor.get(null));
         }
+    }
+
+    /** A table that is there and cannot be read counts, so that no map without its rows is kept; one a stage does not have is no fault. */
+    @Test
+    void aTableThatCannotBeReadIsNotTakenForAnEmptyOne() {
+        int before = FieldAccessRows1201.unread();
+        ClassLoader own = FieldAccessRows1201.class.getClassLoader();
+        assertEquals(List.of(), FieldAccessRows1201.table(own, "no-such-stage", "mc-members.tsv"));
+        assertEquals(before, FieldAccessRows1201.unread());
+        assertFalse(FieldAccessRows1201.table(own, "1.20.1", "mc-members.tsv").isEmpty());
+        assertEquals(before, FieldAccessRows1201.unread());
+        ClassLoader shut = new ClassLoader(own) {
+            @Override
+            public java.io.InputStream getResourceAsStream(String name) {
+                return null;   // what a class loader answers when opening the file fails
+            }
+        };
+        assertEquals(List.of(), FieldAccessRows1201.table(shut, "1.20.1", "mc-members.tsv"));
+        assertEquals(before + 1, FieldAccessRows1201.unread());
+        ClassLoader breaking = new ClassLoader(own) {
+            @Override
+            public java.io.InputStream getResourceAsStream(String name) {
+                return new java.io.InputStream() {
+                    @Override
+                    public int read() throws java.io.IOException {
+                        throw new java.io.IOException("for the test");
+                    }
+                };
+            }
+        };
+        assertEquals(List.of(), FieldAccessRows1201.table(breaking, "1.20.1", "mc-members.tsv"));
+        assertEquals(before + 2, FieldAccessRows1201.unread());
     }
 }

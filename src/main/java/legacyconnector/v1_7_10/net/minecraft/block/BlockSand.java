@@ -21,7 +21,7 @@ public class BlockSand extends legacyconnector.v1_7_10.net.minecraft.block.Block
 
     @Override
     public int damageDropped(int meta) {
-        return meta;
+        return mcc$before17() ? super.damageDropped(meta) : meta; // up to 1.6.4 there was one sand: none of the methods below
     }
 
     // ------------------------------------------------------------------ what a mod's sand inherits
@@ -30,7 +30,7 @@ public class BlockSand extends legacyconnector.v1_7_10.net.minecraft.block.Block
 
     @Override
     public void registerBlockIcons(legacyconnector.v1_7_10.net.minecraft.client.renderer.texture.IIconRegister register) {
-        if (mcc$vanilla != null) {
+        if (mcc$vanilla != null || mcc$before17()) {
             super.registerBlockIcons(register);
             return;
         }
@@ -40,19 +40,19 @@ public class BlockSand extends legacyconnector.v1_7_10.net.minecraft.block.Block
 
     @Override
     public legacyconnector.v1_7_10.net.minecraft.util.IIcon getIcon(int side, int meta) {
-        if (mcc$vanilla != null || blockIndexInTexture >= 0 || mcc$ownIcon() != null) return super.getIcon(side, meta);
+        if (mcc$vanilla != null || blockIndexInTexture >= 0 || mcc$before17() || mcc$ownIcon() != null) return super.getIcon(side, meta);
         legacyconnector.v1_7_10.net.minecraft.util.IIcon icon = meta == 1 ? redSandIcon : sandIcon;
         return icon != null ? icon : mcc$vanillaIcon(meta == 1 ? "red_sand" : "sand");
     }
 
     @Override
     public legacyconnector.v1_7_10.net.minecraft.block.material.MapColor getMapColor(int meta) {
-        return mcc$vanilla != null ? super.getMapColor(meta) : meta == 1 ? legacyconnector.v1_7_10.net.minecraft.block.material.MapColor.dirtColor : legacyconnector.v1_7_10.net.minecraft.block.material.MapColor.sandColor;
+        return mcc$vanilla != null || mcc$before17() ? super.getMapColor(meta) : meta == 1 ? legacyconnector.v1_7_10.net.minecraft.block.material.MapColor.dirtColor : legacyconnector.v1_7_10.net.minecraft.block.material.MapColor.sandColor;
     }
 
     @Override
     public void getSubBlocks(legacyconnector.v1_7_10.net.minecraft.item.Item item, legacyconnector.v1_7_10.net.minecraft.creativetab.CreativeTabs tab, java.util.List list) {
-        if (mcc$vanilla != null) super.getSubBlocks(item, tab, list);
+        if (mcc$vanilla != null || mcc$before17()) super.getSubBlocks(item, tab, list);
         else for (int meta = 0; meta < 2; ++meta) list.add(new legacyconnector.v1_7_10.net.minecraft.item.ItemStack(item, 1, meta));
     }
 }

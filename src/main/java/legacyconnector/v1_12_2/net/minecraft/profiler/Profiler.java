@@ -13,6 +13,7 @@ import java.util.function.Supplier;
  * that pops more sections than it pushed cannot unbalance the game's own.
  */
 public class Profiler {
+    private static final org.apache.logging.log4j.Logger LOGGER = org.apache.logging.log4j.LogManager.getLogger();
     private final List<String> sectionList = new ArrayList<>();
     private final List<Long> timestampList = new ArrayList<>();
     public boolean profilingEnabled;
@@ -54,10 +55,11 @@ public class Profiler {
         long start = timestampList.remove(timestampList.size() - 1);
         sectionList.remove(sectionList.size() - 1);
         profilingMap.merge(profilingSection, now - start, Long::sum);
+        if (now - start > 100000000L) LOGGER.warn("Something's taking too long! '{}' took aprox {} ms", profilingSection, (now - start) / 1000000.0D);
         profilingSection = sectionList.isEmpty() ? "" : sectionList.get(sectionList.size() - 1);
     }
 
-    /** The share of {@code profilerName}'s time each of its direct subsections took (and the rest as "unspecified"). */
+    /** The share of {@code profilerName}'s time each of its direct subsections took (and the rest as "unspecified"), after the section's own line, whose name ends with a dot. */
     public List<Result> getProfilingData(String profilerName) {
         if (!profilingEnabled) return Collections.emptyList();
         long root = profilingMap.getOrDefault("root", 0L);
@@ -77,9 +79,10 @@ public class Profiler {
                 out.add(new Result(s.substring(prefix.length()), (double) l * 100.0D / (double) sum, (double) l * 100.0D / (double) root));
             }
         }
+        profilingMap.replaceAll((s, took) -> took * 999L / 1000L); // what was read fades, so that the next reading follows the present
         if ((float) sum > f) out.add(new Result("unspecified", (double) ((float) sum - f) * 100.0D / (double) sum, (double) ((float) sum - f) * 100.0D / (double) root));
         Collections.sort(out);
-        out.add(0, new Result(profilerName, 100.0D, (double) sum * 100.0D / (double) Math.max(1L, root)));
+        out.add(0, new Result(prefix, 100.0D, (double) sum * 100.0D / (double) root));
         return out;
     }
 

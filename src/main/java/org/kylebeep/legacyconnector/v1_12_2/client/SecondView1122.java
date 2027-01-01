@@ -32,6 +32,8 @@ public final class SecondView1122 {
         try {
             var viewEntity = legacyconnector.v1_12_2.net.minecraft.client.Minecraft.getMinecraft().getRenderViewEntity();
             var frustum = new legacyconnector.v1_12_2.net.minecraft.client.renderer.culling.Frustum();
+            var origin = WorldFrame1122.origin(partialTicks);
+            frustum.setPosition(origin.x, origin.y, origin.z);
             if (viewEntity != null) global.setupTerrain(viewEntity, partialTicks, frustum, frame++, mc.player != null && mc.player.isSpectator());
         } catch (RuntimeException e) {
             if (!failureLogged) {
@@ -41,6 +43,17 @@ public final class SecondView1122 {
         }
         org.kylebeep.legacyconnector.client.LegacyDisplaySize.renderWorld(camera, partialTicks, legacyconnector.v1_12_2.net.minecraft.client.shader.Framebuffer.mcc$boundTarget(),
                 (position, cull, game, own) -> chosen(global, game, own));
+    }
+
+    /** The zoom after a tick with a 1.12.2 mod's entity as the view: what 1.12's renderer makes of {@code before}, or the game's own when a mod's hook fails. */
+    public static float tickFov(float before, float games) {
+        try {
+            var mc = legacyconnector.v1_12_2.net.minecraft.client.Minecraft.getMinecraft();
+            return legacyconnector.v1_12_2.net.minecraft.client.Minecraft.mcc$get$entityRenderer(mc).mcc$tickFov(before);
+        } catch (RuntimeException e) {
+            RenderErrors1122.report("the zoom of a mod's view", e);
+            return games;
+        }
     }
 
     /** The chunks the mod chose ({@code renderInfos}) as the view's sections; false when it chose none. */

@@ -111,8 +111,11 @@ public class EntityEnderman extends EntityMob {
     public void setCarriedBlock(Block block) {
         var e = mcc$enderman();
         if (e != null) {
+            if (e.getCarriedBlock() != null && block == getCarriedBlock()) return; // with the metadata it has
+            // the metadata may have been set first: 1.7.10 kept the two apart
+            int meta = e.getCarriedBlock() == null ? dataWatcher.getWatchableObjectByte(17) & 255 : 0;
             e.setCarriedBlock(block == null || block == legacyconnector.v1_7_10.net.minecraft.init.Blocks.air ? null
-                    : org.kylebeep.legacyconnector.v1_7_10.bridge.BlockBridge.toModern(block, 0));
+                    : org.kylebeep.legacyconnector.v1_7_10.bridge.BlockBridge.toModern(block, meta));
             return;
         }
         dataWatcher.updateObject(16, (byte) (Block.getIdFromBlock(block) & 255));
@@ -137,24 +140,10 @@ public class EntityEnderman extends EntityMob {
 
     /** The carried block's metadata. */
     public void setCarryingData(int meta) {
-        var e = mcc$enderman();
-        if (e != null) {
-            var state = e.getCarriedBlock();
-            if (state != null) {
-                e.setCarriedBlock(org.kylebeep.legacyconnector.v1_7_10.bridge.BlockBridge.toModern(
-                        org.kylebeep.legacyconnector.v1_7_10.bridge.BlockBridge.legacyBlock(state), meta));
-            }
-            return;
-        }
         dataWatcher.updateObject(17, (byte) (meta & 255));
     }
 
     public int getCarryingData() {
-        var e = mcc$enderman();
-        if (e != null) {
-            var state = e.getCarriedBlock();
-            return state == null ? 0 : org.kylebeep.legacyconnector.v1_7_10.bridge.BlockBridge.legacyMeta(state);
-        }
         return dataWatcher.getWatchableObjectByte(17) & 255;
     }
 
@@ -165,9 +154,8 @@ public class EntityEnderman extends EntityMob {
         return dataWatcher.getWatchableObjectByte(18) > 0;
     }
 
-    /** A mod's enderman screams; a modern one screams by its own target logic. */
+    /** Its mouth opens and it shakes; the game's own changes it when it gets or loses a target. */
     public void setScreaming(boolean screaming) {
-        if (mcc$enderman() != null) return;
         dataWatcher.updateObject(18, (byte) (screaming ? 1 : 0));
     }
 

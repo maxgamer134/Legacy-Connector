@@ -52,7 +52,7 @@ public final class EntityCompat {
     public static void setMaxUpStep(Entity entity, float height) {
         if (entity instanceof LivingEntity living) {
             var attribute = living.getAttribute(Attributes.STEP_HEIGHT);
-            if (attribute != null) attribute.setBaseValue(height);
+            if (attribute != null) org.kylebeep.legacyconnector.core.ModBaseValues.set(attribute, height);
         } else {
             org.kylebeep.legacyconnector.core.LegacyStepHeight.set(entity, height);
         }
@@ -203,7 +203,7 @@ public final class EntityCompat {
         }
         ServerLevel at = level;
         return stackHurt(stack, amount, player,
-                worn -> at == null ? worn : net.minecraft.world.item.enchantment.EnchantmentHelper.processDurabilityChange(at, stack, worn));
+                worn -> at == null ? worn : WearRandom1201.with(random, () -> net.minecraft.world.item.enchantment.EnchantmentHelper.processDurabilityChange(at, stack, worn)));
     }
 
     static boolean stackHurt(ItemStack stack, int amount, ServerPlayer player, java.util.function.IntUnaryOperator enchantments) {
@@ -274,7 +274,7 @@ public final class EntityCompat {
     }
 
     public static Fluid bucketFluid(Supplier<? extends Fluid> fluid) {
-        return fluid.get();
+        return LiquidBlocks1201.bucketFluid(fluid); // Forge asked it when the bucket was used: one not registered yet is written in later
     }
 
     /**
@@ -362,8 +362,39 @@ public final class EntityCompat {
         if (codec instanceof com.mojang.serialization.MapCodec.MapCodecCodec<?> m) return m.codec();
         // the same map codec for the same codec: a registry finds a type by its map codec, so the registration and a later codec() must agree
         synchronized (FIELD_CODECS) {
-            return FIELD_CODECS.computeIfAbsent(codec, c -> c.fieldOf("value"));
+            return FIELD_CODECS.computeIfAbsent(codec, EntityCompat::valueCodec);
         }
+    }
+
+    /**
+     * A codec that is no record's, as 1.20.1's type dispatch read it: the fields under {@code value}. The data converter puts the fields of the game's own
+     * number providers next to the type, as 1.21.1 reads those, and a mod may have a provider of its own under one of their ids (an int provider
+     * {@code minecraft:trapezoid}, where the game has a float provider of that name). So without a {@code value} the fields are read from the object itself.
+     */
+    private static <A> com.mojang.serialization.MapCodec<A> valueCodec(com.mojang.serialization.Codec<A> codec) {
+        com.mojang.serialization.MapCodec<A> nested = codec.fieldOf("value");
+        return new com.mojang.serialization.MapCodec<A>() {
+            @Override
+            public <T> java.util.stream.Stream<T> keys(com.mojang.serialization.DynamicOps<T> ops) {
+                return nested.keys(ops);
+            }
+
+            @Override
+            public <T> com.mojang.serialization.DataResult<A> decode(com.mojang.serialization.DynamicOps<T> ops, com.mojang.serialization.MapLike<T> input) {
+                return input.get("value") != null ? nested.decode(ops, input) : codec.parse(ops, ops.createMap(input.entries()));
+            }
+
+            @Override
+            public <T> com.mojang.serialization.RecordBuilder<T> encode(A value, com.mojang.serialization.DynamicOps<T> ops,
+                    com.mojang.serialization.RecordBuilder<T> prefix) {
+                return nested.encode(value, ops, prefix);
+            }
+
+            @Override
+            public String toString() {
+                return nested.toString();
+            }
+        };
     }
 
     private static final java.util.Map<com.mojang.serialization.Codec<?>, com.mojang.serialization.MapCodec<?>> FIELD_CODECS = new java.util.WeakHashMap<>();

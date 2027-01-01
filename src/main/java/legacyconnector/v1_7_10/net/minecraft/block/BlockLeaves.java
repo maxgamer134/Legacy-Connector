@@ -99,6 +99,11 @@ public class BlockLeaves extends legacyconnector.v1_7_10.net.minecraft.block.Blo
         return mcc$fast || mcc$IN_THE_MAKING.get() != null;
     }
 
+    @Override
+    public void mcc$tellGraphics(boolean fancy) {
+        setGraphicsLevel(fancy); // a mod's override may keep its own flag
+    }
+
     public void setGraphicsLevel(boolean fancy) {
         this.mcc$fast = !fancy;
         this.field_150121_P = fancy;
@@ -284,6 +289,7 @@ public class BlockLeaves extends legacyconnector.v1_7_10.net.minecraft.block.Blo
             super.updateTick(world, x, y, z, rand);
             return;
         }
+        if (org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesEdits.LEAVES.listed() && org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesEdits.leavesTicked(this, world, x, y, z, rand)) return;
         if (world.isRemote) return;
         int meta = world.getBlockMetadata(x, y, z);
         if ((meta & 8) == 0 || (meta & 4) != 0) return;

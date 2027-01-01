@@ -235,12 +235,41 @@ class TileTickReads1710Test {
         assertEquals(1, chunks.waits);
     }
 
+    /** A server that closes its worlds unloads every chunk; the old game dropped the worlds without a word to their tile entities. */
+    @Test
+    void theCloseOfAWorldIsNoUnload() throws Exception {
+        running(level.getServer(), false);
+        host.onChunkUnloaded();
+        assertEquals(0, tile.unloads, "a quarry would give its ticket back before the tickets are saved");
+        running(level.getServer(), true);
+        host.onChunkUnloaded();
+        assertEquals(1, tile.unloads);
+    }
+
     @Test
     void unloadingNeverWaits() {
         chunks.asked.add(ChunkPos.asLong(1, 0));
         host.onChunkUnloaded();
         assertSame(Blocks.air, tile.atUnload);
         assertEquals(0, chunks.waits);
+    }
+
+    /** Its own chunk is found, as it is, instead of read from the file again. */
+    @Test
+    void aTileEntityThatGoesFindsItsChunk() throws Exception {
+        LevelChunk going = Allocated.of(Stone.class);
+        Allocated.set(going, ChunkAccess.class, "chunkPos", new ChunkPos(0, 0));
+        var found = new Object[2];
+        Allocated.set(host, LegacyBlockEntity.class, "legacy", new legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntity() {
+            @Override
+            public void onChunkUnload() {
+                found[0] = org.kylebeep.legacyconnector.core.UnloadingChunk.at(level, ChunkPos.asLong(0, 0));
+                found[1] = org.kylebeep.legacyconnector.core.UnloadingChunk.at(level, ChunkPos.asLong(1, 0));
+            }
+        });
+        org.kylebeep.legacyconnector.core.UnloadingChunk.tiles(level, going, host::onChunkUnloaded);
+        assertSame(going, found[0]);
+        assertNull(found[1], "only the chunk that goes");
     }
 
     /** The save and exit hang of October: the neighbours of a tile entity that goes were waited for while the server stopped. */

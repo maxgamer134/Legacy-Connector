@@ -301,9 +301,11 @@ public abstract class RenderLivingBase<T extends EntityLivingBase> extends Rende
     protected void renderLayers(T entitylivingbaseIn, float limbSwing, float limbSwingAmount, float partialTicks, float ageInTicks, float netHeadYaw, float headPitchIn, float scaleIn) {
         for (LayerRenderer<T> layer : layerRenderers) {
             boolean bright = setBrightness(entitylivingbaseIn, partialTicks, layer.shouldCombineTextures());
+            var before = org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.mark();
             try {
                 layer.doRenderLayer(entitylivingbaseIn, limbSwing, limbSwingAmount, partialTicks, ageInTicks, netHeadYaw, headPitchIn, scaleIn);
             } catch (RuntimeException | LinkageError e) {
+                org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.back(before);
                 RenderErrors1122.report("rendering the layer " + layer.getClass().getName(), e);
             }
             if (bright) unsetBrightness();
@@ -330,7 +332,10 @@ public abstract class RenderLivingBase<T extends EntityLivingBase> extends Rende
     static void mcc$betweenSpecials(RenderLivingBase<?> renderer, EntityLivingBase entity, double x, double y, double z, Runnable tag) {
         var bus = legacyconnector.v1_12_2.net.minecraftforge.common.MinecraftForge.EVENT_BUS;
         if (bus.mcc$hasListeners(legacyconnector.v1_12_2.net.minecraftforge.client.event.RenderLivingEvent.Specials.Pre.class)
-                && bus.post(new legacyconnector.v1_12_2.net.minecraftforge.client.event.RenderLivingEvent.Specials.Pre<>(entity, renderer, x, y, z))) return;
+                && bus.post(new legacyconnector.v1_12_2.net.minecraftforge.client.event.RenderLivingEvent.Specials.Pre<>(entity, renderer, x, y, z))) {
+            if (entity != null) org.kylebeep.legacyconnector.client.HostedNames.shown(entity.mcc$entity, false); // the modern mods hear of the name all the same
+            return;
+        }
         tag.run();
         if (bus.mcc$hasListeners(legacyconnector.v1_12_2.net.minecraftforge.client.event.RenderLivingEvent.Specials.Post.class)) {
             bus.post(new legacyconnector.v1_12_2.net.minecraftforge.client.event.RenderLivingEvent.Specials.Post<>(entity, renderer, x, y, z));
@@ -338,11 +343,11 @@ public abstract class RenderLivingBase<T extends EntityLivingBase> extends Rende
     }
 
     private void mcc$drawName(T entity, double x, double y, double z) {
-        if (!canRenderName(entity)) return;
+        if (!org.kylebeep.legacyconnector.client.HostedNames.shown(entity.mcc$entity, canRenderName(entity))) return;
         double distance = renderManager.renderViewEntity == null ? 0.0D : entity.getDistanceSq(renderManager.renderViewEntity);
         float range = entity.isSneaking() ? NAME_TAG_RANGE_SNEAK : NAME_TAG_RANGE;
         if (distance >= (double) (range * range)) return;
-        String name = entity.getDisplayName().getFormattedText();
+        String name = org.kylebeep.legacyconnector.client.HostedNames.text(entity.mcc$entity, entity.getDisplayName().getFormattedText());
         GlStateManager.alphaFunc(516, 0.1F);
         renderEntityName(entity, x, y, z, name, distance);
     }

@@ -28,16 +28,16 @@ public class WorldGenTallGrass extends WorldGenerator {
         return this;
     }
 
-    private static boolean mcc$stays(World world, net.minecraft.world.level.block.state.BlockState plant, net.minecraft.core.BlockPos at) {
-        var access = world.mcc$access();
-        if (!org.kylebeep.legacyconnector.core.worldgen.RegionChunks.outOfReach(access, at.getX(), at.getZ())) return plant.canSurvive(access, at);
-        var ground = world.mcc$state(at.below());
-        return plant.is(net.minecraft.world.level.block.Blocks.DEAD_BUSH) ? ground.is(net.minecraft.tags.BlockTags.DEAD_BUSH_MAY_PLACE_ON)
-                : ground.is(net.minecraft.tags.BlockTags.DIRT) || ground.is(net.minecraft.world.level.block.Blocks.FARMLAND);
+    /** Whether there is air and the plant can stay there; 1.12.2 asked its own block, the grass also for the shrub that is one of its types. */
+    static boolean mcc$takes(World world, legacyconnector.v1_12_2.net.minecraft.block.BlockBush plant, BlockPos pos) {
+        return world.isAirBlock(pos) && plant.canBlockStay(world, pos, plant.getDefaultState());
     }
 
     @Override
     public boolean generate(World worldIn, Random rand, BlockPos position) {
+        Boolean answered = org.kylebeep.legacyconnector.api.internal.GeneratorAnswers.ask1122(org.kylebeep.legacyconnector.api.LegacyGenerators.Kind.TALL_GRASS, this, worldIn, rand, position, null, mcc$plant, 0,
+                pos -> mcc$takes(worldIn, legacyconnector.v1_12_2.net.minecraft.init.Blocks.TALLGRASS, pos));
+        if (answered != null) return answered;
         var access = worldIn == null ? null : worldIn.mcc$access();
         if (access == null || position == null) return false;
         try {
@@ -49,9 +49,9 @@ public class WorldGenTallGrass extends WorldGenerator {
             }
             var state = mcc$plant.defaultBlockState();
             for (int i = 0; i < 128; ++i) {
-                var q = p.offset(rand.nextInt(8) - rand.nextInt(8), rand.nextInt(4) - rand.nextInt(4), rand.nextInt(8) - rand.nextInt(8));
+                var q = new BlockPos(p.getX() + rand.nextInt(8) - rand.nextInt(8), p.getY() + rand.nextInt(4) - rand.nextInt(4), p.getZ() + rand.nextInt(8) - rand.nextInt(8));
                 // past the region the plant is kept for its chunk, which 1.12 made on the spot
-                if (worldIn.mcc$state(q).isAir() && mcc$stays(worldIn, state, q)) worldIn.mcc$setModernState(new BlockPos(q.getX(), q.getY(), q.getZ()), state, 2);
+                if (mcc$takes(worldIn, legacyconnector.v1_12_2.net.minecraft.init.Blocks.TALLGRASS, q)) worldIn.mcc$setModernState(q, state, 2);
             }
         } catch (RuntimeException e) {
             // a position outside the generation region

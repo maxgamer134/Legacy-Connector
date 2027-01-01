@@ -73,6 +73,13 @@ The old game kept one spawn point per dimension, and mods still read and set the
 The bed slept in last is the game's one point. A point a mod sets for its own dimension without a bed (a portal's arrival place) is kept for that
 dimension alone and does not take the bed at home away.
 
+## What mods keep per chunk
+
+1.7.10 and 1.12.2 had a chunk in the world as soon as its land was made, and decorated it when its neighbours were there. 1.21.1 saves and drops chunks that are not finished without telling a mod. For those chunks a mod of either
+version gets `ChunkDataEvent.Save` and `Load` from the step on that ends their land (`UnfinishedChunks`; a mark in the saved chunk says that the mods had it), and `ChunkEvent.Unload` when a chunk goes that they know from its load event or
+from their saved data. A chunk with land is then written also when nothing changed in it, since the mod's data may have. C2ME's chunk system drops chunks by itself and has hooks of its own for this; with its asynchronous saving the unload
+event follows the save, as for finished chunks.
+
 ## Eyes of ender and `/locate` in mod dimensions
 
 In 1.7.10 an eye of ender asked `World.findClosestStructure("Stronghold", ...)`, which asked the dimension's chunk provider; a mod
@@ -341,7 +348,8 @@ The mod's land stays block for block what its generator makes. On top of it come
 
 The mod's lists of mobs stay as they are. The game's own newer ones join them with the weights they have in `nether_wastes`: piglins and striders, and endermen for
 1.7.10, whose Nether did not list them. A mob the mod lists itself keeps the mod's entry. Where the mod's generator answers with a list of its own
-(inside its fortress, or everywhere) nothing joins. Striders come with the normal spawning, not already when a chunk is made.
+(inside its fortress, or everywhere) nothing joins. A new chunk also starts with striders (and creatures of modern mods) by the game's own chance and rules, in the
+step in which the game's Nether gets them; if the mod's generator asks for the animals of the game's Nether biome itself, they do not come a second time.
 
 A feature stands where the block tags let it: ancient debris needs a block of `minecraft:base_stone_nether` (netherrack, basalt, blackstone). In land that a mod makes
 of blocks of its own that are not in the tag there is none. The additions of a chunk are made after every old population that builds in it, with random numbers of

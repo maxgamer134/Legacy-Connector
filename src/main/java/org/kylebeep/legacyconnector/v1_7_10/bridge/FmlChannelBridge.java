@@ -118,6 +118,7 @@ public final class FmlChannelBridge {
 
     public static FMLEmbeddedChannel channel(String name, Side side) {
         EnumMap<Side, FMLEmbeddedChannel> channels = CHANNELS.get(name);
+        if (channels == null) channels = NetworkBridge.pipelines(name);
         if (channels == null && has(name)) channels = LISTED.computeIfAbsent(name, FmlChannelBridge::listed);
         return channels == null ? null : channels.get(side);
     }
@@ -200,11 +201,31 @@ public final class FmlChannelBridge {
     }
 
     private static LegacyPayload payload(FMLProxyPacket packet) {
-        LegacyPayload simple = hasPipeline(packet.channel()) ? null : NetworkBridge.simple(packet.channel(), packet.mcc$bytes());
+        LegacyPayload simple = hasPipeline(packet.channel()) && !NetworkBridge.piped(packet.channel()) ? null : NetworkBridge.simple(packet.channel(), packet.mcc$bytes());
         return simple != null ? simple : new LegacyPayload(FAMILY, packet.channel(), 0, packet.mcc$bytes());
     }
 
+    /** The number of the entity a packet of FML's own channel spawns, or null when it is no such packet. */
+    public static Integer spawned(String channel, byte[] data) {
+        return "FML".equals(channel) && data.length >= 5 && data[0] == 2 ? java.nio.ByteBuffer.wrap(data).getInt(1) : null;
+    }
+
+    /**
+     * FML's spawn message sent by a mod: the player gets the game's own spawn of that entity again, with the mod's data (a client that has it replaces it, so
+     * nothing is there twice).
+     */
+    private static void spawnAgain(int entity, ServerPlayer player) {
+        var there = player.level().getEntity(entity);
+        var packet = there == null ? null : org.kylebeep.legacyconnector.core.network.SpawnAgain.packet(there, player);
+        if (packet != null) player.connection.send(packet);
+    }
+
     public static void send(FMLProxyPacket packet, FMLOutboundHandler.OutboundTarget target, Object args) {
+        Integer entity = args instanceof EntityPlayerMP && target == FMLOutboundHandler.OutboundTarget.PLAYER ? spawned(packet.channel(), packet.mcc$bytes()) : null;
+        if (entity != null) {
+            spawnAgain(entity, ((EntityPlayerMP) args).mcc$serverPlayer());
+            return;
+        }
         LegacyPayload p = payload(packet);
         var server = ServerLifecycleHooks.getCurrentServer();
         switch (target) {

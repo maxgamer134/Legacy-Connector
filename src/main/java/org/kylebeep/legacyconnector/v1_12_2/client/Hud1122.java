@@ -132,6 +132,7 @@ public final class Hud1122 {
         try {
             hud.renderGameOverlay(partial);
         } catch (RuntimeException | LinkageError e) {
+            RenderContext.failed();
             failed = true;
             FAILED.add(hud);
             RenderErrors1122.report("drawing the HUD " + hud.getClass().getName() + " (the game's HUD is shown instead from now on)", e);

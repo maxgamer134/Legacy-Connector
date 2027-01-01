@@ -75,8 +75,10 @@ public abstract class ChunkStatusTasksLegacyGuardMixin {
             target = "Lnet/minecraft/world/level/chunk/ChunkGenerator;applyCarvers(Lnet/minecraft/server/level/WorldGenRegion;JLnet/minecraft/world/level/levelgen/RandomState;Lnet/minecraft/world/level/biome/BiomeManager;Lnet/minecraft/world/level/StructureManager;Lnet/minecraft/world/level/chunk/ChunkAccess;Lnet/minecraft/world/level/levelgen/GenerationStep$Carving;)V"))
     private static void legacyconnector$carvers(ChunkGenerator generator, WorldGenRegion region, long seed, RandomState random, BiomeManager biomes,
             StructureManager structures, ChunkAccess chunk, GenerationStep.Carving step, Operation<Void> original) {
+        // 1.13.2's carvers work on the world: the step's region
         LegacyChunkStatus1201.during(region, chunk,
-                () -> LegacyGeneratorSteps.run(generator, "applyCarvers", () -> original.call(generator, region, seed, random, biomes, structures, chunk, step)));
+                () -> LegacyGeneratorSteps.run(generator, "applyCarvers", () -> org.kylebeep.legacyconnector.v1_13_2.world.Carvers1132.during(region,
+                        () -> original.call(generator, region, seed, random, biomes, structures, chunk, step))));
     }
 
     @WrapOperation(method = "generateFeatures", at = @At(value = "INVOKE",

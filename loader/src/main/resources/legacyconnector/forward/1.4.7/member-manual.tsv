@@ -131,3 +131,7 @@ R	net/minecraft/client/renderer/RenderBlocks	renderBlockFire	(Lnet/minecraft/blo
 G	net/minecraft/entity/EntityLivingBase	AIMoveSpeed	F	static	org/kylebeep/legacyconnector/v1_6_4/bridge/Redirects147	aiMoveSpeed	(Lnet/minecraft/entity/EntityLivingBase;)F
 # 1.2.5: the markers of a map were a list (1.4: a map by player name)
 G	net/minecraft/world/storage/MapData	playersVisibleOnMap	Ljava/util/List;	static	org/kylebeep/legacyconnector/v1_6_4/bridge/Redirects125	mapMarkers	(Lnet/minecraft/world/storage/MapData;)Ljava/util/List;
+# names 1.5's MCP gave: the reach of a tile's renderer, the portal a teleporter builds, what a food does when it is eaten
+M	net/minecraft/tileentity/TileEntity	func_82115_m	()D	getMaxRenderDistanceSquared
+M	net/minecraft/world/Teleporter	func_85188_a	(Lnet/minecraft/entity/Entity;)Z	makePortal
+M	net/minecraft/item/ItemFood	func_77849_c	(Lnet/minecraft/item/ItemStack;Lnet/minecraft/world/World;Lnet/minecraft/entity/player/EntityPlayer;)V	onFoodEaten

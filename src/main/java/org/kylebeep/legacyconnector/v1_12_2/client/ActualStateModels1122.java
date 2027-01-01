@@ -92,7 +92,8 @@ final class ActualStateModels1122 {
                 if (custom && !putStates) continue;
                 // every legacy state: its own model if it has one, else its metadata's model (1.12 had a variant for each)
                 Map<IBlockState, BakedModel> byState = new HashMap<>();
-                boolean differs = false;
+                StateLooks1122.OfBlock looks = StateLooks1122.of(block);
+                boolean differs = looks != null;
                 for (IBlockState state : block.getBlockState().getValidStates()) {
                     BakedModel m = put.get(StatesBridge1122.canonical(state));
                     ModelResourceLocation location = m != null ? null : own.get(state);
@@ -101,6 +102,7 @@ final class ActualStateModels1122 {
                         if (m == missing) m = null;
                     }
                     if (m != null) differs = true;
+                    else if (looks != null) continue; // built when it is drawn; the metadata's model is taken then if the state has none
                     else m = byMeta[block.getMetaFromState(state) & 15];
                     if (m != null) byState.put(state, m);
                 }
@@ -108,7 +110,7 @@ final class ActualStateModels1122 {
                 for (int meta = 0; meta < 16; meta++) {
                     if (byMeta[meta] == null) continue;
                     ModelResourceLocation location = BlockModelShaper.stateToModelLocation(org.kylebeep.legacyconnector.v1_12_2.bridge.SubtypeBlocks1122.canonical(modern.stateForMeta(meta)));
-                    models.put(location, new View(byMeta[meta], block, byState));
+                    models.put(location, new View(byMeta[meta], block, byState, looks, byMeta));
                     wrapped++;
                 }
             } catch (RuntimeException | LinkageError e) {
@@ -118,16 +120,31 @@ final class ActualStateModels1122 {
         if (wrapped > 0) org.slf4j.LoggerFactory.getLogger("LegacyConnector/Models").info("1.12.2 actual-state models: {} block model(s) draw their neighbours' shape", wrapped);
     }
 
+    /** The models a block's model picks from by the state at the position, or null for one that is drawn as it is. */
+    static java.util.Collection<BakedModel> choices(BakedModel model) {
+        return model instanceof View view ? view.drawn() : null;
+    }
+
+    /** Whether some of {@link #choices} are built only when they are drawn. */
+    static boolean buildsLater(BakedModel model) {
+        return model instanceof View view && view.looks != null;
+    }
+
     /** A metadata state's model that draws the model of the block's actual state at the position. */
     static final class View extends BakedModelWrapper<BakedModel> {
         private final Block legacy;
         private final Map<IBlockState, BakedModel> byState;
+        /** The looks that are built when they are asked for, or null: then every state is in {@code byState}. */
+        private final StateLooks1122.OfBlock looks;
+        private final BakedModel[] byMeta;
         private final boolean extended;
 
-        View(BakedModel base, Block legacy, Map<IBlockState, BakedModel> byState) {
+        View(BakedModel base, Block legacy, Map<IBlockState, BakedModel> byState, StateLooks1122.OfBlock looks, BakedModel[] byMeta) {
             super(base);
             this.legacy = legacy;
             this.byState = byState;
+            this.looks = looks;
+            this.byMeta = byMeta;
             this.extended = AskedPerMesh1122.extended(legacy);
         }
 
@@ -139,7 +156,7 @@ final class ActualStateModels1122 {
                 if (stored != null) {
                     IBlockState actual = legacy.getActualState(stored, WorldBridge1122.access(level),
                             new legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos(pos.getX(), pos.getY(), pos.getZ()));
-                    if (actual != null && actual != stored) chosen = byState.get(StatesBridge1122.canonical(actual));
+                    if (actual != null && actual != stored) chosen = of(StatesBridge1122.canonical(actual));
                     // Forge asked for the extended state of the model it draws; a mod's own model asks by itself
                     if (extended && !((chosen != null ? chosen : originalModel) instanceof Models1122.ModernView)) {
                         legacy.getExtendedState(actual != null ? actual : stored, WorldBridge1122.access(level),
@@ -154,9 +171,22 @@ final class ActualStateModels1122 {
             return data.derive().with(CHOSEN, chosen).build();
         }
 
-        /** Every model this one may draw. */
+        private BakedModel of(IBlockState state) {
+            BakedModel own = byState.get(state);
+            if (own != null || looks == null || state == null) return own;
+            own = looks.look(state);
+            return own != null ? own : byMeta[legacy.getMetaFromState(state) & 15];
+        }
+
+        /** Whether a look that is not built yet may show one of the textures. */
+        boolean mayShow(java.util.Set<net.minecraft.client.renderer.texture.TextureAtlasSprite> sprites) {
+            return looks != null && looks.mayShow(sprites);
+        }
+
+        /** Every model this one may draw, but for the looks that are built when they are asked for ({@link #mayShow}). */
         java.util.Collection<BakedModel> drawn() {
             List<BakedModel> all = new java.util.ArrayList<>(byState.values());
+            if (looks != null) for (BakedModel m : byMeta) if (m != null) all.add(m);
             all.add(originalModel);
             return all;
         }

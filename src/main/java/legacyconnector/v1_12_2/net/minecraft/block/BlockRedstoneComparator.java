@@ -101,6 +101,8 @@ public class BlockRedstoneComparator extends BlockRedstoneDiode implements ITile
             float hitY, float hitZ) {
         if (!playerIn.isAllowEdit()) return false;
         state = state.cycleProperty(MODE);
+        worldIn.playSound(playerIn, pos, legacyconnector.v1_12_2.net.minecraft.init.SoundEvents.BLOCK_COMPARATOR_CLICK,
+                legacyconnector.v1_12_2.net.minecraft.util.SoundCategory.BLOCKS, 0.3F, state.getValue(MODE) == Mode.SUBTRACT ? 0.55F : 0.5F);
         worldIn.setBlockState(pos, state, 2);
         onStateChange(worldIn, pos, state);
         return true;
@@ -125,11 +127,16 @@ public class BlockRedstoneComparator extends BlockRedstoneDiode implements ITile
 
     @Override
     protected void updateState(World worldIn, BlockPos pos, IBlockState state) {
-        if (!worldIn.isBlockTickPending(pos, this)) worldIn.scheduleUpdate(pos, this, 2);
+        if (worldIn.isBlockTickPending(pos, this)) return;
+        int old = worldIn.getTileEntity(pos) instanceof TileEntityComparator comparator ? comparator.getOutputSignal() : 0;
+        if (calculateOutput(worldIn, pos, state) != old || isPowered(state) != shouldBePowered(worldIn, pos, state)) {
+            worldIn.updateBlockTick(pos, this, 2, isFacingTowardsRepeater(worldIn, pos, state) ? -1 : 0);
+        }
     }
 
     @Override
     public void updateTick(World worldIn, BlockPos pos, IBlockState state, Random rand) {
+        if (isRepeaterPowered) worldIn.setBlockState(pos, getUnpoweredState(state).withProperty(POWERED, true), 4);
         onStateChange(worldIn, pos, state);
     }
 

@@ -104,6 +104,46 @@ class MixinInterfacePartsTest implements Opcodes {
         return h;
     }
 
+    @Test
+    void aMethodTheModLeftWithoutCodeDoesNotCostTheInterface() {
+        ClassNode duck = duck("mod$timer", "mod$neverWritten"), mixin = mixin(DUCK);
+        MethodNode timer = method(mixin, ACC_PUBLIC, "mod$timer", "()Z", null);
+        timer.visitInsn(ICONST_1);
+        timer.visitInsn(IRETURN);
+        assertTrue(MixinInterfaceParts.reduce(mixin, hierarchy(LegacyVersion.V1_7_10, duck, mixin)));
+        assertEquals(List.of(DUCK), mixin.interfaces);
+        assertEquals(new TreeSet<>(List.of("<init>", "mod$timer")), methods(mixin));
+        // a name the game may have: the API class lacks it, so the interface would be a lie
+        ClassNode other = duck("mod$timer", "gameMethod"), second = mixin(DUCK);
+        assertFalse(MixinInterfaceParts.reduce(second, hierarchy(LegacyVersion.V1_7_10, other, second)));
+    }
+
+    @Test
+    void anOverrideThatRunsTheInheritedCodeStays() {
+        ClassNode duck = duck("mod$timer"), mixin = mixin(DUCK);
+        mixin.superName = BASE;
+        MethodNode timer = method(mixin, ACC_PUBLIC, "mod$timer", "()Z", null);
+        timer.visitInsn(ICONST_1);
+        timer.visitInsn(IRETURN);
+        MethodNode inherited = method(mixin, ACC_PUBLIC, "inherited", "()Z", null);
+        inherited.visitVarInsn(ALOAD, 0);
+        inherited.visitMethodInsn(INVOKESPECIAL, BASE, "inherited", "()Z", false);
+        inherited.visitInsn(IRETURN);
+        assertTrue(MixinInterfaceParts.reduce(mixin, hierarchy(LegacyVersion.V1_7_10, duck, mixin)));
+        assertTrue(methods(mixin).contains("inherited"));
+        // one that does not run it changes the game: left out, as the other changes are
+        ClassNode second = mixin(DUCK);
+        second.superName = BASE;
+        MethodNode own = method(second, ACC_PUBLIC, "mod$timer", "()Z", null);
+        own.visitInsn(ICONST_1);
+        own.visitInsn(IRETURN);
+        MethodNode replaced = method(second, ACC_PUBLIC, "inherited", "()Z", null);
+        replaced.visitInsn(ICONST_0);
+        replaced.visitInsn(IRETURN);
+        assertTrue(MixinInterfaceParts.reduce(second, hierarchy(LegacyVersion.V1_7_10, duck, second)));
+        assertFalse(methods(second).contains("inherited"));
+    }
+
     private static TreeSet<String> methods(ClassNode n) {
         TreeSet<String> out = new TreeSet<>();
         for (MethodNode m : n.methods) out.add(m.name);

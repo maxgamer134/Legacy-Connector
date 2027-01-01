@@ -6,8 +6,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
+import org.kylebeep.legacyconnector.loader.ModsToml;
 import org.objectweb.asm.tree.AnnotationNode;
 import org.objectweb.asm.tree.ClassNode;
 
@@ -23,10 +22,6 @@ final class ClientOnlyMods1201 {
     private static final String SUBSCRIBER = "Lnet/neoforged/fml/common/EventBusSubscriber;";
     private static final String DIST = "Lnet/neoforged/api/distmarker/Dist;";
 
-    private static final Pattern TABLE = Pattern.compile("(?m)^\\s*\\[\\[?([^\\]]+)\\]\\]?\\s*(?:#.*)?$");
-    private static final Pattern MOD_ID = Pattern.compile("(?m)^\\s*modId\\s*=\\s*[\"']([^\"']+)[\"']");
-    private static final Pattern SIDE = Pattern.compile("(?m)^\\s*side\\s*=\\s*[\"']([^\"']+)[\"']");
-
     private ClientOnlyMods1201() {}
 
     /**
@@ -37,24 +32,10 @@ final class ClientOnlyMods1201 {
         if (toml == null) return false;
         Set<String> mods = new LinkedHashSet<>();
         Map<String, String> minecraftSide = new HashMap<>();
-        Matcher t = TABLE.matcher(toml);
-        List<int[]> spans = new ArrayList<>();
-        List<String> names = new ArrayList<>();
-        while (t.find()) {
-            spans.add(new int[] {t.start(), t.end()});
-            names.add(t.group(1).strip());
-        }
-        for (int i = 0; i < spans.size(); i++) {
-            String body = toml.substring(spans.get(i)[1], i + 1 < spans.size() ? spans.get(i + 1)[0] : toml.length());
-            String name = names.get(i);
-            Matcher id = MOD_ID.matcher(body);
-            if (name.equals("mods")) {
-                if (id.find()) mods.add(id.group(1));
-            } else if (name.startsWith("dependencies.")) {
-                if (!id.find() || !id.group(1).equals("minecraft")) continue;
-                Matcher side = SIDE.matcher(body);
-                minecraftSide.put(name.substring("dependencies.".length()).strip(), side.find() ? side.group(1).toUpperCase(java.util.Locale.ROOT) : "BOTH");
-            }
+        for (ModsToml.Table t : ModsToml.parse(toml)) {
+            String id = t.values().get("modId"), owner = ModsToml.dependencyOwner(t);
+            if (t.name().equals("mods") && id != null) mods.add(id);
+            else if (owner != null && "minecraft".equals(id)) minecraftSide.put(owner, t.values().getOrDefault("side", "BOTH").toUpperCase(java.util.Locale.ROOT));
         }
         if (mods.isEmpty()) return false;
         for (String mod : mods) {

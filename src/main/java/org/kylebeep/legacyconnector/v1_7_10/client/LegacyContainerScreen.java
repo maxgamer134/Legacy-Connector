@@ -208,6 +208,7 @@ public class LegacyContainerScreen extends AbstractContainerScreen<LegacyMenu> {
             legacy.mcc$setDragSplitting(isQuickCrafting, dragged, dragKind);
         }
         sidePanels.begin(leftPos, imageWidth, width);
+        tooltipAsked = false;
         // The slot tooltip waits until the legacy screen has drawn: its drawScreen draws on top of the slots (ProjectE's menus showed none).
         deferTooltip = legacy != null && !failed;
         boolean inside = windowInDrawScreen && !failed;
@@ -241,7 +242,7 @@ public class LegacyContainerScreen extends AbstractContainerScreen<LegacyMenu> {
                 graphics.pose().translate(0.0F, 0.0F, FOREGROUND_Z); // for what follows the super call
             };
             // Runs the mod's own drawScreen override (CoFH draws its tooltips and gauge hovers there).
-            if (!ScreenGuard.run(this, () -> legacy.drawScreen(mouseX, mouseY, partialTick))) failed = true;
+            if (!ScreenGuard.run(this, () -> legacy.drawScreen(mouseX, mouseY, LegacyScreen.partialTicks(partialTick)))) failed = true;
         } finally {
             legacy.mcc$window = null;
             RenderContext.end();
@@ -252,7 +253,8 @@ public class LegacyContainerScreen extends AbstractContainerScreen<LegacyMenu> {
         }
         if (!drawn[0]) hoveredSlot = null; // the GUI showed no window this frame
         else if (inside && !failed && !(legacy.mcc$originUnset() && menu.slots.isEmpty())) followOrigin(); // a GUI may move itself for its super call only
-        if (failed || !modTooltip(graphics, pointer[0], pointer[1]) && !screenTooltip(graphics, pointer[0], pointer[1])) renderTooltip(graphics, pointer[0], pointer[1]);
+        if (!tooltipAsked) tooltipDrawn = !failed && ownTooltip(graphics, pointer[0], pointer[1]);
+        if (failed || !tooltipDrawn) renderTooltip(graphics, pointer[0], pointer[1]);
         laterTooltips.draw(graphics);
     }
 
@@ -270,6 +272,22 @@ public class LegacyContainerScreen extends AbstractContainerScreen<LegacyMenu> {
             laterTooltips.end();
         }
         legacy.mcc$pointAt(legacy.mcc$hovered == null ? null : legacy.mcc$hovered.get());
+        tooltipInWindow(graphics, mouseX, mouseY);
+    }
+
+    /** A GUI with a {@code renderToolTip} of its own. */
+    void tooltipInWindow(GuiGraphics graphics, int mouseX, int mouseY) {
+        if (!customRenderToolTip || failed) return;
+        // the last thing of 1.7.10's drawScreen: a GUI draws its tooltip before its super call comes back
+        tooltipAsked = true;
+        tooltipDrawn = ownTooltip(graphics, mouseX, mouseY);
+    }
+
+    /** Whether the GUI was asked for its tooltip inside its window in this frame, and whether it drew one. */
+    private boolean tooltipAsked, tooltipDrawn;
+
+    private boolean ownTooltip(GuiGraphics graphics, int mouseX, int mouseY) {
+        return modTooltip(graphics, mouseX, mouseY) || screenTooltip(graphics, mouseX, mouseY);
     }
 
     private final SidePanels sidePanels = new SidePanels();
@@ -339,7 +357,7 @@ public class LegacyContainerScreen extends AbstractContainerScreen<LegacyMenu> {
     protected void renderSlot(GuiGraphics graphics, net.minecraft.world.inventory.Slot slot) {
         if (legacy != null) org.kylebeep.legacyconnector.compat.nei.GhostRecipes.draw(graphics, legacy, slot);
         if (!customSlotDraw || slotDrawFailed || failed || !(slot instanceof org.kylebeep.legacyconnector.v1_7_10.gui.LegacySlot ls)) {
-            org.kylebeep.legacyconnector.v1_7_10.gui.LegacySlot.showing(() -> super.renderSlot(graphics, slot));
+            drawPlain(graphics, slot);
             return;
         }
         drawingSlot = slot;
@@ -349,6 +367,7 @@ public class LegacyContainerScreen extends AbstractContainerScreen<LegacyMenu> {
         try {
             legacy.mcc$drawSlot(ls.legacy());
         } catch (RuntimeException | LinkageError e) {
+            RenderContext.failed();
             slotDrawFailed = true;
             org.slf4j.LoggerFactory.getLogger("LegacyConnector/Gui").warn("Slot drawing of the legacy GUI {} failed; drawing slots the modern way", legacy.getClass().getName(), e);
         } finally {
@@ -367,7 +386,32 @@ public class LegacyContainerScreen extends AbstractContainerScreen<LegacyMenu> {
                 if (s instanceof org.kylebeep.legacyconnector.v1_7_10.gui.LegacySlot ls && ls.legacy() == legacySlot) target = s;
             }
         }
-        if (target != null && drawingGraphics != null) super.renderSlot(drawingGraphics, target);
+        if (target != null && drawingGraphics != null) drawPlain(drawingGraphics, target);
+    }
+
+    /** Whether the GUI has its own way to draw a picture; found out at the first question. */
+    private Boolean ownPicture;
+
+    /** The game's drawing of a slot; the picture of an empty one goes through a GUI that draws pictures itself. */
+    private void drawPlain(GuiGraphics graphics, net.minecraft.world.inventory.Slot slot) {
+        if (legacy == null || failed || !(slot instanceof org.kylebeep.legacyconnector.v1_7_10.gui.LegacySlot own) || !asksForPicture(own)) {
+            org.kylebeep.legacyconnector.v1_7_10.gui.LegacySlot.showing(() -> super.renderSlot(graphics, slot));
+            return;
+        }
+        RenderContext.beginGui(graphics);
+        try {
+            ask(() -> legacy.mcc$emptySlot(own.legacy()));
+        } finally {
+            RenderContext.end();
+            com.mojang.blaze3d.systems.RenderSystem.disableDepthTest(); // as the game draws its slots
+        }
+    }
+
+    /** An empty slot the carried stack is not being spread over, in a GUI with its own {@code drawTexturedModelRectFromIcon}. */
+    boolean asksForPicture(org.kylebeep.legacyconnector.v1_7_10.gui.LegacySlot slot) {
+        if (ownPicture == null) ownPicture = ClientGui.overrides(legacy, "drawTexturedModelRectFromIcon", int.class, int.class,
+                legacyconnector.v1_7_10.net.minecraft.util.IIcon.class, int.class, int.class);
+        return ownPicture && slot.legacy().getStack() == null && !(isQuickCrafting && quickCraftSlots.contains(slot));
     }
 
     @Override
@@ -381,7 +425,7 @@ public class LegacyContainerScreen extends AbstractContainerScreen<LegacyMenu> {
         if (legacy == null || failed) return;
         RenderContext.beginGui(graphics);
         try {
-            failed = !ScreenGuard.run(this, () -> legacy.mcc$drawBackground(partialTick, mouseX, mouseY));
+            failed = !ScreenGuard.run(this, () -> legacy.mcc$drawBackground(LegacyScreen.partialTicks(partialTick), mouseX, mouseY));
         } finally {
             RenderContext.end();
         }
@@ -506,7 +550,7 @@ public class LegacyContainerScreen extends AbstractContainerScreen<LegacyMenu> {
             if (keyPairing.press(key, legacyKey, modifiers, this::sendKey)) return true;
             if (legacyKey != 0 && legacyKey != 1) {
                 boolean[] textInput = {false};
-                failed = !ScreenGuard.run(this, () -> textInput[0] = legacy.mcc$keyPressed(legacyKey));
+                failed = !ScreenGuard.run(this, () -> textInput[0] = legacy.mcc$keyPressed(org.kylebeep.legacyconnector.core.input.KeyCharacters.control(key), legacyKey));
                 if (textInput[0]) return true;
                 // the legacy GuiContainer.keyTyped decides whether the inventory key closes (a text field of the GUI's own keeps it)
                 if (!failed && this.minecraft != null && this.minecraft.options.keyInventory.matches(key, scanCode)) return true;

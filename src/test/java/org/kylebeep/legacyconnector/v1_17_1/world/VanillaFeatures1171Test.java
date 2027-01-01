@@ -41,6 +41,28 @@ class VanillaFeatures1171Test {
         assertEquals(List.of(), nothing);
     }
 
+    /** 1.17.1's lists of ore targets, read from its Features: stone by the ore, deepslate by the deepslate ore. Every row has its list. */
+    @Test
+    void theOreTargetListsAre1171s() throws Exception {
+        int lists = 0;
+        for (String l : Files.readAllLines(Path.of("loader/src/main/resources/legacyconnector/forward/1.17.1/mc-fields.tsv"))) {
+            String[] f = l.split("\t");
+            if (!f[0].equals("net/minecraft/data/worldgen/Features") || !f[1].endsWith("_TARGET_LIST")) continue;
+            lists++;
+            assertEquals(2, OreTargets1171.list(f[1]).size(), f[1]);
+        }
+        assertEquals(9, lists);
+        var copper = OreTargets1171.list("ORE_COPPER_TARGET_LIST");
+        assertSame(OrePredicates1171.STONE_ORE_REPLACEABLES, copper.get(0).target);
+        assertSame(net.minecraft.world.level.block.Blocks.COPPER_ORE.defaultBlockState(), copper.get(0).state);
+        assertSame(OrePredicates1171.DEEPSLATE_ORE_REPLACEABLES, copper.get(1).target);
+        assertSame(net.minecraft.world.level.block.Blocks.DEEPSLATE_COPPER_ORE.defaultBlockState(), copper.get(1).state);
+        assertSame(net.minecraft.world.level.block.Blocks.INFESTED_DEEPSLATE.defaultBlockState(), OreTargets1171.list("ORE_INFESTED_TARGET_LIST").get(1).state);
+        assertEquals(9, OreTargets1171.config("ORE_IRON_CONFIG").size);
+        assertEquals(8, OreTargets1171.config("ORE_REDSTONE_CONFIG").size);
+        assertEquals(OreTargets1171.list("ORE_IRON_TARGET_LIST"), OreTargets1171.config("ORE_IRON_CONFIG").targetStates);
+    }
+
     @Test
     void aDecoratedOneCarriesItsPlacementAndABareOneDoesNot() {
         ConfiguredFeature<?, ?> grass = VanillaFeatures1171.field("PATCH_GRASS_NORMAL");

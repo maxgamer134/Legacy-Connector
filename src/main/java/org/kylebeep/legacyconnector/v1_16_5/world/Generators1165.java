@@ -185,7 +185,10 @@ public final class Generators1165 {
     /** 1.16 {@code WorldGenSettings.withOverworld(dimensionTypes, dimensions, generator)}: the dimensions with the overworld's generator replaced. */
     public static net.minecraft.core.MappedRegistry<LevelStem> withOverworld(Registry<DimensionType> types, net.minecraft.core.MappedRegistry<LevelStem> dimensions,
             ChunkGenerator generator) {
-        Map<ResourceKey<LevelStem>, LevelStem> map = WorldDimensions.withOverworld(types, new WorldDimensions(dimensions).dimensions(), generator);
+        // the default dimensions are the nether and the end: 1.21.1's WorldDimensions refuses a set without an overworld, so the map goes in as it is
+        Map<ResourceKey<LevelStem>, LevelStem> held = new java.util.LinkedHashMap<>();
+        for (var e : dimensions.entrySet()) held.put(e.getKey(), e.getValue());
+        Map<ResourceKey<LevelStem>, LevelStem> map = WorldDimensions.withOverworld(types, held, generator);
         net.minecraft.core.MappedRegistry<LevelStem> out = new net.minecraft.core.MappedRegistry<>(Registries.LEVEL_STEM, com.mojang.serialization.Lifecycle.stable());
         map.forEach((k, v) -> out.register(k, v, net.minecraft.core.RegistrationInfo.BUILT_IN));
         return out;
@@ -248,6 +251,7 @@ public final class Generators1165 {
 
     /** 1.16 {@code registry.register(key, value, lifecycle)}: the value (1.21.1 answers its holder and takes registration info). */
     public static Object register(net.minecraft.core.MappedRegistry<Object> registry, ResourceKey<Object> key, Object value, com.mojang.serialization.Lifecycle lifecycle) {
+        if (org.kylebeep.legacyconnector.v1_16_5.migrate.Misc1165.replacedStem(registry, key, value)) return value;
         registry.register(key, legacyconnector.v1_20_1.ForgeApi1201.registryEntry(registry, value), new net.minecraft.core.RegistrationInfo(java.util.Optional.empty(), lifecycle));
         return value;
     }

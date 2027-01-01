@@ -15,8 +15,8 @@ import org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122;
  */
 public class EntityTippedArrow extends EntityArrow {
     private final Set<PotionEffect> customPotionEffects = new HashSet<>();
-    private static final legacyconnector.v1_12_2.net.minecraft.network.datasync.DataParameter<Integer> COLOR = legacyconnector.v1_12_2.net.minecraft.network.datasync.EntityDataManager
-            .createKey(EntityTippedArrow.class, legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.VARINT);
+    private static final legacyconnector.v1_12_2.net.minecraft.network.datasync.DataParameter<Integer> COLOR =
+            org.kylebeep.legacyconnector.v1_12_2.entity.VanillaDataKey1122.same(EntityTippedArrow.class, legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.VARINT, net.minecraft.world.entity.projectile.Arrow.class, "ID_EFFECT_COLOR");
 
     public EntityTippedArrow(World world) {
         super(world);

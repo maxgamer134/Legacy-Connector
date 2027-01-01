@@ -510,7 +510,7 @@ public final class EventBridge1122 {
             if (player == null) return;
             var p = e.getPos();
             var event = new legacyconnector.v1_12_2.net.minecraftforge.event.entity.player.PlayerInteractEvent.LeftClickBlock(player, pos(p), face(e.getFace()),
-                    new legacyconnector.v1_12_2.net.minecraft.util.math.Vec3d(p.getX() + 0.5D, p.getY() + 0.5D, p.getZ() + 0.5D));
+                    legacyconnector.v1_12_2.net.minecraftforge.common.ForgeHooks.rayTraceEyeHitVec(player, e.getEntity().blockInteractionRange() + 1));
             if (post(event)) {
                 e.setCanceled(true);
                 return;
@@ -706,12 +706,8 @@ public final class EventBridge1122 {
     }
 
     private static final class Client {
-        /** The connection ClientConnectedToServerEvent was posted for: once per connection, before its first world or login, whichever comes first. */
-        private static volatile Object connectedPostedFor;
-
         private static void connected(net.minecraft.network.Connection connection) {
-            if (connection == null || connectedPostedFor == connection) return;
-            connectedPostedFor = connection;
+            org.kylebeep.legacyconnector.v1_12_2.client.LegacyDimensionEffects1122.connected();
             channelsKnown(connection, Side.CLIENT, legacyconnector.v1_12_2.net.minecraft.network.play.INetHandlerPlayClient.class);
             if (wants(FMLNetworkEvent.ClientConnectedToServerEvent.class))
                 post(new FMLNetworkEvent.ClientConnectedToServerEvent(legacyconnector.v1_12_2.net.minecraft.network.NetworkManager.mcc$of(connection), "MODDED"));
@@ -720,17 +716,11 @@ public final class EventBridge1122 {
         static void register(IEventBus bus) {
             // 1.12 posted it when the connection opened: mods reset their per-session client state there (without it Sync's camera zoom state
             // stayed at its zero defaults and hid the HUD, #393)
-            bus.addListener(net.neoforged.bus.api.EventPriority.HIGHEST, (net.neoforged.neoforge.event.level.LevelEvent.Load e) -> {
-                if (!e.getLevel().isClientSide()) return;
-                var listener = net.minecraft.client.Minecraft.getInstance().getConnection();
-                if (listener != null) connected(listener.getConnection());
-            });
-            bus.addListener((net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingIn e) -> connected(e.getConnection()));
+            org.kylebeep.legacyconnector.core.client.ServerConnected.listen(bus, Client::connected);
             bus.addListener((net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.Clone e) ->
                     org.kylebeep.legacyconnector.v1_12_2.entity.MixedViews1122.takeOver(e.getOldPlayer(), e.getNewPlayer()));
             bus.addListener((net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingOut e) -> {
                 if (e.getConnection() == null) return;
-                connectedPostedFor = null;
                 if (wants(FMLNetworkEvent.ClientDisconnectionFromServerEvent.class))
                     post(new FMLNetworkEvent.ClientDisconnectionFromServerEvent(legacyconnector.v1_12_2.net.minecraft.network.NetworkManager.mcc$of(e.getConnection())));
             });

@@ -111,6 +111,18 @@ public final class TierSortingRegistry {
         recalculate();
     }
 
+    /** Client: the order the server told. A tier only the server has cannot be asked about here. */
+    static synchronized void follow(List<ResourceLocation> names) {
+        List<Tier> order = new ArrayList<>();
+        for (ResourceLocation name : names) {
+            Tier tier = BY_NAME.get(name);
+            if (tier == null) LOGGER.warn("The server sorts a tier this game does not have: {}", name);
+            else order.add(tier);
+        }
+        dataOrder = List.copyOf(order);
+        recalculate();
+    }
+
     private static void recalculate() {
         if (dataOrder != null) {
             SORTED = dataOrder;

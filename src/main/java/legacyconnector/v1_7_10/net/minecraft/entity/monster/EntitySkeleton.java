@@ -58,6 +58,7 @@ public class EntitySkeleton extends EntityMob implements legacyconnector.v1_7_10
     public IEntityLivingData onSpawnWithEgg(IEntityLivingData data) {
         data = super.onSpawnWithEgg(data);
         if (!mcc$hosted()) {
+            if (getHeldItem() != null) return data; // armed by the game's own setup (initCreature)
             addRandomArmor();
             enchantEquipment();
             setCombatTask();
@@ -70,6 +71,7 @@ public class EntitySkeleton extends EntityMob implements legacyconnector.v1_7_10
     /** 1.5.2 and older set a spawned mob up here, and a mod's own method took the place of this one. */
     @Override
     public void initCreature() {
+        if (!mcc$hosted()) super.initCreature();
         if (mcc$hosted() && !mcc$world().isRemote && Ids.before16(getClass())) mcc$equip(mcc$oldPickUpChance());
     }
 
@@ -205,19 +207,13 @@ public class EntitySkeleton extends EntityMob implements legacyconnector.v1_7_10
     }
 
     public int getSkeletonType() {
-        if (mcc$entity instanceof net.minecraft.world.entity.monster.AbstractSkeleton s && !mcc$hosted())
-            return org.kylebeep.legacyconnector.core.EntityKinds.typeOf(s) == net.minecraft.world.entity.EntityType.WITHER_SKELETON ? 1 : 0;
         return dataWatcher.getWatchableObjectByte(13);
     }
 
     /** A vanilla skeleton becomes the modern entity of that type; a mod's own keeps the value. */
     public void setSkeletonType(int type) {
-        if (mcc$entity instanceof net.minecraft.world.entity.monster.AbstractSkeleton s && !mcc$hosted()) {
-            if (type != getSkeletonType()) org.kylebeep.legacyconnector.core.EntityKinds.become(s, type == 1 ? net.minecraft.world.entity.EntityType.WITHER_SKELETON
-                    : net.minecraft.world.entity.EntityType.SKELETON, e -> org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge.bind(this, e));
-            return;
-        }
         dataWatcher.updateObject(13, (byte) type);
+        if (mcc$entity instanceof net.minecraft.world.entity.monster.AbstractSkeleton && !mcc$hosted()) return;
         isImmuneToFire = type == 1;
         if (type == 1) setSize(0.72F, 2.34F);
         else setSize(0.6F, 1.8F);

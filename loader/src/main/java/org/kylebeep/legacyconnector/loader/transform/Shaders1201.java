@@ -17,6 +17,7 @@ import java.util.regex.Pattern;
  *
  * <p>A core shader's {@code "blend"} entry: 1.20.1 applied it every time the shader was bound ({@code ShaderInstance.apply}); 1.21.1 no longer reads
  * it. It is copied to {@link #BLEND_KEY}, which the runtime applies on bind ({@code Blend1201}); a native mod's stale {@code "blend"} stays unread.
+ * A definition without an entry meant "no blending" (1.17 to 1.20.1, {@code parseBlendNode(null)}) and gets an empty one under the key.
  */
 final class Shaders1201 {
     private Shaders1201() {}
@@ -67,14 +68,14 @@ final class Shaders1201 {
         return out == null ? resources : out;
     }
 
-    /** The definition with its {@code "blend"} object also under {@link #BLEND_KEY}, or null when it has none (or is not a JSON object). */
+    /** The definition with its {@code "blend"} object (an empty one when it has none) also under {@link #BLEND_KEY}, or null when it is not a JSON object. */
     static byte[] keepBlend(byte[] definition) {
         try {
             com.google.gson.JsonElement root = com.google.gson.JsonParser.parseString(new String(definition, StandardCharsets.UTF_8));
             if (!root.isJsonObject()) return null;
             com.google.gson.JsonObject o = root.getAsJsonObject();
-            if (!o.has("blend") || !o.get("blend").isJsonObject() || o.has(BLEND_KEY)) return null;
-            o.add(BLEND_KEY, o.get("blend").deepCopy());
+            if (o.has(BLEND_KEY) || o.has("blend") && !o.get("blend").isJsonObject()) return null;
+            o.add(BLEND_KEY, o.has("blend") ? o.get("blend").deepCopy() : new com.google.gson.JsonObject());
             return new com.google.gson.GsonBuilder().setPrettyPrinting().create().toJson(o).getBytes(StandardCharsets.UTF_8);
         } catch (RuntimeException e) {
             return null;

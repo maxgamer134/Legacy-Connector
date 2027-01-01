@@ -48,6 +48,21 @@ class ResourceCompatLocationTest {
         assertEquals(folder, ResourceCompat.getLocation(source(folder)));
     }
 
+    /** LaunchWrapper loaded a coremod's plugin class without transformers, by the plain URL class loader: {@code new File(location.toURI().getPath())}. */
+    @Test
+    void aClassWithoutTransformersSeesThePlainFile() throws Exception {
+        URL file = Files.createFile(dir.resolve("coremod.jar")).toUri().toURL();
+        ResourceCompat.excludeFromTransformers(Plugin.class.getName());
+        assertEquals(file, Plugin.where(source(file)));
+        assertEquals("jar:" + file + "!/", ResourceCompat.getLocation(source(file)).toString());
+    }
+
+    private static final class Plugin {
+        static URL where(CodeSource source) {
+            return ResourceCompat.getLocation(source);
+        }
+    }
+
     /** What OpenComputers' {@code FileSystem.fromClass} and Computronics' file mount do with the location. */
     @Test
     void cuttingAtTheBangFindsTheJar() throws Exception {

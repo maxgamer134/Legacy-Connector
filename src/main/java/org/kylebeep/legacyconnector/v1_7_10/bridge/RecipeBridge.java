@@ -647,6 +647,8 @@ public final class RecipeBridge {
         if (s.live >= 0) {
             o.addProperty("type", "legacyconnector:legacy_shaped_recipe");
             o.addProperty("index", s.live);
+        } else if (s.source instanceof ShapedOreRecipe ore && !ore.mcc$mirrored()) {
+            o.addProperty("type", org.kylebeep.legacyconnector.core.recipe.StrictShapedRecipe.TYPE);
         }
         return o;
     }
@@ -682,6 +684,7 @@ public final class RecipeBridge {
     }
 
     private static JsonObject shapeless(Shapeless s) {
+        if (s.inputs.isEmpty()) return null; // made of nothing: it never matched
         JsonObject o = new JsonObject();
         o.addProperty("type", "minecraft:crafting_shapeless");
         o.addProperty("category", "misc");
@@ -866,8 +869,10 @@ public final class RecipeBridge {
             boolean ore = tag.toString().equals("c:ores") || tag.toString().startsWith("c:ores/");
             // a deepslate ore item is in the tags of its ore
             if (ore) {
-                for (var t : TwinOreItems1710.all()) {
-                    if (e.getValue().contains(BuiltInRegistries.ITEM.getKey(t.base()).toString())) e.getValue().add(BuiltInRegistries.ITEM.getKey(t.item()).toString());
+                for (String id : List.copyOf(e.getValue())) {
+                    var key = ResourceLocation.tryParse(id);
+                    var twin = key == null ? null : TwinOreItems1710.twinItem(BuiltInRegistries.ITEM.get(key));
+                    if (twin != null) e.getValue().add(BuiltInRegistries.ITEM.getKey(twin).toString());
                 }
             }
             items.add(tag.toString(), e.getValue());

@@ -145,6 +145,13 @@ public final class Dimensions1122 {
         return ResourceKey.create(Registries.DIMENSION, id(dimension));
     }
 
+    /** The level a number stands for, whoever made it: the game's own, a loaded one of today's mods, else a mod dimension of 1.12.2. */
+    public static ResourceKey<Level> anyLevelKey(int dimension) {
+        if (dimension >= -1 && dimension <= 1) return dimension == 0 ? Level.OVERWORLD : dimension < 0 ? Level.NETHER : Level.END;
+        var loaded = DimensionManager.mcc$loadedLevel(dimension);
+        return loaded == null ? levelKey(dimension) : loaded.dimension();
+    }
+
     /**
      * The dimension type of a legacy dimension as a client finds it (it has the server's types but not its levels): by the names {@link #contribute},
      * {@link #contributeReplacedEnd} and {@link RuntimeDimensions1122} give them. Null for a dimension the client knows nothing of.
@@ -454,7 +461,7 @@ public final class Dimensions1122 {
             WorldProvider probe = (WorldProvider) ctor.newInstance();
             sky = probe.hasSkyLight() && !initClearsSkyLight(e.getValue().mcc$providerClass());
             ambient = probe.mcc$ambientLight();
-            respawn = probe.canRespawnHere();
+            respawn = org.kylebeep.legacyconnector.core.worldgen.WorldlessAnswers.yes(probe::canRespawnHere);
             vaporizes = probe.doesWaterVaporize() || initVaporizesWater(e.getValue().mcc$providerClass());
         } catch (ReflectiveOperationException | RuntimeException | LinkageError ex) {
             // the overworld-like defaults stay, and the dimension (a save may hold its chunks); newProvider asks again when the world opens

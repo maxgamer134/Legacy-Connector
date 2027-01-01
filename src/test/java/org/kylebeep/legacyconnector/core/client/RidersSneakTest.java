@@ -80,4 +80,22 @@ class RidersSneakTest {
                 legacyconnector.v1_12_2.net.minecraft.util.MovementInput.mcc$of(rider.input), false);
         assertFalse(of1122(rider));
     }
+
+    /** The same through 1.7.10's own input object, which goes back into the game's as a whole. */
+    @Test
+    void aModMayTakeTheKey1710() throws ReflectiveOperationException {
+        LocalPlayer rider = player(true);
+        tick(rider, true);
+        var from = new legacyconnector.v1_7_10.net.minecraft.util.MovementInput();
+        var write = Class.forName(EntityPlayerSP.class.getName() + "$GameInput")
+                .getDeclaredMethod("write", legacyconnector.v1_7_10.net.minecraft.util.MovementInput.class, LocalPlayer.class);
+        write.setAccessible(true);
+        from.sneak = true;
+        write.invoke(null, from, rider);
+        assertTrue(rider.input.shiftKeyDown);
+        from.sneak = false;
+        write.invoke(null, from, rider);
+        assertFalse(of1710(rider));
+        assertFalse(of1122(rider));
+    }
 }

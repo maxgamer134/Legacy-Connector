@@ -70,6 +70,11 @@ public final class Assets1710 implements GeneratedPack.Contributor {
         if (client) org.kylebeep.legacyconnector.v1_7_10.client.LegacySprites.ModResources.mcc$reload(true);
         registerAll(blocks, items, client);
         if (client) org.kylebeep.legacyconnector.v1_7_10.client.LegacySprites.ModResources.mcc$reload(false);
+        Runnable flagsBack = () -> {};
+        if (client) {
+            org.kylebeep.legacyconnector.v1_7_10.client.LeafGraphics.tellGameLeaves(true);
+            flagsBack = org.kylebeep.legacyconnector.v1_7_10.client.LeafGraphics.asDrawn(BlockBridge.modBlocks());
+        }
         for (Block b : BlockBridge.modBlocks()) {
             try {
                 blockModels(b, out);
@@ -86,6 +91,7 @@ public final class Assets1710 implements GeneratedPack.Contributor {
                 LOG.warn("Model generation failed for {}: {}", i, e.toString(), e);
             }
         }
+        flagsBack.run(); // the mods' own handlers tell their leaves from here on
         mcc$finish(blocks, items, out);
     }
 
@@ -179,6 +185,10 @@ public final class Assets1710 implements GeneratedPack.Contributor {
         if (client) legacyconnector.v1_7_10.net.minecraft.client.renderer.texture.TextureMap.mcc$loadOwnAgain();
         // this pass's subscribers replace the copies earlier icon passes left (ReflectiveEventBus.IconPass), before Post reaches them
         pass.close();
+        if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) {
+            org.kylebeep.legacyconnector.v1_7_10.client.LegacySprites.askOwn(blocks, true);
+            org.kylebeep.legacyconnector.v1_7_10.client.LegacySprites.askOwn(items, false);
+        }
         // As 1.7.10: every icon is registered, the atlas is stitched, then TextureStitchEvent.Post lets mods set up icons
         // that derive from the stitched ones (Chisel's leaves and connected textures); models read the icons after that.
         // (There is no atlas yet, so UVs are not final; the event fires again once the real atlas exists, see postStitched.)
@@ -498,13 +508,20 @@ public final class Assets1710 implements GeneratedPack.Contributor {
         }
     }
 
+    /** The metadata values a block has states for: 0 to 15, and its subtype blocks' higher ones in a pack with raised limits. */
+    private static int[] modelMetas(Block b) {
+        var low = java.util.stream.IntStream.range(0, 16);
+        if (!(b.mcc$modern instanceof org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyBlockAdapter a)) return low.toArray();
+        return java.util.stream.IntStream.concat(low, a.members().stream().flatMapToInt(m -> java.util.Arrays.stream(m.ownMetas())).filter(m -> m > 15)).toArray();
+    }
+
     private static void writeBlockModels(Block b, ResourceLocation id, boolean deepslate, Map<String, Supplier<byte[]>> out) {
         // another version's assets translated this block's own files (a 1.12.2 add-on's block extending a mod's 1.7.10 block)
         if (org.kylebeep.legacyconnector.core.pack.BlockAssetClaims.claimed(id)) return;
         boolean oreBlock = b.mcc$modern instanceof org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyBlockAdapter a && a.deepVariant() != null;
         JsonObject variants = new JsonObject();
         Map<String, String> written = SHARE_MODELS ? new java.util.HashMap<>() : null;
-        for (int meta = 0; meta < 16; meta++) {
+        for (int meta : modelMetas(b)) {
             String[] faces = new String[6];
             for (int side = 0; side < 6; side++) {
                 faces[side] = iconName(b, side, meta);
@@ -517,7 +534,7 @@ public final class Assets1710 implements GeneratedPack.Contributor {
             boolean torch = b.getRenderType() == 2;
             // a mod slab's box depends on the metadata (upper half: bit 8), which the block's bounds alone do not show
             if (b instanceof legacyconnector.v1_7_10.net.minecraft.block.BlockSlab slab) slab.mcc$modelBounds(meta);
-            JsonObject model = stairs ? stairsModel(faces) : torch ? torchModel(faces[0], (meta & 7) >= 1 && (meta & 7) <= 4)
+            JsonObject model = stairs ? stairsModel(stairsSides(faces, meta), faces[2]) : torch ? torchModel(faces[0], (meta & 7) >= 1 && (meta & 7) <= 4)
                     : b.getRenderType() == 20 ? vineModel(b, faces[0], meta) : model(b, faces, false, stateBox(b, meta));
             String path = "block/" + id.getPath() + "_m" + meta;
             String same = written == null ? null : written.putIfAbsent(model.toString(), path);
@@ -632,16 +649,82 @@ public final class Assets1710 implements GeneratedPack.Contributor {
         return model;
     }
 
-    private static JsonObject stairsModel(String[] faces) {
+    private static final String[] SIDES = {"down", "up", "north", "south", "west", "east"};
+    /** The side clockwise of each, seen from above. */
+    private static final int[] CLOCKWISE = {0, 1, 5, 4, 2, 3};
+
+    /**
+     * The pictures of the model of stairs that faces east, each on the face that ends up where 1.7.10 drew it: {@code getIcon(side, meta)} names the
+     * sides of the world, whichever way the stairs face, and the variant turns the model (over x, then clockwise).
+     */
+    static String[] stairsSides(String[] faces, int meta) {
+        int quarters = new int[] {0, 2, 1, 3}[meta & 3];
+        String[] of = new String[6];
+        for (int side = 0; side < 6; side++) {
+            int at = (meta & 4) != 0 && side < 4 ? side ^ 1 : side;
+            for (int i = 0; i < quarters; i++) at = CLOCKWISE[at];
+            of[side] = faces[at];
+        }
+        return of;
+    }
+
+    /** The item's: {@code renderBlockAsItem} had the high half in the north, where the hands and slots turn the model's eastern one. */
+    static String[] stairsItemSides(String[] faces) {
+        String[] of = faces.clone();
+        for (int side = 2; side < 6; side++) of[CLOCKWISE[side]] = faces[side];
+        return of;
+    }
+
+    private static boolean sameSides(String[] faces) {
+        return faces[2].equals(faces[3]) && faces[2].equals(faces[4]) && faces[2].equals(faces[5]);
+    }
+
+    /** Stairs that face east, one picture a side; the game's model, which has one for all four, where they are alike. */
+    static JsonObject stairsModel(String[] faces, String particle) {
         JsonObject model = new JsonObject();
         model.addProperty("parent", "minecraft:block/stairs");
         JsonObject tex = new JsonObject();
         tex.addProperty("bottom", faces[0]);
         tex.addProperty("top", faces[1]);
         tex.addProperty("side", faces[2]);
-        tex.addProperty("particle", faces[2]);
+        tex.addProperty("particle", particle);
+        if (!sameSides(faces)) {
+            for (int side = 2; side < 6; side++) tex.addProperty(SIDES[side], faces[side]);
+            JsonArray elements = new JsonArray();
+            for (int[] b : new int[][] {{0, 0, 0, 16, 8, 16}, {8, 8, 0, 16, 16, 16}}) {
+                JsonObject faceOf = new JsonObject();
+                for (int side = 0; side < 6; side++) {
+                    if (side == 0 && b[1] > 0) continue; // the lower half hides it
+                    int[] uv = side < 2 ? new int[] {b[0], b[2], b[3], b[5]}
+                            : new int[] {side == 2 ? 16 - b[3] : side == 3 ? b[0] : side == 4 ? b[2] : 16 - b[5], 16 - b[4],
+                                    side == 2 ? 16 - b[0] : side == 3 ? b[3] : side == 4 ? b[5] : 16 - b[2], 16 - b[1]};
+                    JsonObject face = new JsonObject();
+                    JsonArray at = new JsonArray();
+                    for (int v : uv) at.add(v);
+                    face.add("uv", at);
+                    face.addProperty("texture", side == 0 ? "#bottom" : side == 1 ? "#top" : "#" + SIDES[side]);
+                    boolean edge = side != 1 && side != 4 || side == 1 && b[4] == 16 || side == 4 && b[0] == 0;
+                    if (edge) face.addProperty("cullface", SIDES[side]);
+                    faceOf.add(SIDES[side], face);
+                }
+                JsonObject element = new JsonObject();
+                element.add("from", plain(b[0], b[1], b[2]));
+                element.add("to", plain(b[3], b[4], b[5]));
+                element.add("faces", faceOf);
+                elements.add(element);
+            }
+            model.add("elements", elements);
+        }
         model.add("textures", tex);
         return model;
+    }
+
+    /** The own model of the item of stairs whose sides are not alike; null when the block's shows the same. */
+    private static JsonObject stairsItem(Block b, int meta) {
+        if (b.getRenderType() != 10) return null;
+        String[] faces = new String[6];
+        for (int side = 0; side < 6; side++) faces[side] = iconName(b, side, meta);
+        return sameSides(faces) ? null : stairsModel(stairsItemSides(faces), faces[2]);
     }
 
     private static boolean isbrhIn3d(Block b) {
@@ -670,7 +753,7 @@ public final class Assets1710 implements GeneratedPack.Contributor {
             if (for125) HeldDisplay1710.hands(display(model), false);
         }
         else if (legacyconnector.v1_7_10.net.minecraft.client.renderer.RenderBlocks.renderItemIn3d(type)) {
-            HeldDisplay1710.block(display(model), type == 10 || type == 21 || type == 32);
+            HeldDisplay1710.block(display(model), HeldDisplay1710.turned(type, for125));
         }
     }
 
@@ -1238,6 +1321,7 @@ public final class Assets1710 implements GeneratedPack.Contributor {
             boolean live = first && tabIconWithoutVariant;
             first = false;
             ResourceLocation id = BuiltInRegistries.ITEM.getKey(e.getValue());
+            org.kylebeep.legacyconnector.v1_7_10.client.LateHeldDisplay.forget(id);
             JsonObject model = new JsonObject();
             IIcon icon = null;
             try {
@@ -1266,12 +1350,14 @@ public final class Assets1710 implements GeneratedPack.Contributor {
                 // gates: their damage-based icons are empty): LegacyItemRenderer draws it (item/generated transforms).
                 model.addProperty("parent", "minecraft:builtin/entity");
                 // a block drawn by its rendering handler is a cube in hands and as a drop (Thaumcraft's double slabs were 3 times too large)
-                model.add("display", builtinDisplay(item instanceof ItemBlock ib0 && isbrhIn3d(ib0.mcc$block()),
-                        draws(item, meta, true), draws(item, meta, false), full3d(item), turned(item)));
-                if (item instanceof ItemBlock ib1 && !isbrhIn3d(ib1.mcc$block())) {
-                    // where the renderer declines the hand it holds the block itself (LegacyItemRenderer), turned by renderBlockAsItem
-                    if (heldIn3d(item, ib1.mcc$block())) HeldDisplay1710.block(display(model), !draws(item, meta, true), !draws(item, meta, false), false);
-                    else HeldDisplay1710.headIcon(display(model));
+                if (item instanceof ItemBlock ib0 && isbrhIn3d(ib0.mcc$block())) {
+                    model.add("display", builtinDisplay(true, false, false, false, false));
+                } else {
+                    // whether the renderer draws the hands is asked when one is drawn, as in 1.7.10: a mod may load a model for the answer
+                    boolean renderer = legacyconnector.v1_7_10.net.minecraftforge.client.MinecraftForgeClient.mcc$hasRenderer(item);
+                    var look = new BuiltinLook(item instanceof ItemBlock, item instanceof ItemBlock ib1 && heldIn3d(item, ib1.mcc$block()), full3d(item), turned(item));
+                    model.add("display", look.display(renderer, renderer));
+                    if (renderer) org.kylebeep.legacyconnector.v1_7_10.client.LateHeldDisplay.note(id, look, person -> draws(item, meta, person));
                 }
                 // flat sprites are lit from the front in slots, as item/generated is (side lighting left them dim)
                 // (an item renderer that draws a 3D block in slots keeps the side lighting; the icon it falls back to is flat)
@@ -1329,6 +1415,7 @@ public final class Assets1710 implements GeneratedPack.Contributor {
                 ResourceLocation bid = BuiltInRegistries.BLOCK.getKey(block.mcc$modern);
                 int blockMeta = legacyconnector.v1_7_10.net.minecraft.client.renderer.RenderBlocks.mcc$itemMeta(block.getRenderType(), item.getMetadata(meta) & 15);
                 JsonObject own = itemShape(block, blockMeta);
+                if (own == null) own = stairsItem(block, blockMeta);
                 if (own != null) model = own;
                 else model.addProperty("parent", blockModel(bid.getNamespace() + ":block/" + bid.getPath() + "_m" + blockMeta));
                 if (own != null || slotTurned(block.getRenderType()) || sidesDiffer(block, blockMeta)) model.add("display", slotDisplay());
@@ -1364,9 +1451,33 @@ public final class Assets1710 implements GeneratedPack.Contributor {
         for (int pass = 0; pass < passes; pass++) {
             try {
                 IIcon layer = item.getIconFromDamageForRenderPass(meta, pass);
-                if (layer != null && !placeholder(nameOf(layer, item))) tex.addProperty("layer" + pass, nameOf(layer, item));
+                if (sheetCorner(layer)) tex.addProperty("layer" + pass, EMPTY_LAYER);
+                else if (layer != null && !placeholder(nameOf(layer, item))) tex.addProperty("layer" + pass, nameOf(layer, item));
             } catch (RuntimeException | LinkageError ignored) {
             }
+        }
+        dropEmptyLayers(tex, passes);
+    }
+
+    /** A texture without a visible pixel, for a pass that draws nothing in front of passes that do. */
+    static final String EMPTY_LAYER = "legacyconnector:item/empty";
+
+    /**
+     * An icon class of a mod that names no texture but the last pixel of the sheet, which no sprite covers: what mods return for a render pass
+     * that shows nothing (GregTech's invisible icon). Its name belongs to no file.
+     */
+    static boolean sheetCorner(IIcon icon) {
+        if (icon == null || icon instanceof legacyconnector.v1_7_10.net.minecraft.client.renderer.texture.TextureAtlasSprite) return false;
+        return icon.getIconWidth() <= 1 && icon.getIconHeight() <= 1 && icon.getMinU() >= 0.99F && icon.getMinV() >= 0.99F;
+    }
+
+    /** Empty layers after the last visible one are left out; item models read layers until the first missing number, so one between others stays. */
+    static void dropEmptyLayers(JsonObject tex, int passes) {
+        for (int pass = passes - 1; pass > 0; pass--) {
+            String key = "layer" + pass;
+            if (!tex.has(key)) continue;
+            if (!EMPTY_LAYER.equals(tex.get(key).getAsString())) return;
+            tex.remove(key);
         }
     }
 
@@ -1398,6 +1509,21 @@ public final class Assets1710 implements GeneratedPack.Contributor {
         JsonObject display = (full3d && !drawsThird ? HANDHELD_DISPLAY : GENERATED_DISPLAY).deepCopy();
         HeldDisplay1710.icon(display, !drawsFirst, !drawsThird, full3d, turned);
         return display;
+    }
+
+    /**
+     * The display of a builtin/entity item model that is no cube of a rendering handler. {@code blockItem}: an ItemBlock; {@code heldBlock}: one
+     * whose block is held in 3D where the renderer declines the hand (LegacyItemRenderer draws the block itself, turned by renderBlockAsItem).
+     */
+    record BuiltinLook(boolean blockItem, boolean heldBlock, boolean full3d, boolean turned)
+            implements org.kylebeep.legacyconnector.v1_7_10.client.LateHeldDisplay.Look {
+        @Override
+        public JsonObject display(boolean drawsFirst, boolean drawsThird) {
+            JsonObject display = builtinDisplay(false, drawsFirst, drawsThird, full3d, turned);
+            if (heldBlock) HeldDisplay1710.block(display, !drawsFirst, !drawsThird, false);
+            else if (blockItem) HeldDisplay1710.headIcon(display);
+            return display;
+        }
     }
 
     /**

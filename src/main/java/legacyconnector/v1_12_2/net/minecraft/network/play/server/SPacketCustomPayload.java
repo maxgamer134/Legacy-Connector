@@ -41,9 +41,9 @@ public class SPacketCustomPayload implements Packet<INetHandlerPlayClient> {
         buf.writeBytes(data);
     }
 
-    /** Handled by the modern client as the modern packet. */
     @Override
     public void processPacket(INetHandlerPlayClient handler) {
+        handler.handleCustomPayload(this);
     }
 
     /** Sent as the layer's mod channel payload: the client's legacy channel of that name gets it. */

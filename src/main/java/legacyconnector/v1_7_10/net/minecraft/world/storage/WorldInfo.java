@@ -72,6 +72,15 @@ public class WorldInfo {
         if (current != null) current.setDefaultGameType(net.minecraft.world.level.GameType.byId(type.getID()));
     }
 
+    /** The field of the game mode, which mods read and write by reflection (NEI 1.0.5 switches the mode with it). */
+    public static legacyconnector.v1_7_10.net.minecraft.world.WorldSettings.GameType mcc$get$theGameType(WorldInfo self) {
+        return self.getGameType();
+    }
+
+    public static void mcc$set$theGameType(WorldInfo self, legacyconnector.v1_7_10.net.minecraft.world.WorldSettings.GameType type) {
+        self.setGameType(type);
+    }
+
     private int mcc$saveVersion = 19133;
 
     /** Records the save format version (a detached info keeps it in its data; a live world is always saved in the host's format). */
@@ -242,13 +251,18 @@ public class WorldInfo {
     public int getRainTime() {
         if (saved() != null) return saved().getInteger("rainTime");
         Level level = level();
-        return level instanceof net.minecraft.server.level.ServerLevel l && l.getLevelData() instanceof net.minecraft.world.level.storage.ServerLevelData own ? own.getRainTime() : 0;
+        return level instanceof net.minecraft.server.level.ServerLevel l && l.getLevelData() instanceof net.minecraft.world.level.storage.ServerLevelData own ? mcc$until(own.getRainTime(), own.isRaining(), own.getClearWeatherTime()) : 0;
     }
 
     public int getThunderTime() {
         if (saved() != null) return saved().getInteger("thunderTime");
         Level level = level();
-        return level instanceof net.minecraft.server.level.ServerLevel l && l.getLevelData() instanceof net.minecraft.world.level.storage.ServerLevelData own ? own.getThunderTime() : 0;
+        return level instanceof net.minecraft.server.level.ServerLevel l && l.getLevelData() instanceof net.minecraft.world.level.storage.ServerLevelData own ? mcc$until(own.getThunderTime(), own.isThundering(), own.getClearWeatherTime()) : 0;
+    }
+
+    /** Ticks until the weather changes: a dry spell the modern game holds apart (its own counter rests at 0 or 1 meanwhile) was one number in 1.7.10. */
+    static int mcc$until(int counter, boolean active, int clear) {
+        return active ? counter : counter + clear;
     }
 
     public void setWorldTime(long time) {

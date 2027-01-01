@@ -62,6 +62,7 @@ public final class ForgeEvents1710 {
             if (forge().post(legacy)) org.kylebeep.legacyconnector.core.ItemExpiry.keep(e, legacy.extraLife, before);
         });
 
+        org.kylebeep.legacyconnector.core.commands.OldGameRules.add("1.7.10", new legacyconnector.v1_7_10.net.minecraft.command.CommandGameRule.Mcc$Table());
         game.addListener(EventPriority.LOW, (net.neoforged.neoforge.event.CommandEvent e) -> {
             if (!wants(legacyconnector.v1_7_10.net.minecraftforge.event.CommandEvent.class)) return;
             var parse = e.getParseResults();
@@ -78,11 +79,13 @@ public final class ForgeEvents1710 {
             if (forge().post(legacy)) {
                 e.setCanceled(true);
                 if (legacy.exception != null) e.setException(legacy.exception);
+                else org.kylebeep.legacyconnector.core.commands.NativeCommands.stopped();
             }
         });
 
         // FurnaceFuelBurnTimeEvent: FuelBridge.onBurnTime asks the mods' event and their handlers
 
+        GameAsks1710.register(game);
         game.addListener(BrewEvents1710::before);
         game.addListener(BrewEvents1710::after);
 
@@ -108,8 +111,9 @@ public final class ForgeEvents1710 {
             if (!wants(legacyconnector.v1_7_10.net.minecraftforge.event.entity.player.PlayerEvent.HarvestCheck.class)) return;
             EntityPlayer p = player(e.getEntity());
             if (p == null) return;
-            var legacy = new legacyconnector.v1_7_10.net.minecraftforge.event.entity.player.PlayerEvent.HarvestCheck(p,
-                    BlockBridge.legacyBlock(e.getTargetBlock()), e.canHarvest());
+            var block = BlockBridge.legacyBlock(e.getTargetBlock());
+            if (block != null && block.getMaterial().isToolNotRequired()) return; // ForgeHooks.canHarvestBlock asked nobody about a block any hand harvests
+            var legacy = new legacyconnector.v1_7_10.net.minecraftforge.event.entity.player.PlayerEvent.HarvestCheck(p, block, e.canHarvest());
             forge().post(legacy);
             e.setCanHarvest(legacy.success);
         });
@@ -229,8 +233,8 @@ public final class ForgeEvents1710 {
             if (e.isCanceled() || !wants(legacyconnector.v1_7_10.net.minecraftforge.event.entity.living.LivingSetAttackTargetEvent.class)) return;
             if (!(EntityBridge.wrap(e.getEntity()) instanceof EntityLivingBase living)) return;
             var target = e.getNewAboutToBeSetTarget() == null ? null : EntityBridge.wrap(e.getNewAboutToBeSetTarget());
-            forge().post(new legacyconnector.v1_7_10.net.minecraftforge.event.entity.living.LivingSetAttackTargetEvent(living,
-                    target instanceof EntityLivingBase t ? t : null));
+            org.kylebeep.legacyconnector.core.AttackTargets.tell(e, () -> forge().post(new legacyconnector.v1_7_10.net.minecraftforge.event.entity.living.LivingSetAttackTargetEvent(living,
+                    target instanceof EntityLivingBase t ? t : null)));
         });
 
         game.addListener((net.neoforged.neoforge.event.entity.living.MobDespawnEvent e) -> {

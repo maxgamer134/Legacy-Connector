@@ -238,6 +238,8 @@ class ModPotionTypes1122Test {
         PotionType more = type("typetest", "long_brewed", new PotionType(new PotionEffect(effect("brewed_more", false), 200)));
         PotionHelper.addMix(PotionTypes.AWKWARD, Items.SLIME_BALL, type);
         PotionHelper.addMix(type, Items.REDSTONE, more);
+        // an item stands for its plain kind: the ink sac
+        PotionHelper.addMix(more, Items.DYE, PotionTypes.HEALING);
         // a kind of dye, and an ingredient with rules of its own
         PotionHelper.addMix(type, Ingredient.fromStacks(new ItemStack(Items.DYE, 1, 4)), PotionTypes.HEALING);
         PotionHelper.addMix(more, new Ingredient(new ItemStack(Items.STICK)) {
@@ -250,6 +252,8 @@ class ModPotionTypes1122Test {
         assertSame(type, brewed(stand, net.minecraft.world.item.Items.SLIME_BALL, bottle(Items.SPLASH_POTION, PotionTypes.AWKWARD)));
         assertSame(more, brewed(stand, net.minecraft.world.item.Items.REDSTONE, bottle(Items.POTIONITEM, type)));
         assertSame(PotionTypes.HEALING, brewed(stand, net.minecraft.world.item.Items.LAPIS_LAZULI, bottle(Items.POTIONITEM, type)));
+        assertSame(PotionTypes.HEALING, brewed(stand, net.minecraft.world.item.Items.INK_SAC, bottle(Items.POTIONITEM, more)));
+        assertFalse(stand.hasMix(bottle(Items.POTIONITEM, more), new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.LAPIS_LAZULI)), "only the ink sac");
         // gunpowder keeps the potion
         var thrown = stand.mix(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.GUNPOWDER), bottle(Items.POTIONITEM, more));
         assertSame(net.minecraft.world.item.Items.SPLASH_POTION, thrown.getItem());

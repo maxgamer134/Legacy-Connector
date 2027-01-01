@@ -219,7 +219,8 @@ public class LegacyItemRenderer extends BlockEntityWithoutLevelRenderer {
                     }
                     boolean left = context == ItemDisplayContext.THIRD_PERSON_LEFT_HAND || context == ItemDisplayContext.FIRST_PERSON_LEFT_HAND;
                     if (context == ItemDisplayContext.THIRD_PERSON_RIGHT_HAND || context == ItemDisplayContext.THIRD_PERSON_LEFT_HAND) {
-                        ThirdPersonPose.apply(pose, stack, view.getItem(), helper(renderer, type, view, ItemRendererHelper.BLOCK_3D), left);
+                        ThirdPersonPose.apply(pose, stack, view.getItem(),
+                                ThirdPersonPose.asBlock(HeldItemHolder.current(), view.getItem(), helper(renderer, type, view, ItemRendererHelper.BLOCK_3D)), left);
                         inHand = true;
                     }
                     if (context == ItemDisplayContext.FIRST_PERSON_RIGHT_HAND || context == ItemDisplayContext.FIRST_PERSON_LEFT_HAND) {
@@ -261,6 +262,7 @@ public class LegacyItemRenderer extends BlockEntityWithoutLevelRenderer {
                 if (flatInventory) RenderContext.setLighting(lightingBefore);
             }
         } catch (RuntimeException | LinkageError e) {
+            RenderContext.failed();
             // a broken legacy renderer must not take the inventory down
             logOnce(renderer.getClass().getName(), e);
         } finally {
@@ -382,6 +384,7 @@ public class LegacyItemRenderer extends BlockEntityWithoutLevelRenderer {
                 DroppedItemLook.draw(legacyconnector.v1_7_10.net.minecraft.client.renderer.entity.RenderItem.getInstance(), entity, 0, 0, 0,
                         partialTicks, textures, dropBlocks);
             } catch (RuntimeException | LinkageError e) {
+                RenderContext.failed();
                 logOnce(view.getItem().getClass().getName() + "#dropped", e);
             } finally {
                 RenderContext.setSheet(null);
@@ -487,6 +490,7 @@ public class LegacyItemRenderer extends BlockEntityWithoutLevelRenderer {
                 }
             }
         } catch (RuntimeException | LinkageError e) {
+            RenderContext.failed();
             logOnce(item.getClass().getName() + "#icon", e);
         } finally {
             legacyconnector.v1_7_10.org.lwjgl.opengl.GL11.glColor4f(1F, 1F, 1F, 1F);
@@ -595,6 +599,7 @@ public class LegacyItemRenderer extends BlockEntityWithoutLevelRenderer {
                 if (blend) RenderContext.popAttrib();
             }
         } catch (RuntimeException | LinkageError e) {
+            RenderContext.failed();
             logOnce(block.getClass().getName() + "#held", e);
         } finally {
             RenderContext.setSheet(null);
@@ -668,6 +673,7 @@ public class LegacyItemRenderer extends BlockEntityWithoutLevelRenderer {
             // AE2: renderInventoryBlock does nothing, its block items are drawn by an IItemRenderer instead.
             return RenderContext.drawCount() != before;
         } catch (RuntimeException | LinkageError e) {
+            RenderContext.failed();
             logOnce(handler.getClass().getName(), e);
             return true; // a broken legacy renderer must not take the inventory down
         } finally {

@@ -89,6 +89,11 @@ public final class Notch125To147 {
 
         private Set<String> loose;
 
+        /** The 1.4.7 name (its letters) of a class of this release, or null. */
+        public String classIn147(String name) {
+            return classes.get(name);
+        }
+
         public Set<String> classNames() {
             return classes.keySet();
         }

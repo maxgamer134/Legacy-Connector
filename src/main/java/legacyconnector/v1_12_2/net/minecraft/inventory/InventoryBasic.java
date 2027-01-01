@@ -24,6 +24,19 @@ public class InventoryBasic implements IInventory {
         this(title.getUnformattedText(), true, slotCount);
     }
 
+    /**
+     * The game's own container behind this inventory, for an entity of the game whose class held one: what is read is what the entity has now, what is
+     * written is the entity's. Null: this inventory holds its stacks itself.
+     */
+    protected net.minecraft.world.Container mcc$live() {
+        return null;
+    }
+
+    /** The title such an inventory has while no mod gave it another. */
+    protected String mcc$liveName() {
+        return null;
+    }
+
     public void addInventoryChangeListener(IInventoryChangedListener listener) {
         if (changeListeners == null) changeListeners = new java.util.ArrayList<>();
         changeListeners.add(listener);
@@ -35,12 +48,15 @@ public class InventoryBasic implements IInventory {
 
     @Override
     public ItemStack getStackInSlot(int index) {
+        var live = mcc$live();
+        if (live != null) return index >= 0 && index < live.getContainerSize() ? org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.view(live.getItem(index)) : ItemStack.EMPTY;
         return index >= 0 && index < inventoryContents.size() ? inventoryContents.get(index) : ItemStack.EMPTY;
     }
 
     @Override
     public ItemStack decrStackSize(int index, int count) {
-        ItemStack out = ItemStackHelper.getAndSplit(inventoryContents, index, count);
+        var live = mcc$live();
+        ItemStack out = live != null ? org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.fromModern(live.removeItem(index, count)) : ItemStackHelper.getAndSplit(inventoryContents, index, count);
         if (!out.isEmpty()) markDirty();
         return out;
     }
@@ -48,7 +64,7 @@ public class InventoryBasic implements IInventory {
     /** Adds a stack, onto matching stacks first, then into empty slots; what did not fit is returned. */
     public ItemStack addItem(ItemStack stack) {
         ItemStack itemstack = stack.copy();
-        for (int i = 0; i < slotsCount; i++) {
+        for (int i = 0; i < getSizeInventory(); i++) {
             ItemStack here = getStackInSlot(i);
             if (here.isEmpty()) {
                 setInventorySlotContents(i, itemstack);
@@ -74,6 +90,8 @@ public class InventoryBasic implements IInventory {
 
     @Override
     public ItemStack removeStackFromSlot(int index) {
+        var live = mcc$live();
+        if (live != null) return org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.fromModern(live.removeItemNoUpdate(index));
         ItemStack s = getStackInSlot(index);
         if (s.isEmpty()) return ItemStack.EMPTY;
         inventoryContents.set(index, ItemStack.EMPTY);
@@ -82,30 +100,39 @@ public class InventoryBasic implements IInventory {
 
     @Override
     public void setInventorySlotContents(int index, ItemStack stack) {
-        inventoryContents.set(index, stack);
-        if (!stack.isEmpty() && stack.getCount() > getInventoryStackLimit()) stack.setCount(getInventoryStackLimit());
+        var live = mcc$live();
+        if (live == null) inventoryContents.set(index, stack);
+        else live.setItem(index, org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.toModernLive(stack));
+        if (!stack.isEmpty() && stack.getCount() > getInventoryStackLimit()) {
+            stack.setCount(getInventoryStackLimit());
+            if (live != null) live.getItem(index).setCount(getInventoryStackLimit()); // it may hold a copy
+        }
         markDirty();
     }
 
     @Override
     public int getSizeInventory() {
-        return slotsCount;
+        var live = mcc$live();
+        return live != null ? live.getContainerSize() : slotsCount;
     }
 
     @Override
     public boolean isEmpty() {
+        var live = mcc$live();
+        if (live != null) return live.isEmpty();
         for (ItemStack s : inventoryContents) if (!s.isEmpty()) return false;
         return true;
     }
 
     @Override
     public String getName() {
-        return inventoryTitle;
+        String live = hasCustomName ? null : mcc$liveName();
+        return live != null ? live : inventoryTitle;
     }
 
     @Override
     public boolean hasCustomName() {
-        return hasCustomName;
+        return hasCustomName || mcc$liveName() != null;
     }
 
     public void setCustomName(String name) {
@@ -114,7 +141,7 @@ public class InventoryBasic implements IInventory {
     }
 
     public legacyconnector.v1_12_2.net.minecraft.util.text.ITextComponent getDisplayName() {
-        return hasCustomName ? new legacyconnector.v1_12_2.net.minecraft.util.text.TextComponentString(getName())
+        return hasCustomName() ? new legacyconnector.v1_12_2.net.minecraft.util.text.TextComponentString(getName())
                 : new legacyconnector.v1_12_2.net.minecraft.util.text.TextComponentTranslation(getName());
     }
 
@@ -125,6 +152,8 @@ public class InventoryBasic implements IInventory {
 
     @Override
     public void markDirty() {
+        var live = mcc$live();
+        if (live != null) live.setChanged();
         if (changeListeners != null) for (IInventoryChangedListener l : changeListeners) l.onInventoryChanged(this);
     }
 
@@ -162,6 +191,8 @@ public class InventoryBasic implements IInventory {
 
     @Override
     public void clear() {
-        inventoryContents.clear();
+        var live = mcc$live();
+        if (live != null) live.clearContent();
+        else inventoryContents.clear();
     }
 }

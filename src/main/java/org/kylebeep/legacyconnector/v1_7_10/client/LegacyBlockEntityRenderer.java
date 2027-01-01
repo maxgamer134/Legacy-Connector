@@ -77,6 +77,7 @@ public class LegacyBlockEntityRenderer implements BlockEntityRenderer<LegacyBloc
             later = renderPasses(te, renderer, x, y, z, partialTick, LatePasses.defers(buffers));
             if (FAILURES.containsKey(renderer.getClass())) FAILURES.remove(renderer.getClass());
         } catch (RuntimeException | LinkageError e) {
+            RenderContext.failed();
             int n = FAILURES.merge(renderer.getClass(), 1, Integer::sum);
             RETRY_AT.put(be, System.nanoTime() + RETRY_NANOS);
             int total = TOTAL.merge(renderer.getClass(), 1, Integer::sum);

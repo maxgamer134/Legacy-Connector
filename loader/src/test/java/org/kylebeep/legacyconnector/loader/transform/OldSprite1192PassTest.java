@@ -105,4 +105,14 @@ class OldSprite1192PassTest implements Opcodes {
         assertEquals("()" + game, nodes.get(2).methods.get(0).desc);
         assertEquals(0, OldSprite1192Pass.ownInterpolation(new java.util.ArrayList<>(java.util.List.of(user, mixin))), "a jar without such a class");
     }
+
+    /** 1.17 gave the blend's upload the animation; 1.16's takes nothing. Each jar's subclass of it (Fusion's textures) gets the base with its own version's members. */
+    @Test
+    void aSubclassOfTheBlendGetsTheBaseOfItsOwnVersion() {
+        String blend = "net/minecraft/client/renderer/texture/TextureAtlasSprite$InterpolationData";
+        for (String source : new String[] {"1.15.2", "1.16.5"})
+            assertEquals("org/kylebeep/legacyconnector/v1_16_5/client/InterpolationData1165", Mc1201Tables.forSource(source).classes.get(blend), source);
+        for (String source : new String[] {"1.17.1", "1.18.2"})
+            assertEquals("org/kylebeep/legacyconnector/v1_19_2/migrate/LegacyInterpolationData1192", Mc1201Tables.forSource(source).classes.get(blend), source);
+    }
 }

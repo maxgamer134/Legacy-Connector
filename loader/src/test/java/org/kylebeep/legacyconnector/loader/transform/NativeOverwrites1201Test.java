@@ -115,6 +115,38 @@ class NativeOverwrites1201Test implements Opcodes {
         assertEquals(List.of(), NativeOverwrites1201.drop(c, List.of(GAME)));
     }
 
+    /** Embeddium's config lists no mixin: its plugin finds the classes of the package itself. */
+    @Test
+    void aPluginMayFindTheMixinsItself() throws IOException {
+        byte[] open = "{\"package\": \"lib.mixin\", \"plugin\": \"lib.mixin.Plugin\", \"client\": []}".getBytes();
+        ByteArrayOutputStream inner = new ByteArrayOutputStream();
+        try (ZipOutputStream z = new ZipOutputStream(inner)) {
+            put(z, "lib/mixin/core/InnerMixin.class", overwriting("lib/mixin/core/InnerMixin", "allChanged", "()V"));
+            put(z, "lib.mixins.json", open);
+        }
+        Path jar = dir.resolve("plugin.jar");
+        try (ZipOutputStream z = new ZipOutputStream(Files.newOutputStream(jar))) {
+            put(z, "lib.mixins.json", open);
+            put(z, "lib/mixin/core/RendererMixin.class", overwriting("lib/mixin/core/RendererMixin", "setupRender", SETUP));
+            put(z, "lib/other/OtherMixin.class", overwriting("lib/other/OtherMixin", "graphicsChanged", "()V"));
+            put(z, "META-INF/jarjar/inner.jar", inner.toByteArray());
+        }
+        NativeClasses1201.setJars(List.of(jar));
+        assertEquals("{allChanged()V=1000, setupRender" + SETUP + "=1000}", NativeClasses1201.answer("native-overwrites", GAME));
+    }
+
+    /** A list that is empty and no plugin to fill it: nothing of the package is applied. */
+    @Test
+    void anEmptyListAloneAppliesNothing() throws IOException {
+        Path jar = dir.resolve("empty.jar");
+        try (ZipOutputStream z = new ZipOutputStream(Files.newOutputStream(jar))) {
+            put(z, "lib.mixins.json", "{\"package\": \"lib.mixin\", \"client\": []}".getBytes());
+            put(z, "lib/mixin/core/RendererMixin.class", overwriting("lib/mixin/core/RendererMixin", "setupRender", SETUP));
+        }
+        NativeClasses1201.setJars(List.of(jar));
+        assertEquals("{}", NativeClasses1201.answer("native-overwrites", GAME));
+    }
+
     @Test
     void theAnswerIsAQuestionOfTheTranslation() {
         assertEquals("{setupRender" + SETUP + "=1000}", NativeClasses1201.answer("native-overwrites", GAME));

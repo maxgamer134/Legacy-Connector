@@ -322,6 +322,226 @@ public class NetHandlerPlayClient implements legacyconnector.v1_12_2.net.minecra
         mcc$handle(packet);
     }
 
+    @Override
+    public void handleAnimation(legacyconnector.v1_12_2.net.minecraft.network.play.server.SPacketAnimation packet) {
+        mcc$handle(packet);
+    }
+
+    @Override
+    public void handleBlockAction(legacyconnector.v1_12_2.net.minecraft.network.play.server.SPacketBlockAction packet) {
+        mcc$handle(packet);
+    }
+
+    @Override
+    public void handleBlockBreakAnim(legacyconnector.v1_12_2.net.minecraft.network.play.server.SPacketBlockBreakAnim packet) {
+        mcc$handle(packet);
+    }
+
+    @Override
+    public void handleBlockChange(legacyconnector.v1_12_2.net.minecraft.network.play.server.SPacketBlockChange packet) {
+        mcc$handle(packet);
+    }
+
+    @Override
+    public void handleCamera(legacyconnector.v1_12_2.net.minecraft.network.play.server.SPacketCamera packet) {
+        mcc$handle(packet);
+    }
+
+    @Override
+    public void handleCollectItem(legacyconnector.v1_12_2.net.minecraft.network.play.server.SPacketCollectItem packet) {
+        mcc$handle(packet);
+    }
+
+    @Override
+    public void handleServerDifficulty(legacyconnector.v1_12_2.net.minecraft.network.play.server.SPacketServerDifficulty packet) {
+        mcc$handle(packet);
+    }
+
+    @Override
+    public void handleCustomPayload(legacyconnector.v1_12_2.net.minecraft.network.play.server.SPacketCustomPayload packet) {
+        mcc$handle(packet);
+    }
+
+    @Override
+    public void handleEffect(legacyconnector.v1_12_2.net.minecraft.network.play.server.SPacketEffect packet) {
+        mcc$handle(packet);
+    }
+
+    @Override
+    public void handleEntityAttach(legacyconnector.v1_12_2.net.minecraft.network.play.server.SPacketEntityAttach packet) {
+        mcc$handle(packet);
+    }
+
+    @Override
+    public void handleEntityEffect(legacyconnector.v1_12_2.net.minecraft.network.play.server.SPacketEntityEffect packet) {
+        mcc$handle(packet);
+    }
+
+    @Override
+    public void handleEntityEquipment(legacyconnector.v1_12_2.net.minecraft.network.play.server.SPacketEntityEquipment packet) {
+        mcc$handle(packet);
+    }
+
+    @Override
+    public void handleEntityProperties(legacyconnector.v1_12_2.net.minecraft.network.play.server.SPacketEntityProperties packet) {
+        mcc$handle(packet);
+    }
+
+    @Override
+    public void handleEntityStatus(legacyconnector.v1_12_2.net.minecraft.network.play.server.SPacketEntityStatus packet) {
+        mcc$handle(packet);
+    }
+
+    @Override
+    public void handleEntityVelocity(legacyconnector.v1_12_2.net.minecraft.network.play.server.SPacketEntityVelocity packet) {
+        mcc$handle(packet);
+    }
+
+    @Override
+    public void handleExplosion(legacyconnector.v1_12_2.net.minecraft.network.play.server.SPacketExplosion packet) {
+        mcc$handle(packet);
+    }
+
+    @Override
+    public void handleHeldItemChange(legacyconnector.v1_12_2.net.minecraft.network.play.server.SPacketHeldItemChange packet) {
+        mcc$handle(packet);
+    }
+
+    @Override
+    public void handleJoinGame(legacyconnector.v1_12_2.net.minecraft.network.play.server.SPacketJoinGame packet) {
+        mcc$handle(packet);
+    }
+
+    @Override
+    public void handleKeepAlive(legacyconnector.v1_12_2.net.minecraft.network.play.server.SPacketKeepAlive packet) {
+        mcc$handle(packet);
+    }
+
+    @Override
+    public void handleMaps(legacyconnector.v1_12_2.net.minecraft.network.play.server.SPacketMaps packet) {
+        mcc$handle(packet);
+    }
+
+    @Override
+    public void handleMultiBlockChange(legacyconnector.v1_12_2.net.minecraft.network.play.server.SPacketMultiBlockChange packet) {
+        mcc$handle(packet);
+    }
+
+    @Override
+    public void handleParticles(legacyconnector.v1_12_2.net.minecraft.network.play.server.SPacketParticles packet) {
+        mcc$handle(packet);
+    }
+
+    @Override
+    public void handlePlayerAbilities(legacyconnector.v1_12_2.net.minecraft.network.play.server.SPacketPlayerAbilities packet) {
+        mcc$handle(packet);
+    }
+
+    @Override
+    public void handlePlayerPosLook(legacyconnector.v1_12_2.net.minecraft.network.play.server.SPacketPlayerPosLook packet) {
+        mcc$handle(packet);
+    }
+
+    @Override
+    public void handleRecipeBook(legacyconnector.v1_12_2.net.minecraft.network.play.server.SPacketRecipeBook packet) {
+        mcc$handle(packet);
+    }
+
+    @Override
+    public void handleRemoveEntityEffect(legacyconnector.v1_12_2.net.minecraft.network.play.server.SPacketRemoveEntityEffect packet) {
+        mcc$handle(packet);
+    }
+
+    @Override
+    public void handleResourcePack(legacyconnector.v1_12_2.net.minecraft.network.play.server.SPacketResourcePackSend packet) {
+        mcc$handle(packet);
+    }
+
+    @Override
+    public void handleSelectAdvancementsTab(legacyconnector.v1_12_2.net.minecraft.network.play.server.SPacketSelectAdvancementsTab packet) {
+        mcc$handle(packet);
+    }
+
+    @Override
+    public void handleSetExperience(legacyconnector.v1_12_2.net.minecraft.network.play.server.SPacketSetExperience packet) {
+        mcc$handle(packet);
+    }
+
+    @Override
+    public void handleSetPassengers(legacyconnector.v1_12_2.net.minecraft.network.play.server.SPacketSetPassengers packet) {
+        mcc$handle(packet);
+    }
+
+    @Override
+    public void handleSetSlot(legacyconnector.v1_12_2.net.minecraft.network.play.server.SPacketSetSlot packet) {
+        mcc$handle(packet);
+    }
+
+    @Override
+    public void handleSoundEffect(legacyconnector.v1_12_2.net.minecraft.network.play.server.SPacketSoundEffect packet) {
+        mcc$handle(packet);
+    }
+
+    @Override
+    public void handleSpawnGlobalEntity(legacyconnector.v1_12_2.net.minecraft.network.play.server.SPacketSpawnGlobalEntity packet) {
+        mcc$handle(packet);
+    }
+
+    @Override
+    public void handleSpawnMob(legacyconnector.v1_12_2.net.minecraft.network.play.server.SPacketSpawnMob packet) {
+        mcc$handle(packet);
+    }
+
+    @Override
+    public void handleSpawnObject(legacyconnector.v1_12_2.net.minecraft.network.play.server.SPacketSpawnObject packet) {
+        mcc$handle(packet);
+    }
+
+    @Override
+    public void handleSpawnPosition(legacyconnector.v1_12_2.net.minecraft.network.play.server.SPacketSpawnPosition packet) {
+        mcc$handle(packet);
+    }
+
+    @Override
+    public void handleStatistics(legacyconnector.v1_12_2.net.minecraft.network.play.server.SPacketStatistics packet) {
+        mcc$handle(packet);
+    }
+
+    @Override
+    public void handleTabComplete(legacyconnector.v1_12_2.net.minecraft.network.play.server.SPacketTabComplete packet) {
+        mcc$handle(packet);
+    }
+
+    @Override
+    public void handleTimeUpdate(legacyconnector.v1_12_2.net.minecraft.network.play.server.SPacketTimeUpdate packet) {
+        mcc$handle(packet);
+    }
+
+    @Override
+    public void handleTitle(legacyconnector.v1_12_2.net.minecraft.network.play.server.SPacketTitle packet) {
+        mcc$handle(packet);
+    }
+
+    @Override
+    public void processChunkUnload(legacyconnector.v1_12_2.net.minecraft.network.play.server.SPacketUnloadChunk packet) {
+        mcc$handle(packet);
+    }
+
+    @Override
+    public void handleUpdateHealth(legacyconnector.v1_12_2.net.minecraft.network.play.server.SPacketUpdateHealth packet) {
+        mcc$handle(packet);
+    }
+
+    @Override
+    public void handleUseBed(legacyconnector.v1_12_2.net.minecraft.network.play.server.SPacketUseBed packet) {
+        mcc$handle(packet);
+    }
+
+    @Override
+    public void handleWorldBorder(legacyconnector.v1_12_2.net.minecraft.network.play.server.SPacketWorldBorder packet) {
+        mcc$handle(packet);
+    }
+
     /** 1.12.2 applied the values to the entity's data manager by their numbers. */
     @Override
     public void handleEntityMetadata(legacyconnector.v1_12_2.net.minecraft.network.play.server.SPacketEntityMetadata packet) {

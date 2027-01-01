@@ -124,6 +124,18 @@ public class GenRegionForTests extends WorldGenRegion {
         return this;
     }
 
+    /** Its dimension has no sky, so nothing is lit but by lamps. */
+    public GenRegionForTests unlit() {
+        var d = dimensionType();
+        try {
+            Allocated.set(this, WorldGenRegion.class, "dimensionType", new net.minecraft.world.level.dimension.DimensionType(d.fixedTime(), false, d.hasCeiling(), d.ultraWarm(), d.natural(),
+                    d.coordinateScale(), d.bedWorks(), d.respawnAnchorWorks(), d.minY(), d.height(), d.logicalHeight(), d.infiniburn(), d.effectsLocation(), d.ambientLight(), d.monsterSettings()));
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
+        return this;
+    }
+
     /** Puts {@code chunk} in its place in the region. */
     public GenRegionForTests with(ChunkAccess chunk) {
         chunks.put(chunk.getPos(), chunk);
@@ -133,6 +145,9 @@ public class GenRegionForTests extends WorldGenRegion {
     @Override public net.minecraft.world.level.lighting.LevelLightEngine getLightEngine() { return level.getLightEngine(); }
 
     private boolean over;
+
+    /** Whether a read past the chunks around its middle is refused, as in the game. */
+    public boolean ends;
 
     /** From here on its middle chunk holds block entities, and as in the game a block without one takes away what stood in its place. */
     public GenRegionForTests withTiles() {
@@ -164,7 +179,13 @@ public class GenRegionForTests extends WorldGenRegion {
         return empty(64);
     }
 
-    @Override public boolean addFreshEntity(net.minecraft.world.entity.Entity entity) { return entities.add(entity); }
+    /** Whether its chunks save an entity the moment it is spawned, as in the game. */
+    public boolean saves;
+
+    @Override public boolean addFreshEntity(net.minecraft.world.entity.Entity entity) {
+        if (saves) getChunk(entity.blockPosition()).addEntity(entity);
+        return entities.add(entity);
+    }
     @Override public net.minecraft.core.Holder<net.minecraft.world.level.biome.Biome> getBiome(BlockPos pos) { return biome; }
     @Override public ChunkPos getCenter() { return new ChunkPos(0, 0); }
     @Override public boolean hasChunk(int x, int z) { return true; }
@@ -186,6 +207,7 @@ public class GenRegionForTests extends WorldGenRegion {
     }
     @Override public BlockState getBlockState(BlockPos pos) {
         if (over) throw new AssertionError("a whole crash report for " + pos);
+        if (ends && (Math.abs(pos.getX() >> 4) > 1 || Math.abs(pos.getZ() >> 4) > 1)) throw new IllegalStateException("Requested chunk unavailable during world generation: " + pos);
         return blocks.getOrDefault(pos, Blocks.AIR.defaultBlockState());
     }
     @Override public FluidState getFluidState(BlockPos pos) { return getBlockState(pos).getFluidState(); }
@@ -213,4 +235,5 @@ public class GenRegionForTests extends WorldGenRegion {
     @Override public void scheduleTick(BlockPos pos, Block block, int delay) {
         ticks.add(pos.getX() + " " + pos.getY() + " " + pos.getZ() + " " + (block == getBlockState(pos).getBlock() ? "itself" : block) + " " + delay);
     }
+    @Override public void scheduleTick(BlockPos pos, Block block, int delay, net.minecraft.world.ticks.TickPriority priority) { scheduleTick(pos, block, delay); }
 }

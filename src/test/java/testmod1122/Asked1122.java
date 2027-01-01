@@ -144,6 +144,84 @@ public final class Asked1122 {
         }
     }
 
+    public static class Rungs extends legacyconnector.v1_12_2.net.minecraft.block.BlockLadder {}
+
+    public static class Flame extends legacyconnector.v1_12_2.net.minecraft.block.BlockTorch {}
+
+    /** Has a low box of its own whatever its material. */
+    public static class Low extends Of {
+        public Low(Material material) {
+            super(material);
+        }
+
+        @Override
+        public legacyconnector.v1_12_2.net.minecraft.util.math.AxisAlignedBB getCollisionBoundingBox(IBlockState state, IBlockAccess world, BlockPos pos) {
+            return new legacyconnector.v1_12_2.net.minecraft.util.math.AxisAlignedBB(0, 0, 0, 1, 0.5, 1);
+        }
+
+        @Override
+        public boolean isOpaqueCube(IBlockState state) {
+            return false;
+        }
+    }
+
+    /** Says its material itself, as a mod that wants its own answer does. */
+    public static class SaysItself extends Of {
+        public SaysItself() {
+            super(Material.IRON);
+        }
+
+        @Override
+        public Material getMaterial(legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState state) {
+            return Material.CIRCUITS;
+        }
+    }
+
+    /** A ladder that hands on the material of a vanilla one. */
+    public static class OwnRungs extends Rungs {
+        @Override
+        public Material getMaterial(legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState state) {
+            return Material.CIRCUITS;
+        }
+    }
+
+    /** A pillar by class only. */
+    public static class Cable extends legacyconnector.v1_12_2.net.minecraft.block.BlockRotatedPillar {
+        public Cable(Material material) {
+            super(material);
+        }
+    }
+
+    /** Gives itself and what it holds as many mods do: itself with the drops, the contents when it breaks. */
+    public static class Holder extends Of {
+        public final List<String> gave = new ArrayList<>();
+
+        public Holder() {
+            super(Material.CIRCUITS);
+        }
+
+        public static class Tile extends TileEntity {
+            public int items;
+        }
+
+        @Override
+        public void getDrops(legacyconnector.v1_12_2.net.minecraft.util.NonNullList<ItemStack> drops, IBlockAccess world, BlockPos pos, IBlockState state, int fortune) {
+            gave.add("itself, holding " + ((Tile) world.getTileEntity(pos)).items);
+        }
+
+        @Override
+        public void breakBlock(World world, BlockPos pos, IBlockState state) {
+            gave.add("its " + ((Tile) world.getTileEntity(pos)).items);
+        }
+    }
+
+    /** A block of nothing but its material: the whole cube stops an entity, as in Block.getCollisionBoundingBox. */
+    public static class Of extends Block {
+        public Of(Material material) {
+            super(material);
+        }
+    }
+
     public static class Hider extends Block {
         public boolean hides;
         public final List<String> asked = new ArrayList<>();

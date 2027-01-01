@@ -212,6 +212,8 @@ M	net/minecraft/server/level/ServerEntity	sendPairingData	(Ljava/util/function/C
 #   access: the put-back's access as the layer's mixin declares it (public, protected, package, private; layer = the layer's own lc$ method), then
 #   source=<access> when the source version's method had another (a static put-back stays private: Mixin adds no other static, so its source
 #   callers reach it through an mc-calls row). A mod's private copy or overwrite of the method takes this access (Mixin1201.widenPrivateOverwrites);
+#   override: Forge declared the method in an interface or a class above (getCapability, onSheared), so a mixin's plain method of that name is an answer
+#   the game asks for; without it, one the mod itself calls is its own copy and gets a name of its own (MixinAddedMembers1201).
 #   EmulatedAccess1201Test checks it against the compiled mixins and that no put-back is narrower than its source without a call row.
 E	net/minecraft/world/item/enchantment/EnchantmentHelper	getFireAspect	(Lnet/minecraft/world/entity/LivingEntity;)I	static	private source=public
 # 1.20.1 EnchantmentHelper.hasAquaAffinity(entity): asked by Player.getDigSpeed underwater (PlayerAquaAffinityLegacy1201Mixin)
@@ -242,8 +244,8 @@ E	net/minecraft/server/level/ServerChunkCache	isTickingChunk	(Lnet/minecraft/cor
 E	net/minecraft/world/item/WritableBookItem	useOn	(Lnet/minecraft/world/item/context/UseOnContext;)Lnet/minecraft/world/InteractionResult;	public
 E	net/minecraft/world/item/WrittenBookItem	useOn	(Lnet/minecraft/world/item/context/UseOnContext;)Lnet/minecraft/world/InteractionResult;	public
 # Forge 1.20.1's Sheep.onSheared(player, stack, level, pos, fortune) with its body; 1.21.1's four-argument one asks it only when a translated mixin hooks it, else runs 1.21.1's shear (SheepShearedLegacy1201Mixin, LegacyHookTargets)
-E	net/minecraft/world/entity/animal/Sheep	onSheared	(Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;I)Ljava/util/List;	public
-E	net/minecraft/world/entity/animal/Sheep	onSheared	(Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;)Ljava/util/List;	public
+E	net/minecraft/world/entity/animal/Sheep	onSheared	(Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;I)Ljava/util/List;	public override
+E	net/minecraft/world/entity/animal/Sheep	onSheared	(Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;)Ljava/util/List;	public override
 # the shears' own call of it (ShearsItem.interactLivingEntity) lost Forge's fortune argument: a hook beside the call follows it
 A	net/neoforged/neoforge/common/IShearable	onSheared	(Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;I)Ljava/util/List;	onSheared	(Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;)Ljava/util/List;
 # AbstractMinecart.destroy(source) (MinecartDestroyLegacy1201Mixin), SmallFireball.isPickable (SmallFireballPickableLegacy1201Mixin)
@@ -307,12 +309,12 @@ E	net/minecraft/world/item/armortrim/ArmorTrim	appendUpgradeHoverText	(Lnet/mine
 E	net/minecraft/world/item/armortrim/ArmorTrim	getColorPaletteSuffix	(Lorg/kylebeep/legacyconnector/v1_20_1/migrate/LegacyArmorMaterial;)Ljava/lang/String;	private
 # Forge 1.20.1 AbstractFurnaceBlockEntity.getCapability(cap, side) / invalidateCaps() / reviveCaps() (a mod gives furnaces another capability):
 # put back by FurnaceCapabilitiesLegacy1201Mixin; NeoForge asks the furnace types through Forge1201Runtime
-E	net/minecraft/world/level/block/entity/AbstractFurnaceBlockEntity	getCapability	(Llegacyconnector/v1_20_1/net/minecraftforge/common/capabilities/Capability;Lnet/minecraft/core/Direction;)Llegacyconnector/v1_20_1/net/minecraftforge/common/util/LazyOptional;	public
-E	net/minecraft/world/level/block/entity/AbstractFurnaceBlockEntity	invalidateCaps	()V	public
-E	net/minecraft/world/level/block/entity/AbstractFurnaceBlockEntity	reviveCaps	()V	public
+E	net/minecraft/world/level/block/entity/AbstractFurnaceBlockEntity	getCapability	(Llegacyconnector/v1_20_1/net/minecraftforge/common/capabilities/Capability;Lnet/minecraft/core/Direction;)Llegacyconnector/v1_20_1/net/minecraftforge/common/util/LazyOptional;	public override
+E	net/minecraft/world/level/block/entity/AbstractFurnaceBlockEntity	invalidateCaps	()V	public override
+E	net/minecraft/world/level/block/entity/AbstractFurnaceBlockEntity	reviveCaps	()V	public override
 # Forge 1.19.2/1.20.1 BaseContainerBlockEntity.getCapability(cap, side) (its default item handler, an unsided InvWrapper): mods inject into it to give
 # a container of their own its faces instead (answering super.getCapability, BlockEntity's); put back by BaseContainerCapabilitiesLegacy1201Mixin
-E	net/minecraft/world/level/block/entity/BaseContainerBlockEntity	getCapability	(Llegacyconnector/v1_20_1/net/minecraftforge/common/capabilities/Capability;Lnet/minecraft/core/Direction;)Llegacyconnector/v1_20_1/net/minecraftforge/common/util/LazyOptional;	public
+E	net/minecraft/world/level/block/entity/BaseContainerBlockEntity	getCapability	(Llegacyconnector/v1_20_1/net/minecraftforge/common/capabilities/Capability;Lnet/minecraft/core/Direction;)Llegacyconnector/v1_20_1/net/minecraftforge/common/util/LazyOptional;	public override
 # 1.20.1 ServerPlayer.getExitPortal(level, exitPos, isNether, border): the nether portal a player arrives at (1.21.1: NetherPortalBlock.getExitPortal
 # searches); asked for players before that search (ServerPlayerExitPortalLegacy1201Mixin, NetherPortalBlockExitPortalLegacy1201Mixin)
 E	net/minecraft/server/level/ServerPlayer	getExitPortal	(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/core/BlockPos;ZLnet/minecraft/world/level/border/WorldBorder;)Ljava/util/Optional;	protected
@@ -380,6 +382,9 @@ E	net/minecraft/client/renderer/entity/layers/HumanoidArmorLayer	renderModel	(Lc
 E	net/minecraft/client/renderer/entity/layers/HumanoidArmorLayer	lc$legacyArmorPiece	(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/entity/EquipmentSlot;ILnet/minecraft/client/model/HumanoidModel;)V	layer
 E	net/minecraft/client/renderer/entity/layers/HumanoidArmorLayer	lc$legacyRenderModel	(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;IZLnet/minecraft/client/model/Model;FFFLnet/minecraft/resources/ResourceLocation;)V	layer
 S	net/minecraft/client/renderer/entity/layers/HumanoidArmorLayer	renderArmorPiece	(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/entity/EquipmentSlot;ILnet/minecraft/client/model/HumanoidModel;)V	lc$legacyArmorPiece	(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/entity/EquipmentSlot;ILnet/minecraft/client/model/HumanoidModel;)V	Lnet/minecraft/client/renderer/entity/layers/HumanoidArmorLayer;renderModel(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;IZ	Lnet/minecraft/client/renderer/entity/layers/HumanoidArmorLayer;lc$legacyRenderModel(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;IZLnet/minecraft/client/model/Model;FFFLnet/minecraft/resources/ResourceLocation;)V
+# Forge's HumanoidArmorLayer.getArmorResource (1.13 to 1.20.1) named the texture of each piece: put back by HumanoidArmorResourceLegacy1201Mixin, asked where the
+# piece is drawn (ArmorTexture1201)
+E	net/minecraft/client/renderer/entity/layers/HumanoidArmorLayer	getArmorResource	(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/entity/EquipmentSlot;Ljava/lang/String;)Lnet/minecraft/resources/ResourceLocation;	public
 # NeoForge 1.21.1 draws an armour piece in a renderArmorPiece with the six animation values added and keeps 1.20.1's beside it, deprecated and called by
 # nobody (flag uncalled): hooks that draw a mod's own armour model follow the drawn one. Forge 1.20.1's renderModel call of a layer (item, foil flag, tint
 # floats, texture) is the one with the tint as an int there; only points follow, a handler that takes the call's arguments does not
@@ -918,7 +923,7 @@ M	net/minecraft/client/gui/screens/inventory/InventoryScreen	renderEntityInInven
 M	net/minecraft/client/gui/screens/inventory/InventoryScreen	renderEntityInInventoryFollowsAngle	(Lnet/minecraft/client/gui/GuiGraphics;IIIFFLnet/minecraft/world/entity/LivingEntity;)V	(Lnet/minecraft/client/gui/GuiGraphics;IIIIIFFFLnet/minecraft/world/entity/LivingEntity;)V	0,InventoryEntityTarget1201.centre@1+3,InventoryEntityTarget1201.feet@2+4+5+6+9,5,7,8,9
 # Forge 1.16's Item.getItemStackTileEntityRenderer() (the item renderer Forge 36 drew a built-in model item with; Forge 37 moved it to the client
 # extensions), put back by LegacyItemStackRendererMixin and asked by the item renderer (ItemRendererLegacyGetterMixin) and 1.16 callers (Client1165)
-E	net/minecraft/world/item/Item	getItemStackTileEntityRenderer	()Lnet/minecraft/client/renderer/BlockEntityWithoutLevelRenderer;	public
+E	net/minecraft/world/item/Item	getItemStackTileEntityRenderer	()Lnet/minecraft/client/renderer/BlockEntityWithoutLevelRenderer;	public override
 # RepairItemRecipe.matches compared the two stacks itself (both locals, itemstack.is(itemstack1.getItem())); 1.21.1 does it in the static canCombine.
 # The layer's lc$legacyMatches has the old locals at that comparison and is asked when 1.21.1 matches (RepairItemRecipeLegacy1201Mixin)
 E	net/minecraft/world/item/crafting/RepairItemRecipe	lc$legacyMatches	(Lnet/minecraft/world/inventory/CraftingContainer;Lnet/minecraft/world/level/Level;)Z	layer
@@ -1251,6 +1256,9 @@ M	net/caffeinemc/mods/sodium/client/render/SodiumWorldRenderer	renderBlockEntiti
 M	net/caffeinemc/mods/sodium/client/render/SodiumWorldRenderer	renderBlockEntities	(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/RenderBuffers;Lit/unimi/dsi/fastutil/longs/Long2ObjectMap;Lnet/minecraft/client/Camera;F)V	(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/RenderBuffers;Lit/unimi/dsi/fastutil/longs/Long2ObjectMap;Lnet/minecraft/client/Camera;FLcom/llamalad7/mixinextras/sugar/ref/LocalBooleanRef;)V	0,1,2,3,4
 # drawChunkLayer took the camera's pose, 0.8 takes the matrices ChunkRenderMatrices.from made of it
 M	net/caffeinemc/mods/sodium/client/render/SodiumWorldRenderer	drawChunkLayer	(Lnet/minecraft/client/renderer/RenderType;Lcom/mojang/blaze3d/vertex/PoseStack;DDD)V	(Lnet/minecraft/client/renderer/RenderType;Lnet/caffeinemc/mods/sodium/client/render/chunk/ChunkRenderMatrices;DDD)V	0,org/kylebeep/legacyconnector/compat/SodiumSectionLists.pose@1:object,2,3,4
+# Embeddium (beside it the old names lead to its classes, EmbeddiumNames1201) kept 0.5's methods; these two take the camera's matrix instead of its pose
+M	org/embeddedt/embeddium/impl/render/EmbeddiumWorldRenderer	drawChunkLayer	(Lnet/minecraft/client/renderer/RenderType;Lcom/mojang/blaze3d/vertex/PoseStack;DDD)V	(Lnet/minecraft/client/renderer/RenderType;Lorg/joml/Matrix4f;DDD)V	0,MixinTargetClientCompat.cameraPose@1,2,3,4
+M	org/embeddedt/embeddium/impl/render/EmbeddiumWorldRenderer	renderBlockEntities	(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/RenderBuffers;Lit/unimi/dsi/fastutil/longs/Long2ObjectMap;Lnet/minecraft/client/Camera;F)V	(Lorg/joml/Matrix4f;Lnet/minecraft/client/renderer/RenderBuffers;Lit/unimi/dsi/fastutil/longs/Long2ObjectMap;Lnet/minecraft/client/Camera;F)V	MixinTargetClientCompat.cameraPose@0,1,2,3,4
 # createTerrainRenderList answers whether a section must be looked at again: a cancelled one met none
 M	net/caffeinemc/mods/sodium/client/render/chunk/RenderSectionManager	createTerrainRenderList	(Lnet/minecraft/client/Camera;Lnet/caffeinemc/mods/sodium/client/render/viewport/Viewport;IZ)V	(Lnet/minecraft/client/Camera;Lnet/caffeinemc/mods/sodium/client/render/viewport/Viewport;IZ)Z	0,1,2,3		voidCancel=MixinTargetCompat.unchanged
 # RenderSection.setRenderState(info) answers whether anything changed: a cancelled one changed nothing
@@ -1340,7 +1348,7 @@ M	net/minecraft/server/level/ServerLevel	playSeededSound	(Lnet/minecraft/world/e
 # DispenserBlock.dispenseFrom(level, pos) takes the state between the two in 1.21.1 (a land claim's say over which item a dispenser uses)
 M	net/minecraft/world/level/block/DispenserBlock	dispenseFrom	(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/core/BlockPos;)V	(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/BlockPos;)V	0,2		sameLocals=Lnet/minecraft/core/dispenser/DispenseItemBehavior;
 # Forge's Block.canSustainPlant with an IPlantable, put back: NeoForge's goes through it only when hooked (PlantSoil1201)
-E	net/minecraft/world/level/block/Block	canSustainPlant	(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/Direction;Llegacyconnector/v1_20_1/net/minecraftforge/common/IPlantable;)Z	public
+E	net/minecraft/world/level/block/Block	canSustainPlant	(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/Direction;Llegacyconnector/v1_20_1/net/minecraftforge/common/IPlantable;)Z	public override
 # 1.16 ChunkManager.checkerboardDistance(pos, x, z), the distance the other one answers, of two chunks
 E	net/minecraft/server/level/ChunkMap	checkerboardDistance	(Lnet/minecraft/world/level/ChunkPos;II)I	static	private
 # --- renamed or moved by 1.20.5 and 1.21, the body asked the same question
@@ -1557,7 +1565,7 @@ W	net/minecraft/client/gui/screens/inventory/InventoryScreen	renderEntityInInven
 E	net/minecraft/client/gui/screens/inventory/InventoryScreen	lc$legacyPreview	(Lnet/minecraft/client/gui/GuiGraphics;IIIFFLnet/minecraft/world/entity/LivingEntity;)V	public
 S	net/minecraft/client/gui/screens/inventory/InventoryScreen	renderBg	(Lnet/minecraft/client/gui/GuiGraphics;FII)V	lc$legacyPreview	(Lnet/minecraft/client/gui/GuiGraphics;IIIFFLnet/minecraft/world/entity/LivingEntity;)V	Lnet/minecraft/client/gui/screens/inventory/InventoryScreen;renderEntityInInventoryFollowsMouse(Lnet/minecraft/client/gui/GuiGraphics;IIIFF	Lorg/kylebeep/legacyconnector/v1_20_1/migrate/InventoryPreview1201;draw(Lnet/minecraft/client/gui/GuiGraphics;IIIFFLnet/minecraft/world/entity/LivingEntity;)V
 # Forge 36 to 40's Fluid.getAttributes(), put back by FluidAttributesLegacy1182Mixin; when hooked, the fluid's client extension asks it (HookedFluids1182)
-E	net/minecraft/world/level/material/Fluid	getAttributes	()Lorg/kylebeep/legacyconnector/v1_18_2/fluids/FluidAttributes1182;	public
+E	net/minecraft/world/level/material/Fluid	getAttributes	()Lorg/kylebeep/legacyconnector/v1_18_2/fluids/FluidAttributes1182;	public override
 # 1.21.1 builds the armour type in a method shared with the trim decal
 S	net/minecraft/client/renderer/RenderType	lambda$static$0	(Lnet/minecraft/resources/ResourceLocation;)Lnet/minecraft/client/renderer/RenderType;	createArmorCutoutNoCull	(Ljava/lang/String;Lnet/minecraft/resources/ResourceLocation;Z)Lnet/minecraft/client/renderer/RenderType$CompositeRenderType;	Lnet/minecraft/client/renderer/RenderType$CompositeState$CompositeStateBuilder;setTransparencyState(	Lnet/minecraft/client/renderer/RenderType$CompositeState$CompositeStateBuilder;setTransparencyState(Lnet/minecraft/client/renderer/RenderStateShard$TransparencyStateShard;)Lnet/minecraft/client/renderer/RenderType$CompositeState$CompositeStateBuilder;
 # up to 1.18.2 the options were fields; the value is unboxed at the same place now

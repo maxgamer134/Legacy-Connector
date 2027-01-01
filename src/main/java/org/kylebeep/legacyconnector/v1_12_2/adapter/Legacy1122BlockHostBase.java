@@ -169,6 +169,8 @@ public interface Legacy1122BlockHostBase {
 
     net.minecraft.world.level.pathfinder.PathType mcc$super$getBlockPathType(BlockState state, net.minecraft.world.level.BlockGetter level, BlockPos pos, @javax.annotation.Nullable net.minecraft.world.entity.Mob mob);
 
+    boolean mcc$super$isPathfindable(BlockState state, net.minecraft.world.level.pathfinder.PathComputationType type);
+
     net.minecraft.world.phys.shapes.VoxelShape mcc$super$getBlockSupportShape(BlockState state, net.minecraft.world.level.BlockGetter getter, BlockPos pos);
 
     boolean mcc$super$hasAnalogOutputSignal(BlockState state);
@@ -238,7 +240,16 @@ public interface Legacy1122BlockHostBase {
         return mcc$core().mcc$beaconBase(level, pos, beacon);
     }
 
+    default legacyconnector.v1_12_2.net.minecraft.util.math.RayTraceResult ownHit(Level level, BlockHitResult hit, net.minecraft.world.phys.Vec3 eye) {
+        return mcc$core().ownHit(level, hit, eye);
+    }
+
     default List<legacyconnector.v1_12_2.net.minecraft.item.ItemStack> legacyDrops(World world, legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos pos, IBlockState state, int fortune) {
         return mcc$core().legacyDrops(world, pos, state, fortune);
+    }
+
+    default boolean opacityByPlace(BlockState state) {
+        Legacy1122BlockCore c = mcc$core();
+        return c != null && c.opacityByPlace(state);
     }
 }

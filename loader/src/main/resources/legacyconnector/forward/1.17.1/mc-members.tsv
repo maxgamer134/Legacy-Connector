@@ -61,5 +61,7 @@ net/minecraft/server/players/PlayerList	setLevel	(Lnet/minecraft/server/level/Se
 # Forge 36 and 37 (renamed in Forge 40): the same methods
 net/minecraft/client/KeyMapping	getKeyModifierDefault	()Lnet/neoforged/neoforge/client/settings/KeyModifier;	getDefaultKeyModifier	hand
 net/minecraft/client/KeyMapping	hasKeyCodeModifierConflict	(Lnet/minecraft/client/KeyMapping;)Z	hasKeyModifierConflict	hand
+# the stand-in keeps one box field, by the name it had up to 1.16
+net/minecraft/world/level/levelgen/structure/StructureStart	cachedBoundingBox	:Lnet/minecraft/world/level/levelgen/structure/BoundingBox;	boundingBox	hand
 # the same test, below 0.15 at the position
 net/minecraft/world/level/biome/Biome	isColdEnoughToSnow	(Lnet/minecraft/core/BlockPos;)Z	coldEnoughToSnow	hand

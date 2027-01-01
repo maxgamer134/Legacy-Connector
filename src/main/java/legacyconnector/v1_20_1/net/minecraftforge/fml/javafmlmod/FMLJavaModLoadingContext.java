@@ -27,6 +27,9 @@ public class FMLJavaModLoadingContext extends FMLJavaModLoadingContextBase {
     /** Recording buses by owner (the module name of the caller, which is the mod id for translated mods); replayed and dropped once the containers exist. */
     private static final Map<String, Recorder> EARLY = new ConcurrentHashMap<>();
 
+    /** Forge's field: a language provider makes a context of its own without a constructor and writes its container here. Null in the shared one. */
+    private net.neoforged.fml.javafmlmod.FMLModContainer container;
+
     private FMLJavaModLoadingContext() {
     }
 
@@ -37,6 +40,7 @@ public class FMLJavaModLoadingContext extends FMLJavaModLoadingContextBase {
     /** NeoForge keeps the container on the thread's context, not on this shared one. */
     @Override
     public ModContainer getActiveContainer() {
+        if (container != null) return container;
         return activeContainer(ModLoadingContext.get());   // Forge's answer outside loading too (NeoForge throws without a minecraft container)
     }
 
@@ -45,6 +49,7 @@ public class FMLJavaModLoadingContext extends FMLJavaModLoadingContextBase {
     }
 
     public IEventBus getModEventBus() {
+        if (container != null) return container.getEventBus();
         if (ModList.get() == null) {
             Class<?> caller = StackWalker.getInstance(StackWalker.Option.RETAIN_CLASS_REFERENCE).getCallerClass();
             String owner = caller.getModule().getName();
@@ -160,6 +165,7 @@ public class FMLJavaModLoadingContext extends FMLJavaModLoadingContextBase {
     /** Forge 1.20.1's return type (NeoForge's {@code FMLModContainer}): every Java mod's container is one, translated mods included. */
     @Override
     public net.neoforged.fml.javafmlmod.FMLModContainer getContainer() {
+        if (container != null) return container;
         flushEarly();
         ModContainer c;
         try {

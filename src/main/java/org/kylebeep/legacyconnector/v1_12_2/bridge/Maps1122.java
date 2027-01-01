@@ -90,13 +90,18 @@ public final class Maps1122 {
     /** Modern maps standing in for mods' map data while the terrain is drawn (the scan keeps each player's progress in them). */
     private static final Map<MapData, MapItemSavedData> SCRATCH = Collections.synchronizedMap(new WeakHashMap<>());
 
+    static {
+        // weak keys do not free them: a modern map knows its players, they their world, and that the mods' map data
+        org.kylebeep.legacyconnector.core.WorldStateReset.onWorldLeft(SCRATCH::clear);
+    }
+
     /** Draws the terrain around the holder into a mod's map, a few columns a tick, with the modern map item's scan. */
     public static void scan(Level level, Entity viewer, MapData data) {
         if (level.isClientSide || !(viewer instanceof net.minecraft.world.entity.player.Player)
-                || legacyconnector.v1_12_2.net.minecraftforge.common.DimensionManager.mcc$idOf(level.dimension()) != data.dimension
+                || legacyconnector.v1_12_2.net.minecraftforge.common.DimensionManager.mcc$idOf(level.dimension()) != MapData.mcc$get$dimension(data)
                 || !(net.minecraft.world.item.Items.FILLED_MAP instanceof net.minecraft.world.item.MapItem item)) return;
         MapItemSavedData modern = SCRATCH.get(data);
-        if (modern == null || modern.centerX != data.xCenter || modern.centerZ != data.zCenter || modern.scale != data.scale || modern.dimension != level.dimension()) {
+        if (modern == null || modern.centerX != MapData.mcc$get$xCenter(data) || modern.centerZ != MapData.mcc$get$zCenter(data) || modern.scale != MapData.mcc$get$scale(data) || modern.dimension != level.dimension()) {
             modern = make(data, level);
             if (modern == null) return;
             SCRATCH.put(data, modern);
@@ -116,7 +121,7 @@ public final class Maps1122 {
             var c = MapItemSavedData.class.getDeclaredConstructor(int.class, int.class, byte.class, boolean.class, boolean.class, boolean.class,
                     net.minecraft.resources.ResourceKey.class);
             c.setAccessible(true);
-            return c.newInstance(data.xCenter, data.zCenter, (byte) Math.max(0, Math.min(4, data.scale)), false, false, false, level.dimension());
+            return c.newInstance(MapData.mcc$get$xCenter(data), MapData.mcc$get$zCenter(data), (byte) Math.max(0, Math.min(4, MapData.mcc$get$scale(data))), false, false, false, level.dimension());
         } catch (ReflectiveOperationException | RuntimeException e) {
             return null;
         }

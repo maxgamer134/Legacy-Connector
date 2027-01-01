@@ -75,6 +75,9 @@ public final class Forge1201Runtime {
         if (!modIds.isEmpty()) LOG.info("Forge 1.20.1 facades active for {} mod(s): {}", modIds.size(), modIds);
         if (!FABRIC.isEmpty()) LOG.info("1.20.1 helpers active for {} Fabric mod(s): {}", FABRIC.size(), FABRIC);
         modBus.addListener(Forge1201Runtime::onRegisterCapabilities);
+        // before NeoForge's own providers for the same containers: the first one with an answer counts
+        modBus.addListener(net.neoforged.bus.api.EventPriority.HIGHEST, org.kylebeep.legacyconnector.v1_20_1.migrate.BorrowedTypeTiles1201::register);
+        modBus.addListener(net.neoforged.bus.api.EventPriority.HIGHEST, org.kylebeep.legacyconnector.v1_20_1.migrate.ContainerHandlers1201::register);
         // what hosted Fabric mods registered through Architectury before the containers existed goes on their buses now, before the registry events
         if (!FABRIC.isEmpty()) org.kylebeep.legacyconnector.compat.architectury.EarlyArchitectury.bind(modBus);
         SelfTest1201.register();
@@ -90,7 +93,7 @@ public final class Forge1201Runtime {
         modBus.addListener(org.kylebeep.legacyconnector.v1_19_2.migrate.Bundle1192::onTabContents);
         // Forge 1.19.3/1.19.4 mods make their tabs in an event of their own
         modBus.addListener(org.kylebeep.legacyconnector.v1_19_2.migrate.TabRegisterEvent1194::onRegister);
-        // Forge 1.20.1 registry ids 1.21.1 renamed or dropped (attributes, a loot condition, the NBT ingredients): aliases and stand-in types
+        // Forge 1.20.1 registry ids 1.21.1 renamed or dropped (attributes, a loot condition): aliases; the stand-in types are there without a hosted mod too
         modBus.addListener(ForgeIds1201::onRegister);
         // Forge 1.20.1's missing-mappings step: the world's aliases from remaps come off when it closes (MissingMappings1201)
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(org.kylebeep.legacyconnector.v1_20_1.migrate.MissingMappings1201::onServerStopped);
@@ -161,6 +164,8 @@ public final class Forge1201Runtime {
         modBus.addListener((net.neoforged.neoforge.common.world.chunk.RegisterTicketControllersEvent e) ->
                 legacyconnector.v1_20_1.net.minecraftforge.common.world.ForgeChunkManager.registerControllers(e, modIds));
         org.kylebeep.legacyconnector.core.pack.GeneratedPack.addContributor(org.kylebeep.legacyconnector.v1_20_1.migrate.LegacyEnchantments::contribute);
+        // the items the game's own enchantments took by class, in the tags 1.21.1 reads; in the bottom pack, so that any other pack can take one out
+        org.kylebeep.legacyconnector.core.pack.GeneratedPack.addRecipeContributor(org.kylebeep.legacyconnector.v1_20_1.migrate.EnchantableItems1201::contribute);
         // music discs: a jukebox_song data pack entry per legacy RecordItem plus the item's default jukebox_playable component
         modBus.addListener(org.kylebeep.legacyconnector.v1_20_1.migrate.LegacyJukeboxSongs::onModifyDefaultComponents);
         // the main-hand modifiers 1.20.1 swords and tools set in their constructors: the item's default attribute_modifiers component
@@ -174,6 +179,8 @@ public final class Forge1201Runtime {
         org.kylebeep.legacyconnector.core.pack.GeneratedPack.addContributor(org.kylebeep.legacyconnector.v1_20_1.migrate.LegacyJukeboxSongs::contribute);
         org.kylebeep.legacyconnector.core.pack.GeneratedPack.addContributor(org.kylebeep.legacyconnector.v1_20_1.migrate.DataDrivenEntries1201::contribute);
         org.kylebeep.legacyconnector.core.pack.GeneratedPack.addContributor(org.kylebeep.legacyconnector.v1_18_2.migrate.Paintings1182::contribute);
+        // the job sites of professions of mods up to 1.18.2, which villagers without a job look for in a tag since 1.19
+        org.kylebeep.legacyconnector.core.pack.GeneratedPack.addRecipeContributor(org.kylebeep.legacyconnector.v1_18_2.migrate.JobSites1182::contribute);
         // the plants that keep farmland, which Forge's farmland asked and 1.21.1's looks up in a tag
         org.kylebeep.legacyconnector.core.pack.GeneratedPack.addContributor(org.kylebeep.legacyconnector.v1_20_1.migrate.FarmlandPlants1201::contribute);
         org.kylebeep.legacyconnector.v1_20_1.migrate.CuriosSlots1201.install();
@@ -203,6 +210,12 @@ public final class Forge1201Runtime {
         // the mods and channels of the other side, told before the login payloads as in Forge's handshake
         modBus.addListener(legacyconnector.v1_20_1.net.minecraftforge.network.ConnectionExchange::register);
         modBus.addListener(legacyconnector.v1_20_1.net.minecraftforge.network.ConnectionExchange::registerTask);
+        // the order of the tool tiers, which a data pack may give
+        modBus.addListener(legacyconnector.v1_20_1.net.minecraftforge.common.TierOrderSync::register);
+        NeoForge.EVENT_BUS.addListener(legacyconnector.v1_20_1.net.minecraftforge.common.TierOrderSync::onDatapackSync);
+        if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) {
+            NeoForge.EVENT_BUS.addListener(legacyconnector.v1_20_1.net.minecraftforge.common.TierOrderSync.Client::onLogin);
+        }
         // raw custom payloads on channels no 1.20.1 channel object owns; the login payloads of legacy channels (configuration phase)
         modBus.addListener(org.kylebeep.legacyconnector.v1_20_1.migrate.LegacyRawPayload::register);
         modBus.addListener(legacyconnector.v1_20_1.net.minecraftforge.network.LoginExchange::registerTask);
@@ -527,6 +540,7 @@ public final class Forge1201Runtime {
                 LOG.warn("Curios item capabilities are not bridged: the installed Curios is not the NeoForge 1.21.1 build ({}); install Curios for 1.21.1", e.toString());
             }
         }
+        org.kylebeep.legacyconnector.compat.LibraryCompat.registerCapabilities(event);
         LOG.info("Capabilities of {} legacy block entity type(s) and {} item(s) are visible to NeoForge", types, items);
     }
 

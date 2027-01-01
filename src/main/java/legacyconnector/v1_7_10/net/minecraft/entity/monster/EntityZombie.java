@@ -81,8 +81,6 @@ public class EntityZombie extends EntityMob {
     }
 
     public boolean isVillager() {
-        if (mcc$entity instanceof net.minecraft.world.entity.monster.Zombie z && !mcc$hosted())
-            return org.kylebeep.legacyconnector.core.EntityKinds.typeOf(z) == net.minecraft.world.entity.EntityType.ZOMBIE_VILLAGER;
         return dataWatcher.getWatchableObjectByte(13) == 1;
     }
 
@@ -100,11 +98,6 @@ public class EntityZombie extends EntityMob {
 
     /** A vanilla zombie becomes a modern zombie villager (or back); a mod's own keeps the value. */
     public void setVillager(boolean villager) {
-        if (mcc$entity instanceof net.minecraft.world.entity.monster.Zombie z && !mcc$hosted()) {
-            if (villager != isVillager()) org.kylebeep.legacyconnector.core.EntityKinds.become(z, villager ? net.minecraft.world.entity.EntityType.ZOMBIE_VILLAGER
-                    : net.minecraft.world.entity.EntityType.ZOMBIE, e -> org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge.bind(this, e));
-            return;
-        }
         dataWatcher.updateObject(13, (byte) (villager ? 1 : 0));
     }
 
@@ -223,6 +216,7 @@ public class EntityZombie extends EntityMob {
     /** 1.5.2 and older set a spawned mob up here, and a mod's own method took the place of this one: no children and no bonuses yet. */
     @Override
     public void initCreature() {
+        if (!mcc$hosted()) super.initCreature();
         if (!mcc$hosted() || mcc$world().isRemote || !Ids.before16(getClass())) return;
         setCanPickUpLoot(rand.nextFloat() < mcc$oldPickUpChance());
         if (mcc$world().rand.nextFloat() < 0.05F) setVillager(true);

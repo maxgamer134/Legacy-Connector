@@ -325,6 +325,7 @@ public final class LoadGuard1201 {
 
     private static final String KEYS_EVENT = "net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent";
     private static final String BAKE_EVENT = "net.neoforged.neoforge.client.event.ModelEvent$ModifyBakingResult";
+    private static final String BAKED_EVENT = "net.neoforged.neoforge.client.event.ModelEvent$BakingCompleted";
 
     static <T extends Event> Consumer<T> legacyListener(String modId, Consumer<T> listener, boolean containLoadFailures) {
         return legacyListener(modId, listener, containLoadFailures, () -> loadingDone, LoadGuard1201::additiveModEvent);
@@ -363,8 +364,8 @@ public final class LoadGuard1201 {
                 } else if (event.getClass().getName().equals(KEYS_EVENT)) {
                     // its keys give way to a native mod's of the same name in options.txt
                     org.kylebeep.legacyconnector.core.input.OptionKeyNames.registering(() -> listener.accept(event));
-                } else if (event.getClass().getName().equals(BAKE_EVENT)) {
-                    // the bake's own sprites while a legacy handler runs (atlases are installed after the bake; see BakeTextures)
+                } else if (event.getClass().getName().equals(BAKE_EVENT) || event.getClass().getName().equals(BAKED_EVENT)) {
+                    // the bake's bakery while a legacy handler runs, and its own sprites before the atlases are installed (see BakeTextures)
                     org.kylebeep.legacyconnector.v1_20_1.migrate.BakeTextures.during(event, () -> listener.accept(event));
                 } else if (event instanceof net.neoforged.fml.event.lifecycle.ParallelDispatchEvent parallel) {
                     net.neoforged.fml.event.lifecycle.ParallelDispatchEvent outer = PARALLEL.get();
@@ -691,7 +692,7 @@ public final class LoadGuard1201 {
                 && builderOf(value) != null;
     }
 
-    static String builderOf(Object value) {
+    public static String builderOf(Object value) {
         String mod = translatedModOf(value.getClass());
         return mod != null ? mod : BUILT_BY.get(value);
     }

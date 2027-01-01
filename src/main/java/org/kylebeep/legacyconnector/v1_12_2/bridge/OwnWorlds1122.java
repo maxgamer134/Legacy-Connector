@@ -29,8 +29,11 @@ public final class OwnWorlds1122 {
         if (outside(pos) || state == null) return false;
         Chunk chunk = world.getChunk(pos);
         BlockPos at = pos.toImmutable();
+        IBlockState there = world.getBlockState(at);
+        int shone = there.getLightValue(world, at), dimmed = there.getLightOpacity(world, at);
         IBlockState before = chunk.setBlockState(at, state);
         if (before == null) return false;
+        if (state.getLightOpacity(world, at) != dimmed || state.getLightValue(world, at) != shone) world.checkLight(at);
         world.markAndNotifyBlock(at, chunk, before, state, flags);
         return true;
     }
@@ -38,10 +41,10 @@ public final class OwnWorlds1122 {
     private static final EnumFacing[] BESIDE = {EnumFacing.WEST, EnumFacing.EAST, EnumFacing.DOWN, EnumFacing.UP, EnumFacing.NORTH, EnumFacing.SOUTH};
 
     /** The six blocks beside, but the one on {@code skip} (null: all). False when a handler of the event forbids it. */
-    public static boolean tellNeighbours(World world, BlockPos pos, Block changed, EnumFacing skip) {
+    public static boolean tellNeighbours(World world, BlockPos pos, Block changed, EnumFacing skip, boolean observers) {
         var sides = java.util.EnumSet.allOf(EnumFacing.class);
         if (skip != null) sides.remove(skip);
-        if (legacyconnector.v1_12_2.net.minecraftforge.event.ForgeEventFactory.onNeighborNotify(world, pos, world.getBlockState(pos), sides, false).isCanceled()) return false;
+        if (legacyconnector.v1_12_2.net.minecraftforge.event.ForgeEventFactory.onNeighborNotify(world, pos, world.getBlockState(pos), sides, observers).isCanceled()) return false;
         for (EnumFacing side : BESIDE) if (side != skip) world.neighborChanged(pos.offset(side), changed, pos);
         return true;
     }

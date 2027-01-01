@@ -15,6 +15,36 @@ static	net/minecraft/item/ItemStack	areItemStackTagsEqual	(L{S}net/minecraft/ite
 # --- a stack of size 0 kept its item up to 1.10.2; since 1.11 these methods look at the size first
 virtual	=net/minecraft/item/ItemStack	copy	()L{S}net/minecraft/item/ItemStack;	org/kylebeep/legacyconnector/v1_10_2/bridge/Redirects1102	copy
 virtual	=net/minecraft/item/ItemStack	splitStack	(I)L{S}net/minecraft/item/ItemStack;	org/kylebeep/legacyconnector/v1_10_2/bridge/Redirects1102	splitStack
+virtual	=net/minecraft/item/ItemStack	getRarity	()L{S}net/minecraft/item/EnumRarity;	org/kylebeep/legacyconnector/v1_10_2/bridge/Redirects1102	getRarity
+virtual	=net/minecraft/item/ItemStack	hasEffect	()Z	org/kylebeep/legacyconnector/v1_10_2/bridge/Redirects1102	hasEffect
+virtual	=net/minecraft/item/ItemStack	isItemEnchantable	()Z	org/kylebeep/legacyconnector/v1_10_2/bridge/Redirects1102	isItemEnchantable
+virtual	=net/minecraft/item/ItemStack	getMaxItemUseDuration	()I	org/kylebeep/legacyconnector/v1_10_2/bridge/Redirects1102	getMaxItemUseDuration
+virtual	=net/minecraft/item/ItemStack	getItemUseAction	()L{S}net/minecraft/item/EnumAction;	org/kylebeep/legacyconnector/v1_10_2/bridge/Redirects1102	getItemUseAction
+virtual	=net/minecraft/item/ItemStack	getDestroySpeed	(L{S}net/minecraft/block/state/IBlockState;)F	org/kylebeep/legacyconnector/v1_10_2/bridge/Redirects1102	getDestroySpeed
+virtual	=net/minecraft/item/ItemStack	canHarvestBlock	(L{S}net/minecraft/block/state/IBlockState;)Z	org/kylebeep/legacyconnector/v1_10_2/bridge/Redirects1102	canHarvestBlock
+virtual	=net/minecraft/item/ItemStack	getHasSubtypes	()Z	org/kylebeep/legacyconnector/v1_10_2/bridge/Redirects1102	getHasSubtypes
+virtual	=net/minecraft/item/ItemStack	getDisplayName	()Ljava/lang/String;	org/kylebeep/legacyconnector/v1_10_2/bridge/Redirects1102	getDisplayName
+virtual	=net/minecraft/item/ItemStack	getMaxStackSize	()I	org/kylebeep/legacyconnector/v1_10_2/bridge/Redirects1102	getMaxStackSize
+virtual	=net/minecraft/item/ItemStack	getItemDamage	()I	org/kylebeep/legacyconnector/v1_10_2/bridge/Redirects1102	getItemDamage
+virtual	=net/minecraft/item/ItemStack	getMetadata	()I	org/kylebeep/legacyconnector/v1_10_2/bridge/Redirects1102	getMetadata
+virtual	=net/minecraft/item/ItemStack	getMaxDamage	()I	org/kylebeep/legacyconnector/v1_10_2/bridge/Redirects1102	getMaxDamage
+virtual	=net/minecraft/item/ItemStack	isStackable	()Z	org/kylebeep/legacyconnector/v1_10_2/bridge/Redirects1102	isStackable
+virtual	=net/minecraft/item/ItemStack	getUnlocalizedName	()Ljava/lang/String;	org/kylebeep/legacyconnector/v1_10_2/bridge/Redirects1102	getUnlocalizedName
+virtual	=net/minecraft/item/ItemStack	getTextComponent	()L{S}net/minecraft/util/text/ITextComponent;	org/kylebeep/legacyconnector/v1_10_2/bridge/Redirects1102	getTextComponent
+virtual	=net/minecraft/item/ItemStack	canEditBlocks	()Z	org/kylebeep/legacyconnector/v1_10_2/bridge/Redirects1102	canEditBlocks
+virtual	=net/minecraft/item/ItemStack	getTooltip	(L{S}net/minecraft/entity/player/EntityPlayer;Z)Ljava/util/List;	org/kylebeep/legacyconnector/v1_10_2/bridge/Redirects1102	getTooltip
+virtual	=net/minecraft/item/ItemStack	hasTagCompound	()Z	org/kylebeep/legacyconnector/v1_10_2/bridge/Redirects1102	hasTagCompound
+virtual	=net/minecraft/item/ItemStack	setItemDamage	(I)V	org/kylebeep/legacyconnector/v1_10_2/bridge/Redirects1102	setItemDamage
+virtual	=net/minecraft/item/ItemStack	deserializeNBT	(L{S}net/minecraft/nbt/NBTTagCompound;)V	org/kylebeep/legacyconnector/v1_10_2/bridge/Redirects1102	deserializeNBT
+virtual	=net/minecraft/item/ItemStack	useItemRightClick	(L{S}net/minecraft/world/World;L{S}net/minecraft/entity/player/EntityPlayer;L{S}net/minecraft/util/EnumHand;)L{S}net/minecraft/util/ActionResult;	org/kylebeep/legacyconnector/v1_10_2/bridge/Redirects1102	useItemRightClick
+virtual	=net/minecraft/item/ItemStack	onItemUse	(L{S}net/minecraft/entity/player/EntityPlayer;L{S}net/minecraft/world/World;L{S}net/minecraft/util/math/BlockPos;L{S}net/minecraft/util/EnumHand;L{S}net/minecraft/util/EnumFacing;FFF)L{S}net/minecraft/util/EnumActionResult;	org/kylebeep/legacyconnector/v1_10_2/bridge/Redirects1102	onItemUse
+virtual	=net/minecraft/item/ItemStack	onItemUseFirst	(L{S}net/minecraft/entity/player/EntityPlayer;L{S}net/minecraft/world/World;L{S}net/minecraft/util/math/BlockPos;L{S}net/minecraft/util/EnumHand;L{S}net/minecraft/util/EnumFacing;FFF)L{S}net/minecraft/util/EnumActionResult;	org/kylebeep/legacyconnector/v1_10_2/bridge/Redirects1102	onItemUseFirst
+virtual	=net/minecraft/item/ItemStack	onPlayerStoppedUsing	(L{S}net/minecraft/world/World;L{S}net/minecraft/entity/EntityLivingBase;I)V	org/kylebeep/legacyconnector/v1_10_2/bridge/Redirects1102	onPlayerStoppedUsing
+virtual	=net/minecraft/item/ItemStack	onItemUseFinish	(L{S}net/minecraft/world/World;L{S}net/minecraft/entity/EntityLivingBase;)L{S}net/minecraft/item/ItemStack;	org/kylebeep/legacyconnector/v1_10_2/bridge/Redirects1102	onItemUseFinish
+virtual	=net/minecraft/item/ItemStack	onBlockDestroyed	(L{S}net/minecraft/world/World;L{S}net/minecraft/block/state/IBlockState;L{S}net/minecraft/util/math/BlockPos;L{S}net/minecraft/entity/player/EntityPlayer;)V	org/kylebeep/legacyconnector/v1_10_2/bridge/Redirects1102	onBlockDestroyed
+virtual	=net/minecraft/item/ItemStack	interactWithEntity	(L{S}net/minecraft/entity/player/EntityPlayer;L{S}net/minecraft/entity/EntityLivingBase;L{S}net/minecraft/util/EnumHand;)Z	org/kylebeep/legacyconnector/v1_10_2/bridge/Redirects1102	interactWithEntity
+virtual	=net/minecraft/item/ItemStack	onCrafting	(L{S}net/minecraft/world/World;L{S}net/minecraft/entity/player/EntityPlayer;I)V	org/kylebeep/legacyconnector/v1_10_2/bridge/Redirects1102	onCrafting
+virtual	=net/minecraft/item/ItemStack	getAttributeModifiers	(L{S}net/minecraft/inventory/EntityEquipmentSlot;)Lcom/google/common/collect/Multimap;	org/kylebeep/legacyconnector/v1_10_2/bridge/Redirects1102	getAttributeModifiers
 static	net/minecraftforge/oredict/OreDictionary	getOreIDs	(L{S}net/minecraft/item/ItemStack;)[I	org/kylebeep/legacyconnector/v1_10_2/bridge/Redirects1102	getOreIDs
 # --- super calls of the overridden 1.10 hooks (the bridge methods call the mod's override, so the shim's default must not call back)
 special	*	getSubItems	(L{S}net/minecraft/item/Item;L{S}net/minecraft/creativetab/CreativeTabs;Ljava/util/List;)V	org/kylebeep/legacyconnector/v1_10_2/bridge/Redirects1102	superSubItems

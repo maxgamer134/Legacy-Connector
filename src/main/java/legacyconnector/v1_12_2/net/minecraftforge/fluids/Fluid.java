@@ -69,13 +69,15 @@ public class Fluid {
 
     /**
      * The name in the current language, as Forge's {@code I18n.translateToLocal(getUnlocalizedName(stack))}: mods' lang files name their
-     * fluids; a key no language has (vanilla water and lava were "fluid.tile.water" in Forge's own lang file) takes the bridged modern fluid's
+     * fluids (water and lava say their blocks' names, see {@link FluidRegistry}); a key no language has takes the bridged modern fluid's
      * name, and the key itself only when there is none (Techguns' tank tooltips showed "fluid.water").
      */
     public String getLocalizedName(FluidStack stack) {
         String key = getUnlocalizedName(stack);
-        var language = net.minecraft.locale.Language.getInstance();
-        if (key != null && language.has(key)) return language.getOrDefault(key);
+        // through the old table, where mods put texts and change them (BuildCraft's oils in December)
+        if (key != null && legacyconnector.v1_12_2.net.minecraft.util.text.translation.I18n.canTranslate(key)) {
+            return legacyconnector.v1_12_2.net.minecraft.util.text.translation.I18n.translateToLocal(key);
+        }
         try {
             var modern = org.kylebeep.legacyconnector.v1_12_2.bridge.FluidBridge1122.modernOf(this);
             // the layer's own fluid type asks this method for its name (JEI's start overflowed the stack): only another fluid's name counts

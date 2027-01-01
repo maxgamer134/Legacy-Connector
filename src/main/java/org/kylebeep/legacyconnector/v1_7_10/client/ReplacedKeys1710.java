@@ -4,17 +4,12 @@ import legacyconnector.v1_7_10.net.minecraft.client.settings.GameSettings;
 import legacyconnector.v1_7_10.net.minecraft.client.settings.KeyBinding;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import org.kylebeep.legacyconnector.core.input.KeyRepeats;
+import org.kylebeep.legacyconnector.core.input.ReplacedKeys;
+import org.kylebeep.legacyconnector.core.input.ReplacedKeys.Presses;
 
-/**
- * A key of the game that a mod put a binding of its own in place of ({@code gameSettings.keyBindSneak = new ToggledKey(...)}). 1.7.10 read the field each tick
- * and asked what stood there; the game asks its own mapping, which is given the answers of the mod's binding before the tick reads it.
- */
+/** The keys of 1.7.10's options that a mod put a binding of its own in place of, asked in the order of 1.7.10's tick ({@link ReplacedKeys}). */
 public final class ReplacedKeys1710 {
     private ReplacedKeys1710() {}
-
-    /** How often the game asks {@code isPressed} in a tick: never (keys that are held), once, or until it says no. */
-    enum Presses { NONE, ONCE, ALL }
 
     /** At the start of a tick, after the mods' own tick handlers. */
     static void tick() {
@@ -42,21 +37,14 @@ public final class ReplacedKeys1710 {
         for (int i = 0; i < o.keyHotbarSlots.length && i < s.keyBindsHotbar.length; i++) ask(s.keyBindsHotbar[i], o.keyHotbarSlots[i], Presses.ONCE, playing);
     }
 
-    /** {@code own} takes over what the binding standing in the field answers; nothing while that is the game's own. */
+    /** {@code own} takes over what the binding standing in the field answers; when that is the game's own, it is given back to the player's hand. */
     static void ask(KeyBinding standing, KeyMapping own, Presses presses, boolean playing) {
-        if (standing == null || standing.mcc$ofGame()) return;
+        if (standing == null) return;
+        if (standing.mcc$ofGame()) {
+            ReplacedKeys.own(own, playing);
+            return;
+        }
         standing.mcc$modern(); // one that was never registered hears of its key too: 1.7.10 knew every binding that was made
-        hold(own, standing.getIsKeyPressed());
-        if (presses == Presses.NONE) return;
-        int count = 0;
-        // a binding that always says yes would have hung 1.7.10
-        if (playing) while (count < (presses == Presses.ONCE ? 1 : 100) && standing.isPressed()) count++;
-        KeyRepeats.set(own, count);
-    }
-
-    private static void hold(KeyMapping own, boolean down) {
-        if (own.isDown() == down) return;
-        own.setDown(down);
-        if (own.isDown() != down) own.setDown(true); // sneaking and sprinting set to toggle: a press turns it over
+        ReplacedKeys.ask(standing::getIsKeyPressed, standing::isPressed, own, presses, playing);
     }
 }

@@ -17,6 +17,13 @@ public class OldChest1165 extends AbstractContainerMenu {
         addSlot(new Slot(items, 1, 0, 0));
     }
 
+    /** What the menu's own click makes of the game's answer. */
+    public ItemStack answer(ItemStack game) {
+        return own != null ? own : game;
+    }
+
+    public ItemStack own;
+
     @Override
     public ItemStack quickMoveStack(Player player, int slot) {
         ItemStack moved = items.getItem(slot);

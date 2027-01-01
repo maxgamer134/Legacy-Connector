@@ -96,6 +96,21 @@ public final class CoremodSitesRender1122b {
     /** LayerCape.doRenderLayer, after the chest stack: false leaves the cape out. Value: the player. */
     public static final Site CAPE_SHOWN = CoremodSites.site("cape shown", new Class<?>[] {CLIENT_PLAYER}, CAPE + "after:astore 9").returns(boolean.class);
 
+    // ---- the frame
+
+    /**
+     * EntityRenderer.renderWorldPass, after a switch of the profiler section: the place name does not say which one. The one known hook stands at
+     * "prepareterrain", when the sky is drawn and nothing else is yet, so that is when it is told.
+     */
+    public static final Site SKY_DRAWN = CoremodSites.site("sky drawn, terrain not yet", new Class<?>[0],
+            MC + "renderer/EntityRenderer.func_175068_a(IFJ)V#after:invokevirtual net/minecraft/profiler/Profiler.func_76318_c(Ljava/lang/String;)V")
+            .returns(void.class);
+
+    /** {@link #SKY_DRAWN}, once a frame. */
+    public static void skyDrawn() {
+        if (SKY_DRAWN.listed() && SKY_DRAWN.active()) SKY_DRAWN.fire();
+    }
+
     // ---- textures, sprites, resources
 
     private static final String TM = MC + "renderer/texture/TextureManager.func_110579_a(Lnet/minecraft/util/ResourceLocation;Lnet/minecraft/client/renderer/texture/ITextureObject;)Z#";
@@ -275,6 +290,44 @@ public final class CoremodSitesRender1122b {
         } catch (RuntimeException | LinkageError e) {
             failed("site", e);
             return true;
+        }
+    }
+
+    /**
+     * {@link #BOAT_PASS} for a boat the game draws: 1.21's renderer does both of 1.12.2's passes in one go, and its matrix after the water patch is the one
+     * 1.12.2's second pass had there. The hook draws on a copy of it.
+     */
+    public static void boatDrawn(net.minecraft.world.entity.vehicle.Boat boat, float partialTick, com.mojang.blaze3d.vertex.PoseStack pose,
+            net.minecraft.client.renderer.MultiBufferSource buffers, int light) {
+        if (!BOAT_PASS.active()) return;
+        pose.pushPose();
+        org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.beginWorld(pose, buffers, light, net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY);
+        try {
+            var legacy = org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122.wrap(boat);
+            prepareTiles(legacy.getEntityWorld(), partialTick);
+            legacyconnector.v1_12_2.net.minecraft.client.renderer.Tessellator.mcc$reset();
+            legacyconnector.v1_12_2.net.minecraft.client.renderer.OpenGlHelper.setLightmapTextureCoords(
+                    legacyconnector.v1_12_2.net.minecraft.client.renderer.OpenGlHelper.lightmapTexUnit, light & 0xFFFF, light >>> 16);
+            fire(BOAT_PASS, legacy, partialTick);
+        } catch (RuntimeException | LinkageError e) {
+            failed("boat", e);
+        } finally {
+            legacyconnector.v1_12_2.net.minecraft.client.renderer.Tessellator.mcc$reset();
+            org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.end();
+            pose.popPose();
+        }
+    }
+
+    /** No old renderer may have prepared the tile dispatcher yet: a hook that draws a tile reads the world and the viewer from it. */
+    private static void prepareTiles(legacyconnector.v1_12_2.net.minecraft.world.World world, float partialTick) {
+        var tiles = legacyconnector.v1_12_2.net.minecraft.client.renderer.tileentity.TileEntityRendererDispatcher.instance;
+        if (tiles.world != null) return;
+        try {
+            var mc = legacyconnector.v1_12_2.net.minecraft.client.Minecraft.getMinecraft();
+            tiles.prepare(world, legacyconnector.v1_12_2.net.minecraft.client.renderer.texture.TextureManager.mcc$instance(), null,
+                    mc == null ? null : mc.getRenderViewEntity(), null, partialTick);
+        } catch (RuntimeException | LinkageError e) {
+            failed("tile dispatcher", e); // the hook may draw no tile
         }
     }
 

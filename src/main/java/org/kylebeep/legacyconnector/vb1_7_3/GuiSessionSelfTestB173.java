@@ -20,11 +20,29 @@ import org.kylebeep.legacyconnector.core.network.LegacyPayload;
 /** Actual original naming screen through server ownership, drawing packets and round-tripped remote input. */
 public final class GuiSessionSelfTestB173 {
     private GuiSessionSelfTestB173(){}
-    public static void register(IEventBus bus){if(Flags.ENTITY_SELF_TEST.on())bus.addListener((ServerStartedEvent event)->{try{run(event.getServer().overworld());}catch(RuntimeException|LinkageError error){org.slf4j.LoggerFactory.getLogger("LegacyConnector/B173GuiSessionTest").error("B1.7.3 GUI SESSION TEST failed",error);}});}
+    public static void register(IEventBus bus){if(Flags.ENTITY_SELF_TEST.on())bus.addListener((ServerStartedEvent event)->{try{death(event.getServer().overworld());run(event.getServer().overworld());}catch(RuntimeException|LinkageError error){org.slf4j.LoggerFactory.getLogger("LegacyConnector/B173GuiSessionTest").error("B1.7.3 GUI SESSION TEST failed",error);}});}
     private static void require(boolean condition,String detail){if(!condition)throw new IllegalStateException("B1.7.3 GUI SESSION TEST: "+detail);}
     private static LegacyPayload wire(LegacyPayload payload){var buffer=Unpooled.buffer();try{LegacyPayload.CODEC.encode(buffer,payload);return LegacyPayload.CODEC.decode(buffer);}finally{buffer.release();}}
     private static CompoundTag tag(LegacyPayload payload){var buffer=new FriendlyByteBuf(Unpooled.wrappedBuffer(wire(payload).data()));try{return buffer.readNbt();}finally{buffer.release();}}
     private static LegacyPayload input(CompoundTag tag){var buffer=new FriendlyByteBuf(Unpooled.buffer());try{buffer.writeNbt(tag);byte[] bytes=new byte[buffer.readableBytes()];buffer.readBytes(bytes);return wire(new LegacyPayload("b1.7.3-gui","screen",0,bytes));}finally{buffer.release();}}
+    /** A plain screen over its player's death; FakePlayer.die() does nothing, so the game's two hooks are called as ServerPlayer.die does. */
+    private static void death(net.minecraft.server.level.ServerLevel level){
+        var player=net.neoforged.neoforge.common.util.FakePlayerFactory.get(level,new com.mojang.authlib.GameProfile(UUID.fromString("b1730000-0000-4000-8000-00000000dead"),"b173_gui_death"));
+        int[] removed={0};var frames=new ArrayList<LegacyPayload>();
+        Screen screen=new Screen(){@Override public void removed(){removed[0]++;}};
+        GuiSessionsB173.withSender((recipient,payload)->frames.add(wire(payload)),()->{
+            GuiSessionsB173.open(player,screen);
+            var source=player.damageSources().genericKill();
+            net.neoforged.neoforge.common.CommonHooks.onLivingDeath(player,source);
+            require(removed[0]==0&&GuiSessionsB173.currentScreen(player)==screen,"the screen is still open before the drops");
+            net.neoforged.neoforge.common.CommonHooks.onLivingDrops(player,source,new ArrayList<>(),false);
+            require(removed[0]==1&&GuiSessionsB173.currentScreen(player)==null,"death closes the screen once, after the drops");
+            require(tag(frames.getLast()).getBoolean("closed"),"the client is told to close");
+            GuiSessionsB173.open(player,null);
+            require(removed[0]==1,"a later close does not run removed again");
+        });
+        org.slf4j.LoggerFactory.getLogger("LegacyConnector/b1.7.3/GuiSessions").info("B1.7.3 GUI DEATH TEST passed");
+    }
     private static void run(net.minecraft.server.level.ServerLevel level){
         var registration=ContentB173.entities().stream().filter(r->r.type().getName().equals("legacyconnector_b173.mocreatures.EntityHorse")).findFirst();if(registration.isEmpty())return;
         try{

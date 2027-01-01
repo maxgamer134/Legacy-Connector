@@ -93,6 +93,41 @@ class FusionModelPartsTest {
         assertEquals(resets + 2, Collector.resets);
     }
 
+    /** Embeddium's {@code BlockRenderContext}: the block being drawn. */
+    private static class Context {
+        private final Vector3f origin = new Vector3f(3, 4, 5);
+        private BakedModel model;
+    }
+
+    @Test
+    void inEmbeddiumsContextEveryPartIsDrawnAtItsOwnPlace() throws ReflectiveOperationException {
+        FusionModelParts.Parts mod = parts();
+        Context context = new Context();
+        BakedModel whole = context.model = modifier();
+        Vec3 blockOffset = new Vec3(0.125, 0, 0);
+        List<Vec3> places = new ArrayList<>();
+        FusionModelParts.drawInContext(mod, context, whole, null, null, BlockPos.ZERO, blockOffset, ModelData.EMPTY, () -> {
+            assertTrue(context.model instanceof PartModel);
+            places.add(new Vec3(context.origin).add(blockOffset)); // as the renderer adds it
+        });
+        assertEquals(List.of(new Vec3(3.125, 4, 5), new Vec3(3.25, 4, 4.5)), places);
+        assertEquals(new Vector3f(3, 4, 5), context.origin);
+        assertTrue(context.model == whole);
+    }
+
+    @Test
+    void aPartThatThrowsLeavesTheContextAsItWas() throws ReflectiveOperationException {
+        FusionModelParts.Parts mod = parts();
+        Context context = new Context();
+        BakedModel whole = context.model = modifier();
+        assertThrows(java.lang.reflect.InvocationTargetException.class, () -> FusionModelParts.drawInContext(mod, context, whole, null, null, BlockPos.ZERO, Vec3.ZERO,
+                ModelData.EMPTY, () -> {
+                    throw new IllegalStateException("a model");
+                }));
+        assertEquals(new Vector3f(3, 4, 5), context.origin);
+        assertTrue(context.model == whole);
+    }
+
     @Test
     void aFailureLeavesTheCollectorEmpty() throws ReflectiveOperationException {
         FusionModelParts.Parts mod = parts();

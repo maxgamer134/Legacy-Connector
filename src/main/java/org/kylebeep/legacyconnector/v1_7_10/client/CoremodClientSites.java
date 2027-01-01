@@ -16,6 +16,7 @@ import org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge;
  */
 public final class CoremodClientSites {
     private static boolean started;
+    private static boolean factoriesAsked;
 
     private CoremodClientSites() {}
 
@@ -34,7 +35,7 @@ public final class CoremodClientSites {
         }
         if (CoremodSites.Client.FIRST_PERSON_ARM.listed() || CoremodSites.Client.FIRST_PERSON_ARM_DRAWS.listed() || CoremodSites.Client.FIRST_PERSON_ARM_END.listed()
                 || CoremodSites.Client.FIRST_PERSON_ARM_START.listed())
-            gameBus.addListener(net.neoforged.bus.api.EventPriority.LOW, CoremodClientSites::onRenderArm);
+            watchArm(gameBus);
         if (CoremodSites.Client.GAME_STARTED.listed()) {
             gameBus.addListener((ClientTickEvent.Post e) -> {
                 // 1.7.10's startGame, last thing: the first tick on which the mods' classes can be called
@@ -43,6 +44,15 @@ public final class CoremodClientSites {
                 CoremodSites.Client.GAME_STARTED.fire();
             });
         }
+        if (org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesEdits.Client.GUI_FACTORY.listed()) {
+            gameBus.addListener((ClientTickEvent.Post e) -> {
+                // the first tick on which the mods' classes can be called
+                if (factoriesAsked || !org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesEdits.Client.GUI_FACTORY.active()) return;
+                factoriesAsked = true;
+                LegacyConfigScreens.registerAnswered();
+            });
+        }
+        if (org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesEdits.Client.WORLD_ENTITIES.listed()) gameBus.addListener(CoremodClientSites::onEntityPass);
         if (CoremodSites.Client.BOW_FULL_DRAW.listed() || CoremodSites.Client.BOW_HALF_DRAW.listed()) wrapBowPull();
         if (CoremodSites.Client.CONTAINER_KEY.listed()) {
             gameBus.addListener((ScreenEvent.KeyPressed.Post e) -> {
@@ -52,6 +62,15 @@ public final class CoremodClientSites {
                 }
             });
         }
+    }
+
+    private static boolean armWatched;
+
+    /** Has {@link #onRenderArm} run for the first-person arm, once. */
+    public static void watchArm(IEventBus gameBus) {
+        if (armWatched) return;
+        armWatched = true;
+        gameBus.addListener(net.neoforged.bus.api.EventPriority.LOW, CoremodClientSites::onRenderArm);
     }
 
     /**
@@ -80,7 +99,8 @@ public final class CoremodClientSites {
         var player = e.getPlayer();
         if (drawingArm || e.isCanceled() || handFailures > 5 || player != net.minecraft.client.Minecraft.getInstance().player || e.getArm() != player.getMainArm()
                 || !(CoremodSites.Client.FIRST_PERSON_ARM.active() || CoremodSites.Client.FIRST_PERSON_ARM_DRAWS.active() || CoremodSites.Client.FIRST_PERSON_ARM_END.active()
-                        || CoremodSites.Client.FIRST_PERSON_ARM_START.active() || org.kylebeep.legacyconnector.v1_6_4.bridge.RenderPlayerHooks.active()))
+                        || CoremodSites.Client.FIRST_PERSON_ARM_START.active() || org.kylebeep.legacyconnector.v1_6_4.bridge.RenderPlayerHooks.active()
+                        || PlayerExtras.any()))
             return;
         if (!(EntityBridge.wrap(player) instanceof legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayer legacy)) return;
         var renderer = legacyconnector.v1_7_10.net.minecraft.client.renderer.entity.RenderManager.instance.mcc$playerRenderer();
@@ -105,7 +125,8 @@ public final class CoremodClientSites {
             boolean legacyArm = draws && renderer != null && e.getArm() == net.minecraft.world.entity.HumanoidArm.RIGHT
                     && (legacyconnector.v1_7_10.net.minecraft.client.renderer.entity.RenderPlayer.mcc$partsReplaced(renderer.modelBipedMain)
                             || org.kylebeep.legacyconnector.v1_6_4.bridge.RenderPlayerHooks.takesHand(renderer));
-            if (!CoremodSites.Client.FIRST_PERSON_ARM_END.active() && !legacyArm) {
+            boolean extras = draws && PlayerExtras.any() && e.getArm() == net.minecraft.world.entity.HumanoidArm.RIGHT;
+            if (!CoremodSites.Client.FIRST_PERSON_ARM_END.active() && !legacyArm && !extras) {
                 if (!draws) e.setCanceled(true);
                 return;
             }
@@ -136,7 +157,9 @@ public final class CoremodClientSites {
                 followArm(e.getPoseStack(), RenderContext.pose());
             }
             if (CoremodSites.Client.FIRST_PERSON_ARM_END.active()) CoremodSites.Client.FIRST_PERSON_ARM_END.fire(renderer, legacy);
+            if (extras) PlayerExtras.firstPersonArm(renderer, legacy);
         } catch (RuntimeException | LinkageError ex) {
+            RenderContext.failed();
             if (handFailures++ < 3) org.slf4j.LoggerFactory.getLogger("LegacyConnector/Coremods").warn("A coremod hook failed (first person arm)", ex);
         } finally {
             RenderContext.endModernSkin();
@@ -187,6 +210,7 @@ public final class CoremodClientSites {
             CoremodSites.Client.HAND_ITEMS_END.fire(mc.entityRenderer.itemRenderer, partialTick);
             if (CoremodSites.Client.HAND_RENDERED.active()) CoremodSites.Client.HAND_RENDERED.fire(partialTick, 0);
         } catch (RuntimeException | LinkageError e) {
+            RenderContext.failed();
             if (handFailures++ < 3) org.slf4j.LoggerFactory.getLogger("LegacyConnector/Coremods").warn("A coremod hook failed (first person items)", e);
         } finally {
             RenderContext.end();
@@ -194,6 +218,41 @@ public final class CoremodClientSites {
     }
 
     /** The world-space places drawn from {@code RenderLevelStageEvent}: hooks that ran at the start of the particle pass. */
+    static void onEntityPass(net.neoforged.neoforge.client.event.RenderLevelStageEvent e) {
+        // 1.7.10 called renderEntities twice a frame: pass 0 after the opaque blocks, pass 1 after the translucent ones
+        var stage = e.getStage();
+        int pass = stage == net.neoforged.neoforge.client.event.RenderLevelStageEvent.Stage.AFTER_CUTOUT_BLOCKS ? 0
+                : stage == net.neoforged.neoforge.client.event.RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS ? 1 : -1;
+        if (pass < 0 || handFailures > 5) return;
+        var site = org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesEdits.Client.WORLD_ENTITIES;
+        if (!site.active()) return;
+        var game = legacyconnector.v1_7_10.net.minecraft.client.Minecraft.getMinecraft();
+        if (game == null || !(legacyconnector.v1_7_10.net.minecraft.client.Minecraft.mcc$get$renderViewEntity(game)
+                instanceof legacyconnector.v1_7_10.net.minecraft.entity.EntityLivingBase viewer)) return;
+        float partial = e.getPartialTick().getGameTimeDeltaPartialTick(false);
+        var cam = e.getCamera().getPosition();
+        var origin = RenderEvents1710.legacyOrigin(e.getCamera(), partial);
+        RenderEvents1710.renderPosition(origin);
+        var buffers = net.minecraft.client.Minecraft.getInstance().renderBuffers().bufferSource();
+        var pose = org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.stagePose(e.getModelViewMatrix());
+        RenderEvents1710.toOrigin(pose, origin, cam);
+        var frustum = new legacyconnector.v1_7_10.net.minecraft.client.renderer.culling.Frustrum();
+        frustum.setPosition(origin.x, origin.y, origin.z);
+        int previous = legacyconnector.v1_7_10.net.minecraftforge.client.ForgeHooksClient.mcc$swapRenderPass(pass);
+        RenderContext.beginWorld(pose, buffers, net.minecraft.client.renderer.LightTexture.FULL_BRIGHT, net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY);
+        try {
+            site.fire(game.renderGlobal, viewer, frustum, partial); // the game draws its entities whatever a hook answers
+        } catch (RuntimeException | LinkageError ex) {
+            RenderContext.failed();
+            if (handFailures++ < 3) org.slf4j.LoggerFactory.getLogger("LegacyConnector/Coremods").warn("A coremod hook failed (before the entities)", ex);
+        } finally {
+            RenderContext.end();
+            legacyconnector.v1_7_10.net.minecraftforge.client.ForgeHooksClient.mcc$set$renderPass(previous);
+            buffers.endBatch();
+        }
+    }
+
+    /** {@link CoremodSites.Client#BEFORE_PARTICLES}. */
     public static void worldStage(net.neoforged.neoforge.client.event.RenderLevelStageEvent e) {
         if (!CoremodSites.Client.BEFORE_PARTICLES.active() || handFailures > 5) return;
         var buffers = net.minecraft.client.Minecraft.getInstance().renderBuffers().bufferSource();
@@ -203,6 +262,7 @@ public final class CoremodClientSites {
         try {
             CoremodSites.Client.BEFORE_PARTICLES.fire(e.getPartialTick().getGameTimeDeltaPartialTick(false));
         } catch (RuntimeException | LinkageError ex) {
+            RenderContext.failed();
             if (handFailures++ < 3) org.slf4j.LoggerFactory.getLogger("LegacyConnector/Coremods").warn("A coremod hook failed (before the particles)", ex);
         } finally {
             RenderContext.end();
@@ -219,6 +279,7 @@ public final class CoremodClientSites {
         try {
             CoremodSites.Client.SCREEN_OVERLAYS.fire(mc.getTimer().getGameTimeDeltaPartialTick(false));
         } catch (RuntimeException | LinkageError ex) {
+            RenderContext.failed();
             if (handFailures++ < 3) org.slf4j.LoggerFactory.getLogger("LegacyConnector/Coremods").warn("A coremod hook failed (screen overlays)", ex);
         } finally {
             RenderContext.end();
@@ -237,6 +298,7 @@ public final class CoremodClientSites {
         try {
             CoremodSites.Client.PLAYER_TRANSLATION.fire(null, EntityBridge.wrap(player), 0.0, 0.0, 0.0);
         } catch (RuntimeException | LinkageError ex) {
+            RenderContext.failed();
             if (handFailures++ < 3) org.slf4j.LoggerFactory.getLogger("LegacyConnector/Coremods").warn("A coremod hook failed (player render translation)", ex);
         } finally {
             hideLocalPlayer = false;
@@ -252,6 +314,7 @@ public final class CoremodClientSites {
         try {
             CoremodSites.Client.ROTATE_CORPSE.fire(EntityBridge.wrap(player), partialTick);
         } catch (RuntimeException | LinkageError ex) {
+            RenderContext.failed();
             if (handFailures++ < 3) org.slf4j.LoggerFactory.getLogger("LegacyConnector/Coremods").warn("A coremod hook failed (player model rotations)", ex);
         } finally {
             RenderContext.end();
@@ -319,6 +382,7 @@ public final class CoremodClientSites {
             org.joml.Matrix4f m = scratch.last().pose();
             return (m.properties() & org.joml.Matrix4fc.PROPERTY_IDENTITY) != 0 || m.equals(new org.joml.Matrix4f(), 1.0E-6F) ? null : new org.joml.Matrix4f(m);
         } catch (RuntimeException | LinkageError ex) {
+            RenderContext.failed();
             if (cameraFailures++ < 3) org.slf4j.LoggerFactory.getLogger("LegacyConnector/Coremods").warn("A coremod hook failed (view transform)", ex);
             return null;
         } finally {
@@ -338,6 +402,7 @@ public final class CoremodClientSites {
             if (m.m00() == 1.0F && m.m11() == 1.0F && m.m22() == 1.0F && m.m01() == 0.0F && m.m02() == 0.0F && m.m12() == 0.0F) return null;
             return m;
         } catch (RuntimeException | LinkageError ex) {
+            RenderContext.failed();
             if (cameraFailures++ < 3) org.slf4j.LoggerFactory.getLogger("LegacyConnector/Coremods").warn("A coremod hook failed (" + what + ")", ex);
             return null;
         } finally {

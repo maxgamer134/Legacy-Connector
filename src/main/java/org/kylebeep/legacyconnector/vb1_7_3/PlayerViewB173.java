@@ -119,6 +119,7 @@ public final class PlayerViewB173 extends legacyconnector.vb1_7_3.net.minecraft.
         y = player.getY() + standingEyeHeight;
         prevY = y;
         prevZ = z = player.getZ();
+        EntityViewsB173.chunkOf(this);
         // Beta's lastTick position is the previous tick's; original code pins players to it in menu mode.
         lastTickX=player.xo;lastTickY=player.yo+standingEyeHeight;lastTickZ=player.zo;
         yaw = prevYaw = player.getYRot();
@@ -174,6 +175,7 @@ public final class PlayerViewB173 extends legacyconnector.vb1_7_3.net.minecraft.
     public void mcc$afterTravel(){
         world=World.mcc$wrap(player.level());dimensionId=DimensionsB173.worldId(player.level());
         setPosition(player.getX(),player.getY()+standingEyeHeight,player.getZ());
+        EntityViewsB173.chunkOf(this);
         prevX=x;prevY=y;prevZ=z;prevYaw=yaw=player.getYRot();prevPitch=pitch=player.getXRot();
         onGround=player.onGround();beforePlacement=EntityViewsB173.Placement.of(this);
     }

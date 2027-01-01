@@ -37,6 +37,7 @@ public final class LegacyWorldPresetPack {
 
     /** Every preset of every legacy version (one tag file, so the version adapters add to the same list). */
     private static final java.util.Set<String> LISTED = java.util.Collections.synchronizedSet(new java.util.LinkedHashSet<>());
+    private static final java.util.Set<String> HIDDEN = java.util.Collections.synchronizedSet(new java.util.LinkedHashSet<>());
 
     /** The names 1.21.1 reads as its own presets (their paths, and the two older ones it still knows). */
     private static final java.util.Set<String> VANILLA_NAMES = java.util.Set.of("normal", "default", "flat", "largebiomes", "large_biomes", "amplified",
@@ -52,11 +53,14 @@ public final class LegacyWorldPresetPack {
      * @param owner modern id of the legacy mod
      * @param translationKey legacy key of the display name ("generator.BIOMESOP")
      * @param generator properties merged over the vanilla overworld generator ("type", "biome_source", ...; null: the vanilla noise generator); "settings" is always the preset id
-     * @param others generators in place of vanilla's in the preset's other dimensions, by dimension id ("minecraft:the_nether")
+     * @param others the preset's other dimensions by id ("minecraft:the_nether"): a generator in place of vanilla's, or a whole dimension ({@code {"type",
+     *               "generator"}}), which may be one vanilla's preset lacks
+     * @param hidden offered as the game's debug world is: on the create-world screen only while Alt is held
      */
-    public record Preset(ResourceLocation id, String typeName, String owner, String translationKey, @Nullable JsonObject generator, Map<String, JsonObject> others) {
+    public record Preset(ResourceLocation id, String typeName, String owner, String translationKey, @Nullable JsonObject generator, Map<String, JsonObject> others,
+                         boolean hidden) {
         public Preset(ResourceLocation id, String typeName, String owner, String translationKey, @Nullable JsonObject generator) {
-            this(id, typeName, owner, translationKey, generator, Map.of());
+            this(id, typeName, owner, translationKey, generator, Map.of(), false);
         }
     }
 
@@ -95,19 +99,28 @@ public final class LegacyWorldPresetPack {
             if (t.generator() != null) for (var e : t.generator().entrySet()) generator.add(e.getKey(), e.getValue().deepCopy());
             generator.addProperty("settings", id.toString());
             t.others().forEach((dimension, other) -> {
-                if (dims.has(dimension)) dims.getAsJsonObject(dimension).add("generator", other.deepCopy());
+                if (other.has("generator")) dims.add(dimension, other.deepCopy());
+                else if (dims.has(dimension)) dims.getAsJsonObject(dimension).add("generator", other.deepCopy());
             });
             byte[] presetBytes = p.toString().getBytes(StandardCharsets.UTF_8);
             out.put("data/" + id.getNamespace() + "/worldgen/world_preset/" + id.getPath() + ".json", () -> presetBytes);
             out.put("data/" + id.getNamespace() + "/worldgen/noise_settings/" + id.getPath() + ".json", () -> noiseBytes);
-            LISTED.add(id.toString());
+            (t.hidden() ? HIDDEN : LISTED).add(id.toString());
             // a name the game reads itself ("flat") stays the game's
             if (!VANILLA_NAMES.contains(t.typeName().toLowerCase(java.util.Locale.ROOT))) BY_NAME.putIfAbsent(t.typeName().toLowerCase(java.util.Locale.ROOT), id);
         }
         // a type a mod makes while the server runs is in the next data pack, but its preset is in no registry before the game starts again: a
         // required entry would then break the whole tag, and with it the list of every world type
+        byte[] listed = tag(LISTED), hidden = tag(HIDDEN);
+        out.put("data/minecraft/tags/worldgen/world_preset/normal.json", () -> listed);
+        // the game's own holds everything normal and its debug world
+        if (!HIDDEN.isEmpty()) out.put("data/minecraft/tags/worldgen/world_preset/extended.json", () -> hidden);
+        LOG.info("Offering {} legacy world type(s) as world presets: {}", presets.size(), presets.stream().map(Preset::typeName).toList());
+    }
+
+    private static byte[] tag(java.util.Collection<String> ids) {
         JsonArray tag = new JsonArray();
-        for (String id : LISTED) {
+        for (String id : ids) {
             JsonObject entry = new JsonObject();
             entry.addProperty("id", id);
             entry.addProperty("required", false);
@@ -116,9 +129,7 @@ public final class LegacyWorldPresetPack {
         JsonObject tagJson = new JsonObject();
         tagJson.addProperty("replace", false);
         tagJson.add("values", tag);
-        byte[] tagBytes = tagJson.toString().getBytes(StandardCharsets.UTF_8);
-        out.put("data/minecraft/tags/worldgen/world_preset/normal.json", () -> tagBytes);
-        LOG.info("Offering {} legacy world type(s) as world presets: {}", presets.size(), presets.stream().map(Preset::typeName).toList());
+        return tagJson.toString().getBytes(StandardCharsets.UTF_8);
     }
 
     /** Button names: the mod's own translation of the legacy key (generator.BIOMESOP), else the type name (never throws). */

@@ -32,6 +32,10 @@ they are changed like any mod's recipes:
   `ShapedOreRecipe`/`ShapelessOreRecipe` at the end of the list, except those whose output Forge left out (stone bricks, stairs, glass panes, cookies, ...; not the stone slabs;
   `VanillaOreForms1710`). A mod for an older release gets the list as its own Forge had made it: 1.6.4 replaced sticks, planks, stone, cobblestone and dyes, 1.5.2 and
   1.4.7 sticks, planks and dyes, 1.3.2 and 1.2.5 nothing. A recipe removed from one of these lists leaves them all. The private fields `CraftingManager.recipes` and `FurnaceRecipes.smeltingList`/`experienceList` hold vanilla's recipes too; they are read when a mod first asks.
+- **Classes of the crafting recipes (1.8.9 to 1.12.2):** Forge's `ShapedOreRecipe`/`ShapelessOreRecipe` are no subclasses of the game's `ShapedRecipes`/`ShapelessRecipes`,
+  as in every Forge: mods go through the game's class only (nine equal inputs make a storage block) and would take the ore recipes too. `GameRegistry.addShapedRecipe`,
+  `CraftingManager.addRecipe` and recipe files of the type `minecraft:crafting_shaped` make the game's class, `forge:ore_shaped` Forge's. The layer itself reads all four through
+  `ListedGrid1122` (`OreRecipeClasses1122Test`).
 - **Recipes removed while a world runs (1.7.10, 1.12.2):** a legacy crafting grid or furnace no longer finds the recipe at once. The game's own crafting table and furnace, the clients and
   JEI follow when the data packs are loaded again for it, which happens within seconds.
 - **Vanilla crafting recipes a legacy mod removes (1.7.10 and older):** `CraftingManager.getRecipeList()` holds the vanilla crafting

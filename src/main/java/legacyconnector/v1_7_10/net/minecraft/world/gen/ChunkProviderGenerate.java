@@ -65,6 +65,8 @@ public class ChunkProviderGenerate implements IChunkProvider {
 
     public ChunkProviderGenerate(World world, long seed, boolean mapFeaturesEnabled) {
         this.worldObj = world;
+        legacyconnector.v1_7_10.net.minecraft.world.gen.structure.MapGenStructure.mcc$of(world, strongholdGenerator, villageGenerator, mineshaftGenerator,
+                scatteredFeatureGenerator);
         this.mapFeaturesEnabled = mapFeaturesEnabled;
         this.rand = new Random(seed);
         this.field_147431_j = new NoiseGeneratorOctaves(rand, 16);
@@ -100,9 +102,7 @@ public class ChunkProviderGenerate implements IChunkProvider {
         ravineGenerator.generate(this, worldObj, cx, cz, blocks);
         mcc$structures(cx, cz, blocks);
         Chunk chunk = new Chunk(worldObj, blocks, meta, cx, cz);
-        byte[] biomes = new byte[256];
-        for (int i = 0; i < 256; i++) biomes[i] = (byte) biomesForGeneration[i].biomeID;
-        chunk.setBiomeArray(biomes);
+        for (int i = 0; i < 256; i++) chunk.mcc$setBiomeId(i, biomesForGeneration[i].biomeID);
         chunk.generateSkylightMap();
         return chunk;
     }

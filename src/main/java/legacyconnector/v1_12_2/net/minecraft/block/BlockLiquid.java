@@ -29,6 +29,17 @@ public abstract class BlockLiquid extends Block {
         return blockMaterial == Material.WATER ? legacyconnector.v1_12_2.net.minecraft.util.BlockRenderLayer.TRANSLUCENT : legacyconnector.v1_12_2.net.minecraft.util.BlockRenderLayer.SOLID;
     }
 
+    /** Drawn as a liquid, from the levels around it. */
+    @Override
+    public legacyconnector.v1_12_2.net.minecraft.util.EnumBlockRenderType getRenderType(IBlockState state) {
+        return mcc$vanilla != null ? super.getRenderType(state) : legacyconnector.v1_12_2.net.minecraft.util.EnumBlockRenderType.LIQUID;
+    }
+
+    /** {@link #getFlow} for the layer. */
+    public final legacyconnector.v1_12_2.net.minecraft.util.math.Vec3d mcc$ownFlow(IBlockAccess worldIn, BlockPos pos, IBlockState state) {
+        return getFlow(worldIn, pos, state);
+    }
+
     /** How much of the block a level leaves empty (0 is a source: 1/9). */
     public static float getLiquidHeightPercent(int meta) {
         if (meta >= 8) meta = 0;
@@ -279,6 +290,7 @@ public abstract class BlockLiquid extends Block {
     public void randomDisplayTick(legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState stateIn, legacyconnector.v1_12_2.net.minecraft.world.World worldIn,
             legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos pos, java.util.Random rand) {
         if (org.kylebeep.legacyconnector.v1_12_2.bridge.VanillaSwap1122.superToVanilla(this)) return; // a swapped vanilla block's super call
+        if (mcc$modern instanceof org.kylebeep.legacyconnector.core.OwnLiquid own && own.mcc$holdsGameFluid()) return; // the game's fluid in it shows the same
         double x = pos.getX();
         double y = pos.getY();
         double z = pos.getZ();

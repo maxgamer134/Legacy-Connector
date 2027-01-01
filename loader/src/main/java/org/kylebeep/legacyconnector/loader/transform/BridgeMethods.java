@@ -256,6 +256,13 @@ public final class BridgeMethods {
                 stack++;
                 continue;
             }
+            if (src == VEC) {   // up to 1.6.4 a place was a Vec3 where 1.7.10 passes its three numbers
+                String vec = h.relocate(VEC3);
+                for (int k = 0; k < 3; k++) il.add(new VarInsnNode(Opcodes.DLOAD, slots[k]));
+                il.add(new MethodInsnNode(Opcodes.INVOKESTATIC, vec, "createVectorHelper", "(DDD)L" + vec + ";", false));
+                stack += 6;
+                continue;
+            }
             if (src < 0 || src >= newArgs.length) return null;
             il.add(new VarInsnNode(newArgs[src].getOpcode(Opcodes.ILOAD), slots[src]));
             if (!convert(il, newArgs[src], oldArgs[i], rule, h)) return null;
@@ -423,6 +430,12 @@ public final class BridgeMethods {
             il.add(new TypeInsnNode(Opcodes.CHECKCAST, to.getInternalName()));
             return true;
         }
+        if (rule.oldName().equals("getBlockId") && from.getSort() == Type.INT && to.getSort() == Type.OBJECT) { // number 0 was air, and 1.7.10's getBlock never answers null
+            if (!convert(il, from, to, h)) return false;
+            il.add(new MethodInsnNode(Opcodes.INVOKESTATIC, HELPERS147, "blockOrAir", "(Ljava/lang/Object;)Ljava/lang/Object;", false));
+            il.add(new TypeInsnNode(Opcodes.CHECKCAST, to.getInternalName()));
+            return true;
+        }
         String helper = valueHelper(from, to, rule, h);
         if (helper == null) return convert(il, from, to, h);
         // helpers take and return Object so the desc needs no shim types
@@ -438,6 +451,12 @@ public final class BridgeMethods {
      */
     private static boolean convert(InsnList il, Type from, Type to, Hierarchy h) {
         if (from.equals(to)) return true;
+        String chat = chatHelper(from, to, h);
+        if (chat != null) {
+            il.add(new MethodInsnNode(Opcodes.INVOKESTATIC, HELPERS164, chat, "(Ljava/lang/Object;)Ljava/lang/Object;", false));
+            il.add(new TypeInsnNode(Opcodes.CHECKCAST, to.getInternalName()));
+            return true;
+        }
         if (from.getSort() == Type.OBJECT && to.getSort() == Type.OBJECT && to.getInternalName().equals("java/util/Map")
                 && from.getInternalName().equals(h.relocate("net/minecraftforge/registries/IForgeRegistryInternal"))) {   // 1.10's registry callback was handed the slave maps, 1.12's the registry that keeps them
             il.add(new MethodInsnNode(Opcodes.INVOKESTATIC, HELPERS, "slaveMaps", "(Ljava/lang/Object;)Ljava/util/Map;", false));
@@ -562,6 +581,20 @@ public final class BridgeMethods {
         return false;
     }
 
+    /** The {@code Redirects164} helper between 1.7.10's chat component and what stood in its place before (1.6.4's ChatMessageComponent, a text up to 1.5.2), or null. */
+    private static String chatHelper(Type from, Type to, Hierarchy h) {
+        if (from.getSort() != Type.OBJECT || to.getSort() != Type.OBJECT) return null;
+        String chat = h.relocate("net/minecraft/util/IChatComponent");
+        if (!chat.startsWith("legacyconnector/v1_7_10/")) return null;
+        String other = from.getInternalName().equals(chat) ? to.getInternalName() : to.getInternalName().equals(chat) ? from.getInternalName() : null;
+        if (other == null) return null;
+        boolean toNew = to.getInternalName().equals(chat);
+        if (other.equals("java/lang/String")) return toNew ? "textToChat" : "chatToText";
+        return other.equals(h.relocate("net/minecraft/util/ChatMessageComponent")) ? toNew ? "messageToChat" : "chatToMessage" : null;
+    }
+
+    private static final String HELPERS164 = "org/kylebeep/legacyconnector/v1_6_4/bridge/Redirects164";
+    private static final String VEC3 = "net/minecraft/util/Vec3";
     private static final String ACCESS_WORLD_1710 = "org/kylebeep/legacyconnector/v1_7_10/bridge/AccessWorld";
     private static final String ACCESS_WORLD_1122 = "org/kylebeep/legacyconnector/v1_12_2/bridge/AccessWorld1122";
     private static final String GUAVA = "com/google/common/base/";
@@ -645,6 +678,7 @@ public final class BridgeMethods {
             needsConversion |= isGuavaPair(oldArgs[i], newArgs[i]);
             needsConversion |= valueHelper(oldArgs[i], newArgs[i], rule, h) != null;
             needsConversion |= narrows(oldArgs[i], newArgs[i], h);
+            needsConversion |= chatHelper(oldArgs[i], newArgs[i], h) != null;
         }
         InsnList pre = new InsnList();
         if (needsConversion) {
@@ -684,11 +718,14 @@ public final class BridgeMethods {
                         pre.add(new InsnNode(Opcodes.I2F));
                     } else if (oldArgs[i].getSort() == Type.FLOAT && newArgs[j].getSort() == Type.DOUBLE) {
                         pre.add(new InsnNode(Opcodes.F2D));
-                    } else if (isGuavaPair(oldArgs[i], newArgs[j])) {
+                    } else if (isGuavaPair(oldArgs[i], newArgs[j]) || chatHelper(oldArgs[i], newArgs[j], h) != null) {
                         convert(pre, oldArgs[i], newArgs[j], h);
                     } else if (narrows(oldArgs[i], newArgs[j], h)) {
                         pre.add(new TypeInsnNode(Opcodes.CHECKCAST, newArgs[j].getInternalName()));
                     }
+                } else if (rule.source(0) == VEC && j < 3) {
+                    pre.add(new VarInsnNode(Opcodes.ALOAD, slots[0]));
+                    pre.add(new FieldInsnNode(Opcodes.GETFIELD, oldArgs[0].getInternalName(), VEC_FIELDS[j], "D"));
                 } else if (!addStateAt(pre, newArgs[j], rule, receiver, oldArgs, slots, h)) {
                     addDefault(pre, newArgs[j], rule, receiver, h);
                 }
@@ -814,9 +851,11 @@ public final class BridgeMethods {
     /**
      * Sixth-column tokens besides parameter indexes: the old parameter is {@code this}, the item of {@code this} block, the client player, or
      * {@code none} (the new method dropped it: a bridge passes the default value, a rewritten call drops the argument). {@code labelScale} is a dropped
-     * one whose value was a constant: the scale of an entity's name label. {@code placed} is the stack being placed as {@code this} block.
+     * one whose value was a constant: the scale of an entity's name label. {@code placed} is the stack being placed as {@code this} block. {@code vec} (first
+     * old parameter only) is the Vec3 of the new method's first three parameters, which are doubles.
      */
-    static final int THIS = -1, BLOCK_ITEM = -2, PLAYER = -3, NONE = -4, LABEL_SCALE = -5, PLACED = -6;
+    static final int THIS = -1, BLOCK_ITEM = -2, PLAYER = -3, NONE = -4, LABEL_SCALE = -5, PLACED = -6, VEC = -7;
+    private static final String[] VEC_FIELDS = {"xCoord", "yCoord", "zCoord"};
     /** {@code held<p>_<h>}: the stack in the hand of new parameter p (the player) in the hand of new parameter h; encoded as {@code HELD_BASE - (p * 64 + h)}. */
     static final int HELD_BASE = -1000;
     private static final int TYPE_GUARD = -2, SLOT_GUARD = -3;
@@ -830,6 +869,7 @@ public final class BridgeMethods {
             case "none" -> NONE;
             case "labelScale" -> LABEL_SCALE;
             case "placed" -> PLACED;
+            case "vec" -> VEC;
             default -> {
                 if (t.startsWith("held")) {
                     String[] ph = t.substring(4).split("_");

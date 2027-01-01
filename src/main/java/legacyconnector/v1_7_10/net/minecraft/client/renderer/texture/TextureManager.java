@@ -1,6 +1,7 @@
 package legacyconnector.v1_7_10.net.minecraft.client.renderer.texture;
 
 import legacyconnector.v1_7_10.net.minecraft.util.ResourceLocation;
+import org.kylebeep.legacyconnector.v1_7_10.client.DisplayLists;
 import org.kylebeep.legacyconnector.v1_7_10.client.RenderContext;
 import org.kylebeep.legacyconnector.v1_7_10.client.TextureLocations;
 
@@ -31,6 +32,8 @@ public class TextureManager implements ITickable, legacyconnector.v1_7_10.net.mi
         String viaPath = mcc$handlePaths.get(glId);
         if (viaPath != null) mcc$lastPath = viaPath; // a TextureFX binds the id getTexture(path) gave it: Animations147 learns the sheet from the path
         if (org.kylebeep.legacyconnector.core.pack.GeneratedPack.building()) return;
+        int id = glId;
+        if (DisplayLists.recording() && DisplayLists.recordBind(null, false, () -> bindTexture(id))) return;
         var named = mcc$handles.get(glId);
         if (named != null) {
             // a texture of a mod that the game has not loaded yet: bound by location, which loads it

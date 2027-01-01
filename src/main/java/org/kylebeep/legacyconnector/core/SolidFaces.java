@@ -41,6 +41,25 @@ public interface SolidFaces {
         return own != null ? own : state.isFaceSturdy(getter, pos, face);
     }
 
+    /** Blocks the old games had too, by what they ask the block they join, hang on or stand on. The old games asked a question of its own in each. */
+    enum Asker {
+        FENCE, WALL, PANE, TORCH, WALL_TORCH, BUTTON, LADDER, TRIPWIRE_HOOK, WIRE, /** a wire climbs the block to one on top */ WIRE_CLIMBS,
+        /** and is drawn up its side */ WIRE_DRAWN_UP, DIODE, DOOR, RAIL, PLATE
+    }
+
+    /**
+     * What this block answers one of these in the mod's own version, yes or no; null when today's game decides (a mod of a version whose question isn't
+     * known here, or a call that failed). {@code who} is the asking block, {@code face} the side it is on.
+     */
+    default Boolean mcc$holds(Asker asker, net.minecraft.world.level.block.Block who, BlockState state, BlockGetter getter, BlockPos pos, Direction face) {
+        return null;
+    }
+
+    /** The old answer of the block there, or null for any but a hosted one. */
+    static Boolean old(Asker asker, net.minecraft.world.level.block.Block who, BlockState state, BlockGetter getter, BlockPos pos, Direction face) {
+        return state.getBlock() instanceof SolidFaces f ? f.mcc$holds(asker, who, state, getter, pos, face) : null;
+    }
+
     /**
      * Whether something may hold on to a face whose shape does not support it: only ever a yes, a face the shape supports stays one. The top also takes
      * what needs its middle alone when the mod lets a torch stand there.

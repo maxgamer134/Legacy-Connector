@@ -58,6 +58,25 @@ class NamelessPlayer1122Test {
         assertEquals("Sir Figure!", player.getDisplayName().getUnformattedText());
     }
 
+    /** EntityPlayer has sounds of its own, not those of any living thing. */
+    @Test
+    void aPlayerSoundsLikeAPlayer() throws ReflectiveOperationException {
+        var player = viewOf(null);
+        var source = legacyconnector.v1_12_2.net.minecraft.util.DamageSource.GENERIC;
+        assertEquals("minecraft:entity.player.hurt", name(player.getHurtSound(source)));
+        assertEquals("minecraft:entity.player.hurt_on_fire", name(player.getHurtSound(legacyconnector.v1_12_2.net.minecraft.util.DamageSource.ON_FIRE)));
+        assertEquals("minecraft:entity.player.hurt_drown", name(player.getHurtSound(legacyconnector.v1_12_2.net.minecraft.util.DamageSource.DROWN)));
+        assertEquals("minecraft:entity.player.death", name(player.getDeathSound()));
+        assertEquals("minecraft:entity.player.small_fall", name(player.getFallSound(4)));
+        assertEquals("minecraft:entity.player.big_fall", name(player.getFallSound(5)));
+        assertEquals("minecraft:entity.player.swim", name(player.getSwimSound()));
+        assertEquals("minecraft:entity.player.splash", name(player.getSplashSound()));
+    }
+
+    private static String name(legacyconnector.v1_12_2.net.minecraft.util.SoundEvent sound) {
+        return sound.getSoundName().toString();
+    }
+
     @Test
     void aNamedPlayerKeepsItsName() throws ReflectiveOperationException {
         assertEquals("Alex", viewOf(new GameProfile(new UUID(1, 2), "Alex")).getName());

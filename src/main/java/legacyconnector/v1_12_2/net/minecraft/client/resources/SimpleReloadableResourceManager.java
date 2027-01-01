@@ -111,6 +111,11 @@ public class SimpleReloadableResourceManager implements IReloadableResourceManag
         }
     }
 
+    /** A mod asked for a refresh, which told every listener before it returned. */
+    public void mcc$asked() {
+        for (var l : reloadListeners) notify(l, false);
+    }
+
     /** Called after the game reloaded its resources. */
     public void mcc$reloaded() {
         synchronized (toldBeforeStitch()) {
@@ -207,15 +212,17 @@ public class SimpleReloadableResourceManager implements IReloadableResourceManag
         boolean converted = Mcc.CONVERTED.get() != null, fromGame = false;
         for (var file : archivesForNamespace(ns)) {
             java.util.Set<String> names = namesOf(file, ns);
-            Path p = findModResource(names == null ? file.getFile()::findResource
-                    : parts -> names.contains(String.join("/", parts)) ? file.getFile().findResource(parts) : null, ns, raw, lower, converted);
+            java.util.function.Function<String[], Path> resolve = names == null ? file.getFile()::findResource
+                    : parts -> names.contains(String.join("/", parts)) ? file.getFile().findResource(parts) : null;
+            Path p = findModResource(resolve, ns, raw, lower, converted);
             if (p != null) {
-                Path meta = p.resolveSibling(p.getFileName() + ".mcmeta");
+                byte[] meta = org.kylebeep.legacyconnector.core.pack.ModAssetIndex.sections(converted ? null
+                        : regular(resolve.apply(new String[] {"legacyconnector_written", "assets", ns, lower + ".mcmeta"})), p.resolveSibling(p.getFileName() + ".mcmeta"));
                 byte[] stored = Files.readAllBytes(p);
                 boolean game = ns.equals("minecraft") && org.kylebeep.legacyconnector.core.pack.ModAssetIndex.isGame(file);
                 fromGame |= game;
                 if (game) stored = org.kylebeep.legacyconnector.core.pack.GreyPng.coloured(stored);
-                out.add(new Resource(location, org.kylebeep.legacyconnector.v1_12_2.Assets1122.ownModelRead(ns, lower, stored), Files.isRegularFile(meta) ? Files.readAllBytes(meta) : null, file.getFile().getFileName()));
+                out.add(new Resource(location, org.kylebeep.legacyconnector.v1_12_2.Assets1122.ownModelRead(ns, lower, stored), meta, file.getFile().getFileName()));
                 if (first) return out;
             }
         }
@@ -302,11 +309,11 @@ public class SimpleReloadableResourceManager implements IReloadableResourceManag
     }
 
     /**
-     * The original of a model or blockstate file that is kept beside the converted one comes first (a text the mod fills in itself), then the mod file.
+     * The original of a model, blockstate or .mcmeta file that is kept beside the converted one comes first (a text the mod fills in itself), then the mod file.
      * A path that is normalized already is not probed twice. {@code converted}: the file made for the game where the mod's own text is kept only for the mod.
      */
     static Path findModResource(java.util.function.Function<String[], Path> resolve, String ns, String raw, String lower, boolean converted) {
-        if (raw.startsWith("models/") || raw.startsWith("blockstates/")) {
+        if (raw.startsWith("models/") || raw.startsWith("blockstates/") || raw.endsWith(".mcmeta")) {
             for (String kept : converted ? new String[] {"legacyconnector_raw"} : new String[] {"legacyconnector_raw", "legacyconnector_written"}) {
                 Path p = regular(resolve.apply(new String[] {kept, "assets", ns, raw}));
                 if (p != null) return p;
@@ -363,6 +370,12 @@ public class SimpleReloadableResourceManager implements IReloadableResourceManag
                 out.add(new Resource(location, horse, null, "vanilla"));
                 return;
             }
+            // sheets put together from today's files (all paintings, the map markers), as they are for binding
+            byte[] sheet = location.getNamespace().equals("minecraft") ? org.kylebeep.legacyconnector.v1_7_10.client.LegacyEntityTextures.sheetFile(path) : null;
+            if (sheet != null) {
+                out.add(new Resource(location, sheet, null, "vanilla"));
+                return;
+            }
             var id = net.minecraft.resources.ResourceLocation.tryBuild(org.kylebeep.legacyconnector.v1_12_2.UnitIds1122.own(location.getNamespace()), path);
             if (id == null) id = location.mcc$modern();
             for (var r : manager.getResourceStack(id)) {
@@ -388,10 +401,6 @@ public class SimpleReloadableResourceManager implements IReloadableResourceManag
                     try (var in = supplier.get()) {
                         out.add(new Resource(location, org.kylebeep.legacyconnector.core.pack.GreyPng.coloured(in.readAllBytes()), null, "vanilla"));
                     }
-                } else if (location.getNamespace().equals("minecraft") && path.equals("textures/painting/paintings_kristoffer_zetterstrand.png")) {
-                    // 1.12's sheet of all paintings, split into a file per painting since: composed, as it is for binding
-                    byte[] sheet = org.kylebeep.legacyconnector.v1_7_10.client.LegacyEntityTextures.paintingsPng(manager);
-                    if (sheet != null) out.add(new Resource(location, sheet, null, "vanilla"));
                 }
             }
         }

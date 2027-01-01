@@ -16,7 +16,9 @@ import net.minecraft.sounds.SoundEvents;
 
 /** 1.12.2 horse that can carry a chest (donkeys, mules, llamas). */
 public abstract class AbstractChestHorse extends AbstractHorse {
-    private static final DataParameter<Boolean> DATA_ID_CHEST = EntityDataManager.createKey(AbstractChestHorse.class, DataSerializers.BOOLEAN);
+    private static final DataParameter<Boolean> DATA_ID_CHEST =
+            org.kylebeep.legacyconnector.v1_12_2.entity.VanillaDataKey1122.game(AbstractChestHorse.class, legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.BOOLEAN, net.minecraft.world.entity.animal.horse.AbstractChestedHorse.class,
+                    (v, m) -> m.hasChest(), (v, m, value) -> v.setChested(value)); // with room in it
 
     public AbstractChestHorse(World world) {
         super(world);

@@ -26,6 +26,7 @@ import org.slf4j.LoggerFactory;
 public final class CoreModPlugins {
     private static final Logger LOG = LoggerFactory.getLogger("LegacyConnector/CoreMods");
     private static final String RESOURCE = "META-INF/legacyconnector-coremod.txt";
+    private static final String TWEAKERS = "META-INF/legacyconnector-tweaker.txt";
     private static boolean ran;
 
     private CoreModPlugins() {}
@@ -65,7 +66,11 @@ public final class CoreModPlugins {
         for (String name : classes) {
             timed(name, loader, () -> {
                 legacyconnector.v1_7_10.cpw.mods.fml.relauncher.FMLInjectionData.mcc$setMcVersion(versions.getOrDefault(name, "1.7.10"));
+                var launch = legacyconnector.v1_7_10.net.minecraft.launchwrapper.Launch.classLoader;
+                launch.addTransformerExclusion(name); // as FML, before it loads the class
                 Class<?> cls = Class.forName(name, true, loader);
+                var excluded = cls.getAnnotation(IFMLLoadingPlugin.TransformerExclusions.class);
+                if (excluded != null) for (String prefix : excluded.value()) launch.addTransformerExclusion(prefix);
                 Object plugin = cls.getDeclaredConstructor().newInstance();
                 var index = cls.getAnnotation(IFMLLoadingPlugin.SortingIndex.class);
                 synchronized (plugins) {
@@ -83,6 +88,7 @@ public final class CoreModPlugins {
         for (Object[] o : ordered) {
             if (o[1] instanceof IEarlyMixinLoader early) timed((String) o[0], loader, () -> askForMixins(early, loaded));
         }
+        runTweakers(loader, gameDir);
         for (Object[] o : ordered) {
             String name = (String) o[0];
             timed(name, loader, () -> {
@@ -91,6 +97,35 @@ public final class CoreModPlugins {
             });
         }
         org.kylebeep.legacyconnector.core.CoremodStaticState.apply(mc -> !mc.equals("1.12.2"), name -> Class.forName(name, true, loader));
+    }
+
+    /**
+     * The tweakers the mods' manifests name, by their {@code TweakOrder}: made, given the launch options and the class loader as LaunchWrapper did. The transformers they
+     * register ran over the mods' classes before the translation; what the mod's own code asks of its tweaker is set up here.
+     */
+    static void runTweakers(ClassLoader loader, File gameDir) {
+        List<Map.Entry<Integer, String>> tweakers = new ArrayList<>();
+        try {
+            var urls = loader.getResources(TWEAKERS);
+            while (urls.hasMoreElements()) {
+                try (InputStream in = urls.nextElement().openStream()) {
+                    String[] lines = new String(in.readAllBytes(), StandardCharsets.UTF_8).trim().split("\\R");
+                    tweakers.add(Map.entry(lines.length > 1 ? Integer.parseInt(lines[1].trim()) : 0, lines[0].trim()));
+                }
+            }
+        } catch (java.io.IOException | RuntimeException e) {
+            LOG.warn("Could not list the mods' tweakers: {}", e.toString());
+        }
+        tweakers.sort(Map.Entry.<Integer, String>comparingByKey().thenComparing(Map.Entry.comparingByValue()));
+        for (var t : tweakers) {
+            timed(t.getValue(), loader, () -> {
+                Object made = Class.forName(t.getValue(), true, loader).getDeclaredConstructor().newInstance();
+                if (!(made instanceof legacyconnector.v1_7_10.net.minecraft.launchwrapper.ITweaker tweaker)) return;
+                tweaker.acceptOptions(new ArrayList<>(), gameDir, new File(gameDir, "assets"), null);
+                tweaker.injectIntoClassLoader(legacyconnector.v1_7_10.net.minecraft.launchwrapper.Launch.classLoader);
+                LOG.info("Legacy tweaker {} ran", t.getValue());
+            });
+        }
     }
 
     /** What the coremods listed: {@code <config> <mixin>}. */
@@ -170,8 +205,13 @@ public final class CoreModPlugins {
         data.put("coremodList", plugins);
         p.injectData(data);
         // FML registered the plugin's mod container as a mod: mods check isModLoaded("<its id>").
-        String containerClass = p.getModContainerClass();
-        if (containerClass != null && !containerClass.isEmpty()) {
+        List<String> listed = legacyconnector.v1_7_10.cpw.mods.fml.relauncher.FMLInjectionData.containers;
+        Set<String> containerClasses = new LinkedHashSet<>();
+        String own = p.getModContainerClass();
+        if (own != null) containerClasses.add(own);
+        for (String c : List.copyOf(listed)) if (LISTED_CONTAINERS.add(c)) containerClasses.add(c); // those the plugin put on FML's own list
+        for (String containerClass : containerClasses) {
+            if (containerClass.isEmpty()) continue;
             Object container = containerClass.equals(cls.getName()) ? plugin
                     : Class.forName(containerClass, true, loader).getDeclaredConstructor().newInstance();
             if (container instanceof legacyconnector.v1_7_10.cpw.mods.fml.common.ModContainer mc) {
@@ -198,6 +238,9 @@ public final class CoreModPlugins {
         data.put("deobfuscationFileName", "/deobfuscation_data-1.7.10.lzma");
         return data;
     }
+
+    /** The entries of FML's list of extra mod containers that are registered already. */
+    private static final Set<String> LISTED_CONTAINERS = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
     private static Map<String, Object> baseData(File gameDir, Class<?> plugin) {
         Map<String, Object> data = new HashMap<>();

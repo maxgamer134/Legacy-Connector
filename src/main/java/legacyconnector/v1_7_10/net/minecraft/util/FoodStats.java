@@ -6,7 +6,7 @@ import net.minecraft.world.food.FoodData;
 
 /** View over the player's modern {@link FoodData}. */
 public class FoodStats {
-    private final FoodData mcc$food;
+    private FoodData mcc$food;
 
     /** Phantom fields: accesses are redirected to the {@code mcc$get$}/{@code mcc$set$} accessors below. */
     @Deprecated
@@ -72,6 +72,16 @@ public class FoodStats {
         this.mcc$food = food;
     }
 
+    /** The player's world was left: the numbers stay as they are, the player's own food data (which knows the player) goes. A mod's own food data stays. */
+    public final void mcc$left() {
+        if (mcc$food.getClass() != net.minecraft.world.food.FoodData.class) return;
+        net.minecraft.nbt.CompoundTag now = new net.minecraft.nbt.CompoundTag();
+        mcc$food.addAdditionalSaveData(now);
+        net.minecraft.world.food.FoodData last = new net.minecraft.world.food.FoodData();
+        last.readAdditionalSaveData(now);
+        mcc$food = last;
+    }
+
     public FoodData mcc$modern() {
         return mcc$food;
     }
@@ -102,7 +112,7 @@ public class FoodStats {
     }
 
     public void addStats(int food, float saturation) {
-        mcc$food.eat(food, saturation);
+        org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesHeads.feed(this, mcc$food, food, saturation);
     }
 
     public void addStats(ItemFood item, ItemStack stack) {

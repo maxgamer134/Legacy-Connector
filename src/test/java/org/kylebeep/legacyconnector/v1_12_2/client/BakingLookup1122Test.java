@@ -52,4 +52,27 @@ class BakingLookup1122Test {
         assertNull(CustomModels1122.present(map, UNKNOWN));
         assertNull(CustomModels1122.present(null, KNOWN));
     }
+
+    /** On a resource reload the game's manager still has the last bake: neither its missing model nor its other models are the new bake's. */
+    @Test
+    void theLastBakeIsNotAskedDuringTheNext() {
+        BakedModel lastMissing = model(), last = model(), freshMissing = model(), fresh = model();
+        Map<ModelResourceLocation, BakedModel> manager = Map.of(KNOWN, last);
+        java.util.function.Function<ModelResourceLocation, BakedModel> asked = location -> manager.getOrDefault(location, lastMissing);
+        Map<ModelResourceLocation, BakedModel> baking = new HashMap<>(Map.of(ModelBakery.MISSING_MODEL_VARIANT, freshMissing));
+        assertNull(Models1122.modelOf(baking, asked, lastMissing, UNKNOWN));
+        assertNull(Models1122.modelOf(baking, asked, lastMissing, KNOWN));
+        baking.put(KNOWN, fresh);
+        assertSame(fresh, Models1122.modelOf(baking, asked, lastMissing, KNOWN));
+    }
+
+    @Test
+    void betweenBakesTheManagerAnswers() {
+        BakedModel lastMissing = model(), last = model();
+        Map<ModelResourceLocation, BakedModel> manager = Map.of(KNOWN, last);
+        assertSame(last, Models1122.modelOf(null, location -> manager.getOrDefault(location, lastMissing), lastMissing, KNOWN));
+        assertNull(Models1122.modelOf(null, location -> manager.getOrDefault(location, lastMissing), lastMissing, UNKNOWN));
+        assertNull(Models1122.modelOf(null, location -> null, null, KNOWN)); // before the first bake
+        assertNull(Models1122.modelOf(null, null, null, KNOWN)); // before there is a manager
+    }
 }

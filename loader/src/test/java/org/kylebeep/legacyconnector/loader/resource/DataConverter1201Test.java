@@ -491,6 +491,28 @@ class DataConverter1201Test {
         assertTrue(second.contains("\"neoforge:not\"") && second.contains("\"id\":\"x:w\"") && second.contains("neoforge:conditions"), second);
     }
 
+    /** Forge's RecipeManager skipped the whole file when its own conditions did not hold; its advancements asked the branches only. */
+    @Test
+    void theConditionsOfAConditionalRecipeFileHoldForEveryBranch() {
+        String json = """
+                {"type":"forge:conditional","conditions":[{"type":"forge:mod_loaded","modid":"a"}],"recipes":[
+                 {"conditions":[{"type":"forge:true"}],"recipe":{"type":"m:ore","ingredient":{"item":"a:b"}}},
+                 {"conditions":[{"type":"forge:mod_loaded","modid":"c"}],"recipe":{"type":"m:ore","ingredient":{"item":"a:d"}}}]}""";
+        List<DataConverter1201.Out> outs = DataConverter1201.convert("data/m/recipes/c.json", json.getBytes(StandardCharsets.UTF_8), new DataConverter1201.Stats());
+        assertEquals(2, outs.size());
+        same("[{\"type\":\"neoforge:mod_loaded\",\"modid\":\"a\"},{\"type\":\"neoforge:true\"}]", conditions(outs.get(0)));
+        same("[{\"type\":\"neoforge:mod_loaded\",\"modid\":\"a\"},{\"type\":\"neoforge:mod_loaded\",\"modid\":\"c\"}]", conditions(outs.get(1)));
+        String advancement = """
+                {"conditions":[{"type":"forge:mod_loaded","modid":"a"}],"advancements":[
+                 {"conditions":[{"type":"forge:true"}],"advancement":{"criteria":{"x":{"trigger":"minecraft:tick"}}}}]}""";
+        outs = DataConverter1201.convert("data/m/advancements/c.json", advancement.getBytes(StandardCharsets.UTF_8), new DataConverter1201.Stats());
+        same("[{\"type\":\"neoforge:true\"}]", conditions(outs.get(0)));
+    }
+
+    private static JsonElement conditions(DataConverter1201.Out out) {
+        return JsonParser.parseString(new String(out.data(), StandardCharsets.UTF_8)).getAsJsonObject().get("neoforge:conditions");
+    }
+
     /**
      * A mod's own shears-only match_tool (1.16 "item", now "items"; or 1.20 "items") also takes NeoForge's shears_dig ability, as NeoForge gave vanilla's
      * tables; a match_tool with more than the item stays as it is.
@@ -1079,6 +1101,23 @@ class DataConverter1201Test {
         same("{\"type\":\"neoforge:tag\",\"amount\":100,\"tag\":\"c:milk\"}", o.getAsJsonArray("ingredients").get(2));
         same("{\"id\":\"m:out\",\"count\":2,\"chance\":0.5}", o.getAsJsonArray("results").get(0));
         same("{\"id\":\"minecraft:lava\",\"amount\":50}", o.getAsJsonArray("results").get(1));
+    }
+
+    @Test
+    void theDataOfACreateRecipesFluidIsKept() {
+        JsonObject o = one("data/m/recipes/brew.json", """
+                {"type":"create:mixing",
+                 "ingredients":[{"fluid":"create:potion","nbt":{"Bottle":"SPLASH","Potion":"minecraft:swiftness"},"amount":250},
+                                {"fluid":"m:goo","nbt":"{level:3}","amount":10},{"fluid":"minecraft:water","nbt":{},"amount":5}],
+                 "results":[{"fluid":"create:potion","amount":50,"nbt":{"Bottle":"REGULAR","Potion":"minecraft:healing"}},{"fluid":"m:goo","amount":7,"nbt":{"level":4}}]}""",
+                "data/m/recipe/brew.json").getAsJsonObject();
+        var in = o.getAsJsonArray("ingredients");
+        same("{\"type\":\"legacyconnector:old_fluid_data\",\"amount\":250,\"fluids\":\"create:potion\",\"components\":{\"minecraft:potion_contents\":{\"potion\":\"minecraft:swiftness\"},\"create:potion_fluid_bottle_type\":\"splash\"}}", in.get(0));
+        same("{\"type\":\"legacyconnector:old_fluid_data\",\"amount\":10,\"fluids\":\"m:goo\",\"components\":{\"minecraft:custom_data\":\"{level:3}\"}}", in.get(1));
+        same("{\"type\":\"neoforge:single\",\"amount\":5,\"fluid\":\"minecraft:water\"}", in.get(2));
+        var out = o.getAsJsonArray("results");
+        same("{\"id\":\"create:potion\",\"amount\":50,\"components\":{\"minecraft:potion_contents\":{\"potion\":\"minecraft:healing\"},\"create:potion_fluid_bottle_type\":\"regular\"}}", out.get(0));
+        same("{\"id\":\"m:goo\",\"amount\":7,\"components\":{\"minecraft:custom_data\":\"{level:4}\"}}", out.get(1));
     }
 
     @Test
@@ -1813,5 +1852,21 @@ class DataConverter1201Test {
         same("{\"id\":\"m:planks\",\"count\":6}", sawing.get("main_output"));
         same("{\"id\":\"m:sawdust\"}", sawing.get("secondary_output"));
         assertEquals(0.25, sawing.get("secondary_chance").getAsDouble());
+    }
+
+    @Test
+    void copyNbtReadsWhatModsKeepWhereItIsSavedNow() {
+        same("[{\"function\":\"legacyconnector:copy_nbt\",\"source\":\"this\",\"ops\":[{\"source\":\"NeoForgeData.m.soul\",\"target\":\"Soul\",\"op\":\"replace\"},"
+                        + "{\"source\":\"ForgeDataX\",\"target\":\"X\",\"op\":\"replace\"}]}]",
+                lootFunctions("[{\"function\":\"minecraft:copy_nbt\",\"source\":\"this\",\"ops\":[{\"source\":\"ForgeData.m.soul\",\"target\":\"Soul\",\"op\":\"replace\"},"
+                        + "{\"source\":\"ForgeDataX\",\"target\":\"X\",\"op\":\"replace\"}]}]"));
+    }
+
+    @Test
+    void aConditionOnForgeIsOneOnNeoForge() {
+        String in = "{\"type\":\"minecraft:crafting_shapeless\",\"conditions\":[{\"type\":\"forge:mod_loaded\",\"modid\":\"forge\"},{\"type\":\"forge:mod_loaded\",\"modid\":\"other\"}],"
+                + "\"ingredients\":[{\"item\":\"minecraft:dirt\"}],\"result\":{\"item\":\"m:a\"}}";
+        String out = one("data/m/recipes/a.json", in, "data/m/recipe/a.json").toString();
+        assertTrue(out.contains("\"modid\":\"neoforge\"") && out.contains("\"modid\":\"other\"") && !out.contains("\"modid\":\"forge\""), out);
     }
 }

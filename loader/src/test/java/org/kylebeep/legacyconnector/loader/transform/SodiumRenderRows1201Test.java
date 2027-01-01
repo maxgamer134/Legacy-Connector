@@ -218,6 +218,21 @@ class SodiumRenderRows1201Test {
         assertEquals(LISTS + ".pose(Ljava/lang/Object;)" + pose, made.owner + "." + made.name + made.desc);
     }
 
+    @Test
+    void embeddiumsDrawsHandTheOldHooksAPose() {
+        String type = "Lnet/minecraft/client/renderer/RenderType;", pose = "Lcom/mojang/blaze3d/vertex/PoseStack;";
+        ClassNode n = mixin("org/embeddedt/embeddium/impl/render/EmbeddiumWorldRenderer", "drawChunkLayer", "(" + type + pose + "DDD" + CI + ")V", Opcodes.ACC_PRIVATE);
+        run(n);
+        assertEquals("drawChunkLayer(" + type + "Lorg/joml/Matrix4f;DDD)V", selector(injected(n)));
+        assertEquals("(" + type + "Lorg/joml/Matrix4f;DDD" + CI + ")V", injected(n).desc);
+
+        String rest = "Lnet/minecraft/client/renderer/RenderBuffers;Lit/unimi/dsi/fastutil/longs/Long2ObjectMap;Lnet/minecraft/client/Camera;F";
+        n = mixin("org/embeddedt/embeddium/impl/render/EmbeddiumWorldRenderer", "renderBlockEntities", "(" + pose + rest + CI + ")V", Opcodes.ACC_PRIVATE);
+        run(n);
+        assertEquals("renderBlockEntities(Lorg/joml/Matrix4f;" + rest + ")V", selector(injected(n)));
+        assertEquals("(Lorg/joml/Matrix4f;" + rest + CI + ")V", injected(n).desc);
+    }
+
     private static void shadowField(ClassNode n, String name, String desc) {
         n.visitField(Opcodes.ACC_PRIVATE, name, desc, null, null).visitAnnotation(SHADOW, true).visitEnd();
     }

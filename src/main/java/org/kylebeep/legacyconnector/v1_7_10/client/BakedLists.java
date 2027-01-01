@@ -40,6 +40,8 @@ import org.slf4j.LoggerFactory;
  * the shadow pass, under a legacy projection or texture matrix (but for a projective texture, whose projection the draw hands to the program), nested calls, lists with translucent (sorted) render types, and lists
  * over the memory cap.</p>
  *
+ * <p>Two things a list may leave changed: the colour and the texture it bound last. The baked list sets them as its replay would.</p>
+ *
  * <p>One mesh is enough for most lists. A list called under several states in a frame (a sky dome drawn with one texture after the other) gets a copy
  * per state, like a vertex buffer ({@link KeptDraw}).</p>
  *
@@ -66,32 +68,45 @@ final class BakedLists {
 
     /** The baked meshes of a list, valid for the state they were made under. */
     static final class Baked {
-        final RenderContext.BakeState key, keyNoColor;
+        /** The state it was made under, without what the geometry does not depend on. */
+        final RenderContext.BakeState key;
         final Seg[] segs;
         final long bytes;
         /** Whether the geometry depends on the colour the list was called with (then it is part of the key). */
         final boolean colorDependent;
+        /** Whether it depends on the texture the list was called with: not when the list binds its own before it draws. */
+        final boolean textureDependent;
         /** The colour the list leaves current when it sets one itself (a list that colours its own draws), else null. */
         final float[] setsColor;
+        /** The texture the list leaves bound when it binds another one than it was called with, else null. */
+        final RenderContext.BoundTexture setsTexture;
         /** The box of all vertices in list space (min x, y, z, max x, y, z), null when unknown. */
         final float[] bounds;
         /** The lights, in list space, that its tinted corners were coloured for ({@link LitTint}), null when there are none. */
         final Vector3f[] litFor;
 
-        Baked(RenderContext.BakeState key, Seg[] segs, long bytes, boolean colorDependent, float[] setsColor, float[] bounds, Vector3f[] litFor) {
+        Baked(RenderContext.BakeState key, Seg[] segs, long bytes, boolean colorDependent, boolean textureDependent, float[] setsColor,
+                RenderContext.BoundTexture setsTexture, float[] bounds, Vector3f[] litFor) {
             this.bounds = bounds;
             this.litFor = litFor;
-            this.key = key;
-            this.keyNoColor = RenderContext.withoutColor(key);
+            this.key = RenderContext.without(key, !colorDependent, !textureDependent);
             this.segs = segs;
             this.bytes = bytes;
             this.colorDependent = colorDependent;
+            this.textureDependent = textureDependent;
             this.setsColor = setsColor;
+            this.setsTexture = setsTexture;
+        }
+
+        /** Leaves current what replaying the list would have left. */
+        void leave() {
+            if (setsColor != null) RenderContext.setColorAfterBake(setsColor);
+            if (setsTexture != null) RenderContext.setTextureAfterBake(setsTexture);
         }
 
         boolean matches(RenderContext.BakeState now) {
             if (key.light() != now.light()) return false; // what differs most often, before all the rest is compared
-            if (!(colorDependent ? key.equals(now) : keyNoColor.equals(RenderContext.withoutColor(now)))) return false;
+            if (!key.equals(RenderContext.without(now, !colorDependent, !textureDependent))) return false;
             if (litFor == null) return true;
             Vector3f[] lights = RenderContext.callerLights();
             return lights != null && litFor[0].distanceSquared(lights[0]) < 1.0E-4F && litFor[1].distanceSquared(lights[1]) < 1.0E-4F;
@@ -118,19 +133,21 @@ final class BakedLists {
         RenderType sorted;
         /**
          * Sorting changes nothing for geometry of one opaque-or-clear texture at full alpha (alpha blending of opaque texels replaces
-         * what is behind them, whatever the order; legacy GL did not sort either), so such a list may be baked with a translucent type.
+         * what is behind them, whatever the order; legacy GL did not sort either), so such a list may be baked with a translucent type. Asked for each
+         * render type, with the texture bound at its first draw: a list may bind several.
          */
-        final boolean unsortedOk;
+        final java.util.function.Predicate<net.minecraft.resources.ResourceLocation> unsortedOk;
 
-        Recorder(boolean unsortedOk) {
+        Recorder(java.util.function.Predicate<net.minecraft.resources.ResourceLocation> unsortedOk) {
             this.unsortedOk = unsortedOk;
         }
 
         @Override
         public VertexConsumer getBuffer(RenderType type) {
+            RenderContext.bakeDraws();
             Part p = parts.get(type);
             if (p == null) {
-                if (type.sortOnUpload() && !unsortedOk && sorted == null) sorted = type;
+                if (type.sortOnUpload() && sorted == null && !unsortedOk.test(RenderContext.texture())) sorted = type;
                 parts.put(type, p = new Part(type));
             }
             return p.builder;
@@ -165,7 +182,11 @@ final class BakedLists {
         if (e.layers == null && KeptDraw.Layers.watching(KeptDraw.frame())) e.layers = new KeptDraw.Layers();
         if (e.layers != null && e.layers.wantsBox() && e.baked instanceof Baked known) e.layers.box(known.bounds);
         if (e.layers != null && now.depthTest() && e.layers.pass(KeptDraw.frame(), false, now.depthWrite(), RenderContext::poseKey)) return false;
-        int calls = ++e.calls;
+        if (++e.calls >= KeptDraw.REMEMBERED) { // see there
+            e.calls /= 2;
+            e.bakes /= 2;
+        }
+        int calls = e.calls;
         Baked b = (Baked) e.baked;
         if (b == null || !b.matches(now)) {
             if (calls < 2) return false; // a list called once is not worth the second run
@@ -187,7 +208,7 @@ final class BakedLists {
             if (b == null) return false;
         }
         if (!draw(b)) return false;
-        if (b.setsColor != null) RenderContext.setColorAfterBake(b.setsColor); // what replaying the list would have left current
+        b.leave();
         return true;
     }
 
@@ -230,7 +251,7 @@ final class BakedLists {
         if (store.layers.wantsBox()) store.layers.box(b.bounds);
         RenderContext.flushPending();
         if (!draw(b)) return false;
-        if (b.setsColor != null) RenderContext.setColorAfterBake(b.setsColor);
+        b.leave();
         return true;
     }
 
@@ -286,25 +307,31 @@ final class BakedLists {
         if (e == null || !(e.baked instanceof Baked b)) return false;
         RenderContext.flushPending();
         if (!draw(b, true)) return false;
-        if (b.setsColor != null) RenderContext.setColorAfterBake(b.setsColor);
+        b.leave();
         return true;
     }
 
     /** {@code unsorted}: blended quads keep the order they were made in, whatever their texture. */
     private static Baked bake(DisplayLists.Entry e, RenderContext.BakeState now, boolean unsorted) {
         // a texture a mod loaded through raw GL (legacyconnector:gl/<id>) cannot be scanned: legacy GL never sorted either, so full alpha is enough
-        boolean rawGl = now.texture() != null && "legacyconnector".equals(now.texture().getNamespace()) && now.texture().getPath().startsWith("gl/");
-        Recorder rec = new Recorder(unsorted || now.a() >= 0.999F && (rawGl || TextureAlpha.binary(now.texture())));
+        Recorder rec = new Recorder(texture -> {
+            boolean rawGl = texture != null && "legacyconnector".equals(texture.getNamespace()) && texture.getPath().startsWith("gl/");
+            return unsorted || now.a() >= 0.999F && (rawGl || TextureAlpha.binary(texture));
+        });
         RenderContext.BakeRun run = RenderContext.beginBake(rec, e.slot);
         String why = null;
         long quads0 = RenderContext.quads();
         boolean dep = true;
         float[] sets = null;
+        boolean depTexture = true;
+        RenderContext.BoundTexture setsTexture = null;
         Vector3f[] litFor = null;
         try {
             DisplayLists.runActions(e);
             dep = RenderContext.bakeColorDependent(run);
             sets = RenderContext.bakeColorSet(run);
+            depTexture = RenderContext.bakeTextureDependent(run);
+            setsTexture = RenderContext.bakeTextureSet(run, now);
             litFor = RenderContext.bakeLights(run);
             if (rec.sorted != null) why = "translucent render type " + rec.sorted;
             else if (run.ownState()) why = "a clip plane, secondary colour, stipple, fog coordinate or edge flag of its own";
@@ -363,7 +390,7 @@ final class BakedLists {
             LOG.info("display list baked: {} actions, {} bytes, replay drew {} primitives, segments {}, key polygonMode={} colour={},{},{},{} light={}", e.actions.length,
                     bytes, RenderContext.quads() - quads0, sb, now.polygonFront(), now.r(), now.g(), now.b(), now.a(), now.light());
         }
-        Baked nb = new Baked(now, segs.toArray(new Seg[0]), bytes, dep, dep ? null : sets, bounds[0] <= bounds[3] ? bounds : null, litFor);
+        Baked nb = new Baked(now, segs.toArray(new Seg[0]), bytes, dep, depTexture, dep ? null : sets, setsTexture, bounds[0] <= bounds[3] ? bounds : null, litFor);
         Baked old = (Baked) e.baked;
         e.baked = nb;
         BYTES.addAndGet(bytes);

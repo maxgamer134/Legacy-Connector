@@ -57,7 +57,7 @@ public class TileEntityEnchantmentTable extends TileEntity {
     private void mcc$name() {
         if (mcc$table == null) return;
         mcc$table.setCustomName(hasCustomInventoryName() ? net.minecraft.network.chat.Component.literal(field_145922_s) : null);
-        mcc$table.setChanged();
+        org.kylebeep.legacyconnector.core.NeighbourUpdates.changed(mcc$table);
     }
 
     @Override

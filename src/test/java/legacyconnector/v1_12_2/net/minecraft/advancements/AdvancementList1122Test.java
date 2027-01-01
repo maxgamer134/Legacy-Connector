@@ -52,7 +52,11 @@ class AdvancementList1122Test {
                 .getDeclaredConstructor(net.minecraft.server.packs.resources.CloseableResourceManager.class, ReloadableServerResources.class);
         packs.setAccessible(true);
         Allocated.set(server, MinecraftServer.class, "resources", packs.newInstance(null, data));
-        Allocated.set(server, MinecraftServer.class, "registries", net.minecraft.server.RegistryLayer.createRegistryAccess());
+        // not RegistryLayer.createRegistryAccess: that closes the game's registries for every test after this one
+        var layers = Allocated.of(net.minecraft.core.LayeredRegistryAccess.class);
+        Allocated.set(layers, net.minecraft.core.LayeredRegistryAccess.class, "composite",
+                net.minecraft.core.RegistryAccess.fromRegistryOfRegistries(net.minecraft.core.registries.BuiltInRegistries.REGISTRY));
+        Allocated.set(server, MinecraftServer.class, "registries", layers);
         var read = new HashMap<net.minecraft.resources.ResourceLocation, AdvancementHolder>();
         for (var holder : List.of(holder("coils:root", null), holder("coils:wire", "coils:root"), holder("coils:spool", "coils:wire"))) read.put(holder.id(), holder);
         game.advancements = Map.copyOf(read);
@@ -103,6 +107,29 @@ class AdvancementList1122Test {
         var made = game.get(net.minecraft.resources.ResourceLocation.parse("coils:made_below"));
         assertEquals(Set.of("never"), made.value().criteria().keySet());
         assertEquals("coils:made", AdvancementManager.INSTANCE.getAdvancement(new ResourceLocation("coils:made_below")).getParent().getId().toString());
+    }
+
+    private static Object field(String name) throws Exception {
+        var field = AdvancementList.class.getDeclaredField(name);
+        field.setAccessible(true);
+        return field.get(list());
+    }
+
+    /** Mods reach the list's own fields by name. */
+    @Test
+    @SuppressWarnings("unchecked")
+    void theFieldsShowTheTree() throws Exception {
+        var all = (Map<ResourceLocation, Advancement>) field("advancements");
+        var roots = (Set<Advancement>) field("roots");
+        var others = (Set<Advancement>) field("nonRoots");
+        var root = AdvancementManager.INSTANCE.getAdvancement(new ResourceLocation("coils:root"));
+        assertEquals(3, all.size());
+        assertEquals(root, all.get(new ResourceLocation("coils:root")));
+        assertEquals(Set.of(root), roots);
+        assertEquals(2, others.size());
+        all.remove(new ResourceLocation("coils:wire"));
+        assertEquals(Set.of("root"), names());
+        assertEquals(0, others.size());
     }
 
     @Test

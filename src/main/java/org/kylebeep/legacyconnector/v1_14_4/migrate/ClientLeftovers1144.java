@@ -1,6 +1,5 @@
 package org.kylebeep.legacyconnector.v1_14_4.migrate;
 
-import com.google.common.collect.ImmutableList;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.lang.invoke.MethodType;
@@ -131,9 +130,6 @@ public final class ClientLeftovers1144 {
                 0.0F, 0.0F, 0.0F, 0.4F);
         com.mojang.blaze3d.systems.RenderSystem.disableBlend();
     }
-
-    /** 1.14's stonecutter kept the items it takes for shift-clicks; since 1.15 it asks the recipes, so a mod's list is not needed. */
-    public static void validItems(ImmutableList<?> items) {}
 
     // ---- biome colours
 

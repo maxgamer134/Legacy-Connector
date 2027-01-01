@@ -83,6 +83,14 @@ public final class NetworkHooks {
     }
 
     /**
+     * Forge 36's {@code registerClientLoginChannel(connection)}: a client about to log in knows nothing of the server yet, and Forge's handshake starts on
+     * the connection. NeoForge starts its own in the configuration phase, so only what an earlier login on this connection told is forgotten.
+     */
+    public static synchronized void registerClientLoginChannel(net.minecraft.network.Connection connection) {
+        ConnectionExchange.forget(connection);
+    }
+
+    /**
      * {@code NetworkHooks.isVanillaConnection(connection)}: whether the other end is a game without this loader. Forge knew from the first packet, NeoForge
      * finds out in the configuration phase: until the game begins the answer is no.
      */

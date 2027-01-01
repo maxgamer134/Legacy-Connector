@@ -52,7 +52,7 @@ public abstract class Render<T extends Entity> {
     }
 
     protected void renderName(T entity, double x, double y, double z) {
-        if (canRenderName(entity)) renderLivingLabel(entity, entity.getDisplayName().getFormattedText(), x, y, z, 64);
+        if (org.kylebeep.legacyconnector.client.HostedNames.shown(entity.mcc$entity, canRenderName(entity))) renderLivingLabel(entity, org.kylebeep.legacyconnector.client.HostedNames.text(entity.mcc$entity, entity.getDisplayName().getFormattedText()), x, y, z, 64);
     }
 
     protected boolean canRenderName(T entity) {
@@ -210,6 +210,11 @@ public abstract class Render<T extends Entity> {
     /** The shadow radius the modern renderer gives the entity. */
     public float mcc$shadowSize() {
         return shadowSize;
+    }
+
+    /** How dark the shadow is, 1 for a full one ({@code renderShadow}). */
+    public float mcc$shadowOpaque() {
+        return shadowOpaque;
     }
 
     /** {@link #mcc$shadowSize()} for this entity: 1.12.2 scaled a mob's shadow with its size and halved a young one's. */

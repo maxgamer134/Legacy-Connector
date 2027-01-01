@@ -67,6 +67,23 @@ class ForgeLanguageProvidersTest {
         assertThrows(ArchiveBudget.LimitException.class, () -> Forge1201Holdbacks.nested(jar, new java.util.HashSet<>(), 1, new ArchiveBudget(50_000, 200_000)));
     }
 
+    private static String provider(String service, String cls) throws Exception {
+        return new String(zip("META-INF/MANIFEST.MF", manifest("LANGPROVIDER"), "META-INF/services/" + service, cls + "\n"), StandardCharsets.ISO_8859_1);
+    }
+
+    /** The layout of the real pairs: the old build and the 1.21.1 one, each a library around the provider, with other class names in one package. */
+    @Test
+    void theInstalledBuildFor1211IsKnownByItsPackage() throws Exception {
+        String forge = "net.minecraftforge.forgespi.language.IModLanguageProvider", neo = "net.neoforged.neoforgespi.language.IModLanguageLoader";
+        Path old = write("lang-4.jar", zip("META-INF/MANIFEST.MF", manifest("LIBRARY"), "META-INF/jarjar/l.jar", provider(forge, "some.lang.OldProvider")));
+        Path same = write("lang-5.jar", zip("META-INF/MANIFEST.MF", manifest("LIBRARY"), "META-INF/jarjar/l.jar", provider(neo, "some.lang.neoforge.Loader")));
+        Path other = write("other.jar", zip("META-INF/MANIFEST.MF", manifest("LIBRARY"), "META-INF/jarjar/l.jar", provider(neo, "another.Loader")));
+        assertTrue(ForgeLanguageProviders.nativeBuildInstalled(old, Forge1201Holdbacks.languageTokens(java.util.List.of(old, other, same))));
+        assertFalse(ForgeLanguageProviders.nativeBuildInstalled(old, Forge1201Holdbacks.languageTokens(java.util.List.of(old, other))));
+        assertTrue(RefusedFiles.providerLine("lang-4.jar", false).contains("Install its"));
+        assertFalse(RefusedFiles.providerLine("lang-4.jar", true).contains("Install its"));
+    }
+
     @Test
     void plainLibraryIsLeftAlone() throws Exception {
         Path p = write("lib.jar", zip("META-INF/MANIFEST.MF", manifest("LIBRARY"), "META-INF/jarjar/lib.jar", nested("GAMELIBRARY")));

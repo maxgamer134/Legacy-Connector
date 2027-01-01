@@ -177,7 +177,8 @@ class ToldByTileTest {
             var pot = legacyconnector.v1_12_2.net.minecraft.init.Blocks.FLOWER_POT;
             world.setBlockState(at, pot.getStateFromMeta(meta), 2);
             assertSame(plants[meta], level.getBlockState(AT).getBlock(), "1.12.2 " + meta);
-            assertEquals(meta < 14 ? meta : 0, pot.getMetaFromState(world.getBlockState(at)));
+            // planted by hand, or by a building of the game, the metadata stayed 0 (BlockFlowerPot.onBlockActivated of 1.12.2): today's pot cannot say which of the two it was
+            assertEquals(0, pot.getMetaFromState(world.getBlockState(at)));
             if (meta > 13) continue;
             var potted = ((net.minecraft.world.level.block.FlowerPotBlock) plants[meta]).getPotted();
             var tile = (legacyconnector.v1_12_2.net.minecraft.tileentity.TileEntityFlowerPot) new legacyconnector.v1_12_2.net.minecraft.block.BlockFlowerPot().createNewTileEntity(world, meta);

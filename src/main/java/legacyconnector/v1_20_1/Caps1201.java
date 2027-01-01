@@ -52,6 +52,8 @@ public final class Caps1201 {
         LazyOptional<?> container;
         /** Of a chest: the block entity of the other half its {@link #container} was made with. */
         Object half;
+        /** Of a chest: its block state then. */
+        Object halfState;
         LazyOptional<?>[] furnace;
         /** What the object handed out for NeoForge's capabilities, by capability and side: Forge's objects kept one handle each and ended it when they went. */
         final Map<HandedKey, Handed> handed = new java.util.HashMap<>();
@@ -59,6 +61,16 @@ public final class Caps1201 {
         final Map<LazyOptional<?>, Boolean> earlier = new com.google.common.collect.MapMaker().weakKeys().makeMap();
         /** Listens for NeoForge's word that the capabilities of the block changed; the level holds it weakly. */
         net.neoforged.neoforge.capabilities.ICapabilityInvalidationListener changes;
+        /** What mods read and wrote of Forge's private handler fields of a container. */
+        org.kylebeep.legacyconnector.v1_20_1.migrate.ContainerHandlers1201.Fields fields;
+    }
+
+    /** Kept with the block entity, so that a handler that refers to it does not keep it in memory. Null when there is none and {@code make} is false. */
+    public static org.kylebeep.legacyconnector.v1_20_1.migrate.ContainerHandlers1201.Fields containerFields(BlockEntity container, boolean make) {
+        Attached attached = make ? record(container) : state(container);
+        if (attached == null) return null;
+        if (attached.fields == null && make) attached.fields = new org.kylebeep.legacyconnector.v1_20_1.migrate.ContainerHandlers1201.Fields();
+        return attached.fields;
     }
 
     private record HandedKey(Object cap, Direction side) {}
@@ -74,6 +86,18 @@ public final class Caps1201 {
         Object legacyconnector$caps();
 
         void legacyconnector$caps(Object caps);
+
+        /**
+         * Whether the object's base constructor is done. Forge gathered the capabilities in its last line, so until then every question was answered
+         * with nothing; only entities ask before it (their constructor calls {@code defineSynchedData} and other methods a mod overrides).
+         */
+        default boolean legacyconnector$built() {
+            return true;
+        }
+    }
+
+    private static boolean unbuilt(Object object) {
+        return object instanceof Holder1201 h && !h.legacyconnector$built();
     }
 
     /**
@@ -179,6 +203,7 @@ public final class Caps1201 {
 
     @SuppressWarnings({"unchecked", "rawtypes"})
     private static <T> LazyOptional<T> nativeGet(Object recv, Capability<T> cap, Direction side, boolean askNeoForge, boolean containerDefault) {
+        if (unbuilt(recv)) return LazyOptional.empty();
         LazyOptional<T> container = containerDefault ? defaultContainerHandler(recv, cap, side) : null;
         if (container != null) return container;
         List<ICapabilityProvider> attached = attached(recv);
@@ -197,18 +222,23 @@ public final class Caps1201 {
             boolean game = ofTheGame(net.minecraft.core.registries.BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(be.getType()));
             // Forge's containers answered nothing once they were removed, also to a listener that asks again when its handle ends
             if (game && be.isRemoved()) return LazyOptional.empty();
-            return (LazyOptional<T>) handed(be, cap, side, game, () -> c.getCapability(be.getLevel(), be.getBlockPos(), be.getBlockState(), be, context(c, side)));
+            return (LazyOptional<T>) handed(be, cap, side, game && cap.mcc$view == null, () -> c.getCapability(be.getLevel(), be.getBlockPos(), be.getBlockState(), be, context(c, side)));
         } else if (recv instanceof Entity e && cap.mcc$entity != null) {
             EntityCapability c = cap.mcc$entity;
             // (a horse gets another inventory with a chest)
-            boolean game = !(e instanceof net.minecraft.world.entity.animal.horse.AbstractHorse)
+            boolean game = cap.mcc$view == null && !(e instanceof net.minecraft.world.entity.animal.horse.AbstractHorse)
                     && ofTheGame(net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()));
             return (LazyOptional<T>) handed(e, cap, side, game, () -> c.getCapability(e, context(c, side)));
         } else if (recv instanceof ItemStack stack && cap.mcc$item != null) {
             ItemCapability c = cap.mcc$item;
-            return LazyOptional.ofNullable((T) c.getCapability(stack, context(c, side)));
+            return LazyOptional.ofNullable((T) seen(cap, c.getCapability(stack, context(c, side))));
         }
         return LazyOptional.empty();
+    }
+
+    /** What a mod sees of a handler: the handler, or for one of several types a library merged into one the view of that type (null: nothing of the kind). */
+    private static Object seen(Object cap, Object instance) {
+        return instance != null && cap instanceof Capability<?> c && c.mcc$view != null ? c.mcc$view.apply(instance) : instance;
     }
 
     private static boolean ofTheGame(net.minecraft.resources.ResourceLocation type) {
@@ -218,7 +248,8 @@ public final class Caps1201 {
     /**
      * The handle of a NeoForge capability of an object. Forge's containers handed out the same {@code LazyOptional} until they were removed or their chunk
      * went, and ended it then: a pipe or proxy that keeps a neighbour's handle learns from that alone that the neighbour is gone. An object of the game
-     * ({@code game}) is asked once; one of another mod every time, as its answer may change, and gets the same handle for the same answer. All of them end with
+     * ({@code game}) is asked once; one of another mod, or for a type a library merged into another (the handler is the library's, not the game's), every time,
+     * as its answer may change, and gets the same handle for the same answer. All of them end with
      * {@link #invalidate}, and a block's also when NeoForge is told that its capabilities changed (the other half of a chest came or went).
      */
     static LazyOptional<?> handed(Object object, Object cap, Direction side, boolean game, java.util.function.Supplier<Object> ask) {
@@ -232,11 +263,13 @@ public final class Caps1201 {
             if (game && last != null && last.handle.isPresent() && (held.changes != null || last.state == state)) return last.handle;
         }
         Object instance = ask.get();
-        LazyOptional<?> made = LazyOptional.ofNullable(instance);
+        // the same handler keeps its handle: a view of it is made anew each time
+        Object seen = seen(cap, instance);
+        LazyOptional<?> made = LazyOptional.ofNullable(seen);
         synchronized (held) {
             last = held.handed.get(key);
-            if (last != null && last.handle.isPresent() && instance == last.instance) return last.handle;
-            if (instance == null) held.handed.remove(key);
+            if (last != null && last.handle.isPresent() && instance == last.instance && seen != null) return last.handle;
+            if (seen == null) held.handed.remove(key);
             else {
                 held.handed.put(key, new Handed(instance, made, state));
                 if (held.changes == null && object instanceof BlockEntity be && be.getLevel() instanceof net.minecraft.server.level.ServerLevel level
@@ -248,7 +281,7 @@ public final class Caps1201 {
                     level.registerCapabilityListener(be.getBlockPos(), held.changes);
                 }
             }
-            if (last != null && !game && instance != null) {
+            if (last != null && !game && seen != null) {
                 // still good, only no longer the one handed out
                 held.earlier.put(last.handle, true);
                 last = null;
@@ -256,6 +289,38 @@ public final class Caps1201 {
         }
         if (last != null) last.handle.invalidate();
         return made;
+    }
+
+    /** The handle a chest gave for its items and would give again, or null when nobody asked since it stands as it does (Forge's private {@code chestHandler}). */
+    public static LazyOptional<?> chestHandle(net.minecraft.world.level.block.entity.ChestBlockEntity chest) {
+        Attached held = state(chest);
+        if (held == null) return null;
+        Object state = chest.getBlockState();
+        synchronized (held) {
+            if (held.container != null && held.container.isPresent() && held.halfState == state) return held.container;
+            for (Direction side : CHEST_SIDES) {
+                Handed h = held.handed.get(new HandedKey(legacyconnector.v1_20_1.net.minecraftforge.common.capabilities.ForgeCapabilities.ITEM_HANDLER, side));
+                if (h != null && h.handle.isPresent() && h.state == state) return h.handle;
+            }
+        }
+        return null;
+    }
+
+    /** Forge's chest answered every side with the one handler; the question without a side comes first. */
+    private static final Direction[] CHEST_SIDES = {null, Direction.DOWN, Direction.UP, Direction.NORTH, Direction.SOUTH, Direction.WEST, Direction.EAST};
+
+    /** A mod wrote {@link #chestHandle}'s field: the next question gets a new handle. The one before stays good for who holds it, until the chest goes. */
+    public static void forgetChestHandle(net.minecraft.world.level.block.entity.ChestBlockEntity chest) {
+        Attached held = state(chest);
+        if (held == null) return;
+        synchronized (held) {
+            if (held.container != null) held.earlier.put(held.container, true);
+            held.container = null;
+            for (Direction side : CHEST_SIDES) {
+                Handed h = held.handed.remove(new HandedKey(legacyconnector.v1_20_1.net.minecraftforge.common.capabilities.ForgeCapabilities.ITEM_HANDLER, side));
+                if (h != null) held.earlier.put(h.handle, true);
+            }
+        }
     }
 
     private static void endHanded(Attached held) {
@@ -282,6 +347,8 @@ public final class Caps1201 {
     private static <T> LazyOptional<T> defaultContainerHandler(Object recv, Capability<T> cap, Direction side) {
         if (cap != (Object) legacyconnector.v1_20_1.net.minecraftforge.common.capabilities.ForgeCapabilities.ITEM_HANDLER
                 || !(recv instanceof net.minecraft.world.level.block.entity.BaseContainerBlockEntity be) || be.isRemoved()) return null;
+        LazyOptional<?> given = org.kylebeep.legacyconnector.v1_20_1.migrate.ContainerHandlers1201.given(be, side);
+        if (given != null) return given.cast();
         net.minecraft.resources.ResourceLocation type = net.minecraft.core.registries.BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(be.getType());
         if (type == null || "minecraft".equals(type.getNamespace())) return null;
         Attached held = record(be);
@@ -310,15 +377,22 @@ public final class Caps1201 {
                     var both = net.minecraft.world.level.block.ChestBlock.getContainer(block, state, be.getLevel(), be.getBlockPos(), true);
                     held.container = LazyOptional.ofNullable(new net.neoforged.neoforge.items.wrapper.InvWrapper(both == null ? chest : both));
                     held.half = half;
+                    held.halfState = state;
                 }
                 now = (LazyOptional<T>) held.container;
             }
             if (before != null) before.invalidate();
             return now;
         }
+        return (LazyOptional<T>) containerHandle(be);
+    }
+
+    /** The one handle of a container that is no chest: its answer to a question for its items, and what a read of Forge's private {@code itemHandler} gets. */
+    public static LazyOptional<?> containerHandle(net.minecraft.world.level.block.entity.BaseContainerBlockEntity be) {
+        Attached held = record(be);
         synchronized (held) {
             if (held.container == null) held.container = LazyOptional.ofNullable(unSidedHandler(be));
-            return (LazyOptional<T>) held.container;
+            return held.container;
         }
     }
 
@@ -387,6 +461,7 @@ public final class Caps1201 {
         synchronized (a) {
             if (a.container != null) own.add(a.container);
             if (a.furnace != null) own.addAll(List.of(a.furnace));
+            if (a.fields != null) a.fields.end(own);
             a.container = null;
             a.furnace = null;
         }
@@ -402,7 +477,7 @@ public final class Caps1201 {
 
     /** The record, made on the first query. The caller must hold it: for a mod's own object the map does not ({@link #ATTACHED}). */
     private static Attached record(Object recv) {
-        if (recv == null || recv instanceof ItemStack stack && stack.isEmpty()) return null;
+        if (recv == null || recv instanceof ItemStack stack && stack.isEmpty() || unbuilt(recv)) return null;
         Attached a = state(recv);
         return a == null ? attachNow(recv) : a;
     }
@@ -413,7 +488,7 @@ public final class Caps1201 {
      * translator puts an {@code instanceof} guard at the head of such handlers, {@code ForgeApi1201.busAddGenericListener} filters the rest.
      */
     public static <T> void attach(T object) {
-        if (state(object) == null) attachNow(object);
+        if (state(object) == null && !unbuilt(object)) attachNow(object);
     }
 
     /** Drops what was attached to the object: the next question gathers its capabilities again. */

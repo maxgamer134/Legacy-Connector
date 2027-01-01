@@ -6,7 +6,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.state.BlockState;
-import org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSites;
+import org.kylebeep.legacyconnector.compat.ChunkMeshRules;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
 
@@ -23,7 +23,6 @@ public abstract class SodiumOcclusionSideMixin {
             remap = false, require = 0)
     private boolean legacyconnector$coremodSideRenderedSodium(BlockState state, BlockGetter level, BlockPos pos, Direction face,
             Operation<Boolean> original) {
-        boolean drawn = original.call(state, level, pos, face);
-        return CoremodSites.Client.SIDE_RENDERED.listed() ? CoremodSites.Client.sideRendered(state, level, pos.relative(face), face, drawn) : drawn;
+        return ChunkMeshRules.side(original.call(state, level, pos, face), state, level, pos, face);
     }
 }

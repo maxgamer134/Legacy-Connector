@@ -15,8 +15,6 @@ import legacyconnector.v1_12_2.net.minecraft.item.crafting.ShapedRecipes;
 import legacyconnector.v1_12_2.net.minecraft.util.NonNullList;
 import legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation;
 import legacyconnector.v1_12_2.net.minecraftforge.fml.common.registry.GameRegistry;
-import legacyconnector.v1_12_2.net.minecraftforge.oredict.ShapedOreRecipe;
-import legacyconnector.v1_12_2.net.minecraftforge.oredict.ShapelessOreRecipe;
 import legacyconnector.v1_12_2.net.minecraftforge.registries.IForgeRegistry;
 import legacyconnector.v1_12_2.net.minecraftforge.registries.IForgeRegistryEntry;
 import org.slf4j.Logger;
@@ -105,8 +103,14 @@ public final class Redirects1112 {
 
     /** {@code GameRegistry.addShapedRecipe(ItemStack, Object...)}. */
     public static IRecipe addShapedRecipe(ItemStack output, Object[] params) {
+        return addVanillaShaped(output, params);
+    }
+
+    /** Up to 1.11.2 GameRegistry handed these to CraftingManager, which made the game's class of them: a mod that wants Forge's makes it itself. */
+    private static ShapedRecipes addVanillaShaped(ItemStack output, Object[] params) {
         ResourceLocation name = nameFor(output);
-        ShapedOreRecipe recipe = new ShapedOreRecipe((ResourceLocation) null, output, params);
+        var primer = legacyconnector.v1_12_2.net.minecraftforge.common.crafting.CraftingHelper.parseShaped(params);
+        ShapedRecipes recipe = new ShapedRecipes("", primer.width, primer.height, primer.input, output);
         recipe.setRegistryName(name);
         addRecipe(recipe);
         return recipe;
@@ -114,7 +118,13 @@ public final class Redirects1112 {
 
     /** {@code GameRegistry.addShapelessRecipe(ItemStack, Object...)}. */
     public static void addShapelessRecipe0(ItemStack output, Object[] params) {
-        ShapelessOreRecipe recipe = new ShapelessOreRecipe((ResourceLocation) null, output, params);
+        var items = legacyconnector.v1_12_2.net.minecraft.util.NonNullList.<legacyconnector.v1_12_2.net.minecraft.item.crafting.Ingredient>create();
+        for (Object param : params) {
+            var ingredient = legacyconnector.v1_12_2.net.minecraftforge.common.crafting.CraftingHelper.getIngredient(param);
+            if (ingredient == null) throw new IllegalArgumentException("Invalid shapeless recipe: unknown type " + param.getClass().getName() + "!");
+            items.add(ingredient);
+        }
+        var recipe = new legacyconnector.v1_12_2.net.minecraft.item.crafting.ShapelessRecipes("", output, items);
         recipe.setRegistryName(nameFor(output));
         addRecipe(recipe);
     }
@@ -236,10 +246,9 @@ public final class Redirects1112 {
         }
     }
 
-    /** {@code CraftingManager.getInstance().addRecipe(ItemStack, Object...)}; the return value (ShapedRecipes in 1.11) is not available, null. */
+    /** {@code CraftingManager.getInstance().addRecipe(ItemStack, Object...)} answered the recipe it made. */
     public static ShapedRecipes addRecipeShaped(Object manager, ItemStack output, Object[] params) {
-        addShapedRecipe(output, params);
-        return null;
+        return addVanillaShaped(output, params);
     }
 
     /** {@code CraftingManager.getInstance().addShapelessRecipe(ItemStack, Object...)}, which returned nothing. */

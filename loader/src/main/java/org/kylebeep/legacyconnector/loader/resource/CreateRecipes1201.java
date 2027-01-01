@@ -4,7 +4,8 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import java.util.ArrayList;
-
+import java.util.LinkedHashMap;
+import java.util.Locale;
 
 /**
  * Recipes of the Create mod family ({@code create:mixing}, {@code create:pressing}, ..., {@code create:mechanical_crafting}, {@code create:sequenced_assembly})
@@ -12,7 +13,7 @@ import java.util.ArrayList;
  * <ul>
  *   <li>processing recipes: {@code ingredients} holds items or fluids ({@code {fluid|fluidTag, amount}} became {@code {fluid|tag, amount}}), {@code results}
  *       holds {@code {id, count, chance}} items or {@code {id, amount}} fluids ({@code item} became {@code id}), {@code processingTime} and
- *       {@code heatRequirement} became snake case, {@code keepHeldItem} too;</li>
+ *       {@code heatRequirement} became snake case, {@code keepHeldItem} too; the {@code nbt} of a fluid became components;</li>
  *   <li>{@code create:mechanical_crafting}: a shaped recipe that now has to say {@code accept_mirrored};</li>
  *   <li>{@code create:sequenced_assembly}: {@code transitionalItem} is {@code transitional_item}, its {@code results} and each step of {@code sequence}
  *       follow the rules above.</li>
@@ -77,6 +78,16 @@ final class CreateRecipes1201 {
             JsonObject o = e.getAsJsonObject();
             if (o.has("fluid") || o.has("fluidTag") || o.has("fluid_tag")) {
                 JsonObject f = new JsonObject();
+                JsonObject data = o.has("fluid") ? fluidData(o, c) : new JsonObject();
+                if (data.size() > 0) {
+                    // the fluid with this data and whatever else: the fields of NeoForge's neoforge:components, which compares each component as a whole
+                    f.addProperty("type", "legacyconnector:old_fluid_data");
+                    f.add("amount", o.has("amount") ? o.get("amount") : new com.google.gson.JsonPrimitive(1000));
+                    f.add("fluids", o.get("fluid"));
+                    f.add("components", data);
+                    c.hit("create_fluid");
+                    return f;
+                }
                 // Create 6 reads NeoForge's sized fluid ingredient, which is a typed object: neoforge:single ({fluid}) or neoforge:tag ({tag})
                 f.addProperty("type", o.has("fluid") ? "neoforge:single" : "neoforge:tag");
                 f.add("amount", o.has("amount") ? o.get("amount") : new com.google.gson.JsonPrimitive(1000));
@@ -87,6 +98,39 @@ final class CreateRecipes1201 {
             }
         }
         return DataConverter1201.ingredient(e, c);
+    }
+
+    /**
+     * The {@code nbt} of a fluid as components. Create's potion kept the keys of a potion item and {@code Bottle} in it, which Create 6 has as
+     * {@code minecraft:potion_contents} and a component of its own; the tag of any other fluid is custom data, as it is for the layer's fluid stacks.
+     */
+    private static JsonObject fluidData(JsonObject fluid, DataConverter1201.Ctx c) {
+        JsonObject components = new JsonObject();
+        if (!fluid.has("nbt")) return components;
+        Snbt1201.Compound tag = Snbt1201.parseField(fluid.get("nbt"));
+        if (tag == null) {
+            c.hit("nbt_dropped");
+            return components;
+        }
+        if (tag.entries().isEmpty()) return components;
+        String id = fluid.get("fluid").isJsonPrimitive() ? fluid.get("fluid").getAsString() : "";
+        Snbt1201.Compound custom = tag;
+        if (id.equals("create:potion") || id.equals("create:flowing_potion")) {
+            LinkedHashMap<String, Snbt1201.Tag> rest = new LinkedHashMap<>(tag.entries());
+            rest.remove("Bottle");
+            ItemComponents1201.Split split = ItemComponents1201.split("minecraft:potion", new Snbt1201.Compound(rest));
+            components = split.components();
+            custom = split.customData();
+            String bottle = tag.string("Bottle");
+            // a name it did not know was its first
+            if (bottle != null) components.addProperty("create:potion_fluid_bottle_type", switch (bottle) {
+                case "SPLASH", "LINGERING" -> bottle.toLowerCase(Locale.ROOT);
+                default -> "regular";
+            });
+        }
+        if (!custom.entries().isEmpty()) components.addProperty("minecraft:custom_data", Snbt1201.write(custom));
+        c.hit("nbt_components");
+        return components;
     }
 
     private static JsonArray results(JsonElement e, DataConverter1201.Ctx c) {
@@ -105,6 +149,8 @@ final class CreateRecipes1201 {
             JsonObject f = new JsonObject();
             f.add("id", o.get("fluid"));
             f.add("amount", o.has("amount") ? o.get("amount") : new com.google.gson.JsonPrimitive(1000));
+            JsonObject data = fluidData(o, c);
+            if (data.size() > 0) f.add("components", data);
             return f;
         }
         if (e.isJsonObject() && e.getAsJsonObject().has("id")) return e;

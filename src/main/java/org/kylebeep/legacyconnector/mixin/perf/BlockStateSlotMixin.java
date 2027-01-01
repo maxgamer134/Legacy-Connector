@@ -20,4 +20,17 @@ public abstract class BlockStateSlotMixin implements LegacyStateSlot {
     public void legacyconnector$setMeta1710(int metaPlusOne) {
         legacyconnector$meta1710 = metaPlusOne;
     }
+
+    @Unique
+    private int legacyconnector$writtenKinds;
+
+    @Override
+    public int legacyconnector$writtenKinds() {
+        return legacyconnector$writtenKinds;
+    }
+
+    @Override
+    public void legacyconnector$setWrittenKinds(int kinds) {
+        legacyconnector$writtenKinds = kinds;
+    }
 }

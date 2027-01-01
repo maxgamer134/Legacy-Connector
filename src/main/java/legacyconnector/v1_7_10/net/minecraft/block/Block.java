@@ -114,6 +114,13 @@ public class Block {
     public net.minecraft.world.level.block.Block mcc$modern;
     /** Non-null for wrappers of vanilla (or modern-only) blocks. */
     public org.kylebeep.legacyconnector.v1_7_10.bridge.VanillaInfo mcc$vanilla;
+    /** This mod's block runs in the vanilla one, which holds its own tile entity ({@code VanillaSwap1710}): what the old game's class did with the tile entity is done here. */
+    public boolean mcc$ownTiles;
+
+    /** Whether the game does today what this block's 1.7.10 class did: a vanilla block, or a mod's in its place that uses the game's tile entity. */
+    protected final boolean mcc$games() {
+        return mcc$vanilla != null && !mcc$ownTiles;
+    }
     /** LC: the legacy id registered for this object, plus one (0: none yet); kept in step with the bridge's id table (lock-free idOf). */
     public volatile int mcc$registeredIdPlusOne;
     /** LC: a modern-only id, packed with the {@code IdCache} generation it was computed in (0: none). */
@@ -402,7 +409,21 @@ public class Block {
         if (metadata < 0 || metadata > 15) return;
         mcc$harvestTool[metadata] = toolClass;
         mcc$harvestLevel[metadata] = level;
+        mcc$dull.remove(toolClass + metadata);
         legacyconnector.v1_7_10.net.minecraftforge.common.ForgeHooks.mcc$blockHarvest(this, metadata, toolClass, level);
+    }
+
+    /** The tool classes (with the metadata) that dig this block no faster than the hand, though its harvest level names them ({@link #mcc$notEffective}). */
+    private final java.util.Set<String> mcc$dull = java.util.concurrent.ConcurrentHashMap.newKeySet(0);
+
+    /** Forge up to 1.6.4's {@code MinecraftForge.removeBlockEffectiveness(block, metadata, toolClass)}. */
+    public void mcc$notEffective(String toolClass, int metadata) {
+        mcc$dull.add(toolClass + metadata);
+        org.kylebeep.legacyconnector.v1_6_4.bridge.OldToolTables.notEffective(this, metadata, toolClass);
+    }
+
+    public boolean mcc$isDull(String toolClass, int metadata) {
+        return !mcc$dull.isEmpty() && mcc$dull.contains(toolClass + metadata);
     }
 
     public String getHarvestTool(int metadata) {
@@ -457,7 +478,7 @@ public class Block {
         // Forge left these three to the pickaxe itself, which asks for their level
         if ("pickaxe".equals(type) && (this == legacyconnector.v1_7_10.net.minecraft.init.Blocks.redstone_ore
                 || this == legacyconnector.v1_7_10.net.minecraft.init.Blocks.lit_redstone_ore || this == legacyconnector.v1_7_10.net.minecraft.init.Blocks.obsidian)) return false;
-        return type != null && type.equals(getHarvestTool(metadata));
+        return type != null && !mcc$isDull(type, metadata) && type.equals(getHarvestTool(metadata));
     }
 
     // ------------------------------------------------------------------ getters
@@ -911,6 +932,9 @@ public class Block {
     /** Forge 1.7.10: the wither and the dragon may not break the blocks the game protects from them (the modern immunity tags). */
     public boolean canEntityDestroy(IBlockAccess world, int x, int y, int z, legacyconnector.v1_7_10.net.minecraft.entity.Entity entity) {
         var modern = entity == null ? null : entity.mcc$entity;
+        if (entity != null && entity.mcc$hosted()) {
+            return org.kylebeep.legacyconnector.v1_7_10.entity.BossBlocks1710.takes(entity, this, world, x, y, z);
+        }
         boolean wither = modern instanceof net.minecraft.world.entity.boss.wither.WitherBoss;
         boolean dragon = modern instanceof net.minecraft.world.entity.boss.enderdragon.EnderDragon;
         if ((!wither && !dragon) || world == null) return true;
@@ -1085,6 +1109,19 @@ public class Block {
             if (mcc$vanilla != null) return mcc$vanillaBlockIcon(side, meta);
         }
         return this.blockIcon;
+    }
+
+    /** {@link #mcc$before17}'s answer: 0 not asked yet, 1 no, 2 yes. Every thread finds the same one. */
+    private byte mcc$era;
+
+    /**
+     * Whether a mod for 1.6.4 or older made this block. 1.7 gave several of the game's classes kinds, icons and drops of their own (red sand, nine flowers, two
+     * more woods); a block of such a mod inherits what the class had in its time. Asked for every face of a chunk: the answer is kept.
+     */
+    protected final boolean mcc$before17() {
+        byte era = mcc$era;
+        if (era == 0) mcc$era = era = (byte) (mcc$vanilla == null && legacyconnector.v1_6_4.net.minecraft.util.Ids.madeBefore17(this) ? 2 : 1);
+        return era == 2;
     }
 
     /**
@@ -1628,8 +1665,23 @@ public class Block {
         return took[0];
     }
 
+    /** All that 1.7.10's own Block.canPlaceBlockAt asked; for the classes that have their old rule here and need no answer of the modern block. */
+    protected final boolean mcc$spotFree(World world, int x, int y, int z) {
+        return world.getBlock(x, y, z).isReplaceable(world, x, y, z);
+    }
+
+    /**
+     * Whether this is the game's own plant and the game lets it stand where it does. An old mod may tick such a plant itself (a growth accelerator), and the old
+     * code then drops it from every ground the old game did not know; what a player planted on one of those stays, as it does at the game's own updates.
+     */
+    public final boolean mcc$standsToday(World world, int x, int y, int z) {
+        if (world == null || !mcc$vanillaShell() || world.getBlock(x, y, z) != this) return false;
+        var state = mcc$shellState(world, x, y, z);
+        return state != null && org.kylebeep.legacyconnector.core.worldgen.StandsToday.at(world.mcc$blockGetter(), state, new net.minecraft.core.BlockPos(x, y, z));
+    }
+
     public boolean canPlaceBlockAt(World world, int x, int y, int z) {
-        if (!world.getBlock(x, y, z).isReplaceable(world, x, y, z)) return false;
+        if (!mcc$spotFree(world, x, y, z)) return false;
         // a vanilla block whose class does not answer itself (a door, a crop, redstone wire...): whether its modern block survives there
         Boolean survives = mcc$shellSurvives(world, x, y, z);
         return survives == null || survives;
@@ -1653,7 +1705,9 @@ public class Block {
     }
 
     public boolean canBlockStay(World world, int x, int y, int z) {
-        // a vanilla block whose class does not answer itself (cake, cocoa...): the modern block at the position, as it stands there
+        // 1.7.10's own answer is yes; the blocks with a rule (plants, cake, carpet, repeaters...) have it in their class
+        if (mcc$vanilla == null || mcc$vanilla.legacyId() >= 0) return true;
+        // a block the old game did not have: the modern block at the position, as it stands there
         var state = mcc$shellState(world, x, y, z);
         if (state != null && world.mcc$blockGetter() instanceof net.minecraft.world.level.LevelReader reader) {
             try {
@@ -1929,7 +1983,9 @@ public class Block {
                 var pos = new net.minecraft.core.BlockPos(x, y, z);
                 var state = org.kylebeep.legacyconnector.v1_7_10.bridge.BlockBridge.toModern(this, metadata);
                 var current = serverLevel.getBlockState(pos);
+                var gone = org.kylebeep.legacyconnector.core.TakenAway.at(serverLevel, pos);
                 if (current.getBlock() == state.getBlock() || mcc$showsAs(current, metadata)) state = current;
+                else if (gone != null && mcc$showsAs(gone, metadata)) state = gone; // taken away first, asked afterwards
                 for (var drop : net.minecraft.world.level.block.Block.getDrops(state, serverLevel, pos, serverLevel.getBlockEntity(pos), null, tool)) {
                     var before = asBefore ? org.kylebeep.legacyconnector.core.OldOreDrops.asBefore(state, drop) : null;
                     ItemStack legacy = ItemStack.mcc$wrap(before != null ? before : drop);

@@ -120,8 +120,9 @@ public final class HostedBeds {
         ServerPlayer player = e.getEntity();
         if (isBed(player.level(), e.getPos(), e.getState(), player)) {
             if (e.getProblem() == null) e.setProblem(problem(player, e.getPos(), e.getState(), e.getState().getBedDirection(player.level(), e.getPos())));
-        } else if (e.getProblem() == null && ASKED_BY_OLD.get() != null && !e.getState().hasProperty(HorizontalDirectionalBlock.FACING)) {
-            e.setProblem(problem(player, e.getPos(), e.getState(), null));
+        } else if (ASKED_BY_OLD.get() != null) {
+            // the old game looked at the time before the distance, and never at what stands over the bed
+            e.setProblem(problem(player, e.getPos(), e.getState(), e.getState().getOptionalValue(HorizontalDirectionalBlock.FACING).orElse(null)));
         } else if (e.getProblem() == null || e.getProblem() == Player.BedSleepingProblem.NOT_POSSIBLE_NOW) {
             // a bed whose rules the game has just gone through: the mods have their say in the time here too, and the monsters come after it
             Boolean own = time.allows(player, e.getPos(), e.getState());

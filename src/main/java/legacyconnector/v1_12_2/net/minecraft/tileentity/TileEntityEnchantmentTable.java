@@ -88,7 +88,7 @@ public class TileEntityEnchantmentTable extends TileEntity implements legacyconn
         customName = customNameIn;
         if (!(mcc$host instanceof net.minecraft.world.level.block.entity.EnchantingTableBlockEntity table)) return;
         table.setCustomName(hasCustomName() ? net.minecraft.network.chat.Component.literal(customName) : null);
-        table.setChanged();
+        org.kylebeep.legacyconnector.core.NeighbourUpdates.changed(table);
     }
 
     @Override

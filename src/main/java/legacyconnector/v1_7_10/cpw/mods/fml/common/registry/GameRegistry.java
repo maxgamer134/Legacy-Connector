@@ -34,12 +34,14 @@ public class GameRegistry {
     }
 
     private static final java.util.Set<IWorldGenerator> worldGenerators = new java.util.LinkedHashSet<>();
+    private static final java.util.Map<IWorldGenerator, Integer> worldGeneratorIndex = new java.util.HashMap<>();
     /** Forge's generator list sorted by weight (read reflectively like {@code worldGenerators}). */
     private static final java.util.List<IWorldGenerator> sortedGeneratorList = new java.util.ArrayList<>();
 
     /** Forge recomputes {@code sortedGeneratorList} from the registered generators; callers invoke it reflectively. */
     private static void computeSortedGeneratorList() {
         java.util.List<IWorldGenerator> sorted = new java.util.ArrayList<>(worldGenerators);
+        sorted.sort(java.util.Comparator.comparingInt(g -> worldGeneratorIndex.getOrDefault(g, 0)));
         sortedGeneratorList.clear();
         sortedGeneratorList.addAll(sorted);
     }
@@ -47,7 +49,9 @@ public class GameRegistry {
     public static void registerWorldGenerator(IWorldGenerator generator, int modGenerationWeight) {
         synchronized (worldGenerators) {
             // a set in FML: a second registration of the same generator only changes its weight (WorldGenBridge)
-            if (worldGenerators.add(generator)) sortedGeneratorList.add(generator);
+            worldGenerators.add(generator);
+            worldGeneratorIndex.put(generator, modGenerationWeight);
+            computeSortedGeneratorList();
         }
         WorldGenBridge.register(generator, modGenerationWeight);
         org.kylebeep.legacyconnector.v1_7_10.bridge.BlockBridge.generatorRegistered();
@@ -117,7 +121,8 @@ public class GameRegistry {
     }
 
     public static Item registerItem(Item item, String name, String modId) {
-        ItemBridge.register(item, name, modId);
+        ItemBridge.register(item, name, BlockBridge.givenModId(modId));
+        BlockBridge.aliasGivenModId(item, null, modId);
         return item;
     }
 
@@ -130,7 +135,8 @@ public class GameRegistry {
     }
 
     public static Block registerBlock(Block block, Class<? extends ItemBlock> itemclass, String name, String modId, Object... itemCtorArgs) {
-        BlockBridge.register(block, itemclass, name, modId, itemCtorArgs);
+        BlockBridge.register(block, itemclass, name, BlockBridge.givenModId(modId), itemCtorArgs);
+        BlockBridge.aliasGivenModId(null, block, modId);
         return block;
     }
 
@@ -213,9 +219,10 @@ public class GameRegistry {
 
     public static ItemStack findItemStack(String modId, String name, int stackSize) {
         ItemStack custom = ItemBridge.customStack(modId, name, stackSize);
-        if (custom != null) return custom;
-        Item item = findItem(modId, name);
-        return item == null ? null : new ItemStack(item, stackSize, 0);
+        Item item = custom != null ? null : findItem(modId, name);
+        ItemStack found = custom != null ? custom : item == null ? null : new ItemStack(item, stackSize, 0);
+        if (found != null) ItemStack.mcc$set$stackSize(found, Math.min(stackSize, found.getMaxStackSize()));
+        return found;
     }
 
     /**
@@ -226,7 +233,7 @@ public class GameRegistry {
         if (itemName == null) throw new IllegalArgumentException("The itemName cannot be null");
         Item item = ItemBridge.byName(itemName);
         if (item == null) return null;
-        ItemStack stack = new ItemStack(item, stackSize, meta);
+        ItemStack stack = new ItemStack(item, 1, meta); // FML never used the size it was given
         if (nbtString != null && !nbtString.isEmpty()) {
             legacyconnector.v1_7_10.net.minecraft.nbt.NBTBase tag;
             try {

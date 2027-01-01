@@ -712,10 +712,11 @@ public final class BuiltinRegistries1192 {
         }
 
         /**
-         * {@code BIOME.get(key)}, {@code getOrThrow(key)} or {@code getOptional(key)} of one of the game's own biomes before a world exists: 1.16.5's
+         * {@code BIOME.get(key)}, {@code getOrThrow(key)}, {@code getOptional(key)} or {@code containsKey(key)} of one of the game's own biomes before a world exists: 1.16.5's
          * {@code WorldGenRegistries.BIOME} (and 1.18.2's/1.19.2's built-in registry) held vanilla's biomes while mods loaded; 1.21.1's biomes are data.
          * The biome from the game's worldgen bootstrap ({@link #vanillaValue}), whose id {@link #vanillaKeyOf} answers. BYG 1.3.5 writes its biome
-         * config from {@code BIOME.getKey(BIOME.getOrThrow(Biomes.BEACH))} at common setup, and the throw lost every one of its biomes' settings. Noise
+         * config from {@code BIOME.getKey(BIOME.getOrThrow(Biomes.BEACH))} at common setup, and the throw lost every one of its biomes' settings. A mod that
+         * asks {@code containsKey} before it files a vanilla biome in its own climates filed none of them. Noise
          * settings too (1.16/1.17 mods add their structures' spacing to {@code get(OVERWORLD).structureSettings()}). No other registry: an object handed out
          * could be written into a mod's data whole where the old game wrote its id. Null for anything else.
          */
@@ -723,7 +724,8 @@ public final class BuiltinRegistries1192 {
         private Object vanillaEntryBeforeWorld(Method method, Object[] args) {
             if (!key.equals(Registries.BIOME) && !key.equals(Registries.NOISE_SETTINGS) || args.length != 1) return null;
             String name = method.getName();
-            if (!name.equals("get") && !name.equals("getOrThrow") && !name.equals("getOptional") && !name.equals("getValue")) return null;
+            boolean asked = name.equals("containsKey");
+            if (!asked && !name.equals("get") && !name.equals("getOrThrow") && !name.equals("getOptional") && !name.equals("getValue")) return null;
             ResourceLocation id = args[0] instanceof ResourceKey<?> k && k.registry().equals(key.location()) ? k.location()
                     : args[0] instanceof ResourceLocation rl ? rl : null;
             if (id == null || !id.getNamespace().equals("minecraft")) return null;
@@ -732,6 +734,7 @@ public final class BuiltinRegistries1192 {
             }
             Object vanilla = vanillaValue(key, id);
             if (vanilla == null) return null;
+            if (asked) return Boolean.TRUE;
             if (method.getReturnType() == Optional.class) return Optional.of(vanilla);
             return method.getReturnType().isInstance(vanilla) ? vanilla : null;
         }

@@ -52,6 +52,11 @@ public final class Packs1152 {
         source.loadPacks(pack -> packs.put(pack.getId(), pack), constructor);
     }
 
+    /** {@code new PackRepository(constructor)}: 1.13.2 to 1.15.2 made an empty list, its sources were added one by one (1.16 takes them here). */
+    public static net.minecraft.server.packs.repository.PackRepository newPackRepository(PackConstructor1192 constructor) {
+        return new org.kylebeep.legacyconnector.v1_19_2.migrate.OwnPackRepository1192(constructor);
+    }
+
     // ------------------------------------------------------------------ making packs: 1.16 added the source (a plain name in the list)
 
     public static Pack create(String id, boolean required, Supplier<PackResources> resources, PackConstructor1192 constructor, Pack.Position position) {

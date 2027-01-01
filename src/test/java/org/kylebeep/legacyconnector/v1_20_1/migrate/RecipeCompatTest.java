@@ -51,6 +51,41 @@ class RecipeCompatTest {
         assertFalse(MiddleCompat.canBeDepleted(Items.STICK));
     }
 
+    /** An item that says it wears down and keeps its durability in the stack: no max_damage component, damage taken by its own hook. */
+    @Test
+    void anItemsOwnCanBeDepletedIsAskedThroughAnItemReference() throws ReflectiveOperationException {
+        var field = sun.misc.Unsafe.class.getDeclaredField("theUnsafe");
+        field.setAccessible(true);
+        var unsafe = (sun.misc.Unsafe) field.get(null);
+        var wears = (OwnDurabilityItem) unsafe.allocateInstance(OwnDurabilityItem.class);
+        wears.answer = true;
+        var never = (OwnDurabilityItem) unsafe.allocateInstance(OwnDurabilityItem.class);
+        assertTrue(MiddleCompat.canBeDepleted(wears));
+        assertFalse(MiddleCompat.superCanBeDepleted(wears), "super.canBeDepleted() is the durability of the properties");
+        assertFalse(MiddleCompat.canBeDepleted(never));
+        assertEquals(Boolean.TRUE, LegacyDurability1201.answerOf(wears, new ItemStack(Items.STICK)));
+        assertEquals(Boolean.FALSE, LegacyDurability1201.answerOf(never, new ItemStack(Items.STICK)));
+        assertEquals(null, LegacyDurability1201.answerOf(Items.STICK, new ItemStack(Items.STICK)), "any other item keeps 1.21.1's rule");
+    }
+
+    private static final class OwnDurabilityItem extends Item implements LegacyDepletable {
+        private boolean answer;
+
+        private OwnDurabilityItem() {
+            super(new Item.Properties());
+        }
+
+        @Override
+        public net.minecraft.core.component.DataComponentMap components() {
+            return Items.STICK.components();
+        }
+
+        @Override
+        public boolean canBeDepleted() {
+            return answer;
+        }
+    }
+
     private static final class DynamicDurabilityItem extends Item {
         private DynamicDurabilityItem() {
             super(new Item.Properties());
@@ -144,6 +179,20 @@ class RecipeCompatTest {
         assertTrue(hosted.has("neoforge:conditions"));
         assertTrue(modern.has("legacyconnector:original"));
         assertEquals("othermod:honey", modern.getAsJsonArray("results").get(0).getAsJsonObject().get("id").getAsString());
+    }
+
+    /** An old {@code fromJson(id, json)} a mod's own 1.21.1 build still has does not make it a reader of 1.20.1's recipe files. */
+    @Test
+    void nativeSerializerWithAnOldMethodReadsTheReshapedFile() {
+        Object serializer = new OldMethodSerializer();
+        assertTrue(RecipeCompat.hostedSerializer(serializer, c -> false), "a translated mod's serializer");
+        assertFalse(RecipeCompat.hostedSerializer(serializer, c -> c == OldMethodSerializer.class), "an installed 1.21.1 mod's serializer");
+    }
+
+    public static final class OldMethodSerializer {
+        public Object fromJson(ResourceLocation id, com.google.gson.JsonObject json) {
+            return null;
+        }
     }
 
     /**

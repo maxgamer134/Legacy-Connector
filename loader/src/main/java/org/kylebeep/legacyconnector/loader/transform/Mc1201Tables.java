@@ -11,6 +11,7 @@ import java.util.HashSet;
 import java.util.Set;
 import java.util.List;
 import java.util.Map;
+import org.kylebeep.legacyconnector.loader.transform.compat.EmbeddiumNames1201;
 
 /**
  * The Minecraft 1.20.1 to 1.21.1 migration tables ({@code legacyconnector/forward/1.20.1/mc-*.tsv}, formats in each file's header):
@@ -181,7 +182,7 @@ public final class Mc1201Tables {
     }
 
     private static volatile Mc1201Tables instance;
-    /** Package roots (internal names, trailing slash) of libraries whose 1.20.1 jar is translated as the fallback: their {@code lib-*.tsv} rows are off. */
+    /** Package roots (internal names, trailing slash) and single classes (no slash at the end) of libraries whose 1.20.1 jar is translated as the fallback: their {@code lib-*.tsv} rows are off. */
     private static volatile Set<String> fallbackRoots = Set.of();
 
     /**
@@ -196,14 +197,34 @@ public final class Mc1201Tables {
         bySource.clear();
     }
 
+    /** Whether Embeddium is the installed chunk renderer: Sodium's old classes lead to its own ({@link EmbeddiumNames1201}). */
+    private static volatile boolean embeddium;
+
+    /** The native mods of this launch, set once by the locator before any jar is translated. */
+    public static synchronized void setInstalled(Set<String> modernIds) {
+        boolean now = modernIds.contains("embeddium");
+        if (now == embeddium) return;
+        embeddium = now;
+        instance = null;
+        bySource.clear();
+    }
+
+    static boolean besideEmbeddium() {
+        return embeddium;
+    }
+
+    /** What the launch chose for the library rows: part of the key of every translation. */
     public static String fallbackRootsKey() {
-        return new java.util.TreeSet<>(fallbackRoots).toString();
+        return new java.util.TreeSet<>(fallbackRoots) + (embeddium ? "+embeddium" : "");
     }
 
     /** True when the class belongs to a library this launch translates as the fallback (its own API stands; no reshaping to the native build). */
     public static boolean ofFallbackLibrary(String name) {
         if (name.startsWith("L")) name = name.substring(1);
-        for (String r : fallbackRoots) if (name.startsWith(r)) return true;
+        for (String r : fallbackRoots) {
+            // a single class: itself and what is nested in it, as a name or a descriptor
+            if (name.startsWith(r) && (r.endsWith("/") || name.length() == r.length() || name.charAt(r.length()) == '$' || name.charAt(r.length()) == ';')) return true;
+        }
         return false;
     }
 
@@ -288,12 +309,11 @@ public final class Mc1201Tables {
                 String renamed = e.getValue();
                 String at = owner;
                 for (int j = i + 1; j < stages.size(); j++) {
-                    at = st.classes.getOrDefault(at, at);
+                    at = stages.get(j - 1).classes.getOrDefault(at, at);
                     Mc1201Tables later = stages.get(j);
                     String next = later.members.get(at + "." + renamed + desc);
                     if (next == null) next = later.members.get(at + "." + renamed + (desc.startsWith(":") ? ":*" : "*"));
                     if (next != null) renamed = next;
-                    st = later;
                 }
                 out.putIfAbsent(key, renamed);
             }
@@ -329,9 +349,10 @@ public final class Mc1201Tables {
         for (String[] f : rows(stage, "mc-classes.tsv", 2)) {
             boolean generated = f.length > 2 && f[2].equals("gen");
             if (generated && handClasses.contains(f[0])) continue;
-            t.classes.put(f[0], f[1]);
+            t.classes.put(f[0], embeddium ? EmbeddiumNames1201.target(f[0], f[1]) : f[1]);
             if (!generated) handClasses.add(f[0]);
         }
+        if (embeddium && stage == STAGE) EmbeddiumNames1201.more(t.classes);
         for (String[] f : rows(stage, "mc-members.tsv", 4)) {
             // a constructor or static initializer is never renamed (renaming one to the other writes a call the JVM rejects: "Bad method name")
             if (isInitializer(f[1]) || isInitializer(f[3])) continue;
@@ -388,7 +409,7 @@ public final class Mc1201Tables {
             java.util.Map<String, java.util.Set<String>> out = new java.util.HashMap<>();
             for (var e : calls.entrySet()) {
                 Call r = e.getValue();
-                if (e.getKey().endsWith("@special") || e.getKey().endsWith("@own") || r.helper().startsWith("=")) continue;
+                if (e.getKey().endsWith("@special") || e.getKey().endsWith("@own") || e.getKey().endsWith("@default") || r.helper().startsWith("=")) continue;
                 String key = r.name() + r.desc().replace("@virtual", "").replace("@native", "");
                 if (bridged.contains(key) && !inPlaceSuper.contains(r.owner() + "." + key)) out.computeIfAbsent(key, k -> new java.util.HashSet<>()).add(r.owner());
             }

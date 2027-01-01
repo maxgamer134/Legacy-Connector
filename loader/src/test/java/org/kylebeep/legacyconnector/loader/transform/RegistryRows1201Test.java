@@ -45,7 +45,13 @@ class RegistryRows1201Test implements Opcodes {
     /** {@code registerMapping(id, key, value, lifecycle)} (gone in 1.21.1) registers through the helper, on the interface and on the class. */
     @Test
     void registerMappingGoesToTheHelper() {
-        String desc = "(ILnet/minecraft/resources/ResourceKey;Ljava/lang/Object;Lcom/mojang/serialization/Lifecycle;)Lnet/minecraft/core/Holder$Reference;";
+        // the interface's own answers a Holder, which is what a mod that holds a WritableRegistry calls
+        registerMappingGoesToTheHelper("Lnet/minecraft/core/Holder$Reference;");
+        registerMappingGoesToTheHelper("Lnet/minecraft/core/Holder;");
+    }
+
+    private static void registerMappingGoesToTheHelper(String answer) {
+        String desc = "(ILnet/minecraft/resources/ResourceKey;Ljava/lang/Object;Lcom/mojang/serialization/Lifecycle;)" + answer;
         for (String owner : new String[] {"net/minecraft/core/WritableRegistry", "net/minecraft/core/MappedRegistry"}) {
             boolean itf = owner.endsWith("WritableRegistry");
             ClassNode c = new ClassNode();

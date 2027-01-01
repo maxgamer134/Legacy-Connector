@@ -84,11 +84,11 @@ public class TileEntityFurnace extends TileEntity implements ISidedInventory, le
         var level = mcc$furnace.getLevel();
         if (level != null && !mcc$furnace.isRemoved()) {
             var pos = mcc$furnace.getBlockPos();
-            var state = level.getBlockState(pos);
+            var state = org.kylebeep.legacyconnector.core.worldgen.KeptLand.at(level, pos).getBlockState(pos);
             var lit = net.minecraft.world.level.block.state.properties.BlockStateProperties.LIT;
-            if (state.hasProperty(lit) && state.getValue(lit) != furnaceBurnTime > 0) level.setBlock(pos, state.setValue(lit, furnaceBurnTime > 0), 3);
+            if (state.hasProperty(lit) && state.getValue(lit) != furnaceBurnTime > 0) org.kylebeep.legacyconnector.core.LateWrites.set(level, pos, state.setValue(lit, furnaceBurnTime > 0), 3);
         }
-        mcc$furnace.setChanged();
+        org.kylebeep.legacyconnector.core.NeighbourUpdates.changed(mcc$furnace);
     }
 
     /** Burn time in ticks, 0 when the stack is not a fuel. */
@@ -284,7 +284,7 @@ public class TileEntityFurnace extends TileEntity implements ISidedInventory, le
 
     @Override
     public ItemStack decrStackSize(int slot, int amount) {
-        if (mcc$furnace != null) return ItemStack.mcc$wrap(mcc$furnace.removeItem(slot, amount));
+        if (mcc$furnace != null) return ItemStack.mcc$take(mcc$furnace, slot, amount);
         ItemStack stack = furnaceItemStacks[slot];
         if (stack == null) return null;
         if (ItemStack.mcc$get$stackSize(stack) <= amount) {

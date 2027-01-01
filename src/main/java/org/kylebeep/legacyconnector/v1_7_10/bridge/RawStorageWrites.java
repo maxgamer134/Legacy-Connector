@@ -7,6 +7,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.level.lighting.LightEngine;
+import org.kylebeep.legacyconnector.core.LateWrites;
 
 /**
  * Writes a legacy mod makes straight into chunk storage ({@code ExtendedBlockStorage.func_150818_a} / {@code setExtBlockMetadata}): 1.7.10 changed the
@@ -31,6 +32,18 @@ public final class RawStorageWrites {
     /** Chunks whose sky light sources are rebuilt whole before this tick's light checks (past {@link #PER_BLOCK_SKY} light-changing writes). */
     private static final java.util.Set<LevelChunk> SKY = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
     private static final int PER_BLOCK_SKY = 64;
+
+    static {
+        // a write after the last tick (while the server stops) must not wait for the first tick of the next world
+        org.kylebeep.legacyconnector.core.WorldStateReset.onServerStopped(RawStorageWrites::forget);
+    }
+
+    private static void forget() {
+        LIGHT.clear();
+        CHANGES.clear();
+        SKY.clear();
+        BLOCK_ENTITIES.clear();
+    }
 
     private static void listen() {
         if (listening) return;
@@ -113,10 +126,18 @@ public final class RawStorageWrites {
     public static boolean write(ServerLevel sl, LevelChunk chunk, BlockPos pos, BlockState old, BlockState state) {
         if (old == state) return true;
         if (sl.isOutsideBuildHeight(pos)) return false;
+        if (late(sl, chunk, pos, state)) return true;
         if (old.hasBlockEntity() || state.hasBlockEntity() || !old.getFluidState().isEmpty() || !state.getFluidState().isEmpty()) return false;
         if (old.getBlock() != state.getBlock() && (net.minecraft.world.entity.ai.village.poi.PoiTypes.forState(old).isPresent()
                 || net.minecraft.world.entity.ai.village.poi.PoiTypes.forState(state).isPresent())) return false;
         put(sl, chunk, chunk.getSection(chunk.getSectionIndex(pos.getY())), pos, old, state);
+        return true;
+    }
+
+    /** Whether the chunk is only read from the disk, and a mod's tick writes to it: the mark for saving and the light wait then ({@link LateWrites}). */
+    private static boolean late(ServerLevel sl, LevelChunk chunk, BlockPos pos, BlockState state) {
+        if (chunk.loaded || LateWrites.chunk(sl, pos, state) != chunk) return false;
+        LateWrites.put(sl, chunk, pos, state);
         return true;
     }
 
@@ -136,6 +157,7 @@ public final class RawStorageWrites {
             BlockState old = section.getBlockState(i & 15, i >> 8, i >> 4 & 15), state = states.apply(i);
             if (old == state) continue;
             BlockPos pos = new BlockPos(x0 + (i & 15), bottom + (i >> 8), z0 + (i >> 4 & 15));
+            if (late(sl, chunk, pos, state)) continue;
             put(sl, chunk, section, pos, old, state);
             sl.onBlockStateChange(pos, old, state); // points of interest
             if (old.hasBlockEntity() || state.hasBlockEntity())
@@ -153,7 +175,7 @@ public final class RawStorageWrites {
                 BlockPos pos = BlockPos.of(at);
                 BlockState state = e.getKey().getBlockState(pos);
                 var be = e.getKey().getBlockEntities().get(pos);
-                if (be != null && !be.getType().isValid(state)) e.getKey().removeBlockEntity(pos);
+                if (be != null && (!be.getType().isValid(state) || org.kylebeep.legacyconnector.core.LeftHost.left(be, state))) e.getKey().removeBlockEntity(pos);
                 if (state.hasBlockEntity()) e.getKey().getBlockEntity(pos, LevelChunk.EntityCreationType.IMMEDIATE);
                 if (state.is(net.minecraft.world.level.block.Blocks.SPAWNER)) org.kylebeep.legacyconnector.core.PlacedSpawner.pig(e.getKey(), pos);
             }

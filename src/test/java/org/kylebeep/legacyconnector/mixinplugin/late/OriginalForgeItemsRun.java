@@ -194,6 +194,10 @@ public final class OriginalForgeItemsRun {
         line("round trips", OriginalForgeItemsRun::roundTrips);
         line("changed by a mod", OriginalForgeItemsRun::changed);
         line("not 1.12.2's", OriginalForgeItemsRun::whose);
+        line("name taken out of 1.7.10's tag", OriginalForgeItemsRun::unnamed);
+        line("a present mod's own number", OriginalForgeItemsRun::ownNumber);
+        line("unmarked 1.12.2 entries", OriginalForgeItemsRun::unmarked);
+        line("plain stacks", OriginalForgeItemsRun::plain); // with a mod of 1.12.2 hosted, as the line before leaves it
         System.exit(0);
     }
 
@@ -587,19 +591,23 @@ public final class OriginalForgeItemsRun {
     }
 
     private static java.util.Map<String, CompoundTag> writers() {
+        return writers(full());
+    }
+
+    private static java.util.Map<String, CompoundTag> writers(ItemStack full) {
         org.kylebeep.legacyconnector.core.data.TestComponents.bindLegacyMeta();
         var provider = MigrateContext.provider();
         var out = new java.util.LinkedHashMap<String, CompoundTag>();
-        out.put("1.7.10", legacyconnector.v1_7_10.net.minecraft.item.ItemStack.mcc$wrap(full())
+        out.put("1.7.10", legacyconnector.v1_7_10.net.minecraft.item.ItemStack.mcc$wrap(full)
                 .writeToNBT(new legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound()).mcc$modern());
-        out.put("1.12.2", org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.fromModern(full())
+        out.put("1.12.2", org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.fromModern(full)
                 .writeToNBT(new legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound()).mcc$modern());
-        out.put("1.20.1 save", ItemStackNbt.save(full(), new CompoundTag()));
-        out.put("1.20.1 codec", (CompoundTag) org.kylebeep.legacyconnector.v1_20_1.migrate.LegacyItemStackCodec.legacyCodec().encodeStart(NbtOps.INSTANCE, full()).getOrThrow());
-        out.put("1.20.1 codec with components", codecForm());
-        var slots = net.minecraft.core.NonNullList.withSize(1, full());
+        out.put("1.20.1 save", ItemStackNbt.save(full, new CompoundTag()));
+        out.put("1.20.1 codec", (CompoundTag) org.kylebeep.legacyconnector.v1_20_1.migrate.LegacyItemStackCodec.legacyCodec().encodeStart(NbtOps.INSTANCE, full).getOrThrow());
+        if (!full.isComponentsPatchEmpty()) out.put("1.20.1 codec with components", codecForm());
+        var slots = net.minecraft.core.NonNullList.withSize(1, full);
         out.put("1.20.1 container", org.kylebeep.legacyconnector.v1_20_1.migrate.MiscCompat.saveAllItems(new CompoundTag(), slots).getList("Items", Tag.TAG_COMPOUND).getCompound(0));
-        out.put("today", (CompoundTag) full().save(provider));
+        out.put("today", (CompoundTag) full.save(provider));
         out.put("today's container", net.minecraft.world.ContainerHelper.saveAllItems(new CompoundTag(), slots, provider).getList("Items", Tag.TAG_COMPOUND).getCompound(0));
         out.put("today's handler", new net.neoforged.neoforge.items.ItemStackHandler(slots).serializeNBT(provider).getList("Items", Tag.TAG_COMPOUND).getCompound(0));
         return out;
@@ -648,10 +656,7 @@ public final class OriginalForgeItemsRun {
         return out;
     }
 
-    /**
-     * Whatever version's mod wrote a stack of 64 with a tag and a component of today, whoever reads it gets the same stack. 1.7.10's form has no place for the
-     * component: number and tag are what counts there.
-     */
+    /** Whatever version's mod wrote a stack of 64 with a tag and a component of today, whoever reads it gets the same stack. */
     private static String roundTrips() {
         List<String> wrong = new java.util.ArrayList<>();
         int cells = 0;
@@ -660,9 +665,7 @@ public final class OriginalForgeItemsRun {
             String got;
             try {
                 ItemStack read = r.getValue().read(w.getValue().copy());
-                ItemStack all = full();
-                if (w.getKey().equals("1.7.10")) all.remove(net.minecraft.core.component.DataComponents.FIRE_RESISTANT);
-                if (ItemStack.matches(all, read)) continue;
+                if (ItemStack.matches(full(), read)) continue;
                 got = number(read) + " " + read.getComponentsPatch();
             } catch (Exception | LinkageError e) {
                 got = e.toString();
@@ -675,7 +678,7 @@ public final class OriginalForgeItemsRun {
     /** What a mod changed in the old keys of an entry it wrote counts, and the component beside them stays. */
     private static String changed() {
         List<String> wrong = new java.util.ArrayList<>();
-        for (String w : new String[] {"1.20.1 save", "1.20.1 codec with components"}) for (var r : readersOfAll().entrySet()) {
+        for (String w : new String[] {"1.7.10", "1.20.1 save", "1.20.1 codec with components"}) for (var r : readersOfAll().entrySet()) {
             CompoundTag entry = writers().get(w).copy();
             if (entry.contains("Count", Tag.TAG_BYTE)) entry.putByte("Count", (byte) 5);
             else entry.putInt("Count", 5);
@@ -707,8 +710,76 @@ public final class OriginalForgeItemsRun {
                 + ", 1.7.10's " + whose(old, "1.7.10") + " " + number(OldStackTags.foreign(old, "")) + ", the original's " + whose(number, "1.7.10") + " " + (number.contains("id", Tag.TAG_SHORT) ? "SHORT" : "?");
     }
 
+    /** A mod of 1.7.10 takes the name out of an entry it saved: it stays out, and the component beside the entry stays in. */
+    private static String unnamed() {
+        ItemStack stack = full();
+        stack.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME, net.minecraft.network.chat.Component.literal("Named"));
+        CompoundTag entry = legacyconnector.v1_7_10.net.minecraft.item.ItemStack.mcc$wrap(stack).writeToNBT(new legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound()).mcc$modern();
+        CompoundTag bare = entry.copy();
+        bare.getCompound("tag").remove("display");
+        StringBuilder found = new StringBuilder("in the tag " + entry.getCompound("tag").contains("display"));
+        for (CompoundTag e : List.of(entry, bare)) {
+            ItemStack read = OldStackTags.foreign(e, "");
+            found.append(", read ").append(number(read)).append(' ').append(read.has(net.minecraft.core.component.DataComponents.CUSTOM_NAME)).append(' ')
+                    .append(read.has(net.minecraft.core.component.DataComponents.FIRE_RESISTANT));
+        }
+        return found.toString();
+    }
+
     private static String whose(CompoundTag entry, String own) {
         return OldStackTags.foreign(entry, own) == null ? "own" : "taken for another's";
+    }
+
+    /** A whole number {@code Count} beside today's keys is no old count, except in an entry the layer wrote, where a mod may have put it. */
+    private static String ownNumber() throws Exception {
+        CompoundTag ours = ItemStackNbt.save(full(), new CompoundTag());
+        ours.putInt("Count", 5);
+        return number(parsed("{id:\"minecraft:cobblestone\",count:1,Count:300}")) + " and " + number(parsed("{id:\"minecraft:cobblestone\",count:2,Count:5}")) + ", in the layer's "
+                + number(ItemStack.parseOptional(MigrateContext.provider(), ours));
+    }
+
+    /**
+     * 64 of an item without any data, as every version writes them: read as 64, and as 5 once a mod has set the old {@code Count} to that, as a byte, a
+     * short or a whole number (1.20.1 read any of them). Today's own form has no old count.
+     */
+    private static String plain() {
+        List<String> wrong = new java.util.ArrayList<>();
+        int read = 0;
+        for (var w : writers(new ItemStack(Items.COBBLESTONE, 64)).entrySet()) for (String kind : new String[] {"as written", "byte", "short", "int"}) {
+            CompoundTag entry = w.getValue().copy();
+            if (!kind.equals("as written") && !entry.contains("Count")) continue;
+            switch (kind) {
+                case "byte" -> entry.putByte("Count", (byte) 5);
+                case "short" -> entry.putShort("Count", (short) 5);
+                case "int" -> entry.putInt("Count", 5);
+                default -> { }
+            }
+            for (var r : readersOfAll().entrySet()) {
+                String got;
+                try {
+                    got = number(r.getValue().read(entry.copy()));
+                } catch (Exception | LinkageError e) {
+                    got = e.toString();
+                }
+                read++;
+                if (!got.equals(kind.equals("as written") ? "64/0" : "5/0")) wrong.add(w.getKey() + " " + kind + " read by " + r.getKey() + ": " + got);
+            }
+        }
+        return wrong.isEmpty() ? read + " right" : "wrong " + wrong.size() + " of " + read + "; " + String.join("; ", wrong);
+    }
+
+    /** What 1.12.2 itself wrote, without a mark of the layer's: read as such once a mod of that version is hosted. Last, for the record stays. */
+    private static String unmarked() throws Exception {
+        String old = "{id:\"minecraft:cobblestone\",Count:5b,Damage:0s,tag:{own:7}}", without = number(parsed(old));
+        var meta = new com.google.gson.JsonObject();
+        for (String key : new String[] {"modernId", "name", "version"}) meta.addProperty(key, "example");
+        var add = org.kylebeep.legacyconnector.core.LegacyMods.class.getDeclaredMethod("add", org.kylebeep.legacyconnector.core.LegacyModRecord.class);
+        add.setAccessible(true);
+        add.invoke(null, new org.kylebeep.legacyconnector.core.LegacyModRecord("1.12.2", "example", "example.Main", null, null, meta));
+        ItemStack read = parsed(old);
+        return without + " hosted " + number(read) + " again " + number(ItemStack.parseOptional(MigrateContext.provider(), (CompoundTag) read.save(MigrateContext.provider())))
+                + " worn " + parsed("{id:\"minecraft:diamond_pickaxe\",Count:1b,Damage:12s}").getDamageValue()
+                + " today's " + number(parsed("{id:\"minecraft:cobblestone\",count:3,Count:9b,Damage:5s}"));
     }
 
     /** {@code new MerchantOffers(tag)} of a mod with offers it saved itself; the second price was written as none of air. */

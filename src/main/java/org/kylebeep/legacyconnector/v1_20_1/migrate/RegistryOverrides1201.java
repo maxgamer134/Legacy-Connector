@@ -253,6 +253,46 @@ public final class RegistryOverrides1201 {
         }
     }
 
+    /** Holders of removed entries that still keep their place in {@code byId}, where the game allows no hole. */
+    private static final java.util.Set<Holder.Reference<?>> REMOVED = java.util.Collections.newSetFromMap(new IdentityHashMap<>());
+
+    /** The replaced objects of a registry with the key each had. */
+    public static Map<Object, ResourceKey<?>> replaced(ResourceKey<?> registry) {
+        if (!any) return Map.of();
+        Map<Object, ResourceKey<?>> out = new IdentityHashMap<>();
+        synchronized (OLD) {
+            OLD.forEach((value, key) -> {
+                if (key.registry().equals(registry.location())) out.put(value, key);
+            });
+        }
+        return out;
+    }
+
+    /**
+     * Takes an entry out of a registry, frozen or not, as a mod did with Forge's maps before it registers other entries. The game counts ids by
+     * {@code byId}'s size and reads every place of it, so the holder leaves that list only when no later entry is behind it: entries added last and
+     * removed again give their ids back, as Forge's did.
+     */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    public static void remove(MappedRegistry registry, ResourceLocation name) {
+        try {
+            Holder.Reference ref = (Holder.Reference) ((Map) field("byLocation").get(registry)).remove(name);
+            if (ref == null) return;
+            Object value = ref.value();
+            ((Map) field("byKey").get(registry)).remove(ref.key());
+            ((Map) field("byValue").get(registry)).remove(value);
+            ((it.unimi.dsi.fastutil.objects.Reference2IntMap) field("toId").get(registry)).removeInt(value);
+            ((Map) field("registrationInfos").get(registry)).remove(ref.key());
+            List byId = (List) field("byId").get(registry);
+            synchronized (REMOVED) {
+                REMOVED.add(ref);
+                while (!byId.isEmpty() && REMOVED.remove(byId.get(byId.size() - 1))) byId.remove(byId.size() - 1);
+            }
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("Could not remove " + name + " from " + registry.key().location(), e);
+        }
+    }
+
     private static void bindKey(Holder.Reference<?> ref, ResourceKey<?> key) throws ReflectiveOperationException {
         if (BIND_KEY == null) {
             Method m = Holder.Reference.class.getDeclaredMethod("bindKey", ResourceKey.class);

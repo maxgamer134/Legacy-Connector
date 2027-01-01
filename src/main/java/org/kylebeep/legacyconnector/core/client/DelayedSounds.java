@@ -38,6 +38,8 @@ public final class DelayedSounds<S> extends AbstractMap<S, Integer> {
 
     @Override
     public Integer put(S sound, Integer tick) {
+        SoundInstance starts = known.get().get(sound);
+        if (SoundWalks.starting(starts)) return engineTicks("queuedSounds").put(starts, tick);
         Integer before = remove(sound);
         SoundInstance instance = maker.apply(sound);
         if (instance != null) engineTicks("queuedSounds").put(instance, tick);

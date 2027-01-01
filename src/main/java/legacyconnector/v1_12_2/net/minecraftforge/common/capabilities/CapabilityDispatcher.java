@@ -80,6 +80,20 @@ public final class CapabilityDispatcher implements INBTSerializable<NBTTagCompou
         }
     }
 
+    private CapabilityDispatcher(CapabilityDispatcher of, net.minecraft.nbt.CompoundTag absent) {
+        caps = of.caps;
+        writers = of.writers;
+        names = of.names;
+        mcc$unread = of.mcc$unread;
+        mcc$absent = absent;
+    }
+
+    /** The same providers, saving {@code more} beside their own data. */
+    public CapabilityDispatcher mcc$with(net.minecraft.nbt.CompoundTag more) {
+        var all = mcc$absent == null ? new net.minecraft.nbt.CompoundTag() : mcc$absent.copy();
+        return new CapabilityDispatcher(this, all.merge(more));
+    }
+
     private org.kylebeep.legacyconnector.core.UnreadData mcc$unread;
     /** What was read for a mod that is missing, written again as it was. */
     private net.minecraft.nbt.CompoundTag mcc$absent;
@@ -94,7 +108,8 @@ public final class CapabilityDispatcher implements INBTSerializable<NBTTagCompou
      */
     public Throwable mcc$load(NBTTagCompound nbt) {
         Throwable first = null;
-        var others = org.kylebeep.legacyconnector.core.AbsentModData.unattached(nbt.mcc$modern(), java.util.Arrays.asList(names));
+        var attached = java.util.Arrays.stream(names).map(n -> org.kylebeep.legacyconnector.compat.jdk.SavedNameKeys.stored(nbt.mcc$modern(), n, org.kylebeep.legacyconnector.compat.jdk.LegacyPrefixes.API_1122)).toList();
+        var others = org.kylebeep.legacyconnector.core.AbsentModData.unattached(nbt.mcc$modern(), attached);
         mcc$absent = others.isEmpty() ? null : others;
         for (int x = 0; x < writers.length; x++) {
             if (!nbt.hasKey(names[x])) {

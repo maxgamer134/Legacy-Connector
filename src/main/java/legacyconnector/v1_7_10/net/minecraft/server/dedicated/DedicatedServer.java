@@ -99,4 +99,9 @@ public class DedicatedServer extends MinecraftServer {
         report.getCategory().addCrashSection("Type", "Dedicated Server (map_server.txt)");
         return report;
     }
+
+    /** A value of server.properties; one that is not there is set to the given one, as the server did. */
+    public String getStringProperty(String key, String fallback) {
+        return legacyconnector.v1_6_4.facade.net.minecraft.server.dedicated.DedicatedServer.getStringProperty(this, key, fallback);
+    }
 }

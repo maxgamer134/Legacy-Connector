@@ -555,6 +555,17 @@ public class RenderGlobal implements legacyconnector.v1_7_10.net.minecraft.world
         mcc$destroyIcons = icons;
     }
 
+    /** The picture of the cracks over the block at {@code pos}, the furthest where several break it; null where nobody does. */
+    public static legacyconnector.v1_7_10.net.minecraft.util.IIcon mcc$cracksAt(net.minecraft.core.BlockPos pos) {
+        var modern = DamagedBlocks.modern();
+        if (modern == null || modern.isEmpty()) return null;
+        int furthest = -1;
+        for (var progress : modern.values()) if (progress.getPos().equals(pos)) furthest = Math.max(furthest, progress.getProgress());
+        if (furthest < 0) return null;
+        RenderGlobal game = legacyconnector.v1_7_10.net.minecraft.client.Minecraft.getMinecraft().renderGlobal;
+        return game == null ? null : mcc$get$destroyBlockIcons(game)[Math.min(furthest, 9)];
+    }
+
     private static double mcc$between(double from, double to, float partialTicks) {
         return from + (to - from) * partialTicks;
     }
@@ -705,6 +716,7 @@ public class RenderGlobal implements legacyconnector.v1_7_10.net.minecraft.world
      * is drawing.
      */
     public void renderEntities(legacyconnector.v1_7_10.net.minecraft.entity.EntityLivingBase viewer, legacyconnector.v1_7_10.net.minecraft.client.renderer.culling.ICamera camera, float partialTicks) {
+        if (org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesEdits.Client.WORLD_ENTITIES.listed() && org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesEdits.Client.worldEntities(this, viewer, camera, partialTicks)) return; // coremod place at its head
         var game = mcc$get$mc(this);
         var world = mcc$get$theWorld(this);
         if (viewer == null || world == null || game == null || this == game.renderGlobal || mcc$boundWorld != null && mcc$boundWorld != world) return;

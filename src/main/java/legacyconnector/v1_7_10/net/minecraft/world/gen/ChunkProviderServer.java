@@ -166,6 +166,9 @@ public class ChunkProviderServer implements IChunkProvider {
     private Chunk mcc$fromLoader(int x, int z) {
         if (!mcc$ownLoader() || currentChunkLoader instanceof legacyconnector.v1_7_10.net.minecraft.world.chunk.storage.AnvilChunkLoader
                 || mcc$world != null && mcc$world.chunkExists(x, z)) return null;
+        // read from the disk and not in the world yet: 1.7.10 put it into its table right after the event of its data, and asks a loader only without one
+        if (mcc$world != null && mcc$world.mcc$levelObject() instanceof net.minecraft.server.level.ServerLevel level
+                && org.kylebeep.legacyconnector.core.ReadyChunks.told(level, x, z) != null) return null;
         long key = legacyconnector.v1_7_10.net.minecraft.world.ChunkCoordIntPair.chunkXZ2Int(x, z);
         Chunk chunk = mcc$ofLoader.get(key);
         if (chunk != null) return chunk;
@@ -235,7 +238,7 @@ public class ChunkProviderServer implements IChunkProvider {
         if (own != null) return own;
         if (!World.mcc$inLoadScope() && mcc$world.mcc$liveLevel() instanceof net.minecraft.server.level.ServerLevel level) {
             // what runs while the chunk loads is not part of a tile entity's tick
-            org.kylebeep.legacyconnector.v1_7_10.bridge.TileTickReads.without(() -> {
+            org.kylebeep.legacyconnector.core.TileTickReads.without(() -> {
                 boolean inEvent = legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntityChest.MCC_CHUNK_LOADING.get();
                 if (!org.kylebeep.legacyconnector.core.ExplicitLoads.now(level, x, z, inEvent)) org.kylebeep.legacyconnector.core.ExplicitLoads.ask(level, x, z);
             });

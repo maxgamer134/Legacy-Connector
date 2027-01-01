@@ -30,12 +30,21 @@ import net.minecraft.sounds.SoundEvents;
  * and trade list and opens the trading screen on itself.
  */
 public class EntityVillager extends EntityAgeable implements INpc, IMerchant {
-    private static final DataParameter<Integer> PROFESSION = EntityDataManager.createKey(EntityVillager.class, DataSerializers.VARINT);
+    private static final DataParameter<Integer> PROFESSION =
+            org.kylebeep.legacyconnector.v1_12_2.entity.VanillaDataKey1122.game(EntityVillager.class, legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.VARINT, net.minecraft.world.entity.npc.Villager.class,
+                    (v, m) -> v.getProfession(),
+                    (v, m, value) -> v.setProfession((int) value));
     private boolean isMating;
     private boolean isPlaying;
     private EntityPlayer buyingPlayer;
     protected MerchantRecipeList buyingList;
-    private final InventoryBasic villagerInventory = new InventoryBasic("Items", false, 8);
+    private final InventoryBasic villagerInventory = new InventoryBasic("Items", false, 8) {
+        @Override
+        protected net.minecraft.world.Container mcc$live() {
+            var v = mcc$gameVillager();
+            return v == null ? null : v.getInventory();
+        }
+    };
     private int mcc$careerId;
     private int mcc$careerLevel;
     /** Phantom fields: {@link #mcc$get$careerId}, {@link #mcc$get$careerLevel}. */
@@ -128,6 +137,14 @@ public class EntityVillager extends EntityAgeable implements INpc, IMerchant {
         };
     }
 
+    /**
+     * Whether this is the number the villager reads as already, which changes nothing: a fisherman and one without work read as farmers and stay what they are.
+     * One a mod has just made is the farmer it asks for.
+     */
+    public static boolean mcc$reads(net.minecraft.world.entity.Entity villager, net.minecraft.world.entity.npc.VillagerProfession now, int id) {
+        return mcc$legacyProfession(now) == id && (now != net.minecraft.world.entity.npc.VillagerProfession.NONE || !org.kylebeep.legacyconnector.core.EntityKinds.unspawned(villager));
+    }
+
     public static int mcc$legacyProfession(net.minecraft.world.entity.npc.VillagerProfession p) {
         if (p == net.minecraft.world.entity.npc.VillagerProfession.FARMER || p == net.minecraft.world.entity.npc.VillagerProfession.FISHERMAN
                 || p == net.minecraft.world.entity.npc.VillagerProfession.SHEPHERD || p == net.minecraft.world.entity.npc.VillagerProfession.FLETCHER) return 0;
@@ -151,6 +168,7 @@ public class EntityVillager extends EntityAgeable implements INpc, IMerchant {
     public void setProfession(int professionId) {
         var v = mcc$villager();
         if (v != null) {
+            if (mcc$reads(v, v.getVillagerData().getProfession(), professionId)) return;
             v.setVillagerData(v.getVillagerData().setProfession(mcc$modernProfession(professionId)));
             org.kylebeep.legacyconnector.core.entity.LegacyProfessions.keep(v);
             return;
@@ -415,7 +433,7 @@ public class EntityVillager extends EntityAgeable implements INpc, IMerchant {
     public boolean replaceItemInInventory(int slot, ItemStack stack) {
         if (super.replaceItemInInventory(slot, stack)) return true;
         int own = slot - 300;
-        if (mcc$villager() != null || own < 0 || own >= villagerInventory.getSizeInventory()) return false;
+        if (own < 0 || own >= villagerInventory.getSizeInventory()) return false;
         villagerInventory.setInventorySlotContents(own, stack);
         return true;
     }
@@ -649,6 +667,13 @@ public class EntityVillager extends EntityAgeable implements INpc, IMerchant {
     public void useRecipe(MerchantRecipe recipe) {
         if (recipe == null) return;
         recipe.incrementToolUses();
+        var v = mcc$gameVillager();
+        var offer = v == null ? null : org.kylebeep.legacyconnector.core.entity.OffersFound.of(v.getOffers(),
+                org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.toModern(recipe.getItemToBuy()), org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.toModern(recipe.getItemToSell()));
+        if (offer != null) { // the recipe is a copy: the game counts the use of its own offer, rewards it and restocks
+            v.notifyTrade(offer);
+            return;
+        }
         livingSoundTime = -getTalkInterval();
         playSound(legacy(SoundEvents.VILLAGER_YES), getSoundVolume(), getSoundPitch());
         int xp = 3 + rand.nextInt(4);

@@ -319,7 +319,7 @@ public class LegacyChunkGenerator1122 extends ChunkGenerator implements org.kyle
 
         private boolean over() {
             var server = level.getServer();
-            return cancelled || !server.isRunning() || net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer() != server
+            return cancelled || !org.kylebeep.legacyconnector.core.Servers.live(server) || net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer() != server
                     || server.getLevel(level.dimension()) != level;
         }
 
@@ -890,6 +890,9 @@ public class LegacyChunkGenerator1122 extends ChunkGenerator implements org.kyle
 
     @Override
     public void spawnOriginalMobs(WorldGenRegion region) {
+        // the old generators put their animals there while they populate
+        var added = additions;
+        if (added != null) added.newChunksCreatures(region);
     }
 
     @Override

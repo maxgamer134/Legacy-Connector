@@ -78,6 +78,7 @@ public final class LegacyParticles {
                     RenderContext.setLighting(false);
                     effects.renderParticles(viewer, partialTicks);
                 } catch (RuntimeException | LinkageError e) {
+                    RenderContext.failed();
                     org.slf4j.LoggerFactory.getLogger("LegacyConnector/Particles").debug("Legacy particle renderer {} failed: {}",
                             effects.getClass().getName(), e.toString());
                 } finally {

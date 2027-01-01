@@ -52,6 +52,7 @@ public final class LegacyRemapper extends Remapper {
             Map.entry("org/apache/commons/lang/WordUtils", "org/apache/commons/lang3/text/WordUtils"),
             // log4j's string helpers moved to the API jar (JourneyMap's version check)
             Map.entry("org/apache/logging/log4j/core/helpers/Strings", "org/apache/logging/log4j/util/Strings"),
+            Map.entry("org/apache/logging/log4j/spi/AbstractLoggerWrapper", "org/kylebeep/legacyconnector/compat/jdk/LegacyLoggerWrapper"),
             Map.entry("org/apache/logging/log4j/core/util/Strings", "org/apache/logging/log4j/util/Strings"),
             // Netty 4.1.9 (1.12.2) shaded JCTools' linked MPSC queues; Netty 4.1.97+ dropped both (ModularMachinery's task queues)
             Map.entry("io/netty/util/internal/shaded/org/jctools/queues/MpscLinkedQueue", "org/kylebeep/legacyconnector/compat/jdk/MpscLinkedQueue"),
@@ -531,6 +532,7 @@ public final class LegacyRemapper extends Remapper {
         if (playerHookApi(internalName) && !notchLocals.containsKey(internalName)) return map("net/minecraft/src/" + internalName);
         String jdk = JDK_RELOCATIONS.get(internalName);
         if (jdk != null) return jdk;
+        if (FastutilConsumers.is(internalName)) return FastutilConsumers.PLAIN;
         for (Map.Entry<String, String> e : JDK_PACKAGE_RELOCATION_LIST) {
             if (internalName.startsWith(e.getKey())) return e.getValue() + internalName.substring(e.getKey().length());
         }
@@ -683,7 +685,8 @@ public final class LegacyRemapper extends Remapper {
                     return true;
                 }
                 // fixed-function calls the game's core profile has no more: the driver's own end the game. 1.7.10 and 1.12.2 reach the shims through the shim index
-                case "GL13", "GL14", "ARBMultitexture", "ARBTransposeMatrix", "ARBVertexBufferObject", "EXTCompiledVertexArray",
+                // and the ones a mod may call while it loads, on a thread without a GL context: that ends the game too
+                case "GL12", "GL30", "GL13", "GL14", "ARBMultitexture", "ARBTransposeMatrix", "ARBVertexBufferObject", "EXTCompiledVertexArray",
                         "ARBWindowPos", "EXTSecondaryColor", "EXTFogCoord" -> {
                     return true;
                 }

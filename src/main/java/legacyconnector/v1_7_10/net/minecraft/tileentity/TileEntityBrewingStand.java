@@ -27,7 +27,7 @@ public class TileEntityBrewingStand extends VanillaInventoryTile implements lega
         if (slot < 0 || slot >= getSizeInventory()) return null;
         if (slot > 3) return super.decrStackSize(slot, amount); // the fuel, which 1.7.10 had not
         var taken = getStackInSlotOnClosing(slot);
-        if (taken != null && mcc$stand != null) mcc$stand.setChanged();
+        if (taken != null && mcc$stand != null) org.kylebeep.legacyconnector.core.NeighbourUpdates.changed(mcc$stand);
         return taken;
     }
 

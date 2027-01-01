@@ -284,7 +284,7 @@ public class TileEntityBrewingStand extends TileEntityLockable implements ITicka
 
     @Override
     public void markDirty() {
-        if (mcc$stand != null) mcc$stand.setChanged();
+        if (mcc$stand != null) org.kylebeep.legacyconnector.core.NeighbourUpdates.changed(mcc$stand);
         else super.markDirty();
     }
 

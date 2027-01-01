@@ -42,10 +42,23 @@ public final class PeerNbt {
     /** An uncompressed tag; {@code limit} 0 or less is none. */
     public static CompoundTag read(DataInput in, LongConsumer count, long limit) throws IOException {
         try {
-            return NbtIo.read(new Counted(in, count), limit <= 0 || limit > Long.MAX_VALUE / MEMORY_PER_BYTE ? NbtAccounter.unlimitedHeap() : NbtAccounter.create(limit * MEMORY_PER_BYTE));
+            return NbtIo.read(new Counted(in, count), accounter(limit));
         } catch (TooLarge e) {
             throw new IOException(e.getMessage());
         }
+    }
+
+    /** A tag of any type: its id and, unless it is the end tag, a name and the payload; {@code limit} 0 or less is none. */
+    public static net.minecraft.nbt.Tag readAny(DataInput in, LongConsumer count, long limit) throws IOException {
+        Counted counted = new Counted(in, count);
+        byte type = counted.readByte();
+        if (type == 0) return net.minecraft.nbt.EndTag.INSTANCE;
+        counted.readUTF();
+        return net.minecraft.nbt.TagTypes.getType(type).load(counted, accounter(limit));
+    }
+
+    private static NbtAccounter accounter(long limit) {
+        return limit <= 0 || limit > Long.MAX_VALUE / MEMORY_PER_BYTE ? NbtAccounter.unlimitedHeap() : NbtAccounter.create(limit * MEMORY_PER_BYTE);
     }
 
     /**

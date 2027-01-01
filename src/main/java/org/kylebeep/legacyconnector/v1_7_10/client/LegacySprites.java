@@ -99,6 +99,12 @@ public final class LegacySprites {
             }
         }
 
+        /** {@code Minecraft.refreshResources}: every listener is told, in the order they were registered in. */
+        public static void mcc$asked() {
+            mcc$reload(true);
+            mcc$reload(false);
+        }
+
         private static ModResources mcc$manager() {
             var rm = legacyconnector.v1_7_10.net.minecraft.client.Minecraft.getMinecraft().getResourceManager();
             return rm instanceof ModResources m ? m : null;
@@ -149,7 +155,7 @@ public final class LegacySprites {
                 // the game is one of these files, and its horse skins are for another model than the old one
                 byte[] bytes = org.kylebeep.legacyconnector.core.client.LegacyHorseSheets.oldSheet(ns, path, legacyFontPixels(ns, path, stored));
                 String name = held.file();
-                byte[] meta = held.meta() != null ? Files.readAllBytes(held.meta()) : null;
+                byte[] meta = org.kylebeep.legacyconnector.core.pack.ModAssetIndex.sections(held, ns, path);
                 return new IResource() {
                     @Override
                     public InputStream getInputStream() {
@@ -183,6 +189,7 @@ public final class LegacySprites {
             if (!once.equals(rawPath)) return getResource(new ResourceLocation(location.getResourceDomain(), once));
             byte[] fallback = ns.equals("minecraft") ? org.kylebeep.legacyconnector.core.client.LegacyHorseSheets.png(path) : null;
             if (fallback == null) fallback = modernResource(ns, path);
+            if (fallback == null && ns.equals("minecraft")) fallback = LegacyEntityTextures.sheetFile(path); // all paintings on one sheet
             if (fallback != null) {
                 byte[] bytes = legacyFontPixels(ns, path, org.kylebeep.legacyconnector.core.pack.GreyPng.coloured(fallback));
                 return new IResource() {
@@ -487,20 +494,53 @@ public final class LegacySprites {
         return DECLARES_CHECK.get(type);
     }
 
-    /** Whether the sprite class has a {@code loadSprite} of its own: it is handed the picture 1.7.10 read for the icon and may change it. */
+    /** Whether the sprite class has a {@code loadSprite} or {@code generateMipmaps} of its own: it is handed the picture 1.7.10 read for the icon and may change it. */
     private static final ClassValue<Boolean> OWN_PICTURE = new ClassValue<>() {
         @Override
         protected Boolean computeValue(Class<?> type) {
             for (Class<?> k = type; k != null && k != TextureAtlasSprite.class && !k.getName().startsWith("legacyconnector."); k = k.getSuperclass()) {
                 if (org.kylebeep.legacyconnector.util.OwnMethods.declares(k, "loadSprite", BufferedImage[].class,
-                        legacyconnector.v1_7_10.net.minecraft.client.resources.data.AnimationMetadataSection.class, boolean.class)) return true;
+                        legacyconnector.v1_7_10.net.minecraft.client.resources.data.AnimationMetadataSection.class, boolean.class)
+                        || org.kylebeep.legacyconnector.util.OwnMethods.declares(k, "generateMipmaps", int.class)) return true;
             }
             return false;
         }
     };
 
+    /**
+     * What 1.7.10's {@code TextureMap.loadTextureAtlas} did between {@code TextureStitchEvent.Pre} and {@code Post}, for the icons whose class takes part:
+     * each is handed its picture, makes its smaller ones and is given a place. The atlas is stitched later, so until then an icon lies on a sheet of its
+     * own size. What the classes made waits in the map for {@link #bake}.
+     */
+    public static void askOwn(TextureMap map, boolean block) {
+        askOwn(map, "textures/" + (block ? "blocks" : "items"), block ? mipLevels() : 0, new ModResources());
+    }
+
+    static void askOwn(TextureMap map, String basePath, int mipLevels, legacyconnector.v1_7_10.net.minecraft.client.resources.IResourceManager resources) {
+        for (var entry : List.copyOf(map.mcc$sprites().entrySet())) {
+            TextureAtlasSprite sprite = entry.getValue();
+            if (!OWN_PICTURE.get(sprite.getClass()) || org.kylebeep.legacyconnector.v1_6_4.bridge.Sprites152.loadsItself(sprite)) continue;
+            String name = entry.getKey();
+            int colon = name.indexOf(':');
+            String domain = colon < 0 ? "minecraft" : name.substring(0, colon), path = name.substring(colon + 1);
+            try {
+                if (sprite.hasCustomLoader(resources, new ResourceLocation(domain, path))) continue;
+                map.mcc$asked.add(sprite);
+                ownPicture(sprite, domain, path, basePath, mipLevels, resources, map.mcc$made);
+            } catch (IOException | RuntimeException | LinkageError e) {
+                LOG.warn("The icon {} could not load its picture", name, e);
+            }
+        }
+    }
+
+    /** The game's setting; 1.7.10 gave it to the block atlas, the items had no smaller pictures. */
+    private static int mipLevels() {
+        var mc = net.minecraft.client.Minecraft.getInstance();
+        return mc == null || mc.options == null ? 0 : mc.options.mipmapLevels().get();
+    }
+
     /** Hands the class its picture as {@code TextureMap.loadTextureAtlas} did; what it made of it is the icon, when it is another than the file. */
-    static void ownPicture(TextureAtlasSprite sprite, String domain, String path, String basePath,
+    static void ownPicture(TextureAtlasSprite sprite, String domain, String path, String basePath, int mipLevels,
             legacyconnector.v1_7_10.net.minecraft.client.resources.IResourceManager resources, Map<String, Supplier<byte[]>> out) throws IOException {
         BufferedImage file;
         try (InputStream in = resources.getResource(new ResourceLocation(domain, basePath + "/" + path + ".png")).getInputStream()) {
@@ -511,6 +551,9 @@ public final class LegacySprites {
         if (file == null) return;
         OwnSpriteTicks1710.load(sprite, domain + ":" + path, basePath, resources);
         if (sprite.getFrameCount() == 0) return;
+        int w = Math.max(1, sprite.getIconWidth0()), h = Math.max(1, sprite.getIconHeight0());
+        sprite.generateMipmaps(Math.min(mipLevels, 31 - Integer.numberOfLeadingZeros(Math.min(w, h)))); // no more than its size allows
+        sprite.initSprite(w, h, 0, 0, false);
         BufferedImage made = strip(sprite);
         var animation = sprite.mcc$animation();
         if (!same(file, made)) {
@@ -560,6 +603,7 @@ public final class LegacySprites {
         String folder = block ? "blocks" : "items";
         int[] built = {0, 0};
         Map<TextureAtlasSprite, Built> done = new java.util.IdentityHashMap<>();
+        map.mcc$made.forEach(out::putIfAbsent);
         for (var entry : map.mcc$sprites().entrySet()) {
             String name = entry.getKey();
             TextureAtlasSprite sprite = entry.getValue();
@@ -569,8 +613,12 @@ public final class LegacySprites {
                 String path = colon < 0 ? name : name.substring(colon + 1);
                 // Forge hands custom loaders the plain name; they build the texture path themselves.
                 ResourceLocation location = new ResourceLocation(domain, path);
-                if (!sprite.hasCustomLoader(resources, location)) {
-                    if (OWN_PICTURE.get(sprite.getClass())) ownPicture(sprite, domain, path, "textures/" + folder, resources, out);
+                if (map.mcc$asked.contains(sprite)) continue; // askOwn did, before the Post event
+                boolean own152 = org.kylebeep.legacyconnector.v1_6_4.bridge.Sprites152.loadsItself(sprite);
+                if (own152) {
+                    if (!org.kylebeep.legacyconnector.v1_6_4.bridge.Sprites152.load(sprite, name, folder)) continue;
+                } else if (!sprite.hasCustomLoader(resources, location)) {
+                    if (OWN_PICTURE.get(sprite.getClass())) ownPicture(sprite, domain, path, "textures/" + folder, block ? mipLevels() : 0, resources, out);
                     continue;
                 }
                 built[1]++;
@@ -581,7 +629,7 @@ public final class LegacySprites {
                 // with a hasCustomLoader of their own are 1.7.10 ones, which get the plain name.
                 ResourceLocation handed = declaresCustomLoaderCheck(sprite.getClass()) ? location
                         : new ResourceLocation(domain, "textures/" + folder + "/" + path + ".png");
-                boolean loaderResult = sprite.load(resources, handed);
+                boolean loaderResult = own152 || sprite.load(resources, handed);
                 if (sprite.getFrameCount() == 0 && (loaderResult || aliasOf(sprite) != null)) {
                     // The loader found the same texture already loaded and aliased it (IC2 does for repeated sides): the model
                     // names this sprite, so it gets the same picture.
@@ -611,7 +659,7 @@ public final class LegacySprites {
                 String file = "assets/" + id.substring(0, idColon) + "/textures/" + id.substring(idColon + 1) + ".png";
                 built[0]++;
                 out.putIfAbsent(file, () -> bytes);
-                byte[] meta = frames > 1 ? "{\"animation\":{\"frametime\":2}}".getBytes(java.nio.charset.StandardCharsets.UTF_8) : null;
+                byte[] meta = frames > 1 ? ("{\"animation\":{\"frametime\":" + (own152 ? 1 : 2) + "}}").getBytes(java.nio.charset.StandardCharsets.UTF_8) : null;
                 if (meta != null) out.putIfAbsent(file + ".mcmeta", () -> meta);
                 done.put(sprite, new Built(bytes, meta));
             } catch (IOException | RuntimeException | LinkageError e) {

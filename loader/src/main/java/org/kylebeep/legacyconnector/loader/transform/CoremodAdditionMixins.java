@@ -33,6 +33,8 @@ import org.objectweb.asm.tree.MethodNode;
  * <p>The added methods keep the transformer's bodies. Their reads and writes of an added field go to the run time's {@code CoremodFields} (over {@code CoremodState}) instead of a field
  * of the shim object: shim views of a game object are not all stable (a chunk view is made per lookup), the state is kept per game object.
  *
+ * <p>An annotation a transformer put on the class goes on the mixin; Mixin copies it to the shim class.
+ *
  * <p>A class that got added methods but no interface gets a mixin with just those methods, in the jar of the transformer that added them (see
  * {@code mixin}). Limits: static members and constructors are not added (no local example: tools/dev/agent-tasks/coremod-structural-additions.md); a class whose
  * additions include an interface that no jar with mods owns is left alone.
@@ -48,7 +50,7 @@ public final class CoremodAdditionMixins {
 
     private CoremodAdditionMixins() {}
 
-    /** Changes of Forge's own classes: only code at the start and the returns of their methods is taken. */
+    /** Changes of Forge's own classes and of the old game's libraries: code at the start and the returns of their methods is taken, a library's method changed inside as a whole. */
     private static final Map<String, List<CoremodHookScan.Change>> FORGE_CHANGES = new ConcurrentHashMap<>();
 
     static void recordForge(String mc, List<CoremodHookScan.Change> changes) {
@@ -166,7 +168,12 @@ public final class CoremodAdditionMixins {
             var info = shim == null ? null : shim.get(jar.version.shimPrefix() + c.before().name);
             if (info == null || !classes.containsKey(c.transformer().replace('.', '/'))) continue;
             try {
-                put(mixins, ends(c, jar, shim, info.methods, CoremodInPlaceSwaps.selector(jar.version, shim)));
+                var selector = CoremodInPlaceSwaps.selector(jar.version, shim);
+                ClassNode ends = ends(c, jar, shim, info.methods, selector);
+                put(mixins, ends);
+                if (CoremodHookScan.ofLibrary(c.before().name)) {
+                    put(mixins, CoremodInPlaceSwaps.changedInside(c.before(), c.after(), packageOf(jar), m -> info.methods.containsKey(selector.apply(m)), selector, ends, c.transformer()));
+                }
             } catch (RuntimeException e) {
                 // an unreadable change: the class stays as the shim has it
             }
@@ -273,6 +280,11 @@ public final class CoremodAdditionMixins {
         AnnotationNode target = new AnnotationNode(MIXIN_DESC);
         target.values = new ArrayList<>(List.of("value", new ArrayList<>(List.of(Type.getObjectType(before.name)))));
         mixin.invisibleAnnotations = new ArrayList<>(List.of(target));
+        for (AnnotationNode a : CoremodHookDiscovery.annotations(before, after)) {
+            if (!done.add(before.name + " @" + a.desc)) continue;
+            if (mixin.visibleAnnotations == null) mixin.visibleAnnotations = new ArrayList<>();
+            mixin.visibleAnnotations.add(a);
+        }
         for (MethodNode m : after.methods) {
             if (oldMethods.contains(m.name + m.desc) || m.name.startsWith("<") || (m.access & (Opcodes.ACC_STATIC | Opcodes.ACC_ABSTRACT)) != 0) continue;
             // a method the shim class declares itself is never copied, also beside an added interface: Mixin would take an added override of the
@@ -317,7 +329,7 @@ public final class CoremodAdditionMixins {
             LOG.info("Legacy Connector: coremod transformer {} replaced {} method(s) of {}: swapped in place on the shim class: {}{}", transformer.isEmpty() ? "?" : transformer,
                     swaps.size() + leftAlone.size(), before.name, swaps.stream().map(CoremodInPlaceSwaps.Swap::method).toList(), leftAlone.isEmpty() ? "" : "; left alone: " + leftAlone);
         }
-        if (methodsOnly && mixin.methods.isEmpty()) return null;
+        if (methodsOnly && mixin.methods.isEmpty() && mixin.visibleAnnotations == null) return null;
         return mixin;
     }
 

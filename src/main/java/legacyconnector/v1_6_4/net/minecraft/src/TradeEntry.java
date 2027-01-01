@@ -1,29 +1,25 @@
 package legacyconnector.v1_6_4.net.minecraft.src;
 
-/** ModLoader's villager trade description ({@code ModLoader.addTrade}); kept as data. */
+/**
+ * A trade a ModLoader mod gives villagers ({@code ModLoader.addTrade}, 1.3.2 to 1.6.4): the villager buys the item for an emerald, or sells it. Without
+ * {@code min} and {@code max} the amount is the one the game has for the item, else one.
+ */
 public class TradeEntry {
-    public int id;
+    public final int id;
+    public float chance;
     public boolean buying;
-    public float chance = 1.0F;
-    public int min = 1;
-    public int max = 1;
+    public int min = 0;
+    public int max = 0;
 
-    public TradeEntry(int id, boolean buying, float chance, int min, int max) {
+    public TradeEntry(int id, float chance, boolean buying, int min, int max) {
         this.id = id;
-        this.buying = buying;
         this.chance = chance;
-        this.min = min;
-        this.max = max;
-    }
-
-    public TradeEntry(int id, boolean buying) {
-        this.id = id;
         this.buying = buying;
-    }
-
-    public TradeEntry(int id, int min, int max) {
-        this.id = id;
         this.min = min;
         this.max = max;
+    }
+
+    public TradeEntry(int id, float chance, boolean buying) {
+        this(id, chance, buying, 0, 0);
     }
 }

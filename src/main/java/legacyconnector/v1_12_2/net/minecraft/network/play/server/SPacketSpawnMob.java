@@ -157,8 +157,8 @@ public class SPacketSpawnMob implements Packet<INetHandlerPlayClient> {
                 e.getDeltaMovement(), e.getYHeadRot());
     }
 
-    /** Handled by the modern client as the modern packet. */
     @Override
     public void processPacket(INetHandlerPlayClient handler) {
+        handler.handleSpawnMob(this);
     }
 }

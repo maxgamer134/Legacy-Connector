@@ -4,7 +4,6 @@ import legacyconnector.v1_7_10.net.minecraft.entity.Entity;
 import legacyconnector.v1_7_10.net.minecraft.entity.EntityLiving;
 import legacyconnector.v1_7_10.net.minecraft.entity.EntityLivingBase;
 import legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayer;
-import legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -154,63 +153,6 @@ public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, or
     // ------------------------------------------------------------------ ticking
 
     private int failedTicks;
-    /** The boss bar of a legacy boss (IBossDisplayData): 1.7.10 showed it to every player that had the boss loaded, not only to those next to it. */
-    private net.minecraft.server.level.ServerBossEvent bossEvent;
-
-    private void updateBossBar() {
-        if (!(level() instanceof ServerLevel sl)) return;
-        if (isRemoved()) {
-            clearBossBar();
-            return;
-        }
-        float health, max;
-        if (legacy instanceof legacyconnector.v1_7_10.net.minecraft.entity.boss.IBossDisplayData boss) {
-            health = boss.getHealth();
-            max = boss.getMaxHealth();
-        } else {
-            return;
-        }
-        if (health <= 0) {
-            clearBossBar();
-            return;
-        }
-        if (bossEvent == null) {
-            bossEvent = new net.minecraft.server.level.ServerBossEvent(getDisplayName(), net.minecraft.world.BossEvent.BossBarColor.PURPLE,
-                    net.minecraft.world.BossEvent.BossBarOverlay.PROGRESS);
-        }
-        bossEvent.setProgress(max <= 0 ? 0 : Math.max(0, Math.min(1, health / max)));
-        bossEvent.setName(getDisplayName());
-        if (tickCount % 20 != 0) return;
-        for (var player : sl.players()) {
-            boolean near = player.distanceToSqr(this) < 128.0 * 128.0;
-            if (near) bossEvent.addPlayer(player);
-            else bossEvent.removePlayer(player);
-        }
-        // A player that left this dimension is no longer in sl.players(): drop it from the bar too.
-        for (var viewer : java.util.List.copyOf(bossEvent.getPlayers())) {
-            if (viewer.level() != sl) bossEvent.removePlayer(viewer);
-        }
-    }
-
-    /** Also called when the chunk unloads the entity (remove() is not): the bar must not outlive it. */
-    @Override
-    public void onRemovedFromLevel() {
-        clearBossBar();
-        super.onRemovedFromLevel();
-    }
-
-    @Override
-    public void stopSeenByPlayer(net.minecraft.server.level.ServerPlayer player) {
-        super.stopSeenByPlayer(player);
-        if (bossEvent != null && player.level() != level()) bossEvent.removePlayer(player);
-    }
-
-    private void clearBossBar() {
-        if (bossEvent == null) return;
-        bossEvent.removeAllPlayers();
-        bossEvent = null;
-    }
-
     private boolean inLegacySetDead;
 
     @Override
@@ -225,7 +167,6 @@ public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, or
             }
             if (isRemoved()) return;
         }
-        clearBossBar();
         legacyconnector.v1_7_10.net.minecraft.entity.EntityTracker.mcc$noteRemoved(legacy, level());
         super.remove(reason);
     }
@@ -292,7 +233,6 @@ public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, or
             if (!level().isClientSide() && legacy instanceof EntityLiving l) l.mcc$updateLeashedState();
             mcc$followEyes();
             failedTicks = 0;
-            updateBossBar();
         } catch (RuntimeException | LinkageError e) {
             if (LegacyHosts.tickFailed(this, legacy.getClass(), e, ++failedTicks)) discard();
         } finally {
@@ -571,7 +511,6 @@ public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, or
         EntityLivingBase l = living();
         if (l == null) super.die(source);
         else l.onDeath(legacyconnector.v1_7_10.net.minecraft.util.DamageSource.mcc$wrap(source));
-        if (isDeadOrDying() || isRemoved()) clearBossBar();
     }
 
     @Override
@@ -762,6 +701,12 @@ public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, or
     @Override
     public void mcc$superFall(float distance) {
         hooks.superFall(distance, (d, m, s) -> super.causeFallDamage(d, m, s), damageSources().fall());
+    }
+
+    @Override
+    public void checkBelowWorld() {
+        if (legacy == null) super.checkBelowWorld();
+        else if (org.kylebeep.legacyconnector.core.OldVoid.below(getY(), level().getMinBuildHeight())) onBelowWorld();
     }
 
     @Override
@@ -1432,10 +1377,7 @@ public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, or
         if (legacy instanceof EntityLiving) org.kylebeep.legacyconnector.core.OwnDropChances.mark(tag);
         if (legacy != null && !unread.write(tag)) {
             // a throwing writeEntityToNBT must not fail the chunk save: the last good legacy keys are saved instead
-            lastGoodNbt = org.kylebeep.legacyconnector.core.NbtSaveGuard.guardInPlace(tag, lastGoodNbt, () -> {
-                legacy.mcc$writeEntityToNBT(new NBTTagCompound(tag));
-                legacy.mcc$saveExtended(new NBTTagCompound(tag));
-            }, legacy, net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(getType()), blockPosition().toShortString());
+            lastGoodNbt = org.kylebeep.legacyconnector.core.NbtSaveGuard.guardInPlace(tag, lastGoodNbt, () -> legacy.mcc$saveHosted(tag), legacy, net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(getType()), blockPosition().toShortString());
         }
     }
 
@@ -1453,15 +1395,9 @@ public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, or
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
         readDropChances(tag);
-        CompoundTag own = legacy == null ? null : LegacyHosts.ownData(tag, full -> {
-            legacy.mcc$writeEntityToNBT(new NBTTagCompound(full));
-            legacy.mcc$saveExtended(new NBTTagCompound(full));
-        });
+        CompoundTag own = legacy == null ? null : LegacyHosts.ownData(tag, legacy::mcc$saveHosted);
         if (own != null) {
-            unread.read(own, saved -> {
-                legacy.mcc$readEntityFromNBT(new NBTTagCompound(saved));
-                legacy.mcc$loadExtended(new NBTTagCompound(saved));
-            }, e -> LegacyHosts.nbtFailure(this, "reading", e));
+            unread.read(own, legacy::mcc$loadHosted, e -> LegacyHosts.nbtFailure(this, "reading", e));
         }
     }
 
@@ -1743,7 +1679,7 @@ public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, or
     @Override
     public boolean isPushedByFluid(net.neoforged.neoforge.fluids.FluidType type) {
         if (living() != null && type == net.neoforged.neoforge.common.NeoForgeMod.LAVA_TYPE.value()) return false;
-        boolean water = type == net.neoforged.neoforge.common.NeoForgeMod.WATER_TYPE.value();
+        boolean water = org.kylebeep.legacyconnector.v1_12_2.bridge.FluidBridge1122.isWaterType(type);
         return !(water ? waterAnswered : waterAsked) && super.isPushedByFluid(type);
     }
 

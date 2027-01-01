@@ -27,6 +27,10 @@ public class PerspectiveMapWrapper implements IBakedModel {
         this.transforms = transforms;
     }
 
+    public IBakedModel mcc$parent() {
+        return parent;
+    }
+
     public PerspectiveMapWrapper(IBakedModel parent, IModelState state) {
         this(parent, getTransforms(state));
     }

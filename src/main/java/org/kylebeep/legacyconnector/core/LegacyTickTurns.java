@@ -27,7 +27,27 @@ public final class LegacyTickTurns {
     /** Forgets put-off callbacks: the server they belong to is stopping. */
     public static void drop() {
         WAITING.clear();
+        LateWrites.drop();
         REFUSED_SINCE.clear();
+    }
+
+    /** The thread that runs a mod's tick callback now; written by the server thread only. */
+    private static volatile Thread inCallback;
+
+    /** Whether this thread is in a server or world tick callback of an old mod. */
+    public static boolean running() {
+        return inCallback == Thread.currentThread();
+    }
+
+    private static void call(Runnable call) {
+        Thread before = inCallback;
+        inCallback = Thread.currentThread();
+        try {
+            call.run();
+        } finally {
+            inCallback = before;
+            if (before != Thread.currentThread()) LateWrites.over();
+        }
     }
 
     /** The layer's own callbacks have no mod's state (the ones that hand a tick on to mods take each mod's turn then). */
@@ -46,7 +66,7 @@ public final class LegacyTickTurns {
         if (lock.tryLock()) {
             try {
                 runWaiting(lock);
-                call.run();
+                call(call);
             } finally {
                 lock.unlock();
             }
@@ -86,7 +106,7 @@ public final class LegacyTickTurns {
         }
         try {
             REFUSED_SINCE.remove(lock);
-            call.run();
+            call(call);
         } finally {
             if (locked) lock.unlock();
         }
@@ -96,6 +116,6 @@ public final class LegacyTickTurns {
     private static void runWaiting(LegacyModLocks.TickLock lock) {
         Waiting waiting = WAITING.get(lock);
         if (waiting == null) return;
-        for (Runnable call; (call = waiting.calls.poll()) != null;) call.run();
+        for (Runnable call; (call = waiting.calls.poll()) != null;) call(call);
     }
 }

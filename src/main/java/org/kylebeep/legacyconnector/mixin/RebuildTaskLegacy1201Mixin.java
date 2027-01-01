@@ -112,6 +112,7 @@ public abstract class RebuildTaskLegacy1201Mixin implements LegacyChunkBlockEnti
                     if (blockstate.isSolidRender(renderchunkregion, blockpos2)) visgraph.setOpaque(blockpos2);
                     if (blockstate.hasBlockEntity()) {
                         BlockEntity blockentity = renderchunkregion.getBlockEntity(blockpos2);
+                        if (CoremodSitesR8B1122.COMPILE) CoremodSitesR8B1122.blockEntity(blockentity);
                         if (blockentity != null) handleBlockEntity(results, blockentity);
                     }
                     FluidState fluidstate = lc$fluidState(blockstate, renderchunkregion, blockpos2);
@@ -137,7 +138,9 @@ public abstract class RebuildTaskLegacy1201Mixin implements LegacyChunkBlockEnti
                 }
                 net.neoforged.neoforge.client.ClientHooks.addAdditionalGeometry(lc$renderers == null ? List.of() : lc$renderers,
                         type -> lc$beginLayer(map, set, pack, type), renderchunkregion, posestack);
+                set.contains(RenderType.translucent()); // 1.20.1 sorted the translucent layer here: where a mod's mixin answers for it
                 SectionPos sectionpos = SectionPos.of(blockpos);
+                if (CoremodSitesR8B1122.COMPILE) CoremodSitesR8B1122.layersFilled(map, sectionpos, type -> lc$beginLayer(map, set, pack, type));
                 for (RenderType rendertype1 : set) {
                     lc$buildLayer(results, scope, pack, sectionpos, rendertype1);
                 }
@@ -163,14 +166,12 @@ public abstract class RebuildTaskLegacy1201Mixin implements LegacyChunkBlockEnti
         return builder;
     }
 
-    /** One layer of the build loop: the coremod layer sites of SectionCompilerHook1122r8BMixin, the build and the translucent sort of 1.21.1. */
+    /** One layer of the build loop: the build and the translucent sort of 1.21.1. */
     @Unique
     private void lc$buildLayer(SectionCompiler.Results results, SectionCompileScope1201 scope, SectionBufferBuilderPack pack, SectionPos sectionpos,
             RenderType type) {
-        if (CoremodSitesR8B1122.COMPILE) CoremodSitesR8B1122.layerType(type);
         BufferBuilder builder = scope.builder(type);
         if (builder == null) return;
-        if (CoremodSitesR8B1122.COMPILE) CoremodSitesR8B1122.layerBuilt(builder, sectionpos);
         MeshData meshdata = builder.build();
         if (meshdata == null) return;
         if (type == RenderType.translucent()) results.transparencyState = meshdata.sortQuads(pack.buffer(RenderType.translucent()), lc$sorting);

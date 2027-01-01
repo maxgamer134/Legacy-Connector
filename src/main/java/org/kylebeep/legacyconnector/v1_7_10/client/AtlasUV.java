@@ -55,13 +55,7 @@ public final class AtlasUV {
         if (!sodiumChecked) {
             synchronized (AtlasUV.class) {
                 if (!sodiumChecked) {
-                    try {
-                        Class<?> api = Class.forName("net.caffeinemc.mods.sodium.api.texture.SpriteUtil");
-                        Object instance = api.getField("INSTANCE").get(null);
-                        sodiumMark = java.lang.invoke.MethodHandles.lookup().unreflect(api.getMethod("markSpriteActive", net.minecraft.client.renderer.texture.TextureAtlasSprite.class)).bindTo(instance);
-                    } catch (ReflectiveOperationException | LinkageError e) {
-                        sodiumMark = null;
-                    }
+                    sodiumMark = spriteMarker();
                     sodiumChecked = true;
                 }
             }
@@ -86,6 +80,24 @@ public final class AtlasUV {
             } catch (Throwable e) {
                 return; // Sodium changed its API: the sprite just does not animate
             }
+        }
+    }
+
+    /** Sodium's or Embeddium's call that marks a sprite as drawn this frame; null without either, or when the API changed. */
+    static java.lang.invoke.MethodHandle spriteMarker() {
+        try {
+            Class<?> api = Class.forName("net.caffeinemc.mods.sodium.api.texture.SpriteUtil");
+            Object instance = api.getField("INSTANCE").get(null);
+            return java.lang.invoke.MethodHandles.lookup().unreflect(api.getMethod("markSpriteActive", net.minecraft.client.renderer.texture.TextureAtlasSprite.class))
+                    .bindTo(instance);
+        } catch (ReflectiveOperationException | LinkageError e) {
+            // no Sodium: Embeddium has the method in a class of its own, static
+        }
+        try {
+            Class<?> api = Class.forName("org.embeddedt.embeddium.api.render.texture.SpriteUtil");
+            return java.lang.invoke.MethodHandles.publicLookup().unreflect(api.getMethod("markSpriteActive", net.minecraft.client.renderer.texture.TextureAtlasSprite.class));
+        } catch (ReflectiveOperationException | LinkageError e) {
+            return null;
         }
     }
 

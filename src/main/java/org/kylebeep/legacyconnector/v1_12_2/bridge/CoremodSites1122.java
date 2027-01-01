@@ -214,7 +214,7 @@ public final class CoremodSites1122 {
     public static final Site POTION_PARTICLES = CoremodSites.site("potion effect particles", new Class<?>[] {LIVING},
             "net/minecraft/entity/EntityLivingBase.func_70679_bo()V#after:aload 0").returns(boolean.class);
 
-    /** RenderLivingBase.canRenderName, first thing: a hook answering false hides the name tag (client). Values: the entity. */
+    /** RenderLivingBase.canRenderName, first thing: what the method returns there is whether the name tag shows (client). Values: the entity. */
     public static final Site NAME_SHOWN = CoremodSites.site("name tag shown", new Class<?>[] {LIVING},
             "net/minecraft/client/renderer/entity/RenderLivingBase.func_177070_b(Lnet/minecraft/entity/EntityLivingBase;)Z#head").returns(boolean.class);
 
@@ -350,7 +350,7 @@ public final class CoremodSites1122 {
             "net/minecraft/entity/item/EntityMinecart.func_94095_a(Lnet/minecraft/util/DamageSource;)V#after:invokevirtual net/minecraft/entity/item/EntityMinecart.func_70099_a("
                     + "Lnet/minecraft/item/ItemStack;F)Lnet/minecraft/entity/item/EntityItem;");
 
-    /** EntityAITarget.isSuitableTarget, first thing: a hook answering true makes the target unsuitable. Values: the mob, the target. */
+    /** EntityAITarget.isSuitableTarget, first thing: what the method returns there is whether the target is suitable. Values: the mob, the target. */
     public static final Site TARGET_HIDDEN = CoremodSites.site("mob target hidden", new Class<?>[] {ENTITY_LIVING, LIVING},
             "net/minecraft/entity/ai/EntityAITarget.func_179445_a(Lnet/minecraft/entity/EntityLiving;Lnet/minecraft/entity/EntityLivingBase;ZZ)Z#after:aload 1")
             .returns(boolean.class);
@@ -517,7 +517,7 @@ public final class CoremodSites1122 {
     }
 
     private static legacyconnector.v1_12_2.net.minecraft.util.FoodStats food(net.minecraft.world.food.FoodData data) {
-        return legacyconnector.v1_12_2.net.minecraft.util.FoodStats.mcc$of(data);
+        return org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesHeads.foodStats1122(data);
     }
 
     /** {@link #FOOD_TICK}: whether a hook took the hunger tick over. */
@@ -559,13 +559,14 @@ public final class CoremodSites1122 {
 
     /** {@link #FURNACE_INPUT} for a modern stack. */
     public static boolean furnaceInput(net.minecraft.world.item.ItemStack stack, boolean value) {
-        return value && FURNACE_INPUT.listed() && FURNACE_INPUT.active() ? furnaceInput(Stacks1122.view(stack), true) : value;
+        return FURNACE_INPUT.listed() && FURNACE_INPUT.active() ? furnaceInput(Stacks1122.view(stack), value) : value;
     }
 
-    /** {@link #FURNACE_INPUT}: false when a hook keeps the stack out. */
+    /** {@link #FURNACE_INPUT}: what the method returned at the hook, {@code value} when it went on. */
     public static boolean furnaceInput(legacyconnector.v1_12_2.net.minecraft.item.ItemStack stack, boolean value) {
-        if (!value || !FURNACE_INPUT.listed() || !FURNACE_INPUT.active()) return value;
-        return !Boolean.FALSE.equals(FURNACE_INPUT.replace(Boolean.TRUE, stack));
+        if (!FURNACE_INPUT.listed() || !FURNACE_INPUT.active()) return value;
+        Boolean ended = FURNACE_INPUT.answersOr(said -> said ? null : false, stack);
+        return ended == null ? value : ended;
     }
 
     /** {@link #CHORUS_EATEN}: whether a hook took the teleport over. */
@@ -600,9 +601,13 @@ public final class CoremodSites1122 {
         if (site != null && site.active()) site.fire(EntityBridge1122.wrap(vehicle));
     }
 
-    /** {@link #TARGET_HIDDEN}. */
-    public static boolean targetHidden(net.minecraft.world.entity.Mob mob, net.minecraft.world.entity.LivingEntity target) {
-        return TARGET_HIDDEN.active() && TARGET_HIDDEN.cancels(EntityBridge1122.wrap(mob), EntityBridge1122.wrap(target));
+    /** {@link #TARGET_HIDDEN}: whether the target is suitable, or null when the game decides. */
+    public static Boolean targetSuits(net.minecraft.world.entity.Mob mob, net.minecraft.world.entity.LivingEntity target) {
+        return TARGET_HIDDEN.active() ? targetSuits(EntityBridge1122.wrap(mob), EntityBridge1122.wrap(target)) : null;
+    }
+
+    static Boolean targetSuits(Object mob, Object target) {
+        return TARGET_HIDDEN.answersOr(said -> said ? false : null, mob, target);
     }
 
     /** {@link #ALL_ASLEEP}: 0 when no hook answers, 1 for no, 2 for yes. */
@@ -861,6 +866,15 @@ public final class CoremodSites1122 {
     public static boolean fallThrough(net.minecraft.world.level.block.state.BlockState state, boolean value) {
         if (!FALL_THROUGH.listed() || !FALL_THROUGH.active()) return value;
         return (boolean) FALL_THROUGH.modify(0, value, StatesBridge1122.toLegacy(state));
+    }
+
+    /** {@link #NAME_SHOWN}: whether the name tag shows (near enough), or null when the game decides. */
+    public static Boolean nameShown(net.minecraft.world.entity.LivingEntity entity) {
+        return NAME_SHOWN.active() ? nameShown(EntityBridge1122.wrap(entity)) : null;
+    }
+
+    static Boolean nameShown(Object entity) {
+        return NAME_SHOWN.answersOr(said -> said ? null : false, entity);
     }
 
     /** {@link #POTION_PARTICLES}: false when a hook says the particles are not drawn. */

@@ -49,12 +49,10 @@ class Interrupted1122Test {
         var at = new BlockPos(1, 64, 1);
         var failed = assertThrows(InvocationTargetException.class, () -> update.invoke(wire, world, at, at, wire.getDefaultState()));
         assertInstanceOf(IllegalStateException.class, failed.getCause());
-        var gives = BlockRedstoneWire.class.getDeclaredField("canProvidePower");
-        gives.setAccessible(true);
         try {
-            assertEquals(true, gives.get(wire));
+            assertEquals(true, BlockRedstoneWire.mcc$get$canProvidePower(wire));
         } finally {
-            gives.set(wire, true); // the wire is the game's one, other tests use it
+            BlockRedstoneWire.mcc$set$canProvidePower(wire, true); // the wire is the game's one, other tests use it
         }
     }
 

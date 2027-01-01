@@ -576,6 +576,7 @@ public final class LibraryBridges {
         java.util.List<Path> nativeJars = new java.util.ArrayList<>();
         java.util.List<Path> libraryJars = new java.util.ArrayList<>();
         java.util.List<Path> plainJars = new java.util.ArrayList<>();
+        Set<Path> carried = new HashSet<>();
         if (!Files.isDirectory(modsDir)) return ids;
         try (Stream<Path> files = Files.list(modsDir)) {
             for (Path p : files.filter(f -> f.toString().endsWith(".jar")).toList()) {
@@ -593,11 +594,19 @@ public final class LibraryBridges {
                         }
                         continue;
                     }
-                    nativeJars.add(p);
+                    // the jar with the mod's classes and assets, where this one only wraps it
+                    Path real = CarriedMods.real(p, CarriedMods.store(modsDir));
+                    nativeJars.add(real);
+                    if (!real.equals(p)) {
+                        carried.add(real);
+                        try (ZipFile inner = new ZipFile(real.toFile())) {
+                            nestedModIds(inner, ids);
+                        }
+                    }
                     try (InputStream in = zip.getInputStream(e)) {
                         for (String id : StandIns.declaredModIds(new String(in.readAllBytes(), StandardCharsets.UTF_8))) {
                             ids.add(id);
-                            jarById.putIfAbsent(id, p);
+                            jarById.putIfAbsent(id, real);
                         }
                     }
                     nestedModIds(zip, ids);
@@ -608,6 +617,7 @@ public final class LibraryBridges {
         } catch (IOException ignored) {
             // no mods folder access
         }
+        CarriedMods.prune(CarriedMods.store(modsDir), carried);
         java.util.List<Path> classJars = new java.util.ArrayList<>(nativeJars);
         classJars.addAll(libraryJars);
         org.kylebeep.legacyconnector.loader.transform.NativeClasses1201.setJars(classJars);
@@ -617,7 +627,7 @@ public final class LibraryBridges {
         return ids;
     }
 
-    /** The top-level native jar declaring each modern mod id (a mod nested in another jar's {@code META-INF/jarjar/} is not listed). */
+    /** The top-level native jar declaring each modern mod id, or the one it wraps ({@link CarriedMods}) (a mod nested in another jar's {@code META-INF/jarjar/} is not listed). */
     private static volatile java.util.Map<String, Path> nativeJarById = java.util.Map.of();
     private static final java.util.concurrent.ConcurrentHashMap<String, java.util.Optional<Set<String>>> NATIVE_ASSETS = new java.util.concurrent.ConcurrentHashMap<>();
 
@@ -713,7 +723,8 @@ public final class LibraryBridges {
     public static Bridge bridgedBy(LegacyJar jar, List<Bridge> active) {
         for (Bridge b : active) {
             if (b.legacyModId == null || !b.serves(jar.version)) continue;
-            boolean named = jar.mods.isEmpty() ? jar.containerModIds.stream().anyMatch(id -> id.equalsIgnoreCase(b.legacyModId))
+            // a coremod's container (FML, from Minecraft 1.3 on) could still have the id its ModLoader build had: mod_NotEnoughItems in 1.3.2
+            boolean named = jar.mods.isEmpty() ? jar.containerModIds.stream().anyMatch(id -> id.equalsIgnoreCase(b.legacyModId) || id.equalsIgnoreCase("mod_" + b.legacyModId))
                     : jar.mods.stream().anyMatch(m -> m.legacyId.equalsIgnoreCase(b.legacyModId));
             if (named && holdsApi(jar, b)) return b;
         }
@@ -735,6 +746,7 @@ public final class LibraryBridges {
     /**
      * The bridges without those that offer only a part of an API ({@link Bridge#part}) when the library's own jar is installed and a mod that requires it uses
      * classes the shim lacks: that jar then serves its add-ons itself, as it does for a native mod no bridge exists for ({@link NativeSuccessorApis1122}).
+     * Also without the bridges that count only beside the library's own jar ({@code CompatLibraryBridges.ONLY_INSTALLED}) when no jar of the set is that library.
      *
      * @param shim whether the shim of the bridge's host has a class (internal name without the shim prefix)
      */
@@ -743,6 +755,8 @@ public final class LibraryBridges {
         out.removeIf(b -> b.legacyModId != null && org.kylebeep.legacyconnector.loader.compat.CompatLibraryBridges.ONLY_WHEN_ASKED.contains(b.legacyModId)
                 && legacy.stream().noneMatch(j -> requires(j, b.legacyModId) || j.mods.stream().anyMatch(m -> m.legacyId.equalsIgnoreCase(b.legacyModId))
                         || j.containerModIds.stream().anyMatch(b.legacyModId::equalsIgnoreCase)));
+        out.removeIf(b -> org.kylebeep.legacyconnector.loader.compat.CompatLibraryBridges.ONLY_INSTALLED.contains(b.configKey)
+                && legacy.stream().noneMatch(j -> bridgedBy(j, List.of(b)) != null));
         for (Bridge b : active) {
             if (!b.part || legacy.stream().noneMatch(j -> bridgedBy(j, List.of(b)) != null)) continue;
             for (LegacyJar j : legacy) {

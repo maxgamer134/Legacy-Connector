@@ -30,9 +30,7 @@ public final class StairBases1201 {
         cls = ReflectiveFields1201.declaring(cls, instance, name);
         if (RecipeFields1201.set(instance, value, name)) return;   // RecipeManager.recipes / byName, fields 1.21.1 does not have
         if ("stateSupplier".equals(name) && instance instanceof StairBlock stair && value instanceof Supplier<?> supplier) {
-            synchronized (PENDING) {
-                PENDING.add(new Object[] {stair, supplier});
-            }
+            hold(stair, supplier);
             return;
         }
         if (ReflectiveFields1201.setVirtual(cls, instance, value, name)) return;
@@ -53,6 +51,24 @@ public final class StairBases1201 {
             if (accessor == null) throw e;
             accessor.set(instance, value);
         }
+    }
+
+    /** A write of {@code stateSupplier} through a looked-up field (access row). */
+    public static void hold(StairBlock stair, Supplier<?> supplier) {
+        if (supplier == null) return;
+        synchronized (PENDING) {
+            PENDING.removeIf(p -> p[0] == stair);
+            PENDING.add(new Object[] {stair, supplier});
+        }
+    }
+
+    /** A read of {@code stateSupplier} (access row): the supplier waiting for its block, else the base the stair has. */
+    @SuppressWarnings("unchecked")
+    public static Supplier<BlockState> supplier(StairBlock stair) {
+        synchronized (PENDING) {
+            for (Object[] p : PENDING) if (p[0] == stair) return (Supplier<BlockState>) p[1];
+        }
+        return () -> stair.baseState;
     }
 
     /** Writes the base of every held stair whose supplier answers now; the others wait for the next call. */

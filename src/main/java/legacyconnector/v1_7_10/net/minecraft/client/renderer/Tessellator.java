@@ -105,7 +105,14 @@ public class Tessellator {
     public int[] rawBuffer;
     public int rawBufferIndex;
     public double xOffset, yOffset, zOffset;
+    /** Phantom: see {@link #mcc$get$rawBufferSize}. */
+    @Deprecated
+    private int rawBufferSize;
+    /** 1.7.10's size of the raw buffer in ints: 0 until the first vertex, then 65536, doubled when fewer than 32 are free. */
+    private int mcc$rawSize;
+    /** The raw buffer, made when a mod asks for it, and what it held when its first {@link #rawCount} vertices were copied into it. */
     private int[] rawView, rawBefore;
+    private int rawCount;
     private static final boolean LITTLE = java.nio.ByteOrder.nativeOrder() == java.nio.ByteOrder.LITTLE_ENDIAN;
 
     public static int mcc$get$rawBufferIndex(Tessellator t) {
@@ -114,19 +121,36 @@ public class Tessellator {
 
     public static int[] mcc$get$rawBuffer(Tessellator t) {
         t = t.mcc$target();
-        java.util.List<double[]> list = t.v().mcc$vertices();
-        if (t.rawView != null && t.rawView.length == list.size() * 8) return t.rawView;
-        t.mcc$applyRaw();
-        int[] raw = new int[list.size() * 8];
-        for (int i = 0; i < list.size(); i++) {
-            double[] v = list.get(i);
-            for (int k = 0; k < 5; k++) raw[i * 8 + k] = Float.floatToRawIntBits((float) v[k]);
-            raw[i * 8 + 5] = mcc$swap((int) (long) v[5]);
-            raw[i * 8 + 7] = (int) v[6];
+        java.util.List<double[]> list = t.vertices.mcc$vertices();
+        int n = list.size(), length = Math.max(t.mcc$rawSize, n * 8);
+        if (t.rawView == null) {
+            t.rawView = new int[length];
+            t.rawBefore = new int[length];
+            t.rawCount = 0;
+        } else if (t.rawView.length < length) {
+            t.rawView = java.util.Arrays.copyOf(t.rawView, length);
+            t.rawBefore = java.util.Arrays.copyOf(t.rawBefore, length);
         }
-        t.rawView = raw;
-        t.rawBefore = raw.clone();
+        int[] raw = t.rawView, before = t.rawBefore;
+        for (int i = Math.min(t.rawCount, n); i < n; i++) {
+            double[] v = list.get(i);
+            int o = i * 8;
+            for (int k = 0; k < 5; k++) raw[o + k] = before[o + k] = Float.floatToRawIntBits((float) v[k]);
+            raw[o + 5] = before[o + 5] = mcc$swap((int) (long) v[5]);
+            raw[o + 6] = before[o + 6] = 0;
+            raw[o + 7] = before[o + 7] = (int) v[6];
+        }
+        t.rawCount = n;
         return raw;
+    }
+
+    public static int mcc$get$rawBufferSize(Tessellator t) {
+        return t.mcc$target().mcc$rawSize;
+    }
+
+    /** A mod that fills the buffer itself grows it with the size (GTNHLib's Tessellator). */
+    public static void mcc$set$rawBufferSize(Tessellator t, int size) {
+        t.mcc$target().mcc$rawSize = Math.max(0, size);
     }
 
     public static double mcc$get$xOffset(Tessellator t) {
@@ -141,17 +165,35 @@ public class Tessellator {
         return t.v().mcc$tz();
     }
 
-    /** Writing the index drops the vertices past it, as the next ones overwrote them. */
+    /**
+     * Writing the index drops the vertices past it, as the next ones overwrote them; a higher one takes in the vertices the mod wrote into the buffer
+     * itself (GTNHLib writes eight ints and moves the index by eight).
+     */
     public static void mcc$set$rawBufferIndex(Tessellator t, int index) {
-        java.util.List<double[]> list = t.v().mcc$vertices();
-        while (list.size() > Math.max(0, index / 8)) list.remove(list.size() - 1);
+        t = t.mcc$target();
+        java.util.List<double[]> list = t.vertices.mcc$vertices();
+        int want = Math.max(0, index / 8);
+        while (list.size() > want) list.remove(list.size() - 1);
+        t.rawCount = Math.min(t.rawCount, list.size());
+        if (list.size() == want || t.rawView == null) return;
+        int[] raw = mcc$get$rawBuffer(t);
+        for (int i = list.size(); i < want && i * 8 + 7 < raw.length; i++) {
+            int o = i * 8;
+            t.vertices.rawVertex(Float.intBitsToFloat(raw[o]), Float.intBitsToFloat(raw[o + 1]), Float.intBitsToFloat(raw[o + 2]),
+                    Float.intBitsToFloat(raw[o + 3]), Float.intBitsToFloat(raw[o + 4]), t.hasColor, mcc$unswap(raw[o + 5]),
+                    t.hasBrightness ? raw[o + 7] : -1, t.hasNormals ? raw[o + 6] & 0xFFFFFF : -1);
+            System.arraycopy(raw, o, t.rawBefore, o, 8);
+            t.rawCount = i + 1;
+        }
     }
 
     /** A replaced buffer takes the place of the view; vertices past the draw's count are not added. */
     public static void mcc$set$rawBuffer(Tessellator t, int[] raw) {
         if (raw == null) return;
         mcc$get$rawBuffer(t);
-        t.mcc$target().rawView = raw;
+        t = t.mcc$target();
+        t.rawView = raw;
+        if (t.rawBefore.length != raw.length) t.rawBefore = java.util.Arrays.copyOf(t.rawBefore, raw.length);
     }
 
     public static void mcc$set$xOffset(Tessellator t, double x) {
@@ -171,21 +213,26 @@ public class Tessellator {
         return LITTLE ? c & 0xFF00FF00 | (c & 0xFF) << 16 | c >> 16 & 0xFF : Integer.rotateLeft(c, 8);
     }
 
+    private static int mcc$unswap(int c) {
+        return LITTLE ? mcc$swap(c) : Integer.rotateRight(c, 8);
+    }
+
     private void mcc$applyRaw() {
         int[] raw = rawView;
         if (raw == null) return;
-        rawView = null;
         java.util.List<double[]> list = vertices.mcc$vertices();
-        for (int i = 0; i < list.size() && i * 8 + 7 < raw.length; i++) {
+        int n = Math.min(rawCount, list.size());
+        rawCount = 0; // copied anew when it is asked for again
+        for (int i = 0; i < n && i * 8 + 7 < raw.length; i++) {
             double[] v = list.get(i);
             for (int k = 0; k < 5; k++) if (raw[i * 8 + k] != rawBefore[i * 8 + k]) v[k] = Float.intBitsToFloat(raw[i * 8 + k]);
             if (raw[i * 8 + 5] != rawBefore[i * 8 + 5]) {
                 int c = raw[i * 8 + 5];
-                v[5] = (LITTLE ? mcc$swap(c) : Integer.rotateRight(c, 8)) & 0xFFFFFFFFL;
+                v[5] = mcc$unswap(c) & 0xFFFFFFFFL;
                 v[7] = 1.0D;
             }
             // a normal written by hand (Thermal Dynamics gives every vertex of a cover icon the same one, so it is lit evenly)
-            if (raw[i * 8 + 6] != rawBefore[i * 8 + 6]) v[9] = LegacyVertices.RAW_NORMAL;
+            if (raw[i * 8 + 6] != rawBefore[i * 8 + 6]) v[9] = LegacyVertices.rawNormal(raw[i * 8 + 6]);
             if (raw[i * 8 + 7] != rawBefore[i * 8 + 7]) {
                 v[6] = raw[i * 8 + 7];
                 v[8] = 1.0D;
@@ -197,8 +244,16 @@ public class Tessellator {
         if (org.kylebeep.legacyconnector.client.renderoracle.RenderTrace.on) org.kylebeep.legacyconnector.client.renderoracle.RenderTrace.op("T7.draw", this);
         Tessellator target = mcc$target();
         if (target != this) return target.draw();
+        if (org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesEdits.Client.TESSELLATOR.listed()) { // coremod place at its head
+            Integer answer = org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesEdits.Client.tessellatorDraws(this);
+            if (answer != null) return answer;
+        }
         if (!isDrawing) throw new IllegalStateException("Not tesselating!");
         mcc$applyRaw();
+        if (mcc$rawSize > 0x20000 && vertices.mcc$vertices().size() * 8 < mcc$rawSize << 3) { // as 1.7.10 gave a large buffer back
+            mcc$rawSize = 0x10000;
+            rawView = rawBefore = null;
+        }
         isDrawing = false;
         vertexCount = 0;
         vertices.mode(drawMode);
@@ -298,8 +353,36 @@ public class Tessellator {
         if (!isDrawing && vertexCount == 0) return;
         isDrawing = false;
         vertexCount = 0;
-        rawView = null;
+        rawCount = 0;
         vertices.cancel();
+    }
+
+    static {
+        org.kylebeep.legacyconnector.core.client.SharedTessellators.add(new org.kylebeep.legacyconnector.core.client.SharedTessellators.Shared() {
+            @Override
+            public boolean atRest() {
+                Tessellator t = mcc$get$instance();
+                LegacyVertices v = t.v();
+                return !t.isDrawing && v.mcc$tx() == 0 && v.mcc$ty() == 0 && v.mcc$tz() == 0;
+            }
+
+            @Override
+            public double[] now() {
+                Tessellator t = mcc$get$instance();
+                LegacyVertices v = t.v();
+                return new double[] {v.mcc$tx(), v.mcc$ty(), v.mcc$tz(), t.isDrawing ? 1.0D : 0.0D};
+            }
+
+            @Override
+            public void translation(double x, double y, double z) {
+                mcc$get$instance().v().translation(x, y, z);
+            }
+
+            @Override
+            public void drop() {
+                mcc$get$instance().mcc$reset();
+            }
+        });
     }
 
     /** Drops what was recorded since the last draw (GTNH's and later Forge's {@code reset()}); an unfinished draw is abandoned. */
@@ -346,6 +429,12 @@ public class Tessellator {
         t.hasBrightness = true;
         t.brightness = brightness;
         t.vertices.light(brightness);
+    }
+
+    /** {@link #setBrightness} for a standard block's face; {@code place}: it is the world's light of the place the face looks at, not a glow. */
+    public void mcc$faceBrightness(int brightness, boolean place) {
+        setBrightness(brightness);
+        if (place) mcc$target().vertices.lightOfPlace();
     }
 
     public void setColorOpaque_F(float r, float g, float b) {
@@ -481,7 +570,10 @@ public class Tessellator {
                 mcc$normalTaken = true;
             }
         }
-        if (t.vertices.isDrawing()) t.vertexCount++;
+        if (t.vertices.isDrawing()) {
+            t.vertexCount++;
+            if (t.vertices.mcc$vertices().size() * 8 >= t.mcc$rawSize - 32) t.mcc$rawSize = t.mcc$rawSize == 0 ? 0x10000 : t.mcc$rawSize * 2;
+        }
         t.vertices.vertex(x, y, z);
     }
 
@@ -501,6 +593,7 @@ public class Tessellator {
      * normal).
      */
     public legacyconnector.v1_7_10.net.minecraft.client.shader.TesselatorVertexState getVertexState(float x, float y, float z) {
+        mcc$target().mcc$applyRaw();
         java.util.List<double[]> list = v().mcc$vertices();
         int quads = list.size() / 4;
         double cx = x + v().mcc$tx(), cy = y + v().mcc$ty(), cz = z + v().mcc$tz();
@@ -555,6 +648,8 @@ public class Tessellator {
     /** Replaces the vertices of the current draw with a saved state (one of {@link #getVertexState}, or built from raw data). */
     public void setVertexState(legacyconnector.v1_7_10.net.minecraft.client.shader.TesselatorVertexState state) {
         Tessellator t = mcc$target();
+        t.mcc$applyRaw();
+        while (state.getRawBuffer().length > t.mcc$rawSize && t.mcc$rawSize > 0) t.mcc$rawSize <<= 1;
         t.vertexCount = state.getVertexCount();
         t.hasTexture = state.getHasTexture();
         t.hasBrightness = state.getHasBrightness();

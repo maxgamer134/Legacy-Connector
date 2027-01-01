@@ -152,7 +152,7 @@ public class SearchField extends TextField implements ItemFilter.ItemFilterProvi
         return text.contains(" ") ? '"' + text + '"' : text;
     }
 
-    /** The search text as a pattern, by {@code inventory.searchmode}: 0 plain text, 1 with ? and *, else a regular expression; null for none. */
+    /** The search text as a pattern, by {@code inventory.searchmode}: 0 plain text, 1 with ? and *, else a regular expression; null for none. Upper and lower case are alike, as in the later NEI. */
     public static Pattern getPattern(String search) {
         switch (NEIClientConfig.getIntSetting("inventory.searchmode")) {
             case 0 -> search = "\\Q" + search + "\\E";

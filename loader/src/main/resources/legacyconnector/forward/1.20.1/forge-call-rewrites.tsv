@@ -57,6 +57,8 @@ net/neoforged/bus/api/IEventBus.addGenericListener(Ljava/lang/Class;Lnet/neoforg
 @event.setCanceled(Z)V	eventSetCanceled
 @event.isCanceled()Z	eventIsCanceled
 @event.isCancelable()Z	eventIsCancelable
+# the end portal in the End led to the overworld, whatever the respawn place
+net/neoforged/neoforge/event/entity/EntityTravelToDimensionEvent.getDimension()Lnet/minecraft/resources/ResourceKey;	travelDimension
 # Forge's ItemExpireEvent used its extra life only when it was cancelled, and began with the item's lifespan
 net/neoforged/neoforge/event/entity/item/ItemExpireEvent.getExtraLife()I	itemExpireExtraLife
 net/neoforged/neoforge/event/entity/item/ItemExpireEvent.setExtraLife(I)V	itemExpireSetExtraLife
@@ -220,6 +222,16 @@ java/lang/Class.getFields()[Ljava/lang/reflect/Field;	Early.classGetFields
 java/lang/Class.getAnnotation(Ljava/lang/Class;)Ljava/lang/annotation/Annotation;	Early.classGetAnnotation
 java/lang/Class.isAnnotationPresent(Ljava/lang/Class;)Z	Early.classIsAnnotationPresent
 java/lang/Class.getDeclaredMethod(Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;	Early.classGetDeclaredMethod
+# methods and constructors looked up by name answer from the rows a direct call of them has (CallRows1201)
+java/lang/Class.getMethod(Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;	Early.classGetMethod
+java/lang/Class.getField(Ljava/lang/String;)Ljava/lang/reflect/Field;	Early.classGetField
+java/lang/reflect/Constructor.newInstance([Ljava/lang/Object;)Ljava/lang/Object;	Early.constructorNewInstance
+java/lang/invoke/MethodHandles$Lookup.unreflect(Ljava/lang/reflect/Method;)Ljava/lang/invoke/MethodHandle;	org/kylebeep/legacyconnector/v1_20_1/migrate/CallRows1201.unreflect
+java/lang/invoke/MethodHandles$Lookup.unreflectConstructor(Ljava/lang/reflect/Constructor;)Ljava/lang/invoke/MethodHandle;	org/kylebeep/legacyconnector/v1_20_1/migrate/CallRows1201.unreflectConstructor
+java/lang/invoke/MethodHandles$Lookup.findVirtual(Ljava/lang/Class;Ljava/lang/String;Ljava/lang/invoke/MethodType;)Ljava/lang/invoke/MethodHandle;	org/kylebeep/legacyconnector/v1_20_1/migrate/CallRows1201.findVirtual
+java/lang/invoke/MethodHandles$Lookup.findStatic(Ljava/lang/Class;Ljava/lang/String;Ljava/lang/invoke/MethodType;)Ljava/lang/invoke/MethodHandle;	org/kylebeep/legacyconnector/v1_20_1/migrate/CallRows1201.findStatic
+java/lang/invoke/MethodHandles$Lookup.findConstructor(Ljava/lang/Class;Ljava/lang/invoke/MethodType;)Ljava/lang/invoke/MethodHandle;	org/kylebeep/legacyconnector/v1_20_1/migrate/CallRows1201.findConstructor
+java/lang/invoke/MethodHandles$Lookup.findSpecial(Ljava/lang/Class;Ljava/lang/String;Ljava/lang/invoke/MethodType;Ljava/lang/Class;)Ljava/lang/invoke/MethodHandle;	org/kylebeep/legacyconnector/v1_20_1/migrate/CallRows1201.findSpecial
 java/lang/reflect/Proxy.newProxyInstance(Ljava/lang/ClassLoader;[Ljava/lang/Class;Ljava/lang/reflect/InvocationHandler;)Ljava/lang/Object;	legacyconnector/v1_20_1/Reflect1201.proxyNewProxyInstance
 net/neoforged/fml/config/IConfigSpec.self()Lnet/neoforged/fml/config/IConfigSpec;	legacyconnector/v1_20_1/ConfigSpecs1201.configSelf
 # 2026-11-13 ATM 9 gap round: Forge's ForgeEventFactory item pickup, sleeping and sapling growth hooks
@@ -231,6 +243,8 @@ net/neoforged/neoforge/event/EventHooks.fireBlockGrowFeature(Lnet/minecraft/worl
 net/minecraft/stats/Stats.makeCustomStat(Ljava/lang/String;Lnet/minecraft/stats/StatFormatter;)Lnet/minecraft/resources/ResourceLocation;	Tail.makeCustomStat
 net/minecraft/world/level/storage/loot/BuiltInLootTables.all()Ljava/util/Set;	Tail.builtInLootTableIds
 net/minecraft/world/item/crafting/Ingredient$Value.serialize()Lcom/google/gson/JsonObject;	Tail.ingredientValueSerialize
+net/minecraft/world/item/crafting/Ingredient$ItemValue.serialize()Lcom/google/gson/JsonObject;	Tail.ingredientValueSerialize
+net/minecraft/world/item/crafting/Ingredient$TagValue.serialize()Lcom/google/gson/JsonObject;	Tail.ingredientValueSerialize
 net/neoforged/fml/ModList.isLoaded(Ljava/lang/String;)Z	Early.modListIsLoaded
 # a mod id with - or . (Forge 1.16 allowed them) loads under its valid form; the original id still finds the container (Early.fmlId)
 net/neoforged/fml/ModList.getModContainerById(Ljava/lang/String;)Ljava/util/Optional;	Early.modContainerById
@@ -292,6 +306,12 @@ net/neoforged/neoforge/client/event/RegisterParticleProvidersEvent.registerSprit
 net/neoforged/neoforge/client/event/RegisterParticleProvidersEvent.registerSpecial(Lnet/minecraft/core/particles/ParticleType;Lnet/minecraft/client/particle/ParticleProvider;)V	TailClient.registerSpecial
 # event bus builder: Forge's phase tracking switch and mod-launcher class loading are gone from NeoForge's bus (phases are always tracked)
 net/neoforged/bus/api/BusBuilder.setTrackPhases(Z)Lnet/neoforged/bus/api/BusBuilder;	busBuilderTrackPhases
+net/neoforged/bus/api/BusBuilder.getTrackPhases()Z	org/kylebeep/legacyconnector/v1_20_1/migrate/EventBuses1201.getTrackPhases
+net/neoforged/bus/api/BusBuilder.setExceptionHandler(Llegacyconnector/v1_20_1/net/minecraftforge/eventbus/api/IEventExceptionHandler;)Lnet/neoforged/bus/api/BusBuilder;	org/kylebeep/legacyconnector/v1_20_1/migrate/EventBuses1201.setExceptionHandler
+net/neoforged/bus/api/BusBuilder.getExceptionHandler()Llegacyconnector/v1_20_1/net/minecraftforge/eventbus/api/IEventExceptionHandler;	org/kylebeep/legacyconnector/v1_20_1/migrate/EventBuses1201.getExceptionHandler
+net/neoforged/bus/api/BusBuilder.isStartingShutdown()Z	org/kylebeep/legacyconnector/v1_20_1/migrate/EventBuses1201.isStartingShutdown
+net/neoforged/bus/api/IEventBus.shutdown()V	org/kylebeep/legacyconnector/v1_20_1/migrate/EventBuses1201.shutdown
+net/neoforged/bus/api/IEventBus.post(Lnet/neoforged/bus/api/Event;Llegacyconnector/v1_20_1/net/minecraftforge/eventbus/api/IEventBusInvokeDispatcher;)Z	org/kylebeep/legacyconnector/v1_20_1/migrate/EventBuses1201.post
 net/neoforged/bus/api/BusBuilder.useModLauncher()Lnet/neoforged/bus/api/BusBuilder;	busBuilderUseModLauncher
 # Forge 1.20.1 loaded every jar from mods/, 1.20.1 jars sit in mods/1.20.1/ here: a listing of the mods folder includes them (mods finding their own jar)
 java/io/File.listFiles()[Ljava/io/File;	Early.fileListFiles
@@ -368,3 +388,46 @@ net/neoforged/fml/ModLoadingContext.getContainer()Lnet/neoforged/fml/ModContaine
 net/neoforged/neoforge/common/loot/IGlobalLootModifier.getJson(Lcom/mojang/serialization/Dynamic;)Lcom/google/gson/JsonElement;	Tail.lootModifierJson
 net/neoforged/neoforge/common/ModConfigSpec$Builder.build()Lnet/neoforged/neoforge/common/ModConfigSpec;	legacyconnector/v1_20_1/ConfigSpecs1201.builderBuild
 net/neoforged/neoforge/common/ModConfigSpec$Builder.configure(Ljava/util/function/Function;)Lorg/apache/commons/lang3/tuple/Pair;	legacyconnector/v1_20_1/ConfigSpecs1201.builderConfigure
+# a mod's own settings files: save() writes at once, as NightConfig 3.6.4 did (3.8.3 waits a second; with autoreload the new, empty file was read meanwhile)
+com/electronwill/nightconfig/core/file/FileConfig.builder(Ljava/io/File;)Lcom/electronwill/nightconfig/core/file/FileConfigBuilder;	legacyconnector/v1_20_1/FileConfigs1201.file
+com/electronwill/nightconfig/core/file/FileConfig.of(Ljava/io/File;)Lcom/electronwill/nightconfig/core/file/FileConfig;	legacyconnector/v1_20_1/FileConfigs1201.fileOf
+com/electronwill/nightconfig/core/file/FileConfig.ofConcurrent(Ljava/io/File;)Lcom/electronwill/nightconfig/core/file/FileConfig;	legacyconnector/v1_20_1/FileConfigs1201.fileOf
+com/electronwill/nightconfig/core/file/FileConfig.builder(Ljava/io/File;Lcom/electronwill/nightconfig/core/ConfigFormat;)Lcom/electronwill/nightconfig/core/file/FileConfigBuilder;	legacyconnector/v1_20_1/FileConfigs1201.file
+com/electronwill/nightconfig/core/file/FileConfig.of(Ljava/io/File;Lcom/electronwill/nightconfig/core/ConfigFormat;)Lcom/electronwill/nightconfig/core/file/FileConfig;	legacyconnector/v1_20_1/FileConfigs1201.fileOf
+com/electronwill/nightconfig/core/file/FileConfig.ofConcurrent(Ljava/io/File;Lcom/electronwill/nightconfig/core/ConfigFormat;)Lcom/electronwill/nightconfig/core/file/FileConfig;	legacyconnector/v1_20_1/FileConfigs1201.fileOf
+com/electronwill/nightconfig/core/file/FileConfig.builder(Ljava/nio/file/Path;)Lcom/electronwill/nightconfig/core/file/FileConfigBuilder;	legacyconnector/v1_20_1/FileConfigs1201.file
+com/electronwill/nightconfig/core/file/FileConfig.of(Ljava/nio/file/Path;)Lcom/electronwill/nightconfig/core/file/FileConfig;	legacyconnector/v1_20_1/FileConfigs1201.fileOf
+com/electronwill/nightconfig/core/file/FileConfig.ofConcurrent(Ljava/nio/file/Path;)Lcom/electronwill/nightconfig/core/file/FileConfig;	legacyconnector/v1_20_1/FileConfigs1201.fileOf
+com/electronwill/nightconfig/core/file/FileConfig.builder(Ljava/nio/file/Path;Lcom/electronwill/nightconfig/core/ConfigFormat;)Lcom/electronwill/nightconfig/core/file/FileConfigBuilder;	legacyconnector/v1_20_1/FileConfigs1201.file
+com/electronwill/nightconfig/core/file/FileConfig.of(Ljava/nio/file/Path;Lcom/electronwill/nightconfig/core/ConfigFormat;)Lcom/electronwill/nightconfig/core/file/FileConfig;	legacyconnector/v1_20_1/FileConfigs1201.fileOf
+com/electronwill/nightconfig/core/file/FileConfig.ofConcurrent(Ljava/nio/file/Path;Lcom/electronwill/nightconfig/core/ConfigFormat;)Lcom/electronwill/nightconfig/core/file/FileConfig;	legacyconnector/v1_20_1/FileConfigs1201.fileOf
+com/electronwill/nightconfig/core/file/FileConfig.builder(Ljava/lang/String;)Lcom/electronwill/nightconfig/core/file/FileConfigBuilder;	legacyconnector/v1_20_1/FileConfigs1201.file
+com/electronwill/nightconfig/core/file/FileConfig.of(Ljava/lang/String;)Lcom/electronwill/nightconfig/core/file/FileConfig;	legacyconnector/v1_20_1/FileConfigs1201.fileOf
+com/electronwill/nightconfig/core/file/FileConfig.ofConcurrent(Ljava/lang/String;)Lcom/electronwill/nightconfig/core/file/FileConfig;	legacyconnector/v1_20_1/FileConfigs1201.fileOf
+com/electronwill/nightconfig/core/file/FileConfig.builder(Ljava/lang/String;Lcom/electronwill/nightconfig/core/ConfigFormat;)Lcom/electronwill/nightconfig/core/file/FileConfigBuilder;	legacyconnector/v1_20_1/FileConfigs1201.file
+com/electronwill/nightconfig/core/file/FileConfig.of(Ljava/lang/String;Lcom/electronwill/nightconfig/core/ConfigFormat;)Lcom/electronwill/nightconfig/core/file/FileConfig;	legacyconnector/v1_20_1/FileConfigs1201.fileOf
+com/electronwill/nightconfig/core/file/FileConfig.ofConcurrent(Ljava/lang/String;Lcom/electronwill/nightconfig/core/ConfigFormat;)Lcom/electronwill/nightconfig/core/file/FileConfig;	legacyconnector/v1_20_1/FileConfigs1201.fileOf
+com/electronwill/nightconfig/core/file/CommentedFileConfig.builder(Ljava/io/File;)Lcom/electronwill/nightconfig/core/file/CommentedFileConfigBuilder;	legacyconnector/v1_20_1/FileConfigs1201.commented
+com/electronwill/nightconfig/core/file/CommentedFileConfig.of(Ljava/io/File;)Lcom/electronwill/nightconfig/core/file/CommentedFileConfig;	legacyconnector/v1_20_1/FileConfigs1201.commentedOf
+com/electronwill/nightconfig/core/file/CommentedFileConfig.ofConcurrent(Ljava/io/File;)Lcom/electronwill/nightconfig/core/file/CommentedFileConfig;	legacyconnector/v1_20_1/FileConfigs1201.commentedOf
+com/electronwill/nightconfig/core/file/CommentedFileConfig.builder(Ljava/io/File;Lcom/electronwill/nightconfig/core/ConfigFormat;)Lcom/electronwill/nightconfig/core/file/CommentedFileConfigBuilder;	legacyconnector/v1_20_1/FileConfigs1201.commented
+com/electronwill/nightconfig/core/file/CommentedFileConfig.of(Ljava/io/File;Lcom/electronwill/nightconfig/core/ConfigFormat;)Lcom/electronwill/nightconfig/core/file/CommentedFileConfig;	legacyconnector/v1_20_1/FileConfigs1201.commentedOf
+com/electronwill/nightconfig/core/file/CommentedFileConfig.ofConcurrent(Ljava/io/File;Lcom/electronwill/nightconfig/core/ConfigFormat;)Lcom/electronwill/nightconfig/core/file/CommentedFileConfig;	legacyconnector/v1_20_1/FileConfigs1201.commentedOf
+com/electronwill/nightconfig/core/file/CommentedFileConfig.builder(Ljava/nio/file/Path;)Lcom/electronwill/nightconfig/core/file/CommentedFileConfigBuilder;	legacyconnector/v1_20_1/FileConfigs1201.commented
+com/electronwill/nightconfig/core/file/CommentedFileConfig.of(Ljava/nio/file/Path;)Lcom/electronwill/nightconfig/core/file/CommentedFileConfig;	legacyconnector/v1_20_1/FileConfigs1201.commentedOf
+com/electronwill/nightconfig/core/file/CommentedFileConfig.ofConcurrent(Ljava/nio/file/Path;)Lcom/electronwill/nightconfig/core/file/CommentedFileConfig;	legacyconnector/v1_20_1/FileConfigs1201.commentedOf
+com/electronwill/nightconfig/core/file/CommentedFileConfig.builder(Ljava/nio/file/Path;Lcom/electronwill/nightconfig/core/ConfigFormat;)Lcom/electronwill/nightconfig/core/file/CommentedFileConfigBuilder;	legacyconnector/v1_20_1/FileConfigs1201.commented
+com/electronwill/nightconfig/core/file/CommentedFileConfig.of(Ljava/nio/file/Path;Lcom/electronwill/nightconfig/core/ConfigFormat;)Lcom/electronwill/nightconfig/core/file/CommentedFileConfig;	legacyconnector/v1_20_1/FileConfigs1201.commentedOf
+com/electronwill/nightconfig/core/file/CommentedFileConfig.ofConcurrent(Ljava/nio/file/Path;Lcom/electronwill/nightconfig/core/ConfigFormat;)Lcom/electronwill/nightconfig/core/file/CommentedFileConfig;	legacyconnector/v1_20_1/FileConfigs1201.commentedOf
+com/electronwill/nightconfig/core/file/CommentedFileConfig.builder(Ljava/lang/String;)Lcom/electronwill/nightconfig/core/file/CommentedFileConfigBuilder;	legacyconnector/v1_20_1/FileConfigs1201.commented
+com/electronwill/nightconfig/core/file/CommentedFileConfig.of(Ljava/lang/String;)Lcom/electronwill/nightconfig/core/file/CommentedFileConfig;	legacyconnector/v1_20_1/FileConfigs1201.commentedOf
+com/electronwill/nightconfig/core/file/CommentedFileConfig.ofConcurrent(Ljava/lang/String;)Lcom/electronwill/nightconfig/core/file/CommentedFileConfig;	legacyconnector/v1_20_1/FileConfigs1201.commentedOf
+com/electronwill/nightconfig/core/file/CommentedFileConfig.builder(Ljava/lang/String;Lcom/electronwill/nightconfig/core/ConfigFormat;)Lcom/electronwill/nightconfig/core/file/CommentedFileConfigBuilder;	legacyconnector/v1_20_1/FileConfigs1201.commented
+com/electronwill/nightconfig/core/file/CommentedFileConfig.of(Ljava/lang/String;Lcom/electronwill/nightconfig/core/ConfigFormat;)Lcom/electronwill/nightconfig/core/file/CommentedFileConfig;	legacyconnector/v1_20_1/FileConfigs1201.commentedOf
+com/electronwill/nightconfig/core/file/CommentedFileConfig.ofConcurrent(Ljava/lang/String;Lcom/electronwill/nightconfig/core/ConfigFormat;)Lcom/electronwill/nightconfig/core/file/CommentedFileConfig;	legacyconnector/v1_20_1/FileConfigs1201.commentedOf
+# a map built from one of the game's and entries the game has itself by now (KnownMaps1201): Guava refuses a key it gets twice
+com/google/common/collect/ImmutableMap$Builder.build()Lcom/google/common/collect/ImmutableMap;	org/kylebeep/legacyconnector/v1_20_1/migrate/KnownMaps1201.build
+com/google/common/collect/ImmutableMap$Builder.buildOrThrow()Lcom/google/common/collect/ImmutableMap;	org/kylebeep/legacyconnector/v1_20_1/migrate/KnownMaps1201.build
+com/google/common/collect/ImmutableBiMap$Builder.build()Lcom/google/common/collect/ImmutableBiMap;	org/kylebeep/legacyconnector/v1_20_1/migrate/KnownMaps1201.build
+com/google/common/collect/ImmutableBiMap$Builder.buildOrThrow()Lcom/google/common/collect/ImmutableBiMap;	org/kylebeep/legacyconnector/v1_20_1/migrate/KnownMaps1201.build
+net/minecraft/world/entity/EntityType.customClientSpawn(Llegacyconnector/v1_20_1/net/minecraftforge/network/PlayMessages$SpawnEntity;Lnet/minecraft/world/level/Level;)Lnet/minecraft/world/entity/Entity;	Tail.customClientSpawn

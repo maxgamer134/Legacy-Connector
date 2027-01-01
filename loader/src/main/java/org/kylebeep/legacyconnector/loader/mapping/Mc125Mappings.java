@@ -152,6 +152,14 @@ public final class Mc125Mappings {
     }
 
     /** A descriptor with every class type reduced to {@code L;}: two signatures that differ only in the classes (a field typed World in 1.2.5, WorldClient in 1.3). */
+    /**
+     * Whether two fields with the same readable name and different types can be one field: a number never became one of Java's own classes
+     * (RenderGlobal's mining progress was a float, 1.4.7's field of that name is a map of every player's).
+     */
+    static boolean mayBeOneField(String from, String to) {
+        return !(from.matches("\\[*[ZBCSIJFD]") && to.startsWith("Ljava/"));
+    }
+
     static String erase(String desc) {
         return desc.replaceAll("L[^;]*;", "L;");
     }
@@ -339,7 +347,7 @@ public final class Mc125Mappings {
                             List<String[]> same = cands.stream().filter(c -> erase(c[3]).equals(wanted)).toList();
                             String[] pick = same.size() == 1 ? same.get(0) : null;
                             if (pick != null) joinedByErasure++;
-                            else if (cands.size() == 1 && !method) {
+                            else if (cands.size() == 1 && !method && mayBeOneField(m[3], cands.get(0)[3])) {
                                 pick = cands.get(0); // a field is unique by name in its class
                                 joinedByName++;
                             }

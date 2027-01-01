@@ -53,8 +53,17 @@ public final class NeighbourUpdates {
     }
 
     private static boolean write(LevelAccessor level, BlockPos pos, BlockState state, int flags) {
-        if (UnloadingChunk.writing()) UnloadingChunk.wrote(level, pos);
         int how = level instanceof ServerLevel ? quiet(flags) : flags;
+        if (UnloadingChunk.writing()) {
+            if (UnloadingChunk.keeps(level, pos, state, flags)) return true;
+            if (UnloadingChunk.leavingTile() && level instanceof ServerLevel server) {
+                // the blocks around may stand in the chunk that goes: they hear of it when that is done
+                boolean changed = level.setBlock(pos, state, how & ~Block.UPDATE_NEIGHBORS | Block.UPDATE_KNOWN_SHAPE);
+                if (changed && (flags & Block.UPDATE_NEIGHBORS) != 0) UnloadingChunk.tellLater(server, pos, state);
+                return changed;
+            }
+            UnloadingChunk.wrote(level, pos);
+        }
         if (!enter(level, pos)) return level.setBlock(pos, state, how);
         try {
             return level.setBlock(pos, state, how);
@@ -87,7 +96,9 @@ public final class NeighbourUpdates {
     public static void checkLater(LevelAccessor level, BlockPos pos) {
         if (level.isClientSide() || !level.hasChunksAt(pos.offset(-1, 0, -1), pos.offset(1, 0, 1))) return;
         BlockState state = level.getBlockState(pos);
-        if (!checksItself(state) || !lacksUpperHalf(state, level, pos) && state.canSurvive(level, pos)) return;
+        if (!checksItself(state)) return;
+        // where the chunk beside it cannot be waited for the tick looks again
+        if (LegacyChunkRead.asked(level, pos, () -> !lacksUpperHalf(state, level, pos) && state.canSurvive(level, pos), false)) return;
         int speed = level instanceof net.minecraft.world.level.ServerLevelAccessor in
                 ? in.getLevel().getGameRules().getInt(net.minecraft.world.level.GameRules.RULE_RANDOMTICKING) : 0;
         if (speed > 0) level.scheduleTick(pos, state.getBlock(), delay(pos, speed));
@@ -247,6 +258,31 @@ public final class NeighbourUpdates {
     }
 
     /**
+     * {@code markDirty} of an old tile entity, which tells the comparators beside it. A mod that does so while the chunk of the tile entity arrives (Forge's
+     * ChunkEvent.Load) would wait for the chunk beside it, whose arrival waits for this one: the world never opened.
+     */
+    public static void changed(net.minecraft.world.level.block.entity.BlockEntity entity) {
+        notifying(entity.getLevel(), entity.getBlockPos(), entity::setChanged);
+    }
+
+    /**
+     * Hands a chunk that arrives to old mods (Forge's ChunkEvent.Load). Whatever they change there, through the game's own methods too (an item put into a
+     * chest), tells no neighbour in a chunk that is not there yet: none of those can arrive before these handlers are done.
+     */
+    public static void arriving(LevelAccessor access, Runnable handlers) {
+        if (!(access instanceof ServerLevel level) || !level.getServer().isSameThread()) {
+            handlers.run();
+            return;
+        }
+        atEdge++;
+        try {
+            ArrivingChunks.telling(level, handlers);
+        } finally {
+            atEdge--;
+        }
+    }
+
+    /**
      * Tells one block of the game that something beside it changed, for a legacy mod that called the block's own hook ({@code onNeighborBlockChange},
      * {@code neighborChanged}) instead of the world's notification: redstone mods run through the blocks around a wire themselves. As there, the block
      * answers before the call returns.
@@ -256,6 +292,35 @@ public final class NeighbourUpdates {
             state.handleNeighborChanged(level, pos, neighbor, from, false);
             dropIfUnsupported(level, pos);
         });
+    }
+
+    /**
+     * The other thing a change of a block entity told the blocks around it ({@code onNeighborChange}, with the place of the block entity): right beside it all of
+     * them, behind a solid block those that ask for it, as comparators do. For an update that waited, which knows the block that changed and not where it is.
+     * It waited for the block right beside; where that one is solid, the one behind it is told as well.
+     */
+    public static void changedBeside(ServerLevel level, BlockPos pos, BlockState source) {
+        if (!source.hasBlockEntity()) return;
+        BlockState told = level.getBlockState(pos);
+        for (Direction side : Direction.values()) {
+            BlockPos from = pos.relative(side);
+            if (!readable(level, from)) continue;
+            BlockState beside = level.getBlockState(from);
+            if (!beside.is(source.getBlock())) {
+                if (!told.getWeakChanges(level, pos) || !beside.isRedstoneConductor(level, from) || !readable(level, from = from.relative(side))
+                        || !level.getBlockState(from).is(source.getBlock())) continue;
+            }
+            told.onNeighborChange(level, pos, from);
+            if (from.distManhattan(pos) != 1 || !told.isRedstoneConductor(level, pos)) continue;
+            BlockPos behind = pos.relative(side.getOpposite());
+            if (!readable(level, behind)) continue;
+            BlockState there = level.getBlockState(behind);
+            if (there.getWeakChanges(level, behind)) there.onNeighborChange(level, behind, from);
+        }
+    }
+
+    private static boolean readable(ServerLevel level, BlockPos pos) {
+        return !level.isOutsideBuildHeight(pos) && ReadyChunks.ready(level, pos.getX() >> 4, pos.getZ() >> 4);
     }
 
     private static boolean enter(LevelAccessor access, BlockPos pos) {
@@ -300,6 +365,32 @@ public final class NeighbourUpdates {
             if (ReadyChunks.ready(level, at.getX() >> 4, at.getZ() >> 4)) state = state.updateShape(side, level.getBlockState(at), level, pos, at);
         }
         return state;
+    }
+
+    /**
+     * What the old games drew from the blocks beside it and today's keeps in the state (1.12.2 {@code getActualState}, 1.7.10 the renderer): the arms of
+     * fences, panes and walls, the corners of stairs, the low gate, the lines of redstone and tripwire, the chorus plant, snow on grass. Old code writes
+     * the plain block, so it is joined here as it stands. Only the state to write is worked out: nothing is written or told, and the flags of the write
+     * stay the mod's. For a level that lives; a chunk being made is joined when it is finished.
+     */
+    public static BlockState drawn(BlockState written, LevelAccessor level, BlockPos pos) {
+        if (!WrittenKinds.joins(written) || level instanceof net.minecraft.server.level.WorldGenRegion) return written;
+        Block block = written.getBlock();
+        boolean wire = block instanceof net.minecraft.world.level.block.RedStoneWireBlock, chorus = block instanceof net.minecraft.world.level.block.ChorusPlantBlock;
+        if (wire) {
+            BlockState stood = level.getBlockState(pos);
+            var power = net.minecraft.world.level.block.RedStoneWireBlock.POWER;
+            if (stood.is(block)) return stood.setValue(power, written.getValue(power)); // its lines are there, and a player may have made it a dot
+            // joined to nothing it gave power to all sides, as today's cross does and its dot does not
+            for (var side : net.minecraft.world.level.block.RedStoneWireBlock.PROPERTY_BY_DIRECTION.values())
+                written = written.setValue(side, net.minecraft.world.level.block.state.properties.RedstoneSide.SIDE);
+        }
+        // these look at every side whichever one they are told of: beside a chunk that isn't loaded they are joined when it arrives, never waited for
+        if ((wire || chorus || block instanceof net.minecraft.world.level.block.StairBlock || block instanceof net.minecraft.world.level.block.FenceGateBlock)
+                && level instanceof ServerLevel server && besideMissing(pos, (cx, cz) -> ReadyChunks.ready(server, cx, cz))) return written;
+        if (chorus) return net.minecraft.world.level.block.ChorusPlantBlock.getStateWithConnections(level, pos, written);
+        BlockState joined = connected(written, level, pos);
+        return joined.is(block) ? joined : written; // the old game wrote what nothing holds, too
     }
 
     /** Whether {@code from} is two blocks away in a straight line: a comparator update that went through a solid block (every other update comes from beside). */

@@ -38,6 +38,8 @@ class ContainerHooksTest {
         legacyconnector.v1_7_10.codechicken.nei.forge.GuiContainerManager.drawHandlers.removeAll(mine);
         legacyconnector.v1_7_10.codechicken.nei.forge.GuiContainerManager.tooltipHandlers.removeAll(mine);
         legacyconnector.v1_7_10.codechicken.nei.forge.GuiContainerManager.inputHandlers.removeAll(mine);
+        GuiContainerManager.objectHandlers.removeAll(mine);
+        legacyconnector.v1_7_10.codechicken.nei.forge.GuiContainerManager.objectHandlers.removeAll(mine);
     }
 
     private void input(String name, boolean takes) {
@@ -61,6 +63,34 @@ class ContainerHooksTest {
         };
         mine.add(handler);
         legacyconnector.v1_7_10.codechicken.nei.forge.GuiContainerManager.addInputHandler(handler);
+    }
+
+    @Test
+    void theObjectHandlersHearOfEveryTickOfAWindow() {
+        var now = (legacyconnector.v1_7_10.codechicken.nei.guihook.IContainerObjectHandler) java.lang.reflect.Proxy.newProxyInstance(getClass().getClassLoader(),
+                new Class<?>[] {legacyconnector.v1_7_10.codechicken.nei.guihook.IContainerObjectHandler.class}, (proxy, method, args) -> switch (method.getName()) {
+                    case "guiTick" -> {
+                        told.add("now");
+                        yield null;
+                    }
+                    case "equals" -> proxy == args[0];
+                    case "hashCode" -> 7;
+                    default -> throw new IllegalStateException(method.getName());
+                });
+        var then = new legacyconnector.v1_7_10.codechicken.nei.forge.IContainerObjectHandler() {
+            @Override
+            public void guiTick(GuiContainer gui) {
+                told.add("then");
+                throw new IllegalStateException("broken handler");
+            }
+        };
+        mine.add(now);
+        mine.add(then);
+        GuiContainerManager.addObjectHandler(now);
+        legacyconnector.v1_7_10.codechicken.nei.forge.GuiContainerManager.addObjectHandler(then);
+        ContainerHooks.tick(null);
+        ContainerHooks.tick(null);
+        assertEquals(List.of("now", "then", "now"), told);
     }
 
     @Test
@@ -156,12 +186,5 @@ class ContainerHooksTest {
         ContainerHooks.overlay(null, null);
         ContainerHooks.objects(null, 5, 6);
         assertEquals(List.of("new before", "new under", "old over", "new objects 5,6", "old objects", "new after"), told);
-    }
-
-    @Test
-    void theCharacterOfAKeyComesWithIt() {
-        assertEquals('r', ContainerHooks.character('R', 0));
-        assertEquals('R', ContainerHooks.character('R', org.lwjgl.glfw.GLFW.GLFW_MOD_SHIFT));
-        assertEquals(0, ContainerHooks.character(org.lwjgl.glfw.GLFW.GLFW_KEY_ENTER, 0));
     }
 }

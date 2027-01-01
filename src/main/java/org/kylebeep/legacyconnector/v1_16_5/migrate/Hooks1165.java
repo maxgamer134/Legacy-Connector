@@ -38,6 +38,16 @@ public final class Hooks1165 {
         boolean isShield(ItemStack stack, LivingEntity entity);
     }
 
+    /** {@code Block.hasTileEntity(state)}: whether this state of the block has a block entity; 1.21.1 decides it for the whole block ({@code EntityBlock}). */
+    public interface StateTile {
+        boolean hasTileEntity(BlockState state);
+
+        /** Whether the block, still the same one, has changed to a state without a block entity: Forge 36 took the block entity away then. */
+        static boolean lost(BlockState now) {
+            return now.getBlock() instanceof StateTile && !now.hasBlockEntity();
+        }
+    }
+
     /** {@code Block.canBeReplacedByLeaves(state, world, pos)}: whether a growing tree may put its leaves (and, in 1.16, its trunk) here. */
     public interface LeavesReplaceable {
         boolean canBeReplacedByLeaves(BlockState state, LevelReader level, BlockPos pos);

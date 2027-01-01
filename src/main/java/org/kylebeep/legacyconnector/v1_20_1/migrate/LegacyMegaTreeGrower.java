@@ -26,19 +26,24 @@ public abstract class LegacyMegaTreeGrower extends LegacyTreeGrower {
         for (int dx = 0; dx >= -1; dx--) {
             for (int dz = 0; dz >= -1; dz--) {
                 // the big tree's answer is the answer (AbstractMegaTreeGrower, 1.16.5 to 1.20.1): four saplings it does not fit on stay saplings
-                if (isTwoByTwoSapling(state, level, pos, dx, dz)) return placeMega(level, generator, pos, state, random, dx, dz);
+                if (isTwoByTwoSapling(state, level, pos, dx, dz)) return placeMega(level, generator, pos, state, Random1182.random(random), dx, dz);
             }
         }
         return super.growTree(level, generator, pos, state, random);
     }
 
-    private static boolean isTwoByTwoSapling(BlockState state, BlockGetter level, BlockPos pos, int dx, int dz) {
+    public static boolean isTwoByTwoSapling(BlockState state, BlockGetter level, BlockPos pos, int dx, int dz) {
         net.minecraft.world.level.block.Block block = state.getBlock();
         return level.getBlockState(pos.offset(dx, 0, dz)).is(block) && level.getBlockState(pos.offset(dx + 1, 0, dz)).is(block)
                 && level.getBlockState(pos.offset(dx, 0, dz + 1)).is(block) && level.getBlockState(pos.offset(dx + 1, 0, dz + 1)).is(block);
     }
 
-    private boolean placeMega(ServerLevel level, ChunkGenerator generator, BlockPos pos, BlockState state, RandomSource random, int dx, int dz) {
+    /** The form up to 1.18.2; the one a growing sapling asks, so a grower of any version that overrides its own form is heard. */
+    public boolean placeMega(ServerLevel level, ChunkGenerator generator, BlockPos pos, BlockState state, java.util.Random random, int dx, int dz) {
+        return placeMega(level, generator, pos, state, Random1182.source(random), dx, dz);
+    }
+
+    public boolean placeMega(ServerLevel level, ChunkGenerator generator, BlockPos pos, BlockState state, RandomSource random, int dx, int dz) {
         var feature = this instanceof Trees1171.MegaGrower old ? Trees1171.holder(level, old.getConfiguredMegaFeature(Random1182.random(random)))
                 : Trees1171.holder(level, getConfiguredMegaFeature(random));
         if (feature == null) return false;

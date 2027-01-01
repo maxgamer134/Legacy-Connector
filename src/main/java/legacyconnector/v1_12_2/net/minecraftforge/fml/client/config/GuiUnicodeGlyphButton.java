@@ -18,7 +18,7 @@ public class GuiUnicodeGlyphButton extends GuiButtonExt {
     public void drawButton(Minecraft mc, int mouseX, int mouseY, float partial) {
         if (!visible) return;
         hovered = mouseX >= x && mouseY >= y && mouseX < x + width && mouseY < y + height;
-        mcc$drawBackground(getHoverState(hovered), x, y, width, height);
+        mcc$drawFace(mc, getHoverState(hovered), false);
         mouseDragged(mc, mouseX, mouseY);
         int color = 14737632;
         if (packedFGColour != 0) color = packedFGColour;

@@ -11,6 +11,10 @@ public abstract class GenLayer {
     private static final long MUL = 6364136223846793005L;
     private static final long ADD = 1442695040888963407L;
 
+    /** For the layers of mods that go on drawing from a random of their own (LayerRandoms). */
+    public static final org.kylebeep.legacyconnector.core.worldgen.LayerRandoms mcc$randoms = new org.kylebeep.legacyconnector.core.worldgen.LayerRandoms(
+            GenLayer.class, l -> ((GenLayer) l).worldGenSeed * 31 + ((GenLayer) l).baseSeed);
+
     private long worldGenSeed;
     protected GenLayer parent;
     private long chunkSeed;
@@ -141,13 +145,13 @@ public abstract class GenLayer {
         int plateauF = BiomeGenBase.mesaPlateau_F.biomeID;
         int plateau = BiomeGenBase.mesaPlateau.biomeID;
         if (a == plateauF || a == plateau) return b == plateauF || b == plateau;
-        BiomeGenBase ba = biome(a);
-        BiomeGenBase bb = biome(b);
+        BiomeGenBase ba = BiomeGenBase.getBiome(a);
+        BiomeGenBase bb = BiomeGenBase.getBiome(b);
         return ba != null && bb != null && ba.isEqualTo(bb);
     }
 
     protected static boolean isBiomeOceanic(int id) {
-        return id == BiomeGenBase.ocean.biomeID || id == BiomeGenBase.deepOcean.biomeID || id == BiomeGenBase.frozenOcean.biomeID;
+        return legacyconnector.v1_7_10.net.minecraftforge.common.BiomeManager.oceanBiomes.contains(BiomeGenBase.getBiome(id)); // a mod's own oceans too
     }
 
     static BiomeGenBase biome(int id) {

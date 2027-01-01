@@ -93,7 +93,36 @@ public class EntityPig extends EntityAnimal {
 
     /** The task that steers it by its rider. */
     public EntityAIControlledByPlayer getAIControlledByPlayer() {
+        if (mcc$pig() == null) return aiControlledByPlayer;
+        if (!(aiControlledByPlayer instanceof GameSteering)) aiControlledByPlayer = new GameSteering();
         return aiControlledByPlayer;
+    }
+
+    private net.minecraft.world.entity.animal.Pig mcc$pig() {
+        return mcc$entity instanceof net.minecraft.world.entity.animal.Pig p && !mcc$hosted() ? p : null;
+    }
+
+    /** The game's pig is steered by the game: this tells how, and spurs it. */
+    private final class GameSteering extends EntityAIControlledByPlayer {
+        GameSteering() {
+            super(EntityPig.this, 0.3F);
+        }
+
+        @Override
+        public boolean isSpeedBoosted() {
+            Object steering = org.kylebeep.legacyconnector.v1_12_2.entity.VanillaFields1122.PIG_STEERING.getObject(mcc$pig());
+            return steering != null && org.kylebeep.legacyconnector.v1_12_2.entity.VanillaFields1122.PIG_STEERING_BOOSTING.getBoolean(steering);
+        }
+
+        @Override
+        public boolean isControlledByPlayer() {
+            return !isSpeedBoosted() && mcc$pig().getControllingPassenger() instanceof net.minecraft.world.entity.player.Player;
+        }
+
+        @Override
+        public void boostSpeed() {
+            mcc$pig().boost();
+        }
     }
 
     /** By a rider who holds a carrot on a stick. */

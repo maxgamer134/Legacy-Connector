@@ -34,7 +34,7 @@ Results: the offline link probe, headless server runs of 33 archives, and a clie
 | Advanced Solar Panels, Advanced Machines, Rei's Minimap, Inventory Tweaks, Portal Gun, More Pistons, Timber, TooManyItems, Friends, pfaeffs mod, glowstone seeds | link | 0-4 |
 | Not Enough Items 1.4.0.5 | unresolved (8 references; a coremod) | 328 |
 
-The 8 unresolved references of NEI 1.4.0.5 are inside its bundled, obfuscated copy of the `argo` JSON library (`ChainedFunctor`, `JsonNodeDoesNotMatchChainedJsonNodeSelectorException`: their fields and constructors carry letters the join cannot name) and `GuiOptionButton` fields; the rest of NEI is the 1.7.10 NEI shim (328 placeholder members). NEI is bridged to JEI by policy, so this is not worked on.
+The 8 unresolved references of NEI 1.4.0.5 were read as members of the game's `argo` JSON library (`ChainedFunctor`, `JsonNodeDoesNotMatchChainedJsonNodeSelectorException`) and as `GuiOptionButton` fields (the jar has no copy of argo, as this page said before); the rest of NEI is the 1.7.10 NEI shim (328 placeholder members). NEI is bridged to JEI by policy, so this is not worked on: with JEI or EMI installed the jar is replaced by the bridge (its coremod container is called `mod_NotEnoughItems`, which was not recognised until 2026-12-30).
 
 ## Server run
 

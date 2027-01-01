@@ -15,7 +15,13 @@ import net.minecraft.world.level.block.state.properties.IntegerProperty;
 public interface LegacyBlockAdapter extends LegacyBlockHostBase, net.minecraft.world.level.block.Fallable,
         org.kylebeep.legacyconnector.core.HostedBeds.Host, org.kylebeep.legacyconnector.core.BeyondCell, org.kylebeep.legacyconnector.core.SolidFaces,
         org.kylebeep.legacyconnector.core.CodeNames.Named, org.kylebeep.legacyconnector.core.RayPassed,
-        org.kylebeep.legacyconnector.core.FluidProof, org.kylebeep.legacyconnector.core.DrawnWhole {
+        org.kylebeep.legacyconnector.core.FluidProof, org.kylebeep.legacyconnector.core.DrawnWhole, org.kylebeep.legacyconnector.core.PlacedOpacity {
+    @Override
+    default boolean mcc$opacityByPlace(BlockState state) {
+        LegacyBlockCore core = mcc$core();
+        return core != null && core.opacityByPlace(state);
+    }
+
     /** A modern falling block entity landed: the legacy BlockFalling hook (landing sound). */
     @Override
     default void onLand(net.minecraft.world.level.Level level, net.minecraft.core.BlockPos pos, BlockState state, BlockState replaced,
@@ -39,15 +45,37 @@ public interface LegacyBlockAdapter extends LegacyBlockHostBase, net.minecraft.w
     }
 
     @Override
-    default boolean mcc$fluidProof(BlockState state, net.minecraft.world.level.material.Fluid fluid) {
+    default Boolean mcc$fluidProof(BlockState state, net.minecraft.world.level.material.Fluid fluid) {
         LegacyBlockCore core = mcc$core();
-        return core != null && core.mcc$fluidProof(fluid);
+        return core == null ? null : core.mcc$fluidProof(fluid);
+    }
+
+    @Override
+    default org.kylebeep.legacyconnector.core.WaterKinds.Known mcc$waterKind() {
+        Block legacy = (Block) mcc$core().legacy();
+        String name = org.kylebeep.legacyconnector.v1_7_10.bridge.BlockBridge.nameOf(legacy);
+        boolean itself = org.kylebeep.legacyconnector.core.WaterKinds.modAnswers(legacy.getClass(), "getMaterial",
+                java.lang.invoke.MethodType.methodType(legacyconnector.v1_7_10.net.minecraft.block.material.Material.class))
+                || org.kylebeep.legacyconnector.core.WaterKinds.modAnswers(legacy.getMaterial().getClass(), "blocksMovement", java.lang.invoke.MethodType.methodType(boolean.class));
+        return org.kylebeep.legacyconnector.core.WaterKinds.Known.of(name, legacy.getClass(), itself,
+                () -> org.kylebeep.legacyconnector.v1_7_10.bridge.BlockBridge.todayOfItsClass(legacy));
     }
 
     @Override
     default boolean mcc$waterMaterial(BlockState state) {
         LegacyBlockCore core = mcc$core();
         return core != null && core.mcc$waterMaterial();
+    }
+
+    /** Whether the state is a 1.7.10 mod's block of a liquid material. */
+    static boolean liquid(BlockState state) {
+        return state.getBlock() instanceof LegacyBlockAdapter a && a.legacy() instanceof Block block && block.getMaterial().isLiquid();
+    }
+
+    @Override
+    default boolean mcc$lavaMaterial(BlockState state) {
+        LegacyBlockCore core = mcc$core();
+        return core != null && core.mcc$lavaMaterial();
     }
 
     /** The host of a legacy block: a rail for a mod's track, an entity block when the legacy block has tile entities. */
@@ -87,11 +115,6 @@ public interface LegacyBlockAdapter extends LegacyBlockHostBase, net.minecraft.w
         return LegacyBlockCore.drawnByNobody(type);
     }
 
-    /** See {@link LegacyBlockCore#mcc$addedNow}. */
-    static void mcc$addedNow(Level level, BlockPos pos) {
-        LegacyBlockCore.mcc$addedNow(level, pos);
-    }
-
     /**
      * Whether the block's collision may reach outside its cell (a post 1.5 high). The state cache that answers {@code hasLargeCollisionShape}
      * is built without a world, where such a block reports a plain cube; the mixin asks here so entities still collide with the part that sticks out.
@@ -128,6 +151,13 @@ public interface LegacyBlockAdapter extends LegacyBlockHostBase, net.minecraft.w
     default boolean mcc$holdsVine() {
         LegacyBlockCore core = mcc$core();
         return core != null && core.holdsVine();
+    }
+
+    @Override
+    default Boolean mcc$holds(Asker asker, net.minecraft.world.level.block.Block who, net.minecraft.world.level.block.state.BlockState state,
+            net.minecraft.world.level.BlockGetter getter, BlockPos pos, net.minecraft.core.Direction face) {
+        LegacyBlockCore core = mcc$core();
+        return core == null ? null : core.mcc$holds(asker, getter, pos, face);
     }
 
     @Override

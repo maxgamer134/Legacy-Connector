@@ -13,7 +13,6 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Enumeration;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -205,98 +204,7 @@ public final class Forge1201JarInspector {
 
     private record TomlSection(String name, Map<String, String> values) {}
 
-    /**
-     * Parses the scalar keys used by Forge's mods.toml. This deliberately is not a general TOML implementation:
-     * arrays, inline tables and multiline values are ignored, while quoted strings, comments and repeated tables
-     * (notably [[mods]] and [[dependencies.*]]) are handled.
-     */
     private static List<TomlSection> parseTomlSections(String toml) {
-        List<TomlSection> sections = new ArrayList<>();
-        String currentName = "";
-        Map<String, String> currentValues = new HashMap<>();
-        for (String raw : toml.split("\\R")) {
-            String line = stripTomlComment(raw).trim();
-            if (line.isEmpty()) continue;
-
-            if (line.startsWith("[") && line.endsWith("]")) {
-                sections.add(new TomlSection(currentName, Map.copyOf(currentValues)));
-                boolean arrayTable = line.startsWith("[[") && line.endsWith("]]");
-                int start = arrayTable ? 2 : 1;
-                int end = line.length() - (arrayTable ? 2 : 1);
-                currentName = line.substring(start, end).trim();
-                currentValues = new HashMap<>();
-                continue;
-            }
-
-            int equals = findTomlEquals(line);
-            if (equals <= 0) continue;
-            String key = line.substring(0, equals).trim();
-            String value = parseTomlString(line.substring(equals + 1).trim());
-            if (value != null) currentValues.put(key, value);
-        }
-        sections.add(new TomlSection(currentName, Map.copyOf(currentValues)));
-        return sections;
-    }
-
-    private static String stripTomlComment(String line) {
-        char quote = 0;
-        for (int i = 0; i < line.length(); i++) {
-            char ch = line.charAt(i);
-            if ((ch == '"' || ch == '\'') && (quote == 0 || quote == ch)) {
-                quote = quote == 0 ? ch : 0;
-            } else if (ch == '#' && quote == 0) {
-                return line.substring(0, i);
-            }
-        }
-        return line;
-    }
-
-    private static int findTomlEquals(String line) {
-        char quote = 0;
-        for (int i = 0; i < line.length(); i++) {
-            char ch = line.charAt(i);
-            if ((ch == '"' || ch == '\'') && (quote == 0 || quote == ch)) {
-                quote = quote == 0 ? ch : 0;
-            } else if (ch == '=' && quote == 0) {
-                return i;
-            }
-        }
-        return -1;
-    }
-
-    private static String parseTomlString(String value) {
-        if (value.length() < 2) return value;
-        char quote = value.charAt(0);
-        if (quote != '"' && quote != '\'') return value;
-        if (value.charAt(value.length() - 1) != quote) return null;
-        String body = value.substring(1, value.length() - 1);
-        if (quote == '\'') return body;
-
-        StringBuilder out = new StringBuilder(body.length());
-        boolean escaped = false;
-        for (int i = 0; i < body.length(); i++) {
-            char ch = body.charAt(i);
-            if (!escaped && ch == '\\') {
-                escaped = true;
-                continue;
-            }
-            if (escaped) {
-                out.append(switch (ch) {
-                    case 'b' -> '\b';
-                    case 't' -> '\t';
-                    case 'n' -> '\n';
-                    case 'f' -> '\f';
-                    case 'r' -> '\r';
-                    case '"' -> '"';
-                    case '\\' -> '\\';
-                    default -> ch;
-                });
-                escaped = false;
-            } else {
-                out.append(ch);
-            }
-        }
-        if (escaped) out.append('\\');
-        return out.toString();
+        return org.kylebeep.legacyconnector.loader.ModsToml.parse(toml).stream().map(t -> new TomlSection(t.name(), t.values())).toList();
     }
 }

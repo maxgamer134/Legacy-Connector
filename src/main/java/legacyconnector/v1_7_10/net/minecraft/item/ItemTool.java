@@ -114,6 +114,7 @@ public class ItemTool extends Item {
     static boolean effectiveFor(String toolClass, Block block, int meta) {
         if (block == null || toolClass == null) return false;
         if (block.isToolEffective(toolClass, meta)) return true;
+        if (block.mcc$isDull(toolClass, meta)) return false;
         TagKey<net.minecraft.world.level.block.Block> tag = mineable(toolClass);
         var modern = modernOf(block);
         return tag != null && modern != null && modern.defaultBlockState().is(tag);
@@ -227,8 +228,8 @@ public class ItemTool extends Item {
 
     @Override
     public boolean getIsRepairable(ItemStack toRepair, ItemStack material) {
-        Item repair = toolMaterial.getBaseItemForRepair();
-        return repair != null && material != null && material.getItem() == repair || super.getIsRepairable(toRepair, material);
+        ItemStack repair = toolMaterial.getRepairItemStack();
+        return repair != null && legacyconnector.v1_7_10.net.minecraftforge.oredict.OreDictionary.itemMatches(repair, material, false) || super.getIsRepairable(toRepair, material);
     }
 
     /** Also in place of the class the kind of tool gives it. */

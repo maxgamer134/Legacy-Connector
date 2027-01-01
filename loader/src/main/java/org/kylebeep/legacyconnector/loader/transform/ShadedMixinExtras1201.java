@@ -71,7 +71,7 @@ final class ShadedMixinExtras1201 {
             other.entrySet().removeIf(e -> {
                 if (!e.getKey().endsWith(".json")) return false;
                 String json = new String(e.getValue(), StandardCharsets.UTF_8);
-                return json.contains("\"package\"") && json.contains(dotted);
+                return json.contains(dotted) && org.kylebeep.legacyconnector.loader.LenientJson.object(json) instanceof com.google.gson.JsonObject o && o.has("package");
             });
             notes.add("Shaded MixinExtras " + copy.substring(0, copy.length() - 1).replace('/', '.') + " replaced by NeoForge's: " + moved.size() + " class(es) of the mod name it, "
                     + (before - classes.size()) + " shaded class(es) left out");

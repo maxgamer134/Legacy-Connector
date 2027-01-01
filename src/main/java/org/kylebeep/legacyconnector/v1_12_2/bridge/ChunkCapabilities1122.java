@@ -63,6 +63,33 @@ public final class ChunkCapabilities1122 {
         return chunk.getData(DATA).clientView(factory);
     }
 
+    private static final String FORGE = "ForgeCaps";
+
+    /**
+     * Runs the listeners of a chunk's loading or saving event with the capabilities where Forge had them, {@code Level/ForgeCaps}. It is the saved compound
+     * itself, so what a listener changes in it is saved (and one it puts there is, too).
+     */
+    static void during(CompoundTag root, Runnable listeners) {
+        String attachments = net.neoforged.neoforge.attachment.AttachmentHolder.ATTACHMENTS_NBT_KEY, name = "legacyconnector:forge_chunk_capabilities_1122";
+        if (!(root.get("Level") instanceof CompoundTag level)) { // nowhere to show them: they stay as they are
+            listeners.run();
+            return;
+        }
+        CompoundTag all = root.getCompound(attachments);
+        boolean had = all.get(name) instanceof CompoundTag;
+        if (had) level.put(FORGE, all.getCompound(name));
+        try {
+            listeners.run();
+        } finally {
+            level = root.getCompound("Level");
+            if (level.get(FORGE) instanceof CompoundTag now && !now.isEmpty()) {
+                all.put(name, now);
+                root.put(attachments, all);
+            } else if (had) all.remove(name);
+            level.remove(FORGE);
+        }
+    }
+
     private static void failed(String operation, ResourceLocation key, Throwable problem) {
         if (REPORTED.add(operation + key))
             LoggerFactory.getLogger("LegacyConnector/ChunkCapabilities").warn("1.12.2 chunk provider {} failed to {}", key, operation, problem);

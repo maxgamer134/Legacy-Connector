@@ -176,6 +176,76 @@ public final class Sprites1165 {
         }
     }
 
+    /** The frames of an animation as its file lists them: index in the image and ticks shown. */
+    private static List<int[]> frames(AnimationMetadataSection animation) {
+        List<int[]> frames = new java.util.ArrayList<>();
+        animation.forEachFrame((index, time) -> frames.add(new int[] {index, time}));
+        return frames;
+    }
+
+    /** 1.16's {@code AnimationMetadataSection.getFrameCount()}. */
+    public static int frameCount(AnimationMetadataSection animation) {
+        return frames(animation).size();
+    }
+
+    /** 1.16's {@code AnimationMetadataSection.getFrameIndex(frame)}. */
+    public static int frameIndex(AnimationMetadataSection animation, int frame) {
+        return frames(animation).get(frame)[0];
+    }
+
+    /** 1.16's {@code AnimationMetadataSection.getFrameTime(frame)}: the frame's own time, else the animation's. */
+    public static int frameTime(AnimationMetadataSection animation, int frame) {
+        return frames(animation).get(frame)[1];
+    }
+
+    private static final ClassValue<Optional<MethodHandle>> OWN_IS_ANIMATION = new ClassValue<>() {
+        @Override
+        protected Optional<MethodHandle> computeValue(Class<?> c) {
+            return Optional.ofNullable(declared(c, "isAnimation", boolean.class));
+        }
+    };
+
+    /** 1.16's {@code sprite.isAnimation()}: the sprite's own override, else {@link #hasFrames}. */
+    public static boolean isAnimation(TextureAtlasSprite sprite) {
+        Optional<MethodHandle> own = OWN_IS_ANIMATION.get(sprite.getClass());
+        return own.isPresent() ? (boolean) invoke(own.get(), sprite) : hasFrames(sprite);
+    }
+
+    /** 1.16's own answer to {@code isAnimation()}: more than one frame. */
+    public static boolean hasFrames(TextureAtlasSprite sprite) {
+        return InterpolationData1165.Frames.of(sprite.contents()).count() > 1;
+    }
+
+    /** 1.16's {@code sprite.cycleFrames()}: the sprite's own override, else {@link #nextTick}. */
+    public static void cycleFrames(TextureAtlasSprite sprite) {
+        OwnAnimation own = OWN.get(sprite.getClass());
+        if (own != null) invoke(own.cycleFrames(), sprite);
+        else nextTick(sprite);
+    }
+
+    /** 1.16's own {@code cycleFrames()}: one tick; the next frame is uploaded when the current one has run, a blend of the two before that. */
+    public static void nextTick(TextureAtlasSprite sprite) {
+        net.minecraft.client.renderer.texture.SpriteContents contents = sprite.contents();
+        InterpolationData1165.Frames frames = InterpolationData1165.Frames.of(contents);
+        int frame = frame(sprite), ticks = subFrame(sprite) + 1;
+        setSubFrame(sprite, ticks);
+        if (ticks >= frames.time(frame)) {
+            int next = (frame + 1) % frames.count(), before = frames.index(frame), now = frames.index(next);
+            setFrame(sprite, next);
+            setSubFrame(sprite, 0);
+            if (before != now && now >= 0 && now < frames.unique(contents)) {
+                int perRow = Math.max(1, contents.getOriginalImage().getWidth() / contents.width());
+                upload(sprite, now % perRow * contents.width(), now / perRow * contents.height(), contents.byMipLevel);
+            }
+        } else if (contents.metadata().getSection(AnimationMetadataSection.SERIALIZER).map(AnimationMetadataSection::isInterpolatedFrames).orElse(false)) {
+            // 1.16 made the blend with the sprite; here a sprite that is stepped by hand gets it on its first step
+            if (interpolationData(sprite) == null) setInterpolationData(sprite, new InterpolationData1165(sprite, info(sprite), contents.byMipLevel.length - 1));
+            InterpolationData1165 blend = interpolationData(sprite);
+            if (com.mojang.blaze3d.systems.RenderSystem.isOnRenderThread()) blend.uploadInterpolatedFrame();
+            else com.mojang.blaze3d.systems.RenderSystem.recordRenderCall(blend::uploadInterpolatedFrame);
+        }
+    }
+
     /**
      * 1.16's {@code AtlasTexture.animatedTextures} (the sprites it ticked; 1.19.3: their tickers): a view a mod adds its own sprite to, which the atlas
      * then ticks through {@link #legacyTicker} (a sprite that does not animate by itself gets a ticker that cycles it anyway: the mod asked for it).

@@ -44,7 +44,6 @@ public class BlockRedstoneDiode extends BlockDirectional {
 
     @Override
     public boolean canBlockStay(World world, int x, int y, int z) {
-        if (mcc$vanilla != null) return super.canBlockStay(world, x, y, z);
         return World.doesBlockHaveSolidTopSurface(world, x, y - 1, z) && super.canBlockStay(world, x, y, z);
     }
 

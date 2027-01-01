@@ -143,7 +143,8 @@ public class ForgeEventFactory {
     public static int onArrowLoose(ItemStack stack, World world, EntityPlayer player, int charge, boolean hasAmmo) {
         var p = player(player);
         if (p == null || world == null) return charge;
-        return EventHooks.onArrowLoose(Stacks1122.toModern(stack), world.mcc$level(), p, charge, hasAmmo);
+        var bow = Stacks1122.toModern(stack);
+        return org.kylebeep.legacyconnector.v1_12_2.entity.ForgeEvents1122.shooting(bow, stack, () -> EventHooks.onArrowLoose(bow, world.mcc$level(), p, charge, hasAmmo));
     }
 
     /** Null when nobody took over nocking the arrow, else the result to return from the bow's use. */
@@ -300,10 +301,10 @@ public class ForgeEventFactory {
         var p = player(player);
         if (p == null || state == null) return success;
         var event = new net.neoforged.neoforge.event.entity.player.PlayerEvent.HarvestCheck(p, state(state), p.level(), p.blockPosition(), success);
-        return net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(event).canHarvest();
+        return org.kylebeep.legacyconnector.v1_12_2.entity.ForgeEvents1122.mcc$harvestAsked(event);
     }
 
-    /** The burn time mods give the stack (-1: the item's own). */
+    /** The burn time the item and the mods give the stack (-1: the game's own). */
     public static int getItemBurnTime(ItemStack itemStack) {
         if (itemStack == null || itemStack.isEmpty()) return 0;
         return org.kylebeep.legacyconnector.v1_12_2.bridge.Fuel1122.answer(itemStack, itemStack.getItem().getItemBurnTime(itemStack));
@@ -327,6 +328,9 @@ public class ForgeEventFactory {
             java.util.EnumSet<net.minecraft.core.Direction> sides = java.util.EnumSet.noneOf(net.minecraft.core.Direction.class);
             if (notifiedSides != null) for (var f : notifiedSides) sides.add(f.mcc$modern());
             if (EventHooks.onNeighborNotify(level, pos(pos), state(state), sides, forceRedstoneUpdate).isCanceled()) event.setCanceled(true);
+        } else {
+            // a world of the mod's own, which the game knows nothing of
+            legacyconnector.v1_12_2.net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(event);
         }
         return event;
     }
@@ -584,7 +588,7 @@ public class ForgeEventFactory {
     private static net.minecraft.world.DifficultyInstance mcc$difficulty(net.minecraft.world.level.ServerLevelAccessor accessor,
             net.minecraft.core.BlockPos pos) {
         var server = accessor.getServer();
-        if (server == null || server.isSameThread()) return accessor.getCurrentDifficultyAt(pos);
+        if (server == null || server.isSameThread()) return org.kylebeep.legacyconnector.core.LocalDifficulty.at(accessor, pos);
         var level = accessor.getLevel();
         return new net.minecraft.world.DifficultyInstance(level.getDifficulty(), level.getDayTime(), 0L, level.getMoonBrightness());
     }

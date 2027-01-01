@@ -22,6 +22,28 @@ public final class Redirects164 {
         else if (receiver instanceof EntityPlayer player) player.addChatComponentMessage(component);
     }
 
+    /** For {@code BridgeMethods}: 1.6.4's message as the component that took its place. */
+    public static Object messageToChat(Object message) {
+        return message == null ? null : ((ChatMessageComponent) message).mcc$toLegacy();
+    }
+
+    /** For {@code BridgeMethods}: a component as 1.6.4's message. */
+    public static Object chatToMessage(Object component) {
+        return component == null ? null : ChatMessageComponent.mcc$of((IChatComponent) component);
+    }
+
+    /** For {@code BridgeMethods}: up to 1.5.2 what a sender was told was a text (with its section signs). */
+    public static Object textToChat(Object text) {
+        return text == null ? null : new legacyconnector.v1_7_10.net.minecraft.util.ChatComponentText((String) text);
+    }
+
+    /** For {@code BridgeMethods}: the words of a component, with the codes of its colours when it has any. */
+    public static Object chatToText(Object component) {
+        if (component == null) return null;
+        String plain = ((IChatComponent) component).getUnformattedText(), coded = ((IChatComponent) component).getFormattedText();
+        return coded.replace("\u00a7r", "").equals(plain) ? plain : coded;   // a component without a style only gets resets
+    }
+
     /** {@code world.getWorldVec3Pool()}: the shared stateless pool. */
     public static legacyconnector.v1_6_4.net.minecraft.util.Vec3Pool getWorldVec3Pool(Object world) {
         return legacyconnector.v1_6_4.net.minecraft.util.Vec3Pool.INSTANCE;

@@ -60,6 +60,7 @@ class ReflectiveAdapters1201Test {
         return java.util.List.of(
                 new Original(false, ModConfig.class, "setConfigData", v, CommentedConfig.class),
                 new Original(false, ModConfig.class, "fireEvent", v, legacyconnector.v1_20_1.net.minecraftforge.fml.config.IConfigEvent.class),
+                new Original(false, ModConfig.class, "fireEvent", v, net.neoforged.fml.event.config.ModConfigEvent.class), // 1.16.5
                 new Original(false, net.neoforged.fml.config.ConfigTracker.class, "openConfig", v, ModConfig.class, Path.class),
                 new Original(false, legacyconnector.v1_20_1.net.minecraftforge.fml.config.ConfigFileTypeHandler.class, "setupConfigFile", boolean.class,
                         ModConfig.class, Path.class, ConfigFormat.class),

@@ -75,6 +75,7 @@ public class ChunkProviderHell implements IChunkProvider {
         this.netherNoiseGen7 = (NoiseGeneratorOctaves) gens[6];
         this.genNetherBridge = TerrainGen.getModdedMapGen(genNetherBridge, InitMapGenEvent.EventType.NETHER_BRIDGE);
         this.netherCaveGenerator = TerrainGen.getModdedMapGen(netherCaveGenerator, InitMapGenEvent.EventType.NETHER_CAVE);
+        legacyconnector.v1_7_10.net.minecraft.world.gen.structure.MapGenStructure.mcc$of(world, genNetherBridge);
     }
 
     /** The terrain: netherrack where the density is positive, lava below y=32 elsewhere. */
@@ -200,8 +201,7 @@ public class ChunkProviderHell implements IChunkProvider {
         genNetherBridge.generate(this, worldObj, cx, cz, blocks);
         Chunk chunk = new Chunk(worldObj, blocks, cx, cz);
         BiomeGenBase[] biomes = worldObj.getWorldChunkManager().loadBlockGeneratorData(null, cx * 16, cz * 16, 16, 16);
-        byte[] ids = chunk.getBiomeArray();
-        for (int i = 0; i < ids.length && biomes != null && i < biomes.length; i++) ids[i] = (byte) (biomes[i] == null ? 8 : biomes[i].biomeID);
+        for (int i = 0; i < 256 && biomes != null && i < biomes.length; i++) chunk.mcc$setBiomeId(i, biomes[i] == null ? 8 : biomes[i].biomeID);
         chunk.resetRelightChecks();
         return chunk;
     }

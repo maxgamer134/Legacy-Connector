@@ -36,7 +36,7 @@ public class EntityList {
             {"Item", "1", "item.EntityItem"}, {"XPOrb", "2", "item.EntityXPOrb"}, {"LeashKnot", "8", "EntityLeashKnot"},
             {"Painting", "9", "item.EntityPainting"}, {"Arrow", "10", "projectile.EntityArrow"}, {"Snowball", "11", "projectile.EntitySnowball"},
             {"Fireball", "12", "projectile.EntityLargeFireball"}, {"SmallFireball", "13", "projectile.EntitySmallFireball"},
-            {"ThrownEnderpearl", "14", "projectile.EntityEnderPearl"}, {"EyeOfEnderSignal", "15", "item.EntityEnderEye"},
+            {"ThrownEnderpearl", "14", "item.EntityEnderPearl"}, {"EyeOfEnderSignal", "15", "item.EntityEnderEye"},
             {"ThrownPotion", "16", "projectile.EntityPotion"}, {"ThrownExpBottle", "17", "item.EntityExpBottle"},
             {"ItemFrame", "18", "item.EntityItemFrame"}, {"WitherSkull", "19", "projectile.EntityWitherSkull"},
             {"PrimedTnt", "20", "item.EntityTNTPrimed"}, {"FallingSand", "21", "item.EntityFallingBlock"},
@@ -169,6 +169,7 @@ public class EntityList {
             if (modern != null) return modern;
         }
         String present = stringToClassMapping.containsKey(id) ? org.kylebeep.legacyconnector.core.entity.SavedKind.id(tag.mcc$modern(), id) : mcc$presentId(id);
+        if (present == null && mcc$onlyModern(stringToClassMapping.get(id))) present = mcc$modernId(stringToClassMapping.get(id));
         if (present != null) { // the name getEntityString gave a mob the old game did not have (soul vials put it in the tag as the id), or a husk named "Zombie"
             NBTTagCompound named = (NBTTagCompound) tag.copy();
             named.setString("id", present);
@@ -207,9 +208,24 @@ public class EntityList {
         }
     }
 
+    /** One of the game's classes whose constructor makes no present entity (a boat, a dropped item, the dragon). */
+    private static boolean mcc$onlyModern(Class<?> cls) {
+        return cls != null && VANILLA.contains(cls) && !org.kylebeep.legacyconnector.v1_7_10.entity.VanillaEntities.isVanilla(cls) && mcc$modernId(cls) != null;
+    }
+
+    private static String mcc$modernId(Class<?> cls) {
+        var type = legacyconnector.v1_7_10.net.minecraft.tileentity.MobSpawnerBaseLogic.typeFor(classToStringMapping.get(cls));
+        return type == null ? null : net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(type).toString();
+    }
+
     private static Entity mcc$create(Class<?> cls, World world) {
-        // vanilla classes that are views of a modern entity can be created (MFR's safari nets, spawners); the others have no behaviour
-        if (cls == null || VANILLA.contains(cls) && !org.kylebeep.legacyconnector.v1_7_10.entity.VanillaEntities.isVanilla(cls)) return null;
+        // the game's classes that are views of a modern entity can be created (MFR's safari nets, spawners); for the others the present entity is made
+        if (cls == null) return null;
+        if (mcc$onlyModern(cls)) {
+            NBTTagCompound tag = new NBTTagCompound();
+            tag.setString("id", mcc$modernId(cls));
+            return mcc$createModern(tag, world);
+        }
         try {
             return (Entity) Declared.publicConstructor(cls, World.class).newInstance(world);
         } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {

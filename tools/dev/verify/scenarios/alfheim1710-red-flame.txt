@@ -1,0 +1,27 @@
+# Fire that the Nether's terrain gets, as a 1.7.10 coremod sees it: Alfheim hooks BlockFire.onBlockAdded (answers true when it put its red flame there instead) and
+# WorldGenFire.generate (five times the chance while that runs). 1.7.10's Nether set its fire with setBlock, so onBlockAdded was asked for every one of them.
+# The mod's chance is 0 by default; it is set to 20 here, which makes 100 for generated fire, before any chunk of the Nether is made. FIRE counts 17x17 new chunks:
+# every fire of the terrain has to be a red flame; one a modern building brings (a bastion's, "built") is set outside WorldGenFire and has the plain 20. LIT is the same for a fire set in play, with the chance at 100.
+# Run: SEARCH_EXTRA=<folder of these jars> VERIFY_EXTRA="-PshotSeed=7075129770057340151" tools/dev/verify-client.sh alfheim1710-red-flame
+mods: 1.7.10 Baubles-1.7.10
+mods: 1.7.10 gtnhlib-
+mods: 1.7.10 Botania-1.13.7-GTNH
+mods: 1.7.10 Thaumcraft-1.7.10-4.2.3.5
+mods: 1.7.10 1.7.10-ASJCore
+mods: 1.7.10 Alfheim-67
+world: minecraft:flat
+cmd /gamemode spectator
+cmd /gamerule doMobSpawning false
+cmd /gamerule doFireTick false
+cmd /gamerule randomTickSpeed 0
+js CFG=Java.type('alfheim.common.core.handler.AlfheimConfigHandler').INSTANCE; NE=function(){return server.getLevel(Java.type('net.minecraft.world.level.Level').NETHER);}; 'ready'
+expect ^NEW 0 chance 20$ :: (function(){var r='failed';server.executeBlocking(function(){try{var n=0,S=NE().getChunkSource();for(var x=-8;x<=8;x++)for(var z=-8;z<=8;z++)if(S.getChunkNow(x,z)!=null)n++;CFG.setReplaceHellFireChance(20);r='NEW '+n+' chance '+CFG.getReplaceHellFireChance();}catch(x){r='failed '+x;}});log.info(r);return r;})()
+js server.execute(function(){var cp=new (Java.type('net.minecraft.world.level.ChunkPos'))(0,0);NE().getChunkSource().addRegionTicket(Java.type('net.minecraft.server.level.TicketType').FORCED,cp,10,cp);}); 'asked'
+expect within 900 ^LOADED 289$ :: (function(){var r='LOADED';server.executeBlocking(function(){try{var n=0,S=NE().getChunkSource();for(var x=-8;x<=8;x++)for(var z=-8;z<=8;z++)if(S.getChunkNow(x,z)!=null)n++;r+=' '+n;}catch(x){r+=' failed '+x;}});return r;})()
+js FL=null; 'ready'
+expect ^FIRE red [1-9]\d* plain 0  :: (function(){var r='FIRE';server.executeBlocking(function(){try{var R=Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK,F=Java.type('net.minecraft.world.level.block.Blocks').FIRE,L=NE(),red=0,plain=0,built=0,kinds={},where=[];function id(s){return ''+R.getKey(s.getBlock());}function is(s){return s.is(F)||/^alfheim:.*(flame|fire)/i.test(id(s));}for(var cx=-8;cx<=8;cx++)for(var cz=-8;cz<=8;cz++){var C=L.getChunkSource().getChunkNow(cx,cz),S=C.getSections();for(var i=0;i<S.length;i++){if(S[i].hasOnlyAir()||!S[i].maybeHas(function(s){return is(s);}))continue;var y0=C.getSectionYFromSectionIndex(i)*16;for(var y=0;y<16;y++)for(var x=0;x<16;x++)for(var z=0;z<16;z++){var s=S[i].getBlockState(x,y,z);if(!is(s))continue;var k=id(s),m=!s.is(F);kinds[k]=(kinds[k]||0)+1;if(m)red++;else{var q=new (Java.type('net.minecraft.core.BlockPos'))(cx*16+x,y0+y,cz*16+z);if(L.structureManager().getAllStructuresAt(q).isEmpty())plain++;else built++;if(where.length<12)where.push(q.toShortString()+' on '+id(L.getBlockState(q.below())));}if(FL==null||m&&!FL.m)FL={x:cx*16+x,y:y0+y,z:cz*16+z,m:m};}}}r+=' red '+red+' plain '+plain+' built '+built+' '+JSON.stringify(kinds)+(where.length?' not red at '+where.join('; '):'');}catch(x){r+=' failed '+x;}});log.info(r);return r;})()
+js server.execute(function(){server.getPlayerList().getPlayers().get(0).teleportTo(NE(),FL.x-3.5,FL.y+1.5,FL.z-3.5,-45.0,20.0);}); 'to '+FL.x+' '+FL.y+' '+FL.z
+wait 200
+shot alfheim1710-red-flame
+expect ^LIT alfheim: :: (function(){var r='LIT';server.executeBlocking(function(){try{CFG.setReplaceHellFireChance(100);var B=Java.type('net.minecraft.world.level.block.Blocks'),p=new (Java.type('net.minecraft.core.BlockPos'))(8,100,8),L=NE();L.setBlockAndUpdate(p.below(),B.NETHERRACK.defaultBlockState());L.setBlockAndUpdate(p,B.AIR.defaultBlockState());L.setBlockAndUpdate(p,B.FIRE.defaultBlockState());r+=' '+Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK.getKey(L.getBlockState(p).getBlock());}catch(x){r+=' failed '+x;}});log.info(r);return r;})()
+logabsent (NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError|AbstractMethodError|IllegalAccessError|Reported exception thrown)

@@ -131,6 +131,10 @@ public final class BlockAccessView implements IBlockAccess {
 
     static {
         org.kylebeep.legacyconnector.core.WorldStateReset.onWorldLeft(DETACHED::clear);
+        // and a change of dimension, which is no logout: the tile entities hold the client world they were made in
+        org.kylebeep.legacyconnector.core.LevelReleases.onLevelUnload(level -> {
+            if (level.isClientSide()) DETACHED.clear();
+        });
     }
 
     /**
@@ -143,7 +147,9 @@ public final class BlockAccessView implements IBlockAccess {
         var state = getter.getBlockState(pos);
         if (!(state.getBlock() instanceof org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyEntityHost host) || !state.hasBlockEntity()) return null;
         BlockPos key = pos.immutable();
-        var world = ClientAccess.level() instanceof net.minecraft.world.level.LevelAccessor level ? World.mcc$wrap(level) : null;
+        LevelAccessor level = org.kylebeep.legacyconnector.core.LightViews.ownLevel(getter);
+        if (level == null && ClientAccess.level() instanceof LevelAccessor client) level = client;
+        var world = level == null ? null : World.mcc$wrap(level);
         var known = DETACHED.get(key);
         if (known != null && known.getKey() == state && known.getValue().worldObj == world) return known.getValue();
         TileEntity te = detached(host, key, state, world);
@@ -192,6 +198,28 @@ public final class BlockAccessView implements IBlockAccess {
     }
 
     /**
+     * Whether {@code light} is no more than the world gives at that place: its sky and block light, or what the block there gives off itself. A
+     * block that answers a brighter one, or a coremod hook that raised it, glows.
+     */
+    public static boolean mcc$isLightOf(legacyconnector.v1_7_10.net.minecraft.world.IBlockAccess world, int x, int y, int z, int light) {
+        Block there = world.getBlock(x, y, z);
+        int own = there.getLightValue(world, x, y, z), packed;
+        if (world instanceof BlockAccessView view && view.getter instanceof net.minecraft.world.level.BlockAndTintGetter lit) {
+            BlockPos p = view.at(x, y, z);
+            try {
+                packed = lit.getBrightness(net.minecraft.world.level.LightLayer.SKY, p) << 20 | Math.max(own, lit.getBrightness(net.minecraft.world.level.LightLayer.BLOCK, p)) << 4;
+            } catch (RuntimeException e) {
+                return true; // no light to be had there: getLightBrightnessForSkyBlocks made one up
+            }
+        } else {
+            packed = world.getLightBrightnessForSkyBlocks(x, y, z, own);
+        }
+        // a slab in the dark has the light of what is below it (Block.getMixedBrightnessForBlock)
+        if (packed == 0 && there instanceof legacyconnector.v1_7_10.net.minecraft.block.BlockSlab) return light == 0 || mcc$isLightOf(world, x, y - 1, z, light);
+        return light == packed;
+    }
+
+    /**
      * Brightness values this thread got from the world's light (not from a block's own emission) since {@link #mcc$clearWorldLights}: a
      * block renderer that passes one of them to {@code Tessellator.setBrightness} lights its faces as the world does, which the modern
      * pipeline does itself (with smooth lighting); only brightness a renderer raised above the world's is a glow to bake into its quads.
@@ -236,7 +264,9 @@ public final class BlockAccessView implements IBlockAccess {
 
     @Override
     public boolean isAirBlock(int x, int y, int z) {
-        return getter.getBlockState(at(x, y, z)).isAir();
+        var state = getter.getBlockState(at(x, y, z));
+        if (!(state.getBlock() instanceof org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyBlockAdapter)) return state.isAir();
+        return getBlock(x, y, z).isAir(this, x, y, z); // a mod's block says itself whether it is air
     }
 
     @Override

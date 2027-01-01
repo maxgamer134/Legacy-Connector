@@ -1,20 +1,27 @@
 package legacyconnector.v1_12_2.net.minecraft.entity.ai;
 
-/** Wanders, staying out of water (the modern water-avoiding stroll goal). */
+import legacyconnector.v1_12_2.net.minecraft.entity.EntityCreature;
+import legacyconnector.v1_12_2.net.minecraft.util.math.Vec3d;
+
+/** Wanders to places on land, seldom to any other. */
 public class EntityAIWanderAvoidWater extends EntityAIWander {
     protected final float probability;
 
-    public EntityAIWanderAvoidWater(legacyconnector.v1_12_2.net.minecraft.entity.EntityCreature creature, double speed) {
+    public EntityAIWanderAvoidWater(EntityCreature creature, double speed) {
         this(creature, speed, 0.001F);
     }
 
-    public EntityAIWanderAvoidWater(legacyconnector.v1_12_2.net.minecraft.entity.EntityCreature creature, double speed, float probability) {
-        this(creature, speed, probability, pathfinder(m -> new net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal(m, speed, probability)));
+    public EntityAIWanderAvoidWater(EntityCreature creature, double speed, float probability) {
+        super(creature, speed);
+        this.probability = probability;
     }
 
-    protected EntityAIWanderAvoidWater(legacyconnector.v1_12_2.net.minecraft.entity.EntityCreature creature, double speed, float probability,
-            java.util.function.Function<net.minecraft.world.entity.Mob, net.minecraft.world.entity.ai.goal.Goal> goal) {
-        super(creature, speed, 120, goal);
-        this.probability = probability;
+    @Override
+    protected Vec3d getPosition() {
+        if (entity.isInWater()) {
+            Vec3d land = RandomPositionGenerator.getLandPos(entity, 15, 7);
+            return land == null ? super.getPosition() : land;
+        }
+        return entity.getRNG().nextFloat() >= probability ? RandomPositionGenerator.getLandPos(entity, 10, 7) : super.getPosition();
     }
 }

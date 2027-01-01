@@ -30,7 +30,7 @@ public abstract class EntityTameable extends EntityAnimal implements IEntityOwna
 
     private byte flags() {
         if (mcc$entity instanceof net.minecraft.world.entity.TamableAnimal t && !mcc$hosted()) {
-            return (byte) ((t.isTame() ? 4 : 0) | (t.isOrderedToSit() ? 1 : 0));
+            return (byte) ((t.isTame() ? 4 : 0) | (org.kylebeep.legacyconnector.v1_7_10.entity.GameSlots1710.sits(t) ? 1 : 0));
         }
         return dataWatcher.getWatchableObjectByte(16);
     }

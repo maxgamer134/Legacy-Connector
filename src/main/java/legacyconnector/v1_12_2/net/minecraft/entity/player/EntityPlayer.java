@@ -17,6 +17,23 @@ import org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122;
 
 /** 1.12.2 player: a view over a modern player (inventory, abilities, food, experience, cooldowns). */
 public abstract class EntityPlayer extends EntityLivingBase {
+    private static final legacyconnector.v1_12_2.net.minecraft.network.datasync.DataParameter<Integer> PLAYER_SCORE = org.kylebeep.legacyconnector.v1_12_2.entity.VanillaDataKey1122.of(12,
+            legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.VARINT, EntityPlayer.class, 0,
+            e -> e.getScore(),
+            (e, score) -> e.setScore(score));
+    protected static final legacyconnector.v1_12_2.net.minecraft.network.datasync.DataParameter<Byte> MAIN_HAND = org.kylebeep.legacyconnector.v1_12_2.entity.VanillaDataKey1122.of(14,
+            legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.BYTE, EntityPlayer.class, (byte) 1,
+            e -> (byte) e.getPrimaryHand().ordinal(),
+            (e, side) -> e.setPrimaryHand(side == 0 ? legacyconnector.v1_12_2.net.minecraft.util.EnumHandSide.LEFT : legacyconnector.v1_12_2.net.minecraft.util.EnumHandSide.RIGHT));
+    protected static final legacyconnector.v1_12_2.net.minecraft.network.datasync.DataParameter<legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound> LEFT_SHOULDER_ENTITY = org.kylebeep.legacyconnector.v1_12_2.entity.VanillaDataKey1122.of(15,
+            legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.COMPOUND_TAG, EntityPlayer.class, null,
+            e -> e.getLeftShoulderEntity(),
+            (e, tag) -> e.setLeftShoulderEntity(tag));
+    protected static final legacyconnector.v1_12_2.net.minecraft.network.datasync.DataParameter<legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound> RIGHT_SHOULDER_ENTITY = org.kylebeep.legacyconnector.v1_12_2.entity.VanillaDataKey1122.of(16,
+            legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.COMPOUND_TAG, EntityPlayer.class, null,
+            e -> e.getRightShoulderEntity(),
+            (e, tag) -> e.setRightShoulderEntity(tag));
+
     /** Vanilla's absorption key: the modern player's absorption amount. */
     public static final legacyconnector.v1_12_2.net.minecraft.network.datasync.DataParameter<Float> ABSORPTION = org.kylebeep.legacyconnector.v1_12_2.entity.VanillaDataKey1122.of(11, legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.FLOAT, EntityPlayer.class, 0.0F, e -> e.mcc$living().getAbsorptionAmount(),
             (e, v) -> e.mcc$living().setAbsorptionAmount(v));
@@ -103,7 +120,12 @@ public abstract class EntityPlayer extends EntityLivingBase {
         mcc$profile = profile;
         if (mcc$entity instanceof Player) return;
         var level = world == null ? null : world.mcc$level();
-        if (level == null) return;
+        if (level == null) { // a world of a mod's own: the player lives in the old fields alone, where 1.12.2 put it
+            if (world == null) return;
+            var spawn = world.getSpawnPoint();
+            setLocationAndAngles(spawn.getX() + 0.5D, spawn.getY() + 1, spawn.getZ() + 0.5D, 0.0F, 0.0F);
+            return;
+        }
         GameProfile who = profile != null ? profile : new GameProfile(java.util.UUID.randomUUID(), "[Legacy]");
         try {
             Player stand = null;
@@ -121,6 +143,16 @@ public abstract class EntityPlayer extends EntityLivingBase {
 
     public Player mcc$player() {
         return (Player) mcc$entity;
+    }
+
+    @Override
+    public void mcc$left() {
+        mcc$get$inventory(this).mcc$left();
+        mcc$get$capabilities(this).mcc$left();
+        getFoodStats().mcc$left();
+        if (mcc$cooldowns != null) mcc$cooldowns.mcc$left();
+        mcc$baubleSlots = null; // the handler stands on the player who left
+        super.mcc$left();
     }
 
     // ------------------------------------------------------------------ phantom fields
@@ -382,12 +414,14 @@ public abstract class EntityPlayer extends EntityLivingBase {
     }
 
     public boolean isSpectator() {
+        if (mcc$entity == null) return false;
         try (var scope = org.kylebeep.legacyconnector.core.swap.SwapGuard.forward(mcc$player(), org.kylebeep.legacyconnector.core.swap.SwapSlot.SPECTATOR)) {
             return mcc$player().isSpectator();
         }
     }
 
     public boolean isCreative() {
+        if (mcc$entity == null) return false;
         return mcc$player().isCreative();
     }
 
@@ -472,6 +506,7 @@ public abstract class EntityPlayer extends EntityLivingBase {
 
     @Override
     public float getEyeHeight() {
+        if (mcc$entity == null) return getDefaultEyeHeight();
         try (var scope = org.kylebeep.legacyconnector.core.swap.SwapGuard.forward(mcc$player(), org.kylebeep.legacyconnector.core.swap.SwapSlot.EYE_HEIGHT)) {
             return mcc$player().getEyeHeight();
         }
@@ -671,13 +706,15 @@ public abstract class EntityPlayer extends EntityLivingBase {
     }
 
     public float getDigSpeed(legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState state) {
-        return mcc$player().getDestroySpeed(org.kylebeep.legacyconnector.v1_12_2.bridge.StatesBridge1122.toModern(state));
+        return getDigSpeed(state, null);
     }
 
     public float getDigSpeed(legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState state, BlockPos pos) {
-        return mcc$player().getDigSpeed(org.kylebeep.legacyconnector.v1_12_2.bridge.StatesBridge1122.toModern(state), pos == null ? null : pos.mcc$modern());
+        // a refused BreakSpeed event is -1, which the old method answered as 0
+        return Math.max(0.0F, mcc$player().getDigSpeed(org.kylebeep.legacyconnector.v1_12_2.bridge.StatesBridge1122.toModern(state), pos == null ? null : pos.mcc$modern()));
     }
 
+    /** What the held stack says, then the mods' harvest check. */
     public boolean canHarvestBlock(legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState state) {
         return legacyconnector.v1_12_2.net.minecraftforge.event.ForgeEventFactory.doPlayerHarvestCheck(this, state, mcc$get$inventory(this).canHarvestBlock(state));
     }
@@ -1279,20 +1316,19 @@ public abstract class EntityPlayer extends EntityLivingBase {
     public void unlockRecipes(legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation[] ids) {
         if (ids == null || !(mcc$player() instanceof net.minecraft.server.level.ServerPlayer sp)) return;
         java.util.List<net.minecraft.resources.ResourceLocation> list = new java.util.ArrayList<>();
-        for (var id : ids) if (id != null) list.add(id.mcc$modern());
+        for (var id : ids) {
+            if (id == null) continue;
+            var recipe = legacyconnector.v1_12_2.net.minecraft.item.crafting.CraftingManager.getRecipe(id);
+            if (recipe == null) list.add(id.mcc$modern()); // one only the running game has
+            else list.addAll(org.kylebeep.legacyconnector.v1_12_2.bridge.RecipeViews1122.idsOf(recipe));
+        }
         sp.awardRecipesByKey(list);
     }
 
-    /** Takes recipes out of the recipe book again (the modern recipes of the same names). */
+    /** Takes recipes out of the recipe book again (the recipes the running game has for them). */
     public void resetRecipes(java.util.List<legacyconnector.v1_12_2.net.minecraft.item.crafting.IRecipe> recipes) {
         if (recipes == null || !(mcc$player() instanceof net.minecraft.server.level.ServerPlayer sp)) return;
-        var manager = sp.server.getRecipeManager();
-        java.util.List<net.minecraft.world.item.crafting.RecipeHolder<?>> holders = new java.util.ArrayList<>();
-        for (var r : recipes) {
-            if (r == null || r.getRegistryName() == null) continue;
-            manager.byKey(r.getRegistryName().mcc$modern()).ifPresent(holders::add);
-        }
-        sp.resetRecipes(holders);
+        sp.resetRecipes(org.kylebeep.legacyconnector.v1_12_2.bridge.RecipeViews1122.holders(sp.server.getRecipeManager(), recipes));
     }
 
     /** Sends the client the "combat started" message of the death screen's combat log. */
@@ -1330,14 +1366,10 @@ public abstract class EntityPlayer extends EntityLivingBase {
         if (!v && bed != null) p.mcc$bed = BlockPos.mcc$of(bed);
     }
 
-    /** Unlocks recipes in the player's recipe book (the modern recipes of the same names). */
+    /** Unlocks recipes in the player's recipe book (the recipes the running game has for them). */
     public void unlockRecipes(java.util.List<legacyconnector.v1_12_2.net.minecraft.item.crafting.IRecipe> recipes) {
         if (recipes == null || !(mcc$player() instanceof net.minecraft.server.level.ServerPlayer sp)) return;
-        java.util.List<net.minecraft.resources.ResourceLocation> ids = new java.util.ArrayList<>();
-        for (var r : recipes) {
-            if (r != null && r.getRegistryName() != null) ids.add(r.getRegistryName().mcc$modern());
-        }
-        sp.awardRecipesByKey(ids);
+        sp.awardRecipes(org.kylebeep.legacyconnector.v1_12_2.bridge.RecipeViews1122.holders(sp.server.getRecipeManager(), recipes));
     }
 
     @Deprecated
@@ -1448,6 +1480,15 @@ public abstract class EntityPlayer extends EntityLivingBase {
 
     private boolean mcc$nearBed(BlockPos part) {
         return Math.abs(mcc$x() - part.getX()) <= 3.0D && Math.abs(mcc$y() - part.getY()) <= 2.0D && Math.abs(mcc$z() - part.getZ()) <= 3.0D;
+    }
+
+    /** A hit lets down what sits on the shoulders, at once in 1.12.2; the game waits until it has sat there for a second. */
+    @Override
+    public boolean attackEntityFrom(legacyconnector.v1_12_2.net.minecraft.util.DamageSource source, float amount) {
+        boolean hurt = super.attackEntityFrom(source, amount);
+        var p = mcc$player();
+        if (hurt && p != null && !(p.getShoulderEntityLeft().isEmpty() && p.getShoulderEntityRight().isEmpty())) spawnShoulderEntities();
+        return hurt;
     }
 
     /** Lets the entities on both shoulders (parrots) down next to the player; the modern player holds them. */
@@ -1589,5 +1630,35 @@ public abstract class EntityPlayer extends EntityLivingBase {
 
     public static void mcc$set$renderOffsetZ(EntityPlayer e, float v) {
         e.mcc$local_renderOffsetZ = v;
+    }
+
+    private static legacyconnector.v1_12_2.net.minecraft.util.SoundEvent mcc$sound(net.minecraft.sounds.SoundEvent sound) {
+        return org.kylebeep.legacyconnector.v1_12_2.entity.Sounds1122.legacy(sound);
+    }
+
+    @Override
+    protected legacyconnector.v1_12_2.net.minecraft.util.SoundEvent getHurtSound(legacyconnector.v1_12_2.net.minecraft.util.DamageSource source) {
+        return mcc$sound(source == legacyconnector.v1_12_2.net.minecraft.util.DamageSource.ON_FIRE ? net.minecraft.sounds.SoundEvents.PLAYER_HURT_ON_FIRE
+                : source == legacyconnector.v1_12_2.net.minecraft.util.DamageSource.DROWN ? net.minecraft.sounds.SoundEvents.PLAYER_HURT_DROWN : net.minecraft.sounds.SoundEvents.PLAYER_HURT);
+    }
+
+    @Override
+    protected legacyconnector.v1_12_2.net.minecraft.util.SoundEvent getDeathSound() {
+        return mcc$sound(net.minecraft.sounds.SoundEvents.PLAYER_DEATH);
+    }
+
+    @Override
+    protected legacyconnector.v1_12_2.net.minecraft.util.SoundEvent getFallSound(int height) {
+        return mcc$sound(height > 4 ? net.minecraft.sounds.SoundEvents.PLAYER_BIG_FALL : net.minecraft.sounds.SoundEvents.PLAYER_SMALL_FALL);
+    }
+
+    @Override
+    protected legacyconnector.v1_12_2.net.minecraft.util.SoundEvent getSwimSound() {
+        return mcc$sound(net.minecraft.sounds.SoundEvents.PLAYER_SWIM);
+    }
+
+    @Override
+    protected legacyconnector.v1_12_2.net.minecraft.util.SoundEvent getSplashSound() {
+        return mcc$sound(net.minecraft.sounds.SoundEvents.PLAYER_SPLASH);
     }
 }

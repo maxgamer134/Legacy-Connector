@@ -49,6 +49,7 @@ public final class CheckJar {
         if (!low.endsWith(".zip") && !low.endsWith(".jar")) return List.of(archive);
         try {
             List<Path> bundled = org.kylebeep.legacyconnector.loader.LegacyModLocator.bundledMods(archive, dir);
+            if (bundled.isEmpty()) bundled = org.kylebeep.legacyconnector.loader.TwoBuildArchive.split(archive, dir); // as the game does
             if (!bundled.isEmpty()) return bundled;
             java.util.Map<String, List<String>> byRoot = new java.util.LinkedHashMap<>();
             try (java.util.zip.ZipFile zip = new java.util.zip.ZipFile(archive.toFile())) {
@@ -265,9 +266,10 @@ public final class CheckJar {
             System.out.println("cross-version: these count as loaded (family:mod): " + fit.fit());
             fit.notes().forEach(x -> System.out.println("cross-version: " + x));
         }
-        transformer.presentMods(jars.stream().flatMap(j -> j.mods.stream()).map(m -> m.legacyId).toList());
+        transformer.presentMods(jars.stream().flatMap(j -> java.util.stream.Stream.concat(j.mods.stream().map(m -> m.legacyId), j.containerModIds.stream())).toList());
         transformer.installedMods(jars.stream().flatMap(j -> j.mods.stream()).toList());
         transformer.accessTransformers(org.kylebeep.legacyconnector.loader.transform.LegacyAccessTransformers.of(jars));
+        transformer.annotationMixins(jars);
         // -Pcoremods=true: the set's coremod class transformers run over every class of every jar, as in the game (a coremod that adds a field or an interface to
         // another mod's class: the jar that uses the member links only with it)
         String coremodFlag = LoaderFlags.CHECK_COREMODS.get();
@@ -291,6 +293,16 @@ public final class CheckJar {
                     byte[] result = t.apply(name, bytes);
                     if (result != bytes) System.out.println("  coremod patched " + jar.fileName() + ": " + name);
                     return result;
+                }
+            });
+            // and the mods' own code answers which of its mixins it wants, as in the game
+            transformer.mixinDecisions((jar, mods) -> {
+                synchronized (loaded) {
+                    var t = loaded.computeIfAbsent(jar.version, a -> org.kylebeep.legacyconnector.loader.transform.LegacyCoreModTransformers.load(
+                            coremodJars, coremodDir, coremodDir, "CLIENT", null, a));
+                    if (jar.version != LegacyVersion.V1_7_10) return t.mixinQueue() == null ? null : t.mixinQueue().decide(jar.existing(), mods);
+                    return t.lateMixins() == null ? null : t.lateMixins().decide(jar.existing(), jar.coreModClass,
+                            coremodJars.stream().filter(j -> j.version == LegacyVersion.V1_7_10 && j.coreModClass != null).map(j -> j.coreModClass.trim()).toList(), mods, "CLIENT");
                 }
             });
         }
@@ -394,6 +406,7 @@ public final class CheckJar {
                     + result.links.stubbedMembers.size() + " synthesized members");
             if (jar.coreModClass != null) System.out.println("  coremod: " + jar.coreModClass + " (not executed)");
             for (String note : result.notes) System.out.println("  note: " + note);
+            for (String handler : result.mixinsInPlace) System.out.println("  mixin handler: " + handler); // tab-separated: handler, kind, classes, methods, verdict
             for (String w : result.links.missingClassAssign) System.out.println("  warning: " + w);
             if (!result.links.missingClassAssign.isEmpty()) { JsonArray wl = new JsonArray(); result.links.missingClassAssign.forEach(wl::add); rec.add("missingClassAssign", wl); }
             if (!"-q".equals(LoaderFlags.CHECK_QUIET.get(""))) System.out.print(result.links.render());

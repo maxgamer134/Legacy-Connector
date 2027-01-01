@@ -97,16 +97,6 @@ public class Packet15Place extends Packet {
 
     @Override
     public void mcc$sendToServer() {
-        var mc = net.minecraft.client.Minecraft.getInstance();
-        if (mc.player == null || mc.getConnection() == null) return;
-        if (direction == 255 || direction > 5) {
-            mc.getConnection().send(new net.minecraft.network.protocol.game.ServerboundUseItemPacket(net.minecraft.world.InteractionHand.MAIN_HAND, 0,
-                    mc.player.getYRot(), mc.player.getXRot()));
-            return;
-        }
-        var pos = new net.minecraft.core.BlockPos(xPosition, yPosition, zPosition);
-        var hit = new net.minecraft.world.phys.BlockHitResult(new net.minecraft.world.phys.Vec3(pos.getX() + xOffset, pos.getY() + yOffset, pos.getZ() + zOffset),
-                net.minecraft.core.Direction.from3DDataValue(direction), pos, false);
-        mc.getConnection().send(new net.minecraft.network.protocol.game.ServerboundUseItemOnPacket(net.minecraft.world.InteractionHand.MAIN_HAND, hit, 0));
+        org.kylebeep.legacyconnector.v1_7_10.client.ClientNetwork1710.use(xPosition, yPosition, zPosition, direction, xOffset, yOffset, zOffset);
     }
 }

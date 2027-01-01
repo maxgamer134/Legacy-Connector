@@ -69,4 +69,17 @@ public class DefaultResourcePack implements IResourcePack {
     public String getPackName() {
         return "Default";
     }
+
+    /** A file of the downloaded game assets (the window's icons, sounds, languages), or null; today's game has the icons beside its assets folder. */
+    public InputStream getInputStreamAssets(ResourceLocation location) throws FileNotFoundException {
+        try {
+            var file = location.getPath().startsWith("icons/") ? vanilla().getRootResource(location.getPath().split("/"))
+                    : vanilla().getResource(net.minecraft.server.packs.PackType.CLIENT_RESOURCES, modern(location));
+            return file == null ? null : file.get();
+        } catch (FileNotFoundException e) {
+            throw e;
+        } catch (IOException e) {
+            return null;
+        }
+    }
 }

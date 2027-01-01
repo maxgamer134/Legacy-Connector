@@ -33,6 +33,7 @@ public final class ModernScreens1122 {
             if (screen instanceof net.minecraft.client.gui.screens.PauseScreen) return new PauseView(screen);
             if (screen instanceof net.minecraft.client.gui.screens.ShareToLanScreen) return new ShareToLanView(screen);
             if (screen instanceof net.minecraft.client.gui.screens.DisconnectedScreen ds) return new DisconnectedView(ds);
+            if (screen instanceof net.neoforged.neoforge.client.gui.ModListScreen list) return new ModListView(list);
             if (screen instanceof net.minecraft.client.gui.screens.options.controls.ControlsScreen cs) return new ControlsView(cs);
             if (screen instanceof net.minecraft.client.gui.screens.worldselection.SelectWorldScreen ws) return new WorldSelectionView(ws);
             if (screen instanceof net.minecraft.client.gui.screens.worldselection.CreateWorldScreen create) return createWorld(create);
@@ -231,6 +232,27 @@ public final class ModernScreens1122 {
     }
 
     /** The modern "Open to LAN" screen as GuiShareToLan, which mods replace with their own (they take the parent from it). */
+    /** FML's list of mods, which is NeoForge's. */
+    public static final class ModListView extends legacyconnector.v1_12_2.net.minecraftforge.fml.client.GuiModList implements ScreenEvents1122.Modern {
+        private final Screen modern;
+
+        ModListView(net.neoforged.neoforge.client.gui.ModListScreen modern) {
+            super(Fields1122.get(net.neoforged.neoforge.client.gui.ModListScreen.class, modern, "parentScreen") instanceof Screen last ? ScreenEvents1122.legacyOf(last) : null);
+            this.modern = modern;
+            init(this, modern);
+        }
+
+        @Override
+        public Screen mcc$modern() {
+            return modern;
+        }
+
+        @Override
+        public void mcc$sync() {
+            setGuiSize(modern.width, modern.height);
+        }
+    }
+
     public static final class ShareToLanView extends legacyconnector.v1_12_2.net.minecraft.client.gui.GuiShareToLan implements ScreenEvents1122.Modern {
         private final Screen modern;
 
@@ -612,8 +634,8 @@ public final class ModernScreens1122 {
         /** The legacy index of the selected tab, or a distinct stand-in for a modern-only tab. */
         @Override
         public int getSelectedTabIndex() {
-            int index = legacyIndex(selectedTab());
-            return index >= 0 ? index : UnknownCreativeTab.INSTANCE.getTabIndex();
+            int chosen = mcc$chosen();
+            return chosen >= 0 ? chosen : shownIndex(selectedTab());
         }
 
         @Override
@@ -631,6 +653,12 @@ public final class ModernScreens1122 {
         public boolean doesGuiPauseGame() {
             return false;
         }
+    }
+
+    /** {@link #legacyIndex}, or the index of the stand-in for a tab 1.12.2 has none for. */
+    static int shownIndex(net.minecraft.world.item.CreativeModeTab tab) {
+        int index = legacyIndex(tab);
+        return index >= 0 ? index : UnknownCreativeTab.INSTANCE.getTabIndex();
     }
 
     /** A modern-only creative tab is distinct from every actual 1.12 tab. */
@@ -1070,6 +1098,8 @@ public final class ModernScreens1122 {
             case "minecraft:combat" -> "combat";
             case "minecraft:ingredients", "minecraft:spawn_eggs" -> "misc";
             case "minecraft:search" -> "search";
+            case "minecraft:inventory" -> "inventory";
+            case "minecraft:hotbar" -> "hotbar";
             default -> null;
         };
         java.util.List<CreativeTabs> tabs;

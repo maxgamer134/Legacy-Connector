@@ -31,8 +31,16 @@ public class WorldGenMinable extends WorldGenerator {
         return predicate == null && oreBlock != null ? org.kylebeep.legacyconnector.v1_12_2.bridge.StatesBridge1122.toModern(oreBlock).getBlock() : null;
     }
 
+    /** What a vein without a predicate looks for. */
+    private static final Predicate<IBlockState> STONE = state -> state != null && isStone(org.kylebeep.legacyconnector.v1_12_2.bridge.StatesBridge1122.toModern(state));
+
     private boolean replaceable(World world, BlockPos pos) {
         var modern = mcc$modernAt(world, pos);
+        if (modern.getBlock() instanceof org.kylebeep.legacyconnector.v1_12_2.adapter.Legacy1122Block) { // a mod's block says itself what may replace it
+            BlockPos at = pos.toImmutable();
+            IBlockState there = world.getBlockState(at);
+            return there != null && there.getBlock().isReplaceableOreGen(there, world, at, predicate == null ? STONE : predicate);
+        }
         if (predicate == null) return isStone(modern);
         IBlockState state = org.kylebeep.legacyconnector.v1_12_2.bridge.StatesBridge1122.toLegacy(modern);
         if (state != null && predicate.apply(state)) return true;
@@ -52,7 +60,96 @@ public class WorldGenMinable extends WorldGenerator {
 
     @Override
     public boolean generate(World worldIn, Random rand, BlockPos position) {
+        Boolean answered = org.kylebeep.legacyconnector.api.internal.GeneratorAnswers.ask1122(org.kylebeep.legacyconnector.api.LegacyGenerators.Kind.ORE, this, worldIn, rand, position, oreBlock, null, numberOfBlocks,
+                pos -> replaceable(worldIn, pos));
+        if (answered != null) return answered;
         return org.kylebeep.legacyconnector.core.worldgen.OreSpread.vein(position.getX(), position.getY(), position.getZ(), () -> mcc$vein(worldIn, rand, position));
+    }
+
+    /** This generator's ore for the part of a vein whose chunk is not read yet. */
+    private record Late(WorldGenMinable by, net.minecraft.nbt.CompoundTag[] written) implements org.kylebeep.legacyconnector.core.worldgen.LateVeins.Ore {
+        Late(WorldGenMinable by) {
+            this(by, new net.minecraft.nbt.CompoundTag[1]);
+        }
+
+        @Override
+        public void place(net.minecraft.server.level.ServerLevel level, net.minecraft.core.BlockPos pos) {
+            World world = org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122.wrap((net.minecraft.world.level.Level) level);
+            BlockPos at = new BlockPos(pos.getX(), pos.getY(), pos.getZ());
+            if (by.replaceable(world, at)) world.setBlockState(at, by.oreBlock, 2);
+        }
+
+        @Override
+        public net.minecraft.nbt.CompoundTag save() {
+            if (written[0] == null) written[0] = by.mcc$written();
+            return written[0];
+        }
+    }
+
+    private static net.minecraft.nbt.CompoundTag mcc$written(IBlockState state) {
+        var tag = new net.minecraft.nbt.CompoundTag();
+        tag.putString("block", String.valueOf(state.getBlock().getRegistryName()));
+        tag.putInt("meta", state.getBlock().getMetaFromState(state));
+        return tag;
+    }
+
+    /** The ore, and the states it may replace: nothing for plain stone, else those the mod's own condition takes. */
+    private net.minecraft.nbt.CompoundTag mcc$written() {
+        var tag = mcc$written(oreBlock);
+        tag.putString("game", "1.12.2");
+        if (predicate == null) return tag;
+        if (predicate instanceof legacyconnector.v1_12_2.net.minecraft.block.state.pattern.BlockMatcher one) {
+            tag.putString("intoBlock", String.valueOf(one.mcc$block().getRegistryName()));
+            return tag;
+        }
+        tag.put("into", INTO.computeIfAbsent(predicate, WorldGenMinable::mcc$accepted));
+        return tag;
+    }
+
+    /** By condition, as a mod may make a generator for every vein. Only the server thread writes worlds. */
+    private static final java.util.Map<Predicate<IBlockState>, net.minecraft.nbt.ListTag> INTO = java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
+
+    private static net.minecraft.nbt.ListTag mcc$accepted(Predicate<IBlockState> predicate) {
+        var into = new net.minecraft.nbt.ListTag();
+        for (var block : legacyconnector.v1_12_2.net.minecraft.block.Block.REGISTRY) {
+            var seen = new java.util.HashSet<IBlockState>();
+            for (int meta = 0; meta < 16; meta++) {
+                try {
+                    IBlockState state = block.getStateFromMeta(meta);
+                    if (state != null && seen.add(state) && predicate.apply(state)) into.add(mcc$written(state));
+                } catch (RuntimeException e) {
+                    break; // a block without this metadata
+                }
+            }
+        }
+        return into;
+    }
+
+    /** What {@link #mcc$written} wrote, or null when the ore's mod is gone. */
+    public static org.kylebeep.legacyconnector.core.worldgen.LateVeins.Ore mcc$late(net.minecraft.nbt.CompoundTag tag) {
+        IBlockState ore = mcc$read(tag);
+        if (ore == null) return null;
+        if (tag.contains("intoBlock")) {
+            var block = mcc$block(tag.getString("intoBlock"));
+            return block == null ? null : new Late(new WorldGenMinable(ore, 0, legacyconnector.v1_12_2.net.minecraft.block.state.pattern.BlockMatcher.forBlock(block)));
+        }
+        if (!tag.contains("into")) return new Late(new WorldGenMinable(ore, 0));
+        var into = new java.util.HashSet<IBlockState>();
+        for (var t : tag.getList("into", net.minecraft.nbt.Tag.TAG_COMPOUND)) into.add(mcc$read((net.minecraft.nbt.CompoundTag) t));
+        into.remove(null);
+        return new Late(new WorldGenMinable(ore, 0, state -> state != null && (into.contains(state)
+                || into.contains(state.getBlock().getStateFromMeta(state.getBlock().getMetaFromState(state))))));
+    }
+
+    private static IBlockState mcc$read(net.minecraft.nbt.CompoundTag tag) {
+        var block = mcc$block(tag.getString("block"));
+        return block == null ? null : block.getStateFromMeta(tag.getInt("meta"));
+    }
+
+    private static legacyconnector.v1_12_2.net.minecraft.block.Block mcc$block(String id) {
+        var name = new legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation(id);
+        var block = legacyconnector.v1_12_2.net.minecraft.block.Block.REGISTRY.getObject(name); // air for a name nothing has
+        return block == null || !name.equals(block.getRegistryName()) ? null : block;
     }
 
     private boolean mcc$vein(World worldIn, Random rand, BlockPos position) {
@@ -64,6 +161,8 @@ public class WorldGenMinable extends WorldGenerator {
         double d4 = position.getY() + rand.nextInt(3) - 2;
         double d5 = position.getY() + rand.nextInt(3) - 2;
         BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+        var late = org.kylebeep.legacyconnector.core.LegacyTickTurns.running() && worldIn.mcc$level() instanceof net.minecraft.server.level.ServerLevel live ? live : null;
+        Late ore = late == null ? null : new Late(this);
         for (int i = 0; i < numberOfBlocks; ++i) {
             float f1 = (float) i / (float) numberOfBlocks;
             double d6 = d0 + (d1 - d0) * f1;
@@ -88,7 +187,8 @@ public class WorldGenMinable extends WorldGenerator {
                         double d14 = (j2 + 0.5D - d8) / (d10 / 2.0D);
                         if (d12 * d12 + d13 * d13 + d14 * d14 < 1.0D) {
                             p.setPos(l1, i2, j2);
-                            if (replaceable(worldIn, p)) worldIn.setBlockState(p.toImmutable(), oreBlock, 2);
+                            if (late != null && org.kylebeep.legacyconnector.core.worldgen.LateVeins.waits(late, l1 >> 4, j2 >> 4)) org.kylebeep.legacyconnector.core.worldgen.LateVeins.add(late, new net.minecraft.core.BlockPos(l1, i2, j2), ore);
+                            else if (replaceable(worldIn, p)) worldIn.setBlockState(p.toImmutable(), oreBlock, 2);
                         }
                     }
                 }

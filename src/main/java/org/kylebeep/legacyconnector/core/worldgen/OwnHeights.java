@@ -133,6 +133,12 @@ public final class OwnHeights {
         return 0;
     }
 
+    /** Whether the section holds, or held, a block. */
+    public boolean hasBlocks(int section) {
+        settle();
+        return hasSection(section);
+    }
+
     private boolean hasSection(int section) {
         long bit = 1L << section;
         if ((there & bit) != 0) return true;

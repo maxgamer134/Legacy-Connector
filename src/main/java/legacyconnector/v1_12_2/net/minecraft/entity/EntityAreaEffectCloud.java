@@ -11,12 +11,26 @@ import legacyconnector.v1_12_2.net.minecraft.world.World;
  * everything itself and does what EntityAreaEffectCloud did.
  */
 public class EntityAreaEffectCloud extends Entity {
-    private static final legacyconnector.v1_12_2.net.minecraft.network.datasync.DataParameter<Float> RADIUS = legacyconnector.v1_12_2.net.minecraft.network.datasync.EntityDataManager.createKey(EntityAreaEffectCloud.class, legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.FLOAT);
-    private static final legacyconnector.v1_12_2.net.minecraft.network.datasync.DataParameter<Integer> COLOR = legacyconnector.v1_12_2.net.minecraft.network.datasync.EntityDataManager.createKey(EntityAreaEffectCloud.class, legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.VARINT);
-    private static final legacyconnector.v1_12_2.net.minecraft.network.datasync.DataParameter<Boolean> IGNORE_RADIUS = legacyconnector.v1_12_2.net.minecraft.network.datasync.EntityDataManager.createKey(EntityAreaEffectCloud.class, legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.BOOLEAN);
-    private static final legacyconnector.v1_12_2.net.minecraft.network.datasync.DataParameter<Integer> PARTICLE = legacyconnector.v1_12_2.net.minecraft.network.datasync.EntityDataManager.createKey(EntityAreaEffectCloud.class, legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.VARINT);
-    private static final legacyconnector.v1_12_2.net.minecraft.network.datasync.DataParameter<Integer> PARTICLE_PARAM_1 = legacyconnector.v1_12_2.net.minecraft.network.datasync.EntityDataManager.createKey(EntityAreaEffectCloud.class, legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.VARINT);
-    private static final legacyconnector.v1_12_2.net.minecraft.network.datasync.DataParameter<Integer> PARTICLE_PARAM_2 = legacyconnector.v1_12_2.net.minecraft.network.datasync.EntityDataManager.createKey(EntityAreaEffectCloud.class, legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.VARINT);
+    private static final legacyconnector.v1_12_2.net.minecraft.network.datasync.DataParameter<Float> RADIUS =
+            org.kylebeep.legacyconnector.v1_12_2.entity.VanillaDataKey1122.same(EntityAreaEffectCloud.class, legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.FLOAT, net.minecraft.world.entity.AreaEffectCloud.class, "DATA_RADIUS");
+    private static final legacyconnector.v1_12_2.net.minecraft.network.datasync.DataParameter<Integer> COLOR =
+            org.kylebeep.legacyconnector.v1_12_2.entity.VanillaDataKey1122.game(EntityAreaEffectCloud.class, legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.VARINT, net.minecraft.world.entity.AreaEffectCloud.class,
+                    (v, m) -> v.getColor(),
+                    (v, m, value) -> v.setColor(value));
+    private static final legacyconnector.v1_12_2.net.minecraft.network.datasync.DataParameter<Boolean> IGNORE_RADIUS =
+            org.kylebeep.legacyconnector.v1_12_2.entity.VanillaDataKey1122.same(EntityAreaEffectCloud.class, legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.BOOLEAN, net.minecraft.world.entity.AreaEffectCloud.class, "DATA_WAITING");
+    private static final legacyconnector.v1_12_2.net.minecraft.network.datasync.DataParameter<Integer> PARTICLE =
+            org.kylebeep.legacyconnector.v1_12_2.entity.VanillaDataKey1122.game(EntityAreaEffectCloud.class, legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.VARINT, net.minecraft.world.entity.AreaEffectCloud.class,
+                    (v, m) -> v.getParticle().getParticleID(),
+                    (v, m, value) -> v.setParticle(EnumParticleTypes.getParticleFromId(value)));
+    private static final legacyconnector.v1_12_2.net.minecraft.network.datasync.DataParameter<Integer> PARTICLE_PARAM_1 =
+            org.kylebeep.legacyconnector.v1_12_2.entity.VanillaDataKey1122.game(EntityAreaEffectCloud.class, legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.VARINT, net.minecraft.world.entity.AreaEffectCloud.class,
+                    (v, m) -> v.mcc$param1,
+                    (v, m, value) -> v.mcc$param1 = value);
+    private static final legacyconnector.v1_12_2.net.minecraft.network.datasync.DataParameter<Integer> PARTICLE_PARAM_2 =
+            org.kylebeep.legacyconnector.v1_12_2.entity.VanillaDataKey1122.game(EntityAreaEffectCloud.class, legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.VARINT, net.minecraft.world.entity.AreaEffectCloud.class,
+                    (v, m) -> v.mcc$param2,
+                    (v, m, value) -> v.mcc$param2 = value);
 
     private int mcc$duration = 600;
     private int mcc$color;

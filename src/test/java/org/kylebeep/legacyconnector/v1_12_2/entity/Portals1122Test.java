@@ -2,7 +2,6 @@ package org.kylebeep.legacyconnector.v1_12_2.entity;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import legacyconnector.v1_12_2.net.minecraft.block.BlockPortal;
 import legacyconnector.v1_12_2.net.minecraft.entity.Entity;
 import legacyconnector.v1_12_2.net.minecraft.util.EnumFacing;
 import legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos;
@@ -54,16 +53,16 @@ class Portals1122Test {
     @Test
     void aPortalAsAPattern() throws ReflectiveOperationException {
         var level = withPortal();
-        var pattern = BlockPortal.createPatternHelper(world(level), new BlockPos(10, 65, 5));
+        var pattern = legacyconnector.v1_12_2.net.minecraft.init.Blocks.PORTAL.createPatternHelper(world(level), new BlockPos(10, 65, 5));
         assertEquals(new BlockPos(11, 66, 5), pattern.getFrontTopLeft());
         assertEquals(EnumFacing.SOUTH, pattern.getForwards());
         assertEquals(2, pattern.getWidth());
         assertEquals(3, pattern.getHeight());
         level.put(new net.minecraft.core.BlockPos(10, 64, 6), Blocks.STONE.defaultBlockState());
-        pattern = BlockPortal.createPatternHelper(world(level), new BlockPos(10, 65, 5));
+        pattern = legacyconnector.v1_12_2.net.minecraft.init.Blocks.PORTAL.createPatternHelper(world(level), new BlockPos(10, 65, 5));
         assertEquals(EnumFacing.NORTH, pattern.getForwards(), "the side with more air");
         assertEquals(new BlockPos(10, 66, 5), pattern.getFrontTopLeft());
-        pattern = BlockPortal.createPatternHelper(world(level), new BlockPos(0, 65, 0));
+        pattern = legacyconnector.v1_12_2.net.minecraft.init.Blocks.PORTAL.createPatternHelper(world(level), new BlockPos(0, 65, 0));
         assertEquals(EnumFacing.NORTH, pattern.getForwards());
         assertEquals(1, pattern.getWidth());
     }

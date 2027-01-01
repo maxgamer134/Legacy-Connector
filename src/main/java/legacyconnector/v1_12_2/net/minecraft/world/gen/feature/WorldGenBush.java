@@ -16,17 +16,21 @@ public class WorldGenBush extends WorldGenerator {
 
     @Override
     public boolean generate(World worldIn, Random rand, BlockPos position) {
+        Boolean answered = org.kylebeep.legacyconnector.api.internal.GeneratorAnswers.ask1122(org.kylebeep.legacyconnector.api.LegacyGenerators.Kind.FLOWERS, this, worldIn, rand, position, block == null ? null : block.getDefaultState(), null, 0,
+                pos -> mcc$takes(worldIn, pos));
+        if (answered != null) return answered;
         if (block == null) return false;
         for (int i = 0; i < 64; ++i) {
             BlockPos p = position.add(rand.nextInt(8) - rand.nextInt(8), rand.nextInt(4) - rand.nextInt(4), rand.nextInt(8) - rand.nextInt(8));
-            if (worldInAir(worldIn, p) && p.getY() < 255 && block.canBlockStay(worldIn, p, block.getDefaultState())) {
+            if (mcc$takes(worldIn, p)) {
                 worldIn.setBlockState(p, block.getDefaultState(), 2);
             }
         }
         return true;
     }
 
-    private static boolean worldInAir(World world, BlockPos p) {
-        return world.isAirBlock(p);
+    /** Air where the plant can stay; the top of the world counts in the Nether alone. */
+    private boolean mcc$takes(World world, BlockPos p) {
+        return world.isAirBlock(p) && (p.getY() < world.getHeight() || !World.mcc$get$provider(world).isNether()) && block.canBlockStay(world, p, block.getDefaultState());
     }
 }

@@ -32,6 +32,8 @@ public class Item extends IForgeRegistryEntry.Impl<Item> {
     public Object mcc$modern;
     /** The modern vanilla item this one stands for, when it is a vanilla item. */
     public net.minecraft.world.item.Item mcc$vanillaModern;
+    /** Stands for an item 1.12.2 never had: its stacks have the components in their tag, always, also once the item has a number. */
+    public boolean mcc$later;
     /** What a stand-in shows of another item's data as its own damage and tag keys, or null (nearly always). */
     public org.kylebeep.legacyconnector.v1_12_2.bridge.StackView1122 mcc$stackView;
     /**
@@ -527,9 +529,9 @@ public class Item extends IForgeRegistryEntry.Impl<Item> {
     public EnumRarity getRarity(ItemStack stack) {
         if (mcc$vanilla != null) {
             var v = mcc$vanilla.constant(stack == null ? 0 : stack.mcc$rawDamage(), "rarity", EnumRarity.class);
-            if (v != null) return v;
+            if (v != null && v != EnumRarity.COMMON) return v;
         }
-        return EnumRarity.COMMON;
+        return stack != null && stack.isItemEnchanted() ? EnumRarity.RARE : EnumRarity.COMMON;
     }
 
     public int getItemEnchantability() {

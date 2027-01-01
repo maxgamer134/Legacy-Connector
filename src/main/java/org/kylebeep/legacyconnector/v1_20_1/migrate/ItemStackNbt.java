@@ -431,13 +431,14 @@ public final class ItemStackNbt {
         } else {
             // a tag that held another stack: its components would be read before all else
             out.remove("components");
-            out.remove(WRITTEN);
+            // a plain stack is marked too: the mark alone says that "Count" is the old count, whatever kind of number a mod puts there
+            out.put(WRITTEN, new CompoundTag());
         }
         return out;
     }
 
-    /** Beside {@code components}: per key of the written {@code tag} its {@link #fingerprint}. */
-    static final String WRITTEN = "legacyconnector:written";
+    /** In every entry {@link #save} writes; where {@code components} stand beside it: per key of the written {@code tag} its {@link #fingerprint}. */
+    public static final String WRITTEN = "legacyconnector:written";
 
     /** A value's hash that depends on which key holds what ({@code CompoundTag.hashCode} adds key^value, so two values swapped can give the same). */
     private static long fingerprint(Tag value) {

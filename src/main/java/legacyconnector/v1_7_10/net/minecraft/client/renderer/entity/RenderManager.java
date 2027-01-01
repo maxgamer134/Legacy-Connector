@@ -375,6 +375,7 @@ public class RenderManager {
         // unregistered one) draws with its vanilla superclass's 1.7.10 renderer, as 1.7.10's class walk found it; views of modern
         // entities keep their modern renderer
         if (r == RenderModernEntity.INSTANCE && entity.mcc$entity instanceof org.kylebeep.legacyconnector.v1_7_10.entity.LegacyHost) {
+            if (mcc$spawnedAsItself(entity.getClass())) return mcc$box();
             Render projectile = mcc$projectileRenderer(entity.getClass());
             if (projectile != null) return projectile;
             // a class the mod never registered was not sent to clients at all in 1.7.10: nothing of it is drawn, only its particles
@@ -401,6 +402,19 @@ public class RenderManager {
             mcc$box.setRenderManager(this);
         }
         return mcc$box;
+    }
+
+    /**
+     * Whether a class is a mod's fireball directly on {@code EntityFireball} that came to clients as itself: one of {@code registerModEntity}, whose spawn
+     * FML sent. With no renderer 1.7.10 reached {@code Entity}'s, the white box, as for a throwable. Any other (one known to {@code EntityList} only, or one
+     * that asked for the game's own spawn packets) came as spawn object 63, the large fireball, and looks like that.
+     */
+    private static boolean mcc$spawnedAsItself(Class<?> cls) {
+        Class<?> c = cls;
+        while (c != null && !c.getName().startsWith("legacyconnector.")) c = c.getSuperclass();
+        if (c != legacyconnector.v1_7_10.net.minecraft.entity.projectile.EntityFireball.class) return false;
+        var registered = legacyconnector.v1_7_10.cpw.mods.fml.common.registry.EntityRegistry.instance().lookupModSpawn(cls, false);
+        return registered != null && !registered.usesVanillaSpawning();
     }
 
     /**
@@ -495,5 +509,10 @@ public class RenderManager {
     public double getDistanceToCamera(double x, double y, double z) {
         double dx = x - viewerPosX, dy = y - viewerPosY, dz = z - viewerPosZ;
         return dx * dx + dy * dy + dz * dz;
+    }
+
+    /** The world whose entities are drawn from now on. */
+    public void set(World world) {
+        this.worldObj = world;
     }
 }

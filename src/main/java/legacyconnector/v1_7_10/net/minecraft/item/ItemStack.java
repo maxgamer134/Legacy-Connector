@@ -155,6 +155,12 @@ public final class ItemStack {
         // A stack of size 0 is the empty modern stack, which has no damage: mods that name their subtypes build "new ItemStack(block, 0, meta)" keys
         // for LanguageRegistry.addName (Xycraft), and every subtype got the damage 0 name.
         if (count <= 0 && meta > 0) mcc$emptiedMeta = meta;
+        if (item != null && count > 0 && mcc$stack.isEmpty()) {
+            ItemBridge.noteNoModernItem(item, meta);
+            mcc$bare = mcc$stack;
+            mcc$bareCount = count;
+            if (meta > 0) mcc$emptiedMeta = meta;
+        }
         // the wildcard (OreDictionary.WILDCARD_VALUE) is no brewing value: it stays the wildcard (Thaumcraft's aspect lookup of
         // new ItemStack(potion, 1, 32767) read back another value and recursed until the stack overflowed)
         if (meta >= 0 && meta != Short.MAX_VALUE && mcc$stack.is(net.minecraft.world.item.Items.POTION)) {
@@ -232,8 +238,25 @@ public final class ItemStack {
         return mcc$stack;
     }
 
+    /** The item of the modern stack as it stands, before {@link #mcc$modern} looks for the subtype it may have become; null while the stack's own item is not known. */
+    public net.minecraft.world.item.Item mcc$modernItemNow() {
+        return mcc$deferredItem != null || mcc$stack == null ? null : mcc$stack.getItem();
+    }
+
     public static net.minecraft.world.item.ItemStack mcc$toModern(ItemStack legacy) {
         return legacy == null ? net.minecraft.world.item.ItemStack.EMPTY : legacy.mcc$modern();
+    }
+
+    /**
+     * {@code decrStackSize} over one of the game's own inventories. 1.7.10 left nothing in a slot it emptied; the modern game leaves the used-up stack there, which
+     * the old code would still find as a stack of 0.
+     */
+    public static ItemStack mcc$take(net.minecraft.world.Container from, int slot, int amount) {
+        net.minecraft.world.item.ItemStack taken = from.removeItem(slot, amount);
+        if (taken.isEmpty()) return null;
+        net.minecraft.world.item.ItemStack left = from.getItem(slot);
+        if (left != net.minecraft.world.item.ItemStack.EMPTY && left.isEmpty()) from.setItem(slot, net.minecraft.world.item.ItemStack.EMPTY);
+        return mcc$wrap(taken);
     }
 
     // ------------------------------------------------------------------ virtual fields
@@ -263,8 +286,19 @@ public final class ItemStack {
         s.setTagCompound(tag);
     }
 
+    /**
+     * The modern stack of a stack whose item the game has none for: always empty, while the 1.7.10 stack had a size. It is kept here, since mods divide by the
+     * size of every stack they recorded (recipes made of what an item was crafted from). Holds only while that is still the stack's modern stack.
+     */
+    private net.minecraft.world.item.ItemStack mcc$bare;
+    private int mcc$bareCount;
+
+    private boolean mcc$hasNoModernItem() {
+        return mcc$bare != null && mcc$bare == mcc$stack;
+    }
+
     public int mcc$count() {
-        return mcc$stack.getCount();
+        return mcc$hasNoModernItem() ? mcc$bareCount : mcc$stack.getCount();
     }
 
     /** A modern copy of this stack that is not empty: one item where the stack is used up. */
@@ -281,6 +315,10 @@ public final class ItemStack {
     }
 
     public void mcc$setCount(int count) {
+        if (mcc$hasNoModernItem()) {
+            mcc$bareCount = count;
+            return;
+        }
         if (count <= 0 && mcc$stack.isEmpty()) return;
         if (count <= 0) {
             // A modern stack of 0 reads as empty: no components, no item. 1.7.10 kept the tag and damage of a stack used up
@@ -828,7 +866,7 @@ public final class ItemStack {
     }
 
     public void readFromNBT(NBTTagCompound nbt) {
-        ItemStack read = loadItemStackFromNBT(nbt);
+        ItemStack read = mcc$load(nbt);
         if (read != null) {
             this.mcc$item = read.mcc$item;
             this.mcc$stack = read.mcc$stack;
@@ -838,6 +876,10 @@ public final class ItemStack {
     }
 
     public static ItemStack loadItemStackFromNBT(NBTTagCompound nbt) {
+        return mcc$load(org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesEdits.STACK_LOADING.listed() || org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesEdits.STACK_LOADING_TAG.listed() ? org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesEdits.stackLoading(nbt) : nbt); // coremod place at its head
+    }
+
+    private static ItemStack mcc$load(NBTTagCompound nbt) {
         ItemStack read = ItemBridge.readLegacyNBT(nbt);
         var site = org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSites.STACK_READ; // coremod hook site (no-op unless listed)
         if (read != null && site.listed() && site.active()) site.fire(read, nbt);
@@ -975,6 +1017,10 @@ public final class ItemStack {
         return org.kylebeep.legacyconnector.v1_7_10.bridge.ItemUse1710.onBlock(this, player, world, x, y, z, side, hitX, hitY, hitZ);
     }
 
+    private static void mcc$countUse(EntityPlayer player, net.minecraft.world.item.Item used) {
+        if (player != null && player.mcc$player() instanceof net.minecraft.server.level.ServerPlayer sp) sp.awardStat(net.minecraft.stats.Stats.ITEM_USED.get(used));
+    }
+
     public float getStrVsBlock(Block block) {
         return mcc$item == null ? 1.0F : mcc$item.getStrVsBlock(this, block);
     }
@@ -1000,7 +1046,8 @@ public final class ItemStack {
     }
 
     public void hitEntity(EntityLivingBase target, EntityPlayer attacker) {
-        if (mcc$item != null && mcc$item.hitEntity(this, target, attacker)) attacker.mcc$addStat("useItem");
+        var used = mcc$modern().getItem();
+        if (mcc$item != null && mcc$item.hitEntity(this, target, attacker)) mcc$countUse(attacker, used);
     }
 
     public boolean interactWithEntity(EntityPlayer player, EntityLivingBase entity) {
@@ -1029,6 +1076,13 @@ public final class ItemStack {
             c.mcc$deferredId = mcc$deferredId;
             c.mcc$defer(mcc$deferredItem, mcc$deferredCount, mcc$deferredMeta);
             if (mcc$looseTag != null) c.mcc$looseTag = (NBTTagCompound) mcc$looseTag.copy();
+            return c;
+        }
+        if (mcc$hasNoModernItem()) {
+            ItemStack c = new ItemStack(mcc$item, 1, getItemDamage());
+            c.mcc$setCount(mcc$bareCount);
+            NBTTagCompound tag = getTagCompound();
+            if (tag != null) c.setTagCompound((NBTTagCompound) tag.copy());
             return c;
         }
         if (mcc$item != null && mcc$stack.isEmpty()) {
@@ -1076,6 +1130,12 @@ public final class ItemStack {
     public ItemStack splitStack(int amount) {
         // less than none grows this stack, as in 1.7.10 (a click on a slot over its limit); the modern part would answer 0 for it
         int count = Math.min(amount, Math.max(mcc$count(), 0));
+        if (mcc$hasNoModernItem()) {
+            ItemStack part = copy();
+            part.mcc$setCount(count);
+            mcc$bareCount -= count;
+            return part;
+        }
         net.minecraft.world.item.ItemStack split = mcc$stack.copyWithCount(count);
         mcc$setCount(mcc$count() - count);
         ItemStack part = new ItemStack(split, mcc$item);
@@ -1196,7 +1256,8 @@ public final class ItemStack {
 
     public void onBlockDestroyed(legacyconnector.v1_7_10.net.minecraft.world.World world, legacyconnector.v1_7_10.net.minecraft.block.Block block, int x, int y, int z,
             legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayer player) {
-        if (mcc$item != null) mcc$item.onBlockDestroyed(this, world, block, x, y, z, player);
+        var used = mcc$modern().getItem();
+        if (mcc$item != null && mcc$item.onBlockDestroyed(this, world, block, x, y, z, player)) mcc$countUse(player, used);
     }
 
     /** {@code field_82843_f}: the frame this stack is shown in (legacy frames that have no modern entity). */

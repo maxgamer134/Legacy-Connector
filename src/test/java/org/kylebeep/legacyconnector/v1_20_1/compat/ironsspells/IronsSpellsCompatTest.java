@@ -85,6 +85,8 @@ class IronsSpellsCompatTest {
         return (ISpellContainer) Proxy.newProxyInstance(IronsSpellsCompatTest.class.getClassLoader(), new Class<?>[] {ISpellContainer.class, Spells.class},
                 (self, method, args) -> switch (method.getName()) {
                     case "spells" -> spells;
+                    // a spell in a slot needs the mod's registries and GeckoLib: empty slots only
+                    case "getAllSpells" -> new io.redspace.ironsspellbooks.api.spells.SpellSlot[spells.size() + 1];
                     case "mutableCopy" -> changing(new ArrayList<>(spells));
                     case "equals" -> args[0] instanceof Spells other && other.spells().equals(spells);
                     case "hashCode" -> spells.hashCode();
@@ -96,10 +98,16 @@ class IronsSpellsCompatTest {
         return (ISpellContainerMutable) Proxy.newProxyInstance(IronsSpellsCompatTest.class.getClassLoader(), new Class<?>[] {ISpellContainerMutable.class},
                 (self, method, args) -> switch (method.getName()) {
                     case "addSpell" -> spells.add((AbstractSpell) args[0]);
+                    case "addSpellAtIndex" -> {
+                        asked.add(args[1] + " in " + args[2] + (args[3].equals(true) ? " locked" : ""));
+                        yield spells.add((AbstractSpell) args[0]);
+                    }
                     case "toImmutable" -> holding(List.copyOf(spells));
                     default -> throw new UnsupportedOperationException(method.getName());
                 });
     }
+
+    private static final List<String> asked = new ArrayList<>();
 
     interface Spells {
         List<AbstractSpell> spells();
@@ -152,6 +160,60 @@ class IronsSpellsCompatTest {
         assertEquals(List.of(a), spells(saved));
         assertEquals(List.of(a), spells(set));
         assertEquals(List.of(), spells(other));
+    }
+
+    @Test
+    void aSpellGoesIntoTheSlotTheAddOnNames() throws Exception {
+        AbstractSpell a = spell();
+        ItemStack stack = new ItemStack(Items.STICK);
+        IronsSpellsCompat.setContainer(stack, holding(List.of()));
+        ISpellContainer held = IronsSpellsCompat.container(stack);
+        asked.clear();
+        assertTrue(IronsSpellsCompat.addSpellAtIndex(held, a, 4, 1, true, stack));
+        assertEquals(List.of("4 in 1 locked"), asked);
+        assertEquals(List.of(a), spells(stack));
+        var all = IronsSpellsCompat.allSpells(held);
+        assertEquals(2, all.length, "the changed container's slots");
+        assertSame(null, all[0]);
+        assertSame(null, all[1]);
+    }
+
+    /** The numbers of 1.20.1's enum; the 1.21.1 build has others (an enchantment value of 20 and 40, one durability for all). */
+    @Test
+    void theArmourMaterialsKeepTheirValues() {
+        assertEquals(17, ExtendedArmorMaterials.values().length);
+        ExtendedArmorMaterials robe = ExtendedArmorMaterials.PYROMANCER, paladin = ExtendedArmorMaterials.valueOf("PALADIN");
+        assertEquals("pyromancer 3 8 6 3 15", robe.getName() + " " + robe.getDefenseForType(net.minecraft.world.item.ArmorItem.Type.HELMET) + " "
+                + robe.getDefenseForType(net.minecraft.world.item.ArmorItem.Type.CHESTPLATE) + " " + robe.getDefenseForType(net.minecraft.world.item.ArmorItem.Type.LEGGINGS)
+                + " " + robe.getDefenseForType(net.minecraft.world.item.ArmorItem.Type.BOOTS) + " " + robe.getEnchantmentValue());
+        assertEquals(16 * 38, robe.getDurabilityForType(net.minecraft.world.item.ArmorItem.Type.CHESTPLATE));
+        assertEquals(13 * 40, paladin.getDurabilityForSlot(net.minecraft.world.entity.EquipmentSlot.FEET));
+        assertEquals(4F, paladin.getToughness());
+        assertEquals(0.4F, paladin.getKnockbackResistance());
+        assertEquals(SoundEvents.ARMOR_EQUIP_NETHERITE.value(), paladin.getEquipSound());
+        assertTrue(ExtendedArmorMaterials.TARNISHED.getRepairIngredient().test(new ItemStack(Items.IRON_INGOT)));
+    }
+
+    @Test
+    void theArmourMaterialsKeepTheirAttributes() throws Exception {
+        var attributes = (net.minecraft.core.MappedRegistry<Attribute>) BuiltInRegistries.ATTRIBUTE;
+        attributes.unfreeze();
+        for (var f : io.redspace.ironsspellbooks.api.registry.AttributeRegistry.class.getFields()) {
+            if (!(f.get(null) instanceof net.neoforged.neoforge.registries.DeferredHolder<?, ?> h) || attributes.containsKey(h.getId())) continue;
+            net.minecraft.core.Registry.register(attributes, h.getId(), new net.minecraft.world.entity.ai.attributes.RangedAttribute(h.getId().toString(), 1, 0, 100));
+        }
+        attributes.freeze();
+        assertEquals(List.of("irons_spellbooks:max_mana 125.0 ADD_VALUE", "irons_spellbooks:fire_spell_power 0.1 ADD_MULTIPLIED_BASE",
+                "irons_spellbooks:spell_power 0.05 ADD_MULTIPLIED_BASE"), given(ExtendedArmorMaterials.PYROMANCER));
+        assertEquals(List.of("irons_spellbooks:max_mana 150.0 ADD_VALUE", "irons_spellbooks:mana_regen 0.25 ADD_MULTIPLIED_TOTAL",
+                "minecraft:generic.attack_damage -0.15 ADD_MULTIPLIED_TOTAL"), given(ExtendedArmorMaterials.TARNISHED));
+        for (ExtendedArmorMaterials m : ExtendedArmorMaterials.values()) assertTrue(!given(m).isEmpty(), m.name());
+        assertEquals(3, IronsSpellsCompat.armorAttributes(ExtendedArmorMaterials.PYROMANCER).length);
+    }
+
+    private static List<String> given(ExtendedArmorMaterials material) {
+        return material.getAdditionalAttributes().entrySet().stream()
+                .map(e -> BuiltInRegistries.ATTRIBUTE.getKey(e.getKey()) + " " + e.getValue().amount() + " " + e.getValue().operation()).toList();
     }
 
     private static List<ItemAttributeModifiers.Entry> modifiers(Item.Properties p) throws Exception {

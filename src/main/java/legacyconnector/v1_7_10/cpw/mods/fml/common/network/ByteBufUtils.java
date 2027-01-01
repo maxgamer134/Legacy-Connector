@@ -1,17 +1,11 @@
 package legacyconnector.v1_7_10.cpw.mods.fml.common.network;
 
 import io.netty.buffer.ByteBuf;
-import java.io.ByteArrayInputStream;
-import java.io.ByteArrayOutputStream;
-import java.io.DataInputStream;
-import java.io.DataOutputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import legacyconnector.v1_7_10.net.minecraft.item.ItemStack;
 import legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtAccounter;
-import net.minecraft.nbt.NbtIo;
+import legacyconnector.v1_7_10.net.minecraft.network.PacketBuffer;
 
 public class ByteBufUtils {
     public static int varIntByteCount(int toCount) {
@@ -19,6 +13,7 @@ public class ByteBufUtils {
     }
 
     public static int readVarInt(ByteBuf buf, int maxSize) {
+        if (maxSize <= 0 || maxSize > 5) throw new IllegalArgumentException("Varint length is between 1 and 5, not " + maxSize);
         int i = 0, j = 0;
         byte b;
         do {
@@ -48,6 +43,7 @@ public class ByteBufUtils {
     }
 
     public static void writeVarInt(ByteBuf to, int toWrite, int maxSize) {
+        if (varIntByteCount(toWrite) > maxSize) throw new IllegalArgumentException("Integer is too big for " + maxSize + " bytes");
         while ((toWrite & -128) != 0) {
             to.writeByte(toWrite & 127 | 128);
             toWrite >>>= 7;
@@ -68,43 +64,35 @@ public class ByteBufUtils {
         to.writeBytes(utf8);
     }
 
+    // FML handed the four to the game's packet buffer: what one of the two writes the other reads
+
     public static void writeItemStack(ByteBuf to, ItemStack stack) {
-        NBTTagCompound tag = new NBTTagCompound();
-        if (stack != null) {
-            stack.writeToNBT(tag);
-            if (org.kylebeep.legacyconnector.v1_7_10.bridge.ShareTags1710.sentTag(stack) == null) tag.removeTag("tag");
+        try {
+            new PacketBuffer(to).writeItemStackToBuffer(stack);
+        } catch (IOException e) {
+            throw new RuntimeException(e);
         }
-        writeTag(to, stack == null ? null : tag);
     }
 
     public static ItemStack readItemStack(ByteBuf from) {
-        NBTTagCompound tag = readTag(from);
-        return tag == null ? null : ItemStack.loadItemStackFromNBT(tag);
+        try {
+            return new PacketBuffer(from).readItemStackFromBuffer();
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
     }
 
     public static void writeTag(ByteBuf to, NBTTagCompound tag) {
-        if (tag == null) {
-            to.writeShort(-1);
-            return;
-        }
-        try {
-            ByteArrayOutputStream bytes = new ByteArrayOutputStream();
-            NbtIo.write(tag.mcc$modern(), new DataOutputStream(bytes));
-            to.writeShort(bytes.size());
-            to.writeBytes(bytes.toByteArray());
+        try { // compressed, as FML sent it: the length is a short
+            new PacketBuffer(to).writeNBTTagCompoundToBuffer(tag);
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
     }
 
     public static NBTTagCompound readTag(ByteBuf from) {
-        short len = from.readShort();
-        if (len < 0) return null;
-        byte[] data = new byte[len];
-        from.readBytes(data);
         try {
-            CompoundTag tag = NbtIo.read(new DataInputStream(new ByteArrayInputStream(data)), NbtAccounter.create(2097152L));
-            return new NBTTagCompound(tag);
+            return new PacketBuffer(from).readNBTTagCompoundFromBuffer();
         } catch (IOException e) {
             throw new RuntimeException(e);
         }

@@ -219,6 +219,7 @@ public class EntitySheep extends EntityAnimal implements legacyconnector.v1_7_10
 
     @Override
     public void initCreature() {
+        if (!mcc$hosted()) super.initCreature();
         if (mcc$hosted() && legacyconnector.v1_6_4.net.minecraft.util.Ids.before16(getClass())) setFleeceColor(getRandomSheepColor(worldObj().rand));
     }
 

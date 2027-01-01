@@ -15,7 +15,8 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 
-/** 1.7.10 told a block that it goes ({@code onBlockPreDestroy}) before the chunk wrote the new one; the game only tells it afterwards. */
+/** 1.7.10 told a block that it goes ({@code onBlockPreDestroy}) before the chunk wrote the new one; the game only tells it afterwards. What goes is also
+ * remembered for the mod that asks for its drops next ({@code core.TakenAway}). */
 @Mixin(LevelChunk.class)
 public abstract class LevelChunkBeforeBlockGoesMixin {
     @Shadow
@@ -28,6 +29,7 @@ public abstract class LevelChunkBeforeBlockGoesMixin {
             @Local(argsOnly = true) BlockPos pos, @Local(argsOnly = true) boolean moving) {
         if (level.isClientSide) return write.call(section, x, y, z, next);
         BlockState before = section.getBlockState(x, y, z);
+        org.kylebeep.legacyconnector.core.TakenAway.before(level, pos, before, next);
         if (before == next || !(before.getBlock() instanceof LegacyBlockAdapter)) return write.call(section, x, y, z, next);
         LegacyBlockCore.beforeWrite(level, pos, before, next, moving);
         BlockState old = write.call(section, x, y, z, next);

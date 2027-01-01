@@ -294,7 +294,7 @@ public final class BetaJars {
      * "b173" suffixes cut), otherwise the ModLoader class name without "mod_". A GUID-named file tells nothing, so it falls back to the class name.
      */
     static String displayName(Path path, String legacyId) {
-        String s = stem(path);
+        String s = TwoBuildArchive.withoutSuffix(stem(path));
         if (s == null || s.matches("[0-9a-fA-F-]{32,40}")) return legacyId;
         String version = "(?i)[ _.-]*v?\\d+(\\.\\d+)*[a-z]?$";
         String cleaned = s;

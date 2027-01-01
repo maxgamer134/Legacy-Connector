@@ -615,6 +615,16 @@ public final class ForgeApiTail1201 {
         return json.getAsJsonObject();
     }
 
+    /** The call on an item value: a translated call names the class it was made on. */
+    public static com.google.gson.JsonObject ingredientValueSerialize(net.minecraft.world.item.crafting.Ingredient.ItemValue value) {
+        return ingredientValueSerialize((net.minecraft.world.item.crafting.Ingredient.Value) value);
+    }
+
+    /** The call on a tag value. */
+    public static com.google.gson.JsonObject ingredientValueSerialize(net.minecraft.world.item.crafting.Ingredient.TagValue value) {
+        return ingredientValueSerialize((net.minecraft.world.item.crafting.Ingredient.Value) value);
+    }
+
     /** The {@code serialize()} a value class of a mod declares (1.20.1's abstract method of {@code Ingredient.Value}), or null for the game's own values. */
     private static final ClassValue<java.lang.reflect.Method> OWN_VALUE_SERIALIZE = new ClassValue<>() {
         @Override
@@ -777,5 +787,12 @@ public final class ForgeApiTail1201 {
 
     static java.io.File[] withLegacyJars(java.io.File dir, java.io.File[] listed, java.util.function.Predicate<java.io.File> accept, java.nio.file.Path mods) {
         return Early1201.withLegacyJars(dir, listed, accept, mods);
+    }
+
+    /** {@code type.customClientSpawn(message, level)}: the factory the type was built with, or the plain one. */
+    public static net.minecraft.world.entity.Entity customClientSpawn(net.minecraft.world.entity.EntityType<?> type,
+            legacyconnector.v1_20_1.net.minecraftforge.network.PlayMessages$SpawnEntity message, net.minecraft.world.level.Level level) {
+        var factory = org.kylebeep.legacyconnector.v1_20_1.ClientSpawnFactories1201.factory(type);
+        return factory == null ? type.create(level) : (net.minecraft.world.entity.Entity) factory.apply(message, level);
     }
 }

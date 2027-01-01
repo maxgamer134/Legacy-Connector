@@ -72,7 +72,9 @@ public class BiomeCache {
         public Block(int x, int z) {
             this.x = x;
             this.z = z;
-            provider.getBiomes(biomes, x << 4, z << 4, 16, 16, false);
+            // the same biomes whatever was asked before (LayerRandoms)
+            legacyconnector.v1_12_2.net.minecraft.world.gen.layer.GenLayer.mcc$randoms.area(provider, provider, x << 4, z << 4, 16, 16,
+                    () -> provider.getBiomes(biomes, x << 4, z << 4, 16, 16, false));
         }
     }
 }

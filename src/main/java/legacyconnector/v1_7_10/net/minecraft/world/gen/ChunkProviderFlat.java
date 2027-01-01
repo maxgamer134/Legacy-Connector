@@ -76,7 +76,6 @@ public class ChunkProviderFlat implements IChunkProvider {
             }
         }
         Chunk chunk = new Chunk(worldObj, blocks, meta, cx, cz);
-        byte[] biomes = new byte[256];
         BiomeGenBase[] generated = null;
         try {
             generated = worldObj.getWorldChunkManager().loadBlockGeneratorData(null, cx * 16, cz * 16, 16, 16);
@@ -84,9 +83,8 @@ public class ChunkProviderFlat implements IChunkProvider {
             // the preset's biome below
         }
         for (int i = 0; i < 256; i++) {
-            biomes[i] = (byte) (generated != null && i < generated.length && generated[i] != null ? generated[i].biomeID : flatWorldGenInfo.getBiome());
+            chunk.mcc$setBiomeId(i, generated != null && i < generated.length && generated[i] != null ? generated[i].biomeID : flatWorldGenInfo.getBiome());
         }
-        chunk.setBiomeArray(biomes);
         // a coremod place: 1.7.10 ran it here, before the structure generators, on the filled chunk (CoremodSitesGen.FLAT_CHUNK)
         org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesGen.flatChunk(this, worldObj, cx, cz, chunk);
         recreateStructures(cx, cz);

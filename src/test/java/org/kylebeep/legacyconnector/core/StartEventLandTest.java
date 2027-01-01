@@ -47,7 +47,8 @@ class StartEventLandTest {
     private static final class Land extends ServerChunkCache {
         Set<Long> there;
         List<String> loads;
-        LevelChunk chunk;
+        BlocksLevel of;
+        Map<Long, LevelChunk> chunks;
         Runnable meanwhile;
 
         private Land() {
@@ -55,7 +56,7 @@ class StartEventLandTest {
         }
 
         @Override public ChunkHolder getVisibleChunkIfPresent(long pos) { return null; }
-        @Override public LevelChunk getChunkNow(int x, int z) { return there.contains(ChunkPos.asLong(x, z)) ? chunk : null; }
+        @Override public LevelChunk getChunkNow(int x, int z) { return there.contains(ChunkPos.asLong(x, z)) ? chunks.computeIfAbsent(ChunkPos.asLong(x, z), p -> of.chunkAt(x, z)) : null; }
         @Override public boolean hasChunk(int x, int z) { return there.contains(ChunkPos.asLong(x, z)); }
         @Override public void blockChanged(BlockPos pos) {}
 
@@ -155,11 +156,14 @@ class StartEventLandTest {
 
     @BeforeEach
     void aWorldAndTwoModsOfEachVersion() throws Exception {
+        // commands another test gave a handler without a server wait for the next server, and this one has none
+        new org.kylebeep.legacyconnector.EmptiedForTest().and(legacyconnector.v1_7_10.net.minecraft.command.CommandHandler.class, "PENDING");
         level = BlocksLevel.of(Map.of()).withWorldData().withServer().writable();
         Allocated.set(level.getServer(), MinecraftServer.class, "running", true);
         land = Allocated.of(Land.class);
         Allocated.set(land, ServerChunkCache.class, "level", level);
-        land.chunk = level.getChunkSource().getChunkNow(0, 0);
+        land.of = level;
+        land.chunks = new HashMap<>();
         land.there = new HashSet<>();
         land.loads = new ArrayList<>();
         Allocated.set(level, BlocksLevel.class, "chunks", land);
@@ -348,10 +352,12 @@ class StartEventLandTest {
 
     @Test
     void whatRunsWhileAReadWaitsLoadsNothing() {
+        var tops = new ArrayList<Integer>();
         stone(30, 30);
         whatRunsMeanwhileLoadsNothing(StartEventLandTest::step1710, this::stone1710, () -> stone1710(30, 30));
         whatRunsMeanwhileLoadsNothing(StartEventLandTest::step1710, this::stone1710,
-                () -> legacyconnector.v1_7_10.net.minecraft.world.World.mcc$wrap(level).getTopSolidOrLiquidBlock(30 * 16 + 8, 30 * 16 + 8));
+                () -> tops.add(legacyconnector.v1_7_10.net.minecraft.world.World.mcc$wrap(level).getTopSolidOrLiquidBlock(30 * 16 + 8, 30 * 16 + 8)));
+        assertEquals(List.of(71), tops, "of the chunk that was waited for");
         whatRunsMeanwhileLoadsNothing(StartEventLandTest::step1122, this::stone1122, () -> stone1122(30, 30));
     }
 

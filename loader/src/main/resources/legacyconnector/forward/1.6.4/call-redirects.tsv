@@ -6,3 +6,5 @@ static	cpw/mods/fml/common/registry/GameRegistry	registerPlayerTracker	(L{O}cpw/
 virtual	*	getWorldVec3Pool	()L{O}net/minecraft/util/Vec3Pool;	org/kylebeep/legacyconnector/v1_6_4/bridge/Redirects164	getWorldVec3Pool
 static	net/minecraft/util/AxisAlignedBB	getAABBPool	()L{O}net/minecraft/util/AABBPool;	org/kylebeep/legacyconnector/v1_6_4/bridge/Redirects164	getAABBPool
 static	net/minecraft/block/BlockFence	isIdAFence	(I)Z	org/kylebeep/legacyconnector/v1_6_4/bridge/Redirects164	isIdAFence
+virtual	=net/minecraft/world/WorldType	addNewBiome	(L{S}net/minecraft/world/biome/BiomeGenBase;)V	org/kylebeep/legacyconnector/v1_6_4/bridge/TypeBiomes	addNewBiome
+virtual	=net/minecraft/world/WorldType	removeBiome	(L{S}net/minecraft/world/biome/BiomeGenBase;)V	org/kylebeep/legacyconnector/v1_6_4/bridge/TypeBiomes	removeBiome

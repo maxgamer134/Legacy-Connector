@@ -20,6 +20,15 @@ public class WorldClient extends World {
         finishSetup();
     }
 
+    private ChunkProviderClient mcc$clientProvider;
+
+    /** The client's own chunks, as 1.7.10's client world answered; the server's provider knows none of them. */
+    @Override
+    public synchronized legacyconnector.v1_7_10.net.minecraft.world.chunk.IChunkProvider getChunkProvider() {
+        if (mcc$clientProvider == null) mcc$clientProvider = new ChunkProviderClient(this);
+        return mcc$clientProvider;
+    }
+
     /**
      * The modern sky colour where the dimension's provider keeps the default (1.7.10's client asked the provider first:
      * Galacticraft's planets colour their own sky; this override had skipped them and Mars had the overworld's blue).
@@ -140,4 +149,9 @@ public class WorldClient extends World {
 
     /** Entities 1.7.10 could not spawn yet because their chunk had not arrived; the modern level takes them at once, so none wait here. */
     private java.util.Set entitySpawnQueue = new java.util.HashSet();
+
+    /** Takes over a block the server sent: with neighbour updates and a redraw (flag 3). */
+    public boolean func_147492_c(int x, int y, int z, legacyconnector.v1_7_10.net.minecraft.block.Block block, int meta) {
+        return super.setBlock(x, y, z, block, meta, 3);
+    }
 }

@@ -145,6 +145,7 @@ public class LegacyArmorLayer<T extends LivingEntity, M extends HumanoidModel<T>
                             () -> worn.render(legacyEntity, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch, 0.0625F));
                 }
             } catch (RuntimeException | LinkageError e) {
+                RenderContext.failed();
                 if (failures++ < 3) LoggerFactory.getLogger("LegacyConnector/Render").error("Legacy armor {} failed to render", armor.getClass().getName(), e);
             } finally {
                 org.kylebeep.legacyconnector.client.LegacyArmorPose.end();
@@ -201,7 +202,7 @@ public class LegacyArmorLayer<T extends LivingEntity, M extends HumanoidModel<T>
     }
 
     private static ResourceLocation defaultTexture(ItemArmor armor, int slot, String suffix) {
-        String prefix = legacyconnector.v1_7_10.cpw.mods.fml.client.registry.RenderingRegistry.mcc$armourPrefix(armor.renderIndex);
+        String prefix = OwnArmorNames.prefix(armor);
         int layer = slot == 2 ? 2 : 1;
         ResourceLocation texture = textureOf("textures/models/armor/" + prefix + "_layer_" + layer + suffix + ".png");
         if (armor.renderIndex < 5 || exists(texture)) return texture;

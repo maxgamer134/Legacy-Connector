@@ -14,12 +14,16 @@ public final class ConfigDefaults {
     private static final java.util.Map<String, ConfigDefaults> BY_FILE = new java.util.concurrent.ConcurrentHashMap<>();
 
     static {
-        // a mod saves its file only when a value changed: the defaults read from an unchanged file are recorded at exit
+        // a mod saves its file only when a value changed: the defaults read from an unchanged file are recorded when the mods have loaded, those read later at exit
         Runtime.getRuntime().addShutdownHook(new Thread(() -> BY_FILE.values().forEach(ConfigDefaults::save), "LegacyConnector config defaults"));
     }
     private final java.nio.file.Path store;
     private final java.util.Properties values = new java.util.Properties();
     private volatile boolean dirty;
+    /** What changed since the last {@link #save}. */
+    private final java.util.Properties changed = new java.util.Properties();
+    /** Whether this run has written the whole file; from then on only what changed is put at its end. */
+    private boolean whole;
     private final java.util.Set<String> seen = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
     private ConfigDefaults(java.nio.file.Path store) {
@@ -46,20 +50,34 @@ public final class ConfigDefaults {
     }
 
     private synchronized void put(String category, String key, String value) {
-        Object before = values.setProperty(category.toLowerCase(java.util.Locale.ROOT) + "/" + key, value);
-        if (!value.equals(before)) dirty = true;
+        String name = category.toLowerCase(java.util.Locale.ROOT) + "/" + key;
+        if (value.equals(values.setProperty(name, value))) return;
+        changed.setProperty(name, value);
+        dirty = true;
     }
 
-    /** Written with the config file: the record says which default the values on disk were written with. */
+    /**
+     * Written with the config file: the record says which default the values on disk were written with. A mod may save its file after every single value
+     * (one with thousands of them was seen): writing the whole record each time grows with the square of their number. Of a name that stands in a file twice the last one counts.
+     */
     private synchronized void save() {
         if (!dirty) return;
         try {
             java.nio.file.Files.createDirectories(store.getParent());
-            try (var out = java.nio.file.Files.newBufferedWriter(store, java.nio.charset.StandardCharsets.UTF_8)) {
-                values.store(out, "Legacy Connector: defaults the config values were written with");
+            if (whole && java.nio.file.Files.isRegularFile(store)) {
+                try (var out = java.nio.file.Files.newBufferedWriter(store, java.nio.charset.StandardCharsets.UTF_8, java.nio.file.StandardOpenOption.APPEND)) {
+                    changed.store(out, null);
+                }
+            } else {
+                try (var out = java.nio.file.Files.newBufferedWriter(store, java.nio.charset.StandardCharsets.UTF_8)) {
+                    values.store(out, "Legacy Connector: defaults the config values were written with");
+                }
+                whole = true;
             }
+            changed.clear();
             dirty = false;
         } catch (java.io.IOException e) {
+            whole = false; // a line may have been cut off: the next one writes them all
             org.slf4j.LoggerFactory.getLogger("LegacyConnector/Config").debug("Could not record config defaults in {}", store, e);
         }
     }
@@ -87,6 +105,11 @@ public final class ConfigDefaults {
         if (file == null || defaultValue == null) return;
         ConfigDefaults d = of(file);
         if (d.seen.add(category.toLowerCase(java.util.Locale.ROOT) + "/" + key)) d.put(category, key, defaultValue);
+    }
+
+    /** All mods have loaded: what they read is on the disk from now on, whatever becomes of the game. */
+    public static void loaded() {
+        BY_FILE.values().forEach(ConfigDefaults::save);
     }
 
     /** The config file was saved: the defaults recorded so far are the ones its values were written with. */

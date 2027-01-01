@@ -26,7 +26,8 @@ class DespawnAskTest {
         assertEquals(10, asked);
         zombie.setNoActionTime(1); // what it is beside a player
         assertFalse(DespawnAsk.due(zombie));
-        zombie.setNoActionTime(31);
+        zombie.setNoActionTime(30); // counted up to 31 in the tick that asks
+        assertTrue(DespawnAsk.due(zombie));
         zombie.setPersistenceRequired();
         assertFalse(DespawnAsk.due(zombie));
     }

@@ -125,6 +125,7 @@ public final class LegacyConnectorJeiPlugin implements IModPlugin {
             LOG.warn("JEI plugins ran before EMI's: the NEI handlers are shown by EMI only");
             return;
         }
+        if (!emi) NeiBridge.forgetLookups(); // beside EMI, its plugin did it
         NeiBridge.loadConfigs();
         IGuiHelper gui = registration.getJeiHelpers().getGuiHelper();
         java.util.Set<String> paths = new java.util.HashSet<>();
@@ -688,6 +689,7 @@ public final class LegacyConnectorJeiPlugin implements IModPlugin {
             try {
                 new RecipeScreen(h, recipe.index(), fit.x(mouseX) + left, fit.y(mouseY) + shift).draw(h, recipe.index());
             } catch (RuntimeException | LinkageError e) {
+                org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.failed();
                 if (DRAW_FAILED.add(h.getClass())) LOG.warn("NEI handler {} failed to draw a recipe: {}", h.getClass().getName(), e.toString());
             } finally {
                 NeiBridge.drawn(recipe, org.kylebeep.legacyconnector.v1_7_10.client.IconDrawLog.end());

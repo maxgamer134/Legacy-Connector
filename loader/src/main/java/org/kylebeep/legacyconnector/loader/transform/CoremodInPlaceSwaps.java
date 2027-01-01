@@ -37,6 +37,7 @@ import org.objectweb.asm.tree.MethodNode;
  */
 public final class CoremodInPlaceSwaps {
     /** The run time's one-shot guard between a moved original and the injection of its method. */
+    private static final org.slf4j.Logger LOG = org.slf4j.LoggerFactory.getLogger("Legacy Connector");
     static final String GUARD = "org/kylebeep/legacyconnector/v1_7_10/bridge/CoremodSwapGuard";
     static final String API_PREFIX = "mcc$api$";
     static final String HANDLER_PREFIX = "mcc$swap$";
@@ -71,6 +72,10 @@ public final class CoremodInPlaceSwaps {
     /** The shim index of this start, for the hook scan's filter ({@link #markSwapped}); set by the locator before any coremod runs. */
     public static void useShim(ShimIndex index) {
         shim = index;
+    }
+
+    static ShimIndex shim() {
+        return shim;
     }
 
     /**
@@ -185,6 +190,41 @@ public final class CoremodInPlaceSwaps {
                 "cancellable", Boolean.TRUE, "remap", Boolean.FALSE, "require", 0));
         h.visibleAnnotations = new ArrayList<>(List.of(inject));
         mixin.methods.add(h);
+    }
+
+    /**
+     * The methods a transformer changed anywhere else than at their start and returns ({@code ends}: the mixin that took those, or null), in a class it was
+     * shown as the run time has it: its bodies fit that class as they are, so each runs in the place of the old one. Null without any.
+     */
+    static ClassNode changedInside(ClassNode before, ClassNode after, String pkg, Predicate<String> declares, Function<String, String> selector, ClassNode ends, String transformer) {
+        Map<String, MethodNode> old = new HashMap<>();
+        for (MethodNode m : before.methods) old.put(m.name + m.desc, m);
+        ClassNode mixin = new ClassNode();
+        mixin.version = Opcodes.V1_6;
+        mixin.access = Opcodes.ACC_PUBLIC | Opcodes.ACC_ABSTRACT | Opcodes.ACC_SUPER;
+        mixin.name = pkg + before.name.substring(before.name.lastIndexOf('/') + 1).replace('$', '_') + "Inside";
+        mixin.superName = "java/lang/Object";
+        AnnotationNode target = new AnnotationNode("Lorg/spongepowered/asm/mixin/Mixin;");
+        target.values = new ArrayList<>(List.of("value", new ArrayList<>(List.of(Type.getObjectType(before.name)))));
+        mixin.invisibleAnnotations = new ArrayList<>(List.of(target));
+        List<String> taken = new ArrayList<>(), left = new ArrayList<>();
+        for (MethodNode m : after.methods) {
+            String key = m.name + m.desc;
+            MethodNode was = old.get(key);
+            if (was == null || m.name.startsWith("<") || CoremodHookDiscovery.text(was).equals(CoremodHookDiscovery.text(m))) continue;
+            String params = m.desc.substring(0, m.desc.indexOf(')'));
+            if (ends != null && ends.methods.stream().anyMatch(h -> h.name.endsWith("$" + m.name) && h.desc.startsWith(params + "Lorg/spongepowered/"))) continue;
+            if (((m.access | was.access) & (Opcodes.ACC_STATIC | Opcodes.ACC_ABSTRACT | Opcodes.ACC_NATIVE)) != 0 || !declares.test(key)) {
+                left.add(key);
+                continue;
+            }
+            apply(mixin, after, new Swap(key, null, false), selector.apply(key));
+            taken.add(key);
+        }
+        if (!taken.isEmpty() || !left.isEmpty()) {
+            LOG.info("Legacy Connector: coremod transformer {} changed {} inside: taken as a whole: {}{}", transformer, before.name, taken, left.isEmpty() ? "" : "; left alone: " + left);
+        }
+        return taken.isEmpty() ? null : mixin;
     }
 
     /** The moved original as the mixin carries it: arm the guard, call the (shim) method, disarm. {@code owner}: the Minecraft class (legacy name). */
@@ -337,7 +377,7 @@ public final class CoremodInPlaceSwaps {
             boolean taken = false;
             for (String s : sites) if (h.site().startsWith(s + "#")) taken = true;
             out.add(!taken ? h : new CoremodHookDiscovery.Hook(SWAPPED + h.site(), h.owner(), h.name(), h.desc(), h.added(), h.removed(),
-                    h.raw() == null || h.raw().isEmpty() ? h.raw() : SWAPPED + h.raw(), h.via(), h.pushed()));
+                    h.raw() == null || h.raw().isEmpty() ? h.raw() : SWAPPED + h.raw(), h.via(), h.pushed(), h.ends()));
         }
         return out;
     }

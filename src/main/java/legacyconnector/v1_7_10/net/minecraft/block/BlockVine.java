@@ -113,6 +113,12 @@ public class BlockVine extends Block implements legacyconnector.v1_7_10.net.mine
         return bits != 0 ? bits : meta;
     }
 
+    /** 1.7.10 asked only for a free spot here; what it hangs on is asked with the side. */
+    @Override
+    public boolean canPlaceBlockAt(World world, int x, int y, int z) {
+        return mcc$spotFree(world, x, y, z);
+    }
+
     @Override
     public boolean canPlaceBlockOnSide(World world, int x, int y, int z, int side) {
         // 1.7.10: against the block behind the clicked face (side 1 tests the block above, side 0 never holds)

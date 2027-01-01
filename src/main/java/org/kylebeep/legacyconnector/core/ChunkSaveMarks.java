@@ -25,8 +25,30 @@ public final class ChunkSaveMarks {
         mark(level, pos);
     }
 
+    /**
+     * After {@code Level.blockEntityChanged}, which passes over a chunk the game does not hand out any more. Old mods may still have a block entity of one that
+     * is on its way out (a chest): when the game had already saved the chunk before they put something in, nothing told it to save it once more.
+     */
+    public static void changed(Level level, BlockPos pos) {
+        if (!(level instanceof ServerLevel server)) return;
+        LevelChunk chunk = ReadyChunks.kept(server, pos.getX() >> 4, pos.getZ() >> 4);
+        if (chunk != null) chunk.setUnsaved(true);
+    }
+
+    /**
+     * Whether {@code Level.blockEntityChanged} goes on to mark the chunk; {@code there} is the game's own answer. It is also yes for a chunk that is only
+     * read yet: taking that one would load it and wait, and it is marked when the mod's callback is over ({@link LateWrites}).
+     */
+    public static boolean there(Level level, BlockPos pos, boolean there) {
+        if (!there) changed(level, pos);
+        return there && !LateWrites.changed(level, pos);
+    }
+
     private static void mark(Level level, BlockPos pos) {
-        LevelChunk chunk = level.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4);
+        if (LateWrites.changed(level, pos)) return; // only read yet: marked when the mod's callback is over
+        // also one that is on its way out: it is saved when it goes, if it is marked
+        LevelChunk chunk = level instanceof ServerLevel server ? ReadyChunks.whole(server, pos.getX() >> 4, pos.getZ() >> 4)
+                : level.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4);
         if (chunk != null) chunk.setUnsaved(true);
     }
 }

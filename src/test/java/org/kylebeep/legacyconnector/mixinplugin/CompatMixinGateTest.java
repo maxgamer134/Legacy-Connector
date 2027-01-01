@@ -38,6 +38,31 @@ class CompatMixinGateTest {
         assertFalse(LegacyMixinPlugin.anyModPresent(new String[] {"1.20.1:astralsorcery"}, "", id -> true));
     }
 
+    /**
+     * Mekanism's registry objects: the mixins give today's class, a holder, the method of the older one. An original Mekanism (1.15.2 to 1.20.1) has classes of
+     * the same name with the method in them, and lost every block entity when the mixin's body, which casts to a holder, took its place.
+     */
+    @Test
+    void aClassThatHasTheMethodItselfKeepsIt() throws Exception {
+        String block = "()Lnet/minecraft/world/level/block/Block;", module = "()Lmekanism/api/gear/ModuleData;";
+        for (String[] m : new String[][] {{"MekanismBlockObjectMixin", "getBlock", block}, {"MekanismModuleObjectMixin", "getModuleData", module}}) {
+            org.objectweb.asm.tree.ClassNode mixin = node("org/kylebeep/legacyconnector/mixin/compat/" + m[0]);
+            assertTrue(LegacyMixinPlugin.addsWhatTargetHas(mixin, target(m[1], m[2])), m[0] + " on the original class");
+            assertFalse(LegacyMixinPlugin.addsWhatTargetHas(mixin, target("asItem", "()Lnet/minecraft/world/item/Item;")), m[0] + " on today's class");
+            assertFalse(LegacyMixinPlugin.addsWhatTargetHas(mixin, target(m[1], "(I)V")), "another method of that name");
+        }
+        // a handler in a compat mixin is not a method it adds
+        org.objectweb.asm.tree.ClassNode sodium = node("org/kylebeep/legacyconnector/mixin/compat/SodiumExpFogMixin");
+        for (var handler : sodium.methods) assertFalse(LegacyMixinPlugin.addsWhatTargetHas(sodium, target(handler.name, handler.desc)), handler.name);
+    }
+
+    private static org.objectweb.asm.tree.ClassNode target(String method, String desc) {
+        var node = new org.objectweb.asm.tree.ClassNode();
+        node.name = "example/RegistryObject";
+        node.methods.add(new org.objectweb.asm.tree.MethodNode(org.objectweb.asm.Opcodes.ACC_PUBLIC, method, desc, null, null));
+        return node;
+    }
+
     @Test
     void aNativeModCountsForAPlainId() {
         assertTrue(LegacyMixinPlugin.anyModPresent(new String[] {"galacticraft"}, "", "galacticraft"::equals));
@@ -105,14 +130,21 @@ class CompatMixinGateTest {
     /** Every compat mixin whose {@code @Mixin} names a game class (an import from net.minecraft or net.neoforged) carries {@code @OnlyWithMod}. */
     @Test
     void everyCompatMixinOnAGameClassIsGatedOnItsMod() throws Exception {
-        String json = Files.readString(Path.of("src/main/resources/legacyconnector.compat.mixins.json"), StandardCharsets.UTF_8);
+        int checked = gated("compat");
+        assertTrue(checked > 20, "read the compat mixins (" + checked + ")");
+        checked = gated("embeddium");
+        assertTrue(checked > 8, "read the Embeddium mixins (" + checked + ")");
+    }
+
+    private static int gated(String set) throws Exception {
+        String json = Files.readString(Path.of("src/main/resources/legacyconnector." + set + ".mixins.json"), StandardCharsets.UTF_8);
         Matcher names = Pattern.compile("\"([A-Za-z0-9_]+Mixin)\"").matcher(json);
         Pattern mixin = Pattern.compile("@Mixin\\s*\\(\\s*(?:value\\s*=\\s*)?\\{?\\s*([A-Za-z0-9_.$]+)\\.class");
         List<String> ungated = new ArrayList<>();
         int checked = 0;
         while (names.find()) {
             String name = names.group(1);
-            Path source = Path.of("src/main/java/org/kylebeep/legacyconnector/mixin/compat", name + ".java");
+            Path source = Path.of("src/main/java/org/kylebeep/legacyconnector/mixin", set, name + ".java");
             String text = Files.readString(source, StandardCharsets.UTF_8);
             checked++;
             Matcher m = mixin.matcher(text);
@@ -123,7 +155,7 @@ class CompatMixinGateTest {
                     || Pattern.compile("import\\s+net\\.(minecraft|neoforged)\\.[A-Za-z0-9_.]*\\." + Pattern.quote(simple) + "\\s*;").matcher(text).find();
             if (game && !text.contains("@OnlyWithMod(")) ungated.add(name + " -> " + target);
         }
-        assertTrue(checked > 20, "read the compat mixins (" + checked + ")");
         assertTrue(ungated.isEmpty(), "compat mixins on a game class without @OnlyWithMod: " + ungated);
+        return checked;
     }
 }

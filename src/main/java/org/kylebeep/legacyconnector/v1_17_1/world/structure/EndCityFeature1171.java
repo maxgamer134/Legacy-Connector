@@ -88,9 +88,16 @@ public class EndCityFeature1171 extends VanillaStructureFeature1171 {
             super(feature, chunk, references, seed);
         }
 
+        /** 1.16 declared the form with {@code NoneFeatureConfiguration}: a mod calls or overrides that one, and the general form hands on to it. */
         @Override
         public void generatePieces(RegistryAccess registries, ChunkGenerator generator, StructureTemplateManager templates, int chunkX, int chunkZ, Biome biome,
                 FeatureConfiguration config) {
+            generatePieces(registries, generator, templates, chunkX, chunkZ, biome,
+                    config instanceof NoneFeatureConfiguration none ? none : NoneFeatureConfiguration.INSTANCE);
+        }
+
+        public void generatePieces(RegistryAccess registries, ChunkGenerator generator, StructureTemplateManager templates, int chunkX, int chunkZ, Biome biome,
+                NoneFeatureConfiguration config) {
             Rotation rotation = Rotation.getRandom(this.random);
             int y = getYPositionForFeature(chunkX, chunkZ, generator);
             if (y < 60) return;

@@ -112,7 +112,7 @@ public class BlockEntity {
     }
 
     public void markDirty() {
-        if (mcc$host != null) mcc$host.setChanged();
+        if (mcc$host != null) org.kylebeep.legacyconnector.core.NeighbourUpdates.changed(mcc$host);
     }
 
     public double distanceFrom(double px, double py, double pz) {

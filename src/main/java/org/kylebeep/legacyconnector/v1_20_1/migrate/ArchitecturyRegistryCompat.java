@@ -42,6 +42,15 @@ public final class ArchitecturyRegistryCompat {
         return registryKey("legacyconnector", key);
     }
 
+    /** {@code RegistrarManager.getId(object, key)}: the id of an enchantment object, which no registry of 1.21.1 holds; any other object as Architectury finds it. */
+    public static net.minecraft.resources.ResourceLocation getId(Object value, ResourceKey<?> key) {
+        if (key == null) return null;
+        if (value instanceof LegacyEnchantment e && Registries.ENCHANTMENT.equals(key)) return e.wrappedId() != null ? e.wrappedId() : LegacyEnchantments.idOf(e);
+        @SuppressWarnings("unchecked")
+        var registry = (Registry<Object>) net.minecraft.core.registries.BuiltInRegistries.REGISTRY.get(key.location());
+        return registry == null ? null : registry.getKey(value);
+    }
+
     private static synchronized boolean bindEnchantments(String modId) {
         if (enchantmentsBound) return true;
         try {

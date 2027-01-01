@@ -93,7 +93,23 @@ public final class LegacyResourceConverter {
      * @return true if the entry was consumed (written to the output, possibly renamed, or dropped on purpose).
      */
     public boolean accept(String path, byte[] data) {
-        return accept(path, data, true);
+        boolean taken = accept(path, data, true);
+        String plain = taken ? plainFolder(path) : null;
+        if (plain != null) accept(plain, data, true);
+        return taken;
+    }
+
+    /**
+     * {@code assets/some.mod/x} under the folder {@code some_mod}, or null for a folder without a dot. A mod id may hold a dot, NeoForge's may not: the
+     * mod's blocks, items and the files its code asks for are looked up under the name with the underscore (the runtime's Ids.namespace), while its own
+     * files name each other, and its code may read them, with the dot. So such a folder is served under both names.
+     */
+    static String plainFolder(String path) {
+        if (!path.startsWith("assets/")) return null;
+        int end = path.indexOf('/', "assets/".length());
+        int dot = path.indexOf('.', "assets/".length());
+        if (end < 0 || dot < 0 || dot > end) return null;
+        return "assets/" + path.substring("assets/".length(), end).replace('.', '_') + path.substring(end);
     }
 
     /**
@@ -193,8 +209,14 @@ public final class LegacyResourceConverter {
             // legacy ResourceLocations lowercased their paths: "vertex": "bloomVertexBase" named bloomvertexbase.vsh
             data = LegacyShaderConverter.lowercaseShaderRefs(modern, data);
         } else if (modern.endsWith(".mcmeta")) {
+            byte[] written = data;
             data = sanitizeMcmeta(data);
             if (squareAnimationFrames && modern.endsWith(".png.mcmeta")) data = squareFrames(data);
+            // the mod's own code reads the file as it stands in its archive, like the models below
+            if (!java.util.Arrays.equals(written, data)) {
+                if (written.length > 0 && written[0] != (byte) 0xEF && strictJson(written) && sameJson(written, data)) data = written;
+                else output.putIfAbsent(WRITTEN_ROOT + modern, written);
+            }
         } else if (modern.endsWith(".json") && modern.contains("/models/") && !isVanillaShapedModel(data)) {
             // a mod's own data format under models/ (Lycanites Mobs' mob parts: a top-level array): the modern model loader reads every
             // models/**.json as a model and logs an error per file. Staged outside the pack; the legacy resource manager finds it at its original path.
@@ -304,7 +326,7 @@ public final class LegacyResourceConverter {
      */
     public static final String RAW_ROOT = "legacyconnector_raw/";
 
-    /** Folder (in the translated jar) holding every other model and block state as the mod wrote it, where the game's copy says something else. */
+    /** Folder (in the translated jar) holding every other model, block state and .mcmeta file as the mod wrote it, where the game's copy says something else. */
     public static final String WRITTEN_ROOT = "legacyconnector_written/";
 
     /** Whether the game's readers take the text as it is: no comment, single quote or byte order mark that only a lenient reader passes over. */

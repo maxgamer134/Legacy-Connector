@@ -3,6 +3,7 @@ package org.kylebeep.legacyconnector.vb1_7_3.client;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+import org.kylebeep.legacyconnector.v1_7_10.client.LegacyKeyPairing;
 import org.lwjgl.glfw.GLFW;
 import org.slf4j.LoggerFactory;
 
@@ -11,7 +12,7 @@ public class LegacyB173PlainScreen extends Screen {
     private final legacyconnector.vb1_7_3.net.minecraft.client.gui.screen.Screen gui;
     private final Screen returnScreen;
     private boolean failed;
-    private int pendingKey = -1;
+    private final LegacyKeyPairing keys = new LegacyKeyPairing();
 
     public LegacyB173PlainScreen(legacyconnector.vb1_7_3.net.minecraft.client.gui.screen.Screen gui) {
         this(gui,null);
@@ -63,6 +64,7 @@ public class LegacyB173PlainScreen extends Screen {
 
     @Override
     public void tick() {
+        keys.flush(this::legacyKey);
         if (failed) return;
         try {
             gui.mcc$tick(() -> net.minecraft.client.Minecraft.getInstance().screen);
@@ -97,11 +99,7 @@ public class LegacyB173PlainScreen extends Screen {
 
     @Override
     public boolean keyPressed(int key, int scanCode, int modifiers) {
-        if (KeysB173.types(key, modifiers)) {
-            pendingKey = key;
-            return true;
-        }
-        legacyKey(KeysB173.character(key,modifiers), KeysB173.lwjgl(key));
+        KeysB173.press(keys, key, modifiers, this::legacyKey);
         // a screen that swallowed Escape still closes
         if (key == GLFW.GLFW_KEY_ESCAPE && minecraft != null && minecraft.screen == this) onClose();
         return true;
@@ -109,8 +107,7 @@ public class LegacyB173PlainScreen extends Screen {
 
     @Override
     public boolean charTyped(char c, int modifiers) {
-        legacyKey(c, pendingKey < 0 ? 0 : KeysB173.lwjgl(pendingKey));
-        pendingKey = -1;
+        keys.character(c, this::legacyKey);
         return true;
     }
 
@@ -125,6 +122,7 @@ public class LegacyB173PlainScreen extends Screen {
 
     @Override
     public void removed() {
+        keys.clear();
         try {
             gui.removed();
         } catch (RuntimeException | LinkageError e) {

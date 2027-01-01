@@ -47,7 +47,7 @@ public class TileEntityBed extends TileEntity implements org.kylebeep.legacyconn
         var level = mcc$bed == null || world == null ? null : world.mcc$access();
         if (level == null || level.isClientSide()) return;
         var p = mcc$bed.getBlockPos();
-        var now = level.getBlockState(p);
+        var now = org.kylebeep.legacyconnector.core.worldgen.KeptLand.at(level, p).getBlockState(p);
         if (!(now.getBlock() instanceof net.minecraft.world.level.block.BedBlock) || !(org.kylebeep.legacyconnector.core.flatten.ToldByTile.put(level, p,
                 org.kylebeep.legacyconnector.core.flatten.ToldByTile.bed(now, color.getMetadata())) instanceof net.minecraft.world.level.block.entity.BedBlockEntity bed)) return;
         bed.setColor(net.minecraft.world.item.DyeColor.byId(color.getMetadata())); // read from the block once, when it was made

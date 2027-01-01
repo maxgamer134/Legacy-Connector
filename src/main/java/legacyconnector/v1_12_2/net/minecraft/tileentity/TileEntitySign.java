@@ -113,11 +113,11 @@ public class TileEntitySign extends TileEntity implements org.kylebeep.legacycon
         var level = mcc$sign.getLevel();
         if (level == null) { // of a chunk that is still generated: nobody to tell
             mcc$sign.frontText = text;
-            mcc$sign.setChanged();
+            org.kylebeep.legacyconnector.core.NeighbourUpdates.changed(mcc$sign);
             return;
         }
         mcc$sign.setText(text, true);
-        mcc$sign.setChanged();
+        org.kylebeep.legacyconnector.core.NeighbourUpdates.changed(mcc$sign);
         level.sendBlockUpdated(mcc$sign.getBlockPos(), mcc$sign.getBlockState(), mcc$sign.getBlockState(), 3);
     }
 

@@ -573,6 +573,27 @@ public final class NameMappings {
         }
     }
 
+    /**
+     * Subtype {@code sub} has the id {@code base} itself this time: its content lists no subtype 0, and it is the first. Where another one was first (an
+     * earlier build took them in the mod's own order), it had a name or its number: its learned, former and listed names become former ids of
+     * {@code base} ({@link #aliasRenamedSubtypes}). Answers its numbered ids, for the caller to alias as it does those of the other subtypes.
+     */
+    public static java.util.Set<ResourceLocation> plainSubtype(Kind kind, ResourceLocation base, int sub, String legacyModId) {
+        synchronized (ALIASES) {
+            String namespace = base.getNamespace();
+            ResourceLocation from = derived(kind, base);
+            String derivedPath = from.getPath() + "_" + sub;
+            java.util.List<String> had = new java.util.ArrayList<>(LearnedNames.formers(namespace, derivedPath));
+            had.add(LearnedNames.get(namespace, derivedPath));
+            had.add(name(kind, legacyModId, namespace, derivedPath));
+            for (String path : had) if (path != null) noteRenamed(kind, ResourceLocation.fromNamespaceAndPath(namespace, path), base);
+            java.util.Set<ResourceLocation> numbered = new java.util.LinkedHashSet<>();
+            numbered.add(ResourceLocation.fromNamespaceAndPath(namespace, base.getPath() + "_" + sub));
+            numbered.add(ResourceLocation.fromNamespaceAndPath(from.getNamespace(), derivedPath));
+            return numbered;
+        }
+    }
+
     /** Former subtype id -> its id now, per kind; a former id two subtypes claim is in {@link #AMBIGUOUS} instead. */
     private static final Map<Kind, Map<ResourceLocation, ResourceLocation>> RENAMED = new EnumMap<>(Kind.class);
     private static final Map<Kind, java.util.Set<ResourceLocation>> AMBIGUOUS = new EnumMap<>(Kind.class);

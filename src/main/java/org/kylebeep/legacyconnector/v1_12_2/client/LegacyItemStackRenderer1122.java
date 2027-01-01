@@ -113,6 +113,7 @@ public final class LegacyItemStackRenderer1122 extends BlockEntityWithoutLevelRe
             if (teisr == null) teisr = TileEntityItemStackRenderer.instance;
             if (teisr != null) teisr.renderByItem(view); // 1.12 called the one-argument form (it forwards to the two-argument one): Mekanism overrides only that, so its generators, energy cubes and jetpacks drew nothing
         } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
+            RenderContext.failed();
             RenderErrors1122.report("drawing a built-in item model", e);
         } finally {
             Tessellator.mcc$reset();

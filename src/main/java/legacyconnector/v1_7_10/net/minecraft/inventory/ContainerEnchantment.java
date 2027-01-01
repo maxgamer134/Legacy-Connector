@@ -85,8 +85,17 @@ public class ContainerEnchantment extends Container {
         else super.updateProgressBar(id, value);
     }
 
+    public World mcc$world() {
+        return worldPointer;
+    }
+
     @Override
     public void onCraftMatrixChanged(IInventory inv) {
+        mcc$levels(inv);
+        if (org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesEdits.ENCHANTING.listed() && org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesEdits.ENCHANTING.active()) org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesEdits.ENCHANTING.fire(this, inv); // coremod place at its end
+    }
+
+    private void mcc$levels(IInventory inv) {
         if (inv != tableInventory) return;
         ItemStack stack = inv.getStackInSlot(0);
         if (stack != null && stack.isItemEnchantable()) {

@@ -144,6 +144,12 @@ public class Minecraft {
         mcc$invokeInput("startUseItem");
     }
 
+    /** 1.6.4 and older had one method for both buttons (0 left, 1 right); mods call it by reflection to click as long as a button is held. */
+    public void clickMouse(int button) {
+        if (button == 0) clickMouse();
+        else if (button == 1) rightClickMouse();
+    }
+
     /** 1.7.10 {@code func_147112_ai}: middle click picks the block. */
     public void middleClickMouse() {
         mcc$invokeInput("pickBlock");
@@ -336,8 +342,11 @@ public class Minecraft {
     }
 
     public static legacyconnector.v1_7_10.net.minecraft.util.MovingObjectPosition mcc$get$objectMouseOver(Minecraft m) {
-        var hit = mc().hitResult;
-        if (hit == null || hit.getType() == net.minecraft.world.phys.HitResult.Type.MISS) return null;
+        return org.kylebeep.legacyconnector.v1_7_10.client.LegacyHits.of(mc().hitResult);
+    }
+
+    /** The old object for what the crosshair is on; {@code LegacyHits} keeps one for each result. */
+    public static legacyconnector.v1_7_10.net.minecraft.util.MovingObjectPosition mcc$hit(net.minecraft.world.phys.HitResult hit) {
         var at = hit.getLocation();
         var vec = legacyconnector.v1_7_10.net.minecraft.util.Vec3.createVectorHelper(at.x, at.y, at.z);
         if (hit instanceof net.minecraft.world.phys.EntityHitResult e) {
@@ -459,8 +468,9 @@ public class Minecraft {
         return mc().hasSingleplayerServer();
     }
 
+    /** The mods' reload listeners have run when this returns, as in 1.7.10; the packs themselves are read again at the end of the tick. */
     public void refreshResources() {
-        org.kylebeep.legacyconnector.core.client.LegacyResourceRefresh.request();
+        org.kylebeep.legacyconnector.core.client.LegacyResourceRefresh.request(org.kylebeep.legacyconnector.v1_7_10.client.LegacySprites.ModResources::mcc$asked);
     }
 
     /** Reloads the resource packs at the end of the tick (mods ask for it from anywhere; the reload itself runs on the render thread). */
@@ -603,11 +613,44 @@ public class Minecraft {
 
     private legacyconnector.v1_7_10.net.minecraft.client.multiplayer.ServerData serverData;
     private net.minecraft.client.multiplayer.ServerData serverDataSource;
+    /** The server a mod named before it connects itself; once the game is on a server, that one counts. */
+    private legacyconnector.v1_7_10.net.minecraft.client.multiplayer.ServerData serverChosen;
+
+    public void setServerData(legacyconnector.v1_7_10.net.minecraft.client.multiplayer.ServerData data) {
+        serverChosen = data;
+    }
+
+    private String serverName;
+    private int serverPort;
+
+    /** The server to join when the game starts (its start is over when mods run: kept, as it was then). */
+    public void setServer(String name, int port) {
+        serverName = name;
+        serverPort = port;
+    }
+
+    /** Ends the world this game hosts, if there is one. */
+    public static void stopIntegratedServer() {
+        var server = getMinecraft().getIntegratedServer();
+        if (server != null) server.initiateShutdown();
+    }
+
+    /** A piece of a 256x256 texture, one pixel for one. */
+    public void scaledTessellator(int x, int y, int u, int v, int width, int height) {
+        float f = 0.00390625F;
+        var tessellator = legacyconnector.v1_7_10.net.minecraft.client.renderer.Tessellator.mcc$get$instance();
+        tessellator.startDrawingQuads();
+        tessellator.addVertexWithUV(x, y + height, 0.0D, u * f, (v + height) * f);
+        tessellator.addVertexWithUV(x + width, y + height, 0.0D, (u + width) * f, (v + height) * f);
+        tessellator.addVertexWithUV(x + width, y, 0.0D, (u + width) * f, v * f);
+        tessellator.addVertexWithUV(x, y, 0.0D, u * f, v * f);
+        tessellator.draw();
+    }
 
     /** The multiplayer server the client is connected to (null in single player), as a legacy server entry. */
     public legacyconnector.v1_7_10.net.minecraft.client.multiplayer.ServerData getCurrentServerData() {
         var modern = mc().getCurrentServer();
-        if (modern == null) return null;
+        if (modern == null) return mc().level == null ? serverChosen : null;
         if (modern != serverDataSource || serverData == null) {
             serverDataSource = modern;
             serverData = new legacyconnector.v1_7_10.net.minecraft.client.multiplayer.ServerData(modern.name, modern.ip);
@@ -666,10 +709,20 @@ public class Minecraft {
         return renderer == null ? "" : renderer.getSectionStatistics();
     }
 
-    /** 1.2.5 {@code getEntityDebug()}: the entity statistics line of the renderer ("E: 5/20, B: 0, ..."). */
+    /** The entity statistics line of the renderer, in 1.7.10's form ("E: 5/20. B: 0, I: 15"): information panels cut their numbers out of it. */
     public String getEntityDebug() {
         var renderer = mc().levelRenderer;
-        return renderer == null ? "" : renderer.getEntityStatistics();
+        return renderer == null ? "" : mcc$entityLine(renderer.getEntityStatistics());
+    }
+
+    private static final java.util.regex.Pattern MODERN_ENTITY_LINE = java.util.regex.Pattern.compile("E: (\\d+)/(\\d+), B: (\\d+)");
+
+    /** "E: rendered/total. B: hidden, I: the rest" from the modern "E: rendered/total, B: hidden, SD: distance". */
+    static String mcc$entityLine(String modern) {
+        var m = MODERN_ENTITY_LINE.matcher(modern);
+        if (!m.lookingAt()) return modern;
+        int rendered = Integer.parseInt(m.group(1)), total = Integer.parseInt(m.group(2)), hidden = Integer.parseInt(m.group(3));
+        return "E: " + rendered + "/" + total + ". B: " + hidden + ", I: " + (total - hidden - rendered);
     }
 
     /** 1.2.5 {@code debugInfoEntities()}: "P: particles. T: entities of the world". */
@@ -697,6 +750,14 @@ public class Minecraft {
     }
 
     /** Phantom: the ticks a click into the air blocks the next one. */
+    /** Phantom field of 1.2.5 and older: the client's ticks since the game started. */
+    @Deprecated
+    public int ticksRan;
+
+    public static int mcc$get$ticksRan(Minecraft m) {
+        return mc() == null ? 0 : mc().gui.getGuiTicks();
+    }
+
     @Deprecated
     public int leftClickCounter;
 

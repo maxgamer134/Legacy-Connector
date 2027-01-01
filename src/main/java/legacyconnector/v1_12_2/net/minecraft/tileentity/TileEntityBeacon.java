@@ -164,7 +164,7 @@ public class TileEntityBeacon extends TileEntityLockable implements legacyconnec
             setField(0, compound.getInteger("Levels"));
             setField(1, compound.getInteger("Primary"));
             setField(2, compound.getInteger("Secondary"));
-            mcc$beacon.setChanged();
+            org.kylebeep.legacyconnector.core.NeighbourUpdates.changed(mcc$beacon);
             return;
         }
         primaryEffect = isBeaconEffect(compound.getInteger("Primary"));
@@ -227,9 +227,28 @@ public class TileEntityBeacon extends TileEntityLockable implements legacyconnec
 
     /** Looks at the beam and the pyramid again and gives the effects (also asked when a neighbour changes and by the block event 1). */
     public void updateBeacon() {
-        if (world == null || mcc$beacon != null) return;
+        if (world == null) return;
+        if (mcc$beacon != null) mcc$powers(); // the game's own looks for itself, over some ticks; who asks for it here gets it at once, as ever
         updateSegmentColors();
+        if (mcc$beacon != null) mcc$beacon.levels = levels;
         addEffectsToPlayers();
+    }
+
+    /** The level and the effects of the game's beacon. */
+    private void mcc$powers() {
+        mcc$refresh();
+        primaryEffect = mcc$power("primaryPower");
+        secondaryEffect = mcc$power("secondaryPower");
+    }
+
+    private Potion mcc$power(String field) {
+        try {
+            var f = net.minecraft.world.level.block.entity.BeaconBlockEntity.class.getDeclaredField(field);
+            f.setAccessible(true);
+            return f.get(mcc$beacon) instanceof net.minecraft.core.Holder<?> h && h.value() instanceof net.minecraft.world.effect.MobEffect effect ? org.kylebeep.legacyconnector.v1_12_2.entity.Effects1122.legacy(effect) : null;
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            return null;
+        }
     }
 
     private void addEffectsToPlayers() {
@@ -258,7 +277,6 @@ public class TileEntityBeacon extends TileEntityLockable implements legacyconnec
      * here the running world's top and bottom.
      */
     private void updateSegmentColors() {
-        if (mcc$beacon != null) return; // the modern beacon keeps its own
         int x = pos.getX(), y = pos.getY(), z = pos.getZ();
         int before = levels;
         levels = 0;
@@ -378,6 +396,11 @@ public class TileEntityBeacon extends TileEntityLockable implements legacyconnec
         public int getHeight() {
             return height;
         }
+    }
+
+    @Override
+    public legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound getUpdateTag() {
+        return writeToNBT(new legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound());
     }
 
     @Override

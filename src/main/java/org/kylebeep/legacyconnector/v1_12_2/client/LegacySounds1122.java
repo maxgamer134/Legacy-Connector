@@ -10,6 +10,7 @@ import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
+import org.kylebeep.legacyconnector.core.client.SoundWalks;
 
 /** 1.12.2 sounds as modern sound instances: the sound event id is the same, tickable sounds are updated by the modern sound manager. */
 public final class LegacySounds1122 {
@@ -39,10 +40,9 @@ public final class LegacySounds1122 {
     public static SoundInstance instance(ISound sound) {
         if (sound == null || sound.getSoundLocation() == null) return null;
         var id = org.kylebeep.legacyconnector.v1_12_2.bridge.Vanilla1122.soundId(sound.getSoundLocation().mcc$modern());
-        net.minecraft.client.resources.sounds.Sound entry = fixedEntry(sound, id);
         SoundInstance instance;
         if (sound instanceof ITickableSound tickable) {
-            instance = new Tickable(tickable, id, source(sound), entry);
+            instance = new Tickable(tickable, id, source(sound));
         } else {
             // no attenuation is no fall-off; only a sound without a position plays at the listener (see LegacySoundPlacement)
             boolean none = sound.getAttenuationType() == ISound.AttenuationType.NONE;
@@ -50,9 +50,9 @@ public final class LegacySounds1122 {
             // where the point shows in the world: a sound of a block on a ship plays at the ship (see WorldPositions)
             var at = relative ? new net.minecraft.world.phys.Vec3(sound.getXPosF(), sound.getYPosF(), sound.getZPosF())
                     : org.kylebeep.legacyconnector.core.WorldPositions.projectClient(sound.getXPosF(), sound.getYPosF(), sound.getZPosF());
-            instance = new Simple(id, source(sound), sound.getVolume(), sound.getPitch(), sound.canRepeat(),
+            instance = new Simple(sound, id, source(sound), sound.canRepeat(),
                     sound.getRepeatDelay(), none ? SoundInstance.Attenuation.NONE : SoundInstance.Attenuation.LINEAR,
-                    at.x, at.y, at.z, relative, entry);
+                    at.x, at.y, at.z, relative);
         }
         synchronized (PLAYING) {
             PLAYING.put(sound, new java.lang.ref.WeakReference<>(instance));
@@ -60,57 +60,82 @@ public final class LegacySounds1122 {
         return instance;
     }
 
-    /**
-     * The sound file a legacy sound plays when its name is no sound event, or null. 1.12's SoundManager played {@code getSound()}, the entry
-     * {@code createAccessor} picked, and a sound may answer that entry's own name as its location (a music handler's wrapper that forces one
-     * track of an event does): played by that name the modern engine found no event and stayed silent.
-     */
-    private static net.minecraft.client.resources.sounds.Sound fixedEntry(ISound sound, net.minecraft.resources.ResourceLocation id) {
-        try {
-            if (Minecraft.getInstance().getSoundManager().getSoundEvent(id) != null) return null;
-            var entry = sound.getSound();
-            if (entry == null) {
-                sound.createAccessor(legacyconnector.v1_12_2.net.minecraft.client.Minecraft.getMinecraft().getSoundHandler());
-                entry = sound.getSound();
+    /** Whether a modern instance plays a mod's sound. */
+    public static boolean isLegacy(SoundInstance instance) {
+        return of(instance) != null;
+    }
+
+    private static ISound of(SoundInstance instance) {
+        synchronized (PLAYING) {
+            for (var e : PLAYING.entrySet()) {
+                var made = e.getValue().get();
+                // the engine may play the sound as its wrapper (SoundEngineWrappedSoundMixin)
+                if (made != null && (made == instance || org.kylebeep.legacyconnector.v1_7_10.client.LegacyAttenuation.playing(made) == instance)) return e.getKey();
             }
-            if (entry == null || entry == legacyconnector.v1_12_2.net.minecraft.client.audio.SoundHandler.MISSING_SOUND || entry.getSoundLocation() == null
-                    || entry.getType() != legacyconnector.v1_12_2.net.minecraft.client.audio.Sound.Type.FILE) return null;
-            return new net.minecraft.client.resources.sounds.Sound(entry.getSoundLocation().mcc$modern(),
-                    net.minecraft.util.valueproviders.ConstantFloat.of(entry.getVolume()), net.minecraft.util.valueproviders.ConstantFloat.of(entry.getPitch()),
-                    entry.getWeight(), net.minecraft.client.resources.sounds.Sound.Type.FILE, entry.isStreaming(), false, 16);
+        }
+        return null;
+    }
+
+    /** A mod's {@code PlaySoundEvent} handler took the sound away, or put another in its place: it does not play. */
+    static void refused(SoundInstance instance) {
+        ISound mods = of(instance);
+        if (mods == null) return;
+        synchronized (PLAYING) {
+            var made = PLAYING.get(mods);
+            if (made != null) STARTED.remove(made.get());
+        }
+    }
+
+    /**
+     * What 1.12's {@code SoundManager.playSound} did with every sound, whatever its name: the sound picks its file ({@code createAccessor}; none, and nothing
+     * plays), the listeners hear of it, and what {@code getSound} then answers is played. {@code entry} is given that file.
+     */
+    static net.minecraft.client.sounds.WeighedSoundEvents picked(ISound sound, net.minecraft.resources.ResourceLocation id,
+            java.util.function.Consumer<net.minecraft.client.resources.sounds.Sound> entry) {
+        try {
+            var event = sound.createAccessor(legacyconnector.v1_12_2.net.minecraft.client.Minecraft.getMinecraft().getSoundHandler());
+            if (event == null) return null;
+            legacyconnector.v1_12_2.net.minecraft.client.audio.SoundHandler.mcc$tell(sound, event);
+            var file = sound.getSound();
+            entry.accept(file == null || file == legacyconnector.v1_12_2.net.minecraft.client.audio.SoundHandler.MISSING_SOUND
+                    ? net.minecraft.client.sounds.SoundManager.EMPTY_SOUND : file.mcc$played());
+            return event.mcc$modern(id);
         } catch (RuntimeException | LinkageError e) {
+            org.slf4j.LoggerFactory.getLogger("LegacyConnector/Sound").warn("The 1.12.2 sound {} could not be played: {}", id, e.toString());
             return null;
         }
     }
 
-    /** The sound event of an instance that plays a fixed file ({@link #fixedEntry}): resolving gives that file. */
-    private static net.minecraft.client.sounds.WeighedSoundEvents resolveFixed(net.minecraft.resources.ResourceLocation id) {
-        return new net.minecraft.client.sounds.WeighedSoundEvents(id, null);
-    }
-
-    /** A plain legacy sound; with an entry, it plays that file instead of resolving its name. */
+    /** A plain legacy sound: it picks its file itself, and answers its volume and pitch with that file's in them. */
     private static final class Simple extends SimpleSoundInstance {
-        private final net.minecraft.client.resources.sounds.Sound entry;
+        private final ISound legacy;
 
-        Simple(net.minecraft.resources.ResourceLocation id, SoundSource source, float volume, float pitch, boolean looping, int delay,
-                SoundInstance.Attenuation attenuation, double x, double y, double z, boolean relative, net.minecraft.client.resources.sounds.Sound entry) {
-            super(id, source, volume, pitch, RandomSource.create(), looping, delay, attenuation, x, y, z, relative);
-            this.entry = entry;
+        Simple(ISound legacy, net.minecraft.resources.ResourceLocation id, SoundSource source, boolean looping, int delay, SoundInstance.Attenuation attenuation,
+                double x, double y, double z, boolean relative) {
+            super(id, source, 1.0F, 1.0F, RandomSource.create(), looping, delay, attenuation, x, y, z, relative);
+            this.legacy = legacy;
         }
 
         @Override
         public net.minecraft.client.sounds.WeighedSoundEvents resolve(net.minecraft.client.sounds.SoundManager manager) {
-            if (entry == null) return super.resolve(manager);
-            this.sound = entry;
-            return resolveFixed(getLocation());
+            return picked(legacy, getLocation(), file -> sound = file);
+        }
+
+        @Override
+        public float getVolume() {
+            return legacy.getVolume();
+        }
+
+        @Override
+        public float getPitch() {
+            return legacy.getPitch();
         }
     }
 
     /** The legacy sound a modern instance plays, or a record standing in for a modern sound (for PlaySoundEvent handlers). */
     public static ISound legacy(SoundInstance instance) {
-        synchronized (PLAYING) {
-            for (var e : PLAYING.entrySet()) if (e.getValue().get() == instance) return e.getKey();
-        }
+        ISound mods = of(instance);
+        if (mods != null) return mods;
         var id = org.kylebeep.legacyconnector.v1_12_2.bridge.Vanilla1122.legacySoundId(instance.getLocation());
         legacyconnector.v1_12_2.net.minecraft.util.SoundCategory category;
         try {
@@ -127,14 +152,22 @@ public final class LegacySounds1122 {
     }
 
     public static void play(ISound sound, int delay) {
-        SoundInstance instance = instance(sound);
+        SoundInstance known;
+        synchronized (PLAYING) {
+            var ref = PLAYING.get(sound);
+            known = ref == null ? null : ref.get();
+        }
+        // the sound is its own key in 1.12.2's queue: it waits once, and one queued again while it starts is taken out by the engine right after
+        SoundInstance instance = delay > 0 && SoundWalks.starting(known) ? known : instance(sound);
         if (instance == null) return;
-        var manager = Minecraft.getInstance().getSoundManager();
         synchronized (PLAYING) {
             STARTED.put(instance, System.nanoTime());
         }
-        if (delay > 0) manager.playDelayed(instance, delay);
-        else manager.play(instance);
+        org.kylebeep.legacyconnector.core.client.EngineSounds.putBack(instance);
+        SoundWalks.onGameThread(manager -> {
+            if (delay > 0) SoundWalks.queue(manager, known, instance, delay);
+            else manager.play(instance);
+        });
     }
 
     public static boolean isPlaying(ISound sound) {
@@ -145,14 +178,14 @@ public final class LegacySounds1122 {
             instance = ref == null ? null : ref.get();
             started = instance == null ? null : STARTED.get(instance);
         }
-        if (instance == null) return false;
+        if (instance == null || org.kylebeep.legacyconnector.core.client.EngineSounds.takenOut(instance)) return false;
         if (Minecraft.getInstance().getSoundManager().isActive(instance)) return true;
         return started != null && System.nanoTime() - started < START_GRACE_NANOS && !(instance instanceof AbstractTickableSoundInstance t && t.isStopped());
     }
 
     /**
      * The sounds still playing, the game's own too, each with a source name (1.12's {@code SoundManager.invPlayingSounds}: sound to paulscode source).
-     * A snapshot: changing it changes nothing.
+     * A snapshot: changing it changes nothing, {@link #takeOut} does.
      */
     public static Map<ISound, String> playing() {
         return playing(org.kylebeep.legacyconnector.core.client.EngineSounds.now(), Minecraft.getInstance().getSoundManager()::isActive);
@@ -166,10 +199,10 @@ public final class LegacySounds1122 {
                 var value = e.getValue().get();
                 if (value == null) continue;
                 known.add(org.kylebeep.legacyconnector.v1_7_10.client.LegacyAttenuation.playing(value)); // the engine may play the sound as its wrapper
-                if (active.test(value)) out.put(e.getKey(), sourceName(value));
+                if (active.test(value) && !org.kylebeep.legacyconnector.core.client.EngineSounds.takenOut(value)) out.put(e.getKey(), sourceName(value));
             }
             for (SoundInstance games : engine) {
-                if (known.contains(games)) continue;
+                if (known.contains(games) || org.kylebeep.legacyconnector.core.client.EngineSounds.takenOut(games)) continue;
                 ISound view = legacy(games);
                 PLAYING.put(view, new java.lang.ref.WeakReference<>(games)); // so that a mod can ask for it and stop it
                 out.put(view, sourceName(games));
@@ -185,7 +218,7 @@ public final class LegacySounds1122 {
             var ref = PLAYING.get(sound);
             value = ref == null ? null : ref.get();
         }
-        return value != null && Minecraft.getInstance().getSoundManager().isActive(value) ? sourceName(value) : null;
+        return value != null && !org.kylebeep.legacyconnector.core.client.EngineSounds.takenOut(value) && Minecraft.getInstance().getSoundManager().isActive(value) ? sourceName(value) : null;
     }
 
     /** Every legacy sound the engine was given and that is still held, with its modern instance. */
@@ -244,48 +277,68 @@ public final class LegacySounds1122 {
         return true;
     }
 
+    /** A mod takes the sound out of the sound manager's map: it goes on, but the manager has forgotten it (no longer playing for it, not stopped by it). */
+    public static void takeOut(Object sound) {
+        synchronized (PLAYING) {
+            var ref = PLAYING.get(sound);
+            if (ref != null) org.kylebeep.legacyconnector.core.client.EngineSounds.takeOut(ref.get());
+        }
+    }
+
     public static void stop(ISound sound) {
         SoundInstance instance;
         synchronized (PLAYING) {
             var ref = PLAYING.remove(sound);
             instance = ref == null ? null : ref.get();
         }
-        if (instance != null) Minecraft.getInstance().getSoundManager().stop(instance);
+        if (instance != null && !org.kylebeep.legacyconnector.core.client.EngineSounds.takenOut(instance)) SoundWalks.onGameThread(manager -> manager.stop(instance));
     }
 
     /** A tickable legacy sound: each tick runs its update and copies its position, volume and pitch. */
     private static final class Tickable extends AbstractTickableSoundInstance {
         private final ITickableSound legacy;
-        private final net.minecraft.client.resources.sounds.Sound entry;
 
-        Tickable(ITickableSound legacy, net.minecraft.resources.ResourceLocation id, SoundSource source, net.minecraft.client.resources.sounds.Sound entry) {
+        Tickable(ITickableSound legacy, net.minecraft.resources.ResourceLocation id, SoundSource source) {
             super(net.minecraft.sounds.SoundEvent.createVariableRangeEvent(id), source, RandomSource.create());
             this.legacy = legacy;
-            this.entry = entry;
             this.looping = legacy.canRepeat();
             this.delay = legacy.getRepeatDelay();
             // no attenuation is no fall-off; only a sound without a position plays at the listener (see LegacySoundPlacement)
             boolean none = legacy.getAttenuationType() == ISound.AttenuationType.NONE;
             this.relative = none && org.kylebeep.legacyconnector.core.LegacySoundPlacement.atListener(legacy.getXPosF(), legacy.getYPosF(), legacy.getZPosF());
             this.attenuation = none ? Attenuation.NONE : Attenuation.LINEAR;
-            copy();
+            place(); // volume and pitch are asked once the file is picked, as ever: many a sound of a mod's cannot answer before
         }
 
         private void copy() {
+            place();
+            this.volume = legacy.getVolume();
+            this.pitch = legacy.getPitch();
+        }
+
+        private void place() {
             var at = relative ? new net.minecraft.world.phys.Vec3(legacy.getXPosF(), legacy.getYPosF(), legacy.getZPosF())
                     : org.kylebeep.legacyconnector.core.WorldPositions.projectClient(legacy.getXPosF(), legacy.getYPosF(), legacy.getZPosF());
             this.x = at.x;
             this.y = at.y;
             this.z = at.z;
-            this.volume = legacy.getVolume();
-            this.pitch = legacy.getPitch();
         }
 
         @Override
         public net.minecraft.client.sounds.WeighedSoundEvents resolve(net.minecraft.client.sounds.SoundManager manager) {
-            if (entry == null) return super.resolve(manager);
-            this.sound = entry;
-            return resolveFixed(getLocation());
+            var event = picked(legacy, getLocation(), file -> sound = file);
+            if (event != null) copy(); // the file picked has a say in the volume and the pitch
+            return event;
+        }
+
+        @Override
+        public float getVolume() {
+            return volume;
+        }
+
+        @Override
+        public float getPitch() {
+            return pitch;
         }
 
         @Override

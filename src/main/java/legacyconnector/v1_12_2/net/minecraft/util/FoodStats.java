@@ -7,7 +7,7 @@ import legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound;
  * The fields mods read directly are phantom fields answered from the modern data.
  */
 public class FoodStats {
-    private final net.minecraft.world.food.FoodData modern;
+    private net.minecraft.world.food.FoodData modern;
 
     /** Phantom fields: accesses are redirected to the {@code mcc$get$}/{@code mcc$set$} accessors below. */
     @Deprecated
@@ -34,6 +34,16 @@ public class FoodStats {
     public static FoodStats mcc$of(net.minecraft.world.food.FoodData modern) {
         if (modern instanceof org.kylebeep.legacyconnector.v1_12_2.entity.LegacyFoodData1122 own) return own.owner();
         return new FoodStats(modern);
+    }
+
+    /** The player's world was left: the numbers stay as they are, the player's own food data (which knows the player) goes. A mod's own food data stays. */
+    public final void mcc$left() {
+        if (modern.getClass() != net.minecraft.world.food.FoodData.class) return;
+        net.minecraft.nbt.CompoundTag now = new net.minecraft.nbt.CompoundTag();
+        modern.addAdditionalSaveData(now);
+        net.minecraft.world.food.FoodData last = new net.minecraft.world.food.FoodData();
+        last.readAdditionalSaveData(now);
+        modern = last;
     }
 
     public net.minecraft.world.food.FoodData mcc$modern() {
@@ -90,7 +100,7 @@ public class FoodStats {
 
     public void addStats(int foodLevelIn, float foodSaturationModifier) {
         // coremod hook site (no-op unless listed): FoodData.eat is the place (FoodDataGame1122Mixin, CoremodSitesGame1122.FOOD_ADDITION)
-        modern.eat(foodLevelIn, foodSaturationModifier);
+        org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesHeads.feed(this, modern, foodLevelIn, foodSaturationModifier);
     }
 
     public void addStats(legacyconnector.v1_12_2.net.minecraft.item.ItemFood foodItem, legacyconnector.v1_12_2.net.minecraft.item.ItemStack stack) {

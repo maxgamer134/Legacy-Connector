@@ -45,6 +45,16 @@ class DimensionIdsTest {
         assertEquals(h, t.legacyOf(h));
     }
 
+    @Test
+    void modsOfOneJarAreOneOwner() {
+        assertTrue(DimensionIds.sameOwner("ModA", "moda"));
+        assertFalse(DimensionIds.sameOwner("moda", "modb"));
+        assertFalse(DimensionIds.sameOwner(null, "modb"));
+        assertTrue(DimensionIds.oneJar(DimensionIdsTest.class, WorldProviderPocketPlane.class));
+        assertFalse(DimensionIds.oneJar(DimensionIdsTest.class, String.class));
+        assertFalse(DimensionIds.oneJar(String.class, DimensionIdsTest.class));
+    }
+
     static class WorldProviderPocketPlane {}
     static class LOTRWorldProviderMiddleEarth {}
     static class BedrockWorldProvider {}

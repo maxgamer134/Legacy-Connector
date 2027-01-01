@@ -24,6 +24,15 @@ import org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122;
  * and jump controls stand behind the legacy helpers unless a mod replaces them.
  */
 public abstract class EntityLiving extends EntityLivingBase {
+    /** No AI (1) and left-handed (2). */
+    private static final legacyconnector.v1_12_2.net.minecraft.network.datasync.DataParameter<Byte> AI_FLAGS = org.kylebeep.legacyconnector.v1_12_2.entity.VanillaDataKey1122.of(11,
+            legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.BYTE, EntityLiving.class, (byte) 0,
+            e -> (byte) ((e.isAIDisabled() ? 1 : 0) | (e.isLeftHanded() ? 2 : 0)),
+            (e, flags) -> {
+                e.setNoAI((flags & 1) != 0);
+                e.setLeftHanded((flags & 2) != 0);
+            });
+
     /** Where a creature type spawns (1.12's {@code EntityLiving.SpawnPlacementType}). */
     public enum SpawnPlacementType {
         ON_GROUND(null), IN_AIR(null), IN_WATER(null);
@@ -110,6 +119,13 @@ public abstract class EntityLiving extends EntityLivingBase {
         // views of vanilla mobs: legacy tasks a mod adds run as modern goals
         tasks.mcc$bindGoals(this, false);
         targetTasks.mcc$bindGoals(this, true);
+    }
+
+    @Override
+    public void mcc$left() {
+        super.mcc$left();
+        tasks.mcc$left();
+        targetTasks.mcc$left();
     }
 
     private Mob mcc$mob() {
@@ -688,6 +704,11 @@ public abstract class EntityLiving extends EntityLivingBase {
         if (m instanceof org.kylebeep.legacyconnector.v1_12_2.entity.LivingHost1122 h && h.mcc$legacy() == this && player.mcc$entity instanceof net.minecraft.world.entity.player.Player p) {
             return h.mcc$superMobInteract(p, mcc$hand(hand)).consumesAction();
         }
+        // a creature of the game: the mod calls it itself (feeding a wolf bones from a machine), so the game's own answer; not while the game's click is asked about
+        if (m instanceof org.kylebeep.legacyconnector.mixin.MobInteractInvoker1122 own && !mcc$hosted() && player != null
+                && player.mcc$entity instanceof net.minecraft.world.entity.player.Player p && !org.kylebeep.legacyconnector.v1_12_2.entity.MixedViews1122.forwarding()) {
+            return own.legacyconnector$mobInteract(p, mcc$hand(hand)).consumesAction();
+        }
         return false;
     }
 
@@ -882,7 +903,7 @@ public abstract class EntityLiving extends EntityLivingBase {
         if (m instanceof Mob modern && world != null && world.mcc$access() instanceof net.minecraft.world.level.ServerLevelAccessor level
                 && (!(level instanceof net.minecraft.server.level.ServerLevel live) || live.getServer().isSameThread())) {
             // a mob of the game: its modern spawn setup, which gives it its gear
-            modern.finalizeSpawn(level, difficulty == null ? level.getCurrentDifficultyAt(modern.blockPosition()) : mcc$modernDifficulty(difficulty, m),
+            modern.finalizeSpawn(level, difficulty == null ? org.kylebeep.legacyconnector.core.LocalDifficulty.at(level, modern.blockPosition()) : mcc$modernDifficulty(difficulty, m),
                     net.minecraft.world.entity.MobSpawnType.MOB_SUMMONED, org.kylebeep.legacyconnector.v1_12_2.entity.SpawnData1122.Group.modern(livingdata));
             return livingdata;
         }

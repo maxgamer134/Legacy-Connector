@@ -28,9 +28,11 @@ public final class ReflectiveAdapters1201 {
         try {
             if (owner == ModConfig.class && "setConfigData".equals(name) && params.length == 1 && params[0] == CommentedConfig.class)
                 return ReflectiveAdapters1201.class.getMethod("setConfigData", ModConfig.class, CommentedConfig.class);
-            // Forge's private ModConfig.fireEvent(IConfigEvent) (Configured fires a config's loading/reloading event through it)
+            // Forge's private ModConfig.fireEvent(IConfigEvent) (Configured fires a config's loading/reloading event through it); up to Forge 36 it took
+            // the event itself, ModConfig.ModConfigEvent
             if (owner == ModConfig.class && "fireEvent".equals(name) && params.length == 1
-                    && params[0] == legacyconnector.v1_20_1.net.minecraftforge.fml.config.IConfigEvent.class)
+                    && (params[0] == legacyconnector.v1_20_1.net.minecraftforge.fml.config.IConfigEvent.class
+                    || params[0] == net.neoforged.fml.event.config.ModConfigEvent.class))
                 return ReflectiveAdapters1201.class.getMethod("fireEvent", ModConfig.class, params[0]);
             // Forge's private ConfigTracker.openConfig(config, basePath): a mod that resets a server config deletes its file and opens it again
             // through it (FML 4's takes a third path, the default configs)
@@ -251,6 +253,12 @@ public final class ReflectiveAdapters1201 {
         net.neoforged.fml.ModList.get().getModContainerById(config.getModId()).ifPresent(c -> FacadeCompat.dispatchConfigEvent(c, event));
     }
 
+    /** {@code ModConfig.fireEvent(ModConfigEvent)} of Forge 32 to 36: the event itself, to the same listeners. */
+    public static void fireEvent(ModConfig config, net.neoforged.fml.event.config.ModConfigEvent event) {
+        if (config == null) return;
+        net.neoforged.fml.ModList.get().getModContainerById(config.getModId()).ifPresent(c -> FacadeCompat.dispatchConfigEvent(c, event));
+    }
+
     /**
      * {@code ConfigTracker.openConfig(config, basePath)} (Forge 1.16.5-1.20.1, private; the tracker is not used, FML 4's method is static): opens the config's file under the base path, made from the default configs or the spec's defaults when it is missing. Forge kept server
      * configs in the world's {@code serverconfig} folder, the path such a caller passes; FML 4 keeps them where it opened them (the config folder), so a
@@ -444,7 +452,7 @@ public final class ReflectiveAdapters1201 {
     }
 
     @SuppressWarnings({"deprecation", "removal"})
-    private static java.lang.invoke.MethodHandles.Lookup trustedLookup() throws ReflectiveOperationException {
+    static java.lang.invoke.MethodHandles.Lookup trustedLookup() throws ReflectiveOperationException {
         java.lang.reflect.Field unsafeField = sun.misc.Unsafe.class.getDeclaredField("theUnsafe");
         unsafeField.setAccessible(true);
         sun.misc.Unsafe unsafe = (sun.misc.Unsafe) unsafeField.get(null);

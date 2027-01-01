@@ -18,7 +18,7 @@ import org.kylebeep.legacyconnector.util.Declared;
  * {@code Enchantment.canApplyAtEnchantingTable}): those mixins now apply to the stand-ins. A view has the stand-in class 1.20.1 had for its entry and
  * answers from the entry's data, so it says what 1.21.1 says until a mixin changes a method. The engine's own work points
  * ({@code EnchantmentViews1201Mixin}: anvil, enchanting table, compatibility, level and cost range) ask the view only when its class carries a mixin;
- * otherwise nothing changes.
+ * otherwise nothing changes. Compatibility also asks when one of the two is a mod's own enchantment.
  *
  * <p>Not carried (1.21.1 decides them from tags and effect components, which no legacy method feeds): {@code isTreasureOnly}, {@code isDiscoverable},
  * {@code isTradeable}, {@code isCurse}, {@code isAllowedOnBooks}, {@code getDamageBonus}, {@code getDamageProtection}, {@code doPostAttack},
@@ -216,7 +216,7 @@ public final class LegacyEnchantmentViews {
      */
     public static boolean supports(ItemStack stack, Holder<Enchantment> holder, boolean original) {
         LegacyEnchantment view = ownOrMixed(holder);
-        if (view == null) return original;
+        if (view == null) return ASKING.get() || !ANSWERS.get(stack.getItem().getClass()) ? original : itemSays(stack, holder, original);
         ASKING.set(Boolean.TRUE);
         try {
             return view.canEnchant(stack);
@@ -224,6 +224,46 @@ public final class LegacyEnchantmentViews {
             return original;
         } finally {
             ASKING.set(Boolean.FALSE);
+        }
+    }
+
+    /** Whether an old mod's item class has a {@code canApplyAtEnchantingTable} of its own (translated to {@code isPrimaryItemFor}). */
+    private static final ClassValue<Boolean> ANSWERS = new ClassValue<>() {
+        @Override
+        protected Boolean computeValue(Class<?> type) {
+            return answers(type, org.kylebeep.legacyconnector.util.LegacyCallers::fromTranslatedJar);
+        }
+    };
+
+    static boolean answers(Class<?> type, java.util.function.Predicate<Class<?>> translated) {
+        for (Class<?> c = type; c != null && c != net.minecraft.world.item.Item.class; c = c.getSuperclass()) {
+            if (!translated.test(c)) continue;
+            for (Method m : Declared.methods(c)) {
+                if (m.getName().equals("isPrimaryItemFor") && m.getParameterCount() == 2 && m.getParameterTypes()[0] == ItemStack.class) return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * The anvil and an item with an answer of its own: Forge's {@code Enchantment.canEnchant} was {@code canApplyAtEnchantingTable}, which asked the item, so
+     * its yes and its no counted in the anvil too. Three kinds of the game's took more items without asking: the damage enchantments every axe, thorns
+     * every armour, unbreaking everything that wears out. Enchantments of newer mods keep their own rule.
+     */
+    static boolean itemSays(ItemStack stack, Holder<Enchantment> holder, boolean original) {
+        var key = holder.unwrapKey().orElse(null);
+        if (key == null || !"minecraft".equals(key.location().getNamespace())) return original;
+        boolean anyway = switch (key.location().getPath()) {
+            case "sharpness", "smite", "bane_of_arthropods" -> stack.getItem() instanceof net.minecraft.world.item.AxeItem;
+            case "thorns" -> stack.getItem() instanceof net.minecraft.world.item.ArmorItem;
+            case "unbreaking" -> stack.isDamageableItem();
+            default -> false;
+        };
+        if (anyway) return true;
+        try {
+            return stack.getItem().isPrimaryItemFor(stack, holder);
+        } catch (RuntimeException e) {
+            return original;
         }
     }
 
@@ -424,21 +464,40 @@ public final class LegacyEnchantmentViews {
 
     private static final org.slf4j.Logger LOG_ONCE = org.slf4j.LoggerFactory.getLogger("LegacyConnector/Enchantments");
 
-    /** {@code Enchantment.areCompatible}: 1.20.1 asked both enchantments' {@code checkCompatibility}. */
+    /**
+     * {@code Enchantment.areCompatible} (the anvil, the enchanting table, {@code /enchant} and loot ask it): 1.20.1 asked both enchantments'
+     * {@code checkCompatibility}. A mod's own enchantment answers itself, also about the game's and other mods' enchantments: the {@code exclusive_set} the
+     * generated pack wrote names the legacy enchantments it refused while the pack was built, and nothing else.
+     */
     public static boolean compatible(Holder<Enchantment> first, Holder<Enchantment> second, boolean original) {
-        LegacyEnchantment a = mixedView(first);
-        LegacyEnchantment b = mixedView(second);
+        LegacyEnchantment a = ownOrMixed(first);
+        LegacyEnchantment b = ownOrMixed(second);
         if (a == null && b == null) return original;
         ASKING.set(Boolean.TRUE);
         try {
-            LegacyEnchantment va = a != null ? a : LegacyEnchantment.of(first);
-            LegacyEnchantment vb = b != null ? b : LegacyEnchantment.of(second);
-            return va.isCompatibleWith(vb);
+            return asked(first, a).isCompatibleWith(asked(second, b));
         } catch (RuntimeException e) {
             return original;
         } finally {
             ASKING.set(Boolean.FALSE);
         }
+    }
+
+    /**
+     * The object a mod compares with: {@code other != Enchantments.SHARPNESS} is a comparison of references, so a vanilla entry is the very object the
+     * mod's own read of the constant answers here ({@link HolderCompat#enchantment}), also when the stack's holder comes from the other side's registry.
+     */
+    private static LegacyEnchantment asked(Holder<Enchantment> holder, LegacyEnchantment known) {
+        var key = holder.unwrapKey().orElse(null);
+        if (key != null && "minecraft".equals(key.location().getNamespace())) {
+            try {
+                LegacyEnchantment constant = HolderCompat.enchantment(key);
+                if (constant != null && constant.mcc$isView()) return constant;
+            } catch (RuntimeException e) {
+                // the remembered registry has no such entry: the view of the holder itself
+            }
+        }
+        return known != null ? known : LegacyEnchantment.of(holder);
     }
 
     /** {@code Enchantment.getMaxLevel}, {@code getMinCost}, {@code getMaxCost}: kind 0, 1, 2. */

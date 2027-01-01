@@ -70,11 +70,16 @@ public final class Ids {
 
     /** Like {@link #enter(String, ClassLoader)}; the mod's main class tells its module apart when several mods share one class loader. */
     public static String enter(String version, ClassLoader modLoader, Class<?> mainClass) {
-        if (mainClass != null && mainClass.getModule().isNamed()) LOADER_VERSION.putIfAbsent(mainClass.getModule(), version);
-        else if (modLoader != null) LOADER_VERSION.putIfAbsent(modLoader, version);
+        register(version, modLoader, mainClass);
         String previous = phaseVersion;
         phaseVersion = version;
         return previous;
+    }
+
+    /** The version of a mod's classes. Before the main class is initialized: a mod that makes its biomes and blocks in its constructor is asked for it there. */
+    public static void register(String version, ClassLoader modLoader, Class<?> mainClass) {
+        if (mainClass != null && mainClass.getModule().isNamed()) LOADER_VERSION.putIfAbsent(mainClass.getModule(), version);
+        else if (modLoader != null) LOADER_VERSION.putIfAbsent(modLoader, version);
     }
 
     /** Marks a mod hosted as another version's (a 1.2.5 mod, hosted as 1.4.7) with its own version, for {@link #sourceVersionOnStack}. */
@@ -234,6 +239,13 @@ public final class Ids {
     static synchronized Block blockIn(String version, int id) {
         Block[] all = blocksOf(version);
         return id > 0 && id < all.length ? all[id] : null;
+    }
+
+    /** What the id space of the caller now has at a number whenever it is asked, null for nothing; gives no ids. */
+    public static synchronized java.util.function.IntFunction<Block> blocksOfCaller() {
+        reg();
+        String version = versionOfCaller();
+        return id -> blockIn(version, id);
     }
 
     /** A block's id in an id space, -1 for none; gives no ids. */

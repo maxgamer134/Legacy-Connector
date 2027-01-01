@@ -65,7 +65,7 @@ public class LegacyProtectionEnchantment extends LegacyEnchantment {
 
     @Override
     protected boolean checkCompatibility(LegacyEnchantment other) {
-        if (mcc$isView()) return super.checkCompatibility(other);
+        if (mcc$isView() && !mcc$ofAMod(other)) return super.checkCompatibility(other);
         if (other instanceof LegacyProtectionEnchantment p) {
             return type != p.type && (type == Type.FALL || p.type == Type.FALL);
         }

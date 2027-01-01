@@ -13,6 +13,12 @@ public abstract class CommandBase implements ICommand {
         return 4;
     }
 
+    /** 1.4.7's and 1.5.2's own answer, for their commands; 1.6 left it to each command. */
+    @Override
+    public String getCommandUsage(ICommandSender sender) {
+        return "/" + getCommandName();
+    }
+
     @Override
     public List getCommandAliases() {
         return null;

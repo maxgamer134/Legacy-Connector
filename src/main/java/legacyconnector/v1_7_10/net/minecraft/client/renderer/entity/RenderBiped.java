@@ -65,7 +65,10 @@ public class RenderBiped extends RenderLiving {
                 : legacyconnector.v1_7_10.cpw.mods.fml.client.registry.RenderingRegistry.mcc$armourPrefix(index);
         // for every piece of every wearer in every frame: no String.format
         String custom = item == null ? null : item.getArmorTexture(stack, entity, slot, type);
-        String path = custom != null ? custom : "textures/models/armor/" + prefix + (slot == 2 ? "_layer_2" : "_layer_1") + (type == null ? "" : "_" + type) + ".png";
+        String own = custom == null && item instanceof legacyconnector.v1_7_10.net.minecraft.item.ItemArmor armor
+                ? org.kylebeep.legacyconnector.v1_7_10.client.OwnArmorNames.own(armor) : null;
+        String path = custom != null ? custom : own != null ? "/armor/" + own + (slot == 2 ? "_2" : "_1") + (type == null ? "" : "_b") + ".png"
+                : "textures/models/armor/" + prefix + (slot == 2 ? "_layer_2" : "_layer_1") + (type == null ? "" : "_" + type) + ".png";
         return field_110859_k.computeIfAbsent(path, ResourceLocation::new);
     }
 
@@ -260,6 +263,7 @@ public class RenderBiped extends RenderLiving {
         if (rightArm == null || held == null || pose == null) return;
         var modern = held.mcc$modern();
         if (modern == null || modern.isEmpty()) return;
+        if (hold == null) modern = org.kylebeep.legacyconnector.v1_7_10.client.HookStick1710.held(entity.mcc$entity, modern); // RenderPlayer's own
         var mc = net.minecraft.client.Minecraft.getInstance();
         RenderContext.push();
         try {
@@ -271,6 +275,7 @@ public class RenderBiped extends RenderLiving {
                     && org.kylebeep.legacyconnector.v1_7_10.client.SwordBlock1710.turns(held)) {
                 org.kylebeep.legacyconnector.v1_7_10.client.SwordBlock1710.thirdPerson(pose, 1, held.getItem().shouldRotateAroundWhenRendering());
             }
+            org.kylebeep.legacyconnector.v1_8_9.bridge.HeldBlockGrip189.inArm(modern, net.minecraft.world.entity.HumanoidArm.RIGHT); // a 1.8 mod's block
             RenderContext.rotate(-90.0F, 1.0F, 0.0F, 0.0F);
             RenderContext.rotate(180.0F, 0.0F, 1.0F, 0.0F);
             RenderContext.translate(1.0F / 16.0F, 0.125F, -0.625F);

@@ -43,6 +43,7 @@ class PopulationEvents1122Test {
 
         @SubscribeEvent
         public void ore(OreGenEvent e) {
+            if (e instanceof OreGenEvent.GenerateMinable) return; // the kinds: EventOrder1122Test
             seen.add("ore " + e.getClass().getSimpleName());
         }
     }
@@ -68,7 +69,7 @@ class PopulationEvents1122Test {
     @Test
     void theNetherIsForges() {
         assertEquals(List.of("populate Pre", "populate NETHER_LAVA", "populate FIRE", "populate GLOWSTONE", "populate Post", "decorate Pre", "decorate SHROOM", "populate NETHER_MAGMA", "populate NETHER_LAVA2", "decorate Post"),
-                seen(world -> TerrainEvents1122.nether(world, new Random(1), 2, 3, null)));
+                seen(world -> TerrainEvents1122.nether(world, new Random(1), 2, 3, null, new org.kylebeep.legacyconnector.core.worldgen.EventOrder())));
     }
 
     /** Lakes are asked for by chance, so they are left out of the comparison. */
@@ -78,7 +79,7 @@ class PopulationEvents1122Test {
 
     @Test
     void theOverworldPostsEveryKindInForgesOrder() {
-        var plains = withoutLakes(seen(world -> TerrainEvents1122.overworld(world, new Random(1), 2, 3, null, legacyconnector.v1_12_2.net.minecraft.init.Biomes.PLAINS, true, kind -> false)));
+        var plains = withoutLakes(seen(world -> TerrainEvents1122.overworld(world, new Random(1), 2, 3, null, legacyconnector.v1_12_2.net.minecraft.init.Biomes.PLAINS, true, new org.kylebeep.legacyconnector.core.worldgen.EventOrder())));
         assertEquals(List.of("populate Pre", "populate DUNGEON", "decorate GRASS", "decorate Pre", "ore Pre", "ore Post", "decorate SAND", "decorate CLAY", "decorate SAND_PASS2", "decorate TREE", "decorate BIG_SHROOM", "decorate FLOWERS", "decorate GRASS", "decorate DEAD_BUSH", "decorate LILYPAD", "decorate SHROOM", "decorate REED", "decorate PUMPKIN", "decorate CACTUS", "decorate LAKE_WATER", "decorate LAKE_LAVA", "decorate Post",
                 "populate ANIMALS", "populate ICE", "populate Post"), plains);
     }
@@ -90,7 +91,7 @@ class PopulationEvents1122Test {
         for (var biome : List.of(legacyconnector.v1_12_2.net.minecraft.init.Biomes.ROOFED_FOREST, legacyconnector.v1_12_2.net.minecraft.init.Biomes.MUTATED_ROOFED_FOREST)) {
             for (int i = 0; i < 20; i++) {
                 int seed = i;
-                var seen = seen(world -> TerrainEvents1122.overworld(world, new Random(seed), 2, 3, null, biome, true, kind -> false));
+                var seen = seen(world -> TerrainEvents1122.overworld(world, new Random(seed), 2, 3, null, biome, true, new org.kylebeep.legacyconnector.core.worldgen.EventOrder()));
                 var roof = seen.subList(0, seen.indexOf("decorate Pre") - 1).stream().filter(s -> s.startsWith("decorate")).toList();
                 assertEquals(16, roof.size());
                 assertEquals(16, roof.stream().filter(s -> s.equals("decorate TREE") || s.equals("decorate BIG_SHROOM")).count());
@@ -112,7 +113,7 @@ class PopulationEvents1122Test {
         expected.put(legacyconnector.v1_12_2.net.minecraft.init.Biomes.MUTATED_PLAINS, List.of("decorate GRASS", "decorate FLOWERS"));
         expected.put(legacyconnector.v1_12_2.net.minecraft.init.Biomes.JUNGLE, List.of("decorate GRASS", "decorate PUMPKIN"));
         expected.forEach((biome, twice) -> {
-            var seen = seen(world -> TerrainEvents1122.overworld(world, new Random(1), 2, 3, null, biome, true, kind -> false));
+            var seen = seen(world -> TerrainEvents1122.overworld(world, new Random(1), 2, 3, null, biome, true, new org.kylebeep.legacyconnector.core.worldgen.EventOrder()));
             for (String kind : List.of("decorate FLOWERS", "decorate GRASS", "decorate PUMPKIN")) assertEquals(twice.contains(kind) ? 2 : 1, seen.stream().filter(kind::equals).count(), biome + " " + kind);
         });
     }
@@ -121,7 +122,7 @@ class PopulationEvents1122Test {
     void aDesertIsNeverAskedForAWaterLake() {
         for (int i = 0; i < 20; i++) {
             int seed = i;
-            var desert = seen(world -> TerrainEvents1122.overworld(world, new Random(seed), 2, 3, null, legacyconnector.v1_12_2.net.minecraft.init.Biomes.DESERT, true, kind -> false));
+            var desert = seen(world -> TerrainEvents1122.overworld(world, new Random(seed), 2, 3, null, legacyconnector.v1_12_2.net.minecraft.init.Biomes.DESERT, true, new org.kylebeep.legacyconnector.core.worldgen.EventOrder()));
             assertEquals(false, desert.contains("populate LAKE"));
             assertEquals(true, desert.contains("decorate DESERT_WELL"));
         }
@@ -131,14 +132,14 @@ class PopulationEvents1122Test {
     @Test
     void aLegacyBiomesChunkGetsNoDecorationEventsHere() {
         assertEquals(List.of("populate Pre", "populate DUNGEON", "populate ANIMALS", "populate ICE", "populate Post"),
-                withoutLakes(seen(world -> TerrainEvents1122.overworld(world, new Random(1), 2, 3, null, legacyconnector.v1_12_2.net.minecraft.init.Biomes.PLAINS, false, kind -> false))));
+                withoutLakes(seen(world -> TerrainEvents1122.overworld(world, new Random(1), 2, 3, null, legacyconnector.v1_12_2.net.minecraft.init.Biomes.PLAINS, false, new org.kylebeep.legacyconnector.core.worldgen.EventOrder()))));
     }
 
     /** {@code BiomeHills.decorate}: its emeralds and silverfish stood between an ore Pre and Post of their own, after its decorator. */
     @Test
     void hillsAskForOresASecondTime() {
         for (var biome : List.of(legacyconnector.v1_12_2.net.minecraft.init.Biomes.EXTREME_HILLS, legacyconnector.v1_12_2.net.minecraft.init.Biomes.MUTATED_EXTREME_HILLS)) {
-            var seen = seen(world -> TerrainEvents1122.overworld(world, new Random(1), 2, 3, null, biome, true, kind -> false));
+            var seen = seen(world -> TerrainEvents1122.overworld(world, new Random(1), 2, 3, null, biome, true, new org.kylebeep.legacyconnector.core.worldgen.EventOrder()));
             assertEquals(List.of("ore Pre", "ore Post", "decorate Post", "ore Pre", "ore Post"),
                     seen.stream().filter(s -> s.startsWith("ore ") || s.equals("decorate Post")).toList());
         }
@@ -146,8 +147,8 @@ class PopulationEvents1122Test {
 
     @Test
     void theEndGetsNoDecorateEvent() {
-        assertEquals(List.of("populate Pre", "ore Pre", "ore Post", "populate Post"), seen(world -> TerrainEvents1122.end(world, new Random(1), 2, 3, null, true)));
-        assertEquals(List.of("populate Pre", "populate Post"), seen(world -> TerrainEvents1122.end(world, new Random(1), 2, 3, null, false)), "a mod's biome posts them itself");
+        assertEquals(List.of("populate Pre", "ore Pre", "ore Post", "populate Post"), seen(world -> TerrainEvents1122.end(world, new Random(1), 2, 3, null, true, new org.kylebeep.legacyconnector.core.worldgen.EventOrder())));
+        assertEquals(List.of("populate Pre", "populate Post"), seen(world -> TerrainEvents1122.end(world, new Random(1), 2, 3, null, false, new org.kylebeep.legacyconnector.core.worldgen.EventOrder())), "a mod's biome posts them itself");
     }
 
     /** Denies every kind, so that nothing asks the world for its ground. */
@@ -181,7 +182,7 @@ class PopulationEvents1122Test {
     /** A kind that went out with its modern feature is not posted a second time, and only that one is left out. */
     @Test
     void aKindAskedByItsFeatureIsNotPostedAgain() {
-        var seen = seen(world -> TerrainEvents1122.overworld(world, new Random(1), 2, 3, null, legacyconnector.v1_12_2.net.minecraft.init.Biomes.PLAINS, true, event -> event == legacyconnector.v1_12_2.net.minecraftforge.event.terraingen.PopulateChunkEvent.Populate.EventType.DUNGEON));
+        var seen = seen(world -> TerrainEvents1122.overworld(world, new Random(1), 2, 3, null, legacyconnector.v1_12_2.net.minecraft.init.Biomes.PLAINS, true, org.kylebeep.legacyconnector.core.worldgen.EventOrder.without(event -> event == legacyconnector.v1_12_2.net.minecraftforge.event.terraingen.PopulateChunkEvent.Populate.EventType.DUNGEON)));
         assertEquals(false, seen.contains("populate DUNGEON"));
         assertEquals(1, seen.stream().filter("populate ICE"::equals).count());
     }
@@ -203,7 +204,7 @@ class PopulationEvents1122Test {
         var mod = new NoAnimals();
         MinecraftForge.TERRAIN_GEN_BUS.register(mod);
         try (var kept = org.kylebeep.legacyconnector.core.worldgen.RefusedAnimalsTest.keep()) {
-            for (int at : new int[] {2, 5}) TerrainEvents1122.overworld(world, new Random(1), at, 3, null, legacyconnector.v1_12_2.net.minecraft.init.Biomes.PLAINS, true, kind -> false);
+            for (int at : new int[] {2, 5}) TerrainEvents1122.overworld(world, new Random(1), at, 3, null, legacyconnector.v1_12_2.net.minecraft.init.Biomes.PLAINS, true, new org.kylebeep.legacyconnector.core.worldgen.EventOrder());
             assertEquals(true, org.kylebeep.legacyconnector.core.worldgen.RefusedAnimals.take(region.getChunk(2, 3)));
             assertEquals(false, org.kylebeep.legacyconnector.core.worldgen.RefusedAnimals.take(region.getChunk(2, 3)), "used up");
             assertEquals(false, org.kylebeep.legacyconnector.core.worldgen.RefusedAnimals.take(region.getChunk(5, 3)));

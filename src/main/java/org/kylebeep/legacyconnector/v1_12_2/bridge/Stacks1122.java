@@ -337,20 +337,24 @@ public final class Stacks1122 {
         return backing;
     }
 
-    /**
-     * A legacy mod that sets the damage of a stack of a subtype item (IC2 Classic's mower and Nano saber switch on and off that way) selects
-     * another subtype, which is another modern item: the stack the view stands for becomes that item in place (1.12 changed the stack
-     * the slot held, and the modern stack's item is final, so it goes through the accessor, as 1.7.10's ItemStack.setItem does).
-     */
     /** The legacy-meta component type, or null while the registry is not bound (unit tests, early loading). */
     private static net.minecraft.core.component.DataComponentType<Integer> legacyMetaType() {
         var holder = org.kylebeep.legacyconnector.core.data.CompatComponents.LEGACY_META;
         return holder.isBound() ? holder.get() : null;
     }
 
+    /**
+     * A legacy mod that sets the damage of a stack of a subtype item (IC2 Classic's mower and Nano saber switch on and off that way) selects
+     * another subtype, which is another modern item: the stack the view stands for becomes that item in place (1.12 changed the stack
+     * the slot held, and the modern stack's item is final, so it goes through the accessor, as 1.7.10's ItemStack.setItem does).
+     */
     public static void followSubtype(ItemStack view, net.minecraft.world.item.ItemStack backing, int meta) {
         Item item = view.getItem();
-        if (item == null || item.mcc$vanillaModern != null || item.isDamageable() || item.getMaxDamage() > 0) return;
+        if (item == null || item.isDamageable() || item.getMaxDamage() > 0) return;
+        if (item.mcc$vanillaModern != null) {
+            followVanillaSubtype(item, backing, meta);
+            return;
+        }
         var meta$ = legacyMetaType();
         if (meta$ == null) return;
         if (!ItemBridge1122.hasVariant(item, meta)) {
@@ -360,11 +364,51 @@ public final class Stacks1122 {
         }
         backing.remove(meta$);
         net.minecraft.world.item.Item variant = ItemBridge1122.modern(item, meta);
-        if (variant == null || variant == backing.getItem()) return;
-        var patch = backing.getComponentsPatch();
-        var access = (org.kylebeep.legacyconnector.mixin.ItemStackItemAccess) (Object) backing;
-        access.legacyconnector$setItem(variant);
-        access.legacyconnector$setComponents(net.minecraft.core.component.PatchedDataComponentMap.fromPatch(variant.components(), patch));
+        if (variant != null && variant != backing.getItem()) become(backing, variant);
+    }
+
+    /** The same for the game's own items (white wool set to 14 is red wool) and the number of a map. A value no item of today stands for changes nothing. */
+    private static void followVanillaSubtype(Item item, net.minecraft.world.item.ItemStack backing, int meta) {
+        if (meta < 0 || meta == Short.MAX_VALUE) return;
+        if (backing.is(net.minecraft.world.item.Items.FILLED_MAP)) {
+            backing.set(DataComponents.MAP_ID, new net.minecraft.world.level.saveddata.maps.MapId(meta));
+            return;
+        }
+        var variant = Vanilla1122.modernVariant(item, meta);
+        if (variant != backing.getItem() && vanillaNumber(item, variant) == meta) become(backing, variant);
+    }
+
+    /** Makes a modern stack another item in place, with its own components kept. */
+    private static void become(net.minecraft.world.item.ItemStack stack, net.minecraft.world.item.Item item) {
+        var patch = stack.getComponentsPatch();
+        var access = (org.kylebeep.legacyconnector.mixin.ItemStackItemAccess) (Object) stack;
+        access.legacyconnector$setItem(item);
+        access.legacyconnector$setComponents(net.minecraft.core.component.PatchedDataComponentMap.fromPatch(item.components(), patch));
+    }
+
+    /** What a modern stack keeps beside its item that a view reads as metadata: a value no subtype stands for, or the number of a map. Null for neither. */
+    public static Object numberValue(net.minecraft.world.item.ItemStack stack) {
+        var type = legacyMetaType();
+        Object value = type == null ? null : stack.get(type);
+        return value != null ? value : stack.get(DataComponents.MAP_ID);
+    }
+
+    /** The metadata a modern stack stands for as a stack of this legacy item without durability, as {@link #fromModern} reads it; -1 when it says nothing. */
+    public static int storedNumber(Item item, net.minecraft.world.item.ItemStack stack) {
+        if (item.isDamageable() || item.getMaxDamage() > 0 || legacyOf(stack.getItem()) != item) return -1;
+        var type = legacyMetaType();
+        Integer value = type == null ? null : stack.get(type);
+        if (value != null && value > 0) return value;
+        var map = stack.get(DataComponents.MAP_ID);
+        if (map != null) return map.id();
+        int variant = variantMeta(stack.getItem());
+        return variant >= 0 ? variant : vanillaNumber(item, stack.getItem());
+    }
+
+    /** The metadata under which a modern item is the legacy one, -1 when it is another item's or no subtype. */
+    private static int vanillaNumber(Item item, net.minecraft.world.item.Item modern) {
+        Object[] variant = Vanilla1122.legacyVariant(modern);
+        return variant != null && variant[0] == item ? (Integer) variant[1] : -1;
     }
 
     /**
@@ -379,10 +423,7 @@ public final class Stacks1122 {
             if (backing.isEmpty()) return;
             net.minecraft.world.item.ItemStack now = toModern(new ItemStack(view.getItem(), 1, view.mcc$rawDamage()));
             if (now.isEmpty() || now.getItem() == backing.getItem()) return;
-            var patch = backing.getComponentsPatch();
-            var access = (org.kylebeep.legacyconnector.mixin.ItemStackItemAccess) (Object) backing;
-            access.legacyconnector$setItem(now.getItem());
-            access.legacyconnector$setComponents(net.minecraft.core.component.PatchedDataComponentMap.fromPatch(now.getItem().components(), patch));
+            become(backing, now.getItem());
             var meta = legacyMetaType();
             if (meta != null) {
                 Integer value = now.get(meta);
@@ -450,7 +491,8 @@ public final class Stacks1122 {
         boolean standIn = false;
         // the game's own deepslate ore is the stone ore to legacy code, marked so it converts back to the deepslate one
         var stoneOre = org.kylebeep.legacyconnector.core.flatten.VanillaFlattening.stoneOreItem(stack.getItem());
-        Item oreView = stoneOre == null ? null : Vanilla1122.legacyOf(stoneOre);
+        // the one object of the stone ore, asked for before or not: else the first deepslate ores of a game were another item than the later ones
+        Item oreView = stoneOre == null ? null : Vanilla1122.standIn(stoneOre);
         if (oreView != null) {
             legacy = oreView;
             meta = 0;
@@ -511,7 +553,8 @@ public final class Stacks1122 {
         if (stack.getItem() == net.minecraft.world.item.Items.ENCHANTED_BOOK) StoredEnchantments1122.fromModern(stack, out);
         // the item's modern enchantments (enchanting table, anvil, modern loot) as its ench list, which 1.12 code reads
         else if (stack.isEnchanted() || stack.getComponentsPatch().get(DataComponents.ENCHANTMENTS) != null) StoredEnchantments1122.enchFromModern(stack, out);
-        if (standIn) keepComponents(stack, out);
+        // by what the item is: by whether it had its number already, two equal stacks were different ones, and a box with such a thing in it changed
+        if (legacy.mcc$later) keepComponents(stack, out);
         else out.mcc$modernExtra = modernOnly(stack);
         out.mcc$capKey(stack);
         out.mcc$deepslate = oreView != null || stack.getItem() instanceof org.kylebeep.legacyconnector.v1_12_2.adapter.TwinOreItem1122;
@@ -546,16 +589,11 @@ public final class Stacks1122 {
         // the wear is the legacy stack's metadata, which legacy code changes: a second copy of it here put the old wear back
         if (stack.getItem().components().has(DataComponents.MAX_DAMAGE) && out.mcc$rawDamage() == stack.getDamageValue()) patch = patch.forget(t -> t == DataComponents.DAMAGE);
         if (patch.isEmpty()) return;
-        try {
-            // the client's stacks hold the client's enchantments: written with the server's registries alone they were lost in single player
-            var encoded = org.kylebeep.legacyconnector.v1_20_1.migrate.MigrateContext.encode(net.minecraft.core.component.DataComponentPatch.CODEC, patch).result();
-            if (encoded.isEmpty()) return;
-            NBTTagCompound tag = out.hasTagCompound() ? out.getTagCompound() : new NBTTagCompound();
-            tag.mcc$modern().put(COMPONENTS, encoded.get());
-            out.setTagCompound(tag);
-        } catch (RuntimeException | LinkageError e) {
-            // the stack still travels with its item and count
-        }
+        var encoded = org.kylebeep.legacyconnector.core.data.PatchTags.write(patch);
+        if (encoded == null) return; // the stack still travels with its item and count
+        NBTTagCompound tag = out.hasTagCompound() ? out.getTagCompound() : new NBTTagCompound();
+        tag.mcc$modern().put(COMPONENTS, encoded);
+        out.setTagCompound(tag);
     }
 
     /**
@@ -568,27 +606,69 @@ public final class Stacks1122 {
         var backing = stack.mcc$backing();
         var extra = backing != null && !backing.isEmpty() ? modernOnly(backing) : stack.mcc$modernExtra;
         if (extra == null || stack.isEmpty()) return;
+        var encoded = org.kylebeep.legacyconnector.core.data.PatchTags.write(unsaid(extra, modern));
+        if (encoded != null) modern.put(COMPONENTS, encoded);
+    }
+
+    /** The components of {@code extra} that the saved stack {@code written} does not say itself. */
+    private static net.minecraft.core.component.DataComponentPatch unsaid(net.minecraft.core.component.DataComponentPatch extra, net.minecraft.nbt.CompoundTag written) {
         try {
-            var said = toModern(new ItemStack(new NBTTagCompound(modern.copy()))).getComponentsPatch();
-            var rest = extra.forget(t -> said.get(t) != null);
-            if (rest.isEmpty()) return;
-            org.kylebeep.legacyconnector.v1_20_1.migrate.MigrateContext.encode(net.minecraft.core.component.DataComponentPatch.CODEC, rest).result()
-                    .ifPresent(t -> modern.put(COMPONENTS, t));
+            var said = toModern(new ItemStack(new NBTTagCompound(written.copy()))).getComponentsPatch();
+            return extra.forget(t -> said.get(t) != null);
         } catch (RuntimeException | LinkageError e) {
-            // the stack is saved with what 1.12.2 knew
+            return extra; // nothing is known of what the tag says: said twice is better than lost
         }
     }
 
     /** What {@link #writeExtra} wrote, or null. */
     public static net.minecraft.core.component.DataComponentPatch readExtra(NBTTagCompound tag) {
-        var saved = tag.mcc$modern().get(COMPONENTS);
-        if (saved == null) return null;
+        var saved = org.kylebeep.legacyconnector.core.data.PatchTags.read(tag.mcc$modern().get(COMPONENTS));
+        return saved.isEmpty() ? null : saved;
+    }
+
+    /** A stack an earlier build saved while its item had a number, with the components beside the tag: as it is made today. */
+    public static void settleExtra(ItemStack stack) {
+        Item item = stack.mcc$rawItem();
+        if (item == null || !item.mcc$later || stack.mcc$modernExtra == null || stack.isEmpty()) return;
         try {
-            var ops = net.minecraft.resources.RegistryOps.create(net.minecraft.nbt.NbtOps.INSTANCE, org.kylebeep.legacyconnector.v1_20_1.migrate.MigrateContext.registries());
-            return net.minecraft.core.component.DataComponentPatch.CODEC.parse(ops, saved).result().orElse(null);
+            stack.mcc$settled(fromModern(toModern(stack)).getTagCompound());
         } catch (RuntimeException | LinkageError e) {
-            return null;
+            org.slf4j.LoggerFactory.getLogger("LegacyConnector/Stacks").debug("The saved components of {} stay beside its tag", item.getRegistryName(), e);
         }
+    }
+
+    private static final String DEEPSLATE = "mcc$deepslate", ORE = "mcc$ore", BOOK = "mcc$book";
+
+    /** What {@link ItemStack#copy()} carries beside item, damage, tag and capabilities, or null when there is nothing. */
+    public static net.minecraft.nbt.CompoundTag unsaid(ItemStack stack) {
+        if (stack.isEmpty()) return null;
+        ItemStack copy = stack.copy();
+        var out = new net.minecraft.nbt.CompoundTag();
+        if (copy.mcc$modernExtra != null && !copy.mcc$modernExtra.isEmpty()) {
+            var encoded = org.kylebeep.legacyconnector.core.data.PatchTags.write(copy.mcc$modernExtra);
+            if (encoded != null) out.put(COMPONENTS, encoded);
+        }
+        if (copy.mcc$deepslate) out.putBoolean(DEEPSLATE, true);
+        if (copy.mcc$shownAsOre) out.putBoolean(ORE, true);
+        if (copy.mcc$bookBaseline != null) out.put(BOOK, copy.mcc$bookBaseline);
+        return out.isEmpty() ? null : out;
+    }
+
+    /** Puts what {@link #unsaid} gave into {@code stack}; the capability data without it, {@code data} itself when it holds none. */
+    public static NBTTagCompound takeUnsaid(ItemStack stack, NBTTagCompound data) {
+        if (data == null) return null;
+        net.minecraft.nbt.CompoundTag all = data.mcc$modern();
+        if (!all.contains(COMPONENTS) && !all.contains(DEEPSLATE) && !all.contains(ORE) && !all.contains(BOOK)) return data;
+        stack.mcc$modernExtra = readExtra(data);
+        stack.mcc$deepslate = all.getBoolean(DEEPSLATE);
+        stack.mcc$shownAsOre = all.getBoolean(ORE);
+        stack.mcc$bookBaseline = all.contains(BOOK) ? all.getCompound(BOOK).copy() : null;
+        var rest = all.copy();
+        rest.remove(COMPONENTS);
+        rest.remove(DEEPSLATE);
+        rest.remove(ORE);
+        rest.remove(BOOK);
+        return rest.isEmpty() ? null : new NBTTagCompound(rest);
     }
 
     /** Applies the component changes {@link #keepComponents} stored, and takes them out of the custom data. */
@@ -596,11 +676,6 @@ public final class Stacks1122 {
         var saved = data.get(COMPONENTS);
         if (saved == null) return;
         data.remove(COMPONENTS);
-        try {
-            var ops = net.minecraft.resources.RegistryOps.create(net.minecraft.nbt.NbtOps.INSTANCE, org.kylebeep.legacyconnector.v1_20_1.migrate.MigrateContext.registries());
-            net.minecraft.core.component.DataComponentPatch.CODEC.parse(ops, saved).result().ifPresent(out::applyComponents);
-        } catch (RuntimeException | LinkageError e) {
-            // the item and count stay
-        }
+        out.applyComponents(org.kylebeep.legacyconnector.core.data.PatchTags.read(saved));
     }
 }

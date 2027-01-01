@@ -63,19 +63,21 @@ public final class ForgeIds1201 {
     static final IngredientType<?> STRICT_TYPE = org.kylebeep.legacyconnector.v1_20_1.migrate.StrictNbtIngredient1201.TYPE;
     static final IngredientType<?> PARTIAL_TYPE = org.kylebeep.legacyconnector.v1_20_1.migrate.PartialNbtIngredient1201.TYPE;
 
-    /** Mod bus listener. */
-    public static void onRegister(RegisterEvent event) {
-        aliasVanilla(event.getRegistryKey());
+    /**
+     * Mod bus listener, with or without a 1.20.1 mod: the types the data converter writes. It also converts the recipes of a copied 1.20.1 {@code kubejs}
+     * folder, which needs no old mod, and there a recipe with one of these types was refused as unknown.
+     */
+    public static void onRegisterTypes(RegisterEvent event) {
         if (event.getRegistryKey().equals(NeoForgeRegistries.Keys.INGREDIENT_TYPES)) {
             event.register(NeoForgeRegistries.Keys.INGREDIENT_TYPES, STRICT_NBT, () -> STRICT_TYPE);
             event.register(NeoForgeRegistries.Keys.INGREDIENT_TYPES, PARTIAL_NBT, () -> PARTIAL_TYPE);
             for (var e : INGREDIENTS.entrySet()) alias(NeoForgeRegistries.INGREDIENT_TYPES, ResourceLocation.parse(e.getKey()), e.getValue());
+        } else if (event.getRegistryKey().equals(NeoForgeRegistries.Keys.FLUID_INGREDIENT_TYPES)) {
+            event.register(NeoForgeRegistries.Keys.FLUID_INGREDIENT_TYPES, org.kylebeep.legacyconnector.v1_20_1.migrate.OldFluidData1201.ID,
+                    () -> org.kylebeep.legacyconnector.v1_20_1.migrate.OldFluidData1201.Type.TYPE);
         } else if (event.getRegistryKey().equals(NeoForgeRegistries.Keys.CONDITION_CODECS)) {
             event.register(NeoForgeRegistries.Keys.CONDITION_CODECS, ResourceLocation.parse(org.kylebeep.legacyconnector.v1_20_1.migrate.ConditionsInOrder1201.ID),
                     () -> org.kylebeep.legacyconnector.v1_20_1.migrate.ConditionsInOrder1201.CODEC);
-            if (net.neoforged.fml.ModList.get().isLoaded("fabric_resource_conditions_api_v1")) org.kylebeep.legacyconnector.fabric.v1_20_1.FabricConditions.registerInOrder();
-        } else if (event.getRegistryKey().equals(net.minecraft.core.registries.Registries.ATTRIBUTE)) {
-            aliasAttributes();
         } else if (event.getRegistryKey().equals(net.minecraft.core.registries.Registries.LOOT_FUNCTION_TYPE)) {
             event.register(net.minecraft.core.registries.Registries.LOOT_FUNCTION_TYPE, ResourceLocation.fromNamespaceAndPath("legacyconnector", "old_attributes"),
                     () -> org.kylebeep.legacyconnector.v1_20_1.migrate.OldAttributesLoot1201.TYPE);
@@ -84,6 +86,17 @@ public final class ForgeIds1201 {
                     () -> org.kylebeep.legacyconnector.v1_18_2.migrate.OldPlace1182.TYPE);
             event.register(net.minecraft.core.registries.Registries.LOOT_CONDITION_TYPE, ResourceLocation.fromNamespaceAndPath("legacyconnector", "entity_has_properties"),
                     () -> org.kylebeep.legacyconnector.v1_13_2.migrate.HasProperties1132.TYPE);
+        }
+    }
+
+    /** Mod bus listener with a hosted mod: the old names mods look up. */
+    public static void onRegister(RegisterEvent event) {
+        aliasVanilla(event.getRegistryKey());
+        if (event.getRegistryKey().equals(NeoForgeRegistries.Keys.CONDITION_CODECS)) {
+            if (net.neoforged.fml.ModList.get().isLoaded("fabric_resource_conditions_api_v1")) org.kylebeep.legacyconnector.fabric.v1_20_1.FabricConditions.registerInOrder();
+        } else if (event.getRegistryKey().equals(net.minecraft.core.registries.Registries.ATTRIBUTE)) {
+            aliasAttributes();
+        } else if (event.getRegistryKey().equals(net.minecraft.core.registries.Registries.LOOT_CONDITION_TYPE)) {
             for (var e : LOOT_CONDITIONS.entrySet()) alias(BuiltInRegistries.LOOT_CONDITION_TYPE, ResourceLocation.parse(e.getKey()), ResourceLocation.parse(e.getValue()));
         }
     }

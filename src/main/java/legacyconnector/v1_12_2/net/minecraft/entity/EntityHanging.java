@@ -117,6 +117,20 @@ public abstract class EntityHanging extends Entity {
         setEntityBoundingBox(new AxisAlignedBB(x - w, y - h, z - d, x + w, y + h, z + d));
     }
 
+    /** The box last given, as seen from where the entity is; kept when the game moves the host or measures it anew (a client does both after the spawn). */
+    private AxisAlignedBB mcc$hung;
+
+    @Override
+    public void setEntityBoundingBox(AxisAlignedBB box) {
+        if (box != null && mcc$entity != null && mcc$hosted()) mcc$hung = box.offset(-mcc$entity.getX(), -mcc$entity.getY(), -mcc$entity.getZ());
+        super.setEntityBoundingBox(box);
+    }
+
+    /** The box of an entity that hangs with its middle at this place, or null before it has one of its own. */
+    public final AxisAlignedBB mcc$hungAt(double x, double y, double z) {
+        return mcc$hung == null ? null : mcc$hung.offset(x, y, z);
+    }
+
     private double offs(int pixels) {
         return pixels % 32 == 0 ? 0.5D : 0.0D;
     }

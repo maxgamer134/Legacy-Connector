@@ -48,15 +48,22 @@ public class DimensionManager {
         if (owner != null) OWNERS.putIfAbsent(id, owner);
     }
 
-    /** The mod registering now: the active mod container, else the nearest legacy mod on the stack (registrations when the server starts). */
+    /**
+     * The mod registering now: the active mod of this version, else the nearest legacy mod on the stack (registrations when the server starts or
+     * during play), which is also the one {@link #isDimensionRegistered} takes for the asking mod; a mod of another version that is active
+     * only when no mod's code is on the stack.
+     */
     private static String mcc$registeringMod() {
         try {
-            var active = legacyconnector.v1_7_10.cpw.mods.fml.common.Loader.instance().activeModContainer();
-            if (active != null && active.getModId() != null) return active.getModId();
+            var own = org.kylebeep.legacyconnector.v1_7_10.LegacyModContainer1710.active();
+            if (own != null && own.getModId() != null) return own.getModId();
+            String caller = org.kylebeep.legacyconnector.v1_7_10.dimension.DimensionIds.callerMod();
+            if (caller != null) return caller;
+            var other = legacyconnector.v1_7_10.cpw.mods.fml.common.Loader.instance().activeModContainer();
+            return other == null ? null : other.getModId();
         } catch (RuntimeException | LinkageError e) {
-            // none active
+            return null; // none known
         }
-        return org.kylebeep.legacyconnector.v1_7_10.dimension.DimensionIds.callerMod();
     }
 
     /** The internal id of a dimension id a mod passed (see DimensionIds: only an id two mods registered depends on the caller). */
@@ -115,7 +122,7 @@ public class DimensionManager {
             Class<?> held = providers.get(id);
             if (held != null) {
                 String holder = mcc$owner(id);
-                if (owner == null || holder == null || owner.equalsIgnoreCase(holder) || org.kylebeep.legacyconnector.v1_7_10.dimension.DimensionIds.TYPES.holds(id, owner)) return false;
+                if (owner == null || holder == null || org.kylebeep.legacyconnector.v1_7_10.dimension.DimensionIds.sameOwner(owner, holder) || org.kylebeep.legacyconnector.v1_7_10.dimension.DimensionIds.TYPES.holds(id, owner)) return false;
                 internal = org.kylebeep.legacyconnector.v1_7_10.dimension.DimensionIds.TYPES.hide(id, owner, providers::containsKey);
             } else {
                 org.kylebeep.legacyconnector.v1_7_10.dimension.DimensionIds.TYPES.first(id, owner);
@@ -205,6 +212,15 @@ public class DimensionManager {
     }
 
     /**
+     * The mod's provider class of a type whose own id is no dimension's, else null. The level such a type got under its id ({@link #mcc$modDimensions})
+     * stays what it is when a dimension of the type is registered under another id later (Mystcraft: with the first age that is made).
+     */
+    public static Class<?> mcc$typeWithoutDimension(int id) {
+        if (id == 0 || id == -1 || id == 1 || mcc$registered(id)) return null;
+        return providers.get(id);
+    }
+
+    /**
      * The mod class that took over a vanilla dimension (it unregistered the provider type and registered its own, as the
      * End overhauls do) and brings its own chunk generator, else null.
      */
@@ -235,7 +251,7 @@ public class DimensionManager {
             if (DIMENSIONS.containsKey(id)) {
                 // another mod's id: this mod gets it as a hidden id (DimensionIds); the same mod twice, or an unknown mod, is Forge's error
                 String holder = mcc$owner(id);
-                if (owner == null || holder == null || owner.equalsIgnoreCase(holder) || org.kylebeep.legacyconnector.v1_7_10.dimension.DimensionIds.DIMENSIONS.holds(id, owner) || id == 0 || id == -1 || id == 1) {
+                if (owner == null || holder == null || org.kylebeep.legacyconnector.v1_7_10.dimension.DimensionIds.sameOwner(owner, holder) || org.kylebeep.legacyconnector.v1_7_10.dimension.DimensionIds.DIMENSIONS.holds(id, owner) || id == 0 || id == -1 || id == 1) {
                     throw new IllegalArgumentException(String.format("Failed to register dimension for id %d, One is already registered", id));
                 }
                 internal = org.kylebeep.legacyconnector.v1_7_10.dimension.DimensionIds.DIMENSIONS.hide(id, owner, DIMENSIONS::containsKey);
@@ -280,7 +296,7 @@ public class DimensionManager {
         String asking = org.kylebeep.legacyconnector.v1_7_10.dimension.DimensionIds.callerMod();
         if (asking == null) return true;
         String holder = mcc$owner(dim);
-        return holder == null || asking.equalsIgnoreCase(holder) || org.kylebeep.legacyconnector.v1_7_10.dimension.DimensionIds.DIMENSIONS.holds(dim, asking);
+        return holder == null || org.kylebeep.legacyconnector.v1_7_10.dimension.DimensionIds.sameOwner(asking, holder) || org.kylebeep.legacyconnector.v1_7_10.dimension.DimensionIds.DIMENSIONS.holds(dim, asking);
     }
 
     /**
@@ -498,7 +514,7 @@ public class DimensionManager {
 
     public static File getCurrentSaveRootDirectory() {
         MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
-        return server == null ? null : server.getWorldPath(LevelResource.ROOT).toFile();
+        return server == null ? null : server.getWorldPath(LevelResource.ROOT).normalize().toFile();
     }
 
     public static boolean shouldLoadSpawn(int dim) {

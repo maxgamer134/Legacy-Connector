@@ -99,6 +99,20 @@ class BridgeHostsTest {
         }
     }
 
+    /** NEI 1.4.0.5 for Minecraft 1.3.2 is a coremod whose container is still called mod_NotEnoughItems: it loaded beside JEI, half of its classes on the bridge's. */
+    @Test
+    void aCoremodContainerWithTheModLoaderIdIsTheLibrary() throws IOException {
+        for (LegacyVersion source : new LegacyVersion[] {LegacyVersion.V1_3_2, null}) {
+            LegacyJar nei = jar(LegacyVersion.V1_4_7, source, "mod_NotEnoughItems", null, "codechicken/nei/api/API");
+            nei.mods.clear();
+            assertNull(bridgeOf(nei), "no id at all");
+            nei.containerModIds.add("mod_NotEnoughItems");
+            assertNotNull(bridgeOf(nei));
+        }
+        // the ModLoader build before that is a mod with a class of this name, and stays hosted with an API of its own
+        assertNull(bridgeOf(jar(LegacyVersion.V1_4_7, LegacyVersion.V1_2_5, "mod_NotEnoughItems", null, "codechicken/nei/api/API")));
+    }
+
     @Test
     void aBuildForAnotherVersionIsNotReplaced() throws IOException {
         assertNotNull(bridgeOf(jar(LegacyVersion.V1_7_10, null, "Forestry", null, "forestry/api/core/ForestryAPI")));
@@ -175,5 +189,27 @@ class BridgeHostsTest {
         assertTrue(large.notes.stream().anyMatch(n -> n.contains("x.biglib.Model")), large.notes.toString());
         assertEquals(List.of(part), LibraryBridges.withoutOutgrown(List.of(small, large), List.of(part), shim), "nothing to take the bridge's place");
         assertEquals(List.of(whole), LibraryBridges.withoutOutgrown(List.of(library, large), List.of(whole), shim));
+    }
+
+    /** With the raised limits announced to every pack, mods would take ids that packs without the library do not have. */
+    @Test
+    void theRaisedIdLimitsCountOnlyBesideTheirJar() throws IOException {
+        List<LibraryBridges.Bridge> limits = LibraryBridges.KNOWN.stream().filter(b -> "endlessids".equals(b.configKey())).toList();
+        assertEquals(1, limits.size());
+        LegacyJar library = jar(LegacyVersion.V1_7_10, null, "endlessids", null, "com/falsepattern/endlessids/EndlessIDs");
+        LegacyJar other = jar(LegacyVersion.V1_7_10, null, "other", null, "a/Other");
+        assertEquals(limits, LibraryBridges.withoutOutgrown(List.of(library, other), limits, (v, c) -> true));
+        assertEquals(List.of(), LibraryBridges.withoutOutgrown(List.of(other), limits, (v, c) -> true));
+        assertEquals(limits.getFirst(), LibraryBridges.bridgedBy(library, limits), "the jar itself is not loaded");
+    }
+
+    @Test
+    void anInstalledEngineFixLibraryIsPresentToOtherMods() throws IOException {
+        List<LibraryBridges.Bridge> bridges = LibraryBridges.KNOWN.stream().filter(b -> b.apiRoot().startsWith("com/mitchej123/hodgepodge/")).toList();
+        LegacyJar library = jar(LegacyVersion.V1_7_10, null, "hodgepodge", null, "com/mitchej123/hodgepodge/Hodgepodge");
+        LegacyJar other = jar(LegacyVersion.V1_7_10, null, "other", null, "a/Other");
+        assertEquals(2, LibraryBridges.withoutOutgrown(List.of(library, other), bridges, (v, c) -> true).size());
+        assertEquals(List.of("com/mitchej123/hodgepodge/textures/"), LibraryBridges.withoutOutgrown(List.of(other), bridges, (v, c) -> true).stream()
+                .map(LibraryBridges.Bridge::apiRoot).toList(), "without the jar only the marker interfaces are there");
     }
 }

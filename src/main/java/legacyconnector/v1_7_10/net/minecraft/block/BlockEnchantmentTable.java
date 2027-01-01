@@ -20,7 +20,7 @@ public class BlockEnchantmentTable extends BlockContainer {
     /** Letters fly in from the bookshelves two blocks away, unless something stands between. */
     @Override
     public void randomDisplayTick(legacyconnector.v1_7_10.net.minecraft.world.World world, int x, int y, int z, java.util.Random random) {
-        if (mcc$vanilla != null) {
+        if (mcc$games()) {
             super.randomDisplayTick(world, x, y, z, random); // the game's own block shows its own
             return;
         }
@@ -44,13 +44,13 @@ public class BlockEnchantmentTable extends BlockContainer {
     @Override
     public legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntity createNewTileEntity(legacyconnector.v1_7_10.net.minecraft.world.World world, int meta) {
         legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntity own = super.createNewTileEntity(world, meta); // an older mod's factory without the metadata
-        return own != null || mcc$vanilla != null ? own : new legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntityEnchantmentTable();
+        return own != null || mcc$games() ? own : new legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntityEnchantmentTable();
     }
 
     @Override
     public boolean onBlockActivated(legacyconnector.v1_7_10.net.minecraft.world.World world, int x, int y, int z, legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayer player, int side,
             float hitX, float hitY, float hitZ) {
-        if (mcc$vanilla != null) return super.onBlockActivated(world, x, y, z, player, side, hitX, hitY, hitZ);
+        if (mcc$games()) return super.onBlockActivated(world, x, y, z, player, side, hitX, hitY, hitZ);
         if (!world.isRemote && world.getTileEntity(x, y, z) instanceof legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntityEnchantmentTable tile) {
             player.displayGUIEnchantment(x, y, z, tile.func_145921_b() ? tile.func_145919_a() : null);
         }
@@ -61,19 +61,19 @@ public class BlockEnchantmentTable extends BlockContainer {
     @Override
     public void onBlockPlacedBy(legacyconnector.v1_7_10.net.minecraft.world.World world, int x, int y, int z, legacyconnector.v1_7_10.net.minecraft.entity.EntityLivingBase placer, legacyconnector.v1_7_10.net.minecraft.item.ItemStack stack) {
         super.onBlockPlacedBy(world, x, y, z, placer, stack);
-        if (mcc$vanilla == null && stack != null && stack.hasDisplayName()
+        if (!mcc$games() && stack != null && stack.hasDisplayName()
                 && world.getTileEntity(x, y, z) instanceof legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntityEnchantmentTable tile) tile.func_145920_a(stack.getDisplayName());
     }
 
     @Override
     public legacyconnector.v1_7_10.net.minecraft.util.IIcon getIcon(int side, int meta) {
-        if (mcc$vanilla != null || blockIndexInTexture >= 0 || mcc$top == null) return super.getIcon(side, meta);
+        if (mcc$games() || blockIndexInTexture >= 0 || mcc$top == null) return super.getIcon(side, meta);
         return side == 0 ? mcc$bottom : side == 1 ? mcc$top : blockIcon;
     }
 
     @Override
     public void registerBlockIcons(legacyconnector.v1_7_10.net.minecraft.client.renderer.texture.IIconRegister register) {
-        if (mcc$vanilla != null) {
+        if (mcc$games()) {
             super.registerBlockIcons(register);
             return;
         }

@@ -105,6 +105,23 @@ public final class TerrainFunction1165 implements DensityFunction {
         this.average = points.length == 0 ? NoiseTerrain1165.pack(0.1F, 0.2F) : NoiseTerrain1165.pack(depths / points.length, scales / points.length);
     }
 
+    private static final java.util.Map<net.minecraft.world.level.levelgen.NoiseGeneratorSettings, Boolean> LAND =
+            new com.google.common.collect.MapMaker().weakKeys().makeMap();
+
+    /** Whether the settings' land is a 1.16 or 1.17 generator's: its final density asks this function. Looked up once per settings object. */
+    public static boolean isLandOf(net.minecraft.world.level.levelgen.NoiseGeneratorSettings settings) {
+        Boolean known = LAND.get(settings);
+        if (known == null) {
+            boolean[] found = new boolean[1];
+            settings.noiseRouter().finalDensity().mapAll(f -> {
+                if (f instanceof TerrainFunction1165) found[0] = true;
+                return f;
+            });
+            LAND.put(settings, known = found[0]);
+        }
+        return known;
+    }
+
     private static final class Columns {
         private static final int CELLS = 1024;
         NoiseTerrain1165 of;

@@ -22,6 +22,11 @@ public class BlockLeavesBase extends legacyconnector.v1_7_10.net.minecraft.block
         this.field_150121_P = p1;
     }
 
+    /** Puts the flag, as the mod's own handler would. */
+    public void mcc$tellGraphics(boolean fancy) {
+        this.field_150121_P = fancy;
+    }
+
     @Override
     public boolean isOpaqueCube() {
         return false;

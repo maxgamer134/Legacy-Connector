@@ -1,7 +1,12 @@
 package legacyconnector.v1_7_10.net.minecraft.client.gui;
 
 import legacyconnector.v1_7_10.net.minecraft.client.Minecraft;
+import legacyconnector.v1_7_10.net.minecraft.client.renderer.OpenGlHelper;
+import legacyconnector.v1_7_10.net.minecraft.client.renderer.Tessellator;
+import legacyconnector.v1_7_10.net.minecraft.client.renderer.texture.DynamicTexture;
 import legacyconnector.v1_7_10.net.minecraft.client.resources.I18n;
+import legacyconnector.v1_7_10.net.minecraft.util.MathHelper;
+import legacyconnector.v1_7_10.net.minecraft.util.ResourceLocation;
 import legacyconnector.v1_7_10.org.lwjgl.opengl.GL11;
 
 /**
@@ -10,7 +15,7 @@ import legacyconnector.v1_7_10.org.lwjgl.opengl.GL11;
  * {@code super.initGui()} / {@code super.drawScreen()} and expect vanilla's buttons, so it has them, each opening the shim screen
  * that shows the modern one (see ClientGui). Some pick them by their place in {@code buttonList} (Lockdown), so all seven of Forge
  * 1.7.10 are there in its order: singleplayer, multiplayer, Realms, mods, options, quit, language. Such a menu's {@code super.drawScreen()} draws all of
- * 1.7.10's title: the panorama (without the blur), the logo, the splash, the version lines and the buttons.
+ * 1.7.10's title: the panorama with its blur, the logo, the splash, the version lines and the buttons.
  */
 public class GuiMainMenu extends GuiScreen {
     private static final java.util.Random rand = new java.util.Random();
@@ -20,6 +25,19 @@ public class GuiMainMenu extends GuiScreen {
     private String splashText = mcc$splash();
     /** Ticks the panorama has turned. */
     private int panoramaTimer;
+    /** The panorama is copied into this one to be blurred. */
+    private DynamicTexture viewportTexture;
+    private ResourceLocation field_110351_G;
+    /** The panorama's six pictures. Mods put their own here, also for the game's title screen, which takes them from here (see TitlePictures). */
+    private static ResourceLocation[] titlePanoramaPaths = {
+        new ResourceLocation("textures/gui/title/background/panorama_0.png"), new ResourceLocation("textures/gui/title/background/panorama_1.png"),
+        new ResourceLocation("textures/gui/title/background/panorama_2.png"), new ResourceLocation("textures/gui/title/background/panorama_3.png"),
+        new ResourceLocation("textures/gui/title/background/panorama_4.png"), new ResourceLocation("textures/gui/title/background/panorama_5.png")};
+
+    static {
+        org.kylebeep.legacyconnector.client.TitlePictures.from(() -> org.kylebeep.legacyconnector.client.TitlePictures.named(titlePanoramaPaths,
+                org.kylebeep.legacyconnector.v1_7_10.client.TextureLocations::modern));
+    }
 
     private static String mcc$splash() {
         try {
@@ -51,8 +69,9 @@ public class GuiMainMenu extends GuiScreen {
             super.drawScreen(mouseX, mouseY, partialTicks); // the game's title screen draws itself
             return;
         }
-        var gui = org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.gui();
-        if (gui != null) org.kylebeep.legacyconnector.v1_7_10.client.TitlePanorama1710.draw(gui, panoramaTimer + partialTicks);
+        GL11.glDisable(3008);
+        if (org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.gui() != null) renderSkybox(mouseX, mouseY, partialTicks);
+        GL11.glEnable(3008);
         drawGradientRect(0, 0, width, height, -2130706433, 16777215);
         drawGradientRect(0, 0, width, height, 0, Integer.MIN_VALUE);
         int left = width / 2 - 137;
@@ -81,8 +100,115 @@ public class GuiMainMenu extends GuiScreen {
         super.drawScreen(mouseX, mouseY, partialTicks);
     }
 
+    /** The six pictures around the eye, 120 degrees wide: 64 times a little beside each other, each fainter than the one before. */
+    private void drawPanorama(int mouseX, int mouseY, float partialTicks) {
+        Tessellator tessellator = Tessellator.mcc$get$instance();
+        GL11.glMatrixMode(5889);
+        GL11.glPushMatrix();
+        GL11.glLoadIdentity();
+        legacyconnector.v1_7_10.org.lwjgl.util.glu.Project.gluPerspective(120.0F, 1.0F, 0.05F, 10.0F);
+        GL11.glMatrixMode(5888);
+        GL11.glPushMatrix();
+        GL11.glLoadIdentity();
+        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GL11.glRotatef(180.0F, 1.0F, 0.0F, 0.0F);
+        GL11.glRotatef(90.0F, 0.0F, 0.0F, 1.0F);
+        GL11.glEnable(3042);
+        GL11.glDisable(3008);
+        GL11.glDisable(2884);
+        GL11.glDepthMask(false);
+        OpenGlHelper.glBlendFunc(770, 771, 1, 0);
+        for (int pass = 0; pass < 64; pass++) {
+            GL11.glPushMatrix();
+            GL11.glTranslatef(((float) (pass % 8) / 8.0F - 0.5F) / 64.0F, ((float) (pass / 8) / 8.0F - 0.5F) / 64.0F, 0.0F);
+            GL11.glRotatef(MathHelper.sin((panoramaTimer + partialTicks) / 400.0F) * 25.0F + 20.0F, 1.0F, 0.0F, 0.0F);
+            GL11.glRotatef(-(panoramaTimer + partialTicks) * 0.1F, 0.0F, 1.0F, 0.0F);
+            for (int side = 0; side < 6; side++) {
+                GL11.glPushMatrix();
+                if (side == 1) GL11.glRotatef(90.0F, 0.0F, 1.0F, 0.0F);
+                if (side == 2) GL11.glRotatef(180.0F, 0.0F, 1.0F, 0.0F);
+                if (side == 3) GL11.glRotatef(-90.0F, 0.0F, 1.0F, 0.0F);
+                if (side == 4) GL11.glRotatef(90.0F, 1.0F, 0.0F, 0.0F);
+                if (side == 5) GL11.glRotatef(-90.0F, 1.0F, 0.0F, 0.0F);
+                mc.getTextureManager().bindTexture(titlePanoramaPaths[side]);
+                tessellator.startDrawingQuads();
+                tessellator.setColorRGBA_I(16777215, 255 / (pass + 1));
+                tessellator.addVertexWithUV(-1.0D, -1.0D, 1.0D, 0.0D, 0.0D);
+                tessellator.addVertexWithUV(1.0D, -1.0D, 1.0D, 1.0D, 0.0D);
+                tessellator.addVertexWithUV(1.0D, 1.0D, 1.0D, 1.0D, 1.0D);
+                tessellator.addVertexWithUV(-1.0D, 1.0D, 1.0D, 0.0D, 1.0D);
+                tessellator.draw();
+                GL11.glPopMatrix();
+            }
+            GL11.glPopMatrix();
+            GL11.glColorMask(true, true, true, false);
+        }
+        tessellator.setTranslation(0.0D, 0.0D, 0.0D);
+        GL11.glColorMask(true, true, true, true);
+        GL11.glMatrixMode(5889);
+        GL11.glPopMatrix();
+        GL11.glMatrixMode(5888);
+        GL11.glPopMatrix();
+        GL11.glDepthMask(true);
+        GL11.glEnable(2884);
+        GL11.glEnable(2929);
+    }
+
+    /** What was drawn so far goes into the texture, and that three times over the picture, each a pixel further. */
+    private void rotateAndBlurSkybox(float partialTicks) {
+        mc.getTextureManager().bindTexture(field_110351_G);
+        GL11.glTexParameteri(3553, 10241, 9729);
+        GL11.glTexParameteri(3553, 10240, 9729);
+        GL11.glCopyTexSubImage2D(3553, 0, 0, 0, 0, 0, 256, 256);
+        GL11.glEnable(3042);
+        OpenGlHelper.glBlendFunc(770, 771, 1, 0);
+        GL11.glColorMask(true, true, true, false);
+        Tessellator tessellator = Tessellator.mcc$get$instance();
+        tessellator.startDrawingQuads();
+        GL11.glDisable(3008);
+        for (int i = 0; i < 3; i++) {
+            tessellator.setColorRGBA_F(1.0F, 1.0F, 1.0F, 1.0F / (i + 1));
+            float off = (i - 1) / 256.0F;
+            tessellator.addVertexWithUV(width, height, zLevel, off, 1.0D);
+            tessellator.addVertexWithUV(width, 0.0D, zLevel, 1.0F + off, 1.0D);
+            tessellator.addVertexWithUV(0.0D, 0.0D, zLevel, 1.0F + off, 0.0D);
+            tessellator.addVertexWithUV(0.0D, height, zLevel, off, 0.0D);
+        }
+        tessellator.draw();
+        GL11.glEnable(3008);
+        GL11.glColorMask(true, true, true, true);
+    }
+
+    /** The panorama is drawn 256 pixels wide, blurred seven times there and stretched over the screen. */
+    private void renderSkybox(int mouseX, int mouseY, float partialTicks) {
+        if (viewportTexture == null) mcc$viewport(); // a menu that left out super.initGui()
+        mc.getFramebuffer().unbindFramebuffer();
+        GL11.glViewport(0, 0, 256, 256);
+        drawPanorama(mouseX, mouseY, partialTicks);
+        for (int i = 0; i < 7; i++) rotateAndBlurSkybox(partialTicks);
+        mc.getFramebuffer().bindFramebuffer(true);
+        GL11.glViewport(0, 0, Minecraft.mcc$get$displayWidth(mc), Minecraft.mcc$get$displayHeight(mc));
+        Tessellator tessellator = Tessellator.mcc$get$instance();
+        tessellator.startDrawingQuads();
+        float scale = width > height ? 120.0F / width : 120.0F / height;
+        float u = height * scale / 256.0F, v = width * scale / 256.0F;
+        tessellator.setColorRGBA_F(1.0F, 1.0F, 1.0F, 1.0F);
+        tessellator.addVertexWithUV(0.0D, height, zLevel, 0.5F - u, 0.5F + v);
+        tessellator.addVertexWithUV(width, height, zLevel, 0.5F - u, 0.5F - v);
+        tessellator.addVertexWithUV(width, 0.0D, zLevel, 0.5F + u, 0.5F - v);
+        tessellator.addVertexWithUV(0.0D, 0.0D, zLevel, 0.5F + u, 0.5F + v);
+        tessellator.draw();
+    }
+
+    /** One texture for a menu, also when the window changes its size: 1.7.10 left the one before behind each time. */
+    private void mcc$viewport() {
+        viewportTexture = new DynamicTexture(256, 256);
+        field_110351_G = mc.getTextureManager().getDynamicTextureLocation("background", viewportTexture);
+    }
+
     @Override
     public void initGui() {
+        if (viewportTexture == null && !(this instanceof org.kylebeep.legacyconnector.v1_7_10.client.ModernViews1710.View)) mcc$viewport();
         var today = java.util.Calendar.getInstance();
         int month = today.get(java.util.Calendar.MONTH) + 1, day = today.get(java.util.Calendar.DAY_OF_MONTH);
         if (month == 11 && day == 9) splashText = "Happy birthday, ez!";
@@ -116,5 +242,5 @@ public class GuiMainMenu extends GuiScreen {
     }
 
     private static final org.apache.logging.log4j.Logger logger = org.apache.logging.log4j.LogManager.getLogger();
-    private static final legacyconnector.v1_7_10.net.minecraft.util.ResourceLocation minecraftTitleTextures = new legacyconnector.v1_7_10.net.minecraft.util.ResourceLocation("textures/gui/title/minecraft.png");
+    private static final ResourceLocation minecraftTitleTextures = new ResourceLocation("textures/gui/title/minecraft.png");
 }

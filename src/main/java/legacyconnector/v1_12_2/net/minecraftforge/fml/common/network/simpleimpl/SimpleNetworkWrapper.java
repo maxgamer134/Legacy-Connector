@@ -91,9 +91,12 @@ public class SimpleNetworkWrapper {
         piped.pipeline().addAfter(codec, null, new SimpleChannelHandlerWrapper((IMessageHandler) r.handler(), r.side(), r.type()));
     }
 
-    /** Whether the messages go through the pipelines: those of a subclass that asked for them. Someone who only looks at a channel changes nothing. */
-    private boolean mcc$piped() {
-        return mcc$made && getClass() != SimpleNetworkWrapper.class;
+    /**
+     * Whether the message goes through the pipelines: those of a subclass that asked for them, and a type the mod put into the codec itself. Someone who only
+     * looks at a channel changes nothing.
+     */
+    private boolean mcc$piped(IMessage message) {
+        return mcc$made && (getClass() != SimpleNetworkWrapper.class || !channel.knows(message.getClass()));
     }
 
     private void mcc$write(Side from, FMLOutboundHandler.OutboundTarget target, Object args, IMessage message) {
@@ -153,38 +156,38 @@ public class SimpleNetworkWrapper {
     }
 
     public void sendToAll(IMessage message) {
-        if (mcc$piped()) mcc$write(Side.SERVER, FMLOutboundHandler.OutboundTarget.ALL, null, message);
+        if (mcc$piped(message)) mcc$write(Side.SERVER, FMLOutboundHandler.OutboundTarget.ALL, null, message);
         else channel.sendToAll(message);
     }
 
     public void sendTo(IMessage message, EntityPlayerMP player) {
-        if (mcc$piped()) mcc$write(Side.SERVER, FMLOutboundHandler.OutboundTarget.PLAYER, player, message);
+        if (mcc$piped(message)) mcc$write(Side.SERVER, FMLOutboundHandler.OutboundTarget.PLAYER, player, message);
         else channel.sendTo(message, player.mcc$serverPlayer());
     }
 
     public void sendToAllAround(IMessage message, NetworkRegistry.TargetPoint point) {
-        if (mcc$piped()) mcc$write(Side.SERVER, FMLOutboundHandler.OutboundTarget.ALLAROUNDPOINT, point, message);
+        if (mcc$piped(message)) mcc$write(Side.SERVER, FMLOutboundHandler.OutboundTarget.ALLAROUNDPOINT, point, message);
         else channel.sendToAllAround(message, point.dimension, point.x, point.y, point.z, point.range);
     }
 
     public void sendToDimension(IMessage message, int dimensionId) {
-        if (mcc$piped()) mcc$write(Side.SERVER, FMLOutboundHandler.OutboundTarget.DIMENSION, dimensionId, message);
+        if (mcc$piped(message)) mcc$write(Side.SERVER, FMLOutboundHandler.OutboundTarget.DIMENSION, dimensionId, message);
         else channel.sendToDimension(message, dimensionId);
     }
 
     public void sendToAllTracking(IMessage message, NetworkRegistry.TargetPoint point) {
-        if (mcc$piped()) mcc$write(Side.SERVER, FMLOutboundHandler.OutboundTarget.TRACKING_POINT, point, message);
+        if (mcc$piped(message)) mcc$write(Side.SERVER, FMLOutboundHandler.OutboundTarget.TRACKING_POINT, point, message);
         else channel.sendToAllTracking(message, point.dimension, point.x, point.z);
     }
 
     public void sendToAllTracking(IMessage message, legacyconnector.v1_12_2.net.minecraft.entity.Entity entity) {
-        if (mcc$piped()) mcc$write(Side.SERVER, FMLOutboundHandler.OutboundTarget.TRACKING_ENTITY, entity, message);
+        if (mcc$piped(message)) mcc$write(Side.SERVER, FMLOutboundHandler.OutboundTarget.TRACKING_ENTITY, entity, message);
         else channel.sendToAllTracking(message, entity == null ? null : entity.mcc$modern());
     }
 
     /** The message as a vanilla packet, for mods that send it through a connection themselves. */
     public legacyconnector.v1_12_2.net.minecraft.network.Packet<?> getPacketFrom(IMessage message) {
-        if (mcc$piped()) return mcc$channels.get(Side.SERVER).generatePacketFrom(message);
+        if (mcc$piped(message)) return mcc$channels.get(Side.SERVER).generatePacketFrom(message);
         net.minecraft.network.protocol.Packet<?> modern = channel.packet(message);
         return new legacyconnector.v1_12_2.net.minecraft.network.Packet<legacyconnector.v1_12_2.net.minecraft.network.INetHandler>() {
             @Override
@@ -207,7 +210,7 @@ public class SimpleNetworkWrapper {
     }
 
     public void sendToServer(IMessage message) {
-        if (mcc$piped()) mcc$write(Side.CLIENT, FMLOutboundHandler.OutboundTarget.TOSERVER, null, message);
+        if (mcc$piped(message)) mcc$write(Side.CLIENT, FMLOutboundHandler.OutboundTarget.TOSERVER, null, message);
         else channel.sendToServer(message);
     }
 }

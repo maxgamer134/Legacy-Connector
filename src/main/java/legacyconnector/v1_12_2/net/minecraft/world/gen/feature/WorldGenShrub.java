@@ -34,7 +34,7 @@ public class WorldGenShrub extends WorldGenTrees {
                     int dz = z - position.getZ();
                     if (Math.abs(dx) != k || Math.abs(dz) != k || rand.nextInt(2) != 0) {
                         BlockPos p = new BlockPos(x, y, z);
-                        if (mcc$airOrLeaves(worldIn, p)) setBlockAndNotifyAdequately(worldIn, p, leavesMetadata);
+                        if (mcc$takesLeaves(worldIn, p)) setBlockAndNotifyAdequately(worldIn, p, leavesMetadata);
                     }
                 }
             }

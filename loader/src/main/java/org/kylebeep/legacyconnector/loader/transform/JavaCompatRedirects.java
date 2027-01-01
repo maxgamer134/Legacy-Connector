@@ -91,6 +91,7 @@ public final class JavaCompatRedirects {
         virtualToStatic("java/lang/invoke/MethodHandles$Lookup", "unreflectGetter", "(Ljava/lang/reflect/Field;)Ljava/lang/invoke/MethodHandle;", COMPAT + "ReflectionCompat");
         // Beta 1.7.3 mods look for a game class's field by its obfuscated name among the declared ones
         virtualToStatic("java/lang/reflect/Field", "getName", "()Ljava/lang/String;", COMPAT + "ReflectionCompat");
+        virtualToStatic("java/lang/reflect/Field", "getType", "()Ljava/lang/Class;", COMPAT + "ReflectionCompat");
         virtualToStatic("java/lang/reflect/Field", "getModifiers", "()I", COMPAT + "ReflectionCompat");
         virtualToStatic("java/lang/reflect/Field", "setInt", "(Ljava/lang/Object;I)V", COMPAT + "ReflectionCompat");
         virtualToStatic("java/lang/reflect/Field", "set", "(Ljava/lang/Object;Ljava/lang/Object;)V", COMPAT + "ReflectionCompat");
@@ -181,6 +182,18 @@ public final class JavaCompatRedirects {
                 "(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lorg/apache/logging/log4j/core/Layout;"
                         + "Lorg/apache/logging/log4j/core/Filter;Ljava/lang/String;Ljava/lang/String;Lorg/apache/logging/log4j/core/config/Configuration;)"
                         + "Lorg/apache/logging/log4j/core/appender/RandomAccessFileAppender;", COMPAT + "Log4jCompat", "createAppender");
+        // the same for a log file that starts anew with each game (GregTech's logs)
+        staticToStatic("org/apache/logging/log4j/core/appender/rolling/OnStartupTriggeringPolicy", "createPolicy",
+                "()Lorg/apache/logging/log4j/core/appender/rolling/OnStartupTriggeringPolicy;", COMPAT + "Log4jCompat", "onStartupPolicy");
+        staticToStatic("org/apache/logging/log4j/core/appender/rolling/DefaultRolloverStrategy", "createStrategy",
+                "(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lorg/apache/logging/log4j/core/config/Configuration;)"
+                        + "Lorg/apache/logging/log4j/core/appender/rolling/DefaultRolloverStrategy;", COMPAT + "Log4jCompat", "createStrategy");
+        staticToStatic("org/apache/logging/log4j/core/appender/RollingRandomAccessFileAppender", "createAppender",
+                "(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;"
+                        + "Lorg/apache/logging/log4j/core/appender/rolling/TriggeringPolicy;Lorg/apache/logging/log4j/core/appender/rolling/RolloverStrategy;"
+                        + "Lorg/apache/logging/log4j/core/Layout;Lorg/apache/logging/log4j/core/Filter;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;"
+                        + "Lorg/apache/logging/log4j/core/config/Configuration;)Lorg/apache/logging/log4j/core/appender/RollingRandomAccessFileAppender;",
+                COMPAT + "Log4jCompat", "createRollingAppender");
         // authlib 6: MinecraftTexturesPayload became a record (getTimestamp/getProfileId/getProfileName/isPublic/getTextures -> component names)
         for (String[] m : new String[][] {{"getTimestamp", "timestamp", "()J"}, {"getProfileId", "profileId", "()Ljava/util/UUID;"},
                 {"getProfileName", "profileName", "()Ljava/lang/String;"}, {"getTextures", "textures", "()Ljava/util/Map;"}}) {

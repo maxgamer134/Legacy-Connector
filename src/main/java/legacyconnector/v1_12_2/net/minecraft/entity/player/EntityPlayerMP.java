@@ -275,6 +275,13 @@ public class EntityPlayerMP extends EntityPlayer implements legacyconnector.v1_1
         updateFallState(y, onGroundIn, state, below);
     }
 
+    @Override
+    public void mcc$left() {
+        super.mcc$left();
+        mcc$connection = null; // both are made again when asked for, without the player who left
+        mcc$interactionManager = null;
+    }
+
     public net.minecraft.server.level.ServerPlayer mcc$serverPlayer() {
         return (net.minecraft.server.level.ServerPlayer) mcc$entity;
     }
@@ -614,10 +621,10 @@ public class EntityPlayerMP extends EntityPlayer implements legacyconnector.v1_1
                 java.util.Optional.empty()));
     }
 
-    /** Sends the open container's changes to the client (the per-tick sync of 1.12's player). */
+    /** The player's whole tick, which its connection ran in 1.12 (sleep, food, effects, the health and experience sent): a mod runs it for a player it made. */
     public void onUpdateEntity() {
         var sp = mcc$serverPlayer();
-        if (sp != null) sp.containerMenu.broadcastChanges();
+        if (sp != null) sp.doTick();
     }
 
     /** Sets the movement the player's client asked for (strafe, forward, jump, sneak). */

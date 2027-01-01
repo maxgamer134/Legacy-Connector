@@ -407,4 +407,84 @@ class CallAdapter1201Test implements Opcodes {
         assertTrue(s.stats.losses.iterator().next().startsWith("addon/Piston.push()Z calls lib/Api.post()Z"), String.valueOf(s.stats.losses));
         assertTrue(s.stats.lines().stream().anyMatch(l -> l.startsWith("Loss: addon.Piston.push")), String.valueOf(s.stats.lines()));
     }
+
+    /** A native animation library: {@code Registry.get(String)} answers the interface {@code Playable} where 1.20.1's answered its one class {@code Keyframes}. */
+    private static Map<String, byte[]> animationLibrary() {
+        ClassWriter playable = new ClassWriter(0);
+        playable.visit(V17, ACC_PUBLIC | ACC_ABSTRACT | ACC_INTERFACE, "anim/Playable", null, "java/lang/Object", null);
+        playable.visitEnd();
+        ClassWriter frames = new ClassWriter(ClassWriter.COMPUTE_MAXS);
+        frames.visit(V17, ACC_PUBLIC, "anim/Keyframes", null, "java/lang/Object", new String[] {"anim/Playable"});
+        MethodVisitor mv = frames.visitMethod(ACC_PUBLIC, "<init>", "()V", null, null);
+        mv.visitCode();
+        mv.visitVarInsn(ALOAD, 0);
+        mv.visitMethodInsn(INVOKESPECIAL, "java/lang/Object", "<init>", "()V", false);
+        mv.visitInsn(RETURN);
+        mv.visitMaxs(0, 0);
+        mv.visitEnd();
+        mv = frames.visitMethod(ACC_PUBLIC, "length", "()I", null, null);
+        mv.visitCode();
+        mv.visitIntInsn(BIPUSH, 24);
+        mv.visitInsn(IRETURN);
+        mv.visitMaxs(0, 0);
+        mv.visitEnd();
+        frames.visitEnd();
+        ClassWriter registry = new ClassWriter(ClassWriter.COMPUTE_MAXS);
+        registry.visit(V17, ACC_PUBLIC | ACC_FINAL, "anim/Registry", null, "java/lang/Object", null);
+        mv = registry.visitMethod(ACC_PUBLIC | ACC_STATIC, "get", "(Ljava/lang/String;)Lanim/Playable;", null, null);
+        mv.visitCode();
+        mv.visitTypeInsn(NEW, "anim/Keyframes");
+        mv.visitInsn(DUP);
+        mv.visitMethodInsn(INVOKESPECIAL, "anim/Keyframes", "<init>", "()V", false);
+        mv.visitInsn(ARETURN);
+        mv.visitMaxs(0, 0);
+        mv.visitEnd();
+        registry.visitEnd();
+        return Map.of("anim.Playable", playable.toByteArray(), "anim.Keyframes", frames.toByteArray(), "anim.Registry", registry.toByteArray());
+    }
+
+    /** playerAnimator's {@code PlayerAnimationRegistry.getAnimation} (1.20.1: the keyframes, 1.21.1: any playable), as five 1.20.1 mods call it. */
+    @Test
+    void aResultThatIsNowOnlyItsInterfaceIsTheClassAgain(@TempDir Path dir) throws Exception {
+        Map<String, byte[]> library = animationLibrary();
+        Path jar = dir.resolve("anim.jar");
+        try (OutputStream o = Files.newOutputStream(jar); ZipOutputStream z = new ZipOutputStream(o)) {
+            for (var e : library.entrySet()) {
+                z.putNextEntry(new ZipEntry(e.getKey().replace('.', '/') + ".class"));
+                z.write(e.getValue());
+                z.closeEntry();
+            }
+        }
+        NativeClasses1201.setJars(List.of(jar));
+        ClassNode c = new ClassNode();
+        c.version = V17;
+        c.access = ACC_PUBLIC;
+        c.name = "addon/Dance";
+        c.superName = "java/lang/Object";
+        MethodNode m = new MethodNode(ACC_PUBLIC | ACC_STATIC, "run", "()I", null, null);
+        m.instructions.add(new LdcInsnNode("wave"));
+        m.instructions.add(new MethodInsnNode(INVOKESTATIC, "anim/Registry", "get", "(Ljava/lang/String;)Lanim/Keyframes;", false));
+        m.instructions.add(new MethodInsnNode(INVOKEVIRTUAL, "anim/Keyframes", "length", "()I", false));
+        m.instructions.add(new InsnNode(IRETURN));
+        m.maxStack = 1;
+        c.methods.add(m);
+        Mc1201Hierarchy h = new Mc1201Hierarchy();
+        h.add(c);
+        SoftLink1201 s = new SoftLink1201(List.of(c), h);
+        assertTrue(s.apply(c) > 0);
+        assertTrue(s.stats.missingMethods.isEmpty(), "nothing stood in for: " + s.stats.missingMethods);
+        ClassWriter cw = new ClassWriter(ClassWriter.COMPUTE_MAXS);
+        c.accept(cw);
+        Map<String, byte[]> classes = new HashMap<>(library);
+        classes.put("addon.Dance", cw.toByteArray());
+        ClassLoader loader = new ClassLoader(CallAdapter1201Test.class.getClassLoader()) {
+            @Override
+            protected Class<?> findClass(String name) throws ClassNotFoundException {
+                byte[] b = classes.get(name);
+                if (b == null) throw new ClassNotFoundException(name);
+                return defineClass(name, b, 0, b.length);
+            }
+        };
+        assertEquals(24, loader.loadClass("addon.Dance").getMethod("run").invoke(null));
+    }
 }

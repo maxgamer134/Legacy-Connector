@@ -7,7 +7,8 @@ import legacyconnector.v1_7_10.net.minecraft.entity.Entity;
 /**
  * A 1.7.10 explosion. {@link World#newExplosion} hands out one that has happened; one a mod makes itself ({@code new Explosion(...)}, or a subclass
  * with its own rules) is carried out by the modern game: {@link #doExplosionA} finds the blocks and hurts and pushes the entities,
- * {@link #doExplosionB} breaks the blocks, sets fire and plays the sound. The mod may change the flags and the block list in between.
+ * {@link #doExplosionB} breaks the blocks, sets fire and plays the sound. The mod may change the flags and the block list in between. The modern one
+ * leads back to this object ({@link #mcc$of}), so the events and everything it hits get it, as the original handed itself on.
  */
 public class Explosion {
     public boolean isFlaming;
@@ -30,21 +31,67 @@ public class Explosion {
         this.explosionSize = size;
     }
 
-    private net.minecraft.world.level.Explosion mcc$modern(List<net.minecraft.core.BlockPos> blocks) {
+    private static final org.kylebeep.legacyconnector.core.ExplosionViews<Explosion> VIEWS = new org.kylebeep.legacyconnector.core.ExplosionViews<>();
+
+    /** The one legacy object of an explosion of the modern level: the mod's own, or a view of it. */
+    public static Explosion mcc$of(World world, net.minecraft.world.level.Explosion modern) {
+        Explosion known = VIEWS.get(modern);
+        if (known != null) {
+            if (known.affectedBlockPositions.isEmpty()) known.mcc$hit(modern); // made for its start, before it had found any
+            return known;
+        }
+        var source = modern.getDirectSourceEntity();
+        var center = modern.center();
+        Explosion made = new Explosion(world, source == null ? null : org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge.wrap(source), center.x, center.y, center.z,
+                modern.radius());
+        made.isSmoking = modern.interactsWithBlocks();
+        made.mcc$hit(modern);
+        VIEWS.put(modern, made);
+        return made;
+    }
+
+    /** The modern explosion that carries this one out, with {@code blocks} listed; null: nothing explodes here. */
+    public net.minecraft.world.level.Explosion mcc$modern(List<net.minecraft.core.BlockPos> blocks) {
         var level = worldObj == null ? null : worldObj.mcc$liveLevel();
         if (level == null) return null; // a generation region or a world without a level: nothing explodes
-        return new net.minecraft.world.level.Explosion(level, exploder == null ? null : exploder.mcc$entity(), explosionX, explosionY, explosionZ, explosionSize,
+        var source = exploder == null ? null : exploder.mcc$entity();
+        var modern = new net.minecraft.world.level.Explosion(level, source, mcc$damage(level, source), null, explosionX, explosionY, explosionZ, explosionSize,
                 isFlaming, isSmoking ? net.minecraft.world.level.Explosion.BlockInteraction.DESTROY_WITH_DECAY : net.minecraft.world.level.Explosion.BlockInteraction.KEEP,
-                blocks);
+                net.minecraft.core.particles.ParticleTypes.EXPLOSION, net.minecraft.core.particles.ParticleTypes.EXPLOSION_EMITTER, net.minecraft.sounds.SoundEvents.GENERIC_EXPLODE);
+        modern.getToBlow().addAll(blocks);
+        VIEWS.put(modern, this);
+        return modern;
+    }
+
+    /** Null: the game's own damage. DamageSource.setExplosionSource asked {@link #getExplosivePlacedBy}, which a mod's explosion may answer itself. */
+    private net.minecraft.world.damagesource.DamageSource mcc$damage(net.minecraft.world.level.Level level, net.minecraft.world.entity.Entity source) {
+        if (getClass() == Explosion.class || !org.kylebeep.legacyconnector.v1_7_10.entity.LegacyHosts.overrides(getClass(), "getExplosivePlacedBy")) return null;
+        var by = getExplosivePlacedBy();
+        var attacker = by == null ? null : by.mcc$entity();
+        return level.damageSources().explosion(source == null ? attacker : source, attacker);
+    }
+
+    /** Takes over the blocks the modern explosion has found, beside those a mod had listed. */
+    public void mcc$takeBlocks(List<net.minecraft.core.BlockPos> found) {
+        java.util.Set<Object> known = new java.util.HashSet<>(affectedBlockPositions);
+        for (var p : found) {
+            var position = new ChunkPosition(p.getX(), p.getY(), p.getZ());
+            if (known.add(position)) affectedBlockPositions.add(position);
+        }
+    }
+
+    /** Hands the modern explosion the blocks that are listed here now: mods take some out and put others in. */
+    public void mcc$giveBlocks(List<net.minecraft.core.BlockPos> to) {
+        List<net.minecraft.core.BlockPos> now = new ArrayList<>();
+        for (Object o : affectedBlockPositions) if (o instanceof ChunkPosition p) now.add(new net.minecraft.core.BlockPos(p.chunkPosX, p.chunkPosY, p.chunkPosZ));
+        if (now.equals(to)) return;
+        to.clear();
+        to.addAll(now);
     }
 
     /** Takes over what a modern explosion hit: its blocks and the push each player got. */
     void mcc$hit(net.minecraft.world.level.Explosion modern) {
-        java.util.Set<ChunkPosition> known = new java.util.HashSet<>(affectedBlockPositions);
-        for (var p : modern.getToBlow()) {
-            var position = new ChunkPosition(p.getX(), p.getY(), p.getZ());
-            if (known.add(position)) affectedBlockPositions.add(position);
-        }
+        mcc$takeBlocks(modern.getToBlow());
         for (var e : modern.getHitPlayers().entrySet()) {
             var player = org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge.wrap(e.getKey());
             var push = e.getValue();
@@ -56,14 +103,14 @@ public class Explosion {
     public void doExplosionA() {
         var modern = mcc$modern(new ArrayList<>());
         if (modern == null) return;
-        modern.explode();
+        org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesEdits.explode(this, modern);
         mcc$hit(modern);
     }
 
     /** Breaks the listed blocks and sets fire, with the sound and (on the client) the particles. */
     public void doExplosionB(boolean spawnParticles) {
         List<net.minecraft.core.BlockPos> blocks = new ArrayList<>();
-        for (Object o : affectedBlockPositions) if (o instanceof ChunkPosition p) blocks.add(new net.minecraft.core.BlockPos(p.chunkPosX, p.chunkPosY, p.chunkPosZ));
+        mcc$giveBlocks(blocks);
         var modern = mcc$modern(blocks);
         if (modern == null) return;
         // the modern explosion plays its sound on the client only (the server's own explosions send a packet); 1.7.10's server told everyone near

@@ -84,10 +84,11 @@ public abstract class LayerArmorBase<T extends ModelBase> implements LayerRender
             }
         }
         try {
-        int color = mcc$dyeColor(armor, stack);
+        boolean dyed = armor.hasOverlay(stack); // the item's own answer, as its colour (a mod's class need not be public)
+        int color = dyed ? armor.getColor(stack) : -1;
         boolean glint = !skipRenderGlint && stack.hasEffect();
-        org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.setLayersMatch(color != -1 || glint);
-        if (color != -1) {
+        org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.setLayersMatch(dyed || glint);
+        if (dyed) {
             float r = (float) (color >> 16 & 255) / 255.0F;
             float g = (float) (color >> 8 & 255) / 255.0F;
             float b = (float) (color & 255) / 255.0F;
@@ -97,7 +98,7 @@ public abstract class LayerArmorBase<T extends ModelBase> implements LayerRender
             renderer.bindTexture(getArmorResource(entity, stack, slotIn, "overlay"));
         }
         GlStateManager.color(colorR, colorG, colorB, alpha);
-        if (color == -1) mcc$pieceColor(stack); // 1.12.2 asked once, before its first model draw
+        if (!dyed) mcc$pieceColor(stack); // 1.12.2 asked once, before its first model draw
         model.render(entity, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch, scale);
         if (glint) renderEnchantedGlint(renderer, entity, model, limbSwing, limbSwingAmount, partialTicks, ageInTicks, netHeadYaw, headPitch, scale);
         } finally {
@@ -109,24 +110,6 @@ public abstract class LayerArmorBase<T extends ModelBase> implements LayerRender
     private static void mcc$pieceColor(ItemStack stack) {
         var colorSite = org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesRender1122.ARMOR_PIECE_COLOR; // coremod hook site (no-op unless listed)
         if (colorSite.listed() && colorSite.active()) colorSite.fire(stack);
-    }
-
-    /** Dyeable armour's colour (ItemArmor.hasOverlay/getColor, leather by default), or -1 for undyed armour. */
-    private static int mcc$dyeColor(ItemArmor armor, ItemStack stack) {
-        try {
-            Method has = Declared.publicMethod(armor.getClass(), "hasOverlay", ItemStack.class);
-            if (!(boolean) has.invoke(armor, stack)) return -1;
-            Method get = Declared.publicMethod(armor.getClass(), "getColor", ItemStack.class);
-            return (int) get.invoke(armor, stack);
-        } catch (NoSuchMethodException e) {
-            if (!"leather".equals(armor.getArmorMaterial().getName())) return -1;
-            var tag = stack.getTagCompound();
-            if (tag != null && tag.hasKey("display", 10) && tag.getCompoundTag("display").hasKey("color", 3)) return tag.getCompoundTag("display").getInteger("color");
-            return 10511680;
-        } catch (ReflectiveOperationException | RuntimeException e) {
-            RenderErrors1122.report("asking " + armor.getClass().getName() + " for its armour colour", e);
-            return -1;
-        }
     }
 
     @SuppressWarnings("unchecked")

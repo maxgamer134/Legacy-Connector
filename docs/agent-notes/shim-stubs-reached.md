@@ -38,3 +38,9 @@ Fixed since the log was written: 12, one of them below, the others (`ItemBlock.s
 | `API.registerBookmarkContainerHandler` (NEI) | 1.7.10 | no bookmark button for that screen | open: JEI has bookmarks of its own |
 
 The logs cover what the scenarios and server tests do, not hours of play: run it again over new logs.
+
+## A third count, 27 December: 3470 logs and 113 ledgers since 20 December, 2 stubs
+`ClientPlayerEntity.spawn()` and `InteractionManager.preparePlayerRespawn(PlayerEntity)` (Beta, through StationAPI): empty in Beta's own code too, now empty methods.
+
+A stub that is called says so; an event that nobody posts does not. A scan of 7298 jars for the event classes no layer code creates gave what `tools/dev/event-audit.tsv` lists under
+`PlayerWakeUpEvent`, `HarvestCheck`, `FluidEvent` and `CanUpdate`: the first three are posted now, unit tests only.

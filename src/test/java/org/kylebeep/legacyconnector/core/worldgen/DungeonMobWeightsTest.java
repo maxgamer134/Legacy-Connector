@@ -71,7 +71,7 @@ class DungeonMobWeightsTest {
         };
         assertTrue(old.read(legacyconnector.v1_7_10.net.minecraftforge.common.DungeonHooks::mcc$changes).isEmpty(), "1.7.10 before any mod");
         assertTrue(old.read(legacyconnector.v1_12_2.net.minecraftforge.common.DungeonHooks::mcc$changes).isEmpty(), "1.12.2 before any mod");
-        try {
+        try (var own = new org.kylebeep.legacyconnector.EmptiedForTest().and(DungeonMobs1201.class, "WEIGHTS")) {
             legacyconnector.v1_7_10.net.minecraftforge.common.DungeonHooks.addDungeonMob("Creeper", 40);
             legacyconnector.v1_7_10.net.minecraftforge.common.DungeonHooks.addDungeonMob("Zombie", 10);
             legacyconnector.v1_12_2.net.minecraftforge.common.DungeonHooks.addDungeonMob(new legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation("creeper"), 5);
@@ -90,7 +90,6 @@ class DungeonMobWeightsTest {
             assertEquals("{\"minecraft:creeper\":{\"weight\":45},\"minecraft:vex\":{\"weight\":3},\"minecraft:zombie\":{\"weight\":210},\"minecraft:zombified_piglin\":{\"weight\":7}}", json.get("values").toString());
             assertEquals("[\"minecraft:spider\"]", json.get("remove").toString());
         } finally {
-            DungeonMobs1201.remove(EntityType.VEX);
             legacyconnector.v1_7_10.net.minecraftforge.common.DungeonHooks.removeDungeonMob("Creeper");
             legacyconnector.v1_7_10.net.minecraftforge.common.DungeonHooks.removeDungeonMob("Zombie");
             legacyconnector.v1_7_10.net.minecraftforge.common.DungeonHooks.addDungeonMob("Zombie", 200);

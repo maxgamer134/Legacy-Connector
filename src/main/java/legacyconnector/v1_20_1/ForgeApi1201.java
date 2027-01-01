@@ -499,9 +499,9 @@ public final class ForgeApi1201 {
         return false;
     }
 
-    /** {@code BusBuilder.setTrackPhases(boolean)}: NeoForge's bus always tracks phases; the builder is unchanged. */
+    /** {@code BusBuilder.setTrackPhases(boolean)}: NeoForge's bus always tracks phases; the builder remembers the setting. */
     public static net.neoforged.bus.api.BusBuilder busBuilderTrackPhases(net.neoforged.bus.api.BusBuilder builder, boolean track) {
-        return builder;
+        return org.kylebeep.legacyconnector.v1_20_1.migrate.EventBuses1201.setTrackPhases(builder, track);
     }
 
     /** {@code BusBuilder.useModLauncher()}: NeoForge's bus has no separate mod-launcher mode; the builder is unchanged. */
@@ -637,7 +637,8 @@ public final class ForgeApi1201 {
         // a handler of the HUD's events is wrapped (none comes while the HUD is hidden); the bus itself would call it always
         for (java.lang.reflect.Method m : listenerCandidates(listenerType, target instanceof Class<?>)) {
             if (m.getParameterCount() == 1 && m.getAnnotation(net.neoforged.bus.api.SubscribeEvent.class) != null
-                    && org.kylebeep.legacyconnector.core.client.HudShown.isHudEvent(m.getParameterTypes()[0])) {
+                    && (org.kylebeep.legacyconnector.core.client.HudShown.isHudEvent(m.getParameterTypes()[0])
+                    || org.kylebeep.legacyconnector.v1_13_2.migrate.UnpostedEvents1132.never(m.getDeclaringClass(), m.getParameterTypes()[0]))) {
                 registerEachMethod(bus, target);
                 onModBus(bus, target);
                 return;
@@ -776,6 +777,7 @@ public final class ForgeApi1201 {
             java.util.List<Class<? extends net.neoforged.bus.api.Event>> types = java.lang.reflect.Modifier.isAbstract(eventType.getModifiers())
                     ? concreteEvents(eventType) : java.util.List.of(eventType);
             for (Class<? extends net.neoforged.bus.api.Event> t : types) {
+                if (org.kylebeep.legacyconnector.v1_13_2.migrate.UnpostedEvents1132.never(m.getDeclaringClass(), t)) continue;
                 try {
                     java.util.function.Consumer callback = event -> {
                         try {
@@ -1535,6 +1537,11 @@ public final class ForgeApi1201 {
     public static boolean eventIsCanceled(Object event) {
         return event instanceof net.neoforged.bus.api.ICancellableEvent c ? c.isCanceled()
                 : event instanceof net.neoforged.neoforge.event.entity.item.ItemExpireEvent e && org.kylebeep.legacyconnector.core.ItemExpiry.canceled(e);
+    }
+
+    /** {@code EntityTravelToDimensionEvent.getDimension()}. */
+    public static net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> travelDimension(net.neoforged.neoforge.event.entity.EntityTravelToDimensionEvent event) {
+        return org.kylebeep.legacyconnector.core.entity.EndPortalAsks.dimensionAsked(event);
     }
 
     /** {@code ItemExpireEvent.getExtraLife()}: the item's own lifespan until a handler says otherwise. */

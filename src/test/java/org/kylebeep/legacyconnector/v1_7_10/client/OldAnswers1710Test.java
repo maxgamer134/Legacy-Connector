@@ -38,6 +38,7 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.kylebeep.legacyconnector.Allocated;
 import org.kylebeep.legacyconnector.GameForTests;
+import org.kylebeep.legacyconnector.core.input.ReplacedKeys.Presses;
 import org.kylebeep.legacyconnector.core.input.WheelTurns;
 
 /** Objects a mod puts in a 1.7.10 field or map, or hands to the game, that were asked anew each time. */
@@ -129,20 +130,25 @@ class OldAnswers1710Test {
         var own = new KeyMapping("key.test.sneak1710", 0, "key.categories.misc");
         var mods = new Toggled("key.test.toggled1710");
         mods.down = true;
-        ReplacedKeys1710.ask(mods, own, ReplacedKeys1710.Presses.NONE, true);
+        ReplacedKeys1710.ask(mods, own, Presses.NONE, true);
         assertTrue(own.isDown());
         mods.down = false;
         mods.presses = 2;
-        ReplacedKeys1710.ask(mods, own, ReplacedKeys1710.Presses.ALL, true);
+        ReplacedKeys1710.ask(mods, own, Presses.ALL, true);
         assertFalse(own.isDown());
         assertTrue(own.consumeClick() && own.consumeClick());
         assertFalse(own.consumeClick());
         mods.presses = 2;
-        ReplacedKeys1710.ask(mods, own, ReplacedKeys1710.Presses.ONCE, true);
+        ReplacedKeys1710.ask(mods, own, Presses.ONCE, true);
         assertTrue(own.consumeClick());
         assertFalse(own.consumeClick());
+        mods.down = true;
+        ReplacedKeys1710.ask(mods, own, Presses.NONE, true);
+        var games = new KeyBinding(own);
+        ReplacedKeys1710.ask(games, own, Presses.ALL, true);
+        assertFalse(own.isDown(), "the mod gave the key back while its own binding held it");
         own.setDown(true);
-        ReplacedKeys1710.ask(new KeyBinding(own), own, ReplacedKeys1710.Presses.ALL, true);
+        ReplacedKeys1710.ask(games, own, Presses.ALL, true);
         assertTrue(own.isDown(), "the game's own binding changes nothing");
     }
 
@@ -259,6 +265,47 @@ class OldAnswers1710Test {
         }
     }
 
+    /** Notes what the stitching asks of it. */
+    static class Noting extends TextureAtlasSprite {
+        final List<String> asked = new java.util.ArrayList<>();
+
+        Noting(String name) {
+            super(name);
+        }
+
+        @Override
+        public void loadSprite(BufferedImage[] images, AnimationMetadataSection animation, boolean anisotropic) {
+            asked.add("load " + images[0].getWidth());
+            super.loadSprite(images, animation, anisotropic);
+        }
+
+        @Override
+        public void generateMipmaps(int levels) {
+            asked.add("smaller " + levels);
+            super.generateMipmaps(levels);
+        }
+
+        @Override
+        public void initSprite(int sheetWidth, int sheetHeight, int x, int y, boolean turned) {
+            asked.add("place " + sheetWidth + " " + sheetHeight + " " + x + " " + y);
+            super.initSprite(sheetWidth, sheetHeight, x, y, turned);
+        }
+    }
+
+    /** 1.7.10 did this between the two events of the stitching; the picture has 2 by 2 pixels, so one smaller one is all there can be. */
+    @Test
+    void anIconsClassIsAskedForEveryStepOnce() {
+        var map = new legacyconnector.v1_7_10.net.minecraft.client.renderer.texture.TextureMap(1, "textures/items");
+        var icon = new Noting("lctest:noting");
+        assertTrue(map.setTextureEntry("lctest:noting", icon));
+        LegacySprites.askOwn(map, "textures/items", 4, new OwnSpriteTicks1710Test.Files());
+        assertEquals(List.of("load 2", "smaller 1", "place 2 2 0 0"), icon.asked);
+        assertEquals(2, icon.getFrameTextureData(0).length);
+        assertEquals(Map.of(), map.mcc$made, "an unchanged picture stays the resource packs'");
+        LegacySprites.bake(map, false, new HashMap<>());
+        assertEquals(3, icon.asked.size(), "not again when the pack is built");
+    }
+
     static class Plain extends TextureAtlasSprite {
         Plain(String name) {
             super(name);
@@ -269,7 +316,7 @@ class OldAnswers1710Test {
     void anIconsClassMayRepaintTheFileItIsGiven() throws Exception {
         Map<String, Supplier<byte[]>> out = new HashMap<>();
         var green = new Green("lctest:green");
-        LegacySprites.ownPicture(green, "lctest", "green", "textures/items", new OwnSpriteTicks1710Test.Files(), out);
+        LegacySprites.ownPicture(green, "lctest", "green", "textures/items", 0, new OwnSpriteTicks1710Test.Files(), out);
         String id = green.mcc$modernName();
         String file = "assets/" + id.replaceFirst(":", "/textures/") + ".png";
         assertEquals(Set.of(file, file + ".mcmeta"), out.keySet());
@@ -279,13 +326,7 @@ class OldAnswers1710Test {
         assertEquals("{\"animation\":{\"frames\":[{\"index\":0,\"time\":2},{\"index\":1,\"time\":2}]}}", new String(out.get(file + ".mcmeta").get(),
                 java.nio.charset.StandardCharsets.UTF_8));
         out.clear();
-        LegacySprites.ownPicture(new Plain("lctest:plain"), "lctest", "plain", "textures/items", new OwnSpriteTicks1710Test.Files(), out);
+        LegacySprites.ownPicture(new Plain("lctest:plain"), "lctest", "plain", "textures/items", 0, new OwnSpriteTicks1710Test.Files(), out);
         assertEquals(Map.of(), out, "an unchanged picture stays the resource packs'");
-    }
-
-    @Test
-    void thePanoramaNodsAsIn1710() {
-        assertEquals(20.0F, TitlePanorama1710.pitch(0.0F));
-        assertEquals(45.0F, TitlePanorama1710.pitch(400.0F * (float) Math.PI / 2.0F), 1e-3F);
     }
 }

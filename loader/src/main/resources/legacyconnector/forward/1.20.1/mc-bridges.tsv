@@ -30,7 +30,7 @@ net/minecraft/world/entity/Mob	finalizeSpawn	(Lnet/minecraft/world/level/ServerL
 net/minecraft/world/item/crafting/Recipe	matches	(Lnet/minecraft/world/Container;Lnet/minecraft/world/level/Level;)Z	matches	(Lnet/minecraft/world/item/crafting/RecipeInput;Lnet/minecraft/world/level/Level;)Z	BridgeHelpers.container@0,1	-	-
 net/minecraft/world/item/crafting/Recipe	assemble	(Lnet/minecraft/world/Container;Lnet/minecraft/core/RegistryAccess;)Lnet/minecraft/world/item/ItemStack;	assemble	(Lnet/minecraft/world/item/crafting/RecipeInput;Lnet/minecraft/core/HolderLookup$Provider;)Lnet/minecraft/world/item/ItemStack;	BridgeHelpers.container@0,BridgeHelpers.registryAccess@1	-	-
 net/minecraft/world/item/crafting/Recipe	getResultItem	(Lnet/minecraft/core/RegistryAccess;)Lnet/minecraft/world/item/ItemStack;	getResultItem	(Lnet/minecraft/core/HolderLookup$Provider;)Lnet/minecraft/world/item/ItemStack;	BridgeHelpers.registryAccess@0	-	-
-net/minecraft/world/item/crafting/Recipe	getRemainingItems	(Lnet/minecraft/world/Container;)Lnet/minecraft/core/NonNullList;	getRemainingItems	(Lnet/minecraft/world/item/crafting/RecipeInput;)Lnet/minecraft/core/NonNullList;	BridgeHelpers.container@0	-	-
+net/minecraft/world/item/crafting/Recipe	getRemainingItems	(Lnet/minecraft/world/Container;)Lnet/minecraft/core/NonNullList;	getRemainingItems	(Lnet/minecraft/world/item/crafting/RecipeInput;)Lnet/minecraft/core/NonNullList;	-	self:RecipeCompat.remainders:OldRemainders1201	-
 net/minecraft/world/level/saveddata/SavedData	save	(Lnet/minecraft/nbt/CompoundTag;)Lnet/minecraft/nbt/CompoundTag;	save	(Lnet/minecraft/nbt/CompoundTag;Lnet/minecraft/core/HolderLookup$Provider;)Lnet/minecraft/nbt/CompoundTag;	-	-	1
 net/minecraft/client/model/Model	renderToBuffer	(Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;IIFFFF)V	renderToBuffer	(Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;III)V	0,1,2,3,ClientCompat.colorR@4,ClientCompat.colorG@4,ClientCompat.colorB@4,ClientCompat.colorA@4	-	-
 # ModelPart is final since 1.17, but a 1.16 subclass of ModelRenderer (Citadel's AdvancedModelBox, which keeps its own boxes and children) draws in
@@ -233,6 +233,11 @@ net/minecraft/client/renderer/block/model/BlockModel	bake	(Lnet/minecraft/client
 net/minecraft/world/entity/Entity	changeDimension	(Lnet/minecraft/server/level/ServerLevel;)Lnet/minecraft/world/entity/Entity;	changeDimension	(Lnet/minecraft/world/level/portal/DimensionTransition;)Lnet/minecraft/world/entity/Entity;	MixinTargetCompat.destinationLevel@0	-	0
 # BeehiveBlockEntity.addOccupant(bee, hasNectar) (1.20.1; a mod's own hive overrides it) -> addOccupant(bee) (1.21.1 asks the bee): the flag is the bee's
 net/minecraft/world/level/block/entity/BeehiveBlockEntity	addOccupant	(Lnet/minecraft/world/entity/Entity;Z)V	addOccupant	(Lnet/minecraft/world/entity/Entity;)V	0,MixinTargetCompat.beeHasNectar@0	-	-
+# a hive that changes only what happens after some ticks: the game's own way in reached it too
+net/minecraft/world/level/block/entity/BeehiveBlockEntity	addOccupantWithPresetTicks	(Lnet/minecraft/world/entity/Entity;ZI)V	addOccupant	(Lnet/minecraft/world/entity/Entity;)V	0,MixinTargetCompat.beeHasNectar@0,org/kylebeep/legacyconnector/v1_16_5/migrate/EntityAi1165.noTicks@0	-	-
+# and both are asked again by the helpers that answer calls of them
+net/minecraft/world/level/block/entity/BeehiveBlockEntity	addOccupant	(Lnet/minecraft/world/entity/Entity;Z)V	addOccupant	(Lnet/minecraft/world/entity/Entity;Z)V	-	mark:AskedOverrides1201$BeeEnters	-
+net/minecraft/world/level/block/entity/BeehiveBlockEntity	addOccupantWithPresetTicks	(Lnet/minecraft/world/entity/Entity;ZI)V	addOccupantWithPresetTicks	(Lnet/minecraft/world/entity/Entity;ZI)V	-	mark:AskedOverrides1201$BeeEntersAfter	-
 # Item.canBeDepleted(): Forge 1.20.1's isDamageable(stack) default answered it (false: the item never wears down); 1.21.1 dropped it, so an override
 # returning false was never asked and the item wore out. LegacyDurability1201 asks the mod's override from ItemStack.isDamageableItem
 net/minecraft/world/item/Item	canBeDepleted	()Z	canBeDepleted	()Z	-	mark:LegacyDepletable	-
@@ -414,3 +419,5 @@ net/neoforged/neoforge/common/extensions/IItemExtension	canEquip	(Lnet/minecraft
 net/neoforged/neoforge/common/extensions/IBlockExtension	isBed	(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/entity/Entity;)Z	isBed	(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/entity/LivingEntity;)Z	-	-	-
 # a bucket that asks its own rule where its fluid goes (the present game names the player too)
 net/minecraft/world/item/BucketItem	canBlockContainFluid	(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;)Z	canBlockContainFluid	(Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;)Z	1,2,3	-	-
+# a dropped item renderer that does not bob
+net/minecraft/client/renderer/entity/ItemEntityRenderer	shouldBob	()Z	shouldBob	()Z	-	mark:DroppedItemLook1201$Bob	-

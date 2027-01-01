@@ -175,7 +175,14 @@ public class ParticleManager {
     public String getStatistics() {
         int count = 0;
         for (var layer : fxLayers) for (var particles : layer) count += particles.size();
-        return String.valueOf(count);
+        return String.valueOf(count + mcc$modernCount());
+    }
+
+    /** The particles of the game itself are in the modern engine; the game's one manager counts them as well. */
+    private int mcc$modernCount() {
+        var mc = net.minecraft.client.Minecraft.getInstance();
+        if (mc == null || mc.particleEngine == null || legacyconnector.v1_12_2.net.minecraft.client.Minecraft.getMinecraft().effectRenderer != this) return 0;
+        return org.kylebeep.legacyconnector.core.client.ParticleCount.of(mc.particleEngine.countParticles());
     }
 
     /** A vanilla particle by its 1.12 id ({@code EnumParticleTypes.getParticleID()}); null for a kind that is drawn as the modern particle. */
@@ -211,6 +218,8 @@ public class ParticleManager {
         java.util.Map<Integer, IParticleFactory> made = new java.util.concurrent.ConcurrentHashMap<>();
         vanilla(made, legacyconnector.v1_12_2.net.minecraft.util.EnumParticleTypes.EXPLOSION_NORMAL, new ParticleExplosion.Factory());
         vanilla(made, legacyconnector.v1_12_2.net.minecraft.util.EnumParticleTypes.WATER_SPLASH, new ParticleSplash.Factory());
+        vanilla(made, legacyconnector.v1_12_2.net.minecraft.util.EnumParticleTypes.WATER_BUBBLE, new ParticleBubble.Factory());
+        vanilla(made, legacyconnector.v1_12_2.net.minecraft.util.EnumParticleTypes.WATER_WAKE, new ParticleWaterWake.Factory());
         vanilla(made, legacyconnector.v1_12_2.net.minecraft.util.EnumParticleTypes.WATER_DROP, new ParticleRain.Factory());
         vanilla(made, legacyconnector.v1_12_2.net.minecraft.util.EnumParticleTypes.SUSPENDED_DEPTH, new ParticleSuspendedTown.Factory());
         vanilla(made, legacyconnector.v1_12_2.net.minecraft.util.EnumParticleTypes.CRIT, new ParticleCrit.Factory());
@@ -260,15 +269,20 @@ public class ParticleManager {
     /** 1.12's particle emitter (crits, enchanted hits): the modern tracking emitter, 16 particles around the entity over three ticks. */
     public void emitParticleAtEntity(legacyconnector.v1_12_2.net.minecraft.entity.Entity entityIn, legacyconnector.v1_12_2.net.minecraft.util.EnumParticleTypes particleTypes) {
         if (entityIn == null || particleTypes == null || entityIn.mcc$entity == null) return;
-        var options = org.kylebeep.legacyconnector.v1_12_2.client.LegacyParticles1122.mcc$options(particleTypes.getParticleID());
+        var options = mcc$emitted(particleTypes);
         if (options != null) net.minecraft.client.Minecraft.getInstance().particleEngine.createTrackingEmitter(entityIn.mcc$entity, options);
+    }
+
+    private static net.minecraft.core.particles.ParticleOptions mcc$emitted(legacyconnector.v1_12_2.net.minecraft.util.EnumParticleTypes type) {
+        return type.mcc$added() ? type.mcc$modern(0.0D, 0.0D, 0.0D)
+                : org.kylebeep.legacyconnector.v1_12_2.client.LegacyParticles1122.mcc$options(type.getParticleID());
     }
 
     /** The same for a number of ticks (a totem's particles). */
     public void emitParticleAtEntity(legacyconnector.v1_12_2.net.minecraft.entity.Entity entityIn, legacyconnector.v1_12_2.net.minecraft.util.EnumParticleTypes particleTypes,
             int lifetime) {
         if (entityIn == null || particleTypes == null || entityIn.mcc$entity == null) return;
-        var options = org.kylebeep.legacyconnector.v1_12_2.client.LegacyParticles1122.mcc$options(particleTypes.getParticleID());
+        var options = mcc$emitted(particleTypes);
         if (options != null) net.minecraft.client.Minecraft.getInstance().particleEngine.createTrackingEmitter(entityIn.mcc$entity, options, lifetime);
     }
 

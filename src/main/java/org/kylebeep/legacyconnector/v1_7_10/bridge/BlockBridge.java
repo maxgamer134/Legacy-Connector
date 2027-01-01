@@ -276,6 +276,16 @@ public final class BlockBridge {
         return out;
     }
 
+    /** Today's blocks for the vanilla blocks of the vanilla class a mod's block extends, those of its own material: a mod's cable that is a log by class is no log. */
+    public static java.util.List<net.minecraft.world.level.block.Block> todayOfItsClass(Block legacy) {
+        Class<?> type = org.kylebeep.legacyconnector.core.WaterKinds.vanillaClass(legacy.getClass(), Block.class.getPackageName() + ".");
+        if (type == null) return java.util.List.of();
+        java.util.Objects.requireNonNull(legacyconnector.v1_7_10.net.minecraft.init.Blocks.stone); // all of them are made now
+        java.util.Set<net.minecraft.world.level.block.Block> out = new java.util.LinkedHashSet<>();
+        for (Block vanilla : vanillaSlots()) if (type.isInstance(vanilla) && vanilla.getMaterial() == legacy.getMaterial()) out.addAll(vanillaModerns(vanilla));
+        return java.util.List.copyOf(out);
+    }
+
     /** The modern blocks that stand for a vanilla block (or for the mod's block that took its place), over all its metadata values. */
     static java.util.Set<net.minecraft.world.level.block.Block> vanillaModerns(Block vanilla) {
         java.util.Set<net.minecraft.world.level.block.Block> moderns = java.util.Collections.newSetFromMap(new IdentityHashMap<>());
@@ -404,6 +414,11 @@ public final class BlockBridge {
      */
     private static boolean reads(VanillaInfo info, BlockState state) {
         if (state.isAir()) return info.legacyId() == 0;
+        // two old blocks that are one today: the table says which it reads as (a dead bush, not the tall grass that comes first and looks like one with metadata 0)
+        if (info.modern() == null && info.legacyId() >= 0 && !VanillaFlattening.splitsAcrossIds(state.getBlock())) {
+            int key = VanillaFlattening.legacyKey(state);
+            if (key >= 0) return key >> 4 == info.legacyId();
+        }
         return info.modern() == null || info.legacyId() >= 0 || BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString().equals(info.legacyName());
     }
 
@@ -551,6 +566,33 @@ public final class BlockBridge {
     /** An id a block or an item already has. */
     public static boolean idTaken(ResourceLocation id) {
         return BuiltInRegistries.BLOCK.containsKey(id) || BuiltInRegistries.ITEM.containsKey(id);
+    }
+
+    /**
+     * The mod id a mod handed to {@code GameRegistry.registerItem/registerBlock}, as far as it counts: Forge 1.7 dropped it and named everything after the
+     * mod that is loading ({@code GameData.addPrefix}), so a mod that names another mod there still gets its own prefix. Before 1.7 it was the prefix, and
+     * while no mod is active it is the only hint.
+     */
+    public static String givenModId(String modId) {
+        LegacyModContainer1710 active = LegacyModContainer1710.active();
+        return active != null && active.record().version.startsWith("1.7") ? null : modId;
+    }
+
+    /** Worlds saved while {@link #givenModId} counted hold the other mod's namespace: those ids lead to what is registered now. */
+    public static void aliasGivenModId(Item item, Block block, String modId) {
+        if (modId == null || givenModId(modId) != null) return;
+        String given = Ids.modernModId(org.kylebeep.legacyconnector.core.LegacyMods.contentId(modId));
+        if (item != null) for (net.minecraft.world.item.Item modern : List.copyOf(item.mcc$variants.values())) aliasNamespace(BuiltInRegistries.ITEM, modern, given);
+        if (block != null && block.mcc$modern instanceof net.minecraft.world.level.block.Block modern) {
+            aliasNamespace(BuiltInRegistries.BLOCK, modern, given);
+            ResourceLocation id = BuiltInRegistries.BLOCK.getKey(modern);
+            if (BuiltInRegistries.ITEM.containsKey(id)) aliasNamespace(BuiltInRegistries.ITEM, BuiltInRegistries.ITEM.get(id), given);
+        }
+    }
+
+    private static <T> void aliasNamespace(net.minecraft.core.Registry<T> registry, T entry, String namespace) {
+        ResourceLocation id = entry == null ? null : registry.getKey(entry);
+        if (id != null && registry.containsKey(id) && registry.get(id) == entry) aliasRenamed(registry, ResourceLocation.fromNamespaceAndPath(namespace, id.getPath()), id);
     }
 
     public static void register(Block block, Class<? extends ItemBlock> itemClass, String name, String modId, Object[] itemArgs) {
@@ -1083,7 +1125,7 @@ public final class BlockBridge {
         ResourceLocation id = BuiltInRegistries.BLOCK.getKey(adapter.block());
         if (id == null || BuiltInRegistries.BLOCK.containsKey(ResourceLocation.fromNamespaceAndPath(id.getNamespace(), id.getPath() + "_deepslate"))) return;
         try {
-            int meta = damage == legacyconnector.v1_7_10.net.minecraftforge.oredict.OreDictionary.WILDCARD_VALUE ? 0 : item.getMetadata(damage) & 15;
+            int meta = damage == legacyconnector.v1_7_10.net.minecraftforge.oredict.OreDictionary.WILDCARD_VALUE ? 0 : org.kylebeep.legacyconnector.v1_7_10.compat.ids.WideIds1710.meta(item.getMetadata(damage));
             if (block.getMaterial() != Material.rock && block.getMaterial() != Material.iron) return;
             if (block.hasTileEntity(meta)) return;
             if (block.getRenderType() != 0 && !block.isOpaqueCube()) return;
@@ -1611,7 +1653,13 @@ public final class BlockBridge {
         if (b == null) {
             // Modern-only block (new vanilla content, other modern mods): a single-meta wrapper.
             ResourceLocation rl = BuiltInRegistries.BLOCK.getKey(state.getBlock());
-            b = new Block(new VanillaInfo(rl.toString(), -1, state.getBlock()));
+            VanillaInfo info = new VanillaInfo(rl.toString(), -1, state.getBlock());
+            b = switch (org.kylebeep.legacyconnector.core.LaterBlocks.kind(state.getBlock())) {
+                case PLANT -> new legacyconnector.v1_7_10.net.minecraft.block.BlockBush(info);
+                case SHEARED_PLANT -> new legacyconnector.v1_7_10.net.minecraft.block.BlockLaterSeagrass(info);
+                case LEAVES -> new legacyconnector.v1_7_10.net.minecraft.block.BlockLaterLeaves(info);
+                case OTHER -> new Block(info);
+            };
             BY_NAME.putIfAbsent(rl.toString(), b);
             NAMES.putIfAbsent(b, rl.toString());
         }

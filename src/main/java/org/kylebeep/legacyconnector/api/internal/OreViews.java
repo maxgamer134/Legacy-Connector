@@ -3,7 +3,6 @@ package org.kylebeep.legacyconnector.api.internal;
 import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.TreeSet;
 import net.minecraft.resources.ResourceLocation;
@@ -55,10 +54,7 @@ public final class OreViews {
                 add(out, Stacks1122.toModern(one));
             }
         } else {
-            Map<String, List<legacyconnector.v1_7_10.net.minecraft.item.ItemStack>> all = legacyconnector.v1_7_10.net.minecraftforge.oredict.OreDictionary.mcc$registrations();
-            var list = all.get(oreName);
-            if (list == null) return List.of();
-            for (var s : new ArrayList<>(list)) {
+            for (var s : legacyconnector.v1_7_10.net.minecraftforge.oredict.OreDictionary.mcc$registrations(oreName)) {
                 if (s == null || s.getItem() == null) continue;
                 add(out, ItemBridge.toModern(s.getItem(), 1, s.getItemDamage() == WILDCARD ? 0 : s.getItemDamage()));
             }

@@ -5,7 +5,7 @@ import legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos;
 
 /** 1.12.2 world border: a view over a level's modern border (one a mod builds itself is its own modern border). */
 public class WorldBorder {
-    private final net.minecraft.world.level.border.WorldBorder modern;
+    private net.minecraft.world.level.border.WorldBorder modern;
 
     public WorldBorder() {
         this(new net.minecraft.world.level.border.WorldBorder());
@@ -26,6 +26,14 @@ public class WorldBorder {
             if (view == null) VIEWS.put(modern, new java.lang.ref.WeakReference<>(view = new WorldBorder(modern)));
             return view;
         }
+    }
+
+    /** The world was left: the border stays as it is, without the game's own (to which the server and its levels listen). */
+    public void mcc$left() {
+        var last = new net.minecraft.world.level.border.WorldBorder();
+        last.setAbsoluteMaxSize(modern.getAbsoluteMaxSize());
+        last.applySettings(modern.createSettings());
+        modern = last;
     }
 
     public net.minecraft.world.level.border.WorldBorder mcc$modern() {

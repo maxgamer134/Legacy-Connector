@@ -25,12 +25,12 @@ public class BlockRedstoneComparator extends legacyconnector.v1_7_10.net.minecra
 
     @Override
     public legacyconnector.v1_7_10.net.minecraft.item.Item getItemDropped(int meta, java.util.Random random, int fortune) {
-        return mcc$vanilla != null ? super.getItemDropped(meta, random, fortune) : legacyconnector.v1_7_10.net.minecraft.init.Items.comparator;
+        return mcc$games() ? super.getItemDropped(meta, random, fortune) : legacyconnector.v1_7_10.net.minecraft.init.Items.comparator;
     }
 
     @Override
     public legacyconnector.v1_7_10.net.minecraft.item.Item getItem(legacyconnector.v1_7_10.net.minecraft.world.World world, int x, int y, int z) {
-        return mcc$vanilla != null ? super.getItem(world, x, y, z) : legacyconnector.v1_7_10.net.minecraft.init.Items.comparator;
+        return mcc$games() ? super.getItem(world, x, y, z) : legacyconnector.v1_7_10.net.minecraft.init.Items.comparator;
     }
 
     @Override
@@ -50,7 +50,7 @@ public class BlockRedstoneComparator extends legacyconnector.v1_7_10.net.minecra
 
     @Override
     public legacyconnector.v1_7_10.net.minecraft.util.IIcon getIcon(int side, int meta) {
-        if (mcc$vanilla != null) return super.getIcon(side, meta);
+        if (mcc$games()) return super.getIcon(side, meta);
         boolean lit = isRepeaterPowered || (meta & 8) != 0;
         if (side == 0) return (lit ? legacyconnector.v1_7_10.net.minecraft.init.Blocks.redstone_torch : legacyconnector.v1_7_10.net.minecraft.init.Blocks.unlit_redstone_torch).getBlockTextureFromSide(side);
         if (side != 1) return legacyconnector.v1_7_10.net.minecraft.init.Blocks.double_stone_slab.getBlockTextureFromSide(1);
@@ -106,7 +106,7 @@ public class BlockRedstoneComparator extends legacyconnector.v1_7_10.net.minecra
     @Override
     public boolean onBlockActivated(legacyconnector.v1_7_10.net.minecraft.world.World world, int x, int y, int z, legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayer player, int side,
             float hitX, float hitY, float hitZ) {
-        if (mcc$vanilla != null) return super.onBlockActivated(world, x, y, z, player, side, hitX, hitY, hitZ);
+        if (mcc$games()) return super.onBlockActivated(world, x, y, z, player, side, hitX, hitY, hitZ);
         int meta = world.getBlockMetadata(x, y, z);
         boolean lit = isRepeaterPowered || (meta & 8) != 0;
         boolean subtract = !func_149969_d(meta);
@@ -142,7 +142,7 @@ public class BlockRedstoneComparator extends legacyconnector.v1_7_10.net.minecra
 
     @Override
     public void updateTick(legacyconnector.v1_7_10.net.minecraft.world.World world, int x, int y, int z, java.util.Random random) {
-        if (mcc$vanilla != null) {
+        if (mcc$games()) {
             super.updateTick(world, x, y, z, random);
             return;
         }
@@ -153,20 +153,20 @@ public class BlockRedstoneComparator extends legacyconnector.v1_7_10.net.minecra
     @Override
     public void onBlockAdded(legacyconnector.v1_7_10.net.minecraft.world.World world, int x, int y, int z) {
         super.onBlockAdded(world, x, y, z);
-        if (mcc$vanilla == null) world.setTileEntity(x, y, z, createNewTileEntity(world, 0));
+        if (!mcc$games()) world.setTileEntity(x, y, z, createNewTileEntity(world, 0));
     }
 
     @Override
     public void breakBlock(legacyconnector.v1_7_10.net.minecraft.world.World world, int x, int y, int z, Block block, int meta) {
         super.breakBlock(world, x, y, z, block, meta);
-        if (mcc$vanilla != null) return;
+        if (mcc$games()) return;
         world.removeTileEntity(x, y, z);
         func_149911_e(world, x, y, z);
     }
 
     @Override
     public boolean onBlockEventReceived(legacyconnector.v1_7_10.net.minecraft.world.World world, int x, int y, int z, int id, int param) {
-        if (mcc$vanilla != null) return super.onBlockEventReceived(world, x, y, z, id, param);
+        if (mcc$games()) return super.onBlockEventReceived(world, x, y, z, id, param);
         super.onBlockEventReceived(world, x, y, z, id, param);
         var tile = world.getTileEntity(x, y, z);
         return tile != null && tile.receiveClientEvent(id, param);
@@ -175,13 +175,13 @@ public class BlockRedstoneComparator extends legacyconnector.v1_7_10.net.minecra
     /** A container's contents changed beside it, or behind the block it reads through. */
     @Override
     public void onNeighborChange(legacyconnector.v1_7_10.net.minecraft.world.IBlockAccess world, int x, int y, int z, int tileX, int tileY, int tileZ) {
-        if (mcc$vanilla != null) super.onNeighborChange(world, x, y, z, tileX, tileY, tileZ);
+        if (mcc$games()) super.onNeighborChange(world, x, y, z, tileX, tileY, tileZ);
         else if (y == tileY && world instanceof legacyconnector.v1_7_10.net.minecraft.world.World real) onNeighborBlockChange(real, x, y, z, world.getBlock(tileX, tileY, tileZ));
     }
 
     @Override
     public boolean getWeakChanges(legacyconnector.v1_7_10.net.minecraft.world.IBlockAccess world, int x, int y, int z) {
-        return mcc$vanilla == null || super.getWeakChanges(world, x, y, z);
+        return !mcc$games() || super.getWeakChanges(world, x, y, z);
     }
 
     @Override

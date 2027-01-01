@@ -169,6 +169,17 @@ class Blocks1152Test {
         assertEquals(13, Blocks1152.propertiesLight(stove.properties()));
     }
 
+    /** The map colour of a copy is the one the source was made with: a log's bark, a bed's wool. The colour by state failed on a block without an axis. */
+    @Test
+    void aCopyHasTheOneColourOfItsSource() {
+        Block wall = new net.minecraft.world.level.block.WallBlock(Blocks1152.copy(Blocks.OAK_LOG));
+        for (BlockState state : wall.getStateDefinition().getPossibleStates()) assertEquals(MapColor.PODZOL, state.getMapColor(LEVEL, BlockPos.ZERO));
+        Block log = new net.minecraft.world.level.block.RotatedPillarBlock(Blocks1152.copy(Blocks.SPRUCE_LOG));
+        for (BlockState state : log.getStateDefinition().getPossibleStates()) assertEquals(MapColor.COLOR_BROWN, state.getMapColor(LEVEL, BlockPos.ZERO));
+        assertEquals(MapColor.WOOL, new Block(Blocks1152.copy(Blocks.RED_BED)).defaultMapColor());
+        assertEquals(MapColor.STONE, new Block(Blocks1152.copy(Blocks.STONE)).defaultMapColor());
+    }
+
     /** What 1.15's own classes answered, inherited by a mod's block of that class and answered to its super calls. */
     @Test
     void aBlockAnswersAsItsClassDid() {

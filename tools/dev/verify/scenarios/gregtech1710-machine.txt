@@ -1,0 +1,63 @@
+# GregTech 4 with IndustrialCraft 2 (1.7.10), #919: one machine and the mod's ores. The macerator (number 50 of its machines) is put down by hand, gets energy and an iron ore, and its
+# window is open while it works. What the window shows (energy, progress, whether it runs) the mod sends in messages of its own, which it puts into the network wrapper's private
+# parts itself: without them the game ended as soon as the window was open. Then the ores its generator put into the 121 chunks around the middle of the world.
+# judge: the window of the macerator with a part of its arrow filled and the ore in the left slot; the machine with its textures; ores in the stone with theirs.
+mods: 1.7.10 gregtechmod-v417.56
+mods: 1.7.10 industrialcraft-2-2.2.828-experimental
+mods: . jei-1.21.1-neoforge-19.76.1.484
+mods: . mezz_config-1.21.1-neoforge
+mods: . jade-15.10.6+neoforge
+world: minecraft:normal
+failures: all
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /time set 6000
+cmd /fill -6 199 -6 6 199 6 minecraft:stone
+cmd /fill -6 200 -6 6 205 6 minecraft:air
+cmd /tp @s 0.5 200 -2.5 0 30
+wait 60
+cmd /clear @s
+js gT=Java.type; gB=gT("net.minecraft.core.BlockPos"); gR=gT("net.minecraft.core.registries.BuiltInRegistries"); gL=gT("legacyconnector.v1_7_10.net.minecraft.item.ItemStack"); gW=gT("legacyconnector.v1_7_10.net.minecraft.world.World"); gA=gT("gregtechmod.api.GregTech_API"); gOn=function(f){var o="";server.executeBlocking(function(){try{o=String(f(server.getPlayerList().getPlayers().get(0)));}catch(x){o="failed "+x;}});return o;}; gTile=function(l){return gW.mcc$wrap(l).getTileEntity(0,200,0);}; gPut=function(p,s,x,y,z){var l=server.overworld(),H=gT("net.minecraft.world.InteractionHand").MAIN_HAND,m=gL.mcc$toModern(s);p.setItemInHand(H,m);p.gameMode.useItemOn(p,l,m,H,new (gT("net.minecraft.world.phys.BlockHitResult"))(new (gT("net.minecraft.world.phys.Vec3"))(x+0.5,y,z+0.5),gT("net.minecraft.core.Direction").UP,new gB(x,y-1,z),false));p.setItemInHand(H,gT("net.minecraft.world.item.ItemStack").EMPTY);return !l.getBlockState(new gB(x,y,z)).isAir();}; gName=function(t){return t==null?"none":t.getMetaTileEntity()==null?"empty":String(t.getMetaTileEntity().getClass().getSimpleName());}; gOpen=function(p){return p.containerMenu.legacy();}; gSay=function(c){return "energy "+c.mEnergy.get()+" of "+c.mStorage.get()+", progress "+c.mProgressTime.get()+" of "+c.mMaxProgressTime.get()+", active "+c.mActive.get();}; "ready"
+expect ^placed true GT_MetaTileEntity_Macerator$ :: gOn(function(p){return "placed "+gPut(p,new gL(gA.sBlockList[1],1,50),0,200,0)+" "+gName(gTile(server.overworld()));})
+wait 20
+# the machine on the client is made from the mod's own message about its block
+expect within 20 ^client GT_MetaTileEntity_Macerator facing (\d) of \1$ :: "client "+gName(gTile(mc.level))+" facing "+gTile(mc.level).getFrontFacing()+" of "+gOn(function(p){return gTile(server.overworld()).getFrontFacing();})
+shot gregtech1710-machine
+useat 0 200 0
+wait 20
+expect ^window GT_Container\w+ of 5 :: gOn(function(p){return "window "+gOpen(p).getClass().getSimpleName()+" of "+gTile(server.overworld()).getSizeInventory()+" slots, "+gSay(gOpen(p));})
+js gOn(function(p){var t=gTile(server.overworld());t.increaseStoredEnergyUnits(2000,true);t.setInventorySlotContents(0,new gL(gT("legacyconnector.v1_7_10.net.minecraft.init.Blocks").iron_ore,1,0));return t.getStoredEU();})
+wait 40
+js gOn(function(p){return "server "+gSay(gOpen(p));})
+js "client "+gSay(gOpen(mc.player))
+# the client's window counts along with the server's
+expect within 10 ^client energy [1-9]\d* of [1-9]\d*, progress [1-9]\d* of [1-9]\d*, active true$ :: "client "+gSay(gOpen(mc.player))
+js gWas=[gOpen(mc.player).mProgressTime.get(),gOpen(mc.player).mEnergy.get()]; "kept "+gWas
+# and goes on counting: the arrow grows while the energy falls
+expect within 10 ^moves true true from :: (function(){var c=gOpen(mc.player),a=c.mProgressTime.get(),e=c.mEnergy.get();return "moves "+(a>gWas[0])+" "+(e<gWas[1])+" from "+gWas+" to "+a+","+e;})()
+shot gregtech1710-window
+js gOn(function(p){var t=gTile(server.overworld()),o="";for(var i=0;i<5;i++){var s=t.getStackInSlot(i);o+=i+"="+(s==null?"-":gL.mcc$get$stackSize(s)+" "+s.getUnlocalizedName())+" ";}return o;})
+# an iron ore becomes two of its crushed kind
+expect within 90 ^out 2 :: gOn(function(p){var t=gTile(server.overworld()),o="";for(var i=1;i<5;i++){var s=t.getStackInSlot(i);if(s!=null&&o=="")o=gL.mcc$get$stackSize(s)+" "+s.getUnlocalizedName()+" in "+i;}return "out "+(o==""?gSay(gOpen(p)):o);})
+close
+# the world closed and opened again: the machine has what it made and the energy it had left, and its window opens again and says so
+js gLeft=gOn(function(p){var t=gTile(server.overworld()),n=0;for(var i=1;i<5;i++){var s=t.getStackInSlot(i);if(s!=null)n+=gL.mcc$get$stackSize(s);}return n+" made, "+t.getStoredEU()+" left";}); gLeft
+reload
+wait 200
+expect ^kept true, 2 made, [1-9]\d* left$ :: (function(){var now=gOn(function(p){var t=gTile(server.overworld()),n=0;for(var i=1;i<5;i++){var s=t.getStackInSlot(i);if(s!=null)n+=gL.mcc$get$stackSize(s);}return n+" made, "+t.getStoredEU()+" left";});return "kept "+(now==gLeft)+", "+now;})()
+useat 0 200 0
+wait 40
+expect within 10 ^again energy ([1-9]\d*) of ([1-9]\d*), .* server energy \1 of \2, :: "again "+gSay(gOpen(mc.player))+" server "+gOn(function(p){return gSay(gOpen(p));})
+shot gregtech1710-reopened
+close
+js gAll={chunks:0,row:0,ores:{}}; gScan=function(){var s=gAll;if(s.row>10)return s;var l=server.overworld();for(var i=-5;i<=5;i++){var ss=l.getChunk(i,s.row-5).getSections();for(var k=0;k<ss.length;k++)if(!ss[k].hasOnlyAir())ss[k].getStates().count(function(st,n){var b=String(gR.BLOCK.getKey(st.getBlock()));if(b.indexOf("gregtech_addon:ore")==0){b=String(st).replace(/^Block\{|\}/g,"").replace("gregtech_addon:","");s.ores[b]=(s.ores[b]||0)+n;}});s.chunks++;}s.row++;return s.row>10?s:null;}; "ready"
+expect within 300 ^ores in 121 chunks: \d+ kinds, [1-9]\d+ blocks :: gOn(function(p){var s=gScan();if(s==null)return "counting";var n=0,k=0,o=[];for(var b in s.ores){n+=s.ores[b];k++;o.push(b+" "+s.ores[b]);}return "ores in "+s.chunks+" chunks: "+k+" kinds, "+n+" blocks: "+o.sort().join("; ");})
+# one of them, with the stone around it taken away
+js gOre=""; gOn(function(p){var l=server.overworld(),m=new (gT("net.minecraft.core.BlockPos$MutableBlockPos"))();for(var x=-60;x<60&&gOre=="";x++)for(var z=-60;z<60&&gOre=="";z++)for(var y=5;y<50&&gOre=="";y++){m.set(x,y,z);if(String(gR.BLOCK.getKey(l.getBlockState(m).getBlock())).indexOf("gregtech_addon:ore")==0)gOre=x+" "+y+" "+z;}if(gOre!=""){var q=gOre.split(" ").map(Number);for(var x=-3;x<=3;x++)for(var y=-1;y<=3;y++)for(var z=-5;z<=3;z++){m.set(q[0]+x,q[1]+y,q[2]+z);var b=String(gR.BLOCK.getKey(l.getBlockState(m).getBlock()));if(b.indexOf("minecraft:")==0&&b!="minecraft:bedrock")l.setBlock(m,gT("net.minecraft.world.level.block.Blocks").AIR.defaultBlockState(),2);}p.addEffect(new (gT("net.minecraft.world.effect.MobEffectInstance"))(gT("net.minecraft.world.effect.MobEffects").NIGHT_VISION,2000,0,false,false));p.setGameMode(gT("net.minecraft.world.level.GameType").SPECTATOR);p.teleportTo(l,q[0]+0.5,q[1]-0.4,q[2]-2.5,0,10);}return "ore at "+gOre;})
+wait 60
+shot gregtech1710-ore
+# how often the record of the config defaults was written since the start: once whole, then one dated part for every save of the mod that changed something
+js (function(){var F=gT("java.nio.file.Files"),o=[];F.list(mc.gameDirectory.toPath().resolve(".legacyconnector/config-defaults")).forEach(function(f){var n=0,a=0;F.readAllLines(f).forEach(function(s){a++;if(s.indexOf("#")==0&&/ 20\d\d$/.test(s))n++;});o.push(f.getFileName()+" written "+n+" times, "+(a-n)+" lines");});return o.sort().join("; ");})()
+logabsent Unable to register channel handler
+logabsent Unable to register packet type

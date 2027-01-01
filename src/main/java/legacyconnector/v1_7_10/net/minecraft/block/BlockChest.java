@@ -8,7 +8,7 @@ package legacyconnector.v1_7_10.net.minecraft.block;
 public class BlockChest extends legacyconnector.v1_7_10.net.minecraft.block.BlockContainer {
     public BlockChest(org.kylebeep.legacyconnector.v1_7_10.bridge.VanillaInfo info) {
         super(info);
-        this.chestType = "trapped_chest".equals(info.legacyName()) ? 1 : 0;
+        this.chestType = "minecraft:trapped_chest".equals(info.legacyName()) ? 1 : 0;
     }
 
     protected BlockChest(legacyconnector.v1_7_10.net.minecraft.block.material.Material material) {
@@ -40,7 +40,7 @@ public class BlockChest extends legacyconnector.v1_7_10.net.minecraft.block.Bloc
      * Server side only. A vanilla chest's facing is a modern block state set when it is placed, so the vanilla block has nothing to do here.
      */
     public void initMetadata(legacyconnector.v1_7_10.net.minecraft.world.World world, int x, int y, int z) {
-        if (world.isRemote || mcc$vanilla != null) return;
+        if (world.isRemote || mcc$games()) return;
         var north = world.getBlock(x, y, z - 1);
         var south = world.getBlock(x, y, z + 1);
         var west = world.getBlock(x - 1, y, z);
@@ -89,7 +89,7 @@ public class BlockChest extends legacyconnector.v1_7_10.net.minecraft.block.Bloc
      */
     public legacyconnector.v1_7_10.net.minecraft.inventory.IInventory getInventory(legacyconnector.v1_7_10.net.minecraft.world.World world, int x, int y, int z) {
         var level = world.mcc$liveLevel();
-        if (mcc$vanilla != null && level != null) {
+        if (mcc$games() && level != null) {
             var pos = new net.minecraft.core.BlockPos(x, y, z);
             var state = level.getBlockState(pos);
             if (!(state.getBlock() instanceof net.minecraft.world.level.block.ChestBlock chest)) return null;
@@ -119,7 +119,7 @@ public class BlockChest extends legacyconnector.v1_7_10.net.minecraft.block.Bloc
     @Override
     public void onBlockAdded(legacyconnector.v1_7_10.net.minecraft.world.World world, int x, int y, int z) {
         super.onBlockAdded(world, x, y, z);
-        if (world.isRemote || mcc$vanilla != null) return;
+        if (world.isRemote || mcc$games()) return;
         initMetadata(world, x, y, z);
         if (world.getBlock(x, y, z - 1) == this) initMetadata(world, x, y, z - 1);
         if (world.getBlock(x, y, z + 1) == this) initMetadata(world, x, y, z + 1);
@@ -152,7 +152,7 @@ public class BlockChest extends legacyconnector.v1_7_10.net.minecraft.block.Bloc
     // ------------------------------------------------------------------ what a mod's chest inherits; the game's chests are asked in their modern blocks
 
     private boolean mcc$modChest() {
-        return mcc$vanilla == null;
+        return !mcc$games();
     }
 
     /** One pixel in from the sides, and up to the other half of a double chest. */

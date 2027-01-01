@@ -16,7 +16,7 @@ import net.minecraft.world.level.chunk.ChunkAccess;
  * 1.7.10 chunk: a view of a modern chunk through its world (block, metadata and tile entity access by local
  * coordinates, biome ids per column, the modified flag).
  */
-public class Chunk {
+public class Chunk implements legacyconnector.v1_7_10.com.falsepattern.endlessids.mixin.helpers.ChunkBiomeHook {
     public final int xPosition;
     public final int zPosition;
     public World worldObj;
@@ -56,14 +56,20 @@ public class Chunk {
 
     private void mcc$putTile(Object at, TileEntity te) {
         if (te == null) mcc$dropTile(at);
-        else if (at instanceof legacyconnector.v1_7_10.net.minecraft.world.ChunkPosition p) setBlockTileEntityInChunk(p.chunkPosX, p.chunkPosY, p.chunkPosZ, te);
+        else if (org.kylebeep.legacyconnector.core.ArrivingChunks.isRead(mcc$source())) {
+            if (at instanceof legacyconnector.v1_7_10.net.minecraft.world.ChunkPosition p && org.kylebeep.legacyconnector.core.ArrivingChunks.tile(mcc$source(), mcc$at(p))
+                    instanceof org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyBlockEntity host) host.arriveWith(te);
+        } else if (at instanceof legacyconnector.v1_7_10.net.minecraft.world.ChunkPosition p) setBlockTileEntityInChunk(p.chunkPosX, p.chunkPosY, p.chunkPosZ, te);
     }
 
     /** From the chunk itself, not through the world: that asks the chunk source, which blocks for a chunk on its way out. */
     private void mcc$dropTile(Object at) {
-        if (at instanceof legacyconnector.v1_7_10.net.minecraft.world.ChunkPosition p) {
-            mcc$source().removeBlockEntity(new net.minecraft.core.BlockPos(wx(p.chunkPosX), p.chunkPosY, wz(p.chunkPosZ)));
-        }
+        if (at instanceof legacyconnector.v1_7_10.net.minecraft.world.ChunkPosition p
+                && !org.kylebeep.legacyconnector.core.ArrivingChunks.takeTile(mcc$source(), mcc$at(p))) mcc$source().removeBlockEntity(mcc$at(p));
+    }
+
+    private net.minecraft.core.BlockPos mcc$at(legacyconnector.v1_7_10.net.minecraft.world.ChunkPosition p) {
+        return new net.minecraft.core.BlockPos(wx(p.chunkPosX), p.chunkPosY, wz(p.chunkPosZ));
     }
 
     /** A chunk fetched through the chunk source is an ImposterProtoChunk around the loaded chunk, which lists no block entities itself. */
@@ -74,7 +80,7 @@ public class Chunk {
     private Map<Object, TileEntity> mcc$tileSnapshot() {
         Chunk c = this;
         Map<Object, TileEntity> out = new HashMap<>();
-        net.minecraft.world.level.chunk.ChunkAccess source = mcc$source();
+        net.minecraft.world.level.chunk.ChunkAccess source = org.kylebeep.legacyconnector.core.ArrivingChunks.withTiles(mcc$source());
         for (var pos : source.getBlockEntitiesPos()) {
             // read from the chunk itself: World.getTileEntity asks the chunk source, which blocks the server thread for good when this runs in
             // ChunkEvent.Unload (ComputerCraft's handler walks the map) and the chunk is on its way out
@@ -82,6 +88,10 @@ public class Chunk {
             TileEntity te;
             if (blockEntity instanceof org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyBlockEntity legacy) {
                 te = legacy.legacy(c.worldObj);
+            } else if (blockEntity != null && org.kylebeep.legacyconnector.core.ArrivingChunks.isRead(source)) {
+                // the world would be asked for this very chunk
+                te = org.kylebeep.legacyconnector.core.ArrivingChunks.shows(source, blockEntity) ? org.kylebeep.legacyconnector.v1_7_10.bridge.TileEntityBridge.viewOf(blockEntity) : null;
+                if (te != null && te.worldObj == null) te.setWorldObj(c.worldObj);
             } else if (c.worldObj.mcc$level() instanceof net.minecraft.world.level.Level live
                     && live.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4) != null) {
                 te = c.worldObj.getTileEntity(pos.getX(), pos.getY(), pos.getZ());
@@ -224,7 +234,7 @@ public class Chunk {
         if (!c.mcc$ofWorld()) c.mcc$built().lowest(lowest);
     }
 
-    public boolean isLit;
+    public static boolean isLit;
     public boolean sendUpdates;
     public boolean isGapLightingUpdated;
     public int queuedLightChecks = 4096;
@@ -248,6 +258,9 @@ public class Chunk {
     private byte[] mcc$biomesRead;
     /** This view was handed out again after another chunk's: its biomes are read anew before they are used. */
     private boolean mcc$biomesOld;
+    /** The same three for {@link #getBiomeShortArray}, the ids of a pack whose mods have biomes above 255. */
+    private short[] mcc$wide, mcc$wideRead;
+    private boolean mcc$wideOld;
 
     /**
      * The world hands this view out again after it handed out another one. Biomes can change without a word to the layer (/fillbiome, another mod), so
@@ -256,6 +269,7 @@ public class Chunk {
      */
     public void mcc$askedAgain() {
         if (mcc$biomesRead != null) mcc$biomesOld = true;
+        if (mcc$wideRead != null) mcc$wideOld = true;
     }
 
     /** Brings {@code shown} up to {@code now} except where it was edited (differs from {@code read}); {@code read} becomes {@code now}. */
@@ -302,7 +316,12 @@ public class Chunk {
     /** Mods edit {@code getBiomeArray()} in place and then set {@code isModified} (Biome Wand): the edits reach the world here. */
     public static void mcc$set$isModified(Chunk c, boolean modified) {
         c.mcc$modified = modified;
-        if (modified) c.mcc$flushBiomes();
+        if (!modified) return;
+        // one that is only read yet is marked when the mod's callback is over
+        if (c.worldObj == null || !org.kylebeep.legacyconnector.core.LateWrites.marked(c.worldObj.mcc$levelObject(), c.xPosition, c.zPosition)) {
+            if (c.modern != null) c.modern.setUnsaved(true);
+        }
+        c.mcc$flushBiomes();
     }
 
     /** While set on a thread, {@code new Chunk(world, x, z)} builds a detached array chunk (a generator's new chunk). */
@@ -479,6 +498,13 @@ public class Chunk {
         return modern == null && worldObj != null && worldObj.mcc$ownWorld();
     }
 
+    /** The light a mod wrote into a chunk of its own world. */
+    private java.util.Map<Integer, Integer> mcc$light;
+
+    private static int mcc$lightAt(legacyconnector.v1_7_10.net.minecraft.world.EnumSkyBlock type, int x, int y, int z) {
+        return type.ordinal() << 16 | y << 8 | (z & 15) << 4 | x & 15;
+    }
+
     /** A chunk that holds its tile entities itself: one of a mod's own world, or one a generator is making, which the world does not have yet. */
     private boolean mcc$keepsTiles() {
         return mcc$blocks != null || mcc$alone();
@@ -644,6 +670,21 @@ public class Chunk {
         return World.mcc$ownSetBlock(worldObj, wx(x), y, wz(z), block, meta, 2);
     }
 
+    /** The sections 1.7.10 had made so far, of a chunk in a mod's own world: one is made by the first block put in it. */
+    private int mcc$opened;
+
+    private boolean mcc$opens(int section) {
+        if ((mcc$opened & 1 << section) != 0) return false;
+        mcc$opened |= 1 << section;
+        for (int y = section << 4; y < (section + 1) << 4; y++) {
+            for (int i = 0; i < 256; i++) {
+                Block there = mcc$blocks[index(i & 15, y, i >> 4)];
+                if (there != null && there != legacyconnector.v1_7_10.net.minecraft.init.Blocks.air) return false; // the mod filled it itself
+            }
+        }
+        return true;
+    }
+
     /** 1.7.10's whole write: in a mod's own world nobody else tells the blocks that they go and come, or makes their tile entities. */
     private boolean mcc$setAlone(int x, int y, int z, Block block, int meta) {
         mcc$storage();
@@ -651,6 +692,7 @@ public class Chunk {
         Block old = getBlock(x, y, z);
         int oldMeta = getBlockMetadata(x, y, z);
         if (old == block && oldMeta == meta) return false;
+        boolean opens = mcc$opens(y >> 4), above = opens && y >= getHeightValue(x, z);
         int gx = wx(x), gz = wz(z);
         boolean remote = worldObj.isRemote;
         if (!remote) old.onBlockPreDestroy(worldObj, gx, y, gz, oldMeta);
@@ -666,6 +708,7 @@ public class Chunk {
         }
         if (getBlock(x, y, z) != block) return false; // the old block put something else here
         setBlockMetadata(x, y, z, meta);
+        if (above) generateSkylightMap();
         if (!remote) block.onBlockAdded(worldObj, gx, y, gz);
         if (block.hasTileEntity(meta)) {
             TileEntity te = func_150806_e(x, y, z);
@@ -679,8 +722,8 @@ public class Chunk {
     }
 
     public int getHeightValue(int x, int z) {
-        if (mcc$blocks != null) return mcc$built().height(x & 15, z & 15);
-        return worldObj.getHeightValue(wx(x), wz(z));
+        if (mcc$blocks != null || mcc$alone()) return mcc$built().height(x & 15, z & 15);
+        return worldObj.mcc$heightIn(modern, wx(x), wz(z));
     }
 
     public int getTopFilledSegment() {
@@ -690,7 +733,8 @@ public class Chunk {
         }
         if (modern == null) return 0;
         int top = modern.getHighestFilledSectionIndex();
-        return top < 0 ? 0 : modern.getSectionYFromSectionIndex(top) << 4;
+        // 1.7.10 had no sections below 0, and spawners draw a height up to the answer + 16
+        return top < 0 ? 0 : Math.max(0, modern.getSectionYFromSectionIndex(top) << 4);
     }
 
     /**
@@ -724,6 +768,71 @@ public class Chunk {
         return mcc$blocks == null ? null : mcc$biomes;
     }
 
+    /** The whole biome ids a generator gave its chunk, -1 for a column without one; null when it never touched them. */
+    public int[] mcc$ownBiomeIds() {
+        if (mcc$blocks == null || mcc$biomes == null && mcc$wide == null) return null;
+        int[] ids = new int[256];
+        for (int i = 0; i < 256; i++) ids[i] = mcc$columnBiome(i);
+        return ids;
+    }
+
+    /** Whether the generator wrote whole ids, not only the lower byte of each. */
+    public boolean mcc$ownWholeIds() {
+        return mcc$blocks != null && mcc$wide != null;
+    }
+
+    /**
+     * {@link #getBiomeArray} with whole ids. The two arrays show the same columns: what a mod writes into either reaches the world, and the chunk a
+     * generator builds answers from this one where it is set. A new chunk's columns are unset (-1).
+     */
+    @Override
+    public short[] getBiomeShortArray() {
+        if (mcc$wide != null) {
+            if (mcc$wideOld) {
+                mcc$wideOld = false;
+                short[] now = mcc$wideIds();
+                for (int i = 0; i < 256; i++) {
+                    if (i < mcc$wide.length && mcc$wide[i] == mcc$wideRead[i]) mcc$wide[i] = now[i];
+                    mcc$wideRead[i] = now[i];
+                }
+            }
+            return mcc$wide;
+        }
+        if (mcc$blocks != null) {
+            mcc$wide = new short[256];
+            for (int i = 0; i < 256; i++) mcc$wide[i] = mcc$biomes == null || mcc$biomes[i] == -1 ? -1 : (short) (mcc$biomes[i] & 255);
+            return mcc$wide;
+        }
+        short[] ids = mcc$wideIds();
+        if (mcc$liveChunk() != null) {
+            mcc$wide = ids;
+            mcc$wideRead = ids.clone();
+        }
+        return ids;
+    }
+
+    @Override
+    public void setBiomeShortArray(short[] biomes) {
+        if (mcc$liveChunk() != null && (mcc$wideRead == null || mcc$wideOld)) mcc$wideRead = mcc$wideIds();
+        mcc$wideOld = false;
+        mcc$wide = biomes;
+        mcc$flushBiomes();
+    }
+
+    /** A column of a chunk the layer's own generators build. */
+    public void mcc$setBiomeId(int column, int id) {
+        getBiomeArray()[column] = (byte) id;
+        if (mcc$wide != null || id > 255) getBiomeShortArray()[column] = (short) id;
+    }
+
+    /** The biome id of a column of a chunk with arrays, -1 where none is set. */
+    private int mcc$columnBiome(int i) {
+        if (mcc$wide != null && mcc$wide[i] != -1) return mcc$wide[i] & 0xFFFF;
+        if (mcc$wide != null && mcc$biomes == null) return -1;
+        int id = getBiomeArray()[i] & 255;
+        return id == 255 ? -1 : id;
+    }
+
     /** The loaded chunk behind this view (a full chunk handed out as a proto chunk is wrapped in an ImposterProtoChunk). */
     private net.minecraft.world.level.chunk.LevelChunk mcc$liveChunk() {
         if (modern instanceof net.minecraft.world.level.chunk.LevelChunk c) return c;
@@ -732,16 +841,26 @@ public class Chunk {
     }
 
     /** Not through the world provider: one that names biomes itself may read this very array, as vanilla's own answer did (1.7.10's chunk never asked it either). */
-    private byte[] currentBiomeIds() {
-        byte[] ids = new byte[256];
+    private short[] mcc$wideIds() {
+        short[] ids = new short[256];
         for (int x = 0; x < 16; x++) {
             for (int z = 0; z < 16; z++) {
                 int wx = wx(x), wz = wz(z);
                 var biome = worldObj.getBiomeGenForCoordsBody(wx, wz);
-                ids[z << 4 | x] = (byte) (biome == null ? 1 : biome.biomeID);
+                ids[z << 4 | x] = (short) (biome == null ? 1 : biome.biomeID);
             }
         }
         return ids;
+    }
+
+    private byte[] currentBiomeIds() {
+        return mcc$low(mcc$wideIds());
+    }
+
+    private static byte[] mcc$low(short[] ids) {
+        byte[] out = new byte[ids.length];
+        for (int i = 0; i < out.length; i++) out[i] = (byte) ids[i];
+        return out;
     }
 
     public void setBiomeArray(byte[] biomes) {
@@ -757,15 +876,21 @@ public class Chunk {
      */
     private void mcc$flushBiomes() {
         var chunk = mcc$liveChunk();
-        if (chunk == null || mcc$biomes == null || mcc$biomesRead == null) return;
+        boolean low = mcc$biomes != null && mcc$biomesRead != null, wide = mcc$wide != null && mcc$wideRead != null;
+        if (chunk == null || !low && !wide) return;
         if (!(chunk.getLevel() instanceof net.minecraft.server.level.ServerLevel level)) return;
         var registry = level.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.BIOME);
         @SuppressWarnings("unchecked")
         net.minecraft.core.Holder<net.minecraft.world.level.biome.Biome>[] cells = new net.minecraft.core.Holder[16];
         boolean any = false;
         for (int i = 0; i < 256; i++) {
-            if (mcc$biomes[i] == mcc$biomesRead[i]) continue;
-            var legacy = legacyconnector.v1_7_10.net.minecraft.world.biome.BiomeGenBase.getBiome(mcc$biomes[i] & 255);
+            int changed;
+            if (wide && mcc$wide[i] != mcc$wideRead[i]) changed = mcc$wide[i] & 0xFFFF;
+            else if (low && mcc$biomes[i] != mcc$biomesRead[i]) changed = mcc$biomes[i] & 255;
+            else continue;
+            if (wide) mcc$wide[i] = (short) changed; // each array shows what was written into the other
+            if (low) mcc$biomes[i] = (byte) changed;
+            var legacy = legacyconnector.v1_7_10.net.minecraft.world.biome.BiomeGenBase.getBiome(changed);
             var id = org.kylebeep.legacyconnector.v1_7_10.bridge.LegacyEntitySpawns.modernBiome(legacy);
             if (id == null) continue;
             var holder = registry.getHolder(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.BIOME, id));
@@ -774,7 +899,8 @@ public class Chunk {
             cells[(z >> 2) << 2 | (x >> 2)] = holder.get();
             any = true;
         }
-        mcc$biomesRead = mcc$biomes.clone();
+        if (low) mcc$biomesRead = mcc$biomes.clone();
+        if (wide) mcc$wideRead = mcc$wide.clone();
         if (!any) return;
         org.kylebeep.legacyconnector.v1_7_10.bridge.ChunkBiomes1710.write(level, chunk, cells);
     }
@@ -786,18 +912,18 @@ public class Chunk {
     public legacyconnector.v1_7_10.net.minecraft.world.biome.BiomeGenBase getBiomeGenForWorldCoords(int x, int z,
             legacyconnector.v1_7_10.net.minecraft.world.biome.WorldChunkManager chunkManager) {
         // a chunk without blocks or biomes of its own (an empty one) asks the world for this column; the array for it was all 256, made for each question
-        if (mcc$blocks != null || modern == null && (mcc$biomes != null || worldObj == null)) {
-            byte[] biomes = getBiomeArray();
+        if (mcc$blocks != null || modern == null && (mcc$biomes != null || mcc$wide != null || worldObj == null)) {
             int i = (z & 15) << 4 | (x & 15);
-            int id = biomes[i] & 255;
-            if (id == 255 && chunkManager != null) {
+            int id = mcc$columnBiome(i);
+            if (id < 0 && chunkManager != null) {
                 var biome = chunkManager.getBiomeGenAt(wx(x), wz(z));
                 if (biome != null) {
-                    biomes[i] = (byte) (biome.biomeID & 255);
+                    mcc$setBiomeId(i, biome.biomeID);
                     return biome;
                 }
             }
-            if (id != 255 && legacyconnector.v1_7_10.net.minecraft.world.biome.BiomeGenBase.getBiomeGenArray()[id] != null) {
+            if (id >= 0 && id < legacyconnector.v1_7_10.net.minecraft.world.biome.BiomeGenBase.getBiomeGenArray().length
+                    && legacyconnector.v1_7_10.net.minecraft.world.biome.BiomeGenBase.getBiomeGenArray()[id] != null) {
                 return legacyconnector.v1_7_10.net.minecraft.world.biome.BiomeGenBase.getBiomeGenArray()[id];
             }
             if (chunkManager != null) {
@@ -810,6 +936,9 @@ public class Chunk {
     }
 
     public TileEntity func_150806_e(int x, int y, int z) {
+        if (modern != null && org.kylebeep.legacyconnector.core.ArrivingChunks.isRead(mcc$source())) {
+            return mcc$get$chunkTileEntityMap(this).get(new legacyconnector.v1_7_10.net.minecraft.world.ChunkPosition(x & 15, y, z & 15));
+        }
         if (mcc$keepsTiles()) {
             mcc$mergeStorage();
             var key = new legacyconnector.v1_7_10.net.minecraft.world.ChunkPosition(x & 15, y, z & 15);
@@ -823,12 +952,15 @@ public class Chunk {
             int meta = getBlockMetadata(x, y, z);
             if (!block.hasTileEntity(meta)) return null;
             te = block.createTileEntity(worldObj, meta);
+            if (te == null && mcc$alone()) {
+                te = org.kylebeep.legacyconnector.v1_7_10.bridge.TileEntityBridge.ownTile(block, meta, new net.minecraft.core.BlockPos(wx(x), y, wz(z)));
+            }
             if (mcc$alone()) worldObj.setTileEntity(wx(x), y, wz(z), te);
             else if (te != null) setBlockTileEntityInChunk(x, y, z, te); // the world would load this very chunk for it
             return te;
         }
         if (modern == null) return mcc$tiles.get(new legacyconnector.v1_7_10.net.minecraft.world.ChunkPosition(x & 15, y, z & 15));
-        return worldObj.getTileEntity(wx(x), y, wz(z));
+        return worldObj.mcc$noTileIn(modern, wx(x), y, wz(z)) ? null : worldObj.getTileEntity(wx(x), y, wz(z));
     }
 
     /** The tile entity at local coordinates (the 1.7.2 name of {@link #func_150806_e}). */
@@ -911,6 +1043,10 @@ public class Chunk {
     public void getEntitiesOfTypeWithinAAAB(Class type, legacyconnector.v1_7_10.net.minecraft.util.AxisAlignedBB box, List out,
             legacyconnector.v1_7_10.net.minecraft.command.IEntitySelector selector) {
         if (worldObj == null || out == null) return;
+        if (mcc$alone()) {
+            org.kylebeep.legacyconnector.v1_7_10.bridge.OwnWorldEntities1710.inChunk(mcc$ownEntities, type, null, box, out, selector);
+            return;
+        }
         for (Object o : worldObj.selectEntitiesWithinAABB(type, box, selector)) {
             legacyconnector.v1_7_10.net.minecraft.entity.Entity e = (legacyconnector.v1_7_10.net.minecraft.entity.Entity) o;
             if (legacyconnector.v1_7_10.net.minecraft.util.MathHelper.floor_double(legacyconnector.v1_7_10.net.minecraft.entity.Entity.mcc$get$posX(e)) >> 4 == xPosition
@@ -924,6 +1060,10 @@ public class Chunk {
     public void getEntitiesWithinAABBForEntity(legacyconnector.v1_7_10.net.minecraft.entity.Entity except,
             legacyconnector.v1_7_10.net.minecraft.util.AxisAlignedBB box, List out, legacyconnector.v1_7_10.net.minecraft.command.IEntitySelector selector) {
         if (worldObj == null || out == null) return;
+        if (mcc$alone()) {
+            org.kylebeep.legacyconnector.v1_7_10.bridge.OwnWorldEntities1710.inChunk(mcc$ownEntities, null, except, box, out, selector);
+            return;
+        }
         for (Object o : worldObj.getEntitiesWithinAABBExcludingEntity(except, box, selector)) {
             legacyconnector.v1_7_10.net.minecraft.entity.Entity e = (legacyconnector.v1_7_10.net.minecraft.entity.Entity) o;
             if (legacyconnector.v1_7_10.net.minecraft.util.MathHelper.floor_double(legacyconnector.v1_7_10.net.minecraft.entity.Entity.mcc$get$posX(e)) >> 4 == xPosition
@@ -943,6 +1083,8 @@ public class Chunk {
      * yet: full sky light above their terrain.
      */
     public int getBlockLightValue(int x, int y, int z, int skylightSubtracted) {
+        if (mcc$alone()) return Math.max(getSavedLightValue(legacyconnector.v1_7_10.net.minecraft.world.EnumSkyBlock.Sky, x, y, z) - skylightSubtracted,
+                getSavedLightValue(legacyconnector.v1_7_10.net.minecraft.world.EnumSkyBlock.Block, x, y, z));
         if (worldObj == null || mcc$blocks != null || modern == null) return Math.max(0, 15 - skylightSubtracted);
         int sky = worldObj.getSkyBlockTypeBrightness(legacyconnector.v1_7_10.net.minecraft.world.EnumSkyBlock.Sky, wx(x), y, wz(z));
         int block = worldObj.getSkyBlockTypeBrightness(legacyconnector.v1_7_10.net.minecraft.world.EnumSkyBlock.Block, wx(x), y, wz(z));
@@ -951,8 +1093,8 @@ public class Chunk {
 
     /** The height rain and snow fall to in the column (local coordinates). */
     public int getPrecipitationHeight(int x, int z) {
-        if (mcc$blocks != null || worldObj == null) return mcc$built().rain(x & 15, z & 15);
-        return worldObj.getPrecipitationHeight(wx(x), wz(z));
+        if (mcc$blocks != null || worldObj == null || mcc$alone()) return mcc$built().rain(x & 15, z & 15);
+        return worldObj.mcc$rainHeightIn(modern, wx(x), wz(z));
     }
 
     /** Sky light of a column is propagated by the modern light engine. */
@@ -966,6 +1108,11 @@ public class Chunk {
 
     /** Light is stored by the modern light engine, which computes it from the blocks; a written block light has it look at the block again (see {@code World.setLightValue}). */
     public void setLightValue(legacyconnector.v1_7_10.net.minecraft.world.EnumSkyBlock type, int x, int y, int z, int value) {
+        if (mcc$alone()) {
+            if (mcc$light == null) mcc$light = new java.util.HashMap<>();
+            mcc$light.put(mcc$lightAt(type, x, y, z), value & 15);
+            return;
+        }
         if (type != legacyconnector.v1_7_10.net.minecraft.world.EnumSkyBlock.Block || worldObj == null || !(mcc$modern() instanceof net.minecraft.world.level.chunk.LevelChunk chunk)) return;
         org.kylebeep.legacyconnector.core.network.LightRecheck.written(chunk.getLevel(), new net.minecraft.core.BlockPos(wx(x), y, wz(z)), value);
     }
@@ -984,9 +1131,7 @@ public class Chunk {
     }
 
     public void setChunkModified() {
-        mcc$modified = true;
-        if (modern != null) modern.setUnsaved(true);
-        mcc$flushBiomes();
+        mcc$set$isModified(this, true);
     }
 
     public boolean needsSaving(boolean all) {
@@ -1080,7 +1225,7 @@ public class Chunk {
     }
 
     public boolean canBlockSeeTheSky(int x, int y, int z) {
-        if (mcc$blocks != null) return y >= getHeightValue(x, z);
+        if (mcc$blocks != null || mcc$alone()) return y >= getHeightValue(x, z);
         return worldObj.canBlockSeeTheSky(wx(x), y, wz(z));
     }
 
@@ -1149,6 +1294,12 @@ public class Chunk {
     }
 
     public int getSavedLightValue(legacyconnector.v1_7_10.net.minecraft.world.EnumSkyBlock type, int x, int y, int z) {
+        if (mcc$alone()) {
+            var provider = legacyconnector.v1_7_10.net.minecraft.world.World.mcc$get$provider(worldObj);
+            if (type == legacyconnector.v1_7_10.net.minecraft.world.EnumSkyBlock.Sky && provider != null && provider.hasNoSky) return 0;
+            Integer written = mcc$light == null ? null : mcc$light.get(mcc$lightAt(type, x, y, z));
+            return written == null ? type.defaultLightValue : written;
+        }
         return worldObj.getSkyBlockTypeBrightness(type, wx(x), y, wz(z));
     }
 

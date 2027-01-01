@@ -44,6 +44,13 @@ public final class ToldByTile {
         if (before.getBlock() instanceof FlowerPotBlock a && then.getBlock() instanceof FlowerPotBlock b) return a.getEmptyPot() == b.getEmptyPot() ? before : then;
         if (before.getBlock() instanceof net.minecraft.world.level.block.NoteBlock && then.getBlock() == before.getBlock()) return before;
         if (before.getBlock() instanceof BedBlock bed && then.getBlock() instanceof BedBlock) return bed(then, bed.getColor().getId());
+        Block stand = VanillaFlattening.standIn(before.getBlock());
+        if (stand != null && then.is(stand)) {
+            // the block that reads as the one written: what stands there is that already. A pumpkin without a face has none to turn either
+            if (VanillaFlattening.legacyKey(before) == VanillaFlattening.legacyKey(then)) return before;
+            BlockState same = before.getBlock().withPropertiesOf(then);
+            return before.is(Blocks.PUMPKIN) || VanillaFlattening.legacyKey(same) == VanillaFlattening.legacyKey(then) ? same : then;
+        }
         int kind = headKind(before);
         return kind < 0 || headKind(then) < 0 ? then : head(then, kind, before.hasProperty(SkullBlock.ROTATION) ? before.getValue(SkullBlock.ROTATION) : 0);
     }
@@ -57,6 +64,11 @@ public final class ToldByTile {
     /** Whether the block keeps what an old tile entity held with no block entity of its own today: a flower pot, a note block. */
     public static boolean alone(BlockState state) {
         return state.getBlock() instanceof FlowerPotBlock || state.getBlock() instanceof net.minecraft.world.level.block.NoteBlock;
+    }
+
+    /** Whether what stands where {@code then} is written may have to stay ({@link #stays}): the old block was, or is today, more than one. */
+    public static boolean several(BlockState then) {
+        return then.hasBlockEntity() || alone(then) || VanillaFlattening.standsForOthers(then.getBlock());
     }
 
     /** The note block at that pitch (0 to 24), or the same state when it is none. */
@@ -91,8 +103,8 @@ public final class ToldByTile {
      * keeps the block entity of the old block; it is the new one's from then on.
      */
     public static BlockEntity put(LevelAccessor level, BlockPos pos, BlockState then) {
-        if (level.getBlockState(pos) != then) level.setBlock(pos, then, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
-        BlockEntity tile = level.getBlockEntity(pos);
+        if (org.kylebeep.legacyconnector.core.worldgen.KeptLand.at(level, pos).getBlockState(pos) != then) org.kylebeep.legacyconnector.core.LateWrites.set(level, pos, then, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+        BlockEntity tile = org.kylebeep.legacyconnector.core.worldgen.KeptLand.at(level, pos).getBlockEntity(pos);
         if (tile != null && tile.getBlockState() != then && tile.getType().isValid(then)) tile.setBlockState(then);
         return tile;
     }
@@ -121,8 +133,9 @@ public final class ToldByTile {
 
     /** Puts the block there that the tile entity names; the block entity that stands there then. */
     public static BlockEntity place(LevelAccessor level, BlockPos pos, OfBlock says) {
-        BlockState now = level.getBlockState(pos), then = says.mcc$told(now);
-        return then == now ? level.getBlockEntity(pos) : put(level, pos, then);
+        var land = org.kylebeep.legacyconnector.core.worldgen.KeptLand.at(level, pos);
+        BlockState now = land.getBlockState(pos), then = says.mcc$told(now);
+        return then == now ? land.getBlockEntity(pos) : put(level, pos, then);
     }
 
     /**
@@ -133,8 +146,9 @@ public final class ToldByTile {
         if (level == null && skull.getLevel() == null && kind == 3 && owner != null) org.kylebeep.legacyconnector.core.PlacedHead.owner(skull, owner); // in no world: for a save
         if (level == null || level.isClientSide()) return skull;
         BlockPos pos = skull.getBlockPos();
-        BlockState now = level.getBlockState(pos);
-        if (!(now.getBlock() instanceof AbstractSkullBlock) || skull.isRemoved() && level.getBlockEntity(pos) != skull) return skull;
+        var land = org.kylebeep.legacyconnector.core.worldgen.KeptLand.at(level, pos);
+        BlockState now = land.getBlockState(pos);
+        if (!(now.getBlock() instanceof AbstractSkullBlock) || skull.isRemoved() && land.getBlockEntity(pos) != skull) return skull;
         BlockState then = head(now, kind, turn);
         var held = then.is(now.getBlock()) ? null : skull.saveWithoutMetadata(level.registryAccess());
         if (!(put(level, pos, then) instanceof SkullBlockEntity head)) return skull;

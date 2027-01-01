@@ -33,6 +33,7 @@ import net.minecraft.world.level.levelgen.carver.CarvingContext;
 import net.minecraft.world.level.levelgen.carver.CaveCarverConfiguration;
 import net.minecraft.world.level.levelgen.carver.ConfiguredWorldCarver;
 import net.minecraft.world.level.levelgen.carver.WorldCarver;
+import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.ProbabilityFeatureConfiguration;
 import net.minecraft.world.level.levelgen.heightproviders.BiasedToBottomHeight;
 import net.minecraft.world.level.levelgen.heightproviders.HeightProvider;
@@ -90,7 +91,7 @@ public class WorldCarver1165 extends WorldCarver<CarverConfiguration> {
 
     /** Where the mod's classes end: these declare every shape themselves. */
     private static final java.util.Set<Class<?>> STAND_INS = java.util.Set.of(WorldCarver1165.class, CaveWorldCarver1165.class, CanyonWorldCarver1165.class,
-            UnderwaterCaveWorldCarver1165.class, UnderwaterCanyonWorldCarver1165.class);
+            NetherWorldCarver1165.class, UnderwaterCaveWorldCarver1165.class, UnderwaterCanyonWorldCarver1165.class);
 
     private static final ClassValue<Integer> OLDER = new ClassValue<>() {
         @Override
@@ -212,12 +213,26 @@ public class WorldCarver1165 extends WorldCarver<CarverConfiguration> {
     public boolean carve(CarvingContext context, CarverConfiguration config, ChunkAccess chunk, Function<BlockPos, Holder<Biome>> biomes,
             RandomSource random, Aquifer aquifer, ChunkPos source, CarvingMask mask) {
         if (chunk.isUpgrading()) return false; // land of an older game: only its new depths are made, and these carvers dig from 0 up
-        BitSet bits = new BitSet(65536);
+        // 1.16 kept one set of visited blocks for all carvers of the chunk's step: a block one carver passed, opened or not, stays shut for the next
+        BitSet before = bits(mask, chunk.getMinBuildHeight());
+        BitSet bits = (BitSet) before.clone();
         ChunkPos target = chunk.getPos();
         boolean carved = carveStep(chunk, pos -> biomes.apply(pos).value(), Random1182.random(random), SEA_LEVEL, source.x, source.z, target.x, target.z,
                 bits, config);
+        bits.andNot(before);
         copy(bits, mask, chunk.getMinBuildHeight(), chunk.getMaxBuildHeight());
         return carved;
+    }
+
+    /** 1.21's carving mask (the same order of bits, from the chunk's floor) as 1.16's, which begins at y 0: a layer of 256 blocks is four longs. */
+    static BitSet bits(CarvingMask mask, int minY) {
+        long[] words = mask.toArray();
+        int below = -minY * 4;
+        if (below >= words.length) return new BitSet(65536);
+        if (below >= 0) return BitSet.valueOf(java.util.Arrays.copyOfRange(words, below, words.length));
+        long[] moved = new long[words.length - below];
+        System.arraycopy(words, 0, moved, -below, words.length);
+        return BitSet.valueOf(moved);
     }
 
     /** 1.16's carving mask (index {@code x | z << 4 | y << 8}, y from 0) into 1.21's. */
@@ -300,10 +315,17 @@ public class WorldCarver1165 extends WorldCarver<CarverConfiguration> {
             chunk.setBlockState(pos, Blocks.CAVE_AIR.defaultBlockState(), false);
             if (reachedSurface.isTrue()) {
                 below.setWithOffset(pos, Direction.DOWN);
-                if (chunk.getBlockState(below).is(Blocks.DIRT)) chunk.setBlockState(below, Blocks.GRASS_BLOCK.defaultBlockState(), false);
+                if (chunk.getBlockState(below).is(Blocks.DIRT)) chunk.setBlockState(below, topMaterial(biomes.apply(pos)), false);
             }
         }
         return true;
+    }
+
+    /** The top block of the biome's surface builder, which 1.16 put on dirt a cave opened; grass for a biome without a 1.16 builder. */
+    private static BlockState topMaterial(Biome biome) {
+        org.kylebeep.legacyconnector.v1_16_5.migrate.ConfiguredSurfaceBuilder1165 surface = biome == null ? null : BiomeTerrain1165.surfaceOf(biome);
+        BlockState top = surface == null || surface.config() == null ? null : surface.config().getTopMaterial();
+        return top == null ? Blocks.GRASS_BLOCK.defaultBlockState() : top;
     }
 
     /**
@@ -318,6 +340,11 @@ public class WorldCarver1165 extends WorldCarver<CarverConfiguration> {
         return dx * dx + dz * dz - left * left <= reach * reach;
     }
 
+    /** The answer of {@link #canReplaceBlock(BlockState)} here, for a mod's call of it ({@code Carvers1182}), which may come from its own override. */
+    public final boolean replaces(BlockState state) {
+        return replaceableBlocks.contains(state.getBlock());
+    }
+
     /** 1.16's {@code canReplaceBlock(state)}: one of the carver's {@link #replaceableBlocks}. */
     protected boolean canReplaceBlock(BlockState state) {
         return replaceableBlocks.contains(state.getBlock());
@@ -328,13 +355,13 @@ public class WorldCarver1165 extends WorldCarver<CarverConfiguration> {
         return canReplaceBlock(state) || (state.is(Blocks.SAND) || state.is(Blocks.GRAVEL)) && !above.getFluidState().is(FluidTags.WATER);
     }
 
-    /** 1.16's {@code hasWater(...)}: whether water touches the box's walls, floor or ceiling (a cave stops there). */
+    /** 1.16's {@code hasWater(...)}: whether one of the carver's {@code liquids} (water itself, no mod's fluid) touches the box's walls, floor or ceiling (a cave stops there). */
     protected boolean hasWater(ChunkAccess chunk, int chunkX, int chunkZ, int minX, int maxX, int minY, int maxY, int minZ, int maxZ) {
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         for (int x = minX; x < maxX; x++) {
             for (int z = minZ; z < maxZ; z++) {
                 for (int y = minY - 1; y <= maxY + 1; y++) {
-                    if (chunk.getFluidState(pos.set(x + chunkX * 16, y, z + chunkZ * 16)).is(FluidTags.WATER)) return true;
+                    if (liquids.contains(chunk.getFluidState(pos.set(x + chunkX * 16, y, z + chunkZ * 16)).getType())) return true;
                     if (y != maxY + 1 && x != minX && x != maxX - 1 && z != minZ && z != maxZ - 1) y = maxY;
                 }
             }
@@ -351,6 +378,10 @@ public class WorldCarver1165 extends WorldCarver<CarverConfiguration> {
      */
     @SuppressWarnings({"unchecked", "rawtypes"})
     public static ConfiguredWorldCarver<?> configured(WorldCarver<?> carver, Object config) {
+        if (carver instanceof org.kylebeep.legacyconnector.v1_13_2.world.Carver1132<?> older) {
+            // 1.13.2's carvers take any feature configuration and get the very one back
+            return new ConfiguredWorldCarver(older, new org.kylebeep.legacyconnector.v1_13_2.world.CarverConfig1132((FeatureConfiguration) config));
+        }
         float p = config instanceof ProbabilityFeatureConfiguration probability ? probability.probability : 0.1F;
         if (carver == WorldCarver.CAVE) return WorldCarver.CAVE.configured(cave(p, false));
         if (carver == WorldCarver.NETHER_CAVE) return WorldCarver.NETHER_CAVE.configured(cave(p, true));
@@ -359,7 +390,7 @@ public class WorldCarver1165 extends WorldCarver<CarverConfiguration> {
         return new ConfiguredWorldCarver(carver, c);
     }
 
-    private static HolderSet<Block> replaceable(boolean nether) {
+    static HolderSet<Block> replaceable(boolean nether) {
         return BuiltinRegistries1192.tag(Registries.BLOCK, nether ? BlockTags.NETHER_CARVER_REPLACEABLES : BlockTags.OVERWORLD_CARVER_REPLACEABLES);
     }
 

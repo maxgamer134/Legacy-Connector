@@ -45,6 +45,11 @@ public final class WorldNotes {
             return Map.of();
         }
 
+        /** Whether its numbers are asked for, and so kept, in a game without mods of its version too. */
+        default boolean numbersAskedByAnybody() {
+            return false;
+        }
+
         /** The numbers a joining client is told: the running server's modern dimensions, by dimension key. */
         default Map<String, Integer> sentDimensions() {
             return Map.of();
@@ -69,6 +74,8 @@ public final class WorldNotes {
     static java.util.function.Predicate<String> installed = LegacyMods::hasFamily;
 
     private static final Map<String, Lane> LANES = new TreeMap<>();
+    /** The versions that gave a modern dimension a number in this session. */
+    private static final java.util.Set<String> GAVE = java.util.concurrent.ConcurrentHashMap.newKeySet();
     /** Live: the game rules and dimension tags mods hold are these. */
     private static CompoundTag notes = new CompoundTag();
     /** All that was read, until the server starts. */
@@ -81,6 +88,14 @@ public final class WorldNotes {
 
     public static synchronized void lane(String version, Lane lane) {
         LANES.put(version, lane);
+    }
+
+    /**
+     * A number made for a modern dimension is the world's from then on, whoever asked: also where no mod of that version is installed by itself (a library
+     * that a modern mod stands in for does not count as one). Without this the world forgot it, and the next dimension added moved all behind it. Takes no lock.
+     */
+    public static void gaveNumber(String version) {
+        GAVE.add(version);
     }
 
     public static synchronized void clear() {
@@ -214,7 +229,7 @@ public final class WorldNotes {
         Path world;
         Map<String, Lane> lanes;
         Map<String, int[]> used = new HashMap<>();
-        Map<String, Map<String, Integer>> modern = new HashMap<>();
+        Map<String, Map<String, Integer>> modern = new HashMap<>(), remembered = new TreeMap<>();
         synchronized (WorldNotes.class) {
             root = file;
             file = null;
@@ -225,7 +240,23 @@ public final class WorldNotes {
                 if (all.contains(version, Tag.TAG_INT_ARRAY)) used.put(version, all.getIntArray(version));
                 modern.put(version, numbers(notes.getCompound(MODERN).getCompound(version)));
             }
+            for (var lane : LANES.entrySet()) { // the numbers are there though none of its mods is: somebody asked for them
+                String version = lane.getKey();
+                var numbers = numbers(notes.getCompound(MODERN).getCompound(version));
+                if (lanes.containsKey(version) || !lane.getValue().numbersAskedByAnybody() || numbers.isEmpty()) continue;
+                CompoundTag all = notes.getCompound(USED);
+                if (all.contains(version, Tag.TAG_INT_ARRAY)) used.put(version, all.getIntArray(version));
+                remembered.put(version, numbers);
+            }
         }
+        remembered.forEach((version, numbers) -> {
+            try {
+                LANES.get(version).usedDimensions(used.get(version));
+                LANES.get(version).modernDimensions(numbers);
+            } catch (RuntimeException | LinkageError e) {
+                LOG.error("The dimension numbers of {} mods could not be read from level.dat", version, e);
+            }
+        });
         lanes.forEach((version, lane) -> {
             try {
                 lane.usedDimensions(used.get(version));
@@ -249,6 +280,19 @@ public final class WorldNotes {
                 open = world;
             }
             lanes = lanes();
+        }
+        if (running) for (String version : GAVE) {
+            Lane lane = lanes.containsKey(version) ? null : LANES.get(version);
+            if (lane == null || !lane.numbersAskedByAnybody()) continue;
+            try {
+                CompoundTag numbers = new CompoundTag();
+                lane.modernDimensions().forEach(numbers::putInt);
+                synchronized (WorldNotes.class) {
+                    if (!numbers.isEmpty()) child(notes, MODERN).put(version, numbers);
+                }
+            } catch (RuntimeException | LinkageError e) {
+                LOG.error("The dimension numbers of {} mods for level.dat could not be written", version, e);
+            }
         }
         if (running) lanes.forEach((version, lane) -> {
             try {

@@ -22,6 +22,10 @@ config = "legacyconnector.compat.mixins.json"
 [[mixins]]
 config = "legacyconnector.mixinextras.mixins.json"
 
+# hooks in Embeddium's own classes: nothing of it applies without the mod
+[[mixins]]
+config = "legacyconnector.embeddium.mixins.json"
+
 [[dependencies."${mod_id}"]]
 modId = "neoforge"
 type = "required"
