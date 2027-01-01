@@ -1,0 +1,29 @@
+# HammerLib (1.20.1) encodes the answer to a packet itself and sends the buffer as it stands: the message index has to be in front of it, as Forge wrote it. The client asks
+# the server for its ping every few seconds by itself; the answer replaces the mark. Without the index the player was disconnected ("Unknown message index").
+mods: 1.20.1 HammerLib-1.20.1-20.1.50
+world: minecraft:flat
+server:
+failures: all
+expect ^LOADED true$ :: 'LOADED '+Java.type('net.neoforged.fml.ModList').get().isLoaded('hammerlib')
+connect
+wait 200
+expect ^IN true$ :: 'IN '+(mc.player!=null&&mc.level!=null&&mc.getConnection()!=null&&mc.getConnection().getConnection().isConnected())
+expect ^OWN false$ :: 'OWN '+(mc.getSingleplayerServer()!=null)
+serverexpect ^PLAYERS 1$ :: 'PLAYERS '+server.getPlayerList().getPlayerCount()
+expect ^MARK -7$ :: (function(){var P=Java.type('org.zeith.hammerlib.net.packets.PingServerPacket');P.lastPingTime=-7;return 'MARK -7';})()
+expect within 60 ^ANSWER true$ :: 'ANSWER '+(Number(Java.type('org.zeith.hammerlib.net.packets.PingServerPacket').lastPingTime)!=-7)
+cmd /give @s hammerlib:wrench 1
+slot 0
+wait 20
+expect ^HELD hammerlib:wrench$ :: 'HELD '+Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.getKey(mc.player.getMainHandItem().getItem())
+shot hammerlib1201-join-server
+serverrestart
+wait 200
+expect ^IN true$ :: 'IN '+(mc.player!=null&&mc.level!=null&&mc.getConnection()!=null&&mc.getConnection().getConnection().isConnected())
+expect ^MARK -7$ :: (function(){var P=Java.type('org.zeith.hammerlib.net.packets.PingServerPacket');P.lastPingTime=-7;return 'MARK -7';})()
+expect within 60 ^ANSWER true$ :: 'ANSWER '+(Number(Java.type('org.zeith.hammerlib.net.packets.PingServerPacket').lastPingTime)!=-7)
+expect ^HELD hammerlib:wrench$ :: 'HELD '+Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.getKey(mc.player.getMainHandItem().getItem())
+shot hammerlib1201-join-server-again
+logabsent Unknown message index
+logabsent (MixinApplyError|InvalidInjectionException|NoSuchMethodError)
+serverlogabsent (Unknown message index|MixinApplyError|NoSuchMethodError|NoClassDefFoundError: net/minecraft/client)
