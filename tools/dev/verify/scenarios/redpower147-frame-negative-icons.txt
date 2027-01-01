@@ -1,0 +1,69 @@
+# KyleBeep/Legacy-Connector#889, RedPower 2.0pr6 (1.4.7): one Support Frame on a motor at x=-9 y=-20 z=-7, all three below 0, moves there and back.
+# Two complaints of the report in one place: frames at negative coordinates stay where they are, and after a move the pictures of blocks in slots are gone
+# until one of them is placed and broken. Nothing else that the same renderer draws moves along, so nothing puts a drawing position left behind back to 0.
+# judge: -moving: the frame stands between two cells; -slots-after: the page and the hotbar show every block, as in -slots-before.
+failures: all
+mods: 1.4.7 RedPowerCore-2.0pr6
+mods: 1.4.7 RedPowerMechanical-2.0pr6
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule sendCommandFeedback false
+cmd /time set 6000
+cmd /weather clear
+js dPos=Java.type('net.minecraft.core.BlockPos'); dTB=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.TileEntityBridge'); 'ready'
+js dS=function(f){var o='not run';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);o=String(f(p.serverLevel(),p));}catch(e){o='error '+e;}});log.info('FRAME '+o);return o;}; 'ready'
+js dField=function(t,n,v){var c=t.getClass();while(c!=null){try{var f=c.getDeclaredField(n);f.setAccessible(true);if(v!==undefined)f.set(t,v);return f.get(t);}catch(e){c=c.getSuperclass();}}return 'none';}; 'ready'
+js dAt=function(w,x,y,z,name){var o=[];for(var b=2;b>=-2;b--)for(var a=-3;a<=5;a++){var e=w.getBlockEntity(new dPos(x+a,y+b,z));if(e==null)continue;var t=dTB.viewOf(e);if(t!=null&&String(t.getClass().getSimpleName())==name)o.push(a+','+b);}return o;}; 'ready'
+js dSee=function(x,y,z){return dS(function(w,p){var m=dAt(w,x,y,z,'TileFrameMoving');return 'FRAMES '+dAt(w,x,y,z,'TileFrame').join(' ')+(m.length?' moving '+m.join(' '):'');});}; 'ready'
+js dOn=function(x,y,z,r){return dS(function(w,p){var t=dTB.viewOf(w.getBlockEntity(new dPos(x,y,z)));if(t==null)return 'NO MOTOR';dField(t,'Rotation',Java.type('java.lang.Integer').valueOf(r));dField(t,'Charged',Java.type('java.lang.Boolean').TRUE);var q=new dPos(x,y,z-1),s=w.getBlockState(q);if(!/lever.*powered=false/.test(String(s)))return 'LEVER '+s;s.getBlock().pull(s,w,q,p);return 'MOVING '+dAt(w,x,y,z,'TileFrameMoving').length+' '+dAt(w,x,y,z,'TileFrame').length;});}; 'ready'
+js dOff=function(x,y,z){return dS(function(w,p){var q=new dPos(x,y,z-1),s=w.getBlockState(q);if(!/lever.*powered=true/.test(String(s)))return 'LEVER '+s;s.getBlock().pull(s,w,q,p);return 'OFF '+dField(dTB.viewOf(w.getBlockEntity(new dPos(x,y,z))),'Powered');});}; 'ready'
+js dShift=function(){var o='';mc.executeBlocking(function(){var a=Java.type('legacyconnector.v1_7_10.net.minecraft.client.renderer.Tessellator').mcc$get$instance(),f=a.getClass().getDeclaredField('vertices');f.setAccessible(true);var v=f.get(a);o='SHIFT '+v.mcc$tx()+' '+v.mcc$ty()+' '+v.mcc$tz();});return o;}; 'ready'
+js dTab=function(re){var o='NO TAB';mc.executeBlocking(function(){try{var T=Java.type('net.minecraft.world.item.CreativeModeTabs').allTabs();for(var k=0;k<T.size();k++){var t=T.get(k);if(re.test(String(t.getDisplayName().getString()))&&t.getDisplayItems().size()>0){var m=mc.screen.getClass().getDeclaredMethod('selectTab',Java.type('net.minecraft.world.item.CreativeModeTab').class);m.setAccessible(true);m.invoke(mc.screen,t);o='TAB '+t.getDisplayName().getString()+' '+t.getDisplayItems().size();break;}}}catch(e){o='error '+e;}});log.info('ICONS '+o);return o;}; 'ready'
+cmd /tp @s -7.5 -14 -12.5 0 0
+wait 40
+cmd /fill -14 -23 -14 -2 -15 -4 minecraft:air
+cmd /fill -10 -22 -14 -7 -22 -12 minecraft:stone
+cmd /tp @s -8.5 -21 -11.5 0 0
+cmd /setblock -9 -20 -7 redpowermachine:machine[meta=7]
+cmd /setblock -9 -20 -8 minecraft:lever[face=wall,facing=north]
+cmd /setblock -9 -19 -7 redpowermachine:frame[meta=0]
+cmd /item replace entity @s hotbar.0 with redpowermachine:frame
+cmd /item replace entity @s hotbar.1 with redpowermachine:machine_7
+cmd /item replace entity @s hotbar.2 with redpowermachine:machine
+cmd /item replace entity @s hotbar.3 with minecraft:cobblestone
+wait 40
+expect ^FRAMES 0,1$ :: dSee(-9, -20, -7)
+creative
+wait 20
+expect ^CreativeModeInventoryScreen$ :: mc.screen == null ? 'none' : mc.screen.getClass().getSimpleName()
+expect ^TAB .*Machine.* [1-9][0-9]*$ :: dTab(/RedPower.*Machine/)
+wait 10
+shot redpower147-frame-negative-icons-slots-before
+js mc.execute(function(){mc.setScreen(null);}); 'closed'
+wait 10
+shot redpower147-frame-negative-icons-start
+expect ^SHIFT 0(\.0)? 0(\.0)? 0(\.0)?$ :: dShift()
+expect ^MOVING [1-9]\d* 0$ :: dOn(-9, -20, -7,0)
+wait 3
+shot redpower147-frame-negative-icons-moving
+expect within 15 ^FRAMES -1,1$ :: dSee(-9, -20, -7)
+wait 20
+expect ^SHIFT 0(\.0)? 0(\.0)? 0(\.0)?$ :: dShift()
+creative
+wait 20
+expect ^CreativeModeInventoryScreen$ :: mc.screen == null ? 'none' : mc.screen.getClass().getSimpleName()
+expect ^TAB .*Machine.* [1-9][0-9]*$ :: dTab(/RedPower.*Machine/)
+wait 10
+shot redpower147-frame-negative-icons-slots-after
+js mc.execute(function(){mc.setScreen(null);}); 'closed'
+wait 10
+shot redpower147-frame-negative-icons-moved
+expect ^OFF false$ :: dOff(-9, -20, -7)
+wait 10
+expect ^MOVING [1-9]\d* 0$ :: dOn(-9, -20, -7,2)
+expect within 15 ^FRAMES 0,1$ :: dSee(-9, -20, -7)
+wait 20
+expect ^SHIFT 0(\.0)? 0(\.0)? 0(\.0)?$ :: dShift()
+shot redpower147-frame-negative-icons-back
+logabsent TileFrameRenderer failed
