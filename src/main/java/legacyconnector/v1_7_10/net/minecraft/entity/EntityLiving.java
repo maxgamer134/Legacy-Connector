@@ -85,9 +85,16 @@ public abstract class EntityLiving extends EntityLivingBase {
         // (Witchery adds a "target Elle" goal to every EntityZombie, which includes the pigman, and 1.7.10 pigmen ignored it); only vanilla types are skipped, other mods' mobs keep their goals
         boolean oldAi = !isAIEnabled() && "minecraft".equals(net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(modern.getType()).getNamespace());
         if (!oldAi && modern instanceof org.kylebeep.legacyconnector.mixin.MobGoalsAccess goals) {
-            this.tasks.mcc$host(goals.legacyconnector$goals(), false);
-            this.targetTasks.mcc$host(goals.legacyconnector$targets(), true);
+            this.tasks.mcc$host(modern instanceof Mob m ? m : null, goals.legacyconnector$goals(), false);
+            this.targetTasks.mcc$host(modern instanceof Mob m ? m : null, goals.legacyconnector$targets(), true);
         }
+    }
+
+    @Override
+    public void mcc$left() {
+        super.mcc$left();
+        tasks.mcc$left();
+        targetTasks.mcc$left();
     }
 
     private Mob mcc$mob() {

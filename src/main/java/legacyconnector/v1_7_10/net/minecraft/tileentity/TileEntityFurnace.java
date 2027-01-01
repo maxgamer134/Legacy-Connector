@@ -88,7 +88,7 @@ public class TileEntityFurnace extends TileEntity implements ISidedInventory, le
             var lit = net.minecraft.world.level.block.state.properties.BlockStateProperties.LIT;
             if (state.hasProperty(lit) && state.getValue(lit) != furnaceBurnTime > 0) org.kylebeep.legacyconnector.core.LateWrites.set(level, pos, state.setValue(lit, furnaceBurnTime > 0), 3);
         }
-        mcc$furnace.setChanged();
+        org.kylebeep.legacyconnector.core.NeighbourUpdates.changed(mcc$furnace);
     }
 
     /** Burn time in ticks, 0 when the stack is not a fuel. */

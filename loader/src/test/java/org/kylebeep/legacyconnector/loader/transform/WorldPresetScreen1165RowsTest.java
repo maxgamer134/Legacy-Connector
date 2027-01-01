@@ -1,6 +1,8 @@
 package org.kylebeep.legacyconnector.loader.transform;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 import java.util.Arrays;
 import java.util.List;
@@ -21,14 +23,32 @@ class WorldPresetScreen1165RowsTest {
 
     @Test
     void theClassesAreRenamedToTheStandIns() {
-        Mc1201Tables t = Mc1201Tables.forSource("1.16.5");
-        assertEquals(WP, t.classes.get(O + "WorldPreset"));
-        assertEquals(WC, t.classes.get(O + "WorldGenSettingsComponent"));
+        for (String version : List.of("1.16.5", "1.17.1", "1.18.1", "1.18.2")) {
+            Mc1201Tables t = Mc1201Tables.forSource(version);
+            assertEquals(WP, t.classes.get(O + "WorldPreset"), version);
+            assertEquals(WC, t.classes.get(O + "WorldGenSettingsComponent"), version);
+            String registries = "net/minecraft/core/RegistryAccess" + (version.equals("1.18.2") ? "$Frozen" : "");
+            assertNotNull(t.calls.get(WC + ".$get$registryHolder()L" + registries + ";"), version);
+        }
+        // 1.19 gave the screen part other fields
+        assertNull(Mc1201Tables.forSource("1.19.2").classes.get(O + "WorldGenSettingsComponent"));
+    }
+
+    /** What {@code Minecraft.screen} is while a new world's screen opens; from 1.19 on the game's own message stood there too. */
+    @Test
+    void theOpenScreenIsReadThroughTheLayerUpTo1182() {
+        String row = "net/minecraft/client/Minecraft.$get$screen()Lnet/minecraft/client/gui/screens/Screen;";
+        for (String version : List.of("1.16.5", "1.17.1", "1.18.1", "1.18.2")) assertNotNull(Mc1201Tables.forSource(version).calls.get(row), version);
+        for (String version : List.of("1.19.2", "1.20.1")) assertNull(Mc1201Tables.forSource(version).calls.get(row), version);
     }
 
     /** {@code screen.worldGenSettingsComponent.preset = screen.worldGenSettingsComponent.preset} (names as the class remapper leaves them). */
     @Test
     void theComponentFieldsAreReadAndWrittenThroughTheStandIn() {
+        for (String version : List.of("1.16.5", "1.17.1", "1.18.1", "1.18.2")) readAndWritten(version);
+    }
+
+    private static void readAndWritten(String version) {
         ClassNode node = new ClassNode();
         node.version = Opcodes.V17;
         node.access = Opcodes.ACC_PUBLIC;
@@ -47,7 +67,7 @@ class WorldPresetScreen1165RowsTest {
         node.methods.add(m);
         Mc1201Hierarchy h = new Mc1201Hierarchy();
         h.add(node);
-        Mc1201Migration.apply(node, h, Mc1201Tables.load(ForwardStage.A1_1165));
+        Mc1201Migration.apply(node, h, Mc1201Tables.forSource(version));
         List<String> calls = Arrays.stream(m.instructions.toArray()).filter(i -> i instanceof MethodInsnNode).map(i -> (MethodInsnNode) i)
                 .map(c -> c.owner.substring(c.owner.lastIndexOf('/') + 1) + "." + c.name).toList();
         assertEquals(List.of("WorldGenSettingsComponent1165.of", "WorldGenSettingsComponent1165.of", "WorldGenSettingsComponent1165.preset",

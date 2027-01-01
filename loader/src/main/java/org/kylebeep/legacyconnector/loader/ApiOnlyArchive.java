@@ -19,7 +19,6 @@ import java.util.zip.ZipFile;
 public final class ApiOnlyArchive {
     private static final List<String> MARKERS = List.of("cpw/mods/fml/common/Mod;", "net/minecraftforge/fml/common/Mod;", "BaseMod", "@Mod(");
     private static final List<String> MOD_FILES = List.of("META-INF/mods.toml", "META-INF/neoforge.mods.toml", "fabric.mod.json", "litemod.json");
-    private static final Pattern MODID = Pattern.compile("\"modid\"\\s*:\\s*\"[^\"]+\"");
     private static final Pattern MANIFEST = Pattern.compile("(?m)^(FMLCorePlugin|TweakClass|FMLModType|FMLAT|MixinConfigs):");
 
     private ApiOnlyArchive() {}
@@ -33,7 +32,7 @@ public final class ApiOnlyArchive {
                 String low = name.toLowerCase(java.util.Locale.ROOT);
                 if (entry.isDirectory()) continue;
                 if (MOD_FILES.contains(name) || low.endsWith(".jar") || low.endsWith(".zip")) return false;
-                if (name.equals("mcmod.info") && MODID.matcher(read(zip, entry)).find()) return false;
+                if (name.equals("mcmod.info") && namesMod(read(zip, entry))) return false;
                 if (name.equals("META-INF/MANIFEST.MF") && MANIFEST.matcher(read(zip, entry)).find()) return false;
                 if (!low.endsWith(".class") && !low.endsWith(".java")) continue;
                 String[] parts = name.split("/");
@@ -45,6 +44,15 @@ public final class ApiOnlyArchive {
             return code > 0;
         } catch (IOException | RuntimeException e) {
             return false;
+        }
+    }
+
+    /** True when the file names a mod; a file nobody can read counts as one when it speaks of a mod id (nothing is called an API on a guess). */
+    private static boolean namesMod(String info) {
+        try {
+            return LenientJson.modInfos(info).stream().anyMatch(m -> m.get("modid").isJsonPrimitive() && !m.get("modid").getAsString().isBlank());
+        } catch (RuntimeException e) {
+            return info.contains("modid");
         }
     }
 

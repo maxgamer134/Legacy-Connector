@@ -79,6 +79,7 @@ import java.util.zip.ZipFile;
 import org.kylebeep.legacyconnector.loader.LegacyJar;
 import org.kylebeep.legacyconnector.loader.LegacyJarInspector;
 import org.kylebeep.legacyconnector.loader.LegacyVersion;
+import org.kylebeep.legacyconnector.loader.ModsToml;
 import org.kylebeep.legacyconnector.loader.Provenance;
 import org.kylebeep.legacyconnector.loader.SideBySide;
 import org.kylebeep.legacyconnector.loader.mapping.SrgMojangTable;
@@ -715,6 +716,13 @@ public final class Forge1201Transformer {
         }
         movedNative.put(name, moved);
         return moved;
+    }
+
+    /** A class named inside a string of a mixin annotation: it follows its library as the type references of the same mixin do. */
+    private String libraryClass(String name) {
+        if (!plan.isEmpty() && plan.mapClass(sbsVersion(), name) != null) return name;
+        String moved = relinkMoved(ownClasses, name);
+        return moved != null ? moved : name;
     }
 
     /** How the jar uses classes it does not declare: TRUE as an interface (implements, invokeinterface), FALSE as a class (extends, new, invokevirtual). */
@@ -1510,14 +1518,14 @@ public final class Forge1201Transformer {
         // a class whose super class is in another jar of the set: the hierarchy (peers) says whether that one is a world generation class
         Datagen1201.Stats datagen = Datagen1201.apply(nodes, hierarchy::isExtensiblePeer, RuntimeProviders1201::keep,
                 name -> hierarchy.minecraftAncestors(name).stream().anyMatch(a -> a.startsWith("net/minecraft/world/level/levelgen/")),
-                hierarchy::plainPeerFamily);
+                hierarchy::plainPeerFamily, new DatagenCounterparts1201(tables(), hierarchy::minecraftAncestors)::has);
         if (datagen.classes + datagen.methods > 0) result.notes.add("Data generation code dropped (dead in a running game): " + datagen);
         // every method taken away is named: one judged data generation code by mistake (a guide book's advancement sync message) is a loss the report must show
         for (var e : datagen.lost.entrySet()) {
             String cls = e.getKey().replace('/', '.');
             result.notes.add("Loss: " + cls + (datagen.shelled.contains(e.getKey())
                     ? " is data generation code: a shell without its " + e.getValue().size() + " instance method(s) ("
-                    : " has " + e.getValue().size() + " data generation method(s) emptied, answering the default value if run-time code calls them (")
+                    : " has " + e.getValue().size() + " method(s) with data generation code emptied, answering the default value if run-time code calls them, or left without the calls named (")
                     + String.join(", ", e.getValue()) + ")");
         }
         if (!datagen.kept.isEmpty()) result.notes.add("Data generation code kept (run-time code builds it): " + datagen.kept.size() + " class(es): "
@@ -1947,6 +1955,7 @@ public final class Forge1201Transformer {
                 alienEvoMolangMixinDropped++;
             } else {
                 mixinStats.source = source;
+                mixinStats.library = this::libraryClass;
                 UnlistedMixins.Mark before = unlistedMixins.contains(node.name) ? UnlistedMixins.Mark.of(mixinStats) : null;
                 mixinResigned = Mixin1201.apply(node, srg, hierarchy, tables(), mixinStats, this::mapClass);
                 if (before != null) before.restore(mixinStats, node.name);
@@ -2319,7 +2328,7 @@ public final class Forge1201Transformer {
             boolean captured = CapturedArguments.apply(node) > 0;
             interfaceFlagsFixed += InterfaceFlags.apply(node, n -> kindChanged.contains(n) ? null : hierarchy.exactInterface(n));
             byte[] bytes;
-            if (migrated.get(node) > 0 || softened == 2) {
+            if (migrated.get(node) > 0 || softened == 2 || datagen.reframed.contains(node.name)) {
                 // the stack at branch targets changed: frames are computed again
                 try {
                     ClassWriter writer = hierarchy.frameWriter();
@@ -3785,13 +3794,18 @@ public final class Forge1201Transformer {
         return out.toString();
     }
 
+    /** {@code [[ mods ]]}: TOML allows the spaces. */
+    private static final Pattern SPACED_HEADER = Pattern.compile("(?m)^(\\h*)\\[\\[\\h*([^\\[\\]\\r\\n]+?)\\h*\\]\\]");
+
     static String modsToml(String text, List<String> mixinConfigs, String jarVersion) {
-        text = joinBrokenStrings(surrogateEscapes(text));
+        text = ModsToml.expandInlineTables(joinBrokenStrings(surrogateEscapes(text)));
+        text = SPACED_HEADER.matcher(text).replaceAll("$1[[$2]]"); // the passes below go by lines
         if (ScorgeEntries1201.isScorge(text)) text = ScorgeEntries1201.javaFml(text); // a Scorge mod is hosted by the Java loader (ScorgeEntries1201)
         text = ModIdChars1201.rewriteToml(text); // Forge 1.16 ids with - or . (ModIdChars1201)
         if (text.contains("[dependencies]")) text = expandInlineDependencies(text);
         // Repair dependency table owners for single-mod Forge jars that mistakenly name the owner "examplemod".
-        String soleDeclaredModId = soleDeclaredModId(text);
+        List<String> declaredIds = ModsToml.modIds(text);
+        String soleDeclaredModId = declaredIds.size() == 1 && !declaredIds.get(0).isBlank() ? declaredIds.get(0) : null;
         StringBuilder out = new StringBuilder("# Generated by Legacy Connector from the Forge 1.20.1 mods.toml\n");
         List<String> block = new ArrayList<>();
         boolean inDependency = false;
@@ -3855,8 +3869,7 @@ public final class Forge1201Transformer {
         }
         // a Forge mods.toml may already declare its [[mixins]] (NeoForge reads the table too): a second entry fails with "Decoration with key 'fabric-modId' already exists"
         Set<String> declared = new HashSet<>();
-        Matcher declaredMixins = Pattern.compile("\\[\\[mixins\\]\\][^\\[]*?config\\s*=\\s*[\"']([^\"']+)[\"']", Pattern.DOTALL).matcher(text);
-        while (declaredMixins.find()) declared.add(declaredMixins.group(1));
+        for (ModsToml.Table t : ModsToml.parse(text)) if (t.name().equals("mixins") && t.values().containsKey("config")) declared.add(t.values().get("config"));
         for (String config : mixinConfigs) {
             if (!declared.contains(config)) out.append("\n[[mixins]]\nconfig=\"").append(config).append("\"\n");
         }
@@ -3879,29 +3892,6 @@ public final class Forge1201Transformer {
     private static String topLevel(String text) {
         Matcher m = Pattern.compile("(?m)^\\s*\\[").matcher(text);
         return m.find() ? text.substring(0, m.start()) : text;
-    }
-
-    private static String soleDeclaredModId(String text) {
-        List<String> ids = new ArrayList<>();
-        boolean inMod = false;
-        boolean multi = false;
-        for (String line : text.split("\\R", -1)) {
-            boolean wasMulti = multi;
-            if ((count(line, "'''") + count(line, "\"\"\"")) % 2 == 1) multi = !multi;
-            if (wasMulti) continue;
-            String t = line.strip();
-            if (t.startsWith("[")) {
-                inMod = t.replaceFirst("#.*$", "").replace(" ", "").equals("[[mods]]");   // a comment may follow the header
-                continue;
-            }
-            if (!inMod) continue;
-            Matcher m = KEY_LINE.matcher(line);
-            if (m.matches() && m.group(2).equals("modId")) {
-                String id = m.group(4).trim().replaceAll("^[\\\"']|[\\\"']\\s*(#.*)?$", "");
-                if (!id.isBlank()) ids.add(id);
-            }
-        }
-        return ids.size() == 1 ? ids.get(0) : null;
     }
 
     private static int count(String s, String what) {
@@ -4098,9 +4088,7 @@ public final class Forge1201Transformer {
     }
 
     static boolean looksLikeMixinConfig(byte[] data) {
-        if (data.length > 200_000) return false;
-        String s = new String(data, StandardCharsets.UTF_8);
-        return s.contains("\"package\"") && (s.contains("\"refmap\"") || s.contains("\"mixins\"") || s.contains("\"client\"") || s.contains("\"server\""));
+        return data.length <= 200_000 && org.kylebeep.legacyconnector.loader.LenientJson.mixinConfig(data) != null;
     }
 
     private static final byte[] EMPTY_REFMAP = "{\"mappings\":{},\"data\":{}}".getBytes(StandardCharsets.UTF_8);

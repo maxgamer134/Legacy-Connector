@@ -50,15 +50,21 @@ public interface ISpecialArmor {
         }
 
         /**
-         * Forge's damage pipeline for armour: every worn piece (ISpecialArmor properties, or plain armour's points) absorbs its share of
-         * {@code damage}, worn pieces are damaged by what they took, and the armour and toughness formula reduces the rest.
+         * Forge's damage pipeline for armour: every special piece absorbs its share of {@code damage} and is damaged by what it took, then every
+         * {@code ItemArmor} of the list, special or not, wears by a quarter of what is left, and the armour and toughness formula reduces the rest. That
+         * formula counts the entity's own armour value, which holds the plain pieces' points, and what the special pieces add to it.
          */
         public static float applyArmor(EntityLivingBase entity, legacyconnector.v1_12_2.net.minecraft.util.NonNullList<ItemStack> inventory, DamageSource source,
                 double damage) {
+            // a hit of the game: the modern armour step takes the share of the entity's own armour, so only the special pieces' is taken here
+            var hit = org.kylebeep.legacyconnector.v1_12_2.bridge.ArmorBridge1122.takeHit(entity);
             // the game's own armour step for a player whose pieces are plain armour (mods' mixins hook the formula at the end)
-            boolean step = org.kylebeep.legacyconnector.v1_12_2.entity.LivingSteps1122.takeArmour(entity) != null;
-            double totalArmor = step ? org.kylebeep.legacyconnector.v1_12_2.entity.LivingSteps1122.armour(entity) : 0;
-            double totalToughness = step ? org.kylebeep.legacyconnector.v1_12_2.entity.LivingSteps1122.toughness(entity) : 0;
+            boolean step = hit == null && org.kylebeep.legacyconnector.v1_12_2.entity.LivingSteps1122.takeArmour(entity) != null;
+            boolean counts = step || !source.isUnblockable();
+            double ownArmor = counts ? org.kylebeep.legacyconnector.v1_12_2.entity.LivingSteps1122.armour(entity) : 0;
+            double ownToughness = counts ? org.kylebeep.legacyconnector.v1_12_2.entity.LivingSteps1122.toughness(entity) : 0;
+            double totalArmor = 0;
+            double totalToughness = 0;
             java.util.ArrayList<ArmorProperties> dmgVals = new java.util.ArrayList<>();
             for (int x = 0; x < inventory.size(); x++) {
                 ItemStack stack = inventory.get(x);
@@ -77,8 +83,6 @@ public interface ISpecialArmor {
                     prop = new ArmorProperties(0, 0, Integer.MAX_VALUE);
                     prop.Armor = armor.damageReduceAmount;
                     prop.Toughness = armor.toughness;
-                    totalArmor += prop.Armor;
-                    totalToughness += prop.Toughness;
                 }
                 if (prop != null) {
                     prop.Slot = x;
@@ -108,7 +112,30 @@ public interface ISpecialArmor {
                 }
                 damage -= (damage * ratio);
             }
+            if (damage > 0 && (ownArmor + totalArmor > 0 || ownToughness + totalToughness > 0)) {
+                int wear = (int) Math.max(1.0D, damage / 4.0D);
+                // what is not special armour wears after the hit, as without any
+                if (hit != null) hit.wear = wear;
+                if (hit == null || entity instanceof EntityPlayer) {
+                    for (int i = 0; i < inventory.size(); i++) {
+                        ItemStack stack = inventory.get(i);
+                        if (!(stack.getItem() instanceof legacyconnector.v1_12_2.net.minecraft.item.ItemArmor)
+                                || !wearsAtTheEnd(org.kylebeep.legacyconnector.util.LegacyCallers.sourceVersion(stack.getItem().getClass()))) continue;
+                        stack.damageItem(wear, entity);
+                        if (stack.getCount() == 0) inventory.set(i, ItemStack.EMPTY);
+                    }
+                }
+            }
+            if (hit == null) {
+                totalArmor += ownArmor;
+                totalToughness += ownToughness;
+            }
             return legacyconnector.v1_12_2.net.minecraft.util.CombatRules.getDamageAfterAbsorb((float) damage, (float) totalArmor, (float) totalToughness);
+        }
+
+        /** Forge has worn all armour at the end since 1.11; before, a piece was only damaged by the share it absorbed. {@code version} is empty for 1.12.2. */
+        private static boolean wearsAtTheEnd(String version) {
+            return !version.startsWith("1.8") && !version.startsWith("1.9") && !version.startsWith("1.10");
         }
 
         /** Sorts the pieces by priority and scales each priority group so its ratios sum to at most 1 and no piece absorbs more than its maximum. */

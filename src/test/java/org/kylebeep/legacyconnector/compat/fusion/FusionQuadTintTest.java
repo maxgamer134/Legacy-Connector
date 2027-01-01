@@ -150,4 +150,15 @@ class FusionQuadTintTest {
         assertArrayEquals(new int[] {0xFF80FF40, 0xFF80FF40, 0xFF408020, 0xFF80FF40}, quad.colors);
         assertTrue(QuadTintingHelper.askedState == "state" && QuadTintingHelper.askedLevel == "level" && QuadTintingHelper.askedPos == "pos");
     }
+
+    @Test
+    void embeddiumGetsFourColoursInItsOwnOrder() throws Exception {
+        var mod = FusionQuadTint.Tinting.of(with(SpriteHelper12.class));
+        int[] colors = {1, 2, 3, 4};
+        assertFalse(FusionQuadTint.colors(mod, new Object(), "state", "level", "pos", colors), "a sprite of another mod");
+        assertArrayEquals(new int[] {1, 2, 3, 4}, colors, "is left to Embeddium");
+        assertTrue(FusionQuadTint.colors(mod, new BaseTextureSprite(), "state", "level", "pos", colors));
+        assertArrayEquals(new int[] {0xFF40FF80, 0xFF40FF80, 0xFF40FF80, 0xFF40FF80}, colors, "red and blue the other way round");
+        assertTrue(QuadTintingHelper.askedState == "state" && QuadTintingHelper.askedLevel == "level" && QuadTintingHelper.askedPos == "pos");
+    }
 }

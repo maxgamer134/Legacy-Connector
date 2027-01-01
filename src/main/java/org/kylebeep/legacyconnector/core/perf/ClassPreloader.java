@@ -15,8 +15,6 @@ import java.util.Locale;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 import java.util.stream.Stream;
 import org.kylebeep.legacyconnector.core.flags.Flags;
 import org.slf4j.LoggerFactory;
@@ -38,7 +36,6 @@ public final class ClassPreloader {
     private static final AtomicBoolean STARTED = new AtomicBoolean();
     /** Marker resource of a translated jar whose classes are left to the mod (loader ClassDefiners1201). */
     static final String NO_PRELOAD = "META-INF/legacyconnector/no-preload";
-    private static final Pattern MIXIN_PACKAGE = Pattern.compile("\"package\"\\s*:\\s*\"([^\"]+)\"");
 
     private ClassPreloader() {}
 
@@ -391,7 +388,7 @@ public final class ClassPreloader {
             var entry = it.nextElement();
             if (!isMixinConfigName(entry.getName())) continue;
             try (InputStream in = zip.getInputStream(entry)) {
-                addMixinPackage(new String(in.readNBytes(256 * 1024), StandardCharsets.UTF_8), packages);
+                addMixinPackage(in.readNBytes(256 * 1024), packages);
             }
         }
         return packages;
@@ -402,7 +399,7 @@ public final class ClassPreloader {
         for (String entry : entries) {
             if (!isMixinConfigName(entry)) continue;
             try (InputStream in = Files.newInputStream(files.get(entry))) {
-                addMixinPackage(new String(in.readNBytes(256 * 1024), StandardCharsets.UTF_8), packages);
+                addMixinPackage(in.readNBytes(256 * 1024), packages);
             } catch (IOException | RuntimeException e) {
                 // not readable: no package from it
             }
@@ -410,9 +407,15 @@ public final class ClassPreloader {
         return packages;
     }
 
-    private static void addMixinPackage(String text, Set<String> packages) {
-        if (!text.contains("\"mixins\"") && !text.contains("\"client\"") && !text.contains("\"server\"")) return;
-        Matcher m = MIXIN_PACKAGE.matcher(text);
-        if (m.find()) packages.add(m.group(1) + ".");
+    private static void addMixinPackage(byte[] json, Set<String> packages) {
+        try { // Gson reads leniently, like Mixin's own reader and the loader's LenientJson
+            if (com.google.gson.JsonParser.parseString(new String(json, StandardCharsets.UTF_8)) instanceof com.google.gson.JsonObject o && o.has("package")
+                    && (o.has("mixins") || o.has("client") || o.has("server"))) {
+                String name = o.get("package").getAsString();
+                packages.add(name.endsWith(".") ? name : name + ".");
+            }
+        } catch (RuntimeException e) {
+            // not a mixin config
+        }
     }
 }

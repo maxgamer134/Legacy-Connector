@@ -45,8 +45,8 @@ public class LayeredColorMaskTexture extends AbstractTexture {
             if (name == null || dye == null) continue;
             int color = dye.getColorValue();
             BufferedImage mask;
-            try (InputStream in = TextureUtil.open(new ResourceLocation(name))) {
-                mask = TextureUtil.readBufferedImage(in);
+            try {
+                mask = legacyconnector.v1_12_2.net.minecraftforge.client.MinecraftForgeClient.getImageLayer(new ResourceLocation(name), resourceManager);
             } catch (IOException e) {
                 continue; // a pattern the resource packs lack: skipped, the rest still draws
             }

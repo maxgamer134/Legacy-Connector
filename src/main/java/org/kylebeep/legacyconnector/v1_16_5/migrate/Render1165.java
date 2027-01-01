@@ -48,7 +48,7 @@ public final class Render1165 {
     private Render1165() {}
 
     private static final int GL_POINTS = 0, GL_LINES = 1, GL_LINE_LOOP = 2, GL_LINE_STRIP = 3, GL_TRIANGLES = 4, GL_TRIANGLE_STRIP = 5,
-            GL_TRIANGLE_FAN = 6, GL_QUADS = 7;
+            GL_TRIANGLE_FAN = 6, GL_QUADS = 7, GL_QUAD_STRIP = 8, GL_POLYGON = 9;
     private static final int GL_MODELVIEW = 0x1700;
     private static final int GL_PROJECTION = 0x1701;
     private static final int GL_TEXTURE = 0x1702;
@@ -355,6 +355,9 @@ public final class Render1165 {
             case GL_TRIANGLES -> VertexFormat.Mode.TRIANGLES;
             case GL_TRIANGLE_STRIP -> VertexFormat.Mode.TRIANGLE_STRIP;
             case GL_TRIANGLE_FAN -> VertexFormat.Mode.TRIANGLE_FAN;
+            // 1.17 dropped these two. The same vertices in the same order cover the same area, facing the same way
+            case GL_QUAD_STRIP -> VertexFormat.Mode.TRIANGLE_STRIP;
+            case GL_POLYGON -> VertexFormat.Mode.TRIANGLE_FAN;
             case GL_LINES -> normal ? VertexFormat.Mode.LINES : VertexFormat.Mode.DEBUG_LINES;
             case GL_LINE_STRIP, GL_LINE_LOOP -> normal ? VertexFormat.Mode.LINE_STRIP : VertexFormat.Mode.DEBUG_LINE_STRIP;
             // points have no 1.17 mode: drawn as line pieces rather than failing the frame
@@ -501,7 +504,7 @@ public final class Render1165 {
 
     /** {@code ScreenEvent.Init.Post.addListener(widget)} (Forge 36 took a widget, NeoForge any listener). */
     public static void addListener(net.neoforged.neoforge.client.event.ScreenEvent.Init event, net.minecraft.client.gui.components.AbstractWidget widget) {
-        event.addListener(widget);
+        org.kylebeep.legacyconnector.client.InPlaceOptionRows.addUpTo1192(event, widget);
     }
 
     /**

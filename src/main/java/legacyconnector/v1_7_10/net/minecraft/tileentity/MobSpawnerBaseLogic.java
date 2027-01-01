@@ -99,7 +99,7 @@ public class MobSpawnerBaseLogic {
         try {
             if (SETTINGS[i].getInt(host.getSpawner()) == value) return;
             SETTINGS[i].setInt(host.getSpawner(), value);
-            if (i > 0) host.setChanged(); // the delay counts down by itself
+            if (i > 0) org.kylebeep.legacyconnector.core.NeighbourUpdates.changed(host); // the delay counts down by itself
         } catch (IllegalAccessException e) {
             // the modern spawner keeps its value
         }
@@ -195,7 +195,7 @@ public class MobSpawnerBaseLogic {
 
     private void mcc$nobody() {
         org.kylebeep.legacyconnector.core.PlacedSpawner.nobody(host.getSpawner());
-        host.setChanged();
+        org.kylebeep.legacyconnector.core.NeighbourUpdates.changed(host);
     }
 
     /** The legacy name of the mob a vanilla spawner block (a view's host) is set to; null when it names none. */
@@ -287,7 +287,7 @@ public class MobSpawnerBaseLogic {
             var spawned = next.getEntityToSpawn();
             for (String key : List.copyOf(spawned.getAllKeys())) spawned.remove(key);
             spawned.merge(mcc$data(entity, type));
-            host.setChanged();
+            org.kylebeep.legacyconnector.core.NeighbourUpdates.changed(host);
         }
     }
 
@@ -476,7 +476,7 @@ public class MobSpawnerBaseLogic {
             potentialEntitySpawns = null;
             cachedEntity = null;
             host.getSpawner().load(host.getLevel(), host.getBlockPos(), tag.mcc$modern());
-            host.setChanged();
+            org.kylebeep.legacyconnector.core.NeighbourUpdates.changed(host);
             return;
         }
         entityTypeName = tag.getString("EntityId");
@@ -525,7 +525,7 @@ public class MobSpawnerBaseLogic {
             host.getSpawner().load(host.getLevel(), host.getBlockPos(), modern);
             if (getRandomEntity() != null) setRandomEntity(getRandomEntity());
             else setEntityName(entityTypeName);
-            host.setChanged();
+            org.kylebeep.legacyconnector.core.NeighbourUpdates.changed(host);
         }
     }
 

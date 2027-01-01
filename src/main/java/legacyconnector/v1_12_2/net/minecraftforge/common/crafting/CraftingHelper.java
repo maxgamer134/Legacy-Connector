@@ -26,7 +26,7 @@ public class CraftingHelper {
         if (obj instanceof Ingredient i) return i;
         if (obj instanceof ItemStack given) {
             ItemStack s = org.kylebeep.legacyconnector.v1_10_2.bridge.ZeroSizeStacks1102.ingredient(given);
-            return s.isEmpty() ? Ingredient.EMPTY : Ingredient.fromStacks(s);
+            return Ingredient.fromStacks(s.copy());
         }
         if (obj instanceof Item item) return Ingredient.fromItem(item);
         if (obj instanceof Block block) return Ingredient.fromBlock(block);
@@ -79,21 +79,31 @@ public class CraftingHelper {
 
     // ------------------------------------------------------------------ JSON recipes
 
+    /** The item and its {@code "data"}, one of it: Forge reads the {@code "count"} in {@link #getItemStack} only. Data 32767 stays the wildcard. */
     public static ItemStack getItemStackBasic(com.google.gson.JsonObject json, JsonContext context) {
+        return mcc$stack(json, context, 1);
+    }
+
+    private static ItemStack mcc$stack(com.google.gson.JsonObject json, JsonContext context, int count) {
         String itemName = legacyconnector.v1_12_2.net.minecraft.util.JsonUtils.getString(json, "item");
         // Forge resolves names relative to the owning recipe's mod; an unknown one is an error, not an empty result.
         if (context != null) itemName = context.appendModId(itemName);
         Item item = legacyconnector.v1_12_2.net.minecraftforge.fml.common.registry.ForgeRegistries.ITEMS
                 .getValue(new legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation(itemName));
         int data = legacyconnector.v1_12_2.net.minecraft.util.JsonUtils.getInt(json, "data", 0);
-        int count = legacyconnector.v1_12_2.net.minecraft.util.JsonUtils.getInt(json, "count", 1);
         if (item == null) {
             // an add-on's name for another version's mod's item (its mod's 1.12.2 name)
             ItemStack foreign = org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.foreign(itemName, data, count);
             if (foreign != null) return foreign;
             throw new com.google.gson.JsonSyntaxException("Unknown item '" + itemName + "'");
         }
-        return new ItemStack(item, count, data == 32767 ? 0 : data);
+        if (!json.has("data") && item.getHasSubtypes() && !mcc$subtypesOfOurs(item)) throw new com.google.gson.JsonParseException("Missing data for item '" + itemName + "'");
+        return new ItemStack(item, count, data);
+    }
+
+    /** Whether the item has subtypes only here: Forge's universal bucket, and the view of another version's mod item, whose 1.12.2 recipe names no data. */
+    private static boolean mcc$subtypesOfOurs(Item item) {
+        return item instanceof legacyconnector.v1_12_2.net.minecraftforge.fluids.UniversalBucket || item.mcc$vanillaModern != null && item.mcc$vanilla == null;
     }
 
     /**
@@ -101,7 +111,7 @@ public class CraftingHelper {
      * extractor recipes name an injection that way: without the tag every injection came out empty).
      */
     public static ItemStack getItemStack(com.google.gson.JsonObject json, JsonContext context) {
-        ItemStack stack = getItemStackBasic(json, context);
+        ItemStack stack = mcc$stack(json, context, legacyconnector.v1_12_2.net.minecraft.util.JsonUtils.getInt(json, "count", 1));
         if (json.has("nbt")) {
             try {
                 com.google.gson.JsonElement element = json.get("nbt");

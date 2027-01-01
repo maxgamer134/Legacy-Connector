@@ -1563,6 +1563,10 @@ methods that mods override on the shim's classes and the layer never calls, by n
 `python3 tools/dev/audit_stage_rows.py` compares the call, field and bridge rows with the member lists of every source version and lists those whose member a later
 version still had (`--apply` moves them up; then run the dedup tool). Run it after adding rows to a stage older than 1.20.1.
 
+`audit_row_names.py` (the game's members), `audit_forge_row_names.py` (Forge's) and `audit_old_row_names.py` (1.8.9 to 1.11.2) in the same folder ask the other question: does a row name
+a member that some version reading it really had? A row that names none is never met. They read the original jars from a folder outside the repository; a line they
+print is a candidate to read, not a verdict.
+
 **Unbounded world scans.** `tools/dev/ScanUnboundedScans.java` lists loops in legacy mod jars that step a coordinate by one, read the
 world there (1.7.10 and 1.12.2 block getters) and end only on what the world answers, with no counter bound: they relied on 1.7.10's
 bedrock floor and air above the top. Run it on the pack's jar folders (ASM, asm-tree and asm-analysis 9 on the class path):

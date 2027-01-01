@@ -534,14 +534,45 @@ Beta mods are ModLoader `BaseMod`s on their own platform. The API treats them as
 Forge 1.20.1 mods are translated in place (class files remapped to the 1.21.1 names), so after translation they are ordinary NeoForge mods: their blocks, items,
 block entities, levels and creative tabs are the modern objects, and the conversions return them unchanged. What an addon can do:
 
-- everything a NeoForge mod can do to another NeoForge mod: events (`RegisterEvent`, `RegisterCapabilitiesEvent`, ...), registry lookups under the mod's namespace, mixins,
-  data packs; the legacy API adds `LegacyApi.mods(V1_20_1)` / `mod(id)` / `versionOf`, the lifecycle phases (`DISCOVERED` and `REGISTERED` back to back, then
+- everything a NeoForge mod can do to another NeoForge mod: events (`RegisterEvent`, `RegisterCapabilitiesEvent`, ...), registry lookups under the mod's namespace, data packs, and
+  mixins (see [Mixins into hosted mods](#mixins-into-hosted-mods)); the legacy API adds `LegacyApi.mods(V1_20_1)` / `mod(id)` / `versionOf`, the lifecycle phases (`DISCOVERED` and `REGISTERED` back to back, then
   `LOAD_COMPLETE`) and `forTile` rules on the mods' block entity types (the adapter's "tile" is the block entity);
 - call the mod's classes by name with `LegacyAccess` (`classOf` uses the mod's own class loader; use the 1.21.1 names of Minecraft types because the classes were remapped);
 - the mods' own capabilities (item, fluid, energy) are already NeoForge's: Forge `ForgeCapabilities` queries are bridged (`Forge1201Runtime`), no adapter is needed.
 
 What it cannot: `failed()` is always false and there are no failure events (FML loads the mods and reports its own errors), `instance()` is empty (FML keeps no instance of a
 NeoForge mod), `missingDependencies()` is empty, there is no legacy `meta` or `IBlockState`. Nothing is unreachable that needs new API: the objects are the modern ones.
+
+## Mixins into hosted mods
+
+A native NeoForge mod can mix into the classes of a hosted mod of any version. Mixins of native mods are kept off translated classes otherwise: a legacy mod and its
+modern port often share class names, and an add-on of the port would hit the wrong class. So your mod has to say that it is written for the hosted one. In its
+`neoforge.mods.toml`, declare a dependency on **both** Legacy Connector and the hosted mod, `required` or `optional`:
+
+```toml
+[[dependencies.myaddon]]
+modId = "legacyconnector"
+type = "required"
+versionRange = "*"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.myaddon]]
+modId = "examplemod"
+type = "optional"
+versionRange = "*"
+ordering = "AFTER"
+side = "BOTH"
+```
+
+- The same mod must declare both. In a jar with several mods, or with mods nested in it, each one speaks for itself.
+- The hosted mod's id is the one NeoForge lists (always lower case), which can differ from the id in the old jar. A hosted mod loads as `<id>_legacy` while another
+  mod of the pack uses its id. Name the plain id all the same, and make that dependency `optional`: a `required` one would stop the game in such a pack. Only when the
+  modern port itself is installed does the plain id mean the port, and the hosted mod is `<id>_legacy`.
+- Libraries inside the hosted mod's jar are covered by the dependency on that mod.
+- Write the mixin against the translated class. Its Minecraft types are the 1.21.1 ones for Forge 1.13.2 to 1.20.1 mods, and Legacy Connector's own
+  `legacyconnector.v1_7_10...` or `legacyconnector.v1_12_2...` classes for older ones.
+- When a mixin config is kept off a hosted class, the log says so once, with the class and the ids to declare: `Mixins of ... are not applied to ...`.
 
 ## Data packs and assets of legacy mods
 

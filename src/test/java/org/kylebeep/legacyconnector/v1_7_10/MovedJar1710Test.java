@@ -78,7 +78,7 @@ class MovedJar1710Test {
         mod.platformData = new LegacyModContainer1710(mod);
         var check = Platform1710.class.getDeclaredMethod("checkFingerprint", LegacyModRecord.class, ClassLoader.class);
         check.setAccessible(true);
-        check.invoke(null, mod, getClass().getClassLoader());
+        assertNull(check.invoke(null, mod, getClass().getClassLoader()));
         assertEquals(List.of(), main.told);
         assertEquals(translated, mod.originalFile()); // what reads the jar for its files still has one
     }

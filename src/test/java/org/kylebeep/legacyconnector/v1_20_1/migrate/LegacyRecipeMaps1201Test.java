@@ -63,6 +63,33 @@ class LegacyRecipeMaps1201Test {
         assertTrue(LegacyRecipeMaps.recipeMap(manager, other).isEmpty());
     }
 
+    /** A mod adds its recipes after a reload: it copies both maps, puts them in and sets both fields (Platform, for Vanilla Backport). */
+    @Test
+    void aModThatSetsBothMapsLeavesHoldersInThem() {
+        RecipeType<?> type = new RecipeType<>() {};
+        RecipeManager manager = new RecipeManager(net.minecraft.core.HolderLookup.Provider.create(java.util.stream.Stream.empty()));
+        var data = net.minecraft.resources.ResourceLocation.withDefaultNamespace("data");
+        var own = net.minecraft.resources.ResourceLocation.withDefaultNamespace("own");
+        manager.replaceRecipes(List.of(new net.minecraft.world.item.crafting.RecipeHolder<>(data, recipe(type))));
+
+        var byType = new HashMap<RecipeType<?>, java.util.Map<net.minecraft.resources.ResourceLocation, net.minecraft.world.item.crafting.Recipe<?>>>();
+        LegacyRecipeMaps.recipes(manager).forEach((t, m) -> byType.put(t, new HashMap<>(m)));
+        var byName = new HashMap<>(LegacyRecipeMaps.byName(manager));
+        var added = recipe(type);
+        byName.put(own, added);
+        byType.get(type).put(own, added);
+        Round6Compat.setRecipes(manager, byType);
+        LegacyRecipeMaps.setByName(manager, byName);
+
+        org.junit.jupiter.api.Assertions.assertEquals(2, manager.getRecipes().size());
+        for (net.minecraft.world.item.crafting.RecipeHolder<?> h : manager.getRecipes()) // fails on a bare recipe
+            assertTrue(manager.byType.get(type).stream().anyMatch(o -> o == h), "one holder in both maps: " + h.id());
+        org.junit.jupiter.api.Assertions.assertSame(added, manager.byKey(own).orElseThrow().value());
+        // so a later put of the same id replaces the recipe in both
+        LegacyRecipeMaps.byName(manager).put(own, recipe(type));
+        org.junit.jupiter.api.Assertions.assertEquals(2, manager.byType.get(type).size());
+    }
+
     @Test
     void aTypeWithoutRecipesStaysUntilTheRecipesAreReplaced() {
         RecipeType<?> mark = new RecipeType<>() {};

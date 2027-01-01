@@ -30,7 +30,7 @@ class OwnWear1122MixinTest {
         Files.createDirectories(stack.getParent());
         Files.writeString(services, FixtureMixinService.Properties.class.getName());
         Files.writeString(root.resolve("wear.json"), "{\"package\":\"org.kylebeep.legacyconnector.mixin\",\"compatibilityLevel\":\"JAVA_21\","
-                + "\"mixins\":[\"ItemStackOwnWear1122Mixin\"],\"injectors\":{\"defaultRequire\":1}}");
+                + "\"mixins\":[\"ItemStackItemAccess\",\"ItemStackOwnWear1122Mixin\"],\"injectors\":{\"defaultRequire\":1}}");
         Path made = dir.resolve("ItemStack.class");
         run("apply", root, "-Dmixin.service=" + FixtureMixinService.class.getName(), GameMixinRun.class.getName(), made.toString(), "wear.json", STACK);
         Files.move(made, stack);
@@ -75,6 +75,19 @@ class OwnWear1122MixinTest {
         // and of armour's points three tenths: 1.12.2 let it spare only four of ten
         has(out, "stored armor share=14/20");
         has(out, "game's left=0 damage=-");
+
+        // the number of a stack is the same through every view of it
+        has(out, "number on first=1/1 second=1 copy=1 saved=1 equal=true air+1 x1");
+        has(out, "number off first=0/0 second=0 copy=0 saved=0 equal=true air+null x1");
+        has(out, "number any first=0/0 second=32767 copy=0 saved=0 equal=false air+null x1");
+        has(out, "number wool first=14/14 second=14 copy=14 saved=14 equal=true red_wool+null x5");
+        has(out, "number wool name=named");
+        has(out, "number wool any first=14/14 second=32767 copy=14 saved=14 equal=false red_wool+null x5");
+        has(out, "number log first=0/0 second=4 copy=0 saved=0 equal=false oak_log+null x1");
+        has(out, "number birch first=2/2 second=2 copy=2 saved=2 equal=true birch_log+null x1");
+        has(out, "number map first=7/7 second=7 copy=7 saved=7 equal=true filled_map+null x1");
+        has(out, "number map id=7");
+        has(out, "number hoe first=3/3 second=3 copy=3 saved=3 equal=true iron_hoe+null x1");
     }
 
     private static void has(List<String> out, String line) {

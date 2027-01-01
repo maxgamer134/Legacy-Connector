@@ -5,7 +5,6 @@
 F	net/minecraft/item/Item	lightStoneDust	glowstone
 F	net/minecraft/util/EnumMovingObjectType	TILE	BLOCK
 M	net/minecraft/block/Block	setUnlocalizedName	(Ljava/lang/String;)Lnet/minecraft/block/Block;	setBlockName
-M	net/minecraft/item/Item	getContainerItemStack	(Lnet/minecraft/item/ItemStack;)Lnet/minecraft/item/ItemStack;	getContainerItem
 M	net/minecraft/server/management/ServerConfigurationManager	getPlayerForUsername	(Ljava/lang/String;)Lnet/minecraft/entity/player/EntityPlayerMP;	getPlayerByUsername
 # chat: sendChatToPlayer(String) is addChatMessage(IChatComponent)
 R	net/minecraft/entity/player/EntityPlayer	sendChatToPlayer	(Ljava/lang/String;)V	wrap-text	addChatMessage	(Lnet/minecraft/util/IChatComponent;)V

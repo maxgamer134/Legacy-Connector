@@ -97,6 +97,24 @@ class ListBindsTest {
         assertEquals(240 | 160 << 16, RenderContext.vertexLight());
     }
 
+    /** GL_FOG_COORDINATE_SOURCE (0x8450) between GL_FOG_COORDINATE (0x8451) and GL_FRAGMENT_DEPTH (0x8452). */
+    @Test
+    void theFogsSourceIsPartOfTheList() {
+        RenderContext.mcc$fogSource(0x8452);
+        try {
+            for (Runnable set : new Runnable[] {() -> legacyconnector.v1_7_10.org.lwjgl.opengl.GL11.glFogi(0x8450, 0x8451),
+                    () -> legacyconnector.v1_7_10.org.lwjgl.opengl.GL11.glFogf(0x8450, 0x8451)}) {
+                int list = list(DisplayLists.GL_COMPILE, set);
+                assertEquals(0x8452, legacyconnector.v1_7_10.org.lwjgl.opengl.GL11.glGetInteger(0x8450), "compiling changes nothing");
+                DisplayLists.call(list);
+                assertEquals(0x8451, legacyconnector.v1_7_10.org.lwjgl.opengl.GL11.glGetInteger(0x8450));
+                RenderContext.mcc$fogSource(0x8452);
+            }
+        } finally {
+            RenderContext.mcc$fogSource(0x8452);
+        }
+    }
+
     private static boolean dependent;
 
     /** What a baking run compares after the list, without a graphics context: the run's frame takes no geometry. */

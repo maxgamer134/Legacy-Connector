@@ -11,7 +11,7 @@ public final class BossStatus {
 
     public static void setBossStatus(IBossDisplayData boss, boolean colorModifier) {
         float max = boss.getMaxHealth();
-        healthScale = max <= 0 ? 0 : boss.getHealth() / max;
+        healthScale = max <= 0 ? 0 : boss.mcc$bossHealth() / max;
         statusBarTime = 100;
         var name = boss.getFormattedCommandSenderName();
         bossName = name == null ? "" : name.getFormattedText();

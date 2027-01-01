@@ -1,17 +1,11 @@
 package legacyconnector.v1_7_10.cpw.mods.fml.common.network;
 
 import io.netty.buffer.ByteBuf;
-import java.io.ByteArrayInputStream;
-import java.io.ByteArrayOutputStream;
-import java.io.DataInputStream;
-import java.io.DataOutputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import legacyconnector.v1_7_10.net.minecraft.item.ItemStack;
 import legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtAccounter;
-import net.minecraft.nbt.NbtIo;
+import legacyconnector.v1_7_10.net.minecraft.network.PacketBuffer;
 
 public class ByteBufUtils {
     public static int varIntByteCount(int toCount) {
@@ -68,23 +62,27 @@ public class ByteBufUtils {
         to.writeBytes(utf8);
     }
 
+    // FML handed the four to the game's packet buffer: what one of the two writes the other reads
+
     public static void writeItemStack(ByteBuf to, ItemStack stack) {
-        NBTTagCompound tag = new NBTTagCompound();
-        if (stack != null) {
-            stack.writeToNBT(tag);
-            if (org.kylebeep.legacyconnector.v1_7_10.bridge.ShareTags1710.sentTag(stack) == null) tag.removeTag("tag");
+        try {
+            new PacketBuffer(to).writeItemStackToBuffer(stack);
+        } catch (IOException e) {
+            throw new RuntimeException(e);
         }
-        writeTag(to, stack == null ? null : tag);
     }
 
     public static ItemStack readItemStack(ByteBuf from) {
-        NBTTagCompound tag = readTag(from);
-        return tag == null ? null : ItemStack.loadItemStackFromNBT(tag);
+        try {
+            return new PacketBuffer(from).readItemStackFromBuffer();
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
     }
 
     public static void writeTag(ByteBuf to, NBTTagCompound tag) {
         try { // compressed, as FML sent it: the length is a short
-            new legacyconnector.v1_7_10.net.minecraft.network.PacketBuffer(to).writeNBTTagCompoundToBuffer(tag);
+            new PacketBuffer(to).writeNBTTagCompoundToBuffer(tag);
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
@@ -92,7 +90,7 @@ public class ByteBufUtils {
 
     public static NBTTagCompound readTag(ByteBuf from) {
         try {
-            return new legacyconnector.v1_7_10.net.minecraft.network.PacketBuffer(from).readNBTTagCompoundFromBuffer();
+            return new PacketBuffer(from).readNBTTagCompoundFromBuffer();
         } catch (IOException e) {
             throw new RuntimeException(e);
         }

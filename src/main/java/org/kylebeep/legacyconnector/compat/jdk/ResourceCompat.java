@@ -394,10 +394,14 @@ public final class ResourceCompat {
     }
 
     /**
-     * Where the translated jar keeps a model or block state as the mod wrote it when the game's copy says something else (the loader's
+     * Where the translated jar keeps a model, block state or .mcmeta file as the mod wrote it when the game's copy says something else (the loader's
      * {@code LegacyResourceConverter.WRITTEN_ROOT}), or null for any other name. Asked after {@link #original(String)}, which a file is never kept beside.
      */
     public static String written(String name) {
+        if (name.endsWith(".mcmeta")) {
+            String path = name.startsWith("/") ? name.substring(1) : name;
+            return path.startsWith("assets/") ? "legacyconnector_written/" + org.kylebeep.legacyconnector.core.Ids.normalizePath(path) : null;
+        }
         String kept = name.endsWith(".json") ? original(name) : null;
         return kept == null ? null : "legacyconnector_written/" + kept.substring("legacyconnector_raw/".length());
     }

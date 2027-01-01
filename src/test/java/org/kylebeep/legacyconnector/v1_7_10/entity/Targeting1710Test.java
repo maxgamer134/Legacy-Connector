@@ -70,6 +70,26 @@ class Targeting1710Test {
         assertNotNull(world.getClosestVulnerablePlayer(0.0D, 64.0D, 0.0D, 16.0D));
     }
 
+    /** 1.4.7 and 1.5.2 built the task with a distance and, last, with whom it may choose. */
+    @Test
+    void theOldTaskAsksItsSelector() throws ReflectiveOperationException {
+        var level = BlocksLevel.of(Map.of()).withWorldData();
+        var player = AServerPlayer.of(level, GameType.SURVIVAL);
+        player.setPos(10.0D, 64.0D, 0.0D);
+        level.here = List.of(player);
+        level.entities.add(player);
+        var mob = HostedMob1710.in(Plain.class, level);
+        mob.setPosition(0.0D, 64.0D, 0.0D);
+        var old = legacyconnector.v1_7_10.net.minecraft.entity.ai.EntityAINearestAttackableTarget.class.getConstructor(legacyconnector.v1_7_10.net.minecraft.entity.EntityLiving.class,
+                Class.class, float.class, int.class, boolean.class, boolean.class, legacyconnector.v1_7_10.net.minecraft.command.IEntitySelector.class);
+        boolean[] wanted = {false};
+        legacyconnector.v1_7_10.net.minecraft.command.IEntitySelector selector = e -> wanted[0];
+        var task = old.newInstance(mob, EntityLivingBase.class, 16.0F, 0, false, false, selector);
+        assertFalse(task.shouldExecute(), "the selector refuses the player");
+        wanted[0] = true;
+        assertTrue(task.shouldExecute(), "the selector takes the player");
+    }
+
     /** A handler may hide the player from some mobs only, so it learns which one looks: in the search and in the target task. */
     @Test
     void theHandlerLearnsWhoLooks() throws ReflectiveOperationException {

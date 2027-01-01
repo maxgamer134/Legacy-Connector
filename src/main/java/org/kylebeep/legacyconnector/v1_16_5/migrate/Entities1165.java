@@ -279,32 +279,43 @@ public final class Entities1165 {
         }
     }
 
-    /** The stand-in key a 1.16 mod reads as {@code LivingEntity.DATA_EFFECT_COLOR_ID}: an int key on the particle list's slot, never registered itself. */
+    /** The stand-in key a mod up to 1.20.1 reads as {@code LivingEntity.DATA_EFFECT_COLOR_ID}: an int key on the particle list's slot, never registered itself. */
     private static final net.minecraft.network.syncher.EntityDataAccessor<Integer> EFFECT_COLOR = new net.minecraft.network.syncher.EntityDataAccessor<>(
             EFFECT_PARTICLES == null ? -1 : EFFECT_PARTICLES.id(), net.minecraft.network.syncher.EntityDataSerializers.INT);
 
-    /** {@code LivingEntity.DATA_EFFECT_COLOR_ID}: a key that {@link #setData}/{@link #getData} translate to the effect particle list. */
+    /** {@code LivingEntity.DATA_EFFECT_COLOR_ID}: a key that {@link #setColour}/{@link #getColour} translate to the effect particle list. */
     public static net.minecraft.network.syncher.EntityDataAccessor<Integer> effectColorAccessor() {
         return EFFECT_COLOR;
     }
 
     /**
-     * {@code entityData.set(key, value)} in a 1.16 mod: the effect colour becomes the particle list (0 = no swirls, a colour = one particle of it), as
-     * 1.16 drew one colour of swirls; any other key is set as is.
+     * {@code entityData.set(key, value)} in a mod up to 1.20.1: the effect colour becomes the particle list (0 = no swirls, a colour = one particle of it),
+     * as those versions drew one colour of swirls; any other key is set as is.
      */
+    public static void setColour(net.minecraft.network.syncher.SynchedEntityData data, net.minecraft.network.syncher.EntityDataAccessor<?> key, Object value) {
+        setColour(data, key, value, false);
+    }
+
+    /** 1.19.3's {@code entityData.set(key, value, force)}: sent to the players even when the value is the one it had. */
     @SuppressWarnings({"unchecked", "rawtypes"})
-    public static void setData(net.minecraft.network.syncher.SynchedEntityData data, net.minecraft.network.syncher.EntityDataAccessor key, Object value) {
+    public static void setColour(net.minecraft.network.syncher.SynchedEntityData data, net.minecraft.network.syncher.EntityDataAccessor key, Object value, boolean force) {
         if (key == EFFECT_COLOR && EFFECT_PARTICLES != null) {
             int colour = value instanceof Integer i ? i : 0;
             data.set(EFFECT_PARTICLES, colour == 0 ? java.util.List.of()
-                    : java.util.List.of(net.minecraft.core.particles.ColorParticleOption.create(net.minecraft.core.particles.ParticleTypes.ENTITY_EFFECT, 0xFF000000 | colour)));
+                    : java.util.List.of(net.minecraft.core.particles.ColorParticleOption.create(net.minecraft.core.particles.ParticleTypes.ENTITY_EFFECT, 0xFF000000 | colour)), force);
             return;
         }
-        if (value instanceof Integer type && key == catVariantKey()) {
+        data.set(key, value, force);
+    }
+
+    /** {@link #setColour} in a mod up to 1.18.2, which knew a cat's type by its number too. */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    public static void setData(net.minecraft.network.syncher.SynchedEntityData data, net.minecraft.network.syncher.EntityDataAccessor key, Object value) {
+        if (value instanceof Integer type && key != EFFECT_COLOR && key == catVariantKey()) {
             data.set(key, org.kylebeep.legacyconnector.v1_18_2.migrate.CatTypes1182.variant(type));
             return;
         }
-        data.set(key, value);
+        setColour(data, key, value, false);
     }
 
     /** {@code Cat.DATA_TYPE_ID} held the number of the cat's type up to 1.18.2; 1.21.1's key of the same use holds the variant. */
@@ -312,9 +323,9 @@ public final class Entities1165 {
         return org.kylebeep.legacyconnector.mixin.CatVariantKeyAccessor.legacyconnector$variantKey();
     }
 
-    /** {@code entityData.get(key)} in a 1.16 mod: the effect colour is the first coloured particle's (0 without one); any other key as is. */
+    /** {@code entityData.get(key)} in a mod up to 1.20.1: the effect colour is the first coloured particle's (0 without one); any other key as is. */
     @SuppressWarnings({"unchecked", "rawtypes"})
-    public static Object getData(net.minecraft.network.syncher.SynchedEntityData data, net.minecraft.network.syncher.EntityDataAccessor key) {
+    public static Object getColour(net.minecraft.network.syncher.SynchedEntityData data, net.minecraft.network.syncher.EntityDataAccessor key) {
         if (key == EFFECT_COLOR && EFFECT_PARTICLES != null) {
             for (net.minecraft.core.particles.ParticleOptions p : data.get(EFFECT_PARTICLES)) {
                 if (p instanceof net.minecraft.core.particles.ColorParticleOption c)
@@ -325,7 +336,13 @@ public final class Entities1165 {
         // a key nothing defined on this entity: a NullPointerException, which a mod catches to learn that it has to define it (the array of
         // 1.20.5 ends there and throws its own exception)
         if (key.id() >= data.itemsById.length) throw new NullPointerException("no entity data with the id " + key.id());
-        Object value = data.get(key);
+        return data.get(key);
+    }
+
+    /** {@link #getColour} in a mod up to 1.18.2, which knew a cat's type by its number too. */
+    @SuppressWarnings("unchecked")
+    public static Object getData(net.minecraft.network.syncher.SynchedEntityData data, net.minecraft.network.syncher.EntityDataAccessor<?> key) {
+        Object value = getColour(data, key);
         if (value instanceof net.minecraft.core.Holder<?> h && key == catVariantKey()) {
             return org.kylebeep.legacyconnector.v1_18_2.migrate.CatTypes1182.typeOf(
                     ((net.minecraft.core.Holder<net.minecraft.world.entity.animal.CatVariant>) h).unwrapKey().orElse(null));

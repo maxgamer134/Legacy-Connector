@@ -79,6 +79,12 @@ public abstract class Option1165 {
     /** 1.16's {@code AbstractOption.USE_FULLSCREEN}: on/off over the window's fullscreen state. */
     public static final BooleanOption1165 USE_FULLSCREEN = new BooleanOption1165("options.fullscreen", o -> o.fullscreen().get(), (o, v) -> o.fullscreen().set(v));
 
+    /** 1.16's {@code AbstractOption.ENABLE_VSYNC}; 1.21.1's option tells the window itself. */
+    public static final BooleanOption1165 ENABLE_VSYNC = new BooleanOption1165("options.vsync", o -> o.enableVsync().get(), (o, v) -> o.enableVsync().set(v));
+
+    /** 1.16's {@code AbstractOption.VIEW_BOBBING}. */
+    public static final BooleanOption1165 VIEW_BOBBING = new BooleanOption1165("options.viewBobbing", o -> o.bobView().get(), (o, v) -> o.bobView().set(v));
+
     /** The widgets the list's rows were built with ({@code OptionsRowList.findOption}), per list and option. */
     private static final java.util.Map<net.minecraft.client.gui.components.OptionsList, java.util.Map<Option1165, AbstractWidget>> BUILT =
             java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());

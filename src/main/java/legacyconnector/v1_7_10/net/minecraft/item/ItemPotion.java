@@ -164,6 +164,11 @@ public class ItemPotion extends legacyconnector.v1_7_10.net.minecraft.item.Item 
             return out;
         }
         var contents = ItemStack.mcc$toModern(stack).get(net.minecraft.core.component.DataComponents.POTION_CONTENTS);
+        // by the damage value, as 1.7.10 (a splash potion lasts three quarters of the time there); a potion that has none is asked itself
+        if (contents == null || contents.customEffects().isEmpty()) {
+            var byDamage = getEffects(stack.getItemDamage());
+            if (byDamage != null && !byDamage.isEmpty()) return byDamage;
+        }
         if (contents != null && contents.hasEffects()) {
             java.util.List<legacyconnector.v1_7_10.net.minecraft.potion.PotionEffect> out = new java.util.ArrayList<>();
             for (var instance : contents.getAllEffects()) out.add(legacyconnector.v1_7_10.net.minecraft.potion.PotionEffect.mcc$wrap(instance));

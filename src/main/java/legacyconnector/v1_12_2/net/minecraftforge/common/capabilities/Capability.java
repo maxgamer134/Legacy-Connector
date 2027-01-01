@@ -20,8 +20,9 @@ public class Capability<T> {
         this.factory = factory;
     }
 
+    /** The type's name as the mod knows it; interned, as mods compare it by identity too. */
     public String getName() {
-        return name;
+        return name.startsWith("legacyconnector.v1_12_2.") ? name.substring("legacyconnector.v1_12_2.".length()).intern() : name;
     }
 
     public IStorage<T> getStorage() {

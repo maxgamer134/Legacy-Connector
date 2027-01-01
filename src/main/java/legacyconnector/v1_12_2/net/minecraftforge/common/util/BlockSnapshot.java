@@ -246,7 +246,7 @@ public class BlockSnapshot {
                 tag.putInt("y", target.getY());
                 tag.putInt("z", target.getZ());
                 be.loadWithComponents(tag, level.registryAccess());
-                be.setChanged();
+                org.kylebeep.legacyconnector.core.NeighbourUpdates.changed(be);
             }
         }
         return true;

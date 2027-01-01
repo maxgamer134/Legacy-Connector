@@ -108,12 +108,21 @@ public final class LegacyHosts {
     }
 
     /**
-     * Whether a tag handed to an entity's load never came from its save: a spawner or /summon entity {@code {id: ...}} (every saved entity has
-     * the "Air" tag). Legacy {@code readEntityFromNBT} only ever read what the same entity wrote (Twilight Forest's Naga reads its "Home" list
-     * unconditionally), so a tag like that is not read as legacy data; the entity keeps its constructor defaults.
+     * What the entity's own reader gets for a tag handed to its load. A tag without "Air" never came from a save: /summon or a spawner gave it. As
+     * 1.7.10's spawner did, its keys go over what the entity itself writes, since a mod's reader may ask for a key it always wrote. Null for a tag that
+     * names the entity and nothing else: there is nothing to read then, the entity keeps what its constructor set.
      */
-    static boolean bareTag(net.minecraft.nbt.CompoundTag tag) {
-        return !tag.contains("Air");
+    static net.minecraft.nbt.CompoundTag ownData(net.minecraft.nbt.CompoundTag tag, java.util.function.Consumer<net.minecraft.nbt.CompoundTag> writer) {
+        if (tag.contains("Air")) return tag;
+        if (tag.getAllKeys().stream().allMatch("id"::equals)) return null;
+        var full = new net.minecraft.nbt.CompoundTag();
+        try {
+            writer.accept(full);
+        } catch (RuntimeException | LinkageError e) {
+            full = new net.minecraft.nbt.CompoundTag(); // the mod's writer failed: its reader gets the keys alone, as /summon gave them
+        }
+        for (String key : tag.getAllKeys()) full.put(key, tag.get(key));
+        return full;
     }
 
     // ------------------------------------------------------------------ registration

@@ -10,12 +10,21 @@
   earlier version of Legacy Connector has already opened such a world and you emptied a tank or bucket there, its original fluid comes back once, because that version left no
   note of it.
 - **1.7.10 and 1.12.2 biomes stand on the ground of their own version:** AbyssalCraft's swamp lies about half under water and its mountains are high again. This is so in worlds created from now on; an existing world keeps its land and its biome map unless `worldgen.oldBiomeGround = all` is set.
+- **Plants of 1.7.10 and 1.12.2 mods' land stand where the old game let them stand.** Only newly made land changes: it can get other plants than before for the same seed.
+- **Baubles at a death:** soul-bound baubles of 1.7.10 mods stay worn. Other baubles of 1.7.10 and 1.12.2 mods drop after the old mods have had their say, as in the
+  original, so mods that catch drops find them. One limit, read in the code and not tried with a real grave mod: a 1.21.1 grave mod that collects the drops from the
+  loader's general event and cancels it no longer gets these baubles, they stay worn; one that listens to Curios' own event still gets them.
 - **Mods for the versions in between:** mods made only for Minecraft 1.20, 1.19.3 or 1.19.4 load now, and jars are found in the folder of any release from 1.0 to 1.20.1, such as `mods/1.12.1/`. The page "Versions in between" in the wiki shows how well each release works.
 - **KubeJS scripts of 1.14 to 1.20.1 packs run in KubeJS for 1.21.1** without being edited.
 - **Land no longer goes missing when you walk away or restart** with 1.7.10 and 1.12.2 mods that still work on it while the game puts it away.
 - **Mobs of old mods can be carried and put down again with Carry On,** and old mods' mob lists recognise today's mobs and those of modern mods.
 - **Yttr (Fabric 1.20.1) runs.**
 - **Scorched Guns Extra (1.20.1) no longer crashes the game on every click,** and other mods written for older versions of the Framework library can send their messages again.
+- **Keys and typed text reach the screens of 1.7.10, 1.12.2 and Beta 1.7.3 mods as one key press again,** with the key numbers of the old game: the number
+  pad, the comma, Enter, Backspace and the key beside the left Shift. Seen in the game with the computers of ComputerCraft and OpenComputers; not yet with a
+  Beta mod. One limit: earlier versions gave the key beside the left Shift the number 86, now it has the original's number 167 when a mod is told of a key
+  press. A key setting of the game keeps working with 86, and so does a mod that asks whether key 86 is held down, but a mod that saved 86 in its own
+  settings file and compares it with the key pressed needs that key chosen again.
 - **Seasons mods for 1.7.10 decide again when it snows** and when water freezes.
 - **Content packs of 1.7.10 mods load with their mod.**
 - **Spell-casting mobs of 1.12.2 mods cast their spells again,** and thorns armor answers the attacks of old mods' mobs (1.7.10 and 1.12.2; by maxgamer134).

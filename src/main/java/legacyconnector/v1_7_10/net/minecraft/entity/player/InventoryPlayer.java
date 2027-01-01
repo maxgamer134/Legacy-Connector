@@ -27,7 +27,15 @@ public class InventoryPlayer implements IInventory {
     private ItemStack itemStack;
     public boolean inventoryChanged;
 
-    private final Inventory mcc$inv;
+    private Inventory mcc$inv;
+
+    /** The player's world was left: the slots stay as they are, without the game's player. */
+    void mcc$left() {
+        Inventory own = new Inventory(null);
+        for (int i = 0; i < own.getContainerSize(); i++) own.setItem(i, mcc$inv.getItem(i));
+        own.selected = mcc$inv.selected;
+        mcc$inv = own;
+    }
 
     public InventoryPlayer(EntityPlayer player) {
         this.player = player;

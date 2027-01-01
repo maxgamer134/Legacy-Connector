@@ -110,7 +110,7 @@ class BuiltMobs1122Test {
 
         var selector = new net.minecraft.world.entity.ai.goal.GoalSelector(() -> net.minecraft.util.profiling.InactiveProfiler.INSTANCE);
         var viewed = new legacyconnector.v1_7_10.net.minecraft.entity.ai.EntityAITasks();
-        viewed.mcc$host(selector, false);
+        viewed.mcc$host(null, selector, false);
         viewed.removeTask(task);
         viewed.addTask(1, task);
         assertEquals(1, selector.getAvailableGoals().size());

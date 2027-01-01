@@ -43,4 +43,12 @@ public final class ClientNetwork1710 {
         if (message.startsWith("/")) connection.sendCommand(command(connection, message));
         else connection.sendChat(message);
     }
+
+    /** The player's settings with the given ones in their place. */
+    public static void settings(String language, int view, int chat, boolean colours) {
+        var now = net.minecraft.client.Minecraft.getInstance().options.buildPlayerInformation();
+        send(new net.minecraft.network.protocol.common.ServerboundClientInformationPacket(new net.minecraft.server.level.ClientInformation(language, view,
+                net.minecraft.world.entity.player.ChatVisiblity.byId(chat), colours, now.modelCustomisation(), now.mainHand(), now.textFilteringEnabled(),
+                now.allowsListing())));
+    }
 }

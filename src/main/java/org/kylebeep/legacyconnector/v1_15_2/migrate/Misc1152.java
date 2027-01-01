@@ -247,8 +247,45 @@ public final class Misc1152 {
         };
     }
 
-    /** 1.15's {@code block.getTickDelay(level)} (MCP tickRate) on a block that does not declare it: the vanilla default. */
-    public static int tickDelay(net.minecraft.world.level.block.Block block, net.minecraft.world.level.LevelReader level) {
+    /** Of its own, so that this class names none of the game's when it loads: mods ask it before their mixins are in place. */
+    private static final class OwnTickDelay {
+        static final ClassValue<java.util.Optional<java.lang.invoke.MethodHandle>> METHODS =
+                org.kylebeep.legacyconnector.v1_20_1.migrate.OwnMethods1201.own("getTickDelay", int.class, LevelReader.class);
+    }
+
+    /** {@code block.getTickDelay(level)} (MCP tickRate, until 1.15.2): a mod block's own answer, else the game's. */
+    public static int tickDelay(net.minecraft.world.level.block.Block block, LevelReader level) {
+        return ownTickDelay(block, level, () -> tickDelaySuper(block, level));
+    }
+
+    /** The same in 1.16.5, whose own blocks no longer had numbers of theirs. */
+    public static int tickDelay1165(net.minecraft.world.level.block.Block block, LevelReader level) {
+        return ownTickDelay(block, level, () -> 10);
+    }
+
+    public static int tickDelay1165Super(net.minecraft.world.level.block.Block block, LevelReader level) {
+        return 10;
+    }
+
+    /** A mod block's own {@code getTickDelay(level)}, else {@code other}. */
+    public static int ownTickDelay(Object block, LevelReader level, java.util.function.IntSupplier other) {
+        java.lang.invoke.MethodHandle own = OwnTickDelay.METHODS.get(block.getClass()).orElse(null);
+        return own != null ? (int) org.kylebeep.legacyconnector.util.OwnMethods.invoke(own, block, level) : other.getAsInt();
+    }
+
+    /** What the game's own classes answered (the same in 1.13.2, 1.14.4 and 1.15.2), also {@code super} in a mod's block. */
+    public static int tickDelaySuper(net.minecraft.world.level.block.Block block, LevelReader level) {
+        if (block instanceof net.minecraft.world.level.block.StairBlock stairs) return tickDelay(stairs.baseState.getBlock(), level);
+        if (block instanceof net.minecraft.world.level.block.LiquidBlock liquid) return liquid.fluid.getTickDelay(level);
+        if (block instanceof net.minecraft.world.level.block.ButtonBlock button) return button.type.canButtonBeActivatedByArrows() ? 30 : 20;
+        if (block instanceof net.minecraft.world.level.block.WeightedPressurePlateBlock) return 10;
+        if (block instanceof net.minecraft.world.level.block.FireBlock) return 30;
+        if (block instanceof net.minecraft.world.level.block.BasePressurePlateBlock || block instanceof net.minecraft.world.level.block.DetectorRailBlock
+                || block instanceof net.minecraft.world.level.block.MagmaBlock || block instanceof net.minecraft.world.level.block.SoulSandBlock) return 20;
+        if (block instanceof net.minecraft.world.level.block.BubbleColumnBlock || block instanceof net.minecraft.world.level.block.DragonEggBlock) return 5;
+        if (block instanceof net.minecraft.world.level.block.DispenserBlock) return 4;
+        if (block instanceof net.minecraft.world.level.block.FallingBlock || block instanceof net.minecraft.world.level.block.RedstoneTorchBlock) return 2;
+        if (block instanceof net.minecraft.world.level.block.CommandBlock) return 1;
         return 10;
     }
 

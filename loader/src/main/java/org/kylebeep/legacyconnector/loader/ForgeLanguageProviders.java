@@ -3,6 +3,8 @@ package org.kylebeep.legacyconnector.loader;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Path;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 
@@ -52,6 +54,43 @@ public final class ForgeLanguageProviders {
             return false;
         }
         return false;
+    }
+
+    private static final String SERVICE = "META-INF/services/net.minecraftforge.forgespi.language.IModLanguageProvider";
+
+    /**
+     * Whether the NeoForge 1.21.1 build of {@code provider} is installed; {@code installed} is {@link Forge1201Holdbacks#languageTokens}. Both builds keep
+     * their loader class in one package. Scorge has no such build: its mods run on the Scala provider.
+     */
+    static boolean nativeBuildInstalled(Path provider, Set<String> installed) {
+        Set<String> classes = new HashSet<>();
+        try (InputStream in = java.nio.file.Files.newInputStream(provider)) {
+            providerClasses(in, classes, 0, ArchiveBudget.inMemory());
+        } catch (IOException | RuntimeException e) {
+            return false;
+        }
+        for (String cls : classes) {
+            int dot = cls.lastIndexOf('.');
+            String language = cls.contains(".scorge.") ? Forge1201Holdbacks.SCALA_PROVIDER : dot < 0 ? cls : cls.substring(0, dot);
+            if (Forge1201Holdbacks.provided(language, installed)) return true;
+        }
+        return false;
+    }
+
+    /** The loader classes a jar and the jars in it declare. */
+    private static void providerClasses(InputStream jar, Set<String> out, int depth, ArchiveBudget budget) throws IOException {
+        if (depth > 3) return;
+        java.util.zip.ZipInputStream zin = new java.util.zip.ZipInputStream(jar);
+        for (ZipEntry e = zin.getNextEntry(); e != null; e = zin.getNextEntry()) {
+            if (e.getName().equals(SERVICE)) {
+                for (String line : new String(budget.read(zin), java.nio.charset.StandardCharsets.UTF_8).split("\\R")) {
+                    String cls = line.replaceAll("#.*", "").strip();
+                    if (!cls.isEmpty()) out.add(cls);
+                }
+            } else if (org.kylebeep.legacyconnector.loader.transform.NestedCopies1201.nestedJarPath(e.getName())) {
+                providerClasses(new java.io.ByteArrayInputStream(budget.read(zin)), out, depth + 1, budget);
+            }
+        }
     }
 
     private static boolean langProviderManifest(byte[] manifest) throws IOException {

@@ -51,6 +51,41 @@ class RecipeCompatTest {
         assertFalse(MiddleCompat.canBeDepleted(Items.STICK));
     }
 
+    /** An item that says it wears down and keeps its durability in the stack: no max_damage component, damage taken by its own hook. */
+    @Test
+    void anItemsOwnCanBeDepletedIsAskedThroughAnItemReference() throws ReflectiveOperationException {
+        var field = sun.misc.Unsafe.class.getDeclaredField("theUnsafe");
+        field.setAccessible(true);
+        var unsafe = (sun.misc.Unsafe) field.get(null);
+        var wears = (OwnDurabilityItem) unsafe.allocateInstance(OwnDurabilityItem.class);
+        wears.answer = true;
+        var never = (OwnDurabilityItem) unsafe.allocateInstance(OwnDurabilityItem.class);
+        assertTrue(MiddleCompat.canBeDepleted(wears));
+        assertFalse(MiddleCompat.superCanBeDepleted(wears), "super.canBeDepleted() is the durability of the properties");
+        assertFalse(MiddleCompat.canBeDepleted(never));
+        assertEquals(Boolean.TRUE, LegacyDurability1201.answerOf(wears, new ItemStack(Items.STICK)));
+        assertEquals(Boolean.FALSE, LegacyDurability1201.answerOf(never, new ItemStack(Items.STICK)));
+        assertEquals(null, LegacyDurability1201.answerOf(Items.STICK, new ItemStack(Items.STICK)), "any other item keeps 1.21.1's rule");
+    }
+
+    private static final class OwnDurabilityItem extends Item implements LegacyDepletable {
+        private boolean answer;
+
+        private OwnDurabilityItem() {
+            super(new Item.Properties());
+        }
+
+        @Override
+        public net.minecraft.core.component.DataComponentMap components() {
+            return Items.STICK.components();
+        }
+
+        @Override
+        public boolean canBeDepleted() {
+            return answer;
+        }
+    }
+
     private static final class DynamicDurabilityItem extends Item {
         private DynamicDurabilityItem() {
             super(new Item.Properties());

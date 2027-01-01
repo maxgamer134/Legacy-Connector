@@ -47,4 +47,10 @@ public class GuiModList extends GuiScreen {
         if (button.enabled && button.id == 6) mc.displayGuiScreen(mainMenu);
         else super.actionPerformed(button);
     }
+
+    /** Writes a line of a mod's description; the place of the next one. */
+    public int drawLine(String line, int offset, int shifty) {
+        fontRendererObj.drawString(line, offset, shifty, 0xd7edea);
+        return shifty + 10;
+    }
 }

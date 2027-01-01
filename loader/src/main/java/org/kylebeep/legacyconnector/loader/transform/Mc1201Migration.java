@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.Set;
 import java.util.ArrayDeque;
 import java.util.Deque;
+import java.util.HashSet;
 import java.util.List;
 import org.kylebeep.legacyconnector.loader.transform.Mc1201Hierarchy.Origin;
 import org.kylebeep.legacyconnector.loader.transform.Mc1201Tables.Bridge;
@@ -1303,6 +1304,10 @@ public final class Mc1201Migration {
     /** Renames a legacy override of a now-final method, including its super and own-class calls, or disables it if no replacement exists. */
     private static void renameOverrides(ClassNode node, Mc1201Hierarchy h, Mc1201Tables t, Counts c) {
         for (String[] row : t.overrides) {
+            if (row[0].equals(ABSTRACT_WIDGET) && row[1].equals("render") && followWidgetRenderPair(node, h, row)) {
+                c.bridges++;
+                continue;
+            }
             MethodNode decl = declared(node, row[1], row[2]);
             if (decl == null || (decl.access & Opcodes.ACC_STATIC) != 0 || !h.isSubclassOf(node.name, row[0])) continue;
             boolean disable = row[3].equals("-");
@@ -1365,10 +1370,62 @@ public final class Mc1201Migration {
         return null;
     }
 
+    /** The name a widget's own drawing has once its {@code render} took the drawing hook's name ({@link #migrateWidgetRenderPair}). */
+    private static final String WIDGET_DRAW = "mcc$legacy$renderWidget";
+
+    /** Whether the class overrides both {@code render} and the drawing hook {@code render} calls, translated already or not. */
+    private static boolean isWidgetRenderPair(String name, Mc1201Hierarchy h, String[] row) {
+        return h.modDeclaresAll(name, row[1] + row[2], row[3] + row[2]) || h.modDeclaresAll(name, row[3] + row[2], WIDGET_DRAW + row[2]);
+    }
+
+    /** Whether a super class of the mod set is such a pair. */
+    private static boolean belowWidgetRenderPair(String name, Mc1201Hierarchy h, String[] row) {
+        java.util.ArrayDeque<String> todo = new java.util.ArrayDeque<>(h.supers(name));
+        Set<String> seen = new HashSet<>();
+        while (!todo.isEmpty()) {
+            String sup = todo.poll();
+            if (!seen.add(sup) || h.isMinecraft(sup)) continue;
+            if (isWidgetRenderPair(sup, h, row)) return true;
+            todo.addAll(h.supers(sup));
+        }
+        return false;
+    }
+
+    /**
+     * The other classes of a widget family whose base class overrides {@code render} and the drawing hook ({@link #migrateWidgetRenderPair}): what they
+     * override is moved the same way. A subclass that overrides the drawing only (Mekanism's {@code GuiSlot} below {@code GuiElement}, whose
+     * {@code render} moves the pose to the window) took the place of the base class's {@code render} otherwise, and drew without it. Calls of the
+     * drawing on such a class follow from wherever they come. True when {@code node} is below a pair and is done here.
+     */
+    private static boolean followWidgetRenderPair(ClassNode node, Mc1201Hierarchy h, String[] row) {
+        boolean below = h.isSubclassOf(node.name, ABSTRACT_WIDGET) && belowWidgetRenderPair(node.name, h, row);
+        for (MethodNode method : node.methods) {
+            if (method.instructions == null) continue;
+            for (AbstractInsnNode in : method.instructions) {
+                if (!(in instanceof MethodInsnNode call) || !call.desc.equals(row[2]) || call.getOpcode() == Opcodes.INVOKESTATIC) continue;
+                if (call.name.equals(row[3]) && h.isSubclassOf(call.owner, ABSTRACT_WIDGET)
+                        && (isWidgetRenderPair(call.owner, h, row) || belowWidgetRenderPair(call.owner, h, row))) {
+                    call.name = WIDGET_DRAW;
+                } else if (below && call.name.equals(row[1]) && h.isSubclassOf(call.owner, ABSTRACT_WIDGET)
+                        && (call.getOpcode() == Opcodes.INVOKESPECIAL || call.owner.equals(node.name))) {
+                    call.name = row[3];   // the base class's render, under its new name
+                }
+            }
+        }
+        if (!below) return false;
+        MethodNode render = declared(node, row[1], row[2]), hook = declared(node, row[3], row[2]);
+        if (hook != null) hook.name = WIDGET_DRAW;
+        if (render != null) {
+            render.name = row[3];
+            render.access &= ~Opcodes.ACC_FINAL;
+        }
+        return true;
+    }
+
     private static void migrateWidgetRenderPair(ClassNode node, Mc1201Hierarchy h, MethodNode render, MethodNode hook) {
         String originalRender = render.name;
         String originalHook = hook.name;
-        String draw = "mcc$legacy$renderWidget";
+        String draw = WIDGET_DRAW;
         while (declared(node, draw, hook.desc) != null) draw += "$";
         render.name = originalHook;
         hook.name = draw;
@@ -1777,13 +1834,14 @@ public final class Mc1201Migration {
     /**
      * {@code "" + item} in Java 9+ code is an {@code invokedynamic} of {@code StringConcatFactory.makeConcatWithConstants}, which turns an object into text
      * with {@code String.valueOf}: an item gave its path up to 1.20.1 and its whole id in 1.21.1. A site with an argument that may hold an item (Object,
-     * a game or mod class) gets the layer's bootstrap, which builds the same concatenation and filters only the arguments whose type can hold an item
+     * a container of java.util, a game or mod class) gets the layer's bootstrap, which builds the same concatenation and filters only the arguments whose type can hold an item
      * through {@code ObjectNames1201.stringOf}; the stack is untouched. Sites of strings, primitives and boxes stay as they are.
      */
     static boolean concatOfItems(org.objectweb.asm.tree.InvokeDynamicInsnNode d) {
         if (!d.bsm.getOwner().equals("java/lang/invoke/StringConcatFactory") || !d.bsm.getName().equals("makeConcatWithConstants")) return false;
         for (Type a : Type.getArgumentTypes(d.desc)) {
-            if (a.getSort() == Type.OBJECT && (a.getInternalName().equals("java/lang/Object") || !a.getInternalName().startsWith("java/"))) {
+            if (a.getSort() == Type.OBJECT && (a.getInternalName().equals("java/lang/Object") || a.getInternalName().equals("java/lang/Iterable")
+                    || a.getInternalName().startsWith("java/util/") || !a.getInternalName().startsWith("java/"))) {
                 d.bsm = ITEM_CONCAT;
                 return true;
             }
@@ -2014,6 +2072,7 @@ public final class Mc1201Migration {
                 c.calls++;
             }
             Call rule = null;
+            boolean nativeRow = false;
             boolean shapeRow = false;   // found as an @virtual or @special row, which says what the receiver becomes
             // constructors are not inherited: MaterialStatsId::new (a ResourceLocation subclass) is not ResourceLocation::new
             for (String owner : ctor ? List.of(hd.getOwner()) : h.minecraftAncestors(hd.getOwner())) {
@@ -2025,6 +2084,11 @@ public final class Mc1201Migration {
                 }
                 shapeRow = rule != null;
                 if (rule == null) rule = t.calls.get(owner + "." + hd.getName() + hd.getDesc());
+                if (rule == null && !special) {
+                    // as for a direct call: a native library's own method that a row replaces all the same
+                    rule = t.calls.get(owner + "." + hd.getName() + hd.getDesc() + "@native");
+                    nativeRow = rule != null && NativeClasses1201.info(hd.getOwner()) != null;
+                }
                 if (rule != null) break;
             }
             if (rule == null) continue;
@@ -2058,7 +2122,7 @@ public final class Mc1201Migration {
                 }
                 continue;
             }
-            if (!ctor && tag != Opcodes.H_INVOKESTATIC && h.declaredIn(hd.getOwner(), hd.getName(), hd.getDesc()) == Origin.MOD) {
+            if (!ctor && !nativeRow && tag != Opcodes.H_INVOKESTATIC && h.declaredIn(hd.getOwner(), hd.getName(), hd.getDesc()) == Origin.MOD) {
                 if (!special && c.current != null && t.calls.containsKey(rule.owner() + "." + hd.getName() + hd.getDesc() + "@own")) {
                     // tank::save: the generated method makes the call, which the row then completes
                     d.bsmArgs[i] = trampoline(c, hd, tag, trampolineReceiver(d, i, hd, tag, c.current, h));

@@ -1,10 +1,9 @@
 package org.kylebeep.legacyconnector.mixin.compat;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.OptionInstance;
+import org.kylebeep.legacyconnector.compat.DistanceSliders;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
-import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.Slice;
@@ -22,7 +21,7 @@ public abstract class SodiumDistanceRangeMixin {
             at = @At(value = "INVOKE", ordinal = 0, remap = false,
                     target = "Lnet/caffeinemc/mods/sodium/api/config/structure/IntegerOptionBuilder;setRange(III)Lnet/caffeinemc/mods/sodium/api/config/structure/IntegerOptionBuilder;"))
     private int legacyconnector$renderDistanceEnd(int max) {
-        return legacyconnector$end(Minecraft.getInstance().options.renderDistance(), max);
+        return DistanceSliders.end(Minecraft.getInstance().options.renderDistance(), max);
     }
 
     @ModifyArg(method = "buildGeneralPage", remap = false, require = 0, index = 1,
@@ -30,11 +29,6 @@ public abstract class SodiumDistanceRangeMixin {
             at = @At(value = "INVOKE", ordinal = 0, remap = false,
                     target = "Lnet/caffeinemc/mods/sodium/api/config/structure/IntegerOptionBuilder;setRange(III)Lnet/caffeinemc/mods/sodium/api/config/structure/IntegerOptionBuilder;"))
     private int legacyconnector$simulationDistanceEnd(int max) {
-        return legacyconnector$end(Minecraft.getInstance().options.simulationDistance(), max);
-    }
-
-    @Unique
-    private static int legacyconnector$end(OptionInstance<Integer> option, int max) {
-        return option.values() instanceof OptionInstance.IntRange range ? Math.max(max, range.maxInclusive()) : max;
+        return DistanceSliders.end(Minecraft.getInstance().options.simulationDistance(), max);
     }
 }

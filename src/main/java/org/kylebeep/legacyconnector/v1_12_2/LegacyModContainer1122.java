@@ -1,11 +1,11 @@
 package org.kylebeep.legacyconnector.v1_12_2;
 
 import java.io.File;
-import java.util.HashMap;
 import java.util.Map;
 import legacyconnector.v1_12_2.net.minecraftforge.fml.common.ModContainer;
 import legacyconnector.v1_12_2.net.minecraftforge.fml.common.ModMetadata;
 import org.kylebeep.legacyconnector.core.LegacyModRecord;
+import org.kylebeep.legacyconnector.core.ModValues;
 
 /** The legacy-facing ModContainer of a 1.12.2 mod, plus the "currently active mod" used to attribute registrations. */
 public final class LegacyModContainer1122 extends legacyconnector.v1_12_2.net.minecraftforge.fml.common.FMLModContainer {
@@ -128,6 +128,16 @@ public final class LegacyModContainer1122 extends legacyconnector.v1_12_2.net.mi
         return metadata;
     }
 
+    private Map<String, String> customProperties = EMPTY_PROPERTIES;
+    private Disableable disableability = Disableable.RESTART;
+
+    /** FML read these two of the annotation's values when it constructed the mod. */
+    void constructed() {
+        Map<String, Object> values = ModValues.of(record);
+        customProperties = ModValues.customProperties(values, EMPTY_PROPERTIES);
+        disableability = Disableable.valueOf(ModValues.disableable(values, ModValues.required(record)));
+    }
+
     /** Whether the jar's {@code mcmod.info} was read into {@link #metadata} (when a mod or the mod list asks first). */
     private boolean described;
 
@@ -164,7 +174,22 @@ public final class LegacyModContainer1122 extends legacyconnector.v1_12_2.net.mi
 
     @Override
     public Map<String, String> getCustomModProperties() {
-        return new HashMap<>();
+        return customProperties;
+    }
+
+    @Override
+    public Disableable canBeDisabled() {
+        return disableability;
+    }
+
+    @Override
+    public java.net.URL getUpdateUrl() {
+        if (!(ModValues.of(record).get("updateJSON") instanceof String updates) || updates.isEmpty()) return null;
+        try {
+            return java.net.URI.create(updates).toURL();
+        } catch (java.net.MalformedURLException | IllegalArgumentException e) {
+            return null; // FML noted it and went on without
+        }
     }
 
     @Override

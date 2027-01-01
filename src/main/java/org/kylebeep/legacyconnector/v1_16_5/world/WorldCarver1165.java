@@ -91,7 +91,7 @@ public class WorldCarver1165 extends WorldCarver<CarverConfiguration> {
 
     /** Where the mod's classes end: these declare every shape themselves. */
     private static final java.util.Set<Class<?>> STAND_INS = java.util.Set.of(WorldCarver1165.class, CaveWorldCarver1165.class, CanyonWorldCarver1165.class,
-            UnderwaterCaveWorldCarver1165.class, UnderwaterCanyonWorldCarver1165.class);
+            NetherWorldCarver1165.class, UnderwaterCaveWorldCarver1165.class, UnderwaterCanyonWorldCarver1165.class);
 
     private static final ClassValue<Integer> OLDER = new ClassValue<>() {
         @Override
@@ -301,10 +301,17 @@ public class WorldCarver1165 extends WorldCarver<CarverConfiguration> {
             chunk.setBlockState(pos, Blocks.CAVE_AIR.defaultBlockState(), false);
             if (reachedSurface.isTrue()) {
                 below.setWithOffset(pos, Direction.DOWN);
-                if (chunk.getBlockState(below).is(Blocks.DIRT)) chunk.setBlockState(below, Blocks.GRASS_BLOCK.defaultBlockState(), false);
+                if (chunk.getBlockState(below).is(Blocks.DIRT)) chunk.setBlockState(below, topMaterial(biomes.apply(pos)), false);
             }
         }
         return true;
+    }
+
+    /** The top block of the biome's surface builder, which 1.16 put on dirt a cave opened; grass for a biome without a 1.16 builder. */
+    private static BlockState topMaterial(Biome biome) {
+        org.kylebeep.legacyconnector.v1_16_5.migrate.ConfiguredSurfaceBuilder1165 surface = biome == null ? null : BiomeTerrain1165.surfaceOf(biome);
+        BlockState top = surface == null || surface.config() == null ? null : surface.config().getTopMaterial();
+        return top == null ? Blocks.GRASS_BLOCK.defaultBlockState() : top;
     }
 
     /**
@@ -329,13 +336,13 @@ public class WorldCarver1165 extends WorldCarver<CarverConfiguration> {
         return canReplaceBlock(state) || (state.is(Blocks.SAND) || state.is(Blocks.GRAVEL)) && !above.getFluidState().is(FluidTags.WATER);
     }
 
-    /** 1.16's {@code hasWater(...)}: whether water touches the box's walls, floor or ceiling (a cave stops there). */
+    /** 1.16's {@code hasWater(...)}: whether one of the carver's {@code liquids} (water itself, no mod's fluid) touches the box's walls, floor or ceiling (a cave stops there). */
     protected boolean hasWater(ChunkAccess chunk, int chunkX, int chunkZ, int minX, int maxX, int minY, int maxY, int minZ, int maxZ) {
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         for (int x = minX; x < maxX; x++) {
             for (int z = minZ; z < maxZ; z++) {
                 for (int y = minY - 1; y <= maxY + 1; y++) {
-                    if (chunk.getFluidState(pos.set(x + chunkX * 16, y, z + chunkZ * 16)).is(FluidTags.WATER)) return true;
+                    if (liquids.contains(chunk.getFluidState(pos.set(x + chunkX * 16, y, z + chunkZ * 16)).getType())) return true;
                     if (y != maxY + 1 && x != minX && x != maxX - 1 && z != minZ && z != maxZ - 1) y = maxY;
                 }
             }
@@ -364,7 +371,7 @@ public class WorldCarver1165 extends WorldCarver<CarverConfiguration> {
         return new ConfiguredWorldCarver(carver, c);
     }
 
-    private static HolderSet<Block> replaceable(boolean nether) {
+    static HolderSet<Block> replaceable(boolean nether) {
         return BuiltinRegistries1192.tag(Registries.BLOCK, nether ? BlockTags.NETHER_CARVER_REPLACEABLES : BlockTags.OVERWORLD_CARVER_REPLACEABLES);
     }
 

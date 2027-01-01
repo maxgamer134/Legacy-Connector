@@ -22,6 +22,7 @@ import legacyconnector.v1_12_2.net.minecraft.client.renderer.vertex.DefaultVerte
 import legacyconnector.v1_12_2.net.minecraft.util.EnumBlockRenderType;
 import legacyconnector.v1_12_2.net.minecraft.util.EnumFacing;
 import legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos;
+import legacyconnector.v1_12_2.net.minecraft.util.math.Vec3d;
 import legacyconnector.v1_12_2.net.minecraft.world.IBlockAccess;
 import legacyconnector.v1_12_2.net.minecraft.world.World;
 import org.junit.jupiter.api.BeforeAll;
@@ -56,9 +57,9 @@ class DrawnByMods1122Test {
             if (args[1] != only) return List.of();
             int[] data = new int[28];
             for (int i = 0; i < 4; i++) data[i * 7 + 3] = -1;
-            return List.of(new BakedQuad(data, -1, only, null, shaded, DefaultVertexFormats.BLOCK));
+            return List.of(new BakedQuad(data, -1, only == null ? EnumFacing.UP : only, null, shaded, DefaultVertexFormats.BLOCK)); // also a quad of no side looks somewhere
         };
-        return proxy(IBakedModel.class, java.util.Map.of("getQuads", quads));
+        return proxy(IBakedModel.class, java.util.Map.of("getQuads", quads, "isAmbientOcclusion", false));
     }
 
     private static IBlockState extended;
@@ -94,7 +95,8 @@ class DrawnByMods1122Test {
     void aBlockIsDrawnAsItStandsAmongItsNeighbours() throws Exception {
         List<Object> askedFor = new ArrayList<>();
         Shapes.model = model(null, true, askedFor);
-        extended = proxy(IBlockState.class, java.util.Map.of());
+        // what every state answers: Forge's renderer asks it for its offset, its light and its shape
+        extended = proxy(IBlockState.class, java.util.Map.of("getOffset", Vec3d.ZERO, "getPackedLightmapCoords", 0, "getLightValue", 0, "isFullCube", false));
         IBlockState actual = proxy(IBlockState.class, java.util.Map.of("getBlock", Allocated.of(Fence.class)));
         IBlockState state = proxy(IBlockState.class, java.util.Map.of("getRenderType", EnumBlockRenderType.MODEL, "getActualState", actual));
         IBlockAccess world = proxy(IBlockAccess.class, java.util.Map.of("getCombinedLight", 0));

@@ -117,4 +117,9 @@ public final class Items1165 {
     public static void hopperEntityInside(net.minecraft.world.level.block.entity.HopperBlockEntity hopper, net.minecraft.world.entity.Entity entity) {
         net.minecraft.world.level.block.entity.HopperBlockEntity.entityInside(hopper.getLevel(), hopper.getBlockPos(), hopper.getBlockState(), entity, hopper);
     }
+
+    /** {@code limiter.applyAsInt(count)}: the count within the bounds of a 1.16 loot function, which are plain numbers. */
+    public static int limit(net.minecraft.world.level.storage.loot.IntRange bounds, int count) {
+        return bounds.clamp(null, count);
+    }
 }

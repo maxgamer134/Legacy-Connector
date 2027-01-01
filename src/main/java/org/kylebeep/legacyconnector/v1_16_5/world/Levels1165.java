@@ -48,8 +48,19 @@ public final class Levels1165 {
         return new ClientboundRespawnPacket(info, keepAllPlayerData ? ClientboundRespawnPacket.KEEP_ALL_DATA : 0);
     }
 
-    /** 1.16's {@code settings.isDebug()}. */
+    /** 1.16's {@code settings.isDebug()}, which a mod's own settings class may answer itself. */
     public static boolean isDebug(WorldGenSettings settings) {
+        // its own super.isDebug() asks for the plain answer
+        if (org.kylebeep.legacyconnector.v1_20_1.migrate.SuperCalls.consume(settings, "isDebug()Z") == null && settings.getClass() != WorldGenSettings.class) {
+            var own = org.kylebeep.legacyconnector.util.OwnMethods.find(settings.getClass(), "isDebug", java.lang.invoke.MethodType.methodType(boolean.class));
+            if (own != null) {
+                try {
+                    return (boolean) own.handle().invoke(settings);
+                } catch (Throwable e) {
+                    throw new IllegalStateException("isDebug of " + settings.getClass().getName(), e);
+                }
+            }
+        }
         return settings.dimensions().isDebug();
     }
 

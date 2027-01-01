@@ -440,6 +440,11 @@ class AbstractDefaults1201Test implements Opcodes {
         assertTrue(calls(find(item, "verifyTagAfterLoad", "(Lnet/minecraft/nbt/CompoundTag;)V")).contains(
                 "org/kylebeep/legacyconnector/v1_20_1/migrate/MiddleCompat.superVerifyTagAfterLoad(Lnet/minecraft/world/item/Item;Lnet/minecraft/nbt/CompoundTag;)V"), "the super call");
 
+        ClassNode tool = overriding("test/PotTool", "net/minecraft/world/item/Item", "canBeDepleted", "()Z", 0);
+        assertTrue(tool.interfaces.contains("org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyDepletable"));
+        assertTrue(calls(find(tool, "canBeDepleted", "()Z")).contains(
+                "org/kylebeep/legacyconnector/v1_20_1/migrate/MiddleCompat.superCanBeDepleted(Lnet/minecraft/world/item/Item;)Z"), "the super call does not ask the item again");
+
         ClassNode slot = overriding("test/PotSlot", "net/minecraft/world/inventory/Slot", "initialize", "(" + stack + ")V", 1);
         assertTrue(slot.interfaces.contains(migrate + "SlotInitialize1192"));
         assertTrue(calls(find(slot, "initialize", "(" + stack + ")V")).contains(

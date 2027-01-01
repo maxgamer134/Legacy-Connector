@@ -119,9 +119,19 @@ public class StatList {
         return stat;
     }
 
+    /** {@code StatBase.registerStat}: one statistic per id. */
     static void mcc$register(StatBase stat) {
-        ID_TO_STAT_MAP.putIfAbsent(stat.statId, stat);
-        if (!ALL_STATS.contains(stat)) ALL_STATS.add(stat);
+        StatBase known = ID_TO_STAT_MAP.putIfAbsent(stat.statId, stat);
+        if (known != null) {
+            throw new RuntimeException("Duplicate stat id: \"" + known.mcc$name() + "\" and \"" + stat.mcc$name() + "\" at id " + stat.statId);
+        }
+        ALL_STATS.add(stat);
+    }
+
+    /** The original asked once per entity, when it made the spawn egg; here an egg is made again for each asking. */
+    private static StatBase mcc$once(StatBase stat) {
+        StatBase known = ID_TO_STAT_MAP.get(stat.statId);
+        return known != null ? known : stat.registerStat();
     }
 
     public static void init() {
@@ -188,13 +198,13 @@ public class StatList {
     /** The kills of an entity with a spawn egg; null for one that is not registered. */
     public static StatBase getStatKillEntity(legacyconnector.v1_12_2.net.minecraft.entity.EntityList.EntityEggInfo info) {
         String name = legacyconnector.v1_12_2.net.minecraft.entity.EntityList.getTranslationName(info.spawnedID);
-        return name == null ? null : mcc$kills(info.spawnedID, name, false).registerStat();
+        return name == null ? null : mcc$once(mcc$kills(info.spawnedID, name, false));
     }
 
     /** The deaths by an entity with a spawn egg; null for one that is not registered. */
     public static StatBase getStatEntityKilledBy(legacyconnector.v1_12_2.net.minecraft.entity.EntityList.EntityEggInfo info) {
         String name = legacyconnector.v1_12_2.net.minecraft.entity.EntityList.getTranslationName(info.spawnedID);
-        return name == null ? null : mcc$kills(info.spawnedID, name, true).registerStat();
+        return name == null ? null : mcc$once(mcc$kills(info.spawnedID, name, true));
     }
 
     /** The statistic of killing an entity, or of being killed by it, under the name it is registered with. The modern game counts both by entity type. */

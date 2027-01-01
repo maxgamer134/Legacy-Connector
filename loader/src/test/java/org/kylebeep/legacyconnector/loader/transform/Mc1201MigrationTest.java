@@ -122,6 +122,25 @@ class Mc1201MigrationTest implements Opcodes {
         assertEquals("fromJson", impl.getName());
     }
 
+    @Test
+    void aModsOwnStaticFieldWithAMinecraftNameStaysTheMods() {
+        // a button that names its own sheet WIDGETS_LOCATION, as the game's widget above it did; one that has none reads the game's
+        String widget = "net/minecraft/client/gui/components/AbstractWidget", rl = "Lnet/minecraft/resources/ResourceLocation;";
+        ClassNode own = cls("test/EditButton", widget), below = cls("test/SmallEditButton", own.name), plain = cls("test/PlainButton", widget);
+        own.fields.add(new org.objectweb.asm.tree.FieldNode(ACC_PUBLIC | ACC_STATIC, "WIDGETS_LOCATION", rl, null, null));
+        for (ClassNode c : List.of(own, below, plain)) {
+            MethodNode m = method(c, ACC_PUBLIC | ACC_STATIC, "sheet", "()" + rl);
+            m.instructions.add(new FieldInsnNode(GETSTATIC, c.name, "WIDGETS_LOCATION", rl));
+            m.instructions.add(new InsnNode(ARETURN));
+        }
+
+        apply(own, below, plain);
+
+        assertTrue(own.methods.get(0).instructions.get(0) instanceof FieldInsnNode, "the mod's own sheet");
+        assertTrue(below.methods.get(0).instructions.get(0) instanceof FieldInsnNode, "the sheet of the mod's class above");
+        assertTrue(plain.methods.get(0).instructions.get(0) instanceof MethodInsnNode, "the game's, which is a helper's now");
+    }
+
     private static Mc1201Migration.Counts apply(ClassNode... nodes) {
         Mc1201Hierarchy h = new Mc1201Hierarchy();
         for (ClassNode n : nodes) h.add(n);
@@ -2658,6 +2677,55 @@ class Mc1201MigrationTest implements Opcodes {
         assertNull(find(render, button, "render"));
     }
 
+    /**
+     * Mekanism 10.4: GuiElement.render moves the pose to the window and calls super.render from another method, GuiSlot below it overrides renderWidget only.
+     * The slot's drawing must stay what the base class's render reaches, whichever of the two is translated first.
+     */
+    @Test
+    void aWidgetBelowAPairKeepsTheBaseClassesRenderAroundItsDrawing() {
+        String base = "net/minecraft/client/gui/components/AbstractWidget", desc = "(Lnet/minecraft/client/gui/GuiGraphics;IIF)V", draw = "mcc$legacy$renderWidget";
+        for (boolean slotFirst : new boolean[] {false, true}) {
+            ClassNode element = cls("test/Element", base), slot = cls("test/Slot", element.name), held = cls("test/Held", slot.name), user = cls("test/User", "java/lang/Object");
+            MethodNode render = widgetCall(element, "render", INVOKEVIRTUAL, element.name, "shifted", desc);
+            MethodNode shifted = widgetCall(element, "shifted", INVOKESPECIAL, base, "render", desc);
+            MethodNode empty = method(element, ACC_PUBLIC, "renderWidget", desc);
+            empty.instructions.add(new InsnNode(RETURN));
+            MethodNode slotDraw = widgetCall(slot, "renderWidget", INVOKESPECIAL, element.name, "renderWidget", desc);
+            MethodNode heldRender = widgetCall(held, "render", INVOKESPECIAL, slot.name, "render", desc);
+            MethodNode heldDraw = widgetCall(held, "renderWidget", INVOKESPECIAL, slot.name, "renderWidget", desc);
+            MethodNode outside = widgetCall(user, "x", INVOKEVIRTUAL, slot.name, "renderWidget", desc);
+            MethodNode screen = widgetCall(user, "y", INVOKEVIRTUAL, slot.name, "render", desc);
+            Mc1201Hierarchy h = new Mc1201Hierarchy();
+            for (ClassNode c : List.of(element, slot, held, user)) h.add(c);
+            for (ClassNode c : slotFirst ? List.of(user, held, slot, element) : List.of(element, slot, held, user)) Mc1201Migration.apply(c, h);
+
+            assertEquals("renderWidget", render.name);
+            assertEquals(draw, empty.name);
+            assertEquals(INVOKEVIRTUAL, find(shifted, element.name, draw).getOpcode(), "the drawing of whichever subclass it is");
+            assertEquals(draw, slotDraw.name);
+            assertNull(findDeclared(slot, "renderWidget", desc), "the base class's render is not replaced");
+            assertEquals(INVOKESPECIAL, find(slotDraw, element.name, draw).getOpcode());
+            assertEquals("renderWidget", heldRender.name);
+            assertEquals(INVOKESPECIAL, find(heldRender, slot.name, "renderWidget").getOpcode(), "super.render is the base class's render");
+            assertEquals(draw, heldDraw.name);
+            assertNotNull(find(outside, slot.name, draw), "a call of the drawing alone");
+            assertNotNull(find(screen, slot.name, "render"), "a call of render goes through the game's");
+        }
+    }
+
+    private static MethodNode widgetCall(ClassNode c, String name, int opcode, String owner, String called, String desc) {
+        MethodNode m = method(c, ACC_PUBLIC, name, desc);
+        m.instructions.add(new VarInsnNode(ALOAD, 0));
+        m.instructions.add(new VarInsnNode(ALOAD, 1));
+        m.instructions.add(new VarInsnNode(ILOAD, 2));
+        m.instructions.add(new VarInsnNode(ILOAD, 3));
+        m.instructions.add(new VarInsnNode(FLOAD, 4));
+        m.instructions.add(new MethodInsnNode(opcode, owner, called, desc, false));
+        m.instructions.add(new InsnNode(RETURN));
+        m.maxStack = m.maxLocals = 5;
+        return m;
+    }
+
     @Test
     void widgetOverridingOnlyRenderKeepsCallingTheInheritedDrawingWithoutRecursion() {
         // a 1.16 button overriding render(...) and drawn by this.renderButton(...) inherited from Button
@@ -3911,6 +3979,68 @@ class Mc1201MigrationTest implements Opcodes {
         String helper = "org/kylebeep/legacyconnector/v1_20_1/migrate/ArchitecturyNetCompat";
         assertEquals("(Lnet/minecraft/server/level/ServerPlayer;" + rl + buf + ")V", find(m, helper, "sendToPlayer").desc);
         assertEquals("(Ljava/lang/Iterable;" + rl + buf + ")V", find(m, helper, "sendToPlayers").desc);
+    }
+
+    /** Architectury 9's receivers and its channel, whose one id has a receiver on each side: 13 refuses the second, so none of these calls stays on it. */
+    @Test
+    void architecturyReceiversAndChannelsGoThroughTheHelpers() {
+        architecturyCalls();
+    }
+
+    /** The same beside the native Architectury 13, which still declares the channel's methods: they are there, but do the refused registration. */
+    @Test
+    void architecturyChannelsGoThroughTheHelpersBesideTheNativeBuild(@org.junit.jupiter.api.io.TempDir java.nio.file.Path dir) throws java.io.IOException {
+        String nc = "dev/architectury/networking/NetworkChannel";
+        org.objectweb.asm.ClassWriter w = new org.objectweb.asm.ClassWriter(0);
+        w.visit(V21, ACC_PUBLIC, nc, null, "java/lang/Object", null);
+        for (String[] e : new String[][] {{"register", "(Ljava/lang/Class;Ljava/util/function/BiConsumer;Ljava/util/function/Function;Ljava/util/function/BiConsumer;)V"},
+                {"sendToServer", "(Ljava/lang/Object;)V"}}) w.visitMethod(ACC_PUBLIC | ACC_NATIVE, e[0], e[1], null, null).visitEnd();
+        w.visitEnd();
+        java.nio.file.Path jar = dir.resolve("architectury.jar");
+        try (var out = new java.util.zip.ZipOutputStream(java.nio.file.Files.newOutputStream(jar))) {
+            out.putNextEntry(new java.util.zip.ZipEntry(nc + ".class"));
+            out.write(w.toByteArray());
+        }
+        NativeClasses1201.setJars(List.of(jar));
+        try {
+            assertNotNull(NativeClasses1201.info(nc), "the native class is known");
+            architecturyCalls();
+        } finally {
+            NativeClasses1201.setJars(List.of());
+        }
+    }
+
+    private static void architecturyCalls() {
+        String nm = "dev/architectury/networking/NetworkManager", nc = "dev/architectury/networking/NetworkChannel";
+        String side = "L" + nm + "$Side;", receiver = "L" + nm + "$NetworkReceiver;", rl = "Lnet/minecraft/resources/ResourceLocation;", object = "Ljava/lang/Object;";
+        String register = "(Ljava/lang/Class;Ljava/util/function/BiConsumer;Ljava/util/function/Function;Ljava/util/function/BiConsumer;)V";
+        ClassNode user = cls("test/Net", "java/lang/Object");
+        MethodNode m = method(user, ACC_PUBLIC | ACC_STATIC, "init", "(" + side + rl + receiver + "L" + nc + ";" + object + ")V");
+        for (int i = 0; i < 3; i++) m.instructions.add(new VarInsnNode(ALOAD, i));
+        m.instructions.add(new MethodInsnNode(INVOKESTATIC, nm, "registerReceiver", "(" + side + rl + receiver + ")V", false));
+        m.instructions.add(new VarInsnNode(ALOAD, 3));
+        for (int i = 0; i < 4; i++) m.instructions.add(new InsnNode(ACONST_NULL));
+        m.instructions.add(new MethodInsnNode(INVOKEVIRTUAL, nc, "register", register, false));
+        m.instructions.add(new VarInsnNode(ALOAD, 3));
+        m.instructions.add(new VarInsnNode(ALOAD, 4));
+        m.instructions.add(new MethodInsnNode(INVOKEVIRTUAL, nc, "sendToServer", "(" + object + ")V", false));
+        m.instructions.add(new VarInsnNode(ALOAD, 3));
+        m.instructions.add(new InvokeDynamicInsnNode("accept", "(L" + nc + ";)Ljava/util/function/Consumer;",
+                new Handle(H_INVOKESTATIC, "java/lang/invoke/LambdaMetafactory", "metafactory", "(Ljava/lang/invoke/MethodHandles$Lookup;Ljava/lang/String;"
+                        + "Ljava/lang/invoke/MethodType;Ljava/lang/invoke/MethodType;Ljava/lang/invoke/MethodHandle;Ljava/lang/invoke/MethodType;)Ljava/lang/invoke/CallSite;", false),
+                Type.getType("(" + object + ")V"), new Handle(H_INVOKEVIRTUAL, nc, "sendToServer", "(" + object + ")V", false), Type.getType("(" + object + ")V")));
+        m.instructions.add(new InsnNode(POP));
+        m.instructions.add(new InsnNode(RETURN));
+        m.maxStack = 5;
+        m.maxLocals = 5;
+
+        apply(user);
+
+        String helpers = "org/kylebeep/legacyconnector/v1_20_1/migrate/";
+        assertEquals("(" + object + rl + object + ")V", find(m, helpers + "ArchitecturyNetCompat", "registerReceiver").desc);
+        assertEquals("(" + object + register.substring(1), find(m, helpers + "ArchitecturyChannelCompat", "register").desc);
+        assertEquals("(" + object + object + ")V", find(m, helpers + "ArchitecturyChannelCompat", "sendToServer").desc);
+        for (AbstractInsnNode in : m.instructions) if (in instanceof InvokeDynamicInsnNode d) assertEquals(helpers + "ArchitecturyChannelCompat", ((Handle) d.bsmArgs[1]).getOwner());
     }
 
     @Test

@@ -224,6 +224,16 @@ public final class LegacyStructureRegistry {
     private static final Map<ChunkGenerator, ServerLevel> LEVELS = Collections.synchronizedMap(new IdentityHashMap<>());
     private static final Map<ServerLevel, Set<ResourceLocation>> SETS = Collections.synchronizedMap(new IdentityHashMap<>());
 
+    static {
+        // a level that unloads while the server goes on: both caches hold it strongly
+        org.kylebeep.legacyconnector.core.LevelReleases.onLevelUnload(level -> {
+            synchronized (LEVELS) {
+                LEVELS.values().removeIf(l -> l == level);
+            }
+            SETS.remove(level);
+        });
+    }
+
     private static void clearLevels() {
         LEVELS.clear();
         SETS.clear();

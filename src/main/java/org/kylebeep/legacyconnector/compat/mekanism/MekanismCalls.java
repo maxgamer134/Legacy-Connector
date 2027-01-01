@@ -163,16 +163,19 @@ public final class MekanismCalls {
         return () -> EnergyCompat.up(energy.get());
     }
 
-    /** A fuel's energy: 10.7 divides it into whole joules for each tick and refuses a fuel that comes to none, so a weaker one gives one joule a tick. */
-    public static long density(int burnTicks, FloatingLong energy) {
+    /**
+     * How long a fuel burns. 10.7 divides its energy into whole joules for each tick and refuses a fuel that comes to none, so one below a joule a tick gives
+     * a joule in each of fewer ticks: the energy of the fuel stays what it was.
+     */
+    public static int burnTicks(int burnTicks, FloatingLong energy) {
         if (burnTicks <= 0) throw new IllegalArgumentException("Fuel attributes must burn for at least one tick! Burn Ticks: " + burnTicks);
-        return energy.isZero() ? 0 : Math.max(burnTicks, EnergyCompat.up(energy));
+        return energy.isZero() ? burnTicks : (int) Math.min(burnTicks, EnergyCompat.up(energy));
     }
 
-    public static LongSupplier density(IntSupplier burnTicks, FloatingLongSupplier energy) {
+    public static IntSupplier burnTicks(IntSupplier burnTicks, FloatingLongSupplier energy) {
         return () -> {
             FloatingLong each = energy.get();
-            return each.isZero() ? 0 : Math.max(burnTicks.getAsInt(), EnergyCompat.up(each));
+            return each.isZero() ? burnTicks.getAsInt() : (int) Math.min(burnTicks.getAsInt(), EnergyCompat.up(each));
         };
     }
 

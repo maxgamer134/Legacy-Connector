@@ -112,7 +112,7 @@ public class BlockJukebox extends BlockContainer {
                 return;
             }
             mcc$jukebox.item = stack == null ? net.minecraft.world.item.ItemStack.EMPTY : ItemStack.mcc$toModern(stack);
-            mcc$jukebox.setChanged();
+            org.kylebeep.legacyconnector.core.NeighbourUpdates.changed(mcc$jukebox);
         }
 
         @Override

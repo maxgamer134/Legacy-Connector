@@ -225,6 +225,16 @@ public final class FeatureConfigs1165 {
         return new net.minecraft.world.level.levelgen.feature.configurations.RandomBooleanFeatureConfiguration(placed(featureTrue.get()), placed(featureFalse.get()));
     }
 
+    /** 1.17's {@code new VegetationPatchConfiguration(...)}: the replaceable blocks by their tag's id, the vegetation as a supplier of a configured feature. */
+    public static net.minecraft.world.level.levelgen.feature.configurations.VegetationPatchConfiguration vegetationPatch(net.minecraft.resources.ResourceLocation replaceable,
+            net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProvider ground, java.util.function.Supplier<?> vegetation,
+            net.minecraft.world.level.levelgen.placement.CaveSurface surface, net.minecraft.util.valueproviders.IntProvider depth, float extraBottomBlockChance,
+            int verticalRange, float vegetationChance, net.minecraft.util.valueproviders.IntProvider xzRadius, float extraEdgeColumnChance) {
+        return new net.minecraft.world.level.levelgen.feature.configurations.VegetationPatchConfiguration(
+                net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.BLOCK, replaceable), ground, placed(vegetation.get()), surface, depth,
+                extraBottomBlockChance, verticalRange, vegetationChance, xzRadius, extraEdgeColumnChance);
+    }
+
     private static net.minecraft.core.Holder<net.minecraft.world.level.levelgen.placement.PlacedFeature> placed(Object feature) {
         if (feature instanceof net.minecraft.world.level.levelgen.placement.PlacedFeature p) return net.minecraft.core.Holder.direct(p);
         if (feature instanceof net.minecraft.core.Holder<?> h && h.value() instanceof net.minecraft.world.level.levelgen.feature.ConfiguredFeature<?, ?> c) {
@@ -233,7 +243,7 @@ public final class FeatureConfigs1165 {
         if (feature instanceof net.minecraft.world.level.levelgen.feature.ConfiguredFeature<?, ?> c) {
             return net.minecraft.core.Holder.direct(new net.minecraft.world.level.levelgen.placement.PlacedFeature(net.minecraft.core.Holder.direct(c), java.util.List.of()));
         }
-        throw new IllegalArgumentException("1.16 RandomBooleanFeatureConfiguration: not a configured feature: " + feature);
+        throw new IllegalArgumentException("Not a 1.16 or 1.17 configured feature: " + feature);
     }
 
     /** 1.16's {@code new CountConfiguration(UniformInt)} (1.16 {@code FeatureSpread}). */

@@ -56,7 +56,7 @@ public class TileEntityCommandBlock extends TileEntity {
                 return;
             }
             modern.setCommand(command == null ? "" : command);
-            mcc$block.setChanged();
+            org.kylebeep.legacyconnector.core.NeighbourUpdates.changed(mcc$block);
         }
 
         @Override
@@ -77,7 +77,7 @@ public class TileEntityCommandBlock extends TileEntity {
             var modern = modern();
             if (modern == null) return;
             modern.setCustomName(name == null ? null : net.minecraft.network.chat.Component.literal(name));
-            mcc$block.setChanged();
+            org.kylebeep.legacyconnector.core.NeighbourUpdates.changed(mcc$block);
         }
 
         @Override
@@ -136,12 +136,12 @@ public class TileEntityCommandBlock extends TileEntity {
             if (!name.isEmpty()) modern.setCustomName(name.equals("@") ? null : net.minecraft.network.chat.Component.literal(name)); // "@" is one without a name
             if (tag.hasKey("LastOutput", 8)) func_145750_b(IChatComponent.Serializer.jsonToComponent(tag.getString("LastOutput")));
             if (tag.hasKey("TrackOutput", 1)) modern.setTrackOutput(tag.getBoolean("TrackOutput"));
-            mcc$block.setChanged();
+            org.kylebeep.legacyconnector.core.NeighbourUpdates.changed(mcc$block);
         }
 
         @Override
         public void func_145756_e() {
-            if (mcc$block != null) mcc$block.setChanged();
+            if (mcc$block != null) org.kylebeep.legacyconnector.core.NeighbourUpdates.changed(mcc$block);
             else if (worldObj != null) worldObj.markBlockForUpdate(xCoord, yCoord, zCoord);
         }
 

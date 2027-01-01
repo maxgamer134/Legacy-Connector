@@ -223,3 +223,4 @@ net/minecraft/world/level/levelgen/feature/configurations/OceanRuinConfiguration
 net/minecraft/world/level/levelgen/structure/OceanRuinFeature$Type	net/minecraft/world/level/levelgen/structure/structures/OceanRuinStructure$Type	hand
 net/minecraft/client/searchtree/ReloadableSearchTree	org/kylebeep/legacyconnector/v1_18_2/client/ReloadableSearchTree1182	hand
 net/minecraft/world/level/levelgen/feature/OceanMonumentFeature	org/kylebeep/legacyconnector/v1_18_2/world/structure/OceanMonumentFeature1182	hand
+net/minecraft/client/gui/screens/worldselection/WorldGenSettingsComponent	org/kylebeep/legacyconnector/v1_16_5/client/WorldGenSettingsComponent1165	hand

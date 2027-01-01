@@ -149,7 +149,7 @@ public class BlockJukebox extends BlockContainer {
                 return;
             }
             mcc$jukebox.item = org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.toModern(stack);
-            mcc$jukebox.setChanged();
+            org.kylebeep.legacyconnector.core.NeighbourUpdates.changed(mcc$jukebox);
         }
 
         @Override

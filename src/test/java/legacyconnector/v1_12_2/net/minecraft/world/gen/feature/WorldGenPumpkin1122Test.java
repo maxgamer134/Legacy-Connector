@@ -1,6 +1,7 @@
 package legacyconnector.v1_12_2.net.minecraft.world.gen.feature;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.lang.reflect.Proxy;
 import java.util.ArrayList;
@@ -15,7 +16,7 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.kylebeep.legacyconnector.GameForTests;
 
-/** 1.12.2's pumpkins go through the world, which keeps the ones past the generation region, and each takes the random number its face took. */
+/** 1.12.2's pumpkins go through the world, which keeps the ones past the generation region, and each looks the way the original's did. */
 class WorldGenPumpkin1122Test {
     @BeforeAll
     static void boot() {
@@ -39,8 +40,8 @@ class WorldGenPumpkin1122Test {
 
         @Override
         public boolean mcc$setModernState(BlockPos pos, BlockState state, int flags) {
-            set.add(pos.getX() + " " + pos.getY() + " " + pos.getZ());
-            assertEquals(Blocks.PUMPKIN.defaultBlockState(), state);
+            assertTrue(state.is(Blocks.CARVED_PUMPKIN), state.toString());
+            set.add(pos.getX() + " " + pos.getY() + " " + pos.getZ() + " " + state.getValue(net.minecraft.world.level.block.HorizontalDirectionalBlock.FACING));
             return true;
         }
     }
@@ -54,8 +55,7 @@ class WorldGenPumpkin1122Test {
         for (int i = 0; i < 64; i++) {
             int x = 100 + original.nextInt(8) - original.nextInt(8), y = 64 + original.nextInt(4) - original.nextInt(4), z = -40 + original.nextInt(8) - original.nextInt(8);
             if (y != 64) continue;
-            original.nextInt(4);
-            want.add(x + " " + y + " " + z);
+            want.add(x + " " + y + " " + z + " " + List.of("north", "east", "south", "west").get(original.nextInt(4)));
         }
         assertEquals(want, world.set);
         assertEquals(original.nextLong(), random.nextLong());

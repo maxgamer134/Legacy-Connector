@@ -95,7 +95,29 @@ public class LegacyDamageSource1192 extends DamageSource {
         return key.location().getNamespace().equals("minecraft");
     }
 
+    /** What the tag stood for up to 1.19.2 is asked of the source itself: a mod's class may answer it with a method of its own (an infection that armour does not stop). */
     private boolean tagged(TagKey<DamageType> tag) {
+        if (tag == DamageTypeTags.BYPASSES_ARMOR || tag == DamageTypeTags.BYPASSES_SHIELD) return answered(isBypassArmor(), DamageTypeTags.BYPASSES_ARMOR, tag);
+        if (tag == DamageTypeTags.BYPASSES_INVULNERABILITY) return isBypassInvul();
+        if (tag == DamageTypeTags.BYPASSES_EFFECTS || tag == DamageTypeTags.BYPASSES_RESISTANCE) return answered(isBypassMagic(), DamageTypeTags.BYPASSES_EFFECTS, tag);
+        if (tag == DamageTypeTags.BYPASSES_ENCHANTMENTS) return isBypassEnchantments();
+        if (tag == DamageTypeTags.IS_FIRE) return isFire();
+        if (tag == DamageTypeTags.IS_PROJECTILE) return isProjectile();
+        if (tag == DamageTypeTags.IS_EXPLOSION) return isExplosion();
+        if (tag == DamageTypeTags.IS_FALL) return isFall();
+        if (tag == DamageTypeTags.DAMAGES_HELMET) return isDamageHelmet();
+        if (tag == DamageTypeTags.WITCH_RESISTANT_TO || tag == DamageTypeTags.AVOIDS_GUARDIAN_THORNS) return answered(isMagic(), DamageTypeTags.WITCH_RESISTANT_TO, tag);
+        if (tag == DamageTypeTags.NO_ANGER) return isNoAggro();
+        return ofType(tag);
+    }
+
+    /** One old answer stands for two tags: an answer that is not the source's plain one holds for both, else each tag says its own. */
+    private boolean answered(boolean own, TagKey<DamageType> asked, TagKey<DamageType> tag) {
+        return tag == asked || own != ofType(asked) ? own : ofType(tag);
+    }
+
+    /** What the type and the flags say, without the methods a mod may override (those come here for {@code super}). */
+    private boolean ofType(TagKey<DamageType> tag) {
         Holder<DamageType> h = registered();
         // no world yet (a mod reading DamageSource.FALL.isBypassArmor() while it loads): the 1.19.2 flags; else the type's tags, plus a mod source's own flags
         if (h == null) return Damage1192.flag(this, tag);
@@ -213,47 +235,47 @@ public class LegacyDamageSource1192 extends DamageSource {
     }
 
     public boolean isProjectile() {
-        return is(DamageTypeTags.IS_PROJECTILE);
+        return ofType(DamageTypeTags.IS_PROJECTILE);
     }
 
     public boolean isExplosion() {
-        return is(DamageTypeTags.IS_EXPLOSION);
+        return ofType(DamageTypeTags.IS_EXPLOSION);
     }
 
     public boolean isBypassArmor() {
-        return is(DamageTypeTags.BYPASSES_ARMOR);
+        return ofType(DamageTypeTags.BYPASSES_ARMOR);
     }
 
     public boolean isDamageHelmet() {
-        return is(DamageTypeTags.DAMAGES_HELMET);
+        return ofType(DamageTypeTags.DAMAGES_HELMET);
     }
 
     public boolean isBypassInvul() {
-        return is(DamageTypeTags.BYPASSES_INVULNERABILITY);
+        return ofType(DamageTypeTags.BYPASSES_INVULNERABILITY);
     }
 
     public boolean isBypassMagic() {
-        return is(DamageTypeTags.BYPASSES_EFFECTS);
+        return ofType(DamageTypeTags.BYPASSES_EFFECTS);
     }
 
     public boolean isBypassEnchantments() {
-        return is(DamageTypeTags.BYPASSES_ENCHANTMENTS);
+        return ofType(DamageTypeTags.BYPASSES_ENCHANTMENTS);
     }
 
     public boolean isFire() {
-        return is(DamageTypeTags.IS_FIRE);
+        return ofType(DamageTypeTags.IS_FIRE);
     }
 
     public boolean isNoAggro() {
-        return is(DamageTypeTags.NO_ANGER);
+        return ofType(DamageTypeTags.NO_ANGER);
     }
 
     public boolean isMagic() {
-        return is(DamageTypeTags.WITCH_RESISTANT_TO);
+        return ofType(DamageTypeTags.WITCH_RESISTANT_TO);
     }
 
     public boolean isFall() {
-        return is(DamageTypeTags.IS_FALL);
+        return ofType(DamageTypeTags.IS_FALL);
     }
 
     @Override

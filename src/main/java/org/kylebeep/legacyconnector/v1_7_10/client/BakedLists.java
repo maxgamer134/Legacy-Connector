@@ -182,7 +182,11 @@ final class BakedLists {
         if (e.layers == null && KeptDraw.Layers.watching(KeptDraw.frame())) e.layers = new KeptDraw.Layers();
         if (e.layers != null && e.layers.wantsBox() && e.baked instanceof Baked known) e.layers.box(known.bounds);
         if (e.layers != null && now.depthTest() && e.layers.pass(KeptDraw.frame(), false, now.depthWrite(), RenderContext::poseKey)) return false;
-        int calls = ++e.calls;
+        if (++e.calls >= KeptDraw.REMEMBERED) { // see there
+            e.calls /= 2;
+            e.bakes /= 2;
+        }
+        int calls = e.calls;
         Baked b = (Baked) e.baked;
         if (b == null || !b.matches(now)) {
             if (calls < 2) return false; // a list called once is not worth the second run

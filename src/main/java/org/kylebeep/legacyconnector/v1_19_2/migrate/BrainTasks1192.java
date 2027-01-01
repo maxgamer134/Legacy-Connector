@@ -18,6 +18,12 @@ import net.minecraft.world.entity.ai.behavior.BehaviorControl;
 public final class BrainTasks1192 {
     private BrainTasks1192() {}
 
+    /** {@code InteractWith.of(type, distance, otherMobFilter, memory, speed, closeEnough)}: the mob itself had no filter in this form. */
+    public static <T extends LivingEntity> BehaviorControl<LivingEntity> interactWith(net.minecraft.world.entity.EntityType<? extends T> type, int distance,
+            Predicate<T> other, MemoryModuleType<T> memory, float speed, int closeEnough) {
+        return net.minecraft.world.entity.ai.behavior.InteractWith.of(type, distance, entity -> true, other, memory, speed, closeEnough);
+    }
+
     /** {@code new RunIf(predicate, task)}. */
     public static RunIf1192 runIf(Predicate<LivingEntity> predicate, BehaviorControl<LivingEntity> task) {
         return new RunIf1192(predicate, Map.of(), task, false);

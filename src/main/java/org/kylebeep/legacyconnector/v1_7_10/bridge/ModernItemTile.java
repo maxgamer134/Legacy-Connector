@@ -104,7 +104,7 @@ public final class ModernItemTile extends ModernCapabilityTile implements ISided
 
     @Override
     public void markDirty() {
-        host.setChanged();
+        org.kylebeep.legacyconnector.core.NeighbourUpdates.changed(host);
     }
 
     @Override

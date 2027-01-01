@@ -218,6 +218,14 @@ class KeptDrawTest {
     }
 
     @Test
+    void aLongTimeUnderOneStateDoesNotPayForACopyInEveryFrameLater() {
+        for (int i = 0; i < 100_000; i++) store.get("night");
+        for (int i = 0; i < 5_000; i++) store.get("dusk " + i);
+        // up to 60 copies at the start, then six at each of the three to four tries after RETRY_STATE draws
+        assertTrue(made.size() <= 90, made.size() + " copies");
+    }
+
+    @Test
     void theOldestCopyGoesWhenThereAreTooMany() {
         for (int i = 0; i <= KeptDraw.MAX_COPIES; i++) {
             for (int n = 0; n < 20; n++) store.get("s" + i);

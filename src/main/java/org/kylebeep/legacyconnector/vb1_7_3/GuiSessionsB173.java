@@ -26,6 +26,8 @@ public final class GuiSessionsB173 {
     public static synchronized void install(){if(installed)return;installed=true;
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent event)->{if(event.getEntity() instanceof ServerPlayer player)disconnect(player);});
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.tick.ServerTickEvent.Post event)->drawPending());
+        // the drops, not the death: another mod may still call the death off, and Beta ran onGuiClosed on the emptied inventory
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST,true,(net.neoforged.neoforge.event.entity.living.LivingDropsEvent event)->{if(event.getEntity() instanceof ServerPlayer player)died(player);});
         LegacyNetwork.registerReceiver(VERSION,GuiSessionsB173::receive);
     }
     public static void receive(LegacyPayload payload,net.neoforged.neoforge.network.handling.IPayloadContext context){context.enqueueWork(()->{
@@ -62,6 +64,17 @@ public final class GuiSessionsB173 {
         try{GuiDrawB173.withSink(new Capture(session),()->run(session,()->session.gui.removed()));}
         catch(RuntimeException|LinkageError error){org.slf4j.LoggerFactory.getLogger("LegacyConnector/b1.7.3/GuiSessions").warn("Original screen failed while disconnecting",error);}
         finally{SESSIONS.remove(player.getUUID());}
+    }
+    /**
+     * Beta kept a screen open over its player's death and ran onGuiClosed when it closed, after the inventory had dropped and before the respawn.
+     * The client puts the death screen up at once now, so the screen closes here. A menu's screen ends with its menu.
+     */
+    private static void died(ServerPlayer player){
+        Session session=SESSIONS.get(player.getUUID());if(session==null||session.menu!=0)return;
+        SESSIONS.remove(player.getUUID());
+        try{GuiDrawB173.withSink(new Capture(session),()->run(session,()->session.gui.removed()));}
+        catch(RuntimeException|LinkageError error){org.slf4j.LoggerFactory.getLogger("LegacyConnector/b1.7.3/GuiSessions").warn("Original screen failed at its player's death",error);}
+        CompoundTag closed=new CompoundTag();closed.putBoolean("closed",true);closed.putInt("id",session.id);send(player,closed);
     }
     /**
      * A remote client that cannot make a menu's original screen (it reads data only the server has: a trader's prices) asks the server to run

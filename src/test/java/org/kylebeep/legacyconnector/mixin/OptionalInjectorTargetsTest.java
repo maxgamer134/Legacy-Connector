@@ -28,6 +28,7 @@ class OptionalInjectorTargetsTest {
     private static final Set<String> KNOWN = Set.of(
             "AstralCollision1165Mixin.legacyconnector$astralEntityCollisionLithium", // Lithium's own collision method
             "AstralCollision1165Mixin.legacyconnector$astralKeepMovementLithium",
+            "EmbeddiumReplacedPolygonsMixin.legacyconnector$drawsItself", // Embeddium's own mixin adds the method to the cube
             "DataComponentHolderGuardMixin.legacyconnector$quietlyResolveItemStack", // Galacticraft's addition to the interface
             // the call as NeoForge 21.1.127 to 21.1.172 have it; the class hooks this build's beside it
             "LootPoolProvenanceMixin.legacyconnector$captureLootSourceOldBuild",

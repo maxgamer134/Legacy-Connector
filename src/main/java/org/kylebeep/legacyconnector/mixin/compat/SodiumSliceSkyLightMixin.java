@@ -4,7 +4,7 @@ import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.LightLayer;
-import org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSites;
+import org.kylebeep.legacyconnector.compat.ChunkMeshRules;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
@@ -27,7 +27,6 @@ public abstract class SodiumSliceSkyLightMixin {
     @ModifyReturnValue(method = "getBrightness(Lnet/minecraft/world/level/LightLayer;Lnet/minecraft/core/BlockPos;)I", at = @At("RETURN"), remap = false,
             require = 0)
     private int legacyconnector$coremodSkyLightSlice(int light, LightLayer layer, BlockPos pos) {
-        if (layer != LightLayer.SKY || !CoremodSites.Client.SKY_LIGHT.listed()) return light;
-        return CoremodSites.Client.skyLight(level, pos, light);
+        return ChunkMeshRules.light(light, level, layer, pos);
     }
 }

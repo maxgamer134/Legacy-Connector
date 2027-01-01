@@ -193,8 +193,14 @@ public final class LegacyResourceConverter {
             // legacy ResourceLocations lowercased their paths: "vertex": "bloomVertexBase" named bloomvertexbase.vsh
             data = LegacyShaderConverter.lowercaseShaderRefs(modern, data);
         } else if (modern.endsWith(".mcmeta")) {
+            byte[] written = data;
             data = sanitizeMcmeta(data);
             if (squareAnimationFrames && modern.endsWith(".png.mcmeta")) data = squareFrames(data);
+            // the mod's own code reads the file as it stands in its archive, like the models below
+            if (!java.util.Arrays.equals(written, data)) {
+                if (written.length > 0 && written[0] != (byte) 0xEF && strictJson(written) && sameJson(written, data)) data = written;
+                else output.putIfAbsent(WRITTEN_ROOT + modern, written);
+            }
         } else if (modern.endsWith(".json") && modern.contains("/models/") && !isVanillaShapedModel(data)) {
             // a mod's own data format under models/ (Lycanites Mobs' mob parts: a top-level array): the modern model loader reads every
             // models/**.json as a model and logs an error per file. Staged outside the pack; the legacy resource manager finds it at its original path.
@@ -304,7 +310,7 @@ public final class LegacyResourceConverter {
      */
     public static final String RAW_ROOT = "legacyconnector_raw/";
 
-    /** Folder (in the translated jar) holding every other model and block state as the mod wrote it, where the game's copy says something else. */
+    /** Folder (in the translated jar) holding every other model, block state and .mcmeta file as the mod wrote it, where the game's copy says something else. */
     public static final String WRITTEN_ROOT = "legacyconnector_written/";
 
     /** Whether the game's readers take the text as it is: no comment, single quote or byte order mark that only a lenient reader passes over. */

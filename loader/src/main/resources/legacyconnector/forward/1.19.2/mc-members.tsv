@@ -155,3 +155,5 @@ net/minecraft/client/gui/components/events/ContainerEventHandler	magicalSpecialH
 # the glint texture up to 1.19.2 (1.19.4 has one for items and one for entities)
 net/minecraft/client/renderer/entity/ItemRenderer	ENCHANT_GLINT_LOCATION	:Lnet/minecraft/resources/ResourceLocation;	ENCHANTED_GLINT_ITEM	hand
 net/minecraft/server/PlayerAdvancements	advancements	:Ljava/util/Map;	progress	hand
+# our tab keeps the field by the name it had up to 1.19.2 (1.20.1's row would rename it to NeoForge's)
+net/minecraft/world/item/CreativeModeTab	backgroundLocation	:Lnet/minecraft/resources/ResourceLocation;	backgroundLocation	hand

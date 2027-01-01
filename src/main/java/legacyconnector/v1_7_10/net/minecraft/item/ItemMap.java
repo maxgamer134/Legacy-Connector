@@ -56,8 +56,15 @@ public class ItemMap extends legacyconnector.v1_7_10.net.minecraft.item.ItemMapB
     }
 
     private static final Map<MapItemSavedData, ModernView> VIEWS = java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
+
     /** Modern maps standing in for mods' legacy map data while it is drawn (the scan keeps per-player progress in them). */
     private static final Map<MapData, MapItemSavedData> SCRATCH = java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
+
+    static {
+        // weak keys free neither: a view holds its map; and a map knows its players, they their world, and that the mods' map data
+        org.kylebeep.legacyconnector.core.WorldStateReset.onWorldLeft(VIEWS::clear);
+        org.kylebeep.legacyconnector.core.WorldStateReset.onWorldLeft(SCRATCH::clear);
+    }
 
     private static MapData mcc$view(int id, MapItemSavedData modern) {
         if (modern == null) return null;
@@ -92,6 +99,8 @@ public class ItemMap extends legacyconnector.v1_7_10.net.minecraft.item.ItemMapB
             var modernStack = stack.mcc$modern();
             MapId id = modernStack.get(net.minecraft.core.component.DataComponents.MAP_ID);
             MapItemSavedData data = id == null ? null : level.getMapData(id);
+            // a mod's own data under this number (World.setItemData("map_<n>"))
+            if (data == null && world.loadItemData(MapData.class, "map_" + stack.getItemDamage()) instanceof MapData own) return own;
             if (data == null && !world.isRemote && level instanceof net.minecraft.server.level.ServerLevel server) {
                 byte scale = 3;
                 int size = 128 * (1 << scale);

@@ -153,6 +153,16 @@ public final class EventBridge1710 {
         }
     }
 
+    /**
+     * 1.7.10's player update never wrote noClip, so what a mod set at the end of one tick (PlayerTickEvent's END) held for the next tick's
+     * move. {@code Player.tick} starts with {@code noPhysics = isSpectator()} now: what the mod last wrote is put back before the move.
+     */
+    static boolean keepNoClip(net.minecraft.world.entity.player.Player player) {
+        var view = EntityBridge.existing(player);
+        if (!player.noPhysics && view != null && legacyconnector.v1_7_10.net.minecraft.entity.Entity.mcc$heldNoClip(view)) player.noPhysics = true;
+        return false;
+    }
+
     /** Posts LivingUpdateEvent for a living entity; true when a handler cancelled the update. */
     static boolean livingUpdate(LivingEntity l) {
         if (!wants(forge(), LivingEvent.LivingUpdateEvent.class)) return false;
@@ -704,7 +714,7 @@ public final class EventBridge1710 {
             legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntityChest.MCC_CHUNK_LOADING.set(Boolean.TRUE);
             try {
                 var event = new legacyconnector.v1_7_10.net.minecraftforge.event.world.ChunkEvent.Load(new legacyconnector.v1_7_10.net.minecraft.world.chunk.Chunk(World.mcc$wrap(level), e.getChunk()));
-                org.kylebeep.legacyconnector.core.event.ReflectiveEventBus.withModLocks(level.isClientSide(), () -> forge().post(event));
+                org.kylebeep.legacyconnector.core.NeighbourUpdates.arriving(level, () -> org.kylebeep.legacyconnector.core.event.ReflectiveEventBus.withModLocks(level.isClientSide(), () -> forge().post(event)));
             } finally {
                 legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntityChest.MCC_CHUNK_LOADING.set(Boolean.FALSE);
             }
@@ -828,9 +838,10 @@ public final class EventBridge1710 {
             World world = World.mcc$wrap(e.getLevel());
             if (world != null && world.mcc$hasListeners()) world.onEntityRemoved(EntityBridge.wrap(e.getEntity()));
         });
-        // 1.7.10 posted LivingUpdateEvent first thing in EntityLivingBase.onUpdate. A player's update ran its own start before that
-        // (noClip = isSpectator()...), so a handler's noClip or motion held for that tick's move: players get the event from
-        // Player.tick's super.tick() call (PlayerLivingUpdateMixin), every other living entity before its tick.
+        org.kylebeep.legacyconnector.core.PlayerLivingUpdate.add(EventBridge1710::keepNoClip);
+        // 1.7.10 posted LivingUpdateEvent first thing in EntityLivingBase.onUpdate, after the start of the player's own update, so a
+        // handler's noClip or motion held for that tick's move: players get the event from Player.tick's super.tick() call
+        // (PlayerLivingUpdateMixin), every other living entity before its tick.
         org.kylebeep.legacyconnector.core.PlayerLivingUpdate.add(EventBridge1710::livingUpdate);
         // a rider that is not a player is ticked without the event
         org.kylebeep.legacyconnector.core.PassengerTicks.add(e -> e instanceof LivingEntity l
@@ -1456,7 +1467,7 @@ public final class EventBridge1710 {
             if (first) {
                 var pre = new legacyconnector.v1_7_10.net.minecraftforge.client.event.RenderPlayerEvent.Specials.Pre(legacy, renderer, partial, x, y, z);
                 boolean refused = forge().post(pre);
-                org.kylebeep.legacyconnector.v1_7_10.client.HiddenSpecials.told(refused, pre.renderHelmet, pre.renderCape, pre.renderItem);
+                org.kylebeep.legacyconnector.v1_7_10.client.HiddenSpecials.told(player, refused, pre.renderHelmet, pre.renderCape, pre.renderItem);
                 return;
             }
             if (org.kylebeep.legacyconnector.v1_6_4.bridge.RenderPlayerHooks.active()) {

@@ -1563,7 +1563,7 @@ public final class CoremodSites {
         double oldMinX = box.minX, oldMinY = box.minY, oldMinZ = box.minZ;
         double oldMaxX = box.maxX, oldMaxY = box.maxY, oldMaxZ = box.maxZ;
         double oldX = entity.getX(), oldY = entity.getY(), oldZ = entity.getZ();
-        if (!NOCLIP_MOVE.stands(legacy, move.x, move.y, move.z)) return false;
+        if (!legacyconnector.v1_7_10.net.minecraft.entity.Entity.mcc$movedByHook(legacy, () -> NOCLIP_MOVE.stands(legacy, move.x, move.y, move.z))) return false;
         if (entity.getX() == oldX && entity.getY() == oldY && entity.getZ() == oldZ
                 && (box.minX != oldMinX || box.minY != oldMinY || box.minZ != oldMinZ
                         || box.maxX != oldMaxX || box.maxY != oldMaxY || box.maxZ != oldMaxZ)) {

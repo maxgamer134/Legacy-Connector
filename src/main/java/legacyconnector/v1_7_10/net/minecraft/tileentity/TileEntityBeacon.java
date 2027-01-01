@@ -199,7 +199,7 @@ public class TileEntityBeacon extends TileEntity implements IInventory {
         VanillaOps.setInt(mcc$beacon, BeaconBlockEntity.class, "levels", levels);
         mcc$setEffect("primaryPower", primaryEffect);
         mcc$setEffect("secondaryPower", secondaryEffect);
-        mcc$beacon.setChanged();
+        org.kylebeep.legacyconnector.core.NeighbourUpdates.changed(mcc$beacon);
     }
 
     @Override

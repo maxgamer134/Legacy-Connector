@@ -33,6 +33,8 @@ import org.kylebeep.legacyconnector.v1_7_10.bridge.RecipeBridge;
 public final class LegacyCraftingRecipe implements CraftingRecipe {
     public static final DeferredRegister<RecipeSerializer<?>> REGISTER = DeferredRegister.create(Registries.RECIPE_SERIALIZER, "legacyconnector");
     public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<LegacyCraftingRecipe>> SERIALIZER = REGISTER.register("legacy_recipe", Serializer::new);
+    static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<ArmorDye1710>> ARMOR_DYE = REGISTER.register("armor_dye_1710",
+            () -> new net.minecraft.world.item.crafting.SimpleCraftingRecipeSerializer<>(ArmorDye1710::new));
     private static final AtomicInteger FAILURES = new AtomicInteger();
 
     private final int index;

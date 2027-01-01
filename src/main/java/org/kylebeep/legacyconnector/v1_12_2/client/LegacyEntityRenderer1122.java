@@ -127,6 +127,52 @@ public class LegacyEntityRenderer1122 extends EntityRenderer<Entity> implements 
         return own == null ? light : own;
     }
 
+    /**
+     * 1.12 drew entities in two passes, the solid one (0) and, for those whose shouldRenderInPass(1) asked for it, the translucent one, and renderers ask
+     * MinecraftForgeClient.getRenderPass() which one it is: one draws its body in pass 0 and its glow in pass 1, a boat its water mask in pass 0 of
+     * renderMultipass, which RenderGlobal.renderEntities ran inside the same passes. While the kept passes are drawn ({@link LatePasses#running}) only
+     * pass 1 is; {@code defer} leaves it out for them. True when it was left out.
+     */
+    static boolean inEachPass(legacyconnector.v1_12_2.net.minecraft.entity.Entity legacy, boolean defer, java.util.function.IntConsumer draw) {
+        boolean later = false;
+        try {
+            for (int pass = LatePasses.running() ? 1 : 0; pass < 2; pass++) {
+                boolean inPass;
+                try {
+                    inPass = legacy.shouldRenderInPass(pass);
+                } catch (RuntimeException | LinkageError e) {
+                    inPass = pass == 0;
+                }
+                if (!inPass) continue;
+                if (pass == 1 && defer) {
+                    later = true;
+                    continue;
+                }
+                legacyconnector.v1_12_2.net.minecraftforge.client.ForgeHooksClient.setRenderPass(pass);
+                draw.accept(pass);
+            }
+        } finally {
+            legacyconnector.v1_12_2.net.minecraftforge.client.ForgeHooksClient.setRenderPass(-1);
+        }
+        return later;
+    }
+
+    /** {@code renderMultipass} in the passes that are drawn now: a pass 1 put off ({@code defer}) comes with the kept passes, as the entity's own does. */
+    static void multipass(Render<legacyconnector.v1_12_2.net.minecraft.entity.Entity> renderer, legacyconnector.v1_12_2.net.minecraft.entity.Entity legacy, boolean defer,
+            double x, double y, double z, float yaw, float partialTicks) {
+        inEachPass(legacy, defer, pass -> {
+            if (pass > 0) legacyconnector.v1_12_2.net.minecraft.client.renderer.Tessellator.mcc$reset();
+            if (LatePasses.running()) LatePasses.state(true);
+            renderer.renderMultipass(legacy, x, y, z, yaw, partialTicks);
+        });
+    }
+
+    /** The shadow the game draws under the entity is the legacy renderer's, in its size and its darkness. */
+    final void takeShadow(Render<?> renderer, legacyconnector.v1_12_2.net.minecraft.entity.Entity legacy) {
+        this.shadowRadius = renderer.mcc$shadowSize(legacy);
+        this.shadowStrength = renderer.mcc$shadowOpaque();
+    }
+
     /** Runs the legacy renderer of {@code legacy} (the view of {@code entity}); false when there is none or it failed (or is disabled). */
     protected boolean drawLegacy(legacyconnector.v1_12_2.net.minecraft.entity.Entity legacy, Entity entity, float partialTicks, PoseStack pose,
             MultiBufferSource buffers, int light) {
@@ -136,7 +182,7 @@ public class LegacyEntityRenderer1122 extends EntityRenderer<Entity> implements 
             RenderManager manager = RenderManager.mcc$instance();
             Render<legacyconnector.v1_12_2.net.minecraft.entity.Entity> renderer = manager.getEntityRenderObject(legacy);
             if (renderer != null && FAILURES.getOrDefault(renderer.getClass(), 0) < MAX_FAILURES) {
-                this.shadowRadius = renderer.mcc$shadowSize(legacy);
+                takeShadow(renderer, legacy);
                 light = ownLight(legacy, light);
                 Vec3 origin = WorldFrame1122.origin(partialTicks); // not the camera: see WorldFrame1122
                 updateView(manager, partialTicks);
@@ -153,34 +199,22 @@ public class LegacyEntityRenderer1122 extends EntityRenderer<Entity> implements 
                 var outerNames = asked.open();
                 boolean outerAsks = managerAsks(false);
                 pose.pushPose();
+                double[] shift = legacyconnector.v1_12_2.net.minecraft.client.renderer.Tessellator.mcc$shift();
                 try {
                     legacyconnector.v1_12_2.net.minecraft.client.renderer.Tessellator.mcc$reset();
                     pose.translate(-x, -y, -z);
                     renderer.setRenderOutlines(false);
                     float entityYaw = Mth.lerp(partialTicks, entity.yRotO, entity.getYRot());
-                    // 1.12 drew entities in two passes, the solid one (0) and, for those whose shouldRenderInPass(1) asked for it, the
-                    // translucent one, and renderers ask MinecraftForgeClient.getRenderPass() which one it is (a renderer that draws its
-                    // body in pass 0 and its glow in pass 1 drew only the glow with no pass set)
-                    for (int pass = LatePasses.running() ? 1 : 0; pass < 2; pass++) {
-                        boolean inPass;
-                        try {
-                            inPass = legacy.shouldRenderInPass(pass);
-                        } catch (RuntimeException | LinkageError e) {
-                            inPass = pass == 0;
-                        }
-                        if (!inPass) continue;
-                        if (pass == 1 && defer) {
-                            later = true;
-                            continue;
-                        }
-                        legacyconnector.v1_12_2.net.minecraftforge.client.ForgeHooksClient.setRenderPass(pass);
+                    later = inEachPass(legacy, defer, pass -> {
                         if (pass > 0) legacyconnector.v1_12_2.net.minecraft.client.renderer.Tessellator.mcc$reset();
                         if (LatePasses.running()) LatePasses.state(true);
                         renderer.doRender(legacy, x, y, z, entityYaw, partialTicks);
-                    }
+                    });
+                    takeShadow(renderer, legacy); // again: 1.12 drew it afterwards, and a slime's renderer sets it for each one it draws
                     FAILURES.remove(renderer.getClass());
                     drawn = true;
                 } catch (RuntimeException | LinkageError e) {
+                    legacyconnector.v1_12_2.net.minecraft.client.renderer.Tessellator.mcc$takeBack(shift);
                     int n = FAILURES.merge(renderer.getClass(), 1, Integer::sum);
                     RenderErrors1122.report("running the entity renderer " + renderer.getClass().getName(), e);
                     if (n == MAX_FAILURES) LoggerFactory.getLogger("LegacyConnector/Render1122").error("Legacy entity renderer {} keeps failing and is disabled", renderer.getClass().getName());
@@ -188,15 +222,17 @@ public class LegacyEntityRenderer1122 extends EntityRenderer<Entity> implements 
                     managerAsks(outerAsks);
                     org.kylebeep.legacyconnector.client.HostedNames.close(outerNames);
                     names = asked;
-                    legacyconnector.v1_12_2.net.minecraftforge.client.ForgeHooksClient.setRenderPass(-1);
                     legacyconnector.v1_12_2.net.minecraft.client.renderer.Tessellator.mcc$reset();
                     pose.popPose();
                     RenderContext.end();
                 }
                 if (later) LatePasses.add(entity, pose, (p, b) -> org.kylebeep.legacyconnector.client.HostedNames.again(asked, () -> drawLegacy(legacy, entity, partialTicks, p, b, given)));
-                if (drawn && !LatePasses.running() && renderer.isMultipass()) {
+                if (drawn && renderer.isMultipass()) {
                     int passLight = light;
-                    org.kylebeep.legacyconnector.client.SecondPasses.add(entity, pose, (p, b) -> secondPass(renderer, legacy, entity, partialTicks, p, b, passLight, overlay));
+                    boolean putOff = later;
+                    if (LatePasses.running()) secondPass(renderer, legacy, entity, partialTicks, pose, buffers, passLight, overlay, false);
+                    else org.kylebeep.legacyconnector.client.SecondPasses.add(entity, pose,
+                            (p, b) -> secondPass(renderer, legacy, entity, partialTicks, p, b, passLight, overlay, putOff));
                 }
             }
         }
@@ -233,7 +269,7 @@ public class LegacyEntityRenderer1122 extends EntityRenderer<Entity> implements 
 
     /** {@code renderMultipass}, where 1.12's boats keep the water out and other mods draw see-through parts. */
     private static void secondPass(Render<legacyconnector.v1_12_2.net.minecraft.entity.Entity> renderer, legacyconnector.v1_12_2.net.minecraft.entity.Entity legacy, Entity entity,
-            float partialTicks, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
+            float partialTicks, PoseStack pose, MultiBufferSource buffers, int light, int overlay, boolean defer) {
         Vec3 origin = WorldFrame1122.origin(partialTicks); // not the camera: see WorldFrame1122
         double x = Mth.lerp(partialTicks, entity.xOld, entity.getX()) - origin.x;
         double y = Mth.lerp(partialTicks, entity.yOld, entity.getY()) - origin.y;
@@ -242,11 +278,13 @@ public class LegacyEntityRenderer1122 extends EntityRenderer<Entity> implements 
         RenderContext.beginWorld(pose, buffers, light, overlay, RenderContext.KIND_WORLD, true);
         RenderContext.startCulled();
         pose.pushPose();
+        double[] shift = legacyconnector.v1_12_2.net.minecraft.client.renderer.Tessellator.mcc$shift();
         try {
             legacyconnector.v1_12_2.net.minecraft.client.renderer.Tessellator.mcc$reset();
             pose.translate(-x, -y, -z);
-            renderer.renderMultipass(legacy, x, y, z, Mth.lerp(partialTicks, entity.yRotO, entity.getYRot()), partialTicks);
+            multipass(renderer, legacy, defer, x, y, z, Mth.lerp(partialTicks, entity.yRotO, entity.getYRot()), partialTicks);
         } catch (RuntimeException | LinkageError e) {
+            legacyconnector.v1_12_2.net.minecraft.client.renderer.Tessellator.mcc$takeBack(shift);
             RenderErrors1122.report("running the second pass of the entity renderer " + renderer.getClass().getName(), e);
         } finally {
             legacyconnector.v1_12_2.net.minecraft.client.renderer.Tessellator.mcc$reset();

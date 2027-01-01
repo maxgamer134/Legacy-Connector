@@ -254,6 +254,18 @@ public final class Mc1201Hierarchy {
         return false;
     }
 
+    /** Whether a class of the mod set declares every one of {@code keys} (name and descriptor), its static methods left out. */
+    boolean modDeclaresAll(String owner, String... keys) {
+        Set<String> declared = new HashSet<>();
+        ClassNode n = mod.get(owner);
+        if (n != null) {
+            for (MethodNode m : n.methods) if ((m.access & Opcodes.ACC_STATIC) == 0) declared.add(m.name + m.desc);
+        } else if (peers.containsKey(owner) && !mc().containsKey(owner)) {
+            declared.addAll(peers.get(owner).methods.keySet());
+        }
+        return declared.containsAll(List.of(keys));
+    }
+
     /** A non-final class of another mod jar (a peer, not a game class): a class of this jar may keep it as its super class. */
     /**
      * True when {@code name} is a class of another jar of the set whose super classes are all classes of the set up to {@code Object} or {@code Record},

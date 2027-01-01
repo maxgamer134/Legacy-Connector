@@ -5,6 +5,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
+import org.kylebeep.legacyconnector.v1_7_10.client.LegacyKeyPairing;
 import org.kylebeep.legacyconnector.vb1_7_3.LegacyB173Menu;
 import org.kylebeep.legacyconnector.vb1_7_3.LegacyMenuGeometryB173;
 import org.kylebeep.legacyconnector.vb1_7_3.MenusB173;
@@ -20,7 +21,7 @@ public class LegacyB173Screen extends AbstractContainerScreen<LegacyB173Menu> {
     /** The original screen this one shows, or null when the server draws it. */
     public HandledScreen mcc$gui() { return gui; }
     private boolean failed;
-    private int pendingKey = -1;
+    private final LegacyKeyPairing keys = new LegacyKeyPairing();
     private boolean backgroundPrepared;
 
     public LegacyB173Screen(LegacyB173Menu menu, Inventory inventory, Component title) {
@@ -64,14 +65,13 @@ public class LegacyB173Screen extends AbstractContainerScreen<LegacyB173Menu> {
     void remoteFrame(net.minecraft.nbt.CompoundTag frame) { remote = frame; }
 
     private void sendRemote(String action, java.util.function.Consumer<net.minecraft.nbt.CompoundTag> values) {
-        if (minecraft == null || minecraft.getConnection() == null) return;
         var tag = new net.minecraft.nbt.CompoundTag();
         tag.putInt("id", remote == null ? 0 : remote.getInt("id"));
         tag.putInt("menu", menu.containerId);
         tag.putString("action", action);
         tag.putInt("width", width); tag.putInt("height", height); tag.putInt("x", lastMouseX); tag.putInt("y", lastMouseY);
         values.accept(tag);
-        org.kylebeep.legacyconnector.vb1_7_3.GuiSessionsB173.sendInput(tag);
+        ServerGuiScreenB173.toServer.accept(tag);
     }
 
     @Override
@@ -181,7 +181,7 @@ public class LegacyB173Screen extends AbstractContainerScreen<LegacyB173Menu> {
      */
     public static void commitPlayer() {
         var minecraft = net.minecraft.client.Minecraft.getInstance();
-        var server = minecraft.getSingleplayerServer();
+        var server = minecraft == null ? null : minecraft.getSingleplayerServer();
         if (server == null || minecraft.player == null) return;
         var id = minecraft.player.getUUID();
         try {
@@ -200,6 +200,7 @@ public class LegacyB173Screen extends AbstractContainerScreen<LegacyB173Menu> {
     @Override
     protected void containerTick() {
         try(var serverReads=legacyconnector.vb1_7_3.net.minecraft.world.World.mcc$serverReads()){
+        keys.flush(this::typed);
         if (remote != null) sendRemote("tick", tag -> {});
         if (!live()) return;
         try {
@@ -296,17 +297,7 @@ public class LegacyB173Screen extends AbstractContainerScreen<LegacyB173Menu> {
     @Override
     public boolean keyPressed(int key, int scanCode, int modifiers) {
         try(var serverReads=legacyconnector.vb1_7_3.net.minecraft.world.World.mcc$serverReads()){
-        if (remote != null && !KeysB173.types(key, modifiers)) {
-            char c = KeysB173.character(key, modifiers); int code = KeysB173.lwjgl(key);
-            sendRemote("key", tag -> { tag.putInt("character", c); tag.putInt("key", code); });
-        }
-        if (live()) {
-            if (KeysB173.types(key, modifiers)) {
-                pendingKey = key;
-            } else {
-                legacyKey(KeysB173.character(key,modifiers), KeysB173.lwjgl(key));
-            }
-        }
+        if (remote != null || live()) KeysB173.press(keys, key, modifiers, this::typed);
         return super.keyPressed(key, scanCode, modifiers);
         }
     }
@@ -314,13 +305,18 @@ public class LegacyB173Screen extends AbstractContainerScreen<LegacyB173Menu> {
     @Override
     public boolean charTyped(char c, int modifiers) {
         try(var serverReads=legacyconnector.vb1_7_3.net.minecraft.world.World.mcc$serverReads()){
-        if (live()) {
-            legacyKey(c, pendingKey < 0 ? 0 : KeysB173.lwjgl(pendingKey));
-            pendingKey = -1;
+        if (remote != null || live()) {
+            keys.character(c, this::typed);
             return true;
         }
         return super.charTyped(c, modifiers);
         }
+    }
+
+    /** One key with its character, for the screen on the server or the one here. */
+    private void typed(char c, int code) {
+        if (remote != null) sendRemote("key", tag -> ServerGuiScreenB173.putKey(tag, c, code));
+        if (live()) legacyKey(c, code);
     }
 
     private void legacyKey(char c, int code) {
@@ -339,6 +335,7 @@ public class LegacyB173Screen extends AbstractContainerScreen<LegacyB173Menu> {
     public void removed() {
         try(var serverReads=legacyconnector.vb1_7_3.net.minecraft.world.World.mcc$serverReads()){
         super.removed();
+        keys.clear();
         if (!live()) return;
         try {
             gui.removed();

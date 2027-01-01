@@ -77,6 +77,8 @@ public final class BlocksLevel extends ServerLevel implements org.kylebeep.legac
     }
 
     private boolean writable;
+    /** Told of each block that {@link #writable} takes, before it stands there. */
+    public java.util.function.BiConsumer<BlockPos, BlockState> whenSet;
 
     /** Also takes the blocks that code puts into it, telling nothing about them. */
     public BlocksLevel writable() {
@@ -91,6 +93,7 @@ public final class BlocksLevel extends ServerLevel implements org.kylebeep.legac
         boolean changed = getBlockState(pos) != state;
         // as the game does while an item's use is recorded
         if (changed && captureBlockSnapshots) capturedBlockSnapshots.add(net.neoforged.neoforge.common.util.BlockSnapshot.create(dimension(), this, pos, flags));
+        if (changed && whenSet != null) whenSet.accept(pos, state);
         put(pos, state);
         return changed;
     }
@@ -607,13 +610,17 @@ public final class BlocksLevel extends ServerLevel implements org.kylebeep.legac
         else if (org.kylebeep.legacyconnector.core.ChunkSaveMarks.there(this, pos, hasChunkAt(pos))) getChunkAt(pos).setUnsaved(true);
     }
 
+    /** {@link #updateNeighbourForOutputSignal} has the layer's hook also where {@link #asksItsChunks} is not set. */
+    public boolean hookedSignals;
+
     /** The same ({@code OutputSignalEdgeMixin}): only what it reads. */
     @Override
     public void updateNeighbourForOutputSignal(BlockPos pos, net.minecraft.world.level.block.Block block) {
-        if (!asksItsChunks) super.updateNeighbourForOutputSignal(pos, block);
+        if (!asksItsChunks && !hookedSignals) super.updateNeighbourForOutputSignal(pos, block);
         else for (var side : net.minecraft.core.Direction.values()) {
             var at = pos.relative(side);
-            if (!org.kylebeep.legacyconnector.core.LateWrites.waits(this, at, pos, block.defaultBlockState())) getBlockState(at);
+            if (!org.kylebeep.legacyconnector.core.LateWrites.waits(this, at, pos, block.defaultBlockState())
+                    && !org.kylebeep.legacyconnector.core.NeighbourUpdates.putOff(this, at, block.defaultBlockState())) getBlockState(at);
         }
     }
 
@@ -623,10 +630,19 @@ public final class BlocksLevel extends ServerLevel implements org.kylebeep.legac
         return true;
     }
 
-    /** Nothing keeps the light out. */
+    /** The light everywhere, where a test says it; null: what the light engine has. */
+    public Integer light;
+    /** Whether the sky is seen; null: nothing keeps the light out. */
+    public Boolean sky;
+
     @Override
     public boolean canSeeSky(BlockPos pos) {
-        return true;
+        return sky == null || sky;
+    }
+
+    @Override
+    public int getRawBrightness(BlockPos pos, int darker) {
+        return light != null ? Math.max(0, light - darker) : super.getRawBrightness(pos, darker);
     }
 
     /** Nobody listens. */

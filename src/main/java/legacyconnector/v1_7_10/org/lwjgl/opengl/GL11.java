@@ -558,22 +558,22 @@ public class GL11 extends GL11Guard {
 
     /** Fog start, end, density and mode: applied to the frame's fog when set by a legacy fog event handler (see LegacyFog). */
     public static void glFogf(int pname, float param) {
-        if (pname == 0x8450) RenderContext.mcc$fogSource((int) param); // GL_FOG_COORDINATE_SOURCE
         if (org.kylebeep.legacyconnector.client.renderoracle.RenderTrace.on) org.kylebeep.legacyconnector.client.renderoracle.RenderTrace.op("GL11.glFogf", pname, param);
         if (DisplayLists.recording() && DisplayLists.record(() -> {
             RenderContext.mcc$changesUncompared();
             glFogf(pname, param);
         })) return;
+        if (pname == 0x8450) RenderContext.mcc$fogSource((int) param); // GL_FOG_COORDINATE_SOURCE
         org.kylebeep.legacyconnector.v1_7_10.client.LegacyFog.fog(pname, param);
     }
 
     public static void glFogi(int pname, int param) {
-        if (pname == 0x8450) RenderContext.mcc$fogSource((int) param); // GL_FOG_COORDINATE_SOURCE
         if (org.kylebeep.legacyconnector.client.renderoracle.RenderTrace.on) org.kylebeep.legacyconnector.client.renderoracle.RenderTrace.op("GL11.glFogi", pname, param);
         if (DisplayLists.recording() && DisplayLists.record(() -> {
             RenderContext.mcc$changesUncompared();
             glFogi(pname, param);
         })) return;
+        if (pname == 0x8450) RenderContext.mcc$fogSource((int) param); // GL_FOG_COORDINATE_SOURCE
         org.kylebeep.legacyconnector.v1_7_10.client.LegacyFog.fog(pname, param);
     }
 
@@ -661,6 +661,10 @@ public class GL11 extends GL11Guard {
     }
 
     public static void glTexParameterf(int target, int pname, float param) {
+        if (pname == org.lwjgl.opengl.GL11.GL_TEXTURE_MIN_FILTER || pname == org.lwjgl.opengl.GL11.GL_TEXTURE_MAG_FILTER) {
+            glTexParameteri(target, pname, (int) param); // the same call to GL; that one remembers the filter, which a draw resets
+            return;
+        }
         if (org.kylebeep.legacyconnector.client.renderoracle.RenderTrace.on) org.kylebeep.legacyconnector.client.renderoracle.RenderTrace.op("GL11.glTexParameterf", target, pname, param);
         if (DisplayLists.recording() && DisplayLists.record(() -> glTexParameterf(target, pname, param))) return;
         if (!RenderSystem.isOnRenderThread()) {

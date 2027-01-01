@@ -13,10 +13,10 @@ public class NBTTagList extends NBTBase implements Iterable<NBTBase> {
     @Deprecated
     public java.util.List tagList;
 
-    /** A live view of the tags as legacy wrappers; writes go through to the list. */
+    /** The tags as legacy wrappers, in the ArrayList 1.12.2 kept (mods cast it); every change goes to the list. */
     public static java.util.List mcc$get$tagList(NBTTagList list) {
         ListTag backing = list.mcc$list;
-        return new java.util.AbstractList<NBTBase>() {
+        return new org.kylebeep.legacyconnector.core.ArrayListView<>(new java.util.AbstractList<NBTBase>() {
             @Override
             public NBTBase get(int index) {
                 return NBTBase.mcc$wrap(backing.get(index), list);
@@ -30,14 +30,14 @@ public class NBTTagList extends NBTBase implements Iterable<NBTBase> {
             @Override
             public NBTBase set(int index, NBTBase value) {
                 NBTBase old = get(index);
-                backing.set(index, value.mcc$modern());
+                backing.set(index, taken(value));
                 list.mcc$markDirty();
                 return old;
             }
 
             @Override
             public void add(int index, NBTBase value) {
-                backing.add(index, value.mcc$modern());
+                backing.add(index, taken(value));
                 list.mcc$markDirty();
             }
 
@@ -48,7 +48,27 @@ public class NBTTagList extends NBTBase implements Iterable<NBTBase> {
                 list.mcc$markDirty();
                 return old;
             }
-        };
+
+            @Override
+            public void clear() {
+                backing.clear();
+                list.mcc$markDirty();
+            }
+
+            /** What the mod goes on writing into a tag it put here is a change of this list. */
+            private Tag taken(NBTBase value) {
+                if (value instanceof NBTTagCompound || value instanceof NBTTagList) value.mcc$attach(list);
+                return value.mcc$modern();
+            }
+        });
+    }
+
+    /** A mod puts a list of its own in the field: its tags become this list's. */
+    public static void mcc$set$tagList(NBTTagList list, java.util.List tags) {
+        java.util.List<NBTBase> taken = tags == null ? java.util.List.of() : new java.util.ArrayList<>(tags);
+        java.util.List<NBTBase> view = mcc$get$tagList(list);
+        view.clear();
+        view.addAll(taken);
     }
 
     public NBTTagList() {

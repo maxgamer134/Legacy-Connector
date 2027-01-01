@@ -22,7 +22,7 @@ public class PlayerCapabilities {
     @Deprecated
     public float walkSpeed;
     private final EntityPlayer mcc$player;
-    private final net.minecraft.world.entity.player.Abilities mcc$local = new net.minecraft.world.entity.player.Abilities();
+    private net.minecraft.world.entity.player.Abilities mcc$local = new net.minecraft.world.entity.player.Abilities();
 
     public PlayerCapabilities() {
         this(null);
@@ -30,6 +30,11 @@ public class PlayerCapabilities {
 
     PlayerCapabilities(EntityPlayer player) {
         this.mcc$player = player;
+    }
+
+    /** The player's world is being left: the abilities stay as they are. */
+    void mcc$left() {
+        mcc$local = a(this);
     }
 
     private static net.minecraft.world.entity.player.Abilities a(PlayerCapabilities c) {

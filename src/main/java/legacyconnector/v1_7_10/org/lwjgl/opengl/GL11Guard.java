@@ -1970,6 +1970,7 @@ public class GL11Guard extends org.lwjgl.opengl.GL11 {
                 p3 = box[3];
             }
             org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.mcc$beforeTargetChange();
+            RenderSystem.viewport(p0, p1, p2, p3); // the game, and a mod that leaves out a repeated size, know this one too
             org.lwjgl.opengl.GL11.glViewport(p0, p1, p2, p3);
         }
     }

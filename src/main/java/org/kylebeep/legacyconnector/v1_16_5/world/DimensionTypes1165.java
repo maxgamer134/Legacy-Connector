@@ -147,11 +147,18 @@ public final class DimensionTypes1165 {
             Registry<DimensionType> registry = server.registryAccess().registryOrThrow(Registries.DIMENSION_TYPE);
             var key = registry.getResourceKey(type);
             if (key.isPresent()) return registry.getHolderOrThrow(key.get());
+            var constant = RegistrySuppliers1165.constantName(type);
+            if (constant != null && registry.containsKey(constant)) return registry.getHolderOrThrow(constant);
         }
         net.minecraft.core.HolderLookup.Provider loading = Generators1165.worldRegistries();
         if (loading != null) {
             var known = loading.lookup(Registries.DIMENSION_TYPE).flatMap(l -> l.listElements().filter(h -> h.value() == type).findFirst());
             if (known.isPresent()) return known.get();
+            var constant = RegistrySuppliers1165.constantName(type);
+            if (constant != null) {
+                var named = loading.lookup(Registries.DIMENSION_TYPE).flatMap(l -> l.get(constant));
+                if (named.isPresent()) return named.get();
+            }
         }
         return Holder.direct(type);
     }

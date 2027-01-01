@@ -72,7 +72,7 @@ public class BlockFire extends legacyconnector.v1_7_10.net.minecraft.block.Block
 
     @Override
     public boolean canPlaceBlockAt(legacyconnector.v1_7_10.net.minecraft.world.World world, int x, int y, int z) {
-        return mcc$vanilla != null ? super.canPlaceBlockAt(world, x, y, z) : mcc$supported(world, x, y, z);
+        return mcc$supported(world, x, y, z);
     }
 
     @Override

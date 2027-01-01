@@ -10,8 +10,6 @@ import java.util.Locale;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 import org.slf4j.Logger;
@@ -37,8 +35,6 @@ public final class LegacyApiProviders {
     private static final Logger LOG = LoggerFactory.getLogger("Legacy Connector");
     static final String KEY = "legacyconnector-legacy-api-for";
     static final String SUCCESSORS_KEY = "legacyconnector-legacy-api-successors";
-    private static final Pattern PROPERTY = Pattern.compile("(?m)^\\s*" + Pattern.quote(KEY) + "\\s*=\\s*\"([^\"]+)\"");
-    private static final Pattern SUCCESSORS = Pattern.compile("(?m)^\\s*" + Pattern.quote(SUCCESSORS_KEY) + "\\s*=\\s*\"([^\"]*)\"");
     /** Jars kept out by the last {@link #standDown} call: their mod ids are not native mods of the pack. */
     private static final Set<Path> KEPT_OUT = ConcurrentHashMap.newKeySet();
 
@@ -48,16 +44,20 @@ public final class LegacyApiProviders {
     static String providedFor(Path jar) {
         String toml = toml(jar);
         if (toml == null) return null;
-        Matcher m = PROPERTY.matcher(toml);
-        return m.find() ? m.group(1).strip() : null;
+        return providedFor(toml);
+    }
+
+    private static String providedFor(String toml) {
+        String id = toml == null ? null : ModsToml.value(toml, KEY);
+        return id == null || id.isBlank() ? null : id.strip();
     }
 
     /** The native mods a provider names as successors of its legacy mod (lower case). */
     static Set<String> successorsOf(String toml) {
         Set<String> out = new java.util.LinkedHashSet<>();
-        Matcher m = toml == null ? null : SUCCESSORS.matcher(toml);
-        if (m != null && m.find()) {
-            for (String id : m.group(1).split(",")) if (!id.isBlank()) out.add(id.strip().toLowerCase(Locale.ROOT));
+        String ids = toml == null ? null : ModsToml.value(toml, SUCCESSORS_KEY);
+        if (ids != null) {
+            for (String id : ids.split(",")) if (!id.isBlank()) out.add(id.strip().toLowerCase(Locale.ROOT));
         }
         return out;
     }
@@ -85,14 +85,13 @@ public final class LegacyApiProviders {
         Set<String> nativeIds = new java.util.HashSet<>();
         for (Path p : nativeArchives) {
             String toml = toml(p);
-            if (toml == null || PROPERTY.matcher(toml).find()) continue;
+            if (toml == null || providedFor(toml) != null) continue;
             for (String id : StandIns.declaredModIds(toml)) nativeIds.add(id.toLowerCase(Locale.ROOT));
         }
         for (Path p : List.copyOf(nativeArchives)) {
             String toml = toml(p);
-            Matcher provided = toml == null ? null : PROPERTY.matcher(toml);
-            if (provided == null || !provided.find()) continue;
-            String id = provided.group(1).strip();
+            String id = providedFor(toml);
+            if (id == null) continue;
             LegacyJar real = holder(legacy, id);
             if (real == null) continue;
             String successor = successor(id, real, successorsOf(toml), nativeIds);

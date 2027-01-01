@@ -50,7 +50,7 @@ public final class NetworkBridge1122 {
             LOG.debug("Message on unknown legacy channel {}", org.kylebeep.legacyconnector.core.network.PeerNames.shown(payload.channel()));
             return;
         }
-        context.enqueueWork(() -> channel.handle(payload, context));
+        context.enqueueWork(() -> PacketThread1122.handle(() -> channel.handle(payload, context)));
     }
 
     /**
@@ -161,6 +161,8 @@ public final class NetworkBridge1122 {
                 IMessage reply = toServer ? org.kylebeep.legacyconnector.core.worldgen.LegacySearches.request(
                         context.player(), () -> answering.onMessage(message, ctx)) : handler.onMessage(message, ctx);
                 if (reply != null) context.reply(encode(reply));
+            } catch (legacyconnector.v1_12_2.net.minecraft.network.ThreadQuickExitException e) {
+                throw e; // the handler scheduled its work
             } catch (Exception | LinkageError | AssertionError e) {
                 if (PacketFailures.failed(PacketFailures.Step.HANDLE, null, type, name, e))
                     LOG.error("Legacy message {} on channel {} failed", type.getName(), name, e);

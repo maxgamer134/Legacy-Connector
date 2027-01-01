@@ -149,7 +149,7 @@ public final class LegacySprites {
                 // the game is one of these files, and its horse skins are for another model than the old one
                 byte[] bytes = org.kylebeep.legacyconnector.core.client.LegacyHorseSheets.oldSheet(ns, path, legacyFontPixels(ns, path, stored));
                 String name = held.file();
-                byte[] meta = held.meta() != null ? Files.readAllBytes(held.meta()) : null;
+                byte[] meta = org.kylebeep.legacyconnector.core.pack.ModAssetIndex.sections(held, ns, path);
                 return new IResource() {
                     @Override
                     public InputStream getInputStream() {

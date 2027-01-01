@@ -3,6 +3,7 @@ package org.kylebeep.legacyconnector.core;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import legacyconnector.v1_12_2.net.minecraft.entity.Entity;
 import legacyconnector.v1_12_2.net.minecraft.inventory.EntityEquipmentSlot;
@@ -35,7 +36,8 @@ class HiddenShimClassesTest {
     void armourTellsItsColourTextureAndModel(boolean nested) throws Exception {
         ItemArmor armor = HiddenShimClasses.armor(nested);
         ItemStack stack = new ItemStack(armor);
-        assertEquals(0x123456, call(LayerArmorBase.class, "mcc$dyeColor", new Class<?>[] {ItemArmor.class, ItemStack.class}, armor, stack));
+        assertTrue(armor.hasOverlay(stack)); // the layer asks the item itself, as 1.12.2 did
+        assertEquals(0x123456, armor.getColor(stack));
         assertEquals("hiddentest:textures/own.png", call(LayerArmorBase.class, "mcc$itemTexture",
                 new Class<?>[] {ItemArmor.class, ItemStack.class, Entity.class, EntityEquipmentSlot.class, String.class}, armor, stack, null,
                 EntityEquipmentSlot.CHEST, null));

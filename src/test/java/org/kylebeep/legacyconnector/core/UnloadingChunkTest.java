@@ -69,11 +69,12 @@ class UnloadingChunkTest {
         UnloadingChunk.tiles("overworld", 5, "chunk", () -> {
             found.add(UnloadingChunk.at("overworld", 5)); // the game's own tile entities ask as always
             UnloadingChunk.leaving(() -> {
-                assertTrue(UnloadingChunk.inEvent(), "nothing is loaded for the question");
+                assertTrue(UnloadingChunk.leavingTile(), "nothing is loaded for the question");
+                assertFalse(UnloadingChunk.inEvent(), "a block it sets is told to the blocks around");
                 found.add(UnloadingChunk.at("overworld", 5));
                 found.add(UnloadingChunk.at("overworld", 6));
             });
-            assertFalse(UnloadingChunk.inEvent());
+            assertFalse(UnloadingChunk.leavingTile());
         });
         assertEquals(java.util.Arrays.asList(null, "chunk", null), found);
         UnloadingChunk.leaving(() -> assertNull(UnloadingChunk.at("overworld", 5)));

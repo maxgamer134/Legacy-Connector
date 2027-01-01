@@ -70,7 +70,7 @@ class FormerEnumsTest {
         actsAsEnum(EnumEnchantmentType.class, EnumEnchantmentType.ALL, () -> EnumHelper.addEnchantmentType("LCTEST_FORMER", i -> true));
         actsAsEnum(MusicTicker.MusicType.class, MusicTicker.MusicType.GAME, () -> EnumHelperClient.addMusicType("LCTEST_FORMER", null, 1, 2));
         actsAsEnum(DimensionType.class, DimensionType.OVERWORLD, () -> DimensionType.register("lctest former", "_former", 4711, null, true));
-        assertSame(DimensionType.valueOf("LCTEST_FORMER"), DimensionType.getById(4711));
+        assertSame(DimensionType.valueOf("lctest_former"), DimensionType.getById(4711));
         assertTrue(DimensionType.getById(4711).shouldLoadSpawn());
         actsAsEnum(BiomeDictionary.Type.class, BiomeDictionary.Type.HOT, () -> BiomeDictionary.Type.getType("lctest_former", BiomeDictionary.Type.PLAINS));
         assertTrue(BiomeDictionary.Type.getAll().contains(BiomeDictionary.Type.getType("LCTEST_Former")));

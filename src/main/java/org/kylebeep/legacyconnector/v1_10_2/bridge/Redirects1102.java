@@ -82,6 +82,155 @@ public final class Redirects1102 {
         return one;
     }
 
+    // The methods 1.11 made answer as air for a used-up stack: up to 1.10.2 they asked the item the stack still had. Those that only answer ask a copy of size 1,
+    // those that change something get the stack itself.
+
+    /** Whether the stack has an item but nothing is left of it. */
+    public static boolean usedUp(ItemStack stack) {
+        return stack.isEmpty() && asked(stack) != null;
+    }
+
+    public static legacyconnector.v1_12_2.net.minecraft.item.EnumRarity getRarity(Object receiver) {
+        return one((ItemStack) receiver).getRarity();
+    }
+
+    public static boolean hasEffect(Object receiver) {
+        return one((ItemStack) receiver).hasEffect();
+    }
+
+    public static boolean isItemEnchantable(Object receiver) {
+        return one((ItemStack) receiver).isItemEnchantable();
+    }
+
+    public static int getMaxItemUseDuration(Object receiver) {
+        return one((ItemStack) receiver).getMaxItemUseDuration();
+    }
+
+    public static legacyconnector.v1_12_2.net.minecraft.item.EnumAction getItemUseAction(Object receiver) {
+        return one((ItemStack) receiver).getItemUseAction();
+    }
+
+    public static float getDestroySpeed(Object receiver, legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState state) {
+        return one((ItemStack) receiver).getDestroySpeed(state);
+    }
+
+    public static boolean canHarvestBlock(Object receiver, legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState state) {
+        return one((ItemStack) receiver).canHarvestBlock(state);
+    }
+
+    public static boolean getHasSubtypes(Object receiver) {
+        return one((ItemStack) receiver).getHasSubtypes();
+    }
+
+    public static String getDisplayName(Object receiver) {
+        return one((ItemStack) receiver).getDisplayName();
+    }
+
+    public static int getMaxStackSize(Object receiver) {
+        return one((ItemStack) receiver).getMaxStackSize();
+    }
+
+    public static int getItemDamage(Object receiver) {
+        return one((ItemStack) receiver).getItemDamage();
+    }
+
+    public static int getMetadata(Object receiver) {
+        return one((ItemStack) receiver).getMetadata();
+    }
+
+    public static int getMaxDamage(Object receiver) {
+        return one((ItemStack) receiver).getMaxDamage();
+    }
+
+    public static boolean isStackable(Object receiver) {
+        return one((ItemStack) receiver).isStackable();
+    }
+
+    public static String getUnlocalizedName(Object receiver) {
+        return one((ItemStack) receiver).getUnlocalizedName();
+    }
+
+    public static legacyconnector.v1_12_2.net.minecraft.util.text.ITextComponent getTextComponent(Object receiver) {
+        return one((ItemStack) receiver).getTextComponent();
+    }
+
+    public static boolean canEditBlocks(Object receiver) {
+        return one((ItemStack) receiver).canEditBlocks();
+    }
+
+    /** The boolean form: 1.12 made it a flag object. */
+    public static List<String> getTooltip(Object receiver, EntityPlayer player, boolean advanced) {
+        return one((ItemStack) receiver).getTooltip(player, advanced ? legacyconnector.v1_12_2.net.minecraft.client.util.ITooltipFlag.TooltipFlags.ADVANCED
+                : legacyconnector.v1_12_2.net.minecraft.client.util.ITooltipFlag.TooltipFlags.NORMAL);
+    }
+
+    /** Whether the stack has a tag, whatever its size. */
+    public static boolean hasTagCompound(Object receiver) {
+        return ((ItemStack) receiver).getTagCompound() != null;
+    }
+
+    public static void setItemDamage(Object receiver, int damage) {
+        ItemStack stack = (ItemStack) receiver;
+        if (usedUp(stack)) getItem(stack).setDamage(stack, damage);
+        else stack.setItemDamage(damage);
+    }
+
+    /** All of the saved stack, its item too; since 1.11 only the tag and the capability data. */
+    public static void deserializeNBT(Object receiver, NBTTagCompound tag) {
+        ((ItemStack) receiver).mcc$become(tag);
+    }
+
+    public static ActionResult useItemRightClick(Object receiver, legacyconnector.v1_12_2.net.minecraft.world.World world, EntityPlayer player, EnumHand hand) {
+        ItemStack stack = (ItemStack) receiver;
+        return outResult(usedUp(stack) ? getItem(stack).onItemRightClick(world, player, hand) : stack.useItemRightClick(world, player, hand));
+    }
+
+    public static legacyconnector.v1_12_2.net.minecraft.util.EnumActionResult onItemUse(Object receiver, EntityPlayer player, legacyconnector.v1_12_2.net.minecraft.world.World world, legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos pos,
+            EnumHand hand, legacyconnector.v1_12_2.net.minecraft.util.EnumFacing side, float x, float y, float z) {
+        ItemStack stack = (ItemStack) receiver;
+        return usedUp(stack) ? org.kylebeep.legacyconnector.v1_12_2.bridge.ItemUse1122.onBlock(stack, getItem(stack), player, world, pos, hand, side, x, y, z)
+                : stack.onItemUse(player, world, pos, hand, side, x, y, z);
+    }
+
+    public static legacyconnector.v1_12_2.net.minecraft.util.EnumActionResult onItemUseFirst(Object receiver, EntityPlayer player, legacyconnector.v1_12_2.net.minecraft.world.World world, legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos pos,
+            EnumHand hand, legacyconnector.v1_12_2.net.minecraft.util.EnumFacing side, float x, float y, float z) {
+        ItemStack stack = (ItemStack) receiver;
+        return usedUp(stack) ? getItem(stack).onItemUseFirst(player, world, pos, side, x, y, z, hand) : stack.onItemUseFirst(player, world, pos, hand, side, x, y, z);
+    }
+
+    public static void onPlayerStoppedUsing(Object receiver, legacyconnector.v1_12_2.net.minecraft.world.World world, legacyconnector.v1_12_2.net.minecraft.entity.EntityLivingBase entity, int left) {
+        ItemStack stack = (ItemStack) receiver;
+        if (usedUp(stack)) getItem(stack).onPlayerStoppedUsing(stack, world, entity, left);
+        else stack.onPlayerStoppedUsing(world, entity, left);
+    }
+
+    public static ItemStack onItemUseFinish(Object receiver, legacyconnector.v1_12_2.net.minecraft.world.World world, legacyconnector.v1_12_2.net.minecraft.entity.EntityLivingBase entity) {
+        ItemStack stack = (ItemStack) receiver;
+        return out(usedUp(stack) ? getItem(stack).onItemUseFinish(stack, world, entity) : stack.onItemUseFinish(world, entity));
+    }
+
+    public static void onBlockDestroyed(Object receiver, legacyconnector.v1_12_2.net.minecraft.world.World world, legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState state, legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos pos, EntityPlayer player) {
+        ItemStack stack = (ItemStack) receiver;
+        if (usedUp(stack)) getItem(stack).onBlockDestroyed(stack, world, state, pos, player);
+        else stack.onBlockDestroyed(world, state, pos, player);
+    }
+
+    public static boolean interactWithEntity(Object receiver, EntityPlayer player, legacyconnector.v1_12_2.net.minecraft.entity.EntityLivingBase target, EnumHand hand) {
+        ItemStack stack = (ItemStack) receiver;
+        return usedUp(stack) ? getItem(stack).itemInteractionForEntity(stack, player, target, hand) : stack.interactWithEntity(player, target, hand);
+    }
+
+    public static void onCrafting(Object receiver, legacyconnector.v1_12_2.net.minecraft.world.World world, EntityPlayer player, int amount) {
+        ItemStack stack = (ItemStack) receiver;
+        if (usedUp(stack)) getItem(stack).onCreated(stack, world, player);
+        else stack.onCrafting(world, player, amount);
+    }
+
+    public static com.google.common.collect.Multimap<String, legacyconnector.v1_12_2.net.minecraft.entity.ai.attributes.AttributeModifier> getAttributeModifiers(Object receiver,
+            legacyconnector.v1_12_2.net.minecraft.inventory.EntityEquipmentSlot slot) {
+        return one((ItemStack) receiver).getAttributeModifiers(slot);
+    }
+
     // the methods of a stack that 1.11 taught to look at the size first
 
     public static ItemStack copy(Object receiver) {
@@ -531,7 +680,7 @@ public final class Redirects1102 {
     private static void become(ItemStack stack, ItemStack now) {
         if (now == stack) return;
         if (now == null || now.isEmpty()) stack.setCount(0);
-        else stack.deserializeNBT(now.serializeNBT());
+        else stack.mcc$become(now.serializeNBT());
     }
 
     /** {@code FluidUtil.getFluidHandler(stack)}: a handler that works on the stack itself (1.11: on a copy it hands back as the container). */

@@ -145,6 +145,16 @@ public abstract class EntityPlayer extends EntityLivingBase {
         return (Player) mcc$entity;
     }
 
+    @Override
+    public void mcc$left() {
+        mcc$get$inventory(this).mcc$left();
+        mcc$get$capabilities(this).mcc$left();
+        getFoodStats().mcc$left();
+        if (mcc$cooldowns != null) mcc$cooldowns.mcc$left();
+        mcc$baubleSlots = null; // the handler stands on the player who left
+        super.mcc$left();
+    }
+
     // ------------------------------------------------------------------ phantom fields
 
     /** Phantom: the tick of the last level up sound. */

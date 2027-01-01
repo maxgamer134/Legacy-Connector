@@ -36,9 +36,13 @@ public class BlockSapling extends legacyconnector.v1_7_10.net.minecraft.block.Bl
     /** One set for every sapling, as in 1.7.10: a subclass that registers none shows the icons registered last. */
     private static final legacyconnector.v1_7_10.net.minecraft.util.IIcon[] mcc$icons = new legacyconnector.v1_7_10.net.minecraft.util.IIcon[field_149882_a.length];
 
+    /** Up to 1.6.4 each sapling block had a set of its own, of four. */
+    private legacyconnector.v1_7_10.net.minecraft.util.IIcon[] mcc$fourIcons;
+
     @Override
     public legacyconnector.v1_7_10.net.minecraft.util.IIcon getIcon(int side, int meta) {
         if (mcc$vanilla != null || blockIndexInTexture >= 0) return super.getIcon(side, meta);
+        if (mcc$before17()) return mcc$fourIcons != null ? mcc$fourIcons[meta & 3] : mcc$vanillaIcon("sapling_" + field_149882_a[meta & 3]);
         int type = Math.max(0, Math.min(meta & 7, 5));
         return mcc$icons[type] != null ? mcc$icons[type] : mcc$vanillaIcon("sapling_" + field_149882_a[type]);
     }
@@ -47,6 +51,12 @@ public class BlockSapling extends legacyconnector.v1_7_10.net.minecraft.block.Bl
     public void registerBlockIcons(legacyconnector.v1_7_10.net.minecraft.client.renderer.texture.IIconRegister register) {
         if (mcc$vanilla != null) {
             super.registerBlockIcons(register);
+            return;
+        }
+        if (mcc$before17()) {
+            var four = new legacyconnector.v1_7_10.net.minecraft.util.IIcon[4];
+            for (int i = 0; i < four.length; i++) four[i] = register.registerIcon(getTextureName() + "_" + field_149882_a[i]);
+            mcc$fourIcons = four;
             return;
         }
         for (int i = 0; i < mcc$icons.length; i++) mcc$icons[i] = register.registerIcon(getTextureName() + "_" + field_149882_a[i]);
@@ -159,7 +169,7 @@ public class BlockSapling extends legacyconnector.v1_7_10.net.minecraft.block.Bl
 
     @Override
     public int damageDropped(int meta) {
-        return Math.max(0, Math.min(meta & 7, 5));
+        return mcc$before17() ? meta & 3 : Math.max(0, Math.min(meta & 7, 5));
     }
 
     @Override
@@ -180,6 +190,6 @@ public class BlockSapling extends legacyconnector.v1_7_10.net.minecraft.block.Bl
     @Override
     public void getSubBlocks(legacyconnector.v1_7_10.net.minecraft.item.Item item, legacyconnector.v1_7_10.net.minecraft.creativetab.CreativeTabs tab, java.util.List list) {
         if (mcc$vanilla != null) super.getSubBlocks(item, tab, list);
-        else for (int meta = 0; meta < 6; ++meta) list.add(new legacyconnector.v1_7_10.net.minecraft.item.ItemStack(item, 1, meta));
+        else for (int meta = 0, n = mcc$before17() ? 4 : 6; meta < n; ++meta) list.add(new legacyconnector.v1_7_10.net.minecraft.item.ItemStack(item, 1, meta));
     }
 }

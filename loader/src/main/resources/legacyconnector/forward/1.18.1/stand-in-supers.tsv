@@ -35,6 +35,8 @@ org/kylebeep/legacyconnector/v1_17_1/world/DecorationContext1171	java/lang/Objec
 org/kylebeep/legacyconnector/v1_17_1/world/SimpleFeatureDecorator1171	org/kylebeep/legacyconnector/v1_17_1/world/FeatureDecorator1171
 org/kylebeep/legacyconnector/v1_17_1/world/BaseHeightmapDecorator1171	org/kylebeep/legacyconnector/v1_17_1/world/FeatureDecorator1171
 org/kylebeep/legacyconnector/v1_17_1/world/TopSolidHeightMapDecorator1171	org/kylebeep/legacyconnector/v1_17_1/world/BaseHeightmapDecorator1171
+org/kylebeep/legacyconnector/v1_17_1/world/RepeatingDecorator1171	org/kylebeep/legacyconnector/v1_17_1/world/FeatureDecorator1171
+org/kylebeep/legacyconnector/v1_17_1/world/VerticalDecorator1171	org/kylebeep/legacyconnector/v1_17_1/world/FeatureDecorator1171
 org/kylebeep/legacyconnector/v1_17_1/world/RegistryLookupCodec1171	com/mojang/serialization/MapCodec
 org/kylebeep/legacyconnector/v1_17_1/migrate/ServerTickList1171	java/lang/Object
 org/kylebeep/legacyconnector/v1_17_1/migrate/EmptyTickList1171	java/lang/Object
@@ -64,3 +66,8 @@ org/kylebeep/legacyconnector/v1_17_1/migrate/ProtoTickList1171	java/lang/Object
 org/kylebeep/legacyconnector/v1_17_1/world/BaseStoneSource1171	java/lang/Object
 org/kylebeep/legacyconnector/v1_16_5/world/ForestFlowers1165	net/minecraft/world/level/levelgen/feature/stateproviders/BlockStateProvider
 org/kylebeep/legacyconnector/v1_16_5/world/PlainFlowers1165	net/minecraft/world/level/levelgen/feature/stateproviders/BlockStateProvider
+org/kylebeep/legacyconnector/v1_16_5/migrate/BiomeManager1165	java/lang/Object
+org/kylebeep/legacyconnector/v1_16_5/migrate/BiomeManager1165$BiomeType	java/lang/Enum
+org/kylebeep/legacyconnector/v1_16_5/migrate/BiomeManager1165$BiomeEntry	java/lang/Object
+org/kylebeep/legacyconnector/v1_17_1/world/GrowingPlantConfiguration1171	java/lang/Object
+org/kylebeep/legacyconnector/v1_17_1/world/GrowingPlantFeature1171	net/minecraft/world/level/levelgen/feature/Feature

@@ -1143,7 +1143,7 @@ public final class SoftLink1201 implements Opcodes {
                         stats.missingFields.add(sym);
                         (fi.getOpcode() == PUTFIELD || fi.getOpcode() == PUTSTATIC ? stats.writtenFields : stats.readFields).add(sym);
                     }
-                    repl = !cls && writtenByMod.contains(fi.owner + "." + fi.name + ":" + fi.desc) ? storedField(fi) : field(fi);
+                    repl = !cls && writtenByMod.contains(fi.owner + "." + fi.name + ":" + fi.desc) ? storedField(fi) : field(fi, current == null ? "?" : current.name);
                 }
             } else if (in instanceof TypeInsnNode ti && missingClass(Type.getObjectType(ti.desc).getSort() == Type.ARRAY
                     ? element(Type.getObjectType(ti.desc)) : ti.desc)) {
@@ -1465,8 +1465,13 @@ public final class SoftLink1201 implements Opcodes {
     }
 
     /** A missing field: a read leaves the default value (an array: an empty one), a write is dropped (receiver and value popped). */
-    private static InsnList field(FieldInsnNode fi) {
+    private static InsnList field(FieldInsnNode fi, String from) {
         InsnList l = new InsnList();
+        if (fi.getOpcode() == GETSTATIC || fi.getOpcode() == GETFIELD) {
+            // counted and named once: the default the mod goes on with is no answer of the game
+            l.add(new LdcInsnNode(fi.owner + "." + fi.name + ":" + fi.desc + " @ " + from));
+            l.add(new MethodInsnNode(INVOKESTATIC, RUNTIME, "fieldDefaulted", "(Ljava/lang/String;)V", false));
+        }
         Type t = Type.getType(fi.desc);
         int size = t.getSize();
         switch (fi.getOpcode()) {

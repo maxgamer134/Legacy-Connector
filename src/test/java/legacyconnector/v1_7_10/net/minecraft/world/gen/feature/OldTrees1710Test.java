@@ -28,6 +28,8 @@ class OldTrees1710Test {
         return BlockBridge.toModern(switch (name) {
             case "farmland" -> Blocks.farmland;
             case "dirt" -> Blocks.dirt;
+            case "grass" -> Blocks.grass;
+            case "sapling" -> Blocks.sapling;
             case "stone" -> Blocks.stone;
             case "water" -> Blocks.water;
             case "log" -> Blocks.log;
@@ -89,6 +91,22 @@ class OldTrees1710Test {
             boolean grew = true;
             if (tree.kind().equals("podzol")) ((WorldGenMegaPineTree) generator).func_150524_b(world(blocks), random, at.getX(), at.getY(), at.getZ());
             else grew = generator.generate(world(blocks), random, at.getX(), at.getY(), at.getZ());
+            assertEquals(tree.grew(), grew, tree.toString());
+            assertEquals(tree.grown(OldTrees1710Test::modern), OriginalTrees.comparable(blocks), tree.toString());
+            assertEquals(tree.next(), random.nextLong(), tree.toString());
+        }
+    }
+
+    /** The giant jungle tree of 1.4.7 to 1.6.4, whose mods make a {@code WorldGenHugeTrees} itself: not the tree 1.7.10 made of it. */
+    @Test
+    void theGiantTreeOfOlderVersions() {
+        var trees = OriginalTrees.of("1.6.4");
+        assertEquals(15, trees.size());
+        for (var tree : trees) {
+            var blocks = tree.world(OldTrees1710Test::modern);
+            Random random = new Random(tree.seed());
+            var at = tree.at();
+            boolean grew = new WorldGenHugeTrees(false, tree.minHeight(), 3, 3).generate(world(blocks), random, at.getX(), at.getY(), at.getZ());
             assertEquals(tree.grew(), grew, tree.toString());
             assertEquals(tree.grown(OldTrees1710Test::modern), OriginalTrees.comparable(blocks), tree.toString());
             assertEquals(tree.next(), random.nextLong(), tree.toString());

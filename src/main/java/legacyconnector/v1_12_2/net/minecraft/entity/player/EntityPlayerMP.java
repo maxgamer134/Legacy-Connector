@@ -275,6 +275,13 @@ public class EntityPlayerMP extends EntityPlayer implements legacyconnector.v1_1
         updateFallState(y, onGroundIn, state, below);
     }
 
+    @Override
+    public void mcc$left() {
+        super.mcc$left();
+        mcc$connection = null; // both are made again when asked for, without the player who left
+        mcc$interactionManager = null;
+    }
+
     public net.minecraft.server.level.ServerPlayer mcc$serverPlayer() {
         return (net.minecraft.server.level.ServerPlayer) mcc$entity;
     }

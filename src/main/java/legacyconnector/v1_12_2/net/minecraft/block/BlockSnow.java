@@ -132,7 +132,6 @@ public class BlockSnow extends Block {
     /** On a solid top, on leaves and on eight layers of itself; not on ice, packed ice and barriers. */
     @Override
     public boolean canPlaceBlockAt(World worldIn, BlockPos pos) {
-        if (mcc$vanilla != null) return super.canPlaceBlockAt(worldIn, pos);
         var below = worldIn.getBlockState(pos.down());
         var block = below.getBlock();
         if (block == legacyconnector.v1_12_2.net.minecraft.init.Blocks.ICE || block == legacyconnector.v1_12_2.net.minecraft.init.Blocks.PACKED_ICE

@@ -96,6 +96,7 @@ public final class LegacyBlockCore {
             net.minecraft.world.level.BlockGetter level, BlockPos pos, @javax.annotation.Nullable net.minecraft.world.entity.Mob mob) {
         var type = org.kylebeep.legacyconnector.v1_7_10.bridge.LegacyPathing.pathType(legacy, state, level, pos);
         if (type == null && bound.ownWalkable) type = PlacedAnswers1710.walkable(legacy, level, pos);
+        if (type == null && org.kylebeep.legacyconnector.core.MaterialLava.isLava(state)) return net.minecraft.world.level.pathfinder.PathType.LAVA; // PathFinder.func_82565_a
         return type != null ? type : host.mcc$super$getBlockPathType(state, level, pos, mob);
     }
 
@@ -162,6 +163,7 @@ public final class LegacyBlockCore {
         this.legacy = legacy;
         this.bound = new Binding(legacy);
         org.kylebeep.legacyconnector.v1_7_10.bridge.MaterialWater1710.hosts(legacy);
+        if (legacy.getMaterial() == Material.lava) org.kylebeep.legacyconnector.core.MaterialLava.known();
         synchronized (ALL) {
             ALL.add(host);
             BY_LEGACY.computeIfAbsent(legacy, k -> new java.util.ArrayList<>(1)).add(this);
@@ -353,6 +355,7 @@ public final class LegacyBlockCore {
         this.legacy = replacement;
         this.bound = next;
         org.kylebeep.legacyconnector.v1_7_10.bridge.MaterialWater1710.hosts(replacement);
+        if (replacement.getMaterial() == Material.lava) org.kylebeep.legacyconnector.core.MaterialLava.known();
         java.util.Arrays.fill(lastCollision, null);
         this.dynamicOpaque = null;
         this.subtypeNameKey = null;
@@ -1335,7 +1338,7 @@ public final class LegacyBlockCore {
         if (!moving && !newState.is(block) && isDeepVariant()) org.kylebeep.legacyconnector.v1_7_10.bridge.TwinOreItems1710.removed(level, pos, block);
         try {
             if (!newState.is(block) && !(moving && movesTileEntity(state))) preDestroy(level, pos, state);
-            if (!newState.is(block) && !(moving && movesTileEntity(state))) {
+            if (!newState.is(block) && !(moving && movesTileEntity(state)) && !org.kylebeep.legacyconnector.core.UnloadingChunk.swaps(level, pos)) {
                 legacy.breakBlock(world(level), pos.getX(), pos.getY(), pos.getZ(), legacy, meta(state));
                 SetAgain1710.metadataAgain(level, pos, newState, legacy.getClass());
             }
@@ -1567,73 +1570,38 @@ public final class LegacyBlockCore {
     /** Game time an entity last had legacy liquid motion applied (once per tick, however many liquid blocks it overlaps). */
     // identity keys: Entity.equals compares ids, and a singleplayer client entity has its server twin's id
     private static final java.util.Map<Entity, Long> LIQUID_TICK = new com.google.common.collect.MapMaker().weakKeys().makeMap();
-    private static java.lang.reflect.Field jumping;
 
     /**
      * The world holds a legacy fluid as this block (its modern fluid exists for tanks and stacks only), so the engine's fluid physics never see it.
      * 1.7.10 gave every block of the water material water's motion and every block of the lava material lava's, whatever mod made it
-     * (Entity.handleWaterMovement / handleLavaMovement). That something is in water is told to the game itself, with the flow, the fire put out, the fall
-     * forgotten and the motion of living things ({@link org.kylebeep.legacyconnector.v1_7_10.bridge.MaterialWater1710}); here follow the lift of a boat and a
-     * fishing hook ({@link #thingInWater}), and lava: for living things a drag of 0.5, a fall of 0.02 and 0.04 up while jumping, for what lies in it a throw
-     * ({@link #thrownUpByLava}), for all of them fire. Other liquid materials had no motion of their own.
+     * (Entity.handleWaterMovement / handleLavaMovement). That something is in one is told to the game itself, with all that follows from it
+     * ({@link org.kylebeep.legacyconnector.v1_7_10.bridge.MaterialWater1710}, {@link org.kylebeep.legacyconnector.core.MaterialLava}); here follow the lift of a
+     * boat and a fishing hook ({@link #thingInWater}) and the throw of an experience orb ({@link #thrownUpByLava}). Other liquid materials had no motion of
+     * their own.
      */
     private void liquidMotion(Level level, BlockPos pos, Entity entity) {
         if (bound.underwater) return; // a water-material plant holds vanilla water: the engine moves the entity already
-        boolean water = legacy.getMaterial() == Material.water;
-        boolean lava = legacy.getMaterial() == Material.lava;
-        if (!water && !lava) return;
-        if (entity instanceof Player p && p.getAbilities().flying) return;
-        boolean hosted = entity instanceof org.kylebeep.legacyconnector.v1_7_10.entity.LegacyHost && !(entity instanceof net.minecraft.world.entity.LivingEntity);
-        if (water && hosted) return;
-        // only the cell the entity's position is in throws it up, and that need not be the first liquid cell it touches in this tick
-        if (lava && !hosted) thrownUpByLava(entity, pos);
-        boolean boat = water && entity instanceof net.minecraft.world.entity.vehicle.Boat;
-        if (water && !boat && !(entity instanceof net.minecraft.world.entity.projectile.FishingHook)) return;
-        if (water || entity instanceof net.minecraft.world.entity.LivingEntity) {
-            // these moved first, which let every block they touched act on them, and only then lost speed or were lifted
-            BlockPos at = pos.immutable();
-            net.minecraft.world.phys.Vec3 came = entity.getDeltaMovement();
-            if (org.kylebeep.legacyconnector.core.LiquidLast.waits(entity, () -> {
-                // the game's boat tells its blocks a second time in its tick, the old one did once: what they did to its motion now is taken back
-                if (boat && Long.valueOf(level.getGameTime()).equals(LIQUID_TICK.get(entity))) entity.setDeltaMovement(came);
-                else moveInLiquid(level, at, entity, water);
-            })) return;
-        }
-        moveInLiquid(level, pos, entity, water);
-    }
-
-    private void moveInLiquid(Level level, BlockPos pos, Entity entity, boolean water) {
-        long now = level.getGameTime();
-        Long last = LIQUID_TICK.put(entity, now);
-        if (last != null && last == now) return;
-        net.minecraft.world.phys.Vec3 v = entity.getDeltaMovement();
-        if (water) {
-            entity.setDeltaMovement(thingInWater(level, entity, v));
+        if (entity instanceof org.kylebeep.legacyconnector.v1_7_10.entity.LegacyHost) return; // a mod's own thing does it itself
+        if (legacy.getMaterial() == Material.lava && entity instanceof net.minecraft.world.entity.ExperienceOrb) {
+            thrownUpByLava(entity, pos);
             return;
         }
-        // water came first: what is in both moves as in water
-        if (entity instanceof net.minecraft.world.entity.LivingEntity living && !living.isInWater()) entity.setDeltaMovement(livingInLava(living, v));
-        entity.fallDistance *= 0.5F; // Entity.onEntityUpdate
-        if (!level.isClientSide && !entity.fireImmune()) entity.lavaHurt();
+        boolean boat = entity instanceof net.minecraft.world.entity.vehicle.Boat;
+        if (legacy.getMaterial() != Material.water || !boat && !(entity instanceof net.minecraft.world.entity.projectile.FishingHook)) return;
+        // these moved first, which let every block they touched act on them, and only then lost speed or were lifted
+        net.minecraft.world.phys.Vec3 came = entity.getDeltaMovement();
+        if (org.kylebeep.legacyconnector.core.LiquidLast.waits(entity, () -> {
+            // the game's boat tells its blocks a second time in its tick, the old one did once: what they did to its motion now is taken back
+            if (boat && Long.valueOf(level.getGameTime()).equals(LIQUID_TICK.get(entity))) entity.setDeltaMovement(came);
+            else liftInWater(level, entity);
+        })) return;
+        liftInWater(level, entity);
     }
 
-    /**
-     * EntityLivingBase.moveEntityWithHeading in lava, after the move: half of the motion stays, less a fall of 0.02, and 0.04 more to one that swims up
-     * (onLivingUpdate). EntityFlying's own kept the same and had no fall. The game's update takes this for air and goes on with air's drag and fall, so what
-     * those will do is taken off here: the liquid's motion is the only one. On the ground the drag along it is the block's, not air's, and stays.
-     */
-    private static net.minecraft.world.phys.Vec3 livingInLava(net.minecraft.world.entity.LivingEntity living, net.minecraft.world.phys.Vec3 v) {
-        double drag = 0.5D;
-        if (living instanceof net.minecraft.world.entity.FlyingMob
-                || living instanceof org.kylebeep.legacyconnector.v1_7_10.entity.LegacyHost host
-                        && host.mcc$legacy() instanceof legacyconnector.v1_7_10.net.minecraft.entity.EntityFlying) return v.scale(drag / 0.91D);
-        double y = v.y * drag;
-        if (!living.isNoGravity()) y -= 0.02D;
-        if (isJumping(living)) y += 0.04D;
-        double fall = living.getGravity();
-        if (v.y <= 0.0D && living.hasEffect(net.minecraft.world.effect.MobEffects.SLOW_FALLING)) fall = Math.min(fall, 0.01D);
-        double along = living.onGround() ? drag : drag / 0.91D;
-        return new net.minecraft.world.phys.Vec3(v.x * along, y / (living instanceof net.minecraft.world.entity.animal.FlyingAnimal ? 0.91D : 0.98D) + fall, v.z * along);
+    private static void liftInWater(Level level, Entity entity) {
+        long now = level.getGameTime();
+        Long last = LIQUID_TICK.put(entity, now);
+        if (last == null || last != now) entity.setDeltaMovement(thingInWater(level, entity, entity.getDeltaMovement()));
     }
 
     /**
@@ -1676,36 +1644,15 @@ public final class LegacyBlockCore {
         return found;
     }
 
-    /** An item or an experience orb of the game whose position is in this block of lava is thrown up (EntityItem.onUpdate, EntityXPOrb.onUpdate). */
-    private static void thrownUpByLava(Entity entity, BlockPos pos) {
-        boolean item = entity instanceof net.minecraft.world.entity.item.ItemEntity;
-        if (!item && !(entity instanceof net.minecraft.world.entity.ExperienceOrb)) return;
-        // the old position of both was the middle of their box (yOffset = height / 2), today's is its bottom
-        double up = entity.getBbHeight() / 2.0D, y = entity.getY() + up;
-        if (!BlockPos.containing(entity.getX(), y, entity.getZ()).equals(pos)) return;
-        var random = entity.getRandom();
-        if (item) {
-            boolean looks = (int) entity.xo != (int) entity.getX() || (int) (entity.yo + up) != (int) y || (int) entity.zo != (int) entity.getZ()
-                    || entity.tickCount % 25 == 0;
-            if (looks) entity.setDeltaMovement((random.nextFloat() - random.nextFloat()) * 0.2F, 0.2F, (random.nextFloat() - random.nextFloat()) * 0.2F);
-        } else {
-            // 1.7.10 did it between the orb's fall (0.03) and its move, here its drag (0.98) and the next fall come before that move
-            entity.setDeltaMovement((random.nextFloat() - random.nextFloat()) * 0.2F / 0.98D, (0.2F + 0.03D) / 0.98D,
-                    (random.nextFloat() - random.nextFloat()) * 0.2F / 0.98D);
-        }
-    }
-
-    private static boolean isJumping(net.minecraft.world.entity.LivingEntity living) {
-        try {
-            if (jumping == null) {
-                java.lang.reflect.Field f = net.minecraft.world.entity.LivingEntity.class.getDeclaredField("jumping");
-                f.setAccessible(true);
-                jumping = f;
-            }
-            return jumping.getBoolean(living);
-        } catch (ReflectiveOperationException | RuntimeException e) {
-            return false;
-        }
+    /** An experience orb whose position is in this block of lava is thrown up (EntityXPOrb.onUpdate); a dropped item: {@code core.MaterialLava}. */
+    private static void thrownUpByLava(Entity orb, BlockPos pos) {
+        // its old position was the middle of its box (yOffset = height / 2), today's is the bottom
+        if (!BlockPos.containing(orb.getX(), orb.getY() + orb.getBbHeight() / 2.0D, orb.getZ()).equals(pos)) return;
+        var random = orb.getRandom();
+        // 1.7.10 did it between the orb's fall (0.03) and its move, here its drag (0.98) and the next fall come before that move
+        orb.setDeltaMovement((random.nextFloat() - random.nextFloat()) * 0.2F / 0.98D, (0.2F + 0.03D) / 0.98D,
+                (random.nextFloat() - random.nextFloat()) * 0.2F / 0.98D);
+        org.kylebeep.legacyconnector.core.LavaHop.fizz(orb);
     }
 
     @HostOverride
@@ -2783,6 +2730,16 @@ public final class LegacyBlockCore {
     boolean mcc$waterMaterial() {
         try {
             return legacy.getMaterial() == legacyconnector.v1_7_10.net.minecraft.block.material.Material.water;
+        } catch (RuntimeException | LinkageError e) {
+            LegacyCall.failed("getMaterial", legacy, e, null);
+            return false;
+        }
+    }
+
+    /** What Entity.handleLavaMovement asks of every block the entity is in. */
+    boolean mcc$lavaMaterial() {
+        try {
+            return legacy.getMaterial() == Material.lava;
         } catch (RuntimeException | LinkageError e) {
             LegacyCall.failed("getMaterial", legacy, e, null);
             return false;

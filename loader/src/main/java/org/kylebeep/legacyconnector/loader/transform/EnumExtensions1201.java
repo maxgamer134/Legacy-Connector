@@ -3,18 +3,22 @@ package org.kylebeep.legacyconnector.loader.transform;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import javax.lang.model.SourceVersion;
 import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.ClassWriter;
+import org.objectweb.asm.Handle;
 import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.Type;
 import org.objectweb.asm.tree.AbstractInsnNode;
 import org.objectweb.asm.tree.ClassNode;
+import org.objectweb.asm.tree.InsnList;
 import org.objectweb.asm.tree.InvokeDynamicInsnNode;
 import org.objectweb.asm.tree.LdcInsnNode;
 import org.objectweb.asm.tree.MethodInsnNode;
@@ -35,7 +39,10 @@ import org.objectweb.asm.tree.analysis.SourceValue;
  * serialized name, colour, tint function, caps, counts...), so the constant behaves as the mod's own did on Forge.
  * <p>
  * The constant name argument at the call site is rewritten to the declared field name, which is the mod's name, prefixed by the mod id when it does not
- * already start with it (NeoForge's rule). A call whose name is not a constant cannot be declared; the helper then reports it.
+ * already start with it (NeoForge's rule). A call that takes its name from an enum of the mod ({@code create(Mine.X.name(), ...)}, usually in a loop
+ * over its {@code values()}) declares one constant per constant of that enum. Any other computed name cannot be declared; the helper then reports it.
+ * <p>
+ * {@code valueOf(String)} of these enums is asked with the mod's own names, so it goes through the layer too ({@code EnumBind.valueOf}).
  */
 public final class EnumExtensions1201 {
     private EnumExtensions1201() {}
@@ -143,6 +150,8 @@ public final class EnumExtensions1201 {
                     result.unresolved.add(node.name + "." + m.name + ": " + ex.getMessage());
                     continue;
                 }
+                // the mod's enum names that become constant names: the call then asks for the field this mod declared
+                Set<MethodInsnNode> named = new LinkedHashSet<>();
                 for (int i = 0; i < m.instructions.size(); i++) {
                     if (!(m.instructions.get(i) instanceof MethodInsnNode call) || call.getOpcode() != Opcodes.INVOKESTATIC) continue;
                     Spec spec = spec(call);
@@ -153,6 +162,18 @@ public final class EnumExtensions1201 {
                     SourceValue nameValue = frame.getStack(frame.getStackSize() - argCount + spec.nameArg());
                     LdcInsnNode ldc = nameValue.insns.size() == 1 && nameValue.insns.iterator().next() instanceof LdcInsnNode l && l.cst instanceof String ? l : null;
                     if (ldc == null) {
+                        MethodInsnNode own = ownEnumName(classes, nameValue);
+                        if (own != null) {
+                            for (String constant : enumConstants(classes.get(own.owner + ".class"))) {
+                                String field = fieldName(modId, constant);
+                                List<String> params = new ArrayList<>();
+                                for (String p : spec.params()) params.add(p.equals("@name") ? quote(modId + ":" + constant.toLowerCase(Locale.ROOT)) : p);
+                                seen.putIfAbsent(spec.enumName() + "." + field, new Entry(spec.enumName(), field, spec.ctor(), params));
+                                if (!field.equals(constant)) result.renamed.putIfAbsent(spec.enumName() + "\t" + field, constant);
+                            }
+                            named.add(own);
+                            continue;
+                        }
                         int param = passedParameter(m, nameValue);
                         boolean unchanged = param >= 0;
                         if (param < 0) param = nameParameter(m);
@@ -189,9 +210,20 @@ public final class EnumExtensions1201 {
                         changed = true;
                     }
                 }
+                for (MethodInsnNode own : named) {
+                    AbstractInsnNode after = own.getNext();
+                    // the same string feeds another use too: EnumBind.declared finds the constant by the mod's name
+                    if (after != null && after.getOpcode() >= Opcodes.DUP && after.getOpcode() <= Opcodes.DUP2_X2) continue;
+                    InsnList field = new InsnList();
+                    field.add(new LdcInsnNode(modId));
+                    field.add(new MethodInsnNode(Opcodes.INVOKESTATIC, BIND, "field", "(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;", false));
+                    m.instructions.insert(own, field);
+                    m.maxStack++;
+                    changed = true;
+                }
             }
             if (changed) {
-                ClassWriter w = new ClassWriter(0);   // one string constant for another: frames and sizes stay valid
+                ClassWriter w = new ClassWriter(0);   // no jump or local changes: frames stay valid
                 node.accept(w);
                 e.setValue(w.toByteArray());
             }
@@ -207,6 +239,97 @@ public final class EnumExtensions1201 {
         }
         result.entries.addAll(seen.values());
         return result;
+    }
+
+    private static final String BIND = MIGRATE + "EnumBind";
+    private static final String VALUE_OF = "(Ljava/lang/String;Ljava/lang/Class;Ljava/lang/String;)Ljava/lang/Enum;";
+
+    /** The call {@code X.name()} of an enum X in the jar that {@code value} is, or null. */
+    private static MethodInsnNode ownEnumName(Map<String, byte[]> classes, SourceValue value) {
+        if (value.insns.size() != 1 || !(value.insns.iterator().next() instanceof MethodInsnNode call) || call.getOpcode() != Opcodes.INVOKEVIRTUAL
+                || !call.name.equals("name") || !call.desc.equals("()Ljava/lang/String;")) return null;
+        return enumConstants(classes.get(call.owner + ".class")).isEmpty() ? null : call;
+    }
+
+    /** The names of an enum class's constants, in their order; empty for any other class. */
+    static List<String> enumConstants(byte[] bytes) {
+        List<String> names = new ArrayList<>();
+        if (bytes == null) return names;
+        ClassNode node = new ClassNode();
+        new ClassReader(bytes).accept(node, ClassReader.SKIP_CODE | ClassReader.SKIP_DEBUG);
+        if (!"java/lang/Enum".equals(node.superName)) return names;
+        for (org.objectweb.asm.tree.FieldNode f : node.fields) if ((f.access & Opcodes.ACC_ENUM) != 0) names.add(f.name);
+        return names;
+    }
+
+    /**
+     * {@code valueOf(String)} of an enum the mods extend, called or taken as a method reference: a mod asks with the name it (or another mod) passed to
+     * {@code create}, and the constant is declared under another field name. Returns how many places changed.
+     */
+    static int lookups(Map<String, byte[]> classes, String modId) {
+        Set<String> enums = new LinkedHashSet<>();
+        for (Spec s : SPECS) enums.add(s.enumName());
+        int places = 0;
+        for (Map.Entry<String, byte[]> e : classes.entrySet()) {
+            String text = new String(e.getValue(), StandardCharsets.ISO_8859_1);
+            if (!text.contains("valueOf") || enums.stream().noneMatch(text::contains)) continue;
+            ClassNode node = new ClassNode();
+            new ClassReader(e.getValue()).accept(node, 0);
+            Map<String, MethodNode> bodies = new LinkedHashMap<>();
+            int before = places;
+            for (MethodNode m : node.methods) {
+                if (m.instructions == null) continue;
+                boolean called = false;
+                for (AbstractInsnNode in : m.instructions.toArray()) {
+                    if (in instanceof MethodInsnNode call && call.getOpcode() == Opcodes.INVOKESTATIC && enums.contains(call.owner) && isValueOf(call.owner, call.name, call.desc)) {
+                        m.instructions.insertBefore(call, lookup(call.owner, modId));
+                        m.instructions.remove(call);
+                        called = true;
+                        places++;
+                    } else if (in instanceof InvokeDynamicInsnNode made) {
+                        for (int a = 0; a < made.bsmArgs.length; a++) {
+                            if (!(made.bsmArgs[a] instanceof Handle h) || h.getTag() != Opcodes.H_INVOKESTATIC || !enums.contains(h.getOwner())
+                                    || !isValueOf(h.getOwner(), h.getName(), h.getDesc())) continue;
+                            MethodNode body = bodies.computeIfAbsent(h.getOwner(), owner -> lookupMethod(owner, modId));
+                            made.bsmArgs[a] = new Handle(Opcodes.H_INVOKESTATIC, node.name, body.name, body.desc, (node.access & Opcodes.ACC_INTERFACE) != 0);
+                            places++;
+                        }
+                    }
+                }
+                if (called) m.maxStack += 2;
+            }
+            if (places == before) continue;
+            node.methods.addAll(bodies.values());
+            ClassWriter w = new ClassWriter(0);   // no jump or local changes: frames stay valid
+            node.accept(w);
+            e.setValue(w.toByteArray());
+        }
+        return places;
+    }
+
+    private static boolean isValueOf(String owner, String name, String desc) {
+        return name.equals("valueOf") && desc.equals("(Ljava/lang/String;)L" + owner + ";");
+    }
+
+    /** With the name on the stack: {@code (Owner) EnumBind.valueOf(name, Owner.class, modId)}. */
+    private static InsnList lookup(String owner, String modId) {
+        InsnList code = new InsnList();
+        code.add(new LdcInsnNode(Type.getObjectType(owner)));
+        code.add(new LdcInsnNode(modId));
+        code.add(new MethodInsnNode(Opcodes.INVOKESTATIC, BIND, "valueOf", VALUE_OF, false));
+        code.add(new org.objectweb.asm.tree.TypeInsnNode(Opcodes.CHECKCAST, owner));
+        return code;
+    }
+
+    private static MethodNode lookupMethod(String owner, String modId) {
+        MethodNode m = new MethodNode(Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC | Opcodes.ACC_SYNTHETIC,
+                "mcc$valueOf$" + owner.substring(owner.lastIndexOf('/') + 1), "(Ljava/lang/String;)L" + owner + ";", null, null);
+        m.instructions.add(new org.objectweb.asm.tree.VarInsnNode(Opcodes.ALOAD, 0));
+        m.instructions.add(lookup(owner, modId));
+        m.instructions.add(new org.objectweb.asm.tree.InsnNode(Opcodes.ARETURN));
+        m.maxStack = 3;
+        m.maxLocals = 1;
+        return m;
     }
 
     /**
@@ -381,15 +504,12 @@ public final class EnumExtensions1201 {
         return "[" + String.join(", ", params) + "]";
     }
 
-    private static final Pattern MODS_BLOCK = Pattern.compile("(?m)^\\s*\\[\\[mods\\]\\]\\s*(?:#.*)?$");   // "[[mods]] #mandatory": the template's trailing comment
-    private static final Pattern MOD_ID = Pattern.compile("(?m)^\\s*modId\\s*=\\s*[\"']([^\"']+)[\"']");
+    private static final Pattern MODS_BLOCK = Pattern.compile("(?m)^\\s*\\[\\[\\h*mods\\h*\\]\\]\\s*(?:#.*)?$");   // "[[mods]] #mandatory": the template's trailing comment
 
     /** The first mod id the toml declares (the mod the declaration belongs to), or null. */
     public static String firstModId(String toml) {
-        Matcher block = MODS_BLOCK.matcher(toml);
-        if (!block.find()) return null;
-        Matcher id = MOD_ID.matcher(toml);
-        return id.find(block.end()) ? id.group(1) : null;
+        List<String> ids = org.kylebeep.legacyconnector.loader.ModsToml.modIds(toml);
+        return ids.isEmpty() ? null : ids.get(0);
     }
 
     /** Adds {@code enumExtensions} to the first {@code [[mods]]} block (replacing one the jar had: a 1.20.1 jar had none). */
@@ -410,6 +530,7 @@ public final class EnumExtensions1201 {
         String modId = firstModId(toml);
         if (modId == null) return new Result();
         Result result = apply(classes, modId);
+        lookups(classes, modId);
         if (!result.entries.isEmpty()) {
             resources.put(RESOURCE, json(result.entries).getBytes(StandardCharsets.UTF_8));
             resources.put("META-INF/neoforge.mods.toml", withDeclaration(toml).getBytes(StandardCharsets.UTF_8));

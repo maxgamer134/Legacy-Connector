@@ -32,7 +32,7 @@ public class GuiUtils {
 
     public static void drawContinuousTexturedBox(ResourceLocation res, int x, int y, int u, int v, int width, int height, int textureWidth,
             int textureHeight, int topBorder, int bottomBorder, int leftBorder, int rightBorder, float zLevel) {
-        org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.bindTexture(res.mcc$modern());
+        legacyconnector.v1_12_2.net.minecraft.client.Minecraft.getMinecraft().getTextureManager().bindTexture(res);
         drawContinuousTexturedBox(x, y, u, v, width, height, textureWidth, textureHeight, topBorder, bottomBorder, leftBorder, rightBorder, zLevel);
     }
 

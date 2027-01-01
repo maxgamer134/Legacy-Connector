@@ -124,6 +124,15 @@ final class NativeOverwrites1201 {
                     if (config(e.getName())) read(bytes(zip, e), mixins);
                     else if (NativeClasses1201.nestedJar(zip, e.getName())) nested.add(e);
                 }
+                if (mixins.keySet().stream().anyMatch(NativeOverwrites1201::wholePackage)) {
+                    for (var en = zip.entries(); en.hasMoreElements(); ) {
+                        String n = en.nextElement().getName();
+                        if (!n.endsWith(".class")) continue;
+                        n = n.substring(0, n.length() - 6);
+                        Integer priority = applied(n, mixins);
+                        if (priority != null) mixins.putIfAbsent(n, priority);
+                    }
+                }
                 for (var mixin : mixins.entrySet()) {
                     ZipEntry e = zip.getEntry(mixin.getKey() + ".class");
                     if (e != null) note(bytes(zip, e), mixin.getValue(), out);
@@ -151,7 +160,22 @@ final class NativeOverwrites1201 {
                 }
             }
         }
-        for (var e : marked.entrySet()) if (mixins.containsKey(e.getKey())) note(e.getValue(), mixins.get(e.getKey()), out);
+        for (var e : marked.entrySet()) {
+            Integer priority = applied(e.getKey(), mixins);
+            if (priority != null) note(e.getValue(), priority, out);
+        }
+    }
+
+    /** The priority a mixin class is applied with when it names none; null when no config of the jar applies it. */
+    private static Integer applied(String mixin, Map<String, Integer> mixins) {
+        Integer listed = mixins.get(mixin);
+        if (listed != null) return listed;
+        for (var e : mixins.entrySet()) if (wholePackage(e.getKey()) && mixin.startsWith(e.getKey())) return e.getValue();
+        return null;
+    }
+
+    private static boolean wholePackage(String key) {
+        return key.endsWith("/");
     }
 
     private static byte[] bytes(ZipFile zip, ZipEntry e) throws IOException {
@@ -164,16 +188,24 @@ final class NativeOverwrites1201 {
         return entry.endsWith(".json") && entry.indexOf('/') < 0 && entry.contains("mixin");
     }
 
-    /** The mixin classes a config lists, with the priority they have when they name none. */
+    /**
+     * The mixin classes a config lists, with the priority they have when they name none; the package itself ({@link #wholePackage}) when it lists none
+     * and names a plugin, which then finds them itself (Embeddium).
+     */
     private static void read(byte[] json, Map<String, Integer> mixins) {
         try {
             JsonObject o = JsonParser.parseString(new String(json, StandardCharsets.UTF_8)).getAsJsonObject();
             if (!o.has("package")) return;
             String pkg = o.get("package").getAsString().replace('.', '/') + "/";
             int priority = o.has("mixinPriority") ? o.get("mixinPriority").getAsInt() : DEFAULT_PRIORITY;
+            boolean listed = false;
             for (String side : List.of("mixins", "client", "server")) {
-                if (o.get(side) instanceof JsonArray l) for (JsonElement e : l) mixins.put(pkg + e.getAsString().replace('.', '/'), priority);
+                if (o.get(side) instanceof JsonArray l) for (JsonElement e : l) {
+                    mixins.put(pkg + e.getAsString().replace('.', '/'), priority);
+                    listed = true;
+                }
             }
+            if (!listed && o.has("plugin")) mixins.put(pkg, priority);
         } catch (RuntimeException ignored) {
             // not a mixin config
         }

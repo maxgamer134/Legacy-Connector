@@ -33,6 +33,24 @@ class LegacyMixinPluginTest {
                 Set.of("alienevo"), Set.of("palladium"), dependencies));
     }
 
+    /** A mod writes its ids in either kind of quotes (MagicLib's one-line tables use single ones), and may put the owner in quotes too. */
+    @Test
+    void readsIdsInEitherKindOfQuotes() {
+        String metadata = """
+                [[dependencies.addon]]
+                modId = 'library'
+                mandatory = true
+
+                [[dependencies."addon"]]
+                modId = 'minecraft'
+
+                [[dependencies.'addon']]
+                modId = "other"
+                """;
+
+        assertEquals(Map.of("addon", Set.of("library", "minecraft", "other")), LegacyMixinPlugin.parseDeclaredDependencies(metadata, Set.of("addon")));
+    }
+
     @Test
     void doesNotAllowCrossModMixinWithoutDeclaredDependency() {
         String metadata = """
@@ -120,6 +138,91 @@ class LegacyMixinPluginTest {
         assertFalse(LegacyMixinPlugin.declaresDependency(Set.of("addon"),
                 LegacyMixinPlugin.shippedWith("union:/cache/other-1.0.jar%23217!/", Map.of("union:/cache/other-1.0.jar%23217!/", Set.of("other"))), dependencies));
         assertFalse(LegacyMixinPlugin.declaresDependency(Set.of("addon"), LegacyMixinPlugin.shippedWith(outer, ids), Map.of("addon", Set.of("lib"))));
+    }
+
+    private static final String HOSTED = "union:/cache/old-1.0.jar%23216!/", HOSTED_LIBRARY = "union:/cache/old-1.0.jar%23216_/META-INF/jarjar/lib.jar%23255!/";
+    private static final String HOSTED_1201 = "union:/cache/forge-2.0.jar%23217!/", NATIVE = "union:/mods/addon.jar%23300!/";
+    private static final Map<String, Set<String>> HOSTED_IDS = Map.of(HOSTED, Set.of("oldmod"), HOSTED_1201, Set.of("forgemod"));
+
+    private static boolean applies(String target, String toml) {
+        return LegacyMixinPlugin.writtenForHosted(NATIVE, target, Map.of(NATIVE, LegacyMixinPlugin.nativeDependencies(LegacyMixinPlugin.toml(toml))), HOSTED_IDS);
+    }
+
+    private static String dependency(String owner, String id, String type) {
+        return "[[dependencies." + owner + "]] # a comment\nmodId = '" + id + "'\n" + (type == null ? "" : "type=\"" + type + "\"\n");
+    }
+
+    /** A native mod's mixins apply to a hosted 1.7.10 or 1.20.1 class only when its mod depends on the layer and on the hosted mod. */
+    @Test
+    void aNativeModDeclaresTheLayerAndTheHostedMod() {
+        String mod = "[[mods]]\nmodId=\"addon\"\nversion=\"${file.jarVersion}\"\n";
+        for (String[] host : new String[][] {{HOSTED, "oldmod"}, {HOSTED_LIBRARY, "oldmod"}, {HOSTED_1201, "forgemod"}}) {
+            String layer = dependency("addon", "legacyconnector", "required"), hosted = dependency("addon", host[1], "optional");
+            assertTrue(applies(host[0], mod + layer + hosted));
+            assertTrue(applies(host[0], mod + dependency("addon", host[1], null) + dependency("addon", "legacyconnector", "OPTIONAL")));
+            assertFalse(applies(host[0], mod + hosted)); // an add-on of the modern port names this id too
+            assertFalse(applies(host[0], mod + layer));
+            assertFalse(applies(host[0], mod));
+            assertFalse(applies(host[0], mod + layer + dependency("addon", "othermod", "required")));
+            assertFalse(applies(host[0], mod + layer + dependency("addon", host[1], "incompatible")));
+            assertFalse(applies(host[0], mod + dependency("addon", "legacyconnector", "discouraged") + hosted));
+            // one mod of the jar says both; a table for an id the jar does not hold says nothing
+            String second = "[[mods]]\nmodId=\"second\"\n";
+            assertFalse(applies(host[0], mod + second + layer + dependency("second", host[1], "required")));
+            assertFalse(applies(host[0], mod + dependency("missing", "legacyconnector", "required") + dependency("missing", host[1], "required")));
+        }
+    }
+
+    /** A native mod nested in another jar speaks for itself: its own declaration counts, that of the jar around it does not. */
+    @Test
+    void aNestedNativeModSpeaksForItself() {
+        String nested = "union:/mods/addon.jar%23300_/META-INF/jarjar/inner.jar%23301!/";
+        Map<String, Set<String>> both = LegacyMixinPlugin.nativeDependencies(LegacyMixinPlugin.toml(
+                "[[mods]]\nmodId=\"inner\"\n" + dependency("inner", "legacyconnector", "required") + dependency("inner", "oldmod", "required")));
+        assertTrue(LegacyMixinPlugin.writtenForHosted(nested, HOSTED, Map.of(nested, both), HOSTED_IDS));
+        assertFalse(LegacyMixinPlugin.writtenForHosted(nested, HOSTED, Map.of(NATIVE, both), HOSTED_IDS));
+        assertFalse(LegacyMixinPlugin.writtenForHosted(NATIVE, HOSTED, Map.of(nested, both), HOSTED_IDS));
+    }
+
+    /** A mod that loads as {@code <id>_legacy} because some jar names its id is still meant by the plain id, unless a native mod has that id. */
+    @Test
+    void aRenamedModIsKnownByItsOwnId() {
+        // the file as the loader writes it, not a copy of its format
+        assertEquals(org.kylebeep.legacyconnector.loader.meta.ModMetadataGenerator.LEGACY_JSON, LegacyMixinPlugin.LEGACY_MODS);
+        String described = described("OldMod", "other");
+        Set<String> loads = Set.of("oldmod_legacy", "other");
+        Map<String, String> renamed = LegacyMixinPlugin.renamedIds(described, loads);
+        assertEquals(Map.of("oldmod_legacy", "oldmod"), renamed);
+        assertEquals(Map.of("oldmod_legacy2", "oldmod"), LegacyMixinPlugin.renamedIds(described, Set.of("oldmod_legacy2")));
+        assertEquals(Map.of(), LegacyMixinPlugin.renamedIds(described("ComputerCraft"), Set.of("computercraft_legacy"))); // its name for good
+        assertEquals(Map.of(), LegacyMixinPlugin.renamedIds(described, Set.of("oldmod_legacy_addon")));
+        Set<String> names = LegacyMixinPlugin.hostedNames(loads, renamed, Set.of("somemod"));
+        assertEquals(Set.of("oldmod_legacy", "oldmod", "other"), names);
+        assertEquals(loads, LegacyMixinPlugin.hostedNames(loads, renamed, Set.of("oldmod"))); // the native port is installed: the id is its own
+        String line = LegacyMixinPlugin.skippedMessage("addon.mixins.json", "old/mod/Thing", Set.of("oldmod_legacy", "oldmod"), true);
+        assertTrue(line.contains("\"oldmod\"") && !line.contains("oldmod_legacy"), line);
+        assertTrue(LegacyMixinPlugin.skippedMessage("addon.mixins.json", "old/mod/Thing", Set.of("oldmod_legacy"), true).contains("\"oldmod_legacy\""));
+    }
+
+    /** What the loader writes into a translated 1.7.10 jar about its mods. */
+    private static String described(String... legacyIds) {
+        var jar = new org.kylebeep.legacyconnector.loader.LegacyJar(java.nio.file.Path.of("old.jar"));
+        jar.version = org.kylebeep.legacyconnector.loader.LegacyVersion.V1_7_10;
+        for (String id : legacyIds) {
+            var mod = new org.kylebeep.legacyconnector.loader.LegacyModDecl();
+            mod.legacyId = id;
+            mod.mainClass = "old/mod/" + id;
+            jar.mods.add(mod);
+        }
+        return new String(org.kylebeep.legacyconnector.loader.meta.ModMetadataGenerator.legacyJson(jar), java.nio.charset.StandardCharsets.UTF_8);
+    }
+
+    /** The log line names the config, the class and what to declare. */
+    @Test
+    void theSkipLineSaysWhatToDeclare() {
+        String line = LegacyMixinPlugin.skippedMessage("addon.mixins.json", "old/mod/Thing", Set.of("oldmod"), true);
+        for (String part : new String[] {"addon.mixins.json", "old.mod.Thing", "\"legacyconnector\" and \"oldmod\"", "neoforge.mods.toml"}) assertTrue(line.contains(part), line);
+        assertFalse(LegacyMixinPlugin.skippedMessage("old.mixins.json", "old/mod/Thing", Set.of("oldmod"), false).contains("legacyconnector"));
     }
 
     /** The degraded report keeps 200 characters: the dropped-injection summary leads with the counts and the examples, not the explanation. */

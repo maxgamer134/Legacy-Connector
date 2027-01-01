@@ -590,6 +590,7 @@ public class RenderManager {
         if (drawSite.listed() && drawSite.active() && entityIn != null) drawSite.fire(entityIn);
         Render<Entity> render = getEntityRenderObject(entityIn);
         if (render == null) return;
+        double[] shift = legacyconnector.v1_12_2.net.minecraft.client.renderer.Tessellator.mcc$shift();
         try {
             render.setRenderOutlines(renderOutlines);
             // the modern dispatcher, which a renderer may draw this entity through, must not announce it to the hooks again
@@ -606,6 +607,7 @@ public class RenderManager {
             if (drawnSite.listed() && drawnSite.active()) drawnSite.fire(render, x, y, z, entityIn, partialTicks);
             if (!renderOutlines) render.doRenderShadowAndFire(entityIn, x, y, z, yaw, partialTicks);
         } catch (RuntimeException | LinkageError e) {
+            legacyconnector.v1_12_2.net.minecraft.client.renderer.Tessellator.mcc$takeBack(shift);
             RenderErrors1122.report("rendering the entity " + entityIn.getClass().getName() + " with " + render.getClass().getName(), e);
         }
     }

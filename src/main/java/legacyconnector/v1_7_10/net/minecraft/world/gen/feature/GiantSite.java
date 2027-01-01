@@ -7,7 +7,7 @@ import legacyconnector.v1_7_10.net.minecraft.world.World;
 import org.kylebeep.legacyconnector.core.worldgen.OldGiantTrees;
 
 /** The place of an old 2x2 pine or jungle tree, asked through the generator's own methods (not a legacy class). */
-class GiantSite implements OldGiantTrees.Site {
+class GiantSite implements OldGiantTrees.LeafySite {
     private final WorldGenHugeTrees tree;
     private final World world;
     private final Random random;
@@ -36,6 +36,12 @@ class GiantSite implements OldGiantTrees.Site {
     @Override
     public void vine(int x, int y, int z, int meta) {
         tree.setBlockAndNotifyAdequately(world, x, y, z, Blocks.vine, meta);
+    }
+
+    @Override
+    public void leaf(int x, int y, int z) {
+        var block = world.getBlock(x, y, z);
+        if (block == null || block.canBeReplacedByLeaves(world, x, y, z)) tree.setBlockAndNotifyAdequately(world, x, y, z, Blocks.leaves, tree.leavesMetadata);
     }
 
     @Override

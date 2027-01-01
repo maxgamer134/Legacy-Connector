@@ -259,6 +259,8 @@ public final class RenderContext {
         boolean flatGuiQuad;
         /** Set while a quad the legacy code gave no normal is emitted (LegacyVertices). */
         boolean noOwnNormal;
+        /** How long the current quad's normal is in a slot where the mod wrote its bytes itself; 1 for all others. */
+        float normalLength = 1.0F;
         /** Set while a quad of a draw the legacy code gave a normal is emitted (LegacyVertices). */
         boolean ownNormal;
         /** Set while RenderBlocks draws a standard block's faces (see {@link Capture#smooth}). */
@@ -1341,7 +1343,8 @@ public final class RenderContext {
         }
         if (boundById >= 0) {
             com.mojang.blaze3d.platform.GlStateManager._bindTexture(boundById);
-            return null;
+            // a dynamic texture stays bound by its number after an update: a filter set now is that texture's, and its draws have to keep it
+            return org.kylebeep.legacyconnector.core.client.PatientDynamicTexture.byNumber(boundById);
         }
         return bindMainTextureToGl();
     }
@@ -1991,6 +1994,11 @@ public final class RenderContext {
         return shaderLight(s, placedLights(s));
     }
 
+    /** Whether lights a mod set itself light what it draws now, as GL did; else the shader's own lights do. */
+    static boolean followsOwnLights(State s) {
+        return s.oldLights != null && shaderLight(s) != null;
+    }
+
     private static SlotLight shaderLight(State s, SlotLight.Lights placed) {
         if (gui(s) == null) return s.slotLight != null || placed == null ? s.slotLight : SlotLight.inWorld();
         return s.guiLighting && RenderSystem.isOnRenderThread() ? SlotLight.current() : null;
@@ -2109,6 +2117,11 @@ public final class RenderContext {
         State s = st();
         float length = (float) Math.sqrt(x * x + y * y + z * z);
         s.shortNormal = s.rescaleNormal && length > 1.0E-4F && length < 0.95F ? new float[] {x / length, y / length, z / length, length} : null;
+    }
+
+    /** Whether a draw without a normal of its own is lit by a current one that a copy would not hold (see {@link #currentNormal}). */
+    static boolean litByCurrentNormal() {
+        return st().shortNormal != null;
     }
 
     /** The normal, as long as GL had it, of a draw without one of its own; null for the usual way. */
@@ -3113,7 +3126,8 @@ public final class RenderContext {
                 else if (s.noOwnNormal) slot.lit(vc, oldLights(s), 0.0F, 0.0F, 1.0F);
                 else {
                     org.joml.Vector3f n = last.transformNormal(nx, ny, nz, new org.joml.Vector3f());
-                    slot.lit(vc, oldLights(s), n.x, n.y, n.z);
+                    if (s.normalLength == 1.0F) slot.lit(vc, oldLights(s), n.x, n.y, n.z);
+                    else slot.put(vc, oldLights(s).brightness(n.x, n.y, n.z, s.normalLength));
                 }
             } else if (!s.lighting && gui(s) == null) {
                 // in a flat slot the full light comes from the front

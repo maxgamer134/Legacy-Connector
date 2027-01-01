@@ -179,6 +179,7 @@ public class GL14 extends org.lwjgl.opengl.GL14 {
         if (!RenderSystem.isOnRenderThread()) return;
         org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.setBlendFunc(p0, p1, p2, p3);
         org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.mcc$beforeGlChange(0x0BE1); // GL_BLEND_SRC
+        RenderSystem.blendFuncSeparate(p0, p1, p2, p3); // the game leaves out a function it set last: not told of this one, it never put its own back
         org.lwjgl.opengl.GL14.glBlendFuncSeparate(p0, p1, p2, p3);
     }
 

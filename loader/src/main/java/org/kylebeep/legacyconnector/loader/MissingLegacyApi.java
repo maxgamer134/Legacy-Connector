@@ -49,7 +49,7 @@ final class MissingLegacyApi {
                     for (Path p : jars) removePresent(p, missing);
                     for (LegacyApiDonors.Donor d : donors) if (d.source() != null && d.legacyId().equalsIgnoreCase(dep.id())) removeDonated(d, missing);
                     if (missing.isEmpty()) continue;
-                    String mc = jar.version.id(), example = missing.iterator().next();
+                    String mc = LegacyDependencies.madeFor(jar).id(), example = missing.iterator().next();
                     String name = mod.name != null && !mod.name.isBlank() ? mod.name : mod.legacyId;
                     out.add(new LegacyDependencies.Problem(mod, new LegacyDependencies.Dep(dep.kind(), "the " + mc + " version of " + dep.id(), dep.range()),
                             name + " requires the Minecraft " + mc + " version of " + dep.id() + ": the installed 1.21.1 one does not have its classes ("

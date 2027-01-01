@@ -12,8 +12,14 @@ public class FMLNetworkHandler {
 
     /** The packet that spawns a mod entity on a client (Factorization sends it again when its spawn data changed); null for an entity no mod registered, as in FML. */
     public static legacyconnector.v1_7_10.net.minecraft.network.Packet getEntitySpawningPacket(legacyconnector.v1_7_10.net.minecraft.entity.Entity entity) {
-        if (legacyconnector.v1_7_10.cpw.mods.fml.common.registry.EntityRegistry.instance().lookupModSpawn(entity.getClass(), false) == null) return null;
+        var registered = legacyconnector.v1_7_10.cpw.mods.fml.common.registry.EntityRegistry.instance().lookupModSpawn(entity.getClass(), false);
+        if (registered == null || registered.usesVanillaSpawning()) return null;
         return new SpawnPacket(entity);
+    }
+
+    /** Told a client where the server counted an entity's moves from; the game's own tracker sends each entity's place itself. */
+    public static void makeEntitySpawnAdjustment(legacyconnector.v1_7_10.net.minecraft.entity.Entity entity,
+            legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayerMP player, int serverX, int serverY, int serverZ) {
     }
 
     private static final class SpawnPacket extends legacyconnector.v1_7_10.net.minecraft.network.Packet {

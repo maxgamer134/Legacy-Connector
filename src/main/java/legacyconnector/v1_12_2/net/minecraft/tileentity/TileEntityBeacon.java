@@ -164,7 +164,7 @@ public class TileEntityBeacon extends TileEntityLockable implements legacyconnec
             setField(0, compound.getInteger("Levels"));
             setField(1, compound.getInteger("Primary"));
             setField(2, compound.getInteger("Secondary"));
-            mcc$beacon.setChanged();
+            org.kylebeep.legacyconnector.core.NeighbourUpdates.changed(mcc$beacon);
             return;
         }
         primaryEffect = isBeaconEffect(compound.getInteger("Primary"));

@@ -263,4 +263,9 @@ public final class ArmorCompat {
             return m.knockbackResistance();
         }
     }
+
+    /** {@code armor.getSlot()}. */
+    public static net.minecraft.world.entity.EquipmentSlot slotOf(net.minecraft.world.item.ArmorItem armor) {
+        return armor.getEquipmentSlot();
+    }
 }

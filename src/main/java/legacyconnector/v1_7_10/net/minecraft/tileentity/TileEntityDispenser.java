@@ -124,7 +124,7 @@ public class TileEntityDispenser extends TileEntity implements IInventory {
 
     @Override
     public void markDirty() {
-        if (mcc$dispenser != null) mcc$dispenser.setChanged();
+        if (mcc$dispenser != null) org.kylebeep.legacyconnector.core.NeighbourUpdates.changed(mcc$dispenser);
         else super.markDirty();
     }
 

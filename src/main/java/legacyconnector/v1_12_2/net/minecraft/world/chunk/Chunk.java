@@ -345,7 +345,8 @@ public class Chunk implements legacyconnector.v1_12_2.net.minecraftforge.common.
             return primer == null ? org.kylebeep.legacyconnector.v1_12_2.bridge.Vanilla1122.airState() : primer.getBlockState(bx & 15, by, bz & 15);
         }
         if (world != null && World.mcc$oreViewActive()) return world.mcc$chunkReadState(legacyAbsolute(bx, by, bz));
-        IBlockState s = org.kylebeep.legacyconnector.v1_12_2.bridge.StatesBridge1122.toLegacy(access.getBlockState(absolute(bx, by, bz)));
+        IBlockState s = org.kylebeep.legacyconnector.v1_12_2.bridge.StatesBridge1122.toLegacy(
+                org.kylebeep.legacyconnector.core.ChunkBlocks.at(access, (x << 4) + (bx & 15), by, (z << 4) + (bz & 15)));
         return s == null ? org.kylebeep.legacyconnector.v1_12_2.bridge.Vanilla1122.airState() : s;
     }
 
@@ -475,12 +476,18 @@ public class Chunk implements legacyconnector.v1_12_2.net.minecraftforge.common.
             return te;
         }
         if (access == null) return null;
-        var be = access.getBlockEntity(absolute(pos.getX(), pos.getY(), pos.getZ()));
-        if (be instanceof org.kylebeep.legacyconnector.v1_12_2.adapter.Legacy1122BlockEntity l) return l.legacy();
+        var p = absolute(pos.getX(), pos.getY(), pos.getZ());
+        // another thread sees what is there: the server's tile entities are made by the server's thread only
+        var elsewhere = access instanceof net.minecraft.world.level.chunk.LevelChunk live && live.getLevel() instanceof net.minecraft.server.level.ServerLevel sl
+                && !sl.getServer().isSameThread() ? live : null;
+        var be = elsewhere != null ? elsewhere.getBlockEntities().get(p) : access.getBlockEntity(p);
+        if (be instanceof org.kylebeep.legacyconnector.v1_12_2.adapter.Legacy1122BlockEntity l) {
+            return elsewhere != null ? org.kylebeep.legacyconnector.v1_12_2.adapter.Legacy1122BlockEntity.mcc$seenFromElsewhere(elsewhere, p) : l.legacy();
+        }
         // the game's own block entities, as World.getTileEntity answers them (a chunk being generated has none that live yet)
         if (world == null || !(access instanceof net.minecraft.world.level.chunk.LevelChunk chunk)) return null;
         if (be != null) return org.kylebeep.legacyconnector.v1_12_2.bridge.TileViews1122.view(world, be);
-        return org.kylebeep.legacyconnector.v1_12_2.bridge.TileViews1122.blockView(world, chunk.getLevel(), absolute(pos.getX(), pos.getY(), pos.getZ()));
+        return org.kylebeep.legacyconnector.v1_12_2.bridge.TileViews1122.blockView(world, chunk.getLevel(), p);
     }
 
     public void addTileEntity(TileEntity te) {

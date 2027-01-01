@@ -264,7 +264,7 @@ public abstract class StructureFeature1171<C extends FeatureConfiguration> exten
         ChunkPos potential = getPotentialFeatureChunk(grid, seed, random, chunk.x, chunk.z);
         if (chunk.x == potential.x && chunk.z == potential.z) {
             if (isFeatureChunk(generator, biomeSource, seed, random, chunk, biome, potential, config, heights)) {
-                StructureStart1171<C> start = getStartFactory().create(this, chunk.x, chunk.z, biome, net.minecraft.world.level.levelgen.structure.BoundingBox.infinite(), references, seed);
+                StructureStart1171<C> start = getStartFactory().create(this, chunk.x, chunk.z, biome, org.kylebeep.legacyconnector.v1_16_5.migrate.Misc1165.unknownBox(), references, seed);
                 start.generatePieces(registries, generator, templates, chunk, biome, config, heights);
                 if (start.isValid()) return start;
             }
@@ -402,7 +402,7 @@ public abstract class StructureFeature1171<C extends FeatureConfiguration> exten
                     return Optional.empty();
                 }
                 StructureStart1171<C> made = getStartFactory().create(this, chunk.x, chunk.z, biome.value(),
-                        net.minecraft.world.level.levelgen.structure.BoundingBox.infinite(), 0, context.seed());
+                        org.kylebeep.legacyconnector.v1_16_5.migrate.Misc1165.unknownBox(), 0, context.seed());
                 made.generatePieces(context.registryAccess(), context.chunkGenerator(), context.structureManager(), chunk, biome.value(), context.config(),
                         context.heightAccessor());
                 start = made;
@@ -442,7 +442,7 @@ public abstract class StructureFeature1171<C extends FeatureConfiguration> exten
         ChunkPos origin = new ChunkPos(pieces.get(0).getLocatorPosition());
         StructureStart1171<C> start = factory.create(this, origin.x, origin.z,
                 level.getBiome(origin.getMiddleBlockPosition(generator.getSeaLevel())).value(),
-                net.minecraft.world.level.levelgen.structure.BoundingBox.infinite(), 0, level.getSeed());
+                org.kylebeep.legacyconnector.v1_16_5.migrate.Misc1165.unknownBox(), 0, level.getSeed());
         if (startPlaces == null) startPlaces = StructureStart1171.overridesPlacement(start.getClass());
         if (startPlaces) start.afterPlace(level, structures, generator, random, box, chunk, pieces);
     }

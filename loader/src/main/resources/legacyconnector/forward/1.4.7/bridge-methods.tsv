@@ -31,7 +31,13 @@ net/minecraft/world/IBlockAccess	isBlockProvidingPowerTo	(IIII)Z	isBlockProvidin
 net/minecraft/entity/Entity	func_82146_a	(Lnet/minecraft/world/Explosion;Lnet/minecraft/block/Block;III)F	getExplosionResistance	(Lnet/minecraft/world/Explosion;Lnet/minecraft/world/World;IIILnet/minecraft/block/Block;)F	0,5,2,3,4
 net/minecraft/entity/Entity	getBlockExplosionResistance	(Lnet/minecraft/world/Explosion;Lnet/minecraft/block/Block;III)F	getExplosionResistance	(Lnet/minecraft/world/Explosion;Lnet/minecraft/world/World;IIILnet/minecraft/block/Block;)F	0,5,2,3,4
 net/minecraft/block/Block	getBlockDropped	(Lnet/minecraft/world/World;IIII)Ljava/util/ArrayList;	getDrops	(Lnet/minecraft/world/World;IIIII)Ljava/util/ArrayList;
-# Forge 1.0 to 1.2.5 asked a block whether a side is solid by the side's number (1.4.7's ForgeDirection form is in forward/1.5.2/bridge-methods.tsv)
+# Forge 1.0 to 1.2.5 asked a block whether a side is solid by the side's number (the ForgeDirection form of 1.4.7 to 1.6.4 is in forward/1.6.4/bridge-methods.tsv)
 net/minecraft/block/Block	isBlockSolidOnSide	(Lnet/minecraft/world/World;IIII)Z	isSideSolid	(Lnet/minecraft/world/IBlockAccess;IIILnet/minecraftforge/common/util/ForgeDirection;)Z
 # Forge 4 (Minecraft 1.3) called a dimension's sky renderer its sky provider
 net/minecraft/world/WorldProvider	getSkyProvider	()Lnet/minecraftforge/client/SkyProvider;	getSkyRenderer	()Lnet/minecraftforge/client/IRenderHandler;
+# Forge asked for the tile while the item is in use
+net/minecraft/item/Item	getIconIndex	(Lnet/minecraft/item/ItemStack;ILnet/minecraft/entity/player/EntityPlayer;Lnet/minecraft/item/ItemStack;I)I	getIcon	(Lnet/minecraft/item/ItemStack;ILnet/minecraft/entity/player/EntityPlayer;Lnet/minecraft/item/ItemStack;I)Lnet/minecraft/util/IIcon;
+# the boss bar's health, a name 1.5 changed (see forward/1.5.2)
+net/minecraft/entity/boss/IBossDisplayData	getDragonHealth	()I	mcc$bossHealth	()F
+# only a player's death had a line ("I,0": any other victim gets the source's own)
+net/minecraft/util/DamageSource	getDeathMessage	(Lnet/minecraft/entity/player/EntityPlayer;)Ljava/lang/String;	getDeathMessage	(Lnet/minecraft/entity/EntityLivingBase;)Lnet/minecraft/util/IChatComponent;	0	 	I,0

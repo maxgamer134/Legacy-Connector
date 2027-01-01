@@ -124,7 +124,7 @@ public class EntityXPOrb extends Entity {
     @Override
     public boolean handleWaterMovement() {
         return mcc$entity != null && (mcc$entity.updateFluidHeightAndDoFluidPushing(net.minecraft.tags.FluidTags.WATER, 0.014D)
-                || org.kylebeep.legacyconnector.v1_12_2.bridge.FluidBridge1122.inWater(mcc$entity));
+                || mcc$get$world(this).handleMaterialAcceleration(getEntityBoundingBox(), legacyconnector.v1_12_2.net.minecraft.block.material.Material.WATER, this));
     }
 
     @Override

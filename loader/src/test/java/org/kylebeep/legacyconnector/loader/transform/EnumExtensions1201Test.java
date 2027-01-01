@@ -286,6 +286,117 @@ class EnumExtensions1201Test implements Opcodes {
         assertEquals(Map.of("net/minecraft/world/item/Rarity\tMYMOD_muteki", "muteki"), r.renamed);
     }
 
+    private static final String CLIENT = "org/kylebeep/legacyconnector/v1_20_1/migrate/ClientCompat";
+    private static final String BIND = "org/kylebeep/legacyconnector/v1_20_1/migrate/EnumBind";
+    private static final String POSE = "net/minecraft/client/model/HumanoidModel$ArmPose";
+    private static final String POSE_DESC = "(Ljava/lang/String;ZLnet/neoforged/neoforge/client/IArmPoseTransformer;)L" + POSE + ";";
+
+    private static ClassNode poses() {
+        ClassNode poses = empty("mod/Poses", "java/lang/Enum");
+        for (String name : List.of("SPEAR", "MYMOD_THROW")) {
+            poses.fields.add(new org.objectweb.asm.tree.FieldNode(ACC_PUBLIC | ACC_STATIC | ACC_FINAL | ACC_ENUM, name, "Lmod/Poses;", null, null));
+        }
+        poses.fields.add(new org.objectweb.asm.tree.FieldNode(ACC_PRIVATE | ACC_STATIC | ACC_FINAL | ACC_SYNTHETIC, "$VALUES", "[Lmod/Poses;", null, null));
+        return poses;
+    }
+
+    /** {@code for (Poses p : Poses.values()) ArmPose.create(p.name(), false, transformer)}: the body of such a loop. */
+    private static ClassNode createsFrom(String owner) {
+        ClassNode n = empty("mod/Client", "java/lang/Object");
+        MethodNode each = new MethodNode(ACC_PRIVATE | ACC_STATIC | ACC_SYNTHETIC, "lambda$bootstrap$1", "(L" + owner + ";)V", null, null);
+        each.visitVarInsn(ALOAD, 0);
+        each.visitMethodInsn(INVOKEVIRTUAL, owner, "name", "()Ljava/lang/String;", false);
+        each.visitInsn(ICONST_0);
+        each.visitInsn(ACONST_NULL);
+        each.visitMethodInsn(INVOKESTATIC, CLIENT, "createArmPose", POSE_DESC, false);
+        each.visitInsn(POP);
+        each.visitInsn(RETURN);
+        each.visitMaxs(3, 1);
+        n.methods.add(each);
+        return n;
+    }
+
+    private static ClassNode read(byte[] bytes) throws Exception {
+        ClassNode out = new ClassNode();
+        new ClassReader(bytes).accept(out, 0);
+        // the stack sizes hold
+        for (MethodNode m : out.methods) new org.objectweb.asm.tree.analysis.Analyzer<>(new org.objectweb.asm.tree.analysis.SourceInterpreter()).analyze(out.name, m);
+        return out;
+    }
+
+    private static List<String> calls(MethodNode m) {
+        List<String> calls = new ArrayList<>();
+        for (AbstractInsnNode in : m.instructions) if (in instanceof org.objectweb.asm.tree.MethodInsnNode c) calls.add(c.owner + "." + c.name);
+        return calls;
+    }
+
+    @Test
+    void namesTakenFromAnEnumOfTheModDeclareOneConstantForEachOfIts() throws Exception {
+        Map<String, byte[]> classes = new LinkedHashMap<>();
+        for (ClassNode c : List.of(createsFrom("mod/Poses"), poses())) classes.put(c.name + ".class", written(c));
+        EnumExtensions1201.Result r = EnumExtensions1201.apply(classes, "mymod");
+        assertTrue(r.unresolved.isEmpty(), r.unresolved.toString());
+        assertEquals(List.of("MYMOD_SPEAR", "MYMOD_THROW"), r.entries.stream().map(EnumExtensions1201.Entry::field).toList());
+        assertEquals(Map.of(POSE + "\tMYMOD_SPEAR", "SPEAR"), r.renamed);
+        assertEquals(List.of("mod/Poses.name", BIND + ".field", CLIENT + ".createArmPose"), calls(read(classes.get("mod/Client.class")).methods.get(0)),
+                "the call asks for the field this mod declared");
+    }
+
+    @Test
+    void aNameFromAClassThatIsNoEnumOfTheJarStaysUndeclared() {
+        byte[] client = written(createsFrom("mod/Elsewhere"));
+        Map<String, byte[]> classes = new LinkedHashMap<>(Map.of("mod/Client.class", client, "mod/Elsewhere.class", written(empty("mod/Elsewhere", "java/lang/Object"))));
+        EnumExtensions1201.Result r = EnumExtensions1201.apply(classes, "mymod");
+        assertTrue(r.entries.isEmpty());
+        assertEquals(1, r.unresolved.size());
+        assertEquals(client, classes.get("mod/Client.class"));
+    }
+
+    /** {@code ArmPose.valueOf(name())} and {@code map(ArmPose::valueOf)}; another enum's valueOf is not touched. */
+    @Test
+    void valueOfAnExtendedEnumAsksTheLayerWithTheModsId() throws Exception {
+        String desc = "(Ljava/lang/String;)L" + POSE + ";";
+        ClassNode n = empty("mod/Lookup", "java/lang/Object");
+        MethodNode get = new MethodNode(ACC_PUBLIC | ACC_STATIC, "get", desc, null, null);
+        get.visitVarInsn(ALOAD, 0);
+        get.visitMethodInsn(INVOKESTATIC, POSE, "valueOf", desc, false);
+        get.visitInsn(ARETURN);
+        get.visitMaxs(1, 1);
+        n.methods.add(get);
+        MethodNode other = new MethodNode(ACC_PUBLIC | ACC_STATIC, "other", "(Ljava/lang/String;)Lmod/Poses;", null, null);
+        other.visitVarInsn(ALOAD, 0);
+        other.visitMethodInsn(INVOKESTATIC, "mod/Poses", "valueOf", "(Ljava/lang/String;)Lmod/Poses;", false);
+        other.visitInsn(ARETURN);
+        other.visitMaxs(1, 1);
+        n.methods.add(other);
+        MethodNode reference = new MethodNode(ACC_PUBLIC | ACC_STATIC, "reference", "()Ljava/util/function/Function;", null, null);
+        reference.visitInvokeDynamicInsn("apply", "()Ljava/util/function/Function;", new org.objectweb.asm.Handle(H_INVOKESTATIC,
+                "java/lang/invoke/LambdaMetafactory", "metafactory", "(Ljava/lang/invoke/MethodHandles$Lookup;Ljava/lang/String;Ljava/lang/invoke/MethodType;"
+                + "Ljava/lang/invoke/MethodType;Ljava/lang/invoke/MethodHandle;Ljava/lang/invoke/MethodType;)Ljava/lang/invoke/CallSite;", false),
+                org.objectweb.asm.Type.getMethodType("(Ljava/lang/Object;)Ljava/lang/Object;"),
+                new org.objectweb.asm.Handle(H_INVOKESTATIC, POSE, "valueOf", desc, false), org.objectweb.asm.Type.getMethodType(desc));
+        reference.visitInsn(ARETURN);
+        reference.visitMaxs(1, 0);
+        n.methods.add(reference);
+        Map<String, byte[]> classes = new LinkedHashMap<>(Map.of("mod/Lookup.class", written(n)));
+
+        assertEquals(2, EnumExtensions1201.lookups(classes, "mymod"));
+        ClassNode out = read(classes.get("mod/Lookup.class"));
+        assertEquals(List.of(BIND + ".valueOf"), calls(out.methods.get(0)));
+        List<Object> constants = new ArrayList<>();
+        for (AbstractInsnNode in : out.methods.get(0).instructions) if (in instanceof LdcInsnNode l) constants.add(l.cst);
+        assertEquals(List.of(org.objectweb.asm.Type.getObjectType(POSE), "mymod"), constants);
+        assertEquals(List.of("mod/Poses.valueOf"), calls(out.methods.get(1)));
+        org.objectweb.asm.Handle taken = null;
+        for (AbstractInsnNode in : out.methods.get(2).instructions) {
+            if (in instanceof org.objectweb.asm.tree.InvokeDynamicInsnNode made) taken = (org.objectweb.asm.Handle) made.bsmArgs[1];
+        }
+        assertEquals("mod/Lookup", taken.getOwner());
+        assertEquals(taken.getName(), out.methods.get(3).name);
+        assertEquals(desc, out.methods.get(3).desc);
+        assertEquals(List.of(BIND + ".valueOf"), calls(out.methods.get(3)));
+    }
+
     @Test
     void armPoseUsesFmlParameterProviderInsteadOfANullTransformer() {
         EnumExtensions1201.Spec spec = EnumExtensions1201.SPECS.stream()

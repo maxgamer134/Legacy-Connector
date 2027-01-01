@@ -75,8 +75,17 @@ public abstract class EntityAgeable extends EntityCreature {
         setScale(mcc$scale > 0.0F ? mcc$scale : 1.0F);
     }
 
+    /** Animals of mods for 1.4.7 and older: a child was drawn smaller, its box was the grown one's. */
+    private static final ClassValue<Boolean> WHOLE = new ClassValue<>() {
+        @Override
+        protected Boolean computeValue(Class<?> c) {
+            return "1.4.7".equals(legacyconnector.v1_6_4.net.minecraft.util.Ids.versionOf(c));
+        }
+    };
+
     /** Sizes the entity to its unscaled size times {@code scale}. */
     protected void setScale(float scale) {
+        if (WHOLE.get(getClass())) scale = 1.0F;
         mcc$scale = scale;
         if (field_98056_d == 0.0F && field_98057_e == 0.0F) return; // the game's own animal, which has its size and is half as big as a child already
         super.setSize(field_98056_d * scale, field_98057_e * scale);

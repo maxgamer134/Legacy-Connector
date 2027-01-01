@@ -36,7 +36,7 @@ public class EntityList {
             {"Item", "1", "item.EntityItem"}, {"XPOrb", "2", "item.EntityXPOrb"}, {"LeashKnot", "8", "EntityLeashKnot"},
             {"Painting", "9", "item.EntityPainting"}, {"Arrow", "10", "projectile.EntityArrow"}, {"Snowball", "11", "projectile.EntitySnowball"},
             {"Fireball", "12", "projectile.EntityLargeFireball"}, {"SmallFireball", "13", "projectile.EntitySmallFireball"},
-            {"ThrownEnderpearl", "14", "projectile.EntityEnderPearl"}, {"EyeOfEnderSignal", "15", "item.EntityEnderEye"},
+            {"ThrownEnderpearl", "14", "item.EntityEnderPearl"}, {"EyeOfEnderSignal", "15", "item.EntityEnderEye"},
             {"ThrownPotion", "16", "projectile.EntityPotion"}, {"ThrownExpBottle", "17", "item.EntityExpBottle"},
             {"ItemFrame", "18", "item.EntityItemFrame"}, {"WitherSkull", "19", "projectile.EntityWitherSkull"},
             {"PrimedTnt", "20", "item.EntityTNTPrimed"}, {"FallingSand", "21", "item.EntityFallingBlock"},

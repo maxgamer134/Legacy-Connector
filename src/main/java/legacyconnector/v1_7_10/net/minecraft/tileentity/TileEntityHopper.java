@@ -127,7 +127,7 @@ public class TileEntityHopper extends TileEntity implements IHopper {
 
     @Override
     public void markDirty() {
-        if (mcc$hopper != null) mcc$hopper.setChanged();
+        if (mcc$hopper != null) org.kylebeep.legacyconnector.core.NeighbourUpdates.changed(mcc$hopper);
         else super.markDirty();
     }
 

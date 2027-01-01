@@ -59,4 +59,9 @@ public class ShaderUniform {
             float m20, float m21, float m22, float m23, float m30, float m31, float m32, float m33) {
         if (mcc$modern != null) mcc$modern.setMat4x4(m00, m01, m02, m03, m10, m11, m12, m13, m20, m21, m22, m23, m30, m31, m32, m33);
     }
+
+    /** The matrix row by row, in the order the sixteen numbers go into {@code set}. */
+    public void set(javax.vecmath.Matrix4f m) {
+        set(m.m00, m.m01, m.m02, m.m03, m.m10, m.m11, m.m12, m.m13, m.m20, m.m21, m.m22, m.m23, m.m30, m.m31, m.m32, m.m33);
+    }
 }

@@ -212,6 +212,11 @@ public abstract class Render<T extends Entity> {
         return shadowSize;
     }
 
+    /** How dark the shadow is, 1 for a full one ({@code renderShadow}). */
+    public float mcc$shadowOpaque() {
+        return shadowOpaque;
+    }
+
     /** {@link #mcc$shadowSize()} for this entity: 1.12.2 scaled a mob's shadow with its size and halved a young one's. */
     public float mcc$shadowSize(Entity entity) {
         float size = mcc$shadowSize();

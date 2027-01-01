@@ -16,6 +16,15 @@ import org.objectweb.asm.Type;
  * descriptor, and the descriptor fits the call: a static call keeps its arguments, an instance call adds the receiver first, a constructor returns an object.
  */
 class LinkGaps1192RowsTest {
+    /** 1.16 to 1.19.2 had {@code InteractWith.of} with one filter, of the other mob; the row named the form with two, which only 1.19.3 has. */
+    @Test
+    void meetingAnotherMobTakesOneFilter() throws Exception {
+        String head = "(Lnet/minecraft/world/entity/EntityType;ILjava/util/function/Predicate;Lnet/minecraft/world/entity/ai/memory/MemoryModuleType;FI)L";
+        String[] row = Files.readAllLines(Path.of("loader/src/main/resources/legacyconnector/forward/1.19.2/mc-calls.tsv")).stream()
+                .filter(l -> l.startsWith("net/minecraft/world/entity/ai/behavior/InteractWith\tof\t" + head)).map(l -> l.split("\t", -1)).findFirst().orElseThrow();
+        assertTrue(Arrays.stream(BrainTasks1192.class.getMethods()).anyMatch(m -> m.getName().equals(row[4]) && Type.getMethodDescriptor(m).equals(row[5])), row[5]);
+    }
+
     @Test
     void everyRowHasItsHelper() throws Exception {
         int checked = 0;

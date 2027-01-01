@@ -19,6 +19,7 @@ import java.util.List;
 import java.util.Random;
 import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.WorldGenLevel;
+import org.kylebeep.legacyconnector.v1_16_5.migrate.Misc1165;
 import org.kylebeep.legacyconnector.v1_18_2.migrate.Random1182;
 
 /**
@@ -36,15 +37,20 @@ public abstract class StructureStart1171<C extends FeatureConfiguration> impleme
     private final StructureFeature1171<C> feature;
     private final ChunkPos chunkPos;
     private int references;
-    /** 1.16's bounding box field (a start set it with {@link #calculateBoundingBox}; null until then). */
+    /**
+     * Up to 1.16 the start's box itself: the constructor's, then what {@link #calculateBoundingBox} or the start's own code makes it. In 1.17 the box last
+     * worked out ({@code cachedBoundingBox}); null until then.
+     */
     protected BoundingBox boundingBox;
+    /** The start was made with a box of its own (up to 1.16): the box is the field, not what the pieces would give. */
+    private boolean ownBox;
     /** 1.14's biome field. */
     protected Biome biome;
     /** The pieces are placed already: this start is asked for what it does beside them ({@link #afterPlace}). */
     private boolean placed;
 
     /** 1.16's {@code StructureStart.INVALID_START}: what the 1.16 queries answered when no start is there. */
-    public static final StructureStart1171<?> INVALID_START = new StructureStart1171<FeatureConfiguration>(null, new ChunkPos(0, 0), 0, 0L) {
+    public static final StructureStart1171<?> INVALID_START = new StructureStart1171<FeatureConfiguration>(null, 0, 0, Misc1165.unknownBox(), 0, 0L) {
         @Override
         public boolean isValid() {
             return false;
@@ -55,6 +61,7 @@ public abstract class StructureStart1171<C extends FeatureConfiguration> impleme
     public StructureStart1171(StructureFeature1171<C> feature, int chunkX, int chunkZ, BoundingBox box, int references, long seed) {
         this(feature, new ChunkPos(chunkX, chunkZ), references, seed);
         this.boundingBox = box;
+        this.ownBox = true;
     }
 
     /** 1.14's constructor, which also took the biome. */
@@ -98,8 +105,7 @@ public abstract class StructureStart1171<C extends FeatureConfiguration> impleme
     }
 
     public BoundingBox getBoundingBox() {
-        if (pieces.isEmpty() && boundingBox != null) return boundingBox;
-        return createBoundingBox();
+        return ownBox ? boundingBox : (boundingBox = createBoundingBox());
     }
 
     /** 1.17's hook for the box (a start with terrain adaption answers {@code super.createBoundingBox().inflate(12)}). */
@@ -108,9 +114,14 @@ public abstract class StructureStart1171<C extends FeatureConfiguration> impleme
                 .orElseGet(() -> new BoundingBox(chunkPos.getMinBlockX(), 0, chunkPos.getMinBlockZ(), chunkPos.getMaxBlockX(), 0, chunkPos.getMaxBlockZ()));
     }
 
-    /** 1.16: the start's box becomes the box around its pieces. */
+    /** 1.16: the start's box becomes the box around its pieces, the empty one without pieces. */
     protected void calculateBoundingBox() {
-        this.boundingBox = getBoundingBox();
+        if (!ownBox) {
+            this.boundingBox = createBoundingBox();
+            return;
+        }
+        this.boundingBox = Misc1165.unknownBox();
+        for (StructurePiece piece : pieces) this.boundingBox.encapsulate(piece.getBoundingBox());
     }
 
     public int getChunkX() {
@@ -147,6 +158,7 @@ public abstract class StructureStart1171<C extends FeatureConfiguration> impleme
             for (StructurePiece piece : pieces) {
                 if (piece.getBoundingBox().intersects(box)) piece.postProcess(level, structures, generator, source, box, chunk, reference);
             }
+            if (ownBox) calculateBoundingBox();
         }
     }
 
@@ -251,6 +263,7 @@ public abstract class StructureStart1171<C extends FeatureConfiguration> impleme
             super(feature, start.getChunkPos(), start.getReferences(), 0L);
             this.start = start;
             this.pieces.addAll(start.getPieces());
+            this.boundingBox = start.getBoundingBox();
         }
 
         @Override
@@ -286,7 +299,7 @@ public abstract class StructureStart1171<C extends FeatureConfiguration> impleme
     /** 1.17: moves every piece down so the structure's top lies at least {@code offset} below sea level (mineshafts, monuments). */
     protected void moveBelowSeaLevel(int seaLevel, int minY, Random random, int offset) {
         int top = seaLevel - offset;
-        BoundingBox box = getBoundingBox();
+        BoundingBox box = ownBox ? boundingBox : getBoundingBox();
         int y = box.getYSpan() + minY + 1;
         if (y < top) y += random.nextInt(top - y);
         offsetPiecesVertically(y - box.maxY());
@@ -294,13 +307,14 @@ public abstract class StructureStart1171<C extends FeatureConfiguration> impleme
 
     /** 1.17: moves every piece to a random height between {@code minY} and {@code maxY}. */
     protected void moveInsideHeights(Random random, int minY, int maxY) {
-        BoundingBox box = getBoundingBox();
+        BoundingBox box = ownBox ? boundingBox : getBoundingBox();
         int room = maxY - minY + 1 - box.getYSpan();
         int y = room > 1 ? minY + random.nextInt(room) : minY;
         offsetPiecesVertically(y - box.minY());
     }
 
     protected void offsetPiecesVertically(int dy) {
+        if (ownBox) boundingBox.move(0, dy, 0);
         for (StructurePiece piece : pieces) piece.move(0, dy, 0);
     }
 }

@@ -15,6 +15,7 @@ import legacyconnector.v1_12_2.net.minecraft.entity.ai.EntityAIBase;
 import legacyconnector.v1_12_2.net.minecraft.entity.ai.EntityAINearestAttackableTarget;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.goal.AvoidEntityGoal;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.GoalSelector;
@@ -83,18 +84,21 @@ public final class NativeGoals1122 {
     @SuppressWarnings({"unchecked", "rawtypes"})
     private static Switch switchFor(EntityLiving owner, Goal goal, boolean targets) throws ReflectiveOperationException {
         if (!(owner instanceof EntityCreature creature)) return null;
+        Mob mob = owner.mcc$entity instanceof Mob m ? m : null;
         if (goal instanceof AvoidEntityGoal<?> avoid && AVOID_CLASS != null && AVOID_DIST != null && AVOID_WALK != null && AVOID_SPRINT != null) {
             Class<?> legacy = legacyOf((Class<?>) AVOID_CLASS.get(avoid));
             if (legacy == null) return null;
             EntityAIAvoidEntity view = new EntityAIAvoidEntity(creature, legacy, AVOID_DIST.getFloat(avoid), AVOID_WALK.getDouble(avoid), AVOID_SPRINT.getDouble(avoid));
-            return new Switch(goal, view, legacy, view::mcc$classToAvoid, targets);
+            return new Switch(goal, view, legacy, view::mcc$classToAvoid, targets, mob);
         }
         if (goal instanceof NearestAttackableTargetGoal<?> target && TARGET_TYPE != null && TARGET_INTERVAL != null && MUST_SEE != null && MUST_REACH != null) {
             Class<?> legacy = legacyOf((Class<?>) TARGET_TYPE.get(target));
             if (legacy == null) return null;
-            EntityAINearestAttackableTarget view = new EntityAINearestAttackableTarget(creature, (Class) legacy, TARGET_INTERVAL.getInt(target),
+            int chance = TARGET_INTERVAL.getInt(target) * 2; // the goal keeps half of what it was given, for being asked in every second tick
+            EntityAINearestAttackableTarget view = new EntityAINearestAttackableTarget(creature, (Class) legacy, chance,
+                    
                     MUST_SEE.getBoolean(target), MUST_REACH.getBoolean(target), null);
-            return new Switch(goal, view, legacy, view::mcc$targetClass, targets);
+            return new Switch(goal, view, legacy, view::mcc$targetClass, targets, mob);
         }
         return null;
     }
@@ -146,16 +150,18 @@ public final class NativeGoals1122 {
         private final Object original;
         private final Supplier<Object> key;
         private final boolean targets;
+        private final Mob mob;
         private Goal active;
         private Object activeFor;
 
         @SuppressWarnings({"unchecked", "rawtypes"})
-        Switch(Goal nativeGoal, EntityAIBase view, Object original, Supplier key, boolean targets) {
+        Switch(Goal nativeGoal, EntityAIBase view, Object original, Supplier key, boolean targets, Mob mob) {
             this.nativeGoal = nativeGoal;
             this.view = view;
             this.original = original;
             this.key = key;
             this.targets = targets;
+            this.mob = mob;
             this.active = nativeGoal;
             this.activeFor = original;
             EnumSet<Flag> flags = EnumSet.noneOf(Flag.class);
@@ -176,7 +182,7 @@ public final class NativeGoals1122 {
             Object now = key.get();
             if (now != activeFor) {
                 activeFor = now;
-                active = now == original ? nativeGoal : new LegacyGoal1122(view, targets);
+                active = now == original ? nativeGoal : new LegacyGoal1122(view, targets, mob);
             }
             return active.canUse();
         }
@@ -215,6 +221,7 @@ public final class NativeGoals1122 {
     /** A mob's own goal with no 1.12 task class to stand for it: answers through the goal (the selector runs it). */
     public static final class NativeTask extends EntityAIBase {
         private final Goal goal;
+        private final int ownBits;
 
         NativeTask(Goal goal) {
             this.goal = goal;
@@ -223,6 +230,12 @@ public final class NativeGoals1122 {
             if (goal.getFlags().contains(Goal.Flag.LOOK)) bits |= 2;
             if (goal.getFlags().contains(Goal.Flag.JUMP)) bits |= 4;
             setMutexBits(bits);
+            ownBits = bits;
+        }
+
+        /** Whether no mod gave this task other mutex bits. */
+        boolean keepsFlags() {
+            return getMutexBits() == ownBits;
         }
 
         public Goal goal() {

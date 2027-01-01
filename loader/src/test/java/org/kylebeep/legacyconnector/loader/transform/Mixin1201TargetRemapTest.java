@@ -956,8 +956,8 @@ class Mixin1201TargetRemapTest implements Opcodes {
                 TargetRemap.Entry e = TargetRemap.method(f[1], f[2], f[3]);
                 assertNotNull(e, line);
                 String name = e.newName() != null ? e.newName() : TargetRemap.renamed(f[1], f[2]); // name= flag, R rows: the 1.21.1 name of a renamed method
-                // a native library's class (Sodium, Jade) is not in the index: SodiumRenderRows1201Test
-                if (!f[1].startsWith("net/caffeinemc/") && !f[1].startsWith("snownee/jade/")) assertTrue(McMembers1201.get(f[1]).methods().contains(name + e.newDesc())
+                // a native library's class (Sodium, Embeddium, Jade) is not in the index: SodiumRenderRows1201Test
+                if (!f[1].startsWith("net/caffeinemc/") && !f[1].startsWith("org/embeddedt/") && !f[1].startsWith("snownee/jade/")) assertTrue(McMembers1201.get(f[1]).methods().contains(name + e.newDesc())
                         || TargetRemap.emulated(f[1], name).contains(e.newDesc()), "1.21.1 or the layer (E row) has " + f[1] + "." + name + e.newDesc());
                 assertEquals(Type.getArgumentTypes(f[3]).length, e.argMap().size(), "one source per old parameter: " + line);
                 rows++;

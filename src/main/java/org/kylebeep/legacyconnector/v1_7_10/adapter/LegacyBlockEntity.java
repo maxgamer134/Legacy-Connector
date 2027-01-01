@@ -200,7 +200,7 @@ public class LegacyBlockEntity extends BlockEntity implements org.kylebeep.legac
         legacy = te;
         HOSTS.changed(level);
         if (te != null) attach(te);
-        setChanged();
+        org.kylebeep.legacyconnector.core.NeighbourUpdates.changed(this);
         tickerMayChange();
     }
 

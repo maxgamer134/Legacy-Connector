@@ -211,11 +211,11 @@ public final class Blocks1152 {
 
     /**
      * {@code Properties.copy(block)}: 1.15.2 copied the material and the number {@code Block.lightEmission}. 1.21.1 copies the block's function of the state, and the one of a
-     * furnace, lamp or redstone ore fails on a block without a lit state.
+     * furnace, lamp or redstone ore fails on a block without a lit state. The map colour was one value too ({@link #blockColor}).
      */
     public static BlockBehaviour.Properties copy(BlockBehaviour source) {
         BlockBehaviour.Properties p = answers(Materials1192.copied(org.kylebeep.legacyconnector.v1_20_1.migrate.MiscCompat.copyProperties(source), source));
-        return source instanceof Block block ? p.lightLevel(new OneLight(blockLight(block))) : p;
+        return source instanceof Block block ? p.mapColor(blockColor(block)).lightLevel(new OneLight(blockLight(block))) : p;
     }
 
     /** {@code properties.lightLevel(int)} (Forge {@code lightValue}). */
@@ -223,9 +223,18 @@ public final class Blocks1152 {
         return properties.lightLevel(new OneLight(light));
     }
 
-    /** The field {@code block.materialColor}. */
+    /**
+     * The field {@code block.materialColor}. LogBlock and BedBlock answered another colour for an upright log and the foot of a bed than this field held (the
+     * bark, the wool): the two states 1.21.1 has as their default.
+     */
     public static MapColor blockColor(Block block) {
-        return block.defaultMapColor();
+        BlockState state = block.defaultBlockState();
+        if (block instanceof net.minecraft.world.level.block.RotatedPillarBlock && state.hasProperty(BlockStateProperties.AXIS))
+            state = state.setValue(BlockStateProperties.AXIS, Direction.Axis.X);
+        else if (block instanceof net.minecraft.world.level.block.BedBlock && state.hasProperty(BlockStateProperties.BED_PART))
+            state = state.setValue(BlockStateProperties.BED_PART, net.minecraft.world.level.block.state.properties.BedPart.HEAD);
+        else return block.defaultMapColor();
+        return state.getMapColor(net.minecraft.world.level.EmptyBlockGetter.INSTANCE, BlockPos.ZERO);
     }
 
     // 1.15's own answers (1.16 moved them into the block's properties)

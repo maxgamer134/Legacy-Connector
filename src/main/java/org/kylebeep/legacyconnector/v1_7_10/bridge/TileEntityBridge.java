@@ -271,7 +271,8 @@ public final class TileEntityBridge {
 
     /** Whether a lookup takes what is loaded and never loads a chunk: the server stops, or a mod is told that a chunk goes. */
     private static boolean looksOnly(net.minecraft.server.level.ServerLevel level) {
-        return !org.kylebeep.legacyconnector.core.Servers.live(level.getServer()) || org.kylebeep.legacyconnector.core.UnloadingChunk.inEvent();
+        return !org.kylebeep.legacyconnector.core.Servers.live(level.getServer()) || org.kylebeep.legacyconnector.core.UnloadingChunk.inEvent()
+                || org.kylebeep.legacyconnector.core.UnloadingChunk.leavingTile();
     }
 
     /** Whether a running server's world is asked by a thread that is not the server's. Not so for generators: their level is a WorldGenRegion, so their tiles are made. */
@@ -305,7 +306,7 @@ public final class TileEntityBridge {
                 && (org.kylebeep.legacyconnector.core.worldgen.GenerationMonitors.heldHere() || live.getServer().isRunning()
                         && !org.kylebeep.legacyconnector.core.LegacyChunkRead.ready(live, pos.getX(), pos.getZ()))) return null;
         var be = still != null ? still : blockEntityAt(world.mcc$level(), pos);
-        if (be == null && world.mcc$level() instanceof net.minecraft.server.level.ServerLevel stopping && !stopping.getServer().isRunning()) return stateView(world, pos); // which waits for nothing
+        if (be == null && world.mcc$level() instanceof net.minecraft.server.level.ServerLevel level && looksOnly(level)) return stateView(world, pos); // which waits for nothing
         // "none" on another thread does not mean that it was never made: a new one here took the place of the full tank, with every frame drawn (#770)
         if (be == null && otherThread(world.mcc$level())) return stateView(world, pos); // a note block's is never "not made yet"
         if (be == null && world.mcc$level() instanceof net.minecraft.world.level.Level live) {

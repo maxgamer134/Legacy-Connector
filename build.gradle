@@ -498,8 +498,9 @@ tasks.named('test', Test) {
     }
     // test classes run in 2 JVMs (each class stays in one; capped by --max-workers): a one-file gate's tests took 61 s instead of 119 s. -PtestForks=N
     maxParallelForks = (project.findProperty('testForks') ?: '2').toString() as int
-    // Gradle gives 512 MB: a JVM that gets both the game's data fixers and the world generation tests keeps about 530 MB (measured 2026-12-23)
-    maxHeapSize = '1g'
+    // Gradle gives 512 MB: a JVM that gets both the game's data fixers and the world generation tests keeps about 530 MB (measured 2026-12-23).
+    // With 1 GB two whole runs of 2026-12-31 ended in "Java heap space" without a failed test; with 2 GB the same tests pass
+    maxHeapSize = '2g'
     // ModJarFilesTest opens a class-only translation through the union filesystem, which takes the JDK's private lookup as it does in the game
     jvmArgs '--add-opens', 'java.base/java.lang.invoke=ALL-UNNAMED'
     // ShimClientTypesTest: ./gradlew test --tests '*ShimClientTypesTest' -Dshim.client.update=true rewrites tools/dev/shim-client-baseline.txt (shrinking only)
@@ -713,6 +714,20 @@ def checkProjectileHost = tasks.register('checkProjectileHost', Exec) {
     commandLine isWin ? ['python', 'tools/dev/gen_projectile_host.py', '--check'] : ['python3', 'tools/dev/gen_projectile_host.py', '--check']
 }
 tasks.named('check') { dependsOn checkProjectileHost }
+// the block hosts of 1.7.10 and 1.12.2 are generated from LegacyBlockCore and Legacy1122BlockCore (tools/dev/gen_block_hosts.py): they must be current
+def checkBlockHosts = tasks.register('checkBlockHosts', Exec) {
+    outputs.upToDateWhen { false }
+    def isWin = System.getProperty('os.name').toLowerCase().contains('win')
+    commandLine isWin ? ['python', 'tools/dev/gen_block_hosts.py', '--check'] : ['python3', 'tools/dev/gen_block_hosts.py', '--check']
+}
+tasks.named('check') { dependsOn checkBlockHosts }
+// the Forestry 4 base classes are generated from the API interfaces beside them (tools/gen_forestry_bases_1710.py): they must be current
+def checkForestryBases = tasks.register('checkForestryBases', Exec) {
+    outputs.upToDateWhen { false }
+    def isWin = System.getProperty('os.name').toLowerCase().contains('win')
+    commandLine isWin ? ['python', 'tools/gen_forestry_bases_1710.py', '--check'] : ['python3', 'tools/gen_forestry_bases_1710.py', '--check']
+}
+tasks.named('check') { dependsOn checkForestryBases }
 // the unit tests of the Python tools: no build, no game
 def checkTools = tasks.register('checkTools', Exec) {
     outputs.upToDateWhen { false }

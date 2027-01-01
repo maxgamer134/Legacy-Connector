@@ -414,6 +414,11 @@ public final class BlockBridge {
      */
     private static boolean reads(VanillaInfo info, BlockState state) {
         if (state.isAir()) return info.legacyId() == 0;
+        // two old blocks that are one today: the table says which it reads as (a dead bush, not the tall grass that comes first and looks like one with metadata 0)
+        if (info.modern() == null && info.legacyId() >= 0 && !VanillaFlattening.splitsAcrossIds(state.getBlock())) {
+            int key = VanillaFlattening.legacyKey(state);
+            if (key >= 0) return key >> 4 == info.legacyId();
+        }
         return info.modern() == null || info.legacyId() >= 0 || BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString().equals(info.legacyName());
     }
 

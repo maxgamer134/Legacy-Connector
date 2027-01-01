@@ -137,11 +137,37 @@ public class PotionUtils {
         return stack;
     }
 
-    /** Adds the effect lines a potion item shows (effect, amplifier, duration and attribute changes, as the modern tooltip). */
+    private static String text(String key) {
+        return legacyconnector.v1_12_2.net.minecraft.util.text.translation.I18n.translateToLocal(key);
+    }
+
+    /** Adds the effect lines a potion item shows, colour codes included: grey for none, red or blue per effect, then what it changes when drunk. */
     public static void addPotionTooltip(legacyconnector.v1_12_2.net.minecraft.item.ItemStack stack, java.util.List<String> lines, float durationFactor) {
-        var modern = org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.toModern(stack);
-        var contents = modern.getOrDefault(net.minecraft.core.component.DataComponents.POTION_CONTENTS,
-                net.minecraft.world.item.alchemy.PotionContents.EMPTY);
-        contents.addPotionTooltip(c -> lines.add(c.getString()), durationFactor, 20.0F);
+        List<PotionEffect> effects = getEffectsFromStack(stack);
+        List<java.util.Map.Entry<String, legacyconnector.v1_12_2.net.minecraft.entity.ai.attributes.AttributeModifier>> changes = new ArrayList<>();
+        if (effects.isEmpty()) lines.add("\u00a77" + text("effect.none").trim());
+        for (PotionEffect effect : effects) {
+            String line = text(effect.getEffectName()).trim();
+            Potion potion = effect.getPotion();
+            for (var e : potion.getAttributeModifierMap().entrySet()) {
+                var own = e.getValue();
+                changes.add(java.util.Map.entry(e.getKey().getName(), new legacyconnector.v1_12_2.net.minecraft.entity.ai.attributes.AttributeModifier(own.getName(),
+                        potion.getAttributeModifierAmount(effect.getAmplifier(), own), own.getOperation())));
+            }
+            if (effect.getAmplifier() > 0) line += " " + text("potion.potency." + effect.getAmplifier()).trim();
+            if (effect.getDuration() > 20) line += " (" + Potion.getPotionDurationString(effect, durationFactor) + ")";
+            lines.add((potion.isBadEffect() ? "\u00a7c" : "\u00a79") + line);
+        }
+        if (changes.isEmpty()) return;
+        lines.add("");
+        lines.add("\u00a75" + text("potion.whenDrank"));
+        for (var change : changes) {
+            int operation = change.getValue().getOperation();
+            double amount = change.getValue().getAmount();
+            double shown = operation == 1 || operation == 2 ? amount * 100.0D : amount;
+            if (amount == 0.0D) continue;
+            lines.add((amount > 0.0D ? "\u00a79" : "\u00a7c") + legacyconnector.v1_12_2.net.minecraft.util.text.translation.I18n.translateToLocalFormatted(
+                    "attribute.modifier." + (amount > 0.0D ? "plus." : "take.") + operation, ItemStack.DECIMALFORMAT.format(Math.abs(shown)), text("attribute.name." + change.getKey())));
+        }
     }
 }

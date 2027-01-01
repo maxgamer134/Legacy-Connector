@@ -43,6 +43,40 @@ public final class EnumBind {
         return null;
     }
 
+    /** The field the loader declares for a constant name of the mod {@code modId}: the name itself when it starts with the mod id, else {@code MODID_name}. */
+    public static String field(String name, String modId) {
+        if (name == null || name.toLowerCase(java.util.Locale.ROOT).startsWith(modId.toLowerCase(java.util.Locale.ROOT))) return name;
+        return namespacedField(modId + ":" + name);
+    }
+
+    /**
+     * {@code valueOf(name)} of an enum mods extend, asked by the mod {@code modId}: the constant that mod created under the name, else the enum's own,
+     * else the one another mod created under it. As on Forge, a name nobody has is an {@link IllegalArgumentException}.
+     */
+    public static <E extends Enum<E>> E valueOf(String name, Class<E> type, String modId) {
+        // models ask every frame
+        Lookup key = new Lookup(type, name, modId);
+        Enum<?> found = LOOKUPS.get(key);
+        if (found == null) LOOKUPS.put(key, found = valueOf(name, type, modId, originalNames()));
+        return type.cast(found);
+    }
+
+    private record Lookup(Class<?> type, String name, String modId) {}
+
+    private static final Map<Lookup, Enum<?>> LOOKUPS = new ConcurrentHashMap<>();
+
+    static <E extends Enum<E>> E valueOf(String name, Class<E> type, String modId, Map<String, String> names) {
+        if (name != null) {
+            String own = name.isEmpty() ? null : field(name, modId);
+            E[] constants = type.getEnumConstants();
+            for (E e : constants) if (e.name().equals(own)) return e;
+            for (E e : constants) if (e.name().equals(name)) return e;
+            String other = renamedField(names, type.getName().replace('.', '/'), name);
+            for (E e : constants) if (e.name().equals(other)) return e;
+        }
+        return Enum.valueOf(type, name);
+    }
+
     private static volatile Map<String, String> originalNames;
 
     /**
@@ -55,7 +89,10 @@ public final class EnumBind {
 
     private static Map<String, String> originalNames() {
         Map<String, String> names = originalNames;
-        if (names == null) originalNames = names = readOriginalNames();
+        if (names == null) {
+            if (net.neoforged.fml.ModList.get() == null) return Map.of();   // asked before the mods are listed: read them when they are
+            originalNames = names = readOriginalNames();
+        }
         return names;
     }
 

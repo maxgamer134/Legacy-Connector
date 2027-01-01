@@ -51,7 +51,6 @@ C	net/minecraft/nbt/NBTTagByteArray	(Ljava/lang/String;[B)V	([B)V	drop
 # Items and players
 M	net/minecraft/item/Item	getItemDisplayName	(Lnet/minecraft/item/ItemStack;)Ljava/lang/String;	getItemStackDisplayName
 R	net/minecraft/item/ItemStack	setItemName	(Ljava/lang/String;)V	call-pop	setStackDisplayName	(Ljava/lang/String;)Lnet/minecraft/item/ItemStack;
-R	net/minecraft/item/Item	getStrVsBlock	(Lnet/minecraft/item/ItemStack;Lnet/minecraft/block/Block;I)F	droplast	getStrVsBlock	(Lnet/minecraft/item/ItemStack;Lnet/minecraft/block/Block;)F
 R	net/minecraft/entity/player/EntityPlayer	getCurrentPlayerStrVsBlock	(Lnet/minecraft/block/Block;ZI)F	droplast	getCurrentPlayerStrVsBlock	(Lnet/minecraft/block/Block;Z)F
 R	net/minecraft/entity/player/EntityPlayer	dropPlayerItem	(Lnet/minecraft/item/ItemStack;)Lnet/minecraft/entity/item/EntityItem;	append-int	dropPlayerItemWithRandomChoice	(Lnet/minecraft/item/ItemStack;Z)Lnet/minecraft/entity/item/EntityItem;	0
 R	cpw/mods/fml/common/event/FMLPreInitializationEvent	getModLog	()Ljava/util/logging/Logger;	static	legacyconnector/v1_6_4/forward/Forward164	getModLog	(Lcpw/mods/fml/common/event/FMLPreInitializationEvent;)Ljava/util/logging/Logger;
@@ -158,6 +157,7 @@ M	net/minecraft/potion/Potion	func_111184_a	(Lnet/minecraft/entity/ai/attributes
 M	net/minecraft/scoreboard/Scoreboard	func_96529_a	(Ljava/lang/String;Lnet/minecraft/scoreboard/ScoreObjective;)Lnet/minecraft/scoreboard/Score;	getValueFromObjective
 M	net/minecraft/scoreboard/Scoreboard	func_96539_a	(I)Lnet/minecraft/scoreboard/ScoreObjective;	getObjectiveInDisplaySlot
 F	net/minecraft/block/BlockHalfSlab	isDoubleSlab	isFullBlock
+F	net/minecraft/block/BlockStep	blockStepTypes	field_150006_b
 M	net/minecraft/entity/EntityLivingBase	func_142015_aE	()I	getLastAttackerTime
 R	net/minecraft/util/FoodStats	addStats	(Lnet/minecraft/item/ItemFood;)V	static	legacyconnector/v1_6_4/forward/Forward164	addFoodStats	(Lnet/minecraft/util/FoodStats;Lnet/minecraft/item/ItemFood;)V
 G	net/minecraft/client/Minecraft	statFileWriter	Lnet/minecraft/stats/StatFileWriter;	static	legacyconnector/v1_6_4/forward/Forward164	statFileWriter	(Lnet/minecraft/client/Minecraft;)Lnet/minecraft/stats/StatFileWriter;
@@ -200,7 +200,6 @@ G	net/minecraft/world/gen/structure/StructureComponent$BlockSelector	selectedBlo
 S	net/minecraft/world/gen/structure/StructureComponent$BlockSelector	selectedBlockId	I	legacyconnector/v1_6_4/forward/Forward164	setSelectedBlockId	(Lnet/minecraft/world/gen/structure/StructureComponent$BlockSelector;I)V
 R	net/minecraft/world/gen/structure/StructureComponent$BlockSelector	getSelectedBlockId	()I	static	legacyconnector/v1_6_4/forward/Forward164	selectedBlockId	(Lnet/minecraft/world/gen/structure/StructureComponent$BlockSelector;)I
 M	net/minecraft/entity/EntityLivingBase	func_110142_aN	()Lnet/minecraft/util/CombatTracker;	getCombatTracker
-R	net/minecraft/util/DamageSource	getDeathMessage	(Lnet/minecraft/entity/EntityLivingBase;)Lnet/minecraft/util/ChatMessageComponent;	static	legacyconnector/v1_6_4/forward/Forward164	deathMessage	(Lnet/minecraft/util/DamageSource;Lnet/minecraft/entity/EntityLivingBase;)Lnet/minecraft/util/ChatMessageComponent;
 R	net/minecraft/util/CombatTracker	func_94546_b	()Lnet/minecraft/util/ChatMessageComponent;	static	legacyconnector/v1_6_4/forward/Forward164	combatMessage	(Lnet/minecraft/util/CombatTracker;)Lnet/minecraft/util/ChatMessageComponent;
 M	net/minecraft/item/ItemDye	func_96603_a	(Lnet/minecraft/world/World;IIII)V	func_150918_a
 R	net/minecraft/client/renderer/texture/TextureAtlasSprite	getFrameTextureData	(I)[I	static	legacyconnector/v1_6_4/forward/Forward164	getFrameTextureData	(Lnet/minecraft/client/renderer/texture/TextureAtlasSprite;I)[I

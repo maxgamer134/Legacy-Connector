@@ -386,6 +386,59 @@ public class DataWatcher {
         return out.isEmpty() ? null : out;
     }
 
+    /** Every value in 1.7.10's bytes: type and id in one byte, then the value; 127 ends the list. */
+    public void func_151509_a(legacyconnector.v1_7_10.net.minecraft.network.PacketBuffer buffer) throws java.io.IOException {
+        for (WatchableObject o : watched.values()) mcc$write(buffer, o, value(o.dataValueId));
+        buffer.writeByte(127);
+    }
+
+    /** The given values in the same bytes. */
+    public static void writeWatchedListToPacketBuffer(List list, legacyconnector.v1_7_10.net.minecraft.network.PacketBuffer buffer) throws java.io.IOException {
+        if (list != null) for (Object o : list) mcc$write(buffer, (WatchableObject) o, ((WatchableObject) o).object);
+        buffer.writeByte(127);
+    }
+
+    private static void mcc$write(legacyconnector.v1_7_10.net.minecraft.network.PacketBuffer buffer, WatchableObject o, Object value) throws java.io.IOException {
+        buffer.writeByte((o.objectType << 5 | o.dataValueId & 31) & 255);
+        switch (o.objectType) {
+            case 0 -> buffer.writeByte((Byte) value);
+            case 1 -> buffer.writeShort((Short) value);
+            case 2 -> buffer.writeInt((Integer) value);
+            case 3 -> buffer.writeFloat((Float) value);
+            case 4 -> buffer.writeStringToBuffer((String) value);
+            case 5 -> buffer.writeItemStackToBuffer((ItemStack) value);
+            case 6 -> {
+                ChunkCoordinates at = (ChunkCoordinates) value;
+                buffer.writeInt(at.posX);
+                buffer.writeInt(at.posY);
+                buffer.writeInt(at.posZ);
+            }
+            default -> {
+            }
+        }
+    }
+
+    /** The values {@link #func_151509_a} wrote; null for none. */
+    public static List readWatchedListFromPacketBuffer(legacyconnector.v1_7_10.net.minecraft.network.PacketBuffer buffer) throws java.io.IOException {
+        List<WatchableObject> out = null;
+        for (byte b = buffer.readByte(); b != 127; b = buffer.readByte()) {
+            if (out == null) out = new ArrayList<>();
+            int type = (b & 224) >> 5;
+            Object value = switch (type) {
+                case 0 -> (Object) buffer.readByte();
+                case 1 -> (Object) buffer.readShort();
+                case 2 -> (Object) buffer.readInt();
+                case 3 -> (Object) buffer.readFloat();
+                case 4 -> buffer.readStringFromBuffer(32767);
+                case 5 -> buffer.readItemStackFromBuffer();
+                case 6 -> new ChunkCoordinates(buffer.readInt(), buffer.readInt(), buffer.readInt());
+                default -> null;
+            };
+            out.add(type > 6 ? null : new WatchableObject(type, b & 31, value));
+        }
+        return out;
+    }
+
     public List<WatchableObject> getAllWatched() {
         mcc$games();
         return new ArrayList<>(watched.values());

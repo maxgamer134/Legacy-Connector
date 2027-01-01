@@ -1108,6 +1108,19 @@ public class Block {
         return this.blockIcon;
     }
 
+    /** {@link #mcc$before17}'s answer: 0 not asked yet, 1 no, 2 yes. Every thread finds the same one. */
+    private byte mcc$era;
+
+    /**
+     * Whether a mod for 1.6.4 or older made this block. 1.7 gave several of the game's classes kinds, icons and drops of their own (red sand, nine flowers, two
+     * more woods); a block of such a mod inherits what the class had in its time. Asked for every face of a chunk: the answer is kept.
+     */
+    protected final boolean mcc$before17() {
+        byte era = mcc$era;
+        if (era == 0) mcc$era = era = (byte) (mcc$vanilla == null && legacyconnector.v1_6_4.net.minecraft.util.Ids.madeBefore17(this) ? 2 : 1);
+        return era == 2;
+    }
+
     /**
      * Minecraft 1.4.7: the tile {@code offset} past the block's own index on its sprite sheet, for a mod block built with a tile index; null for every
      * other block. The getIcon overrides of the vanilla classes such mods extend answer it first: their 1.7.10 icons (BlockFlower's dandelion) are not
@@ -1649,8 +1662,23 @@ public class Block {
         return took[0];
     }
 
+    /** All that 1.7.10's own Block.canPlaceBlockAt asked; for the classes that have their old rule here and need no answer of the modern block. */
+    protected final boolean mcc$spotFree(World world, int x, int y, int z) {
+        return world.getBlock(x, y, z).isReplaceable(world, x, y, z);
+    }
+
+    /**
+     * Whether this is the game's own plant and the game lets it stand where it does. An old mod may tick such a plant itself (a growth accelerator), and the old
+     * code then drops it from every ground the old game did not know; what a player planted on one of those stays, as it does at the game's own updates.
+     */
+    public final boolean mcc$standsToday(World world, int x, int y, int z) {
+        if (world == null || !mcc$vanillaShell() || world.getBlock(x, y, z) != this) return false;
+        var state = mcc$shellState(world, x, y, z);
+        return state != null && org.kylebeep.legacyconnector.core.worldgen.StandsToday.at(world.mcc$blockGetter(), state, new net.minecraft.core.BlockPos(x, y, z));
+    }
+
     public boolean canPlaceBlockAt(World world, int x, int y, int z) {
-        if (!world.getBlock(x, y, z).isReplaceable(world, x, y, z)) return false;
+        if (!mcc$spotFree(world, x, y, z)) return false;
         // a vanilla block whose class does not answer itself (a door, a crop, redstone wire...): whether its modern block survives there
         Boolean survives = mcc$shellSurvives(world, x, y, z);
         return survives == null || survives;
@@ -1674,7 +1702,9 @@ public class Block {
     }
 
     public boolean canBlockStay(World world, int x, int y, int z) {
-        // a vanilla block whose class does not answer itself (cake, cocoa...): the modern block at the position, as it stands there
+        // 1.7.10's own answer is yes; the blocks with a rule (plants, cake, carpet, repeaters...) have it in their class
+        if (mcc$vanilla == null || mcc$vanilla.legacyId() >= 0) return true;
+        // a block the old game did not have: the modern block at the position, as it stands there
         var state = mcc$shellState(world, x, y, z);
         if (state != null && world.mcc$blockGetter() instanceof net.minecraft.world.level.LevelReader reader) {
             try {

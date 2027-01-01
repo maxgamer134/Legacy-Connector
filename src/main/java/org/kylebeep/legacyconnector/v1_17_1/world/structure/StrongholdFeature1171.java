@@ -104,7 +104,7 @@ public class StrongholdFeature1171 extends VanillaStructureFeature1171 {
             StrongholdPieces.StartPiece start;
             do {
                 this.pieces.clear();
-                this.boundingBox = null;
+                this.boundingBox = org.kylebeep.legacyconnector.v1_16_5.migrate.Misc1165.unknownBox();
                 this.random.setLargeFeatureSeed(this.seed + (long) attempt++, chunkX, chunkZ);
                 StrongholdPieces.resetPieces();
                 start = new StrongholdPieces.StartPiece(this.random, (chunkX << 4) + 2, (chunkZ << 4) + 2);

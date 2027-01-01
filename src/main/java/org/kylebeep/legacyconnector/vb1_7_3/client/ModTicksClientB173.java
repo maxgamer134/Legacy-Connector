@@ -22,7 +22,10 @@ final class ModTicksClientB173 {
     /** Mouse and key events since the last turn of the hooks, and whether that turn polled for them ({@link HookInputB173}). */
     private static final List<Object> INPUT=new ArrayList<>();
     private static volatile HookInputB173.Polled polled=new HookInputB173.Polled(false,false);
-    private static int typedKey;
+    /** LWJGL 2 sent a key with its character: one that types waits for it, and comes alone when there is none. */
+    private static final org.kylebeep.legacyconnector.v1_7_10.client.LegacyKeyPairing KEYS=new org.kylebeep.legacyconnector.v1_7_10.client.LegacyKeyPairing();
+    /** Whether the hook has the key that {@link #KEYS} sends, and the window must not. */
+    private static boolean keyHeld;
     private static long lastTick=Long.MIN_VALUE;
     private static volatile net.minecraft.world.level.Level previous;
     private static Object remoteConnection;
@@ -56,31 +59,40 @@ final class ModTicksClientB173 {
             boolean screen,boolean paused,boolean focused,int[] metrics,HookScreensB173.Window window,List<Object> input){}
     static void install(){
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.RenderGuiEvent.Post event)->frame(event.getGuiGraphics()));
-        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.ClientTickEvent.Post event)->{remoteTick();SkyTexturesB173.tick();});
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.ClientTickEvent.Post event)->{KEYS.flush(ModTicksClientB173::typed);remoteTick();SkyTexturesB173.tick();});
         installScreens(net.neoforged.neoforge.common.NeoForge.EVENT_BUS);
         GameHookNetworkB173.installClient(new GameHookNetworkB173.Client(){
             public void ready(int session){var mc=Minecraft.getInstance();if(remoteConnection!=null&&remoteLevel!=null&&session==remoteSession&&remoteConnection==mc.getConnection()&&remoteLevel==mc.level){remoteReady=true;remoteFrame=null;}}
             public void frame(int session,CompoundTag frame){if(session==remoteSession&&remoteReady)remoteFrame=frame.copy();}
         });
     }
-    private static void installScreens(net.neoforged.bus.api.IEventBus bus){
+    static void installScreens(net.neoforged.bus.api.IEventBus bus){
         var first=net.neoforged.bus.api.EventPriority.HIGH;
         bus.addListener((net.neoforged.neoforge.client.event.ScreenEvent.Render.Post event)->{
             var drawing=over;
             if(drawing.shown()==event.getScreen()&&!drawing.gui().isEmpty())replay(event.getGuiGraphics(),drawing.gui(),false);
         });
-        bus.addListener((net.neoforged.neoforge.client.event.ScreenEvent.Opening event)->{synchronized(INPUT){INPUT.clear();}polled=new HookInputB173.Polled(false,false);});
+        bus.addListener((net.neoforged.neoforge.client.event.ScreenEvent.Opening event)->{synchronized(INPUT){INPUT.clear();}KEYS.clear();polled=new HookInputB173.Polled(false,false);});
         bus.addListener(first,(net.neoforged.neoforge.client.event.ScreenEvent.MouseButtonPressed.Pre event)->{if(mouse(event.getMouseX(),event.getMouseY(),event.getButton(),true,0))event.setCanceled(true);});
         bus.addListener(first,(net.neoforged.neoforge.client.event.ScreenEvent.MouseButtonReleased.Pre event)->{if(mouse(event.getMouseX(),event.getMouseY(),event.getButton(),false,0))event.setCanceled(true);});
         bus.addListener(first,(net.neoforged.neoforge.client.event.ScreenEvent.MouseScrolled.Pre event)->{if(mouse(event.getMouseX(),event.getMouseY(),-1,false,(int)Math.round(event.getScrollDeltaY()*120)))event.setCanceled(true);});
         bus.addListener(first,(net.neoforged.neoforge.client.event.ScreenEvent.KeyPressed.Pre event)->{
-            // LWJGL 2 sent a key with its character: one that types waits for it
-            typedKey=event.getKeyCode();
-            if(KeysB173.types(event.getKeyCode(),event.getModifiers())?ContentB173.hasScreenHooks()&&polled.keys()
-                    :key(event.getKeyCode(),true,KeysB173.character(event.getKeyCode(),event.getModifiers())))event.setCanceled(true);
+            if(!ContentB173.hasScreenHooks())return;
+            KEYS.flush(ModTicksClientB173::typed);keyHeld=polled.keys();
+            KeysB173.press(KEYS,event.getKeyCode(),event.getModifiers(),ModTicksClientB173::typed);
+            if(keyHeld)event.setCanceled(true);
         });
-        bus.addListener(first,(net.neoforged.neoforge.client.event.ScreenEvent.CharacterTyped.Pre event)->{if(key(typedKey,true,event.getCodePoint()))event.setCanceled(true);});
-        bus.addListener(first,(net.neoforged.neoforge.client.event.ScreenEvent.KeyReleased.Pre event)->{if(key(event.getKeyCode(),false,'\0'))event.setCanceled(true);});
+        bus.addListener(first,(net.neoforged.neoforge.client.event.ScreenEvent.CharacterTyped.Pre event)->{
+            if(!ContentB173.hasScreenHooks())return;
+            keyHeld=polled.keys();KEYS.character(event.getCodePoint(),ModTicksClientB173::typed);
+            if(keyHeld)event.setCanceled(true);
+        });
+        bus.addListener(first,(net.neoforged.neoforge.client.event.ScreenEvent.KeyReleased.Pre event)->{
+            if(!ContentB173.hasScreenHooks())return;
+            KEYS.flush(ModTicksClientB173::typed);boolean held=polled.keys();
+            input(new HookInputB173.KeyEvent(KeysB173.lwjgl(event.getKeyCode()),false,'\0',held));
+            if(held)event.setCanceled(true);
+        });
     }
     /** True when the hook has the event and the window must not. */
     private static boolean mouse(double x,double y,int button,boolean state,int wheel){
@@ -88,12 +100,9 @@ final class ModTicksClientB173 {
         var window=Minecraft.getInstance().getWindow();double scale=window.getGuiScale();boolean held=polled.mouse();
         input(new HookInputB173.MouseEvent((int)(x*scale),window.getHeight()-(int)(y*scale)-1,button,state,wheel,held));return held;
     }
-    private static boolean key(int key,boolean state,char character){
-        if(!ContentB173.hasScreenHooks())return false;
-        boolean held=polled.keys();input(new HookInputB173.KeyEvent(KeysB173.lwjgl(key),state,character,held));return held;
-    }
+    private static void typed(char character,int code){input(new HookInputB173.KeyEvent(code,true,character,keyHeld));}
     private static void input(Object event){synchronized(INPUT){if(INPUT.size()>=256)INPUT.remove(0);INPUT.add(event);}}
-    private static List<Object> takeInput(){synchronized(INPUT){var out=List.copyOf(INPUT);INPUT.clear();return out;}}
+    static List<Object> takeInput(){synchronized(INPUT){var out=List.copyOf(INPUT);INPUT.clear();return out;}}
     /** The window that is open, as the hooks' original screen is made from it. */
     private static HookScreensB173.Window window(Minecraft mc){
         var screen=mc.screen;if(screen==null)return null;
