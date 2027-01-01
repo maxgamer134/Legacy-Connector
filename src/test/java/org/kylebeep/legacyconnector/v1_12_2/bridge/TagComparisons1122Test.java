@@ -68,6 +68,30 @@ class TagComparisons1122Test {
         }
     }
 
+    /** As Refined Storage for 1.11.2, API.getItemStackHashCode: the number is all a request names the stack by. */
+    public static class Hashes implements Asks {
+        @Override
+        public boolean same(ItemStack a, ItemStack b) {
+            return number(a) == number(b);
+        }
+
+        static int number(ItemStack a) {
+            return a.getItem().hashCode() * (a.getItemDamage() + 1) * (a.hasTagCompound() ? a.getTagCompound().hashCode() : 1);
+        }
+    }
+
+    /** As Thaumcraft's ContainerLogistics: a text with the tag in it is the key of a map. */
+    public static class Writes2Text implements Asks {
+        @Override
+        public boolean same(ItemStack a, ItemStack b) {
+            return text(a).equals(text(b));
+        }
+
+        static String text(ItemStack a) {
+            return new StringBuilder().append(a.getItemDamage()).append(a.getTagCompound()).toString();
+        }
+    }
+
     /** Writes into what it takes: the tag must be the stack's own. */
     public static class Writes implements Asks {
         @Override
@@ -143,6 +167,16 @@ class TagComparisons1122Test {
     @Test
     void oneThatHandsBothTagsOn() throws Exception {
         tellsApart(HandsBothOn.class);
+    }
+
+    @Test
+    void oneThatMakesANumberOfTheTag() throws Exception {
+        tellsApart(Hashes.class);
+    }
+
+    @Test
+    void oneThatMakesATextOfTheTag() throws Exception {
+        tellsApart(Writes2Text.class);
     }
 
     @Test
