@@ -1,0 +1,52 @@
+# Land an old mod keeps loaded far from every player, and whether machines work there (1.12.2, #751). Three furnaces, 3,200 blocks away and more:
+#   chunk 200: held by a chunk loader that is a server tick handler fetching its chunks: works all the time.
+#   chunk 260: a mod calls loadChunk once: works for the 30 seconds it is kept, then the land goes.
+#   chunk 320: held by nothing: goes and stands still.
+# After a restart chunk 200 is only saved; ordered again, the fetch has to load it. (The mod itself kept its command's chunks "until next server restart".)
+# Control: the build without the rule for fetched chunks and without the ticket for machines (200 goes, 260 is there and stands still).
+#   NOPERF=1 tools/dev/verify-client.sh chunkloader1122-tick-handler
+mods: 1.12.2 HammerCore-1.12.2
+world: minecraft:flat
+failures: all
+wait 40
+js fJ=Java.type;fOn=function(f){var o='not run';server.executeBlocking(function(){try{o=String(f());}catch(e){o='error '+e;}});log.info('FAR '+o);return o;};fC=function(cx){return server.overworld().getChunkSource().getChunkNow(cx,0);};fOut=function(cx){var c=fC(cx);if(c==null)return 'gone';var b=c.getBlockEntity(new (fJ('net.minecraft.core.BlockPos'))(cx*16+8,100,8));return b==null?'no furnace':'made '+b.getItem(2).getCount();};fN=function(cx){return Number(fOut(cx).replace('made ',''));};'ready'
+cmd /forceload add 3208 8
+expect within 60 ^there$ :: fOn(function(){return fC(200)==null?'not yet':'there';})
+cmd /setblock 3208 100 8 minecraft:furnace{Items:[{Slot:0b,id:"minecraft:raw_iron",count:64},{Slot:1b,id:"minecraft:coal",count:64}]}
+cmd /forceload add 4168 8
+expect within 60 ^there$ :: fOn(function(){return fC(260)==null?'not yet':'there';})
+cmd /setblock 4168 100 8 minecraft:furnace{Items:[{Slot:0b,id:"minecraft:raw_iron",count:64},{Slot:1b,id:"minecraft:coal",count:64}]}
+cmd /forceload add 5128 8
+expect within 60 ^there$ :: fOn(function(){return fC(320)==null?'not yet':'there';})
+cmd /setblock 5128 100 8 minecraft:furnace{Items:[{Slot:0b,id:"minecraft:raw_iron",count:64},{Slot:1b,id:"minecraft:coal",count:64}]}
+expect within 60 ^made [1-9] :: fOn(function(){return fOut(200);})
+expect within 60 ^made [1-9] :: fOn(function(){return fOut(260);})
+expect within 60 ^made [1-9] :: fOn(function(){return fOut(320);})
+cmd /hc_loadchunk 0 200 0 -1t
+wait 60
+cmd /forceload remove all
+js fOn(function(){fFrom=server.getTickCount();fMade=fN(200);return 'let go with '+fMade;})
+# three minutes later nobody was near, and it went on all the time: ten seconds for each
+expect within 260 ^waited 3600$ :: fOn(function(){var n=server.getTickCount()-fFrom;return n>=3600?'waited 3600':'at '+n;})
+expect ^worked on (1[6-9]|20) :: fOn(function(){var o=fOut(200);return o.indexOf('made ')==0?'worked on '+(fN(200)-fMade):o;})
+expect ^nobody near$ :: fOn(function(){var p=server.getPlayerList().getPlayers().get(0);return p.getX()<1000?'nobody near':'near '+p.getX();})
+expect ^gone gone$ :: fOn(function(){return fOut(260)+' '+fOut(320);})
+# once, as a mod does it
+js fOn(function(){var w=fJ('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122').wrap(server.overworld());var c=w.getChunkProvider().loadChunk(260,0);fFrom=server.getTickCount();return 'loaded '+(c!=null);})
+expect within 5 ^made \d+$ :: fOn(function(){return fOut(260);})
+js fOn(function(){fMade=fN(260);return 'has '+fMade;})
+expect within 60 ^waited 500$ :: fOn(function(){var n=server.getTickCount()-fFrom;return n>=500?'waited 500':'at '+n;})
+expect ^worked on [23]$ :: fOn(function(){var o=fOut(260);return o.indexOf('made ')==0?'worked on '+(fN(260)-fMade):o;})
+expect within 60 ^gone$ :: fOn(function(){return fOut(260);})
+expect ^gone$ :: fOn(function(){return fOut(320);})
+js fOn(function(){return fJ('org.kylebeep.legacyconnector.core.ExplicitLoads').counts();})
+restart
+wait 40
+js fJ=Java.type;fOn=function(f){var o='not run';server.executeBlocking(function(){try{o=String(f());}catch(e){o='error '+e;}});log.info('FAR '+o);return o;};fC=function(cx){return server.overworld().getChunkSource().getChunkNow(cx,0);};fOut=function(cx){var c=fC(cx);if(c==null)return 'gone';var b=c.getBlockEntity(new (fJ('net.minecraft.core.BlockPos'))(cx*16+8,100,8));return b==null?'no furnace':'made '+b.getItem(2).getCount();};fN=function(cx){return Number(fOut(cx).replace('made ',''));};'ready'
+expect ^gone$ :: fOn(function(){return fOut(200);})
+cmd /hc_loadchunk 0 200 0 -1t
+expect within 60 ^made \d+$ :: fOn(function(){return fOut(200);})
+js fOn(function(){fMade=fN(200);fFrom=server.getTickCount();return 'again with '+fMade;})
+expect within 120 ^waited 1200$ :: fOn(function(){var n=server.getTickCount()-fFrom;return n>=1200?'waited 1200':'at '+n;})
+expect ^worked on [5-7]$ :: fOn(function(){var o=fOut(200);return o.indexOf('made ')==0?'worked on '+(fN(200)-fMade):o;})
+logabsent Can't keep up.*Running [0-9]{5,}ms|NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError
