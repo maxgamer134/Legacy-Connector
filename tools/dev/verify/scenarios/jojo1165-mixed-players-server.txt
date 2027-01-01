@@ -1,0 +1,27 @@
+# A player whose game lacks a mod's channel joins a dedicated server and plays beside one who has the mod (1.16.5, Ripples of the Past).
+# Forge 1.16.5 wrote a mod's message to every player, and a game without the channel ignored it. The mod sends its own messages at the login and while
+# players tick; the scenario lets it send one more to everybody, a text on the screen, while the world ticks.
+# The second player is made on the server (the runner has one game): what their game was sent is counted there.
+# judge: the text "Hello to everybody" is on the screen of the player who has the mod.
+mods: 1.16.5 JJBA-RipplesOfThePast-1.16.5-0.2.2.3b
+world: minecraft:flat
+server:
+failures: all
+connect
+wait 60
+cmd /time set noon
+cmd /gamerule doMobSpawning false
+cmd /tp @s 0.5 -60 0.5 0 0
+# sent once a second while the world ticks, from the moment there are two players
+serverexpect ^ready$ :: (function(){var C=Java.type('java.util.function.Consumer'),B=Java.type('net.neoforged.neoforge.common.NeoForge').EVENT_BUS;MP={sent:0,line:null};B.addListener(Java.type('net.neoforged.neoforge.event.tick.LevelTickEvent$Post').class,new C(function(e){if(e.getLevel()!==server.overworld()||server.getPlayerList().getPlayerCount()<2||server.getTickCount()%20!=0)return;var M=Java.type('com.github.standobyte.jojo.network.packets.fromserver.MultiLineOverlayMsgPacket'),L=Java.type('java.util.List'),T=Java.type('net.minecraft.network.chat.Component'),P=Java.type('com.github.standobyte.jojo.network.PacketManager');P.sendGlobally(new M(L.of(T.literal('Hello to everybody'))),null);P.sendGlobally(new M(L.of(T.literal('Hello to everybody'))),server.overworld().dimension());MP.sent++;}));return 'ready';})()
+serverexpect ^players 2$ :: (function(){var r;try{var ps=server.getPlayerList(),CL=Java.type('net.minecraft.server.network.CommonListenerCookie');var ck=CL.createInitial(new (Java.type('com.mojang.authlib.GameProfile'))(Java.type('java.util.UUID').nameUUIDFromBytes(Java.to([1,2,3],'byte[]')),'Second'),false);var s=new (Java.type('net.minecraft.server.level.ServerPlayer'))(server,server.overworld(),ck.gameProfile(),ck.clientInformation());var c=new (Java.type('net.minecraft.network.Connection'))(Java.type('net.minecraft.network.protocol.PacketFlow').SERVERBOUND);MP.line=new (Java.type('io.netty.channel.embedded.EmbeddedChannel'))(c);ps.placeNewPlayer(c,s,ck);r='players '+ps.getPlayerCount();}catch(e){r='error '+e;}return r;})()
+cmd /gamemode survival Second
+cmd /tp Second 2.5 -60 4.5 180 0
+serverexpect within 30 ^sent (?:[5-9]|[1-9][0-9]+)$ :: 'sent '+MP.sent
+serverexpect ^players 2$ :: 'players '+server.getPlayerList().getPlayerCount()
+# none of the mod's messages, and the game's own packets as ever
+serverexpect ^of the mod 0, of the game true$ :: (function(){var n=0,game=0,C=Java.type('net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket');MP.line.outboundMessages().forEach(function(m){if(m instanceof C&&(''+m.payload().type().id()).indexOf('jojo:')==0)n++;else game++;});return 'of the mod '+n+', of the game '+(game>0);})()
+expect ^in the world true, sees Second true$ :: 'in the world '+(mc.getSingleplayerServer()==null&&mc.level!=null&&mc.getConnection()!=null)+', sees Second '+mc.level.players().stream().anyMatch(function(p){return p.getName().getString()=='Second';})
+expect ^has .*Hello to everybody :: (function(){var H=Java.type('com.github.standobyte.jojo.client.ClientEventHandler'),f=H.class.getDeclaredField('multiLineOverlayMessage');f.setAccessible(true);var o='has ';f.get(H.getInstance()).forEach(function(t){o+=t.getString();});return o;})()
+shot mixed-players
+serverlogabsent may not be sent to the client

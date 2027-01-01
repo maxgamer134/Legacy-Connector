@@ -1,0 +1,30 @@
+# A player whose game lacks the old mods' channel joins a dedicated server and plays beside one who has the mods (1.7.10 Iron Chests, 1.12.2 Actually Additions).
+# Forge 1.7.10 and 1.12.2 wrote a mod's message to every player, and a game without the channel ignored it. Once a second, while the world ticks, each mod
+# sends one of its own messages to everybody: the chest's side, and a laser.
+# The second player is made on the server (the runner has one game): what their game was sent is counted there.
+# judge: an iron chest, and a red laser above it, on the screen of the player who has the mods.
+mods: 1.7.10 IronChest-6.2.0
+mods: 1.12.2 ActuallyAdditions-1.12.2-r152
+world: minecraft:flat
+server:
+failures: all
+connect
+wait 60
+cmd /time set noon
+cmd /gamerule doMobSpawning false
+cmd /tp @s 0.5 -60 0.5 0 10
+serverexpect ^placed ironchest:\S+$ :: (function(){var R=Java.type('net.minecraft.core.registries.BuiltInRegistries'),b=null,it=R.BLOCK.iterator();while(it.hasNext()){var k=it.next(),id=''+R.BLOCK.getKey(k);if(b==null&&id.indexOf('ironchest:')==0&&id.indexOf('chest')>0)b=k;}server.overworld().setBlockAndUpdate(new (Java.type('net.minecraft.core.BlockPos'))(0,-60,4),b.defaultBlockState());return 'placed '+R.BLOCK.getKey(b);})()
+# sent once a second while the world ticks, from the moment there are two players
+serverexpect ^ready$ :: (function(){var C=Java.type('java.util.function.Consumer'),B=Java.type('net.neoforged.neoforge.common.NeoForge').EVENT_BUS;MP={sent:0,line:null};var I=Java.type('cpw.mods.ironchest.PacketHandler'),IM=Java.type('cpw.mods.ironchest.PacketHandler$IronChestMessage'),O=Java.type('legacyconnector.v1_7_10.cpw.mods.fml.common.network.FMLOutboundHandler'),OT=Java.type('legacyconnector.v1_7_10.cpw.mods.fml.common.network.FMLOutboundHandler$OutboundTarget'),S=Java.type('legacyconnector.v1_7_10.cpw.mods.fml.relauncher.Side'),cf=I.class.getDeclaredField('channels');cf.setAccessible(true);var ch=cf.get(I.INSTANCE).get(S.SERVER);var set=function(o,n,v){var f=IM.class.getDeclaredField(n);f.setAccessible(true);f.setInt(o,v);};var A=Java.type('de.ellpeck.actuallyadditions.mod.network.PacketHandler'),AM=Java.type('de.ellpeck.actuallyadditions.mod.network.PacketServerToClient'),N=Java.type('legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound');B.addListener(Java.type('net.neoforged.neoforge.event.tick.LevelTickEvent$Post').class,new C(function(e){if(e.getLevel()!==server.overworld()||server.getPlayerList().getPlayerCount()<2||server.getTickCount()%20!=0)return;var m=new IM();set(m,'y',-60);set(m,'z',4);set(m,'facing',5);ch.attr(O.FML_MESSAGETARGET).set(OT.ALL);ch.writeOutbound(m);var t=new N();['StartX','EndX'].forEach(function(k,i){t.setDouble(k,i*4-2);});t.setDouble('StartY',-58);t.setDouble('EndY',-58);t.setDouble('StartZ',5);t.setDouble('EndZ',5);t.setFloat('Color1',1);t.setInteger('MaxAge',30);t.setFloat('Size',0.1);t.setFloat('Alpha',1);A.theNetwork.sendToAll(new AM(t,A.LASER_HANDLER));A.theNetwork.sendToDimension(new AM(t,A.LASER_HANDLER),0);MP.sent++;}));return 'ready';})()
+serverexpect ^players 2$ :: (function(){var r;try{var ps=server.getPlayerList(),CL=Java.type('net.minecraft.server.network.CommonListenerCookie');var ck=CL.createInitial(new (Java.type('com.mojang.authlib.GameProfile'))(Java.type('java.util.UUID').nameUUIDFromBytes(Java.to([1,2,3],'byte[]')),'Second'),false);var s=new (Java.type('net.minecraft.server.level.ServerPlayer'))(server,server.overworld(),ck.gameProfile(),ck.clientInformation());var c=new (Java.type('net.minecraft.network.Connection'))(Java.type('net.minecraft.network.protocol.PacketFlow').SERVERBOUND);MP.line=new (Java.type('io.netty.channel.embedded.EmbeddedChannel'))(c);ps.placeNewPlayer(c,s,ck);r='players '+ps.getPlayerCount();}catch(e){r='error '+e;}return r;})()
+cmd /gamemode survival Second
+cmd /tp Second 2.5 -60 4.5 180 0
+serverexpect within 30 ^sent (?:[5-9]|[1-9][0-9]+)$ :: 'sent '+MP.sent
+serverexpect ^players 2$ :: 'players '+server.getPlayerList().getPlayerCount()
+# none of the mods' messages, and the game's own packets as ever
+serverexpect ^of the mod 0, of the game true$ :: (function(){var n=0,game=0,C=Java.type('net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket');MP.line.outboundMessages().forEach(function(m){if(m instanceof C&&(''+m.payload().type().id()).indexOf('legacyconnector:legacy')==0)n++;else game++;});return 'of the mod '+n+', of the game '+(game>0);})()
+expect ^in the world true, sees Second true$ :: 'in the world '+(mc.getSingleplayerServer()==null&&mc.level!=null&&mc.getConnection()!=null)+', sees Second '+mc.level.players().stream().anyMatch(function(p){return p.getName().getString()=='Second';})
+# the one who has the mods got theirs: the chest looks where the message said
+expect ^side 5(\.0)?$ :: 'side '+mc.level.getBlockEntity(new (Java.type('net.minecraft.core.BlockPos'))(0,-60,4)).legacy().getFacing()
+shot mixed-players-old
+serverlogabsent may not be sent to the client
