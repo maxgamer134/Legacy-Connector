@@ -514,7 +514,7 @@ public class Template {
             // an entry an earlier build of the layer wrote names our metadata, which the game's upgrade does not know
             NBTTagCompound entry = palette.getCompoundTagAt(i);
             if (legacyStates.get(i) == null || !entry.hasKey("Properties", 10)) continue;
-            IBlockState saved = org.kylebeep.legacyconnector.v1_12_2.bridge.StatesBridge1122.stateOfSavedMeta(legacyStates.get(i).getBlock(), entry.getCompoundTag("Properties"));
+            IBlockState saved = org.kylebeep.legacyconnector.v1_12_2.bridge.EarlierMeta1122.read(legacyStates.get(i).getBlock(), entry.getCompoundTag("Properties"));
             if (saved != null) modernStates.set(i, org.kylebeep.legacyconnector.v1_12_2.bridge.StatesBridge1122.toModern(saved));
         }
         NBTTagList blockList = compound.getTagList("blocks", 10);
@@ -616,7 +616,7 @@ public class Template {
         IBlockState state = block.getDefaultState();
         if (state == null || !entry.hasKey("Properties")) return state;
         NBTTagCompound props = entry.getCompoundTag("Properties");
-        IBlockState saved = org.kylebeep.legacyconnector.v1_12_2.bridge.StatesBridge1122.stateOfSavedMeta(block, props);
+        IBlockState saved = org.kylebeep.legacyconnector.v1_12_2.bridge.EarlierMeta1122.read(block, props);
         if (saved != null) return saved;
         var container = block.getBlockState();
         for (String key : props.getKeySet()) {

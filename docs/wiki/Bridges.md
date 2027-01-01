@@ -1852,7 +1852,7 @@ the Twitch screens are left out.
 - The thirteen blocks 1.12.2 made of its class `Block` itself (gold block, cobblestone, end stone...) have one state without a property (`Vanilla1122.PLAIN`), so a state's text is the
   bare name (`minecraft:gold_block`), as mods save it and packs write it. Forge Multipart's parts saved with an
   earlier text (`minecraft:glass[meta=0]`, up to 0.6.3 that of most vanilla blocks) are read on as the state of that metadata (`MultipartSaves1122`). The same holds for
-  states mods keep through `NBTUtil` (painted blocks, facades) and in structure templates (`StatesBridge1122.stateOfSavedMeta`).
+  states mods keep through `NBTUtil` (painted blocks, facades), in structure templates, and for mods that ask the block's container for each saved property by its name (Chisels & Bits): `EarlierMeta1122`.
   A part whose material no mod knows looks like the first material, as in the old mod, but keeps its name through saves (1.7.10 and 1.12.2, `MultipartUnknownMaterials`).
 - A metadata value an old item does not list has no modern item: its stack is the first kind's with the number beside it. A translated recipe asks the old one about such stacks
   (`UnlistedKinds`, 1.7.10 and 1.12.2, crafting and furnaces), so a wood without a recipe no longer makes the first wood's things.

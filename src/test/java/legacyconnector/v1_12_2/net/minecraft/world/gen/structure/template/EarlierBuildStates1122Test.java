@@ -54,6 +54,35 @@ class EarlierBuildStates1122Test {
         }
     }
 
+    /** As Chisels & Bits, Blood Magic and Dimensional Doors read a saved state: the container's property of that name, the value by its text, the state with it. */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static IBlockState byName(String id, String name, String value) {
+        Block block = Block.getBlockFromName(id);
+        legacyconnector.v1_12_2.net.minecraft.block.properties.IProperty property = block.getBlockState().getProperty(name);
+        return property == null ? null : block.getDefaultState().withProperty(property, (Comparable) property.parseValue(value).get());
+    }
+
+    @Test
+    void aContainerKnowsTheOldNameAndNobodySeesIt() {
+        assertEquals("minecraft:hay_block[axis=x]", byName("minecraft:hay_block", "meta", "4").toString());
+        assertEquals("minecraft:hay_block[axis=x]", byName("minecraft:hay_block", "axis", "x").toString());
+        assertEquals("minecraft:gold_block", byName("minecraft:gold_block", "meta", "0").toString());
+        assertEquals(null, byName("minecraft:hay_block", "facing", "4"));
+        for (Block block : List.of(Block.getBlockFromName("minecraft:hay_block"), Block.getBlockFromName("minecraft:gold_block"))) {
+            var container = block.getBlockState();
+            var property = container.getProperty("meta");
+            assertEquals(16, property.getAllowedValues().size());
+            assertEquals(false, container.getProperties().contains(property));
+            for (var state : container.getValidStates()) {
+                assertEquals(false, state.getPropertyKeys().contains(property));
+                assertEquals(false, state.toString().contains("meta"));
+            }
+        }
+        var own = new Block(legacyconnector.v1_12_2.net.minecraft.block.material.Material.ROCK);
+        own.setRegistryName("amod", "ablock");
+        assertEquals(null, own.getBlockState().getProperty("meta"), "a mod's block never had it");
+    }
+
     private static ListTag ints(int... values) {
         var list = new ListTag();
         for (int v : values) list.add(IntTag.valueOf(v));

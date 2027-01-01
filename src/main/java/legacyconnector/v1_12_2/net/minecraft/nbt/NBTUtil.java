@@ -102,7 +102,7 @@ public final class NBTUtil {
         IBlockState state = block.getDefaultState();
         if (tag.hasKey("Properties", 10)) {
             NBTTagCompound props = tag.getCompoundTag("Properties");
-            IBlockState saved = org.kylebeep.legacyconnector.v1_12_2.bridge.StatesBridge1122.stateOfSavedMeta(block, props);
+            IBlockState saved = org.kylebeep.legacyconnector.v1_12_2.bridge.EarlierMeta1122.read(block, props);
             if (saved != null) return saved;
             for (IProperty<?> property : state.getPropertyKeys()) {
                 if (props.hasKey(property.getName())) state = withValue(state, property, props.getString(property.getName()));
