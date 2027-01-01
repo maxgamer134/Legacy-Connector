@@ -299,6 +299,7 @@ public final class GeneratorAnswers {
                 return leaves == legacyconnector.v1_7_10.net.minecraft.world.World.MCC_WRITES && replaces(x, y, z);
             }
             if (kind == Kind.BIG_OAK) return wood.takes(x, y, z);
+            if (kind == Kind.DESERT_WELL) return world.getBlock(x, y, z) == legacyconnector.v1_7_10.net.minecraft.init.Blocks.sand;
             if (!world.isAirBlock(x, y, z)) return false;
             if (kind == Kind.PUMPKINS) return world.getBlock(x, y - 1, z) == legacyconnector.v1_7_10.net.minecraft.init.Blocks.grass && own.canPlaceBlockAt(world, x, y, z);
             if (kind == Kind.DOUBLE_PLANTS) {

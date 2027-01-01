@@ -69,6 +69,7 @@ public final class HostForwards1122 {
 
     /** Forge 1.12.2's {@code onRemovedFromWorld}, after the modern entity left its level. */
     public static void removed(Entity legacy) {
+        if (org.kylebeep.legacyconnector.core.LevelMoves.visiting(legacy.mcc$modern())) return;
         if (declares(legacy, "onRemovedFromWorld")) run(legacy, "onRemovedFromWorld", () -> {
             legacy.onRemovedFromWorld();
             return null;

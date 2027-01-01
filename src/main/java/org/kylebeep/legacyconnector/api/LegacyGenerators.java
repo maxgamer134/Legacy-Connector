@@ -7,7 +7,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.kylebeep.legacyconnector.api.internal.GeneratorAnswers;
 
 /**
- * The generators of the old game that mods use as they are or extend (API 0.5): ore veins, patches of plants, lakes, springs and big oaks. An
+ * The generators of the old game that mods use as they are or extend (API 0.5): ore veins, patches of plants, lakes, springs, big oaks and desert wells. An
  * addon can answer for them, for instance with today's features. The mods' code stays as it is: it makes the same generators with the same arguments, and
  * its own subclasses run their own code. Only where that code reaches the old game's {@code generate} is the addon asked. Without an addon, and
  * where it answers {@link Result#NOT_MINE}, the layer's own copy of the old generator runs.
@@ -37,7 +37,9 @@ public final class LegacyGenerators {
          * {@code WorldGenBigTree}, also when a sapling grows into one. Asked only where the ground holds a tree by the old rule, and not for one that a mod
          * gave other proportions.
          */
-        BIG_OAK
+        BIG_OAK,
+        /** {@code WorldGenDesertWells}; its block is the sandstone. The old one draws nothing from the random. */
+        DESERT_WELL
     }
 
     /** What became of a call. */
@@ -104,7 +106,7 @@ public final class LegacyGenerators {
 
         /**
          * Whether the generator's block may go there by the old rules, which ask the mod's own blocks: for an ore whether it replaces the block there, for a plant
-         * whether there is air and the plant can stay, for a big oak whether wood may take the place. Always true for lakes and springs.
+         * whether there is air and the plant can stay, for a big oak whether wood may take the place, for a well whether the block is sand it may stand on. Always true for lakes and springs.
          */
         boolean takes(int x, int y, int z);
 

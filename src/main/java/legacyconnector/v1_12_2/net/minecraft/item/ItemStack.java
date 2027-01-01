@@ -1401,6 +1401,7 @@ public final class ItemStack implements legacyconnector.v1_12_2.net.minecraftfor
         mcc$resetCaps(nbt.hasKey("ForgeCaps", 10) ? nbt.getCompoundTag("ForgeCaps") : null);
         this.mcc$deepslate = nbt.getBoolean("mcc$deepslate");
         this.mcc$modernExtra = org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.readExtra(nbt);
+        if (mcc$modernExtra != null && mcc$backing != null && !mcc$backing.isEmpty()) mcc$backing.applyComponents(mcc$modernExtra);
         if (nbt.hasKey("tag", 10)) {
             NBTTagCompound tag = nbt.getCompoundTag("tag");
             setTagCompound(tag);

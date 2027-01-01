@@ -21,11 +21,18 @@ public class WorldGenDesertWells extends WorldGenerator {
         super(false);
     }
 
+    /** The ground a well stands on: yellow sand. */
+    private static boolean sand(IBlockState ground) {
+        return ground.getBlock() == Blocks.SAND && ground.getValue(BlockSand.VARIANT) == BlockSand.EnumType.SAND;
+    }
+
     @Override
     public boolean generate(World worldIn, Random rand, BlockPos position) {
+        Boolean answered = org.kylebeep.legacyconnector.api.internal.GeneratorAnswers.ask1122(org.kylebeep.legacyconnector.api.LegacyGenerators.Kind.DESERT_WELL, this, worldIn, rand, position,
+                sandstone, null, 0, pos -> sand(worldIn.getBlockState(pos)));
+        if (answered != null) return answered;
         while (worldIn.isAirBlock(position) && position.getY() > 2) position = position.down();
-        IBlockState ground = worldIn.getBlockState(position);
-        if (ground.getBlock() != Blocks.SAND || ground.getValue(BlockSand.VARIANT) != BlockSand.EnumType.SAND) return false;
+        if (!sand(worldIn.getBlockState(position))) return false;
         for (int x = -2; x <= 2; ++x) {
             for (int z = -2; z <= 2; ++z) {
                 if (worldIn.isAirBlock(position.add(x, -1, z)) && worldIn.isAirBlock(position.add(x, -2, z))) return false;

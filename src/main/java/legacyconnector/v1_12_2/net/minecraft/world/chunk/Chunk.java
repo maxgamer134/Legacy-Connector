@@ -440,7 +440,11 @@ public class Chunk implements legacyconnector.v1_12_2.net.minecraftforge.common.
      * chunk that a generator is making joins the world with that chunk; one that is not where the chunk is dies, as it did.
      */
     public void addEntity(Entity entity) {
-        if (entity != null && mcc$isBuilt() && !mcc$alone()) {
+        if (entity != null && mcc$alone()) {
+            org.kylebeep.legacyconnector.v1_12_2.bridge.OwnWorldEntities1122.enter(this, mcc$ownEntities(), entity);
+            return;
+        }
+        if (entity != null && mcc$isBuilt()) {
             if (net.minecraft.util.Mth.floor(Entity.mcc$get$posX(entity) / 16.0D) != x || net.minecraft.util.Mth.floor(Entity.mcc$get$posZ(entity) / 16.0D) != z) entity.setDead();
             mcc$ownEntities()[Math.max(0, Math.min(15, net.minecraft.util.Mth.floor(Entity.mcc$get$posY(entity) / 16.0D)))].add(entity);
             return;
@@ -449,7 +453,7 @@ public class Chunk implements legacyconnector.v1_12_2.net.minecraftforge.common.
     }
 
     public void removeEntity(Entity entity) {
-        if (entity != null) removeEntityAtIndex(entity, net.minecraft.util.Mth.floor(Entity.mcc$get$posY(entity) / 16.0D));
+        if (entity != null) removeEntityAtIndex(entity, mcc$alone() ? Entity.mcc$get$chunkCoordY(entity) : net.minecraft.util.Mth.floor(Entity.mcc$get$posY(entity) / 16.0D));
     }
 
     public void removeEntityAtIndex(Entity entity, int index) {
@@ -475,6 +479,7 @@ public class Chunk implements legacyconnector.v1_12_2.net.minecraftforge.common.
             else addTileEntity(pos, te); // the world would load this very chunk for it
             return te;
         }
+        if (org.kylebeep.legacyconnector.core.ArrivingChunks.isRead(access)) return getTileEntityMap().get(pos);
         if (access == null) return null;
         var p = absolute(pos.getX(), pos.getY(), pos.getZ());
         // another thread sees what is there: the server's tile entities are made by the server's thread only
@@ -508,6 +513,11 @@ public class Chunk implements legacyconnector.v1_12_2.net.minecraftforge.common.
             mcc$ownTiles().put(pos.toImmutable(), te);
             return;
         }
+        if (te != null && org.kylebeep.legacyconnector.core.ArrivingChunks.isRead(access)) { // no world has this chunk yet
+            if (org.kylebeep.legacyconnector.core.ArrivingChunks.tile(access, absolute(pos.getX(), pos.getY(), pos.getZ()))
+                    instanceof org.kylebeep.legacyconnector.v1_12_2.adapter.Legacy1122BlockEntity host) host.mcc$arriveWith(te);
+            return;
+        }
         if (world != null && te != null) world.setTileEntity(pos, te);
     }
 
@@ -517,7 +527,8 @@ public class Chunk implements legacyconnector.v1_12_2.net.minecraftforge.common.
             if (te != null) te.invalidate();
             return;
         }
-        if (access != null) access.removeBlockEntity(absolute(pos.getX(), pos.getY(), pos.getZ()));
+        var at = absolute(pos.getX(), pos.getY(), pos.getZ());
+        if (access != null && !org.kylebeep.legacyconnector.core.ArrivingChunks.takeTile(access, at)) access.removeBlockEntity(at);
     }
 
     /** Phantom: the chunk's tile entities by position, read as {@link #getTileEntityMap()}. */
@@ -542,11 +553,12 @@ public class Chunk implements legacyconnector.v1_12_2.net.minecraftforge.common.
     private Map<BlockPos, TileEntity> mcc$tileSnapshot() {
         Map<BlockPos, TileEntity> out = new java.util.LinkedHashMap<>();
         if (access == null) return out;
+        org.kylebeep.legacyconnector.core.ArrivingChunks.withTiles(access);
         for (var p : access.getBlockEntitiesPos()) {
             var be = access.getBlockEntity(p);
             if (be instanceof org.kylebeep.legacyconnector.v1_12_2.adapter.Legacy1122BlockEntity l && l.legacy() != null) {
                 out.put(BlockPos.mcc$of(p), l.legacy());
-            } else if (be != null) { // the game's own: a chest, a furnace
+            } else if (be != null && org.kylebeep.legacyconnector.core.ArrivingChunks.shows(access, be)) { // the game's own: a chest, a furnace
                 var view = org.kylebeep.legacyconnector.v1_12_2.bridge.TileViews1122.view(getWorld(), be);
                 if (view != null) out.put(BlockPos.mcc$of(p), view);
             }
@@ -556,10 +568,18 @@ public class Chunk implements legacyconnector.v1_12_2.net.minecraftforge.common.
 
     public void onLoad() {
         loaded = true;
+        if (mcc$alone()) for (var section : mcc$ownEntities()) world.loadEntities(mcc$copy(section));
+    }
+
+    private static List<Entity> mcc$copy(Iterable<Entity> section) {
+        List<Entity> out = new java.util.ArrayList<>();
+        for (Entity e : section) out.add(e);
+        return out;
     }
 
     public void onUnload() {
         loaded = false;
+        if (mcc$alone()) for (var section : mcc$ownEntities()) world.unloadEntities(mcc$copy(section));
     }
 
     public void markDirty() {
@@ -583,6 +603,10 @@ public class Chunk implements legacyconnector.v1_12_2.net.minecraftforge.common.
     @SuppressWarnings({"rawtypes", "unchecked"})
     public void getEntitiesWithinAABBForEntity(Entity except, AxisAlignedBB box, List list, com.google.common.base.Predicate filter) {
         if (world == null) return;
+        if (mcc$alone()) {
+            org.kylebeep.legacyconnector.v1_12_2.bridge.OwnWorldEntities1122.inChunk(mcc$ownEntities(), null, except, box, list, filter);
+            return;
+        }
         for (Object o : world.getEntitiesWithinAABBExcludingEntity(except, box)) {
             // a part is looked at only when the box touches its owner
             if (o instanceof legacyconnector.v1_12_2.net.minecraft.entity.MultiPartEntityPart part && part.parent instanceof Entity owner
@@ -594,6 +618,10 @@ public class Chunk implements legacyconnector.v1_12_2.net.minecraftforge.common.
     @SuppressWarnings({"rawtypes", "unchecked"})
     public void getEntitiesOfTypeWithinAABB(Class type, AxisAlignedBB box, List list, com.google.common.base.Predicate filter) {
         if (world == null) return;
+        if (mcc$alone()) {
+            org.kylebeep.legacyconnector.v1_12_2.bridge.OwnWorldEntities1122.inChunk(mcc$ownEntities(), type, null, box, list, filter);
+            return;
+        }
         for (Object o : world.getEntitiesWithinAABB(type, box)) {
             if (mcc$holds((Entity) o) && (filter == null || filter.apply(o))) list.add(o);
         }
@@ -930,7 +958,7 @@ public class Chunk implements legacyconnector.v1_12_2.net.minecraftforge.common.
 
     @SuppressWarnings("unchecked")
     public legacyconnector.v1_12_2.net.minecraft.util.ClassInheritanceMultiMap<Entity>[] getEntityLists() {
-        if (mcc$isBuilt() && !mcc$alone()) return mcc$ownEntities();
+        if (mcc$isBuilt() || mcc$alone()) return mcc$ownEntities();
         var out = new legacyconnector.v1_12_2.net.minecraft.util.ClassInheritanceMultiMap[16];
         for (int i = 0; i < 16; i++) out[i] = new legacyconnector.v1_12_2.net.minecraft.util.ClassInheritanceMultiMap<>(Entity.class);
         if (world != null && world.mcc$levelObject() != null) {

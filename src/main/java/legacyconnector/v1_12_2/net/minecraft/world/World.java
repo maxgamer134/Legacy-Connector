@@ -771,6 +771,7 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
     }
 
     public static List<EntityPlayer> mcc$get$playerEntities(World w) {
+        if (w.mcc$ownChunks != null) return w.mcc$ownPlayers == null ? w.mcc$ownPlayers = new ArrayList<>() : w.mcc$ownPlayers;
         var kept = w.mcc$playerView;
         if (kept == null) {
             synchronized (mcc$LISTS) {
@@ -781,7 +782,21 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
         return kept;
     }
 
+    /** The lists of a world of a mod's own ({@link #mcc$ownChunks}), plain ones as in 1.12.2; the last one holds what leaves with the next tick. */
+    private List<EntityPlayer> mcc$ownPlayers;
+    private List<Entity> mcc$ownEntities, mcc$ownUnloaded;
+
+    private List<Entity> mcc$ownUnloaded() {
+        return mcc$ownUnloaded == null ? mcc$ownUnloaded = new ArrayList<>() : mcc$ownUnloaded;
+    }
+
+    /** {@link #isChunkLoaded} for the layer: a mod's world answers it itself. */
+    public final boolean mcc$chunkThere(int x, int z, boolean allowEmpty) {
+        return isChunkLoaded(x, z, allowEmpty);
+    }
+
     public static List<Entity> mcc$get$loadedEntityList(World w) {
+        if (w.mcc$ownChunks != null) return w.mcc$ownEntities == null ? w.mcc$ownEntities = new ArrayList<>() : w.mcc$ownEntities;
         var kept = w.mcc$entityView;
         if (kept == null) {
             synchronized (mcc$LISTS) {
@@ -3113,6 +3128,7 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
      * added (logged, throttled).
      */
     public boolean spawnEntity(Entity entity) {
+        if (entity != null && mcc$ownChunks != null) return org.kylebeep.legacyconnector.v1_12_2.bridge.OwnWorldEntities1122.spawn(this, entity);
         if (entity == null || acc() == null) return false;
         if (shifted()) {
             // a shifted deep pass keeps ores only and does not shift entity positions: a structure generator run again there would add a second
@@ -3120,8 +3136,10 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
             // the same seed, is the one that spawns it
             return false;
         }
+        entity.mcc$ownPlace(null); // it may come from a world of a mod's own
         var modern = modernOf(entity);
         if (modern == null) {
+            entity.mcc$hostIn(this);
             modern = org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122.hostEntity(this, entity);
             if (modern == null) {
                 if (spawnFailures++ < 5 || spawnFailures % 500 == 0) {
@@ -3210,14 +3228,20 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
     }
 
     public void loadEntities(java.util.Collection<Entity> entities) {
-        for (Entity e : entities) spawnEntity(e);
+        if (mcc$ownChunks != null) org.kylebeep.legacyconnector.v1_12_2.bridge.OwnWorldEntities1122.load(this, new ArrayList<>(entities));
+        else for (Entity e : entities) spawnEntity(e);
     }
 
     public void unloadEntities(java.util.Collection<Entity> entities) {
-        for (Entity e : entities) removeEntity(e); // out of the list on the next tick, as 1.12 did
+        if (mcc$ownChunks != null) mcc$ownUnloaded().addAll(entities);
+        else for (Entity e : entities) removeEntity(e); // out of the list on the next tick, as 1.12 did
     }
 
     public void removeEntity(Entity entity) {
+        if (entity != null && mcc$ownChunks != null) {
+            org.kylebeep.legacyconnector.v1_12_2.bridge.OwnWorldEntities1122.remove(this, entity);
+            return;
+        }
         var modern = modernOf(entity);
         // a player is never discarded: legacy code removes it from one world to put it into another (Galacticraft planet travel), see mcc$moveToWorld
         if (modern instanceof net.minecraft.server.level.ServerPlayer) return;
@@ -3228,6 +3252,10 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
 
     /** Unlike {@link #removeEntity} this one takes the entity out of {@code loadedEntityList} at once. */
     public void removeEntityDangerously(Entity entity) {
+        if (entity != null && mcc$ownChunks != null) {
+            org.kylebeep.legacyconnector.v1_12_2.bridge.OwnWorldEntities1122.removeNow(this, entity);
+            return;
+        }
         var modern = modernOf(entity);
         if (modern instanceof net.minecraft.server.level.ServerPlayer) return;
         if (entity != null) entity.setDropItemsWhenDead(false);
@@ -3240,11 +3268,13 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
     /** The world's listeners hear of every entity that joins (boss bar and tracking mods keep their lists with it). */
     public void onEntityAdded(Entity entity) {
         for (IWorldEventListener l : mcc$listeners()) l.onEntityAdded(entity);
+        if (entity != null && mcc$ownChunks != null) entity.onAddedToWorld(); // a level's entities hear of it from their hosts
     }
 
     public void onEntityRemoved(Entity entity) {
         org.kylebeep.legacyconnector.v1_12_2.bridge.WorldLists1122.removed(this, mcc$entityView, entity);
         for (IWorldEventListener l : mcc$listeners()) l.onEntityRemoved(entity);
+        if (entity != null && mcc$ownChunks != null) entity.onRemovedFromWorld();
     }
 
     /** Whether any mod added a world listener (until then joining entities are not reported). */
@@ -3256,11 +3286,13 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
     }
 
     public void updateEntityWithOptionalForce(Entity entity, boolean forceUpdate) {
-        if (entity != null) org.kylebeep.legacyconnector.core.EntityUpdates.tick(entity.mcc$entity, forceUpdate, Entity.mcc$get$updateBlocked(entity));
+        if (entity != null && mcc$ownChunks != null) org.kylebeep.legacyconnector.v1_12_2.bridge.OwnWorldEntities1122.update(this, entity, forceUpdate);
+        else if (entity != null) org.kylebeep.legacyconnector.core.EntityUpdates.tick(entity.mcc$entity, forceUpdate, Entity.mcc$get$updateBlocked(entity));
     }
 
     /** The level ticks its entities and tile entities itself; only the marked ones are left to do. */
     public void updateEntities() {
+        if (mcc$ownChunks != null) org.kylebeep.legacyconnector.v1_12_2.bridge.OwnWorldEntities1122.tick(this, mcc$ownUnloaded());
         mcc$dropMarked();
     }
 
@@ -3316,6 +3348,7 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
     @SuppressWarnings({"rawtypes", "unchecked"})
     private List collectLegacyEntities(Class type, Entity except, net.minecraft.world.entity.Entity modernExcept, AxisAlignedBB bb,
             com.google.common.base.Predicate filter, boolean withParts) {
+        if (mcc$ownChunks != null && bb != null) return withParts ? org.kylebeep.legacyconnector.v1_12_2.bridge.OwnWorldEntities1122.excluding(this, except, bb, filter) : org.kylebeep.legacyconnector.v1_12_2.bridge.OwnWorldEntities1122.ofType(this, type, bb, filter);
         List<Object> out = new ArrayList<>();
         Level live = mcc$liveLevel();
         if (live == null && bb != null && acc() instanceof net.minecraft.server.level.WorldGenRegion) {
@@ -4636,6 +4669,7 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
     public List<Entity> unloadedEntityList;
 
     public static List<Entity> mcc$get$unloadedEntityList(World w) {
+        if (w.mcc$ownChunks != null) return w.mcc$ownUnloaded();
         return new ArrayList<>() {
             @Override
             public boolean add(Entity entity) {

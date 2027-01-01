@@ -60,6 +60,8 @@ public class LegacyB173BlockEntity extends net.minecraft.world.level.block.entit
                         unreadable = true;
                         return null;
                     }
+                    // nobody here knows its id: it is saved as it was, for the day its mod is there again
+                    if (legacy == null && !pending.getString("id").isEmpty()) unknown = pending;
                     pending = null;
                     settleOnClient();
                 }
@@ -234,16 +236,49 @@ public class LegacyB173BlockEntity extends net.minecraft.world.level.block.entit
             }, te, net.minecraft.core.registries.BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(getType()), worldPosition.toShortString());
             if (fresh != null) lastGood = fresh;
             if (lastGood != null) tag.put("legacy", lastGood);
+            if (unknown != null) tag.put(UNKNOWN, unknown);
         } else if (pending != null) {
             tag.put("legacy", pending);
+        } else if (unknown != null) {
+            tag.put("legacy", unknown);
         }
+    }
+
+    /** Beside the data of a tile entity the block made anew: those it had before, whose id nobody knew. */
+    private static final String UNKNOWN = "mcc$unknown";
+    private CompoundTag unknown;
+
+    /** Whether these are the data of a tile entity as it was made: nobody has put anything into it. */
+    private static boolean untouched(CompoundTag saved) {
+        NbtCompound nbt = new NbtCompound();
+        try {
+            BlockEntity made = BlockEntity.createFromNbt(NbtB173.fromModern(justId(saved)));
+            if (made == null) return false;
+            made.writeNbt(nbt);
+        } catch (RuntimeException | LinkageError e) {
+            return false;
+        }
+        CompoundTag now = NbtB173.toModern(nbt);
+        for (String at : new String[] {"x", "y", "z"}) if (saved.contains(at)) now.put(at, saved.get(at));
+        return now.equals(saved);
+    }
+
+    private static CompoundTag justId(CompoundTag saved) {
+        CompoundTag tag = new CompoundTag();
+        tag.putString("id", saved.getString("id"));
+        return tag;
     }
 
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
+        unknown = tag.contains(UNKNOWN) ? tag.getCompound(UNKNOWN) : null;
         if (!tag.contains("legacy")) return;
         CompoundTag nbt = tag.getCompound("legacy");
+        if (unknown != null && BlockEntity.mcc$classOf(unknown.getString("id")) != null && untouched(nbt)) {
+            nbt = unknown;
+            unknown = null;
+        }
         lastGood = nbt;
         BlockEntity te = legacy;
         // a tile entity drawn by its own renderer is made again from each update: loading in place would keep what has left it (items in a pipe)

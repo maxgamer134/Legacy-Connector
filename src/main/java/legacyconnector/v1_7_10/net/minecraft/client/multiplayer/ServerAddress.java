@@ -24,6 +24,11 @@ public class ServerAddress {
         return new ServerAddress(parsed.getHost(), parsed.getPort());
     }
 
+    /** A host and port that were read already. */
+    static ServerAddress mcc$of(String host, int port) {
+        return new ServerAddress(host, port);
+    }
+
     /** The modern address this one names (for the connect screen). */
     public net.minecraft.client.multiplayer.resolver.ServerAddress mcc$modern() {
         return new net.minecraft.client.multiplayer.resolver.ServerAddress(ipAddress, serverPort);
