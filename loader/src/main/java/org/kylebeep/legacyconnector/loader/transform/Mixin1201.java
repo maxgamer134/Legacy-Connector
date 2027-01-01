@@ -4236,9 +4236,9 @@ final class Mixin1201 {
      * A 1.20.1 mixin into Entity / BlockEntity / ItemStack / Level declares {@code extends CapabilityProvider<Target>}, the superclass those classes have in Forge, so
      * that its code compiles against them. In 1.21.1 none of them has it, and Mixin refuses a mixin whose superclass is not in the target's hierarchy (the whole mixin
      * is lost, with the interfaces it makes the target implement). A mixin class is never instantiated: its superclass becomes Object and its constructor calls
-     * Object's. The mixin's own calls of the provider's members that answer a constant in the layer's {@code CapabilityProvider} (no capabilities are kept on
-     * those objects: {@code serializeCaps()} is null, {@code deserializeCaps} does nothing, {@code areCapsCompatible} is true; IPN reads a stack's
-     * {@code serializeCaps()}) get that answer in place: after the detach the mixin has no such member. Returns 1 when it changed the class.
+     * Object's. The mixin's own calls of the provider's {@code serializeCaps}, {@code deserializeCaps} and {@code areCapsCompatible} (a mixin reads a stack's
+     * {@code serializeCaps()}) go to the layer's answers for the game object ({@code Caps1201}): after the detach the mixin has no such member.
+     * Returns 1 when it changed the class.
      */
     static int detachCapabilityProviderSuper(ClassNode node) {
         if (!CAPABILITY_PROVIDER.equals(node.superName) || (node.access & org.objectweb.asm.Opcodes.ACC_INTERFACE) != 0) return 0;
@@ -4261,24 +4261,20 @@ final class Mixin1201 {
             for (org.objectweb.asm.tree.AbstractInsnNode in : m.instructions.toArray()) {
                 if (!(in instanceof org.objectweb.asm.tree.MethodInsnNode mi) || mi.getOpcode() == org.objectweb.asm.Opcodes.INVOKESTATIC
                         || !(mi.owner.equals(node.name) || mi.owner.equals(CAPABILITY_PROVIDER)) || own.contains(mi.name + mi.desc)) continue;
-                Integer answer = CAPABILITY_PROVIDER_CONSTANTS.get(mi.name + mi.desc);
+                String answer = CAPABILITY_PROVIDER_ANSWERS.get(mi.name + mi.desc);
                 if (answer == null) continue;
-                org.objectweb.asm.tree.InsnList with = new org.objectweb.asm.tree.InsnList();
-                for (int i = Type.getArgumentTypes(mi.desc).length; i >= 0; i--) with.add(new org.objectweb.asm.tree.InsnNode(org.objectweb.asm.Opcodes.POP)); // arguments, then the receiver
-                if (answer != org.objectweb.asm.Opcodes.NOP) with.add(new org.objectweb.asm.tree.InsnNode(answer));
-                m.instructions.insertBefore(mi, with);
-                m.instructions.remove(mi);
+                m.instructions.set(mi, new org.objectweb.asm.tree.MethodInsnNode(org.objectweb.asm.Opcodes.INVOKESTATIC, "legacyconnector/v1_20_1/Caps1201", mi.name, answer, false));
             }
         }
         return 1;
     }
 
-    /** Members of the layer's CapabilityProvider whose answer is a constant: name+descriptor to the instruction that pushes it (NOP: void). */
-    static final Map<String, Integer> CAPABILITY_PROVIDER_CONSTANTS = Map.of(
-            "serializeCaps()Lnet/minecraft/nbt/CompoundTag;", org.objectweb.asm.Opcodes.ACONST_NULL,
-            "deserializeCaps(Lnet/minecraft/nbt/CompoundTag;)V", org.objectweb.asm.Opcodes.NOP,
-            "areCapsCompatible(L" + CAPABILITY_PROVIDER + ";)Z", org.objectweb.asm.Opcodes.ICONST_1,
-            "areCapsCompatible(Llegacyconnector/v1_20_1/net/minecraftforge/common/capabilities/CapabilityDispatcher;)Z", org.objectweb.asm.Opcodes.ICONST_1);
+    /** Members of CapabilityProvider the layer answers for a game object: name+descriptor to the descriptor of {@code Caps1201}'s static method of that name. */
+    static final Map<String, String> CAPABILITY_PROVIDER_ANSWERS = Map.of(
+            "serializeCaps()Lnet/minecraft/nbt/CompoundTag;", "(Ljava/lang/Object;)Lnet/minecraft/nbt/CompoundTag;",
+            "deserializeCaps(Lnet/minecraft/nbt/CompoundTag;)V", "(Ljava/lang/Object;Lnet/minecraft/nbt/CompoundTag;)V",
+            "areCapsCompatible(L" + CAPABILITY_PROVIDER + ";)Z", "(Ljava/lang/Object;Ljava/lang/Object;)Z",
+            "areCapsCompatible(Llegacyconnector/v1_20_1/net/minecraftforge/common/capabilities/CapabilityDispatcher;)Z", "(Ljava/lang/Object;Ljava/lang/Object;)Z");
 
     /**
      * Sorts the methods that use a gone {@code @Shadow} member: injector handlers nobody else calls are dropped; a plain or {@code @Unique} helper that only such

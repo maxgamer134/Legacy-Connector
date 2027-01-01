@@ -9,8 +9,8 @@ import net.minecraft.server.MinecraftServer;
  * through {@code Early1201}) gives the value in the 1.16 type.
  * <p>
  * Also fields Forge added that NeoForge 1.21.1 has no counterpart for, looked up by their Forge name ({@code ObfuscationReflectionHelper.findField}): Forge
- * 1.17 to 1.20.1's {@code ItemStack.capNBT} (the stack's capability data; Sophisticated Core hashes and compares stacks with it) reads as null, no
- * capability data, as for a stack without capabilities.
+ * 1.17 to 1.20.1's {@code ItemStack.capNBT} (the stack's capability data, with which mods hash and compare stacks) reads as what the stack was made
+ * with ({@code Caps1201.capNbt}).
  */
 public final class ReflectedFields1165 {
     /** {@code MinecraftServer.resources} of 1.16 ({@code ServerResources}); never holds a value. */
@@ -198,7 +198,8 @@ public final class ReflectedFields1165 {
     public static Object get(Field field, Object target) {
         var accessor = ACCESSORS.get(field);
         if (accessor != null) return accessor.get(target);
-        if (field.getName().equals("capNBT") || field.getName().equals("legacy$absent")) return null;
+        if (field.getName().equals("legacy$absent")) return null;
+        if (field.getName().equals("capNBT")) return target instanceof net.minecraft.world.item.ItemStack s ? legacyconnector.v1_20_1.Caps1201.capNbt(s) : null;
         if (field.getName().equals("toolClasses")) return Harvest1165.toolClasses(target instanceof net.minecraft.world.item.Item i ? i : null);
         if (field.getName().equals("ister")) return target instanceof net.minecraft.world.item.Item i ? Isters1165.fieldValue(i) : null;
         if (field.getName().equals("tooltipFont")) return ClientFont.font();
@@ -298,5 +299,7 @@ public final class ReflectedFields1165 {
         var accessor = ACCESSORS.get(field);
         if (accessor != null) accessor.set(target, value);
         else if (field.getName().equals("ister") && target instanceof net.minecraft.world.item.Item item) Isters1165.fieldSet(item, value);
+        else if (field.getName().equals("capNBT") && target instanceof net.minecraft.world.item.ItemStack stack)
+            legacyconnector.v1_20_1.Caps1201.capNbt(stack, (net.minecraft.nbt.CompoundTag) value);
     }
 }

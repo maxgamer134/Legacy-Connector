@@ -256,10 +256,6 @@ public final class Early1201 {
      * {@code Class.getConstructor} in mod code: a Minecraft constructor that 1.20.1 had public and 1.21.1 made private ({@code ResourceLocation(String,
      * String)}, replaced by factories) is still handed out to reflective callers, made accessible, instead of a NoSuchMethodException.
      */
-    /** Stand-in for Forge 1.20.1's {@code ItemStack.capNBT} (a stack's capability data): always null, as on a stack without capability data. */
-    @SuppressWarnings("unused")
-    private static Object forgeItemStackCapNBT;
-
     /**
      * {@code Class.getAnnotation} in mod code. The translator moves a mod's {@code @Mod} annotation from its main class to the generated
      * {@code <Main>_LcModEntry} FML constructs (ModConstructors1201); a library that reads the annotation of the mod class it was handed (LibX's
@@ -300,7 +296,7 @@ public final class Early1201 {
 
     /**
      * {@code Class.getDeclaredField} in mod code. A field Forge 1.20.1 added to a game class that NeoForge 1.21.1 does not have (capabilities became data
-     * components) is answered with a static stand-in holding null: an item stack key that reflects {@code ItemStack.capNBT} in its static initializer
+     * components) is answered with a stand-in (ReflectedFields1165): an item stack key that reflects {@code ItemStack.capNBT} in its static initializer
      * failed on the first server tick and stopped the server.
      */
     /** {@code Class.getDeclaredFields()}: {@code Registry}'s include the registry key constants 1.19.3 moved out (ReflectionCompat). */
@@ -351,11 +347,6 @@ public final class Early1201 {
             return org.kylebeep.legacyconnector.v1_20_1.migrate.FieldAccessRows1201.gameField(found)
                     ? org.kylebeep.legacyconnector.v1_16_5.migrate.ReflectedFields1165.retyped(found) : found;
         } catch (NoSuchFieldException e) {
-            if ("capNBT".equals(name) && owner.getName().equals("net.minecraft.world.item.ItemStack")) {
-                java.lang.reflect.Field f = Early1201.class.getDeclaredField("forgeItemStackCapNBT");
-                f.setAccessible(true);
-                return f;
-            }
             // Forge's FluidStack kept its fluid as a Holder.Reference "fluidDelegate"; NeoForge keeps the fluid in "fluid". A mod that rewrites a stack's
             // fluid through it (Phosphophyllite's fluid stack, in its static initializer) gets that field; fieldSet turns the holder it writes into its fluid
             // (and fieldGet turns the fluid back into its holder for a copy handed out here)

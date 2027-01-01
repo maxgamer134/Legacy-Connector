@@ -114,6 +114,52 @@ class CapsCompare1201Test {
         assertEquals(false, Caps1201.sameStack(changed, new ItemStack(Items.STICK)));
     }
 
+    /**
+     * Forge's private {@code ItemStack.capNBT}, which mods read to tell stacks apart: what the stack was made with. Null for a new one, also after it was
+     * saved; a copy has what its original would have saved.
+     */
+    @Test
+    void theDataAStackWasMadeWithIsReadFromForgesField() throws Exception {
+        var field = Early1201.classGetDeclaredField(ItemStack.class, "capNBT");
+        var original = stick(6);
+        assertEquals(null, Early1201.fieldGet(field, original));
+        Caps1201.writeBack(original); // what the game's copy and save do first
+        assertEquals(null, Early1201.fieldGet(field, original));
+        var copy = new ItemStack(original.getItemHolder(), 1, original.getComponentsPatch());
+        var read = (CompoundTag) Early1201.fieldGet(field, copy);
+        assertEquals(6, read.getCompound("test:counter").getInt("value"));
+        assertEquals(read, org.kylebeep.legacyconnector.v1_20_1.migrate.MemberGaps1201.stackCapabilityData(copy));
+        Caps1201.attach(copy);
+        assertEquals(6, last.value);
+        last.value = 8;
+        assertEquals(read, Early1201.fieldGet(field, copy), "as it was made, not as it is now");
+    }
+
+    /** A storage that keeps item, tag and capability data, and makes the stack again from them: the data is what the providers hold now. */
+    @Test
+    void aStackMadeAgainFromItsPartsHasItsData() throws Throwable {
+        var caps = org.kylebeep.legacyconnector.v1_20_1.migrate.MiscCompat.serializeCapsHandle(null, stick(9));
+        assertEquals(9, caps.getCompound("test:counter").getInt("value"));
+        var again = org.kylebeep.legacyconnector.v1_20_1.migrate.MiddleCompat.newStack(Items.STICK, 2, caps);
+        assertEquals(2, again.getCount());
+        Caps1201.attach(again);
+        assertEquals(9, last.value);
+        assertEquals(null, org.kylebeep.legacyconnector.v1_20_1.migrate.MiscCompat.serializeCapsHandle(null, new ItemStack(Items.APPLE)), "nothing attached");
+    }
+
+    /** Written before the stack's providers are there: they start with it. */
+    @Test
+    void dataWrittenToForgesFieldReachesTheProviders() {
+        var stack = new ItemStack(Items.STICK);
+        var inner = new CompoundTag();
+        inner.putInt("value", 11);
+        var data = new CompoundTag();
+        data.put("test:counter", inner);
+        org.kylebeep.legacyconnector.v1_20_1.migrate.MemberGaps1201.setStackCapabilityData(stack, data);
+        Caps1201.attach(stack);
+        assertEquals(11, last.value);
+    }
+
     /** Forge 36's ItemStack.deserializeNBT: {@code if (itemStack.capNBT != null) deserializeCaps(itemStack.capNBT);} */
     @Test
     void theCapabilitiesTakeTheSavedDataAtOnce() {

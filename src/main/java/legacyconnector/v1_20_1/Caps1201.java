@@ -42,6 +42,8 @@ public final class Caps1201 {
     private static final class Attached {
         final List<ICapabilityProvider> providers = new java.util.concurrent.CopyOnWriteArrayList<>();
         CapabilityDispatcher saved;
+        /** Of a stack: the provider data it was made with (Forge's {@code capNBT}). */
+        net.minecraft.nbt.CompoundTag read;
         /** With no provider that saves: what was read for missing mods, written again. */
         net.minecraft.nbt.CompoundTag absent;
         /** The providers the event's listeners attached, by their names (Forge's dispatcher keys). */
@@ -505,6 +507,7 @@ public final class Caps1201 {
         else (gameObject(object) ? WITHOUT_MIXIN : ATTACHED).put(object, attached);
         // a stack's saved provider data (Forge's capNBT): given to initCapabilities and restored once the providers are attached, as Forge did
         net.minecraft.nbt.CompoundTag savedCaps = object instanceof ItemStack stack ? stack.get(org.kylebeep.legacyconnector.core.data.CompatComponents.FORGE_CAPS.get()) : null;
+        attached.read = savedCaps;
         ICapabilityProvider parent = null;
         if (object instanceof ItemStack stack && stack.getItem() instanceof InitCapabilities1201 init) {
             Object made = init.initCapabilities(stack, savedCaps == null ? null : savedCaps.copy()); // typed Object: no cast, see asProvider
@@ -603,6 +606,58 @@ public final class Caps1201 {
         var type = org.kylebeep.legacyconnector.core.data.CompatComponents.FORGE_CAPS.get();
         if (!hasSaved(a, type) && !hasSaved(b, type)) return null;
         return a.getComponentsPatch().forget(t -> t == type).equals(b.getComponentsPatch().forget(t -> t == type)) && capsCompatible(a, b);
+    }
+
+    /**
+     * Forge's private {@code ItemStack.capNBT}, which mods read to tell stacks apart: the provider data the stack was made with (read from a file, or its
+     * original's when it was copied), null for a new one. What its providers hold now is not in it, as in Forge: once they are attached it is what the
+     * component held then.
+     */
+    public static net.minecraft.nbt.CompoundTag capNbt(ItemStack stack) {
+        if (stack == null || stack.isEmpty() || !org.kylebeep.legacyconnector.core.data.CompatComponents.FORGE_CAPS.isBound()) return null;
+        Attached a = state(stack);
+        net.minecraft.nbt.CompoundTag caps = a != null ? a.read : stack.get(org.kylebeep.legacyconnector.core.data.CompatComponents.FORGE_CAPS.get());
+        return caps == null ? null : caps.copy();
+    }
+
+    /** A write of {@code ItemStack.capNBT}: the data the stack's providers get when they are attached. */
+    public static void capNbt(ItemStack stack, net.minecraft.nbt.CompoundTag data) {
+        if (stack == null || stack.isEmpty() || !org.kylebeep.legacyconnector.core.data.CompatComponents.FORGE_CAPS.isBound()) return;
+        Attached a = state(stack);
+        if (a != null) {
+            a.read = data == null ? null : data.copy();
+            return;
+        }
+        var type = org.kylebeep.legacyconnector.core.data.CompatComponents.FORGE_CAPS.get();
+        if (data == null || data.isEmpty()) stack.remove(type);
+        else stack.set(type, data.copy());
+    }
+
+    /**
+     * Forge's {@code serializeCaps()} of a game object: what its providers would save now, null when it has none. Mods that keep a stack as item, tag and
+     * capability data (a storage network's keys) make the stack again with it. Data of a mod that is not installed is handed out as it was read.
+     */
+    public static net.minecraft.nbt.CompoundTag serializeCaps(Object object) {
+        Attached a = record(object);
+        if (a == null) return null;
+        if (a.saved != null) return a.saved.serializeNBT();
+        net.minecraft.nbt.CompoundTag kept = object instanceof ItemStack stack ? capNbt(stack) : a.absent == null ? null : a.absent.copy();
+        return kept != null || a.providers.isEmpty() ? kept : new net.minecraft.nbt.CompoundTag();
+    }
+
+    /** Forge's {@code deserializeCaps(tag)} of a game object: its providers take the data. */
+    public static void deserializeCaps(Object object, net.minecraft.nbt.CompoundTag data) {
+        Attached a = record(object);
+        if (a == null || a.saved == null || data == null) return;
+        Throwable failed = a.saved.mcc$load(data.copy());
+        if (failed != null) CapsSave1201.warn("load", object, failed);
+    }
+
+    /** Forge's {@code areCapsCompatible} of a game object with another one, or with another one's dispatcher. */
+    public static boolean areCapsCompatible(Object object, Object other) {
+        if (object instanceof ItemStack a && other instanceof ItemStack b) return capsCompatible(a, b);
+        CapabilityDispatcher first = gather(object, null), second = other instanceof CapabilityDispatcher d ? d : other == null ? null : gather(other, null);
+        return first != null ? first.areCompatible(second) : second == null || second.areCompatible(null);
     }
 
     private static boolean hasSaved(ItemStack stack, net.minecraft.core.component.DataComponentType<?> type) {

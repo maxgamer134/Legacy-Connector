@@ -1750,8 +1750,8 @@ class Mixin1201RepairTest implements Opcodes {
     }
 
     @Test
-    void aDetachedCapabilityProviderMixinGetsTheProvidersConstantAnswers() {
-        // IPN: a mixin into ItemStack that extends Forge's CapabilityProvider and returns this.serializeCaps() (no capabilities are kept on stacks: null)
+    void aDetachedCapabilityProviderMixinAsksTheLayerForTheObjectsData() {
+        // IPN: a mixin into ItemStack that extends Forge's CapabilityProvider and returns this.serializeCaps()
         String provider = "legacyconnector/v1_20_1/net/minecraftforge/common/capabilities/CapabilityProvider";
         ClassNode n = mixin("m/MixinCapabilitiesProvider", "net/minecraft/world/item/ItemStack");
         n.superName = provider;
@@ -1768,7 +1768,9 @@ class Mixin1201RepairTest implements Opcodes {
         n.methods.add(caps);
         assertEquals(1, Mixin1201.detachCapabilityProviderSuper(n));
         assertEquals("java/lang/Object", n.superName);
-        assertEquals(List.of(Opcodes.ALOAD, Opcodes.POP, Opcodes.ACONST_NULL, Opcodes.ARETURN), java.util.Arrays.stream(read.instructions.toArray()).map(in -> in.getOpcode()).toList());
+        assertEquals(List.of(Opcodes.ALOAD, Opcodes.INVOKESTATIC, Opcodes.ARETURN), java.util.Arrays.stream(read.instructions.toArray()).map(in -> in.getOpcode()).toList());
+        var asked = (org.objectweb.asm.tree.MethodInsnNode) read.instructions.get(1);
+        assertEquals("legacyconnector/v1_20_1/Caps1201.serializeCaps(Ljava/lang/Object;)Lnet/minecraft/nbt/CompoundTag;", asked.owner + "." + asked.name + asked.desc);
         assertTrue(java.util.Arrays.stream(caps.instructions.toArray()).anyMatch(in -> in instanceof org.objectweb.asm.tree.MethodInsnNode mi && mi.name.equals("getCapabilities")));
     }
 }
