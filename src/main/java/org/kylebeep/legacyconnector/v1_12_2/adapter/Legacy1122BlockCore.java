@@ -2504,7 +2504,8 @@ public final class Legacy1122BlockCore {
         int exp = org.kylebeep.legacyconnector.core.BreakExperience.due(level, pos, () -> {
             if (!expDrop || org.kylebeep.legacyconnector.core.BreakExperience.silkTouch(level, tool)
                     && legacy.canSilkHarvest(world, pos(pos), state(state), player(player))) return 0;
-            return getExpDrop(state, level, pos, blockEntity, player, tool);
+            Integer before = org.kylebeep.legacyconnector.v1_20_1.migrate.BlockExperience1201.asked(level, pos, state.getBlock());
+            return before != null ? before : getExpDrop(state, level, pos, blockEntity, player, tool);
         });
         if (exp > 0) legacy.dropXpOnBlockBreak(world, pos(pos), exp);
     }
@@ -2793,6 +2794,19 @@ public final class Legacy1122BlockCore {
             failure("getStrongPower", e);
             return 0;
         }
+    }
+
+    /**
+     * What a mod's own getExpDrop answers the player who is about to break the block: Forge's break event asked it while the block and its tile entity still
+     * stood there. Null when the mod has no answer of its own or the player does not harvest the block.
+     */
+    public Integer experienceBefore(BlockState state, ServerLevel level, BlockPos pos, Player player) {
+        if (!expDrop || !state.canHarvestBlock(level, pos, player)) return null;
+        return getExpDrop(state, level, pos, level.getBlockEntity(pos), player, player.getMainHandItem());
+    }
+
+    public boolean isOf(Object block) {
+        return legacy == block;
     }
 
     /** The experience a mod's block drops when broken (Forge's getExpDrop, with the tool's fortune). */

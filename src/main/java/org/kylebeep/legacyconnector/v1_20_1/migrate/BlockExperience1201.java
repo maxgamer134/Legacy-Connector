@@ -25,7 +25,7 @@ import org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyBlockHostBase;
  * {@code spawnAfterBreak}, from 1.19 on with {@code true}. In 1.20.1 the game's own method then asked the block's {@code getExpDrop}
  * ({@code ForgeHooks.dropXpForBlock}). In the versions before, Forge had taken the experience out of the ores, the redstone ore and the spawner there, so such
  * a break gave none unless the mod's own {@code spawnAfterBreak} did. NeoForge asks {@code getExpDrop} for the drops of both, when the block is gone, and
- * passes {@code false} to both.
+ * passes {@code false} to both. A hosted block of a 1.12.2 mod is asked in time the same way.
  */
 public final class BlockExperience1201 {
     private BlockExperience1201() {}
@@ -54,7 +54,12 @@ public final class BlockExperience1201 {
     /** A player's break of the block at {@code pos}: a block with an answer of its own is asked first. */
     public static boolean breaking(ServerLevel level, BlockPos pos, Player player, BooleanSupplier destroy) {
         BlockState state = level.getBlockState(pos);
-        if (!OWN_EXPERIENCE.get(state.getBlock().getClass()) || player.isCreative()) return destroy.getAsBoolean();
+        if (player.isCreative()) return destroy.getAsBoolean();
+        if (state.getBlock() instanceof Legacy1122BlockHostBase host) {
+            Integer experience = host.mcc$core().experienceBefore(state, level, pos, player);
+            return experience == null ? destroy.getAsBoolean() : asked(level, pos, state.getBlock(), experience, destroy);
+        }
+        if (!OWN_EXPERIENCE.get(state.getBlock().getClass())) return destroy.getAsBoolean();
         return asked(level, pos, state.getBlock(), BreakExperience.of(player, level, pos, state), destroy);
     }
 
@@ -75,11 +80,18 @@ public final class BlockExperience1201 {
         return asked != null && asked.level == level && asked.block == block && asked.pos.equals(pos) ? asked.experience : null;
     }
 
+    /** As {@link #asked}, for 1.12.2's break event, which knows the legacy block and its own world. */
+    public static Integer askedOf(Supplier<Level> level, BlockPos pos, Object legacy) {
+        Asked asked = ASKED.get();
+        return asked != null && asked.pos.equals(pos) && asked.block instanceof Legacy1122BlockHostBase host && host.mcc$core().isOf(legacy)
+                && level.get() == asked.level ? asked.experience : null;
+    }
+
     /** The experience among a block's drops, in place of NeoForge's question. */
     public static int ofDrops(BlockState state, LevelAccessor level, BlockPos pos, BlockEntity blockEntity, Entity breaker, ItemStack tool, IntSupplier original) {
         Block block = state.getBlock();
         if (!(breaker instanceof Player)) return withoutAPlayer(block.getClass(), BuiltInRegistries.BLOCK.getKey(block).getNamespace(), original);
-        return mined(OWN_EXPERIENCE.get(block.getClass()) ? asked(level, pos, block) : null, original);
+        return mined(asked(level, pos, block), original);
     }
 
     /** A player's break: the answer from before it, if the block was asked. */

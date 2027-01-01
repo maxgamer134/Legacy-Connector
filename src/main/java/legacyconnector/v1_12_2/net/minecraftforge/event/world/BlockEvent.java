@@ -105,6 +105,8 @@ public class BlockEvent extends Event {
                         .getEnchantmentLevel(legacyconnector.v1_12_2.net.minecraft.init.Enchantments.SILK_TOUCH, tool) > 0) {
                     return 0;
                 }
+                Integer asked = org.kylebeep.legacyconnector.v1_20_1.migrate.BlockExperience1201.askedOf(world::mcc$level, pos.mcc$modern(), block);
+                if (asked != null) return asked;
                 return block.getExpDrop(state, world, pos, legacyconnector.v1_12_2.net.minecraft.enchantment.EnchantmentHelper
                         .getEnchantmentLevel(legacyconnector.v1_12_2.net.minecraft.init.Enchantments.FORTUNE, tool));
             } catch (RuntimeException | LinkageError e) {
