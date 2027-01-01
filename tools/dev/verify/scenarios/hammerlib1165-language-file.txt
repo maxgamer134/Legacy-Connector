@@ -1,0 +1,21 @@
+# A 1.16.5 library reads its own language files (assets/<mod>/langs/<language>.hl): it keeps the resources in a list of its own that closes each of them as a
+# Closeable, which the game's resource was until 1.18.2. Without it the whole file is lost and the wrench has no name.
+mods: 1.16.5 HammerLib-1.16.5-16.3.27
+world: minecraft:flat
+failures: all
+expect ^LOADED true$ :: 'LOADED '+Java.type('net.neoforged.fml.ModList').get().isLoaded('hammerlib')
+expect ^Wrench$ :: Java.type('net.minecraft.client.resources.language.I18n').get('item.hammerlib.wrench')
+cmd /give @s hammerlib:wrench 1
+slot 0
+wait 20
+expect ^Wrench$ :: mc.player.getMainHandItem().getHoverName().getString()
+shot wrench-name
+# the file is read again with the language
+js mc.reloadResourcePacks(); 1
+wait 200
+expect within 60 ^Wrench$ :: Java.type('net.minecraft.client.resources.language.I18n').get('item.hammerlib.wrench')
+reload
+wait 60
+expect within 60 ^Wrench$ :: mc.player.getMainHandItem().getHoverName().getString()
+logabsent cannot be cast to (class )?java.io.Closeable
+logabsent (MixinApplyError|InvalidInjectionException|NoSuchMethodError)
