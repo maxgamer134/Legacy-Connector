@@ -83,6 +83,16 @@ public final class TwinOres1122 {
         return t.block().defaultBlockState().setValue(Legacy1122Block.META, meta);
     }
 
+    /** The metadata world generation writes into deepslate as this variant; empty when none is known. */
+    static Set<Integer> held(net.minecraft.world.level.block.Block variant) {
+        Set<Integer> out = new java.util.TreeSet<>();
+        for (Twin t : TWINS) {
+            if (t.block() != variant) continue;
+            for (int meta = 0; meta < 16; meta++) if (canPlaceTwin(t.legacy(), meta, t.metas())) out.add(meta);
+        }
+        return out;
+    }
+
     /** A drop can have the same damage for ores in different rocks. Check the state being placed before consulting the drop metadata. */
     static boolean canPlaceTwin(Block block, int blockMeta, Set<Integer> itemMetas) {
         try {

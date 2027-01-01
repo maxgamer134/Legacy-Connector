@@ -1,0 +1,49 @@
+# A 1.12.2 block named without a state (/setblock, /fill) is the state its mod chose as the default, not data value 0: Arcane Archives' quartz crystal stands on its stem.
+# Every block of three mods is set by command and compared with its own getDefaultState; all sixteen states of every block without a tile entity are written
+# into the land, saved, and read again after the world was left and opened. The line OWNDEFAULT saved names the saved palette's sum: the same with and without the repair.
+# judge: -stands: a crystal with its points up, its stem on the stone; three more beside it.
+#   NOPERF=1 tools/dev/verify-client.sh own-default1122
+mods: 1.12.2 arcanearchives-0.2.0.25
+mods: 1.12.2 mysticallib-1.12.2-1.13
+mods: 1.12.2 Botania r1.10-364.4
+mods: 1.12.2 Galacticraft-1.12.2-4.0.6
+mods: . curios-neoforge-9.5.1
+world: minecraft:flat
+failures: all
+wait 40
+cmd /gamerule doMobSpawning false
+cmd /gamerule randomTickSpeed 0
+cmd /gamerule doFireTick false
+cmd /time set 6000
+cmd /gamemode creative @s
+js T=function(n){return Java.type(n);};BR=T('net.minecraft.core.registries.BuiltInRegistries');BP=T('net.minecraft.core.BlockPos');HOST=T('org.kylebeep.legacyconnector.v1_12_2.adapter.Legacy1122Block');META=HOST.META;on=function(f){var o='not run';server.executeBlocking(function(){try{o=String(f(server.overworld(),server.getPlayerList().getPlayers().get(0)));}catch(e){o='error '+e;}});log.info('OWNDEFAULT '+o);return o;};meta=function(s){return s.hasProperty(META)?Number(s.getValue(META)):-1;};run=function(c){server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(),c);}; 'defined'
+js hosted=function(){var o=[],i=BR.BLOCK.entrySet().iterator();while(i.hasNext()){var e=i.next(),b=e.getValue(),k=String(e.getKey().location());if(k.indexOf('minecraft:')==0||k.indexOf('legacyconnector:')==0||!(b instanceof HOST))continue;o.push([k,b]);}o.sort(function(a,b){return a[0]<b[0]?-1:1;});return o;};own=function(b){var l=b.legacy();try{return Number(l.getMetaFromState(l.getDefaultState()))&15;}catch(e){return 0;}};plain=function(b){return String(b.getClass().getSimpleName()).search(/Subtype|Twin/)<0;}; 'defined'
+# each block by command, 150 blocks up in the air; what another block of the mod made of it in the same moment is listed, not hidden
+js asked=on(function(l,p){var n=0,other=0,bad=[],gone=[];hosted().forEach(function(h){if(!plain(h[1]))return;n++;var d=own(h[1]);if(d!=0)other++;if(meta(h[1].defaultBlockState())!=d)bad.push(h[0]+' '+meta(h[1].defaultBlockState())+' not '+d);});return 'asked '+n+' blocks, '+other+' with another default than 0, wrong '+bad.length+': '+bad.slice(0,60).join(', ');}); asked
+expect ^asked [1-9]\d+ blocks, [1-9]\d* with another default than 0, wrong 0:  :: asked+' '
+js typed=on(function(l,p){var n=0,bad=[],gone=0,a=new BP(4,120,4);hosted().forEach(function(h){if(!plain(h[1]))return;run('setblock 4 120 4 minecraft:air');run('setblock 4 120 4 '+h[0]);var s=l.getBlockState(a);if(s.getBlock()!=h[1]){gone++;return;}n++;if(meta(s)!=own(h[1]))bad.push(h[0]+' '+meta(s)+' not '+own(h[1]));});run('setblock 4 120 4 minecraft:air');return 'typed '+n+' blocks stand, '+gone+' do not, wrong '+bad.length+': '+bad.slice(0,60).join(', ');}); typed
+expect ^typed [1-9]\d+ blocks stand, \d+ do not, wrong 0:  :: typed+' '
+# the crystal the user of a command gets
+cmd /fill -2 99 -6 6 99 2 minecraft:smooth_stone
+cmd /setblock 0 100 -4 arcanearchives:raw_quartz_cluster
+cmd /fill 2 100 -4 4 100 -4 arcanearchives:raw_quartz_cluster
+wait 10
+expect ^crystals 1 1 1 1$ :: on(function(l,p){return 'crystals '+[0,2,3,4].map(function(x){return meta(l.getBlockState(new BP(x,100,-4)));}).join(' ');})
+js mc.options.hideGui=true; 'hidden'
+cmd /tp @s 2 100 -0.6 170 12
+wait 20
+shot stands
+js mc.options.hideGui=false; 'shown'
+# (an ore of several metals moves into the block of its own metal as the land loads, as before)
+# all sixteen states of each block, written straight into the land of the chunk 0 0, 160 blocks up and higher
+js cells=function(){var o=[];hosted().forEach(function(h){if(h[1].defaultBlockState().hasBlockEntity())return;var s=h[1].getStateDefinition().getPossibleStates();for(var i=0;i<s.size();i++)if(!s.get(i).hasBlockEntity())o.push(s.get(i));});return o.slice(0,16384);};place=function(l,i){return new BP(32+(i&15),160+(i>>8),32+(i>>4&15));}; 'defined'
+js on(function(l,p){l.setChunkForced(2,2,true);var c=l.getChunk(2,2),all=cells();all.forEach(function(s,i){var a=place(l,i);c.getSection(c.getSectionIndex(a.getY())).setBlockState(a.getX()&15,a.getY()&15,a.getZ()&15,s);});c.setUnsaved(true);return 'wrote '+all.length+' states';})
+js kept=function(){return on(function(l,p){var all=cells(),bad=[];all.forEach(function(s,i){var C=T('org.kylebeep.legacyconnector.v1_12_2.bridge.SubtypeBlocks1122'),t=l.getBlockState(place(l,i));if(C.canonical(t)!=C.canonical(s))bad.push(s+' is '+t);});return 'kept '+(all.length-bad.length)+' of '+all.length+' '+bad.slice(0,10).join(', ');});}; kept()
+expect ^kept ([1-9]\d\d+) of \1$ :: kept()
+reload
+wait 40
+expect ^kept ([1-9]\d\d+) of \1$ :: kept()
+js on(function(l,p){l.save(null,true,false);var t=l.getChunkSource().chunkMap.read(new (T('net.minecraft.world.level.ChunkPos'))(2,2)).join().get(),n=0,without=0,o=[],secs=t.getList('sections',10);for(var i=0;i<secs.size();i++){var y=secs.getCompound(i).getByte('Y');if(y<10)continue;var q=secs.getCompound(i).getCompound('block_states').getList('palette',10);for(var j=0;j<q.size();j++){var e=String(q.getCompound(j));if(e.indexOf('minecraft:air')>=0)continue;n++;if(e.indexOf('meta:')<0)without++;o.push(y+e);}}o.sort();return saved='saved '+n+' states, without a data value '+without+', sum '+T('java.util.UUID').nameUUIDFromBytes(new (T('java.lang.String'))(o.join()).getBytes('UTF-8'));})
+expect ^saved [1-9]\d\d+ states, without a data value 0, sum  :: saved
+expect ^crystals 1 1 1 1$ :: on(function(l,p){return 'crystals '+[0,2,3,4].map(function(x){return meta(l.getBlockState(new BP(x,100,-4)));}).join(' ');})
+logabsent NoSuchMethodError|AbstractMethodError
