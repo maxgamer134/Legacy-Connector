@@ -17,7 +17,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
 import net.minecraft.world.level.block.Block;
@@ -459,7 +458,7 @@ public final class OriginalChunks {
         CompoundTag level = chunk.getCompound("Level");
         try {
             Files.createDirectories(keptDir);
-            NbtIo.writeCompressed(what, keptDir.resolve(keptName(level.getInt("xPos"), level.getInt("zPos"))));
+            OriginalKept.write(what, keptDir.resolve(keptName(level.getInt("xPos"), level.getInt("zPos"))));
         } catch (IOException e) {
             LOG.error("What chunk {} held of mods could not be written down; the world's backup has it", where(chunk), e);
         }

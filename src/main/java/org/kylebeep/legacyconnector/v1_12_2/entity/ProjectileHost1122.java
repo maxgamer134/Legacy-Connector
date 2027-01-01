@@ -33,6 +33,9 @@ public class ProjectileHost1122 extends net.minecraft.world.entity.projectile.Pr
     /** The legacy entity gave a size of its own, 0 x 0 too. No start value: the game asks for the dimensions before this class is constructed. */
     private boolean ownSize;
     private int failedTicks;
+    /** Every tick failed: no more in this session ({@link org.kylebeep.legacyconnector.core.StoppedTicks}). */
+    private boolean stopped;
+    private int stoodTicks;
     private final HookState1122 hooks = new HookState1122();
 
     public ProjectileHost1122(EntityType<? extends ProjectileHost1122> type, Level level, Entity adopted) {
@@ -82,14 +85,19 @@ public class ProjectileHost1122 extends net.minecraft.world.entity.projectile.Pr
             if (!level().isClientSide()) discard();
             return;
         }
+        if (stopped) {
+            if (++stoodTicks >= org.kylebeep.legacyconnector.core.StoppedTicks.SHOT) discard();
+            return;
+        }
         if (BlockedUpdates1122.blocks(this, legacy)) return;
         var ticking = legacy;
         ticking.mcc$beginTick();
         try {
             legacy.onUpdate();
             failedTicks = 0;
+            unread.works();
         } catch (RuntimeException | LinkageError e) {
-            if (Hosts1122.tickFailed(this, legacy.getClass(), e, ++failedTicks)) discard();
+            if (Hosts1122.tickFailed(this, legacy.getClass(), e, ++failedTicks)) stopped = true;
         } finally {
             ticking.mcc$endTick();
         }
@@ -357,7 +365,7 @@ public class ProjectileHost1122 extends net.minecraft.world.entity.projectile.Pr
     @Override
     protected void readAdditionalSaveData(CompoundTag tag) {
         if (legacy == null) return;
-        unread.read(tag, saved -> {
+        unread.read(tag, legacy.mcc$halfMade, saved -> {
             CompoundTag data = org.kylebeep.legacyconnector.v1_12_2.bridge.DataFix1122.entity(saved, legacy);
             legacy.mcc$loadExtended(new NBTTagCompound(data));
             legacy.mcc$readEntityFromNBT(new NBTTagCompound(data));

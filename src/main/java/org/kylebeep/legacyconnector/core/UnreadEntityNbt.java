@@ -12,9 +12,19 @@ public final class UnreadEntityNbt {
     static final String KEY = "LegacyConnectorUnreadEntity";
 
     private CompoundTag unread;
+    /** What an entity that was not made whole was loaded from, until it has ticked. */
+    private CompoundTag loaded;
 
     /** Lets {@code reader} read {@code tag}, with the kept data under it if an earlier load could not read that. */
     public void read(CompoundTag tag, Consumer<CompoundTag> reader, Consumer<Throwable> failed) {
+        read(tag, false, reader, failed);
+    }
+
+    /**
+     * @param halfMade part of the entity's start failed. Its reader may pass over data without a word, so that is kept too, until the entity works
+     *     ({@link #works}): then what it holds is its own.
+     */
+    public void read(CompoundTag tag, boolean halfMade, Consumer<CompoundTag> reader, Consumer<Throwable> failed) {
         CompoundTag source = tag;
         if (tag.contains(KEY)) {
             source = tag.getCompound(KEY).copy();
@@ -23,6 +33,7 @@ public final class UnreadEntityNbt {
         CompoundTag before = source.copy(); // a reader may take parts out of the tag before it fails
         before.remove("Passengers"); // the riders are saved as entities of their own
         unread = null;
+        loaded = halfMade ? before : null;
         try {
             reader.accept(source);
         } catch (RuntimeException | LinkageError | StackOverflowError e) {
@@ -31,10 +42,16 @@ public final class UnreadEntityNbt {
         }
     }
 
+    /** The entity has ticked without a failure. */
+    public void works() {
+        loaded = null;
+    }
+
     /** @return whether the data is unread and was put into {@code tag}: the mod's writer is then not to be asked. */
     public boolean write(CompoundTag tag) {
-        if (unread == null) return false;
-        tag.put(KEY, unread.copy());
+        CompoundTag kept = unread != null ? unread : loaded;
+        if (kept == null) return false;
+        tag.put(KEY, kept.copy());
         return true;
     }
 }

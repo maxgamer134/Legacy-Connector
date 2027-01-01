@@ -345,10 +345,14 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
             entityInit();
         } catch (RuntimeException | LinkageError e) {
             // a mod's data registration reaching an API the layer lacks must not stop the entity from being made
+            mcc$halfMade = true;
             if (MCC_INIT_FAILS.incrementAndGet() <= 5) org.slf4j.LoggerFactory.getLogger("LegacyConnector/Entity").warn("entityInit of {} failed", getClass().getName(), e);
         }
         mcc$fireConstructing();
     }
+
+    /** {@code entityInit} threw: some of the mod's data has no place to be read into ({@link org.kylebeep.legacyconnector.core.UnreadEntityNbt}). */
+    public boolean mcc$halfMade;
 
     /** View constructor: the legacy face of an existing modern entity. */
     protected Entity(net.minecraft.world.entity.Entity modern) {
