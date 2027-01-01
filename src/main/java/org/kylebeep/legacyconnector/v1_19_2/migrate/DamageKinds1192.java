@@ -1,16 +1,29 @@
 package org.kylebeep.legacyconnector.v1_19_2.migrate;
 
+import java.util.Set;
+import javax.annotation.Nullable;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * Which of the three damage source classes of 1.19.2 a source was: {@code DamageSource} without an entity, {@code EntityDamageSource} with an attacker,
  * {@code IndirectEntityDamageSource} with a projectile or the like and the one who sent it. Since 1.19.4 all are {@code DamageSource}s. A source a mod
- * up to 1.19.2 made is of the class it was made of; of any other its entities tell ({@code DamageKinds1192Pass} sends the mods' tests and casts here).
+ * up to 1.19.2 made is of the class it was made of; of any other its damage type tells where 1.19.2 always made the same class, else its entities
+ * ({@code DamageKinds1192Pass} sends the mods' tests and casts here).
  */
 public final class DamageKinds1192 {
     private DamageKinds1192() {}
+
+    /** Plain constants without an entity up to 1.19.2; today the falling block is named as the attacker. */
+    private static final Set<ResourceKey<DamageType>> FALLING = Set.of(DamageTypes.FALLING_ANVIL, DamageTypes.FALLING_BLOCK, DamageTypes.FALLING_STALACTITE);
+
+    /** What 1.19.2's {@code DamageSource} always made an {@code IndirectEntityDamageSource}, also when both entities are one: an arrow nobody shot is its own attacker. */
+    private static final Set<ResourceKey<DamageType>> SENT = Set.of(DamageTypes.ARROW, DamageTypes.TRIDENT, DamageTypes.MOB_PROJECTILE, DamageTypes.SPIT,
+            DamageTypes.FIREWORKS, DamageTypes.FIREBALL, DamageTypes.UNATTRIBUTED_FIREBALL, DamageTypes.WITHER_SKULL, DamageTypes.THROWN, DamageTypes.INDIRECT_MAGIC);
 
     /** {@code o instanceof EntityDamageSource}. */
     public static boolean isEntity(Object o) {
@@ -50,12 +63,40 @@ public final class DamageKinds1192 {
         return s instanceof LegacyEntityDamageSource1192 own ? own.setThorns() : ChangedDamage1192.add(s, ChangedDamage1192.THORNS);
     }
 
+    /** {@code getEntity()}: the attacker; nobody for a source that had no entity. */
+    @Nullable
+    public static Entity getEntity(DamageSource s) {
+        return s.getClass() == DamageSource.class && falling(s) ? null : s.getEntity();
+    }
+
+    /** {@code getDirectEntity()}: what hit. Of an explosion 1.19.2 knew only who set it off. */
+    @Nullable
+    public static Entity getDirectEntity(DamageSource s) {
+        if (s.getClass() != DamageSource.class) return s.getDirectEntity(); // a mod's own answers for itself
+        return falling(s) ? null : explosion(s) ? s.getEntity() : s.getDirectEntity();
+    }
+
+    /** {@code getSourcePosition()}: where the direct entity is. */
+    @Nullable
+    public static Vec3 getSourcePosition(DamageSource s) {
+        Entity direct = getDirectEntity(s);
+        return direct == s.getDirectEntity() ? s.getSourcePosition() : direct == null ? null : direct.position();
+    }
+
+    private static boolean falling(DamageSource s) {
+        return s.typeHolder().is(FALLING::contains);
+    }
+
+    private static boolean explosion(DamageSource s) {
+        return s.is(DamageTypes.EXPLOSION) || s.is(DamageTypes.PLAYER_EXPLOSION);
+    }
+
     private static Class<? extends DamageSource> kind(DamageSource s) {
+        if (falling(s)) return DamageSource.class;
         Entity direct = s.getDirectEntity(), causing = s.getEntity();
         // 1.19.2 named only who set the explosion off, and had a plain source when nobody did
-        if (s.is(DamageTypes.EXPLOSION) || s.is(DamageTypes.PLAYER_EXPLOSION)) return causing == null ? DamageSource.class : LegacyEntityDamageSource1192.class;
+        if (explosion(s)) return causing == null ? DamageSource.class : LegacyEntityDamageSource1192.class;
         if (direct == null && causing == null) return DamageSource.class;
-        // a fireball nobody shot was its own owner
-        return direct == causing && !s.is(DamageTypes.UNATTRIBUTED_FIREBALL) ? LegacyEntityDamageSource1192.class : LegacyIndirectEntityDamageSource1192.class;
+        return direct == causing && !s.typeHolder().is(SENT::contains) ? LegacyEntityDamageSource1192.class : LegacyIndirectEntityDamageSource1192.class;
     }
 }

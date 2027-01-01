@@ -25,7 +25,7 @@ import org.objectweb.asm.tree.MethodInsnNode;
 
 /** The questions of {@link DamageKinds1192Pass} and the one about a horse's inventory, in a mod's jar through the whole translation. */
 class DamageKindsChain1192Test implements Opcodes {
-    private static byte[] mod(String source, String entity, String indirect, String container) {
+    private static byte[] mod(String source, String entity, String indirect, String container, String getEntity) {
         ClassWriter w = new ClassWriter(ClassWriter.COMPUTE_MAXS);
         w.visit(V1_8, ACC_PUBLIC | ACC_SUPER, "x/Mod", null, "java/lang/Object", null);
         for (String type : entity == null ? List.<String>of() : List.of(entity, indirect)) {
@@ -38,6 +38,12 @@ class DamageKindsChain1192Test implements Opcodes {
                 m.visitMaxs(1, 1);
             }
         }
+        var a = w.visitMethod(ACC_PUBLIC | ACC_STATIC, "attacker", "(L" + source + ";)V", null, null);
+        a.visitVarInsn(ALOAD, 0);
+        a.visitMethodInsn(INVOKEVIRTUAL, source, getEntity, "()Lnet/minecraft/" + (source.contains("/util/") ? "" : "world/") + "entity/Entity;", false);
+        a.visitInsn(POP);
+        a.visitInsn(RETURN);
+        a.visitMaxs(1, 1);
         for (String type : List.of(source, container)) {
             var m = w.visitMethod(ACC_PUBLIC | ACC_STATIC, type.equals(source) ? "plain" : "horse", "(Ljava/lang/Object;)Z", null, null);
             m.visitVarInsn(ALOAD, 0);
@@ -59,7 +65,7 @@ class DamageKindsChain1192Test implements Opcodes {
         try (var out = new JarOutputStream(Files.newOutputStream(input))) {
             out.putNextEntry(new JarEntry("x/Mod.class"));
             out.write(mod(in + "DamageSource", one ? null : in + "EntityDamageSource", one ? null : in + "IndirectEntityDamageSource",
-                    mcp ? "net/minecraft/inventory/Inventory" : "net/minecraft/world/SimpleContainer"));
+                    mcp ? "net/minecraft/inventory/Inventory" : "net/minecraft/world/SimpleContainer", mcp ? "func_76346_g" : "m_7639_"));
         }
         LegacyJar legacy = new LegacyJar(input);
         legacy.version = LegacyVersion.V1_20_1;
@@ -81,7 +87,7 @@ class DamageKindsChain1192Test implements Opcodes {
         // 1.20.1 has one class of sources, as today
         var wanted = new TreeSet<>(List.of("horse HorseInventory1201.classOf"));
         if (!one) {
-            wanted.addAll(List.of("plain DamageKinds1192.classOf", "m" + INSTANCEOF + "e DamageKinds1192.isEntity", "m" + INSTANCEOF + "i DamageKinds1192.isIndirect",
+            wanted.addAll(List.of("plain DamageKinds1192.classOf", "attacker DamageKinds1192.getEntity", "m" + INSTANCEOF + "e DamageKinds1192.isEntity", "m" + INSTANCEOF + "i DamageKinds1192.isIndirect",
                     "m" + CHECKCAST + "e DamageKinds1192.asEntity", "m" + CHECKCAST + "i DamageKinds1192.asIndirect"));
         }
         assertEquals(wanted, asked, version + " " + result.notes);

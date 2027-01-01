@@ -1,5 +1,6 @@
-{"suite": "damage1165-borer",
+{"suite": "damage1165-kinds",
  "jars": [
+  {"line": ["1.16.5", "tombstone-1.16.5-7.0.0"], "file": "tombstone-1.16.5-7.0.0.jar", "project": "YT5K34AB", "version": "qVMHX3LD", "size": 1933363, "sha1": "6f34d3f7fd3874bbabc236175adf2a2e54555b34", "sha512": "6bd04df674cd4b402b48d36296473ea337e68aacad92e6198b765c02a25c12cdbe95dfa5f9c4f611a848cbbeffeb3fc12476e5f04cc41ccf9415fc08daba147c", "url": "https://cdn.modrinth.com/data/YT5K34AB/versions/qVMHX3LD/tombstone-1.16.5-7.0.0.jar"},
   {"line": ["1.16.5", "twilightforest-1.16.5"], "file": "twilightforest-1.16.5-4.0.870-universal.jar", "project": "curseforge", "version": "3575220", "size": 31748538, "sha1": "25dea11b15da9f1417b9d7a6dde6b46b136a9a41", "sha512": "753f768ba0c2c096e965b61fa26d00acb6fbfea8fab97bbb47709e8026aacfc1ae27f4a44327a77efe2c511946197f9310bd6d2cd4dc40e868d3570eb63e0493", "url": "https://mediafilez.forgecdn.net/files/3575/220/twilightforest-1.16.5-4.0.870-universal.jar"}
  ],
  "missing": []}

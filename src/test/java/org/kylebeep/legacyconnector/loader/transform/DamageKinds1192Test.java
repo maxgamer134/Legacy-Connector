@@ -173,8 +173,43 @@ class DamageKinds1192Test {
         is(3, source(DamageTypes.ARROW, arrow, zombie));
         is(3, source(DamageTypes.ARROW, arrow, null));
         is(3, source(DamageTypes.UNATTRIBUTED_FIREBALL, arrow, arrow));
+        // a guardian's ray: sent by the one it comes from
+        is(3, source(DamageTypes.INDIRECT_MAGIC, zombie, zombie));
         is(1, source(DamageTypes.EXPLOSION, arrow, null));
         is(2, source(DamageTypes.PLAYER_EXPLOSION, arrow, zombie));
+    }
+
+    /** AbstractArrow and ThrownTrident name themselves as the attacker then, in 1.16.5 as today. */
+    @Test
+    void anArrowNobodyShotIsNoBlow() throws Throwable {
+        is(3, source(DamageTypes.ARROW, arrow, arrow));
+        is(3, source(DamageTypes.TRIDENT, arrow, arrow));
+        assertSame(arrow, DamageKinds1192.getEntity(source(DamageTypes.ARROW, arrow, arrow)));
+    }
+
+    /** Constants without an entity up to 1.19.2; today's game names the falling block. */
+    @Test
+    void whatFallsIsNoAttacker() throws Throwable {
+        for (var type : List.of(DamageTypes.FALLING_ANVIL, DamageTypes.FALLING_BLOCK, DamageTypes.FALLING_STALACTITE)) {
+            DamageSource s = source(type, arrow, arrow);
+            is(1, s);
+            assertNull(DamageKinds1192.getEntity(s));
+            assertNull(DamageKinds1192.getDirectEntity(s));
+            assertNull(DamageKinds1192.getSourcePosition(s));
+        }
+    }
+
+    @Test
+    void theEntitiesOfTheOthers() {
+        DamageSource shot = source(DamageTypes.ARROW, arrow, zombie), blown = source(DamageTypes.PLAYER_EXPLOSION, arrow, zombie);
+        assertSame(zombie, DamageKinds1192.getEntity(shot));
+        assertSame(arrow, DamageKinds1192.getDirectEntity(shot));
+        assertSame(zombie, DamageKinds1192.getEntity(blown));
+        assertSame(zombie, DamageKinds1192.getDirectEntity(blown));
+        assertNull(DamageKinds1192.getDirectEntity(source(DamageTypes.EXPLOSION, arrow, null)));
+        DamageSource own = new LegacyIndirectEntityDamageSource1192("anvil", arrow, zombie);
+        assertSame(zombie, DamageKinds1192.getEntity(own));
+        assertSame(arrow, DamageKinds1192.getDirectEntity(own));
     }
 
     @Test

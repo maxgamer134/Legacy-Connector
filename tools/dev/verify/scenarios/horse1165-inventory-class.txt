@@ -1,0 +1,17 @@
+# A mod tells a horse's inventory by getClass() == SimpleContainer.class (malilib's InventoryOverlay, which draws it as a horse's). The layer hands it a view
+# with the old slots, a subclass, so it was taken for some other container. The player's own inventory stays another.
+mods: 1.18.2 tombstone-1.18.2-7.8.0.jar
+mods: 1.16.5 MaFgLib-0.1.15-mc1.16.5
+failures: all
+js J=Java.type;on=function(f){var o='not run';server.executeBlocking(function(){try{o=String(f());}catch(e){o='error '+e;}});return o;};me=function(){return server.getPlayerList().getPlayers().get(0);};near=function(c,t){var r=null;server.overworld().getEntitiesOfClass(J(c).class,me().getBoundingBox().inflate(14)).forEach(function(e){if(t===undefined||e.getTags().contains(t))r=e;});return r;};hit=function(s,n){var p=me();p.setHealth(20);p.invulnerableTime=0;p.hurt(s,n);return p.getHealth()<20?' hurt':' unhurt';};state=function(){return me().getHealth()<20?'hurt':'unhurt';};ready=function(){var p=me();p.setHealth(20);p.invulnerableTime=0;return 'ready';}; 'defined'
+cmd /gamemode creative @s
+cmd /fill -4 148 -4 4 148 4 minecraft:stone
+cmd /tp @s 0.5 149 0.5 -90 10
+cmd /summon minecraft:horse 3.5 149 0.5 {NoAI:1b,Tame:1b,PersistenceRequired:1b,SaddleItem:{id:"minecraft:saddle",count:1},body_armor_item:{id:"minecraft:diamond_horse_armor",count:1}}
+wait 40
+expect ^horse HORSE saddle diamond_horse_armor, player GENERIC$ :: on(function(){var h=near('net.minecraft.world.entity.animal.horse.Horse');if(h==null)return 'no horse';var O=J('fi.dy.masa.malilib.render.InventoryOverlay'),i=J('org.kylebeep.legacyconnector.v1_20_1.migrate.HorseInventory1201').inventory(h);return 'horse '+O.getInventoryType(i)+' '+i.getItem(0).getItem()+' '+i.getItem(1).getItem()+', player '+O.getInventoryType(me().getInventory());})
+shot horse-with-saddle-and-armour
+logabsent ClassCastException
+logabsent NoSuchMethodError
+logabsent VerifyError
+logabsent Exception caught during firing event

@@ -70,7 +70,10 @@ Switch: `versions.minecraft1192` (default `true`; [Configuration](Configuration.
 - Forge 43 to 47 (`forge-members.tsv`): `ForgeMod.REACH_DISTANCE` / `ATTACK_RANGE` -> `BLOCK_REACH` / `ENTITY_REACH`; the capability constants
   (`ITEM_HANDLER_CAPABILITY` -> `ITEM_HANDLER`, ...); `RegisterParticleProvidersEvent.register` overloads -> `registerSpriteSet` / `registerSpecial`.
 - Damage sources (1.13.2 to 1.19.2): `instanceof EntityDamageSource` / `IndirectEntityDamageSource`, the casts and `getClass() == DamageSource.class` ask
-  `DamageKinds1192`, which goes by the entities of the source: the game's own sources are plain `DamageSource`s since 1.19.4. The mod works with the game's
+  `DamageKinds1192`, which goes by the damage type and then by the entities of the source: the game's own sources are plain `DamageSource`s since 1.19.4.
+  An arrow nobody shot names itself as the attacker and is still an indirect source; a falling anvil, block or stalactite is a plain source, and
+  `getEntity()`, `getDirectEntity()` and `getSourcePosition()` name nobody for it, as before. An explosion's direct entity is who set it off. A mod class
+  with two constructors that differ only in `DamageSource` and `EntityDamageSource` is not covered (none known). The mod works with the game's
   own object; what it changes on it (`setThorns()`, `bypassArmor()`, ...) is kept with that source (`ChangedDamage1192`) and answers the game's tags.
 - Key names (1.14.4 to 1.19.2): the game showed a letter key by the keyboard layout's own name ("g"); newer versions show a capital. What a mod asks for
   (`KeyMapping.getTranslatedKeyMessage`, `InputConstants.Key.getDisplayName`) has the old name (`KeyNames1192`), the game's own screens keep theirs. A text a
