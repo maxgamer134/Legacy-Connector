@@ -22,13 +22,6 @@ public interface FluidProof {
     /** Whether the block is of the water material, which lava turns to stone, or is turned to stone by ({@link LavaOnOldWater}). */
     boolean mcc$waterMaterial(BlockState state);
 
-    /** Whether the block is of the lava material ({@link MaterialLava}). */
-    boolean mcc$lavaMaterial(BlockState state);
-
-    static boolean lava(BlockState state) {
-        return state.getBlock() instanceof FluidProof block && block.mcc$lavaMaterial(state);
-    }
-
     static boolean water(BlockState state) {
         return state.getBlock() instanceof FluidProof block && block.mcc$waterMaterial(state);
     }

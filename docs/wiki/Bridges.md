@@ -803,29 +803,18 @@ do not see it. 1.7.10 went by the material: a block of the water material was wa
 that now (`MaterialWater1710`, called where the game looks for fluids: `Entity.updateFluidHeightAndDoFluidPushing` and `updateFluidOnEyes`), by the old rules:
 the box without its lowest and highest 0.4 for being in water (`handleWaterMovement`), the share of the block that is filled for the eyes
 (`isInsideOfMaterial`). So `isInWater` and the eyes are true there for everyone who asks: mobs swim up, air runs out, fire goes out, a fall ends softly, the
-splash is heard, digging is slow, water hurts whom it hurts, and a path starts at the surface. Oil of the water material counts, as it did;
-other liquid materials do not, and lava has its own answer (below). Primed TNT, falling blocks and carts never looked for water and still do not. Items and orbs are in no water by their own word:
+splash is heard, digging is slow, water hurts whom it hurts, and a path starts at the surface. Oil of the water material counts, as it did; lava and
+other liquid materials do not. Primed TNT, falling blocks and carts never looked for water and still do not. Items and orbs are in no water by their own word:
 its flow takes them along, and that is all: their fire burns on. The boat of a 1.12.2 mod floats on it by 1.12.2's own rules (`EntityBoat.getBoatStatus`).
 
 What moves an entity in it stays the old motion, once: the block's own flow (`velocityToAddToEntity`, 0.014 a tick); for a living thing
 `MaterialWater1710.travel` in place of the game's water (a push of 0.02, for mobs 0.04, 0.8 of the motion, a fall of 0.02, 0.3 up at a free edge; no lying
 down to swim, no diving by sneaking); 0.8 for arrows, thrown things and fireballs; items and orbs sink as in air; boats and fishing hooks are lifted by
 `LegacyBlockCore.thingInWater` and the game's own lift is left out (`BoatWater1710.moves`, `FishingHookModsWater1710Mixin`). Fish bite on it, in the water of
-1.12.2 mods too. What a liquid does to a boat and a hook comes after all blocks they are in have acted on them, as in `moveEntity`
+1.12.2 mods too. In lava `LegacyBlockCore.entityInside` gives the drag of 0.5, the fall of 0.02, a lift of 0.04 while jumping, fire and damage, and throws up
+items and orbs. What a liquid does to a boat, a hook and to living things in lava comes after all blocks they are in have acted on them, as in `moveEntity`
 (`LiquidLast`), so a thick oil that pulls things down does so at the old pace. A mod's own entity that is not alive looks for a mod's water itself at the start
 of its tick (`ModWater1710`). Not water to: mobs that choose where to spawn or swim to by the block, sponges, and the modern game's fish looking for a way.
-
-**Lava of 1.7.10 and 1.12.2 mods** (`core/MaterialLava`, told to the game in the same place). A block of the lava material is lava to everyone who asks
-`isInLava`: the box without 0.1 at its sides and 0.4 at its ends in any such block, surface or not. Whoever is in it burns, falls half as far, swims up, and
-moves by the old motion (`MaterialWater1710.travel`: a push of 0.02, 0.5 of the motion, a fall of 0.02, 0.3 up at a free edge); its flow carries nobody.
-A dropped item is not carried but thrown up when it comes into another cell and at every 25th tick (`LavaHop`), an orb every tick. No path leads through it
-(`PathType.LAVA`), and nothing spawns in a 1.7.10 mod's liquid. Primed TNT, falling blocks and carts never asked. A block that holds the game's own fluid or a
-modern mod's is left to the game.
-
-**Water of 1.12.2 mods** holds a fluid of the modern game, with a fluid type of its own. `FluidBridge1122.takeOut` takes these out of what the game found
-around an entity: of the water material they are the game's water (`isInWater`: arrows and thrown things slow down, water animals breathe, fire goes out, the
-splash is heard), of any other they push, float, slow and drown nobody, as the material said. The push is 0.014 whatever the viscosity. The eyes keep the
-fluid's own type, which the fog goes by, and count as in water. Items fall in it; orbs and carts are pushed and no more.
 
 With the eyes in a mod's own fluid the fog is the old game's: exponential, thick in the water material (thinner with Respiration or water breathing) and
 nearly opaque in the lava material, in the colour of `updateFogColor` (1.7.10: the material's, 1.12.2: the block's `getFogColor`), darkened by the light at

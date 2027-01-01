@@ -179,14 +179,14 @@ class MaterialWater1710Test {
     void aLivingThingHasTheOldMotion() throws ReflectiveOperationException {
         var pig = at(70.5, new Pig(EntityType.PIG, level(water)));
         pig.setDeltaMovement(0.02, -0.2, 0.01);
-        MaterialWater1710.travel(pig, Vec3.ZERO, false);
+        MaterialWater1710.travel(pig, Vec3.ZERO);
         assertEquals(70.3, pig.getY(), 1e-6);
         assertEquals(0.02 * 0.8, pig.getDeltaMovement().x, 1e-6);
         assertEquals(-0.2 * 0.8 - 0.02, pig.getDeltaMovement().y, 1e-6);
         assertEquals(0.01 * 0.8, pig.getDeltaMovement().z, 1e-6);
         pig.setNoGravity(true);
         pig.setDeltaMovement(0, -0.1, 0);
-        MaterialWater1710.travel(pig, Vec3.ZERO, false);
+        MaterialWater1710.travel(pig, Vec3.ZERO);
         assertEquals(-0.08, pig.getDeltaMovement().y, 1e-6);
     }
 
@@ -198,7 +198,7 @@ class MaterialWater1710Test {
             level.put(AT.east(), Blocks.STONE.defaultBlockState());
             var pig = at(c[0], new Pig(EntityType.PIG, level));
             pig.setDeltaMovement(0.3, 0, 0);
-            MaterialWater1710.travel(pig, Vec3.ZERO, false);
+            MaterialWater1710.travel(pig, Vec3.ZERO);
             assertTrue(pig.horizontalCollision);
             assertEquals(c[1], pig.getDeltaMovement().y, 1e-6, "from " + c[0]);
         }

@@ -67,17 +67,6 @@ public interface LegacyBlockAdapter extends LegacyBlockHostBase, net.minecraft.w
         return core != null && core.mcc$waterMaterial();
     }
 
-    /** Whether the state is a 1.7.10 mod's block of a liquid material. */
-    static boolean liquid(BlockState state) {
-        return state.getBlock() instanceof LegacyBlockAdapter a && a.legacy() instanceof Block block && block.getMaterial().isLiquid();
-    }
-
-    @Override
-    default boolean mcc$lavaMaterial(BlockState state) {
-        LegacyBlockCore core = mcc$core();
-        return core != null && core.mcc$lavaMaterial();
-    }
-
     /** The host of a legacy block: a rail for a mod's track, an entity block when the legacy block has tile entities. */
     static LegacyBlockAdapter create(Block legacy) {
         return LegacyBlockCore.create(legacy);

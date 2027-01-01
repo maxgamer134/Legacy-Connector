@@ -759,7 +759,7 @@ public class EntityHost1122 extends net.minecraft.world.entity.Entity implements
 
     @Override
     public boolean isPushedByFluid(net.neoforged.neoforge.fluids.FluidType type) {
-        return (!waterAnswered || !org.kylebeep.legacyconnector.v1_12_2.bridge.FluidBridge1122.isWaterType(type)) && super.isPushedByFluid(type);
+        return (!waterAnswered || type != net.neoforged.neoforge.common.NeoForgeMod.WATER_TYPE.value()) && super.isPushedByFluid(type);
     }
 
     @Override

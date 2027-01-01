@@ -31,7 +31,7 @@ public final class MaterialWater1710 {
     private MaterialWater1710() {}
 
     /** handleWaterMovement: the box without 0.4 at its bottom and top, and 0.001 all around. */
-    public static final double INSET = 0.4000000059604645D + 0.001D;
+    private static final double INSET = 0.4000000059604645D + 0.001D;
 
     /** Whether a block of a mod is of the water material at all; without one nothing is looked for. */
     private static volatile boolean any;
@@ -70,13 +70,10 @@ public final class MaterialWater1710 {
         return entity instanceof net.minecraft.world.entity.item.ItemEntity || entity instanceof net.minecraft.world.entity.ExperienceOrb;
     }
 
-    /** Primed TNT, falling blocks and carts looked for no liquid: their update does not go through {@code Entity.onUpdate}. */
-    public static boolean neverLooks(Entity entity) {
-        return entity instanceof net.minecraft.world.entity.item.PrimedTnt || entity instanceof net.minecraft.world.entity.item.FallingBlockEntity
-                || entity instanceof net.minecraft.world.entity.vehicle.AbstractMinecart;
-    }
-
-    /** How deep the entity stands in a mod's water, 0 when it is in none; {@code carry}: the water also pushes it along by its flow. */
+    /**
+     * How deep the entity stands in a mod's water, 0 when it is in none; {@code carry}: the water also pushes it along by its flow. Primed TNT, falling
+     * blocks and carts never looked (their update does not go through {@code Entity.onUpdate}).
+     */
     public static double depth(Entity entity, boolean carry) {
         // a boat takes the current between its last move and its lift (LegacyBlockCore.thingInWater)
         if (carry && entity instanceof net.minecraft.world.entity.vehicle.Boat boat && BoatWater1710.moves(boat)) carry = false;
@@ -89,7 +86,9 @@ public final class MaterialWater1710 {
     }
 
     private static double look(Entity entity, boolean carry) {
-        if (!any || entity instanceof LegacyHost && !(entity instanceof LivingEntity) || neverLooks(entity) || entity.touchingUnloadedChunk()) return 0.0D;
+        if (!any || entity instanceof LegacyHost && !(entity instanceof LivingEntity) || entity instanceof net.minecraft.world.entity.item.PrimedTnt
+                || entity instanceof net.minecraft.world.entity.item.FallingBlockEntity
+                || entity instanceof net.minecraft.world.entity.vehicle.AbstractMinecart || entity.touchingUnloadedChunk()) return 0.0D;
         AABB box = entity.getBoundingBox();
         // items and orbs looked in their whole box; one lower than 0.8 turns inside out for the others, and is out of the water at some heights
         boolean whole = onlyPushed(entity);
@@ -142,14 +141,13 @@ public final class MaterialWater1710 {
 
     /**
      * {@code EntityLivingBase.moveEntityWithHeading} in water: a push of 0.02 (0.04 for a mob with the new tasks), the move, 0.8 of the motion, a fall of
-     * 0.02, and 0.3 up at an edge that is free. A hosted mob brings the double push itself. In {@code lava} the push is always 0.02 and 0.5 stays; 1.12.2
-     * moved there alike.
+     * 0.02, and 0.3 up at an edge that is free. A hosted mob brings the double push itself.
      */
-    public static void travel(LivingEntity living, net.minecraft.world.phys.Vec3 input, boolean lava) {
+    public static void travel(LivingEntity living, net.minecraft.world.phys.Vec3 input) {
         double from = living.getY();
-        living.moveRelative(!lava && living instanceof Mob && !(living instanceof LegacyHost) && !(living instanceof Host1122) ? 0.04F : 0.02F, input);
+        living.moveRelative(living instanceof Mob && !(living instanceof LegacyHost) && !(living instanceof Host1122) ? 0.04F : 0.02F, input);
         living.move(MoverType.SELF, living.getDeltaMovement());
-        var v = living.getDeltaMovement().scale(lava ? 0.5D : 0.800000011920929D);
+        var v = living.getDeltaMovement().scale(0.800000011920929D);
         if (living.getGravity() != 0.0D) v = v.add(0.0D, -0.02D, 0.0D);
         if (living.horizontalCollision && free(living, v.x, v.y + 0.6000000238418579D - living.getY() + from, v.z)) v = new net.minecraft.world.phys.Vec3(v.x, 0.30000001192092896D, v.z);
         living.setDeltaMovement(v);

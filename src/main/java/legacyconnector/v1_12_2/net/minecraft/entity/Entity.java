@@ -1049,8 +1049,8 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
     public static boolean mcc$get$inWater(Entity e) {
         if (e.mcc$waterCall != null) return e.mcc$waterCall.inWater;
         var m = e.mcc$entity;
-        // a mod's own water fluid counts, as 1.12 went by the material (see FluidBridge1122.takeOut)
-        return m != null ? m.isInWater() : e.mcc$local_inWater;
+        // a mod's own water fluid counts, as 1.12 went by the material (see FluidBridge1122.inWater)
+        return m != null ? org.kylebeep.legacyconnector.v1_12_2.bridge.FluidBridge1122.inWater(m) : e.mcc$local_inWater;
     }
 
     public static void mcc$set$inWater(Entity e, boolean v) {
@@ -2561,9 +2561,10 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
     public boolean handleWaterMovement() {
         if (mcc$entity == null) return false;
         var call = mcc$waterCall;
-        // 1.12 went by the water material: a mod's own water fluid counts (FluidBridge1122.takeOut); nobody in a boat is in water
+        // 1.12 went by the water material: a mod's own water fluid counts (its pushing is the fluid type's, done by the game); nobody in a boat is in water
         if (mcc$entity.getVehicle() instanceof net.minecraft.world.entity.vehicle.Boat
-                || !mcc$entity.updateFluidHeightAndDoFluidPushing(net.minecraft.tags.FluidTags.WATER, 0.014D)) {
+                || !mcc$entity.updateFluidHeightAndDoFluidPushing(net.minecraft.tags.FluidTags.WATER, 0.014D)
+                && !org.kylebeep.legacyconnector.v1_12_2.bridge.FluidBridge1122.inWater(mcc$entity)) {
             if (call != null) call.inWater = false;
             return false;
         }
@@ -2584,7 +2585,7 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
             Boolean own = state.getBlock().isEntityInsideMaterial(world, new BlockPos(mcc$get$posX(this), eyes, mcc$get$posZ(this)), state, this, eyes, material, true);
             if (own != null) return own;
         }
-        if (material == legacyconnector.v1_12_2.net.minecraft.block.material.Material.WATER) return mcc$entity.isEyeInFluid(net.minecraft.tags.FluidTags.WATER);
+        if (material == legacyconnector.v1_12_2.net.minecraft.block.material.Material.WATER) return org.kylebeep.legacyconnector.v1_12_2.bridge.FluidBridge1122.eyeInWater(mcc$entity);
         if (material == legacyconnector.v1_12_2.net.minecraft.block.material.Material.LAVA) return mcc$entity.isEyeInFluid(net.minecraft.tags.FluidTags.LAVA);
         return state != null && state.getMaterial() == material;
     }

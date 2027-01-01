@@ -2216,7 +2216,7 @@ public class MobHost1122 extends PathfinderMob implements LivingHost1122, org.ky
     @Override
     public boolean isPushedByFluid(net.neoforged.neoforge.fluids.FluidType type) {
         if (living() != null && type == net.neoforged.neoforge.common.NeoForgeMod.LAVA_TYPE.value()) return false;
-        return (!waterAnswered || !org.kylebeep.legacyconnector.v1_12_2.bridge.FluidBridge1122.isWaterType(type)) && super.isPushedByFluid(type);
+        return (!waterAnswered || type != net.neoforged.neoforge.common.NeoForgeMod.WATER_TYPE.value()) && super.isPushedByFluid(type);
     }
 
     @Override

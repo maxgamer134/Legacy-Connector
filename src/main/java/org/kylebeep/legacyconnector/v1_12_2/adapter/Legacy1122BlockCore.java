@@ -203,7 +203,6 @@ public final class Legacy1122BlockCore {
         this.acceleration = legacy.getMaterialLegacy() == legacyconnector.v1_12_2.net.minecraft.block.material.Material.WATER
                 && modDeclares(legacy.getClass(), "modifyAcceleration", W, P, legacyconnector.v1_12_2.net.minecraft.entity.Entity.class,
                         legacyconnector.v1_12_2.net.minecraft.util.math.Vec3d.class);
-        if (legacy.getMaterialLegacy() == legacyconnector.v1_12_2.net.minecraft.block.material.Material.LAVA) org.kylebeep.legacyconnector.core.MaterialLava.known();
         this.walk = overrides(legacy, "onEntityWalk", W, P, legacyconnector.v1_12_2.net.minecraft.entity.Entity.class);
         this.fallen = overrides(legacy, "onFallenUpon", W, P, legacyconnector.v1_12_2.net.minecraft.entity.Entity.class, float.class);
         this.landed = overrides(legacy, "onLanded", W, legacyconnector.v1_12_2.net.minecraft.entity.Entity.class);
@@ -457,16 +456,6 @@ public final class Legacy1122BlockCore {
     boolean mcc$waterMaterial(BlockState state) {
         try {
             return state(state).getMaterial() == legacyconnector.v1_12_2.net.minecraft.block.material.Material.WATER;
-        } catch (RuntimeException | LinkageError e) {
-            LegacyCall.failed("getMaterial", legacy, e, null);
-            return false;
-        }
-    }
-
-    /** What Entity.isInLava asks of every block the entity is in. */
-    boolean mcc$lavaMaterial(BlockState state) {
-        try {
-            return state(state).getMaterial() == legacyconnector.v1_12_2.net.minecraft.block.material.Material.LAVA;
         } catch (RuntimeException | LinkageError e) {
             LegacyCall.failed("getMaterial", legacy, e, null);
             return false;
@@ -2153,7 +2142,7 @@ public final class Legacy1122BlockCore {
     @HostOverride
     public net.minecraft.world.level.pathfinder.PathType getBlockPathType(BlockState state, net.minecraft.world.level.BlockGetter level, BlockPos pos,
             @javax.annotation.Nullable net.minecraft.world.entity.Mob mob) {
-        if (!pathNode && !passable) return mcc$pathByMaterial(state, level, pos, mob);
+        if (!pathNode && !passable) return host.mcc$super$getBlockPathType(state, level, pos, mob);
         try {
             var access = WorldBridge1122.access(level);
             IBlockState legacyState = state(state);
@@ -2173,7 +2162,7 @@ public final class Legacy1122BlockCore {
                 }
                 var walked = passable ? walkable(legacy, access, pos(pos)) : null;
                 if (walked != null) return walked;
-                return mcc$pathByMaterial(state, level, pos, mob);
+                return host.mcc$super$getBlockPathType(state, level, pos, mob);
             }
             return switch (node.name()) {
                 case "DANGER_CACTUS" -> net.minecraft.world.level.pathfinder.PathType.DANGER_OTHER;
@@ -2184,13 +2173,6 @@ public final class Legacy1122BlockCore {
             LegacyCall.failed("getAiPathNodeType", legacy, e, null);
             return host.mcc$super$getBlockPathType(state, level, pos, mob);
         }
-    }
-
-    /** WalkNodeProcessor.getPathNodeTypeRaw: a block of the lava material is lava, one without a fluid of today's game too. */
-    private net.minecraft.world.level.pathfinder.PathType mcc$pathByMaterial(BlockState state, net.minecraft.world.level.BlockGetter level, BlockPos pos,
-            net.minecraft.world.entity.Mob mob) {
-        return org.kylebeep.legacyconnector.core.MaterialLava.isLava(state) ? net.minecraft.world.level.pathfinder.PathType.LAVA
-                : host.mcc$super$getBlockPathType(state, level, pos, mob);
     }
 
     /** The last question about a block on a mob's path: 1.12.2 asked {@code isPassable} (its material), the modern game asks whether the collision box is a full cube. */

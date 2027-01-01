@@ -642,7 +642,7 @@ public class LegacyEntityHost extends net.minecraft.world.entity.Entity implemen
 
     @Override
     public boolean isPushedByFluid(net.neoforged.neoforge.fluids.FluidType type) {
-        boolean water = org.kylebeep.legacyconnector.v1_12_2.bridge.FluidBridge1122.isWaterType(type);
+        boolean water = type == net.neoforged.neoforge.common.NeoForgeMod.WATER_TYPE.value();
         return !(water ? waterAnswered : waterAsked) && super.isPushedByFluid(type);
     }
 

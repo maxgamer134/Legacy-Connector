@@ -140,29 +140,38 @@ class ThingsInLiquid1710Test {
         return entity.getDeltaMovement();
     }
 
-    /** Only the cell of the position throws an orb up, whichever cell of lava is met first. */
+    /** Only the cell of the position throws up, whichever cell of lava is met first. */
     @Test
-    void lavaThrowsUpAnOrbThatLiesAcrossTwoCells() throws ReflectiveOperationException {
+    void lavaThrowsUpWhatLiesAcrossTwoCells() throws ReflectiveOperationException {
         var state = ((net.minecraft.world.level.block.Block) lava.mcc$modern).defaultBlockState();
         var both = BlocksLevel.of(Map.of(AT, state, AT.east(), state)).withWorldData().withDamage().withServer();
-        for (double x : new double[] {3.95, 4.05})
+        for (double x : new double[] {3.95, 4.05}) {
+            assertEquals(0.2, touching(both, new ItemEntity(EntityType.ITEM, both), x, 70.5).y, 1e-6, "item at " + x);
             assertEquals(0.2, touching(both, new ExperienceOrb(EntityType.EXPERIENCE_ORB, both), x, 70.2).y * 0.98 - 0.03, 1e-6, "orb at " + x);
+        }
         var west = BlocksLevel.of(Map.of(AT, state)).withWorldData().withDamage().withServer();
-        assertEquals(MOVES, touching(west, new ExperienceOrb(EntityType.EXPERIENCE_ORB, west), 4.05, 70.5), "its position is beside the lava");
+        assertEquals(MOVES, touching(west, new ItemEntity(EntityType.ITEM, west), 4.05, 70.5), "its position is beside the lava");
+        assertEquals(MOVES, touching(west, new ItemEntity(EntityType.ITEM, west), 3.5, 70.95), "its middle is above the lava");
     }
 
-    /** All the rest is told to the game or done once a tick (core.MaterialLava): here it would be done twice. */
     @Test
-    void theTouchOfLavaThrowsUpOrbsOnly() throws ReflectiveOperationException {
+    void lavaThrowsUpItemsAndOrbsAndPushesNothing() throws ReflectiveOperationException {
         var level = level(lava);
         lava.pushes = true;
         try {
-            for (Entity entity : new Entity[] {new PrimedTnt(EntityType.TNT, level), new ItemEntity(EntityType.ITEM, level),
-                    new net.minecraft.world.entity.animal.Pig(EntityType.PIG, level)}) {
-                moves(0.1, -0.2, 0.3, in(lava, level, entity));
-                assertEquals(6, entity.fallDistance);
-                assertTrue(entity.getRemainingFireTicks() <= 0);
-            }
+            moves(0.1, -0.2, 0.3, in(lava, level, new PrimedTnt(EntityType.TNT, level)));
+            var item = new ItemEntity(EntityType.ITEM, level);
+            moves(0.1, -0.2, 0.3, in(lava, level, item));
+            assertEquals(3, item.fallDistance, "halved a tick, not forgotten");
+            var falling = new ItemEntity(EntityType.ITEM, level);
+            falling.setPos(3.5, 70.5, 5.5);
+            falling.yo = 71.2;
+            falling.xo = 3.5;
+            falling.zo = 5.5;
+            falling.setDeltaMovement(MOVES);
+            level.getBlockState(AT).entityInside(level, AT, falling);
+            assertEquals(0.2, falling.getDeltaMovement().y, 1e-6);
+            assertTrue(Math.abs(falling.getDeltaMovement().x) <= 0.2 && Math.abs(falling.getDeltaMovement().z) <= 0.2);
             var orb = in(lava, level, new ExperienceOrb(EntityType.EXPERIENCE_ORB, level));
             assertEquals(0.2, orb.getDeltaMovement().y * 0.98 - 0.03, 1e-6, "its next step");
         } finally {
@@ -206,6 +215,33 @@ class ThingsInLiquid1710Test {
         moves(0.1, y, 0.3, boat);
         assertTrue(org.kylebeep.legacyconnector.v1_7_10.bridge.MaterialWater1710.depth(boat, true) > 0);
         moves(0.1, y, 0.3, boat);
+    }
+
+    private static <E extends net.minecraft.world.entity.LivingEntity> E unhurt(E entity) {
+        entity.setInvulnerable(true);
+        return entity;
+    }
+
+    /** moveEntityWithHeading in lava: 0.5 of the motion and a fall of 0.02; what the game's air does to it next (LivingEntity.travel) comes on top of nothing. */
+    @Test
+    void aLivingThingHasTheLavasMotionOnly() throws ReflectiveOperationException {
+        var level = level(lava);
+        var pig = at(level, 70.3, unhurt(new net.minecraft.world.entity.animal.Pig(EntityType.PIG, level)));
+        assertEquals(-0.2 * 0.5 - 0.02, (pig.getDeltaMovement().y - pig.getGravity()) * 0.98, 1e-6);
+        assertEquals(0.1 * 0.5, pig.getDeltaMovement().x * 0.91, 1e-6);
+        assertEquals(0.3 * 0.5, pig.getDeltaMovement().z * 0.91, 1e-6);
+        var swims = unhurt(new net.minecraft.world.entity.animal.Pig(EntityType.PIG, level));
+        swims.setJumping(true);
+        assertEquals(-0.2 * 0.5 - 0.02 + 0.04, (at(level, 70.3, swims).getDeltaMovement().y - swims.getGravity()) * 0.98, 1e-6);
+    }
+
+    /** EntityFlying.moveEntityWithHeading: half of the motion in lava and no fall, so no lift against one either. */
+    @Test
+    void aFlyingMobIsSlowedAndNotLifted() throws ReflectiveOperationException {
+        var level = level(lava);
+        var ghast = at(level, 70.3, unhurt(new net.minecraft.world.entity.monster.Ghast(EntityType.GHAST, level)));
+        assertEquals(-0.2 * 0.5, ghast.getDeltaMovement().y * 0.91, 1e-6);
+        assertEquals(0.1 * 0.5, ghast.getDeltaMovement().x * 0.91, 1e-6);
     }
 
     /** The old lift leaves room for the game's fall only, so the game's own lift has to stay out wherever the old one works, and nowhere else. */
