@@ -79,6 +79,13 @@ public final class TileViews1122 {
                 return true;
             }
             TileEntity view = view(world, be);
+            if (te instanceof AnsweredTile1122 answer) {
+                // the block's own answer: what a mod read into it goes into the block entity; one nothing was read into leaves it as it is
+                if (view == null || answer.data() == null) return view != null;
+                view.readFromNBT(answer.data());
+                org.kylebeep.legacyconnector.core.MovedBlockEntities.changed(view.mcc$host == null ? be : view.mcc$host);
+                return true;
+            }
             // a class of the mod's own is no tile of this block
             if (view == null || view == te || view.getClass() != te.getClass()) return false;
             view.readFromNBT(te.writeToNBT(new legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound()));
