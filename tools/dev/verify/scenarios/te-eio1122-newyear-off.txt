@@ -8,6 +8,8 @@ js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenari
 js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/te-dates.js").normalize().toAbsolutePath())); "loaded"
 expect ^TODAY .*Dec 31.*Dec 31.*2026-12-31 :: TE.today()
 expect ^false$ :: server.tickRateManager().isFrozen()
+# EnderCore has a New Year of its own (15 rockets and "Happy New Year!" for each player, once): its setting is off here, or its rockets would count as Ender IO's.
+expect ^false$ :: R.type("com.enderio.core.common.config.ConfigHandler").newYearsFireworks=false; R.type("com.enderio.core.common.config.ConfigHandler").newYearsFireworks
 js TE.thread()
 js TE.config(/celebrate/)
 cmd /gamerule doMobSpawning false

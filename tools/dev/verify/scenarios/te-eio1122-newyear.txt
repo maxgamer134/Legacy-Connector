@@ -7,6 +7,8 @@ js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenari
 js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/te-dates.js").normalize().toAbsolutePath())); "loaded"
 expect ^TODAY .*Dec 31.*Dec 31.*2026-12-31 :: TE.today()
 expect ^false$ :: server.tickRateManager().isFrozen()
+# EnderCore has a New Year of its own (15 rockets and "Happy New Year!" for each player, once): its setting is off here, or its rockets would count as Ender IO's.
+expect ^false$ :: R.type("com.enderio.core.common.config.ConfigHandler").newYearsFireworks=false; R.type("com.enderio.core.common.config.ConfigHandler").newYearsFireworks
 js TE.thread()
 js TE.config(/celebrate/)
 cmd /gamerule doMobSpawning false
@@ -50,3 +52,10 @@ wait 400
 js TE.fireworks()
 js TE.chat(/Happy New Year/)
 js TE.thread()
+# now EnderCore's own New Year, with its setting as it ships: its line and its rockets, one a second
+expect ^FIREWORKS .* now 0 :: TE.fireworks()
+js TE.marked=Number(/FIREWORKS (\d+)/.exec(TE.fireworks())[1])
+expect ^true$ :: R.type("com.enderio.core.common.config.ConfigHandler").newYearsFireworks=true; R.type("com.enderio.core.common.config.ConfigHandler").newYearsFireworks
+expect within 30 ^CHAT 1 Happy New Year!$ :: TE.chat(/^.{0,2}Happy New Year!$/)
+shot endercore-newyear-chat chat
+expect within 60 ^([5-9]|1[0-5])$ :: Number(/FIREWORKS (\d+)/.exec(TE.fireworks())[1])-TE.marked
