@@ -4,8 +4,13 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.kylebeep.legacyconnector.Allocated;
+import org.kylebeep.legacyconnector.BlocksLevel;
 import org.kylebeep.legacyconnector.GameForTests;
+import legacyconnector.v1_7_10.cpw.mods.fml.common.eventhandler.SubscribeEvent;
+import legacyconnector.v1_7_10.net.minecraft.entity.Entity;
 import legacyconnector.v1_7_10.net.minecraft.init.Blocks;
+import legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound;
 import legacyconnector.v1_7_10.net.minecraft.world.World;
 import testmod1710.OwnWorld1710;
 
@@ -384,6 +389,115 @@ class OwnWorlds1710Test {
         crate.moveEntity(1, -0.1, 0);
         assertEquals(18.75D, legacyconnector.v1_7_10.net.minecraft.entity.Entity.mcc$get$posX(crate), 1.0E-9);
         assertEquals(66.0D, legacyconnector.v1_7_10.net.minecraft.entity.Entity.mcc$get$posY(crate), 1.0E-9);
+    }
+
+    /** A player is let in where no chunk is yet, and is one of the world's players until it is taken out. */
+    @Test
+    void aPlayerNeedsNoChunk() throws Exception {
+        var world = new OwnWorld1710.Building();
+        var player = Allocated.of(legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayerMP.class);
+        assertTrue(world.spawnEntityInWorld(player));
+        assertEquals(java.util.List.of(player), World.mcc$get$playerEntities(world));
+        assertEquals(java.util.List.of(player), World.mcc$get$loadedEntityList(world));
+        world.removeEntity(player);
+        assertEquals(java.util.List.of(), World.mcc$get$playerEntities(world));
+        assertTrue(Entity.mcc$get$isDead(player));
+    }
+
+    /** Hears each chunk an entity goes into. */
+    public static class Entered {
+        final java.util.List<String> heard = new java.util.ArrayList<>();
+
+        @SubscribeEvent
+        public void on(legacyconnector.v1_7_10.net.minecraftforge.event.entity.EntityEvent.EnteringChunk e) {
+            if (e.entity instanceof OwnWorld1710.Crate) heard.add(e.oldChunkX + " " + e.oldChunkZ + " to " + e.newChunkX + " " + e.newChunkZ);
+        }
+    }
+
+    @Test
+    void modsHearOfTheChunksItEnters() {
+        var world = floor();
+        for (int x = 16; x < 32; x++) world.setBlock(x, 64, 5, Blocks.stone, 0, 2);
+        var crate = crate(world, 15.5, 65, 5.5);
+        var entered = new Entered();
+        var bus = legacyconnector.v1_7_10.net.minecraftforge.common.MinecraftForge.EVENT_BUS;
+        bus.register(entered);
+        try {
+            assertTrue(world.spawnEntityInWorld(crate));
+            Entity.mcc$set$motionX(crate, 1);
+            world.updateEntities();
+        } finally {
+            bus.unregister(entered);
+        }
+        assertEquals(java.util.List.of("0 0 to 0 0", "0 0 to 1 0"), entered.heard);
+    }
+
+    private static OwnWorld1710.Crate used(World world) {
+        var crate = crate(world, 4.5, 20, 5.5);
+        Entity.mcc$set$motionY(crate, 0.25);
+        Entity.mcc$set$rotationYaw(crate, 90);
+        Entity.mcc$set$ticksExisted(crate, 40);
+        Entity.mcc$set$fallDistance(crate, 3);
+        Entity.mcc$set$fire(crate, 60);
+        crate.setAir(120);
+        crate.getEntityData().setInteger("mark", 7);
+        return crate;
+    }
+
+    /** All that 1.7.10 wrote for every entity is in the save, and is read again. */
+    @Test
+    void itsEntitiesAreSaved() {
+        var world = floor();
+        var crate = used(world);
+        var tag = new NBTTagCompound();
+        crate.writeToNBT(tag);
+        var again = new OwnWorld1710.Crate(world);
+        again.readFromNBT(tag);
+        assertEquals(4.5, Entity.mcc$get$posX(again));
+        assertEquals(20, Entity.mcc$get$prevPosY(again));
+        assertEquals(0.25, Entity.mcc$get$motionY(again));
+        assertEquals(90, Entity.mcc$get$rotationYaw(again));
+        assertEquals(3, Entity.mcc$get$fallDistance(again));
+        assertEquals(60, Entity.mcc$get$fire(again));
+        assertEquals(120, again.getAir());
+        assertEquals(crate.getUniqueID(), again.getUniqueID());
+        assertEquals(7, again.getEntityData().getInteger("mark"));
+    }
+
+    /** An entity made in no level gets its counterpart in the game when it is spawned in one, and is still where it was put. */
+    @Test
+    void itKeepsItsPlaceWhenTheGameTakesIt() throws Exception {
+        for (World from : new World[] {floor(), null}) {
+            var crate = used(from);
+            var id = crate.getUniqueID();
+            var host = new net.minecraft.world.entity.Marker(net.minecraft.world.entity.EntityType.MARKER, BlocksLevel.of(java.util.Map.of()).withWorldData().withServer());
+            crate.mcc$hosted(host);
+            assertEquals(new net.minecraft.world.phys.Vec3(4.5, 20, 5.5), host.position());
+            assertEquals(20, Entity.mcc$get$posY(crate));
+            assertEquals(0.25, host.getDeltaMovement().y);
+            assertEquals(90, host.getYRot());
+            assertEquals(40, host.tickCount);
+            assertEquals(3, host.fallDistance);
+            assertEquals(60, host.getRemainingFireTicks());
+            assertEquals(id, host.getUUID());
+            assertEquals(7, host.getPersistentData().getInt("mark"));
+        }
+    }
+
+    /** The view of a server that has stopped finds nothing. */
+    @Test
+    void aStoppedServersWorldFindsNothing() throws Exception {
+        var world = World.mcc$wrap(BlocksLevel.of(java.util.Map.of()).withWorldData().withServer());
+        var held = World.class.getDeclaredField("mcc$level");
+        held.setAccessible(true);
+        var ref = (org.kylebeep.legacyconnector.core.worldgen.RegionRef) held.get(world);
+        ref.letGo();
+        var left = ref.getClass().getDeclaredField("left");
+        left.setAccessible(true);
+        left.set(ref, null);
+        var box = legacyconnector.v1_7_10.net.minecraft.util.AxisAlignedBB.getBoundingBox(0, 0, 0, 9, 9, 9);
+        assertEquals(java.util.List.of(), world.getEntitiesWithinAABBExcludingEntity(null, box));
+        assertEquals(java.util.List.of(), world.getEntitiesWithinAABB(Entity.class, box));
     }
 
     /** Where the world has no chunk nothing is spawned, and where the chunks around are missing nothing moves. */
