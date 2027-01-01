@@ -5,7 +5,9 @@ var PACK = (function () {
     var IA = cl.loadClass('com.fiskmods.heroes.common.hero.ItemHeroArmor'), It = cl.loadClass('legacyconnector.v1_7_10.net.minecraft.item.Item');
     var NI = Java.type('com.mojang.blaze3d.platform.NativeImage'), dir = engine.getPackDir().toPath().resolve('seethrough');
     // colours are ABGR, as the picture class has them
-    var suits = {none: [0, 0], full: [0xFFFF0000, 0], half: [0x80FF0000, 0], light: [0, 0xFF00FF00], both: [0x80FF0000, 0x8000FF00]};
+    var suits = {none: [0, 0], full: [0xFFFF0000, 0], half: [0x80FF0000, 0], light: [0, 0xFF00FF00], both: [0x80FF0000, 0x8000FF00], fieldwhite: [0, 0], fieldamber: [0, 0]};
+    // a force field around the suit, at the strength the mod's own suits give it
+    var fields = {fieldwhite: '0xFFFFFF', fieldamber: '0xFFD3A8'};
     var file = function (p) { var f = dir.resolve(p); F.createDirectories(f.getParent()); return f; };
     var write = function (p, t) { F.write(file(p), new Str(t).getBytes(Java.type('java.nio.charset.StandardCharsets').UTF_8)); };
     var paint = function (p, abgr) {
@@ -23,7 +25,8 @@ var PACK = (function () {
                 write('assets/seethrough/data/heroes/' + n + '.js', 'function init(hero){hero.setName("' + n + '");hero.setTier(1);hero.setHelmet("item.superhero_armor.piece.helmet");'
                     + 'hero.setChestplate("item.superhero_armor.piece.chestpiece");hero.setLeggings("item.superhero_armor.piece.pants");hero.setBoots("item.superhero_armor.piece.boots");}');
                 write('assets/seethrough/renderers/heroes/' + n + '.js', 'extend("fiskheroes:hero_basic");loadTextures({"layer1":"seethrough:' + n + '","layer2":"seethrough:none","lights":"seethrough:' + n
-                    + '_lights"});function init(renderer){parent.init(renderer);renderer.setLights((entity, renderLayer) => "lights");}');
+                    + '_lights"});function init(renderer){parent.init(renderer);renderer.setLights((entity, renderLayer) => "lights");}' + (fields[n] ? 'function initEffects(renderer){var f=renderer.bindProperty("fiskheroes:forcefield");f.color.set("'
+                    + fields[n] + '");f.setShape(36, 18).setOffset(0.0, 6.0, 0.0).setScale(1.25);f.setCondition(entity => {f.opacity = 0.15;return true;});}' : ''));
                 paint(n, suits[n][0]); paint(n + '_lights', suits[n][1]);
             }
             return 'pack written';
