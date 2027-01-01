@@ -24,14 +24,16 @@ expect ^kind net\.roguelogix\.phosphophyllite\.energy\.EnergyHandlerWrappers\$Me
 expect ^kind net\.roguelogix\.phosphophyllite\.energy\.EnergyHandlerWrappers\$Mekanism\$FromWrapper$ :: lgKind(2)
 # joules in and out; the mod counts Forge energy, 2.5 J each: nothing of 1000 J is left over, and 1000 J come out
 expect ^black has 0 left 0 gives 0$ :: lgServer(function(){var h=lgHandler(-2);return 'black has '+h.getEnergy(0)+' left '+h.insertEnergy(1000,lgAct.EXECUTE)+' gives '+h.extractEnergy(1000,lgAct.SIMULATE)})
+# the white hole only pushes until a wrench is used on it; one use lets others pull
+expect ^white pulls$ :: lgServer(function(p){server.overworld().getBlockEntity(lgPos(2,-59,4)).nextOption(p);return 'white pulls'})
 expect ^white has energy true gives 1000$ :: lgServer(function(){var h=lgHandler(2);return 'white has energy '+(h.getEnergy(0)>1000000000)+' gives '+h.extractEnergy(1000,lgAct.EXECUTE)})
-# in the world: a cube's front puts its energy out
+# in the world: a cube's front puts its energy out (a cube set by command has no side chosen yet, an item brings its sides along)
 cmd /setblock -3 -59 4 mekanism:ultimate_energy_cube[facing=east]
 expect ^cube 50000000$ :: lgServer(function(){var b=server.overworld().getBlockEntity(lgPos(-3,-59,4));b.configComponent.getConfig(Java.type('mekanism.common.lib.transmitter.TransmissionType').ENERGY).setEjecting(false);b.getEnergyContainer().setEnergy(50000000);return 'cube '+b.getEnergyContainer().getEnergy()})
 expect ^frozen false grew true$ :: lgClock()
 wait 20
 shot mekanism1192-own-energy-handler-full
-expect ^cube 50000000$ :: lgServer(function(){var b=server.overworld().getBlockEntity(lgPos(-3,-59,4)),r='cube '+b.getEnergyContainer().getEnergy();b.configComponent.getConfig(Java.type('mekanism.common.lib.transmitter.TransmissionType').ENERGY).setEjecting(true);return r})
+expect ^cube 50000000$ :: lgServer(function(){var b=server.overworld().getBlockEntity(lgPos(-3,-59,4)),r='cube '+b.getEnergyContainer().getEnergy(),E=Java.type('mekanism.common.lib.transmitter.TransmissionType').ENERGY,F=Java.type('mekanism.api.RelativeSide').FRONT,c=b.configComponent.getConfig(E);c.setDataType(Java.type('mekanism.common.tile.component.config.DataType').OUTPUT,F);b.configComponent.sideChanged(E,F);c.setEjecting(true);return r})
 wait 400
 expect ^frozen false grew true$ :: lgClock()
 expect ^cube 0$ :: lgServer(function(){return 'cube '+server.overworld().getBlockEntity(lgPos(-3,-59,4)).getEnergyContainer().getEnergy()})
