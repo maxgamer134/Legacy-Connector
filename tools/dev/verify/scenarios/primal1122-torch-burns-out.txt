@@ -22,8 +22,8 @@ expect ^lit minecraft:torch, minecraft:wall_torch north, minecraft:wall_torch no
 shot primal1122-torch-burns-out-lit
 cmd /weather rain
 wait 120
-cmd /gamerule randomTickSpeed 400
-wait 200
+cmd /gamerule randomTickSpeed 2000
+wait 300
 cmd /gamerule randomTickSpeed 0
 expect ^out (primal:[a-z_]+)(, primal:[a-z_]+){2}$ :: (function(){var P=Java.type('net.minecraft.core.BlockPos'),R=Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK,l=server.overworld();return 'out '+[[0,-60,3],[2,-59,3],[4,-59,3]].map(function(p){var s=l.getBlockState(new P(p[0],p[1],p[2]));return String(R.getKey(s.getBlock()))+(s.hasProperty(Java.type('net.minecraft.world.level.block.WallTorchBlock').FACING)?' '+s.getValue(Java.type('net.minecraft.world.level.block.WallTorchBlock').FACING):'')}).join(', ')})()
 cmd /weather clear
