@@ -131,6 +131,10 @@ Back to [Home](Home.md); see also [Entities](Entities.md). The GL emulation is c
   or zip entry, and a missing one is the usual `FileNotFoundException`, as on 1.7.10.
 - **Light of dynamic blocks:** `getLightValue(world, x, y, z)` is asked with a view that holds the state the light engine asks about at that spot,
   so a block reading its own metadata back sees that state even before the level holds it (an ore's light table indexed by the block it replaces).
+- **Drawing from tick events:** old mods draw at any time, also from `ClientTickEvent` and `RenderTickEvent`. `TickDrawing` gives such an event a place: a
+  framebuffer of the mod's own gets a render context as soon as it is bound (client ticks, the start of the render tick), and the end of the render tick is
+  posted from the HUD's or the screen's last event, or after the frame in the overlay's coordinates when neither was drawn. A whole world drawn from a tick
+  (`EntityRenderer.renderWorld`) runs outside that context.
 - Not yet: per-vertex colour of handler-drawn blocks, `IIcon`s of non-block atlases.
 
 ## Connected textures (Chisel, CTM)
