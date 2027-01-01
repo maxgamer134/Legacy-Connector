@@ -177,7 +177,6 @@ public final class LegacyItemStackRenderer1122 extends BlockEntityWithoutLevelRe
             }
             dispatcher.render(te, 0.0D, 0.0D, 0.0D, 0.0F, -1, 1.0F);
         } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
-            RenderContext.back(before);
             RenderErrors1122.report("drawing a registered item tile entity", e);
         }
     }

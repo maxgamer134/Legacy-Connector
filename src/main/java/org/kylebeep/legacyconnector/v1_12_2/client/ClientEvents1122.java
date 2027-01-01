@@ -934,7 +934,6 @@ public final class ClientEvents1122 {
             else renderer.doRender(player, at[0], at[1], at[2], yaw, partial);
             return true;
         } catch (RuntimeException | LinkageError ex) {
-            RenderContext.back(before); // the game's own player is drawn next
             RenderErrors1122.report("running the player renderer " + renderer.getClass().getName(), ex);
             return false;
         } finally {

@@ -378,7 +378,6 @@ public final class CoremodSitesBodies1122 {
         try {
             other.doRender(view, x, y, z, yaw, partialTick);
         } catch (RuntimeException | LinkageError e) {
-            RenderContext.failed(); // the other entities are drawn next, in the same matrices
             failed("entity drawn by a coremod's renderer", e);
         } finally {
             RenderContext.end();
