@@ -1,0 +1,12 @@
+diff --git a/src/main/java/org/kylebeep/legacyconnector/v1_12_2/bridge/Loot1122.java b/src/main/java/org/kylebeep/legacyconnector/v1_12_2/bridge/Loot1122.java
+index bcf54c50d0..14ffeee005 100644
+--- a/src/main/java/org/kylebeep/legacyconnector/v1_12_2/bridge/Loot1122.java
++++ b/src/main/java/org/kylebeep/legacyconnector/v1_12_2/bridge/Loot1122.java
+@@ -311,7 +311,6 @@ public final class Loot1122 {
+ 
+     static void loaded(net.neoforged.neoforge.event.LootTableLoadEvent e,
+             java.util.function.Predicate<legacyconnector.v1_12_2.net.minecraftforge.event.LootTableLoadEvent> dispatch) {
+-        if (LootTables1122.refused(e.getName())) return; // 1.12 posted no event for a table it could not read
+         try {
+             var result = mcc$applyLegacyEvent(e.getTable(), e.getName(), dispatch);
+             if (result != null) e.setTable(result);

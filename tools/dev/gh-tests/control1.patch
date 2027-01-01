@@ -1,0 +1,16 @@
+diff --git a/src/main/java/org/kylebeep/legacyconnector/v1_12_2/bridge/LootTables1122.java b/src/main/java/org/kylebeep/legacyconnector/v1_12_2/bridge/LootTables1122.java
+index cc39fcdb83..8c343c25a7 100644
+--- a/src/main/java/org/kylebeep/legacyconnector/v1_12_2/bridge/LootTables1122.java
++++ b/src/main/java/org/kylebeep/legacyconnector/v1_12_2/bridge/LootTables1122.java
+@@ -100,9 +100,8 @@ public final class LootTables1122 {
+     }
+ 
+     private static legacyconnector.v1_12_2.net.minecraft.world.storage.loot.LootTable read(String id, String json) {
+-        return legacyconnector.v1_12_2.net.minecraftforge.common.ForgeHooks.mcc$readLootTable(
+-                legacyconnector.v1_12_2.net.minecraft.world.storage.loot.LootTableManager.GSON_INSTANCE,
+-                new legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation(id), json, false);
++        return legacyconnector.v1_12_2.net.minecraft.world.storage.loot.LootTableManager.GSON_INSTANCE.fromJson(json,
++                legacyconnector.v1_12_2.net.minecraft.world.storage.loot.LootTable.class);
+     }
+ 
+     /** A fresh legacy table of the 1.12 JSON a mod's jar holds under {@code mod:path}, or null. */

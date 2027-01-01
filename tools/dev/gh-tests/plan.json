@@ -1,0 +1,51 @@
+{
+ "main": [
+  "RefusedLootTables1122Test",
+  "LootManagerLifetimeTest",
+  "LootPoolProvenance1122Test",
+  "LootTableEntityNames1122Test",
+  "LootTableNativeSnapshotTest",
+  "LootContextAndFactories1122Test",
+  "LootAttributes1122Test",
+  "WrittenLoot1122Test",
+  "OpenerLoot1122Test",
+  "ItemData1122Test"
+ ],
+ "loader": [],
+ "controls": [
+  {
+   "name": "read without names",
+   "patch": "tools/dev/gh-tests/control1.patch",
+   "main": [
+    "RefusedLootTables1122Test",
+    "LootManagerLifetimeTest",
+    "LootPoolProvenance1122Test",
+    "LootTableEntityNames1122Test",
+    "LootTableNativeSnapshotTest",
+    "LootContextAndFactories1122Test",
+    "LootAttributes1122Test",
+    "WrittenLoot1122Test",
+    "OpenerLoot1122Test",
+    "ItemData1122Test"
+   ],
+   "loader": []
+  },
+  {
+   "name": "event told",
+   "patch": "tools/dev/gh-tests/control2.patch",
+   "main": [
+    "RefusedLootTables1122Test",
+    "LootManagerLifetimeTest",
+    "LootPoolProvenance1122Test",
+    "LootTableEntityNames1122Test",
+    "LootTableNativeSnapshotTest",
+    "LootContextAndFactories1122Test",
+    "LootAttributes1122Test",
+    "WrittenLoot1122Test",
+    "OpenerLoot1122Test",
+    "ItemData1122Test"
+   ],
+   "loader": []
+  }
+ ]
+}
