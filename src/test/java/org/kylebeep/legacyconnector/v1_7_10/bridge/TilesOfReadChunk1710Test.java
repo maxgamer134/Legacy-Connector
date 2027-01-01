@@ -96,6 +96,9 @@ class TilesOfReadChunk1710Test {
         }
     }
 
+    private static java.lang.reflect.Field type;
+    private static Object typeBefore;
+
     private static Map<String, Class<?>> names;
     private static Map<Class<?>, String> classes;
 
@@ -103,6 +106,11 @@ class TilesOfReadChunk1710Test {
     @BeforeAll
     static void boot() throws Exception {
         GameForTests.entities();
+        ((net.minecraft.core.MappedRegistry<?>) net.minecraft.core.registries.BuiltInRegistries.BLOCK_ENTITY_TYPE).unfreeze();
+        type = TileEntityBridge.class.getDeclaredField("type");
+        type.setAccessible(true);
+        typeBefore = type.get(null);
+        type.set(null, net.minecraft.world.level.block.entity.BlockEntityType.Builder.of(LegacyBlockEntity::new, Blocks.STONE).build(null));
         names = (Map<String, Class<?>>) table("nameToClassMap");
         classes = (Map<Class<?>, String>) table("classToNameMap");
         names.put(SAVED, Holder.class); // as the mod does, by reflection
@@ -111,7 +119,8 @@ class TilesOfReadChunk1710Test {
     }
 
     @AfterAll
-    static void close() {
+    static void close() throws Exception {
+        type.set(null, typeBefore);
         names.remove(SAVED);
         classes.remove(Made.class);
     }

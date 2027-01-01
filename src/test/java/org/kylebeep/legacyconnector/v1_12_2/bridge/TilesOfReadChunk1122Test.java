@@ -77,9 +77,22 @@ class TilesOfReadChunk1122Test {
         }
     }
 
+    private static java.lang.reflect.Field type;
+    private static Object typeBefore;
+
+    @org.junit.jupiter.api.AfterAll
+    static void close() throws Exception {
+        type.set(null, typeBefore);
+    }
+
     @BeforeAll
     static void boot() throws Exception {
         GameForTests.entities();
+        ((net.minecraft.core.MappedRegistry<?>) net.minecraft.core.registries.BuiltInRegistries.BLOCK_ENTITY_TYPE).unfreeze();
+        type = TileEntityBridge1122.class.getDeclaredField("type");
+        type.setAccessible(true);
+        typeBefore = type.get(null);
+        type.set(null, net.minecraft.world.level.block.entity.BlockEntityType.Builder.of(Legacy1122BlockEntity::new, Blocks.STONE).build(null));
         TileEntityBridge1122.registerClass(Holder.class, "readtiles:holder");
         TileEntityBridge1122.registerClass(Other.class, "readtiles:other");
     }
