@@ -35,7 +35,7 @@ def place(n, y):
 
 class Server:
     def __init__(self, folder, java, args, log, seconds=900):
-        self.folder, self.log, self.marks = folder, log, 0
+        self.folder, self.java, self.log, self.marks = folder, java, log, 0
         self.out = open(log, "wb")
         # a question about content that is gone is answered with yes, as a server's owner would after reading it
         self.p = subprocess.Popen([java, "-Xmx6G", "-Dfml.queryResult=confirm", "@" + args, "nogui"], cwd=folder, stdin=subprocess.PIPE,
@@ -61,6 +61,9 @@ class Server:
             if gone:
                 raise RuntimeError("the server ended during: " + what)
             time.sleep(0.5)
+        stack = subprocess.run([re.sub(r"java$", "jstack", self.java), "-l", str(self.p.pid)], capture_output=True, text=True).stdout
+        with open(self.log + ".threads.txt", "w", encoding="utf-8") as f:
+            f.write(stack)
         raise RuntimeError("no answer in %d s: %s" % (seconds, what))
 
     def run(self, commands, seconds=900, what="commands"):
@@ -75,8 +78,8 @@ class Server:
         return self.text(begin)
 
     def passed(self, tests, what):
-        """The numbers of the tests (texts after /execute) that hold."""
-        return {int(n) for n in re.findall(r"LCS-YES-(\d+)-", self.run(["execute %s run say LCS-YES-%d-" % (t, n) for n, t in tests], what=what))}
+        """The numbers of the tests (texts after /execute) that hold. Only what the server says counts: the error about a name it does not know repeats the command."""
+        return {int(n) for n in re.findall(r"\[Server\] LCS-YES-(\d+)-", self.run(["execute %s run say LCS-YES-%d-" % (t, n) for n, t in tests], what=what))}
 
     def names(self):
         out = {}
