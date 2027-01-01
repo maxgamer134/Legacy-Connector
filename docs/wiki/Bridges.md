@@ -1559,14 +1559,16 @@ same way.
 
 A command line a client mod sends for the player (an item list's `/give` in cheat mode) goes to the server as a command. 1.7.10 and 1.12.2 lines for the game's
 commands are translated the same way first (`ClientNetwork1710.chat`, `ChatLines1122.send`; what the player typed into a legacy chat screen is not, nor is any line the server's
-command tree takes as it stands, `OldCommandLine.sent`). For 1.13.2 to
+command tree takes as it stands, `OldCommandLine.sent`). So is the command a text runs when it is clicked (`ClickEvent.mcc$modern`), which the player's
+game sends as the text has it. For 1.13.2 to
 1.20.1 the item tag of `give` becomes components (`GiveLines1201`), also where the mod calls `ClientPacketListener.sendCommand` itself.
 
 The game's own commands are found in the old managers' maps (`getCommands().get("give")`), as objects of their old classes (`CommandGive`, `CommandTime`, ...).
 These are views (`mcc$addView`): the modern dispatcher keeps its commands, nothing is registered a second time. Calling a view's `execute`/`processCommand` runs
 the translated line as the sender, without asking for a permission (the old command manager asked, not the command). `testforblock`, which 1.21.1 no longer
-has, runs in its old class, also when the line goes through the old command manager (`mcc$runsHere`). 1.21.1 no longer has `testfor`,
-`testforblocks`, `blockdata`, `entitydata`, `stats`, `achievement` and `netstat`; the sender gets the modern parser's message.
+has, runs in its old class, also when the line goes through the old command manager (`mcc$runsHere`). `blockdata <place> <tag>` runs as `data merge block`; the
+tag has the old form, which the tile entities of old mods read and today's blocks only where the name is still the same. 1.21.1 no longer has `testfor`,
+`testforblocks`, `entitydata`, `stats`, `achievement` and `netstat`; the sender gets the modern parser's message.
 
 Not translated: what a player types, text in a command block, the data tag `setblock` gives a mod's own block. Look-ups by name of 1.13.2 to 1.20.1 mods
 (`getDispatcher().getRoot().getChild("give")`) reach the game's own dispatcher and need nothing, but `replaceitem`, `locatebiome` and `placefeature` are gone there.

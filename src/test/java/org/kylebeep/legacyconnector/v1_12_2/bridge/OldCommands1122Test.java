@@ -78,6 +78,27 @@ class OldCommands1122Test {
         assertTrue(now("summon PigZombie ~ ~ ~").equals("summon minecraft:zombified_piglin ~ ~ ~")); // hosted 1.10.2 and older
     }
 
+    /** The player's game sends a clicked command as the text has it. */
+    @Test
+    void aClickedCommandIsOneOfToday() throws Exception {
+        assertEquals("data merge block 10 64 -5 {isDemat:1}", now("/blockdata 10 64 -5 {isDemat:1}"));
+        assertEquals("data merge block ~ ~1 ~ {Lock:\"\"}", now("blockdata ~ ~1 ~ {Lock:\"\"}"));
+        assertEquals("/data merge block 10 64 -5 {isDemat:1}", clicked("/blockdata 10 64 -5 {isDemat:1}"));
+        assertEquals("/gamemode creative", clicked("/gamemode 1"));
+        for (String same : new String[] {"/tp 1 2 3", "/mine do it", "no command"}) assertEquals(same, clicked(same));
+        var suggested = legacyconnector.v1_12_2.net.minecraft.util.text.event.ClickEvent.Action.SUGGEST_COMMAND;
+        assertEquals("/gamemode 1", new legacyconnector.v1_12_2.net.minecraft.util.text.event.ClickEvent(suggested, "/gamemode 1").mcc$modern().getValue());
+        var old = legacyconnector.v1_7_10.net.minecraft.event.ClickEvent.Action.RUN_COMMAND;
+        assertEquals("/gamemode creative", new legacyconnector.v1_7_10.net.minecraft.event.ClickEvent(old, "/gamemode 1").mcc$modern().getValue());
+    }
+
+    private static String clicked(String command) {
+        var run = legacyconnector.v1_12_2.net.minecraft.util.text.event.ClickEvent.Action.RUN_COMMAND;
+        var text = new legacyconnector.v1_12_2.net.minecraft.util.text.TextComponentString("x");
+        text.getStyle().setClickEvent(new legacyconnector.v1_12_2.net.minecraft.util.text.event.ClickEvent(run, command));
+        return text.mcc$modern().getStyle().getClickEvent().getValue();
+    }
+
     @Test
     void ridersAreConvertedToo() throws Exception {
         CompoundTag bat = data("/summon Bat ~ ~1 ~ {Passengers:[{id:\"tnt\",Fuse:80}]}");

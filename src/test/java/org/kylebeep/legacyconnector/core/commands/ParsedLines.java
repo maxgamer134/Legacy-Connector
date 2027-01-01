@@ -58,6 +58,7 @@ public final class ParsedLines {
         TimeCommand.register(dispatcher);
         EnchantCommand.register(dispatcher, context);
         ItemCommands.register(dispatcher, context);
+        net.minecraft.server.commands.data.DataCommands.register(dispatcher);
     }
 
     public CommandDispatcher<CommandSourceStack> dispatcher() {
