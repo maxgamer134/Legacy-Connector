@@ -107,4 +107,27 @@ class ProjectionInsidePush1710Test {
         same(outside, place());
         GL11.glPopMatrix();
     }
+
+    /** setupOverlayRendering in the world: the screen's own view until both matrices are popped, as a mod that draws a panel over the world has it. */
+    @Test
+    void theScreensViewOverTheWorld() {
+        GL11.glPushMatrix();
+        GL11.glTranslatef(1, 2, -3);
+        var outside = place();
+        GL11.glMatrixMode(PROJECTION);
+        GL11.glPushMatrix();
+        GL11.glMatrixMode(MODELVIEW);
+        GL11.glPushMatrix();
+        assertTrue(RenderContext.overlayInWorld(RenderContext.st(), 400, 200));
+        var corner = new org.joml.Vector4f(0, 0, 0, 1).mul(new Matrix4f(RenderSystem.getProjectionMatrix()).mul(RenderSystem.getModelViewMatrix())
+                .mul(RenderContext.pose().last().pose()));
+        assertTrue(corner.equals(new org.joml.Vector4f(-1, 1, 0, 1), 1.0E-4F), () -> "the upper left corner: " + corner);
+        GL11.glMatrixMode(PROJECTION);
+        GL11.glPopMatrix();
+        GL11.glMatrixMode(MODELVIEW);
+        GL11.glPopMatrix();
+        same(outside, place());
+        same(saved, RenderSystem.getProjectionMatrix());
+        GL11.glPopMatrix();
+    }
 }
