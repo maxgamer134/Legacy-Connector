@@ -30,6 +30,7 @@ js OD.watch()
 wait 20
 js OD.watch()
 expect ^FLEW on head ahead seen there :: OD.flew()
+expect ^SCREEN moved where the server has it and its head :: OD.screen()
 js OD.look()
 wait 4
 shot dragon1710-plain
@@ -52,6 +53,7 @@ js OD.watch()
 wait 20
 js OD.watch()
 expect ^FLEW on head ahead seen there :: OD.flew()
+expect ^SCREEN moved where the server has it and its head :: OD.screen()
 js OD.look()
 wait 4
 shot dragon1710-own
