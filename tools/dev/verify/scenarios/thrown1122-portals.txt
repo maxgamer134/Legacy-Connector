@@ -1,0 +1,64 @@
+# A 1.12.2 mod's thrown thing (Botania's vine ball, which leaves its flight to the game) goes through a nether portal and through an End gateway, as it did in 1.12.2.
+# The world stands still and is moved on tick by tick, so that the ball can be looked at where it is. It is summoned without gravity (the mod's default) and flies straight.
+# judge: -before the small green ball in the air in front of the purple portal; -nether the same ball in the air of the nether; -gateway the ball in the air above the stone, no portal near.
+mods: 1.12.2 Botania r1.10-363
+mods: 1.12.2 Baubles-1.12-1.5
+world: minecraft:flat
+failures: all
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set 6000
+cmd /gamemode spectator @s
+cmd /tp @s 5.0 -58 -6 0 0
+cmd /fill 3 -60 3 6 -56 3 minecraft:obsidian
+cmd /fill 4 -59 3 5 -57 3 minecraft:nether_portal[axis=x]
+cmd /fill 20 -50 -4 24 -50 24 minecraft:stone
+cmd /setblock 22 -58 3 minecraft:end_gateway{exit_portal:[I;22,-46,14],ExactTeleport:1b}
+wait 60
+js load(String((java.lang.System.getenv("LC_REPO_ROOT") ? java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")) : mc.gameDirectory.toPath().resolve("../..")).resolve("tools/dev/verify/scenarios/thrown-portals.js").normalize().toAbsolutePath())); "loaded"
+expect ^GATEWAY 22 -46 14$ :: TP.gateway(22, -58, 3)
+cmd /tick freeze
+wait 10
+# one: the nether portal
+cmd /summon botania:vine_ball 5.0 -58.0 0.5 {Motion:[0.0d,0.0d,0.3d]}
+wait 10
+cmd /tick step 2
+wait 20
+expect ^BALL minecraft:overworld 5\.0 -58\.0 1\.[01] :: TP.ball()
+shot thrown1122-portals-before
+cmd /tick step 11
+expect within 60 ^BALL minecraft:the_nether :: TP.ball()
+cmd /execute as @e[type=botania:vine_ball] at @s run tp @a[gamemode=spectator] ~ ~-0.9 ~1.6 180 20
+wait 160
+js "AT " + TP.ball()
+shot thrown1122-portals-nether
+# it is still the mod's thrown thing there and flies on
+js TP.was = TP.place(); "noted"
+cmd /tick step 3
+wait 20
+expect ^MOVED 0\.[6-9] as vazkii\.botania\.common\.entity\.EntityVineBall$ :: TP.moved()
+cmd /kill @e[type=botania:vine_ball]
+cmd /execute in minecraft:overworld run tp @s 22.5 -46 8 0 0
+cmd /tick step 2
+wait 60
+expect ^no ball$ :: TP.ball()
+# two: a fast one, 1.2 blocks a tick
+cmd /summon botania:vine_ball 5.0 -58.0 0.5 {Motion:[0.0d,0.0d,1.2d]}
+wait 10
+cmd /tick step 4
+expect within 60 ^BALL minecraft:the_nether :: TP.ball()
+cmd /kill @e[type=botania:vine_ball]
+cmd /tick step 2
+wait 40
+expect ^no ball$ :: TP.ball()
+# three: the End gateway
+cmd /summon botania:vine_ball 22.5 -57.6 0.5 {Motion:[0.0d,0.0d,0.3d]}
+wait 10
+cmd /tick step 14
+wait 40
+expect within 30 ^BALL minecraft:overworld 22\.5 -4[0-9]\.\d+ 1[4-7]\.\d+ :: TP.ball()
+cmd /execute as @e[type=botania:vine_ball] at @s run tp @a[gamemode=spectator] ~ ~-0.9 ~1.6 180 20
+wait 60
+shot thrown1122-portals-gateway
+cmd /tick unfreeze
+wait 20
