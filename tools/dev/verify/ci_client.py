@@ -437,12 +437,14 @@ def run(names, scs, limit=RUN_TIMEOUT):
     settings.update(name_tables(manifest(names[0])))
     handed = os.path.join(HERE, "handed-worlds.tsv")  # scenario, run, scenario there, world there: the world this one starts in
     for row in open(handed, encoding="utf-8").read().splitlines() if os.path.isfile(handed) else []:
-        n, number, there, world = row.split("\t")
+        n, number, there, world, *names = row.split("\t")  # and the folder in that world which holds the game's config/legacyconnector; the scenario then opens "old" itself
         if n in names:
             came = [at for at, _, _ in os.walk(os.path.join(ROOT, "build", "came", number)) if at.replace(os.sep, "/").endswith("/" + there + "/" + world)]
             if len(came) != 1:
                 raise SystemExit("the world %s of %s did not come: %s" % (world, there, came))
-            shutil.copytree(came[0], os.path.join(ROOT, "run-verify-client", n, "saves", "restarts"))
+            shutil.copytree(came[0], os.path.join(ROOT, "run-verify-client", n, "saves", "old" if names else "restarts"))
+            if names:
+                shutil.copytree(os.path.join(came[0], names[0]), os.path.join(ROOT, "run-verify-client", n, "config", "legacyconnector"))
             settings["VERIFY_KEEP_SAVES"] = settings["VERIFY_NO_GROUP"] = "1"
     env = dict(os.environ, **settings)
     suite_jars.download(manifest(names[0]), jars)

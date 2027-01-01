@@ -22,7 +22,7 @@ OW = (function () {
     }
     function reg(m) { return m.kind === 'block' ? REG.BLOCK : m.kind === 'item' ? REG.ITEM : REG.ENTITY_TYPE; }
     /** The name it has today: its own, another one, or null when nobody knows it. */
-    function today(m) { var id = RL.parse(m.name), r = reg(m); return r.containsKey(id) ? '' + r.getKey(r.get(id)) : null; }
+    function today(m) { var is = reg(m).getOptional(RL.parse(m.name)); return is.isPresent() ? '' + reg(m).getKey(is.get()) : null; } // containsKey doesn't know former names
     function slot(level, n) { return level.getBlockEntity(place(Math.floor(n / 27), 80)).getItem(n % 27); }
     function mobs(level) {
         var out = {}, i = level.getAllEntities().iterator();
@@ -34,7 +34,20 @@ OW = (function () {
         if (m.kind === 'item') { var s = slot(level, m.n); return s.isEmpty() ? 'minecraft:air' : '' + REG.ITEM.getKey(s.getItem()); }
         return all[m.n] || 'minecraft:air';
     }
-    o.still = function () { return call(function () { run('tick freeze'); return 'still ' + server.tickRateManager().isFrozen(); }); };
+    // From here on every world of this game stands still before its first tick: nothing flows, burns, falls, explodes or walks off before it is counted.
+    Java.type('net.neoforged.neoforge.common.NeoForge').EVENT_BUS.addListener(Java.type('net.neoforged.bus.api.EventPriority').HIGHEST, false,
+        Java.type('net.neoforged.neoforge.event.server.ServerStartedEvent').class, new (Java.extend(Java.type('java.util.function.Consumer'), {
+            accept: function (e) {
+                var s = e.getServer(), R = Java.type('net.minecraft.world.level.GameRules');
+                s.tickRateManager().setFrozen(true);
+                s.getGameRules().getRule(R.RULE_MOBGRIEFING).set(false, s);
+                s.getGameRules().getRule(R.RULE_DOFIRETICK).set(false, s);
+                s.getGameRules().getRule(R.RULE_RANDOMTICKING).set(0, s);
+                o.began = '' + s.overworld().getGameTime();
+                log.info('OW STARTED at ' + o.began);
+            }
+        }))());
+    o.still = function () { return call(function (level) { return 'still ' + server.tickRateManager().isFrozen() + ', ticks since the start ' + ('' + level.getGameTime() - o.began); }); };
     /** "nameless": nobody knows the saved name. "renamed a of b": all that has another name today, and how much of it is there. "gone", "other": the name is known, the place is empty or holds something else. */
     o.count = function () {
         return call(function (level) {
@@ -45,6 +58,7 @@ OW = (function () {
                     var now = today(m), got = there(level, m, all), right = now !== null && got === now;
                     if (now === null) { nameless++; log.info('OW NAMELESS ' + k + ' ' + m.name); }
                     else if (now !== m.name) { renamed++; if (right) kept++; log.info('OW RENAMED ' + k + ' ' + m.name + ' is ' + got); }
+                    if (/_deepslate$|slimy_mud|alubrass/.test(m.name) && now === m.name) log.info('OW KEPT ' + k + ' ' + m.name + ' is ' + got);
                     if (right) is++; else { if (got === 'minecraft:air') gone++; else other++; log.info('OW WRONG ' + k + ' ' + m.n + ' ' + m.name + ' is ' + got); }
                     note.add(ST.valueOf(k + ' ' + m.n + ' ' + got));
                 });
@@ -68,12 +82,14 @@ OW = (function () {
                 player.teleportTo(p.getX() + 1.5, 100, p.getZ() + 0.5);
                 player.getInventory().setItem(8, new Stack(Java.type('net.minecraft.world.item.Items').NETHERITE_PICKAXE));
                 if (/portal/.test(before)) { level.removeBlock(p, false); mined++; log.info('OW USED ' + m.name + ' (a portal: taken away only)'); return; }
-                var took = player.gameMode.destroyBlock(p), air = level.getBlockState(p).isAir();
-                if (items[m.name] === undefined) { mined++; log.info('OW USED ' + m.name + ' mined ' + took + ', no item of it'); return; }
+                var took = player.gameMode.destroyBlock(p), air = level.getBlockState(p).isAir(), fell = [];
+                level.getEntitiesOfClass(Java.type('net.minecraft.world.entity.item.ItemEntity').class, new (Java.type('net.minecraft.world.phys.AABB'))(p).inflate(1.0)).forEach(function (e) {
+                    fell.push(e.getItem().getCount() + ' ' + REG.ITEM.getKey(e.getItem().getItem())); e.discard(); });
+                if (items[m.name] === undefined) { mined++; log.info('OW USED ' + m.name + ' as ' + before + ' mined ' + took + ' dropped ' + (fell.join(', ') || 'nothing') + ', no item of it'); return; }
                 player.getInventory().setItem(8, slot(level, items[m.name]).copy());
                 player.gameMode.useItemOn(player, level, player.getMainHandItem(), Hand.MAIN_HAND, new Hit(Java.type('net.minecraft.world.phys.Vec3').atBottomCenterOf(p), Java.type('net.minecraft.core.Direction').UP, p.below(), false));
                 var after = there(level, m);
-                log.info('OW USED ' + m.name + ' as ' + before + ' mined ' + took + ' laid ' + after);
+                log.info('OW USED ' + m.name + ' as ' + before + ' mined ' + took + ' dropped ' + (fell.join(', ') || 'nothing') + ' laid ' + after);
                 if (took && air && after === before) right++; else wrong.push(m.name + ' ' + before + ' mined ' + took + ' laid ' + after);
             });
             things.forEach(function (m) {
@@ -81,6 +97,7 @@ OW = (function () {
                 player.getInventory().setItem(8, c.removeItemNoUpdate(m.n % 27));
                 var held = '' + REG.ITEM.getKey(player.getMainHandItem().getItem());
                 c.setItem(m.n % 27, player.getInventory().removeItemNoUpdate(8));
+                log.info('OW HELD ' + m.name + ' as ' + held + ', back in its chest ' + there(level, m));
                 if (held === was && there(level, m) === was && was !== 'minecraft:air') right++; else wrong.push(m.name + ' ' + was + ' held ' + held);
             });
             player.getInventory().setItem(8, Stack.EMPTY);

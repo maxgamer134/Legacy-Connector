@@ -29,9 +29,10 @@ mods: . TerraBlender-neoforge-1.21.1-4.1.0.8
 world: minecraft:flat
 failures: all
 js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/old-worlds.js").normalize().toAbsolutePath())); "loaded"
-expect ^still true$ :: OW.still()
-wait 40
-expect ^COUNTED block [1-9]\d* of \d+ gone \d+ other 0, item (\d+) of \1 gone 0 other 0, entity_type .*, nameless 0, renamed ([1-9]\d*) of \2$ :: OW.count()
+open old
+wait 200
+expect ^still true, ticks since the start 0$ :: OW.still()
+expect ^COUNTED block ([1-9]\d*) of \1 gone 0 other 0, item ([1-9]\d*) of \2 gone 0 other 0, entity_type .*, nameless 0, renamed ([1-9]\d*) of \3$ :: OW.count()
 expect ^USED right [1-9]\d* taken only \d+ wrong 0$ :: OW.use(4)
 wait 5
 expect ^noted [1-9]\d*$ :: OW.note()
@@ -40,8 +41,9 @@ wait 40
 shot forms1122-058-used
 restart
 js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/old-worlds.js").normalize().toAbsolutePath())); "loaded"
-expect ^still true$ :: OW.still()
-wait 40
+open old
+wait 200
+expect ^still true, ticks since the start 0$ :: OW.still()
 expect ^AGAIN same [1-9]\d* changed 0$ :: OW.again()
 js OW.look()
 wait 40
