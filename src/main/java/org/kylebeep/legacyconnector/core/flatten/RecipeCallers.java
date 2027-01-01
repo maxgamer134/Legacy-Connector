@@ -19,8 +19,11 @@ public final class RecipeCallers {
 
     private enum Kind { RECIPE, STORAGE, OTHER }
 
-    /** Simple names of the types (of every supported version, and Forge's) whose implementations hold stacks. */
-    private static final Set<String> STORAGES = Set.of("IInventory", "ISidedInventory", "IItemHandler", "IItemHandlerModifiable", "Container", "Slot");
+    /**
+     * Simple names of the types (of every supported version, and Forge's) whose implementations hold stacks. They are asked before the recipes: today's player
+     * inventory, crafting table and furnace are kinds of a RecipeBookMenu, and a click in them only moves stacks.
+     */
+    private static final Set<String> STORAGES = Set.of("IInventory", "ISidedInventory", "IItemHandler", "IItemHandlerModifiable", "Container", "AbstractContainerMenu", "Slot");
 
     private static final ClassValue<Kind> KINDS = new ClassValue<>() {
         @Override

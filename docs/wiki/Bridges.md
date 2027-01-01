@@ -1382,6 +1382,9 @@ changed, and taking a key or the tag away brings back what the item has by itsel
   effect id nobody registered, a player name longer than the game can save, a mod's own keys inside `Fireworks`. It is shown as long as the component
   still says what the mod wrote; once the game has changed that, the tag shows the game's value.
 - An unbreakable tool keeps the damage it had, and takes none.
+- 1.12.2: a shulker box saved by version 0.6.3 or earlier holds a mark of the layer beside an item the old game did not have. It goes when the box is read, so
+  the box lies with today's equal ones. Limit: a mark inside custom data a mod gave the box goes only when the box was written once more, so until then a
+  storage may keep the two apart. Nothing in the box is lost.
 
 Code: `core/itemdata` (`TagPart` holds the rules for one key, `PlainItemData` the keys), `v1_7_10/bridge/ItemTags1710` and
 `v1_12_2/bridge/ItemTags1122` (the lists of the versions). The game ignores a container's `CustomName` in `BlockEntityTag`: it takes the
