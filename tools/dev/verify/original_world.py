@@ -23,6 +23,7 @@ import sys
 import threading
 import time
 import urllib.request
+import zipfile
 import zlib
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -582,11 +583,39 @@ def write_config(spec, folder):
             f.write("\n".join(lines) + "\n")
 
 
+def melt_agent(folder, java):
+    """original/MeltDump.java as a Java agent, compiled by the original server's own Java."""
+    jar = os.path.abspath(os.path.join(folder, "melt-dump.jar"))
+    if not os.path.exists(jar):
+        made = os.path.join(folder, "melt-dump")
+        os.makedirs(made, exist_ok=True)
+        subprocess.run([os.path.join(os.path.dirname(java), "javac"), "-d", made, os.path.join(SPECS, "MeltDump.java")], check=True)
+        with zipfile.ZipFile(jar, "w") as z:
+            z.writestr("META-INF/MANIFEST.MF", "Manifest-Version: 1.0\r\nPremain-Class: MeltDump\r\n\r\n")
+            for n in os.listdir(made):
+                z.write(os.path.join(made, n), n)
+    return jar
+
+
 def starts(folder, jar, java, plan):
     """Starts the original server several times and counts the lines of its debug.log that match: does the original itself come to the same result each time?"""
     seen = []
     for n in range(plan["count"]):
-        server = start(folder, jar, None, java)
+        out = os.path.abspath(os.path.join(folder, "melts-%d.txt" % (n + 1)))
+        agent = melt_agent(folder, java)
+        os.environ["JAVA_TOOL_OPTIONS"] = "-javaagent:%s=%s" % (agent, out)
+        try:
+            server = start(folder, jar, None, java)
+        finally:
+            del os.environ["JAVA_TOOL_OPTIONS"]
+        open(out + ".go", "w").close()
+        for _ in range(60):
+            if os.path.exists(out):
+                break
+            time.sleep(2)
+        with open(out, encoding="utf-8") as f:
+            recipes = f.read().split("\n")[:-1]
+        print("original_world: start %d recipes %d: %s" % (n + 1, len(recipes), " || ".join(recipes)), flush=True)
         live = subprocess.run([os.path.join(os.path.dirname(java), "jcmd"), str(server.process.pid), "GC.class_histogram"], capture_output=True, text=True).stdout
         print("original_world: start %d: %s" % (n + 1, ["%s %s" % (r.split()[3].rsplit(".", 1)[-1], r.split()[1]) for r in live.splitlines()
                                                          if re.search(plan["live"], r)] or live[:300]), flush=True)
