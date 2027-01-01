@@ -1,0 +1,32 @@
+{
+ "suite": "parts164-server",
+ "jars": [
+  {
+   "line": [
+    "1.6.4",
+    "ForgeMultipart-universal-1.6.4-1.0.1.268.jar"
+   ],
+   "file": "ForgeMultipart-universal-1.6.4-1.0.1.268.jar",
+   "project": "LmvnWWSV",
+   "version": "5OGuyvoC",
+   "size": 894295,
+   "sha1": "7c956644c6ddbfe258b60467aad04769d2dea13d",
+   "sha512": "2eca6d1a12ac70187fc3ed3394ed54fc3ab3a972bfcc18ada86b81be176eb10fc312dae34eef3d408c0482a55e8d2e0d6534c537eeec2446e8d196fea7017ae1",
+   "url": "https://cdn.modrinth.com/data/LmvnWWSV/versions/5OGuyvoC/ForgeMultipart-universal-1.6.4-1.0.1.268.jar"
+  },
+  {
+   "line": [
+    "1.6.4",
+    "CodeChickenCore-1.6.4-0.9.0.9-universal.jar"
+   ],
+   "file": "CodeChickenCore-1.6.4-0.9.0.9-universal.jar",
+   "project": "AtposSQj",
+   "version": "bgudnVpL",
+   "size": 157457,
+   "sha1": "02b44554a7c80695a5a3a409c82c0b9b5db24754",
+   "sha512": "1b6ad06e37365bfdead70ad65c3edec72837748501e503ffb0a38dd91928b52f1816949960de56148ee3b00a475a2bdd555f0121ac3ff5015bb268a2303e3be8",
+   "url": "https://cdn.modrinth.com/data/AtposSQj/versions/bgudnVpL/CodeChickenCore-1.6.4-0.9.0.9-universal.jar"
+  }
+ ],
+ "missing": []
+}

@@ -1,5 +1,14 @@
 package org.kylebeep.legacyconnector.loader.transform;
 
+import java.io.IOException;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.function.UnaryOperator;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipFile;
+import org.kylebeep.legacyconnector.loader.LegacyJar;
+import org.kylebeep.legacyconnector.loader.LegacyVersion;
 import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.ClassWriter;
 import org.objectweb.asm.Opcodes;
@@ -13,7 +22,7 @@ import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 
 /**
- * {@code MethodInsnNode.setOpcode} as ASM 4 had it, which mods up to 1.6.4 were compiled against: the opcode alone said whether the call is one of an interface.
+ * {@code MethodInsnNode.setOpcode} as ASM 4 had it, which mods up to 1.7.2 were compiled against: the opcode alone said whether the call is one of an interface.
  * Since ASM 5 the node has a flag of its own beside the opcode, which {@code setOpcode} leaves as it was. ForgeMultipart 1.6.4 turns its traits into interfaces
  * while the game runs and their calls into INVOKEINTERFACE: such a call named a class's method, and the JVM refused the class ("Illegal type at constant pool
  * entry"), so no block with a part that lets others into its space could be made.
@@ -22,6 +31,24 @@ final class OldCallOpcodes {
     private static final String CALL = "org/objectweb/asm/tree/MethodInsnNode";
 
     private OldCallOpcodes() {}
+
+    /** Forge had ASM 4 up to 1.7.2 and ASM 5 in 1.7.10, which runs the 1.7.2 jars here. {@code source}: the jar's {@link LegacyJar#sourceVersion}. */
+    static boolean writtenFor(LegacyVersion version, LegacyVersion source) {
+        return version.numericIds() || source == LegacyVersion.V1_7_2;
+    }
+
+    /** What the classes get that core plugins load: all of them up to 1.6.4, of 1.7.10's only those of 1.7.2 jars. */
+    static UnaryOperator<byte[]> ofCorePlugins(LegacyVersion api, List<LegacyJar> jars) throws IOException {
+        if (api == LegacyVersion.V1_6_4) return OldCallOpcodes::apply;
+        Set<String> old = new HashSet<>();
+        for (LegacyJar jar : jars) {
+            if (!writtenFor(jar.version, jar.sourceVersion)) continue;
+            try (var zip = new ZipFile(jar.path.toFile())) {
+                zip.stream().map(ZipEntry::getName).filter(n -> n.endsWith(".class")).forEach(n -> old.add(n.substring(0, n.length() - 6)));
+            }
+        }
+        return old.isEmpty() ? UnaryOperator.identity() : bytes -> old.contains(new ClassReader(bytes).getClassName()) ? apply(bytes) : bytes;
+    }
 
     /** The class with the flag set along with each opcode, or {@code bytes} itself when it sets none. */
     static byte[] apply(byte[] bytes) {

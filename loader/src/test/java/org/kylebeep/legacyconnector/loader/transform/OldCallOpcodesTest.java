@@ -1,10 +1,12 @@
 package org.kylebeep.legacyconnector.loader.transform;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertSame;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Map;
 import java.util.function.BiConsumer;
 import java.util.jar.JarEntry;
@@ -125,26 +127,43 @@ class OldCallOpcodesTest implements Opcodes {
         assertSame(other, OldCallOpcodes.apply(other));
     }
 
-    /** A 1.6.4 jar's class gets it in the translation, a 1.7.10 jar's does not: that one was written for ASM 5, which has the flag. */
+    /** The classes of 1.6.4 and 1.7.2 jars get it in the translation, a 1.7.10 jar's do not: that one was written for ASM 5, which has the flag. */
     @Test
     void onlyForJarsOfThatTime() throws Exception {
-        for (var version : new LegacyVersion[] {LegacyVersion.V1_6_4, LegacyVersion.V1_7_10}) {
-            Path in = temp.resolve(version.id() + ".jar"), translated = temp.resolve(version.id() + "-out.jar");
-            try (var out = new JarOutputStream(Files.newOutputStream(in))) {
-                out.putNextEntry(new JarEntry("fixture/Setter.class"));
-                out.write(setter());
-                out.closeEntry();
-            }
-            var jar = new LegacyJar(in);
-            jar.version = version;
+        for (var version : new LegacyVersion[] {LegacyVersion.V1_6_4, LegacyVersion.V1_7_2, LegacyVersion.V1_7_10}) {
+            Path translated = temp.resolve(version.id() + "-out.jar");
+            var jar = jar(version);
             new LegacyJarTransformer(new ShimIndex(Map.of()), getClass().getClassLoader()).transform(jar, translated, Map.of());
             try (var file = new JarFile(translated.toFile())) {
                 ClassNode node = new ClassNode();
                 new ClassReader(file.getInputStream(file.getEntry("fixture/Setter.class"))).accept(node, 0);
                 long flags = node.methods.stream().flatMap(m -> java.util.Arrays.stream(m.instructions.toArray()))
                         .filter(n -> n instanceof FieldInsnNode f && f.owner.equals(CALL) && f.name.equals("itf")).count();
-                assertEquals(version == LegacyVersion.V1_6_4 ? 1 : 0, flags, version.id());
+                assertEquals(version == LegacyVersion.V1_7_10 ? 0 : 1, flags, version.id());
             }
         }
+    }
+
+    /** Core plugins load their classes themselves, without the translation: those of a 1.7.2 jar get it there, the 1.7.10 jar's beside it do not. */
+    @Test
+    void corePluginsOf172JarsToo() throws Exception {
+        byte[] old = setter();
+        assertNotSame(old, OldCallOpcodes.ofCorePlugins(LegacyVersion.V1_6_4, List.of()).apply(old));
+        assertNotSame(old, OldCallOpcodes.ofCorePlugins(LegacyVersion.V1_7_10, List.of(jar(LegacyVersion.V1_7_2))).apply(old));
+        assertSame(old, OldCallOpcodes.ofCorePlugins(LegacyVersion.V1_7_10, List.of(jar(LegacyVersion.V1_7_10))).apply(old));
+    }
+
+    /** A jar with the one class; a 1.7.2 jar runs as a 1.7.10 one. */
+    private LegacyJar jar(LegacyVersion version) throws Exception {
+        Path in = temp.resolve(version.id() + ".jar");
+        try (var out = new JarOutputStream(Files.newOutputStream(in))) {
+            out.putNextEntry(new JarEntry("fixture/Setter.class"));
+            out.write(setter());
+            out.closeEntry();
+        }
+        var jar = new LegacyJar(in);
+        jar.version = version == LegacyVersion.V1_7_2 ? LegacyVersion.V1_7_10 : version;
+        if (version == LegacyVersion.V1_7_2) jar.sourceVersion = version;
+        return jar;
     }
 }

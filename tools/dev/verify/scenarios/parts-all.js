@@ -1,7 +1,8 @@
 // Every kind of part the mods have registered with ForgeMultipart (1.6.4, 1.7.10 and 1.12.2), each in a block of its own and many of them in one block: in a chunk
 // that is saved, unloaded and read again, and after the game was started again. Loaded by the parts*-all scenarios, after each start anew; what has to stay is
 // kept with the player. The places lie far from the spawn, whose chunks stay loaded.
-var paT = Java.type, paMc = paT('net.minecraft.client.Minecraft').getInstance(), paBP = paT('net.minecraft.core.BlockPos'), paOld = true, paX = 800, paWide = 20, paNow = '', paMcmp = false;
+var paT = Java.type, paMc = null, paServer = null, paBP = paT('net.minecraft.core.BlockPos'), paOld = true, paX = 800, paWide = 20, paNow = '', paMcmp = false;
+try { paMc = paT('net.minecraft.client.Minecraft').getInstance(); } catch (e) { } // a dedicated server has none: there the scene sets paServer
 // an error with the places in the mod's code it came through
 function paWhy(e) {
     var out = String(e).substring(0, 200);
@@ -9,7 +10,7 @@ function paWhy(e) {
     return out;
 }
 function paOn(f) {
-    var out = 'not run', s = paMc.getSingleplayerServer();
+    var out = 'not run', s = paServer || paMc.getSingleplayerServer();
     s.executeBlocking(function() { try { out = String(f(s.getPlayerList().getPlayers().get(0), s.overworld())); } catch (e) { out = 'error ' + paWhy(e); } });
     return out;
 }
