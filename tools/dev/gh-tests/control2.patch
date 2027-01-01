@@ -1,0 +1,36 @@
+diff --git a/loader/src/main/java/org/kylebeep/legacyconnector/loader/transform/GameClassCompares.java b/loader/src/main/java/org/kylebeep/legacyconnector/loader/transform/GameClassCompares.java
+index 2dc1672267..1d038dbd88 100644
+--- a/loader/src/main/java/org/kylebeep/legacyconnector/loader/transform/GameClassCompares.java
++++ b/loader/src/main/java/org/kylebeep/legacyconnector/loader/transform/GameClassCompares.java
+@@ -109,7 +109,7 @@ final class GameClassCompares {
+     /** @return the questions changed */
+     static int apply(ClassNode node, LegacyVersion version) {
+         LegacyVersion shim = version.family();
+-        if (shim != LegacyVersion.V1_7_10 && shim != LegacyVersion.V1_12_2 || JavaCompatRedirects.runsOutsideTheGame(node.name)) return 0;
++        if (shim != LegacyVersion.V1_12_2 || JavaCompatRedirects.runsOutsideTheGame(node.name)) return 0;
+         int changed = 0;
+         for (MethodNode m : node.methods) changed += apply(node.name, m);
+         return changed;
+@@ -140,8 +140,7 @@ final class GameClassCompares {
+                 if (isLookup(call) && looksUp(top) || isGetOrDefault(call) && f.getStackSize() > 2 && looksUp(f.getStack(f.getStackSize() - 2))) lookups.add(call);
+             }
+         }
+-        for (AbstractInsnNode insn : compares) rewriteCompare(m, insn);
+-        for (AbstractInsnNode insn : lookups) rewriteLookup(m, (MethodInsnNode) insn);
++        for (AbstractInsnNode insn : compares) if (insn instanceof JumpInsnNode) rewriteCompare(m, insn);
+         if (!lookups.isEmpty()) m.maxStack += 2;
+         return compares.size() + lookups.size();
+     }
+diff --git a/src/main/java/org/kylebeep/legacyconnector/compat/jdk/GameClasses.java b/src/main/java/org/kylebeep/legacyconnector/compat/jdk/GameClasses.java
+index f66c937b06..500c68da7e 100644
+--- a/src/main/java/org/kylebeep/legacyconnector/compat/jdk/GameClasses.java
++++ b/src/main/java/org/kylebeep/legacyconnector/compat/jdk/GameClasses.java
+@@ -19,7 +19,7 @@ public final class GameClasses {
+     private static final ClassValue<Class<?>> STANDS_FOR = new ClassValue<>() {
+         @Override
+         protected Class<?> computeValue(Class<?> c) {
+-            if (!isLayer(c.getName()) || Subclass.class.isAssignableFrom(c) && !Exactly.class.isAssignableFrom(c)) return c;
++            if (!isLayer(c.getName()) || Subclass.class.isAssignableFrom(c)) return c;
+             Class<?> game = nearest(c);
+             // nothing in the old game was exactly an abstract class: a beast of today seen as some EntityAnimal stays what it is
+             return game == null || Modifier.isAbstract(game.getModifiers()) ? c : game;

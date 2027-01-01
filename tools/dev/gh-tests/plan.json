@@ -1,0 +1,63 @@
+{
+ "main": [
+  "*GameClassComparesTest*",
+  "*GameClassesTest*",
+  "*ModernContainerClasses1122Test*",
+  "*ModernContainers1710Test*",
+  "*LegacyClassNamesTest*",
+  "*SavedNameKeys*",
+  "*v1_12_2.gui*",
+  "*v1_7_10.gui*",
+  "*SingleWorld*",
+  "*Dispens*",
+  "*Vanilla1122*",
+  "*VanillaBlockProperties1122Test*",
+  "*Later*1122*"
+ ],
+ "loader": [
+  "*GameClassNamesTest*",
+  "*LegacyJarTransformer*",
+  "*MethodMaximums*",
+  "*IngredientClassCompare*"
+ ],
+ "controls": [
+  {
+   "name": "jumps",
+   "patch": "tools/dev/gh-tests/control1.patch",
+   "main": [
+    "*GameClassComparesTest*",
+    "*GameClassesTest*",
+    "*ModernContainerClasses1122Test*",
+    "*ModernContainers1710Test*"
+   ],
+   "loader": []
+  },
+  {
+   "name": "calls",
+   "patch": "tools/dev/gh-tests/control2.patch",
+   "main": [
+    "*GameClassComparesTest*",
+    "*GameClassesTest*"
+   ],
+   "loader": []
+  },
+  {
+   "name": "truelost",
+   "patch": "tools/dev/gh-tests/control3.patch",
+   "main": [
+    "*GameClassComparesTest*",
+    "*GameClassesTest*"
+   ],
+   "loader": []
+  },
+  {
+   "name": "ownlost",
+   "patch": "tools/dev/gh-tests/control4.patch",
+   "main": [
+    "*GameClassComparesTest*",
+    "*GameClassesTest*"
+   ],
+   "loader": []
+  }
+ ]
+}

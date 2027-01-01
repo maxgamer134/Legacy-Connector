@@ -1,0 +1,22 @@
+diff --git a/src/main/java/org/kylebeep/legacyconnector/compat/jdk/GameClasses.java b/src/main/java/org/kylebeep/legacyconnector/compat/jdk/GameClasses.java
+index f66c937b06..c36b41d8a1 100644
+--- a/src/main/java/org/kylebeep/legacyconnector/compat/jdk/GameClasses.java
++++ b/src/main/java/org/kylebeep/legacyconnector/compat/jdk/GameClasses.java
+@@ -19,7 +19,7 @@ public final class GameClasses {
+     private static final ClassValue<Class<?>> STANDS_FOR = new ClassValue<>() {
+         @Override
+         protected Class<?> computeValue(Class<?> c) {
+-            if (!isLayer(c.getName()) || Subclass.class.isAssignableFrom(c) && !Exactly.class.isAssignableFrom(c)) return c;
++            if (Subclass.class.isAssignableFrom(c) && !Exactly.class.isAssignableFrom(c)) return c;
+             Class<?> game = nearest(c);
+             // nothing in the old game was exactly an abstract class: a beast of today seen as some EntityAnimal stays what it is
+             return game == null || Modifier.isAbstract(game.getModifiers()) ? c : game;
+@@ -45,7 +45,7 @@ public final class GameClasses {
+     /** For a class of the layer the first class of the old game above it, or null; every other class, a mod's too, is its own answer. */
+     static Class<?> nearest(Class<?> c) {
+         Class<?> up = c;
+-        while (up != null && isLayer(up.getName())) up = up.getSuperclass();
++        while (up != null && !isGame(up.getName())) up = up.getSuperclass();
+         return up == c || up != null && isGame(up.getName()) ? up : null;
+     }
+ 

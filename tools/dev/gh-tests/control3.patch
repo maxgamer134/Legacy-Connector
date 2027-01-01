@@ -1,0 +1,28 @@
+diff --git a/src/main/java/org/kylebeep/legacyconnector/compat/jdk/GameClasses.java b/src/main/java/org/kylebeep/legacyconnector/compat/jdk/GameClasses.java
+index f66c937b06..542846f492 100644
+--- a/src/main/java/org/kylebeep/legacyconnector/compat/jdk/GameClasses.java
++++ b/src/main/java/org/kylebeep/legacyconnector/compat/jdk/GameClasses.java
+@@ -61,12 +61,12 @@ public final class GameClasses {
+ 
+     /** {@code a == b} of two classes, where one is a stand-in of the other. Two stand-ins are the same only when they are one class. */
+     public static boolean same(Object a, Object b) {
+-        return a == b || a instanceof Class<?> x && b instanceof Class<?> y && (STANDS_FOR.get(x) == y || STANDS_FOR.get(y) == x);
++        return a instanceof Class<?> x && b instanceof Class<?> y && x != y && (STANDS_FOR.get(x) == y || STANDS_FOR.get(y) == x);
+     }
+ 
+     /** {@code a.equals(b)}. */
+     public static boolean equal(Object a, Object b) {
+-        return a.equals(b) || same(a, b);
++        return same(a, b);
+     }
+ 
+     /** The {@code equals} that takes null on both sides ({@code Objects.equals} and its like). */
+@@ -78,7 +78,7 @@ public final class GameClasses {
+     public static Object key(Object container, Object key) {
+         if (!(key instanceof Class<?> c)) return key;
+         Class<?> game = STANDS_FOR.get(c);
+-        return game == c || has(container, c) || !has(container, game) ? key : game;
++        return game == c ? Object.class : has(container, c) || !has(container, game) ? key : game;
+     }
+ 
+     /** {@code map.getOrDefault(key, other)}. */
