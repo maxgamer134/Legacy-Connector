@@ -18,11 +18,15 @@ class AskedInTheGame1122MixinTest {
     Path dir;
 
     private ClassNode applied(String mixin, String target) throws Exception {
+        return applied("legacyconnector.mixins.json", "org.kylebeep.legacyconnector.mixin", mixin, target);
+    }
+
+    private ClassNode applied(String config, String folder, String mixin, String target) throws Exception {
         Path root = FakePlayers1201MixinTest.root(dir), made = dir.resolve(mixin + ".class");
-        try (var in = FixtureMixinService.class.getResourceAsStream("/legacyconnector.mixins.json")) {
+        try (var in = FixtureMixinService.class.getResourceAsStream("/" + config)) {
             assertTrue(new String(in.readAllBytes(), StandardCharsets.UTF_8).contains('"' + mixin + '"'), mixin + " is not listed");
         }
-        Files.writeString(root.resolve("asked.json"), "{\"package\":\"org.kylebeep.legacyconnector.mixin\",\"compatibilityLevel\":\"JAVA_21\",\"mixins\":[\"" + mixin + "\"]}");
+        Files.writeString(root.resolve("asked.json"), "{\"package\":\"" + folder + "\",\"compatibilityLevel\":\"JAVA_21\",\"mixins\":[\"" + mixin + "\"]}");
         FakePlayers1201MixinTest.run(dir, "apply-" + mixin, root, "-Dmixin.service=" + FixtureMixinService.class.getName(), GameMixinRun.class.getName(),
                 made.toString(), "asked.json", target);
         var node = new ClassNode();
@@ -45,5 +49,26 @@ class AskedInTheGame1122MixinTest {
     @Test
     void theNeighbourOfAFluid() throws Exception {
         assertEquals(1, calls(applied("LiquidFaceAsked1122Mixin", "net.minecraft.client.renderer.block.LiquidBlockRenderer"), "isFaceOccludedByNeighbor"));
+    }
+
+    /** The method as Embeddium 1.0.15 has it, in a class of its name. */
+    @Test
+    void theNeighbourOfAFluidUnderEmbeddium() throws Exception {
+        String name = "org/embeddedt/embeddium/impl/render/chunk/compile/pipeline/FluidRenderer";
+        var w = new org.objectweb.asm.ClassWriter(0);
+        w.visit(org.objectweb.asm.Opcodes.V21, org.objectweb.asm.Opcodes.ACC_PUBLIC, name, null, "java/lang/Object", null);
+        var m = w.visitMethod(org.objectweb.asm.Opcodes.ACC_PRIVATE, "isSideExposed",
+                "(Lnet/minecraft/world/level/BlockAndTintGetter;IIILnet/minecraft/core/Direction;F)Z", null, null);
+        m.visitCode();
+        m.visitInsn(org.objectweb.asm.Opcodes.ICONST_1);
+        m.visitInsn(org.objectweb.asm.Opcodes.IRETURN);
+        m.visitMaxs(1, 7);
+        m.visitEnd();
+        w.visitEnd();
+        Path file = FakePlayers1201MixinTest.root(dir).resolve(name + ".class");
+        Files.createDirectories(file.getParent());
+        Files.write(file, w.toByteArray());
+        assertEquals(1, calls(applied("legacyconnector.embeddium.mixins.json", "org.kylebeep.legacyconnector.mixin.embeddium", "EmbeddiumFluidAskedMixin",
+                name.replace('/', '.')), "isSideExposed"));
     }
 }

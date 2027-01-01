@@ -21,7 +21,7 @@ public abstract class SodiumSidesAskedMixin {
         return drawn != null ? drawn : original.call(state, level, pos, face);
     }
 
-    /** The sides of a fluid, which {@code LiquidFaceAsked1122Mixin} asks for in the game's renderer. Embeddium's fluid renderer is left as it is. */
+    /** The sides of a fluid, which {@code LiquidFaceAsked1122Mixin} asks for in the game's renderer and {@code EmbeddiumFluidAskedMixin} in Embeddium's. */
     @WrapMethod(method = "shouldDrawFullBlockFluidSide", remap = false, require = 0)
     private boolean legacyconnector$neighbourOfFluidAskedSodium(BlockState state, BlockGetter level, BlockPos pos, Direction face,
             net.minecraft.world.level.material.FluidState fluid, net.minecraft.world.phys.shapes.VoxelShape shape, Operation<Boolean> original) {
