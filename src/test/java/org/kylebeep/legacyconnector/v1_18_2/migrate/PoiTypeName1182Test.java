@@ -37,10 +37,10 @@ class PoiTypeName1182Test {
         PoiType named = Villagers1182.newPoiType("sky_portal", Set.of(), 3, 7);
         assertEquals(3, named.maxTickets());
         assertEquals(7, named.validRange());
-        assertEquals(new PoiType(Set.of(), 3, 7), named);
-        assertEquals(named, new PoiType(Set.of(), 3, 7));
-        assertEquals(new PoiType(Set.of(), 3, 7).hashCode(), named.hashCode());
-        assertNotEquals(new PoiType(Set.of(), 3, 8), named);
+        assertEquals(Set.of(), Set.copyOf(named.matchingStates()));
+        // the game's record compares its set of states by identity: two types are never equal, named or not
+        assertNotEquals(new PoiType(Set.of(), 3, 7), named);
+        assertNotEquals(named, new PoiType(Set.of(), 3, 7));
     }
 
     /** A mod's subclass: its own text if it has one; without one the record's text is no name. */
