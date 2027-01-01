@@ -84,10 +84,15 @@ public class PlayerManager {
             this.chunkZ = chunkZ;
         }
 
+        /** The players a mod took off this watcher, and the list it was given last. */
+        private final java.util.Set<net.minecraft.server.level.ServerPlayer> mcc$takenOff = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
+        private List<EntityPlayerMP> mcc$given;
+
         public static List mcc$get$playersWatchingChunk(PlayerInstance instance) {
             List<EntityPlayerMP> out = new ArrayList<>();
+            instance.mcc$given = out;
             for (var p : instance.mcc$level().getChunkSource().chunkMap.getPlayers(new ChunkPos(instance.chunkX, instance.chunkZ), false)) {
-                out.add((EntityPlayerMP) EntityBridge.wrap(p));
+                if (!instance.mcc$takenOff.contains(p)) out.add((EntityPlayerMP) EntityBridge.wrap(p));
             }
             return out;
         }
@@ -126,12 +131,22 @@ public class PlayerManager {
 
         /** Sends the chunk to a player whose own view does not hold it and keeps it up to date there (a camera far away); the view's own chunks are the game's. */
         public void addPlayer(EntityPlayerMP player) {
+            if (player != null) mcc$takenOff.remove(player.mcc$serverPlayer());
             var here = mcc$here(player);
             if (here != null) org.kylebeep.legacyconnector.core.ExtraChunkTracking.watch(level.getChunkSource().chunkMap, here, new ChunkPos(chunkX, chunkZ));
         }
 
-        /** Takes a chunk of {@link #addPlayer} back; a chunk of the player's own view stays. */
+        /**
+         * Takes a chunk of {@link #addPlayer} back; a chunk of the player's own view stays with the game and its client. As in 1.7.10 the player is off this watcher's list
+         * afterwards: a mod that clears a chunk takes off the first player until nobody is left. Today's view has a border one chunk beyond 1.7.10's square, so there are
+         * always such chunks.
+         */
         public void removePlayer(EntityPlayerMP player) {
+            if (player != null) {
+                var gone = player.mcc$serverPlayer();
+                if (gone != null) mcc$takenOff.add(gone);
+                if (mcc$given != null) mcc$given.remove(player);
+            }
             var here = mcc$here(player);
             if (here != null) org.kylebeep.legacyconnector.core.ExtraChunkTracking.unwatch(level.getChunkSource().chunkMap, here, new ChunkPos(chunkX, chunkZ));
         }
