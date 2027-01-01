@@ -1,0 +1,16 @@
+# The old enchantment glint picture in a game that starts without an original client jar: a 1.7.10 mod that needs none. The picture a 1.7.10 mod binds by the old name is
+# today's without its colour at first (all three channels alike), and the original's (64x64, mean 126.7) once the jar has been fetched; it is there at the next start.
+mods: 1.7.10 AIImprovements-1.7.10
+failures: all
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/glint1122.js").normalize().toAbsolutePath())); "loaded"
+expect ^original jars: none$ :: GL.jars()
+expect ^picture [0-9]+x[0-9]+ mean ([0-9.]+) \1 \1$ :: GL.picture()
+expect within 90 ^original jars: 1\.7\.10$ :: GL.jars()
+wait 100
+expect ^picture 64x64 mean 126\.7 126\.7 126\.7$ :: GL.picture()
+# saved, closed, started again and opened again: the jar is there now
+restart
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/glint1122.js").normalize().toAbsolutePath())); "loaded"
+expect ^original jars: 1\.7\.10$ :: GL.jars()
+expect ^picture 64x64 mean 126\.7 126\.7 126\.7$ :: GL.picture()
+logabsent its stripes are not the original

@@ -1,0 +1,64 @@
+# Modern Warfare Cubed (1.12.2): its guns are item models that draw themselves while RenderItem asks them for quads; they end the draw that is open
+# then and begin it again. The black gun must be seen in the hand before a white wall, from outside, in its slot and on the ground.
+# Its place in the hand comes from matrices the mod makes with push, identity, turns, read and pop: in the lower right, its barrel to the middle; aimed, its sights in the middle.
+mods: 1.12.2 Modern-Warfare-Cubed
+mods: 1.12.2 Red-Core-MC-1.7-1.12-0.5.1
+failures: all
+prop: legacyconnector.memoryLog=true
+world: minecraft:flat
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /time set 6000
+cmd /fill -12 148 -12 12 148 12 minecraft:white_concrete
+cmd /fill -12 149 8 12 164 8 minecraft:white_concrete
+cmd /tp @s 0.5 149 0.5 0 0
+cmd /clear @s
+slot 0
+wait 60
+js var D = {}; (function () { var S = Java.type('net.minecraft.client.Screenshot'), I = Java.type('java.lang.Integer'), CT = Java.type('net.minecraft.client.CameraType'); D.dark = function (x0, y0, x1, y1) { var im = S.takeScreenshot(mc.getMainRenderTarget()), w = im.getWidth(), h = im.getHeight(), c = 0; for (var y = Math.floor(h * y0); y < h * y1; y++) for (var x = Math.floor(w * x0); x < w * x1; x++) { var p = im.getPixelRGBA(x, y); if ((p & 255) < 90 && (p >> 8 & 255) < 90 && (p >> 16 & 255) < 90) c++; } im.close(); return c; }; D.hand = function (n) { var ul = D.dark(0, 0, 0.5, 0.5), lr = D.dark(0.5, 0.5, 1, 0.78); return n + (lr > 4000 && lr > 3 * ul ? ' lower right ' : lr + ul < 100 ? ' nothing ' : ' elsewhere ') + 'upper left ' + ul + ' lower right ' + lr; }; D.from = function (t) { mc.options.setCameraType(CT[t]); return 'camera ' + t; }; D.screen = function (w, h, s) { mc.executeBlocking(function () { mc.getWindow().setWindowed(w, h); mc.options.guiScale().set(I.valueOf(s)); mc.resizeDisplay(); }); return 'screen ' + w; }; D.icon = function () { var g = mc.getWindow().getGuiScale(), w = mc.getWindow().getWidth(), h = mc.getWindow().getHeight(), x = (w / g / 2 - 88) * g, y = (h / g - 19) * g, in16 = function (a, b, c, d) { return D.dark((x + a * g) / w, (y + b * g) / h, (x + c * g) / w, (y + d * g) / h); }; return 'ICON middle ' + in16(4, 2, 7, 5) + ' low right ' + in16(7, 11, 10, 14); }; D.sheet = function () { var L = Java.type('legacyconnector.v1_12_2.net.minecraft.client.Minecraft').class.getClassLoader(), C = function (n) { return Java.type('java.lang.Class').forName(n, true, L); }, get = function (c, n) { var f = C(c).getDeclaredField(n); f.setAccessible(true); return f.get(null); }; var G = Java.type('org.lwjgl.opengl.GL11'), out = {}; mc.executeBlocking(function () { var id = mc.getTextureManager().getTexture(Java.type('net.minecraft.resources.ResourceLocation').parse('mwc:textures/gui/guniconsheet.png')).getId(), was = G.glGetInteger(G.GL_TEXTURE_BINDING_2D); G.glBindTexture(G.GL_TEXTURE_2D, id); out.w = G.glGetTexLevelParameteri(G.GL_TEXTURE_2D, 0, G.GL_TEXTURE_WIDTH); out.h = G.glGetTexLevelParameteri(G.GL_TEXTURE_2D, 0, G.GL_TEXTURE_HEIGHT); G.glBindTexture(G.GL_TEXTURE_2D, was); }); return 'SHEET ' + out.w + 'x' + out.h + ' taken for ' + get('com.paneedah.weaponlib.WeaponRenderer', 'gunIconSheetWidth') + 'x' + get('com.paneedah.weaponlib.WeaponRenderer', 'gunIconSheetHeight') + ' sprites ' + get('com.paneedah.weaponlib.render.WeaponSpritesheetBuilder', 'weaponSprites'); }; })(); D.screen(1280, 720, 3)
+js D.slot = function (n) { var S = Java.type('net.minecraft.client.Screenshot'), g = mc.getWindow().getGuiScale(), x0 = (Math.floor((mc.getWindow().getGuiScaledWidth() - 195) / 2) + 9 + 18 * n) * g, y0 = (Math.floor((mc.getWindow().getGuiScaledHeight() - 136) / 2) + 112) * g, im = S.takeScreenshot(mc.getMainRenderTarget()), c = 0, all = 0, x1 = 99, y1 = 99, x2 = -1, y2 = -1; for (var y = 0; y < 16 * g; y++) for (var x = 0; x < 16 * g; x++) { all++; var p = im.getPixelRGBA(x0 + x, y0 + y); if ((p & 255) < 110 && (p >> 8 & 255) < 110 && (p >> 16 & 255) < 110) { c++; var a = Math.floor(x / g), b = Math.floor(y / g); if (a < x1) x1 = a; if (a > x2) x2 = a; if (b < y1) y1 = b; if (b > y2) y2 = b; } } im.close(); return 'slot ' + n + ': ' + (c === 0 ? 'empty' : c * 100 > all * 5 ? 'gun' : 'little') + ' ' + Math.round(c * 100 / all) + '% from ' + x1 + ',' + y1 + ' to ' + x2 + ',' + y2 + ' scale ' + g; }; 'ready'
+wait 20
+expect ^EMPTY nothing  :: D.hand('EMPTY')
+cmd /give @s mwc:aac_honey_badger
+wait 100
+js D.hand('GUN')
+shot mwcubed-gun-hand
+# another way to look: the place in the hand must not depend on it
+cmd /tp @s 0.5 149 0.5 30 10
+wait 20
+js D.hand('TURNED')
+shot mwcubed-gun-hand-turned
+cmd /tp @s 0.5 149 0.5 0 0
+wait 20
+expect ^GUN lower right  :: D.hand('GUN')
+js D.from('THIRD_PERSON_FRONT')
+wait 30
+shot mwcubed-gun-front
+js D.from('THIRD_PERSON_BACK')
+wait 30
+shot mwcubed-gun-back
+js D.from('FIRST_PERSON')
+cmd /summon item 0.5 149.2 3 {Item:{id:"mwc:aac_honey_badger",count:1},PickupDelay:32767,Age:-32768,NoGravity:1b}
+slot 1
+cmd /tp @s 0.5 149 0.5 0 20
+wait 30
+shot mwcubed-gun-ground
+slot 0
+cmd /tp @s 0.5 149 0.5 0 0
+js mc.executeBlocking(function () { mc.getWindow().setGuiScale(3); }); 'scale ' + mc.getWindow().getGuiScale()
+inv
+wait 20
+shot mwcubed-gun-slot
+# the mod draws the gun once into a framebuffer of its own, keeps the texture and deletes the framebuffer: the picture must be in the slot
+expect ^ICON slot 0: gun .*; slot 1: empty :: 'ICON ' + D.slot(0) + '; ' + D.slot(1)
+js mc.setScreen(null); 'closed'
+holduse 30
+wait 10
+shot mwcubed-gun-aimed
+wait 40
+# saved, closed and opened again
+reload
+wait 100
+expect ^AGAIN lower right  :: D.hand('AGAIN')
+shot mwcubed-gun-hand-again
+logabsent asking a legacy model com\.paneedah\.[\w.]+ for quads

@@ -1,0 +1,22 @@
+# A picture a 1.7.10 mod draws into its own framebuffer and keeps: 1.7.10 deletes the texture with the framebuffer only while framebufferTexture is above -1, so a
+# mod writes -1 there first. "kept" is such a texture 40 ticks later, drawn on the screen too; "left" is one of a framebuffer deleted without that: gone.
+mods: 1.7.10 AIImprovements-1.7.10
+failures: all
+cmd /gamemode creative @s
+cmd /time set 6000
+cmd /tp @s 0.5 149 0.5 0 0
+wait 40
+shot kept-picture-before
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/kept-picture1710.js").normalize().toAbsolutePath())); "loaded"
+expect ^MADE texture -1 object -1 depth -1, 2 textures$ :: KP.make()
+wait 40
+expect ^kept 204 51 102, framebuffer gone; left gone; on the screen 204 51 102$ :: KP.read()
+shot kept-picture-after
+# saved, closed and opened again: the texture stays, and a new one is kept as well
+reload
+wait 40
+expect ^kept 204 51 102, framebuffer gone; left gone; on the screen 204 51 102$ :: KP.read()
+expect ^MADE texture -1 object -1 depth -1, 2 textures$ :: KP.make()
+wait 40
+expect ^kept 204 51 102, framebuffer gone; left gone; on the screen 204 51 102$ :: KP.read()
+shot kept-picture-again

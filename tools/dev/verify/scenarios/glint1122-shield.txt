@@ -1,0 +1,36 @@
+# The old enchantment glint picture for a 1.12.2 mod. Ender IO 5.3.72 draws the shimmer of its dark shield itself: the picture
+# times 0.65 in all three channels, added. The old picture is grey (64x64, mean 126.7), so the shimmer is as red as it is green and blue; today's is purple.
+# The layer fetches the 1.12.2 client jar at this pair's first start, before the picture is drawn; glint1710-without-jar is the game that starts without one.
+# judge: glint1122-shining shows the shield with grey stripes, no purple; glint1122-plain the same shield without them
+mods: 1.12.2 EnderCore-1.12.2-0.5.78
+mods: 1.12.2 EnderIO-1.12.2-5.3.72
+failures: all
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/glint1122.js").normalize().toAbsolutePath())); "loaded"
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set 6000
+cmd /weather clear
+cmd /fill -12 148 -8 12 148 6 minecraft:smooth_stone
+cmd /fill -12 149 4 12 160 4 minecraft:black_concrete
+cmd /tp @s 0.5 149 0.5 0 0
+cmd /item replace entity @s weapon.mainhand with enderio:item_dark_steel_shield
+wait 100
+shot glint1122-plain
+expect ^gathering plain$ :: GL.gather("plain", 60)
+expect within 120 ^gathered plain$ :: GL.gathered("plain")
+cmd /item replace entity @s weapon.mainhand with enderio:item_dark_steel_shield[minecraft:enchantments={levels:{"minecraft:unbreaking":1}}]
+wait 10
+expect ^original jars: 1\.12\.2$ :: GL.jars()
+expect ^picture 64x64 mean 126\.7 126\.7 126\.7$ :: GL.picture()
+shot glint1122-shining
+expect ^gathering shining$ :: GL.gather("shining", 60)
+expect within 120 ^gathered shining$ :: GL.gathered("shining")
+expect ^shimmer .*, seen, channels apart [0-3] %$ :: GL.adds()
+# saved, closed, started again and opened again: the jar is there now
+restart
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/glint1122.js").normalize().toAbsolutePath())); "loaded"
+wait 100
+expect ^picture 64x64 mean 126\.7 126\.7 126\.7$ :: GL.picture()
+shot glint1122-again
+logabsent its stripes are not the original
