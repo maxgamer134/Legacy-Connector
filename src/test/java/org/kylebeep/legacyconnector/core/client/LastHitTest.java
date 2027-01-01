@@ -22,10 +22,44 @@ class LastHitTest {
     void oneObjectForOneHit() {
         var hits = new LastHit<Object>();
         var first = hit(1);
-        Object old = hits.of(first, h -> new Object());
-        assertSame(old, hits.of(first, h -> new Object()));
-        assertNotSame(old, hits.of(hit(1), h -> new Object()));
-        assertNull(hits.of(null, h -> new Object()));
+        Object old = hits.of(first, h -> new Object(), h -> h);
+        assertSame(old, hits.of(first, h -> new Object(), h -> h));
+        assertNotSame(old, hits.of(hit(1), h -> new Object(), h -> h));
+        assertNull(hits.of(null, h -> new Object(), h -> h));
+    }
+
+    /** A mod's block that reads the crosshair's object while it is asked for it gets the plain one, and does not ask itself again. */
+    @Test
+    void readWhileItIsMade() {
+        var hits = new LastHit<Object>();
+        var at = hit(1);
+        var inside = new java.util.ArrayList<Object>();
+        java.util.function.Function<net.minecraft.world.phys.HitResult, Object>[] block = new java.util.function.Function[1];
+        block[0] = h -> {
+            if (inside.size() > 3) throw new AssertionError("asks itself again");
+            inside.add(null);
+            inside.set(inside.size() - 1, hits.of(at, block[0], p -> "plain"));
+            return "own";
+        };
+        assertEquals("own", hits.of(at, block[0], p -> "plain"));
+        assertEquals(java.util.List.of("plain"), inside);
+        assertEquals("own", hits.of(at, h -> "another", p -> "plain"), "the plain one is not kept");
+        var next = hit(2);
+        org.junit.jupiter.api.Assertions.assertThrows(IllegalStateException.class, () -> hits.of(next, h -> {
+            throw new IllegalStateException("a mod's fault");
+        }, p -> "plain"));
+        assertEquals("own", hits.of(next, h -> "own", p -> "plain"), "a fault does not leave it in between");
+    }
+
+    /** The world is left: nothing of it is kept by what the crosshair was on. */
+    @Test
+    void theWorldIsLeft() {
+        var at = hit(5);
+        Object old = LegacyHits.of(at), old12 = org.kylebeep.legacyconnector.v1_12_2.client.HitsForTests.hit(at);
+        assertSame(old12, org.kylebeep.legacyconnector.v1_12_2.client.HitsForTests.hit(at));
+        org.kylebeep.legacyconnector.core.WorldStateReset.clientLoggedOut();
+        assertNotSame(old, LegacyHits.of(at));
+        assertNotSame(old12, org.kylebeep.legacyconnector.v1_12_2.client.HitsForTests.hit(at));
     }
 
     @Test
