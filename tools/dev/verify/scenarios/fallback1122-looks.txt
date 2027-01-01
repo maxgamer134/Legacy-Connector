@@ -1,0 +1,64 @@
+# Blocks of 1.12.2 mods for some of whose states no look was found, so that they got a plain cube: which of them are seen as that cube, and how they look.
+# The log names each with what it draws (LOOK <number> ...). judge: -row0 to -row9, numbers 6 per row from the right: a mod's own block, no gray cube and no missing texture.
+mods: 1.12.2 AutoRegLib-1.3-31
+mods: 1.12.2 Better With Addons-0.50-hotfix
+mods: 1.12.2 BetterWithLib-1.12-1.5
+mods: 1.12.2 BetterWithMods-1.12-2.3.20-1027
+mods: 1.12.2 BiblioCraft[v2.4.5][MC1.12.2]
+mods: 1.12.2 Bookshelf-1.12.2-2.3.581
+mods: 1.12.2 Chameleon-1.12-4.1.3
+mods: 1.12.2 DarkUtils-1.12.2-1.8.230
+mods: 1.12.2 ImmersiveEngineering-0.12-98
+mods: 1.12.2 PrimalCore-1.12.2-0.6.104
+mods: 1.12.2 StorageDrawers-1.12.2-5.4.2
+mods: 1.12.2 TheBetweenlands-3.5.10-universal
+mods: 1.12.2 Totemic-1.12.2-0.11.6
+mods: 1.12.2 Traverse-1.12.2-1.6.0-69
+mods: 1.12.2 appliedenergistics2-rv6-stable-7
+mods: 1.12.2 chiselsandbits-14.33
+mods: 1.12.2 enderutilities-1.12.2-0.7.15
+mods: 1.12.2 mcjtylib-1.12-3.5.4
+mods: 1.12.2 twilightforest-1.12.2-3.8.689-universal
+mods: 1.12.2 weirdinggadget-1.12.2-2.1.16-universal
+mods: 1.12.2 xnet-1.12-1.8.2
+world: minecraft:flat
+failures: all
+cmd /time set noon
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doMobSpawning false
+cmd /gamemode spectator @s
+cmd /tp @s 5.5 -58 -4 0 5
+wait 60
+expect ^looked at [1-9][0-9]*, as a model [0-9]+$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/fallback-looks.js").normalize().toAbsolutePath())).list(mc)
+expect ^placed [0-9]+$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/fallback-looks.js").normalize().toAbsolutePath())).place(server)
+wait 40
+cmd /tp @s 5.5 -60 -5.0 0 5
+wait 40
+shot fallback1122-looks-row0
+cmd /tp @s 5.5 -60 3.0 0 5
+wait 40
+shot fallback1122-looks-row1
+cmd /tp @s 5.5 -60 11.0 0 5
+wait 40
+shot fallback1122-looks-row2
+cmd /tp @s 5.5 -60 19.0 0 5
+wait 40
+shot fallback1122-looks-row3
+cmd /tp @s 5.5 -60 27.0 0 5
+wait 40
+shot fallback1122-looks-row4
+cmd /tp @s 5.5 -60 35.0 0 5
+wait 40
+shot fallback1122-looks-row5
+cmd /tp @s 5.5 -60 43.0 0 5
+wait 40
+shot fallback1122-looks-row6
+cmd /tp @s 5.5 -60 51.0 0 5
+wait 40
+shot fallback1122-looks-row7
+cmd /tp @s 5.5 -60 59.0 0 5
+wait 40
+shot fallback1122-looks-row8
+cmd /tp @s 5.5 -60 67.0 0 5
+wait 40
+shot fallback1122-looks-row9
