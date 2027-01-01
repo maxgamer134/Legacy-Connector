@@ -108,12 +108,6 @@ public final class TwinNames {
 
     private static final java.util.regex.Pattern ORE = java.util.regex.Pattern.compile("(^|[^a-z])ore|ores?($|[^a-z])");
 
-    /** The ore a form of ours is made from; null for anything else. */
-    static synchronized ResourceLocation oreOf(Registry<?> registry, ResourceLocation form) {
-        for (Twin t : of(registry)) if (t.id.equals(form)) return t.base;
-        return null;
-    }
-
     /** The deepslate form of an ore, or the ore when it has none. */
     static synchronized ResourceLocation twinOf(Registry<?> registry, ResourceLocation ore) {
         for (Twin t : of(registry)) if (t.base.equals(ore) && registry.containsKey(registry.resolve(t.id))) return registry.resolve(t.id);

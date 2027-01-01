@@ -37,7 +37,7 @@ class UnitWorldsTest {
     private static final Map<String, Map<String, String>> UNITS = Map.of("magic", Map.of("1.12.2", "magic_l1122"));
     /** The older copy has these; "scythe" is the newer one's alone. */
     private static final Set<String> HAS = Set.of("magic_l1122:altar", "magic_l1122:slate", "magic_l1122:golem", "magic_l1122:curse", "magic_l1122:sharp", "magic_l1122:moor");
-    private static final UnitWorlds.Rule RULE = UnitWorlds.rule(Map.of("magic", "1.12.2"), UNITS, Map.of(), Map.of(), (what, name) -> HAS.contains(name));
+    private static final UnitWorlds.Rule RULE = UnitWorlds.rule(Map.of("magic", "1.12.2"), UNITS, Map.of(), (what, name) -> HAS.contains(name));
 
     private static CompoundTag nbt(String s) throws Exception {
         return TagParser.parseTag(s);
@@ -56,7 +56,7 @@ class UnitWorldsTest {
     }
 
     private static List<Map<String, String>> open(List<Map<String, String>> eras, String before, String now) {
-        return UnitWorlds.eras(eras.isEmpty() ? new CompoundTag() : saved(eras), Set.of("magic"), n -> before, n -> now, Map.of(), 0);
+        return UnitWorlds.eras(eras.isEmpty() ? new CompoundTag() : saved(eras), Set.of("magic"), n -> before, n -> now);
     }
 
     @Test
@@ -69,15 +69,15 @@ class UnitWorldsTest {
         var again = open(alone, "1.12.2", "other");
         assertEquals(List.of("1.12.2", "other", "1.12.2", "other"), again.stream().map(e -> e.get("magic")).toList());
         // what the newer copy placed in its era stays its own, what the older one placed when it was alone is the older one's
-        assertNull(UnitWorlds.rule(again.get(1), UNITS, Map.of(), Map.of(), (w, n) -> true));
-        assertEquals("magic_l1122:altar", UnitWorlds.rule(again.get(2), UNITS, Map.of(), Map.of(), (w, n) -> true).of(UnitWorlds.What.BLOCK, "magic:altar"));
+        assertNull(UnitWorlds.rule(again.get(1), UNITS, Map.of(), (w, n) -> true));
+        assertEquals("magic_l1122:altar", UnitWorlds.rule(again.get(2), UNITS, Map.of(), (w, n) -> true).of(UnitWorlds.What.BLOCK, "magic:altar"));
     }
 
     @Test
     void aWorldOfTheNewerCopyOrOfNeitherChangesNothing() {
-        assertNull(UnitWorlds.rule(open(List.of(), "other", "other").get(0), UNITS, Map.of(), Map.of(), (w, n) -> true));
-        assertNull(UnitWorlds.rule(open(List.of(), "", "other").get(0), UNITS, Map.of(), Map.of(), (w, n) -> true));
-        assertNull(UnitWorlds.rule(Map.of("magic", "1.12.2"), Map.of(), Map.of(), Map.of(), (w, n) -> true), "the mod is alone");
+        assertNull(UnitWorlds.rule(open(List.of(), "other", "other").get(0), UNITS, Map.of(), (w, n) -> true));
+        assertNull(UnitWorlds.rule(open(List.of(), "", "other").get(0), UNITS, Map.of(), (w, n) -> true));
+        assertNull(UnitWorlds.rule(Map.of("magic", "1.12.2"), Map.of(), Map.of(), (w, n) -> true), "the mod is alone");
     }
 
     @Test
@@ -136,9 +136,9 @@ class UnitWorldsTest {
         };
         var eras = open(List.of(), "other+1.12.2", "other");
         assertEquals(List.of("other+1.12.2", "other"), eras.stream().map(e -> e.get("magic")).toList());
-        assertNull(UnitWorlds.rule(eras.get(1), UNITS, Map.of(), Map.of(), entries), "what is saved from now on");
-        assertNull(UnitWorlds.rule(eras.get(0), Map.of(), Map.of(), Map.of(), entries), "the older copy is gone");
-        var rule = UnitWorlds.rule(eras.get(0), UNITS, Map.of(), Map.of(), entries);
+        assertNull(UnitWorlds.rule(eras.get(1), UNITS, Map.of(), entries), "what is saved from now on");
+        assertNull(UnitWorlds.rule(eras.get(0), Map.of(), Map.of(), entries), "the older copy is gone");
+        var rule = UnitWorlds.rule(eras.get(0), UNITS, Map.of(), entries);
         CompoundTag chunk = nbt("{sections:[{block_states:{palette:[{Name:\"magic:altar\"},{Name:\"magic:scythe\"},{Name:\"magic:gone\"}]},biomes:{palette:[\"magic:moor\"]}}],"
                 + "block_entities:[{id:\"minecraft:chest\",Items:[{Slot:0b,id:\"magic:golem_spawn_egg\",count:1,components:{\"minecraft:enchantments\":{levels:{\"magic:sharp\":2}}}},"
                 + "{Slot:1b,id:\"magic:slate\",count:1},{Slot:2b,id:\"magic:altar\",count:1}]}]}");
@@ -177,7 +177,7 @@ class UnitWorldsTest {
     void whenTheNewerCopyLeavesTheOlderOneGetsThePlainNamesBack() throws Exception {
         assertEquals("magic_l1122", UnitWorlds.unit("magic", "1.12.2"));
         var eras = open(open(List.of(), "1.12.2", "other"), "other", "1.12.2");
-        var rule = UnitWorlds.rule(eras.get(1), Map.of(), Map.of("magic_l1122", "magic"), Map.of(), (w, n) -> n.equals("magic:golem_spawn_egg"));
+        var rule = UnitWorlds.rule(eras.get(1), Map.of(), Map.of("magic_l1122", "magic"), (w, n) -> n.equals("magic:golem_spawn_egg"));
         CompoundTag chunk = nbt("{block_entities:[{id:\"minecraft:chest\",Items:[{Slot:0b,id:\"magic_l1122:golem_spawn_egg\",count:1},{Slot:1b,id:\"magic_l1122:gone\",count:1}]}]}");
         UnitWorlds.chunk(chunk, rule);
         assertEquals(nbt("{block_entities:[{id:\"minecraft:chest\",Items:[{Slot:0b,id:\"magic:golem_spawn_egg\",count:1},{Slot:1b,id:\"magic_l1122:gone\",count:1}]}]}"), chunk);
@@ -261,7 +261,7 @@ class UnitWorldsTest {
         var units = now.equals(BOTH) ? UNITS : Map.<String, Map<String, String>>of();
         Map<String, String> back = now.equals(BOTH) ? Map.of() : Map.of("magic_l1122", "magic");
         UnitWorlds.Entries has = (what, name) -> now.equals(BOTH) ? HAS.contains(name) : name.startsWith("magic:");
-        return UnitWorlds.change(UnitWorlds.open(folder, new CompoundTag(), units, back, has, n -> before, n -> now, UnitWorlds.Traded.NONE), units, true);
+        return UnitWorlds.change(UnitWorlds.open(folder, new CompoundTag(), units, back, has, n -> before, n -> now), units, true);
     }
 
     private String slate(String player) throws IOException {
@@ -405,14 +405,14 @@ class UnitWorldsTest {
         CompoundTag note = saved(List.of(Map.of("magic", ALONE), Map.of("magic", BOTH)));
         note.putInt("Done", 0);
         note.putInt("Folders", 1);
-        var state = UnitWorlds.open(folder, note, UNITS, Map.of(), (what, name) -> HAS.contains(name), n -> BOTH, n -> BOTH, UnitWorlds.Traded.NONE);
+        var state = UnitWorlds.open(folder, note, UNITS, Map.of(), (what, name) -> HAS.contains(name), n -> BOTH, n -> BOTH);
         assertEquals(1, state.era());
         assertEquals(0, state.done());
         assertEquals(1, state.folders());
     }
 
     private UnitWorlds.State open(CompoundTag note) throws IOException {
-        return UnitWorlds.open(folder, note, UNITS, Map.of(), (what, name) -> HAS.contains(name), n -> BOTH, n -> BOTH, UnitWorlds.Traded.NONE);
+        return UnitWorlds.open(folder, note, UNITS, Map.of(), (what, name) -> HAS.contains(name), n -> BOTH, n -> BOTH);
     }
 
     private static void set(String field, Object value) throws ReflectiveOperationException {
@@ -520,7 +520,7 @@ class UnitWorldsTest {
     /** The game upgrades every chunk it reads, C2ME only those of another version: whichever way it comes, a chunk is changed once. */
     @Test
     void aChunkIsChangedOnce() throws Exception {
-        var state = UnitWorlds.open(folder, new CompoundTag(), UNITS, Map.of(), (what, name) -> HAS.contains(name), n -> ALONE, n -> BOTH, UnitWorlds.Traded.NONE);
+        var state = UnitWorlds.open(folder, new CompoundTag(), UNITS, Map.of(), (what, name) -> HAS.contains(name), n -> ALONE, n -> BOTH);
         CompoundTag chunk = nbt("{sections:[{block_states:{palette:[{Name:\"magic:altar\"}]}}]}");
         String older = "[{Name:\"magic_l1122:altar\"}]";
         for (int i = 0; i < 2; i++) assertEquals(older, UnitWorlds.chunk(chunk, state).getList("sections", 10).getCompound(0).getCompound("block_states").getList("palette", 10).toString());

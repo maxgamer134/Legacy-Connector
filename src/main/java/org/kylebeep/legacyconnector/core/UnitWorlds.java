@@ -44,9 +44,6 @@ import org.slf4j.LoggerFactory;
  * they written, each beside itself and moved over. The file says how far that came, so a start that ended half way is continued by the next one, also
  * when the mods changed again in between. Without the copies no file is touched: players then get their names as they are read, like chunks.
  * A world without such a mod has no file, and nothing is added to it.</p>
- *
- * <p>Single names change hands too, when two things of a mod are called the same and another build or folder gave the name to the other one
- * ({@link TradedNames}). They are kept with the eras, as what they stood for, and changed in the same way: {@code item mod:invar} beside the namespaces.</p>
  */
 public final class UnitWorlds {
     private static final Logger LOG = LoggerFactory.getLogger("LegacyConnector/UnitWorlds");
@@ -76,14 +73,12 @@ public final class UnitWorlds {
 
     /**
      * Names of the namespaces that changed hands: {@code units} namespace to unit id, {@code only} the same where just the names nobody has now are the
-     * older copy's. {@code names}: single names that were another thing's ({@link TradedNames#today}).
+     * older copy's.
      */
-    record Rule(Map<String, String> units, Map<String, String> only, Map<String, String> names, Entries entries) {
-        /** What the thing is called now, or the name itself. */
+    record Rule(Map<String, String> units, Map<String, String> only, Entries entries) {
+        /** The older copy's name now, or the name itself. */
         String of(What what, String name) {
-            String moved = TradedNames.of(names, what, name);
-            if (!moved.equals(name)) return moved;
-            moved = anyway(name);
+            String moved = anyway(name);
             if (!moved.equals(name)) return entries.has(what, moved) ? moved : name;
             moved = to(only, name);
             return moved.equals(name) || !entries.has(what, moved) || entries.taken(what, name) ? name : moved;
@@ -294,17 +289,8 @@ public final class UnitWorlds {
         onServerStopped();
         try {
             Map<String, Map<String, String>> units = units();
-            CompoundTag today = MissingContent.today();
-            TradedNames.tellUnlisted(root, today);
-            Map<String, String> traded = TradedNames.find(root.getCompound(MissingContent.KEY), today);
-            if (units.isEmpty() && traded.isEmpty() && !Files.exists(world.resolve("data").resolve(FILE)) && !note(root, world).contains("Eras")) return;
-            state = open(world, note(root, world), units, back(), entries(), namespace -> owner(root, namespace), UnitWorlds::ownerNow,
-                    new Traded(traded, today, root.getCompound(NOTE).getList("Eras", Tag.TAG_COMPOUND).size()));
-            if (!traded.isEmpty()) {
-                Map<String, String> now = TradedNames.today(traded, today);
-                LOG.info("{} name(s) of this world are something else's today. What was saved under them gets its name of today when it is read: {}", now.size(),
-                        TradedNames.sample(now.entrySet().stream().map(e -> e.getKey() + " -> " + e.getValue()).sorted().toList()));
-            }
+            if (units.isEmpty() && !Files.exists(world.resolve("data").resolve(FILE)) && !note(root, world).contains("Eras")) return;
+            state = open(world, note(root, world), units, back(), entries(), namespace -> owner(root, namespace), UnitWorlds::ownerNow);
             unwritten = true;
         } catch (IOException | RuntimeException | LinkageError e) {
             LOG.error("Cannot tell which of a mod's two versions the names in this world belong to; names both have are read as the newer version's. A backup of data/{} from before "
@@ -338,24 +324,14 @@ public final class UnitWorlds {
         }
         if (unwritten) unwritten = !write(now, false);
         CompoundTag note = saved(now); // always: a damaged file is read from here
-        if (now.owners != null) note.put("Level", tag(now.owners));
+        if (now.owners != null) note.put("Level", owners(now.owners));
         note.putString("World", folder(now.world()));
         root.put(NOTE, note);
     }
 
-    /**
-     * The names {@link TradedNames#find} found in a {@code level.dat}, the lists of this start, and how many eras the world had when that file was written: fewer
-     * than {@link #FILE} says after a stop between the two, or after a save by a build that knows no eras.
-     */
-    record Traded(Map<String, String> names, CompoundTag today, int known) {
-        static final Traded NONE = new Traded(Map.of(), new CompoundTag(), 0);
-    }
-
-    /**
-     * {@code note}: {@link #NOTE}. {@code before} and {@code now} as in {@link #eras}. {@code traded}: the single names.
-     */
+    /** {@code note}: {@link #NOTE}. {@code before} and {@code now} as in {@link #eras}. */
     static State open(Path world, CompoundTag note, Map<String, Map<String, String>> units, Map<String, String> back, Entries entries, java.util.function.UnaryOperator<String> before,
-            java.util.function.UnaryOperator<String> now, Traded traded) throws IOException {
+            java.util.function.UnaryOperator<String> now) throws IOException {
         Path file = world.resolve("data").resolve(FILE);
         CompoundTag saved = new CompoundTag();
         boolean writes = true;
@@ -371,17 +347,13 @@ public final class UnitWorlds {
             }
         }
         if (progress(note) > progress(saved)) saved = note;
-        List<Map<String, String>> eras = eras(saved, units.keySet(), before, now, traded.names, traded.known);
+        List<Map<String, String>> eras = eras(saved, units.keySet(), before, now);
         List<Rule> rules = new ArrayList<>();
-        for (Map<String, String> era : eras) rules.add(rule(era, units, back, TradedNames.today(era, traded.today), entries));
+        for (Map<String, String> era : eras) rules.add(rule(era, units, back, entries));
         Map<String, String> level = new HashMap<>();
         for (String namespace : units.keySet()) level.put(namespace, before.apply(namespace));
         int done = saved.getInt("Done");
-        // level.dat knows no eras although the file does: a build without them saved the world last, and its players' files have no number. One of ours that
-        // needed a change has the number, so beginning at the first era again is right for both
-        if (!traded.names.isEmpty() && traded.known == 0 && saved.contains("Eras")) done = 0;
-        // without the traded names: the player has them already (level), and a second time two names that changed places would change back
-        return new State(file, eras, rules, done, saved.contains("Folders") ? saved.getInt("Folders") : done, level, rule(level, units, back, Map.of(), entries), writes);
+        return new State(file, eras, rules, done, saved.contains("Folders") ? saved.getInt("Folders") : done, level, rule(level, units, back, entries), writes);
     }
 
     /** Which of two notes about one world is the later one. */
@@ -389,19 +361,15 @@ public final class UnitWorlds {
         return saved.getList("Eras", Tag.TAG_COMPOUND).size() * 1_000_000L + saved.getInt("Done") + saved.getInt("Folders");
     }
 
-    /**
-     * The eras of a world with the one that is open now: {@code before} and {@code now} name the owner of a namespace in the world as it was and today.
-     * {@code traded}: the single names of {@code level.dat} that are something else's today; {@code known}: how many eras that file knew.
-     */
-    static List<Map<String, String>> eras(CompoundTag saved, Set<String> units, java.util.function.UnaryOperator<String> before, java.util.function.UnaryOperator<String> now,
-            Map<String, String> traded, int known) {
+    /** The eras of a world with the one that is open now: {@code before} and {@code now} name the owner of a namespace in the world as it was and today. */
+    static List<Map<String, String>> eras(CompoundTag saved, Set<String> units, java.util.function.UnaryOperator<String> before, java.util.function.UnaryOperator<String> now) {
         List<Map<String, String>> eras = new ArrayList<>();
         ListTag list = saved.getList("Eras", Tag.TAG_COMPOUND);
         Set<String> tracked = new TreeSet<>(units);
         for (int i = 0; i < list.size(); i++) {
             Map<String, String> era = new TreeMap<>();
             for (String namespace : list.getCompound(i).getAllKeys()) era.put(namespace, list.getCompound(i).getString(namespace));
-            tracked.addAll(owners(era).keySet());
+            tracked.addAll(era.keySet());
             eras.add(era);
         }
         if (eras.isEmpty()) eras.add(new TreeMap<>());
@@ -412,19 +380,8 @@ public final class UnitWorlds {
             String owner = before.apply(namespace);
             eras.forEach(e -> e.putIfAbsent(namespace, owner));
         }
-        // the eras that level.dat speaks for: a name that had another meaning still earlier is in the older ones already
-        boolean behind = known < list.size();
-        int last = behind ? Math.max(1, known) : eras.size();
-        for (int i = 0; i < last; i++) for (var name : traded.entrySet()) eras.get(i).putIfAbsent(name.getKey(), name.getValue());
-        if (list.isEmpty() || !today.equals(owners(eras.get(eras.size() - 1))) || !behind && !traded.isEmpty()) eras.add(today);
+        if (list.isEmpty() || !today.equals(eras.get(eras.size() - 1))) eras.add(today);
         return eras;
-    }
-
-    /** Only the namespaces of an era. */
-    private static Map<String, String> owners(Map<String, String> era) {
-        Map<String, String> out = new TreeMap<>(era);
-        out.keySet().removeIf(TradedNames::isName);
-        return out;
     }
 
     /** {@link #ownerIn}, or what {@link #NOTE} says: the server that was to change the player did not get that far. */
@@ -433,7 +390,7 @@ public final class UnitWorlds {
         return level.contains(namespace, Tag.TAG_STRING) ? level.getString(namespace) : ownerIn(root, namespace);
     }
 
-    private static CompoundTag tag(Map<String, String> era) {
+    private static CompoundTag owners(Map<String, String> era) {
         CompoundTag out = new CompoundTag();
         era.forEach(out::putString);
         return out;
@@ -446,15 +403,15 @@ public final class UnitWorlds {
         return era;
     }
 
-    /** What changes in something saved in {@code era}; null for nothing. {@code back}: {@link #back()}, {@code names}: {@link Rule#names}. */
-    static Rule rule(Map<String, String> era, Map<String, Map<String, String>> units, Map<String, String> back, Map<String, String> names, Entries entries) {
+    /** What changes in something saved in {@code era}; null for nothing. {@code back}: {@link #back()}. */
+    static Rule rule(Map<String, String> era, Map<String, Map<String, String>> units, Map<String, String> back, Entries entries) {
         Map<String, String> moved = new HashMap<>(back), only = new HashMap<>();
         era.forEach((namespace, owner) -> {
             boolean mixed = owner.startsWith(MIXED);
             String unit = units.getOrDefault(namespace, Map.of()).get(mixed ? owner.substring(MIXED.length()) : owner);
             if (unit != null) (mixed ? only : moved).put(namespace, unit);
         });
-        return moved.isEmpty() && only.isEmpty() && names.isEmpty() ? null : new Rule(moved, only, names, entries);
+        return moved.isEmpty() && only.isEmpty() ? null : new Rule(moved, only, entries);
     }
 
     /** The entries of the game now. The registries that come with a world are asked while a server has them. */
@@ -558,7 +515,7 @@ public final class UnitWorlds {
     private static CompoundTag saved(State now) {
         CompoundTag out = new CompoundTag();
         ListTag eras = new ListTag();
-        for (Map<String, String> era : now.eras) eras.add(tag(era));
+        for (Map<String, String> era : now.eras) eras.add(owners(era));
         out.put("Eras", eras);
         out.putInt("Done", now.done);
         out.putInt("Folders", now.folders);
@@ -665,7 +622,7 @@ public final class UnitWorlds {
         }
         ticks(chunk.getList("block_ticks", Tag.TAG_COMPOUND), What.BLOCK, rule);
         ticks(chunk.getList("fluid_ticks", Tag.TAG_COMPOUND), What.FLUID, rule);
-        for (String key : List.of("block_entities", "entities", "Entities", "neoforge:attachments")) if (chunk.get(key) != null) walk(key, chunk.get(key), rule);
+        for (String key : List.of("block_entities", "entities", "Entities")) if (chunk.get(key) != null) walk(key, chunk.get(key), rule);
     }
 
     private static void ticks(ListTag ticks, What what, Rule rule) {
@@ -720,10 +677,8 @@ public final class UnitWorlds {
             if (!data.contains("Player", Tag.TAG_COMPOUND)) return root;
             Map<String, Map<String, String>> units = units();
             Map<String, String> back = back();
-            CompoundTag today = MissingContent.today();
-            Map<String, String> traded = TradedNames.today(TradedNames.find(root.getCompound(MissingContent.KEY), today), today);
-            if (units.isEmpty() && back.isEmpty() && traded.isEmpty()) return root;
-            Rule rule = rule(erasOf(root, units), units, back, traded, entries());
+            if (units.isEmpty() && back.isEmpty()) return root;
+            Rule rule = rule(erasOf(root, units), units, back, entries());
             if (rule != null) player(data.getCompound("Player"), rule);
         } catch (RuntimeException | LinkageError e) {
             LOG.error("The names in level.dat's player could not be changed", e);
@@ -792,7 +747,7 @@ public final class UnitWorlds {
         try {
             backup = backup(world, kept, java.time.LocalDateTime.now().format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd_HH-mm-ss")));
         } catch (IOException e) {
-            LOG.error("Names of old mods' things in this world changed, but {} file(s) of its players could not be copied first, so they are left as they are ({}). "
+            LOG.error("The versions of a mod in this world changed, but {} file(s) of its players could not be copied first, so they are left as they are ({}). "
                     + "Free some space on the disk and start the world again", kept.size(), e.toString());
             return false;
         }
@@ -806,7 +761,7 @@ public final class UnitWorlds {
                 LOG.error("The names in {} could not be changed", file, e);
             }
         }
-        LOG.info("Names of old mods' things in this world changed; {} file(s) of its players got the names their things have now (as they were: {}), chunks follow when they are read",
+        LOG.info("The versions of a mod in this world changed; {} file(s) of its players got the names their things have now (as they were: {}), chunks follow when they are read",
                 files.size() - left, backup);
         return left == 0;
     }
@@ -881,12 +836,10 @@ public final class UnitWorlds {
     }
 
     private static void rekey(JsonObject json, java.util.function.UnaryOperator<String> names) {
-        Map<String, JsonElement> moved = new java.util.LinkedHashMap<>();
         for (String name : List.copyOf(json.keySet())) {
             String now = names.apply(name);
-            if (!now.equals(name)) moved.put(now, json.remove(name)); // all are taken out first: two may change places
+            if (!now.equals(name)) json.add(now, json.remove(name));
         }
-        moved.forEach(json::add);
     }
 
     // ------------------------------------------------------------------ dimensions
@@ -896,7 +849,7 @@ public final class UnitWorlds {
         Path dimensions = world.resolve("dimensions");
         if (!Files.isDirectory(dimensions)) return true;
         boolean all = true;
-        for (String namespace : owners(now).keySet()) {
+        for (String namespace : now.keySet()) {
             String was = before.getOrDefault(namespace, ""), is = now.get(namespace);
             String unit = units.getOrDefault(namespace, Map.of()).get(was);
             if (unit != null) all &= move(dimensions.resolve(namespace), dimensions.resolve(unit)); // it got a unit id

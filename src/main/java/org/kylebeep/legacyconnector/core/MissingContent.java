@@ -292,59 +292,41 @@ public final class MissingContent {
         return out;
     }
 
-    /** The lists of this start, by version as they are saved. */
-    static CompoundTag today() {
-        return collect(lanes())[0]; // not kept: the registries may still change until the world is saved
-    }
-
-    /** Whether a name only leads somewhere because the open world says so. */
-    static boolean ofAWorld(Kind kind, ResourceLocation name) {
-        return ALIASES.getOrDefault(kind, Map.of()).containsKey(name);
-    }
-
-    /** What is in the game now: the lists and, for 1.7.10 and its like, where each mod came from. */
-    private static CompoundTag[] collect(Map<String, Lane> lanes) {
-        CompoundTag names = new CompoundTag();
-        CompoundTag sources = new CompoundTag();
-        lanes.forEach((version, lane) -> {
-            CompoundTag made = new CompoundTag();
-            lane.sources().forEach(made::putString);
-            if (!made.isEmpty()) sources.put(version, made);
-            CompoundTag kinds = new CompoundTag();
-            lane.collect((kind, modern, legacyName, meta) -> {
-                if (!kinds.contains(kind.key)) kinds.put(kind.key, new ListTag());
-                CompoundTag e = new CompoundTag();
-                e.putString("K", modern.toString());
-                if (!legacyName.equals(modern.toString())) e.putString("N", legacyName);
-                if (meta != 0) e.putInt("M", meta);
-                ((ListTag) kinds.get(kind.key)).add(e);
-            });
-            CompoundTag registries = new CompoundTag();
-            lane.entries(new Entries() {
-                @Override
-                public void registry(String registry) {
-                    if (!registries.contains(registry)) registries.put(registry, new ListTag());
-                }
-
-                @Override
-                public void add(String registry, String name, ResourceLocation modern) {
-                    registry(registry);
-                    ((ListTag) registries.get(registry)).add(entry(name, modern));
-                }
-            });
-            if (!registries.isEmpty()) kinds.put(REGISTRIES, registries);
-            CompoundTag twins = TwinNames.saved(version);
-            if (!twins.isEmpty()) kinds.put(TWINS, twins);
-            if (!kinds.isEmpty()) names.put(version, kinds);
-        });
-        return new CompoundTag[] {names, sources};
-    }
-
     static synchronized CompoundTag write(Map<String, Lane> lanes) {
         if (names == null) {
-            CompoundTag[] now = collect(lanes);
-            names = now[0];
-            sources = now[1];
+            names = new CompoundTag();
+            sources = new CompoundTag();
+            lanes.forEach((version, lane) -> {
+                CompoundTag made = new CompoundTag();
+                lane.sources().forEach(made::putString);
+                if (!made.isEmpty()) sources.put(version, made);
+                CompoundTag kinds = new CompoundTag();
+                lane.collect((kind, modern, legacyName, meta) -> {
+                    if (!kinds.contains(kind.key)) kinds.put(kind.key, new ListTag());
+                    CompoundTag e = new CompoundTag();
+                    e.putString("K", modern.toString());
+                    if (!legacyName.equals(modern.toString())) e.putString("N", legacyName);
+                    if (meta != 0) e.putInt("M", meta);
+                    ((ListTag) kinds.get(kind.key)).add(e);
+                });
+                CompoundTag registries = new CompoundTag();
+                lane.entries(new Entries() {
+                    @Override
+                    public void registry(String registry) {
+                        if (!registries.contains(registry)) registries.put(registry, new ListTag());
+                    }
+
+                    @Override
+                    public void add(String registry, String name, ResourceLocation modern) {
+                        registry(registry);
+                        ((ListTag) registries.get(registry)).add(entry(name, modern));
+                    }
+                });
+                if (!registries.isEmpty()) kinds.put(REGISTRIES, registries);
+                CompoundTag twins = TwinNames.saved(version);
+                if (!twins.isEmpty()) kinds.put(TWINS, twins);
+                if (!kinds.isEmpty()) names.put(version, kinds);
+            });
         }
         CompoundTag out = new CompoundTag();
         CompoundTag all = withUnknown(KEPT.isEmpty() ? names : withKept());
@@ -592,7 +574,7 @@ public final class MissingContent {
     }
 
     /** The deepslate forms among the entries: earlier builds listed those of 1.7.10's items like subtypes of the ore's item, under its name. */
-    static java.util.Set<Integer> formsIn(ListTag list) {
+    private static java.util.Set<Integer> formsIn(ListTag list) {
         java.util.Set<Integer> out = new java.util.LinkedHashSet<>();
         java.util.Set<String> all = new java.util.HashSet<>();
         for (int pass = 0; pass < 2; pass++) {
@@ -704,7 +686,7 @@ public final class MissingContent {
         return before - missing.size();
     }
 
-    static String nameOf(CompoundTag saved) {
+    private static String nameOf(CompoundTag saved) {
         return saved.contains("N") ? saved.getString("N") : saved.getString("K");
     }
 
