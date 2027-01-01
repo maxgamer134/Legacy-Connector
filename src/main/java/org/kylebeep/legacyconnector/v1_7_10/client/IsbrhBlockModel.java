@@ -110,6 +110,11 @@ public class IsbrhBlockModel extends BakedModelWrapper<BakedModel> {
     private ModelData capturedData(BlockAndTintGetter level, BlockPos pos, BlockState state, ModelData base) {
         ISimpleBlockRenderingHandler handler = currentHandler();
         if (handler == null || BROKEN.givenUp(block.getClass().getName())) return base;
+        var icon = Cracks1710.drawing();
+        if (icon != null) {
+            List<BakedQuad> cracked = cracked(handler, level, pos, state, icon);
+            if (cracked != null) return base.derive().with(QUADS, cracked).with(TRANSLUCENT_QUADS, List.of()).build();
+        }
         List<BakedQuad> solid = pass0 ? capture(handler, level, pos, 0) : List.of();
         if (solid == null || solid == NOBODY) return base;
         List<BakedQuad> translucent = pass1 ? capture(handler, level, pos, 1) : List.of();
@@ -288,30 +293,50 @@ public class IsbrhBlockModel extends BakedModelWrapper<BakedModel> {
         return data.get(QUADS) != null;
     }
 
+    /**
+     * What the handler draws for the cracks over its block: 1.7.10 asked it once more, with the crack picture set in its {@code RenderBlocks}
+     * ({@code renderBlockUsingTexture}), and many handlers draw something else then. Nothing drawn is no cracks; null when the handler failed.
+     */
+    private List<BakedQuad> cracked(ISimpleBlockRenderingHandler handler, BlockAndTintGetter level, BlockPos pos, BlockState state,
+            legacyconnector.v1_7_10.net.minecraft.util.IIcon icon) {
+        List<BakedQuad> quads = capture(handler, handler, level, pos, pass0 ? 0 : 1, icon);
+        if (quads == null || quads == NOBODY) return null;
+        if (!opaqueCube || quads.isEmpty()) return quads;
+        // the faces drawn besides the handler's own are part of the block that is seen
+        List<BakedQuad> filled = fillMissingFaces(level, pos, state, quads, quads);
+        if (filled.isEmpty()) return quads;
+        List<BakedQuad> all = new java.util.ArrayList<>(quads);
+        all.addAll(filled);
+        return all;
+    }
+
     /** One Forge world pass of the handler, as 1.7.10's chunk renderer ran it; null when the handler failed. */
     private List<BakedQuad> capture(ISimpleBlockRenderingHandler handler, BlockAndTintGetter level, BlockPos pos, int pass) {
-        return capture(handler, handler, level, pos, pass);
+        return capture(handler, handler, level, pos, pass, null);
     }
 
     /** {@code lock}: the mod's handler, even when {@code handler} is a stand-in that draws through the block (see {@link #fillMissingFaces}). */
-    private List<BakedQuad> capture(ISimpleBlockRenderingHandler handler, Object lock, BlockAndTintGetter level, BlockPos pos, int pass) {
+    private List<BakedQuad> capture(ISimpleBlockRenderingHandler handler, Object lock, BlockAndTintGetter level, BlockPos pos, int pass,
+            legacyconnector.v1_7_10.net.minecraft.util.IIcon cracks) {
         // Chunks are meshed on several worker threads (many more with Sodium/Embeddium), but a mod's handler is a singleton that
         // keeps the pass it is told by canRenderInPass in a field (ChromatiCraft's ISBRH.setRenderPass): two threads meshing blocks of
         // the same handler would draw each other's pass (the overlay twice and the stone never: a see-through block). The legacy
         // client had one render thread, so the calls of one handler are made one at a time (different handlers still run in parallel).
-        if (builtIn != null) return captureLocked(handler, level, pos, pass);
+        if (builtIn != null) return captureLocked(handler, level, pos, pass, cracks);
         // the capture lock first, then the handler's monitor: the order every thread uses (RenderContext.holdItemLock)
         RenderContext.holdCaptureLock();
         try {
             synchronized (lock) {
-                return captureLocked(handler, level, pos, pass);
+                return captureLocked(handler, level, pos, pass, cracks);
             }
         } finally {
             RenderContext.releaseCaptureLock();
         }
     }
 
-    private List<BakedQuad> captureLocked(ISimpleBlockRenderingHandler handler, BlockAndTintGetter level, BlockPos pos, int pass) {
+    /** {@code cracks}: the picture of the cracks when those are drawn, else null. They are drawn outside the two world passes, whose number is -1 then. */
+    private List<BakedQuad> captureLocked(ISimpleBlockRenderingHandler handler, BlockAndTintGetter level, BlockPos pos, int pass,
+            legacyconnector.v1_7_10.net.minecraft.util.IIcon cracks) {
         int ox = relocation(pos.getX()), oz = relocation(pos.getZ());
         RenderContext.Capture capture = RenderContext.beginCapture();
         // 1.7.10's chunk renderer had the Tessellator drawing already when it called the handlers.
@@ -320,11 +345,12 @@ public class IsbrhBlockModel extends BakedModelWrapper<BakedModel> {
         if (started) tessellator.startDrawingQuads();
         var libraryTessellator = org.kylebeep.legacyconnector.compat.gtnhlib.MeshTessellator.begin();
         try {
-            legacyconnector.v1_7_10.net.minecraftforge.client.ForgeHooksClient.mcc$set$worldRenderPass(pass);
+            legacyconnector.v1_7_10.net.minecraftforge.client.ForgeHooksClient.mcc$set$worldRenderPass(cracks != null ? -1 : pass);
             // The Tessellator is shared: a renderer that added a translation and then threw (or never took it back) must not
             // shift every later block (Reika's pipes add the block position first and subtract it last).
             tessellator.setTranslation(0, 0, 0);
-            // Called right before drawing, as the chunk renderer did: some blocks note the pass here (BuildCraft pipes).
+            // Called right before drawing, as the chunk renderer did: some blocks note the pass here (BuildCraft pipes). For the cracks 1.7.10 did not
+            // call it and such a block had the pass drawn last: here always its first, as in a section without water.
             block.canRenderInPass(pass);
             BlockAccessView.mcc$clearWorldLights(); // see IsbrhQuads.emissive
             legacyconnector.v1_7_10.net.minecraft.world.IBlockAccess access = BlockAccessView.of(level);
@@ -337,7 +363,7 @@ public class IsbrhBlockModel extends BakedModelWrapper<BakedModel> {
                 ox = oz = 0;
                 access = RegionChunkCache.drawing(access, clientWorld(), level, pos);
             }
-            if (builtIn == null) RenderContext.setDefaultSheet(ownSheet147(block));
+            if (builtIn == null && cracks == null) RenderContext.setDefaultSheet(ownSheet147(block));
             RenderBlocks renderBlocks = new RenderBlocks(access);
             // 1.7.10's renderBlockByRenderType, before it handed a block to its handler: the block's bounds for this position, then
             // the render bounds from them. A handler drawing renderStandardBlock without setting bounds drew the block's own box (a
@@ -348,6 +374,7 @@ public class IsbrhBlockModel extends BakedModelWrapper<BakedModel> {
                 // the bounds the block already has
             }
             renderBlocks.setRenderBoundsFromBlock(block);
+            if (cracks != null) renderBlocks.setOverrideBlockTexture(cracks);
             int type = currentRenderId();
             // the dispatcher's place for coremods that draw a block whatever its type, before the handler is looked up (not for the layer's own stand-in)
             Boolean drawn = VanillaBlockRenderers.dispatches(handler) || handler instanceof MissingFaces ? null
@@ -358,9 +385,14 @@ public class IsbrhBlockModel extends BakedModelWrapper<BakedModel> {
                 handler.renderWorldBlock(access, pos.getX() - ox, pos.getY(), pos.getZ() - oz, block, type, renderBlocks);
             }
             if (leavesBounds) org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyBlockCore.settleBounds(block);
-            BROKEN.succeeded(block.getClass().getName());
+            if (cracks == null) BROKEN.succeeded(block.getClass().getName());
         } catch (RuntimeException | LinkageError e) {
             String name = block.getClass().getName();
+            if (cracks != null) {
+                // no reason to give the block's own look up
+                if (FAILED.add("cracks:" + name)) LOG.warn("Legacy block renderer for {} failed drawing cracks; they follow the block's own look", name, e);
+                return null;
+            }
             // only a place that fails again when it is drawn again counts toward giving the class up: a chunk section may hold dozens of such
             // blocks, and one passing failure of each would have switched the handler off for the rest of the session
             boolean lasting = FAILED_DRAWS.failed(pos.asLong());
@@ -383,7 +415,7 @@ public class IsbrhBlockModel extends BakedModelWrapper<BakedModel> {
                 }
             }
         }
-        return IsbrhQuads.bake(capture, pos.getX() - ox, pos.getY(), pos.getZ() - oz, getParticleIcon(ModelData.EMPTY));
+        return IsbrhQuads.bake(capture, 0, capture.size(), pos.getX() - ox, pos.getY(), pos.getZ() - oz, getParticleIcon(ModelData.EMPTY), cracks == null);
     }
 
     /** Null outside a world. */
@@ -441,7 +473,7 @@ public class IsbrhBlockModel extends BakedModelWrapper<BakedModel> {
         // The stand-in calls the block's canRenderInPass, which sets the pass field of the mod's handler: it holds that handler's lock,
         // or it flips the pass of another thread's draw in progress.
         ISimpleBlockRenderingHandler real = currentHandler();
-        List<BakedQuad> faces = capture(new MissingFaces(missing), real != null ? real : this, level, pos, pass0 ? 0 : 1);
+        List<BakedQuad> faces = capture(new MissingFaces(missing), real != null ? real : this, level, pos, pass0 ? 0 : 1, null);
         return faces == null ? List.of() : faces;
     }
 
