@@ -1,0 +1,24 @@
+# The world of gone1710-2-without, still without the mod: the two furnaces are broken. What the game's furnace never showed falls out with the rest.
+# judge: items lie where two furnaces stood.
+mods: 1.7.10 CodeChickenCore-1.7.10-1.0.7.48
+mods: 1.7.10 ForgeMultipart-1.7.10-1.2.0.345
+world: minecraft:flat
+failures: all
+wait 100
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/gone-mod.js").normalize().toAbsolutePath())); gmOld=true; "loaded"
+cmd /gamemode spectator @s
+cmd /tp @s 1.5 153 5.5 180 30
+expect ^minecraft:furnace \w+ diamond=3 iron_ingot=5\.$ :: gmHas(0)
+expect ^minecraft:furnace \w+ iron_ingot=5\.$ :: gmHas(2)
+js gmDisk(0)
+js gmDisk(2)
+cmd /kill @e[type=item]
+wait 5
+expect ^broken true$ :: gmBreak(2)
+expect ^lies gold_ingot=7 iron_ingot=5\.$ :: gmLies(2)
+cmd /kill @e[type=item]
+wait 5
+expect ^broken true$ :: gmBreak(0)
+expect ^lies diamond=3 gold_ingot=7 iron_ingot=5\.$ :: gmLies(0)
+wait 5
+shot gone1710-broken
