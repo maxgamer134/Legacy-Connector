@@ -112,7 +112,8 @@ public class BlockFence extends Block {
     /** The outline: the post stretched to each connected side, one block high. */
     @Override
     public void setBlockBoundsBasedOnState(IBlockAccess world, int x, int y, int z) {
-        if (mcc$vanilla != null) {
+        // a view of a mod's own has no block states: the game's fence asks it for its neighbours too
+        if (mcc$vanilla != null && (world == null || world.mcc$blockGetter() != null)) {
             super.setBlockBoundsBasedOnState(world, x, y, z);
             return;
         }
