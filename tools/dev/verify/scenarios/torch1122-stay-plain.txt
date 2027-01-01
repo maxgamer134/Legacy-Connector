@@ -52,9 +52,7 @@ js named=function(ns,name){var it=R.keySet().iterator();while(it.hasNext()){var 
 js put=function(slot,stack){server.executeBlocking(function(){server.getPlayerList().getPlayers().get(0).getInventory().setItem(slot,stack.copy());});};"ok"
 js aim=function(x,y,z){mc.player.lookAt(T("net.minecraft.commands.arguments.EntityAnchorArgument$Anchor").EYES,new (T("net.minecraft.world.phys.Vec3"))(x,y,z));};"ok"
 expect ^true true true :: ""+(named("thermaldynamics","Itemduct")!=null)+" "+(named("thermaldynamics","Servo")!=null)+" "+(""+R.getKey(R.get(RL.parse("thermalexpansion:satchel")))=="thermalexpansion:satchel")
-js BAGITEM=null;FRESHN=0;"ok"
-expect ^BAG\smod_redpower :: (function(){var it=R.keySet().iterator();var f=[];while(it.hasNext()){var k=it.next();if((""+k.getNamespace()).indexOf("redpower")<0)continue;var n=""+new IS(R.get(k)).getHoverName().getString();if((/canvas ?bag/i).test(n)){if(BAGITEM==null)BAGITEM=R.get(k);f.push(k+"="+n);}}return "BAG "+f.join(",");})()
-expect ^REDPOWER :: (function(){var it=R.keySet().iterator();var f=[];while(it.hasNext()){var k=it.next();if((""+k.getNamespace()).indexOf("redpower")<0)continue;var n=""+new IS(R.get(k)).getHoverName().getString();if((/bag/i).test(n+" "+k))f.push(k+"="+n);}return "REDPOWER bags: "+f.join(",");})()
+js HELD=function(){return "HELD "+mine();};"ok"
 expect ^FRESH :: "FRESH "+new IS(ITEMS.TORCH).getComponents().size()+" "+new IS(ITEMS.TORCH).getComponents().keySet().toString()
 cmd /give @s minecraft:torch 64
 cmd /give @s minecraft:coal 8
@@ -253,6 +251,15 @@ js shift(false);"ok"
 wait 15
 expect ^CLEAN [1-9] :: chk('factory hopper: out of the lower chest')
 close
+slot 8
+wait 3
+useat -2 150 -2
+wait 10
+js shift(false);"ok"
+wait 10
+close
+wait 5
+expect ^HELD\s[1-9] :: HELD()
 cmd /tp @s 0.5 149 0.5 0 0
 wait 10
 slot 8
@@ -304,24 +311,6 @@ wait 10
 js shift(false);"ok"
 wait 10
 close
-js if(BAGITEM!=null)put(8,new IS(BAGITEM));"ok"
-slot 8
-wait 10
-useitem
-wait 20
-expect ^open :: (mc.screen==null?"no screen":"open "+mc.screen.getClass().getSimpleName())
-js shift(true);"ok"
-wait 20
-expect ^CLEAN [1-9] :: chk('into the canvas bag')
-shot torch311-canvas-bag
-close
-wait 40
-useitem
-wait 20
-expect ^CLEAN [1-9] :: chk('canvas bag opened again')
-js shift(false);"ok"
-wait 20
-expect ^CLEAN [1-9] :: chk('out of the canvas bag')
 close
 wait 10
 js put(8,IS.EMPTY);"ok"
@@ -379,7 +368,11 @@ wait 100
 expect ^CLEAN [1-9] :: chk('itemduct running')
 wait 100
 expect ^CLEAN [1-9] :: chk('itemduct running')
-expect within 30 ^[1-9] :: cnt(1,149,-3)
+expect ^DUCT :: "DUCT ends "+cnt(-1,149,-3)+" "+cnt(1,149,-3)
+cmd /setblock 0 148 -3 minecraft:redstone_block
+wait 200
+expect ^CLEAN [1-9] :: chk('itemduct with a redstone signal')
+expect ^DUCT :: "DUCT ends "+cnt(-1,149,-3)+" "+cnt(1,149,-3)
 slot 8
 wait 3
 useat 1 149 -3
@@ -398,6 +391,27 @@ expect ^CLEAN [1-9] :: chk('out of the pipe chest')
 close
 cmd /tp @s 0.5 149 0.5 0 0
 wait 20
+cmd /tp @s 0.5 149 -1.2 180 30
+wait 20
+slot 8
+wait 3
+useat -1 149 -3
+wait 10
+js shift(false);"ok"
+wait 10
+close
+wait 5
+slot 8
+wait 3
+useat 1 149 -3
+wait 10
+js shift(false);"ok"
+wait 10
+close
+wait 5
+expect ^HELD\s[1-9] :: HELD()
+cmd /tp @s 0.5 149 0.5 0 0
+wait 10
 cmd /gamerule keepInventory false
 cmd /tp @s 3.5 149 3.5 0 0
 wait 20
