@@ -4,6 +4,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.animal.Cat;
@@ -72,6 +73,24 @@ public final class GameObjectCompat {
     /** {@code Block.isBed(state, level, pos, entity)}: NeoForge's state extension takes a living entity (null for other entities). */
     public static boolean isBed(Block block, BlockState state, BlockGetter level, BlockPos pos, Entity entity) {
         return state.isBed(level, pos, entity instanceof LivingEntity living ? living : null);
+    }
+
+    /** The names mods' events were made with: 1.20.1's event carried its name, 1.21.1's record has the radius only. */
+    private static final java.util.Map<GameEvent, String> GAME_EVENT_NAMES = java.util.Collections.synchronizedMap(new java.util.IdentityHashMap<>());
+
+    /** {@code new GameEvent(name, radius)}. */
+    public static GameEvent newGameEvent(String name, int radius) {
+        GameEvent event = new GameEvent(radius);
+        GAME_EVENT_NAMES.put(event, name);
+        return event;
+    }
+
+    /** {@code GameEvent.getName()}: the name it was made with; the game's own events were named as they are registered. */
+    public static String gameEventName(GameEvent event) {
+        String name = GAME_EVENT_NAMES.get(event);
+        if (name != null) return name;
+        ResourceLocation id = BuiltInRegistries.GAME_EVENT.getKey(event);
+        return id == null ? "" : id.getPath();
     }
 
     /** {@code GameEvent.builtInRegistryHolder()}: the holder of the event in its registry. */

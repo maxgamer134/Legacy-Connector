@@ -552,7 +552,8 @@ net/minecraft/world/level/block/DropExperienceBlock	<init>	(Lnet/minecraft/world
 net/minecraft/world/entity/projectile/Arrow	<init>	(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/LivingEntity;)V	=args	0,1,MiddleCompat.arrowStack@0,MiddleCompat.noWeapon@0	(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/ItemStack;)V
 net/minecraft/world/entity/projectile/Arrow	<init>	(Lnet/minecraft/world/level/Level;DDD)V	=args	0,1,2,3,MiddleCompat.arrowStack@0,MiddleCompat.noWeapon@0	(Lnet/minecraft/world/level/Level;DDDLnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/ItemStack;)V
 net/minecraft/server/level/ServerPlayer	<init>	(Lnet/minecraft/server/MinecraftServer;Lnet/minecraft/server/level/ServerLevel;Lcom/mojang/authlib/GameProfile;)V	=args	0,1,2,MiddleCompat.clientInfo@0	(Lnet/minecraft/server/MinecraftServer;Lnet/minecraft/server/level/ServerLevel;Lcom/mojang/authlib/GameProfile;Lnet/minecraft/server/level/ClientInformation;)V
-net/minecraft/world/level/gameevent/GameEvent	<init>	(Ljava/lang/String;I)V	=args	1	(I)V
+net/minecraft/world/level/gameevent/GameEvent	<init>	(Ljava/lang/String;I)V	GameObjectCompat	newGameEvent	-
+net/minecraft/world/level/gameevent/GameEvent	getName	()Ljava/lang/String;	GameObjectCompat	gameEventName	-
 net/minecraft/util/ExtraCodecs	lazyInitializedCodec	(Ljava/util/function/Supplier;)Lcom/mojang/serialization/Codec;	MiddleCompat	lazyInitializedCodec
 net/minecraft/util/ExtraCodecs	stringResolverCodec	(Ljava/util/function/Function;Ljava/util/function/Function;)Lcom/mojang/serialization/Codec;	MiddleCompat	stringResolverCodec
 net/minecraft/util/ExtraCodecs	validate	(Lcom/mojang/serialization/Codec;Ljava/util/function/Function;)Lcom/mojang/serialization/Codec;	MiddleCompat	validate
