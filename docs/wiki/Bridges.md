@@ -332,6 +332,16 @@ translated in place) meet through that modern object. One copy of a mod serves t
   exists nowhere (a handler for an event the other mod dropped) does not count (`transform/StrippedAhead`). A rewritten API needs an adapter in `compat/` that feeds the
   other version's registry (Tinkers' Construct 1.12.2 add-ons on 1.7.10 Tinkers is one, see `compat/tinkers/Tinkers1122On1710`). The
   result is cached in `.legacyconnector/cache/cross-version-fit.txt` and reaches the runtime as `legacyconnector.crossVersionMods`.
+- **Mods that ask FML for another mod.** The above is for mods that ask a shim's own loader (1.12.2 and older). Mods translated in place (1.13 to
+  1.20.1) and native mods ask FML, which knows a mod by its id alone: the 1.12.2 release of a mod answered a 1.20.1 mod that was written with
+  the 1.20.1 one, and the asker went on to use classes that are nowhere. The loader (`AskedMods`) now looks, once the mod files are
+  sorted, at the classes such a mod names in a package named after a mod that is hosted here for another version family. If one of them is in no
+  installed file, that mod is absent for this asker: `ModList.isLoaded`, `getModContainerById` and `getModFileById`, in the `LoadingModList`
+  too (mixin plugins), directly, through a library's `isModLoaded(String)` or from the asker's mixin. Every other mod still sees it, also one that
+  asks through a helper of the asker, and so do the layer and its addons. The log names
+  asker, mod and the first missing class. An asker that names no class of the mod, has all it names, or requires the mod hears yes as before; a
+  native release is not judged, and neither are members that changed in a class of the same name. Results are cached in
+  `.legacyconnector/cache/asked-mods.txt`. Switch: `legacyconnector.askedMods=false`.
 - **Optional interfaces of a mod hosted in another version.** An `@Optional.Interface` stays on a class when only another version's jar holds
   the interface (it was removed as absent). The class gets the interface's methods in that version's shape, which call its own: RFTools
   1.7.10's machines answer 1.12.2 Ender IO's `IRedstoneConnectable` (a position and a facing for three coordinates and a direction). Class

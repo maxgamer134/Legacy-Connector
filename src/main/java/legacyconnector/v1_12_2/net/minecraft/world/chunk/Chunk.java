@@ -99,6 +99,25 @@ public class Chunk implements legacyconnector.v1_12_2.net.minecraftforge.common.
         return access == null && world != null && world.mcc$ownChunks() != null;
     }
 
+    private org.kylebeep.legacyconnector.v1_12_2.bridge.OwnLight1122 mcc$light;
+
+    /** The light of a chunk of a mod's own world; null for any other chunk. */
+    public org.kylebeep.legacyconnector.v1_12_2.bridge.OwnLight1122 mcc$ownLight() {
+        if (!mcc$alone()) return null;
+        if (mcc$light == null) mcc$light = new org.kylebeep.legacyconnector.v1_12_2.bridge.OwnLight1122(this);
+        return mcc$light;
+    }
+
+    /** Whether the section holds, or held, a block (a chunk that keeps its blocks itself). */
+    public boolean mcc$holdsBlocks(int section) {
+        return mcc$isBuilt() && mcc$built().hasBlocks(section);
+    }
+
+    /** How much light a place of this chunk takes away. */
+    public int mcc$dims(int bx, int by, int bz) {
+        return getBlockLightOpacity(bx, by, bz);
+    }
+
     private boolean mcc$standIn() {
         return unloadedStandIn && !mcc$alone();
     }
@@ -312,6 +331,8 @@ public class Chunk implements legacyconnector.v1_12_2.net.minecraftforge.common.
      */
     public void generateSkylightMap() {
         if (mcc$isBuilt()) mcc$built().generate();
+        var light = mcc$ownLight();
+        if (light != null) light.generate();
     }
 
     public void resetRelightChecks() {
@@ -324,6 +345,7 @@ public class Chunk implements legacyconnector.v1_12_2.net.minecraftforge.common.
     }
 
     public int getBlockLightOpacity(BlockPos pos) {
+        if (mcc$alone()) return getBlockState(pos).getLightOpacity(world, pos);
         if (access == null) return 0;
         var p = absolute(pos.getX(), pos.getY(), pos.getZ());
         return access.getBlockState(p).getLightBlock(access, p);
@@ -362,15 +384,24 @@ public class Chunk implements legacyconnector.v1_12_2.net.minecraftforge.common.
         if (old == state) return null;
         var block = state.getBlock();
         var before = old.getBlock();
-        boolean newSection = mcc$isBuilt() && !mcc$built().hasBlocks(pos.getY() >> 4);
+        int x = pos.getX() & 15, z = pos.getZ() & 15, height = mcc$built().height(x, z), dimmed = old.getLightOpacity(world, pos);
+        boolean above = pos.getY() >= height && !mcc$built().hasBlocks(pos.getY() >> 4);
         mcc$setPlain(pos, state);
+        int newHeight = above ? height : mcc$built().height(x, z);
         if (!world.isRemote && before != block) before.breakBlock(world, pos, old);
         if (!world.isRemote || before.hasTileEntity(old)) {
             TileEntity te = getTileEntity(pos, EnumCreateEntityType.CHECK);
             if (te != null && te.shouldRefresh(world, pos, old, state)) world.removeTileEntity(pos);
         }
         if (getBlockState(pos).getBlock() != block) return null; // the old block put something else here
-        if (newSection) generateSkylightMap(); // the first block of a section
+        if (above) {
+            generateSkylightMap(); // the first block of a section, above all others of its column
+        } else {
+            var light = mcc$ownLight();
+            light.column(x, z, height, newHeight);
+            int dims = state.getLightOpacity(world, pos);
+            if (dims != dimmed && (dims < dimmed || light.saved(EnumSkyBlock.SKY, pos) > 0 || light.saved(EnumSkyBlock.BLOCK, pos) > 0)) light.gap(x, z);
+        }
         if (!world.isRemote && before != block) block.onBlockAdded(world, pos, state);
         if (block.hasTileEntity(state)) {
             TileEntity te = getTileEntity(pos, EnumCreateEntityType.CHECK);
@@ -404,6 +435,7 @@ public class Chunk implements legacyconnector.v1_12_2.net.minecraftforge.common.
     }
 
     public int getLightFor(EnumSkyBlock type, BlockPos pos) {
+        if (mcc$alone()) return mcc$ownLight().saved(type, pos);
         if (world == null || world.mcc$access() instanceof net.minecraft.server.level.WorldGenRegion || world.mcc$level() == null
                 || !type.mcc$stored()) return type.defaultLightValue;
         return world.mcc$level().getBrightness(type.mcc$modern(), absolute(pos.getX(), pos.getY(), pos.getZ()));
@@ -411,6 +443,10 @@ public class Chunk implements legacyconnector.v1_12_2.net.minecraftforge.common.
 
     /** See {@code World.setLightFor}. */
     public void setLightFor(EnumSkyBlock type, BlockPos pos, int value) {
+        if (mcc$alone()) {
+            mcc$ownLight().set(type, pos, value);
+            return;
+        }
         if (type == EnumSkyBlock.BLOCK && access instanceof net.minecraft.world.level.chunk.LevelChunk && world != null
                 && world.mcc$access() instanceof net.minecraft.world.level.Level live) {
             org.kylebeep.legacyconnector.core.network.LightRecheck.written(live, absolute(pos.getX(), pos.getY(), pos.getZ()), value);
@@ -418,6 +454,7 @@ public class Chunk implements legacyconnector.v1_12_2.net.minecraftforge.common.
     }
 
     public int getLightSubtracted(BlockPos pos, int amount) {
+        if (mcc$alone()) return mcc$ownLight().brightest(pos, amount);
         if (world == null || world.mcc$access() instanceof net.minecraft.server.level.WorldGenRegion || world.mcc$level() == null) return 0;
         var p = absolute(pos.getX(), pos.getY(), pos.getZ());
         return world.mcc$level().getRawBrightness(p, amount);
@@ -705,6 +742,8 @@ public class Chunk implements legacyconnector.v1_12_2.net.minecraftforge.common.
     }
 
     public void onTick(boolean skipRecheckGaps) {
+        var light = skipRecheckGaps ? null : mcc$ownLight();
+        if (light != null) light.gaps(world.isRemote);
     }
 
     /**
@@ -929,6 +968,8 @@ public class Chunk implements legacyconnector.v1_12_2.net.minecraftforge.common.
                 // a section outside the generation region: left as it is
             }
         }
+        var light = mcc$ownLight();
+        if (light != null) for (int i = 0; i < 16; i++) if (newArray[i] != null) newArray[i].mcc$lightInto(light, i);
         mcc$sections = null;
     }
 
@@ -954,6 +995,8 @@ public class Chunk implements legacyconnector.v1_12_2.net.minecraftforge.common.
 
     /** Skylight occlusion follows the blocks in the modern light engine; nothing to propagate. */
     public void propagateSkylightOcclusion(int x, int z) {
+        var light = mcc$ownLight();
+        if (light != null) light.gap(x, z);
     }
 
     @SuppressWarnings("unchecked")
