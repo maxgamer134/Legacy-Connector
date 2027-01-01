@@ -86,6 +86,14 @@ public final class SubtypeBlocks1122 {
         return to == null ? state : to.defaultBlockState().setValue(Legacy1122Block.META, meta);
     }
 
+    /** The metadata a part of a split block or an ore's deepslate variant holds; empty for every other block, which holds all sixteen. */
+    public static Set<Integer> held(net.minecraft.world.level.block.Block block) {
+        if (block instanceof org.kylebeep.legacyconnector.v1_12_2.adapter.TwinOreBlock1122) return TwinOres1122.held(block);
+        if (!(block instanceof SubtypeBlock1122 part)) return Set.of();
+        for (Part p : SPLIT.getOrDefault(part.legacy(), List.of())) if (p.block() == block) return p.blockMetas();
+        return Set.of();
+    }
+
     /** The block metadata a stack metadata places. */
     static int blockMeta(Item item, int itemMeta) {
         return item.getMetadata(itemMeta) & 15;
