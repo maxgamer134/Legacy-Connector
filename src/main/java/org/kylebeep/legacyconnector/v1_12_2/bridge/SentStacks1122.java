@@ -82,7 +82,8 @@ public final class SentStacks1122 {
     }
 
     private static DataComponentPatch more(ItemStack stack) {
-        return org.kylebeep.legacyconnector.core.flatten.RecipeCallers.matching() ? null : unsaid(stack);
+        DataComponentPatch more = unsaid(stack);
+        return more == null || org.kylebeep.legacyconnector.core.flatten.RecipeCallers.matching() ? null : more;
     }
 
     private static DataComponentPatch extra(ItemStack stack) {
