@@ -1,10 +1,9 @@
 // Steps of glint1122-shield: the old enchantment glint picture as a 1.12.2 mod gets it, and what its shimmer adds to the picture of the game.
 var GL = (function () {
-    var kept = {}, C = Java.type("java.lang.Class"), FIND = C.forName("org.kylebeep.legacyconnector.loader.transform.VanillaJar", true, C.forName("org.kylebeep.legacyconnector.core.pack.GeneratedPack").getClassLoader())
-            .getMethod("findLocal", C.forName("java.nio.file.Path"), C.forName("java.lang.String")), NAME = Java.type("org.kylebeep.legacyconnector.v1_7_10.client.TextureLocations").modern("minecraft", "textures/misc/enchanted_item_glint.png");
+    var kept = {}, FILES = Java.type("java.nio.file.Files"), NAME = Java.type("org.kylebeep.legacyconnector.v1_7_10.client.TextureLocations").modern("minecraft", "textures/misc/enchanted_item_glint.png");
     var ui = function (f) { var r = [null]; mc.executeBlocking(function () { try { r[0] = f(); } catch (e) { r[0] = "error " + e; } }); return r[0]; };
     function jars() {
-        return ["1.7.10", "1.12.2", "1.6.4", "1.5.2", "1.4.7"].filter(function (v) { return FIND.invoke(null, mc.gameDirectory.toPath(), v) != null; });
+        return ["1.7.10", "1.12.2", "1.6.4", "1.5.2", "1.4.7"].filter(function (v) { return FILES.exists(mc.gameDirectory.toPath().resolve(".legacyconnector/vanilla/client-" + v + ".jar")); });
     }
     return {
         jars: function () { var j = jars(); return "original jars: " + (j.length ? j.join(" ") : "none"); },
