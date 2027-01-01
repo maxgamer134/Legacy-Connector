@@ -37,6 +37,12 @@ public final class SavedKind {
         return kind.getString(NAME).equals(name) ? kind.getString(ID) : null;
     }
 
+    /** The old name of what was saved as the present {@code id}, or null when nothing was noted or the tag says another one since. */
+    public static String name(CompoundTag tag, String id) {
+        CompoundTag kind = tag.getCompound(KEY);
+        return kind.contains(NAME) && kind.getString(ID).equals(id) ? kind.getString(NAME) : null;
+    }
+
     /**
      * A tag without the note, as the layer's builds up to 0.6.3 made them (creatures still sit in vials and nets): it is today's save of the mob, and most
      * kinds save a key that only they have. A mule saves nothing a donkey does not, and comes back as one; a husk and a drowned save what a zombie does.

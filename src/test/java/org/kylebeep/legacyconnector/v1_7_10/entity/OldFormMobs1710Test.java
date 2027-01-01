@@ -297,9 +297,13 @@ class OldFormMobs1710Test {
         var mob = made(new NBTTagCompound(net.minecraft.nbt.TagParser.parseTag(today)));
         var saved = new NBTTagCompound();
         assertTrue(mob.writeToNBTOptional(saved));
+        // writeToNBTOptional names it by today's id; most mods put the old name in themselves
+        var byId = EntityList.createEntityFromNBT(saved, new OwnWorld1710.Building());
+        assertNotNull(byId, today);
         saved.setString("id", EntityList.getEntityString(mob));
         var own = EntityList.createEntityFromNBT(saved, new OwnWorld1710.Building());
-        assertNotNull(own);
+        assertNotNull(own, saved.getString("id"));
+        assertSame(own.getClass(), byId.getClass());
         return back(own).mcc$entity;
     }
 
@@ -342,6 +346,26 @@ class OldFormMobs1710Test {
         var villager = assertInstanceOf(net.minecraft.world.entity.npc.Villager.class,
                 copied("{id:\"minecraft:villager\",VillagerData:{profession:\"minecraft:cleric\",level:1,type:\"minecraft:plains\"}}"));
         assertEquals(net.minecraft.world.entity.npc.VillagerProfession.CLERIC, villager.getVillagerData().getProfession());
+    }
+
+    /** Every kind 1.7.10 had: the game's own one answers by the old name, and a mod's own world has it too. */
+    @Test
+    void everyKindHasItsNameAndIsInAModsOwnWorld() {
+        var wrong = new java.util.ArrayList<String>();
+        int seen = 0;
+        for (String name : new java.util.TreeSet<>(EntityList.func_151515_b())) {
+            var cls = (Class<?>) EntityList.stringToClassMapping.get(name);
+            if (!cls.getName().startsWith("legacyconnector.v1_7_10.net.minecraft.")) continue;
+            seen++;
+            var game = EntityList.createEntityByName(name, world);
+            if (game == null) wrong.add(name + ": none in the game's world");
+            else if (!name.equals(EntityList.getEntityString(game))) wrong.add(name + ": called " + EntityList.getEntityString(game));
+            var own = EntityList.createEntityByName(name, new OwnWorld1710.Building());
+            if (own == null) wrong.add(name + ": none in a mod's own world");
+            else if (own.mcc$entity != null) wrong.add(name + ": one of the game's in a mod's own world");
+        }
+        assertTrue(seen > 40, "kinds: " + seen);
+        assertEquals(java.util.List.of(), wrong);
     }
 
     @Test
