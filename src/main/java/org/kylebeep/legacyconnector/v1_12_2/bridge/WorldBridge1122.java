@@ -102,6 +102,16 @@ public final class WorldBridge1122 {
         return REGION_VIEW.region();
     }
 
+    /** The region this thread generates {@code level} with right now, or null: a worker that is done with its step may still hold the last one. */
+    public static net.minecraft.world.level.WorldGenLevel mcc$generating(Level level) {
+        if (level == null || level.isClientSide()) return null;
+        var entered = World.mcc$enteredRegion();
+        if (entered != null && entered.getLevel() == level) return entered;
+        // the server thread generates too, and its last region counts only while it does
+        if (!org.kylebeep.legacyconnector.core.ServerWork.serverSide()) return null;
+        return REGION_VIEW.region() instanceof net.minecraft.world.level.WorldGenLevel held && !(held instanceof Level) && held.getLevel() == level ? held : null;
+    }
+
     /** Drops this thread's region view (called when a generation step is done). */
     public static void mcc$releaseRegion() {
         REGION_VIEW.remove();

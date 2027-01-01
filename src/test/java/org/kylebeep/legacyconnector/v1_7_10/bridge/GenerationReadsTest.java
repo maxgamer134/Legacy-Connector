@@ -182,7 +182,8 @@ class GenerationReadsTest {
             assertEquals(0, world.getChunkHeightMapMinimum(far[0] << 4, far[1] << 4));
         }
         assertNotNull(world.mcc$chunkOrNull(CX + 1, CZ - 1));
-        assertSame(world.getChunkFromChunkCoords(CX, CZ), world.getChunkFromBlockCoords(CX * 16 + 5, CZ * 16 + 9));
+        // equal: the object is kept with the game's chunk, by a mixin that is not applied here (OneChunkObjectTest)
+        assertEquals(world.getChunkFromChunkCoords(CX, CZ), world.getChunkFromBlockCoords(CX * 16 + 5, CZ * 16 + 9));
         assertEquals(0, ((AskedRegion) region).thrown);
     }
 

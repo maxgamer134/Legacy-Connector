@@ -48,7 +48,11 @@ final class PreviewGround {
     }
 
     void giveBack(ProtoChunk chunk) {
-        if (untouched(chunk)) unused.put(chunk.getPos(), chunk);
+        if (!untouched(chunk)) return;
+        // what a mod keeps by the legacy object of this picture's chunk is not the next one's
+        if (chunk instanceof org.kylebeep.legacyconnector.core.ChunkViewAnchor anchor)
+            for (int i = 0; i < org.kylebeep.legacyconnector.core.ChunkViewAnchor.VERSIONS; i++) anchor.mcc$anchorView(i, null);
+        unused.put(chunk.getPos(), chunk);
     }
 
     private ProtoChunk make(ChunkPos pos) {

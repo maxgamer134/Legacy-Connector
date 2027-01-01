@@ -142,7 +142,7 @@ public final class EventBridge1710 {
                 }
                 if (access == null || access instanceof net.minecraft.world.level.chunk.LevelChunk) continue;
                 if (!EARLY.post(level, net.minecraft.world.level.ChunkPos.asLong(x, z))) continue;
-                var event = new legacyconnector.v1_7_10.net.minecraftforge.event.world.ChunkEvent.Load(new legacyconnector.v1_7_10.net.minecraft.world.chunk.Chunk(World.mcc$wrap(level), access));
+                var event = new legacyconnector.v1_7_10.net.minecraftforge.event.world.ChunkEvent.Load(legacyconnector.v1_7_10.net.minecraft.world.chunk.Chunk.mcc$of(World.mcc$wrap(level), access));
                 legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntityChest.MCC_CHUNK_LOADING.set(Boolean.TRUE);
                 try {
                     TerrainEvents1710.exclusive(() -> forge().post(event));
@@ -707,26 +707,9 @@ public final class EventBridge1710 {
                 e.setMaterialCost(legacy.materialCost);
             }
         });
-        gameBus.addListener((net.neoforged.neoforge.event.level.ChunkEvent.Load e) -> {
-            if (!wants(forge(), legacyconnector.v1_7_10.net.minecraftforge.event.world.ChunkEvent.Load.class) || !(e.getLevel() instanceof net.minecraft.world.level.Level level)) return;
-            if (EARLY.consume(level, e.getChunk().getPos().toLong())) return; // posted before this chunk's decoration (earlyLoad)
-            // the chunk is not fetchable yet while its load event runs: chest views must not fill loot tables (setChanged would wait for it)
-            legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntityChest.MCC_CHUNK_LOADING.set(Boolean.TRUE);
-            try {
-                var event = new legacyconnector.v1_7_10.net.minecraftforge.event.world.ChunkEvent.Load(new legacyconnector.v1_7_10.net.minecraft.world.chunk.Chunk(World.mcc$wrap(level), e.getChunk()));
-                org.kylebeep.legacyconnector.core.NeighbourUpdates.arriving(level, () -> org.kylebeep.legacyconnector.core.event.ReflectiveEventBus.withModLocks(level.isClientSide(), () -> forge().post(event)));
-            } finally {
-                legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntityChest.MCC_CHUNK_LOADING.set(Boolean.FALSE);
-            }
-        });
+        gameBus.addListener(net.neoforged.neoforge.event.level.ChunkEvent.Load.class, EventBridge1710::chunkLoaded);
         org.kylebeep.legacyconnector.core.UnfinishedChunks.whenLeft(EventBridge1710::chunkLeft);
-        gameBus.addListener((net.neoforged.neoforge.event.level.ChunkEvent.Unload e) -> {
-            if (e.getLevel() instanceof net.minecraft.world.level.Level ul) EARLY.consume(ul, e.getChunk().getPos().toLong());
-            if (!wants(forge(), legacyconnector.v1_7_10.net.minecraftforge.event.world.ChunkEvent.Unload.class) || !(e.getLevel() instanceof net.minecraft.world.level.Level level)) return;
-            var event = new legacyconnector.v1_7_10.net.minecraftforge.event.world.ChunkEvent.Unload(new legacyconnector.v1_7_10.net.minecraft.world.chunk.Chunk(World.mcc$wrap(level), e.getChunk()));
-            org.kylebeep.legacyconnector.core.UnloadingChunk.during(level, e.getChunk(), false,
-                    () -> org.kylebeep.legacyconnector.core.event.ReflectiveEventBus.withModLocks(level.isClientSide(), () -> forge().post(event)));
-        });
+        gameBus.addListener(net.neoforged.neoforge.event.level.ChunkEvent.Unload.class, EventBridge1710::chunkUnloaded);
         saplings(gameBus);
         // the colours of biomes: a lookup asks the legacy mods only once one of them listens
         forge().mcc$whenListened(legacyconnector.v1_7_10.net.minecraftforge.event.terraingen.BiomeEvent.GetGrassColor.class,
@@ -1762,6 +1745,29 @@ public final class EventBridge1710 {
         return legacyconnector.v1_7_10.net.minecraft.world.Explosion.mcc$of(world, modern);
     }
 
+    /** A chunk is in the world. */
+    static void chunkLoaded(net.neoforged.neoforge.event.level.ChunkEvent.Load e) {
+        if (!wants(forge(), legacyconnector.v1_7_10.net.minecraftforge.event.world.ChunkEvent.Load.class) || !(e.getLevel() instanceof net.minecraft.world.level.Level level)) return;
+        if (EARLY.consume(level, e.getChunk().getPos().toLong())) return; // posted before this chunk's decoration (earlyLoad)
+        // the chunk is not fetchable yet while its load event runs: chest views must not fill loot tables (setChanged would wait for it)
+        legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntityChest.MCC_CHUNK_LOADING.set(Boolean.TRUE);
+        try {
+            var event = new legacyconnector.v1_7_10.net.minecraftforge.event.world.ChunkEvent.Load(legacyconnector.v1_7_10.net.minecraft.world.chunk.Chunk.mcc$of(World.mcc$wrap(level), e.getChunk()));
+            org.kylebeep.legacyconnector.core.NeighbourUpdates.arriving(level, () -> org.kylebeep.legacyconnector.core.event.ReflectiveEventBus.withModLocks(level.isClientSide(), () -> forge().post(event)));
+        } finally {
+            legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntityChest.MCC_CHUNK_LOADING.set(Boolean.FALSE);
+        }
+    }
+
+    /** A chunk that was in the world goes. */
+    static void chunkUnloaded(net.neoforged.neoforge.event.level.ChunkEvent.Unload e) {
+        if (e.getLevel() instanceof net.minecraft.world.level.Level ul) EARLY.consume(ul, e.getChunk().getPos().toLong());
+        if (!wants(forge(), legacyconnector.v1_7_10.net.minecraftforge.event.world.ChunkEvent.Unload.class) || !(e.getLevel() instanceof net.minecraft.world.level.Level level)) return;
+        var event = new legacyconnector.v1_7_10.net.minecraftforge.event.world.ChunkEvent.Unload(legacyconnector.v1_7_10.net.minecraft.world.chunk.Chunk.mcc$of(World.mcc$wrap(level), e.getChunk()));
+        org.kylebeep.legacyconnector.core.UnloadingChunk.during(level, e.getChunk(), false,
+                () -> org.kylebeep.legacyconnector.core.event.ReflectiveEventBus.withModLocks(level.isClientSide(), () -> forge().post(event)));
+    }
+
     /**
      * A chunk was read from the disk: the mods get what they saved with it. An unfinished one comes to them if its save did; that of a legacy provider's land
      * always did.
@@ -1776,7 +1782,7 @@ public final class EventBridge1710 {
         EARLY.know(level, e.getChunk().getPos().toLong());
         org.kylebeep.legacyconnector.core.ArrivingChunks.reading(level, e.getChunk(), () -> org.kylebeep.legacyconnector.core.ChunkLevelTag.during(e.getData(),
                 data -> forge().post(new legacyconnector.v1_7_10.net.minecraftforge.event.world.ChunkDataEvent.Load(
-                        new legacyconnector.v1_7_10.net.minecraft.world.chunk.Chunk(World.mcc$wrap(level), e.getChunk()),
+                        legacyconnector.v1_7_10.net.minecraft.world.chunk.Chunk.mcc$of(World.mcc$wrap(level), e.getChunk()),
                         new legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound(data)))));
     }
 
@@ -1789,7 +1795,7 @@ public final class EventBridge1710 {
         org.kylebeep.legacyconnector.core.UnchangedChunkSaves.saving(e.getChunk(), () -> org.kylebeep.legacyconnector.core.UnloadingChunk.during(level, e.getChunk(), true,
                 () -> org.kylebeep.legacyconnector.core.ChunkLevelTag.during(e.getData(),
                         data -> forge().post(new legacyconnector.v1_7_10.net.minecraftforge.event.world.ChunkDataEvent.Save(
-                                new legacyconnector.v1_7_10.net.minecraft.world.chunk.Chunk(World.mcc$wrap(level), e.getChunk()),
+                                legacyconnector.v1_7_10.net.minecraft.world.chunk.Chunk.mcc$of(World.mcc$wrap(level), e.getChunk()),
                                 new legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound(data))))));
         org.kylebeep.legacyconnector.core.UnfinishedChunks.told(e, "1.7.10");
     }
@@ -1800,7 +1806,7 @@ public final class EventBridge1710 {
      */
     static void chunkLeft(net.minecraft.server.level.ServerLevel level, net.minecraft.world.level.chunk.ChunkAccess chunk) {
         if (!EARLY.gone(level, chunk.getPos().toLong()) || !wants(forge(), legacyconnector.v1_7_10.net.minecraftforge.event.world.ChunkEvent.Unload.class)) return;
-        var event = new legacyconnector.v1_7_10.net.minecraftforge.event.world.ChunkEvent.Unload(new legacyconnector.v1_7_10.net.minecraft.world.chunk.Chunk(World.mcc$wrap(level), chunk));
+        var event = new legacyconnector.v1_7_10.net.minecraftforge.event.world.ChunkEvent.Unload(legacyconnector.v1_7_10.net.minecraft.world.chunk.Chunk.mcc$of(World.mcc$wrap(level), chunk));
         org.kylebeep.legacyconnector.core.UnloadingChunk.during(level, chunk, false, () -> org.kylebeep.legacyconnector.core.event.ReflectiveEventBus.withModLocks(false, () -> forge().post(event)));
     }
 

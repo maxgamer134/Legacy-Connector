@@ -58,7 +58,7 @@ public class S21PacketChunkData extends Packet {
                 }
             }
         }
-        boolean hasSky = !legacyconnector.v1_7_10.net.minecraft.world.World.mcc$get$provider(chunk.worldObj).hasNoSky;
+        boolean hasSky = !legacyconnector.v1_7_10.net.minecraft.world.World.mcc$get$provider(legacyconnector.v1_7_10.net.minecraft.world.chunk.Chunk.mcc$get$worldObj(chunk)).hasNoSky;
         for (var s : used) parts.add(s.getBlockLSBArray());
         for (var s : used) parts.add(s.getMetadataArray().data);
         for (var s : used) parts.add(s.getBlocklightArray().data);

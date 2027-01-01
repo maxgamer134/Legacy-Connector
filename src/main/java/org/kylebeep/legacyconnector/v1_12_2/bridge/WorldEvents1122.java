@@ -178,6 +178,32 @@ public final class WorldEvents1122 {
         }
     }
 
+    /** A chunk is in the world. */
+    static void chunkLoaded(net.neoforged.neoforge.event.level.ChunkEvent.Load e) {
+        if (!(e.getLevel() instanceof Level l) || !(listens(ChunkEvent.Load.class) || ChunkCapabilities1122.listened())) return;
+        // 1.12 posted ChunkEvent.Load with only the chunk itself in hand: a handler's setBlockState that notifies neighbours must not make the
+        // modern game load the neighbouring chunks from inside this one's promotion (RTG's lighting fix hung the server thread that way)
+        legacyconnector.v1_12_2.net.minecraft.world.World.mcc$inChunkLoad.set(Boolean.TRUE);
+        try {
+            var chunk = legacyconnector.v1_12_2.net.minecraft.world.chunk.Chunk.mcc$of(world(l), e.getChunk());
+            org.kylebeep.legacyconnector.core.NeighbourUpdates.arriving(l, () -> ChunkCapabilities1122.attach(chunk)); // mods' code as well
+            // posted early, before this chunk's decoration (see earlyLoad): not twice
+            if (listens(ChunkEvent.Load.class) && !EARLY.consume(l, e.getChunk().getPos().toLong()))
+                org.kylebeep.legacyconnector.core.NeighbourUpdates.arriving(l, () -> org.kylebeep.legacyconnector.core.event.ReflectiveEventBus.withModLocks(l.isClientSide(), () -> post(new ChunkEvent.Load(chunk))));
+        } finally {
+            legacyconnector.v1_12_2.net.minecraft.world.World.mcc$inChunkLoad.remove();
+        }
+    }
+
+    /** A chunk that was in the world goes. */
+    static void chunkUnloaded(net.neoforged.neoforge.event.level.ChunkEvent.Unload e) {
+        if (e.getLevel() instanceof Level ul) EARLY.consume(ul, e.getChunk().getPos().toLong());
+        if (!listens(ChunkEvent.Unload.class) || !(e.getLevel() instanceof Level l)) return;
+        var chunk = legacyconnector.v1_12_2.net.minecraft.world.chunk.Chunk.mcc$of(world(l), e.getChunk());
+        org.kylebeep.legacyconnector.core.UnloadingChunk.during(l, e.getChunk(), false,
+                () -> org.kylebeep.legacyconnector.core.event.ReflectiveEventBus.withModLocks(l.isClientSide(), () -> post(new ChunkEvent.Unload(chunk))));
+    }
+
     public static void register() {
         var b = net.neoforged.neoforge.common.NeoForge.EVENT_BUS;
         b.addListener(net.neoforged.bus.api.EventPriority.LOWEST, net.neoforged.neoforge.event.level.LevelEvent.Unload.class, e -> {
@@ -189,29 +215,9 @@ public final class WorldEvents1122 {
             // WorldEvent.Load/Unload/Save, BlockEvent.BreakEvent and HarvestDropsEvent are posted by EventBridge1122
             legacyconnector.v1_12_2.net.minecraftforge.common.ForgeChunkManager.mcc$unloadWorld(w);
         });
-        b.addListener((net.neoforged.neoforge.event.level.ChunkEvent.Load e) -> {
-            if (!(e.getLevel() instanceof Level l) || !(listens(ChunkEvent.Load.class) || ChunkCapabilities1122.listened())) return;
-            // 1.12 posted ChunkEvent.Load with only the chunk itself in hand: a handler's setBlockState that notifies neighbours must not make the
-            // modern game load the neighbouring chunks from inside this one's promotion (RTG's lighting fix hung the server thread that way)
-            legacyconnector.v1_12_2.net.minecraft.world.World.mcc$inChunkLoad.set(Boolean.TRUE);
-            try {
-                var chunk = legacyconnector.v1_12_2.net.minecraft.world.chunk.Chunk.mcc$of(world(l), e.getChunk());
-                org.kylebeep.legacyconnector.core.NeighbourUpdates.arriving(l, () -> ChunkCapabilities1122.attach(chunk)); // mods' code as well
-                // posted early, before this chunk's decoration (see earlyLoad): not twice
-                if (listens(ChunkEvent.Load.class) && !EARLY.consume(l, e.getChunk().getPos().toLong()))
-                    org.kylebeep.legacyconnector.core.NeighbourUpdates.arriving(l, () -> org.kylebeep.legacyconnector.core.event.ReflectiveEventBus.withModLocks(l.isClientSide(), () -> post(new ChunkEvent.Load(chunk))));
-            } finally {
-                legacyconnector.v1_12_2.net.minecraft.world.World.mcc$inChunkLoad.remove();
-            }
-        });
+        b.addListener(net.neoforged.neoforge.event.level.ChunkEvent.Load.class, WorldEvents1122::chunkLoaded);
         org.kylebeep.legacyconnector.core.UnfinishedChunks.whenLeft(WorldEvents1122::chunkLeft);
-        b.addListener((net.neoforged.neoforge.event.level.ChunkEvent.Unload e) -> {
-            if (e.getLevel() instanceof Level ul) EARLY.consume(ul, e.getChunk().getPos().toLong());
-            if (!listens(ChunkEvent.Unload.class) || !(e.getLevel() instanceof Level l)) return;
-            var chunk = legacyconnector.v1_12_2.net.minecraft.world.chunk.Chunk.mcc$of(world(l), e.getChunk());
-            org.kylebeep.legacyconnector.core.UnloadingChunk.during(l, e.getChunk(), false,
-                    () -> org.kylebeep.legacyconnector.core.event.ReflectiveEventBus.withModLocks(l.isClientSide(), () -> post(new ChunkEvent.Unload(chunk))));
-        });
+        b.addListener(net.neoforged.neoforge.event.level.ChunkEvent.Unload.class, WorldEvents1122::chunkUnloaded);
         // the colours of biomes: a lookup asks the legacy mods only once one of them listens
         bus().mcc$whenListened(legacyconnector.v1_12_2.net.minecraftforge.event.terraingen.BiomeEvent.GetGrassColor.class,
                 () -> org.kylebeep.legacyconnector.core.worldgen.LegacyBiomeColors.add(org.kylebeep.legacyconnector.core.worldgen.LegacyBiomeColors.Kind.GRASS, BiomeColors1122.LANE));

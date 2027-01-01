@@ -9,6 +9,7 @@ import legacyconnector.v1_12_2.net.minecraftforge.event.world.ChunkEvent;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.kylebeep.legacyconnector.Allocated;
 import org.kylebeep.legacyconnector.BlocksLevel;
 import org.kylebeep.legacyconnector.GameForTests;
 import org.kylebeep.legacyconnector.UnfinishedChunk;
@@ -59,6 +60,56 @@ class UnfinishedChunkUnload1122Test {
             early.post(level, pos);
             early.refused(level, pos);
         }, level, 1));
+    }
+
+    /** A chunk was decorated and goes: what the mods hear. The mod's generator has a placed feature of its own. */
+    @SuppressWarnings("unchecked")
+    private static List<String> decoratedAndGone(boolean generator) throws Exception {
+        BlocksLevel level = UnfinishedChunk.level(null);
+        var id = net.minecraft.resources.ResourceLocation.parse("listed:legacy_worldgen/notes");
+        var features = new net.minecraft.core.MappedRegistry<>(net.minecraft.core.registries.Registries.PLACED_FEATURE, com.mojang.serialization.Lifecycle.stable());
+        net.minecraft.core.Registry.register(features, id, new net.minecraft.world.level.levelgen.placement.PlacedFeature(null, List.of()));
+        Allocated.set(level, BlocksLevel.class, "registries", new net.minecraft.core.RegistryAccess.ImmutableRegistryAccess(List.of(features)));
+        var region = org.kylebeep.legacyconnector.GenRegionForTests.readable().in(level);
+
+        int[] ran = {0};
+        legacyconnector.v1_12_2.net.minecraftforge.fml.common.IWorldGenerator notes = (random, x, z, world, made, provider) -> ran[0]++;
+        var field = legacyconnector.v1_12_2.net.minecraftforge.fml.common.registry.GameRegistry.class.getDeclaredField("WORLD_GENERATORS");
+        field.setAccessible(true);
+        var generators = (List<legacyconnector.v1_12_2.net.minecraftforge.fml.common.IWorldGenerator>) field.get(null);
+        var before = List.copyOf(generators);
+        var ids = org.kylebeep.legacyconnector.core.worldgen.LegacyGenerators.class.getDeclaredField("IDS");
+        ids.setAccessible(true);
+        var known = (java.util.Map<Object, net.minecraft.resources.ResourceLocation>) ids.get(null);
+        var decorate = WorldGenBridge1122.class.getDeclaredMethod("decorate", net.minecraft.world.level.WorldGenLevel.class, int.class, int.class, boolean.class);
+        decorate.setAccessible(true);
+        var listener = new Listener();
+        MinecraftForge.EVENT_BUS.register(listener);
+        generators.clear();
+        try {
+            if (generator) generators.add(notes);
+            known.put(notes, id);
+            decorate.invoke(null, region, 0, 0, false);
+            WorldEvents1122.chunkLeft(level, region.getChunk(0, 0));
+        } finally {
+            known.remove(notes);
+            generators.clear();
+            generators.addAll(before);
+            MinecraftForge.EVENT_BUS.unregister(listener);
+        }
+        assertEquals(0, ran[0], "a generator with a feature of its own runs from that");
+        return listener.gone;
+    }
+
+    /** IndustrialCraft 2's decorator: it notes for each chunk what it placed there, in its own feature, and drops the note at the unload event. */
+    @Test
+    void alsoWhenTheGeneratorHasAFeatureOfItsOwn() throws Exception {
+        assertEquals(List.of("0 0 true"), decoratedAndGone(true));
+    }
+
+    @Test
+    void withoutAGeneratorNobodyKnowsTheChunk() throws Exception {
+        assertEquals(List.of(), decoratedAndGone(false));
     }
 
     public static final class Reader {

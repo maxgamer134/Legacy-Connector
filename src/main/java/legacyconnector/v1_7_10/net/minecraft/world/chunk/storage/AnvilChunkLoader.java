@@ -61,7 +61,7 @@ public class AnvilChunkLoader implements IChunkLoader, legacyconnector.v1_7_10.n
         if (loaded != null) return loaded;
         var level = ownLevel(world);
         if (level == null || !World.mcc$mayLoadChunks(level) || !org.kylebeep.legacyconnector.core.SavedChunks.has(level, x, z)) return null;
-        return new Chunk(world, level.getChunk(x, z));
+        return Chunk.mcc$of(world, level.getChunk(x, z));
     }
 
     /** Forge's asynchronous load: the chunk and its saved data (the data stays with the modern save). */

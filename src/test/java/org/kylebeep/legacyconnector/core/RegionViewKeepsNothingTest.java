@@ -49,7 +49,7 @@ class RegionViewKeepsNothingTest {
     }
 
     private static WeakReference<?> readChunk(legacyconnector.v1_7_10.net.minecraft.world.World[] view) throws Exception {
-        var region = GenRegionForTests.readable();
+        var region = region(GenRegionForTests.readable());
         view[0] = new legacyconnector.v1_7_10.net.minecraft.world.World(region) {};
         for (int i = 0; i < 3; i++) {
             assertFalse(view[0].getChunkFromBlockCoords(5 + 16 * (i & 1), 5) instanceof legacyconnector.v1_7_10.net.minecraft.world.chunk.EmptyChunk, "the region has the chunk");
