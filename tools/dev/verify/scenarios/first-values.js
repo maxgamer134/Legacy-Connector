@@ -39,6 +39,18 @@ var FV = (function () {
             RS.enableCull(); RS.enableDepthTest();
         }
     }
+    var told = "";
+    // the vertex formats a program was drawn with so far, and the light the layer keeps
+    function formats(p) {
+        try {
+            var all = LP.class.getDeclaredField("PROGRAMS");
+            all.setAccessible(true);
+            var it = all.get(null).get(Java.type("java.lang.Integer").valueOf(p)), f = it.getClass().getDeclaredField("instances");
+            f.setAccessible(true);
+            return String(f.get(it).keySet());
+        } catch (e) { return "unknown " + e; }
+    }
+    function light(H) { return H.lastBrightnessX + "/" + H.lastBrightnessY + " unit " + H.lightmapTexUnit; }
     function drawOld(gui) {
         var RC = Java.type("org.kylebeep.legacyconnector.v1_7_10.client.RenderContext"), G = Java.type("legacyconnector.v1_7_10.org.lwjgl.opengl.GL11");
         var H = Java.type("legacyconnector.v1_7_10.net.minecraft.client.renderer.OpenGlHelper"), x = H.lastBrightnessX, y = H.lastBrightnessY;
@@ -57,7 +69,9 @@ var FV = (function () {
                 G.glVertex3f(a, b, 0); G.glVertex3f(a, b + 32, 0); G.glVertex3f(a + 32, b + 32, 0); G.glVertex3f(a + 32, b, 0);
                 G.glEnd();
             });
+            told = "light before " + light(H);
             LP.use(0);
+            told += ", after " + light(H) + ", drawn as " + formats(programs.old[2]);
             G.glColor4f(1, 1, 1, 1);
         } finally {
             LP.use(0);
@@ -86,6 +100,7 @@ var FV = (function () {
                 out = ["new", "old"].map(function (kind, k) {
                     return kind + " " + READS.map(function (r, i) { return r[0] + " " + (k ? say((24 + i * 40) * scale, 76 * scale) : say(24 + i * 40, h - 25)); }).join(", ");
                 }).join("; ");
+                Java.type("org.slf4j.LoggerFactory").getLogger("FirstValues").info(out + "; " + told);
                 var dir = mc.gameDirectory.toPath().resolve("control/out");
                 if (Java.type("java.nio.file.Files").isDirectory(dir)) im.writeToFile(dir.resolve("first-values.png"));
             } finally { im.close(); }
