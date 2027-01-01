@@ -76,6 +76,24 @@ class BridgedModListTest {
         return new LegacyModRecord(version, id, "example.Main", null, null, meta);
     }
 
+    /**
+     * FML's {@code ModClassLoader.addFile} put every mod's jar on the launch class loader, whose files are the parent sources: CodeChickenCore opens each to find
+     * NEI's plug-ins. It is the file the user installed, and a jar with two mods is there once.
+     */
+    @Test
+    void theModClassLoaderNamesTheModsJars(@TempDir java.nio.file.Path dir) throws Exception {
+        var jar = java.nio.file.Files.createFile(dir.resolve("Plugged-1.0.jar"));
+        for (String id : List.of("plugged", "pluggedtoo")) {
+            LegacyModRecord hosted = org.kylebeep.legacyconnector.HostedRecords.of("1.7.10", id, dir.resolve("translated.jar"), jar);
+            hosted.platformData = new org.kylebeep.legacyconnector.v1_7_10.LegacyModContainer1710(hosted);
+            LegacyMods.add(hosted);
+        }
+        var loader = new legacyconnector.v1_7_10.cpw.mods.fml.common.ModClassLoader(getClass().getClassLoader());
+        assertEquals(List.of(jar.toFile()), List.of(loader.getParentSources()));
+        loader.addFile(dir.resolve("library.jar").toFile());
+        assertEquals(List.of(jar.toFile(), dir.resolve("library.jar").toFile()), List.of(loader.getParentSources()));
+    }
+
     @Test
     void theHostedReleaseIsListedAsTheOldOne() {
         LegacyMods.add(mod("1.12.2", "newthing"));
