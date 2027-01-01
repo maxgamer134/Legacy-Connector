@@ -39,7 +39,8 @@ import org.kylebeep.legacyconnector.loader.resource.DataConverter1201;
  * Issue 790: a 1.16 dimension whose noise settings stand in its dimension file has 1.16's land after the conversion. Three dimension files (end-like
  * islands with wide cells, nether-like caverns, land with a sea; biomes built in code) go through the loader's converter and 1.21.1's noise generator;
  * the expected values come from 1.16.5's own {@code NoiseBasedChunkGenerator} and {@code MultiNoiseBiomeSource}, run on the same files: every block of
- * 4096 columns, and the biome at 21609 places.
+ * 4096 columns within 160 blocks of the middle on each axis, and the biome at 21609 places within 512. So of end-like islands it compares the one in the
+ * middle; the empty ring around it and the islands beyond (from about 1000 blocks on) are not in it.
  */
 class TerrainFunction1165Test {
     @BeforeAll
