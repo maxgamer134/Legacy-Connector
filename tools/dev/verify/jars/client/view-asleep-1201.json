@@ -1,0 +1,19 @@
+{
+ "suite": "view-asleep-1201",
+ "jars": [
+  {
+   "line": [
+    "1.20.1",
+    "FreeLook-forge-1.20.4-1.5.3.1"
+   ],
+   "file": "FreeLook-forge-1.20.4-1.5.3.1.jar",
+   "project": "DSA6X7rF",
+   "version": "5TNDoyKF",
+   "size": 24335,
+   "sha1": "6c557e4885e55791b7c9a91de84e26c088d1f23d",
+   "sha512": "226446d40797587fc2c5770696fb4ffb065e4fd70574e45424ba22a642130db6cadb5027d1de4c308b18e194707acbbfcc37782c618688af126b096e90aee8fe",
+   "url": "https://cdn.modrinth.com/data/DSA6X7rF/versions/5TNDoyKF/FreeLook-forge-1.20.4-1.5.3.1.jar"
+  }
+ ],
+ "missing": []
+}
