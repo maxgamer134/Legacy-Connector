@@ -1189,7 +1189,7 @@ In the first pass the project with the most classes stands, because the other mo
 3.3 of a fork is not newer than 1.0.27 of the mod), and a server archive only when there is no other. Two mods that merely bundle one library stay both.
 Such a pass translates only the forks (`checkLegacyMod -PcheckRate=<file with one jar path per line>`), and the output says how many passes ran.
 An old library the layer replaces by a modern mod (JEI 4, Waila, Baubles) has no link result; its record names that mod (`bridge`) and the site says to
-install it (status `native`). `--all-builds` probes everything in one set anyway;
+install it (`native`, not in `probe.json`). `--all-builds` probes everything in one set anyway;
 `--only <regex>` probes a left out build alone. The 1.13.2 to 1.20.1 probes use the gap report, which this does not change.
 
 - `--mc 1.20.1` (Forge 1.20.1 jars) runs `./gradlew gap1201` instead (no shim to link against: the jar is renamed like the layer does and every reference is resolved against Minecraft 1.21.1 + NeoForge + the other jars) and records the same kinds; corpus: `tools/compat/corpus1201.py test-mods-1201`, ranking: `tools/compat/gap1201_rank.py`, results in [Legacy-1.20.1-Corpus](Legacy-1.20.1-Corpus.md).
@@ -1197,7 +1197,7 @@ install it (status `native`). `--all-builds` probes everything in one set anyway
   translator as one set (`FabricSurvey`, the rules of `FabricLane`) and what is left is checked like the Forge jars, against Minecraft 1.21.1, NeoForge, the
   layer's helpers, Sinytra Connector and Forgified Fabric API, Kotlin and Cardinal Components for 1.21.1 (`fabric_probe.py` downloads the builds the
   regression sets pin, SHA-512 checked, into `build/fabric-probe`). The jars inside a jar count as its code. `<report>.status.tsv` has a line for every jar without a
-  link result (`refused`, `version`, `failed`), for a needed mod nobody provides (`needs`: rated `missing-dependency`, Connector stops the game at it) and for
+  link result (`refused`, `version`, `failed`), for a needed mod nobody provides (`needs`: rated `missing-dependency`, Connector stops the game at it, so the mod is not listed) and for
   what the translation took out (`lost`: in the mod's note, not in the rating). A failed or missing jar is a layer gap, never "links"; the Forge reports write the
   same file. `fetch_probe_mods.py "1.20.1 Fabric" <dir>` takes content mods and libraries that no Forge build and no 1.21.1 build covers (`fabric_only_mods.py`).
 - A 1.13.2 to 1.20.1 probe (and `tools/compat/atm9_run.py`, which calls it) needs `build/moddev/artifacts/neoforge-*-merged.jar` and the layer's classes: in a
@@ -1205,6 +1205,22 @@ install it (status `native`). `--all-builds` probes everything in one set anyway
   probe stops with "no build/moddev/artifacts/neoforge-*-merged.jar" (wiki [ATM 9 run](Legacy-1.20.1-ATM9-Run.md), "How to re-run").
 - It runs `./gradlew checkLegacyMod -PlegacyJar=... -PcheckJson=<file>` on all jars as ONE mod set (mods that extend each other link), then
   merges the per-jar records into `docs/data/mods.json` with source `probe`.
+- **What is not listed** (2027-01-01). A mod that needs a mod or library the set does not hold (`gap_dep`, every version, also when it links otherwise), what the
+  layer skips for a native build (`native`) and what it does not translate (`obsolete`) have no row or count in `probe.json`; `mods.json` has no entry for
+  `gap_dep` and `obsolete` (an earlier probe entry of that mod and version is removed) and keeps the `native` ones, which tell a searcher to install the
+  native build. The run prints how many were left out and why. Engine mods stay listed.
+- **Declared dependencies** (1.13.2 to 1.20.x; Fabric `depends` through the gap tool): a mandatory `mods.toml` dependency off the client, also of a nested
+  mod, that no jar of the set declares or provides and that is not the game's, the layer's or a library of `libraries.tsv` makes the mod `gap_dep` even
+  when it links.
+- **Where a missing reference comes from** (`tools/compat/gap_origin.py`, stored in the record as `gapOrigin`, judged against the classes of every jar of the
+  folder, jars in jars included, and for Fabric the native mods beside the set): ours (Minecraft, Forge, NeoForge, the layer, or code the jar ships that did not
+  survive the translation: `gap_shim`, whatever else is missing), another mod's build without that member or class (`gap_mod`), an absent mod or library
+  (`gap_dep`), removed Java code (`gap_lib`), or the mod's own defect (a class of its own it never shipped, `mod-defects.tsv`).
+- **Wanted dependencies.** `docs/data/probe-wanted.json` (kept on `site-data` with the other data) lists per Minecraft version the missing mod ids and packages, who
+  needs them, since when and in how many runs. With `--resolve-deps` the next run downloads them before its first pass. Dependencies the Modrinth search does not
+  find by name go into `tools/compat/probe-deps.tsv` (version, id or package root, project slug or https URL with SHA-256). An entry goes when the dependency is found.
+- **Cleaning published data** from before these rules: `python tools/compat/clean_site_data.py [--data DIR] [--write]` (local-pack runs, native and obsolete rows and
+  counts; dry run by default). A local pack run (`atm9_run.py`) is no site data: `--write` records it in `tools/dev/atm9-probe.json`, which `gen_suites_1201.py` reads.
 - `links` (every reference resolves; missing legacy API is synthesized) becomes status `loads`, `unresolved` becomes `fails` with the first
   unresolved references in the note. Library jars without a mod are not listed; a coremod jar listed by its plugin's mod container
   (`CoreModContainers`, Player API) counts as a mod: its record's mod has `"source": "coremod container"`, and the site note says so.
@@ -1231,9 +1247,9 @@ install it (status `native`). `--all-builds` probes everything in one set anyway
     when it translates such a jar. The gap tool writes `<report>.engine.tsv`, and `tools/compat/probe.py` lists the flagged jars as "engine suspects" and records
     `engineSuspect`. Check each flagged jar by hand before adding a row. `java -cp <loader classes + asm> org.kylebeep.legacyconnector.loader.EngineSignature <jar or dir>...`
     surveys a folder.
-  - **Since 2026-12-21 `native` is no longer a kind of new runs**: a mod with a native NeoForge 1.21.1 build is rated by its own link result like every
+  - **Since 2026-12-21 `native` is no longer a rating**: a mod with a native NeoForge 1.21.1 build is rated by its own link result like every
     other mod (the maintainer wants the 1.16.5-1.20.1 numbers to cover every jar) and only carries the `nativeUrl` hint; only the libraries the layer itself skips for
-    their native build are still counted as `native`, and so is an old library the layer replaces by a modern mod (NEI, JEI 4, Waila, Baubles, The One Probe,
+    their native build are `native` (in `mods.json` alone since 2027-01-01), and so is an old library the layer replaces by a modern mod (NEI, JEI 4, Waila, Baubles, The One Probe,
     Patchouli; `bridge` in its record names the mod to install). Runs recorded before that date keep their `native` counts, and the site still draws them. What follows
     describes the lookup, which is unchanged, and the old status.
   - Packages several jars of the set ship (a fork beside the original mod, two mods shading two versions of a library): every jar is linked against its
@@ -1282,7 +1298,7 @@ install it (status `native`). `--all-builds` probes everything in one set anyway
   project's file list from cfwidget and the jar from CurseForge's CDN (no API key; size and zip checked). Same rule for the jars.
 - **CI.** `.github/workflows/probe.yml` runs fetch + probe for every supported version (1.2.5 in a separate, non-failing step: MCArchive jars, mapping download at build time; 1.15.2, 1.14.4, 1.13.2, the Fabric versions, 1.3.2, 1.1 and 1.0 in the second job `probe-new`, which starts after the first because both write the same data files) on every published release, weekly and on demand
   (`workflow_dispatch`, input `limit`; the input `versions`, e.g. `1.20.1 Fabric, 1.19.2 Fabric`, probes only those and skips the first job; one version is
-  `tools/compat/probe_ci.sh <version>`), then commits `docs/data/mods.json` and `docs/data/probe.json`. The jars exist only on the runner.
+  `tools/compat/probe_ci.sh <version>`), then pushes `docs/data/mods.json`, `probe.json` and `probe-wanted.json` to `site-data`. The jars exist only on the runner.
   Local runs against your own corpus (`test-mods2`) work the same way, only the committed results matter.
 
 ## Copy survey (could the old game's own code fill the stubs?)

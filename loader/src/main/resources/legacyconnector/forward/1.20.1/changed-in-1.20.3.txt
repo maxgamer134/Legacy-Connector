@@ -1,0 +1,6 @@
+# Rows of the tables of this folder that describe a change Minecraft 1.20.3 had already made (the first columns of the row); the
+# stages of 1.20.3 and later leave them out.
+# 1.20.3: scores, checkbox builder, codec criterion triggers
+net/minecraft/world/scores/Score	org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyScore
+net/minecraft/client/gui/components/Checkbox	org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyCheckbox
+net/minecraft/advancements/critereon/SimpleCriterionTrigger	org/kylebeep/legacyconnector/v1_20_1/migrate/LegacySimpleCriterionTrigger

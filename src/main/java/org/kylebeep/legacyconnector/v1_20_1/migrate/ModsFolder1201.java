@@ -16,7 +16,7 @@ public final class ModsFolder1201 {
     private ModsFolder1201() {}
 
     /** The version folders of the in-place pipeline (Mc1165Jars to the 1.20.1 folder in the loader). */
-    static final List<String> FOLDERS = List.of("1.20.1", "1.19.2", "1.18.2", "1.17.1", "1.16.5", "1.15.2", "1.14.4", "1.13.2");
+    static final List<String> FOLDERS = List.of("1.20.6", "1.20.5", "1.20.4", "1.20.3", "1.20.2", "1.20.1", "1.19.2", "1.18.2", "1.17.1", "1.16.5", "1.15.2", "1.14.4", "1.13.2");
 
     public static File[] listFiles(File dir) {
         File[] base = dir.listFiles();

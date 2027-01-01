@@ -12,11 +12,12 @@ import net.minecraft.resources.ResourceLocation;
  */
 public abstract class LegacyCriterionInstance implements SimpleCriterionTrigger.SimpleInstance {
     private final ResourceLocation criterion;
-    private final ContextAwarePredicate player;
+    // 1.20.1's name of the field: mods' accessor mixins and reflection ask for it (Pufferfish's Skills)
+    private final ContextAwarePredicate playerPredicate;
 
     protected LegacyCriterionInstance(ResourceLocation criterion, ContextAwarePredicate player) {
         this.criterion = criterion;
-        this.player = player;
+        this.playerPredicate = player;
     }
 
     public ResourceLocation getCriterion() {
@@ -25,8 +26,8 @@ public abstract class LegacyCriterionInstance implements SimpleCriterionTrigger.
 
     public JsonObject serializeToJson(LegacySerializationContext context) {
         JsonObject json = new JsonObject();
-        if (player != null) {
-            var element = CritCompat.toJson(player);
+        if (playerPredicate != null) {
+            var element = CritCompat.toJson(playerPredicate);
             if (element != null && !(element.isJsonArray() && element.getAsJsonArray().isEmpty())) json.add("player", element);
         }
         return json;
@@ -34,11 +35,11 @@ public abstract class LegacyCriterionInstance implements SimpleCriterionTrigger.
 
     /** 1.16's {@code getPlayerPredicate()}: the player conditions, never null (1.16 answered "any player" for none). */
     public ContextAwarePredicate getPlayerPredicate() {
-        return player != null ? player : CritCompat.anyPlayer();
+        return playerPredicate != null ? playerPredicate : CritCompat.anyPlayer();
     }
 
     @Override
     public Optional<ContextAwarePredicate> player() {
-        return Optional.ofNullable(player);
+        return Optional.ofNullable(playerPredicate);
     }
 }

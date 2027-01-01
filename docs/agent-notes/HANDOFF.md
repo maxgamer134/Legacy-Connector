@@ -95,11 +95,14 @@ the cause is unknown without it, and let the reporter confirm the rest.
 
 | Branch | Work |
 |---|---|
-| `w0101-120x` | Support for 1.20.2 to 1.20.6 (asked for by the maintainer), meant for 0.7.0: 1.20.4 runs on a server, 1.20.6 stops at the start, Forge 48 to 50 networking missing |
-| `w0101g-1122a` | #336, #375, #769, #378, #342 |
-| `w0101g-1122b` | #138 (gates and wires that do not meet), #785, #295, #113, #282, #345 |
-| `w0101h-legends` | #103: suits do not cover the side of the player in the inventory; no hand in first person |
-| `w0101-round5` | the lead's next merge |
+| `lead-round12` | next merge: wall gates of Redstone Control 2 (#138), Legends camera (#103), description in the mod list (#933), later blocks and items answer old mods (#751), 1.20.2 to 1.20.6 follow-up (#525) |
+| `lead-round13` | round 12 plus the smithing table picture (#934), Magic Crusade's dungeons (#848), TF2 scenes (#178) |
+| `w0101o-probe` | compatibility probe: mods whose dependency is not in the set are left out and the dependency is noted for the next run; cleans the published data of old local runs |
+| `w0101p-gaps`, `w0101p-own1165`, `w0101p-fabric` | mods that miss something in the automated results, no issue behind them (#751) |
+
+**0.6.4 and worlds of 0.6.3:** pull request 932 (maxgamer134, a draft) reports that commit 15bae843a4 sorts 1.12.2 item subtypes differently, so some items of older worlds turn into another variant. Seen from
+the commits only, not reproduced. A 0.6.5 should follow when that pull request is ready.
+**Website (maintainer, 2027-01-01):** the automated results show Modrinth downloads only: no local pack runs, no libraries with a native 1.21.1 build, no mods whose dependency was missing.
 
 **With maxgamer134 (do not assign):** #132, #151, #311, #397, #666, #790, #838, #847, #889, and RFC 3 about saved data (#744).
 **Still unexplained:** #919, GregTech 4 ends at the start without a crash report. Pull request 922 repaired other faults of the mod; the reported crash did not happen in six starts.

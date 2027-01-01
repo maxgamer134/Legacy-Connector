@@ -19,8 +19,11 @@ public abstract class ChunkStorageOriginalWorldMixin {
     @WrapMethod(method = "upgradeChunkTag")
     private CompoundTag legacyconnector$originalChunk(ResourceKey<Level> dimension, Supplier<DimensionDataStorage> storage, CompoundTag chunk,
             Optional<?> generator, Operation<CompoundTag> game) {
-        if (OriginalIds.current() == null) return game.call(dimension, storage, chunk, generator);
         var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
+        if (OriginalIds.current() == null) {
+            return OriginalChunks.shipped(dimension, server == null ? null : server.getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT), chunk,
+                    tag -> game.call(dimension, storage, tag, generator), server == null ? null : server.registryAccess());
+        }
         // "Optimize world" upgrades without a server: stacks cannot be hosted there, so such a world is not converted
         if (server == null) throw new IllegalStateException("A world of the original game has to be opened once before it is optimized");
         return OriginalChunks.upgrade(chunk, tag -> game.call(dimension, storage, tag, generator), OriginalChunks.keptDir(dimension), server.registryAccess());

@@ -350,7 +350,7 @@ class Merge(unittest.TestCase):
                 self.rec("Nat", hasNative=True, nativeUrl="https://modrinth.com/mod/nat"),
                 self.rec("NatBad", result="unresolved", unresolved=1, missing=["net.minecraft.Z"], soft=False, hasNative=True, nativeUrl="https://modrinth.com/mod/natbad"),
                 self.rec("Eng", engine="e", engineReplacement="Sodium", engineReason="renderer")]
-        data, added, _, _ = probe.merge(recs, "1.20.1", "2026-11-23", "t")
+        data, added, _, _, _ = probe.merge(recs, "1.20.1", "2026-11-23", "t")
         st = self.statuses(data)
         self.assertEqual(st["Soft"][0], "loads")
         self.assertEqual(st["Hard"][0], "fails")
@@ -363,7 +363,7 @@ class Merge(unittest.TestCase):
         self.data([])
         r = self.rec("Core", mc="1.7.10")
         r["mods"][0]["source"] = "coremod container"
-        data, added, _, _ = probe.merge([r], "1.7.10", "2026-12-20", "t")
+        data, added, _, _, _ = probe.merge([r], "1.7.10", "2026-12-20", "t")
         self.assertEqual(added, 1)
         e = data["mods"][0]
         self.assertEqual(e["status"], "loads")
@@ -371,7 +371,7 @@ class Merge(unittest.TestCase):
 
     def test_a_better_source_is_never_overwritten_but_gets_the_native_hint(self):
         self.data([{"name": "Nat", "version": "1", "mc": "1.20.1", "source": "client", "date": "2026-11-01", "status": "works", "notes": "played"}])
-        data, _, _, skipped = probe.merge([self.rec("Nat", hasNative=True, nativeUrl="https://modrinth.com/mod/nat")], "1.20.1", "2026-11-23", "t")
+        data, _, _, skipped, _ = probe.merge([self.rec("Nat", hasNative=True, nativeUrl="https://modrinth.com/mod/nat")], "1.20.1", "2026-11-23", "t")
         self.assertEqual(skipped, 1)
         e = data["mods"][0]
         self.assertEqual((e["status"], e["source"], e["nativeUrl"]), ("works", "client", "https://modrinth.com/mod/nat"))
@@ -379,7 +379,7 @@ class Merge(unittest.TestCase):
     def test_engine_entry_is_added_next_to_a_corpus_result_and_listed_although_hidden(self):
         self.data([{"name": "Hidden Engine", "version": "1", "mc": "1.7.10", "source": "corpus", "date": "d", "status": "fails", "notes": "n"}])
         r = self.rec("Hidden Engine", mc="1.7.10", result="obsolete", engine="h", engineReason="patch")
-        data, added, _, _ = probe.merge([r], "1.7.10", "2026-11-23", "t")
+        data, added, _, _, _ = probe.merge([r], "1.7.10", "2026-11-23", "t")
         self.assertEqual(sorted((e["source"], e["status"]) for e in data["mods"]), [("corpus", "fails"), ("probe", "engine")])
 
 

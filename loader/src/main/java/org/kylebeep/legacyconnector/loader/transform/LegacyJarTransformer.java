@@ -1182,6 +1182,16 @@ public final class LegacyJarTransformer {
             eventClasses1710(nodes.values(), hierarchy);
         }
 
+        // Old pictures of screens the game has laid out anew are the jar's own, not the game's (#934).
+        Map<String, String> oldScreens = org.kylebeep.legacyconnector.loader.resource.OldGuiLayouts.plan(other,
+                (jar.sourceVersion != null ? jar.sourceVersion : version).id(),
+                jar.hasMods() ? jar.mods.get(0).modernId() : LegacyModDecl.toModernId(stripJar(jar.fileName())));
+        if (!oldScreens.isEmpty()) {
+            for (ClassNode node : nodes.values()) org.kylebeep.legacyconnector.loader.resource.OldGuiLayouts.rewrite(node, oldScreens);
+            result.notes.add("Has pictures of screens the game has since laid out differently; they are used by its own screens only: "
+                    + oldScreens.keySet().stream().map(n -> n.substring(n.lastIndexOf('/') + 1)).collect(java.util.stream.Collectors.joining(", ")));
+        }
+
         // Pass 2: call-site fixes and link checking, then serialize.
         Map<String, byte[]> outClasses = new LinkedHashMap<>();
         if (side != null) {
@@ -1444,7 +1454,7 @@ public final class LegacyJarTransformer {
         else if (version == LegacyVersion.V1_12_2) resources.keepLaterVanilla(false);
         Map<String, byte[]> outResources = new LinkedHashMap<>();
         for (var e : other.entrySet()) {
-            String name = e.getKey();
+            String name = oldScreens.getOrDefault(e.getKey(), e.getKey());
             if (isSignatureFile(name)) continue;
             // JS coremods are Forge 1.13+'s: a legacy jar carries them for its modern half (one jar for several versions), and NeoForge would run them
             // against 1.21 classes. The legacy half's coremods are FML plugins, handled apart.

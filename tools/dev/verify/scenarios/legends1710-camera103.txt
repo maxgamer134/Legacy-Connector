@@ -1,0 +1,224 @@
+# KyleBeep/Legacy-Connector#103, koonfam 2027-01-01 (nightly 892 and 0.6.4, only Legends 8.6.2): the camera is too high right after making a NEW world, in
+# survival and creative, and stays so after reopening the world and restarting the game. Cause unknown; a measurement.
+# First a world made as a player makes it (normal terrain, no command, no teleport), measured at 1, 5 and 20 seconds; then the things that could leave a
+# view up later. Each "-> CAM <step> ..." line says the height above the feet the view is taken from (third person: the point the camera backs away from),
+# what the mod and the game say about the eye and size, and the renderer in place. The normal standing view is 1.62; each expect fails off by more than 0.1.
+# The run may also be made from a copy of this file with a "+" in its name (the game folder then has the reporter's plus sign).
+# Each "VIEW" expect tests the picture itself: a point straight ahead must be drawn in the middle (the matrices, not the camera's position) and the
+# hand must not be moved off the screen.
+# judge: camera103-* shots: third person, the middle of the screen at the height of the player's head.
+mods: 1.7.10 1Legends-1.7.10-8.6.2
+world: minecraft:flat
+failures: all
+newworld minecraft:normal
+js lcV=function(){return Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge').wrap(mc.player);}; lcSrv=function(f){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){return f(server.getPlayerList().getPlayers().get(0));}})).get();}; lcWear=function(n){return lcSrv(function(p){var E=Java.type('net.minecraft.world.entity.EquipmentSlot'),S=Java.type('legacyconnector.v1_7_10.net.minecraft.item.ItemStack'),M=n?Java.type('com.tihyo.superheroes.characters.ironman.'+n):null,s=[E.HEAD,E.CHEST,E.LEGS,E.FEET],f=['ironManHelmet','ironManChest','ironManLegs','ironManBoots'];for(var i=0;i<4;i++)p.setItemSlot(s[i],M?new S(M[f[i]]).mcc$modern():Java.type('net.minecraft.world.item.ItemStack').EMPTY);p.inventoryMenu.broadcastChanges();return 'WORN '+(n||'nothing')+' '+p.getItemBySlot(E.CHEST);});}; 'ok'
+js lcY=9;lcHand=9; lcBus=Java.type('net.neoforged.neoforge.common.NeoForge').EVENT_BUS; lcP=Java.type('net.neoforged.bus.api.EventPriority'); lcC=Java.type('java.util.function.Consumer'); lcBus.addListener(lcP.LOWEST,true,Java.type('net.neoforged.neoforge.client.event.RenderLevelStageEvent').class,new lcC({accept:function(e){if(String(e.getStage()).indexOf('particles')<0)return;var v=mc.gameRenderer.getMainCamera().getLookVector(),p=new (Java.type('org.joml.Vector4f'))(v.x()*4,v.y()*4,v.z()*4,1);e.getModelViewMatrix().transform(p);e.getProjectionMatrix().transform(p);lcY=p.y()/p.w();}})); lcBus.addListener(lcP.LOWEST,true,Java.type('net.neoforged.neoforge.client.event.RenderHandEvent').class,new lcC({accept:function(e){lcHand=e.getPoseStack().last().pose().m31();}})); 'watching the view'
+wait 20
+js mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').FIRST_PERSON); 'first'
+wait 40
+expect within 20 ^CAM\snew-world-1s\strue :: (function(){var d=''+Java.type('org.kylebeep.legacyconnector.v1_7_10.client.CameraCheck').describe(),h=parseFloat(d.split(' ')[3]);return 'CAM new-world-1s '+(Math.abs(h-1.62)<0.1)+' '+d+' cameraAboveFeet '+(mc.gameRenderer.getMainCamera().getPosition().y-mc.player.getY());})()
+expect within 20 ^VIEW\strue :: 'VIEW '+(Math.abs(lcY)<0.05&&Math.abs(lcHand)<0.25)+' a point 4 blocks ahead is drawn at '+lcY+' of half the screen beside the middle; hand pose lifted '+lcHand
+js mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').THIRD_PERSON_BACK); 'third'
+wait 20
+js 'CAM new-world-1s third person ' + Java.type('org.kylebeep.legacyconnector.v1_7_10.client.CameraCheck').describe()
+shot camera103-new-world-1s
+wait 80
+js mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').FIRST_PERSON); 'first'
+wait 40
+expect within 20 ^CAM\snew-world-5s\strue :: (function(){var d=''+Java.type('org.kylebeep.legacyconnector.v1_7_10.client.CameraCheck').describe(),h=parseFloat(d.split(' ')[3]);return 'CAM new-world-5s '+(Math.abs(h-1.62)<0.1)+' '+d+' cameraAboveFeet '+(mc.gameRenderer.getMainCamera().getPosition().y-mc.player.getY());})()
+expect within 20 ^VIEW\strue :: 'VIEW '+(Math.abs(lcY)<0.05&&Math.abs(lcHand)<0.25)+' a point 4 blocks ahead is drawn at '+lcY+' of half the screen beside the middle; hand pose lifted '+lcHand
+js mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').THIRD_PERSON_BACK); 'third'
+wait 20
+js 'CAM new-world-5s third person ' + Java.type('org.kylebeep.legacyconnector.v1_7_10.client.CameraCheck').describe()
+shot camera103-new-world-5s
+wait 300
+js mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').FIRST_PERSON); 'first'
+wait 40
+expect within 20 ^CAM\snew-world-20s\strue :: (function(){var d=''+Java.type('org.kylebeep.legacyconnector.v1_7_10.client.CameraCheck').describe(),h=parseFloat(d.split(' ')[3]);return 'CAM new-world-20s '+(Math.abs(h-1.62)<0.1)+' '+d+' cameraAboveFeet '+(mc.gameRenderer.getMainCamera().getPosition().y-mc.player.getY());})()
+expect within 20 ^VIEW\strue :: 'VIEW '+(Math.abs(lcY)<0.05&&Math.abs(lcHand)<0.25)+' a point 4 blocks ahead is drawn at '+lcY+' of half the screen beside the middle; hand pose lifted '+lcHand
+js mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').THIRD_PERSON_BACK); 'third'
+wait 20
+js 'CAM new-world-20s third person ' + Java.type('org.kylebeep.legacyconnector.v1_7_10.client.CameraCheck').describe()
+shot camera103-new-world-20s
+cmd /gamemode survival @s
+wait 40
+js mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').FIRST_PERSON); 'first'
+wait 40
+expect within 20 ^CAM\snew-world-survival\strue :: (function(){var d=''+Java.type('org.kylebeep.legacyconnector.v1_7_10.client.CameraCheck').describe(),h=parseFloat(d.split(' ')[3]);return 'CAM new-world-survival '+(Math.abs(h-1.62)<0.1)+' '+d+' cameraAboveFeet '+(mc.gameRenderer.getMainCamera().getPosition().y-mc.player.getY());})()
+expect within 20 ^VIEW\strue :: 'VIEW '+(Math.abs(lcY)<0.05&&Math.abs(lcHand)<0.25)+' a point 4 blocks ahead is drawn at '+lcY+' of half the screen beside the middle; hand pose lifted '+lcHand
+js mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').THIRD_PERSON_BACK); 'third'
+wait 20
+js 'CAM new-world-survival third person ' + Java.type('org.kylebeep.legacyconnector.v1_7_10.client.CameraCheck').describe()
+shot camera103-new-world-survival
+reload
+wait 100
+js mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').FIRST_PERSON); 'first'
+wait 40
+expect within 20 ^CAM\snew-world-reopened\strue :: (function(){var d=''+Java.type('org.kylebeep.legacyconnector.v1_7_10.client.CameraCheck').describe(),h=parseFloat(d.split(' ')[3]);return 'CAM new-world-reopened '+(Math.abs(h-1.62)<0.1)+' '+d+' cameraAboveFeet '+(mc.gameRenderer.getMainCamera().getPosition().y-mc.player.getY());})()
+expect within 20 ^VIEW\strue :: 'VIEW '+(Math.abs(lcY)<0.05&&Math.abs(lcHand)<0.25)+' a point 4 blocks ahead is drawn at '+lcY+' of half the screen beside the middle; hand pose lifted '+lcHand
+js mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').THIRD_PERSON_BACK); 'third'
+wait 20
+js 'CAM new-world-reopened third person ' + Java.type('org.kylebeep.legacyconnector.v1_7_10.client.CameraCheck').describe()
+shot camera103-new-world-reopened
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doImmediateRespawn true
+cmd /gamerule sendCommandFeedback false
+cmd /time set noon
+wait 40
+cmd /tp @s ~ ~ ~
+wait 60
+js mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').FIRST_PERSON); 'first'
+wait 40
+expect within 20 ^CAM\safter-teleport\strue :: (function(){var d=''+Java.type('org.kylebeep.legacyconnector.v1_7_10.client.CameraCheck').describe(),h=parseFloat(d.split(' ')[3]);return 'CAM after-teleport '+(Math.abs(h-1.62)<0.1)+' '+d+' cameraAboveFeet '+(mc.gameRenderer.getMainCamera().getPosition().y-mc.player.getY());})()
+expect within 20 ^VIEW\strue :: 'VIEW '+(Math.abs(lcY)<0.05&&Math.abs(lcHand)<0.25)+' a point 4 blocks ahead is drawn at '+lcY+' of half the screen beside the middle; hand pose lifted '+lcHand
+js mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').THIRD_PERSON_BACK); 'third'
+wait 20
+js 'CAM after-teleport third person ' + Java.type('org.kylebeep.legacyconnector.v1_7_10.client.CameraCheck').describe()
+shot camera103-after-teleport
+sneak 40
+wait 60
+js mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').FIRST_PERSON); 'first'
+wait 40
+expect within 20 ^CAM\safter-sneak\strue :: (function(){var d=''+Java.type('org.kylebeep.legacyconnector.v1_7_10.client.CameraCheck').describe(),h=parseFloat(d.split(' ')[3]);return 'CAM after-sneak '+(Math.abs(h-1.62)<0.1)+' '+d+' cameraAboveFeet '+(mc.gameRenderer.getMainCamera().getPosition().y-mc.player.getY());})()
+expect within 20 ^VIEW\strue :: 'VIEW '+(Math.abs(lcY)<0.05&&Math.abs(lcHand)<0.25)+' a point 4 blocks ahead is drawn at '+lcY+' of half the screen beside the middle; hand pose lifted '+lcHand
+js mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').THIRD_PERSON_BACK); 'third'
+wait 20
+js 'CAM after-sneak third person ' + Java.type('org.kylebeep.legacyconnector.v1_7_10.client.CameraCheck').describe()
+shot camera103-after-sneak
+walk forward 20 sprint
+jump 5
+wait 40
+js mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').FIRST_PERSON); 'first'
+wait 40
+expect within 20 ^CAM\safter-jump\strue :: (function(){var d=''+Java.type('org.kylebeep.legacyconnector.v1_7_10.client.CameraCheck').describe(),h=parseFloat(d.split(' ')[3]);return 'CAM after-jump '+(Math.abs(h-1.62)<0.1)+' '+d+' cameraAboveFeet '+(mc.gameRenderer.getMainCamera().getPosition().y-mc.player.getY());})()
+expect within 20 ^VIEW\strue :: 'VIEW '+(Math.abs(lcY)<0.05&&Math.abs(lcHand)<0.25)+' a point 4 blocks ahead is drawn at '+lcY+' of half the screen beside the middle; hand pose lifted '+lcHand
+js mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').THIRD_PERSON_BACK); 'third'
+wait 20
+js 'CAM after-jump third person ' + Java.type('org.kylebeep.legacyconnector.v1_7_10.client.CameraCheck').describe()
+shot camera103-after-jump
+js mc.player.getAbilities().flying=true; mc.player.onUpdateAbilities(); 'flying on'
+jump 30
+wait 10
+js mc.player.getAbilities().flying=false; mc.player.onUpdateAbilities(); 'flying off'
+wait 100
+js mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').FIRST_PERSON); 'first'
+wait 40
+expect within 20 ^CAM\safter-flight-and-landing\strue :: (function(){var d=''+Java.type('org.kylebeep.legacyconnector.v1_7_10.client.CameraCheck').describe(),h=parseFloat(d.split(' ')[3]);return 'CAM after-flight-and-landing '+(Math.abs(h-1.62)<0.1)+' '+d+' cameraAboveFeet '+(mc.gameRenderer.getMainCamera().getPosition().y-mc.player.getY());})()
+expect within 20 ^VIEW\strue :: 'VIEW '+(Math.abs(lcY)<0.05&&Math.abs(lcHand)<0.25)+' a point 4 blocks ahead is drawn at '+lcY+' of half the screen beside the middle; hand pose lifted '+lcHand
+js mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').THIRD_PERSON_BACK); 'third'
+wait 20
+js 'CAM after-flight-and-landing third person ' + Java.type('org.kylebeep.legacyconnector.v1_7_10.client.CameraCheck').describe()
+shot camera103-after-flight-and-landing
+js lcWear('Mark21')
+wait 100
+js mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').FIRST_PERSON); 'first'
+wait 40
+expect within 20 ^CAM\smark21\strue :: (function(){var d=''+Java.type('org.kylebeep.legacyconnector.v1_7_10.client.CameraCheck').describe(),h=parseFloat(d.split(' ')[3]);return 'CAM mark21 '+(Math.abs(h-1.62)<0.1)+' '+d+' cameraAboveFeet '+(mc.gameRenderer.getMainCamera().getPosition().y-mc.player.getY());})()
+expect within 20 ^VIEW\strue :: 'VIEW '+(Math.abs(lcY)<0.05&&Math.abs(lcHand)<0.25)+' a point 4 blocks ahead is drawn at '+lcY+' of half the screen beside the middle; hand pose lifted '+lcHand
+js mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').THIRD_PERSON_BACK); 'third'
+wait 20
+js 'CAM mark21 third person ' + Java.type('org.kylebeep.legacyconnector.v1_7_10.client.CameraCheck').describe()
+shot camera103-mark21
+holdkey key.legends.keyz.desc 2
+wait 10
+jump 40
+wait 20
+holdkey key.legends.keyz.desc 2
+wait 140
+js mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').FIRST_PERSON); 'first'
+wait 40
+expect within 20 ^CAM\safter-thrusters\strue :: (function(){var d=''+Java.type('org.kylebeep.legacyconnector.v1_7_10.client.CameraCheck').describe(),h=parseFloat(d.split(' ')[3]);return 'CAM after-thrusters '+(Math.abs(h-1.62)<0.1)+' '+d+' cameraAboveFeet '+(mc.gameRenderer.getMainCamera().getPosition().y-mc.player.getY());})()
+expect within 20 ^VIEW\strue :: 'VIEW '+(Math.abs(lcY)<0.05&&Math.abs(lcHand)<0.25)+' a point 4 blocks ahead is drawn at '+lcY+' of half the screen beside the middle; hand pose lifted '+lcHand
+js mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').THIRD_PERSON_BACK); 'third'
+wait 20
+js 'CAM after-thrusters third person ' + Java.type('org.kylebeep.legacyconnector.v1_7_10.client.CameraCheck').describe()
+shot camera103-after-thrusters
+sneak 40
+wait 60
+js mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').FIRST_PERSON); 'first'
+wait 40
+expect within 20 ^CAM\smark21-after-sneak\strue :: (function(){var d=''+Java.type('org.kylebeep.legacyconnector.v1_7_10.client.CameraCheck').describe(),h=parseFloat(d.split(' ')[3]);return 'CAM mark21-after-sneak '+(Math.abs(h-1.62)<0.1)+' '+d+' cameraAboveFeet '+(mc.gameRenderer.getMainCamera().getPosition().y-mc.player.getY());})()
+expect within 20 ^VIEW\strue :: 'VIEW '+(Math.abs(lcY)<0.05&&Math.abs(lcHand)<0.25)+' a point 4 blocks ahead is drawn at '+lcY+' of half the screen beside the middle; hand pose lifted '+lcHand
+js mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').THIRD_PERSON_BACK); 'third'
+wait 20
+js 'CAM mark21-after-sneak third person ' + Java.type('org.kylebeep.legacyconnector.v1_7_10.client.CameraCheck').describe()
+shot camera103-mark21-after-sneak
+reload
+wait 100
+js mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').FIRST_PERSON); 'first'
+wait 40
+expect within 20 ^CAM\smark21-reopened\strue :: (function(){var d=''+Java.type('org.kylebeep.legacyconnector.v1_7_10.client.CameraCheck').describe(),h=parseFloat(d.split(' ')[3]);return 'CAM mark21-reopened '+(Math.abs(h-1.62)<0.1)+' '+d+' cameraAboveFeet '+(mc.gameRenderer.getMainCamera().getPosition().y-mc.player.getY());})()
+expect within 20 ^VIEW\strue :: 'VIEW '+(Math.abs(lcY)<0.05&&Math.abs(lcHand)<0.25)+' a point 4 blocks ahead is drawn at '+lcY+' of half the screen beside the middle; hand pose lifted '+lcHand
+js mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').THIRD_PERSON_BACK); 'third'
+wait 20
+js 'CAM mark21-reopened third person ' + Java.type('org.kylebeep.legacyconnector.v1_7_10.client.CameraCheck').describe()
+shot camera103-mark21-reopened
+js lcWear(null)
+wait 100
+js mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').FIRST_PERSON); 'first'
+wait 40
+expect within 20 ^CAM\ssuit-off\strue :: (function(){var d=''+Java.type('org.kylebeep.legacyconnector.v1_7_10.client.CameraCheck').describe(),h=parseFloat(d.split(' ')[3]);return 'CAM suit-off '+(Math.abs(h-1.62)<0.1)+' '+d+' cameraAboveFeet '+(mc.gameRenderer.getMainCamera().getPosition().y-mc.player.getY());})()
+expect within 20 ^VIEW\strue :: 'VIEW '+(Math.abs(lcY)<0.05&&Math.abs(lcHand)<0.25)+' a point 4 blocks ahead is drawn at '+lcY+' of half the screen beside the middle; hand pose lifted '+lcHand
+js mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').THIRD_PERSON_BACK); 'third'
+wait 20
+js 'CAM suit-off third person ' + Java.type('org.kylebeep.legacyconnector.v1_7_10.client.CameraCheck').describe()
+shot camera103-suit-off
+reload
+wait 100
+js mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').FIRST_PERSON); 'first'
+wait 40
+expect within 20 ^CAM\sbare-reopened\strue :: (function(){var d=''+Java.type('org.kylebeep.legacyconnector.v1_7_10.client.CameraCheck').describe(),h=parseFloat(d.split(' ')[3]);return 'CAM bare-reopened '+(Math.abs(h-1.62)<0.1)+' '+d+' cameraAboveFeet '+(mc.gameRenderer.getMainCamera().getPosition().y-mc.player.getY());})()
+expect within 20 ^VIEW\strue :: 'VIEW '+(Math.abs(lcY)<0.05&&Math.abs(lcHand)<0.25)+' a point 4 blocks ahead is drawn at '+lcY+' of half the screen beside the middle; hand pose lifted '+lcHand
+js mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').THIRD_PERSON_BACK); 'third'
+wait 20
+js 'CAM bare-reopened third person ' + Java.type('org.kylebeep.legacyconnector.v1_7_10.client.CameraCheck').describe()
+shot camera103-bare-reopened
+cmd /gamemode survival @s
+wait 40
+js mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').FIRST_PERSON); 'first'
+wait 40
+expect within 20 ^CAM\ssurvival\strue :: (function(){var d=''+Java.type('org.kylebeep.legacyconnector.v1_7_10.client.CameraCheck').describe(),h=parseFloat(d.split(' ')[3]);return 'CAM survival '+(Math.abs(h-1.62)<0.1)+' '+d+' cameraAboveFeet '+(mc.gameRenderer.getMainCamera().getPosition().y-mc.player.getY());})()
+expect within 20 ^VIEW\strue :: 'VIEW '+(Math.abs(lcY)<0.05&&Math.abs(lcHand)<0.25)+' a point 4 blocks ahead is drawn at '+lcY+' of half the screen beside the middle; hand pose lifted '+lcHand
+js mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').THIRD_PERSON_BACK); 'third'
+wait 20
+js 'CAM survival third person ' + Java.type('org.kylebeep.legacyconnector.v1_7_10.client.CameraCheck').describe()
+shot camera103-survival
+cmd /kill @s
+wait 60
+js if(mc.player.isDeadOrDying()) mc.player.respawn(); mc.setScreen(null); 'respawned'
+wait 100
+cmd /gamemode creative @s
+wait 40
+js mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').FIRST_PERSON); 'first'
+wait 40
+expect within 20 ^CAM\srespawned\strue :: (function(){var d=''+Java.type('org.kylebeep.legacyconnector.v1_7_10.client.CameraCheck').describe(),h=parseFloat(d.split(' ')[3]);return 'CAM respawned '+(Math.abs(h-1.62)<0.1)+' '+d+' cameraAboveFeet '+(mc.gameRenderer.getMainCamera().getPosition().y-mc.player.getY());})()
+expect within 20 ^VIEW\strue :: 'VIEW '+(Math.abs(lcY)<0.05&&Math.abs(lcHand)<0.25)+' a point 4 blocks ahead is drawn at '+lcY+' of half the screen beside the middle; hand pose lifted '+lcHand
+js mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').THIRD_PERSON_BACK); 'third'
+wait 20
+js 'CAM respawned third person ' + Java.type('org.kylebeep.legacyconnector.v1_7_10.client.CameraCheck').describe()
+shot camera103-respawned
+cmd /execute in minecraft:the_nether run tp @s 0.5 110 0.5
+js mc.player.getAbilities().flying=true; mc.player.onUpdateAbilities(); 'flying on'
+wait 120
+js mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').FIRST_PERSON); 'first'
+wait 40
+expect within 20 ^CAM\snether\strue :: (function(){var d=''+Java.type('org.kylebeep.legacyconnector.v1_7_10.client.CameraCheck').describe(),h=parseFloat(d.split(' ')[3]);return 'CAM nether '+(Math.abs(h-1.62)<0.1)+' '+d+' cameraAboveFeet '+(mc.gameRenderer.getMainCamera().getPosition().y-mc.player.getY());})()
+expect within 20 ^VIEW\strue :: 'VIEW '+(Math.abs(lcY)<0.05&&Math.abs(lcHand)<0.25)+' a point 4 blocks ahead is drawn at '+lcY+' of half the screen beside the middle; hand pose lifted '+lcHand
+js mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').THIRD_PERSON_BACK); 'third'
+wait 20
+js 'CAM nether third person ' + Java.type('org.kylebeep.legacyconnector.v1_7_10.client.CameraCheck').describe()
+shot camera103-nether
+cmd /execute in minecraft:overworld run tp @s 0.5 150 0.5
+wait 20
+js mc.player.getAbilities().flying=false; mc.player.onUpdateAbilities(); 'flying off'
+wait 160
+js mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').FIRST_PERSON); 'first'
+wait 40
+expect within 20 ^CAM\sback-in-overworld-after-fall\strue :: (function(){var d=''+Java.type('org.kylebeep.legacyconnector.v1_7_10.client.CameraCheck').describe(),h=parseFloat(d.split(' ')[3]);return 'CAM back-in-overworld-after-fall '+(Math.abs(h-1.62)<0.1)+' '+d+' cameraAboveFeet '+(mc.gameRenderer.getMainCamera().getPosition().y-mc.player.getY());})()
+expect within 20 ^VIEW\strue :: 'VIEW '+(Math.abs(lcY)<0.05&&Math.abs(lcHand)<0.25)+' a point 4 blocks ahead is drawn at '+lcY+' of half the screen beside the middle; hand pose lifted '+lcHand
+js mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').THIRD_PERSON_BACK); 'third'
+wait 20
+js 'CAM back-in-overworld-after-fall third person ' + Java.type('org.kylebeep.legacyconnector.v1_7_10.client.CameraCheck').describe()
+shot camera103-back-in-overworld-after-fall

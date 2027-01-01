@@ -2,6 +2,11 @@
 """Downloads the mods a probe run found MISSING, so that a mod is not rated by what another mod's absence does to it.
 
 usage: resolve_probe_deps.py <mc-version> <jar-dir> <probe-records.json> [--max-tries 120]
+       resolve_probe_deps.py <mc-version> <jar-dir> --wanted docs/data/probe-wanted.json     (before the first probe pass)
+
+tools/compat/probe-deps.tsv (kept by hand) is asked first, for the dependencies the search does not find by name: Minecraft version (or "*"),
+mod id or package root, a Modrinth project (slug) or an https file URL, and for a URL the file's SHA-256. With --wanted, what an earlier probe
+noted as missing (gap_origin.py) is downloaded.
 
 fetch_probe_mods.py already downloads what a Modrinth project DECLARES as required. Old mods often declare nothing there: the
 dependency is only in the jar (`@Mod(dependencies = "required-after:...")`, mcmod.info), or not declared at all and the mod just
@@ -30,6 +35,7 @@ import fabric_probe  # noqa: E402
 API = "https://api.modrinth.com/v2"
 UA = {"User-Agent": "KyleBeep/legacy-connector-linkprobe"}
 # names that are never "another mod": Java, libraries, Minecraft/Forge and the APIs the layer bridges itself (same lists as probe.py's cause())
+LANGUAGES = ("kotlin", "kotlinx", "scala")   # no mod's package, but a language provider mod supplies them
 NOT_A_MOD = ("java.", "javax.", "sun.", "jdk.", "com.sun.", "com.google.", "org.apache.", "org.objectweb.", "org.lwjgl.", "io.netty.",
              "joptsimple.", "org.spongepowered.", "com.mojang.", "org.slf4j.", "gnu.", "paulscode.", "org.w3c.", "org.xml.", "kotlin.", "kotlinx.", "scala.",
              "legacyconnector.", "org.kylebeep.legacyconnector.", "net.minecraft.", "net.minecraftforge.", "net.neoforged.", "cpw.mods.",
@@ -39,6 +45,7 @@ NOT_AN_ID = {"forge", "fml", "minecraft", "mcp", "minecraftforge", "neoforge", "
 TLD = {"com", "net", "org", "io", "me", "de", "uk", "co", "ru", "fr", "pl", "cn", "jp", "eu", "dev", "info", "tv", "cc", "us", "ca", "nl", "se",
        "github", "gitlab",   # code hosts: com.github.<author>.<mod>, the author is the telling segment
        "it", "es", "br", "xyz", "gg", "team", "mod", "mods", "api", "common", "core", "lib", "util"}
+TABLE = pathlib.Path(__file__).resolve().parent / "probe-deps.tsv"
 MOD_ANNOTATIONS = (b"Lcpw/mods/fml/common/Mod;", b"Lnet/minecraftforge/fml/common/Mod;")
 
 
@@ -124,6 +131,47 @@ def package_of(symbol):
     return ".".join(parts)
 
 
+def load_table(mc, path=TABLE):
+    """{mod id or package root (lower case): (project slug or URL, sha256)} of probe-deps.tsv for one version."""
+    out = {}
+    if not pathlib.Path(path).exists():
+        return out
+    for line in pathlib.Path(path).read_text(encoding="utf-8").splitlines():
+        f = line.split("\t")
+        if line.startswith("#") or len(f) < 3 or f[0] not in (mc, "*"):
+            continue
+        if f[0] == mc or f[1].lower() not in out:   # a row of the version beats a "*" row
+            out[f[1].lower()] = (f[2].strip(), f[3].strip().lower() if len(f) > 3 else "")
+    return out
+
+
+def table_row(table, names):
+    """The row for the first of the names (a mod id, or packages), or one whose key is a package root of one of them."""
+    for n in names:
+        low = n.lower()
+        parts = low.split(".")
+        for k in range(len(parts), 0, -1):
+            row = table.get(".".join(parts[:k]))
+            if row:
+                return row
+    return None
+
+
+def roots_of_wanted(entries):
+    """(ids, package roots) of the entries of probe-wanted.json, in the shapes wanted_ids and wanted_packages give."""
+    ids, roots = {}, {}
+    for e in entries:
+        needs = set(e.get("neededBy", []))
+        if "id" in e:
+            ids.setdefault(e["id"], set()).update(needs)
+            continue
+        root = e["package"]
+        segs = root.split(".")
+        roots[root] = {"packages": {root}, "jars": needs, "symbols": set(e.get("members", [])),
+                       "terms": [t for t in segs if t not in TLD and len(t) > 2][:2] or [segs[-1]]}
+    return ids, roots
+
+
 def jar_packages(path):
     """The packages of a jar's classes (dotted), nested jars left out; empty when the jar cannot be read."""
     out = set()
@@ -145,12 +193,14 @@ def wanted_packages(records, own=None, fabric=False):
     for r in records:
         if r.get("result") != "unresolved":
             continue
-        mine = own(r.get("jar", "")) if own else set()
-        for sym in r.get("missing") or []:
+        origin = r.get("gapOrigin")   # gap_origin.py has judged with every jar of the set at hand: only what another mod or library can answer
+        mine = own(r.get("jar", "")) if own and origin is None else set()
+        for sym in (r.get("missing") or []) if origin is None else origin.get("absent", []) + origin.get("mismatch", []):
             if "<final" in sym:   # the class is there; no other jar supplies anything
                 continue
             pkg = package_of(sym)
-            if not pkg or "." not in pkg or (pkg + ".").startswith(NOT_A_MOD + (("net.fabricmc.",) if fabric else ())):
+            language = origin is not None and pkg.split(".")[0] in LANGUAGES and sym in origin.get("absent", [])
+            if not language and (not pkg or "." not in pkg or (pkg + ".").startswith(NOT_A_MOD + (("net.fabricmc.",) if fabric else ()))):
                 continue
             if pkg in mine:
                 continue
@@ -208,14 +258,17 @@ def declares_id(data, mod_id):
     return id_match(data, mod_id) > 0
 
 
-def has_package(data, packages):
+def has_package(data, packages, depth=0):
+    """Does this jar (bytes), or a jar in it (a language provider, a bundled library), hold classes of one of the packages?"""
     try:
         with zipfile.ZipFile(io.BytesIO(data)) as z:
             names = z.namelist()
+            prefixes = tuple(p.replace(".", "/") + "/" for p in packages)
+            if any(n.startswith(prefixes) and n.endswith(".class") for n in names):
+                return True
+            return depth < 3 and any(has_package(z.read(n), packages, depth + 1) for n in names if n.endswith(".jar"))
     except Exception:
         return False
-    prefixes = tuple(p.replace(".", "/") + "/" for p in packages)
-    return any(n.startswith(prefixes) and n.endswith(".class") for n in names)
 
 
 def member_of(symbol):
@@ -232,12 +285,18 @@ def member_of(symbol):
 
 def class_members(data):
     """Names of the fields and methods a class file (bytes) declares; None when it cannot be read."""
+    info = class_info(data)
+    return info[2] if info else None
+
+
+def class_info(data):
+    """(super class or None, interfaces, names of the fields and methods it declares) of a class file (bytes); None when it cannot be read."""
     try:
         import struct
         if data[:4] != b"\xca\xfe\xba\xbe":
             return None
         count = struct.unpack(">H", data[8:10])[0]
-        utf8, i, k = {}, 10, 1
+        utf8, classes, i, k = {}, {}, 10, 1
         while k < count:
             tag = data[i]
             if tag == 1:
@@ -245,6 +304,8 @@ def class_members(data):
                 utf8[k] = data[i + 3:i + 3 + n].decode("utf-8", "replace")
                 i += 3 + n
             elif tag in (7, 8, 16, 19, 20):
+                if tag == 7:
+                    classes[k] = struct.unpack(">H", data[i + 1:i + 3])[0]
                 i += 3
             elif tag == 15:
                 i += 4
@@ -256,8 +317,12 @@ def class_members(data):
             else:
                 return None
             k += 1
+        name_of = lambda n: utf8.get(classes.get(n, 0))
+        parent = name_of(struct.unpack(">H", data[i + 4:i + 6])[0])
         i += 6   # access, this, super
-        i += 2 + 2 * struct.unpack(">H", data[i:i + 2])[0]   # interfaces
+        n = struct.unpack(">H", data[i:i + 2])[0]
+        interfaces = [name_of(struct.unpack(">H", data[i + 2 + 2 * x:i + 4 + 2 * x])[0]) for x in range(n)]
+        i += 2 + 2 * n
         names = set()
         for _ in range(2):   # fields, then methods
             n = struct.unpack(">H", data[i:i + 2])[0]
@@ -268,7 +333,7 @@ def class_members(data):
                 i += 8
                 for _ in range(attrs):
                     i += 6 + struct.unpack(">I", data[i + 2:i + 6])[0]
-        return names
+        return parent, [x for x in interfaces if x], names
     except Exception:
         return None
 
@@ -384,12 +449,16 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("mc")
     ap.add_argument("dest")
-    ap.add_argument("records")
+    ap.add_argument("records", nargs="?")
+    ap.add_argument("--wanted", help="download what this probe-wanted.json lists for the version, instead of what records miss")
     ap.add_argument("--max-tries", type=int, default=120, help="candidate downloads per run (a wrong candidate is discarded)")
     ap.add_argument("--dry-run", action="store_true", help="list what would be looked up, download nothing")
     a = ap.parse_args()
+    if not a.records and not a.wanted:
+        ap.error("probe records or --wanted required")
     dest = pathlib.Path(a.dest)
-    records = json.loads(pathlib.Path(a.records).read_text(encoding="utf-8"))
+    dest.mkdir(parents=True, exist_ok=True)
+    records = [] if a.wanted else json.loads(pathlib.Path(a.records).read_text(encoding="utf-8"))
     fabric, mc = fabric_probe.is_fabric(a.mc), fabric_probe.game(a.mc)
     loaders = ["fabric", "quilt"] if fabric else ["forge"]
     match = fabric_id_match if fabric else id_match
@@ -402,9 +471,14 @@ def main():
     def jar_bytes(jar):
         f = dest / jar
         return f.read_bytes() if jar and f.is_file() else None
-    ids, roots = wanted_ids(records, fabric), wanted_packages(records, own, fabric)
-    for dep, jars in ({} if fabric else declared_dependencies(records, jar_bytes)).items():   # the Fabric check writes missingDependencies itself
-        ids.setdefault(dep, set()).update(jars)
+    if a.wanted:
+        listed = json.loads(pathlib.Path(a.wanted).read_text(encoding="utf-8")).get("versions", {}) if pathlib.Path(a.wanted).exists() else {}
+        ids, roots = roots_of_wanted(listed.get(a.mc, []))
+    else:
+        ids, roots = wanted_ids(records, fabric), wanted_packages(records, own, fabric)
+        for dep, jars in ({} if fabric else declared_dependencies(records, jar_bytes)).items():   # the Fabric check writes missingDependencies itself
+            ids.setdefault(dep, set()).update(jars)
+    table = load_table(a.mc)
     print(f"missing: {len(ids)} mod id(s), {len(roots)} package root(s) of other mods")
     if a.dry_run:
         for i, jars in sorted(ids.items()):
@@ -577,14 +651,57 @@ def main():
             return True
         return False
 
+    def from_table(row, accept, why, symbols=None):
+        """The file a row of probe-deps.tsv names, kept when `accept` confirms it; False when it cannot be had."""
+        source, sha256 = row
+        try:
+            if source.startswith("https://"):
+                name = urllib.parse.unquote(source.split("?")[0].rsplit("/", 1)[-1])
+                if (dest / name).exists():
+                    return False
+                state["tries"] += 1
+                data = get(source)
+                if hashlib.sha256(data).hexdigest() != sha256:
+                    print(f"  {name}: not the file probe-deps.tsv names (SHA-256)")
+                    return False
+                if not accept(data):
+                    return False
+                keep(name, data, why + " (probe-deps.tsv)", {})
+            else:
+                versions = builds(source)
+                if not versions or versions[0].get("project_id") in (fabric_probe.REPLACED_PROJECTS if fabric else ()):
+                    return False
+                state["tries"] += 1
+                name, data = download(versions[0])
+                if data is None or not accept(data):
+                    return False
+                older = older_build(source, symbols, data)
+                v = versions[0]
+                if older:
+                    v, data, name = older[0], older[1], file_of(older[0])["filename"]
+                keep(name, data, why + " (probe-deps.tsv)", v)
+            supersede(name, data)
+            return True
+        except Exception as e:
+            print(f"  {source}: {e}", file=sys.stderr)
+            return False
+
     unresolved, lacking = [], set()
     for mod_id, jars in sorted(ids.items()):
-        if not resolve([mod_id], lambda d, i=mod_id: match(d, i), f"mod id {mod_id}, required by {sorted(jars)[0]}", exact=mod_id):
+        why = f"mod id {mod_id}, required by {sorted(jars)[0] if jars else '?'}"
+        row = table_row(table, [mod_id])
+        if row and from_table(row, lambda d, i=mod_id: match(d, i), why):
+            continue
+        if not resolve([mod_id], lambda d, i=mod_id: match(d, i), why, exact=mod_id):
             unresolved.append(f"id {mod_id}")
     for root, w in sorted(roots.items()):
         pk = w["packages"]
         before = len(lacking)
-        if not resolve(w["terms"][:2], lambda d, p=pk: has_package(d, p), f"package {root}, used by {sorted(w['jars'])[0]}", symbols=w.get("symbols")) \
+        why = f"package {root}, used by {sorted(w['jars'])[0] if w['jars'] else '?'}"
+        row = table_row(table, [root, *sorted(pk)])
+        if row and from_table(row, lambda d, p=pk: has_package(d, p), why, w.get("symbols")):
+            continue
+        if not resolve(w["terms"][:2], lambda d, p=pk: has_package(d, p), why, symbols=w.get("symbols")) \
                 and len(lacking) == before:
             unresolved.append(f"package {root}")
     seen_file.write_text(json.dumps(sorted(tried)), encoding="utf-8")

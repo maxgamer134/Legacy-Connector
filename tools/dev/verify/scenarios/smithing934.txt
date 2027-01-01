@@ -1,0 +1,13 @@
+# A 1.18.1 mod that ships its game's smithing table picture (#934): the table must show today's picture, with the slots on the drawn squares.
+# judge: -smithing: template, base, addition and result sit on the four drawn squares and the armor stand beside them holds nothing over the inventory.
+mods: . legendaryswords-alpha-1.0.1
+cmd /gamemode creative @s
+cmd /time set noon
+wait 60
+expect ^ASKED$ :: (function(){var J=Java.type,B=J('net.minecraft.world.level.block.Blocks');server.executeBlocking(function(){var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel(),at=p.blockPosition().offset(2,0,0);l.setBlockAndUpdate(at,B.SMITHING_TABLE.defaultBlockState());p.openMenu(l.getBlockState(at).getMenuProvider(l,at));});return 'ASKED';})()
+wait 20
+expect ^OPEN .*SmithingScreen$ :: mc.screen == null ? 'OPEN none' : 'OPEN '+mc.screen.getClass().getName()
+expect ^RESULT legendaryswords:perfect_desolation$ :: (function(){var J=Java.type,R=J('net.minecraft.core.registries.BuiltInRegistries'),RL=J('net.minecraft.resources.ResourceLocation'),IS=J('net.minecraft.world.item.ItemStack'),out='none';server.executeBlocking(function(){var m=server.getPlayerList().getPlayers().get(0).containerMenu;m.getSlot(1).set(new IS(R.ITEM.get(RL.parse('legendaryswords:the_sword_of_minecraft'))));m.getSlot(2).set(new IS(R.ITEM.get(RL.parse('minecraft:netherite_ingot'))));m.broadcastChanges();out='RESULT '+R.ITEM.getKey(m.getSlot(3).getItem().getItem());});return out;})()
+expect ^PICTURE vanilla own=true$ :: (function(){var RL=Java.type('net.minecraft.resources.ResourceLocation'),m=mc.getResourceManager();var pack=m.getResource(RL.parse('minecraft:textures/gui/container/smithing.png')).get().sourcePackId();return 'PICTURE '+pack+' own='+m.getResource(RL.parse('minecraft:textures/legacyconnector_old/legendaryswords/gui/container/smithing.png')).isPresent();})()
+wait 20
+shot smithing

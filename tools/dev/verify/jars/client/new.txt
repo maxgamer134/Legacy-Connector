@@ -138,3 +138,5 @@ unreadchunk1144-land
 unreadchunk1122-seals
 tinkers1122-classic
 jojo1165-playeranim
+smithing934
+customoregen1122-choice-click

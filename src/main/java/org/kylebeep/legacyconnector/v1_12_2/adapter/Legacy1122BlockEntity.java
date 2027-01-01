@@ -106,6 +106,23 @@ public class Legacy1122BlockEntity extends net.minecraft.world.level.block.entit
         return chunk != null && chunk.getBlockEntities().get(p) instanceof Legacy1122BlockEntity host && !host.isRemoved() ? host.legacy : null;
     }
 
+    /**
+     * 1.12.2's {@code Chunk.setBlockState} told a placed block's tile entity about its block once the block stood in the world. Something that asked
+     * the tile for its state before that may have left air in the tile's own cache, which only this call clears (a wall gate of RedstoneControl
+     * kept its ports in the first orientation).
+     *
+     * @param make whether a tile entity that was not asked for yet is made now, as 1.12.2 made it with the block
+     */
+    public void mcc$toldItsBlock(boolean make) {
+        TileEntity te = make ? legacy() : legacy;
+        if (te == null) return;
+        try {
+            te.updateContainingBlockInfo();
+        } catch (RuntimeException | LinkageError e) {
+            org.kylebeep.legacyconnector.core.degraded.LegacyCall.failed("updateContainingBlockInfo", te, e, null);
+        }
+    }
+
     /** The legacy tile entity if it has been created. */
     public TileEntity mcc$legacyIfPresent() {
         return legacy;

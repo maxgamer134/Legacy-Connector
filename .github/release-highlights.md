@@ -5,3 +5,4 @@
 - **Suits of the Legends mod (1.7.10) cover the whole player in the inventory,** and other armor with a shape of its own does too.
 - **Game folders with a plus sign in their name** no longer cost old mods their biomes and advancements.
 - **Wolf Armor and Storage (1.12.2):** the storage of a wolf opens, its armor wears down, and a dead wolf drops both.
+- **Mods made only for Minecraft 1.20.2 to 1.20.6 (Forge and NeoForge) are translated** (alpha, started): put them into `mods/` or `mods/1.20.4/` and so on. Many mods with their own networking do not fit yet.

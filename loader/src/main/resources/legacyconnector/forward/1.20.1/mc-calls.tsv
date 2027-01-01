@@ -1232,6 +1232,7 @@ net/neoforged/neoforge/event/entity/living/MobEffectEvent$Remove	<init>	(Lnet/mi
 net/neoforged/neoforge/common/conditions/OrCondition	<init>	([Lnet/neoforged/neoforge/common/conditions/ICondition;)V	=args	Round8Compat.conditions@0	(Ljava/util/List;)V
 net/neoforged/neoforge/common/conditions/AndCondition	<init>	([Lnet/neoforged/neoforge/common/conditions/ICondition;)V	=args	Round8Compat.conditions@0	(Ljava/util/List;)V
 net/neoforged/neoforge/common/util/BlockSnapshot	restore	(ZZ)Z	Round8Compat	restoreSnapshot
+net/neoforged/neoforge/common/util/BlockSnapshot	restoreToLocation	(Lnet/minecraft/world/level/LevelAccessor;Lnet/minecraft/core/BlockPos;ZZ)Z	Round8Compat	restoreSnapshotTo
 net/neoforged/neoforge/event/entity/living/FinalizeSpawnEvent	getSpawnTag	()Lnet/minecraft/nbt/CompoundTag;	Round8Compat	spawnTag
 net/minecraft/world/effect/MobEffectInstance	<init>	(Lnet/minecraft/world/effect/MobEffect;IIZZZLnet/minecraft/world/effect/MobEffectInstance;)V	Round8Compat	newEffectHidden
 net/minecraft/world/effect/MobEffectInstance	<init>	(Lnet/minecraft/world/effect/MobEffect;IIZZZLnet/minecraft/world/effect/MobEffectInstance;Ljava/util/Optional;)V	Round8Compat	newEffectFactor
@@ -3673,3 +3674,5 @@ net/minecraft/world/level/block/entity/PotDecorations	right	()Lnet/minecraft/wor
 net/minecraft/world/level/block/entity/PotDecorations	front	()Lnet/minecraft/world/item/Item;	DroppedMembers1201	potFront	-
 net/minecraft/world/level/block/entity/PotDecorations	sorted	()Ljava/util/stream/Stream;	DroppedMembers1201	potSides	-
 net/minecraft/network/chat/HoverEvent	serialize	()Lcom/google/gson/JsonObject;	DroppedMembers1201	hoverToJson	-
+# 1.21 removed the "super secret settings" shader cycle
+net/minecraft/client/renderer/GameRenderer	cycleEffect	()V	SuperSecretClient1201	cycleEffect	-

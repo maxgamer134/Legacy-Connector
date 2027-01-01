@@ -4,6 +4,7 @@ Estimates, corpus measurements and planning pages per legacy version and host ve
 
 | Page | What |
 |---|---|
+| [1.20.2 to 1.20.6](Legacy-1.20.2-to-1.20.6-Estimate.md) | Forge and NeoForge mods of the releases after 1.20.1: measured delta, design, what does not work yet |
 | [Legacy 1.20.1 estimate](Legacy-1.20.1-Estimate.md) | Effort, approach options and risks for supporting 1.20.1 Forge (and Sinytra) mods |
 | [Fabric 1.20.1 estimate](Fabric-1.20.1-Estimate.md) | Which Fabric mods of 1.20.1 to 1.16.5 no other build covers, and what they need of Fabric API, libraries and Minecraft |
 | [Fabric 1.19.2 design and state](Fabric-1.19.2-Estimate.md) | How a Fabric 1.19.2 mod takes the 1.19.2 stage and the Fabric 1.20.1 lane, names, Fabric API differences, offline results |

@@ -107,6 +107,8 @@ public class Legacy1122BlockItem extends net.minecraft.world.item.BlockItem impl
     protected boolean updateCustomBlockEntityTag(net.minecraft.core.BlockPos pos, net.minecraft.world.level.Level level,
             net.minecraft.world.entity.player.Player player, ItemStack stack, net.minecraft.world.level.block.state.BlockState state) {
         boolean changed = super.updateCustomBlockEntityTag(pos, level, player, stack, state);
+        // the block stands now, on both sides (BlockItem.place asked): 1.12.2's order is the block, its tile entity told, the stack's data
+        if (level.getBlockEntity(pos) instanceof Legacy1122BlockEntity host) host.mcc$toldItsBlock(true);
         if (level.isClientSide || !(legacy instanceof legacyconnector.v1_12_2.net.minecraft.item.ItemBlock)) return changed;
         return ItemCallbacks1122.placedData(level, player, pos, stack) || changed;
     }

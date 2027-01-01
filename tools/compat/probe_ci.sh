@@ -33,6 +33,8 @@ case "$MC" in
     python3 tools/compat/fetch_probe_mods.py "$MC" "$JARS" --limit 400 ;;
   1.13.2|1.14.4|1.15.2|1.16.5|1.17.1|1.18.2|1.19.2|1.20.1)
     python3 tools/compat/fetch_probe_mods.py "$MC" "$JARS" --limit 400 --content ;;
+  1.20.[2-6])
+    python3 tools/compat/fetch_probe_mods.py "$MC" "$JARS" --limit 200 --content --loader both ;;
   *)
     ROUNDS=2
     python3 tools/compat/fetch_probe_mods.py "$MC" "$JARS" --limit "$LIMIT" ;;

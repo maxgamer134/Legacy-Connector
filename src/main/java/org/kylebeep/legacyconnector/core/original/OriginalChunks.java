@@ -115,7 +115,28 @@ public final class OriginalChunks {
      */
     public static CompoundTag upgrade(CompoundTag chunk, UnaryOperator<CompoundTag> game, Path keptDir, HolderLookup.Provider registries) {
         OriginalIds ids = OriginalIds.current();
-        if (ids == null) return game.apply(chunk);
+        return ids == null ? game.apply(chunk) : upgrade(ids, chunk, game, keptDir, registries);
+    }
+
+    /**
+     * For a world of today: an old chunk in a mod's dimension is one the mod put there ({@link ShippedSave}), and is converted by the numbers of that
+     * saved world. Every other chunk passes straight through.
+     *
+     * @param root the world's folder
+     */
+    public static CompoundTag shipped(net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> dimension, Path root, CompoundTag chunk,
+            UnaryOperator<CompoundTag> game, HolderLookup.Provider registries) {
+        if (registries != null && old(chunk) && !dimension.location().getNamespace().equals("minecraft")) {
+            OriginalIds ids = ShippedSave.numbers(dimension, root);
+            if (ids != null) {
+                if (SAID.add("shipped " + dimension.location())) LOG.info("Converting the saved chunks a mod put into {}", dimension.location());
+                return upgrade(ids, chunk, game, keptDir(dimension), registries);
+            }
+        }
+        return game.apply(chunk);
+    }
+
+    private static CompoundTag upgrade(OriginalIds ids, CompoundTag chunk, UnaryOperator<CompoundTag> game, Path keptDir, HolderLookup.Provider registries) {
         if (!old(chunk)) {
             CompoundTag read = OriginalKept.restore(game.apply(chunk), ids, keptDir, registries);
             // the stacks in containers whose mod was not installed when the chunk was converted

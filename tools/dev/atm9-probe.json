@@ -1,0 +1,2995 @@
+{
+ "_comment": "The newest ATM 9 pack run (offline, 1.20.1), read by tools/dev/gen_suites_1201.py; atm9_run.py --write replaces it. Not site data.",
+ "runs": [
+  {
+   "mc": "1.20.1",
+   "date": "2026-11-23",
+   "version": "0.5.2-rating",
+   "counts": {
+    "links": 92,
+    "soft": 10,
+    "stubs": 0,
+    "gap_shim": 37,
+    "gap_mod": 31,
+    "gap_lib": 0,
+    "obsolete": 0,
+    "native": 311,
+    "engine": 13
+   },
+   "env": {
+    "layer": "0.5.2-rating",
+    "jars": 505,
+    "minecraft": "1.21.1",
+    "neoforge": "21.1.258",
+    "shim": "03dbd061eb64"
+   },
+   "mods": [
+    [
+     "Absent By Design Mod",
+     "1.9.0",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/absent-by-design"
+    ],
+    [
+     "Ad Astra",
+     "1.15.20",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/ad-astra"
+    ],
+    [
+     "Ad Astra: Giselle Addon",
+     "6.20",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/ad-astra-giselle-addon"
+    ],
+    [
+     "Additional Lanterns",
+     "1.1.2",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/additional-lanterns"
+    ],
+    [
+     "Additional Lights",
+     "2.1.7",
+     "links",
+     ""
+    ],
+    [
+     "Addons Lib",
+     "1.20.1-1.5",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/addonslib"
+    ],
+    [
+     "Advanced AE",
+     "1.2.7-1.20.1",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/advancedae"
+    ],
+    [
+     "Advanced Generators",
+     "1.6.0.6",
+     "gap_mod",
+     "ic2.api.energy.EnergyNet"
+    ],
+    [
+     "Advanced Peripherals",
+     "0.7.46r",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/advancedperipherals"
+    ],
+    [
+     "AE Additions",
+     "5.1.0",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/ae-additions"
+    ],
+    [
+     "AE2 Insert Export Card",
+     "1.20.1-1.3.0",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/ae2-import-export-card"
+    ],
+    [
+     "AE2 Things",
+     "1.2.1",
+     "links",
+     ""
+    ],
+    [
+     "AE2WTLib",
+     "15.3.0-forge",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/applied-energistics-2-wireless-terminals"
+    ],
+    [
+     "AEInfinityBooster",
+     "1.20.1-1.0.0+51",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/aeinfinitybooster"
+    ],
+    [
+     "Aether: Lost Content",
+     "1.2.3",
+     "links",
+     ""
+    ],
+    [
+     "AI-Improvements",
+     "0.5.2",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/ai-improvements"
+    ],
+    [
+     "AIOT Botania",
+     "1.20.1-4.0.6",
+     "links",
+     ""
+    ],
+    [
+     "Alchemistry",
+     "2.3.4",
+     "links",
+     ""
+    ],
+    [
+     "AlchemyLib",
+     "1.0.30",
+     "links",
+     ""
+    ],
+    [
+     "Alex's Caves",
+     "2.0.2",
+     "gap_shim",
+     "net.minecraft.advancements.critereon.ConstructBeaconTrigger$TriggerInstance.<init>"
+    ],
+    [
+     "Alex's Delight",
+     "1.5",
+     "links",
+     ""
+    ],
+    [
+     "Alex's Mobs",
+     "1.22.9",
+     "gap_shim",
+     "net.minecraft.advancements.critereon.ConstructBeaconTrigger$TriggerInstance.<init>"
+    ],
+    [
+     "All The Arcanist Gear",
+     "1.20.1-20.0.0",
+     "gap_mod",
+     "com.hollingsworth.arsnouveau.api.perk.ArmorPerkHolder"
+    ],
+    [
+     "All The Leaks",
+     "1.0.7+1.20.1-forge",
+     "gap_mod",
+     "com.bawnorton.mixinsquared.adjuster.MixinAnnotationAdjusterRegistrar"
+    ],
+    [
+     "All The Wizard Gear",
+     "1.20.1-1.1.4",
+     "links",
+     ""
+    ],
+    [
+     "AllTheCompressed",
+     "3.0.2",
+     "links",
+     ""
+    ],
+    [
+     "Allthemodium",
+     "2.5.6",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/allthemodium"
+    ],
+    [
+     "AllTheOres",
+     "2.2.4",
+     "links",
+     ""
+    ],
+    [
+     "AllTheTweaks",
+     "2.3.2",
+     "gap_mod",
+     "net.dries007.tfc.common.blocks.TFCBlockStateProperties"
+    ],
+    [
+     "AlmostUnified",
+     "1.20.1-0.10.1",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/almostunified"
+    ],
+    [
+     "Amendments",
+     "1.20-2.2.3",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/amendments"
+    ],
+    [
+     "Angel Ring 2",
+     "2.2.3",
+     "links",
+     ""
+    ],
+    [
+     "Apotheosis",
+     "7.4.8",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/apotheosis"
+    ],
+    [
+     "Apothic Attributes",
+     "1.3.7",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/apothic-attributes"
+    ],
+    [
+     "AppleSkin",
+     "2.5.1+mc1.20.1",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/appleskin"
+    ],
+    [
+     "Applied Botanics",
+     "1.5.1",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/applied-botanics"
+    ],
+    [
+     "Applied Energistics 2",
+     "15.4.9",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/ae2"
+    ],
+    [
+     "Applied Mekanistics",
+     "1.4.2",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/applied-mekanistics"
+    ],
+    [
+     "AppliedFlux",
+     "1.20-1.3.4-forge",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/appflux"
+    ],
+    [
+     "Aquaculture 2",
+     "2.5.5",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/aquaculture"
+    ],
+    [
+     "Architectury",
+     "9.2.14",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/architectury-api"
+    ],
+    [
+     "Ars Creo",
+     "4.3.0",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/ars-creo"
+    ],
+    [
+     "Ars Elemental",
+     "0.6.7.8",
+     "gap_shim",
+     "net.minecraft.advancements.AdvancementHolder.<init>"
+    ],
+    [
+     "Ars Nouveau",
+     "4.12.7",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/ars-nouveau"
+    ],
+    [
+     "Ars Ocultas",
+     "1.2.2",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/ars-ocultas"
+    ],
+    [
+     "Ars Énergistique",
+     "1.2.0",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/ars-energistique"
+    ],
+    [
+     "Artifacts",
+     "9.5.16",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/artifacts"
+    ],
+    [
+     "Athena",
+     "3.1.2",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/athena-ctm"
+    ],
+    [
+     "AttributeFix",
+     "21.0.4",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/attributefix"
+    ],
+    [
+     "AzureLib",
+     "2.0.20",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/azurelib"
+    ],
+    [
+     "Backported Animal Variants",
+     "0.3-1.20.1",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/backported-animal-variants"
+    ],
+    [
+     "Bad Wither No Cookie Reloaded",
+     "3.17.2",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/bad-wither-no-cookie"
+    ],
+    [
+     "BaguetteLib",
+     "1.1.5",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/baguettelib"
+    ],
+    [
+     "Balm",
+     "7.3.37",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/balm"
+    ],
+    [
+     "Bamboo Everything",
+     "3.0.3+mc1.20.1",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/bamboo-everything"
+    ],
+    [
+     "Baubley Heart Canisters",
+     "1.20.1-1.1.1",
+     "links",
+     ""
+    ],
+    [
+     "BdLib",
+     "1.27.0.8",
+     "gap_shim",
+     "net.minecraft.resources.ResourceLocation.<init>"
+    ],
+    [
+     "Better Advancements",
+     "0.4.2.25",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/better-advancements"
+    ],
+    [
+     "Better Compatibility Checker",
+     "4.0.8",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/better-compatibility-checker"
+    ],
+    [
+     "Better P2P",
+     "1.5.0",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/betterp2p"
+    ],
+    [
+     "BetterF3",
+     "7.0.2",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/betterf3"
+    ],
+    [
+     "Biomes O' Plenty",
+     "19.0.0.96",
+     "links",
+     ""
+    ],
+    [
+     "Blood Magic",
+     "3.3.3-45",
+     "gap_mod",
+     "org.kylepitcock.legacyconnector.v1_20_1.migrate.LegacyPotionUtils.getAllEffects"
+    ],
+    [
+     "Blue Flame Burning",
+     "1.20.0-1.0.3",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/blueflame"
+    ],
+    [
+     "Blue Skies",
+     "1.3.31",
+     "gap_shim",
+     "net.minecraft.client.gui.screens.Screen.BACKGROUND_LOCATION"
+    ],
+    [
+     "Blueprint",
+     "7.1.3",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/blueprint"
+    ],
+    [
+     "Bookshelf",
+     "20.2.13",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/bookshelf-lib"
+    ],
+    [
+     "Born in Chaos",
+     "1.7.3",
+     "links",
+     ""
+    ],
+    [
+     "Botania",
+     "1.20.1-450-FORGE",
+     "gap_shim",
+     "com.mojang.authlib.yggdrasil.response.MinecraftTexturesPayload.getTextures"
+    ],
+    [
+     "BotanyPots",
+     "13.0.41",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/botany-pots"
+    ],
+    [
+     "BotanyTrees",
+     "9.0.19",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/botany-trees"
+    ],
+    [
+     "Botarium",
+     "2.3.4",
+     "links",
+     ""
+    ],
+    [
+     "BOZOID",
+     "0.1.2",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/epherolib"
+    ],
+    [
+     "Brandon's Core",
+     "3.2.1.302",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/brandons-core"
+    ],
+    [
+     "Building Gadgets 2",
+     "1.0.8",
+     "gap_mod",
+     "com.mojang.blaze3d.vertex.BufferBuilder$SortState"
+    ],
+    [
+     "Cable Tiers",
+     "1.20.1-1.2.2",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/cable-tiers"
+    ],
+    [
+     "Caelus API",
+     "3.2.0+1.20.1",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/caelus"
+    ],
+    [
+     "CasinoCraft",
+     "25.0",
+     "links",
+     ""
+    ],
+    [
+     "cataclysm",
+     "3.16",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/l_enders-cataclysm"
+    ],
+    [
+     "Caupona",
+     "1.20.1-0.4.13",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/caupona"
+    ],
+    [
+     "CBMultipart",
+     "3.3.0.146",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/cb-multipart"
+    ],
+    [
+     "CC: Tweaked",
+     "1.116.1",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/cc-tweaked"
+    ],
+    [
+     "Charging Gadgets",
+     "1.11.0",
+     "links",
+     ""
+    ],
+    [
+     "Charm of Undying",
+     "6.5.0+1.20.1",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/charm-of-undying"
+    ],
+    [
+     "ChemLib",
+     "2.0.19",
+     "links",
+     ""
+    ],
+    [
+     "Chimes",
+     "2.0.1",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/chimes"
+    ],
+    [
+     "Chipped",
+     "3.0.7",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/chipped"
+    ],
+    [
+     "chisels-and-bits",
+     "1.4.148",
+     "gap_mod",
+     "com.jozufozu.flywheel.api.InstanceData"
+    ],
+    [
+     "ChoiceTheorem's Overhauled Village",
+     "3.4.14",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/ct-overhaul-village"
+    ],
+    [
+     "Chunky",
+     "1.3.146",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/chunky"
+    ],
+    [
+     "Citadel",
+     "2.6.2",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/citadel"
+    ],
+    [
+     "Clean Swing Through Grass",
+     "1.8",
+     "links",
+     ""
+    ],
+    [
+     "clickadv mod",
+     "1.20.1-3.8",
+     "links",
+     ""
+    ],
+    [
+     "Cloth Config v10 API",
+     "11.1.136",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/cloth-config"
+    ],
+    [
+     "Clumps",
+     "12.0.0.4",
+     "engine",
+     "Clumps"
+    ],
+    [
+     "CodeChicken Lib",
+     "4.4.0.516",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/codechicken-lib"
+    ],
+    [
+     "CoFH Core",
+     "11.0.2",
+     "gap_shim",
+     "net.minecraft.world.entity.player.Inventory.hurtArmor"
+    ],
+    [
+     "Colorful Hearts",
+     "4.3.16",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/colorful-hearts"
+    ],
+    [
+     "Colorwheel",
+     "1.0.0+mc1.20.1",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/colorwheel"
+    ],
+    [
+     "Comforts",
+     "6.4.0+1.20.1",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/comforts"
+    ],
+    [
+     "CommonCapabilities",
+     "2.9.9",
+     "links",
+     ""
+    ],
+    [
+     "Configuration",
+     "3.1.0",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/configuration"
+    ],
+    [
+     "Connected Glass",
+     "1.1.14",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/connected-glass"
+    ],
+    [
+     "Connectivity Mod",
+     "1.20.1-7.2",
+     "engine",
+     "Connectivity"
+    ],
+    [
+     "Connector Extras",
+     "1.11.2+1.20.1",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/connector-extras"
+    ],
+    [
+     "Construction Wand",
+     "1.20.1-2.11",
+     "links",
+     ""
+    ],
+    [
+     "Controlling",
+     "12.0.2",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/controlling"
+    ],
+    [
+     "CookingForBlockheads",
+     "16.0.14",
+     "gap_shim",
+     "mcjty.theoneprobe.api.IProbeHitData"
+    ],
+    [
+     "Copper-Age-Backport",
+     "0.1.4",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/backport-copper-age"
+    ],
+    [
+     "Corail Tombstone",
+     "9.0.9",
+     "gap_shim",
+     "net.minecraft.client.renderer.entity.layers.StrayClothingLayer"
+    ],
+    [
+     "Corail Woodcutter",
+     "3.0.6",
+     "gap_shim",
+     "net.minecraft.world.item.crafting.SingleItemRecipe$Serializer$SingleItemMaker"
+    ],
+    [
+     "CorgiLib",
+     "4.0.3.4",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/corgilib"
+    ],
+    [
+     "Corn Delight",
+     "1.1.9-1.20.1",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/corn-delight"
+    ],
+    [
+     "CosmeticArmorReworked",
+     "1.20.1-v1a",
+     "links",
+     ""
+    ],
+    [
+     "Crafting On A Stick",
+     "1.1.5",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/crafting-on-a-stick"
+    ],
+    [
+     "CraftingTweaks",
+     "18.2.6",
+     "gap_mod",
+     "net.blay09.mods.balm.api.network.SyncConfigMessage.<init>"
+    ],
+    [
+     "Crash Assistant",
+     "1.10.10",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/crash-assistant"
+    ],
+    [
+     "Crash Utilities",
+     "8.1.4",
+     "gap_shim",
+     "net.minecraft.server.level.ChunkHolder.getFullChunk"
+    ],
+    [
+     "Create",
+     "6.0.6",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/create"
+    ],
+    [
+     "Create Crafts & Additions",
+     "1.20.1-1.3.2",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/createaddition"
+    ],
+    [
+     "Create Enchantment Industry",
+     "1.3.3-for-create-6.0.6",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/create-enchantment-industry"
+    ],
+    [
+     "Create Jetpack",
+     "4.4.2",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/create-jetpack"
+    ],
+    [
+     "Create Ore Excavation",
+     "1.6.4",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/create-ore-excavation"
+    ],
+    [
+     "Create Slice & Dice",
+     "3.5.2",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/slice-and-dice"
+    ],
+    [
+     "Create: Broken Bad",
+     "3.1.1",
+     "links",
+     ""
+    ],
+    [
+     "Create: New Age",
+     "1.1.4",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/create-new-age"
+    ],
+    [
+     "Create: Steam 'n' Rails",
+     "1.6.13-alpha+forge-mc1.20.1",
+     "gap_shim",
+     "com.mojang.datafixers.DataFixerBuilder.buildOptimized"
+    ],
+    [
+     "Creeper Overhaul",
+     "3.0.2",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/creeper-overhaul"
+    ],
+    [
+     "Cristel Lib",
+     "1.1.6",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/cristel-lib"
+    ],
+    [
+     "Croptopia",
+     "3.0.4",
+     "links",
+     ""
+    ],
+    [
+     "Crystalix",
+     "1.3.5",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/crystalix"
+    ],
+    [
+     "Cucumber Library",
+     "7.0.15",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/cucumber"
+    ],
+    [
+     "Cupboard utilities",
+     "1.20.1-2.7",
+     "links",
+     ""
+    ],
+    [
+     "Curios API",
+     "5.14.1+1.20.1",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/curios"
+    ],
+    [
+     "Custom Portal API ReForged",
+     "1.0.4",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/custom-portal-api-reforged"
+    ],
+    [
+     "Cyclic",
+     "1.13.6",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/cyclic"
+    ],
+    [
+     "Cyclops Core",
+     "1.21.1",
+     "gap_shim",
+     "net.minecraft.client.gui.screens.worldselection.WorldOpenFlows.createFreshLevel"
+    ],
+    [
+     "Dank Storage",
+     "15",
+     "links",
+     ""
+    ],
+    [
+     "DarkModeEverywhere",
+     "1.20.1-1.2.4",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/dark-mode-everywhere"
+    ],
+    [
+     "DarkPaintings",
+     "17.0.5",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/dark-paintings"
+    ],
+    [
+     "DarkUtilities",
+     "17.0.5",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/dark-utilities"
+    ],
+    [
+     "Deeper and Darker",
+     "1.3.3",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/deeperdarker"
+    ],
+    [
+     "DeepResonance",
+     "1.20-5.0.4",
+     "soft",
+     "soft: only optional integrations off (The One Probe)"
+    ],
+    [
+     "DefaultSettings",
+     "4.0.7",
+     "links",
+     ""
+    ],
+    [
+     "Delightful",
+     "3.7.6",
+     "gap_shim",
+     "net.minecraft.world.food.FoodData.eat"
+    ],
+    [
+     "DimStorage",
+     "8.0.1",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/dimstorage"
+    ],
+    [
+     "Ding",
+     "1.4.1",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/ding"
+    ],
+    [
+     "Domestication Innovation",
+     "1.7.1",
+     "gap_mod",
+     "com.github.alexthe666.citadel.Citadel.sendMSGToAll"
+    ],
+    [
+     "Domum Ornamentum",
+     "1.20.1-1.0.291-snapshot",
+     "links",
+     ""
+    ],
+    [
+     "Draconic Evolution",
+     "3.1.2.621",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/draconic-evolution"
+    ],
+    [
+     "Dungeon Crawl",
+     "2.3.15",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/dungeoncrawl"
+    ],
+    [
+     "Dungeons Plus",
+     "1.5.0",
+     "links",
+     ""
+    ],
+    [
+     "Durability Tooltip",
+     "1.1.6",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/durability-tooltip"
+    ],
+    [
+     "Dyenamics",
+     "1.20.1-3.2.0",
+     "gap_mod",
+     "net.neoforged.neoforge.common.crafting.ConditionalAdvancement"
+    ],
+    [
+     "Dyenamics and Friends",
+     "1.20.1-1.9.3",
+     "gap_mod",
+     "com.simibubi.create.content.contraptions.bearing.SailBlock.use"
+    ],
+    [
+     "Easy Villagers",
+     "1.20.1-1.1.35",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/easy-villagers"
+    ],
+    [
+     "Eccentric Tome",
+     "1.20.1-1.10.3",
+     "links",
+     ""
+    ],
+    [
+     "EdivadLib",
+     "2.0.1",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/edivadlib"
+    ],
+    [
+     "Eidolon:Repraised",
+     "0.3.9.1-alpha",
+     "gap_shim",
+     "net.minecraft.advancements.critereon.BrewedPotionTrigger.trigger"
+    ],
+    [
+     "Elevator Mod",
+     "1.20.1-1.9.1-forge",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/elevatormod"
+    ],
+    [
+     "Elytra Slot",
+     "6.4.4+1.20.1",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/elytra-slot"
+    ],
+    [
+     "Embeddium",
+     "0.3.31+mc1.20.1",
+     "engine",
+     "Embeddium / Sodium"
+    ],
+    [
+     "End's Delight",
+     "2.5.1+forge.1.20.1",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/ends-delight"
+    ],
+    [
+     "Ender IO",
+     "6.2.15-beta",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/enderio"
+    ],
+    [
+     "Ender's Delight",
+     "1.1.3",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/enders-delight"
+    ],
+    [
+     "EnderChests",
+     "1.20.1-1.4",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/enderchests"
+    ],
+    [
+     "Enderman Overhaul",
+     "1.0.4",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/enderman-overhaul"
+    ],
+    [
+     "EnderTanks",
+     "1.20.1-1.5",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/endertanks"
+    ],
+    [
+     "Energy Meter",
+     "1.20.1-1.0.0",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/energymeter"
+    ],
+    [
+     "Ensorcellation",
+     "5.0.2",
+     "links",
+     ""
+    ],
+    [
+     "Entangled",
+     "1.3.20",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/entangled"
+    ],
+    [
+     "EntityCulling",
+     "1.9.0",
+     "engine",
+     "Entity Culling (native 1.21.1)"
+    ],
+    [
+     "EuphoriaPatcher",
+     "1.7.2-r5.6.1-forge",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/euphoria-patches"
+    ],
+    [
+     "Everything is Copper",
+     "1.20.1-2.3.4",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/everythingcopper"
+    ],
+    [
+     "EvilCraft",
+     "1.2.58",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/evilcraft"
+    ],
+    [
+     "Exchangers",
+     "1.20.1-3.5.1",
+     "links",
+     ""
+    ],
+    [
+     "Explorer's Compass",
+     "1.20.1-1.3.3-forge",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/explorers-compass"
+    ],
+    [
+     "ExtendedAE",
+     "1.20-1.4.7-forge",
+     "gap_shim",
+     "net.minecraft.world.level.Level.getMapData"
+    ],
+    [
+     "Extra Disks",
+     "1.20.1-3.0.3",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/extra-disks"
+    ],
+    [
+     "ExtraStorage",
+     "4.0.7",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/extrastorage"
+    ],
+    [
+     "Extreme Reactors",
+     "1.20.1-2.0.94",
+     "links",
+     ""
+    ],
+    [
+     "Extreme Sound Muffler",
+     "3.48",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/extreme_sound_muffler"
+    ],
+    [
+     "Fairy Lights",
+     "7.0.0",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/fairylights"
+    ],
+    [
+     "Farmer's Delight",
+     "1.20.1-1.2.9",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/farmers-delight"
+    ],
+    [
+     "Farming for Blockheads",
+     "14.0.4",
+     "gap_mod",
+     "dev.emi.emi.api.EmiExclusionArea"
+    ],
+    [
+     "Farsight mod",
+     "1.20.1-4.5",
+     "links",
+     ""
+    ],
+    [
+     "Fast Leaf Decay",
+     "32",
+     "engine",
+     "a modern fast leaf decay mod"
+    ],
+    [
+     "Fast Suite",
+     "5.1.0",
+     "engine",
+     "Fast Suite"
+    ],
+    [
+     "Fast Workbench",
+     "8.0.4",
+     "engine",
+     "FastWorkbench"
+    ],
+    [
+     "FastFurnace",
+     "8.0.2",
+     "engine",
+     "FastFurnace"
+    ],
+    [
+     "Ferrite Core",
+     "6.0.1",
+     "engine",
+     "FerriteCore"
+    ],
+    [
+     "FindMe",
+     "3.2.3",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/findme"
+    ],
+    [
+     "flib",
+     "0.0.15",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/flib"
+    ],
+    [
+     "FlickerFix",
+     "4.0.1",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/flickerfix"
+    ],
+    [
+     "Flux Networks",
+     "7.2.1.15",
+     "gap_shim",
+     "net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket.<init>"
+    ],
+    [
+     "Forbidden & Arcanus",
+     "1.20.1-2.2.6",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/forbidden-arcanus"
+    ],
+    [
+     "Forgified Fabric API",
+     "0.92.6+1.11.14+1.20.1",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/forgified-fabric-api"
+    ],
+    [
+     "FramedBlocks",
+     "9.4.2",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/framedblocks"
+    ],
+    [
+     "Framework",
+     "0.7.15",
+     "native",
+     "native 1.21.1 version"
+    ],
+    [
+     "Friends&Foes",
+     "3.0.9",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/friends-and-foes-forge"
+    ],
+    [
+     "FTB Chunks",
+     "2001.3.6",
+     "links",
+     ""
+    ],
+    [
+     "FTB Essentials",
+     "2001.2.3",
+     "soft",
+     "soft: only optional integrations off"
+    ],
+    [
+     "FTB Library",
+     "2001.2.10",
+     "gap_shim",
+     "net.minecraft.client.resources.SkinManager$SkinTextureCallback"
+    ],
+    [
+     "FTB Quests",
+     "2001.4.14",
+     "links",
+     ""
+    ],
+    [
+     "FTB Ranks",
+     "2001.1.7",
+     "links",
+     ""
+    ],
+    [
+     "FTB Teams",
+     "2001.3.1",
+     "links",
+     ""
+    ],
+    [
+     "FTB Ultimine",
+     "2001.1.7",
+     "soft",
+     "soft: only optional integrations off"
+    ],
+    [
+     "FTB XMod Compat",
+     "2.1.3",
+     "gap_mod",
+     "dev.ftb.mods.ftbfiltersystem.api.FTBFilterSystemAPI$API.doesFilterMatch"
+    ],
+    [
+     "Fuel Goes Here",
+     "1.20.0-1.0.1",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/fuelgoeshere"
+    ],
+    [
+     "Functional Storage",
+     "1.20.1-1.2.13",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/functional-storage"
+    ],
+    [
+     "Fusion",
+     "1.2.11+a",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/fusion-connected-textures"
+    ],
+    [
+     "Gateways To Eternity",
+     "4.2.6",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/gateways-to-eternity"
+    ],
+    [
+     "GeckoLib 4",
+     "4.8.2",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/geckolib"
+    ],
+    [
+     "Generator Galore",
+     "1.20.1-1.2.4",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/generatorgalore"
+    ],
+    [
+     "Get It Together, Drops!",
+     "1.3",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/get-it-together-drops"
+    ],
+    [
+     "Glassential Renewed",
+     "2.4.5",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/glassential-renewed"
+    ],
+    [
+     "GlitchCore",
+     "0.0.1.1",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/glitchcore"
+    ],
+    [
+     "Glodium",
+     "1.20-1.5-forge",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/glodium"
+    ],
+    [
+     "Gravitational Modulating Additional Unit",
+     "3.5",
+     "links",
+     ""
+    ],
+    [
+     "GregTech",
+     "7.2.0",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/gregtechceu-modern"
+    ],
+    [
+     "GuideME",
+     "20.1.13",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/guideme"
+    ],
+    [
+     "GunpowderLib",
+     "1.20.2-2.2.2",
+     "links",
+     ""
+    ],
+    [
+     "Handcrafted",
+     "3.0.6",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/handcrafted"
+    ],
+    [
+     "Harvest with ease",
+     "8.0.1.0",
+     "links",
+     ""
+    ],
+    [
+     "Hostile Neural Networks",
+     "5.3.3",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/hostile-neural-networks"
+    ],
+    [
+     "Hyperbox",
+     "4.0.2.0",
+     "links",
+     ""
+    ],
+    [
+     "Ice and Fire",
+     "2.1.13-1.20.1",
+     "gap_mod",
+     "com.github.alexthe666.citadel.client.model.AdvancedEntityModel.renderToBuffer"
+    ],
+    [
+     "Immersive Engineering",
+     "1.20.1-10.2.0-183",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/immersiveengineering"
+    ],
+    [
+     "Industrial Foregoing",
+     "3.5.21",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/industrial-foregoing"
+    ],
+    [
+     "Industrial Foregoing Souls",
+     "1.20.1-1.0.9",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/industrial-foregoing-souls"
+    ],
+    [
+     "Integrated Cataclysm",
+     "1.0.5+1.20.1",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/integrated-catalcysm"
+    ],
+    [
+     "Integrated Dungeons and Structures",
+     "1.12.1+1.20.1",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/idas"
+    ],
+    [
+     "Integrated Simply Swords",
+     "1.3.0+1.20.1",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/integrated-simply-swords"
+    ],
+    [
+     "Integrated Stronghold",
+     "1.1.2+1.20.1-forge",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/integrated-stronghold"
+    ],
+    [
+     "Integrated Villages",
+     "1.3.0+1.20.1-forge",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/integrated-villages"
+    ],
+    [
+     "IntegratedCrafting",
+     "1.3.0",
+     "links",
+     ""
+    ],
+    [
+     "IntegratedDynamics",
+     "1.28.1",
+     "gap_mod",
+     "net.neoforged.neoforge.client.model.geometry.UnbakedGeometryHelper.createUnbakedItemElements"
+    ],
+    [
+     "IntegratedTerminals",
+     "1.6.10",
+     "gap_mod",
+     "dev.emi.emi.api.EmiApi"
+    ],
+    [
+     "IntegratedTunnels",
+     "1.9.0",
+     "links",
+     ""
+    ],
+    [
+     "Inventory Essentials",
+     "8.2.12",
+     "links",
+     ""
+    ],
+    [
+     "Inventory Tweaks Refoxed",
+     "1.2.2",
+     "links",
+     ""
+    ],
+    [
+     "Iron Furnaces",
+     "4.1.6",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/iron-furnaces"
+    ],
+    [
+     "Iron Jetpacks",
+     "7.0.9",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/iron-jetpacks"
+    ],
+    [
+     "Iron's Spells 'n Spellbooks",
+     "1.20.1-3.4.0.11",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/irons-spells-n-spellbooks"
+    ],
+    [
+     "Item Collectors",
+     "1.1.11",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/item-collectors"
+    ],
+    [
+     "Item Filters",
+     "2001.1.0-build.59",
+     "links",
+     ""
+    ],
+    [
+     "Jade",
+     "11.13.2+forge",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/jade"
+    ],
+    [
+     "Jade Addons",
+     "5.5.0+forge",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/jade-addons-forge"
+    ],
+    [
+     "Jellyfishing",
+     "2.0.0",
+     "gap_mod",
+     "com.teamabnormals.blueprint.common.item.FuelBlockItem"
+    ],
+    [
+     "Journeymap",
+     "5.10.3",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/journeymap"
+    ],
+    [
+     "JourneyMap Integration",
+     "1.20.1-0.14-48",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/journeymap-integration"
+    ],
+    [
+     "Jumpy Boats",
+     "1.20.0-1.0.5",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/jumpy-boats"
+    ],
+    [
+     "Just Enough Archaeology",
+     "1.20.1-1.0.4",
+     "links",
+     ""
+    ],
+    [
+     "Just Enough Items",
+     "15.20.0.116",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/jei"
+    ],
+    [
+     "Just Enough Mekanism Multiblocks",
+     "4.14",
+     "gap_mod",
+     "com.jerry.generator_extras.common.ExtraGenLang"
+    ],
+    [
+     "Just Enough Professions (JEP)",
+     "3.0.1",
+     "links",
+     ""
+    ],
+    [
+     "Just Enough Resources",
+     "1.4.0.247",
+     "links",
+     ""
+    ],
+    [
+     "Just Zoom",
+     "2.1.1",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/just-zoom"
+    ],
+    [
+     "Konkrete",
+     "1.8.0",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/konkrete"
+    ],
+    [
+     "KubeJS",
+     "2001.6.5-build.16",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/kubejs"
+    ],
+    [
+     "LaserIO",
+     "1.6.8",
+     "links",
+     ""
+    ],
+    [
+     "Lethality",
+     "0.1-1.20.1",
+     "links",
+     ""
+    ],
+    [
+     "LibX",
+     "1.20.1-5.0.14",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/libx"
+    ],
+    [
+     "LionfishAPI",
+     "2.4-Fix",
+     "links",
+     ""
+    ],
+    [
+     "Lithostitched",
+     "1.4.11",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/lithostitched"
+    ],
+    [
+     "Little Logistics",
+     "1.20.1.2",
+     "gap_mod",
+     "com.simibubi.create.content.contraptions.minecart.capability.CapabilityMinecartController.MINECART_CONTROLLER_CAPABILITY"
+    ],
+    [
+     "Logprot",
+     "1.4",
+     "links",
+     ""
+    ],
+    [
+     "Lootr",
+     "0.7.35.92",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/lootr"
+    ],
+    [
+     "LostCities",
+     "1.20-7.4.5",
+     "links",
+     ""
+    ],
+    [
+     "LowDragLib",
+     "1.0.45",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/ldlib"
+    ],
+    [
+     "Lucky77",
+     "4.0",
+     "links",
+     ""
+    ],
+    [
+     "Macaw's Biomes O' Plenty",
+     "1.20.1-1.2.1",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/macaws-biomes-o-plenty"
+    ],
+    [
+     "Macaw's Bridges",
+     "3.1.0",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/macaws-bridges"
+    ],
+    [
+     "Macaw's Doors",
+     "1.1.2",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/macaws-doors"
+    ],
+    [
+     "Macaw's Fences and Walls",
+     "1.2.0",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/macaws-fences-and-walls"
+    ],
+    [
+     "Macaw's Furniture",
+     "3.3.0",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/macaws-furniture"
+    ],
+    [
+     "Macaw's Lights and Lamps",
+     "1.1.2",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/macaws-lights-and-lamps"
+    ],
+    [
+     "Macaw's Paintings",
+     "1.0.5",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/macaws-paintings"
+    ],
+    [
+     "Macaw's Paths and Pavings",
+     "1.1.1",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/macaws-paths-and-pavings"
+    ],
+    [
+     "Macaw's Roofs",
+     "2.3.2",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/macaws-roofs"
+    ],
+    [
+     "Macaw's Trapdoors",
+     "1.1.4",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/macaws-trapdoors"
+    ],
+    [
+     "Macaw's Windows",
+     "2.4.1",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/macaws-windows"
+    ],
+    [
+     "Mahou Tsukai",
+     "1.20.1-v1.34.78",
+     "gap_shim",
+     "net.minecraft.network.syncher.SynchedEntityData.itemsById"
+    ],
+    [
+     "Maiden's MerryMaking",
+     "1.0.0",
+     "links",
+     ""
+    ],
+    [
+     "Mantle",
+     "1.11.79",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/mantle"
+    ],
+    [
+     "MCDoom",
+     "7.0.9",
+     "gap_shim",
+     "net.minecraft.world.entity.npc.VillagerTrades$ItemsAndEmeraldsToItems.<init>"
+    ],
+    [
+     "MCEF (Minecraft Chromium Embedded Framework)",
+     "2.1.6-1.20.1",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/mcef"
+    ],
+    [
+     "McJtyLib",
+     "1.20-8.0.7",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/mcjtylib"
+    ],
+    [
+     "ME Requester",
+     "1.20.1-1.1.5",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/merequester"
+    ],
+    [
+     "Measurements",
+     "2.0.1",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/measurements"
+    ],
+    [
+     "MEGA Cells",
+     "2.4.6-1.20.1",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/mega"
+    ],
+    [
+     "Mekalus (Oculus)",
+     "1.8.0.1",
+     "engine",
+     "Iris"
+    ],
+    [
+     "Mekanism",
+     "10.4.15",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/mekanism"
+    ],
+    [
+     "Mekanism: Generators",
+     "10.4.15",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/mekanism-generators"
+    ],
+    [
+     "Mekanism: Tools",
+     "10.4.15",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/mekanism-tools"
+    ],
+    [
+     "memorysettings mod",
+     "1.20.1-5.9",
+     "links",
+     ""
+    ],
+    [
+     "MidnightLib",
+     "1.9.1",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/midnightlib"
+    ],
+    [
+     "MineColonies",
+     "1.20.1-1.1.1065-snapshot",
+     "gap_shim",
+     "net.minecraft.network.FriendlyByteBuf.writeRegistryIdUnsafe"
+    ],
+    [
+     "Mining Gadgets",
+     "1.15.6",
+     "links",
+     ""
+    ],
+    [
+     "Mob Despawn Timers",
+     "3.0.1",
+     "links",
+     ""
+    ],
+    [
+     "Mob Grinding Utils",
+     "1.20.1-1.1.0",
+     "links",
+     ""
+    ],
+    [
+     "Model Gap Fix",
+     "1.15",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/modelfix"
+    ],
+    [
+     "ModernFix",
+     "5.24.4+mc1.20.1",
+     "engine",
+     "ModernFix"
+    ],
+    [
+     "Modonomicon",
+     "1.79.2",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/modonomicon"
+    ],
+    [
+     "Modular Routers",
+     "12.1.1+mc1.20.1",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/modular-routers"
+    ],
+    [
+     "Moonlight Library",
+     "1.20-2.16.14",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/moonlight"
+    ],
+    [
+     "More Dragon Eggs",
+     "4.0",
+     "links",
+     ""
+    ],
+    [
+     "More Overlays Updated",
+     "1.24.1",
+     "links",
+     ""
+    ],
+    [
+     "More Red",
+     "4.0.0.4",
+     "links",
+     ""
+    ],
+    [
+     "MoreJS",
+     "0.10.1",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/morejs"
+    ],
+    [
+     "Mouse Tweaks",
+     "2.25.1",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/mouse-tweaks"
+    ],
+    [
+     "Mowzie's Cataclysm",
+     "1.2.0",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/mowzies-cataclysm"
+    ],
+    [
+     "Mowzie's Mobs",
+     "1.7.3",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/mowzies-mobs"
+    ],
+    [
+     "MrCrayfish's Furniture Mod",
+     "7.0.0-pre36",
+     "links",
+     ""
+    ],
+    [
+     "MrCrayfish's Furniture Mod: Refurbished",
+     "1.0.20",
+     "gap_shim",
+     "net.minecraft.world.item.crafting.SingleItemRecipe$Serializer$SingleItemMaker"
+    ],
+    [
+     "Multi-Piston",
+     "1.20-1.2.43-RELEASE",
+     "links",
+     ""
+    ],
+    [
+     "Mysterious Mountain Lib",
+     "1.5.26-1.20.1",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/mmlib"
+    ],
+    [
+     "Mystical Agradditions",
+     "7.0.11",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/mystical-agradditions"
+    ],
+    [
+     "Mystical Agriculture",
+     "7.0.23",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/mystical-agriculture"
+    ],
+    [
+     "Mystical Agriculture Tiered Crystals",
+     "1.6.0",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/mystical-agriculture-tiered-crystals"
+    ],
+    [
+     "Mystical Customization",
+     "5.0.3",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/mystical-customization"
+    ],
+    [
+     "MythicBotany",
+     "1.20.1-4.0.4",
+     "gap_shim",
+     "net.minecraft.world.entity.npc.WanderingTrader.lootTable"
+    ],
+    [
+     "Naturalist",
+     "4.0.3",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/naturalist"
+    ],
+    [
+     "Nature's Compass",
+     "1.20.1-1.11.2-forge",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/natures-compass"
+    ],
+    [
+     "NaturesAura",
+     "39.4",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/natures-aura"
+    ],
+    [
+     "Nether's Delight",
+     "1.20.1-4.0",
+     "gap_mod",
+     "umpaz.nethersdelight.common.block.FungusColonyBlock.getCloneItemStack"
+    ],
+    [
+     "NetherPortalFix",
+     "13.0.1",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/netherportalfix"
+    ],
+    [
+     "No Chat Reports",
+     "1.20.1-v2.2.2",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/no-chat-reports"
+    ],
+    [
+     "No Trample",
+     "1.20.1-1.0.1",
+     "links",
+     ""
+    ],
+    [
+     "No Villager Death Messages",
+     "5.0.0",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/no-villager-death-messages"
+    ],
+    [
+     "No-fly Zone",
+     "1.20.1-1.1.0",
+     "soft",
+     "soft: only optional integrations off (Ars Nouveau, Game Stages)"
+    ],
+    [
+     "Nuclearcraft Neoteric",
+     "1.2.13",
+     "gap_shim",
+     "net.minecraft.world.level.chunk.ChunkGenerator.fillFromNoise"
+    ],
+    [
+     "Observable",
+     "4.4.2",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/observable"
+    ],
+    [
+     "Occultism",
+     "1.152.1",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/occultism"
+    ],
+    [
+     "Ocean's Delight",
+     "1.0.2-1.20",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/oceans-delight"
+    ],
+    [
+     "OctoLib",
+     "0.5.0.1",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/shatterbyte-lib"
+    ],
+    [
+     "Oculus",
+     "1.8.0",
+     "engine",
+     "Iris"
+    ],
+    [
+     "Oh The Biomes We've Gone",
+     "1.7.1",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/oh-the-biomes-weve-gone"
+    ],
+    [
+     "Oh The Trees You'll Grow",
+     "1.4.2",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/oh-the-trees-youll-grow"
+    ],
+    [
+     "PacketFixer",
+     "3.3.0",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/packet-fixer"
+    ],
+    [
+     "Packing Tape",
+     "0.14.4",
+     "links",
+     ""
+    ],
+    [
+     "PackMenu",
+     "6.1.2",
+     "gap_mod",
+     "dev.shadowsoffire.packmenu.ExtendedMenuScreen.realmsButtonClicked"
+    ],
+    [
+     "Paraglider",
+     "20.1.3",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/paragliders"
+    ],
+    [
+     "Patchouli",
+     "1.20.1-84.1-FORGE",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/patchouli"
+    ],
+    [
+     "Photon",
+     "1.1.14",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/photon-editor"
+    ],
+    [
+     "PigPen",
+     "15.0.2",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/pig-pen-cipher"
+    ],
+    [
+     "Pipez",
+     "1.20.1-1.2.26",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/pipez"
+    ],
+    [
+     "Placebo",
+     "8.6.3",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/placebo"
+    ],
+    [
+     "Platform",
+     "1.2.11.3",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/platform"
+    ],
+    [
+     "Platforms",
+     "1.20.1-1.2",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/platforms"
+    ],
+    [
+     "Player Animator",
+     "1.0.2-rc1+1.20",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/playeranimator"
+    ],
+    [
+     "PneumaticCraft: Repressurized",
+     "6.0.21+mc1.20.1",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/pneumaticcraft-repressurized"
+    ],
+    [
+     "Polymorph",
+     "0.49.10+1.20.1",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/polymorph"
+    ],
+    [
+     "Polymorphic Energistics",
+     "0.1.1-1.20.1",
+     "links",
+     ""
+    ],
+    [
+     "PonderJS",
+     "2.0.6",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/ponder-kjs"
+    ],
+    [
+     "Potion-Blender",
+     "3.1.2",
+     "links",
+     ""
+    ],
+    [
+     "PotionsMaster",
+     "0.6.0",
+     "links",
+     ""
+    ],
+    [
+     "Powah",
+     "5.0.11",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/powah"
+    ],
+    [
+     "Productive Bees",
+     "1.20.1-12.6.0",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/productivebees"
+    ],
+    [
+     "Productive Trees",
+     "1.20.1-0.2.6",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/productivetrees"
+    ],
+    [
+     "ProjectRed Core",
+     "4.21.0",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/project-red-core"
+    ],
+    [
+     "ProjectRed Expansion",
+     "4.21.0",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/project-red-expansion"
+    ],
+    [
+     "ProjectRed Exploration",
+     "4.21.0",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/project-red-exploration"
+    ],
+    [
+     "ProjectRed Illumination",
+     "4.21.0",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/project-red-illumination"
+    ],
+    [
+     "ProjectRed Integration",
+     "4.21.0",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/project-red-integration"
+    ],
+    [
+     "ProjectRed Transmission",
+     "4.21.0",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/project-red-transmission"
+    ],
+    [
+     "Psi",
+     "2.0.0",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/psi"
+    ],
+    [
+     "Pylons",
+     "4.2.1",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/pylons"
+    ],
+    [
+     "Quark",
+     "4.0-462",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/quark"
+    ],
+    [
+     "QuarryPlus",
+     "1201.1.136",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/additional-enchanted-miner"
+    ],
+    [
+     "Railcraft Reborn",
+     "1.1.10",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/railcraft-reborn"
+    ],
+    [
+     "Ranged Pumps",
+     "1.1.0",
+     "links",
+     ""
+    ],
+    [
+     "Rats",
+     "1.20.1-8.1.3",
+     "gap_shim",
+     "net.minecraft.client.gui.screens.recipebook.RecipeBookComponent.placeRecipe"
+    ],
+    [
+     "RebornStorage",
+     "5.0.7",
+     "links",
+     ""
+    ],
+    [
+     "Rechiseled",
+     "1.1.6",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/rechiseled"
+    ],
+    [
+     "Rechiseled: Create",
+     "1.0.2+b",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/rechiseled-create"
+    ],
+    [
+     "Redstone Arsenal",
+     "8.0.1",
+     "gap_mod",
+     "cofh.redstonearsenal.common.entity.ThrownFluxWrench.handleInsidePortal"
+    ],
+    [
+     "Refined Polymorphism",
+     "0.1.1-1.20.1",
+     "links",
+     ""
+    ],
+    [
+     "Refined Storage",
+     "1.12.4",
+     "links",
+     ""
+    ],
+    [
+     "Refined Storage Addons",
+     "0.10.0",
+     "links",
+     ""
+    ],
+    [
+     "Relics",
+     "0.8.0.11",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/relics-mod"
+    ],
+    [
+     "Reliquary",
+     "2.0.54.1304",
+     "gap_shim",
+     "net.minecraft.world.entity.projectile.ThrowableProjectile.getGravity"
+    ],
+    [
+     "Repurposed Structures",
+     "7.1.19+1.20.1-forge",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/repurposed-structures-forge"
+    ],
+    [
+     "Resourceful Lib",
+     "2.1.29",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/resourceful-lib"
+    ],
+    [
+     "Resourcefulconfig",
+     "2.1.3",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/resourceful-config"
+    ],
+    [
+     "RFToolsBase",
+     "1.20-5.0.6",
+     "links",
+     ""
+    ],
+    [
+     "RFToolsBuilder",
+     "1.20-6.0.8",
+     "gap_mod",
+     "mcjty.theoneprobe.api.CompoundText"
+    ],
+    [
+     "RFToolsControl",
+     "1.20-7.0.3",
+     "soft",
+     "soft: only optional integrations off (The One Probe)"
+    ],
+    [
+     "RFToolsPower",
+     "1.20-6.0.2",
+     "soft",
+     "soft: only optional integrations off (The One Probe)"
+    ],
+    [
+     "RFToolsStorage",
+     "1.20-5.0.3",
+     "gap_mod",
+     "mcjty.theoneprobe.api.CompoundText"
+    ],
+    [
+     "RFToolsUtility",
+     "1.20-6.0.6",
+     "soft",
+     "soft: only optional integrations off (The One Probe)"
+    ],
+    [
+     "Rhino",
+     "2001.2.3-build.10",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/rhino"
+    ],
+    [
+     "RS Insert Export Upgrade",
+     "1.20.1-1.4.0",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/refined-wireless-upgrades"
+    ],
+    [
+     "RSInfinityBooster",
+     "1.20.1-1.0+39",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/rsinfinitybooster"
+    ],
+    [
+     "RSRequestify",
+     "2.3.3",
+     "links",
+     ""
+    ],
+    [
+     "Runelic",
+     "18.0.2",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/runelic"
+    ],
+    [
+     "Searchables",
+     "1.0.3",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/searchables"
+    ],
+    [
+     "SecurityCraft",
+     "1.10.0.1",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/security-craft"
+    ],
+    [
+     "ShetiPhian-Core",
+     "1.20.1-1.5",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/shetiphiancore"
+    ],
+    [
+     "Shrink",
+     "1.4.5",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/shrink"
+    ],
+    [
+     "Silent Gear",
+     "3.6.7",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/silent-gear"
+    ],
+    [
+     "Silent Lib",
+     "8.0.0",
+     "links",
+     ""
+    ],
+    [
+     "Simple Backups",
+     "1.20.1-3.1.17",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/simple-backups"
+    ],
+    [
+     "Simple Magnets",
+     "1.1.12",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/simple-magnets"
+    ],
+    [
+     "Simply Light",
+     "1.20.1-1.4.6-build.50",
+     "links",
+     ""
+    ],
+    [
+     "Simply Swords",
+     "1.56.0-1.20.1",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/simply-swords"
+    ],
+    [
+     "Slash Blade:Resharped",
+     "1.8.61",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/slashblade-resharped"
+    ],
+    [
+     "SmartBrainLib",
+     "1.15",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/smartbrainlib"
+    ],
+    [
+     "Smoothchunk mod",
+     "1.20.1-4.1",
+     "links",
+     ""
+    ],
+    [
+     "Sodium Dynamic Lights",
+     "1.0.9",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/sodium-dynamic-lights"
+    ],
+    [
+     "Sodium Options API",
+     "1.0.10",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/sodium-options-api"
+    ],
+    [
+     "Sophisticated Backpacks",
+     "3.24.9.1391",
+     "gap_shim",
+     "net.minecraft.commands.CommandBuildContext.holderLookup"
+    ],
+    [
+     "Sophisticated Core",
+     "1.2.105.1230",
+     "gap_mod",
+     "com.anthonyhilyard.itemborders.ItemBorders"
+    ],
+    [
+     "Sophisticated Storage",
+     "1.4.11.1344",
+     "gap_shim",
+     "dev.emi.emi.api.EmiDragDropHandler"
+    ],
+    [
+     "spark",
+     "1.10.53",
+     "engine",
+     "Spark"
+    ],
+    [
+     "SparseStructuresReforged",
+     "1.20.1-1.0.0",
+     "links",
+     ""
+    ],
+    [
+     "Spice of Life: Carrot Edition",
+     "1.15.1",
+     "links",
+     ""
+    ],
+    [
+     "Stargate Journey",
+     "0.6.42",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/sgjourney"
+    ],
+    [
+     "Structory",
+     "1.3.5",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/structory"
+    ],
+    [
+     "Structure Compass Mod",
+     "2.2.0",
+     "gap_mod",
+     "com.blamejared.crafttweaker.api.CraftTweakerAPI"
+    ],
+    [
+     "Structure Gel API",
+     "2.16.2",
+     "gap_shim",
+     "net.minecraft.world.entity.Entity.handleInsidePortal"
+    ],
+    [
+     "Structurize",
+     "1.20.1-1.0.784-snapshot",
+     "gap_shim",
+     "com.mojang.blaze3d.vertex.BufferBuilder$SortState"
+    ],
+    [
+     "stylecolonies mod",
+     "1.20.1-1.15.39",
+     "links",
+     ""
+    ],
+    [
+     "Super Factory Manager (SFM)",
+     "4.26.0",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/super-factory-manager"
+    ],
+    [
+     "SuperMartijn642's Config Library",
+     "1.1.8",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/supermartijn642s-config-lib"
+    ],
+    [
+     "SuperMartijn642's Core Lib",
+     "1.1.18",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/supermartijn642s-core-lib"
+    ],
+    [
+     "Supplementaries",
+     "1.20-3.1.40",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/supplementaries"
+    ],
+    [
+     "Sushi Go Crafting",
+     "0.5.3",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/sushigocrafting"
+    ],
+    [
+     "Tempad",
+     "2.3.4",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/tempad"
+    ],
+    [
+     "TerraBlender",
+     "3.0.1.10",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/terrablender"
+    ],
+    [
+     "Terralith",
+     "2.5.4",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/terralith"
+    ],
+    [
+     "Terramity",
+     "0.9.8",
+     "links",
+     ""
+    ],
+    [
+     "The Aether",
+     "1.20.1-1.5.2-neoforge",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/aether"
+    ],
+    [
+     "The Twilight Forest",
+     "4.3.2508",
+     "gap_shim",
+     "com.mojang.authlib.Environment.getSessionHost"
+    ],
+    [
+     "The Undergarden",
+     "0.8.14",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/the-undergarden"
+    ],
+    [
+     "Thermal Cultivation",
+     "11.0.1",
+     "links",
+     ""
+    ],
+    [
+     "Thermal Dynamics",
+     "11.0.1",
+     "gap_mod",
+     "cofh.requack.gradle.net.download.ApacheHttpClientDownloadTask.getOutputs"
+    ],
+    [
+     "Thermal Expansion",
+     "11.0.1",
+     "links",
+     ""
+    ],
+    [
+     "Thermal Extra",
+     "3.2.7-1.20.1",
+     "soft",
+     "soft: only optional integrations off (CoFH Core, JEI)"
+    ],
+    [
+     "Thermal Foundation",
+     "11.0.6",
+     "soft",
+     "soft: only optional integrations off"
+    ],
+    [
+     "Thermal Innovation",
+     "11.0.1",
+     "gap_mod",
+     "cofh.thermal.innovation.common.item.RFDrillItem.BASE_ATTACK_DAMAGE_UUID"
+    ],
+    [
+     "Thermal Integration",
+     "11.0.1",
+     "links",
+     ""
+    ],
+    [
+     "Thermal Locomotion",
+     "11.0.1",
+     "gap_mod",
+     "cofh.thermal.lib.common.entity.AugmentableMinecart.defineSynchedData"
+    ],
+    [
+     "Theurgy",
+     "1.25.0",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/theurgy"
+    ],
+    [
+     "Time In A Bottle",
+     "4.0.4-mc1.20.1",
+     "links",
+     ""
+    ],
+    [
+     "Tinkers' Construct",
+     "3.10.2.92",
+     "gap_shim",
+     "net.minecraft.resources.ResourceLocation$Dummy"
+    ],
+    [
+     "Tinkers' Levelling Addon",
+     "1.4.3",
+     "links",
+     ""
+    ],
+    [
+     "Tiny Redstone",
+     "1.20-5.0.3",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/tiny-redstone"
+    ],
+    [
+     "Titanium",
+     "3.8.32",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/titanium"
+    ],
+    [
+     "Toast Control",
+     "8.0.3",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/toast-control"
+    ],
+    [
+     "Tool Belt",
+     "1.20.02",
+     "gap_shim",
+     "net.minecraft.world.inventory.CraftingMenu.slotChangedCraftingGrid"
+    ],
+    [
+     "Torchmaster",
+     "20.1.9",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/torchmaster"
+    ],
+    [
+     "Towers of the Wild Modded",
+     "1.0.6",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/totw-modded"
+    ],
+    [
+     "Towns and Towers",
+     "1.10.2",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/towns-and-towers"
+    ],
+    [
+     "TownTalk",
+     "1.1.0",
+     "links",
+     ""
+    ],
+    [
+     "Trash Cans",
+     "1.0.18b",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/trash-cans"
+    ],
+    [
+     "TrashSlot",
+     "15.1.2",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/trashslot"
+    ],
+    [
+     "Traveler's Backpack",
+     "9.1.44",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/travelersbackpack"
+    ],
+    [
+     "Trials Chambers",
+     "2.3.4",
+     "gap_shim",
+     "net.minecraft.core.dispenser.DispenseItemBehavior.setEntityPokingOutOfBlock"
+    ],
+    [
+     "Twigs",
+     "1.20.1-3.1.1",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/twigs"
+    ],
+    [
+     "Twilight's Flavor & Delight",
+     "2.0.17",
+     "gap_shim",
+     "net.minecraft.advancements.critereon.EntityEquipmentPredicate$Builder.mainhand"
+    ],
+    [
+     "UI Library Mod",
+     "1.20.1-1.0.194",
+     "gap_shim",
+     "net.minecraft.client.renderer.texture.SpriteLoader.loadSprite"
+    ],
+    [
+     "Universal Grid",
+     "1.20.1-1.1",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/universal-grid"
+    ],
+    [
+     "Utilitarian",
+     "1.20.1-0.9.1",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/utilitarian"
+    ],
+    [
+     "UtilitiX",
+     "1.20.1-0.8.25",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/utilitix"
+    ],
+    [
+     "Valhelsia Core",
+     "1.1.2",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/valhelsia-core"
+    ],
+    [
+     "villagertools",
+     "1.0.3",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/villager-tools"
+    ],
+    [
+     "Void Totem",
+     "3.0.1",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/voidtotem"
+    ],
+    [
+     "Voidscape",
+     "1.20.1-1.5.389",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/voidscape"
+    ],
+    [
+     "Waystones",
+     "14.1.17",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/waystones"
+    ],
+    [
+     "WebDisplays",
+     "2.0.1-1.20.1",
+     "gap_mod",
+     "org.vivecraft.client_vr.gameplay.VRPlayer"
+    ],
+    [
+     "When Dungeons Arise",
+     "2.1.58-1.20.x",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/when-dungeons-arise"
+    ],
+    [
+     "Wireless Chargers",
+     "1.0.10",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/wireless-chargers"
+    ],
+    [
+     "Wither Skeleton Tweaks",
+     "9.1.0",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/wither-skeleton-tweaks"
+    ],
+    [
+     "XNet",
+     "1.20-6.1.6",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/xnet"
+    ],
+    [
+     "XNet Gases",
+     "5.1.4",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/xnet-gases"
+    ],
+    [
+     "XyCraft: Core",
+     "0.6.22",
+     "gap_shim",
+     "net.minecraft.world.level.block.ChorusPlantBlock.getStateForPlacement"
+    ],
+    [
+     "XyCraft: Machines",
+     "0.6.22",
+     "gap_mod",
+     "net.neoforged.neoforge.common.extensions.IItemStackExtension.getAllEnchantments"
+    ],
+    [
+     "XyCraft: World",
+     "0.6.22",
+     "soft",
+     "soft: only optional integrations off"
+    ],
+    [
+     "Yeetus Experimentus",
+     "2.3.1-build.6+mc1.20.1",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/yeetus-experimentus"
+    ],
+    [
+     "YUNG's API",
+     "1.20-Forge-4.0.6",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/yungs-api"
+    ],
+    [
+     "YUNG's Better Caves",
+     "1.20.1-Forge-2.0.5",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/yungs-better-caves"
+    ],
+    [
+     "YUNG's Better Desert Temples",
+     "1.20-Forge-3.0.3",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/yungs-better-desert-temples"
+    ],
+    [
+     "YUNG's Better Dungeons",
+     "1.20-Forge-4.0.4",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/yungs-better-dungeons"
+    ],
+    [
+     "YUNG's Better End Island",
+     "1.20-Forge-2.0.6",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/yungs-better-end-island"
+    ],
+    [
+     "YUNG's Better Jungle Temples",
+     "1.20-Forge-2.0.5",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/yungs-better-jungle-temples"
+    ],
+    [
+     "YUNG's Better Mineshafts",
+     "1.20-Forge-4.0.4",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/yungs-better-mineshafts"
+    ],
+    [
+     "YUNG's Better Nether Fortresses",
+     "1.20-Forge-2.0.6",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/yungs-better-nether-fortresses"
+    ],
+    [
+     "YUNG's Better Ocean Monuments",
+     "1.20-Forge-3.0.4",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/yungs-better-ocean-monuments"
+    ],
+    [
+     "YUNG's Better Strongholds",
+     "1.20-Forge-4.0.3",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/yungs-better-strongholds"
+    ],
+    [
+     "YUNG's Better Witch Huts",
+     "1.20-Forge-3.0.3",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/yungs-better-witch-huts"
+    ],
+    [
+     "YUNG's Extras",
+     "1.20-Forge-4.0.3",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/yungs-extras"
+    ],
+    [
+     "Zero CORE 2",
+     "1.20.1-2.1.47",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/zerocore"
+    ],
+    [
+     "Zeta",
+     "1.0-30",
+     "native",
+     "native 1.21.1 version: https://modrinth.com/mod/zeta"
+    ]
+   ],
+   "source": "atm9"
+  }
+ ]
+}

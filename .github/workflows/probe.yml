@@ -39,7 +39,9 @@ jobs:
           fetch-depth: 0
 
       - name: Newest data
-        run: bash tools/compat/site_data.sh pull
+        run: |
+          bash tools/compat/site_data.sh pull
+          python3 tools/compat/clean_site_data.py --write   # no local pack runs, no skipped jars: see the tool
 
       - uses: actions/setup-java@v6
         with:
@@ -149,7 +151,7 @@ jobs:
           exit 1
 
   # The versions added since 0.6.0: 1.15.2, 1.14.4 and 1.13.2 (forward gap tasks, Modrinth), Fabric 1.20.1 to 1.16.5 (gapFabric, Modrinth), 1.3.2, 1.1 and 1.0
-  # (MCArchive, the 1.2.5 to 1.4.7 name table). A job of its own because the one above already takes about 4.5 hours of the 6 a runner allows. It runs AFTER
+  # (MCArchive, the 1.2.5 to 1.4.7 name table), and 1.20.2 to 1.20.6 (gap1201, Forge and NeoForge, Modrinth). A job of its own because the one above already takes about 4.5 hours of the 6 a runner allows. It runs AFTER
   # it, not beside it: site_data.sh pushes whole data files, so two jobs at once would undo each other's results. Never red: these versions are young. A
   # version this checkout does not support is skipped with a warning. With the input "versions" the job above is left out and this one probes those only.
   probe-new:
@@ -169,7 +171,9 @@ jobs:
           fetch-depth: 0
 
       - name: Newest data
-        run: bash tools/compat/site_data.sh pull
+        run: |
+          bash tools/compat/site_data.sh pull
+          python3 tools/compat/clean_site_data.py --write   # no local pack runs, no skipped jars: see the tool
 
       - uses: actions/setup-java@v6
         with:
@@ -230,3 +234,8 @@ jobs:
         if: ${{ !cancelled() && env.VERSIONS == '' }}
         continue-on-error: true
         run: for MC in 1.3.2 1.1 1.0; do bash tools/compat/probe_ci.sh "$MC" || true; done
+
+      - name: Probe 1.20.2 to 1.20.6 (alpha)
+        if: ${{ !cancelled() && env.VERSIONS == '' }}
+        continue-on-error: true
+        run: for MC in 1.20.4 1.20.6 1.20.2 1.20.5 1.20.3; do bash tools/compat/probe_ci.sh "$MC" || true; done

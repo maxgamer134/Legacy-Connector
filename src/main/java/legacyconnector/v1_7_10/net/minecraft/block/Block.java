@@ -156,7 +156,27 @@ public class Block {
             this.needsRandomTick = mcc$row.randomTicks();
             if (org.kylebeep.legacyconnector.v1_7_10.bridge.VanillaObjects1710.constant(Block.class, mcc$row.sound()) instanceof SoundType st) this.stepSound = st;
             if (org.kylebeep.legacyconnector.v1_7_10.bridge.VanillaObjects1710.constant(CreativeTabs.class, mcc$row.tab()) instanceof CreativeTabs tab) this.displayOnCreativeTab = tab;
+        } else if (info.modern() instanceof net.minecraft.world.level.block.Block later) {
+            this.mcc$laterTraits(later.defaultBlockState());
         }
+    }
+
+    /** A block that came after 1.7.10: how it sounds and how slippery it is, which stone's values answered before. */
+    private void mcc$laterTraits(net.minecraft.world.level.block.state.BlockState state) {
+        this.stepSound = switch (org.kylebeep.legacyconnector.core.NewerSounds.of(state)) {
+            case WOOD -> soundTypeWood;
+            case GRAVEL -> soundTypeGravel;
+            case GRASS -> soundTypeGrass;
+            case METAL -> soundTypeMetal;
+            case GLASS -> soundTypeGlass;
+            case CLOTH -> soundTypeCloth;
+            case SAND -> soundTypeSand;
+            case SNOW -> soundTypeSnow;
+            case LADDER -> soundTypeLadder;
+            case ANVIL -> soundTypeAnvil;
+            case STONE, SLIME -> soundTypeStone;
+        };
+        this.slipperiness = state.getBlock().getFriction();
     }
 
     /** 1.7.10's values for a vanilla block (VanillaObjects1710), or null. */
