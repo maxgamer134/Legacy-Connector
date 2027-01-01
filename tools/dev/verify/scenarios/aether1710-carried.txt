@@ -13,14 +13,20 @@ js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenari
 expect ^forced$ :: ceForced()
 expect ^in true$ :: ceIn()
 wait 100
-expect ^animals [1-9][0-9]* stuck [0-9]+ :: ceNewChunks(40, 40, 12)
+expect ^animals [0-9]+ stuck [0-9]+ .* land :: ceLand(40, 40, 12)
+expect ^animals [0-9]+ stuck [0-9]+ .* land :: ceLand(-60, 40, 12)
+expect ^animals [0-9]+ stuck [0-9]+ .* land :: ceLand(40, -60, 12)
+expect ^animals [0-9]+ stuck [0-9]+ .* land :: ceLand(-60, -60, 12)
+expect ^areas 4 animals [1-9][0-9]* :: ceLandSum()
 expect ^ridden true$ :: ceRideMob()
 wait 40
 expect ^lcalone overworld=1 lcalone health=3(\.0)? alive=true$ :: ceCount('lcalone')
 expect ^ridden true$ :: ceRideSelf()
 wait 100
 expect ^lcmount overworld=1 lcmount health=3(\.0)? alive=true$ :: ceCount('lcmount')
-expect ^player in overworld rides :: ceRider()
+expect ^falls from -[0-9]+ in aether :: ceFall()
+wait 60
+expect ^player in overworld rides true :: ceRider()
 shot aether1710-carried
 expect ^saved$ :: ceSave()
 restart
