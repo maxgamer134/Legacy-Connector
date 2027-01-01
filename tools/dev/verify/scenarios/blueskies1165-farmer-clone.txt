@@ -9,7 +9,7 @@ cmd /gamerule doMobSpawning false
 cmd /gamerule randomTickSpeed 0
 cmd /gamerule doDaylightCycle false
 cmd /time set 3000
-js T=Java.type;N=function(n){return T('net.minecraft.'+n);};L=N('resources.ResourceLocation');BR=N('core.registries.BuiltInRegistries');BP=N('core.BlockPos'); SV=function(f){return server.submit(new (T('java.util.function.Supplier'))({get:function(){try{return ''+f();}catch(e){return 'threw '+e;}}})).get();}; AT=function(x,y,z){return SV(function(){return BR.BLOCK.getKey(server.overworld().getBlockState(new BP(x,y,z)).getBlock());});}; WORK=function(n){return SV(function(){var a=[];BR.VILLAGER_PROFESSION.get(L.parse(n)).secondaryPoi().forEach(function(b){a.push(''+BR.BLOCK.getKey(b));});a.sort();return 'blocks '+a.join(' ');});}; SEEN=function(){return SV(function(){var o='no villager';server.overworld().getAllEntities().forEach(function(e){if(!(e instanceof N('world.entity.npc.Villager')))return;var m=e.getBrain().getMemory(N('world.entity.ai.memory.MemoryModuleType').SECONDARY_JOB_SITE),a=[];if(m.isPresent())m.get().forEach(function(p){a.push(p.pos().getX()+','+p.pos().getZ());});a.sort();o='works at '+a.join(' ');});return o;});}; 1
+js T=Java.type;N=function(n){return T('net.minecraft.'+n);};L=N('resources.ResourceLocation');BR=N('core.registries.BuiltInRegistries');BP=N('core.BlockPos'); SV=function(f){return server.submit(new (T('java.util.function.Supplier'))({get:function(){try{return ''+f();}catch(e){return 'threw '+e;}}})).get();}; AT=function(x,y,z){return SV(function(){return BR.BLOCK.getKey(server.overworld().getBlockState(new BP(x,y,z)).getBlock());});}; WORK=function(n){return SV(function(){var a=[];BR.VILLAGER_PROFESSION.get(L.parse(n)).secondaryPoi().forEach(function(b){a.push(''+BR.BLOCK.getKey(b));});a.sort();return 'blocks '+a.join(' ');});}; SEEN=function(){return SV(function(){var o='no farmer';server.overworld().getAllEntities().forEach(function(e){if(!(e instanceof N('world.entity.npc.Villager'))||!e.getTags().contains('lcfarmer'))return;var m=e.getBrain().getMemory(N('world.entity.ai.memory.MemoryModuleType').SECONDARY_JOB_SITE),a=[];if(m.isPresent())m.get().forEach(function(p){a.push(p.pos().getX()+','+p.pos().getZ());});a.sort();o='works at '+a.join(' ');});return o;});}; FARMER=function(){return SV(function(){var o='no farmer',n=0;server.overworld().getAllEntities().forEach(function(e){if(!(e instanceof N('world.entity.npc.Villager')))return;n++;if(e.getTags().contains('lcfarmer'))o='farmer at '+e.blockPosition().getX()+' '+e.blockPosition().getY()+' '+e.blockPosition().getZ()+' '+e.getVillagerData().getProfession()+' '+e.getVillagerData().getLevel();});return o+', villagers '+n;});}; 1
 expect ^blocks blue_skies:lunar_farmland blue_skies:turquoise_farmland minecraft:farmland$ :: WORK('farmer')
 expect ^blocks ?$ :: WORK('librarian')
 # a farmer finds them
@@ -18,7 +18,7 @@ wait 40
 cmd /setblock 7 -61 6 blue_skies:turquoise_farmland
 cmd /setblock 8 -61 6 minecraft:farmland
 cmd /setblock 9 -61 6 blue_skies:lunar_farmland
-cmd /summon minecraft:villager 8 -60 7 {NoAI:0b,Invulnerable:1b,VillagerData:{profession:"minecraft:farmer",level:2,type:"minecraft:plains"}}
+cmd /summon minecraft:villager 8 -60 7 {NoAI:0b,Invulnerable:1b,Tags:["lcfarmer"],attributes:[{id:"minecraft:generic.movement_speed",base:0.0d}],VillagerData:{profession:"minecraft:farmer",level:2,type:"minecraft:plains"}}
 expect within 30 ^works at 7,6 8,6 9,6$ :: SEEN()
 shot farmer-at-the-farmlands
 # put on one of the mod's bosses, the player reads how to get off (the mod takes the key of the game's own text); on a pig the game's text stays
@@ -31,6 +31,7 @@ cmd /ride @s mount @e[type=minecraft:pig,limit=1]
 expect within 10 ^text mount.onboard$ :: OVER()
 cmd /ride @s dismount
 wait 10
+expect ^boss true$ :: 'boss '+mc.level.registryAccess().registryOrThrow(N('core.registries.Registries').ENTITY_TYPE).getHolderOrThrow(N('resources.ResourceKey').create(N('core.registries.Registries').ENTITY_TYPE,L.parse('blue_skies:arachnarch'))).is(N('tags.TagKey').create(N('core.registries.Registries').ENTITY_TYPE,L.parse('blue_skies:bosses')))
 cmd /ride @s mount @e[type=blue_skies:arachnarch,limit=1]
 expect within 10 ^text gui.blue_skies.tooltip.boss_grab$ :: OVER()
 shot text-on-the-boss
@@ -54,10 +55,9 @@ shot cloned-over-the-limit
 reload
 wait 60
 expect within 60 ^blocks blue_skies:lunar_farmland blue_skies:turquoise_farmland minecraft:farmland$ :: WORK('farmer')
-# the farmer may have walked off meanwhile
 cmd /tp @s 8 -58 2 0 25
 wait 40
-cmd /tp @e[type=minecraft:villager,limit=1] 8 -60 7
+expect ^farmer at 8 -60 7 .* :: FARMER()
 expect within 60 ^works at 7,6 8,6 9,6$ :: SEEN()
 expect ^blue_skies:turquoise_farmland$ :: AT(7,-61,6)
 logabsent Missing intrusive holder
