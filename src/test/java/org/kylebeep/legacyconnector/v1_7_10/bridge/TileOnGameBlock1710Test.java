@@ -268,6 +268,7 @@ class TileOnGameBlock1710Test {
         all.add(biomes.freeze());
         Allocated.set(level, BlocksLevel.class, "registries", new net.minecraft.core.RegistryAccess.ImmutableRegistryAccess(all));
         Allocated.set(level, net.minecraft.server.level.ServerLevel.class, "capListenerHolder", new net.neoforged.neoforge.capabilities.CapabilityListenerHolder());
+        for (String list : new String[] {"freshBlockEntities", "pendingFreshBlockEntities"}) Allocated.set(level, net.minecraft.world.level.Level.class, list, new java.util.ArrayList<>());
         var chunk = new net.minecraft.world.level.chunk.LevelChunk(level, new net.minecraft.world.level.ChunkPos(0, 0));
         var furnace = Blocks.FURNACE.defaultBlockState();
         var section = chunk.getSection(chunk.getSectionIndex(64));
