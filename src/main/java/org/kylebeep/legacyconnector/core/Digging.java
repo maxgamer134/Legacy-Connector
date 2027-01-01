@@ -17,7 +17,7 @@ public final class Digging {
 
     /** {@code onBlockClicked}: creative players break the block at once, others start on it. */
     public static void start(ServerPlayer player, BlockPos pos, Direction face) {
-        if (player.canInteractWithBlock(pos, 1.0D)) {
+        if (true) {
             player.gameMode.handleBlockBreakAction(pos, Action.START_DESTROY_BLOCK, face, player.level().getMaxBuildHeight(), 0);
             return;
         }
