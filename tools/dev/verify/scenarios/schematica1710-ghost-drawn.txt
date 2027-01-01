@@ -1,0 +1,34 @@
+# Schematica (1.7.10): the ghost of a saved building is drawn with its blocks. The mod asks a Frustrum with boxes counted from the building's corner and
+# sets the viewer's place counted from there too; the building stands far from the world's middle line of sight, so a box taken for a world box is not seen.
+mods: 1.7.10 LunatriusCore-1.7.10-1.1.2.21-universal
+mods: 1.7.10 Schematica-1.7.10-1.7.6.131-universal
+world: minecraft:flat
+player: falls
+failures: all
+cmd /gamemode creative @s
+cmd /fill -2 109 -2 2 109 2 minecraft:glass
+cmd /fill 4 120 -1 6 122 1 minecraft:stone
+cmd /tp @s 0.5 110 0.5 -90 0
+wait 40
+js lcP=Java.type('com.github.lunatrius.schematica.proxy.ClientProxy');lcV=Java.type('com.github.lunatrius.core.util.vector.Vector3i');lcEB=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge');lcW=Java.type('legacyconnector.v1_7_10.net.minecraft.world.World');lcDir=new (Java.type('java.io.File'))('schematics');lcDir.mkdirs();lcProxy=Java.type('com.github.lunatrius.schematica.Schematica').proxy;lcT=function(n){var h=lcP.movingObjectPosition;return n+' '+(h==null?'nothing':h.typeOfHit+' '+h.blockX+' '+h.blockY+' '+h.blockZ+' side '+h.sideHit+' at '+h.hitVec.xCoord.toFixed(2)+' '+h.hitVec.yCoord.toFixed(2)+' '+h.hitVec.zCoord.toFixed(2));}
+expect ^SAVED true :: (function(){var r='';server.executeBlocking(function(){try{r='SAVED '+lcProxy.saveSchematic(lcEB.wrap(server.getPlayerList().getPlayers().get(0)),lcDir,'lc-cube.schematic',lcW.mcc$wrap(server.overworld()),new lcV(4,120,-1),new lcV(6,122,1));}catch(e){r='SAVED '+e;}});return r;})()
+# the mod writes the file a few chunks a tick
+wait 60
+expect ^LOADED true 3 3 3 stone own true :: (function(){var ok=lcProxy.loadSchematic(lcEB.wrap(mc.player),lcDir,'lc-cube.schematic'),s=lcP.schematic;s.position.set(4,110,-1);return 'LOADED '+ok+' '+s.getWidth()+' '+s.getHeight()+' '+s.getLength()+' '+(s.getBlock(1,1,1)==Java.type('legacyconnector.v1_7_10.net.minecraft.init.Blocks').stone?'stone':'other')+' own '+s.mcc$ownWorld();})()
+wait 40
+expect ^FACING parts 1 seen true drawn true :: (function(){var l=Java.type('com.github.lunatrius.schematica.client.renderer.RendererSchematicGlobal').INSTANCE.sortedRendererSchematicChunk;if(l.size()<1)return 'FACING no parts';var c=l.get(0);return 'FACING parts '+l.size()+' seen '+c.isInFrustrum+' drawn '+!c.getDirty();})()
+shot schematica1710-ghost-drawn
+# looking the other way the mod leaves it out
+cmd /tp @s 0.5 110 0.5 90 0
+wait 20
+expect ^TURNED parts 1 seen false :: (function(){var l=Java.type('com.github.lunatrius.schematica.client.renderer.RendererSchematicGlobal').INSTANCE.sortedRendererSchematicChunk;if(l.size()<1)return 'TURNED no parts';var c=l.get(0);return 'TURNED parts '+l.size()+' seen '+c.isInFrustrum+' drawn '+!c.getDirty();})()
+cmd /tp @s 0.5 110 0.5 -90 0
+wait 20
+expect ^BACK parts 1 seen true :: (function(){var l=Java.type('com.github.lunatrius.schematica.client.renderer.RendererSchematicGlobal').INSTANCE.sortedRendererSchematicChunk;if(l.size()<1)return 'BACK no parts';var c=l.get(0);return 'BACK parts '+l.size()+' seen '+c.isInFrustrum+' drawn '+!c.getDirty();})()
+# the lower layer alone
+js lcP.schematic.isRenderingLayer=true;lcP.schematic.renderingLayer=0;Java.type('com.github.lunatrius.schematica.client.renderer.RendererSchematicGlobal').INSTANCE.refresh()
+wait 20
+shot schematica1710-ghost-lower-layer
+js lcProxy.unloadSchematic()
+wait 10
+logabsent Failed to render
