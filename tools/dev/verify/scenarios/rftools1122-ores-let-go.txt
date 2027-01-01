@@ -116,3 +116,4 @@ expect ^WENT :: oGo(0)
 expect within 600 ^FULL :: oFull(0)
 wait 300
 expect ^BACK 0 in [1-9]\d+ chunks :: oBack()
+logabsent NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError|is not saved with what a mod
