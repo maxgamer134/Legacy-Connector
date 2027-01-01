@@ -1,9 +1,12 @@
-# 1.20.1 asked an item's class which of the game's enchantments it takes, 1.21.1 asks the item tags #minecraft:enchantable/*. Armour, swords and bows of two
+# 1.20.1 asked an item's class which of the game's enchantments it takes, 1.21.1 asks the item tags #minecraft:enchantable/*. Armour, tools, bows, a crossbow and a trident of four
 # 1.20.1 mods in a real anvil with a book, and at the enchanting table (level 30, its own list). The game's helmet and sword are the measure, a stick takes none.
 failures: all
 mods: 1.20.1 aether-1.20.1-1.5.2-neoforge
 mods: 1.20.1 Botania-1.20.1
 mods: 1.20.1 Patchouli-1.20.1
+mods: 1.20.1 SpartanWeaponry-1.20.1-forge-3.2.1
+mods: 1.20.1 iceandfire-2.1.13-1.20.1-beta-5
+mods: . citadel-2.7.1-1.21.1
 mods: 1.20.1 curios-forge-5.14.1
 world: minecraft:flat
 cmd /gamemode creative @s
@@ -13,11 +16,11 @@ cmd /setblock 0 149 2 minecraft:anvil
 cmd /tp @s 0.5 149 0.5 0 20
 wait 40
 js lcT=Java.type; lcB=lcT("net.minecraft.core.registries.BuiltInRegistries"); lcR=lcT("net.minecraft.core.registries.Registries"); lcL=lcT("net.minecraft.resources.ResourceLocation"); lcS=lcT("net.minecraft.world.item.ItemStack"); lcK=lcT("net.minecraft.resources.ResourceKey"); lcE=function(n){return server.registryAccess().registryOrThrow(lcR.ENCHANTMENT).getHolderOrThrow(lcK.create(lcR.ENCHANTMENT,lcL.parse(n)));}; lcBook=function(n){return lcT("net.minecraft.world.item.EnchantedBookItem").createForEnchantment(new (lcT("net.minecraft.world.item.enchantment.EnchantmentInstance"))(lcE(n),1));}; lcItem=function(n){return new lcS(lcB.ITEM.get(lcL.parse(n)));}; "ready"
-js lcAsk=function(id){var out="not run";server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);var got=[];["protection","sharpness","efficiency","power","unbreaking"].forEach(function(n){var m=new (lcT("net.minecraft.world.inventory.AnvilMenu"))(9,p.getInventory(),lcT("net.minecraft.world.inventory.ContainerLevelAccess").NULL);m.getSlot(0).set(lcItem(id));m.getSlot(1).set(lcBook("minecraft:"+n));var r=m.getSlot(2).getItem();if(!r.isEmpty())got.push(n);});var t=server.registryAccess().registryOrThrow(lcR.ENCHANTMENT).getTag(lcT("net.minecraft.tags.EnchantmentTags").IN_ENCHANTING_TABLE).get();var l=lcT("net.minecraft.world.item.enchantment.EnchantmentHelper").getAvailableEnchantmentResults(30,lcItem(id),t.stream());out=id+(lcItem(id).isEmpty()?" MISSING":"")+" anvil="+(got.length?got.join("+"):"none")+" table="+l.size();}catch(e){out="ERR "+e;}});return out;}; "ready"
+js lcAsk=function(id){var out="not run";server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);var got=[];["protection","sharpness","efficiency","power","unbreaking","quick_charge","impaling"].forEach(function(n){var m=new (lcT("net.minecraft.world.inventory.AnvilMenu"))(9,p.getInventory(),lcT("net.minecraft.world.inventory.ContainerLevelAccess").NULL);m.getSlot(0).set(lcItem(id));m.getSlot(1).set(lcBook("minecraft:"+n));var r=m.getSlot(2).getItem();if(!r.isEmpty())got.push(n);});var t=server.registryAccess().registryOrThrow(lcR.ENCHANTMENT).getTag(lcT("net.minecraft.tags.EnchantmentTags").IN_ENCHANTING_TABLE).get();var l=lcT("net.minecraft.world.item.enchantment.EnchantmentHelper").getAvailableEnchantmentResults(30,lcItem(id),t.stream());out=id+(lcItem(id).isEmpty()?" MISSING":"")+" anvil="+(got.length?got.join("+"):"none")+" table="+l.size();}catch(e){out="ERR "+e;}});return out;}; "ready"
 cmd /gamemode survival @s
 cmd /xp set @s 30 levels
 wait 10
-expect ^loaded and there$ :: (function(){var L=lcT("net.neoforged.fml.ModList").get(),bad=["aether","botania"].filter(function(m){return !L.isLoaded(m);}).concat(["aether:zanite_helmet","aether:zanite_boots","aether:phoenix_bow","botania:manasteel_helmet","botania:livingwood_bow"].filter(function(i){return !lcB.ITEM.containsKey(lcL.parse(i));}));return bad.length?"missing "+bad.join(" "):"loaded and there";})()
+expect ^loaded and there$ :: (function(){var L=lcT("net.neoforged.fml.ModList").get(),bad=["aether","botania","spartanweaponry","iceandfire"].filter(function(m){return !L.isLoaded(m);}).concat(["aether:zanite_helmet","aether:zanite_boots","aether:phoenix_bow","botania:manasteel_helmet","botania:livingwood_bow","spartanweaponry:iron_heavy_crossbow","iceandfire:tide_trident"].filter(function(i){return !lcB.ITEM.containsKey(lcL.parse(i));}));return bad.length?"missing "+bad.join(" "):"loaded and there";})()
 expect ^minecraft:iron_helmet anvil=protection\+unbreaking table=[1-9] :: lcAsk("minecraft:iron_helmet")
 expect ^minecraft:iron_sword anvil=sharpness\+unbreaking table=[1-9] :: lcAsk("minecraft:iron_sword")
 expect ^minecraft:stick anvil=none table=0$ :: lcAsk("minecraft:stick")
@@ -28,6 +31,8 @@ expect ^botania:manasteel_helmet anvil=protection\+unbreaking table=[1-9] :: lcA
 expect ^botania:manasteel_sword anvil=sharpness\+unbreaking table=[1-9] :: lcAsk("botania:manasteel_sword")
 expect ^botania:manasteel_pick anvil=efficiency\+unbreaking table=[1-9] :: lcAsk("botania:manasteel_pick")
 expect ^botania:livingwood_bow anvil=power\+unbreaking table=[1-9] :: lcAsk("botania:livingwood_bow")
+expect ^spartanweaponry:iron_heavy_crossbow anvil=unbreaking\+quick_charge table=[1-9] :: lcAsk("spartanweaponry:iron_heavy_crossbow")
+expect ^iceandfire:tide_trident anvil=unbreaking\+impaling table=[1-9] :: lcAsk("iceandfire:tide_trident")
 js server.execute(function(){var p=server.getPlayerList().getPlayers().get(0);var at=new (lcT("net.minecraft.core.BlockPos"))(0,149,2);p.openMenu(p.level().getBlockState(at).getMenuProvider(p.level(),at));p.containerMenu.getSlot(0).set(lcItem("aether:zanite_helmet"));p.containerMenu.getSlot(1).set(lcBook("minecraft:protection"));p.containerMenu.broadcastChanges();}); "open"
 wait 20
 expect ^AnvilScreen result aether:zanite_helmet$ :: mc.screen==null?"none":mc.screen.getClass().getSimpleName()+" result "+lcB.ITEM.getKey(mc.screen.getMenu().getSlot(2).getItem().getItem())
@@ -37,4 +42,4 @@ wait 20
 expect ^AnvilScreen result botania:livingwood_bow$ :: mc.screen==null?"none":mc.screen.getClass().getSimpleName()+" result "+lcB.ITEM.getKey(mc.screen.getMenu().getSlot(2).getItem().getItem())
 shot enchant1201-anvil-botania
 js mc.player.closeContainer(); "closed"
-logabsent (aether|botania) cannot run here
+logabsent (aether|botania|spartanweaponry|iceandfire) cannot run here
