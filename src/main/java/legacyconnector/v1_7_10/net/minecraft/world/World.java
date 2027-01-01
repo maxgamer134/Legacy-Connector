@@ -1890,11 +1890,12 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
         boolean spawner = state.is(net.minecraft.world.level.block.Blocks.SPAWNER) && org.kylebeep.legacyconnector.core.PlacedSpawner.made(before != null ? before : genLevel.getBlockState(p), state);
         // the block that stands here, set again with another metadata: it breaks and is added, and its tile entity is asked in between
         var again = org.kylebeep.legacyconnector.v1_7_10.adapter.SetAgain1710.begin(genLevel, p, state);
-        boolean placed;
+        boolean placed, liquid = org.kylebeep.legacyconnector.v1_7_10.bridge.StillLiquids1710.placing(p, block, state);
         try {
             if (again == null) TileEntityBridge.beforeSetBlock(this, p, state);
             placed = org.kylebeep.legacyconnector.core.NeighbourUpdates.setBlock(genLevel, p, state, flags);
         } finally {
+            if (liquid) org.kylebeep.legacyconnector.v1_7_10.bridge.StillLiquids1710.placed();
             org.kylebeep.legacyconnector.v1_7_10.adapter.SetAgain1710.end(again);
         }
         if (placed) org.kylebeep.legacyconnector.core.ClickAim.wrote(genLevel, p, flags);
@@ -2147,7 +2148,15 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
     private static void ensureGeneratedBlockEntity(net.minecraft.server.level.WorldGenRegion region, BlockPos p, BlockState state) {
         if (!state.hasBlockEntity()) return;
         var chunk = region.getChunk(p);
-        if (chunk.getBlockEntity(p) != null) return;
+        // an unfinished chunk keeps the block entity of the block that stood here before; 1.7.10 made a new one for the new block: Chunk.func_150807_a
+        // called breakBlock (a BlockContainer's takes the tile entity away) and then asked shouldRefresh, which says yes for another block
+        var stale = chunk.getBlockEntity(p);
+        if (stale != null && stale.getType().isValid(state) && !org.kylebeep.legacyconnector.core.LeftHost.replaced(stale, state)) {
+            // the same block with another metadata: the tile entity made next is the one of the new metadata, and one that stays hears of it
+            if (stale instanceof org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyBlockEntity && stale.getBlockState() != state) stale.setBlockState(state);
+            return;
+        }
+        if (stale != null) chunk.removeBlockEntity(p);
         var be = org.kylebeep.legacyconnector.core.SwappedTiles.make(p, state);
         if (be != null) chunk.setBlockEntity(be);
     }
@@ -2272,9 +2281,14 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
         if (!org.kylebeep.legacyconnector.core.worldgen.InPlaceStructureGuard.allowWrite(lvl(), p, next)) return false;
         BlockState written = next;
         int how = flags;
-        boolean changed = lvl() instanceof Level client && client.isClientSide()
-                ? org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyBlockEntity.metadataWrite(() -> org.kylebeep.legacyconnector.core.NeighbourUpdates.setBlock(client, p, written, how))
-                : org.kylebeep.legacyconnector.core.NeighbourUpdates.setBlock(lvl(), p, next, flags);
+        boolean changed, liquid = org.kylebeep.legacyconnector.v1_7_10.bridge.StillLiquids1710.placing(p, null, next);
+        try {
+            changed = lvl() instanceof Level client && client.isClientSide()
+                    ? org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyBlockEntity.metadataWrite(() -> org.kylebeep.legacyconnector.core.NeighbourUpdates.setBlock(client, p, written, how))
+                    : org.kylebeep.legacyconnector.core.NeighbourUpdates.setBlock(lvl(), p, next, flags);
+        } finally {
+            if (liquid) org.kylebeep.legacyconnector.v1_7_10.bridge.StillLiquids1710.placed();
+        }
         // still the run's own block, now of another kind (each subtype is a block of its own)
         if (changed && WALLS.get() != null) WALLS.get().change(p, what -> what instanceof PlacedDeep d && current.is(d.written().getBlock()) ? new PlacedDeep(d.before(), written) : what);
         if (changed) org.kylebeep.legacyconnector.core.ClickAim.wrote(lvl(), p, flags);
@@ -3126,6 +3140,8 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
             if (stand instanceof TileEntity te && be instanceof org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyBlockEntity host) {
                 te.worldObj = null; // the generation region is gone: the host gives it the real world
                 host.replaceLegacy(te);
+            } else if (stand instanceof TileEntity te && be.getLevel() != null && org.kylebeep.legacyconnector.v1_7_10.bridge.GuestTiles1710.put(mcc$wrap(be.getLevel()), be.getBlockPos(), te)) {
+                return; // a mod's own class stays what it is
             } else if (stand instanceof TileEntity te) {
                 // a vanilla block entity (spawner, chest, ...) got what the populator put into the stand-in: copy it over, else
                 // everything generated past the region came out empty (Roguelike Dungeons' spawners and chests, #124)

@@ -82,9 +82,10 @@ public class ItemInWorldManager {
         return mcc$player() != null && (mcc$player().isCreative() || mcc$player().isSpectator());
     }
 
+    /** Breaks the block as the player would (events, tool damage, drops); false when it stands. */
     public boolean tryHarvestBlock(int x, int y, int z) {
         if (mcc$player() == null) return false;
-        return mcc$player().gameMode.destroyBlock(new BlockPos(x, y, z));
+        return org.kylebeep.legacyconnector.core.BlockBreaking.harvest(mcc$player().gameMode, new BlockPos(x, y, z));
     }
 
     public legacyconnector.v1_7_10.net.minecraft.world.WorldSettings.GameType getGameType() {

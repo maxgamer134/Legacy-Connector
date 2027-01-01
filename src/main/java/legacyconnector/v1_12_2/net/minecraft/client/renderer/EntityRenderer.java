@@ -326,7 +326,28 @@ public class EntityRenderer implements legacyconnector.v1_12_2.net.minecraft.cli
      */
     public void renderWorld(float partialTicks, long finishTimeNano) {
         if (org.kylebeep.legacyconnector.v1_12_2.client.RendererOverrides1122.superWorld()) return;
+        updateFogColor(partialTicks); // renderWorldPass began with it: a mod that hooks it keeps the colour as the background of its picture
         org.kylebeep.legacyconnector.v1_12_2.client.SecondView1122.renderWorld(partialTicks);
+    }
+
+    private float fovModifierHand;
+    private float fovModifierHandPrev;
+
+    /** The tick of the view's zoom, 1 for anything but a player. A mod that shows the world through an entity of its own changes that 1, so it is the only one in here. */
+    private void updateFovModifierHand() {
+        float f = 1.0F;
+        if (mc.getRenderViewEntity() instanceof legacyconnector.v1_12_2.net.minecraft.client.entity.AbstractClientPlayer player) f = player.getFovModifier();
+        fovModifierHandPrev = fovModifierHand;
+        fovModifierHand += (f - fovModifierHand) * 0.5F;
+        if (fovModifierHand > 1.5F) fovModifierHand = 1.5F;
+        if (fovModifierHand < 0.1F) fovModifierHand = 0.1F;
+    }
+
+    /** The zoom after this tick, from the game's own before it, while the view is a 1.12.2 mod's entity ({@code GameRendererLegacyFov1122Mixin}). */
+    public float mcc$tickFov(float before) {
+        fovModifierHand = before;
+        updateFovModifierHand();
+        return fovModifierHand;
     }
 
     /** The totem-of-undying style item pop-up. */
