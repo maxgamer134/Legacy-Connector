@@ -112,6 +112,7 @@ close
 wait 5
 expect ^hive none$ :: hive()
 # the table writes the maker's name into the letter
+cmd /tp @s 4.5 150 1.5 180 30
 js sGive(0,":gemcutters_table",1)
 wait 5
 js cLook(4,149,-2,0.5,1,0.5)
@@ -124,6 +125,7 @@ js cLook(4,150,-2)
 wait 3
 button 1 2
 wait 15
+expect old GUIGemCuttersTable :: cScreen()
 js function pickRecipe(id){return onServer(function(l,p){var t=tile(l,4,150,-2)||tile(l,3,150,-2)||tile(l,5,150,-2);var L=T(AA+"recipe.gct.GCTRecipeList").instance.getRecipeList();for(var i=0;i<L.size();i++)if(brief(L.get(i).getName())==":"+id){t.setRecipe(i);p.containerMenu.broadcastChanges();return "recipe "+i;}return "no recipe";});}
 js pickRecipe("letter_invitation")
 wait 5
@@ -136,6 +138,8 @@ js sMenu()
 js cClick(5,0)
 close
 wait 5
+cmd /tp @s 0.5 150 3.5 180 -30
+wait 15
 js sInv()
 js onServer(function(l,p){var v=p.getInventory();for(var i=0;i<36;i++)if(nameOf(v.getItem(i))==":letter_invitation"){K.letter=v.getItem(i).copy();v.setItem(i,IS.EMPTY);K.slot=i;return "letter in "+i;}return "no letter";})
 expect ^letter :: K.letter==null?"none":"letter "+T("org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122").view(K.letter).getTagCompound()

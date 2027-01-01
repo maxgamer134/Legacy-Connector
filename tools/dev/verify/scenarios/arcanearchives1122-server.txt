@@ -58,14 +58,19 @@ wait 20
 serverexpect diamond\*40 :: sHolds(0,150,-2)
 js cShift("cobblestone",0,54)
 wait 20
-serverexpect ^all cobblestone 64$ :: sAll("cobblestone")
+# the original moves the whole slot of 256, in stacks of 64
+serverexpect ^all cobblestone 256$ :: sAll("cobblestone")
 expect ^has .*cobblestone\*64 :: cInv()
 shot server-chest
 close
 wait 10
 serverexpect ^cleared$ :: sClear()
-js cLook(2,150,-2)
+# its front is the west side: stand before it, click the middle
+cmd /tp @s 1.5 150 -1.5 -90 30
 wait 15
+js cLook(2,150,-2,0.2,0.5,0.5)
+wait 15
+shot server-trove-front
 button 0 1
 wait 15
 serverexpect ^all redstone (1|64)$ :: sAll("redstone")
@@ -79,8 +84,13 @@ wait 20
 button 1 2
 wait 40
 expect old GUIManifest :: cScreen()
-expect cobblestone\*936 :: listed()
+expect cobblestone\*744 :: listed()
 expect redstone\*29\d\d\d :: listed()
+# and the window itself has them in its slots, not only the mod's list
+expect old GUIManifest slots [1-9] :: cScreen()
+expect cobblestone :: cMenu()
+expect redstone :: cMenu()
+expect diamond :: cMenu()
 expect ^(?!.*lapis_lazuli) :: listed()
 shot server-manifest
 close
@@ -96,7 +106,7 @@ serverexpect ^trove redstone 29\d\d\d :: sTrove(2,150,-2)
 serverexpect ^tank lava 9000 :: sTank(-2,150,-2)
 button 1 2
 wait 40
-expect cobblestone\*936 :: listed()
+expect cobblestone\*744 :: listed()
 close
 logabsent NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError|AbstractMethodError
 serverlogabsent NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError|AbstractMethodError|invalid dist
