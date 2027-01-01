@@ -46,16 +46,25 @@ public final class GlLog {
     private static boolean failed;
     private static volatile GLDebugMessageCallback ours, games;
     private static volatile GlListener listener;
+    private static volatile GlCheck check;
 
     private GlLog() {}
 
     /** {@code log.opengl}: on for the whole start, with a debug context when the game makes the window itself. */
     public static boolean wanted() {
-        return LegacyConfig.glLog();
+        return LegacyConfig.glLog() || GlCheck.WANTED;
     }
 
     public static boolean isOn() {
         return on;
+    }
+
+    /** Render thread: the log with the checks of every draw ({@link GlCheck}), until {@link #stop}. */
+    public static void check(int seconds) {
+        start(seconds);
+        if (table == null) return;
+        check = new GlCheck(messages);
+        LOG.info("Each draw is checked; the game is slow until it is switched off");
     }
 
     /** Once, when the renderer is ready (render thread, context current). No error of the log stops the game's start. */
@@ -72,7 +81,8 @@ public final class GlLog {
             }
             NeoForge.EVENT_BUS.addListener((RenderFrameEvent.Post e) -> frame());
             Runtime.getRuntime().addShutdownHook(new Thread(GlLog::ending, "LegacyConnector OpenGL log"));
-            if (wanted()) start(0);
+            if (GlCheck.WANTED) check(0);
+            else if (wanted()) start(0);
             else write();
         } catch (RuntimeException | LinkageError e) {
             LOG.warn("The OpenGL log could not start", e);
@@ -129,6 +139,7 @@ public final class GlLog {
     public static void stop() {
         if (!on) return;
         on = false;
+        check = null;
         if (table != null) table.remove();
         if (ours != null) unlisten();
         if (trail != null) trail.close();
@@ -188,6 +199,8 @@ public final class GlLog {
 
         @Override
         public void before(int call, long args) {
+            GlCheck c = check;
+            if (c != null) c.before(call, args);
             if (trail == null) return;
             String types = GlTable.types(call);
             int n = Math.min(types.length(), GlTrail.ARGS);
@@ -199,6 +212,8 @@ public final class GlLog {
         public void after(int call, long args, long answer) {
             if (trail != null) trail.returned();
             listenerCall(call, args);
+            GlCheck c = check;
+            if (c != null) c.after(call, args);
             if (ours == null && call != GlTable.GET_ERROR) unread("after " + GlTable.name(call) + " (from it or from a call before it)", GlCaller::now);
         }
     };

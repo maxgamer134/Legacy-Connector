@@ -1,0 +1,23 @@
+# The checks of every draw find drawing that OpenGL leaves undefined. The faults are made on purpose and put right again in the same call.
+failures: all
+wait 40
+js lcG=Java.type('org.lwjgl.opengl.GL11C');lcS=Java.type('com.mojang.blaze3d.platform.GlStateManager');lcR=Java.type('com.mojang.blaze3d.systems.RenderSystem');lcL=Java.type('org.kylebeep.legacyconnector.client.gl.GlLog');lcGL=function(f){mc.executeBlocking(f);return 'done';};lcText=function(){lcGL(function(){lcL.refresh();});return String(Java.type('java.nio.file.Files').readString(mc.gameDirectory.toPath().resolve('logs/legacyconnector-opengl.txt')));};lcQuad=function(t){lcR.setShader(function(){return Java.type('net.minecraft.client.renderer.GameRenderer').getPositionTexShader();});lcR.setShaderTexture(0,t);var b=Java.type('com.mojang.blaze3d.vertex.Tesselator').getInstance().begin(Java.type('com.mojang.blaze3d.vertex.VertexFormat$Mode').QUADS,Java.type('com.mojang.blaze3d.vertex.DefaultVertexFormat').POSITION_TEX);for(var i=0;i<4;i++)b.addVertex(-5,-5,0).setUv(0,0);Java.type('com.mojang.blaze3d.vertex.BufferUploader').drawWithShader(b.buildOrThrow());}; 'ready'
+js lcGL(function(){lcL.check(0);})
+wait 60
+# the game alone: what it draws by itself is the measure, and is kept beside the picture
+js lcText().split('\n').filter(function(l){return /CHECK|COMPILER/.test(l);}).join(' // ')
+# a texture that never got a picture
+js lcGL(function(){var t=lcS._genTexture();lcS._bindTexture(t);lcQuad(t);lcS._deleteTexture(t);})
+expect sampler2D Sampler0 reads a texture that never got a picture :: lcText()
+# a picture without the smaller ones its filter reads
+js lcGL(function(){var t=lcS._genTexture();lcS._bindTexture(t);lcG.glTexImage2D(3553,0,32856,16,16,0,6408,5121,0);lcQuad(t);lcS._deleteTexture(t);})
+expect sampler2D Sampler0 reads an incomplete texture: its filter reads smaller pictures, and level 1 is missing :: lcText()
+# the picture that is being drawn into
+js lcGL(function(){mc.getMainRenderTarget().bindWrite(true);lcQuad(mc.getMainRenderTarget().getColorTextureId());})
+expect sampler2D Sampler0 reads the texture that is drawn into as colour 0 :: lcText()
+# a texture deleted behind the game's back: the game still believes it is bound
+js lcGL(function(){var t=lcG.glGenTextures();lcS._activeTexture(33984);lcS._bindTexture(t);lcG.glDeleteTextures(t);lcQuad(0);lcS._bindTexture(0);})
+expect the game believes texture [0-9]+ is in unit 0, OpenGL has 0 :: lcText()
+js lcGL(function(){lcL.stop();})
+expect ^false$ :: String(lcL.isOn())
+shot after
