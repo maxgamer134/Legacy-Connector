@@ -53,6 +53,7 @@ class OldAnswers1710Test {
         var level = BlocksLevel.of(Map.of(AT, state)).withWorldData().writable().withServer();
         var explosion = Allocated.of(Explosion.class);
         Allocated.set(explosion, Explosion.class, "toBlow", new it.unimi.dsi.fastutil.objects.ObjectArrayList<BlockPos>());
+        Allocated.set(explosion, Explosion.class, "hitPlayers", new java.util.HashMap<>());
         state.getBlock().onBlockExploded(state, level, AT, explosion);
         assertEquals(List.of("destroyed"), block.told);
         assertTrue(level.getBlockState(AT).isAir(), "the block is gone");
