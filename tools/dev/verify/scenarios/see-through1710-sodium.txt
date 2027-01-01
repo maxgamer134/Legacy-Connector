@@ -2,10 +2,14 @@
 # With Sodium.
 # Measured on the face, seen from the front before a red wall: in the open, behind stained glass, before stained glass and behind water (see-through-suit.js). "off" is how far the
 # half see-through suit, and the one with a second half see-through layer over it, are from what blending over the skin gives (0 to 255); "apart" how far a hole would be.
-# Water moves, so its two numbers may be larger. Last the time of a frame with 100 dressed figures in view, to compare before and after a change; no number is asked for.
+# Coloured glass and water take part of the colour away, so a hole is only 18, 16 and 8 from the right colour there (29 in the open). Right is 3 or less, a hole 8 or more,
+# and "apart" has to be 8 or more, so that the two can be told from each other.
+# Last the time of a frame with 100 dressed figures in view, to compare before and after a change; no number is asked for.
 mods: 1.7.10 FiskHeroes-1.7.10-2.4.0
 mods: . sodium-neoforge-0.8.15
 failures: all
+# the mod asks its author's server for a list at each start: the workflow closes that address before the game
+expect ^closed true$ :: "closed " + Java.type("java.net.InetAddress").getByName("gist.githubusercontent.com").isLoopbackAddress()
 js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/see-through-suit.js").normalize().toAbsolutePath())); "loaded"
 js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/see-through-suit-fisk.js").normalize().toAbsolutePath())); "loaded"
 wait 40
@@ -108,10 +112,10 @@ cmd /tp @s 60.5 149 0.5 0 0
 wait 20
 expect ^kept water both [0-9]+,[0-9]+,[0-9]+$ :: SEE.keep("water","both")
 shot see-through1710-sodium-water-both
-expect ^open .* apart [2-9][0-9]+ off [0-3] [0-3]$ :: SEE.judge("open")
-expect ^glass-front .* apart [2-9][0-9]+ off [0-3] [0-3]$ :: SEE.judge("glass-front")
-expect ^glass-behind .* apart [2-9][0-9]+ off [0-3] [0-3]$ :: SEE.judge("glass-behind")
-expect ^water .* apart [2-9][0-9]+ off [0-9] [0-9]$ :: SEE.judge("water")
+expect ^open .* apart ([89]|[1-9][0-9]+) off [0-3] [0-3]$ :: SEE.judge("open")
+expect ^glass-front .* apart ([89]|[1-9][0-9]+) off [0-3] [0-3]$ :: SEE.judge("glass-front")
+expect ^glass-behind .* apart ([89]|[1-9][0-9]+) off [0-3] [0-3]$ :: SEE.judge("glass-behind")
+expect ^water .* apart ([89]|[1-9][0-9]+) off [0-3] [0-3]$ :: SEE.judge("water")
 cmd /tp @s 0.5 149 -0.5 0 0
 expect ^figures 100$ :: PACK.crowd(0, 149, 4, 10)
 js mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').FIRST_PERSON); 'first person'

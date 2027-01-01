@@ -1,5 +1,7 @@
 # A half see-through layer over the player, drawn with the calls of an old mod of 1.12.2: the skin has to show through it (#151).
 # With ImmediatelyFast, which draws the types not marked as sorted first.
+# Coloured glass and water take part of the colour away, so a hole is only 18, 16 and 8 from the right colour there (29 in the open). Right is 3 or less, a hole 8 or more,
+# and "apart" has to be 8 or more, so that the two can be told from each other.
 # Measured as in see-through1710-plain.txt (see-through-suit.js, see-through-layer.js). The mod itself only starts the old version.
 mods: 1.12.2 RebornCore-1.12.2
 mods: . ImmediatelyFast-NeoForge-1.6.16
@@ -100,8 +102,8 @@ wait 20
 expect ^kept water both [0-9]+,[0-9]+,[0-9]+$ :: SEE.keep("water","both")
 shot see-through1122-collected-water-both
 expect ^drew true$ :: LAYER.drew()
-expect ^open .* apart [2-9][0-9]+ off [0-3] [0-3]$ :: SEE.judge("open")
-expect ^glass-front .* apart [2-9][0-9]+ off [0-3] [0-3]$ :: SEE.judge("glass-front")
-expect ^glass-behind .* apart [2-9][0-9]+ off [0-3] [0-3]$ :: SEE.judge("glass-behind")
-expect ^water .* apart [2-9][0-9]+ off [0-9] [0-9]$ :: SEE.judge("water")
+expect ^open .* apart ([89]|[1-9][0-9]+) off [0-3] [0-3]$ :: SEE.judge("open")
+expect ^glass-front .* apart ([89]|[1-9][0-9]+) off [0-3] [0-3]$ :: SEE.judge("glass-front")
+expect ^glass-behind .* apart ([89]|[1-9][0-9]+) off [0-3] [0-3]$ :: SEE.judge("glass-behind")
+expect ^water .* apart ([89]|[1-9][0-9]+) off [0-3] [0-3]$ :: SEE.judge("water")
 logabsent Error rendering entity|Rendering entity in world
