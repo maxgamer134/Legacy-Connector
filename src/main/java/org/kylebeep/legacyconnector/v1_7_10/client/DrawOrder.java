@@ -15,6 +15,10 @@ import org.kylebeep.legacyconnector.compat.IrisState;
  * <p>From the first solid type after a blended one on, the renderer's types are kept in order. A buffer source that can be flushed draws what it holds
  * first, as the game's own does at each change of type. Iris's cannot be flushed during the level; there the later types become
  * layers of the blended class, chained in one of its groups. A renderer that never draws solid after blended is batched as before.
+ *
+ * <p>Blended types among themselves: Iris draws each type once for the whole level, in an order that fits the groups. A worn suit of see-through pieces
+ * asks piece by piece for its texture, its overlay, its texture again; no order of the two fits that, and the overlay was drawn first, under the suit.
+ * So in a group each change of blended type goes one layer on ({@link Chain}): a later layer never comes before an earlier one, whatever was asked.
  */
 final class DrawOrder {
     /** Layers past this one share its types: a renderer that alternates without end does not make types without end. */
@@ -24,8 +28,24 @@ final class DrawOrder {
 
     private static final Map<Layer, RenderType> LAYERS = new ConcurrentHashMap<>();
 
+    /** How far the types asked for in one of Iris's groups have come. */
+    private static final class Chain {
+        private long group;
+        private int layer;
+        private RenderType last;
+
+        int next(RenderType type) {
+            if (last != null && last != type) layer = Math.min(layer + 1, LAST_LAYER);
+            last = type;
+            return layer;
+        }
+    }
+
+    /** The chain of the group that is open: a group is one entity, which several renderers draw (each worn piece is one). Render thread only. */
+    private static final Chain GROUP = new Chain();
+
+    private final Chain own = new Chain();
     private boolean blended, mixed;
-    private int layer;
     private RenderType asked, given;
     /** The Iris buffer source whose group this renderer started. */
     private Object group;
@@ -36,23 +56,39 @@ final class DrawOrder {
      */
     RenderType next(RenderType type, boolean blend, MultiBufferSource buffers, MultiBufferSource.BufferSource source, Consumer<MultiBufferSource.BufferSource> flush) {
         if (type == asked) return given;
-        boolean start = !mixed && blended && !blend;
-        RenderType before = given;
+        boolean start = !mixed && blended && !blend, second = blended && blend;
+        RenderType before = given, askedBefore = asked;
         mixed |= start;
         blended |= blend;
         asked = type;
         given = type;
-        if (!mixed || source == null) return type;
+        if (!mixed && !blend || source == null) return type;
         if (!IrisState.batches(source)) {
-            flush.accept(source);
+            if (mixed) flush.accept(source);
             return type;
         }
-        if (start && IrisState.startGroup(source)) {
+        boolean first = false;
+        if ((start || second) && IrisState.startGroup(source)) {
             group = source;
+            first = true;
             buffers.getBuffer(before); // the group knows only what was asked for since it started; the blended type comes first in it
         }
-        layer = Math.min(layer + 1, LAST_LAYER);
-        return given = LAYERS.computeIfAbsent(new Layer(type, layer), DrawOrder::layered);
+        Chain chain = chain();
+        if (!mixed && (chain == own || IrisState.solidClass(type))) return type; // not in a group, or drawn before all blended types anyway
+        if (first || start && chain.last == null) chain.next(askedBefore);
+        int layer = chain.next(type);
+        return given = layer == 0 ? type : LAYERS.computeIfAbsent(new Layer(type, layer), DrawOrder::layered);
+    }
+
+    private Chain chain() {
+        long open = IrisState.group();
+        if (open == 0) return own;
+        if (GROUP.group != open) {
+            GROUP.group = open;
+            GROUP.layer = 0;
+            GROUP.last = null;
+        }
+        return GROUP;
     }
 
     /** The renderer is done. */

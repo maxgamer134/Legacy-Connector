@@ -184,6 +184,33 @@ public final class IrisState {
         }
     }
 
+    /** Whether Iris draws this type with its solid classes, before all blended ones. */
+    public static boolean solidClass(Object renderType) {
+        if (!resolved) resolve();
+        if (getTransparency == null || !blendingHolder.isInstance(renderType)) return false;
+        try {
+            return getTransparency.invoke(renderType) instanceof Enum<?> e && e.name().startsWith("OPAQUE");
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    private static long groups, openGroup;
+
+    /** Iris opened a group (told by {@code IrisGroupMixin}, render thread). */
+    public static void groupStarted() {
+        openGroup = ++groups;
+    }
+
+    public static void groupEnded() {
+        openGroup = 0;
+    }
+
+    /** A number for Iris's open group, another one for each; 0 when none is open or nothing tells. */
+    public static long group() {
+        return openGroup;
+    }
+
     private static volatile boolean groupsResolved;
     private static Class<?> groupable, wrapper;
     private static MethodHandle maybeStartGroup, endGroup, original;
