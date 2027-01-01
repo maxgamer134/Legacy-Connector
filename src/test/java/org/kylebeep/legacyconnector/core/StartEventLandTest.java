@@ -156,6 +156,8 @@ class StartEventLandTest {
 
     @BeforeEach
     void aWorldAndTwoModsOfEachVersion() throws Exception {
+        // commands another test gave a handler without a server wait for the next server, and this one has none
+        new org.kylebeep.legacyconnector.EmptiedForTest().and(legacyconnector.v1_7_10.net.minecraft.command.CommandHandler.class, "PENDING");
         level = BlocksLevel.of(Map.of()).withWorldData().withServer().writable();
         Allocated.set(level.getServer(), MinecraftServer.class, "running", true);
         land = Allocated.of(Land.class);
