@@ -262,16 +262,14 @@ public final class GapCompat {
         @Override
         protected OwnTags computeValue(Class<?> type) {
             var provider = net.minecraft.core.HolderLookup.Provider.class;
-            return new OwnTags(own(type, "createTag", provider), own(type, "fromTag", net.minecraft.nbt.ListTag.class, provider));
+            return new OwnTags(own(type, "createTag", net.minecraft.nbt.ListTag.class, provider), own(type, "fromTag", void.class, net.minecraft.nbt.ListTag.class, provider));
         }
 
-        private boolean own(Class<?> type, String name, Class<?>... args) {
-            try {
-                Class<?> declaring = type.getMethod(name, args).getDeclaringClass();
-                return declaring != net.minecraft.world.SimpleContainer.class && declaring != net.minecraft.world.inventory.PlayerEnderChestContainer.class;
-            } catch (NoSuchMethodException | LinkageError e) {
-                return true;
-            }
+        private boolean own(Class<?> type, String name, Class<?> returns, Class<?>... args) {
+            // only that method is looked at: a server has no client classes another one may name
+            var found = org.kylebeep.legacyconnector.util.OwnMethods.find(type, name, java.lang.invoke.MethodType.methodType(returns, args));
+            return found == null || found.declaredBy() != net.minecraft.world.SimpleContainer.class
+                    && found.declaredBy() != net.minecraft.world.inventory.PlayerEnderChestContainer.class;
         }
     };
 

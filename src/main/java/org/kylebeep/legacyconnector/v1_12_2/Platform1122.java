@@ -917,6 +917,7 @@ public final class Platform1122 implements LegacyPlatform {
         step("the statistics", () -> legacyconnector.v1_12_2.net.minecraft.stats.StatList.mcc$fillArrays(org.kylebeep.legacyconnector.v1_12_2.bridge.ItemBridge1122.modItems()));
         step("the subtypes of the items", () -> org.kylebeep.legacyconnector.v1_12_2.bridge.ItemBridge1122.completeSubtypes()); // mods' own registries are filled by now
         step("the subtype blocks", () -> org.kylebeep.legacyconnector.v1_12_2.bridge.SubtypeBlocks1122.register()); // ore blocks whose subtypes need different block tags: one block each
+        step("the former names of replaced blocks", org.kylebeep.legacyconnector.v1_12_2.bridge.VanillaSwap1122::formerNames);
         step("the deepslate ores", () -> org.kylebeep.legacyconnector.v1_12_2.bridge.TwinOres1122.register()); // the ore dictionary is complete by now
         step("the subtype blocks' deepslate ores", () -> org.kylebeep.legacyconnector.v1_12_2.bridge.SubtypeBlocks1122.finish());
         // multiblocks the mods made in preInit (before their blocks were modern blocks) go to the modern Patchouli now
