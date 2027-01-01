@@ -16,7 +16,8 @@ import org.slf4j.LoggerFactory;
 
 /** Modern block entity hosting a 1.12.2 tile entity; the legacy NBT is stored verbatim under "legacy". */
 public class Legacy1122BlockEntity extends net.minecraft.world.level.block.entity.BlockEntity
-        implements org.kylebeep.legacyconnector.core.perf.StaticTickers.Host, org.kylebeep.legacyconnector.core.crossversion.Hybrid.Outer,
+        implements org.kylebeep.legacyconnector.core.perf.StaticTickers.Host, org.kylebeep.legacyconnector.core.LeftHost,
+        org.kylebeep.legacyconnector.core.GuestDispenser.Host, org.kylebeep.legacyconnector.core.crossversion.Hybrid.Outer,
         org.kylebeep.legacyconnector.core.BlockEntityJoins.HostsOnLoad, org.kylebeep.legacyconnector.core.UnchangedChunkSaves.Tile {
     private static final Logger LOG = LoggerFactory.getLogger("LegacyConnector/TileEntities");
     private TileEntity legacy;
@@ -239,6 +240,12 @@ public class Legacy1122BlockEntity extends net.minecraft.world.level.block.entit
         } finally {
             creating = false;
         }
+    }
+
+    @Override
+    public net.minecraft.world.level.block.entity.DispenserBlockEntity mcc$dispenser(
+            net.minecraft.world.level.block.entity.BlockEntityType<? extends net.minecraft.world.level.block.entity.DispenserBlockEntity> type) {
+        return org.kylebeep.legacyconnector.v1_12_2.bridge.GuestTiles1122.dispenser(this, type);
     }
 
     /** {@code World.setTileEntity}: this block entity now hosts the given tile entity. */
@@ -508,6 +515,8 @@ public class Legacy1122BlockEntity extends net.minecraft.world.level.block.entit
                     var modern = description.mcc$modern();
                     if (modern != null) return (net.minecraft.network.protocol.Packet<net.minecraft.network.protocol.game.ClientGamePacketListener>) modern;
                 }
+                var shown = org.kylebeep.legacyconnector.v1_12_2.bridge.GuestTiles1122.shown(this); // a client has the game's own there
+                if (shown != this) return (net.minecraft.network.protocol.Packet<net.minecraft.network.protocol.game.ClientGamePacketListener>) shown.getUpdatePacket();
                 if (description instanceof legacyconnector.v1_12_2.net.minecraft.network.play.server.SPacketUpdateTileEntity packet) {
                     CompoundTag tag = new CompoundTag();
                     tag.putInt("mcc$type", packet.getTileEntityType());

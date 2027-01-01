@@ -139,7 +139,10 @@ public final class TileViews1122 {
                 World world = te.getWorld();
                 var level = world == null ? null : world.mcc$access();
                 if (be instanceof org.kylebeep.legacyconnector.v1_12_2.adapter.Legacy1122BlockEntity host) host.mcc$setLegacy(te);
-                else if (!fill(world, be, te, level == null ? net.minecraft.core.RegistryAccess.EMPTY : level.registryAccess())) continue;
+                else if (!fill(world, be, te, level == null ? net.minecraft.core.RegistryAccess.EMPTY : level.registryAccess())) {
+                    be = GuestTiles1122.made(chunk, pos, state, te);
+                    if (be == null) continue;
+                }
                 chunk.setBlockEntity(be);
             } catch (RuntimeException | LinkageError e) {
                 org.kylebeep.legacyconnector.core.worldgen.GenerationFailures.report(org.slf4j.LoggerFactory.getLogger("LegacyConnector/TileEntities"),
@@ -186,7 +189,7 @@ public final class TileViews1122 {
         void mcc$refresh();
     }
 
-    private static TileEntity create(BlockEntity be) {
+    static TileEntity create(BlockEntity be) {
         try {
             for (var factory : FACTORIES) {
                 TileEntity t = factory.apply(be);
