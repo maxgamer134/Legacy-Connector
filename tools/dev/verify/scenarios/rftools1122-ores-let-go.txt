@@ -3,9 +3,12 @@
 #   A: land is made; its ore and the notes are taken out, as if the mod came later. B: new land beside it, so some of A is only read. C: far away, all of A is let go:
 #   the chunks that were only read have the note on the disk, and once they are in the world as much ore as new land got.
 #   D: the same again, but the game is closed while such chunks wait, and opened again.
+#   A chunk let go before the mod worked on it may have neither ore nor note: the next load (C's and D's second half) gives it both. Ore without the note would come twice.
+#   Counted block by block in chunks whose eight neighbours were worked on as well; at the edge a neighbour's share is missing by design of the scene.
 # Control: LateWrites.toSave gives back what it was asked (the chunks that were only read have no note on the disk).
 #   NOPERF=1 tools/dev/verify-client.sh rftools1122-ores-let-go
-mods: 1.12.2 rftools mcjtylib
+mods: 1.12.2 rftools-1.12
+mods: 1.12.2 mcjtylib-1.12
 failures: all
 world: minecraft:normal
 cmd /gamemode spectator @s
@@ -13,14 +16,15 @@ js mc.options.renderDistance().set(Java.type('java.lang.Integer').valueOf(5));mc
 js oS=function(f){var o='not run';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=null,it=server.getAllLevels().iterator();while(it.hasNext()){var k=it.next();if(String(k.dimension().location())=='minecraft:the_nether')l=k;}o=String(f(l,p));}catch(e){o='error '+e;}});log.info('ORES '+o);return o;}; 'ready'
 js oOre=Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK.get(Java.type('net.minecraft.resources.ResourceLocation').parse('rftools:dimensional_shard_ore')); String(oOre)
 js oRock=Java.type('net.minecraft.world.level.block.Blocks').NETHERRACK.defaultBlockState(); CP=Java.type('net.minecraft.world.level.ChunkPos'); 'ready'
-js oIn=function(c,out){var n=0,s=c.getSections();for(var i=0;i<s.length;i++){var e=s[i];if(e.hasOnlyAir()||!e.maybeHas(function(b){return b.getBlock()===oOre;}))continue;for(var x=0;x<16;x++)for(var y=0;y<16;y++)for(var z=0;z<16;z++)if(e.getBlockState(x,y,z).getBlock()===oOre){n++;if(out)e.setBlockState(x,y,z,oRock);}}if(out)c.setUnsaved(true);return n;}; 'ready'
+js oList=[];oIn=function(c,out){oList=[];var n=0,s=c.getSections();for(var i=0;i<s.length;i++){var e=s[i];if(e.hasOnlyAir()||!e.maybeHas(function(b){return b.getBlock()===oOre;}))continue;for(var x=0;x<16;x++)for(var y=0;y<16;y++)for(var z=0;z<16;z++)if(e.getBlockState(x,y,z).getBlock()===oOre){n++;oList.push(x+'.'+(i*16+y)+'.'+z);if(out)e.setBlockState(x,y,z,oRock);}}if(out)c.setUnsaved(true);return n;}; 'ready'
 js oGo=function(dx){return oS(function(l,p){p.teleportTo(l,dx*16+8,118,8,0,60);return 'WENT '+dx;});}; 'ready'
 js oFull=function(dx){return oS(function(l,p){var n=0,a=0;for(var x=-4;x<=4;x++)for(var z=-4;z<=4;z++){a++;if(l.getChunkSource().getChunkNow(dx+x,z)!=null)n++;}return (n==a?'FULL ':'missing ')+n+' of '+a;});}; 'ready'
-js oHeld=function(){return oS(function(l,p){var h=0;oRead={};var r=0;for(var k in oWas){var c=k.split(' '),x=+c[0],z=+c[1],v=l.getChunkSource().getVisibleChunkIfPresent(CP.asLong(x,z));if(v==null)continue;h++;var t=v.getLatestChunk();if(l.getChunkSource().getChunkNow(x,z)==null&&t!=null&&String(t.getClass().getSimpleName())=='ImposterProtoChunk'){r++;oRead[k]=1;}}return 'HELD '+h+' read only '+r;});}; 'ready'
-js oNotes=function(which,out){return oS(function(l,p){var m=l.getChunkSource().chunkMap,n=0,g=0;for(var k in which){var c=k.split(' '),at=new CP(+c[0],+c[1]),t=m.read(at).join();if(!t.isPresent())continue;t=t.get();n++;if(t.contains('RFToolsGen'))g++;if(out){t.remove('RFToolsGen');m.write(at,t);}}return 'NOTES '+g+' of '+n;});}; 'ready'
-js oCount=function(which){return oS(function(l,p){var n=0,was=0,now=0,none=0;for(var k in which){var c=k.split(' '),h=l.getChunkSource().getChunkNow(+c[0],+c[1]);if(h==null)continue;n++;was+=oWas[k];var o=oIn(h,false);now+=o;if(o==0&&oWas[k]>3)none++;}return 'COUNTED '+n+' chunks, '+now+' of '+was+' '+(was>0&&now*100>=was*85&&now<=was*1.05?'GOOD':'BAD')+' without '+none;});}; 'ready'
+js oHeld=function(){return oS(function(l,p){var h=0;oRead={};var r=0;for(var k in oWas){var c=k.split(' '),x=+c[0],z=+c[1],v=l.getChunkSource().getVisibleChunkIfPresent(CP.asLong(x,z));if(v==null)continue;h++;oHow[k]='world';var t=v.getLatestChunk();if(l.getChunkSource().getChunkNow(x,z)==null&&t!=null&&String(t.getClass().getSimpleName())=='ImposterProtoChunk'){r++;oRead[k]=1;oHow[k]='read';}}return 'HELD '+h+' read only '+r;});}; 'ready'
+js oNotes=function(which,out){return oS(function(l,p){var m=l.getChunkSource().chunkMap,n=0,g=0,bare=0,lack=[];for(var k in which){var c=k.split(' '),at=new CP(+c[0],+c[1]),t=m.read(at).join();if(!t.isPresent())continue;t=t.get();n++;if(t.contains('RFToolsGen'))g++;else{var ore=String(t.get('sections')).indexOf('dimensional_shard_ore')>=0;if(ore)bare++;lack.push(k+(ore?' ORE':' no ore'));}if(out){t.remove('RFToolsGen');m.write(at,t);}}log.info('ORES lacking the note: '+lack.slice(0,8).join(', '));return 'NOTES '+g+' of '+n+(g*10>=n*9&&n>0?' NEARLY ALL':'')+' ORE WITHOUT NOTE '+bare;});}; 'ready'
+js oCount=function(which){return oS(function(l,p){var n=0,was=0,now=0,same=0,other=0,edge=0,ni=0,miss=0,ext=0;for(var k in which){var c=k.split(' '),h=l.getChunkSource().getChunkNow(+c[0],+c[1]);if(h==null)continue;n++;was+=oWas[k];var o=oIn(h,false);now+=o;var s0=same,e0=other,far=[];var q={};(oAt[k]||'').split(' ').forEach(function(v){if(v)q[v]=1;});oList.forEach(function(v){if(q[v])same++;else{other++;far.push(v);}});log.info('ORES '+k+' was '+oWas[k]+' now '+o+' same '+(same-s0)+(far.length?' elsewhere '+far.slice(0,12).join(' '):''));var inner=true,nb=[];for(var dx=-1;dx<=1;dx++)for(var dz=-1;dz<=1;dz++){var q2=(+c[0]+dx)+' '+(+c[1]+dz);nb.push(oHow[q2]||'away');if(oWas[q2]===undefined||l.getChunkSource().getChunkNow(+c[0]+dx,+c[1]+dz)==null)inner=false;}var has={};oList.forEach(function(v){has[v]=1;});var gone=(oAt[k]||'').split(' ').filter(function(v){return v&&!has[v];});if(inner){ni++;miss+=gone.length;ext+=far.length;if(gone.length||far.length)log.info('ORES INNER '+k+' missing '+gone.join(' ')+' extra '+far.join(' ')+' neighbours '+nb.join(','));}else if(gone.length)edge++;}return 'COUNTED '+n+' chunks, '+now+' of '+was+' '+(was>0&&now*100>=was*85&&now<=was*1.05?'GOOD':'BAD')+' INNER '+ni+' missing '+miss+' extra '+ext+' edge chunks with less '+edge+' at the same place '+same+' elsewhere '+other;});}; 'ready'
 js oFile=Java.type('java.nio.file.Paths').get('late-ores.json'); oFiles=Java.type('java.nio.file.Files'); 'ready'
-js oTake=function(){return oS(function(l,p){oWas={};var n=0,s=0;for(var x=-8;x<=8;x++)for(var z=-8;z<=8;z++){var c=l.getChunkSource().getChunkNow(x,z);if(c==null)continue;n++;s+=(oWas[x+' '+z]=oIn(c,true));}return 'TAKEN '+s+' of '+n+' chunks';});}; 'ready'
+js oNat={};oHow={}; 'ready'
+js oTake=function(){return oS(function(l,p){oWas={};oAt={};var n=0,s=0;for(var x=-8;x<=8;x++)for(var z=-8;z<=8;z++){var c=l.getChunkSource().getChunkNow(x,z);if(c==null)continue;n++;s+=(oWas[x+' '+z]=oIn(c,true));oAt[x+' '+z]=oList.join(' ');var kk=x+' '+z;if(oNat[kk]===undefined)oNat[kk]=oAt[kk];else{oAt[kk]=oNat[kk];oWas[kk]=oNat[kk]?oNat[kk].split(' ').length:0;}}return 'TAKEN '+s+' of '+n+' chunks';});}; 'ready'
 # A
 expect ^WENT :: oGo(0)
 expect within 600 ^FULL :: oFull(0)
@@ -41,12 +45,17 @@ js oOnly=oRead; String(Object.keys(oOnly).length)
 expect ^WENT :: oGo(400)
 expect within 600 ^FULL :: oFull(400)
 expect within 300 ^HELD 0 :: oHeld()
-expect ^NOTES ([1-9]\d*) of \1$ :: oNotes(oOnly,false)
+expect ORE WITHOUT NOTE 0$ :: oNotes(oOnly,false)
+expect ^NOTES \d+ of \d+ NEARLY ALL :: oNotes(oOnly,false)
 expect ^WENT :: oGo(0)
 expect within 600 ^FULL :: oFull(0)
 wait 300
-expect ^COUNTED [1-9]\d* chunks, .* GOOD :: oCount(oOnly)
-expect ^COUNTED ([89]\d|1\d\d|2\d\d) chunks, .* GOOD :: oCount(oWas)
+expect ^COUNTED [1-9]\d* chunks, .* INNER [1-9]\d+ missing 0 extra 0 :: oCount(oOnly)
+expect ^COUNTED ([89]\d|1\d\d|2\d\d) chunks, .* INNER [1-9]\d+ missing 0 extra 0 :: oCount(oWas)
+expect ^WENT :: oGo(400)
+expect within 600 ^FULL :: oFull(400)
+expect within 300 ^HELD 0 :: oHeld()
+expect ^NOTES ([1-9]\d*) of \1 NEARLY ALL ORE WITHOUT NOTE 0$ :: oNotes(oOnly,false)
 # D, on the other side of A
 expect ^WENT :: oGo(0)
 expect within 600 ^FULL :: oFull(0)
@@ -62,24 +71,51 @@ expect within 600 ^FULL :: oFull(-14)
 wait 200
 expect ^HELD \d+ read only [1-9] :: oHeld()
 js oOnly=oRead; String(Object.keys(oOnly).length)
-js oFiles.write(oFile,new java.lang.String(JSON.stringify([oWas,oOnly])).getBytes('UTF-8')); 'kept'
+js oFiles.write(oFile,new java.lang.String(JSON.stringify([oWas,oOnly,oAt,oHow])).getBytes('UTF-8')); 'kept'
 restart
 js mc.options.renderDistance().set(Java.type('java.lang.Integer').valueOf(5));mc.options.broadcastOptions();'view'
 js oS=function(f){var o='not run';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=null,it=server.getAllLevels().iterator();while(it.hasNext()){var k=it.next();if(String(k.dimension().location())=='minecraft:the_nether')l=k;}o=String(f(l,p));}catch(e){o='error '+e;}});log.info('ORES '+o);return o;}; 'ready'
 js oOre=Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK.get(Java.type('net.minecraft.resources.ResourceLocation').parse('rftools:dimensional_shard_ore')); String(oOre)
 js oRock=Java.type('net.minecraft.world.level.block.Blocks').NETHERRACK.defaultBlockState(); CP=Java.type('net.minecraft.world.level.ChunkPos'); 'ready'
-js oIn=function(c,out){var n=0,s=c.getSections();for(var i=0;i<s.length;i++){var e=s[i];if(e.hasOnlyAir()||!e.maybeHas(function(b){return b.getBlock()===oOre;}))continue;for(var x=0;x<16;x++)for(var y=0;y<16;y++)for(var z=0;z<16;z++)if(e.getBlockState(x,y,z).getBlock()===oOre){n++;if(out)e.setBlockState(x,y,z,oRock);}}if(out)c.setUnsaved(true);return n;}; 'ready'
+js oList=[];oIn=function(c,out){oList=[];var n=0,s=c.getSections();for(var i=0;i<s.length;i++){var e=s[i];if(e.hasOnlyAir()||!e.maybeHas(function(b){return b.getBlock()===oOre;}))continue;for(var x=0;x<16;x++)for(var y=0;y<16;y++)for(var z=0;z<16;z++)if(e.getBlockState(x,y,z).getBlock()===oOre){n++;oList.push(x+'.'+(i*16+y)+'.'+z);if(out)e.setBlockState(x,y,z,oRock);}}if(out)c.setUnsaved(true);return n;}; 'ready'
 js oGo=function(dx){return oS(function(l,p){p.teleportTo(l,dx*16+8,118,8,0,60);return 'WENT '+dx;});}; 'ready'
 js oFull=function(dx){return oS(function(l,p){var n=0,a=0;for(var x=-4;x<=4;x++)for(var z=-4;z<=4;z++){a++;if(l.getChunkSource().getChunkNow(dx+x,z)!=null)n++;}return (n==a?'FULL ':'missing ')+n+' of '+a;});}; 'ready'
-js oHeld=function(){return oS(function(l,p){var h=0;oRead={};var r=0;for(var k in oWas){var c=k.split(' '),x=+c[0],z=+c[1],v=l.getChunkSource().getVisibleChunkIfPresent(CP.asLong(x,z));if(v==null)continue;h++;var t=v.getLatestChunk();if(l.getChunkSource().getChunkNow(x,z)==null&&t!=null&&String(t.getClass().getSimpleName())=='ImposterProtoChunk'){r++;oRead[k]=1;}}return 'HELD '+h+' read only '+r;});}; 'ready'
-js oNotes=function(which,out){return oS(function(l,p){var m=l.getChunkSource().chunkMap,n=0,g=0;for(var k in which){var c=k.split(' '),at=new CP(+c[0],+c[1]),t=m.read(at).join();if(!t.isPresent())continue;t=t.get();n++;if(t.contains('RFToolsGen'))g++;if(out){t.remove('RFToolsGen');m.write(at,t);}}return 'NOTES '+g+' of '+n;});}; 'ready'
-js oCount=function(which){return oS(function(l,p){var n=0,was=0,now=0,none=0;for(var k in which){var c=k.split(' '),h=l.getChunkSource().getChunkNow(+c[0],+c[1]);if(h==null)continue;n++;was+=oWas[k];var o=oIn(h,false);now+=o;if(o==0&&oWas[k]>3)none++;}return 'COUNTED '+n+' chunks, '+now+' of '+was+' '+(was>0&&now*100>=was*85&&now<=was*1.05?'GOOD':'BAD')+' without '+none;});}; 'ready'
+js oHeld=function(){return oS(function(l,p){var h=0;oRead={};var r=0;for(var k in oWas){var c=k.split(' '),x=+c[0],z=+c[1],v=l.getChunkSource().getVisibleChunkIfPresent(CP.asLong(x,z));if(v==null)continue;h++;oHow[k]='world';var t=v.getLatestChunk();if(l.getChunkSource().getChunkNow(x,z)==null&&t!=null&&String(t.getClass().getSimpleName())=='ImposterProtoChunk'){r++;oRead[k]=1;oHow[k]='read';}}return 'HELD '+h+' read only '+r;});}; 'ready'
+js oNotes=function(which,out){return oS(function(l,p){var m=l.getChunkSource().chunkMap,n=0,g=0,bare=0,lack=[];for(var k in which){var c=k.split(' '),at=new CP(+c[0],+c[1]),t=m.read(at).join();if(!t.isPresent())continue;t=t.get();n++;if(t.contains('RFToolsGen'))g++;else{var ore=String(t.get('sections')).indexOf('dimensional_shard_ore')>=0;if(ore)bare++;lack.push(k+(ore?' ORE':' no ore'));}if(out){t.remove('RFToolsGen');m.write(at,t);}}log.info('ORES lacking the note: '+lack.slice(0,8).join(', '));return 'NOTES '+g+' of '+n+(g*10>=n*9&&n>0?' NEARLY ALL':'')+' ORE WITHOUT NOTE '+bare;});}; 'ready'
+js oCount=function(which){return oS(function(l,p){var n=0,was=0,now=0,same=0,other=0,edge=0,ni=0,miss=0,ext=0;for(var k in which){var c=k.split(' '),h=l.getChunkSource().getChunkNow(+c[0],+c[1]);if(h==null)continue;n++;was+=oWas[k];var o=oIn(h,false);now+=o;var s0=same,e0=other,far=[];var q={};(oAt[k]||'').split(' ').forEach(function(v){if(v)q[v]=1;});oList.forEach(function(v){if(q[v])same++;else{other++;far.push(v);}});log.info('ORES '+k+' was '+oWas[k]+' now '+o+' same '+(same-s0)+(far.length?' elsewhere '+far.slice(0,12).join(' '):''));var inner=true,nb=[];for(var dx=-1;dx<=1;dx++)for(var dz=-1;dz<=1;dz++){var q2=(+c[0]+dx)+' '+(+c[1]+dz);nb.push(oHow[q2]||'away');if(oWas[q2]===undefined||l.getChunkSource().getChunkNow(+c[0]+dx,+c[1]+dz)==null)inner=false;}var has={};oList.forEach(function(v){has[v]=1;});var gone=(oAt[k]||'').split(' ').filter(function(v){return v&&!has[v];});if(inner){ni++;miss+=gone.length;ext+=far.length;if(gone.length||far.length)log.info('ORES INNER '+k+' missing '+gone.join(' ')+' extra '+far.join(' ')+' neighbours '+nb.join(','));}else if(gone.length)edge++;}return 'COUNTED '+n+' chunks, '+now+' of '+was+' '+(was>0&&now*100>=was*85&&now<=was*1.05?'GOOD':'BAD')+' INNER '+ni+' missing '+miss+' extra '+ext+' edge chunks with less '+edge+' at the same place '+same+' elsewhere '+other;});}; 'ready'
 js oFile=Java.type('java.nio.file.Paths').get('late-ores.json'); oFiles=Java.type('java.nio.file.Files'); 'ready'
-js oAll=JSON.parse(new java.lang.String(oFiles.readAllBytes(oFile),'UTF-8')); oWas=oAll[0]; oOnly=oAll[1]; String(Object.keys(oOnly).length)
-expect ^NOTES ([1-9]\d*) of \1$ :: oNotes(oOnly,false)
+js oAll=JSON.parse(new java.lang.String(oFiles.readAllBytes(oFile),'UTF-8')); oWas=oAll[0]; oOnly=oAll[1]; oAt=oAll[2]; oHow=oAll[3]; String(Object.keys(oOnly).length)
+expect ORE WITHOUT NOTE 0$ :: oNotes(oOnly,false)
+expect ^NOTES \d+ of \d+ NEARLY ALL :: oNotes(oOnly,false)
 expect ^WENT :: oGo(0)
 expect within 600 ^FULL :: oFull(0)
 wait 300
-expect ^COUNTED [1-9]\d* chunks, .* GOOD :: oCount(oOnly)
-expect ^COUNTED ([89]\d|1\d\d|2\d\d) chunks, .* GOOD :: oCount(oWas)
+expect ^COUNTED [1-9]\d* chunks, .* INNER [1-9]\d+ missing 0 extra 0 :: oCount(oOnly)
+expect ^COUNTED ([89]\d|1\d\d|2\d\d) chunks, .* INNER [1-9]\d+ missing 0 extra 0 :: oCount(oWas)
+expect ^WENT :: oGo(400)
+expect within 600 ^FULL :: oFull(400)
+expect within 300 ^HELD 0 :: oHeld()
+expect ^NOTES ([1-9]\d*) of \1 NEARLY ALL ORE WITHOUT NOTE 0$ :: oNotes(oOnly,false)
+# E. The mod draws the same places again, so a second run would not show. The notes go once more, the mod works on the chunks while they are only read, and then
+#   the ore is taken out of those before their first save. It stays out. Only the places it was taken from count, in chunks whose eight neighbours were there too.
+#   A place where ore of a neighbour's vein still waits for the chunk is left out: that ore comes once the chunk is in the world, as it should.
+expect ^NOTES ([89]\d|1\d\d|2\d\d) of :: oNotes(oWas,true)
+expect ^NOTES 0 of :: oNotes(oWas,false)
+expect ^WENT :: oGo(-14)
+expect within 600 ^FULL :: oFull(-14)
+wait 300
+js oHow={}; 'ready'
+expect ^HELD \d+ read only [1-9] :: oHeld()
+js oWaits=function(l,c,v){try{var L=Java.type('org.kylebeep.legacyconnector.core.worldgen.LateVeins').class,f=L.getDeclaredField('OPEN'),g=L.getDeclaredField('waiting');f.setAccessible(true);g.setAccessible(true);var o=f.get(null).get(l),m=o==null?null:g.get(o).get(CP.asLong(+c[0],+c[1]));if(m==null)return false;var q=v.split('.'),at=new (Java.type('net.minecraft.core.BlockPos'))(+c[0]*16+ +q[0],+q[1],+c[1]*16+ +q[2]).asLong(),it=m.values().iterator();while(it.hasNext())if(it.next()['contains(long)'](at))return true;return false;}catch(e){if(String(e).indexOf('is not defined')<0&&String(e).indexOf('ClassNotFound')<0&&String(e).indexOf('Access to host class')<0)throw e;return false;}}; 'ready'
+js oGone={};oOut=function(){return oS(function(l,p){var n=0,s=0;for(var k in oRead){var c=k.split(' '),all=true;for(var dx=-1;dx<=1;dx++)for(var dz=-1;dz<=1;dz++)if(!oHow[(+c[0]+dx)+' '+(+c[1]+dz)])all=false;if(!all)continue;var v=l.getChunkSource().getVisibleChunkIfPresent(CP.asLong(+c[0],+c[1]));var t=v==null?null:v.getLatestChunk();if(t==null||String(t.getClass().getSimpleName())!='ImposterProtoChunk')continue;n++;s+=oIn(t.getWrapped(),true);oGone[k]=oList.filter(function(v){var w=oWaits(l,c,v);if(w)log.info('ORES WAITING '+k+' '+v);return !w;}).join(' ');}return 'OUT '+s+' of '+n+' chunks';});}; 'ready'
+js oBack=function(){return oS(function(l,p){var n=0,s=0;for(var k in oGone){var c=k.split(' '),h=l.getChunkSource().getChunkNow(+c[0],+c[1]);if(h==null)continue;n++;oIn(h,false);var q={};oGone[k].split(' ').forEach(function(v){if(v)q[v]=1;});var b=oList.filter(function(v){return q[v];});s+=b.length;if(b.length)log.info('ORES BACK '+k+' '+b.slice(0,8).join(' '));}return 'BACK '+s+' in '+n+' chunks';});}; 'ready'
+expect ^OUT [1-9]\d+ of [1-9]\d+ chunks :: oOut()
+expect ^WENT :: oGo(400)
+expect within 600 ^FULL :: oFull(400)
+expect within 300 ^HELD 0 :: oHeld()
+expect ORE WITHOUT NOTE 0$ :: oNotes(oGone,false)
+expect ^WENT :: oGo(0)
+expect within 600 ^FULL :: oFull(0)
+wait 300
+expect ^BACK 0 in [1-9]\d+ chunks :: oBack()
 logabsent NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError|is not saved with what a mod

@@ -1,0 +1,96 @@
+# Thermal Foundation's ores (CoFH World) against the ORIGINAL 1.12.2 game, and beside land the original game saved, with C2ME.
+# The original server makes and saves 19x19 chunks (spec forge1122cofh); every ore block is known by place and kind.
+#   A: a new world of the same seed, the same chunks: as much of every kind, counted from y 0 up (the land itself is today's). Below y 0 it is only told.
+#   B: the original's own world is opened: in its saved chunks every ore stands where it stood, nothing more and nothing less.
+#   C: the land beside the saved chunks is new: column by column about as much ore as the original has, no bare and no doubled rim.
+#   D: closed and opened again: the same numbers.
+mods: 1.12.2 CoFHCore-1.12.2
+mods: 1.12.2 CoFHWorld-1.12.2
+mods: 1.12.2 RedstoneFlux-1.12
+mods: 1.12.2 ThermalFoundation-1.12.2
+mods: . c2me-neoforge
+original: forge1122cofh
+failures: all
+world: minecraft:normal
+cmd /gamemode spectator @s
+js J=Java.type;oS=function(f){var o='not run';server.executeBlocking(function(){try{o=String(f(server.overworld()));}catch(e){o='error '+e;}});log.info('COFH '+o);return o;};cN=['copper','tin','silver','lead','aluminum','nickel','platinum','iridium','mithril'];cO={};cC=[];cA={};cOt={};cAt={};cMean=0;cCol={};cSeen={};'ready'
+js cMap=new (J('java.util.IdentityHashMap'))();cKind=function(b){var k=cMap.get(b);if(k===null||k===undefined){var s=String(b),m=/^Block\{thermalfoundation:ore(_deepslate)?\}(.*)$/.exec(s);k='';if(m){var q=/meta=(\d+)/.exec(m[2]);k=cN[q?+q[1]:0];cSeen[s]=1;}cMap.put(b,k);}return String(k);};'ready'
+js cRead=function(l,x,z){var c=l.getChunk(x,z),s=c.getSections(),lo=c.getMinBuildHeight(),t={},n=0,low=0;for(var i=0;i<s.length;i++){if(s[i].hasOnlyAir()||!s[i].maybeHas(function(b){return cKind(b)!='';}))continue;for(var y=0;y<16;y++)for(var a=0;a<16;a++)for(var b=0;b<16;b++){var k=cKind(s[i].getBlockState(a,y,b));if(k=='')continue;var h=lo+i*16+y;if(h<0){low++;continue;}n++;t[h*256+b*16+a]=k;}}return [n,t,low];};'ready'
+expect ^SEED 20241022 :: oS(function(l){return 'SEED '+l.getSeed();})
+expect ^ORIGINAL 361 chunks [1-9]\d{4} ores :: oS(function(l){var F=J('java.nio.file.Files'),p=mc.gameDirectory.toPath().resolve('saves').resolve('original-forge1122cofh').resolve('expected.json'),c=JSON.parse(String(F.readString(p))).census,n=0,at=c.names.indexOf('thermalfoundation:ore');c.chunks.forEach(function(e){var t={};cC.push([e[0],e[1]]);e[2].forEach(function(v,i){if(v%1024!=at)return;var k=cN[e[3][i]];t[Math.floor(v/1024)]=k;n++;cOt[k]=(cOt[k]||0)+1;});cO[e[0]+' '+e[1]]=t;});cMean=n/cC.length;return 'ORIGINAL '+cC.length+' chunks '+n+' ores, '+Math.round(cMean)+' a chunk';})
+# A
+js cLow=0;cNew=function(i){return oS(function(l){var n=0;cC.slice(i*19,i*19+19).forEach(function(q){var r=cRead(l,q[0],q[1]);n+=r[0];cLow+=r[2];for(var p in r[1])cAt[r[1][p]]=(cAt[r[1][p]]||0)+1;});return 'NEW '+i+' '+n;});};'ready'
+expect ^NEW 0 [1-9] :: cNew(0)
+expect ^NEW 1 [1-9] :: cNew(1)
+expect ^NEW 2 [1-9] :: cNew(2)
+expect ^NEW 3 [1-9] :: cNew(3)
+expect ^NEW 4 [1-9] :: cNew(4)
+expect ^NEW 5 [1-9] :: cNew(5)
+expect ^NEW 6 [1-9] :: cNew(6)
+expect ^NEW 7 [1-9] :: cNew(7)
+expect ^NEW 8 [1-9] :: cNew(8)
+expect ^NEW 9 [1-9] :: cNew(9)
+expect ^NEW 10 [1-9] :: cNew(10)
+expect ^NEW 11 [1-9] :: cNew(11)
+expect ^NEW 12 [1-9] :: cNew(12)
+expect ^NEW 13 [1-9] :: cNew(13)
+expect ^NEW 14 [1-9] :: cNew(14)
+expect ^NEW 15 [1-9] :: cNew(15)
+expect ^NEW 16 [1-9] :: cNew(16)
+expect ^NEW 17 [1-9] :: cNew(17)
+expect ^NEW 18 [1-9] :: cNew(18)
+js log.info('COFH STATES '+Object.keys(cSeen).join(' ; ').substring(0,280));'told'
+expect ^KINDS 0 off by more than a quarter :: oS(function(l){var o=[],bad=0;for(var k in cOt){var r=Math.round(100*(cAt[k]||0)/cOt[k]);o.push(k+' '+cOt[k]+'/'+(cAt[k]||0)+' '+r+'%');if(cOt[k]>=300&&(r<75||r>125))bad++;}for(var k in cAt)if(!cOt[k])o.push(k+' 0/'+cAt[k]);return 'KINDS '+bad+' off by more than a quarter: '+o.join(', ')+' | below 0: '+cLow;})
+# B
+title
+wait 60
+open original-forge1122cofh
+wait 100
+cmd /gamemode spectator @s
+js cOld=function(i){return oS(function(l){var s=0,lost=0,more=0,w=[];cC.slice(i*19,i*19+19).forEach(function(q){var r=cRead(l,q[0],q[1])[1],o=cO[q[0]+' '+q[1]];for(var p in o)if(r[p]==o[p])s++;else{lost++;w.push('-'+q+':'+p);}for(var p in r)if(o[p]!=r[p]){more++;w.push('+'+q+':'+p);}});if(w.length)log.info('COFH PLACES '+w.slice(0,12).join(' '));return 'SAVED '+i+' same '+s+' lost '+lost+' more '+more;});};'ready'
+expect ^SAVED 0 same [1-9]\d* lost 0 more 0$ :: cOld(0)
+expect ^SAVED 1 same [1-9]\d* lost 0 more 0$ :: cOld(1)
+expect ^SAVED 2 same [1-9]\d* lost 0 more 0$ :: cOld(2)
+expect ^SAVED 3 same [1-9]\d* lost 0 more 0$ :: cOld(3)
+expect ^SAVED 4 same [1-9]\d* lost 0 more 0$ :: cOld(4)
+expect ^SAVED 5 same [1-9]\d* lost 0 more 0$ :: cOld(5)
+expect ^SAVED 6 same [1-9]\d* lost 0 more 0$ :: cOld(6)
+expect ^SAVED 7 same [1-9]\d* lost 0 more 0$ :: cOld(7)
+expect ^SAVED 8 same [1-9]\d* lost 0 more 0$ :: cOld(8)
+expect ^SAVED 9 same [1-9]\d* lost 0 more 0$ :: cOld(9)
+expect ^SAVED 10 same [1-9]\d* lost 0 more 0$ :: cOld(10)
+expect ^SAVED 11 same [1-9]\d* lost 0 more 0$ :: cOld(11)
+expect ^SAVED 12 same [1-9]\d* lost 0 more 0$ :: cOld(12)
+expect ^SAVED 13 same [1-9]\d* lost 0 more 0$ :: cOld(13)
+expect ^SAVED 14 same [1-9]\d* lost 0 more 0$ :: cOld(14)
+expect ^SAVED 15 same [1-9]\d* lost 0 more 0$ :: cOld(15)
+expect ^SAVED 16 same [1-9]\d* lost 0 more 0$ :: cOld(16)
+expect ^SAVED 17 same [1-9]\d* lost 0 more 0$ :: cOld(17)
+expect ^SAVED 18 same [1-9]\d* lost 0 more 0$ :: cOld(18)
+# C. The spawn of the original saves up to 12 chunks out; from the 13th on the land is new
+js cX=cC[180][0];cZ=cC[180][1];cBe=function(d,say){return oS(function(l){var n=0,bare=0;for(var z=-9;z<=9;z++){var r=cRead(l,cX+d,cZ+z);n+=r[0];if(r[0]==0)bare++;}var b=cCol[d];cCol[d]=n;var p=Math.round(100*n/19/cMean);return say+' '+d+' '+(b===undefined?'':(b==n?'same ':'was '+b+' '))+p+'% '+n+' ores, bare chunks '+bare;});};'ready'
+expect ^BESIDE 10 (?:[5-9]\d|1[0-4]\d)% :: cBe(10,'BESIDE')
+expect ^BESIDE 11 (?:[5-9]\d|1[0-4]\d)% :: cBe(11,'BESIDE')
+expect ^BESIDE 12 (?:[5-9]\d|1[0-4]\d)% :: cBe(12,'BESIDE')
+expect ^BESIDE 13 (?:[5-9]\d|1[0-4]\d)% :: cBe(13,'BESIDE')
+expect ^BESIDE 14 (?:[5-9]\d|1[0-4]\d)% :: cBe(14,'BESIDE')
+expect ^BESIDE 15 (?:[5-9]\d|1[0-4]\d)% :: cBe(15,'BESIDE')
+expect ^BESIDE 16 (?:[5-9]\d|1[0-4]\d)% :: cBe(16,'BESIDE')
+expect ^BESIDE 17 (?:[5-9]\d|1[0-4]\d)% :: cBe(17,'BESIDE')
+expect ^BESIDE 18 (?:[5-9]\d|1[0-4]\d)% :: cBe(18,'BESIDE')
+# D
+reload
+wait 100
+cmd /gamemode spectator @s
+expect ^SAVED 0 same [1-9]\d* lost 0 more 0$ :: cOld(0)
+expect ^SAVED 18 same [1-9]\d* lost 0 more 0$ :: cOld(18)
+expect ^AGAIN 10 same :: cBe(10,'AGAIN')
+expect ^AGAIN 11 same :: cBe(11,'AGAIN')
+expect ^AGAIN 12 same :: cBe(12,'AGAIN')
+expect ^AGAIN 13 same :: cBe(13,'AGAIN')
+expect ^AGAIN 14 same :: cBe(14,'AGAIN')
+expect ^AGAIN 15 same :: cBe(15,'AGAIN')
+expect ^AGAIN 16 same :: cBe(16,'AGAIN')
+expect ^AGAIN 17 same :: cBe(17,'AGAIN')
+shot beside
+logabsent (NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError|AbstractMethodError|IllegalAccessError|VerifyError|Reported exception thrown)
