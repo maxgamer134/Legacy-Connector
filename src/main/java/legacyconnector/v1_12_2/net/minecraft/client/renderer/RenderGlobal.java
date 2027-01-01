@@ -382,11 +382,17 @@ public class RenderGlobal implements legacyconnector.v1_12_2.net.minecraft.clien
     }
 
     /** Every client tick, as 1.12 counted: a mod may keep the object and read the field from it. */
-    public static void mcc$countClouds() {
+    public static void mcc$tick() {
+        mcc$countClouds();
+        RenderGlobal global = instance;
+        // not when the object is only fetched: a mod puts its factory in and calls loadRenderers, which made one grid and not a second one before it
+        if (global != null && (global.mcc$madeBy != null || !ViewFrustum.mcc$gamesOwn(global.renderChunkFactory))) global.mcc$followFactory();
+    }
+
+    private static void mcc$countClouds() {
         RenderGlobal global = instance;
         var renderer = global == null ? null : net.minecraft.client.Minecraft.getInstance().levelRenderer;
         if (renderer != null) global.cloudTickCounter = renderer.getTicks();
-        if (global != null && (global.mcc$madeBy != null || !ViewFrustum.mcc$gamesOwn(global.renderChunkFactory))) global.mcc$followFactory();
     }
 
     /** The game's grid ({@link ViewFrustum}: a view of its sections); {@link #viewFrustum} is another one while a mod's factory makes the chunks. */
