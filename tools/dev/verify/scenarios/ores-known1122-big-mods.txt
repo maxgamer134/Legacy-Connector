@@ -1,0 +1,33 @@
+# Tinkers' Construct, Ender IO and Thaumcraft with a modern mod's metals (#838): each asks for ore names while it loads, and writes recipes for what it
+# finds. They start as before, have the recipes of the metals that are there, none of those that are not, and no recipe twice.
+# judge: inventory of EnderIO, Thaumcraft and Tinkers items drawn, no missing texture.
+mods: 1.12.2 Mantle-1.12
+mods: 1.12.2 TConstruct-1.12.2-2.13
+mods: 1.12.2 EnderIO-1.12.2-5.3.72
+mods: 1.12.2 EnderCore-1.12.2-0.5.78
+mods: 1.12.2 Thaumcraft-1.12.2-6.1
+mods: 1.12.2 Baubles-1.12
+mods: . Mekanism-1.21.1-10.7
+cmd /gamerule doMobSpawning false
+cmd /time set noon
+cmd /fill -6 148 -6 6 148 6 minecraft:stone
+cmd /tp @s 0.5 149 0.5 0 0
+cmd /clear @s
+wait 20
+js lcJ=Java.type;lcR=lcJ("net.minecraft.core.registries.BuiltInRegistries");lcRL=function(s){return lcJ("net.minecraft.resources.ResourceLocation").parse(s);};lcOn=function(f){var o="";server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);o=String(f(p,p.serverLevel()));}catch(x){o="failed "+x;}});return o;};lcS=lcJ("org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122");lcIS=function(id){return new (lcJ("net.minecraft.world.item.ItemStack"))(lcR.ITEM.get(lcRL(id)));};lcId=function(s){return lcR.ITEM.getKey(s.getItem())+"*"+s.getCount();};lcOld=function(s){return lcId(lcS.toModern(s));};lcEach=function(c,f){var o=[];for(var i=c.iterator();i.hasNext();)o.push(f(i.next()));return o;};lcTwice=function(keys){var seen={},two=[];keys.forEach(function(k){if(seen[k]===1)two.push(k);seen[k]=(seen[k]||0)+1;});return keys.length+" twice "+two.length+" "+two.sort().slice(0,12).join(" ; ");}; "x"
+# the metals that are there, and silver, which is not
+expect ^crucible copper true tin true lead true silver false$ :: lcOn(function(){var c=lcJ("thaumcraft.api.ThaumcraftApi").getCraftingRecipes();return "crucible "+["copper","tin","lead","silver"].map(function(m){return m+" "+c.containsKey(new (lcJ("legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation"))("thaumcraft:metal_purification_"+m));}).join(" ");})
+js lcAlloys=function(){return lcEach(lcJ("crazypants.enderio.base.recipe.alloysmelter.AlloyRecipeManager").getInstance().getRecipes(),function(r){return lcOld(r.getOutput())+" <- "+lcEach(r.getInputStackAlternatives(),function(l){return lcEach(l,lcOld).sort().join("/");}).sort().join(" + ");});}; "x"
+expect ^alloys bronze [1-9]\d* steel [1-9]\d* electrum 0$ :: lcOn(function(){var a=lcAlloys();return "alloys "+["bronze","steel","electrum"].map(function(m){return m+" "+a.filter(function(k){return k.indexOf("ingot_"+m+"*")>=0&&k.indexOf("ingot_"+m+"*")<k.indexOf(" <- ");}).length;}).join(" ");})
+# nothing twice
+expect ^alloys \d+ twice 0 $ :: lcOn(function(){return "alloys "+lcTwice(lcAlloys());})
+expect ^melting \d+ twice 0 $ :: lcOn(function(){return "melting "+lcTwice(lcEach(lcJ("slimeknights.tconstruct.library.TinkerRegistry").getAllMeltingRecipies(),function(r){return r.output.getFluid().getName()+" "+r.output.amount+" <- "+lcEach(r.input.getInputs(),lcOld).sort().join("/");}));})
+expect ^recipes \d+ twice 0 $ :: lcOn(function(p,l){var n=0;return "recipes "+lcTwice(lcEach(server.getRecipeManager().getRecipes(),function(h){var r=h.value();if(!/^(minecraft|c|legacyconnector.*|tconstruct|enderio|endercore|thaumcraft)$/.test(h.id().getNamespace()))return "other "+n++;var g=r.getIngredients();if(g.isEmpty()||r.isSpecial())return "special "+n++;var w="";try{w=r.getWidth()+"x"+r.getHeight();}catch(x){}var s=r.getResultItem(l.registryAccess());return String(lcR.RECIPE_TYPE.getKey(r.getType()))+" "+lcId(s)+" "+s.getComponentsPatch()+" "+w+" <- "+lcEach(g,function(i){return Java.from(i.getItems()).map(function(x){return lcId(x)+x.getComponentsPatch();}).sort().join("/");}).join(" + ");}));})
+cmd /give @s enderio:block_alloy_smelter
+cmd /give @s thaumcraft:crucible
+cmd /give @s tconstruct:pickaxe
+cmd /give @s mekanism:ingot_tin 16
+cmd /give @s mekanism:ingot_bronze 16
+logabsent NoSuchMethodError|AbstractMethodError|NoClassDefFoundError
+wait 20
+shot big-mods

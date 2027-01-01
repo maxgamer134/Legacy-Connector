@@ -140,12 +140,18 @@ class StartOres1710Test {
     @Test
     void whatIsNotRegisteredIsNotThere() {
         var packs = List.of(pack("mod", "c/tags/item/ingots/start_test_gaps.json",
-                "{\"values\": [\"mod:later\", \"minecraft:air\", \"minecraft:netherite_scrap\", \"minecraft:stone_of_nobody\"]}",
-                "c/tags/item/ingots/start_test_none.json", "{\"values\": [\"mod:later\"]}"));
+                "{\"values\": [\"starttest1710:later\", \"minecraft:air\", \"minecraft:netherite_scrap\", \"minecraft:stone_of_nobody\"]}",
+                "c/tags/item/ingots/start_test_none.json", "{\"values\": [\"starttest1710:later\"]}"));
         StartTags.begin(() -> packs);
-        assertEquals(List.of(Items.NETHERITE_SCRAP), items(OreDictionary.getOres("ingotStartTestGaps")));
+        List<ItemStack> kept = OreDictionary.getOres("ingotStartTestGaps");
+        assertEquals(List.of(Items.NETHERITE_SCRAP), items(kept));
         assertTrue(OreDictionary.getOres("ingotStartTestNone", false).isEmpty());
         assertFalse(OreDictionary.doesOreNameExist("ingotStartTestNone"));
+        if (net.minecraft.core.registries.BuiltInRegistries.ITEM instanceof net.minecraft.core.MappedRegistry<?> r) r.unfreeze(); // left open, as the other tests do
+        Item later = net.minecraft.core.Registry.register(net.minecraft.core.registries.BuiltInRegistries.ITEM,
+                net.minecraft.resources.ResourceLocation.parse("starttest1710:later"), new Item(new Item.Properties()));
+        assertEquals(List.of(later, Items.NETHERITE_SCRAP), items(kept), "registered meanwhile: there at the next look");
+        assertTrue(OreDictionary.doesOreNameExist("ingotStartTestNone"));
     }
 
     /** A mod registers what it found under the name again, and keeps the list: one entry before and after the tags are bound, its own first. */
