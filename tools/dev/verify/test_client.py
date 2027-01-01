@@ -107,6 +107,29 @@ class ParseTest(unittest.TestCase):
         finally:
             client.time.sleep = saved
 
+    def test_a_failed_expect_tells_its_first_answer(self):
+        """The first ask places a block and answers; from the second on the block is there and the line answers otherwise."""
+        class Cl:
+            asks = 0
+
+            def send(self, line, timeout):
+                self.asks += 1
+                clock[0] += 10
+                return "fence wall" if self.asks == 1 else "no block"
+        clock = [0]
+        saved = client.time.sleep, client.time.time
+        client.time.sleep, client.time.time = lambda s: None, lambda: clock[0]
+        try:
+            st = client.parse_scenario("x", "expect ^fence wall torch$ :: f()").steps[0]
+            self.assertEqual("expected /^fence wall torch$/ but the game answered: fence wall (and at ask 2: no block)", client.run_step(Cl(), st))
+            st = client.parse_scenario("x", "expect ^no block$ :: f()").steps[0]
+            out = io.StringIO()
+            with contextlib.redirect_stderr(out):
+                self.assertIsNone(client.run_step(Cl(), st))
+            self.assertIn("line 1 matched at ask 2, first answer: fence wall", out.getvalue())
+        finally:
+            client.time.sleep, client.time.time = saved
+
     def test_fatal_fall(self):
         def line(text):
             return client.fatal_fall(client.parse_scenario("x", text))
