@@ -1,0 +1,28 @@
+# A map whose upper half is mapped and whose lower half is not, in BiblioCraft's map frame for 1.12.2, which draws it through 1.12.2's MapItemRenderer: the
+# unmapped half is see-through (the frame's back is seen), and what is drawn after the map is drawn as ever.
+mods: 1.12.2 BiblioCraft[v2.4.5][MC1.12.2]
+world: minecraft:flat
+failures: all
+cmd /tp @s 0.5 100 0.5 0 0
+cmd /fill -3 99 -3 3 99 3 minecraft:stone
+cmd /fill -3 100 3 3 104 3 minecraft:smooth_stone
+cmd /tp @s 0.5 100 0.5 0 0
+wait 40
+expect ^frame bibliocraft:\S+ map 5$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var T=Java.type,L=server.overworld(),p=server.getPlayerList().getPlayers().get(0);var I=T('net.minecraft.core.registries.BuiltInRegistries').ITEM,S=T('net.minecraft.world.item.ItemStack'),M=T('net.minecraft.world.level.saveddata.maps.MapId'),f=null,j=I.iterator();while(f===null&&j.hasNext()){var k=j.next();if((''+I.getKey(k)).indexOf('mapframe')>=0)f=k;}var m=T('net.minecraft.world.level.saveddata.maps.MapItemSavedData').createFresh(1000000,1000000,0,false,false,L.dimension());for(var i=0;i<8192;i++)m.colors[i]=6;L.setMapData(new M(5),m);var s=new S(T('net.minecraft.world.item.Items').FILLED_MAP);s.set(T('net.minecraft.core.component.DataComponents').MAP_ID,new M(5));p.getInventory().clearContent();p.getInventory().setItem(0,new S(f,4));p.getInventory().setItem(1,s);p.inventoryMenu.broadcastChanges();return 'frame '+I.getKey(f)+' map '+s.get(T('net.minecraft.core.component.DataComponents').MAP_ID).id();}catch(e){return 'threw '+e;}}})).join()
+wait 20
+slot 0
+wait 5
+use
+wait 10
+slot 1
+wait 20
+use
+wait 10
+slot 5
+expect ^has the map$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var T=Java.type,L=server.overworld(),p=server.getPlayerList().getPlayers().get(0);var t=T('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122').wrap(L).getTileEntity(new (T('legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos'))(0,101,2));return t===null?'no frame '+L.getBlockState(new (T('net.minecraft.core.BlockPos'))(0,101,2)):t.getHasMap()?'has the map':'no map';}catch(e){return 'threw '+e;}}})).join()
+js mc.options.hideGui = true
+cmd /tp @s 0.5 100 1.7 0 0
+wait 60
+shot bibliocraft1122-map-frame
+expect ^green 1 black 0$ :: (function(){var i=Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget()),g=0,b=0,o=[];[0.36,0.64].forEach(function(y){var c=i.getPixelRGBA((i.getWidth()*0.5)|0,(i.getHeight()*y)|0),R=c&255,G=(c>>8)&255,B=(c>>16)&255;o.push(R+' '+G+' '+B);if(R+G+B<40)b++;else if(G>R+15&&G>B+15)g++;});i.close();log.info('MAPFRAME '+o.join(' / '));return 'green '+g+' black '+b;})()
+js mc.options.hideGui = false
