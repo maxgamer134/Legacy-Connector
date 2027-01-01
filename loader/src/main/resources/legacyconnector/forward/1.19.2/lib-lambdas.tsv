@@ -24,3 +24,5 @@ dev/architectury/event/events/client/ClientGuiEvent$ContainerScreenRenderForegro
 dev/architectury/event/events/client/ClientGuiEvent$RenderHud	renderHud	(Lcom/mojang/blaze3d/vertex/PoseStack;F)V	(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/client/DeltaTracker;)V	org/kylebeep/legacyconnector/v1_19_2/migrate/Gui1192.pose,org/kylebeep/legacyconnector/v1_20_1/migrate/ApiCompatClient.deltaPartial
 # a drawable of a screen written as a lambda or method reference (addRenderableOnly(this::drawGauge))
 net/minecraft/client/gui/components/Renderable	render	(Lcom/mojang/blaze3d/vertex/PoseStack;IIF)V	(Lnet/minecraft/client/gui/GuiGraphics;IIF)V	org/kylebeep/legacyconnector/v1_19_2/migrate/Gui1192.pose,-,-,-
+# the tooltip of an option or a cycle button: up to 1.19.2 a function that answered its lines (Jade, Simple Voice Chat)
+net/minecraft/client/OptionInstance$TooltipSupplier	apply	(Ljava/lang/Object;)Ljava/lang/Object;	(Ljava/lang/Object;)Lnet/minecraft/client/gui/components/Tooltip;	-,org/kylebeep/legacyconnector/v1_19_2/client/OptionTooltips1192.tooltip

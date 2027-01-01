@@ -38,6 +38,9 @@ public final class CoremodGetters1122 {
     static final Getter QUANTITY_BONUS = getter("net/minecraft/block/", "quantityDroppedWithBonus/2");
     static final Getter QUANTITY_STATE = getter("net/minecraft/block/", "quantityDropped/3");
 
+    /** Forge's ItemArrow.isInfinite: whether a shot keeps the arrow. */
+    public static final Getter ARROW = getter("net/minecraft/item/ItemArrow", "isInfinite/3");
+
     private CoremodGetters1122() {}
 
     private static Getter getter(String prefix, String method) {

@@ -37,13 +37,21 @@ public final class OldCommands1710 {
     /** The same with at least the permission of a level: a mod that called a command's {@code processCommand} itself was not asked for any. Without a sender it is the server's. */
     public static int run(net.minecraft.server.MinecraftServer server, ICommandSender sender, String line, int atLeast) {
         if (server == null) return 0;
+        if (sender != null && line.startsWith("playsound ") && (atLeast >= 2 || sender.canCommandSenderUseCommand(2, "playsound"))) {
+            var each = forEachHearer(line, token -> legacyconnector.v1_7_10.net.minecraft.command.PlayerSelector.matchPlayers(sender, token));
+            if (each != null) {
+                int runs = 0;
+                for (String one : each) runs += run(server, sender, one, atLeast);
+                return runs;
+            }
+        }
         boolean raining = server.overworld().getLevelData().isRaining();
         if (sender == null) return atLeast == 0 ? 0 : NativeCommands.run(server.createCommandSourceStack(), NativeCommands.downfall(translate("/" + line), raining));
         var world = sender.getEntityWorld();
         var level = world != null && world.mcc$levelObject() instanceof net.minecraft.server.level.ServerLevel l ? l : server.overworld();
         var entity = sender instanceof legacyconnector.v1_7_10.net.minecraft.entity.Entity e ? e.mcc$entity() : null;
         var block = sender.getPlayerCoordinates();
-        Vec3 at = entity != null ? entity.position() : block == null ? Vec3.ZERO : new Vec3(block.posX + 0.5D, block.posY, block.posZ + 0.5D);
+        Vec3 at = place(line, entity == null ? null : entity.position(), block, name -> hearer(sender, name));
         // a player typed what a command block holds
         String now = NativeCommands.downfall(atLeast == 0 && sender instanceof CommandBlockLogic ? line : translate("/" + line), raining), name = now.split(" ", 2)[0];
         boolean feedback = !(entity instanceof net.minecraft.world.entity.player.Player) || level.getGameRules().getBoolean(net.minecraft.world.level.GameRules.RULE_SENDCOMMANDFEEDBACK);
@@ -60,6 +68,48 @@ public final class OldCommands1710 {
         if (refused == null) return NativeCommands.run(source, now);
         sender.addChatMessage(answers.text(refused, true));
         return 0;
+    }
+
+    /** Commands that counted {@code ~} from the sender's block ({@code getPlayerCoordinates}); the others, like tp, from where an entity is. */
+    private static final java.util.Set<String> BY_BLOCK = java.util.Set.of("setblock", "testforblock", "playsound", "spawnpoint", "setworldspawn");
+
+    /** The block of the one player a command names; null when there is none, and the command says so itself. */
+    private static legacyconnector.v1_7_10.net.minecraft.util.ChunkCoordinates hearer(ICommandSender sender, String name) {
+        try {
+            return legacyconnector.v1_7_10.net.minecraft.command.CommandBase.getPlayer(sender, name).getPlayerCoordinates();
+        } catch (legacyconnector.v1_7_10.net.minecraft.command.CommandException e) {
+            return null;
+        }
+    }
+
+    /**
+     * {@code CommandHandler.executeCommand} found the players of a selector once and ran the command for each, under its name; null for a line that names one.
+     */
+    static List<String> forEachHearer(String line, java.util.function.Function<String, legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayerMP[]> selector) {
+        String[] words = line.trim().split(" +");
+        if (words.length < 3 || !words[2].startsWith("@")) return null;
+        var players = selector.apply(words[2]);
+        if (players == null) return null;
+        List<String> out = new ArrayList<>();
+        for (var player : players) {
+            words[2] = player.getCommandSenderName();
+            out.add(String.join(" ", words));
+        }
+        return out;
+    }
+
+    /** Where the line counts from. {@code summon} went from the middle of the block, {@code playsound} from the block of the player who hears it. */
+    static Vec3 place(String line, Vec3 entity, legacyconnector.v1_7_10.net.minecraft.util.ChunkCoordinates block,
+            java.util.function.Function<String, legacyconnector.v1_7_10.net.minecraft.util.ChunkCoordinates> players) {
+        String[] words = line.trim().split(" +");
+        String name = words[0];
+        if (name.equals("playsound") && words.length > 2) {
+            var hears = players.apply(words[2]);
+            if (hears != null) return new Vec3(hears.posX, hears.posY, hears.posZ);
+        }
+        if (block != null && BY_BLOCK.contains(name)) return new Vec3(block.posX, block.posY, block.posZ);
+        if (entity != null && (block == null || !name.equals("summon"))) return entity;
+        return block == null ? Vec3.ZERO : new Vec3(block.posX + 0.5D, block.posY, block.posZ + 0.5D);
     }
 
     public static String translate(String line) {

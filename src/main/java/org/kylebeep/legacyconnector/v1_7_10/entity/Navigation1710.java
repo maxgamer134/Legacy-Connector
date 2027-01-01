@@ -22,6 +22,20 @@ public class Navigation1710 extends GroundPathNavigation {
     }
 
     /**
+     * Whether ground is no further below {@code from} than {@code fall}: 1.7.10's search asked for no footing, but went down that far at most from cell to cell.
+     * Where the game's search starts for a mob in the air ({@code WalkNodeEvaluator.getStart}), the first block below it that is in the way.
+     */
+    public static boolean groundBelow(net.minecraft.world.level.BlockGetter level, net.minecraft.core.BlockPos from, int fall) {
+        var at = from.mutable();
+        for (int down = 0; down <= fall && at.getY() > level.getMinBuildHeight(); down++) {
+            at.move(net.minecraft.core.Direction.DOWN);
+            var state = level.getBlockState(at);
+            if (!state.isAir() && !state.isPathfindable(net.minecraft.world.level.pathfinder.PathComputationType.LAND)) return true;
+        }
+        return false;
+    }
+
+    /**
      * What a mob wider than a block stands on. 1.7.10's {@code PathFinder} looked at the cells under the mob one after the other, from its low corner, and
      * the first that is not free decided: ground there carries the mob, water or lava there shuts the place. The modern search takes ground under any of the
      * cells, so a wide mob that avoids water walked with its low corner over it.

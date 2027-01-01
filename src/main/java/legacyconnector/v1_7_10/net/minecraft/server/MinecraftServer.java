@@ -156,7 +156,7 @@ public class MinecraftServer implements ICommandSender, Runnable {
     }
 
     public static long getSystemTimeMillis() {
-        return System.nanoTime() / 1000000L;
+        return System.currentTimeMillis();
     }
 
     public boolean isCommandBlockEnabled() {

@@ -27,6 +27,19 @@ public class GuiScreen extends Gui implements GuiYesNoCallback {
     private long lastMouseEvent;
     protected int touchValue;
 
+    /**
+     * The game shows its own screen for this object, a mod's {@code new GuiOptions(...)}, and mods see that screen as {@code view}. In 1.7.10 the two were
+     * one: the mod's object gets the size, the renderer and the very button list of the view, so what the mod keeps works on what is shown.
+     */
+    public void mcc$twinOf(GuiScreen view) {
+        mc = view.mc;
+        fontRendererObj = view.fontRendererObj;
+        width = view.width;
+        height = view.height;
+        buttonList = view.buttonList;
+        labelList = view.labelList;
+    }
+
     public void drawScreen(int mouseX, int mouseY, float partialTicks) {
         if (org.kylebeep.legacyconnector.v1_7_10.client.ModernViews1710.drawGame(this)) return; // the game's own screen, in a mod's version of it
         for (int i = 0; i < buttonList.size(); ++i) ((GuiButton) buttonList.get(i)).drawButton(mc, mouseX, mouseY);

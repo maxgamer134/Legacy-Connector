@@ -141,15 +141,15 @@ public class LanguageMap {
     /**
      * Mods translate while loading (an enum constant's constructor calling {@code I18n.translateToLocal}), before the game has loaded their
      * language files: 1.12's table already held them (Forge injected every mod's lang file). The converted {@code en_us.json} files of the
-     * 1.12 mods' jars are read directly; the table is rebuilt only when more legacy mods have appeared since.
+     * mods' jars are read directly, the 1.12 mods' first; the table is rebuilt only when more legacy mods have appeared since. The other
+     * versions' mods count too: their items are in the ore dictionary, and a mod asks whether an ore's name can be translated before it uses it.
      */
     private static String earlyEntry(String key) {
         var mods = org.kylebeep.legacyconnector.core.LegacyMods.all();
         Map<String, String> table = Early.table;
         if (table == null || Early.mods != mods.size()) {
             final Map<String, String> built = new java.util.HashMap<>();
-            for (var rec : mods) {
-                if (!"1.12.2".equals(rec.version)) continue;
+            for (var rec : ownVersionFirst(mods)) {
                 try {
                     var file = rec.container.getModInfo().getOwningFile().getFile();
                     java.nio.file.Path assets = file.findResource("assets");
@@ -178,7 +178,13 @@ public class LanguageMap {
         }
         String text = table.get(key);
         // words given in code: the game's own table has them only after its next resource load, a dedicated server's never
-        return text != null ? text : org.kylebeep.legacyconnector.core.pack.GeneratedTranslations.get("en_us", key);
+        return text != null || key == null ? text : org.kylebeep.legacyconnector.core.pack.GeneratedTranslations.get("en_us", key);
+    }
+
+    static java.util.List<org.kylebeep.legacyconnector.core.LegacyModRecord> ownVersionFirst(java.util.Collection<org.kylebeep.legacyconnector.core.LegacyModRecord> mods) {
+        var out = new java.util.ArrayList<>(mods);
+        out.sort(java.util.Comparator.comparing(rec -> !"1.12.2".equals(rec.version)));
+        return out;
     }
 
     public synchronized String translateKeyFormat(String key, Object... format) {

@@ -175,6 +175,9 @@ final class SetView {
         if (!c.renamedAccessors.isEmpty()) s.append("|renamed=").append(new TreeMap<>(c.renamedAccessors));
         if (c.accessorsGone) s.append("|gone");
         if (!c.selfCallRenamed.isEmpty()) s.append("|selfCalls=").append(new java.util.TreeSet<>(c.selfCallRenamed));
+        if (!c.selfCallUndecided.isEmpty()) s.append("|selfCallsUndecided=").append(new TreeMap<>(c.selfCallUndecided));
+        if (!c.selfCallBelow.isEmpty()) s.append("|selfCallsBelow=").append(new TreeMap<>(c.selfCallBelow));
+        if (c.selfCallGame != null) s.append("|selfCallsGame=").append(c.selfCallGame).append(new java.util.TreeSet<>(c.selfCallDeclares));
         if (!c.mixinTargets.isEmpty()) s.append("|targets=").append(c.mixinTargets);
         if (!c.mixinMethods.isEmpty()) s.append("|mixinMethods=").append(new java.util.TreeSet<>(c.mixinMethods));
         if (!c.mixinInterfaces.isEmpty()) s.append("|mixinInterfaces=").append(c.mixinInterfaces);

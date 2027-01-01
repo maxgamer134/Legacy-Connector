@@ -48,14 +48,16 @@ public class DedicatedServer extends MinecraftServer {
         mcc$pending.add(new ServerCommand(command, sender));
     }
 
-    /** Runs the queued console commands through the command manager (the host runs its own console queue itself). */
+    /** Runs the queued console commands through the command manager, each tick (the host runs its own console queue itself). */
     public void executePendingCommands() {
-        List<ServerCommand> todo;
-        synchronized (mcc$pending) {
-            todo = new ArrayList<>(mcc$pending);
-            mcc$pending.clear();
+        while (true) {
+            ServerCommand c;
+            synchronized (mcc$pending) {
+                if (mcc$pending.isEmpty()) return;
+                c = mcc$pending.remove(0);
+            }
+            getCommandManager().executeCommand(c.sender, c.command);
         }
-        for (ServerCommand c : todo) getCommandManager().executeCommand(c.sender, c.command);
     }
 
     public boolean allowSpawnMonsters() {

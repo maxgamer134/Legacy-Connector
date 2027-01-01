@@ -435,10 +435,13 @@ public final class MiscCompat {
     public static net.minecraft.network.codec.StreamCodec serializerCodec(Object serializer) {
         java.lang.reflect.Method write = null;
         java.lang.reflect.Method read = null;
-        for (java.lang.reflect.Method m : Declared.methods(serializer.getClass())) {
-            if (m.isBridge() || m.isSynthetic()) continue;
-            if (m.getName().equals("write") && m.getParameterCount() == 2 && net.minecraft.network.FriendlyByteBuf.class.isAssignableFrom(m.getParameterTypes()[0])) write = m;
-            if (m.getName().equals("read") && m.getParameterCount() == 1 && net.minecraft.network.FriendlyByteBuf.class.isAssignableFrom(m.getParameterTypes()[0])) read = m;
+        // both belonged to the interface, so they are public and may come from a base class or another interface; the one that takes any Object is the
+        // interface's own shape (a compiler's bridge where the class names its value type)
+        for (java.lang.reflect.Method m : Declared.publicMethods(serializer.getClass())) {
+            Class<?>[] p = m.getParameterTypes();
+            if (p.length == 0 || !net.minecraft.network.FriendlyByteBuf.class.isAssignableFrom(p[0])) continue;
+            if (p.length == 2 && m.getName().equals("write") && (write == null || p[1] == Object.class)) write = m;
+            if (p.length == 1 && m.getName().equals("read") && (read == null || !m.isBridge())) read = m;
         }
         if (write == null || read == null) throw new IllegalStateException("legacy EntityDataSerializer without write/read: " + serializer.getClass());
         final java.lang.reflect.Method w = write;

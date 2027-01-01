@@ -46,9 +46,14 @@ public final class OptionTooltips1192 {
         return value -> {
             Object made = factory.apply(Minecraft.getInstance());
             if (made instanceof OptionInstance.TooltipSupplier s) return s.apply(value);
-            if (made instanceof Function lines && lines.apply(value) instanceof List<?> list && !list.isEmpty()) return Tooltip.create(text(list));
-            return null;
+            return made instanceof Function lines ? tooltip(lines.apply(value)) : null;
         };
+    }
+
+    /** What a 1.19.2 {@code TooltipSupplier} answered (its lines, none for no tooltip) as the tooltip 1.19.3 asks for. */
+    public static Tooltip tooltip(Object answer) {
+        if (answer instanceof Tooltip made) return made;
+        return answer instanceof List<?> lines && !lines.isEmpty() ? Tooltip.create(text(lines)) : null;
     }
 
     /** 1.19.2 tooltip lines (formatted sequences) as one component, a line break between them. */

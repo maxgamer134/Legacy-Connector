@@ -394,6 +394,14 @@ public final class VanillaSwap1122 {
         return true;
     }
 
+    /** A potion type registered under a vanilla one's name: the game's potion of that name gives its effects from now on, and the constant answers it. */
+    public static void adoptPotionType(legacyconnector.v1_12_2.net.minecraft.potion.PotionType original, legacyconnector.v1_12_2.net.minecraft.potion.PotionType replacement) {
+        org.kylebeep.legacyconnector.v1_12_2.entity.PotionTypes1122.register(replacement);
+        int statics = constants(legacyconnector.v1_12_2.net.minecraft.init.PotionTypes.class, original, replacement);
+        LoggerFactory.getLogger("LegacyConnector/Potions").info("Registry override: {} now has the effects of {}'s type in place of the vanilla one's ({} constant(s) answer it)",
+                replacement.getRegistryName(), legacyconnector.v1_12_2.net.minecraftforge.registries.IForgeRegistryEntry.Impl.mcc$activeModId(), statics);
+    }
+
     /**
      * An item registered under a vanilla item's name: legacy lookups and {@code Items} constants answer it and its stacks are the vanilla
      * item's, but the vanilla modern item keeps its own behaviour (a loss, logged).

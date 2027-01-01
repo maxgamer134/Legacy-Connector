@@ -41,13 +41,19 @@ public final class ReplacedEnd {
 
     private ReplacedEnd() {}
 
-    /** The mod's End provider class, or null when the End is the game's. */
+    /** The mod's provider class of the End, or null while it is the game's. Forge made the world's provider of it whatever it changes. */
     public static Class<?> provider() {
-        return LegacyConfig.replacedEnd() ? DimensionManager.mcc$replacedGeneratorProvider(1) : null;
+        Class<?> provider = DimensionManager.mcc$providerClassOf(1);
+        return provider == null || provider.getName().startsWith("legacyconnector.") || !LegacyConfig.replacedEnd() ? null : provider;
+    }
+
+    /** {@link #provider()} when it brings a chunk generator of its own, else null. When a 1.12.2 mod makes the land as well, that one does, as in the Nether. */
+    public static Class<?> terrainProvider() {
+        return provider() == null || org.kylebeep.legacyconnector.v1_12_2.dimension.Dimensions1122.replacedEndTerrain() != null ? null : DimensionManager.mcc$replacedGeneratorProvider(1);
     }
 
     static synchronized void contribute(Map<String, Supplier<byte[]>> out) {
-        Class<?> provider = provider();
+        Class<?> provider = terrainProvider();
         if (provider == null) return;
         put(out, "data/legacyconnector/dimension_type/replaced_end.json", """
                 {"ultrawarm":false,"natural":false,"coordinate_scale":1.0,"has_skylight":false,"has_ceiling":false,"ambient_light":0.0,

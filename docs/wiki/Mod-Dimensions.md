@@ -378,6 +378,11 @@ multi-part boss) opens an end gateway when it dies. Not available: dragon breath
 and respawning the vanilla dragon with crystals. Chunks that already exist keep their old terrain, so a new world (or a
 deleted `DIM1`) is needed to see the mod's End. Config `dimensions.replacedEnd`.
 
+A provider registered for the End that brings no chunk generator is the End's provider all the same (1.7.10 and 1.12.2), as in the Nether and the overworld: the
+land, the biomes and the dragon fight stay the game's, everything else the provider answers is asked. In all three of the game's dimensions what such a provider
+overrides of the time, the weather, beds, maps, the colours of sky and fog, the clouds, the sunrise and the light table counts; what it leaves alone stays as the game
+has it. Respawn anchors keep working in the Nether. Not seen in a game client yet.
+
 The 1.7.10 End provider every such mod extends (`ChunkProviderEnd`) runs Forge's surface pass after its terrain: the overridable
 `replaceBiomeBlocks(x, z, blocks, biomes, meta)`, which posts `ChunkProviderEvent.ReplaceBiomeBlocks`, and its `populate` posts
 `PopulateChunkEvent.Pre`/`Post`. Mods record their map-gen structures in that override: Hardcore Ender Expansion's biome islands

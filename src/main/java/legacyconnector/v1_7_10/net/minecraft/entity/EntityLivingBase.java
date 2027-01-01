@@ -1401,7 +1401,12 @@ public abstract class EntityLivingBase extends Entity {
     protected float applyArmorCalculations(DamageSource source, float amount) {
         if (source == null || source.isUnblockable()) return amount;
         int armor = 25 - Math.min(25, Math.max(0, getTotalArmorValue()));
+        damageArmor(amount);
         return amount * armor / 25.0F;
+    }
+
+    public final void mcc$damageArmor(float damage) {
+        damageArmor(damage);
     }
 
     public final float mcc$applyArmorCalculations(DamageSource source, float amount) {
@@ -1528,9 +1533,10 @@ public abstract class EntityLivingBase extends Entity {
         if (mcc$entity instanceof LivingEntity l) l.hurtDuration = 10;
     }
 
-    /** The client's side of an effect ending: removes the effect with that id from this view. */
+    /** The client's side of an effect ending: the effect with that id is forgotten, nothing else happens. */
     public void removePotionEffectClient(int potionId) {
-        removePotionEffect(potionId);
+        var holder = mcc$entity == null ? null : org.kylebeep.legacyconnector.v1_7_10.bridge.PotionBridge.effectOrNull(potionId);
+        if (holder != null && mcc$living() != null) mcc$living().removeEffectNoUpdate(holder);
     }
 
     /** For the hosts (HostForwards1710): the mod's {@code collideWithNearbyEntities}. */

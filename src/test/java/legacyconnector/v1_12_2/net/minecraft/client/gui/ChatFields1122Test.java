@@ -31,6 +31,17 @@ class ChatFields1122Test {
         assertEquals(319, GuiNewChat.calculateChatboxWidth(0.999F));
     }
 
+    /** A mod finds the line it printed with an id of its own, to take it away or to change it. */
+    @Test
+    void aLineKeepsTheIdItWasPrintedWith() throws Exception {
+        var made = GuiNewChat.class.getDeclaredMethod("signature", int.class);
+        made.setAccessible(true);
+        assertEquals(5, GuiNewChat.idOf((net.minecraft.network.chat.MessageSignature) made.invoke(null, 5)));
+        assertEquals(-7, GuiNewChat.idOf((net.minecraft.network.chat.MessageSignature) made.invoke(null, -7)));
+        assertEquals(0, GuiNewChat.idOf(null));
+        assertEquals(0, GuiNewChat.idOf(new net.minecraft.network.chat.MessageSignature(new byte[256])), "a player's line");
+    }
+
     @Test
     void chatLinesAreTheReceivedMessagesWithTheirTicks() throws Exception {
         try (RunningGame game = new RunningGame()) {

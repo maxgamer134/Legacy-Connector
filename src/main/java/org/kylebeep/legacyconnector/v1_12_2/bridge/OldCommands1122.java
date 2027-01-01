@@ -50,7 +50,7 @@ public final class OldCommands1122 {
         var entity = sender.getCommandSenderEntity();
         var exact = sender.getPositionVector();
         var block = sender.getPosition();
-        Vec3 at = exact != null && (exact.x != 0 || exact.y != 0 || exact.z != 0) || block == null ? exact == null ? Vec3.ZERO : new Vec3(exact.x, exact.y, exact.z)
+        Vec3 at = block != null && byBlock(line) ? new Vec3(block.getX(), block.getY(), block.getZ()) : exact != null && (exact.x != 0 || exact.y != 0 || exact.z != 0) || block == null ? exact == null ? Vec3.ZERO : new Vec3(exact.x, exact.y, exact.z)
                 : new Vec3(block.getX() == 0 ? 0 : block.getX() + 0.5D, block.getY(), block.getZ() == 0 ? 0 : block.getZ() + 0.5D);
         var answers = new OldAnswers1122(line);
         var source = NativeCommands.source(server, level, at, entity == null ? null : entity.mcc$modern(),
@@ -80,6 +80,14 @@ public final class OldCommands1122 {
         return sender instanceof legacyconnector.v1_12_2.net.minecraft.tileentity.CommandBlockBaseLogic block ? block.shouldTrackOutput()
                 : sender instanceof org.kylebeep.legacyconnector.core.commands.GamesSender games ? games.told(server.getGameRules())
                 : sender instanceof legacyconnector.v1_12_2.net.minecraft.server.MinecraftServer || server.getGameRules().getBoolean(net.minecraft.world.level.GameRules.RULE_SENDCOMMANDFEEDBACK);
+    }
+
+    /** Commands that counted {@code ~} from the sender's block ({@code CommandBase.parseBlockPos}); the others from its exact place, as every selector does. */
+    private static final java.util.Set<String> BY_BLOCK = java.util.Set.of("setblock", "blockdata", "clone", "fill", "replaceitem", "spawnpoint", "setworldspawn", "stats",
+            "testforblock", "testforblocks");
+
+    static boolean byBlock(String line) {
+        return BY_BLOCK.contains(line.split(" ", 2)[0]) && (line.indexOf('~') >= 0 || line.indexOf('@') < 0);
     }
 
     public static String translate(String line) {

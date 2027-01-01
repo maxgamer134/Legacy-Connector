@@ -110,6 +110,18 @@ class LanguageMapEarlyTest {
         });
     }
 
+    /** A name a 1.7.10 mod gave in code, and the order the mods' files are read in: a key two versions of a mod share says what the 1.12 one says. */
+    @Test void namesOfOtherVersionsCount() throws Exception {
+        org.kylebeep.legacyconnector.core.pack.GeneratedTranslations.put("en_US", "tile.lctest.early.ore.name", "Early Ore");
+        withEarlyTable(Map.of(), () -> {
+            assertTrue(I18n.canTranslate("tile.lctest.early.ore.name"));
+            assertEquals("Early Ore", I18n.translateToLocal("tile.lctest.early.ore.name"));
+        });
+        var older = new org.kylebeep.legacyconnector.core.LegacyModRecord("1.7.10", "older", "older.Mod", null, null, com.google.gson.JsonParser.parseString("{modernId:older}").getAsJsonObject());
+        var own = new org.kylebeep.legacyconnector.core.LegacyModRecord("1.12.2", "own", "own.Mod", null, null, com.google.gson.JsonParser.parseString("{modernId:own}").getAsJsonObject());
+        assertEquals(java.util.List.of(own, older), LanguageMap.ownVersionFirst(java.util.List.of(older, own)));
+    }
+
     @Test void realEnderIoLanguageEntryIsRecognizedWhenProvided() throws Exception {
         String jarPath = System.getenv("DJ2_ENDERIO_JAR");
         org.junit.jupiter.api.Assumptions.assumeTrue(jarPath != null && !jarPath.isBlank());

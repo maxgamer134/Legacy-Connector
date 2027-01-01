@@ -192,7 +192,8 @@ public class DamageSource {
         // a mod's own source: its death message (override or "death.attack.<type>" of its own language entry) must show
         boolean games = plain && (damageType == null || MCC$VANILLA_TYPES.contains(damageType));
         // a type of the game's own scales with the difficulty by the modern type's rule (whoever threw it); 1.7.10 asked the source (the thing that hit)
-        if (games && base.scalesWithDifficulty() == isDifficultyScaled()) return base;
+        if (games && base.scalesWithDifficulty() == isDifficultyScaled()
+                && (!isDamageAbsolute() || base.is(net.minecraft.tags.DamageTypeTags.BYPASSES_EFFECTS))) return base;
         return new org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyDamageSource1710(base, this, !games);
     }
 

@@ -2091,7 +2091,9 @@ public abstract class EntityLivingBase extends Entity {
 
     public PotionEffect removeActivePotionEffect(Potion potion) {
         PotionEffect old = getActivePotionEffect(potion);
-        removePotionEffect(potion);
+        var l = mcc$living();
+        var holder = potion == null ? null : potion.mcc$modern();
+        if (l != null && holder != null) l.removeEffectNoUpdate(holder); // it is forgotten, nothing else happens
         return old;
     }
 
@@ -2182,6 +2184,10 @@ public abstract class EntityLivingBase extends Entity {
      * reflection (Techguns' DamageSystem looks it up for every hit on its NPCs; without it the lookup got a placeholder and each melee hit failed).
      */
     protected void damageArmor(float damage) {
+    }
+
+    public final void mcc$damageArmor(float damage) {
+        damageArmor(damage);
     }
 
     protected void onChangedPotionEffect(PotionEffect effect, boolean reapply) {

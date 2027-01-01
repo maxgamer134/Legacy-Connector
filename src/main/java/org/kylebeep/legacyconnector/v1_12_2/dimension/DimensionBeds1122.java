@@ -43,7 +43,7 @@ public final class DimensionBeds1122 {
     }
 
     private static WorldProvider provider(Level level) {
-        if (!(level instanceof ServerLevel server) || Dimensions1122.idOf(server.dimension().location()) == null) return null;
+        if (!(level instanceof ServerLevel server) || !Dimensions1122.ofAMod(server)) return null;
         return WorldBridge1122.wrap(server) instanceof World world ? World.mcc$get$provider(world) : null;
     }
 
@@ -92,6 +92,8 @@ public final class DimensionBeds1122 {
     private static void onSetSpawn(PlayerSetSpawnEvent e) {
         if (e.isForced() || e.getNewSpawn() == null || e.getEntity().getServer() == null) return;
         try {
+            // the game's own three keep today's points: a respawn anchor works in the Nether, which no old provider let anyone respawn in
+            if (Dimensions1122.idOf(e.getSpawnLevel().location()) == null) return;
             WorldProvider provider = provider(e.getEntity().getServer().getLevel(e.getSpawnLevel()));
             if (provider != null && !provider.canRespawnHere()) e.setCanceled(true);
         } catch (RuntimeException | LinkageError failed) {

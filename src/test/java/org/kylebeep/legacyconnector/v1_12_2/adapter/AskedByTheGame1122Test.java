@@ -107,6 +107,23 @@ class AskedByTheGame1122Test {
         @Override public int getMinBuildHeight() { return -64; }
     }
 
+    /** BlockLiquid.shouldSideBeRendered: a fluid's sides and bottom ask the neighbour, its top does not. */
+    @Test
+    void theNeighbourSaysWhichFacesOfAFluidItHides() throws Exception {
+        var hider = new Asked1122.Hider();
+        var hiding = host(hider);
+        var plain = host(new Asked1122.Plain());
+        var level = BlocksLevel.of(Map.of(AT, Blocks.WATER.defaultBlockState(), AT.east(), hiding, AT.above(), hiding, AT.below(), hiding, AT.west(), plain));
+        assertEquals(false, SidesAsked1122.hidesFluid(level, AT, Direction.EAST, hiding));
+        assertEquals(List.of("4 70 -5 WEST"), hider.asked, "at its own place, for the side that touches");
+        hider.hides = true;
+        assertEquals(true, SidesAsked1122.hidesFluid(level, AT, Direction.EAST, hiding));
+        assertEquals(true, SidesAsked1122.hidesFluid(level, AT, Direction.DOWN, hiding));
+        assertNull(SidesAsked1122.hidesFluid(level, AT, Direction.UP, hiding));
+        assertNull(SidesAsked1122.hidesFluid(level, AT, Direction.WEST, plain), "a neighbour without a rule of its own");
+        assertNull(SidesAsked1122.hidesFluid(level, AT, Direction.WEST, Blocks.STONE.defaultBlockState()));
+    }
+
     @Test
     void theNeighbourSaysWhichFacesItHides() throws Exception {
         var hider = new Asked1122.Hider();

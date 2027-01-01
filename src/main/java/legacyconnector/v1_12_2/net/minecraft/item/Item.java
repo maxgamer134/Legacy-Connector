@@ -87,7 +87,11 @@ public class Item extends IForgeRegistryEntry.Impl<Item> {
         if (unlocalizedName == null) {
             var rn = getRegistryName();
             if (rn != null && "minecraft".equals(rn.getNamespace())) unlocalizedName = org.kylebeep.legacyconnector.v1_7_10.bridge.VanillaNames.unlocalized(false, rn.getPath());
-            else if (rn != null && mcc$vanillaModern != null) unlocalizedName = rn.getNamespace() + "." + rn.getPath(); // a stand-in: no mod named it, "item.null" for all
+            else if (rn != null && mcc$vanillaModern != null) {
+                // a stand-in: no mod of this version named it, "item.null" for all. The made up name is not kept: another kind of the item may have a real one
+                String foreign = mcc$foreignKey(null);
+                return foreign != null ? foreign : "item." + rn.getNamespace() + "." + rn.getPath();
+            }
         }
         return "item." + unlocalizedName;
     }
@@ -110,7 +114,15 @@ public class Item extends IForgeRegistryEntry.Impl<Item> {
     protected String defaultKey(ItemStack stack) {
         String vanilla = stack == null ? null : mcc$vanillaKey(stack.mcc$rawDamage());
         if (vanilla != null) return vanilla;
-        return getUnlocalizedName();
+        String foreign = stack == null ? null : mcc$foreignKey(stack);
+        return foreign != null ? foreign : getUnlocalizedName();
+    }
+
+    /** The key another version's mod gave the item this one stands for ({@code stack}: its subtype), or null: only that key is in a language file. */
+    protected final String mcc$foreignKey(ItemStack stack) {
+        if (mcc$vanillaModern == null || unlocalizedName != null) return null;
+        return stack != null && stack.hasTagCompound() ? org.kylebeep.legacyconnector.v1_12_2.bridge.Vanilla1122.foreignKey(mcc$vanillaModern, stack)
+                : org.kylebeep.legacyconnector.v1_12_2.bridge.Vanilla1122.foreignKey(mcc$vanillaModern, stack == null ? 0 : stack.mcc$rawDamage());
     }
 
     public String getTranslationKey() {
@@ -339,8 +351,8 @@ public class Item extends IForgeRegistryEntry.Impl<Item> {
     public String getItemStackDisplayName(ItemStack stack) {
         String key = getUnlocalizedNameInefficiently(stack) + ".name";
         String name = legacyconnector.v1_12_2.net.minecraft.util.text.translation.I18n.translateToLocal(key).trim();
-        if (mcc$vanillaModern != null && stack != null && name.equals(key)) {
-            // a stand-in's key is in no language file: the name the modern item shows
+        if (mcc$vanillaModern != null && stack != null && (name.equals(key) || mcc$foreignKey(stack) != null)) {
+            // a stand-in's key may be in no language file, and another version's mod may name its stacks in code: the name the modern item shows
             var modern = org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.toModern(stack);
             if (!modern.isEmpty()) return modern.getItem().getName(modern).getString();
         }

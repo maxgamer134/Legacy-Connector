@@ -16,9 +16,9 @@ public final class DimensionLooks1122 {
 
     private DimensionLooks1122() {}
 
-    /** The provider of a mod's dimension; null for the game's own dimensions. */
+    /** The provider of a mod; null for a dimension that has the game's. */
     private static WorldProvider provider(Level level) {
-        return Dimensions1122.idOf(level.dimension().location()) == null ? null : World.mcc$get$provider(org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122.wrap(level));
+        return !Dimensions1122.ofAMod(level) ? null : World.mcc$get$provider(org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122.wrap(level));
     }
 
     /** {@code shouldMapSpin}: whether a map's marker for this entity turns at random, by default in every dimension with a negative number. */

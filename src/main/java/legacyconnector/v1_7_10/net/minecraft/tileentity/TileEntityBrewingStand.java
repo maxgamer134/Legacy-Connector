@@ -200,8 +200,10 @@ public class TileEntityBrewingStand extends VanillaInventoryTile implements lega
     private void mcc$brew() {
         legacyconnector.v1_7_10.net.minecraft.item.ItemStack[] stacks = new legacyconnector.v1_7_10.net.minecraft.item.ItemStack[4];
         for (int slot = 0; slot < 4; ++slot) stacks[slot] = getStackInSlot(slot);
-        if (legacyconnector.v1_7_10.net.minecraftforge.event.ForgeEventFactory.onPotionAttemptBreaw(stacks)) return;
-        for (int slot = 0; slot < 4; ++slot) setInventorySlotContents(slot, stacks[slot]); // a handler may have exchanged them
+        if (legacyconnector.v1_7_10.net.minecraftforge.event.ForgeEventFactory.onPotionAttemptBreaw(stacks)) {
+            for (int slot = 0; slot < 4; ++slot) setInventorySlotContents(slot, stacks[slot]); // what the handler brewed instead
+            return;
+        }
         if (!mcc$canBrew()) return;
         legacyconnector.v1_7_10.net.minecraft.item.ItemStack ingredient = stacks[3];
         for (int slot = 0; slot < 3; ++slot) {

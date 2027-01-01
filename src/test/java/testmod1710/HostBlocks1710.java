@@ -60,6 +60,22 @@ public final class HostBlocks1710 {
         }
     }
 
+    /** Burns only from above, and says so to Forge alone: no number of the fire's table. */
+    public static class Thatch extends Plain {
+        @Override
+        public boolean isFlammable(IBlockAccess world, int x, int y, int z, legacyconnector.v1_7_10.net.minecraftforge.common.util.ForgeDirection face) {
+            return face == legacyconnector.v1_7_10.net.minecraftforge.common.util.ForgeDirection.UP;
+        }
+    }
+
+    /** The same in the shape of Forge 1.6.4, which brought the metadata. */
+    public static class OldThatch extends Plain {
+        @Override
+        public boolean isFlammable(IBlockAccess world, int x, int y, int z, int metadata, legacyconnector.v1_7_10.net.minecraftforge.common.util.ForgeDirection face) {
+            return metadata == 0 && face == legacyconnector.v1_7_10.net.minecraftforge.common.util.ForgeDirection.UP;
+        }
+    }
+
     /** A small box on a block that says nothing else about its shape. */
     public static class SmallBox extends Block {
         public SmallBox() {

@@ -45,6 +45,20 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 public final class MekanismCalls {
     private MekanismCalls() {}
 
+    // ---- registry objects: 10.4's were providers of their block and item
+
+    public static net.minecraft.world.level.block.Block getBlock(mekanism.common.registration.impl.BlockRegistryObject<?, ?> registered) {
+        return registered.get();
+    }
+
+    public static ItemStack getItemStack(mekanism.common.registration.impl.BlockRegistryObject<?, ?> registered) {
+        return new ItemStack(registered.asItem());
+    }
+
+    public static ItemStack getItemStack(mekanism.common.registration.impl.ItemRegistryObject<?> registered) {
+        return new ItemStack(registered.asItem());
+    }
+
     // ---- radiation: 10.4 named a place with its own Coord4D
 
     public static double getRadiationLevel(IRadiationManager manager, Coord4D place) {

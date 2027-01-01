@@ -273,12 +273,14 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
 
     /**
      * A mod kept the world its generator was handed and works on it from a tick: on the server thread a region that is not the one this thread
-     * generates with is over, and the live level answers (as in the 1.7.10 shim). Generation threads pay one thread check.
+     * generates with is over, and the live level answers (as in the 1.7.10 shim). On a thread of the mod's own the region's centre tells
+     * ({@code RegionRef.overElsewhere}). Generation threads pay two thread checks.
      */
-    private static boolean mcc$regionOver(net.minecraft.server.level.WorldGenRegion region) {
+    private boolean mcc$regionOver(net.minecraft.server.level.WorldGenRegion region) {
         ServerLevel full = region.getLevel();
-        return full != null && full.getServer() != null && full.getServer().isSameThread() && REGION.get() != region
-                && org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122.mcc$currentRegion() != region;
+        if (full == null || full.getServer() == null) return false;
+        if (!full.getServer().isSameThread() && !mcc$accessRef.overElsewhere(region)) return false;
+        return REGION.get() != region && org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122.mcc$currentRegion() != region;
     }
 
     /** Whether this thread is outside a mod dimension's chunk generation (where a synchronous chunk load must not happen). */
@@ -411,7 +413,7 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
             org.kylebeep.legacyconnector.core.worldgen.OreSpread.Ground ground) {
         // a block with a block entity is never an ore: a dungeon's chest or spawner, a mod's marker block that a later tick reads back where
         // the generator put it (ApocalypseCraft's city grid on the bedrock layer, #339)
-        boolean entity = state != null && state.hasBlockEntity();
+        boolean entity = state != null && org.kylebeep.legacyconnector.core.worldgen.InPlaceStructureGuard.holdsBlockEntity(state);
         if (state != null && org.kylebeep.legacyconnector.core.worldgen.OreSpread.swapsOre(current, state)) {
             return org.kylebeep.legacyconnector.core.worldgen.OreSpread.refuseSwap(x, legacyY, z, pass, min);
         }
@@ -502,7 +504,7 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
     private BlockState mcc$builds(net.minecraft.core.BlockPos p, BlockState state) {
         var walls = WALLS.get();
         if (walls == null || state == null) return null;
-        boolean air = state.isAir(), entity = state.hasBlockEntity();
+        boolean air = state.isAir(), entity = org.kylebeep.legacyconnector.core.worldgen.InPlaceStructureGuard.holdsBlockEntity(state);
         if (!air && !entity && state.is(net.neoforged.neoforge.common.Tags.Blocks.ORES)) { // a tagged ore is always a vein
             if (!shifted()) walls.forget(p);
             return null;
@@ -523,7 +525,7 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
         var walls = WALLS.get();
         if (walls == null || state == null) return;
         if (state.isAir()) walls.maybeOpened(p); // what stood there is predicted, so asked at the end, if it matters
-        else if (state.hasBlockEntity()) walls.opened(p);
+        else if (org.kylebeep.legacyconnector.core.worldgen.InPlaceStructureGuard.holdsBlockEntity(state)) walls.opened(p);
         else if (!state.is(net.neoforged.neoforge.common.Tags.Blocks.ORES)) walls.block(p);
     }
 
@@ -1571,7 +1573,7 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
         // air too: the corridors a maze generator carves into rock it spilled past the region (Erebus' antlion maze) are air writes
         if (modernState == null) return;
         // an ore goes where rock is once the chunk is there: what its generator found was the predicted terrain
-        if (modernState.is(net.neoforged.neoforge.common.Tags.Blocks.ORES) && !modernState.hasBlockEntity())
+        if (modernState.is(net.neoforged.neoforge.common.Tags.Blocks.ORES) && !org.kylebeep.legacyconnector.core.worldgen.InPlaceStructureGuard.holdsBlockEntity(modernState))
             org.kylebeep.legacyconnector.v1_7_10.bridge.DeferredGenWrites.ore(r.getLevel(), p, modernState,
                     org.kylebeep.legacyconnector.v1_7_10.bridge.GenerationFarReads.state(r, p));
         else org.kylebeep.legacyconnector.v1_7_10.bridge.DeferredGenWrites.block(r.getLevel(), p, modernState);

@@ -774,21 +774,12 @@ sourceSets.main.runtimeClasspath += files(srgMojangDir1144).builtBy(gen1144, 'ge
 // 1.13.2 (forward stage Y0; Forge 25): Mojang published no mappings before 1.14.4, so SrgJoin1132 joins MCPConfig 1.13.2 with 1.14.4's joined.tsrg and the 1.14.4 tables above
 // (same SRG id = same member) and the hand rows of forward/1.13.2/. MCPConfig: modified zlib licence, checked by SHA-256; built locally, never committed.
 def srgMojangDir1132 = layout.buildDirectory.dir('generated/srg-mojang-1132')
-def gen1132 = tasks.register('genSrgMojang1132', JavaExec) {
-    dependsOn gen1144, 'genSrgIdentityChanges1144'
-    def joined1132 = layout.buildDirectory.file('tmp/mcpconfig1132/joined.tsrg')
-    def joined1144 = layout.buildDirectory.file('tmp/mcpconfig1144/joined.tsrg')
-    def names1144 = srgMojangDir1144.map { it.dir('legacyconnector/mappings/1.14.4') }
-    def hand = layout.projectDirectory.dir('src/main/resources/legacyconnector/forward/1.13.2')
-    def out = srgMojangDir1132.map { it.dir('legacyconnector/mappings/1.13.2') }
-    inputs.files(configurations.mcpconfig1132, joined1144, hand.file('class-pairs-hand.tsv'), hand.file('member-names-hand.tsv')).withPathSensitivity(PathSensitivity.NAME_ONLY)
-    inputs.files(names1144.map { [it.file('mc-classes.tsv'), it.file('srg-mojang.tsv')] }).withPathSensitivity(PathSensitivity.NAME_ONLY)
-    outputs.dir(srgMojangDir1132)
-    nameTable(it)
-    mainClass = 'org.kylebeep.legacyconnector.loader.mapping.SrgJoin1132'
-    argumentProviders.add({ [joined1132.get().asFile, joined1144.get().asFile, names1144.get().file('mc-classes.tsv').asFile, names1144.get().file('srg-mojang.tsv').asFile,
-                             hand.file('class-pairs-hand.tsv').asFile, hand.file('member-names-hand.tsv').asFile, out.get().asFile].collect { it.absolutePath } } as CommandLineArgumentProvider)
-    doFirst {
+def joined1132 = layout.buildDirectory.file('tmp/mcpconfig1132/joined.tsrg')
+// a task of its own: genSrgMojang1132 may come from the build cache, and genSrgMethods reads the file too
+def extractMcpConfigJoinedTsrg1132 = tasks.register('extractMcpConfigJoinedTsrg1132') {
+    inputs.files(configurations.mcpconfig1132)
+    outputs.file(joined1132)
+    doLast {
         def zip = configurations.mcpconfig1132.singleFile
         def sha = mappingFileSha(zip, 'SHA-256')
         if (!sha.equalsIgnoreCase('6cce7b121f7e30c8bec08c5c5ed10e887fc5720a08fd6d698ea1f37ab127df8d')) throw new GradleException("MCPConfig 1.13.2 SHA-256 mismatch: got ${sha}")
@@ -800,6 +791,20 @@ def gen1132 = tasks.register('genSrgMojang1132', JavaExec) {
             archive.getInputStream(entry).withCloseable { input -> f.withOutputStream { it << input } }
         }
     }
+}
+def gen1132 = tasks.register('genSrgMojang1132', JavaExec) {
+    dependsOn gen1144, 'genSrgIdentityChanges1144', extractMcpConfigJoinedTsrg1132
+    def joined1144 = layout.buildDirectory.file('tmp/mcpconfig1144/joined.tsrg')
+    def names1144 = srgMojangDir1144.map { it.dir('legacyconnector/mappings/1.14.4') }
+    def hand = layout.projectDirectory.dir('src/main/resources/legacyconnector/forward/1.13.2')
+    def out = srgMojangDir1132.map { it.dir('legacyconnector/mappings/1.13.2') }
+    inputs.files(configurations.mcpconfig1132, joined1144, hand.file('class-pairs-hand.tsv'), hand.file('member-names-hand.tsv')).withPathSensitivity(PathSensitivity.NAME_ONLY)
+    inputs.files(names1144.map { [it.file('mc-classes.tsv'), it.file('srg-mojang.tsv')] }).withPathSensitivity(PathSensitivity.NAME_ONLY)
+    outputs.dir(srgMojangDir1132)
+    nameTable(it)
+    mainClass = 'org.kylebeep.legacyconnector.loader.mapping.SrgJoin1132'
+    argumentProviders.add({ [joined1132.get().asFile, joined1144.get().asFile, names1144.get().file('mc-classes.tsv').asFile, names1144.get().file('srg-mojang.tsv').asFile,
+                             hand.file('class-pairs-hand.tsv').asFile, hand.file('member-names-hand.tsv').asFile, out.get().asFile].collect { it.absolutePath } } as CommandLineArgumentProvider)
     // the ids of 1.13.2 never occur in a table after 1.16.5: no identity changes (as 1.14.4)
     doLast { out.get().file('srg-identity-changes.tsv').asFile.text = '' }
 }
@@ -808,6 +813,32 @@ tasks.named('jar') {
     from(srgMojangDir1132)
 }
 sourceSets.main.runtimeClasspath += files(srgMojangDir1132).builtBy(gen1132)
+
+// Which classes of each in-place version declared a method with an SRG id, by descriptor (SrgMethodOwners; SelfCallCollisions tells a mod's own method from
+// an override with it). Built from the same MCPConfig files, never committed.
+def srgMethodsDir = layout.buildDirectory.dir('generated/srg-methods')
+def genSrgMethods = tasks.register('genSrgMethods', JavaExec) {
+    def versions = ['1.14.4', '1.15.2', '1.16.1', '1.16.5', '1.17.1', '1.18.1', '1.18.2', '1.19.2', '1.19.3', '1.19.4', '1.20.1']
+    dependsOn((['1.13.2'] + versions).collect { "extractMcpConfigJoinedTsrg${it.replace('.', '')}" }, tasks.named('classes'))
+    // from 1.17 on MCPConfig numbers the classes and the jars use Mojang's names
+    def mojangNamed = versions.findAll { !(it in ['1.14.4', '1.15.2', '1.16.1', '1.16.5']) }
+    dependsOn mojangNamed.collect { "verifySrgMojangInputs${it.replace('.', '')}" }
+    def files = (['1.13.2'] + versions).collectEntries { v ->
+        [(v): [layout.buildDirectory.file("tmp/mcpconfig${v.replace('.', '')}/joined.tsrg")] + (v in mojangNamed ? [layout.buildDirectory.file("mojang-mappings/${v}-client.txt")] : [])]
+    }
+    inputs.files(files.values().flatten())
+    outputs.dir(srgMethodsDir)
+    classpath = sourceSets.main.output
+    mainClass = 'org.kylebeep.legacyconnector.loader.mapping.SrgMethodOwners'
+    argumentProviders.add({ [srgMethodsDir.get().asFile.absolutePath] + files.collect { v, f -> ([v] + f.collect { it.get().asFile.absolutePath }).join('=') } } as CommandLineArgumentProvider)
+}
+tasks.named('jar') {
+    dependsOn genSrgMethods
+    from(srgMethodsDir)
+}
+sourceSets.main.runtimeClasspath += files(srgMethodsDir).builtBy(genSrgMethods)
+// SrgMethodOwnersTest: without a table SelfCallCollisions finds nothing, and says nothing
+sourceSets.test.runtimeClasspath += files(srgMethodsDir).builtBy(genSrgMethods)
 
 // The order the game's classes declared their fields in, per in-place version (FieldOrderTable; mods take a private field by its position). Built from Mojang's
 // mappings, never committed. The runtime reads it (OldFieldOrder1201), so the root build packs it there.

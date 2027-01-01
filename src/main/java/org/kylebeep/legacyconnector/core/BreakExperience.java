@@ -116,8 +116,8 @@ public final class BreakExperience {
 
     /**
      * The experience due for a block whose own legacy {@code harvestBlock} runs instead of the game's drops (no drops event comes then): what a handler of the
-     * break event set, else the block's {@code own}. Legacy versions gave it apart from the drops. Limit: {@code own} is worked out now, when the block is gone;
-     * the legacy versions had asked before the removal, so a block that reads its place in the world for it finds air.
+     * break event set, else the block's {@code own}. Legacy versions gave it apart from the drops. {@code own} is asked now, when the block is gone: an
+     * answer that depends on its place in the world has to be from before (1.12.2: {@code BlockExperience1201.asked}).
      */
     public static int due(net.minecraft.server.level.ServerLevel level, BlockPos pos, java.util.function.IntSupplier own) {
         Integer set = take(level, pos);

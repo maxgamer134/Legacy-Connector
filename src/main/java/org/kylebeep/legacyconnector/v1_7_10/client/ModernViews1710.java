@@ -906,7 +906,7 @@ public final class ModernViews1710 {
     static void onInit(ScreenEvent.Init.Post e) {
         Screen screen = e.getScreen();
         if (screen instanceof LegacyScreen || screen instanceof LegacyContainerScreen) return;
-        if (!dressed(screen) && !modList(screen) && !ScreenEvents1710.wants(GuiScreenEvent.InitGuiEvent.Post.class) && !ScreenEvents1710.wants(GuiScreenEvent.InitGuiEvent.Pre.class)) {
+        if (madeFor(screen) == null && !dressed(screen) && !modList(screen) && !ScreenEvents1710.wants(GuiScreenEvent.InitGuiEvent.Post.class) && !ScreenEvents1710.wants(GuiScreenEvent.InitGuiEvent.Pre.class)) {
             // setWorldAndResolution emptied the list before initGui: what a tick handler added is placed anew for this size
             synchronized (ModernViews1710.class) {
                 if (slotScreen == screen && slotView != null) slotView.mcc$buttons().clear();
@@ -952,11 +952,13 @@ public final class ModernViews1710 {
         boolean gameButtons = view instanceof View || SuperCalls.made(view.getClass(), "initGui", "()V");
         var buttons = view.mcc$buttons();
         buttons.clear();
+        GuiScreen made = madeFor(screen);
+        if (made != null && made != view) made.mcc$twinOf(view);
         // the screen's own buttons, as GuiButtons, so handlers can find "Mods", place theirs beside it, move or remove vanilla ones
         List<Mirror> mirrors = new ArrayList<>();
         int index = 0;
         for (GuiEventListener child : new ArrayList<>(screen.children())) {
-            if (child instanceof AbstractButton w) {
+            if (child instanceof AbstractButton w && !(w instanceof LegacyWidgets.Added)) {
                 Mirror m = new Mirror(w, idOf(w, index++));
                 m.shift(-dx); // into the legacy frame
                 mirrors.add(m);
@@ -1095,8 +1097,12 @@ public final class ModernViews1710 {
         }
     }
 
-    /** A legacy button added to a game screen: drawn by the legacy code, its press announced as ActionPerformedEvent. */
-    private static final class ButtonWidget extends AbstractWidget implements org.kylebeep.legacyconnector.client.LegacyWidgets.Added {
+    /**
+     * A legacy button added to a game screen: drawn by the legacy code, its press announced as ActionPerformedEvent.
+     * A {@link net.minecraft.client.gui.components.Button}, as a mod for this version would add: a modern screen may take whatever it draws for one
+     * (JourneyMap's map, #817).
+     */
+    private static final class ButtonWidget extends net.minecraft.client.gui.components.Button implements org.kylebeep.legacyconnector.client.LegacyWidgets.Added {
         private final GuiScreen view;
         private GuiButton button;
 
@@ -1123,7 +1129,7 @@ public final class ModernViews1710 {
         }
 
         ButtonWidget(GuiScreen view, GuiButton button) {
-            super(button.xPosition, button.yPosition, button.width, button.height, Component.literal(button.displayString == null ? "" : button.displayString));
+            super(button.xPosition, button.yPosition, button.width, button.height, Component.literal(button.displayString == null ? "" : button.displayString), b -> {}, DEFAULT_NARRATION);
             this.view = view;
             this.button = button;
         }
@@ -1174,20 +1180,21 @@ public final class ModernViews1710 {
         @Override
         public boolean mouseClicked(double mouseX, double mouseY, int mouseButton) {
             if (mouseButton != 0 || !button.mousePressed(Minecraft.getMinecraft(), (int) mouseX, (int) mouseY)) return false;
-            press();
+            onPress();
             return true;
         }
 
         @Override
         public boolean keyPressed(int key, int scanCode, int modifiers) {
             if (isFocused() && button.enabled && (key == 257 || key == 32 || key == 335)) {
-                press();
+                onPress();
                 return true;
             }
             return false;
         }
 
-        private void press() {
+        @Override
+        public void onPress() {
             var pre = new GuiScreenEvent.ActionPerformedEvent.Pre(view, button, view.mcc$buttons());
             var screen = net.minecraft.client.Minecraft.getInstance().screen;
             try {
@@ -1212,7 +1219,7 @@ public final class ModernViews1710 {
         }
 
         @Override
-        protected void updateWidgetNarration(NarrationElementOutput output) {
+        public void updateWidgetNarration(NarrationElementOutput output) {
             defaultButtonNarrationText(output);
         }
     }

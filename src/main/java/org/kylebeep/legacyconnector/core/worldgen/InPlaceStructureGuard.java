@@ -194,7 +194,7 @@ public final class InPlaceStructureGuard {
 
     private static void stopPicture(BlockState next) {
         Object run = PICTURE.get();
-        if (run != null && next != null && next.hasBlockEntity()) throw new StoppedRun(run);
+        if (run != null && next != null && holdsBlockEntity(next)) throw new StoppedRun(run);
     }
 
     /** As {@link #run}, for a body with a result (false when the call was undone). */
@@ -443,7 +443,7 @@ public final class InPlaceStructureGuard {
     }
 
     /** {@link BlockState#hasBlockEntity} knows only the class of the host; an old block says per state whether it has a tile entity. */
-    static boolean holdsBlockEntity(BlockState state) {
+    public static boolean holdsBlockEntity(BlockState state) {
         return state.hasBlockEntity() && (!(state.getBlock() instanceof TakenBack host) || host.mcc$holdsTileEntity(state));
     }
 

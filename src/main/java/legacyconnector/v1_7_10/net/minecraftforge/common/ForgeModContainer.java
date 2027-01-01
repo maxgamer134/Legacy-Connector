@@ -7,8 +7,8 @@ public class ForgeModContainer {
     public static float zombieBabyChance = 0.05F;
     /** Chance a zombie summons help (Forge default 0.1; ZombieEvent.SummonAidEvent). */
     public static double zombieSummonBaseChance = 0.1D;
-    /** Number of orbs the experience-orb clumping merges at most (Forge default 40). */
-    public static int clumpingThreshold = 40;
+    /** Number of orbs the experience-orb clumping merges at most (Forge default 64). */
+    public static int clumpingThreshold = 64;
 
     private static legacyconnector.v1_7_10.net.minecraftforge.common.config.Configuration mcc$config;
 

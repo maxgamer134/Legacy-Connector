@@ -38,7 +38,7 @@ public final class PotionTypes1122 {
         var name = type == null ? null : type.getRegistryName();
         if (name == null || POTIONS.containsKey(type)) return;
         if ("minecraft".equals(name.getNamespace()) && Vanilla1122.isPotionType(name.getPath())) {
-            LOG.warn("Potion type {} of {} is named as one of the game's own; the game's potion keeps its effects", type.getClass().getName(), name);
+            if (type != PotionType.mcc$vanilla(name.getPath())) take(name.getPath(), type);
             return;
         }
         try {
@@ -64,6 +64,22 @@ public final class PotionTypes1122 {
         } catch (RuntimeException | LinkageError e) {
             LOG.warn("Potion type {} could not become a modern potion: {}", name, e.toString());
         }
+    }
+
+    /** The game's own potions whose name a mod's type took, with what answers for them; replaced as a whole, as the game's threads read it. */
+    private static volatile Map<Potion, LegacyPotion> taken = Map.of();
+
+    private static synchronized void take(String path, PotionType type) {
+        Potion own = BuiltInRegistries.POTION.getOptional(ResourceLocation.withDefaultNamespace(path)).orElse(null);
+        if (own == null) return; // "empty" has no potion today
+        Map<Potion, LegacyPotion> now = new java.util.HashMap<>(taken);
+        now.put(own, new LegacyPotion(path, type));
+        taken = Map.copyOf(now);
+    }
+
+    /** What answers for the game's own potion because a mod's type took its name ({@code PotionEffectsTaken1122Mixin}), or null. */
+    public static Potion taken(Potion own) {
+        return taken.get(own);
     }
 
     /** The modern potion of a mod's type, or null. */

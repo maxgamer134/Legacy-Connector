@@ -142,6 +142,84 @@ public final class PlacesChecks {
         return said;
     }
 
+    /** Has a tile entity below 10. */
+    private static final class Some1122 extends legacyconnector.v1_12_2.net.minecraft.block.Block {
+        static final legacyconnector.v1_12_2.net.minecraft.block.properties.PropertyInteger KIND =
+                legacyconnector.v1_12_2.net.minecraft.block.properties.PropertyInteger.create("kind", 0, 15);
+
+        Some1122() {
+            super(legacyconnector.v1_12_2.net.minecraft.block.material.Material.ROCK);
+        }
+
+        @Override public legacyconnector.v1_12_2.net.minecraft.block.state.BlockStateContainer createBlockState() {
+            return new legacyconnector.v1_12_2.net.minecraft.block.state.BlockStateContainer(this, KIND);
+        }
+
+        @Override public int getMetaFromState(IBlockState state) {
+            return state.getValue(KIND);
+        }
+
+        @Override public IBlockState getStateFromMeta(int meta) {
+            return getDefaultState().withProperty(KIND, meta);
+        }
+
+        @Override public boolean hasTileEntity(IBlockState state) {
+            if (state.getValue(KIND) == 15) throw new IllegalStateException("no answer for this one");
+            return state.getValue(KIND) < 10;
+        }
+    }
+
+    /** The same in 1.7.10's words. */
+    private static final class Some1710 extends legacyconnector.v1_7_10.net.minecraft.block.Block {
+        Some1710() {
+            super(legacyconnector.v1_7_10.net.minecraft.block.material.Material.rock);
+        }
+
+        @Override public boolean hasTileEntity(int metadata) {
+            if (metadata == 15) throw new IllegalStateException("no answer for this one");
+            return metadata < 10;
+        }
+
+        @Override public legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntity createTileEntity(legacyconnector.v1_7_10.net.minecraft.world.World world, int metadata) {
+            return new legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntity();
+        }
+    }
+
+    /** Whether the block's class has tile entities, and whether the game's piston pushes it. */
+    public static Map<String, Object> pushes() throws Exception {
+        GameForTests.boot();
+        ((net.minecraft.core.MappedRegistry<?>) net.minecraft.core.registries.BuiltInRegistries.BLOCK).unfreeze();
+        var new12 = new Some1122();
+        new12.setRegistryName(new legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation("pushes", "some"));
+        var host12 = new org.kylebeep.legacyconnector.v1_12_2.adapter.Legacy1122EntityBlock(new12, net.minecraft.world.level.block.state.BlockBehaviour.Properties.of());
+        new12.mcc$modern = host12;
+        var host7 = org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyBlockAdapter.create(new Some1710()).block();
+        var meta12 = org.kylebeep.legacyconnector.v1_12_2.adapter.Legacy1122BlockCore.META;
+        var meta7 = org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyBlockCore.META;
+        Map<String, BlockState> states = new LinkedHashMap<>();
+        states.put("1.12.2 with", host12.defaultBlockState().setValue(meta12, 3));
+        states.put("1.12.2 without", host12.defaultBlockState().setValue(meta12, 12));
+        states.put("1.7.10 with", host7.defaultBlockState().setValue(meta7, 3));
+        states.put("1.7.10 without", host7.defaultBlockState().setValue(meta7, 12));
+        states.put("1.12.2 failing", host12.defaultBlockState().setValue(meta12, 15));
+        states.put("1.7.10 failing", host7.defaultBlockState().setValue(meta7, 15));
+        states.put("1.12.2 without, one left there", host12.defaultBlockState().setValue(meta12, 12));
+        states.put("1.7.10 without, one left there", host7.defaultBlockState().setValue(meta7, 12));
+        states.put("chest", net.minecraft.world.level.block.Blocks.CHEST.defaultBlockState());
+        states.put("stone", net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+        var level = org.kylebeep.legacyconnector.BlocksLevel.of(Map.of()).withWorldData();
+        org.kylebeep.legacyconnector.Allocated.set(level, net.minecraft.world.level.Level.class, "worldBorder", new net.minecraft.world.level.border.WorldBorder());
+        var at = new net.minecraft.core.BlockPos(1, 64, 1);
+        var east = net.minecraft.core.Direction.EAST;
+        Map<String, Object> said = new LinkedHashMap<>();
+        var left = at.above();
+        level.writes = true;
+        level.tiles = new java.util.HashMap<>(Map.of(left, new net.minecraft.world.level.block.entity.ChestBlockEntity(left, net.minecraft.world.level.block.Blocks.CHEST.defaultBlockState())));
+        states.forEach((what, state) -> said.put(what, state.hasBlockEntity() + " "
+                + net.minecraft.world.level.block.piston.PistonBaseBlock.isPushable(state, level, what.endsWith("left there") ? left : at, east, false, east)));
+        return said;
+    }
+
     /** The state the last model was asked its layers for. */
     private static BlockState layersOf;
 

@@ -34,7 +34,7 @@ public class ChunkPrimer {
     private static char code(IBlockState state) {
         if (state == null) return 0;
         Block block = state.getBlock();
-        int id = Block.getIdFromBlock(block);
+        int id = Block.mcc$knownId(block);
         if (id < 0 || id >= 4096) return WIDE;
         return (char) (id << 4 | block.getMetaFromState(state) & 15);
     }

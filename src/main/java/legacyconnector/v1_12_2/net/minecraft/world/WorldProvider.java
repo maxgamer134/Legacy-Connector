@@ -65,7 +65,7 @@ public abstract class WorldProvider {
         // A mod's provider that makes the overworld's land has the type's as well: no modern biomes lie under its land.
         boolean makesTheOverworld = dimensionId == 0 && !world.isRemote && org.kylebeep.legacyconnector.v1_12_2.dimension.SwitchGenerator1122.makesTerrain(getClass());
         if (makesTheOverworld || org.kylebeep.legacyconnector.v1_12_2.bridge.LegacyWorldPresets1122.hasOwnGenerator(terrainType)
-                || org.kylebeep.legacyconnector.v1_12_2.dimension.Dimensions1122.makesTheNether(this)) {
+                || org.kylebeep.legacyconnector.v1_12_2.dimension.Dimensions1122.makesItsLand(this)) {
             try {
                 BiomeProvider own = terrainType == WorldType.FLAT || terrainType == WorldType.DEBUG_ALL_BLOCK_STATES
                         || org.kylebeep.legacyconnector.v1_12_2.bridge.LegacyWorldPresets1122.hasOwnBiomeProvider(terrainType)
@@ -283,8 +283,10 @@ public abstract class WorldProvider {
     public BlockPos getRandomizedSpawnPoint() {
         BlockPos spawn = world.getSpawnPoint();
         if (terrainType == null || isNether() || !(world instanceof WorldServer server)) return spawn;
+        if (world.getWorldInfo().getGameType() == GameType.ADVENTURE) return spawn;
         int fuzz = terrainType.getSpawnFuzz(server, server.getMinecraftServer());
-        if (fuzz < 1) return spawn;
+        fuzz = Math.min(fuzz, (int) Math.floor(world.getWorldBorder().getClosestDistance(spawn.getX(), spawn.getZ())));
+        if (fuzz == 0) return spawn;
         fuzz = Math.max(2, fuzz);
         return world.getTopSolidOrLiquidBlock(spawn.add(world.rand.nextInt(fuzz) - fuzz / 2, 0, world.rand.nextInt(fuzz) - fuzz / 2));
     }

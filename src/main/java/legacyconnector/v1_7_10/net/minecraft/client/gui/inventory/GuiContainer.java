@@ -23,6 +23,17 @@ public abstract class GuiContainer extends GuiScreen {
         this.allowUserInput = true;
     }
 
+    @Override
+    public void mcc$twinOf(GuiScreen view) {
+        super.mcc$twinOf(view);
+        if (view instanceof GuiContainer shown) {
+            xSize = shown.xSize;
+            ySize = shown.ySize;
+            guiLeft = shown.guiLeft;
+            guiTop = shown.guiTop;
+        }
+    }
+
     /** Set by the hosting screen around {@link #drawScreen}: draws the window (background layer, buttons, slots, foreground, held stack). */
     public mcc$Window mcc$window;
 

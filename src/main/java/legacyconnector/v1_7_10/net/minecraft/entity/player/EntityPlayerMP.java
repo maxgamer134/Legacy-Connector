@@ -259,7 +259,7 @@ public class EntityPlayerMP extends EntityPlayer implements legacyconnector.v1_7
 
     /** The time (milliseconds, game clock) of the player's last action, which the idle kick counts from. */
     public long getLastActiveTime() {
-        return mcc$serverPlayer().getLastActionTime();
+        return mcc$serverPlayer().getLastActionTime() + System.currentTimeMillis() - net.minecraft.Util.getMillis(); // mods compare it with the clock
     }
 
     /** The server player's own key beside those of every player; the layer's own save leaves it to the modern player, its load applies it itself. */

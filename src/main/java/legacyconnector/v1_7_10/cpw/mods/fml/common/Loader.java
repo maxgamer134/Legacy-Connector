@@ -472,7 +472,7 @@ public class Loader {
     }
 
     public String getMCPVersionString() {
-        return "MCP 9.05";
+        return "MCP v9.05";
     }
 
     public boolean hasReachedState(LoaderState state) {

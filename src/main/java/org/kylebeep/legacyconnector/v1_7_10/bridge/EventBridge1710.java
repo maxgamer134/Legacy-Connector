@@ -249,6 +249,9 @@ public final class EventBridge1710 {
             if (wants(fml(), TickEvent.ServerTickEvent.class)) fml().mcc$postTick(new TickEvent.ServerTickEvent(TickEvent.Phase.START));
         });
         gameBus.addListener((ServerTickEvent.Post e) -> {
+            if (legacyconnector.v1_7_10.net.minecraft.server.MinecraftServer.mcc$wrap(e.getServer()) instanceof legacyconnector.v1_7_10.net.minecraft.server.dedicated.DedicatedServer d) {
+                d.executePendingCommands();
+            }
             if (wants(fml(), TickEvent.ServerTickEvent.class)) fml().mcc$postTick(new TickEvent.ServerTickEvent(TickEvent.Phase.END));
         });
         gameBus.addListener((LevelTickEvent.Pre e) -> worldTick(e.getLevel(), TickEvent.Phase.START));

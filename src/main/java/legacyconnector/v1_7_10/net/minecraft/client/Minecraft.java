@@ -68,7 +68,7 @@ public class Minecraft {
             legacyconnector.v1_7_10.net.minecraft.client.resources.DefaultResourcePack.mcc$INSTANCE;
     /** The game's .mcmeta reader (mods read it reflectively to build resources of their own). */
     private final legacyconnector.v1_7_10.net.minecraft.client.resources.data.IMetadataSerializer metadataSerializer_ =
-            new legacyconnector.v1_7_10.net.minecraft.client.resources.data.IMetadataSerializer();
+            legacyconnector.v1_7_10.net.minecraft.client.resources.data.IMetadataSerializer.mcc$GAME;
 
     /** Environment facts of the machine and the game (no usage data is sent). */
     public legacyconnector.v1_7_10.net.minecraft.profiler.PlayerUsageSnooper getPlayerUsageSnooper() {
@@ -706,7 +706,17 @@ public class Minecraft {
     /** 1.2.5 {@code debugInfoRenders()}: the chunk statistics line ("C: 12/200. F: 0, ..."). */
     public String debugInfoRenders() {
         var renderer = mc().levelRenderer;
-        return renderer == null ? "" : renderer.getSectionStatistics();
+        return renderer == null ? "" : mcc$sectionLine(renderer.getSectionStatistics());
+    }
+
+    private static final java.util.regex.Pattern MODERN_SECTION_LINE = java.util.regex.Pattern.compile("C: (\\d+)/(\\d+)");
+
+    /** "C: drawn/all. F: outside the view, O: hidden, E: empty" from the modern "C: drawn/all ...", which does not tell the last two apart. */
+    static String mcc$sectionLine(String modern) {
+        var m = modern == null ? null : MODERN_SECTION_LINE.matcher(modern);
+        if (m == null || !m.lookingAt()) return modern;
+        int drawn = Integer.parseInt(m.group(1)), all = Integer.parseInt(m.group(2));
+        return "C: " + drawn + "/" + all + ". F: " + (all - drawn) + ", O: 0, E: 0";
     }
 
     /** The entity statistics line of the renderer, in 1.7.10's form ("E: 5/20. B: 0, I: 15"): information panels cut their numbers out of it. */
@@ -728,13 +738,15 @@ public class Minecraft {
     /** 1.2.5 {@code debugInfoEntities()}: "P: particles. T: entities of the world". */
     public String debugInfoEntities() {
         var level = mc().level;
-        return "P: " + mc().particleEngine.countParticles() + ". T: " + (level == null ? 0 : level.getEntityCount());
+        return "P: " + mc().particleEngine.countParticles() + ". T: All: " + (level == null ? 0 : level.getEntityCount());
     }
 
     /** 1.2.5 {@code getWorldProviderName()}: the chunk provider's statistics string ("MultiplayerChunkCache: 25"). */
     public String getWorldProviderName() {
         var level = mc().level;
-        return level == null ? "" : level.gatherChunkSourceStats();
+        if (level == null) return "";
+        int chunks = level.getChunkSource().getLoadedChunksCount();
+        return "MultiplayerChunkCache: " + chunks + ", " + chunks; // the old cache's table and list
     }
 
     /** True while the F3 screen is shown (static, like {@code isGuiEnabled} and the other screen switches of 1.2.5's Minecraft). */

@@ -56,7 +56,7 @@ class OwnClockTest {
     void aTickAndANightGoThroughTheProvider() {
         var age = new Age1122();
         age.time = 30000L;
-        DimensionTime1122.counted(age);
+        DimensionTime1122.counted(age, 1L);
         assertEquals(30001L, age.time);
         DimensionTime1122.morning(age);
         assertEquals(48000L, age.time);
@@ -78,7 +78,7 @@ class OwnClockTest {
         assertFalse(DimensionTime1122.setTime(overworld, 5L));
         assertFalse(DimensionTime1122.slept(overworld));
         assertFalse(DimensionTime1710.setTime(overworld, 5L));
-        assertFalse(DimensionTime1710.slept(overworld));
+        assertFalse(DimensionTime1710.hasClock(overworld));
         assertEquals(77L, DimensionTime1122.dayTime(overworld, 77L));
     }
 

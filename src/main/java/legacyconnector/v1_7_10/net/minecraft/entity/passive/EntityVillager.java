@@ -441,8 +441,8 @@ public class EntityVillager extends EntityAgeable implements legacyconnector.v1_
 
     public void verifySellingItem(legacyconnector.v1_7_10.net.minecraft.item.ItemStack stack) {
         var v = villager();
-        if (mcc$hosted() && !mcc$world().isRemote && livingSoundTime > -getTalkInterval() + 20) {
-            livingSoundTime = -getTalkInterval();
+        if (mcc$hosted() && !mcc$world().isRemote && mcc$get$livingSoundTime(this) > -getTalkInterval() + 20) {
+            mcc$set$livingSoundTime(this, -getTalkInterval());
             playSound(stack != null ? "mob.villager.yes" : "mob.villager.no", getSoundVolume(), getSoundPitch());
         }
         if (v != null) v.notifyTradeUpdated(stack == null ? net.minecraft.world.item.ItemStack.EMPTY : stack.mcc$modern());
@@ -575,7 +575,7 @@ public class EntityVillager extends EntityAgeable implements legacyconnector.v1_
 
     private void mcc$sold(MerchantRecipe recipe) {
         recipe.incrementToolUses();
-        livingSoundTime = -getTalkInterval();
+        mcc$set$livingSoundTime(this, -getTalkInterval());
         playSound("mob.villager.yes", getSoundVolume(), getSoundPitch());
         if (recipe.hasSameIDsAs((MerchantRecipe) mcc$added.get(mcc$added.size() - 1))) {
             timeUntilReset = 40;

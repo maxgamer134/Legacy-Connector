@@ -355,6 +355,35 @@ public final class Vanilla1122 {
         return i;
     }
 
+    /**
+     * The key another version's mod gave its item with this metadata, as 1.12.2 code uses it (without the {@code .name} it adds itself), or null for
+     * any other item. A made up one is in no language file, and mods ask whether a name can be translated before they use an ore.
+     */
+    public static String foreignKey(net.minecraft.world.item.Item modern, int damage) {
+        var stack = new net.minecraft.world.item.ItemStack(modern);
+        if (org.kylebeep.legacyconnector.core.crossversion.CrossVersion.foreignDamage("1.12.2", stack) < 0) return null;
+        if (damage > 0 && damage != legacyconnector.v1_12_2.net.minecraftforge.oredict.OreDictionary.WILDCARD_VALUE)
+            stack = org.kylebeep.legacyconnector.core.crossversion.CrossVersion.withForeignDamage("1.12.2", stack, damage);
+        return withoutName(stack.getDescriptionId());
+    }
+
+    /** The same for a stack with data of its own, which its mod may name it by. */
+    public static String foreignKey(net.minecraft.world.item.Item modern, legacyconnector.v1_12_2.net.minecraft.item.ItemStack stack) {
+        if (org.kylebeep.legacyconnector.core.crossversion.CrossVersion.foreignDamage("1.12.2", new net.minecraft.world.item.ItemStack(modern)) < 0) return null;
+        var named = Stacks1122.toModern(stack);
+        return named.isEmpty() ? null : withoutName(named.getDescriptionId());
+    }
+
+    /** The key another version's mod gave its block, or null for any other block. */
+    public static String foreignKey(net.minecraft.world.level.block.Block modern) {
+        if (org.kylebeep.legacyconnector.core.crossversion.CrossVersion.foreignMeta("1.12.2", modern.defaultBlockState()) < 0) return null;
+        return withoutName(modern.getDescriptionId());
+    }
+
+    private static String withoutName(String key) {
+        return key != null && key.endsWith(".name") ? key.substring(0, key.length() - ".name".length()) : null;
+    }
+
     /** Block items become {@code ItemBlock}s over the legacy block (mods cast them: Thermal Expansion's tapper). */
     private static Item wrap(net.minecraft.world.item.Item modern) {
         // Legacy mods cast the vanilla book before calling its enchantment helpers.

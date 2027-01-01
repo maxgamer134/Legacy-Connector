@@ -19,6 +19,8 @@ public class ItemBlock extends Item {
     public String getUnlocalizedName() {
         String vanilla = mcc$blockKey(-1);
         if (vanilla != null) return vanilla;
+        String foreign = mcc$foreignKey(null);
+        if (foreign != null) return foreign;
         return block.getUnlocalizedName();
     }
 
@@ -45,6 +47,8 @@ public class ItemBlock extends Item {
     protected String defaultKey(ItemStack stack) {
         String vanilla = stack == null ? null : mcc$blockKey(stack.mcc$rawDamage());
         if (vanilla != null) return vanilla;
+        String foreign = mcc$foreignKey(stack);
+        if (foreign != null) return foreign;
         return block.getUnlocalizedName();
     }
 

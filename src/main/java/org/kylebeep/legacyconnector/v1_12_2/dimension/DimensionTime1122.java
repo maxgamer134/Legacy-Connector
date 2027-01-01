@@ -51,8 +51,9 @@ public final class DimensionTime1122 {
     }
 
     private static boolean legacyDimension(Level level) {
-        if (level.dimension() == Level.NETHER) return Dimensions1122.replacedNether() != null; // not remembered: the next world of the session may have the game's
-        return LEGACY.computeIfAbsent(level.dimension(), key -> Dimensions1122.idOf(key.location()) != null);
+        var key = level.dimension();
+        if (key == Level.OVERWORLD || key == Level.NETHER || key == Level.END) return Dimensions1122.ofAMod(level);
+        return LEGACY.computeIfAbsent(key, k -> Dimensions1122.idOf(k.location()) != null);
     }
 
     private static WorldProvider provider(World view) {
@@ -85,13 +86,13 @@ public final class DimensionTime1122 {
         return change(level, provider -> provider.setWorldTime(time));
     }
 
-    /** One tick of {@code doDaylightCycle}: 1.12.2 counted the time of every world through its provider. */
-    public static void count(Level level) {
-        change(level, DimensionTime1122::counted);
+    /** One tick of {@code doDaylightCycle}: 1.12.2 counted the time of every world through its provider; false when it keeps none. */
+    public static boolean count(Level level, long step) {
+        return change(level, provider -> counted(provider, step));
     }
 
-    static void counted(WorldProvider provider) {
-        provider.setWorldTime(provider.getWorldTime() + 1L);
+    static void counted(WorldProvider provider, long step) {
+        provider.setWorldTime(provider.getWorldTime() + step);
     }
 
     /** Everyone has slept: the next morning on the dimension's own clock ({@code WorldServer.tick}); false when it has none. */
@@ -186,7 +187,7 @@ public final class DimensionTime1122 {
 
     /** The server set which mobs may spawn (start, change of difficulty): 1.12.2 asked each dimension's provider, which may decide otherwise. */
     public static void spawnTypes(net.minecraft.server.level.ServerLevel level, boolean hostile, boolean peaceful) {
-        if (!legacyDimension(level) && !(level.dimension() == Level.OVERWORLD && SwitchGenerator1122.replaced())) return;
+        if (!legacyDimension(level)) return;
         WorldProvider provider = null;
         try {
             provider = provider(WorldBridge1122.wrap(level));

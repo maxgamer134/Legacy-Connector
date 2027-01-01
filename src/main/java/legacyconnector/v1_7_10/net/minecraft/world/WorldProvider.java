@@ -43,8 +43,8 @@ public class WorldProvider {
         var c = new legacyconnector.v1_7_10.net.minecraft.util.ChunkCoordinates(getSpawnPoint());
         if (worldObj == null || terrainType == null) return c;
         int fuzz = terrainType.getSpawnFuzz();
-        if (fuzz > 1 && !hasNoSky) {
-            java.util.Random rand = new java.util.Random();
+        if (fuzz > 1 && !hasNoSky && worldObj.getWorldInfo().getGameType() != WorldSettings.GameType.ADVENTURE) {
+            java.util.Random rand = worldObj.rand;
             int x = c.posX + rand.nextInt(fuzz) - fuzz / 2;
             int z = c.posZ + rand.nextInt(fuzz) - fuzz / 2;
             c.posX = x;
@@ -72,28 +72,30 @@ public class WorldProvider {
         } catch (RuntimeException | LinkageError ignored) {
             // generation regions have no world info yet: the default world type applies
         }
-        boolean overTheGamesNether = mcc$overTheGamesNether(); // asked first: the Nether's class sets its own id below, whatever dimension it is
+        boolean overTheGamesLand = mcc$overTheGamesLand(); // asked first: the Nether's and the End's class set their own id below, whatever dimension it is
         registerWorldChunkManager();
         // the class of the game's Nether and End names one biome for the whole world; the real ones have the biomes they have
-        if (mcc$ofLevel && !(this instanceof WorldProviderSurface) || overTheGamesNether) worldChunkMgr = null;
+        if (mcc$ofLevel && !(this instanceof WorldProviderSurface) || overTheGamesLand) worldChunkMgr = null;
         // the old base class always gave a provider its manager, and mods ask the field without a look: where the land is the game's, the world's own biomes
-        if (worldChunkMgr == null && mcc$onTheGamesLand(overTheGamesNether)) worldChunkMgr = new legacyconnector.v1_7_10.net.minecraft.world.biome.WorldChunkManager.WorldView(world);
+        if (worldChunkMgr == null && mcc$onTheGamesLand(overTheGamesLand)) worldChunkMgr = new legacyconnector.v1_7_10.net.minecraft.world.biome.WorldChunkManager.WorldView(world);
         generateLightBrightnessTable();
     }
 
     private boolean mcc$ofLevel;
 
     /** Whether the game or a modern mod makes the land here; a mod's own world without a manager has none on purpose, or its class assigns it later. */
-    private boolean mcc$onTheGamesLand(boolean overTheGamesNether) {
+    private boolean mcc$onTheGamesLand(boolean overTheGamesLand) {
         if (terrainType != null && org.kylebeep.legacyconnector.v1_7_10.bridge.LegacyWorldPresets.hasOwnGenerator(terrainType)) return false;
-        if (mcc$ofLevel || overTheGamesNether || getClass() == WorldProvider.class) return true;
+        if (mcc$ofLevel || overTheGamesLand || getClass() == WorldProvider.class) return true;
         return dimensionId == 0 && !mcc$makesItsLand() && !org.kylebeep.legacyconnector.v1_7_10.entity.LegacyHosts.overrides(getClass(), "registerWorldChunkManager");
     }
 
-    /** A mod's provider of the Nether that makes neither its terrain nor its biomes: the land is the game's, with the biomes it has. */
-    private boolean mcc$overTheGamesNether() {
-        return dimensionId == -1 && getClass() == org.kylebeep.legacyconnector.v1_7_10.dimension.ReplacedNether.provider()
+    /** A mod's provider of the Nether or the End that makes neither its terrain nor its biomes: the land is the game's, with the biomes it has. */
+    private boolean mcc$overTheGamesLand() {
+        return (dimensionId == -1 && getClass() == org.kylebeep.legacyconnector.v1_7_10.dimension.ReplacedNether.provider()
                 && org.kylebeep.legacyconnector.v1_7_10.dimension.ReplacedNether.terrainProvider() == null
+                || dimensionId == 1 && getClass() == org.kylebeep.legacyconnector.v1_7_10.dimension.ReplacedEnd.provider()
+                && org.kylebeep.legacyconnector.v1_7_10.dimension.ReplacedEnd.terrainProvider() == null)
                 && !org.kylebeep.legacyconnector.v1_7_10.entity.LegacyHosts.overrides(getClass(), "registerWorldChunkManager");
     }
 
@@ -129,7 +131,8 @@ public class WorldProvider {
 
     private boolean mcc$makesItsLand() {
         return dimensionId == 0 && legacyconnector.v1_7_10.net.minecraftforge.common.DimensionManager.mcc$replacedGeneratorProvider(0) == getClass()
-                || dimensionId == -1 && org.kylebeep.legacyconnector.v1_7_10.dimension.ReplacedNether.terrainProvider() == getClass();
+                || dimensionId == -1 && org.kylebeep.legacyconnector.v1_7_10.dimension.ReplacedNether.terrainProvider() == getClass()
+                || dimensionId == 1 && org.kylebeep.legacyconnector.v1_7_10.dimension.ReplacedEnd.terrainProvider() == getClass();
     }
 
     /** 1.7.10's curve with no ambient light (the Nether's class lifts it by 0.1); index 0 is the brightness of complete darkness. */
@@ -441,12 +444,12 @@ public class WorldProvider {
 
     /** Forge: the message shown when entering the dimension (the Nether and the End have one). */
     public String getWelcomeMessage() {
-        return this instanceof WorldProviderEnd || dimensionId == 1 ? "Entering the End" : this instanceof WorldProviderHell || dimensionId == -1 ? "Entering the Nether" : null;
+        return this instanceof WorldProviderEnd ? "Entering the End" : this instanceof WorldProviderHell ? "Entering the Nether" : null;
     }
 
     /** Forge: the message shown when leaving the dimension. */
     public String getDepartMessage() {
-        return this instanceof WorldProviderEnd || dimensionId == 1 ? "Leaving the End" : this instanceof WorldProviderHell || dimensionId == -1 ? "Leaving the Nether" : null;
+        return this instanceof WorldProviderEnd ? "Leaving the End" : this instanceof WorldProviderHell ? "Leaving the Nether" : null;
     }
 
     /** Forge: the dimension a player who dies here respawns in (the overworld). */

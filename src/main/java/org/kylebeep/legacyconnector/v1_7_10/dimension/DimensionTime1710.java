@@ -74,9 +74,9 @@ public final class DimensionTime1710 {
     }
 
     private static boolean legacyDimension(Level level) {
-        if (level.dimension() == Level.OVERWORLD) return ReplacedOverworld.provider() != null; // the next world of the session may have the game's again
-        if (level.dimension() == Level.NETHER) return ReplacedNether.provider() != null;
-        return LEGACY.computeIfAbsent(level.dimension(), key -> LegacyDimensions.idOf(key.location()) != null);
+        var key = level.dimension();
+        if (key == Level.OVERWORLD || key == Level.NETHER || key == Level.END) return LegacyDimensions.ofAMod(level);
+        return LEGACY.computeIfAbsent(key, k -> LegacyDimensions.idOf(k.location()) != null);
     }
 
     /** The legacy view a level already has (only a level legacy code reached can carry a mod's world info), or null. */
@@ -134,10 +134,10 @@ public final class DimensionTime1710 {
     }
 
     /**
-     * Whether a night slept through leaves this dimension's time alone: 1.7.10's {@code WorldServer.tick} counted and moved the time of the world info
-     * only, so a provider with a clock does both itself (Mystcraft in {@code updateWeather}).
+     * Whether the provider of a level keeps the time: 1.7.10's {@code WorldServer.tick} counted and moved the time of the world info only, so such a
+     * provider does both itself (Mystcraft in {@code updateWeather}).
      */
-    public static boolean slept(Level level) {
+    public static boolean hasClock(Level level) {
         if (ACTIVE.get()) return false;
         ACTIVE.set(Boolean.TRUE);
         try {

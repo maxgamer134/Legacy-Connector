@@ -132,6 +132,35 @@ class PreviewRegionTest {
     private static class Lists { final java.util.Map<Long, Boolean> done = new java.util.HashMap<>(); }
 
     /** A generator with a list of its own goes by it in the world later: it does not run for the picture at all. */
+    /** Immersive Engineering's ores: of a class with tile entities, and none has one. */
+    @Test
+    void anOreOfAClassWithTileEntitiesDoesNotEndThePicture() throws Exception {
+        var ore = new legacyconnector.v1_7_10.net.minecraft.block.BlockContainer(legacyconnector.v1_7_10.net.minecraft.block.material.Material.rock) {
+            @Override
+            public boolean hasTileEntity(int metadata) {
+                return metadata >= 8;
+            }
+
+            @Override
+            public legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntity createNewTileEntity(World world, int metadata) {
+                return null;
+            }
+        };
+        ((net.minecraft.core.MappedRegistry<?>) net.minecraft.core.registries.BuiltInRegistries.BLOCK).unfreeze();
+        ore.mcc$modern = org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyBlockAdapter.create(ore).block();
+        assertTrue(BlockBridge.toModern(ore, 0).hasBlockEntity(), "its class has tile entities");
+        var region = preview();
+        int[] ends = new int[16];
+        for (int meta : new int[] {0, 8}) {
+            RegionChunks.previewing(region, () -> InPlaceStructureGuard.generating(new Object(), () -> {
+                InPlaceStructureGuard.allowWrite(region, new BlockPos(8, 5, 8), BlockBridge.toModern(ore, meta));
+                ends[meta]++;
+            }));
+        }
+        assertEquals(1, ends[0], "goes on after the ore");
+        assertEquals(0, ends[8], "ends at the block with a tile entity");
+    }
+
     @Test
     void aGeneratorThatKeepsAListIsLeftOutOfThePicture() throws Exception {
         var region = preview();

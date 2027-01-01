@@ -8,6 +8,9 @@ public class EntityRenderer implements legacyconnector.v1_7_10.net.minecraft.cli
     public static boolean anaglyphEnable;
     public final ItemRenderer itemRenderer;
     public int debugViewDirection;
+    /** The smooth camera's filters: mods reset them or put their own in. */
+    public legacyconnector.v1_7_10.net.minecraft.util.MouseFilter mouseFilterXAxis = new legacyconnector.v1_7_10.net.minecraft.util.MouseFilter();
+    public legacyconnector.v1_7_10.net.minecraft.util.MouseFilter mouseFilterYAxis = new legacyconnector.v1_7_10.net.minecraft.util.MouseFilter();
     public boolean debugView;
     /** Phantom: the render distance in blocks (redirected to {@link #mcc$get$farPlaneDistance}). */
     @Deprecated

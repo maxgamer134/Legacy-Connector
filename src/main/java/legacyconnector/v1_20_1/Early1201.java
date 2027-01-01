@@ -542,6 +542,17 @@ public final class Early1201 {
     }
 
     /**
+     * {@code ModFileInfo.getModLoader()} of 1.13.2 to 1.16.5: the {@code modLoader} the jar's mods.toml declares, where Forge read it. A jar cannot be a mod
+     * file without one, so the loader NeoForge lists for it stands in only for a file whose toml is not kept.
+     */
+    public static String modFileLoader(net.neoforged.fml.loading.moddiscovery.ModFileInfo file) {
+        java.util.Optional<Object> declared = file.getConfigElement("modLoader");
+        if (declared.isPresent()) return String.valueOf(declared.get());
+        var loaders = file.requiredLanguageLoaders();
+        return loaders.isEmpty() ? null : loaders.get(0).languageName();
+    }
+
+    /**
      * {@code ModFileInfo.getTrustData()}: Forge's answered empty for a jar without signatures; NeoForge's reads the jar's signers and fails on a jar
      * that has none (the translated jar), and mods called it in their constructor only to log it.
      */

@@ -27,6 +27,14 @@ class LegacyMobRulesTest {
     }
 
     @Test
+    void theUndeadDrowned() {
+        assertTrue(LegacyMobRules.drowns(false, false, true), "an undead mob, which the game lets breathe now");
+        assertTrue(LegacyMobRules.drowns(false, true, false));
+        assertEquals(false, LegacyMobRules.drowns(false, false, false), "a pack lets it breathe");
+        assertEquals(false, LegacyMobRules.drowns(true, true, true), "the mod does");
+    }
+
+    @Test
     void armourTakesATwentyFifthPerPoint() {
         assertEquals(4.0F, LegacyMobRules.afterArmour(10.0F, 15), 1.0E-6F);
         assertEquals(0.0F, LegacyMobRules.afterArmour(10.0F, 40), 1.0E-6F);

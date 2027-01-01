@@ -215,6 +215,8 @@ public final class LegacyBlockCore {
         final boolean customExplosion;
         /** The mod overrides {@code isReplaceable}, {@code isBeaconBase}, {@code getBlocksMovement} (see {@link PlacedAnswers1710}). */
         final boolean ownReplaceable, ownBeaconBase, ownWalkable;
+        /** The mod overrides {@code isFlammable}, in Forge 1.7.10's shape or 1.6.4's with the metadata: fire stays and spreads by it, not only by the block's number. */
+        final boolean ownFlammable;
         /** What the material said about a mob's way through, kept because a path asks for many cells: 0 not asked yet, 1 open, 2 blocked, 3 a liquid (the game's own rule). */
         byte walked;
         /** The mod overrides Forge's {@code isFertile(world, x, y, z)}: crops on its soil grow as on wet farmland. */
@@ -306,6 +308,10 @@ public final class LegacyBlockCore {
                     int.class, legacyconnector.v1_7_10.net.minecraftforge.common.util.ForgeDirection.class,
                     legacyconnector.v1_7_10.net.minecraftforge.common.IPlantable.class);
             this.ownReplaceable = overrides(legacy, "isReplaceable", legacyconnector.v1_7_10.net.minecraft.world.IBlockAccess.class, int.class, int.class, int.class);
+            this.ownFlammable = overrides(legacy, "isFlammable", legacyconnector.v1_7_10.net.minecraft.world.IBlockAccess.class, int.class, int.class, int.class,
+                    legacyconnector.v1_7_10.net.minecraftforge.common.util.ForgeDirection.class)
+                    || overrides(legacy, "isFlammable", legacyconnector.v1_7_10.net.minecraft.world.IBlockAccess.class, int.class, int.class, int.class, int.class,
+                            legacyconnector.v1_7_10.net.minecraftforge.common.util.ForgeDirection.class);
             this.ownFertile = overrides(legacy, "isFertile", World.class, int.class, int.class, int.class);
             this.ownBeaconBase = overrides(legacy, "isBeaconBase", legacyconnector.v1_7_10.net.minecraft.world.IBlockAccess.class, int.class, int.class, int.class,
                     int.class, int.class, int.class);
@@ -1444,11 +1450,20 @@ public final class LegacyBlockCore {
      * Blocks without a tile entity still get breakBlock, as when a 1.7.10 piston pushed them.
      */
     boolean movesTileEntity(BlockState state) {
+        return tileEntityOr(state, false);
+    }
+
+    /** Whether the old block has a tile entity in this state; one that fails to answer may have one, as its class says. */
+    boolean holdsTileEntity(BlockState state) {
+        return tileEntityOr(state, true);
+    }
+
+    private boolean tileEntityOr(BlockState state, boolean failed) {
         try {
             return legacy.hasTileEntity(meta(state));
         } catch (RuntimeException | LinkageError e) {
             LegacyCall.failed("movesTileEntity", legacy, e, null);
-            return false;
+            return failed;
         }
     }
 
@@ -2437,7 +2452,14 @@ public final class LegacyBlockCore {
 
     @HostOverride
     public boolean isFlammable(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
-        return getFlammability(state, level, pos, direction) > 0;
+        if (!bound.ownFlammable) return getFlammability(state, level, pos, direction) > 0;
+        try {
+            return legacy.isFlammable(BlockAccessView.of(level), pos.getX(), pos.getY(), pos.getZ(),
+                    legacyconnector.v1_7_10.net.minecraftforge.common.util.ForgeDirection.getOrientation(direction.get3DDataValue()));
+        } catch (RuntimeException | LinkageError e) {
+            LegacyCall.failed("isFlammable", legacy, e, null);
+            return false;
+        }
     }
 
     @HostOverride

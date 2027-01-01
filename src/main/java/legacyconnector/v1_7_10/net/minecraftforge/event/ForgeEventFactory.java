@@ -172,9 +172,19 @@ public class ForgeEventFactory {
         return MinecraftForge.EVENT_BUS.post(event) ? null : event.list;
     }
 
-    /** Posts {@code PotionBrewEvent.Pre}; true when a handler cancelled the brew. */
+    /** Posts {@code PotionBrewEvent.Pre} with copies; true when a handler cancelled the brew: what it put there is in {@code stacks} then. */
     public static boolean onPotionAttemptBreaw(ItemStack[] stacks) {
-        return MinecraftForge.EVENT_BUS.post(new legacyconnector.v1_7_10.net.minecraftforge.event.brewing.PotionBrewEvent.Pre(stacks));
+        ItemStack[] copies = new ItemStack[stacks.length];
+        for (int i = 0; i < copies.length; i++) copies[i] = ItemStack.copyItemStack(stacks[i]);
+        var event = new legacyconnector.v1_7_10.net.minecraftforge.event.brewing.PotionBrewEvent.Pre(copies);
+        if (!MinecraftForge.EVENT_BUS.post(event)) return false;
+        boolean same = false; // one place left as it was is enough for Forge
+        for (int i = 0; i < stacks.length; i++) {
+            same |= ItemStack.areItemStacksEqual(copies[i], stacks[i]);
+            stacks[i] = event.getItem(i);
+        }
+        if (same) onPotionBrewed(stacks);
+        return true;
     }
 
     /** Posts {@code PotionBrewEvent.Post} (and the older {@code PotionBrewedEvent}) once the bottles were converted. */

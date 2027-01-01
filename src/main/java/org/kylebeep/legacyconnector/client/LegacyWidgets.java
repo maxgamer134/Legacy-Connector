@@ -15,6 +15,9 @@ public final class LegacyWidgets {
     private LegacyWidgets() {
     }
 
+    /** The legacy views (one per old version with mods) whose screen had nothing to draw before its last frame; render thread only. */
+    private static final java.util.Set<Object> EMPTIED = java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>());
+
     /** A widget standing for a legacy mod's button. */
     public interface Added {
         /** Whether the legacy button is shown now. */
@@ -37,6 +40,9 @@ public final class LegacyWidgets {
      * @param widgetOf the widget for a legacy button that has none, or null for one that needs none (the screen's own)
      */
     public static void follow(Screen screen, Object view, List<?> buttons, java.util.function.Function<Object, AbstractWidget> widgetOf) {
+        // a screen that emptied its lists may make its widgets anew when it is drawn and finds none (JourneyMap's map): it gets one frame for that
+        if (!screen.renderables.isEmpty()) EMPTIED.remove(view);
+        else if (EMPTIED.add(view)) return;
         follow(screen.children, screen.renderables, screen.narratables, OptionRows.grid(screen), view, buttons, widgetOf);
     }
 

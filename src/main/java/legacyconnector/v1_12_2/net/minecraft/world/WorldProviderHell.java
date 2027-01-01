@@ -7,10 +7,10 @@ public class WorldProviderHell extends WorldProvider {
 
     @Override
     public void init() {
-        // 1.12's named one biome; the game's Nether has the biomes it has, only a mod that makes the land itself is asked by the world
-        this.biomeProvider = org.kylebeep.legacyconnector.v1_12_2.dimension.Dimensions1122.makesTheNether(this)
-                ? new legacyconnector.v1_12_2.net.minecraft.world.biome.BiomeProviderSingle(legacyconnector.v1_12_2.net.minecraft.init.Biomes.HELL)
-                : legacyconnector.v1_12_2.net.minecraft.world.biome.BiomeProvider.mcc$of(world);
+        // 1.12's named one biome; the game's Nether has the biomes it has, a mod that makes the land itself is asked by the world
+        this.biomeProvider = org.kylebeep.legacyconnector.v1_12_2.dimension.Dimensions1122.onTheGamesLand(this)
+                ? legacyconnector.v1_12_2.net.minecraft.world.biome.BiomeProvider.mcc$of(world)
+                : new legacyconnector.v1_12_2.net.minecraft.world.biome.BiomeProviderSingle(legacyconnector.v1_12_2.net.minecraft.init.Biomes.HELL);
         this.doesWaterVaporize = true;
         this.nether = true;
         this.hasSkyLight = false;

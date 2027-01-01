@@ -81,7 +81,10 @@ public abstract class CommandBase implements ICommand {
         if (b == null) {
             try {
                 int id = Integer.parseInt(text);
-                if (blocks.containsId(id)) b = blocks.getObjectById(id);
+                if (blocks.containsId(id)) {
+                    b = blocks.getObjectById(id);
+                    mcc$deprecatedId(sender, blocks.getNameForObject(b));
+                }
             } catch (NumberFormatException ignored) {
                 // not an id either
             }
@@ -96,12 +99,21 @@ public abstract class CommandBase implements ICommand {
         if (i == null) {
             try {
                 i = legacyconnector.v1_7_10.net.minecraft.item.Item.itemRegistry.getObjectById(Integer.parseInt(text));
+                if (i != null) mcc$deprecatedId(sender, legacyconnector.v1_7_10.net.minecraft.item.Item.itemRegistry.getNameForObject(i));
             } catch (NumberFormatException ignored) {
                 // not an id either
             }
         }
         if (i == null) throw new NumberInvalidException("commands.give.notFound", text);
         return (legacyconnector.v1_7_10.net.minecraft.item.Item) i;
+    }
+
+    /** 1.7.10 told who typed a number that the name is wanted. */
+    private static void mcc$deprecatedId(ICommandSender sender, String name) {
+        if (sender == null) return;
+        var line = new legacyconnector.v1_7_10.net.minecraft.util.ChatComponentTranslation("commands.generic.deprecatedId", name);
+        line.getChatStyle().setColor(legacyconnector.v1_7_10.net.minecraft.util.EnumChatFormatting.GRAY);
+        sender.addChatMessage(line);
     }
 
     public static EntityPlayerMP getCommandSenderAsPlayer(ICommandSender sender) {
