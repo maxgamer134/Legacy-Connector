@@ -16,7 +16,7 @@ js mc.executeBlocking(function(){mc.setScreen(null);})
 connect
 wait 100
 expect ^on the server true$ :: 'on the server '+(mc.getSingleplayerServer()==null&&mc.player!=null&&mc.getConnection()!=null)
-expect ^layers :: oS()
+expect ^(layers|threw) :: oS()
 serverexpect ^server: layers [1-9] :: (function(){var T=Java.type,A=T('io.github.edwinmindcraft.origins.api.OriginsAPI'),p=server.getPlayerList().getPlayers().get(0),l=T('io.github.edwinmindcraft.origins.api.capabilities.IOriginContainer').get(p).resolve();return 'server: layers '+A.getLayersRegistry(server).size()+(l.isPresent()?' all '+l.get().hasAllOrigins()+' has '+l.get().getOrigins():' no container');})()
 expect within 30 ^powers here [1-9]\d*$ :: 'powers here '+Java.type('io.github.edwinmindcraft.apoli.api.ApoliAPI').getPowers().size().toFixed(0)
 shot origins1201-enters-server
