@@ -198,12 +198,15 @@ public final class JeiCompat {
 
     /**
      * A 1.20.1 subtype interpreter, asked by JEI 19 also about stacks JEI 15 never showed it (the plain members of a tag in the tag-information pages,
-     * with no data): a throw or null there is "no subtype", as for any stack the interpreter does not tell apart.
+     * with no data): a throw or null there is "no subtype", as for any stack the interpreter does not tell apart. What 1.20.1's tag had no key for is not shown
+     * to it: one that makes a text of the whole tag would find a subtype no recipe of the mod has.
      */
     static <I> mezz.jei.api.ingredients.subtypes.IIngredientSubtypeInterpreter<I> tolerant(mezz.jei.api.ingredients.subtypes.IIngredientSubtypeInterpreter<I> f) {
         return (ingredient, context) -> {
             try {
-                String s = f.apply(ingredient, context);
+                @SuppressWarnings("unchecked")
+                I asked = ingredient instanceof ItemStack stack ? (I) ItemTagKeys.withoutUnsaid(stack) : ingredient;
+                String s = f.apply(asked, context);
                 return s == null ? mezz.jei.api.ingredients.subtypes.IIngredientSubtypeInterpreter.NONE : s;
             } catch (RuntimeException e) {
                 return mezz.jei.api.ingredients.subtypes.IIngredientSubtypeInterpreter.NONE;
