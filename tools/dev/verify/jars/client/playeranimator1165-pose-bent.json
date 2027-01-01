@@ -1,0 +1,7 @@
+{"suite": "playeranimator1165-pose-bent",
+ "jars": [
+  {"line": ["1.16.5", "JJBA-RipplesOfThePast-1.16.5-0.2.2.3b"], "file": "JJBA-RipplesOfThePast-1.16.5-0.2.2.3b.jar", "project": "G62vhGwQ", "version": "utWexrQ6", "size": 14178375, "sha1": "82686cfd7d2b40e6ca0d3aa429c0c028396e950e", "sha512": "3960ed6f7cbf93b4fdafc1930b5778fefd0f8ab1ae9446e9196489bf18185198429f1cffed5333c87d02171d4118de3da4d3f0ccfc53fef5a2fb2d4b4f9df9fe", "url": "https://cdn.modrinth.com/data/G62vhGwQ/versions/utWexrQ6/JJBA-RipplesOfThePast-1.16.5-0.2.2.3b.jar"},
+  {"line": [".", "player-animation-lib-forge-2.0.4+1.21.1"], "file": "player-animation-lib-forge-2.0.4+1.21.1.jar", "project": "gedNE4y2", "version": "HJZB6bmA", "size": 203149, "sha1": "05be8ddcc78532b9a5520c718edc6c971cd0057c", "sha512": "fc00450fb6c95ec1779021bdc726122dacb5915c6baddaacc981cd221b01b8db35f2a0dfde5d6fa6766d877266dc82f58854f571ea53cc5c4d468b80e1548a5f", "url": "https://cdn.modrinth.com/data/gedNE4y2/versions/HJZB6bmA/player-animation-lib-forge-2.0.4%2B1.21.1.jar"},
+  {"line": ["1.20.1", "bendy-lib-forge-4.0.0"], "file": "bendy-lib-forge-4.0.0.jar", "project": "aRnIEV0F", "version": "df4Yfl6J", "size": 50745, "sha1": "d1e77cc4534cecc753a7d2ba4e84dec412a55025", "sha512": "34f07b7d611dd07a0646609c61a3566987b6f56cdedc40caa18708fdc9e7be9d0786f5c5e7b14217a027998a1bf82761777787315c60ea63112cb54503c29e7c", "url": "https://cdn.modrinth.com/data/aRnIEV0F/versions/df4Yfl6J/bendy-lib-forge-4.0.0.jar"}
+ ],
+ "missing": []}
