@@ -1,0 +1,5 @@
+{"suite": "answers1165-oven-reopen",
+ "jars": [
+  {"line": ["1.16.5", "CookingForBlockheads_1.16.5-9.3.4"], "file": "CookingForBlockheads_1.16.5-9.3.4.jar", "project": "curseforge", "version": "3445172", "size": 683179, "sha1": "70330fd3d7efb14f87523c73e190cd70813dd010", "sha512": "617ae989af6f99bde64eabefb7e7dc3d473bc55831d69340c73855324bf19d506d00e4cf6f24f9bafbb7f68c1621c01b788b9640237659a7d8152bc101dcc2bb", "url": "https://mediafilez.forgecdn.net/files/3445/172/CookingForBlockheads_1.16.5-9.3.4.jar"}
+ ],
+ "missing": []}

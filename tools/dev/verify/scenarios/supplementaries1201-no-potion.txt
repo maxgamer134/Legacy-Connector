@@ -1,0 +1,51 @@
+# A 1.20.1 mod asks a thrown bottle whether it holds water (Supplementaries: water washes a layer of ash away). A splash potion without any potion is not water.
+mods: 1.20.1 moonlight-1.20-2.16.14-forge
+mods: 1.20.1 supplementaries-1.20-3.1.40
+world: minecraft:flat
+failures: all
+wait 40
+expect ^loaded true true$ :: (function(){var M=Java.type('net.neoforged.fml.ModList').get();return 'loaded '+M.isLoaded('supplementaries')+' '+M.isLoaded('moonlight');})()
+expect ^frozen false$ :: 'frozen '+server.tickRateManager().isFrozen()
+cmd /gamerule doMobSpawning false
+cmd /time set 6000
+cmd /fill -4 148 -3 4 148 6 minecraft:stone
+cmd /fill -4 149 -3 4 152 6 minecraft:air
+cmd /clear @s
+slot 0
+cmd /gamemode survival @s
+# without a potion: the ash stays
+cmd /fill -2 149 1 2 149 3 minecraft:air
+cmd /fill -2 149 1 2 149 3 supplementaries:ash[layers=3]
+cmd /tp @s 0.5 149 0.5 0 60
+cmd /item replace entity @s weapon.mainhand with minecraft:splash_potion
+wait 10
+expect ^ASH 45 :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var J=Java.type,l=server.overworld(),BP=J('net.minecraft.core.BlockPos'),R=J('net.minecraft.core.registries.BuiltInRegistries').BLOCK,sum=0;for(var x=-2;x<=2;x++)for(var z=1;z<=3;z++){var s=l.getBlockState(new BP(x,149,z));if(String(R.getKey(s.getBlock()))=='supplementaries:ash')sum+=parseInt(/layers=(\d)/.exec(String(s))[1],10);}var p=server.getPlayerList().getPlayers().get(0);return 'ASH '+sum.toFixed(0)+' hand '+(p.getMainHandItem().isEmpty()?'empty':String(p.getMainHandItem()))+' survival '+!p.isCreative()+' health '+p.getHealth().toFixed(0);}catch(e){return 'error: '+e;}}})).get()
+useitem
+wait 40
+expect ^ASH 45 hand empty survival true :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var J=Java.type,l=server.overworld(),BP=J('net.minecraft.core.BlockPos'),R=J('net.minecraft.core.registries.BuiltInRegistries').BLOCK,sum=0;for(var x=-2;x<=2;x++)for(var z=1;z<=3;z++){var s=l.getBlockState(new BP(x,149,z));if(String(R.getKey(s.getBlock()))=='supplementaries:ash')sum+=parseInt(/layers=(\d)/.exec(String(s))[1],10);}var p=server.getPlayerList().getPlayers().get(0);return 'ASH '+sum.toFixed(0)+' hand '+(p.getMainHandItem().isEmpty()?'empty':String(p.getMainHandItem()))+' survival '+!p.isCreative()+' health '+p.getHealth().toFixed(0);}catch(e){return 'error: '+e;}}})).get()
+shot ash-no-potion
+# water: one layer goes (the throw reaches the ash and the mod is listening)
+cmd /fill -2 149 1 2 149 3 minecraft:air
+cmd /fill -2 149 1 2 149 3 supplementaries:ash[layers=3]
+cmd /tp @s 0.5 149 0.5 0 60
+cmd /item replace entity @s weapon.mainhand with minecraft:splash_potion[minecraft:potion_contents={potion:"minecraft:water"}]
+wait 10
+expect ^ASH 45 :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var J=Java.type,l=server.overworld(),BP=J('net.minecraft.core.BlockPos'),R=J('net.minecraft.core.registries.BuiltInRegistries').BLOCK,sum=0;for(var x=-2;x<=2;x++)for(var z=1;z<=3;z++){var s=l.getBlockState(new BP(x,149,z));if(String(R.getKey(s.getBlock()))=='supplementaries:ash')sum+=parseInt(/layers=(\d)/.exec(String(s))[1],10);}var p=server.getPlayerList().getPlayers().get(0);return 'ASH '+sum.toFixed(0)+' hand '+(p.getMainHandItem().isEmpty()?'empty':String(p.getMainHandItem()))+' survival '+!p.isCreative()+' health '+p.getHealth().toFixed(0);}catch(e){return 'error: '+e;}}})).get()
+useitem
+wait 40
+expect ^ASH 44 hand empty survival true :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var J=Java.type,l=server.overworld(),BP=J('net.minecraft.core.BlockPos'),R=J('net.minecraft.core.registries.BuiltInRegistries').BLOCK,sum=0;for(var x=-2;x<=2;x++)for(var z=1;z<=3;z++){var s=l.getBlockState(new BP(x,149,z));if(String(R.getKey(s.getBlock()))=='supplementaries:ash')sum+=parseInt(/layers=(\d)/.exec(String(s))[1],10);}var p=server.getPlayerList().getPlayers().get(0);return 'ASH '+sum.toFixed(0)+' hand '+(p.getMainHandItem().isEmpty()?'empty':String(p.getMainHandItem()))+' survival '+!p.isCreative()+' health '+p.getHealth().toFixed(0);}catch(e){return 'error: '+e;}}})).get()
+shot ash-water
+# a bottle without a potion is kept over saving and opening again
+cmd /item replace entity @s hotbar.1 with minecraft:splash_potion
+reload
+wait 40
+cmd /fill -2 149 1 2 149 3 minecraft:air
+cmd /fill -2 149 1 2 149 3 supplementaries:ash[layers=3]
+cmd /tp @s 0.5 149 0.5 0 60
+slot 1
+wait 10
+expect ^ASH 45 hand .*splash_potion :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var J=Java.type,l=server.overworld(),BP=J('net.minecraft.core.BlockPos'),R=J('net.minecraft.core.registries.BuiltInRegistries').BLOCK,sum=0;for(var x=-2;x<=2;x++)for(var z=1;z<=3;z++){var s=l.getBlockState(new BP(x,149,z));if(String(R.getKey(s.getBlock()))=='supplementaries:ash')sum+=parseInt(/layers=(\d)/.exec(String(s))[1],10);}var p=server.getPlayerList().getPlayers().get(0);return 'ASH '+sum.toFixed(0)+' hand '+(p.getMainHandItem().isEmpty()?'empty':String(p.getMainHandItem()))+' survival '+!p.isCreative()+' health '+p.getHealth().toFixed(0);}catch(e){return 'error: '+e;}}})).get()
+useitem
+wait 40
+expect ^ASH 45 hand empty survival true :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var J=Java.type,l=server.overworld(),BP=J('net.minecraft.core.BlockPos'),R=J('net.minecraft.core.registries.BuiltInRegistries').BLOCK,sum=0;for(var x=-2;x<=2;x++)for(var z=1;z<=3;z++){var s=l.getBlockState(new BP(x,149,z));if(String(R.getKey(s.getBlock()))=='supplementaries:ash')sum+=parseInt(/layers=(\d)/.exec(String(s))[1],10);}var p=server.getPlayerList().getPlayers().get(0);return 'ASH '+sum.toFixed(0)+' hand '+(p.getMainHandItem().isEmpty()?'empty':String(p.getMainHandItem()))+' survival '+!p.isCreative()+' health '+p.getHealth().toFixed(0);}catch(e){return 'error: '+e;}}})).get()
+logabsent MixinApplyError
