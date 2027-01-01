@@ -62,6 +62,37 @@ class VanillaBlockProperties1122Test {
         assertEquals(Blocks.STONE.getExplosionResistance(), stone.getExplosionResistance(null));
     }
 
+    /** Blocks.registerBlocks makes these of the class Block, whose state container is empty: a state's text is the name, and every metadata is that state. */
+    @Test
+    void plainBlocksHaveOneStateWithoutAProperty() {
+        assertEquals(13, Vanilla1122.PLAIN.size());
+        for (String field : Vanilla1122.PLAIN) {
+            Block block = Vanilla1122.block(field);
+            String name = "minecraft:" + field.toLowerCase(java.util.Locale.ROOT);
+            var state = block.getDefaultState();
+            assertTrue(state.getProperties().isEmpty(), field);
+            assertEquals(name, state.toString());
+            assertEquals(1, block.getBlockState().getValidStates().size(), field);
+            assertSame(state, block.getStateFromMeta(5), field);
+            assertEquals(0, block.getMetaFromState(state), field);
+            var modern = StatesBridge1122.toModern(state);
+            assertNotNull(modern, field);
+            assertFalse(modern.isAir(), field);
+            assertEquals(name, StatesBridge1122.toLegacy(modern).toString());
+        }
+    }
+
+    /** No block of the game has the property of our stand-ins: all others have a class of their own here. */
+    @Test
+    void noBlockOfTheGameHasAPropertyOfOurs() throws Exception {
+        var found = new java.util.TreeSet<String>();
+        for (var f : legacyconnector.v1_12_2.net.minecraft.init.Blocks.class.getFields()) {
+            if (!(f.get(null) instanceof Block b)) continue;
+            for (var p : b.getBlockState().getProperties()) if (p == Vanilla1122.VanillaBlock.META) found.add(f.getName());
+        }
+        assertEquals(java.util.Set.of(), found);
+    }
+
     private static float hardness(Block block) {
         return block.getDefaultState().getBlockHardness(null, new BlockPos(0, 0, 0));
     }
