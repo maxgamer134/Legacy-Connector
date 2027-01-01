@@ -230,7 +230,15 @@ public class GL11 extends GL11Guard {
     }
 
     public static void glGetDouble(int pname, java.nio.DoubleBuffer params) {
-        if (emulatedSwitch(pname)) {
+        int floats = emulatedFloats(pname);
+        if (floats > 0) {
+            // what glGetFloat answers from the render context; an element it leaves alone keeps the caller's value
+            FloatBuffer answer = org.lwjgl.BufferUtils.createFloatBuffer(floats);
+            int n = Math.min(floats, params.remaining()), from = params.position();
+            for (int i = 0; i < n; i++) answer.put(i, (float) params.get(from + i));
+            glGetFloat(pname, answer);
+            for (int i = 0; i < n; i++) params.put(from + i, answer.get(i));
+        } else if (emulatedSwitch(pname)) {
             params.put(params.position(), glIsEnabled(pname) ? 1D : 0D);
         } else if (!Float.isNaN(RenderContext.tracked(pname))) {
             params.put(params.position(), RenderContext.tracked(pname));
@@ -240,6 +248,14 @@ public class GL11 extends GL11Guard {
         } else {
             GlNotes.zeroQuery("glGetDouble", pname);
         }
+    }
+
+    /** How many values the state has that {@link #glGetFloat(int, FloatBuffer)} answers from the render context, 0 for any other. */
+    private static int emulatedFloats(int pname) {
+        if (pname == GL_MODELVIEW_MATRIX || pname == GL_PROJECTION_MATRIX) return 16;
+        return pname == GL_CURRENT_COLOR || pname == GL_CURRENT_RASTER_POSITION || pname == GL_CURRENT_RASTER_COLOR
+                || pname == org.kylebeep.legacyconnector.v1_7_10.client.LegacyFog.GL_FOG_COLOR
+                || pname == org.kylebeep.legacyconnector.v1_7_10.client.LegacyFog.GL_COLOR_CLEAR_VALUE ? 4 : 0;
     }
 
     /**
