@@ -1,0 +1,43 @@
+# Mystcraft (1.12.2): an age keeps its own sky and fog when the world is left and joined inside it.
+# Read in the mod (0.13.7.06): MystcraftConnectionHandler.connectionOpened (ClientConnectedToServerEvent) makes Mystcraft.clientStorage; WorldProviderMyst.init asks
+# AgeData.getAge for it and throws "Client-Side Storage Missing" without it. The client's level asks its provider while it is being built, so the event has to come first.
+# The age keeps its time itself (WorldProviderMyst.getWorldTime/setWorldTime): 1.12.2 counted it through the provider, sent it to the players and set it in every world by /time.
+# judge: before and after the same sky, horizon and fog, each pair from the same place at the same time of day.
+mods: 1.12.2 mystcraft-1.12.2-0.13.7.06
+world: minecraft:flat
+failures: all
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamemode creative @s
+js DM=Java.type('legacyconnector.v1_12_2.net.minecraftforge.common.DimensionManager');D2=Java.type('org.kylebeep.legacyconnector.v1_12_2.dimension.Dimensions1122');PM=Java.type('com.xcompwiz.mystcraft.world.profiling.ChunkProfilerManager');ON=function(f){var o='';server.executeBlocking(function(){try{o=String(f(server.getPlayerList().getPlayers().get(0)));}catch(x){o='failed '+x;}});return o;};DIM=function(){return ON(function(p){return String(p.level().dimension().location());});};CMD=function(s){return ON(function(p){server.getCommands().performPrefixedCommand(p.createCommandSourceStack().withPermission(4).withSuppressedOutput(),s);return 'sent';});};SKY=function(){var c=mc.level.getSkyColor(mc.player.position(),1);return [c.x,c.y,c.z].map(function(v){return Math.round(v*255);}).join(',');};CS=function(){return ''+(Java.type('com.xcompwiz.mystcraft.Mystcraft').clientStorage!=null);};WB=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122');CLOCK=function(){return 'server '+ON(function(p){return String(WB.wrap(p.level()).getWorldTime());})+', client '+WB.wrap(mc.level).getWorldTime();};'ready'
+expect ^created true$ :: ON(function(p){Java.type('com.xcompwiz.mystcraft.linking.DimensionUtils');server.getCommands().performPrefixedCommand(p.createCommandSourceStack().withPermission(4),'myst-create 20');return 'created '+DM.isDimensionRegistered(20);})
+expect ^age [a-z0-9_.-]+:[a-z0-9_./-]+$ :: ON(function(p){DM.initDimension(20);KEY=String(D2.levelKey(20).location());return D2.level(server,20)==null?'no level':'age '+KEY;})
+js CMD('execute in '+KEY+' run tp @s 0 140 0 0 10')
+expect within 55 ^there true$ :: 'there '+(DIM()==KEY)
+cmd /gamemode spectator @s
+js CMD('execute in '+KEY+' run tp @s 0 140 0 0 10')
+cmd /time set 6000
+wait 200
+expect ^server 6000, client 6000$ :: CLOCK()
+js FIRST=SKY();'sky '+FIRST+' at time '+mc.level.getDayTime()+', storage '+CS()
+shot myst1122-sky-before
+look 0 -60
+wait 10
+shot myst1122-stars-before
+look 0 10
+reload
+wait 60
+expect within 30 ^same true$ :: 'same '+(DIM()==KEY)
+js CMD('execute in '+KEY+' run tp @s 0 140 0 0 10')
+wait 200
+expect ^server 6000, client 6000$ :: CLOCK()
+js 'sky '+SKY()+' at time '+mc.level.getDayTime()+', storage '+CS()
+shot myst1122-sky-after
+look 0 -60
+wait 10
+shot myst1122-stars-after
+cmd /gamerule doDaylightCycle true
+wait 200
+expect ^counts true, together true :: (function(){var c=CLOCK(),n=c.match(/-?[0-9]+/g);return 'counts '+(n[0]>6100&&n[0]<6700)+', together '+(Math.abs(n[0]-n[1])<=25)+' ('+c+')';})()
+logabsent (Client-Side Storage Missing|The world provider of dimension .* failed to initialize)
+logabsent (NoSuchMethodError|NoSuchFieldError|AbstractMethodError|Mod dimension generator .* failed|Encountered an unexpected exception|failed; the vanilla one is used instead|1.12.2 dimension .* failed in)
