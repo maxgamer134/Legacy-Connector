@@ -54,6 +54,13 @@ class LegacyFormatPacksTest {
     }
 
     @Test
+    void aFileAndTheSoundThatNamesItShareTheirFolder() {
+        assertEquals("assets/my.mod/sounds/x.ogg", LegacyFormatPacks.modernAssetPath("assets/My.Mod/sounds/X.ogg"));
+        JsonObject out = sounds(LegacyFormatPacks.convertSounds(bytes("{\"a\":{\"sounds\":[\"My.Mod:X\"]}}"), "minecraft", 1));
+        assertEquals("my.mod:x", out.getAsJsonObject("a").getAsJsonArray("sounds").get(0).getAsString());
+    }
+
+    @Test
     void soundNamesTakeTheFilesNamespaceInFormatOne() {
         JsonObject out = sounds(LegacyFormatPacks.convertSounds(bytes(SOUNDS), "hardcoreenderexpansion", 1));
         JsonObject record = out.getAsJsonObject("records.qwertygiy.banjolic");
