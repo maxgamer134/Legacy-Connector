@@ -1,0 +1,70 @@
+# Calls of 1.20.1 mods whose answer lost its kind, a tag of Forge 1.20.1 and a mob without attack damage.
+# 1. Ice and Fire registers brewing recipes with addRecipe(input, ingredient, output): Forge made BrewingRecipe objects of them, which recipe viewers look for.
+# 2. Mekanism 10.4 asks instanceof CompoundIngredient and walks its children.
+# 3. Forge 1.20.1's block tag chorus_additionally_grows_on (here filled by a data pack of the scene): chorus plants grow on its blocks as on end stone.
+# 4. A cow that picks things up compares two swords: 1.21.1 asked for its attack damage, which it has not, and the game ended.
+# judge: chorus: a chorus plant with its purple stem stands on the black obsidian block.
+mods: 1.20.1 iceandfire-2.1.13-1.20.1-beta-5
+mods: . citadel-2.7.1-1.21.1
+mods: 1.20.1 Mekanism-1.20.1-10
+world: minecraft:flat
+failures: all
+wait 40
+cmd /gamemode creative
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule randomTickSpeed 0
+cmd /time set noon
+cmd /fill -4 148 -4 12 148 12 minecraft:stone
+cmd /fill -4 149 -4 12 165 12 minecraft:air
+cmd /tp @s 0.5 149 0.5 -45 5
+expect ^loaded true true$ :: (function(){var L=Java.type('net.neoforged.fml.ModList').get();return 'loaded '+L.isLoaded('iceandfire')+' '+L.isLoaded('mekanism');})()
+js rk=function(f){var o='none';server.executeBlocking(function(){try{o=String(f(server.overworld()));}catch(e){o='ERR '+e;}});return o;};'ready'
+js rkPos=function(x,y,z){return new (Java.type('net.minecraft.core.BlockPos'))(x,y,z);};'ready'
+js rkOn=function(block,ground){return rk(function(l){var B=Java.type('net.minecraft.world.level.block.Blocks'),p=rkPos(4,150,4);l.setBlock(p.below(),B[ground].defaultBlockState(),2);return block+' on '+ground+' '+B[block].defaultBlockState().canSurvive(l,p);});};'ready'
+js rkBrew=function(){return rk(function(l){var J=Java.type,S=J('net.minecraft.world.item.ItemStack'),I=J('net.minecraft.core.registries.BuiltInRegistries').ITEM,s=new S(I.get(J('net.minecraft.resources.ResourceLocation').parse('iceandfire:shiny_scales'))),C=J('net.neoforged.neoforge.common.brewing.BrewingRecipe'),it=server.potionBrewing().getRecipes().iterator(),n=0,out='';while(it.hasNext()){var r=it.next();if(r.isIngredient(s)){n++;out=(r instanceof C)+' '+r.getClass().getSimpleName()+', made with the scales '+(r instanceof C&&r.getIngredient().test(s));}}return 'scales '+s.isEmpty()+', recipes '+n+', of the class '+out;});};'ready'
+js rkCompound=function(){return rk(function(l){var J=Java.type,S=J('net.minecraft.world.item.ItemStack'),T=J('net.minecraft.world.item.Items'),In=J('net.minecraft.world.item.crafting.Ingredient'),strict=J('net.neoforged.neoforge.common.crafting.DataComponentIngredient').of(true,new S(T.DIRT)),both=J('net.neoforged.neoforge.common.crafting.CompoundIngredient').of(strict,strict),make=J('mekanism.api.recipes.ingredients.creator.IngredientCreatorAccess').item(),Cache=J('mekanism.common.recipe.lookup.cache.type.ItemInputCache');return 'simple '+both.isSimple()+', one kept apart '+new Cache().mapInputs(null,make.from(strict,1))+', both kept apart '+new Cache().mapInputs(null,make.from(both,1));});};'ready'
+expect ^CHORUS_FLOWER on OBSIDIAN false$ :: rkOn('CHORUS_FLOWER','OBSIDIAN')
+js (function(){var F=Java.type('java.nio.file.Files'),d=server.getWorldPath(Java.type('net.minecraft.world.level.storage.LevelResource').DATAPACK_DIR).resolve('ground'),t=d.resolve('data/c/tags/block');F.createDirectories(t);F.writeString(d.resolve('pack.mcmeta'),'{"pack":{"pack_format":48,"description":"ground"}}');F.writeString(t.resolve('chorus_additionally_grows_on.json'),'{"values":["minecraft:obsidian"]}');return 'written';})()
+cmd /reload
+wait 100
+expect ^scales false, recipes 1, of the class true BrewingRecipe, made with the scales true$ :: rkBrew()
+# Mekanism takes an ingredient made of others apart; false: every part found its place in the quick table, true: it has to ask the recipe each time
+expect ^simple false, one kept apart false, both kept apart false$ :: rkCompound()
+expect ^CHORUS_FLOWER on END_STONE true$ :: rkOn('CHORUS_FLOWER','END_STONE')
+expect ^CHORUS_FLOWER on OBSIDIAN true$ :: rkOn('CHORUS_FLOWER','OBSIDIAN')
+expect ^CHORUS_PLANT on OBSIDIAN true$ :: rkOn('CHORUS_PLANT','OBSIDIAN')
+expect ^CHORUS_FLOWER on STONE false$ :: rkOn('CHORUS_FLOWER','STONE')
+expect ^CHORUS_PLANT on STONE false$ :: rkOn('CHORUS_PLANT','STONE')
+# a flower set on the obsidian grows by the game's own random ticks, its stem joined to the ground, and stays
+js rk(function(l){var B=Java.type('net.minecraft.world.level.block.Blocks'),p=rkPos(4,150,4);l.setBlockAndUpdate(p.below(),B.OBSIDIAN.defaultBlockState());l.setBlockAndUpdate(p,B.CHORUS_FLOWER.defaultBlockState());for(var i=0;i<40&&l.getBlockState(p).is(B.CHORUS_FLOWER);i++)l.getBlockState(p).randomTick(l,p,l.getRandom());return 'done';})
+wait 20
+expect ^stem true, joined below true, above chorus_(flower|plant)$ :: rk(function(l){var B=Java.type('net.minecraft.world.level.block.Blocks'),p=rkPos(4,150,4),s=l.getBlockState(p);return 'stem '+s.is(B.CHORUS_PLANT)+', joined below '+(s.is(B.CHORUS_PLANT)&&s.getValue(Java.type('net.minecraft.world.level.block.PipeBlock').DOWN))+', above '+Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK.getKey(l.getBlockState(p.above()).getBlock()).getPath();})
+shot recipes1201-kinds-chorus
+reload
+wait 60
+js rk=function(f){var o='none';server.executeBlocking(function(){try{o=String(f(server.overworld()));}catch(e){o='ERR '+e;}});return o;};'ready'
+js rkPos=function(x,y,z){return new (Java.type('net.minecraft.core.BlockPos'))(x,y,z);};'ready'
+js rkOn=function(block,ground){return rk(function(l){var B=Java.type('net.minecraft.world.level.block.Blocks'),p=rkPos(4,150,4);l.setBlock(p.below(),B[ground].defaultBlockState(),2);return block+' on '+ground+' '+B[block].defaultBlockState().canSurvive(l,p);});};'ready'
+js rkBrew=function(){return rk(function(l){var J=Java.type,S=J('net.minecraft.world.item.ItemStack'),I=J('net.minecraft.core.registries.BuiltInRegistries').ITEM,s=new S(I.get(J('net.minecraft.resources.ResourceLocation').parse('iceandfire:shiny_scales'))),C=J('net.neoforged.neoforge.common.brewing.BrewingRecipe'),it=server.potionBrewing().getRecipes().iterator(),n=0,out='';while(it.hasNext()){var r=it.next();if(r.isIngredient(s)){n++;out=(r instanceof C)+' '+r.getClass().getSimpleName()+', made with the scales '+(r instanceof C&&r.getIngredient().test(s));}}return 'scales '+s.isEmpty()+', recipes '+n+', of the class '+out;});};'ready'
+js rkCompound=function(){return rk(function(l){var J=Java.type,S=J('net.minecraft.world.item.ItemStack'),T=J('net.minecraft.world.item.Items'),In=J('net.minecraft.world.item.crafting.Ingredient'),strict=J('net.neoforged.neoforge.common.crafting.DataComponentIngredient').of(true,new S(T.DIRT)),both=J('net.neoforged.neoforge.common.crafting.CompoundIngredient').of(strict,strict),make=J('mekanism.api.recipes.ingredients.creator.IngredientCreatorAccess').item(),Cache=J('mekanism.common.recipe.lookup.cache.type.ItemInputCache');return 'simple '+both.isSimple()+', one kept apart '+new Cache().mapInputs(null,make.from(strict,1))+', both kept apart '+new Cache().mapInputs(null,make.from(both,1));});};'ready'
+expect ^kept chorus_plant on obsidian$ :: rk(function(l){var R=Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK,p=rkPos(4,150,4);return 'kept '+R.getKey(l.getBlockState(p).getBlock()).getPath()+' on '+R.getKey(l.getBlockState(p.below()).getBlock()).getPath();})
+expect ^scales false, recipes 1, of the class true BrewingRecipe, made with the scales true$ :: rkBrew()
+# Mekanism takes an ingredient made of others apart; false: every part found its place in the quick table, true: it has to ask the recipe each time
+expect ^simple false, one kept apart false, both kept apart false$ :: rkCompound()
+expect ^CHORUS_FLOWER on END_STONE true$ :: rkOn('CHORUS_FLOWER','END_STONE')
+expect ^CHORUS_FLOWER on OBSIDIAN true$ :: rkOn('CHORUS_FLOWER','OBSIDIAN')
+expect ^CHORUS_PLANT on OBSIDIAN true$ :: rkOn('CHORUS_PLANT','OBSIDIAN')
+expect ^CHORUS_FLOWER on STONE false$ :: rkOn('CHORUS_FLOWER','STONE')
+expect ^CHORUS_PLANT on STONE false$ :: rkOn('CHORUS_PLANT','STONE')
+# last, as the game ends here without the repair
+cmd /summon minecraft:cow 8.5 149 2.5 {NoAI:1b,Silent:1b,PersistenceRequired:1b,CanPickUpLoot:1b,Tags:["picker"],HandItems:[{id:"minecraft:wooden_sword",count:1},{}]}
+wait 20
+expect ^holds wooden_sword, attack damage false$ :: rk(function(l){var c=l.getEntities().getAll().iterator(),r='no cow';while(c.hasNext()){var e=c.next();if(e.getTags().contains('picker'))r='holds '+e.getMainHandItem().getItem()+', attack damage '+e.getAttributes().hasAttribute(Java.type('net.minecraft.world.entity.ai.attributes.Attributes').ATTACK_DAMAGE);}return r.replace('minecraft:','');})
+cmd /summon minecraft:item 8.5 149.2 2.5 {Item:{id:"minecraft:diamond_sword",count:1},PickupDelay:0}
+expect within 10 ^holds diamond_sword$ :: rk(function(l){var c=l.getEntities().getAll().iterator(),r='no cow';while(c.hasNext()){var e=c.next();if(e.getTags().contains('picker'))r='holds '+e.getMainHandItem().getItem();}return r.replace('minecraft:','');})
+cmd /summon minecraft:item 8.5 149.2 2.5 {Item:{id:"minecraft:stone_sword",count:1},PickupDelay:0}
+wait 40
+expect ^holds diamond_sword$ :: rk(function(l){var c=l.getEntities().getAll().iterator(),r='no cow';while(c.hasNext()){var e=c.next();if(e.getTags().contains('picker'))r='holds '+e.getMainHandItem().getItem();}return r.replace('minecraft:','');})
+logabsent Can't find attribute
+logabsent InvalidInjectionException|MixinApplyError|InjectionError|NoSuchMethodError|NoSuchFieldError

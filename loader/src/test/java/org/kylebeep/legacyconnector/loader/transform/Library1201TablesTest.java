@@ -220,7 +220,7 @@ class Library1201TablesTest implements Opcodes {
             Mc1201Tables.setFallbackRoots(Set.of("software/bernie/geckolib/"));
             Mc1201Tables off = Mc1201Tables.load();
             assertNull(off.classes.get("software/bernie/geckolib/core/animatable/GeoAnimatable"), "the jar keeps its own class names");
-            assertNull(off.calls.get("software/bernie/geckolib/renderer/DyeableGeoArmorRenderer.renderCubesOfBone(Lcom/mojang/blaze3d/vertex/PoseStack;"
+            assertNull(off.calls.get("software/bernie/geckolib/renderer/specialty/DyeableGeoArmorRenderer.renderCubesOfBone(Lcom/mojang/blaze3d/vertex/PoseStack;"
                     + "Lsoftware/bernie/geckolib/cache/object/GeoBone;Lcom/mojang/blaze3d/vertex/VertexConsumer;IIFFFF)V"));
             assertNotNull(off.classes.get("dev/architectury/platform/forge/EventBuses"), "other libraries keep their rows");
             assertNotNull(off.calls.get("net/minecraft/world/item/ItemStack.getTag()Lnet/minecraft/nbt/CompoundTag;"));

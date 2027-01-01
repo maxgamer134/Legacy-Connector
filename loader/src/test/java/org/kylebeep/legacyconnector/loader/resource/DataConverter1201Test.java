@@ -1847,4 +1847,18 @@ class DataConverter1201Test {
         String out = one("data/m/recipes/a.json", in, "data/m/recipe/a.json").toString();
         assertTrue(out.contains("\"modid\":\"neoforge\"") && out.contains("\"modid\":\"other\"") && !out.contains("\"modid\":\"forge\""), out);
     }
+
+    /** An enchantment entry that names nothing asked for nothing up to 1.20.1; 1.21.1's asks for an enchantment of any kind. One with levels asked before and asks now. */
+    @Test
+    void anEnchantmentEntryThatAsksForNothingIsLeftOut() {
+        String tool = """
+                {"type":"minecraft:block","pools":[{"rolls":1,"entries":[{"type":"minecraft:item","name":"m:ore",
+                  "conditions":[{"condition":"minecraft:match_tool","predicate":%s}]}]}]}""";
+        for (String key : List.of("enchantments", "stored_enchantments")) {
+            same(tool.formatted("{\"items\":[\"m:a\"]}"), one("data/m/loot_tables/blocks/a.json",
+                    tool.formatted("{\"items\":[\"m:a\"],\"" + key + "\":[{}]}"), "data/m/loot_table/blocks/a.json"));
+            same(tool.formatted("{\"items\":[\"m:a\"],\"predicates\":{\"minecraft:" + key + "\":[{\"levels\":{\"min\":2}}]}}"), one("data/m/loot_tables/blocks/a.json",
+                    tool.formatted("{\"items\":[\"m:a\"],\"" + key + "\":[{\"enchantment\":null},{\"levels\":{\"min\":2}}]}"), "data/m/loot_table/blocks/a.json"));
+        }
+    }
 }

@@ -276,4 +276,34 @@ class CollapsedTypeTests1201Test {
         assertEquals("org/kylebeep/legacyconnector/v1_19_2/client/MissingSprites1192.isMissing", call.owner + "." + call.name);
         assertTrue(java.nio.file.Files.isRegularFile(java.nio.file.Path.of("..").resolve("src/main/java/" + call.owner + ".java")));
     }
+
+    /** {@code if (i instanceof CompoundIngredient) ((CompoundIngredient) i)...}: both look at the custom part of a plain ingredient, under Forge's names and NeoForge's. */
+    @Test
+    void anIngredientMadeOfOthersIsLookedForInItsCustomPart() {
+        for (String pack : List.of("net/minecraftforge/common/crafting/", "net/neoforged/neoforge/common/crafting/")) {
+            for (String kind : List.of("CompoundIngredient", "DifferenceIngredient", "IntersectionIngredient")) {
+                AtomicInteger count = new AtomicInteger();
+                ClassNode node = new ClassNode();
+                MethodVisitor mv = new CollapsedTypeTests1201(node, count).visitMethod(Opcodes.ACC_STATIC, "look", "(Ljava/lang/Object;)V", null, null);
+                mv.visitVarInsn(Opcodes.ALOAD, 0);
+                mv.visitTypeInsn(Opcodes.INSTANCEOF, pack + kind);
+                mv.visitInsn(Opcodes.POP);
+                mv.visitVarInsn(Opcodes.ALOAD, 0);
+                mv.visitTypeInsn(Opcodes.CHECKCAST, pack + kind);
+                mv.visitTypeInsn(Opcodes.CHECKCAST, INGREDIENT);
+                mv.visitInsn(Opcodes.POP);
+                mv.visitInsn(Opcodes.RETURN);
+                mv.visitEnd();
+                MethodNode m = node.methods.get(0);
+                List<String> seen = new ArrayList<>();
+                for (AbstractInsnNode in : m.instructions) {
+                    if (in instanceof TypeInsnNode t) seen.add((t.getOpcode() == Opcodes.INSTANCEOF ? "instanceof " : "checkcast ") + t.desc);
+                    if (in instanceof MethodInsnNode c) seen.add(c.owner.substring(c.owner.lastIndexOf('/') + 1) + "." + c.name + c.desc);
+                }
+                String part = "IngredientClasses1201.part(Ljava/lang/Object;)Ljava/lang/Object;";
+                assertEquals(List.of(part, "instanceof " + pack + kind, part, "checkcast " + pack + kind, "checkcast " + INGREDIENT), seen);
+                assertEquals(2, count.get());
+            }
+        }
+    }
 }

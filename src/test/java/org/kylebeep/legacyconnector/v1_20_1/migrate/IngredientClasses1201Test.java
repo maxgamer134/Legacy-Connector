@@ -139,4 +139,14 @@ class IngredientClasses1201Test {
         assertSame(String.class, copy.getMethod("classOf", Object.class).invoke(null, "a mixin plugin"));
         assertNull(copy.getMethod("customPart", Object.class).invoke(null, List.of()));
     }
+
+    /** What a translated {@code instanceof} and cast look at: the custom part where there is one, else the object as it is, null included. */
+    @Test
+    void anIngredientMadeOfOthersIsFoundWithItsChildren() {
+        Ingredient both = CompoundIngredient.of(Ingredient.of(Items.STONE), Ingredient.of(Items.DIRT)), plain = Ingredient.of(Items.STONE), own = new OwnIngredient();
+        assertFalse((Object) both instanceof CompoundIngredient);
+        assertEquals(2, ((CompoundIngredient) IngredientClasses1201.part(both)).children().size());
+        assertTrue(IngredientClasses1201.part(DifferenceIngredient.of(plain, both)) instanceof DifferenceIngredient);
+        for (Object same : new Object[] {plain, own, "text", null}) assertSame(same, IngredientClasses1201.part(same));
+    }
 }

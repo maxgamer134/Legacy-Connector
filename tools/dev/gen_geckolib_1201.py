@@ -66,10 +66,11 @@ def main():
             if key in seen:
                 continue
             seen.add(key)
-            calls.append(f"{o}\t{name}\t{old}\t=colour\t-\t{new}")
+            # a rule is looked up by the name the class has today (renderer/specialty/)
+            calls.append(f"{ren.get(o, o)}\t{name}\t{old}\t=colour\t-\t{new}")
         n = len(params(new)) - 1
         toks = [str(i) for i in range(n)] + [f"GeckoCompat.{c}@{n}" for c in ("red", "green", "blue", "alpha")]
-        bridges.append(f"{owner}\t{name}\t{old}\t{name}\t{new}\t{','.join(toks)}\t-\t-")
+        bridges.append(f"{ren.get(owner, owner)}\t{name}\t{old}\t{name}\t{new}\t{','.join(toks)}\t-\t-")
     for f, extra in (("lib-calls.tsv", calls), ("lib-bridges.tsv", bridges)):
         path = d / f
         text = path.read_text(encoding="utf8")

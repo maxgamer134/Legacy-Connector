@@ -337,6 +337,7 @@ net/minecraft/core/particles/ParticleTypes	AMBIENT_ENTITY_EFFECT	Lnet/minecraft/
 # --- round 4 batch 9
 net/minecraft/world/level/block/entity/BlockEntity	INFINITE_EXTENT_AABB	Lnet/minecraft/world/phys/AABB;	-	none	MiddleCompat.infiniteExtent
 net/neoforged/neoforge/common/extensions/IBlockEntityExtension	INFINITE_EXTENT_AABB	Lnet/minecraft/world/phys/AABB;	-	none	MiddleCompat.infiniteExtent
+net/neoforged/neoforge/common/Tags$Blocks	CHORUS_ADDITIONALLY_GROWS_ON	Lnet/minecraft/tags/TagKey;	-	none	ChorusGround1201.tag
 net/neoforged/neoforge/common/Tags$Blocks	GLASS_WHITE	Lnet/minecraft/tags/TagKey;	-	none	TagStandIns1201.glassWhite
 net/neoforged/neoforge/common/Tags$Blocks	GLASS_ORANGE	Lnet/minecraft/tags/TagKey;	-	none	TagStandIns1201.glassOrange
 net/neoforged/neoforge/common/Tags$Blocks	GLASS_MAGENTA	Lnet/minecraft/tags/TagKey;	-	none	TagStandIns1201.glassMagenta

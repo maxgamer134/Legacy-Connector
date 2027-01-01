@@ -25,6 +25,16 @@ public final class GeckoClientCompat {
     private GeckoClientCompat() {
     }
 
+    /** The partial tick 4.8's object renderer, and its item renderer in a GUI, asked the game for. */
+    public static float frameTime() {
+        return ClientCompat.getFrameTime(net.minecraft.client.Minecraft.getInstance());
+    }
+
+    /** 4.8's {@code GeoModel.getBakedGeoModel(String)} made the id of the text itself. */
+    public static ResourceLocation modelId(String location) {
+        return ResourceLocation.parse(location);
+    }
+
     public static Map<String, ResourceLocation> armorPathCache() {
         return PATHS;
     }

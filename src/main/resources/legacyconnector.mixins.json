@@ -707,6 +707,8 @@
     "TreeLegacyPlace1165Mixin",
     "TreeOwnDoPlaceLegacy1192Mixin",
     "ChorusFlowerGroundLegacy1165Mixin",
+    "ChorusFlowerGround1201Mixin",
+    "ChorusPlantGround1201Mixin",
     "LevelSignalsLegacy1192Mixin",
     "TreeGround1165Mixin",
     "TrunkGround1165Mixin",

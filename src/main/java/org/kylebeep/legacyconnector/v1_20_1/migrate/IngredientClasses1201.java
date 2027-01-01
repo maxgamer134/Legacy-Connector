@@ -30,6 +30,15 @@ public final class IngredientClasses1201 {
         return c;
     }
 
+    /**
+     * What {@code instanceof CompoundIngredient} (and the cast after it) of legacy code looks at: the custom part of a plain {@code Ingredient}, else the
+     * object itself. NeoForge's compound, difference and intersection ingredients are such parts and no {@code Ingredient} is ever one.
+     */
+    public static Object part(Object o) {
+        Object part = customPart(o);
+        return part != null ? part : o;
+    }
+
     /** The custom part of a plain {@code Ingredient} that carries one, or null (a vanilla ingredient, a legacy subclass, or no ingredient at all). */
     public static Object customPart(Object o) {
         if (o == null || !o.getClass().getName().equals(INGREDIENT)) return null;
