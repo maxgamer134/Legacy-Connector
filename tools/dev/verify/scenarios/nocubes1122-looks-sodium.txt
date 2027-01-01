@@ -1,7 +1,7 @@
 # With Sodium, whose own threads build the chunks. A coremod that draws the land as one smooth surface before the block loop of RenderChunk.rebuildChunk, and takes the smooth blocks out of the loop.
 # Read in bytecode: preIteration fills the layers' buffers of the compile task; canBlockStateRender says no to smooth blocks; the state is no opaque cube.
 # Without the repair (control): cubes.
-# judge: -hill: round slopes without cube edges, holes or dark blotches, the land behind a hill is there; -lump: the single stone is a rounded lump; -cracks: cracks lie on it.
+# judge: -hill: round slopes without cube edges, or holes, the land behind a hill is there (the mod sets short grass on a flat top, in the layer with smaller pictures for the distance: without Sodium its tips are dark); -lump: the single block of earth is a low rounded lump on the stone floor, mostly grey (see below); -mound: a rounded brown mound; -cracks: cracks lie on it.
 mods: 1.12.2 NoCubes-1.12.2-0.4.0-pre-2dca66a0
 mods: . sodium-neoforge-0.8.15
 world: minecraft:flat
@@ -17,32 +17,49 @@ cmd /time set noon
 cmd /gamemode spectator @s
 cmd /fill -14 147 -4 14 148 20 minecraft:stone
 cmd /fill -4 149 9 5 155 9 minecraft:gold_block
-cmd /setblock 0 149 4 minecraft:stone
+cmd /setblock 0 149 4 minecraft:dirt
+cmd /fill -10 149 2 -7 151 5 minecraft:dirt
 cmd /fill 7 149 4 13 149 12 minecraft:dirt
 cmd /fill 8 150 5 12 150 11 minecraft:dirt
 cmd /fill 9 151 6 11 151 10 minecraft:grass_block
 cmd /tp @s 0.5 149.5 -1 0 10
 wait 60
 shot hooked-lump
-# level with the upper corner of the stone: a cube is there, a lump is not and the wall shows
+# level with the upper corner of the block: a cube is there, a lump is not and the wall shows
 cmd /tp @s 0.94 148.32 1 0 0
 wait 20
 expect ^yellow :: HOOKS.colour(0,0)
-# its middle is there
-cmd /tp @s 0.5 147.7 1 0 0
+# the land is there, not only the cubes gone: a mound of earth looked down at from above is brown. The single block is no measure for that: the mod takes a face's
+# picture from the cell the face belongs to, and from the next smooth block where that cell has none (ClientUtil.getTexturePosAndState), so most of it shows the floor's stone
+cmd /tp @s -8 152.4 4 0 90
 wait 20
-expect ^grey :: HOOKS.colour(0,0)
+expect ^brown :: HOOKS.brown(0,0)
+shot hooked-mound
 js HOOKS.onClient(function(){mc.levelRenderer.destroyBlockProgress(77,new (Java.type('net.minecraft.core.BlockPos'))(0,149,4),7);return 'cracked';})
 cmd /tp @s 0.5 149 2 0 35
 wait 10
 shot hooked-cracks
 # built anew after a change: the lump is gone
-cmd /setblock 0 149 4 minecraft:air
-cmd /tp @s 0.5 147.7 1 0 0
+cmd /tp @s 0.5 150.4 4.5 0 90
 wait 20
-expect ^yellow :: HOOKS.colour(0,0)
+expect ^(brown|other) :: HOOKS.brown(0,0)
+cmd /setblock 0 149 4 minecraft:air
+wait 20
+expect ^grey :: HOOKS.brown(0,0)
 cmd /tp @s 10.5 151 -3 0 15
 wait 20
 shot hooked-hill
+# the world closed and opened again: the same
+cmd /setblock 0 149 4 minecraft:dirt
+reload
+wait 60
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/chunk-hooks.js").normalize().toAbsolutePath())); "loaded"
+cmd /tp @s 0.94 148.32 1 0 0
+wait 40
+expect ^yellow :: HOOKS.colour(0,0)
+cmd /tp @s -8 152.4 4 0 90
+wait 20
+expect ^brown :: HOOKS.brown(0,0)
+shot hooked-mound-reopened
 logabsent drawing a block with the renderer
 logabsent running the chunk compile hooks

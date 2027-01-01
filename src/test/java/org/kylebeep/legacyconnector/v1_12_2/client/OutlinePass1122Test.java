@@ -55,7 +55,7 @@ class OutlinePass1122Test {
         @Override
         public VertexConsumer getBuffer(RenderType type) {
             drawn.add((type.isOutline() ? "outline " : "picture ") + colour);
-            return super.getBuffer(type);
+            return new OutlinePass1122.Shape(null, 0, false); // no picture without a graphics card
         }
     }
 

@@ -135,12 +135,13 @@ public final class MeshReplaced1122 {
      * state up again. {@code model} is the one to draw then, null for the block's own.
      */
     public static void drawing(BakedModel model, Runnable draw) {
-        if (model == null) {
+        BakedModel before = DRAWN.get();
+        if (model == before) {
             draw.run();
             return;
         }
-        BakedModel before = DRAWN.get();
-        DRAWN.set(model);
+        if (model == null) DRAWN.remove();
+        else DRAWN.set(model);
         try {
             draw.run();
         } finally {
