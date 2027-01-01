@@ -23,10 +23,36 @@ expect ^PLACED Block.minefactoryreloaded: :: gPlace('Stained Glass (Red)',-3,149
 expect ^PLACED Block.minefactoryreloaded: :: gPlace('Stained Glass (Red)',3,149,4)
 expect ^PLACED Block.minefactoryreloaded: :: gPlace('Stained Glass (Red)',4,149,4)
 # the middle of the frame along the four edges of the front face (z 4) of the block at 0, from nine places
-js gGaps=function(tag){var from=[[0.5,1.5,0,20],[0.53,1.47,0,20],[0.44,1.58,2,21],[-1.5,1.6,-40,20],[-1.55,1.52,-41,20],[2.4,1.7,40,20],[2.5,1.6,41,21],[0.5,-1,0,10],[-3,0,-40,10]],all=0,gaps=0,each=[];from.forEach(function(f){server.executeBlocking(function(){var p=server.getPlayerList().getPlayers().get(0);p.teleportTo(p.serverLevel(),f[0],149,f[1],f[2],f[3]);});gT('java.lang.Thread').sleep(900);var r=mc.submit(new (gT('java.util.function.Supplier'))({get:function(){var i=gT('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget()),w=i.getWidth(),h=i.getHeight(),n=0,g=0,m=0.5/16;for(var s=0;s<4;s++)for(var k=0;k<60;k++){var a=0.1+0.8*k/59,x=s==0||s==1?a:s==2?m:1-m,y=s==0?m:s==1?1-m:a,v=new (gT('org.joml.Vector4f'))(x-gCam.x,149+y-gCam.y,4-gCam.z,1);gM.transform(v);if(v.w<=0)continue;var X=Math.floor((v.x/v.w+1)/2*w),Y=Math.floor((1-v.y/v.w)/2*h);if(X<0||Y<0||X>=w||Y>=h)continue;var c=i.getPixelRGBA(X,Y),R=c&255,G=c>>8&255,B=c>>16&255;n++;if(Math.max(R,G,B)-Math.min(R,G,B)>40)g++;}i.close();return [n,g];}})).get();all+=r[0];gaps+=r[1];each.push(r[1]+'/'+r[0]);});var s='GAPS '+gaps+' of '+all+' '+each.join(' ')+' '+gErr;log.info('[REP] '+tag+' '+s);return s;}; 'ready'
+js gGaps=function(tag){var r=mc.submit(new (gT('java.util.function.Supplier'))({get:function(){var i=gT('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget()),w=i.getWidth(),h=i.getHeight(),n=0,g=0,m=0.5/16;for(var s=0;s<4;s++)for(var k=0;k<60;k++){var a=0.1+0.8*k/59,x=s==0||s==1?a:s==2?m:1-m,y=s==0?m:s==1?1-m:a,v=new (gT('org.joml.Vector4f'))(x-gCam.x,149+y-gCam.y,4-gCam.z,1);gM.transform(v);if(v.w<=0)continue;var X=Math.floor((v.x/v.w+1)/2*w),Y=Math.floor((1-v.y/v.w)/2*h);if(X<0||Y<0||X>=w||Y>=h)continue;var c=i.getPixelRGBA(X,Y),R=c&255,G=c>>8&255,B=c>>16&255;n++;if(Math.max(R,G,B)-Math.min(R,G,B)>40)g++;}i.close();return [n,g];}})).get();var s='GAPS '+r[1]+' of '+r[0]+' '+gErr;log.info('[REP] '+tag+' '+s);return s;}; 'ready'
 key 290
 wait 40
-expect ^GAPS [0-9] of [0-9]{4} :: gGaps('new world')
+cmd /tp @s 0.5 149 1.5 0 20
+wait 15
+expect ^GAPS [0-4] of (2[0-9]{2}|1[2-9][0-9]) :: gGaps('new world, place 1')
+cmd /tp @s 0.53 149 1.47 0 20
+wait 15
+expect ^GAPS [0-4] of (2[0-9]{2}|1[2-9][0-9]) :: gGaps('new world, place 2')
+cmd /tp @s 0.44 149 1.58 2 21
+wait 15
+expect ^GAPS [0-4] of (2[0-9]{2}|1[2-9][0-9]) :: gGaps('new world, place 3')
+cmd /tp @s -1.5 149 1.6 -40 20
+wait 15
+expect ^GAPS [0-4] of (2[0-9]{2}|1[2-9][0-9]) :: gGaps('new world, place 4')
+cmd /tp @s -1.55 149 1.52 -41 20
+wait 15
+expect ^GAPS [0-4] of (2[0-9]{2}|1[2-9][0-9]) :: gGaps('new world, place 5')
+cmd /tp @s 2.4 149 1.7 40 20
+wait 15
+expect ^GAPS [0-4] of (2[0-9]{2}|1[2-9][0-9]) :: gGaps('new world, place 6')
+cmd /tp @s 2.5 149 1.6 41 21
+wait 15
+expect ^GAPS [0-4] of (2[0-9]{2}|1[2-9][0-9]) :: gGaps('new world, place 7')
+cmd /tp @s 0.5 149 -1 0 10
+wait 15
+expect ^GAPS [0-4] of (2[0-9]{2}|1[2-9][0-9]) :: gGaps('new world, place 8')
+cmd /tp @s -3 149 0 -40 10
+wait 15
+expect ^GAPS [0-4] of (2[0-9]{2}|1[2-9][0-9]) :: gGaps('new world, place 9')
 cmd /tp @s 0.5 149 1.9 0 25
 wait 20
 shot glass-front
@@ -41,7 +67,33 @@ reload
 wait 60
 key 290
 wait 20
-expect ^GAPS [0-9] of [0-9]{4} :: gGaps('reopened world')
+cmd /tp @s 0.5 149 1.5 0 20
+wait 15
+expect ^GAPS [0-4] of (2[0-9]{2}|1[2-9][0-9]) :: gGaps('reopened world, place 1')
+cmd /tp @s 0.53 149 1.47 0 20
+wait 15
+expect ^GAPS [0-4] of (2[0-9]{2}|1[2-9][0-9]) :: gGaps('reopened world, place 2')
+cmd /tp @s 0.44 149 1.58 2 21
+wait 15
+expect ^GAPS [0-4] of (2[0-9]{2}|1[2-9][0-9]) :: gGaps('reopened world, place 3')
+cmd /tp @s -1.5 149 1.6 -40 20
+wait 15
+expect ^GAPS [0-4] of (2[0-9]{2}|1[2-9][0-9]) :: gGaps('reopened world, place 4')
+cmd /tp @s -1.55 149 1.52 -41 20
+wait 15
+expect ^GAPS [0-4] of (2[0-9]{2}|1[2-9][0-9]) :: gGaps('reopened world, place 5')
+cmd /tp @s 2.4 149 1.7 40 20
+wait 15
+expect ^GAPS [0-4] of (2[0-9]{2}|1[2-9][0-9]) :: gGaps('reopened world, place 6')
+cmd /tp @s 2.5 149 1.6 41 21
+wait 15
+expect ^GAPS [0-4] of (2[0-9]{2}|1[2-9][0-9]) :: gGaps('reopened world, place 7')
+cmd /tp @s 0.5 149 -1 0 10
+wait 15
+expect ^GAPS [0-4] of (2[0-9]{2}|1[2-9][0-9]) :: gGaps('reopened world, place 8')
+cmd /tp @s -3 149 0 -40 10
+wait 15
+expect ^GAPS [0-4] of (2[0-9]{2}|1[2-9][0-9]) :: gGaps('reopened world, place 9')
 cmd /tp @s -1.5 149 1.9 -42 22
 wait 20
 shot glass-side-reopened
