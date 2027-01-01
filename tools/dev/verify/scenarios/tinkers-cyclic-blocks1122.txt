@@ -1,0 +1,80 @@
+# Tinkers' Construct 2.13 and Cyclic 1.20.14 (1.12.2): small things a mod's own block or event handler decides.
+#   Tinkers' blue slime pulls its neighbours along when a piston pushes it, as the game's slime does.
+#   An item in Tinkers' slime channel does not despawn (its ItemExpireEvent handler cancels it); one on stone does.
+#   Cyclic's poison, a fluid of water material, poisons who stands in it (its modifyAcceleration); water does not.
+#   Tinkers' stairs have the solid faces of the game's stairs, for all eight ways they can be placed, and a torch holds on their back only.
+#   Cyclic's golden minecart is faster on powered rails than the game's.
+# judge: pulled: the red wool stands on the blue slime, one block away from the piston's head, with nothing above the head.
+# Control: the build without the four repairs: the wool stays behind, the item in the channel is gone, the pig is not poisoned, the faces differ.
+failures: all
+mods: 1.12.2 Mantle-1.12
+mods: 1.12.2 TConstruct-1.12.2
+mods: 1.12.2 Cyclic-1.12.2-1.20.14
+world: minecraft:flat
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule randomTickSpeed 0
+cmd /time set 6000
+cmd /gamemode creative @s
+cmd /fill -12 -61 -8 32 -61 12 minecraft:stone
+cmd /tp @s 1.5 -60 -4.5 0 15
+wait 40
+js lcP=Java.type('net.minecraft.core.BlockPos'); lcR=Java.type('net.minecraft.core.registries.BuiltInRegistries'); lcL=Java.type('net.minecraft.resources.ResourceLocation'); lcS=function(f){var r='not run';server.executeBlocking(function(){try{r=f(server.overworld());}catch(t){r='error '+t;}});return r;}; 'ready'
+js lcFind=function(reg,a,b){var i=reg.keySet().iterator(),o=[];while(i.hasNext()){var k=''+i.next();if(k.indexOf(a)>=0&&k.indexOf(b)>=0)o.push(k);}o.sort();return o;}; 'ready'
+js lcC=function(c){return lcS(function(){server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(),c);return c;});}; 'ready'
+js lcAt=function(x,y,z){return lcS(function(w){return ''+lcR.BLOCK.getKey(w.getBlockState(new lcP(x,y,z)).getBlock());});}; 'ready'
+js 'names '+lcFind(lcR.BLOCK,'cyclic','poison')+' | '+lcFind(lcR.ENTITY_TYPE,'cyclic','minecart')+' | '+lcFind(lcR.ENTITY_TYPE,'cyclic','cart')
+# --- the slime
+cmd /setblock 0 -60 0 minecraft:piston[facing=east]
+cmd /setblock 1 -60 0 tconstruct:slime[meta=1]
+cmd /setblock 1 -59 0 minecraft:red_wool
+wait 5
+expect ^tconstruct:slime$ :: lcAt(1,-60,0)
+cmd /setblock -1 -60 0 minecraft:redstone_block
+wait 20
+expect ^minecraft:piston_head, tconstruct:slime, minecraft:air, minecraft:red_wool$ :: [lcAt(1,-60,0),lcAt(2,-60,0),lcAt(1,-59,0),lcAt(2,-59,0)].join(', ')
+shot pulled
+# --- the item that stays
+cmd /fill 5 -60 -1 9 -58 1 minecraft:glass
+cmd /setblock 6 -60 0 tconstruct:slime_channel
+cmd /setblock 8 -60 0 minecraft:air
+cmd /summon minecraft:item 6.5 -59.9 0.5 {Item:{id:"minecraft:emerald",count:3},Age:5960s,Tags:["lcin"]}
+cmd /summon minecraft:item 8.5 -59.9 0.5 {Item:{id:"minecraft:emerald",count:3},Age:5960s,Tags:["lcout"]}
+js lcItems=function(){return lcS(function(w){var i=w.getAllEntities().iterator(),n={lcin:0,lcout:0};while(i.hasNext()){var e=i.next(),t=e.getTags();if(t.contains('lcin'))n.lcin+=e.getItem().getCount();if(t.contains('lcout'))n.lcout+=e.getItem().getCount();}return 'channel '+n.lcin+' stone '+n.lcout;});}; lcItems()
+expect ^channel 3 stone 3$ :: lcItems()
+wait 100
+expect ^channel 3 stone 0$ :: lcItems()
+# --- the poison
+js lcPoison=lcFind(lcR.BLOCK,'cyclic','poison')[0]
+cmd /fill 11 -60 -1 15 -58 1 minecraft:glass
+js lcC('setblock 12 -60 0 '+lcPoison)
+cmd /setblock 14 -60 0 minecraft:water
+cmd /summon minecraft:pig 12.5 -60 0.5 {Tags:["lcbad"],NoAI:0b}
+cmd /summon minecraft:pig 14.5 -60 0.5 {Tags:["lcgood"]}
+wait 20
+js lcSick=function(tag){return lcS(function(w){var i=w.getAllEntities().iterator();while(i.hasNext()){var e=i.next();if(e.getTags().contains(tag))return tag+' '+e.hasEffect(Java.type('net.minecraft.world.effect.MobEffects').POISON);}return tag+' gone';});}; 'ready'
+expect ^lcbad true, lcgood false$ :: lcSick('lcbad')+', '+lcSick('lcgood')
+# --- the stairs
+js lcStairs=function(){return lcS(function(w){var D=Java.type('net.minecraft.core.Direction').values(),f=['east','west','south','north'],bad=[];for(var m=0;m<8;m++){lcC2('setblock 20 -60 0 tconstruct:dried_clay_stairs[meta='+m+']');lcC2('setblock 20 -60 6 minecraft:oak_stairs[facing='+f[m%4]+',half='+(m<4?'bottom':'top')+']');var a=new lcP(20,-60,0),b=new lcP(20,-60,6),x='',y='';for(var i=0;i<D.length;i++){x+=w.getBlockState(a).isFaceSturdy(w,a,D[i])?D[i].getName().charAt(0):'-';y+=w.getBlockState(b).isFaceSturdy(w,b,D[i])?D[i].getName().charAt(0):'-';}if(x!=y)bad.push(m+': '+x+' not '+y);}return bad.length?bad.join('; '):'8 ways alike';});}; lcC2=function(c){server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(),c);}; 'ready'
+expect ^8 ways alike$ :: lcStairs()
+cmd /setblock 24 -60 0 tconstruct:dried_clay_stairs[meta=0]
+cmd /setblock 25 -60 0 minecraft:wall_torch[facing=east]
+cmd /setblock 23 -60 0 minecraft:wall_torch[facing=west]
+cmd /setblock 25 -60 1 minecraft:stone
+cmd /setblock 23 -60 1 minecraft:stone
+wait 5
+expect ^minecraft:wall_torch, minecraft:air$ :: lcAt(25,-60,0)+', '+lcAt(23,-60,0)
+# --- the carts
+cmd /fill -11 -61 6 31 -61 6 minecraft:redstone_block
+cmd /fill -11 -61 9 31 -61 9 minecraft:redstone_block
+cmd /fill -11 -60 6 31 -60 6 minecraft:powered_rail[shape=east_west]
+cmd /fill -11 -60 9 31 -60 9 minecraft:powered_rail[shape=east_west]
+js lcC('summon '+lcFind(lcR.ENTITY_TYPE,'cyclic','gold').filter(function(k){return k.indexOf('furnace')<0;})[0]+' -9.5 -59.9 6.5 {Tags:["lcgold"],Motion:[0.3d,0d,0d]}')
+cmd /summon minecraft:minecart -9.5 -59.9 9.5 {Tags:["lciron"],Motion:[0.3d,0d,0d]}
+wait 15
+js lcX=function(){return JSON.parse(lcS(function(w){var i=w.getAllEntities().iterator(),o={t:w.getGameTime(),lcgold:0,lciron:0};while(i.hasNext()){var e=i.next();['lcgold','lciron'].forEach(function(k){if(e.getTags().contains(k))o[k]=e.getX();});}return JSON.stringify({t:Number(o.t),lcgold:Number(o.lcgold),lciron:Number(o.lciron)});}));}; lcA=lcX(); JSON.stringify(lcA)
+wait 20
+js lcB2=lcX(); lcV=function(k){return Math.round(100*(lcB2[k]-lcA[k])/(lcB2.t-lcA.t));}; 'blocks in 100 ticks: golden '+lcV('lcgold')+', iron '+lcV('lciron')
+expect ^golden 50, iron 40$ :: 'golden '+lcV('lcgold')+', iron '+lcV('lciron')
+logabsent NoSuchMethodError
+logabsent AbstractMethodError
