@@ -204,7 +204,12 @@ def carry():
                 "# the box broken, taken along and set down again",
                 "expect ^DUG 1$ :: " + on_server(dig), "wait 10", "look 0 40", "wait 2",
                 "expect within 10 ^AT block.minecraft.air lying=0$ :: " + on_server(at % 2), "use",
-                "expect within 10 ^PLACED -?[0-9]+$ :: " + on_server(where()), "# opened with a sneaking empty hand", "slot 0", "sneak 60", "wait 10", "use", "wait 60",
+                "expect within 10 ^PLACED 2$ :: " + on_server(where()), "# an ordinary click with an empty hand leaves the box shut, a sneaking one opens it", "slot 0", "wait 5",
+                "useat 0 149 2", "wait 10", "expect ^AT \\S*(?i:cardboard)\\S* lying=0$ :: " + on_server(at % 2),
+                # the verb "sneak" lets go of the key before the next step
+                "js mc.options.keyShift.setDown(true); 'sneaks'", "wait 5",
+                "expect within 10 ^sneaks true$ :: " + on_server("return 'sneaks '+server.getPlayerList().getPlayers().get(0).isShiftKeyDown();"),
+                "useat 0 149 2", "wait 5", "js mc.options.keyShift.setDown(false); 'up'", "wait 55",
                 "expect within 10 ^UNPACKED block.minecraft.%s %s burning=%s lying=[01] empty box=true$ :: %s" % (
                     what, own.replace("*", r"\*").replace("[", r"\[").replace("]", r"\]"), "true" if what == "furnace" else "false", on_server(unpacked())),
                 "shot carry1710-" + what, "cmd /kill @e[type=minecraft:item]", "cmd /fill -4 149 1 4 151 6 minecraft:air", "cmd /kill @e[type=minecraft:item]",

@@ -25,13 +25,20 @@ look 0 40
 wait 2
 expect within 10 ^AT block.minecraft.air lying=0$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{return 'AT '+server.overworld().getBlockState(new (Java.type('net.minecraft.core.BlockPos'))(0,149,2)).getBlock().getDescriptionId()+' lying='+(function(){var n=0,q=server.overworld().getAllEntities().iterator();while(q.hasNext())if(String(q.next().getClass().getSimpleName())=='ItemEntity')n++;return n;})();}catch(e){return 'error: '+e;}}})).get()
 use
-expect within 10 ^PLACED -?[0-9]+$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var J=Java.type,BP=J('net.minecraft.core.BlockPos'),l=server.overworld(),b=null,z;for(z=1;z<=6;z++){var s=l.getBlockState(new BP(0,149,z));if(!s.isAir()){b=new BP(0,149,z);break;}}if(b==null)return 'nothing stands';return 'PLACED '+b.getZ();}catch(e){return 'error: '+e;}}})).get()
-# opened with a sneaking empty hand
+expect within 10 ^PLACED 2$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var J=Java.type,BP=J('net.minecraft.core.BlockPos'),l=server.overworld(),b=null,z;for(z=1;z<=6;z++){var s=l.getBlockState(new BP(0,149,z));if(!s.isAir()){b=new BP(0,149,z);break;}}if(b==null)return 'nothing stands';return 'PLACED '+b.getZ();}catch(e){return 'error: '+e;}}})).get()
+# an ordinary click with an empty hand leaves the box shut, a sneaking one opens it
 slot 0
-sneak 60
+wait 5
+useat 0 149 2
 wait 10
-use
-wait 60
+expect ^AT \S*(?i:cardboard)\S* lying=0$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{return 'AT '+server.overworld().getBlockState(new (Java.type('net.minecraft.core.BlockPos'))(0,149,2)).getBlock().getDescriptionId()+' lying='+(function(){var n=0,q=server.overworld().getAllEntities().iterator();while(q.hasNext())if(String(q.next().getClass().getSimpleName())=='ItemEntity')n++;return n;})();}catch(e){return 'error: '+e;}}})).get()
+js mc.options.keyShift.setDown(true); 'sneaks'
+wait 5
+expect within 10 ^sneaks true$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{return 'sneaks '+server.getPlayerList().getPlayers().get(0).isShiftKeyDown();}catch(e){return 'error: '+e;}}})).get()
+useat 0 149 2
+wait 5
+js mc.options.keyShift.setDown(false); 'up'
+wait 55
 expect within 10 ^UNPACKED block.minecraft.chest \[0:diamond\*5,26:stick\*7\] Ores burning=false lying=[01] empty box=true$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var J=Java.type,BP=J('net.minecraft.core.BlockPos'),l=server.overworld(),b=null,z;for(z=1;z<=6;z++){var s=l.getBlockState(new BP(0,149,z));if(!s.isAir()){b=new BP(0,149,z);break;}}if(b==null)return 'nothing stands';var R=J('net.minecraft.core.registries.BuiltInRegistries').ITEM,t=l.getBlockEntity(b),o=[];if(t==null||!(t instanceof J('net.minecraft.world.Container')))return 'still '+l.getBlockState(b);for(var i=0;i<t.getContainerSize();i++){var s=t.getItem(i);if(!s.isEmpty())o.push(i+':'+R.getKey(s.getItem()).getPath()+'*'+s.getCount());}var burn=t.saveWithoutMetadata(l.registryAccess()).getShort('BurnTime')>0;var q=l.getAllEntities().iterator(),n=0,box=false,inv=server.getPlayerList().getPlayers().get(0).getInventory();while(q.hasNext()){var e=q.next();if(String(e.getClass().getSimpleName())=='ItemEntity'){n++;box=box||String(R.getKey(e.getItem().getItem())).indexOf('cardboard')>=0;}}for(i=0;i<inv.getContainerSize();i++)box=box||String(R.getKey(inv.getItem(i).getItem())).indexOf('cardboard')>=0;return 'UNPACKED '+l.getBlockState(b).getBlock().getDescriptionId()+' ['+o.join(',')+']'+(t.getCustomName()==null?'':' '+t.getCustomName().getString())+' burning='+burn+' lying='+n+' empty box='+box;}catch(e){return 'error: '+e;}}})).get()
 shot carry1710-chest
 cmd /kill @e[type=minecraft:item]
@@ -55,13 +62,20 @@ look 0 40
 wait 2
 expect within 10 ^AT block.minecraft.air lying=0$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{return 'AT '+server.overworld().getBlockState(new (Java.type('net.minecraft.core.BlockPos'))(0,149,2)).getBlock().getDescriptionId()+' lying='+(function(){var n=0,q=server.overworld().getAllEntities().iterator();while(q.hasNext())if(String(q.next().getClass().getSimpleName())=='ItemEntity')n++;return n;})();}catch(e){return 'error: '+e;}}})).get()
 use
-expect within 10 ^PLACED -?[0-9]+$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var J=Java.type,BP=J('net.minecraft.core.BlockPos'),l=server.overworld(),b=null,z;for(z=1;z<=6;z++){var s=l.getBlockState(new BP(0,149,z));if(!s.isAir()){b=new BP(0,149,z);break;}}if(b==null)return 'nothing stands';return 'PLACED '+b.getZ();}catch(e){return 'error: '+e;}}})).get()
-# opened with a sneaking empty hand
+expect within 10 ^PLACED 2$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var J=Java.type,BP=J('net.minecraft.core.BlockPos'),l=server.overworld(),b=null,z;for(z=1;z<=6;z++){var s=l.getBlockState(new BP(0,149,z));if(!s.isAir()){b=new BP(0,149,z);break;}}if(b==null)return 'nothing stands';return 'PLACED '+b.getZ();}catch(e){return 'error: '+e;}}})).get()
+# an ordinary click with an empty hand leaves the box shut, a sneaking one opens it
 slot 0
-sneak 60
+wait 5
+useat 0 149 2
 wait 10
-use
-wait 60
+expect ^AT \S*(?i:cardboard)\S* lying=0$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{return 'AT '+server.overworld().getBlockState(new (Java.type('net.minecraft.core.BlockPos'))(0,149,2)).getBlock().getDescriptionId()+' lying='+(function(){var n=0,q=server.overworld().getAllEntities().iterator();while(q.hasNext())if(String(q.next().getClass().getSimpleName())=='ItemEntity')n++;return n;})();}catch(e){return 'error: '+e;}}})).get()
+js mc.options.keyShift.setDown(true); 'sneaks'
+wait 5
+expect within 10 ^sneaks true$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{return 'sneaks '+server.getPlayerList().getPlayers().get(0).isShiftKeyDown();}catch(e){return 'error: '+e;}}})).get()
+useat 0 149 2
+wait 5
+js mc.options.keyShift.setDown(false); 'up'
+wait 55
 expect within 10 ^UNPACKED block.minecraft.furnace \[0:diamond\*5,2:stick\*7\] burning=true lying=[01] empty box=true$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var J=Java.type,BP=J('net.minecraft.core.BlockPos'),l=server.overworld(),b=null,z;for(z=1;z<=6;z++){var s=l.getBlockState(new BP(0,149,z));if(!s.isAir()){b=new BP(0,149,z);break;}}if(b==null)return 'nothing stands';var R=J('net.minecraft.core.registries.BuiltInRegistries').ITEM,t=l.getBlockEntity(b),o=[];if(t==null||!(t instanceof J('net.minecraft.world.Container')))return 'still '+l.getBlockState(b);for(var i=0;i<t.getContainerSize();i++){var s=t.getItem(i);if(!s.isEmpty())o.push(i+':'+R.getKey(s.getItem()).getPath()+'*'+s.getCount());}var burn=t.saveWithoutMetadata(l.registryAccess()).getShort('BurnTime')>0;var q=l.getAllEntities().iterator(),n=0,box=false,inv=server.getPlayerList().getPlayers().get(0).getInventory();while(q.hasNext()){var e=q.next();if(String(e.getClass().getSimpleName())=='ItemEntity'){n++;box=box||String(R.getKey(e.getItem().getItem())).indexOf('cardboard')>=0;}}for(i=0;i<inv.getContainerSize();i++)box=box||String(R.getKey(inv.getItem(i).getItem())).indexOf('cardboard')>=0;return 'UNPACKED '+l.getBlockState(b).getBlock().getDescriptionId()+' ['+o.join(',')+']'+(t.getCustomName()==null?'':' '+t.getCustomName().getString())+' burning='+burn+' lying='+n+' empty box='+box;}catch(e){return 'error: '+e;}}})).get()
 shot carry1710-furnace
 cmd /kill @e[type=minecraft:item]
