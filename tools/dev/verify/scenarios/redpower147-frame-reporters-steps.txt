@@ -5,6 +5,7 @@
 # By hand, not as a player: the blocks are set, the battery lies in the box's slot, the left motor is turned, the covers are put on through the mod's own tryAddCover.
 # judge: -moving-1, -moving-covers: the frame stands between two cells, with its covers; -covers-before and -covers-after show the same covers;
 # -button-out: both buttons stand out; -slots-after: every block shows its picture as in -slots-before.
+# The time of day must run: the batteries and motors count by it (1.4.7 had no rule that stops it).
 failures: all
 mods: 1.4.7 RedPowerCore-2.0pr6
 mods: 1.4.7 RedPowerMechanical-2.0pr6
@@ -12,7 +13,6 @@ mods: 1.4.7 RedPowerDigital-2.0pr6
 mods: 1.4.7 RedPowerCompat-2.0pr6
 cmd /gamemode creative @s
 cmd /gamerule doMobSpawning false
-cmd /gamerule doDaylightCycle false
 cmd /gamerule doWeatherCycle false
 cmd /gamerule sendCommandFeedback false
 cmd /time set 6000
