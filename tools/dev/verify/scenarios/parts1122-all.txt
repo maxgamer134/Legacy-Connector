@@ -15,11 +15,11 @@ cmd /time set noon
 cmd /gamemode spectator @s
 js load(String((java.lang.System.getenv("LC_REPO_ROOT") ? java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")) : mc.gameDirectory.toPath().resolve("../..")).resolve("tools/dev/verify/scenarios/parts-all.js")))
 js paOld=false
-cmd /tp @s 816.5 158 -6.5 0 45
+cmd /tp @s 829.5 178 20.5 0 90
 wait 100
-cmd /fill 796 149 -4 838 149 30 minecraft:smooth_stone
+cmd /fill 796 149 -4 862 149 62 minecraft:smooth_stone
 js paNow=paPut()
-expect ^put [1-9]\d* of \d+ kinds, six 6, together [1-9]\d*; [^|]*$ :: paNow
+expect ^put [1-9]\d* places: .* six 6, together [1-9]\d*; kinds  :: paNow
 wait 40
 js paIds()
 expect ^kept \d+, empty 0 $ :: paKeep()
@@ -29,7 +29,7 @@ js paMark()
 cmd /tp @s -600.5 158 0.5 0 45
 wait 200
 expect ^loaded 0$ :: paLoaded()
-cmd /tp @s 816.5 158 -6.5 0 45
+cmd /tp @s 829.5 178 20.5 0 90
 wait 100
 expect ^still the old ones 0$ :: paFresh()
 expect ^lost 0 other 0 of [1-9]\d*$ :: paSame()
@@ -48,7 +48,7 @@ js paMark()
 cmd /tp @s -600.5 158 0.5 0 45
 wait 200
 expect ^loaded 0$ :: paLoaded()
-cmd /tp @s 816.5 158 -6.5 0 45
+cmd /tp @s 829.5 178 20.5 0 90
 wait 100
 expect ^still the old ones 0$ :: paFresh()
 expect ^lost 0 other 0 of [1-9]\d*$ :: paSame()
