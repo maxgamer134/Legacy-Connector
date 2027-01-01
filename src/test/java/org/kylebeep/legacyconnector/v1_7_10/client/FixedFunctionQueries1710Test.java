@@ -120,15 +120,15 @@ class FixedFunctionQueries1710Test {
         try {
             var doubles = legacyconnector.v1_7_10.org.lwjgl.util.mapped.CacheUtil.createDoubleBuffer(16);
             var floats = java.nio.FloatBuffer.allocate(16);
-            GL11.glGetFloat(GL11.GL_MODELVIEW_MATRIX, floats);
-            GL11.glGetDouble(GL11.GL_MODELVIEW_MATRIX, doubles);
+            GL11.glGetFloat(0x0BA6, floats);
+            GL11.glGetDouble(0x0BA6, doubles); // GL_MODELVIEW_MATRIX
             for (int i = 0; i < 16; i++) assertEquals(floats.get(i), (float) doubles.get(i), "element " + i);
             assertEquals(3D, doubles.get(12));
             assertEquals(2D, doubles.get(5));
             assertEquals(0, doubles.position());
             doubles.put(12, 7D);
             GL11.glLoadMatrix(doubles);
-            GL11.glGetFloat(GL11.GL_MODELVIEW_MATRIX, floats);
+            GL11.glGetFloat(0x0BA6, floats);
             assertEquals(7F, floats.get(12), "the changed matrix is the one drawn with");
             GL11.glColor4f(0.25F, 0.5F, 0.75F, 1F);
             var colour = java.nio.DoubleBuffer.allocate(16);
