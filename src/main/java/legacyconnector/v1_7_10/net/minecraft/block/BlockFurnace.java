@@ -37,7 +37,7 @@ public class BlockFurnace extends BlockContainer {
     @Override
     public void onBlockAdded(legacyconnector.v1_7_10.net.minecraft.world.World world, int x, int y, int z) {
         super.onBlockAdded(world, x, y, z);
-        if (world.isRemote || mcc$vanilla != null) return;
+        if (world.isRemote || mcc$games()) return;
         var facing = org.kylebeep.legacyconnector.core.LegacyFrontFacing.fromWalls(side ->
                 world.getBlock(x + side.getStepX(), y, z + side.getStepZ()).mcc$turnsFronts());
         world.setBlockMetadataWithNotify(x, y, z, facing.get3DDataValue(), 2);
@@ -54,7 +54,7 @@ public class BlockFurnace extends BlockContainer {
     /** Smoke and flames in front of a burning furnace. */
     @Override
     public void randomDisplayTick(legacyconnector.v1_7_10.net.minecraft.world.World world, int x, int y, int z, java.util.Random random) {
-        if (mcc$vanilla != null) {
+        if (mcc$games()) {
             super.randomDisplayTick(world, x, y, z, random); // the game's own block shows its own
             return;
         }
@@ -97,24 +97,24 @@ public class BlockFurnace extends BlockContainer {
     @Override
     public legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntity createNewTileEntity(legacyconnector.v1_7_10.net.minecraft.world.World world, int meta) {
         legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntity own = super.createNewTileEntity(world, meta); // an older mod's factory without the metadata
-        return own != null || mcc$vanilla != null ? own : new legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntityFurnace();
+        return own != null || mcc$games() ? own : new legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntityFurnace();
     }
 
     @Override
     public legacyconnector.v1_7_10.net.minecraft.item.Item getItemDropped(int meta, java.util.Random random, int fortune) {
-        return mcc$vanilla != null ? super.getItemDropped(meta, random, fortune) : legacyconnector.v1_7_10.net.minecraft.item.Item.getItemFromBlock(legacyconnector.v1_7_10.net.minecraft.init.Blocks.furnace);
+        return mcc$games() ? super.getItemDropped(meta, random, fortune) : legacyconnector.v1_7_10.net.minecraft.item.Item.getItemFromBlock(legacyconnector.v1_7_10.net.minecraft.init.Blocks.furnace);
     }
 
     @Override
     public legacyconnector.v1_7_10.net.minecraft.item.Item getItem(legacyconnector.v1_7_10.net.minecraft.world.World world, int x, int y, int z) {
-        return mcc$vanilla != null ? super.getItem(world, x, y, z) : legacyconnector.v1_7_10.net.minecraft.item.Item.getItemFromBlock(legacyconnector.v1_7_10.net.minecraft.init.Blocks.furnace);
+        return mcc$games() ? super.getItem(world, x, y, z) : legacyconnector.v1_7_10.net.minecraft.item.Item.getItemFromBlock(legacyconnector.v1_7_10.net.minecraft.init.Blocks.furnace);
     }
 
     /** Shows the furnace window over the tile entity. */
     @Override
     public boolean onBlockActivated(legacyconnector.v1_7_10.net.minecraft.world.World world, int x, int y, int z, legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayer player, int side,
             float hitX, float hitY, float hitZ) {
-        if (mcc$vanilla != null) return super.onBlockActivated(world, x, y, z, player, side, hitX, hitY, hitZ);
+        if (mcc$games()) return super.onBlockActivated(world, x, y, z, player, side, hitX, hitY, hitZ);
         if (!world.isRemote && world.getTileEntity(x, y, z) instanceof legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntityFurnace tile) player.func_146101_a(tile);
         return true;
     }
@@ -122,7 +122,7 @@ public class BlockFurnace extends BlockContainer {
     /** Spills the contents, unless the block is only being swapped for its lit or unlit half. */
     @Override
     public void breakBlock(legacyconnector.v1_7_10.net.minecraft.world.World world, int x, int y, int z, Block block, int meta) {
-        if (mcc$vanilla == null && !field_149934_M && world.getTileEntity(x, y, z) instanceof legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntityFurnace tile) {
+        if (!mcc$games() && !field_149934_M && world.getTileEntity(x, y, z) instanceof legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntityFurnace tile) {
             BlockHopper.mcc$spill(world, x, y, z, tile, mcc$random);
             world.func_147453_f(x, y, z, block);
         }
@@ -131,25 +131,25 @@ public class BlockFurnace extends BlockContainer {
 
     @Override
     public boolean hasComparatorInputOverride() {
-        return mcc$vanilla == null || super.hasComparatorInputOverride();
+        return !mcc$games() || super.hasComparatorInputOverride();
     }
 
     @Override
     public int getComparatorInputOverride(legacyconnector.v1_7_10.net.minecraft.world.World world, int x, int y, int z, int side) {
-        if (mcc$vanilla != null) return super.getComparatorInputOverride(world, x, y, z, side);
+        if (mcc$games()) return super.getComparatorInputOverride(world, x, y, z, side);
         return world.getTileEntity(x, y, z) instanceof legacyconnector.v1_7_10.net.minecraft.inventory.IInventory inv
                 ? legacyconnector.v1_7_10.net.minecraft.inventory.Container.calcRedstoneFromInventory(inv) : 0;
     }
 
     @Override
     public legacyconnector.v1_7_10.net.minecraft.util.IIcon getIcon(int side, int meta) {
-        if (mcc$vanilla != null || blockIndexInTexture >= 0 || mcc$top == null) return super.getIcon(side, meta);
+        if (mcc$games() || blockIndexInTexture >= 0 || mcc$top == null) return super.getIcon(side, meta);
         return side == 0 || side == 1 ? mcc$top : side == meta ? mcc$front : blockIcon;
     }
 
     @Override
     public void registerBlockIcons(legacyconnector.v1_7_10.net.minecraft.client.renderer.texture.IIconRegister register) {
-        if (mcc$vanilla != null) {
+        if (mcc$games()) {
             super.registerBlockIcons(register);
             return;
         }

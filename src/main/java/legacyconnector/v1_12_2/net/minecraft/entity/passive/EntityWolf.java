@@ -30,9 +30,16 @@ public class EntityWolf extends EntityTameable {
         return mcc$entity instanceof net.minecraft.world.entity.animal.Wolf m ? m : null;
     }
 
-    private static final DataParameter<Float> DATA_HEALTH_ID = EntityDataManager.createKey(EntityWolf.class, DataSerializers.FLOAT);
-    private static final DataParameter<Boolean> BEGGING = EntityDataManager.createKey(EntityWolf.class, DataSerializers.BOOLEAN);
-    private static final DataParameter<Integer> COLLAR_COLOR = EntityDataManager.createKey(EntityWolf.class, DataSerializers.VARINT);
+    private static final DataParameter<Float> DATA_HEALTH_ID =
+            org.kylebeep.legacyconnector.v1_12_2.entity.VanillaDataKey1122.game(EntityWolf.class, legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.FLOAT, net.minecraft.world.entity.animal.Wolf.class,
+                    (v, m) -> m.getHealth(),
+                    (v, m, value) -> {});
+    private static final DataParameter<Boolean> BEGGING =
+            org.kylebeep.legacyconnector.v1_12_2.entity.VanillaDataKey1122.same(EntityWolf.class, legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.BOOLEAN, net.minecraft.world.entity.animal.Wolf.class, "DATA_INTERESTED_ID");
+    private static final DataParameter<Integer> COLLAR_COLOR =
+            org.kylebeep.legacyconnector.v1_12_2.entity.VanillaDataKey1122.game(EntityWolf.class, legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.VARINT, net.minecraft.world.entity.animal.Wolf.class,
+                    (v, m) -> 15 - m.getCollarColor().getId(),
+                    (v, m, value) -> v.setCollarColor(legacyconnector.v1_12_2.net.minecraft.item.EnumDyeColor.byDyeDamage(value)));
     private float headRotationCourse;
     private float headRotationCourseOld;
     private boolean isWet;
@@ -77,6 +84,18 @@ public class EntityWolf extends EntityTameable {
         getEntityAttribute(SharedMonsterAttributes.MAX_HEALTH).setBaseValue(8.0D);
         getEntityAttribute(SharedMonsterAttributes.MOVEMENT_SPEED).setBaseValue(0.30000001192092896D);
         getAttributeMap().registerAttribute(SharedMonsterAttributes.ATTACK_DAMAGE).setBaseValue(2.0D);
+    }
+
+    /** The wolf's anger was a third flag; the game's own counts it down. */
+    @Override
+    byte mcc$tameFlags(net.minecraft.world.entity.TamableAnimal animal) {
+        return (byte) (super.mcc$tameFlags(animal) & ~2 | (isAngry() ? 2 : 0));
+    }
+
+    @Override
+    void mcc$tameFlags(net.minecraft.world.entity.TamableAnimal animal, byte flags) {
+        super.mcc$tameFlags(animal, (byte) (flags & ~2));
+        if (isAngry() != ((flags & 2) != 0)) setAngry((flags & 2) != 0);
     }
 
     public boolean isAngry() {

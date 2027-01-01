@@ -72,6 +72,26 @@ class WornToldTest {
     }
 
     @Test
+    void whatAPlayerComesInWithIsNotPutOnAgain() {
+        var ring = new ItemStack(Items.STICK);
+        told.settle(wearer, SLOT, ring);
+        assertFalse(told.putOn(wearer, SLOT, ring));
+        assertSame(ring, told.told(wearer, SLOT));
+        assertTrue(told.told(wearer, "ring:1").isEmpty());
+        assertSame(ring, told.takenOff(wearer, SLOT, ItemStack.EMPTY, ring.copy()), "taking it off is called");
+    }
+
+    @Test
+    void aNewPlayerObjectOfAClientKnowsWhatTheOldOneWore() {
+        var ring = new ItemStack(Items.STICK);
+        told.settle(wearer, SLOT, ring);
+        var next = new Object();
+        told.move(wearer, next);
+        assertSame(ring, told.told(next, SLOT));
+        assertTrue(told.told(wearer, SLOT).isEmpty());
+    }
+
+    @Test
     void aChangeBeforeTheBaubleWasCalledDoesNotSwallowTheCall() {
         var ring = new ItemStack(Items.STICK);
         var written = ring.copy();

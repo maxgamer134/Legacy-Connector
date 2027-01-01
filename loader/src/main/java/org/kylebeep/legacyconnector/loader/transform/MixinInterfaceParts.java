@@ -23,7 +23,8 @@ import org.objectweb.asm.tree.MethodNode;
  * changes such a mixin makes to the game's code are not applied when the API class has other code (1.7.10: never; 1.12.2: when a member the
  * mixin needs is absent), but the mod's code casts every object of the class to the interface, so without that part each cast throws a
  * ClassCastException. {@link #reduce} takes the {@code @Overwrite}s and injectors out of the mixin class and leaves the interfaces whose every
- * method the rest of the mixin, or the API class itself, implements. A method the API class declares is never replaced.
+ * method the rest of the mixin, or the API class itself, implements. A method the API class declares is never replaced. The mixin's overrides of
+ * methods the API class only inherits, which run the inherited code too, add something as well and stay (the timers behind an interface's getters).
  */
 final class MixinInterfaceParts {
     private static final String MIXIN = "Lorg/spongepowered/asm/mixin/Mixin;";
@@ -112,6 +113,7 @@ final class MixinInterfaceParts {
             }
         }
         if (interfaces.isEmpty()) return false;
+        for (MethodNode m : mixin.methods) if (extendsInherited(m)) keepIfFits(m);
         mixin.interfaces = interfaces;
         mixin.methods.removeIf(m -> !m.name.startsWith("<") && !kept.contains(m.name + m.desc));
         onTarget.forEach((insn, name) -> {
@@ -139,7 +141,37 @@ final class MixinInterfaceParts {
         if (all) return true;
         MethodNode m = own.get(key);
         if (m != null && adds(m)) return targets.stream().noneMatch(t -> t.methods.containsKey(key)) && keep(m);
+        // a method the mod itself left without code (no name of the game's holds a $): the original class had none either, so only its callers fail
+        if (m == null && key.substring(0, key.indexOf('(')).indexOf('$') >= 0) return true;
         return targetHas(key, true);
+    }
+
+    /** A plain method of the mixin that overrides one the targets inherit, and calls it. */
+    private boolean extendsInherited(MethodNode m) {
+        String key = m.name + m.desc;
+        if (m.name.startsWith("<") || kept.contains(key) || !adds(m) || (m.access & (Opcodes.ACC_STATIC | Opcodes.ACC_PRIVATE)) != 0) return false;
+        boolean callsIt = false;
+        for (var insn : m.instructions) {
+            if (insn instanceof MethodInsnNode c && c.getOpcode() == Opcodes.INVOKESPECIAL && c.owner.equals(mixin.superName) && c.name.equals(m.name) && c.desc.equals(m.desc)) callsIt = true;
+        }
+        if (!callsIt) return false;
+        for (ClassInfo t : targets) {
+            if (t.methods.containsKey(key)) return false;
+            Integer access = null;
+            Set<String> seen = new HashSet<>();
+            for (ClassInfo c = t; c != null && access == null && seen.add(c.name); c = c.superName == null ? null : hierarchy.find(c.superName)) access = c.methods.get(key);
+            if (access == null || (access & (Opcodes.ACC_STATIC | Opcodes.ACC_PRIVATE | Opcodes.ACC_FINAL | Opcodes.ACC_ABSTRACT)) != 0) return false;
+        }
+        return true;
+    }
+
+    private void keepIfFits(MethodNode m) {
+        Set<String> keptBefore = new LinkedHashSet<>(kept);
+        Map<org.objectweb.asm.tree.AbstractInsnNode, String> onTargetBefore = new java.util.LinkedHashMap<>(onTarget);
+        adding = null;
+        if (keep(m)) return;
+        kept = keptBefore;
+        onTarget = onTargetBefore;
     }
 
     private boolean keep(MethodNode m) {

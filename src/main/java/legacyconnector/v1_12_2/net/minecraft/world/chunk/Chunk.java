@@ -361,6 +361,7 @@ public class Chunk implements legacyconnector.v1_12_2.net.minecraftforge.common.
         if (old == state) return null;
         var block = state.getBlock();
         var before = old.getBlock();
+        boolean newSection = mcc$isBuilt() && !mcc$built().hasBlocks(pos.getY() >> 4);
         mcc$setPlain(pos, state);
         if (!world.isRemote && before != block) before.breakBlock(world, pos, old);
         if (!world.isRemote || before.hasTileEntity(old)) {
@@ -368,6 +369,7 @@ public class Chunk implements legacyconnector.v1_12_2.net.minecraftforge.common.
             if (te != null && te.shouldRefresh(world, pos, old, state)) world.removeTileEntity(pos);
         }
         if (getBlockState(pos).getBlock() != block) return null; // the old block put something else here
+        if (newSection) generateSkylightMap(); // the first block of a section
         if (!world.isRemote && before != block) block.onBlockAdded(world, pos, state);
         if (block.hasTileEntity(state)) {
             TileEntity te = getTileEntity(pos, EnumCreateEntityType.CHECK);

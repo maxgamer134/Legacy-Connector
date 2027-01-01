@@ -498,13 +498,20 @@ public final class Assets1710 implements GeneratedPack.Contributor {
         }
     }
 
+    /** The metadata values a block has states for: 0 to 15, and its subtype blocks' higher ones in a pack with raised limits. */
+    private static int[] modelMetas(Block b) {
+        var low = java.util.stream.IntStream.range(0, 16);
+        if (!(b.mcc$modern instanceof org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyBlockAdapter a)) return low.toArray();
+        return java.util.stream.IntStream.concat(low, a.members().stream().flatMapToInt(m -> java.util.Arrays.stream(m.ownMetas())).filter(m -> m > 15)).toArray();
+    }
+
     private static void writeBlockModels(Block b, ResourceLocation id, boolean deepslate, Map<String, Supplier<byte[]>> out) {
         // another version's assets translated this block's own files (a 1.12.2 add-on's block extending a mod's 1.7.10 block)
         if (org.kylebeep.legacyconnector.core.pack.BlockAssetClaims.claimed(id)) return;
         boolean oreBlock = b.mcc$modern instanceof org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyBlockAdapter a && a.deepVariant() != null;
         JsonObject variants = new JsonObject();
         Map<String, String> written = SHARE_MODELS ? new java.util.HashMap<>() : null;
-        for (int meta = 0; meta < 16; meta++) {
+        for (int meta : modelMetas(b)) {
             String[] faces = new String[6];
             for (int side = 0; side < 6; side++) {
                 faces[side] = iconName(b, side, meta);
@@ -1238,6 +1245,7 @@ public final class Assets1710 implements GeneratedPack.Contributor {
             boolean live = first && tabIconWithoutVariant;
             first = false;
             ResourceLocation id = BuiltInRegistries.ITEM.getKey(e.getValue());
+            org.kylebeep.legacyconnector.v1_7_10.client.LateHeldDisplay.forget(id);
             JsonObject model = new JsonObject();
             IIcon icon = null;
             try {
@@ -1266,12 +1274,14 @@ public final class Assets1710 implements GeneratedPack.Contributor {
                 // gates: their damage-based icons are empty): LegacyItemRenderer draws it (item/generated transforms).
                 model.addProperty("parent", "minecraft:builtin/entity");
                 // a block drawn by its rendering handler is a cube in hands and as a drop (Thaumcraft's double slabs were 3 times too large)
-                model.add("display", builtinDisplay(item instanceof ItemBlock ib0 && isbrhIn3d(ib0.mcc$block()),
-                        draws(item, meta, true), draws(item, meta, false), full3d(item), turned(item)));
-                if (item instanceof ItemBlock ib1 && !isbrhIn3d(ib1.mcc$block())) {
-                    // where the renderer declines the hand it holds the block itself (LegacyItemRenderer), turned by renderBlockAsItem
-                    if (heldIn3d(item, ib1.mcc$block())) HeldDisplay1710.block(display(model), !draws(item, meta, true), !draws(item, meta, false), false);
-                    else HeldDisplay1710.headIcon(display(model));
+                if (item instanceof ItemBlock ib0 && isbrhIn3d(ib0.mcc$block())) {
+                    model.add("display", builtinDisplay(true, false, false, false, false));
+                } else {
+                    // whether the renderer draws the hands is asked when one is drawn, as in 1.7.10: a mod may load a model for the answer
+                    boolean renderer = legacyconnector.v1_7_10.net.minecraftforge.client.MinecraftForgeClient.mcc$hasRenderer(item);
+                    var look = new BuiltinLook(item instanceof ItemBlock, item instanceof ItemBlock ib1 && heldIn3d(item, ib1.mcc$block()), full3d(item), turned(item));
+                    model.add("display", look.display(renderer, renderer));
+                    if (renderer) org.kylebeep.legacyconnector.v1_7_10.client.LateHeldDisplay.note(id, look, person -> draws(item, meta, person));
                 }
                 // flat sprites are lit from the front in slots, as item/generated is (side lighting left them dim)
                 // (an item renderer that draws a 3D block in slots keeps the side lighting; the icon it falls back to is flat)
@@ -1364,9 +1374,33 @@ public final class Assets1710 implements GeneratedPack.Contributor {
         for (int pass = 0; pass < passes; pass++) {
             try {
                 IIcon layer = item.getIconFromDamageForRenderPass(meta, pass);
-                if (layer != null && !placeholder(nameOf(layer, item))) tex.addProperty("layer" + pass, nameOf(layer, item));
+                if (sheetCorner(layer)) tex.addProperty("layer" + pass, EMPTY_LAYER);
+                else if (layer != null && !placeholder(nameOf(layer, item))) tex.addProperty("layer" + pass, nameOf(layer, item));
             } catch (RuntimeException | LinkageError ignored) {
             }
+        }
+        dropEmptyLayers(tex, passes);
+    }
+
+    /** A texture without a visible pixel, for a pass that draws nothing in front of passes that do. */
+    static final String EMPTY_LAYER = "legacyconnector:item/empty";
+
+    /**
+     * An icon class of a mod that names no texture but the last pixel of the sheet, which no sprite covers: what mods return for a render pass
+     * that shows nothing (GregTech's invisible icon). Its name belongs to no file.
+     */
+    static boolean sheetCorner(IIcon icon) {
+        if (icon == null || icon instanceof legacyconnector.v1_7_10.net.minecraft.client.renderer.texture.TextureAtlasSprite) return false;
+        return icon.getIconWidth() <= 1 && icon.getIconHeight() <= 1 && icon.getMinU() >= 0.99F && icon.getMinV() >= 0.99F;
+    }
+
+    /** Empty layers after the last visible one are left out; item models read layers until the first missing number, so one between others stays. */
+    static void dropEmptyLayers(JsonObject tex, int passes) {
+        for (int pass = passes - 1; pass > 0; pass--) {
+            String key = "layer" + pass;
+            if (!tex.has(key)) continue;
+            if (!EMPTY_LAYER.equals(tex.get(key).getAsString())) return;
+            tex.remove(key);
         }
     }
 
@@ -1398,6 +1432,21 @@ public final class Assets1710 implements GeneratedPack.Contributor {
         JsonObject display = (full3d && !drawsThird ? HANDHELD_DISPLAY : GENERATED_DISPLAY).deepCopy();
         HeldDisplay1710.icon(display, !drawsFirst, !drawsThird, full3d, turned);
         return display;
+    }
+
+    /**
+     * The display of a builtin/entity item model that is no cube of a rendering handler. {@code blockItem}: an ItemBlock; {@code heldBlock}: one
+     * whose block is held in 3D where the renderer declines the hand (LegacyItemRenderer draws the block itself, turned by renderBlockAsItem).
+     */
+    record BuiltinLook(boolean blockItem, boolean heldBlock, boolean full3d, boolean turned)
+            implements org.kylebeep.legacyconnector.v1_7_10.client.LateHeldDisplay.Look {
+        @Override
+        public JsonObject display(boolean drawsFirst, boolean drawsThird) {
+            JsonObject display = builtinDisplay(false, drawsFirst, drawsThird, full3d, turned);
+            if (heldBlock) HeldDisplay1710.block(display, !drawsFirst, !drawsThird, false);
+            else if (blockItem) HeldDisplay1710.headIcon(display);
+            return display;
+        }
     }
 
     /**

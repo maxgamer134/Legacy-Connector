@@ -23,6 +23,7 @@ import legacyconnector.v1_12_2.net.minecraftforge.event.terraingen.TerrainGen;
 import legacyconnector.v1_12_2.net.minecraftforge.fml.common.eventhandler.Event;
 import net.minecraft.world.level.WorldGenLevel;
 import org.kylebeep.legacyconnector.core.worldgen.DeniedKinds;
+import org.kylebeep.legacyconnector.core.worldgen.DimensionSeed;
 import org.kylebeep.legacyconnector.core.worldgen.EventOrder;
 import org.kylebeep.legacyconnector.core.worldgen.EventOrder.Step;
 
@@ -182,7 +183,7 @@ public final class TerrainEvents1122 {
         public boolean denies(WorldGenLevel level, int chunkX, int chunkZ, Object event) {
             boolean[] denied = new boolean[1];
             populating(level, chunkX, chunkZ, world -> {
-                Random rand = populateRandom(level.getSeed(), chunkX, chunkZ);
+                Random rand = populateRandom(DimensionSeed.of(level, world::getSeed), chunkX, chunkZ);
                 // decoration kinds each draw their own numbers: handlers that build something would put all of it at one spot otherwise
                 if (event instanceof DecorateBiomeEvent.Decorate.EventType type) rand.setSeed(rand.nextLong() + type.ordinal() * 0x9E3779B97F4A7C15L);
                 exclusive(() -> denied[0] = event instanceof PopulateChunkEvent.Populate.EventType populate
@@ -200,7 +201,7 @@ public final class TerrainEvents1122 {
             var early = order.early(leading(event, nether));
             boolean decorate = !LegacyBiomes1122.isLegacyChunk(level, chunkX, chunkZ);
             populating(level, chunkX, chunkZ, world -> {
-                Random rand = order.random(() -> populateRandom(level.getSeed(), chunkX, chunkZ));
+                Random rand = order.random(() -> populateRandom(DimensionSeed.of(level, world::getSeed), chunkX, chunkZ));
                 IChunkGenerator generator = GeneratorProviders1122.forWorld(world, null);
                 exclusive(() -> {
                     if (nether) nether(world, rand, chunkX, chunkZ, generator, early);

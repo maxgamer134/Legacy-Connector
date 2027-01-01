@@ -76,6 +76,7 @@ commands.fill.outOfWorld	=Not all of that area is loaded and inside of the world
 commands.fill.tooManyBlocks	=%s blocks are too many, the most is %s
 commands.fill.usage	=/fill <from x y z> <to x y z> <block> [data or state] [replace|keep|destroy|hollow|outline] [data tag]
 commands.gamemode.usage	=/gamemode <mode> [player]
+commands.gamerule.norule	=No such game rule: %s
 commands.gamerule.success	=The game rule %s is now %s
 commands.gamerule.usage	=/gamerule <rule> [value]
 commands.generic.boolean.invalid	=Neither true nor false: %s
@@ -116,7 +117,9 @@ commands.save-on.alreadyOn	commands.save.alreadyOn
 commands.scoreboard.players.enable.success	commands.scoreboard.players.enable.success.single
 commands.scoreboard.teams.remove.success	commands.team.remove.success
 commands.setblock.noChange	=The block there is already as asked
+commands.setblock.notFound	=There is no block called %s
 commands.setblock.outOfWorld	=That place is not loaded or outside of the world
+commands.setblock.tagError	=The data tag cannot be read: %s
 commands.setblock.usage	=/setblock <x> <y> <z> <block> [data or state] [replace|keep|destroy] [data tag]
 commands.setworldspawn.usage	=/setworldspawn [x] [y] [z]
 commands.spawnpoint.success	=%s now comes back to life at %s, %s, %s
@@ -126,6 +129,13 @@ commands.summon.outOfWorld	=That place is not loaded or outside of the world
 commands.summon.usage	=/summon <entity> [x] [y] [z] [data]
 commands.teleport.success.coordinates	commands.teleport.success.location.single
 commands.teleport.usage	=/teleport <entity> <x> <y> <z> [turn] [tilt]
+commands.testforblock.failed.data	=The block at %s, %s, %s has the data %s, not %s
+commands.testforblock.failed.nbt	=The block at %s, %s, %s holds other data
+commands.testforblock.failed.tile	=At %s, %s, %s is %s, not %s
+commands.testforblock.failed.tileEntity	=The block at %s, %s, %s holds no data
+commands.testforblock.outOfWorld	=That place is not loaded or outside of the world
+commands.testforblock.success	=The block at %s, %s, %s is as asked
+commands.testforblock.usage	=/testforblock <x> <y> <z> <block> [data or state] [data tag]
 commands.time.added	=The time moved on by %s
 commands.time.usage	=/time <set|add|query> <value>
 commands.tp.notSameDimension	=The players are in different dimensions, so nobody was teleported

@@ -88,4 +88,25 @@ class EditedStackEntry1201Test {
         earlierBuild.remove("tag");
         assertTrue(ItemStack.matches(stack(), read(earlierBuild)));
     }
+
+    /** A stack without components: a mod may put the count back as any kind of number, or take it out. */
+    @Test
+    void aPlainStacksCount() {
+        CompoundTag saved = ItemStackNbt.save(new ItemStack(Items.COBBLESTONE, 64), new CompoundTag());
+        assertEquals(64, ItemStackNbt.of(saved).getCount());
+        // the present game passes by the old keys, and so did an earlier build of the layer, which wrote no mark into a plain stack's entry
+        assertEquals(64, ItemStack.CODEC.parse(net.minecraft.nbt.NbtOps.INSTANCE, saved).getOrThrow().getCount());
+        CompoundTag earlierBuild = saved.copy();
+        earlierBuild.remove(ItemStackNbt.WRITTEN);
+        assertEquals(64, ItemStackNbt.of(earlierBuild).getCount());
+        for (net.minecraft.nbt.Tag five : new net.minecraft.nbt.Tag[] {net.minecraft.nbt.ByteTag.valueOf((byte) 5), net.minecraft.nbt.ShortTag.valueOf((short) 5),
+                net.minecraft.nbt.IntTag.valueOf(5)}) {
+            saved.put("Count", five);
+            assertEquals(5, ItemStackNbt.of(saved).getCount());
+            earlierBuild.put("Count", five);
+            assertEquals(5, ItemStackNbt.of(earlierBuild).getCount());
+        }
+        saved.remove("Count");
+        assertTrue(ItemStackNbt.of(saved).isEmpty()); // 1.20.1 read a missing count as none
+    }
 }

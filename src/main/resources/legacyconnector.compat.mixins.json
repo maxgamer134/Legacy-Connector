@@ -47,8 +47,11 @@
     "LivingEntityAddedStepHeightFabricMixin",
     "ReiFabricPluginsMixin",
     "C2meOpenClBiomesMixin",
+    "C2meLateWritesMixin",
     "C2meRawChunkUnitWorldsMixin",
     "DistantHorizonsIdleQueueMixin",
+    "C2meUnfinishedUnloadMixin",
+    "C2meUnfinishedUnloadAsyncMixin",
     "DistantHorizonsOldGroundMixin",
     "TerraBlenderRegionTypesMixin"
   ],
@@ -96,6 +99,10 @@
     "JeiRecipeSpillMixin",
     "JeiRecipeSpillMouseMixin",
     "JeiRecipesScreenMixin",
+    "MekanismModuleObjectMixin",
+    "MekanismItemObjectMixin",
+    "MekanismBlockObjectMixin",
+    "MekanismChemicalObjectMixin",
     "EmiStackListMixin"
   ],
   "injectors": {

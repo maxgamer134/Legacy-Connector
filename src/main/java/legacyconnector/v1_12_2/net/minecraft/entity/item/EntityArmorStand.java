@@ -16,13 +16,32 @@ import legacyconnector.v1_12_2.net.minecraft.world.World;
 
 /** 1.12.2 armour stand: a view of the modern one (poses, small, arms, base plate, marker). */
 public class EntityArmorStand extends legacyconnector.v1_12_2.net.minecraft.entity.EntityLivingBase {
-    public static final DataParameter<Byte> STATUS = EntityDataManager.createKey(EntityArmorStand.class, DataSerializers.BYTE);
-    public static final DataParameter<Rotations> HEAD_ROTATION = EntityDataManager.createKey(EntityArmorStand.class, DataSerializers.ROTATIONS);
-    public static final DataParameter<Rotations> BODY_ROTATION = EntityDataManager.createKey(EntityArmorStand.class, DataSerializers.ROTATIONS);
-    public static final DataParameter<Rotations> LEFT_ARM_ROTATION = EntityDataManager.createKey(EntityArmorStand.class, DataSerializers.ROTATIONS);
-    public static final DataParameter<Rotations> RIGHT_ARM_ROTATION = EntityDataManager.createKey(EntityArmorStand.class, DataSerializers.ROTATIONS);
-    public static final DataParameter<Rotations> LEFT_LEG_ROTATION = EntityDataManager.createKey(EntityArmorStand.class, DataSerializers.ROTATIONS);
-    public static final DataParameter<Rotations> RIGHT_LEG_ROTATION = EntityDataManager.createKey(EntityArmorStand.class, DataSerializers.ROTATIONS);
+    public static final DataParameter<Byte> STATUS =
+            org.kylebeep.legacyconnector.v1_12_2.entity.VanillaDataKey1122.same(EntityArmorStand.class, legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.BYTE, net.minecraft.world.entity.decoration.ArmorStand.class, "DATA_CLIENT_FLAGS");
+    public static final DataParameter<Rotations> HEAD_ROTATION =
+            org.kylebeep.legacyconnector.v1_12_2.entity.VanillaDataKey1122.game(EntityArmorStand.class, legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.ROTATIONS, net.minecraft.world.entity.decoration.ArmorStand.class,
+                    (v, m) -> mcc$of(m.getHeadPose()),
+                    (v, m, value) -> m.setHeadPose(value.mcc$modern()));
+    public static final DataParameter<Rotations> BODY_ROTATION =
+            org.kylebeep.legacyconnector.v1_12_2.entity.VanillaDataKey1122.game(EntityArmorStand.class, legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.ROTATIONS, net.minecraft.world.entity.decoration.ArmorStand.class,
+                    (v, m) -> mcc$of(m.getBodyPose()),
+                    (v, m, value) -> m.setBodyPose(value.mcc$modern()));
+    public static final DataParameter<Rotations> LEFT_ARM_ROTATION =
+            org.kylebeep.legacyconnector.v1_12_2.entity.VanillaDataKey1122.game(EntityArmorStand.class, legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.ROTATIONS, net.minecraft.world.entity.decoration.ArmorStand.class,
+                    (v, m) -> mcc$of(m.getLeftArmPose()),
+                    (v, m, value) -> m.setLeftArmPose(value.mcc$modern()));
+    public static final DataParameter<Rotations> RIGHT_ARM_ROTATION =
+            org.kylebeep.legacyconnector.v1_12_2.entity.VanillaDataKey1122.game(EntityArmorStand.class, legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.ROTATIONS, net.minecraft.world.entity.decoration.ArmorStand.class,
+                    (v, m) -> mcc$of(m.getRightArmPose()),
+                    (v, m, value) -> m.setRightArmPose(value.mcc$modern()));
+    public static final DataParameter<Rotations> LEFT_LEG_ROTATION =
+            org.kylebeep.legacyconnector.v1_12_2.entity.VanillaDataKey1122.game(EntityArmorStand.class, legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.ROTATIONS, net.minecraft.world.entity.decoration.ArmorStand.class,
+                    (v, m) -> mcc$of(m.getLeftLegPose()),
+                    (v, m, value) -> m.setLeftLegPose(value.mcc$modern()));
+    public static final DataParameter<Rotations> RIGHT_LEG_ROTATION =
+            org.kylebeep.legacyconnector.v1_12_2.entity.VanillaDataKey1122.game(EntityArmorStand.class, legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.ROTATIONS, net.minecraft.world.entity.decoration.ArmorStand.class,
+                    (v, m) -> mcc$of(m.getRightLegPose()),
+                    (v, m, value) -> m.setRightLegPose(value.mcc$modern()));
 
     public EntityArmorStand(World world) {
         super(world);

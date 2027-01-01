@@ -158,11 +158,23 @@ public final class CoremodSitesWorld {
         return a != null && a[0] instanceof Boolean b ? b : null;
     }
 
+    /** Whether a hook answers for {@code MobSpawnerBaseLogic.isActivated}, at its head or in place of the player check. */
+    public static boolean spawnerListed() {
+        return SPAWNER_PLAYER.listed() || CoremodSitesEdits.SPAWNER_ACTIVE.listed();
+    }
+
+    /** {@link CoremodSitesEdits#SPAWNER_ACTIVE}: what a hook at the head answers, or null. */
+    public static Boolean spawnerAnswer(legacyconnector.v1_7_10.net.minecraft.tileentity.MobSpawnerBaseLogic logic) {
+        return CoremodSitesEdits.SPAWNER_ACTIVE.active() ? CoremodSitesEdits.SPAWNER_ACTIVE.answers(logic) : null;
+    }
+
     /** {@link #SPAWNER_PLAYER}: the hook's answer, or null to leave it to the game. */
     public static Boolean spawnerActivated(Level level, BlockPos pos) {
-        if (!(level instanceof ServerLevel sl) || !sl.getServer().isSameThread() || !SPAWNER_PLAYER.active()) return null;
+        if (!(level instanceof ServerLevel sl) || !sl.getServer().isSameThread() || !SPAWNER_PLAYER.active() && !CoremodSitesEdits.SPAWNER_ACTIVE.active()) return null;
         var logic = spawner(level, pos);
         if (logic == null) return null;
+        Boolean first = spawnerAnswer(logic);
+        if (first != null || !SPAWNER_PLAYER.active()) return first;
         Object[] a = SPAWNER_PLAYER.answer(logic);
         return a != null && a[0] instanceof Boolean b ? b : null;
     }
@@ -788,8 +800,12 @@ public final class CoremodSitesWorld {
         if (!AGGRO.active() || !(mob instanceof net.minecraft.world.entity.monster.Monster) || !(mob.level() instanceof ServerLevel sl) || !ownThread(sl)) return true;
         Object legacy = EntityBridge.wrap(mob);
         if (legacy == null) return true;
-        Object[] a = AGGRO.answer(legacy, legacyconnector.v1_7_10.net.minecraft.util.DamageSource.mcc$wrap(source), amount);
-        return a == null || !Boolean.FALSE.equals(a[0]);
+        return turnsOn(legacy, legacyconnector.v1_7_10.net.minecraft.util.DamageSource.mcc$wrap(source), amount);
+    }
+
+    /** The attacker is recorded at the end of the method: a hook after which it returned, whatever it returned, or which jumps over that answers no. */
+    static boolean turnsOn(Object mob, Object source, float amount) {
+        return AGGRO.answersOr(said -> said ? null : false, mob, source, amount) == null;
     }
 
     /** Container.slotClick, at the start: true cancels the click. Values: container, slot, button, mode, player. */
@@ -1140,6 +1156,11 @@ public final class CoremodSitesWorld {
         if (anchor) ((org.kylebeep.legacyconnector.core.ChunkViewAnchor) chunk).mcc$anchorView(c);
         LAST_VIEW.set(new java.lang.ref.WeakReference<>(c));
         return c;
+    }
+
+    /** {@link #SET_BLOCK_PRE} for a write of what already stands there: the chunk was asked, and the hook told, before it compared the two. */
+    public static void sameAgain(net.minecraft.world.level.LevelAccessor accessor, BlockPos pos, BlockState state) {
+        if (accessor instanceof Level level && SET_BLOCK_PRE.active() && ownThread(level)) blockChanging(level.getChunkAt(pos), pos, state);
     }
 
     /** {@link #SET_BLOCK_PRE}. */

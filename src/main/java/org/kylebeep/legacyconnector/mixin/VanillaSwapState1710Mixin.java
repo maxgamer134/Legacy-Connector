@@ -42,7 +42,7 @@ public abstract class VanillaSwapState1710Mixin {
         var s = VanillaSwap1710.swapOf(block, state);
         ItemInteractionResult answer = s == null ? null : VanillaSwap1710.useItemOn(s, state, level, pos, player, hand, hit,
                 () -> original.call(block, stack, state, level, pos, player, hand, hit));
-        var later = answer != null ? null : VanillaSwap1122.swapOf(block);
+        var later = answer != null ? null : VanillaSwap1122.swapOf(block, state);
         if (later != null) answer = VanillaSwap1122.useItemOn(later, state, level, pos, player, hand, hit, () -> original.call(block, stack, state, level, pos, player, hand, hit));
         return answer != null ? answer : original.call(block, stack, state, level, pos, player, hand, hit);
     }
@@ -53,7 +53,7 @@ public abstract class VanillaSwapState1710Mixin {
         var s = VanillaSwap1710.swapOf(block, state);
         InteractionResult answer = s == null ? null : VanillaSwap1710.useWithoutItem(s, level, pos, player, hit,
                 () -> original.call(block, state, level, pos, player, hit));
-        var later = answer != null ? null : VanillaSwap1122.swapOf(block);
+        var later = answer != null ? null : VanillaSwap1122.swapOf(block, state);
         if (later != null) answer = VanillaSwap1122.useWithoutItem(later, state, level, pos, player, hit, () -> original.call(block, state, level, pos, player, hit));
         return answer != null ? answer : original.call(block, state, level, pos, player, hit);
     }
@@ -62,7 +62,7 @@ public abstract class VanillaSwapState1710Mixin {
     private void legacyconnector$swapAttack(Block block, BlockState state, Level level, BlockPos pos, Player player, Operation<Void> original) {
         var s = VanillaSwap1710.swapOf(block, state);
         if (s != null && VanillaSwap1710.attack(s, level, pos, player, () -> original.call(block, state, level, pos, player))) return;
-        var later = VanillaSwap1122.swapOf(block);
+        var later = VanillaSwap1122.swapOf(block, state);
         if (later == null || !VanillaSwap1122.attack(later, level, pos, player, () -> original.call(block, state, level, pos, player))) {
             original.call(block, state, level, pos, player);
         }
@@ -72,7 +72,7 @@ public abstract class VanillaSwapState1710Mixin {
     private boolean legacyconnector$swapTriggerEvent(Block block, BlockState state, Level level, BlockPos pos, int id, int param, Operation<Boolean> original) {
         var s = VanillaSwap1710.swapOf(block, state);
         Boolean answer = s == null ? null : VanillaSwap1710.triggerEvent(s, level, pos, id, param, () -> original.call(block, state, level, pos, id, param));
-        var later = answer != null ? null : VanillaSwap1122.swapOf(block);
+        var later = answer != null ? null : VanillaSwap1122.swapOf(block, state);
         if (later != null) answer = VanillaSwap1122.triggerEvent(later, state, level, pos, id, param, () -> original.call(block, state, level, pos, id, param));
         return answer != null ? answer : original.call(block, state, level, pos, id, param);
     }
@@ -88,7 +88,7 @@ public abstract class VanillaSwapState1710Mixin {
     private List<ItemStack> legacyconnector$swapDrops(Block block, BlockState state, LootParams.Builder params, Operation<List<ItemStack>> original) {
         var s = VanillaSwap1710.swapOf(block, state);
         List<ItemStack> answer = s == null ? null : VanillaSwap1710.drops(s, state, params);
-        var later = answer != null ? null : VanillaSwap1122.swapOf(block);
+        var later = answer != null ? null : VanillaSwap1122.swapOf(block, state);
         if (later != null) answer = VanillaSwap1122.drops(later, state, params);
         return answer != null ? answer : original.call(block, state, params);
     }

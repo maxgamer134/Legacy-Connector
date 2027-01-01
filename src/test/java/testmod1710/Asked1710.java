@@ -151,6 +151,123 @@ public final class Asked1710 {
         }
     }
 
+    public static class Rungs extends legacyconnector.v1_7_10.net.minecraft.block.BlockLadder {}
+
+    public static class Flame extends legacyconnector.v1_7_10.net.minecraft.block.BlockTorch {}
+
+    /** Has a low box of its own whatever its material. */
+    public static class Low extends Of {
+        public Low(Material material) {
+            super(material);
+        }
+
+        @Override
+        public legacyconnector.v1_7_10.net.minecraft.util.AxisAlignedBB getCollisionBoundingBoxFromPool(World world, int x, int y, int z) {
+            return legacyconnector.v1_7_10.net.minecraft.util.AxisAlignedBB.getBoundingBox(x, y, z, x + 1, y + 0.5, z + 1);
+        }
+
+        @Override
+        public boolean isOpaqueCube() {
+            return false;
+        }
+    }
+
+    /** A whole cube that gives power. */
+    public static class Powering extends Of {
+        public Powering() {
+            super(Material.iron);
+        }
+
+        @Override
+        public boolean canProvidePower() {
+            return true;
+        }
+    }
+
+    /** Says its material itself, as a mod that wants its own answer does. */
+    public static class SaysItself extends Of {
+        public SaysItself() {
+            super(Material.iron);
+        }
+
+        @Override
+        public Material getMaterial() {
+            return Material.circuits;
+        }
+    }
+
+    /** A ladder that hands on the material of a vanilla one. */
+    public static class OwnRungs extends Rungs {
+        @Override
+        public Material getMaterial() {
+            return Material.circuits;
+        }
+    }
+
+    /** A pillar by class only. */
+    public static class Cable extends legacyconnector.v1_7_10.net.minecraft.block.BlockRotatedPillar {
+        public Cable(Material material) {
+            super(material);
+        }
+
+        @Override
+        public legacyconnector.v1_7_10.net.minecraft.util.IIcon getSideIcon(int meta) {
+            return null;
+        }
+    }
+
+    /** Gives itself and what it holds as many mods do: itself with the drops, the contents when it breaks. */
+    public static class Holder extends Of {
+        public final List<String> gave = new ArrayList<>();
+
+        public Holder() {
+            super(Material.circuits);
+        }
+
+        public static class Tile extends legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntity {
+            public int items;
+        }
+
+        @Override
+        public ArrayList<ItemStack> getDrops(World world, int x, int y, int z, int metadata, int fortune) {
+            gave.add("itself, holding " + ((Tile) world.getTileEntity(x, y, z)).items);
+            return new ArrayList<>();
+        }
+
+        @Override
+        public void breakBlock(World world, int x, int y, int z, Block block, int meta) {
+            gave.add("its " + ((Tile) world.getTileEntity(x, y, z)).items);
+        }
+    }
+
+    /** A material that blocks movement only while it is shut. */
+    public static class Gate extends legacyconnector.v1_7_10.net.minecraft.block.material.Material {
+        public boolean shut;
+        public int asked;
+
+        public Gate() {
+            super(legacyconnector.v1_7_10.net.minecraft.block.material.MapColor.pinkColor);
+        }
+
+        @Override
+        public boolean blocksMovement() {
+            asked++;
+            return shut;
+        }
+    }
+
+    /** Stops entities by a box of its own, whatever its material says. */
+    public static class BoxedCube extends Of {
+        public BoxedCube(legacyconnector.v1_7_10.net.minecraft.block.material.Material material) {
+            super(material);
+        }
+
+        @Override
+        public legacyconnector.v1_7_10.net.minecraft.util.AxisAlignedBB getCollisionBoundingBoxFromPool(World world, int x, int y, int z) {
+            return legacyconnector.v1_7_10.net.minecraft.util.AxisAlignedBB.getBoundingBox(x, y, z, x + 1, y + 1, z + 1);
+        }
+    }
+
     public static class Forgets extends Idle {
         public int calls;
         public boolean fails;

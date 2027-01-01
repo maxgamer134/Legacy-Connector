@@ -1,5 +1,6 @@
 package org.kylebeep.legacyconnector.loader.transform;
 
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
@@ -68,6 +69,28 @@ final class SourceCoremodView {
 
     static SourceCoremodView of(LegacyVersion source, String className, byte[] srg, boolean mcpNames) {
         return new SourceCoremodView(source, className, srg, mcpNames);
+    }
+
+    /**
+     * The views of the class that is being shown. Every coremod of one version that names the game the same way sees the same view, and a class is shown several
+     * times in a row (by its obfuscated and its own name). Only the last class is kept: the next one never needs it again. For one thread at a time; a view
+     * itself does not change after it was made.
+     */
+    static final class Views {
+        private record Key(LegacyVersion source, boolean mcpNames) {}
+
+        private final Map<Key, SourceCoremodView> views = new HashMap<>();
+        private String className;
+        private byte[] srg;
+
+        SourceCoremodView of(LegacyVersion source, String className, byte[] srg, boolean mcpNames) {
+            if (!className.equals(this.className) || !Arrays.equals(srg, this.srg)) {
+                views.clear();
+                this.className = className;
+                this.srg = srg;
+            }
+            return views.computeIfAbsent(new Key(source, mcpNames), k -> SourceCoremodView.of(source, className, srg, mcpNames));
+        }
     }
 
     /** The shown name of a member, remembered for the way back; its own name when another member of the class already took the shown one. */

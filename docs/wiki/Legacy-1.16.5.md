@@ -585,17 +585,22 @@ Suite `mc1161` (server: 8 mods load, blocks placed), client scenario `mc1161-con
   grid, the rest of 1.21's placement kept (frequency, exclusion zone, spread type; `StructureSpacing1165`, mixin
   `ChunkMapStructureSpacing1165Mixin`). Grids equal to 1.16's own keep 1.21's, as the overworld does. Mods' structures go the same way: a mod
   structure has one set (its grid registered in code, or the first dimension's), and each dimension whose settings space it otherwise gets its own
-  copy of that set (loss row 100). Settings that only code registers are not covered. Unit and loader tests; the vanilla grids are covered by
+  copy of that set (loss row 100). Noise settings that only code registers are not covered. Unit and loader tests; the vanilla grids are covered by
   the client scenario `pixelmon1165-worldgen` (passes); mod grids are not seen in a client.
   Settings a mod gives one generator at world load (an `@Accessor @Mutable` setter of the generator's `settings` field: YUNG's API, Repurposed
   Structures and IDAS copy a TerraForged generator's settings per dimension) stay with that generator: `getSettings()` answers them
   (`Structures1171.setSettings`, `$get$`/`$set$settings` rows in forward/1.17.1 mc-calls.tsv), and as in 1.16's `createStructures` a 1.16/1.17
   structure does not start in a dimension whose generator's own settings leave its feature out (`ConfiguredStructureFeature1171.findGenerationPoint`).
   Their grids do not change that dimension's structure sets. Unit test (`GeneratorSettings1171Test`); not seen in a world.
+  A vanilla feature's grid that a mod's code changes before a world exists goes the same way (`Structures1171.vanillaGrids`, asked as 1.16.5's
+  `createStructures` asked: `settings.getConfig(feature)`): written into the built-in overworld settings at setup (Vampirism: villages every 26
+  chunks, at least 6 apart) it holds in the dimensions with the game's own noise settings (not in an amplified world, as in 1.16.5), answered by a
+  mixin of `getConfig` (Better Village: 45 and 20) in every dimension. Pillager outposts keep away from the villages of the same grid, as 1.16.5's
+  did. The 45 and 20 are seen in a world (client scenarios `sky-structure-wear1165` and `villagegrid1171`); the 26 and 6 and the outposts have unit tests only.
   A noise generator's `getSettings()` is one object for each noise settings object, as in 1.16 (before, all generators shared one): a mod that writes
   a map without its structure into one dimension's settings at world load takes the structure out of the dimensions with these noise settings only
-  (`Structures1171.settings`). A spacing written there for one dimension, and vanilla structures taken out there, are not covered. Unit test; not
-  seen in a world.
+  (`Structures1171.settings`). A spacing written there for one dimension, and vanilla structures taken out there, are not covered (no 1.16.5 or 1.17.1 mod of the test sets does either). Seen in
+  a world (`sky-structure-wear1165`: End Remastered's castles start in the overworld and nowhere in two mod dimensions).
 - A superflat world's 1.16 structures. 1.16 built the flat biome with the configured structure (`FlatLevelGeneratorSettings.STRUCTURE_FEATURES`) of
   each feature the world's settings listed, and mods added theirs at world load (Structure Gel replaces the map with a copy holding its structure,
   then adds its structures to every superflat world's settings). A write of the map now reaches the layer's superflat map (`$put$STRUCTURE_FEATURES`,
@@ -661,7 +666,9 @@ Suite `mc1161` (server: 8 mods load, blocks placed), client scenario `mc1161-con
   Reflection on the field, and a mixin's shadow of it, reach the same map (`FieldAccessRows1201.REKEYED`, `Mixin1201.REKEYED_FIELDS`).
   Not checked in a client.
 - `Item.damageItem(stack, amount, entity, onBroken)` (1.14.4 to 1.20.1): an override may tell the callback the entity, as Forge's took it, when the
-  game wears the item (`BreakConsumer1201`); it threw a `ClassCastException`. Unit test with the mixed game class; not seen in a game.
+  game wears the item (`BreakConsumer1201`); it threw a `ClassCastException`. An override that also
+  empties the stack breaks once: 1.21.1 went on with the emptied stack and told the callback again, of air. Unit test with the mixed game class, and seen
+  in a game (`sky-structure-wear1165`: Bygone Nether's gilded netherite helmet breaks on a mob's hit and leaves the netherite helmet).
 - `ProjectileImpactEvent.Arrow/Fireball/Throwable` are posted after NeoForge's event, so a listener of the base event sees the impact first.
 - Login payloads (`GatherLoginPayloadsEvent`, a `SimpleChannel`'s login messages) travel in NeoForge's configuration phase, wrapped with their index
   as Forge's login wrapper did (`LoginExchange`); the server waits for the answers it asked for, as Forge's handshake did, and a client that has

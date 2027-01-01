@@ -20,9 +20,12 @@ import net.minecraft.sounds.SoundEvents;
  */
 public abstract class AbstractHorse extends EntityAnimal implements legacyconnector.v1_12_2.net.minecraft.inventory.IInventoryChangedListener,
         legacyconnector.v1_12_2.net.minecraft.entity.IJumpingMount {
-    private static final DataParameter<Byte> STATUS = EntityDataManager.createKey(AbstractHorse.class, DataSerializers.BYTE);
-    private static final DataParameter<com.google.common.base.Optional<java.util.UUID>> OWNER_UNIQUE_ID = EntityDataManager.createKey(AbstractHorse.class,
-            DataSerializers.OPTIONAL_UNIQUE_ID);
+    private static final DataParameter<Byte> STATUS =
+            org.kylebeep.legacyconnector.v1_12_2.entity.VanillaDataKey1122.same(AbstractHorse.class, legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.BYTE, net.minecraft.world.entity.animal.horse.AbstractHorse.class, "DATA_ID_FLAGS");
+    private static final DataParameter<com.google.common.base.Optional<java.util.UUID>> OWNER_UNIQUE_ID =
+            org.kylebeep.legacyconnector.v1_12_2.entity.VanillaDataKey1122.game(AbstractHorse.class, legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.OPTIONAL_UNIQUE_ID, net.minecraft.world.entity.animal.horse.AbstractHorse.class,
+                    (v, m) -> com.google.common.base.Optional.fromNullable(m.getOwnerUUID()),
+                    (v, m, value) -> m.setOwnerUUID(value.orNull()));
     protected static final legacyconnector.v1_12_2.net.minecraft.entity.ai.attributes.IAttribute JUMP_STRENGTH =
             new legacyconnector.v1_12_2.net.minecraft.entity.ai.attributes.RangedAttribute(null, "horse.jumpStrength", 0.7D, 0.0D, 2.0D)
                     .setDescription("Jump Strength").setShouldWatch(true);
@@ -60,6 +63,12 @@ public abstract class AbstractHorse extends EntityAnimal implements legacyconnec
 
     /** (Re)makes the inventory at the current size, keeping what fits, and listens to it (saddle state). */
     protected void initHorseChest() {
+        if (mcc$horse() != null) { // the game's horse has its inventory, and makes room in it with the chest
+            if (horseChest instanceof GameChest) return;
+            horseChest = new GameChest();
+            horseChest.addInventoryChangeListener(this);
+            return;
+        }
         legacyconnector.v1_12_2.net.minecraft.inventory.ContainerHorseChest old = horseChest;
         horseChest = new legacyconnector.v1_12_2.net.minecraft.inventory.ContainerHorseChest("HorseChest", getInventorySize());
         horseChest.setCustomName(getName());
@@ -70,19 +79,26 @@ public abstract class AbstractHorse extends EntityAnimal implements legacyconnec
                 var stack = old.getStackInSlot(i);
                 if (!stack.isEmpty()) horseChest.setInventorySlotContents(i, stack.copy());
             }
-        } else {
-            var h = mcc$horse();
-            if (h != null) {
-                // a vanilla horse: start from its saddle and armor
-                if (h.isSaddled()) horseChest.setInventorySlotContents(0, new legacyconnector.v1_12_2.net.minecraft.item.ItemStack(
-                        legacyconnector.v1_12_2.net.minecraft.init.Items.SADDLE));
-                if (horseChest.getSizeInventory() > 1 && !h.getBodyArmorItem().isEmpty()) {
-                    horseChest.setInventorySlotContents(1, org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.fromModern(h.getBodyArmorItem()));
-                }
-            }
         }
         horseChest.addInventoryChangeListener(this);
         updateHorseSlots();
+    }
+
+    private final class GameChest extends legacyconnector.v1_12_2.net.minecraft.inventory.ContainerHorseChest {
+        GameChest() {
+            super("HorseChest", 2);
+        }
+
+        @Override
+        protected net.minecraft.world.Container mcc$live() {
+            var h = mcc$horse();
+            return h == null ? null : new org.kylebeep.legacyconnector.core.HorseSlots(h);
+        }
+
+        @Override
+        protected String mcc$liveName() {
+            return AbstractHorse.this.getName();
+        }
     }
 
     /** Saddled while the saddle slot holds something. */
@@ -284,6 +300,7 @@ public abstract class AbstractHorse extends EntityAnimal implements legacyconnec
 
     protected AbstractHorse(net.minecraft.world.entity.LivingEntity modern) {
         super(modern);
+        if (mcc$horse() != null) initHorseChest();
     }
 
     /** 1.12 only asked for the way to the nearest bred horse and dropped the answer: following the parent is a task of its own (EntityAIFollowParent). */
@@ -1158,6 +1175,7 @@ public abstract class AbstractHorse extends EntityAnimal implements legacyconnec
             var modern = org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.toModern(stack);
             if (slot == 1) h.setBodyArmorItem(modern);
             else h.getSlot(slot == 0 ? 400 : 498 + slot).set(modern);
+            return;
         }
         if (horseChest == null) initHorseChest();
         if (slot < horseChest.getSizeInventory()) horseChest.setInventorySlotContents(slot, stack);

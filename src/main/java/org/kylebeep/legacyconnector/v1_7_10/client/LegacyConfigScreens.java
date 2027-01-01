@@ -59,9 +59,26 @@ public final class LegacyConfigScreens {
         }
     }
 
+    /** {@code FMLClientHandler.getGuiFactoryFor}: where FML's list of mods took it from. */
+    private static IModGuiFactory asked(LegacyModRecord mod) {
+        return mod.platformData instanceof org.kylebeep.legacyconnector.v1_7_10.LegacyModContainer1710 container
+                ? legacyconnector.v1_7_10.cpw.mods.fml.client.FMLClientHandler.instance().getGuiFactoryFor(container) : factory(mod);
+    }
+
+    /** Mods without a gui factory of their own for which a coremod's hook in {@code getGuiFactoryFor} answers one: they have a config screen too. */
+    static void registerAnswered() {
+        for (LegacyModRecord mod : org.kylebeep.legacyconnector.core.LegacyMods.all()) {
+            if (factoryClass(mod) != null || mod.container == null
+                    || !(mod.platformData instanceof org.kylebeep.legacyconnector.v1_7_10.LegacyModContainer1710 container)) continue;
+            IModGuiFactory factory = org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesEdits.Client.guiFactory(container);
+            if (factory == null || factory.mainConfigGuiClass() == null) continue;
+            mod.container.registerExtensionPoint(IConfigScreenFactory.class, (IConfigScreenFactory) (c, parent) -> open(mod, parent));
+        }
+    }
+
     private static Screen open(LegacyModRecord mod, Screen parent) {
         try {
-            IModGuiFactory factory = factory(mod);
+            IModGuiFactory factory = asked(mod);
             Class<? extends GuiScreen> screenClass = factory == null ? null : factory.mainConfigGuiClass();
             if (screenClass == null) return parent;
             var ctor = screenClass.getDeclaredConstructor(GuiScreen.class);

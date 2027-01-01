@@ -1031,3 +1031,6 @@ net/minecraft/server/network/ServerGamePacketListenerImpl	send	(Lnet/minecraft/n
 net/minecraft/network/Connection	send	(Lnet/minecraft/network/protocol/Packet;Lio/netty/util/concurrent/GenericFutureListener;)V	org/kylebeep/legacyconnector/v1_18_2/migrate/PacketSending1182	send	(Lnet/minecraft/network/Connection;Lnet/minecraft/network/protocol/Packet;Lio/netty/util/concurrent/GenericFutureListener;)V
 net/neoforged/neoforge/client/event/ScreenEvent$Opening	getScreen	()Lnet/minecraft/client/gui/screens/Screen;	=	getNewScreen
 net/minecraft/client/searchtree/SearchTree	clear	()V	org/kylebeep/legacyconnector/v1_18_2/client/SearchTrees1182	clear	-
+
+# the protected chat part of Forge's GUI, called by reflection on the game's GUI (no longer a subclass of it, so the helper takes any object)
+org/kylebeep/legacyconnector/v1_18_2/client/gui/ForgeIngameGui1182	renderChat	(IILcom/mojang/blaze3d/vertex/PoseStack;)V	org/kylebeep/legacyconnector/v1_18_2/client/gui/GuiChat1182	renderChat	(Ljava/lang/Object;IILcom/mojang/blaze3d/vertex/PoseStack;)V

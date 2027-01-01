@@ -21,6 +21,7 @@ public final class StagedMixinRegistrations {
 
     static void begin(Path owner, List<Request> requests) { SCOPE.set(new Scope(owner, requests)); }
     static void end() { SCOPE.remove(); }
+    static boolean collecting() { return SCOPE.get() != null; }
 
     public static void addConfiguration(String configuration) {
         Scope scope = SCOPE.get();

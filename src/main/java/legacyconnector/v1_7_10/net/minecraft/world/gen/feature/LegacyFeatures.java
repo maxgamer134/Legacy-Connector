@@ -63,13 +63,18 @@ public final class LegacyFeatures {
      * run at once as 1.7.10 did with {@code scheduledUpdatesAreImmediate}.
      */
     public static void spring(World world, Block liquid, int x, int y, int z, java.util.Random random) {
-        if (!world.setBlock(x, y, z, liquid, 0, 2)) return;
+        mcc$spring(world, liquid, x, y, z, random);
+    }
+
+    /** As {@link #spring}; false if the world did not take the source. */
+    public static boolean mcc$spring(World world, Block liquid, int x, int y, int z, java.util.Random random) {
+        if (!world.setBlock(x, y, z, liquid, 0, 2)) return false;
         if (liquid.mcc$vanilla != null) {
             var level = world.mcc$level();
             var pos = new net.minecraft.core.BlockPos(x, y, z);
             var fluid = level.getFluidState(pos);
             if (!fluid.isEmpty()) level.scheduleTick(pos, fluid.getType(), 0);
-            return;
+            return true;
         }
         World.mcc$set$scheduledUpdatesAreImmediate(world, true);
         try {
@@ -79,5 +84,6 @@ public final class LegacyFeatures {
         } finally {
             World.mcc$set$scheduledUpdatesAreImmediate(world, false);
         }
+        return true;
     }
 }

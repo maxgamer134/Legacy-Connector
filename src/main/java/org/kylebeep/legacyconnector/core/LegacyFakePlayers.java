@@ -104,6 +104,11 @@ public final class LegacyFakePlayers {
         public java.util.OptionalInt openMenu(net.minecraft.world.MenuProvider window,
                 java.util.function.Consumer<net.minecraft.network.RegistryFriendlyByteBuf> data) {
             if (window != null && told(PlayerCalls.Asked.WINDOW, c -> c.menu(window, PlayerCalls.Asked.clicked(level())))) return java.util.OptionalInt.empty();
+            return window(window, data);
+        }
+
+        /** The window, when the mod's object has not opened one itself. */
+        java.util.OptionalInt window(net.minecraft.world.MenuProvider window, java.util.function.Consumer<net.minecraft.network.RegistryFriendlyByteBuf> data) {
             return super.openMenu(window, data);
         }
 
@@ -139,7 +144,8 @@ public final class LegacyFakePlayers {
     public static final class Own extends Made {
         private static final java.lang.invoke.MethodHandle INVULNERABLE = plain("isInvulnerableTo", boolean.class, net.minecraft.world.damagesource.DamageSource.class),
                 HARM = plain("canHarmPlayer", boolean.class, net.minecraft.world.entity.player.Player.class),
-                DIE = plain("die", void.class, net.minecraft.world.damagesource.DamageSource.class), TICK = plain("tick", void.class);
+                DIE = plain("die", void.class, net.minecraft.world.damagesource.DamageSource.class), TICK = plain("tick", void.class),
+                OPEN = plain("openMenu", java.util.OptionalInt.class, net.minecraft.world.MenuProvider.class, java.util.function.Consumer.class);
 
         Own(ServerLevel level, GameProfile profile) {
             super(level, profile);
@@ -164,6 +170,16 @@ public final class LegacyFakePlayers {
         @Override
         public BlockPos adjustSpawnLocation(ServerLevel level, BlockPos pos) {
             return pos;
+        }
+
+        /** Any player opened windows, whoever made it; only Forge's fake player did not. */
+        @Override
+        java.util.OptionalInt window(net.minecraft.world.MenuProvider window, java.util.function.Consumer<net.minecraft.network.RegistryFriendlyByteBuf> data) {
+            try {
+                return (java.util.OptionalInt) OPEN.invokeExact((net.minecraft.server.level.ServerPlayer) this, window, (java.util.function.Consumer) data);
+            } catch (Throwable t) {
+                throw thrown(t);
+            }
         }
 
         @Override

@@ -127,6 +127,60 @@ class Navigation1710Test {
         }
     }
 
+    /** The block's material tells what a cell is, and the first cell that is not free decides: blocks of a mod under a mob of two blocks. */
+    @Test
+    void aModsBlockUnderTheLowCorner() throws Exception {
+        org.kylebeep.legacyconnector.core.data.TestComponents.bindLegacyMeta();
+        var blocks = org.kylebeep.legacyconnector.util.RegistryAsItWas.open(net.minecraft.core.registries.BuiltInRegistries.BLOCK);
+        try {
+            var loose = low(legacyconnector.v1_7_10.net.minecraft.block.material.Material.circuits);
+            var firm = low(legacyconnector.v1_7_10.net.minecraft.block.material.Material.iron);
+            var water = Blocks.WATER.defaultBlockState();
+            var stone = Blocks.STONE.defaultBlockState();
+            var mob = Allocated.of(Walker.class);
+            var cells = under(mob, loose, firm, water, stone);
+            assertEquals(List.of(PathType.OPEN, PathType.BLOCKED, PathType.WATER, PathType.BLOCKED), List.of(cells.getPathTypeFromState(0, 99, 0),
+                    cells.getPathTypeFromState(0, 99, 1), cells.getPathTypeFromState(1, 99, 0), cells.getPathTypeFromState(1, 99, 1)));
+            assertEquals(false, standsOn(loose, water, stone, stone), "free, then water");
+            assertEquals(true, standsOn(firm, water, stone, stone), "ground first");
+            assertEquals(true, standsOn(loose, stone, water, stone), "free, then ground");
+        } finally {
+            blocks.restore();
+        }
+    }
+
+    /** Has a box half a block high whatever its material. */
+    private static net.minecraft.world.level.block.state.BlockState low(legacyconnector.v1_7_10.net.minecraft.block.material.Material material) {
+        var state = org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyBlockAdapter.create(new testmod1710.Asked1710.Low(material)).block().defaultBlockState();
+        state.initCache();
+        return state;
+    }
+
+    /** The four cells under the mob in the order 1.7.10 looked at them. The game's last question for a cell, asked here at once: a unit test has no fluid types. */
+    private static PathfindingContext under(Walker mob, net.minecraft.world.level.block.state.BlockState... under) throws ReflectiveOperationException {
+        var at = new java.util.HashMap<BlockPos, net.minecraft.world.level.block.state.BlockState>();
+        for (int i = 0; i < 4; i++) at.put(new BlockPos(i / 2, 99, i % 2), under[i]);
+        var level = org.kylebeep.legacyconnector.BlocksLevel.of(at);
+        return new PathfindingContext(level, mob) {
+            @Override
+            public PathType getPathTypeFromState(int x, int y, int z) {
+                var state = level.getBlockState(new BlockPos(x, y, z));
+                if (state.is(Blocks.WATER)) return PathType.WATER;
+                return state.isPathfindable(net.minecraft.world.level.pathfinder.PathComputationType.LAND) ? PathType.OPEN : PathType.BLOCKED;
+            }
+        };
+    }
+
+    /** Whether a mob of two blocks that avoids water may stand there. */
+    private static boolean standsOn(net.minecraft.world.level.block.state.BlockState... under) throws ReflectiveOperationException {
+        var mob = Allocated.of(Walker.class);
+        mob.avoidsWater = true;
+        var search = new Navigation1710.Walk();
+        search.mob = mob;
+        for (var size : List.of("entityWidth", "entityDepth", "entityHeight")) Allocated.set(search, NodeEvaluator.class, size, 2);
+        return mob.getPathfindingMalus(search.getPathTypeOfMob(under(mob, under), 0, 100, 0, mob)) >= 0.0F;
+    }
+
     @Test
     void aHostedMobSearchesThatWay() throws ReflectiveOperationException {
         var mob = Allocated.of(Walker.class);

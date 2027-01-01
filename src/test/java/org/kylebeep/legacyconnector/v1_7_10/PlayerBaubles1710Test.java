@@ -13,17 +13,23 @@ import java.util.List;
 import legacyconnector.v1_7_10.baubles.api.BaubleType;
 import legacyconnector.v1_7_10.baubles.api.BaublesApi;
 import legacyconnector.v1_7_10.baubles.api.IBauble;
+import legacyconnector.v1_7_10.baubles.api.expanded.BaubleItemHelper;
 import legacyconnector.v1_7_10.baubles.common.container.InventoryBaubles;
+import legacyconnector.v1_7_10.baubles.common.event.EventHandlerNetwork;
 import legacyconnector.v1_7_10.baubles.common.lib.PlayerHandler;
+import legacyconnector.v1_7_10.baubles.common.network.PacketSyncAllBauble;
 import legacyconnector.v1_7_10.net.minecraft.entity.EntityLivingBase;
 import legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayer;
 import legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayerMP;
+import legacyconnector.v1_7_10.net.minecraft.entity.player.InventoryPlayer;
+import legacyconnector.v1_7_10.net.minecraft.entity.player.PlayerCapabilities;
 import legacyconnector.v1_7_10.net.minecraft.init.Items;
 import legacyconnector.v1_7_10.net.minecraft.inventory.Container;
 import legacyconnector.v1_7_10.net.minecraft.inventory.IInventory;
 import legacyconnector.v1_7_10.net.minecraft.item.Item;
 import legacyconnector.v1_7_10.net.minecraft.item.ItemStack;
 import legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound;
+import legacyconnector.v1_7_10.net.minecraft.world.WorldServer;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -56,6 +62,61 @@ class PlayerBaubles1710Test {
         @Override public void onUnequipped(ItemStack stack, EntityLivingBase player) { calls.add("off"); }
         @Override public boolean canEquip(ItemStack stack, EntityLivingBase player) { return fits; }
         @Override public boolean canUnequip(ItemStack stack, EntityLivingBase player) { return true; }
+        @Override public void onPlayerLoad(ItemStack stack, EntityLivingBase player) { calls.add("loaded"); }
+    }
+
+    /** One bauble that fails does not keep the next from being told. */
+    @Test
+    void whatIsWornHearsThatThePlayerIsThere() {
+        var broken = new Ring() {
+            @Override public void onPlayerLoad(ItemStack stack, EntityLivingBase player) { throw new IllegalStateException("test"); }
+        };
+        var ring = new Ring();
+        EventHandlerNetwork.mcc$loaded(new ItemStack(broken), player);
+        EventHandlerNetwork.mcc$loaded(new ItemStack(ring), player);
+        EventHandlerNetwork.mcc$loaded(new ItemStack(Items.stick), player);
+        EventHandlerNetwork.mcc$loaded(null, player);
+        assertEquals(List.of("loaded"), ring.calls);
+    }
+
+    @Test
+    void anInventoryOfNobodyPutsNothingOn() {
+        var ring = new Ring();
+        new InventoryBaubles(null).setInventorySlotContents(1, new ItemStack(ring));
+        assertEquals(List.of(), ring.calls);
+    }
+
+    /** The held stack is used up before the bauble is called with it. */
+    @Test
+    void aRightClickUsesTheHeldStackUp() throws ReflectiveOperationException {
+        var sizes = new ArrayList<Integer>();
+        var ring = new Ring() {
+            @Override public void onEquipped(ItemStack stack, EntityLivingBase player) { sizes.add(ItemStack.mcc$get$stackSize(stack)); }
+        };
+        Allocated.set(player, EntityPlayer.class, "capabilities", new PlayerCapabilities());
+        Allocated.set(player, EntityPlayer.class, "inventory", new InventoryPlayer(null));
+        var held = new ItemStack(ring);
+        player.inventory.setInventorySlotContents(0, held);
+        BaubleItemHelper.onBaubleRightClick(held, Allocated.of(WorldServer.class), player);
+        assertEquals(0, ItemStack.mcc$get$stackSize(held));
+        assertNull(player.inventory.getStackInSlot(0));
+        assertSame(ring, BaublesApi.getBaubles(player).getStackInSlot(1).getItem());
+        assertEquals(List.of(1, 0), sizes, "for the stack in the slot, then for the held one");
+    }
+
+    @Test
+    void theMessageOfAllSlotsGoesOverTheWire() {
+        var baubles = PlayerHandler.getPlayerBaubles(player);
+        baubles.setInventorySlotContents(0, new ItemStack(Items.stick));
+        baubles.setInventorySlotContents(3, new ItemStack(Items.bone));
+        var sent = io.netty.buffer.Unpooled.buffer();
+        new PacketSyncAllBauble(player).toBytes(sent);
+        var received = new PacketSyncAllBauble();
+        received.fromBytes(sent.duplicate());
+        var again = io.netty.buffer.Unpooled.buffer();
+        received.toBytes(again);
+        assertTrue(sent.readableBytes() > 6);
+        assertEquals(sent, again);
     }
 
     @Test

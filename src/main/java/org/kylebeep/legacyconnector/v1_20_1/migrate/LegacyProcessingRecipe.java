@@ -32,10 +32,6 @@ public abstract class LegacyProcessingRecipe<T extends RecipeInput> extends Stan
         return id;
     }
 
-    void legacyconnector$setId(ResourceLocation read) {
-        if (read != null) id = read;
-    }
-
     /** What a recipe class reads and writes beside the standard fields; called by {@link LegacyProcessingRecipeSerializer}. */
     public void readAdditional(JsonObject json) {
     }

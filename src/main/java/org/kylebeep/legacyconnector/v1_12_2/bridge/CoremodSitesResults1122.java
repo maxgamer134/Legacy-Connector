@@ -49,7 +49,7 @@ public final class CoremodSitesResults1122 {
     }
 
     private static boolean levelActive() {
-        return LEVEL_LISTED && (ENCHANTMENT_LEVEL.active() || ENCHANTMENT_LEVEL_START.active());
+        return ENCHANTMENT_LEVEL.active() || ENCHANTMENT_LEVEL_START.active();
     }
 
     /** EnchantmentHelper.getEnchantments, the answer. Values: the map, the stack. */

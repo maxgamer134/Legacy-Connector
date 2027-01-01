@@ -10,6 +10,8 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.function.Supplier;
 import legacyconnector.v1_7_10.baubles.api.IBauble;
+import legacyconnector.v1_7_10.baubles.common.lib.ItemStackHelper;
+import legacyconnector.v1_7_10.baubles.common.lib.PlayerHandler;
 import legacyconnector.v1_7_10.net.minecraft.entity.EntityLivingBase;
 import legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayer;
 import legacyconnector.v1_7_10.net.minecraft.inventory.IInventory;
@@ -23,6 +25,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import top.theillusivec4.curios.api.CuriosApi;
 import top.theillusivec4.curios.api.SlotContext;
+import top.theillusivec4.curios.api.type.capability.ICurio;
 import top.theillusivec4.curios.api.type.capability.ICurioItem;
 import top.theillusivec4.curios.api.type.inventory.ICurioStacksHandler;
 
@@ -34,8 +37,8 @@ import top.theillusivec4.curios.api.type.inventory.ICurioStacksHandler;
  */
 public final class CuriosBaubles {
     private static final Logger LOG = LoggerFactory.getLogger("LegacyConnector/Curios");
-    /** Slots Curios has itself and gives nobody by default, besides {@link BaubleSlotLayout#BASE}. */
-    private static final Set<String> CURIOS_OWN = Set.of("back", "bracelet", "hands");
+    /** Slots Curios has itself, with one place each, and gives nobody by default. */
+    private static final Set<String> CURIOS_OWN = Set.of("back", "belt", "body", "bracelet", "charm", "curio", "hands", "head", "necklace", "ring");
 
     /** Server side: whom Curios' calls still have to reach. */
     private static final WornTold TOLD = new WornTold();
@@ -79,10 +82,9 @@ public final class CuriosBaubles {
             tag.add("values", values);
             put(out, "data/curios/tags/item/" + e.getKey() + ".json", tag);
         }
-        Set<String> ids = new LinkedHashSet<>(BaubleSlotLayout.BASE);
         BaubleSlotLayout.now().sizes().forEach((id, size) -> {
-            // Curios gives its own slots one place; Baubles had two ring slots, and mods ask for more and for kinds of their own
-            boolean known = !ids.add(id) || CURIOS_OWN.contains(id);
+            // Baubles had two ring slots, and mods ask for more and for kinds of their own
+            boolean known = CURIOS_OWN.contains(id);
             if (known && size == 1) return;
             SlotFiles.put(out, id, size, !known);
         });
@@ -91,7 +93,7 @@ public final class CuriosBaubles {
         ents.add("player");
         entities.add("entities", ents);
         JsonArray slots = new JsonArray();
-        ids.forEach(slots::add);
+        BaubleSlotLayout.now().sizes().keySet().forEach(slots::add);
         entities.add("slots", slots);
         put(out, "data/legacyconnector/curios/entities/legacy_baubles.json", entities);
     }
@@ -121,6 +123,40 @@ public final class CuriosBaubles {
         return EntityBridge.wrap(entity) instanceof EntityLivingBase l ? l : null;
     }
 
+    /** Curios calls the baubles on the server only; the clients hear of it through Baubles' own message. */
+    private static void tellClients(EntityLivingBase wearer, SlotContext ctx) {
+        if (!(wearer instanceof EntityPlayer player)) return;
+        int slot = BaubleSlotLayout.now().slot(ctx.identifier(), ctx.index());
+        if (slot >= 0) PlayerHandler.getPlayerBaubles(player).syncSlotToClients(slot);
+    }
+
+    /** What the player wears now is on already: Curios, which calls "equip" for everything a player comes in with, reaches no bauble with it. */
+    public static void settle(EntityPlayer player) {
+        if (!(player.mcc$entity() instanceof LivingEntity wearer)) return;
+        BaubleSlotLayout layout = BaubleSlotLayout.now();
+        IInventory slots = inventory(player);
+        for (int i = 0; i < layout.size(); i++) TOLD.settle(wearer, key(layout.id(i), layout.index(i)), ItemStack.mcc$toModern(slots.getStackInSlot(i)));
+    }
+
+    /** On a client: the slot holds {@code now}. The bauble the client knew there is taken off, the new one put on. */
+    public static void changed(EntityPlayer player, int slot, ItemStack now) {
+        BaubleSlotLayout layout = BaubleSlotLayout.now();
+        if (slot < 0 || slot >= layout.size() || !(player.mcc$entity() instanceof LivingEntity wearer)) return;
+        ClientBaubles.changed(TOLD, wearer, key(layout.id(slot), layout.index(slot)), inventory(player), slot, now, player, !PlayerHandler.getPlayerBaubles(player).blockEvents);
+    }
+
+    /** On a client: the player wears exactly this. Nothing is put on or taken off. */
+    public static void all(EntityPlayer player, Map<Integer, ItemStack> worn) {
+        IInventory slots = inventory(player);
+        for (int i = 0; i < slots.getSizeInventory(); i++) slots.setInventorySlotContents(i, worn.get(i));
+        settle(player);
+    }
+
+    /** On a client: the player goes on as another object. */
+    static void moved(LivingEntity from, LivingEntity to) {
+        TOLD.move(from, to);
+    }
+
     /** What {@link #TOLD} calls a Curios slot. */
     private static String key(String id, int index) {
         return id + ':' + index;
@@ -133,20 +169,32 @@ public final class CuriosBaubles {
             if (e == null) return;
             bauble.onWornTick(ItemStack.mcc$wrap(stack), e);
             // a mod may have written into the slot array without calling anything
-            if (e instanceof EntityPlayer player) legacyconnector.v1_7_10.baubles.common.lib.PlayerHandler.mcc$writeBack(player);
+            if (e instanceof EntityPlayer player) PlayerHandler.mcc$writeBack(player);
         }
 
         @Override
         public void onEquip(SlotContext ctx, net.minecraft.world.item.ItemStack prev, net.minecraft.world.item.ItemStack stack) {
             EntityLivingBase e = legacy(ctx.entity());
-            if (e != null && TOLD.putOn(ctx.entity(), key(ctx.identifier(), ctx.index()), stack)) bauble.onEquipped(ItemStack.mcc$wrap(stack), e);
+            if (e == null || !TOLD.putOn(ctx.entity(), key(ctx.identifier(), ctx.index()), stack)) return;
+            bauble.onEquipped(ItemStack.mcc$wrap(stack), e);
+            tellClients(e, ctx);
         }
 
         @Override
         public void onUnequip(SlotContext ctx, net.minecraft.world.item.ItemStack next, net.minecraft.world.item.ItemStack stack) {
             EntityLivingBase e = legacy(ctx.entity());
             var worn = e == null ? null : TOLD.takenOff(ctx.entity(), key(ctx.identifier(), ctx.index()), next, stack);
-            if (worn != null) bauble.onUnequipped(ItemStack.mcc$wrap(worn), e);
+            if (worn == null) return;
+            bauble.onUnequipped(ItemStack.mcc$wrap(worn), e);
+            // another bauble in its place is put on next, and the message of that takes this one off
+            if (next.isEmpty() || !(ItemStack.mcc$wrap(next).getItem() instanceof IBauble)) tellClients(e, ctx);
+        }
+
+        /** Curios drops the worn stacks of a dead player itself; those the pack calls soul bound stayed on. */
+        @Override
+        public ICurio.DropRule getDropRule(SlotContext ctx, net.minecraft.world.damagesource.DamageSource source, boolean recentlyHit, net.minecraft.world.item.ItemStack stack) {
+            return !stack.isEmpty() && ItemStackHelper.isSoulBound(ItemStack.mcc$wrap(stack)) ? ICurio.DropRule.ALWAYS_KEEP
+                    : ICurioItem.super.getDropRule(ctx, source, recentlyHit, stack);
         }
 
         @Override

@@ -68,7 +68,7 @@ public final class Models1122 {
 
     private record LocationIndex(Map<String, List<net.minecraft.client.resources.model.ModelResourceLocation>> modern,
             Map<IBlockState, net.minecraft.client.resources.model.ModelResourceLocation> states,
-            Map<String, ModelResourceLocation> originals) {}
+            Map<String, ModelResourceLocation> originals, Map<String, IBlockState> built) {}
     private static volatile LocationIndex locations;
     private static long locationGeneration;
 
@@ -409,12 +409,15 @@ public final class Models1122 {
         Map<String, List<net.minecraft.client.resources.model.ModelResourceLocation>> map = new HashMap<>();
         Map<IBlockState, net.minecraft.client.resources.model.ModelResourceLocation> byState = new java.util.IdentityHashMap<>();
         Map<String, ModelResourceLocation> originals = new HashMap<>();
+        Map<String, IBlockState> built = new HashMap<>();
         for (Block block : Registries1122.BLOCKS.getValues()) {
             if (!(block.mcc$modern instanceof Legacy1122Block modern)) continue;
             try {
                 var mapper = legacyconnector.v1_12_2.net.minecraftforge.client.model.ModelLoader.mcc$stateMapper(block);
                 if (mapper == null) mapper = new legacyconnector.v1_12_2.net.minecraft.client.renderer.block.statemap.DefaultStateMapper();
                 int[] aliases = metaAliases(block);
+                java.util.Set<String> stored = new java.util.HashSet<>();
+                boolean later = org.kylebeep.legacyconnector.v1_12_2.Assets1122.stateLooks().containsKey(block);
                 Map<String, Integer> held = new java.util.LinkedHashMap<>();
                 for (var e : legacyconnector.v1_12_2.net.minecraftforge.client.model.ModelLoader.mcc$ownStateModels(mapper, block).entrySet()) {
                     String name = e.getValue().toString();
@@ -427,6 +430,10 @@ public final class Models1122 {
                         byState.put(e.getKey(), target);
                         continue;
                     }
+                    if (later) {
+                        if (StatesBridge1122.metaHolds(e.getKey())) stored.add(name);
+                        else built.putIfAbsent(name, e.getKey());
+                    }
                     int meta = block.getMetaFromState(e.getKey()) & 15;
                     BlockState state = org.kylebeep.legacyconnector.v1_12_2.bridge.SubtypeBlocks1122.canonical(modern.stateForMeta(meta));
                     var target = BlockModelShaper.stateToModelLocation(state);
@@ -435,6 +442,7 @@ public final class Models1122 {
                     if (!named.contains(target)) named.add(target);
                     if (aliases != null && StatesBridge1122.metaHolds(e.getKey())) held.put(name, meta);
                 }
+                built.keySet().removeAll(stored); // the name of a stored state is that state's model
                 // the metadata values that only read as one of these states draw its model too (the default state, metadata 0, of a block saved as 2 to 5);
                 // after the state's own, which answers for the name
                 for (var e : held.entrySet()) {
@@ -482,7 +490,7 @@ public final class Models1122 {
         for (var e : legacyconnector.v1_12_2.net.minecraftforge.client.model.ModelLoader.mcc$allItemVariantModels().entrySet()) {
             map.putIfAbsent(e.getKey().contains("#") ? e.getKey() : e.getKey() + "#inventory", new ArrayList<>(List.of(net.minecraft.client.resources.model.ModelResourceLocation.standalone(e.getValue()))));
         }
-        return new LocationIndex(map, byState, originals);
+        return new LocationIndex(map, byState, originals, built);
     }
 
     /** The standalone model location of each block state beyond its metadata that has a model of its own. */
@@ -496,10 +504,16 @@ public final class Models1122 {
      */
     public static IBakedModel stateModel(IBlockState state) {
         IBlockState own = StatesBridge1122.canonical(state);
+        IBakedModel placed = PlacedModels1122.get(own);
+        if (placed != null) return placed;
         BakedModel put = bakedLooks.get(own);
         if (put != null) return legacy(put);
         var target = locationIndex().states().get(own);
-        if (target == null) return null;
+        if (target == null) {
+            var looks = StateLooks1122.of(own.getBlock());
+            BakedModel look = looks == null ? null : looks.look(own);
+            return look == null ? null : legacy(look);
+        }
         var manager = Minecraft.getInstance().getModelManager();
         BakedModel model = manager.getModel(target);
         return model == null || model == manager.getMissingModel() ? null : legacy(model);
@@ -513,6 +527,11 @@ public final class Models1122 {
         Map<IBlockState, BakedModel> all = new HashMap<>(kept);
         all.putAll(put);
         bakedLooks = all;
+    }
+
+    /** The state a legacy name stands for whose look is built when it is asked for (see StateLooks1122), or null. */
+    static IBlockState builtState(String name) {
+        return locationIndex().built().get(name);
     }
 
     /** Legacy names of the modern models of legacy mods (the keys ModelBakeEvent's registry shows). */

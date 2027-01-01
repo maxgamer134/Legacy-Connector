@@ -1,6 +1,6 @@
 # Blocks and items of the back-port mods (switches: switches.tsv) and the same thing in Minecraft 1.21.1. Columns: block or item; the mod; the mod's name; metadata
 # (* = all not named by another row; lists and ranges); the game's id, for a block with property values; an old vanilla block that uses its metadata the same way (the
-# other properties come from it); the mod's switches that add it.
+# other properties come from it); the mod's switches that add it (a,b: both; a|b: either).
 block	etfuturum	stone	1	minecraft:granite		enableStones
 block	etfuturum	stone	2	minecraft:polished_granite		enableStones
 block	etfuturum	stone	3	minecraft:diorite		enableStones
@@ -378,14 +378,14 @@ block	etfuturum	azalea_leaves	1	minecraft:flowering_azalea_leaves[persistent=fal
 block	etfuturum	azalea_leaves	5	minecraft:flowering_azalea_leaves[persistent=true,distance=1]		enableMossAzalea
 block	etfuturum	azalea_leaves	9	minecraft:flowering_azalea_leaves[persistent=false,distance=1]		enableMossAzalea
 block	etfuturum	azalea_leaves	13	minecraft:flowering_azalea_leaves[persistent=true,distance=1]		enableMossAzalea
-block	etfuturum	leaves	0	minecraft:mangrove_leaves[persistent=false,distance=1]		enableMangroveBlocks,enableCherryBlocks
-block	etfuturum	leaves	4	minecraft:mangrove_leaves[persistent=true,distance=1]		enableMangroveBlocks,enableCherryBlocks
-block	etfuturum	leaves	8	minecraft:mangrove_leaves[persistent=false,distance=1]		enableMangroveBlocks,enableCherryBlocks
-block	etfuturum	leaves	12	minecraft:mangrove_leaves[persistent=true,distance=1]		enableMangroveBlocks,enableCherryBlocks
-block	etfuturum	leaves	1	minecraft:cherry_leaves[persistent=false,distance=1]		enableMangroveBlocks,enableCherryBlocks
-block	etfuturum	leaves	5	minecraft:cherry_leaves[persistent=true,distance=1]		enableMangroveBlocks,enableCherryBlocks
-block	etfuturum	leaves	9	minecraft:cherry_leaves[persistent=false,distance=1]		enableMangroveBlocks,enableCherryBlocks
-block	etfuturum	leaves	13	minecraft:cherry_leaves[persistent=true,distance=1]		enableMangroveBlocks,enableCherryBlocks
+block	etfuturum	leaves	0	minecraft:mangrove_leaves[persistent=false,distance=1]		enableMangroveBlocks|enableCherryBlocks
+block	etfuturum	leaves	4	minecraft:mangrove_leaves[persistent=true,distance=1]		enableMangroveBlocks|enableCherryBlocks
+block	etfuturum	leaves	8	minecraft:mangrove_leaves[persistent=false,distance=1]		enableMangroveBlocks|enableCherryBlocks
+block	etfuturum	leaves	12	minecraft:mangrove_leaves[persistent=true,distance=1]		enableMangroveBlocks|enableCherryBlocks
+block	etfuturum	leaves	1	minecraft:cherry_leaves[persistent=false,distance=1]		enableMangroveBlocks|enableCherryBlocks
+block	etfuturum	leaves	5	minecraft:cherry_leaves[persistent=true,distance=1]		enableMangroveBlocks|enableCherryBlocks
+block	etfuturum	leaves	9	minecraft:cherry_leaves[persistent=false,distance=1]		enableMangroveBlocks|enableCherryBlocks
+block	etfuturum	leaves	13	minecraft:cherry_leaves[persistent=true,distance=1]		enableMangroveBlocks|enableCherryBlocks
 block	etfuturum	deepslate_coal_ore	*	minecraft:deepslate_coal_ore		enableDeepslate,enableDeepslateOres
 block	etfuturum	deepslate_iron_ore	*	minecraft:deepslate_iron_ore		enableDeepslate,enableDeepslateOres
 block	etfuturum	deepslate_gold_ore	*	minecraft:deepslate_gold_ore		enableDeepslate,enableDeepslateOres
@@ -558,21 +558,21 @@ block	etfuturum	double_blackstone_slab	1,9	minecraft:polished_blackstone_slab[ty
 block	etfuturum	blackstone_slab	2	minecraft:polished_blackstone_brick_slab[type=bottom]		enableBlackstone
 block	etfuturum	blackstone_slab	10	minecraft:polished_blackstone_brick_slab[type=top]		enableBlackstone
 block	etfuturum	double_blackstone_slab	2,10	minecraft:polished_blackstone_brick_slab[type=double]		enableBlackstone
-block	etfuturum	wood_slab	0	minecraft:crimson_slab[type=bottom]		enableCrimsonBlocks,enableWarpedBlocks,enableMangroveBlocks,enableCherryBlocks,enableBambooBlocks
-block	etfuturum	wood_slab	8	minecraft:crimson_slab[type=top]		enableCrimsonBlocks,enableWarpedBlocks,enableMangroveBlocks,enableCherryBlocks,enableBambooBlocks
-block	etfuturum	double_wood_slab	0,8	minecraft:crimson_slab[type=double]		enableCrimsonBlocks,enableWarpedBlocks,enableMangroveBlocks,enableCherryBlocks,enableBambooBlocks
-block	etfuturum	wood_slab	1	minecraft:warped_slab[type=bottom]		enableCrimsonBlocks,enableWarpedBlocks,enableMangroveBlocks,enableCherryBlocks,enableBambooBlocks
-block	etfuturum	wood_slab	9	minecraft:warped_slab[type=top]		enableCrimsonBlocks,enableWarpedBlocks,enableMangroveBlocks,enableCherryBlocks,enableBambooBlocks
-block	etfuturum	double_wood_slab	1,9	minecraft:warped_slab[type=double]		enableCrimsonBlocks,enableWarpedBlocks,enableMangroveBlocks,enableCherryBlocks,enableBambooBlocks
-block	etfuturum	wood_slab	2	minecraft:mangrove_slab[type=bottom]		enableCrimsonBlocks,enableWarpedBlocks,enableMangroveBlocks,enableCherryBlocks,enableBambooBlocks
-block	etfuturum	wood_slab	10	minecraft:mangrove_slab[type=top]		enableCrimsonBlocks,enableWarpedBlocks,enableMangroveBlocks,enableCherryBlocks,enableBambooBlocks
-block	etfuturum	double_wood_slab	2,10	minecraft:mangrove_slab[type=double]		enableCrimsonBlocks,enableWarpedBlocks,enableMangroveBlocks,enableCherryBlocks,enableBambooBlocks
-block	etfuturum	wood_slab	3	minecraft:cherry_slab[type=bottom]		enableCrimsonBlocks,enableWarpedBlocks,enableMangroveBlocks,enableCherryBlocks,enableBambooBlocks
-block	etfuturum	wood_slab	11	minecraft:cherry_slab[type=top]		enableCrimsonBlocks,enableWarpedBlocks,enableMangroveBlocks,enableCherryBlocks,enableBambooBlocks
-block	etfuturum	double_wood_slab	3,11	minecraft:cherry_slab[type=double]		enableCrimsonBlocks,enableWarpedBlocks,enableMangroveBlocks,enableCherryBlocks,enableBambooBlocks
-block	etfuturum	wood_slab	4	minecraft:bamboo_slab[type=bottom]		enableCrimsonBlocks,enableWarpedBlocks,enableMangroveBlocks,enableCherryBlocks,enableBambooBlocks
-block	etfuturum	wood_slab	12	minecraft:bamboo_slab[type=top]		enableCrimsonBlocks,enableWarpedBlocks,enableMangroveBlocks,enableCherryBlocks,enableBambooBlocks
-block	etfuturum	double_wood_slab	4,12	minecraft:bamboo_slab[type=double]		enableCrimsonBlocks,enableWarpedBlocks,enableMangroveBlocks,enableCherryBlocks,enableBambooBlocks
+block	etfuturum	wood_slab	0	minecraft:crimson_slab[type=bottom]		enableCrimsonBlocks|enableWarpedBlocks|enableMangroveBlocks|enableCherryBlocks|enableBambooBlocks
+block	etfuturum	wood_slab	8	minecraft:crimson_slab[type=top]		enableCrimsonBlocks|enableWarpedBlocks|enableMangroveBlocks|enableCherryBlocks|enableBambooBlocks
+block	etfuturum	double_wood_slab	0,8	minecraft:crimson_slab[type=double]		enableCrimsonBlocks|enableWarpedBlocks|enableMangroveBlocks|enableCherryBlocks|enableBambooBlocks
+block	etfuturum	wood_slab	1	minecraft:warped_slab[type=bottom]		enableCrimsonBlocks|enableWarpedBlocks|enableMangroveBlocks|enableCherryBlocks|enableBambooBlocks
+block	etfuturum	wood_slab	9	minecraft:warped_slab[type=top]		enableCrimsonBlocks|enableWarpedBlocks|enableMangroveBlocks|enableCherryBlocks|enableBambooBlocks
+block	etfuturum	double_wood_slab	1,9	minecraft:warped_slab[type=double]		enableCrimsonBlocks|enableWarpedBlocks|enableMangroveBlocks|enableCherryBlocks|enableBambooBlocks
+block	etfuturum	wood_slab	2	minecraft:mangrove_slab[type=bottom]		enableCrimsonBlocks|enableWarpedBlocks|enableMangroveBlocks|enableCherryBlocks|enableBambooBlocks
+block	etfuturum	wood_slab	10	minecraft:mangrove_slab[type=top]		enableCrimsonBlocks|enableWarpedBlocks|enableMangroveBlocks|enableCherryBlocks|enableBambooBlocks
+block	etfuturum	double_wood_slab	2,10	minecraft:mangrove_slab[type=double]		enableCrimsonBlocks|enableWarpedBlocks|enableMangroveBlocks|enableCherryBlocks|enableBambooBlocks
+block	etfuturum	wood_slab	3	minecraft:cherry_slab[type=bottom]		enableCrimsonBlocks|enableWarpedBlocks|enableMangroveBlocks|enableCherryBlocks|enableBambooBlocks
+block	etfuturum	wood_slab	11	minecraft:cherry_slab[type=top]		enableCrimsonBlocks|enableWarpedBlocks|enableMangroveBlocks|enableCherryBlocks|enableBambooBlocks
+block	etfuturum	double_wood_slab	3,11	minecraft:cherry_slab[type=double]		enableCrimsonBlocks|enableWarpedBlocks|enableMangroveBlocks|enableCherryBlocks|enableBambooBlocks
+block	etfuturum	wood_slab	4	minecraft:bamboo_slab[type=bottom]		enableCrimsonBlocks|enableWarpedBlocks|enableMangroveBlocks|enableCherryBlocks|enableBambooBlocks
+block	etfuturum	wood_slab	12	minecraft:bamboo_slab[type=top]		enableCrimsonBlocks|enableWarpedBlocks|enableMangroveBlocks|enableCherryBlocks|enableBambooBlocks
+block	etfuturum	double_wood_slab	4,12	minecraft:bamboo_slab[type=double]		enableCrimsonBlocks|enableWarpedBlocks|enableMangroveBlocks|enableCherryBlocks|enableBambooBlocks
 block	etfuturum	bamboo_mosaic_slab	0	minecraft:bamboo_mosaic_slab[type=bottom]		enableBambooBlocks
 block	etfuturum	bamboo_mosaic_slab	8	minecraft:bamboo_mosaic_slab[type=top]		enableBambooBlocks
 block	etfuturum	double_bamboo_mosaic_slab	0,8	minecraft:bamboo_mosaic_slab[type=double]		enableBambooBlocks
@@ -777,16 +777,16 @@ block	etfuturum	gilded_blackstone	*	minecraft:gilded_blackstone		enableBlackston
 block	etfuturum	polished_blackstone_pressure_plate	*	minecraft:polished_blackstone_pressure_plate	stone_pressure_plate	enableBlackstone
 block	etfuturum	polished_blackstone_button	*	minecraft:polished_blackstone_button	stone_button	enableBlackstone
 block	etfuturum	soul_soil	*	minecraft:soul_soil		enableSoulSoil
-block	etfuturum	shroomlight	*	minecraft:shroomlight		enableCrimsonBlocks,enableWarpedBlocks
-block	etfuturum	nether_roots	0	minecraft:crimson_roots		enableCrimsonBlocks,enableWarpedBlocks
-block	etfuturum	nether_roots	1	minecraft:warped_roots		enableCrimsonBlocks,enableWarpedBlocks
-block	etfuturum	nether_fungus	0	minecraft:crimson_fungus		enableCrimsonBlocks,enableWarpedBlocks
-block	etfuturum	nether_fungus	1	minecraft:warped_fungus		enableCrimsonBlocks,enableWarpedBlocks
+block	etfuturum	shroomlight	*	minecraft:shroomlight		enableCrimsonBlocks|enableWarpedBlocks
+block	etfuturum	nether_roots	0	minecraft:crimson_roots		enableCrimsonBlocks|enableWarpedBlocks
+block	etfuturum	nether_roots	1	minecraft:warped_roots		enableCrimsonBlocks|enableWarpedBlocks
+block	etfuturum	nether_fungus	0	minecraft:crimson_fungus		enableCrimsonBlocks|enableWarpedBlocks
+block	etfuturum	nether_fungus	1	minecraft:warped_fungus		enableCrimsonBlocks|enableWarpedBlocks
 block	etfuturum	nether_sprouts	*	minecraft:nether_sprouts		enableWarpedBlocks
-block	etfuturum	nether_wart	0	minecraft:nether_wart_block		enableWarpedBlocks,enableNetherwartBlock
-block	etfuturum	nether_wart	1	minecraft:warped_wart_block		enableWarpedBlocks,enableNetherwartBlock
-block	etfuturum	nylium	0	minecraft:crimson_nylium		enableCrimsonBlocks,enableWarpedBlocks
-block	etfuturum	nylium	1	minecraft:warped_nylium		enableCrimsonBlocks,enableWarpedBlocks
+block	etfuturum	nether_wart	0	minecraft:nether_wart_block		enableWarpedBlocks|enableNetherwartBlock
+block	etfuturum	nether_wart	1	minecraft:warped_wart_block		enableWarpedBlocks|enableNetherwartBlock
+block	etfuturum	nylium	0	minecraft:crimson_nylium		enableCrimsonBlocks|enableWarpedBlocks
+block	etfuturum	nylium	1	minecraft:warped_nylium		enableCrimsonBlocks|enableWarpedBlocks
 block	etfuturum	weeping_vines	*	minecraft:weeping_vines		enableCrimsonBlocks
 block	etfuturum	twisting_vines	*	minecraft:twisting_vines		enableWarpedBlocks
 block	etfuturum	pink_petals	0	minecraft:pink_petals[flower_amount=1,facing=east]		enableCherryBlocks
@@ -805,16 +805,16 @@ block	etfuturum	pink_petals	12	minecraft:pink_petals[flower_amount=1,facing=west
 block	etfuturum	pink_petals	13	minecraft:pink_petals[flower_amount=2,facing=west]		enableCherryBlocks
 block	etfuturum	pink_petals	14	minecraft:pink_petals[flower_amount=3,facing=west]		enableCherryBlocks
 block	etfuturum	pink_petals	15	minecraft:pink_petals[flower_amount=4,facing=west]		enableCherryBlocks
-block	etfuturum	sapling	0	minecraft:mangrove_propagule[stage=0]		enableMangroveBlocks,enableCherryBlocks
-block	etfuturum	sapling	1	minecraft:cherry_sapling[stage=0]		enableMangroveBlocks,enableCherryBlocks
-block	etfuturum	sapling	8	minecraft:mangrove_propagule[stage=1]		enableMangroveBlocks,enableCherryBlocks
-block	etfuturum	sapling	9	minecraft:cherry_sapling[stage=1]		enableMangroveBlocks,enableCherryBlocks
+block	etfuturum	sapling	0	minecraft:mangrove_propagule[stage=0]		enableMangroveBlocks|enableCherryBlocks
+block	etfuturum	sapling	1	minecraft:cherry_sapling[stage=0]		enableMangroveBlocks|enableCherryBlocks
+block	etfuturum	sapling	8	minecraft:mangrove_propagule[stage=1]		enableMangroveBlocks|enableCherryBlocks
+block	etfuturum	sapling	9	minecraft:cherry_sapling[stage=1]		enableMangroveBlocks|enableCherryBlocks
 block	etfuturum	bamboo_sapling	*	minecraft:bamboo_sapling		enableBambooBlocks
-block	etfuturum	wood_planks	0	minecraft:crimson_planks		enableCrimsonBlocks,enableWarpedBlocks,enableMangroveBlocks,enableCherryBlocks,enableBambooBlocks
-block	etfuturum	wood_planks	1	minecraft:warped_planks		enableCrimsonBlocks,enableWarpedBlocks,enableMangroveBlocks,enableCherryBlocks,enableBambooBlocks
-block	etfuturum	wood_planks	2	minecraft:mangrove_planks		enableCrimsonBlocks,enableWarpedBlocks,enableMangroveBlocks,enableCherryBlocks,enableBambooBlocks
-block	etfuturum	wood_planks	3	minecraft:cherry_planks		enableCrimsonBlocks,enableWarpedBlocks,enableMangroveBlocks,enableCherryBlocks,enableBambooBlocks
-block	etfuturum	wood_planks	4	minecraft:bamboo_planks		enableCrimsonBlocks,enableWarpedBlocks,enableMangroveBlocks,enableCherryBlocks,enableBambooBlocks
+block	etfuturum	wood_planks	0	minecraft:crimson_planks		enableCrimsonBlocks|enableWarpedBlocks|enableMangroveBlocks|enableCherryBlocks|enableBambooBlocks
+block	etfuturum	wood_planks	1	minecraft:warped_planks		enableCrimsonBlocks|enableWarpedBlocks|enableMangroveBlocks|enableCherryBlocks|enableBambooBlocks
+block	etfuturum	wood_planks	2	minecraft:mangrove_planks		enableCrimsonBlocks|enableWarpedBlocks|enableMangroveBlocks|enableCherryBlocks|enableBambooBlocks
+block	etfuturum	wood_planks	3	minecraft:cherry_planks		enableCrimsonBlocks|enableWarpedBlocks|enableMangroveBlocks|enableCherryBlocks|enableBambooBlocks
+block	etfuturum	wood_planks	4	minecraft:bamboo_planks		enableCrimsonBlocks|enableWarpedBlocks|enableMangroveBlocks|enableCherryBlocks|enableBambooBlocks
 block	etfuturum	crimson_stem	0	minecraft:crimson_stem[axis=y]		enableCrimsonBlocks
 block	etfuturum	crimson_stem	4	minecraft:crimson_stem[axis=x]		enableCrimsonBlocks
 block	etfuturum	crimson_stem	8	minecraft:crimson_stem[axis=z]		enableCrimsonBlocks
@@ -898,11 +898,11 @@ block	etfuturum	bamboo	11	minecraft:bamboo[age=1,leaves=small,stage=1]		enableBa
 block	etfuturum	bamboo	12	minecraft:bamboo[age=0,leaves=large,stage=1]		enableBambooBlocks
 block	etfuturum	bamboo	13	minecraft:bamboo[age=1,leaves=large,stage=1]		enableBambooBlocks
 block	etfuturum	bamboo_mosaic	*	minecraft:bamboo_mosaic		enableBambooBlocks
-block	etfuturum	wood_fence	0	minecraft:crimson_fence		enableCrimsonBlocks,enableWarpedBlocks,enableMangroveBlocks,enableCherryBlocks,enableBambooBlocks,enableNewFences
-block	etfuturum	wood_fence	1	minecraft:warped_fence		enableCrimsonBlocks,enableWarpedBlocks,enableMangroveBlocks,enableCherryBlocks,enableBambooBlocks,enableNewFences
-block	etfuturum	wood_fence	2	minecraft:mangrove_fence		enableCrimsonBlocks,enableWarpedBlocks,enableMangroveBlocks,enableCherryBlocks,enableBambooBlocks,enableNewFences
-block	etfuturum	wood_fence	3	minecraft:cherry_fence		enableCrimsonBlocks,enableWarpedBlocks,enableMangroveBlocks,enableCherryBlocks,enableBambooBlocks,enableNewFences
-block	etfuturum	wood_fence	4	minecraft:bamboo_fence		enableCrimsonBlocks,enableWarpedBlocks,enableMangroveBlocks,enableCherryBlocks,enableBambooBlocks,enableNewFences
+block	etfuturum	wood_fence	0	minecraft:crimson_fence		enableCrimsonBlocks|enableWarpedBlocks|enableMangroveBlocks|enableCherryBlocks|enableBambooBlocks,enableNewFences
+block	etfuturum	wood_fence	1	minecraft:warped_fence		enableCrimsonBlocks|enableWarpedBlocks|enableMangroveBlocks|enableCherryBlocks|enableBambooBlocks,enableNewFences
+block	etfuturum	wood_fence	2	minecraft:mangrove_fence		enableCrimsonBlocks|enableWarpedBlocks|enableMangroveBlocks|enableCherryBlocks|enableBambooBlocks,enableNewFences
+block	etfuturum	wood_fence	3	minecraft:cherry_fence		enableCrimsonBlocks|enableWarpedBlocks|enableMangroveBlocks|enableCherryBlocks|enableBambooBlocks,enableNewFences
+block	etfuturum	wood_fence	4	minecraft:bamboo_fence		enableCrimsonBlocks|enableWarpedBlocks|enableMangroveBlocks|enableCherryBlocks|enableBambooBlocks,enableNewFences
 block	etfuturum	fence_spruce	*	minecraft:spruce_fence		enableVanillaFences
 block	etfuturum	button_spruce	*	minecraft:spruce_button	wooden_button	enableVanillaWoodRedstone
 block	etfuturum	pressure_plate_spruce	*	minecraft:spruce_pressure_plate	wooden_pressure_plate	enableVanillaWoodRedstone

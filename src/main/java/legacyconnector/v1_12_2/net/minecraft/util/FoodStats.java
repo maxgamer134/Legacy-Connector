@@ -90,7 +90,7 @@ public class FoodStats {
 
     public void addStats(int foodLevelIn, float foodSaturationModifier) {
         // coremod hook site (no-op unless listed): FoodData.eat is the place (FoodDataGame1122Mixin, CoremodSitesGame1122.FOOD_ADDITION)
-        modern.eat(foodLevelIn, foodSaturationModifier);
+        org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesHeads.feed(this, modern, foodLevelIn, foodSaturationModifier);
     }
 
     public void addStats(legacyconnector.v1_12_2.net.minecraft.item.ItemFood foodItem, legacyconnector.v1_12_2.net.minecraft.item.ItemStack stack) {

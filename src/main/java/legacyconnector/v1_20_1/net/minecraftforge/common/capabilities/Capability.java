@@ -16,12 +16,21 @@ public final class Capability<T> {
     public final BlockCapability<T, ?> mcc$block;
     public final EntityCapability<T, ?> mcc$entity;
     public final ItemCapability<T, ?> mcc$item;
+    /** What the mod sees of a handler those keys answered, or null: the handler itself. A view may answer null (this object has nothing of the kind). */
+    public final java.util.function.Function<Object, ? extends T> mcc$view;
 
     public Capability(String name) {
         this(name, null, null, null);
     }
 
     public Capability(String name, BlockCapability<T, ?> block, EntityCapability<T, ?> entity, ItemCapability<T, ?> item) {
+        this(name, block, entity, item, null);
+    }
+
+    /** One of several capability types a library merged into one ({@link BoundCapability}). */
+    public Capability(String name, BlockCapability<T, ?> block, EntityCapability<T, ?> entity, ItemCapability<T, ?> item,
+            java.util.function.Function<Object, ? extends T> view) {
+        this.mcc$view = view;
         this.name = name;
         this.mcc$block = block;
         this.mcc$entity = entity;

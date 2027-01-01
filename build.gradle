@@ -363,6 +363,7 @@ dependencies {
     compileOnly "top.theillusivec4.curios:curios-neoforge:${curios_version}:api"
     compileOnly("maven.modrinth:QeB3NRC5:RN6Eu9Y3") { transitive = false } // Re:Avaritia 1.21.1-1.4.4
     compileOnly "maven.modrinth:jade:${jade_version}"
+    compileOnly("maven.modrinth:Ce6I4WUE:5KzzycBT") { transitive = false } // Mekanism 1.21.1-10.7.19.85 (compat/mekanism)
     compileOnly("com.blamejared.crafttweaker:CraftTweaker-neoforge-1.21.1:${crafttweaker_version}") { transitive = false }
     compileOnly "mezz.jei:jei-1.21.1-neoforge-api:${jei_version}"
     compileOnly "dev.emi:emi-neoforge:${emi_version}:api"
@@ -417,6 +418,10 @@ dependencies {
                  'com.typesafe:config:1.2.1', 'com.typesafe.akka:akka-actor_2.11:2.3.3',
                  // Java 8 had javax.activation (removed from the JDK in 11); 1.12.2 mods use it for MIME types (Silent Lib, Scaling Health).
                  'com.sun.activation:jakarta.activation:1.2.2',
+                 // Java 8 had JAXB (javax.xml.bind, removed from the JDK in 11); mods read and write their XML configs with it (Too Much Loot, GregTech 5).
+                 // The last 2.x line keeps the javax package; its implementation needs txw2 and istack.
+                 'jakarta.xml.bind:jakarta.xml.bind-api:2.3.3', 'org.glassfish.jaxb:jaxb-runtime:2.3.9', 'org.glassfish.jaxb:txw2:2.3.9',
+                 'com.sun.istack:istack-commons-runtime:3.0.12',
                  // Minecraft 1.6.4's launcher libraries included argo (JSON; 3.x keeps the 2.x argo.jdom API, whose 2.25 pom Gradle cannot parse); CodeChickenCore's DepLoader reads its dependency list with it.
                  'net.sourceforge.argo:argo:3.5',
                  // Forge 1.7.10 / 1.6.4 shipped lzma:lzma:0.0.1 (LZMA.LzmaInputStream); mods use it to read compressed model data.
@@ -459,6 +464,7 @@ dependencies {
     mixinTargetLibs('mezz.jei:jei-1.21.1-neoforge:19.76.1.484') { transitive = false }
     testImplementation "dev.latvian.mods:rhino:2101.2.8-build.91" // compat.kubejs tests: parse and run translated ZenScript in KubeJS 7's Rhino
     testImplementation("maven.modrinth:s4OWxYQQ:ZRR0xe46") { transitive = false } // IronsSpellsCompatTest: the adapters against the native classes
+    testImplementation("maven.modrinth:R2OftAxM:XTVZDOol") { transitive = false } // Farmer's Delight 1.21.1-1.3.4 (CuttingRecipes1201Test)
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
     // Match the launcher's parser; Nashorn otherwise pulls ASM 7 into standalone tests (cannot read Java 21 fixtures).
     testRuntimeOnly "org.ow2.asm:asm:${asm_version}"
@@ -742,15 +748,16 @@ tasks.named('processResources') {
     // the field order of the in-place versions' game classes (OldFieldOrder1201)
     from(project(':loader').layout.buildDirectory.dir('generated/field-order'))
     // the access rows of reflected game fields (FieldAccessRows1201) read the forward stages' tables at run time; the shipped runtime sits in another
-    // class loader than the loader's resources, so it carries its own copy: mc-fields.tsv whole, of mc-calls.tsv only the $get$/$set$ rows
+    // class loader than the loader's resources, so it carries its own copy; CallRows1201 answers looked-up methods from the call rows of mc-calls.tsv and
+    // forge-call-rewrites.tsv, RenamedFields1201 renamed fields from mc-members.tsv and mc-classes.tsv (without their comments)
     from(project(':loader').layout.projectDirectory.dir('src/main/resources/legacyconnector/forward')) {
         include '*/mc-fields.tsv'
         into 'legacyconnector/access-rows'
     }
     from(project(':loader').layout.projectDirectory.dir('src/main/resources/legacyconnector/forward')) {
-        include '*/mc-calls.tsv'
+        include '*/mc-calls.tsv', '*/forge-call-rewrites.tsv', '*/mc-members.tsv', '*/mc-classes.tsv'
         into 'legacyconnector/access-rows'
-        filter { String line -> (line.startsWith('#') || line.split('\t', -1).length > 1 && (line.split('\t', -1)[1].startsWith('$get$') || line.split('\t', -1)[1].startsWith('$set$'))) ? line : null }
+        filter { String line -> line.isBlank() || line.startsWith('#') ? null : line }
     }
 }
 

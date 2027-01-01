@@ -41,7 +41,9 @@ public final class WorldNotes1710 implements WorldNotes.Lane {
 
     private static Target overworld() {
         var world = DimensionManager.getWorld(0);
-        return world != null && world.getSaveHandler() instanceof SaveHandler handler ? new Target(handler, world.getWorldInfo()) : null;
+        if (world == null) return null;
+        // a handler a mod put into the world is given on where Forge's signature takes it
+        return new Target(world.getSaveHandler() instanceof SaveHandler handler ? handler : world.mcc$gameSaveHandler(), world.getWorldInfo());
     }
 
     @Override

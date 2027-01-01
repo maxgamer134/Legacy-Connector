@@ -38,10 +38,10 @@ public final class OwnWorlds1122 {
     private static final EnumFacing[] BESIDE = {EnumFacing.WEST, EnumFacing.EAST, EnumFacing.DOWN, EnumFacing.UP, EnumFacing.NORTH, EnumFacing.SOUTH};
 
     /** The six blocks beside, but the one on {@code skip} (null: all). False when a handler of the event forbids it. */
-    public static boolean tellNeighbours(World world, BlockPos pos, Block changed, EnumFacing skip) {
+    public static boolean tellNeighbours(World world, BlockPos pos, Block changed, EnumFacing skip, boolean observers) {
         var sides = java.util.EnumSet.allOf(EnumFacing.class);
         if (skip != null) sides.remove(skip);
-        if (legacyconnector.v1_12_2.net.minecraftforge.event.ForgeEventFactory.onNeighborNotify(world, pos, world.getBlockState(pos), sides, false).isCanceled()) return false;
+        if (legacyconnector.v1_12_2.net.minecraftforge.event.ForgeEventFactory.onNeighborNotify(world, pos, world.getBlockState(pos), sides, observers).isCanceled()) return false;
         for (EnumFacing side : BESIDE) if (side != skip) world.neighborChanged(pos.offset(side), changed, pos);
         return true;
     }

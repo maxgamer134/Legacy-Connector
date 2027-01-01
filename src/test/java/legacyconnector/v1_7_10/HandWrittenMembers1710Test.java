@@ -40,12 +40,12 @@ class HandWrittenMembers1710Test {
         wanted.setTag("in", inner);
         actual.setTag("in", innerActual);
         actual.setString("name", "chest");
-        assertTrue(CommandTestForBlock.func_147181_a(wanted, actual));
-        assertFalse(CommandTestForBlock.func_147181_a(actual, wanted), "but not less");
-        assertTrue(CommandTestForBlock.func_147181_a(null, actual));
-        assertFalse(CommandTestForBlock.func_147181_a(wanted, null));
+        assertTrue(new CommandTestForBlock().func_147181_a(wanted, actual));
+        assertFalse(new CommandTestForBlock().func_147181_a(actual, wanted), "but not less");
+        assertTrue(new CommandTestForBlock().func_147181_a(null, actual));
+        assertFalse(new CommandTestForBlock().func_147181_a(wanted, null));
         actual.setString("in", "text");
-        assertFalse(CommandTestForBlock.func_147181_a(wanted, actual), "another kind of tag");
+        assertFalse(new CommandTestForBlock().func_147181_a(wanted, actual), "another kind of tag");
     }
 
     /** Silk Touch on a lit block gives the unlit one; the lit forms have no item. */

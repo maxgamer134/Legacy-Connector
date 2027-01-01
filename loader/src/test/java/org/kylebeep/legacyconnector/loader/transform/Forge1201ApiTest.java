@@ -732,7 +732,8 @@ class Forge1201ApiTest {
         // a mod casts them to LivingEvent (or takes their entity): the layer's own classes, posted by PlayerItemEvents1201, not NeoForge's events
         String pkg = "net/minecraftforge/event/entity/player/", own = "legacyconnector/v1_20_1/" + pkg;
         java.util.Map<String, org.kylebeep.legacyconnector.loader.shim.ClassInfo> shim = new java.util.HashMap<>();
-        List<String> events = List.of("PlayerEvent$ItemPickupEvent", "BonemealEvent", "EntityItemPickupEvent");
+        // LoadFromFile: NeoForge has it, but not for a player without a file
+        List<String> events = List.of("PlayerEvent$ItemPickupEvent", "PlayerEvent$LoadFromFile", "BonemealEvent", "EntityItemPickupEvent");
         for (String event : events) {
             assertTrue(Files.exists(Path.of("..", "src/main/java", own + event + ".java")) || Files.exists(Path.of("src/main/java", own + event + ".java")), event);
             shim.put(own + event, null);

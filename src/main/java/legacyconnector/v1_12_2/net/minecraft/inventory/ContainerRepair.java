@@ -134,11 +134,12 @@ public class ContainerRepair extends Container {
             return;
         }
         var menu = new net.minecraft.world.inventory.AnvilMenu(-1, p.getInventory(), net.minecraft.world.inventory.ContainerLevelAccess.NULL);
-        menu.getSlot(0).set(Stacks1122.toModern(first));
-        menu.getSlot(1).set(Stacks1122.toModern(inputSlots.getStackInSlot(1)));
+        // into the inventory behind the places: a place tells of the change once more, and every telling computes the result and asks the event
+        menu.getSlot(0).container.setItem(0, Stacks1122.toModern(first));
         if (repairedItemName != null) menu.setItemName(repairedItemName);
-        // coremod hook sites (no-op unless listed): the anvil's rules run in the game's createResult (AnvilMenuGame1122Mixin, CoremodSitesGame1122.ANVIL_*)
-        menu.createResult();
+        // every place filled computes the result, so the second one comes last and only once: AnvilUpdateEvent wants both items, and has the name by then.
+        // Coremod hook sites (no-op unless listed): the anvil's rules run in the game's createResult (AnvilMenuGame1122Mixin, CoremodSitesGame1122.ANVIL_*)
+        menu.getSlot(1).container.setItem(1, Stacks1122.toModern(inputSlots.getStackInSlot(1)));
         outputSlot.setInventorySlotContents(0, Stacks1122.fromModern(menu.getSlot(2).getItem()));
         maximumCost = menu.getCost();
         materialCost = menu.repairItemCountCost;

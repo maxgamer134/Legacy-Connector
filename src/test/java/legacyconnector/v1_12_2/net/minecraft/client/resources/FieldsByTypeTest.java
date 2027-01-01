@@ -45,4 +45,12 @@ class FieldsByTypeTest {
         assertEquals(1, Arrays.stream(sound.getDeclaredFields()).filter(f -> f.getType() == boolean.class).count());
         assertEquals(boolean.class, sound.getDeclaredField("loaded").getType());
     }
+
+    @Test
+    void soundHandlerHasItsManagerAsTheOneOfThatType() throws ReflectiveOperationException {
+        var handler = legacyconnector.v1_12_2.net.minecraft.client.audio.SoundHandler.class;
+        var manager = legacyconnector.v1_12_2.net.minecraft.client.audio.SoundManager.class;
+        assertEquals(1, Arrays.stream(handler.getDeclaredFields()).filter(f -> f.getType() == manager).count());
+        assertEquals(manager, handler.getDeclaredField("sndManager").getType());
+    }
 }

@@ -51,7 +51,7 @@ public class BlockBrewingStand extends BlockContainer {
     /** Smoke over the rod. */
     @Override
     public void randomDisplayTick(legacyconnector.v1_7_10.net.minecraft.world.World world, int x, int y, int z, java.util.Random random) {
-        if (mcc$vanilla != null) {
+        if (mcc$games()) {
             super.randomDisplayTick(world, x, y, z, random); // the game's own block shows its own
             return;
         }
@@ -64,14 +64,14 @@ public class BlockBrewingStand extends BlockContainer {
     @Override
     public legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntity createNewTileEntity(legacyconnector.v1_7_10.net.minecraft.world.World world, int meta) {
         legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntity own = super.createNewTileEntity(world, meta); // an older mod's factory without the metadata
-        return own != null || mcc$vanilla != null ? own : new legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntityBrewingStand();
+        return own != null || mcc$games() ? own : new legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntityBrewingStand();
     }
 
     /** The rod, then the plate. */
     @Override
     public void addCollisionBoxesToList(legacyconnector.v1_7_10.net.minecraft.world.World world, int x, int y, int z, legacyconnector.v1_7_10.net.minecraft.util.AxisAlignedBB mask, java.util.List list,
             legacyconnector.v1_7_10.net.minecraft.entity.Entity entity) {
-        if (mcc$vanilla != null) {
+        if (mcc$games()) {
             super.addCollisionBoxesToList(world, x, y, z, mask, list, entity);
             return;
         }
@@ -85,7 +85,7 @@ public class BlockBrewingStand extends BlockContainer {
     @Override
     public boolean onBlockActivated(legacyconnector.v1_7_10.net.minecraft.world.World world, int x, int y, int z, legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayer player, int side,
             float hitX, float hitY, float hitZ) {
-        if (mcc$vanilla != null) return super.onBlockActivated(world, x, y, z, player, side, hitX, hitY, hitZ);
+        if (mcc$games()) return super.onBlockActivated(world, x, y, z, player, side, hitX, hitY, hitZ);
         if (!world.isRemote && world.getTileEntity(x, y, z) instanceof legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntityBrewingStand tile) player.func_146098_a(tile);
         return true;
     }
@@ -94,35 +94,35 @@ public class BlockBrewingStand extends BlockContainer {
     @Override
     public void onBlockPlacedBy(legacyconnector.v1_7_10.net.minecraft.world.World world, int x, int y, int z, legacyconnector.v1_7_10.net.minecraft.entity.EntityLivingBase placer, legacyconnector.v1_7_10.net.minecraft.item.ItemStack stack) {
         super.onBlockPlacedBy(world, x, y, z, placer, stack);
-        if (mcc$vanilla == null && stack != null && stack.hasDisplayName()
+        if (!mcc$games() && stack != null && stack.hasDisplayName()
                 && world.getTileEntity(x, y, z) instanceof legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntityBrewingStand tile) tile.func_145937_a(stack.getDisplayName());
     }
 
     /** Spills the contents, in piles of 10 to 30. */
     @Override
     public void breakBlock(legacyconnector.v1_7_10.net.minecraft.world.World world, int x, int y, int z, Block block, int meta) {
-        if (mcc$vanilla == null && world.getTileEntity(x, y, z) instanceof legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntityBrewingStand tile) BlockHopper.mcc$spill(world, x, y, z, tile, rand);
+        if (!mcc$games() && world.getTileEntity(x, y, z) instanceof legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntityBrewingStand tile) BlockHopper.mcc$spill(world, x, y, z, tile, rand);
         super.breakBlock(world, x, y, z, block, meta);
     }
 
     @Override
     public legacyconnector.v1_7_10.net.minecraft.item.Item getItemDropped(int meta, java.util.Random random, int fortune) {
-        return mcc$vanilla != null ? super.getItemDropped(meta, random, fortune) : legacyconnector.v1_7_10.net.minecraft.init.Items.brewing_stand;
+        return mcc$games() ? super.getItemDropped(meta, random, fortune) : legacyconnector.v1_7_10.net.minecraft.init.Items.brewing_stand;
     }
 
     @Override
     public legacyconnector.v1_7_10.net.minecraft.item.Item getItem(legacyconnector.v1_7_10.net.minecraft.world.World world, int x, int y, int z) {
-        return mcc$vanilla != null ? super.getItem(world, x, y, z) : legacyconnector.v1_7_10.net.minecraft.init.Items.brewing_stand;
+        return mcc$games() ? super.getItem(world, x, y, z) : legacyconnector.v1_7_10.net.minecraft.init.Items.brewing_stand;
     }
 
     @Override
     public boolean hasComparatorInputOverride() {
-        return mcc$vanilla == null || super.hasComparatorInputOverride();
+        return !mcc$games() || super.hasComparatorInputOverride();
     }
 
     @Override
     public int getComparatorInputOverride(legacyconnector.v1_7_10.net.minecraft.world.World world, int x, int y, int z, int side) {
-        if (mcc$vanilla != null) return super.getComparatorInputOverride(world, x, y, z, side);
+        if (mcc$games()) return super.getComparatorInputOverride(world, x, y, z, side);
         return world.getTileEntity(x, y, z) instanceof legacyconnector.v1_7_10.net.minecraft.inventory.IInventory inv
                 ? legacyconnector.v1_7_10.net.minecraft.inventory.Container.calcRedstoneFromInventory(inv) : 0;
     }

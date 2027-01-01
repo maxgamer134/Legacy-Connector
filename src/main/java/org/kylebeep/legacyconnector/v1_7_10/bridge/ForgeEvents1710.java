@@ -62,6 +62,7 @@ public final class ForgeEvents1710 {
             if (forge().post(legacy)) org.kylebeep.legacyconnector.core.ItemExpiry.keep(e, legacy.extraLife, before);
         });
 
+        org.kylebeep.legacyconnector.core.commands.OldGameRules.add("1.7.10", new legacyconnector.v1_7_10.net.minecraft.command.CommandGameRule.Mcc$Table());
         game.addListener(EventPriority.LOW, (net.neoforged.neoforge.event.CommandEvent e) -> {
             if (!wants(legacyconnector.v1_7_10.net.minecraftforge.event.CommandEvent.class)) return;
             var parse = e.getParseResults();
@@ -78,6 +79,7 @@ public final class ForgeEvents1710 {
             if (forge().post(legacy)) {
                 e.setCanceled(true);
                 if (legacy.exception != null) e.setException(legacy.exception);
+                else org.kylebeep.legacyconnector.core.commands.NativeCommands.stopped();
             }
         });
 

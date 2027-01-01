@@ -15,6 +15,7 @@ import legacyconnector.v1_7_10.net.minecraftforge.event.terraingen.PopulateChunk
 import legacyconnector.v1_7_10.net.minecraftforge.event.terraingen.TerrainGen;
 import net.minecraft.world.level.WorldGenLevel;
 import org.kylebeep.legacyconnector.core.worldgen.DeniedKinds;
+import org.kylebeep.legacyconnector.core.worldgen.DimensionSeed;
 import org.kylebeep.legacyconnector.core.worldgen.EventOrder;
 import org.kylebeep.legacyconnector.core.worldgen.EventOrder.Step;
 
@@ -45,7 +46,7 @@ public final class TerrainEvents1710 {
     static void populate(WorldGenLevel level, World world, int chunkX, int chunkZ, IChunkProvider provider) {
         if (!wanted()) return;
         EventOrder order = DeniedKinds.order(KINDS, level, chunkX, chunkZ);
-        Random rand = order.random(() -> populateRandom(level.getSeed(), chunkX, chunkZ));
+        Random rand = order.random(() -> populateRandom(DimensionSeed.of(level, world::getSeed), chunkX, chunkZ));
         boolean ores = !LegacyBiomes.isLegacyChunk(level, chunkX, chunkZ);
         boolean nether = level.getLevel().dimension() == net.minecraft.world.level.Level.NETHER;
         int x = chunkX << 4, z = chunkZ << 4;
@@ -143,7 +144,7 @@ public final class TerrainEvents1710 {
         public boolean denies(WorldGenLevel level, int chunkX, int chunkZ, Object event) {
             boolean[] denied = new boolean[1];
             World world = World.mcc$wrap(level);
-            Random rand = populateRandom(level.getSeed(), chunkX, chunkZ);
+            Random rand = populateRandom(DimensionSeed.of(level, world::getSeed), chunkX, chunkZ);
             // decoration kinds each draw their own numbers: handlers that build something would put all of it at one spot otherwise
             if (event instanceof DecorateBiomeEvent.Decorate.EventType type) rand.setSeed(rand.nextLong() + type.ordinal() * 0x9E3779B97F4A7C15L);
             populating(level, chunkX, chunkZ, () -> denied[0] = event instanceof PopulateChunkEvent.Populate.EventType populate
@@ -160,7 +161,7 @@ public final class TerrainEvents1710 {
             var early = order.early(leading(event, nether));
             boolean decorate = !LegacyBiomes.isLegacyChunk(level, chunkX, chunkZ);
             World world = World.mcc$wrap(level);
-            Random rand = order.random(() -> populateRandom(level.getSeed(), chunkX, chunkZ));
+            Random rand = order.random(() -> populateRandom(DimensionSeed.of(level, world::getSeed), chunkX, chunkZ));
             IChunkProvider provider = world.getChunkProvider();
             populating(level, chunkX, chunkZ, () -> world.mcc$reading(() -> {
                 if (nether) {
@@ -426,6 +427,7 @@ public final class TerrainEvents1710 {
                 || MinecraftForge.EVENT_BUS.mcc$hasListeners(DecorateBiomeEvent.Pre.class) || MinecraftForge.EVENT_BUS.mcc$hasListeners(DecorateBiomeEvent.Post.class)
                 || MinecraftForge.ORE_GEN_BUS.mcc$hasListeners(OreGenEvent.Pre.class) || MinecraftForge.ORE_GEN_BUS.mcc$hasListeners(OreGenEvent.Post.class)
                 || MinecraftForge.EVENT_BUS.mcc$hasListeners(PopulateChunkEvent.class) || MinecraftForge.ORE_GEN_BUS.mcc$hasListeners(OreGenEvent.class)
+                || MinecraftForge.ORE_GEN_BUS.mcc$hasListeners(OreGenEvent.GenerateMinable.class)
                 || MinecraftForge.EVENT_BUS.mcc$hasListeners(DecorateBiomeEvent.class)
                 || MinecraftForge.TERRAIN_GEN_BUS.mcc$hasListeners(PopulateChunkEvent.Populate.class) || MinecraftForge.TERRAIN_GEN_BUS.mcc$hasListeners(PopulateChunkEvent.class)
                 || MinecraftForge.TERRAIN_GEN_BUS.mcc$hasListeners(DecorateBiomeEvent.Decorate.class) || MinecraftForge.TERRAIN_GEN_BUS.mcc$hasListeners(DecorateBiomeEvent.class);

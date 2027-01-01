@@ -7,6 +7,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.level.lighting.LightEngine;
+import org.kylebeep.legacyconnector.core.LateWrites;
 
 /**
  * Writes a legacy mod makes straight into chunk storage ({@code ExtendedBlockStorage.func_150818_a} / {@code setExtBlockMetadata}): 1.7.10 changed the
@@ -113,10 +114,18 @@ public final class RawStorageWrites {
     public static boolean write(ServerLevel sl, LevelChunk chunk, BlockPos pos, BlockState old, BlockState state) {
         if (old == state) return true;
         if (sl.isOutsideBuildHeight(pos)) return false;
+        if (late(sl, chunk, pos, state)) return true;
         if (old.hasBlockEntity() || state.hasBlockEntity() || !old.getFluidState().isEmpty() || !state.getFluidState().isEmpty()) return false;
         if (old.getBlock() != state.getBlock() && (net.minecraft.world.entity.ai.village.poi.PoiTypes.forState(old).isPresent()
                 || net.minecraft.world.entity.ai.village.poi.PoiTypes.forState(state).isPresent())) return false;
         put(sl, chunk, chunk.getSection(chunk.getSectionIndex(pos.getY())), pos, old, state);
+        return true;
+    }
+
+    /** Whether the chunk is only read from the disk, and a mod's tick writes to it: the mark for saving and the light wait then ({@link LateWrites}). */
+    private static boolean late(ServerLevel sl, LevelChunk chunk, BlockPos pos, BlockState state) {
+        if (chunk.loaded || LateWrites.chunk(sl, pos, state) != chunk) return false;
+        LateWrites.put(sl, chunk, pos, state);
         return true;
     }
 
@@ -136,6 +145,7 @@ public final class RawStorageWrites {
             BlockState old = section.getBlockState(i & 15, i >> 8, i >> 4 & 15), state = states.apply(i);
             if (old == state) continue;
             BlockPos pos = new BlockPos(x0 + (i & 15), bottom + (i >> 8), z0 + (i >> 4 & 15));
+            if (late(sl, chunk, pos, state)) continue;
             put(sl, chunk, section, pos, old, state);
             sl.onBlockStateChange(pos, old, state); // points of interest
             if (old.hasBlockEntity() || state.hasBlockEntity())

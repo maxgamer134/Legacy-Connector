@@ -11,7 +11,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.Level;
 import org.kylebeep.legacyconnector.v1_12_2.dimension.Dimensions1122;
-import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import org.kylebeep.legacyconnector.core.original.OriginalLane;
 import org.kylebeep.legacyconnector.v1_12_2.adapter.Legacy1122Block;
@@ -75,7 +74,7 @@ public final class OriginalBlocks1122 implements OriginalLane {
 
     @Override
     public CompoundTag blockEntity(BlockState state, BlockPos pos, CompoundTag tileEntity) {
-        if (!(state.getBlock() instanceof EntityBlock host) || !(host.newBlockEntity(pos, state) instanceof Legacy1122BlockEntity entity)) return null;
+        if (!(org.kylebeep.legacyconnector.core.SwappedTiles.make(pos, state) instanceof Legacy1122BlockEntity entity)) return null;
         CompoundTag out = new CompoundTag();
         out.putString("id", BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(entity.getType()).toString());
         out.putInt("x", pos.getX());

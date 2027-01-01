@@ -73,6 +73,13 @@ The old game kept one spawn point per dimension, and mods still read and set the
 The bed slept in last is the game's one point. A point a mod sets for its own dimension without a bed (a portal's arrival place) is kept for that
 dimension alone and does not take the bed at home away.
 
+## What mods keep per chunk
+
+1.7.10 and 1.12.2 had a chunk in the world as soon as its land was made, and decorated it when its neighbours were there. 1.21.1 saves and drops chunks that are not finished without telling a mod. For those chunks a mod of either
+version gets `ChunkDataEvent.Save` and `Load` from the step on that ends their land (`UnfinishedChunks`; a mark in the saved chunk says that the mods had it), and `ChunkEvent.Unload` when a chunk goes that they know from its load event or
+from their saved data. A chunk with land is then written also when nothing changed in it, since the mod's data may have. C2ME's chunk system drops chunks by itself and has hooks of its own for this; with its asynchronous saving the unload
+event follows the save, as for finished chunks.
+
 ## Eyes of ender and `/locate` in mod dimensions
 
 In 1.7.10 an eye of ender asked `World.findClosestStructure("Stronghold", ...)`, which asked the dimension's chunk provider; a mod

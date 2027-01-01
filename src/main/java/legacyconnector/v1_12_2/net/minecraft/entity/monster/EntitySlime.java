@@ -96,7 +96,20 @@ public class EntitySlime extends legacyconnector.v1_12_2.net.minecraft.entity.En
         return slimeChunk && y < 40.0D && super.getCanSpawnHere();
     }
 
-    private static final DataParameter<Integer> SLIME_SIZE = EntityDataManager.createKey(EntitySlime.class, DataSerializers.VARINT);
+    private static final org.kylebeep.legacyconnector.core.entity.GameData<Integer> MCC$SIZE =
+            new org.kylebeep.legacyconnector.core.entity.GameData<>(net.minecraft.world.entity.monster.Slime.class, "ID_SIZE");
+
+    /** The size alone, which is also what it hits with; health and experience are {@link #setSlimeSize}'s. */
+    private static void mcc$size(net.minecraft.world.entity.monster.Slime slime, int size) {
+        MCC$SIZE.set(slime, size);
+        var damage = slime.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE);
+        if (damage != null) damage.setBaseValue(size);
+    }
+
+    private static final DataParameter<Integer> SLIME_SIZE =
+            org.kylebeep.legacyconnector.v1_12_2.entity.VanillaDataKey1122.game(EntitySlime.class, legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.VARINT, net.minecraft.world.entity.monster.Slime.class,
+                    (v, m) -> MCC$SIZE.get(m),
+                    (v, m, value) -> mcc$size(m, value));
     @Deprecated
     public float squishAmount;
     @Deprecated

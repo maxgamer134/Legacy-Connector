@@ -4,7 +4,7 @@ import legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation;
 import legacyconnector.v1_12_2.net.minecraft.util.SoundCategory;
 import legacyconnector.v1_12_2.net.minecraft.util.SoundEvent;
 
-/** A sound with its properties in fields (subclasses change them). Volume and pitch are the sound's own; sounds.json scales them further. */
+/** A sound with its properties in fields (subclasses change them). Volume and pitch are its own times those of the file picked for it. */
 public abstract class PositionedSound implements ISound {
     protected SoundCategory category;
     protected ResourceLocation positionedSoundLocation;
@@ -62,12 +62,12 @@ public abstract class PositionedSound implements ISound {
 
     @Override
     public float getVolume() {
-        return volume;
+        return sound == null ? volume : volume * sound.getVolume();
     }
 
     @Override
     public float getPitch() {
-        return pitch;
+        return sound == null ? pitch : pitch * sound.getPitch();
     }
 
     @Override

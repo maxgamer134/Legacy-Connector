@@ -62,6 +62,21 @@ class AnvilMaterial1122Test {
         }
     }
 
+    /** ContainerRepair.updateRepairOutput asked Forge's event once a change, with both items and the name typed. */
+    @Test
+    void theEventHasTheNameAndIsAskedOnce() throws ReflectiveOperationException {
+        var asked = new java.util.ArrayList<String>();
+        var menu = anvil(worn(Items.IRON_PICKAXE, 100), new ItemStack(Items.IRON_INGOT, 5));
+        try (var events = new org.kylebeep.legacyconnector.GameEvents().on(net.neoforged.neoforge.event.AnvilUpdateEvent.class,
+                e -> {
+                    // Forge asked only with something in the second place, and so does what passes the event on
+                    if (!e.getRight().isEmpty()) asked.add(e.getLeft().getCount() + " " + e.getRight().getCount() + " " + e.getName());
+                })) {
+            ((ContainerRepair) menu.legacy()).updateItemName("Digger");
+        }
+        assertEquals(java.util.List.of("1 5 Digger"), asked);
+    }
+
     /** What a repair needed is not kept for the next work: a tool on the right is used up. */
     @Test
     void aToolOnTheRightIsUsedUp() throws ReflectiveOperationException {

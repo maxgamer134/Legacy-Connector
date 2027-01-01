@@ -91,8 +91,8 @@ public final class ToldByTile {
      * keeps the block entity of the old block; it is the new one's from then on.
      */
     public static BlockEntity put(LevelAccessor level, BlockPos pos, BlockState then) {
-        if (level.getBlockState(pos) != then) level.setBlock(pos, then, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
-        BlockEntity tile = level.getBlockEntity(pos);
+        if (org.kylebeep.legacyconnector.core.worldgen.KeptLand.at(level, pos).getBlockState(pos) != then) org.kylebeep.legacyconnector.core.LateWrites.set(level, pos, then, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+        BlockEntity tile = org.kylebeep.legacyconnector.core.worldgen.KeptLand.at(level, pos).getBlockEntity(pos);
         if (tile != null && tile.getBlockState() != then && tile.getType().isValid(then)) tile.setBlockState(then);
         return tile;
     }
@@ -121,8 +121,9 @@ public final class ToldByTile {
 
     /** Puts the block there that the tile entity names; the block entity that stands there then. */
     public static BlockEntity place(LevelAccessor level, BlockPos pos, OfBlock says) {
-        BlockState now = level.getBlockState(pos), then = says.mcc$told(now);
-        return then == now ? level.getBlockEntity(pos) : put(level, pos, then);
+        var land = org.kylebeep.legacyconnector.core.worldgen.KeptLand.at(level, pos);
+        BlockState now = land.getBlockState(pos), then = says.mcc$told(now);
+        return then == now ? land.getBlockEntity(pos) : put(level, pos, then);
     }
 
     /**
@@ -133,8 +134,9 @@ public final class ToldByTile {
         if (level == null && skull.getLevel() == null && kind == 3 && owner != null) org.kylebeep.legacyconnector.core.PlacedHead.owner(skull, owner); // in no world: for a save
         if (level == null || level.isClientSide()) return skull;
         BlockPos pos = skull.getBlockPos();
-        BlockState now = level.getBlockState(pos);
-        if (!(now.getBlock() instanceof AbstractSkullBlock) || skull.isRemoved() && level.getBlockEntity(pos) != skull) return skull;
+        var land = org.kylebeep.legacyconnector.core.worldgen.KeptLand.at(level, pos);
+        BlockState now = land.getBlockState(pos);
+        if (!(now.getBlock() instanceof AbstractSkullBlock) || skull.isRemoved() && land.getBlockEntity(pos) != skull) return skull;
         BlockState then = head(now, kind, turn);
         var held = then.is(now.getBlock()) ? null : skull.saveWithoutMetadata(level.registryAccess());
         if (!(put(level, pos, then) instanceof SkullBlockEntity head)) return skull;

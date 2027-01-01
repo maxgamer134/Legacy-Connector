@@ -1,0 +1,54 @@
+# RFTools (1.12.2) brings its Nether ore into land that is older than the mod: a chunk without its note is put on a list when its data are read, one chunk of the
+# list is worked on in every tick, without asking whether it is loaded, and every chunk is saved with the note. Beside new land the game reads saved chunks and puts
+# them into the world later or not at all.
+#   A: land is made; its ore and the notes are taken out, as if the mod came later. B: new land beside it, so some of A is only read, and stays so for longer than the
+#   list needs. Back at A: the chunks that were only read have their ore, as many blocks as new land got. Saved and read once more: no more and no less.
+# Control: the build before the repair (the chunks that were only read have next to no ore, and the note).
+#   NOPERF=1 tools/dev/verify-client.sh rftools1122-ores-in-old-land
+mods: 1.12.2 rftools mcjtylib
+failures: all
+world: minecraft:normal
+cmd /gamemode spectator @s
+js mc.options.renderDistance().set(Java.type('java.lang.Integer').valueOf(5));mc.options.broadcastOptions();'view'
+js oS=function(f){var o='not run';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=null,it=server.getAllLevels().iterator();while(it.hasNext()){var k=it.next();if(String(k.dimension().location())=='minecraft:the_nether')l=k;}o=String(f(l,p));}catch(e){o='error '+e;}});log.info('ORES '+o);return o;}; 'ready'
+js oOre=Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK.get(Java.type('net.minecraft.resources.ResourceLocation').parse('rftools:dimensional_shard_ore')); String(oOre)
+js oRock=Java.type('net.minecraft.world.level.block.Blocks').NETHERRACK.defaultBlockState(); CP=Java.type('net.minecraft.world.level.ChunkPos'); 'ready'
+js oIn=function(c,out){var n=0,s=c.getSections();for(var i=0;i<s.length;i++){var e=s[i];if(e.hasOnlyAir()||!e.maybeHas(function(b){return b.getBlock()===oOre;}))continue;for(var x=0;x<16;x++)for(var y=0;y<16;y++)for(var z=0;z<16;z++)if(e.getBlockState(x,y,z).getBlock()===oOre){n++;if(out)e.setBlockState(x,y,z,oRock);}}if(out)c.setUnsaved(true);return n;}; 'ready'
+js oGo=function(dx){return oS(function(l,p){p.teleportTo(l,dx*16+8,118,8,0,60);return 'WENT '+dx;});}; 'ready'
+js oFull=function(dx){return oS(function(l,p){var n=0,a=0;for(var x=-4;x<=4;x++)for(var z=-4;z<=4;z++){a++;if(l.getChunkSource().getChunkNow(dx+x,z)!=null)n++;}return (n==a?'FULL ':'missing ')+n+' of '+a;});}; 'ready'
+js oTake=function(){return oS(function(l,p){oWas={};var n=0,s=0;for(var x=-8;x<=8;x++)for(var z=-8;z<=8;z++){var c=l.getChunkSource().getChunkNow(x,z);if(c==null)continue;n++;s+=(oWas[x+' '+z]=oIn(c,true));}return 'TAKEN '+s+' of '+n+' chunks';});}; 'ready'
+js oHeld=function(){return oS(function(l,p){var h=0;oRead={};var r=0;for(var k in oWas){var c=k.split(' '),x=+c[0],z=+c[1],v=l.getChunkSource().getVisibleChunkIfPresent(CP.asLong(x,z));if(v==null)continue;h++;var t=v.getLatestChunk();if(l.getChunkSource().getChunkNow(x,z)==null&&t!=null&&String(t.getClass().getSimpleName())=='ImposterProtoChunk'){r++;oRead[k]=1;}}return 'HELD '+h+' read only '+r;});}; 'ready'
+js oNotes=function(out){return oS(function(l,p){var m=l.getChunkSource().chunkMap,n=0,g=0;for(var k in oWas){var c=k.split(' '),at=new CP(+c[0],+c[1]),t=m.read(at).join();if(!t.isPresent())continue;t=t.get();n++;if(t.contains('RFToolsGen'))g++;if(out){t.remove('RFToolsGen');m.write(at,t);}}return 'NOTES '+g+' of '+n;});}; 'ready'
+js oCount=function(which){return oS(function(l,p){var n=0,was=0,now=0,none=0;for(var k in which){var c=k.split(' '),h=l.getChunkSource().getChunkNow(+c[0],+c[1]);if(h==null)continue;n++;was+=oWas[k];var o=oIn(h,false);now+=o;if(o==0&&oWas[k]>3)none++;}return 'COUNTED '+n+' chunks, '+now+' of '+was+' '+(was>0&&now*100>=was*85&&now<=was*1.05?'GOOD':'BAD')+' without '+none;});}; 'ready'
+# A
+expect ^WENT :: oGo(0)
+expect within 600 ^FULL :: oFull(0)
+wait 60
+expect ^TAKEN [1-9]\d\d+ of ([89]\d|1\d\d|2\d\d) chunks :: oTake()
+expect ^WENT :: oGo(400)
+expect within 600 ^FULL :: oFull(400)
+expect within 300 ^HELD 0 :: oHeld()
+expect ^NOTES ([89]\d|1\d\d|2\d\d) of :: oNotes(true)
+expect ^NOTES 0 of :: oNotes(false)
+# B: new land beside A
+expect ^WENT :: oGo(14)
+expect within 600 ^FULL :: oFull(14)
+wait 200
+expect ^HELD \d+ read only [1-9] :: oHeld()
+js oOnly=oRead; String(Object.keys(oOnly).length)
+# back at A
+expect ^WENT :: oGo(0)
+expect within 600 ^FULL :: oFull(0)
+wait 300
+expect ^COUNTED [1-9]\d* chunks, .* GOOD :: oCount(oOnly)
+expect ^COUNTED ([89]\d|1\d\d|2\d\d) chunks, .* GOOD :: oCount(oWas)
+# everything is written and read again
+expect ^WENT :: oGo(400)
+expect within 300 ^HELD 0 :: oHeld()
+expect ^NOTES ([89]\d|1\d\d|2\d\d) of :: oNotes(false)
+expect ^WENT :: oGo(0)
+expect within 600 ^FULL :: oFull(0)
+wait 100
+expect ^COUNTED [1-9]\d* chunks, .* GOOD :: oCount(oOnly)
+expect ^COUNTED ([89]\d|1\d\d|2\d\d) chunks, .* GOOD :: oCount(oWas)
+logabsent NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError

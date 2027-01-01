@@ -143,7 +143,8 @@ public class ForgeEventFactory {
     public static int onArrowLoose(ItemStack stack, World world, EntityPlayer player, int charge, boolean hasAmmo) {
         var p = player(player);
         if (p == null || world == null) return charge;
-        return EventHooks.onArrowLoose(Stacks1122.toModern(stack), world.mcc$level(), p, charge, hasAmmo);
+        var bow = Stacks1122.toModern(stack);
+        return org.kylebeep.legacyconnector.v1_12_2.entity.ForgeEvents1122.shooting(bow, stack, () -> EventHooks.onArrowLoose(bow, world.mcc$level(), p, charge, hasAmmo));
     }
 
     /** Null when nobody took over nocking the arrow, else the result to return from the bow's use. */
@@ -327,6 +328,9 @@ public class ForgeEventFactory {
             java.util.EnumSet<net.minecraft.core.Direction> sides = java.util.EnumSet.noneOf(net.minecraft.core.Direction.class);
             if (notifiedSides != null) for (var f : notifiedSides) sides.add(f.mcc$modern());
             if (EventHooks.onNeighborNotify(level, pos(pos), state(state), sides, forceRedstoneUpdate).isCanceled()) event.setCanceled(true);
+        } else {
+            // a world of the mod's own, which the game knows nothing of
+            legacyconnector.v1_12_2.net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(event);
         }
         return event;
     }

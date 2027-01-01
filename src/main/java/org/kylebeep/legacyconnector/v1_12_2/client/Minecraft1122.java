@@ -14,8 +14,14 @@ public final class Minecraft1122 {
     }
 
     public static legacyconnector.v1_12_2.net.minecraft.util.math.RayTraceResult objectMouseOver() {
-        var hit = mc().hitResult;
-        return hit == null ? null : legacyconnector.v1_12_2.net.minecraft.util.math.RayTraceResult.mcc$of(hit);
+        return hit(mc().hitResult);
+    }
+
+    private static final org.kylebeep.legacyconnector.core.client.LastHit<legacyconnector.v1_12_2.net.minecraft.util.math.RayTraceResult> HIT = new org.kylebeep.legacyconnector.core.client.LastHit<>();
+
+    /** The one 1.12.2 object for a result of the game's. */
+    static legacyconnector.v1_12_2.net.minecraft.util.math.RayTraceResult hit(net.minecraft.world.phys.HitResult hit) {
+        return HIT.of(hit, legacyconnector.v1_12_2.net.minecraft.util.math.RayTraceResult::mcc$of);
     }
 
     public static void setObjectMouseOver(legacyconnector.v1_12_2.net.minecraft.util.math.RayTraceResult result) {

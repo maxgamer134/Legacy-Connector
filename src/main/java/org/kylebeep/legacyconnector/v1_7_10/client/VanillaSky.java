@@ -24,8 +24,11 @@ public final class VanillaSky {
         var at = camera.getPosition();
         boolean foggy = mc.level.effects().isFoggyAt(Mth.floor(at.x), Mth.floor(at.y)) || mc.gui.getBossOverlay().shouldCreateWorldFog();
         float distance = mc.gameRenderer.getRenderDistance();
-        around(view -> mc.levelRenderer.renderSky(view, RenderSystem.getProjectionMatrix(), partialTick, camera, foggy,
-                () -> FogRenderer.setupFog(camera, FogRenderer.FogMode.FOG_SKY, distance, foggy, partialTick)));
+        around(view -> {
+            RenderSystem.setShader(net.minecraft.client.renderer.GameRenderer::getPositionShader); // renderSky draws the sky's disc with the one that is set
+            mc.levelRenderer.renderSky(view, RenderSystem.getProjectionMatrix(), partialTick, camera, foggy,
+                    () -> FogRenderer.setupFog(camera, FogRenderer.FogMode.FOG_SKY, distance, foggy, partialTick));
+        });
     }
 
     private static Method endSky;
@@ -65,6 +68,7 @@ public final class VanillaSky {
         float fogStart = RenderSystem.getShaderFogStart(), fogEnd = RenderSystem.getShaderFogEnd();
         float[] fog = RenderSystem.getShaderFogColor().clone(), color = RenderSystem.getShaderColor().clone();
         var shape = RenderSystem.getShaderFogShape();
+        var shader = RenderSystem.getShader();
         var stack = RenderSystem.getModelViewStack();
         stack.pushMatrix().identity();
         RenderSystem.applyModelViewMatrix();
@@ -73,6 +77,7 @@ public final class VanillaSky {
         } finally {
             stack.popMatrix();
             RenderSystem.applyModelViewMatrix();
+            RenderSystem.setShader(() -> shader);
             RenderSystem.setShaderFogStart(fogStart);
             RenderSystem.setShaderFogEnd(fogEnd);
             RenderSystem.setShaderFogColor(fog[0], fog[1], fog[2], fog[3]);

@@ -214,6 +214,62 @@ class AskedEachTime1122Test {
         assertTrue(org.kylebeep.legacyconnector.core.FluidProof.refuses(hot, lava));
     }
 
+    /** The material decides, also where the block was made solid because it said so then. */
+    @Test
+    void aMaterialThatOpensLaterLetsTheLiquidIn() {
+        var water = net.minecraft.world.level.material.Fluids.WATER;
+        var material = new Asked1122.Gate();
+        material.shut = true;
+        var block = new Asked1122.Of(material);
+        block.setRegistryName(new ResourceLocation("testmod:gate"));
+        BlockBridge1122.register(block);
+        var state = ((net.minecraft.world.level.block.Block) block.mcc$modern).defaultBlockState();
+        state.initCache();
+        assertTrue(state.blocksMotion());
+        assertFalse(org.kylebeep.legacyconnector.core.FluidProof.holds(!state.blocksMotion(), state, water, s -> true));
+        material.shut = false;
+        assertTrue(state.blocksMotion(), "what it was given");
+        assertTrue(org.kylebeep.legacyconnector.core.FluidProof.holds(!state.blocksMotion(), state, water, s -> true));
+        var stone = net.minecraft.world.level.block.Blocks.STONE.defaultBlockState();
+        assertFalse(org.kylebeep.legacyconnector.core.FluidProof.holds(false, stone, water, s -> true));
+        assertTrue(org.kylebeep.legacyconnector.core.FluidProof.holds(true, net.minecraft.world.level.block.Blocks.SHORT_GRASS.defaultBlockState(), water, s -> true));
+    }
+
+    /** BlockDynamicLiquid knew no collision boxes: a cube of a material that does not block movement was washed away. */
+    @Test
+    void aCollisionBoxClosesNoSide() throws Exception {
+        var east = net.minecraft.core.Direction.EAST;
+        var to = AT.relative(east);
+        var from = net.minecraft.world.level.block.Blocks.WATER.defaultBlockState();
+        var water = net.minecraft.world.level.material.Fluids.WATER;
+        var level = BlocksLevel.of(Map.of(AT, from));
+        for (boolean open : new boolean[] {true, false}) {
+            var block = new Asked1122.Of(open ? legacyconnector.v1_12_2.net.minecraft.block.material.Material.CIRCUITS : legacyconnector.v1_12_2.net.minecraft.block.material.Material.IRON);
+            block.setRegistryName(new ResourceLocation("testmod:cube_" + open));
+            BlockBridge1122.register(block);
+            var state = ((net.minecraft.world.level.block.Block) block.mcc$modern).defaultBlockState();
+            state.initCache();
+            level.put(to, state);
+            boolean game = !net.minecraft.world.phys.shapes.Shapes.mergedFaceOccludes(from.getCollisionShape(level, AT), state.getCollisionShape(level, to), east);
+            assertFalse(game, "a whole cube");
+            assertEquals(open, org.kylebeep.legacyconnector.core.FluidProof.passes(game, east, level, AT, from, to, state, water, s -> true));
+            // getNewLiquid asks from the block towards the water
+            assertEquals(open, org.kylebeep.legacyconnector.core.FluidProof.passes(game, east.getOpposite(), level, to, state, AT, from, water, s -> true));
+            var stone = net.minecraft.world.level.block.Blocks.STONE.defaultBlockState();
+            assertFalse(org.kylebeep.legacyconnector.core.FluidProof.passes(false, east, level, AT, stone, to, state, water, s -> true), "the stone's own side");
+        }
+    }
+
+    /** What the mixin takes hold of. */
+    @Test
+    void theGameStillAsksThere() throws Exception {
+        var flowing = net.minecraft.world.level.material.FlowingFluid.class;
+        assertSame(boolean.class, flowing.getDeclaredMethod("canHoldFluid", net.minecraft.world.level.BlockGetter.class, BlockPos.class, BlockState.class,
+                net.minecraft.world.level.material.Fluid.class).getReturnType());
+        assertSame(boolean.class, flowing.getDeclaredMethod("canPassThroughWall", net.minecraft.core.Direction.class, net.minecraft.world.level.BlockGetter.class,
+                BlockPos.class, BlockState.class, BlockPos.class, BlockState.class).getReturnType());
+    }
+
     /** A mod's fluid of a material of its own gives way to the game's water and lava, as in canFlowInto. */
     @Test
     void theGamesLiquidsTakeThePlaceOfAFluidOfAnotherMaterial() {

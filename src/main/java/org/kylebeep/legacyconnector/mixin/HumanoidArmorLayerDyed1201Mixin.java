@@ -16,7 +16,7 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.client.ClientHooks;
 import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 import org.kylebeep.legacyconnector.v1_20_1.migrate.ArmorCompat;
-import org.kylebeep.legacyconnector.v1_20_1.migrate.LegacyArmorResource;
+import org.kylebeep.legacyconnector.v1_20_1.migrate.ArmorTexture1201;
 import org.kylebeep.legacyconnector.v1_20_1.migrate.LegacyDyeableLeatherItem;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -62,9 +62,9 @@ public abstract class HumanoidArmorLayerDyed1201Mixin {
         if (!(stack.getItem() instanceof LegacyDyeableLeatherItem) || !(stack.getItem() instanceof ArmorItem armor)) return;
         ArmorMaterial.Layer overlay = ArmorCompat.overlay(armor.getMaterial().value());
         if (overlay == null) return;
-        // a mod's own layer class is asked first, as for the piece itself (HumanoidArmorLayerResource1201Mixin)
-        ResourceLocation picture = this instanceof LegacyArmorResource own ? own.getArmorResource(entity, stack, slot, "overlay") : null;
-        if (picture == null) picture = ClientHooks.getArmorTexture(entity, stack, overlay, this.usesInnerModel(slot), slot);
+        // the layer's getArmorResource is asked, as for the piece itself (HumanoidArmorLayerResource1201Mixin)
+        boolean inner = this.usesInnerModel(slot);
+        ResourceLocation picture = ArmorTexture1201.ask(this, entity, stack, slot, "overlay", () -> ClientHooks.getArmorTexture(entity, stack, overlay, inner, slot));
         this.renderModel(pose, buffers, light, model, -1, picture);
     }
 }

@@ -22,8 +22,8 @@ public class GuiScreenEvent extends Event {
     }
 
     /**
-     * Posted in 1.12 before active effects pushed the inventory screen right; cancelled, the screen stayed. The modern inventory never shifts
-     * for effects, so it is never posted (cancelling it would change nothing).
+     * Posted before active effects push a screen of the old kind ({@code InventoryEffectRenderer}) right; cancelled, the screen stays. The game's own
+     * inventory never shifts for effects and posts nothing.
      */
     @legacyconnector.v1_12_2.net.minecraftforge.fml.common.eventhandler.Cancelable
     public static class PotionShiftEvent extends GuiScreenEvent {

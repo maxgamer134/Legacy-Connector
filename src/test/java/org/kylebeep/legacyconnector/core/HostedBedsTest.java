@@ -100,6 +100,34 @@ class HostedBedsTest {
         assertNull(lyingDown(true, 1, true));
     }
 
+    /** A bed of the game, asked about by an old mod: day before distance, and what stands over the bed counts for nothing (EntityPlayer.trySleep of both). */
+    @Test
+    void anOldModsCallAtABedOfTheGameKeepsTheOldOrder() throws Exception {
+        org.kylebeep.legacyconnector.GameForTests.boot();
+        var far = net.minecraft.world.entity.player.Player.BedSleepingProblem.TOO_FAR_AWAY;
+        var blocked = net.minecraft.world.entity.player.Player.BedSleepingProblem.OBSTRUCTED;
+        assertEquals(net.minecraft.world.entity.player.Player.BedSleepingProblem.NOT_POSSIBLE_NOW, atABed(true, 9, far, true));
+        assertEquals(far, atABed(false, 9, far, true));
+        assertNull(atABed(false, 1, blocked, true));
+        assertEquals(blocked, atABed(false, 1, blocked, false), "nobody else's call is changed");
+    }
+
+    private static net.minecraft.world.entity.player.Player.BedSleepingProblem atABed(boolean day, double x,
+            net.minecraft.world.entity.player.Player.BedSleepingProblem found, boolean oldMod) throws ReflectiveOperationException {
+        var level = org.kylebeep.legacyconnector.BlocksLevel.of(java.util.Map.of(BlockPos.ZERO, net.minecraft.world.level.block.Blocks.RED_BED.defaultBlockState()));
+        org.kylebeep.legacyconnector.Allocated.set(level, net.minecraft.world.level.Level.class, "skyDarken", day ? 0 : 11);
+        var player = org.kylebeep.legacyconnector.Allocated.of(Sleeper.class);
+        player.at = new net.minecraft.world.phys.Vec3(x, 0, 0);
+        org.kylebeep.legacyconnector.Allocated.set(player, net.minecraft.world.entity.Entity.class, "level", level);
+        var event = new net.neoforged.neoforge.event.entity.player.CanPlayerSleepEvent(player, BlockPos.ZERO, found);
+        if (oldMod) HostedBeds.asked(() -> {
+            HostedBeds.liesDown(event);
+            return null;
+        });
+        else HostedBeds.liesDown(event);
+        return event.getProblem();
+    }
+
     @Test
     void oneVersionsMonsterIsEnough() {
         assertFalse(HostedBeds.hostedKeepsAwake(null, null));

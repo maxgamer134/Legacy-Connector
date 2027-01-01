@@ -252,7 +252,7 @@ public final class DeepLayer1710 {
         if (shift >= 0 || !runs(g)) return false;
         World world = World.mcc$wrap(level);
         Random random = new Random();
-        long chunkSeed = chunkSeed(level.getSeed(), chunkX, chunkZ);
+        long chunkSeed = chunkSeed(org.kylebeep.legacyconnector.core.worldgen.DimensionSeed.of(level, world::getSeed), chunkX, chunkZ);
         if (mode(g) == LegacyConfig.DeepMode.SHIFTED) World.mcc$enterShiftedPass(shift);
         else World.mcc$enterDeepPass(shift);
         try {

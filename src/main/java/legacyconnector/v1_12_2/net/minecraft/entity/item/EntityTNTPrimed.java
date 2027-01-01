@@ -10,7 +10,8 @@ import legacyconnector.v1_12_2.net.minecraft.world.World;
 
 /** 1.12.2 primed TNT: a view of a modern primed TNT (fuse, igniter); a mod's subclass counts its own fuse down and explodes. */
 public class EntityTNTPrimed extends Entity {
-    private static final DataParameter<Integer> FUSE = EntityDataManager.createKey(EntityTNTPrimed.class, DataSerializers.VARINT);
+    private static final DataParameter<Integer> FUSE =
+            org.kylebeep.legacyconnector.v1_12_2.entity.VanillaDataKey1122.same(EntityTNTPrimed.class, legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.VARINT, net.minecraft.world.entity.item.PrimedTnt.class, "DATA_FUSE_ID");
     private EntityLivingBase tntPlacedBy;
     private int fuse = 80;
 

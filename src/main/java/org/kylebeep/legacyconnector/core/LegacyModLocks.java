@@ -325,6 +325,7 @@ public final class LegacyModLocks {
         } finally {
             lender = lentBefore;
             closing = closedBefore;
+            if (endsInRing) readWaits = self; // the same question may wait for the next chunk; waitForRead takes it back
         }
     }
 

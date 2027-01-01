@@ -398,3 +398,18 @@ mekanism/api/MekanismAPI	GAS_REGISTRY_NAME	Lnet/minecraft/resources/ResourceKey;
 mekanism/api/MekanismAPI	INFUSE_TYPE_REGISTRY_NAME	Lnet/minecraft/resources/ResourceKey;	-	none-name	org/kylebeep/legacyconnector/compat/mekanism/MekanismCompat.registryName
 mekanism/api/MekanismAPI	PIGMENT_REGISTRY_NAME	Lnet/minecraft/resources/ResourceKey;	-	none-name	org/kylebeep/legacyconnector/compat/mekanism/MekanismCompat.registryName
 mekanism/api/MekanismAPI	SLURRY_REGISTRY_NAME	Lnet/minecraft/resources/ResourceKey;	-	none-name	org/kylebeep/legacyconnector/compat/mekanism/MekanismCompat.registryName
+# the four chemical capabilities, one in 10.7
+mekanism/common/capabilities/Capabilities	GAS_HANDLER	Llegacyconnector/v1_20_1/net/minecraftforge/common/capabilities/Capability;	-	none	org/kylebeep/legacyconnector/compat/mekanism/ChemicalCapabilities.gas
+mekanism/common/capabilities/Capabilities	INFUSION_HANDLER	Llegacyconnector/v1_20_1/net/minecraftforge/common/capabilities/Capability;	-	none	org/kylebeep/legacyconnector/compat/mekanism/ChemicalCapabilities.infusion
+mekanism/common/capabilities/Capabilities	PIGMENT_HANDLER	Llegacyconnector/v1_20_1/net/minecraftforge/common/capabilities/Capability;	-	none	org/kylebeep/legacyconnector/compat/mekanism/ChemicalCapabilities.pigment
+mekanism/common/capabilities/Capabilities	SLURRY_HANDLER	Llegacyconnector/v1_20_1/net/minecraftforge/common/capabilities/Capability;	-	none	org/kylebeep/legacyconnector/compat/mekanism/ChemicalCapabilities.slurry
+mekanism/common/capabilities/Capabilities	STRICT_ENERGY	Llegacyconnector/v1_20_1/net/minecraftforge/common/capabilities/Capability;	-	none	org/kylebeep/legacyconnector/compat/mekanism/EnergyCapability.strictEnergy
+# Iron's Spells: the staff pose is an enum proxy
+io/redspace/ironsspellbooks/render/StaffArmPose	STAFF_ARM_POS	Lnet/minecraft/client/model/HumanoidModel$ArmPose;	-	none	org/kylebeep/legacyconnector/v1_20_1/compat/ironsspells/StaffPoseClient.pose
+# Curios: its channel; the packets are payloads now
+top/theillusivec4/curios/common/network/NetworkHandler	INSTANCE	Llegacyconnector/v1_20_1/net/minecraftforge/network/simple/SimpleChannel;	-	none	legacyconnector/v1_20_1/net/minecraftforge/network/simple/LibraryChannel.shared
+mekanism/common/capabilities/Capabilities	RADIATION_SHIELDING	Llegacyconnector/v1_20_1/net/minecraftforge/common/capabilities/Capability;	-	none	org/kylebeep/legacyconnector/compat/mekanism/RadiationCapability.shielding
+mekanism/common/lib/transmitter/TransmissionType	GAS	Lmekanism/common/lib/transmitter/TransmissionType;	CHEMICAL	-	-
+mekanism/common/lib/transmitter/TransmissionType	INFUSION	Lmekanism/common/lib/transmitter/TransmissionType;	CHEMICAL	-	-
+mekanism/common/lib/transmitter/TransmissionType	PIGMENT	Lmekanism/common/lib/transmitter/TransmissionType;	CHEMICAL	-	-
+mekanism/common/lib/transmitter/TransmissionType	SLURRY	Lmekanism/common/lib/transmitter/TransmissionType;	CHEMICAL	-	-

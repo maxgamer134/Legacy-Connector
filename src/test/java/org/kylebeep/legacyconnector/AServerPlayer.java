@@ -51,6 +51,14 @@ public final class AServerPlayer extends ServerPlayer implements org.kylebeep.le
         told.add(line);
     }
 
+    /** How often the whole tick ran, which its connection asks for in a game. */
+    public int ticked;
+
+    @Override
+    public void doTick() {
+        ticked++;
+    }
+
     /** The mode alone: the game also tells every client. */
     @Override
     public boolean setGameMode(GameType mode) {

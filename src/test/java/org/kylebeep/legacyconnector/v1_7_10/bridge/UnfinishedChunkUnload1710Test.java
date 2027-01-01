@@ -1,0 +1,89 @@
+package org.kylebeep.legacyconnector.v1_7_10.bridge;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import java.util.ArrayList;
+import java.util.List;
+import legacyconnector.v1_7_10.net.minecraftforge.common.MinecraftForge;
+import legacyconnector.v1_7_10.net.minecraftforge.event.world.ChunkEvent;
+import net.minecraft.world.level.chunk.status.ChunkStatus;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+import org.kylebeep.legacyconnector.BlocksLevel;
+import org.kylebeep.legacyconnector.GameForTests;
+import org.kylebeep.legacyconnector.UnfinishedChunk;
+import org.kylebeep.legacyconnector.core.worldgen.EarlyChunkLoads;
+
+/** A chunk that goes before it was in the world: a mod that had its load event drops what it keeps for it at the unload event. */
+class UnfinishedChunkUnload1710Test {
+    @BeforeAll
+    static void boot() {
+        GameForTests.boot();
+    }
+
+    public static final class Listener {
+        private final List<String> gone = new ArrayList<>();
+
+        @legacyconnector.v1_7_10.cpw.mods.fml.common.eventhandler.SubscribeEvent
+        public void unload(ChunkEvent.Unload e) {
+            gone.add(e.getChunk().xPosition + " " + e.getChunk().zPosition + " " + (e.world != null));
+        }
+    }
+
+    /** What the mod hears when the chunk goes {@code times} times, after {@code before} happened to it. */
+    private static List<String> gone(java.util.function.BiConsumer<EarlyChunkLoads, Long> before, BlocksLevel level, int times) throws Exception {
+        var chunk = UnfinishedChunk.saved(level, ChunkStatus.CARVERS).getChunk();
+        var early = EventBridge1710.class.getDeclaredField("EARLY");
+        early.setAccessible(true);
+        before.accept((EarlyChunkLoads) early.get(null), chunk.getPos().toLong());
+        var listener = new Listener();
+        MinecraftForge.EVENT_BUS.register(listener);
+        try {
+            for (int i = 0; i < times; i++) EventBridge1710.chunkLeft(level, chunk);
+        } finally {
+            MinecraftForge.EVENT_BUS.unregister(listener);
+        }
+        return listener.gone;
+    }
+
+    @Test
+    void aModThatHadItsLoadEventHearsOnceThatItGoes() throws Exception {
+        BlocksLevel level = UnfinishedChunk.level(null);
+        assertEquals(List.of("-2 3 true"), gone((early, pos) -> early.post(level, pos), level, 2));
+    }
+
+    @Test
+    void alsoWhenItsLoadEventIsDueAgain() throws Exception {
+        BlocksLevel level = UnfinishedChunk.level(null);
+        assertEquals(List.of("-2 3 true"), gone((early, pos) -> {
+            early.post(level, pos);
+            early.refused(level, pos);
+        }, level, 1));
+    }
+
+    public static final class Reader {
+        @legacyconnector.v1_7_10.cpw.mods.fml.common.eventhandler.SubscribeEvent
+        public void read(legacyconnector.v1_7_10.net.minecraftforge.event.world.ChunkDataEvent.Load e) {}
+    }
+
+    /** It never had a load event in this life; what the mod had saved with it came back, and is dropped now. */
+    @Test
+    void alsoAfterItsSavedDataCameBack() throws Exception {
+        BlocksLevel level = UnfinishedChunk.level(null);
+        var reader = new Reader();
+        MinecraftForge.EVENT_BUS.register(reader);
+        try {
+            var data = new net.minecraft.nbt.CompoundTag();
+            data.putBoolean("legacyconnector:unfinished_1.7.10", true);
+            assertEquals(List.of("-2 3 true"), gone((early, pos) -> EventBridge1710.chunkRead(UnfinishedChunk.read(level, ChunkStatus.CARVERS, data)), level, 1));
+        } finally {
+            MinecraftForge.EVENT_BUS.unregister(reader);
+        }
+    }
+
+    @Test
+    void oneThatNeverHeardOfItDoesNot() throws Exception {
+        BlocksLevel level = UnfinishedChunk.level(null);
+        assertEquals(List.of(), gone((early, pos) -> {}, level, 1));
+    }
+}

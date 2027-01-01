@@ -176,4 +176,26 @@ class BridgeHostsTest {
         assertEquals(List.of(part), LibraryBridges.withoutOutgrown(List.of(small, large), List.of(part), shim), "nothing to take the bridge's place");
         assertEquals(List.of(whole), LibraryBridges.withoutOutgrown(List.of(library, large), List.of(whole), shim));
     }
+
+    /** With the raised limits announced to every pack, mods would take ids that packs without the library do not have. */
+    @Test
+    void theRaisedIdLimitsCountOnlyBesideTheirJar() throws IOException {
+        List<LibraryBridges.Bridge> limits = LibraryBridges.KNOWN.stream().filter(b -> "endlessids".equals(b.configKey())).toList();
+        assertEquals(1, limits.size());
+        LegacyJar library = jar(LegacyVersion.V1_7_10, null, "endlessids", null, "com/falsepattern/endlessids/EndlessIDs");
+        LegacyJar other = jar(LegacyVersion.V1_7_10, null, "other", null, "a/Other");
+        assertEquals(limits, LibraryBridges.withoutOutgrown(List.of(library, other), limits, (v, c) -> true));
+        assertEquals(List.of(), LibraryBridges.withoutOutgrown(List.of(other), limits, (v, c) -> true));
+        assertEquals(limits.getFirst(), LibraryBridges.bridgedBy(library, limits), "the jar itself is not loaded");
+    }
+
+    @Test
+    void anInstalledEngineFixLibraryIsPresentToOtherMods() throws IOException {
+        List<LibraryBridges.Bridge> bridges = LibraryBridges.KNOWN.stream().filter(b -> b.apiRoot().startsWith("com/mitchej123/hodgepodge/")).toList();
+        LegacyJar library = jar(LegacyVersion.V1_7_10, null, "hodgepodge", null, "com/mitchej123/hodgepodge/Hodgepodge");
+        LegacyJar other = jar(LegacyVersion.V1_7_10, null, "other", null, "a/Other");
+        assertEquals(2, LibraryBridges.withoutOutgrown(List.of(library, other), bridges, (v, c) -> true).size());
+        assertEquals(List.of("com/mitchej123/hodgepodge/textures/"), LibraryBridges.withoutOutgrown(List.of(other), bridges, (v, c) -> true).stream()
+                .map(LibraryBridges.Bridge::apiRoot).toList(), "without the jar only the marker interfaces are there");
+    }
 }

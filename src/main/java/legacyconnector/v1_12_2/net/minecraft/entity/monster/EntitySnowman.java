@@ -30,7 +30,8 @@ public class EntitySnowman extends EntityGolem implements legacyconnector.v1_12_
         return mcc$entity instanceof net.minecraft.world.entity.animal.SnowGolem m ? m : null;
     }
 
-    private static final DataParameter<Byte> PUMPKIN_EQUIPPED = EntityDataManager.createKey(EntitySnowman.class, DataSerializers.BYTE);
+    private static final DataParameter<Byte> PUMPKIN_EQUIPPED =
+            org.kylebeep.legacyconnector.v1_12_2.entity.VanillaDataKey1122.same(EntitySnowman.class, legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.BYTE, net.minecraft.world.entity.animal.SnowGolem.class, "DATA_PUMPKIN_ID");
 
     @Override
     protected void entityInit() {

@@ -691,7 +691,7 @@ public final class LoadGuard1201 {
                 && builderOf(value) != null;
     }
 
-    static String builderOf(Object value) {
+    public static String builderOf(Object value) {
         String mod = translatedModOf(value.getClass());
         return mod != null ? mod : BUILT_BY.get(value);
     }

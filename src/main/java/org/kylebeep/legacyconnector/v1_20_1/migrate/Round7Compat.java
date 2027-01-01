@@ -93,6 +93,8 @@ public final class Round7Compat {
             if (ForgeConfigInternals1201.isConfigData(clazz, name)) return ForgeConfigInternals1201.configDataField();
             java.lang.reflect.Field standIn = org.kylebeep.legacyconnector.v1_16_5.migrate.ReflectedFields1165.standIn(clazz, name);
             if (standIn != null) return standIn;
+            java.lang.reflect.Field moved = org.kylebeep.legacyconnector.v1_16_5.migrate.ReflectedFields1165.movedUp(clazz, name);
+            if (moved != null) return moved;
             throw e;
         }
     }
@@ -140,6 +142,18 @@ public final class Round7Compat {
         throw (T) t;
     }
 
+    /** {@code ObfuscationReflectionHelper.findConstructor(clazz, params...)}: a constructor 1.21.1 changed is answered as a direct call of it is. */
+    public static <T> java.lang.reflect.Constructor<T> findConstructor(Class<T> clazz, Class<?>... params) {
+        try {
+            return net.neoforged.fml.util.ObfuscationReflectionHelper.findConstructor(clazz, params);
+        } catch (net.neoforged.fml.util.ObfuscationReflectionHelper.UnknownConstructorException e) {
+            @SuppressWarnings("unchecked")
+            java.lang.reflect.Constructor<T> row = (java.lang.reflect.Constructor<T>) CallRows1201.constructor(clazz, params);
+            if (row != null) return row;
+            throw e;
+        }
+    }
+
     /**
      * {@code ObfuscationReflectionHelper.findMethod(clazz, name, params...)}: the static {@code PotionBrewing.addMix(Potion, Item, Potion)} (a mod's way
      * past the protected 1.20.1 method; Blueprint) is answered with the brewing facade's method, which registers the mix on the 1.21.1 builder.
@@ -183,8 +197,11 @@ public final class Round7Compat {
             }
         }
         try {
-            return net.neoforged.fml.util.ObfuscationReflectionHelper.findMethod(clazz, name, params);
+            return CallRows1201.ofItsVersion(net.neoforged.fml.util.ObfuscationReflectionHelper.findMethod(clazz, name, params));
         } catch (net.neoforged.fml.util.ObfuscationReflectionHelper.UnableToFindMethodException e) {
+            // what a direct call of the method is sent to
+            java.lang.reflect.Method row = CallRows1201.declaredMethod(clazz, name, params);
+            if (row != null) return row;
             // a game member the mod's version had: found, failing when called (a mod's own class still fails the lookup, as on Forge)
             String owner = clazz.getName();
             if (owner.startsWith("net.minecraft.") || owner.startsWith("net.neoforged.") || owner.startsWith("com.mojang.")) {

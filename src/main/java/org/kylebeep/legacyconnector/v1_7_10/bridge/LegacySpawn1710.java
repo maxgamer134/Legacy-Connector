@@ -58,7 +58,7 @@ public final class LegacySpawn1710 {
                 return true;
             }
             // a provider that leaves the terrain to the game leaves its biomes too: they are the ones to look in
-            WorldChunkManager manager = provider.worldChunkMgr != null ? provider.worldChunkMgr
+            WorldChunkManager manager = provider.worldChunkMgr != null && !(provider.worldChunkMgr instanceof WorldChunkManager.WorldView) ? provider.worldChunkMgr
                     : LegacyWorldPresets.modTypes().contains(type) ? type.getChunkManager(world) : world.getWorldChunkManager();
             if (manager == null) return false;
             List<?> spawnBiomes = manager.getBiomesToSpawnIn();

@@ -12,7 +12,11 @@ public final class ModLoader {
     public static final org.apache.logging.log4j.Logger LOGGER = org.apache.logging.log4j.LogManager.getLogger("net.minecraftforge.fml.ModLoader");
     private static final ModLoader INSTANCE = new ModLoader();
 
+    /** Forge's field of this name, which mods read by reflection. */
+    private final net.neoforged.fml.loading.LoadingModList loadingModList;
+
     private ModLoader() {
+        loadingModList = net.neoforged.fml.loading.FMLLoader.getLoadingModList();
     }
 
     public static ModLoader get() {

@@ -64,7 +64,7 @@ public class EntityWolf extends EntityTameable {
         super.entityInit();
         dataWatcher.addObject(18, 0.0F);
         dataWatcher.addObject(19, (byte) 0);
-        dataWatcher.addObject(20, (byte) 1);
+        dataWatcher.addObject(20, (byte) 14); // red wool: 1.7.10 turned red dye's 1 into it (BlockColored.func_150032_b)
     }
 
     @Override

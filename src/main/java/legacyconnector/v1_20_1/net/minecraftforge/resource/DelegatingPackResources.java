@@ -27,6 +27,9 @@ public class DelegatingPackResources implements PackResources {
     private final boolean builtin;
     private final PackMetadataSection packMeta;
     private final List<PackResources> delegates;
+    /** Namespace to the packs that have it, as Forge kept them; a mod reads these by reflection to see every pack's copy of a file. */
+    private final java.util.Map<String, List<PackResources>> namespacesAssets;
+    private final java.util.Map<String, List<PackResources>> namespacesData;
 
     /** Forge 1.19.2's {@code DelegatingResourcePack(id, name, metadata, packs)} (renamed to this class in 1.19.3): a pack that is not built in. */
     public DelegatingPackResources(String id, String name, PackMetadataSection metadata, List<? extends PackResources> packs) {
@@ -38,6 +41,17 @@ public class DelegatingPackResources implements PackResources {
         this.builtin = isBuiltin;
         this.packMeta = metadata;
         this.delegates = new ArrayList<>(packs);
+        this.namespacesAssets = byNamespace(PackType.CLIENT_RESOURCES, delegates);
+        this.namespacesData = byNamespace(PackType.SERVER_DATA, delegates);
+    }
+
+    private static java.util.Map<String, List<PackResources>> byNamespace(PackType type, List<PackResources> packs) {
+        java.util.Map<String, List<PackResources>> out = new java.util.HashMap<>();
+        for (PackResources pack : packs) {
+            for (String namespace : pack.getNamespaces(type)) out.computeIfAbsent(namespace, k -> new ArrayList<>()).add(pack);
+        }
+        out.replaceAll((namespace, found) -> List.copyOf(found));
+        return out;
     }
 
     @Override

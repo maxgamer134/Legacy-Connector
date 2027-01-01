@@ -341,13 +341,16 @@ public final class CustomModels1122 {
 
     /** Bakes the loader models of the block variants no json describes, as the models of their metadata states. */
     private static void bakeVariants(Map<net.minecraft.client.resources.model.ModelResourceLocation, BakedModel> models) {
-        var subs = org.kylebeep.legacyconnector.v1_12_2.Assets1122.loaderSubs();
         // the weighted alternatives of one state together: its position picks the one that is drawn
         record Of(net.minecraft.resources.ResourceLocation block, int meta, Object state) {}
         SharedBakes bakes = new SharedBakes();
         var groups = new java.util.LinkedHashMap<Of, java.util.List<org.kylebeep.legacyconnector.v1_12_2.Assets1122.LoaderVariant>>();
         for (var v : org.kylebeep.legacyconnector.v1_12_2.Assets1122.loaderVariants()) {
             groups.computeIfAbsent(new Of(v.block(), v.meta(), v.state()), k -> new java.util.ArrayList<>()).add(v);
+        }
+        var subs = new java.util.HashMap<Of, java.util.List<org.kylebeep.legacyconnector.v1_12_2.Assets1122.LoaderSub>>();
+        for (var sub : org.kylebeep.legacyconnector.v1_12_2.Assets1122.loaderSubs()) {
+            subs.computeIfAbsent(new Of(sub.block(), sub.meta(), sub.state()), k -> new java.util.ArrayList<>()).add(sub);
         }
         for (var group : groups.values()) {
             var variant = group.get(0);
@@ -364,8 +367,7 @@ public final class CustomModels1122 {
                     // Forge's variant loader drew the variant's submodels with it (each with its own rotation and custom data)
                     java.util.List<IBakedModel> shared = new java.util.ArrayList<>();
                     var choices = new java.util.TreeMap<Integer, java.util.List<IBakedModel>>();
-                    for (var sub : subs) {
-                        if (!sub.block().equals(variant.block()) || sub.meta() != variant.meta() || !java.util.Objects.equals(sub.state(), variant.state())) continue;
+                    for (var sub : subs.getOrDefault(new Of(variant.block(), variant.meta(), variant.state()), java.util.List.of())) {
                         if (sub.alternative() >= 0 && sub.alternative() != alternative.alternative()) continue;
                         IBakedModel subBaked = bakes.look(sub.ns(), sub.path(), sub.source(), () -> {
                             IModel subModel = loadLoaderModel(sub.ns(), sub.path(), sub.source());

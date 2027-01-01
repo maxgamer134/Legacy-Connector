@@ -6,7 +6,8 @@ import legacyconnector.v1_12_2.net.minecraft.util.NonNullList;
 import legacyconnector.v1_12_2.net.minecraft.world.World;
 import legacyconnector.v1_12_2.net.minecraftforge.registries.IForgeRegistryEntry;
 
-public class ShapedRecipes extends IForgeRegistryEntry.Impl<IRecipe> implements IRecipe, legacyconnector.v1_12_2.net.minecraftforge.common.crafting.IShapedRecipe {
+public class ShapedRecipes extends IForgeRegistryEntry.Impl<IRecipe> implements IRecipe, legacyconnector.v1_12_2.net.minecraftforge.common.crafting.IShapedRecipe,
+        org.kylebeep.legacyconnector.v1_12_2.bridge.ListedGrid1122 {
     public final int recipeWidth;
     public final int recipeHeight;
     public final NonNullList<Ingredient> recipeItems;
@@ -77,9 +78,11 @@ public class ShapedRecipes extends IForgeRegistryEntry.Impl<IRecipe> implements 
 
     /** Whether the pattern placed at (x, y) of the grid (mirrored or not) matches. */
     protected boolean checkMatch(InventoryCrafting craftingInventory, int startX, int startY, boolean mirror) {
-        int width = mcc$width();
-        int height = mcc$height();
-        NonNullList<Ingredient> items = mcc$items();
+        return mcc$matchAt(recipeWidth, recipeHeight, recipeItems, craftingInventory, startX, startY, mirror);
+    }
+
+    /** The comparison of a pattern with the grid, the same in the game's recipe and Forge's. */
+    public static boolean mcc$matchAt(int width, int height, NonNullList<Ingredient> items, InventoryCrafting craftingInventory, int startX, int startY, boolean mirror) {
         for (int i = 0; i < craftingInventory.getWidth(); ++i) {
             for (int j = 0; j < craftingInventory.getHeight(); ++j) {
                 int k = i - startX;
@@ -94,16 +97,23 @@ public class ShapedRecipes extends IForgeRegistryEntry.Impl<IRecipe> implements 
         return true;
     }
 
-    /** The pattern used by matching (subclasses with their own fields hand theirs). */
-    protected int mcc$width() {
+    @Override
+    public boolean mcc$shaped() {
+        return true;
+    }
+
+    @Override
+    public int mcc$width() {
         return recipeWidth;
     }
 
-    protected int mcc$height() {
+    @Override
+    public int mcc$height() {
         return recipeHeight;
     }
 
-    protected NonNullList<Ingredient> mcc$items() {
+    @Override
+    public NonNullList<Ingredient> mcc$items() {
         return recipeItems;
     }
 

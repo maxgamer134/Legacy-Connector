@@ -105,6 +105,29 @@ class AdvancementList1122Test {
         assertEquals("coils:made", AdvancementManager.INSTANCE.getAdvancement(new ResourceLocation("coils:made_below")).getParent().getId().toString());
     }
 
+    private static Object field(String name) throws Exception {
+        var field = AdvancementList.class.getDeclaredField(name);
+        field.setAccessible(true);
+        return field.get(list());
+    }
+
+    /** Mods reach the list's own fields by name. */
+    @Test
+    @SuppressWarnings("unchecked")
+    void theFieldsShowTheTree() throws Exception {
+        var all = (Map<ResourceLocation, Advancement>) field("advancements");
+        var roots = (Set<Advancement>) field("roots");
+        var others = (Set<Advancement>) field("nonRoots");
+        var root = AdvancementManager.INSTANCE.getAdvancement(new ResourceLocation("coils:root"));
+        assertEquals(3, all.size());
+        assertEquals(root, all.get(new ResourceLocation("coils:root")));
+        assertEquals(Set.of(root), roots);
+        assertEquals(2, others.size());
+        all.remove(new ResourceLocation("coils:wire"));
+        assertEquals(Set.of("root"), names());
+        assertEquals(0, others.size());
+    }
+
     @Test
     void whatAModTakesOutIsGoneWithWhatHangsOnIt() throws Exception {
         list().removeAll(Set.of(new ResourceLocation("coils:wire"), new ResourceLocation("coils:unknown")));

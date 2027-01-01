@@ -1,6 +1,7 @@
 package org.kylebeep.legacyconnector.loader.transform;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
 
@@ -38,6 +39,34 @@ class CoremodMixinBootstrapTest implements Opcodes {
         byte[] out = CoremodMixinBootstrap.quiet(w.toByteArray());
         assertFalse(new String(out, StandardCharsets.ISO_8859_1).contains("setObfuscationContext"));
         assertDoesNotThrow(() -> define("mod.Plugin", out).getDeclaredConstructor().newInstance());
+    }
+
+    @Test
+    void aPluginThatFindsMixinByReflectionMeetsTheStandIn() throws Exception {
+        MethodVisitor[] m = new MethodVisitor[1];
+        ClassWriter w = type("mod/ReflectivePlugin", m);
+        m[0].visitInsn(RETURN);
+        m[0].visitMaxs(1, 1);
+        m[0].visitEnd();
+        MethodVisitor c = w.visitMethod(ACC_PUBLIC | ACC_STATIC, "mixins", "()Ljava/lang/Class;", null, null);
+        c.visitCode();
+        c.visitLdcInsn("org.spongepowered.asm.mixin.Mixins");
+        c.visitMethodInsn(INVOKESTATIC, "java/lang/Class", "forName", "(Ljava/lang/String;)Ljava/lang/Class;", false);
+        c.visitInsn(ARETURN);
+        c.visitMaxs(1, 0);
+        c.visitEnd();
+        Class<?> found = (Class<?>) define("mod.ReflectivePlugin", CoremodMixinBootstrap.quiet(w.toByteArray()), StagedMixins.class.getClassLoader()).getMethod("mixins").invoke(null);
+        assertSame(StagedMixins.class, found);
+        assertDoesNotThrow(() -> found.getDeclaredMethod("addConfiguration", String.class).invoke(null, "mixins.mod.json"));
+        var requests = new java.util.ArrayList<StagedMixinRegistrations.Request>();
+        var jar = java.nio.file.Path.of("mod.jar");
+        StagedMixinRegistrations.begin(jar, requests);
+        try {
+            found.getDeclaredMethod("addConfiguration", String.class).invoke(null, "mixins.mod.json");
+        } finally {
+            StagedMixinRegistrations.end();
+        }
+        assertEquals(java.util.List.of(new StagedMixinRegistrations.Request(jar, "mixins.mod.json")), requests);
     }
 
     @Test
@@ -80,7 +109,11 @@ class CoremodMixinBootstrapTest implements Opcodes {
     }
 
     private static Class<?> define(String name, byte[] bytes) throws Exception {
-        return new ClassLoader(null) {
+        return define(name, bytes, null);
+    }
+
+    private static Class<?> define(String name, byte[] bytes, ClassLoader parent) throws Exception {
+        return new ClassLoader(parent) {
             @Override
             protected Class<?> findClass(String n) throws ClassNotFoundException {
                 if (!n.equals(name)) throw new ClassNotFoundException(n);

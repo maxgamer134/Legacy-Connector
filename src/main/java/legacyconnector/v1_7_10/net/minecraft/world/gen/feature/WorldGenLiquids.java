@@ -23,6 +23,8 @@ public class WorldGenLiquids extends WorldGenerator {
 
     @Override
     public boolean generate(World world, Random random, int x, int y, int z) {
+        Boolean answered = org.kylebeep.legacyconnector.api.internal.GeneratorAnswers.ask1710(org.kylebeep.legacyconnector.api.LegacyGenerators.Kind.SPRING, this, world, random, x, y, z, field_150521_a, mcc$byId, 0, null, null, 0);
+        if (answered != null) return answered;
         if (field_150521_a == null && mcc$byId != null) field_150521_a = mcc$byId.get();
         if (field_150521_a == null) return false;
         if (world.getBlock(x, y + 1, z) != Blocks.stone) return false;

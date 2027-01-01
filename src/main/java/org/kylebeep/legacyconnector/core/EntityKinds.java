@@ -34,6 +34,11 @@ public final class EntityKinds {
         if (modern instanceof Mob) UNSPAWNED.put(modern, Boolean.TRUE);
     }
 
+    /** Whether a mod's constructor made it and nothing has added it to a level yet. */
+    public static boolean unspawned(Entity modern) {
+        return UNSPAWNED.containsKey(modern);
+    }
+
     /** The entity is about to be added to the level. */
     public static void spawning(Entity modern) {
         if (modern instanceof Mob) UNSPAWNED.remove(modern);

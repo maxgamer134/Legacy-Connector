@@ -28,6 +28,21 @@ class EarlyChunkLoadsTest {
         assertFalse(loads.consume(level, 5));
     }
 
+    /** The mods know it until it goes or is in the world, also while its load event is due again. */
+    @Test
+    void anUnfinishedChunkGoesOnce() {
+        assertFalse(loads.gone(level, 5));
+        loads.post(level, 5);
+        loads.refused(level, 5);
+        assertTrue(loads.gone(level, 5));
+        assertFalse(loads.gone(level, 5));
+        assertTrue(loads.post(level, 5), "its next life");
+        loads.consume(level, 5);
+        assertFalse(loads.gone(level, 5), "in the world: it has the modern events");
+        loads.know(level, 5);
+        assertTrue(loads.gone(level, 5), "its saved data came back");
+    }
+
     @Test
     void aHalfMadeChunkReadFromDiskIsLoadedAgain() {
         loads.post(level, 5);

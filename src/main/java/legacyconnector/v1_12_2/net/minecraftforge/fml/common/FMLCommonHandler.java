@@ -145,6 +145,14 @@ public class FMLCommonHandler {
         }
     }
 
+    public void fireKeyInput() {
+        bus().post(new legacyconnector.v1_12_2.net.minecraftforge.fml.common.gameevent.InputEvent.KeyInputEvent());
+    }
+
+    public void fireMouseInput() {
+        bus().post(new legacyconnector.v1_12_2.net.minecraftforge.fml.common.gameevent.InputEvent.MouseInputEvent());
+    }
+
     /** Posts that the other end of a connection named channels ({@code side}: the end this happens on). */
     public void fireNetRegistrationEvent(legacyconnector.v1_12_2.net.minecraft.network.NetworkManager manager, java.util.Set<String> channels, String operation,
             legacyconnector.v1_12_2.net.minecraftforge.fml.relauncher.Side side) {

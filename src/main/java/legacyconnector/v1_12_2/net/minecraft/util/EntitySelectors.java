@@ -25,10 +25,12 @@ public final class EntitySelectors {
         return m != null && m.isAlive() && (e instanceof legacyconnector.v1_12_2.net.minecraft.inventory.IInventory || m instanceof net.minecraft.world.Container);
     };
     public static final Predicate<Entity> CAN_AI_TARGET = e -> {
+        if (e instanceof legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer player) return !player.isSpectator() && !player.isCreative();
         var m = modern(e);
         return !(m instanceof net.minecraft.world.entity.player.Player p) || !p.isSpectator() && !p.isCreative();
     };
     public static final Predicate<Entity> NOT_SPECTATING = e -> {
+        if (e instanceof legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer player) return !player.isSpectator();
         var m = modern(e);
         return !(m instanceof net.minecraft.world.entity.player.Player p) || !p.isSpectator();
     };
