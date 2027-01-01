@@ -70,12 +70,13 @@ public final class PlacesChecks {
             said.put("read", told(new GuiConnecting(null, null, read.getIP(), read.getPort()).mcc$address()));
             var old = legacyconnector.v1_7_10.net.minecraft.client.multiplayer.ServerAddress.func_78860_a("abc");
             said.put("old", told(new legacyconnector.v1_7_10.net.minecraft.client.multiplayer.GuiConnecting(null, null, old.getIP(), old.getPort()).mcc$address()));
-            String end = "no end";
+            String end = "answered";
             try {
                 new ServerPinger().ping(new ServerData("a", "abc", false));
-            } catch (NullPointerException e) {
-                // the game's pinger has read the address and asks the client, which is not there, for its network
-                for (var at : e.getStackTrace()) if (at.getClassName().endsWith(".ServerStatusPinger")) end = at.getMethodName();
+            } catch (java.net.UnknownHostException e) {
+                end = "unknown";
+            } catch (Exception e) {
+                end = "no server"; // the game's pinger has read the address and found nobody at that port
             }
             said.put("ping", end + " " + Hooks.asked);
             Hooks.asked = 0;

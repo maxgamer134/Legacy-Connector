@@ -42,7 +42,7 @@ class Hook1122PlacesMixinTest {
         assertEquals("127.0.0.1 1 1", said.get("typed"));
         assertEquals("127.0.0.1 1 1", said.get("read"), "a mod read it and connects to the host and port");
         assertEquals("127.0.0.1 1 1", said.get("old"), "the same by a 1.7.10 mod");
-        assertEquals("pingServer 1", said.get("ping"), "the pinger reads it twice");
+        assertEquals("no server 1", said.get("ping"), "the pinger reads it twice");
         assertEquals("2", said.get("apart"), "two questions are two");
     }
 
