@@ -14,7 +14,7 @@ public class FMLOutboundHandler extends ChannelOutboundHandlerAdapter {
 
     /** Where a packet goes; the target args are a player, a dimension id, a target point or an entity. */
     public enum OutboundTarget {
-        NOWHERE, PLAYER, ALL, DIMENSION, ALLAROUNDPOINT, TOSERVER, DISPATCHER, REPLY, DISPATCHER_REPLY_TO_ALL, TRACKING_POINT, TRACKING_ENTITY;
+        NOWHERE, DISPATCHER, REPLY, PLAYER, ALL, DIMENSION, ALLAROUNDPOINT, TRACKING_POINT, TRACKING_ENTITY, TOSERVER;
 
         /**
          * FML's rule for a message on its way out of a mod's channel: the target it names when that side may send there; else a client sends to the

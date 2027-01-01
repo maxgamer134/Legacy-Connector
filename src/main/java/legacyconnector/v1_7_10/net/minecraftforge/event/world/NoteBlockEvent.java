@@ -16,7 +16,7 @@ public class NoteBlockEvent extends BlockEvent {
     }
 
     public Octave getOctave() {
-        return Octave.values()[Math.min(noteId / 12, 2)];
+        return Octave.fromId(noteId);
     }
 
     /** The note as vanilla numbers it, 0-24. */
@@ -54,7 +54,7 @@ public class NoteBlockEvent extends BlockEvent {
         public Change(World world, int x, int y, int z, int meta, int oldNote, int newNote) {
             super(world, x, y, z, meta, newNote);
             this.oldNote = Note.fromId(oldNote);
-            this.oldOctave = Octave.values()[Math.min(oldNote / 12, 2)];
+            this.oldOctave = Octave.fromId(oldNote);
         }
 
         @Override
@@ -80,6 +80,11 @@ public class NoteBlockEvent extends BlockEvent {
     }
 
     public enum Octave {
-        LOW, MID, HIGH
+        LOW, MID, HIGH;
+
+        /** The last note, 24, alone is the high octave. */
+        static Octave fromId(int id) {
+            return id < 12 ? LOW : id == 24 ? HIGH : MID;
+        }
     }
 }

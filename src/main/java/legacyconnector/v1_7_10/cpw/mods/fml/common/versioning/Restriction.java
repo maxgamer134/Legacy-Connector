@@ -44,8 +44,24 @@ public class Restriction {
     }
 
     @Override
+    public int hashCode() {
+        int result = 13;
+        result = lowerBound == null ? result + 1 : result + lowerBound.hashCode();
+        result *= lowerBoundInclusive ? 1 : 2;
+        result = upperBound == null ? result - 3 : result - upperBound.hashCode();
+        return result * (upperBoundInclusive ? 2 : 3);
+    }
+
+    @Override
+    public boolean equals(Object other) {
+        return this == other || other instanceof Restriction r && lowerBoundInclusive == r.lowerBoundInclusive && upperBoundInclusive == r.upperBoundInclusive
+                && (lowerBound == null ? r.lowerBound == null : lowerBound.equals(r.lowerBound))
+                && (upperBound == null ? r.upperBound == null : upperBound.equals(r.upperBound));
+    }
+
+    @Override
     public String toString() {
-        return (lowerBoundInclusive ? "[" : "(") + (lowerBound == null ? "" : lowerBound.getVersionString()) + ","
-                + (upperBound == null ? "" : upperBound.getVersionString()) + (upperBoundInclusive ? "]" : ")");
+        return (lowerBoundInclusive ? "[" : "(") + (lowerBound == null ? "" : lowerBound.toString()) + ","
+                + (upperBound == null ? "" : upperBound.toString()) + (upperBoundInclusive ? "]" : ")");
     }
 }

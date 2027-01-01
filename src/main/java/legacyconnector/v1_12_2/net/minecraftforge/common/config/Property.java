@@ -60,7 +60,19 @@ public class Property {
         this(name, value, type, false, new String[0], langKey);
     }
 
+    public Property(String name, String value, Type type, String[] validValues, String[] validValuesDisplay) {
+        this(name, value, type, false, validValues, validValuesDisplay, name);
+    }
+
+    public Property(String name, String value, Type type, String[] validValues, String[] validValuesDisplay, String langKey) {
+        this(name, value, type, false, validValues, validValuesDisplay, langKey);
+    }
+
     Property(String name, String value, Type type, boolean read, String[] validValues, String langKey) {
+        this(name, value, type, read, validValues, new String[0], langKey);
+    }
+
+    Property(String name, String value, Type type, boolean read, String[] validValues, String[] validValuesDisplay, String langKey) {
         setName(name);
         this.value = value;
         this.values = new String[0];
@@ -70,6 +82,7 @@ public class Property {
         this.defaultValue = value;
         this.defaultValues = new String[0];
         this.validValues = validValues;
+        this.mcc$validValuesDisplay = validValuesDisplay;
         this.langKey = langKey;
         this.minValue = String.valueOf(Integer.MIN_VALUE);
         this.maxValue = String.valueOf(Integer.MAX_VALUE);
@@ -83,7 +96,19 @@ public class Property {
         this(name, values, type, read, new String[0], name);
     }
 
+    public Property(String name, String[] values, Type type, String langKey) {
+        this(name, values, type, false, langKey);
+    }
+
+    Property(String name, String[] values, Type type, boolean read, String langKey) {
+        this(name, values, type, read, new String[0], langKey);
+    }
+
     Property(String name, String[] values, Type type, boolean read, String[] validValues, String langKey) {
+        this(name, values, type, read, validValues, new String[0], langKey);
+    }
+
+    Property(String name, String[] values, Type type, boolean read, String[] validValues, String[] validValuesDisplay, String langKey) {
         setName(name);
         this.type = type;
         this.value = "";
@@ -93,6 +118,7 @@ public class Property {
         this.defaultValue = listed(values);
         this.defaultValues = Arrays.copyOf(values, values.length);
         this.validValues = validValues;
+        this.mcc$validValuesDisplay = validValuesDisplay;
         this.langKey = langKey;
         this.minValue = String.valueOf(Integer.MIN_VALUE);
         this.maxValue = String.valueOf(Integer.MAX_VALUE);
@@ -352,6 +378,7 @@ public class Property {
     }
 
     public boolean isIntList() {
+        if (!isList || type != Type.INTEGER) return false;
         for (String s : values) {
             try {
                 Integer.parseInt(s);
@@ -369,6 +396,7 @@ public class Property {
     }
 
     public boolean isBooleanList() {
+        if (!isList || type != Type.BOOLEAN) return false;
         for (String s : values) if (!"true".equalsIgnoreCase(s) && !"false".equalsIgnoreCase(s)) return false;
         return true;
     }
@@ -385,6 +413,7 @@ public class Property {
     }
 
     public boolean isDoubleList() {
+        if (!isList || type != Type.DOUBLE) return false;
         for (String s : values) {
             try {
                 Double.parseDouble(s);
