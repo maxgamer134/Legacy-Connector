@@ -1,0 +1,6 @@
+{"suite": "unreadchunk1201-land-c2me",
+ "jars": [
+  {"line": ["1.20.1", "xiaoxiang_cultivation-0.3.377"], "file": "xiaoxiang_cultivation-0.3.377.jar", "project": "Wq7Uh1TY", "version": "RT35Rvo4", "size": 288633370, "sha1": "304092dc67064e9b67e603a538523a0ad64e2d5a", "sha512": "65c85d0806413208cca4d8d78dc6e5c34a3c32a445b72f4ab39bf171d5a9276989faa4ca7845ab185b8ea85997f2b19d386152541f267937b75c8ab9f0a42904", "url": "https://cdn.modrinth.com/data/Wq7Uh1TY/versions/RT35Rvo4/xiaoxiang_cultivation-0.3.377.jar"},
+  {"line": [".", "c2me-neoforge"], "file": "c2me-neoforge-mc1.21.1-0.3.0+alpha.0.93.jar", "project": "COlSi5iR", "version": "KmfiVd28", "size": 4510749, "sha1": "942a6d51d4c475117418a6a36b46833a8128fbc7", "sha512": "7dbb5cabc4669b900c570547fc636ce77b24e08451f4c699db76ec9ed3c805a256323862d7823e7d8c5acd10baa15e83c27dae3384ed5ea765f7e883a41f6045", "url": "https://cdn.modrinth.com/data/COlSi5iR/versions/KmfiVd28/c2me-neoforge-mc1.21.1-0.3.0%2Balpha.0.93.jar"}
+ ],
+ "missing": []}
