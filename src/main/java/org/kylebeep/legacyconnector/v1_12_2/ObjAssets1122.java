@@ -114,6 +114,11 @@ public final class ObjAssets1122 {
         String path = colon < 0 ? r : r.substring(colon + 1);
         if (path.endsWith(".png")) path = path.substring(0, path.length() - 4);
         if (path.startsWith("textures/")) path = path.substring("textures/".length());
+        // the game's own pictures have moved and some have other names ("minecraft:blocks/iron_bars"), and the old blue water is a picture of the layer:
+        // under the old name the atlas has none, and that part of the model was the missing texture
+        if (ns.equals("minecraft") && (path.startsWith("blocks/") || path.startsWith("items/"))) {
+            return VanillaTextures1122.sprite(path);
+        }
         return ns + ":" + Ids.normalizePath(path);
     }
 
