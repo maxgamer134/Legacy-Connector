@@ -2265,6 +2265,11 @@ public final class LegacyBlockCore {
             VoxelShape met = bound.ownRaycast ? metInFlight(flown, pos, flying) : tracedBounds(world(flown), pos);
             if (met != null) return met;
         }
+        if ((bound.collisionList || bound.customCollisionBox) && !(context instanceof LegacyRayContext)) {
+            var query = org.kylebeep.legacyconnector.core.BoxQuery.at(pos, AxisAlignedBB.class);
+            LevelAccessor asked = query == null ? null : org.kylebeep.legacyconnector.core.LevelViews.of(getter);
+            if (asked != null) return ownBoxes(query, asked, pos);
+        }
         if (!bound.hasCollision) return Shapes.empty();
         if (context instanceof LegacyRayContext trace) {
             // ignoreBlockWithoutBoundingBox: 1.7.10 asked only whether there is a collision box, then traced the block as always
@@ -2335,6 +2340,26 @@ public final class LegacyBlockCore {
             return org.kylebeep.legacyconnector.core.OwnBoxShape.hasRules(type, AxisAlignedBB.class, "calculateXOffset", "calculateYOffset", "calculateZOffset");
         }
     };
+
+    /** A mod asks the world for the boxes in a box: the block puts its own into the list, as in 1.7.10, and there is no shape left to add. */
+    private VoxelShape ownBoxes(org.kylebeep.legacyconnector.core.BoxQuery query, LevelAccessor level, BlockPos pos) {
+        synchronized (legacy) {
+            int[] here = org.kylebeep.legacyconnector.core.worldgen.GenerationMonitors.enter();
+            try {
+                query.answer(() -> {
+                    updateBounds(level, pos);
+                    legacy.addCollisionBoxesToList((World) query.world, pos.getX(), pos.getY(), pos.getZ(), (AxisAlignedBB) query.mask, query.boxes,
+                            (legacyconnector.v1_7_10.net.minecraft.entity.Entity) query.entity);
+                });
+                return Shapes.empty();
+            } catch (RuntimeException | LinkageError e) {
+                shapeFailure(e);
+                return Shapes.block();
+            } finally {
+                org.kylebeep.legacyconnector.core.worldgen.GenerationMonitors.leave(here);
+            }
+        }
+    }
 
     private VoxelShape collisionShape(BlockState state, BlockGetter level, LevelAccessor viewed, BlockPos pos, CollisionContext context) {
         if (bound.collisionList && viewed instanceof LevelAccessor acc) {
