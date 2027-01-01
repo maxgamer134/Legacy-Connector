@@ -30,7 +30,7 @@ public class Gui {
     }
 
     public static void drawRect(int x1, int y1, int x2, int y2, int color) {
-        if (RenderContext.gui() == null && RenderContext.pose() != null) { // an item renderer's charge bar: half transparent without the renderer asking
+        if (mcc$inWorld()) { // an item renderer's charge bar: half transparent without the renderer asking
             legacyconnector.v1_7_10.org.lwjgl.opengl.GL11.glEnable(legacyconnector.v1_7_10.org.lwjgl.opengl.GL11.GL_BLEND);
             mcc$plainBlend();
         }
@@ -41,11 +41,11 @@ public class Gui {
 
     /** The picture of drawRect alone: for the places the old games drew a box without drawRect, which left the blending as it was. */
     public static void mcc$box(int x1, int y1, int x2, int y2, int color) {
-        if ((RenderContext.gui() != null || RenderContext.pose() == null) && org.kylebeep.legacyconnector.v1_7_10.client.DisplayLists.recording() && org.kylebeep.legacyconnector.v1_7_10.client.DisplayLists.whole(() -> mcc$box(x1, y1, x2, y2, color))) return;
+        if (!mcc$inWorld() && org.kylebeep.legacyconnector.v1_7_10.client.DisplayLists.recording() && org.kylebeep.legacyconnector.v1_7_10.client.DisplayLists.whole(() -> mcc$box(x1, y1, x2, y2, color))) return;
         var gui = RenderContext.gui();
         if (gui != null) {
             RenderContext.mcc$fill(gui, x1, y1, x2, y2, color);
-        } else if (RenderContext.pose() != null) mcc$flatQuad(x1, y1, x2, y2, color);
+        } else if (mcc$inWorld()) mcc$flatQuad(x1, y1, x2, y2, color);
         legacyconnector.v1_7_10.org.lwjgl.opengl.GL11.glEnable(legacyconnector.v1_7_10.org.lwjgl.opengl.GL11.GL_TEXTURE_2D); // 1.7.10 switched it on again when done
     }
 
@@ -79,6 +79,11 @@ public class Gui {
         legacyconnector.v1_7_10.org.lwjgl.opengl.GL11.glEnable(3008);
     }
 
+    /** Whether old code draws in the world (an item, a tile entity, a mob), where there is no screen: the old games' quads on the current matrix. */
+    public static boolean mcc$inWorld() {
+        return RenderContext.gui() == null && RenderContext.pose() != null;
+    }
+
     /** drawRect outside a screen (an item renderer drawing its own charge bar): 1.7.10's untextured quad on the current matrix. */
     private static void mcc$flatQuad(int x1, int y1, int x2, int y2, int color) {
         var t = legacyconnector.v1_7_10.net.minecraft.client.renderer.Tessellator.mcc$get$instance();
@@ -100,6 +105,10 @@ public class Gui {
      * call the Gui helpers where there is no modern screen to blit to (IC2's texture copier draws its slot icon this way, #324).
      */
     private void mcc$quad(double x, double y, double width, double height, double minU, double minV, double maxU, double maxV) {
+        mcc$quadAt(x, y, zLevel, width, height, minU, minV, maxU, maxV);
+    }
+
+    public static void mcc$quadAt(double x, double y, double zLevel, double width, double height, double minU, double minV, double maxU, double maxV) {
         var t = legacyconnector.v1_7_10.net.minecraft.client.renderer.Tessellator.mcc$get$instance();
         t.startDrawingQuads();
         t.addVertexWithUV(x, y + height, zLevel, minU, maxV);
@@ -124,18 +133,36 @@ public class Gui {
     }
 
     protected void drawGradientRect(int x1, int y1, int x2, int y2, int colorTop, int colorBottom) {
-        if (org.kylebeep.legacyconnector.v1_7_10.client.DisplayLists.recording() && mcc$listed(() -> Gui.this.mcc$gradientHere(x1, y1, x2, y2, colorTop, colorBottom))) return;
+        if (!mcc$inWorld() && org.kylebeep.legacyconnector.v1_7_10.client.DisplayLists.recording() && mcc$listed(() -> Gui.this.mcc$gradientHere(x1, y1, x2, y2, colorTop, colorBottom))) return;
         mcc$gradientHere(x1, y1, x2, y2, colorTop, colorBottom);
     }
 
     private void mcc$gradientHere(int x1, int y1, int x2, int y2, int colorTop, int colorBottom) {
         var gui = RenderContext.gui();
         if (gui == null) {
+            if (mcc$inWorld()) mcc$gradientQuad(x1, y1, x2, y2, colorTop, colorBottom);
             mcc$gradientDone();
             return;
         }
         // 1.7.10 drew the gradient at zLevel (tooltips raise it to 300 to lie over items); a lowered one stays at z 0 as it always did here
         mcc$gradient(gui, Math.max(0, (int) zLevel), x1, y1, x2, y2, colorTop, colorBottom);
+    }
+
+    private void mcc$gradientQuad(int x1, int y1, int x2, int y2, int colorTop, int colorBottom) {
+        legacyconnector.v1_7_10.org.lwjgl.opengl.GL11.glDisable(legacyconnector.v1_7_10.org.lwjgl.opengl.GL11.GL_TEXTURE_2D);
+        legacyconnector.v1_7_10.org.lwjgl.opengl.GL11.glEnable(legacyconnector.v1_7_10.org.lwjgl.opengl.GL11.GL_BLEND);
+        legacyconnector.v1_7_10.org.lwjgl.opengl.GL11.glDisable(3008);
+        mcc$plainBlend();
+        legacyconnector.v1_7_10.org.lwjgl.opengl.GL11.glShadeModel(7425);
+        var t = legacyconnector.v1_7_10.net.minecraft.client.renderer.Tessellator.mcc$get$instance();
+        t.startDrawingQuads();
+        t.setColorRGBA_F((colorTop >> 16 & 255) / 255.0F, (colorTop >> 8 & 255) / 255.0F, (colorTop & 255) / 255.0F, (colorTop >>> 24) / 255.0F);
+        t.addVertex(x2, y1, zLevel);
+        t.addVertex(x1, y1, zLevel);
+        t.setColorRGBA_F((colorBottom >> 16 & 255) / 255.0F, (colorBottom >> 8 & 255) / 255.0F, (colorBottom & 255) / 255.0F, (colorBottom >>> 24) / 255.0F);
+        t.addVertex(x1, y2, zLevel);
+        t.addVertex(x2, y2, zLevel);
+        t.draw();
     }
 
     /** The old games' gradient with the state it left behind: blending off, alpha test and texture on. */
@@ -155,14 +182,14 @@ public class Gui {
 
     /** Blits a 256x256-texture region from the bound texture (the classic 1.7.10 behaviour). */
     public void drawTexturedModalRect(int x, int y, int u, int v, int width, int height) {
-        if ((RenderContext.gui() != null || RenderContext.pose() == null) && org.kylebeep.legacyconnector.v1_7_10.client.DisplayLists.recording() && mcc$listed(() -> mcc$picture(x, y, u, v, width, height))) return;
+        if (!mcc$inWorld() && org.kylebeep.legacyconnector.v1_7_10.client.DisplayLists.recording() && mcc$listed(() -> mcc$picture(x, y, u, v, width, height))) return;
         mcc$picture(x, y, u, v, width, height);
     }
 
     private void mcc$picture(int x, int y, int u, int v, int width, int height) {
         var gui = RenderContext.gui();
         if (gui == null) {
-            if (RenderContext.pose() != null) mcc$quad(x, y, width, height, u / 256.0D, v / 256.0D, (u + width) / 256.0D, (v + height) / 256.0D);
+            if (mcc$inWorld()) mcc$quad(x, y, width, height, u / 256.0D, v / 256.0D, (u + width) / 256.0D, (v + height) / 256.0D);
             return;
         }
         // blit draws at once while legacy Tessellator geometry waits in the batch: flush it first so the order stays 1.7.10's
@@ -238,7 +265,7 @@ public class Gui {
     }
 
     public void drawTexturedModelRectFromIcon(int x, int y, IIcon icon, int width, int height) {
-        if ((RenderContext.gui() != null || RenderContext.pose() == null) && org.kylebeep.legacyconnector.v1_7_10.client.DisplayLists.recording() && mcc$listed(() -> mcc$icon(x, y, icon, width, height))) return;
+        if (!mcc$inWorld() && org.kylebeep.legacyconnector.v1_7_10.client.DisplayLists.recording() && mcc$listed(() -> mcc$icon(x, y, icon, width, height))) return;
         mcc$icon(x, y, icon, width, height);
     }
 
@@ -271,9 +298,12 @@ public class Gui {
     }
 
     public static void drawModalRectWithCustomSizedTexture(int x, int y, float u, float v, int width, int height, float texW, float texH) {
-        if (org.kylebeep.legacyconnector.v1_7_10.client.DisplayLists.recording() && org.kylebeep.legacyconnector.v1_7_10.client.DisplayLists.whole(() -> drawModalRectWithCustomSizedTexture(x, y, u, v, width, height, texW, texH))) return;
+        if (!mcc$inWorld() && org.kylebeep.legacyconnector.v1_7_10.client.DisplayLists.recording() && org.kylebeep.legacyconnector.v1_7_10.client.DisplayLists.whole(() -> drawModalRectWithCustomSizedTexture(x, y, u, v, width, height, texW, texH))) return;
         var gui = RenderContext.gui();
-        if (gui == null) return;
+        if (gui == null) {
+            if (mcc$inWorld()) mcc$quadAt(x, y, 0.0D, width, height, u / texW, v / texH, (u + width) / texW, (v + height) / texH);
+            return;
+        }
         RenderContext.mcc$flushGui(gui);
         RenderContext.mcc$tint(gui);
         gui.blit(RenderContext.texture(), x, y, u, v, width, height, (int) texW, (int) texH);
@@ -295,9 +325,12 @@ public class Gui {
     }
 
     public static void drawScaledCustomSizeModalRect(int x, int y, float u, float v, int uW, int vH, int width, int height, float texW, float texH) {
-        if (org.kylebeep.legacyconnector.v1_7_10.client.DisplayLists.recording() && org.kylebeep.legacyconnector.v1_7_10.client.DisplayLists.whole(() -> drawScaledCustomSizeModalRect(x, y, u, v, uW, vH, width, height, texW, texH))) return;
+        if (!mcc$inWorld() && org.kylebeep.legacyconnector.v1_7_10.client.DisplayLists.recording() && org.kylebeep.legacyconnector.v1_7_10.client.DisplayLists.whole(() -> drawScaledCustomSizeModalRect(x, y, u, v, uW, vH, width, height, texW, texH))) return;
         var gui = RenderContext.gui();
-        if (gui == null) return;
+        if (gui == null) {
+            if (mcc$inWorld()) mcc$quadAt(x, y, 0.0D, width, height, u / texW, v / texH, (u + uW) / texW, (v + vH) / texH);
+            return;
+        }
         RenderContext.mcc$tint(gui);
         gui.blit(RenderContext.texture(), x, y, width, height, u, v, uW, vH, (int) texW, (int) texH);
     }
