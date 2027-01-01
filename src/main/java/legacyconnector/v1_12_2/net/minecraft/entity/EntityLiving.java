@@ -898,7 +898,7 @@ public abstract class EntityLiving extends EntityLivingBase {
         if (m instanceof Mob modern && world != null && world.mcc$access() instanceof net.minecraft.world.level.ServerLevelAccessor level
                 && (!(level instanceof net.minecraft.server.level.ServerLevel live) || live.getServer().isSameThread())) {
             // a mob of the game: its modern spawn setup, which gives it its gear
-            modern.finalizeSpawn(level, difficulty == null ? level.getCurrentDifficultyAt(modern.blockPosition()) : mcc$modernDifficulty(difficulty, m),
+            modern.finalizeSpawn(level, difficulty == null ? org.kylebeep.legacyconnector.core.LocalDifficulty.at(level, modern.blockPosition()) : mcc$modernDifficulty(difficulty, m),
                     net.minecraft.world.entity.MobSpawnType.MOB_SUMMONED, org.kylebeep.legacyconnector.v1_12_2.entity.SpawnData1122.Group.modern(livingdata));
             return livingdata;
         }

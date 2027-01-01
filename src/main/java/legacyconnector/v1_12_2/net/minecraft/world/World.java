@@ -3888,7 +3888,7 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
 
     public DifficultyInstance getDifficultyForLocation(BlockPos pos) {
         if (acc() == null) return new DifficultyInstance(EnumDifficulty.NORMAL, 0L, 0L, 0.0F);
-        return DifficultyInstance.mcc$of(acc().getCurrentDifficultyAt(modern(pos)));
+        return DifficultyInstance.mcc$of(org.kylebeep.legacyconnector.core.LocalDifficulty.at(acc(), modern(pos)));
     }
 
     public GameRules getGameRules() {
