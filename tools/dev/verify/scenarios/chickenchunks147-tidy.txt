@@ -171,12 +171,15 @@ wait 20
 expect ^SEE .*chickenchunks :: dSee()
 expect ^GOES ON :: dGoes()
 slot 8
+js dLand=function(){var n=0,s=server.overworld().getChunkSource();for(var x=-13;x<=13;x++)for(var z=-13;z<=13;z++)if(s.getChunkNow(x,z)!=null)n++;return n;}; dWas=dLand(); 'chunks round the start '+dWas+', loaded in all '+server.overworld().getChunkSource().getLoadedChunksCount()
 cmd /tp @s 3000.5 149 3000.5
 wait 200
 js dAt=(Math.floor(server.overworld().getGameTime()/1200)+1)*1200; 'the mod tidies at '+dAt
 expect within 110 ^PAST :: (server.overworld().getGameTime()>dAt+40?'PAST ':'NOT YET ')+server.overworld().getGameTime()+' of '+dAt
 expect ^GOES ON :: dGoes()
 expect within 50 ^LOADER true BESIDE false$ :: 'LOADER '+(server.overworld().getChunkSource().getChunkNow(0,0)!=null)+' BESIDE '+(server.overworld().getChunkSource().getChunkNow(40,0)!=null)
+# the original queued the chunks beyond the view for unloading; here the game does it: the land round the start goes, but for the spawn and the loader
+expect within 50 ^GONE :: (dLand()<=dWas-20?'GONE ':'STILL ')+dLand()+' of '+dWas+', loaded in all '+server.overworld().getChunkSource().getLoadedChunksCount()
 cmd /tp @s 0.5 149 0.5 0 0
 wait 100
 expect ^SEE .*chickenchunks :: dSee()
