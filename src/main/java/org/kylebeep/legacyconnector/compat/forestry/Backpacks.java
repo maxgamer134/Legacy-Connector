@@ -9,6 +9,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.function.Predicate;
+import java.util.function.Supplier;
 import legacyconnector.v1_7_10.forestry.api.storage.BackpackManager;
 import legacyconnector.v1_7_10.forestry.api.storage.EnumBackpackType;
 import legacyconnector.v1_7_10.forestry.api.storage.IBackpackDefinition;
@@ -24,6 +25,7 @@ import org.kylebeep.legacyconnector.core.registry.LegacyRegistrar;
 import org.kylebeep.legacyconnector.v1_7_10.LegacyModContainer1710;
 import org.kylebeep.legacyconnector.core.pack.GeneratedPack;
 import org.kylebeep.legacyconnector.v1_7_10.bridge.ItemBridge;
+import org.kylebeep.legacyconnector.v1_7_10.bridge.VanillaInventoryTile;
 
 /**
  * Forestry 4.x's backpack interface on Forestry 1.21's: a legacy backpack definition becomes a real Forestry backpack item (Forestry's own
@@ -64,6 +66,61 @@ public final class Backpacks extends IBackpackInterfaceBase {
             AlleleRegistry.LOG.warn("Legacy Forestry backpack {} could not be made a Forestry backpack ({}); it is a plain item", id, e.toString());
             return new Item();
         }
+    }
+
+    /** Forestry's own backpacks under the keys of Forestry 4, for mods that add items to them. */
+    static void installOwn() {
+        for (String key : BackpackLists.OWN) own(key, key + "_backpack");
+        own("apiarist", "apiarists_backpack");
+        own("lepidopterist", "lepidopterists_backpack");
+    }
+
+    private static void own(String key, String item) {
+        Supplier<forestry.api.core.backpacks.IBackpackDefinition> modern = () -> BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath("forestry", item))
+                instanceof forestry.core.content.backpacks.items.BackpackItem b ? b.getDefinition() : null;
+        BackpackManager.definitions.putIfAbsent(key, new BackpackLists.Own(key,
+                () -> new net.minecraft.world.item.ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath("forestry", item))).getHoverName().getString(),
+                () -> modern.get() == null ? new int[2] : new int[] {modern.get().getPrimaryColour(), modern.get().getSecondaryColour()},
+                stack -> modern.get() != null && modern.get().getFilter().test(stack.mcc$modern())));
+    }
+
+    /** Forestry CE's event as Forestry 4's, which old mods listen for: one that cancels it keeps the item out, and may take from the stack. */
+    public static void stow(forestry.api.core.backpacks.BackpackStowEvent e) {
+        IBackpackDefinition def = legacy(e.backpackDefinition);
+        if (def == null || e.stackToStow.isEmpty()) return;
+        post(e, new legacyconnector.v1_7_10.forestry.api.storage.BackpackStowEvent(player(e.player), def, new VanillaInventoryTile(e.backpackInventory),
+                ItemStack.mcc$wrap(e.stackToStow)));
+    }
+
+    public static void resupply(forestry.api.core.backpacks.BackpackResupplyEvent e) {
+        IBackpackDefinition def = legacy(e.backpackDefinition);
+        if (def != null) post(e, new legacyconnector.v1_7_10.forestry.api.storage.BackpackResupplyEvent(player(e.player), def, new VanillaInventoryTile(e.backpackInventory)));
+    }
+
+    private static void post(forestry.api.core.backpacks.BackpackEvent modern, legacyconnector.v1_7_10.forestry.api.storage.BackpackEvent legacy) {
+        legacyconnector.v1_7_10.net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(legacy);
+        if (legacy.isCanceled()) modern.setCanceled(true);
+    }
+
+    private static legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayer player(net.minecraft.world.entity.player.Player player) {
+        return (legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayer) org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge.wrap(player);
+    }
+
+    private static final java.util.Map<forestry.api.core.backpacks.IBackpackDefinition, java.util.Optional<IBackpackDefinition>> OLD =
+            java.util.Collections.synchronizedMap(new java.util.IdentityHashMap<>());
+
+    /** The old definition of a backpack; null for one Forestry 4 did not have. */
+    private static IBackpackDefinition legacy(forestry.api.core.backpacks.IBackpackDefinition modern) {
+        return modern instanceof ModernDefinition m ? m.legacy() : OLD.computeIfAbsent(modern, m -> java.util.Optional.ofNullable(own(m))).orElse(null);
+    }
+
+    private static IBackpackDefinition own(forestry.api.core.backpacks.IBackpackDefinition modern) {
+        for (net.minecraft.world.item.Item item : BuiltInRegistries.ITEM) {
+            if (!(item instanceof forestry.core.content.backpacks.items.BackpackItem b) || b.getDefinition() != modern) continue;
+            String path = BuiltInRegistries.ITEM.getKey(item).getPath().replace("woven_", "").replace("s_backpack", "").replace("_backpack", "");
+            return BackpackManager.definitions.get(path);
+        }
+        return null;
     }
 
     /** A legacy definition seen by modern Forestry: legacy name and colours, the legacy item checks as filter. */

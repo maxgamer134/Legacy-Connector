@@ -3,6 +3,7 @@ package org.kylebeep.legacyconnector.compat;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.loading.FMLEnvironment;
 import org.kylebeep.legacyconnector.compat.forestry.ApiaristArmor;
+import org.kylebeep.legacyconnector.compat.forestry.BackpackLists;
 import org.kylebeep.legacyconnector.compat.forestry.Backpacks;
 import org.kylebeep.legacyconnector.compat.forestry.ForestryBridge;
 import org.kylebeep.legacyconnector.compat.forestry.ForestryRecipes;
@@ -26,6 +27,11 @@ public final class LibraryCompat {
                 org.slf4j.LoggerFactory.getLogger("LegacyConnector").warn("Forestry bridge not started: {}", e.toString());
             }
         }
+    }
+
+    /** The messages 1.7.10 mods sent to a library whose place a bridge takes; after their postInit. */
+    public static void messages1710() {
+        if (forestryInstalled() && ForestryBridge.active()) BackpackLists.messages();
     }
 
     /** Asked by the 1.20.1 runtime in NeoForge's own registration event, after the capabilities NeoForge has itself. */
@@ -59,6 +65,15 @@ public final class LibraryCompat {
             GeneratedPack.addContributor(SpeciesData.DATA);
             GeneratedPack.addContributor(ForestryRecipes.FUEL_DATA);
             GeneratedPack.addContributor(Backpacks.ASSETS);
+            GeneratedPack.addContributor((type, out) -> {
+                if (ForestryBridge.active()) BackpackLists.DATA.contribute(type, out);
+            });
+            net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(forestry.api.core.backpacks.BackpackStowEvent.class, e -> {
+                if (ForestryBridge.active()) Backpacks.stow(e);
+            });
+            net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(forestry.api.core.backpacks.BackpackResupplyEvent.class, e -> {
+                if (ForestryBridge.active()) Backpacks.resupply(e);
+            });
             GeneratedPack.addRecipeContributor(SpeciesData.MUTATIONS);
             GeneratedPack.addRecipeContributor(ForestryRecipes.RECIPE_DATA);
             modBus.addListener(net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent.class, e -> {

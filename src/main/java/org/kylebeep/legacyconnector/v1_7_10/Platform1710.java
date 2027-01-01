@@ -669,6 +669,7 @@ public final class Platform1710 implements LegacyPlatform {
             }
         });
         step("the Waila registrations", () -> org.kylebeep.legacyconnector.compat.waila.WailaBridge.processRegistrations());
+        step("the messages to bridged libraries", () -> org.kylebeep.legacyconnector.compat.LibraryCompat.messages1710());
         step("the vanilla biomes", () -> {
             // Mods (Biomes O' Plenty) replace the vanilla biome statics by reflection and can leave them null: put the vanilla ones back,
             // and initialise the class on this thread so no generation worker is the first to touch it.
