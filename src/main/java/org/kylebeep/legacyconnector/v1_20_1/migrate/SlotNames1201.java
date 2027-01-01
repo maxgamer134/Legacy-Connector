@@ -3,7 +3,6 @@ package org.kylebeep.legacyconnector.v1_20_1.migrate;
 import java.util.HashMap;
 import java.util.Map;
 import net.minecraft.commands.arguments.SlotArgument;
-import net.minecraft.world.entity.EquipmentSlot;
 
 /**
  * The slot names and numbers of commands as 1.16.5 to 1.20.1 had them ({@code SlotArgument.SLOTS}, a map in the argument class). 1.21.1 keeps them in
@@ -22,13 +21,13 @@ public final class SlotNames1201 {
         for (int i = 0; i < 27; i++) SLOTS.put("enderchest." + i, 200 + i);
         for (int i = 0; i < 8; i++) SLOTS.put("villager." + i, 300 + i);
         for (int i = 0; i < 15; i++) SLOTS.put("horse." + i, 500 + i);
-        SLOTS.put("weapon", EquipmentSlot.MAINHAND.getIndex(98));
-        SLOTS.put("weapon.mainhand", EquipmentSlot.MAINHAND.getIndex(98));
-        SLOTS.put("weapon.offhand", EquipmentSlot.OFFHAND.getIndex(98));
-        SLOTS.put("armor.head", EquipmentSlot.HEAD.getIndex(100));
-        SLOTS.put("armor.chest", EquipmentSlot.CHEST.getIndex(100));
-        SLOTS.put("armor.legs", EquipmentSlot.LEGS.getIndex(100));
-        SLOTS.put("armor.feet", EquipmentSlot.FEET.getIndex(100));
+        SLOTS.put("weapon", 98);
+        SLOTS.put("weapon.mainhand", 98);
+        SLOTS.put("weapon.offhand", 99);
+        SLOTS.put("armor.head", 103);
+        SLOTS.put("armor.chest", 102);
+        SLOTS.put("armor.legs", 101);
+        SLOTS.put("armor.feet", 100);
         SLOTS.put("horse.saddle", 400);
         SLOTS.put("horse.armor", 401);
         SLOTS.put("horse.chest", 499);

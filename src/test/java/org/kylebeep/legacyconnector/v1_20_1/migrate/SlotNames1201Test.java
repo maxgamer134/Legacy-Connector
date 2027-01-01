@@ -36,6 +36,17 @@ class SlotNames1201Test {
         assertSame(slots, SlotNames1201.slots(SlotArgument.slot()));
     }
 
+    /** Every name and number of the field, read out of the running class of 1.16.5, 1.18.2 and 1.20.1: the three are the same. */
+    @Test
+    void everyNameHasTheOriginalsNumber() throws java.io.IOException {
+        Map<String, Integer> original = new java.util.HashMap<>();
+        try (var in = SlotNames1201Test.class.getResourceAsStream("/slot-names-1.20.1.tsv")) {
+            new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8).lines().forEach(l -> original.put(l.split("\t")[0], Integer.valueOf(l.split("\t")[1])));
+        }
+        assertEquals(150, original.size());
+        assertEquals(original, SlotNames1201.names());
+    }
+
     /** Each old number means the same slot to 1.21.1, so the map is of use there; the armour of a horse is the one that moved. */
     @Test
     void theGameStillKnowsTheNumbers() {
