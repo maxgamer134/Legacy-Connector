@@ -80,6 +80,15 @@ class Teleporters1132Test {
             migrate("1.13.2", "java/lang/Object", List.of(), m);
             assertEquals(List.of(goals), owners(m), call);
         }
+        for (String call : List.of("moveTo(DDDD)Z", "moveTo(L" + ENTITY + ";D)Z")) {
+            for (String source : List.of("1.13.2", "1.14.4")) {
+                m = method("f", "()V");
+                int at = call.indexOf('(');
+                m.instructions.insert(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, nav, call.substring(0, at), call.substring(at), false));
+                migrate(source, "java/lang/Object", List.of(), m);
+                assertEquals(List.of(source.equals("1.13.2") ? goals : nav), owners(m), source + " " + call);
+            }
+        }
     }
 
     @Test

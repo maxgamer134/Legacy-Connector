@@ -18,6 +18,36 @@ import org.objectweb.asm.tree.MethodNode;
 class CallShape1201Test {
     private static final String OLD = "(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/util/FormattedCharSequence;FFI)I";
 
+    /** A hook into another mod's class at a Minecraft call 1.21.1 names otherwise: the mod's 1.21.1 build is hooked at the new name, a hosted one stays as it was. */
+    @Test
+    void aRenamedCallInALibraryIsFoundByBothNames() {
+        String same = "(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/ItemStack;)Z", stack = "Lnet/minecraft/world/item/ItemStack;";
+        assertEquals(List.of(stack + "isSameItemSameTags" + same, stack + "isSameItemSameComponents" + same),
+                libraryPoints(CallShape1201.WRAP_OPERATION, stack + "isSameItemSameTags" + same, true));
+        assertEquals(List.of(stack + "isSameItemSameComponents" + same),
+                libraryPoints("Lorg/spongepowered/asm/mixin/injection/Redirect;", stack + "isSameItemSameTags" + same, false));
+        assertEquals(List.of(stack + "getCount()I"), libraryPoints(CallShape1201.WRAP_OPERATION, stack + "getCount()I", true));
+    }
+
+    private static List<String> libraryPoints(String injector, String call, boolean several) {
+        AnnotationNode at = new AnnotationNode("Lorg/spongepowered/asm/mixin/injection/At;");
+        at.values = new ArrayList<>(List.of("value", "INVOKE", "target", call));
+        AnnotationNode hook = new AnnotationNode(injector);
+        hook.values = new ArrayList<>(List.of("method", new ArrayList<>(List.of("grabMatching")), "at", several ? new ArrayList<>(List.of(at)) : at));
+        MethodNode h = new MethodNode(Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC, "same", "()V", null, null);
+        h.visibleAnnotations = new ArrayList<>(List.of(hook));
+        ClassNode node = new ClassNode();
+        node.name = "mod/FillMixin";
+        node.methods.add(h);
+        HostIndex noLibraries = (HostIndex) java.lang.reflect.Proxy.newProxyInstance(HostIndex.class.getClassLoader(), new Class<?>[] {HostIndex.class},
+                (proxy, method, args) -> method.getReturnType() == boolean.class ? false : null);
+        InjectionRepair.run(node, List.of("library/FillPacket"), noLibraries, java.util.Map.of(), new InjectionRepair.Counts());
+        Object v = hook.values.get(3);
+        List<String> out = new ArrayList<>();
+        for (Object o : v instanceof List<?> l ? l : List.of(v)) out.add(InjectionRepair.string((AnnotationNode) o, "target"));
+        return out;
+    }
+
     @Test
     void wrapOperationOfDrawShadowFollowsDrawString() {
         CallShape1201.Row row = TargetRemap.callShape("net/minecraft/client/gui/Font", "drawShadow", OLD);

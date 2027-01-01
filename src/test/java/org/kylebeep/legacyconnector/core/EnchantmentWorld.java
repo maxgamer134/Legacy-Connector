@@ -37,7 +37,8 @@ public final class EnchantmentWorld {
         // every world has dimension types: an access without them does not count as a world's
         var dimensions = new MappedRegistry<>(Registries.DIMENSION_TYPE, Lifecycle.stable());
         dimensions.freeze();
-        access = new RegistryAccess.ImmutableRegistryAccess(List.of(enchantments, dimensions)).freeze();
+        access = new RegistryAccess.ImmutableRegistryAccess(List.of(enchantments, dimensions,
+                net.minecraft.core.registries.BuiltInRegistries.INSTRUMENT)).freeze();
     }
 
     public static ResourceKey<Enchantment> key(String id) {

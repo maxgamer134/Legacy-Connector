@@ -94,4 +94,20 @@ class PackRepositories1165Test {
         assertTrue(repository.getAvailableIds().isEmpty());
         assertTrue(seen.isEmpty());
     }
+
+    /** A source added after the list was made is handed the list's own constructor too, at every reload; the game's list hands out the default one. */
+    @Test
+    void aSourceAddedLaterGetsTheListsConstructor() {
+        PackConstructor1192 own = (id, title, required, resources, metadata, position, source, hidden) -> null;
+        List<PackConstructor1192> handed = new ArrayList<>();
+        RepositorySource1192 later = (consumer, constructor) -> handed.add(constructor);
+        for (var repository : List.of(PackRepositories1165.newPackRepository(own, new RepositorySource1192[0]),
+                org.kylebeep.legacyconnector.v1_15_2.migrate.Packs1152.newPackRepository(own),
+                new net.minecraft.server.packs.repository.PackRepository())) {
+            org.kylebeep.legacyconnector.v1_19_2.migrate.Packs1192.addPackFinder(repository, later);
+            repository.reload();
+            repository.reload();
+        }
+        assertEquals(List.of(own, own, own, own, PackConstructor1192.DEFAULT, PackConstructor1192.DEFAULT), handed);
+    }
 }

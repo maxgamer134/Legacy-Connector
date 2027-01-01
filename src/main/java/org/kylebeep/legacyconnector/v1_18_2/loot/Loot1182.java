@@ -22,6 +22,20 @@ import org.kylebeep.legacyconnector.v1_18_2.migrate.RegistryNames1182;
 public final class Loot1182 {
     private Loot1182() {}
 
+    private static final ThreadLocal<ResourceLocation> FILE = new ThreadLocal<>();
+
+    /** Reads one file of the loot modifier folder; a serializer's {@code read} is told its name, as Forge 36 to 40 did. */
+    public static <R> R reading(ResourceLocation file, java.util.function.Supplier<R> read) {
+        ResourceLocation outer = FILE.get();
+        FILE.set(file);
+        try {
+            return read.get();
+        } finally {
+            if (outer == null) FILE.remove();
+            else FILE.set(outer);
+        }
+    }
+
     /** The bridge of Forge 40's {@code doApply(List, LootContext)}: its result as the list type NeoForge expects. */
     public static ObjectArrayList<ItemStack> toObjectArrayList(List<ItemStack> loot) {
         if (loot instanceof ObjectArrayList<ItemStack> same) return same;
@@ -31,6 +45,10 @@ public final class Loot1182 {
     /** A registry value of the loot modifier registry: a 1.18.2 serializer is registered as its codec. */
     public static Object registryValue(Object value) {
         return value instanceof GlobalLootModifierSerializer1182<?> s ? s.codec() : value;
+    }
+
+    private static <T> DataResult<T> failed(ResourceLocation id, RuntimeException e) {
+        return DataResult.error(() -> "1.18.2 loot modifier " + id + ": " + e);
     }
 
     static <T extends IGlobalLootModifier> MapCodec<T> codecOf(GlobalLootModifierSerializer1182<T> serializer) {
@@ -54,11 +72,12 @@ public final class Loot1182 {
                     if (parsed.error().isPresent()) return DataResult.error(() -> "conditions: " + parsed.error().get().message());
                     conditions = parsed.getOrThrow().toArray(new LootItemCondition[0]);
                 }
-                ResourceLocation id = RegistryNames1182.getRegistryName(serializer);
+                ResourceLocation id = FILE.get();
+                if (id == null) id = RegistryNames1182.getRegistryName(serializer);   // read from somewhere else than the folder
                 try {
                     return DataResult.success(serializer.read(id, json, conditions));
                 } catch (RuntimeException e) {
-                    return DataResult.error(() -> "1.18.2 loot modifier " + id + ": " + e);
+                    return failed(id, e);
                 }
             }
 

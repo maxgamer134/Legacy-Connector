@@ -36,6 +36,14 @@ public final class DamageRules1201 {
         return source.typeHolder().unwrapKey().map(k -> LegacyProblems.isLegacyNamespace(k.location().getNamespace())).orElse(false);
     }
 
+    /**
+     * Whether a damage predicate's tag test holds. 1.21.1 tests the source's registered type; a source a mod of 1.19.2 or older made carries its flags itself
+     * ({@code setIsFire()}, {@code setExplosion()}, {@code setProjectile()}, {@code bypassInvul()}), and 1.16.5's protection enchantments and damage predicates asked those.
+     */
+    public static boolean matches(net.minecraft.advancements.critereon.TagPredicate<DamageType> test, DamageSource source, boolean byType) {
+        return source instanceof LegacyDamageSource1192 ? source.is(test.tag()) == test.expected() : byType;
+    }
+
     /** {@code source.is(tag)}: the old rule for the four tags, else what the tags say. */
     public static boolean is(DamageSource source, TagKey<DamageType> tag, boolean tagged) {
         // the game's own keys are interned: four comparisons for every other tag

@@ -10,7 +10,8 @@ import net.minecraft.world.entity.Mob;
 public final class DespawnAsk {
     private DespawnAsk() {}
 
+    /** The old game counted the idle time up in the same tick before it asked, today's asks first: 30 here is the 31 there. */
     public static boolean due(Mob mob) {
-        return (mob.getNoActionTime() & 31) == 31 && !mob.isPersistenceRequired();
+        return (mob.getNoActionTime() + 1 & 31) == 31 && !mob.isPersistenceRequired();
     }
 }

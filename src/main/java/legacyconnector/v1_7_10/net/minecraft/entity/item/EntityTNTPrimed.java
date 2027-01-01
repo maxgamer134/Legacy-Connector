@@ -4,7 +4,7 @@ import legacyconnector.v1_7_10.net.minecraft.entity.Entity;
 import legacyconnector.v1_7_10.net.minecraft.entity.EntityLivingBase;
 import legacyconnector.v1_7_10.net.minecraft.world.World;
 
-/** Lit TNT: counts its fuse down from 80 ticks and explodes. Mods subclass it for their own explosives. */
+/** Lit TNT. The plain one a mod makes is the game's of today; a mod's subclass counts its fuse down from 80 ticks and explodes by 1.7.10's rules. */
 public class EntityTNTPrimed extends Entity {
     private net.minecraft.world.entity.item.PrimedTnt mcc$games() {
         return mcc$standsForGames() && mcc$entity instanceof net.minecraft.world.entity.item.PrimedTnt t ? t : null;
@@ -34,6 +34,7 @@ public class EntityTNTPrimed extends Entity {
         mcc$set$preventEntitySpawning(this, true);
         mcc$kindSize(0.98F, 0.98F);
         yOffset = mcc$get$height(this) / 2.0F;
+        if (mcc$standsForGames()) mcc$posYShift = 0.98F / 2.0F; // posY was the middle of the box, today it is the bottom
     }
 
     public EntityTNTPrimed(World world, double x, double y, double z, EntityLivingBase placedBy) {
@@ -48,6 +49,8 @@ public class EntityTNTPrimed extends Entity {
         mcc$set$prevPosZ(this, z);
         mcc$local_fuse = 80;
         this.tntPlacedBy = placedBy;
+        var m = mcc$games();
+        if (m != null && placedBy != null && placedBy.mcc$entity instanceof net.minecraft.world.entity.LivingEntity igniter) m.owner = igniter; // gets the credit
     }
 
     public EntityLivingBase getTntPlacedBy() {

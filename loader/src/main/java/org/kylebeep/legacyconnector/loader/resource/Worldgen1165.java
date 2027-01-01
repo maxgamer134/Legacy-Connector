@@ -91,11 +91,27 @@ final class Worldgen1165 {
             String text = new String(e.getValue(), StandardCharsets.UTF_8);
             if (text.contains("\"decorator\"") || text.contains("minecraft:decorated") || text.contains("minecraft:growing_plant")) decorated = true;
         }
-        if (decorated) return true;
+        if (decorated || oldPacks(entries) && oldSelector(entries)) return true;
         for (var e : entries.entrySet()) {
             if (!e.getKey().contains("/worldgen/biome/")) continue;
             JsonObject o = parse(e.getValue());
             if (o != null && o.has("depth") && o.get("features") instanceof JsonArray) return true;
+        }
+        return false;
+    }
+
+    /** Whether a configured feature picks among others it names by id, as 1.16 and 1.17 wrote it: 1.18's name placed features, and such a pack has none. */
+    private static boolean oldSelector(Map<String, byte[]> entries) {
+        for (var e : entries.entrySet()) {
+            if (idOf(e.getKey(), "worldgen/configured_feature") == null) continue;
+            JsonObject o = parse(e.getValue());
+            if (o == null || !(o.get("config") instanceof JsonObject)) continue;
+            switch (withNamespace(str(o, "type"))) {
+                case "minecraft:random_selector", "minecraft:simple_random_selector", "minecraft:random_boolean_selector" -> {
+                    return true;
+                }
+                default -> { }
+            }
         }
         return false;
     }
@@ -117,7 +133,7 @@ final class Worldgen1165 {
      * 1.16/1.17 template pools: a feature pool element named a configured feature, 1.18's names a placed feature. One the jar converted to a placed
      * feature of the same id stays; any other (a mod's configured feature registered in code, a vanilla one) becomes an inline placed feature of
      * that configured feature without placement, which is what 1.16 placed there. Element weights out of 1.18's range 1..150 (which rejects the pool)
-     * are made to fit: an element of weight 0, never picked in 1.16, is left out; a larger weight is kept at 150.
+     * are made to fit: an element of weight 0, never picked in 1.16, is left out; one of a larger weight is written as several entries.
      */
     static Map<String, byte[]> featurePoolElements(Map<String, byte[]> entries, DataConverter1201.Stats stats) {
         Map<String, byte[]> out = null;
@@ -127,31 +143,41 @@ final class Worldgen1165 {
             if (o == null || !(o.get("elements") instanceof JsonArray elements)) continue;
             boolean changed = false;
             boolean inlined = false;
+            JsonArray fitting = new JsonArray();
             for (java.util.Iterator<JsonElement> it = elements.iterator(); it.hasNext();) {
                 JsonElement entry = it.next();
+                fitting.add(entry);
                 if (!(entry instanceof JsonObject eo)) continue;
                 // 1.16 put an element in the pool's list weight times: weight 0 was never picked. 1.18 limits a weight to 1..150 and rejects the whole
-                // pool (and so the world's registries) otherwise: such an element is left out, a weight above 150 kept at 150
+                // pool (and so the world's registries) otherwise: such an element is left out, one above 150 written as several entries of
+                // the same element, which fill the list the same
                 if (eo.get("weight") instanceof JsonPrimitive w && w.isNumber()) {
                     int weight = w.getAsInt();
                     if (weight < 1) {
-                        it.remove();
+                        fitting.remove(fitting.size() - 1);
                         changed = true;
                         stats.add("worldgen_1165_pool_weight_zero_dropped");
                         continue;
-                    }
-                    if (weight > 150) {
-                        eo.addProperty("weight", 150);
-                        changed = true;
-                        stats.add("worldgen_1165_pool_weight_capped");
                     }
                 }
                 if (eo.get("element") instanceof JsonObject el && featureElement(el, entries)) {
                     changed = true;
                     inlined = true;
                 }
+                if (eo.get("weight") instanceof JsonPrimitive w && w.isNumber() && w.getAsInt() > 150) {
+                    int left = w.getAsInt();
+                    eo.addProperty("weight", 150);
+                    for (left -= 150; left > 0; left -= 150) {
+                        JsonObject again = eo.deepCopy();
+                        again.addProperty("weight", Math.min(left, 150));
+                        fitting.add(again);
+                    }
+                    changed = true;
+                    stats.add("worldgen_1165_pool_weight_split");
+                }
             }
             if (!changed) continue;
+            o.add("elements", fitting);
             if (out == null) out = new LinkedHashMap<>(entries);
             out.put(e.getKey(), json(o));
             if (inlined) stats.add("worldgen_1165_pool_feature_inline");
@@ -473,6 +499,13 @@ final class Worldgen1165 {
             if (cf != null && cf.isJsonPrimitive()) {
                 String id = withNamespace(cf.getAsString());
                 if (jarHas(id)) return placed(id) == null ? null : new JsonPrimitive(id);
+                // one the mod registers in code: 1.16 read no world with an id nothing has
+                if (!id.startsWith("minecraft:")) {
+                    JsonObject inline = new JsonObject();
+                    inline.addProperty("feature", id);
+                    inline.add("placement", new JsonArray());
+                    return inline;
+                }
             }
             Placed p = convert(cf);
             if (p == null) return null;

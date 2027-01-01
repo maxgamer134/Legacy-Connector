@@ -46,10 +46,14 @@ public final class EntityBridge {
 
     /** Saves the extended properties of every vanilla entity view (world saves, logouts, server stop). */
     public static void registerSaving() {
-        org.kylebeep.legacyconnector.core.EntityLegacyData.keep(EntityBridge::saveExtended, modern -> {
+        org.kylebeep.legacyconnector.core.EntityLegacyData.keep(modern -> {
+            saveExtended(modern);
+            saveAttributes(modern);
+        }, modern -> {
             // the view was made before the entity's data was read
             Entity view = VIEWS.get(modern);
             if (view != null && !view.mcc$hosted()) readSaved(view, modern);
+            readAttributes(view, modern);
         });
         // only one that a mod knows has anything to take along
         org.kylebeep.legacyconnector.core.EntityLegacyData.keepTravelling((old, copy) -> {
@@ -77,6 +81,16 @@ public final class EntityBridge {
         var tag = new legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound();
         view.mcc$saveExtended(tag);
         modern.getPersistentData().put(EXTENDED_KEY, tag.mcc$modern());
+    }
+
+    /** Attributes only a mod knows, of the game's mobs and of mods' own: the modern entity does not write them. */
+    static void saveAttributes(net.minecraft.world.entity.Entity modern) {
+        if (VIEWS.get(modern) instanceof legacyconnector.v1_7_10.net.minecraft.entity.EntityLivingBase living) living.mcc$saveOwnAttributes(modern.getPersistentData());
+    }
+
+    /** Not on a client. A mob without a world is read as well: what is not read would be written over at the next save. */
+    static void readAttributes(Entity view, net.minecraft.world.entity.Entity modern) {
+        if (view instanceof legacyconnector.v1_7_10.net.minecraft.entity.EntityLivingBase living && (modern.level() == null || !modern.level().isClientSide())) living.mcc$loadOwnAttributes(modern.getPersistentData());
     }
 
     /** The legacy view of a modern entity if one exists already (never creates one). */
@@ -188,6 +202,7 @@ public final class EntityBridge {
         // Legacy fired EntityConstructing for every entity; mods attach attributes and extended properties here.
         view.mcc$fireConstructing();
         readSaved(view, modern);
+        readAttributes(view, modern);
         return view;
     }
 

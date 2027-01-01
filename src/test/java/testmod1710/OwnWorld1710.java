@@ -114,6 +114,75 @@ public final class OwnWorld1710 {
         }
     }
 
+    /** A mod's plain entity that falls. */
+    public static final class Crate extends legacyconnector.v1_7_10.net.minecraft.entity.Entity {
+        public int ticks;
+        public float fell;
+
+        public Crate(World world) {
+            super(world);
+            setSize(0.5F, 0.5F);
+        }
+
+        @Override
+        public void entityInit() {}
+
+        @Override
+        public void readEntityFromNBT(legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound tag) {}
+
+        @Override
+        public void writeEntityToNBT(legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound tag) {}
+
+        @Override
+        public void onUpdate() {
+            ticks++;
+            super.onUpdate();
+            mcc$set$motionY(this, mcc$get$motionY(this) - 0.1);
+            moveEntity(mcc$get$motionX(this), mcc$get$motionY(this), mcc$get$motionZ(this));
+        }
+
+        @Override
+        public void fall(float distance) {
+            fell = distance;
+        }
+    }
+
+    /** Gives 12 by itself and 9 through a block. */
+    public static final class Source extends legacyconnector.v1_7_10.net.minecraft.block.Block {
+        public final java.util.List<Integer> sides = new java.util.ArrayList<>();
+
+        public Source() {
+            super(legacyconnector.v1_7_10.net.minecraft.block.material.Material.circuits);
+        }
+
+        @Override
+        public int isProvidingWeakPower(legacyconnector.v1_7_10.net.minecraft.world.IBlockAccess world, int x, int y, int z, int side) {
+            sides.add(side);
+            return 12;
+        }
+
+        @Override
+        public int isProvidingStrongPower(legacyconnector.v1_7_10.net.minecraft.world.IBlockAccess world, int x, int y, int z, int side) {
+            sides.add(side);
+            return 9;
+        }
+
+        @Override
+        public boolean canProvidePower() {
+            return true;
+        }
+
+        @Override
+        public boolean isOpaqueCube() {
+            return false;
+        }
+
+        @Override
+        public boolean renderAsNormalBlock() {
+            return false;
+        }
+    }
+
     public static final class Part extends legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntity {}
 
     /** A rider that says itself where it gets off. */

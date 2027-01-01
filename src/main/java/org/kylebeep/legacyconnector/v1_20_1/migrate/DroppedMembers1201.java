@@ -43,9 +43,33 @@ public final class DroppedMembers1201 {
      * failed the advancement with a JsonSyntaxException, as here.
      */
     public static CriterionTriggerInstance superCreateInstance(Object trigger, JsonObject json, LegacyDeserializationContext context) {
-        SimpleCriterionTrigger.SimpleInstance read = CritCompat.decode(((SimpleCriterionTrigger<?>) trigger).codec(), json);
+        SimpleCriterionTrigger.SimpleInstance read = CritCompat.decodeOld("conditions", ((SimpleCriterionTrigger<?>) trigger).codec(), json);
         if (read == null) throw new JsonSyntaxException("Cannot read the conditions of " + trigger.getClass().getName() + ": " + json);
         return read;
+    }
+
+    /**
+     * {@code createInstance(json, player, context)} of the game's own triggers: the conditions in the JSON with the player condition handed in, whatever the
+     * JSON says of the player (the caller had read that already).
+     */
+    public static CriterionTriggerInstance createInstance(Object trigger, JsonObject json, net.minecraft.advancements.critereon.ContextAwarePredicate player,
+            LegacyDeserializationContext context) {
+        com.mojang.serialization.Codec<?> codec = ((net.minecraft.advancements.CriterionTrigger<?>) trigger).codec();
+        JsonObject conditions = json.deepCopy();
+        conditions.remove("player");
+        JsonElement written = player == null ? null : CritCompat.toJson(player);
+        if (written != null && !written.isJsonNull()) conditions.add("player", written);
+        Object read = CritCompat.decodeOld("conditions", codec, conditions);
+        if (read == null) throw new JsonSyntaxException("Cannot read the conditions of " + trigger.getClass().getName() + ": " + json);
+        return (CriterionTriggerInstance) read;
+    }
+
+    /** {@code Criterion.serializeToJson()}: the trigger's id and its conditions, which are left out when there are none. */
+    public static JsonElement criterionToJson(net.minecraft.advancements.Criterion<?> criterion) {
+        JsonElement json = CritCompat.encode(net.minecraft.advancements.Criterion.CODEC, criterion);
+        if (json == null) throw new JsonSyntaxException("Cannot write criterion " + criterion);
+        if (json instanceof JsonObject o && o.get("conditions") instanceof JsonObject conditions && conditions.isEmpty()) o.remove("conditions");
+        return json;
     }
 
     /** {@code DamagePredicate.fromJson(element)}: nothing (or null) is the predicate that matches everything. */
@@ -159,5 +183,42 @@ public final class DroppedMembers1201 {
      */
     public static ResourceLocation ownPaintingId() {
         return ResourceLocation.fromNamespaceAndPath("legacyconnector", "own_painting/" + PAINTINGS.incrementAndGet());
+    }
+
+    // ---- decorated pots
+
+    private static net.minecraft.world.item.Item sherd(java.util.Optional<net.minecraft.world.item.Item> side) {
+        return side.orElse(net.minecraft.world.item.Items.BRICK);
+    }
+
+    /** {@code Decorations.back()}: the brick where there is no sherd. */
+    public static net.minecraft.world.item.Item potBack(net.minecraft.world.level.block.entity.PotDecorations pot) {
+        return sherd(pot.back());
+    }
+
+    /** {@code Decorations.left()}: the brick where there is no sherd. */
+    public static net.minecraft.world.item.Item potLeft(net.minecraft.world.level.block.entity.PotDecorations pot) {
+        return sherd(pot.left());
+    }
+
+    /** {@code Decorations.right()}: the brick where there is no sherd. */
+    public static net.minecraft.world.item.Item potRight(net.minecraft.world.level.block.entity.PotDecorations pot) {
+        return sherd(pot.right());
+    }
+
+    /** {@code Decorations.front()}: the brick where there is no sherd. */
+    public static net.minecraft.world.item.Item potFront(net.minecraft.world.level.block.entity.PotDecorations pot) {
+        return sherd(pot.front());
+    }
+
+    /** {@code Decorations.sorted()}: back, left, right, front. */
+    public static java.util.stream.Stream<net.minecraft.world.item.Item> potSides(net.minecraft.world.level.block.entity.PotDecorations pot) {
+        return pot.ordered().stream();
+    }
+
+    /** {@code HoverEvent.serialize()}: the action and its contents. */
+    public static JsonObject hoverToJson(net.minecraft.network.chat.HoverEvent event) {
+        if (CritCompat.encode(net.minecraft.network.chat.HoverEvent.CODEC, event) instanceof JsonObject json) return json;
+        throw new JsonSyntaxException("Cannot write hover event " + event);
     }
 }

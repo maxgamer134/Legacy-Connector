@@ -32,6 +32,11 @@ public final class MethodEndsRun {
         go.invoke(null, MixinEnvironment.Phase.DEFAULT);
         Mixins.addConfiguration(args[0]);
         var transformer = FixtureMixinService.factory().createTransformer();
+        if (args.length > 1) {
+            sound(transformer.transformClassBytes(SOUND, SOUND, read(SOUND)));
+            System.out.println("DONE");
+            System.exit(0);
+        }
         Map<String, byte[]> own = new HashMap<>();
         for (String name : new String[] {EndsTarget.class.getName(), TAG}) own.put(name, transformer.transformClassBytes(name, name, read(name)));
         ClassWriter places = new ClassWriter(0);
@@ -62,6 +67,29 @@ public final class MethodEndsRun {
         say("tag", tag.getMethod("hasNoTags").invoke(tag.getConstructor().newInstance()));
         System.out.println("DONE");
         System.exit(0);
+    }
+
+    private static final String SOUND = "legacyconnector.v1_12_2.paulscode.sound.libraries.SourceLWJGLOpenAL";
+
+    /** A sound the engine has started, and one a mod asks it to play. */
+    private static void sound(byte[] changed) throws Exception {
+        ClassLoader game = new ClassLoader(MethodEndsRun.class.getClassLoader()) {
+            @Override
+            protected Class<?> loadClass(String name, boolean resolve) throws ClassNotFoundException {
+                if (!name.equals(SOUND)) return super.loadClass(name, resolve);
+                Class<?> c = findLoadedClass(name);
+                return c != null ? c : defineClass(name, changed, 0, changed.length);
+            }
+        };
+        Class<?> type = Class.forName(SOUND, true, game);
+        Object source = null;
+        for (var c : type.getConstructors()) {
+            if (c.getParameterCount() == 14) source = c.newInstance(null, null, false, false, false, "a", null, null, 0.0F, 0.0F, 0.0F, 0, 0.0F, false);
+        }
+        type.getMethod("play", legacyconnector.v1_12_2.paulscode.sound.Channel.class).invoke(source, (Object) null);
+        say("asked", null);
+        type.getMethod("mcc$started", int.class, float.class).invoke(source, 42, 1.0F);
+        say("started", null);
     }
 
     private static void say(String what, Object answer) {

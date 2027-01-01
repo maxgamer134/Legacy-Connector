@@ -53,10 +53,9 @@ public class InventoryBasic implements IInventory {
     public ItemStack decrStackSize(int slot, int amount) {
         var live = mcc$live();
         if (live != null) {
-            var taken = live.removeItem(slot, amount);
-            if (taken.isEmpty()) return null;
-            markDirty();
-            return ItemStack.mcc$wrap(taken);
+            ItemStack taken = ItemStack.mcc$take(live, slot, amount);
+            if (taken != null) markDirty();
+            return taken;
         }
         if (inventoryContents[slot] == null) return null;
         ItemStack out;

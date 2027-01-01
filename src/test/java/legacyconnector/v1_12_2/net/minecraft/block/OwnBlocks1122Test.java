@@ -43,6 +43,7 @@ class OwnBlocks1122Test {
         final Map<BlockPos, IBlockState> blocks = new HashMap<>();
         final Map<BlockPos, TileEntity> tiles = new HashMap<>();
         final List<String> told = new ArrayList<>();
+        final List<Object> carts = new ArrayList<>();
 
         Field() {
             super((LevelAccessor) null);
@@ -67,6 +68,12 @@ class OwnBlocks1122Test {
         @Override
         public TileEntity getTileEntity(BlockPos pos) {
             return tiles.get(pos);
+        }
+
+        @Override
+        @SuppressWarnings({"rawtypes", "unchecked"})
+        public List getEntitiesWithinAABB(Class kind, legacyconnector.v1_12_2.net.minecraft.util.math.AxisAlignedBB box) {
+            return carts.stream().filter(kind::isInstance).toList();
         }
 
         @Override
@@ -196,6 +203,18 @@ class OwnBlocks1122Test {
         field.blocks.put(AT.east().up(), rail.getDefaultState());
         rail.updateConnectedRails(field, AT, slope, true);
         assertEquals(List.of(AT.west(), AT.east().up()), rail.heard);
+    }
+
+    /** A mod's own command cart: the comparator behind the rail reads how often its last command worked. */
+    @Test
+    void aDetectorRailReadsAModsCommandCart() {
+        var field = new Field();
+        var cart = new legacyconnector.v1_12_2.net.minecraft.entity.item.EntityMinecartCommandBlock((World) null) {};
+        cart.getCommandBlockLogic().setSuccessCount(7);
+        field.carts.add(cart);
+        var rail = new BlockRailDetector() {};
+        assertEquals(0, rail.getComparatorInputOverride(rail.getDefaultState(), field, AT));
+        assertEquals(7, rail.getComparatorInputOverride(rail.getDefaultState().withProperty(BlockRailDetector.POWERED, true), field, AT));
     }
 
     @Test

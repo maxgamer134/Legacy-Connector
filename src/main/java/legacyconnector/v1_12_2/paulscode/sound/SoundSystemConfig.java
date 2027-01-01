@@ -56,4 +56,158 @@ public class SoundSystemConfig extends legacyconnector.v1_7_10.paulscode.sound.S
             @Override public javax.sound.sampled.AudioFormat getAudioFormat() { return codec.getAudioFormat(); }
         };
     }
+
+    // the settings both versions share, declared here as the library's class declares them: a coremod changes the methods of this class
+
+    public static synchronized void setNumberStreamingBuffers(int number) {
+        legacyconnector.v1_7_10.paulscode.sound.SoundSystemConfig.setNumberStreamingBuffers(number);
+    }
+
+    public static synchronized int getNumberStreamingBuffers() {
+        return legacyconnector.v1_7_10.paulscode.sound.SoundSystemConfig.getNumberStreamingBuffers();
+    }
+
+    public static synchronized void setStreamingBufferSize(int size) {
+        legacyconnector.v1_7_10.paulscode.sound.SoundSystemConfig.setStreamingBufferSize(size);
+    }
+
+    public static synchronized int getStreamingBufferSize() {
+        return legacyconnector.v1_7_10.paulscode.sound.SoundSystemConfig.getStreamingBufferSize();
+    }
+
+    public static synchronized void setMaxFileSize(int size) {
+        legacyconnector.v1_7_10.paulscode.sound.SoundSystemConfig.setMaxFileSize(size);
+    }
+
+    public static synchronized int getMaxFileSize() {
+        return legacyconnector.v1_7_10.paulscode.sound.SoundSystemConfig.getMaxFileSize();
+    }
+
+    public static synchronized void setFileChunkSize(int size) {
+        legacyconnector.v1_7_10.paulscode.sound.SoundSystemConfig.setFileChunkSize(size);
+    }
+
+    public static synchronized int getFileChunkSize() {
+        return legacyconnector.v1_7_10.paulscode.sound.SoundSystemConfig.getFileChunkSize();
+    }
+
+    public static synchronized void addLibrary(Class libraryClass) {
+        legacyconnector.v1_7_10.paulscode.sound.SoundSystemConfig.addLibrary(libraryClass);
+    }
+
+    public static synchronized void removeLibrary(Class libraryClass) {
+        legacyconnector.v1_7_10.paulscode.sound.SoundSystemConfig.removeLibrary(libraryClass);
+    }
+
+    public static synchronized java.util.LinkedList<Class> getLibraries() {
+        return legacyconnector.v1_7_10.paulscode.sound.SoundSystemConfig.getLibraries();
+    }
+
+    public static boolean libraryCompatible(Class libraryClass) {
+        return legacyconnector.v1_7_10.paulscode.sound.SoundSystemConfig.libraryCompatible(libraryClass);
+    }
+
+    public static String getLibraryTitle(Class libraryClass) {
+        return legacyconnector.v1_7_10.paulscode.sound.SoundSystemConfig.getLibraryTitle(libraryClass);
+    }
+
+    public static String getLibraryDescription(Class libraryClass) {
+        return legacyconnector.v1_7_10.paulscode.sound.SoundSystemConfig.getLibraryDescription(libraryClass);
+    }
+
+    public static boolean reverseByteOrder(Class libraryClass) {
+        return legacyconnector.v1_7_10.paulscode.sound.SoundSystemConfig.reverseByteOrder(libraryClass);
+    }
+
+    public static boolean midiCodec() {
+        return legacyconnector.v1_7_10.paulscode.sound.SoundSystemConfig.midiCodec();
+    }
+
+    public static synchronized void setDefaultAttenuation(int model) {
+        legacyconnector.v1_7_10.paulscode.sound.SoundSystemConfig.setDefaultAttenuation(model);
+    }
+
+    public static synchronized int getDefaultAttenuation() {
+        return legacyconnector.v1_7_10.paulscode.sound.SoundSystemConfig.getDefaultAttenuation();
+    }
+
+    public static synchronized float getDopplerFactor() {
+        return legacyconnector.v1_7_10.paulscode.sound.SoundSystemConfig.getDopplerFactor();
+    }
+
+    public static synchronized void setDopplerFactor(float factor) {
+        legacyconnector.v1_7_10.paulscode.sound.SoundSystemConfig.setDopplerFactor(factor);
+    }
+
+    public static synchronized float getDopplerVelocity() {
+        return legacyconnector.v1_7_10.paulscode.sound.SoundSystemConfig.getDopplerVelocity();
+    }
+
+    public static synchronized void setDopplerVelocity(float factor) {
+        legacyconnector.v1_7_10.paulscode.sound.SoundSystemConfig.setDopplerVelocity(factor);
+    }
+
+    public static synchronized void setSoundFilesPackage(String location) {
+        legacyconnector.v1_7_10.paulscode.sound.SoundSystemConfig.setSoundFilesPackage(location);
+    }
+
+    public static synchronized String getSoundFilesPackage() {
+        return legacyconnector.v1_7_10.paulscode.sound.SoundSystemConfig.getSoundFilesPackage();
+    }
+
+    public static synchronized void setStreamQueueFormatsMatch(boolean match) {
+        legacyconnector.v1_7_10.paulscode.sound.SoundSystemConfig.setStreamQueueFormatsMatch(match);
+    }
+
+    public static synchronized boolean getStreamQueueFormatsMatch() {
+        return legacyconnector.v1_7_10.paulscode.sound.SoundSystemConfig.getStreamQueueFormatsMatch();
+    }
+
+    public static synchronized String getOverrideMIDISynthesizer() {
+        return legacyconnector.v1_7_10.paulscode.sound.SoundSystemConfig.getOverrideMIDISynthesizer();
+    }
+
+    public static synchronized void setOverrideMIDISynthesizer(String name) {
+        legacyconnector.v1_7_10.paulscode.sound.SoundSystemConfig.setOverrideMIDISynthesizer(name);
+    }
+
+    public static synchronized void setNumberNormalChannels(int number) {
+        legacyconnector.v1_7_10.paulscode.sound.SoundSystemConfig.setNumberNormalChannels(number);
+    }
+
+    public static synchronized int getNumberNormalChannels() {
+        return legacyconnector.v1_7_10.paulscode.sound.SoundSystemConfig.getNumberNormalChannels();
+    }
+
+    public static synchronized void setNumberStreamingChannels(int number) {
+        legacyconnector.v1_7_10.paulscode.sound.SoundSystemConfig.setNumberStreamingChannels(number);
+    }
+
+    public static synchronized int getNumberStreamingChannels() {
+        return legacyconnector.v1_7_10.paulscode.sound.SoundSystemConfig.getNumberStreamingChannels();
+    }
+
+    public static synchronized void setDefaultRolloff(float rolloff) {
+        legacyconnector.v1_7_10.paulscode.sound.SoundSystemConfig.setDefaultRolloff(rolloff);
+    }
+
+    public static synchronized float getDefaultRolloff() {
+        return legacyconnector.v1_7_10.paulscode.sound.SoundSystemConfig.getDefaultRolloff();
+    }
+
+    public static synchronized void setDefaultFadeDistance(float distance) {
+        legacyconnector.v1_7_10.paulscode.sound.SoundSystemConfig.setDefaultFadeDistance(distance);
+    }
+
+    public static synchronized float getDefaultFadeDistance() {
+        return legacyconnector.v1_7_10.paulscode.sound.SoundSystemConfig.getDefaultFadeDistance();
+    }
+
+    public static synchronized void setMasterGain(float gain) {
+        legacyconnector.v1_7_10.paulscode.sound.SoundSystemConfig.setMasterGain(gain);
+    }
+
+    public static synchronized float getMasterGain() {
+        return legacyconnector.v1_7_10.paulscode.sound.SoundSystemConfig.getMasterGain();
+    }
 }

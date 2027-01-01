@@ -713,7 +713,8 @@ public final class LibraryBridges {
     public static Bridge bridgedBy(LegacyJar jar, List<Bridge> active) {
         for (Bridge b : active) {
             if (b.legacyModId == null || !b.serves(jar.version)) continue;
-            boolean named = jar.mods.isEmpty() ? jar.containerModIds.stream().anyMatch(id -> id.equalsIgnoreCase(b.legacyModId))
+            // a coremod's container (FML, from Minecraft 1.3 on) could still have the id its ModLoader build had: mod_NotEnoughItems in 1.3.2
+            boolean named = jar.mods.isEmpty() ? jar.containerModIds.stream().anyMatch(id -> id.equalsIgnoreCase(b.legacyModId) || id.equalsIgnoreCase("mod_" + b.legacyModId))
                     : jar.mods.stream().anyMatch(m -> m.legacyId.equalsIgnoreCase(b.legacyModId));
             if (named && holdsApi(jar, b)) return b;
         }

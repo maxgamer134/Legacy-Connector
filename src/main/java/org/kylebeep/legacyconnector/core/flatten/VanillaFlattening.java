@@ -439,6 +439,11 @@ public final class VanillaFlattening {
         return standIns.get(block);
     }
 
+    /** Whether the tables are there; the first question builds them. */
+    public static boolean built() {
+        return states != null;
+    }
+
     /** Whether other blocks of today read as this one ({@link #standIn}). */
     public static boolean standsForOthers(Block block) {
         initBlocks();

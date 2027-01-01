@@ -78,9 +78,9 @@ public final class LegacyShapedCraftingRecipe extends ShapedRecipe {
         return SERIALIZER.get();
     }
 
-    private static final class Serializer implements RecipeSerializer<LegacyShapedCraftingRecipe> {
+    static final class Serializer implements RecipeSerializer<LegacyShapedCraftingRecipe> {
         private static final MapCodec<LegacyShapedCraftingRecipe> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
-                ShapedRecipePattern.MAP_CODEC.forGetter(r -> r.pattern),
+                org.kylebeep.legacyconnector.core.recipe.WholeShape.MAP_CODEC.forGetter(r -> r.pattern),
                 ItemStack.STRICT_CODEC.fieldOf("result").forGetter(r -> r.base),
                 Codec.INT.fieldOf("index").forGetter(r -> r.index)).apply(i, LegacyShapedCraftingRecipe::new));
         private static final StreamCodec<RegistryFriendlyByteBuf, LegacyShapedCraftingRecipe> STREAM = StreamCodec.composite(

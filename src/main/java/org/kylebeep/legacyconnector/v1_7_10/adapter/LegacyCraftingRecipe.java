@@ -24,6 +24,7 @@ import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
+import org.kylebeep.legacyconnector.core.recipe.GridPlace;
 import org.kylebeep.legacyconnector.v1_7_10.bridge.RecipeBridge;
 
 /**
@@ -56,12 +57,12 @@ public final class LegacyCraftingRecipe implements CraftingRecipe {
      * The grid view for an input. The game tests every crafting recipe against the same input, so the last view of this thread is reused
      * for that input, as long as every slot still holds the input's own stack (a view has no state besides its slots; a recipe that put
      * something else in one gets a fresh view after it). The input is trimmed to its filled rows and columns; 1.7.10 handed over the whole grid, and
-     * recipes that ask its size (4 or 9 slots) or read fixed slots matched nothing smaller: the view is at least 3x3, the input in its upper left (#665).
+     * recipes that ask its size (4 or 9 slots) or read fixed slots matched nothing smaller (#665): the view is that grid, the input at its place in it ({@link GridPlace}).
      */
     static InventoryCrafting view(CraftingInput input) {
         long generation = LAST_VIEW.generation();
         View last = LAST_VIEW.get();
-        int width = gridSide(input.width()), size = width * gridSide(input.height());
+        int width = GridPlace.width(input), size = width * GridPlace.height(input);
         if (last != null && last.input() == input && last.items().size() == size) {
             boolean same = true;
             for (int i = 0; i < size && same; i++) same = last.items().get(i) == inputItem(input, width, i);
@@ -73,20 +74,16 @@ public final class LegacyCraftingRecipe implements CraftingRecipe {
         return inventory;
     }
 
-    private static int gridSide(int trimmed) {
-        return Math.max(3, trimmed);
-    }
-
     /** What slot {@code i} of a view {@code width} wide holds of the input. */
     private static ItemStack inputItem(CraftingInput input, int width, int i) {
-        int x = i % width, y = i / width;
-        return x < input.width() && y < input.height() ? input.getItem(x, y) : ItemStack.EMPTY;
+        int x = i % width - GridPlace.left(input), y = i / width - GridPlace.top(input);
+        return x >= 0 && y >= 0 && x < input.width() && y < input.height() ? input.getItem(x, y) : ItemStack.EMPTY;
     }
 
-    /** The slots of the view: the input in the upper left of a grid of at least 3x3. */
+    /** The slots of the view: the input at its place in the grid. */
     static NonNullList<ItemStack> gridItems(CraftingInput input) {
-        int width = gridSide(input.width());
-        NonNullList<ItemStack> items = NonNullList.withSize(width * gridSide(input.height()), ItemStack.EMPTY);
+        int width = GridPlace.width(input);
+        NonNullList<ItemStack> items = NonNullList.withSize(width * GridPlace.height(input), ItemStack.EMPTY);
         for (int i = 0; i < items.size(); i++) items.set(i, inputItem(input, width, i));
         return items;
     }
@@ -103,7 +100,7 @@ public final class LegacyCraftingRecipe implements CraftingRecipe {
                 return true;
             }
         };
-        return new InventoryCrafting(new TransientCraftingContainer(menu, gridSide(input.width()), gridSide(input.height()), items));
+        return new InventoryCrafting(new TransientCraftingContainer(menu, GridPlace.width(input), GridPlace.height(input), items));
     }
 
     static void failed(Throwable e) {
@@ -145,9 +142,9 @@ public final class LegacyCraftingRecipe implements CraftingRecipe {
         try {
             var extra = r.mcc$remainingItems(view(input));
             if (extra == null) return left;
-            int width = gridSide(input.width());
+            int width = GridPlace.width(input), first = GridPlace.top(input) * width + GridPlace.left(input);
             for (int i = 0; i < left.size(); i++) {
-                int slot = i / input.width() * width + i % input.width(); // the view's slot of this input slot
+                int slot = first + i / input.width() * width + i % input.width(); // the view's slot of this input slot
                 if (slot >= extra.length || extra[slot] == null) continue;
                 ItemStack modern = legacyconnector.v1_7_10.net.minecraft.item.ItemStack.mcc$toModern(extra[slot]);
                 if (!modern.isEmpty()) left.set(i, modern.copy());

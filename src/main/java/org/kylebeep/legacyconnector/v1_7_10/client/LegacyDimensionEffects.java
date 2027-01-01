@@ -27,6 +27,12 @@ import org.slf4j.LoggerFactory;
 public final class LegacyDimensionEffects extends DimensionSpecialEffects {
     private static final Logger LOG = LoggerFactory.getLogger("LegacyConnector/Dimensions");
     private static final Set<String> FAILED = ConcurrentHashMap.newKeySet();
+
+    /** Another world has other data for its dimensions: what failed in the last one gets a try of its own. */
+    public static void connected() {
+        FAILED.clear();
+    }
+
     private static final Set<String> REPORTED = ConcurrentHashMap.newKeySet();
 
     public LegacyDimensionEffects() {

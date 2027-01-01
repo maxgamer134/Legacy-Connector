@@ -24,9 +24,16 @@ public class BlockBush extends legacyconnector.v1_7_10.net.minecraft.block.Block
 
     {
         // Vanilla's plant defaults (1.7.10 BlockBush constructor): ticks to check its support, a small cross-shaped box.
-        setTickRandomly(true);
-        float f = 0.2F;
-        setBlockBounds(0.5F - f, 0.0F, 0.5F - f, 0.5F + f, f * 3.0F, 0.5F + f);
+        if (!mcc$later()) {
+            setTickRandomly(true);
+            float f = 0.2F;
+            setBlockBounds(0.5F - f, 0.0F, 0.5F - f, 0.5F + f, f * 3.0F, 0.5F + f);
+        }
+    }
+
+    /** A plant of the game that 1.7.10 never had: where it stands, how it grows and its boxes are as its block says. */
+    private boolean mcc$later() {
+        return mcc$vanilla != null && mcc$vanilla.legacyId() < 0;
     }
 
     /** 1.6.4's name of the support test (by block id); mods override it. The default is the 1.7.10 test. */
@@ -42,6 +49,7 @@ public class BlockBush extends legacyconnector.v1_7_10.net.minecraft.block.Block
 
     @Override
     public boolean canPlaceBlockAt(legacyconnector.v1_7_10.net.minecraft.world.World world, int x, int y, int z) {
+        if (mcc$later()) return super.canPlaceBlockAt(world, x, y, z);
         // 1.7.10 asks canBlockStay, which a plant may answer itself; for 1.6.4 and older mods the soil alone is asked, not the light
         // (the game's own plants too: the modern block would add its own soils' tag and a crop's light)
         return mcc$spotFree(world, x, y, z) && (NEEDS_LIGHT.get(getClass()) ? soilHolds(world, x, y, z) : canBlockStay(world, x, y, z));
@@ -68,6 +76,7 @@ public class BlockBush extends legacyconnector.v1_7_10.net.minecraft.block.Block
     /** 1.7.10 (Forge) tests the soil only; 1.6.4's BlockFlower also wanted light 8 or open sky (#326: 1.7.10 plants dropped in the dark). */
     @Override
     public boolean canBlockStay(legacyconnector.v1_7_10.net.minecraft.world.World world, int x, int y, int z) {
+        if (mcc$later()) return super.canBlockStay(world, x, y, z);
         if (NEEDS_LIGHT.get(getClass()) && world.getFullBlockLightValue(x, y, z) < 8 && !world.canBlockSeeTheSky(x, y, z)) return false;
         return soilHolds(world, x, y, z);
     }
@@ -85,7 +94,8 @@ public class BlockBush extends legacyconnector.v1_7_10.net.minecraft.block.Block
 
     @Override
     public void updateTick(legacyconnector.v1_7_10.net.minecraft.world.World world, int x, int y, int z, java.util.Random random) {
-        checkAndDropBlock(world, x, y, z);
+        if (mcc$later()) super.updateTick(world, x, y, z, random);
+        else checkAndDropBlock(world, x, y, z);
     }
 
     /** The 1.4.7 name of {@link #checkAndDropBlock}. */
@@ -103,7 +113,7 @@ public class BlockBush extends legacyconnector.v1_7_10.net.minecraft.block.Block
     @Override
     public legacyconnector.v1_7_10.net.minecraft.util.AxisAlignedBB getCollisionBoundingBoxFromPool(legacyconnector.v1_7_10.net.minecraft.world.World world, int x,
             int y, int z) {
-        return null;
+        return mcc$later() ? super.getCollisionBoundingBoxFromPool(world, x, y, z) : null;
     }
 
     @Override
@@ -119,6 +129,7 @@ public class BlockBush extends legacyconnector.v1_7_10.net.minecraft.block.Block
     @Override
     public legacyconnector.v1_7_10.net.minecraftforge.common.EnumPlantType getPlantType(legacyconnector.v1_7_10.net.minecraft.world.IBlockAccess world, int x, int y,
             int z) {
+        if (mcc$later()) return EnumPlantType.valueOf(org.kylebeep.legacyconnector.core.LaterBlocks.plantType((net.minecraft.world.level.block.Block) mcc$vanilla.modern()));
         // Forge asked which of the game's plants this is; every other plant, a mod's as well, is one of the plains
         if (this == Blocks.wheat || this == Blocks.carrots || this == Blocks.potatoes || this == Blocks.melon_stem || this == Blocks.pumpkin_stem) {
             return EnumPlantType.Crop;

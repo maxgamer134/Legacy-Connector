@@ -1,7 +1,6 @@
 package org.kylebeep.legacyconnector.v1_7_10.entity;
 
 import legacyconnector.v1_7_10.net.minecraft.entity.Entity;
-import legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -446,15 +445,9 @@ public class LegacyItemHost extends net.minecraft.world.entity.item.ItemEntity i
 
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
-        CompoundTag own = legacy == null ? null : LegacyHosts.ownData(tag, full -> {
-            legacy.mcc$writeEntityToNBT(new NBTTagCompound(full));
-            legacy.mcc$saveExtended(new NBTTagCompound(full));
-        });
+        CompoundTag own = legacy == null ? null : LegacyHosts.ownData(tag, legacy::mcc$saveHosted);
         if (own != null) {
-            unread.read(own, saved -> {
-                legacy.mcc$readEntityFromNBT(new NBTTagCompound(saved));
-                legacy.mcc$loadExtended(new NBTTagCompound(saved));
-            }, e -> LegacyHosts.nbtFailure(this, "reading", e));
+            unread.read(own, legacy::mcc$loadHosted, e -> LegacyHosts.nbtFailure(this, "reading", e));
         }
     }
 
@@ -462,10 +455,7 @@ public class LegacyItemHost extends net.minecraft.world.entity.item.ItemEntity i
     public void addAdditionalSaveData(CompoundTag tag) {
         if (legacy != null && !unread.write(tag)) {
             // a throwing writeEntityToNBT must not fail the chunk save: the last good legacy keys are saved instead
-            lastGoodNbt = org.kylebeep.legacyconnector.core.NbtSaveGuard.guardInPlace(tag, lastGoodNbt, () -> {
-                legacy.mcc$writeEntityToNBT(new NBTTagCompound(tag));
-                legacy.mcc$saveExtended(new NBTTagCompound(tag));
-            }, legacy, net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(getType()), blockPosition().toShortString());
+            lastGoodNbt = org.kylebeep.legacyconnector.core.NbtSaveGuard.guardInPlace(tag, lastGoodNbt, () -> legacy.mcc$saveHosted(tag), legacy, net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(getType()), blockPosition().toShortString());
         }
     }
 

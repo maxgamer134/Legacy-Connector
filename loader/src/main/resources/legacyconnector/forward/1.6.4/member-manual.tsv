@@ -58,6 +58,7 @@ R	cpw/mods/fml/common/event/FMLPreInitializationEvent	getModLog	()Ljava/util/log
 F	net/minecraft/client/gui/GuiButton	drawButton	visible
 # Missing-shim pass (links that were synthesized empty before): renamed enum constant and fields, sound manager, NBT names, server lists
 F	net/minecraft/util/EnumMovingObjectType	TILE	BLOCK
+F	net/minecraft/block/BlockStem	fruitType	field_149877_a
 F	net/minecraft/world/ChunkPosition	x	chunkPosX
 F	net/minecraft/world/ChunkPosition	y	chunkPosY
 F	net/minecraft/world/ChunkPosition	z	chunkPosZ

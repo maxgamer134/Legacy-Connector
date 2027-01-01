@@ -83,7 +83,7 @@ public class ListenerList {
     }
 
     /** Annotated handlers as Forge's {@link ASMEventHandler} entries; a listener a mod put into the list itself stays itself. */
-    private java.util.List<org.kylebeep.legacyconnector.core.event.ReflectiveEventBus.ListenerView> mcc$entries(EventBus bus,
+    java.util.List<org.kylebeep.legacyconnector.core.event.ReflectiveEventBus.ListenerView> mcc$entries(EventBus bus,
             java.util.List<org.kylebeep.legacyconnector.core.event.ReflectiveEventBus.ListenerView> views) {
         return views.stream().map(view -> {
             if (view.owner() instanceof IEventListener && view.name().equals(view.owner().getClass().getName())) return view;

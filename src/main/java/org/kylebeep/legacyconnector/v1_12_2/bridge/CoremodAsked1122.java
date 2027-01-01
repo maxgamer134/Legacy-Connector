@@ -192,16 +192,22 @@ public final class CoremodAsked1122 {
 
     /**
      * {@link #CHAT}, at the start or the end of the packet's handling. The modern game checks the text on the network thread and hands the rest to the server's,
-     * in order; the hooks go there too, before and after it.
+     * in order; the hooks go there too, before and after it. 1.12.2 called the method on the network thread first, where it handed itself to the server's
+     * ({@code PacketThreadUtil.checkThreadAndEnqueue}) and went no further: its start ran twice.
      */
     public static void chat(ServerPlayer player, String text, boolean end) {
-        player.server.execute(() -> {
+        inTurn(player.server.isSameThread(), end, player.server, () -> {
             if (!(EntityBridge1122.wrap(player) instanceof legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayerMP legacy)) return;
             Object connection = legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayerMP.mcc$get$connection(legacy);
             var packet = new legacyconnector.v1_12_2.net.minecraft.network.play.client.CPacketChatMessage(text);
             if (end) CHAT.end(connection, packet);
             else CHAT.start(connection, packet);
         });
+    }
+
+    static void inTurn(boolean onServerThread, boolean end, java.util.concurrent.Executor server, Runnable hooks) {
+        if (!end && !onServerThread) hooks.run();
+        server.execute(hooks);
     }
 
     static void touch() {}
@@ -247,9 +253,24 @@ public final class CoremodAsked1122 {
             if (hooked == null) return own;
             var before = new legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation(own.getNamespace(), own.getPath());
             Object answer = hooked.answer(before, renderer, view);
-            if (answer == before || !(answer instanceof legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation)) return own;
-            ResourceLocation modern = ResourceLocation.tryParse(answer.toString());
-            return modern == null ? own : modern;
+            return answer == before || !(answer instanceof legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation location) ? own : modern(location, own);
+        }
+
+        /**
+         * The texture the game knows by a legacy location, as {@code TextureManager.bindTexture} finds it: a mod's own pack, its name and the folders can differ
+         * today. A picture of the game's own under the same name stays: today's renderer draws today's model with it, not the old sheet made for an old model.
+         */
+        static ResourceLocation modern(legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation location, ResourceLocation own) {
+            try {
+                if ("minecraft".equals(location.getNamespace())) {
+                    ResourceLocation same = ResourceLocation.withDefaultNamespace(location.getPath());
+                    var game = net.minecraft.client.Minecraft.getInstance();
+                    if (same.equals(own) || game != null && game.getResourceManager().getResource(same).isPresent()) return same;
+                }
+                return legacyconnector.v1_12_2.net.minecraft.client.renderer.texture.TextureManager.mcc$modern(location);
+            } catch (net.minecraft.ResourceLocationException e) {
+                return own; // characters no name has today
+            }
         }
 
         // ---- screens: initGui()

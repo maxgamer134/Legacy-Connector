@@ -14,6 +14,7 @@ import java.util.function.IntPredicate;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 import net.minecraft.resources.ResourceLocation;
+import org.kylebeep.legacyconnector.core.WorldNotes;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -89,6 +90,7 @@ public final class ModernNumbers1122 {
         if (known != null) return known;
         int id = free(Set.of());
         numbers.put(key, id);
+        WorldNotes.gaveNumber("1.12.2");
         return id;
     }
 
@@ -102,8 +104,10 @@ public final class ModernNumbers1122 {
         Set<Integer> passed = new HashSet<>();
         for (ResourceLocation key : missing) {
             int id = free(passed);
-            if (!own.test(key)) numbers.put(key, id);
-            else if (!remembered) passed.add(id); // versions without a memory counted these too; the order they counted in cannot be rebuilt
+            if (!own.test(key)) {
+                numbers.put(key, id);
+                WorldNotes.gaveNumber("1.12.2");
+            } else if (!remembered) passed.add(id); // versions without a memory counted these too; the order they counted in cannot be rebuilt
         }
     }
 

@@ -50,6 +50,9 @@ class GeneratorAnswersTest {
         BEFORE.put("1.7.10 lake of lava", "d2d8b1659bc4abdc 9a223f3fe2d7e4f 6aca9d75");
         BEFORE.put("1.7.10 spring of water", "94cb06d9447ae79a 9058a0f565f9b766 5416e5d1");
         BEFORE.put("1.7.10 spring of lava", "94cb06d9447ae79a 6ad55b69cf13fb7c 66463b6f");
+        BEFORE.put("1.7.10 double plants", "92d24b376fe00d8 c9f1439dca1e3bad 1");
+        BEFORE.put("1.7.10 pumpkins", "d6dd2fac862d918 62d00733ada53a77 1");
+        BEFORE.put("1.7.10 big oak", "2a9b8f440f91f4b5 2d1a30dbf6cb943 1");
         BEFORE.put("1.12.2 ore 9", "13222029abc64989 c5230d5f0d2250c9 1");
         BEFORE.put("1.12.2 ore 33", "cbb6be9265e4fe65 b2db4457720af6dd 1");
         BEFORE.put("1.12.2 ore 20 in dirt", "7b042a21047684b0 c32f96fe437089e1 1");
@@ -62,6 +65,9 @@ class GeneratorAnswersTest {
         BEFORE.put("1.12.2 lake of lava", "d2d8b1659bc4abdc 9a223f3fe2d7e4f 6aca9d75");
         BEFORE.put("1.12.2 spring of water", "cf72049f06ab61b9 9058a0f565f9b766 fdaabc4f");
         BEFORE.put("1.12.2 spring of lava", "cf72049f06ab61b9 6ad55b69cf13fb7c d8b8ea1");
+        BEFORE.put("1.12.2 double plants", "92d24b376fe00d8 c9f1439dca1e3bad 1");
+        BEFORE.put("1.12.2 pumpkins", "d6dd2fac862d918 ae9f0e0235178827 1");
+        BEFORE.put("1.12.2 big oak", "7d6b61a3dc843f3d a40cf6711f2bac12 1");
     }
 
     @BeforeAll
@@ -118,7 +124,9 @@ class GeneratorAnswersTest {
         });
         asRecorded();
         assertEquals(EnumSet.allOf(Kind.class), asked);
-        assertEquals(600 * OldGenerators.all().size(), calls[0]);
+        // a big oak is asked for only where the ground holds a tree
+        int others = 600 * (OldGenerators.all().size() - 2);
+        assertTrue(calls[0] > others + 100 && calls[0] < others + 1200, calls[0] + " calls");
     }
 
     private static Map<BlockPos, BlockState> changed(GenRegionForTests region) {
@@ -136,6 +144,8 @@ class GeneratorAnswersTest {
         LegacyGenerators.answerWith((generator, land, random, x, y, z) -> result[0]);
         OldGenerators.all().forEach((name, generator) -> {
             var region = OldGenerators.region();
+            if (name.endsWith("big oak")) region.setBlock(new BlockPos(4, 29, 4), Blocks.GRASS_BLOCK.defaultBlockState(), 2);
+            var before = changed(region);
             var call = generator.apply(region);
             for (var one : new Result[] {Result.YES, Result.NO}) {
                 result[0] = one;
@@ -143,8 +153,66 @@ class GeneratorAnswersTest {
                 assertEquals(one == Result.YES, call.generate(random, 4, 30, 4), name);
                 assertEquals(new Random(5).nextLong(), random.nextLong(), name);
             }
-            assertEquals(Map.of(), changed(region), name);
+            assertEquals(before, changed(region), name);
         });
+    }
+
+    /** The old rules of a big oak: ground that holds a tree, wood through dirt, leaves only into air and leaves; one that a mod stretched stays the mod's. */
+    @Test
+    void aBigOak() {
+        var said = new ArrayList<Object>();
+        LegacyGenerators.answerWith((generator, land, random, x, y, z) -> {
+            said.add(land.kind());
+            assertSame(Blocks.OAK_LOG.defaultBlockState(), land.block());
+            var leaves = Blocks.OAK_LEAVES.defaultBlockState().setValue(net.minecraft.world.level.block.LeavesBlock.DISTANCE, 3);
+            var lying = land.block().setValue(net.minecraft.world.level.block.RotatedPillarBlock.AXIS, net.minecraft.core.Direction.Axis.X);
+            for (int i = 1; i <= 3; i++) said.addAll(List.of(land.takes(x + i, y, z), land.put(x + i, y, z, leaves)));
+            assertTrue(land.place(x, y, z));
+            assertTrue(land.put(x, y + 1, z, lying));
+            assertSame(land.block(), land.at(x, y, z));
+            assertSame(lying, land.at(x, y + 1, z));
+            assertSame(leaves, land.at(x + 1, y, z));
+            return Result.YES;
+        });
+        for (String version : List.of("1.7.10 ", "1.12.2 ")) {
+            var region = OldGenerators.region();
+            region.setBlock(new BlockPos(4, 89, 4), Blocks.GRASS_BLOCK.defaultBlockState(), 2);
+            region.setBlock(new BlockPos(4, 89, 9), Blocks.MYCELIUM.defaultBlockState(), 2);
+            region.setBlock(new BlockPos(6, 90, 4), Blocks.DIRT.defaultBlockState(), 2);
+            region.setBlock(new BlockPos(7, 90, 4), Blocks.STONE.defaultBlockState(), 2);
+            said.clear();
+            var tree = OldGenerators.all().get(version + "big oak").apply(region);
+            assertTrue(tree.generate(new Random(1), 4, 90, 4));
+            assertEquals(List.of(Kind.BIG_OAK, true, true, true, false, false, false), said, version);
+            said.clear();
+            assertFalse(tree.generate(new Random(1), 4, 90, 9), version);
+            assertFalse(tree.generate(new Random(1), 4, 95, 9), version);
+            assertEquals(List.of(), said, version);
+        }
+        var stretched = new legacyconnector.v1_7_10.net.minecraft.world.gen.feature.WorldGenBigTree(false);
+        stretched.setScale(2, 1, 1);
+        var region = OldGenerators.region();
+        region.setBlock(new BlockPos(4, 89, 4), Blocks.GRASS_BLOCK.defaultBlockState(), 2);
+        stretched.generate(legacyconnector.v1_7_10.net.minecraft.world.World.mcc$wrap(region), new Random(1), 4, 90, 4);
+        assertEquals(List.of(), said);
+    }
+
+    /** A tall plant is placed whole. */
+    @Test
+    void bothHalvesOfADoublePlant() {
+        LegacyGenerators.answerWith((generator, land, random, x, y, z) -> land.takes(x, y, z) && land.place(x, y, z) ? Result.YES : Result.NO);
+        for (String version : List.of("1.7.10 ", "1.12.2 ")) {
+            var region = OldGenerators.region();
+            region.setBlock(new BlockPos(4, 89, 4), Blocks.GRASS_BLOCK.defaultBlockState(), 2);
+            region.setBlock(new BlockPos(5, 89, 4), Blocks.STONE.defaultBlockState(), 2);
+            var plants = OldGenerators.all().get(version + "double plants").apply(region);
+            assertTrue(plants.generate(new Random(1), 4, 90, 4), version);
+            assertFalse(plants.generate(new Random(1), 5, 90, 4), version);
+            var lower = Blocks.LILAC.defaultBlockState();
+            assertSame(lower, region.getBlockState(new BlockPos(4, 90, 4)), version);
+            assertSame(lower.setValue(net.minecraft.world.level.block.DoublePlantBlock.HALF, net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER),
+                    region.getBlockState(new BlockPos(4, 91, 4)), version);
+        }
     }
 
     /** What stands in the region is the generator's own block with its metadata, where the addon put it. */

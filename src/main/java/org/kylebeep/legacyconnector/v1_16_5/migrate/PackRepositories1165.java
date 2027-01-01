@@ -17,7 +17,7 @@ import net.minecraft.server.packs.VanillaPackResourcesBuilder;
 import net.minecraft.server.packs.metadata.pack.PackMetadataSection;
 import net.minecraft.server.packs.repository.PackRepository;
 import net.minecraft.server.packs.repository.PackSource;
-import net.minecraft.server.packs.repository.RepositorySource;
+import org.kylebeep.legacyconnector.v1_19_2.migrate.OwnPackRepository1192;
 import org.kylebeep.legacyconnector.v1_19_2.migrate.PackResources1192;
 import org.kylebeep.legacyconnector.v1_19_2.migrate.PackConstructor1192;
 import org.kylebeep.legacyconnector.v1_19_2.migrate.RepositorySource1192;
@@ -66,14 +66,7 @@ public final class PackRepositories1165 {
 
     /** 1.16's {@code new PackRepository(constructor, sources...)}: the sources make their packs with that constructor (1.19.3 dropped it). */
     public static PackRepository newPackRepository(PackConstructor1192 constructor, RepositorySource1192[] sources) {
-        RepositorySource[] modern = new RepositorySource[sources.length];
-        for (int i = 0; i < sources.length; i++) {
-            RepositorySource1192 source = sources[i];
-            modern[i] = consumer -> source.loadPacks(pack -> {
-                if (pack != null) consumer.accept(pack);
-            }, constructor);
-        }
-        return new PackRepository(modern);
+        return new OwnPackRepository1192(constructor, sources);
     }
 
     /** 1.16's {@code repository.close()}: closed the packs it held open; 1.21.1's packs open their resources only while read. Nothing to do. */

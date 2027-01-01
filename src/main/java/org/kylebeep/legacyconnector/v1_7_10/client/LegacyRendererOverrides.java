@@ -141,8 +141,33 @@ public final class LegacyRendererOverrides {
         if (r != null) r.run();
     }
 
-    /** How far the eyes of the camera entity sit above the modern eye position, from the player's {@code yOffset} the mod set for the frame (1.62 is the normal one). */
+    /** How far a mod's {@code eyeHeight} moved the modern eye of the own player; 0 for every other entity. */
+    public static float eyeChange(net.minecraft.world.entity.Entity entity) {
+        if (entity == null || !present()) return 0.0F; // asked with every camera tick and frame: nothing is looked up without a mod of this version
+        return entity == net.minecraft.client.Minecraft.getInstance().player
+                && org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge.wrap(entity) instanceof legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayer player
+                ? player.mcc$appliedEyeChange() : 0.0F;
+    }
+
+    /** {@link #eyeChange} as far as the view of {@code camera} holds it in this frame ({@link EasedEye}). */
+    public static float heldEyeChange(net.minecraft.client.Camera camera, net.minecraft.world.entity.Entity entity, float partialTick) {
+        float change = eyeChange(entity);
+        if (!(camera instanceof EasedEye.Holder holder)) return change;
+        EasedEye eased = holder.legacyconnector$easedEye();
+        float held = eased.held(partialTick, change);
+        return placesCamera() ? held : held - eased.lag(partialTick, change); // the lag is off the view already
+    }
+
+    /** {@link #cameraRaise(net.minecraft.world.entity.Entity, double)} over the player's own eye, which holds all of the mod's change. */
     public static double cameraRaise(net.minecraft.world.entity.Entity entity) {
+        return cameraRaise(entity, eyeChange(entity));
+    }
+
+    /**
+     * How far the eyes of the camera entity sit above the modern eye position, from the player's {@code yOffset} the mod set for the frame (1.62 is the
+     * normal one). {@code held}: what that eye position holds of the mod's {@code eyeHeight} change.
+     */
+    public static double cameraRaise(net.minecraft.world.entity.Entity entity, double held) {
         if (entity != net.minecraft.client.Minecraft.getInstance().player || overriddenRenderer() == null) return 0.0;
         var legacy = org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge.wrap(entity);
         // 1.7.10's orientCamera translated by yOffset - 1.62 and read the eye position as posY - that: a smaller yOffset (Legends' giants subtract their size) lifts the eyes
@@ -151,8 +176,7 @@ public final class LegacyRendererOverrides {
         // 1.7.10's camera read posY and yOffset only, never Forge's eyeHeight field; the modern camera starts at the modern eye, which the size bridge
         // already moved for a mod's eyeHeight. A mod that sizes the player through both (eyeHeight for the game, yOffset for the camera) would lift
         // the camera twice: the change already in the modern eye is taken out again.
-        if (legacy instanceof legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayer player) raise -= player.mcc$appliedEyeChange();
-        return raise;
+        return raise - held;
     }
 
     /** What a render tick handler changed of the own player's eye height for this frame, which the modern camera's smoothed eye does not know. */
@@ -163,6 +187,20 @@ public final class LegacyRendererOverrides {
     /** How far the camera stands above the modern eye in this frame: the mod's renderer and its render tick together. */
     public static double eyeRaise(net.minecraft.world.entity.Entity entity) {
         return cameraRaise(entity) + frameEye(entity);
+    }
+
+    /** Whether a mod's own renderer places the camera now. */
+    public static boolean placesCamera() {
+        return overriddenRenderer() != null;
+    }
+
+    /** {@link #eyeRaise(net.minecraft.world.entity.Entity)} above the eye {@code camera} follows softly. */
+    public static double eyeRaise(net.minecraft.client.Camera camera, net.minecraft.world.entity.Entity entity, float partialTick) {
+        if (camera instanceof EasedEye.Holder holder && !placesCamera()) {
+            return entity != null && entity == net.minecraft.client.Minecraft.getInstance().player
+                    ? frameEye(entity) - holder.legacyconnector$easedEye().lag(partialTick, eyeChange(entity)) : frameEye(entity);
+        }
+        return cameraRaise(entity, heldEyeChange(camera, entity, partialTick)) + frameEye(entity);
     }
 
     /**

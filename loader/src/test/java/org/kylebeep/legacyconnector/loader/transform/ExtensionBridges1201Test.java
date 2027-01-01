@@ -130,4 +130,23 @@ class ExtensionBridges1201Test implements Opcodes {
         assertNotNull(call(own, "legacyconnector/v1_20_1/Caps1201", "defaultUnSidedHandler"));
         assertFalse(java.util.Arrays.stream(own.instructions.toArray()).anyMatch(i -> i.getOpcode() == INVOKESPECIAL));
     }
+
+    /** {@code IForgeItem.super.getEnchantmentLevel(..)} in a mod's interface: Forge's default, not the receiver's own method, which is the one that asks. */
+    @Test
+    void aSuperCallOfAnInterfaceReachesForgesDefault() {
+        String enchantment = "Lorg/kylebeep/legacyconnector/v1_20_1/migrate/LegacyEnchantment;", helper = "org/kylebeep/legacyconnector/v1_20_1/migrate/Round17Compat";
+        for (int opcode : new int[] {INVOKESPECIAL, INVOKEINTERFACE}) {
+            ClassNode sharp = type(ACC_PUBLIC | ACC_INTERFACE | ACC_ABSTRACT, "test/Sharp", "java/lang/Object", EXT + "IItemExtension");
+            MethodNode m = new MethodNode(ACC_PUBLIC, "getEnchantmentLevel", "(" + STACK + enchantment + ")I", null, null);
+            for (int i = 0; i < 3; i++) m.instructions.add(new VarInsnNode(ALOAD, i));
+            m.instructions.add(new MethodInsnNode(opcode, EXT + "IItemExtension", "getEnchantmentLevel", "(" + STACK + enchantment + ")I", true));
+            m.instructions.add(new InsnNode(IRETURN));
+            m.maxStack = 3;
+            m.maxLocals = 3;
+            sharp.methods.add(m);
+            apply(sharp);
+            MethodNode after = find(sharp, "getEnchantmentLevel", "(" + STACK + enchantment + ")I");
+            assertNotNull(call(after, helper, opcode == INVOKESPECIAL ? "defaultEnchantmentLevel" : "extensionEnchantmentLevel"));
+        }
+    }
 }

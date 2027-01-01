@@ -202,6 +202,7 @@ public final class Client1122 {
         LegacyParticles1122.register();
         modBus.addListener(LegacyParticles1122::onRegisterProviders);
         ParticleDraw1122.install();
+        GlobalTiles1122.register();
         ScreenEvents1122.register();
         ClientEvents1122.register();
         modBus.addListener(ClientEvents1122::onSoundEngineLoad);

@@ -78,7 +78,7 @@ class NativeLibraries1201PolicyTest {
                 type="required"
                 """;
         Map<String, Boolean> out = new LinkedHashMap<>();
-        NativeLibraries1201.parseDependencies(toml, out);
+        NativeLibraries1201.parseDependencies(toml, null, out);
         assertEquals(Map.of("geckolib", true, "jei", false, "curios", true), out);
     }
 

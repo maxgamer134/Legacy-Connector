@@ -3,3 +3,5 @@
 net/minecraftforge/client/model/generators/ExistingFileHelper	net/minecraftforge/common/data/ExistingFileHelper	hand
 net/minecraftforge/event/entity/EntityEvent$EyeHeight	net/minecraftforge/event/entity/EntityEvent$Size	hand
 net/minecraftforge/event/world/BlockEvent$HarvestDropsEvent	org/kylebeep/legacyconnector/v1_15_2/migrate/LegacyHarvestDrops1152	hand
+# Forge up to 1.16.1 wrote exceptions in its texts in another form ({0,exc,msg}, {0,exc,cls})
+net/minecraftforge/fml/ForgeI18n	org/kylebeep/legacyconnector/v1_15_2/migrate/ForgeI18n1152	hand

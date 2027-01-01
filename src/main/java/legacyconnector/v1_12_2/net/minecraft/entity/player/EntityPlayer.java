@@ -706,13 +706,15 @@ public abstract class EntityPlayer extends EntityLivingBase {
     }
 
     public float getDigSpeed(legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState state) {
-        return mcc$player().getDestroySpeed(org.kylebeep.legacyconnector.v1_12_2.bridge.StatesBridge1122.toModern(state));
+        return getDigSpeed(state, null);
     }
 
     public float getDigSpeed(legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState state, BlockPos pos) {
-        return mcc$player().getDigSpeed(org.kylebeep.legacyconnector.v1_12_2.bridge.StatesBridge1122.toModern(state), pos == null ? null : pos.mcc$modern());
+        // a refused BreakSpeed event is -1, which the old method answered as 0
+        return Math.max(0.0F, mcc$player().getDigSpeed(org.kylebeep.legacyconnector.v1_12_2.bridge.StatesBridge1122.toModern(state), pos == null ? null : pos.mcc$modern()));
     }
 
+    /** What the held stack says, then the mods' harvest check. */
     public boolean canHarvestBlock(legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState state) {
         return legacyconnector.v1_12_2.net.minecraftforge.event.ForgeEventFactory.doPlayerHarvestCheck(this, state, mcc$get$inventory(this).canHarvestBlock(state));
     }
@@ -1485,6 +1487,15 @@ public abstract class EntityPlayer extends EntityLivingBase {
         return Math.abs(mcc$x() - part.getX()) <= 3.0D && Math.abs(mcc$y() - part.getY()) <= 2.0D && Math.abs(mcc$z() - part.getZ()) <= 3.0D;
     }
 
+    /** A hit lets down what sits on the shoulders, at once in 1.12.2; the game waits until it has sat there for a second. */
+    @Override
+    public boolean attackEntityFrom(legacyconnector.v1_12_2.net.minecraft.util.DamageSource source, float amount) {
+        boolean hurt = super.attackEntityFrom(source, amount);
+        var p = mcc$player();
+        if (hurt && p != null && !(p.getShoulderEntityLeft().isEmpty() && p.getShoulderEntityRight().isEmpty())) spawnShoulderEntities();
+        return hurt;
+    }
+
     /** Lets the entities on both shoulders (parrots) down next to the player; the modern player holds them. */
     protected void spawnShoulderEntities() {
         var p = mcc$player();
@@ -1624,5 +1635,35 @@ public abstract class EntityPlayer extends EntityLivingBase {
 
     public static void mcc$set$renderOffsetZ(EntityPlayer e, float v) {
         e.mcc$local_renderOffsetZ = v;
+    }
+
+    private static legacyconnector.v1_12_2.net.minecraft.util.SoundEvent mcc$sound(net.minecraft.sounds.SoundEvent sound) {
+        return org.kylebeep.legacyconnector.v1_12_2.entity.Sounds1122.legacy(sound);
+    }
+
+    @Override
+    protected legacyconnector.v1_12_2.net.minecraft.util.SoundEvent getHurtSound(legacyconnector.v1_12_2.net.minecraft.util.DamageSource source) {
+        return mcc$sound(source == legacyconnector.v1_12_2.net.minecraft.util.DamageSource.ON_FIRE ? net.minecraft.sounds.SoundEvents.PLAYER_HURT_ON_FIRE
+                : source == legacyconnector.v1_12_2.net.minecraft.util.DamageSource.DROWN ? net.minecraft.sounds.SoundEvents.PLAYER_HURT_DROWN : net.minecraft.sounds.SoundEvents.PLAYER_HURT);
+    }
+
+    @Override
+    protected legacyconnector.v1_12_2.net.minecraft.util.SoundEvent getDeathSound() {
+        return mcc$sound(net.minecraft.sounds.SoundEvents.PLAYER_DEATH);
+    }
+
+    @Override
+    protected legacyconnector.v1_12_2.net.minecraft.util.SoundEvent getFallSound(int height) {
+        return mcc$sound(height > 4 ? net.minecraft.sounds.SoundEvents.PLAYER_BIG_FALL : net.minecraft.sounds.SoundEvents.PLAYER_SMALL_FALL);
+    }
+
+    @Override
+    protected legacyconnector.v1_12_2.net.minecraft.util.SoundEvent getSwimSound() {
+        return mcc$sound(net.minecraft.sounds.SoundEvents.PLAYER_SWIM);
+    }
+
+    @Override
+    protected legacyconnector.v1_12_2.net.minecraft.util.SoundEvent getSplashSound() {
+        return mcc$sound(net.minecraft.sounds.SoundEvents.PLAYER_SPLASH);
     }
 }

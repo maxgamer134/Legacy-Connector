@@ -13,7 +13,7 @@ class LiveMapTest {
     @Test
     void aKeptMapFollowsWhatPlays() {
         Map<String, String> playing = new HashMap<>();
-        Map<String, String> kept = new LiveMap<>(() -> new HashMap<>(playing), playing::get);
+        Map<String, String> kept = new LiveMap<>(() -> new HashMap<>(playing), playing::get, playing::remove);
         assertFalse(kept.containsKey("hum"));
         playing.put("hum", "1");
         assertTrue(kept.containsKey("hum"));
@@ -23,11 +23,14 @@ class LiveMapTest {
     }
 
     @Test
-    void changesAreIgnored() {
-        Map<String, String> playing = new HashMap<>(Map.of("hum", "1"));
-        Map<String, String> kept = new LiveMap<>(() -> new HashMap<>(playing), playing::get);
-        kept.put("other", "2");
+    void takingOutReachesTheStoreAndAddingDoesNot() {
+        Map<String, String> playing = new HashMap<>(Map.of("hum", "1", "bell", "2"));
+        Map<String, String> kept = new LiveMap<>(() -> new HashMap<>(playing), playing::get, playing::remove);
+        kept.put("other", "3");
+        assertEquals(Map.of("hum", "1", "bell", "2"), playing);
         assertEquals("1", kept.remove("hum"));
-        assertEquals(1, kept.size());
+        assertEquals(Map.of("bell", "2"), playing);
+        kept.values().removeIf("2"::equals);
+        assertTrue(playing.isEmpty());
     }
 }

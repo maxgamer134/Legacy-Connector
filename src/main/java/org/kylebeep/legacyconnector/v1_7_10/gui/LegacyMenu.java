@@ -16,8 +16,8 @@ import org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge;
 import org.kylebeep.legacyconnector.v1_7_10.bridge.GuiBridge;
 
 /**
- * Modern menu hosting a 1.7.10 {@link Container}. Clicking, dragging and slot syncing are done by modern code
- * through {@link LegacySlot}s; shift-click, validity, closing and progress bars call the legacy container.
+ * Modern menu hosting a 1.7.10 {@link Container}. Slot syncing is done by modern code through {@link LegacySlot}s; clicks, validity, closing and progress
+ * bars call the legacy container.
  */
 public class LegacyMenu extends AbstractContainerMenu {
     private final Container legacy;
@@ -25,8 +25,6 @@ public class LegacyMenu extends AbstractContainerMenu {
     private final Object clientGui;
     private final Player player;
     private boolean crafterAdded;
-    /** Whether the legacy container class overrides slotClick: every click then goes through it (it may swallow or rewrite them). */
-    private final boolean overridesSlotClick;
     private boolean inSlotClick;
     /** Whether the legacy container class overrides retrySlotClick: shift-clicks then run 1.7.10's algorithm, which calls it (see {@link #legacyQuickMove}). */
     private final boolean overridesRetrySlotClick;
@@ -38,7 +36,6 @@ public class LegacyMenu extends AbstractContainerMenu {
         this.legacy = legacy;
         this.clientGui = clientGui;
         this.player = playerInventory.player;
-        this.overridesSlotClick = !(legacy instanceof ModernMenuView1710) && org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyBlockAdapter.overrides(legacy, "slotClick", int.class, int.class, int.class, EntityPlayer.class);
         this.overridesRetrySlotClick = org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyBlockAdapter.overrides(legacy, "retrySlotClick", int.class, int.class, boolean.class, EntityPlayer.class);
         this.preDragEra = isPreDragEraClass(legacy.getClass());
         if (!(legacy instanceof ModernMenuView1710)) { // a mod's screen over the player's own inventory: that container stays the inventory's
@@ -127,7 +124,7 @@ public class LegacyMenu extends AbstractContainerMenu {
         if (type == ClickType.SWAP && button == OFFHAND_SWAP_BUTTON) return;
         if (slotId >= 0 && slotId < slots.size() && getSlot(slotId) instanceof LegacySlot slot
                 && slot.isAm2SpellBook() && swapAm2SpellBook(slot, button, type, player)) return;
-        if (!overridesSlotClick || inSlotClick || mustRunModern(preDragEra, type)) {
+        if (legacy instanceof ModernMenuView1710 || inSlotClick || mustRunModern(preDragEra, type)) {
             if (type == ClickType.QUICK_MOVE && legacyQuickMove(slotId, button, player)) return;
             super.clicked(slotId, button, type, player);
             return;
@@ -254,11 +251,38 @@ public class LegacyMenu extends AbstractContainerMenu {
         return true;
     }
 
-    /** The modern click algorithm, for {@code Container.slotClick} to fall back to. */
-    public void mcc$modernClick(int slotId, int button, int mode, EntityPlayer legacyPlayer) {
-        if (mode == 1 && legacyQuickMove(slotId, button, player)) return;
+    /**
+     * The modern game's part of a click, for {@code Container.slotClick}: false when it has none and 1.7.10's code does the whole click. A bundle on the cursor or
+     * in the slot (and modern mods' items and listeners like it) answers first; a container older than 1.5 has every click done by the modern algorithm.
+     */
+    public boolean mcc$modernClick(int slotId, int button, int mode, EntityPlayer legacyPlayer) {
+        if (mcc$runsOldClicks()) return mode == 0 && (button == 0 || button == 1) && stackedOn(slotId, button);
+        if (mode == 1 && legacyQuickMove(slotId, button, player)) return true;
         var types = ClickType.values();
         super.clicked(slotId, button, mode >= 0 && mode < types.length ? types[mode] : ClickType.PICKUP, player);
+        return true;
+    }
+
+    /** 1.7.10's code finds the stack on the cursor through the player's open window, so that has to be this one. */
+    public boolean mcc$runsOldClicks() {
+        if (preDragEra || player.containerMenu != this) return false;
+        for (var slot : slots) if (slot instanceof LegacySlot old && old.isAm2SpellBook()) return false;
+        return true;
+    }
+
+    /** What the modern game asks the two stacks of a click before it moves anything. */
+    private boolean stackedOn(int slotId, int button) {
+        if (slotId < 0 || slotId >= slots.size()) return false;
+        var slot = getSlot(slotId);
+        var there = slot.getItem();
+        var held = getCarried();
+        var action = button == 0 ? net.minecraft.world.inventory.ClickAction.PRIMARY : net.minecraft.world.inventory.ClickAction.SECONDARY;
+        var cursor = net.minecraft.world.entity.SlotAccess.of(this::getCarried, this::setCarried);
+        player.updateTutorialInventoryAction(held, there, action);
+        if (net.neoforged.neoforge.common.CommonHooks.onItemStackedOn(held, there, slot, action, player, cursor)) return true;
+        var features = player.level().enabledFeatures();
+        return held.isItemEnabled(features) && held.overrideStackedOnOther(slot, action, player)
+                || there.isItemEnabled(features) && there.overrideOtherStackedOnMe(held, slot, action, player, cursor);
     }
 
     /** The mod adds the player to the container's listeners itself (it opened the container by hand); the menu must not add another. */
@@ -380,6 +404,7 @@ public class LegacyMenu extends AbstractContainerMenu {
             return net.minecraft.world.item.ItemStack.EMPTY;
         }
         ItemStack result = legacy.transferStackInSlot(legacyPlayer(player), index);
+        legacy.mcc$transferred(result);
         return ItemStack.mcc$toModern(result);
     }
 

@@ -47,8 +47,10 @@ public final class VanillaSwap1710 {
 
     /** The replacement of one legacy block and the hooks its own classes declare. */
     public static final class BlockSwap {
-        final Block replacement;
-        final boolean collision, walk, fallen, tick, neighbor, added, broken, preDestroy, display, activated, clicked, placedBy, event, harvested, destroyed;
+        public final Block replacement;
+        /** The mod declares {@code onBlockAdded}. */
+        public final boolean added;
+        final boolean collision, walk, fallen, tick, neighbor, broken, preDestroy, display, activated, clicked, placedBy, event, harvested, destroyed;
         final boolean harvest, dropChance, ownDrops, removed, resistance;
         /** The tile entity is the mod's own, and the vanilla block holds it. */
         final boolean tiles;
@@ -289,7 +291,7 @@ public final class VanillaSwap1710 {
     }
 
     /** Why the vanilla block cannot run the replacement, or null. */
-    private static String misfit(Block replacement, Collection<net.minecraft.world.level.block.Block> moderns) {
+    static String misfit(Block replacement, Collection<net.minecraft.world.level.block.Block> moderns) {
         if (moderns.isEmpty()) return "no block of this version stands for it";
         boolean tiles;
         try {
@@ -515,36 +517,7 @@ public final class VanillaSwap1710 {
         return !other.isAir() && BlockBridge.rawLegacyBlock(other) == s.replacement;
     }
 
-    /** Positions whose onBlockAdded already ran in a placement of this tick, whose replayed call is left out. */
-    private static final Map<Long, Long> ADDED = new java.util.concurrent.ConcurrentHashMap<>();
-
-    private static long key(Level level, BlockPos pos) {
-        return pos.asLong() ^ ((long) System.identityHashCode(level) << 40);
-    }
-
-    /**
-     * 1.7.10 ran {@code onBlockAdded} inside {@code setBlock}, so before {@code onBlockPlacedBy}. A player's placement is captured here, and the game calls onPlace
-     * after the whole use: a block that takes a default direction in onBlockAdded would undo the player's. It runs now; its replay is left out for a
-     * block with a tile entity, as in Forge.
-     */
-    public static void addedFirst(BlockSwap s, Level level, BlockPos pos, BlockState state) {
-        if (!s.added || !s.placedBy || level.isClientSide || !level.captureBlockSnapshots) return;
-        BlockState old = null;
-        for (var snapshot : level.capturedBlockSnapshots) if (snapshot.getPos().equals(pos)) old = snapshot.getState();
-        if (old == null || same(s, old)) return;
-        state.onPlace(level, pos, old, false);
-        ADDED.put(key(level, pos), level.getGameTime());
-    }
-
-    private static boolean addedAlready(Level level, BlockPos pos) {
-        if (ADDED.isEmpty()) return false;
-        Long when = ADDED.remove(key(level, pos));
-        return when != null && when == level.getGameTime(); // an older one is of a placement that was cancelled
-    }
-
     public static boolean onPlace(BlockSwap s, Level level, BlockPos pos, BlockState old, Runnable vanilla) {
-        // Forge's replay (ForgeHooks.onPlaceItemIntoWorld) left out only the blocks with a tile entity: the others heard it a second time
-        if (s.added && addedAlready(level, pos) && s.replacement.hasTileEntity(world(level).getBlockMetadata(pos.getX(), pos.getY(), pos.getZ()))) return true;
         if (!s.added || same(s, old)) return false;
         forward("onBlockAdded", s, action(vanilla), () -> {
             s.replacement.onBlockAdded(world(level), pos.getX(), pos.getY(), pos.getZ());

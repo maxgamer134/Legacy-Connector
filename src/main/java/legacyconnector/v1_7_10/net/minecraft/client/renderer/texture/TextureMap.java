@@ -47,6 +47,10 @@ public class TextureMap extends AbstractTexture implements IIconRegister, ITicka
         for (Object o : mcc$get$listAnimatedSprites(this)) ((TextureAtlasSprite) o).updateAnimation();
     }
 
+    /** The icons whose class was handed its picture in this stitch, and the files that came out of it ({@code LegacySprites.askOwn}). */
+    public final java.util.Set<TextureAtlasSprite> mcc$asked = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
+    public final Map<String, java.util.function.Supplier<byte[]>> mcc$made = new java.util.HashMap<>();
+
     protected int mipmapLevels;
     protected int anisotropicFiltering = 1;
 

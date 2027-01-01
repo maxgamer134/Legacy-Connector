@@ -116,6 +116,11 @@ public final class OldGenerators {
             all.put("1.7.10 lake of lava", old1710(new legacyconnector.v1_7_10.net.minecraft.world.gen.feature.WorldGenLakes(legacyconnector.v1_7_10.net.minecraft.init.Blocks.lava)));
             all.put("1.7.10 spring of water", old1710(new legacyconnector.v1_7_10.net.minecraft.world.gen.feature.WorldGenLiquids(legacyconnector.v1_7_10.net.minecraft.init.Blocks.flowing_water)));
             all.put("1.7.10 spring of lava", old1710(new legacyconnector.v1_7_10.net.minecraft.world.gen.feature.WorldGenLiquids(legacyconnector.v1_7_10.net.minecraft.init.Blocks.flowing_lava)));
+            var lilacs = new legacyconnector.v1_7_10.net.minecraft.world.gen.feature.WorldGenDoublePlant();
+            lilacs.func_150548_a(1);
+            all.put("1.7.10 double plants", old1710(lilacs));
+            all.put("1.7.10 pumpkins", old1710(new legacyconnector.v1_7_10.net.minecraft.world.gen.feature.WorldGenPumpkin()));
+            all.put("1.7.10 big oak", old1710(new legacyconnector.v1_7_10.net.minecraft.world.gen.feature.WorldGenBigTree(false)));
         }
         all.put("1.12.2 ore 9", old1122(new legacyconnector.v1_12_2.net.minecraft.world.gen.feature.WorldGenMinable(
                 legacyconnector.v1_12_2.net.minecraft.init.Blocks.IRON_ORE.getDefaultState(), 9)));
@@ -135,6 +140,11 @@ public final class OldGenerators {
         all.put("1.12.2 lake of lava", old1122(new legacyconnector.v1_12_2.net.minecraft.world.gen.feature.WorldGenLakes(legacyconnector.v1_12_2.net.minecraft.init.Blocks.LAVA)));
         all.put("1.12.2 spring of water", old1122(new legacyconnector.v1_12_2.net.minecraft.world.gen.feature.WorldGenLiquids(legacyconnector.v1_12_2.net.minecraft.init.Blocks.FLOWING_WATER)));
         all.put("1.12.2 spring of lava", old1122(new legacyconnector.v1_12_2.net.minecraft.world.gen.feature.WorldGenLiquids(legacyconnector.v1_12_2.net.minecraft.init.Blocks.FLOWING_LAVA)));
+        var lilacs = new legacyconnector.v1_12_2.net.minecraft.world.gen.feature.WorldGenDoublePlant();
+        lilacs.setPlantType(legacyconnector.v1_12_2.net.minecraft.block.BlockDoublePlant.EnumPlantType.SYRINGA);
+        all.put("1.12.2 double plants", old1122(lilacs));
+        all.put("1.12.2 pumpkins", old1122(new legacyconnector.v1_12_2.net.minecraft.world.gen.feature.WorldGenPumpkin()));
+        all.put("1.12.2 big oak", old1122(new legacyconnector.v1_12_2.net.minecraft.world.gen.feature.WorldGenBigTree(false)));
         return all;
     }
 

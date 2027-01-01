@@ -373,10 +373,19 @@ public final class DeferredGenWrites {
      * when the chunk is loaded again.
      */
     public static void whenLoadedAgain(ServerLevel level, BlockPos pos, BlockState state) {
+        whenLoadedAgain(level, pos, state, 0);
+    }
+
+    /** A metadata write, or the same state again, to a block of {@link #whenLoadedAgain}: what the block's {@code onBlockAdded} makes of itself gives way to it. */
+    public static void metadataWhenLoadedAgain(ServerLevel level, BlockPos pos, BlockState state) {
+        whenLoadedAgain(level, pos, state, SET_AGAIN);
+    }
+
+    private static void whenLoadedAgain(ServerLevel level, BlockPos pos, BlockState state, int mark) {
         BlockState old = pendingState(level, pos);
         if (old != null) endTile(level, pos, old, state);
         if (overIntercepted(level, pos, state, -1)) return;
-        int id = net.minecraft.world.level.block.Block.getId(state), source = source("a chunk that was unloaded");
+        int id = net.minecraft.world.level.block.Block.getId(state) | mark, source = source("a chunk that was unloaded");
         queue(level, key(pos), w -> merge(w, pos.getX(), pos.getY(), pos.getZ(), id, source, true, true));
     }
 

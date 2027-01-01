@@ -185,6 +185,10 @@ public final class Assets1710 implements GeneratedPack.Contributor {
         if (client) legacyconnector.v1_7_10.net.minecraft.client.renderer.texture.TextureMap.mcc$loadOwnAgain();
         // this pass's subscribers replace the copies earlier icon passes left (ReflectiveEventBus.IconPass), before Post reaches them
         pass.close();
+        if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) {
+            org.kylebeep.legacyconnector.v1_7_10.client.LegacySprites.askOwn(blocks, true);
+            org.kylebeep.legacyconnector.v1_7_10.client.LegacySprites.askOwn(items, false);
+        }
         // As 1.7.10: every icon is registered, the atlas is stitched, then TextureStitchEvent.Post lets mods set up icons
         // that derive from the stitched ones (Chisel's leaves and connected textures); models read the icons after that.
         // (There is no atlas yet, so UVs are not final; the event fires again once the real atlas exists, see postStitched.)

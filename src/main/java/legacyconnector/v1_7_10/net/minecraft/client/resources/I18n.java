@@ -8,6 +8,12 @@ public class I18n {
     private static Locale i18nLocale = new Locale(Locale.mcc$shown());
 
     public static String format(String key, Object... args) {
-        return args == null || args.length == 0 ? StatCollector.translateToLocal(key) : StatCollector.translateToLocalFormatted(key, args);
+        String text = StatCollector.translateToLocal(key);
+        if (text == null || text.indexOf('%') < 0) return text;
+        try {
+            return String.format(text, args); // without values too: "%%" is one sign
+        } catch (java.util.IllegalFormatException e) {
+            return "Format error: " + text;
+        }
     }
 }

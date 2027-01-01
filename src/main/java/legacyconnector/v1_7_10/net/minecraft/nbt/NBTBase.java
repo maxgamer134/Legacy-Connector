@@ -45,6 +45,11 @@ public abstract class NBTBase {
 
     public abstract Tag mcc$modern();
 
+    /** The data of the tag, without its type and name. Not open in the game, mods look it up by its name. */
+    public void write(java.io.DataOutput output) throws java.io.IOException {
+        mcc$modern().write(output);
+    }
+
     protected String getString() {
         return toString();
     }

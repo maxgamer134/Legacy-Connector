@@ -41,7 +41,7 @@ public final class CapturedUse {
                 var pos = snapshot.getPos();
                 var before = snapshot.getState();
                 var now = level.getBlockState(pos);
-                if (now != before) now.onPlace(level, pos, before, false);
+                if (now != before && PlacedAdds.afterUse(now)) now.onPlace(level, pos, before, false);
                 level.markAndNotifyBlock(pos, level.getChunkAt(pos), before, now, snapshot.getFlags(), 512);
             }
         } finally {

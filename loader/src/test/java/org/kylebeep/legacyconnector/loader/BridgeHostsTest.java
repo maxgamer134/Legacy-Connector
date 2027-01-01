@@ -99,6 +99,20 @@ class BridgeHostsTest {
         }
     }
 
+    /** NEI 1.4.0.5 for Minecraft 1.3.2 is a coremod whose container is still called mod_NotEnoughItems: it loaded beside JEI, half of its classes on the bridge's. */
+    @Test
+    void aCoremodContainerWithTheModLoaderIdIsTheLibrary() throws IOException {
+        for (LegacyVersion source : new LegacyVersion[] {LegacyVersion.V1_3_2, null}) {
+            LegacyJar nei = jar(LegacyVersion.V1_4_7, source, "mod_NotEnoughItems", null, "codechicken/nei/api/API");
+            nei.mods.clear();
+            assertNull(bridgeOf(nei), "no id at all");
+            nei.containerModIds.add("mod_NotEnoughItems");
+            assertNotNull(bridgeOf(nei));
+        }
+        // the ModLoader build before that is a mod with a class of this name, and stays hosted with an API of its own
+        assertNull(bridgeOf(jar(LegacyVersion.V1_4_7, LegacyVersion.V1_2_5, "mod_NotEnoughItems", null, "codechicken/nei/api/API")));
+    }
+
     @Test
     void aBuildForAnotherVersionIsNotReplaced() throws IOException {
         assertNotNull(bridgeOf(jar(LegacyVersion.V1_7_10, null, "Forestry", null, "forestry/api/core/ForestryAPI")));

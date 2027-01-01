@@ -37,6 +37,11 @@ public class WorldGenBigTree extends WorldGenAbstractTree {
 
     @Override
     public boolean generate(World worldIn, Random rand, BlockPos position) {
+        if (org.kylebeep.legacyconnector.api.internal.GeneratorAnswers.answered() && worldIn != null && position != null && mcc$canSustain(worldIn, position.down())) {
+            Boolean answered = org.kylebeep.legacyconnector.api.internal.GeneratorAnswers.oak1122(this, worldIn, rand, position, pos -> isReplaceable(worldIn, pos), pos -> mcc$airOrLeaves(worldIn, pos),
+                    (pos, state) -> mcc$setModern(worldIn, pos, state));
+            if (answered != null) return answered;
+        }
         return grow(worldIn, rand, position);
     }
 

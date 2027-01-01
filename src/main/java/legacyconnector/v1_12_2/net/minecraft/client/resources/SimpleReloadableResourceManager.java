@@ -111,6 +111,11 @@ public class SimpleReloadableResourceManager implements IReloadableResourceManag
         }
     }
 
+    /** A mod asked for a refresh, which told every listener before it returned. */
+    public void mcc$asked() {
+        for (var l : reloadListeners) notify(l, false);
+    }
+
     /** Called after the game reloaded its resources. */
     public void mcc$reloaded() {
         synchronized (toldBeforeStitch()) {
@@ -365,6 +370,12 @@ public class SimpleReloadableResourceManager implements IReloadableResourceManag
                 out.add(new Resource(location, horse, null, "vanilla"));
                 return;
             }
+            // sheets put together from today's files (all paintings, the map markers), as they are for binding
+            byte[] sheet = location.getNamespace().equals("minecraft") ? org.kylebeep.legacyconnector.v1_7_10.client.LegacyEntityTextures.sheetFile(path) : null;
+            if (sheet != null) {
+                out.add(new Resource(location, sheet, null, "vanilla"));
+                return;
+            }
             var id = net.minecraft.resources.ResourceLocation.tryBuild(org.kylebeep.legacyconnector.v1_12_2.UnitIds1122.own(location.getNamespace()), path);
             if (id == null) id = location.mcc$modern();
             for (var r : manager.getResourceStack(id)) {
@@ -390,10 +401,6 @@ public class SimpleReloadableResourceManager implements IReloadableResourceManag
                     try (var in = supplier.get()) {
                         out.add(new Resource(location, org.kylebeep.legacyconnector.core.pack.GreyPng.coloured(in.readAllBytes()), null, "vanilla"));
                     }
-                } else if (location.getNamespace().equals("minecraft") && path.equals("textures/painting/paintings_kristoffer_zetterstrand.png")) {
-                    // 1.12's sheet of all paintings, split into a file per painting since: composed, as it is for binding
-                    byte[] sheet = org.kylebeep.legacyconnector.v1_7_10.client.LegacyEntityTextures.paintingsPng(manager);
-                    if (sheet != null) out.add(new Resource(location, sheet, null, "vanilla"));
                 }
             }
         }

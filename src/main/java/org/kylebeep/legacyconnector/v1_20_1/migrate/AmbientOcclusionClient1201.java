@@ -4,6 +4,7 @@ import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.common.util.TriState;
 
@@ -37,6 +38,17 @@ public final class AmbientOcclusionClient1201 {
         MethodHandle byState = below > 1 ? BY_STATE.get(c) : null;
         if (byState != null) return run(model, 1, outer, byState, state);
         return TriState.DEFAULT;
+    }
+
+    /** Forge 37 to 47 {@code IForgeBakedModel.useAmbientOcclusion(state)}, asked by an override: the model's own flag. */
+    public static boolean byDefault(BakedModel self, BlockState state) {
+        return self.useAmbientOcclusion();
+    }
+
+    /** Forge 41 to 47 {@code useAmbientOcclusion(state, renderType)}, asked by an override: {@code useAmbientOcclusion(state)}. */
+    public static boolean byDefault(BakedModel self, BlockState state, RenderType type) {
+        MethodHandle own = BY_STATE.get(self.getClass());
+        return own == null ? self.useAmbientOcclusion() : run(self, 1, RUNNING.get(), own, state).isTrue();
     }
 
     private static TriState run(Object model, int level, Running outer, MethodHandle own, Object... args) {

@@ -39,7 +39,7 @@ public class EntityPotion extends EntityThrowable {
     }
 
     /** The bottle thrown: the game's own potion holds it itself. */
-    private ItemStack mcc$thrown() {
+    public ItemStack mcc$thrown() {
         var t = mcc$games();
         return t != null ? ItemStack.mcc$wrap(t.getItem()) : potionDamage;
     }
@@ -71,6 +71,12 @@ public class EntityPotion extends EntityThrowable {
     }
 
     public void setPotionDamage(int damage) {
+        var t = mcc$games();
+        if (t != null && (t.getItem().is(net.minecraft.world.item.Items.POTION) || t.getItem().is(net.minecraft.world.item.Items.SPLASH_POTION))) {
+            t.setItem(org.kylebeep.legacyconnector.v1_7_10.bridge.ItemBridge.withLegacyDamage(legacyconnector.v1_7_10.net.minecraft.init.Items.potionitem,
+                    t.getItem().copy(), damage));
+            return;
+        }
         ItemStack thrown = mcc$thrown();
         if (thrown == null) thrown = new ItemStack(legacyconnector.v1_7_10.net.minecraft.init.Items.potionitem, 1, 0);
         thrown.setItemDamage(damage);

@@ -66,7 +66,10 @@ public final class Minecraft1122 {
     }
 
     public static void refreshResources() {
-        org.kylebeep.legacyconnector.core.client.LegacyResourceRefresh.request();
+        org.kylebeep.legacyconnector.core.client.LegacyResourceRefresh.request(() -> {
+            if (legacyconnector.v1_12_2.net.minecraft.client.Minecraft.getMinecraft().getResourceManager()
+                    instanceof legacyconnector.v1_12_2.net.minecraft.client.resources.SimpleReloadableResourceManager manager) manager.mcc$asked();
+        });
     }
 
     public static void resize() {

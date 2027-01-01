@@ -49,8 +49,10 @@ public final class Round9Compat {
         return (ServerLevel) entity.level();
     }
 
-    /** The old {@code looting} argument: the looting level of what the damage source's attacker holds (the new method has no such argument). */
+    /** The old {@code looting} argument: the looting level of what the damage source's attacker holds (the new method has no such argument), as
+     *  the handlers of {@code LootingLevelEvent} changed it while a mob's death is handled. */
     public static int looting(DamageSource source) {
+        if (DeathLooting1201.active()) return DeathLooting1201.read();
         if (source != null && source.getEntity() instanceof LivingEntity killer && MigrateContext.registries() != null) {
             Holder<Enchantment> looting = MigrateContext.registries().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.LOOTING);
             return killer.getMainHandItem().getEnchantmentLevel(looting);

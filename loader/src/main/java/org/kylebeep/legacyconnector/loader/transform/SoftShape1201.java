@@ -14,9 +14,10 @@ import org.objectweb.asm.Type;
  *   <li>{@link Treatment#NOOP}: a void method (notification, listener registration, setter), unless its name says it moves or destroys data.</li>
  *   <li>{@link Treatment#DEFAULT}: a pure query (getter-like name, at most three simple arguments) returning boolean, a number, a String, a
  *       collection, map, Optional, stream, iterator or a nullable reference: the empty/zero/null answer.</li>
- *   <li>{@link Treatment#LOST}: a method that writes or reads data (its name, or a void one given a tag, stream, buffer or file) and answers nothing, yes or
- *       no, a tag or JSON: one error line per mod and member, and the call goes on with an empty answer. The game saves a chunk, a player or a level's data
- *       as a whole, so a throw there would lose the rest of it too.</li>
+ *   <li>{@link Treatment#LOST}: a method that puts data into a tag or JSON object, or reads it from one: one error line per mod and member, and the call goes
+ *       on with an empty answer. The game saves a chunk, a player or a level's data as a whole, so a throw there would lose the rest of it too. A method
+ *       that is given a stream, a writer or a packet buffer, or writes a file, throws instead: a file that is cut off must not take the place of a good one,
+ *       and whoever reads a packet would take every later value for another.</li>
  *   <li>{@link Treatment#THROW}: everything else (constructors, factories, state-changing calls that return a value, calls of a class that does
  *       not exist): a {@code SoftLinkException} naming the mod and the member, caught at the load boundary.</li>
  * </ul>
@@ -38,7 +39,13 @@ public final class SoftShape1201 {
             "grow", "give", "take", "drain", "fill", "commit", "flush", "serialize", "encode", "dump");
     /** Those of them that write data: what they leave out is said, and the save they are part of goes on. */
     private static final List<String> WRITES = List.of("write", "save", "store", "commit", "flush", "serialize", "encode", "dump");
-    private static final Pattern DATA_TYPES = Pattern.compile("Lnet/minecraft/nbt/|Ljava/io/(?:Data)?(?:Out|In)put|Ljava/io/File;|Ljava/nio/file/Path;|ByteBuf;");
+    private static final List<String> READS = List.of("read", "load", "deserialize", "decode");
+    /** One piece among others, which are kept. */
+    private static final Pattern PIECE = Pattern.compile("Lnet/minecraft/nbt/\\w*Tag;|Lcom/google/gson/Json(?:Object|Element|Array);");
+    /** What is written or read from one end to the other. */
+    private static final Pattern STREAM = Pattern.compile("Ljava/io/(?:\\w*(?:Output|Input|Writer|Reader)\\w*|RandomAccessFile);|Ljava/nio/channels/|ByteBuf;|Lcom/google/gson/stream/");
+    private static final Pattern FILE = Pattern.compile("Ljava/io/File;|Ljava/nio/file/Path;");
+    private static final Pattern STREAM_OWNER = Pattern.compile("ByteBuf$|/NbtIo$|/RegionFile\\w*$|/IOWorker$|(?:Output|Input)Stream$|Writer$");
     /** Name prefixes of a factory: its non-null result is used by the caller. */
     private static final List<String> FACTORY = List.of("create", "new", "make", "build", "of", "from", "copy", "parse", "register", "wrap",
             "instance", "builder", "with", "decode", "load", "open", "supply", "generate", "produce", "spawn");
@@ -48,19 +55,22 @@ public final class SoftShape1201 {
     private SoftShape1201() {}
 
     /**
+     * @param owner the class the call names, or null
      * @param name method name, {@code desc} its descriptor
      * @param fluent the call is non-static, the class exists and the result is a supertype of the receiver (the caller worked that out)
      * @param construction the caller is a constructor, static initializer or their lambdas
      * @param classExists the owner class exists (a call on a class 1.21.1 lacks always throws)
      */
-    public static Decision decide(String name, String desc, boolean fluent, boolean construction, boolean classExists) {
+    public static Decision decide(String owner, String name, String desc, boolean fluent, boolean construction, boolean classExists) {
         Type r = Type.getReturnType(desc);
         name = withoutModPrefix(name);
         if (fluent) return new Decision(Treatment.FLUENT, Answer.VOID);
         if (!classExists || name.equals("<init>") || name.equals("<clinit>")) return new Decision(Treatment.THROW, Answer.VOID);
-        boolean writes = startsWithAny(name, WRITES) || name.equals("setDirty") || name.equals("markDirty"), data = startsWithAny(name, DATA);
-        if (writes || !data && r.getSort() == Type.VOID && DATA_TYPES.matcher(desc).find()) {
-            Answer left = written(r);
+        boolean writes = startsWithAny(name, WRITES), data = startsWithAny(name, DATA), nothing = r.getSort() == Type.VOID;
+        if (name.equals("setDirty") || name.equals("markDirty")) return nothing ? new Decision(Treatment.LOST, Answer.VOID) : new Decision(Treatment.THROW, Answer.VOID);
+        if (writes || nothing && !data) {
+            if (whole(owner, desc, writes || startsWithAny(name, READS))) return new Decision(Treatment.THROW, Answer.VOID);
+            Answer left = PIECE.matcher(desc).find() && !name.startsWith("render") ? written(r) : null;
             if (left != null) return new Decision(Treatment.LOST, left);
         }
         if (r.getSort() == Type.VOID) return data ? new Decision(Treatment.THROW, Answer.VOID) : new Decision(Treatment.NOOP, Answer.VOID);
@@ -91,6 +101,12 @@ public final class SoftShape1201 {
         if (cut <= 0 || cut == name.length() - 1) return name;
         String rest = name.substring(cut + 1);
         return startsWithAny(rest, QUERY) || startsWithAny(rest, DATA) || startsWithAny(rest, FACTORY) ? rest : name;
+    }
+
+    /** Whether what the method writes or reads is a whole file, stream or packet, in which nothing may be left out. {@code named}: its name says it writes or reads. */
+    private static boolean whole(String owner, String desc, boolean named) {
+        String args = desc.substring(0, desc.indexOf(')'));
+        return STREAM.matcher(args).find() || named && (FILE.matcher(args).find() || owner != null && STREAM_OWNER.matcher(owner).find());
     }
 
     /** The answer of a method that was to write data, null when the caller cannot go on without a real one. */

@@ -6,6 +6,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
+import org.kylebeep.legacyconnector.loader.LegacyVersion;
+import org.kylebeep.legacyconnector.loader.mapping.NotchNames;
+import org.objectweb.asm.ClassReader;
+import org.objectweb.asm.ClassWriter;
 import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.tree.AbstractInsnNode;
 import org.objectweb.asm.tree.ClassNode;
@@ -97,5 +101,66 @@ class CoremodAddedFieldsTest {
         assertEquals("(Ljava/lang/Object;ILjava/lang/String;)V", call.desc);
         InsnList getLong = CoremodAddedFields.access(new FieldInsnNode(Opcodes.GETFIELD, SECTION, "time", "J"), SECTION);
         assertTrue(((MethodInsnNode) getLong.getLast()).desc.endsWith(")J"));
+    }
+
+    private static byte[] cls(String name, String parent, String field, String desc, String accessed) {
+        ClassWriter w = new ClassWriter(ClassWriter.COMPUTE_MAXS);
+        w.visit(Opcodes.V1_6, Opcodes.ACC_PUBLIC, name, null, parent, null);
+        if (field != null) w.visitField(Opcodes.ACC_PUBLIC, field, desc, null, null).visitEnd();
+        if (accessed != null) {
+            var m = w.visitMethod(Opcodes.ACC_STATIC, "tie", "(L" + accessed + ";)V", null, null);
+            m.visitCode();
+            m.visitVarInsn(Opcodes.ALOAD, 0);
+            m.visitInsn(Opcodes.ICONST_1);
+            m.visitFieldInsn(Opcodes.PUTFIELD, accessed, "tied", "Z");
+            m.visitVarInsn(Opcodes.ALOAD, 0);
+            m.visitFieldInsn(Opcodes.GETFIELD, accessed, "other", desc);
+            m.visitInsn(Opcodes.POP);
+            m.visitInsn(Opcodes.RETURN);
+            m.visitMaxs(0, 0);
+            m.visitEnd();
+        }
+        w.visitEnd();
+        return w.toByteArray();
+    }
+
+    private static List<String> calls(byte[] bytes) {
+        ClassNode node = new ClassNode();
+        new ClassReader(bytes).accept(node, 0);
+        List<String> out = new java.util.ArrayList<>();
+        for (MethodNode m : node.methods) {
+            for (AbstractInsnNode i : m.instructions) {
+                if (i instanceof LdcInsnNode l) out.add(String.valueOf(l.cst));
+                else if (i instanceof MethodInsnNode call) out.add(call.name);
+                else if (i instanceof FieldInsnNode f) out.add(f.owner + "." + f.name);
+            }
+        }
+        return out;
+    }
+
+    /** The jars of the id-based versions name the game's classes by their obfuscated names, the scan lists the added fields by the readable ones. */
+    @Test
+    void anObfuscatedJarReachesTheAddedFields() {
+        for (LegacyVersion version : new LegacyVersion[] {LegacyVersion.V1_4_7, LegacyVersion.V1_5_2, LegacyVersion.V1_6_4}) {
+            NotchNames names = NotchNames.get(version.id());
+            String biped = version == LegacyVersion.V1_4_7 ? "net/minecraft/src/ModelBiped" : "net/minecraft/client/model/ModelBiped";
+            String letter = names.notchClass(biped), base = names.supertypes(letter)[0];
+            String desc = "L" + letter + ";", named = "L" + biped + ";";
+            Map<String, Map<String, CoremodAddedFields.Added>> fields = Map.of(biped, Map.of("tied:Z", new CoremodAddedFields.Added(biped, "tied", "Z", ""),
+                    "other:" + named, new CoremodAddedFields.Added(biped, "other", named, "")));
+            List<String> state = List.of("ModelBiped.tied", "putInt", "ModelBiped.other", biped, "get");
+            for (boolean copy : new boolean[] {false, true}) {
+                Map<String, byte[]> classes = new java.util.HashMap<>();
+                if (copy) classes.put(letter, cls(letter, base, "tied", "Z", null));
+                classes.put("mod/Suit", cls("mod/Suit", letter, null, desc, null));
+                classes.put("mod/Direct", cls("mod/Direct", "java/lang/Object", null, desc, letter));
+                classes.put("mod/Through", cls("mod/Through", "java/lang/Object", null, desc, "mod/Suit"));
+                classes.put("mod/Elsewhere", cls("mod/Elsewhere", "java/lang/Object", null, desc, base));
+                assertEquals(4, CoremodAddedFields.rewrite(version, fields, classes, null, Map.of()), version + ", its own copy: " + copy);
+                assertEquals(state, calls(classes.get("mod/Direct")));
+                assertEquals(state, calls(classes.get("mod/Through")));
+                assertEquals(List.of(base + ".tied", base + ".other"), calls(classes.get("mod/Elsewhere")), "the class above has no such field");
+            }
+        }
     }
 }

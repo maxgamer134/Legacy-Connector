@@ -71,12 +71,18 @@ public class FluidTank implements IFluidTank {
         if (resource == null) return 0;
         if (fluid == null) {
             int amount = Math.min(capacity, resource.amount);
-            if (doFill) fluid = new FluidStack(resource, amount);
+            if (doFill) {
+                fluid = new FluidStack(resource, amount);
+                mcc$filled(amount);
+            }
             return amount;
         }
         if (!fluid.isFluidEqual(resource)) return 0;
         int filled = Math.max(0, Math.min(capacity - fluid.amount, resource.amount)); // a tank made smaller than what it holds takes nothing
-        if (doFill) fluid.amount += filled;
+        if (doFill) {
+            fluid.amount += filled;
+            mcc$filled(filled);
+        }
         return filled;
     }
 
@@ -88,7 +94,12 @@ public class FluidTank implements IFluidTank {
         if (doDrain) {
             fluid.amount -= drained;
             if (fluid.amount <= 0) fluid = null;
+            if (tile != null) FluidEvent.fireEvent(new FluidEvent.FluidDrainingEvent(fluid, tile.getWorldObj(), tile.xCoord, tile.yCoord, tile.zCoord, this, drained));
         }
         return out;
+    }
+
+    private void mcc$filled(int amount) {
+        if (tile != null) FluidEvent.fireEvent(new FluidEvent.FluidFillingEvent(fluid, tile.getWorldObj(), tile.xCoord, tile.yCoord, tile.zCoord, this, amount));
     }
 }

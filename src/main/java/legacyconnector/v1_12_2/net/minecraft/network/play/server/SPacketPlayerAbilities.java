@@ -73,9 +73,9 @@ public class SPacketPlayerAbilities implements Packet<INetHandlerPlayClient> {
         buf.writeFloat(walkSpeed);
     }
 
-    /** Handled by the modern client as the modern packet. */
     @Override
     public void processPacket(INetHandlerPlayClient handler) {
+        handler.handlePlayerAbilities(this);
     }
 
     @Override

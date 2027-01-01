@@ -217,7 +217,7 @@ public class RenderItem extends Render {
 
     public void renderItemOverlayIntoGUI(FontRenderer font, TextureManager tm, ItemStack stack, int x, int y, String text) {
         var gui = RenderContext.gui();
-        if (gui != null && stack != null) raised(() -> gui.renderItemDecorations(mcc$font(font), stack.mcc$modern(), x, y, text));
+        if (gui != null && stack != null) raised(() -> gui.renderItemDecorations(mcc$font(font), stack.mcc$count() > 0 ? stack.mcc$modern() : stack.mcc$asOne(), x, y, text));
     }
 
     /** The font that writes the count: a mod's own, or the game's. */

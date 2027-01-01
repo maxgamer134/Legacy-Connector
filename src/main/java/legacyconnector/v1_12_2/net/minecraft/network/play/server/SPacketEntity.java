@@ -73,9 +73,9 @@ public class SPacketEntity implements Packet<INetHandlerPlayClient> {
         // written as the modern packet
     }
 
-    /** Handled by the modern client as the modern packet. */
     @Override
     public void processPacket(INetHandlerPlayClient handler) {
+        handler.handleEntityMovement(this);
     }
 
     @Override

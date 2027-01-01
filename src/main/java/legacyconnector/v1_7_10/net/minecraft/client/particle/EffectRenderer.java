@@ -390,6 +390,10 @@ public class EffectRenderer {
     public String getStatistics() {
         int n = 0;
         for (List<EntityFX> list : fxLayers) n += list.size();
+        // the particles of the game itself are in the modern engine; the game's one renderer counts them as well
+        var mc = net.minecraft.client.Minecraft.getInstance();
+        if (mc != null && mc.particleEngine != null && legacyconnector.v1_7_10.net.minecraft.client.Minecraft.getMinecraft().effectRenderer == this)
+            n += org.kylebeep.legacyconnector.core.client.ParticleCount.of(mc.particleEngine.countParticles());
         var count = org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSites.Client.PARTICLE_COUNT;
         if (count.active() && count.replace(n, (Object) fxLayers) instanceof Number hooked) n = hooked.intValue();
         var game = net.minecraft.client.Minecraft.getInstance();

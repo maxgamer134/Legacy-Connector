@@ -213,6 +213,8 @@ public final class LegacyLang {
         if (modern != null && !modern.equals(key) && lang.has(modern)) return lang.getOrDefault(modern, key);
         String vanilla = org.kylebeep.legacyconnector.core.VanillaLangKeys.text(lang, key);
         if (vanilla != null) return vanilla;
+        String forge = org.kylebeep.legacyconnector.core.ForgeLangKeys.text(key, lang::has, k -> lang.getOrDefault(k, k));
+        if (forge != null) return forge;
         String code = org.kylebeep.legacyconnector.core.CodeNames.text(key);
         if (code != null) return code;
         // while an alias is tried only a real text counts: a candidate that leads back to the aliased key would answer with the name made from the id, and the next go unasked

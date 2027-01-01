@@ -63,9 +63,9 @@ public class SPacketEntityVelocity implements Packet<INetHandlerPlayClient> {
         buf.writeShort(motionZ);
     }
 
-    /** Handled by the modern client as the modern packet. */
     @Override
     public void processPacket(INetHandlerPlayClient handler) {
+        handler.handleEntityVelocity(this);
     }
 
     @Override

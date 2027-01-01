@@ -352,6 +352,7 @@ public final class LegacyMixinPlugin implements IMixinConfigPlugin {
 
     /** {mixin class (relative to the mixin package), target class}. */
     static final String[][] GUARDED = {
+        {"ConfigAbsentValueCommentMixin", "net.neoforged.neoforge.common.ModConfigSpec"},
         {"ConfigValueUnloadedMixin", "net.neoforged.neoforge.common.ModConfigSpec$ConfigValue"},
         {"CreativeTabDuplicateMixin", "net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent"},
         {"ItemSupportsEnchantmentHookMixin", "net.neoforged.neoforge.common.extensions.IItemExtension"},

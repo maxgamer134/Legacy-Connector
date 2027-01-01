@@ -20,12 +20,15 @@ public class MinecraftForge {
         ForgeHooks.grassList.add(new ForgeHooks.GrassEntry(block, metadata, weight));
     }
 
-    /** 1.4.7 and 1.5: the tool class no longer mines the block (every metadata the class was set for). */
+    /** Forge up to 1.6.4: the tool class digs the block no faster than the hand; the level it needs stays. */
     public static void removeBlockEffectiveness(legacyconnector.v1_7_10.net.minecraft.block.Block block, String toolClass) {
         if (block == null || toolClass == null) return;
-        for (int m = 0; m < 16; m++) {
-            if (toolClass.equals(block.getHarvestTool(m))) block.setHarvestLevel(null, -1, m);
-        }
+        for (int m = 0; m < 16; m++) block.mcc$notEffective(toolClass, m);
+    }
+
+    /** The same for one metadata value. */
+    public static void removeBlockEffectiveness(legacyconnector.v1_7_10.net.minecraft.block.Block block, int metadata, String toolClass) {
+        if (block != null && toolClass != null) block.mcc$notEffective(toolClass, metadata);
     }
 
     public static void initialize() {

@@ -38,6 +38,7 @@ class RefusedSound1122Test {
             var manager = Allocated.of(SoundManager.class);
             Allocated.set(manager, SoundManager.class, "soundEngine", Allocated.of(SoundEngine.class)); // not loaded: it plays nothing
             Allocated.set(game.minecraft, Minecraft.class, "soundManager", manager);
+            Allocated.set(game.minecraft, Minecraft.class, "gameThread", Thread.currentThread());
             ISound kept = hum(), refused = hum();
             LegacySounds1122.play(kept, 0);
             LegacySounds1122.play(refused, 0);

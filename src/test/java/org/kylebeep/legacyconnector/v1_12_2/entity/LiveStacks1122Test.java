@@ -106,6 +106,54 @@ class LiveStacks1122Test {
         }
     }
 
+    /**
+     * A block takes the held stack in ({@code player.getHeldItem(hand).shrink(n)}) and the player swaps hands in the same tick, before anything was
+     * written back: what the block took is not in the other hand.
+     */
+    @Test
+    void whatWasTakenFromAStackIsGoneBeforeTheGameMovesIt() {
+        Object owner = new Object();
+        Slot main = new Slot(new ItemStack(Items.STICK, 5)), off = new Slot(ItemStack.EMPTY);
+        try {
+            var held = LiveStacks1122.view(owner, "hand", main);
+            held.setCount(held.getCount() - 5);
+            assertEquals(0, main.stack.getCount());
+            off.stack = main.stack; // the game's own swap
+            main.stack = ItemStack.EMPTY;
+            ticks(1);
+            assertTrue(off.stack.isEmpty());
+
+            main.stack = new ItemStack(Items.STICK, 5);
+            LiveStacks1122.view(owner, "hand", main).shrink(2);
+            off.stack = main.stack;
+            main.stack = new ItemStack(Items.STICK, 7);
+            ticks(1);
+            assertEquals(3, off.stack.getCount());
+            assertEquals(7, main.stack.getCount());
+        } finally {
+            LiveStacks1122.forget(owner, "hand");
+        }
+    }
+
+    /** A stack a mod puts into a slot is the slot's stack at once, as in 1.12.2. */
+    @Test
+    void aNewStackPutIntoASlotIsTheSlotsAtOnce() {
+        Object owner = new Object();
+        Slot slot = new Slot(ItemStack.EMPTY);
+        try {
+            var mine = new legacyconnector.v1_12_2.net.minecraft.item.ItemStack(
+                    legacyconnector.v1_12_2.net.minecraft.item.Item.getByNameOrId("minecraft:stick"), 9);
+            LiveStacks1122.put(owner, "hand", slot, mine);
+            assertSame(mine, LiveStacks1122.view(owner, "hand", slot));
+            mine.shrink(4);
+            assertEquals(5, slot.stack.getCount());
+            slot.stack.shrink(1);
+            assertEquals(4, mine.getCount());
+        } finally {
+            LiveStacks1122.forget(owner, "hand");
+        }
+    }
+
     @Test
     void aNewStackShowsTheWearOfTheSlotItWasPutInto() {
         Object owner = new Object();
@@ -244,8 +292,7 @@ class LiveStacks1122Test {
         long[] before = work();
         for (int i = 0; i < 100; i++) assertSame(held, LiveStacks1122.view(owner, "inventory", slot));
         assertArrayEquals(before, work());
-        ticks(1); // the write-back compares the tag of the detached stack once
-        before[2]++;
+        ticks(1);
         for (int i = 0; i < 100; i++) assertSame(held, LiveStacks1122.view(owner, "inventory", slot));
         assertArrayEquals(before, work());
     }

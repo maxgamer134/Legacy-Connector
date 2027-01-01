@@ -8,6 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Set;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
@@ -97,6 +98,74 @@ class ModernDimensionNumbersTest {
         reopen("aaa:alpha", "bbb:beta", "mod:mars");
         assertEquals(mars, number("mod:mars"));
         assertTrue(DimensionManager.isDimensionRegistered(mars));
+    }
+
+    private static final String[] PLANETS = {"space:dres", "space:duna", "space:eve", "space:ike", "space:moho", "space:mun", "space:tekto"};
+
+    private static String[] with(String added) {
+        return Stream.concat(Stream.of(added), Stream.of(PLANETS)).toArray(String[]::new);
+    }
+
+    private static List<Integer> planets() {
+        return Stream.of(PLANETS).map(ModernDimensionNumbersTest::number).toList();
+    }
+
+    /** A modern mod with a row of dimensions, and one more mod whose dimension comes before them by name. */
+    @Test
+    void aDimensionBeforeTheOthersMovesNone() {
+        server(PLANETS);
+        List<Integer> before = planets();
+        reopen(with("aether:the_aether"));
+        assertEquals(before, planets());
+        assertFalse(before.contains(number("aether:the_aether")));
+    }
+
+    /** No mod of 1.12.2 is there by itself, as with a library a modern mod stands in for: a number somebody was told is the world's all the same. */
+    @Test
+    void aNumberThatWasGivenIsKeptWithoutAnyOldModToo() {
+        WorldNotes.installed = version -> false;
+        server(PLANETS);
+        List<Integer> before = planets();
+        for (int start = 0; start < 2; start++) { // the second time it was read and not asked for in between
+            reopen(with("aether:the_aether"));
+            assertEquals(before, planets());
+        }
+        int aether = number("aether:the_aether");
+        assertFalse(before.contains(aether));
+        // and a 1.12.2 mod comes to the world
+        reopen(with("aether:the_aether"));
+        WorldNotes.installed = version -> true;
+        reopen(with("aether:the_aether"));
+        assertEquals(before, planets());
+        assertEquals(aether, number("aether:the_aether"));
+    }
+
+    /** What belongs to the mods of 1.13 to 1.15 stays as it was read while none is installed. */
+    @Test
+    void theOtherVersionsNumbersAreNotTouched() {
+        WorldNotes.installed = version -> false;
+        CompoundTag file = new CompoundTag(), notes = new CompoundTag(), modern = new CompoundTag(), theirs = new CompoundTag();
+        theirs.putInt("gone:place", 9);
+        modern.put(WorldNotes.NUMBERED, theirs);
+        notes.put("ModernDimensions", modern);
+        file.put(WorldNotes.KEY, notes);
+        WorldNotes.onLevelRead(file, WORLD);
+        server(PLANETS);
+        WorldNotes.onServerStarting();
+        planets();
+        assertEquals(theirs, reopen(PLANETS).getCompound(WorldNotes.KEY).getCompound("ModernDimensions").getCompound(WorldNotes.NUMBERED));
+    }
+
+    /** 1.7.10 mods are told a number made from the name: no other dimension can move it. */
+    @Test
+    void theNumbersOf1710DoNotDependOnOthers() {
+        java.util.function.Supplier<List<Integer>> ids = () -> Stream.of(PLANETS).map(p -> legacyconnector.v1_7_10.net.minecraft.world.WorldProvider.dimensionId(
+                ResourceKey.create(Registries.DIMENSION, ResourceLocation.parse(p)))).toList();
+        server(PLANETS);
+        List<Integer> before = ids.get();
+        reopen(with("aether:the_aether"));
+        assertEquals(before, ids.get());
+        assertEquals(PLANETS.length, Set.copyOf(before).size());
     }
 
     /** The mods' numbers differ from each other also in a world where nobody asked before it was saved. */

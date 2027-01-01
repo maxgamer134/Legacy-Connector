@@ -41,6 +41,8 @@
     "ShapeUpdateEdgeMixin",
     "SimpleNeighbourUpdateEdgeMixin",
     "PlacedStackNewItemMixin",
+    "LevelChunkPlacedAddMixin",
+    "PlacedAddAfterUseMixin",
     "PredictedPacketsMixin",
     "SurfaceExtensions1165Mixin",
     "TemptGoal1165Mixin",
@@ -66,6 +68,7 @@
     "RenderLayer1165FallingMixin",
     "RenderLayer1165ItemMixin",
     "RenderLayer1165PistonMixin",
+    "RenderBoxOfTile1201Mixin",
     "RenderLayer1165SectionMixin",
     "SectionTask1165Mixin",
     "StaticDefinitions1165Mixin"

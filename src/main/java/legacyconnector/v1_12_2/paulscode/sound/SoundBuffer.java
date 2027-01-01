@@ -7,4 +7,14 @@ public class SoundBuffer extends legacyconnector.v1_7_10.paulscode.sound.SoundBu
     public SoundBuffer(byte[] audioData, AudioFormat audioFormat) {
         super(audioData, audioFormat);
     }
+
+    @Override
+    public void cleanup() {
+        super.cleanup();
+    }
+
+    @Override
+    public void trimData(int maxLength) {
+        super.trimData(maxLength);
+    }
 }

@@ -68,7 +68,12 @@ public class BlockFurnace extends BlockContainer {
             var modern = level.getBlockState(mp);
             var lit = net.minecraft.world.level.block.state.properties.BlockStateProperties.LIT;
             if (modern.hasProperty(lit)) {
+                TileEntity guest = org.kylebeep.legacyconnector.v1_12_2.bridge.GuestTiles1122.in(modern, level, mp);
                 level.setBlock(mp, modern.setValue(lit, active), 3);
+                if (guest != null) { // a mod's furnace in the game's block: the same tile again, as below
+                    guest.validate();
+                    worldIn.setTileEntity(pos, guest);
+                }
                 return;
             }
         }

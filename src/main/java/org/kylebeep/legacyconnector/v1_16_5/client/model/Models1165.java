@@ -5,8 +5,10 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Transformation;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Function;
 import legacyconnector.v1_20_1.net.minecraftforge.client.model.ForgeModelBakery;
+import legacyconnector.v1_20_1.net.minecraftforge.fml.unsafe.UnsafeHacks;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.block.model.BakedQuad;
@@ -16,6 +18,8 @@ import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.client.resources.model.Material;
 import net.minecraft.client.resources.model.ModelBakery;
+import net.minecraft.client.resources.model.ModelManager;
+import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.client.resources.model.ModelState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
@@ -74,9 +78,29 @@ public final class Models1165 {
         return event.getModelBakery();
     }
 
-    /** Forge 36 {@code ModelBakeEvent.getModelManager()} (the event is NeoForge's {@code ModifyBakingResult}, which has none): the game's model manager. */
-    public static net.minecraft.client.resources.model.ModelManager getModelManager(ModelEvent.ModifyBakingResult event) {
-        return net.minecraft.client.Minecraft.getInstance().getModelManager();
+    /**
+     * Forge 25 to 36 {@code ModelBakeEvent.getModelManager()} (the event is NeoForge's {@code ModifyBakingResult}, which has none): the manager with the
+     * models of this bake, the event's own map. Forge set them before it posted the event. The game's manager gets them only after it: on a resource reload
+     * it still answers the last bake's, and a mod that wrapped what it found there kept old models. ({@link BakeView1165} fills in what the game's own
+     * manager cannot answer on the first load, for whoever asks it.)
+     */
+    public static ModelManager getModelManager(ModelEvent.ModifyBakingResult event) {
+        return during(net.minecraft.client.Minecraft.getInstance().getModelManager(), event.getModels(), event.getModelBakery());
+    }
+
+    /** {@code game} with the models of a bake that is not done yet. A copy: the game may still be drawing with its own. */
+    static ModelManager during(ModelManager game, Map<ModelResourceLocation, BakedModel> models, ModelBakery bakery) {
+        if (game == null) return null;
+        try {
+            ModelManager baking = UnsafeHacks.newInstance(ModelManager.class);
+            UnsafeHacks.copyFields(baking, game);
+            UnsafeHacks.setField(ModelManager.class.getDeclaredField("bakedRegistry"), baking, models);
+            UnsafeHacks.setField(ModelManager.class.getDeclaredField("missingModel"), baking, models.get(ModelBakery.MISSING_MODEL_VARIANT));
+            UnsafeHacks.setField(ModelManager.class.getDeclaredField("modelBakery"), baking, bakery);
+            return baking;
+        } catch (NoSuchFieldException e) {
+            throw new IllegalStateException("The game's model manager has other fields than expected", e);
+        }
     }
 
     /** Forge 36 {@code ModelLoader.instance()}: the bakery of the last model load (null before the first). */

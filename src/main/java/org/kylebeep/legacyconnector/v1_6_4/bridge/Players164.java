@@ -141,8 +141,7 @@ public final class Players164 {
     /** The client's current server address, kept apart so the server side never loads client classes. */
     private static final class ClientAddress {
         static String current() {
-            var data = net.minecraft.client.Minecraft.getInstance().getCurrentServer();
-            return data == null || data.ip == null ? "" : data.ip;
+            return org.kylebeep.legacyconnector.core.client.ServerConnected.address(); // Minecraft.getCurrentServer needs the player, who comes later
         }
     }
 

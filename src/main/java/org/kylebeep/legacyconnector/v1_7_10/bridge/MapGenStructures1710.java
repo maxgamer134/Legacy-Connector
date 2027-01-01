@@ -57,6 +57,8 @@ public final class MapGenStructures1710 {
 
     private static final List<Tracked> TRACKED = new ArrayList<>();
     private static final Map<MapGenStructure, Source> BY_GENERATOR = new IdentityHashMap<>();
+    /** What mods put in the place of the game's own ({@link #replacements}). */
+    private static final Map<EventType, MapGenStructure> REPLACED = new java.util.concurrent.ConcurrentHashMap<>();
     private static boolean providing;
     private static boolean asked;
     private static org.kylebeep.legacyconnector.core.worldgen.LegacyVillageGrid villages;
@@ -121,6 +123,13 @@ public final class MapGenStructures1710 {
         return out;
     }
 
+    /** The generator a mod put in the place of the game's, or the game's. */
+    @SuppressWarnings("unchecked")
+    static <T extends MapGenStructure> T inPlaceOf(T own, EventType type) {
+        MapGenStructure replaced = REPLACED.get(type);
+        return own.getClass().isInstance(replaced) ? (T) replaced : own;
+    }
+
     private static void ask(List<MapGenStructure> out, java.util.function.Supplier<MapGenStructure> original, EventType type) {
         try {
             var own = original.get();
@@ -136,6 +145,7 @@ public final class MapGenStructures1710 {
                 return;
             }
             out.add(g);
+            REPLACED.put(type, g);
         } catch (RuntimeException | LinkageError e) {
             org.slf4j.LoggerFactory.getLogger("LegacyConnector/Structures").warn("Asking mods for their {} generator failed: {}", type, e.toString());
         }

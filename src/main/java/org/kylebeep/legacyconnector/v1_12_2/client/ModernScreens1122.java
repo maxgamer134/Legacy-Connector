@@ -33,6 +33,7 @@ public final class ModernScreens1122 {
             if (screen instanceof net.minecraft.client.gui.screens.PauseScreen) return new PauseView(screen);
             if (screen instanceof net.minecraft.client.gui.screens.ShareToLanScreen) return new ShareToLanView(screen);
             if (screen instanceof net.minecraft.client.gui.screens.DisconnectedScreen ds) return new DisconnectedView(ds);
+            if (screen instanceof net.neoforged.neoforge.client.gui.ModListScreen list) return new ModListView(list);
             if (screen instanceof net.minecraft.client.gui.screens.options.controls.ControlsScreen cs) return new ControlsView(cs);
             if (screen instanceof net.minecraft.client.gui.screens.worldselection.SelectWorldScreen ws) return new WorldSelectionView(ws);
             if (screen instanceof net.minecraft.client.gui.screens.worldselection.CreateWorldScreen create) return createWorld(create);
@@ -231,6 +232,27 @@ public final class ModernScreens1122 {
     }
 
     /** The modern "Open to LAN" screen as GuiShareToLan, which mods replace with their own (they take the parent from it). */
+    /** FML's list of mods, which is NeoForge's. */
+    public static final class ModListView extends legacyconnector.v1_12_2.net.minecraftforge.fml.client.GuiModList implements ScreenEvents1122.Modern {
+        private final Screen modern;
+
+        ModListView(net.neoforged.neoforge.client.gui.ModListScreen modern) {
+            super(Fields1122.get(net.neoforged.neoforge.client.gui.ModListScreen.class, modern, "parentScreen") instanceof Screen last ? ScreenEvents1122.legacyOf(last) : null);
+            this.modern = modern;
+            init(this, modern);
+        }
+
+        @Override
+        public Screen mcc$modern() {
+            return modern;
+        }
+
+        @Override
+        public void mcc$sync() {
+            setGuiSize(modern.width, modern.height);
+        }
+    }
+
     public static final class ShareToLanView extends legacyconnector.v1_12_2.net.minecraft.client.gui.GuiShareToLan implements ScreenEvents1122.Modern {
         private final Screen modern;
 
