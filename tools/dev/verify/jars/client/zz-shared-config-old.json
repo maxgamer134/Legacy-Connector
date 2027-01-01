@@ -82,19 +82,6 @@
   {
    "line": [
     "1.12.2",
-    "ChickenChunks-1.12.2-2.4.2.74-universal"
-   ],
-   "file": "ChickenChunks-1.12.2-2.4.2.74-universal.jar",
-   "project": "2JkvF271",
-   "version": "SJP2ATCX",
-   "size": 134367,
-   "sha1": "68a2c2291477782fee4655e26227cc40fcda7067",
-   "sha512": "905481fc3b451a3e7f723cc8bfcdb16a513a77e86fbaf9d337620be868b1ba0fb196e34e0eb4e62a813b27f5ba91bbe849f609c0bef104ecae17fb3ac3052429",
-   "url": "https://cdn.modrinth.com/data/2JkvF271/versions/SJP2ATCX/ChickenChunks-1.12.2-2.4.2.74-universal.jar"
-  },
-  {
-   "line": [
-    "1.12.2",
     "EnderStorage-1.12.2-2.4.6.137-universal"
    ],
    "file": "EnderStorage-1.12.2-2.4.6.137-universal.jar",
@@ -263,6 +250,19 @@
   },
   {
    "line": [
+    "1.12.2",
+    "v1.10.1"
+   ],
+   "file": "[1.12.2] SecurityCraft v1.10.1.jar",
+   "project": "v8jzRtAt",
+   "version": "S5V33aWc",
+   "size": 4265305,
+   "sha1": "47532d6720f2309b815253936d79c1f29986de19",
+   "sha512": "920efb65c6c3462cc541a0559eae97a086b1938aa5eab8fdbd5bdc8da7c41f6949c16514b88451c5a0d4a9765973d0dae6dfc32681193ba143ad3752a2a1ec7d",
+   "url": "https://cdn.modrinth.com/data/v8jzRtAt/versions/S5V33aWc/%5B1.12.2%5D%20SecurityCraft%20v1.10.1.jar"
+  },
+  {
+   "line": [
     "1.7.10",
     "ActuallyAdditions-1.7.10-r21"
    ],
@@ -338,19 +338,6 @@
    "sha1": "42340568aa6c7d6a9333e30540d4a9803d262f5d",
    "sha512": "33f8cf83be12c25612c3451bf6aafb0a078add54688cdd4f9c2df72de434ef27877ed363fa126454ddcce28e77ab26e8296eb7d5b85222ddbadad3c02760a2b5",
    "url": "https://cdn.modrinth.com/data/AtposSQj/versions/8GyioK6H/CodeChickenCore-1.7.10-1.0.7.48-universal.jar"
-  },
-  {
-   "line": [
-    "1.7.10",
-    "ChickenChunks-1.7.10-1.3.4.19-universal"
-   ],
-   "file": "ChickenChunks-1.7.10-1.3.4.19-universal.jar",
-   "project": "2JkvF271",
-   "version": "2oZouxrJ",
-   "size": 106701,
-   "sha1": "45cd34a3d7a3a6d9d2dd7bfd91bbadb5bf1bf893",
-   "sha512": "d2dd26f983ac3284be79acfa6d1a66e19543c49de411dc12ba4be68629f76dde14a77084a911db1721b0ae81bde405d9038b03f8d4866a3689b89a3cc72f912f",
-   "url": "https://cdn.modrinth.com/data/2JkvF271/versions/2oZouxrJ/ChickenChunks-1.7.10-1.3.4.19-universal.jar"
   },
   {
    "line": [
@@ -520,6 +507,32 @@
    "sha1": "290c63a61afc6fd5e19ee56f0710d69c21084f96",
    "sha512": "a7daccc0f2d11fbab03758ec57f97278a6be6a3329a286ff946a9eec03108ac750ad18048f29a4aea5215f35a4e029a9a7d5e0de7dae6e215f8166398c3ce06d",
    "url": "https://cdn.modrinth.com/data/e0bNACJD/versions/NoGF2P4Y/SereneSeasons-1.7.10-1.2.18.jar"
+  },
+  {
+   "line": [
+    "1.7.10",
+    "ForgeMultipart-1.7.10-1.2.0.345-universal"
+   ],
+   "file": "ForgeMultipart-1.7.10-1.2.0.345-universal.jar",
+   "project": "LmvnWWSV",
+   "version": "fl9jer5i",
+   "size": 943474,
+   "sha1": "34d4354ef1692be305511537c6a9b2ac18b69d7a",
+   "sha512": "51b2a01ae838946287891afb2340f3dcd7ec76cd2e7cccce5616bbfcad263657ded0b3beee4826222a3f6984661c5ce6df37a8136b9ac192f853a2845e03190d",
+   "url": "https://cdn.modrinth.com/data/LmvnWWSV/versions/fl9jer5i/ForgeMultipart-1.7.10-1.2.0.345-universal.jar"
+  },
+  {
+   "line": [
+    "1.7.10",
+    "v1.8.13"
+   ],
+   "file": "[1.7.10] SecurityCraft v1.8.13.jar",
+   "project": "v8jzRtAt",
+   "version": "m5J5jt6a",
+   "size": 1060122,
+   "sha1": "5f1083b06139dbd4d6b5cc153b0ff24e5071aaf8",
+   "sha512": "e0758e7f04e2c8b880ee25ca5d79eda0c4c50356a6e074182157851e381ecaa9943b5187d89f96ef35c15ae02df2bef9ca56fd634666401cf555e9d3949cb57d",
+   "url": "https://cdn.modrinth.com/data/v8jzRtAt/versions/m5J5jt6a/%5B1.7.10%5D%20SecurityCraft%20v1.8.13.jar"
   }
  ],
  "missing": []
