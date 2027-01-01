@@ -4,7 +4,7 @@ failures: all
 world: minecraft:flat
 mods: 1.9.4 notenoughwands-1.9.4-1.3.5
 mods: 1.9.4 Bookshelf-1.9.4-1.2.3.279
-mods: 1.9.4 tellme-1.10.2-0.3.0-pre.3
+mods: 1.10.2 tellme-1.10.2-0.3.0-pre.3
 open earlier
 wait 60
 js nuOn=function(f){var o={r:'none'};server.executeBlocking(function(){try{o.r=f(server.getPlayerList().getPlayers().get(0));}catch(e){o.r='FAILED '+e;}});return ''+o.r;}; 'nuOn'
