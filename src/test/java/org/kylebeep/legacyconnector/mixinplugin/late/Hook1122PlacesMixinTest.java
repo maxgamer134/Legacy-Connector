@@ -63,6 +63,29 @@ class Hook1122PlacesMixinTest {
         Map<String, String> names = Map.of(own + "Context", sodium + "render/chunk/compile/ChunkBuildContext", own + "Token", sodium + "util/task/CancellationToken",
                 own + "Output", sodium + "render/chunk/compile/ChunkBuildOutput", own + "Renderer", sodium + "render/chunk/compile/pipeline/BlockRenderer",
                 own + "Task", sodium + "render/chunk/compile/tasks/ChunkBuilderMeshingTask");
+        named(dir, names);
+        var said = run(dir, "mixin.compat", mixins("legacyconnector.compat.mixins.json", "SodiumDrawnAsMixin"), "sodium",
+                "net.caffeinemc.mods.sodium.client.render.chunk.compile.tasks.ChunkBuilderMeshingTask");
+        assertEquals("gold gold_block stone", said.get("at5"), "model and state are the answer's, the block stays itself");
+        assertEquals("stone stone stone", said.get("at6"));
+        assertEquals("stone stone stone", said.get("without"));
+    }
+
+    @Test
+    void embeddiumsMesherAsksItToo(@TempDir Path dir) throws Exception {
+        String embeddium = "org/embeddedt/embeddium/", own = EmbeddiumStandIns.class.getName().replace('.', '/') + "$";
+        named(dir, Map.of(own + "Context", embeddium + "impl/render/chunk/compile/ChunkBuildContext", own + "Token", embeddium + "impl/util/task/CancellationToken",
+                own + "Output", embeddium + "impl/render/chunk/compile/ChunkBuildOutput", own + "Place", embeddium + "api/render/chunk/BlockRenderContext",
+                own + "Task", embeddium + "impl/render/chunk/compile/tasks/ChunkBuilderMeshingTask"));
+        var said = run(dir, "mixin.embeddium", mixins("legacyconnector.embeddium.mixins.json", "EmbeddiumDrawnAsMixin"), "embeddium",
+                "org.embeddedt.embeddium.impl.render.chunk.compile.tasks.ChunkBuilderMeshingTask");
+        assertEquals("gold gold_block stone gold_block", said.get("at5"), "model, state and layers are the answer's, the block stays itself");
+        assertEquals("stone stone stone stone", said.get("at6"));
+        assertEquals("stone stone stone stone", said.get("without"));
+    }
+
+    /** Writes the stand-ins' classes under the names of the mod they stand in for. */
+    private void named(Path dir, Map<String, String> names) throws Exception {
         for (var e : names.entrySet()) {
             Path file = dir.resolve("root").resolve(e.getValue() + ".class");
             Files.createDirectories(file.getParent());
@@ -76,11 +99,6 @@ class Hook1122PlacesMixinTest {
             }
             Files.write(file, w.toByteArray());
         }
-        var said = run(dir, "mixin.compat", mixins("legacyconnector.compat.mixins.json", "SodiumDrawnAsMixin"), "sodium",
-                "net.caffeinemc.mods.sodium.client.render.chunk.compile.tasks.ChunkBuilderMeshingTask");
-        assertEquals("gold gold_block stone", said.get("at5"), "model and state are the answer's, the block stays itself");
-        assertEquals("stone stone stone", said.get("at6"));
-        assertEquals("stone stone stone", said.get("without"));
     }
 
     /** Those of the mixins the layer's own config names: one that is not there is not applied in the game either. */

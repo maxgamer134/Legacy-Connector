@@ -1293,7 +1293,7 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
         }
         BlockState read = internal ? mcc$stateInternal(modern(pos)) : mcc$state(modern(pos));
         if (pos.getY() == 0 && !shifted() && mcc$generatedBedrockLayer(pos, read)) read = net.minecraft.world.level.block.Blocks.BEDROCK.defaultBlockState();
-        if (shifted()) read = read.is(net.minecraft.world.level.block.Blocks.DEEPSLATE) ? net.minecraft.world.level.block.Blocks.STONE.defaultBlockState()
+        if (shifted()) read = mcc$deepslateHost(read) ? net.minecraft.world.level.block.Blocks.STONE.defaultBlockState()
                 : org.kylebeep.legacyconnector.core.worldgen.StoneOres.of(read);
         IBlockState state = org.kylebeep.legacyconnector.v1_12_2.bridge.HandedState1122.any()
                 ? org.kylebeep.legacyconnector.v1_12_2.bridge.HandedState1122.at(acc(), modern(pos), read) : null;
@@ -3953,7 +3953,7 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
 
     public DifficultyInstance getDifficultyForLocation(BlockPos pos) {
         if (acc() == null) return new DifficultyInstance(EnumDifficulty.NORMAL, 0L, 0L, 0.0F);
-        return DifficultyInstance.mcc$of(acc().getCurrentDifficultyAt(modern(pos)));
+        return DifficultyInstance.mcc$of(org.kylebeep.legacyconnector.core.LocalDifficulty.at(acc(), modern(pos)));
     }
 
     public GameRules getGameRules() {
