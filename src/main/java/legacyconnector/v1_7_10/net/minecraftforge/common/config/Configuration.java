@@ -57,8 +57,12 @@ public class Configuration {
     private String definedConfigVersion;
     private String loadedConfigVersion;
 
+    /** The Minecraft version whose mod opened the file: each has its own record of defaults (core.ConfigDefaults). */
+    private final String mcc$reader;
+
     public Configuration() {
         this.file = null;
+        this.mcc$reader = "1.7.10";
     }
 
     public Configuration(File file) {
@@ -75,6 +79,7 @@ public class Configuration {
 
     public Configuration(File file, String configVersion, boolean caseSensitiveCustomCategories) {
         this.file = file;
+        this.mcc$reader = file == null ? "1.7.10" : org.kylebeep.legacyconnector.core.ConfigDefaults.reader("1.7.10");
         this.definedConfigVersion = configVersion;
         this.caseSensitiveCustomCategories = caseSensitiveCustomCategories;
         if (file != null) {
@@ -310,7 +315,7 @@ public class Configuration {
                 cat.put(key, prop);
             }
             if (!isChild && type == Property.Type.BOOLEAN) { // a toggle the player never changed follows the mod's current default (core.ConfigDefaults)
-                String follow = org.kylebeep.legacyconnector.core.ConfigDefaults.follow(file, category, key, prop.getString(), defaultValue);
+                String follow = org.kylebeep.legacyconnector.core.ConfigDefaults.follow(file, mcc$reader, category, key, prop.getString(), defaultValue);
                 if (follow != null) prop.set(follow);
             }
             prop.setDefaultValue(defaultValue);
@@ -321,7 +326,7 @@ public class Configuration {
             prop.setValue(defaultValue);
             prop.comment = comment;
             cat.put(key, prop);
-            if (!isChild && type == Property.Type.BOOLEAN) org.kylebeep.legacyconnector.core.ConfigDefaults.created(file, category, key, defaultValue);
+            if (!isChild && type == Property.Type.BOOLEAN) org.kylebeep.legacyconnector.core.ConfigDefaults.created(file, mcc$reader, category, key, defaultValue);
             return prop;
         }
         return null;
@@ -684,7 +689,7 @@ public class Configuration {
                 }
             }
             resetChangedState();
-            org.kylebeep.legacyconnector.core.ConfigDefaults.saved(file);
+            org.kylebeep.legacyconnector.core.ConfigDefaults.saved(file, mcc$reader);
         } catch (IOException e) {
             org.slf4j.LoggerFactory.getLogger("LegacyConnector/Config").error("Error while saving config {}", fileName, e);
         }
