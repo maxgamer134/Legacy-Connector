@@ -1529,6 +1529,13 @@ public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, or
         return super.onClimbable();
     }
 
+    /** The hurt packet: 1.7.10's client answered animation 1 of any entity with {@code performHurtAnimation}. */
+    @Override
+    public void animateHurt(float yaw) {
+        super.animateHurt(yaw);
+        if (legacy != null) legacy.performHurtAnimation();
+    }
+
     /**
      * Entity events from World.setEntityState (hearts of breeding, taming smoke, a mod's own animation ids): the legacy object sees them first, then
      * the modern ones (hurt flash, death) run.
