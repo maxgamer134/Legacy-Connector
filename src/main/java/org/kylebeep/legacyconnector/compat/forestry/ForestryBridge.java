@@ -87,6 +87,7 @@ public final class ForestryBridge {
         ModernGenomes.registerAliases();
         HiveManager.hiveRegistry = new Hives.Registry(() -> forestry.core.platform.config.ForestryConfig.SERVER.wildHiveSpawnRate.get());
         HiveManager.genHelper = new Hives.GenHelper();
+        org.kylebeep.legacyconnector.v1_7_10.bridge.TileEntityBridge.BRIDGED.add(org.kylebeep.legacyconnector.compat.forestry.housing.HousingTile::of);
 
         // tabs: legacy items in Forestry's tabs are listed in modern Forestry's
         Tabs.tabApiculture = CreativeTabs.mcc$mirror("apiculture", () -> tabId(ItemGroups.tabApiculture));

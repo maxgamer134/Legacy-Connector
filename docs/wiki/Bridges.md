@@ -1653,7 +1653,7 @@ moved (`music/game/hal1`) are served under the old name for every version (`Lega
 
 Every legacy energy system is exposed as NeoForge's `Capabilities.EnergyStorage` (blocks and items) by default, in both directions: a legacy producer can feed a modern
 consumer (the capability's `extractEnergy` calls the tile) and a modern producer can feed a legacy machine (its `receiveEnergy`). Modern block entities that offer
-the capability are also visible to legacy code (1.7.10: `ModernCapabilityTile` is an `IEnergyHandler`; 1.12.2: a tile entity answering `CapabilityEnergy.ENERGY` and implementing
+the capability are also visible to legacy code (1.7.10: `ModernCapabilityTile` is an `IEnergyHandler`, `ModernContainerTile` the same for a machine that is a container; 1.12.2: a tile entity answering `CapabilityEnergy.ENERGY` and implementing
 `IEnergyReceiver`/`IEnergyProvider`), so legacy generators and cables push into them. Rates are in [Configuration](Configuration.md).
 
 | API | Versions | Adapter | Rate |

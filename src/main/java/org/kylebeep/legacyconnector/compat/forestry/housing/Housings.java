@@ -64,6 +64,7 @@ public final class Housings {
     public static forestry.api.apiculture.IBeeHousing modern(IBeeHousing legacy) {
         if (legacy == null) return null;
         if (legacy instanceof LegacyView v) return v.modern;
+        if (legacy instanceof HousingTile tile) return tile.modern();
         return MODERN.computeIfAbsent(legacy, k -> new ModernView(legacy));
     }
 
