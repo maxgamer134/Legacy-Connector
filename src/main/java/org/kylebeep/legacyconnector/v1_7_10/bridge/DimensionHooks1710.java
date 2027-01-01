@@ -49,7 +49,10 @@ public final class DimensionHooks1710 {
     private static void unloadQueue(ServerLevel level) {
         if (!(((org.kylebeep.legacyconnector.core.perf.LegacySlot) level).legacyconnector$slot1710() instanceof WorldServer ws)) return;
         try {
-            if (ws.getChunkProvider() instanceof legacyconnector.v1_7_10.net.minecraft.world.gen.ChunkProviderServer p && !p.chunksToUnload.isEmpty()) p.unloadQueuedChunks();
+            if (ws.getChunkProvider() instanceof legacyconnector.v1_7_10.net.minecraft.world.gen.ChunkProviderServer p) {
+                if (!p.chunksToUnload.isEmpty()) p.unloadQueuedChunks();
+                p.mcc$lastChunkGone(level);
+            }
         } catch (Throwable t) {
             if (failures++ < 3) LOG.warn("The chunks that mods want unloaded in {} were not worked off", level.dimension().location(), t);
         }

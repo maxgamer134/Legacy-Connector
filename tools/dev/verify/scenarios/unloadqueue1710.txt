@@ -1,7 +1,7 @@
 # 1.7.10: a mod puts every chunk in line for unloading and works the queue off until nothing is left, as it could in the original. Without the repair the server's queue never
 # gets empty (the loop here stops after 500 calls). A chunk that the player sees stays with the game and its client; one that only the mod's own loadChunk held goes.
 failures: all
-mods: 1.7.10 lctestbag-1.0
+mods: 1.7.10 IronChest-6.2.0
 world: minecraft:flat
 wait 60
 cmd /gamemode creative @s
@@ -29,6 +29,14 @@ expect ^SAME [1-9] :: (mc.level.getChunkSource().getLoadedChunksCount()==dSeen?'
 cmd /setblock 9 148 10 minecraft:gold_block
 wait 20
 expect ^CLIENT .*gold_block :: 'CLIENT '+mc.level.getBlockState(new dPos(9,148,10))
+# a player stands beside his machines while a mod puts their chunk in line in every tick: they go on (a furnace of the game, and the mod's chest, which counts its own ticks)
+cmd /setblock 6 148 10 minecraft:furnace{Items:[{Slot:0b,id:"minecraft:raw_iron",count:8},{Slot:1b,id:"minecraft:coal",count:8}]}
+js dChest=dQ(function(w){var it=Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK.iterator();while(it.hasNext()){var b=it.next(),k=String(Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK.getKey(b));if(/^ironchest:/.test(k)&&!/_\d+$/.test(k)){server.overworld().setBlock(new dPos(4,148,10),b.defaultBlockState(),3);return k;}}return 'none';})
+wait 20
+js dTicks=function(w){var t=w.getTileEntity(4,148,10),f=Java.type('cpw.mods.ironchest.TileEntityIronChest').class.getDeclaredField('ticksSinceSync');f.setAccessible(true);return f.getInt(t);}; dWas=Number(dQ(dTicks)); dAt=server.getTickCount(); 'chest '+dChest+' at '+dWas
+js dLine=0; for(dI=0;dI<40;dI++){dQ(function(w){var p=w.getChunkProvider();p.chunksToUnload.add(Java.type('legacyconnector.v1_7_10.net.minecraft.world.ChunkCoordIntPair').chunkXZ2Int(0,0));dLine++;return 'ok';});Java.type('java.lang.Thread').sleep(50);} 'in line '+dLine+' times'
+wait 200
+expect ^RUNS chest true furnace [1-9] :: dQ(function(w){var t=dTicks(w)-dWas,n=server.getTickCount()-dAt;return 'RUNS chest '+(t>=n-5&&n>=40)+' furnace '+server.overworld().getBlockEntity(new dPos(6,148,10)).getItem(2).getCount()+' ('+t+' of '+n+' ticks)';})
 # a mod that only puts a chunk in line: the world's own tick works it off
 js dQ(function(w){w.getChunkProvider().loadChunk(100,0);return 'LOADED';})
 wait 100
@@ -36,6 +44,17 @@ expect ^FAR true$ :: dQ(function(w){return 'FAR '+dFar();})
 js dQ(function(w){w.getChunkProvider().unloadChunksIfNotNearSpawn(100,0);return 'IN LINE '+w.getChunkProvider().chunksToUnload.size();})
 wait 100
 expect within 15 ^FAR false in line 0$ :: dQ(function(w){return 'FAR '+dFar()+' in line '+w.getChunkProvider().chunksToUnload.size();})
+# the End, which a ticket holds: the queue gets empty and the End stays. Once nothing holds it, it goes with its last chunk, as with Forge
+cmd /execute in minecraft:the_end run forceload add 0 0
+wait 60
+js dEnd=function(){return 'END '+(server.forgeGetWorldMap().get(Java.type('net.minecraft.world.level.Level').END)!=null)+' OVERWORLD '+server.forgeGetWorldMap().containsKey(Java.type('net.minecraft.world.level.Level').OVERWORLD);}; 'ready'
+js dOut=function(load){return dQ(function(){var p=Java.type('legacyconnector.v1_7_10.net.minecraft.world.World').mcc$wrap(server.forgeGetWorldMap().get(Java.type('net.minecraft.world.level.Level').END)).getChunkProvider(),n=0;if(load)p.loadChunk(0,0);p.unloadAllChunks();var q=p.chunksToUnload.size();while(!p.chunksToUnload.isEmpty()&&n<500){p.unloadQueuedChunks();n++;}return 'IN LINE '+q+' CALLS '+n;});}; 'ready'
+expect ^IN LINE [0-9]+ CALLS [0-9]{1,2}$ :: dOut(false)
+wait 100
+expect ^END true OVERWORLD true$ :: dEnd()
+cmd /execute in minecraft:the_end run forceload remove all
+expect ^IN LINE [1-9][0-9]* CALLS [1-9][0-9]?$ :: dOut(true)
+expect within 40 ^END false OVERWORLD true$ :: dEnd()
 reload
 wait 60
 js dPos=Java.type('net.minecraft.core.BlockPos'); dQ=function(f){var o='not run';server.executeBlocking(function(){try{var E=Java.type('legacyconnector.v1_7_10.net.minecraft.entity.Entity'),B=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge');o=String(f(E['mcc$get$worldObj'](B.wrap(server.getPlayerList().getPlayers().get(0)))));}catch(e){o='error '+e;}});return o;}; 'ready'

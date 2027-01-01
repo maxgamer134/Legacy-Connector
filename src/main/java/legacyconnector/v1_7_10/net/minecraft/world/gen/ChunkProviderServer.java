@@ -194,6 +194,7 @@ public class ChunkProviderServer implements IChunkProvider {
 
     /** The chunk is loaded for a mod: it is not in line any more, and there again if it went in this tick. */
     private void mcc$comes(int x, int z) {
+        mcc$worked = false;
         if (mcc$unloads.comes(legacyconnector.v1_7_10.net.minecraft.world.ChunkCoordIntPair.chunkXZ2Int(x, z))) mcc$loaded = null;
     }
 
@@ -217,10 +218,31 @@ public class ChunkProviderServer implements IChunkProvider {
         org.kylebeep.legacyconnector.core.ExplicitLoads.letGo(level, x, z);
         mcc$unloads.goes(key, level.getServer().getTickCount());
         if (mcc$loaded != null) mcc$loaded.removeIf(c -> c.xPosition == x && c.zPosition == z);
-        if (!level.players().isEmpty() || !mcc$get$loadedChunks(this).isEmpty() || !mcc$world.getPersistentChunks().isEmpty()) return;
+        mcc$workedAt = level.getServer().getTickCount();
+        mcc$worked = true;
+    }
+
+    private boolean mcc$worked;
+    private int mcc$workedAt;
+    /** So long the game may take to let go of the last chunk. */
+    private static final int MCC_LETTING_GO = 600;
+
+    /**
+     * Forge had a dimension unloaded when the last of its chunks went out of this queue. Here that is when the game has none of its chunks any more: a player, a ticket
+     * of any kind or a modern mod that needs one of them has it stay. Never the overworld, and no dimension that keeps its spawn loaded. Asked in each tick.
+     */
+    public void mcc$lastChunkGone(net.minecraft.server.level.ServerLevel level) {
+        if (!mcc$worked) return;
+        if (level.dimension() == net.minecraft.world.level.Level.OVERWORLD || level.getServer().getTickCount() - mcc$workedAt > MCC_LETTING_GO
+                || !org.kylebeep.legacyconnector.core.LevelUnloads.inside(level).isEmpty() || org.kylebeep.legacyconnector.core.LevelUnloads.hasTickets(level)) {
+            mcc$worked = false;
+            return;
+        }
+        if (level.getChunkSource().getLoadedChunksCount() > 0) return;
+        mcc$worked = false;
         int dimension = World.mcc$get$provider(mcc$world).dimensionId;
         if (!legacyconnector.v1_7_10.net.minecraftforge.common.DimensionManager.shouldLoadSpawn(dimension)) {
-            legacyconnector.v1_7_10.net.minecraftforge.common.DimensionManager.unloadWorld(dimension); // Forge's, with the last chunk of a dimension
+            legacyconnector.v1_7_10.net.minecraftforge.common.DimensionManager.unloadWorld(dimension);
         }
     }
 
