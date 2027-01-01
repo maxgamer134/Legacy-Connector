@@ -11,6 +11,7 @@ import org.objectweb.asm.tree.AbstractInsnNode;
 import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.FieldInsnNode;
 import org.objectweb.asm.tree.InsnList;
+import org.objectweb.asm.tree.InsnNode;
 import org.objectweb.asm.tree.IntInsnNode;
 import org.objectweb.asm.tree.JumpInsnNode;
 import org.objectweb.asm.tree.MethodInsnNode;
@@ -52,6 +53,7 @@ import org.objectweb.asm.tree.analysis.SourceValue;
  * <li>a search that moves the position until the check ends it, in a method that runs every tick.</li>
  * </ul>
  * <p>1.12.2 also has the other shape, {@link #floors}: {@code if (world.isOutsideBuildHeight(new BlockPos(x, y, z))) y = 0;}.</p>
+ * <p>And {@link #reaches}: {@code Math.max(0, Math.min(length, this.worldPosition.getY() - 1))}, how far something hangs or digs down.</p>
  * <p>The stack is empty below the operands' level loads, so the frames stay valid.</p>
  */
 final class PosHeightChecks {
@@ -106,7 +108,7 @@ final class PosHeightChecks {
         int n = 0;
         for (MethodNode m : node.methods) {
             if (m.instructions == null || m.instructions.size() == 0) continue;
-            n += floors(node, m, names);
+            n += floors(node, m, names) + reaches(node, m, names);
             if (!hasCheck(m, names) || oldStorage(m)) continue;
             n += apply(node, m, names);
         }
@@ -152,6 +154,48 @@ final class PosHeightChecks {
         }
         edits.forEach(Runnable::run);
         return edits.size();
+    }
+
+    /**
+     * {@code Math.max(0, Math.min(length, this.worldPosition.getY() - 1))} in a block entity: a length that ends at the bottom of the world, which was 0. Below 1
+     * it was 0, so a rope pulley (Create) let nothing down there, and one above stopped 64 blocks early. The bottom of the block entity's level is
+     * subtracted too. Only with the floor of 0 around it, and only when the other number is a length: neither a constant ({@code min(255, y)} keeps a
+     * height in its range) nor another height ({@code min(a.getY() - 1, b.getY() - 1)} is a box).
+     */
+    private static int reaches(ClassNode node, MethodNode m, Names names) {
+        if ((m.access & Opcodes.ACC_STATIC) != 0 || m.name.equals("<init>")) return 0;
+        List<MethodInsnNode> lowest = new ArrayList<>();
+        for (AbstractInsnNode in = m.instructions.getFirst(); in != null; in = in.getNext()) if (isMath(in, "min")) lowest.add((MethodInsnNode) in);
+        if (lowest.isEmpty()) return 0;
+        Method method;
+        try {
+            method = new Method(node, m, names);
+        } catch (AnalyzerException | RuntimeException e) {
+            return 0;
+        }
+        if (method.usesHeightAsKey()) return 0;
+        List<AbstractInsnNode> depths = new ArrayList<>();
+        for (MethodInsnNode min : lowest) {
+            int i = method.at(min);
+            if (method.frames[i] == null || !method.neverNegative(min)) continue;
+            for (int a = 0; a < 2; a++) {
+                AbstractInsnNode depth = method.depthOfThis(method.stack(i, a));
+                if (depth != null && method.isLength(method.stack(i, 1 - a)) && !depths.contains(depth)) depths.add(depth);
+            }
+        }
+        for (AbstractInsnNode depth : depths) {
+            InsnList rest = new InsnList();
+            rest.add(new VarInsnNode(Opcodes.ALOAD, 0));
+            rest.add(new MethodInsnNode(Opcodes.INVOKESTATIC, names.helper, "bottom", "(Ljava/lang/Object;)I", false));
+            rest.add(new InsnNode(Opcodes.ISUB));
+            m.instructions.insert(depth, rest);
+            m.maxStack += 1;
+        }
+        return depths.size();
+    }
+
+    private static boolean isMath(AbstractInsnNode in, String name) {
+        return in instanceof MethodInsnNode c && c.getOpcode() == Opcodes.INVOKESTATIC && c.owner.equals("java/lang/Math") && c.name.equals(name) && c.desc.equals("(II)I");
     }
 
     private static boolean isGetY(AbstractInsnNode in, Names names) {
@@ -284,6 +328,42 @@ final class PosHeightChecks {
                     || !names.positions.contains(c.owner) || frames[made] == null) return false;
             Set<AbstractInsnNode> y = stack(made, 1).insns;
             return y.size() == 1 && y.iterator().next() instanceof VarInsnNode v && v.getOpcode() == Opcodes.ILOAD && v.var == local;
+        }
+
+        /** Whether the number goes straight into {@code Math.max(0, number)}. */
+        boolean neverNegative(AbstractInsnNode number) {
+            for (int k = 0; k < insns.length; k++) {
+                if (!isMath(insns[k], "max") || frames[k] == null) continue;
+                for (int a = 0; a < 2; a++) {
+                    Set<AbstractInsnNode> zero = stack(k, 1 - a).insns;
+                    if (stack(k, a).insns.equals(Set.of(number)) && zero.size() == 1 && zero.iterator().next().getOpcode() == Opcodes.ICONST_0) return true;
+                }
+            }
+            return false;
+        }
+
+        /** The subtraction in {@code this.worldPosition.getY() - 1} (any small number); null for anything else. */
+        AbstractInsnNode depthOfThis(SourceValue v) {
+            if (v.insns.size() != 1) return null;
+            AbstractInsnNode sub = v.insns.iterator().next();
+            int k = at(sub);
+            if (sub.getOpcode() != Opcodes.ISUB || frames[k] == null) return null;
+            Set<AbstractInsnNode> less = stack(k, 0).insns, height = stack(k, 1).insns;
+            if (less.size() != 1 || height.size() != 1) return null;
+            int op = less.iterator().next().getOpcode();
+            AbstractInsnNode getY = height.iterator().next();
+            if (op < Opcodes.ICONST_0 || op > Opcodes.ICONST_5 || !isGetY(getY, names) || frames[at(getY)] == null) return null;
+            Set<AbstractInsnNode> pos = stack(at(getY), 0).insns;
+            if (pos.size() != 1 || !(pos.iterator().next() instanceof FieldInsnNode f) || f.getOpcode() != Opcodes.GETFIELD) return null;
+            return (f.name.equals("worldPosition") || f.name.equals("pos")) && f.desc.startsWith("L") && names.positions.contains(f.desc.substring(1, f.desc.length() - 1))
+                    && isThis(stack(at(f), 0)) ? sub : null;
+        }
+
+        /** An int the method is given or asks for: no constant, and not computed from a height. */
+        boolean isLength(SourceValue v) {
+            if (v.insns.isEmpty() || fromHeight(v, new HashSet<>())) return false;
+            for (AbstractInsnNode s : v.insns) if (!(s instanceof MethodInsnNode) && !(s instanceof FieldInsnNode) && !(s instanceof VarInsnNode)) return false;
+            return true;
         }
 
         /** Loads the level the position asked at getY() call {@code i} is a place in; null when the method does not show one. */

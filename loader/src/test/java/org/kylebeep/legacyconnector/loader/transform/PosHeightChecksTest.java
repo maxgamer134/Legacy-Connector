@@ -468,4 +468,52 @@ class PosHeightChecksTest implements Opcodes {
         assertTrue(helper(node, "bottom").getPrevious() instanceof MethodInsnNode c && c.name.equals("getLevel"), "it ran on every way, so it has a level");
         verify(node);
     }
+
+    /** A block entity's {@code int reach(int length)}: {@code Math.max(floor, Math.min(length or 64, this.<field>.getY() - 1))}. */
+    private static ClassNode hanging(String prefix, String field, boolean constant, int floor) {
+        String pos = prefix + (prefix.isEmpty() ? "net/minecraft/core/BlockPos" : "net/minecraft/util/math/BlockPos");
+        ClassWriter cw = new ClassWriter(ClassWriter.COMPUTE_MAXS);
+        cw.visit(V1_8, ACC_PUBLIC, "test/Winch", null, "java/lang/Object", null);
+        MethodVisitor mv = cw.visitMethod(ACC_PUBLIC, "reach", "(I)I", null, null);
+        mv.visitCode();
+        mv.visitInsn(ICONST_0 + floor);
+        if (constant) mv.visitIntInsn(BIPUSH, 64);
+        else mv.visitVarInsn(ILOAD, 1);
+        mv.visitVarInsn(ALOAD, 0);
+        mv.visitFieldInsn(GETFIELD, "test/Winch", field, "L" + pos + ";");
+        mv.visitMethodInsn(INVOKEVIRTUAL, pos, "getY", "()I", false);
+        mv.visitInsn(ICONST_1);
+        mv.visitInsn(ISUB);
+        mv.visitMethodInsn(INVOKESTATIC, "java/lang/Math", "min", "(II)I", false);
+        mv.visitMethodInsn(INVOKESTATIC, "java/lang/Math", "max", "(II)I", false);
+        mv.visitInsn(IRETURN);
+        mv.visitMaxs(0, 0);
+        mv.visitEnd();
+        cw.visitEnd();
+        ClassNode node = new ClassNode();
+        new ClassReader(cw.toByteArray()).accept(node, 0);
+        return node;
+    }
+
+    @Test
+    void aLengthDownToTheBottomIsCountedFromTheRealOne() throws Exception {
+        ClassNode node = hanging("", "worldPosition", false, 0);
+        assertEquals(1, PosHeightChecks.apply(node, PosHeightChecks.MODERN));
+        MethodInsnNode bottom = helper(node, "bottom");
+        assertTrue(bottom.getPrevious() instanceof VarInsnNode v && v.var == 0, "the block entity itself is asked");
+        assertEquals(ISUB, bottom.getNext().getOpcode());
+        assertEquals("min", ((MethodInsnNode) bottom.getNext().getNext()).name);
+        verify(node);
+        assertEquals(0, PosHeightChecks.apply(node, PosHeightChecks.MODERN), "once only");
+        ClassNode older = hanging(LegacyVersion.V1_12_2.linkPrefix(), "pos", false, 0);
+        assertEquals(1, PosHeightChecks.apply1122(older, LegacyVersion.V1_12_2));
+        verify(older);
+    }
+
+    @Test
+    void aHeightKeptInItsRangeIsNoLength() {
+        assertEquals(0, PosHeightChecks.apply(hanging("", "worldPosition", true, 0), PosHeightChecks.MODERN), "min(64, y - 1)");
+        assertEquals(0, PosHeightChecks.apply(hanging("", "worldPosition", false, 1), PosHeightChecks.MODERN), "no floor of 0");
+        assertEquals(0, PosHeightChecks.apply(hanging("", "offset", false, 0), PosHeightChecks.MODERN), "a position that may be an offset");
+    }
 }

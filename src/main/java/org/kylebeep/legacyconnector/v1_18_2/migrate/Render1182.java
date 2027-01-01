@@ -167,12 +167,32 @@ public final class Render1182 {
         return HookedQuads1182.answered(side, quads);
     }
 
-    /** A call of the old {@code model.getQuads(state, side, rand, data)}: the layer is the current one, as in Forge 40. */
+    /**
+     * A call of the old {@code model.getQuads(state, side, rand, data)}: the layer is the current one, as in Forge 40. The game's model of several parts
+     * (fences, walls, panes, a mod's ropes) gave all of them then, whatever the layer; 1.21.1's leaves out a part whose own layer is another one, so a
+     * mod's block drawn as cutout lost the fence it shows inside. The layer still reaches each part: one a mod made may answer by it.
+     */
     public static java.util.List<net.minecraft.client.renderer.block.model.BakedQuad> getQuads(net.minecraft.client.resources.model.BakedModel model,
             net.minecraft.world.level.block.state.BlockState state, net.minecraft.core.Direction side, java.util.Random random,
             net.neoforged.neoforge.client.model.data.ModelData data) {
-        return model.getQuads(state, side, Random1182.source(random), data == null ? net.neoforged.neoforge.client.model.data.ModelData.EMPTY : data,
-                LAYER.get());
+        return nested(model, state, side, Random1182.source(random), data == null ? net.neoforged.neoforge.client.model.data.ModelData.EMPTY : data, LAYER.get());
+    }
+
+    private static java.util.List<net.minecraft.client.renderer.block.model.BakedQuad> nested(net.minecraft.client.resources.model.BakedModel model,
+            net.minecraft.world.level.block.state.BlockState state, net.minecraft.core.Direction side, net.minecraft.util.RandomSource random,
+            net.neoforged.neoforge.client.model.data.ModelData data, net.minecraft.client.renderer.RenderType layer) {
+        // a subclass may answer by itself, and without a layer or a state the game's method leaves nothing out
+        if (layer == null || state == null || model == null || model.getClass() != net.minecraft.client.resources.model.MultiPartBakedModel.class)
+            return model.getQuads(state, side, random, data, layer);
+        var parts = (net.minecraft.client.resources.model.MultiPartBakedModel) model;
+        java.util.List<net.minecraft.client.renderer.block.model.BakedQuad> quads = new java.util.ArrayList<>();
+        long seed = random.nextLong();
+        for (var part : parts.selectors) {
+            if (!part.getLeft().test(state)) continue;
+            var own = net.neoforged.neoforge.client.model.data.MultipartModelData.resolve(data, part.getRight());
+            quads.addAll(nested(part.getRight(), state, side, net.minecraft.util.RandomSource.create(seed), own, layer));
+        }
+        return quads;
     }
 
     /**
