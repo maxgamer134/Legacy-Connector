@@ -3,7 +3,8 @@
 #   1. asked with the player inside; out, in again, out: the End stays open. Control: a build before d9630ec9d3 closes it here
 #   2. asked, and nobody enters: the End is closed as soon as nothing holds it
 #   3. what was built in it is there when it is opened again, and after the world was left
-mods: 1.7.10 HardcoreEnderExpansion
+# Not with a mod whose dragon keeps its chunks loaded (Hardcore Ender Expansion): a plain request waits for such tickets, by design.
+mods: 1.7.10 IronChest-6.2.0
 world: minecraft:flat
 failures: all
 wait 60
@@ -33,6 +34,7 @@ cmd /execute in minecraft:overworld run tp @s 0.5 -60 0.5
 wait 200
 expect ^the client is in minecraft:overworld$ :: 'the client is in '+mc.level.dimension().location()
 expect ^in the map=true$ :: (function(){var out='not run';server.executeBlocking(function(){try{var END=Java.type('net.minecraft.world.level.Level').END;var MAP=server.forgeGetWorldMap();out='in the map='+MAP.containsKey(END);}catch(e){out='failed '+e;}});return out;})()
+expect within 20 ^held false$ :: (function(){var out='not run';server.executeBlocking(function(){try{var l=server.forgeGetWorldMap().get(Java.type('net.minecraft.world.level.Level').END);out=l==null?'closed':'held '+Java.type('org.kylebeep.legacyconnector.core.LevelUnloads').hasTickets(l);}catch(e){out='failed '+e;}});return out;})()
 # 2
 cmd /execute in minecraft:the_end run forceload add 0 0
 wait 20
