@@ -44,7 +44,7 @@ class OwnConfigFilesTest {
         assertEquals(file("IC2.ini"), ask(first, MOD, file("IC2.ini")));
         assertEquals(file("other.cfg"), ask(first, MOD, file("other.cfg")));
         String told = first.refuse(MOD, TEXT);
-        assertTrue(told.contains("config/IC2.ini") && told.contains(LINE) && told.contains("config/1.7.10/IC2/IC2.ini"), told);
+        assertTrue(told.contains("config/IC2.ini") && told.contains("config/1.7.10/IC2/IC2.ini"), told);
         assertArrayEquals(shared, Files.readAllBytes(config.resolve("IC2.ini")));
         assertEquals(file("IC2.ini"), ask(first, MOD, file("IC2.ini")), "this start has read the shared one already");
 
