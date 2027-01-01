@@ -63,12 +63,13 @@ var SEE = (function () {
                 return 'picture ' + SEE.bare.length;
             });
         },
-        changed: function (what) {
+        // wall: only points that were the dark wall before, so the body, which moves, is not taken for the thing
+        changed: function (what, wall) {
             return ui(function () {
                 var image = Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget()), now;
                 try { now = image.getPixelsRGBA(); } finally { image.close(); }
                 var count = {}, best = 0, top = null, all = 0;
-                for (var i = 0; i < now.length; i++) if (now[i] != SEE.bare[i]) {
+                for (var i = 0; i < now.length; i++) if (now[i] != SEE.bare[i] && (!wall || (SEE.bare[i] & 0xE0E0E0) == 0)) {
                     var key = now[i] + ':' + SEE.bare[i], c = count[key] = (count[key] || 0) + 1;
                     all++;
                     if (c > best) { best = c; top = [now[i], SEE.bare[i]]; }
