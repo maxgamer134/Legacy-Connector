@@ -20,13 +20,12 @@ wait 50
 holdkey suitAbility5 1
 wait 80
 shot mk50-closed
+# Mk 50's shield is there only while sneak and its key are held, and it blocks all that time (its power says "isToggle": false)
 js hKey(true)
 wait 6
-holdkey suitAbility2 1
-wait 4
-js hKey(false)
+holdkey suitAbility2 200
 wait 30
-expect ^C shield true shield_timer 1(\.0)? .*\| S shield true shield_timer 1(\.0)? :: hState()
+expect ^C shield true shield_timer 1(\.0)? shield_blocking true .*\| S shield true shield_timer 1(\.0)? shield_blocking true :: hState()
 js hCam('THIRD_PERSON_FRONT')
 wait 6
 shot mk50-open-front
@@ -36,24 +35,10 @@ shot mk50-open-back
 js hCam('FIRST_PERSON')
 wait 6
 shot mk50-open-first
-js mc.options.keyUse.setDown(true);'use held'
-wait 20
-js hState()
-js hCam('THIRD_PERSON_FRONT')
-wait 4
-shot mk50-blocking-front
-js hCam('FIRST_PERSON')
-wait 4
-shot mk50-blocking-first
-js mc.options.keyUse.setDown(false);'use let go'
-wait 40
-js hKey(true)
-wait 6
-holdkey suitAbility2 1
-wait 4
+wait 200
+expect ^C shield false shield_timer 0(\.0)? .*\| S shield false shield_timer 0(\.0)? :: hState()
 js hKey(false)
-wait 40
-js hState()
+wait 20
 holdkey suitAbility2 1
 wait 30
 js hState()
