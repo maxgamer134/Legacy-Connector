@@ -74,7 +74,6 @@ final class BeeTrackers {
         this.files = files;
         this.modern = modern;
         SavedDataFiles.usedByModernMod(BEES);
-        SavedDataFiles.usedByModernMod(TREES);
         WorldStateReset.onWorldLeft(() -> {
             synchronized (this) {
                 inMemory.clear();

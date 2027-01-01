@@ -281,9 +281,6 @@ public final class LegacyAlleles {
         reg(reg, new BoolAllele("forestry", "bool", true, false), bools);
         reg(reg, new BoolAllele("forestry", "bool", false, false), bools);
         // a tree's has names of its own, by which original worlds saved it
-        for (boolean value : new boolean[] {true, false}) {
-            reg(reg, new BoolAllele("forestry", "fireproof", value, false), new IChromosomeType[] {EnumTreeChromosome.FIREPROOF});
-        }
     }
 
     private static void floats(AlleleRegistry reg, String category, Object[][] values, IChromosomeType type) {
