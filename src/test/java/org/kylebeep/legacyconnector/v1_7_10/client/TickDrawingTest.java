@@ -38,6 +38,7 @@ class TickDrawingTest {
         @Override
         public void beginOwn() {
             calls.add("begin own");
+            ticks.own(); // beginning looks at the matrices, which ask for a context
             active = true;
         }
 
@@ -73,6 +74,37 @@ class TickDrawingTest {
     void theStartOfAFrameHasAContextForAFramebufferOfTheMods() {
         ticks.post(fillsItsOwn);
         assertEquals(List.of("begin own", "draw", "flush", "end"), calls);
+    }
+
+    /** A detector's screen: the projection is set first and the framebuffer bound after it. Both ask for the place, and it begins once. */
+    @Test
+    void theFirstCallThatNeedsAPlaceBeginsIt() {
+        ticks.post(() -> {
+            calls.add("before");
+            ticks.own();
+            calls.add("projection");
+            ticks.own();
+            calls.add("draw");
+        });
+        assertEquals(List.of("before", "begin own", "projection", "draw", "flush", "end"), calls);
+    }
+
+    /** glPushMatrix, glOrtho, glTranslatef and the others look for their matrix in one place. */
+    @Test
+    void aMatrixCallAsksForThePlace() throws Exception {
+        var context = type("/org/kylebeep/legacyconnector/v1_7_10/client/RenderContext.class");
+        var pose = context.methods.stream().filter(m -> m.name.equals("pose") && m.desc.startsWith("(L")).findFirst().orElseThrow();
+        long asks = java.util.stream.StreamSupport.stream(pose.instructions.spliterator(), false)
+                .filter(i -> i instanceof MethodInsnNode call && call.owner.endsWith("/TickDrawing") && call.name.equals("begins")).count();
+        assertEquals(1, asks);
+        for (String name : List.of("push", "translate", "beginProjection")) {
+            boolean looks = false;
+            for (MethodNode method : context.methods) {
+                if (!method.name.equals(name)) continue;
+                for (var insn : method.instructions) looks |= insn instanceof MethodInsnNode call && call.name.equals("pose") && call.desc.equals(pose.desc);
+            }
+            assertTrue(looks, name);
+        }
     }
 
     /** What the start drew into the game's picture was cleared by the world's drawing. */
