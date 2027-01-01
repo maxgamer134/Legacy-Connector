@@ -40,8 +40,18 @@ wait 20
 expect ^ENDER made \S*(hammer|wrench|screwdriver|file|saw|knife|wire_cutter|crowbar|mallet)\S*$ :: GG.enderTake()
 expect ^ready$ :: GG.ready('shape_extruder_gear')
 wait 20
-expect ^SAME :: GG.held()
+# only the client has asked the tool for its harvest level, so the two stacks differ: GregTech's hook into EMI lets them count as the same
+expect ^DIFFERENT .*HarvestLevel :: GG.held()
 expect ^EMI filled$ :: GG.emi('shape_extruder_gear')
 wait 20
 expect ^GRID as the recipe, gives gear_extruder_mold$ :: GG.filled('shape_extruder_gear')
 shot gtceu1201-grid-emi
+# the same with the harvest level on both sides, where EMI needs no hook
+expect ^ready$ :: GG.ready('shape_extruder_gear')
+wait 20
+expect ^asked 1$ :: GG.asked()
+wait 20
+expect ^SAME .*HarvestLevel :: GG.held()
+expect ^EMI filled$ :: GG.emi('shape_extruder_gear')
+wait 20
+expect ^GRID as the recipe, gives gear_extruder_mold$ :: GG.filled('shape_extruder_gear')

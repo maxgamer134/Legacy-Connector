@@ -140,6 +140,15 @@ var GG = (function () {
       var s = on(function (level, player) { return two(player); }), c = onClient(function () { return two(mc.player); });
       return (s === c ? 'SAME ' + s : 'DIFFERENT server ' + s + ' client ' + c);
     },
+    // GregTech writes a tool's harvest level into the stack when it is asked: now the server's stacks have it as well
+    asked: function () {
+      return on(function (level, player) {
+        var I = T('com.gregtechceu.gtceu.api.item.IGTTool').class, n = 0;
+        for (var i = 0; i < 9; i++) { var s = player.getInventory().getItem(i); if (I.isInstance(s.getItem())) { s.getItem().getTotalHarvestLevel(s); n++; } }
+        player.containerMenu.broadcastFullState();
+        return 'asked ' + n;
+      });
+    },
     enderTake: function () {
       return on(function (level) {
         var be = level.getBlockEntity(ENDER), C = T('com.enderio.machines.common.blockentity.CrafterBlockEntity'), inv = be.getInventory(), s = C.OUTPUT.getItemStack(inv), o = name(s);
