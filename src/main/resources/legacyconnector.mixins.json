@@ -829,7 +829,7 @@
     "ForeignMultipartMixin",
     "ClientPacketListenerConnectedMixin", "ClientPacketListenerBlockEntityDataLegacy1165Mixin",
     "ClientLevelChunkPosLegacy1165Mixin", "SendBlockActionLegacy1182Mixin", "GameRendererFovCall1165Mixin",
-    "FrustumCameraWatchMixin", "LevelRendererCameraWatchMixin", "CameraViewGuardMixin", "GameRendererViewGuardMixin",
+    "FrustumCameraWatchMixin", "LevelRendererCameraWatchMixin", "CameraViewGuardMixin", "CameraOldAnglesMixin", "GameRendererViewGuardMixin",
     "MeshDataSortedIndex1201Mixin", "MeshDataIndexAccess",
     "ClientPacketListenerDisconnectLegacy1201Mixin", "ClientPacketListenerWinGameReturnLegacyMixin", "WorldListEntryLoadWorldLegacy1201Mixin",
     "WorldOpenFlowsLoadLegacy1201Mixin", "MinecraftDoLoadLevelLegacy1182Mixin", "CreateWorldDoLoadLevelLegacy1182Mixin", "ClientHooksPingInfoLegacy1201Mixin", "OnlineServerEntryPingInfoLegacy1201Mixin", "ParticleEngineLegacyEnd1201Mixin", "ParticleEngineFaintMixin", "ParticleEngineBatchLegacyMixin", "ParticleSpriteSetUnboundMixin", "AbstractWidgetLegacyTooltip1201Mixin", "StateSwitchingButtonSheet1201Mixin", "WidgetTooltipHolderLegacyPositioner1201Mixin",
@@ -1192,7 +1192,7 @@
     "EntityRendererOneLead1122Mixin",
     "BlockEntityRendererNullTypeMixin",
     "ClientLevelBrokenItemsMixin",
-    "LocalPlayerBrokenItemMixin",
+    "LocalPlayerBrokenItemMixin", "LocalPlayerOldViewMixin", "GameRendererOldViewMixin", "GameRendererOwnZoomMixin",
     "LocalPlayerRiderKeys1710Mixin"
   ],
   "legacyconnector_guarded": [

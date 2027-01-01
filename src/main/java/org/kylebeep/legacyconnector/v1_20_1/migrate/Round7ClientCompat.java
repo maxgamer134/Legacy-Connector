@@ -142,9 +142,12 @@ public final class Round7ClientCompat {
 
     // ---- camera and book model
 
-    /** {@code Camera.move(x, y, z)}: single precision now (the method is opened by the layer's access transformer). */
-    public static void cameraMove(Camera camera, double x, double y, double z) {
-        camera.move((float) x, (float) y, (float) z);
+    /**
+     * {@code Camera.move(forward, up, left)}: single precision now, and the last number counts to the right since the camera looks along its own -z (the method is
+     * opened by the layer's access transformer).
+     */
+    public static void cameraMove(Camera camera, double forward, double up, double left) {
+        camera.move((float) forward, (float) up, (float) -left);
     }
 
     /** {@code BookModel.render(stack, consumer, light, overlay, r, g, b, a)}: one packed colour now. */
