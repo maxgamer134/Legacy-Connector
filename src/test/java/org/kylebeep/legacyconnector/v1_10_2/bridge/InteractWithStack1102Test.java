@@ -78,6 +78,17 @@ class InteractWithStack1102Test {
         assertEquals(0, inventory.getFirstEmptyStack());
     }
 
+    @Test
+    void whatForgeGivesForTheLastOneGoesBesideItToo() throws Exception {
+        Allocated.set(game, net.minecraft.world.entity.Entity.class, "level", org.kylebeep.legacyconnector.BlocksLevel.of(java.util.Map.of()));
+        Allocated.set(game, net.minecraft.world.entity.Entity.class, "position", net.minecraft.world.phys.Vec3.ZERO);
+        Redirects1102.setStackSize(player.getHeldItem(EnumHand.MAIN_HAND), 0);
+        legacyconnector.v1_12_2.net.minecraftforge.items.ItemHandlerHelper.giveItemToPlayer(player, apples(2), 0);
+        assertTrue(inHand().isEmpty());
+        assertSame(Items.APPLE, game.getInventory().items.get(1).getItem());
+        assertEquals(2, game.getInventory().items.get(1).getCount());
+    }
+
     /** A 1.12.2 mod counts the stack down with {@code shrink}: there the slot is free at once, as it was. */
     @Test
     void aStackThatShrankToNothingFreesItsSlot() {
