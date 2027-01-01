@@ -230,7 +230,7 @@
     "VillagerBookTradeHookGame1122bMixin",
     "ActiveProfilerGame1122Mixin",
     "AnvilMenuGame1122Mixin",
-    "AttributeInstanceSaveMixin",
+    
     "AttributeInstanceUncappedMixin",
     "AttributeInstanceModBaseMixin", "AttributeMapModBaseMixin", "PlayerModBaseMixin", "ServerPlayerModBaseMixin",
     "GameDataRegisterGuardMixin",
