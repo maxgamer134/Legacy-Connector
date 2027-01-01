@@ -61,5 +61,24 @@ function ceNewChunks(cx, cz, n) {
         return 'animals ' + all + ' stuck ' + stuck + ' ' + JSON.stringify(by);
     });
 }
+// The same over several areas, beside the land that was made there: a group is tried in every tenth chunk again and again (0.1 / 0.9 a chunk) at one of the
+// 16 x 16 columns from +8 on, and stands only on land. 'animals' is what came, 'about' what that chance and that land give, at three to a group.
+var ceSums = {areas: 0, animals: 0, land: 0, by: {}};
+function ceLand(cx, cz, n) {
+    var said = ceNewChunks(cx, cz, n), m = /^animals (\d+) stuck \d+ (.*)$/.exec(said);
+    if (!m) return said;
+    return ceOn(function(s) {
+        var a = ceAether(s), type = ceT('net.minecraft.world.level.levelgen.Heightmap$Types').MOTION_BLOCKING_NO_LEAVES, land = 0, by = JSON.parse(m[2]), x, z, k;
+        for (x = 0; x < n * 16; x += 2) for (z = 0; z < n * 16; z += 2) if (a.getHeight(type, cx * 16 + x, cz * 16 + z) > a.getMinBuildHeight()) land++;
+        ceSums.areas++; ceSums.animals += Number(m[1]); ceSums.land += land / 64;
+        for (k in by) ceSums.by[k] = (ceSums.by[k] || 0) + by[k];
+        return said + ' land ' + (land / 64).toFixed(1) + ' of ' + n * n + ' chunks';
+    });
+}
+function ceLandSum() {
+    return 'areas ' + ceSums.areas + ' animals ' + ceSums.animals + ' about ' + (ceSums.land / 9 * 3).toFixed(1) + ' land ' + ceSums.land.toFixed(1) + ' ' + JSON.stringify(ceSums.by);
+}
+// the rider of 1.7.10 stays behind when the mount goes (at 0) and follows when he has fallen below -12, as the mod's player does it
+function ceFall() { return ceOn(function(s, p) { p.getAbilities().flying = false; p.onUpdateAbilities(); return 'falls from ' + Math.round(p.getY()) + ' in ' + p.serverLevel().dimension().location().getPath(); }); }
 function ceSave() { return ceOn(function(s) { s.saveEverything(false, true, false); return 'saved'; }); }
 'carried entity helpers'
