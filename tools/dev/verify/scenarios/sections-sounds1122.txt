@@ -34,7 +34,7 @@ js eRad('new',75)
 expect ^RAD goes on, waiting false, worked out true, radiation true$ :: eK.new
 cmd /effect give @s minecraft:speed 600 0 true
 wait 10
-js eScreen=function(k){var G=Java.type('micdoodle8.mods.galacticraft.core.client.gui.container.GuiExtendedInventory'),I=Java.type('micdoodle8.mods.galacticraft.core.inventory.InventoryExtended'),M=Java.type('legacyconnector.v1_12_2.net.minecraft.client.Minecraft').getMinecraft();eG=new G(M.player,new I());M.displayGuiScreen(eG);return k;}; 'ready'
+js eScreen=function(k){var G=Java.type('micdoodle8.mods.galacticraft.core.client.gui.container.GuiExtendedInventory'),I=Java.type('micdoodle8.mods.galacticraft.core.inventory.InventoryExtended'),M=Java.type('legacyconnector.v1_12_2.net.minecraft.client.Minecraft').getMinecraft();eG=new G(Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122').wrap(mc.player),new I());M.displayGuiScreen(eG);return k;}; 'ready'
 js eScreen('new')
 wait 20
 js eK.screen='effects '+eF(eG,Java.type('legacyconnector.v1_12_2.net.minecraft.client.renderer.InventoryEffectRenderer').class,'hasActivePotionEffects'); eK.screen
