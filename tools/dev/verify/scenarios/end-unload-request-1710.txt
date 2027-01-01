@@ -1,0 +1,49 @@
+# A plain request of a 1.7.10 mod to unload the End (DimensionManager.unloadWorld(1)) waits while the End is in use. Forge unloaded at once, so an old
+# request never reached a world that was entered after it. Here it ends when a player enters after it, and does its work when nobody does.
+#   1. asked with the player inside; out, in again, out: the End stays open. Control: a build before d9630ec9d3 closes it here
+#   2. asked, and nobody enters: the End is closed as soon as nothing holds it
+#   3. what was built in it is there when it is opened again, and after the world was left
+mods: 1.7.10 HardcoreEnderExpansion
+world: minecraft:flat
+failures: all
+wait 60
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+expect ^marked$ :: (function(){var out='not run';server.executeBlocking(function(){try{var BP=Java.type('net.minecraft.core.BlockPos');var B=Java.type('net.minecraft.world.level.block.Blocks');var END=Java.type('net.minecraft.world.level.Level').END;var MAP=server.forgeGetWorldMap();server.getLevel(END).setBlockAndUpdate(new BP(1608,120,1608),B.DIAMOND_BLOCK.defaultBlockState());out='marked';}catch(e){out='failed '+e;}});return out;})()
+# 1: a chunk kept loaded holds the End while the player is out
+cmd /execute in minecraft:the_end run forceload add 0 0 64 64
+wait 60
+cmd /execute in minecraft:the_end run fill 58 98 58 62 98 62 minecraft:obsidian
+cmd /execute in minecraft:the_end run tp @s 60.5 100 60.5
+wait 60
+expect within 20 ^the client is in minecraft:the_end$ :: 'the client is in '+mc.level.dimension().location()
+expect ^asked$ :: (function(){var out='not run';server.executeBlocking(function(){try{var DM=Java.type('legacyconnector.v1_7_10.net.minecraftforge.common.DimensionManager');DM.unloadWorld(1);out='asked';}catch(e){out='failed '+e;}});return out;})()
+wait 40
+expect ^in the map=true$ :: (function(){var out='not run';server.executeBlocking(function(){try{var END=Java.type('net.minecraft.world.level.Level').END;var MAP=server.forgeGetWorldMap();out='in the map='+MAP.containsKey(END);}catch(e){out='failed '+e;}});return out;})()
+cmd /execute in minecraft:overworld run tp @s 0.5 -60 0.5
+wait 60
+expect within 20 ^the client is in minecraft:overworld$ :: 'the client is in '+mc.level.dimension().location()
+expect ^in the map=true$ :: (function(){var out='not run';server.executeBlocking(function(){try{var END=Java.type('net.minecraft.world.level.Level').END;var MAP=server.forgeGetWorldMap();out='in the map='+MAP.containsKey(END);}catch(e){out='failed '+e;}});return out;})()
+cmd /execute in minecraft:the_end run tp @s 60.5 100 60.5
+wait 100
+expect within 20 ^the client is in minecraft:the_end$ :: 'the client is in '+mc.level.dimension().location()
+shot inside-again
+cmd /execute in minecraft:the_end run forceload remove all
+cmd /execute in minecraft:overworld run tp @s 0.5 -60 0.5
+wait 200
+expect ^the client is in minecraft:overworld$ :: 'the client is in '+mc.level.dimension().location()
+expect ^in the map=true$ :: (function(){var out='not run';server.executeBlocking(function(){try{var END=Java.type('net.minecraft.world.level.Level').END;var MAP=server.forgeGetWorldMap();out='in the map='+MAP.containsKey(END);}catch(e){out='failed '+e;}});return out;})()
+# 2
+cmd /execute in minecraft:the_end run forceload add 0 0
+wait 20
+expect ^asked$ :: (function(){var out='not run';server.executeBlocking(function(){try{var DM=Java.type('legacyconnector.v1_7_10.net.minecraftforge.common.DimensionManager');DM.unloadWorld(1);out='asked';}catch(e){out='failed '+e;}});return out;})()
+wait 60
+expect ^in the map=true$ :: (function(){var out='not run';server.executeBlocking(function(){try{var END=Java.type('net.minecraft.world.level.Level').END;var MAP=server.forgeGetWorldMap();out='in the map='+MAP.containsKey(END);}catch(e){out='failed '+e;}});return out;})()
+cmd /execute in minecraft:the_end run forceload remove all
+expect within 40 ^in the map=false$ :: (function(){var out='not run';server.executeBlocking(function(){try{var END=Java.type('net.minecraft.world.level.Level').END;var MAP=server.forgeGetWorldMap();out='in the map='+MAP.containsKey(END);}catch(e){out='failed '+e;}});return out;})()
+# 3
+expect ^there Block\{minecraft:diamond_block\}$ :: (function(){var out='not run';server.executeBlocking(function(){try{var BP=Java.type('net.minecraft.core.BlockPos');var B=Java.type('net.minecraft.world.level.block.Blocks');var END=Java.type('net.minecraft.world.level.Level').END;var MAP=server.forgeGetWorldMap();var l=server.getLevel(END);l.getChunk(new BP(1608,120,1608));out='there '+l.getBlockState(new BP(1608,120,1608)).getBlock();}catch(e){out='failed '+e;}});return out;})()
+reload
+wait 60
+expect ^there Block\{minecraft:diamond_block\}$ :: (function(){var out='not run';server.executeBlocking(function(){try{var BP=Java.type('net.minecraft.core.BlockPos');var B=Java.type('net.minecraft.world.level.block.Blocks');var END=Java.type('net.minecraft.world.level.Level').END;var MAP=server.forgeGetWorldMap();var l=server.getLevel(END);l.getChunk(new BP(1608,120,1608));out='there '+l.getBlockState(new BP(1608,120,1608)).getBlock();}catch(e){out='failed '+e;}});return out;})()
+logabsent could not be saved|Could not load dimension
