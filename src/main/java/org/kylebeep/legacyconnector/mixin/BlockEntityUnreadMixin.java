@@ -39,14 +39,14 @@ public abstract class BlockEntityUnreadMixin implements UnreadHosted.Holder {
     @Inject(method = "loadStatic", at = @At("HEAD"), cancellable = true)
     private static void legacyconnector$readKept(BlockPos pos, BlockState state, CompoundTag tag, HolderLookup.Provider registries,
             CallbackInfoReturnable<BlockEntity> cir) {
-        if (UnreadHosted.hasKept(tag)) cir.setReturnValue(UnreadHosted.loadKept(pos, state, tag, registries, InPlaceMods::isInPlaceNamespace));
+        if (UnreadHosted.hasKept(tag)) cir.setReturnValue(UnreadHosted.loadKept(pos, state, tag, registries, InPlaceMods::isContentNamespace));
     }
 
     @Inject(method = "loadStatic", at = @At("RETURN"), cancellable = true)
     private static void legacyconnector$keepWhatFailed(BlockPos pos, BlockState state, CompoundTag tag, HolderLookup.Provider registries,
             CallbackInfoReturnable<BlockEntity> cir) {
         if (cir.getReturnValue() != null) return;
-        BlockEntity standIn = UnreadHosted.standIn(pos, state, tag, InPlaceMods::isInPlaceNamespace);
+        BlockEntity standIn = UnreadHosted.standIn(pos, state, tag, InPlaceMods::isContentNamespace);
         if (standIn != null) cir.setReturnValue(standIn);
     }
 }

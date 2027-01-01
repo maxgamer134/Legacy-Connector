@@ -256,7 +256,10 @@ public final class Round11Compat {
 
     /** {@code WritableRegistry.register(key, value, lifecycle)}: the lifecycle is part of the registration info now. */
     public static <T> Holder.Reference<T> register(WritableRegistry<T> registry, ResourceKey<T> key, T value, Lifecycle lifecycle) {
-        return registry.register(key, legacyconnector.v1_20_1.ForgeApi1201.registryEntry(registry, value), new RegistrationInfo(Optional.empty(), lifecycle));
+        T entry = legacyconnector.v1_20_1.ForgeApi1201.registryEntry(registry, value);
+        RegistrationInfo info = new RegistrationInfo(Optional.empty(), lifecycle);
+        Holder.Reference<T> repeated = RepeatedEntry1201.register(registry, key, entry, info);
+        return repeated != null ? repeated : registry.register(key, entry, info);
     }
 
     /**

@@ -248,6 +248,23 @@ public final class SavedDataFiles {
         }
     }
 
+    /** By storage: the names a mod asked for and did not get, each looked at once. */
+    private static final java.util.Map<DimensionDataStorage, java.util.Set<String>> ASKED = new java.util.WeakHashMap<>();
+
+    /**
+     * {@link DimensionDataStorage#get} for a hosted mod, which makes new data and sets it when there is none: of a file that is there and could not be read a
+     * copy is kept first.
+     */
+    public static <T extends net.minecraft.world.level.saveddata.SavedData> T get(DimensionDataStorage storage, net.minecraft.world.level.saveddata.SavedData.Factory<T> factory, String name) {
+        T found = storage.get(factory, name);
+        if (found != null) return found;
+        synchronized (ASKED) {
+            if (!ASKED.computeIfAbsent(storage, s -> new java.util.HashSet<>()).add(name)) return null;
+        }
+        keepCopy(storage, name);
+        return null;
+    }
+
     /**
      * Forge 1.12.2 kept the capabilities of a dimension in {@code data/capabilities.dat} (MapStorage.saveData: compressed, the data under {@code data},
      * nothing else), the name 1.20.1's mods use here too. A file without the game's {@code DataVersion} is taken for Forge's and copied to {@code own}, once: before

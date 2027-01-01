@@ -68,10 +68,15 @@ public final class AbsentModData {
      * writes them again with its own, where Forge wrote only what had a provider. For block entities, chunks and stacks, which live on as one object.
      */
     public static CompoundTag unattached(CompoundTag saved, Collection<String> attached) {
+        return unattached(saved, attached, AbsentModData::installed);
+    }
+
+    /** {@link #unattached(CompoundTag, Collection)}: {@code installed} tells whether a mod is there and had its turn to attach. */
+    public static CompoundTag unattached(CompoundTag saved, Collection<String> attached, Predicate<String> installed) {
         CompoundTag out = new CompoundTag();
         for (String name : saved.getAllKeys()) {
             int colon = name.indexOf(':');
-            if (colon > 0 && !attached.contains(name) && !installed(name.substring(0, colon))) out.put(name, saved.get(name).copy());
+            if (colon > 0 && !attached.contains(name) && !installed.test(name.substring(0, colon))) out.put(name, saved.get(name).copy());
         }
         return out;
     }

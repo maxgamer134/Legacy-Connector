@@ -123,9 +123,22 @@ public final class ItemStack implements legacyconnector.v1_12_2.net.minecraftfor
                 if (tag.hasKey("tag", 10)) this.stackTagCompound = tag.getCompoundTag("tag");
                 if (tag.hasKey("ForgeCaps", 10)) this.mcc$capNbt = tag.getCompoundTag("ForgeCaps");
                 this.mcc$deepslate = tag.getBoolean("mcc$deepslate");
+                org.kylebeep.legacyconnector.v1_12_2.bridge.SavedItems1122.settle(stackTagCompound);
                 this.mcc$modernExtra = org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.readExtra(tag);
+                org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.settleExtra(this);
             }
         }
+    }
+
+    /** The item as it is, also of an empty stack. */
+    public Item mcc$rawItem() {
+        return item;
+    }
+
+    /** The tag says now what was kept beside it. */
+    public void mcc$settled(NBTTagCompound tag) {
+        stackTagCompound = tag;
+        mcc$modernExtra = null;
     }
 
     public boolean isEmpty() {
@@ -1419,12 +1432,14 @@ public final class ItemStack implements legacyconnector.v1_12_2.net.minecraftfor
         if (mcc$modernExtra != null && mcc$backing != null && !mcc$backing.isEmpty()) mcc$backing.applyComponents(mcc$modernExtra);
         if (nbt.hasKey("tag", 10)) {
             NBTTagCompound tag = nbt.getCompoundTag("tag");
+            org.kylebeep.legacyconnector.v1_12_2.bridge.SavedItems1122.settle(tag);
             setTagCompound(tag);
             if (found != null) {
                 found.updateItemStackNBT(tag); // the answer was dropped
                 if (mcc$backing != null) mcc$commit();
             }
         }
+        if (mcc$backing == null) org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.settleExtra(this);
     }
 
     // ------------------------------------------------------------------ more 1.12.2 / Forge stack API

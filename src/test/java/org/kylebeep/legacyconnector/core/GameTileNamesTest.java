@@ -83,6 +83,8 @@ class GameTileNamesTest {
         assertEquals("Ores", older.getInventoryName());
         var tag = new legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound();
         ((legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntity) older).writeToNBT(tag);
+        assertEquals("Ores", tag.getString("CustomName"), "what a 1.7.10 mod reads");
+        assertEquals("Ores", old.writeToNBT(new legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound()).getString("CustomName"), "what a 1.12.2 mod reads");
         var to = barrel();
         TileEntityBridge.viewOf(to).readFromNBT(tag);
         assertEquals("Ores", to.getCustomName().getString());
@@ -163,5 +165,17 @@ class GameTileNamesTest {
             assertNotNull(type, id[0]);
             assertEquals(org.kylebeep.legacyconnector.v1_12_2.bridge.TileEntityBridge1122.classOf("minecraft:" + id[1]), type);
         }
+    }
+
+    /** A stack an anvil named: an old mod gets the bare text, in 1.7.10 also under {@code display} in its tag. */
+    @Test
+    void theNameOfAStackIsBareText() {
+        var stack = new ItemStack(Items.STICK);
+        stack.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME,
+                net.minecraft.network.chat.Component.literal("Wand"));
+        var older = legacyconnector.v1_7_10.net.minecraft.item.ItemStack.mcc$wrap(stack);
+        assertEquals("Wand", older.getTagCompound().getCompoundTag("display").getString("Name"));
+        var old = org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.view(stack);
+        assertEquals("Wand", old.getDisplayName());
     }
 }

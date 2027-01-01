@@ -78,11 +78,9 @@ public final class Goals1132 {
         }
 
         private boolean own(Class<?> type, Class<?>... arguments) {
-            try {
-                return type.getMethod("moveTo", arguments).getDeclaringClass() != PathNavigation.class;
-            } catch (NoSuchMethodException e) {
-                throw new IllegalStateException(e);
-            }
+            // only that method is looked at: a server has no client classes another one may name
+            var move = org.kylebeep.legacyconnector.util.OwnMethods.find(type, "moveTo", java.lang.invoke.MethodType.methodType(boolean.class, arguments));
+            return move != null && move.declaredBy() != PathNavigation.class;
         }
     };
 }

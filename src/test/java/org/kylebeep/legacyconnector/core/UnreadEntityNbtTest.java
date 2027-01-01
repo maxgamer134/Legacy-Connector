@@ -33,4 +33,21 @@ class UnreadEntityNbtTest {
         assertArrayEquals(new int[] {41, 300}, read);
         assertFalse(second.write(new CompoundTag()));
     }
+
+    /** Its start failed, so its reader passes over some of the data without a word. */
+    @Test
+    void whatAnEntityWasLoadedFromIsKeptUntilItWorks() {
+        var saved = new CompoundTag();
+        saved.putInt("Owned", 41);
+        var half = new UnreadEntityNbt();
+        half.read(saved, true, t -> {}, e -> fail(e));
+        var next = new CompoundTag();
+        assertTrue(half.write(next));
+        assertEquals(41, next.getCompound(UnreadEntityNbt.KEY).getInt("Owned"));
+        half.works();
+        assertFalse(half.write(new CompoundTag()), "then it is the mod's to write");
+        var whole = new UnreadEntityNbt();
+        whole.read(saved, false, t -> {}, e -> fail(e));
+        assertFalse(whole.write(new CompoundTag()));
+    }
 }

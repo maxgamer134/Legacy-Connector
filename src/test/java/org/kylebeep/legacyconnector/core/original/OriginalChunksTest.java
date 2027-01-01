@@ -914,14 +914,76 @@ class OriginalChunksTest {
         table(); // the next start: a new table object, and the mod is there
         CompoundTag read = OriginalChunks.upgrade(saved, GAME, kept, registries());
         assertEquals(LANE.block("somemod:low", 3), at(read, 1, 1, 2));
-        assertEquals("somemod:walker", read.getList("entities", Tag.TAG_COMPOUND).getCompound(0).getString("id"));
-        assertEquals(read, OriginalChunks.upgrade(saved, GAME, kept, registries()), "until the chunk has loaded, every read gets it");
-        assertTrue(OriginalKept.settle(file));
+        CompoundTag walker = read.getList("entities", Tag.TAG_COMPOUND).getCompound(0);
+        assertEquals("somemod:walker", walker.getString("id"));
+        assertEquals(read, OriginalChunks.upgrade(saved, GAME, kept, registries()), "until it is saved, every read gets it");
+
+        // the chunk has loaded, and the game stops before anything is saved
+        OriginalKept.joined(walker.getUUID("UUID"));
+        OriginalKept.newSession();
+        assertEquals(read, OriginalChunks.upgrade(saved, GAME, kept, registries()), "nothing is lost, nothing is there twice");
+
+        // the chunk is saved, its entities are not: the game stops in between
+        OriginalKept.joined(walker.getUUID("UUID"));
+        CompoundTag onDisk = read.copy();
+        onDisk.remove("entities");
+        OriginalKept.newSession();
+        CompoundTag second = OriginalChunks.upgrade(onDisk, GAME, kept, registries());
+        assertEquals(read, second, "the blocks are there once, and the entity comes again");
+        assertEquals(4 - 1, NbtIo.readCompressed(file, NbtAccounter.unlimitedHeap()).getList("restored", Tag.TAG_COMPOUND).size(), "three blocks");
+
+        // in the same session the chunk is read again while the entity is somewhere else
+        OriginalKept.joined(walker.getUUID("UUID"));
+        assertEquals(onDisk, OriginalChunks.upgrade(onDisk, GAME, kept, registries()));
+        CompoundTag toSave = new CompoundTag(), cart = new CompoundTag();
+        ListTag list = new ListTag(), riders = new ListTag();
+        riders.add(walker.copy());
+        cart.put("Passengers", riders);
+        list.add(cart);
+        toSave.put("Entities", list);
+        // a save that fails says nothing, one that is written does
+        OriginalKept.saving(toSave, java.util.concurrent.CompletableFuture.failedFuture(new java.io.IOException("disk full")));
+        assertEquals(1, NbtIo.readCompressed(file, NbtAccounter.unlimitedHeap()).getList("entities", Tag.TAG_COMPOUND).size());
+        var written = new java.util.concurrent.CompletableFuture<Void>();
+        OriginalKept.saving(toSave, written);
+        assertEquals(1, NbtIo.readCompressed(file, NbtAccounter.unlimitedHeap()).getList("entities", Tag.TAG_COMPOUND).size(), "not before it is on disk");
+        written.complete(null);
+        OriginalKept.newSession();
+
         CompoundTag after = NbtIo.readCompressed(file, NbtAccounter.unlimitedHeap());
         assertEquals(1, after.getList("blocks", Tag.TAG_COMPOUND).size(), "gone:block still has no mod");
         assertEquals(4, after.getList("restored", Tag.TAG_COMPOUND).size(), "three blocks and the entity");
-        assertEquals(saved, OriginalChunks.upgrade(saved, GAME, kept, registries()), "a block broken since is not put back");
-        assertTrue(!OriginalKept.settle(file));
+        assertTrue(!after.toString().contains("giving"), after.toString());
+        CompoundTag mined = onDisk.copy();
+        mined.put("sections", saved.get("sections").copy());
+        assertEquals(mined, OriginalChunks.upgrade(mined, GAME, kept, registries()), "a block broken since is not put back");
+    }
+
+    /** What an entity that came back was worth is in the world once it died or was picked up: it does not come back another time. */
+    @Test
+    void anEntityThatIsGoneStaysGoneOnceTheWorldIsSaved() throws Exception {
+        table();
+        Path kept = world.resolve("kept"), file = kept.resolve("c.2.-1.nbt");
+        CompoundTag old = chunk();
+        ListTag entities = new ListTag();
+        entities.add(entity("somemod.Walker"));
+        old.getCompound("Level").put("Entities", entities);
+        OriginalChunks.lanes = () -> List.of();
+        CompoundTag saved = OriginalChunks.upgrade(old, GAME, kept, registries());
+        saved.putInt("DataVersion", net.minecraft.SharedConstants.getCurrentVersion().getDataVersion().getVersion());
+        saved.putString("Status", "minecraft:full");
+        table();
+        var id = OriginalChunks.upgrade(saved, GAME, kept, registries()).getList("entities", Tag.TAG_COMPOUND).getCompound(0).getUUID("UUID");
+        OriginalKept.joined(id);
+        OriginalKept.gone(id);
+        OriginalKept.newSession();
+        assertEquals(1, OriginalChunks.upgrade(saved, GAME, kept, registries()).getList("entities", Tag.TAG_COMPOUND).size(), "no save says that it was there");
+        OriginalKept.joined(id);
+        OriginalKept.gone(id);
+        OriginalKept.savedWithoutGone();
+        OriginalKept.newSession();
+        assertEquals(0, OriginalChunks.upgrade(saved, GAME, kept, registries()).getList("entities", Tag.TAG_COMPOUND).size());
+        assertEquals(0, NbtIo.readCompressed(file, NbtAccounter.unlimitedHeap()).getList("entities", Tag.TAG_COMPOUND).size());
     }
 
     /** The block of a mod that had stopped while loading was placed, its block entity set aside (#770): later it comes back, unless something is in it now. */
@@ -963,11 +1025,15 @@ class OriginalChunksTest {
         filled.getList("block_entities", Tag.TAG_COMPOUND).getCompound(0).getCompound("legacy").put("tank", tank);
         assertEquals(filled, OriginalChunks.upgrade(filled, GAME, kept, registries()), "somebody filled it");
 
-        ListTag now = OriginalChunks.upgrade(saved, GAME, kept, registries()).getList("block_entities", Tag.TAG_COMPOUND);
+        CompoundTag given = OriginalChunks.upgrade(saved, GAME, kept, registries());
+        ListTag now = given.getList("block_entities", Tag.TAG_COMPOUND);
         assertEquals(1, now.size());
         assertEquals(77, now.getCompound(0).getCompound("legacy").getInt("Energy"));
-        assertTrue(OriginalKept.settle(file));
-        assertEquals(saved, OriginalChunks.upgrade(saved, GAME, kept, registries()), "once");
+        assertEquals(given, OriginalChunks.upgrade(saved, GAME, kept, registries()), "the game stopped before the chunk was saved");
+        // the chunk is saved, and the mod's block starts anew
+        CompoundTag later = given.copy();
+        later.put("block_entities", saved.get("block_entities").copy());
+        assertEquals(later, OriginalChunks.upgrade(later, GAME, kept, registries()), "once");
     }
 
     @Test
