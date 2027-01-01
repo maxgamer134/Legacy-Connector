@@ -352,6 +352,16 @@ class SavedStacks1122Test {
             variants.put(plate, java.util.Map.of(0, modern));
             assertTrue(same(trimmed(modern), Stacks1122.toModern(rebuilt(Stacks1122.fromModern(trimmed(modern)), true))));
             assertNull(Stacks1122.fromModern(new net.minecraft.world.item.ItemStack(modern)).getTagCompound());
+            // a release up to 0.6.4 takes the key out of such an item's tag unread and knows only what stands beside it
+            NBTTagCompound saved = saved(trimmed(modern));
+            assertTrue(same(trimmed(modern), Stacks1122.toModern(new ItemStack(saved))));
+            NBTTagCompound kept = saved(Stacks1122.toModern(new ItemStack(saved)));
+            assertEquals(saved, kept, "saved again it is the same");
+            assertTrue(saved.hasKey(Stacks1122.COMPONENTS) && saved.getCompoundTag("tag").hasKey(Stacks1122.COMPONENTS));
+            saved.removeTag("tag");
+            assertTrue(same(trimmed(modern), Stacks1122.toModern(new ItemStack(saved))));
+            assertFalse(saved(new net.minecraft.world.item.ItemStack(modern)).hasKey(Stacks1122.COMPONENTS));
+            assertFalse(saved(trimmed(Items.IRON_CHESTPLATE)).hasKey(Stacks1122.COMPONENTS), "the game's own are read in the tag");
         } finally {
             variants.remove(plate);
             items.restore();
