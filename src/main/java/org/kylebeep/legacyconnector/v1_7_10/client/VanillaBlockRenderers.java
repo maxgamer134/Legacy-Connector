@@ -54,10 +54,10 @@ public final class VanillaBlockRenderers {
 
     /**
      * The built-in handler for a block: its render type's, or the standard renderer for cubes whose icons or bounds depend on the world, leaves whose
-     * icons depend on the graphics level, and cubes bigger than their place.
+     * icons depend on the graphics level, cubes bigger than their place, and cubes that answer their own light.
      */
     public static ISimpleBlockRenderingHandler forBlock(Block block, int renderType) {
-        if (renderType == 0 && (worldIcons(block) || worldBounds(block) || beyondItsPlace(block) || LeafGraphics.dependsOnGraphics(block))) return STANDARD;
+        if (renderType == 0 && (worldIcons(block) || worldBounds(block) || beyondItsPlace(block) || ownLight(block) || LeafGraphics.dependsOnGraphics(block))) return STANDARD;
         return forRenderType(renderType);
     }
 
@@ -100,10 +100,30 @@ public final class VanillaBlockRenderers {
      * (Thaumcraft's obsidian totem shows a face on its top block, connected textures), which no static model shows.
      */
     static boolean worldIcons(Block block) {
-        for (Class<?> c = block.getClass(); c != null && c != Block.class; c = c.getSuperclass()) {
+        return ofAMod(block.getClass(), "getIcon", IBlockAccess.class, int.class, int.class, int.class, int.class);
+    }
+
+    /**
+     * Whether a mod class overrides {@code getMixedBrightnessForBlock(IBlockAccess, x, y, z)}: 1.7.10's RenderBlocks asked the block itself for the
+     * light of each of its faces, so an ore or a lamp that answers full light shines in the dark without giving any. A static model takes the world's.
+     */
+    public static boolean ownLight(Block block) {
+        return OWN_LIGHT.get(block.getClass());
+    }
+
+    /** Asked for every face that is drawn, so looked up once per class. */
+    private static final ClassValue<Boolean> OWN_LIGHT = new ClassValue<>() {
+        @Override
+        protected Boolean computeValue(Class<?> type) {
+            return ofAMod(type, "getMixedBrightnessForBlock", IBlockAccess.class, int.class, int.class, int.class);
+        }
+    };
+
+    private static boolean ofAMod(Class<?> type, String method, Class<?>... arguments) {
+        for (Class<?> c = type; c != null && c != Block.class; c = c.getSuperclass()) {
             if (c.getName().startsWith("legacyconnector.")) continue;
             try {
-                c.getDeclaredMethod("getIcon", IBlockAccess.class, int.class, int.class, int.class, int.class);
+                c.getDeclaredMethod(method, arguments);
                 return true;
             } catch (NoSuchMethodException ignored) {
             } catch (LinkageError e) {

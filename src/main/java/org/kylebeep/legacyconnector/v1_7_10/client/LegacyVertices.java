@@ -16,7 +16,7 @@ public final class LegacyVertices {
     public static final int GL_POINTS = 0, GL_LINES = 1, GL_LINE_LOOP = 2, GL_LINE_STRIP = 3, GL_TRIANGLES = 4,
             GL_TRIANGLE_STRIP = 5, GL_TRIANGLE_FAN = 6, GL_QUADS = 7, GL_QUAD_STRIP = 8, GL_POLYGON = 9;
     /** Doubles per vertex: x, y, z, u, v, argb, light, own colour, own light (set by setBrightness, not the context's;
-     * {@link #LIGHT_OF_PLACE} when that is the world's light in front of a standard block's face), normal
+     * {@link #LIGHT_OF_PLACE} when that is the world's light in front of a standard block's face, {@link #LIGHT_OF_BLOCK} when the block answered it), normal
      * current when the vertex was added (three signed bytes like 1.7.10's Tessellator, bit 24 set; 0 = none), atlas UV (1 when its UVs came
      * from an atlas icon while a block was captured, see {@link RenderContext#takeAtlasUv}). */
     public static final int STRIDE = 14;
@@ -38,6 +38,8 @@ public final class LegacyVertices {
     public static final int STANDARD = 11;
     /** The own-light mark of a brightness that is the world's light in front of the face (see {@link #lightOfPlace}). */
     static final double LIGHT_OF_PLACE = 2.0D;
+    /** The own-light mark of a brightness the drawn block itself answered for its face, other than the world's there (see {@link #lightOfBlock}). */
+    static final double LIGHT_OF_BLOCK = 3.0D;
     /** The q its texture coordinates (slots 3 and 4) were divided by, see RenderContext.quad. */
     public static final int Q = 12;
     /** 1 on a corner whose edge to the next is not drawn when the face is drawn as lines ({@code glEdgeFlag}). */
@@ -54,7 +56,7 @@ public final class LegacyVertices {
     private int argb = 0xFFFFFFFF;
     private boolean hasColor;
     private int light = -1;
-    private boolean lightOfPlace;
+    private boolean lightOfPlace, lightOfBlock;
     private float nx, ny = 1, nz;
     private boolean hasNormal;
     /** Packed normal of the next vertex (see STRIDE), and whether the draw set different normals (one per face or vertex). */
@@ -189,9 +191,15 @@ public final class LegacyVertices {
         lightOfPlace = true;
     }
 
+    /** The light just set is the block's own answer for a standard face, and not the world's there. Until the next {@link #light}. */
+    public void lightOfBlock() {
+        lightOfBlock = true;
+    }
+
     public void light(int packed) {
         this.light = packed;
         this.lightOfPlace = false;
+        this.lightOfBlock = false;
     }
 
     public void normal(float x, float y, float z) {
@@ -298,7 +306,7 @@ public final class LegacyVertices {
         a[6] = light >= 0 ? light : RenderContext.vertexLight(s);
         // [7]: the vertex carries its own colour; otherwise it takes the colour current when the geometry is emitted (display lists replay later)
         a[7] = hasColor ? 1.0D : 0.0D;
-        a[8] = light < 0 ? 0.0D : lightOfPlace ? LIGHT_OF_PLACE : 1.0D;
+        a[8] = light < 0 ? 0.0D : lightOfPlace ? LIGHT_OF_PLACE : lightOfBlock ? LIGHT_OF_BLOCK : 1.0D;
         a[9] = hasNormal ? packedNormal : 0;
         a[ATLAS_UV] = RenderContext.takeAtlasUv() ? 1.0D : 0.0D;
         a[STANDARD] = standardFaces ? 1.0D : 0.0D;

@@ -105,14 +105,38 @@ class FaceBesideTorch1710Test {
         assertEquals(240, light(quads.get(6)), "the glow");
     }
 
-    @Test
-    void aBlockThatAnswersABrighterLightGlows() {
-        Block glowing = new Plain() {
+    /** A cube that answers {@code light} for each of its faces. */
+    private static Block answering(java.util.function.IntUnaryOperator light) {
+        return new Plain() {
             @Override
             public int getMixedBrightnessForBlock(IBlockAccess world, int x, int y, int z) {
-                return 240;
+                return light.applyAsInt(super.getMixedBrightnessForBlock(world, x, y, z));
             }
         };
+    }
+
+    /** 1.7.10 drew a cube that answers no light, or a dim one, with that alone, also beside a torch. */
+    @Test
+    void aBlockThatAnswersADimmerLightKeepsIt() {
+        for (int own : new int[] {0, 5 << 4, 11 << 4}) {
+            var quads = baked(answering(world -> own), beside(Blocks.TORCH.defaultBlockState(), 14), false);
+            assertEquals(6, quads.size());
+            for (var quad : quads) assertEquals(OwnLight.of(own), light(quad), own + " " + quad.getDirection());
+        }
+    }
+
+    @Test
+    void aBlockThatAnswersTheWorldsLightIsLeftToTheGame() {
+        for (int around : new int[] {0, 5, 14}) {
+            var quads = baked(answering(world -> world), beside(Blocks.TORCH.defaultBlockState(), around), false);
+            assertEquals(6, quads.size());
+            for (var quad : quads) assertEquals(0, light(quad), around + " " + quad.getDirection());
+        }
+    }
+
+    @Test
+    void aBlockThatAnswersABrighterLightGlows() {
+        Block glowing = answering(world -> 240);
         var quads = baked(glowing, beside(Blocks.TORCH.defaultBlockState(), 14), false);
         assertEquals(6, quads.size());
         for (var quad : quads) assertEquals(240, light(quad), "" + quad.getDirection());

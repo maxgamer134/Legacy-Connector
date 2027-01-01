@@ -36,6 +36,33 @@ class VanillaBlockRenderersTest {
         assertNull(VanillaBlockRenderers.forBlock(new Circle(1), 0), "a flat block of its own place has a static model");
     }
 
+    /** A cube that answers its own light, as glowing ores and lamps do. */
+    public static class Shining extends legacyconnector.v1_7_10.net.minecraft.block.Block {
+        public Shining() {
+            super(legacyconnector.v1_7_10.net.minecraft.block.material.Material.rock);
+        }
+
+        @Override
+        public int getMixedBrightnessForBlock(legacyconnector.v1_7_10.net.minecraft.world.IBlockAccess world, int x, int y, int z) {
+            return 0xF000F0;
+        }
+    }
+
+    /** One that changes nothing about light. */
+    public static class Dull extends legacyconnector.v1_7_10.net.minecraft.block.Block {
+        public Dull() {
+            super(legacyconnector.v1_7_10.net.minecraft.block.material.Material.rock);
+        }
+    }
+
+    @Test
+    void aCubeIsAskedForItsOwnLightWhenItIsDrawn() {
+        org.kylebeep.legacyconnector.GameForTests.boot();
+        assertNotNull(VanillaBlockRenderers.forBlock(new Shining(), 0), "1.7.10 asked the block for the light of each face");
+        assertNotNull(VanillaBlockRenderers.forBlock(new Shining() { }, 0), "also where a parent class answers");
+        assertNull(VanillaBlockRenderers.forBlock(new Dull(), 0), "the world lights every other cube");
+    }
+
     @Test
     void unhandledVanillaTypesAreTheOnesNoModelOrHandlerDraws() {
         // every vanilla type has a static model or a built-in handler
