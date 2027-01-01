@@ -1,0 +1,6 @@
+{"suite": "ic2-1122-chunk-notes-c2me",
+ "jars": [
+  {"line": ["1.12.2", "industrialcraft-2"], "file": "industrialcraft-2-2.8.222-ex112.jar", "project": "wTncj5gs", "version": "k2tOj88k", "size": 8698102, "sha1": "7b1263c23b3a276ae7bee4ef9b07b0a96cb397b1", "sha512": "42775b7f939d43f56f4f32e4fa346f48a6ba3ac5f5420448882a40eb119a9a59c4d43f4959620075d0c58d251f7f662b7aafeb3351f2279523b7d28de947dd48", "url": "https://cdn.modrinth.com/data/wTncj5gs/versions/k2tOj88k/industrialcraft-2-2.8.222-ex112.jar"},
+  {"line": [".", "c2me-neoforge"], "file": "c2me-neoforge-mc1.21.1-0.3.0+alpha.0.93.jar", "project": "COlSi5iR", "version": "KmfiVd28", "size": 4510749, "sha1": "942a6d51d4c475117418a6a36b46833a8128fbc7", "sha512": "7dbb5cabc4669b900c570547fc636ce77b24e08451f4c699db76ec9ed3c805a256323862d7823e7d8c5acd10baa15e83c27dae3384ed5ea765f7e883a41f6045", "url": "https://cdn.modrinth.com/data/COlSi5iR/versions/KmfiVd28/c2me-neoforge-mc1.21.1-0.3.0%2Balpha.0.93.jar"}
+ ],
+ "missing": []}
