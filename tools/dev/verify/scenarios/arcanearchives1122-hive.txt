@@ -1,0 +1,233 @@
+# Arcane Archives 0.2.0.25 (1.12.2), what the manifest points at, and two players in one network: a tracked item is coloured in every container screen, also in those of the game and of the mod
+# itself, rays lead to the places; the letter of invitation, the letter of resignation and the writ of expulsion (named in an anvil).
+#   NOPERF=1 tools/dev/verify-client.sh arcanearchives1122-hive
+mods: 1.12.2 arcanearchives-0.2.0.25
+mods: 1.12.2 mysticallib-1.12.2-1.13
+failures: all
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/arcane1122.js").normalize().toAbsolutePath()))
+cmd /gamerule doMobSpawning false
+cmd /fill -4 149 -8 60 149 8 minecraft:bedrock
+cmd /gamemode survival @s
+cmd /clear @s
+slot 0
+js K.t0=server.overworld().getGameTime(); K.t0
+cmd /xp add @s 30 levels
+cmd /tp @s 0.5 150 0.5 180 30
+js sGive(0,":radiant_chest",1)
+wait 5
+js cLook(0,149,-2,0.5,1,0.5)
+wait 3
+button 1 2
+wait 8
+js sPipe(0,150,-2,null,"emerald",5)
+cmd /setblock 2 150 -2 minecraft:chest[facing=south]{Items:[{Slot:0b,id:"minecraft:emerald",count:4},{Slot:1b,id:"minecraft:flint",count:2}]}
+js sGive(0,":manifest",1);sGive(9,"emerald",2);sGive(10,"flint",3)
+wait 30
+# nothing tracked: both corners show the slot's ground
+js cLook(2,150,-2)
+wait 3
+button 1 2
+wait 15
+expect ^corner emerald 139-139-139$ :: cCorner("emerald")
+expect ^corner flint 139-139-139$ :: cCorner("flint")
+close
+wait 5
+cmd /tp @s 0.5 150 3.5 180 -30
+wait 5
+button 1 2
+wait 30
+expect old GUIManifest :: cScreen()
+expect emerald\*5 :: listed()
+js cTrack("emerald")
+wait 10
+expect ^tracked 1$ :: cTracked()
+cmd /tp @s 3.5 150 3.5 130 15
+wait 10
+shot rays
+cmd /tp @s 0.5 150 0.5 180 30
+wait 5
+js cLook(2,150,-2)
+wait 3
+button 1 2
+wait 15
+js cCorner("emerald")
+js K.a=cCorner("emerald"); K.a
+# 1.12.2 draws the tracked item's slot in a light colour of the rainbow, below the item, in every container screen
+expect ^(?!corner emerald 139-139-139|no).* :: K.a
+expect ^corner flint 139-139-139$ :: cCorner("flint")
+shot tracked-in-chest
+close
+wait 5
+inv
+wait 10
+js K.b=cCorner("emerald"); K.b
+expect ^(?!corner emerald 139-139-139|no).* :: K.b
+shot tracked-in-inventory
+close
+wait 5
+js cLook(0,150,-2)
+wait 3
+button 1 2
+wait 15
+expect old GUIRadiantChest :: cScreen()
+shot tracked-in-radiant-chest
+close
+wait 5
+# a second screen of the mod that does not draw its slots itself
+js sGive(0,":devouring_charm",1)
+wait 5
+cmd /tp @s 0.5 150 3.5 180 -30
+wait 5
+button 1 2
+wait 15
+expect old GUIDevouringCharm :: cScreen()
+js K.c=cCorner("emerald"); K.c
+expect ^(?!corner emerald 139-139-139|no).* :: K.c
+shot tracked-in-charm
+close
+wait 5
+# sneaking with the manifest in the hand ends it
+js sGive(0,":manifest",1)
+wait 5
+js mc.options.keyShift.setDown(true); 1
+wait 5
+button 1 2
+wait 5
+js mc.options.keyShift.setDown(false); 1
+wait 10
+expect ^tracked 0$ :: cTracked()
+expect ^SCREEN none$ :: cScreen()
+# ---- a second player
+js joinFriend()
+expect ^2$ :: server.getPlayerList().getPlayers().size()
+wait 20
+js fPlace(":radiant_chest",8,150,-2)
+expect ^:radiant_chest .* net other$ :: sBlock(8,150,-2)
+js sPipe(8,150,-2,null,"lapis_lazuli",33)
+button 1 2
+wait 30
+expect emerald\*5 :: listed()
+expect ^(?!.*lapis_lazuli) :: listed()
+close
+wait 5
+expect ^hive none$ :: hive()
+# the table writes the maker's name into the letter
+js sGive(0,":gemcutters_table",1)
+wait 5
+js cLook(4,149,-2,0.5,1,0.5)
+wait 3
+button 1 2
+wait 8
+js sClear();sGive(0,"air");sGive(9,"paper",9);sGive(10,":radiant_dust",3);sGive(11,"light_blue_dye",1);sGive(12,"red_dye",1);sGive(13,"pink_dye",1)
+wait 5
+js cLook(4,150,-2)
+wait 3
+button 1 2
+wait 15
+js function pickRecipe(id){return onServer(function(l,p){var t=tile(l,4,150,-2)||tile(l,3,150,-2)||tile(l,5,150,-2);var L=T(AA+"recipe.gct.GCTRecipeList").instance.getRecipeList();for(var i=0;i<L.size();i++)if(brief(L.get(i).getName())==":"+id){t.setRecipe(i);p.containerMenu.broadcastChanges();return "recipe "+i;}return "no recipe";});}
+js pickRecipe("letter_invitation")
+wait 5
+js cClick(1,0);cClick(1,0)
+wait 5
+js sMenu()
+js cClick(0,0)
+wait 5
+js sMenu()
+js cClick(5,0)
+close
+wait 5
+js sInv()
+js onServer(function(l,p){var v=p.getInventory();for(var i=0;i<36;i++)if(nameOf(v.getItem(i))==":letter_invitation"){K.letter=v.getItem(i).copy();v.setItem(i,IS.EMPTY);K.slot=i;return "letter in "+i;}return "no letter";})
+expect ^letter :: K.letter==null?"none":"letter "+T("org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122").view(K.letter).getTagCompound()
+expect creator_name :: String(T("org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122").view(K.letter).getTagCompound())
+# held for 64 ticks; shorter does nothing
+js onServer(function(l,p){return "short "+fUse(K.letter.copy(),30);})
+expect ^hive none$ :: hive()
+js onServer(function(l,p){friend().stopUsingItem();return "full "+fUse(K.letter.copy(),70);})
+wait 10
+expect ^hive owner me members 1$ :: hive()
+js sGive(0,":manifest",1)
+cmd /tp @s 0.5 150 3.5 180 -30
+wait 30
+button 1 2
+wait 30
+expect lapis_lazuli\*33 :: listed()
+expect emerald\*5 :: listed()
+shot shared-manifest
+close
+cmd /hive
+wait 5
+shot hive-command
+reload
+wait 60
+expect ^hive owner me members 1$ :: hive()
+js sGive(0,":manifest",1)
+cmd /tp @s 0.5 150 3.5 180 -30
+wait 40
+button 1 2
+wait 30
+expect lapis_lazuli\*33 :: listed()
+close
+wait 5
+js joinFriend()
+wait 20
+expect ^hive owner me members 1$ :: hive()
+# ---- the writ, named in an anvil, puts the friend out
+cmd /tp @s 0.5 150 0.5 180 30
+cmd /setblock 7 150 1 minecraft:anvil
+js sClear();sGive(9,"paper",9);sGive(10,":radiant_dust",3);sGive(11,"red_dye",1)
+wait 5
+cmd /tp @s 5.5 150 1.5 180 30
+js cLook(4,150,-2)
+wait 3
+button 1 2
+wait 15
+js pickRecipe("writ_expulsion")
+wait 5
+js cClick(0,0)
+wait 5
+expect mouse :writ_expulsion\*1$ :: sMenu()
+js cClick(5,0)
+close
+wait 5
+js sInv()
+js cLook(7,150,1,0.5,0.8,0.5)
+wait 3
+button 1 2
+wait 15
+js cShift(":writ_expulsion",3,39)
+wait 5
+js onClient(function(l,p){mc.screen.getMenu().setItemName("Friend");p.connection.send(new (T("net.minecraft.network.protocol.game.ServerboundRenameItemPacket"))("Friend"));return "named";})
+wait 10
+js sMenu()
+js cClick(2,0)
+wait 5
+js cClick(30,0)
+wait 5
+close
+wait 5
+js sInv()
+js onServer(function(l,p){var v=p.getInventory(),s=null;for(var i=0;i<36;i++)if(nameOf(v.getItem(i))==":writ_expulsion"){s=v.getItem(i).copy();v.setItem(i,IS.EMPTY);}if(s==null)return "no writ";v.setItem(0,s);p.inventoryMenu.broadcastChanges();return "writ held";})
+wait 5
+expect expel_name:"Friend" :: sData(0)
+cmd /tp @s 0.5 150 3.5 180 -30
+wait 5
+holduse 75
+wait 10
+expect ^hive none$ :: hive()
+expect ^has nothing$ :: sInv()
+# asked again, the friend comes back, and leaves with a letter of the friend's own
+js onServer(function(l,p){return "full "+fUse(K.letter.copy(),70);})
+wait 10
+expect ^hive owner me members 1$ :: hive()
+js sGive(0,":manifest",1)
+wait 10
+js onServer(function(l,p){var f=friend(),L=T(AA+"recipe.gct.GCTRecipeList").instance,RL12=T("legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation"),S=T("org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122");var s=new IS(item(":letter_resignation"));var C=T("net.minecraft.nbt.CompoundTag");var c=new C();c.putLong("creatorMost",f.getUUID().getMostSignificantBits());c.putLong("creatorLeast",f.getUUID().getLeastSignificantBits());c.putString("creator_name","Friend");s.set(T("net.minecraft.core.component.DataComponents").CUSTOM_DATA,T("net.minecraft.world.item.component.CustomData").of(c));return "left "+fUse(s,70);})
+wait 10
+expect ^hive none$ :: hive()
+button 1 2
+wait 30
+expect ^(?!.*lapis_lazuli) :: listed()
+expect emerald\*5 :: listed()
+close
+logabsent NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError|AbstractMethodError

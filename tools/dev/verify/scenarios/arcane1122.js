@@ -111,4 +111,59 @@ function sFluid(x, y, z, id, n) {
 }
 /** The signal a comparator reads. */
 function sSignal(x, y, z) { return onServer(function (l, p) { return "signal " + l.getBlockState(at(x, y, z)).getAnalogOutputSignal(l, at(x, y, z)); }); }
+
+// ---- the network
+/** What the player's manifest lists, as the client was told. */
+function listed() { return onClient(function (l, p) { var h = T(AA + "data.DataHelper").getClientNetwork(p.getUUID()).getManifestHandler(), o = []; for (var i = 0; i < h.getSlots(); i++) { var s = h.getStackInSlot(i); if (!s.isEmpty()) o.push(old(s)); } return "manifest " + o.join(" "); }); }
+/** Clicks an item in the open manifest. */
+function cTrack(id, button) {
+  return onClient(function (l, p) {
+    var h = T(AA + "data.DataHelper").getClientNetwork(p.getUUID()).getManifestHandler(), s = mc.screen;
+    for (var i = 0; i < h.getSlots(); i++) if (old(h.getStackInSlot(i)).indexOf(id + "*") == 0) {
+      var a = s.getGuiLeft() + 12 + (i % 9) * 18 + 8, b = s.getGuiTop() + 30 + Math.floor(i / 9) * 18 + 8;
+      s.mouseMoved(a, b); s.mouseClicked(a, b, button || 0); if (mc.screen == s) s.mouseReleased(a, b, button || 0); return "pressed " + id + " at " + i;
+    }
+    return "no " + id;
+  });
+}
+function cTracked() { return onClient(function (l, p) { return "tracked " + T(AA + "util.ManifestTrackingUtils").getPositions(0).size(); }); }
+/** The colours on the picture in the upper left corner of the slots that hold an item, where its icon leaves the slot's ground free: "red-green-blue". */
+function cCorner(id) {
+  return onClient(function (l, p) {
+    var s = mc.screen, i = slotWith(p, id), g = mc.getWindow().getGuiScale(); if (i < 0) return "no slot with " + id;
+    var t = p.containerMenu.slots.get(i), m = T("net.minecraft.client.Screenshot").takeScreenshot(mc.getMainRenderTarget());
+    var c = m.getPixelRGBA(Math.floor((s.getGuiLeft() + t.x) * g + 1), Math.floor((s.getGuiTop() + t.y) * g + 1)); m.close();
+    return "corner " + id + " " + (c & 255) + "-" + (c >> 8 & 255) + "-" + (c >> 16 & 255);
+  });
+}
+
+// ---- a second player, who joins as the game's own tests let one join
+function joinFriend() {
+  return onServer(function (l, p) {
+    var C = T("net.minecraft.network.Connection"), pr = new (T("com.mojang.authlib.GameProfile"))(T("java.util.UUID").fromString("11111111-2222-3333-4444-555555555555"), "Friend");
+    var k = T("net.minecraft.server.network.CommonListenerCookie").createInitial(pr, false), f = new (T("net.minecraft.server.level.ServerPlayer"))(server, l, pr, k.clientInformation());
+    var c = new C(T("net.minecraft.network.protocol.PacketFlow").SERVERBOUND); new (T("io.netty.channel.embedded.EmbeddedChannel"))(c);
+    T("net.neoforged.neoforge.network.registration.NetworkRegistry").configureMockConnection(c);
+    server.getPlayerList().placeNewPlayer(c, f, k); f.setGameMode(T("net.minecraft.world.level.GameType").SURVIVAL); return "players " + server.getPlayerList().getPlayers().size();
+  });
+}
+function friend() { var i = server.getPlayerList().getPlayers().iterator(); while (i.hasNext()) { var f = i.next(); if (String(f.getGameProfile().getName()) == "Friend") return f; } throw "no Friend"; }
+/** The friend stands at a place and uses an item on the top of a block. */
+function fPlace(id, x, y, z) {
+  return onServer(function (l, p) {
+    var f = friend(), H = T("net.minecraft.world.InteractionHand").MAIN_HAND; f.teleportTo(x + 0.5, y, z + 2.5); f.setItemInHand(H, new IS(item(id)));
+    var h = new (T("net.minecraft.world.phys.BlockHitResult"))(new (T("net.minecraft.world.phys.Vec3"))(x + 0.5, y, z + 0.5), DIR.UP, at(x, y - 1, z), false);
+    var r = f.gameMode.useItemOn(f, l, f.getMainHandItem(), H, h); var t = tile(l, x, y, z); return "friend " + r + " " + kind(t) + " net " + (t == null ? "none" : t.getNetworkId().equals(f.getUUID()) ? "friend" : "other");
+  });
+}
+/** The friend holds the use button for a stack, for so many ticks. */
+function fUse(stack, ticks) {
+  var f = friend(), H = T("net.minecraft.world.InteractionHand").MAIN_HAND; f.setItemInHand(H, stack); f.gameMode.useItem(f, f.serverLevel(), f.getMainHandItem(), H);
+  for (var i = 0; i < ticks; i++) f.doTick(); return show(f.getMainHandItem());
+}
+function hive() {
+  return onServer(function (l, p) { var d = T(AA + "data.DataHelper").getHiveData(), h = d.getHiveByMember(p.getUUID()); return h == null ? "hive none" : "hive owner " + (h.owner.equals(p.getUUID()) ? "me" : "other") + " members " + h.members.size(); });
+}
+/** A letter as the gem cutter's table hands it to the player who makes it. */
+function letter(p, id) { var S = T("org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122"), L = T(AA + "recipe.gct.GCTRecipeList").instance; return L.getRecipe(new (T("legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation"))("arcanearchives", id)); }
 "loaded";
