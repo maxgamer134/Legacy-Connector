@@ -313,7 +313,7 @@ Helpers for addon code that runs inside legacy mods' code paths (hooks called fr
   sinks all the way). Without a rule every choice has the same chance; the number of veins and their shape stay the mod's in any case.
 - `LegacyGenerators.answerWith((generator, land, random, x, y, z) -> result)`: answers in the place of the old game's generators `WorldGenMinable`, `WorldGenFlowers`
   (1.12.2 also `WorldGenBush`), `WorldGenTallGrass`, `WorldGenDeadBush`, `WorldGenDoublePlant`, `WorldGenPumpkin`, `WorldGenLakes`,
-  `WorldGenLiquids` and `WorldGenBigTree`, wherever a mod uses one or its subclass calls `super.generate`. Answer `NOT_MINE` for a kind you do not know: more may come.
+  `WorldGenLiquids`, `WorldGenBigTree` and `WorldGenDesertWells`, wherever a mod uses one or its subclass calls `super.generate`. Answer `NOT_MINE` for a kind you do not know: more may come.
   - `YES` and `NO` are what `generate` returns. `NOT_MINE` runs the old generator; only an answer that has placed nothing and drawn nothing from `random` may say it.
     Without an addon the old generators run as always.
   - Set it once, while the game loads (`onLegacyRegistered`, common setup). A second one, or one given when a world is there, is refused.
@@ -322,7 +322,7 @@ Helpers for addon code that runs inside legacy mods' code paths (hooks called fr
   - Read and write through `land`, in the mod's own heights. The deep layer, buildings that must stay whole and chunks that are not there yet are taken care of behind it: an ore
     vein lands at the depth the layer chose, once. Do not move veins yourself. One call of the mod comes once for each depth and has to draw the same numbers each time;
     for kinds that are no ore `land.oresOnly()` tells such a pass, in which nothing can be placed.
-  - `land.takes` asks the old rules, with the mod's own blocks: what an ore or a tree's wood replaces, where a plant stays. `land.place` puts the mod's block with its metadata; `land.put` one of today's.
+  - `land.takes` asks the old rules, with the mod's own blocks: what an ore or a tree's wood replaces, where a plant stays, which sand a well stands on. `land.place` puts the mod's block with its metadata; `land.put` one of today's.
   - A big oak is asked for only where the ground holds a tree by the old rule, also when a sapling grows into one; one with proportions of a mod's own (`setScale`) stays old. Its leaves go into air and
     other leaves only.
   - If the answer throws, the log says so once for each generator class. The old generator then runs for that call, unless something was placed already: then the call ends there.
