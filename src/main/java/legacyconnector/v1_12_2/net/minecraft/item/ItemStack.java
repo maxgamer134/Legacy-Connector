@@ -22,6 +22,8 @@ public final class ItemStack implements legacyconnector.v1_12_2.net.minecraftfor
      * Copies keep them and the conversion back puts them on again ({@code Stacks1122.toModern}).
      */
     public net.minecraft.core.component.DataComponentPatch mcc$modernExtra;
+    /** What stands for those parts in a mod's sorted list ({@code SentStacks1122.orderedTag}); only held here, never read. */
+    public Object mcc$ordered;
     /** The stack came from a mod ore's deepslate variant: legacy code sees the ore's own item, the conversion back keeps the variant. */
     public boolean mcc$deepslate;
     /**
