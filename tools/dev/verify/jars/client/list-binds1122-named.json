@@ -1,0 +1,5 @@
+{"suite": "list-binds1122-named",
+ "jars": [
+  {"line": ["1.12.2", "NarutoMod-1.12.2-0.3.1.beta"], "file": "NarutoMod-1.12.2-0.3.1.beta.jar", "project": "O7T4Kuzm", "version": "OuPjdtjW", "size": 29778441, "sha1": "55bf98059754e58d8a45fe41a0cfc62e94617eca", "sha512": "f39f1e44d9f495af1c809c7a323a6139517edb303c95011b1f0b626d7770d51752bdfb5e40bee97ef0fcc0157ebde8e51fa152814576eba1b23dd3750737768d", "url": "https://cdn.modrinth.com/data/O7T4Kuzm/versions/OuPjdtjW/NarutoMod-1.12.2-0.3.1.beta.jar"}
+ ],
+ "missing": []}
