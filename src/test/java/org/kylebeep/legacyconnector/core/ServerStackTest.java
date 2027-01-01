@@ -70,10 +70,10 @@ class ServerStackTest {
         for (Class<?> c : java.util.List.of(ServerStack.class, ServerStackTest.class, Test.class, org.junit.jupiter.api.Assertions.class)) {
             path.add(Path.of(c.getProtectionDomain().getCodeSource().getLocation().toURI()).toString());
         }
-        Process java = new ProcessBuilder(Path.of(System.getProperty("java.home"), "bin", "java").toString(), "-Xint", "-Xss64m", "-cp", String.join(java.io.File.pathSeparator, path),
+        Process second = new ProcessBuilder(Path.of(System.getProperty("java.home"), "bin", "java").toString(), "-Xint", "-Xss64m", "-cp", String.join(java.io.File.pathSeparator, path),
                 Depths.class.getName()).redirectErrorStream(true).start();
-        String out = new String(java.getInputStream().readAllBytes());
-        assertEquals(0, java.waitFor(), out);
+        String out = new String(second.getInputStream().readAllBytes());
+        assertEquals(0, second.waitFor(), out);
         String line = out.lines().filter(l -> l.startsWith("DEPTHS ")).findFirst().orElseThrow(() -> new AssertionError(out));
         String[] n = line.split(" ");
         assertEquals(64L << 20, Long.parseLong(n[1]));
