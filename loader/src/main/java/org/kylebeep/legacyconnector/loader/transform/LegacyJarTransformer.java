@@ -1397,6 +1397,7 @@ public final class LegacyJarTransformer {
             org.kylebeep.legacyconnector.loader.transform.compat.AoaParticleAtlas1122.apply(node, version);
             floorClamps += WorldFloorClampRewriter.apply(node, hierarchy, version);
             EntityHeightAbsRewriter.apply(node, version);
+            WaterLevelStart.applyOld(node, version);
             int placeSearches = PlaceSearchFloor.apply(node, hierarchy, version);
             if (placeSearches > 0) result.notes.add(placeSearches + " search(es) for a place above 1.7.10's ground now count from the world's bottom");
             // 1.7.10 first: it reaches the sections below 0 and above 255 too; the bounds-safe read then covers what is left (1.12.2)

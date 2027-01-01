@@ -397,6 +397,9 @@ right after a world, RedPower's frame motor, #889), and a tile entity's clamp of
 with K 0..8 on a local computed from `yCoord` (`WorldFloorClampRewriter`, Thaumcraft's Arcane Lamp), which then counts K from
 the world's bottom, and a `Math.abs` that is the last operation of the y argument of `Entity.setPosition` (or of a store into `posY`) is dropped
 (`EntityHeightAbsRewriter`: Traincraft's slope code did `setPosition(x, Math.abs(y), z)`, which threw a train below y=0 into the sky, #105).
+A boat's search for the height of the water it touches begins below every height instead of at `Double.MIN_VALUE`, which is just above 0 (`WaterLevelStart`:
+1.7.10 to 1.17.1, as Minecraft's own boat does now; mods copied the old one, and their ships were thrown into the sky over water below 0). A mod's box of blocks that
+cuts its `minY` and `maxY` to 0 and 255 uses the running world's limits (`WorldCutBoxes1171`: 1.13.2 to 1.17.1; the light around Create's moving contraptions).
 An entity's own void check, `posY < 0.0` or a constant down to -64, counts from the bottom of its level (1.7.10, 1.8.9 to 1.12.2, 1.13.2 to 1.17.1: a
 Galacticraft rocket on a flat world at y -60 removed itself in its first tick, #336).
 Versions that take positions as `BlockPos` have the same rule on `pos.getY()` (`PosHeightChecks`: 1.8.9 to 1.12.2 and 1.13.2 to 1.17.1; a multi-block's

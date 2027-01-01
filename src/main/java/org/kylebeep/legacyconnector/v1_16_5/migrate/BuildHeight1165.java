@@ -47,6 +47,47 @@ public final class BuildHeight1165 {
         return top(context) - 1;
     }
 
+    /** The lowest y for code that names no level ({@link #current}). */
+    public static int bottom() {
+        return bottom(current());
+    }
+
+    /** One above the highest y for code that names no level. */
+    public static int top() {
+        return top(current());
+    }
+
+    /** The highest y for code that names no level. */
+    public static int lastY() {
+        return top() - 1;
+    }
+
+    /** The level the calling code runs for: on the client's own thread the one the player is in, else the running server's overworld. */
+    private static Level current() {
+        boolean client = net.neoforged.fml.loading.FMLEnvironment.dist.isClient();
+        var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
+        return current(client && OnClient.itsThread(), client ? OnClient::level : () -> null, server == null ? () -> null : server::overworld);
+    }
+
+    /** On another thread of a client that plays on a far server there is no server to ask: the player's level again. */
+    static Level current(boolean clientThread, java.util.function.Supplier<Level> client, java.util.function.Supplier<Level> server) {
+        Level first = clientThread ? client.get() : server.get();
+        return first != null ? first : clientThread ? server.get() : client.get();
+    }
+
+    /** Loaded on a client only. */
+    private static final class OnClient {
+        static boolean itsThread() {
+            var mc = net.minecraft.client.Minecraft.getInstance();
+            return mc != null && mc.isSameThread();
+        }
+
+        static Level level() {
+            var mc = net.minecraft.client.Minecraft.getInstance();
+            return mc == null ? null : mc.level;
+        }
+    }
+
     /** The height of the context's level unless it is a world generation view (a region, a chunk being generated); null without one. */
     private static LevelHeightAccessor running(Object context) {
         LevelHeightAccessor h = Misc1165.heightOf(context);
