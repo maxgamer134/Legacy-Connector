@@ -2,7 +2,7 @@
 # Played with a mod that asks nothing, so a fault of the header reaches nobody's server. The scene stops at the first failure.
 mods: 1.7.10 IronChest-6.2.0
 web: raw.githubusercontent.com
-js ask=function(u,past){try{var U=new (Java.type('java.net.URL'))(u),c=past?U.openConnection(Java.type('java.net.Proxy').NO_PROXY):U.openConnection();c.setConnectTimeout(8000);c.setReadTimeout(8000);c.setInstanceFollowRedirects(false);return 'answered '+c.getResponseCode();}catch(e){return 'refused '+e;}}; seen=function(){var F=Java.type('java.nio.file.Files'),p=Java.type('java.nio.file.Paths').get(Java.type('java.lang.System').getProperty('jdk.net.hosts.file')).resolveSibling('web-refused.txt');return 'asked '+F.readAllLines(p).stream().distinct().sorted().toArray().join(', ');}; 'helpers'
+js ask=function(u,past){try{var U=new (Java.type('java.net.URL'))(u),c=past?U.openConnection(Java.type('java.net.Proxy').NO_PROXY):U.openConnection();c.setConnectTimeout(8000);c.setReadTimeout(8000);c.setInstanceFollowRedirects(false);return 'answered '+c.getResponseCode();}catch(e){return 'refused '+e;}}; seen=function(){var F=Java.type('java.nio.file.Files'),p=Java.type('java.nio.file.Paths').get(Java.type('java.lang.System').getProperty('jdk.net.hosts.file')).resolveSibling('web-refused.txt');return 'asked '+new (Java.type('java.util.TreeSet'))(F.readAllLines(p));}; 'helpers'
 expect ^loaded true$ :: 'loaded '+Java.type('net.neoforged.fml.ModList').get().isLoaded('ironchest')
 expect ^refused .*Unable to tunnel through proxy.* 403 Closed for this test :: ask('https://example.com/',false)
 expect ^refused .*UnknownHostException: example\.com :: ask('https://example.com/',true)
