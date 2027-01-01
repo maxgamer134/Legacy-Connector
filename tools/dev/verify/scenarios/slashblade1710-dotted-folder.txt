@@ -34,3 +34,5 @@ js mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').FIRST_P
 inv
 wait 15
 shot slots
+logabsent Legacy item renderer \S+ failed
+logabsent glGetDouble reads the real GL context
