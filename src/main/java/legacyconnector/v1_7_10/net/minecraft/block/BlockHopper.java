@@ -118,7 +118,7 @@ public class BlockHopper extends BlockContainer {
     }
 
     /** Drops what the inventory of a broken block holds, in piles of 10 to 30 that fly apart. */
-    static void mcc$spill(World world, int x, int y, int z, legacyconnector.v1_7_10.net.minecraft.inventory.IInventory inventory, Random random) {
+    public static void mcc$spill(World world, int x, int y, int z, legacyconnector.v1_7_10.net.minecraft.inventory.IInventory inventory, Random random) {
         for (int slot = 0; slot < inventory.getSizeInventory(); ++slot) {
             ItemStack stack = inventory.getStackInSlot(slot);
             if (stack == null) continue;

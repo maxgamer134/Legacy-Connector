@@ -24,7 +24,14 @@ import org.slf4j.LoggerFactory;
  * Modern block entity hosting a 1.7.10 {@link TileEntity}. Persists the legacy NBT verbatim under {@code "legacy"},
  * so the legacy tile entity sees exactly the data it wrote, and forwards ticking and description packets.
  */
-public class LegacyBlockEntity extends BlockEntity implements org.kylebeep.legacyconnector.core.perf.StaticTickers.Host, org.kylebeep.legacyconnector.core.UnchangedChunkSaves.Tile {
+public class LegacyBlockEntity extends BlockEntity implements org.kylebeep.legacyconnector.core.perf.StaticTickers.Host, org.kylebeep.legacyconnector.core.UnchangedChunkSaves.Tile,
+        org.kylebeep.legacyconnector.core.LeftHost, org.kylebeep.legacyconnector.core.GuestDispenser.Host {
+    @Override
+    public net.minecraft.world.level.block.entity.DispenserBlockEntity mcc$dispenser(
+            net.minecraft.world.level.block.entity.BlockEntityType<? extends net.minecraft.world.level.block.entity.DispenserBlockEntity> type) {
+        return org.kylebeep.legacyconnector.v1_7_10.bridge.GuestTiles1710.dispenser(this, type);
+    }
+
     private TileEntity legacy;
     private CompoundTag pending;
     private boolean tickFailed;
@@ -70,6 +77,10 @@ public class LegacyBlockEntity extends BlockEntity implements org.kylebeep.legac
                         // until a load reads it (the data stays as it is)
                         createFailed = true;
                         return null;
+                    }
+                    if (legacy == null) { // the mod is gone: the game's furnace it was has what it held
+                        legacy = org.kylebeep.legacyconnector.v1_7_10.bridge.GuestTiles1710.without(this);
+                        if (legacy != null) legacy.readFromNBT(new NBTTagCompound(pending));
                     }
                     pending = null;
                 }
@@ -726,6 +737,8 @@ public class LegacyBlockEntity extends BlockEntity implements org.kylebeep.legac
 
     @Override
     public Packet<ClientGamePacketListener> getUpdatePacket() {
+        BlockEntity shown = org.kylebeep.legacyconnector.v1_7_10.bridge.GuestTiles1710.shown(this);
+        if (shown != this) return shown.getUpdatePacket();
         CompoundTag tag = descriptionTag();
         return tag == null ? null : ClientboundBlockEntityDataPacket.create(this, (be, reg) -> tag);
     }
