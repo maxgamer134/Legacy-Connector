@@ -5,7 +5,7 @@ js lcG=Java.type('org.lwjgl.opengl.GL11C');lcS=Java.type('com.mojang.blaze3d.pla
 js lcGL(function(){lcL.check(0);})
 wait 60
 # the game alone: what it draws by itself is the measure, and is kept beside the picture
-js lcText().split('\n').filter(function(l){return /CHECK|COMPILER/.test(l);}).join(' // ')
+expect ^THE GAME ALONE :: 'THE GAME ALONE '+lcText().split('\n').filter(function(l){return /CHECK|COMPILER/.test(l);}).join(' // ')
 # a texture that never got a picture
 js lcGL(function(){var t=lcS._genTexture();lcS._bindTexture(t);lcQuad(t);lcS._deleteTexture(t);})
 expect sampler2D Sampler0 reads a texture that never got a picture :: lcText()
@@ -16,7 +16,7 @@ expect sampler2D Sampler0 reads an incomplete texture: its filter reads smaller 
 js lcGL(function(){mc.getMainRenderTarget().bindWrite(true);lcQuad(mc.getMainRenderTarget().getColorTextureId());})
 expect sampler2D Sampler0 reads the texture that is drawn into as colour 0 :: lcText()
 # a texture deleted behind the game's back: the game still believes it is bound
-js lcGL(function(){var t=lcG.glGenTextures();lcS._activeTexture(33984);lcS._bindTexture(t);lcG.glDeleteTextures(t);lcQuad(0);lcS._bindTexture(0);})
+js lcGL(function(){var t=lcG.glGenTextures();lcS._activeTexture(33984);lcS._bindTexture(t);lcG.glDeleteTextures(t);lcQuad(t);lcS._bindTexture(0);})
 expect the game believes texture [0-9]+ is in unit 0, OpenGL has 0 :: lcText()
 js lcGL(function(){lcL.stop();})
 expect ^false$ :: String(lcL.isOn())
