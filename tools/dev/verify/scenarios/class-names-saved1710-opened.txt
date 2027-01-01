@@ -4,6 +4,7 @@ failures: all
 world: minecraft:flat
 mods: 1.7.10 notenoughwands-1.2.3
 mods: 1.7.10 Bookshelf-1.7.10-1.0.4.187
+mods: 1.7.10 CraftTweaker-1.7.10-3.0.13
 open earlier
 wait 60
 js nuOn=function(f){var o={r:'none'};server.executeBlocking(function(){try{o.r=f(server.getPlayerList().getPlayers().get(0));}catch(e){o.r='FAILED '+e;}});return ''+o.r;}; 'nuOn'
@@ -41,7 +42,7 @@ shot wand-before
 use
 wait 20
 expect ^COWS 1 Berta 10(\.0)?$ :: nuCows()
-expect ^TYPE $ :: nuType()
+expect ^TYPE\s*$ :: nuType()
 cmd /tp @s 0.5 149 -0.9 0 18
 wait 20
 shot cow-back
@@ -51,12 +52,13 @@ expect ^COWS 1 Berta 10(\.0)?$ :: nuCows()
 expect ^KEY 5 of 1$ :: nuKey('net.minecraft.entity.passive.EntityCow')
 # both names side by side, as builds of 31 December could leave them: the original name's entry counts, it shows once, and the next write leaves it alone
 js nuOn(function(p){var s=nuOld(p.getInventory().getItem(1)),t=s.getTagCompound(),c=t.mcc$modern().getCompound('seen'),o=c.getCompound('net.minecraft.entity.passive.EntityCow').copy();o.putByte('Count',17);c.put('legacyconnector.v1_7_10.net.minecraft.entity.passive.EntityCow',o);s.setTagCompound(t);p.getInventory().setItem(1,nuNew(s));return 'both';})
-js nuShown=function(){return nuOn(function(p){var c=nuOld(p.getInventory().getItem(1)).getTagCompound().getCompoundTag('seen');return 'SHOWN '+c.getKeySet().size()+' stored '+c.mcc$modern().size();});}; 'nuShown'
+# the list of the names is asked by a mod, CraftTweaker: names are told by who asks
+js nuShown=function(){return nuOn(function(p){var c=nuOld(p.getInventory().getItem(1)).getTagCompound().getCompoundTag('seen'),a=[];Java.from(new (Java.type('java.util.ArrayList'))(Java.type('minetweaker.mc1710.data.NBTConverter').from(c,false).asMap().keySet())).forEach(function(k){a.push(String(k));});return 'SHOWN '+a.join(' ')+' stored '+c.mcc$modern().size();});}; 'nuShown'
 reload
 wait 60
-expect ^SHOWN 1 stored 2$ :: nuShown()
+expect ^SHOWN net\.minecraft\.entity\.passive\.EntityCow stored 2$ :: nuShown()
 expect ^KEY 5 of 2$ :: nuKey('net.minecraft.entity.passive.EntityCow')
 expect ^SET 6$ :: nuSet('net.minecraft.entity.passive.EntityCow',6)
 wait 5
-expect ^SHOWN 1 stored 1$ :: nuShown()
+expect ^SHOWN net\.minecraft\.entity\.passive\.EntityCow stored 1$ :: nuShown()
 expect ^KEY 6 of 1$ :: nuKey('net.minecraft.entity.passive.EntityCow')

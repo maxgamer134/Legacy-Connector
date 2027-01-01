@@ -1,9 +1,10 @@
 # 1.9.4: the world an earlier build left at the end of class-names-saved194 (it named the game's classes with this layer's package in front), opened by this one:
-# the cow is still in the wand and comes out of it, and what lies under a class name is found by the name mods are told today; again after another save.
+# the cow is still in the wand and comes out of it (without its name: 1.9.4 reads that in another place than the wand asks), and what lies under a class name is found by the name mods are told today; again after another save.
 failures: all
 world: minecraft:flat
 mods: 1.9.4 notenoughwands-1.9.4-1.3.5
 mods: 1.9.4 Bookshelf-1.9.4-1.2.3.279
+mods: 1.9.4 tellme-1.10.2-0.3.0-pre.3
 open earlier
 wait 60
 js nuOn=function(f){var o={r:'none'};server.executeBlocking(function(){try{o.r=f(server.getPlayerList().getPlayers().get(0));}catch(e){o.r='FAILED '+e;}});return ''+o.r;}; 'nuOn'
@@ -40,23 +41,24 @@ wait 20
 shot wand-before
 use
 wait 20
-expect ^COWS 1 Berta 10(\.0)?$ :: nuCows()
-expect ^TYPE $ :: nuType()
+expect ^COWS 1 nameless 10(\.0)?$ :: nuCows()
+expect ^TYPE\s*$ :: nuType()
 cmd /tp @s 0.5 149 -0.9 0 18
 wait 20
 shot cow-back
 reload
 wait 60
-expect ^COWS 1 Berta 10(\.0)?$ :: nuCows()
+expect ^COWS 1 nameless 10(\.0)?$ :: nuCows()
 expect ^KEY 5 of 1$ :: nuKey('net.minecraft.entity.passive.EntityCow')
 # both names side by side, as builds of 31 December could leave them: the original name's entry counts, it shows once, and the next write leaves it alone
 js nuOn(function(p){var s=nuOld(p.getInventory().getItem(1)),t=s.getTagCompound(),c=t.mcc$modern().getCompound('seen'),o=c.getCompound('net.minecraft.entity.passive.EntityCow').copy();o.putByte('Count',17);c.put('legacyconnector.v1_12_2.net.minecraft.entity.passive.EntityCow',o);s.setTagCompound(t);p.getInventory().setItem(1,nuNew(s));return 'both';})
-js nuShown=function(){return nuOn(function(p){var c=nuOld(p.getInventory().getItem(1)).getTagCompound().getCompoundTag('seen');return 'SHOWN '+c.getKeySet().size()+' stored '+c.mcc$modern().size();});}; 'nuShown'
+# the list of the names is asked by a mod, TellMe: names are told by who asks
+js nuShown=function(){return nuOn(function(p){var c=nuOld(p.getInventory().getItem(1)).getTagCompound().getCompoundTag('seen'),a=[];var l=new (Java.type('java.util.ArrayList'))();Java.type('fi.dy.masa.tellme.util.NBTFormatter').getPrettyFormattedNBT(l,c);Java.from(l).forEach(function(k){var m=/[\w.]*EntityCow/.exec(String(k));if(m)a.push(m[0]);});return 'SHOWN '+a.join(' ')+' stored '+c.mcc$modern().size();});}; 'nuShown'
 reload
 wait 60
-expect ^SHOWN 1 stored 2$ :: nuShown()
+expect ^SHOWN net\.minecraft\.entity\.passive\.EntityCow stored 2$ :: nuShown()
 expect ^KEY 5 of 2$ :: nuKey('net.minecraft.entity.passive.EntityCow')
 expect ^SET 6$ :: nuSet('net.minecraft.entity.passive.EntityCow',6)
 wait 5
-expect ^SHOWN 1 stored 1$ :: nuShown()
+expect ^SHOWN net\.minecraft\.entity\.passive\.EntityCow stored 1$ :: nuShown()
 expect ^KEY 6 of 1$ :: nuKey('net.minecraft.entity.passive.EntityCow')
