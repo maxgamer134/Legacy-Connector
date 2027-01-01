@@ -80,9 +80,13 @@ class BlendedTypeOrderTest {
 
         /** One renderer's call: these types, all blended. */
         void renderer(RenderType... types) {
+            renderer(true, types);
+        }
+
+        void renderer(boolean blend, RenderType... types) {
             DrawOrder order = new DrawOrder();
             for (RenderType type : types) {
-                RenderType given = order.next(type, true, this, this, held -> fail("Iris's source cannot be flushed"));
+                RenderType given = order.next(type, blend, this, this, held -> fail("Iris's source cannot be flushed"));
                 getBuffer(given);
                 drawn.add(given);
             }
@@ -172,5 +176,50 @@ class BlendedTypeOrderTest {
         for (int i = 0; i < 100; i++) iris.renderer(suit, overlay);
         iris.endGroup();
         assertTrue(iris.after.size() <= 18, iris.after.size() + " types");
+    }
+
+    /** A type Iris draws with its solid ones. */
+    private static final class Solid extends RenderType implements net.irisshaders.batchedentityrendering.impl.BlendingStateHolder {
+        Solid(String name) {
+            super(name, com.mojang.blaze3d.vertex.DefaultVertexFormat.NEW_ENTITY, com.mojang.blaze3d.vertex.VertexFormat.Mode.QUADS, 256, false, false,
+                    () -> {}, () -> {});
+        }
+
+        @Override
+        public net.irisshaders.batchedentityrendering.impl.TransparencyType getTransparencyType() {
+            return net.irisshaders.batchedentityrendering.impl.TransparencyType.OPAQUE;
+        }
+
+        @Override
+        public void setTransparencyType(net.irisshaders.batchedentityrendering.impl.TransparencyType type) {
+            throw new AssertionError("the mod's own type was changed");
+        }
+    }
+
+    /** An overlay without a see-through pixel is drawn with the solid types, in the very plane of the piece: it has to come after it all the same. */
+    @Test
+    void aSolidOverlayComesAfterItsSolidPiece() {
+        for (boolean blend : new boolean[] {true, false}) {
+            Batching iris = new Batching();
+            RenderType piece = new Solid("piece"), cover = new Solid("cover");
+            iris.startGroup();
+            for (int i = 0; i < 4; i++) iris.renderer(blend, piece, cover);
+            iris.endGroup();
+            List<RenderType> order = iris.order();
+            assertSame(piece, iris.drawn.get(0));
+            for (int i = 1; i < iris.drawn.size(); i++)
+                assertTrue(order.indexOf(iris.drawn.get(i - 1)) < order.indexOf(iris.drawn.get(i)), "blend " + blend + ", draw " + i + " of " + iris.drawn);
+        }
+    }
+
+    @Test
+    void aSolidPieceAloneAndOneOutsideAnyEntityStayAsTheyAre() {
+        Batching iris = new Batching();
+        RenderType piece = new Solid("piece"), cover = new Solid("cover");
+        iris.startGroup();
+        for (int i = 0; i < 4; i++) iris.renderer(false, piece);
+        iris.endGroup();
+        iris.renderer(false, piece, cover, piece);
+        assertEquals(Set.of(piece, cover), iris.after.keySet());
     }
 }

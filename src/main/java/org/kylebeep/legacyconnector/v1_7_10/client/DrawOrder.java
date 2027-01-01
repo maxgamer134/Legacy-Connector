@@ -19,12 +19,14 @@ import org.kylebeep.legacyconnector.compat.IrisState;
  * <p>Blended types among themselves: Iris draws each type once for the whole level, in an order that fits the groups. A worn suit of see-through pieces
  * asks piece by piece for its texture, its overlay, its texture again; no order of the two fits that, and the overlay was drawn first, under the suit.
  * So in a group each change of blended type goes one layer on ({@link Chain}): a later layer never comes before an earlier one, whatever was asked.
+ * The solid types of a group are counted the same way, in a chain of their own: Iris draws them before all blended ones, and a solid overlay lies in the
+ * very plane of the piece below it, so the one drawn last is seen.
  */
 final class DrawOrder {
     /** Layers past this one share its types: a renderer that alternates without end does not make types without end. */
     private static final int LAST_LAYER = 15;
 
-    private record Layer(RenderType base, int layer) {}
+    private record Layer(RenderType base, int layer, boolean solid) {}
 
     private static final Map<Layer, RenderType> LAYERS = new ConcurrentHashMap<>();
 
@@ -42,7 +44,7 @@ final class DrawOrder {
     }
 
     /** The chain of the group that is open: a group is one entity, which several renderers draw (each worn piece is one). Render thread only. */
-    private static final Chain GROUP = new Chain();
+    private static final Chain GROUP = new Chain(), SOLID = new Chain();
 
     private final Chain own = new Chain();
     private boolean blended, mixed;
@@ -62,33 +64,34 @@ final class DrawOrder {
         blended |= blend;
         asked = type;
         given = type;
-        if (!mixed && !blend || source == null) return type;
+        if (source == null || !mixed && !blend && IrisState.group() == 0) return type;
         if (!IrisState.batches(source)) {
             if (mixed) flush.accept(source);
             return type;
         }
-        boolean first = false;
+        boolean first = false, solid = !mixed && IrisState.solidClass(type);
+        if (!mixed && !blend && !solid) return type;
         if ((start || second) && IrisState.startGroup(source)) {
             group = source;
             first = true;
             buffers.getBuffer(before); // the group knows only what was asked for since it started; the blended type comes first in it
         }
-        Chain chain = chain();
-        if (!mixed && (chain == own || IrisState.solidClass(type))) return type; // not in a group, or drawn before all blended types anyway
-        if (first || start && chain.last == null) chain.next(askedBefore);
+        Chain chain = chain(solid ? SOLID : GROUP);
+        if (!mixed && chain == own) return type; // not in a group
+        if ((first || start && chain.last == null) && (!solid || IrisState.solidClass(askedBefore))) chain.next(askedBefore);
         int layer = chain.next(type);
-        return given = layer == 0 ? type : LAYERS.computeIfAbsent(new Layer(type, layer), DrawOrder::layered);
+        return given = layer == 0 ? type : LAYERS.computeIfAbsent(new Layer(type, layer, solid), DrawOrder::layered);
     }
 
-    private Chain chain() {
+    private Chain chain(Chain ofGroup) {
         long open = IrisState.group();
         if (open == 0) return own;
-        if (GROUP.group != open) {
-            GROUP.group = open;
-            GROUP.layer = 0;
-            GROUP.last = null;
+        if (ofGroup.group != open) {
+            ofGroup.group = open;
+            ofGroup.layer = 0;
+            ofGroup.last = null;
         }
-        return GROUP;
+        return ofGroup;
     }
 
     /** The renderer is done. */
@@ -103,7 +106,7 @@ final class DrawOrder {
         RenderType made = new RenderType(base + "/legacy_layer_" + key.layer(), base.format(), base.mode(), base.bufferSize(), base.affectsCrumbling(),
                 base.sortOnUpload(), base::setupRenderState, base::clearRenderState) {};
         IrisState.copyBatchingClass(base, made);
-        IrisState.liftToBlended(made);
+        if (!key.solid()) IrisState.liftToBlended(made);
         return made;
     }
 }
