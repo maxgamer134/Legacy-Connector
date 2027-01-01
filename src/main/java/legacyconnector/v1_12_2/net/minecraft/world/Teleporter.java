@@ -69,7 +69,7 @@ public class Teleporter implements legacyconnector.v1_12_2.net.minecraftforge.co
             portal = BlockPos.mcc$of(found);
         }
         double x = portal.getX() + 0.5D, z = portal.getZ() + 0.5D;
-        var pattern = legacyconnector.v1_12_2.net.minecraft.block.BlockPortal.createPatternHelper(world, portal);
+        var pattern = legacyconnector.v1_12_2.net.minecraft.init.Blocks.PORTAL.createPatternHelper(world, portal);
         EnumFacing out = pattern.getForwards();
         // an entity that a mod sent without a portal has entered none (the old game failed on that): through the middle, straight on, its feet on the ground
         EnumFacing in = entityIn.getTeleportDirection() == null ? out.getOpposite() : entityIn.getTeleportDirection();

@@ -298,11 +298,137 @@ class VanillaSwap1710Test {
     }
 
     @Test
-    void aBlockTheVanillaOneCannotHoldDoesNotRunInIt() {
+    void aBlockWithATileOfItsOwnRunsInAVanillaBlockWithoutOne() throws Exception {
         var modern = Blocks.LAPIS_BLOCK;
         vanilla("lapis_block", modern);
-        Block.blockRegistry.putObject("minecraft:lapis_block", new Vault());
-        assertNull(VanillaSwap1710.swapOf(modern, modern.defaultBlockState()));
+        var mine = new Vault();
+        Block.blockRegistry.putObject("minecraft:lapis_block", mine);
+        var state = modern.defaultBlockState();
+        assertSame(mine, VanillaSwap1710.swapOf(modern, state).replacement());
+        var maker = org.kylebeep.legacyconnector.core.SwappedTiles.of(state);
+        assertNotNull(maker);
+        assertNull(maker.shape(state, null, net.minecraft.core.BlockPos.ZERO), "it looks as the vanilla block does");
+        assertEquals(List.of(modern), VanillaSwap1710.tileBlocks());
+        assertTrue(VanillaSwap1710.ownLooks().isEmpty());
+    }
+
+    static class SwingTile extends TileEntity {
+        int ticks;
+
+        @Override
+        public void updateEntity() {
+            ticks++;
+        }
+    }
+
+    /** A door its tile entity's renderer moves, half as thick as the game's. */
+    static class Swing extends legacyconnector.v1_7_10.net.minecraft.block.BlockDoor implements ITileEntityProvider {
+        int broken;
+
+        Swing() {
+            super(Material.wood);
+        }
+
+        @Override
+        public int getRenderType() {
+            return -1;
+        }
+
+        @Override
+        public TileEntity createNewTileEntity(World world, int meta) {
+            return new SwingTile();
+        }
+
+        @Override
+        public void setBlockBoundsBasedOnState(legacyconnector.v1_7_10.net.minecraft.world.IBlockAccess world, int x, int y, int z) {
+            setBlockBounds(0, 0, 0, 1, 1, 0.125F);
+        }
+
+        @Override
+        public legacyconnector.v1_7_10.net.minecraft.util.AxisAlignedBB getSelectedBoundingBoxFromPool(World world, int x, int y, int z) {
+            return legacyconnector.v1_7_10.net.minecraft.util.AxisAlignedBB.getBoundingBox(x, y, z, x + 1, y + 1, z + 0.125);
+        }
+
+        @Override
+        public void addCollisionBoxesToList(World world, int x, int y, int z, legacyconnector.v1_7_10.net.minecraft.util.AxisAlignedBB mask, List list,
+                legacyconnector.v1_7_10.net.minecraft.entity.Entity entity) {
+            list.add(getSelectedBoundingBoxFromPool(world, x, y, z));
+        }
+
+        @Override
+        public void breakBlock(World world, int x, int y, int z, Block block, int meta) {
+            broken++;
+        }
+    }
+
+    /** The door of a door mod: the game's door holds its tile entity, has its boxes, and is drawn by its renderer. */
+    @Test
+    void aDoorWithATileOfItsOwnRunsInTheGamesDoor() throws Exception {
+        var modern = Blocks.OAK_DOOR;
+        vanilla("wooden_door", modern);
+        var mine = new Swing();
+        Block.blockRegistry.putObject("minecraft:wooden_door", mine);
+        var state = modern.defaultBlockState();
+        assertSame(mine, VanillaSwap1710.swapOf(modern, state).replacement());
+        assertEquals(modern.getStateDefinition().getPossibleStates().size(), VanillaSwap1710.ownLooks().get(mine).size());
+
+        var type = TileEntityBridge.class.getDeclaredField("type");
+        type.setAccessible(true);
+        Object before = type.get(null);
+        ((net.minecraft.core.MappedRegistry<?>) net.minecraft.core.registries.BuiltInRegistries.BLOCK_ENTITY_TYPE).unfreeze();
+        type.set(null, net.minecraft.world.level.block.entity.BlockEntityType.Builder.of(
+                org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyBlockEntity::new, modern).build(null));
+        try {
+            var at = new net.minecraft.core.BlockPos(4, 66, 4);
+            var level = BlocksLevel.withTiles(Map.of(at, state), false);
+            var maker = org.kylebeep.legacyconnector.core.SwappedTiles.of(state);
+            var host = (org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyBlockEntity) maker.make(at, state);
+            host.setLevel(level);
+            var tile = (SwingTile) host.legacy();
+            assertNotNull(tile);
+            host.setBlockState(state.setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.OPEN, true));
+            assertSame(tile, host.legacy(), "opened: the same door");
+            maker.ticker().tick(level, at, state, host);
+            assertEquals(1, tile.ticks);
+            assertEquals(0.125, maker.shape(state, level, at).bounds().maxZ, 1e-6);
+            assertEquals(0.125, maker.collision(state, level, at, net.minecraft.world.phys.shapes.CollisionContext.empty()).bounds().maxZ, 1e-6);
+            assertNull(maker.shape(state, net.minecraft.world.level.EmptyBlockGetter.INSTANCE, at), "no world to ask in");
+            var saved = host.saveWithoutMetadata(level.registryAccess()); // the test's type has no name
+            assertTrue(saved.contains("legacy"));
+        } finally {
+            type.set(null, before);
+        }
+    }
+
+    static class SlowTile extends legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntityFurnace {
+    }
+
+    static class SlowFurnace extends legacyconnector.v1_7_10.net.minecraft.block.BlockFurnace {
+        SlowFurnace(boolean lit) {
+            super(lit);
+        }
+
+        @Override
+        public TileEntity createNewTileEntity(World world, int meta) {
+            return new SlowTile();
+        }
+    }
+
+    /** A furnace mod: the game's class with another tile entity opens, drops and compares by the old class's code. */
+    @Test
+    void theOldFurnaceClassWorksOnTheModsTile() {
+        var modern = Blocks.FURNACE;
+        vanilla("furnace", modern);
+        var mine = new SlowFurnace(false);
+        Block.blockRegistry.putObject("minecraft:furnace", mine);
+        var unlit = modern.defaultBlockState();
+        var swap = VanillaSwap1710.swapOf(modern, unlit);
+        assertSame(mine, swap.replacement());
+        assertTrue(swap.activated && swap.broken && swap.tiles && !swap.ownLook);
+        assertTrue(org.kylebeep.legacyconnector.core.SwappedTiles.of(unlit).comparator(unlit));
+        var lit = unlit.setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.LIT, true);
+        assertNull(VanillaSwap1710.swapOf(modern, lit), "the lit furnace was a block of its own");
+        assertTrue(mine.mcc$ownTiles);
     }
 
     @Test

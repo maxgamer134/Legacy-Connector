@@ -121,6 +121,28 @@ class Careers1122Test {
         assertEquals(Set.of("careers.baker", "careers.smith"), seen);
     }
 
+    /** EntityVillager.populateBuyingList went through the level's list and let every trade add what it liked. */
+    @Test
+    void theOffersStandInTheCareersOrderAndATradeMayMakeTwo() throws Exception {
+        var twin = new VillagerRegistry.VillagerProfession("careers:twin", "careers:textures/twin.png", "careers:textures/zombie.png");
+        new VillagerCareer(twin, "careers.pair").addTrade(1, sells(Items.BREAD), (merchant, list, random) -> {
+            list.add(new MerchantRecipe(new ItemStack(Items.EMERALD), new ItemStack(Items.CAKE)));
+            list.add(new MerchantRecipe(new ItemStack(Items.EMERALD), new ItemStack(Items.PUMPKIN_PIE)));
+        }, sells(Items.COOKIE));
+        VillagerRegistry.instance().register(twin);
+        var profession = Professions1122.modern(twin);
+        for (int first = 0; first < 3; first++) {
+            Loose villager = villager(profession, 1, 1);
+            var listings = listings(profession, 1);
+            assertEquals(3, listings.size());
+            // the game picks two of them in any order
+            for (int i = 2; i > 0; i--) villager.made.add(listings.get((first + i) % 3).getOffer(villager, villager.source));
+            VillagerTrades1122.offersMade(villager);
+            assertEquals(List.of("bread", "cake", "pumpkin_pie", "cookie"),
+                    villager.made.stream().map(o -> BuiltInRegistries.ITEM.getKey(o.getResult().getItem()).getPath()).toList(), "first " + first);
+        }
+    }
+
     @Test
     void levelsPastTheFifthJoinIt() throws Exception {
         assertEquals(1, listings(modern, 5).size());

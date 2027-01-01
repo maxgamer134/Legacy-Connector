@@ -164,7 +164,13 @@ public class GenRegionForTests extends WorldGenRegion {
         return empty(64);
     }
 
-    @Override public boolean addFreshEntity(net.minecraft.world.entity.Entity entity) { return entities.add(entity); }
+    /** Whether its chunks save an entity the moment it is spawned, as in the game. */
+    public boolean saves;
+
+    @Override public boolean addFreshEntity(net.minecraft.world.entity.Entity entity) {
+        if (saves) getChunk(entity.blockPosition()).addEntity(entity);
+        return entities.add(entity);
+    }
     @Override public net.minecraft.core.Holder<net.minecraft.world.level.biome.Biome> getBiome(BlockPos pos) { return biome; }
     @Override public ChunkPos getCenter() { return new ChunkPos(0, 0); }
     @Override public boolean hasChunk(int x, int z) { return true; }
@@ -213,4 +219,5 @@ public class GenRegionForTests extends WorldGenRegion {
     @Override public void scheduleTick(BlockPos pos, Block block, int delay) {
         ticks.add(pos.getX() + " " + pos.getY() + " " + pos.getZ() + " " + (block == getBlockState(pos).getBlock() ? "itself" : block) + " " + delay);
     }
+    @Override public void scheduleTick(BlockPos pos, Block block, int delay, net.minecraft.world.ticks.TickPriority priority) { scheduleTick(pos, block, delay); }
 }

@@ -16,7 +16,10 @@ import net.minecraft.sounds.SoundEvents;
 
 /** 1.12.2 illager base (vindicators, evokers, illusioners): arm poses and aggression shown to clients. */
 public abstract class AbstractIllager extends EntityMob {
-    protected static final DataParameter<Byte> AGGRESSIVE = EntityDataManager.createKey(AbstractIllager.class, DataSerializers.BYTE);
+    protected static final DataParameter<Byte> AGGRESSIVE =
+            org.kylebeep.legacyconnector.v1_12_2.entity.VanillaDataKey1122.game(AbstractIllager.class, legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.BYTE, net.minecraft.world.entity.monster.AbstractIllager.class,
+                    (v, m) -> (byte) (m.isAggressive() ? 1 : 0),
+                    (v, m, value) -> m.setAggressive((value & 1) != 0));
 
     public AbstractIllager(World world) {
         super(world);

@@ -32,6 +32,9 @@ public final class BreakConsumer1201Run {
             stack.hurtAndBreak(1, level, player, item -> told[0] = item);
             answer = told[0] == own ? "told the item" : "told " + told[0];
             stack.hurtAndBreak(1, player, EquipmentSlot.CHEST);
+            java.util.List<Item> all = new java.util.ArrayList<>();
+            stack.hurtAndBreak(2, level, player, all::add);
+            answer += ", emptied " + stack.isEmpty() + " told " + all.size() + (all.contains(own) ? " its item" : " not its item");
         } catch (ClassCastException e) {
             answer = "ClassCastException";
         }

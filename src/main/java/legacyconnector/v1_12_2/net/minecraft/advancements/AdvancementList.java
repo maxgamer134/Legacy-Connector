@@ -13,6 +13,10 @@ import legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation;
  */
 public class AdvancementList {
     private final net.minecraft.advancements.AdvancementTree tree;
+    /** The original's fields, for mods that reach them by name: they show the tree, and what is taken out of them leaves it. */
+    private final java.util.Map<ResourceLocation, Advancement> advancements = new Known();
+    private final Set<Advancement> roots = new Some(true);
+    private final Set<Advancement> nonRoots = new Some(false);
 
     public AdvancementList() {
         this(new net.minecraft.advancements.AdvancementTree());
@@ -158,6 +162,86 @@ public class AdvancementList {
                 l.advancementsCleared();
             }
         };
+    }
+
+    private final class Known extends java.util.AbstractMap<ResourceLocation, Advancement> {
+        @Override
+        public Set<Entry<ResourceLocation, Advancement>> entrySet() {
+            Set<Entry<ResourceLocation, Advancement>> out = new java.util.LinkedHashSet<>();
+            for (Advancement a : getAdvancements()) out.add(java.util.Map.entry(a.getId(), a));
+            return java.util.Collections.unmodifiableSet(out);
+        }
+
+        @Override
+        public Advancement get(Object id) {
+            return id instanceof ResourceLocation at ? getAdvancement(at) : null;
+        }
+
+        @Override
+        public boolean containsKey(Object id) {
+            return get(id) != null;
+        }
+
+        @Override
+        public Advancement remove(Object id) {
+            Advancement gone = get(id);
+            if (gone != null) removeAll(Set.of(gone.getId()));
+            return gone;
+        }
+
+        @Override
+        public void clear() {
+            AdvancementList.this.clear();
+        }
+    }
+
+    /** The advancements without a parent, or those with one. */
+    private final class Some extends AbstractSet<Advancement> {
+        private final boolean root;
+
+        Some(boolean root) {
+            this.root = root;
+        }
+
+        private List<Advancement> now() {
+            List<Advancement> out = new ArrayList<>();
+            if (root) for (Advancement a : getRoots()) out.add(a);
+            else for (Advancement a : getAdvancements()) if (a.mcc$modern().value().parent().isPresent()) out.add(a);
+            return out;
+        }
+
+        @Override
+        public Iterator<Advancement> iterator() {
+            return java.util.Collections.unmodifiableList(now()).iterator();
+        }
+
+        @Override
+        public int size() {
+            return now().size();
+        }
+
+        @Override
+        public boolean contains(Object o) {
+            return now().contains(o);
+        }
+
+        @Override
+        public boolean remove(Object o) {
+            if (!(o instanceof Advancement a) || !contains(a)) return false;
+            removeAll(Set.of(a.getId()));
+            return true;
+        }
+
+        @Override
+        public boolean add(Advancement a) {
+            return root && getRoots() instanceof Set<Advancement> all && all.add(a);
+        }
+
+        @Override
+        public void clear() {
+            if (root && getRoots() instanceof Set<Advancement> all) all.clear();
+            else removeAll(new java.util.LinkedHashSet<>(now().stream().map(Advancement::getId).toList()));
+        }
     }
 
     private static final class Roots extends AbstractSet<Advancement> {

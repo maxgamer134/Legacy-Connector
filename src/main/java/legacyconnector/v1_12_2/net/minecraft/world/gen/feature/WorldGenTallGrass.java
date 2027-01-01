@@ -36,8 +36,16 @@ public class WorldGenTallGrass extends WorldGenerator {
                 : ground.is(net.minecraft.tags.BlockTags.DIRT) || ground.is(net.minecraft.world.level.block.Blocks.FARMLAND);
     }
 
+    /** Whether there is air and the plant can stay there. */
+    static boolean mcc$takes(World world, net.minecraft.world.level.block.Block plant, BlockPos pos) {
+        return world.mcc$stateAtLegacy(pos).isAir() && mcc$stays(world, plant.defaultBlockState(), pos.mcc$modern());
+    }
+
     @Override
     public boolean generate(World worldIn, Random rand, BlockPos position) {
+        Boolean answered = org.kylebeep.legacyconnector.api.internal.GeneratorAnswers.ask1122(org.kylebeep.legacyconnector.api.LegacyGenerators.Kind.TALL_GRASS, this, worldIn, rand, position, null, mcc$plant, 0,
+                pos -> mcc$takes(worldIn, mcc$plant, pos));
+        if (answered != null) return answered;
         var access = worldIn == null ? null : worldIn.mcc$access();
         if (access == null || position == null) return false;
         try {

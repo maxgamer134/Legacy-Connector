@@ -240,6 +240,32 @@ public final class Structures1171 {
         return own == null || own.structureConfig == null || own.structureConfig.get(feature) != null;
     }
 
+    /** A grid a mod's code gave a vanilla feature; {@code everywhere}: its {@code getConfig} answers it, whatever a dimension's settings hold. */
+    public record CodeGrid(StructureFeatureConfiguration1171 grid, boolean everywhere) {}
+
+    /**
+     * The vanilla features a mod's code spaced otherwise than 1.16.5 and 1.17.1 did, by 1.16 name ({@code minecraft:village}), read the way the old
+     * {@code ChunkGenerator.createStructures} read them ({@code settings.getConfig(feature)}, its numbers through the grid's own methods): a grid
+     * written into the built-in noise settings before a world exists, or one a mixin of {@code getConfig} answers for every dimension.
+     */
+    public static Map<String, CodeGrid> vanillaGrids() {
+        if (shared == null && !hostsStructureSettings(org.kylebeep.legacyconnector.core.flags.Flags.FORGE1201_SOURCES.get(""))) return Map.of();
+        StructureSettings1171 settings = settings((ChunkGenerator) null);
+        if (settings.structureConfig == null) return Map.of();
+        Map<String, CodeGrid> out = new java.util.LinkedHashMap<>();
+        StructureSettings1171.VANILLA.forEach((feature, game) -> {
+            StructureFeatureConfiguration1171 grid = settings.getConfig(feature);
+            if (grid == null || grid.spacing() == game.spacing() && grid.separation() == game.separation() && grid.salt() == game.salt()) return;
+            out.put("minecraft:" + ((VanillaStructureFeature1171) feature).viewName(), new CodeGrid(grid, grid != settings.structureConfig.get(feature)));
+        });
+        return out;
+    }
+
+    /** Whether a mod of a version with structure settings in code (1.16 to 1.18.1) is hosted ({@code id=version,...}). */
+    static boolean hostsStructureSettings(String sources) {
+        return sources.contains("=1.16") || sources.contains("=1.17") || sources.contains("=1.18");
+    }
+
     private static volatile net.minecraft.world.level.levelgen.NoiseGeneratorSettings bootstrapSettings;
 
     /**

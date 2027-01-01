@@ -606,7 +606,8 @@ public class Configuration {
                     current.put(listName, prop);
                     list = null;
                     listName = null;
-                } else if (!trimmed.isEmpty()) {
+                } else {
+                    // Forge keeps a blank line inside a list as an empty entry: a list a pack blanked is not an empty list
                     list.add(trimmed);
                 }
                 continue;

@@ -77,6 +77,13 @@ class ModPlayerAsked1122Test {
         Allocated.set(modern, net.minecraft.world.entity.player.Player.class, "abilities", new net.minecraft.world.entity.player.Abilities());
         Allocated.set(modern, net.minecraft.world.entity.player.Player.class, "foodData", new net.minecraft.world.food.FoodData());
         Allocated.set(modern, net.minecraft.server.level.ServerPlayer.class, "server", level.getServer());
+        var mode = Allocated.of(net.minecraft.server.level.ServerPlayerGameMode.class);
+        Allocated.set(mode, net.minecraft.server.level.ServerPlayerGameMode.class, "gameModeForPlayer", net.minecraft.world.level.GameType.SURVIVAL);
+        Allocated.set(modern, net.minecraft.server.level.ServerPlayer.class, "gameMode", mode);
+        // an open chest tells of its lid and looks again a moment later
+        Allocated.set(level, net.minecraft.server.level.ServerLevel.class, "blockEvents", new it.unimi.dsi.fastutil.objects.ObjectLinkedOpenHashSet<>());
+        Allocated.set(level, net.minecraft.server.level.ServerLevel.class, "blockTicks", new net.minecraft.world.ticks.LevelTicks<net.minecraft.world.level.block.Block>(
+                chunk -> true, () -> net.minecraft.util.profiling.InactiveProfiler.INSTANCE));
         players().put(level, new HashMap<>(Map.of(profile, modern)));
         java.util.function.BiFunction<net.minecraft.server.level.ServerLevel, GameProfile, net.neoforged.neoforge.common.util.FakePlayer> made = (l, p) -> modern;
         before = placing(made);
@@ -115,6 +122,7 @@ class ModPlayerAsked1122Test {
         var chest = (ChestBlockEntity) level.getBlockEntity(CHEST);
         PlayerCalls.Asked.clicking(CHEST, () -> modern(mods).openMenu(chest));
         assertEquals(List.of("chest 27"), mods.asked);
+        assertEquals(63, ((net.minecraft.world.inventory.ChestMenu) modern(mods).containerMenu).slots.size());
         mods.asked.clear();
         modern(mods).openTextEdit((SignBlockEntity) level.getBlockEntity(SIGN), true);
         assertEquals(List.of("sign"), mods.asked);
@@ -146,9 +154,10 @@ class ModPlayerAsked1122Test {
     }
 
     @Test
-    void aClassWithoutOverridesIsNotAsked() {
+    void aClassWithoutOverridesOpensTheChest() {
         var plain = new Machine1122.Plain((WorldServer) org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122.wrap(level), profile);
-        assertTrue(modern(plain).openMenu((ChestBlockEntity) level.getBlockEntity(CHEST)).isEmpty());
+        assertTrue(modern(plain).openMenu((ChestBlockEntity) level.getBlockEntity(CHEST)).isPresent());
+        assertEquals(63, ((net.minecraft.world.inventory.ChestMenu) modern(plain).containerMenu).slots.size());
     }
 
     /** EntityLivingBase.addPotionEffect asked isPotionApplicable first. */

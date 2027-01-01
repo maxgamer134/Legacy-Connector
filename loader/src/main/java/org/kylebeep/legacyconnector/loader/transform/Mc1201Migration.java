@@ -1667,6 +1667,11 @@ public final class Mc1201Migration {
                     rule = t.calls.get(owner + (get ? ".$get$" : ".$set$") + f.name + cd);
                     if (rule != null) break;
                 }
+                // a type that library classes of any name had fields of: the row "* $get$* ()T" hands the object and the field's name to its helper
+                if (rule == null && get && !h.declaredByModOrPeer(f.owner, f.name, f.desc) && (rule = t.calls.get("*.$get$*" + cd)) != null) {
+                    m.instructions.insertBefore(f, new org.objectweb.asm.tree.LdcInsnNode(f.name));
+                    m.maxStack++;
+                }
                 if (rule != null) {
                     String hd = rule.helperDesc() != null ? rule.helperDesc() : "(L" + rule.owner() + ";" + cd.substring(1);
                     // a client receiver (Minecraft.player.level of a packet class loaded on a server) is typed as the helper's parameter first: the verifier

@@ -20,8 +20,50 @@ import legacyconnector.v1_7_10.net.minecraft.util.ResourceLocation;
 public class Locale {
     private static final Splitter splitter = Splitter.on('=').limit(2);
     private static final Pattern field_135031_c = Pattern.compile("%(\\d+\\$)?[\\d\\.]*[df]");
-    Map field_135032_a = new HashMap();
+    Map field_135032_a;
     private boolean field_135029_d;
+
+    public Locale() {
+        this(new HashMap());
+    }
+
+    Locale(Map table) {
+        field_135032_a = table;
+    }
+
+    /** The live table of texts registered from code, in the language the player has chosen at the time. */
+    static Map<String, String> mcc$shown() {
+        var language = new legacyconnector.v1_7_10.net.minecraft.util.StringTranslate();
+        return new java.util.AbstractMap<>() {
+            private Map<String, String> table() {
+                return org.kylebeep.legacyconnector.core.pack.GeneratedTranslations.table(language.getCurrentLanguage());
+            }
+
+            @Override
+            public String get(Object key) {
+                return key == null ? null : table().get(key);
+            }
+
+            @Override
+            public boolean containsKey(Object key) {
+                return key != null && table().containsKey(key);
+            }
+
+            @Override
+            public String put(String key, String value) {
+                return table().put(key, value);
+            }
+
+            /** Nothing: the game's own texts, which 1.7.10 read again after this, are not in here, but those of all mods are. */
+            @Override
+            public void clear() {}
+
+            @Override
+            public java.util.Set<Map.Entry<String, String>> entrySet() {
+                return table().entrySet();
+            }
+        };
+    }
 
     public synchronized void loadLocaleDataFiles(IResourceManager manager, List languages) {
         field_135032_a.clear();

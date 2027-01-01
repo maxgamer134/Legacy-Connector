@@ -57,6 +57,8 @@ public final class OldForgeStacks {
      */
     public static Optional<ItemStack> read(Tag entry, HolderLookup.Provider registries) {
         if (!(entry instanceof CompoundTag saved) || !saved.contains("Count", Tag.TAG_ANY_NUMERIC)) return null;
+        // beside today's count only what the layer wrote is old: a present mod may keep a number of its own under that name
+        if (saved.contains("count") && !saved.contains("Count", Tag.TAG_BYTE) && !saved.contains(ItemStackNbt.WRITTEN)) return null;
         boolean older = saved.contains("Damage");
         if (!older && (!active || !saved.contains("id", Tag.TAG_STRING))) return null;
         MigrateContext.remember(registries);

@@ -64,8 +64,10 @@ public class EntityPig extends EntityAnimal {
         else e.mcc$local_totalBoostTime = v;
     }
 
-    private static final DataParameter<Boolean> SADDLED = EntityDataManager.createKey(EntityPig.class, DataSerializers.BOOLEAN);
-    private static final DataParameter<Integer> BOOST_TIME = EntityDataManager.createKey(EntityPig.class, DataSerializers.VARINT);
+    private static final DataParameter<Boolean> SADDLED =
+            org.kylebeep.legacyconnector.v1_12_2.entity.VanillaDataKey1122.same(EntityPig.class, legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.BOOLEAN, net.minecraft.world.entity.animal.Pig.class, "DATA_SADDLE_ID");
+    private static final DataParameter<Integer> BOOST_TIME =
+            org.kylebeep.legacyconnector.v1_12_2.entity.VanillaDataKey1122.same(EntityPig.class, legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.VARINT, net.minecraft.world.entity.animal.Pig.class, "DATA_BOOST_TIME");
 
     @Override
     protected void entityInit() {

@@ -59,6 +59,7 @@ class SavedVillage1710Test {
                 "ViF", new StructureVillagePieces.Field2(), "ViPH", new StructureVillagePieces.Hall(), "ViSH", new StructureVillagePieces.House4Garden(),
                 "ViSmH", new StructureVillagePieces.WoodHut(), "ViST", new StructureVillagePieces.Church(), "ViS", new StructureVillagePieces.House2(),
                 "ViStart", new StructureVillagePieces.Start(), "ViSR", new StructureVillagePieces.Path()));
+        pieces.put("ViL", new StructureVillagePieces.Torch());
         pieces.put("ViTRH", new StructureVillagePieces.House3());
         pieces.put("ViW", new StructureVillagePieces.Well());
         Map<String, String> names = new TreeMap<>();

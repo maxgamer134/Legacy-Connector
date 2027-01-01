@@ -471,6 +471,9 @@ public final class ResourceCompat {
      * <p>A legacy mod's location is the jar the user installed, not the translated copy in the cache: a mod that reads its own jar
      * expects the files it shipped (OpenOS's {@code lib/tools/programLocations.lua} is lower-cased in the translated jar, and the
      * Lua {@code require} of the original name failed).</p>
+     *
+     * <p>A class LaunchWrapper loaded without its transformers came from the plain URL class loader, whose code source is the jar's {@code file:} URL: every
+     * coremod's plugin class (FML excluded it by name) and what coremods exclude themselves. OpenSecurity's plugin unpacks its alarm sounds from there.</p>
      */
     public static URL getLocation(CodeSource source) {
         URL file = fileLocation(source);
@@ -483,12 +486,25 @@ public final class ResourceCompat {
                 // keep the translated jar
             }
         }
-        if (!isArchive(file.getPath()) || mod != null && ("b1.7.3".equals(mod.version) || org.kylebeep.legacyconnector.core.LegacyMods.isPre13(mod))) return file;
+        if (!isArchive(file.getPath()) || !UNTRANSFORMED.isEmpty() && untransformed(CALLER.getCallerClass().getName()) || mod != null && ("b1.7.3".equals(mod.version) || org.kylebeep.legacyconnector.core.LegacyMods.isPre13(mod))) return file;
         try {
             return new URL("jar:" + file.toExternalForm() + "!/");
         } catch (MalformedURLException e) {
             return file;
         }
+    }
+
+    /** What LaunchWrapper's transformer exclusions start with ({@code LaunchClassLoader.addTransformerExclusion}). */
+    private static final java.util.Set<String> UNTRANSFORMED = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
+    /** A mod or FML excluded the classes whose names start with {@code prefix} from the transformers. */
+    public static void excludeFromTransformers(String prefix) {
+        if (prefix != null && !prefix.isEmpty()) UNTRANSFORMED.add(prefix);
+    }
+
+    static boolean untransformed(String className) {
+        for (String prefix : UNTRANSFORMED) if (className.startsWith(prefix)) return true;
+        return false;
     }
 
     private static boolean isArchive(String path) {

@@ -18,7 +18,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Coremod hook sites (generic, {@code CoremodSitesWorld.SPAWNER_MOB/SPAWNER_PLAYER}): 1.7.10 coremods answered whether a mob spawner is active
+ * Coremod hook sites (generic, {@code CoremodSitesWorld.SPAWNER_MOB/SPAWNER_PLAYER}, {@code CoremodSitesEdits.SPAWNER_ACTIVE}): 1.7.10 coremods answered whether a mob spawner is active
  * (a player in range) and whether the mob it rolled may spawn there (DragonAPI's spawner events: spawners that work without players nearby,
  * or that refuse mobs). Spawner blocks only; a no-op without such hooks.
  */
@@ -27,7 +27,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class BaseSpawnerHookMixin {
     @Inject(method = "isNearPlayer", at = @At("HEAD"), cancellable = true, require = 0)
     private void legacyconnector$coremodNearPlayer(Level level, BlockPos pos, CallbackInfoReturnable<Boolean> cir) {
-        if (!CoremodSitesWorld.SPAWNER_PLAYER.listed()) return;
+        if (!CoremodSitesWorld.spawnerListed()) return;
         Boolean answer = CoremodSitesWorld.spawnerActivated(level, pos);
         if (answer != null) cir.setReturnValue(answer);
     }

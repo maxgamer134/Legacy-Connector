@@ -2257,7 +2257,7 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
 
     public float getBrightness() {
         World world = mcc$get$world(this);
-        if (mcc$entity == null || world == null) return 1.0F;
+        if (world == null) return 1.0F;
         int x = net.minecraft.util.Mth.floor(mcc$get$posX(this)), z = net.minecraft.util.Mth.floor(mcc$get$posZ(this));
         if (!world.isBlockLoaded(new BlockPos(x, 0, z))) return 0.0F;
         // at the eyes, by the dimension's curve (level 12 is 0.5)
@@ -2775,7 +2775,7 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
         var m = mcc$entity;
         if (m == null) return;
         if (!m.level().isClientSide() && !m.isOnPortalCooldown() && !pos.equals(mcc$get$lastPortalPos(this))) {
-            var portal = legacyconnector.v1_12_2.net.minecraft.block.BlockPortal.createPatternHelper(mcc$get$world(this), pos);
+            var portal = legacyconnector.v1_12_2.net.minecraft.init.Blocks.PORTAL.createPatternHelper(mcc$get$world(this), pos);
             boolean alongZ = portal.getForwards().getAxis() == EnumFacing.Axis.X;
             double from = alongZ ? portal.getFrontTopLeft().getZ() : portal.getFrontTopLeft().getX();
             double at = alongZ ? mcc$get$posZ(this) : mcc$get$posX(this);
@@ -2888,6 +2888,8 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
     }
 
     public void setCustomNameTag(String name) {
+        // the text it has already, which a mod reads without its colours and its language
+        if (mcc$entity != null && mcc$entity.hasCustomName() && getCustomNameTag().equals(name)) return;
         if (mcc$entity != null) mcc$entity.setCustomName(name == null || name.isEmpty() ? null : net.minecraft.network.chat.Component.literal(name));
     }
 

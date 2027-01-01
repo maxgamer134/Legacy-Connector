@@ -65,7 +65,11 @@ public final class CoreModPlugins {
         for (String name : classes) {
             timed(name, loader, () -> {
                 legacyconnector.v1_7_10.cpw.mods.fml.relauncher.FMLInjectionData.mcc$setMcVersion(versions.getOrDefault(name, "1.7.10"));
+                var launch = legacyconnector.v1_7_10.net.minecraft.launchwrapper.Launch.classLoader;
+                launch.addTransformerExclusion(name); // as FML, before it loads the class
                 Class<?> cls = Class.forName(name, true, loader);
+                var excluded = cls.getAnnotation(IFMLLoadingPlugin.TransformerExclusions.class);
+                if (excluded != null) for (String prefix : excluded.value()) launch.addTransformerExclusion(prefix);
                 Object plugin = cls.getDeclaredConstructor().newInstance();
                 var index = cls.getAnnotation(IFMLLoadingPlugin.SortingIndex.class);
                 synchronized (plugins) {
@@ -170,8 +174,13 @@ public final class CoreModPlugins {
         data.put("coremodList", plugins);
         p.injectData(data);
         // FML registered the plugin's mod container as a mod: mods check isModLoaded("<its id>").
-        String containerClass = p.getModContainerClass();
-        if (containerClass != null && !containerClass.isEmpty()) {
+        List<String> listed = legacyconnector.v1_7_10.cpw.mods.fml.relauncher.FMLInjectionData.containers;
+        Set<String> containerClasses = new LinkedHashSet<>();
+        String own = p.getModContainerClass();
+        if (own != null) containerClasses.add(own);
+        for (String c : List.copyOf(listed)) if (LISTED_CONTAINERS.add(c)) containerClasses.add(c); // those the plugin put on FML's own list
+        for (String containerClass : containerClasses) {
+            if (containerClass.isEmpty()) continue;
             Object container = containerClass.equals(cls.getName()) ? plugin
                     : Class.forName(containerClass, true, loader).getDeclaredConstructor().newInstance();
             if (container instanceof legacyconnector.v1_7_10.cpw.mods.fml.common.ModContainer mc) {
@@ -198,6 +207,9 @@ public final class CoreModPlugins {
         data.put("deobfuscationFileName", "/deobfuscation_data-1.7.10.lzma");
         return data;
     }
+
+    /** The entries of FML's list of extra mod containers that are registered already. */
+    private static final Set<String> LISTED_CONTAINERS = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
     private static Map<String, Object> baseData(File gameDir, Class<?> plugin) {
         Map<String, Object> data = new HashMap<>();

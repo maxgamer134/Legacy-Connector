@@ -175,6 +175,8 @@ public class ParticleManager {
     public String getStatistics() {
         int count = 0;
         for (var layer : fxLayers) for (var particles : layer) count += particles.size();
+        var game = net.minecraft.client.Minecraft.getInstance();
+        if (game != null && game.particleEngine != null) count += Integer.parseInt(game.particleEngine.countParticles()); // smoke and the like are drawn there
         return String.valueOf(count);
     }
 

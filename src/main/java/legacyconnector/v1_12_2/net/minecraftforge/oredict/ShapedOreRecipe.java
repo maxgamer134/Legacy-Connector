@@ -6,13 +6,20 @@ import legacyconnector.v1_12_2.net.minecraft.block.Block;
 import legacyconnector.v1_12_2.net.minecraft.item.Item;
 import legacyconnector.v1_12_2.net.minecraft.item.ItemStack;
 import legacyconnector.v1_12_2.net.minecraft.item.crafting.Ingredient;
+import legacyconnector.v1_12_2.net.minecraft.item.crafting.IRecipe;
 import legacyconnector.v1_12_2.net.minecraft.item.crafting.ShapedRecipes;
 import legacyconnector.v1_12_2.net.minecraft.util.NonNullList;
 import legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation;
 import legacyconnector.v1_12_2.net.minecraftforge.common.crafting.CraftingHelper;
+import legacyconnector.v1_12_2.net.minecraftforge.common.crafting.IShapedRecipe;
+import legacyconnector.v1_12_2.net.minecraftforge.registries.IForgeRegistryEntry;
+import org.kylebeep.legacyconnector.v1_12_2.bridge.ListedGrid1122;
 
-/** A shaped recipe whose ingredients may be ore dictionary names. */
-public class ShapedOreRecipe extends ShapedRecipes {
+/**
+ * A shaped recipe whose ingredients may be ore dictionary names. As in every Forge no {@code ShapedRecipes}: mods that go through the game's shaped recipes
+ * (nine equal inputs are a storage block) must not find these among them.
+ */
+public class ShapedOreRecipe extends IForgeRegistryEntry.Impl<IRecipe> implements IShapedRecipe, ListedGrid1122 {
     @Deprecated
     public static final int MAX_CRAFT_GRID_WIDTH = 3;
     @Deprecated
@@ -53,8 +60,7 @@ public class ShapedOreRecipe extends ShapedRecipes {
     }
 
     public ShapedOreRecipe(ResourceLocation group, ItemStack result, CraftingHelper.ShapedPrimer primer) {
-        super(group == null ? "" : group.toString(), primer.width, primer.height, primer.input, result);
-        this.output = result;
+        this.output = result.copy();
         this.width = primer.width;
         this.height = primer.height;
         this.input = primer.input;
@@ -63,18 +69,56 @@ public class ShapedOreRecipe extends ShapedRecipes {
     }
 
     @Override
-    protected int mcc$width() {
+    public boolean mcc$shaped() {
+        return true;
+    }
+
+    @Override
+    public int mcc$width() {
         return width;
     }
 
     @Override
-    protected int mcc$height() {
+    public int mcc$height() {
         return height;
     }
 
     @Override
-    protected NonNullList<Ingredient> mcc$items() {
+    public NonNullList<Ingredient> mcc$items() {
         return input;
+    }
+
+    @Override
+    public ItemStack getCraftingResult(legacyconnector.v1_12_2.net.minecraft.inventory.InventoryCrafting inv) {
+        return output.copy();
+    }
+
+    @Override
+    public ItemStack getRecipeOutput() {
+        return output;
+    }
+
+    @Override
+    public NonNullList<Ingredient> getIngredients() {
+        return input;
+    }
+
+    @Override
+    public String getGroup() {
+        return group == null ? "" : group.toString();
+    }
+
+    @Override
+    public boolean canFit(int width, int height) {
+        return width >= this.width && height >= this.height;
+    }
+
+    public int getWidth() {
+        return width;
+    }
+
+    public int getHeight() {
+        return height;
     }
 
     @Override
@@ -88,9 +132,8 @@ public class ShapedOreRecipe extends ShapedRecipes {
         return false;
     }
 
-    @Override
     protected boolean checkMatch(legacyconnector.v1_12_2.net.minecraft.inventory.InventoryCrafting inv, int startX, int startY, boolean mirror) {
-        return super.checkMatch(inv, startX, startY, mirror);
+        return ShapedRecipes.mcc$matchAt(width, height, input, inv, startX, startY, mirror);
     }
 
     public ShapedOreRecipe setMirrored(boolean mirror) {
@@ -101,12 +144,12 @@ public class ShapedOreRecipe extends ShapedRecipes {
     /** Forge IShapedRecipe: the pattern's width and height. */
     @Override
     public int getRecipeWidth() {
-        return width;
+        return getWidth();
     }
 
     @Override
     public int getRecipeHeight() {
-        return height;
+        return getHeight();
     }
 
     /** Forge: a shaped ore recipe from its JSON (mods' recipe factories build on it). */

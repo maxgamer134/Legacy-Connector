@@ -2,6 +2,7 @@ package org.kylebeep.legacyconnector.loader.transform;
 
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
+import org.kylebeep.legacyconnector.loader.transform.compat.MergedTypeTests1201;
 import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.ClassVisitor;
 import org.objectweb.asm.MethodVisitor;
@@ -188,6 +189,12 @@ final class CollapsedTypeTests1201 extends ClassVisitor {
                 String modelData = opcode == Opcodes.INSTANCEOF ? MODEL_DATA_TESTS.get(type) : null;
                 if (modelData != null) {
                     super.visitMethodInsn(Opcodes.INVOKESTATIC, MODEL_DATA_BOX, modelData, "(Ljava/lang/Object;)Z", false);
+                    count.incrementAndGet();
+                    return;
+                }
+                String merged = opcode == Opcodes.INSTANCEOF ? MergedTypeTests1201.test(type) : null;
+                if (merged != null) {
+                    super.visitMethodInsn(Opcodes.INVOKESTATIC, MergedTypeTests1201.TESTS, merged, "(Ljava/lang/Object;)Z", false);
                     count.incrementAndGet();
                     return;
                 }

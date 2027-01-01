@@ -4,7 +4,6 @@ import legacyconnector.v1_7_10.net.minecraft.client.renderer.entity.RenderManage
 import legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayer;
 import legacyconnector.v1_7_10.net.minecraft.item.ItemStack;
 import legacyconnector.v1_7_10.net.minecraft.util.MovingObjectPosition;
-import legacyconnector.v1_7_10.net.minecraft.util.Vec3;
 import legacyconnector.v1_7_10.net.minecraftforge.client.event.DrawBlockHighlightEvent;
 import legacyconnector.v1_7_10.net.minecraftforge.client.event.RenderWorldLastEvent;
 import org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSites;
@@ -252,11 +251,8 @@ public final class RenderEvents1710 {
             e.setCanceled(true); // an aura node is targetable but has no outline, as in 1.7.10
         }
         if (!MinecraftForge.EVENT_BUS.mcc$hasListeners(DrawBlockHighlightEvent.class) || Minecraft.getInstance().player == null) return;
-        var hit = e.getTarget();
-        var pos = hit.getBlockPos();
-        var at = hit.getLocation();
-        MovingObjectPosition target = new MovingObjectPosition(pos.getX(), pos.getY(), pos.getZ(), hit.getDirection().get3DDataValue(),
-                Vec3.createVectorHelper(at.x, at.y, at.z));
+        MovingObjectPosition target = LegacyHits.of(e.getTarget());
+        if (target == null) return;
         EntityPlayer player = (EntityPlayer) EntityBridge.wrap(Minecraft.getInstance().player);
         ItemStack held = ItemStack.mcc$wrap(Minecraft.getInstance().player.getMainHandItem());
         var legacy = new DrawBlockHighlightEvent(legacyconnector.v1_7_10.net.minecraft.client.Minecraft.getMinecraft().renderGlobal, player, target, 0, held,

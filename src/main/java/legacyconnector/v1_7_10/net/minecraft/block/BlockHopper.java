@@ -43,14 +43,14 @@ public class BlockHopper extends BlockContainer {
 
     @Override
     public void setBlockBoundsBasedOnState(IBlockAccess world, int x, int y, int z) {
-        if (mcc$vanilla != null) super.setBlockBoundsBasedOnState(world, x, y, z);
+        if (mcc$games()) super.setBlockBoundsBasedOnState(world, x, y, z);
         else setBlockBounds(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
     }
 
     /** The bowl: a floor at 0.625 and four walls of 0.125. */
     @Override
     public void addCollisionBoxesToList(World world, int x, int y, int z, AxisAlignedBB mask, List list, Entity entity) {
-        if (mcc$vanilla != null) {
+        if (mcc$games()) {
             super.addCollisionBoxesToList(world, x, y, z, mask, list, entity);
             return;
         }
@@ -77,7 +77,7 @@ public class BlockHopper extends BlockContainer {
 
     @Override
     public TileEntity createNewTileEntity(World world, int meta) {
-        return mcc$vanilla != null ? super.createNewTileEntity(world, meta) : new TileEntityHopper();
+        return mcc$games() ? super.createNewTileEntity(world, meta) : new TileEntityHopper();
     }
 
     @Override
@@ -91,12 +91,12 @@ public class BlockHopper extends BlockContainer {
     @Override
     public void onBlockAdded(World world, int x, int y, int z) {
         super.onBlockAdded(world, x, y, z);
-        if (mcc$vanilla == null) updateBlockData(world, x, y, z);
+        if (!mcc$games()) updateBlockData(world, x, y, z);
     }
 
     @Override
     public boolean onBlockActivated(World world, int x, int y, int z, EntityPlayer player, int side, float hitX, float hitY, float hitZ) {
-        if (mcc$vanilla != null) return super.onBlockActivated(world, x, y, z, player, side, hitX, hitY, hitZ);
+        if (mcc$games()) return super.onBlockActivated(world, x, y, z, player, side, hitX, hitY, hitZ);
         if (world.isRemote) return true;
         TileEntityHopper hopper = func_149920_e(world, x, y, z);
         if (hopper != null) player.func_146093_a(hopper);
@@ -105,7 +105,7 @@ public class BlockHopper extends BlockContainer {
 
     @Override
     public void onNeighborBlockChange(World world, int x, int y, int z, Block neighbor) {
-        if (mcc$vanilla != null) super.onNeighborBlockChange(world, x, y, z, neighbor);
+        if (mcc$games()) super.onNeighborBlockChange(world, x, y, z, neighbor);
         else updateBlockData(world, x, y, z);
     }
 
@@ -142,7 +142,7 @@ public class BlockHopper extends BlockContainer {
     /** Spills the contents, in piles of 10 to 30. */
     @Override
     public void breakBlock(World world, int x, int y, int z, Block block, int meta) {
-        TileEntityHopper hopper = mcc$vanilla != null ? null : func_149920_e(world, x, y, z);
+        TileEntityHopper hopper = mcc$games() ? null : func_149920_e(world, x, y, z);
         if (hopper != null) {
             mcc$spill(world, x, y, z, hopper, field_149922_a);
             world.func_147453_f(x, y, z, block);
@@ -152,25 +152,25 @@ public class BlockHopper extends BlockContainer {
 
     @Override
     public boolean shouldSideBeRendered(IBlockAccess world, int x, int y, int z, int side) {
-        return mcc$vanilla == null || super.shouldSideBeRendered(world, x, y, z, side);
+        return !mcc$games() || super.shouldSideBeRendered(world, x, y, z, side);
     }
 
     @Override
     public String getItemIconName() {
-        return mcc$vanilla != null ? super.getItemIconName() : "hopper";
+        return mcc$games() ? super.getItemIconName() : "hopper";
     }
 
     private IIcon mcc$outside, mcc$top;
 
     @Override
     public IIcon getIcon(int side, int meta) {
-        if (mcc$vanilla != null || blockIndexInTexture >= 0) return super.getIcon(side, meta);
+        if (mcc$games() || blockIndexInTexture >= 0) return super.getIcon(side, meta);
         return side == 1 ? mcc$top : mcc$outside;
     }
 
     @Override
     public void registerBlockIcons(IIconRegister register) {
-        if (mcc$vanilla != null) {
+        if (mcc$games()) {
             super.registerBlockIcons(register);
             return;
         }
@@ -191,12 +191,12 @@ public class BlockHopper extends BlockContainer {
 
     @Override
     public boolean hasComparatorInputOverride() {
-        return mcc$vanilla == null || super.hasComparatorInputOverride();
+        return !mcc$games() || super.hasComparatorInputOverride();
     }
 
     @Override
     public int getComparatorInputOverride(World world, int x, int y, int z, int side) {
-        if (mcc$vanilla != null) return super.getComparatorInputOverride(world, x, y, z, side);
+        if (mcc$games()) return super.getComparatorInputOverride(world, x, y, z, side);
         return Container.calcRedstoneFromInventory(func_149920_e(world, x, y, z));
     }
 

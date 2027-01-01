@@ -16,6 +16,9 @@ public class WorldGenBush extends WorldGenerator {
 
     @Override
     public boolean generate(World worldIn, Random rand, BlockPos position) {
+        Boolean answered = org.kylebeep.legacyconnector.api.internal.GeneratorAnswers.ask1122(org.kylebeep.legacyconnector.api.LegacyGenerators.Kind.FLOWERS, this, worldIn, rand, position, block == null ? null : block.getDefaultState(), null, 0,
+                pos -> worldIn.isAirBlock(pos) && pos.getY() < 255 && block.canBlockStay(worldIn, pos, block.getDefaultState()));
+        if (answered != null) return answered;
         if (block == null) return false;
         for (int i = 0; i < 64; ++i) {
             BlockPos p = position.add(rand.nextInt(8) - rand.nextInt(8), rand.nextInt(4) - rand.nextInt(4), rand.nextInt(8) - rand.nextInt(8));

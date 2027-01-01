@@ -340,7 +340,8 @@ public final class LegacyCoreModTransformers {
                 byte[] transformed = HookReplacerChecks.lenient(
                         CoremodPresenceProbe.rewrite(forwardRenames(modernizeApi(DependencyLoaderStubs.applyToBytes(b)), renameVersion)));
                 if (captureMixinRequests && captureClass.test(new ClassReader(transformed).getClassName())) transformed = StagedMixinRegistrations.redirect(transformed);
-                return api == LegacyVersion.V1_12_2 ? MixinQueue.answers(CoremodMixinBootstrap.quiet(transformed)) : transformed;
+                transformed = CoremodMixinBootstrap.quiet(transformed);
+                return api == LegacyVersion.V1_12_2 ? MixinQueue.answers(transformed) : transformed;
             });
             CoremodStatics statics = new CoremodStatics();
             lclClass.getField("mcc$marker").set(null, (UnaryOperator<byte[]>) CoremodStatics::mark);
@@ -1209,6 +1210,9 @@ public final class LegacyCoreModTransformers {
         return true;
     }
 
+    /** Used under this object's lock only ({@link #applyToVanilla}). */
+    private final SourceCoremodView.Views sourceViews = new SourceCoremodView.Views();
+
     /**
      * Shows a source version's coremod the class under that version's names ({@link SourceCoremodView}): its class names and SRG ids, or its MCP names when it
      * was told that it runs in a development environment. Of the latter only patches that keep the game's code are taken: they add to the class, or move a
@@ -1220,7 +1224,7 @@ public final class LegacyCoreModTransformers {
         boolean mcp = t.srgSource == null;
         LegacyVersion source = mcp ? t.mcpSource : t.srgSource;
         String internal = transformedName.replace('.', '/');
-        SourceCoremodView view = SourceCoremodView.of(source, internal, bytes, mcp);
+        SourceCoremodView view = sourceViews.of(source, internal, bytes, mcp);
         for (String shown : view.names) {
             String as = shown.replace('/', '.');
             byte[] next;

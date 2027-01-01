@@ -41,7 +41,7 @@ public final class TerrainEvents1710 {
 
     static void populate(WorldGenLevel level, World world, int chunkX, int chunkZ, IChunkProvider provider) {
         if (!wanted()) return;
-        Random rand = populateRandom(level.getSeed(), chunkX, chunkZ);
+        Random rand = populateRandom(org.kylebeep.legacyconnector.core.worldgen.DimensionSeed.of(level, world::getSeed), chunkX, chunkZ);
         boolean ores = !LegacyBiomes.isLegacyChunk(level, chunkX, chunkZ);
         boolean nether = level.getLevel().dimension() == net.minecraft.world.level.Level.NETHER;
         int x = chunkX << 4, z = chunkZ << 4;
@@ -130,7 +130,7 @@ public final class TerrainEvents1710 {
                         "chunk " + chunkX + "," + chunkZ, e);
             }
             World world = World.mcc$wrap(level);
-            Random rand = populateRandom(level.getSeed(), chunkX, chunkZ);
+            Random rand = populateRandom(org.kylebeep.legacyconnector.core.worldgen.DimensionSeed.of(level, world::getSeed), chunkX, chunkZ);
             // decoration kinds each draw their own numbers: handlers that build something would put all of it at one spot otherwise
             if (event instanceof DecorateBiomeEvent.Decorate.EventType type) rand.setSeed(rand.nextLong() + type.ordinal() * 0x9E3779B97F4A7C15L);
             org.kylebeep.legacyconnector.core.worldgen.InPlaceStructureGuard.run(level, "populate events", () -> {

@@ -13,7 +13,7 @@ import net.minecraft.world.level.Level;
  * ...) read and write the level's real rules; rules mods create ({@code addGameRule}) live in one table per server, shared by
  * every dimension as 1.7.10's were (secondary dimensions read the overworld's rules), and saved with the world (WorldNotes).
  * <p>
- * The modern {@code /gamerule} only knows registered rules, so a player cannot reach a mod's own rule. A mod's rule named after a
+ * {@code /gamerule} reaches a mod's own rule through {@code core.commands.OldGameRules}. A mod's rule named after a
  * vanilla one ({@code <prefix>_doWeatherCycle}, {@code <prefix>doMobSpawning}: mods copied rules 1.7.10 lacked) therefore also answers
  * false while that vanilla rule is off: {@code /gamerule doWeatherCycle false} stops a mod's own weather cycle too.
  */

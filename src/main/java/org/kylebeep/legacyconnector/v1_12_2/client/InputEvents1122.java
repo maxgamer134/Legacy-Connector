@@ -212,6 +212,7 @@ final class InputEvents1122 {
             var original = LegacySounds1122.legacy(e.getSound());
             PlaySoundEvent legacy = new PlaySoundEvent(original);
             ScreenEvents1122.post(legacy);
+            if (legacy.getResultSound() != original) LegacySounds1122.refused(e.getSound());
             if (legacy.getResultSound() == null) e.setSound(null);
             else if (legacy.getResultSound() != original) e.setSound(LegacySounds1122.instance(legacy.getResultSound()));
         } catch (VirtualMachineError vm) {

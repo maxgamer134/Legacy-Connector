@@ -392,6 +392,8 @@ public class EffectRenderer {
         for (List<EntityFX> list : fxLayers) n += list.size();
         var count = org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSites.Client.PARTICLE_COUNT;
         if (count.active() && count.replace(n, (Object) fxLayers) instanceof Number hooked) n = hooked.intValue();
+        var game = net.minecraft.client.Minecraft.getInstance();
+        if (game != null && game.particleEngine != null) n += Integer.parseInt(game.particleEngine.countParticles()); // smoke and the like are drawn there
         return String.valueOf(n);
     }
 }

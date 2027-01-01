@@ -40,6 +40,9 @@ public class StructureSettings1171 {
             .put(StructureFeature1171.NETHER_FOSSIL, new StructureFeatureConfiguration1171(2, 1, 14357921))
             .build();
 
+    /** The numbers above as 1.16.5 and 1.17.1 had them, whatever mods make of {@link #DEFAULTS}. */
+    static final ImmutableMap<StructureFeature1171<?>, StructureFeatureConfiguration1171> VANILLA = DEFAULTS;
+
     /** 1.16's and 1.17's default stronghold rings (distance 32, spread 3, 128 strongholds). */
     public static final StrongholdConfiguration1171 DEFAULT_STRONGHOLD = new StrongholdConfiguration1171(32, 3, 128);
 

@@ -64,6 +64,30 @@ class UnloadingChunkTest {
     }
 
     @Test
+    void aTileEntityThatIsToldItsChunkGoesStillFindsIt() {
+        List<Object> found = new ArrayList<>();
+        UnloadingChunk.tiles("overworld", 5, "chunk", () -> {
+            found.add(UnloadingChunk.at("overworld", 5)); // the game's own tile entities ask as always
+            UnloadingChunk.leaving(() -> {
+                assertTrue(UnloadingChunk.inEvent(), "nothing is loaded for the question");
+                found.add(UnloadingChunk.at("overworld", 5));
+                found.add(UnloadingChunk.at("overworld", 6));
+            });
+            assertFalse(UnloadingChunk.inEvent());
+        });
+        assertEquals(java.util.Arrays.asList(null, "chunk", null), found);
+        UnloadingChunk.leaving(() -> assertNull(UnloadingChunk.at("overworld", 5)));
+        assertFalse(UnloadingChunk.writing());
+    }
+
+    @Test
+    void aCrashedServerIsNotLive() {
+        assertTrue(Servers.live(true, false));
+        assertFalse(Servers.live(false, false), "halted");
+        assertFalse(Servers.live(true, true), "a crash leaves the running flag as it was");
+    }
+
+    @Test
     void aBlockChangedMeanwhileIsInTheData() {
         Chunk chunk = new Chunk();
         assertEquals("{a=dirt}[lower]", chunk.write(() -> {

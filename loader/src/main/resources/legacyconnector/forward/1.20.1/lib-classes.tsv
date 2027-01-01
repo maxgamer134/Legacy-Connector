@@ -1046,3 +1046,71 @@ mekanism/api/chemical/pigment/Pigment	mekanism/api/chemical/Chemical
 mekanism/api/chemical/pigment/PigmentBuilder	mekanism/api/chemical/ChemicalBuilder
 mekanism/api/chemical/slurry/Slurry	mekanism/api/chemical/Chemical
 mekanism/api/chemical/slurry/SlurryBuilder	mekanism/api/chemical/ChemicalBuilder
+# the stacks, providers and handlers of the four kinds: one stack and one provider in 10.7; the handler interfaces are the layer's, over 10.7's one
+mekanism/api/chemical/gas/GasStack	mekanism/api/chemical/ChemicalStack
+mekanism/api/providers/IGasProvider	mekanism/api/providers/IChemicalProvider
+mekanism/api/chemical/gas/IGasHandler	org/kylebeep/legacyconnector/compat/mekanism/IGasHandler
+mekanism/api/chemical/gas/IGasHandler$ISidedGasHandler	org/kylebeep/legacyconnector/compat/mekanism/SidedKindHandler
+mekanism/api/chemical/infuse/InfusionStack	mekanism/api/chemical/ChemicalStack
+mekanism/api/providers/IInfuseTypeProvider	mekanism/api/providers/IChemicalProvider
+mekanism/api/chemical/infuse/IInfusionHandler	org/kylebeep/legacyconnector/compat/mekanism/IInfusionHandler
+mekanism/api/chemical/infuse/IInfusionHandler$ISidedInfusionHandler	org/kylebeep/legacyconnector/compat/mekanism/SidedKindHandler
+mekanism/api/chemical/pigment/PigmentStack	mekanism/api/chemical/ChemicalStack
+mekanism/api/providers/IPigmentProvider	mekanism/api/providers/IChemicalProvider
+mekanism/api/chemical/pigment/IPigmentHandler	org/kylebeep/legacyconnector/compat/mekanism/IPigmentHandler
+mekanism/api/chemical/pigment/IPigmentHandler$ISidedPigmentHandler	org/kylebeep/legacyconnector/compat/mekanism/SidedKindHandler
+mekanism/api/chemical/slurry/SlurryStack	mekanism/api/chemical/ChemicalStack
+mekanism/api/providers/ISlurryProvider	mekanism/api/providers/IChemicalProvider
+mekanism/api/chemical/slurry/ISlurryHandler	org/kylebeep/legacyconnector/compat/mekanism/ISlurryHandler
+mekanism/api/chemical/slurry/ISlurryHandler$ISidedSlurryHandler	org/kylebeep/legacyconnector/compat/mekanism/SidedKindHandler
+mekanism/api/chemical/ChemicalType	org/kylebeep/legacyconnector/compat/mekanism/ChemicalType
+mekanism/api/chemical/merged/BoxedChemical	org/kylebeep/legacyconnector/compat/mekanism/BoxedChemical
+mekanism/api/chemical/ChemicalTags	org/kylebeep/legacyconnector/compat/mekanism/ChemicalTags
+mekanism/common/registries/MekanismGases	mekanism/common/registries/MekanismChemicals
+mekanism/common/registration/impl/GasRegistryObject	mekanism/common/registration/impl/DeferredChemical
+# energy: 10.4 counted in FloatingLong (four decimals), 10.7 in whole joules (a long); the numbers a mod holds stay the old ones, EnergyCompat meets the library
+mekanism/api/math/FloatingLong	org/kylebeep/legacyconnector/compat/mekanism/FloatingLong
+mekanism/api/math/FloatingLongSupplier	org/kylebeep/legacyconnector/compat/mekanism/FloatingLongSupplier
+mekanism/common/config/value/CachedFloatingLongValue	org/kylebeep/legacyconnector/compat/mekanism/CachedFloatingLongValue
+mekanism/common/util/text/EnergyDisplay	org/kylebeep/legacyconnector/compat/mekanism/EnergyDisplay
+mekanism/common/registration/WrappedDeferredRegister	org/kylebeep/legacyconnector/compat/mekanism/WrappedDeferredRegister
+# Iron's Spells: the 1.20.1 armour materials, an enum then, with their values
+io/redspace/ironsspellbooks/item/armor/ExtendedArmorMaterials	org/kylebeep/legacyconnector/v1_20_1/compat/ironsspells/ExtendedArmorMaterials
+# Farmer's Delight: its accessor on the recipe manager is gone; the calls go to the manager (lib-calls.tsv)
+vectorwing/farmersdelight/common/mixin/accessor/RecipeManagerAccessor	net/minecraft/world/item/crafting/RecipeManager
+# Create 6 (1.20.1) on Create 6 for 1.21.1: the packet base add-ons extend, and the services of its Catnip library
+com/simibubi/create/foundation/networking/SimplePacketBase	org/kylebeep/legacyconnector/v1_20_1/compat/create/SimplePacketBase
+net/createmod/catnip/platform/ForgeCatnipServices	net/createmod/catnip/platform/NeoForgeCatnipServices
+# Mekanism 10.4: modules with settings of their own, tanks of one kind, places with a dimension, an add-on's own messages
+mekanism/api/gear/ICustomModule	org/kylebeep/legacyconnector/compat/mekanism/LegacyModule
+mekanism/common/content/gear/Module	org/kylebeep/legacyconnector/compat/mekanism/ModuleView
+mekanism/api/gear/config/IModuleConfigItem	org/kylebeep/legacyconnector/compat/mekanism/IModuleConfigItem
+mekanism/api/gear/config/ModuleConfigItemCreator	org/kylebeep/legacyconnector/compat/mekanism/ModuleConfigItemCreator
+mekanism/api/gear/config/ModuleConfigData	org/kylebeep/legacyconnector/compat/mekanism/ModuleConfigData
+mekanism/api/gear/config/ModuleBooleanData	org/kylebeep/legacyconnector/compat/mekanism/ModuleBooleanData
+mekanism/api/gear/config/ModuleIntegerData	org/kylebeep/legacyconnector/compat/mekanism/ModuleIntegerData
+mekanism/api/gear/config/ModuleColorData	org/kylebeep/legacyconnector/compat/mekanism/ModuleColorData
+mekanism/api/gear/config/ModuleEnumData	org/kylebeep/legacyconnector/compat/mekanism/ModuleEnumData
+mekanism/api/chemical/ChemicalTankBuilder	org/kylebeep/legacyconnector/compat/mekanism/ChemicalTankBuilder
+mekanism/api/chemical/ChemicalTankBuilder$BasicGasTank	org/kylebeep/legacyconnector/compat/mekanism/ChemicalTankBuilder$BasicGasTank
+mekanism/api/chemical/ChemicalTankBuilder$BasicInfusionTank	org/kylebeep/legacyconnector/compat/mekanism/ChemicalTankBuilder$BasicInfusionTank
+mekanism/api/chemical/ChemicalTankBuilder$BasicPigmentTank	org/kylebeep/legacyconnector/compat/mekanism/ChemicalTankBuilder$BasicPigmentTank
+mekanism/api/chemical/ChemicalTankBuilder$BasicSlurryTank	org/kylebeep/legacyconnector/compat/mekanism/ChemicalTankBuilder$BasicSlurryTank
+mekanism/api/chemical/gas/IGasTank	mekanism/api/chemical/IChemicalTank
+mekanism/api/chemical/infuse/IInfusionTank	mekanism/api/chemical/IChemicalTank
+mekanism/api/chemical/pigment/IPigmentTank	mekanism/api/chemical/IChemicalTank
+mekanism/api/chemical/slurry/ISlurryTank	mekanism/api/chemical/IChemicalTank
+mekanism/api/chemical/gas/attribute/GasAttributes$Coolant	mekanism/api/chemical/attribute/ChemicalAttributes$Coolant
+mekanism/api/chemical/gas/attribute/GasAttributes$CooledCoolant	mekanism/api/chemical/attribute/ChemicalAttributes$CooledCoolant
+mekanism/api/chemical/gas/attribute/GasAttributes$HeatedCoolant	mekanism/api/chemical/attribute/ChemicalAttributes$HeatedCoolant
+mekanism/api/chemical/gas/attribute/GasAttributes$Radiation	mekanism/api/chemical/attribute/ChemicalAttributes$Radiation
+mekanism/api/chemical/gas/attribute/GasAttributes$Fuel	mekanism/api/chemical/attribute/ChemicalAttributes$Fuel
+mekanism/common/registries/MekanismGases$Coolants	org/kylebeep/legacyconnector/compat/mekanism/Coolants
+mekanism/api/Coord4D	org/kylebeep/legacyconnector/compat/mekanism/Coord4D
+mekanism/common/network/BasePacketHandler	org/kylebeep/legacyconnector/compat/mekanism/BasePacketHandler
+mekanism/common/network/IMekanismPacket	org/kylebeep/legacyconnector/compat/mekanism/IMekanismPacket
+mekanism/common/registration/impl/CreativeTabRegistryObject	mekanism/common/registration/MekanismDeferredHolder
+mekanism/api/recipes/ingredients/ChemicalStackIngredient$GasStackIngredient	mekanism/api/recipes/ingredients/ChemicalStackIngredient
+mekanism/api/recipes/ingredients/ChemicalStackIngredient$InfusionStackIngredient	mekanism/api/recipes/ingredients/ChemicalStackIngredient
+mekanism/api/recipes/ingredients/ChemicalStackIngredient$PigmentStackIngredient	mekanism/api/recipes/ingredients/ChemicalStackIngredient
+mekanism/api/recipes/ingredients/ChemicalStackIngredient$SlurryStackIngredient	mekanism/api/recipes/ingredients/ChemicalStackIngredient

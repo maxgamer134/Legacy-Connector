@@ -84,6 +84,24 @@ class BeaconBeam1122Test {
         assertEquals(1, beacon().getLevels());
     }
 
+    /** updateBeacon of the game's own beacon works at once too, and the game knows the level it found. */
+    @Test
+    void theGamesBeaconLooksAtOnce() {
+        layers(2);
+        var game = new net.minecraft.world.level.block.entity.BeaconBlockEntity(new net.minecraft.core.BlockPos(0, 64, 0),
+                net.minecraft.world.level.block.Blocks.BEACON.defaultBlockState());
+        var beacon = new TileEntityBeacon(game);
+        beacon.setWorld(world);
+        beacon.setPos(AT);
+        assertEquals(0, game.levels);
+        beacon.updateBeacon();
+        assertEquals(2, beacon.getLevels());
+        assertEquals(2, game.levels);
+        blocks.remove(new BlockPos(1, 63, 1));
+        beacon.updateBeacon();
+        assertEquals(0, game.levels);
+    }
+
     @Test
     void aClearBeamIsOneWhitePartToTheTop() {
         layers(1);

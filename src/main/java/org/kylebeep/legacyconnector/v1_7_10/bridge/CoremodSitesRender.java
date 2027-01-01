@@ -236,6 +236,11 @@ public final class CoremodSitesRender {
         }
     }
 
+    /** Whether it runs a mod's own renderer, also for one of the game's mobs: the hook is asked there, with that renderer ({@link #legacyEntity}). */
+    static boolean runsAnOldOne(EntityRenderer<?> renderer) {
+        return org.kylebeep.legacyconnector.client.ReplacedLivingRenderer.inside(renderer) instanceof org.kylebeep.legacyconnector.v1_7_10.client.LegacyEntityRenderer;
+    }
+
     /**
      * {@link #ENTITY_RENDER} for a modern entity (EntityRenderDispatcher.render, the renderer call): true when a hook stood in for it (it drew through
      * the {@link EntityView} or chose not to). (x, y, z) are the dispatcher's arguments (camera relative in the world); the pose is already moved to
@@ -244,7 +249,7 @@ public final class CoremodSitesRender {
     @SuppressWarnings("rawtypes")
     public static boolean modernEntity(EntityRenderer renderer, net.minecraft.world.entity.Entity entity, double x, double y, double z, float yaw,
             float partialTicks, PoseStack pose, MultiBufferSource buffers, int light, Operation<Void> original) {
-        if (depth > 0 || renderer instanceof org.kylebeep.legacyconnector.v1_7_10.client.LegacyEntityRenderer
+        if (depth > 0 || runsAnOldOne(renderer)
                 || entity instanceof org.kylebeep.legacyconnector.v1_7_10.entity.LegacyHost || !ENTITY_RENDER.active()) return false;
         Entity legacy;
         try {

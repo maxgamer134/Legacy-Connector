@@ -13,13 +13,20 @@ import legacyconnector.v1_12_2.net.minecraft.world.World;
  * inherits: boarding, a solid hull, floating, gliding and the rider's paddling. Its damage, rocking, wood and paddles are synced data, as in 1.12.2.
  */
 public class EntityBoat extends Entity {
-    private static final DataParameter<Integer> TIME_SINCE_HIT = EntityDataManager.createKey(EntityBoat.class, DataSerializers.VARINT);
-    private static final DataParameter<Integer> FORWARD_DIRECTION = EntityDataManager.createKey(EntityBoat.class, DataSerializers.VARINT);
-    private static final DataParameter<Float> DAMAGE_TAKEN = EntityDataManager.createKey(EntityBoat.class, DataSerializers.FLOAT);
-    private static final DataParameter<Integer> BOAT_TYPE = EntityDataManager.createKey(EntityBoat.class, DataSerializers.VARINT);
+    private static final DataParameter<Integer> TIME_SINCE_HIT =
+            org.kylebeep.legacyconnector.v1_12_2.entity.VanillaDataKey1122.same(EntityBoat.class, legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.VARINT, net.minecraft.world.entity.vehicle.VehicleEntity.class, "DATA_ID_HURT");
+    private static final DataParameter<Integer> FORWARD_DIRECTION =
+            org.kylebeep.legacyconnector.v1_12_2.entity.VanillaDataKey1122.same(EntityBoat.class, legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.VARINT, net.minecraft.world.entity.vehicle.VehicleEntity.class, "DATA_ID_HURTDIR");
+    private static final DataParameter<Float> DAMAGE_TAKEN =
+            org.kylebeep.legacyconnector.v1_12_2.entity.VanillaDataKey1122.same(EntityBoat.class, legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.FLOAT, net.minecraft.world.entity.vehicle.VehicleEntity.class, "DATA_ID_DAMAGE");
+    private static final DataParameter<Integer> BOAT_TYPE =
+            org.kylebeep.legacyconnector.v1_12_2.entity.VanillaDataKey1122.game(EntityBoat.class, legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.VARINT, net.minecraft.world.entity.vehicle.Boat.class,
+                    (v, m) -> v.getBoatType().ordinal(),
+                    (v, m, value) -> v.setBoatType(Type.byId(value)));
     @SuppressWarnings("unchecked")
-    private static final DataParameter<Boolean>[] DATA_ID_PADDLE = new DataParameter[] {EntityDataManager.createKey(EntityBoat.class, DataSerializers.BOOLEAN),
-            EntityDataManager.createKey(EntityBoat.class, DataSerializers.BOOLEAN)};
+    private static final DataParameter<Boolean>[] DATA_ID_PADDLE = new DataParameter[] {
+            org.kylebeep.legacyconnector.v1_12_2.entity.VanillaDataKey1122.same(EntityBoat.class, legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.BOOLEAN, net.minecraft.world.entity.vehicle.Boat.class, "DATA_ID_PADDLE_LEFT"),
+            org.kylebeep.legacyconnector.v1_12_2.entity.VanillaDataKey1122.same(EntityBoat.class, legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.BOOLEAN, net.minecraft.world.entity.vehicle.Boat.class, "DATA_ID_PADDLE_RIGHT")};
     @Deprecated
     public Status status;
     @Deprecated
@@ -546,6 +553,7 @@ public class EntityBoat extends Entity {
     public void setBoatType(Type type) {
         if (type == null) return;
         var b = mcc$boat();
+        if (b != null && type == getBoatType()) return; // a boat of a wood 1.12.2 did not know reads as one it did
         if (b != null) b.setVariant(type.mcc$modern());
         else getDataManager().set(BOAT_TYPE, type.ordinal());
     }

@@ -181,7 +181,10 @@ final class ConnectedTextures1122 {
     private static boolean draws(BakedModel model, BlockState state, Map<TextureAtlasSprite, Rule> rules) {
         Set<BakedModel> seen = Collections.newSetFromMap(new IdentityHashMap<>());
         seen.add(model);
-        if (model instanceof ActualStateModels1122.View view) seen.addAll(view.drawn());
+        if (model instanceof ActualStateModels1122.View view) {
+            if (view.mayShow(rules.keySet())) return true;
+            seen.addAll(view.drawn());
+        }
         for (BakedModel m : seen) {
             if (m instanceof Models1122.ModernView || m instanceof CustomRenderTypeModels1122.View) continue;
             // a weighted model shows one of its choices per position

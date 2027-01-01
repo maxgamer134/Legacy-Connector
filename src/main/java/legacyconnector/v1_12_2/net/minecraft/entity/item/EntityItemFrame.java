@@ -12,10 +12,11 @@ import org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122;
 /** 1.12.2 item frame: a view of the modern item frame (item, rotation); {@code new EntityItemFrame(world, pos, facing)} is a modern one. */
 public class EntityItemFrame extends EntityHanging {
     /** What a mod's frame shows and how far it is turned: the clients learn it from here. */
-    private static final legacyconnector.v1_12_2.net.minecraft.network.datasync.DataParameter<ItemStack> ITEM = legacyconnector.v1_12_2.net.minecraft.network.datasync.EntityDataManager
-            .createKey(EntityItemFrame.class, legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.ITEM_STACK);
-    private static final legacyconnector.v1_12_2.net.minecraft.network.datasync.DataParameter<Integer> ROTATION = legacyconnector.v1_12_2.net.minecraft.network.datasync.EntityDataManager
-            .createKey(EntityItemFrame.class, legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.VARINT);
+    private static final legacyconnector.v1_12_2.net.minecraft.network.datasync.DataParameter<ItemStack> ITEM =
+            org.kylebeep.legacyconnector.v1_12_2.entity.VanillaDataKey1122.stack(EntityItemFrame.class, net.minecraft.world.entity.decoration.ItemFrame.class, "DATA_ITEM", m -> m.getItem(),
+                    (m, stack) -> m.setItem(stack, false));
+    private static final legacyconnector.v1_12_2.net.minecraft.network.datasync.DataParameter<Integer> ROTATION =
+            org.kylebeep.legacyconnector.v1_12_2.entity.VanillaDataKey1122.same(EntityItemFrame.class, legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.VARINT, net.minecraft.world.entity.decoration.ItemFrame.class, "DATA_ROTATION");
     private float itemDropChance = 1.0F;
 
     public EntityItemFrame(World world) {

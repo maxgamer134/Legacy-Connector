@@ -65,7 +65,7 @@ public final class TileTickReads {
     public static boolean waits(ServerLevel level, int cx, int cz) {
         if (ticking == null) return false;
         var server = level.getServer();
-        if (!server.isSameThread() || !server.isRunning()) return false;
+        if (!server.isSameThread() || !org.kylebeep.legacyconnector.core.Servers.live(server)) return false;
         BlockEntity host = ticking;
         return host != null && (host.getLevel() == level && beside(host.getBlockPos(), cx, cz) || level.getChunkSource().hasChunk(cx, cz)
                 || LegacyChunkLoading.pending(level, cx, cz)) && !org.kylebeep.legacyconnector.core.worldgen.GenerationMonitors.heldHere();

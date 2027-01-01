@@ -124,6 +124,7 @@ public class BlockTrapDoor extends Block {
             super.onNeighborBlockChange(world, x, y, z, neighbor);
             return;
         }
+        if (org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesEdits.TRAPDOOR.listed() && org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesEdits.trapdoorTold(this, world, x, y, z, neighbor)) return;
         if (world.isRemote) return;
         int meta = world.getBlockMetadata(x, y, z);
         int wallX = x;

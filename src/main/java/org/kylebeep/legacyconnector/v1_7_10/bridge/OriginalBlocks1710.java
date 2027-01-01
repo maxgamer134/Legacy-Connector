@@ -12,7 +12,6 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.Level;
 import org.kylebeep.legacyconnector.v1_7_10.dimension.LegacyDimensions;
-import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import org.kylebeep.legacyconnector.compat.backport.BackportStandIns1710;
 import org.kylebeep.legacyconnector.core.SavedName;
@@ -55,7 +54,7 @@ public final class OriginalBlocks1710 implements OriginalLane {
 
     @Override
     public CompoundTag blockEntity(BlockState state, BlockPos pos, CompoundTag tileEntity) {
-        if (!(state.getBlock() instanceof EntityBlock host) || !(host.newBlockEntity(pos, state) instanceof LegacyBlockEntity entity)) return null;
+        if (!(org.kylebeep.legacyconnector.core.SwappedTiles.make(pos, state) instanceof LegacyBlockEntity entity)) return null;
         // a class that is not here would be replaced by the block's default one, and its data dropped
         if (!TileEntityBridge.knows(tileEntity.getString("id"))) return null;
         CompoundTag out = new CompoundTag();

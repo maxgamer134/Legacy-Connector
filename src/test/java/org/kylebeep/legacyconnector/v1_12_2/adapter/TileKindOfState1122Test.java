@@ -61,6 +61,33 @@ class TileKindOfState1122Test {
         assertTrue(Legacy1122BlockEntity.replaces(new Kept(), null, BlockPos.ORIGIN, t.of(0), new Tables().of(0)));
     }
 
+    /** A world nothing is asked of. */
+    private static World world() throws ReflectiveOperationException {
+        var unsafe = sun.misc.Unsafe.class.getDeclaredField("theUnsafe");
+        unsafe.setAccessible(true);
+        return (World) ((sun.misc.Unsafe) unsafe.get(null)).allocateInstance(World.class);
+    }
+
+    /** A tile whose constructor gives itself to a mod's scheduler, which asks its world at the next tick whether it still stands. */
+    @Test void aTileMadeToBeComparedKnowsItsWorldAndPlace() throws ReflectiveOperationException {
+        World world = world();
+        var at = new BlockPos(4, 70, -9);
+        var made = new java.util.ArrayList<TileEntity>();
+        var fire = new Totems() {
+            @Override public TileEntity createTileEntity(World w, IBlockState state) {
+                var tile = super.createTileEntity(w, state);
+                made.add(tile);
+                return tile;
+            }
+        };
+        assertFalse(Legacy1122BlockEntity.replaces(new Totem(1), world, at, fire.of(2), fire.of(3)));
+        assertFalse(made.isEmpty());
+        for (TileEntity tile : made) {
+            assertSame(world, tile.getWorld());
+            assertEquals(at, tile.getPos());
+        }
+    }
+
     @Test void aTileMadeWithOtherValuesIsAnotherKind() {
         var totems = new Totems();
         assertTrue(Legacy1122BlockEntity.replaces(new Totem(1), null, BlockPos.ORIGIN, totems.of(2), totems.of(4)), "carved into another totem");
@@ -68,7 +95,7 @@ class TileKindOfState1122Test {
     }
 
     /** The kind in the upper bits, a direction in the lowest. */
-    private static final class Totems extends Block {
+    private static class Totems extends Block {
         Totems() {
             super(Material.WOOD);
         }

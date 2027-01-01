@@ -59,6 +59,20 @@ class DataWatcherServerValuesTest {
         assertEquals(java.util.List.of(20), told);
     }
 
+    /** With wider ids (EndlessIDs) a mod's value may sit above 31: it is sent as itself, not as the slot 32 below. */
+    @Test
+    void aWideSlotIsSentAsItself() {
+        DataWatcher watcher = new DataWatcher(new Entity((legacyconnector.v1_7_10.net.minecraft.world.World) null) {});
+        watcher.addObject(6, Integer.valueOf(41));
+        watcher.mcc$ownDone();
+        watcher.addObjectByDataType(38, 2);
+        watcher.updateObject(38, Integer.valueOf(5));
+
+        CompoundTag sent = watcher.mcc$foreignValues();
+        assertEquals(5, sent.getInt("38"));
+        assertFalse(sent.contains("6"));
+    }
+
     @Test
     void anUnchangedValueIsNoChange() {
         DataWatcher watcher = new DataWatcher(null);

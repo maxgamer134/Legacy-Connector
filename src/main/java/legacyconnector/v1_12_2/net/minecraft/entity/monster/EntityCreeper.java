@@ -30,9 +30,12 @@ public class EntityCreeper extends EntityMob {
         return mcc$entity instanceof net.minecraft.world.entity.monster.Creeper m ? m : null;
     }
 
-    private static final DataParameter<Integer> STATE = EntityDataManager.createKey(EntityCreeper.class, DataSerializers.VARINT);
-    private static final DataParameter<Boolean> POWERED = EntityDataManager.createKey(EntityCreeper.class, DataSerializers.BOOLEAN);
-    private static final DataParameter<Boolean> IGNITED = EntityDataManager.createKey(EntityCreeper.class, DataSerializers.BOOLEAN);
+    private static final DataParameter<Integer> STATE =
+            org.kylebeep.legacyconnector.v1_12_2.entity.VanillaDataKey1122.same(EntityCreeper.class, legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.VARINT, net.minecraft.world.entity.monster.Creeper.class, "DATA_SWELL_DIR");
+    private static final DataParameter<Boolean> POWERED =
+            org.kylebeep.legacyconnector.v1_12_2.entity.VanillaDataKey1122.same(EntityCreeper.class, legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.BOOLEAN, net.minecraft.world.entity.monster.Creeper.class, "DATA_IS_POWERED");
+    private static final DataParameter<Boolean> IGNITED =
+            org.kylebeep.legacyconnector.v1_12_2.entity.VanillaDataKey1122.same(EntityCreeper.class, legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.BOOLEAN, net.minecraft.world.entity.monster.Creeper.class, "DATA_IS_IGNITED");
     // State of a mod's own creeper subclass (no modern Creeper behind it); a view of a modern creeper reads and writes the modern fields instead.
     private int lastActiveTimeLocal;
     private int timeSinceIgnitedLocal;

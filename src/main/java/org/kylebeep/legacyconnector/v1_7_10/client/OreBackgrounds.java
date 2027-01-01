@@ -126,22 +126,16 @@ public final class OreBackgrounds {
             String domain = colon < 0 ? "minecraft" : sprite.substring(0, colon);
             String path = colon < 0 ? sprite : sprite.substring(colon + 1);
             if (!domain.equals("minecraft") && path.startsWith("blocks/")) {
-                if (deepslate == null) {
-                    byte[] host = LegacySprites.vanillaTexture("textures/block/deepslate.png");
-                    if (host != null) deepslate = ImageIO.read(new ByteArrayInputStream(host));
-                }
-                byte[] original = deepslate == null ? null : LegacySprites.modTexture(domain, "textures/" + path + ".png");
-                byte[] first = original == null ? null : recolor(original, new BufferedImage[] {deepslate, null, null}, path.toLowerCase(Locale.ROOT));
-                byte[] recolored = first == null && original != null ? overlayOnDeepslate(original) : first;
-                if (recolored != null) {
-                    byte[] bytes = recolored;
+                byte[] original = LegacySprites.modTexture(domain, "textures/" + path + ".png");
+                byte[] deep = original == null ? null : onDeepslate(original, path);
+                if (deep != null) {
                     result = sprite + "_deepslate";
                     String file = "assets/" + Ids.namespace(domain) + "/textures/" + path + "_deepslate.png";
-                    out.put(file, () -> bytes);
+                    out.put(file, () -> deep);
                     copyAnimation(domain, path, file, out);
                 }
             }
-        } catch (IOException | RuntimeException e) {
+        } catch (RuntimeException e) {
             // the ore keeps its normal texture
         }
         DEEP_DONE.put(sprite, result);
@@ -162,17 +156,20 @@ public final class OreBackgrounds {
         if (out.containsKey(file)) return;
         byte[] original = LegacySprites.modTexture(domain, "textures/" + path + ".png");
         try {
-            byte[] recolored = original == null || deepslate == null ? null : recolor(original, new BufferedImage[] {deepslate, null, null}, path.toLowerCase(Locale.ROOT));
-            if (recolored != null) {
-                out.put(file, () -> recolored);
+            byte[] ore = original == null ? null : onDeepslate(original, path); // as at the first load, an ore without a rock of its own too
+            if (ore != null) {
+                out.put(file, () -> ore);
                 copyAnimation(domain, path, file, out);
             }
-        } catch (IOException | RuntimeException e) {
+        } catch (RuntimeException e) {
             // keep going
         }
     }
 
-    /** A mod ore texture with its stone background replaced by deepslate, or null (no stone background, or the vanilla texture is not at hand). */
+    /**
+     * A mod ore texture on deepslate: its stone background replaced, or, when it has none, the ore's own pixels laid over deepslate. Null when neither
+     * fits it or the vanilla texture is not at hand.
+     */
     public static byte[] onDeepslate(byte[] png, String name) {
         try {
             if (deepslate == null) {

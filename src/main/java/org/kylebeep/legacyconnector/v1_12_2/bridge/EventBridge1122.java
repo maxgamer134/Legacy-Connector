@@ -510,7 +510,7 @@ public final class EventBridge1122 {
             if (player == null) return;
             var p = e.getPos();
             var event = new legacyconnector.v1_12_2.net.minecraftforge.event.entity.player.PlayerInteractEvent.LeftClickBlock(player, pos(p), face(e.getFace()),
-                    new legacyconnector.v1_12_2.net.minecraft.util.math.Vec3d(p.getX() + 0.5D, p.getY() + 0.5D, p.getZ() + 0.5D));
+                    legacyconnector.v1_12_2.net.minecraftforge.common.ForgeHooks.rayTraceEyeHitVec(player, e.getEntity().blockInteractionRange() + 1));
             if (post(event)) {
                 e.setCanceled(true);
                 return;

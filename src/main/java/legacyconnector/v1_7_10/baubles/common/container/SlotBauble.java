@@ -4,13 +4,14 @@ import legacyconnector.v1_7_10.baubles.api.BaubleType;
 import legacyconnector.v1_7_10.baubles.api.IBauble;
 import legacyconnector.v1_7_10.baubles.api.expanded.BaubleExpandedSlots;
 import legacyconnector.v1_7_10.baubles.api.expanded.IBaubleExpanded;
+import legacyconnector.v1_7_10.baubles.common.BaublesConfig;
 import legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayer;
 import legacyconnector.v1_7_10.net.minecraft.inventory.IInventory;
 import legacyconnector.v1_7_10.net.minecraft.inventory.Slot;
 import legacyconnector.v1_7_10.net.minecraft.item.ItemStack;
 
 /**
- * A slot of the Baubles inventory screen: holds only baubles of the slot's kind that the player may equip, one at a time, and gives one back
+ * A slot of the Baubles inventory screen: holds only baubles of the slot's kind that the player may equip, one at a time unless the pack allows more, and gives one back
  * only when the bauble agrees to come off. Baubles names the kind with a {@link BaubleType}, Baubles Expanded with its type name.
  */
 public class SlotBauble extends Slot {
@@ -38,6 +39,11 @@ public class SlotBauble extends Slot {
         this.mcc$type = type == null ? "unknown" : type;
     }
 
+    /** Baubles Expanded's name of the slot's kind. */
+    public String getSlotType() {
+        return mcc$type == null ? "unknown" : mcc$type;
+    }
+
     @Override
     public boolean isItemValid(ItemStack stack) {
         if (stack == null || !(stack.getItem() instanceof IBauble bauble)) return false;
@@ -53,10 +59,10 @@ public class SlotBauble extends Slot {
         if (mcc$type == null) return true;
         if (bauble instanceof IBaubleExpanded expanded) {
             String[] types = expanded.getBaubleTypes(stack);
-            if (types != null) for (String t : types) if (mcc$type.equals(t)) return true;
+            if (types != null) for (String t : types) if (BaublesConfig.canTypeFitSlot(t, mcc$type)) return true;
             return false;
         }
-        return mcc$type.equals(BaubleExpandedSlots.getTypeFromBaubleType(bauble.getBaubleType(stack)));
+        return BaublesConfig.canTypeFitSlot(BaubleExpandedSlots.getTypeFromBaubleType(bauble.getBaubleType(stack)), mcc$type);
     }
 
     @Override
@@ -78,7 +84,7 @@ public class SlotBauble extends Slot {
 
     @Override
     public int getSlotStackLimit() {
-        return 1;
+        return BaublesConfig.getStackLimitForSlotType(mcc$type);
     }
 
     public int mcc$baubleSlot() {

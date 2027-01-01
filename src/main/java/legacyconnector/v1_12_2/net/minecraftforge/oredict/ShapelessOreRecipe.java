@@ -1,32 +1,27 @@
 package legacyconnector.v1_12_2.net.minecraftforge.oredict;
 
 import legacyconnector.v1_12_2.net.minecraft.block.Block;
+import legacyconnector.v1_12_2.net.minecraft.inventory.InventoryCrafting;
 import legacyconnector.v1_12_2.net.minecraft.item.Item;
 import legacyconnector.v1_12_2.net.minecraft.item.ItemStack;
+import legacyconnector.v1_12_2.net.minecraft.item.crafting.IRecipe;
 import legacyconnector.v1_12_2.net.minecraft.item.crafting.Ingredient;
 import legacyconnector.v1_12_2.net.minecraft.item.crafting.ShapelessRecipes;
 import legacyconnector.v1_12_2.net.minecraft.util.NonNullList;
 import legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation;
+import legacyconnector.v1_12_2.net.minecraft.world.World;
 import legacyconnector.v1_12_2.net.minecraftforge.common.crafting.CraftingHelper;
+import legacyconnector.v1_12_2.net.minecraftforge.registries.IForgeRegistryEntry;
+import org.kylebeep.legacyconnector.v1_12_2.bridge.ListedGrid1122;
 
-public class ShapelessOreRecipe extends ShapelessRecipes {
+/** A shapeless recipe whose ingredients may be ore dictionary names. As in every Forge no {@code ShapelessRecipes}, see {@link ShapedOreRecipe}. */
+public class ShapelessOreRecipe extends IForgeRegistryEntry.Impl<IRecipe> implements IRecipe, ListedGrid1122 {
+    /** The 1.12 field names mods read; in Forge's order, some read them by number. */
     protected ItemStack output = ItemStack.EMPTY;
+    protected NonNullList<Ingredient> input = NonNullList.create();
+    protected ResourceLocation group;
     /** Whether every ingredient is a simple item match (vanilla's faster matcher could be used). */
     protected boolean isSimple = true;
-    protected ResourceLocation group;
-    /** Phantom field: {@link #mcc$get$input} (the ingredients, kept by the vanilla recipe as {@code recipeItems}). */
-    @Deprecated
-    protected NonNullList<Ingredient> input;
-
-    public static NonNullList<Ingredient> mcc$get$input(ShapelessOreRecipe r) {
-        return r.recipeItems;
-    }
-
-    public static void mcc$set$input(ShapelessOreRecipe r, NonNullList<Ingredient> v) {
-        if (v == r.recipeItems) return;
-        r.recipeItems.clear();
-        if (v != null) r.recipeItems.addAll(v);
-    }
 
     /** 1.11.2 (no recipe groups): the same recipe without a group, as 1.12's constructors make it for a null group. */
     public ShapelessOreRecipe(Block result, Object... recipe) {
@@ -52,23 +47,71 @@ public class ShapelessOreRecipe extends ShapelessRecipes {
     }
 
     public ShapelessOreRecipe(ResourceLocation group, ItemStack result, Object... recipe) {
-        super(group == null ? "" : group.toString(), result, ingredients(recipe));
-        this.output = result;
         this.group = group;
-        for (Ingredient i : recipeItems) isSimple &= i.isSimple();
+        this.output = result.copy();
+        for (Object o : recipe) {
+            Ingredient ing = CraftingHelper.getIngredient(o);
+            if (ing == null) throw new RuntimeException("Invalid shapeless ore recipe: " + java.util.Arrays.toString(recipe) + ", " + output);
+            input.add(ing);
+            isSimple &= ing.isSimple();
+        }
     }
 
     public ShapelessOreRecipe(ResourceLocation group, NonNullList<Ingredient> input, ItemStack result) {
-        super(group == null ? "" : group.toString(), result, input);
-        this.output = result;
         this.group = group;
-        for (Ingredient i : recipeItems) isSimple &= i.isSimple();
+        this.output = result.copy();
+        this.input = input;
+        for (Ingredient i : input) isSimple &= i.isSimple();
     }
 
-    private static NonNullList<Ingredient> ingredients(Object[] recipe) {
-        NonNullList<Ingredient> list = NonNullList.create();
-        for (Object o : recipe) list.add(CraftingHelper.getIngredient(o));
-        return list;
+    @Override
+    public ItemStack getRecipeOutput() {
+        return output;
+    }
+
+    @Override
+    public ItemStack getCraftingResult(InventoryCrafting inv) {
+        return output.copy();
+    }
+
+    @Override
+    public boolean matches(InventoryCrafting inv, World world) {
+        return ShapelessRecipes.mcc$matches(inv, input);
+    }
+
+    @Override
+    public NonNullList<Ingredient> getIngredients() {
+        return input;
+    }
+
+    @Override
+    public String getGroup() {
+        return group == null ? "" : group.toString();
+    }
+
+    @Override
+    public boolean canFit(int width, int height) {
+        return width * height >= input.size();
+    }
+
+    @Override
+    public boolean mcc$shaped() {
+        return false;
+    }
+
+    @Override
+    public int mcc$width() {
+        return 0;
+    }
+
+    @Override
+    public int mcc$height() {
+        return 0;
+    }
+
+    @Override
+    public NonNullList<Ingredient> mcc$items() {
+        return input;
     }
 
     /** Forge: a shapeless ore recipe from its JSON (mods' recipe factories build on it). */

@@ -261,6 +261,37 @@ class AskedInPlaceTest {
         assertEquals(List.of("an-id playerdata"), older.heard);
     }
 
+    /** Mods of 1.13.2 to 1.20.1: a player with a file and one without, once each, and what stands on the disk is asked for in the player's folder. */
+    @Test
+    void aForgePlayerWithAndWithoutAFileIsAnnouncedOnce(@org.junit.jupiter.api.io.TempDir java.nio.file.Path folder) throws ReflectiveOperationException {
+        var player = AServerPlayer.source(BlocksLevel.of(Map.of()).withServer().withWorldData());
+        var heard = new ArrayList<String>();
+        java.util.function.Consumer<legacyconnector.v1_20_1.net.minecraftforge.event.entity.player.PlayerEvent$LoadFromFile> old =
+                e -> heard.add((e.getEntity() == player) + " " + folder.toFile().equals(e.getPlayerDirectory()) + " " + e.getPlayerFile("mod").getName());
+        var toOld = org.kylebeep.legacyconnector.v1_20_1.PlayerFileEvents1201.class.getDeclaredMethod("onLoad", net.neoforged.neoforge.event.entity.player.PlayerEvent.LoadFromFile.class);
+        toOld.setAccessible(true);
+        java.util.function.Consumer<net.neoforged.neoforge.event.entity.player.PlayerEvent.LoadFromFile> host = e -> {
+            try {
+                toOld.invoke(null, e);
+            } catch (ReflectiveOperationException ex) {
+                throw new AssertionError(ex);
+            }
+        };
+        var bus = net.neoforged.neoforge.common.NeoForge.EVENT_BUS;
+        bus.start();
+        bus.addListener(net.neoforged.bus.api.EventPriority.NORMAL, false, legacyconnector.v1_20_1.net.minecraftforge.event.entity.player.PlayerEvent$LoadFromFile.class, old);
+        bus.addListener(net.neoforged.bus.api.EventPriority.HIGH, false, net.neoforged.neoforge.event.entity.player.PlayerEvent.LoadFromFile.class, host);
+        try {
+            net.neoforged.neoforge.event.EventHooks.firePlayerLoadingEvent(player, folder.toFile(), "an-id");
+            assertEquals(List.of("true true an-id.mod"), heard);
+            org.kylebeep.legacyconnector.v1_20_1.PlayerFileEvents1201.loadFromFile(player, folder.toFile(), "other");
+            assertEquals(List.of("true true an-id.mod", "true true other.mod"), heard);
+        } finally {
+            bus.unregister(old);
+            bus.unregister(host);
+        }
+    }
+
     // ------------------------------------------------------------------ a spawner written later
 
     @Test

@@ -116,6 +116,37 @@ class AskedByTheGame1710Test {
         return state;
     }
 
+    /** func_149809_q asked the material alone: neither what the block was made with nor its collision box keeps the liquid out. */
+    @Test
+    void onlyTheMaterialKeepsTheLiquidOut() throws Exception {
+        var water = net.minecraft.world.level.material.Fluids.WATER;
+        var gate = new Asked1710.Gate();
+        gate.shut = true;
+        var state = LegacyBlockAdapter.create(new Asked1710.Of(gate)).block().defaultBlockState();
+        state.initCache();
+        assertTrue(state.blocksMotion());
+        assertFalse(org.kylebeep.legacyconnector.core.FluidProof.holds(!state.blocksMotion(), state, water, s -> true));
+        gate.shut = false;
+        gate.asked = 0;
+        assertTrue(org.kylebeep.legacyconnector.core.FluidProof.holds(!state.blocksMotion(), state, water, s -> true));
+        assertTrue(gate.asked > 0, "the material was not asked");
+
+        var boxed = LegacyBlockAdapter.create(new Asked1710.BoxedCube(legacyconnector.v1_7_10.net.minecraft.block.material.Material.circuits)).block().defaultBlockState();
+        boxed.initCache();
+        assertFalse(boxed.blocksMotion(), "its box stops an entity, but it is no ground to land on");
+        assertTrue(org.kylebeep.legacyconnector.core.FluidProof.holds(false, boxed, water, s -> true));
+        var from = Blocks.WATER.defaultBlockState();
+        var east = net.minecraft.core.Direction.EAST;
+        var level = BlocksLevel.of(Map.of(AT, from, AT.relative(east), boxed));
+        assertTrue(org.kylebeep.legacyconnector.core.FluidProof.passes(false, east, level, AT, from, AT.relative(east), boxed, water, s -> true));
+
+        var plant = LegacyBlockAdapter.create(new Asked1710.Of(legacyconnector.v1_7_10.net.minecraft.block.material.Material.water)).block().defaultBlockState();
+        assertFalse(org.kylebeep.legacyconnector.core.FluidProof.holds(false, plant, water, s -> true), "a plant in water stays");
+        var iron = LegacyBlockAdapter.create(new Asked1710.BoxedCube(legacyconnector.v1_7_10.net.minecraft.block.material.Material.iron)).block().defaultBlockState();
+        assertFalse(org.kylebeep.legacyconnector.core.FluidProof.holds(true, iron, water, s -> true));
+        assertFalse(org.kylebeep.legacyconnector.core.FluidProof.passes(false, east, level, AT, from, AT.relative(east), iron, water, s -> true));
+    }
+
     @Test
     void theClientTellsTheItemAfterTheBlockWent() throws Exception {
         var registry = RegistryAsItWas.open(BuiltInRegistries.ITEM);

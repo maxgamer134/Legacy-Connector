@@ -24,6 +24,7 @@ import net.neoforged.neoforge.event.tick.EntityTickEvent;
  *   <li>{@code LivingSetAttackTargetEvent} (removed) from {@code LivingChangeTargetEvent};</li>
  *   <li>{@code LivingTickEvent} from {@code EntityTickEvent.Pre}; {@code ShieldBlockEvent} from {@code LivingShieldBlockEvent};</li>
  *   <li>{@code EntityItemPickupEvent}, {@code PlayerEvent.ItemPickupEvent} and {@code BonemealEvent}: {@link PlayerItemEvents1201}; {@code PlayerSleepInBedEvent} from {@code CanPlayerSleepEvent};</li>
+ *   <li>{@code PlayerEvent.LoadFromFile} from NeoForge's, and for a player without a file from {@code PlayerDataStorageNewPlayerMixin};</li>
  *   <li>{@code EntityEvent.EyeHeight} from {@code EntityEvent.Size} (the eye height is part of the dimensions now);</li>
  *   <li>{@code PotionColorCalculationEvent} from {@code EffectParticleModificationEvent} (per effect instead of per entity);</li>
  *   <li>the result (ALLOW/DENY/DEFAULT) a mod set with Forge's {@code Event.setResult} on {@code CropGrowEvent.Pre} and {@code CreateFluidSourceEvent}
@@ -48,6 +49,7 @@ final class Forge1201Events {
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, PlayerItemEvents1201::onPickup);
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, PlayerItemEvents1201::onPickedUp);
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, PlayerItemEvents1201::onBonemeal);
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, PlayerFileEvents1201::onLoad);
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, Forge1201Events::onCanSleep);
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, Forge1201Events::onSleepingTime);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOW, Forge1201Events::onEntitySize);

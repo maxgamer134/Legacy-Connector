@@ -21,15 +21,34 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class EarlyChunkLoads {
     /** Weak keys: levels. */
     private final Map<Object, Set<Long>> posted = Collections.synchronizedMap(new WeakHashMap<>());
+    /** The unfinished chunks the mods know, also when their load event is due again: they are told when one goes ({@link #gone}). */
+    private final Map<Object, Set<Long>> known = Collections.synchronizedMap(new WeakHashMap<>());
 
     /** Whether the event is to be posted now; it counts as posted from then on. */
     public boolean post(Object level, long pos) {
+        know(level, pos);
         return posted.computeIfAbsent(level, k -> ConcurrentHashMap.newKeySet()).add(pos);
+    }
+
+    /** The mods got what they had saved with this chunk. */
+    public void know(Object level, long pos) {
+        known.computeIfAbsent(level, k -> ConcurrentHashMap.newKeySet()).add(pos);
+    }
+
+    /** The chunk goes without ever having been in the world: whether the mods know it. Its next life starts anew. */
+    public boolean gone(Object level, long pos) {
+        remove(posted, level, pos);
+        return remove(known, level, pos);
     }
 
     /** At the modern event or the chunk's end: whether the event was posted already. The chunk's next life starts anew. */
     public boolean consume(Object level, long pos) {
-        Set<Long> set = posted.get(level);
+        remove(known, level, pos);
+        return remove(posted, level, pos);
+    }
+
+    private static boolean remove(Map<Object, Set<Long>> from, Object level, long pos) {
+        Set<Long> set = from.get(level);
         return set != null && set.remove(pos);
     }
 
@@ -40,6 +59,6 @@ public final class EarlyChunkLoads {
 
     /** A generator was told the chunk is not loaded: its load event is still to come for the mods. */
     public void refused(Object level, long pos) {
-        consume(level, pos);
+        remove(posted, level, pos);
     }
 }

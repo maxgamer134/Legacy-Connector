@@ -25,7 +25,7 @@ public abstract class VanillaSwapBreak1710Mixin {
         // both games told the block right here, after the tool (Item.onBlockDestroyed); the modern playerWillDestroy comes before that
         var s = VanillaSwap1710.swapOf(state.getBlock(), state);
         if (s != null) VanillaSwap1710.harvested(s, state, level, pos, player);
-        var swapped = VanillaSwap1122.swapOf(state.getBlock());
+        var swapped = VanillaSwap1122.swapOf(state.getBlock(), state);
         if (swapped != null) VanillaSwap1122.harvested(swapped, state, level, pos, player);
         Boolean answer = s == null ? null : VanillaSwap1710.removed(s, level, pos, player, willHarvest, () -> original.call(state, level, pos, player, willHarvest, fluid));
         var later = answer != null ? null : swapped;
@@ -37,7 +37,7 @@ public abstract class VanillaSwapBreak1710Mixin {
     private void legacyconnector$swapDestroyed(Block block, LevelAccessor level, BlockPos pos, BlockState state, Operation<Void> original) {
         var s = VanillaSwap1710.swapOf(block, state);
         if (s != null) VanillaSwap1710.destroyed(s, state, level, pos);
-        var later = VanillaSwap1122.swapOf(block);
+        var later = VanillaSwap1122.swapOf(block, state);
         if (later != null) VanillaSwap1122.destroyed(later, state, level, pos);
         original.call(block, level, pos, state);
     }
@@ -46,7 +46,7 @@ public abstract class VanillaSwapBreak1710Mixin {
     private void legacyconnector$swapHarvest(Block block, Level level, Player player, BlockPos pos, BlockState state, BlockEntity tile, ItemStack tool, Operation<Void> original) {
         var s = VanillaSwap1710.swapOf(block, state);
         if (s != null && VanillaSwap1710.harvest(s, state, level, pos, player)) return;
-        var later = VanillaSwap1122.swapOf(block);
+        var later = VanillaSwap1122.swapOf(block, state);
         if (later == null || !VanillaSwap1122.harvest(later, state, level, pos, player, tile, tool)) original.call(block, level, player, pos, state, tile, tool);
     }
 }

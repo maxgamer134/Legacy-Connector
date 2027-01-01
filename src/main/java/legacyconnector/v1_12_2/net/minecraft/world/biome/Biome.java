@@ -674,6 +674,12 @@ public class Biome extends IForgeRegistryEntry.Impl<Biome> {
 
     /** The temperature at a height: it falls above y=64, varied by noise, as in 1.12. */
     public final float getTemperature(legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos pos) {
+        var asked = org.kylebeep.legacyconnector.v1_12_2.bridge.CoremodAsked1122.TEMPERATURE;
+        float own = mcc$temperature(pos);
+        return asked.listed() && asked.answer(own, this, pos) instanceof Float f && Float.isFinite(f) ? f : own;
+    }
+
+    private float mcc$temperature(legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos pos) {
         if (pos.getY() > 64) {
             float f = (float) (TEMPERATURE_NOISE.getValue((double) ((float) pos.getX() / 8.0F), (double) ((float) pos.getZ() / 8.0F)) * 4.0D);
             return getDefaultTemperature() - (f + (float) pos.getY() - 64.0F) * 0.05F / 30.0F;

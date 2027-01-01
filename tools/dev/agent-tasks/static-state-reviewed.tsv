@@ -837,3 +837,4 @@ v1_20_1.migrate.DroppedMembers1201	SHOULD_PANIC	thread	a predicate from a constr
 v1_20_1.migrate.GeckoCompat	SERVER_VARIABLES	ok	animation variables by name
 v1_6_4.bridge.BlockWriteHooks	OWN	thread	a write holds its level only while it runs: pushed and popped in one try and finally
 v1_7_10.bridge.VanillaOreForms1710	EXCLUSIONS	ok	a constant list of vanilla stacks
+v1_7_10.bridge.CoremodSitesEdits	HURTING	thread	taken back in a finally on every path: a player is in it only while the hooks of one hit run

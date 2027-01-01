@@ -33,13 +33,14 @@ public final class Enchantments1710 {
     private static final Logger LOG = LoggerFactory.getLogger("LegacyConnector/Enchantments1710");
 
     /** The ids of the enchantments in {@code Enchantment.enchantmentsList} as it was: {@code seen} by number, {@code ids} by number, {@code numbers} back. */
-    private record Named(Enchantment[] seen, Map<Integer, ResourceLocation> ids, Map<ResourceLocation, Integer> numbers, EnchantmentIds.Ids all) {
+    private record Named(Enchantment[] seen, int made, Map<Integer, ResourceLocation> ids, Map<ResourceLocation, Integer> numbers, EnchantmentIds.Ids all) {
         boolean current() {
-            return java.util.Arrays.equals(seen, Enchantment.enchantmentsList);
+            // the ids up to the last one used (32768 places in a pack with raised limits); one made since then may lie above
+            return made == Enchantment.mcc$made && java.util.Arrays.equals(seen, 0, seen.length, Enchantment.enchantmentsList, 0, seen.length);
         }
     }
 
-    private static volatile Named named = new Named(new Enchantment[0], Map.of(), Map.of(), EnchantmentIds.Ids.NONE);
+    private static volatile Named named = new Named(new Enchantment[0], -1, Map.of(), Map.of(), EnchantmentIds.Ids.NONE);
     private static boolean naming;
 
     private Enchantments1710() {}
@@ -71,7 +72,9 @@ public final class Enchantments1710 {
         if (naming || !anew && named.current()) return named;
         naming = true;
         try {
-            Enchantment[] seen = Enchantment.enchantmentsList.clone();
+            int made = Enchantment.mcc$made, last = Enchantment.enchantmentsList.length;
+            while (last > 256 && Enchantment.enchantmentsList[last - 1] == null) last--;
+            Enchantment[] seen = java.util.Arrays.copyOf(Enchantment.enchantmentsList, last);
             Map<Integer, EnchantmentIds.Unnamed> unnamed = new TreeMap<>();
             Set<ResourceLocation> formers = new java.util.HashSet<>();
             Map<ResourceLocation, java.util.List<EnchantmentIds.Unnamed>> elsewhere = new java.util.HashMap<>();
@@ -105,7 +108,7 @@ public final class Enchantments1710 {
                 ids.put(number, id);
                 numbers.put(id, number);
             });
-            return named = new Named(seen, ids, numbers, all);
+            return named = new Named(seen, made, ids, numbers, all);
         } finally {
             naming = false;
         }

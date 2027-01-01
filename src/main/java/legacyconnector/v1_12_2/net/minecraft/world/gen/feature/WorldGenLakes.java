@@ -22,6 +22,8 @@ public class WorldGenLakes extends WorldGenerator {
 
     @Override
     public boolean generate(World worldIn, Random rand, BlockPos position) {
+        Boolean answered = org.kylebeep.legacyconnector.api.internal.GeneratorAnswers.ask1122(org.kylebeep.legacyconnector.api.LegacyGenerators.Kind.LAKE, this, worldIn, rand, position, block == null ? null : block.getDefaultState(), null, 0, null);
+        if (answered != null) return answered;
         if (block == null) return false;
         for (position = position.add(-8, 0, -8); position.getY() > 5 && worldIn.isAirBlock(position); position = position.down()) {
         }

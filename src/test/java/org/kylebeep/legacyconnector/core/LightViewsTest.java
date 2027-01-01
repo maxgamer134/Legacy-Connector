@@ -110,6 +110,19 @@ class LightViewsTest {
         assertSame(EmptyBlockGetter.INSTANCE, LightViews.forGame(Blocks.STONE.defaultBlockState(), level(null), AT));
     }
 
+    /** Legacy code may make a tile entity in the level only where that level ticks. */
+    @Test
+    void theLevelBehindAViewIsForItsOwnThread() throws Exception {
+        var level = level(null);
+        var chunk = org.kylebeep.legacyconnector.Allocated.of(net.minecraft.world.level.chunk.LevelChunk.class);
+        org.kylebeep.legacyconnector.Allocated.set(chunk, net.minecraft.world.level.chunk.LevelChunk.class, "level", level);
+        org.junit.jupiter.api.Assertions.assertNull(LightViews.ownLevel(new LightViews.OneChunkView(chunk)), "another thread's level");
+        org.kylebeep.legacyconnector.Allocated.set(level.server, MinecraftServer.class, "serverThread", Thread.currentThread());
+        assertSame(level, LightViews.ownLevel(new LightViews.OneChunkView(chunk)));
+        assertSame(level, LightViews.ownLevel(level));
+        org.junit.jupiter.api.Assertions.assertNull(LightViews.ownLevel(EmptyBlockGetter.INSTANCE));
+    }
+
     @Test
     void aViewThatIsNoLevelStaysAsItIs() {
         assertSame(EmptyBlockGetter.INSTANCE, LightViews.forGame(Blocks.STONE.defaultBlockState(), EmptyBlockGetter.INSTANCE, AT));

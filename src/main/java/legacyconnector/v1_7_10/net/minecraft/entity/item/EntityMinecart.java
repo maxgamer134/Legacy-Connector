@@ -1119,6 +1119,7 @@ public abstract class EntityMinecart extends Entity {
     public void func_145819_k(int blockId) {
         var cart = mcc$cart();
         if (cart != null) {
+            if (cart.hasCustomDisplay() && Block.getBlockById(blockId) == getDisplayTile()) return;
             cart.setDisplayBlockState(BlockBridge.toModern(Block.getBlockById(blockId), getDisplayTileData()));
             return;
         }
@@ -1129,6 +1130,7 @@ public abstract class EntityMinecart extends Entity {
     public void setDisplayTileData(int data) {
         var cart = mcc$cart();
         if (cart != null) {
+            if (cart.hasCustomDisplay() && data == getDisplayTileData()) return;
             cart.setDisplayBlockState(BlockBridge.toModern(getDisplayTile(), data));
             return;
         }

@@ -53,7 +53,7 @@ public final class WorldGenBridge {
     static synchronized void hook() {
         if (!hooked) {
             hooked = true;
-            LegacyWorldGenFeature.addDecorator(WorldGenBridge::decorate);
+            LegacyWorldGenFeature.addDecorator((level, chunkX, chunkZ, seed) -> decorate(level, chunkX, chunkZ, DUMMY, false));
             org.kylebeep.legacyconnector.core.worldgen.DeniedKinds.addSource(TerrainEvents1710.KINDS);
             // the 1.7.10 world reports every write to InPlaceStructureGuard: what the generators build becomes locatable
             org.kylebeep.legacyconnector.core.worldgen.LegacyGenerators.addObservableSource(WorldGenBridge::features);
@@ -104,7 +104,7 @@ public final class WorldGenBridge {
      */
     private static void generateOne(WorldGenLevel level, int chunkX, int chunkZ, Entry e) {
         World world = World.mcc$wrap(level);
-        long chunkSeed = chunkSeed(level.getSeed(), chunkX, chunkZ);
+        long chunkSeed = chunkSeed(org.kylebeep.legacyconnector.core.worldgen.DimensionSeed.of(level, world::getSeed), chunkX, chunkZ);
         Random fmlRandom = new Random(seed(chunkSeed, e.generator));
         // ---- InPlaceStructureGuard: a call that builds into a modern structure is undone (see the class)
         World.mcc$setOreMode(oreMode(level, e));
@@ -183,10 +183,6 @@ public final class WorldGenBridge {
         return null;
     }
 
-    private static void decorate(WorldGenLevel level, int chunkX, int chunkZ, long worldSeed) {
-        decorate(level, chunkX, chunkZ, worldSeed, DUMMY, false);
-    }
-
     /**
      * Runs the generators in a chunk of a mod dimension. 1.7.10 ran them from {@code Chunk.populateChunk} right after the
      * dimension's own {@code IChunkProvider.populate}, in every dimension (generators check the dimension id themselves:
@@ -194,10 +190,10 @@ public final class WorldGenBridge {
      * mod dimension's decoration, so its chunk generator calls this. A failing generator is logged (throttled) and skipped.
      */
     public static void decorateModDimension(WorldGenLevel level, int chunkX, int chunkZ, IChunkProvider chunkGenerator) {
-        decorate(level, chunkX, chunkZ, level.getSeed(), chunkGenerator == null ? DUMMY : chunkGenerator, true);
+        decorate(level, chunkX, chunkZ, chunkGenerator == null ? DUMMY : chunkGenerator, true);
     }
 
-    private static void decorate(WorldGenLevel level, int chunkX, int chunkZ, long worldSeed, IChunkProvider chunkGenerator, boolean modDimension) {
+    private static void decorate(WorldGenLevel level, int chunkX, int chunkZ, IChunkProvider chunkGenerator, boolean modDimension) {
         List<Entry> gens;
         synchronized (WorldGenBridge.class) {
             gens = List.copyOf(GENERATORS);
@@ -210,8 +206,8 @@ public final class WorldGenBridge {
         } catch (RuntimeException | LinkageError ex) {
             org.kylebeep.legacyconnector.core.worldgen.GenerationFailures.report(LOG, "1.7.10 chunk load events", null, "chunk " + chunkX + "," + chunkZ, ex);
         }
-        Random fmlRandom = new Random(worldSeed);
-        long chunkSeed = chunkSeed(worldSeed, chunkX, chunkZ);
+        Random fmlRandom = new Random();
+        long chunkSeed = chunkSeed(org.kylebeep.legacyconnector.core.worldgen.DimensionSeed.of(level, world::getSeed), chunkX, chunkZ);
         // FML's generateWorld passed the world's own chunk provider (ChunkProviderServer) as the last argument: generators call
         // chunkExists/loadChunk on it and dereference the chunk (Mystcraft's MystWorldGenerator profiles the neighbours this way)
         IChunkProvider chunkProvider = world.getChunkProvider();

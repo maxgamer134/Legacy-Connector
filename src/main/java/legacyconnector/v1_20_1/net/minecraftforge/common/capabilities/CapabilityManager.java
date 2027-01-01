@@ -24,14 +24,14 @@ public final class CapabilityManager {
     @SuppressWarnings("unchecked")
     public <T> void register(Class<T> type, Capability$IStorage<T> storage, java.util.concurrent.Callable<? extends T> factory) {
         ensureBuiltins();
-        ((Capability<T>) CAPABILITIES.computeIfAbsent(internal(type.getName()), Capability::new)).mcc$registered(storage, factory);
+        ((Capability<T>) CAPABILITIES.computeIfAbsent(internal(type.getName()), k -> create(k, type.getClassLoader()))).mcc$registered(storage, factory);
         mcc$markRegistered(type.getName());
     }
 
     /** Forge 37 (1.17.1) {@code CapabilityManager.INSTANCE.register(Class)}: no storage and no factory any more; the event of Forge 38 came later. */
     public <T> void register(Class<T> type) {
         ensureBuiltins();
-        CAPABILITIES.computeIfAbsent(internal(type.getName()), Capability::new);
+        CAPABILITIES.computeIfAbsent(internal(type.getName()), k -> create(k, type.getClassLoader()));
         registered(type);
         mcc$markRegistered(type.getName());
     }
@@ -49,7 +49,7 @@ public final class CapabilityManager {
             waiting = WAITING.remove(name);
         }
         if (waiting == null) return;
-        Capability<?> cap = CAPABILITIES.computeIfAbsent(name, Capability::new);
+        Capability<?> cap = CAPABILITIES.computeIfAbsent(name, k -> create(k, CapabilityManager.class.getClassLoader()));
         for (var action : waiting) action.accept(cap);
     }
 
@@ -58,18 +58,22 @@ public final class CapabilityManager {
         ensureBuiltins();
         String name = internal(type);
         synchronized (WAITING) {
-            if (!REGISTERED.contains(name)) {
+            if (!mcc$isRegistered(name)) {
                 WAITING.computeIfAbsent(name, k -> new java.util.concurrent.CopyOnWriteArrayList<>()).add(action);
                 return;
             }
         }
-        action.accept(CAPABILITIES.computeIfAbsent(name, Capability::new));
+        action.accept(CAPABILITIES.computeIfAbsent(name, k -> create(k, CapabilityManager.class.getClassLoader())));
     }
 
     /** Whether {@code type} was registered (or is one Forge provides). */
     public static boolean mcc$isRegistered(String type) {
         ensureBuiltins();
-        return REGISTERED.contains(internal(type));
+        String name = internal(type);
+        // a library's own type ({@link BoundCapability}): the library registers it, no mod does
+        if (!REGISTERED.contains(name) && (binding(name, CapabilityManager.class.getClassLoader()) != null
+                || org.kylebeep.legacyconnector.compat.LibraryCompat.capability(name) != null)) REGISTERED.add(name);
+        return REGISTERED.contains(name);
     }
 
     @SuppressWarnings("unchecked")
@@ -82,7 +86,7 @@ public final class CapabilityManager {
 
     /** The capability of a type asked for by name: not registered when the type's mod is not installed. */
     private static Capability<?> named(String name, ClassLoader loader) {
-        Capability<?> cap = new Capability<>(name);
+        Capability<?> cap = create(name, loader);
         if (!present(name, loader)) cap.mcc$absent();
         return cap;
     }
@@ -102,6 +106,29 @@ public final class CapabilityManager {
         cap.mcc$register();
         mcc$markRegistered(type);
         return cap;
+    }
+
+    private static Capability<?> create(String internalName, ClassLoader loader) {
+        BoundCapability bound = binding(internalName, loader);
+        if (bound == null) {
+            Capability<?> own = org.kylebeep.legacyconnector.compat.LibraryCompat.capability(internalName);
+            return own != null ? own : new Capability<>(internalName);
+        }
+        try {
+            return bound.value().getConstructor().newInstance().get();
+        } catch (ReflectiveOperationException | LinkageError e) {
+            throw new IllegalStateException("The capability " + internalName + " could not be bound to the installed library", e);
+        }
+    }
+
+    /** How the layer binds a capability type to an installed library, or null: a mod's own type, or the library is not there. */
+    private static BoundCapability binding(String internalName, ClassLoader loader) {
+        if (!internalName.startsWith("org/kylebeep/legacyconnector/")) return null;
+        try {
+            return Class.forName(internalName.replace('/', '.'), false, loader).getAnnotation(BoundCapability.class);
+        } catch (ClassNotFoundException | LinkageError e) {
+            return null;
+        }
     }
 
     /** Whether a capability interface can be loaded (a missing one belongs to an optional mod that is not installed). */

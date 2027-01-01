@@ -105,7 +105,7 @@ class ReplacedNetherTest {
         var name = made();
         assertSame(Burnt1710.Name.class, name.getClass());
         name.registerWorld(new Broken1710.Yard());
-        assertNull(name.worldChunkMgr);
+        assertInstanceOf(legacyconnector.v1_7_10.net.minecraft.world.biome.WorldChunkManager.WorldView.class, name.worldChunkMgr);
         swap(Burnt1710.Land.class);
         var land = made();
         land.registerWorld(new Broken1710.Yard());
@@ -145,7 +145,7 @@ class ReplacedNetherTest {
         assertInstanceOf(org.kylebeep.legacyconnector.v1_12_2.dimension.LegacyChunkGenerator1122.class, generator);
         var land = made();
         land.registerWorld(new Broken1710.Yard());
-        assertNull(land.worldChunkMgr);
+        assertInstanceOf(legacyconnector.v1_7_10.net.minecraft.world.biome.WorldChunkManager.WorldView.class, land.worldChunkMgr);
         swap1122(fog1122);
         assertSame(Burnt1710.Land.class, ReplacedNether.terrainProvider(), "a 1.12.2 provider without a generator makes no land");
     }

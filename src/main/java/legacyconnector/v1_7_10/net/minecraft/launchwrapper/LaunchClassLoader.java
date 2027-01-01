@@ -25,6 +25,9 @@ public class LaunchClassLoader extends URLClassLoader {
      */
     private final java.util.Map<String, Class<?>> cachedClasses = new java.util.concurrent.ConcurrentHashMap<>();
 
+    /** LaunchWrapper's private cache of class bytes, which mods fill by reflection with classes they make (LogisticsPipes); byte lookups answer from it. */
+    private final java.util.Map<String, byte[]> resourceCache = new java.util.concurrent.ConcurrentHashMap<>();
+
     public LaunchClassLoader(URL[] sources) {
         this(LaunchClassLoader.class.getClassLoader());
     }
@@ -66,6 +69,8 @@ public class LaunchClassLoader extends URLClassLoader {
     }
 
     public byte[] getClassBytes(String name) throws IOException {
+        byte[] made = resourceCache.get(name);
+        if (made != null) return made;
         // In a production game Minecraft's classes only existed under obfuscated names: mods probe for
         // "net.minecraft.world.World" to detect a development environment (and then ask for MCP mappings). Other
         // classes are read (CodeChickenLib builds multipart pass-through traits from ISidedInventory, IFluidHandler...).
@@ -112,6 +117,7 @@ public class LaunchClassLoader extends URLClassLoader {
 
     public void addTransformerExclusion(String prefix) {
         transformerExceptions.add(prefix);
+        org.kylebeep.legacyconnector.compat.jdk.ResourceCompat.excludeFromTransformers(prefix);
     }
 
     public void addClassLoaderExclusion(String prefix) {

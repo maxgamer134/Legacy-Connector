@@ -142,8 +142,10 @@ public class FMLClientHandler implements legacyconnector.v1_7_10.cpw.mods.fml.co
 
     // ------------------------------------------------------------------ config screens, servers and saves
 
-    /** The mod's {@code @Mod(guiFactory)} instance, or null. */
+    /** The mod's {@code @Mod(guiFactory)} instance, or null; the answer of a coremod's hook at the head of this method goes first. */
     public IModGuiFactory getGuiFactoryFor(legacyconnector.v1_7_10.cpw.mods.fml.common.ModContainer container) {
+        IModGuiFactory edited = org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesEdits.Client.GUI_FACTORY.listed() ? org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesEdits.Client.guiFactory(container) : null;
+        if (edited != null) return edited;
         if (!(container instanceof org.kylebeep.legacyconnector.v1_7_10.LegacyModContainer1710 legacy)) return null;
         return org.kylebeep.legacyconnector.v1_7_10.client.LegacyConfigScreens.factory(legacy.record());
     }

@@ -49,6 +49,20 @@ class LegacyRecipeMaps1201Test {
         org.junit.jupiter.api.Assertions.assertEquals(List.of("first", "second", "data"), manager.byType.get(type).stream().map(h -> h.id().getPath()).toList());
     }
 
+    /** What a library's accessor on {@code byType(type)} answers. */
+    @Test
+    void theRecipesOfOneTypeByTheirIds() {
+        RecipeType<?> type = new RecipeType<>() {}, other = new RecipeType<>() {};
+        RecipeManager manager = new RecipeManager(net.minecraft.core.HolderLookup.Provider.create(java.util.stream.Stream.empty()));
+        var id = net.minecraft.resources.ResourceLocation.withDefaultNamespace("one");
+        var one = new net.minecraft.world.item.crafting.RecipeHolder<>(id, recipe(type));
+        manager.byType = com.google.common.collect.ImmutableMultimap.of(type, one);
+        manager.byName = java.util.Map.of(id, one);
+        org.junit.jupiter.api.Assertions.assertEquals(java.util.Set.of(id), LegacyRecipeMaps.recipeMap(manager, type).keySet());
+        org.junit.jupiter.api.Assertions.assertSame(one.value(), LegacyRecipeMaps.recipeMap(manager, type).get(id));
+        assertTrue(LegacyRecipeMaps.recipeMap(manager, other).isEmpty());
+    }
+
     @Test
     void aTypeWithoutRecipesStaysUntilTheRecipesAreReplaced() {
         RecipeType<?> mark = new RecipeType<>() {};

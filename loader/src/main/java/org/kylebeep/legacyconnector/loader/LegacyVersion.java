@@ -353,10 +353,16 @@ public enum LegacyVersion {
     }
 
     private static boolean ownRoot(String internalName) {
-        if (lwjgl3Util(internalName)) return false;
+        if (lwjgl3Util(internalName) || BUKKIT_LIBRARY.matcher(internalName).lookingAt()) return false;
         for (String root : RELOCATED_ROOTS) if (matchesRoot(internalName, root)) return true;
         return false;
     }
+
+    /**
+     * Libraries below the game's own package, the names a mod that also runs on Bukkit asks for first. Minecraft and Forge have them under their real names
+     * only, and the mod turns to those on NoClassDefFoundError.
+     */
+    private static final java.util.regex.Pattern BUKKIT_LIBRARY = java.util.regex.Pattern.compile("net/minecraft/util/(?:com|gnu|io|javax|org)/");
 
     private static final String LWJGL_UTIL = "org/lwjgl/util/";
     /** The packages under {@code org/lwjgl/util} of LWJGL 2's lwjgl_util jar (2.9.4). */

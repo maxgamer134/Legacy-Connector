@@ -58,7 +58,6 @@ legacyconnector/v1_7_10/net/minecraft/client/audio/SoundHandler	net/minecraft/cl
 legacyconnector/v1_7_10/net/minecraft/client/audio/SoundHandler$Simple	net/minecraft/client/resources/sounds/SimpleSoundInstance
 legacyconnector/v1_7_10/net/minecraft/client/audio/SoundHandler$Tickable	net/minecraft/client/resources/sounds/AbstractTickableSoundInstance
 legacyconnector/v1_7_10/net/minecraft/client/entity/AbstractClientPlayer$Remote	net/minecraft/client/player/RemotePlayer
-legacyconnector/v1_7_10/net/minecraft/client/entity/EntityPlayerSP	net/minecraft/client/player/Input
 legacyconnector/v1_7_10/net/minecraft/client/gui/GuiButton	net/minecraft/client/resources/sounds/SoundInstance
 legacyconnector/v1_7_10/net/minecraft/client/gui/GuiErrorScreen	net/minecraft/client/gui/screens/Screen
 legacyconnector/v1_7_10/net/minecraft/client/gui/GuiScreenAddServer	net/minecraft/client/gui/screens/Screen

@@ -65,6 +65,8 @@ public class ItemModelMesher {
 
     public void rebuildCache() {
         Models1122.invalidate();
+        var renderer = net.minecraft.client.Minecraft.getInstance().getItemRenderer();
+        if (renderer != null && Models1122.baked()) renderer.getItemModelShaper().rebuildCache();
     }
 
     public void registerBlockWithStateMapper(Block block, legacyconnector.v1_12_2.net.minecraft.client.renderer.block.statemap.IStateMapper mapper) {

@@ -127,7 +127,8 @@ public final class EventBridge1710 {
      */
     public static void earlyLoad(net.minecraft.world.level.WorldGenLevel region, int cx, int cz) {
         if (org.kylebeep.legacyconnector.core.worldgen.RegionChunks.preview(region)) return; // no chunk of the level is loaded by it
-        if ("false".equals(org.kylebeep.legacyconnector.core.flags.Flags.EARLY_CHUNK_LOAD.get()) || !wants(forge(), legacyconnector.v1_7_10.net.minecraftforge.event.world.ChunkEvent.Load.class)) return;
+        if ("false".equals(org.kylebeep.legacyconnector.core.flags.Flags.EARLY_CHUNK_LOAD.get())
+                || !wants(forge(), legacyconnector.v1_7_10.net.minecraftforge.event.world.ChunkEvent.Load.class) && !wants(forge(), legacyconnector.v1_7_10.net.minecraftforge.event.world.ChunkEvent.Unload.class)) return;
         var level = region.getLevel();
         for (int dx = -1; dx <= 1; dx++) {
             for (int dz = -1; dz <= 1; dz++) {
@@ -204,6 +205,22 @@ public final class EventBridge1710 {
         return out;
     }
 
+    /**
+     * A sapling of the modern game grows a tree: the legacy terrain bus may veto it (Forge's SaplingGrowTreeEvent, which also gated the vanilla saplings);
+     * through Forge's own method, which a coremod may have put code into, so also when nobody listens.
+     */
+    static void saplings(net.neoforged.bus.api.IEventBus gameBus) {
+        boolean saplingHooked = CoremodSites.lists("net/minecraftforge/event/terraingen/TerrainGen.saplingGrowTree(Lnet/minecraft/world/World;Ljava/util/Random;III)");
+        gameBus.addListener((net.neoforged.neoforge.event.level.BlockGrowFeatureEvent e) -> {
+            var bus = legacyconnector.v1_7_10.net.minecraftforge.common.MinecraftForge.TERRAIN_GEN_BUS;
+            if (!saplingHooked && !wants(bus, legacyconnector.v1_7_10.net.minecraftforge.event.terraingen.SaplingGrowTreeEvent.class)
+                    || !(e.getLevel() instanceof net.minecraft.world.level.Level level) || !org.kylebeep.legacyconnector.core.Saplings.growsTree(level.getBlockState(e.getPos()))) return;
+            var at = e.getPos();
+            if (!legacyconnector.v1_7_10.net.minecraftforge.event.terraingen.TerrainGen.saplingGrowTree(World.mcc$wrap(level),
+                    new java.util.Random(e.getRandom().nextLong()), at.getX(), at.getY(), at.getZ())) e.setCanceled(true);
+        });
+    }
+
     public static void register(IEventBus gameBus) {
         CustomItemEntities1710.register(gameBus);
         DeferredGenWrites.install();
@@ -245,6 +262,7 @@ public final class EventBridge1710 {
         });
         gameBus.addListener((PlayerTickEvent.Post e) -> specialArmorDisplay(e.getEntity()));
         gameBus.addListener((PlayerTickEvent.Post e) -> {
+            if (EntityBridge.existing(e.getEntity()) instanceof EntityPlayer swinging) swinging.mcc$armSwingTick();
             if (wants(fml(), TickEvent.PlayerTickEvent.class)) fml().post(new TickEvent.PlayerTickEvent(TickEvent.Phase.END, player(e.getEntity())));
             if (e.getEntity().level().isClientSide() && EntityBridge.existing(e.getEntity()) instanceof EntityPlayer p) p.mcc$endTick();
         });
@@ -282,6 +300,11 @@ public final class EventBridge1710 {
                 }
             }
             legacyconnector.v1_7_10.net.minecraftforge.common.UsernameCache.setUsername(e.getEntity().getUUID(), e.getEntity().getGameProfile().getName());
+            // Baubles came before the mods that need it
+            if (legacyconnector.v1_7_10.baubles.common.network.PacketHandler.mcc$isOpen()
+                    && player(e.getEntity()) instanceof legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayerMP wearer) {
+                legacyconnector.v1_7_10.baubles.common.event.EventHandlerNetwork.mcc$cameIn(wearer);
+            }
             if (wants(fml(), PlayerEvent.PlayerLoggedInEvent.class)) fml().post(new PlayerEvent.PlayerLoggedInEvent(player(e.getEntity())));
             notifyFailures(e.getEntity());
         });
@@ -294,10 +317,20 @@ public final class EventBridge1710 {
                         legacyconnector.v1_7_10.net.minecraft.network.NetworkManager.mcc$of(sp.connection.getConnection())));
             }
         });
+        gameBus.addListener(net.neoforged.bus.api.EventPriority.LOWEST, (net.neoforged.neoforge.event.entity.player.PlayerEvent.StartTracking e) -> {
+            if (legacyconnector.v1_7_10.baubles.common.network.PacketHandler.mcc$isOpen() && e.getTarget() instanceof net.minecraft.world.entity.player.Player seen
+                    && player(e.getEntity()) instanceof legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayerMP viewer) {
+                legacyconnector.v1_7_10.baubles.common.event.EventHandlerNetwork.mcc$sendAll(player(seen), viewer);
+            }
+        });
         gameBus.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerRespawnEvent e) -> {
             if (wants(fml(), PlayerEvent.PlayerRespawnEvent.class)) fml().post(new PlayerEvent.PlayerRespawnEvent(player(e.getEntity())));
         });
         gameBus.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerChangedDimensionEvent e) -> {
+            if (legacyconnector.v1_7_10.baubles.common.network.PacketHandler.mcc$isOpen()
+                    && player(e.getEntity()) instanceof legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayerMP wearer) {
+                legacyconnector.v1_7_10.baubles.common.event.EventHandlerNetwork.mcc$sendAll(wearer, wearer);
+            }
             if (wants(fml(), PlayerEvent.PlayerChangedDimensionEvent.class)) {
                 var event = new PlayerEvent.PlayerChangedDimensionEvent(player(e.getEntity()), WorldProvider.dimensionId(e.getFrom()), WorldProvider.dimensionId(e.getTo()));
                 // a legacy transfer posts it once its teleporter placed the player, as FML did
@@ -676,6 +709,7 @@ public final class EventBridge1710 {
                 legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntityChest.MCC_CHUNK_LOADING.set(Boolean.FALSE);
             }
         });
+        org.kylebeep.legacyconnector.core.UnfinishedChunks.whenLeft(EventBridge1710::chunkLeft);
         gameBus.addListener((net.neoforged.neoforge.event.level.ChunkEvent.Unload e) -> {
             if (e.getLevel() instanceof net.minecraft.world.level.Level ul) EARLY.consume(ul, e.getChunk().getPos().toLong());
             if (!wants(forge(), legacyconnector.v1_7_10.net.minecraftforge.event.world.ChunkEvent.Unload.class) || !(e.getLevel() instanceof net.minecraft.world.level.Level level)) return;
@@ -683,17 +717,7 @@ public final class EventBridge1710 {
             org.kylebeep.legacyconnector.core.UnloadingChunk.during(level, e.getChunk(), false,
                     () -> org.kylebeep.legacyconnector.core.event.ReflectiveEventBus.withModLocks(level.isClientSide(), () -> forge().post(event)));
         });
-        // a sapling of the modern game grows a tree: the legacy terrain bus may veto it (Forge's SaplingGrowTreeEvent, which also gated the vanilla saplings);
-        // through Forge's own method, which a coremod may have put code into
-        boolean saplingHooked = CoremodSites.lists("net/minecraftforge/event/terraingen/TerrainGen.saplingGrowTree(Lnet/minecraft/world/World;Ljava/util/Random;III)");
-        gameBus.addListener((net.neoforged.neoforge.event.level.BlockGrowFeatureEvent e) -> {
-            var bus = legacyconnector.v1_7_10.net.minecraftforge.common.MinecraftForge.TERRAIN_GEN_BUS;
-            if (!saplingHooked && !wants(bus, legacyconnector.v1_7_10.net.minecraftforge.event.terraingen.SaplingGrowTreeEvent.class)
-                    || !(e.getLevel() instanceof net.minecraft.world.level.Level level) || !org.kylebeep.legacyconnector.core.Saplings.growsTree(level.getBlockState(e.getPos()))) return;
-            var at = e.getPos();
-            if (!legacyconnector.v1_7_10.net.minecraftforge.event.terraingen.TerrainGen.saplingGrowTree(World.mcc$wrap(level),
-                    new java.util.Random(e.getRandom().nextLong()), at.getX(), at.getY(), at.getZ())) e.setCanceled(true);
-        });
+        saplings(gameBus);
         // the colours of biomes: a lookup asks the legacy mods only once one of them listens
         forge().mcc$whenListened(legacyconnector.v1_7_10.net.minecraftforge.event.terraingen.BiomeEvent.GetGrassColor.class,
                 () -> org.kylebeep.legacyconnector.core.worldgen.LegacyBiomeColors.add(org.kylebeep.legacyconnector.core.worldgen.LegacyBiomeColors.Kind.GRASS, BiomeColors1710.LANE));
@@ -702,26 +726,10 @@ public final class EventBridge1710 {
         forge().mcc$whenListened(legacyconnector.v1_7_10.net.minecraftforge.event.terraingen.BiomeEvent.GetWaterColor.class,
                 () -> org.kylebeep.legacyconnector.core.worldgen.LegacyBiomeColors.add(org.kylebeep.legacyconnector.core.worldgen.LegacyBiomeColors.Kind.WATER, BiomeColors1710.LANE));
         // like Save: hook the modern event only once a 1.7.10 mod listens (other mods, ByePregen and C2ME among them, look for ChunkDataEvent listeners)
-        forge().mcc$whenListened(legacyconnector.v1_7_10.net.minecraftforge.event.world.ChunkDataEvent.Load.class, () -> gameBus.addListener((net.neoforged.neoforge.event.level.ChunkDataEvent.Load e) -> {
-            if (!(e.getLevel() instanceof net.minecraft.world.level.Level level)) return;
-            EARLY.forget(level, e.getChunk().getPos().toLong());
-            if (!wants(forge(), legacyconnector.v1_7_10.net.minecraftforge.event.world.ChunkDataEvent.Load.class)) return;
-            org.kylebeep.legacyconnector.core.ChunkLevelTag.during(e.getData(), data -> forge().post(new legacyconnector.v1_7_10.net.minecraftforge.event.world.ChunkDataEvent.Load(
-                    new legacyconnector.v1_7_10.net.minecraft.world.chunk.Chunk(World.mcc$wrap(level), e.getChunk()),
-                    new legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound(data))));
-        }));
+        forge().mcc$whenListened(legacyconnector.v1_7_10.net.minecraftforge.event.world.ChunkDataEvent.Load.class, () -> gameBus.addListener(net.neoforged.neoforge.event.level.ChunkDataEvent.Load.class, EventBridge1710::chunkRead));
         // a modern ChunkDataEvent.Save listener makes C2ME turn off optimizations: only hook it once a 1.7.10 mod listens
         forge().mcc$whenListened(legacyconnector.v1_7_10.net.minecraftforge.event.world.ChunkDataEvent.Save.class, org.kylebeep.legacyconnector.core.UnchangedChunkSaves::listen);
-        forge().mcc$whenListened(legacyconnector.v1_7_10.net.minecraftforge.event.world.ChunkDataEvent.Save.class, () -> gameBus.addListener((net.neoforged.neoforge.event.level.ChunkDataEvent.Save e) -> {
-            if (!wants(forge(), legacyconnector.v1_7_10.net.minecraftforge.event.world.ChunkDataEvent.Save.class) || !(e.getLevel() instanceof net.minecraft.world.level.Level level)
-                    // a chunk still generating never got its load event, but one a legacy provider made is a whole chunk to its mod
-                    || !(e.getChunk() instanceof net.minecraft.world.level.chunk.LevelChunk) && !legacyTerrain(level, e.getChunk())) return;
-            org.kylebeep.legacyconnector.core.UnchangedChunkSaves.saving(e.getChunk(), () -> org.kylebeep.legacyconnector.core.UnloadingChunk.during(level, e.getChunk(), true,
-                    () -> org.kylebeep.legacyconnector.core.ChunkLevelTag.during(e.getData(),
-                            data -> forge().post(new legacyconnector.v1_7_10.net.minecraftforge.event.world.ChunkDataEvent.Save(
-                                    new legacyconnector.v1_7_10.net.minecraft.world.chunk.Chunk(World.mcc$wrap(level), e.getChunk()),
-                                    new legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound(data))))));
-        }));
+        forge().mcc$whenListened(legacyconnector.v1_7_10.net.minecraftforge.event.world.ChunkDataEvent.Save.class, () -> gameBus.addListener(net.neoforged.neoforge.event.level.ChunkDataEvent.Save.class, EventBridge1710::chunkSaved));
         gameBus.addListener((net.neoforged.neoforge.event.level.ExplosionEvent.Start e) -> {
             if (!wants(forge(), legacyconnector.v1_7_10.net.minecraftforge.event.world.ExplosionEvent.Start.class)) return;
             World world = World.mcc$wrap(e.getLevel());
@@ -1761,34 +1769,71 @@ public final class EventBridge1710 {
     }
 
     public static legacyconnector.v1_7_10.net.minecraft.world.Explosion legacyExplosion(World world, net.minecraft.world.level.Explosion modern) {
-        var source = modern.getDirectSourceEntity();
-        var center = modern.center();
-        return new legacyconnector.v1_7_10.net.minecraft.world.Explosion(world, source == null ? null : EntityBridge.wrap(source),
-                center.x, center.y, center.z, modern.radius());
+        return legacyconnector.v1_7_10.net.minecraft.world.Explosion.mcc$of(world, modern);
+    }
+
+    /**
+     * A chunk was read from the disk: the mods get what they saved with it. An unfinished one comes to them if its save did; that of a legacy provider's land
+     * always did.
+     */
+    static void chunkRead(net.neoforged.neoforge.event.level.ChunkDataEvent.Load e) {
+        var level = org.kylebeep.legacyconnector.core.UnfinishedChunks.level(e);
+        if (level == null || !(e.getChunk() instanceof net.minecraft.world.level.chunk.LevelChunk)
+                && !org.kylebeep.legacyconnector.core.UnfinishedChunks.wasTold(e, "1.7.10")
+                && !(modsLand(level) && org.kylebeep.legacyconnector.core.UnfinishedChunks.made(e.getChunk(), true))) return;
+        EARLY.forget(level, e.getChunk().getPos().toLong());
+        if (!wants(forge(), legacyconnector.v1_7_10.net.minecraftforge.event.world.ChunkDataEvent.Load.class)) return;
+        EARLY.know(level, e.getChunk().getPos().toLong());
+        org.kylebeep.legacyconnector.core.ChunkLevelTag.during(e.getData(), data -> forge().post(new legacyconnector.v1_7_10.net.minecraftforge.event.world.ChunkDataEvent.Load(
+                new legacyconnector.v1_7_10.net.minecraft.world.chunk.Chunk(World.mcc$wrap(level), e.getChunk()),
+                new legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound(data))));
+    }
+
+    /**
+     * A chunk was made into data: the mods add theirs. AnvilChunkLoader.saveChunk posted this for every chunk that had its land, whether it was populated or not.
+     */
+    static void chunkSaved(net.neoforged.neoforge.event.level.ChunkDataEvent.Save e) {
+        if (!wants(forge(), legacyconnector.v1_7_10.net.minecraftforge.event.world.ChunkDataEvent.Save.class) || !(e.getLevel() instanceof net.minecraft.world.level.Level level)
+                || !org.kylebeep.legacyconnector.core.UnfinishedChunks.made(e.getChunk(), modsLand(level))) return;
+        org.kylebeep.legacyconnector.core.UnchangedChunkSaves.saving(e.getChunk(), () -> org.kylebeep.legacyconnector.core.UnloadingChunk.during(level, e.getChunk(), true,
+                () -> org.kylebeep.legacyconnector.core.ChunkLevelTag.during(e.getData(),
+                        data -> forge().post(new legacyconnector.v1_7_10.net.minecraftforge.event.world.ChunkDataEvent.Save(
+                                new legacyconnector.v1_7_10.net.minecraft.world.chunk.Chunk(World.mcc$wrap(level), e.getChunk()),
+                                new legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound(data))))));
+        org.kylebeep.legacyconnector.core.UnfinishedChunks.told(e, "1.7.10");
+    }
+
+    /**
+     * A chunk goes that had no unload event, because it was never in the world: the mods that know it, from its load event ({@link #earlyLoad}) or their saved data, get its
+     * unload event. ChunkProviderServer.unloadQueuedChunks posted it for every chunk, before it was saved.
+     */
+    static void chunkLeft(net.minecraft.server.level.ServerLevel level, net.minecraft.world.level.chunk.ChunkAccess chunk) {
+        if (!EARLY.gone(level, chunk.getPos().toLong()) || !wants(forge(), legacyconnector.v1_7_10.net.minecraftforge.event.world.ChunkEvent.Unload.class)) return;
+        var event = new legacyconnector.v1_7_10.net.minecraftforge.event.world.ChunkEvent.Unload(new legacyconnector.v1_7_10.net.minecraft.world.chunk.Chunk(World.mcc$wrap(level), chunk));
+        org.kylebeep.legacyconnector.core.UnloadingChunk.during(level, chunk, false, () -> org.kylebeep.legacyconnector.core.event.ReflectiveEventBus.withModLocks(false, () -> forge().post(event)));
+    }
+
+    /** Whether a legacy provider makes this level's land. */
+    private static boolean modsLand(net.minecraft.world.level.Level level) {
+        return level instanceof net.minecraft.server.level.ServerLevel server && org.kylebeep.legacyconnector.v1_7_10.dimension.LegacyChunkGenerator.isLegacy(server);
     }
 
     /** Legacy listeners see the blocks and entities the explosion hits; what they remove is spared. */
-    private static boolean legacyTerrain(net.minecraft.world.level.Level level, net.minecraft.world.level.chunk.ChunkAccess chunk) {
-        return level instanceof net.minecraft.server.level.ServerLevel server
-                && org.kylebeep.legacyconnector.v1_7_10.dimension.LegacyChunkGenerator.isLegacy(server)
-                && chunk.getPersistedStatus().isOrAfter(net.minecraft.world.level.chunk.status.ChunkStatus.NOISE);
-    }
-
     private static void explosionDetonate(net.neoforged.neoforge.event.level.ExplosionEvent.Detonate e) {
         if (!wants(forge(), legacyconnector.v1_7_10.net.minecraftforge.event.world.ExplosionEvent.Detonate.class)) return;
         World world = World.mcc$wrap(e.getLevel());
-        var explosion = legacyExplosion(world, e.getExplosion());
-        for (net.minecraft.core.BlockPos p : e.getAffectedBlocks()) {
-            explosion.affectedBlockPositions.add(new legacyconnector.v1_7_10.net.minecraft.world.ChunkPosition(p.getX(), p.getY(), p.getZ()));
-        }
+        detonate(world, legacyExplosion(world, e.getExplosion()), e.getAffectedBlocks(), e.getAffectedEntities());
+    }
+
+    static void detonate(World world, legacyconnector.v1_7_10.net.minecraft.world.Explosion explosion, List<net.minecraft.core.BlockPos> blocks,
+            List<net.minecraft.world.entity.Entity> hit) {
+        explosion.mcc$takeBlocks(blocks);
         List<legacyconnector.v1_7_10.net.minecraft.entity.Entity> entities = new ArrayList<>();
-        for (net.minecraft.world.entity.Entity entity : e.getAffectedEntities()) entities.add(EntityBridge.wrap(entity));
+        for (net.minecraft.world.entity.Entity entity : hit) entities.add(EntityBridge.wrap(entity));
+        List<legacyconnector.v1_7_10.net.minecraft.entity.Entity> before = new ArrayList<>(entities);
         forge().post(new legacyconnector.v1_7_10.net.minecraftforge.event.world.ExplosionEvent.Detonate(world, explosion, entities));
-        java.util.Set<Object> keptBlocks = new java.util.HashSet<>(explosion.affectedBlockPositions);
-        e.getAffectedBlocks().removeIf(p -> !keptBlocks.contains(new legacyconnector.v1_7_10.net.minecraft.world.ChunkPosition(p.getX(), p.getY(), p.getZ())));
-        java.util.Set<net.minecraft.world.entity.Entity> keptEntities = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
-        for (var entity : entities) if (entity != null) keptEntities.add(entity.mcc$entity());
-        e.getAffectedEntities().removeIf(entity -> !keptEntities.contains(entity));
+        explosion.mcc$giveBlocks(blocks);
+        org.kylebeep.legacyconnector.core.ExplosionViews.entities(hit, before, entities, legacyconnector.v1_7_10.net.minecraft.entity.Entity::mcc$entity);
     }
 
     /** Provider classes that declare their own {@code updateWeather} and {@code calculateInitialWeather} (a mod's dimension), by class. */

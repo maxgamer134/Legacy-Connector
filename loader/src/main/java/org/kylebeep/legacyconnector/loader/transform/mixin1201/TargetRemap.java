@@ -847,6 +847,7 @@ public final class TargetRemap {
 
     /** {@code E} rows: the access the layer's mixin gives each put-back method ("owner.name" + desc to public, protected, package, private or layer). */
     private static final Map<String, String> EMULATED_ACCESS = new HashMap<>();
+    private static final java.util.Set<String> EMULATED_OVERRIDES = new java.util.HashSet<>();
 
     /**
      * The access of a method the layer's mixin puts back on {@code owner} ({@code E} row): "public", "protected", "package", "private" or "layer" (the
@@ -866,6 +867,12 @@ public final class TargetRemap {
         List<String> out = new ArrayList<>();
         for (String d : EMULATED.getOrDefault(owner + "." + name, List.of())) out.add(d.split(" ")[0]);
         return out;
+    }
+
+    /** Whether Forge declared the put-back method in an interface or a class above {@code owner} ({@code override} in its {@code E} row). */
+    public static synchronized boolean emulatedOverride(String owner, String name, String desc) {
+        load();
+        return EMULATED_OVERRIDES.contains(owner + "." + name + desc);
     }
 
     /** True/false when {@code owner.name+desc} is an emulated method (static or not), null when it is not one. */
@@ -1159,6 +1166,7 @@ public final class TargetRemap {
                     for (int i = 4; i < f.length; i++) {
                         for (String flag : f[i].trim().split(" ")) {
                             if (flag.equals("static")) isStatic = true;
+                            else if (flag.equals("override")) EMULATED_OVERRIDES.add(f[1] + "." + f[2] + f[3].trim());
                             else if (flag.equals("public") || flag.equals("protected") || flag.equals("package") || flag.equals("private") || flag.equals("layer")) access = flag;
                         }
                     }

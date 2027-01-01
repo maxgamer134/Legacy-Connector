@@ -5,7 +5,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 
-/** An armor layer class that overrides Forge's {@code getArmorResource(entity, stack, slot, type)} ({@code type} is null or {@code "overlay"}). */
+/** An armor layer with Forge's {@code getArmorResource(entity, stack, slot, type)} ({@code type} is null or {@code "overlay"}); see {@link ArmorTexture1201}. */
 public interface LegacyArmorResource {
     ResourceLocation getArmorResource(Entity entity, ItemStack stack, EquipmentSlot slot, String type);
 }

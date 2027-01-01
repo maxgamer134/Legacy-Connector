@@ -186,7 +186,9 @@ public class EntityTracker {
     public void func_85172_a(EntityPlayerMP player, legacyconnector.v1_7_10.net.minecraft.world.chunk.Chunk chunk) {
     }
 
+    /** The game tracks its entities itself; a coremod's hook at the head of this hears of each of them, and of a mod's own call. */
     public void addEntityToTracker(Entity entity) {
+        if (org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesEdits.TRACKED.listed()) org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesEdits.tracked(this, entity);
     }
 
     public void addEntityToTracker(Entity entity, int range, int frequency) {

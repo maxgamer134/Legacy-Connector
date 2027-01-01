@@ -60,6 +60,7 @@ public final class Platform1122 implements LegacyPlatform {
         org.kylebeep.legacyconnector.v1_12_2.entity.ModAttributeSync1122.install();
         org.kylebeep.legacyconnector.v1_12_2.entity.ModStats1122.install();
         org.kylebeep.legacyconnector.v1_12_2.bridge.TileViewData1122.install();
+        org.kylebeep.legacyconnector.v1_8_9.bridge.TileDescriptions189.install();
         org.kylebeep.legacyconnector.v1_12_2.advancement.AdvancementDisplays1122.install();
         org.kylebeep.legacyconnector.core.FarChunks.install();
         org.kylebeep.legacyconnector.v1_12_2.bridge.RecipeTransfer1122.install();

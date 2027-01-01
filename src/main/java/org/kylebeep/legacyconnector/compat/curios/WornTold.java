@@ -26,6 +26,18 @@ final class WornTold {
         if (slots != null && slots.get(slot) == some(from)) slots.put(slot, some(to));
     }
 
+    /** The stack the bauble in the slot was last told of; an empty one for none. */
+    ItemStack told(Object wearer, Object slot) {
+        var slots = wearers.get(wearer);
+        return slots == null ? ItemStack.EMPTY : slots.getOrDefault(slot, ItemStack.EMPTY);
+    }
+
+    /** The wearer goes on as another object (a client makes a new player for every respawn and dimension). */
+    void move(Object from, Object to) {
+        var slots = wearers.remove(from);
+        if (slots != null) wearers.putIfAbsent(to, slots);
+    }
+
     /** Curios says {@code now} was put on. Whether the bauble has to be called for it. */
     boolean putOn(Object wearer, Object slot, ItemStack now) {
         return wearers.computeIfAbsent(wearer, w -> new ConcurrentHashMap<>()).put(slot, some(now)) != some(now);

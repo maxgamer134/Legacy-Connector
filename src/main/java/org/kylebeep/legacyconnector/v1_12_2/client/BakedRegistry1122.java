@@ -75,6 +75,8 @@ public final class BakedRegistry1122 extends legacyconnector.v1_12_2.net.minecra
         if (name == null) return null;
         BakedModel[] override = LoaderChildModel1122.overrideSlot(name.toString());
         if (override != null) return Models1122.legacy(override[0]);
+        IBakedModel own = builtLater(name);
+        if (own != null) return own;
         for (var modern : Models1122.modernLocations(name)) {
             BakedModel model = models.get(modern);
             BakedModel first = before.get(modern);
@@ -95,6 +97,28 @@ public final class BakedRegistry1122 extends legacyconnector.v1_12_2.net.minecra
         }
         return null;
     }
+
+    /**
+     * The model of a name whose look is built when it is asked for: 1.12's registry had it baked, and a mod may take it to draw or to wrap it. What it
+     * gets builds the look only when it is asked for something, so that a mod that goes over all names builds none.
+     */
+    private IBakedModel builtLater(ModelResourceLocation name) {
+        String key = name.toString();
+        var state = Models1122.builtState(key);
+        var looks = state == null ? null : StateLooks1122.of(state.getBlock());
+        if (looks == null) return null;
+        BakedModel put = statesWritten.get(key);
+        if (put != null) return Models1122.legacy(put);
+        return Models1122.legacy(built.computeIfAbsent(key, k -> new StateLooks1122.Named(looks, state, () -> {
+            for (var modern : Models1122.modernLocations(name)) {
+                BakedModel model = before.getOrDefault(modern, models.get(modern));
+                if (model != null) return model;
+            }
+            return models.get(net.minecraft.client.resources.model.ModelBakery.MISSING_MODEL_VARIANT);
+        })));
+    }
+
+    private final Map<String, BakedModel> built = new java.util.concurrent.ConcurrentHashMap<>();
 
     /**
      * Whether a model is only the layer's stand-in for one the mod has no file for. An item's stand-in is the empty built-in model or the plain cube

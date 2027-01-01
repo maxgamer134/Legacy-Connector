@@ -16,14 +16,20 @@ import legacyconnector.v1_12_2.baubles.api.BaubleType;
 import legacyconnector.v1_12_2.baubles.api.IBauble;
 import legacyconnector.v1_12_2.baubles.api.cap.BaublesCapabilities;
 import legacyconnector.v1_12_2.baubles.api.cap.IBaublesItemHandler;
+import legacyconnector.v1_12_2.baubles.common.network.PacketHandler;
+import legacyconnector.v1_12_2.baubles.common.network.PacketWorn;
 import legacyconnector.v1_12_2.net.minecraft.entity.EntityLivingBase;
 import legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer;
+import legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayerMP;
 import legacyconnector.v1_12_2.net.minecraft.item.Item;
 import legacyconnector.v1_12_2.net.minecraft.item.ItemStack;
 import legacyconnector.v1_12_2.net.minecraftforge.common.MinecraftForge;
 import legacyconnector.v1_12_2.net.minecraftforge.event.AttachCapabilitiesEvent;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.LivingEntity;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122;
 import org.kylebeep.legacyconnector.v1_12_2.bridge.ItemBridge1122;
 import org.kylebeep.legacyconnector.v1_12_2.bridge.ItemCapabilities1122;
@@ -108,7 +114,17 @@ public final class CuriosBaubles1122 {
             if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) BaubleRender1122.register(modern, stack.getItem());
             n[0]++;
         });
-        if (n[0] > 0) LOG.info("Registered {} 1.12.2 bauble item(s) with Curios", n[0]);
+        if (n[0] == 0) return;
+        LOG.info("Registered {} 1.12.2 bauble item(s) with Curios", n[0]);
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, (PlayerEvent.PlayerLoggedInEvent e) -> settle(e.getEntity()));
+    }
+
+    /** What a player comes in with is on already: Baubles called no {@code onEquipped} for it, Curios "equips" everything it finds then. */
+    private static void settle(LivingEntity player) {
+        for (int i = 0; i < INV_ID.length; i++) {
+            var place = place(player, INV_ID[i], INV_INDEX[i]);
+            if (place != null) TOLD.settle(player, key(INV_ID[i], INV_INDEX[i]), place.get());
+        }
     }
 
     /** Curios slot tags for the bauble items, the second ring slot and the player's slots, for the generated data pack. */
@@ -182,6 +198,14 @@ public final class CuriosBaubles1122 {
         return place != null && place.get() == stack ? place.view() : Stacks1122.view(stack);
     }
 
+    /** Baubles' window called the bauble on the wearer's client as well. */
+    private static void tellWearer(SlotContext ctx, EntityLivingBase wearer, boolean on, ItemStack bauble) {
+        if (!PacketHandler.mcc$isOpen() || !(wearer instanceof EntityPlayerMP player)) return;
+        for (int i = 0; i < INV_ID.length; i++) {
+            if (INV_ID[i].equals(ctx.identifier()) && INV_INDEX[i] == ctx.index()) PacketHandler.INSTANCE.sendTo(new PacketWorn(i, on, bauble), player);
+        }
+    }
+
     /** A curio whose behaviour is looked up on each stack (a bauble is what the stack's capability says). */
     static final class BaubleCurio implements ICurioItem {
         static final BaubleCurio INSTANCE = new BaubleCurio();
@@ -205,7 +229,9 @@ public final class CuriosBaubles1122 {
             if (e == null || !TOLD.putOn(ctx.entity(), key(ctx.identifier(), ctx.index()), stack)) return;
             ItemStack s = worn(ctx, stack);
             IBauble b = baubleOf(s);
-            if (b != null) b.onEquipped(s, e);
+            if (b == null) return;
+            b.onEquipped(s, e);
+            tellWearer(ctx, e, true, s);
         }
 
         @Override
@@ -215,7 +241,9 @@ public final class CuriosBaubles1122 {
             if (gone == null) return;
             ItemStack s = Stacks1122.view(gone);
             IBauble b = baubleOf(s);
-            if (b != null) b.onUnequipped(s, e);
+            if (b == null) return;
+            b.onUnequipped(s, e);
+            tellWearer(ctx, e, false, s);
         }
 
         @Override

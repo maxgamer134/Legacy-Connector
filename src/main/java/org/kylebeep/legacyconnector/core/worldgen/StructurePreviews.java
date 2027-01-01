@@ -21,7 +21,6 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.ProtoChunk;
@@ -100,11 +99,11 @@ public final class StructurePreviews {
         };
         long worked = 0, allocated = allocated();
         try {
-            if (!rest(server::isRunning, WAIT_MS)) return;
+            if (!rest(() -> org.kylebeep.legacyconnector.core.Servers.live(server), WAIT_MS)) return;
             var todo = new java.util.ArrayDeque<>(LegacyStructureClasses.placeable().entrySet());
             Map<ResourceLocation, Integer> tries = new java.util.HashMap<>();
             for (Map.Entry<ResourceLocation, String> e; (e = todo.poll()) != null; ) {
-                if (!server.isRunning()) return;
+                if (!org.kylebeep.legacyconnector.core.Servers.live(server)) return;
                 ResourceLocation id = e.getKey();
                 if (before.contains(id.toString()) || LegacyStructureFiles.present(server, id)) continue;
                 if (!waitForRoom(server)) return;
@@ -113,7 +112,7 @@ public final class StructurePreviews {
                 boolean[] failed = {false};
                 for (ServerLevel level : levels(server, id.getNamespace())) {
                     for (Ground ground : grounds(id.getNamespace())) {
-                        if (!server.isRunning()) return;
+                        if (!org.kylebeep.legacyconnector.core.Servers.live(server)) return;
                         result = build(land.computeIfAbsent(new GroundKey(level, ground), StructurePreviews::groundOf), level, id, e.getValue(), failed);
                         if (result != Result.NOTHING) break;
                     }
@@ -159,7 +158,7 @@ public final class StructurePreviews {
      */
     private static boolean waitForRoom(MinecraftServer server) throws InterruptedException {
         boolean told = false;
-        while (server.isRunning()) {
+        while (org.kylebeep.legacyconnector.core.Servers.live(server)) {
             int before = server.getTickCount();
             Thread.sleep(WATCH_MS);
             int left = org.kylebeep.legacyconnector.core.HeapWatch.livePercent();
@@ -397,8 +396,8 @@ public final class StructurePreviews {
             if (!ensureCanWrite(pos)) return false;
             ChunkAccess chunk = getChunk(pos);
             chunk.setBlockState(pos, state, false);
-            if (state.getBlock() instanceof EntityBlock block && state.hasBlockEntity()) {
-                var tile = block.newBlockEntity(pos, state);
+            if (state.hasBlockEntity()) {
+                var tile = org.kylebeep.legacyconnector.core.SwappedTiles.make(pos, state);
                 if (tile != null) chunk.setBlockEntity(tile);
                 else chunk.removeBlockEntity(pos);
             } else {

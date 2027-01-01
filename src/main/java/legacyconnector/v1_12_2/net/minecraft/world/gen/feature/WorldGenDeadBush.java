@@ -12,6 +12,9 @@ public class WorldGenDeadBush extends WorldGenerator {
 
     @Override
     public boolean generate(World worldIn, Random rand, BlockPos position) {
+        Boolean answered = org.kylebeep.legacyconnector.api.internal.GeneratorAnswers.ask1122(org.kylebeep.legacyconnector.api.LegacyGenerators.Kind.DEAD_BUSHES, this, worldIn, rand, position, null,
+                net.minecraft.world.level.block.Blocks.DEAD_BUSH, 0, pos -> WorldGenTallGrass.mcc$takes(worldIn, net.minecraft.world.level.block.Blocks.DEAD_BUSH, pos));
+        if (answered != null) return answered;
         return org.kylebeep.legacyconnector.v1_12_2.bridge.ModernFeatures1122.place(worldIn, net.minecraft.data.worldgen.features.VegetationFeatures.PATCH_DEAD_BUSH, rand, position);
     }
 }

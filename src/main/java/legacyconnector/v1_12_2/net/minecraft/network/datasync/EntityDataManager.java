@@ -73,7 +73,8 @@ public class EntityDataManager {
             else if (name.endsWith(".net.minecraft.entity.EntityAgeable")) n += 1;
             else if (name.endsWith(".net.minecraft.entity.passive.EntityTameable")) n += 2;
             else if (name.endsWith(".net.minecraft.entity.player.EntityPlayer")) n += 6;
-            else if (name.endsWith(".net.minecraft.entity.item.EntityItem")) n += 1;
+            else if (name.endsWith(".net.minecraft.entity.item.EntityItem") || name.endsWith(".net.minecraft.entity.projectile.EntityArrow")
+                    || name.endsWith(".net.minecraft.entity.projectile.EntityPotion") || name.endsWith(".net.minecraft.entity.item.EntityFallingBlock")) n += 1;
         }
         return n;
     }
@@ -129,7 +130,10 @@ public class EntityDataManager {
     /** A changed value is announced to its entity on the side that set it, as the game did ({@code notifyDataManagerChange}). */
     public <T> void set(DataParameter<T> key, T value) {
         if (key instanceof org.kylebeep.legacyconnector.v1_12_2.entity.VanillaDataKey1122<T> v && v.handles(entity)) {
+            T before = v.games() ? v.read(entity) : null;
+            if (v.games() && java.util.Objects.equals(before, value)) return;
             v.write(entity, value);
+            if (v.games() && !java.util.Objects.equals(before, v.read(entity))) entity.notifyDataManagerChange(key);
             return;
         }
         DataEntry<T> e;
@@ -149,6 +153,7 @@ public class EntityDataManager {
     public synchronized <T> void setDirty(DataParameter<T> key) {
         if (key instanceof org.kylebeep.legacyconnector.v1_12_2.entity.VanillaDataKey1122<T> v && v.handles(entity)) {
             if (entity instanceof legacyconnector.v1_12_2.net.minecraft.entity.item.EntityItem item) item.mcc$resend();
+            else v.resend(entity);
             return;
         }
         getEntry(key).setDirty(true);

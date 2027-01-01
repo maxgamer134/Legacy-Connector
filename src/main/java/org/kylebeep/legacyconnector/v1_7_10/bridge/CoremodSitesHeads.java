@@ -111,12 +111,48 @@ public final class CoremodSitesHeads {
 
     // ---- FoodStats.addStats
 
+    /** The legacy food stats {@code addStats} is running on in this thread, and their modern data. */
+    private record Fed(Object stats, FoodData data) {}
+
+    private static final ThreadLocal<Fed> FED = new ThreadLocal<>();
+
+    /** {@code addStats(food, modifier)} of a legacy object: a hook in it gets that very object, whoever made it. */
+    public static void feed(Object stats, FoodData data, int food, float modifier) {
+        if (!FOOD_BEFORE.listed() && !FOOD_AFTER.listed()) {
+            data.eat(food, modifier);
+            return;
+        }
+        Fed before = FED.get();
+        FED.set(new Fed(stats, data));
+        try {
+            data.eat(food, modifier);
+        } finally {
+            if (before == null) FED.remove();
+            else FED.set(before);
+        }
+    }
+
     private static Object[] foodValues(Site site, Object data, int food, float modifier) {
         FoodData modern = (FoodData) data;
-        Object old = site.wants(0) ? new legacyconnector.v1_7_10.net.minecraft.util.FoodStats(modern) : null;
-        if (old != null && CoremodState.ownerOf(modern) instanceof Player player
-                && EntityBridge.wrap(player) instanceof legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayer view) old = view.getFoodStats();
-        return new Object[] {old, site.wants(1) ? legacyconnector.v1_12_2.net.minecraft.util.FoodStats.mcc$of(modern) : null, food, modifier};
+        return new Object[] {site.wants(0) ? foodStats(modern) : null, site.wants(1) ? foodStats1122(modern) : null, food, modifier};
+    }
+
+    private static legacyconnector.v1_7_10.net.minecraft.util.FoodStats foodStats(FoodData data) {
+        Fed fed = FED.get();
+        if (fed != null && fed.data == data && fed.stats instanceof legacyconnector.v1_7_10.net.minecraft.util.FoodStats asked) return asked;
+        if (CoremodState.ownerOf(data) instanceof Player player
+                && EntityBridge.wrap(player) instanceof legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayer view) return view.getFoodStats();
+        return new legacyconnector.v1_7_10.net.minecraft.util.FoodStats(data);
+    }
+
+    /** The 1.12.2 food stats of the data: those {@code addStats} is running on, the player's own object, or a view. */
+    public static legacyconnector.v1_12_2.net.minecraft.util.FoodStats foodStats1122(FoodData data) {
+        Fed fed = FED.get();
+        if (fed != null && fed.data == data && fed.stats instanceof legacyconnector.v1_12_2.net.minecraft.util.FoodStats asked) return asked;
+        if (CoremodState.ownerOf(data) instanceof Player player
+                && EntityBridge1122.wrap(player) instanceof legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer view
+                && view.getFoodStats().mcc$modern() == data) return view.getFoodStats();
+        return legacyconnector.v1_12_2.net.minecraft.util.FoodStats.mcc$of(data);
     }
 
     /** True when a hook keeps the food from being added. */

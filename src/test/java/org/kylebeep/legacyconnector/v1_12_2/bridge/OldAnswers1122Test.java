@@ -102,6 +102,15 @@ class OldAnswers1122Test {
     }
 
     @Test
+    void theRulesOfTheWorld() {
+        assertEquals("aRule = 5", new OldAnswers1122("gamerule aRule").old(Component.translatable("commands.gamerule.query", "aRule", "5")).getUnformattedText());
+        var none = words(new OldAnswers1122("gamerule aRule 5").old(failure(Component.translatable("command.unknown.argument"))));
+        assertEquals("commands.gamerule.norule", none.getKey());
+        assertArrayEquals(new Object[] {"aRule"}, none.getFormatArgs());
+        assertEquals("commands.generic.boolean.invalid", words(new OldAnswers1122("gamerule aRule maybe").old(failure(Component.translatable("parsing.bool.invalid", "maybe")))).getKey());
+    }
+
+    @Test
     void anItemThatTakesNoEnchantment() {
         var not = words(new OldAnswers1122("enchant A 16 1").old(failure(Component.translatable("commands.enchant.failed.incompatible", "Boots"))));
         assertEquals("commands.enchant.cantEnchant", not.getKey());

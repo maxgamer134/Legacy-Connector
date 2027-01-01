@@ -135,9 +135,9 @@ public class TileEntityNote extends TileEntity implements org.kylebeep.legacycon
         byte note = mcc$get$note(this);
         if (level == null || note < 0 || note > 24) return;
         var p = new net.minecraft.core.BlockPos(posIn.getX(), posIn.getY(), posIn.getZ());
-        var state = level.getBlockState(p);
+        var state = org.kylebeep.legacyconnector.core.worldgen.KeptLand.at(level, p).getBlockState(p);
         if (state.getBlock() instanceof net.minecraft.world.level.block.NoteBlock && state.getValue(net.minecraft.world.level.block.NoteBlock.NOTE) != note) {
-            level.setBlock(p, state.setValue(net.minecraft.world.level.block.NoteBlock.NOTE, (int) note), 2 | 16); // the look only, no updates
+            org.kylebeep.legacyconnector.core.LateWrites.set(level, p, state.setValue(net.minecraft.world.level.block.NoteBlock.NOTE, (int) note), 2 | 16); // the look only, no updates
         }
     }
 }

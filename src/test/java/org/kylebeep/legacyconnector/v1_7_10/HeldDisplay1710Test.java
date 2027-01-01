@@ -439,10 +439,13 @@ class HeldDisplay1710Test {
         Item block = new legacyconnector.v1_7_10.net.minecraft.item.ItemBlock(legacyconnector.v1_7_10.net.minecraft.init.Blocks.furnace);
         Item tool = new Thing(false, false);
         for (Item item : new Item[] {block, tool}) legacyconnector.v1_7_10.net.minecraftforge.client.MinecraftForgeClient.registerItemRenderer(item, dropped);
-        JsonObject display = modelOf(block).getAsJsonObject("display");
+        // the file is written for a renderer that draws; its answer comes with the first draw (LateHeldDisplay1710Test)
+        assertEquals(new Assets1710.BuiltinLook(true, true, false, false).display(true, true), modelOf(block).get("display"));
+        assertEquals(new Assets1710.BuiltinLook(false, false, false, false).display(true, true), modelOf(tool).get("display"));
+        JsonObject display = new Assets1710.BuiltinLook(true, true, false, false).display(false, false);
         cubeIsHeldAsBefore(display, false); // renderBlockAsItem makes the quarter turn
         assertEquals(0, cubes(oldHeadBlock(), newHead(display)), 1e-3);
-        iconIsHeldAsBefore(modelOf(tool).getAsJsonObject("display"), false, false);
+        iconIsHeldAsBefore(new Assets1710.BuiltinLook(false, false, false, false).display(false, false), false, false);
     }
 
     private static final legacyconnector.v1_7_10.net.minecraftforge.client.IItemRenderer dropped = new legacyconnector.v1_7_10.net.minecraftforge.client.IItemRenderer() {

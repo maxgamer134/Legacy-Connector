@@ -169,7 +169,7 @@ public final class TerrainEvents1122 {
                 }
                 legacyconnector.v1_12_2.net.minecraft.world.chunk.Chunk.mcc$beginPopulating(chunkX, chunkZ);
                 try {
-                    Random rand = populateRandom(level.getSeed(), chunkX, chunkZ);
+                    Random rand = populateRandom(org.kylebeep.legacyconnector.core.worldgen.DimensionSeed.of(level, world::getSeed), chunkX, chunkZ);
                     // decoration kinds each draw their own numbers: handlers that build something would put all of it at one spot otherwise
                     if (event instanceof DecorateBiomeEvent.Decorate.EventType type) rand.setSeed(rand.nextLong() + type.ordinal() * 0x9E3779B97F4A7C15L);
                     exclusive(() -> denied[0] = event instanceof PopulateChunkEvent.Populate.EventType populate

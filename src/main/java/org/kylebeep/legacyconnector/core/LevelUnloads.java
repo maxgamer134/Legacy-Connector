@@ -302,7 +302,7 @@ public final class LevelUnloads {
     /** Makes a closed level again for whoever asks for it. Null if {@code key} names none, off the server thread, or if it cannot be made. */
     public static ServerLevel reopen(MinecraftServer server, ResourceKey<Level> key) {
         // a stopping server closes the levels it has; one made now would stay open
-        if (key == null || !CLOSED.containsKey(key) || !server.isSameThread() || !server.isRunning()) return null;
+        if (key == null || !CLOSED.containsKey(key) || !server.isSameThread() || !Servers.live(server)) return null;
         Opener opener = CLOSED.remove(key);
         try {
             ServerLevel level = opener.open(server);

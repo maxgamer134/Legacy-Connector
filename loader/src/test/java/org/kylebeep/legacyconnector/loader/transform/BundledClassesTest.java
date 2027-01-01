@@ -203,6 +203,28 @@ class BundledClassesTest {
         if (!fromAnotherJar) assertEquals(List.of(only(out.keySet(), "/" + future + ".class").replace(".class", "")), uses(out.get("lib/Own.class")));
     }
 
+    /** One jar has the class, another names it: both were on one class path. */
+    @ParameterizedTest
+    @EnumSource(value = LegacyVersion.class, names = {"V1_7_10", "V1_12_2"})
+    void aLibraryClassTheGamesCopyLacksIsFoundFromAnotherJar(LegacyVersion version) throws Exception {
+        String here = "org/apache/commons/lang3/StringUtils", added = "org/apache/commons/lang3/AddedByAMod", inner = "org/apache/commons/lang3/AddedToo";
+        assertNotNull(getClass().getClassLoader().getResource(here + ".class"), "the test's own library");
+        var library = new LinkedHashMap<String, byte[]>();
+        library.put(added + ".class", type(added, List.of(here, inner)));
+        library.put(inner + ".class", type(inner, List.of()));
+        var uses = uses(translated(version, Map.of("mod/Mine.class", type("mod/Mine", List.of(added, here), added.replace('/', '.'))), library).get("mod/Mine.class"));
+        var kept = translated(version, library, Map.of());
+        String moved = only(kept.keySet(), "/" + added + ".class").replace(".class", "");
+        assertTrue(moved.startsWith(EXTRA), moved);
+        String root = moved.substring(0, moved.length() - added.length());
+        assertEquals(List.of(here, root + inner), uses(kept.get(moved + ".class")));
+        assertTrue(uses.get(0).startsWith(EXTRA) && uses.get(0).endsWith("/" + added), uses.toString());
+        assertEquals(List.of(here, uses.get(0).replace('/', '.')), uses.subList(1, 3));
+        // a whole copy of the library keeps only what somebody names
+        library.put(here + ".class", type(here, List.of()));
+        assertTrue(translated(version, library, Map.of()).keySet().stream().noneMatch(n -> n.contains("commons/lang3")));
+    }
+
     @ParameterizedTest
     @EnumSource(value = LegacyVersion.class, names = {"V1_7_10", "V1_12_2"})
     void aNestedJarIsUnpackedAndStillAFile(LegacyVersion version) throws Exception {
