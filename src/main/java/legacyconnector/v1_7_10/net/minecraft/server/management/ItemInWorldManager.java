@@ -271,7 +271,7 @@ public class ItemInWorldManager {
 
     /** The player starts hitting a block: creative players break it at once, others start breaking it. */
     public void onBlockClicked(int x, int y, int z, int side) {
-        if (mcc$player() != null) Digging.start(mcc$player(), new BlockPos(x, y, z), Direction.from3DDataValue(side));
+        if (mcc$player() != null) mcc$player().gameMode.handleBlockBreakAction(new BlockPos(x, y, z), net.minecraft.network.protocol.game.ServerboundPlayerActionPacket.Action.START_DESTROY_BLOCK, Direction.from3DDataValue(side), mcc$player().level().getMaxBuildHeight(), 0);
     }
 
     /** Stops breaking the block and clears its crack overlay. */
@@ -281,7 +281,7 @@ public class ItemInWorldManager {
 
     /** The end of the digging: harvests the block {@link #onBlockClicked} started on when enough work is done, else {@link #updateBlockRemoving} does later. */
     public void uncheckedTryHarvestBlock(int x, int y, int z) {
-        if (mcc$player() != null) Digging.finish(mcc$player(), new BlockPos(x, y, z));
+        if (mcc$player() != null) mcc$player().gameMode.handleBlockBreakAction(new BlockPos(x, y, z), net.minecraft.network.protocol.game.ServerboundPlayerActionPacket.Action.STOP_DESTROY_BLOCK, Direction.UP, mcc$player().level().getMaxBuildHeight(), 0);
     }
 
     private static ServerPlayer mcc$serverPlayer(legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayer player, ServerPlayer fallback) {
@@ -324,7 +324,7 @@ public class ItemInWorldManager {
             net.minecraft.world.item.ItemStack result = sp.getMainHandItem();
             used = result != modern || modern.getCount() != size || modern.getUseDuration(sp) > 0 || stack.getItemDamage() != damage;
         } finally {
-            if (!used && held != modern) sp.setItemInHand(InteractionHand.MAIN_HAND, held);
+            if (held != modern) sp.setItemInHand(InteractionHand.MAIN_HAND, held);
         }
         return used;
     }

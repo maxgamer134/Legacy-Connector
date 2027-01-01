@@ -25,6 +25,7 @@ public final class ReplacedInput {
 
     /** What the player turns by when a mod's own helper says something else than the mouse did ({yaw, pitch}, as the game counts them), else null. */
     public static double[] motion() {
+        if (!LegacyMods.hasFamily("none")) return null;
         if (LegacyMods.hasFamily("1.12.2")) {
             var helper = legacyconnector.v1_12_2.net.minecraft.client.Minecraft.getMinecraft().mouseHelper;
             if (helper != null && helper.getClass() != legacyconnector.v1_12_2.net.minecraft.util.MouseHelper.class && ask(helper, helper::mcc$ask)) return turn(helper.deltaX, helper.deltaY);
