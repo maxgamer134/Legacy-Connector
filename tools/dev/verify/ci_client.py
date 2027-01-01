@@ -429,7 +429,7 @@ def end_endless_logs(games, stop, every=10):
 
 
 # what a player carries in the world that is handed over, as the release writes a stack: its name and how many
-POCKETS = {"forms1122-updated": ("tconstruct:slime", "immersiveengineering:stone_device", "tconstruct:slime_2")}
+POCKETS = {"forms1122-updated": ("tconstruct:slime", "immersiveengineering:stone_device", "tconstruct:slime_2", "biomesoplenty:dirt")}
 
 
 def pockets(level, names):
