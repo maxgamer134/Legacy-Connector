@@ -701,10 +701,7 @@ public class GL11 extends GL11Guard {
     public static void glHint(int target, int mode) {
         if (org.kylebeep.legacyconnector.client.renderoracle.RenderTrace.on) org.kylebeep.legacyconnector.client.renderoracle.RenderTrace.op("GL11.glHint", target, mode);
         if (DisplayLists.recording() && DisplayLists.record(() -> glHint(target, mode))) return;
-        switch (target) {
-            case 0x0C52, 0x0C53, 0x84EF, 0x8B8B -> GL11Guard.glHint(target, mode); // line/polygon smooth, texture compression, derivative
-            default -> { }
-        }
+        if (RenderSystem.isOnRenderThread()) org.kylebeep.legacyconnector.core.glsl.OldGlState.glHint(target, mode);
     }
 
     public static void glCopyTexImage2D(int target, int level, int internalFormat, int x, int y, int width, int height, int border) {
@@ -2150,12 +2147,12 @@ public class GL11 extends GL11Guard {
 
     public static void glReadBuffer(int mode) {
         RenderContext.mcc$bufferChange(false);
-        GL11Guard.glReadBuffer(mode);
+        if (RenderSystem.isOnRenderThread()) org.kylebeep.legacyconnector.core.glsl.OldGlState.glReadBuffer(mode);
     }
 
     public static void glDrawBuffer(int mode) {
         RenderContext.mcc$bufferChange(true);
-        GL11Guard.glDrawBuffer(mode);
+        if (RenderSystem.isOnRenderThread()) org.kylebeep.legacyconnector.core.glsl.OldGlState.glDrawBuffer(mode);
     }
 
     /** Read back as the driver does it, or through the transfer and the maps while they are set (rows as GL_PACK_ALIGNMENT has them). */
