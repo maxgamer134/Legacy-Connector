@@ -19,7 +19,7 @@ public final class GameClasses {
     private static final ClassValue<Class<?>> STANDS_FOR = new ClassValue<>() {
         @Override
         protected Class<?> computeValue(Class<?> c) {
-            if (!isLayer(c.getName()) || Subclass.class.isAssignableFrom(c)) return c;
+            if (!isLayer(c.getName()) || Subclass.class.isAssignableFrom(c) && !Exactly.class.isAssignableFrom(c)) return c;
             Class<?> game = nearest(c);
             // nothing in the old game was exactly an abstract class: a beast of today seen as some EntityAnimal stays what it is
             return game == null || Modifier.isAbstract(game.getModifiers()) ? c : game;
@@ -33,6 +33,9 @@ public final class GameClasses {
      * {@code Slot}. It stands for no class.
      */
     public interface Subclass {}
+
+    /** A class below a {@link Subclass} whose objects were of the game class above it itself: of all the blocks one view serves, the gold block was a {@code Block}. */
+    public interface Exactly extends Subclass {}
 
     /** The game class the objects of this class stand for; the class itself when it is no stand-in. */
     public static Class<?> standsFor(Class<?> c) {

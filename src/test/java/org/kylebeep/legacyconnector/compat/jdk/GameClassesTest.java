@@ -10,6 +10,7 @@ import legacyconnector.v1_12_2.net.minecraft.init.Blocks;
 import legacyconnector.v1_12_2.net.minecraft.init.Items;
 import legacyconnector.v1_12_2.net.minecraft.item.Item;
 import legacyconnector.v1_12_2.net.minecraft.item.ItemSword;
+import java.util.List;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.kylebeep.legacyconnector.GameForTests;
@@ -35,10 +36,24 @@ class GameClassesTest {
         assertEquals("net.minecraft.block.BlockWorkbench", LegacyClassNames.getName(Blocks.CRAFTING_TABLE.getClass()));
     }
 
+    /** 1.12.2 made the gold block of {@code Block} and the diamond of {@code Item}; stone and coal had classes of their own, which the one view of both does not know. */
+    @Test
+    void plainBlocksAndItems() {
+        for (legacyconnector.v1_12_2.net.minecraft.block.Block b : List.of(Blocks.GOLD_BLOCK, Blocks.COBBLESTONE, Blocks.PURPUR_BLOCK)) {
+            assertSame(legacyconnector.v1_12_2.net.minecraft.block.Block.class, GameClasses.standsFor(b.getClass()), b.toString());
+        }
+        for (Item i : List.of(Items.DIAMOND, Items.SPECKLED_MELON, Items.NETHERBRICK, Items.CHORUS_FRUIT_POPPED, Items.IRON_HORSE_ARMOR, Items.TOTEM_OF_UNDYING)) {
+            assertSame(Item.class, GameClasses.standsFor(i.getClass()), i.toString());
+        }
+        for (Object o : List.of(Blocks.STONE, Blocks.BEDROCK, Items.COAL, Items.CLOCK)) {
+            assertFalse(GameClasses.same(o.getClass(), o instanceof Item ? Item.class : legacyconnector.v1_12_2.net.minecraft.block.Block.class), o.toString());
+        }
+    }
+
     /** A view the old game's object was more special than, or that nothing was exactly of. */
     @Test
     void noStandIns() {
-        for (Class<?> c : new Class<?>[] {Items.DIAMOND.getClass(), EntityBridge1122.AnimalView.class, EntityBridge1122.ArrowView.class, ScreenEvents1122.View.class,
+        for (Class<?> c : new Class<?>[] {Items.COAL.getClass(), EntityBridge1122.AnimalView.class, EntityBridge1122.ArrowView.class, ScreenEvents1122.View.class,
                 Dispensers1122.ModernBehavior.class, DispenserBridge.ModernBehavior.class, Item.class, ItemSword.class, String.class, int.class, int[].class, Runnable.class}) {
             assertSame(c, GameClasses.standsFor(c), c.getName());
         }

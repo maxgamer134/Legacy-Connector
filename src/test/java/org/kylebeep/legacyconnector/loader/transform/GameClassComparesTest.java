@@ -196,9 +196,20 @@ class GameClassComparesTest {
         assertNotSame(Mod.class, mod1122);
         assertEquals(true, ask(mod1122, question, bare(ModernScreens1122.MainMenuView.class)), "1.12.2");
         assertEquals(true, ask(mod1710, question, bare(ModernViews1710.MainMenu.class)), "1.7.10");
-        assertEquals(true, ask(mod1122, question, bare(legacyconnector.v1_12_2.net.minecraft.client.gui.GuiMainMenu.class)), "the class itself");
-        for (Class<?> other : new Class<?>[] {Own1122.class, Own1710.class, ModernScreens1122.ChatView.class, ModernViews1710.Options.class, String.class}) {
-            assertEquals(false, ask(mod1122, question, bare(other)), other.getName());
+    }
+
+    /** Both directions of the old answer, in both versions: what was true stays true, and a mod's own subclass, another stand-in or any other object stays false. */
+    @ParameterizedTest
+    @ValueSource(strings = {"same", "sameTurned", "notOther", "equal", "equalOrNull", "keptInAVariable", "asAParameter", "fromAList", "fromAnArray", "mapKey", "mapContains", "mapOrDefault",
+            "setContains", "listIndex", "manyValues"})
+    void theOldAnswersStay(String question) throws Exception {
+        for (Class<?> mod : List.of(mod1122, mod1710)) {
+            for (Class<?> itself : List.of(legacyconnector.v1_12_2.net.minecraft.client.gui.GuiMainMenu.class, legacyconnector.v1_7_10.net.minecraft.client.gui.GuiMainMenu.class)) {
+                assertEquals(true, ask(mod, question, bare(itself)), "the class itself: " + itself.getName());
+            }
+            for (Class<?> other : List.of(Own1122.class, Own1710.class, ModernScreens1122.ChatView.class, ModernViews1710.Options.class, String.class)) {
+                assertEquals(false, ask(mod, question, bare(other)), other.getName());
+            }
         }
     }
 

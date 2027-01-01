@@ -416,7 +416,8 @@ public final class Vanilla1122 {
             return new VanillaFood(nutrition, nutrition == 0 ? 0F : food.saturation() / (nutrition * 2F),
                     isWolfMeat(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(modern)));
         }
-        return new VanillaItem();
+        var id = modern == null ? null : net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(modern);
+        return id != null && id.getNamespace().equals("minecraft") && PLAIN_ITEMS.contains(id.getPath()) ? new PlainItem() : new VanillaItem();
     }
 
     /**
@@ -1451,7 +1452,7 @@ public final class Vanilla1122 {
     }
 
     /** One of {@link #PLAIN}: no property, every metadata is the one state, as 1.12.2's {@code Block} answers. */
-    private static final class PlainBlock extends VanillaBlock {
+    private static final class PlainBlock extends VanillaBlock implements org.kylebeep.legacyconnector.compat.jdk.GameClasses.Exactly {
         PlainBlock() {
             super(Material.ROCK);
         }
@@ -1754,8 +1755,18 @@ public final class Vanilla1122 {
         }
     }
 
-    /** A vanilla item as a legacy object. Many of these were a plain {@code Item}, others (coal, a clock) of a class of their own: it does not say which. */
-    public static final class VanillaItem extends Item implements org.kylebeep.legacyconnector.compat.jdk.GameClasses.Subclass {
+    /** The items 1.12.2 made of its class {@code Item} itself ({@code Item.registerItems}), by the names of today. */
+    private static final java.util.Set<String> PLAIN_ITEMS = java.util.Set.of("diamond", "iron_ingot", "gold_ingot", "stick", "bowl", "feather", "gunpowder", "wheat", "flint",
+            "leather", "brick", "clay_ball", "paper", "slime_ball", "glowstone_dust", "bone", "sugar", "blaze_rod", "ghast_tear", "gold_nugget", "fermented_spider_eye",
+            "blaze_powder", "magma_cream", "glistering_melon_slice", "emerald", "nether_brick", "quartz", "prismarine_shard", "prismarine_crystals", "rabbit_foot",
+            "rabbit_hide", "iron_horse_armor", "golden_horse_armor", "diamond_horse_armor", "popped_chorus_fruit", "dragon_breath", "totem_of_undying", "shulker_shell",
+            "iron_nugget");
+
+    /** One of {@link #PLAIN_ITEMS}. */
+    private static final class PlainItem extends VanillaItem implements org.kylebeep.legacyconnector.compat.jdk.GameClasses.Exactly {}
+
+    /** A vanilla item as a legacy object. Save for {@link PlainItem} it was of a class of its own (coal, a clock) or is a later one. */
+    public static sealed class VanillaItem extends Item implements org.kylebeep.legacyconnector.compat.jdk.GameClasses.Subclass permits PlainItem {
     }
 
     /**
