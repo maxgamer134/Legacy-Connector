@@ -1,0 +1,6 @@
+{"suite": "mekanism1201-module-settings",
+ "jars": [
+  {"line": [".", "Mekanism-1.21.1-10.7"], "file": "Ce6I4WUE__Mekanism-1.21.1-10.7.19.85.jar", "project": "Ce6I4WUE", "version": "5KzzycBT", "size": 11976009, "sha1": "b78945c40cfe7640408f3fd1e44da385a8c8b805", "sha512": "66745825330a98f3e4a5ea3a44aff8b00870f715c144edc38dd2f61b4240589600b58ae89efac3b54dbb5aa430b1059dac1a28fd71cac5cc9002bbeb5ba3f22b", "url": "https://cdn.modrinth.com/data/Ce6I4WUE/versions/5KzzycBT/Mekanism-1.21.1-10.7.19.85.jar"},
+  {"line": ["1.20.1", "GravitationalModulatingAdditionalUnit-1.20.1-3.5"], "file": "GravitationalModulatingAdditionalUnit-1.20.1-3.5.jar", "project": "curseforge", "version": "6891560", "size": 40716, "sha1": "60016ea5af55d6ee18e7ab8dcf18825b1867ace2", "sha512": "ed00fcd5059045cd3e516fd2a75c4790c9e4cab4a93d6c873f7e735ee7c7c562e774efb52e789b491dcd414335e3dd3c187dd766317a9e8cdd5e1346bd3dfcaf", "url": "https://mediafilez.forgecdn.net/files/6891/560/GravitationalModulatingAdditionalUnit-1.20.1-3.5.jar"}
+ ],
+ "missing": []}

@@ -1,0 +1,27 @@
+# BiggerReactors 0.6.0-beta.1.4 for 1.18.2 WITHOUT Mekanism: its reactor coolant port, turbine fluid port and heat exchanger fluid port ask for Mekanism's
+# gas capability in static initialisers. The mod must load, its blocks must be there and the three ports must get their block entities.
+# Control: a build without the stand-in for that class stops with NoClassDefFoundError mekanism/api/chemical/IChemicalHandler.
+failures: all
+mods: 1.18.2 biggerreactors-1.18.2-0.6.0-beta.1.4
+mods: 1.18.2 phosphophyllite-1.18.2-0.6.0-beta.1.6
+mods: 1.18.2 quartz-1.18.2-0.0.0-beta.1.4
+world: minecraft:flat
+wait 60
+expect ^LOADED true mekanism false$ :: 'LOADED '+Java.type('net.neoforged.fml.ModList').get().isLoaded('biggerreactors')+' mekanism '+Java.type('net.neoforged.fml.ModList').get().isLoaded('mekanism')
+expect ^BLOCKS (3[0-9]|[4-9][0-9])$ :: (function(){var i=Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK.keySet().iterator(),n=0;while(i.hasNext())if(i.next().getNamespace()=='biggerreactors')n++;return 'BLOCKS '+n})()
+cmd /gamemode creative @s
+cmd /time set day
+cmd /weather clear
+cmd /fill -8 148 -8 8 148 8 minecraft:smooth_stone
+cmd /fill -8 149 -8 8 156 8 minecraft:air
+cmd /setblock -2 149 3 biggerreactors:reactor_coolant_port
+cmd /setblock 0 149 3 biggerreactors:turbine_fluid_port
+cmd /setblock 2 149 3 biggerreactors:heat_exchanger_fluid_port
+cmd /setblock -3 149 3 biggerreactors:reactor_casing
+cmd /setblock 3 149 3 biggerreactors:reactor_terminal
+cmd /tp @s 0.5 149 0.5 0 15
+wait 60
+expect ^PORTS ReactorCoolantPortTile TurbineFluidPortTile HeatExchangerFluidPortTile$ :: (function(){var P=Java.type('net.minecraft.core.BlockPos'),l=server.overworld(),o='PORTS';[-2,0,2].forEach(function(x){var p=new P(x,149,3),b=l.getChunkAt(p).getBlockEntity(p);o+=' '+(b==null?'none':b.getClass().getSimpleName())});return o})()
+shot reactor-ports
+logabsent NoClassDefFoundError: mekanism
+logabsent NoClassDefFoundError: org/kylebeep

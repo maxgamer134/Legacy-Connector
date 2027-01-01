@@ -1,0 +1,44 @@
+# A 1.20.1 add-on's MekaSuit module on Mekanism's native 1.21.1 build: it makes its settings in ICustomModule.init (a method 1.21.1 lacks) and keeps them as fields.
+# They must be in the module tweaker's screen; clicking them must reach the server and the add-on's own code there, and stay after closing and opening the world.
+# Shots: the screen before and after the clicks (one switch and the speed slider moved).
+mods: . Mekanism-1.21.1-10.7
+mods: 1.20.1 GravitationalModulatingAdditionalUnit-1.20.1-3.5
+world: minecraft:flat
+failures: all
+wait 40
+expect ^LOADED mekanism 10\.7\.19\S*, gravitationalmodulatingunittweaks (?!no\b)[^ ,]+$ :: (function(){var M=Java.type('net.neoforged.fml.ModList').get();return 'LOADED '+['mekanism','gravitationalmodulatingunittweaks'].map(function(i){return i+' '+(M.isLoaded(i)?M.getModContainerById(i).get().getModInfo().getVersion():'no')}).join(', ')})()
+cmd /gamemode survival @s
+cmd /time set noon
+cmd /tp @s 0.5 -60 0.5 0 0
+js function lgServer(f){var r='not run';server.executeBlocking(function(){try{r=f(server.getPlayerList().getPlayers().get(0))}catch(e){r='ERR '+e}});return ''+r} 'ok'
+js function lgClient(f){var r='not run';mc.executeBlocking(function(){try{r=f()}catch(e){r='ERR '+e}});return ''+r} 'ok'
+js function lgModule(p){return Java.type('mekanism.common.content.gear.ModuleHelper').get().getModuleContainer(p.getItemBySlot(Java.type('net.minecraft.world.entity.EquipmentSlot').CHEST))} 'ok'
+js function lgWear(item,mods){return lgServer(function(p){var L=Java.type('net.minecraft.resources.ResourceLocation'),s=new (Java.type('net.minecraft.world.item.ItemStack'))(Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.get(L.parse(item))),H=Java.type('mekanism.common.content.gear.ModuleHelper').get(),o=[];mods.forEach(function(m){H.getModuleContainer(s).addModule(server.registryAccess(),s,Java.type('mekanism.api.MekanismAPI').MODULE_REGISTRY.getHolder(L.parse(m)).get(),1);o.push(H.getModuleContainer(s).modules().size())});var e=s.getCapability(Java.type('net.neoforged.neoforge.capabilities.Capabilities$EnergyStorage').ITEM);for(var i=0;i<20;i++)e.receiveEnergy(2000000000,false);p.setItemSlot(Java.type('net.minecraft.world.entity.EquipmentSlot').CHEST,s);return 'worn '+o.join(' ')+' energy '+(e.getEnergyStored()>0)})} 'ok'
+js function lgSet(p){var m=Java.type('giselle.gmut.common.content.gear.mekasuit.EntityModuleHelper').getEnabledGMAUModule(p);if(m==null)return 'no module';var c=m.getCustomInstance();return 'fly '+c.getFlyAlways().get()+' stop '+c.getStopImmediately().get()+' fov '+c.getFixFOV().get()+' speed '+c.getVerticalSpeed().get().name()+' mute '+c.getMuteModulatingSound().get()} 'ok'
+expect ^worn 1 2 energy true$ :: lgWear('mekanism:mekasuit_bodyarmor',['mekanism:gravitational_modulating_unit','gravitationalmodulatingunittweaks:gravitational_modulating_additional_unit'])
+wait 20
+# the defaults the add-on made its settings with
+expect ^fly false stop true fov false speed OFF mute false$ :: lgServer(function(p){return lgSet(p)})
+expect ^asked$ :: lgClient(function(){var G=Java.type('mekanism.common.network.to_server.PacketOpenGui');mc.getConnection().send(new G(Java.type('mekanism.common.network.to_server.PacketOpenGui$GuiType').MODULE_TWEAKER));return 'asked'})
+wait 20
+expect GuiModuleTweaker$ :: mc.screen==null?'none':mc.screen.getClass().getName()
+js function lgField(o,c,n){var f=Java.type(c).class.getDeclaredField(n);f.setAccessible(true);return f.get(o)} 'ok'
+js var lgG='mekanism.client.gui.element.custom.module.'; 'ok'
+js function lgPart(){return lgField(mc.screen,'mekanism.client.gui.GuiModuleTweaker','moduleScreen')} 'ok'
+js function lgPick(id){return lgClient(function(){var c='mekanism.client.gui.element.scroll.GuiModuleScrollList',m=Java.type(c).class.getDeclaredMethod('setSelected',Java.type('mekanism.api.gear.ModuleData').class);m.setAccessible(true);m.invoke(lgField(mc.screen,'mekanism.client.gui.GuiModuleTweaker','scrollList'),Java.type('mekanism.api.MekanismAPI').MODULE_REGISTRY.get(Java.type('net.minecraft.resources.ResourceLocation').parse(id)));var o=[],i=lgField(lgPart(),lgG+'GuiModuleScreen','miniElements').keySet().iterator();while(i.hasNext())o.push(i.next().getPath());return 'settings '+o.join(' ')})} 'ok'
+js function lgClick(name,part,y){return lgClient(function(){var s=lgPart(),e=null,M=lgG+'MiniElement',i=lgField(s,lgG+'GuiModuleScreen','miniElements').entrySet().iterator();while(i.hasNext()){var n=i.next();if(n.getKey().getPath()==name)e=n.getValue()}if(e==null)return 'no '+name;var x=s.getX()+lgField(e,M,'xPos')+(part<0?8:10+lgField(e,lgG+'EnumToggle','BAR_LENGTH')*part),t=s.getY()+lgField(e,M,'yPos')+y,k=0;while(t-s.getCurrentSelection()>s.getY()+s.getHeight()-8&&k++<200)mc.screen.mouseScrolled(s.getX()+20,s.getY()+20,0,-1);t-=s.getCurrentSelection();mc.screen.mouseClicked(x,t,0);mc.screen.mouseReleased(x,t,0);return 'clicked '+name})} 'ok'
+expect ^settings (?=.*fly_always)(?=.*stop_immediately)(?=.*fix_fov)(?=.*vertical_speed)(?=.*mute_modulating_sound) :: lgPick('gravitationalmodulatingunittweaks:gravitational_modulating_additional_unit')
+wait 20
+shot mekanism1201-module-settings-before
+expect ^clicked fly_always$ :: lgClick('fly_always',-1,15)
+wait 10
+expect ^clicked vertical_speed$ :: lgClick('vertical_speed',0.75,13)
+wait 20
+shot mekanism1201-module-settings-after
+expect ^server fly true stop true fov false speed HIGH mute false$ :: lgServer(function(p){return 'server '+lgSet(p)})
+expect ^client fly true stop true fov false speed HIGH mute false$ :: lgClient(function(){return 'client '+lgSet(mc.player)})
+expect ^closed$ :: lgClient(function(){mc.player.closeContainer();return 'closed'})
+reload
+wait 40
+expect ^again fly true stop true fov false speed HIGH mute false$ :: lgServer(function(p){return 'again '+lgSet(p)})
+logabsent Exception caught during firing event|NoSuchMethodError|AbstractMethodError|NoSuchFieldError|IncompatibleClassChangeError|NoClassDefFoundError|VerifyError|Error rendering|Rendering entity in world

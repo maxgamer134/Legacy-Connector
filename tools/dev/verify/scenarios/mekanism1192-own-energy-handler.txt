@@ -1,0 +1,39 @@
+# A 1.19.2 mod's own energy handler of Mekanism's kind (IStrictEnergyHandler over Mekanism 10.3's numbers with decimals) on Mekanism's native 1.21.1 build, which counts whole joules.
+# Phosphophyllite's power black hole takes any energy, its power white hole gives any; both offer Mekanism's kind beside Forge's, and Mekanism asks for its own kind first.
+# Without the repair Mekanism only finds the Forge energy of the two blocks. Shot: an energy cube in front of the black hole, before and after it has run empty.
+mods: . Mekanism-1.21.1-10.7
+mods: 1.19.2 phosphophyllite-1.19.2-0.6.0-beta.8
+world: minecraft:flat
+failures: all
+wait 40
+expect ^LOADED mekanism 10\.7\.19\S*, phosphophyllite (?!no\b)[^ ,]+$ :: (function(){var M=Java.type('net.neoforged.fml.ModList').get();return 'LOADED '+['mekanism','phosphophyllite'].map(function(i){return i+' '+(M.isLoaded(i)?M.getModContainerById(i).get().getModInfo().getVersion():'no')}).join(', ')})()
+cmd /gamemode creative @s
+cmd /time set noon
+cmd /weather clear
+js function lgServer(f){var r='not run';server.executeBlocking(function(){try{r=f(server.getPlayerList().getPlayers().get(0))}catch(e){r='ERR '+e}});return ''+r} 'ok'
+js function lgPos(x,y,z){return new (Java.type('net.minecraft.core.BlockPos'))(x,y,z)} 'ok'
+js var lgThen=0; function lgClock(){return lgServer(function(){var t=server.overworld().getGameTime(),r='frozen '+server.tickRateManager().isFrozen()+' grew '+(t>lgThen);lgThen=t;return r})} 'ok'
+cmd /setblock -2 -59 4 phosphophyllite:power_black_hole
+cmd /setblock 2 -59 4 phosphophyllite:power_white_hole
+cmd /tp @s 0.5 -60 0.5 0 5
+wait 20
+js function lgHandler(x){var l=server.overworld(),p=lgPos(x,-59,4);return Java.type('mekanism.common.integration.energy.EnergyCompatUtils').getStrictEnergyHandler(l,p,l.getBlockState(p),l.getBlockEntity(p),Java.type('net.minecraft.core.Direction').WEST)} 'ok'
+js function lgKind(x){return lgServer(function(){var h=lgHandler(x);return 'kind '+(h==null?'none':h.getClass().getName())})} 'ok'
+js var lgAct=Java.type('mekanism.api.Action'); 'ok'
+expect ^kind net\.roguelogix\.phosphophyllite\.energy\.EnergyHandlerWrappers\$Mekanism\$FromWrapper$ :: lgKind(-2)
+expect ^kind net\.roguelogix\.phosphophyllite\.energy\.EnergyHandlerWrappers\$Mekanism\$FromWrapper$ :: lgKind(2)
+# joules in and out; the mod counts Forge energy, 2.5 J each: nothing of 1000 J is left over, and 1000 J come out
+expect ^black has 0 left 0 gives 0$ :: lgServer(function(){var h=lgHandler(-2);return 'black has '+h.getEnergy(0)+' left '+h.insertEnergy(1000,lgAct.EXECUTE)+' gives '+h.extractEnergy(1000,lgAct.SIMULATE)})
+expect ^white has energy true gives 1000$ :: lgServer(function(){var h=lgHandler(2);return 'white has energy '+(h.getEnergy(0)>1000000000)+' gives '+h.extractEnergy(1000,lgAct.EXECUTE)})
+# in the world: a cube's front puts its energy out
+cmd /setblock -3 -59 4 mekanism:ultimate_energy_cube[facing=east]
+expect ^cube 50000000$ :: lgServer(function(){var b=server.overworld().getBlockEntity(lgPos(-3,-59,4));b.configComponent.getConfig(Java.type('mekanism.common.lib.transmitter.TransmissionType').ENERGY).setEjecting(false);b.getEnergyContainer().setEnergy(50000000);return 'cube '+b.getEnergyContainer().getEnergy()})
+expect ^frozen false grew true$ :: lgClock()
+wait 20
+shot mekanism1192-own-energy-handler-full
+expect ^cube 50000000$ :: lgServer(function(){var b=server.overworld().getBlockEntity(lgPos(-3,-59,4)),r='cube '+b.getEnergyContainer().getEnergy();b.configComponent.getConfig(Java.type('mekanism.common.lib.transmitter.TransmissionType').ENERGY).setEjecting(true);return r})
+wait 400
+expect ^frozen false grew true$ :: lgClock()
+expect ^cube 0$ :: lgServer(function(){return 'cube '+server.overworld().getBlockEntity(lgPos(-3,-59,4)).getEnergyContainer().getEnergy()})
+shot mekanism1192-own-energy-handler-empty
+logabsent Exception caught during firing event|NoSuchMethodError|AbstractMethodError|NoSuchFieldError|IncompatibleClassChangeError|NoClassDefFoundError|VerifyError|Error rendering|Rendering entity in world

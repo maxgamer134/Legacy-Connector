@@ -1,0 +1,6 @@
+{"suite": "mekanism1192-own-energy-handler",
+ "jars": [
+  {"line": [".", "Mekanism-1.21.1-10.7"], "file": "Ce6I4WUE__Mekanism-1.21.1-10.7.19.85.jar", "project": "Ce6I4WUE", "version": "5KzzycBT", "size": 11976009, "sha1": "b78945c40cfe7640408f3fd1e44da385a8c8b805", "sha512": "66745825330a98f3e4a5ea3a44aff8b00870f715c144edc38dd2f61b4240589600b58ae89efac3b54dbb5aa430b1059dac1a28fd71cac5cc9002bbeb5ba3f22b", "url": "https://cdn.modrinth.com/data/Ce6I4WUE/versions/5KzzycBT/Mekanism-1.21.1-10.7.19.85.jar"},
+  {"line": ["1.19.2", "phosphophyllite-1.19.2-0.6.0-beta.8"], "file": "phosphophyllite-1.19.2-0.6.0-beta.8.jar", "project": "curseforge", "version": "4747330", "size": 1267671, "sha1": "8e1cd06a12724524d2160aeff75a698ecf79ad0b", "sha512": "10ba422300a0e188e0d64e5d0c96e3b65ef4b1038272d3510acc56bf84d29cb0ec02f75f6d25e2cb090af146269544aac508dd641d769118d5c9c0a1dfa5c515", "url": "https://mediafilez.forgecdn.net/files/4747/330/phosphophyllite-1.19.2-0.6.0-beta.8.jar"}
+ ],
+ "missing": []}

@@ -1,0 +1,59 @@
+# A 1.20.1 add-on's create:mixing recipe asks for a potion fluid by its nbt (1000 mB of "Potion": "minecraft:mundane"), played on Create's native 1.21.1 build, where a
+# potion fluid keeps its potion in data components. Two superheated basins get the same items; the left one holds the mundane potion, the right one the awkward one.
+# Only the left one may mix. Then the right basin is emptied and gets the mundane potion too, and mixes: its machine was running all along.
+# Shots: the two basins with their mixers before and after.
+mods: . create-1.21.1-6.0.10
+mods: . irons_spellbooks-1.21.1-3.16.5
+mods: . irons_lib-1.21.1-2.5.0
+mods: . curios-neoforge-9.6.1
+mods: . geckolib-neoforge-1.21.1-4.9.6
+mods: . player-animation-lib-forge-2.0.4
+mods: 1.20.1 create_wizardry-1.20.1-0.4.2
+world: minecraft:flat
+failures: all
+wait 40
+expect ^LOADED create 6\.0\.10\S*, create_wizardry (?!no\b)[^ ,]+$ :: (function(){var M=Java.type('net.neoforged.fml.ModList').get();return 'LOADED '+['create','create_wizardry'].map(function(i){return i+' '+(M.isLoaded(i)?M.getModContainerById(i).get().getModInfo().getVersion():'no')}).join(', ')})()
+cmd /gamemode creative @s
+cmd /time set noon
+cmd /weather clear
+js function lgServer(f){var r='not run';server.executeBlocking(function(){try{r=f(server.getPlayerList().getPlayers().get(0))}catch(e){r='ERR '+e}});return ''+r} 'ok'
+js function lgBasin(x){return new (Java.type('net.minecraft.core.BlockPos'))(x,-59,4)} 'ok'
+js function lgCap(x,kind){return server.overworld().getCapability(Java.type('net.neoforged.neoforge.capabilities.Capabilities$'+kind).BLOCK,lgBasin(x),Java.type('net.minecraft.core.Direction').UP)} 'ok'
+js function lgPour(x,potion){return lgServer(function(){var C=Java.type('net.minecraft.world.item.alchemy.PotionContents'),f=Java.type('com.simibubi.create.content.fluids.potion.PotionFluidHandler').getFluidFromPotion(new C(Java.type('net.minecraft.world.item.alchemy.Potions')[potion]),Java.type('com.simibubi.create.content.fluids.potion.PotionFluid$BottleType').REGULAR,1000);return 'poured '+lgCap(x,'FluidHandler').fill(f,Java.type('net.neoforged.neoforge.fluids.capability.IFluidHandler$FluidAction').EXECUTE)})} 'ok'
+js function lgItems(x){return lgServer(function(){var I=Java.type('net.minecraft.world.item.Items'),S=Java.type('net.minecraft.world.item.ItemStack'),h=lgCap(x,'ItemHandler'),left=0;[[I.NETHER_WART,2],[I.BLAZE_POWDER,1],[I.GOLD_NUGGET,1]].forEach(function(e){left+=Java.type('net.neoforged.neoforge.items.ItemHandlerHelper').insertItemStacked(h,new S(e[0],e[1]),false).getCount()});return 'left over '+left})} 'ok'
+js function lgFluids(x){return lgServer(function(){var h=lgCap(x,'FluidHandler'),o=[];for(var i=0;i<h.getTanks();i++){var f=h.getFluidInTank(i);if(!f.isEmpty())o.push(Java.type('net.minecraft.core.registries.BuiltInRegistries').FLUID.getKey(f.getFluid())+' '+f.getAmount())}return 'basin '+o.join(' + ')})} 'ok'
+cmd /setblock -3 -60 4 create:blaze_burner[blaze=seething,facing=north]{fuelLevel:2,burnTimeRemaining:10000}
+cmd /setblock 3 -60 4 create:blaze_burner[blaze=seething,facing=north]{fuelLevel:2,burnTimeRemaining:10000}
+cmd /setblock -3 -59 4 create:basin
+cmd /setblock 3 -59 4 create:basin
+wait 10
+expect ^poured 1000$ :: lgPour(-3,'MUNDANE')
+expect ^poured 1000$ :: lgPour(3,'AWKWARD')
+expect ^left over 0$ :: lgItems(-3)
+expect ^left over 0$ :: lgItems(3)
+cmd /tp @s 0.5 -56 0.5 0 45
+wait 20
+shot create1201-potion-mixing-before
+cmd /setblock -3 -57 4 create:mechanical_mixer
+cmd /setblock 3 -57 4 create:mechanical_mixer
+cmd /setblock -2 -57 4 create:cogwheel[axis=y]
+cmd /setblock 4 -57 4 create:cogwheel[axis=y]
+cmd /setblock -2 -58 4 create:creative_motor[facing=up]{ScrollValue:128}
+cmd /setblock 4 -58 4 create:creative_motor[facing=up]{ScrollValue:128}
+wait 60
+expect ^speed 128 128$ :: lgServer(function(){var P=Java.type('net.minecraft.core.BlockPos');return 'speed '+[-3,3].map(function(x){return Math.round(Math.abs(server.overworld().getBlockEntity(new P(x,-57,4)).getSpeed()))}).join(' ')})
+wait 500
+expect ^basin create_wizardry:netherward_tincture 250$ :: lgFluids(-3)
+# one potion is not another: the awkward potion and its items are untouched
+expect ^basin create:potion 1000$ :: lgFluids(3)
+shot create1201-potion-mixing-after
+cmd /setblock 3 -59 4 minecraft:air
+cmd /kill @e[type=item]
+cmd /setblock 3 -59 4 create:basin
+wait 10
+expect ^left over 0$ :: lgItems(3)
+expect ^poured 1000$ :: lgPour(3,'MUNDANE')
+wait 500
+expect ^basin create_wizardry:netherward_tincture 250$ :: lgFluids(3)
+shot create1201-potion-mixing-both
+logabsent Exception caught during firing event|NoSuchMethodError|AbstractMethodError|NoSuchFieldError|IncompatibleClassChangeError|NoClassDefFoundError|VerifyError|Error rendering|Rendering entity in world

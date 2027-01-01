@@ -1,0 +1,39 @@
+# A 1.20.1 add-on of Create on Create's native 1.21.1 build: its tank draws the fluid through ForgeCatnipServices.FLUID_RENDERER, and the client learns the contents only
+# from the add-on's own packet, a SimplePacketBase (neither class is in the 1.21.1 build). The first bucket is poured by the player; the rest comes in through
+# the tank's fluid capability, which tells the client nothing but by that packet. The second tank shares the first one's contents, as the mod means it.
+# Shots: the tanks with one bucket of lava, then nearly full (the fluid higher in both).
+mods: . create-1.21.1-6.0.10
+mods: 1.20.1 createutilities-0.3.2
+world: minecraft:flat
+failures: all
+wait 40
+expect ^LOADED create 6\.0\.10\S*, createutilities (?!no\b)[^ ,]+$ :: (function(){var M=Java.type('net.neoforged.fml.ModList').get();return 'LOADED '+['create','createutilities'].map(function(i){return i+' '+(M.isLoaded(i)?M.getModContainerById(i).get().getModInfo().getVersion():'no')}).join(', ')})()
+cmd /gamemode creative @s
+cmd /time set noon
+cmd /weather clear
+cmd /tp @s 0.5 -60 0.5 0 25
+js function lgServer(f){var r='not run';server.executeBlocking(function(){try{r=f(server.getPlayerList().getPlayers().get(0))}catch(e){r='ERR '+e}});return ''+r} 'ok'
+js function lgClient(f){var r='not run';mc.executeBlocking(function(){try{r=f()}catch(e){r='ERR '+e}});return ''+r} 'ok'
+js function lgPos(x,y,z){return new (Java.type('net.minecraft.core.BlockPos'))(x,y,z)} 'ok'
+js function lgUse(x,y,z){return lgClient(function(){var V=Java.type('net.minecraft.world.phys.Vec3'),h=new (Java.type('net.minecraft.world.phys.BlockHitResult'))(new V(x+0.5,y+1,z+0.5),Java.type('net.minecraft.core.Direction').UP,lgPos(x,y,z),false);return 'used '+mc.gameMode.useItemOn(mc.player,Java.type('net.minecraft.world.InteractionHand').MAIN_HAND,h).consumesAction()})} 'ok'
+js function lgTank(level,x){var f=level.getBlockEntity(lgPos(x,-60,3)).getFluidStorage().getFluid();return f.isEmpty()?'empty':Java.type('net.minecraft.core.registries.BuiltInRegistries').FLUID.getKey(f.getFluid())+' '+f.getAmount()} 'ok'
+cmd /item replace entity @s weapon.mainhand with createutilities:void_tank 2
+wait 10
+expect ^used true$ :: lgUse(-1,-61,3)
+wait 10
+expect ^used true$ :: lgUse(1,-61,3)
+wait 10
+cmd /item replace entity @s weapon.mainhand with minecraft:lava_bucket
+wait 10
+expect ^used true$ :: lgUse(-1,-60,3)
+wait 20
+expect ^server minecraft:lava 1000, minecraft:lava 1000$ :: lgServer(function(){return 'server '+lgTank(server.overworld(),-1)+', '+lgTank(server.overworld(),1)})
+expect ^client minecraft:lava 1000, minecraft:lava 1000$ :: lgClient(function(){return 'client '+lgTank(mc.level,-1)+', '+lgTank(mc.level,1)})
+cmd /item replace entity @s weapon.mainhand with minecraft:air
+wait 10
+shot create1201-void-tank-one-bucket
+expect ^filled [1-9]\d+ of [1-9]\d+$ :: lgServer(function(){var h=server.overworld().getCapability(Java.type('net.neoforged.neoforge.capabilities.Capabilities$FluidHandler').BLOCK,lgPos(-1,-60,3),Java.type('net.minecraft.core.Direction').UP),n=Math.floor(h.getTankCapacity(0)*3/4);return 'filled '+h.fill(new (Java.type('net.neoforged.neoforge.fluids.FluidStack'))(Java.type('net.minecraft.world.level.material.Fluids').LAVA,n),Java.type('net.neoforged.neoforge.fluids.capability.IFluidHandler$FluidAction').EXECUTE)+' of '+h.getTankCapacity(0)})
+wait 20
+expect ^client knows it true$ :: (function(){var a=lgServer(function(){return lgTank(server.overworld(),-1)}),b=lgClient(function(){return lgTank(mc.level,1)});return 'client knows it '+(a==b&&a!='minecraft:lava 1000')+(a==b?'':' '+a+' / '+b)})()
+shot create1201-void-tank-full
+logabsent Exception caught during firing event|NoSuchMethodError|AbstractMethodError|NoSuchFieldError|IncompatibleClassChangeError|NoClassDefFoundError|VerifyError|Error rendering|Rendering entity in world
