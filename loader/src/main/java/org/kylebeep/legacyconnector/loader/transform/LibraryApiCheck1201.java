@@ -147,4 +147,9 @@ public final class LibraryApiCheck1201 {
         }
         return sb.toString();
     }
+
+    /** Whether the jars of this Minecraft version are written with MCP's names of the game's classes (Forge up to 1.16.5). */
+    public static boolean hasOldNames(String source) {
+        return Mcp1165Names.of(source) != null;
+    }
 }

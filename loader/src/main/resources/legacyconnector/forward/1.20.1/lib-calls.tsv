@@ -1149,8 +1149,6 @@ org/embeddedt/embeddium/impl/gui/EmbeddiumOptions	writeChanges	()V	org/embeddedt
 # an option or a group without an id is refused now: the builder starts with the id 0.3 fell back to
 org/embeddedt/embeddium/api/options/structure/OptionImpl	createBuilder	(Ljava/lang/Class;Lorg/embeddedt/embeddium/api/options/structure/OptionStorage;)Lorg/embeddedt/embeddium/api/options/structure/OptionImpl$Builder;	EmbeddiumCompat	optionBuilder	(Ljava/lang/Class;Ljava/lang/Object;)Ljava/lang/Object;
 org/embeddedt/embeddium/api/options/structure/OptionGroup	createBuilder	()Lorg/embeddedt/embeddium/api/options/structure/OptionGroup$Builder;	EmbeddiumCompat	groupBuilder	()Ljava/lang/Object;
-# Player Animation Lib 1.x (0.4 to 1.0) to 2.x: an animation of the registry is an IPlayable now (a KeyframeAnimation for every file of the library's own formats)
-dev/kosmx/playerAnim/minecraftApi/PlayerAnimationRegistry	getAnimation	(Lnet/minecraft/resources/ResourceLocation;)Ldev/kosmx/playerAnim/core/data/KeyframeAnimation;	PlayerAnimatorCompat	getAnimation	(Lnet/minecraft/resources/ResourceLocation;)Ljava/lang/Object;
 # playerAnimator 1 to 2: the registry answers any playable animation, not only the key frame one
 dev/kosmx/playerAnim/minecraftApi/PlayerAnimationRegistry	getAnimation	(Lnet/minecraft/resources/ResourceLocation;)Ldev/kosmx/playerAnim/core/data/KeyframeAnimation;	org/kylebeep/legacyconnector/compat/playeranim/PlayerAnimData	getAnimation	(Lnet/minecraft/resources/ResourceLocation;)Ljava/lang/Object;
 # its reader of the own format enabled every axis of a part that has a key frame, and no longer does

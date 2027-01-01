@@ -234,7 +234,7 @@ class LibraryFallbackTest {
         assertNull(SideBySidePlanner.plan(List.of(dep), Set.of("playeranimator"), new Properties(), List.of()).notes().get(dep));
         dep.sourceVersion = LegacyVersion.V1_18_2; // no row from there on: the library itself has no such class since 1.0
         String note = String.valueOf(SideBySidePlanner.plan(List.of(dep), Set.of("playeranimator"), new Properties(), List.of()).notes().get(dep));
-        assertTrue(note.contains("IBendHelper") && note.contains("installing the 1.18.2 copy"), note);
+        assertTrue(note.contains("IBendHelper") && note.contains("install the 1.18.2 copy"), note);
     }
 
     @Test
@@ -271,6 +271,19 @@ class LibraryFallbackTest {
         old.sourceVersion = LegacyVersion.V1_16_5;
         String note = String.valueOf(SideBySidePlanner.plan(List.of(old), Set.of("kuma_api"), new Properties(), List.of()).notes().get(old));
         assertTrue(note.contains("install the 1.16.5 copy of the library too"), note);
+    }
+
+    @Test
+    void theInstalledCopyOfAnOlderModsVersionIsUsedAlsoWhenTheNativeBuildWouldLink(@TempDir Path dir) throws IOException {
+        nativeBuild(dir, "old");
+        LegacyJar old = legacy(dependentJar(dir), "dep"), lib = legacy(libJar(dir, List.of()), "kuma_api");
+        old.sourceVersion = lib.sourceVersion = LegacyVersion.V1_16_5;
+        SideBySidePlanner.Result r = SideBySidePlanner.plan(List.of(old, lib), Set.of("kuma_api"), new Properties(), List.of());
+        assertEquals("kuma_api_l1201", r.plan().unit(LegacyVersion.V1_16_5, "kuma_api").newId());
+        // without a mod of its version nobody needs it
+        old.sourceVersion = LegacyVersion.V1_20_1;
+        lib.mods.get(0).fmlIdOverride = null;
+        assertNull(SideBySidePlanner.plan(List.of(old, lib), Set.of("kuma_api"), new Properties(), List.of()).plan().unit(LegacyVersion.V1_16_5, "kuma_api"));
     }
 
     @Test
