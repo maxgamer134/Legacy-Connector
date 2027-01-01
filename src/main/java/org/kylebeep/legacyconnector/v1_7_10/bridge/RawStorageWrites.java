@@ -33,6 +33,18 @@ public final class RawStorageWrites {
     private static final java.util.Set<LevelChunk> SKY = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
     private static final int PER_BLOCK_SKY = 64;
 
+    static {
+        // a write after the last tick (while the server stops) must not wait for the first tick of the next world
+        org.kylebeep.legacyconnector.core.WorldStateReset.onServerStopped(RawStorageWrites::forget);
+    }
+
+    private static void forget() {
+        LIGHT.clear();
+        CHANGES.clear();
+        SKY.clear();
+        BLOCK_ENTITIES.clear();
+    }
+
     private static void listen() {
         if (listening) return;
         listening = true;

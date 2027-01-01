@@ -473,15 +473,15 @@ net/minecraft/world/item/Item	getItemCategory	()Lorg/kylebeep/legacyconnector/v1
 net/minecraft/world/item/Item	$get$category	()Lorg/kylebeep/legacyconnector/v1_19_2/migrate/LegacyCreativeModeTab1192;	Tabs1192	getItemCategory
 net/minecraft/world/item/Item	$set$category	(Lorg/kylebeep/legacyconnector/v1_19_2/migrate/LegacyCreativeModeTab1192;)V	Tabs1192	setItemCategory	-
 net/minecraft/world/item/Item	fillItemCategory	(Lorg/kylebeep/legacyconnector/v1_19_2/migrate/LegacyCreativeModeTab1192;Lnet/minecraft/core/NonNullList;)V@special	Tabs1192	fillItemCategory
-net/minecraft/world/item/Item	fillItemCategory	(Lorg/kylebeep/legacyconnector/v1_19_2/migrate/LegacyCreativeModeTab1192;Lnet/minecraft/core/NonNullList;)V	Tabs1192	dispatchFill
+net/minecraft/world/item/Item	fillItemCategory	(Lorg/kylebeep/legacyconnector/v1_19_2/migrate/LegacyCreativeModeTab1192;Lnet/minecraft/core/NonNullList;)V	Tabs1192	fillAsked
 net/minecraft/world/level/block/Block	fillItemCategory	(Lorg/kylebeep/legacyconnector/v1_19_2/migrate/LegacyCreativeModeTab1192;Lnet/minecraft/core/NonNullList;)V@special	Tabs1192	fillItemCategory
 net/minecraft/world/level/block/Block	fillItemCategory	(Lorg/kylebeep/legacyconnector/v1_19_2/migrate/LegacyCreativeModeTab1192;Lnet/minecraft/core/NonNullList;)V	Tabs1192	dispatchBlockFill
 net/minecraft/world/item/Item	allowedIn	(Lorg/kylebeep/legacyconnector/v1_19_2/migrate/LegacyCreativeModeTab1192;)Z@special	Tabs1192	allowedIn
-net/minecraft/world/item/Item	allowedIn	(Lorg/kylebeep/legacyconnector/v1_19_2/migrate/LegacyCreativeModeTab1192;)Z	Tabs1192	dispatchAllowedIn
+net/minecraft/world/item/Item	allowedIn	(Lorg/kylebeep/legacyconnector/v1_19_2/migrate/LegacyCreativeModeTab1192;)Z	Tabs1192	allowedInAsked
 net/minecraft/world/item/Item	allowdedIn	(Lorg/kylebeep/legacyconnector/v1_19_2/migrate/LegacyCreativeModeTab1192;)Z@special	Tabs1192	allowedIn
-net/minecraft/world/item/Item	allowdedIn	(Lorg/kylebeep/legacyconnector/v1_19_2/migrate/LegacyCreativeModeTab1192;)Z	Tabs1192	dispatchAllowedIn
+net/minecraft/world/item/Item	allowdedIn	(Lorg/kylebeep/legacyconnector/v1_19_2/migrate/LegacyCreativeModeTab1192;)Z	Tabs1192	allowedInAsked
 net/minecraft/world/item/Item	getCreativeTabs	()Ljava/util/Collection;@special	Tabs1192	getCreativeTabs
-net/minecraft/world/item/Item	getCreativeTabs	()Ljava/util/Collection;	Tabs1192	dispatchCreativeTabs
+net/minecraft/world/item/Item	getCreativeTabs	()Ljava/util/Collection;	Tabs1192	creativeTabsAsked
 # damage sources: constants, factories and the flag builder become LegacyDamageSource1192s bound to damage types (Damage1192); EntityDamageSource and
 # IndirectEntityDamageSource -> stand-ins (mc-classes.tsv). A mod's own DamageSource subclass stands on a type made from its message id.
 net/minecraft/world/damagesource/DamageSource	<init>	(Ljava/lang/String;)V@special	=args	org/kylebeep/legacyconnector/v1_19_2/migrate/Damage1192.holderFor@0	(Lnet/minecraft/core/Holder;)V

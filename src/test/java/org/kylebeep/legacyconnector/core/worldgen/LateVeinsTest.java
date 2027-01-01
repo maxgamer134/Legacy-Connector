@@ -220,6 +220,24 @@ class LateVeinsTest {
         }
     }
 
+    /** A mod that makes a generator and a condition for every vein: the list of what it takes is written once, and no vein replaces another. */
+    @Test
+    void equalOresAreWrittenOnce() throws Exception {
+        fresh();
+        var stone = legacyconnector.v1_12_2.net.minecraft.init.Blocks.STONE;
+        Set<BlockPos> shape = whenLoaded(() -> vein1122(null));
+        for (int i = 0; i < 3; i++) vein1122(s -> s != null && s.getBlock() == stone); // holds the block, so each is an object of its own
+        int waiting = veins.blocks();
+        var written = veins.save(new net.minecraft.nbt.CompoundTag(), null);
+        assertEquals(1, written.getList("ores", net.minecraft.nbt.Tag.TAG_COMPOUND).size());
+        assertEquals(3, written.getList("chunks", net.minecraft.nbt.Tag.TAG_COMPOUND).size());
+        savedAndRead();
+        assertEquals(waiting, veins.blocks());
+        LevelChunk chunk = chunks.isRead();
+        comes();
+        assertEquals(shape, ores(chunk));
+    }
+
     /** A mod's own condition is asked, also after a restart: here it takes dirt alone. */
     @Test
     void theModsOwnConditionDecides() throws Exception {

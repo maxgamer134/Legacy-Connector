@@ -52,7 +52,7 @@ public final class EntityCompat {
     public static void setMaxUpStep(Entity entity, float height) {
         if (entity instanceof LivingEntity living) {
             var attribute = living.getAttribute(Attributes.STEP_HEIGHT);
-            if (attribute != null) attribute.setBaseValue(height);
+            if (attribute != null) org.kylebeep.legacyconnector.core.ModBaseValues.set(attribute, height);
         } else {
             org.kylebeep.legacyconnector.core.LegacyStepHeight.set(entity, height);
         }
@@ -203,7 +203,7 @@ public final class EntityCompat {
         }
         ServerLevel at = level;
         return stackHurt(stack, amount, player,
-                worn -> at == null ? worn : net.minecraft.world.item.enchantment.EnchantmentHelper.processDurabilityChange(at, stack, worn));
+                worn -> at == null ? worn : WearRandom1201.with(random, () -> net.minecraft.world.item.enchantment.EnchantmentHelper.processDurabilityChange(at, stack, worn)));
     }
 
     static boolean stackHurt(ItemStack stack, int amount, ServerPlayer player, java.util.function.IntUnaryOperator enchantments) {

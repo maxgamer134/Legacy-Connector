@@ -18,6 +18,7 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 /** 1.8 mods key EntityList.entityEggs by the numeric global entity id (#711 McFood); 1.9/1.10 by the string name. */
+@org.junit.jupiter.api.extension.ExtendWith(org.kylebeep.legacyconnector.HostTypesForTests.class)
 class EntityEggs18Test {
     @BeforeAll
     static void bootstrap() throws ReflectiveOperationException {

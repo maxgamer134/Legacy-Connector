@@ -216,7 +216,7 @@ public final class LegacyEnchantmentViews {
      */
     public static boolean supports(ItemStack stack, Holder<Enchantment> holder, boolean original) {
         LegacyEnchantment view = ownOrMixed(holder);
-        if (view == null) return original;
+        if (view == null) return ASKING.get() || !ANSWERS.get(stack.getItem().getClass()) ? original : itemSays(stack, holder, original);
         ASKING.set(Boolean.TRUE);
         try {
             return view.canEnchant(stack);
@@ -224,6 +224,46 @@ public final class LegacyEnchantmentViews {
             return original;
         } finally {
             ASKING.set(Boolean.FALSE);
+        }
+    }
+
+    /** Whether an old mod's item class has a {@code canApplyAtEnchantingTable} of its own (translated to {@code isPrimaryItemFor}). */
+    private static final ClassValue<Boolean> ANSWERS = new ClassValue<>() {
+        @Override
+        protected Boolean computeValue(Class<?> type) {
+            return answers(type, org.kylebeep.legacyconnector.util.LegacyCallers::fromTranslatedJar);
+        }
+    };
+
+    static boolean answers(Class<?> type, java.util.function.Predicate<Class<?>> translated) {
+        for (Class<?> c = type; c != null && c != net.minecraft.world.item.Item.class; c = c.getSuperclass()) {
+            if (!translated.test(c)) continue;
+            for (Method m : Declared.methods(c)) {
+                if (m.getName().equals("isPrimaryItemFor") && m.getParameterCount() == 2 && m.getParameterTypes()[0] == ItemStack.class) return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * The anvil and an item with an answer of its own: Forge's {@code Enchantment.canEnchant} was {@code canApplyAtEnchantingTable}, which asked the item, so
+     * its yes and its no counted in the anvil too. Three kinds of the game's took more items without asking: the damage enchantments every axe, thorns
+     * every armour, unbreaking everything that wears out. Enchantments of newer mods keep their own rule.
+     */
+    static boolean itemSays(ItemStack stack, Holder<Enchantment> holder, boolean original) {
+        var key = holder.unwrapKey().orElse(null);
+        if (key == null || !"minecraft".equals(key.location().getNamespace())) return original;
+        boolean anyway = switch (key.location().getPath()) {
+            case "sharpness", "smite", "bane_of_arthropods" -> stack.getItem() instanceof net.minecraft.world.item.AxeItem;
+            case "thorns" -> stack.getItem() instanceof net.minecraft.world.item.ArmorItem;
+            case "unbreaking" -> stack.isDamageableItem();
+            default -> false;
+        };
+        if (anyway) return true;
+        try {
+            return stack.getItem().isPrimaryItemFor(stack, holder);
+        } catch (RuntimeException e) {
+            return original;
         }
     }
 
