@@ -132,7 +132,7 @@ public class FeatureDecorator1171<DC extends DecoratorConfiguration1171> {
                 return List.of(CountOnEveryLayerPlacement.of(Counts1171.of(count(c))));
             case "fire":
                 // 1.16: each anywhere in the chunk at y 4 to 123
-                return List.of(CountPlacement.of(fires(count(c))), InSquarePlacement.spread(),
+                return List.of(new Placements1171.NestedCount(count(c), true), InSquarePlacement.spread(),
                         HeightRangePlacement.uniform(VerticalAnchor.absolute(4), VerticalAnchor.absolute(123)));
             case "dark_oak_tree":
                 return List.of(org.kylebeep.legacyconnector.v1_15_2.migrate.Placements1152.DarkOakSpots.INSTANCE);
@@ -150,7 +150,7 @@ public class FeatureDecorator1171<DC extends DecoratorConfiguration1171> {
                         RandomOffsetPlacement.vertical(net.minecraft.util.valueproviders.UniformInt.of(3, 9)));
             case "glowstone":
                 // 1.16: nextInt(nextInt(count) + 1) positions, each anywhere in the chunk at y 4 to 123
-                return List.of(CountPlacement.of(net.minecraft.util.valueproviders.BiasedToBottomInt.of(0, Math.max(1, count(c).getMaxValue()) - 1)),
+                return List.of(new Placements1171.NestedCount(count(c), false),
                         InSquarePlacement.spread(), HeightRangePlacement.uniform(VerticalAnchor.absolute(4), VerticalAnchor.absolute(123)));
             case "end_island":
                 return endIsland();
@@ -180,13 +180,13 @@ public class FeatureDecorator1171<DC extends DecoratorConfiguration1171> {
                 return List.of(CountPlacement.of(net.minecraft.util.valueproviders.UniformInt.of(3, 8)), InSquarePlacement.spread(),
                         HeightRangePlacement.uniform(VerticalAnchor.absolute(4), VerticalAnchor.absolute(31)));
             case "magma":
-                // 1.16: sea level - 5 + nextInt(10), the nether's is 32 (before: 63 / 2 + 1, the same)
-                PlacementModifier magma = HeightRangePlacement.uniform(VerticalAnchor.absolute(27), VerticalAnchor.absolute(36));
-                // until 1.15 the decorator took a count and chose the square itself
+                // until 1.15 the decorator took a count, chose the square itself and placed around 63 / 2 + 1 = 32 in every dimension
                 if (c instanceof org.kylebeep.legacyconnector.v1_15_2.migrate.LegacyFrequency1152 f) {
-                    return List.of(CountPlacement.of(f.count), InSquarePlacement.spread(), magma);
+                    return List.of(CountPlacement.of(f.count), InSquarePlacement.spread(),
+                            HeightRangePlacement.uniform(VerticalAnchor.absolute(27), VerticalAnchor.absolute(36)));
                 }
-                return List.of(magma);
+                // 1.16: around the dimension's own sea level (the nether's is 32)
+                return List.of(Placements1171.AroundSeaLevel.INSTANCE);
             case "range":
                 return List.of(HeightRangePlacement.of(((RangeDecoratorConfiguration1171) c).height));
             case "heightmap":
@@ -265,7 +265,7 @@ public class FeatureDecorator1171<DC extends DecoratorConfiguration1171> {
     }
 
     private static PlacementModifier countExtra(FrequencyWithExtraChanceDecoratorConfiguration1171 c) {
-        return CountPlacement.of(extra(c));
+        return new Placements1171.CountExtra(c.count, c.extraChance, c.extraCount);
     }
 
     /**

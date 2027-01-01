@@ -64,7 +64,8 @@ class Worldgen1165Test {
         // outermost first: range (extended down to above_bottom: 0 for deepslate), count, then the square of the inner decorated feature, then the biome filter
         assertEquals("minecraft:height_range", mods.get(0).getAsJsonObject().get("type").getAsString());
         assertEquals(0, mods.get(0).getAsJsonObject().getAsJsonObject("height").getAsJsonObject("min_inclusive").get("above_bottom").getAsInt());
-        assertEquals(39, mods.get(0).getAsJsonObject().getAsJsonObject("height").getAsJsonObject("max_inclusive").get("absolute").getAsInt());
+        // 1.16.5 drew nextInt(40) + 5
+        assertEquals(44, mods.get(0).getAsJsonObject().getAsJsonObject("height").getAsJsonObject("max_inclusive").get("absolute").getAsInt());
         JsonObject count = mods.get(1).getAsJsonObject();
         assertEquals("minecraft:count", count.get("type").getAsString());
         assertEquals(5, count.getAsJsonObject("count").get("max_inclusive").getAsInt());
@@ -403,16 +404,62 @@ class Worldgen1165Test {
         assertEquals(4, placement("water_lake", "{\"chance\": 4}").get(0).getAsJsonObject().get("chance").getAsInt());
         for (String type : new String[] {"glowstone", "fire"}) {
             var list = placement(type, "{\"count\": 10}");
-            var count = list.get(0).getAsJsonObject().getAsJsonObject("count");
-            int least = type.equals("fire") ? 1 : 0;
-            assertEquals(least, count.get("min_inclusive").getAsInt(), type);
-            assertEquals(least + 9, count.get("max_inclusive").getAsInt(), type);
+            var count = list.get(0).getAsJsonObject();
+            assertEquals("legacyconnector:nested_count_1165", count.get("type").getAsString(), type);
+            assertEquals(10, count.get("count").getAsInt(), type);
+            assertEquals(type.equals("fire"), count.has("fire"), type);
             var height = list.get(2).getAsJsonObject().getAsJsonObject("height");
             assertEquals(4, height.getAsJsonObject("min_inclusive").get("absolute").getAsInt(), type);
             assertEquals(123, height.getAsJsonObject("max_inclusive").get("absolute").getAsInt(), type);
         }
-        assertEquals(List.of("minecraft:height_range"), types(placement("magma", "{}")));
+        assertEquals(List.of("legacyconnector:around_sea_level_1165"), types(placement("magma", "{}")));
         assertEquals(List.of("minecraft:rarity_filter", "minecraft:count", "minecraft:in_square", "minecraft:height_range"), types(placement("end_island", "{}")));
+    }
+
+    private static String height(String type, String config) {
+        JsonObject h = placement(type, config).get(0).getAsJsonObject().getAsJsonObject("height");
+        return h.get("type").getAsString() + " " + h.getAsJsonObject("min_inclusive").get("absolute") + " " + h.getAsJsonObject("max_inclusive").get("absolute")
+                + (h.has("inner") ? " " + h.get("inner") : "");
+    }
+
+    /** RangeDecorator, BiasedRangeDecorator, VeryBiasedRangeDecorator and DepthAverageDecorator of 1.16.5. */
+    @Test
+    void heightsReachAsFarAsIn1165() {
+        String range = "{\"bottom_offset\": 16, \"top_offset\": 48, \"maximum\": 256}";
+        assertEquals("minecraft:uniform 16 223", height("range", range));
+        assertEquals("minecraft:biased_to_bottom 0 223 16", height("range_biased", range));
+        assertEquals("minecraft:very_biased_to_bottom 0 223 16", height("range_very_biased", range));
+        assertEquals("minecraft:uniform 0 127", height("range", "{\"maximum\": 128}"));
+        assertEquals("minecraft:trapezoid 0 30", height("depth_average", "{\"baseline\": 16, \"spread\": 16}"));
+    }
+
+    /** An extra below half a percent was none at all and 0.125 was 13 in 100; a mask's 0.4 was one in 3 and 0.7 every block. */
+    @Test
+    void chancesKeepTheirNumbers() {
+        JsonObject extra = placement("count_extra", "{\"count\": 2, \"extra_chance\": 0.004, \"extra_count\": 3}").get(0).getAsJsonObject();
+        assertEquals(JsonParser.parseString("{\"type\":\"legacyconnector:count_extra_1165\",\"count\":2,\"extra_chance\":0.004,\"extra_count\":3}"), JsonParser.parseString(extra.toString()));
+        var mask = placement("carving_mask", "{\"step\": \"air\", \"probability\": 0.7}");
+        assertEquals(0.7F, mask.get(1).getAsJsonObject().get("probability").getAsFloat());
+        assertEquals(1, placement("carving_mask", "{\"step\": \"air\", \"probability\": 1}").size());
+    }
+
+    /** 1.17 gave some decorators a configuration and left more to others: a height provider, a named heightmap, the lava lake's rule alone. */
+    @Test
+    void decoratorsOf1171KeepTheirOwnForm() {
+        var range = placement("range", "{\"height\": {\"type\": \"minecraft:uniform\", \"min_inclusive\": {\"absolute\": 30}, \"max_inclusive\": {\"below_top\": 9}}}");
+        assertEquals(9, range.get(0).getAsJsonObject().getAsJsonObject("height").getAsJsonObject("max_inclusive").get("below_top").getAsInt());
+        assertEquals("OCEAN_FLOOR_WG", placement("heightmap", "{\"heightmap\": \"OCEAN_FLOOR_WG\"}").get(0).getAsJsonObject().get("heightmap").getAsString());
+        assertEquals("MOTION_BLOCKING", placement("heightmap", "{}").get(0).getAsJsonObject().get("heightmap").getAsString());
+        assertEquals(List.of("minecraft:surface_water_depth_filter"), types(placement("water_depth_threshold", "{\"max_water_depth\": 1}")));
+        assertEquals(List.of("minecraft:environment_scan", "minecraft:random_offset"), types(placement("cave_surface", "{\"surface\": \"ceiling\", \"floor_to_ceiling_search_range\": 12}")));
+        for (int format : new int[] {6, 7}) {
+            Map<String, byte[]> m = new LinkedHashMap<>();
+            m.put("pack.mcmeta", ("{\"pack\":{\"description\":\"\",\"pack_format\":" + format + "}}").getBytes(StandardCharsets.UTF_8));
+            m.put("data/m/worldgen/configured_feature/lake.json", ("{\"type\":\"minecraft:decorated\",\"config\":{\"feature\":{\"type\":\"m:lake\",\"config\":{}},"
+                    + "\"decorator\":{\"type\":\"minecraft:lava_lake\",\"config\":{\"chance\":80}}}}").getBytes(StandardCharsets.UTF_8));
+            var list = json(Worldgen1165.applyAll(m, new DataConverter1201.Stats()).get("data/m/worldgen/placed_feature/lake.json")).getAsJsonArray("placement");
+            assertEquals(format == 7 ? 2 : 5, list.size(), list.toString());   // the rule, or the whole lake; and the biome filter
+        }
     }
 
     /** A 1.16 configured decorator decoded by 1.16 code (a mod decorator's own configuration holds one): its placement list. */
