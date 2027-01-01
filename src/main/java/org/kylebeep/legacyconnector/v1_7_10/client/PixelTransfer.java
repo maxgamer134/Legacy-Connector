@@ -257,6 +257,15 @@ public final class PixelTransfer {
 
     /** With {@code clamped} false the values stay as they are while no transfer is set: a float texture keeps what lies outside 0 to 1. */
     public static float[] read(ByteBuffer data, int width, int height, int format, int type, Store store, boolean clamped) {
+        return read(data, width, height, format, type, store, clamped, true);
+    }
+
+    /** The pixels as they are, without a transfer. */
+    public static float[] plain(ByteBuffer data, int width, int height, int format, int type, Store store) {
+        return read(data, width, height, format, type, store, false, false);
+    }
+
+    private static float[] read(ByteBuffer data, int width, int height, int format, int type, Store store, boolean clamped, boolean transfer) {
         int[] to = components(format);
         boolean bits = type == GL_BITMAP, index = format == GL11.GL_COLOR_INDEX || format == GL11.GL_STENCIL_INDEX;
         int size = bits ? 1 : size(type);
@@ -298,7 +307,7 @@ public final class PixelTransfer {
                         else out[o + to[c]] = v;
                     }
                 }
-                if (clamped || index || format == GL11.GL_DEPTH_COMPONENT || active()) finish(out, o, format);
+                if (transfer && (clamped || index || format == GL11.GL_DEPTH_COMPONENT || active())) finish(out, o, format);
             }
         }
         return out;

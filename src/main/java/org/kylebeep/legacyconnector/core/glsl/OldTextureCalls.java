@@ -15,6 +15,8 @@ final class OldTextureCalls implements OldTextures.Gl {
     private static final int[] STORE = {GL11C.GL_UNPACK_ALIGNMENT, GL11C.GL_UNPACK_ROW_LENGTH, GL11C.GL_UNPACK_SKIP_ROWS, GL11C.GL_UNPACK_SKIP_PIXELS,
         GL11C.GL_UNPACK_SWAP_BYTES, GL12C.GL_UNPACK_SKIP_IMAGES, GL12C.GL_UNPACK_IMAGE_HEIGHT};
 
+    private static final int[] PACK = {GL11C.GL_PACK_ALIGNMENT, GL11C.GL_PACK_ROW_LENGTH, GL11C.GL_PACK_SKIP_ROWS, GL11C.GL_PACK_SKIP_PIXELS, GL11C.GL_PACK_SWAP_BYTES};
+
     @Override
     public int bound(int binding) {
         return GL11C.glGetInteger(binding);
@@ -72,6 +74,25 @@ final class OldTextureCalls implements OldTextures.Gl {
                 default -> GL12C.glTexSubImage3D(target, level, x, y, z, width, height, depth, format, type, pixels);
             }
         });
+    }
+
+    @Override
+    public ByteBuffer frame(int x, int y, int width, int height) {
+        ByteBuffer out = ByteBuffer.allocateDirect(width * height * 16).order(ByteOrder.nativeOrder());
+        int buffer = GL11C.glGetInteger(0x88ED); // GL_PIXEL_PACK_BUFFER_BINDING
+        if (buffer != 0) GL15C.glBindBuffer(0x88EB, 0);
+        int[] was = new int[PACK.length];
+        for (int i = 0; i < was.length; i++) {
+            was[i] = GL11C.glGetInteger(PACK[i]);
+            GL11C.glPixelStorei(PACK[i], i == 0 ? 1 : 0);
+        }
+        try {
+            GL11C.glReadPixels(x, y, width, height, GL11C.GL_RGBA, GL11C.GL_FLOAT, out);
+        } finally {
+            for (int i = 0; i < was.length; i++) GL11C.glPixelStorei(PACK[i], was[i]);
+            if (buffer != 0) GL15C.glBindBuffer(0x88EB, buffer);
+        }
+        return out;
     }
 
     private static void tight(Runnable upload) {
