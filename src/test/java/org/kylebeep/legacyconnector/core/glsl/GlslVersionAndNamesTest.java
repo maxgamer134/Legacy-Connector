@@ -177,4 +177,24 @@ class GlslVersionAndNamesTest {
         }
         assertTrue(GlslTranslator.link(source, null).vertex().startsWith("#version 460\n"));
     }
+
+    /** Both places that look a mod's uniform up on the driver ask through that one method, for every name. */
+    @Test
+    void theLookupsOfBothLayersGoThroughIt() throws Exception {
+        for (String[] place : new String[][] {{"core/glsl/LegacyProgramShader", "real"}, {"v1_16_5/client/RawPrograms1165", "glGetUniformLocation"},
+                {"v1_16_5/client/RawPrograms1165", "glGetUniformLocationARB"}}) {
+            var node = new org.objectweb.asm.tree.ClassNode();
+            try (var in = GlslVersionAndNamesTest.class.getResourceAsStream("/org/kylebeep/legacyconnector/" + place[0] + ".class")) {
+                new org.objectweb.asm.ClassReader(in).accept(node, 0);
+            }
+            int calls = 0;
+            for (var m : node.methods) {
+                if (!m.name.equals(place[1])) continue;
+                for (var i : m.instructions) {
+                    if (i instanceof org.objectweb.asm.tree.MethodInsnNode call && call.owner.endsWith("/GlslTranslator") && call.name.equals("location")) calls++;
+                }
+            }
+            assertEquals(1, calls, place[0] + "." + place[1]);
+        }
+    }
 }
