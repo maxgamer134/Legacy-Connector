@@ -124,6 +124,23 @@ class LegacyBlockNamesTest {
     }
 
     @Test
+    void anOriginalWorldsBlocksAndItems() {
+        var world = new org.kylebeep.legacyconnector.v1_7_10.bridge.OriginalBlocks1710();
+        assertSame(Blocks.GILDED_BLACKSTONE, world.block("Forestry:resources", 0).getBlock());
+        assertSame(Blocks.ANCIENT_DEBRIS, world.block("Forestry:resources", 2).getBlock());
+        assertNull(world.block("Forestry:resources", 7), "no such ore");
+        assertSame(Blocks.SHROOMLIGHT, world.block("Forestry:beehives", 1).getBlock());
+        assertNull(world.block("Forestry:factory", 1), "what the carpenter held cannot be taken over, so it is kept as it was");
+        var registries = net.minecraft.core.RegistryAccess.fromRegistryOfRegistries(net.minecraft.core.registries.BuiltInRegistries.REGISTRY);
+        var old = new net.minecraft.nbt.CompoundTag();
+        old.putShort("id", (short) 1);
+        old.putByte("Count", (byte) 2);
+        old.putShort("Damage", (short) 1);
+        assertEquals("minecraft:respawn_anchor", world.item("Forestry:factory", old, registries).getString("id"));
+        assertEquals(2, world.item("Forestry:factory", old, registries).getInt("count"));
+    }
+
+    @Test
     void thePlacedBlockReadsAsTheOldOne() {
         Block factory = GameRegistry.findBlock("Forestry", "factory");
         var placed = Blocks.CRYING_OBSIDIAN.defaultBlockState();

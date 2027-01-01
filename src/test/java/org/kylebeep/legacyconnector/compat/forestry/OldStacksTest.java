@@ -125,6 +125,14 @@ class OldStacksTest {
         secret.putInt("secret", 1);
         own.put("tag", secret);
         assertNull(read("Forestry:oldKindsOfTest", own));
+        CompoundTag opened = stack(5002, 1, 0), inside = new CompoundTag(), one = new CompoundTag();
+        inside.putInt("UID", 99);
+        inside.put("Slots", new CompoundTag());
+        opened.put("tag", inside);
+        assertEquals("1 minecraft:apple", read("Forestry:oldKindsOfTest", opened).toString(), "opened once, and empty");
+        one.put("0", stack(263, 1, 0));
+        inside.put("Slots", one);
+        assertNull(read("Forestry:oldKindsOfTest", opened), "something is in it");
     }
 
     @Test

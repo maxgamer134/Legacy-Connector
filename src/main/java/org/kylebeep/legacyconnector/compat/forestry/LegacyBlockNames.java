@@ -14,6 +14,7 @@ import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import org.kylebeep.legacyconnector.compat.forestry.machines.ForestryMachines;
 import org.kylebeep.legacyconnector.v1_7_10.bridge.BlockBridge;
 import org.kylebeep.legacyconnector.v1_7_10.bridge.ItemBridge;
+import org.kylebeep.legacyconnector.v1_7_10.bridge.OriginalBlocks1710;
 import org.kylebeep.legacyconnector.v1_7_10.bridge.VanillaEquivalents;
 import org.kylebeep.legacyconnector.v1_7_10.bridge.VanillaInfo;
 
@@ -32,6 +33,9 @@ final class LegacyBlockNames {
 
     /** Machines Forestry CE dropped, which this mod has ({@link ForestryMachines}). */
     private static final String OWN = "legacyconnector:";
+
+    /** The blocks without a tile entity of their own data (a hive's is made again by Forestry CE); an original world's become the CE ones. */
+    private static final java.util.Set<String> PLAIN = java.util.Set.of("soil", "resources", "resourceStorage", "beehives");
 
     private static void name(String legacy, String... modernByMeta) {
         NAMES.put(legacy, modernByMeta);
@@ -96,11 +100,15 @@ final class LegacyBlockNames {
     private static void install(String name, BlockState first, BlockState[] places, BlockState[] reads) {
         Block block = new Block(new VanillaInfo(name, -1, first.getBlock()));
         BlockBridge.aliasName(name, block);
+        OriginalBlocks1710.originalForm(block, PLAIN.contains(name.substring(name.indexOf(':') + 1)) ? places : new BlockState[0]);
         VanillaEquivalents.standFor(block, places);
         VanillaEquivalents.readAs(block, reads);
         Item item = ItemBridge.fromBlock(block);
         if (item == null) return;
         item.setHasSubtypes(true);
+        net.minecraft.world.item.Item[] kinds = new net.minecraft.world.item.Item[16];
+        for (int meta = 0; meta < 16; meta++) if (places[meta] != null && places[meta].getBlock().asItem() != Items.AIR) kinds[meta] = places[meta].getBlock().asItem();
+        ItemBridge.originalForm(item, OldStacks.form(name, kinds));
         Map<net.minecraft.world.item.Item, Integer> damages = new HashMap<>();
         for (int meta = 0; meta < 16; meta++) {
             if (reads[meta] != null && reads[meta].getBlock().asItem() != Items.AIR) damages.putIfAbsent(reads[meta].getBlock().asItem(), meta);

@@ -22,6 +22,17 @@ import org.kylebeep.legacyconnector.v1_7_10.entity.LegacyHosts;
 
 /** The 1.7.10 mods' content of a world the original game wrote, by the names the mods registered. */
 public final class OriginalBlocks1710 implements OriginalLane {
+    private static final java.util.Map<legacyconnector.v1_7_10.net.minecraft.block.Block, BlockState[]> FORMS =
+            java.util.Collections.synchronizedMap(new java.util.IdentityHashMap<>());
+
+    /**
+     * What a bridge's stand-in for a block of an old library becomes in an original world, by metadata. A metadata value with null is not converted: no
+     * such block, or one whose tile entity saved what the modern block cannot take; the world keeps both as they were.
+     */
+    public static void originalForm(legacyconnector.v1_7_10.net.minecraft.block.Block standIn, BlockState[] byMeta) {
+        FORMS.put(standIn, byMeta.clone());
+    }
+
     @Override
     public boolean reads(boolean on1122) {
         return !on1122;
@@ -30,6 +41,8 @@ public final class OriginalBlocks1710 implements OriginalLane {
     @Override
     public BlockState block(String name, int meta) {
         var block = BlockBridge.byName(name);
+        BlockState[] forms = block == null ? null : FORMS.get(block);
+        if (forms != null) return meta >= 0 && meta < forms.length ? forms[meta] : null;
         // byName also finds what only the modern registries have, which says nothing about this world's metadata
         if (block == null || modernOnly(block.mcc$vanilla) && BackportStandIns1710.block(name) == null) return null;
         return BlockBridge.toModern(block, meta);

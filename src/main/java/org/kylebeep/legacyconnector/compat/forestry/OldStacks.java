@@ -40,6 +40,11 @@ final class OldStacks {
     }
 
     private static ItemStack plain(Item[] kinds, int damage, int count, CompoundTag tag, boolean anyTag) {
+        if (tag.contains("UID") && tag.getCompound("Slots").isEmpty()) { // an analyser or imprinter that was opened, with nothing in it
+            tag = tag.copy();
+            tag.remove("UID");
+            tag.remove("Slots");
+        }
         if (!anyTag && !PLAIN.containsAll(tag.getAllKeys())) return null;
         Item item = kinds[0];
         ItemStack out;
