@@ -123,6 +123,21 @@ public class ModelBlock {
         return parentLocation;
     }
 
+    /** The model its parent was found as, or null. */
+    public ModelBlock mcc$parent() {
+        return parent;
+    }
+
+    /** Puts a model without anything of its own between this one and its parent, under the name given, and answers it. */
+    public ModelBlock mcc$putBetween(ResourceLocation called) {
+        ModelBlock between = new ModelBlock(parentLocation, List.of(), Maps.newHashMap(), ambientOcclusion, gui3d, ItemCameraTransforms.DEFAULT, List.of());
+        between.parent = parent;
+        between.name = called.toString();
+        parentLocation = called;
+        parent = between;
+        return between;
+    }
+
     public ModelBlock getRootModel() {
         return hasParent() ? parent.getRootModel() : this;
     }

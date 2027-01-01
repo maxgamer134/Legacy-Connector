@@ -10,6 +10,30 @@ import legacyconnector.v1_12_2.net.minecraftforge.client.model.ModelLoader;
 
 /** 1.12.2 block state mapper registry: each block's model location per state, from its custom mapper or the default one. */
 public class BlockStateMapper {
+    /** 1.12.2's own table, by block: a mod's code reads a block's mapper in it. The mappers are kept by {@link ModelLoader}. */
+    private final Map<Block, IStateMapper> blockStateMap = new java.util.AbstractMap<>() {
+        @Override
+        public IStateMapper get(Object key) {
+            return key instanceof Block block ? ModelLoader.mcc$stateMapper(block) : null;
+        }
+
+        @Override
+        public boolean containsKey(Object key) {
+            return get(key) != null;
+        }
+
+        @Override
+        public IStateMapper put(Block block, IStateMapper mapper) {
+            IStateMapper before = get(block);
+            ModelLoader.setCustomStateMapper(block, mapper);
+            return before;
+        }
+
+        @Override
+        public Set<Entry<Block, IStateMapper>> entrySet() {
+            return ModelLoader.mcc$stateMappers().entrySet();
+        }
+    };
     private final Set<Block> setBuiltInBlocks = new java.util.HashSet<>();
 
     public void registerBlockStateMapper(Block blockIn, IStateMapper stateMapper) {

@@ -467,7 +467,8 @@ of the tooltip (the levels count, the tooltip shows the stack's own) and the att
 Ends of drawing methods, and what is drawn (`CoremodSitesBodies1122`): the scale and the turning of a living model, the parts and arm poses of a player, the colour of
 the arm in first person, the pose and the start of the biped model of vanilla mobs, whether an entity is drawn and by which renderer, the picture of armour and
 wings, an armour slot left out, a block drawn as another, the end of the hotbar, the crosshair left out. `CoremodSitesClock1122`: the client's timer, the tick of the single
-player server, the text of a server address. `CoremodSitesPictures1122`: a sprite of the block atlas made by a hook, the baked models before `ModelBakeEvent`, the
+player server, the text of a server address. `CoremodSitesPictures1122`: a sprite of the block atlas made by a hook, the table of state models between the reading of the
+block state files and the stitch (`StateModels1122`; vanilla blocks with 1.12.2's model names), the baked models before `ModelBakeEvent`, the
 colour of the armour's glint, and a coremod's own `SuffixArray` in the item search. A mob's hook runs on the legacy model posed like the modern one, where 1.12.2 ran it: zombies, skeletons
 and endermen set their arms after it, a charging vex lifts its arm after it. The block's picture is asked for in Sodium's and Embeddium's chunks too (`SodiumDrawnAsMixin`, `EmbeddiumDrawnAsMixin`); the word list
 only for the creative search tab, not for other tabs or `#tags`. An address is given to its hook once. Not seen in a game yet.

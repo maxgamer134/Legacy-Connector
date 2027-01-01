@@ -171,6 +171,18 @@ public class ModelLoaderRegistry {
         return json == null ? null : new WrappedGameModel(loader, location, json, game);
     }
 
+    /**
+     * A model a block state names, for a hook that reads the table of all of them ({@code StateModels1122}): a mod loader's, else the json file as Forge's
+     * wrapper of it. Not kept and not asked of the game, which would bake each of them once more.
+     */
+    public static IModel mcc$ofState(ResourceLocation at) throws Exception {
+        if (mcc$loaderFor(new ResourceLocation(at.getNamespace(), "models/" + at.getPath())) != null) return getModel(at);
+        GameModel game = new GameModel(at);
+        var json = game.asVanillaModel().orElse(null);
+        if (json == null) return game;
+        return new WrappedGameModel(ModelLoader.VanillaLoader.INSTANCE.getLoader(), at, org.kylebeep.legacyconnector.v1_12_2.client.StateModels1122.oldParents(json), game);
+    }
+
     private static IModel ofGame(IModel model) {
         return model instanceof WrappedGameModel wrapped ? wrapped.game : model;
     }
@@ -201,12 +213,19 @@ public class ModelLoaderRegistry {
 
         @Override
         public IModel retexture(com.google.common.collect.ImmutableMap<String, String> textures) {
-            return textures.isEmpty() ? this : game.retexture(textures);
+            return textures.isEmpty() ? this : of(game.retexture(textures), textures);
         }
 
         @Override
         public IModel uvlock(boolean value) {
-            return value ? game.uvlock(true) : this;
+            return value ? of(game.uvlock(true), com.google.common.collect.ImmutableMap.of()) : this;
+        }
+
+        /** Forge's wrapper answered another wrapper to both. */
+        private IModel of(IModel changed, com.google.common.collect.ImmutableMap<String, String> textures) {
+            var json = asVanillaModel().orElse(null);
+            return changed instanceof GameModel model && json != null ? new WrappedGameModel(ModelLoader.VanillaLoader.INSTANCE.getLoader(), model.location,
+                    textures.isEmpty() ? json : json.mcc$retextured(textures), model) : changed;
         }
 
         @Override

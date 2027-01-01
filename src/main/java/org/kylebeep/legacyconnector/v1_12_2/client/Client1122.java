@@ -348,6 +348,7 @@ public final class Client1122 {
 
     private static void postStitchPre() {
         TextureMap atlas = TextureMap.mcc$blocks();
+        CoremodSitesPictures1122.statesRead();
         atlas.mcc$stitchPre(() -> {
             CoremodSitesPictures1122.registerPictures(atlas);
             MinecraftForge.EVENT_BUS.post(new TextureStitchEvent.Pre(atlas));
