@@ -1,0 +1,60 @@
+# The world of covers1710-063-parts-made, which the released 0.6.3 made, opened by this build.
+# judge: a red wire, a latch and a grey cable on the floor in every picture.
+mods: 1.7.10 ForgeMultipart-1.7.10-1.2.0.345-universal.jar
+mods: 1.7.10 CodeChickenCore-1.7.10-1.0.7.48-universal.jar
+mods: 1.7.10 MrTJPCore-1.1.0.33-universal.jar
+mods: 1.7.10 ProjectRed-1.7.10-4.7.0pre12.95-Base.jar
+mods: 1.7.10 ProjectRed-1.7.10-4.7.0pre12.95-Integration.jar
+mods: 1.7.10 Mekanism-1.7.10-9.1.1.1031.jar
+world: minecraft:flat
+failures: all
+wait 100
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/covers-saved.js").normalize().toAbsolutePath())); msOld=true; "loaded"
+expect ^came true$ :: "came "+(msOn(function(p){return p.getPersistentData().getString("ms0")})!=="")
+js msNow=msSame(0)
+expect ^the same 1 parts :: msNow
+js msNow=msClient(0)
+expect ^client 1 parts :: msNow
+js msNow=msDisk(0)
+expect ^disk \{.*parts:\[\{.*id :: msNow
+js msNow=msSame(2)
+expect ^the same 1 parts :: msNow
+js msNow=msClient(2)
+expect ^client 1 parts :: msNow
+js msNow=msDisk(2)
+expect ^disk \{.*parts:\[\{.*id :: msNow
+js msNow=msSame(4)
+expect ^the same 1 parts :: msNow
+js msNow=msClient(4)
+expect ^client 1 parts :: msNow
+js msNow=msDisk(4)
+expect ^disk \{.*parts:\[\{.*id :: msNow
+cmd /clear @s
+cmd /tp @s 2.5 151 -3.5 0 40
+wait 40
+shot covers1710-from-063-parts-made
+restart
+wait 60
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/covers-saved.js").normalize().toAbsolutePath())); msOld=true; "loaded"
+js msNow=msSame(0)
+expect ^the same 1 parts :: msNow
+js msNow=msClient(0)
+expect ^client 1 parts :: msNow
+js msNow=msDisk(0)
+expect ^disk \{.*parts:\[\{.*id :: msNow
+js msNow=msSame(2)
+expect ^the same 1 parts :: msNow
+js msNow=msClient(2)
+expect ^client 1 parts :: msNow
+js msNow=msDisk(2)
+expect ^disk \{.*parts:\[\{.*id :: msNow
+js msNow=msSame(4)
+expect ^the same 1 parts :: msNow
+js msNow=msClient(4)
+expect ^client 1 parts :: msNow
+js msNow=msDisk(4)
+expect ^disk \{.*parts:\[\{.*id :: msNow
+cmd /clear @s
+cmd /tp @s 2.5 151 -3.5 0 40
+wait 40
+shot covers1710-from-063-parts-made-again
