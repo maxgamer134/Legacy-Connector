@@ -162,7 +162,7 @@ public final class MigrateContext {
      */
     private static RegistryAccess firstLoad() {
         RegistryAccess loading = LootTableRegistries.building();
-        return loading != null && ServerLifecycleHooks.getCurrentServer() == null ? loading : null;
+        return null;
     }
 
     public static RegistryAccess registries() {
