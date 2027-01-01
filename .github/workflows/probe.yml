@@ -97,7 +97,7 @@ jobs:
               echo "skipping $MC: Modrinth yielded only $(ls "$RUNNER_TEMP/jars-$MC" | wc -l) jars (fewer than 20), not a representative sample"; continue
             fi
             ROUNDS=2; [ "$MC" = "1.20.1" ] && ROUNDS=1   # the forward gap run is the long one: one dependency round
-            python3 tools/compat/probe.py "$RUNNER_TEMP/jars-$MC" --mc "$MC" --version "$VERSION" --source modrinth --resolve-deps "$ROUNDS" --fail-on-regression || REGRESSED=1
+            python3 tools/compat/probe.py "$RUNNER_TEMP/jars-$MC" --mc "$MC" --version "$VERSION" --source modrinth --audit-worklist --resolve-deps "$ROUNDS" --fail-on-regression || REGRESSED=1
             bash tools/compat/site_data.sh push "Automated compatibility results: $MC" || true   # per version: a later crash or the time limit keeps what is done
           done
           echo "REGRESSED=$REGRESSED" >> "$GITHUB_ENV"
@@ -114,7 +114,7 @@ jobs:
           python3 tools/compat/fetch_mcarchive_mods.py 1.2.5 "$RUNNER_TEMP/jars-1.2.5" --limit 120 || true
           if [ -z "$(ls "$RUNNER_TEMP/jars-1.2.5" 2>/dev/null)" ]; then echo "::warning::1.2.5 skipped: no jars from MCArchive"; exit 0; fi
           # no --fail-on-regression: a beta version must not turn the weekly run red
-          python3 tools/compat/probe.py "$RUNNER_TEMP/jars-1.2.5" --mc 1.2.5 --version "$PROBE_VERSION" --source mcarchive --resolve-deps 2 || echo "::warning::1.2.5 probe failed"
+          python3 tools/compat/probe.py "$RUNNER_TEMP/jars-1.2.5" --mc 1.2.5 --version "$PROBE_VERSION" --source mcarchive --audit-worklist --resolve-deps 2 || echo "::warning::1.2.5 probe failed"
 
       # Alpha versions (1.19.2, 1.18.2, 1.17.1, 1.16.5 via forward gap tasks; 1.11.2, 1.10.2, 1.9.4 and 1.8.9 via checkLegacyMod on the 1.12.2 shim; 1.7.2 on the 1.7.10 shim).
       # No --fail-on-regression and continue-on-error so alpha churn never turns the weekly run red.
@@ -132,7 +132,7 @@ jobs:
             fi
             if [ -z "$(ls "$RUNNER_TEMP/jars-$MC" 2>/dev/null)" ]; then echo "::warning::no jars for $MC"; continue; fi
             ROUNDS=1; if [ "$MC" = "1.11.2" ] || [ "$MC" = "1.10.2" ] || [ "$MC" = "1.9.4" ] || [ "$MC" = "1.8.9" ] || [ "$MC" = "1.7.2" ]; then ROUNDS=2; fi
-            python3 tools/compat/probe.py "$RUNNER_TEMP/jars-$MC" --mc "$MC" --version "$PROBE_VERSION" --source modrinth --resolve-deps "$ROUNDS" || echo "::warning::$MC probe failed"
+            python3 tools/compat/probe.py "$RUNNER_TEMP/jars-$MC" --mc "$MC" --version "$PROBE_VERSION" --source modrinth --audit-worklist --resolve-deps "$ROUNDS" || echo "::warning::$MC probe failed"
             bash tools/compat/site_data.sh push "Automated compatibility results: $MC" || true
           done
 
@@ -196,6 +196,8 @@ jobs:
       # The versions of the input, separated by commas ("1.20.1 Fabric, 1.19.2 Fabric"). Red when one of them failed: somebody asked for it.
       - name: Probe the chosen versions
         if: env.VERSIONS != ''
+        env:
+          FABRIC_PROBE_CONNECTOR_CHECK: "1"
         run: |
           FAILED=0
           while IFS= read -r MC; do
@@ -214,6 +216,8 @@ jobs:
       - name: Probe the Fabric versions (alpha)
         if: ${{ !cancelled() && env.VERSIONS == '' }}
         continue-on-error: true
+        env:
+          FABRIC_PROBE_CONNECTOR_CHECK: "1"   # prints what Connector itself refuses; ratings are not changed by it
         run: for MC in "1.20.1 Fabric" "1.19.2 Fabric" "1.18.2 Fabric" "1.16.5 Fabric"; do bash tools/compat/probe_ci.sh "$MC" || true; done
 
       - name: Probe 1.3.2, 1.1 and 1.0 (alpha)

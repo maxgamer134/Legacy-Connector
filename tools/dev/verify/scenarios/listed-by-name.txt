@@ -1,0 +1,17 @@
+# KyleBeep/Legacy-Connector#721: which items of 1.4.7 to 1.6.4 mods are listed by their name alone (no creative tab, no listing method, no recipe in the
+# crafting table), so that technical items do not fill a mod's tab unnoticed. The names are in the game log ("Listed by their name alone").
+#   SEARCH_EXTRA=<test jars dir> tools/dev/verify-client.sh listed-by-name
+mods: 1.4.7 CodeChickenCore
+mods: 1.4.7 ComputerCraft1.5
+mods: 1.4.7 RedPowerCore-2.0pr6
+mods: 1.4.7 RedPowerDigital-2.0pr6
+mods: 1.4.7 RedPowerMechanical-2.0pr6
+mods: 1.4.7 forestry
+mods: 1.4.7 immibis-core-52.3.7
+mods: 1.4.7 tubestuff-52.3.2
+mods: 1.5.2 buildcraft-A-1.5.2-3.7.3
+mods: 1.6.4 TConstruct_mc1.6.4
+world: minecraft:flat
+failures: all
+wait 100
+expect ^TABS [1-9] :: (function(){var n=0;Java.type('net.minecraft.core.registries.BuiltInRegistries').CREATIVE_MODE_TAB.keySet().forEach(function(k){if(String(k).indexOf('legacyconnector:unlisted_')===0)n++;});return 'TABS '+n;})()

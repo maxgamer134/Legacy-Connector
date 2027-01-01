@@ -1,0 +1,42 @@
+# BuildCraft 3.7.3 (1.5.2, #751 item 20): pipes, an engine and the automatic workbench by a player. Read in the mod: a wooden pipe takes items out of the chest beside it while
+# an engine feeds it (PipeItemsWood.doWork); the wrench turns an engine to the next side that takes power; ContainerAutoWorkbench has the shown result in slot 0, the
+# output in 1 and the grid from 2.
+# judge: chest, wooden pipe with its solid side at the chest, two cobblestone pipes, chest, the redstone engine on the wooden pipe; the workbench's screen with sticks.
+mods: 1.5.2 buildcraft-A-1.5.2-3.7.3
+world: minecraft:flat
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set 6000
+cmd /fill -5 148 -6 6 148 6 minecraft:stone
+cmd /fill -5 149 -6 6 154 6 minecraft:air
+cmd /setblock -1 149 0 minecraft:chest{Items:[{Slot:0b,id:"minecraft:cobblestone",count:16}]}
+cmd /setblock 3 149 0 minecraft:chest
+cmd /tp @s 0.5 149 -3.5 0 30
+wait 40
+cmd /gamemode survival @s
+cmd /clear @s
+wait 10
+slot 0
+js lcT=Java.type; lcS=lcT("net.minecraft.world.item.ItemStack"); lcI=lcT("net.minecraft.world.item.Items"); lcBP=lcT("net.minecraft.core.BlockPos"); lcBR=lcT("net.minecraft.core.registries.BuiltInRegistries"); lcLS=lcT("legacyconnector.v1_7_10.net.minecraft.item.ItemStack"); lcW=lcT("legacyconnector.v1_7_10.net.minecraft.world.World"); lcDir=lcT("legacyconnector.v1_7_10.net.minecraftforge.common.util.ForgeDirection"); lcOn=function(f){var o="";server.executeBlocking(function(){try{o=String(f(server.getPlayerList().getPlayers().get(0)));}catch(x){o="failed "+x;}});return o;}; lcGive=function(p,i,s){p.getInventory().setItem(i,s);p.inventoryMenu.broadcastChanges();return "given "+!s.isEmpty();}; lcTile=function(x,y,z){return lcW.mcc$wrap(server.overworld()).getTileEntity(x,y,z);}; lcId=function(l,x,y,z){return String(lcBR.BLOCK.getKey(l.getBlockState(new lcBP(x,y,z)).getBlock()));}; lcHand=function(p){var s=p.getMainHandItem();return s.isEmpty()?"empty":s.getCount()+" "+lcBR.ITEM.getKey(s.getItem());}; lcTake=function(i){mc.executeBlocking(function(){var m=mc.player.containerMenu;mc.gameMode.handleInventoryMouseClick(m.containerId,i,0,lcT("net.minecraft.world.inventory.ClickType").PICKUP,mc.player);});return "clicked";}; lcPut=function(p,s,x,y,z){var l=server.overworld(),H=lcT("net.minecraft.world.InteractionHand").MAIN_HAND,m=lcLS.mcc$toModern(s);p.setItemInHand(H,m);p.gameMode.useItemOn(p,l,m,H,new (lcT("net.minecraft.world.phys.BlockHitResult"))(new (lcT("net.minecraft.world.phys.Vec3"))(x+0.5,y,z+0.5),lcT("net.minecraft.core.Direction").UP,new lcBP(x,y-1,z),false));p.setItemInHand(H,lcS.EMPTY);return !l.getBlockState(new lcBP(x,y,z)).isAir();}; lcIn=function(x){var c=server.overworld().getBlockEntity(new lcBP(x,149,0)),n=0;for(var i=0;i<27;i++)n+=c.getItem(i).getCount();return n;}; "ready"
+expect ^placed true true true true true$ :: lcOn(function(p){var T=lcT("buildcraft.BuildCraftTransport"),o="placed";o+=" "+lcPut(p,new lcLS(T.pipeItemsWood,1,0),0,149,0);o+=" "+lcPut(p,new lcLS(T.pipeItemsCobblestone,1,0),1,149,0);o+=" "+lcPut(p,new lcLS(T.pipeItemsCobblestone,1,0),2,149,0);o+=" "+lcPut(p,new lcLS(lcT("buildcraft.BuildCraftEnergy").engineBlock,1,0),0,150,0);o+=" "+lcPut(p,new lcLS(lcT("buildcraft.BuildCraftFactory").autoWorkbenchBlock,1,0),-3,149,0);return o;})
+expect ^given true$ :: lcOn(function(p){return lcGive(p,0,lcLS.mcc$toModern(new lcLS(lcT("buildcraft.BuildCraftCore").wrenchItem)));})
+wait 10
+useat 0 150 0
+wait 10
+expect ^engine points 0$ :: lcOn(function(p){return "engine points "+lcTile(0,150,0).orientation;})
+cmd /setblock 0 151 0 minecraft:redstone_block
+expect within 120 ^arrived [1-9]\d*$ :: lcOn(function(p){return "arrived "+lcIn(3);})
+shot bc152-pipes
+expect ^left (\d|1[0-5])$ :: lcOn(function(p){return "left "+lcIn(-1);})
+cmd /clear @s
+cmd /tp @s -2.5 149 -2.5 0 30
+cmd /item replace entity @s hotbar.0 with minecraft:oak_planks 2
+wait 20
+useat -3 149 0
+wait 20
+js mc.executeBlocking(function(){var m=mc.player.containerMenu,C=lcT("net.minecraft.world.inventory.ClickType").PICKUP,h=m.slots.size()-9;mc.gameMode.handleInventoryMouseClick(m.containerId,h,0,C,mc.player);mc.gameMode.handleInventoryMouseClick(m.containerId,3,1,C,mc.player);mc.gameMode.handleInventoryMouseClick(m.containerId,6,1,C,mc.player);}); "put"
+wait 40
+expect ^shown 4 minecraft:stick$ :: lcOn(function(p){var s=p.containerMenu.getSlot(0).getItem();return "shown "+s.getCount()+" "+lcBR.ITEM.getKey(s.getItem());})
+shot bc152-workbench
+close
+logabsent NullPointerException

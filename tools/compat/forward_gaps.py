@@ -2,10 +2,11 @@
 """What the forward tables still leave open for 1.8.9, 1.9.4, 1.10.2 and 1.11.2 jars, without Gradle and without translating: forward_delta.py with EVERY table
 of the version's chain applied, checked against the shim index of a build instead of the shim's sources.
 
-usage: forward_gaps.py <version> <jar-dir>... --index <dir with shim-index.txt and shim-liveness.txt> [--top 60] [--min 2] [--tsv out.tsv]
+usage: forward_gaps.py <version> <jar-dir>... [--names <folder with methods.csv and fields.csv>] --index <dir with shim-index.txt and shim-liveness.txt> [--top 60] [--min 2] [--tsv out.tsv]
 
 The index is in every build (build/generated/shimIndex/legacyconnector) and in every released jar (META-INF/legacyconnector/runtime/legacyconnector).
-MCP names come from the mcp_stable zips Gradle downloaded (~/.gradle/caches). Kinds, ranked by the number of jars:
+MCP names come from the mcp_stable zips Gradle downloaded (~/.gradle/caches). 1.7.10 and 1.12.2 jars are checked against their own shim, without tables; their names
+are in loader/build/generated/mappings/legacyconnector/mappings/<version> (--names). Kinds, ranked by the number of jars:
   missing   a call or field access no table forwards and the shim lacks: the layer generates an empty stub for it
   ctor      a constructor the shim lacks: the linker calls another one and drops or defaults the arguments that do not fit
   stub      it exists, but the shim's method is empty, a constant or throws (the liveness index's K lines)
@@ -23,9 +24,9 @@ from forward_delta import load_names, parse_class
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 FORWARD = ROOT / "loader/src/main/resources/legacyconnector/forward"
 CHAINS = {"1.11.2": ["1.11.2"], "1.10.2": ["1.11.2", "1.9-1.10", "1.10.2"], "1.9.4": ["1.11.2", "1.9-1.10", "1.10.2", "1.9.4"],
-          "1.8.9": ["1.11.2", "1.10.2", "1.9-1.10", "1.9.4", "1.8.9"]}   # LegacyVersion.forwardTableIds()
+          "1.8.9": ["1.11.2", "1.10.2", "1.9-1.10", "1.9.4", "1.8.9"], "1.12.2": [], "1.7.10": []}   # LegacyVersion.forwardTableIds()
 MCP = {"1.11.2": ["32-1.11"], "1.10.2": ["29-1.10.2", "32-1.11"], "1.9.4": ["26-1.9.4", "29-1.10.2", "32-1.11"], "1.8.9": ["22-1.8.9"]}
-OURS = ("net/minecraft/", "net/minecraftforge/")
+OURS = ("net/minecraft/", "net/minecraftforge/", "cpw/mods/fml/")
 SHIM = "legacyconnector/v1_12_2/"
 NEWER = re.compile(r"^net/minecraft/(class_|network/chat/|core/|resources/|server/level/|world/(level|item|entity/player/Player))|^net/minecraftforge/(eventbus|fml/loading|api/distmarker|fml/ModL|fml/javafmlmod)|^[mf]_\d+_$|^(method|field|comp)_\d+$")
 OTHER = re.compile(r"legacyconnector/v\w+?/(?=net/|cpw/|org/)")   # a 1.12.2 shim class may extend another version's: its members count, its classes keep their full name
@@ -84,13 +85,21 @@ def main():
     ap.add_argument("--top", type=int, default=60)
     ap.add_argument("--min", type=int, default=2, help="only findings of at least this many jars")
     ap.add_argument("--tsv")
+    ap.add_argument("--names", type=pathlib.Path, help="1.7.10 and 1.12.2: the folder of the version's names (methods.csv, fields.csv)")
     ap.add_argument("--tables", type=pathlib.Path, help="another copy of the forward folder (the tables of an older commit, for before and after)")
     a = ap.parse_args()
-    names = {}
-    zips = {z: next(pathlib.Path(a.mcp_dir).rglob(f"mcp_stable-{z}.zip")) for z in MCP[a.version] + ["39-1.12"]}
-    for z in MCP[a.version]:
+    global SHIM
+    if a.version == "1.7.10":
+        SHIM = "legacyconnector/v1_7_10/"
+    names, host = {}, {}
+    if a.names:
+        for f in ("fallback-methods.csv", "fallback-fields.csv", "methods.csv", "fields.csv"):
+            if (a.names / f).exists():
+                host.update((l.split(",")[0], l.split(",")[1]) for l in (a.names / f).read_text(encoding="utf-8").splitlines()[1:] if l.count(",") > 1)
+    zips = {} if a.names else {z: next(pathlib.Path(a.mcp_dir).rglob(f"mcp_stable-{z}.zip")) for z in MCP.get(a.version, []) + ["39-1.12"]}
+    for z in MCP.get(a.version, []):
         names.update(load_names(zips[z]))
-    host = load_names(zips["39-1.12"])
+    host = host or load_names(zips["39-1.12"])
     names.update(host)
     supers, methods, fields, live, stub = load_index(pathlib.Path(a.index))
     renames = {p[0]: p[1] for p in rows(a.version, "class-renames.tsv", a.tables)}
@@ -173,7 +182,7 @@ def main():
                         found.add(("missing", f"class {c}", this))
                         continue
                     if kind == "R9":
-                        if not any(n in fields.get(h, ()) for h in ch):
+                        if not any(n in fields.get(h, ()) or by_name.get((h, "mcc$get$" + n)) for h in ch):   # or a field that exists only as its accessors
                             found.add(("missing", f"{c}.{n} : {e}", this))
                         continue
                     hit = next((h for h in ch if (n, e) in methods.get(h, ())), None)

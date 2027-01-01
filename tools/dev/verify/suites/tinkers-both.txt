@@ -1,0 +1,9 @@
+# Tinkers' Construct installed for 1.7.10 and for 1.12.2: both load side by side, each with its own Mantle.
+# Test jars: SEARCH_EXTRA=<folder with the jars>, never committed.
+# expect: mods_failed == 0
+# expect: blocks_problems == 0
+# reject-log: ClassCastException|keeps failing|coremod plugin \S+ of \S+ failed
+1.7.10 TConstruct-1.7.10-1.8.8.jar
+1.7.10 Mantle-1.7.10-0.3.2b.jar
+1.12.2 TConstruct-1.12.2-2.13.0.183.jar
+1.12.2 Mantle-1.12-1.3.3.55.jar

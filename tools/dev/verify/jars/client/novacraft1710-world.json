@@ -1,0 +1,5 @@
+{"suite": "novacraft1710-world",
+ "jars": [
+  {"line": ["1.7.10", "NovaCraft V1.6.1"], "file": "NovaCraft V1.6.1 (1.7.10).jar", "project": "o5nf5sS7", "version": "dMAwIla7", "size": 28349442, "sha1": "40a78cc6dc0b83a8393c7863d6b1cd1210aaaf7d", "sha512": "436146913dc6acdd37877f4eb6d1b8feacb3f72c49cf9d450d833ea608f34ec87b5910c592c30da4ff826ce62ee4104f83d4490959cf828a8ea3512ff7fc9339", "url": "https://cdn.modrinth.com/data/o5nf5sS7/versions/dMAwIla7/NovaCraft%20V1.6.1%20%281.7.10%29.jar"}
+ ],
+ "missing": []}

@@ -1,0 +1,41 @@
+# Epic Knights 1.12.2: armour with its own 3D models (Item.getArmorModel), worn by the player and by armour stands, shields that raise (item property override) and long weapons.
+# judge: knights-stands shows four suits of different shape (skirts, plumes, plates), textured and fitting the stand; knights-shield has the shield raised in front of the picture;
+#        knights-player shows the whole suit on the player.
+failures: all
+mods: 1.12.2 Epic-Knights-Armor-and-Weapons-6.2v(uncomplete)
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/real1122.js").normalize().toAbsolutePath())); "loaded"
+expect ^function$ :: typeof R.client
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doMobSpawning false
+cmd /time set 6000
+cmd /weather clear
+cmd /fill -12 148 -12 12 148 12 minecraft:stone
+cmd /fill -12 149 -12 12 162 12 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 0
+cmd /clear @s
+wait 20
+cmd /summon minecraft:armor_stand -3.5 149 5.5 {Rotation:[180f,0f],ShowArms:1b,ArmorItems:[{id:"magistuarmory:knight_boots",count:1},{id:"magistuarmory:knight_leggings",count:1},{id:"magistuarmory:knight_chestplate",count:1},{id:"magistuarmory:armet",count:1}],HandItems:[{id:"magistuarmory:iron_claymore",count:1},{}]}
+cmd /summon minecraft:armor_stand -1.2 149 5.5 {Rotation:[180f,0f],ShowArms:1b,ArmorItems:[{id:"magistuarmory:gothic_boots",count:1},{id:"magistuarmory:gothic_leggings",count:1},{id:"magistuarmory:gothic_chestplate",count:1},{id:"magistuarmory:barbute",count:1}],HandItems:[{id:"magistuarmory:iron_pike",count:1},{}]}
+cmd /summon minecraft:armor_stand 1.2 149 5.5 {Rotation:[180f,0f],ShowArms:1b,ArmorItems:[{id:"magistuarmory:crusader_boots",count:1},{id:"magistuarmory:crusader_leggings",count:1},{id:"magistuarmory:crusader_chestplate",count:1},{id:"magistuarmory:norman_helmet",count:1}],HandItems:[{id:"magistuarmory:iron_shortsword",count:1},{}]}
+cmd /summon minecraft:armor_stand 3.5 149 5.5 {Rotation:[180f,0f],ShowArms:1b,ArmorItems:[{id:"magistuarmory:cuirassier_boots",count:1},{id:"magistuarmory:cuirassier_leggings",count:1},{id:"magistuarmory:wingedhussar_chestplate",count:1},{id:"magistuarmory:cuirassier_helmet",count:1}],HandItems:[{id:"magistuarmory:iron_katzbalger",count:1},{}]}
+look 0 8
+wait 20
+expect ^STANDS 4 bare 0$ :: R.onServer(function(p){var n=0,bare=0,it=p.serverLevel().getAllEntities().iterator();while(it.hasNext()){var e=it.next();if(!/armor_stand/.test(String(e.getType())))continue;n++;var a=e.getArmorSlots().iterator();while(a.hasNext())if(a.next().isEmpty())bare++;}return 'STANDS '+n+' bare '+bare;})
+shot knights-stands
+cmd /item replace entity @s armor.head with magistuarmory:maximilian_helmet
+cmd /item replace entity @s armor.chest with magistuarmory:maximilian_chestplate
+cmd /item replace entity @s armor.legs with magistuarmory:maximilian_leggings
+cmd /item replace entity @s armor.feet with magistuarmory:maximilian_boots
+cmd /item replace entity @s weapon.mainhand with magistuarmory:iron_heatershield
+wait 10
+shot knights-shield-down
+expect ^held :: R.hold('key.use', true)
+wait 6
+expect ^USING true$ :: 'USING '+mc.player.isUsingItem()
+shot knights-shield
+js R.camera('THIRD_PERSON_FRONT')
+wait 10
+shot knights-player
+js R.camera('FIRST_PERSON')
+expect ^held :: R.hold('key.use', false)
+logabsent (?i)^(?!.*(Unknown item|Unknown loot entry|commonshield_blocking)).*(exception|error).{0,80}magistuarmory

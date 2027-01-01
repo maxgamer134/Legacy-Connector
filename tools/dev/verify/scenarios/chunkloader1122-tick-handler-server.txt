@@ -1,0 +1,25 @@
+# The chunk loader of chunkloader1122-tick-handler on a DEDICATED server, where one matters most: chunk 200 is held by a mod's server tick handler that
+# fetches it, chunk 320 by nothing. The player stands 3,200 blocks away. Three minutes make eighteen ingots.
+#   NOPERF=1 tools/dev/verify-client.sh chunkloader1122-tick-handler-server
+mods: 1.12.2 HammerCore-1.12.2
+world: minecraft:flat
+server:
+failures: all
+connect
+wait 80
+cmd /forceload add 3208 8
+serverexpect within 60 ^no furnace$ :: (function(){var c=server.overworld().getChunkSource().getChunkNow(200,0);if(c==null)return 'gone';var b=c.getBlockEntity(new (Java.type('net.minecraft.core.BlockPos'))(3208,100,8));return b==null?'no furnace':'made '+b.getItem(2).getCount();})()
+cmd /setblock 3208 100 8 minecraft:furnace{Items:[{Slot:0b,id:"minecraft:raw_iron",count:64},{Slot:1b,id:"minecraft:coal",count:64}]}
+cmd /forceload add 5128 8
+serverexpect within 60 ^no furnace$ :: (function(){var c=server.overworld().getChunkSource().getChunkNow(320,0);if(c==null)return 'gone';var b=c.getBlockEntity(new (Java.type('net.minecraft.core.BlockPos'))(5128,100,8));return b==null?'no furnace':'made '+b.getItem(2).getCount();})()
+cmd /setblock 5128 100 8 minecraft:furnace{Items:[{Slot:0b,id:"minecraft:raw_iron",count:64},{Slot:1b,id:"minecraft:coal",count:64}]}
+serverexpect within 60 ^made [1-9] :: (function(){var c=server.overworld().getChunkSource().getChunkNow(200,0);if(c==null)return 'gone';var b=c.getBlockEntity(new (Java.type('net.minecraft.core.BlockPos'))(3208,100,8));return b==null?'no furnace':'made '+b.getItem(2).getCount();})()
+serverexpect within 60 ^made [1-9] :: (function(){var c=server.overworld().getChunkSource().getChunkNow(320,0);if(c==null)return 'gone';var b=c.getBlockEntity(new (Java.type('net.minecraft.core.BlockPos'))(5128,100,8));return b==null?'no furnace':'made '+b.getItem(2).getCount();})()
+cmd /hc_loadchunk 0 200 0 -1t
+wait 60
+cmd /forceload remove all
+wait 3600
+serverexpect ^made (1[6-9]|2[0-6]) :: (function(){var c=server.overworld().getChunkSource().getChunkNow(200,0);if(c==null)return 'gone';var b=c.getBlockEntity(new (Java.type('net.minecraft.core.BlockPos'))(3208,100,8));return b==null?'no furnace':'made '+b.getItem(2).getCount();})()
+serverexpect ^gone$ :: (function(){var c=server.overworld().getChunkSource().getChunkNow(320,0);if(c==null)return 'gone';var b=c.getBlockEntity(new (Java.type('net.minecraft.core.BlockPos'))(5128,100,8));return b==null?'no furnace':'made '+b.getItem(2).getCount();})()
+serverexpect ^nobody near$ :: (function(){var p=server.getPlayerList().getPlayers().get(0);return p.getX()<1000?'nobody near':'near '+p.getX();})()
+serverlogabsent NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError|Encountered an unexpected exception

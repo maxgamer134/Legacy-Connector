@@ -1,0 +1,6 @@
+# Construction Wand: the iron wand used on the face of a row of stone places a second row, taking the blocks from the inventory.
+# Run: SEARCH_EXTRA=<folder with the jars> tools/dev/verify-client.sh constructionwand1182-wall
+mods: 1.18.2 constructionwand-1.18.2
+world: minecraft:flat
+failures: all
+steps: constructionwand1165-wall

@@ -1,0 +1,58 @@
+# Traveler's Backpack 1.12.2: the backpack placed on the ground, its screen, an item put into it with the mouse, the same screen from the hand and its button to wear it; the
+# backpack on the player's back (LayerRenderer) and the tanks beside the hotbar (its RenderGameOverlayEvent picture).
+# judge: backpack-placed is a brown backpack with straps, not a cube; backpack-screen shows two tanks, the slots, the crafting grid and the diamonds in the first slot; backpack-worn
+#        has it on the player's back, straps forward.
+failures: all
+mods: 1.12.2 TravelersBackpack-1.12.2-1.0.35
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/real1122.js").normalize().toAbsolutePath())); "loaded"
+expect ^function$ :: typeof R.client
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doMobSpawning false
+cmd /time set 6000
+cmd /weather clear
+cmd /fill -12 148 -12 12 148 12 minecraft:stone
+cmd /fill -12 149 -12 12 162 12 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 0
+cmd /clear @s
+wait 20
+cmd /give @s travelersbackpack:travelers_backpack
+cmd /give @s minecraft:diamond 5
+slot 0
+look 0 60
+expect ^held :: R.hold('key.sneak', true)
+wait 6
+useat 0 148 3
+wait 5
+expect ^held :: R.hold('key.sneak', false)
+wait 10
+expect TileEntityTravelersBackpack$ :: R.block(0, 149, 3)
+look 0 25
+wait 10
+shot backpack-placed
+useat 0 149 3
+wait 10
+expect ^OPEN .*GuiTravelersBackpack :: R.open()
+expect ^pressed :: R.client(function(){return R.pressSlot(R.slot(function(s){return R.id(s.getItem())==='minecraft:diamond';}));})
+wait 4
+expect ^minecraft:diamond$ :: R.id(mc.player.containerMenu.getCarried())
+expect ^pressed :: R.client(function(){var g=R.gui(),c=R.field(g,'inventorySlots').inventorySlots;for(var i=0;i<c.size();i++)if(/SlotBackpack$/.test(c.get(i).getClass().getName())&&!c.get(i).getHasStack())return R.pressSlot(i);return 'no backpack slot';})
+wait 6
+shot backpack-screen
+expect ^minecraft:air$ :: R.id(mc.player.containerMenu.getCarried())
+expect minecraft:diamond|Slot:|\bdiamond :: R.onServer(function(p){return String(R.tile(p.serverLevel(),0,149,3).writeToNBT(new (R.type('legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound'))()));})
+close
+cmd /give @s travelersbackpack:travelers_backpack
+wait 5
+slot 0
+useitem
+wait 10
+expect ^OPEN .*GuiTravelersBackpack :: R.open()
+expect ^pressed :: R.client(function(){return R.press(mc.screen.getGuiLeft()+12,mc.screen.getGuiTop()+104);})
+wait 15
+close
+expect ^worn true$ :: R.onServer(function(p){return 'worn '+R.type('com.tiviacz.travelersbackpack.capability.CapabilityUtils').isWearingBackpack(Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122').wrap(p));})
+js R.camera('THIRD_PERSON_BACK')
+wait 15
+shot backpack-worn
+js R.camera('FIRST_PERSON')
+logabsent (?i)(exception|error).{0,80}travelersbackpack

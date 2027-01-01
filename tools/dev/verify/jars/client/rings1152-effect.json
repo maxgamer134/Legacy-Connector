@@ -1,0 +1,6 @@
+{"suite": "rings1152-effect",
+ "jars": [
+  {"line": ["1.15.2", "RingsOfAscension-1.15.2-1.5.6"], "file": "RingsOfAscension-1.15.2-1.5.6.jar", "project": "IxxES3Kk", "version": "YTLOM524", "size": 101077, "sha1": "c9d6e83219032bd143c2fd1e6856eb119b72dab6", "sha512": "4eb61b9e7030294e16096015b4087f16c85946bba21d03938e3d2a5188d6d3f50e3e76cb6396d16fcd62c9cd9c4b30f473c1d697bdc79d16cca117dd41a429c7", "url": "https://cdn.modrinth.com/data/IxxES3Kk/versions/YTLOM524/RingsOfAscension-1.15.2-1.5.6.jar"},
+  {"line": ["1.15.2", "curios-FORGE-1.15.2-2.0.2.7"], "file": "curios-FORGE-1.15.2-2.0.2.7.jar", "project": "vvuO3ImH", "version": "oxBwmsHU", "size": 184425, "sha1": "1efa56beb1bea90469eca87a71453f8d14ed0dcf", "sha512": "b057fcac3a73c366e6ea84a387f9471ac57112b7bd79b90faff6001a9529cc89ba177bd177bed2ef270cd28082cafc324d37f9eb01fc0e5926d8f4108ce6308c", "url": "https://cdn.modrinth.com/data/vvuO3ImH/versions/oxBwmsHU/curios-FORGE-1.15.2-2.0.2.7.jar"}
+ ],
+ "missing": []}

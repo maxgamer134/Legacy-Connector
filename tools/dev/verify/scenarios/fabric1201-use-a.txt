@@ -1,0 +1,94 @@
+# Fabric 1.20.1 mods in use: Forgotten Graves (dying leaves a grave that gives the items back), UMU Little Maid (a maid spawned, fed cake, her screen opened),
+# AutoSlabs (a slab placed against the side of a block turns upright).
+# Jars: tools/dev/verify/jars/client/fabric1201-use-a.json.
+mods: fabric-1.20.1 forgottengraves-3.2.26+1.20.1.jar
+mods: fabric-1.20.1 umu_little_maid-3.11a.jar
+mods: fabric-1.20.1 autoslabs-1.1.3.jar
+mods: . cloth-config-15.0.166-neoforge.jar
+mods: . geckolib-neoforge-1.21.1-4.9.6.jar
+mods: . cardinal-components-api-6.1.3.jar
+mods: . connector-2.0.0-beta.17+1.21.1-full.jar
+mods: . forgified-fabric-api-0.116.15+2.3.6+1.21.1.jar
+prop: legacyconnector.fabric1201=true
+failures: all
+wait 40
+expect ^loaded( true){3}$ :: (function(){var M=Java.type('net.neoforged.fml.ModList').get();return 'loaded '+['forgottengraves','umu_little_maid','autoslabs'].map(function(i){return M.isLoaded(i);}).join(' ');})()
+cmd /gamerule doMobSpawning false
+cmd /gamemode creative @s
+cmd /clear @s
+cmd /time set noon
+cmd /fill -8 148 -8 8 148 8 minecraft:stone
+cmd /tp @s 0.5 149 0.5 0 20
+wait 20
+# Forgotten Graves
+cmd /gamerule keepInventory false
+cmd /gamemode survival @s
+cmd /item replace entity @s hotbar.0 with minecraft:diamond 7
+wait 20
+cmd /kill @s
+wait 40
+js (function(){mc.executeBlocking(function(){mc.player.respawn();mc.setScreen(null);});return 'respawned';})()
+wait 60
+cmd /tp @s 0.5 149 -2.5 0 30
+wait 40
+expect forgottengraves:grave :: (function(){var r='no grave';var B=Java.type('net.minecraft.core.BlockPos');for(var x=-8;x<=8;x++)for(var y=147;y<=153;y++)for(var z=-8;z<=8;z++){var s=''+mc.level.getBlockState(new B(x,y,z));if(s.indexOf('forgottengraves:grave')>=0)r=x+' '+y+' '+z+' '+s;}return r;})()
+shot fabric1201-use-a-grave
+js (function(){var t=(function(){var r='no grave';var B=Java.type('net.minecraft.core.BlockPos');for(var x=-8;x<=8;x++)for(var y=147;y<=153;y++)for(var z=-8;z<=8;z++){var s=''+mc.level.getBlockState(new B(x,y,z));if(s.indexOf('forgottengraves:grave')>=0)r=x+' '+y+' '+z+' '+s;}return r;})();var p=t.split(' ');server.executeBlocking(function(){var pl=server.getPlayerList().getPlayers().get(0);server.getCommands().performPrefixedCommand(pl.createCommandSourceStack().withPermission(4),'tp @s '+(+p[0]+0.5)+' '+(+p[1])+' '+(+p[2]-1.5)+' 0 40');});return t;})()
+wait 30
+use
+wait 20
+attack 60
+wait 40
+expect ^count 7$ :: (function(){var n=0;var inv=mc.player.getInventory();for(var i=0;i<inv.getContainerSize();i++){var s=inv.getItem(i);if(!s.isEmpty()&&''+Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.getKey(s.getItem())=='minecraft:diamond')n+=s.getCount();}return 'count '+n;})()
+cmd /gamemode creative @s
+close
+cmd /kill @e[type=!player]
+cmd /clear @s
+cmd /fill -8 149 -8 8 156 8 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 20
+wait 10
+# UMU Little Maid
+cmd /summon umu_little_maid:little_maid 0.5 149 2.5 {Rotation:[180f,0f],attributes:[{id:"minecraft:generic.movement_speed",base:0.0d}]}
+cmd /tp @s 0.5 149 0.5 0 25
+wait 40
+shot fabric1201-use-a-maid
+cmd /item replace entity @s hotbar.0 with minecraft:cake
+slot 0
+wait 10
+button 1
+wait 200
+cmd /item replace entity @s hotbar.0 with minecraft:air
+wait 10
+js (function(){var s=mc.getSingleplayerServer();var r='';s.executeBlocking(function(){var it=s.overworld().getAllEntities().iterator();while(it.hasNext()){var e=it.next();if(''+e.getType()=='entity.umu_little_maid.little_maid'){r='tamed '+e.isTamed()+' owner '+e.getOwner()+' main hand '+e.getMainHandItem()+' player '+s.getPlayerList().getPlayers().get(0).getUUID();}}});return r;})()
+js (function(){var K=Java.type('net.minecraft.client.KeyMapping');mc.executeBlocking(function(){K.set(mc.options.keyShift.getKey(),true);});return 'sneaking';})()
+wait 10
+button 1
+wait 30
+js (function(){mc.executeBlocking(function(){Java.type('net.minecraft.client.KeyMapping').releaseAll();});return 'released';})()
+expect (?i)maid :: mc.screen == null ? 'none' : ''+mc.screen.getClass().getName()
+shot fabric1201-use-a-maid-screen
+close
+close
+cmd /kill @e[type=!player]
+cmd /clear @s
+cmd /fill -8 149 -8 8 156 8 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 20
+wait 10
+# AutoSlabs
+cmd /setblock 0 149 3 minecraft:stone
+cmd /setblock 0 150 3 minecraft:stone
+cmd /item replace entity @s hotbar.0 with minecraft:stone_slab 8
+slot 0
+cmd /tp @s 0.85 149 1.0 0 10
+wait 20
+use
+wait 20
+expect stone_slab.*vertical :: ''+mc.level.getBlockState(new (Java.type('net.minecraft.core.BlockPos'))(0,150,2))
+cmd /tp @s 2.5 150 0.5 45 30
+wait 20
+shot fabric1201-use-a-autoslabs
+logabsent NoSuchMethodError
+logabsent NoSuchFieldError
+logabsent AbstractMethodError
+logabsent could not be asked for
+logabsent cannot run here and is left out

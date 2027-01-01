@@ -32,8 +32,12 @@ cmd /clear @s
 cmd /tp @s 0.5 150 6.5 180 0
 wait 60
 shot ccc1710-world
+cmd /gamemode survival @s
+wait 10
 inv
 wait 20
+mouse 2 2
+expect ^InventoryScreen$ :: mc.screen == null ? 'none' : mc.screen.getClass().getSimpleName()
 shot ccc1710-inventory
 logabsent coremod plugin codechicken\S+ of \S+ failed
 logabsent class transformer codechicken\S+ (failed|of \S+ could not be created)

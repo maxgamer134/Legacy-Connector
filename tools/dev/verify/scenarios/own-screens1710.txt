@@ -1,0 +1,28 @@
+# Screens of 1.7.10 that mods extend: the trading screen over a villager's trades (its arrows in their three looks), and Controlling's key list, whose window
+# extends GuiControls and whose list extends GuiKeyBindingList.
+# judge: -trades: the 176 pixel wide old window, one trade above the three slots, a grey arrow to the left (no trade before) and a light one to the right;
+#        -trades-second: the second trade, both arrows light, the left one highlighted under the mouse or plain. -keys: a key list with headings,
+#        a key button and a reset button per row, nothing overlapping. -night: a dark world; -night-gamma: the same view as bright as by day, for a mod wrote
+#        100 to gammaSetting.
+mods: 1.7.10 Controlling-1.7.10
+cmd /gamemode creative @s
+cmd /time set noon
+wait 60
+expect ^OPEN .*GuiMerchant 2 :: (function(){T=function(n){return Java.type('java.lang.Class').forName(n,true,Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').class.getClassLoader()).static;};M=Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft');W=function(){return M.mcc$get$currentScreen(M.getMinecraft());};var I=T('legacyconnector.v1_7_10.net.minecraft.init.Items'),S=T('legacyconnector.v1_7_10.net.minecraft.item.ItemStack'),R=T('legacyconnector.v1_7_10.net.minecraft.village.MerchantRecipe'),L=T('legacyconnector.v1_7_10.net.minecraft.village.MerchantRecipeList'),IM=T('legacyconnector.v1_7_10.net.minecraft.entity.IMerchant'),p=M.mcc$get$thePlayer(M.getMinecraft());var l=new L();l.add(new R(new S(I.emerald,3),null,new S(I.apple,2)));l.add(new R(new S(I.emerald,1),new S(I.stick,4),new S(I.bread,1)));var m=new IM({getRecipes:function(q){return l;},getCustomer:function(){return p;},setCustomer:function(q){},setRecipes:function(q){},useRecipe:function(q){},verifySellingItem:function(q){}});G=new (T('legacyconnector.v1_7_10.net.minecraft.client.gui.GuiMerchant'))(p.inventory,m,M.mcc$get$theWorld(M.getMinecraft()),'Trader');M.getMinecraft().displayGuiScreen(G);return 'OPEN '+W().getClass().getName()+' '+G.getMerchant().getRecipes(p).size();})()
+wait 20
+shot own-trades
+expect ^NEXT 1$ :: (function(){var f=G.getClass().getDeclaredField('field_147043_x');f.setAccessible(true);var a=G.getClass().getDeclaredMethod('actionPerformed',T('legacyconnector.v1_7_10.net.minecraft.client.gui.GuiButton').class);a.setAccessible(true);a.invoke(G,f.get(G));var z=G.getClass().getDeclaredField('field_147041_z');z.setAccessible(true);return 'NEXT '+z.get(G);})()
+wait 20
+shot own-trades-second
+expect ^KEYS .*GuiNewControls :: (function(){var w=M.getMinecraft();w.displayGuiScreen(new (T('com.blamejared.controlling.client.gui.GuiNewControls'))(null,M.mcc$get$gameSettings(w)));return 'KEYS '+W().getClass().getName();})()
+expect ^LIST true Sensitivity: 100% FOV: Normal$ :: (function(){var w=M.getMinecraft(),s=M.mcc$get$gameSettings(w),C=T('legacyconnector.v1_7_10.net.minecraft.client.settings.GameSettings'),O=T('legacyconnector.v1_7_10.net.minecraft.client.settings.GameSettings$Options');return 'LIST '+(C.mcc$get$keyBindings(s).length>=28)+' '+s.getKeyBinding(O.SENSITIVITY)+' '+s.getKeyBinding(O.FOV);})()
+wait 20
+shot own-keys
+expect ^NIGHT :: (function(){M.getMinecraft().displayGuiScreen(null);return 'NIGHT';})()
+cmd /time set midnight
+cmd /tp @s ~ ~ ~ 0 25
+wait 40
+shot night
+expect ^GAMMA 100$ :: (function(){var s=M.mcc$get$gameSettings(M.getMinecraft()),C=T('legacyconnector.v1_7_10.net.minecraft.client.settings.GameSettings');C.mcc$set$gammaSetting(s,100);return 'GAMMA '+C.mcc$get$gammaSetting(s);})()
+wait 20
+shot night-gamma

@@ -1,5 +1,6 @@
 # KyleBeep/Legacy-Connector#311, Thermal Expansion 1.12.2 with JEI: the three potion fluids without a potion (one flat pink) and their buckets are not in
-# JEI's list; the fluids with a potion are, and the Fluid Transposer still fills bottles with them.
+# JEI's list. The old JEI listed every registered fluid once and without a potion (FluidStackListFactory of 4.16.1), so a fluid with a potion
+# was never in the list: it shows in the Fluid Transposer's recipes only, and how many are listed here is told, not judged.
 #   SEARCH_EXTRA=<test jars> VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh thermal1122-jei-placeholders
 # judge: the list filtered to "potion": no pink bucket or pink fluid.
 mods: 1.12.2 CoFHCore-1.12.2
@@ -10,7 +11,7 @@ mods: 1.12.2 ThermalFoundation-1.12.2
 mods: 1.12.2 ThermalExpansion-1.12.2
 mods: . jei-1.21.1-neoforge-19.70
 wait 200
-expect ^PLAIN fluids=0 buckets=0 withPotion=[1-9]\d*$ :: (function(){var r='PLAIN';mc.executeBlocking(function(){try{var BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'),m=Java.type('mezz.jei.common.Internal').getJeiRuntime().getIngredientManager(),T=Java.type('mezz.jei.api.neoforge.NeoForgeTypes').FLUID_STACK,plain=0,tagged=0,buckets=0,ours=[];m.getAllIngredients(T).forEach(function(f){var k=String(BR.FLUID.getKey(f.getFluid()));if(k.indexOf('potion')<0)return;if(f.getComponentsPatch().isEmpty()){plain++;ours.push(k);}else tagged++;});m.getAllItemStacks().forEach(function(s){var k=String(BR.ITEM.getKey(s.getItem()));if(k.indexOf('potion')>=0&&k.indexOf('bucket')>=0){buckets++;ours.push(k);}});if(ours.length)log.info('PLAIN '+ours.join(' '));r+=' fluids='+plain+' buckets='+buckets+' withPotion='+tagged;}catch(e){r+=' err '+e;}});log.info(r);return r;})()
+expect ^PLAIN fluids=0 buckets=0 withPotion=\d+$ :: (function(){var r='PLAIN';mc.executeBlocking(function(){try{var BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'),m=Java.type('mezz.jei.common.Internal').getJeiRuntime().getIngredientManager(),T=Java.type('mezz.jei.api.neoforge.NeoForgeTypes').FLUID_STACK,plain=0,tagged=0,buckets=0,ours=[];m.getAllIngredients(T).forEach(function(f){var k=String(BR.FLUID.getKey(f.getFluid()));if(k.indexOf('potion')<0)return;if(f.getComponentsPatch().isEmpty()){plain++;ours.push(k);}else tagged++;});m.getAllItemStacks().forEach(function(s){var k=String(BR.ITEM.getKey(s.getItem()));if(k.indexOf('potion')>=0&&k.indexOf('bucket')>=0){buckets++;ours.push(k);}});if(ours.length)log.info('PLAIN '+ours.join(' '));r+=' fluids='+plain+' buckets='+buckets+' withPotion='+tagged;}catch(e){r+=' err '+e;}});log.info(r);return r;})()
 expect ^FILTER :: (function(){mc.executeBlocking(function(){Java.type("mezz.jei.common.Internal").getJeiRuntime().getIngredientFilter().setFilterText("potion");});return "FILTER";})()
 js mc.setScreen(new (Java.type("net.minecraft.client.gui.screens.inventory.InventoryScreen"))(mc.player)); "inv"
 wait 20

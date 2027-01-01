@@ -1,0 +1,49 @@
+# Minecraft 1.16.1 builds (forward stage A01) in a client: Mekanism, Cucumber + Mystical Agriculture and Construction Wand load, blocks place and keep their
+# block entities, machine screens open and draw their text (1.16.1 drew FormattedText), an item's tooltip draws.
+mods: 1.16.1 Mekanism-1.16.1
+mods: 1.16.1 Cucumber-1.16.1
+mods: 1.16.1 MysticalAgriculture-1.16.1
+mods: 1.16.1 constructionwand-1.16.1
+cmd /fill -6 148 -6 6 148 6 minecraft:stone
+cmd /gamemode creative @s
+cmd /tp @s 0.5 149 0.5 270 30
+wait 40
+expect ^mekanism cucumber mysticalagriculture constructionwand$ :: (function(){ var L=Java.type('net.neoforged.fml.ModList').get(); return ['mekanism','cucumber','mysticalagriculture','constructionwand'].map(function(id){ return L.isLoaded(id) ? id : 'missing:' + id; }).join(' '); })()
+cmd /setblock 2 149 0 mekanism:metallurgic_infuser
+cmd /setblock 2 149 2 mekanism:basic_energy_cube
+cmd /setblock -2 149 0 mekanism:enrichment_chamber
+cmd /setblock 2 149 -2 mysticalagriculture:basic_reprocessor
+wait 60
+expect Infuser :: (function(){ var P=Java.type('net.minecraft.core.BlockPos'); var be=mc.level.getBlockEntity(new P(2,149,0)); return be == null ? 'no block entity' : be.getClass().getName(); })()
+expect Reprocessor :: (function(){ var P=Java.type('net.minecraft.core.BlockPos'); var be=mc.level.getBlockEntity(new P(2,149,-2)); return be == null ? 'no block entity' : be.getClass().getName(); })()
+shot mc1161-blocks
+look 270 20
+wait 10
+expect metallurgic_infuser :: (function(){ var h=mc.hitResult; return h == null || h.getBlockPos === undefined ? 'no block in front' : String(mc.level.getBlockState(h.getBlockPos()).getBlock()); })()
+use
+wait 30
+expect Screen|Infuser :: mc.screen == null ? 'no screen' : mc.screen.getClass().getName()
+shot mc1161-infuser-gui
+js (function(){ mc.setScreen(null); return 'closed'; })()
+cmd /tp @s 0.5 149 -1.5 270 30
+wait 20
+use
+wait 30
+expect Reprocessor :: mc.screen == null ? 'no screen' : mc.screen.getClass().getName()
+shot mc1161-reprocessor-gui
+js (function(){ mc.setScreen(null); return 'closed'; })()
+cmd /give @s constructionwand:iron_wand
+cmd /give @s mysticalagriculture:inferium_essence 4
+wait 10
+inv
+wait 20
+shot mc1161-inventory
+js (function(){ mc.setScreen(null); return 'closed'; })()
+logabsent VerifyError
+logabsent NoSuchMethodError
+logabsent NoSuchFieldError
+logabsent AbstractMethodError
+logabsent ClassCastException
+logabsent Legacy 1.16.1 mod 'mekanism' cannot run here
+logabsent Legacy 1.16.1 mod 'mysticalagriculture' cannot run here
+logabsent Legacy 1.16.1 mod 'constructionwand' cannot run here

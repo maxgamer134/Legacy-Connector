@@ -1,0 +1,5 @@
+{"suite": "ringspower1132-rings",
+ "jars": [
+  {"line": ["1.13.2", "[1.13.2] The Rings of Power 24.07.19 (Forge)"], "file": "[1.13.2] The Rings of Power 24.07.19 (Forge).jar", "project": "HudLvEiJ", "version": "WeVzLAb9", "size": 102918, "sha1": "718d396497ad1941d498e21d63a3dbb4fca29525", "sha512": "31b9f91328389a5eb02e7355ab284e73b131714dfaf5a373e509d1aa6aecc227f530c17dbb71b1a7cbe25e7d4103cf92e19d774bfff291ca08e5e67a1b0808f1", "url": "https://cdn.modrinth.com/data/HudLvEiJ/versions/WeVzLAb9/%5B1.13.2%5D%20The%20Rings%20of%20Power%2024.07.19%20%28Forge%29.jar"}
+ ],
+ "missing": []}

@@ -1,0 +1,5 @@
+{"suite": "gen1165",
+ "jars": [
+  {"line": ["1.16.5", "Vampirism-1.16.5-1.9.10.jar"], "file": "Vampirism-1.16.5-1.9.10.jar", "project": "jVZ0F1wn", "version": "jnletJgi", "size": 9520363, "sha1": "6b24d9ee222bbd2b73c625dd2b2a6c09b072cc45", "sha512": "b6ca8ecf3cdb0298ec35f97617d89a8ba59d5a775f7526aec263277d45d423ca480509b58e2d5b68bddb9f77fc91a5893827b21506cd2dbdc6bb13883026b982", "url": "https://cdn.modrinth.com/data/jVZ0F1wn/versions/jnletJgi/Vampirism-1.16.5-1.9.10.jar"}
+ ],
+ "missing": []}

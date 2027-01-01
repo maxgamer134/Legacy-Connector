@@ -1,0 +1,23 @@
+# Wild rats of Rats far from every player: the mod's own despawn rule looks at the distance only, and the old game asks it from the AI step. The 20 without AI
+# (motionless, as a statue) stay, also after the world was left and opened again; the 20 with AI are removed. Despawning is under test: the rats are not persistent.
+mods: 1.12.2 rats-3.2.14
+mods: 1.12.2 llibrary-1.7.20
+failures: all
+world: minecraft:flat
+wait 40
+cmd /gamemode creative
+cmd /difficulty normal
+cmd /gamerule doMobSpawning false
+cmd /tp @a 8 150 8
+cmd /tick freeze
+expect ^MADE still=20 moving=20 far=true$ :: (function(){var out="";server.executeBlocking(function(){try{var BR=Java.type("net.minecraft.core.registries.BuiltInRegistries"),RL=Java.type("net.minecraft.resources.ResourceLocation"),BP=Java.type("net.minecraft.core.BlockPos"),MS=Java.type("net.minecraft.world.entity.MobSpawnType"),l=server.overworld(),at=new BP(8,-58,8);var n=function(tag){var k=0;l.getAllEntities().forEach(function(e){if(e.getTags().contains(tag))k++;});return k;};var far=server.getPlayerList().getPlayers().get(0).distanceToSqr(8,-58,8)>16384;var t=BR.ENTITY_TYPE.get(RL.parse("rats:rat"));["lc_still","lc_moving"].forEach(function(tag){for(var i=0;i<20;i++){var m=t.spawn(l,at,MS.COMMAND);m.addTag(tag);m.setInvulnerable(true);m.setNoAi(tag=="lc_still");}});out="MADE still="+n("lc_still")+" moving="+n("lc_moving")+" far="+far;}catch(e){out="ERR "+e;}});return out;})()
+cmd /tick unfreeze
+wait 40
+expect ^NOW still=20 moving=0 far=true$ :: (function(){var out="";server.executeBlocking(function(){try{var BR=Java.type("net.minecraft.core.registries.BuiltInRegistries"),RL=Java.type("net.minecraft.resources.ResourceLocation"),BP=Java.type("net.minecraft.core.BlockPos"),MS=Java.type("net.minecraft.world.entity.MobSpawnType"),l=server.overworld(),at=new BP(8,-58,8);var n=function(tag){var k=0;l.getAllEntities().forEach(function(e){if(e.getTags().contains(tag))k++;});return k;};var far=server.getPlayerList().getPlayers().get(0).distanceToSqr(8,-58,8)>16384;out="NOW still="+n("lc_still")+" moving="+n("lc_moving")+" far="+far;}catch(e){out="ERR "+e;}});return out;})()
+reload
+wait 40
+expect ^NOW still=20 moving=0 far=true$ :: (function(){var out="";server.executeBlocking(function(){try{var BR=Java.type("net.minecraft.core.registries.BuiltInRegistries"),RL=Java.type("net.minecraft.resources.ResourceLocation"),BP=Java.type("net.minecraft.core.BlockPos"),MS=Java.type("net.minecraft.world.entity.MobSpawnType"),l=server.overworld(),at=new BP(8,-58,8);var n=function(tag){var k=0;l.getAllEntities().forEach(function(e){if(e.getTags().contains(tag))k++;});return k;};var far=server.getPlayerList().getPlayers().get(0).distanceToSqr(8,-58,8)>16384;out="NOW still="+n("lc_still")+" moving="+n("lc_moving")+" far="+far;}catch(e){out="ERR "+e;}});return out;})()
+cmd /tick freeze
+cmd /tp @a 8 -57 3 0 15
+wait 30
+shot noai-stay

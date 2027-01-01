@@ -1,0 +1,87 @@
+# What is left of a world that was not opened, and of one whose creation came to nothing.
+#   1. A world of the original 1.12.2 is opened and Cancel is pressed. A new world in a folder of the same name must not get the numbers the original gave its
+#      blocks: not while it runs and not in its level.dat.
+#   2. A world type gets options, and the folder of the new world cannot be made (a file of that name is in the way). The next world of that name is made with
+#      the game's own type and must have no options. Leaving the creation screen itself keeps nothing either.
+#   NOPERF=1 SEARCH_EXTRA=<test jars> JAVA8_HOME=<Java 8> MINECRAFT_EULA=true tools/dev/verify-client.sh original-cancelled-forge1122
+# judge: -question: the question about the original world with Cancel beside it.
+mods: 1.12.2 Mekanism-1.12.2
+mods: 1.12.2 lostcities-1.12
+mods: 1.12.2 mcjtylib-1.12
+world: minecraft:flat
+original: forge1122
+failures: all
+js T=Java.type;SY=function(f){var o=['none'];server.executeBlocking(function(){try{o[0]=''+f(server.getPlayerList().getPlayers().get(0),server.overworld());}catch(e){o[0]='failed '+e;log.warn('SY',e);}});return o[0];};CL=function(f){var o=['none'];mc.executeBlocking(function(){try{o[0]=''+f();}catch(e){o[0]='failed '+e;log.warn('CL',e);}});return o[0];};CW=T("net.minecraft.client.gui.screens.worldselection.CreateWorldScreen");I18=T("net.minecraft.client.resources.language.I18n");CUR=function(v){var M=T("legacyconnector."+v+".net.minecraft.client.Minecraft");return M["mcc$get$currentScreen"](M.getMinecraft());};KIDS=function(){var o=[],go=function(l){for(var c of l){o.push(c);if(c.children&&!(c.getMessage))go(c.children());}};go(mc.screen.children());return o;};CLICKON=function(text){return CL(function(){for(var c of KIDS())if(c.getMessage&&c.getMessage().getString()==text){if(!c.active)return "grey "+text;mc.screen.mouseClicked(c.getX()+3,c.getY()+3,0);if(mc.screen!=null)mc.screen.mouseReleased(c.getX()+3,c.getY()+3,0);return "clicked "+text;}return "no "+text;});};TAB=function(n){return CL(function(){var f=CW.class.getDeclaredField("tabNavigationBar");f.setAccessible(true);f.get(mc.screen).selectTab(n,false);return "tab";});};TYPE=function(re){return CL(function(){var s=mc.screen.getUiState();for(var e of s.getNormalPresetList()){var k=""+e.preset().unwrapKey().get().location();if(re.test(k)){s.setWorldType(e);return "type "+k;}}return "no type";});};OPEN=function(){mc.execute(function(){CW.openFresh(mc,null);});return "opened";};LEAVE=function(){mc.execute(function(){var G=T("net.minecraft.client.gui.screens.GenericMessageScreen"),C=T("net.minecraft.network.chat.Component"),S=T("net.minecraft.client.gui.screens.TitleScreen");mc.level.disconnect();mc.disconnect(new G(C.translatable("menu.savingLevel")));mc.setScreen(new S());});return "left";};NAME=function(n){return CL(function(){mc.screen.getUiState().setName(n);return "named";});};OBTN=function(v,re){return CL(function(){for(var b of CUR(v)["mcc$buttons"]()){if(!re.test(b.displayString))continue;var x=v=="v1_7_10"?b.xPosition:b.x,y=v=="v1_7_10"?b.yPosition:b.y;mc.screen.mouseClicked(x+3,y+3,0);if(mc.screen!=null)mc.screen.mouseReleased(x+3,y+3,0);return "pressed "+b.displayString;}return "no button";});};WHAT=function(){return SY(function(p,l){var w=T("org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122").wrap(l),g=l.getChunkSource().getGenerator();return "options "+w.getWorldInfo().getGeneratorOptions()+" type "+w.getWorldType().getName()+" profile "+g.legacyGenerator().getClass().getMethod("getProfile").invoke(g.legacyGenerator()).getName();});};BARE=function(){return SY(function(p,l){var n=0,H=T("net.minecraft.world.level.levelgen.Heightmap$Types").WORLD_SURFACE,q=p.blockPosition();for(var x=-96;x<=96;x+=8)for(var z=-96;z<=96;z+=8)if(l.getHeight(H,q.getX()+x,q.getZ()+z)<=l.getMinBuildHeight())n++;return "void "+n+" of 625";});};"ready"
+wait 20
+js LEAVE()
+wait 60
+# test runs answer beforehand otherwise
+js T("java.lang.System").clearProperty("fml.queryResult");"asks"
+expect ^file false true$ :: (function(){var N=T("net.minecraft.nbt.NbtIo"),A=T("net.minecraft.nbt.NbtAccounter");var t=N.readCompressed(mc.gameDirectory.toPath().resolve("saves/original-forge1122/level.dat"),A.unlimitedHeap());return "file "+t.contains("legacyconnector_original")+" "+t.contains("FML");})()
+js mc.execute(function(){mc.createWorldOpenFlows().openWorld("original-forge1122",function(){mc.setScreen(new (T("net.minecraft.client.gui.screens.TitleScreen"))());});});"asked"
+wait 40
+expect ^WorldQuestionScreen numbers$ :: mc.screen==null?"none":mc.screen.getClass().getSimpleName()+(T("org.kylebeep.legacyconnector.core.original.OriginalIds").current()==null?" none":" numbers")
+shot original-cancelled-question
+expect ^clicked :: CLICKON(I18.get("gui.cancel"))
+wait 20
+expect ^TitleScreen none$ :: mc.screen==null?"none":mc.screen.getClass().getSimpleName()+(T("org.kylebeep.legacyconnector.core.original.OriginalIds").current()==null?" none":" numbers")
+expect ^file false true$ :: (function(){var N=T("net.minecraft.nbt.NbtIo"),A=T("net.minecraft.nbt.NbtAccounter");var t=N.readCompressed(mc.gameDirectory.toPath().resolve("saves/original-forge1122/level.dat"),A.unlimitedHeap());return "file "+t.contains("legacyconnector_original")+" "+t.contains("FML");})()
+# the folder's name becomes free
+expect ^moved$ :: (function(){var g=mc.gameDirectory.toPath();T("java.nio.file.Files").move(g.resolve("saves/original-forge1122"),g.resolve("kept-original-forge1122-"+Date.now()));return "moved";})()
+js OPEN()
+wait 40
+js NAME("original-forge1122")
+expect ^original-forge1122$ :: CL(function(){return mc.screen.getUiState().getTargetFolder();})
+expect ^clicked :: CLICKON(I18.get("selectWorld.create"))
+expect within 120 ^in$ :: mc.player==null||mc.level==null||mc.screen!=null?"no":"in"
+wait 60
+expect ^none$ :: T("org.kylebeep.legacyconnector.core.original.OriginalIds").current()==null?"none":"numbers"
+expect ^saved true$ :: SY(function(p,l){return "saved "+server.saveEverything(false,true,true);})
+expect ^file false false$ :: (function(){var N=T("net.minecraft.nbt.NbtIo"),A=T("net.minecraft.nbt.NbtAccounter");var t=N.readCompressed(mc.gameDirectory.toPath().resolve("saves/original-forge1122/level.dat"),A.unlimitedHeap());return "file "+t.contains("legacyconnector_original")+" "+t.contains("FML");})()
+js LEAVE()
+wait 80
+# leaving the creation screen
+js OPEN()
+wait 40
+js NAME("Held")
+expect ^type \S*lostcities$ :: TYPE(/:lostcities$/)
+js TAB(1)
+wait 10
+expect ^clicked :: CLICKON(I18.get("selectWorld.customizeType"))
+wait 20
+expect ^pressed space$ :: (function(){var r=OBTN("v1_12_2",/^space$/);if(r=="no button"){OBTN("v1_12_2",/^>$/);r=OBTN("v1_12_2",/^space$/);}return r;})()
+wait 10
+expect "profile": "space" :: ""+CUR("v1_12_2").chunkProviderSettingsJson
+expect ^clicked :: CLICKON(I18.get("gui.cancel"))
+wait 20
+js OPEN()
+wait 40
+expect ^\[\]$ :: "["+CUR("v1_12_2").chunkProviderSettingsJson+"]"
+# the folder cannot be made
+js NAME("Held")
+expect ^type \S*lostcities$ :: TYPE(/:lostcities$/)
+js TAB(1)
+wait 10
+expect ^clicked :: CLICKON(I18.get("selectWorld.customizeType"))
+wait 20
+expect ^pressed space$ :: (function(){var r=OBTN("v1_12_2",/^space$/);if(r=="no button"){OBTN("v1_12_2",/^>$/);r=OBTN("v1_12_2",/^space$/);}return r;})()
+wait 10
+expect "profile": "space" :: ""+CUR("v1_12_2").chunkProviderSettingsJson
+expect ^Held$ :: CL(function(){return mc.screen.getUiState().getTargetFolder();})
+js T("java.nio.file.Files").writeString(mc.gameDirectory.toPath().resolve("saves/Held"),"in the way");"file"
+expect ^clicked :: CLICKON(I18.get("selectWorld.create"))
+wait 60
+expect ^no world$ :: mc.level==null&&mc.getSingleplayerServer()==null?"no world":"a world"
+js T("java.nio.file.Files").delete(mc.gameDirectory.toPath().resolve("saves/Held"));mc.execute(function(){mc.setScreen(new (T("net.minecraft.client.gui.screens.TitleScreen"))());});"gone"
+wait 20
+js OPEN()
+wait 40
+js NAME("Held")
+expect ^Held$ :: CL(function(){return mc.screen.getUiState().getTargetFolder();})
+expect ^type minecraft:normal$ :: TYPE(/^minecraft:normal$/)
+expect ^clicked :: CLICKON(I18.get("selectWorld.create"))
+expect within 120 ^in$ :: mc.player==null||mc.level==null||mc.screen!=null?"no":"in"
+wait 40
+expect ^options \[\]$ :: SY(function(p,l){return "options ["+T("org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122").wrap(l).getWorldInfo().getGeneratorOptions()+"]";})
+expect ^false$ :: ""+T("java.nio.file.Files").exists(mc.gameDirectory.toPath().resolve("saves/Held/legacyconnector-generator-options.txt"))
+logabsent NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError|AbstractMethodError|IllegalAccessError|ClassCastException|VerifyError

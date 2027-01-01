@@ -117,6 +117,20 @@ class ParseTest(unittest.TestCase):
         self.assertIsNone(line("cmd /fill -6 148 -6 6 148 6 minecraft:stone\ncmd /gamemode survival\nwait 200"))
         self.assertIsNone(line("wait 200\ncmd /clear"))
 
+    def test_player_mode(self):
+        def mode(text):
+            return client.player_mode(client.parse_scenario("x", text))
+        self.assertEqual("safe", mode("cmd /gamemode survival\ncmd /tp @s 0 149 0\nshot a"))
+        self.assertEqual("mortal", mode("expect ^20 :: mc.player.getHealth()"))
+        self.assertEqual("falls", mode("expect true :: mc.player.isFallFlying()"))
+        self.assertEqual("real", mode("cmd /gamerule fallDamage true\nexpect ^1 :: mc.player.getHealth()"))
+        self.assertEqual("safe", mode("player: safe\nexpect ^20 :: mc.player.getHealth()"))
+        # placing the player as a scenario did before says nothing about falling
+        self.assertEqual("safe", mode("js p.getAbilities().flying=true;p.onUpdateAbilities()"))
+        self.assertEqual(["player real"], [s.text for s in client.parse_scenario("x", "player real").steps])
+        with self.assertRaises(client.ScenarioError):
+            client.parse_scenario("x", "player: immortal\nwait 1")
+
     def test_player_state(self):
         class Cl:
             def send(self, line, timeout):
@@ -171,7 +185,7 @@ class ParseTest(unittest.TestCase):
 
     def test_shipped_scenarios_parse(self):
         d = os.path.join(os.path.dirname(os.path.abspath(__file__)), "scenarios")
-        for f in os.listdir(d):
+        for f in (x for x in os.listdir(d) if x.endswith(".txt")):
             with open(os.path.join(d, f), encoding="utf-8") as fh:
                 client.parse_scenario(f, fh.read())
 
@@ -253,6 +267,42 @@ class GroupTest(unittest.TestCase):
         self.assertEqual(reason("title"), "title")
         self.assertEqual(reason("expect ^a :: java.lang.System.setProperty('a','b')"), "System.setProperty")
         self.assertEqual(reason("expect ^a :: read('config/x.toml')"), "config/")
+
+    def test_restart_and_later(self):
+        head = "mods: 1.12.2 Old\nmods: 1.20.1 New\nlater: New\n"
+        sc = client.parse_scenario("x", head + "wait 1\nrestart +New\nrestart\nrestart -New")
+        self.assertEqual(["New"], sc.later)
+        self.assertEqual(["control", "restart", "restart", "restart"], [st.kind for st in sc.steps])
+        self.assertEqual("restart", client.solo_reason(sc))
+        self.assertEqual("restart", client.solo_reason(client.parse_scenario("x", "mods: 1.12.2 Old\nlater: Old\nwait 1")))
+        for bad in ("restart New", "restart +Newer", "restart -"):
+            with self.assertRaises(client.ScenarioError):
+                client.parse_scenario("x", head + bad)
+        with self.assertRaises(client.ScenarioError):
+            client.parse_scenario("x", "mods: 1.12.2 Old\nlater: New\nwait 1")
+        with self.assertRaises(client.ScenarioError):
+            client.parse_scenario("x", "server:\nmods: 1.12.2 Old\nrestart")
+
+    def test_mods_come_and_go(self):
+        with tempfile.TemporaryDirectory() as d:
+            jars = []
+            for ver, name in (("1.12.2", "Old-1.jar"), ("1.20.1", "New-2.jar"), (".", "lib.jar")):
+                p = os.path.join(d, "jars", name)
+                os.makedirs(os.path.dirname(p), exist_ok=True)
+                open(p, "w").close()
+                jars.append((ver, p))
+            mods, game = [("1.12.2", "Old"), ("1.20.1", "New"), (".", "lib")], os.path.join(d, "game")
+
+            def there():
+                return sorted(f for _, _, fs in os.walk(os.path.join(game, "mods")) for f in fs)
+            client.change_mods("restart +Old +lib +New", mods, jars, game)
+            self.assertEqual(["New-2.jar", "Old-1.jar", "lib.jar"], there())
+            self.assertTrue(os.path.isfile(os.path.join(game, "mods", "1.20.1", "New-2.jar")))
+            client.change_mods("restart -New", mods, jars, game)
+            self.assertEqual(["Old-1.jar", "lib.jar"], there())
+            client.change_mods("restart -New", mods, jars, game)
+            client.change_mods("restart", mods, jars, game)
+            self.assertEqual(["Old-1.jar", "lib.jar"], there())
 
     def test_new_world_clock_stops_before_it_is_set(self):
         # a clock set to noon and stopped a few ticks later stands at 6051, not 6000 (BuildCraft 1.4.7's redstone engine then never runs)
@@ -378,6 +428,14 @@ class MatchTest(unittest.TestCase):
         self.assertIsNone(client.log_hit("IncompatibleClassChangeError", samples))
         self.assertEqual(client.log_hit("IncompatibleClassChangeError", samples + "java.lang.IncompatibleClassChangeError: x"),
                          "java.lang.IncompatibleClassChangeError: x")
+
+    def test_a_dropped_renderer_fails_the_scenario(self):
+        log = "[Render thread/ERROR] Legacy Connector: the renderer a.b.TotemRenderer failed and is left out from now on (its blocks draw without it)\n"
+        plain = client.parse_scenario("x", "wait 1\nshot one")
+        self.assertIn("a.b.TotemRenderer", client.dropped_renderer(plain, log))
+        self.assertIsNone(client.dropped_renderer(plain, "fine"))
+        asks = client.parse_scenario("x", "wait 1\nlogabsent the renderer .* is left out from now on")
+        self.assertIsNone(client.dropped_renderer(asks, log))
 
     def test_control_answers(self):
         self.assertTrue(client.bad_control_answer("error: java.lang.NullPointerException"))
@@ -541,6 +599,11 @@ class JarTest(unittest.TestCase):
             held = toml_jar(os.path.join(d, "pool", "1.18.2", "Wide-1.0.jar"), "[1.18,)")
             self.assertIsNone(self.find("Wide", [d], "1.20.1")[0])
             self.assertEqual(self.find("Wide", [d], "1.18.2"), (held, ""))
+        with tempfile.TemporaryDirectory() as d:
+            own = toml_jar(os.path.join(d, "advancednetherite-1.10.2-1.18.1.jar"), "[1.18,1.19)")
+            self.assertEqual(client.jar_version(own), "1.18.1")  # 1.10.2 is the mod's own version
+            self.assertEqual(self.find("advancednetherite", [d], "1.18.2")[0], own)
+            self.assertIsNone(self.find("advancednetherite", [d], "1.10.2")[0])
         self.assertTrue(client._in_maven_range("[1.19, 1.20.1]", "1.20.1"))
         self.assertFalse(client._in_maven_range("[1.20,1.20.1)", "1.20.1"))
         self.assertTrue(client._in_maven_range("[1.20.1]", "1.20.1"))
@@ -736,6 +799,18 @@ class RunTest(unittest.TestCase):
         self.assertTrue(all(lf == "launch.txt" for _, lf in seen))  # every scenario sees the one launch
         with open(os.path.join(self.tmp, "build", "devtools", "verify-client", "report.txt")) as f:
             self.assertEqual(f.read().split("\n")[:4], ["a PASS", "s PASS", "b FAIL", "c PASS"])   # the order asked for
+
+    def test_a_skipped_scenario_is_no_pass(self):
+        client.PERFMODS = self.tmp
+        status = {"a": "PASS", "b": "SKIP", "c": "FAIL"}
+        client.run_named = lambda n, out: (client.format_result(n, status[n], "missing: Foo" if n == "b" else ""), n == "c")
+        for names, code, last in ((["a"], 0, "1 scenario(s): 1 passed, 0 failed"),
+                                  (["a", "b"], 3, "2 scenario(s): 1 passed, 0 failed, 1 SKIPPED, NOT TESTED: b"),
+                                  (["a", "b", "c"], 1, "3 scenario(s): 1 passed, 1 failed, 1 SKIPPED, NOT TESTED: b")):
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                self.assertEqual(code, client.main(names))
+            self.assertEqual(last, out.getvalue().splitlines()[-1])
 
     def test_has_server(self):
         self.assertFalse(client.has_server("no-such-scenario"))

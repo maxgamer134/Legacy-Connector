@@ -1,0 +1,6 @@
+{"suite": "aperture1165-state",
+ "jars": [
+  {"line": ["1.16.5", "apertureprops-1.2.1.1"], "file": "apertureprops-1.2.1.1.jar", "project": "hlTCxoBH", "version": "IeLD5Mur", "size": 20262794, "sha1": "bdaf077c62ef548517553b8982f55eef0c9d1ec6", "sha512": "dbf803dcb03c5e26f24098f07b80e85bb850e8aa418adc931038e2bb5c7af595f737b6e436032006c35eaff7b080d5d314e814da98ec7efd44df76e678813d85", "url": "https://cdn.modrinth.com/data/hlTCxoBH/versions/IeLD5Mur/apertureprops-1.2.1.1.jar"},
+  {"line": ["1.16.5", "portalmod-1.3.2"], "file": "portalmod-1.3.2-forge-1.16.5.jar", "project": "Ty4YZsbO", "version": "YcVUXyjN", "size": 26864374, "sha1": "b103cd8ad4aee73baf82ce8db3df7a12ea09d4d9", "sha512": "8c9c2d9a92f7e29d3d3413de197570d89e7ea07efe48edeb518f4e0806fc27fcf77fb7271741bb293b9f5082abd108c78bedac1ded7cf3c2e6c0769ad60c0955", "url": "https://cdn.modrinth.com/data/Ty4YZsbO/versions/YcVUXyjN/portalmod-1.3.2-forge-1.16.5.jar"}
+ ],
+ "missing": []}

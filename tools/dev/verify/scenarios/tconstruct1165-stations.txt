@@ -1,0 +1,95 @@
+# Tinkers' Construct 3 (1.16.5): its tables ask through an interface of Mantle for getTileData(), a method Forge gave every block entity up to 1.18.2. Placing one stopped
+# the client, and no world with one could be loaded. Each table is placed by hand with a wood of its own, opened, filled, and is the same after the world was left.
+failures: all
+mods: 1.16.5 TConstruct-1.16.5-3.3
+mods: 1.16.5 Mantle-1.16.5
+world: minecraft:flat
+cmd /gamemode creative @s
+cmd /fill -12 148 -12 12 148 12 minecraft:smooth_stone
+cmd /fill -12 149 -12 12 158 12 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 25
+slot 0
+wait 40
+cmd /clear @s
+cmd /item replace entity @s hotbar.0 with tconstruct:crafting_station[minecraft:custom_data={texture:"minecraft:birch_planks"}]
+wait 10
+expect ^used (SUCCESS|CONSUME) :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var pos=new (Java.type('net.minecraft.core.BlockPos'))(-2,148,3);var hit=new (Java.type('net.minecraft.world.phys.BlockHitResult'))(Java.type('net.minecraft.world.phys.Vec3').atCenterOf(pos),Java.type('net.minecraft.core.Direction').UP,pos,false);return 'used '+mc.gameMode.useItemOn(mc.player,Java.type('net.minecraft.world.InteractionHand').MAIN_HAND,hit);}catch(e){return 'ERR '+e;}}})).get()
+wait 10
+cmd /clear @s
+cmd /item replace entity @s hotbar.0 with tconstruct:part_builder[minecraft:custom_data={texture:"minecraft:birch_planks"}]
+wait 10
+expect ^used (SUCCESS|CONSUME) :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var pos=new (Java.type('net.minecraft.core.BlockPos'))(0,148,3);var hit=new (Java.type('net.minecraft.world.phys.BlockHitResult'))(Java.type('net.minecraft.world.phys.Vec3').atCenterOf(pos),Java.type('net.minecraft.core.Direction').UP,pos,false);return 'used '+mc.gameMode.useItemOn(mc.player,Java.type('net.minecraft.world.InteractionHand').MAIN_HAND,hit);}catch(e){return 'ERR '+e;}}})).get()
+wait 10
+cmd /clear @s
+cmd /item replace entity @s hotbar.0 with tconstruct:tinker_station[minecraft:custom_data={texture:"minecraft:birch_planks"}]
+wait 10
+expect ^used (SUCCESS|CONSUME) :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var pos=new (Java.type('net.minecraft.core.BlockPos'))(2,148,3);var hit=new (Java.type('net.minecraft.world.phys.BlockHitResult'))(Java.type('net.minecraft.world.phys.Vec3').atCenterOf(pos),Java.type('net.minecraft.core.Direction').UP,pos,false);return 'used '+mc.gameMode.useItemOn(mc.player,Java.type('net.minecraft.world.InteractionHand').MAIN_HAND,hit);}catch(e){return 'ERR '+e;}}})).get()
+wait 10
+cmd /clear @s
+wait 10
+shot tables
+cmd /clear @s
+cmd /item replace entity @s hotbar.0 with minecraft:cobblestone 5
+wait 10
+expect ^used (SUCCESS|CONSUME) :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var pos=new (Java.type('net.minecraft.core.BlockPos'))(-2,149,3);var hit=new (Java.type('net.minecraft.world.phys.BlockHitResult'))(Java.type('net.minecraft.world.phys.Vec3').atCenterOf(pos),Java.type('net.minecraft.core.Direction').NORTH,pos,false);return 'used '+mc.gameMode.useItemOn(mc.player,Java.type('net.minecraft.world.InteractionHand').MAIN_HAND,hit);}catch(e){return 'ERR '+e;}}})).get()
+expect within 10 ^CraftingStationScreen$ :: mc.screen==null?'none':mc.screen.getClass().getSimpleName()
+wait 20
+expect ^put 5 into slot :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var m=mc.player.containerMenu,CT=Java.type('net.minecraft.world.inventory.ClickType').PICKUP,Inv=Java.type('net.minecraft.world.entity.player.Inventory').class,from=-1,to=-1,s=null;for(var i=0;i<m.slots.size();i++){var q=m.slots.get(i);if(Inv.isInstance(q.container)&&q.getContainerSlot()==0){from=i;s=q.getItem();}}if(from<0||s.isEmpty())return 'nothing to put';for(var i=0;i<m.slots.size()&&to<0;i++){var q=m.slots.get(i);if(!Inv.isInstance(q.container)&&q.isActive()&&!q.hasItem()&&q.mayPlace(s))to=i;}if(to<0)return 'no slot takes '+s;mc.gameMode.handleInventoryMouseClick(m.containerId,from,0,CT,mc.player);mc.gameMode.handleInventoryMouseClick(m.containerId,to,0,CT,mc.player);return 'put '+m.slots.get(to).getItem().getCount()+' into slot '+to;}catch(e){return 'ERR '+e;}}})).get()
+wait 10
+shot crafting-station
+expect ^closed$ :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{mc.player.closeContainer();mc.setScreen(null);return 'closed';}catch(e){return 'ERR '+e;}}})).get()
+wait 10
+expect ^crafting_station texture minecraft:birch_planks holds 5 minecraft:cobblestone$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'),t=p.serverLevel().getBlockEntity(new (Java.type('net.minecraft.core.BlockPos'))(-2,149,3));if(t==null)return 'no tile';var r='crafting_station texture '+t.getTextureName()+' holds';for(var i=0;i<t.getContainerSize();i++){var s=t.getItem(i);if(!s.isEmpty())r+=' '+s.getCount()+' '+BR.ITEM.getKey(s.getItem());}return r;}catch(e){return 'ERR '+e;}}})).get()
+cmd /clear @s
+cmd /item replace entity @s hotbar.0 with tconstruct:pattern 5
+wait 10
+expect ^used (SUCCESS|CONSUME) :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var pos=new (Java.type('net.minecraft.core.BlockPos'))(0,149,3);var hit=new (Java.type('net.minecraft.world.phys.BlockHitResult'))(Java.type('net.minecraft.world.phys.Vec3').atCenterOf(pos),Java.type('net.minecraft.core.Direction').NORTH,pos,false);return 'used '+mc.gameMode.useItemOn(mc.player,Java.type('net.minecraft.world.InteractionHand').MAIN_HAND,hit);}catch(e){return 'ERR '+e;}}})).get()
+expect within 10 ^PartBuilderScreen$ :: mc.screen==null?'none':mc.screen.getClass().getSimpleName()
+wait 20
+expect ^put 5 into slot :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var m=mc.player.containerMenu,CT=Java.type('net.minecraft.world.inventory.ClickType').PICKUP,Inv=Java.type('net.minecraft.world.entity.player.Inventory').class,from=-1,to=-1,s=null;for(var i=0;i<m.slots.size();i++){var q=m.slots.get(i);if(Inv.isInstance(q.container)&&q.getContainerSlot()==0){from=i;s=q.getItem();}}if(from<0||s.isEmpty())return 'nothing to put';for(var i=0;i<m.slots.size()&&to<0;i++){var q=m.slots.get(i);if(!Inv.isInstance(q.container)&&q.isActive()&&!q.hasItem()&&q.mayPlace(s))to=i;}if(to<0)return 'no slot takes '+s;mc.gameMode.handleInventoryMouseClick(m.containerId,from,0,CT,mc.player);mc.gameMode.handleInventoryMouseClick(m.containerId,to,0,CT,mc.player);return 'put '+m.slots.get(to).getItem().getCount()+' into slot '+to;}catch(e){return 'ERR '+e;}}})).get()
+wait 10
+shot part-builder
+expect ^closed$ :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{mc.player.closeContainer();mc.setScreen(null);return 'closed';}catch(e){return 'ERR '+e;}}})).get()
+wait 10
+expect ^part_builder texture minecraft:birch_planks holds 5 tconstruct:pattern$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'),t=p.serverLevel().getBlockEntity(new (Java.type('net.minecraft.core.BlockPos'))(0,149,3));if(t==null)return 'no tile';var r='part_builder texture '+t.getTextureName()+' holds';for(var i=0;i<t.getContainerSize();i++){var s=t.getItem(i);if(!s.isEmpty())r+=' '+s.getCount()+' '+BR.ITEM.getKey(s.getItem());}return r;}catch(e){return 'ERR '+e;}}})).get()
+cmd /clear @s
+cmd /item replace entity @s hotbar.0 with minecraft:oak_planks 5
+wait 10
+expect ^used (SUCCESS|CONSUME) :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var pos=new (Java.type('net.minecraft.core.BlockPos'))(2,149,3);var hit=new (Java.type('net.minecraft.world.phys.BlockHitResult'))(Java.type('net.minecraft.world.phys.Vec3').atCenterOf(pos),Java.type('net.minecraft.core.Direction').NORTH,pos,false);return 'used '+mc.gameMode.useItemOn(mc.player,Java.type('net.minecraft.world.InteractionHand').MAIN_HAND,hit);}catch(e){return 'ERR '+e;}}})).get()
+expect within 10 ^TinkerStationScreen$ :: mc.screen==null?'none':mc.screen.getClass().getSimpleName()
+wait 20
+expect ^put 5 into slot :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var m=mc.player.containerMenu,CT=Java.type('net.minecraft.world.inventory.ClickType').PICKUP,Inv=Java.type('net.minecraft.world.entity.player.Inventory').class,from=-1,to=-1,s=null;for(var i=0;i<m.slots.size();i++){var q=m.slots.get(i);if(Inv.isInstance(q.container)&&q.getContainerSlot()==0){from=i;s=q.getItem();}}if(from<0||s.isEmpty())return 'nothing to put';for(var i=0;i<m.slots.size()&&to<0;i++){var q=m.slots.get(i);if(!Inv.isInstance(q.container)&&q.isActive()&&!q.hasItem()&&q.mayPlace(s))to=i;}if(to<0)return 'no slot takes '+s;mc.gameMode.handleInventoryMouseClick(m.containerId,from,0,CT,mc.player);mc.gameMode.handleInventoryMouseClick(m.containerId,to,0,CT,mc.player);return 'put '+m.slots.get(to).getItem().getCount()+' into slot '+to;}catch(e){return 'ERR '+e;}}})).get()
+wait 10
+shot tinker-station
+expect ^closed$ :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{mc.player.closeContainer();mc.setScreen(null);return 'closed';}catch(e){return 'ERR '+e;}}})).get()
+wait 10
+expect ^tinker_station texture minecraft:birch_planks holds 5 minecraft:oak_planks$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'),t=p.serverLevel().getBlockEntity(new (Java.type('net.minecraft.core.BlockPos'))(2,149,3));if(t==null)return 'no tile';var r='tinker_station texture '+t.getTextureName()+' holds';for(var i=0;i<t.getContainerSize();i++){var s=t.getItem(i);if(!s.isEmpty())r+=' '+s.getCount()+' '+BR.ITEM.getKey(s.getItem());}return r;}catch(e){return 'ERR '+e;}}})).get()
+cmd /clear @s
+reload
+wait 60
+expect within 30 ^crafting_station texture minecraft:birch_planks holds 5 minecraft:cobblestone$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'),t=p.serverLevel().getBlockEntity(new (Java.type('net.minecraft.core.BlockPos'))(-2,149,3));if(t==null)return 'no tile';var r='crafting_station texture '+t.getTextureName()+' holds';for(var i=0;i<t.getContainerSize();i++){var s=t.getItem(i);if(!s.isEmpty())r+=' '+s.getCount()+' '+BR.ITEM.getKey(s.getItem());}return r;}catch(e){return 'ERR '+e;}}})).get()
+expect within 30 ^part_builder texture minecraft:birch_planks holds 5 tconstruct:pattern$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'),t=p.serverLevel().getBlockEntity(new (Java.type('net.minecraft.core.BlockPos'))(0,149,3));if(t==null)return 'no tile';var r='part_builder texture '+t.getTextureName()+' holds';for(var i=0;i<t.getContainerSize();i++){var s=t.getItem(i);if(!s.isEmpty())r+=' '+s.getCount()+' '+BR.ITEM.getKey(s.getItem());}return r;}catch(e){return 'ERR '+e;}}})).get()
+expect within 30 ^tinker_station texture minecraft:birch_planks holds 5 minecraft:oak_planks$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'),t=p.serverLevel().getBlockEntity(new (Java.type('net.minecraft.core.BlockPos'))(2,149,3));if(t==null)return 'no tile';var r='tinker_station texture '+t.getTextureName()+' holds';for(var i=0;i<t.getContainerSize();i++){var s=t.getItem(i);if(!s.isEmpty())r+=' '+s.getCount()+' '+BR.ITEM.getKey(s.getItem());}return r;}catch(e){return 'ERR '+e;}}})).get()
+shot tables-after-restart
+expect ^used (SUCCESS|CONSUME) :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var pos=new (Java.type('net.minecraft.core.BlockPos'))(-2,149,3);var hit=new (Java.type('net.minecraft.world.phys.BlockHitResult'))(Java.type('net.minecraft.world.phys.Vec3').atCenterOf(pos),Java.type('net.minecraft.core.Direction').NORTH,pos,false);return 'used '+mc.gameMode.useItemOn(mc.player,Java.type('net.minecraft.world.InteractionHand').MAIN_HAND,hit);}catch(e){return 'ERR '+e;}}})).get()
+expect within 10 ^CraftingStationScreen$ :: mc.screen==null?'none':mc.screen.getClass().getSimpleName()
+wait 20
+shot crafting-station-after-restart
+expect ^closed$ :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{mc.player.closeContainer();mc.setScreen(null);return 'closed';}catch(e){return 'ERR '+e;}}})).get()
+wait 10
+expect ^used (SUCCESS|CONSUME) :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var pos=new (Java.type('net.minecraft.core.BlockPos'))(0,149,3);var hit=new (Java.type('net.minecraft.world.phys.BlockHitResult'))(Java.type('net.minecraft.world.phys.Vec3').atCenterOf(pos),Java.type('net.minecraft.core.Direction').NORTH,pos,false);return 'used '+mc.gameMode.useItemOn(mc.player,Java.type('net.minecraft.world.InteractionHand').MAIN_HAND,hit);}catch(e){return 'ERR '+e;}}})).get()
+expect within 10 ^PartBuilderScreen$ :: mc.screen==null?'none':mc.screen.getClass().getSimpleName()
+wait 20
+shot part-builder-after-restart
+expect ^closed$ :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{mc.player.closeContainer();mc.setScreen(null);return 'closed';}catch(e){return 'ERR '+e;}}})).get()
+wait 10
+expect ^used (SUCCESS|CONSUME) :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var pos=new (Java.type('net.minecraft.core.BlockPos'))(2,149,3);var hit=new (Java.type('net.minecraft.world.phys.BlockHitResult'))(Java.type('net.minecraft.world.phys.Vec3').atCenterOf(pos),Java.type('net.minecraft.core.Direction').NORTH,pos,false);return 'used '+mc.gameMode.useItemOn(mc.player,Java.type('net.minecraft.world.InteractionHand').MAIN_HAND,hit);}catch(e){return 'ERR '+e;}}})).get()
+expect within 10 ^TinkerStationScreen$ :: mc.screen==null?'none':mc.screen.getClass().getSimpleName()
+wait 20
+# the tool buttons beside the window, each once: the panel's own count, and what it draws
+expect ^buttons ([1-9][0-9]*) drawn \1$ :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var f=mc.screen.getClass().getDeclaredField('buttonsScreen');f.setAccessible(true);var b=f.get(mc.screen),c=b.getClass().getSuperclass().getDeclaredField('buttonCount');c.setAccessible(true);return 'buttons '+c.get(b)+' drawn '+b.renderables.size();}catch(e){return 'ERR '+e;}}})).get()
+shot tinker-station-after-restart
+expect ^closed$ :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{mc.player.closeContainer();mc.setScreen(null);return 'closed';}catch(e){return 'ERR '+e;}}})).get()
+wait 10
+logabsent AbstractMethodError
+logabsent cannot run here

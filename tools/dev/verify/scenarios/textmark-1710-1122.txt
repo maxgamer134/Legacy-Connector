@@ -1,0 +1,28 @@
+# Selected text in text boxes mods wrote themselves (their own copy of the old GuiTextField): the mark is a blue rectangle under GL_COLOR_LOGIC_OP with GL_OR_REVERSE,
+# which turns the black box white and the letters blue. With the logic op lost it is a blue rectangle over the letters (blue 1.00); with the letters
+# above the rectangle they stay as they were, pale on white (blue 0.00). Notes 1.7.10 draws it
+# through GL11 and the Tessellator, Nature's Compass 1.12.2 through GlStateManager and the BufferBuilder.
+# judge: textmark-1710 and textmark-1122 show the marked words inverted and readable, the unmarked words as usual.
+failures: all
+mods: 1.7.10 Notes-1.7.10-1.1.1
+mods: 1.12.2 NaturesCompass-1.12.2-1.8.5-forge
+wait 20
+expect ^ready$ :: lcMark=function(x,y,w){var out='not run';mc.executeBlocking(function(){var im=Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget()),s=mc.getWindow().getGuiScale(),blue=0,light=0,n=0,all={};for(var j=Math.floor(y*s);j<(y+8)*s;j++)for(var i=Math.floor(x*s);i<(x+w)*s;i++){var c=im.getPixelRGBA(i,j),r=c&255,g=(c>>8)&255,b=(c>>16)&255;n++;all[r+' '+g+' '+b]=1;if(r<60&&g<60&&b>247)blue++;if(r+g+b>450)light++;}im.close();out='MARK blue '+(blue/n).toFixed(2)+' light '+(light/n).toFixed(2)+' colours '+Object.keys(all).length;});return out;};'ready'
+expect ^OPEN .*GuiEditNote$ :: (function(){var T=function(n){return Java.type('java.lang.Class').forName(n,true,Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').class.getClassLoader()).static;};var r='not run';mc.executeBlocking(function(){try{Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').getMinecraft().displayGuiScreen(new (T('com.chaosthedude.notes.gui.GuiEditNote'))(null,null));r='OPEN '+(mc.screen&&mc.screen.legacy?mc.screen.legacy().getClass().getName():mc.screen);}catch(e){r='failed '+e;}});return r;})()
+wait 10
+expect ^set$ :: (function(){var F=function(b,n){for(var c=b.getClass();c!=null;c=c.getSuperclass()){try{var f=c.getDeclaredField(n);f.setAccessible(true);return f.get(b);}catch(x){}}throw 'no field '+n;};var r='not run';mc.executeBlocking(function(){try{var t=F(mc.screen.legacy(),'noteTitleField');t.setText('Marked words and more');t.setFocused(true);t.setCursorPosition(0);t.setSelectionPos(12);r='set';}catch(e){r='failed '+e;}});return r;})()
+wait 6
+shot textmark-1710
+expect ^MARK blue 0\.([1-4]\d|0[5-9]) light 0\.[3-9]\d :: (function(){var F=function(b,n){for(var c=b.getClass();c!=null;c=c.getSuperclass()){try{var f=c.getDeclaredField(n);f.setAccessible(true);return f.get(b);}catch(x){}}throw 'no field '+n;};var t=F(mc.screen.legacy(),'noteTitleField');return lcMark(F(t,'xPosition')+4,F(t,'yPosition')+(F(t,'height')-8)/2,mc.font.width('Marked words')-1);})()
+js mc.executeBlocking(function(){mc.setScreen(null);}); 'closed'
+cmd /give @s naturescompass:naturescompass
+slot 0
+wait 10
+useitem
+wait 40
+expect ^OPEN .*GuiNaturesCompass$ :: 'OPEN '+(mc.screen&&mc.screen.legacy?mc.screen.legacy().getClass().getName():mc.screen)
+expect ^set$ :: (function(){var F=function(b,n){for(var c=b.getClass();c!=null;c=c.getSuperclass()){try{var f=c.getDeclaredField(n);f.setAccessible(true);return f.get(b);}catch(x){}}throw 'no field '+n;};var r='not run';mc.executeBlocking(function(){try{var t=F(mc.screen.legacy(),'searchTextField');t.setText('Marked words and more');t.setFocused(true);t.setCursorPosition(0);t.setSelectionPos(12);r='set';}catch(e){r='failed '+e;}});return r;})()
+wait 6
+shot textmark-1122
+expect ^MARK blue 0\.([1-4]\d|0[5-9]) light 0\.[3-9]\d :: (function(){var F=function(b,n){for(var c=b.getClass();c!=null;c=c.getSuperclass()){try{var f=c.getDeclaredField(n);f.setAccessible(true);return f.get(b);}catch(x){}}throw 'no field '+n;};var t=F(mc.screen.legacy(),'searchTextField');return lcMark(F(t,'x')+4,F(t,'y')+(F(t,'height')-8)/2,mc.font.width('Marked words')-1);})()
+js mc.executeBlocking(function(){mc.setScreen(null);}); 'closed'

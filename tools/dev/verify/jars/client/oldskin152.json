@@ -1,0 +1,5 @@
+{"suite": "oldskin152",
+ "jars": [
+  {"line": ["1.5.2", "lctestskin-1.0"], "file": "lctestskin-1.0.jar", "generator": "gen_oldskin_mod.py", "sha512": "gen_oldskin_mod.py"}
+ ],
+ "missing": []}

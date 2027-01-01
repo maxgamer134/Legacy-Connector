@@ -1,0 +1,16 @@
+# ChromatiCraft's Lexicon (1.7.10), page "Aura Locus": the glowing knot is a curve of lines 2.5, 5 and 10 pixels wide (glLineWidth), drawn 48 times
+# enlarged. GL's line width is in window pixels whatever the matrix; the layer drew every line of a screen one model unit wide, a pale disc of spikes.
+# judge: -page: a small knot of thin glowing lines over a soft glow, inside the picture at the top of the page; no disc, no spikes, the text free.
+#   SEARCH_EXTRA=<folder with the two jars> tools/dev/verify-client.sh chromaticraft1710-aura-locus-page
+mods: 1.7.10 ChromatiCraft
+mods: 1.7.10 DragonAPI
+cmd /gamemode creative @s
+cmd /time set noon
+cmd /tp @s 0.5 150 -2.5 0 35
+cmd /fill -6 149 -6 6 149 8 minecraft:stone
+wait 60
+expect ^OPEN .*GuiMachineDescription :: (function(){var T=function(n){return Java.type('java.lang.Class').forName(n,true,Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').class.getClassLoader()).static;},M=Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft'),w=M.getMinecraft();w.displayGuiScreen(new (T('Reika.ChromatiCraft.GUI.Book.GuiMachineDescription'))(M.mcc$get$thePlayer(w),T('Reika.ChromatiCraft.Registry.ChromaResearch').AURALOCUS));return 'OPEN '+(mc.screen&&mc.screen.legacy?mc.screen.legacy().getClass().getName():mc.screen);})()
+wait 40
+shot aura-locus-page
+wait 30
+shot aura-locus-page-later

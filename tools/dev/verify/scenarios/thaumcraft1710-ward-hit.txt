@@ -1,0 +1,24 @@
+# Thaumcraft 4.2.3.5 (1.7.10, #144): hitting a warded block draws the ward's half sphere on the face that is hit (Block.addHitEffects). The hit is given to
+# the game's particle engine, as holding the attack button does.
+# judge: a round translucent ward on the near face of the block in the middle.
+mods: 1.7.10 Thaumcraft-1.7.10-4.2.3.5
+world: minecraft:flat
+cmd /gamerule doDaylightCycle false
+cmd /time set 6000
+cmd /fill -4 148 -4 4 148 6 minecraft:stone
+cmd /fill -4 149 -4 4 153 6 minecraft:air
+cmd /fill -4 149 4 4 153 4 minecraft:black_concrete
+cmd /gamemode creative @s
+cmd /tp @s 0.5 149 -1.5 0 20
+wait 60
+js wardHit=function(){var BP=Java.type("net.minecraft.core.BlockPos"),b=new BP(0,149,1),B=Java.type("org.kylebeep.legacyconnector.v1_7_10.bridge.BlockBridge"),C=Java.type("thaumcraft.common.config.ConfigBlocks");server.executeBlocking(function(){server.overworld().setBlock(b,B.toModern(C.blockWarded,0),3);});return "placed "+(server.overworld().getBlockState(b).getBlock()==B.toModern(C.blockWarded,0).getBlock());}; "ready"
+expect ^placed true$ :: wardHit()
+wait 20
+js wardMore=function(){var BP=Java.type("net.minecraft.core.BlockPos"),b=new BP(0,149,1),V=Java.type("net.minecraft.world.phys.Vec3"),D=Java.type("net.minecraft.core.Direction"),R=Java.type("net.minecraft.world.phys.BlockHitResult");mc.particleEngine.addBlockHitEffects(b,new R(new V(0.5,149.5,1),D.NORTH,b,false));var E=Java.type("legacyconnector.v1_7_10.net.minecraft.client.Minecraft").getMinecraft().effectRenderer,f=E.getClass().getDeclaredField("fxLayers"),n=0;f.setAccessible(true);var L=f.get(E);for(var i=0;i<L.length;i++)L[i].forEach(function(p){if(p.getClass().getSimpleName()=="FXBlockWard")n++;});return "wards "+n;}; "ready"
+expect ^wards 1$ :: wardMore()
+# the ward lives 12 to 16 ticks, a script call takes several: hold it half way for the picture
+js wardHold=function(){var FX=Java.type("legacyconnector.v1_7_10.net.minecraft.client.particle.EntityFX").class,E=Java.type("legacyconnector.v1_7_10.net.minecraft.client.Minecraft").getMinecraft().effectRenderer,f=E.getClass().getDeclaredField("fxLayers"),a=FX.getDeclaredField("particleAge"),m=FX.getDeclaredField("particleMaxAge"),n=0;f.setAccessible(true);a.setAccessible(true);m.setAccessible(true);var L=f.get(E);for(var i=0;i<L.length;i++)L[i].forEach(function(p){if(p.getClass().getSimpleName()=="FXBlockWard"){a.setInt(p,50000);m.setInt(p,100000);n++;}});return "held "+n;}; "ready"
+expect ^held [1-9] :: (function(){wardMore();return wardHold();})()
+wait 10
+shot ward-hit
+logabsent Block particles of

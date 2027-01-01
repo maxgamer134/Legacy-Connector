@@ -1,0 +1,46 @@
+# 1.16.5 PortalMod: portals are still there after their chunk was unloaded, and after the world was closed and opened. The mod redirects the call by which
+# ServerLevel.unload(chunk) told onEntityRemoved of each entity, to keep the portals of a chunk that only goes to sleep; without that place it forgot them.
+mods: 1.16.5 portalmod-1.3.2-forge-1.16.5
+world: minecraft:flat
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set noon
+cmd /tp @s 0 -60 0 0 0
+cmd /give @s portalmod:portalgun
+wait 40
+cmd /fill -8 -60 8 8 -52 8 portalmod:lunecast
+wait 40
+expect ^tags true true$ :: (function(){var T=Java.type('net.minecraft.tags.TagKey'),R=Java.type('net.minecraft.core.registries.Registries').BLOCK,L=Java.type('net.minecraft.resources.ResourceLocation');var P=Java.type('net.minecraft.core.BlockPos');var w=server.overworld().getBlockState(new P(0,-58,8));var a=server.overworld().getBlockState(new P(0,-58,4));return 'tags '+w.is(T.create(R,L.parse('portalmod:portal/portalable')))+' '+a.is(T.create(R,L.parse('portalmod:portal/portal_nonblocking')));})()
+js mc.player.setYRot(20);mc.player.setXRot(0);"aim left"
+wait 10
+button 0
+wait 40
+js mc.player.setYRot(-20);"aim right"
+wait 10
+button 1
+wait 40
+js mc.player.setYRot(0);"look ahead"
+wait 20
+expect ^server portals 2$ :: (function(){var n=0,it=server.overworld().getAllEntities().iterator();while(it.hasNext())if(''+it.next().getType()=='entity.portalmod.portal')n++;return 'server portals '+n;})()
+expect ^kept portals 2$ :: (function(){var P=Java.type('net.portalmod.common.sorted.portal.PortalManager').getInstance().getPortalMap().values().iterator(),n=0,E=Java.type('net.portalmod.common.sorted.portal.PortalEnd');while(P.hasNext()){var p=P.next();if(p.has(E.PRIMARY))n++;if(p.has(E.SECONDARY))n++;}return 'kept portals '+n;})()
+# the portals stand in the spawn chunks, which stay loaded otherwise
+cmd /gamerule spawnChunkRadius 0
+# back at once: some of the chunks were only out of reach and never unloaded, so no chunk event comes for them
+cmd /tp @s 3000 -50 3000
+expect within 90 ^far portals 0$ :: (function(){var n=0,it=server.overworld().getAllEntities().iterator();while(it.hasNext())if(''+it.next().getType()=='entity.portalmod.portal')n++;return 'far portals '+n;})()
+expect ^kept portals 2$ :: (function(){var P=Java.type('net.portalmod.common.sorted.portal.PortalManager').getInstance().getPortalMap().values().iterator(),n=0,E=Java.type('net.portalmod.common.sorted.portal.PortalEnd');while(P.hasNext()){var p=P.next();if(p.has(E.PRIMARY))n++;if(p.has(E.SECONDARY))n++;}return 'kept portals '+n;})()
+cmd /tp @s 0 -60 0 0 0
+expect within 60 ^server portals 2$ :: (function(){var n=0,it=server.overworld().getAllEntities().iterator();while(it.hasNext())if(''+it.next().getType()=='entity.portalmod.portal')n++;return 'server portals '+n;})()
+expect ^kept portals 2$ :: (function(){var P=Java.type('net.portalmod.common.sorted.portal.PortalManager').getInstance().getPortalMap().values().iterator(),n=0,E=Java.type('net.portalmod.common.sorted.portal.PortalEnd');while(P.hasNext()){var p=P.next();if(p.has(E.PRIMARY))n++;if(p.has(E.SECONDARY))n++;}return 'kept portals '+n;})()
+# the same with time for the chunks to leave the memory: now the mod takes its portals out and puts them back with the chunk events
+cmd /tp @s 3000 -50 3000
+expect within 90 ^far portals 0$ :: (function(){var n=0,it=server.overworld().getAllEntities().iterator();while(it.hasNext())if(''+it.next().getType()=='entity.portalmod.portal')n++;return 'far portals '+n;})()
+wait 400
+cmd /tp @s 0 -60 0 0 0
+expect within 60 ^server portals 2$ :: (function(){var n=0,it=server.overworld().getAllEntities().iterator();while(it.hasNext())if(''+it.next().getType()=='entity.portalmod.portal')n++;return 'server portals '+n;})()
+expect ^kept portals 2$ :: (function(){var P=Java.type('net.portalmod.common.sorted.portal.PortalManager').getInstance().getPortalMap().values().iterator(),n=0,E=Java.type('net.portalmod.common.sorted.portal.PortalEnd');while(P.hasNext()){var p=P.next();if(p.has(E.PRIMARY))n++;if(p.has(E.SECONDARY))n++;}return 'kept portals '+n;})()
+reload
+expect within 60 ^kept portals 2$ :: (function(){var P=Java.type('net.portalmod.common.sorted.portal.PortalManager').getInstance().getPortalMap().values().iterator(),n=0,E=Java.type('net.portalmod.common.sorted.portal.PortalEnd');while(P.hasNext()){var p=P.next();if(p.has(E.PRIMARY))n++;if(p.has(E.SECONDARY))n++;}return 'kept portals '+n;})()
+expect within 60 ^server portals 2$ :: (function(){var n=0,it=server.overworld().getAllEntities().iterator();while(it.hasNext())if(''+it.next().getType()=='entity.portalmod.portal')n++;return 'server portals '+n;})()
+shot portalmod1165-portal-unload
+logabsent VerifyError

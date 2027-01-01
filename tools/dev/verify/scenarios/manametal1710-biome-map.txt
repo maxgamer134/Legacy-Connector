@@ -1,0 +1,7 @@
+# A mod dimension with a biome map of its own (it asks Forge's InitBiomeGens event too) has the biomes of that map.
+mods: 1.7.10 manametalmod-8.1.0
+failures: all
+world: minecraft:normal
+cmd /gamemode creative @s
+wait 100
+expect within 58 ^DIMENSIONS [1-9]\d* same (\d+) of \1  :: (function(){return String(server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var J=Java.type,out=[],same=0,all=0,dims=0,it=server.getAllLevels().iterator();while(it.hasNext()){var l=it.next(),d=l.dimension().location();if(!/manametal/.test(String(d)))continue;dims++;var seen={},w=J('legacyconnector.v1_7_10.net.minecraft.world.World').mcc$wrap(l);for(var i=0;i<25;i++){var x=(i%5-2)*560+8|0,z=((i/5|0)-2)*560+8|0;l.getChunk(x>>4,z>>4);var got=String(l.getBiome(new (J('net.minecraft.core.BlockPos'))(x,64,z)).unwrapKey().get().location()),want=(function(b){return b.mcc$isModBiome()?String(b.mcc$modernId()):'minecraft:'+J('org.kylebeep.legacyconnector.v1_7_10.bridge.LegacyEntitySpawns').vanillaPath(b.biomeID);})(w.getWorldChunkManager().getBiomeGenAt(x,z));all++;if(want.indexOf(got)>=0)same++;else out.push(d+' '+x+','+z+' '+got+' not '+want);seen[got]=(seen[got]||0)+1;}out.unshift(d+' '+JSON.stringify(seen));}return 'DIMENSIONS '+dims+' same '+same+' of '+all+'  '+out.slice(0,12).join(' | ');}catch(e){return 'ERR '+e+' '+(e.stack||'');}}})).get());})()

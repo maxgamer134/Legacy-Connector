@@ -1,0 +1,24 @@
+{
+ "mc": "1.7.10",
+ "forge": "1.7.10-10.13.4.1614-1.7.10",
+ "level-type": "FLAT",
+ "seed": 1234,
+ "spawn": [
+  8,
+  4,
+  8
+ ],
+ "commands": [],
+ "player": {
+  "name": "Alex",
+  "commands": [
+   "give Alex <aether_legacy:life_shard> 2",
+   "use",
+   "give Alex <ActuallyAdditions:itemDust> 3 1",
+   "give Alex <aether_legacy:holystone> 5",
+   "give Alex 264 3",
+   "xp 7L Alex",
+   "effect Alex 1 1000"
+  ]
+ }
+}

@@ -1,0 +1,17 @@
+{
+ "mc": "1.7.2",
+ "forge": "1.7.2-10.12.2.1161-mc172",
+ "level-type": "FLAT",
+ "seed": 1234,
+ "spawn": [
+  8,
+  4,
+  8
+ ],
+ "census": 5,
+ "commands": [
+  "setblock 3 4 3 minecraft:chest 0 replace {Items:[{Slot:0b,id:<BuildCraft|Core:stoneGearItem>,Count:17b,Damage:0s},{Slot:1b,id:1,Count:7b,Damage:0s},{Slot:2b,id:<BuildCraft|Factory:tankBlock>,Count:3b,Damage:0s}]}",
+  "setblock 5 4 3 BuildCraft|Factory:tankBlock",
+  "setblock 7 4 3 BuildCraft|Factory:tankBlock"
+ ]
+}

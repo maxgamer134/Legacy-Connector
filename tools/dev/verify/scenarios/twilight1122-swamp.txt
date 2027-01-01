@@ -1,0 +1,22 @@
+# The swamp of a 1.12.2 dimension: vines hang on something, and oaks stand in water that is one block deep. The Twilight Forest's own vine generator asks
+# Blocks.VINE where a vine may hang; the block answered yes everywhere, so the air was full of vines. In the original server's world of the same seed
+# vines hang on leaves and trunks, and 13 oaks around this place stand in water, none in water two deep on all sides.
+#   VERIFY_EXTRA="-PshotSeed=7075129770057340151 -PshotRenderDistance=8" SEARCH_EXTRA=<folder with the Twilight Forest jar for 1.12.2> \
+#     VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh twilight1122-swamp
+mods: 1.12.2 twilightforest-1.12.2
+world: minecraft:normal
+cmd /gamerule doMobSpawning false
+cmd /gamemode spectator @s
+cmd /execute in twilightforest:twilight_forest run tp @s -479.5 50 1500.5 30 25
+expect within 180 ^GROUND true$ :: (function(){var B=Java.type('net.minecraft.core.BlockPos');if((''+mc.level.dimension().location()).indexOf('twilight')<0)return 'GROUND false';for(var x=-528;x<=-432;x+=16)for(var z=1472;z<=1568;z+=16)if(mc.level.getBlockState(new B(x,5,z)).isAir()&&mc.level.getBlockState(new B(x,20,z)).isAir())return 'GROUND false';return 'GROUND true';})()
+cmd /effect give @s minecraft:night_vision infinite 0 true
+js mc.options.hideGui=true; "ready"
+wait 100
+shot twilight1122-swamp
+cmd /tp @s -483.5 34 1514.5 42 8
+wait 60
+shot twilight1122-swamp-near
+# the top vine of each strand has a block beside it or above it
+expect ^VINES [1-9][0-9]* LOOSE 0$ :: (function(){var B=Java.type('net.minecraft.core.BlockPos'),all=0,loose=0;function n(x,y,z){return ''+mc.level.getBlockState(new B(x,y,z)).getBlock();}function e(x,y,z){var s=n(x,y,z);return s.indexOf('air')>=0||s.indexOf(':vine')>=0||s.indexOf(':water')>=0;}for(var x=-520;x<-440;x++)for(var z=1480;z<1560;z++)for(var y=28;y<110;y++){if(n(x,y,z).indexOf(':vine')<0)continue;all++;if(n(x,y+1,z).indexOf(':vine')>=0)continue;if(e(x+1,y,z)&&e(x-1,y,z)&&e(x,y,z+1)&&e(x,y,z-1)&&e(x,y+1,z))loose++;}return 'VINES '+all+' LOOSE '+loose;})()
+# oaks whose foot is in water; none with water above the foot on all sides
+expect ^WET [1-9][0-9]* DEEP 0$ :: (function(){var B=Java.type('net.minecraft.core.BlockPos'),all=0,deep=0;function n(x,y,z){return ''+mc.level.getBlockState(new B(x,y,z)).getBlock();}function w(x,y,z){return n(x,y,z).indexOf(':water')>=0;}function c(x,y,z){return (w(x+1,y,z)?1:0)+(w(x-1,y,z)?1:0)+(w(x,y,z+1)?1:0)+(w(x,y,z-1)?1:0);}for(var x=-520;x<-440;x++)for(var z=1480;z<1560;z++)for(var y=26;y<33;y++){if(n(x,y,z).indexOf('minecraft:oak_log')<0||n(x,y-1,z).indexOf('oak_log')>=0||n(x,y+1,z).indexOf('oak_log')<0||c(x,y,z)<2)continue;all++;if(c(x,y+1,z)==4)deep++;}return 'WET '+all+' DEEP '+deep;})()

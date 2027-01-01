@@ -10,6 +10,7 @@ if (typeof DK === "undefined") {
   DK.others = DkField.get(null).toArray(); // before ours
   KindsClass.addSource(new DkSource({
     listens: function () { return true; },
+    event: function (level, x, z, kind) { var name = String(kind); return name === "DUNGEON" || name === "ICE" ? kind : null; },
     denies: function (level, x, z, kind) { DK.asked.merge(kind + " " + x + "," + z, DkInt.valueOf(1), function (a, b) { return DkInt.valueOf(a + b); }); return (x & 1) === 0; }
   }));
 }

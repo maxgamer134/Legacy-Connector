@@ -1,0 +1,45 @@
+# The Sludge Menace of The Betweenlands 3.9.6 (1.12.2) from its four sides (#316): its faces are drawn in a fixed order, so which segments let the sky through depends on the side.
+# judge: four sides of four looks (grey, blue-grey, brown, dark brown), as in the original game. The mob faces a random way when it is summoned, so the same look may stand on another side there.
+failures: all
+mods: 1.12.2 TheBetweenlands-3.9.6
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /gamemode creative @s
+cmd /difficulty normal
+cmd /time set 6000
+cmd /weather clear
+cmd /tp @s 0.5 149 0.5 0 5
+wait 40
+cmd /fill -14 144 -4 14 148 24 minecraft:stone
+cmd /fill -14 149 -4 14 165 24 minecraft:air
+cmd /fill -12 148 -2 12 148 22 minecraft:grass_block
+cmd /summon thebetweenlands:sludge_menace 0.5 149 10.5
+wait 10
+cmd /data merge entity @e[type=thebetweenlands:sludge_menace,limit=1] {NoAI:1b,Invulnerable:1b,PersistenceRequired:1b}
+js mc.player.getAbilities().flying=false; mc.player.onUpdateAbilities(); 'on foot'
+wait 140
+cmd /tp @s 0.5 149 0.5 0 5
+wait 25
+shot betweenlands316-menace-sides-north-1
+cmd /tp @s 10.5 149 10.5 90 5
+wait 25
+shot betweenlands316-menace-sides-east-1
+cmd /tp @s 0.5 149 20.5 180 5
+wait 25
+shot betweenlands316-menace-sides-south-1
+cmd /tp @s -9.5 149 10.5 -90 5
+wait 25
+shot betweenlands316-menace-sides-west-1
+cmd /tp @s 0.5 149 0.5 0 5
+wait 25
+shot betweenlands316-menace-sides-north-2
+cmd /tp @s 10.5 149 10.5 90 5
+wait 25
+shot betweenlands316-menace-sides-east-2
+cmd /tp @s 0.5 149 20.5 180 5
+wait 25
+shot betweenlands316-menace-sides-south-2
+cmd /tp @s -9.5 149 10.5 -90 5
+wait 25
+shot betweenlands316-menace-sides-west-2

@@ -1,0 +1,6 @@
+{"suite": "snowrealmagic1192-cover",
+ "jars": [
+  {"line": ["1.19.2", "SnowRealMagic-1.19.2-forge-6.5.4"], "file": "SnowRealMagic-1.19.2-forge-6.5.4.jar", "project": "iJNje1E8", "version": "BywGg9xj", "size": 165816, "sha1": "841c992201463b1d7cb677be26ce4ee395dd05da", "sha512": "1b3a1a62efc8ebb17b7958939494129e89ea2db87546b0364bfccc9a9ae7aa1d7417d21a4e273fdd1d7862966da13b7edf90f777419e8cd428567cf908d8b1b2", "url": "https://cdn.modrinth.com/data/iJNje1E8/versions/BywGg9xj/SnowRealMagic-1.19.2-forge-6.5.4.jar"},
+  {"line": ["1.19.2", "Kiwi-1.19.2-forge-8.3.6"], "file": "Kiwi-1.19.2-forge-8.3.6.jar", "project": "ufdDoWPd", "version": "yQbhR062", "size": 422898, "sha1": "ea4825bb1c84f000cb08ef91dd53d0c201a60560", "sha512": "d68d76a4f082fc686063631faa558c6b421194f05ae9fab8c746d6a4c057f3648e09995eee2aac5dffc19ccb14a1b941dd06035690aa387610fd0b0bd9a0b570", "url": "https://cdn.modrinth.com/data/ufdDoWPd/versions/yQbhR062/Kiwi-1.19.2-forge-8.3.6.jar"}
+ ],
+ "missing": []}

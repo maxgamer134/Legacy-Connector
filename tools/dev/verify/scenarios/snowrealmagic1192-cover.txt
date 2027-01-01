@@ -1,0 +1,27 @@
+# Snow! Real Magic! for 1.19.2: snow over a flower, a fence and grass keeps the plant, and the chunk draws it inside the snow (the mod hooks BlockRenderDispatcher.renderBatched).
+failures: all
+mods: 1.19.2 SnowRealMagic-1.19.2-forge-6.5.4
+mods: 1.19.2 Kiwi-1.19.2-forge-8.3.6
+world: minecraft:flat
+expect ^LOADED true$ :: 'LOADED'+' '+Java.type('net.neoforged.fml.ModList').get().isLoaded('snowrealmagic')
+cmd /gamemode creative @s
+cmd /fill -12 148 -12 12 148 12 minecraft:smooth_stone
+cmd /fill -12 149 -12 12 158 12 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 15
+cmd /clear @s
+wait 20
+cmd /fill -4 148 1 4 148 6 minecraft:grass_block
+cmd /setblock 0 149 3 minecraft:dandelion
+cmd /setblock -2 149 3 minecraft:oak_fence
+cmd /setblock 2 149 3 minecraft:short_grass
+wait 10
+expect ^COVERED true true true snowrealmagic:snow holds Block.minecraft:dandelion.$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var L=server.overworld(),P=Java.type('net.minecraft.core.BlockPos'),K=Java.type('snownee.snow.Hooks'),r='';for(var x=-2;x<=2;x+=2){var p=new P(x,149,3);r+=K.convert(L,p,L.getBlockState(p),3,3,true)+' ';}var s=L.getBlockState(new P(0,149,3)),e=L.getBlockEntity(new P(0,149,3));return 'COVERED '+r+Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK.getKey(s.getBlock())+' holds '+(e==null?null:e.getState());}catch(e){return 'ERR '+e;}}})).get()
+wait 20
+expect ^DRAWN flower=[1-9][0-9]* none=0$ :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var P=Java.type('net.minecraft.core.BlockPos'),VC=Java.type('com.mojang.blaze3d.vertex.VertexConsumer'),MD=Java.type('net.neoforged.neoforge.client.model.data.ModelData'),RT=Java.type('net.minecraft.client.renderer.RenderType'),RS=Java.type('net.minecraft.util.RandomSource'),PS=Java.type('com.mojang.blaze3d.vertex.PoseStack');var pos=new P(0,149,3),st=mc.level.getBlockState(pos),be=mc.level.getBlockEntity(pos);if(be==null)return 'NO BLOCK ENTITY '+st;var count=function(data){var n=0,b,f=function(){return b;};b=new (Java.extend(VC))({addVertex:function(){n++;return b;},setColor:f,setUv:f,setUv1:f,setUv2:f,setNormal:f});mc.getBlockRenderer().renderBatched(st,pos,mc.level,new PS(),b,false,RS.create(1),data,RT.cutout());return n;};return 'DRAWN flower='+count(be.getModelData())+' none='+count(MD.EMPTY);}catch(e){return 'ERR '+e;}}})).get()
+cmd /tp @s 0.5 149 0.5 0 25
+wait 20
+wait 10
+shot covered
+logabsent An exception was thrown in the code of legacy 1.19.2 mod
+logabsent NoSuchFieldError
+logabsent NoSuchMethodError

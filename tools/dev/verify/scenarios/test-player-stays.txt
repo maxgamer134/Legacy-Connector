@@ -1,0 +1,26 @@
+# The test player itself (ServerPlayerScript): it hovers and takes no harm, in survival too, until a step says otherwise.
+player: safe
+world: minecraft:flat
+failures: all
+cmd /gamemode survival
+cmd /tp @s 0.5 149 0.5 180 10
+wait 200
+expect ^(149|148|147)\.\d* 20 :: server.getPlayerList().getPlayers().get(0).getY()+0.001+" "+Math.round(mc.player.getHealth())
+cmd /damage @s 100 minecraft:player_attack
+cmd /kill @s
+cmd /tp @s 0.5 -200 0.5
+wait 60
+cmd /tp @s 0.5 149 0.5 180 10
+wait 20
+expect ^20 true$ :: Math.round(mc.player.getHealth())+" "+(mc.screen==null)
+# on the ground it walks as any player, and cannot fly
+cmd /fill -3 148 -3 3 148 3 minecraft:stone
+cmd /tp @s 0.5 149 0.5 180 10
+js var p=server.getPlayerList().getPlayers().get(0);p.getAbilities().flying=false;p.onUpdateAbilities();1
+wait 40
+expect ^true false$ :: var p=server.getPlayerList().getPlayers().get(0);p.onGround()+" "+p.getAbilities().mayfly
+# the control: as in the game, it falls to its death
+player real
+cmd /fill -3 148 -3 3 148 3 minecraft:air
+wait 160
+expect ^0 :: Math.round(mc.player.getHealth())

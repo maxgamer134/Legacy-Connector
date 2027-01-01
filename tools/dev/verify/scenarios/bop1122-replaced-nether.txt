@@ -1,0 +1,51 @@
+# A mod that replaced the Nether (1.12.2) in a world whose Nether was explored without it (#751): the explored land stays, the land beside it is the mod's,
+# and that has what the mod's version of the game did not know: ancient debris, bastions with their pieces and piglins. The mod's fortresses are its own.
+# The first start runs without the mod, so both amounts come from one seed. Control: the build before the additions (no debris, no bastion).
+# judge: -border: the game's land on one side, the mod's on the other; -bastion: a bastion standing in the mod's land.
+#   VERIFY_EXTRA="-PshotSeed=7075129770057340151" NOPERF=1 tools/dev/verify-client.sh bop1122-replaced-nether
+mods: 1.12.2 BiomesOPlenty-1.12.2
+later: BiomesOPlenty-1.12.2
+world: minecraft:normal
+failures: all
+wait 40
+js nJ=Java.type;nOn=function(f){var o='not run';server.executeBlocking(function(){try{o=String(f());}catch(e){o='error '+e;}});log.info('NETHER '+o);return o;};nId=function(b){return String(nJ('net.minecraft.core.registries.BuiltInRegistries').BLOCK.getKey(b)).replace('minecraft:','');};nL=function(){return server.getLevel(nJ('net.minecraft.world.level.Level').NETHER);}; 'ready'
+# counts the blocks of 15 x 15 chunks around a chunk, a row of them a call; the counts of a finished square stay in nAll
+js nAll={};nRow={};nScan=function(name,cx,cz){var s=nAll[name];if(s==null)s=nAll[name]={chunks:0,both:0};var r=nRow[name]||0;if(r>14)return s;var l=nL();for(var i=-7;i<=7;i++){var c=l.getChunk(cx+i,cz+r-7),own={};var ss=c.getSections();for(var k=0;k<ss.length;k++)if(!ss[k].hasOnlyAir())ss[k].getStates().count(function(st,n){var b=nId(st.getBlock());own[b]=(own[b]||0)+n;});for(var b in own)s[b]=(s[b]||0)+own[b];if(own.nether_bricks&&own.polished_blackstone_bricks)s.both++;s.chunks++;}nRow[name]=r+1;return r==14?s:null;}; 'ready'
+js nTell=function(s){var o='chunks='+s.chunks;['ancient_debris','netherrack','blackstone','nether_gold_ore','magma_block','soul_fire','glowstone','nether_quartz_ore','fire','lava','nether_bricks','polished_blackstone_bricks','both'].forEach(function(b){o+=' '+b+'='+(s[b]||0);});return o;};nFile=function(){return server.getWorldPath(nJ('net.minecraft.world.level.storage.LevelResource').ROOT).resolve('lc-nether.txt');}; 'ready'
+js nMobs=function(x,y,z){var l=nL(),p=new (nJ('net.minecraft.core.BlockPos'))(x,y,z),C=nJ('net.minecraft.world.entity.MobCategory').MONSTER,g=l.getChunkSource().getGenerator(),o=[];l.getChunk(x>>4,z>>4);var list=nJ('net.neoforged.neoforge.event.EventHooks').getPotentialSpawns(l,C,p,g.getMobsAt(l.getBiome(p),l.structureManager(),C,p)).unwrap();for(var i=0;i<list.size();i++)o.push(nJ('net.minecraft.core.registries.BuiltInRegistries').ENTITY_TYPE.getKey(list.get(i).type).toString().replace('minecraft:',''));return ','+o.sort().join(',')+',';}; 'ready'
+js nFind=function(id){var l=nL(),r=l.registryAccess().registryOrThrow(nJ('net.minecraft.core.registries.Registries').STRUCTURE),h=r.getHolder(nJ('net.minecraft.resources.ResourceLocation').parse(id)).get(),f=l.getChunkSource().getGenerator().findNearestMapStructure(l,nJ('net.minecraft.core.HolderSet').direct([h]),new (nJ('net.minecraft.core.BlockPos'))(1600,64,0),60,false);return f==null?null:f.getFirst();}; 'ready'
+expect within 900 ^GAMES chunks=225 ancient_debris=[1-9] :: nOn(function(){var s=nScan('old',0,0);if(s==null)return 'counting';nJ('java.nio.file.Files').writeString(nFile(),nTell(s));return 'GAMES '+nTell(s);})
+# whatever the default is
+js Java.type('org.kylebeep.legacyconnector.core.LegacyConfig').save(Java.type('java.util.Map').of('dimensions.replacedNetherAdditions','true'));'additions on'
+restart +BiomesOPlenty-1.12.2
+wait 40
+js nJ=Java.type;nOn=function(f){var o='not run';server.executeBlocking(function(){try{o=String(f());}catch(e){o='error '+e;}});log.info('NETHER '+o);return o;};nId=function(b){return String(nJ('net.minecraft.core.registries.BuiltInRegistries').BLOCK.getKey(b)).replace('minecraft:','');};nL=function(){return server.getLevel(nJ('net.minecraft.world.level.Level').NETHER);}; 'ready'
+# counts the blocks of 15 x 15 chunks around a chunk, a row of them a call; the counts of a finished square stay in nAll
+js nAll={};nRow={};nScan=function(name,cx,cz){var s=nAll[name];if(s==null)s=nAll[name]={chunks:0,both:0};var r=nRow[name]||0;if(r>14)return s;var l=nL();for(var i=-7;i<=7;i++){var c=l.getChunk(cx+i,cz+r-7),own={};var ss=c.getSections();for(var k=0;k<ss.length;k++)if(!ss[k].hasOnlyAir())ss[k].getStates().count(function(st,n){var b=nId(st.getBlock());own[b]=(own[b]||0)+n;});for(var b in own)s[b]=(s[b]||0)+own[b];if(own.nether_bricks&&own.polished_blackstone_bricks)s.both++;s.chunks++;}nRow[name]=r+1;return r==14?s:null;}; 'ready'
+js nTell=function(s){var o='chunks='+s.chunks;['ancient_debris','netherrack','blackstone','nether_gold_ore','magma_block','soul_fire','glowstone','nether_quartz_ore','fire','lava','nether_bricks','polished_blackstone_bricks','both'].forEach(function(b){o+=' '+b+'='+(s[b]||0);});return o;};nFile=function(){return server.getWorldPath(nJ('net.minecraft.world.level.storage.LevelResource').ROOT).resolve('lc-nether.txt');}; 'ready'
+js nMobs=function(x,y,z){var l=nL(),p=new (nJ('net.minecraft.core.BlockPos'))(x,y,z),C=nJ('net.minecraft.world.entity.MobCategory').MONSTER,g=l.getChunkSource().getGenerator(),o=[];l.getChunk(x>>4,z>>4);var list=nJ('net.neoforged.neoforge.event.EventHooks').getPotentialSpawns(l,C,p,g.getMobsAt(l.getBiome(p),l.structureManager(),C,p)).unwrap();for(var i=0;i<list.size();i++)o.push(nJ('net.minecraft.core.registries.BuiltInRegistries').ENTITY_TYPE.getKey(list.get(i).type).toString().replace('minecraft:',''));return ','+o.sort().join(',')+',';}; 'ready'
+js nFind=function(id){var l=nL(),r=l.registryAccess().registryOrThrow(nJ('net.minecraft.core.registries.Registries').STRUCTURE),h=r.getHolder(nJ('net.minecraft.resources.ResourceLocation').parse(id)).get(),f=l.getChunkSource().getGenerator().findNearestMapStructure(l,nJ('net.minecraft.core.HolderSet').direct([h]),new (nJ('net.minecraft.core.BlockPos'))(1600,64,0),60,false);return f==null?null:f.getFirst();}; 'ready'
+expect ^PROVIDER (?!legacyconnector) :: nOn(function(){return 'PROVIDER '+nL().getChunkSource().getGenerator().getClass().getSimpleName();})
+# what was explored is as it was
+expect within 900 ^OLD true :: nOn(function(){var s=nScan('old',0,0);if(s==null)return 'counting';var a=nTell(s),b=String(nJ('java.nio.file.Files').readString(nFile()));return 'OLD '+(a==b)+' '+a;})
+expect within 1800 ^NEW chunks=225 :: nOn(function(){var s=nScan('new',40,0);if(s==null)return 'counting';return 'NEW '+nTell(s);})
+expect ^ADDED chunks=225 ancient_debris=[1-9]\d+ netherrack=[1-9]\d+ blackstone=[1-9]\d* nether_gold_ore=[1-9]\d* :: nOn(function(){return 'ADDED '+nTell(nAll['new']);})
+# the monsters are those of the land's biome: an old biome of the game has the list of the game's own today, piglins too
+expect ^MOBS old ,[a-z_:,]+ new minecraft:nether_wastes ,enderman,ghast,magma_cube,piglin,zombified_piglin, :: nOn(function(){var p=new (nJ('net.minecraft.core.BlockPos'))(648,64,8);return 'MOBS old '+nMobs(8,64,8)+' new '+nL().getBiome(p).unwrapKey().get().location()+' '+nMobs(648,64,8);})
+expect within 600 ^BASTION (at|none) :: nOn(function(){nB=nFind('minecraft:bastion_remnant');return nB==null?'BASTION none':'BASTION at '+nB.getX()+' '+nB.getZ();})
+expect ^FOUND bastion :: nOn(function(){return 'FOUND '+(nB==null?'nothing':'bastion');})
+expect within 60 ^PIECES [1-9]\d* bricks=[1-9]\d+ made true :: nOn(function(){var l=nL(),n=0,P=0,at=null,cx=nB.getX()>>4,cz=nB.getZ()>>4;for(var i=-4;i<=4;i++)for(var j=-4;j<=4;j++){var ss=l.getChunk(cx+i,cz+j).getSections();for(var k=0;k<ss.length;k++)ss[k].getStates().count(function(st,m){if(nId(st.getBlock()).indexOf('polished_blackstone')==0)n+=m;});}l.getChunk(cx,cz).getAllStarts().values().forEach(function(s){P+=s.getPieces().size();if(s.getPieces().size()>0)at=s.getPieces().get(0).getBoundingBox().getCenter();});nAt=at;return 'PIECES '+P+' bricks='+n+' made '+!nJ('org.kylebeep.legacyconnector.core.worldgen.OwnLand').isTheGames(l,nB);})
+expect within 120 ^FORTRESS at -?\d+ :: nOn(function(){var f=nFind('minecraft:fortress');return 'FORTRESS '+(f==null?'none':'at '+f.getX()+' '+f.getZ());})
+cmd /gamemode spectator @s
+js mc.options.gamma().set(1.0); 'bright'
+# the test worlds are peaceful, which takes a bastion its piglins as soon as somebody comes near
+cmd /difficulty normal
+cmd /execute in minecraft:the_nether run tp @s 128.5 70 8.5 -90 20
+wait 300
+shot bop1122-replaced-nether-border
+js nOn(function(){server.getPlayerList().getPlayers().get(0).teleportTo(nL(),nAt.getX()-45.5,nAt.getY()+30,nAt.getZ()+0.5,-90.0,30.0);return 'at the bastion';})
+wait 300
+# a bastion has no spawn list of its own: its piglins come with its pieces
+expect within 60 ^GUARDS piglins=\d+ brutes=[1-9] :: nOn(function(){var T=nJ('net.minecraft.world.entity.EntityType'),B=new (nJ('net.minecraft.world.phys.AABB'))(nAt.getX()-80,0,nAt.getZ()-80,nAt.getX()+80,256,nAt.getZ()+80),yes=function(x){return true;},l=nL();return 'GUARDS piglins='+l.getEntities(T.PIGLIN,B,yes).size()+' brutes='+l.getEntities(T.PIGLIN_BRUTE,B,yes).size();})
+shot bop1122-replaced-nether-bastion
+logabsent Exception generating new chunk|Could not save chunk|Failed to load structure|Feature placement

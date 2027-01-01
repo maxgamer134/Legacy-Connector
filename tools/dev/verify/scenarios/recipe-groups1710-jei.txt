@@ -1,0 +1,36 @@
+# As recipe-groups1710-emi, in JEI: one page for the recipes that differ by the upgraded item, both slots linked; a looked-up pair of boots shows with its own result.
+# judge: the boots slot and the result show the same kind of boots in every picture; rg-jei-iron has iron boots in both. rg-jei-tooltip-item says Boots, below the row of boots.
+mods: 1.7.10 ChromatiCraft 1.7.10
+mods: 1.7.10 DragonAPI 1.7.10
+mods: . jei-1.21.1-neoforge-19.76
+mods: . mezz_config-1.21.1-neoforge-0.7.5
+cmd /gamemode creative
+cmd /time set 6000
+cmd /gamerule doDaylightCycle false
+cmd /clear @s
+wait 60
+js rgMove=function(x,y){var sc=mc.getWindow().getGuiScale();var m=Java.type("net.minecraft.client.MouseHandler").class.getDeclaredMethod("onMove",java.lang.Long.TYPE,java.lang.Double.TYPE,java.lang.Double.TYPE);m.setAccessible(true);m.invoke(mc.mouseHandler,mc.getWindow().getWindow(),x*sc,y*sc);return "hover "+x+","+y;};rgItem=function(n){return new (Java.type("net.minecraft.world.item.ItemStack"))(Java.type("net.minecraft.core.registries.BuiltInRegistries").ITEM.get(Java.type("net.minecraft.resources.ResourceLocation").parse(n)));};rgSwitch=function(v){Java.type("org.kylebeep.legacyconnector.core.LegacyConfig").save(Java.type("java.util.Map").of("recipes.groupPages",v));return "groupPages "+v;};"ready"
+js rgRt=Java.type("mezz.jei.common.Internal").getJeiRuntime();rgFocus=function(n){return rgRt.getJeiHelpers().getFocusFactory().createFocus(Java.type("mezz.jei.api.recipe.RecipeIngredientRole").INPUT,Java.type("mezz.jei.api.constants.VanillaTypes").ITEM_STACK,rgItem(n));};rgCat=function(){var cs=rgRt.getRecipeManager().createRecipeCategoryLookup().includeHidden().get().toList();for(var i=0;i<cs.size();i++)if((""+cs.get(i).getRecipeType().getUid()).indexOf("castingtablehandler")>=0)return cs.get(i);return null;};rgList=function(n){return rgRt.getRecipeManager().createRecipeLookup(rgCat().getRecipeType()).limitFocus(Java.type("java.util.List").of(rgFocus(n))).get().toList();};rgCount=function(n){var l=rgList(n),m=0;for(var i=0;i<l.size();i++){var v=l.get(i).variants();m+=v==null?1:v.members().size();}return n+" pages="+l.size()+" recipes="+m;};rgShow=function(n){var l=rgList(n),p=l.get(0);for(var i=0;i<l.size();i++){var o=l.get(i).outputs().get(0).stacks().get(0).getItem();if(l.get(i).variants()!=null||(n!="minecraft:feather"&&o==rgItem(n).getItem()))p=l.get(i);}rgRt.getRecipesGui().showRecipes(rgCat(),Java.type("java.util.List").of(p),Java.type("java.util.List").of(rgFocus(n)));};rgSlots=function(){var l=rgRt.getRecipesGui().getVisibleRecipeLayouts().get(0),v=l.getRecipeSlotsView().getSlotViews(),o=[];for(var i=0;i<v.size();i++){var d=v.get(i).getDisplayedItemStack();if(d.isPresent()&&(""+d.get().getItem()).indexOf("boots")>=0)o.push(v.get(i));}return o;};"ready"
+expect ^ON minecraft:feather pages=\d+ recipes=\d+ iron minecraft:iron_boots pages=[1-9] :: (function(){var r="";mc.executeBlocking(function(){try{r="ON "+rgCount("minecraft:feather")+" iron "+rgCount("minecraft:iron_boots");}catch(x){r="error "+x;}});log.info("RG "+r);return r;})()
+js (function(){var r="";mc.executeBlocking(function(){try{rgShow("minecraft:feather");r="shown "+mc.screen.getClass().getSimpleName();}catch(x){r="error "+x;}});log.info("RG "+r);return r;})()
+wait 10
+expect ^SLOTS (\S+) \1$ :: (function(){var r="";mc.executeBlocking(function(){try{var s=rgSlots();r="SLOTS "+s.map(function(v){return ""+v.getDisplayedItemStack().get().getItem()+"/"+v.getAllIngredientsList().size();}).join(" ");}catch(x){r="error "+x;}});log.info("RG "+r);return r;})()
+shot rg-jei-group-1
+wait 25
+expect ^SLOTS (\S+) \1$ :: (function(){var r="";mc.executeBlocking(function(){try{var s=rgSlots();r="SLOTS "+s.map(function(v){return ""+v.getDisplayedItemStack().get().getItem()+"/"+v.getAllIngredientsList().size();}).join(" ");}catch(x){r="error "+x;}});log.info("RG "+r);return r;})()
+shot rg-jei-group-2
+js (function(){var r="";mc.executeBlocking(function(){try{var l=rgRt.getRecipesGui().getVisibleRecipeLayouts().get(0),q=l.getRect(),b=rgSlots()[0].getRect();r=rgMove(q.getX()+b.getX()+8,q.getY()+b.getY()+8);}catch(x){r="error "+x;}});log.info("RG "+r);return r;})()
+wait 10
+shot rg-jei-tooltip-item
+js (function(){var r="";mc.executeBlocking(function(){try{var l=rgRt.getRecipesGui().getVisibleRecipeLayouts().get(0),q=l.getRect(),b=rgSlots()[1].getRect();r=rgMove(q.getX()+b.getX()+8,q.getY()+b.getY()+8);}catch(x){r="error "+x;}});log.info("RG "+r);return r;})()
+wait 10
+shot rg-jei-tooltip-result
+js rgMove(1,1)
+js (function(){var r="";mc.executeBlocking(function(){try{mc.setScreen(null);rgShow("minecraft:iron_boots");r="iron";}catch(x){r="error "+x;}});log.info("RG "+r);return r;})()
+wait 30
+expect ^SLOTS minecraft:iron_boots/\d+ minecraft:iron_boots/\d+$ :: (function(){var r="";mc.executeBlocking(function(){try{var s=rgSlots();r="SLOTS "+s.map(function(v){return ""+v.getDisplayedItemStack().get().getItem()+"/"+v.getAllIngredientsList().size();}).join(" ");}catch(x){r="error "+x;}});log.info("RG "+r);return r;})()
+shot rg-jei-iron
+js mc.setScreen(null);rgSwitch("false")
+expect ^OFF minecraft:feather pages=([1-9]\d*) recipes=\1$ :: (function(){var r="";mc.executeBlocking(function(){try{r="OFF "+rgCount("minecraft:feather");}catch(x){r="error "+x;}});log.info("RG "+r);return r;})()
+js rgSwitch("true")
+logabsent Exception caught during firing event

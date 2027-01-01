@@ -1,0 +1,60 @@
+# #316: a 1.7.10 and a 1.12.2 dimension whose provider answers getSunBrightness and fills its own light table, as The Betweenlands does while its Rift is closed.
+# The light map has to follow both: sky15, sky7 is its brightness (0-255) at full and at half sky light without a lamp, block14 beside a torch. Noon, brightness "Moody".
+# judge: -day: flat land in full daylight; -nosun: the same view, the ground nearly black under the same blue sky; -table: the ground clearly darker than -day.
+# The mods are generated (tools/dev/verify/gen_sun_mod.py).
+#   SEARCH_EXTRA=<test jars> VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh provider-light-1710-1122
+mods: 1.7.10 lctestsun1710-1.0
+mods: 1.12.2 lctestsun1122-1.0
+world: minecraft:flat
+failures: all
+wait 40
+cmd /gamemode creative @s
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /gamerule doMobSpawning false
+cmd /time set 6000
+cmd /weather clear
+js mc.options.hideGui=true; mc.options.gamma().set(0.0); 'moody'
+js lcLum=function(w){var r='not run';mc.executeBlocking(function(){try{var f=Java.type('net.minecraft.client.renderer.LightTexture').class.getDeclaredField('lightPixels');f.setAccessible(true);var px=f.get(mc.gameRenderer.lightTexture()),l=function(b,s){var p=px.getPixelRGBA(b,s);return Math.round(0.2126*(p&255)+0.7152*(p>>8&255)+0.0722*(p>>16&255));};r=w+' sky15 '+l(0,15)+' sky7 '+l(0,7)+' block14 '+l(14,0)+' in '+mc.level.dimension().location();}catch(e){r='error '+e;}});log.info('SUNLIGHT '+r);return r;}; 'ready'
+js lcGo=function(dims,mgr,id){var r='not run';server.executeBlocking(function(){try{var D=Java.type('org.kylebeep.legacyconnector.'+dims),k=D.levelKey(id);if(server.getLevel(k)==null)Java.type('legacyconnector.'+mgr+'.net.minecraftforge.common.DimensionManager').initDimension(id);var l=server.getLevel(k),p=server.getPlayerList().getPlayers().get(0);l.getChunk(0,0);var y=l.getHeight(Java.type('net.minecraft.world.level.levelgen.Heightmap$Types').MOTION_BLOCKING,8,8);p.getAbilities().flying=true;p.onUpdateAbilities();p.teleportTo(l,8.5,y+6.0,8.5,0.0,25.0);r='WENT '+l.dimension().location()+' '+y;}catch(e){r='error '+e;}});log.info('SUNLIGHT '+r);return r;}; 'ready'
+js lcRefill=function(shim,p,s){var r='not run';mc.executeBlocking(function(){try{var P=Java.type(p);P.scale=s;var B=shim=='1710'?Java.type('legacyconnector.v1_7_10.net.minecraft.world.World').mcc$wrap(mc.level):Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122').wrap(mc.level);var w=shim=='1710'?Java.type('legacyconnector.v1_7_10.net.minecraft.world.World'):Java.type('legacyconnector.v1_12_2.net.minecraft.world.World');w.mcc$get$provider(B).refill();r='REFILLED '+s;}catch(e){r='error '+e;}});return r;}; 'ready'
+expect ^OVERWORLD sky15 2[2-5]\d .*overworld$ :: lcLum('OVERWORLD')
+# 1710
+expect ^WENT \S+ \d+$ :: lcGo('v1_7_10.dimension.LegacyDimensions','v1_7_10',3161)
+wait 200
+expect within 60 ^DAY sky15 2[2-5]\d (?!.*overworld) :: lcLum('DAY')
+shot provider-light-1710-day
+js Java.type('lctest.sun1710.LcSunProvider').sun=0.0; 'no sun'
+wait 20
+expect ^NOSUN sky15 [1-4]?\d sky7 [1-4]?\d block14 (1[5-9]\d|2\d\d) :: lcLum('NOSUN')
+shot provider-light-1710-nosun
+js Java.type('lctest.sun1710.LcSunProvider').sun=-1.0; 'the game answers'
+expect ^REFILLED :: lcRefill('1710','lctest.sun1710.LcSunProvider',0.5)
+wait 20
+expect ^TABLE sky15 (9\d|1[0-5]\d) :: lcLum('TABLE')
+shot provider-light-1710-table
+expect ^REFILLED :: lcRefill('1710','lctest.sun1710.LcSunProvider',1.0)
+js Java.type('lctest.sun1710.LcSunProvider').sun=0.0; 'no sun, then away'
+cmd /execute in minecraft:overworld run tp @s 8.5 0 8.5 0 25
+wait 60
+expect within 30 ^OVERWORLD sky15 2[2-5]\d .*overworld$ :: lcLum('OVERWORLD')
+# 1122
+expect ^WENT \S+ \d+$ :: lcGo('v1_12_2.dimension.Dimensions1122','v1_12_2',3162)
+wait 200
+expect within 60 ^DAY sky15 2[2-5]\d (?!.*overworld) :: lcLum('DAY')
+shot provider-light-1122-day
+js Java.type('lctest.sun1122.LcSunProvider').sun=0.0; 'no sun'
+wait 20
+expect ^NOSUN sky15 [1-4]?\d sky7 [1-4]?\d block14 (1[5-9]\d|2\d\d) :: lcLum('NOSUN')
+shot provider-light-1122-nosun
+js Java.type('lctest.sun1122.LcSunProvider').sun=-1.0; 'the game answers'
+expect ^REFILLED :: lcRefill('1122','lctest.sun1122.LcSunProvider',0.5)
+wait 20
+expect ^TABLE sky15 (9\d|1[0-5]\d) :: lcLum('TABLE')
+shot provider-light-1122-table
+expect ^REFILLED :: lcRefill('1122','lctest.sun1122.LcSunProvider',1.0)
+js Java.type('lctest.sun1122.LcSunProvider').sun=0.0; 'no sun, then away'
+cmd /execute in minecraft:overworld run tp @s 8.5 0 8.5 0 25
+wait 60
+expect within 30 ^OVERWORLD sky15 2[2-5]\d .*overworld$ :: lcLum('OVERWORLD')
+logabsent NoSuchMethodError|AbstractMethodError|sunBrightness of

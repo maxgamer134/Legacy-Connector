@@ -1,0 +1,60 @@
+# Enigmatic Legacy with the native Curios, Caelus and Patchouli: the amulet goes into its Curios slot, The Acknowledgment opens as a book, the lore inscriber opens its screen.
+failures: all
+mods: 1.19.2 EnigmaticLegacy-2.26.5
+mods: . curios-neoforge-9.5.1
+mods: . caelus-neoforge-7.0.1+1.21.1.jar
+mods: . Patchouli-1.21.1-93-NEOFORGE.jar
+world: minecraft:flat
+expect ^LOADED true true true$ :: 'LOADED'+' '+Java.type('net.neoforged.fml.ModList').get().isLoaded('enigmaticlegacy')+' '+Java.type('net.neoforged.fml.ModList').get().isLoaded('curios')+' '+Java.type('net.neoforged.fml.ModList').get().isLoaded('patchouli')
+cmd /gamemode creative @s
+cmd /fill -12 148 -12 12 148 12 minecraft:smooth_stone
+cmd /fill -12 149 -12 12 158 12 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 15
+cmd /clear @s
+wait 20
+expect ^RECIPE enigmaticlegacy:etherium_pickaxe :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var o=server.getRecipeManager().byKey(Java.type('net.minecraft.resources.ResourceLocation').parse('enigmaticlegacy:etherium_pickaxe'));return o.isPresent()?'RECIPE enigmaticlegacy:etherium_pickaxe '+o.get().value().getClass().getSimpleName():'ABSENT';}catch(e){return 'ERR '+e;}}})).get()
+cmd /clear @s
+cmd /give @s enigmaticlegacy:the_acknowledgment 1
+wait 10
+expect ^HAS enigmaticlegacy:the_acknowledgment :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var s=mc.player.getInventory(),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries');for(var i=0;i<s.getContainerSize();i++)if(''+BR.ITEM.getKey(s.getItem(i).getItem())=='enigmaticlegacy:the_acknowledgment')return 'HAS enigmaticlegacy:the_acknowledgment '+i;return 'MISSING';}catch(e){return 'ERR '+e;}}})).get()
+slot 0
+useitem
+wait 20
+expect ^GuiBook :: mc.screen==null?'none':mc.screen.getClass().getSimpleName()
+wait 10
+shot acknowledgment
+expect ^closed$ :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{mc.player.closeContainer();mc.setScreen(null);return 'closed';}catch(e){return 'ERR '+e;}}})).get()
+wait 10
+cmd /clear @s
+cmd /give @s enigmaticlegacy:lore_inscriber 1
+wait 10
+expect ^HAS enigmaticlegacy:lore_inscriber :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var s=mc.player.getInventory(),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries');for(var i=0;i<s.getContainerSize();i++)if(''+BR.ITEM.getKey(s.getItem(i).getItem())=='enigmaticlegacy:lore_inscriber')return 'HAS enigmaticlegacy:lore_inscriber '+i;return 'MISSING';}catch(e){return 'ERR '+e;}}})).get()
+slot 0
+useitem
+expect ^LoreInscriberScreen$ :: mc.screen==null?'none':mc.screen.getClass().getSimpleName()
+wait 20
+wait 10
+shot lore-inscriber
+expect ^closed$ :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{mc.player.closeContainer();mc.setScreen(null);return 'closed';}catch(e){return 'ERR '+e;}}})).get()
+wait 10
+cmd /clear @s
+cmd /curios replace charm 0 @s with enigmaticlegacy:enigmatic_amulet
+cmd /give @s enigmaticlegacy:enigmatic_amulet
+wait 10
+slot 0
+useitem
+wait 10
+expect ^WORN .*enigmatic :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'),RL=Java.type('net.minecraft.resources.ResourceLocation');var h=Java.type('top.theillusivec4.curios.api.CuriosApi').getCuriosInventory(p).get(),r='WORN ',i=h.getCurios().entrySet().iterator();while(i.hasNext()){var e=i.next(),s=e.getValue().getStacks();for(var k=0;k<s.getSlots();k++)r+=e.getKey()+'='+BR.ITEM.getKey(s.getStackInSlot(k).getItem())+' ';}return r;}catch(e){return 'ERR '+e;}}})).get()
+cmd /setblock 0 149 3 enigmaticlegacy:big_lamp
+wait 10
+expect ^BLOCK enigmaticlegacy:big_lamp$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'),RL=Java.type('net.minecraft.resources.ResourceLocation');var a='0 149 3'.split(' ');return 'BLOCK '+BR.BLOCK.getKey(p.serverLevel().getBlockState(new (Java.type('net.minecraft.core.BlockPos'))(a[0]|0,a[1]|0,a[2]|0)).getBlock());}catch(e){return 'ERR '+e;}}})).get()
+inv
+wait 20
+wait 10
+shot inventory
+expect ^closed$ :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{mc.player.closeContainer();mc.setScreen(null);return 'closed';}catch(e){return 'ERR '+e;}}})).get()
+wait 10
+# the mod asks its web page for a list; a runner without an answer is no failure
+logabsent An exception was thrown in the code of legacy 1.19.2 mod '[a-z0-9_]+' during [a-z -]+: (?!IOException|UnknownHostException)
+logabsent NoSuchFieldError
+logabsent NoSuchMethodError

@@ -1,0 +1,7 @@
+# Meet Your Fight: a summoned Bellringer lives, ticks, is drawn and takes damage.
+# Run: SEARCH_EXTRA=<folder with the jars> tools/dev/verify-client.sh meetyourfight1182-bellringer
+mods: 1.18.2 meetyourfight-1.18.2
+mods: . curios-neoforge-9.5.1
+world: minecraft:flat
+failures: all
+steps: meetyourfight1165-bellringer

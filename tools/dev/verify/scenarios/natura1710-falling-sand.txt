@@ -1,0 +1,15 @@
+# #788: a falling block of a 1.7.10 mod (Natura's heat scorched sand, a BlockFalling) leaves its place on its entity's first tick (core/FallingStart), falls and
+# is one block again where it lands. The sand is 7/8 high: a pillar of three stacks up again, as 1.7.10 took the middle of what falls; none becomes an item.
+#   tools/dev/verify-client.sh natura1710-falling-sand
+mods: 1.7.10 natura-1.7.10-2.2.0.1
+mods: 1.7.10 Mantle-1.7.10-0.3.2b.jar
+cmd /gamemode creative @s
+cmd /time set day
+cmd /tp @s 0 -58 0 0 0
+wait 20
+cmd /setblock 0 -40 8 natura:heatsand
+cmd /fill 4 -45 8 4 -43 8 natura:heatsand
+expect within 20 ^one -60 three -60,-59,-58 falling 0 items 0$ :: (function(){var R=Java.type("net.minecraft.core.registries.BuiltInRegistries"),B=Java.type("net.minecraft.core.BlockPos"),l=server.overworld(),e=0,i=0;function col(x,id){var a=[];for(var y=-60;y<=-38;y++)if((""+R.BLOCK.getKey(l.getBlockState(new B(x,y,8)).getBlock()))==id)a.push(y);return a.join(",");}var o="one "+col(0,"natura:heatsand")+" three "+col(4,"natura:heatsand"),it=l.getAllEntities().iterator();while(it.hasNext()){var k=""+R.ENTITY_TYPE.getKey(it.next().getType());if(k=="minecraft:falling_block")e++;if(k=="minecraft:item")i++;}return o+" falling "+e+" items "+i;})()
+shot natura1710-falling-sand
+logabsent Exception ticking
+logabsent NoSuchMethodError

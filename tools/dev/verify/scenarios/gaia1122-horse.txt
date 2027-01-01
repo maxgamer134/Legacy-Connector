@@ -1,0 +1,26 @@
+# Grimoire of Gaia 3 1.7.2 (1.12.2): its undead horse is drawn with the game's ModelHorse of 1.12.2 and a skin of its own on a 128x128 sheet (RenderGaiaHorse, read
+# in the mod). The model has today's horse beside it to compare the stance with.
+# judge: a dark horse in one piece: neck and head joined to the body, mane along the neck, tail at the back, four whole legs with hooves on the ground.
+mods: 1.12.2 GrimoireOfGaia3-1.12.2-1.7.2
+world: minecraft:flat
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set 6000
+cmd /difficulty normal
+cmd /fill -8 148 -8 8 148 8 minecraft:stone
+cmd /fill -8 149 -8 8 156 8 minecraft:air
+cmd /tp @s 0.5 149 -3.5 0 15
+cmd /gamemode creative @s
+wait 40
+cmd /summon grimoireofgaia:horse -1.5 149 1.5 {NoAI:1b,Invulnerable:1b,PersistenceRequired:1b,Rotation:[90f,0f]}
+cmd /summon minecraft:horse 2.5 149 1.5 {NoAI:1b,Invulnerable:1b,PersistenceRequired:1b,Rotation:[90f,0f],Variant:4}
+wait 40
+expect ^horses 1 1$ :: (function(){var a=0,b=0,l=mc.level.entitiesForRendering().iterator();while(l.hasNext()){var k=String(Java.type("net.minecraft.core.registries.BuiltInRegistries").ENTITY_TYPE.getKey(l.next().getType()));if(k=="grimoireofgaia:horse")a++;if(k=="minecraft:horse")b++;}return "horses "+a+" "+b;})()
+cmd /tick freeze
+wait 5
+shot gaia-horse-side
+cmd /tp @s -5.5 149 -1.5 -50 10
+wait 10
+shot gaia-horse-front
+cmd /tick unfreeze
+logabsent crashed while|failed to render

@@ -1,0 +1,38 @@
+# #666 Galacticraft: on the space station the player's update is the mod's own copy, which asks movementInput to read the keys. Nothing else reads them then, and
+# with an answer that did nothing the player stood still in every game mode.
+# The mod's thrust without gravity is moveForward / 200 a tick and takes back every other push (FreefallHandler): 0.2 blocks a tick after 40 ticks, in every game mode.
+# judge (gc1710-station-*): stars on black; the steps measure the way the player made.
+mods: 1.7.10 Galacticraft-1.7-3.0.12
+world: minecraft:flat
+cmd /gamemode creative @s
+wait 20
+expect ^ENTERED (?!minecraft:overworld)\S+ :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();var view=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge').wrap(p);var W=Java.type('legacyconnector.v1_7_10.net.minecraft.world.World').mcc$wrap(l);var U=Java.type('micdoodle8.mods.galacticraft.core.util.WorldUtil');U.bindSpaceStationToNewDimension(W,view,0);var st=Java.type('micdoodle8.mods.galacticraft.core.entities.player.GCPlayerStats').get(view);var d=st.spaceStationDimensionData.values().iterator().next();U.transferEntityToDimension(view,d,W);r='ENTERED '+server.getPlayerList().getPlayers().get(0).serverLevel().dimension().location();}catch(e){r='error: '+e;}});log.info('GCMOVE '+r);return r;})()
+wait 200
+expect ^WEIGHTLESS :: (function(){var v=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge').wrap(mc.player);var c=v.getClass().getName();var w=Java.type('legacyconnector.v1_7_10.net.minecraft.world.World').mcc$wrap(mc.level).provider;var r='CLIENT '+c+' in '+w.getClass().getName();return Java.type('micdoodle8.mods.galacticraft.api.world.IZeroGDimension').class.isInstance(w)&&c.indexOf('GCEntityClientPlayerMP')>=0?'WEIGHTLESS '+r:r;})()
+cmd /gamemode creative @s
+cmd /tp @s ~ ~14 ~ 0 20
+wait 40
+js lcX=mc.player.getX();lcZ=mc.player.getZ();'START '+lcX+','+lcZ
+wait 45
+expect ^STILL :: (function(){var d=Math.sqrt(Math.pow(mc.player.getX()-lcX,2)+Math.pow(mc.player.getZ()-lcZ,2));return (d<0.5?'STILL ':'DRIFTS ')+d.toFixed(2);})()
+js lcX=mc.player.getX();lcZ=mc.player.getZ();'START '+lcX+','+lcZ
+walk forward 40
+expect ^SPEED 0\.(1[5-9]|2|30) :: (function(){var v=mc.player.getDeltaMovement();return 'SPEED '+Math.sqrt(v.x*v.x+v.z*v.z).toFixed(3)+' input '+mc.player.input.forwardImpulse;})()
+wait 45
+expect ^MOVED :: (function(){var d=Math.sqrt(Math.pow(mc.player.getX()-lcX,2)+Math.pow(mc.player.getZ()-lcZ,2));return (d>1.5?'MOVED ':'STUCK ')+d.toFixed(2);})()
+shot gc1710-station-creative
+cmd /gamemode spectator @s
+cmd /tp @s ~ ~14 ~ 0 20
+wait 40
+js lcX=mc.player.getX();lcZ=mc.player.getZ();'START '+lcX+','+lcZ
+wait 45
+expect ^STILL :: (function(){var d=Math.sqrt(Math.pow(mc.player.getX()-lcX,2)+Math.pow(mc.player.getZ()-lcZ,2));return (d<0.5?'STILL ':'DRIFTS ')+d.toFixed(2);})()
+js lcX=mc.player.getX();lcZ=mc.player.getZ();'START '+lcX+','+lcZ
+walk forward 40
+expect ^SPEED 0\.(1[5-9]|2|30) :: (function(){var v=mc.player.getDeltaMovement();return 'SPEED '+Math.sqrt(v.x*v.x+v.z*v.z).toFixed(3)+' input '+mc.player.input.forwardImpulse;})()
+wait 45
+expect ^MOVED :: (function(){var d=Math.sqrt(Math.pow(mc.player.getX()-lcX,2)+Math.pow(mc.player.getZ()-lcZ,2));return (d>1.5?'MOVED ':'STUCK ')+d.toFixed(2);})()
+shot gc1710-station-spectator
+logabsent NoSuchMethodError
+logabsent AbstractMethodError
+logabsent A mod that modifies the player update tick method

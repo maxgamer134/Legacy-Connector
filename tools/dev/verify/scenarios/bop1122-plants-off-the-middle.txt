@@ -1,0 +1,19 @@
+# Plants of a 1.12.2 mod stand a little off the middle of their place (Block.getOffsetType; Biomes O' Plenty 7.0.1's flowers, plants, saplings and
+# bamboo answer it), as 1.12.2 drew them. They stood in straight rows. The game's own dandelions on the right do it by themselves.
+# judge: neither the mod's flowers (left) nor the dandelions (right) stand in exact rows and columns; each plant is whole and on its block.
+mods: 1.12.2 BiomesOPlenty-1.12.2-7
+world: minecraft:flat
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule randomTickSpeed 0
+cmd /time set 6000
+cmd /fill -7 148 -4 7 148 12 minecraft:grass_block
+cmd /fill -7 149 -4 7 156 12 minecraft:air
+cmd /gamemode creative @s
+cmd /tp @s 0.5 152 -1.5 0 45
+wait 20
+cmd /fill -5 149 1 -1 149 6 biomesoplenty:flower_0[meta=3]
+cmd /fill 1 149 1 5 149 6 minecraft:dandelion
+wait 40
+expect ^30 plants, off the middle true, as the game's true$ :: (function(){var BP=Java.type("net.minecraft.core.BlockPos");var n=0,off=false,same=true;for(var x=-5;x<=-1;x++)for(var z=1;z<=6;z++){var p=new BP(x,149,z),s=mc.level.getBlockState(p);if(String(s).indexOf("biomesoplenty")<0)continue;n++;var o=s.getOffset(mc.level,p),g=Java.type("net.minecraft.world.level.block.Blocks").DANDELION.defaultBlockState().getOffset(mc.level,p);if(Math.abs(o.x)>0.05)off=true;if(o.x!=g.x||o.z!=g.z||o.y!=0)same=false;}return n+" plants, off the middle "+off+", as the game's "+same;})()
+shot bop1122-plants-off-the-middle

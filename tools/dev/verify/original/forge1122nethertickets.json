@@ -1,0 +1,29 @@
+{
+ "mc": "1.12.2",
+ "forge": "1.12.2-14.23.5.2860",
+ "level-type": "FLAT",
+ "seed": 1234,
+ "spawn": [
+  8,
+  4,
+  8
+ ],
+ "commands": [
+  "gamerule doDaylightCycle false",
+  "gamerule doMobSpawning false",
+  "time set 6000"
+ ],
+ "player": {
+  "name": "Alex",
+  "commands": [
+   "gamemode 1 Alex",
+   "forge setdimension Alex -1",
+   "tp Alex 1008 100 1008",
+   "execute Alex ~ ~ ~ fill 1005 99 1005 1011 102 1011 air",
+   "execute Alex ~ ~ ~ fill 1005 99 1005 1011 99 1011 netherrack",
+   "tp Alex 1008 100 1008",
+   "give Alex chickenchunks:chunk_loader 1",
+   "place 1008 99 1009"
+  ]
+ }
+}

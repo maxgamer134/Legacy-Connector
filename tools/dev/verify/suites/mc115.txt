@@ -1,0 +1,9 @@
+# Builds made for Minecraft 1.15 / 1.15.1 only (no 1.15.2 in their file): the line 1.15.x, and the folder mods/1.15/. Jars from Modrinth (jars/mc115.json).
+1.15.2 Waddles-1.15.1-0.8.4.jar
+1.15.2 SereneSeasons-1.15.1-3.0.0.44-universal.jar
+1.15.2 PTS-Deco-4.0.5-Forge1.15.1.jar
+1.15.2 TC-Redstone-1.15.1-3.1.2.jar
+1.15.2 rangedpumps-0.7.jar
+1.15.2 CTD-Core-1.15.1-2.0.5b.jar
+1.15.2 Mo-Glowstone-1.15.1-2.0.4.jar
+1.15 BetterBurning-1.15-1.1.1.jar

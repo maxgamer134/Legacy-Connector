@@ -1,7 +1,8 @@
 name: Regression suites
 
-# The server regression suites (tools/dev/verify.sh) on GitHub's runners, started by hand. Every mod jar is downloaded at run time from Modrinth as the
-# exact file named in tools/dev/verify/jars/<suite>.json (version id, SHA-512), lives only on the runner, and is neither cached nor uploaded. A suite with
+# The server regression suites (tools/dev/verify.sh) on GitHub's runners, started by hand. Every mod jar is downloaded at run time from Modrinth (else MCArchive or CurseForge) as the
+# exact file named in tools/dev/verify/jars/<suite>.json (version id, SHA-512), lives only on the runner, and is neither cached nor uploaded.
+# (A failed suite's whole game log is uploaded for a few days; logs only.) A suite with
 # jars that have no such source says so and is not compared with its baseline. docs/wiki/Development.md, "Suites on GitHub's runners".
 on:
   workflow_dispatch:
@@ -91,6 +92,16 @@ jobs:
             build/ci/${{ matrix.suite }}/log.txt
           if-no-files-found: ignore
           retention-days: 30
+
+      # the trimmed log drops what a cause often needs; a failed suite keeps the game's whole output for a few days
+      - name: Upload the whole log of a failed suite
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: suite-${{ matrix.suite }}-full-log
+          path: build/ci/${{ matrix.suite }}/full/*.gz
+          if-no-files-found: ignore
+          retention-days: 5
 
   # a wrong name costs the others nothing, but the run is not green
   left-out:

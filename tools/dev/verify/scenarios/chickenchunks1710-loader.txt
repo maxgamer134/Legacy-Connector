@@ -1,0 +1,30 @@
+# Chicken Chunks 1.3.4.19 (1.7.10) as it is played: a chunk loader keeps the chunks round it when the player is far away, the land beside it goes.
+# judge: chicken-loader: the loader, a dark block with a pearl floating over it. chicken-window: its own window with shape, radius and the count of chunks.
+mods: 1.7.10 CodeChickenCore-1.7.10-1.0.7.48
+mods: 1.7.10 ChickenChunks-1.7.10-1.3.4.19
+failures: all
+cmd /gamerule doMobSpawning false
+cmd /time set 6000
+cmd /tp @s 1000.5 150 998.5 0 40
+wait 40
+cmd /fill 994 149 994 1008 149 1008 minecraft:stone
+cmd /tp @s 1000.5 150 998.5 0 40
+cmd /clear @s
+wait 20
+js tT=Java.type;tBP=tT('net.minecraft.core.BlockPos');tR=tT('net.minecraft.core.registries.BuiltInRegistries');tIS=tT('net.minecraft.world.item.ItemStack');tTE=tT('org.kylebeep.legacyconnector.v1_7_10.bridge.TileEntityBridge');tLS=tT('legacyconnector.v1_7_10.net.minecraft.item.ItemStack');tOn=function(f){var o='not run';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);o=String(f(p,p.serverLevel()));}catch(e){o='error '+e;}});return o;};tId=function(reg,re){var f=null;reg.keySet().forEach(function(k){if(f==null&&re.test((''+k).replace(/_/g,'')))f=k;});if(f==null)throw 'nothing like '+re;return f;};tHand=function(p,re,n){var k=tId(tR.ITEM,re);p.getInventory().selected=0;p.getInventory().setItem(0,new tIS(tR.ITEM.get(k),n));p.connection.send(new (tT('net.minecraft.network.protocol.game.ClientboundSetCarriedItemPacket'))(0));return 'HAND '+k;};tTile=function(l,x,y,z){return tTE.viewOf(l.getBlockEntity(new tBP(x,y,z)));};tField=function(o,n){var c=o.getClass();while(c!=null){try{var f=c.getDeclaredField(n);f.setAccessible(true);return f;}catch(e){c=c.getSuperclass();}}throw 'no field '+n;}; 'ready'
+expect ^HAND :: tOn(function(p,l){return tHand(p,/chickenchunks:(?!spot).*loader$/i,1);})
+wait 10
+use
+wait 20
+expect ^LOADER TileChunkLoader active true chunks 9$ :: tOn(function(p,l){var t=tTile(l,1000,150,1000);return 'LOADER '+t.getClass().getSimpleName()+' active '+t.active+' chunks '+t.getChunks().size();})
+cmd /clear @s
+wait 20
+shot chicken-loader
+use
+wait 20
+expect ^WINDOW [A-Z] :: mc.screen==null?'no window':'WINDOW '+mc.screen.getClass().getSimpleName()
+shot chicken-window
+key 256
+cmd /tp @s 4000.5 150 4000.5
+wait 200
+expect within 58 ^NEAR 9 FAR 0$ :: tOn(function(p,l){var n=0,f=0;for(var x=-1;x<=1;x++)for(var z=-1;z<=1;z++){if(l.getChunkSource().getChunkNow(62+x,62+z)!=null)n++;if(l.getChunkSource().getChunkNow(74+x,62+z)!=null)f++;}return 'NEAR '+n+' FAR '+f;})

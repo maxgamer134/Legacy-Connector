@@ -1,0 +1,5 @@
+{"suite": "endergetic1144-booflo",
+ "jars": [
+  {"line": ["1.14.4", "The-Endergetic-Expansion-1.14.4-v1.2.0"], "file": "The-Endergetic-Expansion-1.14.4-v1.2.0.jar", "project": "cPle5Z8G", "version": "wKYPzOo3", "size": 5809173, "sha1": "2331f76136e9a202d84976d3e3d42790f871fbbf", "sha512": "653538c3df587c03a6aa3ee5e6abc89415a98d6295db46665b35a91dbded4e8201ecd5d1b7754ba5370e133fe95408c63d75a7bf239b0b7c513a991c9b64212c", "url": "https://cdn.modrinth.com/data/cPle5Z8G/versions/wKYPzOo3/The-Endergetic-Expansion-1.14.4-v1.2.0.jar"}
+ ],
+ "missing": []}

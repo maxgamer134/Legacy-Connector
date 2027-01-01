@@ -117,3 +117,5 @@ fails a check whatever it expects. Jar checks that expect only log lines and zer
 8. Writing legacy defaults into native objects, or reading virtual fields directly in shim code.
 9. Naming a mod outside `compat/` (the gate fails late); skipping the unit test of a loader rewrite.
 10. Piping attachments into the repo: download outside it (the digest does).
+
+- **Scratch files:** put them into a folder of your own worktree (`build/scratch/`, gitignored). The session's scratchpad folder is shared by all workers: never delete there with a wildcard, only paths you created, by full name (2026-12-25: one worker's clean-up emptied it for eight others).

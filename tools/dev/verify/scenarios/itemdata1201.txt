@@ -15,8 +15,15 @@ expect ^CRAFT twilightforest:ironwood_sword minecraft:knockback=1$ :: (function(
 expect ^HINT pages=4 author=twilightforest\.book\.author title=twilightforest\.book\.lichtower generation=3$ :: (function(){var out='not run';server.executeBlocking(function(){try{var DC=Java.type('net.minecraft.core.component.DataComponents');var IS=Java.type('net.minecraft.world.item.ItemStack');var RL=Java.type('net.minecraft.resources.ResourceLocation');var B=Java.type('net.minecraft.core.registries.BuiltInRegistries');var it=function(n){return B.ITEM.get(RL.parse(n));};var en=function(s,c){var m=s.get(c||DC.ENCHANTMENTS);if(m==null)return 'none';var r=[];m.entrySet().forEach(function(e){r.push(e.getKey().getRegisteredName()+'='+e.getIntValue());});return r.sort().join(',');};var pl=server.getPlayerList().getPlayers().get(0);var inv=pl.getInventory();var RK=Java.type('net.minecraft.core.registries.Registries');var st=server.registryAccess().registryOrThrow(RK.STRUCTURE).get(RL.parse('twilightforest:lich_tower'));var b=st.createHintBook();var c=b.get(DC.WRITTEN_BOOK_CONTENT);inv.setItem(1,b.copy());out='HINT pages='+c.pages().size()+' author='+c.author()+' title='+c.title().raw()+' generation='+c.generation();}catch(e){out='ERR '+e;}});log.info('SCENARIO '+out);return out;})()
 expect ^TABS gear=[1-9]\d* books=[1-9]\d* bare=0$ :: (function(){var out='not run';try{var DC=Java.type('net.minecraft.core.component.DataComponents');var IS=Java.type('net.minecraft.world.item.ItemStack');var RL=Java.type('net.minecraft.resources.ResourceLocation');var B=Java.type('net.minecraft.core.registries.BuiltInRegistries');var it=function(n){return B.ITEM.get(RL.parse(n));};var en=function(s,c){var m=s.get(c||DC.ENCHANTMENTS);if(m==null)return 'none';var r=[];m.entrySet().forEach(function(e){r.push(e.getKey().getRegisteredName()+'='+e.getIntValue());});return r.sort().join(',');};var CT=Java.type('net.minecraft.world.item.CreativeModeTabs');CT.tryRebuildTabContents(mc.player.connection.enabledFeatures(),true,mc.level.registryAccess());var g=0,b=0,bare=0;B.CREATIVE_MODE_TAB.entrySet().forEach(function(e){if(e.getKey().location().getNamespace()!='twilightforest')return;e.getValue().getDisplayItems().forEach(function(s){if(en(s)!='none'&&en(s)!='')g++;if(s.is(it('minecraft:enchanted_book'))){var x=en(s,DC.STORED_ENCHANTMENTS);if(x==''||x=='none')bare++;else b++;}});});out='TABS gear='+g+' books='+b+' bare='+bare;}catch(e){out='ERR '+e;}log.info('SCENARIO '+out);return out;})()
 wait 10
+# a floor to stand on: the test player hangs in the air in creative and falls in survival
+cmd /fill -3 148 -3 3 148 3 minecraft:stone
+cmd /tp @s 0.5 149 0.5
+cmd /gamemode survival @s
+wait 10
 inv
 wait 10
+mouse 2 2
+expect ^InventoryScreen$ :: mc.screen == null ? 'none' : mc.screen.getClass().getSimpleName()
 expect ^GUI :: (function(){var out='not run';try{out='GUI '+mc.getWindow().getGuiScaledWidth()+'x'+mc.getWindow().getGuiScaledHeight()+' '+mc.screen.getClass().getName()+' left='+mc.screen.getGuiLeft()+' top='+mc.screen.getGuiTop();}catch(e){out='ERR '+e;}log.info('SCENARIO '+out);return out;})()
 expect ^TIP .*Knockback :: (function(){var out='not run';try{var DC=Java.type('net.minecraft.core.component.DataComponents');var IS=Java.type('net.minecraft.world.item.ItemStack');var RL=Java.type('net.minecraft.resources.ResourceLocation');var B=Java.type('net.minecraft.core.registries.BuiltInRegistries');var it=function(n){return B.ITEM.get(RL.parse(n));};var en=function(s,c){var m=s.get(c||DC.ENCHANTMENTS);if(m==null)return 'none';var r=[];m.entrySet().forEach(function(e){r.push(e.getKey().getRegisteredName()+'='+e.getIntValue());});return r.sort().join(',');};var F=Java.type('net.minecraft.world.item.TooltipFlag');var C=Java.type('net.minecraft.world.item.Item$TooltipContext');var r=[];mc.player.getInventory().getItem(0).getTooltipLines(C.of(mc.level),mc.player,F.NORMAL).forEach(function(l){r.push(l.getString());});out='TIP '+r.join(' | ');}catch(e){out='ERR '+e;}log.info('SCENARIO '+out);return out;})()
 expect ^BOOK open=true pages=4 :: (function(){var out='not run';try{var V=Java.type('net.minecraft.client.gui.screens.inventory.BookViewScreen');var acc=V.BookAccess.fromItem(mc.player.getInventory().getItem(1));mc.setScreen(new V(acc));out='BOOK open='+(mc.screen instanceof V)+' pages='+acc.getPageCount()+' '+acc.getPage(0).getString();}catch(e){out='ERR '+e;}log.info('SCENARIO '+out);return out;})()
@@ -41,9 +48,14 @@ expect ^CLIENT trim=true shield=1 banner=2$ :: (function(){var out='not run';try
 expect cam=ok :: (function(){mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').THIRD_PERSON_FRONT);return 'cam=ok';})()
 wait 20
 shot itemdata-waiting-worn
+cmd /gamemode survival @s
+wait 10
 inv
 wait 10
-mouse 141 187
-wait 5
+mouse 2 2
+expect ^InventoryScreen$ :: mc.screen == null ? 'none' : mc.screen.getClass().getSimpleName()
+js (function(){var s=mc.screen,o=s.getMenu().slots.get(36),w=mc.getWindow(),g=w.getGuiScale();Java.type('org.lwjgl.glfw.GLFW').glfwSetCursorPos(w.getWindow(),(s.getGuiLeft()+o.x+8)*g,(s.getGuiTop()+o.y+8)*g);return 'hover';})()
+wait 10
+expect ^minecraft:diamond_sword$ :: (function(){var o=mc.screen.getSlotUnderMouse();return o==null?'no slot':Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.getKey(o.getItem().getItem()).toString();})()
 shot itemdata-waiting-inventory
 logabsent (ItemStackNbt|WaitingItemData|ItemTagKeys1201).*(Exception|Error)

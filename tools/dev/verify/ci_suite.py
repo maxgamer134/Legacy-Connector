@@ -4,7 +4,7 @@ tools/dev/verify.sh for it, judges the run and the notes' owed checks on it, and
 
 usage: MINECRAFT_EULA=true python3 tools/dev/verify/ci_suite.py <suite>        exit 0 only for a run that started, tested, saved and lost nothing
 
-Header lines of a suite file this script reads (verify.sh judges the last kind too, unless the suite has a script; it takes the others for comments):
+Header lines of a suite file this script reads (verify.sh judges the last kind too, of a suite whose script did not run only reject-log; it takes the others for comments):
   # script: [lib+]<name> <autostop ticks> <first tick>    a file of tools/dev/server-scripts (or its scenarios/), run on every server tick
   # answers: <note file> / <check>                        that owed check is judged on this run although the note names other jars (the header says which differ)
   # expect: | expect-log: | reject-log: | control-log:    a check of the suite itself, as in the notes' check blocks
@@ -13,9 +13,11 @@ world_compare.py; a game without mods on purpose)
 
 A jar without a public source is named, the suite then runs without it and is NOT compared with its baseline (it was recorded with that jar).
 Always a failure, whatever the baseline says: no result, a timeout, an exit code other than 0, a crash report, a server that did not finish its self
-tests. Published: metrics, this report and a log of the layer's own lines, errors and stack frames; never a jar, a translated class or a full log.
+tests. Published: metrics, this report and a log of the layer's own lines, errors and stack frames; never a jar or a translated class. A FAILED run
+also leaves the game's whole output, compressed (full/, uploaded with a short life): the trimmed log drops what a cause often needs.
 """
 import glob
+import gzip
 import json
 import os
 import re
@@ -37,7 +39,8 @@ DUMP_FRAMES = 60  # of each thread of a hang report (StuckThreads): the frames t
 THREAD = re.compile(r"^  \S.* \[(?:NEW|RUNNABLE|BLOCKED|WAITING|TIMED_WAITING|TERMINATED)\]$")
 STAMPED = re.compile(r"^\[[^\]]{4,40}\] \[")
 WANTED = re.compile(r"/(?:ERROR|FATAL)\]|Legacy ?Connector|Legacy mods|Legacy content|Legacy \d|\d content registered|SELF TEST|SUMMARY|SILENT FAILURE|"
-                    r"SERVERSCRIPT|SOLIDITY|BEHAVIOUR TEST|REAL LEVEL GUARD|item placement|Loading \d+ legacy|\bDone \(|Test autostop|All dimensions are saved")
+                    r"SERVERSCRIPT|SOLIDITY|BEHAVIOUR TEST|REAL LEVEL GUARD|item placement|Loading \d+ legacy|\bDone \(|Test autostop|All dimensions are saved|"
+                    r"marked as removed already|UUID of added entity already exists")
 SCRIPT_LOG = re.compile(r"^\[\d\d:\d\d:\d\d\] \[[A-Z]+ *\]")
 TRACE = re.compile(r"^(?:Caused by: |\s*Suppressed: |Exception in thread |[\w.$]+(?:Exception|Error)\b)")
 
@@ -75,9 +78,11 @@ def trim(text):
             limit = FRAMES
             frames, script = 0, SCRIPT_LINES if "SERVERSCRIPT" in line else 40 if "incompatible Fabric mod" in line else 0
             # (the report of a slow server is a tree of methods and what the levels hold)
-            test = TEST_LINES if "LegacyConnector/" in line and "SELF TEST" in line else 70 if "LegacyConnector/Stall" in line else 0
+            test = TEST_LINES if "LegacyConnector/" in line and "SELF TEST" in line else 70 if "LegacyConnector/Stall" in line else 700 if "LegacyConnector/GenerationStall" in line else 0
             if not WANTED.search(line):
                 continue
+        elif line.startswith("[LegacyConnector]"):  # what the layer prints to stderr before there is a logger: a mixin plugin that failed
+            frames, limit = 0, FRAMES
         elif THREAD.match(line):
             frames, limit = 0, DUMP_FRAMES
         elif script:  # a server script's result goes on over several lines; the scripts are ours
@@ -99,6 +104,16 @@ def trim(text):
             break
         out.append(line)
     return "\n".join(out) + "\n"
+
+
+def keep_whole(out, logs):
+    """The whole logs of a failed run as <out>/full/<name>.gz; an empty one leaves no file."""
+    for name, text in logs.items():
+        if not text:
+            continue
+        os.makedirs(os.path.join(out, "full"), exist_ok=True)
+        with gzip.open(os.path.join(out, "full", name + ".gz"), "wb") as f:
+            f.write(text.encode("utf-8", "replace"))
 
 
 def script_logs(run):
@@ -244,7 +259,12 @@ def cell(text):
     return re.sub(r"[|`<>\r\n]", " ", str(text))[:LINE_CHARS]
 
 
-def report(suite, status, problems, notes, rows, metrics):
+def ledger_top(log):
+    """The swallowed exceptions and stubs that ran, as the self test names them (LedgerSummary.top); every launch's, each once."""
+    return list(dict.fromkeys(re.findall(r"(?m)LEDGER TOP (.+?)\r?$", log)))
+
+
+def report(suite, status, problems, notes, rows, metrics, top=()):
     lines = ["## %s: %s" % (suite, status), ""]
     lines += ["- FAILED: " + cell(p) for p in problems] + ["- " + cell(n) for n in notes]
     if rows:
@@ -253,6 +273,8 @@ def report(suite, status, problems, notes, rows, metrics):
     if metrics:
         names = [k for k in verify.COLUMNS if k in metrics]
         lines += ["", "Measured: " + ", ".join("%s %s" % (k, metrics[k]) for k in names)]
+    if top:
+        lines += ["", "Swallowed exceptions and stubs that ran:"] + ["- " + cell(t) for t in top]
     return "\n".join(lines) + "\n"
 
 
@@ -310,13 +332,14 @@ def main(argv):
         logs = [read(os.path.join(work, "verify-%s-gradle%s.log" % (suite, "" if n == 1 else "-launch%d" % n))) for n in range(1, launches + 1)]
         # the suite without mods is what the others are measured against: it is reported whole
         control = None if headers(text, "no-mods") == ["yes"] else world_compare.control()
-        bad, worlds = world_compare.compare(os.path.join(run, "fingerprint"), launches, logs, control)
+        bad, worlds = world_compare.compare(os.path.join(run, "fingerprint"), launches, logs, control,
+                                            require_villages="LC_FINGERPRINT_VILLAGE=1" in headers(text, "env"))
         if not bad:
             metrics = dict(metrics, world=world_compare.measure(os.path.join(run, "fingerprint")))
         problems, status = problems + bad, "FAIL" if bad else status
         notes = notes + worlds + (["without a recorded control run (verify/world-control.json): what the game itself does differently is in these numbers"]
                                   if control is None and headers(text, "no-mods") != ["yes"] else [])
-    summary = report(suite, status, problems, notes, rows, metrics)
+    summary = report(suite, status, problems, notes, rows, metrics, ledger_top(log))
     with open(os.path.join(out, "metrics.json"), "w", encoding="utf-8") as f:
         json.dump(metrics, f, indent=1, sort_keys=True)
     with open(os.path.join(out, "report.md"), "w", encoding="utf-8") as f:
@@ -327,6 +350,8 @@ def main(argv):
     build = "" if game else read(os.path.join(work, "verify-launch-gradle.log"))[-20000:]
     with open(os.path.join(out, "log.txt"), "w", encoding="utf-8") as f:
         f.write(left_out + "".join("two worlds, one seed: %s\n" % w for w in worlds) + complaints(log, checks) + trim(game) + script_logs(run) + ("\ncrash reports:\n" + crashes if crashes else "") + build)
+    if status == "FAIL":
+        keep_whole(out, {"latest.log": read(os.path.join(run, "logs", "latest.log")), "game-output.log": game})
     if os.environ.get("GITHUB_STEP_SUMMARY"):
         with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as f:
             f.write(summary)

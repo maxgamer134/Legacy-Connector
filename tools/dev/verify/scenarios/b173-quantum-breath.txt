@@ -1,0 +1,33 @@
+# IndustrialCraft 1.00 (Beta 1.7.3): the quantum helmet gives 200 of breath as soon as less than 100 is left and pays with its charge (ItemArmorQuantumSuit.performQuantum).
+# Under water the number must stay the mod's (99 becomes about 299) and the bubbles come back; on land the breath is full. Without the helmet the breath runs out as ever.
+# judge: -before few bubbles; -after nearly the whole row again.
+#   NOPERF=1 SEARCH_EXTRA=<test jars> tools/dev/verify-client.sh b173-quantum-breath
+mods: b1.7.3 IndustrialCraft__v1.00
+world: minecraft:flat
+failures: all
+js T=Java.type;W={on:false,s:[],c:[],m:[]};SP=function(){return server.getPlayerList().getPlayers().get(0);};DON=function(){var f=T("org.kylebeep.legacyconnector.vb1_7_3.PlayerClassOverridesB173").class.getDeclaredField("DONORS");f.setAccessible(true);var i=f.get(null).values().iterator();return i.hasNext()?i.next():null;};BUS=T("net.neoforged.neoforge.common.NeoForge").EVENT_BUS;LOW=T("net.neoforged.bus.api.EventPriority").LOWEST;BUS["addListener(net.neoforged.bus.api.EventPriority,boolean,java.lang.Class,java.util.function.Consumer)"](LOW,false,T("net.neoforged.neoforge.event.tick.ServerTickEvent$Post").class,function(e){if(W.on&&W.s.length<400){W.s.push(SP().getAirSupply());var d=DON();W.m.push(d!=null&&d.marsAir!==undefined?d.marsAir:-999);}});BUS["addListener(net.neoforged.bus.api.EventPriority,boolean,java.lang.Class,java.util.function.Consumer)"](LOW,false,T("net.neoforged.neoforge.client.event.ClientTickEvent$Post").class,function(e){if(W.on&&mc.player!=null&&W.c.length<400)W.c.push(mc.player.getAirSupply());});START=function(){W.s=[];W.c=[];W.m=[];W.on=true;return "started";};MM=function(a){var lo=9999,hi=-9999;for(var i=0;i<a.length;i++){lo=Math.min(lo,a[i]);hi=Math.max(hi,a[i]);}return lo+".."+hi;};SAY=function(){W.on=false;log.info("AIR server "+W.s.join(" "));log.info("AIR client "+W.c.join(" "));log.info("AIR mod "+W.m.join(" "));return "server "+MM(W.s)+" client "+MM(W.c)+" mod "+MM(W.m)+" ticks "+(W.s.length>=100);};ID=function(re){for(var k of T("net.minecraft.core.registries.BuiltInRegistries").ITEM.keySet())if(re.test(""+k))return ""+k;return "none";};"ready"
+cmd /gamerule doMobSpawning false
+cmd /difficulty peaceful
+cmd /effect give @s minecraft:resistance infinite 255 true
+cmd /fill -4 98 -4 4 106 4 minecraft:stone
+cmd /fill -3 100 -3 3 105 3 minecraft:water
+cmd /tp @s 0.5 100 0.5 0 0
+cmd /gamemode survival @s
+wait 20
+expect ^HELMET \S*quantum\S*$ :: (function(){for(var k of T("net.minecraft.core.registries.BuiltInRegistries").ITEM.keySet())if(/quantum/i.test(""+k)){log.info("QUANTUM "+k);}HELM=ID(/quantum.*helm/i);return "HELMET "+HELM;})()
+# without the helmet: down to nothing, no help
+js server.execute(function(){SP().setAirSupply(130);});START()
+wait 110
+expect ^server \d\.\.\d+ :: SAY().replace(/server (-?\d+)/,function(a,b){return "server "+(Math.abs(b)<=25?1:b);})
+shot b173-quantum-before
+js server.execute(function(){server.getCommands().performPrefixedCommand(server.createCommandSourceStack(),"item replace entity Dev armor.head with "+HELM);SP().setAirSupply(130);});START()
+wait 60
+shot b173-quantum-after
+wait 60
+expect ^lowest (9[0-9]|100) then (29\d|300) under water true charge used true$ :: (function(){SAY();var a=W.s,b=0,j=0;for(var i=1;i<a.length;i++)if(a[i]-a[i-1]>b){b=a[i]-a[i-1];j=i;}var h=SP().getInventory().getArmor(3);return "lowest "+a[j-1]+" then "+a[j]+" under water "+mc.player.isUnderWater()+" charge used "+(h.getDamageValue()>0);})()
+cmd /tp @s 0.5 107 0.5 0 0
+wait 100
+js START()
+wait 110
+expect ^server 300\.\.300 client 300\.\.300 :: SAY()
+logabsent NoSuchMethodError|NoSuchFieldError|AbstractMethodError

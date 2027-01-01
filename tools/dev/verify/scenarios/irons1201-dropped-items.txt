@@ -53,6 +53,7 @@ cmd /give @s atlas_additions:blue_wax_bead
 wait 20
 inv
 wait 20
+expect ^CreativeModeInventoryScreen$ :: mc.screen == null ? 'none' : mc.screen.getClass().getSimpleName()
 shot irons1201-dropped-items
 close
 logabsent Couldn't parse data file 'splendid_slimes|Adding duplicate key|ClassCastException|NoSuchMethodError|AbstractMethodError|NoSuchFieldError|NoClassDefFoundError|Exception caught during firing event

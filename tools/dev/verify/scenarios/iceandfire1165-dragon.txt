@@ -1,0 +1,28 @@
+# Ice and Fire: the bestiary opens its screen; a summoned fire dragon lives, ticks and is drawn.
+# Run: SEARCH_EXTRA=<folder with the jars> tools/dev/verify-client.sh iceandfire1165-dragon
+mods: 1.16.5 iceandfire-2.1.12
+mods: 1.16.5 citadel-1.8.1
+world: minecraft:flat
+failures: all
+wait 40
+cmd /difficulty normal
+cmd /gamerule doMobSpawning false
+cmd /time set day
+cmd /clear @a
+cmd /tp @a 0.5 -60 0.5
+look 0 0
+wait 40
+cmd /item replace entity @a weapon.mainhand with iceandfire:bestiary
+wait 20
+useitem
+wait 40
+expect Bestiary :: mc.screen==null?'none':mc.screen.getClass().getSimpleName()
+shot iceandfire-bestiary
+close
+wait 10
+cmd /summon iceandfire:fire_dragon 0.5 -60 14 {NoAI:1b}
+wait 100
+expect ^DRAGON 1 alive$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){var P=Java.type('net.minecraft.core.BlockPos'),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'),RL=Java.type('net.minecraft.resources.ResourceLocation');var p=server.getPlayerList().getPlayers().get(0),lv=p.serverLevel();var it=lv.getAllEntities().iterator(),n=0,a=false;while(it.hasNext()){var e=it.next();if(BR.ENTITY_TYPE.getKey(e.getType()).toString()=='iceandfire:fire_dragon'){n++;a=e.isAlive()&&e.getHealth()>0&&e.tickCount>60;}}return 'DRAGON '+n+(a?' alive':' dead');}})).get()
+shot iceandfire-dragon
+logabsent (?i)NoSuchMethodError
+logabsent (?i)AbstractMethodError

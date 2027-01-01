@@ -122,6 +122,73 @@ TYPED_BLOCKS = {
 for color in ["WHITE", "ORANGE", "MAGENTA", "LIGHT_BLUE", "YELLOW", "LIME", "PINK", "GRAY", "SILVER", "CYAN", "PURPLE", "BLUE", "BROWN", "GREEN", "RED", "BLACK"]:
     TYPED_BLOCKS[color + "_SHULKER_BOX"] = "new %sBlockShulkerBox(legacyconnector.v1_12_2.net.minecraft.item.EnumDyeColor.%s)" % (B, color)
 
+# the wrappers bound by field name (Vanilla1122.block), as instances of the class 1.12.2's Block.registerBlocks made
+WRAPPED_BLOCKS = {
+    "GOLD_ORE": "new %sBlockOre()" % B,
+    "IRON_ORE": "new %sBlockOre()" % B,
+    "COAL_ORE": "new %sBlockOre()" % B,
+    "LAPIS_ORE": "new %sBlockOre()" % B,
+    "DIAMOND_ORE": "new %sBlockOre()" % B,
+    "EMERALD_ORE": "new %sBlockOre()" % B,
+    "QUARTZ_ORE": "new %sBlockOre(%smaterial.MapColor.NETHERRACK)" % (B, B),
+    "AIR": "new %sBlockAir() {}" % B,
+    "BEDROCK": "new %sBlockEmptyDrops(%smaterial.Material.ROCK)" % (B, B),
+    "GLASS": "new %sBlockGlass(%smaterial.Material.GLASS, false)" % (B, B),
+    "WEB": "new %sBlockWeb()" % B,
+    "TNT": "new %sBlockTNT()" % B,
+    "TORCH": "new %sBlockTorch() {}" % B,
+    "CRAFTING_TABLE": "new %sBlockWorkbench() {}" % B,
+    "STANDING_SIGN": "new %sBlockStandingSign()" % B,
+    "WALL_SIGN": "new %sBlockWallSign()" % B,
+    "LADDER": "new %sBlockLadder() {}" % B,
+    "LEVER": "new %sBlockLever() {}" % B,
+    "STONE_PRESSURE_PLATE": "new %sBlockPressurePlate(%smaterial.Material.ROCK, %sBlockPressurePlate.Sensitivity.MOBS) {}" % (B, B, B),
+    "WOODEN_PRESSURE_PLATE": "new %sBlockPressurePlate(%smaterial.Material.WOOD, %sBlockPressurePlate.Sensitivity.EVERYTHING) {}" % (B, B, B),
+    "REDSTONE_ORE": "new %sBlockRedstoneOre(false)" % B,
+    "LIT_REDSTONE_ORE": "new %sBlockRedstoneOre(true)" % B,
+    "UNLIT_REDSTONE_TORCH": "new %sBlockRedstoneTorch(false) {}" % B,
+    "REDSTONE_TORCH": "new %sBlockRedstoneTorch(true) {}" % B,
+    "STONE_BUTTON": "new %sBlockButtonStone() {}" % B,
+    "WOODEN_BUTTON": "new %sBlockButtonWood() {}" % B,
+    "SNOW": "new %sBlockSnowBlock() {}" % B,
+    "NETHERRACK": "new %sBlockNetherrack()" % B,
+    "SOUL_SAND": "new %sBlockSoulSand()" % B,
+    "IRON_BARS": "new %sBlockPane(%smaterial.Material.IRON, true) {}" % (B, B),
+    "GLASS_PANE": "new %sBlockPane(%smaterial.Material.GLASS, false) {}" % (B, B),
+    "VINE": "new %sBlockVine()" % B,
+    "BREWING_STAND": "new %sBlockBrewingStand()" % B,
+    "DRAGON_EGG": "new %sBlockDragonEgg()" % B,
+    "TRIPWIRE": "new %sBlockTripWire()" % B,
+    "COBBLESTONE_WALL": "new %sBlockWall(Blocks.COBBLESTONE)" % B,
+    "ANVIL": "new %sBlockAnvil() {}" % B,
+    "LIGHT_WEIGHTED_PRESSURE_PLATE": "new %sBlockPressurePlateWeighted(%smaterial.Material.IRON, 15, %smaterial.MapColor.GOLD) {}" % (B, B, B),
+    "HEAVY_WEIGHTED_PRESSURE_PLATE": "new %sBlockPressurePlateWeighted(%smaterial.Material.IRON, 150) {}" % (B, B),
+    "SLIME_BLOCK": "new %sBlockSlime()" % B,
+    "BARRIER": "new %sBlockBarrier() {}" % B,
+    "SEA_LANTERN": "new %sBlockSeaLantern(%smaterial.Material.GLASS)" % (B, B),
+    "HAY_BLOCK": "new %sBlockHay()" % B,
+    "CARPET": "new %sBlockCarpet() {}" % B,
+    "HARDENED_CLAY": "new %sBlockHardenedClay()" % B,
+    "MELON_BLOCK": "new %sBlockMelon() {}" % B,
+    "CHORUS_PLANT": "new %sBlockChorusPlant() {}" % B,
+    "CHORUS_FLOWER": "new %sBlockChorusFlower() {}" % B,
+    "PURPUR_PILLAR": "new %sBlockRotatedPillar(%smaterial.Material.ROCK, %smaterial.MapColor.MAGENTA) {}" % (B, B, B),
+    "END_GATEWAY": "new %sBlockEndGateway(%smaterial.Material.PORTAL) {}" % (B, B),
+    "NETHER_BRICK": "new %sBlockNetherBrick()" % B,
+    "RED_NETHER_BRICK": "new %sBlockNetherBrick()" % B,
+    "STRUCTURE_VOID": "new %sBlockStructureVoid() {}" % B,
+    "STRUCTURE_BLOCK": "new %sBlockStructure()" % B,
+    "COMMAND_BLOCK": "new %sBlockCommandBlock(%smaterial.MapColor.BROWN)" % (B, B),
+    "REPEATING_COMMAND_BLOCK": "new %sBlockCommandBlock(%smaterial.MapColor.PURPLE)" % (B, B),
+    "CHAIN_COMMAND_BLOCK": "new %sBlockCommandBlock(%smaterial.MapColor.GREEN)" % (B, B),
+    "NETHER_BRICK_FENCE": "new %sBlockFence(%smaterial.Material.ROCK, %smaterial.MapColor.NETHERRACK)" % (B, B, B),
+}
+for wood in ["OAK", "SPRUCE", "BIRCH", "JUNGLE", "ACACIA", "DARK_OAK"]:
+    WRAPPED_BLOCKS[wood + "_FENCE"] = "new %sBlockFence(%sWOOD, %sBlockPlanks.EnumType.%s.getMapColor())" % (B, M, B, wood)
+    WRAPPED_BLOCKS[wood + "_FENCE_GATE"] = "new %sBlockFenceGate(%sBlockPlanks.EnumType.%s)" % (B, B, wood)
+for color in ["WHITE", "ORANGE", "MAGENTA", "LIGHT_BLUE", "YELLOW", "LIME", "PINK", "GRAY", "SILVER", "CYAN", "PURPLE", "BLUE", "BROWN", "GREEN", "RED", "BLACK"]:
+    WRAPPED_BLOCKS[color + "_GLAZED_TERRACOTTA"] = "new %sBlockGlazedTerracotta(legacyconnector.v1_12_2.net.minecraft.item.EnumDyeColor.%s)" % (B, color)
+
 ARMOR = {"LEATHER": ("LEATHER", 0), "CHAINMAIL": ("CHAIN", 1), "IRON": ("IRON", 2), "DIAMOND": ("DIAMOND", 3), "GOLDEN": ("GOLD", 4)}
 SLOTS = {"HELMET": "HEAD", "CHESTPLATE": "CHEST", "LEGGINGS": "LEGS", "BOOTS": "FEET"}
 TYPED_ITEMS = {
@@ -150,7 +217,7 @@ def shim_type(desc):
     return "legacyconnector.v1_12_2." + desc[1:-1].replace("/", ".").replace("$", ".")
 
 
-def emit(owner_class, owner, kind, desc, type_name, typed, helper):
+def emit(owner_class, owner, kind, desc, type_name, typed, helper, wrapped={}):
     plain = collect(owner, desc)
     every = collect(owner)
     names = sorted(set(plain) | {n for n in typed if n in every})
@@ -164,7 +231,8 @@ def emit(owner_class, owner, kind, desc, type_name, typed, helper):
             ftype = type_name if every[n] == desc else shim_type(every[n])
             lines.append("    public static final %s %s = %s;" % (ftype, n, helper(n, typed[n])))
         else:
-            lines.append("    public static final %s %s = Vanilla1122.%s(\"%s\");" % (type_name, n, kind.lower(), n))
+            made = ", " + wrapped[n] if n in wrapped else ""
+            lines.append("    public static final %s %s = Vanilla1122.%s(\"%s\"%s);" % (type_name, n, kind.lower(), n, made))
     lines.append("}")
     os.makedirs(OUT, exist_ok=True)
     with open(os.path.join(OUT, owner_class + ".java"), "w", encoding="utf-8", newline="\n") as f:
@@ -173,6 +241,6 @@ def emit(owner_class, owner, kind, desc, type_name, typed, helper):
 
 
 emit("Blocks", "net/minecraft/init/Blocks", "Block", "Lnet/minecraft/block/Block;", "legacyconnector.v1_12_2.net.minecraft.block.Block",
-     TYPED_BLOCKS, lambda n, e: "VanillaBlocks1122.block(\"%s\", %s)" % (n, e))
+     TYPED_BLOCKS, lambda n, e: "VanillaBlocks1122.block(\"%s\", %s)" % (n, e), WRAPPED_BLOCKS)
 emit("Items", "net/minecraft/init/Items", "Item", "Lnet/minecraft/item/Item;", "legacyconnector.v1_12_2.net.minecraft.item.Item",
      TYPED_ITEMS, lambda n, e: "VanillaBlocks1122.item(\"%s\", null, %s)" % (n, e))

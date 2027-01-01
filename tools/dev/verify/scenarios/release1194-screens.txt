@@ -1,0 +1,14 @@
+# Two mods built for Minecraft 1.19.4 only: a container screen that draws with a pose stack, and a plain screen that draws 1.19.4's
+# Screen.renderDirtBackground(PoseStack) (forward/1.19.4/mc-calls.tsv).
+mods: 1.19.4 RomanArmor-1.19.4
+mods: 1.19.4 beta_days-1.19.4
+world: minecraft:flat
+wait 40
+expect ^OPEN MiitaryDiplomaGUIScreen$ :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var M=Java.type('com.spartacus.romanarmor.world.inventory.MiitaryDiplomaGUIMenu');var S=Java.type('com.spartacus.romanarmor.client.gui.MiitaryDiplomaGUIScreen');var buf=new (Java.type('net.minecraft.network.RegistryFriendlyByteBuf'))(Java.type('io.netty.buffer.Unpooled').buffer(),mc.level.registryAccess());buf.writeBlockPos(mc.player.blockPosition());var inv=mc.player.getInventory();mc.setScreen(new S(new M(0,inv,buf),inv,Java.type('net.minecraft.network.chat.Component').literal('diploma')));return 'OPEN '+mc.screen.getClass().getSimpleName();}catch(x){return 'ERR '+x;}}})).join()
+wait 40
+shot release1194-container
+expect ^OPEN LoadingDimensionsScreen$ :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{mc.setScreen(new (Java.type('com.legacy.betadays.client.gui.LoadingDimensionsScreen'))(false,false));return 'OPEN '+mc.screen.getClass().getSimpleName();}catch(x){return 'ERR '+x;}}})).join()
+# drawn in the frames after it opens; the screen may close itself once the world is there
+wait 3
+shot release1194-dirt
+logabsent NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError: net/minecraft|AbstractMethodError|Rendering screen

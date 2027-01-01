@@ -1,0 +1,6 @@
+{"suite": "fisk1710-stand-unload-lithium",
+ "jars": [
+  {"line": ["1.7.10", "FiskHeroes-1.7.10-2.4.0"], "file": "FiskHeroes-1.7.10-2.4.0.jar", "project": "eFDDpt8w", "version": "DdwTKPte", "size": 14375319, "sha1": "ee80cfcd31eecaad8e27f3787ceb2e2774d2a3d0", "sha512": "b21c69c690264a491226e6d2b044acb0f314f043e105854e9c1aa39d9d1c4dde724bba964c42ed372cca94c3b77fde0f98b41ae6cde5c26d8fb6d7ad293673ae", "url": "https://cdn.modrinth.com/data/eFDDpt8w/versions/DdwTKPte/FiskHeroes-1.7.10-2.4.0.jar"},
+  {"line": [".", "lithium-neoforge-0.15.4"], "file": "lithium-neoforge-0.15.4+mc1.21.1.jar", "project": "gvQqBUqZ", "version": "DDUrRVCA", "size": 774220, "sha1": "97212e45c963730bbfc7c44780df99317814c21b", "sha512": "2735da2088b88a8bdcd4ad02a2b6fffbfd3925557cefd4fa54b5477dfb9e582ea7f521300c060f57dff1325dd21bff276b7333363ad3371ed6893e3de9eca9cd", "url": "https://cdn.modrinth.com/data/gvQqBUqZ/versions/DDUrRVCA/lithium-neoforge-0.15.4%2Bmc1.21.1.jar"}
+ ],
+ "missing": []}

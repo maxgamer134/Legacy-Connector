@@ -24,6 +24,7 @@ expect ^lifecycle stable$ :: (function(){ var L=Java.type('com.mojang.serializat
 # the creative screen builds the tabs (1.21.1 builds them nowhere else): the search tab holds the stacks Pixelmon added
 inv
 wait 40
+expect ^CreativeModeInventoryScreen$ :: mc.screen == null ? 'none' : mc.screen.getClass().getSimpleName()
 expect ^search [1-9][0-9]* of [1-9][0-9]*$ :: (function(){ var R=Java.type('org.kylebeep.legacyconnector.v1_20_1.migrate.LegacySearchRegistry'); var added=R.creativeStacks(); var shown=Java.type('net.minecraft.world.item.CreativeModeTabs').searchTab().getSearchTabDisplayItems(); var IS=Java.type('net.minecraft.world.item.ItemStack'); var n=0; for (var i=0; i<added.size(); i++) { var a=added.get(i); var it=shown.iterator(); while (it.hasNext()) { if (IS.isSameItemSameComponents(it.next(), a)) { n++; break; } } } return 'search ' + n + ' of ' + added.size(); })()
 js mc.setScreen(new (Java.type('net.minecraft.client.gui.screens.TitleScreen'))()); 'title'
 wait 40

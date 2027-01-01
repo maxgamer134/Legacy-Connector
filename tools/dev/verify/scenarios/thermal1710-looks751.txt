@@ -1,0 +1,57 @@
+# #751: Thermal Expansion / Dynamics 1.7.10: machine items in the inventory and ducts joined to each other and to machines.
+# judge: -items: every machine, dynamo, cell, tank and duct has its own picture, machines show their front; -machines: the placed blocks look like their items;
+#        -ducts: a line of each kind without gaps, the arms reach the machine and the tank beside them, no arm into the air.
+mods: 1.7.10 CoFHCore-[1.7.10]3.1.4
+mods: 1.7.10 ThermalFoundation-[1.7.10]1.2.6
+mods: 1.7.10 ThermalExpansion-[1.7.10]4.1.5
+mods: 1.7.10 ThermalDynamics-[1.7.10]1.2.1
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/looks751.js").normalize().toAbsolutePath())); "loaded"
+expect ^LOADED 4 OF 4$ :: L751.loaded(["CoFHCore", "ThermalFoundation", "ThermalExpansion", "ThermalDynamics"])
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doMobSpawning false
+cmd /time set 6000
+cmd /weather clear
+cmd /gamemode creative @s
+cmd /fill -20 148 -20 20 148 20 minecraft:stone
+cmd /fill -20 149 -20 20 156 20 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 0
+js mc.options.gamma().set(java.lang.Double.valueOf(0)); mc.options.hideGui = false; "ok"
+expect ^PAGE 0 HAS [1-9] :: L751.fill(L751.find("thermalexpansion", /:(machine|dynamo|cell|tank|cache|strongbox|device|workbench)\b/), 0)
+cmd /gamemode survival @s
+wait 20
+inv
+mouse 2 2
+wait 20
+shot thermal1710-looks751-items
+expect ^DRAWN .* ALL$ :: L751.drawn()
+close
+cmd /gamemode creative @s
+expect ^PAGE 0 HAS [1-9] :: L751.fill(L751.stacks("thermaldynamics"), 0)
+cmd /gamemode survival @s
+wait 20
+inv
+mouse 2 2
+wait 20
+shot thermal1710-looks751-ductitems
+expect ^DRAWN .* ALL$ :: L751.drawn()
+close
+cmd /gamemode creative @s
+cmd /clear @s
+expect ^PLACED 8 OF 8 :: L751.row("thermalexpansion", [/Redstone Furnace/, /Pulverizer/, /Sawmill/, /Induction Smelter/, /Magma Crucible/, /Fluid Transposer/, /Igneous Extruder/, /Energetic Infuser/], -7, 149, 4, 2, 0)
+expect ^PLACED 5 OF 5 :: L751.row("thermalexpansion", [/Steam Dynamo/, /Leadstone Energy Cell/, /[|]Portable Tank/, /[|]Strongbox/, /[|]Cache/], -4, 149, 1, 2, 0)
+cmd /tp @s 0.5 152 -4.5 0 35
+wait 60
+shot thermal1710-looks751-machines
+expect ^PURPLE \d{1,2}$ :: L751.pink()
+# three runs along x: furnace, 5 itemducts, strongbox; tank, 5 fluiducts, tank; cell, 5 fluxducts, furnace
+expect ^RUNS placed 21 of 21 :: (function(){var n=0,bad=[];function p(ns,re,x,z){var f=L751.find(ns,re);if(!f.length){bad.push('no '+re);return;}var r=L751.use(f[0],x,149,z,0);if(/minecraft:air|^error/.test(r))bad.push(re+' '+r);else n++;}[[-8,/[|]Itemduct/,/Redstone Furnace/,/[|]Strongbox/],[-11,/Temperate Fluiduct/,/[|]Portable Tank/,/[|]Portable Tank/],[-14,/Leadstone Fluxduct/,/Leadstone Energy Cell/,/Redstone Furnace/]].forEach(function(r){p('thermalexpansion',r[2],-3,r[0]);for(var i=-2;i<3;i++)p('thermaldynamics',r[1],i,r[0]);p('thermalexpansion',r[3],3,r[0]);});return 'RUNS placed '+n+' of 21 '+bad.join('; ');})()
+cmd /tp @s 0.5 152 -4.5 180 40
+wait 80
+shot thermal1710-looks751-ducts
+expect ^PURPLE \d{1,2}$ :: L751.pink()
+cmd /tp @s 0.5 150 -5.5 180 15
+wait 20
+shot thermal1710-looks751-ducts-near
+expect ^PURPLE \d{1,2}$ :: L751.pink()
+logabsent with its mod's block renderer
+logabsent NoSuchMethodError|AbstractMethodError

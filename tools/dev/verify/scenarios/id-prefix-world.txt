@@ -14,6 +14,13 @@ wait 20
 # the world edits, the save and /give run on the server thread (server.executeBlocking): off it, a world-threading check such as C2ME's
 # rejects them ("Attempted to call MinecraftServer#saveAll async"); JEI is read on the client thread
 expect ^IDWORLD (old block=artifice:tile\.artifice\.basalt coin=artifice:item\.artifice\.coin|new block=artifice:artifice\.basalt coin=artifice:artifice\.coin x5 blockItem=artifice:artifice\.basalt x2 alias=true give=\+3 jei=true)$ :: (function(){var r="IDWORLD";try{var old=String(java.lang.System.getProperty("legacyconnector.keepIdPrefixes"))=="true";var BR=Java.type("net.minecraft.core.registries.BuiltInRegistries");var RL=Java.type("net.minecraft.resources.ResourceLocation");var BP=Java.type("net.minecraft.core.BlockPos");var IS=Java.type("net.minecraft.world.item.ItemStack");var lvl=server.overworld();var pos=new BP(3,-60,0);var p=server.getPlayerList().getPlayers().get(0);var inv=p.getInventory();if(old){server.executeBlocking(function(){var b=BR.BLOCK.get(RL.parse("artifice:tile.artifice.basalt"));lvl.setBlock(pos,b.defaultBlockState(),3);inv.setItem(9,new IS(BR.ITEM.get(RL.parse("artifice:item.artifice.coin")),5));inv.setItem(10,new IS(BR.ITEM.get(RL.parse("artifice:tile.artifice.basalt")),2));server.saveEverything(false,true,true);r+=" old block="+BR.BLOCK.getKey(lvl.getBlockState(pos).getBlock())+" coin="+BR.ITEM.getKey(inv.getItem(9).getItem());});}else{var cur=BR.ITEM.get(RL.parse("artifice:artifice.coin"));server.executeBlocking(function(){var coin=inv.getItem(9),bi=inv.getItem(10);r+=" new block="+BR.BLOCK.getKey(lvl.getBlockState(pos).getBlock())+" coin="+BR.ITEM.getKey(coin.getItem())+" x"+coin.getCount()+" blockItem="+BR.ITEM.getKey(bi.getItem())+" x"+bi.getCount();var before=coin.getCount();r+=" alias="+(BR.ITEM.get(RL.parse("artifice:item.artifice.coin"))===cur&&BR.BLOCK.get(RL.parse("artifice:tile.artifice.basalt"))===lvl.getBlockState(pos).getBlock());server.getCommands().performPrefixedCommand(server.createCommandSourceStack(),"give "+p.getGameProfile().getName()+" artifice:artifice.coin 3");r+=" give=+"+(inv.getItem(9).getCount()-before);});var all=Java.type("mezz.jei.common.Internal").getJeiRuntime().getIngredientManager().getAllItemStacks();var j=false;var it=all.iterator();while(it.hasNext()){if(it.next().getItem()===cur){j=true;break;}}r+=" jei="+j;}}catch(x){r+=" err "+x;}log.info(r);return r;})()
+# a floor to stand on: the test player hangs in the air in creative and falls in survival
+cmd /fill -3 148 -3 3 148 3 minecraft:stone
+cmd /tp @s 0.5 149 0.5
+cmd /gamemode survival @s
+wait 10
 inv
 wait 3
+mouse 2 2
+expect ^InventoryScreen$ :: mc.screen == null ? 'none' : mc.screen.getClass().getSimpleName()
 shot id-prefix-world

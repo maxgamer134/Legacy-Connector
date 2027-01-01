@@ -1,0 +1,17 @@
+# A tool or machine of 1.7.10 that sets the place to air first and then has the block drop its items, without a break event (#311's 1.12.2 fault, looked
+# for in 1.7.10): each ore's deepslate block (a block of its own per ore) gives the deepslate ore, not the stone one.
+mods: 1.7.10 CoFHCore-[1.7.10]3.1.4-329
+mods: 1.7.10 ThermalFoundation-[1.7.10]1.2.6-118
+failures: all
+cmd /gamerule doMobSpawning false
+cmd /fill -6 148 -6 6 148 6 minecraft:stone
+cmd /tp @s 0.5 149 0.5 0 0
+wait 20
+js lcJ=Java.type;lcR=lcJ("net.minecraft.core.registries.BuiltInRegistries");lcBP=lcJ("net.minecraft.core.BlockPos");lcOn=function(f){var o="";server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);o=String(f(p,p.serverLevel()));}catch(e){o="error "+e;}});return o;};"x"
+js lcItems=function(l){var a=[];for(var e of l.getAllEntities())if(e!=null&&/entity.minecraft.item/.test(String(e.getType()))&&!e.isRemoved())a.push(e);return a;};"x"
+js lcStates=[];for(var b of lcR.BLOCK){if(/^thermalfoundation:.*_deepslate/.test(String(lcR.BLOCK.getKey(b))))for(var s of b.getStateDefinition().getPossibleStates())lcStates.push(s);} log.info("STATES "+lcStates.length);""+lcStates.length
+js lcTake=function(s){return lcOn(function(p,l){lcItems(l).forEach(function(e){e.discard();});var w=lcJ("legacyconnector.v1_7_10.net.minecraft.world.World").mcc$wrap(l),q=lcJ("org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge").wrap(p);l.setBlock(new lcBP(0,150,3),s,2);var b=w.getBlock(0,150,3),m=w.getBlockMetadata(0,150,3);w.setBlockToAir(0,150,3);b.harvestBlock(w,q,0,150,3,m);var n=[];lcItems(l).forEach(function(e){n.push(lcR.ITEM.getKey(e.getItem().getItem())+" x"+e.getItem().getCount());});var real=lcJ("org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyBlockAdapter").class.isInstance(s.getBlock())&&lcR.BLOCK.getKey(s.getBlock()).getPath().endsWith("_deepslate"+(m?"_"+m:""));return (real?"":"unplaced ")+lcR.BLOCK.getKey(s.getBlock())+" "+m+" -> "+n.join(" + ");});};"x"
+js lcAll=[];lcStates.forEach(function(s){var r=lcTake(s);if(!/^unplaced/.test(r)&&lcAll.indexOf(r)<0)lcAll.push(r);});lcAll.forEach(function(a){log.info("TAKEN "+a);});""+lcAll.length
+wait 10
+shot harvest1710-deepslate-ores
+expect ^all of 7$ :: (function(){var bad=lcAll.filter(function(a){return /error/.test(a)||!/ -> thermalfoundation:[^ ]*_deepslate[^ ]* x1$/.test(a);});return bad.length?"wrong: "+bad.slice(0,4).join("; "):"all of "+lcAll.length;})()

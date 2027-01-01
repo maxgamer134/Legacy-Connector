@@ -1,0 +1,54 @@
+# Beta 1.7.3: Better Than Wolves. A millstone with wheat in it grinds while the hand crank beside it turns, and throws the flour out.
+# judge (b173-btw-mill): blocks and items with their own pictures; the crank stands beside the millstone, flour lies near it.
+mods: b1.7.3 BTWMod
+js (function(){lcType=function(a){var R=Java.type("net.minecraft.core.registries.BuiltInRegistries").ENTITY_TYPE,r=null;R.keySet().forEach(function(k){var s=String(k).toLowerCase().replace(/[^a-z0-9:]/g,"");if(s.indexOf(a)>=0&&r==null)r=R.get(k);});return r;};lcOn=function(f){var r="none";server.executeBlocking(function(){try{r=f(server.overworld(),server.getPlayerList().getPlayers().get(0));}catch(x){r="failed "+x;}});log.info("LC "+r);return String(r);};lcMob=function(a,x,y,z){return function(l,p){var t=lcType(a);if(t==null)return "no type "+a;var e=t.create(l);e.setNoAi(a!="sentry");e.moveTo(x,y,z,180,0);l.addFreshEntity(e);e.addTag("lc_"+a);return "SPAWNED "+e.legacy().getClass().getSimpleName();};};lcFind=function(l,a){var r=null;l.getAllEntities().forEach(function(e){if(e.getTags().contains("lc_"+a))r=e;});return r;};lcBlock=function(n){var A=Java.type("legacyconnector.vb1_7_3.net.minecraft.block.Block").BLOCKS;for(var i=0;i<A.length;i++)if(A[i]!=null&&A[i].getClass().getSimpleName()==n)return A[i];return null;};lcState=function(n){return Java.type("org.kylebeep.legacyconnector.vb1_7_3.BlocksB173").modernBlock(lcBlock(n).id).defaultBlockState();};lcPos=function(x,y,z){return new (Java.type("net.minecraft.core.BlockPos"))(x,y,z);};lcWorld=function(l){return Java.type("legacyconnector.vb1_7_3.net.minecraft.world.World").mcc$wrap(l);};return "ready";})()
+js (function(){var R=Java.type("net.minecraft.core.registries.BuiltInRegistries").ITEM;R.keySet().forEach(function(k){if(["minecraft","legacyconnector"].indexOf(String(k.getNamespace()))<0)log.info("ITEM "+k+" "+new (Java.type("net.minecraft.world.item.ItemStack"))(R.get(k)).getHoverName().getString());});return "listed";})()
+cmd /fill -4 148 -4 4 148 12 minecraft:stone
+cmd /tp @s 0.5 149 0.5 0 40
+wait 20
+js lcOn(function(l,p){var B=Java.type("net.minecraft.core.registries.BuiltInRegistries"),i=0,j=0,own=function(k){return String(k.getNamespace()).indexOf("b173_")==0;};B.BLOCK.keySet().forEach(function(k){if(own(k)&&i<36){l.setBlock(lcPos(-4+i%9,149,3+Math.floor(i/9)*2),B.BLOCK.get(k).defaultBlockState(),2);i++;}});B.ITEM.keySet().forEach(function(k){if(own(k)&&j<36){p.getInventory().setItem(j,new (Java.type("net.minecraft.world.item.ItemStack"))(B.ITEM.get(k)));j++;}});p.inventoryMenu.broadcastChanges();return "PLACED blocks="+i+" items="+j;})
+wait 40
+shot blocks
+cmd /gamemode survival
+wait 20
+inv
+wait 60
+shot inventory
+key 256
+wait 10
+cmd /gamemode creative
+cmd /clear @s
+# the shown blocks go again: one of them is wet cement, which would flow over the mill's place
+cmd /fill -12 149 -12 12 156 16 minecraft:air
+wait 20
+cmd /fill -12 149 -12 12 156 16 minecraft:air
+cmd /kill @e[type=!player]
+cmd /fill -6 148 -10 4 148 -2 minecraft:stone
+cmd /tp @s 0.5 149 -3.5 180 35
+js lcOn(function(l,p){l.setBlock(lcPos(0,149,-6),lcState("FCBlockMillStone"),3);l.setBlock(lcPos(1,149,-6),lcState("FCBlockHandCrank"),3);var t=lcWorld(l).getBlockEntity(0,149,-6);return "MILL "+t;})
+wait 10
+js lcOn(function(l,p){var S=Java.type("legacyconnector.vb1_7_3.net.minecraft.item.ItemStack");var t=lcWorld(l).getBlockEntity(0,149,-6);return "WHEAT "+t.addItemStackToInventory(new S(296,3,0));})
+useat 1 149 -6
+wait 60
+useat 1 149 -6
+wait 60
+useat 1 149 -6
+wait 60
+useat 1 149 -6
+wait 60
+useat 1 149 -6
+wait 60
+useat 1 149 -6
+wait 60
+useat 1 149 -6
+wait 60
+useat 1 149 -6
+wait 60
+shot milled
+# the mill throws the flour out on a random side: the player next to it may have picked it up
+expect within 60 ^FLOUR [1-9][0-9]*$ :: lcOn(function(l,p){var n=0,all=[];l.getAllEntities().forEach(function(e){if(e.getClass().getSimpleName().indexOf("ItemEntity")>=0&&e.distanceToSqr(0.5,149,-5.5)<64){var s=e.getItem();all.push(s.getHoverName().getString());if(/flour/i.test(s.getHoverName().getString()))n+=s.getCount();}});var v=p.getInventory();for(var i=0;i<v.getContainerSize();i++)if(/flour/i.test(v.getItem(i).getHoverName().getString()))n+=v.getItem(i).getCount();return n>0?"FLOUR "+n:"no flour, items: "+all.join(",")+" mill "+l.getBlockState(lcPos(0,149,-6))+" crank "+l.getBlockState(lcPos(1,149,-6));})
+# the cement asks its neighbours for their material (a block over the game's own rail class had none)
+logabsent updateTick of .*Cement.* failed
+logabsent Beta block renderer failed for .*Cement
+# the renderer of a block lifted by a platform calls the classes of the game's rail and dust
+logabsent FCEntityBlockLiftedByPlatform not admitted

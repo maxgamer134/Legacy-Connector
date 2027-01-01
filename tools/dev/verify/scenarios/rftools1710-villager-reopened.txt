@@ -1,0 +1,33 @@
+# RFTools 4.23 (1.7.10): its villager keeps trading after the world was closed before anybody spoke to it. Read in 1.7.10's EntityVillager: a villager makes its trades
+# when they are asked for and saves only those it has. Read in the mod: its trades are drawn from dimlet lists that it empties when the player leaves (RFTools, DimletMapping),
+# so trades made while the world is saved were none at all, for good.
+# judge: the trade screen of the villager after the reopening, with RFTools' items (dimlets, shards or structure essences) on one side of each trade.
+mods: 1.7.10 rftools-4.23
+mods: 1.7.10 mcjtylib-1.8.1
+world: minecraft:flat
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set 6000
+cmd /fill -5 148 -6 5 148 6 minecraft:stone
+cmd /fill -5 149 -6 5 154 6 minecraft:air
+cmd /tp @s 0.5 149 -1.5 0 10
+wait 40
+cmd /gamemode survival @s
+cmd /clear @s
+slot 0
+js lcT=Java.type; lcS=lcT("net.minecraft.world.item.ItemStack"); lcI=lcT("net.minecraft.world.item.Items"); lcBP=lcT("net.minecraft.core.BlockPos"); lcBR=lcT("net.minecraft.core.registries.BuiltInRegistries"); lcLS=lcT("legacyconnector.v1_7_10.net.minecraft.item.ItemStack"); lcW=lcT("legacyconnector.v1_7_10.net.minecraft.world.World"); lcDir=lcT("legacyconnector.v1_7_10.net.minecraftforge.common.util.ForgeDirection"); lcOn=function(f){var o="";server.executeBlocking(function(){try{o=String(f(server.getPlayerList().getPlayers().get(0)));}catch(x){o="failed "+x;}});return o;}; lcGive=function(p,i,s){p.getInventory().setItem(i,s);p.inventoryMenu.broadcastChanges();return "given "+!s.isEmpty();}; lcId=function(l,x,y,z){return String(lcBR.BLOCK.getKey(l.getBlockState(new lcBP(x,y,z)).getBlock()));}; lcVil=function(){var a=server.overworld().getEntitiesOfClass(lcT("net.minecraft.world.entity.npc.Villager").class,new (lcT("net.minecraft.world.phys.AABB"))(-2,147,-1,3,152,3));return a.size()==1?a.get(0):null;}; lcOffers=function(v){if(v==null)return "no villager";var F=lcT("net.minecraft.world.entity.npc.AbstractVillager").class.getDeclaredField("offers");F.setAccessible(true);var n=0,o=F.get(v);if(o==null)return "no trades yet";for(var i=0;i<o.size();i++){var t=o.get(i);if((lcBR.ITEM.getKey(t.getBaseCostA().getItem())+" "+lcBR.ITEM.getKey(t.getResult().getItem())).indexOf("rftools:")>=0)n++;}return o.size()+" trades, "+n+" of the mod";}; "ready"
+js lcMade=lcOn(function(p){var w=lcW.mcc$wrap(server.overworld()),v=new (lcT("legacyconnector.v1_7_10.net.minecraft.entity.passive.EntityVillager"))(w,lcT("mcjty.rftools.GeneralConfiguration").villagerId);v.setPosition(0.5,149,0.5);w.spawnEntityInWorld(v);var m=lcVil();if(m==null)return "none";m.setNoAi(true);m.setInvulnerable(true);m.setPersistenceRequired();return "made";}); lcMade
+wait 20
+expect ^made, no trades yet$ :: lcMade+", "+lcOn(function(p){return lcOffers(lcVil());})
+reload
+wait 60
+expect ^(no trades yet|[1-9].*, [1-9]\d* of the mod)$ :: lcOn(function(p){return lcOffers(lcVil());})
+cmd /tp @s 0.5 149 -1.5 0 10
+wait 20
+button 1 3
+wait 20
+expect ^[1-9]\d* trades, [1-9]\d* of the mod$ :: lcOn(function(p){return lcOffers(lcVil());})
+expect MerchantScreen :: mc.screen==null?"none":mc.screen.getClass().getName()
+shot rft-villager-trades
+close
+logabsent IVillageTradeHandler.*failed

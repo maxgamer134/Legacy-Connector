@@ -1,0 +1,60 @@
+# TerraForged 0.2.16 (1.16.5): the Customize button of its world type opens the mod's own editor (ForgeWorldTypeScreens.registerFactory, ConfigScreen) with a live preview; Done hands the world
+# settings back (WorldOptionsScreen.func_239043_a_), and the new world's generator has the changed value, also after leaving and coming back
+# and after a full restart. The lists of choices the editor adds for its own buttons ("options") are left out of the comparison.
+# judge: -1..-3: the pages with their sliders and the preview map; -changed: the page of the changed button (the button itself is further down the list; its text is in the log); -world: land.
+#   NOPERF=1 SEARCH_EXTRA=<test jars> tools/dev/verify-client.sh terraforged1165-customize-type
+mods: 1.16.5 TerraForged-1.16.5
+failures: all
+js T=Java.type;SY=function(f){var o=['none'];server.executeBlocking(function(){try{o[0]=''+f(server.getPlayerList().getPlayers().get(0),server.overworld());}catch(e){o[0]='failed '+e;log.warn('SY',e);}});return o[0];};CL=function(f){var o=['none'];mc.executeBlocking(function(){try{o[0]=''+f();}catch(e){o[0]='failed '+e;log.warn('CL',e);}});return o[0];};CW=T("net.minecraft.client.gui.screens.worldselection.CreateWorldScreen");I18=T("net.minecraft.client.resources.language.I18n");CUR=function(v){var M=T("legacyconnector."+v+".net.minecraft.client.Minecraft");return M["mcc$get$currentScreen"](M.getMinecraft());};KIDS=function(){var o=[],go=function(l){for(var c of l){o.push(c);if(c.children&&!(c.getMessage))go(c.children());}};go(mc.screen.children());return o;};CLICKON=function(text){return CL(function(){for(var c of KIDS())if(c.getMessage&&c.getMessage().getString()==text){if(!c.active)return "grey "+text;mc.screen.mouseClicked(c.getX()+3,c.getY()+3,0);if(mc.screen!=null)mc.screen.mouseReleased(c.getX()+3,c.getY()+3,0);return "clicked "+text;}return "no "+text;});};TAB=function(n){return CL(function(){var f=CW.class.getDeclaredField("tabNavigationBar");f.setAccessible(true);f.get(mc.screen).selectTab(n,false);return "tab";});};TYPE=function(re){return CL(function(){var s=mc.screen.getUiState();for(var e of s.getNormalPresetList()){var k=""+e.preset().unwrapKey().get().location();if(re.test(k)){s.setWorldType(e);return "type "+k;}}return "no type";});};OPEN=function(){mc.execute(function(){CW.openFresh(mc,null);});return "opened";};LEAVE=function(){mc.execute(function(){var G=T("net.minecraft.client.gui.screens.GenericMessageScreen"),C=T("net.minecraft.network.chat.Component"),S=T("net.minecraft.client.gui.screens.TitleScreen");mc.level.disconnect();mc.disconnect(new G(C.translatable("menu.savingLevel")));mc.setScreen(new S());});return "left";};NAME=function(n){return CL(function(){mc.screen.getUiState().setName(n);return "named";});};OBTN=function(v,re){return CL(function(){for(var b of CUR(v)["mcc$buttons"]()){if(!re.test(b.displayString))continue;var x=v=="v1_7_10"?b.xPosition:b.x,y=v=="v1_7_10"?b.yPosition:b.y;mc.screen.mouseClicked(x+3,y+3,0);if(mc.screen!=null)mc.screen.mouseReleased(x+3,y+3,0);return "pressed "+b.displayString;}return "no button";});};FD=function(o,n){var c=o.getClass();while(c!=null){try{var f=c.getDeclaredField(n);f.setAccessible(true);return f.get(o);}catch(e){c=c.getSuperclass();}}return null;};DATA=function(){return (""+FD(FD(mc.screen,"instance"),"settingsData")).replace(/options:\[[^\]]*\],?/g,"");};TOG=function(){return CL(function(){var seen=0,r="none";var f=T("java.util.function.Consumer");var pages=FD(mc.screen,"pages"),pg=pages[FD(mc.screen,"pageIndex")];pg.visit(new f(function(pane){for(var e of pane.children())for(var c of e.children()){if(!/TFToggle$/.test(c.getClass().getName())||r!="none")continue;var was=c.getMessage().getString();c.mouseClicked(c.getX()+3,c.getY()+3,0);r=was+" -> "+c.getMessage().getString();}}));return r;});};SRV=function(){return SY(function(p,l){var g=l.getChunkSource().getGenerator();if(g.forSeed)g=g.forSeed(l.getSeed());log.info("GENERATOR "+g.getClass().getName()+" "+l.getSeed());return (""+FD(new (T("com.terraforged.mod.client.gui.screen.Instance"))(FD(g.getContext(),"terraSettings")),"settingsData")).replace(/options:\[[^\]]*\],?/g,"");});};"ready"
+wait 20
+js LEAVE()
+wait 60
+js OPEN()
+wait 40
+js NAME("Shaped")
+expect ^type terraforged: :: TYPE(/^terraforged:/)
+js TAB(1)
+wait 10
+expect ^clicked :: CLICKON(I18.get("selectWorld.customizeType"))
+wait 60
+expect ^ConfigScreen$ :: mc.screen.getClass().getSimpleName()
+shot terraforged-customize-1
+js BEFORE=DATA();log.info("BEFORE "+BEFORE);"kept"
+expect ^clicked >>$ :: CLICKON(">>")
+wait 40
+shot terraforged-customize-2
+expect ^clicked >>$ :: CLICKON(">>")
+wait 40
+shot terraforged-customize-3
+expect ^\S.* -> \S :: (function(){var r=TOG(),n=0;while(r=="none"&&n++<5){CLICKON(">>");r=TOG();}return r;})()
+wait 20
+shot terraforged-customize-changed
+expect ^changed true$ :: (function(){AFTER=DATA();log.info("AFTER "+AFTER);return "changed "+(AFTER!=BEFORE);})()
+expect ^clicked :: (function(){var r=CLICKON("Done");return /^clicked/.test(r)?r:CLICKON(I18.get("gui.done"));})()
+wait 20
+expect ^true$ :: ""+(mc.screen instanceof CW)
+expect ^clicked :: CLICKON(I18.get("selectWorld.create"))
+expect within 200 ^in$ :: mc.player==null||mc.level==null||mc.screen!=null?"no":"in"
+wait 100
+expect ^same true, as before false$ :: (function(){var s=SRV();log.info("SERVER "+s);return "same "+(s==AFTER)+", as before "+(s==BEFORE);})()
+shot terraforged-customize-world
+js LEAVE()
+wait 80
+js mc.execute(function(){mc.createWorldOpenFlows().openWorld("Shaped",function(){});});"again"
+expect within 200 ^in$ :: mc.player==null||mc.level==null||mc.screen!=null?"no":"in"
+wait 60
+expect ^same true, as before false$ :: (function(){var s=SRV();return "same "+(s==AFTER)+", as before "+(s==BEFORE);})()
+js W=load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/saved-worlds.js").normalize().toAbsolutePath()))(mc);"ready"
+expect ^seed -?\d+ [3-9] dimensions .*minecraft:overworld=\S+ :: W.file("Shaped")
+js Files=T("java.nio.file.Files");KEPT=mc.gameDirectory.toPath().resolve("saves").resolve("Shaped").resolve("changed-settings.txt");Files.writeString(KEPT,AFTER);"kept"
+restart
+wait 60
+js T=Java.type;SY=function(f){var o=['none'];server.executeBlocking(function(){try{o[0]=''+f(server.getPlayerList().getPlayers().get(0),server.overworld());}catch(e){o[0]='failed '+e;log.warn('SY',e);}});return o[0];};CL=function(f){var o=['none'];mc.executeBlocking(function(){try{o[0]=''+f();}catch(e){o[0]='failed '+e;log.warn('CL',e);}});return o[0];};CW=T("net.minecraft.client.gui.screens.worldselection.CreateWorldScreen");I18=T("net.minecraft.client.resources.language.I18n");CUR=function(v){var M=T("legacyconnector."+v+".net.minecraft.client.Minecraft");return M["mcc$get$currentScreen"](M.getMinecraft());};KIDS=function(){var o=[],go=function(l){for(var c of l){o.push(c);if(c.children&&!(c.getMessage))go(c.children());}};go(mc.screen.children());return o;};CLICKON=function(text){return CL(function(){for(var c of KIDS())if(c.getMessage&&c.getMessage().getString()==text){if(!c.active)return "grey "+text;mc.screen.mouseClicked(c.getX()+3,c.getY()+3,0);if(mc.screen!=null)mc.screen.mouseReleased(c.getX()+3,c.getY()+3,0);return "clicked "+text;}return "no "+text;});};TAB=function(n){return CL(function(){var f=CW.class.getDeclaredField("tabNavigationBar");f.setAccessible(true);f.get(mc.screen).selectTab(n,false);return "tab";});};TYPE=function(re){return CL(function(){var s=mc.screen.getUiState();for(var e of s.getNormalPresetList()){var k=""+e.preset().unwrapKey().get().location();if(re.test(k)){s.setWorldType(e);return "type "+k;}}return "no type";});};OPEN=function(){mc.execute(function(){CW.openFresh(mc,null);});return "opened";};LEAVE=function(){mc.execute(function(){var G=T("net.minecraft.client.gui.screens.GenericMessageScreen"),C=T("net.minecraft.network.chat.Component"),S=T("net.minecraft.client.gui.screens.TitleScreen");mc.level.disconnect();mc.disconnect(new G(C.translatable("menu.savingLevel")));mc.setScreen(new S());});return "left";};NAME=function(n){return CL(function(){mc.screen.getUiState().setName(n);return "named";});};OBTN=function(v,re){return CL(function(){for(var b of CUR(v)["mcc$buttons"]()){if(!re.test(b.displayString))continue;var x=v=="v1_7_10"?b.xPosition:b.x,y=v=="v1_7_10"?b.yPosition:b.y;mc.screen.mouseClicked(x+3,y+3,0);if(mc.screen!=null)mc.screen.mouseReleased(x+3,y+3,0);return "pressed "+b.displayString;}return "no button";});};FD=function(o,n){var c=o.getClass();while(c!=null){try{var f=c.getDeclaredField(n);f.setAccessible(true);return f.get(o);}catch(e){c=c.getSuperclass();}}return null;};DATA=function(){return (""+FD(FD(mc.screen,"instance"),"settingsData")).replace(/options:\[[^\]]*\],?/g,"");};TOG=function(){return CL(function(){var seen=0,r="none";var f=T("java.util.function.Consumer");var pages=FD(mc.screen,"pages"),pg=pages[FD(mc.screen,"pageIndex")];pg.visit(new f(function(pane){for(var e of pane.children())for(var c of e.children()){if(!/TFToggle$/.test(c.getClass().getName())||r!="none")continue;var was=c.getMessage().getString();c.mouseClicked(c.getX()+3,c.getY()+3,0);r=was+" -> "+c.getMessage().getString();}}));return r;});};SRV=function(){return SY(function(p,l){var g=l.getChunkSource().getGenerator();if(g.forSeed)g=g.forSeed(l.getSeed());log.info("GENERATOR "+g.getClass().getName()+" "+l.getSeed());return (""+FD(new (T("com.terraforged.mod.client.gui.screen.Instance"))(FD(g.getContext(),"terraSettings")),"settingsData")).replace(/options:\[[^\]]*\],?/g,"");});};"ready"
+js W=load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/saved-worlds.js").normalize().toAbsolutePath()))(mc);"ready"
+js W.leave()
+wait 80
+js W.open("Shaped")
+expect within 200 ^in$ :: W.where()
+wait 60
+expect ^same true$ :: (function(){Files=T("java.nio.file.Files");KEPT=mc.gameDirectory.toPath().resolve("saves").resolve("Shaped").resolve("changed-settings.txt");return "same "+(SRV()==""+Files.readString(KEPT));})()
+logabsent Unregistered holder|NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError|AbstractMethodError|IllegalAccessError|ClassCastException|VerifyError

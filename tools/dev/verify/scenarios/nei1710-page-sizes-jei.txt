@@ -1,0 +1,55 @@
+# Every page of the 1.7.10 NEI handlers is as large as what its handler draws, in JEI: nothing lies outside, under the item list.
+# A page with a torn edge (Avaritia's crack) goes past the window's side, as in NEI; its slots there take the mouse and the item list keeps clear.
+# judge: the background and the result slot are inside the page; the crack leaves the window at its right side, and nothing cuts it.
+mods: 1.7.10 ChromatiCraft 1.7.10
+mods: 1.7.10 DragonAPI 1.7.10
+mods: 1.7.10 CoFHCore-[1.7.10]3.1.4
+mods: 1.7.10 ThermalFoundation-[1.7.10]1.2.6
+mods: 1.7.10 ThermalExpansion-[1.7.10]4.1.5
+mods: 1.7.10 CodeChickenLib-1.7.10-1.1.3.1
+mods: 1.7.10 TConstruct-1.7.10-1.8.8.jar
+mods: 1.7.10 Mantle-1.7.10-0.3.2b.jar
+mods: 1.7.10 ImmersiveEngineering-0.7.7
+mods: 1.7.10 appliedenergistics2-rv3-beta-6
+mods: 1.7.10 industrialcraft-2-2.2.827
+mods: 1.7.10 forestry_1.7.10-4.2.16.64
+mods: 1.7.10 Avaritia-1.13
+mods: 1.7.10 AgriCraft-1.7.10-1.5.0
+mods: 1.7.10 witchery-1.7.10-0.24.1
+mods: 1.7.10 Thaumcraft-1.7.10-4.2.3.5
+mods: 1.7.10 Baubles-1.7.10-1.0.1.10
+mods: 1.7.10 thaumcraftneiplugin-1.7.10-1.7a
+mods: . jei-1.21.1-neoforge-19.76
+mods: . mezz_config-1.21.1-neoforge-0.7.5
+world: minecraft:flat
+cmd /gamemode creative
+cmd /time set 6000
+cmd /gamerule doDaylightCycle false
+expect within 240 ^JEI ready$ :: (function(){var r="";mc.executeBlocking(function(){try{r=Java.type("mezz.jei.common.Internal").getJeiRuntime()!=null?"JEI ready":"no";}catch(x){r="error "+x;}});return r;})()
+js pgP=Java.type("org.kylebeep.legacyconnector.compat.nei.PageSize");pgB=Java.type("org.kylebeep.legacyconnector.compat.nei.NeiBridge");pgF=function(o,n){var c=o.getClass();while(c!=null){try{var f=c.getDeclaredField(n);f.setAccessible(true);return f.get(o);}catch(e){c=c.getSuperclass();}}return null;};pgO=function(d,w,h){var o=[0,0,0,0];for(var i=0;i<d.length;i++){var b=d[i];if(b==null)continue;o[0]=Math.max(o[0],-5-b[0]);o[1]=Math.max(o[1],-5-b[1]);o[2]=Math.max(o[2],b[2]-w);o[3]=Math.max(o[3],b[3]-h);}return o;};pgN=function(rec,w,h){var H=rec.handler();if(H==null)return null;if(pgP.torn(rec)){pgTorn[String(H.getClass().getName())]=1;return null;}var d=pgP.drawn(rec),s=pgP.y(rec),X=pgP.x(rec),k=[];for(var i=0;i<2;i++){var b=d[i];if(b==null)continue;k.push([b[0]-X,b[1]-s,b[2]-X,i==0&&H.recipiesPerPage()>1?0:b[3]-s]);}return pgO(k,w,h);};pgT={};pgTorn={};pgPut=function(name,o,w,h){var t=pgT[name];if(!t)t=pgT[name]={n:0,out:0,w:0,h:0,o:[0,0,0,0]};t.n++;t.w=Math.max(t.w,w);t.h=Math.max(t.h,h);if(o!=null&&(o[0]>0.01||o[1]>0.01||o[2]>0.01||o[3]>0.01)){t.out++;for(var i=0;i<4;i++)t.o[i]=Math.max(t.o[i],o[i]);}};pgEnd=function(){var n=0,b=[],c=0;for(var k in pgT){var t=pgT[k];n+=t.n;c++;log.info("PAGES "+k+" "+t.n+" recipes, "+t.w+"x"+t.h+", outside "+t.out+" by "+t.o.join(","));if(t.out>0)b.push(k+" "+t.out+"/"+t.n+" by "+t.o.join(","));}return "PAGES "+n+" in "+c+" categories, torn "+Object.keys(pgTorn).length+", outside "+b.length+(b.length?": "+b.join("; "):"");};"ready"
+expect within 600 ^PAGES [1-9]\d* in [1-9]\d* categories, torn [12], outside 0$ :: (function(){var r="";mc.executeBlocking(function(){try{pgT={};var GG=Java.type("net.minecraft.client.gui.GuiGraphics"),HL=Java.type("org.kylebeep.legacyconnector.client.hud.HudLayout"),R=Java.type("mezz.jei.common.Internal").getJeiRuntime(),M=R.getRecipeManager(),fo=R.getJeiHelpers().getFocusFactory().getEmptyFocusGroup(),l=M.createRecipeCategoryLookup().get().toList();for(var i=0;i<l.size();i++){var c=l.get(i);if(String(c.getClass().getName()).indexOf("kylebeep")<0)continue;var q=M.createRecipeLookup(c.getRecipeType()).get().toList();for(var j=0;j<q.size();j++){var a=q.get(j),L=M.createRecipeLayoutDrawable(c,a,fo);if(!L.isPresent())continue;L=L.get();var w=L.getRect().getWidth(),h=L.getRect().getHeight(),o;if(a.getClass().getName()=="org.kylebeep.legacyconnector.compat.nei.NeiBridge$Recipe")o=(function(){var s=Java.type("org.kylebeep.legacyconnector.compat.nei.PageFit").shown(a).scale();return pgN(a,w/s,h/s);})();else{var g=new GG(mc,mc.renderBuffers().bufferSource());g.pose().translate(0,100000,0);var b=HL.measure(function(){c.draw(a,L.getRecipeSlotsView(),g,-10000,-10000);});g.flush();o=b==null?null:pgO([[b[0],b[1]-100000,b[0]+b[2],b[1]+b[3]-100000]],w,h);}pgPut(String(c.getRecipeType().getUid()),o,w,h);}}r=pgEnd();}catch(x){r="error "+x;}});log.info("EM "+r);return r;})()
+js (function(){var r="";mc.executeBlocking(function(){try{var R=Java.type("mezz.jei.common.Internal").getJeiRuntime(),l=R.getRecipeManager().createRecipeCategoryLookup().get().toList(),o=null;for(var i=0;i<l.size();i++){var c=l.get(i).getRecipeType();if(o==null&&String(c.getUid()).toLowerCase().indexOf("fabricatorhandler")>=0)o=c;}if(o!=null)R.getRecipesGui().showTypes(java.util.List.of(o));r=""+(o==null?null:o.getUid());}catch(x){r="error "+x;}});return r;})()
+wait 20
+shot ps-jei-fabricator
+js (function(){var r="";mc.executeBlocking(function(){try{var R=Java.type("mezz.jei.common.Internal").getJeiRuntime(),l=R.getRecipeManager().createRecipeCategoryLookup().get().toList(),o=null;for(var i=0;i<l.size();i++){var c=l.get(i).getRecipeType();if(o==null&&String(c.getUid()).toLowerCase().indexOf("extremeshapedrecipe")>=0)o=c;}if(o!=null)R.getRecipesGui().showTypes(java.util.List.of(o));r=""+(o==null?null:o.getUid());}catch(x){r="error "+x;}});return r;})()
+wait 20
+expect ^LIST clear, areas [1-9]\d*, window ends at the crack yes$ :: (function(){var r="";mc.executeBlocking(function(){try{var R=Java.type("mezz.jei.common.Internal").getJeiRuntime(),G=R.getRecipesGui(),S=R.getScreenHelper(),a=S.getGuiExclusionAreas(mc.screen).toList(),c=pgF(R.getIngredientListOverlay(),"contents"),l=c.getAllSlots(),n=0,m=0;for(var i=0;i<l.size();i++){var s=l.get(i);if(s.isBlocked())continue;m++;var q=s.getArea();for(var j=0;j<a.size();j++){var o=a.get(j);if(q.getX()<o.getX()+o.getWidth()&&q.getX()+q.getWidth()>o.getX()&&q.getY()<o.getY()+o.getHeight()&&q.getY()+q.getHeight()>o.getY()){n++;break;}}}var L=G.getVisibleRecipeLayouts().get(0),w=G.getArea(),f=Java.type("org.kylebeep.legacyconnector.compat.nei.PageFit").shown(L.getRecipe());var d=L.getRect().getX()+f.size(171)-(w.getX()+w.getWidth());r="LIST "+(n==0?"clear":n+" of "+m+" covered")+", areas "+a.size()+", window ends at the crack "+(Math.abs(d)<=1?"yes":"off by "+d);for(var j=0;j<a.size();j++)log.info("PAST area "+a.get(j).getX()+","+a.get(j).getY()+" "+a.get(j).getWidth()+"x"+a.get(j).getHeight());}catch(x){r="error "+x;}});return r;})()
+shot ps-jei-extreme
+expect ^SLOTS all, outside 0, under the mouse all, past the side [1-9]\d*, taken all$ :: (function(){var r="";mc.executeBlocking(function(){try{var G=Java.type("mezz.jei.common.Internal").getJeiRuntime().getRecipesGui(),a=G.getArea(),v=G.getVisibleRecipeLayouts(),n=0,b=0,k=0,e=0,t=0,bottom=a.getY()+a.getHeight(),side=a.getX()+a.getWidth();for(var i=0;i<v.size();i++){var L=v.get(i),q=L.getRect(),l=L.getRecipeSlots().getSlots();if(q.getY()+q.getHeight()>bottom)b++;for(var j=0;j<l.size();j++){n++;var o=l.get(j).getRect(),x=q.getX()+o.getX()+o.getWidth()/2,y=q.getY()+o.getY()+o.getHeight()/2;if(q.getY()+o.getY()+o.getHeight()>bottom)b++;var u=L.getRecipeSlotUnderMouse(x,y);if(u.isPresent())k++;if(q.getX()+o.getX()+o.getWidth()>side){e++;if(!u.isPresent()||G.getIngredientUnderMouse(x,y).findFirst().isPresent())t++;}}}r="SLOTS "+(n>30?"all":n)+", outside "+b+", under the mouse "+(k==n?"all":k+" of "+n)+", past the side "+e+", taken "+(t==e?"all":t);}catch(x){r="error "+x;}});return r;})()
+js (function(){var r="";mc.executeBlocking(function(){try{var R=Java.type("mezz.jei.common.Internal").getJeiRuntime(),l=R.getRecipeManager().createRecipeCategoryLookup().get().toList(),o=null;for(var i=0;i<l.size();i++){var c=l.get(i).getRecipeType();if(o==null&&String(c.getUid()).toLowerCase().indexOf("transposer")>=0)o=c;}if(o!=null)R.getRecipesGui().showTypes(java.util.List.of(o));r=""+(o==null?null:o.getUid());}catch(x){r="error "+x;}});return r;})()
+wait 20
+shot ps-jei-transposer
+js (function(){var r="";mc.executeBlocking(function(){try{var R=Java.type("mezz.jei.common.Internal").getJeiRuntime(),l=R.getRecipeManager().createRecipeCategoryLookup().get().toList(),o=null;for(var i=0;i<l.size();i++){var c=l.get(i).getRecipeType();if(o==null&&String(c.getUid()).toLowerCase().indexOf("crusher")>=0)o=c;}if(o!=null)R.getRecipesGui().showTypes(java.util.List.of(o));r=""+(o==null?null:o.getUid());}catch(x){r="error "+x;}});return r;})()
+wait 20
+shot ps-jei-crusher
+js (function(){var r="";mc.executeBlocking(function(){try{var R=Java.type("mezz.jei.common.Internal").getJeiRuntime(),l=R.getRecipeManager().createRecipeCategoryLookup().get().toList(),o=null;for(var i=0;i<l.size();i++){var c=l.get(i).getRecipeType();if(o==null&&String(c.getUid()).toLowerCase().indexOf("crucible")>=0)o=c;}if(o!=null)R.getRecipesGui().showTypes(java.util.List.of(o));r=""+(o==null?null:o.getUid());}catch(x){r="error "+x;}});return r;})()
+wait 20
+shot ps-jei-crucible
+js (function(){var r="";mc.executeBlocking(function(){try{var R=Java.type("mezz.jei.common.Internal").getJeiRuntime(),l=R.getRecipeManager().createRecipeCategoryLookup().get().toList(),o=null;for(var i=0;i<l.size();i++){var c=l.get(i).getRecipeType();if(o==null&&String(c.getUid()).toLowerCase().indexOf("brew")>=0)o=c;}if(o!=null)R.getRecipesGui().showTypes(java.util.List.of(o));r=""+(o==null?null:o.getUid());}catch(x){r="error "+x;}});return r;})()
+wait 20
+shot ps-jei-brew
+# judge: the dark glow of Avaritia's ingots goes over the edge of their places in the list, and nothing cuts it.
+js (function(){var r="";mc.executeBlocking(function(){try{Java.type("mezz.jei.common.Internal").getJeiRuntime().getIngredientFilter().setFilterText("Infinity");r="searched";}catch(x){r="error "+x;}});return r;})()
+wait 60
+shot ps-jei-halo
+js (function(){mc.executeBlocking(function(){Java.type("mezz.jei.common.Internal").getJeiRuntime().getIngredientFilter().setFilterText("");});return "";})()

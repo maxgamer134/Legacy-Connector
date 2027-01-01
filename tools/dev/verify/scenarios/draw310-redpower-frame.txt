@@ -16,6 +16,7 @@ cmd /fill -14 148 -6 14 148 14 minecraft:stone
 cmd /fill -14 149 -6 14 156 14 minecraft:air
 cmd /tp @s 0.5 149 0.5 0 0
 wait 60
+js dPos=Java.type('net.minecraft.core.BlockPos'); 'ready'
 js dS=function(f){var o='not run';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);o=String(f(p.serverLevel(),p));}catch(e){o='error '+e;}});log.info('DRAW '+o);return o;}; 'ready'
 js dMotor=function(p){var T=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.TileEntityBridge');return T.viewOf(p);}; 'ready'
 js dField=function(t,n,v){var c=t.getClass();while(c!=null){try{var f=c.getDeclaredField(n);f.setAccessible(true);if(v!==undefined)f.set(t,v);return f.get(t);}catch(e){c=c.getSuperclass();}}return 'none';}; 'ready'

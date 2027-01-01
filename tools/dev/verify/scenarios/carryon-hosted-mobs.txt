@@ -1,0 +1,31 @@
+# #749: a mob of a 1.12.2 or 1.7.10 mod picked up with the modern Carry On can be put down again, with its data. Carry On asks MobSpawnEvent.PositionCheck (type EVENT)
+# before it puts a mob down; Scape and Run's CheckSpawn handler refuses every parasite above its mob cap (set to nothing here), which the old game asked natural spawns only.
+# The mod itself multiplies the health of an infected mob by a factor each time it enters a world (its generation system): off here, so that only the carrying is measured.
+mods: 1.12.2 SRParasites-1.10.9
+mods: 1.7.10 GrimoireOfGaia3-1.7.10-1.2.7
+mods: . carryon-neoforge-1.21.1-2.2.6.13
+world: minecraft:flat
+cmd /gamerule doMobSpawning false
+cmd /difficulty normal
+cmd /gamemode creative @s
+cmd /clear @s
+cmd /tp @s 0.5 -60 0.5 0 20
+wait 20
+js lcT=function(s){return Java.type(s);};lcSrv=function(f){var o='';server.executeBlocking(function(){try{o=f(server.getPlayerList().getPlayers().get(0));}catch(x){o='error '+x;}});log.info('CARRY '+o);return o;};lcM=null;lcH=0;lcI='';lcData=function(p){return lcT('tschipp.carryon.common.carry.CarryOnDataManager').getCarryData(p);};lcFind=function(p){var r=null;p.serverLevel().getAllEntities().forEach(function(e){if(e.getTags().contains('lccarry')&&e.isAlive())r=e;});return r;};lcPick=function(ns,re){return lcSrv(function(p){if(lcData(p).isCarrying())return 'PICKED '+lcM+' already';var l=p.serverLevel(),B=lcT('net.minecraft.core.registries.BuiltInRegistries').ENTITY_TYPE,e=lcFind(p);if(e==null){var it=B.keySet().iterator(),ids=[];while(it.hasNext()){var k=''+it.next();if(k.indexOf(ns+':')==0&&re.test(k))ids.push(k);}ids.sort();for(var i=0;i<ids.length&&e==null;i++){var c=B.get(lcT('net.minecraft.resources.ResourceLocation').parse(ids[i])).create(l);if(c!=null&&lcT('net.minecraft.world.entity.Mob').class.isInstance(c)){e=c;lcM=ids[i];}}if(e==null)return 'no mob among '+ids.length;e.setPos(p.getX(),p.getY(),p.getZ()+2);e.setNoAi(true);e.setPersistenceRequired();e.addTag('lccarry');l.addFreshEntity(e);e.setHealth(5);}lcH=e.getHealth();var tg=new (lcT('net.minecraft.nbt.CompoundTag'))();e.save(tg);var cp=lcT('net.minecraft.world.entity.EntityType').create(tg,l).orElse(null);lcI=' set '+lcH+' max '+e.getMaxHealth()+' saved '+tg.getFloat('Health')+' loaded '+(cp==null?'nothing':cp.getHealth());var d=lcData(p);d.setKeyPressed(true);d.setTick(-1);var E=lcT('net.neoforged.neoforge.event.entity.player.PlayerInteractEvent$EntityInteract');lcT('net.neoforged.neoforge.common.NeoForge').EVENT_BUS.post(new E(p,lcT('net.minecraft.world.InteractionHand').MAIN_HAND,e));return (lcData(p).isCarrying()?'PICKED ':'not carried ')+lcM+' gone '+(lcFind(p)==null)+lcI;});};lcPlace=function(){return lcSrv(function(p){var e=lcFind(p);if(e==null&&lcData(p).isCarrying()){var pos=p.blockPosition().below().south(3),V=lcT('net.minecraft.world.phys.Vec3'),D=lcT('net.minecraft.core.Direction').UP;var hit=new (lcT('net.minecraft.world.phys.BlockHitResult'))(V.atCenterOf(pos).add(0,0.5,0),D,pos,false);lcT('net.neoforged.neoforge.common.NeoForge').EVENT_BUS.post(new (lcT('net.neoforged.neoforge.event.entity.player.PlayerInteractEvent$RightClickBlock'))(p,lcT('net.minecraft.world.InteractionHand').MAIN_HAND,pos,hit));e=lcFind(p);}var id=e==null?'nothing':''+lcT('net.minecraft.core.registries.BuiltInRegistries').ENTITY_TYPE.getKey(e.getType());return 'PLACED '+(id==lcM?'the same':id)+' health '+(e==null?0:e.getHealth()==lcH?'kept':e.getHealth()+' of '+lcH)+' still carried '+lcData(p).isCarrying()+' '+lcM;});};'ok'
+expect ^CAP -1 :: lcSrv(function(p){var C=lcT('com.dhanantry.scapeandrunparasites.util.config.SRPConfig');C.mobCleanerEnabled=false;lcT('com.dhanantry.scapeandrunparasites.util.config.SRPConfigSystems').generationUse=false;C.worldMobCapPlusPlayer=0;C.worldSpawningMobCap=-1;return 'CAP '+C.worldSpawningMobCap;})
+expect ^PICKED srparasites:sim_human .*(gone true|already) :: lcPick('srparasites',/:sim_human$/)
+wait 10
+expect ^PLACED the same health kept still carried false :: lcPlace()
+wait 20
+expect ^PLACED the same health kept still carried false :: lcPlace()
+shot carryon-parasite
+js lcSrv(function(p){var e=lcFind(p);if(e!=null)e.discard();return 'cleared';})
+expect ^PICKED grimoireofgaia\S*:\S+ .*(gone true|already) :: lcPick('grimoireofgaia',/gaia/)
+wait 10
+expect ^PLACED the same health kept still carried false :: lcPlace()
+wait 20
+expect ^PLACED the same health kept still carried false :: lcPlace()
+shot carryon-gaia
+js lcSrv(function(p){var e=lcFind(p);if(e!=null)e.discard();return 'cleared';})
+expect ^NATURAL refused EVENT default :: lcSrv(function(p){var B=lcT('net.minecraft.core.registries.BuiltInRegistries').ENTITY_TYPE,m=B.get(lcT('net.minecraft.resources.ResourceLocation').parse('srparasites:sim_human')).create(p.serverLevel());m.setPos(p.getX(),p.getY(),p.getZ()+2);var ask=function(t){var e=new (lcT('net.neoforged.neoforge.event.entity.living.MobSpawnEvent$PositionCheck'))(m,p.serverLevel(),lcT('net.minecraft.world.entity.MobSpawnType').valueOf(t),null);lcT('net.neoforged.neoforge.common.NeoForge').EVENT_BUS.post(e);return (''+e.getResult())=='FAIL'?'refused':(''+e.getResult()).toLowerCase();};return 'NATURAL '+ask('NATURAL')+' EVENT '+ask('EVENT');})
+logabsent Entity could not be serialized

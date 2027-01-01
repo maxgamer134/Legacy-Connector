@@ -1,0 +1,25 @@
+# Sanity: Descent Into Madness: a disc in a jukebox counts as a sanity source while it plays, and no more when it is taken out (the mod hooks startPlaying and stopPlaying).
+failures: all
+mods: 1.20.1 sanitydim-mc1.20-1.1.0
+mods: . geckolib-neoforge-1.21.1-4.9.6.jar
+world: minecraft:flat
+expect ^LOADED true true$ :: 'LOADED'+' '+Java.type('net.neoforged.fml.ModList').get().isLoaded('sanitydim')+' '+Java.type('net.neoforged.fml.ModList').get().isLoaded('geckolib')
+cmd /gamemode creative @s
+cmd /fill -12 148 -12 12 148 12 minecraft:smooth_stone
+cmd /fill -12 149 -12 12 158 12 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 15
+cmd /clear @s
+wait 20
+cmd /setblock 0 149 3 minecraft:jukebox
+wait 10
+expect ^BLOCK minecraft:jukebox$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'),RL=Java.type('net.minecraft.resources.ResourceLocation');var a='0 149 3'.split(' ');return 'BLOCK '+BR.BLOCK.getKey(p.serverLevel().getBlockState(new (Java.type('net.minecraft.core.BlockPos'))(a[0]|0,a[1]|0,a[2]|0)).getBlock());}catch(e){return 'ERR '+e;}}})).get()
+expect ^JUKEBOX 0 0$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'),RL=Java.type('net.minecraft.resources.ResourceLocation');var P=Java.type('net.minecraft.core.BlockPos');var J=Java.type('croissantnova.sanitydim.passive.Jukebox'),b=p.serverLevel().getBlockEntity(new P(0,149,3));return 'JUKEBOX '+J.JUKEBOXES.size()+' '+J.UNSETTLING_JUKEBOXES.size();}catch(e){return 'ERR '+e;}}})).get()
+expect ^JUKEBOX 1 0$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'),RL=Java.type('net.minecraft.resources.ResourceLocation');var P=Java.type('net.minecraft.core.BlockPos');var J=Java.type('croissantnova.sanitydim.passive.Jukebox'),b=p.serverLevel().getBlockEntity(new P(0,149,3));b.setTheItem(new (Java.type('net.minecraft.world.item.ItemStack'))(BR.ITEM.get(RL.parse('minecraft:music_disc_cat'))));return 'JUKEBOX '+J.JUKEBOXES.size()+' '+J.UNSETTLING_JUKEBOXES.size();}catch(e){return 'ERR '+e;}}})).get()
+expect ^JUKEBOX 0 0$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'),RL=Java.type('net.minecraft.resources.ResourceLocation');var P=Java.type('net.minecraft.core.BlockPos');var J=Java.type('croissantnova.sanitydim.passive.Jukebox'),b=p.serverLevel().getBlockEntity(new P(0,149,3));b.popOutTheItem();return 'JUKEBOX '+J.JUKEBOXES.size()+' '+J.UNSETTLING_JUKEBOXES.size();}catch(e){return 'ERR '+e;}}})).get()
+expect ^JUKEBOX 0 1$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'),RL=Java.type('net.minecraft.resources.ResourceLocation');var P=Java.type('net.minecraft.core.BlockPos');var J=Java.type('croissantnova.sanitydim.passive.Jukebox'),b=p.serverLevel().getBlockEntity(new P(0,149,3));b.setTheItem(new (Java.type('net.minecraft.world.item.ItemStack'))(BR.ITEM.get(RL.parse('minecraft:music_disc_13'))));return 'JUKEBOX '+J.JUKEBOXES.size()+' '+J.UNSETTLING_JUKEBOXES.size();}catch(e){return 'ERR '+e;}}})).get()
+expect ^JUKEBOX 0 0$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'),RL=Java.type('net.minecraft.resources.ResourceLocation');var P=Java.type('net.minecraft.core.BlockPos');var J=Java.type('croissantnova.sanitydim.passive.Jukebox'),b=p.serverLevel().getBlockEntity(new P(0,149,3));b.popOutTheItem();return 'JUKEBOX '+J.JUKEBOXES.size()+' '+J.UNSETTLING_JUKEBOXES.size();}catch(e){return 'ERR '+e;}}})).get()
+wait 10
+shot jukebox
+logabsent An exception was thrown in the code of legacy 1.20.1 mod
+logabsent NoSuchFieldError
+logabsent NoSuchMethodError

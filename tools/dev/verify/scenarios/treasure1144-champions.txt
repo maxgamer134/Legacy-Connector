@@ -1,0 +1,12 @@
+# Champions (1.14.4) enchants the loot of its champions with level 30 and treasure allowed (ConfigLoot.Data.getStack). The scene gives its loot table four pieces and lets it roll.
+# 1.16 to 1.20.1 rolled treasure enchantments with that flag, but only discoverable ones (EnchantmentHelper's candidate list asks isDiscoverable; soul speed and swift sneak answer no);
+# before 1.16 those did not exist at all. Counted over many pieces: mending, frost walker and the curse of vanishing come, soul speed, swift sneak and wind burst never.
+# judge: nothing to look at (numbers only; the counts are in the log, line ENCHANTED).
+#   NOPERF=1 SEARCH_EXTRA=<test jars> tools/dev/verify-client.sh treasure1144-champions
+mods: 1.14.4 champions-FORGE-1.14.4
+mods: 1.14.4 curios-FORGE-1.14.4
+world: minecraft:flat
+failures: all
+js T=Java.type;BR=T("net.minecraft.core.registries.BuiltInRegistries");ST=T("net.minecraft.world.item.ItemStack");RL=T("net.minecraft.resources.ResourceLocation");EH=T("net.minecraft.world.item.enchantment.EnchantmentHelper");SY=function(f){var o=["none"];server.executeBlocking(function(){try{o[0]=""+f(server.getPlayerList().getPlayers().get(0),server.overworld());}catch(e){o[0]="failed "+e;log.warn("SY",e);}});return o[0];};C={};N=0;COUNT=function(s){var k=EH.getEnchantmentsForCrafting(s).keySet();if(k.size()>0)N++;for(var h of k){var n=(""+h.getRegisteredName()).replace("minecraft:","");C[n]=(C[n]||0)+1;}};SAY=function(){var bad=["soul_speed","swift_sneak","wind_burst"].filter(function(n){return C[n];}).map(function(n){return n+"="+C[n];});log.info("ENCHANTED "+N+" "+JSON.stringify(C));return "enchanted "+(N>300)+" mending "+(C.mending>0)+" vanishing "+(C.vanishing_curse>0)+" frost "+(C.frost_walker>0)+" never "+(bad.length?bad.join(","):"none");};"ready"
+expect ^enchanted true mending true vanishing true frost true never none$ :: SY(function(){var L=T("top.theillusivec4.champions.common.config.ConfigLoot"),A=T("java.util.ArrayList"),a=new A();["diamond_boots","diamond_leggings","diamond_sword"].forEach(function(i,k){a.add((k+1)+";minecraft:"+i+";1;true;1");});L.parse(a);for(var t=1;t<4;t++)for(var i=0;i<1500;i++)for(var s of L.getLootDrops(t))COUNT(s);return SAY();})
+logabsent NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError|AbstractMethodError|IllegalAccessError|ClassCastException|VerifyError

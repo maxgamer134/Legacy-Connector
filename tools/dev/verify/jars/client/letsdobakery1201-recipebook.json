@@ -1,0 +1,7 @@
+{"suite": "letsdobakery1201-recipebook",
+ "jars": [
+  {"line": ["1.20.1", "letsdo-bakery-forge-1.1.15"], "file": "letsdo-bakery-forge-1.1.15.jar", "project": "WFwYiVoG", "version": "Jo8EwiDR", "size": 1539376, "sha1": "c5cd44088089fca03f3291b851dcb0d00018fecb", "sha512": "2981b77f946fbc68638a77a16c0cecab82cab3b0f71d956dc22d7c9880ee3109103b6486d4531ecbc1069d9e7681100f6f83414c09a49922d0c993b09eaf2dbb", "url": "https://cdn.modrinth.com/data/WFwYiVoG/versions/Jo8EwiDR/letsdo-bakery-forge-1.1.15.jar"},
+  {"line": ["1.20.1", "letsdo-API-forge-1.2.15"], "file": "letsdo-API-forge-1.2.15-forge.jar", "project": "4XJZeZbM", "version": "uEaTMht9", "size": 1440591, "sha1": "a261043a45097d861a13a63ebdbb0ca350e06a63", "sha512": "36bb6b923d7f4c774372eb90e81bbdf43c6629cbb4e38d4439575175b4ac197bf218c4d64b3595ff92735ed8943269a7891cf24c8c10f4e3d55269d8d7cf5c2c", "url": "https://cdn.modrinth.com/data/4XJZeZbM/versions/uEaTMht9/letsdo-API-forge-1.2.15-forge.jar"},
+  {"line": ["1.20.1", "architectury-9.2.14-forge"], "file": "architectury-9.2.14-forge.jar", "project": "lhGA9TYQ", "version": "1MKTLiiG", "size": 580602, "sha1": "a52918a500ff421180a1cbd1a0cabee712134ec4", "sha512": "cf67f2050cafa00f0bee42e6d7bef77fdb808ac4f71742f7b4d6d5c1e6ffb49561a5a252f332d2b78a9767bdb5faa284611790dba303fbdc736ae36d794f61c7", "url": "https://cdn.modrinth.com/data/lhGA9TYQ/versions/1MKTLiiG/architectury-9.2.14-forge.jar"}
+ ],
+ "missing": []}

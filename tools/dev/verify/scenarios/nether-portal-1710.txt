@@ -1,0 +1,19 @@
+# A player walks into a nether portal of a superflat world with 1.7.10 mods installed, arrives in the nether, and the server goes on ticking (#742: with a large pack
+# everything but the player stood still in the portal). In survival, so with the wait of 80 ticks.
+# judge: nether-portal-1710: the nether, seen from a portal.
+mods: 1.7.10 IronChest-6.2.0
+world: minecraft:flat
+failures: all
+cmd /gamerule doMobSpawning false
+cmd /fill 3 -60 3 6 -56 3 minecraft:obsidian
+cmd /fill 4 -59 3 5 -57 3 minecraft:nether_portal[axis=x]
+wait 20
+cmd /tp @s 5.0 -59 0.5 0 0
+wait 40
+cmd /gamemode survival @s
+wait 20
+js lcT=server.getTickCount(); 'tick '+lcT
+cmd /tp @s 5.0 -59 3.5 0 0
+wait 900
+expect ^ARRIVED minecraft:the_nether ticks \d{3,}$ :: (function(){return 'ARRIVED '+mc.level.dimension().location()+' ticks '+(server.getTickCount()-lcT);})()
+shot nether-portal-1710

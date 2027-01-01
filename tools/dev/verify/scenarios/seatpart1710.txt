@@ -1,0 +1,24 @@
+# KyleBeep/Legacy-Connector#787: a part of a multi-part entity is a seat (JointBlock). The test mod (gen_seatparts_mod.py) has an entity with one seat part
+# above it, registers that part with the client world under the part's number, and on connecting puts a handler of its own after Forge's
+# fml:packet_handler. A right click on the seat has to mount it on both sides, and the rider's vehicle has to be the part.
+#   SEARCH_EXTRA=<test jars dir> tools/dev/verify-client.sh seatpart1710
+mods: 1.7.10 lctestseat-1.0
+world: minecraft:flat
+failures: all
+wait 100
+cmd /gamerule doMobSpawning false
+cmd /time set noon
+cmd /weather clear
+cmd /gamemode creative @s
+cmd /fill -4 149 -4 4 149 6 minecraft:smooth_stone
+cmd /tp @s 0.5 150 0.5 0 0
+wait 20
+expect ^HANDLER true$ :: 'HANDLER '+mc.getConnection().getConnection().channel().pipeline().names().contains('lctestseat')
+expect ^SPAWNED true$ :: (function(){var out=false;server.executeBlocking(function(){var R=Java.type('net.minecraft.core.registries.BuiltInRegistries'),k=R.ENTITY_TYPE.keySet().stream().filter(function(i){return String(i).indexOf('lctestseat')>=0;}).findFirst().orElse(null);if(k==null)return;var e=R.ENTITY_TYPE.get(k).create(server.overworld());e.setPos(0.5,150,3.5);out=server.overworld().addFreshEntity(e);});return 'SPAWNED '+out;})()
+wait 40
+holduse 5
+wait 40
+expect ^SERVER EntityLcSeatPart$ :: (function(){var out='none';server.executeBlocking(function(){var p=server.getPlayerList().getPlayers().get(0),E=Java.type('legacyconnector.v1_7_10.net.minecraft.entity.Entity'),B=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge'),v=E['mcc$get$ridingEntity'](B.wrap(p));out=v==null?'none':v.getClass().getSimpleName();});return 'SERVER '+out;})()
+expect ^CLIENT EntityLcSeatPart$ :: (function(){var E=Java.type('legacyconnector.v1_7_10.net.minecraft.entity.Entity'),B=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge'),v=E['mcc$get$ridingEntity'](B.wrap(mc.player));return 'CLIENT '+(v==null?'none':v.getClass().getSimpleName());})()
+shot seatpart1710-seated
+logabsent (NoSuchElementException|Exception in legacy event handler lctest|ClassCastException.*lctest|TypeParameterMatcher)

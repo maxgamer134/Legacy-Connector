@@ -1,0 +1,43 @@
+# The game's own fancy clouds, drawn by a mod's sky (RenderGlobal.renderClouds), are kept between frames and look as when they are made anew each time. The
+# generated 1.12.2 mod (tools/dev/verify/gen_sun_mod.py) draws them for a fixed camera and age; the mean time of the call is measured both ways (#316).
+# judge: -kept and -anew: white blocky clouds overhead, the same in both.
+#   SEARCH_EXTRA=<test jars> VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh clouds-kept1122
+mods: 1.12.2 lctestsun1122-1.0
+world: minecraft:flat
+failures: all
+wait 40
+cmd /gamemode creative @s
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /gamerule doMobSpawning false
+cmd /time set 6000
+cmd /weather clear
+js mc.options.hideGui=true; mc.options.cloudStatus().set(Java.type('net.minecraft.client.CloudStatus').OFF); 'plain'
+js lcGo=function(dims,mgr,id){var r='not run';server.executeBlocking(function(){try{var D=Java.type('org.kylebeep.legacyconnector.'+dims),k=D.levelKey(id);if(server.getLevel(k)==null)Java.type('legacyconnector.'+mgr+'.net.minecraftforge.common.DimensionManager').initDimension(id);var l=server.getLevel(k),p=server.getPlayerList().getPlayers().get(0);l.getChunk(0,0);var y=l.getHeight(Java.type('net.minecraft.world.level.levelgen.Heightmap$Types').MOTION_BLOCKING,8,8);p.getAbilities().flying=true;p.onUpdateAbilities();p.teleportTo(l,8.5,y+6.0,8.5,0.0,25.0);r='WENT '+l.dimension().location()+' '+y;}catch(e){r='error '+e;}});log.info('SUNLIGHT '+r);return r;}; 'ready'
+js lcDL=Java.type('org.kylebeep.legacyconnector.v1_7_10.client.DisplayLists');lcGrab=function(){var r=null;mc.executeBlocking(function(){var i=Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget()),w=i.getWidth(),h=i.getHeight(),a=[];for(var y=0;y<h*0.5;y+=3)for(var x=0;x<w;x+=3)a.push(i.getPixelRGBA(x,y));i.close();r=a;});return r;}; lcDraws=function(){return parseInt(/(\d+) draws/.exec(lcDL.bakeStats())[1]);}; lcDiff=function(a,b){var n=0;for(var k=0;k<a.length;k++){var p=a[k],q=b[k];if(Math.abs((p&255)-(q&255))+Math.abs((p>>8&255)-(q>>8&255))+Math.abs((p>>16&255)-(q>>16&255))>6)n++;}return n;}; 'ready'
+expect ^WENT \S+ \d+$ :: lcGo('v1_12_2.dimension.Dimensions1122','v1_12_2',3162)
+wait 200
+cmd /tp @s ~ ~ ~ 0 -40
+wait 40
+js lcK=Java.type('org.kylebeep.legacyconnector.v1_12_2.client.KeptClouds1122');lcS=Java.type('lctest.sun1122.LcSky');lcMean=function(){var r=0;mc.executeBlocking(function(){r=lcS.calls==0?-1:lcS.nanos/lcS.calls/1000;lcS.nanos=0;lcS.calls=0;});return r;}; 'ready'
+js lcPlain=lcGrab(); lcS.clouds=true; lcS.age=100; lcK.on=false; Java.type('lctest.sun1122.LcSunProvider').sky=true; 'clouds, anew'
+wait 100
+js lcMean()
+wait 200
+js lcAnewTime=lcMean(); lcAnew=lcGrab(); 'grabbed'
+shot clouds-kept1122-anew
+js lcK.on=true; 'kept'
+wait 100
+js lcMean()
+wait 200
+js lcKeptTime=lcMean(); lcKept=lcGrab(); 'grabbed'
+shot clouds-kept1122-kept
+expect ^SAME true clouds true faster true :: (function(){var n=lcDiff(lcAnew,lcKept),m=lcDiff(lcPlain,lcAnew),r='SAME '+(n<=lcAnew.length/500)+' clouds '+(m>lcAnew.length/20)+' faster '+(lcKeptTime>0&&lcKeptTime<lcAnewTime/2)+' changed '+n+', from the plain sky '+m+' of '+lcAnew.length+'; microseconds a call: anew '+lcAnewTime.toFixed(1)+', kept '+lcKeptTime.toFixed(1);log.info('CLOUDS '+r);return r;})()
+# another age: the clouds have gone on (4000 ticks are 120 blocks), and are again as when made anew
+js lcS.age=4100; 'later'
+wait 40
+js lcLater=lcGrab(); lcK.on=false; 'grabbed'
+wait 20
+expect ^LATER same true moved true :: (function(){var a=lcGrab(),n=lcDiff(a,lcLater),m=lcDiff(lcKept,lcLater),r='LATER same '+(n<=a.length/500)+' moved '+(m>a.length/50)+' changed '+n+', from before '+m;log.info('CLOUDS '+r);return r;})()
+js lcK.on=true; 'on again'
+logabsent NoSuchMethodError|AbstractMethodError|NoSuchFieldError

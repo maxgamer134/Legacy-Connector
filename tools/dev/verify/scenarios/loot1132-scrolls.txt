@@ -1,0 +1,28 @@
+# Improvable Skills 3.70r (1.13.2) puts skill scrolls in chests with a loot entry class of its own (LootEntryItemStack extends LootEntry), and a pool made around it.
+# Hammer Lib asks ActiveRenderInfo.updateRenderInfo(player, front, fov) for the camera before it draws its particles, in every frame.
+#   NOPERF=1 SEARCH_EXTRA=<test jars> tools/dev/verify-client.sh loot1132-scrolls
+failures: all
+mods: 1.13.2 ImprovableSkills-1.13.2-3.70r
+mods: 1.13.2 HammerLib-1.13.2-2.1.2.1
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doMobSpawning false
+cmd /time set 6000
+cmd /weather clear
+cmd /difficulty normal
+wait 40
+js ROLL=function(table){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var w=server.overworld(),p=server.getPlayerList().getPlayers().get(0),RK=Java.type('net.minecraft.resources.ResourceKey'),R=Java.type('net.minecraft.core.registries.Registries'),L=Java.type('net.minecraft.resources.ResourceLocation'),CP=Java.type('net.minecraft.world.level.storage.loot.parameters.LootContextParams'),CS=Java.type('net.minecraft.world.level.storage.loot.parameters.LootContextParamSets'); var t=server.reloadableRegistries().getLootTable(RK.create(R.LOOT_TABLE,L.parse(table))),n=0,all=0; for(var i=0;i<600;i++){var ps=new (Java.type('net.minecraft.world.level.storage.loot.LootParams$Builder'))(w).withParameter(CP.ORIGIN,p.position()).withParameter(CP.THIS_ENTITY,p).create(CS.CHEST);t.getRandomItems(ps).forEach(function(s){all++;if(String(s.getItem()).indexOf('improvableskills:')==0)n++;});} return 'ROLLED '+table+' scrolls '+(n>0?'found':'none')+' ('+n+' of '+all+')';}catch(e){return 'ERR '+e;}}})).get();}; "ready"
+js ROLL("minecraft:chests/spawn_bonus_chest")
+js ROLL("minecraft:chests/end_city_treasure")
+js ROLL("minecraft:chests/simple_dungeon")
+js ROLL("minecraft:chests/village/village_weaponsmith")
+js ROLL("minecraft:chests/abandoned_mineshaft")
+js ROLL("minecraft:chests/nether_bridge")
+js ROLL("minecraft:chests/stronghold_library")
+js ROLL("minecraft:chests/stronghold_crossing")
+js ROLL("minecraft:chests/desert_pyramid")
+js ROLL("minecraft:chests/jungle_temple")
+js ROLL("minecraft:chests/woodland_mansion")
+expect ^ROLLED \S+ scrolls found :: ROLL("minecraft:chests/simple_dungeon")
+logabsent Failed to inject scroll
+logabsent NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError|AbstractMethodError|IllegalAccessError|ClassCastException|VerifyError
+logabsent mod (hammerlib|improvableskills) threw

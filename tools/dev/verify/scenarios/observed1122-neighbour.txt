@@ -1,0 +1,33 @@
+# Cyclic 1.20.14 (1.12.2): its apple sprout hangs under leaves and only learns through observedNeighborChange that they are gone. Then the calls are
+# counted: the block is given a counter in the sprout's place; one stone placed beside it is one call, its removal the second, and none follow.
+mods: 1.12.2 Cyclic-1.12.2-1.20.14
+world: minecraft:flat
+logabsent Too many chained
+logabsent observedNeighborChange.*(failed|threw)
+cmd /gamerule doMobSpawning false
+cmd /gamerule randomTickSpeed 0
+cmd /time set 6000
+cmd /fill -6 148 -6 6 148 8 minecraft:stone
+cmd /fill -6 149 -6 6 156 8 minecraft:air
+cmd /gamemode creative @s
+cmd /tp @s 0.5 149 -4.5 0 -5
+wait 40
+js lcB=Java.type('net.minecraft.core.BlockPos'); lcAt=function(x,y,z){var o='';server.executeBlocking(function(){o=String(server.overworld().getBlockState(new lcB(x,y,z)).getBlock().builtInRegistryHolder().key().location());});return o;}; lcN=0; 'ready'
+cmd /setblock 0 152 2 minecraft:oak_leaves[persistent=true]
+cmd /setblock 0 151 2 cyclicmagic:apple
+wait 20
+expect ^cyclicmagic:apple$ :: lcAt(0,151,2)
+shot observed-sprout
+cmd /setblock 0 152 2 minecraft:air
+expect ^minecraft:air$ :: lcAt(0,151,2)
+# the counter
+js (function(){var o='';server.executeBlocking(function(){try{var L='legacyconnector.v1_12_2.net.minecraft.block.';var X=Java.extend(Java.type(L+'Block'),{observedNeighborChange:function(s,w,p,b,f){lcN++;}});var h=Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK.get(Java.type('net.minecraft.resources.ResourceLocation').parse('cyclicmagic:apple'));var n=Java.type('org.kylebeep.legacyconnector.v1_12_2.adapter.Legacy1122BlockCore').rebindAll(h.legacy(),new X(Java.type(L+'material.Material').ROCK)).size();o='counting on '+n;}catch(x){o='error '+x;}});log.info(o);return o;})()
+cmd /setblock 3 151 2 cyclicmagic:apple
+wait 10
+js lcN=0; 'zero'
+cmd /setblock 4 151 2 minecraft:stone
+wait 20
+expect ^calls 1 at cyclicmagic:apple$ :: 'calls '+lcN+' at '+lcAt(3,151,2)
+cmd /setblock 4 151 2 minecraft:air
+wait 20
+expect ^calls 2$ :: 'calls '+lcN

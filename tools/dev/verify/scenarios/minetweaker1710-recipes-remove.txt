@@ -1,0 +1,9 @@
+# MineTweaker 3 (1.7.10) removes a vanilla crafting recipe (#104: recipes.remove on vanilla recipes): the furnace can no longer be crafted, the chest still can.
+mods: 1.7.10 CraftTweaker-1.7.10-3.0.13
+world: minecraft:flat
+wait 20
+js mtHas=function(){var R=Java.type("net.minecraft.resources.ResourceLocation");var m=server.getRecipeManager();var h=function(n){return m.byKey(R.parse("minecraft:"+n)).isPresent();};return "furnace "+h("furnace")+" chest "+h("chest");}; "ready"
+expect ^furnace true chest true$ :: mtHas()
+js (function(){var F=Java.type("java.nio.file.Files");var d=mc.gameDirectory.toPath().resolve("scripts");F.createDirectories(d);F.writeString(d.resolve("lc_recipes_remove.zs"),"recipes.remove(<minecraft:furnace>);\n");return "written";})()
+cmd /minetweaker reload
+expect within 35 ^furnace false chest true$ :: mtHas()

@@ -1,5 +1,6 @@
 #!/bin/bash
-# Generated site data (docs/data/mods.json, probe.json, reports.json, resources.json) for jobs that may not push to master.
+# Generated site data (docs/data/mods.json, probe.json, reports.json, resources.json; "push" also the audit-worklist-*.tsv the job wrote) for jobs that may
+# not push to master.
 # master is protected (pull request + review), so scheduled jobs write to the unprotected branch "site-data" instead; the site
 # (docs/assets/site.js) reads that branch first and falls back to the copy on master.
 #   site_data.sh pull            take a data file from origin/site-data when its last commit there is newer than on HEAD
@@ -51,6 +52,11 @@ case "$1" in
       fi
       cp "docs/data/$f" "$d/docs/data/$f"
     done
+    # the audit worklists this checkout's probe runs wrote (changed or new against HEAD); those it did not write stay as they are on site-data
+    if [ "$mode" = push ]; then
+      { git diff --name-only --diff-filter=d HEAD -- 'docs/data/audit-worklist-*.tsv'; git ls-files --others --exclude-standard -- 'docs/data/audit-worklist-*.tsv'; } |
+        while IFS= read -r f; do cp "$f" "$d/$f"; done
+    fi
     git -C "$d" add docs/data
     # rendered store pages of a description run (out/*.md): kept on this branch too, so the newest ones have a stable place
     if [ -f out/curseforge.md ] && [ -f out/modrinth.md ]; then

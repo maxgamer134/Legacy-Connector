@@ -1,0 +1,38 @@
+# The Endergetic Expansion, Iron Chests: Restocked, Swampier Swamps and The One Who Watches for 1.20.1, surveyed.
+# Every living entity type and every block with a renderer is put in front of the camera; the ones that change nothing, throw, log errors or draw the missing
+# texture are listed (docs/wiki/Development.md, "Drawing survey"). A menu of the mods is opened as well.
+failures: all
+mods: 1.20.1 endergetic-1.20.1-5.0.1
+mods: 1.20.1 blueprint-1.20.1-7.1.5
+mods: 1.20.1 ironchests-5.0.2-forge
+mods: 1.20.1 swampier_swamps-forge-1.20-4.0.0
+mods: 1.20.1 TheOneWhoWatches-V1.4.4-1.20.1
+mods: . geckolib-neoforge-1.21.1-4.9.6.jar
+world: minecraft:flat
+wait 100
+expect ^LOADED true true true true$ :: 'LOADED'+' '+Java.type('net.neoforged.fml.ModList').get().isLoaded('endergetic')+' '+Java.type('net.neoforged.fml.ModList').get().isLoaded('ironchests')+' '+Java.type('net.neoforged.fml.ModList').get().isLoaded('swampier_swamps')+' '+Java.type('net.neoforged.fml.ModList').get().isLoaded('the_one_who_watches')
+cmd /gamemode creative @s
+cmd /fill -12 148 -12 12 148 12 minecraft:smooth_stone
+cmd /fill -12 149 -12 12 158 12 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 15
+cmd /clear @s
+wait 20
+cmd /setblock 0 149 3 ironchests:iron_chest
+wait 10
+expect ^BLOCK ironchests:iron_chest$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'),RL=Java.type('net.minecraft.resources.ResourceLocation');var a='0 149 3'.split(' ');return 'BLOCK '+BR.BLOCK.getKey(p.serverLevel().getBlockState(new (Java.type('net.minecraft.core.BlockPos'))(a[0]|0,a[1]|0,a[2]|0)).getBlock());}catch(e){return 'ERR '+e;}}})).get()
+expect ^used (SUCCESS|CONSUME) :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var a='0 149 3'.split(' '),pos=new (Java.type('net.minecraft.core.BlockPos'))(a[0]|0,a[1]|0,a[2]|0);var hit=new (Java.type('net.minecraft.world.phys.BlockHitResult'))(Java.type('net.minecraft.world.phys.Vec3').atCenterOf(pos),Java.type('net.minecraft.core.Direction').NORTH,pos,false);return 'used '+mc.gameMode.useItemOn(mc.player,Java.type('net.minecraft.world.InteractionHand').MAIN_HAND,hit);}catch(e){return 'ERR '+e;}}})).get()
+expect ^ChestScreen$ :: mc.screen==null?'none':mc.screen.getClass().getSimpleName()
+wait 20
+wait 10
+shot chest
+expect ^closed$ :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{mc.player.closeContainer();mc.setScreen(null);return 'closed';}catch(e){return 'ERR '+e;}}})).get()
+wait 10
+# the mod's hook into CropBlock: a crop may stand on its fertile farmland
+cmd /setblock 5 148 5 swampier_swamps:fertile_farmland
+wait 5
+expect ^WHEAT true$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{return 'WHEAT '+Java.type('net.minecraft.world.level.block.Blocks').WHEAT.defaultBlockState().canSurvive(server.getPlayerList().getPlayers().get(0).serverLevel(),new (Java.type('net.minecraft.core.BlockPos'))(5,149,5));}catch(e){return 'ERR '+e;}}})).get()
+# these four of The One Who Watches vanish near or in the view of a player (their tick procedures, OnPlayerTickProcedure for looked_at)
+survey entities known=GONE@the_one_who_watches:toww_hallucination,GONE@the_one_who_watches:toww_hanging,GONE@the_one_who_watches:toww_looked_at,GONE@the_one_who_watches:toww_stalking
+shot survey-end1201-end
+survey blocks
+logabsent (Reported exception thrown|Rendering entity in world|Rendering Block Entity)

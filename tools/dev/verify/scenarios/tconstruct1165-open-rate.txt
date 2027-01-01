@@ -1,0 +1,111 @@
+# Tinkers' Construct 3 (1.16.5): how often a station opens without its slots. Mantle's menu is made on the client from the block entity at the position the server names;
+# without one it has no slots, and the contents that follow end the connection. Twelve times: a part builder set by command, opened as soon as the client has its
+# block entity. Set and opened within one task of the server the menu goes out before the block does, and the connection ends every time (run 52005311549): no player
+# can do that, the block clicked has to be on the client.
+failures: all
+mods: 1.16.5 TConstruct-1.16.5-3.3
+mods: 1.16.5 Mantle-1.16.5
+world: minecraft:flat
+cmd /gamemode creative @s
+cmd /fill -12 148 -12 12 148 12 minecraft:smooth_stone
+cmd /fill -12 149 -12 12 158 12 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 25
+cmd /clear @s
+wait 100
+cmd /setblock -2 149 2 tconstruct:part_builder
+expect within 60 ^tile PartBuilder\w*$ :: (function(){var t=mc.level.getBlockEntity(new (Java.type('net.minecraft.core.BlockPos'))(-2,149,2));return 'tile '+(t==null?'none':t.getClass().getSimpleName());})()
+expect ^used (SUCCESS|CONSUME) :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var pos=new (Java.type('net.minecraft.core.BlockPos'))(-2,149,2);var hit=new (Java.type('net.minecraft.world.phys.BlockHitResult'))(Java.type('net.minecraft.world.phys.Vec3').atCenterOf(pos),Java.type('net.minecraft.core.Direction').NORTH,pos,false);return 'used '+mc.gameMode.useItemOn(mc.player,Java.type('net.minecraft.world.InteractionHand').MAIN_HAND,hit);}catch(e){return 'ERR '+e;}}})).get()
+expect within 10 ^PartBuilderScreen slots (?!0$)[0-9]+$ :: mc.screen==null?'none':mc.screen.getClass().getSimpleName()+' slots '+mc.player.containerMenu.slots.size()
+expect ^closed$ :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){mc.player.closeContainer();return 'closed';}})).get()
+wait 5
+cmd /setblock -2 149 2 minecraft:air
+wait 5
+cmd /setblock -1 149 2 tconstruct:part_builder
+expect within 60 ^tile PartBuilder\w*$ :: (function(){var t=mc.level.getBlockEntity(new (Java.type('net.minecraft.core.BlockPos'))(-1,149,2));return 'tile '+(t==null?'none':t.getClass().getSimpleName());})()
+expect ^used (SUCCESS|CONSUME) :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var pos=new (Java.type('net.minecraft.core.BlockPos'))(-1,149,2);var hit=new (Java.type('net.minecraft.world.phys.BlockHitResult'))(Java.type('net.minecraft.world.phys.Vec3').atCenterOf(pos),Java.type('net.minecraft.core.Direction').NORTH,pos,false);return 'used '+mc.gameMode.useItemOn(mc.player,Java.type('net.minecraft.world.InteractionHand').MAIN_HAND,hit);}catch(e){return 'ERR '+e;}}})).get()
+expect within 10 ^PartBuilderScreen slots (?!0$)[0-9]+$ :: mc.screen==null?'none':mc.screen.getClass().getSimpleName()+' slots '+mc.player.containerMenu.slots.size()
+expect ^closed$ :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){mc.player.closeContainer();return 'closed';}})).get()
+wait 5
+cmd /setblock -1 149 2 minecraft:air
+wait 5
+cmd /setblock 0 149 2 tconstruct:part_builder
+expect within 60 ^tile PartBuilder\w*$ :: (function(){var t=mc.level.getBlockEntity(new (Java.type('net.minecraft.core.BlockPos'))(0,149,2));return 'tile '+(t==null?'none':t.getClass().getSimpleName());})()
+expect ^used (SUCCESS|CONSUME) :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var pos=new (Java.type('net.minecraft.core.BlockPos'))(0,149,2);var hit=new (Java.type('net.minecraft.world.phys.BlockHitResult'))(Java.type('net.minecraft.world.phys.Vec3').atCenterOf(pos),Java.type('net.minecraft.core.Direction').NORTH,pos,false);return 'used '+mc.gameMode.useItemOn(mc.player,Java.type('net.minecraft.world.InteractionHand').MAIN_HAND,hit);}catch(e){return 'ERR '+e;}}})).get()
+expect within 10 ^PartBuilderScreen slots (?!0$)[0-9]+$ :: mc.screen==null?'none':mc.screen.getClass().getSimpleName()+' slots '+mc.player.containerMenu.slots.size()
+expect ^closed$ :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){mc.player.closeContainer();return 'closed';}})).get()
+wait 5
+cmd /setblock 0 149 2 minecraft:air
+wait 5
+cmd /setblock 1 149 2 tconstruct:part_builder
+expect within 60 ^tile PartBuilder\w*$ :: (function(){var t=mc.level.getBlockEntity(new (Java.type('net.minecraft.core.BlockPos'))(1,149,2));return 'tile '+(t==null?'none':t.getClass().getSimpleName());})()
+expect ^used (SUCCESS|CONSUME) :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var pos=new (Java.type('net.minecraft.core.BlockPos'))(1,149,2);var hit=new (Java.type('net.minecraft.world.phys.BlockHitResult'))(Java.type('net.minecraft.world.phys.Vec3').atCenterOf(pos),Java.type('net.minecraft.core.Direction').NORTH,pos,false);return 'used '+mc.gameMode.useItemOn(mc.player,Java.type('net.minecraft.world.InteractionHand').MAIN_HAND,hit);}catch(e){return 'ERR '+e;}}})).get()
+expect within 10 ^PartBuilderScreen slots (?!0$)[0-9]+$ :: mc.screen==null?'none':mc.screen.getClass().getSimpleName()+' slots '+mc.player.containerMenu.slots.size()
+expect ^closed$ :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){mc.player.closeContainer();return 'closed';}})).get()
+wait 5
+cmd /setblock 1 149 2 minecraft:air
+wait 5
+cmd /setblock -2 149 3 tconstruct:part_builder
+expect within 60 ^tile PartBuilder\w*$ :: (function(){var t=mc.level.getBlockEntity(new (Java.type('net.minecraft.core.BlockPos'))(-2,149,3));return 'tile '+(t==null?'none':t.getClass().getSimpleName());})()
+expect ^used (SUCCESS|CONSUME) :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var pos=new (Java.type('net.minecraft.core.BlockPos'))(-2,149,3);var hit=new (Java.type('net.minecraft.world.phys.BlockHitResult'))(Java.type('net.minecraft.world.phys.Vec3').atCenterOf(pos),Java.type('net.minecraft.core.Direction').NORTH,pos,false);return 'used '+mc.gameMode.useItemOn(mc.player,Java.type('net.minecraft.world.InteractionHand').MAIN_HAND,hit);}catch(e){return 'ERR '+e;}}})).get()
+expect within 10 ^PartBuilderScreen slots (?!0$)[0-9]+$ :: mc.screen==null?'none':mc.screen.getClass().getSimpleName()+' slots '+mc.player.containerMenu.slots.size()
+expect ^closed$ :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){mc.player.closeContainer();return 'closed';}})).get()
+wait 5
+cmd /setblock -2 149 3 minecraft:air
+wait 5
+cmd /setblock -1 149 3 tconstruct:part_builder
+expect within 60 ^tile PartBuilder\w*$ :: (function(){var t=mc.level.getBlockEntity(new (Java.type('net.minecraft.core.BlockPos'))(-1,149,3));return 'tile '+(t==null?'none':t.getClass().getSimpleName());})()
+expect ^used (SUCCESS|CONSUME) :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var pos=new (Java.type('net.minecraft.core.BlockPos'))(-1,149,3);var hit=new (Java.type('net.minecraft.world.phys.BlockHitResult'))(Java.type('net.minecraft.world.phys.Vec3').atCenterOf(pos),Java.type('net.minecraft.core.Direction').NORTH,pos,false);return 'used '+mc.gameMode.useItemOn(mc.player,Java.type('net.minecraft.world.InteractionHand').MAIN_HAND,hit);}catch(e){return 'ERR '+e;}}})).get()
+expect within 10 ^PartBuilderScreen slots (?!0$)[0-9]+$ :: mc.screen==null?'none':mc.screen.getClass().getSimpleName()+' slots '+mc.player.containerMenu.slots.size()
+expect ^closed$ :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){mc.player.closeContainer();return 'closed';}})).get()
+wait 5
+cmd /setblock -1 149 3 minecraft:air
+wait 5
+cmd /setblock 0 149 3 tconstruct:part_builder
+expect within 60 ^tile PartBuilder\w*$ :: (function(){var t=mc.level.getBlockEntity(new (Java.type('net.minecraft.core.BlockPos'))(0,149,3));return 'tile '+(t==null?'none':t.getClass().getSimpleName());})()
+expect ^used (SUCCESS|CONSUME) :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var pos=new (Java.type('net.minecraft.core.BlockPos'))(0,149,3);var hit=new (Java.type('net.minecraft.world.phys.BlockHitResult'))(Java.type('net.minecraft.world.phys.Vec3').atCenterOf(pos),Java.type('net.minecraft.core.Direction').NORTH,pos,false);return 'used '+mc.gameMode.useItemOn(mc.player,Java.type('net.minecraft.world.InteractionHand').MAIN_HAND,hit);}catch(e){return 'ERR '+e;}}})).get()
+expect within 10 ^PartBuilderScreen slots (?!0$)[0-9]+$ :: mc.screen==null?'none':mc.screen.getClass().getSimpleName()+' slots '+mc.player.containerMenu.slots.size()
+expect ^closed$ :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){mc.player.closeContainer();return 'closed';}})).get()
+wait 5
+cmd /setblock 0 149 3 minecraft:air
+wait 5
+cmd /setblock 1 149 3 tconstruct:part_builder
+expect within 60 ^tile PartBuilder\w*$ :: (function(){var t=mc.level.getBlockEntity(new (Java.type('net.minecraft.core.BlockPos'))(1,149,3));return 'tile '+(t==null?'none':t.getClass().getSimpleName());})()
+expect ^used (SUCCESS|CONSUME) :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var pos=new (Java.type('net.minecraft.core.BlockPos'))(1,149,3);var hit=new (Java.type('net.minecraft.world.phys.BlockHitResult'))(Java.type('net.minecraft.world.phys.Vec3').atCenterOf(pos),Java.type('net.minecraft.core.Direction').NORTH,pos,false);return 'used '+mc.gameMode.useItemOn(mc.player,Java.type('net.minecraft.world.InteractionHand').MAIN_HAND,hit);}catch(e){return 'ERR '+e;}}})).get()
+expect within 10 ^PartBuilderScreen slots (?!0$)[0-9]+$ :: mc.screen==null?'none':mc.screen.getClass().getSimpleName()+' slots '+mc.player.containerMenu.slots.size()
+expect ^closed$ :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){mc.player.closeContainer();return 'closed';}})).get()
+wait 5
+cmd /setblock 1 149 3 minecraft:air
+wait 5
+cmd /setblock -2 149 4 tconstruct:part_builder
+expect within 60 ^tile PartBuilder\w*$ :: (function(){var t=mc.level.getBlockEntity(new (Java.type('net.minecraft.core.BlockPos'))(-2,149,4));return 'tile '+(t==null?'none':t.getClass().getSimpleName());})()
+expect ^used (SUCCESS|CONSUME) :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var pos=new (Java.type('net.minecraft.core.BlockPos'))(-2,149,4);var hit=new (Java.type('net.minecraft.world.phys.BlockHitResult'))(Java.type('net.minecraft.world.phys.Vec3').atCenterOf(pos),Java.type('net.minecraft.core.Direction').NORTH,pos,false);return 'used '+mc.gameMode.useItemOn(mc.player,Java.type('net.minecraft.world.InteractionHand').MAIN_HAND,hit);}catch(e){return 'ERR '+e;}}})).get()
+expect within 10 ^PartBuilderScreen slots (?!0$)[0-9]+$ :: mc.screen==null?'none':mc.screen.getClass().getSimpleName()+' slots '+mc.player.containerMenu.slots.size()
+expect ^closed$ :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){mc.player.closeContainer();return 'closed';}})).get()
+wait 5
+cmd /setblock -2 149 4 minecraft:air
+wait 5
+cmd /setblock -1 149 4 tconstruct:part_builder
+expect within 60 ^tile PartBuilder\w*$ :: (function(){var t=mc.level.getBlockEntity(new (Java.type('net.minecraft.core.BlockPos'))(-1,149,4));return 'tile '+(t==null?'none':t.getClass().getSimpleName());})()
+expect ^used (SUCCESS|CONSUME) :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var pos=new (Java.type('net.minecraft.core.BlockPos'))(-1,149,4);var hit=new (Java.type('net.minecraft.world.phys.BlockHitResult'))(Java.type('net.minecraft.world.phys.Vec3').atCenterOf(pos),Java.type('net.minecraft.core.Direction').NORTH,pos,false);return 'used '+mc.gameMode.useItemOn(mc.player,Java.type('net.minecraft.world.InteractionHand').MAIN_HAND,hit);}catch(e){return 'ERR '+e;}}})).get()
+expect within 10 ^PartBuilderScreen slots (?!0$)[0-9]+$ :: mc.screen==null?'none':mc.screen.getClass().getSimpleName()+' slots '+mc.player.containerMenu.slots.size()
+expect ^closed$ :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){mc.player.closeContainer();return 'closed';}})).get()
+wait 5
+cmd /setblock -1 149 4 minecraft:air
+wait 5
+cmd /setblock 0 149 4 tconstruct:part_builder
+expect within 60 ^tile PartBuilder\w*$ :: (function(){var t=mc.level.getBlockEntity(new (Java.type('net.minecraft.core.BlockPos'))(0,149,4));return 'tile '+(t==null?'none':t.getClass().getSimpleName());})()
+expect ^used (SUCCESS|CONSUME) :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var pos=new (Java.type('net.minecraft.core.BlockPos'))(0,149,4);var hit=new (Java.type('net.minecraft.world.phys.BlockHitResult'))(Java.type('net.minecraft.world.phys.Vec3').atCenterOf(pos),Java.type('net.minecraft.core.Direction').NORTH,pos,false);return 'used '+mc.gameMode.useItemOn(mc.player,Java.type('net.minecraft.world.InteractionHand').MAIN_HAND,hit);}catch(e){return 'ERR '+e;}}})).get()
+expect within 10 ^PartBuilderScreen slots (?!0$)[0-9]+$ :: mc.screen==null?'none':mc.screen.getClass().getSimpleName()+' slots '+mc.player.containerMenu.slots.size()
+expect ^closed$ :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){mc.player.closeContainer();return 'closed';}})).get()
+wait 5
+cmd /setblock 0 149 4 minecraft:air
+wait 5
+cmd /setblock 1 149 4 tconstruct:part_builder
+expect within 60 ^tile PartBuilder\w*$ :: (function(){var t=mc.level.getBlockEntity(new (Java.type('net.minecraft.core.BlockPos'))(1,149,4));return 'tile '+(t==null?'none':t.getClass().getSimpleName());})()
+expect ^used (SUCCESS|CONSUME) :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var pos=new (Java.type('net.minecraft.core.BlockPos'))(1,149,4);var hit=new (Java.type('net.minecraft.world.phys.BlockHitResult'))(Java.type('net.minecraft.world.phys.Vec3').atCenterOf(pos),Java.type('net.minecraft.core.Direction').NORTH,pos,false);return 'used '+mc.gameMode.useItemOn(mc.player,Java.type('net.minecraft.world.InteractionHand').MAIN_HAND,hit);}catch(e){return 'ERR '+e;}}})).get()
+expect within 10 ^PartBuilderScreen slots (?!0$)[0-9]+$ :: mc.screen==null?'none':mc.screen.getClass().getSimpleName()+' slots '+mc.player.containerMenu.slots.size()
+expect ^closed$ :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){mc.player.closeContainer();return 'closed';}})).get()
+wait 5
+cmd /setblock 1 149 4 minecraft:air
+wait 5
+shot after-twelve-openings
