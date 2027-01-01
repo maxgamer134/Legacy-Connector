@@ -1,0 +1,22 @@
+diff --git a/src/main/java/legacyconnector/v1_7_10/net/minecraft/entity/player/InventoryPlayer.java b/src/main/java/legacyconnector/v1_7_10/net/minecraft/entity/player/InventoryPlayer.java
+index 4eb5d58cff..7fb9f2a4a2 100644
+--- a/src/main/java/legacyconnector/v1_7_10/net/minecraft/entity/player/InventoryPlayer.java
++++ b/src/main/java/legacyconnector/v1_7_10/net/minecraft/entity/player/InventoryPlayer.java
+@@ -120,7 +120,7 @@ public class InventoryPlayer implements IInventory {
+     }
+ 
+     public int getFirstEmptyStack() {
+-        return org.kylebeep.legacyconnector.core.UsedUpHand.keeping(mcc$inv, mcc$inv::getFreeSlot);
++        return mcc$inv.getFreeSlot();
+     }
+ 
+     public int getInventorySlotContainItem(Item item) {
+@@ -163,7 +163,7 @@ public class InventoryPlayer implements IInventory {
+ 
+     public boolean addItemStackToInventory(ItemStack stack) {
+         if (stack == null) return false;
+-        return org.kylebeep.legacyconnector.core.UsedUpHand.keeping(mcc$inv, () -> mcc$inv.add(stack.mcc$modern()));
++        return mcc$inv.add(stack.mcc$modern());
+     }
+ 
+     /** {@code canHarvestBlock}: a block that needs no tool, else what the held stack says (nothing with an empty hand). */
