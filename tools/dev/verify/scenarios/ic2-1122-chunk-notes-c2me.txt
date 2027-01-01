@@ -34,6 +34,21 @@ expect ^WENT :: iGo(iAt)
 expect within 600 ^FULL :: iFull(iAt)
 wait 100
 expect ^NOTES\ of\ 49\ loaded\ chunks:\ own\ 49\ without\ 0\ twice\ 0 :: iNotes(iAt)
+# the world is closed and opened again: the saved chunks, then the land beside them, part saved and part new
+reload
+wait 100
+expect ^WENT :: iGo(iAt)
+expect within 600 ^FULL :: iFull(iAt)
+wait 100
+expect ^NOTES\ of\ 49\ loaded\ chunks:\ own\ 49\ without\ 0\ twice\ 0 :: iNotes(iAt)
+expect ^WENT :: iGo(iAt+9)
+expect within 600 ^FULL :: iFull(iAt+9)
+wait 200
+expect ^NOTES\ of\ 49\ loaded\ chunks:\ own\ 49\ without\ 0\ twice\ 0 :: iNotes(iAt+9)
+expect ^WENT :: iGo(iAt+400)
+expect within 600 ^HELD 0$ :: iHeld(iAt)
+wait 100
+expect ^LEFT 0 of :: iLeft(iAt)
 shot notes
 # IC2 asks for BuildCraft, which is not there
 logabsent (NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError: (?!buildcraft)|AbstractMethodError|IllegalAccessError|Reported exception thrown)

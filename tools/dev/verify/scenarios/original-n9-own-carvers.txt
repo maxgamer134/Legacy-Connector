@@ -21,6 +21,9 @@ js lcClay=function(a,x0,z0){return lcS(function(){var l=lcDim(),dir=lcDir().reso
 expect ^CARVERS biomes 16 nether_cave 16 cave 11 canyon 11 own 0 sea 0$ :: lcS(function(){var A=lcT('net.minecraft.world.level.levelgen.GenerationStep$Carving').AIR,n=0,c={},own=0,sea=0;for(var it=lcDim().getChunkSource().getGenerator().getBiomeSource().possibleBiomes().iterator();it.hasNext();){var h=it.next();n++;for(var i=h.value().getGenerationSettings().getCarvers(A).iterator();i.hasNext();){var k=i.next().unwrapKey();if(!k.isPresent())continue;var id=String(k.get().location());c[id]=(c[id]||0)+1;if(id.indexOf('allthemodium:')==0)own++;if(/ocean|underwater/.test(id))sea++;}}return 'CARVERS biomes '+n+' nether_cave '+(c['minecraft:nether_cave']||0)+' cave '+(c['minecraft:cave']||0)+' canyon '+(c['minecraft:canyon']||0)+' own '+own+' sea '+sea;})
 expect ^FILES cave=minecraft:cave@143 canyon=minecraft:canyon@20 nether_cave=minecraft:nether_cave@200 ocean_cave=minecraft:cave@67$ :: lcS(function(){var R=server.registryAccess().registryOrThrow(lcT('net.minecraft.core.registries.Registries').CONFIGURED_CARVER),C=lcT('net.minecraft.core.registries.BuiltInRegistries').CARVER,o=[];for(var n of ['cave','canyon','nether_cave','ocean_cave']){var v=R.get(lcT('net.minecraft.resources.ResourceLocation').parse('allthemodium:'+n));o.push(n+'='+(v==null?'missing':C.getKey(v.worldCarver())+'@'+Math.round(v.config().probability*1000)));}return 'FILES '+o.join(' ');})
 js lcLand=function(a,x0,z0){return lcS(function(){var l=lcDim(),dir=lcDir().resolve('region-original'),Bits=lcT('net.minecraft.util.SimpleBitStorage'),H=lcT('net.minecraft.world.level.levelgen.Heightmap$Types').WORLD_SURFACE,pairs={},near=0,far=0,cols=0,sum=0;for(var x=x0;x<x0+8;x++)for(var z=z0;z<z0+8;z++){var o=lcChunk(dir,x,z),c=l.getChunk(x,z),b=o.getIntArray('Biomes');for(var i=0;i<16;i++){var k=b[i]+'>'+String(c.getNoiseBiome((x<<2)+(i&3),0,(z<<2)+(i>>2)).unwrapKey().get().location().getPath());pairs[k]=(pairs[k]||0)+1;}var h=new Bits(9,256,o.getCompound('Heightmaps').getLongArray('WORLD_SURFACE'));for(var i=0;i<256;i++){var d=Math.abs(h.get(i)-(c.getHeight(H,i&15,i>>4)+1));cols++;sum+=d;if(d<2)near++;if(d>7)far++;}}return 'LAND '+a+' biomes original>here '+JSON.stringify(pairs)+' columns '+cols+' height within 1 '+near+' off by more than 7 '+far+' mean '+(sum/cols).toFixed(2);});};'ready'
+# a copy of the original's world as it is, for the land beside its saved chunks at the end
+js lcTer=function(w,x0,z0){return lcS(function(){var l=lcDim(),R=lcT('net.minecraft.core.registries.BuiltInRegistries').BLOCK,is=function(b){return String(R.getKey(b.getBlock())).indexOf('terracotta')>=0;},n=0,m=new (lcT('java.util.IdentityHashMap'))();for(var x=x0;x<x0+4;x++)for(var z=z0;z<z0+8;z++){var s=l.getChunk(x,z).getSections();for(var i=0;i<s.length;i++){if(s[i].hasOnlyAir()||!s[i].maybeHas(is))continue;for(var k=0;k<4096;k++){var b=s[i].getBlockState(k&15,k>>8,(k>>4)&15),v=m.get(b);if(v===null||v===undefined){v=is(b);m.put(b,v);}if(v)n++;}}}var o=lcTold[x0];lcTold[x0]=n;return w+' '+n+(o===undefined?'':' other '+o+' ratio '+Math.round(100*n/Math.max(1,o))+' %');});};lcTold={};'ready'
+expect ^COPIED true :: lcS(function(){var F=lcT('java.nio.file.Files'),a=server.getWorldPath(lcT('net.minecraft.world.level.storage.LevelResource').ROOT).toAbsolutePath().normalize(),b=mc.gameDirectory.toPath().toAbsolutePath().normalize().resolve('saves/keptother'),n=0,w=F.walk(a),it=w.iterator();while(it.hasNext()){var p=it.next(),r=String(a.relativize(p).toString()).split('\\').join('/'),q=b.resolve(r);if(F.isDirectory(p)){F.createDirectories(q);if(/the_other\/region$/.test(r))F.createDirectories(b.resolve(r+'-original'));continue;}if(String(p.getFileName())=='session.lock')continue;F.copy(p,q);n++;if(/the_other\/region\/[^\/]+$/.test(r))F.copy(p,b.resolve(r.replace('/region/','/region-original/')));}w.close();return 'COPIED '+(n>3)+' '+n+' files';})
 js lcAside=lcS(function(){var l=lcDim(),F=lcT('java.nio.file.Files'),d=lcDir(),n=l.getChunkSource().getLoadedChunksCount(),f=l.getForcedChunks().size();F.move(d.resolve('region'),d.resolve('region-original'));return 'ASIDE loaded '+n+' forced '+f;})
 expect ^ASIDE loaded 0 forced 0$ :: lcAside
 js lcRun('execute in allthemodium:the_other run forceload add 0 0 127 127')
@@ -44,6 +47,19 @@ js lcLand(2,-128,128)
 expect ^AREA 2 chunks 64 missing 0 cave air original \d{3,} here \d+ same \d+ agree ([7-9]\d|100) % ratio (7[5-9]|[89]\d|1[0-2]\d|13[0-3]) % :: lcCmp(2,-128,128)
 expect ^CLAY 2 chunks 64 missing 0 terracotta original \d{3,} here \d+ same \d+ agree ([7-9]\d|100) % ratio (7[5-9]|[89]\d|1[0-2]\d|13[0-3]) % :: lcClay(2,-128,128)
 js lcRun('execute in allthemodium:the_other run forceload remove all')
+# the existing world: the original's saved chunks of area 1 stay as they are, and the new land beside them has the same terracotta as in the world above
+expect ^MADE [1-9]\d* :: lcTer('MADE',72,64)
+title
+wait 60
+open keptother
+wait 100
+js lcRun('execute in allthemodium:the_other run forceload add 1024 1024 1151 1151')
+expect within 300 ^FULL 64$ :: lcS(function(){var s=lcDim().getChunkSource(),n=0;for(var x=64;x<72;x++)for(var z=64;z<72;z++)if(s.getChunkNow(x,z)!=null)n++;return 'FULL '+n;})
+expect ^CLAY 1 chunks 64 missing 0 terracotta original \d{3,} here \d+ same \d+ agree 100 % ratio 100 % :: lcClay(1,64,64)
+expect ^BESIDE [1-9]\d* other \d+ ratio (?:[7-9]\d|1[0-3]\d) % :: lcTer('BESIDE',72,64)
+reload
+wait 100
+expect ^AGAIN ([1-9]\d*) other \1 ratio 100 % :: lcTer('AGAIN',72,64)
 js lcRun('effect give @a minecraft:night_vision infinite 0 true')
 js lcS(function(){var p=server.getPlayerList().getPlayers().get(0);if(lcSpot==null)return 'no shared cave cell';p.setGameMode(lcT('net.minecraft.world.level.GameType').SPECTATOR);p.teleportTo(lcDim(),lcSpot[0]+0.5,lcSpot[1]-1,lcSpot[2]+0.5,0,15);return 'in the cave at '+lcSpot[0]+' '+lcSpot[1]+' '+lcSpot[2];})
 wait 200
