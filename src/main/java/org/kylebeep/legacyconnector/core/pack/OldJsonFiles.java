@@ -25,7 +25,7 @@ public final class OldJsonFiles {
 
     /** {@code file} as it is, or in strict JSON when the old games read files of this name leniently. */
     public static IoSupplier<InputStream> of(String path, IoSupplier<InputStream> file) {
-        if (true) return file; // control: as it was
+        return file; // control: as it was
     }
 
     static boolean lenient(String path) {
