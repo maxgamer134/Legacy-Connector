@@ -11,6 +11,16 @@ public class GuiCreateWorld extends GuiScreen {
     /** The chosen type's place in {@code WorldType.worldTypes}. */
     public int field_146331_K;
 
+    /** Whether the second page ("More World Options") is in view. */
+    public boolean field_146344_y;
+    public GuiButton field_146343_z;
+    public GuiButton field_146324_A;
+    public GuiButton field_146325_B;
+    public GuiButton field_146326_C;
+    public GuiButton field_146320_D;
+    public GuiButton field_146321_E;
+    public GuiButton field_146322_F;
+
     public GuiCreateWorld(GuiScreen parent) {
         this.field_146332_f = parent;
     }

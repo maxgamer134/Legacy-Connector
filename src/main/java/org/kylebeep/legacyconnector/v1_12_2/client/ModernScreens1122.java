@@ -32,6 +32,14 @@ public final class ModernScreens1122 {
             if (screen instanceof TitleScreen) return new MainMenuView(screen);
             if (screen instanceof net.minecraft.client.gui.screens.PauseScreen) return new PauseView(screen);
             if (screen instanceof net.minecraft.client.gui.screens.ShareToLanScreen) return new ShareToLanView(screen);
+            if (screen instanceof net.minecraft.client.gui.screens.options.OptionsScreen) return new OptionsView(screen);
+            if (screen instanceof net.minecraft.client.gui.screens.options.VideoSettingsScreen) return new VideoView(screen);
+            if (screen instanceof net.minecraft.client.gui.screens.options.ChatOptionsScreen) return new ChatOptionsView(screen);
+            if (screen instanceof net.minecraft.client.gui.screens.options.SkinCustomizationScreen) return new SkinView(screen);
+            if (screen instanceof net.minecraft.client.gui.screens.options.LanguageSelectScreen) return new LanguageView(screen);
+            if (screen instanceof net.minecraft.client.gui.screens.packs.PackSelectionScreen && ScreenEvents1122.textKey(screen.getTitle()).equals("resourcePack.title")) return new PacksView(screen);
+            if (screen instanceof net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen) return new MultiplayerView(screen);
+            if (screen instanceof net.minecraft.client.gui.screens.DeathScreen) return new GameOverView(screen);
             if (screen instanceof net.minecraft.client.gui.screens.DisconnectedScreen ds) return new DisconnectedView(ds);
             if (screen instanceof net.neoforged.neoforge.client.gui.ModListScreen list) return new ModListView(list);
             if (screen instanceof net.minecraft.client.gui.screens.options.controls.ControlsScreen cs) return new ControlsView(cs);
@@ -108,40 +116,15 @@ public final class ModernScreens1122 {
 
         private final Screen modern;
 
-        /**
-         * 1.12.2's "More World Options..." button (id 3, at its old place), for mods that put a button of their own beside it; the modern screen has
-         * tabs in its place, so it is only in the list, never drawn or pressed.
-         */
-        private legacyconnector.v1_12_2.net.minecraft.client.gui.GuiButton moreOptions;
-
-        /** The stand-in for "More World Options..." at this size of the screen. */
-        legacyconnector.v1_12_2.net.minecraft.client.gui.GuiButton mcc$moreOptions(int screenWidth) {
-            moreOptions = new legacyconnector.v1_12_2.net.minecraft.client.gui.GuiButton(3, screenWidth / 2 - 75, 187, 150, 20,
-                    legacyconnector.v1_12_2.net.minecraft.client.resources.I18n.format("selectWorld.moreWorldOptions"));
-            return moreOptions;
-        }
-
-        boolean mcc$isStandIn(Object button) {
-            return button != null && button == moreOptions;
-        }
-
-        /**
-         * Buttons mods added were placed on the first tab, the counterpart of 1.12.2's first page (where such mods hid them on the second): they are
-         * shown there only.
-         */
-        void mcc$showOnGameTab() {
-            if (!(modern instanceof net.minecraft.client.gui.screens.worldselection.CreateWorldScreen create)) return;
-            var tabs = Fields1122.get(net.minecraft.client.gui.screens.worldselection.CreateWorldScreen.class, create, "tabManager");
-            if (!(tabs instanceof net.minecraft.client.gui.components.tabs.TabManager manager) || manager.getCurrentTab() == null) return;
-            boolean game = onGameTab(manager.getCurrentTab().getTabTitle());
-            for (var child : create.children()) {
-                if (child instanceof org.kylebeep.legacyconnector.client.LegacyWidgets.Added added && added.mcc$view() == this
-                        && child instanceof net.minecraft.client.gui.components.AbstractWidget widget) widget.visible = game;
-            }
-        }
-
-        static boolean onGameTab(net.minecraft.network.chat.Component title) {
-            return "createWorld.tab.game.title".equals(ScreenEvents1122.textKey(title));
+        /** The old screen's buttons by their ids, in the fields it kept them in. */
+        void mcc$buttons(java.util.Map<Integer, legacyconnector.v1_12_2.net.minecraft.client.gui.GuiButton> byId) {
+            btnGameMode = byId.get(2);
+            btnMoreOptions = byId.get(3);
+            btnMapFeatures = byId.get(4);
+            btnMapType = byId.get(5);
+            btnAllowCommands = byId.get(6);
+            btnBonusItems = byId.get(7);
+            btnCustomizeType = byId.get(8);
         }
 
         /** The world type index the modern screen shows; a handler that sets {@link #selectedIndex} to another one picks that type. */
@@ -392,6 +375,239 @@ public final class ModernScreens1122 {
     private static EntityPlayer player() {
         var p = net.minecraft.client.Minecraft.getInstance().player;
         return p != null && EntityBridge1122.wrap(p) instanceof EntityPlayer ep ? ep : null;
+    }
+
+    /** The old screen for the one a game's screen was opened from, or null. */
+    private static GuiScreen before(Screen modern) {
+        for (Class<?> c = modern.getClass(); c != null && c != Screen.class; c = c.getSuperclass()) {
+            if (Fields1122.get(c, modern, "lastScreen") instanceof Screen last) return ScreenEvents1122.legacyOf(last);
+        }
+        return null;
+    }
+
+    /** The options. */
+    public static final class OptionsView extends legacyconnector.v1_12_2.net.minecraft.client.gui.GuiOptions implements ScreenEvents1122.Modern {
+        private final Screen modern;
+
+        OptionsView(Screen modern) {
+            super(before(modern), Minecraft.mcc$get$gameSettings(Minecraft.getMinecraft()));
+            this.modern = modern;
+            init(this, modern);
+        }
+
+        @Override
+        public Screen mcc$modern() {
+            return modern;
+        }
+
+        @Override
+        public void mcc$sync() {
+            Screen s = modern;
+            if (s != null) setGuiSize(s.width, s.height);
+        }
+
+        @Override
+        public boolean doesGuiPauseGame() {
+            Screen s = modern;
+            return s != null && s.isPauseScreen();
+        }
+    }
+
+    /** The video settings. */
+    public static final class VideoView extends legacyconnector.v1_12_2.net.minecraft.client.gui.GuiVideoSettings implements ScreenEvents1122.Modern {
+        private final Screen modern;
+
+        VideoView(Screen modern) {
+            super(before(modern), Minecraft.mcc$get$gameSettings(Minecraft.getMinecraft()));
+            this.modern = modern;
+            init(this, modern);
+        }
+
+        @Override
+        public Screen mcc$modern() {
+            return modern;
+        }
+
+        @Override
+        public void mcc$sync() {
+            Screen s = modern;
+            if (s != null) setGuiSize(s.width, s.height);
+        }
+
+        @Override
+        public boolean doesGuiPauseGame() {
+            Screen s = modern;
+            return s != null && s.isPauseScreen();
+        }
+    }
+
+    /** The chat settings. */
+    public static final class ChatOptionsView extends legacyconnector.v1_12_2.net.minecraft.client.gui.ScreenChatOptions implements ScreenEvents1122.Modern {
+        private final Screen modern;
+
+        ChatOptionsView(Screen modern) {
+            super(before(modern), Minecraft.mcc$get$gameSettings(Minecraft.getMinecraft()));
+            this.modern = modern;
+            init(this, modern);
+        }
+
+        @Override
+        public Screen mcc$modern() {
+            return modern;
+        }
+
+        @Override
+        public void mcc$sync() {
+            Screen s = modern;
+            if (s != null) setGuiSize(s.width, s.height);
+        }
+
+        @Override
+        public boolean doesGuiPauseGame() {
+            Screen s = modern;
+            return s != null && s.isPauseScreen();
+        }
+    }
+
+    /** The skin settings. */
+    public static final class SkinView extends legacyconnector.v1_12_2.net.minecraft.client.gui.GuiCustomizeSkin implements ScreenEvents1122.Modern {
+        private final Screen modern;
+
+        SkinView(Screen modern) {
+            super(before(modern));
+            this.modern = modern;
+            init(this, modern);
+        }
+
+        @Override
+        public Screen mcc$modern() {
+            return modern;
+        }
+
+        @Override
+        public void mcc$sync() {
+            Screen s = modern;
+            if (s != null) setGuiSize(s.width, s.height);
+        }
+
+        @Override
+        public boolean doesGuiPauseGame() {
+            Screen s = modern;
+            return s != null && s.isPauseScreen();
+        }
+    }
+
+    /** The language list. */
+    public static final class LanguageView extends legacyconnector.v1_12_2.net.minecraft.client.gui.GuiLanguage implements ScreenEvents1122.Modern {
+        private final Screen modern;
+
+        LanguageView(Screen modern) {
+            super(before(modern), Minecraft.mcc$get$gameSettings(Minecraft.getMinecraft()), Minecraft.getMinecraft().getLanguageManager());
+            this.modern = modern;
+            init(this, modern);
+        }
+
+        @Override
+        public Screen mcc$modern() {
+            return modern;
+        }
+
+        @Override
+        public void mcc$sync() {
+            Screen s = modern;
+            if (s != null) setGuiSize(s.width, s.height);
+        }
+
+        @Override
+        public boolean doesGuiPauseGame() {
+            Screen s = modern;
+            return s != null && s.isPauseScreen();
+        }
+    }
+
+    /** The resource packs (a data pack list of world creation has the same class today, {@link #viewOf} leaves that out). */
+    public static final class PacksView extends legacyconnector.v1_12_2.net.minecraft.client.gui.GuiScreenResourcePacks implements ScreenEvents1122.Modern {
+        private final Screen modern;
+
+        PacksView(Screen modern) {
+            super(null);
+            this.modern = modern;
+            init(this, modern);
+        }
+
+        @Override
+        public Screen mcc$modern() {
+            return modern;
+        }
+
+        @Override
+        public void mcc$sync() {
+            Screen s = modern;
+            if (s != null) setGuiSize(s.width, s.height);
+        }
+
+        @Override
+        public boolean doesGuiPauseGame() {
+            Screen s = modern;
+            return s != null && s.isPauseScreen();
+        }
+    }
+
+    /** The server list; its chosen server is read from the modern one ({@code GuiMultiplayer.mcc$get$selectedServer}). */
+    public static final class MultiplayerView extends legacyconnector.v1_12_2.net.minecraft.client.gui.GuiMultiplayer implements ScreenEvents1122.Modern {
+        private final Screen modern;
+
+        MultiplayerView(Screen modern) {
+            super(before(modern));
+            this.modern = modern;
+            init(this, modern);
+        }
+
+        @Override
+        public Screen mcc$modern() {
+            return modern;
+        }
+
+        @Override
+        public void mcc$sync() {
+            Screen s = modern;
+            if (s != null) setGuiSize(s.width, s.height);
+        }
+
+        @Override
+        public boolean doesGuiPauseGame() {
+            Screen s = modern;
+            return s != null && s.isPauseScreen();
+        }
+    }
+
+    /** The death screen with its cause, which mods replace or put a button on. */
+    public static final class GameOverView extends legacyconnector.v1_12_2.net.minecraft.client.gui.GuiGameOver implements ScreenEvents1122.Modern {
+        private final Screen modern;
+
+        GameOverView(Screen modern) {
+            super(Fields1122.get(net.minecraft.client.gui.screens.DeathScreen.class, modern, "causeOfDeath") instanceof net.minecraft.network.chat.Component cause
+                    ? Fields1122.legacy(cause) : null);
+            this.modern = modern;
+            init(this, modern);
+        }
+
+        @Override
+        public Screen mcc$modern() {
+            return modern;
+        }
+
+        @Override
+        public void mcc$sync() {
+            Screen s = modern;
+            if (s != null) setGuiSize(s.width, s.height);
+        }
+
+        @Override
+        public boolean doesGuiPauseGame() {
+            Screen s = modern;
+            return s != null && s.isPauseScreen();
+        }
     }
 
     private static void init(GuiScreen view, Screen modern) {
