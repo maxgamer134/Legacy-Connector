@@ -1,0 +1,6 @@
+{"suite": "wings1122-hands",
+ "jars": [
+  {"line": ["1.12.2", "wings-1.1.6-1.12.2"], "file": "wings-1.1.6-1.12.2.jar", "project": "curseforge", "version": "2829351", "size": 332090, "sha1": "62283c00b42cea20b49927fd886866b7aee7382e", "sha512": "cb7d30fcff12a0c6cb88b15e608fc92e4418b0c925d16bf5551022be5bfa3c42917f9230e6e07513412b5065b718fa3f788c2b7d266dece6a732ee69829177b9", "url": "https://mediafilez.forgecdn.net/files/2829/351/wings-1.1.6-1.12.2.jar"},
+  {"line": ["1.12.2", "llibrary-1.7.20-1.12.2"], "file": "llibrary-1.7.20-1.12.2.jar", "project": "curseforge", "version": "3116493", "size": 884550, "sha1": "fba97f9dbe750f17904c00db8ff58291595106b8", "sha512": "cb7d572f0ad4b3140ca03c65b1d1d76e55c876d11bde1ffb1d278ecfbaa22d4dda96773f2810a9a2670304b98484346b291cb92bbb451ec0ee2595a1243ee6f7", "url": "https://mediafilez.forgecdn.net/files/3116/493/llibrary-1.7.20-1.12.2.jar"}
+ ],
+ "missing": []}

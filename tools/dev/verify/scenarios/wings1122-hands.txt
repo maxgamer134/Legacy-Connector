@@ -1,0 +1,99 @@
+# #928, Wings 1.1.6 (1.12.2): with empty hands both bare arms stood in the picture. The mod's coremod replaces ForgeHooksClient.shouldCauseReequipAnimation (two empty
+# stacks: the off hand goes down) and lets ItemRenderer draw an empty off hand (shown while the player flies with wings).
+# judge: hands-empty, -again, -armour and -reopened: ONE bare arm, at the right; hands-sword: the sword only; hands-both: sword right, torch left; hands-map: the map held in both
+# hands; hands-flying and hands-flying-reopened: two bare arms; hands-torch-reopened: a torch at the left; hands-landed: one arm again.
+failures: all
+mods: 1.12.2 wings-1.1.6-1.12.2
+mods: 1.12.2 llibrary-1.7.20-1.12.2
+world: minecraft:flat
+cmd /gamerule doMobSpawning false
+cmd /gamerule sendCommandFeedback false
+cmd /fill -6 148 -6 6 148 14 minecraft:stone
+cmd /tp @s 0.5 149 0.5 0 0
+cmd /gamemode survival @s
+cmd /clear @s
+slot 0
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/real1122.js").normalize().toAbsolutePath())); "loaded"
+expect ^function$ :: typeof R.client
+js HA={};HA.f=function(n){var c=Java.type("net.minecraft.client.renderer.ItemInHandRenderer").class.getDeclaredField(n);c.setAccessible(true);return c.get(mc.gameRenderer.itemInHandRenderer);};HA.say=function(){var r="HANDS "+R.client(function(){return "main "+HA.f("mainHandHeight")+" off "+HA.f("offHandHeight")+" shown "+HA.f("mainHandItem").getItem()+" "+HA.f("offHandItem").getItem();});log.info(r);return r;};"ready"
+js HA.wrap=function(p){return Java.type("org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122").wrap(p);};HA.flight=function(p){return R.type("me.paulf.wings.server.flight.Flights").get(HA.wrap(p));};HA.state=function(p){var f=HA.flight(p);return "flying "+f.isFlying()+" ticks "+f.getTimeFlying()+" can "+f.canFly(HA.wrap(p))+" y "+Math.round(p.getY());};HA.both=function(){log.info("FLIGHT client "+R.client(function(){return HA.state(mc.player);})+" / server "+R.onServer(function(p){return HA.state(p);}));};HA.key=function(on){return R.client(function(){var f=HA.flight(mc.player);if(f.isFlying()!=on&&f.canFly(HA.wrap(mc.player)))f.toggleIsFlying(R.type("me.paulf.wings.server.flight.Flight$PlayerSet").ofOthers());return "key "+f.isFlying();});};HA.amount=function(){HA.both();var r="FLYING "+R.client(function(){return ""+(HA.flight(mc.player).getFlyingAmount(1)>0);})+" server "+R.onServer(function(p){return ""+HA.flight(p).isFlying();});log.info(r);return r;};"ready"
+wait 30
+expect ^HANDS main 1(\.0)? off 0(\.0)? shown .*air .*air$ :: HA.say()
+shot hands-empty
+cmd /item replace entity @s hotbar.0 with minecraft:iron_sword
+wait 30
+expect ^HANDS main 1(\.0)? off 0(\.0)? shown .*iron_sword .*air$ :: HA.say()
+shot hands-sword
+cmd /item replace entity @s weapon.offhand with minecraft:torch
+wait 30
+expect ^HANDS main 1(\.0)? off 1(\.0)? shown .*iron_sword .*torch$ :: HA.say()
+shot hands-both
+cmd /item replace entity @s weapon.offhand with minecraft:air
+slot 3
+wait 30
+expect ^HANDS main 1(\.0)? off 0(\.0)? shown .*air .*air$ :: HA.say()
+shot hands-again
+cmd /item replace entity @s hotbar.4 with minecraft:filled_map
+slot 4
+wait 30
+# the mod's own rule: while a map is held the empty off hand is up (the map is drawn with both)
+expect ^HANDS main 1(\.0)? off 1(\.0)? shown .*filled_map .*air$ :: HA.say()
+shot hands-map
+slot 3
+cmd /item replace entity @s armor.chest with wings:angel_wings
+cmd /item replace entity @s armor.legs with minecraft:iron_leggings
+wait 30
+expect ^HANDS main 1(\.0)? off 0(\.0)? shown .*air .*air$ :: HA.say()
+shot hands-armour
+# the flight starts as with the mod's key: the client asks canFly, switches and tells the server. High up, because the mod ends a flight on the ground
+cmd /tp @s 0.5 290 0.5 0 0
+expect ^key true$ :: HA.key(true)
+wait 15
+expect ^FLYING true server true$ :: HA.amount()
+expect ^HANDS main 1(\.0)? off 1(\.0)? shown .*air .*air$ :: HA.say()
+shot hands-flying
+cmd /tp @s 0.5 149 0.5 0 0
+expect ^key false$ :: HA.key(false)
+wait 60
+expect ^FLYING false server false$ :: HA.amount()
+expect ^HANDS main 1(\.0)? off 0(\.0)? shown .*air .*air$ :: HA.say()
+shot hands-landed
+# items put in by side (Forge: above and below = the 36 main slots, the sides = armour from the boots up, then the off hand) land in the right slot and stay
+js HA.S="legacyconnector.v1_12_2.net.minecraft";HA.put=function(side,slot,id,n){return R.onServer(function(p){var cap=R.type(HA.S+"forge.items.CapabilityItemHandler").ITEM_HANDLER_CAPABILITY;var h=HA.wrap(p).getCapability(cap,side?R.type(HA.S+".util.EnumFacing").valueOf(side):null);var I=Java.type("net.minecraft.core.registries.BuiltInRegistries").ITEM.get(Java.type("net.minecraft.resources.ResourceLocation").parse(id));var st=new (Java.type("net.minecraft.world.item.ItemStack"))(I,n);return "SLOTS "+h.getSlots()+" left "+h.insertItem(slot,Java.type("org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122").fromModern(st),false).getCount();});};HA.held=function(){var f=function(p){var i=p.getInventory();return "main "+i.getItem(20)+", feet "+i.getItem(36)+", chest "+i.getItem(38)+", head "+i.getItem(39)+", off "+i.getItem(40);};var r="HELD client "+R.client(function(){return f(mc.player);})+" / server "+R.onServer(f);log.info(r);return r;};"ready"
+expect ^SLOTS 36 left 0$ :: HA.put("UP",20,"minecraft:diamond",5)
+expect ^SLOTS 5 left 0$ :: HA.put("NORTH",0,"minecraft:iron_boots",1)
+expect ^SLOTS 5 left 1$ :: HA.put("NORTH",3,"minecraft:diamond",1)
+expect ^SLOTS 41 left 1$ :: HA.put(null,39,"minecraft:diamond",1)
+wait 30
+expect ^HELD client main 5 minecraft:diamond, feet 1 minecraft:iron_boots, chest 1 wings:angel_wings, head 0 minecraft:air, off 0 minecraft:air / server main 5 minecraft:diamond, feet 1 minecraft:iron_boots, chest 1 wings:angel_wings, head 0 minecraft:air, off 0 minecraft:air$ :: HA.held()
+restart
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/real1122.js").normalize().toAbsolutePath())); "loaded"
+expect ^function$ :: typeof R.client
+js HA={};HA.f=function(n){var c=Java.type("net.minecraft.client.renderer.ItemInHandRenderer").class.getDeclaredField(n);c.setAccessible(true);return c.get(mc.gameRenderer.itemInHandRenderer);};HA.say=function(){var r="HANDS "+R.client(function(){return "main "+HA.f("mainHandHeight")+" off "+HA.f("offHandHeight")+" shown "+HA.f("mainHandItem").getItem()+" "+HA.f("offHandItem").getItem();});log.info(r);return r;};"ready"
+js HA.wrap=function(p){return Java.type("org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122").wrap(p);};HA.flight=function(p){return R.type("me.paulf.wings.server.flight.Flights").get(HA.wrap(p));};HA.state=function(p){var f=HA.flight(p);return "flying "+f.isFlying()+" ticks "+f.getTimeFlying()+" can "+f.canFly(HA.wrap(p))+" y "+Math.round(p.getY());};HA.both=function(){log.info("FLIGHT client "+R.client(function(){return HA.state(mc.player);})+" / server "+R.onServer(function(p){return HA.state(p);}));};HA.key=function(on){return R.client(function(){var f=HA.flight(mc.player);if(f.isFlying()!=on&&f.canFly(HA.wrap(mc.player)))f.toggleIsFlying(R.type("me.paulf.wings.server.flight.Flight$PlayerSet").ofOthers());return "key "+f.isFlying();});};HA.amount=function(){HA.both();var r="FLYING "+R.client(function(){return ""+(HA.flight(mc.player).getFlyingAmount(1)>0);})+" server "+R.onServer(function(p){return ""+HA.flight(p).isFlying();});log.info(r);return r;};"ready"
+wait 30
+expect ^HANDS main 1(\.0)? off 0(\.0)? shown .*air .*air$ :: HA.say()
+shot hands-reopened
+js HA.S="legacyconnector.v1_12_2.net.minecraft";HA.put=function(side,slot,id,n){return R.onServer(function(p){var cap=R.type(HA.S+"forge.items.CapabilityItemHandler").ITEM_HANDLER_CAPABILITY;var h=HA.wrap(p).getCapability(cap,side?R.type(HA.S+".util.EnumFacing").valueOf(side):null);var I=Java.type("net.minecraft.core.registries.BuiltInRegistries").ITEM.get(Java.type("net.minecraft.resources.ResourceLocation").parse(id));var st=new (Java.type("net.minecraft.world.item.ItemStack"))(I,n);return "SLOTS "+h.getSlots()+" left "+h.insertItem(slot,Java.type("org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122").fromModern(st),false).getCount();});};HA.held=function(){var f=function(p){var i=p.getInventory();return "main "+i.getItem(20)+", feet "+i.getItem(36)+", chest "+i.getItem(38)+", head "+i.getItem(39)+", off "+i.getItem(40);};var r="HELD client "+R.client(function(){return f(mc.player);})+" / server "+R.onServer(f);log.info(r);return r;};"ready"
+expect ^HELD client main 5 minecraft:diamond, feet 1 minecraft:iron_boots, chest 1 wings:angel_wings, head 0 minecraft:air, off 0 minecraft:air / server main 5 minecraft:diamond, feet 1 minecraft:iron_boots, chest 1 wings:angel_wings, head 0 minecraft:air, off 0 minecraft:air$ :: HA.held()
+# the wings found at the player's side fly in the reopened world too
+cmd /tp @s 0.5 290 0.5 0 0
+expect ^key true$ :: HA.key(true)
+wait 15
+expect ^FLYING true server true$ :: HA.amount()
+expect ^HANDS main 1(\.0)? off 1(\.0)? shown .*air .*air$ :: HA.say()
+shot hands-flying-reopened
+cmd /tp @s 0.5 149 0.5 0 0
+expect ^key false$ :: HA.key(false)
+wait 60
+expect ^FLYING false server false$ :: HA.amount()
+expect ^SLOTS 5 left 0$ :: HA.put("EAST",4,"minecraft:torch",3)
+wait 30
+expect ^HELD client main 5 minecraft:diamond, feet 1 minecraft:iron_boots, chest 1 wings:angel_wings, head 0 minecraft:air, off 3 minecraft:torch / server main 5 minecraft:diamond, feet 1 minecraft:iron_boots, chest 1 wings:angel_wings, head 0 minecraft:air, off 3 minecraft:torch$ :: HA.held()
+restart
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/real1122.js").normalize().toAbsolutePath())); "loaded"
+expect ^function$ :: typeof R.client
+js HA={};HA.wrap=function(p){return Java.type("org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122").wrap(p);};"ready"
+js HA.S="legacyconnector.v1_12_2.net.minecraft";HA.put=function(side,slot,id,n){return R.onServer(function(p){var cap=R.type(HA.S+"forge.items.CapabilityItemHandler").ITEM_HANDLER_CAPABILITY;var h=HA.wrap(p).getCapability(cap,side?R.type(HA.S+".util.EnumFacing").valueOf(side):null);var I=Java.type("net.minecraft.core.registries.BuiltInRegistries").ITEM.get(Java.type("net.minecraft.resources.ResourceLocation").parse(id));var st=new (Java.type("net.minecraft.world.item.ItemStack"))(I,n);return "SLOTS "+h.getSlots()+" left "+h.insertItem(slot,Java.type("org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122").fromModern(st),false).getCount();});};HA.held=function(){var f=function(p){var i=p.getInventory();return "main "+i.getItem(20)+", feet "+i.getItem(36)+", chest "+i.getItem(38)+", head "+i.getItem(39)+", off "+i.getItem(40);};var r="HELD client "+R.client(function(){return f(mc.player);})+" / server "+R.onServer(f);log.info(r);return r;};"ready"
+expect ^HELD client main 5 minecraft:diamond, feet 1 minecraft:iron_boots, chest 1 wings:angel_wings, head 0 minecraft:air, off 3 minecraft:torch / server main 5 minecraft:diamond, feet 1 minecraft:iron_boots, chest 1 wings:angel_wings, head 0 minecraft:air, off 3 minecraft:torch$ :: HA.held()
+shot hands-torch-reopened
