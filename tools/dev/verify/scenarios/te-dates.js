@@ -54,6 +54,25 @@ var TE = (function () {
             return "SKELETONS " + n + " " + cls.replace(/.*\./, "") + " " + Object.keys(all).sort().map(function (k) { return k + ":" + all[k]; }).join(", ");
         });
     }
+    /** Vampirism's ghost made as the mod makes it, step by step; ghost() afterwards says what became of it. */
+    var dracula = null;
+    function makeGhost(hide) {
+        return R.onServer(function (p) {
+            var w = Bridge.wrap(p.serverLevel()), out = [];
+            dracula = new (R.type("de.teamlapen.vampirism.entity.special.EntityDraculaHalloween"))(w);
+            dracula.setOwnerId(p.getUUID()); out.push("owner id " + (dracula.getOwnerId() != null) + " owner " + (dracula.getOwner() != null));
+            dracula.makeHide(hide);
+            out.push("world takes it " + w.spawnEntity(dracula));
+            return "MADE " + out.join(", ") + " | " + ghostNow();
+        });
+    }
+    function ghostNow() {
+        var m = dracula.mcc$modern();
+        return m.getClass().getSimpleName() + " " + Java.type(Mc + "core.registries.BuiltInRegistries").ENTITY_TYPE.getKey(m.getType()) + " removed " + m.getRemovalReason() + " in level " + m.isAddedToLevel()
+            + " " + (m.isInvisible() ? "hides" : "stands") + " at " + [m.getX(), m.getY(), m.getZ()].map(function (v) { return Math.round(v); }).join(" ") + " health " + m.getHealth() + " ticks " + m.tickCount
+            + " owner " + (dracula.getOwner() != null) + " hiding " + R.field(dracula, "hiding") + " seen " + R.field(dracula, "seen") + " day " + Bridge.wrap(server.overworld()).isDaytime();
+    }
+    function ghost() { return R.onServer(function () { return "GHOST " + ghostNow(); }); }
     function name(s) { return s.isEmpty() ? "-" : String(s.getItem().getRegistryName()).replace("minecraft:", ""); }
     /** Spawns them for real until `want` of them show the day's thing (RegExp on head|hand); those stand in a row, the others go. */
     function row(re, want) {
@@ -227,5 +246,5 @@ var TE = (function () {
     function winter() {
         return R.onServer(function (p) { return "WINTER " + R.type("thebetweenlands.common.world.event.EventWinter").isFroooosty(Bridge.wrap(p.serverLevel())) + " in " + p.serverLevel().dimension().location(); });
     }
-    return { today: today, spawned: spawned, stand: stand, show: row2, winter: winter, oldRow: oldRow, said: said, greetAgain: greetAgain, heads: heads, skeletons1710: skeletons1710, fluids: fluids, names: names, pits: pits, celeb: celeb, thread: thread, fireworks: fireworks, stars: stars, chat: chat, skeletons: skeletons, row: row, fog: fog, bar: bar, config: config };
+    return { makeGhost: makeGhost, ghost: ghost, today: today, spawned: spawned, stand: stand, show: row2, winter: winter, oldRow: oldRow, said: said, greetAgain: greetAgain, heads: heads, skeletons1710: skeletons1710, fluids: fluids, names: names, pits: pits, celeb: celeb, thread: thread, fireworks: fireworks, stars: stars, chat: chat, skeletons: skeletons, row: row, fog: fog, bar: bar, config: config };
 })();

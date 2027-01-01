@@ -1,0 +1,28 @@
+# 31 October with Vampirism alone: its ghost, made as the mod makes it, and what becomes of it.
+date: 2026-10-31 12:00:00
+mods: 1.12.2 Vampirism-1.12.2-1.6.2
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/real1122.js").normalize().toAbsolutePath())); "loaded"
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/te-dates.js").normalize().toAbsolutePath())); "loaded"
+expect ^TODAY .*Oct 31 :: TE.today()
+cmd /difficulty normal
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /weather clear
+cmd /time set 14000
+cmd /tp @s 0.5 -60 0.5 0 0
+wait 20
+js TE.makeGhost(60)
+wait 2
+js TE.ghost()
+wait 20
+js TE.ghost()
+wait 50
+js TE.ghost()
+expect ^GHOST .*removed null.* stands :: TE.ghost()
+cmd /tick freeze
+cmd /effect give @s minecraft:night_vision infinite 0 true
+cmd /execute as @s at @s facing entity @e[type=vampirism:special_dracula_halloween,limit=1] eyes run tp @s ~ ~ ~ ~ ~
+wait 10
+shot dracula
+cmd /tick unfreeze
+logabsent Legacy mod .* failed during
