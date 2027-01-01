@@ -1,0 +1,29 @@
+# A mod whose jar lacks the signature it asks for hears of it once its proxies are set: RebornCore (1.12.2, its public jar is not signed) notes it in its proxy.
+# It and TechReborn, which needs it, load; an iron furnace is put down by hand, has its tile entity and opens its window.
+# SEARCH_EXTRA=<test jars> VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh late-fingerprint1122
+mods: 1.12.2 TechReborn-1.12.2-2
+mods: 1.12.2 RebornCore-1.12.2
+world: minecraft:flat
+failures: all
+expect ^mods \[reborncore true, techreborn true\] failed \[\]$ :: (function(){var M=Java.type("org.kylebeep.legacyconnector.core.LegacyMods"),L=Java.type("org.kylebeep.legacyconnector.core.LegacyLifecycle");function up(id){var m=M.byLegacyId(id);return id+' '+(m!=null&&m.instance!=null&&!L.isDisabled(m));}var f=[];L.failures().forEach(function(m,t){f.push(m.legacyId+': '+t.getMessage());});return 'mods ['+up('reborncore')+', '+up('techreborn')+'] failed ['+f.join(' | ')+']';})()
+expect ^heard \[Invalid fingerprint detected for RebornCore!\]$ :: (function(){var m=Java.type("org.kylebeep.legacyconnector.core.LegacyMods").byLegacyId('reborncore');var p=m.mainClass.getField('proxy').get(null);if(p==null)return 'no proxy';for(var c=p.getClass();c!=null;c=c.getSuperclass()){try{var f=c.getDeclaredField('invalidFingerprints');f.setAccessible(true);return 'heard '+f.get(p);}catch(x){}}return 'no list';})()
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /time set 6000
+cmd /tp @s 0.5 -60 0.5 0 50
+wait 40
+expect ^holds techreborn:[a-z_]*iron_furnace[a-z_]*$ :: (function(){var out='none';server.executeBlocking(function(){try{var R=Java.type('net.minecraft.core.registries.BuiltInRegistries');var p=server.getPlayerList().getPlayers().get(0);var it=R.ITEM.keySet().iterator(),id=null;while(it.hasNext()){var k=it.next();if(k.getNamespace()=='techreborn'&&String(k.getPath()).indexOf('iron_furnace')>=0){id=k;break;}}if(id==null){out='no iron furnace';return;}p.setItemInHand(Java.type('net.minecraft.world.InteractionHand').MAIN_HAND,new (Java.type('net.minecraft.world.item.ItemStack'))(R.ITEM.get(id)));out='holds '+id;}catch(e){out='err '+e;}});return out;})()
+wait 20
+use
+expect within 10 ^placed techreborn:[a-z_]*iron_furnace[a-z_]* tile true$ :: (function(){var out='none';server.executeBlocking(function(){try{var L=server.overworld(),at=new (Java.type('net.minecraft.core.BlockPos'))(0,-60,1);out='placed '+Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK.getKey(L.getBlockState(at).getBlock())+' tile '+(L.getBlockEntity(at)!=null);}catch(e){out='err '+e;}});return out;})()
+cmd /item replace entity @s weapon.mainhand with minecraft:air
+cmd /tp @s 0.5 -60 -0.7 0 25
+wait 40
+shot late-fingerprint1122-furnace
+expect ^aims at techreborn:[a-z_]*iron_furnace[a-z_]*$ :: (function(){var h=mc.hitResult;return 'aims at '+Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK.getKey(mc.level.getBlockState(h.getBlockPos()).getBlock());})()
+use
+expect within 10 ^window true slots (3[9]|[4-9][0-9])$ :: (function(){return 'window '+(mc.screen!=null&&mc.player.containerMenu!==mc.player.inventoryMenu)+' slots '+mc.player.containerMenu.slots.size();})()
+wait 20
+shot late-fingerprint1122-window
+logabsent NoSuchMethodError
+logabsent NoClassDefFoundError
