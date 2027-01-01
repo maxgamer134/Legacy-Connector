@@ -12,7 +12,7 @@ cmd /tp @s 0.5 -60 0.5 0 0
 js lcS=Java.type('net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen'); lcL=Java.type('org.kylebeep.legacyconnector.v1_19_2.migrate.LegacyCreativeModeTab1192'); lcB=Java.type('net.minecraft.core.registries.BuiltInRegistries').CREATIVE_MODE_TAB; 'types'
 js lcPack=function(){for(var t of lcB)if(String(lcB.getKey(t)).indexOf('mts')>=0&&t.getDisplayName().getString()=='MTS Official Vehicle Pack')return t;return null;}; 'the tab '+lcB.getKey(lcPack())
 js lcPick=function(t){var r='';mc.executeBlocking(function(){try{var m=lcS.class.getDeclaredMethod('selectTab',Java.type('net.minecraft.world.item.CreativeModeTab').class);m.setAccessible(true);m.invoke(mc.screen,t);r='picked';}catch(x){r=String(x)+' '+(x.getCause?x.getCause():'');}});return r;}; 'pick'
-js lcNames=function(){var a=[];mc.executeBlocking(function(){var i=mc.screen.getMenu().items;for(var k=0;k<i.size();k++)a.push(i.get(k).getHoverName().getString());});return a;}; 'names'
+js lcNames=function(){var a=[];mc.executeBlocking(function(){var f=mc.screen.getMenu().getClass().getDeclaredField('items');f.setAccessible(true);var i=f.get(mc.screen.getMenu());for(var k=0;k<i.size();k++)a.push(i.get(k).getHoverName().getString());});return a;}; 'names'
 js lcClick=function(k){var r='';mc.executeBlocking(function(){try{var s=mc.screen;r='clicked '+s.mouseClicked(s.getGuiLeft()-15,s.getGuiTop()+4+28*k+13,0);}catch(x){r=String(x);}});return r;}; 'click'
 js lcPart=function(a,b){return a.length>0&&a.length<b.length&&a.every(function(n){return b.indexOf(n)>=0;});}; lcApart=function(a,b){return a.every(function(n){return b.indexOf(n)<0;});}; 'compare'
 inv
