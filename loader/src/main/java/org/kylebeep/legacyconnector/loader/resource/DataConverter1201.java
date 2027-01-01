@@ -496,6 +496,8 @@ public final class DataConverter1201 {
             if (np.contains("/palladium/powers/") && root.isJsonObject()) {
                 palladiumPower(root.getAsJsonObject(), c);
             }
+            // a slot or its entities for a mod that is not there: Curios reads NeoForge's key now
+            if (dir.equals("curios") && (parts[3].startsWith("slots/") || parts[3].startsWith("entities/")) && root.isJsonObject()) conditionList(root.getAsJsonObject(), "conditions", c);
             if (np.contains("/modifiers/advancements/") && root.isJsonObject()) advancementModifierGroup(root.getAsJsonObject(), c);
             if (dir.equals("loot_modifiers") && root.isJsonObject() && !root.getAsJsonObject().has("type") && !root.getAsJsonObject().has("entries")) {
                 // Forge 36 (1.16) read a modifier without a type with the serializer registered under the modifier's own id; NeoForge requires the type

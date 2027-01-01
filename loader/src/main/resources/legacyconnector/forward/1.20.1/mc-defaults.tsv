@@ -65,3 +65,7 @@ net/minecraft/world/level/block/FlowerBlock	getSuspiciousEffects	()Lnet/minecraf
 net/minecraft/world/level/block/FlowerBlock	getSuspiciousEffects	()Lnet/minecraft/world/item/component/SuspiciousStewEffects;	FlowerEffects1201.effects	getSuspiciousEffect()Lnet/minecraft/world/effect/MobEffect;
 net/minecraft/world/level/block/SuspiciousEffectHolder	getSuspiciousEffects	()Lnet/minecraft/world/item/component/SuspiciousStewEffects;	FlowerEffects1201.effects	getEffectDuration()I
 net/minecraft/world/level/block/SuspiciousEffectHolder	getSuspiciousEffects	()Lnet/minecraft/world/item/component/SuspiciousStewEffects;	FlowerEffects1201.effects	getSuspiciousEffect()Lnet/minecraft/world/effect/MobEffect;
+# --- Curios 5 asked the item for its equip sound and the worn stack for its enchantments; Curios 9 asks an empty curio
+top/theillusivec4/curios/api/type/capability/ICurioItem	onEquipFromUse	(Ltop/theillusivec4/curios/api/SlotContext;Lnet/minecraft/world/item/ItemStack;)V	CuriosCompat.equipFromUse	-
+top/theillusivec4/curios/api/type/capability/ICurioItem	getLootingLevel	(Ltop/theillusivec4/curios/api/SlotContext;Lnet/minecraft/world/level/storage/loot/LootContext;Lnet/minecraft/world/item/ItemStack;)I	CuriosCompat.ownLooting	-
+top/theillusivec4/curios/api/type/capability/ICurioItem	getFortuneLevel	(Ltop/theillusivec4/curios/api/SlotContext;Lnet/minecraft/world/level/storage/loot/LootContext;Lnet/minecraft/world/item/ItemStack;)I	CuriosCompat.ownFortune	-
