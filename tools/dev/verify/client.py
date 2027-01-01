@@ -1661,7 +1661,7 @@ def plan_units(names, group=True):
         except (OSError, ScenarioError):
             units.append([n])
             continue
-        if not sc.mods or solo_reason(sc):
+        if not sc.mods or solo_reason(sc) or n.startswith("melts-counted"):
             units.append([n])
             continue
         key = (tuple(sorted(sc.mods)), sc.world)

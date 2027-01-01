@@ -187,8 +187,25 @@ public class EventBus implements IEventExceptionHandler {
         delegate.unregister(target);
     }
 
+    /** Trial, not for merging: who registers each melting recipe. */
+    public static final java.util.List<Object[]> TRIAL = java.util.Collections.synchronizedList(new java.util.ArrayList<>());
+
+    private static void trial(Event event) {
+        if (!event.getClass().getName().endsWith("MeltingRegisterEvent")) return;
+        StringBuilder from = new StringBuilder(Thread.currentThread().getName());
+        int n = 0;
+        for (StackTraceElement at : new Throwable().getStackTrace()) {
+            String c = at.getClassName();
+            if (c.endsWith("EventBus") || c.endsWith("RegisterEvent") || c.startsWith("java.") || c.startsWith("jdk.") || at.getMethodName().equals("registerMelting")) continue;
+            from.append(" < ").append(c.substring(c.lastIndexOf('.') + 1)).append('.').append(at.getMethodName()).append(':').append(at.getLineNumber());
+            if (++n == 7) break;
+        }
+        TRIAL.add(new Object[] {event, from.toString()});
+    }
+
     /** @return true if the event was canceled */
     public boolean post(Event event) {
+        trial(event);
         if (shutdown) return false;
         if (event instanceof org.kylebeep.legacyconnector.v1_12_2.bridge.CrossEvent1122 carried) return carried.postHome(); // another version's event: its listeners are on its own bus
         return delegate.post(event);
