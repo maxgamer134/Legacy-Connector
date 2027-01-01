@@ -29,12 +29,12 @@ class TagComparisons1122Test {
         boolean same(ItemStack a, ItemStack b);
     }
 
-    /** As Mekanism's StackUtils.equalsWildcardWithNBT: two stacks without a tag are the same before any tag is compared. */
+    /** As Mekanism's StackUtils.equalsWildcardWithNBT: whether the first has a tag decides if any are compared. */
     public static class AsksWhetherThereIsOne implements Asks {
         @Override
         public boolean same(ItemStack a, ItemStack b) {
             if (a.getItem() != b.getItem()) return false;
-            return !a.hasTagCompound() && !b.hasTagCompound() || a.getTagCompound() == b.getTagCompound() || a.getTagCompound().equals(b.getTagCompound());
+            return a.hasTagCompound() ? a.getTagCompound() == b.getTagCompound() || a.getTagCompound().equals(b.getTagCompound()) : !b.hasTagCompound();
         }
     }
 
@@ -47,6 +47,24 @@ class TagComparisons1122Test {
 
         static boolean match(NBTTagCompound a, NBTTagCompound b) {
             return a == null && b == null || a != null && b != null && a.equals(b);
+        }
+    }
+
+    /** As the key of Applied Energistics' item lists, AESharedItemStack.compareNBT: the order of two stacks is that of their tag objects. */
+    public static class Sorts implements Asks, java.util.Comparator<ItemStack> {
+        public static final NBTTagCompound LOW = new NBTTagCompound();
+
+        @Override
+        public boolean same(ItemStack a, ItemStack b) {
+            return compare(a, b) == 0;
+        }
+
+        @Override
+        public int compare(ItemStack a, ItemStack b) {
+            if (a.getTagCompound() == b.getTagCompound()) return 0;
+            if (a.getTagCompound() == LOW) return -1;
+            if (b.getTagCompound() == LOW) return 1;
+            return System.identityHashCode(a.getTagCompound()) - System.identityHashCode(b.getTagCompound());
         }
     }
 
@@ -125,6 +143,30 @@ class TagComparisons1122Test {
     @Test
     void oneThatHandsBothTagsOn() throws Exception {
         tellsApart(HandsBothOn.class);
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void oneThatSortsByTheTagObject() throws Exception {
+        Asks mod = mod(Sorts.class);
+        assertEquals(1, changed);
+        assertFalse(mod.same(compass(1), compass(2)), "two places");
+        assertFalse(mod.same(compass(1), plain()), "a place and none");
+        assertFalse(mod.same(plain(), compass(1)), "none and a place");
+        assertTrue(mod.same(compass(1), compass(1)), "one place");
+        assertTrue(mod.same(plain(), plain()));
+        ItemStack own = tagged(compass(1), 1);
+        assertTrue(mod.same(own, own));
+        assertFalse(mod.same(own, tagged(compass(1), 1)), "two tag objects are two, as in the old game");
+        var list = new java.util.concurrent.ConcurrentSkipListMap<ItemStack, Integer>((java.util.Comparator<ItemStack>) mod);
+        for (int place : new int[] {1, 2, 1, 3, 2, 1}) list.merge(compass(place), 1, Integer::sum);
+        list.merge(plain(), 1, Integer::sum);
+        System.gc();
+        assertEquals(java.util.Arrays.asList(3, 2, 1, 1), java.util.Arrays.asList(list.get(compass(1)), list.get(compass(2)), list.get(compass(3)), list.get(plain())));
+        ItemStack bound = compass(1);
+        bound.setTagCompound((NBTTagCompound) mod.getClass().getField("LOW").get(null));
+        assertTrue(((java.util.Comparator<ItemStack>) mod).compare(bound, compass(1)) < 0, "a mod's own mark is still known");
+        assertNull(compass(1).getTagCompound());
     }
 
     @Test

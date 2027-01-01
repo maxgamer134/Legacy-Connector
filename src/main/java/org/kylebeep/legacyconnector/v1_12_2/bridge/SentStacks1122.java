@@ -81,6 +81,40 @@ public final class SentStacks1122 {
         return stack.hasTagCompound() || comparedTag(stack) != null;
     }
 
+    /** The parts of a stack without a tag and the object that stands for them; a stack that was asked holds it, so it lasts as long as an order needs it. */
+    private record Ordered(DataComponentPatch parts, NBTTagCompound tag) {}
+
+    private static final java.util.Map<DataComponentPatch, java.lang.ref.WeakReference<Ordered>> ORDERED = new java.util.WeakHashMap<>();
+
+    /**
+     * The tag of a stack where a mod sorts stacks by which object their tag is ({@code TagComparisons}). Without a tag all stacks of an item are one to it;
+     * those with parts no tag says answer one object for the same parts. Not to be written into. The answer never depends on who asks: a sorted list
+     * would lose its entries.
+     */
+    public static NBTTagCompound orderedTag(ItemStack stack) {
+        NBTTagCompound tag = stack.getTagCompound();
+        if (tag != null) return tag;
+        DataComponentPatch parts = unsaid(stack);
+        if (parts == null) return null;
+        synchronized (ORDERED) {
+            var held = ORDERED.get(parts);
+            Ordered one = held == null ? null : held.get();
+            if (one == null) {
+                // the map's key has to be the instance the entry itself holds
+                ORDERED.remove(parts);
+                one = new Ordered(parts, new NBTTagCompound());
+                ORDERED.put(parts, new java.lang.ref.WeakReference<>(one));
+            }
+            stack.mcc$ordered = one;
+            return one.tag();
+        }
+    }
+
+    /** {@code hasTagCompound} beside {@link #orderedTag}. */
+    public static boolean hasOrderedTag(ItemStack stack) {
+        return orderedTag(stack) != null;
+    }
+
     private static DataComponentPatch more(ItemStack stack) {
         DataComponentPatch more = unsaid(stack);
         return more == null || org.kylebeep.legacyconnector.core.flatten.RecipeCallers.matching() ? null : more;
