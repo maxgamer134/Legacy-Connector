@@ -31,6 +31,10 @@ class OneWayRecipesTest {
                 'I', legacyconnector.v1_12_2.net.minecraft.init.Items.IRON_INGOT, 'B', legacyconnector.v1_12_2.net.minecraft.init.Items.BONE);
         r.setRegistryName(new legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation("onewaytest", "r"));
         if (mirrored != null) r.setMirrored(mirrored);
+        return of1122(r);
+    }
+
+    private static JsonObject of1122(legacyconnector.v1_12_2.net.minecraft.item.crafting.IRecipe r) throws ReflectiveOperationException {
         var m = Class.forName("org.kylebeep.legacyconnector.v1_12_2.bridge.RecipeBridge1122").getDeclaredMethod("inPlace", legacyconnector.v1_12_2.net.minecraft.item.crafting.IRecipe.class);
         m.setAccessible(true);
         byte[] json = (byte[]) m.invoke(null, r);
@@ -62,6 +66,21 @@ class OneWayRecipesTest {
         ItemStack iron = new ItemStack(Items.IRON_INGOT), bone = new ItemStack(Items.BONE);
         assertEquals(true, recipe.matches(CraftingInput.of(2, 1, List.of(iron, bone)), null), json.toString());
         assertEquals(mirroredToo, recipe.matches(CraftingInput.of(2, 1, List.of(bone, iron)), null), json.toString());
+    }
+
+    @Test
+    void recipeFilesOf1122() throws ReflectiveOperationException {
+        var mod = new legacyconnector.v1_12_2.net.minecraftforge.common.crafting.JsonContext("onewaytest");
+        for (String mirrored : List.of("", "\"mirrored\": true,", "\"mirrored\": false,")) {
+            for (String type : List.of("forge:ore_shaped", "minecraft:crafting_shaped")) {
+                var r = legacyconnector.v1_12_2.net.minecraftforge.common.crafting.CraftingHelper.getRecipe(JsonParser.parseString("{\"type\": \"" + type + "\", " + mirrored
+                        + "\"pattern\": [\"IB\"], \"key\": {\"I\": {\"item\": \"minecraft:iron_ingot\"}, \"B\": {\"item\": \"minecraft:bone\"}},"
+                        + "\"result\": {\"item\": \"minecraft:diamond\"}}").getAsJsonObject(), mod);
+                r.setRegistryName(new legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation("onewaytest", "f"));
+                // the game's own type never read the word
+                made(of1122(r), !mirrored.contains("false") || type.startsWith("minecraft:"));
+            }
+        }
     }
 
     @Test
