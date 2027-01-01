@@ -23,3 +23,18 @@ shot vanillabackport-camelhusk
 js lcHeard.clear();SV(function(){FIND('minecraft:camel_husk').standUp();return 'up';})
 wait 30
 expect ^STAND minecraft:entity\.camel_husk\.stand$ :: 'STAND '+T('java.lang.String').join(' ',lcHeard)
+# its spear: the mod makes an arm pose and a way of using an item of its own and asks the game for them by name whenever an arm is drawn
+cmd /kill @e[type=minecraft:camel_husk]
+cmd /give @s minecraft:iron_spear
+slot 0
+wait 20
+expect ^POSE\x20\w*SPEAR\x20USE\x20\w*REAL_SPEAR\x20HAND\x20minecraft:iron_spear$ :: (function(){try{var P='com.blackgear.vanillabackport.common.api.extensions.entity.arms.',h=mc.player.getMainHandItem();return 'POSE '+T(P+'ArmPoses').SPEAR.get().name()+' USE '+h.getUseAnimation().name()+' HAND '+B.ITEM.getKey(h.getItem());}catch(x){return 'ERR '+x;}})()
+expect ^cam$ :: (function(){mc.options.setCameraType(T('net.minecraft.client.CameraType').THIRD_PERSON_FRONT);return 'cam';})()
+wait 10
+# judge: right = the player holds the spear upright in the hand; wrong = no spear, a missing texture
+shot vanillabackport-spear
+js mc.options.keyUse.setDown(true); 'pressed'
+wait 20
+# judge: right = the arm is raised and the spear points forward; wrong = the arm hangs down as in the picture before
+shot vanillabackport-spear-used
+js mc.options.keyUse.setDown(false); 'released'
