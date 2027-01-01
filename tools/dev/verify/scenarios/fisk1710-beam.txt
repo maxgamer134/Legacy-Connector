@@ -7,7 +7,6 @@
 # GL_CULL_FACE off). In third person the block entity dispatcher's copy of the drawing origin stayed at the camera.
 # Never run when written. Judge the shots: the beam leaves the chest (third person) or a little below the view (first person), its glow fades out softly.
 mods: 1.7.10 FiskHeroes-1.7.10-2.4.0
-web: raw.githubusercontent.com
 failures: all
 wait 60
 cmd /time set noon

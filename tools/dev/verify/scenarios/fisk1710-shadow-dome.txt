@@ -4,7 +4,6 @@
 # client list) the client level answers sky light 2 inside it and 15 outside; the shot after the chunks are rebuilt shows the ground under the dome dark
 # and the ground outside it lit. Run it with and without the perf mods (Sodium).
 mods: 1.7.10 FiskHeroes-1.7.10-2.4.0
-web: raw.githubusercontent.com
 cmd /time set noon
 cmd /fill -24 148 -8 24 148 40 minecraft:stone
 cmd /tp @s 0.5 149 0.5 0 30

@@ -6,7 +6,6 @@
 # lists); the count is the hook's (the mod sums every list but the last, so its own layer 4 is not in it, as in 1.7.10); after frames drawn none of them died (a particle that fails to draw is killed) and the shot shows blue flames in front of the player
 # (the scenario lets them live 400 ticks).
 mods: 1.7.10 FiskHeroes-1.7.10-2.4.0
-web: raw.githubusercontent.com
 cmd /fill -4 148 -4 4 148 8 minecraft:stone
 cmd /tp @s 0.5 149 0.5 0 0
 wait 40

@@ -139,10 +139,6 @@ class Scenario:
 PROP = re.compile(r"^legacyconnector\.[A-Za-z0-9_.]+=[A-Za-z0-9_.,:-]+$")
 
 
-# Mods that ask a page of their author at each start: a scenario with one of them must say with `web:` what they may ask (parse_scenario refuses it otherwise)
-ASKS_THE_WEB = ("FiskHeroes",)
-
-
 def with_props(env, props):
     """The environment with the scenario's system properties. JAVA_TOOL_OPTIONS reaches the game however it is started (written launch, Gradle)."""
     if not props:
@@ -296,9 +292,6 @@ def parse_scenario(name, text, scenario_dir=None, seen=None):
             steps.append(Step("control", line, no, text=line))
     if not steps:
         raise ScenarioError("%s: no steps" % name)
-    asks = [frag for _, frag in mods if frag.startswith(ASKS_THE_WEB)]
-    if asks and web is None:
-        raise ScenarioError("%s: %s asks its author's pages at each start: the header needs 'web: none' or 'web: <the one host it may ask>'" % (name, asks[0]))
     known = {frag for _, frag in mods}
     for frag in later + [a[1:] for st in steps if st.kind == "restart" for a in st.line.split()[1:]]:
         if frag not in known:

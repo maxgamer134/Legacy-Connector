@@ -4,7 +4,6 @@
 # (InventoryScreenEntityHookMixin). Checks: the place holds the hook; the local player's legacy view has yOffset 1.62 and is lifted 0; a pig (yOffset 0)
 # is lifted -1.62, as 1.7.10 with the mod drew it; the inventory shot shows the player in its box.
 mods: 1.7.10 FiskHeroes-1.7.10-2.4.0
-web: raw.githubusercontent.com
 cmd /fill -4 148 -4 4 148 8 minecraft:stone
 cmd /tp @s 0.5 149 0.5 0 0
 wait 40

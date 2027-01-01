@@ -5,7 +5,6 @@
 # (the game's arm) and wearing Fisk's Falcon suit (equipped as in fisk1710-heropack: the suit's arm), with no hook failure. GuiInventory.drawEntityOnScreen's scale and x
 # (INVENTORY_ENTITY_SCALE, INVENTORY_ENTITY_X): the scale 30 becomes 15 at size 2, x stays; a shot of the survival inventory (the player drawn in its box).
 mods: 1.7.10 FiskHeroes-1.7.10-2.4.0
-web: raw.githubusercontent.com
 cmd /fill -4 148 -4 4 148 4 minecraft:stone
 cmd /tp @s 0.5 149 0.5 0 30
 wait 40
