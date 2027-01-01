@@ -26,6 +26,8 @@ expect within 120 ^BUILT fossil as the original :: OB.compare('fossil')
 expect within 120 ^BUILT mushroom as the original :: OB.compare('mushroom')
 expect within 120 ^BUILT mushroom brown as the original :: OB.compare('mushroom brown')
 expect within 120 ^BUILT mushroom red as the original :: OB.compare('mushroom red')
+# in a running world today's blocks close the faces between two caps when the mushroom tells its neighbours; nothing else may differ
+expect within 120 ^TOLD 1197 blocks, faces closed between caps [1-9]\d*, other 0$ :: (OB.was = OB.was || OB.told())
 expect within 120 ^BUILT glowstone as the original :: OB.compare('glowstone')
 expect within 120 ^BUILT well as the original :: OB.compare('well')
 expect within 120 ^BUILT ice spike as the original :: OB.compare('ice spike')

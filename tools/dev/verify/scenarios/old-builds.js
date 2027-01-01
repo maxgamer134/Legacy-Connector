@@ -13,7 +13,8 @@ var OB = (function () {
         'fossil': function () { return new (J(G + 'WorldGenFossils'))(); },
         'mushroom': function () { return new (J(G + 'WorldGenBigMushroom')['()'])(); },
         'mushroom brown': function () { return new (J(G + 'WorldGenBigMushroom')['(' + V + 'block.Block)'])(OldBlocks.BROWN_MUSHROOM_BLOCK); },
-        'mushroom red': function () { return new (J(G + 'WorldGenBigMushroom')['(' + V + 'block.Block)'])(OldBlocks.RED_MUSHROOM_BLOCK); },
+        'mushroom red': function () { return quiet(new (J(G + 'WorldGenBigMushroom')['(' + V + 'block.Block)'])(OldBlocks.RED_MUSHROOM_BLOCK)); },
+        'mushroom red told': function () { return new (J(G + 'WorldGenBigMushroom')['(' + V + 'block.Block)'])(OldBlocks.RED_MUSHROOM_BLOCK); },
         'glowstone': function () { return new (J(G + 'WorldGenGlowStone2'))(); },
         'well': function () { return new (J(G + 'WorldGenDesertWells'))(); },
         'ice spike': function () { return new (J(G + 'WorldGenIceSpike'))(); },
@@ -23,6 +24,14 @@ var OB = (function () {
         'podium': function () { return new (J(G + 'WorldGenEndPodium'))(false); },
         'podium active': function () { return new (J(G + 'WorldGenEndPodium'))(true); }
     };
+
+    /** A mushroom that tells its neighbours, in a running world, has the faces between two caps closed by today's blocks; without telling it is compared as it was built. See told. */
+    function quiet(generator) {
+        var tells = J(G + 'WorldGenerator').class.getDeclaredField('doBlockNotify');
+        tells.setAccessible(true);
+        tells.set(generator, false);
+        return generator;
+    }
 
     function onServer(work) {
         var out = null;
@@ -144,7 +153,7 @@ var OB = (function () {
             if (!c[3].hasBlockEntity()) return;
             var tile = level.getBlockEntity(new (Pos['(int,int,int)'])(c[0], c[1], c[2])), what = null;
             if (tile instanceof J('net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity')) {
-                what = (tile.getLootTable() === null ? null : tile.getLootTable().location()) + ' ' + J('java.lang.String').valueOf(Big.valueOf(tile.getLootTableSeed()));
+                what = (tile.getLootTable() === null ? null : tile.getLootTable().location()) + ' ' + J('java.lang.Long').toString(tile.getLootTableSeed());
             } else if (tile instanceof J('net.minecraft.world.level.block.entity.SpawnerBlockEntity')) {
                 what = tile.saveWithoutMetadata(level.registryAccess()).getCompound('SpawnData').getCompound('entity').getString('id');
             }
@@ -185,6 +194,34 @@ var OB = (function () {
         return done[name];
     }
 
+    /** The red mushroom as a mod grows it, which tells the neighbours, beside the same one without: only faces that touch another cap may be closed. */
+    function told() {
+        return onServer(function (player) {
+            var level = player.serverLevel(), faces = J('net.minecraft.world.level.block.PipeBlock').PROPERTY_BY_DIRECTION, sides = J('net.minecraft.core.Direction').values(), closed = 0, other = 0, blocks = 0;
+            for (var i = 0; i < CALLS; i++) {
+                var was = {};
+                call(level, 'mushroom red', i);
+                left.forEach(function (c) { was[c[0] + ' ' + c[1] + ' ' + c[2]] = c[3]; });
+                var before = left.length;
+                call(level, 'mushroom red told', i);
+                if (left.length !== before) other++;
+                left.forEach(function (c) {
+                    var then = was[c[0] + ' ' + c[1] + ' ' + c[2]], now = c[3];
+                    blocks++;
+                    if (!then || then.getBlock() !== now.getBlock()) { other++; return; }
+                    if (then === now) return;
+                    for (var k = 0; k < sides.length; k++) {
+                        var face = faces.get(sides[k]);
+                        if (then.getValue(face) === now.getValue(face)) continue;
+                        var beside = level.getBlockState(new (Pos['(int,int,int)'])(c[0], c[1], c[2]).relative(sides[k]));
+                        if (now.getValue(face) == false && beside.getBlock() === now.getBlock()) closed++; else other++;
+                    }
+                });
+            }
+            return 'TOLD ' + blocks + ' blocks, faces closed between caps ' + closed + ', other ' + other;
+        });
+    }
+
     /** One of them to look at: alone in the air, or (ground) in its land; a dungeon cut open. */
     function show(name, ground) {
         return onServer(function (player) {
@@ -218,5 +255,5 @@ var OB = (function () {
         });
     }
 
-    return {create: create, compare: compare, show: show};
+    return {create: create, compare: compare, told: told, show: show};
 })();
