@@ -49,11 +49,23 @@ public final class NetworkBridge {
      */
     static LegacyPayload simple(String name, byte[] data) {
         Channel channel = CHANNELS.get(name);
-        if (channel == null || data.length == 0) return null;
+        if (channel == null || channel.ownCodec || data.length == 0) return null;
         for (int d : channel.types.keySet()) {
             if ((byte) d == data[0]) return new LegacyPayload(VERSION, name, d, java.util.Arrays.copyOfRange(data, 1, data.length));
         }
         return null;
+    }
+
+    /** The pipelines of a message channel, which are made when someone looks into them; null when there is no such channel. */
+    static java.util.EnumMap<Side, legacyconnector.v1_7_10.cpw.mods.fml.common.network.FMLEmbeddedChannel> pipelines(String name) {
+        Channel channel = CHANNELS.get(name);
+        return channel == null ? null : channel.pipelines;
+    }
+
+    /** Whether the pipelines this name has are those of a message channel. */
+    static boolean piped(String name) {
+        Channel channel = CHANNELS.get(name);
+        return channel != null && channel.piped;
     }
 
     public static Channel channel(String name) {
@@ -89,6 +101,11 @@ public final class NetworkBridge {
 
     public static final class Channel {
         private final String name;
+        public volatile java.util.EnumMap<Side, legacyconnector.v1_7_10.cpw.mods.fml.common.network.FMLEmbeddedChannel> pipelines;
+        /** The pipelines are made. */
+        public volatile boolean piped;
+        /** ... by a class of the mod's own, which may write its messages another way. */
+        public volatile boolean ownCodec;
         private final Map<Integer, Class<? extends IMessage>> types = new ConcurrentHashMap<>();
         private final Map<Class<?>, Integer> discriminators = new ConcurrentHashMap<>();
         private final Map<Integer, IMessageHandler<IMessage, IMessage>> serverHandlers = new ConcurrentHashMap<>();
@@ -114,10 +131,20 @@ public final class NetworkBridge {
             (side == Side.SERVER ? serverByType : clientByType).put(type, (IMessageHandler<IMessage, IMessage>) handler);
         }
 
+        /** The number a message travels under, or null. A subclass of a registered message travels as the registered type (MCHeli registers W_PacketBase and sends its subclasses). */
+        private Integer number(Class<?> type) {
+            Integer d = null;
+            for (Class<?> c = type; d == null && c != null && c != Object.class; c = c.getSuperclass()) d = discriminators.get(c);
+            return d;
+        }
+
+        /** Whether {@code registerMessage} was told of the type. */
+        public boolean knows(Class<? extends IMessage> type) {
+            return number(type) != null;
+        }
+
         private LegacyPayload encode(IMessage message) {
-            Integer d = discriminators.get(message.getClass());
-            // a subclass of a registered message travels as the registered type (MCHeli registers W_PacketBase and sends its subclasses)
-            for (Class<?> c = message.getClass().getSuperclass(); d == null && c != null && c != Object.class; c = c.getSuperclass()) d = discriminators.get(c);
+            Integer d = number(message.getClass());
             if (d == null) throw new IllegalArgumentException("Message " + message.getClass().getName() + " is not registered on channel " + name);
             ByteBuf buf = org.kylebeep.legacyconnector.core.network.LegacyBuffers.buffer();
             try {
