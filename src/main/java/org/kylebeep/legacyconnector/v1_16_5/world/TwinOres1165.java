@@ -149,6 +149,17 @@ public final class TwinOres1165 {
                 && Forge1201Runtime.upTo1165(namespace);
     }
 
+    /** A block that is called an ore and gets no variant here may have got one by an earlier build's rule: what was saved under its name is the block. */
+    static void former(ResourceLocation id) {
+        if (id.getPath().contains("deepslate") || !org.kylebeep.legacyconnector.core.TwinNames.soundsLikeOre(id)) return;
+        ResourceLocation form = id.withSuffix(org.kylebeep.legacyconnector.core.TwinNames.SUFFIX);
+        if (BuiltInRegistries.BLOCK.containsKey(form)) return;
+        for (var registry : List.<net.minecraft.core.Registry<?>>of(BuiltInRegistries.BLOCK, BuiltInRegistries.ITEM)) {
+            if (registry.resolve(form).equals(form)) registry.addAlias(form, id);
+            org.kylebeep.legacyconnector.core.TwinNames.note("1.16.5", registry, form, id);
+        }
+    }
+
     private static void onRegister(RegisterEvent event) {
         if (!enabled()) return;
         if (event.getRegistryKey().equals(Registries.BLOCK)) {
@@ -156,7 +167,10 @@ public final class TwinOres1165 {
             for (var entry : BuiltInRegistries.BLOCK.entrySet()) {
                 ResourceLocation id = entry.getKey().location();
                 if (!is1165Namespace(id.getNamespace())) continue;
-                if (!isStoneOrePath(id.getPath()) || !isCube(entry.getValue())) continue;
+                if (!isStoneOrePath(id.getPath()) || !isCube(entry.getValue())) {
+                    former(id);
+                    continue;
+                }
                 ResourceLocation deepslateSuffix = ResourceLocation.fromNamespaceAndPath(id.getNamespace(), id.getPath() + "_deepslate");
                 ResourceLocation deepslatePrefix = ResourceLocation.fromNamespaceAndPath(id.getNamespace(), "deepslate_" + id.getPath());
                 if (BuiltInRegistries.BLOCK.containsKey(deepslateSuffix) || BuiltInRegistries.BLOCK.containsKey(deepslatePrefix)) continue;
