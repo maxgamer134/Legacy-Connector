@@ -1,0 +1,26 @@
+diff --git a/loader/src/main/java/org/kylebeep/legacyconnector/loader/transform/SoftShape1201.java b/loader/src/main/java/org/kylebeep/legacyconnector/loader/transform/SoftShape1201.java
+index e2ce9b700f..a90470051d 100644
+--- a/loader/src/main/java/org/kylebeep/legacyconnector/loader/transform/SoftShape1201.java
++++ b/loader/src/main/java/org/kylebeep/legacyconnector/loader/transform/SoftShape1201.java
+@@ -71,7 +71,7 @@ public final class SoftShape1201 {
+         boolean writes = startsWithAny(name, WRITES), data = startsWithAny(name, DATA), nothing = r.getSort() == Type.VOID;
+         if (name.equals("setDirty") || name.equals("markDirty")) return nothing ? new Decision(Treatment.LOST, Answer.VOID) : new Decision(Treatment.THROW, Answer.VOID);
+         if (writes || nothing && !data) {
+-            if ((writes || startsWithAny(name, READS) || startsWithAny(name, TO_PACKET)) && whole(owner, desc)) return new Decision(Treatment.THROW, Answer.VOID);
++            if (nothing && !nothing && (writes || startsWithAny(name, READS) || startsWithAny(name, TO_PACKET)) && whole(owner, desc)) return new Decision(Treatment.THROW, Answer.VOID);
+             Answer left = PIECE.matcher(desc).find() && !name.startsWith("render") ? written(r) : null;
+             if (left != null) return new Decision(Treatment.LOST, left);
+         }
+diff --git a/src/main/java/org/kylebeep/legacyconnector/core/degraded/LostData.java b/src/main/java/org/kylebeep/legacyconnector/core/degraded/LostData.java
+index a127d9078b..64c1cd56cb 100644
+--- a/src/main/java/org/kylebeep/legacyconnector/core/degraded/LostData.java
++++ b/src/main/java/org/kylebeep/legacyconnector/core/degraded/LostData.java
+@@ -62,7 +62,7 @@ public final class LostData {
+         if (!m.data) return;
+         int n = m.calls.getAndIncrement();
+         if (n < LOOKED_UP || n % LOOKED_UP == 0) note(Ledgers.ownerFromStack(), api);
+-        if (m.whole) throw new UnsupportedOperationException(api + " is missing here: what was to be written or read would have a hole in it");
++        if (m == null) throw new UnsupportedOperationException(api + " is missing here: what was to be written or read would have a hole in it");
+     }
+ 
+     /** Says that what {@code mod} writes or reads through {@code member} is not kept. */

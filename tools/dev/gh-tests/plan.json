@@ -1,0 +1,43 @@
+{
+ "main": [
+  "*LostDataTest",
+  "*HttpUtil1710Test",
+  "*SharedArrayTagTest",
+  "*ServerPacketBytes1710Test"
+ ],
+ "loader": [
+  "*SoftShape1201Test",
+  "*SoftLink1201Test"
+ ],
+ "controls": [
+  {
+   "name": "told",
+   "patch": "tools/dev/gh-tests/control1.patch",
+   "main": [
+    "*LostDataTest",
+    "*HttpUtil1710Test"
+   ],
+   "loader": [
+    "*SoftShape1201Test"
+   ]
+  },
+  {
+   "name": "whole",
+   "patch": "tools/dev/gh-tests/control2.patch",
+   "main": [
+    "*LostDataTest"
+   ],
+   "loader": [
+    "*SoftShape1201Test"
+   ]
+  },
+  {
+   "name": "packets",
+   "patch": "tools/dev/gh-tests/control3.patch",
+   "main": [
+    "*ServerPacketBytes1710Test"
+   ],
+   "loader": []
+  }
+ ]
+}

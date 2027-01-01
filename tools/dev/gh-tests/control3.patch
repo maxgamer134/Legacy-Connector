@@ -1,0 +1,73 @@
+diff --git a/src/main/java/legacyconnector/v1_7_10/net/minecraft/network/play/server/S07PacketRespawn.java b/src/main/java/legacyconnector/v1_7_10/net/minecraft/network/play/server/S07PacketRespawn.java
+index 6f3c3c4908..b67e8b2db4 100644
+--- a/src/main/java/legacyconnector/v1_7_10/net/minecraft/network/play/server/S07PacketRespawn.java
++++ b/src/main/java/legacyconnector/v1_7_10/net/minecraft/network/play/server/S07PacketRespawn.java
+@@ -39,10 +39,6 @@ public class S07PacketRespawn extends Packet {
+ 
+     @Override
+     public void writePacketData(PacketBuffer data) throws IOException {
+-        data.writeInt(dimension);
+-        data.writeByte(difficulty.getDifficultyId());
+-        data.writeByte(gameType.getID());
+-        data.writeStringToBuffer(worldType.getWorldTypeName());
+     }
+ 
+     public int func_149082_c() {
+diff --git a/src/main/java/legacyconnector/v1_7_10/net/minecraft/network/play/server/S1DPacketEntityEffect.java b/src/main/java/legacyconnector/v1_7_10/net/minecraft/network/play/server/S1DPacketEntityEffect.java
+index ac5855bd50..2d2c10a7d1 100644
+--- a/src/main/java/legacyconnector/v1_7_10/net/minecraft/network/play/server/S1DPacketEntityEffect.java
++++ b/src/main/java/legacyconnector/v1_7_10/net/minecraft/network/play/server/S1DPacketEntityEffect.java
+@@ -35,10 +35,6 @@ public class S1DPacketEntityEffect extends Packet {
+ 
+     @Override
+     public void writePacketData(PacketBuffer data) throws IOException {
+-        data.writeInt(entityId);
+-        data.writeByte(id);
+-        data.writeByte(amplifier);
+-        data.writeShort(duration);
+     }
+ 
+     /** Whether the effect never runs out on the client's display. */
+diff --git a/src/main/java/legacyconnector/v1_7_10/net/minecraft/network/play/server/S1FPacketSetExperience.java b/src/main/java/legacyconnector/v1_7_10/net/minecraft/network/play/server/S1FPacketSetExperience.java
+index 6cfc864640..76454afd10 100644
+--- a/src/main/java/legacyconnector/v1_7_10/net/minecraft/network/play/server/S1FPacketSetExperience.java
++++ b/src/main/java/legacyconnector/v1_7_10/net/minecraft/network/play/server/S1FPacketSetExperience.java
+@@ -28,9 +28,6 @@ public class S1FPacketSetExperience extends Packet {
+ 
+     @Override
+     public void writePacketData(PacketBuffer data) throws IOException {
+-        data.writeFloat(progress);
+-        data.writeShort(level);
+-        data.writeShort(total);
+     }
+ 
+     public float func_149397_c() {
+diff --git a/src/main/java/legacyconnector/v1_7_10/net/minecraft/network/play/server/S2BPacketChangeGameState.java b/src/main/java/legacyconnector/v1_7_10/net/minecraft/network/play/server/S2BPacketChangeGameState.java
+index 7a28af89ee..f0db724f2b 100644
+--- a/src/main/java/legacyconnector/v1_7_10/net/minecraft/network/play/server/S2BPacketChangeGameState.java
++++ b/src/main/java/legacyconnector/v1_7_10/net/minecraft/network/play/server/S2BPacketChangeGameState.java
+@@ -28,8 +28,6 @@ public class S2BPacketChangeGameState extends Packet {
+ 
+     @Override
+     public void writePacketData(PacketBuffer data) throws IOException {
+-        data.writeByte(state);
+-        data.writeFloat(value);
+     }
+ 
+     public int func_149138_c() {
+diff --git a/src/main/java/legacyconnector/v1_7_10/net/minecraft/network/play/server/S35PacketUpdateTileEntity.java b/src/main/java/legacyconnector/v1_7_10/net/minecraft/network/play/server/S35PacketUpdateTileEntity.java
+index d57f52583e..72375dc02b 100644
+--- a/src/main/java/legacyconnector/v1_7_10/net/minecraft/network/play/server/S35PacketUpdateTileEntity.java
++++ b/src/main/java/legacyconnector/v1_7_10/net/minecraft/network/play/server/S35PacketUpdateTileEntity.java
+@@ -36,11 +36,6 @@ public class S35PacketUpdateTileEntity extends Packet {
+ 
+     @Override
+     public void writePacketData(PacketBuffer data) throws IOException {
+-        data.writeInt(x);
+-        data.writeShort(y);
+-        data.writeInt(z);
+-        data.writeByte((byte) metadata);
+-        data.writeNBTTagCompoundToBuffer(nbt);
+     }
+ 
+     public int getX() {

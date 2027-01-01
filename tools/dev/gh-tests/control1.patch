@@ -1,0 +1,38 @@
+diff --git a/loader/src/main/java/org/kylebeep/legacyconnector/loader/transform/SoftShape1201.java b/loader/src/main/java/org/kylebeep/legacyconnector/loader/transform/SoftShape1201.java
+index e2ce9b700f..ef8ae12e85 100644
+--- a/loader/src/main/java/org/kylebeep/legacyconnector/loader/transform/SoftShape1201.java
++++ b/loader/src/main/java/org/kylebeep/legacyconnector/loader/transform/SoftShape1201.java
+@@ -73,7 +73,7 @@ public final class SoftShape1201 {
+         if (writes || nothing && !data) {
+             if ((writes || startsWithAny(name, READS) || startsWithAny(name, TO_PACKET)) && whole(owner, desc)) return new Decision(Treatment.THROW, Answer.VOID);
+             Answer left = PIECE.matcher(desc).find() && !name.startsWith("render") ? written(r) : null;
+-            if (left != null) return new Decision(Treatment.LOST, left);
++            if (left == null) return new Decision(Treatment.LOST, left);
+         }
+         if (r.getSort() == Type.VOID) return data ? new Decision(Treatment.THROW, Answer.VOID) : new Decision(Treatment.NOOP, Answer.VOID);
+         if (data || startsWithAny(name, FACTORY)) return new Decision(Treatment.THROW, Answer.VOID);
+diff --git a/src/main/java/legacyconnector/v1_7_10/net/minecraft/util/HttpUtil.java b/src/main/java/legacyconnector/v1_7_10/net/minecraft/util/HttpUtil.java
+index ad21114c3c..3b1c0a47da 100644
+--- a/src/main/java/legacyconnector/v1_7_10/net/minecraft/util/HttpUtil.java
++++ b/src/main/java/legacyconnector/v1_7_10/net/minecraft/util/HttpUtil.java
+@@ -85,7 +85,6 @@ public class HttpUtil {
+         Thread thread = new Thread(() -> download(file, url, listener, requestProperties, maxSize, progress, proxy),
+                 "File Downloader #" + downloadThreadsStarted.incrementAndGet());
+         thread.setDaemon(true);
+-        thread.start();
+     }
+ 
+     private static void download(File file, String url, DownloadListener listener, Map requestProperties, int maxSize, IProgressUpdate progress, Proxy proxy) {
+diff --git a/src/main/java/org/kylebeep/legacyconnector/core/degraded/LostData.java b/src/main/java/org/kylebeep/legacyconnector/core/degraded/LostData.java
+index a127d9078b..b02e4d371d 100644
+--- a/src/main/java/org/kylebeep/legacyconnector/core/degraded/LostData.java
++++ b/src/main/java/org/kylebeep/legacyconnector/core/degraded/LostData.java
+@@ -59,7 +59,7 @@ public final class LostData {
+     public static void stub(String api) {
+         Member m = MEMBERS.get(api);
+         if (m == null) m = MEMBERS.computeIfAbsent(api, k -> new Member(isData(k), isWhole(k), new AtomicInteger()));
+-        if (!m.data) return;
++        if (m != null) return;
+         int n = m.calls.getAndIncrement();
+         if (n < LOOKED_UP || n % LOOKED_UP == 0) note(Ledgers.ownerFromStack(), api);
+         if (m.whole) throw new UnsupportedOperationException(api + " is missing here: what was to be written or read would have a hole in it");
