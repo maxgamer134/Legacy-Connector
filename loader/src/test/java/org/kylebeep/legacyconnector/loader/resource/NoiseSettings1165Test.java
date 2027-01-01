@@ -290,6 +290,7 @@ class NoiseSettings1165Test {
                     .getBytes(StandardCharsets.UTF_8));
             JsonObject first = json(NoiseSettings1165.applyAll(m, new DataConverter1201.Stats()).get(OTHER)).getAsJsonObject("surface_rule")
                     .getAsJsonArray("sequence").get(0).getAsJsonObject();
+            assertTrue(first.has("if_true") && first.getAsJsonObject("if_true").has("biome_is"), builder + ": the biome has no ground of its own, the first rule is " + first);
             assertEquals("[\"m:sandy\"]", first.getAsJsonObject("if_true").get("biome_is").toString());
             JsonObject rule = first.getAsJsonObject("then_run");
             assertEquals("legacyconnector:surface_builder_1165", rule.get("type").getAsString(), builder);
