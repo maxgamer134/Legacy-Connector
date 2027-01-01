@@ -10,8 +10,9 @@ package org.kylebeep.legacyconnector.core.worldgen;
  * 64) the shifted copies of an ore's height range overlap into one continuous band from (range bottom - 64) to the range top, so no height
  * is left without ore, also for ores whose own range starts above y=0.</li>
  * </ul>
- * The game's own vein generator says where a vein starts ({@link #vein}). For a mod's own generator a vein is the run of ore writes that stay within
- * {@link #REACH} blocks of its first write (the generator writes a vein in one go); which write is the first depends on what stands there.
+ * The game's own vein generator says where a vein starts ({@link #vein}), and the call of a mod's own {@code WorldGenerator} does ({@link VeinCalls}). For
+ * any other code a vein is the run of ore writes that stay within {@link #REACH} blocks of its first write (the generator writes a vein in one go); which
+ * write is the first depends on what stands there.
  * A vein whose own height lies above the ground there ({@link Ground}: over a valley, in the water of an ocean) is nobody's: the old game put it into air or
  * water, where no stone was, and a deeper pass would find some (Thermal Foundation's copper, y 40-75, was more than five times as common under oceans).
  * Bedrock-floor ores are not spread: they always land on the real floor (the pass at the world bottom).
@@ -149,7 +150,16 @@ public final class OreSpread {
         int[] a = ANCHOR.get();
         if (a == null) ANCHOR.set(a = new int[5]);
         else if (a[3] == 2) return a[4] >= 0 ? a[4] : (a[4] = choose(a[0], a[1], a[2], MIDDLE, deepPasses, ground));
-        else if (a[3] == 1 && Math.abs(x - a[0]) <= REACH && Math.abs(y - a[1]) <= REACH && Math.abs(z - a[2]) <= REACH) return a[4];
+        int[] call = VeinCalls.of(x, y, z);
+        if (call != null) {
+            if (call[3] < 0) call[3] = choose(call[0], call[1], call[2], MIDDLE, deepPasses, ground);
+            a[0] = x;
+            a[1] = y;
+            a[2] = z;
+            a[3] = 1;
+            return a[4] = call[3];
+        }
+        if (a[3] == 1 && Math.abs(x - a[0]) <= REACH && Math.abs(y - a[1]) <= REACH && Math.abs(z - a[2]) <= REACH) return a[4];
         a[0] = x;
         a[1] = y;
         a[2] = z;
@@ -185,6 +195,8 @@ public final class OreSpread {
     public static int startY(int x, int y, int z) {
         int[] a = ANCHOR.get();
         if (a != null && a[3] == 2) return a[1];
+        int[] call = VeinCalls.of(x, y, z);
+        if (call != null) return call[1];
         int[] first = FIRST.get();
         if (first == null || Math.abs(x - first[0]) > REACH || Math.abs(y - first[1]) > REACH || Math.abs(z - first[2]) > REACH) FIRST.set(first = new int[] {x, y, z});
         return first[1];

@@ -1406,7 +1406,8 @@ public final class LegacyJarTransformer {
             BetaMenuConstructors.apply(node,hierarchy,version);
             BetaClassForName.apply(node,version);
             BetaMLPropEarly.apply(node,version);
-            // after every pass that reads a method's code: where one structure's building begins and ends
+            // after every pass that reads a method's code: where a generator's vein starts, and where one structure's building begins and ends
+            VeinMarks.apply(node, hierarchy, version);
             BuildingMarks.apply(node, hierarchy, version);
             // last: every pass before this one knows the game's classes by their relocated names
             result.compatRedirects += GameClassNames.apply(node, version, shim);
