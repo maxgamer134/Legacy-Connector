@@ -43,6 +43,8 @@ wait 30
 expect ^the dispenser's arrow hurt$ :: "the dispenser's arrow "+on(state)
 shot first-arrow
 cmd /setblock -6 150 0 minecraft:air
+# a new one after the restart: the same block put again would stay as empty as it is
+cmd /setblock -6 149 0 minecraft:air
 # an anvil falls on the player
 cmd /tp @s 0.5 149 0.5 -90 10
 wait 10
