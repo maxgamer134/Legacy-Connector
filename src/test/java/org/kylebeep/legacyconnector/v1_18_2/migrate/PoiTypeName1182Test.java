@@ -3,11 +3,14 @@ package org.kylebeep.legacyconnector.v1_18_2.migrate;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 
+import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.ai.village.poi.PoiType;
 import net.minecraft.world.entity.ai.village.poi.PoiTypes;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -15,6 +18,13 @@ import org.junit.jupiter.api.Test;
  * the mod's registration ended there and none of its point types existed.
  */
 class PoiTypeName1182Test {
+    @BeforeAll
+    static void boot() {
+        net.neoforged.fml.loading.LoadingModList.of(List.of(), List.of(), List.of(), List.of(), Map.of());
+        net.minecraft.SharedConstants.tryDetectVersion();
+        net.minecraft.server.Bootstrap.bootStrap();
+    }
+
     @Test
     void aTypeAnswersTheNameItWasMadeWith() {
         PoiType portal = Villagers1182.newPoiType("sky_portal", Set.of(), 0, 1);
