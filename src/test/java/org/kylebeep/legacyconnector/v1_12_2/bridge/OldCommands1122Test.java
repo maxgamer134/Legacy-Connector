@@ -40,6 +40,17 @@ class OldCommands1122Test {
         EnchantmentWorld.leave();
     }
 
+    /** {@code CommandBase.parseBlockPos} counted from the sender's block, everything else from its exact place. */
+    @Test
+    void whatTheLineCountsFrom() {
+        for (String line : new String[] {"setblock ~ ~1 ~ stone", "fill ~ ~ ~ ~2 ~ ~ stone", "spawnpoint", "spawnpoint @p ~ ~ ~", "testforblock ~ ~ ~ stone"}) {
+            assertTrue(OldCommands1122.byBlock(line), line);
+        }
+        for (String line : new String[] {"tp ~ ~5 ~", "summon pig ~ ~ ~", "playsound block.note.pling master @a", "spawnpoint @p", "execute @p ~ ~ ~ setblock ~ ~ ~ stone"}) {
+            assertFalse(OldCommands1122.byBlock(line), line);
+        }
+    }
+
     private String now(String old) {
         String line = OldCommands1122.translate(old);
         assertNull(game.error(line));

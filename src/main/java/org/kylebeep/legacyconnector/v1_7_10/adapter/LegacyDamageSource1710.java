@@ -16,6 +16,9 @@ public final class LegacyDamageSource1710 extends DamageSource {
     /** Whether the death message is the legacy source's; a source of the game's own types keeps the game's. */
     private final boolean ownMessage;
 
+    /** Neither the Resistance effect nor an enchantment lowers it ({@code isDamageAbsolute}), whatever the picked type says. */
+    private final boolean absolute;
+
     public LegacyDamageSource1710(DamageSource base, legacyconnector.v1_7_10.net.minecraft.util.DamageSource legacy) {
         this(base, legacy, true);
     }
@@ -24,6 +27,12 @@ public final class LegacyDamageSource1710 extends DamageSource {
         super(base.typeHolder(), base.getDirectEntity(), base.getEntity(), base.sourcePositionRaw());
         this.legacy = legacy;
         this.ownMessage = ownMessage;
+        this.absolute = legacy.isDamageAbsolute();
+    }
+
+    @Override
+    public boolean is(net.minecraft.tags.TagKey<net.minecraft.world.damagesource.DamageType> tag) {
+        return absolute && org.kylebeep.legacyconnector.core.AbsoluteDamage.lowersNothing(tag) || super.is(tag);
     }
 
     public legacyconnector.v1_7_10.net.minecraft.util.DamageSource legacy() {

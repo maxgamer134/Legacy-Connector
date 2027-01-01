@@ -43,7 +43,7 @@ public final class OldCommands1710 {
         var level = world != null && world.mcc$levelObject() instanceof net.minecraft.server.level.ServerLevel l ? l : server.overworld();
         var entity = sender instanceof legacyconnector.v1_7_10.net.minecraft.entity.Entity e ? e.mcc$entity() : null;
         var block = sender.getPlayerCoordinates();
-        Vec3 at = entity != null ? entity.position() : block == null ? Vec3.ZERO : new Vec3(block.posX + 0.5D, block.posY, block.posZ + 0.5D);
+        Vec3 at = place(line, entity == null ? null : entity.position(), block);
         // a player typed what a command block holds
         String now = NativeCommands.downfall(atLeast == 0 && sender instanceof CommandBlockLogic ? line : translate("/" + line), raining), name = now.split(" ", 2)[0];
         boolean feedback = !(entity instanceof net.minecraft.world.entity.player.Player) || level.getGameRules().getBoolean(net.minecraft.world.level.GameRules.RULE_SENDCOMMANDFEEDBACK);
@@ -60,6 +60,17 @@ public final class OldCommands1710 {
         if (refused == null) return NativeCommands.run(source, now);
         sender.addChatMessage(answers.text(refused, true));
         return 0;
+    }
+
+    /** Commands that counted {@code ~} from the sender's block ({@code getPlayerCoordinates}); the others, like tp, from where an entity is. */
+    private static final java.util.Set<String> BY_BLOCK = java.util.Set.of("setblock", "testforblock", "playsound", "spawnpoint", "setworldspawn");
+
+    /** Where the line counts from. {@code summon} went from the middle of the block. */
+    static Vec3 place(String line, Vec3 entity, legacyconnector.v1_7_10.net.minecraft.util.ChunkCoordinates block) {
+        String name = line.split(" ", 2)[0];
+        if (block != null && BY_BLOCK.contains(name)) return new Vec3(block.posX, block.posY, block.posZ);
+        if (entity != null && (block == null || !name.equals("summon"))) return entity;
+        return block == null ? Vec3.ZERO : new Vec3(block.posX + 0.5D, block.posY, block.posZ + 0.5D);
     }
 
     public static String translate(String line) {

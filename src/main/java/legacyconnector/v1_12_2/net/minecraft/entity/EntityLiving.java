@@ -57,6 +57,8 @@ public abstract class EntityLiving extends EntityLivingBase {
         }
     }
 
+    /** Phantom: see {@link #mcc$get$livingSoundTime}. */
+    @Deprecated
     public int livingSoundTime;
     protected int experienceValue;
     protected EntityLookHelper lookHelper;
@@ -858,6 +860,20 @@ public abstract class EntityLiving extends EntityLivingBase {
     public boolean persistenceRequired;
     @Deprecated
     public EntityLivingBase attackTarget;
+
+    private int mcc$local_livingSoundTime;
+
+    /** Counts up to the next sound a mob makes by itself, from minus its talk interval: the game's own counter. */
+    public static int mcc$get$livingSoundTime(EntityLiving e) {
+        var m = (e.mcc$entity instanceof net.minecraft.world.entity.Mob mob ? mob : null);
+        return m != null ? m.ambientSoundTime : e.mcc$local_livingSoundTime;
+    }
+
+    public static void mcc$set$livingSoundTime(EntityLiving e, int v) {
+        var m = (e.mcc$entity instanceof net.minecraft.world.entity.Mob mob ? mob : null);
+        if (m != null) m.ambientSoundTime = v;
+        else e.mcc$local_livingSoundTime = v;
+    }
 
     public static boolean mcc$get$persistenceRequired(EntityLiving e) {
         return e.mcc$base$isNoDespawnRequired();

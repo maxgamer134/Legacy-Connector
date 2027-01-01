@@ -899,7 +899,10 @@ public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, or
     @Override
     public boolean canDrownInFluidType(net.neoforged.neoforge.fluids.FluidType type) {
         EntityLivingBase l = living();
-        if (l != null && type == net.neoforged.neoforge.common.NeoForgeMod.WATER_TYPE.value() && l.canBreatheUnderwater()) return false;
+        if (l != null && type == net.neoforged.neoforge.common.NeoForgeMod.WATER_TYPE.value()) {
+            return org.kylebeep.legacyconnector.core.LegacyMobRules.drowns(l.canBreatheUnderwater(), super.canDrownInFluidType(type),
+                    getType().is(net.minecraft.tags.EntityTypeTags.UNDEAD));
+        }
         return super.canDrownInFluidType(type);
     }
 

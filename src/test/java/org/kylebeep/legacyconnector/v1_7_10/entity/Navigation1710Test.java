@@ -181,6 +181,17 @@ class Navigation1710Test {
         return mob.getPathfindingMalus(search.getPathTypeOfMob(under(mob, under), 0, 100, 0, mob)) >= 0.0F;
     }
 
+    /** A path a mod asks the world for, for a mob that has just jumped or was set into the air: from the ground it can drop to. */
+    @Test
+    void groundWithinTheDropCarriesASearch() throws ReflectiveOperationException {
+        var level = org.kylebeep.legacyconnector.BlocksLevel.of(java.util.Map.of(new BlockPos(0, 64, 0), Blocks.STONE.defaultBlockState(),
+                new BlockPos(0, 66, 0), Blocks.SHORT_GRASS.defaultBlockState()));
+        assertEquals(true, Navigation1710.groundBelow(level, new BlockPos(0, 65, 0), 3));
+        assertEquals(true, Navigation1710.groundBelow(level, new BlockPos(0, 68, 0), 3), "three cells down, through grass");
+        assertEquals(false, Navigation1710.groundBelow(level, new BlockPos(0, 69, 0), 3), "too deep");
+        assertEquals(false, Navigation1710.groundBelow(level, new BlockPos(1, 65, 0), 3));
+    }
+
     @Test
     void aHostedMobSearchesThatWay() throws ReflectiveOperationException {
         var mob = Allocated.of(Walker.class);

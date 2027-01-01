@@ -83,6 +83,18 @@ class BlockHooks1710Test {
         return ((SolidFaces) LegacyBlockAdapter.create(block).block()).mcc$holdsVine();
     }
 
+    /** Fire asked {@code isFlammable} where it may stay ({@code BlockFire.canCatchFire}); only the chance to burn the block up is the number. */
+    @Test
+    void theModSaysWhereFireHolds() {
+        for (var block : new legacyconnector.v1_7_10.net.minecraft.block.Block[] {new HostBlocks1710.Thatch(), new HostBlocks1710.OldThatch()}) {
+            var state = LegacyBlockAdapter.create(block).block().defaultBlockState();
+            assertTrue(state.isFlammable(EmptyBlockGetter.INSTANCE, AT, Direction.UP), block.getClass().getName());
+            assertFalse(state.isFlammable(EmptyBlockGetter.INSTANCE, AT, Direction.NORTH), block.getClass().getName());
+            assertEquals(0, state.getFlammability(EmptyBlockGetter.INSTANCE, AT, Direction.UP));
+        }
+        assertFalse(LegacyBlockAdapter.create(new HostBlocks1710.Plain()).block().defaultBlockState().isFlammable(EmptyBlockGetter.INSTANCE, AT, Direction.UP));
+    }
+
     /** A redstone block of a mod (Forge's positional answer always true): a source, so nothing conducts through it. */
     @Test
     void aBlockThatGivesPowerDoesNotConduct() {

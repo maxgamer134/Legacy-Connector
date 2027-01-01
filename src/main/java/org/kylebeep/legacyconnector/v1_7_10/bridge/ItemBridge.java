@@ -1306,6 +1306,11 @@ public final class ItemBridge {
         }
     }
 
+    /** Whether the item's damage was taken from its modifiers when it was registered. */
+    static boolean saysDamage(Item item) {
+        return attackDamageFromModifiers(item, -1) > 0;
+    }
+
     /**
      * The 1.21 attack speed of a legacy weapon (attacks per second), or NaN for none: 1.7.10 had no cooldown, so a legacy sword or tool given
      * only damage swung at the bare hand's 4.0 and the cooldown never applied. As 1.9 fitted vanilla's: swords 1.6, pickaxes 1.2, shovels and
@@ -1368,7 +1373,7 @@ public final class ItemBridge {
                         default -> net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_VALUE;
                     };
                     modifiers.add(entry.getValue(), new net.minecraft.world.entity.ai.attributes.AttributeModifier(
-                            net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("legacyconnector", "legacy_armor_attr_" + armorType + "_" + n++),
+                            net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("legacyconnector", HeldModifiers1710.WORN_ID + armorType + "_" + n++),
                             m.getAmount(), op), group);
                     any = true;
                 }
@@ -1522,7 +1527,8 @@ public final class ItemBridge {
         } catch (RuntimeException e) {
             damage = 0;
         }
-        damage = attackDamageFromModifiers(item, damage);
+        boolean worn = HeldModifiers1710.slot(item) != net.minecraft.world.entity.EquipmentSlotGroup.MAINHAND;
+        if (!worn) damage = attackDamageFromModifiers(item, damage); // what a worn piece adds counts in its slot (HeldModifiers1710), not in the hand
         var modifiers = net.minecraft.world.item.component.ItemAttributeModifiers.builder();
         boolean anyModifier = false;
         if (item instanceof legacyconnector.v1_7_10.net.minecraft.item.ItemArmor armor && armor.armorType >= 0 && armor.armorType < 4
@@ -1544,17 +1550,12 @@ public final class ItemBridge {
         }
         if (anyModifier && damage <= 0) p.attributes(modifiers.build());
         if (damage > 0) {
-            // 1.6 and 1.7.10 added the weapon's number to the player's base 1, as the modern attribute does; up to 1.5.2 it was the whole damage
-            boolean whole = legacyconnector.v1_6_4.net.minecraft.util.Ids.madeBefore16(item);
             double speed = registeredAttackSpeed(item, org.kylebeep.legacyconnector.core.LegacyConfig.modernWeaponCombat(),
                     org.kylebeep.legacyconnector.core.LegacyConfig.legacyAttacks());
-            // only the 1.9 table takes 1 off a sword (legacy damage plus the player's base 1 is the old game's total)
-            boolean sword = item instanceof legacyconnector.v1_7_10.net.minecraft.item.ItemSword
-                    && !Double.isNaN(legacyAttackSpeed(item));
-            var weapon = net.minecraft.world.item.component.ItemAttributeModifiers.builder()
+            var weapon = modifiers // a worn piece that hits as a weapon too keeps its armour
                     .add(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE,
                             new net.minecraft.world.entity.ai.attributes.AttributeModifier(net.minecraft.world.item.Item.BASE_ATTACK_DAMAGE_ID,
-                                    sword || whole ? Math.max(0, damage - 1) : damage, net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_VALUE),
+                                    countsWithTheHand(item) ? Math.max(0, damage - 1) : damage, net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_VALUE),
                             net.minecraft.world.entity.EquipmentSlotGroup.MAINHAND);
             if (!Double.isNaN(speed)) {
                 weapon.add(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_SPEED,
@@ -1572,6 +1573,16 @@ public final class ItemBridge {
             p.craftRemainder(item.getContainerItem().mcc$variants.get(0));
         }
         return p;
+    }
+
+    /**
+     * Whether an item's damage has the 1 of the bare hand in it already, which the attribute adds again. 1.6 and 1.7.10 added the weapon's number to the player's
+     * base 1, as the modern attribute does; up to 1.5.2 it was the whole damage. Only the 1.9 table takes 1 off a sword (legacy damage plus the player's base 1
+     * is the old game's total).
+     */
+    static boolean countsWithTheHand(Item item) {
+        return legacyconnector.v1_6_4.net.minecraft.util.Ids.madeBefore16(item)
+                || item instanceof legacyconnector.v1_7_10.net.minecraft.item.ItemSword && !Double.isNaN(legacyAttackSpeed(item));
     }
 
     /**

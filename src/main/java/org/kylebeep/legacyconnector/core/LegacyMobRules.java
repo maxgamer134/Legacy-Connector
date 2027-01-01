@@ -12,6 +12,17 @@ public final class LegacyMobRules {
     private LegacyMobRules() {}
 
     /**
+     * Whether water drowns a mob. The old games asked the mob alone ({@code canBreatheUnderwater}) and let none breathe there for what it is; now every undead
+     * does, by a tag. The tag still counts for a mob that is not undead: a pack put it there.
+     *
+     * @param breathes what the mob's own class says
+     * @param now      what the game says
+     */
+    public static boolean drowns(boolean breathes, boolean now, boolean undead) {
+        return !breathes && (now || undead);
+    }
+
+    /**
      * What a place costs a mob on its way. No old game knew a place beside water; up to 1.8.9 water was as good as ground unless the mod had the mob
      * avoid it, and a swimmer already in the water could always go on.
      */

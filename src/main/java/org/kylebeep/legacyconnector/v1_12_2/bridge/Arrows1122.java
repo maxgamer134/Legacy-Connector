@@ -63,11 +63,30 @@ public final class Arrows1122 {
     /** The mod's own answer whether its arrow is used up (1.12's {@code ItemArrow.isInfinite}), or false. */
     public static boolean infinite(ItemStack ammo, ItemStack weapon, LivingEntity shooter) {
         ItemArrow item = arrowItem(ammo);
-        if (item == null || !(EntityBridge1122.wrap(shooter) instanceof EntityPlayer player)) return false;
+        if (item == null) return Boolean.TRUE.equals(changed(ammo, weapon, shooter));
+        if (!(EntityBridge1122.wrap(shooter) instanceof EntityPlayer player)) return false;
         try {
             return item.isInfinite(Stacks1122.fromModern(ammo), Stacks1122.fromModern(weapon == null ? ItemStack.EMPTY : weapon), player);
         } catch (RuntimeException | LinkageError e) {
             return false;
+        }
+    }
+
+    /** How many of one of the game's own arrows a shot takes: {@code used}, but one where a coremod's {@code isInfinite} says no although the bow has Infinity. */
+    public static int used(int used, ItemStack ammo, ItemStack weapon, LivingEntity shooter) {
+        return used == 0 && Boolean.FALSE.equals(changed(ammo, weapon, shooter)) ? 1 : used;
+    }
+
+    /** What an {@code ItemArrow.isInfinite} that a coremod changed says of one of the game's own arrows; null without such a change, or for a mob. */
+    private static Boolean changed(ItemStack ammo, ItemStack weapon, LivingEntity shooter) {
+        if (!CoremodGetters1122.ARROW.any() || ammo == null || !(ammo.getItem() instanceof net.minecraft.world.item.ArrowItem)) return null;
+        var stack = Stacks1122.view(ammo);
+        if (stack == null || !(stack.getItem() instanceof ItemArrow item) || !CoremodGetters1122.ARROW.of(item.getClass())
+                || !(EntityBridge1122.wrap(shooter) instanceof EntityPlayer player)) return null;
+        try {
+            return item.isInfinite(stack, Stacks1122.fromModern(weapon == null ? ItemStack.EMPTY : weapon), player);
+        } catch (RuntimeException | LinkageError e) {
+            return org.kylebeep.legacyconnector.core.degraded.LegacyCall.failed("isInfinite", item, e, null);
         }
     }
 

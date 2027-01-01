@@ -36,6 +36,20 @@ class OldCommands1710Test {
         EnchantmentWorld.leave();
     }
 
+    /** {@code ~} of setblock is the sender's block ({@code getPlayerCoordinates}), which a mod's sender answers itself; tp goes by where the entity is. */
+    @Test
+    void whatTheLineCountsFrom() {
+        var entity = new net.minecraft.world.phys.Vec3(10.7, 64.5, -3.2);
+        var block = new legacyconnector.v1_7_10.net.minecraft.util.ChunkCoordinates(20, 70, -9);
+        for (String line : new String[] {"setblock ~ ~1 ~ stone", "testforblock ~ ~ ~ stone", "playsound random.pop @a", "spawnpoint", "setworldspawn"}) {
+            assertEquals(new net.minecraft.world.phys.Vec3(20, 70, -9), OldCommands1710.place(line, entity, block), line);
+        }
+        assertEquals(new net.minecraft.world.phys.Vec3(20.5, 70, -8.5), OldCommands1710.place("summon Pig", entity, block));
+        assertEquals(entity, OldCommands1710.place("tp ~ ~5 ~", entity, block));
+        assertEquals(entity, OldCommands1710.place("setblock ~ ~ ~ stone", entity, null));
+        assertEquals(new net.minecraft.world.phys.Vec3(20.5, 70, -8.5), OldCommands1710.place("say hi", null, block));
+    }
+
     private String now(String old) {
         String line = OldCommands1710.translate(old);
         assertNull(game.error(line));

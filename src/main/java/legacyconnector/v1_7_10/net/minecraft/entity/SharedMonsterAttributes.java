@@ -98,7 +98,11 @@ public class SharedMonsterAttributes {
     }
 
     public static Holder<Attribute> mcc$modern(IAttribute attribute) {
-        String name = attribute.getAttributeUnlocalizedName();
+        return mcc$named(attribute.getAttributeUnlocalizedName());
+    }
+
+    /** The game's attribute of an old name, or null (a mod's own). */
+    public static Holder<Attribute> mcc$named(String name) {
         if (name == null) return null;
         return switch (name) {
             case "generic.maxHealth" -> Attributes.MAX_HEALTH;

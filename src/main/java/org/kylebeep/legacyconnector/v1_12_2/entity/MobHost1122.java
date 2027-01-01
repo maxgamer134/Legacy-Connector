@@ -1219,7 +1219,10 @@ public class MobHost1122 extends PathfinderMob implements LivingHost1122, org.ky
     public boolean canDrownInFluidType(net.neoforged.neoforge.fluids.FluidType type) {
         EntityLivingBase l = living();
         // any water of 1.12 (a mod's own water fluid too, see FluidBridge1122.isWaterType)
-        if (l != null && org.kylebeep.legacyconnector.v1_12_2.bridge.FluidBridge1122.isWaterType(type) && l.canBreatheUnderwater()) return false;
+        if (l != null && org.kylebeep.legacyconnector.v1_12_2.bridge.FluidBridge1122.isWaterType(type)) {
+            return org.kylebeep.legacyconnector.core.LegacyMobRules.drowns(l.canBreatheUnderwater(), super.canDrownInFluidType(type),
+                    getType().is(net.minecraft.tags.EntityTypeTags.UNDEAD));
+        }
         return super.canDrownInFluidType(type);
     }
 

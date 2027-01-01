@@ -304,7 +304,8 @@ public class DamageSource {
         if (position == null && !explosion && from != null && by != null && by != from && !(by instanceof net.minecraft.world.entity.projectile.Projectile)) {
             position = from.position();
         }
-        var made = new net.minecraft.world.damagesource.DamageSource(kind.typeHolder(), by, from, position);
+        var made = isDamageAbsolute() ? new org.kylebeep.legacyconnector.core.AbsoluteDamage(kind.typeHolder(), by, from, position)
+                : new net.minecraft.world.damagesource.DamageSource(kind.typeHolder(), by, from, position);
         MCC$MADE.put(made, this);
         return made;
     }

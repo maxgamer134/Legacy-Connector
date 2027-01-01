@@ -43,17 +43,24 @@ public class ItemMonsterPlacer extends Item {
 
     /**
      * 1.7.10: "Spawn" and the entity's name, or "Spawn" alone for an id with no entity (mods test for that name: Solaris's
-     * Soul Cairn refunds the shot). Ids with an egg keep the modern egg's name.
+     * Soul Cairn refunds the shot). Ids with an egg keep the modern egg's name. A mod's own egg item has its own word in front.
      */
     @Override
     public String getItemStackDisplayName(ItemStack stack) {
-        if (mcc$vanilla == null || stack == null || org.kylebeep.legacyconnector.v1_7_10.bridge.SpawnEggIds.eggOf(stack.getItemDamage()) != null) {
+        if (mcc$vanilla == null && stack != null) {
+            String own = legacyconnector.v1_7_10.net.minecraft.util.StatCollector.translateToLocal(getUnlocalizedName() + ".name").trim();
+            return own + mcc$entityName(stack.getItemDamage());
+        }
+        if (stack == null || org.kylebeep.legacyconnector.v1_7_10.bridge.SpawnEggIds.eggOf(stack.getItemDamage()) != null) {
             return super.getItemStackDisplayName(stack);
         }
-        String name = EntityList.getStringFromID(stack.getItemDamage());
-        String out = "Spawn";
-        if (name != null) out += " " + legacyconnector.v1_7_10.net.minecraft.util.StatCollector.translateToLocal("entity." + name + ".name");
-        return out;
+        return "Spawn" + mcc$entityName(stack.getItemDamage());
+    }
+
+    /** A space and the name of the entity with this id, or nothing. */
+    private static String mcc$entityName(int id) {
+        String name = EntityList.getStringFromID(id);
+        return name == null ? "" : " " + legacyconnector.v1_7_10.net.minecraft.util.StatCollector.translateToLocal("entity." + name + ".name");
     }
 
     private static final legacyconnector.v1_7_10.net.minecraft.client.renderer.texture.TextureMap EGG_ICONS =

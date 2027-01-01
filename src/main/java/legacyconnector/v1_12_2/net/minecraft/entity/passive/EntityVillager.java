@@ -674,7 +674,7 @@ public class EntityVillager extends EntityAgeable implements INpc, IMerchant {
             v.notifyTrade(offer);
             return;
         }
-        livingSoundTime = -getTalkInterval();
+        mcc$set$livingSoundTime(this, -getTalkInterval());
         playSound(legacy(SoundEvents.VILLAGER_YES), getSoundVolume(), getSoundPitch());
         int xp = 3 + rand.nextInt(4);
         if (recipe.getToolUses() == 1 || rand.nextInt(5) == 0) {
@@ -696,8 +696,8 @@ public class EntityVillager extends EntityAgeable implements INpc, IMerchant {
 
     @Override
     public void verifySellingItem(ItemStack stack) {
-        if (mcc$entity != null && !mcc$entity.level().isClientSide() && livingSoundTime > -getTalkInterval() + 20) {
-            livingSoundTime = -getTalkInterval();
+        if (mcc$entity != null && !mcc$entity.level().isClientSide() && mcc$get$livingSoundTime(this) > -getTalkInterval() + 20) {
+            mcc$set$livingSoundTime(this, -getTalkInterval());
             playSound(legacy(stack == null || stack.isEmpty() ? SoundEvents.VILLAGER_NO : SoundEvents.VILLAGER_YES), getSoundVolume(), getSoundPitch());
         }
     }

@@ -5223,6 +5223,12 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
             net.minecraft.world.level.pathfinder.Path mcc$find(BlockPos target, float range) {
                 return createPath(java.util.Set.of(target), 8, false, 0, range);
             }
+
+            /** The mob's own navigator waits for it to stand; the world answered for one in the air too. */
+            @Override
+            public boolean canUpdatePath() {
+                return super.canUpdatePath() || groundBelow(level, mob.blockPosition(), mob.getMaxFallDistance());
+            }
         };
         navigation.setCanPassDoors(passOpenDoors);
         navigation.setCanOpenDoors(openDoors);
