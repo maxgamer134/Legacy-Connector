@@ -14,6 +14,14 @@ public final class Servers {
         return live(server.isRunning(), server.isStopped());
     }
 
+    /**
+     * Whether this is a level of a server that closes its worlds. The game unloads their chunks one by one then. Up to 1.12.2 it wrote them and dropped the
+     * worlds: Forge told a tile entity {@code onChunkUnload} in the next tick of its world, and there was none any more.
+     */
+    public static boolean closing(net.minecraft.world.level.Level level) {
+        return level instanceof net.minecraft.server.level.ServerLevel server && server.getServer() != null && !live(server.getServer());
+    }
+
     static boolean live(boolean running, boolean stopped) {
         return running && !stopped;
     }

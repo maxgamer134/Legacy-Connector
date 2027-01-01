@@ -36,7 +36,8 @@ public class CraftingHelper {
                     .map(e -> org.kylebeep.legacyconnector.v1_10_2.bridge.ZeroSizeStacks1102.ingredient((ItemStack) e)).toArray(ItemStack[]::new);
             return Ingredient.fromStacks(stacks);
         }
-        return Ingredient.EMPTY;
+        if (obj instanceof com.google.gson.JsonElement) throw new IllegalArgumentException("JsonObjects must use getIngredient(JsonObject, JsonContext)");
+        return obj == null ? Ingredient.EMPTY : null; // nothing: an item this game does not have; anything else is no ingredient, as in Forge
     }
 
     public static ShapedPrimer parseShaped(Object... recipe) {

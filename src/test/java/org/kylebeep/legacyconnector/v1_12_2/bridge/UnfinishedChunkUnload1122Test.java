@@ -31,8 +31,13 @@ class UnfinishedChunkUnload1122Test {
         }
     }
 
-    /** What the mod hears when the chunk goes {@code times} times, after {@code before} happened to it. */
     private static List<String> gone(java.util.function.BiConsumer<EarlyChunkLoads, Long> before, BlocksLevel level, int times) throws Exception {
+        return gone(before, level, times, true);
+    }
+
+    /** What the mod hears when the chunk goes {@code times} times, after {@code before} happened to it. */
+    private static List<String> gone(java.util.function.BiConsumer<EarlyChunkLoads, Long> before, BlocksLevel level, int times, boolean running) throws Exception {
+        org.kylebeep.legacyconnector.Allocated.set(level.getServer(), net.minecraft.server.MinecraftServer.class, "running", running);
         var chunk = UnfinishedChunk.saved(level, ChunkStatus.CARVERS).getChunk();
         var early = WorldEvents1122.class.getDeclaredField("EARLY");
         early.setAccessible(true);
@@ -136,5 +141,58 @@ class UnfinishedChunkUnload1122Test {
     void oneThatNeverHeardOfItDoesNot() throws Exception {
         BlocksLevel level = UnfinishedChunk.level(null);
         assertEquals(List.of(), gone((early, pos) -> {}, level, 1));
+    }
+
+    /** The old games wrote the chunks of a world that is closed and dropped it: no chunk of it had the event. */
+    @Test
+    void theCloseOfAWorldIsNoUnload() throws Exception {
+        BlocksLevel level = UnfinishedChunk.level(null);
+        assertEquals(List.of(), gone((early, pos) -> early.post(level, pos), level, 1, false));
+    }
+
+    /** A mod like LibrarianLib: it forgets what it keeps for a chunk when that unloads, and writes it when the chunk is saved. */
+    public static final class Keeper {
+        private final java.util.Map<String, Integer> kept = new java.util.HashMap<>(java.util.Map.of("-2 3", 7));
+
+        @legacyconnector.v1_12_2.net.minecraftforge.fml.common.eventhandler.SubscribeEvent
+        public void unload(ChunkEvent.Unload e) {
+            kept.remove(e.getChunk().x + " " + e.getChunk().z);
+        }
+
+        @legacyconnector.v1_12_2.net.minecraftforge.fml.common.eventhandler.SubscribeEvent
+        public void save(legacyconnector.v1_12_2.net.minecraftforge.event.world.ChunkDataEvent.Save e) {
+            Integer note = kept.get(e.getChunk().x + " " + e.getChunk().z);
+            if (note != null) e.getData().setInteger("note", note);
+        }
+    }
+
+    /** What is in the saved chunk of a mod that forgets at the unload, when the chunk unloads and is written, as the game does it. */
+    private static int saved(boolean running) throws Exception {
+        BlocksLevel level = UnfinishedChunk.level(null);
+        org.kylebeep.legacyconnector.Allocated.set(level.getServer(), net.minecraft.server.MinecraftServer.class, "running", running);
+        var save = UnfinishedChunk.saved(level, ChunkStatus.FEATURES);
+        var early = WorldEvents1122.class.getDeclaredField("EARLY");
+        early.setAccessible(true);
+        ((EarlyChunkLoads) early.get(null)).post(level, save.getChunk().getPos().toLong());
+        var keeper = new Keeper();
+        MinecraftForge.EVENT_BUS.register(keeper);
+        try {
+            WorldEvents1122.chunkLeft(level, save.getChunk());
+            WorldEvents1122.chunkSaved(save);
+        } finally {
+            MinecraftForge.EVENT_BUS.unregister(keeper);
+        }
+        return save.getData().getInt("note");
+    }
+
+    @Test
+    void theCloseOfAWorldSavesWhatAModKeepsForAChunk() throws Exception {
+        assertEquals(7, saved(false));
+    }
+
+    /** In the old games too: the event came before the save there. */
+    @Test
+    void aModThatForgetsAtTheUnloadHasNothingToSaveWhileTheGameRuns() throws Exception {
+        assertEquals(0, saved(true));
     }
 }

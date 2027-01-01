@@ -186,7 +186,7 @@ public class Legacy1122BlockEntity extends net.minecraft.world.level.block.entit
         }
         if (!refresh) return;
         try {
-            legacy.invalidate();
+            invalidate(legacy);
         } catch (RuntimeException | LinkageError e) {
             // replaced regardless
         }
@@ -242,11 +242,13 @@ public class Legacy1122BlockEntity extends net.minecraft.world.level.block.entit
     private static final String UNKNOWN = "mcc$unknown";
     private CompoundTag unknown;
     /**
-     * What the game's tile entity took over of them. They go back to their mod only while it still has just that: what a player has taken out of the furnace
-     * since would be there twice.
+     * What the game's tile entity took over of them. Where it has something else now, somebody used it, and the mod gets that; all the rest goes back as it
+     * was. So nothing is there twice, and nothing the game's could not show is lost.
      */
     private static final String LENT = "mcc$lent";
     private CompoundTag lent;
+    /** Stacks that were put in while the mod was away and have no place in its data. */
+    private net.minecraft.nbt.ListTag left;
     private static final String VERSIONS = legacyconnector.v1_12_2.net.minecraftforge.common.util.CompoundDataFixer.VERSIONS;
     /** The versions of the mods' data fixes that came with {@link #pending}. */
     private CompoundTag versions;
@@ -258,12 +260,39 @@ public class Legacy1122BlockEntity extends net.minecraft.world.level.block.entit
         lent = TileEntityBridge1122.saved(legacy);
     }
 
-    /** The data set aside, when their mod is here again and the game's tile entity, saved as {@code own}, has nothing else by now; else null. */
+    /** The data set aside, when their mod is here again, with what the game's tile entity, saved as {@code own}, has by now; else null. */
     private CompoundTag back(CompoundTag own) {
-        if (unknown == null || lent == null || TileEntityBridge1122.nobodys(unknown) || !org.kylebeep.legacyconnector.core.data.LentTile.untouched(own, lent)) return null;
-        CompoundTag back = unknown;
+        if (unknown == null || lent == null || TileEntityBridge1122.nobodys(unknown)) return null;
+        var back = org.kylebeep.legacyconnector.core.data.LentTile.back(own, lent, unknown);
+        if (back == null) {
+            org.kylebeep.legacyconnector.core.data.LentDrops.staysAway(unknown, worldPosition);
+            return null;
+        }
+        left = org.kylebeep.legacyconnector.core.data.LentDrops.of(back, unknown, worldPosition);
         unknown = lent = null;
-        return back;
+        return back.data();
+    }
+
+    private void leftSoon() {
+        org.kylebeep.legacyconnector.core.data.LentDrops.soon(this, () -> {
+            var stacks = left;
+            left = null;
+            org.kylebeep.legacyconnector.core.data.LentDrops.drop(level, worldPosition, stacks, Legacy1122BlockEntity::stack);
+            setChanged();
+        });
+    }
+
+    private static net.minecraft.world.item.ItemStack stack(CompoundTag saved) {
+        return org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.toModern(new legacyconnector.v1_12_2.net.minecraft.item.ItemStack(new NBTTagCompound(saved)));
+    }
+
+    /** The game's block this stands in goes: what its mod would still get is dropped with the rest. */
+    public void mcc$dropKept() {
+        var stacks = left;
+        CompoundTag away = unknown, shown = lent;
+        left = null;
+        unknown = lent = null;
+        org.kylebeep.legacyconnector.core.data.LentDrops.broken(level, worldPosition, stacks, away, shown, Legacy1122BlockEntity::stack);
     }
 
     private void create(legacyconnector.v1_12_2.net.minecraft.world.World world) {
@@ -315,12 +344,17 @@ public class Legacy1122BlockEntity extends net.minecraft.world.level.block.entit
         return org.kylebeep.legacyconnector.v1_12_2.bridge.GuestTiles1122.dispenser(this, type);
     }
 
+    /** Its reads wait for no chunk, also when a tile entity's own tick takes this one away. */
+    private static void invalidate(TileEntity te) {
+        org.kylebeep.legacyconnector.core.TileTickReads.without(te::invalidate);
+    }
+
     /** {@code World.setTileEntity}: this block entity now hosts the given tile entity. */
     public void mcc$setLegacy(TileEntity te) {
         if (te == null || te == legacy) return;
         if (legacy != null) {
             try {
-                legacy.invalidate();
+                invalidate(legacy);
             } catch (RuntimeException | LinkageError e) {
                 // replaced regardless
             }
@@ -392,6 +426,7 @@ public class Legacy1122BlockEntity extends net.minecraft.world.level.block.entit
     @Override
     public void onLoad() {
         super.onLoad();
+        if (left != null) leftSoon();
         joined = true;
         told = null;
         tellLoaded(legacy());
@@ -448,7 +483,7 @@ public class Legacy1122BlockEntity extends net.minecraft.world.level.block.entit
         if (hosted != null) hosted.removed();
         if (legacy != null && !chunkUnloading && arrivesWith == null) {
             try {
-                legacy.invalidate();
+                invalidate(legacy);
             } catch (RuntimeException | LinkageError e) {
                 // the block entity goes away regardless
             }
@@ -478,9 +513,10 @@ public class Legacy1122BlockEntity extends net.minecraft.world.level.block.entit
         super.onChunkUnloaded();
         if (hosted != null) hosted.chunkUnloaded();
         TileEntity te = legacy;
-        if (te != null) {
+        // not told when the world is closed: a quarry gives its chunk loading ticket back there, and it was gone in the next session
+        if (te != null && !org.kylebeep.legacyconnector.core.Servers.closing(level)) {
             try {
-                org.kylebeep.legacyconnector.core.UnloadingChunk.leaving(te::onChunkUnload);
+                org.kylebeep.legacyconnector.core.TileTickReads.without(() -> org.kylebeep.legacyconnector.core.UnloadingChunk.leaving(te::onChunkUnload));
             } catch (RuntimeException | LinkageError e) {
                 LOG.warn("Legacy tile entity {} failed in onChunkUnload: {}", te.getClass().getName(), e.toString());
             }
@@ -527,6 +563,7 @@ public class Legacy1122BlockEntity extends net.minecraft.world.level.block.entit
             return;
         }
         if (te instanceof ITickable t && !te.isInvalid() && !te.mcc$untickable && !(perf && te == tickFailed)) {
+            var outer = org.kylebeep.legacyconnector.core.TileTickReads.enter(this);
             try {
                 // coremod hook site (no-op unless listed): World.updateEntities' tick call, which a hook may stand in for
                 if (!org.kylebeep.legacyconnector.v1_12_2.bridge.CoremodSitesGame1122.tileTicked(t)) t.update();
@@ -535,6 +572,8 @@ public class Legacy1122BlockEntity extends net.minecraft.world.level.block.entit
                 if (!failed) LOG.error("Legacy tile entity {} failed while ticking; it stops ticking", te.getClass().getName(), e);
                 failed = true;
                 tickFailed = te;
+            } finally {
+                org.kylebeep.legacyconnector.core.TileTickReads.leave(this, outer);
             }
         }
     }
@@ -551,6 +590,7 @@ public class Legacy1122BlockEntity extends net.minecraft.world.level.block.entit
             return;
         }
         TileEntity te = legacy;
+        if (left != null) tag.put(org.kylebeep.legacyconnector.core.data.LentDrops.KEY, left);
         if (te != null) {
             // a throwing writeNBT (or a tag the chunk writer rejects) must neither fail the chunk save nor wipe the tile's data: save the last good copy
             CompoundTag fresh = org.kylebeep.legacyconnector.core.NbtSaveGuard.attempt(() -> te.writeToNBT(new NBTTagCompound()).mcc$modern(),
@@ -706,12 +746,14 @@ public class Legacy1122BlockEntity extends net.minecraft.world.level.block.entit
         CompoundTag own = game != null ? game : org.kylebeep.legacyconnector.core.data.TileFields.of(tag, legacy != null);
         unknown = tag.contains(UNKNOWN) ? tag.getCompound(UNKNOWN) : null;
         lent = tag.contains(LENT) ? tag.getCompound(LENT) : null;
+        left = org.kylebeep.legacyconnector.core.data.LentDrops.read(tag);
         if (own != null) {
             CompoundTag back = back(own), holder = back == null ? tag : back; // those set aside have their versions in them
             if (back != null) {
                 own = back.copy();
                 own.remove(VERSIONS);
             }
+            if (left != null) leftSoon();
             versions = new CompoundTag();
             if (holder.contains(VERSIONS)) versions.put(VERSIONS, holder.getCompound(VERSIONS));
             // the layer's own saves get mods' data fixes, as the original's chunk loading ran them (not the client's copy of the data)
