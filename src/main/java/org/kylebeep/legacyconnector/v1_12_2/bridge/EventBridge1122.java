@@ -736,11 +736,13 @@ public final class EventBridge1122 {
             bus.addListener((net.neoforged.neoforge.client.event.RenderFrameEvent.Pre e) -> {
                 frameEndPosted = false;
                 // not in the frames a world change draws (see LegacyRenderTicks): 1.12 posted no render tick while it loaded a world
-                if (wants(TickEvent.RenderTickEvent.class) && !org.kylebeep.legacyconnector.core.client.LegacyRenderTicks.transitionFrame()) post(new TickEvent.RenderTickEvent(TickEvent.Phase.START, e.getPartialTick().getGameTimeDeltaPartialTick(false)));
+                if (wants(TickEvent.RenderTickEvent.class) && !org.kylebeep.legacyconnector.core.client.LegacyRenderTicks.transitionFrame())
+                    org.kylebeep.legacyconnector.v1_7_10.client.TickDrawing.during(() -> post(new TickEvent.RenderTickEvent(TickEvent.Phase.START, e.getPartialTick().getGameTimeDeltaPartialTick(false))));
             });
             bus.addListener((net.neoforged.neoforge.client.event.RenderFrameEvent.Post e) -> {
-                // normally posted from the GUI pass (renderTickEnd); a frame that drew neither a screen nor the HUD (F1) still ends here
-                if (!frameEndPosted && wants(TickEvent.RenderTickEvent.class) && net.minecraft.client.Minecraft.getInstance().screen == null && !org.kylebeep.legacyconnector.core.client.LegacyRenderTicks.transitionFrame()) post(new TickEvent.RenderTickEvent(TickEvent.Phase.END, e.getPartialTick().getGameTimeDeltaPartialTick(false)));
+                // normally posted from the GUI pass (renderTickEnd); 1.12 ended every frame, so one that drew neither the HUD nor the open screen to its end does here
+                if (!frameEndPosted && wants(TickEvent.RenderTickEvent.class) && !org.kylebeep.legacyconnector.core.client.LegacyRenderTicks.transitionFrame())
+                    org.kylebeep.legacyconnector.v1_7_10.client.TickDrawing.afterFrame(() -> post(new TickEvent.RenderTickEvent(TickEvent.Phase.END, e.getPartialTick().getGameTimeDeltaPartialTick(false))));
             });
         }
     }

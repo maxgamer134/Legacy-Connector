@@ -1083,7 +1083,7 @@ public final class EventBridge1710 {
         var own = local == null ? null : EntityBridge.wrap(local);
         float eye = own instanceof EntityPlayer p ? EntityPlayer.mcc$get$eyeHeight(p) : 0;
         try {
-            fml().post(new TickEvent.RenderTickEvent(TickEvent.Phase.START, partial));
+            org.kylebeep.legacyconnector.v1_7_10.client.TickDrawing.during(() -> fml().post(new TickEvent.RenderTickEvent(TickEvent.Phase.START, partial)));
             if (own instanceof EntityPlayer p) frameEye = EntityPlayer.mcc$get$eyeHeight(p) - eye;
         } catch (RuntimeException | LinkageError e) {
             org.slf4j.LoggerFactory.getLogger("LegacyConnector/Hud").warn("A render tick handler failed: {}", e.toString());
@@ -1091,12 +1091,12 @@ public final class EventBridge1710 {
     }
 
     /**
-     * Fallback for FML's RenderTickEvent.Phase.END when no HUD pass ran (e.g., while a screen is open).
+     * FML's RenderTickEvent.Phase.END for a frame whose HUD and screen did not post it (a handler left the whole HUD out, or no screen and no world).
      */
     public static void renderTickEndNoGui(float partial) {
         if (!wants(fml(), TickEvent.RenderTickEvent.class) || org.kylebeep.legacyconnector.core.client.LegacyRenderTicks.transitionFrame()) return; // not in a world change's frames (LegacyRenderTicks)
         try {
-            fml().post(new TickEvent.RenderTickEvent(TickEvent.Phase.END, partial));
+            org.kylebeep.legacyconnector.v1_7_10.client.TickDrawing.afterFrame(() -> fml().post(new TickEvent.RenderTickEvent(TickEvent.Phase.END, partial)));
         } catch (RuntimeException | LinkageError e) {
             org.slf4j.LoggerFactory.getLogger("LegacyConnector/Hud").warn("A render tick handler failed: {}", e.toString());
         }
