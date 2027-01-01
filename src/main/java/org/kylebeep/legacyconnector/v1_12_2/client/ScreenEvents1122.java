@@ -310,6 +310,7 @@ public final class ScreenEvents1122 {
         } else if (legacy.getGui() != original && !org.kylebeep.legacyconnector.v1_7_10.client.ScreenGuard.broken(legacy.getGui()) && !(original instanceof legacyconnector.v1_12_2.net.minecraft.client.gui.GuiWorldSelection
                 && legacy.getGui() instanceof legacyconnector.v1_12_2.net.minecraft.client.gui.GuiWorldSelection)) { // the modern world list stays
             e.setNewScreen(legacy.getGui() == null ? null : inPlaceOf(e.getNewScreen(), ClientGui1122.host(legacy.getGui())));
+            org.kylebeep.legacyconnector.core.client.LoadingStandIn.answered(e, e.getNewScreen());
         }
     }
 

@@ -588,6 +588,35 @@ public final class Misc1165 {
         return new net.minecraft.world.level.levelgen.structure.BoundingBox(0, 0, 0, 0, 0, 0);
     }
 
+    /** {@code new BoundingBox(...)} (1.16) with six numbers: kept as given. Later ones put them in order, which makes a box of nothing, meant to grow, one of everything. */
+    public static net.minecraft.world.level.levelgen.structure.BoundingBox boxAsGiven(int minX, int minY, int minZ, int maxX, int maxY, int maxZ) {
+        net.minecraft.world.level.levelgen.structure.BoundingBox box = emptyBox();
+        box.minX = minX;
+        box.minY = minY;
+        box.minZ = minZ;
+        box.maxX = maxX;
+        box.maxY = maxY;
+        box.maxZ = maxZ;
+        return box;
+    }
+
+    /** {@code box.moved(x, y, z)} (1.16): a moved copy, of a box that stands upside down too. */
+    public static net.minecraft.world.level.levelgen.structure.BoundingBox moved(net.minecraft.world.level.levelgen.structure.BoundingBox b, int x, int y, int z) {
+        return boxAsGiven(b.minX + x, b.minY + y, b.minZ + z, b.maxX + x, b.maxY + y, b.maxZ + z);
+    }
+
+    /** {@code BoundingBox.orientBox(...)} (1.16): a size of 0 gives a box that reaches back by one. */
+    public static net.minecraft.world.level.levelgen.structure.BoundingBox orientBox(int x, int y, int z, int offX, int offY, int offZ, int sizeX, int sizeY,
+            int sizeZ, net.minecraft.core.Direction facing) {
+        int y0 = y + offY, y1 = y + sizeY - 1 + offY;
+        return switch (facing) {
+            case NORTH -> boxAsGiven(x + offX, y0, z - sizeZ + 1 + offZ, x + sizeX - 1 + offX, y1, z + offZ);
+            case WEST -> boxAsGiven(x - sizeZ + 1 + offZ, y0, z + offX, x + offZ, y1, z + sizeX - 1 + offX);
+            case EAST -> boxAsGiven(x + offZ, y0, z + offX, x + sizeZ - 1 + offZ, y1, z + sizeX - 1 + offX);
+            default -> boxAsGiven(x + offX, y0, z + offZ, x + sizeX - 1 + offX, y1, z + sizeZ - 1 + offZ);
+        };
+    }
+
     /**
      * {@code BoundingBox.getUnknownBox()} (1.16): the box around nothing, which grows with the first box it is expanded by. 1.21.1's constructor puts its
      * corners in order, which would make it the box around everything.
@@ -637,7 +666,7 @@ public final class Misc1165 {
 
     /** {@code new BoundingBox(box)} (1.16): a copy. */
     public static net.minecraft.world.level.levelgen.structure.BoundingBox copy(net.minecraft.world.level.levelgen.structure.BoundingBox b) {
-        return new net.minecraft.world.level.levelgen.structure.BoundingBox(b.minX(), b.minY(), b.minZ(), b.maxX(), b.maxY(), b.maxZ());
+        return boxAsGiven(b.minX(), b.minY(), b.minZ(), b.maxX(), b.maxY(), b.maxZ());
     }
 
     // ---- batch 6 ------------------------------------------------------------------------------------------------------------------------------

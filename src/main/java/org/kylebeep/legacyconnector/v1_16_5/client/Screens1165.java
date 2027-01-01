@@ -52,6 +52,12 @@ public final class Screens1165 {
         return ReceivingLevelScreen.Reason.OTHER;
     }
 
+    /** {@code event.setGui(screen)} (until 1.18.1, {@code ScreenOpenEvent.setScreen}): a mod's picture for the loading screen closes as that one would. */
+    public static void setOpened(net.neoforged.neoforge.client.event.ScreenEvent.Opening event, Screen screen) {
+        event.setNewScreen(screen);
+        org.kylebeep.legacyconnector.core.client.LoadingStandIn.answered(event, screen);
+    }
+
     // ------------------------------------------------------------------ signs
 
     /** {@code new SignEditScreen(sign)}: 1.20 added the side being edited; 1.16 signs had their front only. */

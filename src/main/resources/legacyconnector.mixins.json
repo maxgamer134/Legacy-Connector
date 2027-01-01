@@ -162,7 +162,7 @@
     "ItemTab1192Mixin",
     "ChunkGeneratorStructures1192Mixin",
     "ChunkGeneratorSwappedSourceMixin",
-    "StructureReplacedNetherMixin",
+    "StructureReplacedNetherMixin", "StructurePieceBoxAsGiven1165Mixin",
     "ChunkDecorationAnswersMixin", "FinalizedSpawnSideMixin",
     "FileToIdConverterUnlistedMixin",
     "SurfaceRuleStateEmulationMixin",

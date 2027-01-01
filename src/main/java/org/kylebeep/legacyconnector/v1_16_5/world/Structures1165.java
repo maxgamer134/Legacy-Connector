@@ -374,29 +374,47 @@ public final class Structures1165 {
 
     /**
      * The tag of {@code StructurePiece(type, tag)}: 1.16 read the box only from a tag that had one (a mod's piece made from an empty tag sets its box
-     * afterwards), 1.17 and later refuse a tag without it.
+     * afterwards), 1.17 and later refuse a tag without it. A box saved upside down ({@code boxAsGiven}) is handed on in order, which 1.17 insists on, beside the
+     * six numbers as they were; the piece gets those back ({@link #ownBox}).
      */
     public static net.minecraft.nbt.CompoundTag withBox(net.minecraft.nbt.CompoundTag tag) {
+        int[] b = tag.getIntArray("BB");
+        if (b.length == 6 && (b[3] < b[0] || b[4] < b[1] || b[5] < b[2])) {
+            net.minecraft.nbt.CompoundTag ordered = tag.copy();
+            ordered.putIntArray("BB", new int[] {Math.min(b[0], b[3]), Math.min(b[1], b[4]), Math.min(b[2], b[5]),
+                    Math.max(b[0], b[3]), Math.max(b[1], b[4]), Math.max(b[2], b[5])});
+            ordered.putIntArray(BOX_AS_GIVEN, b);
+            return ordered;
+        }
         if (tag.contains("BB")) return tag;
         net.minecraft.nbt.CompoundTag with = tag.copy();
         with.put("BB", createTag(box()));
         return with;
     }
 
+    private static final String BOX_AS_GIVEN = "legacyconnector:BB";
+
+    /** The box of a piece made from the tag {@link #withBox} answered, when its numbers stood upside down there; null for every other tag. */
+    public static BoundingBox ownBox(net.minecraft.nbt.CompoundTag tag) {
+        return tag.contains(BOX_AS_GIVEN) ? box(tag.getIntArray(BOX_AS_GIVEN)) : null;
+    }
+
     /** A 1.16 start's piece list as the accessor 1.17's assembly fills. */
     public static StructurePieceAccessor accessor(List<StructurePiece> pieces) {
-        return new StructurePieceAccessor() {
-            @Override
-            public void addPiece(StructurePiece piece) {
-                pieces.add(piece);
-            }
+        return pieces instanceof AccessorList list ? list.accessor : new ListAccessor(pieces);
+    }
 
-            @Override
-            public StructurePiece findCollisionPiece(BoundingBox box) {
-                for (StructurePiece p : pieces) if (p.getBoundingBox().intersects(box)) return p;
-                return null;
-            }
-        };
+    /** {@link #accessor}: keeps the list, which the next piece is given again. */
+    private record ListAccessor(List<StructurePiece> pieces) implements StructurePieceAccessor {
+        @Override
+        public void addPiece(StructurePiece piece) {
+            pieces.add(piece);
+        }
+
+        @Override
+        public StructurePiece findCollisionPiece(BoundingBox box) {
+            return Structures1165.findCollisionPiece(pieces, box);
+        }
     }
 
     /** 1.16 {@code JigsawManager.addPieces(registries, config, factory, generator, templates, pos, pieces, random, expansionHack, project)}. */
@@ -443,18 +461,21 @@ public final class Structures1165 {
     }
 
     /**
-     * The piece list a 1.16 {@code addChildren(start, pieces, random)} override is given when 1.17's accessor calls it: adding a piece adds it to the
-     * accessor; the list holds what was added through it (1.16 pieces look for collisions with {@code StructurePiece.findCollisionPiece(list, box)},
-     * which asks the accessor for a list of this kind).
+     * The piece list a 1.16 {@code addChildren(start, pieces, random)} override is given when 1.17's accessor calls it: the list of the structure being
+     * assembled itself, as in 1.16. Pieces ask its first one, go through those made so far, and take some out again when a wing does not fit. An accessor of
+     * another kind shows only what is added through it.
      */
     public static List<StructurePiece> pieceList(StructurePieceAccessor accessor) {
+        if (accessor instanceof ListAccessor list) return list.pieces;
+        if (accessor instanceof StructureStart1171<?> start) return start.getPieces();
+        if (accessor instanceof net.minecraft.world.level.levelgen.structure.pieces.StructurePiecesBuilder builder) return builder.pieces;
         return new AccessorList(accessor);
     }
 
     /** 1.16 {@code StructurePiece.findCollisionPiece(pieces, box)}. */
     public static StructurePiece findCollisionPiece(List<StructurePiece> pieces, BoundingBox box) {
         if (pieces instanceof AccessorList list) return list.accessor.findCollisionPiece(box);
-        for (StructurePiece p : pieces) if (p.getBoundingBox().intersects(box)) return p;
+        for (StructurePiece p : pieces) if (p.getBoundingBox() != null && p.getBoundingBox().intersects(box)) return p;
         return null;
     }
 
@@ -485,7 +506,7 @@ public final class Structures1165 {
 
     /** 1.16 {@code new MutableBoundingBox(int[])}: {minX, minY, minZ, maxX, maxY, maxZ}. */
     public static BoundingBox box(int[] values) {
-        return values.length == 6 ? new BoundingBox(values[0], values[1], values[2], values[3], values[4], values[5]) : box();
+        return values.length == 6 ? org.kylebeep.legacyconnector.v1_16_5.migrate.Misc1165.boxAsGiven(values[0], values[1], values[2], values[3], values[4], values[5]) : box();
     }
 
     /** 1.16 {@code box.createTag()}: the six bounds as an int array tag. */
