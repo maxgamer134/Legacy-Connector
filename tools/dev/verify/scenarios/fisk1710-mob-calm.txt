@@ -3,7 +3,6 @@
 # a polar bear and a zombified piglin have no target after ten seconds, a blaze inside stone walls neither; the same blaze sees the player once the wall is
 # gone; a hero under the mod's stealth effect is not seen by it (ASMHooks.getClosestVulnerablePlayer, SHHelper.isInvisibleToMobs).
 mods: 1.7.10 FiskHeroes-1.7.10-2.4.0
-web: raw.githubusercontent.com
 failures: all
 player: real
 cmd /gamerule doMobSpawning false

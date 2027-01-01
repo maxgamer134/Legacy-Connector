@@ -4,7 +4,6 @@
 # read). Checks: the places hold the hooks; with the mod's punch swing at 0.5 the hands are drawn at 0.5, at 0 they keep the player's; the held stack
 # comes back unchanged; the first person view draws (shot).
 mods: 1.7.10 FiskHeroes-1.7.10-2.4.0
-web: raw.githubusercontent.com
 cmd /give @s minecraft:iron_sword
 wait 40
 expect ^places true true$ :: (function(){var C=Java.type("org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSites$Client");return "places "+C.HAND_ITEM.active()+" "+C.HAND_SWING.active();})()

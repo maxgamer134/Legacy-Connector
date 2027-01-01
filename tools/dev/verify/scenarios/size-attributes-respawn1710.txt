@@ -1,7 +1,6 @@
 # A size only the server gave a player (SizeAttributes) does not stay on the client when the player comes back from the End: the server's new player has
 # no size, the client's new one copied the old one's attributes. Then after a death (nothing copied) and a new size after the return.
 mods: 1.7.10 FiskHeroes-1.7.10-2.4.0
-web: raw.githubusercontent.com
 cmd /fill -4 148 -4 4 148 8 minecraft:stone
 cmd /spawnpoint @s 0 149 0
 cmd /gamerule doImmediateRespawn true

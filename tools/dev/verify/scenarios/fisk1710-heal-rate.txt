@@ -2,7 +2,6 @@
 # 3.0F / (80.0F / rate), so healing faster does not cost more food. Captain America's serum has factor 4: a heal every 20 ticks at a quarter of the game's price
 # (the game of today takes 6, so 1.5). Starvation keeps its 80 ticks. Without the suit: 80 ticks, 6.
 mods: 1.7.10 FiskHeroes-1.7.10-2.4.0
-web: raw.githubusercontent.com
 failures: all
 player: real
 cmd /gamerule doMobSpawning false

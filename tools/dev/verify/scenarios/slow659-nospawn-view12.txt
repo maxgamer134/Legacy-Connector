@@ -3,7 +3,6 @@
 # at the distance of the login. Compare this one's figures with its own kind only.
 # judge: "asked for 12" before and after the ten periods; then the periods as in slow659-nospawn.
 mods: 1.7.10 FiskHeroes-1.7.10-2.4.0
-web: raw.githubusercontent.com
 mods: 1.16.5 JJBA-RipplesOfThePast-1.16.5-0.2.2.3b
 world: minecraft:normal
 failures: all
