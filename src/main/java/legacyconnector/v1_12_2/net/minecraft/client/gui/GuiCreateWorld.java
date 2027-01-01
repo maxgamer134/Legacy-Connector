@@ -25,6 +25,7 @@ public class GuiCreateWorld extends GuiScreen {
     public boolean alreadyGenerated;
     public boolean inMoreWorldOptionsDisplay;
     public GuiButton btnGameMode;
+    public GuiButton btnMoreOptions;
     public GuiButton btnMapFeatures;
     public GuiButton btnBonusItems;
     public GuiButton btnMapType;
