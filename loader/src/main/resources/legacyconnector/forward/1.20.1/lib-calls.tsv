@@ -977,6 +977,7 @@ mekanism/api/chemical/ChemicalStack	writeToPacket	(Lnet/minecraft/network/Friend
 mekanism/api/chemical/IChemicalHandler	getTanks	()I	=	getChemicalTanks
 mekanism/api/chemical/IChemicalHandler	getTankCapacity	(I)J	=	getChemicalTankCapacity
 mekanism/api/chemical/IChemicalHandler	getEmptyStack	()Lmekanism/api/chemical/ChemicalStack;	org/kylebeep/legacyconnector/compat/mekanism/ChemicalCompat	emptyStack	-
+mekanism/api/chemical/ChemicalUtils	insert	(Lmekanism/api/chemical/ChemicalStack;Lmekanism/api/Action;Lmekanism/api/chemical/ChemicalStack;Ljava/util/function/IntSupplier;Lit/unimi/dsi/fastutil/ints/Int2ObjectFunction;Lorg/kylebeep/legacyconnector/compat/mekanism/InsertChemical;)Lmekanism/api/chemical/ChemicalStack;	org/kylebeep/legacyconnector/compat/mekanism/ChemicalCompat	insert	-
 mekanism/common/registration/impl/SlurryRegistryObject	<init>	(Lnet/neoforged/neoforge/registries/DeferredHolder;Lnet/neoforged/neoforge/registries/DeferredHolder;)V	=args	org/kylebeep/legacyconnector/compat/mekanism/ChemicalCompat.deferred@0,org/kylebeep/legacyconnector/compat/mekanism/ChemicalCompat.deferred@1	(Lmekanism/common/registration/impl/DeferredChemical;Lmekanism/common/registration/impl/DeferredChemical;)V
 mekanism/common/registration/impl/DeferredChemical	getStack	(J)Lmekanism/api/chemical/ChemicalStack;	=	asStack
 mekanism/common/registration/impl/DeferredChemical	getChemical	()Lmekanism/api/chemical/Chemical;	org/kylebeep/legacyconnector/compat/mekanism/ChemicalCompat	chemicalOf	(Ljava/lang/Object;)Lmekanism/api/chemical/Chemical;

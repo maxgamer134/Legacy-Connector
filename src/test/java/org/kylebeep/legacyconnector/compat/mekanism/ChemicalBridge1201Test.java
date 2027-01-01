@@ -186,6 +186,26 @@ class ChemicalBridge1201Test {
     }
 
     @Test
+    void insertingFillsTheTanksOfThatChemicalBeforeEmptyOnes() {
+        for (Action action : Action.values()) {
+            var asked = new java.util.ArrayList<String>();
+            ChemicalStack[] in = {ChemicalStack.EMPTY, new ChemicalStack(slurry, 1), new ChemicalStack(gas, 3), ChemicalStack.EMPTY, new ChemicalStack(gas, 9)};
+            // each tank takes ten
+            InsertChemical ten = (tank, stack, how) -> {
+                asked.add(tank + " " + stack.getAmount() + " " + (how == action));
+                return stack.getAmount() <= 10 ? ChemicalStack.EMPTY : new ChemicalStack(stack.getChemical(), stack.getAmount() - 10);
+            };
+            ChemicalStack none = new ChemicalStack(gas, 0);
+            org.junit.jupiter.api.Assertions.assertSame(none, ChemicalCompat.insert(new ChemicalStack(gas, 25), action, none, () -> 5, i -> in[i], ten));
+            assertEquals(java.util.List.of("2 25 true", "4 15 true", "0 5 true"), asked);
+            assertEquals(60, ChemicalCompat.insert(new ChemicalStack(gas, 100), action, none, () -> 5, i -> in[i], ten).getAmount(), "four tanks take ten each");
+            asked.clear();
+            assertEquals(15, ChemicalCompat.insert(new ChemicalStack(gas, 25), action, none, () -> 1, i -> in[1], ten).getAmount());
+            assertEquals(java.util.List.of("0 25 true"), asked, "the only tank decides for itself");
+        }
+    }
+
+    @Test
     void aNativeHandlerShowsEachKindItsOwnContents() {
         Tanks tanks = new Tanks(new ChemicalStack(slurry, 100), ChemicalStack.EMPTY, new ChemicalStack(gas, 30));
         KindHandler gases = KindViews.of(ChemicalKind.GAS, tanks);
