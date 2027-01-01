@@ -510,6 +510,7 @@
     "ExplosionStartHook1710Mixin",
     "LeavesTickHook1710Mixin",
     "LiquidMixHook1710Mixin",
+    "LeavesSustainedMixin",
     "PlayerDataHook1710Mixin",
     "SlabBoundsHook1710Mixin",
     "TrapDoorNeighborHook1710Mixin",
