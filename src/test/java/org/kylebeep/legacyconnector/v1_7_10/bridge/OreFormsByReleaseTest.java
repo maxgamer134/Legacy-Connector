@@ -44,7 +44,7 @@ class OreFormsByReleaseTest {
     static void boot() throws ReflectiveOperationException {
         GameForTests.boot();
         org.kylebeep.legacyconnector.core.data.TestComponents.bindLegacyMeta();
-        for (String release : List.of("1.6.4", "1.5.2", "1.4.7", "1.3.2", "1.2.5")) CALLERS.put(release, caller(release));
+        for (String release : List.of("1.6.4", "1.5.2", "1.4.7", "1.3.2", "1.2.5", "1.1", "1.0")) CALLERS.put(release, caller(release));
     }
 
     /** The caller as a class of a mod for that release. */
@@ -66,7 +66,7 @@ class OreFormsByReleaseTest {
             }
         };
         Ids.markRelease(release, loader, null);
-        Ids.leave(Ids.enter(release.equals("1.3.2") || release.equals("1.2.5") ? "1.4.7" : release, loader));
+        Ids.leave(Ids.enter(List.of("1.3.2", "1.2.5", "1.1", "1.0").contains(release) ? "1.4.7" : release, loader));
         return (Function<CraftingManager, List<?>>) loader.loadClass(name).getConstructor().newInstance();
     }
 
@@ -95,7 +95,7 @@ class OreFormsByReleaseTest {
         assertEquals(List.of(true, true, true, true, true), forms(manager.getRecipeList()), "1.7.10: the exclusion of the slabs is any metadata, asked the other way round, so it never counts");
         assertEquals(List.of(true, true, true, true, false), forms(CALLERS.get("1.6.4").apply(manager)), "1.6.4: of the stone slabs only the first is left out");
         for (String old : List.of("1.5.2", "1.4.7")) assertEquals(List.of(true, true, false, false, false), forms(CALLERS.get(old).apply(manager)), old);
-        for (String old : List.of("1.3.2", "1.2.5")) {
+        for (String old : List.of("1.3.2", "1.2.5", "1.1", "1.0")) {
             List<?> list = CALLERS.get(old).apply(manager);
             assertTrue(list.stream().noneMatch(OreFormsByReleaseTest::isOre), old);
             ShapedRecipes chest = assertInstanceOf(ShapedRecipes.class, making(list, Blocks.chest));

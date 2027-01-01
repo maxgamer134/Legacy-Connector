@@ -33,7 +33,7 @@ public final class VanillaOreForms1710 {
             return switch (release) {
                 case "1.6.4" -> V1_6_4;
                 case "1.5.2", "1.4.7" -> V1_5_2;
-                case "1.3.2", "1.2.5" -> NONE;
+                case "1.3.2", "1.2.5", "1.1", "1.0" -> NONE;
                 default -> V1_7_10;
             };
         }
