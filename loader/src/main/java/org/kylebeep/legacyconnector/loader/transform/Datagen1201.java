@@ -438,6 +438,7 @@ final class Datagen1201 {
         // methods the running game calls although their signature names a data generation type
         spared.addAll(DatagenReached1201.withoutGenerator(nodes, byName, datagen));
         if (!keep.isEmpty()) spared.addAll(DatagenReached1201.ofKeptProviders(nodes, keptProviderTypes(keep, byName), datagen));
+        spared.addAll(DatagenReached1201.ofPlayBuilds(nodes, byName, datagen));
         for (ClassNode n : nodes) {
             if (datagen.contains(n.name)) {
                 for (MethodNode m : n.methods) {

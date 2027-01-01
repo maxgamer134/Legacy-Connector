@@ -13,6 +13,7 @@ import org.objectweb.asm.Type;
 import org.objectweb.asm.tree.AbstractInsnNode;
 import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.InvokeDynamicInsnNode;
+import org.objectweb.asm.tree.InvokeDynamicInsnNode;
 import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
@@ -86,6 +87,59 @@ final class DatagenReached1201 {
             }
         }
         return out;
+    }
+
+    private static final String SET_BUILDER = "net/minecraft/core/RegistrySetBuilder";
+    private static final String BOOTSTRAP = "Lnet/minecraft/data/worldgen/BootstrapContext;";
+
+    /**
+     * The registry bootstraps ({@code owner.name+desc}) of a class that builds registries while the game runs: a method that is no data generation code calls
+     * {@code RegistrySetBuilder.build}, so what the class hands to {@code add} runs there, although it takes a {@code BootstrapContext}. With the methods those
+     * hand the context on to. A builder that no such class builds is data generation's, and its bootstraps stay emptied.
+     */
+    static Set<String> ofPlayBuilds(List<ClassNode> nodes, Map<String, ClassNode> byName, Set<String> shells) {
+        Set<String> out = new HashSet<>();
+        ArrayDeque<Found> todo = new ArrayDeque<>();
+        for (ClassNode n : nodes) {
+            if (shells.contains(n.name) || Datagen1201.datagenPackage(n.name) || n.methods.stream().noneMatch(DatagenReached1201::buildsInPlay)) continue;
+            for (MethodNode m : n.methods) {
+                if (m.instructions == null) continue;
+                for (AbstractInsnNode in : m.instructions) {
+                    if (in instanceof InvokeDynamicInsnNode d && d.desc.endsWith(")L" + SET_BUILDER + "$RegistryBootstrap;")) {
+                        for (Object arg : d.bsmArgs) if (arg instanceof Handle h) take(h.getOwner(), h.getName(), h.getDesc(), byName, shells, out, todo);
+                    }
+                }
+            }
+        }
+        while (!todo.isEmpty()) {
+            MethodNode m = todo.poll().method;
+            if (m.instructions == null) continue;
+            for (AbstractInsnNode in : m.instructions) {
+                if (in instanceof MethodInsnNode call && call.desc.contains(BOOTSTRAP)) take(call.owner, call.name, call.desc, byName, shells, out, todo);
+                else if (in instanceof InvokeDynamicInsnNode d) {
+                    for (Object arg : d.bsmArgs) {
+                        if (arg instanceof Handle h && h.getDesc().contains(BOOTSTRAP)) take(h.getOwner(), h.getName(), h.getDesc(), byName, shells, out, todo);
+                    }
+                }
+            }
+        }
+        return out;
+    }
+
+    private static boolean buildsInPlay(MethodNode m) {
+        if (m.instructions == null || Datagen1201.descriptorDatagenType(m.desc) != null) return false;
+        for (AbstractInsnNode in : m.instructions) {
+            if (in instanceof MethodInsnNode call && SET_BUILDER.equals(call.owner) && call.name.startsWith("build")) return true;
+        }
+        return false;
+    }
+
+    private static void take(String owner, String name, String desc, Map<String, ClassNode> byName, Set<String> shells, Set<String> out, ArrayDeque<Found> todo) {
+        ClassNode c = byName.get(owner);
+        if (c == null || shells.contains(owner)) return;
+        for (MethodNode m : c.methods) {
+            if (m.name.equals(name) && m.desc.equals(desc) && out.add(owner + "." + name + desc)) todo.add(new Found(c, m));
+        }
     }
 
     private static boolean takesGenerator(String desc) {

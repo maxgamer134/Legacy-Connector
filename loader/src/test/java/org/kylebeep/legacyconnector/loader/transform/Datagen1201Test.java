@@ -37,6 +37,44 @@ class Datagen1201Test implements Opcodes {
         return m;
     }
 
+    private static final String BOOTSTRAP = "(Lnet/minecraft/data/worldgen/BootstrapContext;)V";
+
+    /** A class with one method that hands its own bootstrap to a builder and, if {@code builds}, builds it. */
+    private static MethodNode bootstrapOf(ClassNode n, boolean builds) {
+        MethodNode run = new MethodNode(ACC_PUBLIC, "run", "()V", null, null);
+        run.instructions.add(new org.objectweb.asm.tree.InvokeDynamicInsnNode("run", "()Lnet/minecraft/core/RegistrySetBuilder$RegistryBootstrap;",
+                new org.objectweb.asm.Handle(H_INVOKESTATIC, "java/lang/invoke/LambdaMetafactory", "metafactory", "()V", false),
+                org.objectweb.asm.Type.getType(BOOTSTRAP), new org.objectweb.asm.Handle(H_INVOKESTATIC, n.name, "lambda$run$0", BOOTSTRAP, false),
+                org.objectweb.asm.Type.getType(BOOTSTRAP)));
+        if (builds) {
+            run.instructions.add(new MethodInsnNode(INVOKEVIRTUAL, "net/minecraft/core/RegistrySetBuilder", "build",
+                    "(Lnet/minecraft/core/RegistryAccess;)Lnet/minecraft/core/HolderLookup$Provider;", false));
+        }
+        run.instructions.add(new InsnNode(RETURN));
+        n.methods.add(run);
+        method(n, ACC_STATIC | ACC_SYNTHETIC, "lambda$run$0", BOOTSTRAP, "m/Util", "register");
+        return n.methods.get(n.methods.size() - 1);
+    }
+
+    private static boolean calls(MethodNode m) {
+        for (AbstractInsnNode in : m.instructions) if (in instanceof MethodInsnNode c && c.owner.equals("m/Util")) return true;
+        return false;
+    }
+
+    /** A mod that builds a registry while playing runs its bootstrap; a builder only data generation builds keeps its bootstrap emptied. */
+    @Test
+    void aBootstrapBuiltInPlayKeepsItsBody() {
+        ClassNode playing = cls("m/Playing", "java/lang/Object");
+        MethodNode kept = bootstrapOf(playing, true);
+        ClassNode generating = cls("m/Generating", "java/lang/Object");
+        MethodNode emptied = bootstrapOf(generating, false);
+
+        Datagen1201.apply(List.of(playing, generating));
+
+        assertTrue(calls(kept));
+        assertFalse(calls(emptied));
+    }
+
     /** A subclass of another jar's builder-nested parameter class is run-time code; one of its builder's result class is data generation. */
     @Test
     void subclassOfAnotherJarsBuilderParamsIsKept() {
