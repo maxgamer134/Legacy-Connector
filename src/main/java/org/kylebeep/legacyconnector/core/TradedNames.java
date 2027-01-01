@@ -168,6 +168,8 @@ final class TradedNames {
         }
         forms.forEach((form, own) -> {
             ResourceLocation found = then.owns.containsKey(form) ? null : found(kind, form), ore = found == null ? null : TwinNames.oreOf(kind.registry, found);
+            // no form is made of it any more (TwinNames.dropped): the name leads to what has the ore's name now
+            if (found != null && ore == null) ore = TwinNames.oreOf(kind.registry, form);
             Set<ResourceLocation> ids = now.ids.get(own);
             if (ore != null && ids != null && !ids.contains(ore)) out.put(key(kind, form), fact(version, own, true));
         });

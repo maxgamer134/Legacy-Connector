@@ -232,6 +232,31 @@ class TradedNamesTest {
         }
     }
 
+    /** The same where neither the old ore nor the block that has its name now gets a form any more: the name alone would lead to that other block. */
+    @Test
+    void aFormThatIsNotMadeAnyMoreFollowsItsOreToo() throws Exception {
+        var blocks = BuiltInRegistries.BLOCK;
+        ResourceLocation stone = ResourceLocation.parse("minecraft:stone"), form = ResourceLocation.parse("minecraft:stone_deepslate"), second = ResourceLocation.parse("minecraft:stone_deepslate_2");
+        assertTrue(TwinNames.dropped("trtest", blocks, form, stone, stone));
+        assertTrue(TwinNames.dropped("trtest", blocks, second, stone, stone));
+        try {
+            CompoundTag then = then(), now = now();
+            then.getCompound("1.7.10").put(MissingContent.TWINS, nbt("{block:[{K:\"minecraft:stone_deepslate\",B:\"minecraft:stone\"},{K:\"minecraft:stone_deepslate_2\",B:\"minecraft:stone\"}]}"));
+            var found = TradedNames.find(saved(then), now);
+            var today = TradedNames.today(found, now);
+            for (ResourceLocation name : List.of(form, second)) {
+                assertEquals("1.7.10 2 1 Tools:crystal", found.get("block " + name));
+                assertEquals("minecraft:dirt", today.get("block " + name));
+            }
+            // a build that kept no list of the forms
+            assertEquals("1.7.10 2 1 Tools:crystal", TradedNames.find(saved(then()), now).get("block " + form));
+            // where nothing changed hands, the name goes to the block as before
+            assertEquals(Map.of(), TradedNames.find(saved(then), then()));
+        } finally {
+            TwinNames.forget("trtest");
+        }
+    }
+
     /** Builds without the eras of names read the file as before: such a key is a namespace nobody owns. */
     @Test
     void namesAndNamespacesAreToldApart() {
