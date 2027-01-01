@@ -40,6 +40,7 @@ class LivingWithoutHost1710Test {
         GameForTests.boot();
         GameForTests.entities();
         GameForTests.living();
+        org.kylebeep.legacyconnector.core.data.TestComponents.bindLegacyMeta();
     }
 
     @SuppressWarnings("unchecked")
