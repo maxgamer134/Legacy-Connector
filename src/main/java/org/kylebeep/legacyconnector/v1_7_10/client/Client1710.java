@@ -143,7 +143,7 @@ public final class Client1710 {
         for (var skin : event.getSkins()) {
             var renderer = event.getSkin(skin);
             if (renderer instanceof net.minecraft.client.renderer.entity.player.PlayerRenderer player) {
-                player.addLayer(new LegacyArmorLayer(player));
+                org.kylebeep.legacyconnector.client.ArmorLayerPlace.beforeEquippedItems(player.layers, new LegacyArmorLayer(player));
                 player.layers.add(0, new LegacyPlayerSpecialsLayer(player, true));
                 player.addLayer(new LegacyPlayerSpecialsLayer(player, false));
             }
@@ -151,10 +151,10 @@ public final class Client1710 {
         for (var type : event.getEntityTypes()) {
             var renderer = event.getRenderer((net.minecraft.world.entity.EntityType) type);
             if (renderer instanceof net.minecraft.client.renderer.entity.HumanoidMobRenderer humanoid) {
-                humanoid.addLayer(new LegacyArmorLayer(humanoid));
+                org.kylebeep.legacyconnector.client.ArmorLayerPlace.beforeEquippedItems(humanoid.layers, new LegacyArmorLayer(humanoid));
             } else if (renderer instanceof net.minecraft.client.renderer.entity.ArmorStandRenderer stand) {
                 // armor stands show legacy armor too (1.7.10 had none, but players put legacy suits and armor on them)
-                stand.addLayer(new LegacyArmorLayer(stand));
+                org.kylebeep.legacyconnector.client.ArmorLayerPlace.beforeEquippedItems(stand.layers, new LegacyArmorLayer(stand));
             }
         }
     }

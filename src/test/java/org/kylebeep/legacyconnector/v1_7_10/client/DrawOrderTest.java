@@ -115,6 +115,24 @@ class DrawOrderTest {
         assertEquals(List.of(skin, light, next), drawn(skin, true, light));
     }
 
+    /** The same within one renderer: a light, then an item it has the game draw, then the light's type again. */
+    @Test
+    void anItemTheRendererHasTheGameDrawComesAfterItsLight() {
+        RenderType light = RenderType.entityTranslucentEmissive(LIGHTS);
+        Sorting source = new Sorting();
+        DrawOrder order = new DrawOrder();
+        java.util.function.Consumer<RenderType> old = type -> source.getBuffer(order.next(type, true, source, source, MultiBufferSource.BufferSource::endLastBatch));
+        old.accept(light);
+        order.gameDraws();
+        source.getBuffer(next);
+        old.accept(light);
+        order.gameDraws();
+        source.getBuffer(next);
+        order.end();
+        source.endLastBatch();
+        assertEquals(List.of(light, next, light, next), source.drawn);
+    }
+
     /** What does not blend looks the same in any order, and stays in one batch. */
     @Test
     void solidPiecesAreStillCollected() {

@@ -116,6 +116,15 @@ final class DrawOrder {
         return open != 0 && GROUP.group == open && GROUP.blended;
     }
 
+    /** One of the game's own renderers draws next, for this one (an item, a text): what a sorting source still holds comes before that too. */
+    void gameDraws() {
+        Runnable last = owed;
+        if (last == null) return;
+        owed = null;
+        asked = null; // the same type again starts a new batch, which is owed again
+        last.run();
+    }
+
     /** The renderer is done. */
     void end() {
         Runnable last = owed;

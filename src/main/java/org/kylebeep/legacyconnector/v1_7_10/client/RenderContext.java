@@ -1267,6 +1267,8 @@ public final class RenderContext {
     public static MultiBufferSource buffers() {
         State s = st();
         s.gameDraws++;
+        Frame f = s.frames.peek();
+        if (f != null) f.order.gameDraws(); // a light the renderer drew before its item lies under it
         return buffers(s);
     }
 
