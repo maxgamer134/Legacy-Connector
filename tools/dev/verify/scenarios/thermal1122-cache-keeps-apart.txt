@@ -76,7 +76,7 @@ wait 20
 useat 3 149 2
 wait 30
 expect ^caches: 1 compass to 111, 1 goat_horn ponder_goat_horn, 1 iron_chestplate trimmed sentry, 1 stick named Edge, 2 compass to 111$ :: CACHES()
-expect ^player: $ :: MINE()
+expect ^player: ?$ :: MINE()
 # another of each kind
 slot 0
 cmd /item replace entity @s hotbar.0 with minecraft:compass[minecraft:lodestone_tracker={target:{dimension:"minecraft:overworld",pos:[I;222,64,5]},tracked:0b}]
@@ -114,7 +114,7 @@ expect ^hopper: 1 compass to 222$ :: HOPPER()
 expect ^cell: 1 compass to 222, 2 compass to 111$ :: CELL()
 js CELLOUT=EMPTYCELL(); CELLOUT
 expect ^from the cell: 1 compass to 222, 2 compass to 111$ :: CELLOUT
-expect ^cell: $ :: CELL()
+expect ^cell: ?$ :: CELL()
 expect ^caches: 2 compass to 111, 1 goat_horn ponder_goat_horn, 1 iron_chestplate trimmed sentry, 1 stick named Edge, 2 compass to 111$ :: CACHES()
 expect ^player: 1 compass to 222, 1 goat_horn sing_goat_horn, 1 iron_chestplate, 1 stick$ :: MINE()
 # the other compass and the other horn are refused in the reopened world too: an item new to the old game is then known by a number, as the old ones are
