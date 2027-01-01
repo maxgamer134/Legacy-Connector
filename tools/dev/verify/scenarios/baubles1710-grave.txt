@@ -1,0 +1,63 @@
+# OpenBlocks 1.12.26-GTNH (1.7.10), the grave mod of GT New Horizons, and worn baubles: it looks at the slots when the player dies, finds the baubles among the
+# drops, and a sneaking click on the grave puts each back into its slot.
+# judge: -grave: one grave stands on the stone floor in front of the player, nothing lies around it.
+mods: 1.7.10 +unimixins-all-1.7.10-0.3.1
+mods: 1.7.10 gtnhlib-0.11.60
+mods: 1.7.10 OpenModsLibs-0.10.15
+mods: 1.7.10 OpenBlocks-1.12.26-GTNH
+mods: 1.7.10 BaublesExpanded-2.2.30-GTNH
+mods: 1.7.10 Botania+r1.8-249
+mods: . curios-neoforge-9.6.1+1.21.1
+world: minecraft:flat
+failures: all
+cmd /gamemode survival @s
+cmd /difficulty peaceful
+cmd /gamerule spawnRadius 0
+cmd /gamerule keepInventory false
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set 6000
+cmd /fill 0 100 -6 40 100 40 minecraft:smooth_stone
+cmd /setworldspawn 2 101 2
+cmd /clear @s
+cmd /tp @s 30.5 101 30.5
+wait 40
+expect ^put botania:icependant$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).put(server,'necklace',0,'botania:icependant')
+expect ^put botania:swapring$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).put(server,'ring',0,'botania:swapring')
+expect ^put botania:reachring$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).put(server,'ring',1,'botania:reachring')
+expect ^put botania:travelbelt$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).put(server,'belt',0,'botania:travelbelt')
+cmd /give @s minecraft:stone 5
+wait 20
+expect ^icependant 1/0/0 swapring 1/0/0 reachring 1/0/0 travelbelt 1/0/0 stone 0/5/0$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).whereAll(server,['botania:icependant','botania:swapring','botania:reachring','botania:travelbelt','minecraft:stone'])
+# the player is saved from a death: nothing was dropped, everything is still worn
+expect ^saves$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).cancelNextDeath()
+cmd /kill @s
+wait 30
+expect ^saved yes$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).death('saved')
+expect ^alive true$ :: 'alive '+server.getPlayerList().getPlayers().get(0).isAlive()
+expect ^icependant 1/0/0 swapring 1/0/0 reachring 1/0/0 travelbelt 1/0/0 stone 0/5/0$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).whereAll(server,['botania:icependant','botania:swapring','botania:reachring','botania:travelbelt','minecraft:stone'])
+# the death after it: the grave has every one once, and nothing lies on the ground
+cmd /tp @s 30.5 101 30.5
+wait 20
+cmd /kill @s
+wait 40
+js mc.player.respawn(); 1
+wait 40
+expect ^icependant 0/0/0 swapring 0/0/0 reachring 0/0/0 travelbelt 0/0/0 stone 0/0/0$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).whereAll(server,['botania:icependant','botania:swapring','botania:reachring','botania:travelbelt','minecraft:stone'])
+expect ^grave 0 0 0 icependant 1 swapring 1 reachring 1 travelbelt 1 stone 5$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).grave(server,30,101,30,'TileEntityGrave',['botania:icependant','botania:swapring','botania:reachring','botania:travelbelt','minecraft:stone'])
+cmd /tp @s 30.5 101 28.2 0 30
+wait 30
+shot baubles1710-grave-grave
+js mc.options.keyShift.setDown(true); 'sneaking'
+wait 5
+useat 30 101 30
+wait 5
+js mc.options.keyShift.setDown(false); 'up'
+wait 30
+expect ^(no grave|grave 0 0 0 icependant 0 swapring 0 reachring 0 travelbelt 0 stone 0)$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).grave(server,30,101,30,'TileEntityGrave',['botania:icependant','botania:swapring','botania:reachring','botania:travelbelt','minecraft:stone'])
+# back from the grave: worn again, as the grave mod puts them
+expect ^icependant 1/0/0 swapring 1/0/0 reachring 1/0/0 travelbelt 1/0/0 stone 0/5/0$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).whereAll(server,['botania:icependant','botania:swapring','botania:reachring','botania:travelbelt','minecraft:stone'])
+reload
+wait 40
+expect ^icependant 1/0/0 swapring 1/0/0 reachring 1/0/0 travelbelt 1/0/0 stone 0/5/0$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).whereAll(server,['botania:icependant','botania:swapring','botania:reachring','botania:travelbelt','minecraft:stone'])
+logabsent NoSuchMethodError|NoSuchFieldError|AbstractMethodError|StackOverflowError

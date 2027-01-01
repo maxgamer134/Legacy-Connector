@@ -1,0 +1,54 @@
+# Corail Tombstone 4.8.1 (1.12.2) and worn baubles: a death puts them into the grave with everything else, once, and a click on the grave puts them back on.
+# judge: -grave: one grave stands on the stone floor in front of the player, nothing lies around it.
+mods: 1.12.2 tombstone-1.12.2-4.8.1
+mods: 1.12.2 Botania+r1.10-364.4
+mods: . curios-neoforge-9.6.1+1.21.1
+world: minecraft:flat
+failures: all
+cmd /gamemode survival @s
+cmd /difficulty peaceful
+cmd /gamerule spawnRadius 0
+cmd /gamerule keepInventory false
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set 6000
+cmd /fill 0 100 -6 40 100 40 minecraft:smooth_stone
+cmd /setworldspawn 2 101 2
+cmd /clear @s
+cmd /tp @s 30.5 101 30.5
+wait 40
+expect ^put botania:cloudpendant$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).put(server,'necklace',0,'botania:cloudpendant')
+expect ^put botania:swapring$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).put(server,'ring',0,'botania:swapring')
+expect ^put botania:magnetring$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).put(server,'ring',1,'botania:magnetring')
+expect ^put botania:itemfinder$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).put(server,'head',0,'botania:itemfinder')
+cmd /give @s minecraft:stone 5
+wait 20
+expect ^cloudpendant 1/0/0 swapring 1/0/0 magnetring 1/0/0 itemfinder 1/0/0 stone 0/5/0$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).whereAll(server,['botania:cloudpendant','botania:swapring','botania:magnetring','botania:itemfinder','minecraft:stone'])
+# the player is saved from a death: nothing was dropped, everything is still worn
+expect ^saves$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).cancelNextDeath()
+cmd /kill @s
+wait 30
+expect ^saved yes$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).death('saved')
+expect ^alive true$ :: 'alive '+server.getPlayerList().getPlayers().get(0).isAlive()
+expect ^cloudpendant 1/0/0 swapring 1/0/0 magnetring 1/0/0 itemfinder 1/0/0 stone 0/5/0$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).whereAll(server,['botania:cloudpendant','botania:swapring','botania:magnetring','botania:itemfinder','minecraft:stone'])
+# the death after it: the grave has every one once, and nothing lies on the ground
+cmd /tp @s 30.5 101 30.5
+wait 20
+cmd /kill @s
+wait 40
+js mc.player.respawn(); 1
+wait 40
+expect ^cloudpendant 0/0/0 swapring 0/0/0 magnetring 0/0/0 itemfinder 0/0/0 stone 0/0/0$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).whereAll(server,['botania:cloudpendant','botania:swapring','botania:magnetring','botania:itemfinder','minecraft:stone'])
+expect ^grave 0 0 0 cloudpendant 1 swapring 1 magnetring 1 itemfinder 1 stone 5$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).grave(server,30,101,30,'TileEntityPlayerGrave',['botania:cloudpendant','botania:swapring','botania:magnetring','botania:itemfinder','minecraft:stone'])
+cmd /tp @s 30.5 101 28.2 0 30
+wait 30
+shot baubles1122-grave-grave
+useat 30 101 30
+wait 30
+expect ^no grave$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).grave(server,30,101,30,'TileEntityPlayerGrave',['botania:cloudpendant','botania:swapring','botania:magnetring','botania:itemfinder','minecraft:stone'])
+# back from the grave: worn again, as the grave mod puts them
+expect ^cloudpendant 1/0/0 swapring 1/0/0 magnetring 1/0/0 itemfinder 1/0/0 stone 0/5/0$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).whereAll(server,['botania:cloudpendant','botania:swapring','botania:magnetring','botania:itemfinder','minecraft:stone'])
+reload
+wait 40
+expect ^cloudpendant 1/0/0 swapring 1/0/0 magnetring 1/0/0 itemfinder 1/0/0 stone 0/5/0$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).whereAll(server,['botania:cloudpendant','botania:swapring','botania:magnetring','botania:itemfinder','minecraft:stone'])
+logabsent NoSuchMethodError|NoSuchFieldError|AbstractMethodError|StackOverflowError

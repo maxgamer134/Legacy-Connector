@@ -160,6 +160,38 @@
                 }));
             return 'cancels';
         },
+        // somebody saves the player from the next death
+        cancelNextDeath: function () {
+            System.setProperty('lc.death.saved', 'no');
+            var Consumer = Java.type('java.util.function.Consumer'), Player = Java.type('net.minecraft.server.level.ServerPlayer');
+            Java.type('net.neoforged.neoforge.common.NeoForge').EVENT_BUS.addListener(Java.type('net.neoforged.bus.api.EventPriority').HIGH, false,
+                Java.type('net.neoforged.neoforge.event.entity.living.LivingDeathEvent').class, new Consumer(function (e) {
+                    if (!(e.getEntity() instanceof Player) || System.getProperty('lc.death.saved') != 'no') return;
+                    System.setProperty('lc.death.saved', 'yes');
+                    e.setCanceled(true);
+                    e.getEntity().setHealth(20);
+                }));
+            return 'saves';
+        },
+        // an old mod's grave within six blocks: where it is, and how many of each of these items it holds
+        grave: function (server, x, y, z, type, ids) {
+            return onServer(server, function (player) {
+                var level = player.serverLevel(), Pos = Java.type('net.minecraft.core.BlockPos'), out = [];
+                for (var i = -6; i <= 6; i++) for (var j = -6; j <= 6; j++) for (var k = -6; k <= 6; k++) {
+                    var host = level.getBlockEntity(new Pos(x + i, y + j, z + k)), old = host == null || !host.legacy ? null : host.legacy();
+                    if (old == null || String(old.getClass().getSimpleName()) != type) continue;
+                    var inside = old.getInventory(), count = {}, slots = inside.getSlots ? inside.getSlots() : inside.getSizeInventory();
+                    for (var n = 0; n < slots; n++) {
+                        var stack = inside.getStackInSlot(n);
+                        if (stack == null) continue;
+                        var modern = stack.mcc$modern(), id = String(Items.getKey(modern.getItem()));
+                        if (!modern.isEmpty()) count[id] = (count[id] || 0) + modern.getCount();
+                    }
+                    out.push('grave ' + i + ' ' + j + ' ' + k + ' ' + ids.map(function (id) { return id.split(':')[1] + ' ' + (count[id] || 0); }).join(' '));
+                }
+                return out.length == 0 ? 'no grave' : out.join('; ');
+            });
+        },
         death: function (when) { return when + ' ' + System.getProperty('lc.death.' + when); },
         // each of these items: how many are in slots, in the bag and on the ground
         whereAll: function (server, ids) {
