@@ -49,8 +49,8 @@ public final class WorldEntitySpawner {
     }
 
     /**
-     * Spawns the creatures a newly generated chunk starts with: the modern chunk-generation spawning, with the creature list and
-     * creature probability of the biome given, for the chunk at {@code centerX, centerZ}.
+     * Spawns the creatures a newly generated chunk starts with: for a mod's biome as 1.12.2 did, else the modern chunk-generation spawning
+     * with the creatures of the biome given, for the chunk at {@code centerX, centerZ}.
      */
     public static void performWorldGenSpawning(World worldIn, Biome biomeIn, int centerX, int centerZ, int diameterX, int diameterZ, Random randomIn) {
         if (worldIn == null) return;
@@ -59,11 +59,21 @@ public final class WorldEntitySpawner {
         try {
             var pos = new net.minecraft.core.BlockPos(centerX + 8, worldIn.getSeaLevel(), centerZ + 8);
             var chunk = new net.minecraft.world.level.ChunkPos(pos);
-            net.minecraft.world.level.NaturalSpawner.spawnMobsForChunkGeneration(server,
-                    org.kylebeep.legacyconnector.core.worldgen.NetherAdditions.asOldCallsKnowIt(server, mcc$biome(worldIn, server, biomeIn, pos)), chunk,
-                    org.kylebeep.legacyconnector.core.worldgen.DrawnRandom.of(randomIn == null ? new Random(0L) : randomIn));
-        } catch (RuntimeException e) {
+            var draws = randomIn == null ? new Random(0L) : randomIn;
+            var modern = mcc$biome(worldIn, server, biomeIn, pos);
+            var there = org.kylebeep.legacyconnector.core.worldgen.NetherAdditions.asOldCallsKnowIt(server, modern);
+            if (org.kylebeep.legacyconnector.v1_12_2.bridge.NewChunkAnimals1122.own(biomeIn)) {
+                org.kylebeep.legacyconnector.v1_12_2.bridge.NewChunkAnimals1122.place(worldIn, biomeIn, centerX, centerZ, diameterX, diameterZ, draws);
+                if (modern.is(org.kylebeep.legacyconnector.v1_12_2.bridge.BiomeBridge1122.modernId(biomeIn))) {
+                    org.kylebeep.legacyconnector.v1_12_2.bridge.NewChunkAnimals1122.others(server, there, biomeIn, chunk);
+                }
+                return;
+            }
+            net.minecraft.world.level.NaturalSpawner.spawnMobsForChunkGeneration(server, there, chunk,
+                    org.kylebeep.legacyconnector.core.worldgen.DrawnRandom.of(draws));
+        } catch (RuntimeException | LinkageError e) {
             // generation must not fail for its creatures
+            org.kylebeep.legacyconnector.core.degraded.LegacyCall.failed("performWorldGenSpawning", biomeIn, e, null);
         }
     }
 

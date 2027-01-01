@@ -25,6 +25,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.kylebeep.legacyconnector.BlocksLevel;
 import org.kylebeep.legacyconnector.GameForTests;
+import org.kylebeep.legacyconnector.core.worldgen.OtherCreatures;
 import testmod1710.Broken1710;
 import testmod1710.Landed1710;
 
@@ -145,8 +146,8 @@ class NewChunkAnimals1710Test {
     /** A chance p for another group makes p / (1 - p) groups; the others' part of the weights is their part of the groups. */
     @Test
     void theOthersComeAsOftenAsBefore() {
-        float p = NewChunkAnimals1710.share(0.1F, 0.25F);
+        float p = OtherCreatures.share(0.1F, 0.25F);
         assertEquals(0.25 * 0.1 / 0.9, p / (1 - p), 1.0E-6);
-        assertEquals(0.1F, NewChunkAnimals1710.share(0.1F, 1.0F), 1.0E-6F);
+        assertEquals(0.1F, OtherCreatures.share(0.1F, 1.0F), 1.0E-6F);
     }
 }

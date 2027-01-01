@@ -3444,6 +3444,8 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
      * Forge: moves to another dimension and lets the teleporter place the entity there.
      */
     public Entity changeDimension(int dimension, legacyconnector.v1_12_2.net.minecraftforge.common.util.ITeleporter teleporter) {
+        var through = org.kylebeep.legacyconnector.v1_12_2.entity.PortalTravel1122.onward(this, dimension, teleporter);
+        if (through != null) return EntityBridge1122.wrap(through.entity());
         Entity[] arrived = new Entity[1];
         org.kylebeep.legacyconnector.v1_12_2.bridge.Travel1122.run(() -> arrived[0] = mcc$travelAndPlace(dimension, teleporter));
         return arrived[0];
