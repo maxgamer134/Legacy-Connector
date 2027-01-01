@@ -83,6 +83,15 @@ class AskedModsTest {
     }
 
     @Test
+    void theLayerAndItsAddonsMeanTheHostedMods() {
+        String event = "vazkii/quark/api/GoneEvent";
+        assertEquals(1, absent(QUARK_1122, asker("", Set.of(), event)).size());
+        assertEquals(List.of(), absent(QUARK_1122, asker("", Set.of("legacyconnector"), event)), "an addon");
+        assertEquals(List.of(), absent(QUARK_1122, new FakeJar("legacyconnector", Set.of("legacyconnector"), "", Set.of(), Set.of(), Set.of(event))));
+        assertEquals(1, absent(QUARK_1122, asker("1.20.1", Set.of("legacyconnector"), event)).size(), "every translated jar depends on the layer");
+    }
+
+    @Test
     void aClassBelongsToTheModItsPackageIsNamedAfter() {
         Set<String> names = Set.of("quark", "bloodmagic");
         assertEquals("quark", AskedMods.owner("vazkii/quark/api/IModule", names));
@@ -144,6 +153,18 @@ class AskedModsTest {
             return Library.register(mods);
         }
 
+        static boolean isModLoaded(Map<String, String> mods, String id) {
+            return mods.containsKey(id);
+        }
+
+        static boolean onText(Map<String, String> mods, String text) {
+            return text.isEmpty() || mods.containsKey("quark");
+        }
+
+        static boolean throughItsOwnHelper(Map<String, String> mods) {
+            return isModLoaded(mods, "quark");
+        }
+
         static boolean inALambda(Map<String, String> mods) {
             return java.util.Optional.of("quark").map(mods::containsKey).orElseThrow();
         }
@@ -152,6 +173,14 @@ class AskedModsTest {
     private static final class Library {
         static boolean isModLoaded(Map<String, String> mods, String id) {
             return mods.get(id) != null;
+        }
+
+        static boolean throughTheAskers(Map<String, String> mods) {
+            return Asker.isModLoaded(mods, "quark");
+        }
+
+        static boolean callsTheAsker(Map<String, String> mods) {
+            return Asker.onText(mods, "text");
         }
 
         static boolean register(Map<String, String> mods) {
@@ -175,6 +204,12 @@ class AskedModsTest {
         assertFalse(Asker.itself(mods));
         assertFalse(Asker.throughALibrary(mods), "a library's isModLoaded(String)");
         assertFalse(Asker.inALambda(mods));
+        assertFalse(Asker.throughItsOwnHelper(mods));
+        assertTrue(Library.throughTheAskers(mods), "the asker is the library here, and another mod asks through it");
+        assertFalse(Library.callsTheAsker(mods), "the asker's method takes text, and asks for a mod it names itself");
+        Map<String, String> game = AskedMods.Answers.of(Map.of("quark", "Q"), absent, c -> c == Asker.class ? "aether" : "minecraft");
+        assertTrue(game.containsKey("quark"));
+        assertFalse(Asker.isModLoaded(game, "quark"), "the game calls the asker's helper");
         assertFalse(Library.handler$zza000$aether$render(mods), "its mixin in another mod's class");
         assertTrue(Library.handler$zza000$other$render(mods), "another mod's mixin");
         assertTrue(Asker.libraryForItself(mods), "the library asks for itself");
