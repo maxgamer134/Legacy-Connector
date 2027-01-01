@@ -45,6 +45,14 @@ function msSame(x) {
         return (was !== '' && was === now ? 'the same' : 'was [' + was + '] and is') + ' ' + now;
     });
 }
+// a gate that runs by itself: all but its counter and what it gives out at the moment
+function msStill(s) { return String(s).replace(/(pelapsed|schedTime|state2|state):-?\d+[bsL]?,/g, ''); }
+function msSameGate(x) {
+    return msOn(function(p, l) {
+        var was = msStill(p.getPersistentData().getString('ms' + x)), now = msStill(msParts(l, x, true));
+        return (was !== '' && was === now ? 'the same' : 'was [' + was + '] and is') + ' ' + now;
+    });
+}
 // what the disk gets for the untouched places after one start has to be what it gets after the next
 function msDisks(places) { return places.map(function(x) { return x + '=' + msDisk(x); }).join(' '); }
 function msKeepDisk(places) {
