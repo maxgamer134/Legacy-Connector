@@ -1,0 +1,16 @@
+{
+ "main": [
+  "CompatMixinGateTest"
+ ],
+ "loader": [],
+ "controls": [
+  {
+   "name": "keeps-off",
+   "patch": "tools/dev/gh-tests/control1.patch",
+   "main": [
+    "CompatMixinGateTest"
+   ],
+   "loader": []
+  }
+ ]
+}

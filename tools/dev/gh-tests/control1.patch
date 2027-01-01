@@ -1,0 +1,13 @@
+diff --git a/src/main/java/org/kylebeep/legacyconnector/mixinplugin/LegacyMixinPlugin.java b/src/main/java/org/kylebeep/legacyconnector/mixinplugin/LegacyMixinPlugin.java
+index c217cd7290..cd2a23cdfa 100644
+--- a/src/main/java/org/kylebeep/legacyconnector/mixinplugin/LegacyMixinPlugin.java
++++ b/src/main/java/org/kylebeep/legacyconnector/mixinplugin/LegacyMixinPlugin.java
+@@ -305,7 +305,7 @@ public final class LegacyMixinPlugin implements IMixinConfigPlugin {
+      * the class is today, in place of the mod's own.
+      */
+     static boolean addsWhatTargetHas(org.objectweb.asm.tree.ClassNode mixin, org.objectweb.asm.tree.ClassNode target) {
+-        if (!namesTargetByString(mixin)) return false;
++        if (true) return false;
+         int skipped = org.objectweb.asm.Opcodes.ACC_PRIVATE | org.objectweb.asm.Opcodes.ACC_STATIC | org.objectweb.asm.Opcodes.ACC_ABSTRACT | org.objectweb.asm.Opcodes.ACC_SYNTHETIC;
+         for (org.objectweb.asm.tree.MethodNode added : mixin.methods) {
+             // a handler, shadow or overwrite says by its annotation what it does
