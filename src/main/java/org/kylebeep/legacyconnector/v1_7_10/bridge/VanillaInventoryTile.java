@@ -40,7 +40,7 @@ public class VanillaInventoryTile extends TileEntity implements IInventory {
 
     @Override
     public ItemStack getStackInSlot(int slot) {
-        return ItemStack.mcc$wrap(inv.getItem(slot));
+        return ItemStack.mcc$inSlot(inv.getItem(slot));
     }
 
     @Override

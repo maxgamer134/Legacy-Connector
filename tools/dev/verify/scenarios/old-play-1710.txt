@@ -1,0 +1,122 @@
+# 1.7.10 play that the modern game does differently under the old code, in a new world and after the world was left and opened again in the same game.
+# 1. A mob with a mod's sword (The Aether, DivineRPG) hits for the whole number of 1.7.10: one more than the item shows, which has a point less for the
+#    player's attack cooldown. The game's own sword stays as it is.
+# 2. Damage of a mod without an attacker does not push its victim; with one it does.
+# 3. A stack the game uses up (chest, player, crafting grid) is nothing to old code, not a stack of 0.
+# 4. A fake player a mod keeps works in the world that is opened next: BuildCraft's quarry digs on, and so do a shared one and one of a mod's own.
+# 5. DivineRPG's heat trap fires under a player who stands on it, before and after the world was opened again.
+# Control: a build without these repairs; 5 passes there too.
+# judge: -sword: a husk holding a sword, an iron golem and a cow on stone. -trap: the player on a glowing trap block. -quarry: a pit in stone with a frame.
+mods: 1.7.10 buildcraft-7.1.23
+mods: 1.7.10 aether-1.7.10
+mods: 1.7.10 DivineRPG-1.4.2.3
+world: minecraft:flat
+failures: all
+wait 40
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set 6000
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/old-play.js").normalize().toAbsolutePath())); "loaded"
+expect ^frozen false$ :: 'frozen '+server.tickRateManager().isFrozen()
+cmd /fill -2 99 -2 24 99 14 minecraft:stone
+cmd /fill -2 100 -2 24 104 14 minecraft:air
+cmd /tp @s 7.5 101 0.5 0 15
+wait 20
+js OP.mobs()
+wait 10
+js OP.was=OP.arm('aether_legacy:')
+expect ^ARMED aether_legacy: :: OP.was
+wait 10
+js OP.hit()
+expect ^HIT aether_legacy:\S* more=1\.0 item=[1-9] :: OP.last
+shot old-play-1710-new-sword
+js OP.was=OP.arm('divinerpg:')
+expect ^ARMED divinerpg: :: OP.was
+wait 10
+js OP.hit()
+expect ^HIT divinerpg:\S* more=1\.0 item=[1-9] :: OP.last
+js OP.was=OP.arm('minecraft:iron_sword')
+expect ^ARMED minecraft:iron_sword :: OP.was
+wait 10
+js OP.hit()
+expect ^HIT minecraft:iron_sword\S* more=0\.0 item=[1-9] :: OP.last
+js OP.push(true)
+expect ^PUSH hurt=1\.0 pushed=false hurt=1\.0 pushed=true$ :: OP.last
+js OP.used()
+expect ^USED chest=2/nothing player=1/nothing grid=1/nothing made=4 minecraft:oak_planks$ :: OP.last
+cmd /gamemode survival @s
+player real
+cmd /tp @s 20.5 100 1.5 0 30
+js OP.was=OP.trap()
+expect (?i)^TRAP divinerpg:heat_?trap$ :: OP.was
+wait 20
+cmd /tp @s 20.5 101.2 4.5 0 60
+expect within 10 (?i)^TRAP divinerpg:heat_?trap_?on hurt=true survival=true$ :: OP.sprung()
+shot old-play-1710-new-trap
+cmd /tp @s 20.5 100 1.5 0 30
+cmd /gamemode creative @s
+player safe
+js OP.was=OP.keep(true)
+expect ^KEPT 2$ :: OP.was
+cmd /tp @s 115.5 108 95.5 0 40
+wait 60
+cmd /fill 100 94 100 130 99 130 minecraft:stone
+cmd /fill 100 100 100 130 107 130 minecraft:air
+wait 20
+js OP.was=OP.quarry()
+expect ^PLACED .*machineblock$ :: OP.was
+expect within 180 ^QUARRY goes on :: OP.ask()
+js OP.was=OP.keepWorker()
+expect ^WORKER true$ :: OP.was
+shot old-play-1710-quarry
+js OP.mark()
+reload
+wait 100
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set 6000
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/old-play.js").normalize().toAbsolutePath())); "loaded"
+expect ^frozen false$ :: 'frozen '+server.tickRateManager().isFrozen()
+expect within 90 ^QUARRY goes on :: OP.ask()
+shot old-play-1710-quarry-again
+js OP.goOn(true)
+expect ^ON here=true pocket=7 same=true here=true pocket=7 same=true$ :: OP.last
+cmd /tp @s 7.5 101 0.5 0 15
+wait 60
+js OP.was=OP.arm('aether_legacy:')
+expect ^ARMED aether_legacy: :: OP.was
+wait 10
+js OP.hit()
+expect ^HIT aether_legacy:\S* more=1\.0 item=[1-9] :: OP.last
+shot old-play-1710-again-sword
+js OP.was=OP.arm('divinerpg:')
+expect ^ARMED divinerpg: :: OP.was
+wait 10
+js OP.hit()
+expect ^HIT divinerpg:\S* more=1\.0 item=[1-9] :: OP.last
+js OP.was=OP.arm('minecraft:iron_sword')
+expect ^ARMED minecraft:iron_sword :: OP.was
+wait 10
+js OP.hit()
+expect ^HIT minecraft:iron_sword\S* more=0\.0 item=[1-9] :: OP.last
+js OP.push(true)
+expect ^PUSH hurt=1\.0 pushed=false hurt=1\.0 pushed=true$ :: OP.last
+js OP.used()
+expect ^USED chest=2/nothing player=1/nothing grid=1/nothing made=4 minecraft:oak_planks$ :: OP.last
+cmd /gamemode survival @s
+player real
+cmd /tp @s 20.5 100 1.5 0 30
+js OP.was=OP.trap()
+expect (?i)^TRAP divinerpg:heat_?trap$ :: OP.was
+wait 20
+cmd /tp @s 20.5 101.2 4.5 0 60
+expect within 10 (?i)^TRAP divinerpg:heat_?trap_?on hurt=true survival=true$ :: OP.sprung()
+shot old-play-1710-again-trap
+cmd /tp @s 20.5 100 1.5 0 30
+cmd /gamemode creative @s
+player safe
+logabsent (?i)Legacy tile entity .* crashed while ticking
+logabsent NoSuchMethodError
+logabsent Exception ticking world

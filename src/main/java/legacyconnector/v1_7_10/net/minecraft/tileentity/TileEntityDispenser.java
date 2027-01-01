@@ -40,7 +40,7 @@ public class TileEntityDispenser extends TileEntity implements IInventory {
 
     @Override
     public ItemStack getStackInSlot(int slot) {
-        if (mcc$dispenser != null) return ItemStack.mcc$wrap(mcc$dispenser.getItem(slot));
+        if (mcc$dispenser != null) return ItemStack.mcc$inSlot(mcc$dispenser.getItem(slot));
         return slot >= 0 && slot < field_146022_i.length ? field_146022_i[slot] : null;
     }
 

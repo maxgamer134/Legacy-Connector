@@ -142,6 +142,7 @@ public abstract class EntityPlayer extends EntityLivingBase {
     }
 
     public Player mcc$player() {
+        if (mcc$entity == null) mcc$goOn();
         return (Player) mcc$entity;
     }
 
@@ -153,6 +154,18 @@ public abstract class EntityPlayer extends EntityLivingBase {
         if (mcc$cooldowns != null) mcc$cooldowns.mcc$left();
         mcc$baubleSlots = null; // the handler stands on the player who left
         super.mcc$left();
+    }
+
+    @Override
+    protected void mcc$entered(net.minecraft.world.entity.Entity modern) {
+        var held = mcc$get$inventory(this).mcc$held();
+        var abilities = mcc$get$capabilities(this).mcc$now();
+        super.mcc$entered(modern);
+        Player player = (Player) modern;
+        mcc$get$inventory(this).mcc$entered(held);
+        player.getAbilities().loadSaveData(abilities);
+        if (mcc$food != null) mcc$food.mcc$entered(player.getFoodData());
+        if (mcc$cooldowns != null) mcc$cooldowns.mcc$entered(player.getCooldowns());
     }
 
     // ------------------------------------------------------------------ phantom fields
@@ -1468,9 +1481,20 @@ public abstract class EntityPlayer extends EntityLivingBase {
 
     /** 1.8: the held item broke. */
     public void destroyCurrentEquippedItem() {
-        legacyconnector.v1_12_2.net.minecraft.item.ItemStack held = getHeldItemMainhand();
-        setHeldItem(legacyconnector.v1_12_2.net.minecraft.util.EnumHand.MAIN_HAND, legacyconnector.v1_12_2.net.minecraft.item.ItemStack.EMPTY);
-        legacyconnector.v1_12_2.net.minecraftforge.event.ForgeEventFactory.onPlayerDestroyItem(this, held, legacyconnector.v1_12_2.net.minecraft.util.EnumHand.MAIN_HAND);
+        legacyconnector.v1_12_2.net.minecraft.util.EnumHand hand = mcc$usedUpHand();
+        legacyconnector.v1_12_2.net.minecraft.item.ItemStack held = getHeldItem(hand);
+        setHeldItem(hand, legacyconnector.v1_12_2.net.minecraft.item.ItemStack.EMPTY);
+        legacyconnector.v1_12_2.net.minecraftforge.event.ForgeEventFactory.onPlayerDestroyItem(this, held, hand);
+    }
+
+    /** The one hand of 1.8: today the item may have been used from the off hand, and what the main hand holds is not the one that broke. */
+    private legacyconnector.v1_12_2.net.minecraft.util.EnumHand mcc$usedUpHand() {
+        var player = mcc$player();
+        if (player == null || player.getMainHandItem().isEmpty()) return legacyconnector.v1_12_2.net.minecraft.util.EnumHand.MAIN_HAND;
+        var off = player.getOffhandItem();
+        boolean usedUp = off != net.minecraft.world.item.ItemStack.EMPTY && off.isEmpty();
+        boolean inUse = player.isUsingItem() && player.getUsedItemHand() == net.minecraft.world.InteractionHand.OFF_HAND;
+        return usedUp || inUse ? legacyconnector.v1_12_2.net.minecraft.util.EnumHand.OFF_HAND : legacyconnector.v1_12_2.net.minecraft.util.EnumHand.MAIN_HAND;
     }
 
     /** 1.8 asked with the block. */

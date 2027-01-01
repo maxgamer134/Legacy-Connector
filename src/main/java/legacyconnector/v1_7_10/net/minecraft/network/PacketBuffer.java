@@ -15,6 +15,12 @@ public class PacketBuffer extends FriendlyByteBuf {
         super(wrapped);
     }
 
+    /** A heap buffer, as 1.7.10's netty gave: old code goes on with {@code array()}. */
+    @Override
+    public ByteBuf readBytes(int length) {
+        return org.kylebeep.legacyconnector.compat.jdk.LibraryCompat.readBytes(unwrap(), length);
+    }
+
     public static int getVarIntSize(int value) {
         for (int i = 1; i < 5; i++) if ((value & -1 << i * 7) == 0) return i;
         return 5;

@@ -40,6 +40,15 @@ public class InventoryPlayer implements IInventory {
         mcc$inv = own;
     }
 
+    /** Another player of the game stands behind the object again: its slots take what these hold. */
+    void mcc$entered(Inventory game) {
+        copy(mcc$inv.items, game.items);
+        copy(mcc$inv.armor, game.armor);
+        copy(mcc$inv.offhand, game.offhand);
+        game.selected = mcc$inv.selected;
+        mcc$inv = game;
+    }
+
     private static <T> void copy(java.util.List<T> from, java.util.List<T> to) {
         for (int i = 0; i < Math.min(from.size(), to.size()); i++) to.set(i, from.get(i));
     }
@@ -52,13 +61,13 @@ public class InventoryPlayer implements IInventory {
 
     public static ItemStack[] mcc$get$mainInventory(InventoryPlayer inv) {
         ItemStack[] out = new ItemStack[36];
-        for (int i = 0; i < 36; i++) out[i] = ItemStack.mcc$wrap(inv.mcc$inv.items.get(i));
+        for (int i = 0; i < 36; i++) out[i] = inv.mcc$at(i);
         return out;
     }
 
     public static ItemStack[] mcc$get$armorInventory(InventoryPlayer inv) {
         ItemStack[] out = new ItemStack[4];
-        for (int i = 0; i < 4; i++) out[i] = org.kylebeep.legacyconnector.v1_7_10.bridge.ModelHookArmor.seen(ItemStack.mcc$wrap(inv.mcc$inv.armor.get(i)), i);
+        for (int i = 0; i < 4; i++) out[i] = org.kylebeep.legacyconnector.v1_7_10.bridge.ModelHookArmor.seen(ItemStack.mcc$inSlot(inv.mcc$inv.armor.get(i)), i);
         return out;
     }
 
@@ -114,6 +123,15 @@ public class InventoryPlayer implements IInventory {
 
     public static void mcc$set$currentItem(InventoryPlayer inv, int slot) {
         inv.mcc$inv.selected = slot;
+    }
+
+    /**
+     * The stack in a slot. The selected one may be at 0: 1.7.10 emptied the hand only after the item had been used, and the item's own code still reads it. In
+     * every other slot a stack the game used up is gone.
+     */
+    private ItemStack mcc$at(int slot) {
+        var modern = mcc$inv.getItem(slot);
+        return slot == mcc$inv.selected ? ItemStack.mcc$wrap(modern) : ItemStack.mcc$inSlot(modern);
     }
 
     public ItemStack getCurrentItem() {
@@ -181,7 +199,7 @@ public class InventoryPlayer implements IInventory {
     }
 
     public ItemStack armorItemInSlot(int slot) {
-        return org.kylebeep.legacyconnector.v1_7_10.bridge.ModelHookArmor.seen(ItemStack.mcc$wrap(mcc$inv.armor.get(slot)), slot);
+        return org.kylebeep.legacyconnector.v1_7_10.bridge.ModelHookArmor.seen(ItemStack.mcc$inSlot(mcc$inv.armor.get(slot)), slot);
     }
 
     public int getTotalArmorValue() {
@@ -262,7 +280,7 @@ public class InventoryPlayer implements IInventory {
 
     @Override
     public ItemStack getStackInSlot(int slot) {
-        return ItemStack.mcc$wrap(mcc$inv.getItem(slot));
+        return mcc$at(slot);
     }
 
     @Override

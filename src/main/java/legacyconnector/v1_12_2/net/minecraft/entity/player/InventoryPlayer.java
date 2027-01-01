@@ -69,6 +69,20 @@ public class InventoryPlayer implements IInventory {
         mcc$own = own;
     }
 
+    /** What the slots of a player without a player of the game hold, or null for an inventory that is nobody's. */
+    ItemStack[] mcc$held() {
+        return player == null ? null : own();
+    }
+
+    /** Another player of the game stands behind the object again: its slots take what these held. */
+    void mcc$entered(ItemStack[] held) {
+        if (held == null) return;
+        mcc$own = null;
+        mcc$ownOfPlayer = false;
+        for (int i = 0; i < held.length; i++) put(i, held[i]);
+        inv().selected = mcc$ownSelected;
+    }
+
     private Inventory inv() {
         if (own() != null) throw new IllegalStateException("A detached InventoryPlayer (created without a player) has no player inventory behind it");
         return player.mcc$player().getInventory();
