@@ -33,4 +33,5 @@ expect within 600 ^FULL :: iFull(iAt)
 wait 100
 expect ^NOTES\ of\ 49\ loaded\ chunks:\ own\ 49\ without\ 0\ twice\ 0 :: iNotes(iAt)
 shot notes
-logabsent (NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError|AbstractMethodError|IllegalAccessError|Reported exception thrown)
+# IC2 asks for BuildCraft, which is not there
+logabsent (NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError: (?!buildcraft)|AbstractMethodError|IllegalAccessError|Reported exception thrown)
