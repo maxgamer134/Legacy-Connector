@@ -298,7 +298,9 @@ Suite `mc1161` (server: 8 mods load, blocks placed), client scenario `mc1161-con
   (`ServerStartDimensions1165`), and the generator is made again with each world's seed. The save folder is `dimensions/<mod>/<name>`, as in 1.16.5. A
   file of the same dimension in a mod's jar or a data pack is used instead: the dimensions made in code lie in a pack below all others
   (`legacyconnector_legacy_dimensions`), for 1.14.4, 1.15.2, 1.16.5 and 1.18.2 mods alike; only one that replaces a dimension of the game itself
-  lies above. Limits: a mixin that needs more of the server than its world data and registries stays where it was; the mod's code is asked before a
+  lies above, as before. Up to 0.6.3 the dimension made in code won over every file. Counted over 2099 jars of 1.14.4 to 1.18.2 (2027-01-01): none that
+  makes a dimension in code brings a file of it, nor does any other jar, so no dimension changes with these mods; a world or modpack whose own data pack
+  holds such a file gets that file's dimension from now on, in newly made land. Limits: a mixin that needs more of the server than its world data and registries stays where it was; the mod's code is asked before a
   world exists, so a question to the world's own data other than its generator settings fails there (logged, the other dimensions are still made).
   Scenario `blueskies1165-dimensions`.
 - The barrier particle (1.16 `ParticleTypes.BARRIER`) is 1.18's `BLOCK_MARKER` with the barrier block state (the barrier icon is no longer a simple particle type).
