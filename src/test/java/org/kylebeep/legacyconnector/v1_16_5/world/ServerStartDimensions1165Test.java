@@ -42,6 +42,7 @@ import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
 import net.minecraft.world.level.levelgen.WorldGenSettings;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.kylebeep.legacyconnector.core.worldgen.CodeDimensionGenerator;
 import org.kylebeep.legacyconnector.core.worldgen.CodeDimensions;
 import org.kylebeep.legacyconnector.v1_16_5.migrate.Misc1165;
 import org.kylebeep.legacyconnector.v1_19_2.migrate.BuiltinRegistries1192;
@@ -105,7 +106,7 @@ class ServerStartDimensions1165Test {
         RegistryOps<com.google.gson.JsonElement> ops = lookup.createSerializationContext(JsonOps.INSTANCE);
         MappedRegistry<LevelStem> written = new MappedRegistry<>(Registries.LEVEL_STEM, Lifecycle.stable());
         CodeDimensions.register(written, STEM, new LevelStem(stems.getOrThrow(STEM).type(),
-                new org.kylebeep.legacyconnector.core.worldgen.CodeDimensionGenerator(ServerStartDimensions1165.LABEL, ID)));
+                new CodeDimensionGenerator(ServerStartDimensions1165.LABEL, ID)));
         assertEquals(2, CodeDimensions.write(out, types, written, ops));
         JsonObject stem = JsonParser.parseString(new String(out.get("data/m/dimension/bright.json").get(), StandardCharsets.UTF_8)).getAsJsonObject();
         assertEquals("m:bright", stem.get("type").getAsString());
@@ -121,6 +122,34 @@ class ServerStartDimensions1165Test {
         ServerStartDimensions1165.run(new MappedRegistry<>(Registries.DIMENSION_TYPE, Lifecycle.stable()), again, BuiltinRegistries1192.access(), 7L, mod(type(), seeds));
         assertEquals(List.of(0L, 7L), seeds);
         assertTrue(again.containsKey(STEM));
+    }
+
+    /** A world saved with the dimension: the file names source and dimension only, so it is the same whatever the mod answers, and a dimension the mod no longer makes stays. */
+    @Test
+    void aSavedWorldKeepsTheDimensionWhateverTheModAnswersLater() {
+        DimensionType other = DimensionTypes1165.create(OptionalLong.of(18000), false, true, false, false, 8.0, false, false, false, false, 128,
+                ResourceLocation.withDefaultNamespace("infiniburn_nether"), ID, 0.5F);
+        List<String> written = new ArrayList<>();
+        LevelStem saved = null;
+        for (DimensionType answer : List.of(type(), other)) {
+            MappedRegistry<DimensionType> answeredTypes = new MappedRegistry<>(Registries.DIMENSION_TYPE, Lifecycle.stable());
+            MappedRegistry<LevelStem> answered = new MappedRegistry<>(Registries.LEVEL_STEM, Lifecycle.stable());
+            ServerStartDimensions1165.run(answeredTypes, answered, BuiltinRegistries1192.access(), written.size(), mod(answer, new ArrayList<>()));
+            saved = new LevelStem(answered.getOrThrow(STEM).type(), new CodeDimensionGenerator(ServerStartDimensions1165.LABEL, ID));
+            MappedRegistry<LevelStem> stem = new MappedRegistry<>(Registries.LEVEL_STEM, Lifecycle.stable());
+            CodeDimensions.register(stem, STEM, saved);
+            Map<String, Supplier<byte[]>> out = new LinkedHashMap<>();
+            CodeDimensions.write(out, answeredTypes, stem, lookup.createSerializationContext(JsonOps.INSTANCE));
+            written.add(new String(out.get("data/m/dimension/bright.json").get(), StandardCharsets.UTF_8));
+        }
+        assertEquals(written.get(0), written.get(1));
+        // no file any more (the mod failed, or its settings turned the dimension off): the one in level.dat
+        Map<ResourceKey<LevelStem>, LevelStem> level = new LinkedHashMap<>(lookup.lookupOrThrow(Registries.WORLD_PRESET)
+                .getOrThrow(net.minecraft.world.level.levelgen.presets.WorldPresets.NORMAL).value().createWorldDimensions().dimensions());
+        level.put(STEM, saved);
+        var opened = new net.minecraft.world.level.levelgen.WorldDimensions(level).bake(new MappedRegistry<>(Registries.LEVEL_STEM, Lifecycle.stable()).freeze());
+        assertSame(saved, opened.dimensions().getOrThrow(STEM));
+        assertNull(((CodeDimensionGenerator) saved.generator()).forSeed(3L), "nothing makes it here, and it says so without throwing (a server has the vanilla generator)");
     }
 
     @Test

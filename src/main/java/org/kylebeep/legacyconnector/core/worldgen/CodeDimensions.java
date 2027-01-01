@@ -6,8 +6,10 @@ import com.mojang.serialization.JsonOps;
 import com.mojang.serialization.Lifecycle;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Supplier;
 import net.minecraft.core.MappedRegistry;
 import net.minecraft.core.RegistrationInfo;
@@ -33,6 +35,8 @@ import org.slf4j.LoggerFactory;
  * Legacy generators were made from the world seed, which a data file cannot hold: the dimension's generator is written as a {@link
  * CodeDimensionGenerator} naming the source and the dimension ({@link ChunkGenerator#CODEC} with {@link RegistryOps}), which runs the source again
  * for each world's seed ({@link #generator}) and forwards to the generator it makes. A source that throws is logged; the others are still written.
+ * The files lie below every other pack, so a mod's or a data pack's file of the same dimension or type is used instead, except those that replace one of
+ * the game's own ({@code minecraft:the_end}), which lie above.
  */
 public final class CodeDimensions {
     private static final Logger LOG = LoggerFactory.getLogger("LegacyConnector/Dimensions");
@@ -71,9 +75,37 @@ public final class CodeDimensions {
         SOURCES.add(new Named(label, source));
         if (installed) return;
         installed = true;
-        GeneratedPack.addContributor((type, out) -> {
-            if (type == PackType.SERVER_DATA) files(out);
+        GeneratedPack.addDimensionContributor((type, out) -> {
+            if (type == PackType.SERVER_DATA) lower(out);
         });
+        GeneratedPack.addContributor((type, out) -> {
+            if (type == PackType.SERVER_DATA) upper(out);
+        });
+    }
+
+    /** The files of the last collection that replace the game's own, until the upper pack takes them. */
+    private static final AtomicReference<Map<String, Supplier<byte[]>>> GAMES = new AtomicReference<>();
+
+    /** The lower pack, which the game opens first: collects anew, keeps the mods' own dimensions and leaves the rest to {@link #upper}. */
+    private static void lower(Map<String, Supplier<byte[]>> out) {
+        Map<String, Supplier<byte[]>> all = new LinkedHashMap<>(), games = new LinkedHashMap<>();
+        files(all);
+        all.forEach((path, file) -> (replacesGames(path) ? games : out).put(path, file));
+        GAMES.set(games);
+    }
+
+    private static void upper(Map<String, Supplier<byte[]>> out) {
+        Map<String, Supplier<byte[]>> games = GAMES.getAndSet(null);
+        if (games == null) { // opened without the lower pack
+            games = new LinkedHashMap<>();
+            files(games);
+            games.keySet().removeIf(path -> !replacesGames(path));
+        }
+        out.putAll(games);
+    }
+
+    private static boolean replacesGames(String path) {
+        return path.startsWith("data/minecraft/");
     }
 
     private static synchronized List<Named> sources() {

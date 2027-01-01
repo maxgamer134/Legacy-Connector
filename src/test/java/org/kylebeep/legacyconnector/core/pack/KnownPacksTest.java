@@ -60,6 +60,6 @@ class KnownPacksTest {
         assertEquals(1, recipes.get());
         assertEquals(0, data.get());
 
-        assertEquals(List.of(DATA, RECIPES), ids(false), "a world's own packs are as before");
+        assertEquals(List.of(DATA, RECIPES, GeneratedPack.DIMENSIONS), ids(false), "a world's own packs are as before");
     }
 }

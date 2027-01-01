@@ -291,6 +291,16 @@ Suite `mc1161` (server: 8 mods load, blocks placed), client scenario `mc1161-con
 - A mixin of `DimensionOptions` checking 1.16's experimental-settings warning (`LevelStem.stable`, AE2's `DimensionOptionMixin`) and one of
   `readWorldGenSettings` fixing an old `level.dat` (AE2's `FixupDimensionsMixin`) are dropped: 1.21.1 has neither step. Opening a 1.16 save in place
   is not a supported path; a mod's dimensions reach a new world as data (below).
+- **Dimensions a mod registers while the server starts** (a mixin at the head of `MinecraftServer.loadLevel` that writes a dimension type and a
+  dimension into the registries of the running game, Structure Gel's for Blue Skies) are known before the world is made. 1.21.1's registries are
+  frozen by then, which stopped every world from opening. The loader moves such a mixin onto a stand-in (`ServerStartMixins`, `ServerStart1165`), and the layer
+  runs the mod's own code when the world's data is read: what it registers becomes data files under the mod's own names
+  (`ServerStartDimensions1165`), and the generator is made again with each world's seed. The save folder is `dimensions/<mod>/<name>`, as in 1.16.5. A
+  file of the same dimension in a mod's jar or a data pack is used instead: the dimensions made in code lie in a pack below all others
+  (`legacyconnector_legacy_dimensions`), for 1.14.4, 1.15.2, 1.16.5 and 1.18.2 mods alike; only one that replaces a dimension of the game itself
+  lies above. Limits: a mixin that needs more of the server than its world data and registries stays where it was; the mod's code is asked before a
+  world exists, so a question to the world's own data other than its generator settings fails there (logged, the other dimensions are still made).
+  Scenario `blueskies1165-dimensions`.
 - The barrier particle (1.16 `ParticleTypes.BARRIER`) is 1.18's `BLOCK_MARKER` with the barrier block state (the barrier icon is no longer a simple particle type).
 - Renderers bound in `FMLClientSetupEvent` are registered in vanilla's provider maps directly; one bound after the game built its renderers also goes
   into the live dispatcher (built on the render thread with the dispatcher's own context, `LateRenderers1165`), and other mods' `AddLayers`

@@ -31,7 +31,8 @@ import org.slf4j.LoggerFactory;
  * translated recipes, ore dictionary tags, mining tags, world generation hooks, and (client) block states, models
  * and code-registered translations. Always enabled and placed on top, except the translated recipes (and the item tags
  * they use): those are a second pack placed at the bottom, so world data packs and KubeJS replace or remove a legacy
- * recipe by its id like any mod's recipe.
+ * recipe by its id like any mod's recipe. The dimensions made in code are a third one, also at the bottom: a file of the same dimension in a mod's
+ * jar or in a data pack is used instead.
  */
 public final class GeneratedPack implements PackResources {
     /** Produces files for one pack type, keyed by full path ({@code data/ns/recipe/x.json}). */
@@ -86,8 +87,9 @@ public final class GeneratedPack implements PackResources {
             if (!recipes) ChosenBlockstates.publish(Map.of());
             GeneratedTranslations.contribute(files);
         }
-        List<Contributor> all = new java.util.ArrayList<>(recipes ? RECIPE_CONTRIBUTORS : CONTRIBUTORS);
-        if (!recipes) all.addAll(LATE_CONTRIBUTORS);
+        boolean dimensions = location.id().equals(DIMENSIONS);
+        List<Contributor> all = new java.util.ArrayList<>(recipes ? RECIPE_CONTRIBUTORS : dimensions ? DIMENSION_CONTRIBUTORS : CONTRIBUTORS);
+        if (!recipes && !dimensions) all.addAll(LATE_CONTRIBUTORS);
         // a data pack holds no textures and is built on the server thread while the game draws: it must not put off what is drawn
         boolean resources = type == PackType.CLIENT_RESOURCES;
         if (resources && BUILDING.getAndIncrement() == 0) ChosenPacks.reopen();
@@ -320,6 +322,16 @@ public final class GeneratedPack implements PackResources {
         RECIPE_CONTRIBUTORS.add(c);
     }
 
+    /** The pack of dimensions made in code, below every other pack. */
+    public static final String DIMENSIONS = "legacyconnector_legacy_dimensions";
+
+    private static final List<Contributor> DIMENSION_CONTRIBUTORS = new CopyOnWriteArrayList<>();
+
+    /** A contributor of dimensions and dimension types (server data only), served by a bottom pack. */
+    public static void addDimensionContributor(Contributor c) {
+        DIMENSION_CONTRIBUTORS.add(c);
+    }
+
     /** A contributor that runs after all others (it reads what they generated or collected, e.g. sprites for the block atlas). */
     public static void addLateContributor(Contributor c) {
         LATE_CONTRIBUTORS.add(c);
@@ -340,6 +352,7 @@ public final class GeneratedPack implements PackResources {
         if (type == PackType.CLIENT_RESOURCES) LegacyRuntimePacks1122.onAddPackFinders(event);
         if (type == PackType.CLIENT_RESOURCES) ChosenBlockstates.onAddPackFinders(event);
         if (type == PackType.SERVER_DATA) addPack(event, "legacyconnector_legacy_recipes", "Legacy Connector: legacy mod recipes", type, true, Pack.Position.BOTTOM);
+        if (type == PackType.SERVER_DATA) addPack(event, DIMENSIONS, "Legacy Connector: legacy mod dimensions", type, false, Pack.Position.BOTTOM);
     }
 
     private static void addPack(AddPackFindersEvent event, String id, String title, PackType type, boolean recipes, Pack.Position position) {
