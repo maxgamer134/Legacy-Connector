@@ -1,0 +1,30 @@
+# KyleBeep/Legacy-Connector#662, Alien Evolution 1.1.3 (1.20.1): "The Omnitrix icon in the inventory has a broken texture when hovered over."
+# The watch (prototype_omnitrix) in the bar, the player's window open; the mouse beside it, then on it. Hovering must add the slot's light veil and the tooltip and change nothing of the icon.
+# judge: in both, the edit button in the corner of the player's picture is a pencil (Palladium's own widgets.png), not a piece of another picture;
+# judge: -off: the icon whole; -prototype: the same icon under the veil, no purple and black squares, the tooltip beside it.
+mods: 1.20.1 AlienEvo-1.1.3-forge
+mods: 1.20.1 palladium-4.5.10+1.20.1-forge
+mods: 1.20.1 geckolib-forge-1.20.1-4.8.6
+mods: . kubejs-neoforge-2101.7.2
+mods: . rhino__rhino-2101.2.8
+mods: . architectury-api__architectury-13.0.12
+mods: . pehkui__Pehkui-3.8.3
+wait 60
+cmd /gamerule fallDamage false
+cmd /fill -3 148 -3 3 148 3 minecraft:smooth_stone
+cmd /tp @s 0.5 149 0.5 0 0
+cmd /gamemode survival @s
+cmd /clear @s
+cmd /item replace entity @s hotbar.2 with alienevo:prototype_omnitrix
+wait 20
+js mv=function(x,y){var o="none";mc.executeBlocking(function(){var g=mc.getWindow().getGuiScale(),m=Java.type("net.minecraft.client.MouseHandler").class.getDeclaredMethod("onMove",java.lang.Long.TYPE,java.lang.Double.TYPE,java.lang.Double.TYPE);m.setAccessible(true);m.invoke(mc.mouseHandler,mc.getWindow().getWindow(),x*g,y*g);o="mouse "+x+" "+y;});return o;};slotAt=function(re){var s=mc.screen,f=null,L=s.getMenu().slots;for(var i=0;i<L.size();i++)if(re.test(String(Java.type("net.minecraft.core.registries.BuiltInRegistries").ITEM.getKey(L.get(i).getItem().getItem()))))f=L.get(i);if(f==null)throw "no slot";return [s.getGuiLeft()+f.x+8,s.getGuiTop()+f.y+8];};"ready"
+inv
+wait 20
+js mv(3,3)
+wait 10
+shot omnitrix-off
+expect ^mouse :: (function(){var a=slotAt(/prototype_omnitrix/);return mv(a[0],a[1]);})()
+wait 10
+expect ^hovered alienevo:prototype_omnitrix$ :: (function(){var h=mc.screen.getSlotUnderMouse();return 'hovered '+(h==null?'none':Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.getKey(h.getItem().getItem()));})()
+shot omnitrix-prototype
+close
