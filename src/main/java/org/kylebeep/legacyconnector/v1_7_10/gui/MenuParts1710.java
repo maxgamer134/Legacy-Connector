@@ -331,7 +331,7 @@ final class MenuParts1710 {
 
         @Override
         public ItemStack getStack() {
-            return ItemStack.mcc$wrap(modern.getItem());
+            return ItemStack.mcc$inSlot(modern.getItem());
         }
 
         @Override

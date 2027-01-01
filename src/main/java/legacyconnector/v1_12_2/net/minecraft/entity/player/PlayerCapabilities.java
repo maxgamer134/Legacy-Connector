@@ -37,6 +37,13 @@ public class PlayerCapabilities {
         mcc$local = a(this);
     }
 
+    /** The abilities as the game saves them. */
+    net.minecraft.nbt.CompoundTag mcc$now() {
+        var now = new net.minecraft.nbt.CompoundTag();
+        a(this).addSaveData(now);
+        return now;
+    }
+
     private static net.minecraft.world.entity.player.Abilities a(PlayerCapabilities c) {
         if (c == null) return new net.minecraft.world.entity.player.Abilities();
         if (c.mcc$player != null && c.mcc$player.mcc$entity instanceof net.minecraft.world.entity.player.Player p) return p.getAbilities();

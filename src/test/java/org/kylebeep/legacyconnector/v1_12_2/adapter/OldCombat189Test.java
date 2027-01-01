@@ -143,4 +143,17 @@ class OldCombat189Test {
         options(false, true);
         fights(7, 1.6D, true, sword1122);
     }
+
+    /** Only players have the cooldown; a mob with the old sword hits for the point more (MobWeaponPoint). */
+    @Test
+    void aMobsOldSwordLacksAPointOnlyInTodaysCombat() throws Exception {
+        options(true, true);
+        assertEquals(List.of(true, false, false), lowered());
+        options(false, true);
+        assertEquals(List.of(false, false, false), lowered());
+    }
+
+    private static List<Boolean> lowered() {
+        return java.util.stream.Stream.of(sword189, pickaxe189, sword1122).map(i -> OldCombat189.loweredSword(new ItemStack(i))).toList();
+    }
 }

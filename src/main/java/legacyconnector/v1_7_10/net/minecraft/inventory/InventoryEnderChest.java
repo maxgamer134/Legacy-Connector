@@ -30,7 +30,7 @@ public class InventoryEnderChest extends InventoryBasic {
     @Override
     public ItemStack getStackInSlot(int slot) {
         if (mcc$modern == null) return super.getStackInSlot(slot);
-        return slot >= 0 && slot < mcc$modern.getContainerSize() ? ItemStack.mcc$wrap(mcc$modern.getItem(slot)) : null;
+        return slot >= 0 && slot < mcc$modern.getContainerSize() ? ItemStack.mcc$inSlot(mcc$modern.getItem(slot)) : null;
     }
 
     @Override

@@ -826,7 +826,8 @@ public class PacketBuffer extends ByteBuf {
 
     @Override
     public io.netty.buffer.ByteBuf readBytes(int a0) {
-        return buf.readBytes(a0);
+        // a heap buffer, as the netty up to 1.11.2 gave: old code goes on with array()
+        return org.kylebeep.legacyconnector.compat.jdk.LibraryCompat.readBytes(buf, a0);
     }
 
     @Override

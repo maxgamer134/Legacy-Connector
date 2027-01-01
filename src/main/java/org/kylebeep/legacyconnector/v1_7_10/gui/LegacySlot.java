@@ -171,6 +171,8 @@ public final class LegacySlot extends Slot {
 
     @Override
     public void onTake(Player player, net.minecraft.world.item.ItemStack stack) {
+        // 1.7.10 gave a click's whole cursor, also when what was taken went onto the same item there
+        if (container != null && container.mcc$menu instanceof LegacyMenu menu) stack = menu.mcc$given(stack);
         legacy().onPickupFromSlot(player(player), ItemStack.mcc$wrap(stack));
     }
 

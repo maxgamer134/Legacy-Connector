@@ -388,6 +388,7 @@ public abstract class Entity implements ICommandSender, org.kylebeep.legacyconne
         boolean dead = mcc$get$isDead(this), ground = mcc$get$onGround(this);
         double[] places = {mcc$get$posX(this), mcc$get$posY(this), mcc$get$posZ(this), mcc$get$prevPosX(this), mcc$get$prevPosY(this), mcc$get$prevPosZ(this), mcc$get$lastTickPosX(this), mcc$get$lastTickPosY(this), mcc$get$lastTickPosZ(this), mcc$get$motionX(this), mcc$get$motionY(this), mcc$get$motionZ(this)};
         float[] shape = {mcc$get$rotationYaw(this), mcc$get$rotationPitch(this), mcc$get$prevRotationYaw(this), mcc$get$prevRotationPitch(this), mcc$get$width(this), mcc$get$height(this)};
+        mcc$again = org.kylebeep.legacyconnector.core.LegacyFakePlayers.again(mcc$entity);
         mcc$entity = null;
         mcc$worldOverride = null;
         mcc$world = in;
@@ -412,6 +413,54 @@ public abstract class Entity implements ICommandSender, org.kylebeep.legacyconne
         mcc$set$width(this, shape[4]);
         mcc$set$height(this, shape[5]);
         mcc$local_isDead = dead;
+    }
+
+    /** What the fake player behind this object was made as, once its world was left; null for everything else. */
+    private org.kylebeep.legacyconnector.core.LegacyFakePlayers.Again mcc$again;
+
+    /**
+     * A fake player a mod keeps outlives its world, as in the original: a mod may hold one for the whole game and only write the world it works in next
+     * into the field. The object goes on in {@code level} with another player of the game behind it and with all it held.
+     */
+    private void mcc$goOn(net.minecraft.server.level.ServerLevel level) {
+        var again = mcc$again;
+        if (again == null || level == null || mcc$entity != null) return;
+        mcc$again = null;
+        mcc$entered(again.in(level));
+    }
+
+    /** {@link #mcc$goOn} for a fake player asked something without having been given a world first: in the level like the one it was left in. */
+    protected final void mcc$goOn() {
+        if (mcc$again != null) mcc$goOn(mcc$again.level());
+    }
+
+    /** The way back from {@link #mcc$left}. */
+    protected void mcc$entered(net.minecraft.world.entity.Entity modern) {
+        int age = mcc$get$ticksExisted(this);
+        boolean ground = mcc$get$onGround(this);
+        double[] places = {mcc$get$posX(this), mcc$get$posY(this), mcc$get$posZ(this), mcc$get$prevPosX(this), mcc$get$prevPosY(this), mcc$get$prevPosZ(this), mcc$get$lastTickPosX(this), mcc$get$lastTickPosY(this), mcc$get$lastTickPosZ(this), mcc$get$motionX(this), mcc$get$motionY(this), mcc$get$motionZ(this)};
+        float[] shape = {mcc$get$rotationYaw(this), mcc$get$rotationPitch(this), mcc$get$prevRotationYaw(this), mcc$get$prevRotationPitch(this), mcc$get$width(this), mcc$get$height(this)};
+        EntityBridge.bind(this, modern);
+        mcc$set$ticksExisted(this, age);
+        mcc$set$onGround(this, ground);
+        mcc$set$posX(this, places[0]);
+        mcc$set$posY(this, places[1]);
+        mcc$set$posZ(this, places[2]);
+        mcc$set$prevPosX(this, places[3]);
+        mcc$set$prevPosY(this, places[4]);
+        mcc$set$prevPosZ(this, places[5]);
+        mcc$set$lastTickPosX(this, places[6]);
+        mcc$set$lastTickPosY(this, places[7]);
+        mcc$set$lastTickPosZ(this, places[8]);
+        mcc$set$motionX(this, places[9]);
+        mcc$set$motionY(this, places[10]);
+        mcc$set$motionZ(this, places[11]);
+        mcc$set$rotationYaw(this, shape[0]);
+        mcc$set$rotationPitch(this, shape[1]);
+        mcc$set$prevRotationYaw(this, shape[2]);
+        mcc$set$prevRotationPitch(this, shape[3]);
+        if (mcc$get$width(this) != shape[4]) mcc$set$width(this, shape[4]);
+        if (mcc$get$height(this) != shape[5]) mcc$set$height(this, shape[5]);
     }
 
     protected void entityInit() {
@@ -1521,6 +1570,7 @@ public abstract class Entity implements ICommandSender, org.kylebeep.legacyconne
     public World mcc$worldProxy;
 
     public static void mcc$set$worldObj(Entity e, World w) {
+        if (e.mcc$again != null && w != null && w.mcc$levelObject() instanceof net.minecraft.server.level.ServerLevel level) e.mcc$goOn(level);
         var m = e.mcc$entity;
         if (m == null) e.mcc$world = w; // nothing of the game stands for it: the field is all there is
         if (w == null || m == null) {
@@ -1801,6 +1851,7 @@ public abstract class Entity implements ICommandSender, org.kylebeep.legacyconne
 
     public void setWorld(World world) {
         this.mcc$world = world;
+        if (mcc$again != null && world != null && world.mcc$levelObject() instanceof net.minecraft.server.level.ServerLevel level) mcc$goOn(level);
     }
 
     /** Lifts the entity out of the blocks it stands in and stops it (a player at a new place). */

@@ -279,6 +279,8 @@ public final class JavaCompatRedirects {
             virtualToStatic("io/netty/buffer/ByteBuf", name, "(Lio/netty/buffer/ByteBufProcessor;)I", COMPAT + "LibraryCompat");
             virtualToStatic("io/netty/buffer/ByteBuf", name, "(IILio/netty/buffer/ByteBufProcessor;)I", COMPAT + "LibraryCompat");
         }
+        // Netty 4.1: readBytes(int) takes memory from the allocator, direct by default; 4.0's was a heap buffer with an array().
+        virtualToStatic("io/netty/buffer/ByteBuf", "readBytes", "(I)Lio/netty/buffer/ByteBuf;", COMPAT + "LibraryCompat");
         // LWJGL 2 -> 3: typed-buffer overloads got explicit suffixes (glUniform1(int, FloatBuffer) -> glUniform1fv).
         String gl20 = "org/lwjgl/opengl/GL20";
         staticToStatic(gl20, "glGetShader", "(IILjava/nio/IntBuffer;)V", COMPAT + "GlCompat", "glGetShaderiv");

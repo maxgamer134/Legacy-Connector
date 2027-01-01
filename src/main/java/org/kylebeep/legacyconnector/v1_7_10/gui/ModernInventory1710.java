@@ -35,7 +35,7 @@ public class ModernInventory1710 implements IInventory {
 
     @Override
     public ItemStack getStackInSlot(int slot) {
-        return slot < 0 || slot >= modern.getContainerSize() ? null : ItemStack.mcc$wrap(modern.getItem(slot));
+        return slot < 0 || slot >= modern.getContainerSize() ? null : ItemStack.mcc$inSlot(modern.getItem(slot));
     }
 
     @Override

@@ -30,6 +30,15 @@ public class PlayerCapabilities {
         mcc$player = null;
     }
 
+    /** Another player of the game stands behind the object again: it gets the abilities as they are. */
+    void mcc$entered(net.minecraft.world.entity.player.Player player) {
+        var now = new net.minecraft.nbt.CompoundTag();
+        mcc$own.addSaveData(now);
+        player.getAbilities().loadSaveData(now);
+        mcc$player = player;
+        mcc$own = null;
+    }
+
     public PlayerCapabilities(net.minecraft.world.entity.player.Player player) {
         this.mcc$player = player;
         this.mcc$own = null;

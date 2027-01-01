@@ -313,6 +313,7 @@ public final class EntityEvents1122 {
             if (p == null || !(entity(e.getOrb()) instanceof legacyconnector.v1_12_2.net.minecraft.entity.item.EntityXPOrb orb)) return;
             if (post(new legacyconnector.v1_12_2.net.minecraftforge.event.entity.player.PlayerPickupXpEvent(p, orb))) e.setCanceled(true);
         });
+        org.kylebeep.legacyconnector.core.MobWeaponPoint.listen(bus, "189", org.kylebeep.legacyconnector.v1_12_2.adapter.OldCombat189::loweredSword);
         bus.addListener((net.neoforged.neoforge.event.entity.player.PlayerDestroyItemEvent e) -> {
             if (!wants(legacyconnector.v1_12_2.net.minecraftforge.event.entity.player.PlayerDestroyItemEvent.class)) return;
             EntityPlayer p = player(e.getEntity());

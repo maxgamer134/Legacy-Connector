@@ -754,4 +754,16 @@ class JavaCompatRedirectsTest implements Opcodes {
         assertEquals(List.of(folders + "cleanDirectory(Ljava/io/File;)V", folders + "deleteDirectory(Ljava/io/File;)V", folders + "forceDelete(Ljava/io/File;)V",
                 folders + "deleteQuietly(Ljava/io/File;)Z", "184 org/apache/commons/io/FileUtils.readFileToString(Ljava/io/File;)Ljava/lang/String;"), insns(m));
     }
+
+    /** Netty 4.0's readBytes(int) gave a heap buffer; the others stay. */
+    @Test
+    void aPartOfABufferIsReadOntoTheHeap() {
+        ClassNode n = node("mod/Message");
+        MethodNode m = method(n, "read", "(Lio/netty/buffer/ByteBuf;)V");
+        m.instructions.add(new MethodInsnNode(INVOKEVIRTUAL, "io/netty/buffer/ByteBuf", "readBytes", "(I)Lio/netty/buffer/ByteBuf;", false));
+        m.instructions.add(new MethodInsnNode(INVOKEVIRTUAL, "io/netty/buffer/ByteBuf", "readBytes", "([B)Lio/netty/buffer/ByteBuf;", false));
+        assertEquals(1, JavaCompatRedirects.apply(n));
+        assertEquals(List.of("184 " + COMPAT + "LibraryCompat.readBytes(Lio/netty/buffer/ByteBuf;I)Lio/netty/buffer/ByteBuf;",
+                "182 io/netty/buffer/ByteBuf.readBytes([B)Lio/netty/buffer/ByteBuf;"), insns(m));
+    }
 }
