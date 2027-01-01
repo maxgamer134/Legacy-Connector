@@ -24,8 +24,11 @@ import org.slf4j.LoggerFactory;
  */
 public final class TileEntityBridge {
     private static final Logger LOG = LoggerFactory.getLogger("LegacyConnector/TileEntities");
-    private static final Map<String, Class<? extends TileEntity>> BY_ID = new HashMap<>();
-    private static final Map<Class<?>, String> IDS = new HashMap<>();
+    /** The game's own two tables ({@code TileEntity.nameToClassMap}, {@code classToNameMap}): which class an id is read as, and the id a class is saved under. */
+    private static final Map<String, Class<? extends TileEntity>> BY_ID = new java.util.concurrent.ConcurrentHashMap<>();
+    private static final Map<Class<?>, String> IDS = new java.util.concurrent.ConcurrentHashMap<>();
+    /** The classes that are in neither ({@link #idOrFallback}). */
+    private static final Map<String, Class<? extends TileEntity>> UNNAMED = new HashMap<>();
     private static BlockEntityType<LegacyBlockEntity> type;
 
     private TileEntityBridge() {}
@@ -62,8 +65,67 @@ public final class TileEntityBridge {
         Class<? extends TileEntity> te = (Class<? extends TileEntity>) cls;
         BY_ID.put(use, te);
         IDS.put(cls, use);
-        if (cls.getClassLoader() != null) LOADERS.add(cls.getClassLoader());
+        remember(cls);
         return use;
+    }
+
+    private static void remember(Class<?> cls) {
+        if (cls.getClassLoader() != null) LOADERS.add(cls.getClassLoader());
+    }
+
+    /**
+     * {@code TileEntity.nameToClassMap}, for the mods that write into it: an older name of a tile, or a class of their own that reads the data of a tile whose
+     * class they only make while the game runs. The game read its saves through this map, so what they put there counts.
+     */
+    public static Map<String, Class<?>> nameToClassMap() {
+        return org.kylebeep.legacyconnector.core.LiveMaps.map(() -> java.util.Collections.unmodifiableMap(BY_ID), TileEntityBridge::reads, BY_ID::remove);
+    }
+
+    /** {@code TileEntity.classToNameMap}: the game wrote its saves through this one. Several classes may have one id. */
+    public static Map<Class<?>, String> classToNameMap() {
+        return org.kylebeep.legacyconnector.core.LiveMaps.map(() -> IDS, TileEntityBridge::saves, IDS::remove);
+    }
+
+    @SuppressWarnings("unchecked")
+    private static synchronized void reads(String id, Class<?> cls) {
+        if (id == null || cls == null) return;
+        BY_ID.put(id, (Class<? extends TileEntity>) cls);
+        BY_ID.putIfAbsent(asWritten(id), (Class<? extends TileEntity>) cls);
+        remember(cls);
+    }
+
+    private static synchronized void saves(Class<?> cls, String id) {
+        if (id == null || cls == null) return;
+        IDS.put(cls, asWritten(id));
+        remember(cls);
+    }
+
+    private static synchronized Class<? extends TileEntity> classOf(String id) {
+        Class<? extends TileEntity> cls = BY_ID.get(id);
+        if (cls == null) cls = BY_ID.get(asWritten(id)); // named after a class of the game, and saved before mods were told its original name
+        return cls != null ? cls : UNNAMED.get(id);
+    }
+
+    /**
+     * The id the data would have today. Data saved under the name of a class ({@link #idOrFallback}) belongs to the id that class has by now, and so does that
+     * of a class a mod had made for that one run of the game.
+     */
+    static String current(String id) {
+        if (!id.startsWith(FALLBACK)) return id;
+        Class<?> cls = classOf(id);
+        if (cls == null) cls = resolveFallback(id);
+        String now = cls != null ? IDS.get(cls) : org.kylebeep.legacyconnector.compat.saves.MadeTileClasses.idOf(id.substring(FALLBACK.length()));
+        return now != null && classOf(now) != null ? now : id;
+    }
+
+    /**
+     * Whether this tile entity only holds the data it was made from until its mod puts the real one in its place: a mod's class that reads an id and is saved
+     * under none. The game could not save one ("is missing a mapping"); its data are to stay as they are.
+     */
+    public static boolean holdsDataOnly(TileEntity tile, String readAs) {
+        if (IDS.containsKey(tile.getClass())) return false;
+        readAs = current(readAs);
+        return !readAs.startsWith(FALLBACK) && classOf(readAs) == tile.getClass();
     }
 
     /**
@@ -75,11 +137,11 @@ public final class TileEntityBridge {
         String id = IDS.get(cls);
         if (id != null) return id;
         id = FALLBACK + cls.getName();
+        if (UNNAMED.containsKey(id)) return id;
         LOG.warn("Legacy tile entity class {} has no registered id: it saves as {}", cls.getName(), id);
         @SuppressWarnings("unchecked")
         Class<? extends TileEntity> te = (Class<? extends TileEntity>) cls;
-        BY_ID.put(id, te);
-        IDS.put(cls, id);
+        UNNAMED.put(id, te);
         return id;
     }
 
@@ -104,8 +166,7 @@ public final class TileEntityBridge {
                 if (TileEntity.class.isAssignableFrom(c)) {
                     @SuppressWarnings("unchecked")
                     Class<? extends TileEntity> te = (Class<? extends TileEntity>) c;
-                    BY_ID.put(id, te);
-                    IDS.putIfAbsent(c, id);
+                    UNNAMED.put(id, te);
                     return te;
                 }
             } catch (ClassNotFoundException | LinkageError ignored) {
@@ -135,24 +196,21 @@ public final class TileEntityBridge {
 
     /** Whether two saved ids mean the same tile entity class. */
     public static synchronized boolean same(String id, String other) {
-        Class<?> cls = BY_ID.get(id);
-        return id.equals(other) || cls != null && cls == BY_ID.get(other);
+        Class<?> cls = classOf(id);
+        return id.equals(other) || cls != null && cls == classOf(other);
     }
 
     public static synchronized String idOf(Class<?> cls) {
-        return IDS.get(cls);
+        return cls == null ? null : IDS.get(cls);
     }
 
     /** Creates a registered tile with its constructor defaults, before the mod's description packet supplies its client state. */
     public static TileEntity create(String id) {
-        Class<? extends TileEntity> cls;
-        synchronized (TileEntityBridge.class) {
-            cls = BY_ID.get(id);
-            if (cls == null) cls = BY_ID.get(asWritten(id)); // named after a class of the game, and saved before mods were told its original name
-        }
+        // the class itself: what a mod registered to read the data of its made classes is not what stands in the server's world
+        Class<? extends TileEntity> cls = classOf(id);
         if (cls == null) cls = resolveFallback(id);
         if (cls == null) {
-            LOG.warn("Skipping legacy tile entity with unknown id {}", id);
+            if (!knows(id)) LOG.warn("Skipping legacy tile entity with unknown id {}", id);
             return null;
         }
         try {
@@ -167,10 +225,7 @@ public final class TileEntityBridge {
 
     /** Whether a registered (or findable) tile entity class goes by this saved id. */
     public static boolean knows(String id) {
-        synchronized (TileEntityBridge.class) {
-            if (BY_ID.containsKey(id)) return true;
-        }
-        return resolveFallback(id) != null;
+        return classOf(current(id)) != null;
     }
 
     /** What a newly made tile entity of this id saves; null when it cannot say so without a world. */
@@ -186,6 +241,25 @@ public final class TileEntityBridge {
         }
     }
 
+    /** Whether these are the data of a tile entity as it was made: nobody has put anything into it. */
+    public static boolean untouched(net.minecraft.nbt.CompoundTag saved) {
+        net.minecraft.nbt.CompoundTag made = savedNew(saved.getString("id"));
+        if (made == null) return false;
+        for (String at : new String[] {"x", "y", "z"}) if (saved.contains(at)) made.put(at, saved.get(at));
+        return made.equals(saved);
+    }
+
+    /** What the tile entity would save now; empty, which is like no other, when it cannot. */
+    public static net.minecraft.nbt.CompoundTag saved(TileEntity tile) {
+        try {
+            NBTTagCompound out = new NBTTagCompound();
+            tile.writeToNBT(out);
+            return out.mcc$modern().copy();
+        } catch (RuntimeException | LinkageError e) {
+            return new net.minecraft.nbt.CompoundTag();
+        }
+    }
+
     /** {@code TileEntity.createAndLoadEntity}. */
     public static TileEntity createAndLoad(NBTTagCompound tag) {
         // coremod place at its head
@@ -194,7 +268,12 @@ public final class TileEntityBridge {
 
     /** The same where 1.7.10 did not go through that method. */
     public static TileEntity createFrom(NBTTagCompound tag) {
-        TileEntity te = create(tag.getString("id"));
+        String id = tag.getString("id"), now = current(id);
+        if (!now.equals(id)) { // the mod may look at the id too
+            tag = (NBTTagCompound) tag.copy();
+            tag.setString("id", now);
+        }
+        TileEntity te = create(now);
         if (te == null) return null;
         try {
             te.readFromNBT(tag);
@@ -213,8 +292,9 @@ public final class TileEntityBridge {
     @SuppressWarnings({"unchecked", "rawtypes"})
     public static void registerType(List<LegacyBlockAdapter> adapters) {
         if (type != null) return;
-        // and the vanilla blocks that run a mod's block with its own tile entity
-        var blocks = java.util.stream.Stream.concat(adapters.stream().filter(a -> a instanceof LegacyEntityHost), VanillaSwap1710.tileBlocks().stream())
+        // and the vanilla blocks that run a mod's block with its own tile entity, or take one a mod sets
+        var blocks = java.util.stream.Stream.concat(java.util.stream.Stream.concat(adapters.stream().filter(a -> a instanceof LegacyEntityHost),
+                        VanillaSwap1710.tileBlocks().stream()), GuestTiles1710.blocks()).distinct()
                 .toArray(net.minecraft.world.level.block.Block[]::new);
         BlockEntityType<LegacyBlockEntity> built = BlockEntityType.Builder.of(LegacyBlockEntity::new, blocks).build(null);
         LegacyRegistrar.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath("legacyconnector", "legacy_tile_1_7_10"),
@@ -581,6 +661,12 @@ public final class TileEntityBridge {
         boolean late = org.kylebeep.legacyconnector.core.LateWrites.known(world.mcc$level(), pos);
         if (!late) be = blockEntityAt(world.mcc$level(), pos);
         if (be instanceof LegacyBlockEntity l) {
+            var game = GuestTiles1710.back(world, pos, l, te);
+            if (game != null) {
+                fill(game, te, world.mcc$level().registryAccess());
+                shows(game, te);
+                return;
+            }
             l.replaceLegacy(te);
             if (te != null && te.worldObj == null) te.worldObj = world;
         } else if (te != null && world.mcc$level() != null
@@ -611,6 +697,7 @@ public final class TileEntityBridge {
             te.validate();
         } else if (te != null) {
             if (be == null || legacyAt(world, pos) == null || !fill(be, te, world.mcc$level().registryAccess())) {
+                if (GuestTiles1710.put(world, pos, te)) return;
                 LOG.debug("Legacy setTileEntity at {} ignored: block there does not host legacy tile entities", pos);
                 return;
             }
@@ -656,7 +743,16 @@ public final class TileEntityBridge {
                 if (be == null) continue;
                 var level = te.worldObj == null ? null : te.worldObj.mcc$levelObject();
                 if (be instanceof LegacyBlockEntity host) host.replaceLegacy(te);
-                else if (!fill(be, te, level == null ? net.minecraft.core.RegistryAccess.EMPTY : level.registryAccess())) continue;
+                else if (!fill(be, te, level == null ? net.minecraft.core.RegistryAccess.EMPTY : level.registryAccess())) {
+                    if (!GuestTiles1710.modsOwn(te) || !type.isValid(state)) continue;
+                    if (te instanceof org.kylebeep.legacyconnector.core.flatten.ToldByTile.OfBlock says && says.mcc$told(state) != state) {
+                        state = says.mcc$told(state); // a head's kind is its block today
+                        chunk.setBlockState(pos, state, false);
+                    }
+                    var guest = new LegacyBlockEntity(pos, state);
+                    guest.replaceLegacy(te);
+                    be = guest;
+                }
                 chunk.setBlockEntity(be);
             } catch (RuntimeException | LinkageError e) {
                 org.kylebeep.legacyconnector.core.worldgen.GenerationFailures.report(LOG, "a tile entity its generator placed", te, pos.toShortString(), e);

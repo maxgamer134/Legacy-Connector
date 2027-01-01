@@ -145,13 +145,13 @@ public abstract class GenLayer {
         int plateauF = BiomeGenBase.mesaPlateau_F.biomeID;
         int plateau = BiomeGenBase.mesaPlateau.biomeID;
         if (a == plateauF || a == plateau) return b == plateauF || b == plateau;
-        BiomeGenBase ba = biome(a);
-        BiomeGenBase bb = biome(b);
+        BiomeGenBase ba = BiomeGenBase.getBiome(a);
+        BiomeGenBase bb = BiomeGenBase.getBiome(b);
         return ba != null && bb != null && ba.isEqualTo(bb);
     }
 
     protected static boolean isBiomeOceanic(int id) {
-        return id == BiomeGenBase.ocean.biomeID || id == BiomeGenBase.deepOcean.biomeID || id == BiomeGenBase.frozenOcean.biomeID;
+        return legacyconnector.v1_7_10.net.minecraftforge.common.BiomeManager.oceanBiomes.contains(BiomeGenBase.getBiome(id)); // a mod's own oceans too
     }
 
     static BiomeGenBase biome(int id) {

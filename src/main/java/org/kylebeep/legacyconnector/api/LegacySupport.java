@@ -82,7 +82,8 @@ public final class LegacySupport {
         HANDLER_LISTING("`LegacyRecipes.whileListingHandlers` (API 0.5)"),
         MINECRAFT_CLASSES("`LegacyApi.minecraftClass` (API 0.5)"),
         ORE_VEIN_DEPTH("`LegacyOreVeins.sinkBy` (API 0.5)"),
-        OLD_GENERATORS("`LegacyGenerators.answerWith` (API 0.5)");
+        OLD_GENERATORS("`LegacyGenerators.answerWith` (API 0.5)"),
+        ITEM_GROUPS("`LegacyItemGroups.findWith` (API 0.5)");
 
         private final String label;
 
@@ -193,6 +194,7 @@ public final class LegacySupport {
         Support split = l("generators set to `shifted`; `split` is the default");
         row(Feature.ORE_VEIN_DEPTH, split, split, split, w(), w(), noop("never asked"), na("the mods' own placed features"));
         row(Feature.OLD_GENERATORS, w(), w(), w(), w(), w(), noop("never asked"), na("the mods' own placed features"));
+        all(Feature.ITEM_GROUPS, w());
     }
 
     /** The answer for one feature and version. */

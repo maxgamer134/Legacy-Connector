@@ -30,7 +30,7 @@ public final class BlockReach {
     }
 
     public static void setBase(AttributeInstance modern, double old) {
-        modern.setBaseValue(old - OUTSIDE_CREATIVE);
+        org.kylebeep.legacyconnector.core.ModBaseValues.set(modern, old - OUTSIDE_CREATIVE);
     }
 
     /** The old value: the modifiers over the old base, in the order both games apply them. */

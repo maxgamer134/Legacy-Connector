@@ -107,6 +107,7 @@ public final class LegacyPlayerRendererOverride {
             renderer.doRender(legacy, at[0] + cam.x - origin.x, at[1] + besideTheGames(additions, player, at) + legacy.yOffset + legacy.mcc$gameOffset() + cam.y - origin.y, at[2] + cam.z - origin.z, Mth.lerp(partial, player.yRotO, player.getYRot()), partial);
             return !additions;
         } catch (RuntimeException | LinkageError e) {
+            RenderContext.failed();
             if (boundFailures++ < 2) LoggerFactory.getLogger("LegacyConnector/Render").warn("Drawing a player with the model parts a mod bound failed; the modern player is drawn", e);
             return false;
         } finally {
@@ -158,6 +159,7 @@ public final class LegacyPlayerRendererOverride {
             }
             return !additions;
         } catch (RuntimeException | LinkageError e) {
+            RenderContext.failed();
             if (failures++ < 2) LoggerFactory.getLogger("LegacyConnector/Render").warn("The player renderer {} a mod registered failed; the modern player is drawn instead", renderer.getClass().getName(), e);
             return false;
         } finally {

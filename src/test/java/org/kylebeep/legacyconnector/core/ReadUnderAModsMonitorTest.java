@@ -105,11 +105,11 @@ class ReadUnderAModsMonitorTest {
         var host = new net.minecraft.world.level.block.entity.FurnaceBlockEntity(at, net.minecraft.world.level.block.Blocks.FURNACE.defaultBlockState());
         host.setLevel(chunks.level);
         assertFalse(reads(chunks, () -> {
-            var outer = org.kylebeep.legacyconnector.v1_7_10.bridge.TileTickReads.enter(host);
+            var outer = org.kylebeep.legacyconnector.core.TileTickReads.enter(host);
             try {
                 return !world.isAirBlock(16, 64, 5);
             } finally {
-                org.kylebeep.legacyconnector.v1_7_10.bridge.TileTickReads.leave(host, outer);
+                org.kylebeep.legacyconnector.core.TileTickReads.leave(host, outer);
             }
         }));
     }

@@ -396,10 +396,15 @@ public final class ScreenEvents1122 {
     }
 
     static boolean setUpAgain(GuiScreen screen, Screen shown, int width, int height) {
-        if (shown == null || !(screen instanceof Modern view && view.mcc$modern() == shown) && twinOf(shown) != screen) return false;
+        if (!standsFor(screen, shown)) return false;
         org.kylebeep.legacyconnector.client.ResizedScreens.again(shown);
         shown.resize(net.minecraft.client.Minecraft.getInstance(), width, height);
         return true;
+    }
+
+    /** Whether the game's screen {@code shown} is what the legacy object stands for: its view, or the object a mod made and opened. */
+    static boolean standsFor(GuiScreen screen, Screen shown) {
+        return shown != null && (screen instanceof Modern view && view.mcc$modern() == shown || twinOf(shown) == screen);
     }
 
     static void adopt(Screen modern, GuiScreen legacy) {
@@ -861,6 +866,7 @@ public final class ScreenEvents1122 {
             try {
                 button.drawButton(legacyconnector.v1_12_2.net.minecraft.client.Minecraft.getMinecraft(), mouseX, mouseY, partialTick);
             } catch (RuntimeException | LinkageError e) {
+                RenderContext.failed();
                 button.visible = false;
                 org.slf4j.LoggerFactory.getLogger("LegacyConnector/Gui").warn("A legacy button {} failed to draw: {}", button.getClass().getName(), e.toString());
             } finally {

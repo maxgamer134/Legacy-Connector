@@ -76,7 +76,8 @@ public class WorldGenLakes extends WorldGenerator {
                     if (!lake[(x * 16 + z) * 8 + y]) continue;
                     BlockPos below = position.add(x, y - 1, z);
                     if (mcc$modernAt(worldIn, below).is(net.minecraft.world.level.block.Blocks.DIRT) && worldIn.canSeeSky(position.add(x, y, z))) {
-                        boolean mycelium = mcc$modernAt(worldIn, below).is(net.minecraft.world.level.block.Blocks.MYCELIUM);
+                        var biome = worldIn.getBiome(below);
+                        boolean mycelium = biome != null && biome.topBlock != null && biome.topBlock.getBlock() == legacyconnector.v1_12_2.net.minecraft.init.Blocks.MYCELIUM;
                         mcc$setModern(worldIn, below, (mycelium ? net.minecraft.world.level.block.Blocks.MYCELIUM : net.minecraft.world.level.block.Blocks.GRASS_BLOCK)
                                 .defaultBlockState());
                     }

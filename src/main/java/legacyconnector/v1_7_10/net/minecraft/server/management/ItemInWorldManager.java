@@ -62,7 +62,7 @@ public class ItemInWorldManager {
     public void setBlockReachDistance(double distance) {
         if (mcc$player() == null) return;
         var attribute = mcc$player().getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.BLOCK_INTERACTION_RANGE);
-        if (attribute != null) attribute.setBaseValue(Math.max(0.0D, Math.min(distance - MCC_REACH_AHEAD, 1024.0D)));
+        if (attribute != null) org.kylebeep.legacyconnector.core.ModBaseValues.set(attribute, Math.max(0.0D, Math.min(distance - MCC_REACH_AHEAD, 1024.0D)));
     }
 
     /** Phantom: redirected to {@link #mcc$get$blockReachDistance} / {@link #mcc$set$blockReachDistance} (Forge made the field public). */
@@ -82,9 +82,10 @@ public class ItemInWorldManager {
         return mcc$player() != null && (mcc$player().isCreative() || mcc$player().isSpectator());
     }
 
+    /** Breaks the block as the player would (events, tool damage, drops); false when it stands. */
     public boolean tryHarvestBlock(int x, int y, int z) {
         if (mcc$player() == null) return false;
-        return mcc$player().gameMode.destroyBlock(new BlockPos(x, y, z));
+        return org.kylebeep.legacyconnector.core.BlockBreaking.harvest(mcc$player().gameMode, new BlockPos(x, y, z));
     }
 
     public legacyconnector.v1_7_10.net.minecraft.world.WorldSettings.GameType getGameType() {

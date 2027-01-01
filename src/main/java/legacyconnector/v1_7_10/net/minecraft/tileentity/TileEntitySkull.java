@@ -41,7 +41,10 @@ public class TileEntitySkull extends TileEntity implements org.kylebeep.legacyco
 
     /** What this head is goes into the game's one: its kind is a block of its own today. */
     private void mcc$write() {
-        if (mcc$skull == null) return;
+        if (mcc$skull == null) {
+            org.kylebeep.legacyconnector.v1_7_10.bridge.GuestTiles1710.told(this); // a mod's own head in the game's block
+            return;
+        }
         var now = org.kylebeep.legacyconnector.core.flatten.ToldByTile.head(worldObj == null ? null : worldObj.mcc$level(), mcc$skull, mcc$kind(), skullRotation, field_152110_j);
         if (now == mcc$skull) return;
         mcc$skull = now;

@@ -1316,20 +1316,19 @@ public abstract class EntityPlayer extends EntityLivingBase {
     public void unlockRecipes(legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation[] ids) {
         if (ids == null || !(mcc$player() instanceof net.minecraft.server.level.ServerPlayer sp)) return;
         java.util.List<net.minecraft.resources.ResourceLocation> list = new java.util.ArrayList<>();
-        for (var id : ids) if (id != null) list.add(id.mcc$modern());
+        for (var id : ids) {
+            if (id == null) continue;
+            var recipe = legacyconnector.v1_12_2.net.minecraft.item.crafting.CraftingManager.getRecipe(id);
+            if (recipe == null) list.add(id.mcc$modern()); // one only the running game has
+            else list.addAll(org.kylebeep.legacyconnector.v1_12_2.bridge.RecipeViews1122.idsOf(recipe));
+        }
         sp.awardRecipesByKey(list);
     }
 
-    /** Takes recipes out of the recipe book again (the modern recipes of the same names). */
+    /** Takes recipes out of the recipe book again (the recipes the running game has for them). */
     public void resetRecipes(java.util.List<legacyconnector.v1_12_2.net.minecraft.item.crafting.IRecipe> recipes) {
         if (recipes == null || !(mcc$player() instanceof net.minecraft.server.level.ServerPlayer sp)) return;
-        var manager = sp.server.getRecipeManager();
-        java.util.List<net.minecraft.world.item.crafting.RecipeHolder<?>> holders = new java.util.ArrayList<>();
-        for (var r : recipes) {
-            if (r == null || r.getRegistryName() == null) continue;
-            manager.byKey(r.getRegistryName().mcc$modern()).ifPresent(holders::add);
-        }
-        sp.resetRecipes(holders);
+        sp.resetRecipes(org.kylebeep.legacyconnector.v1_12_2.bridge.RecipeViews1122.holders(sp.server.getRecipeManager(), recipes));
     }
 
     /** Sends the client the "combat started" message of the death screen's combat log. */
@@ -1367,14 +1366,10 @@ public abstract class EntityPlayer extends EntityLivingBase {
         if (!v && bed != null) p.mcc$bed = BlockPos.mcc$of(bed);
     }
 
-    /** Unlocks recipes in the player's recipe book (the modern recipes of the same names). */
+    /** Unlocks recipes in the player's recipe book (the recipes the running game has for them). */
     public void unlockRecipes(java.util.List<legacyconnector.v1_12_2.net.minecraft.item.crafting.IRecipe> recipes) {
         if (recipes == null || !(mcc$player() instanceof net.minecraft.server.level.ServerPlayer sp)) return;
-        java.util.List<net.minecraft.resources.ResourceLocation> ids = new java.util.ArrayList<>();
-        for (var r : recipes) {
-            if (r != null && r.getRegistryName() != null) ids.add(r.getRegistryName().mcc$modern());
-        }
-        sp.awardRecipesByKey(ids);
+        sp.awardRecipes(org.kylebeep.legacyconnector.v1_12_2.bridge.RecipeViews1122.holders(sp.server.getRecipeManager(), recipes));
     }
 
     @Deprecated

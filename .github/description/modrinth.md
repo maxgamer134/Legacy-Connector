@@ -202,6 +202,7 @@ Per version, some items differ; the notes in brackets say where.
 | --- | --- | --- |
 | Baubles | **Curios** | Bauble items go in Curios slots |
 | NotEnoughItems or JEI (1.12.2) | **JEI** or **EMI** | The old mods' recipe pages show up in JEI, or in EMI when there is no JEI |
+| NotEnoughItems' item groups | **EMI** and **Reliable EMI** | The groups of a pack's NEI file (`config/NEI/collapsibleitems.cfg`) and of old mods fold into one entry each |
 | Waila | **Jade** | Old mods' tooltips show in Jade |
 | Patchouli (1.12.2) | **Patchouli** | Old mods' guide books open in Patchouli |
 | Forestry add-ons (1.7.10) | **Forestry Community Edition** | Gendustry, Magic Bees and other add-ons: their bees, mutations, machine recipes and backpacks become Forestry content |

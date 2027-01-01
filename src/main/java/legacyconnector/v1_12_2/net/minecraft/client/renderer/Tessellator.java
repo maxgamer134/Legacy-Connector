@@ -24,17 +24,36 @@ public class Tessellator {
         return buffer;
     }
 
-    /** The translation of the shared buffer now, for {@link #mcc$takeBack}. */
-    public static double[] mcc$shift() {
-        return new double[] {INSTANCE.buffer.xOffset, INSTANCE.buffer.yOffset, INSTANCE.buffer.zOffset};
-    }
+    static {
+        org.kylebeep.legacyconnector.core.client.SharedTessellators.add(new org.kylebeep.legacyconnector.core.client.SharedTessellators.Shared() {
+            /** A thread that builds chunks has nothing to do with it: this one belongs to the render thread. */
+            private static boolean foreign() {
+                return net.minecraft.client.Minecraft.getInstance() != null && !com.mojang.blaze3d.systems.RenderSystem.isOnRenderThread();
+            }
 
-    /**
-     * A legacy renderer threw between its setTranslation and the one that takes it back: the translation is again what it was before the renderer. 1.12.2 ended
-     * with such an error; here the game goes on, and whatever was drawn later with the shared buffer stood that far beside its place.
-     */
-    public static void mcc$takeBack(double[] shift) {
-        INSTANCE.buffer.setTranslation(shift[0], shift[1], shift[2]);
+            @Override
+            public boolean atRest() {
+                BufferBuilder b = INSTANCE.buffer;
+                return !b.isDrawing && b.xOffset == 0 && b.yOffset == 0 && b.zOffset == 0 || foreign();
+            }
+
+            @Override
+            public double[] now() {
+                if (foreign()) return null;
+                BufferBuilder b = INSTANCE.buffer;
+                return new double[] {b.xOffset, b.yOffset, b.zOffset, b.isDrawing ? 1.0D : 0.0D};
+            }
+
+            @Override
+            public void translation(double x, double y, double z) {
+                INSTANCE.buffer.setTranslation(x, y, z);
+            }
+
+            @Override
+            public void drop() {
+                mcc$reset();
+            }
+        });
     }
 
     /** Leaves a draw a failed legacy renderer began and never ended (see the render context setup). */

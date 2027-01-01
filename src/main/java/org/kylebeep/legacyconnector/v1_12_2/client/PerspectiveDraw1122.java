@@ -87,6 +87,9 @@ public final class PerspectiveDraw1122 {
         try {
             RenderContext.bindTexture(TextureAtlas.LOCATION_BLOCKS); // 1.12's RenderItem had the block atlas bound
             return call.get();
+        } catch (RuntimeException | LinkageError failure) {
+            RenderContext.failed(); // caught by the caller
+            throw failure;
         } finally {
             RenderContext.endItem();
         }

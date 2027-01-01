@@ -102,4 +102,26 @@ class PrivatePartsInUse1122Test {
         assertEquals(1710, got[0]);
         assertSame(wrapper.codec, ReflectionHelper.getPrivateValue(SimpleNetworkWrapper.class, wrapper, "packetCodec"));
     }
+
+    /** No class of its own: the mod puts a type into Forge's codec and a handler into the pipeline, and sends by the wrapper. */
+    @Test
+    void aTypePutIntoForgesCodec() {
+        var wrapper = new SimpleNetworkWrapper("privatepartscodec");
+        int[] got = new int[1];
+        EnumMap<Side, FMLEmbeddedChannel> channels = ReflectionHelper.getPrivateValue(SimpleNetworkWrapper.class, wrapper, "channels");
+        FMLEmbeddedChannel client = channels.get(Side.CLIENT);
+        IMessageHandler<Message, IMessage> handler = (message, context) -> {
+            got[0] = message.number;
+            return null;
+        };
+        client.pipeline().addAfter(client.findChannelHandlerNameForType(SimpleIndexedCodec.class), "own", new SimpleChannelHandlerWrapper<Message, IMessage>(handler, Side.CLIENT, Message.class));
+        SimpleIndexedCodec codec = ReflectionHelper.getPrivateValue(SimpleNetworkWrapper.class, wrapper, "packetCodec");
+        codec.addDiscriminator(4, Message.class);
+        var message = new Message();
+        message.number = 919;
+        var packet = (FMLProxyPacket) (Object) wrapper.getPacketFrom(message);
+        assertEquals(4, packet.payload().getByte(0));
+        client.writeInbound(packet);
+        assertEquals(919, got[0]);
+    }
 }

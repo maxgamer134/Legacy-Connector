@@ -227,9 +227,21 @@ public class EntityPlayerSP extends AbstractClientPlayer {
         mcc$set$moveForward(this, movementInput.moveForward);
     }
 
+    private boolean mcc$sneakRead;
+
+    /** 1.7.10 answered what {@link #movementInput} says: what a mod wrote there counts at once, not only when the game takes the keys over. */
+    @Override
+    public boolean isSneaking() {
+        if (movementInput != null && movementInput.sneak != mcc$sneakRead) return movementInput.sneak && !isPlayerSleeping();
+        return super.isSneaking();
+    }
+
     /** Copies the modern keyboard input into {@link #movementInput}, which legacy code reads as plain fields. */
     public void mcc$syncInput() {
-        if (mcc$player() instanceof net.minecraft.client.player.LocalPlayer local) GameInput.read(local, movementInput);
+        if (mcc$player() instanceof net.minecraft.client.player.LocalPlayer local) {
+            GameInput.read(local, movementInput);
+            mcc$sneakRead = movementInput.sneak;
+        }
     }
 
     /**

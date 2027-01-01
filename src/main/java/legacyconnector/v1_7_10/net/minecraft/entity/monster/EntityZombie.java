@@ -216,6 +216,7 @@ public class EntityZombie extends EntityMob {
     /** 1.5.2 and older set a spawned mob up here, and a mod's own method took the place of this one: no children and no bonuses yet. */
     @Override
     public void initCreature() {
+        if (!mcc$hosted()) super.initCreature();
         if (!mcc$hosted() || mcc$world().isRemote || !Ids.before16(getClass())) return;
         setCanPickUpLoot(rand.nextFloat() < mcc$oldPickUpChance());
         if (mcc$world().rand.nextFloat() < 0.05F) setVillager(true);

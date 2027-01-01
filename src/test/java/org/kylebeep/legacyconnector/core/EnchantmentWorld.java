@@ -20,7 +20,7 @@ import org.kylebeep.legacyconnector.v1_20_1.migrate.MigrateContext;
 
 /** The registries of a world with a few enchantments, for tests without a server. {@link #join} makes it the current world, {@link #leave} leaves it. */
 public final class EnchantmentWorld {
-    private final RegistryAccess access;
+    private RegistryAccess access;
 
     public EnchantmentWorld(String... ids) {
         this(HolderSet.empty(), ids);
@@ -37,8 +37,16 @@ public final class EnchantmentWorld {
         // every world has dimension types: an access without them does not count as a world's
         var dimensions = new MappedRegistry<>(Registries.DIMENSION_TYPE, Lifecycle.stable());
         dimensions.freeze();
-        access = new RegistryAccess.ImmutableRegistryAccess(List.of(enchantments, dimensions,
-                net.minecraft.core.registries.BuiltInRegistries.INSTRUMENT)).freeze();
+        access = new RegistryAccess.ImmutableRegistryAccess(List.of(enchantments, dimensions)).freeze();
+    }
+
+    /** With the game's goat horns too. Not for a test that puts the game's own registries beside this world's: they have them already. */
+    public EnchantmentWorld withHorns() {
+        var all = new java.util.ArrayList<net.minecraft.core.Registry<?>>();
+        access.registries().forEach(r -> all.add(r.value()));
+        all.add(net.minecraft.core.registries.BuiltInRegistries.INSTRUMENT);
+        access = new RegistryAccess.ImmutableRegistryAccess(all).freeze();
+        return this;
     }
 
     public static ResourceKey<Enchantment> key(String id) {

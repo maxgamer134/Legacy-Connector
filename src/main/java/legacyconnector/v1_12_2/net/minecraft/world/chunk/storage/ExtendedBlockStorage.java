@@ -39,6 +39,18 @@ public class ExtendedBlockStorage {
         this.skyLight = new NibbleArray();
     }
 
+    /** The light of a mod's own world, for a section of a chunk there; null for any other. */
+    private org.kylebeep.legacyconnector.v1_12_2.bridge.OwnLight1122 mcc$ownWorldLight() {
+        return mcc$chunk == null || mcc$bottom < 0 || mcc$bottom >= 256 ? null : mcc$chunk.mcc$ownLight();
+    }
+
+    /** Hands the light of a section a mod made itself to the chunk of its own world that takes the section. */
+    public void mcc$lightInto(org.kylebeep.legacyconnector.v1_12_2.bridge.OwnLight1122 light, int section) {
+        if (mcc$chunk != null) return;
+        if (skyLight != null) light.array(legacyconnector.v1_12_2.net.minecraft.world.EnumSkyBlock.SKY, section, skyLight);
+        if (blockLight != null) light.array(legacyconnector.v1_12_2.net.minecraft.world.EnumSkyBlock.BLOCK, section, blockLight);
+    }
+
     private static IBlockState air() {
         return org.kylebeep.legacyconnector.v1_12_2.bridge.Vanilla1122.airState();
     }
@@ -122,7 +134,9 @@ public class ExtendedBlockStorage {
     }
 
     public void setSkyLight(int x, int y, int z, int value) {
-        if (skyLight != null) skyLight.set(x, y, z, value);
+        var own = mcc$ownWorldLight();
+        if (own != null) own.array(legacyconnector.v1_12_2.net.minecraft.world.EnumSkyBlock.SKY, mcc$bottom >> 4).set(x, y, z, value);
+        else if (skyLight != null) skyLight.set(x, y, z, value);
     }
 
     public int getSkyLight(int x, int y, int z) {
@@ -134,7 +148,9 @@ public class ExtendedBlockStorage {
     }
 
     public void setBlockLight(int x, int y, int z, int value) {
-        blockLight.set(x, y, z, value);
+        var own = mcc$ownWorldLight();
+        if (own != null) own.array(legacyconnector.v1_12_2.net.minecraft.world.EnumSkyBlock.BLOCK, mcc$bottom >> 4).set(x, y, z, value);
+        else blockLight.set(x, y, z, value);
     }
 
     public int getBlockLight(int x, int y, int z) {
@@ -180,18 +196,26 @@ public class ExtendedBlockStorage {
     }
 
     public NibbleArray getBlockLight() {
+        var own = mcc$ownWorldLight();
+        if (own != null) return own.array(legacyconnector.v1_12_2.net.minecraft.world.EnumSkyBlock.BLOCK, mcc$bottom >> 4);
         return blockLight;
     }
 
     public NibbleArray getSkyLight() {
+        var own = mcc$ownWorldLight();
+        if (own != null) return own.array(legacyconnector.v1_12_2.net.minecraft.world.EnumSkyBlock.SKY, mcc$bottom >> 4);
         return skyLight;
     }
 
     public void setBlockLight(NibbleArray array) {
-        this.blockLight = array;
+        var own = mcc$ownWorldLight();
+        if (own != null) own.array(legacyconnector.v1_12_2.net.minecraft.world.EnumSkyBlock.BLOCK, mcc$bottom >> 4, array);
+        else this.blockLight = array;
     }
 
     public void setSkyLight(NibbleArray array) {
-        this.skyLight = array;
+        var own = mcc$ownWorldLight();
+        if (own != null) own.array(legacyconnector.v1_12_2.net.minecraft.world.EnumSkyBlock.SKY, mcc$bottom >> 4, array);
+        else this.skyLight = array;
     }
 }

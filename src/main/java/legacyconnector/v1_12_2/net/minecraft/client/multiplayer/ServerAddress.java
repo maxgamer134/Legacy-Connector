@@ -28,6 +28,7 @@ public class ServerAddress {
     }
 
     public static ServerAddress fromString(String addrString) {
+        addrString = org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesClock1122.address(addrString);
         if (addrString == null) return null;
         String[] parts = addrString.split(":");
         if (addrString.startsWith("[")) {

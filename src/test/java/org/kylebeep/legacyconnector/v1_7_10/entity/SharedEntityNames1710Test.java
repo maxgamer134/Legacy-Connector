@@ -22,6 +22,7 @@ import org.kylebeep.legacyconnector.core.pack.GeneratedTranslations;
 import org.kylebeep.legacyconnector.v1_7_10.bridge.ModLanguage;
 
 /** What lists show for the entity types of a 1.7.10 mod that gives many of them one text, made for its death messages. */
+@org.junit.jupiter.api.extension.ExtendWith(org.kylebeep.legacyconnector.HostTypesForTests.class)
 class SharedEntityNames1710Test {
     static class Thing extends Entity {
         public Thing(World world) { super(world); }

@@ -55,29 +55,7 @@ public abstract class AbstractClientPlayer extends EntityPlayer implements SkinM
          * is its own and empty: mods put the block to place in its hand.
          */
         private static Player menuStandIn(com.mojang.authlib.GameProfile profile) {
-            try {
-                var f = sun.misc.Unsafe.class.getDeclaredField("theUnsafe");
-                f.setAccessible(true);
-                var unsafe = (sun.misc.Unsafe) f.get(null);
-                var player = (net.minecraft.client.player.RemotePlayer) unsafe.allocateInstance(net.minecraft.client.player.RemotePlayer.class);
-                for (Class<?> c = player.getClass(); c != null; c = c.getSuperclass()) {
-                    for (var field : c.getDeclaredFields()) {
-                        if (field.getType() == com.mojang.authlib.GameProfile.class && !java.lang.reflect.Modifier.isStatic(field.getModifiers())) {
-                            unsafe.putObject(player, unsafe.objectFieldOffset(field), profile);
-                        }
-                        if (java.lang.reflect.Modifier.isStatic(field.getModifiers())) continue;
-                        Object own = field.getType() == net.minecraft.world.entity.player.Inventory.class ? new net.minecraft.world.entity.player.Inventory(player)
-                                : field.getType() == net.minecraft.world.entity.player.Abilities.class ? new net.minecraft.world.entity.player.Abilities()
-                                : field.getType() == net.minecraft.world.food.FoodData.class ? new net.minecraft.world.food.FoodData()
-                                : field.getType() == net.minecraft.world.phys.Vec3.class ? net.minecraft.world.phys.Vec3.ZERO
-                                : field.getType() == net.minecraft.core.BlockPos.class ? net.minecraft.core.BlockPos.ZERO : null;
-                        if (own != null) unsafe.putObject(player, unsafe.objectFieldOffset(field), own);
-                    }
-                }
-                return player;
-            } catch (ReflectiveOperationException | RuntimeException e) {
-                throw new IllegalStateException("cannot make a menu stand-in player", e);
-            }
+            return org.kylebeep.legacyconnector.core.PlacelessPlayer.of(net.minecraft.client.player.RemotePlayer.class, profile);
         }
     }
 

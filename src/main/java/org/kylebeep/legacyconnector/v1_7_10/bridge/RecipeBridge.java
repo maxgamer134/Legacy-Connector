@@ -647,6 +647,8 @@ public final class RecipeBridge {
         if (s.live >= 0) {
             o.addProperty("type", "legacyconnector:legacy_shaped_recipe");
             o.addProperty("index", s.live);
+        } else if (s.source instanceof ShapedOreRecipe ore && !ore.mcc$mirrored()) {
+            o.addProperty("type", org.kylebeep.legacyconnector.core.recipe.StrictShapedRecipe.TYPE);
         }
         return o;
     }

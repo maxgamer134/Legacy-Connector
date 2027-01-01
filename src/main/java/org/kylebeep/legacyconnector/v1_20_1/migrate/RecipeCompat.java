@@ -531,7 +531,7 @@ public final class RecipeCompat {
     private static Recipe fromJsonUnder(net.minecraft.world.item.crafting.RecipeSerializer serializer, net.minecraft.resources.ResourceLocation id, com.google.gson.JsonObject json,
             net.neoforged.neoforge.common.conditions.ICondition.IContext context) {
         if (reentered(serializer, json, true)) return superFromJson(serializer, json);
-        var withContext = legacyWithContext(serializer);
+        var withContext = ofNativeMod(serializer.getClass()) ? null : legacyWithContext(serializer);
         if (withContext != null) {
             com.google.gson.JsonObject view = legacyView(json);
             return (Recipe) inLegacyCall(serializer, view, () -> invoke(withContext, serializer, id, view,
@@ -552,7 +552,7 @@ public final class RecipeCompat {
 
     private static Recipe fromJsonWithoutContext(net.minecraft.world.item.crafting.RecipeSerializer serializer, net.minecraft.resources.ResourceLocation id,
             com.google.gson.JsonObject json) {
-        var m = legacy(serializer, "fromJson", net.minecraft.resources.ResourceLocation.class, com.google.gson.JsonObject.class);
+        var m = ofNativeMod(serializer.getClass()) ? null : legacy(serializer, "fromJson", net.minecraft.resources.ResourceLocation.class, com.google.gson.JsonObject.class);
         if (m != null) {
             com.google.gson.JsonObject view = legacyView(json);
             return (Recipe) inLegacyCall(serializer, view, () -> invoke(m, serializer, id, view));
@@ -859,11 +859,24 @@ public final class RecipeCompat {
         }
     }
 
+    /**
+     * A class of an installed mod that is neither a translated one nor the layer. Such a mod may still have the methods of the old serializers (a port kept its
+     * {@code fromJson(id, json)} beside the codec), but it reads 1.21.1's recipe files: the old shape is never for it.
+     */
+    private static boolean ofNativeMod(Class<?> c) {
+        return c.getModule().isNamed() && c.getModule() != RecipeCompat.class.getModule() && !org.kylebeep.legacyconnector.util.LegacyCallers.fromTranslatedJar(c);
+    }
+
     /** Whether the serializer registered under {@code type} is a hosted legacy one (it has a legacy {@code fromJson}), not a 1.21.1 codec serializer. */
     static boolean hostedSerializer(String type) {
         net.minecraft.resources.ResourceLocation id = net.minecraft.resources.ResourceLocation.tryParse(type);
         Object serializer = id == null ? null : net.minecraft.core.registries.BuiltInRegistries.RECIPE_SERIALIZER.get(id);
         if (serializer == null) return false;
+        return hostedSerializer(serializer, RecipeCompat::ofNativeMod);
+    }
+
+    static boolean hostedSerializer(Object serializer, java.util.function.Predicate<Class<?>> nativeMods) {
+        if (nativeMods.test(serializer.getClass())) return false;
         return legacyWithContext(serializer) != null
                 || legacy(serializer, "fromJson", net.minecraft.resources.ResourceLocation.class, com.google.gson.JsonObject.class) != null;
     }

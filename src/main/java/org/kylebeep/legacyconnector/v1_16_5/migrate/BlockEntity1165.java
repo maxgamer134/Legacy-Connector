@@ -4,6 +4,7 @@ import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -49,6 +50,28 @@ public final class BlockEntity1165 {
     public static BlockEntity done(BlockEntity made) {
         NEXT.remove();
         return made;
+    }
+
+    private static final ThreadLocal<BlockGetter> WORLD = new ThreadLocal<>();
+
+    /**
+     * Makes a block's block entity for that world: Forge 36 gave it to {@code createTileEntity(state, world)} and {@code newBlockEntity(world)}, whose mods
+     * ask it which of two block entities to make (one for the server, one for the client); 1.21.1's {@code newBlockEntity(pos, state)} has no world.
+     */
+    public static BlockEntity in(BlockGetter world, Supplier<BlockEntity> make) {
+        BlockGetter before = WORLD.get();
+        WORLD.set(world);
+        try {
+            return make.get();
+        } finally {
+            if (before == null) WORLD.remove();
+            else WORLD.set(before);
+        }
+    }
+
+    /** The world the block entity being made on this thread is for; null when what asked the block has none. */
+    public static BlockGetter world() {
+        return WORLD.get();
     }
 
     /** The position for the legacy constructor: the recorded one, else the origin. Asked before {@link #state}, which consumes the record. */
@@ -288,13 +311,15 @@ public final class BlockEntity1165 {
     private static final ClassValue<Boolean> OWN_TICK = new ClassValue<>() {
         @Override
         protected Boolean computeValue(Class<?> type) {
-            try {
-                return !java.lang.reflect.Modifier.isAbstract(type.getMethod("tick").getModifiers());
-            } catch (NoSuchMethodException e) {
-                return false;
-            }
+            return ownTick(type);
         }
     };
+
+    /** Only {@code tick} is looked at: {@code getMethod} would load the types of every method, and a server has no client classes. */
+    static boolean ownTick(Class<?> type) {
+        var tick = org.kylebeep.legacyconnector.util.OwnMethods.find(type, "tick", java.lang.invoke.MethodType.methodType(void.class));
+        return tick != null && !org.kylebeep.legacyconnector.util.OwnMethods.declaresAny(tick.declaredBy(), m -> m.name().equals("tick") && m.desc().equals("()V") && m.isAbstract());
+    }
 
     /** Whether the block entity, or its type, was made by a mod for 1.13.2 to 1.16.5. */
     private static boolean writtenUpTo1165(BlockEntity be) {

@@ -35,6 +35,21 @@ public final class ItemStack implements legacyconnector.v1_12_2.net.minecraftfor
     private Object mcc$seenData;
     /** The capabilities the item attached to this stack ({@code Item.initCapabilities}), made on first use. */
     private legacyconnector.v1_12_2.net.minecraftforge.common.capabilities.ICapabilityProvider mcc$capabilities;
+
+    /** Phantom of Forge's private field: mods read it by reflection to build a stack as {@link #copy()} does. Reads go to {@link #mcc$get$capabilities}. */
+    @SuppressWarnings("unused")
+    private legacyconnector.v1_12_2.net.minecraftforge.common.capabilities.CapabilityDispatcher capabilities;
+
+    /**
+     * What Forge's field holds. What of a stack no 1.12.2 tag can say was not there in 1.12.2; such a mod builds its stack from item, damage, tag and the data
+     * of this dispatcher, so the dispatcher saves that too ({@link #ItemStack(Item, int, int, NBTTagCompound)} takes it out again).
+     */
+    public static legacyconnector.v1_12_2.net.minecraftforge.common.capabilities.CapabilityDispatcher mcc$get$capabilities(ItemStack stack) {
+        var provider = stack.mcc$capabilities();
+        var made = provider == null ? null : provider instanceof legacyconnector.v1_12_2.net.minecraftforge.common.capabilities.CapabilityDispatcher d ? d : new legacyconnector.v1_12_2.net.minecraftforge.common.capabilities.CapabilityDispatcher(java.util.Map.of(), provider);
+        var unsaid = org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.unsaid(stack);
+        return unsaid == null ? made : (made != null ? made : new legacyconnector.v1_12_2.net.minecraftforge.common.capabilities.CapabilityDispatcher(java.util.Map.of())).mcc$with(unsaid);
+    }
     private boolean mcc$capabilitiesMade;
     /** Phantom: the item's registry delegate (1.12 kept it on the stack). */
     @Deprecated private legacyconnector.v1_12_2.net.minecraftforge.registries.IRegistryDelegate<Item> delegate;
@@ -108,9 +123,22 @@ public final class ItemStack implements legacyconnector.v1_12_2.net.minecraftfor
                 if (tag.hasKey("tag", 10)) this.stackTagCompound = tag.getCompoundTag("tag");
                 if (tag.hasKey("ForgeCaps", 10)) this.mcc$capNbt = tag.getCompoundTag("ForgeCaps");
                 this.mcc$deepslate = tag.getBoolean("mcc$deepslate");
+                org.kylebeep.legacyconnector.v1_12_2.bridge.SavedItems1122.settle(stackTagCompound);
                 this.mcc$modernExtra = org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.readExtra(tag);
+                org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.settleExtra(this);
             }
         }
+    }
+
+    /** The item as it is, also of an empty stack. */
+    public Item mcc$rawItem() {
+        return item;
+    }
+
+    /** The tag says now what was kept beside it. */
+    public void mcc$settled(NBTTagCompound tag) {
+        stackTagCompound = tag;
+        mcc$modernExtra = null;
     }
 
     public boolean isEmpty() {
@@ -1401,14 +1429,17 @@ public final class ItemStack implements legacyconnector.v1_12_2.net.minecraftfor
         mcc$resetCaps(nbt.hasKey("ForgeCaps", 10) ? nbt.getCompoundTag("ForgeCaps") : null);
         this.mcc$deepslate = nbt.getBoolean("mcc$deepslate");
         this.mcc$modernExtra = org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.readExtra(nbt);
+        if (mcc$modernExtra != null && mcc$backing != null && !mcc$backing.isEmpty()) mcc$backing.applyComponents(mcc$modernExtra);
         if (nbt.hasKey("tag", 10)) {
             NBTTagCompound tag = nbt.getCompoundTag("tag");
+            org.kylebeep.legacyconnector.v1_12_2.bridge.SavedItems1122.settle(tag);
             setTagCompound(tag);
             if (found != null) {
                 found.updateItemStackNBT(tag); // the answer was dropped
                 if (mcc$backing != null) mcc$commit();
             }
         }
+        if (mcc$backing == null) org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.settleExtra(this);
     }
 
     // ------------------------------------------------------------------ more 1.12.2 / Forge stack API
@@ -1416,7 +1447,7 @@ public final class ItemStack implements legacyconnector.v1_12_2.net.minecraftfor
     /** Forge: a stack whose capabilities start with this data ({@code ForgeCaps}). */
     public ItemStack(Item item, int amount, int meta, NBTTagCompound capNBT) {
         this(item, amount, meta);
-        this.mcc$capNbt = capNBT;
+        this.mcc$capNbt = org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.takeUnsaid(this, capNBT);
     }
 
     private int mcc$animationsToGo;

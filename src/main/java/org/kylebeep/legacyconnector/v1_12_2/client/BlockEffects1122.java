@@ -4,7 +4,6 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import legacyconnector.v1_12_2.net.minecraft.block.Block;
 import legacyconnector.v1_12_2.net.minecraft.client.Minecraft;
-import legacyconnector.v1_12_2.net.minecraft.util.math.RayTraceResult;
 import net.minecraft.client.particle.ParticleEngine;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
@@ -60,7 +59,7 @@ final class BlockEffects1122 implements IClientBlockExtensions {
         if (!(target instanceof BlockHitResult)) return false;
         try {
             var legacy = StatesBridge1122.toLegacy(state);
-            return legacy != null && block.addHitEffects(legacy, WorldBridge1122.wrap(level), RayTraceResult.mcc$of(target), Minecraft.getMinecraft().effectRenderer);
+            return legacy != null && block.addHitEffects(legacy, WorldBridge1122.wrap(level), Minecraft1122.hit(target), Minecraft.getMinecraft().effectRenderer);
         } catch (RuntimeException | LinkageError e) {
             failed(e);
             return false;

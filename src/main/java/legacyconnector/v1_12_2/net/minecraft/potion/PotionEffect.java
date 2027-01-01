@@ -8,6 +8,8 @@ public class PotionEffect implements Comparable<PotionEffect> {
     private boolean isAmbient;
     private boolean showParticles;
     private boolean isPotionDurationMax;
+    /** The number this effect reads as while it has no end ({@link org.kylebeep.legacyconnector.core.EndlessEffects}); 0 when it has one, or was never told. */
+    private int mcc$endlessAt;
     /** 1.12.2 kept this flag on the effect without reading it; mods set and read it by reflection. */
     private boolean isSplashPotion;
 
@@ -33,6 +35,7 @@ public class PotionEffect implements Comparable<PotionEffect> {
 
     public PotionEffect(PotionEffect other) {
         this(other.potion, other.duration, other.amplifier, other.isAmbient, other.showParticles);
+        this.mcc$endlessAt = other.mcc$endlessAt;
         this.mcc$curativeItems = other.mcc$curativeItems == null ? null : new java.util.ArrayList<>(other.mcc$curativeItems);
     }
 
@@ -78,8 +81,10 @@ public class PotionEffect implements Comparable<PotionEffect> {
         if (other.amplifier > amplifier) {
             amplifier = other.amplifier;
             duration = other.duration;
+            mcc$endlessAt = other.mcc$endlessAt;
         } else if (other.amplifier == amplifier && duration < other.duration) {
             duration = other.duration;
+            mcc$endlessAt = other.mcc$endlessAt;
         } else if (!other.isAmbient && isAmbient) {
             isAmbient = other.isAmbient;
         }
@@ -120,7 +125,9 @@ public class PotionEffect implements Comparable<PotionEffect> {
         if (id == null) return null;
         Potion potion = Potion.getPotionFromResourceLocation(id.toString());
         if (potion == null) return null;
-        var effect = new PotionEffect(potion, e.getDuration(), e.getAmplifier(), e.isAmbient(), e.isVisible());
+        var effect = new PotionEffect(potion, org.kylebeep.legacyconnector.core.EndlessEffects.toOld(e), e.getAmplifier(), e.isAmbient(), e.isVisible());
+        effect.mcc$endlessAt = org.kylebeep.legacyconnector.core.EndlessEffects.endlessAt(e);
+        effect.isPotionDurationMax = effect.duration >= org.kylebeep.legacyconnector.core.EndlessEffects.OLD_LONGEST_SHOWN;
         effect.mcc$curativeItems = org.kylebeep.legacyconnector.v1_12_2.entity.Cures1122.own(e.getCures());
         return effect;
     }
@@ -131,7 +138,7 @@ public class PotionEffect implements Comparable<PotionEffect> {
         if (modern == null) return null;
         // an object of a mod's own class stays on the entity and is asked itself
         var instance = getClass() == PotionEffect.class
-                ? new net.minecraft.world.effect.MobEffectInstance(modern, duration, amplifier, isAmbient, showParticles)
+                ? new net.minecraft.world.effect.MobEffectInstance(modern, org.kylebeep.legacyconnector.core.EndlessEffects.toModern(duration, mcc$endlessAt), amplifier, isAmbient, showParticles)
                 : new org.kylebeep.legacyconnector.core.OwnEffectInstance(modern, new mcc$Own(this));
         // the items this effect names (changed through it, or a mod's own class of effect); the potion's are in the new instance already
         if (mcc$curativeItems != null || getClass() != PotionEffect.class) {
@@ -156,7 +163,7 @@ public class PotionEffect implements Comparable<PotionEffect> {
 
         @Override
         public int duration() {
-            return effect.getDuration();
+            return org.kylebeep.legacyconnector.core.EndlessEffects.toModern(effect.getDuration(), effect.mcc$endlessAt);
         }
 
         @Override
@@ -221,6 +228,7 @@ public class PotionEffect implements Comparable<PotionEffect> {
     }
 
     public int deincrementDuration() {
+        if (org.kylebeep.legacyconnector.core.EndlessEffects.toModern(duration, mcc$endlessAt) < 0) mcc$endlessAt = duration - 1;
         return --duration;
     }
 

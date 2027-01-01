@@ -74,9 +74,11 @@ public final class UnloadingChunk {
 
     /**
      * Hands the unload event, or the saving event of an unloaded chunk ({@code saved}), to the mods of 1.7.10 or 1.12.2. The saving event of a chunk that
-     * stays, and any event on another thread, is posted as it is.
+     * stays, and any event on another thread, is posted as it is. A world that is closed has no unload event, as in those games: they wrote its chunks and
+     * dropped it. A mod that forgets a chunk's data at the event had nothing left to give to the saving event.
      */
     public static void during(LevelAccessor access, ChunkAccess chunk, boolean saved, Runnable post) {
+        if (!saved && access instanceof net.minecraft.world.level.Level closed && Servers.closing(closed)) return;
         if (!(access instanceof ServerLevel level) || !(chunk instanceof LevelChunk going) || going.loaded || !level.getServer().isSameThread() || !LegacyConfig.unloadEventChunk()) {
             post.run();
             return;
