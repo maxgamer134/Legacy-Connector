@@ -257,6 +257,23 @@ public final class NeighbourUpdates {
     }
 
     /**
+     * Hands a chunk that arrives to old mods (Forge's ChunkEvent.Load). Whatever they change there, through the game's own methods too (an item put into a
+     * chest), tells no neighbour in a chunk that is not there yet: none of those can arrive before these handlers are done.
+     */
+    public static void arriving(LevelAccessor access, Runnable handlers) {
+        if (!(access instanceof ServerLevel level) || !level.getServer().isSameThread()) {
+            handlers.run();
+            return;
+        }
+        atEdge++;
+        try {
+            handlers.run();
+        } finally {
+            atEdge--;
+        }
+    }
+
+    /**
      * Tells one block of the game that something beside it changed, for a legacy mod that called the block's own hook ({@code onNeighborBlockChange},
      * {@code neighborChanged}) instead of the world's notification: redstone mods run through the blocks around a wire themselves. As there, the block
      * answers before the call returns.

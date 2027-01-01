@@ -100,7 +100,7 @@ public class LegacyB173BlockEntity extends net.minecraft.world.level.block.entit
         tickFailed = false;
         unreadable = false;
         attach();
-        if(!WorldGenWritesB173.generation())setChanged();
+        if(!WorldGenWritesB173.generation())org.kylebeep.legacyconnector.core.NeighbourUpdates.changed(this);
     }
 
     private void attach() {

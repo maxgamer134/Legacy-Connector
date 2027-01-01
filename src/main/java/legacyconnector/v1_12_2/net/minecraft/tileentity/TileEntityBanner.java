@@ -177,7 +177,7 @@ public class TileEntityBanner extends TileEntity implements legacyconnector.v1_1
             carrier.set(net.minecraft.core.component.DataComponents.BANNER_PATTERNS, builder.build());
             if (hasCustomName()) carrier.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME, net.minecraft.network.chat.Component.literal(name));
             target.applyComponentsFromItemStack(carrier);
-            target.setChanged();
+            org.kylebeep.legacyconnector.core.NeighbourUpdates.changed(target);
             var l = target.getLevel();
             if (l != null) l.sendBlockUpdated(target.getBlockPos(), target.getBlockState(), target.getBlockState(), 3);
         } catch (RuntimeException | LinkageError e) {

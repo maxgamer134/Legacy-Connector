@@ -146,6 +146,48 @@ class TileChangedAtTheEdgeTest {
         toldOnceOnArrival();
     }
 
+    private net.minecraft.world.level.block.entity.FurnaceBlockEntity furnace() {
+        var furnace = new net.minecraft.world.level.block.entity.FurnaceBlockEntity(EDGE, Blocks.FURNACE.defaultBlockState());
+        furnace.setLevel(level);
+        return furnace;
+    }
+
+    /** The game's own furnace, of which a mod writes the times. */
+    @Test
+    void theGamesFurnaceIn1710() throws Exception {
+        var tile = new legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntityFurnace(furnace());
+        tile.furnaceCookTime = 7;
+        tile.mcc$flush();
+        toldOnceOnArrival();
+    }
+
+    @Test
+    void theGamesFurnaceIn1122() throws Exception {
+        var tile = new legacyconnector.v1_12_2.net.minecraft.tileentity.TileEntityFurnace(furnace());
+        var tag = new legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound();
+        tag.setInteger("BurnTime", 0);
+        tag.setInteger("CookTime", 7);
+        tile.readFromNBT(tag);
+        toldOnceOnArrival();
+    }
+
+    @Test
+    void theGamesFurnaceInBeta() throws Exception {
+        level.withWorldData();
+        var tile = (legacyconnector.vb1_7_3.net.minecraft.block.entity.FurnaceBlockEntity) org.kylebeep.legacyconnector.vb1_7_3.BlockEntityViewsB173.wrap(furnace());
+        tile.cookTime = 7;
+        org.kylebeep.legacyconnector.vb1_7_3.BlockEntityViewsB173.flush(tile);
+        toldOnceOnArrival();
+    }
+
+    /** In Forge's load event the game's own methods mark block entities too (an item put into a chest); after it they are the game's again. */
+    @Test
+    void whatTheGameMarksWhileAChunkArrives() throws Exception {
+        org.kylebeep.legacyconnector.core.NeighbourUpdates.arriving(level, () -> host(EDGE).setChanged());
+        org.junit.jupiter.api.Assertions.assertFalse(org.kylebeep.legacyconnector.core.NeighbourUpdates.putOff(level, EDGE.east(), Blocks.FURNACE.defaultBlockState()));
+        toldOnceOnArrival();
+    }
+
     /** {@code World.updateComparatorOutputLevel}, which mods of 1.12.2 call themselves. */
     @Test
     void theWorldOf1122() throws Exception {

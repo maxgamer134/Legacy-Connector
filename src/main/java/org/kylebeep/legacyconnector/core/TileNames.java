@@ -28,7 +28,7 @@ public final class TileNames {
                 name = f;
             }
             name.set(be, wanted == null ? null : Component.literal(wanted));
-            be.setChanged();
+            NeighbourUpdates.changed(be);
         } catch (ReflectiveOperationException | RuntimeException e) {
             // the block entity keeps the name it has
         }

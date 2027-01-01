@@ -116,7 +116,7 @@ public class TileEntitySign extends TileEntity {
         // building replacing a sign during generation failed with a NullPointerException), so the text is set on the sign alone
         if (mcc$sign.getLevel() == null) {
             mcc$sign.frontText = text;
-            mcc$sign.setChanged();
+            org.kylebeep.legacyconnector.core.NeighbourUpdates.changed(mcc$sign);
         } else {
             mcc$sign.setText(text, true);
         }

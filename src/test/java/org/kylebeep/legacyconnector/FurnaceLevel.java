@@ -19,6 +19,9 @@ public final class FurnaceLevel extends ServerLevel {
             var level = Allocated.of(FurnaceLevel.class);
             level.chunks = Allocated.of(Ready.class);
             level.chunks.chunk = Allocated.of(net.minecraft.world.level.chunk.LevelChunk.class);
+            var server = Allocated.of(net.minecraft.server.dedicated.DedicatedServer.class);
+            Allocated.set(server, net.minecraft.server.MinecraftServer.class, "serverThread", Thread.currentThread());
+            Allocated.set(level, net.minecraft.server.level.ServerLevel.class, "server", server);
             return level;
         } catch (ReflectiveOperationException e) {
             throw new AssertionError(e);
