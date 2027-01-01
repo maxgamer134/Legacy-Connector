@@ -36,6 +36,10 @@ public final class Compat1122 {
     /** After the mod's postInit ran through; not when it failed. */
     public static void afterPostInit(String modId) {
         if (modId.equals("avp")) org.kylebeep.legacyconnector.compat.mods.avp.SavedHosts.saved(net.neoforged.fml.loading.FMLPaths.CONFIGDIR.get());
+        if (modId.equals("microblockcbe")) {
+            var mod = org.kylebeep.legacyconnector.core.LegacyMods.byLegacyId(modId);
+            if (mod != null && mod.mainClass != null) org.kylebeep.legacyconnector.compat.multipart.MultipartSaves1122.afterPostInit(mod.mainClass);
+        }
     }
 
     public static void beforePreInit() {
