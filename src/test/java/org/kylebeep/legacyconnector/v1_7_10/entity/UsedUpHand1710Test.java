@@ -50,6 +50,18 @@ class UsedUpHand1710Test {
         assertEquals(0, count(inventory, net.minecraft.world.item.Items.BARRIER));
     }
 
+    /** A second stack is used up before anything is given: the one in the hand still has its slot. */
+    @Test
+    void anotherStackUsedUpAfterTheHandChangesNothing() {
+        inventory.setInventorySlotContents(0, new ItemStack(Items.glass_bottle, 1));
+        ItemStack held = inventory.getStackInSlot(0);
+        ItemStack.mcc$set$stackSize(held, 0);
+        ItemStack.mcc$set$stackSize(new ItemStack(Items.paper, 1), 0);
+        assertTrue(inventory.addItemStackToInventory(new ItemStack(Items.diamond, 3)));
+        inventory.setInventorySlotContents(0, held);
+        assertEquals(3, count(inventory, net.minecraft.world.item.Items.DIAMOND));
+    }
+
     @Test
     void afterTheClickTheSlotIsFree() {
         inventory.setInventorySlotContents(0, new ItemStack(Items.glass_bottle, 1));
