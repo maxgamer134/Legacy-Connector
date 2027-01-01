@@ -1514,7 +1514,12 @@ public final class CoremodSites {
                 p -> new legacyconnector.v1_7_10.net.minecraft.network.NetHandlerPlayServer(
                         (legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayerMP) EntityBridge.wrap(p)));
         double squared = ((Number) USE_ENTITY_REACH.modify(1, handler, 36.0)).doubleValue();
-        return squared == 36.0 ? range : Math.max(0.0, Math.sqrt(Math.max(0.0, squared)) - 1.0); // the game adds one block to the range it asks for
+        return reach(squared, range);
+    }
+
+    /** The range for a hook's squared distance: the game adds one block to the range it asks for. */
+    static double reach(double squared, double range) {
+        return squared == 36.0 ? range : Math.max(0.0, Math.sqrt(Math.max(0.0, squared)) - 1.0);
     }
 
     /** {@link #TRACKING_MAX}: the largest tracking range in blocks (the game's own is the player's view distance). */

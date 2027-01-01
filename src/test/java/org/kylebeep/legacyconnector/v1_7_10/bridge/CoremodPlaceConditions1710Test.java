@@ -234,6 +234,14 @@ class CoremodPlaceConditions1710Test {
     }
 
     @Test
+    void theHooksReachIsTheSquareOfTheDistance() {
+        assertEquals(4.5D, CoremodSites.reach(36.0D, 4.5D), "unchanged: the game's own range");
+        assertEquals(35.0D, CoremodSites.reach(1296.0D, 3.0D), "36 blocks, one of them the game's own");
+        assertEquals(4.0D, CoremodSites.reach(25.0D, 3.0D));
+        assertEquals(0.0D, CoremodSites.reach(0.0D, 3.0D));
+    }
+
+    @Test
     void boatsAndOrbsKeepTheirGravity() throws ReflectiveOperationException {
         hook(CoremodSites.GRAVITY, "gravity", "(DLnet/minecraft/entity/Entity;)D");
         assertEquals(0.02D, CoremodSites.gravity(at(EntityType.PIG, 0, 64, 0), 0.08D), 1.0E-9D);
