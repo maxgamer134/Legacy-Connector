@@ -1,0 +1,37 @@
+# Biomes O' Plenty 1.16.5, its world type: the Overworld and the Nether have the biomes the original game saves for the same seed (owed branch n22).
+# The original 1.16.5 Forge server makes its world (level type biomesoplenty, the client test's seed) and loads eight far places and the middle (spec
+# bop1165saved). That world is never opened: its region files and its biome numbers are read as files, and this build's own new world of the type answers
+# for the same chunks, 16 places at y 8, 64 and 112 of each. 73 Overworld and 97 Nether chunks, no cell differs. Without the change the type's own Nether is
+# not in its world preset: the Nether is the game's and has none of the mod's biomes.
+# Needs the original server: JAVA8_HOME=<Java 8> MINECRAFT_EULA=true
+mods: 1.16.5 BiomesOPlenty-1.16.5
+world: minecraft:biomesoplenty
+original: bop1165saved
+failures: all
+wait 40
+js lcT=Java.type;lcS=function(f){var o=['none'];server.executeBlocking(function(){try{o[0]=''+f();}catch(e){o[0]='failed '+e;log.warn('lc scene',e);}});return o[0];};'ready'
+js lcChunk=function(dir,x,z){var F=lcT('java.nio.file.Files'),p=dir.resolve('r.'+(x>>5)+'.'+(z>>5)+'.mca');if(!F.exists(p))return null;var b=F.readAllBytes(p),at=4*((x&31)+(z&31)*32),s=(((b[at]&255)<<16)|((b[at+1]&255)<<8)|(b[at+2]&255))*4096;if(s==0)return null;var n=((b[s]&255)<<24)|((b[s+1]&255)<<16)|((b[s+2]&255)<<8)|(b[s+3]&255);var raw=new (lcT('java.io.ByteArrayInputStream'))(lcT('java.util.Arrays').copyOfRange(b,s+5,s+4+n));var z2=new (lcT(b[s+4]==2?'java.util.zip.InflaterInputStream':'java.util.zip.GZIPInputStream'))(raw);return lcT('net.minecraft.nbt.NbtIo').read(new (lcT('java.io.DataInputStream'))(z2)).getCompound('Level');};'ready'
+js lcSum={};lcArea=function(dim,x0,z0,w){return lcS(function(){var P=lcT('java.nio.file.Files'),W=mc.gameDirectory.toPath().resolve('saves').resolve('original-bop1165saved'),root=lcT('net.minecraft.nbt.NbtIo').readCompressed(W.resolve('level.dat'),lcT('net.minecraft.nbt.NbtAccounter').unlimitedHeap()),list=root.getCompound(root.contains('fml')?'fml':'FML').getCompound('Registries').getCompound('minecraft:worldgen/biome').getList('ids',10),ids={};for(var q=0;q<list.size();q++){var e=list.getCompound(q);ids[e.getInt('V')]=String(e.getString('K'));}var Level=lcT('net.minecraft.world.level.Level'),BIOMES=lcT('net.minecraft.world.level.chunk.status.ChunkStatus').BIOMES,nether=dim=='the_nether',l=nether?server.getLevel(Level.NETHER):server.overworld(),dir=nether?W.resolve('DIM-1').resolve('region'):W.resolve('region'),t=lcSum[dim]||(lcSum[dim]={chunks:0,missing:0,cells:0,same:0,differ:0,kinds:{},first:[]});for(var x=x0;x<x0+w;x++)for(var z=z0;z<z0+w;z++){var o=lcChunk(dir,x,z),b=o==null?null:o.getIntArray('Biomes');if(b==null||b.length!=1024||String(o.getString('Status'))!='full'){t.missing++;continue;}t.chunks++;var c=l.getChunk(x,z,BIOMES,true);for(var qy of [2,16,28])for(var i=0;i<16;i++){var want=ids[b[qy*16+i]],got=String(c.getNoiseBiome((x<<2)+(i&3),qy,(z<<2)+(i>>2)).unwrapKey().get().location());t.cells++;if(want.indexOf('biomesoplenty:')==0)t.kinds[want]=1;if(got==want)t.same++;else{t.differ++;if(t.first.length<6)t.first.push('at '+(x<<4)+','+(qy<<2)+','+(z<<4)+' original '+want+' here '+got);}}}return dim+' '+t.chunks+' chunks so far';});};lcTotal=function(dim){var t=lcSum[dim];return t?'CELLS '+dim+' chunks '+t.chunks+' missing '+t.missing+' cells '+t.cells+' same '+t.same+' differ '+t.differ+' mod biomes '+Object.keys(t.kinds).length+' '+t.first.join('; '):'nothing compared';};'ready'
+expect ^SEED 20241022$ :: lcS(function(){return 'SEED '+server.overworld().getSeed();})
+js lcArea('overworld',0,0,1)
+js lcArea('the_nether',0,0,5)
+js lcArea('overworld',192,192,3)
+js lcArea('the_nether',192,192,3)
+js lcArea('overworld',-192,192,3)
+js lcArea('the_nether',-192,192,3)
+js lcArea('overworld',192,-192,3)
+js lcArea('the_nether',192,-192,3)
+js lcArea('overworld',-192,-192,3)
+js lcArea('the_nether',-192,-192,3)
+js lcArea('overworld',576,0,3)
+js lcArea('the_nether',576,0,3)
+js lcArea('overworld',0,-576,3)
+js lcArea('the_nether',0,-576,3)
+js lcArea('overworld',-384,0,3)
+js lcArea('the_nether',-384,0,3)
+js lcArea('overworld',0,384,3)
+js lcArea('the_nether',0,384,3)
+expect ^CELLS overworld chunks 73 missing 0 cells 3504 same 3504 differ 0 mod biomes ([2-9]|\d\d) :: lcTotal('overworld')
+expect ^CELLS the_nether chunks 97 missing 0 cells 4656 same 4656 differ 0 mod biomes [1-9] :: lcTotal('the_nether')
+shot world
+logabsent NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError|AbstractMethodError|VerifyError

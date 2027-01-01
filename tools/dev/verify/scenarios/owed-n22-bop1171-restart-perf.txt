@@ -1,0 +1,6 @@
+# owed-n22-bop1171-restart with the performance mods Sodium installed (its native NeoForge 1.21.1 build): the same steps and answers.
+mods: 1.17.1 BiomesOPlenty-1.17.1
+mods: . sodium-neoforge-0.8.15
+world: minecraft:biomesoplenty
+failures: all
+steps: owed-n22-bop1171-restart

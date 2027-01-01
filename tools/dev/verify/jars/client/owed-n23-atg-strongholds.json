@@ -1,0 +1,5 @@
+{"suite": "owed-n23-atg-strongholds",
+ "jars": [
+  {"line": ["1.7.10", "ATG-1.7.10-0.12.0"], "file": "ATG-1.7.10-0.12.0.jar", "project": "curseforge", "version": "2231153", "size": 134015, "sha1": "9bb3e3a496cc7ac246fc51b3df4f27c27586265a", "sha512": "7c21a192698bf176f0a6c4f3709ed26eafabb8d2cbff97e6b36ef01f45cc023f802e640643e0eadcaba0ef90297d6cc979292988576994f8496ff024cbaeee98", "url": "https://mediafilez.forgecdn.net/files/2231/153/ATG-1.7.10-0.12.0.jar"}
+ ],
+ "missing": []}
