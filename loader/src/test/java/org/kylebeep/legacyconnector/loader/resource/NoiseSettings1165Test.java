@@ -284,7 +284,7 @@ class NoiseSettings1165Test {
     /** 1.16's badlands builder ends after 15 blocks of a column, which no surface rule can say: its own code lays the ground, the rule stands behind it. */
     @Test
     void theBadlandsBuildersRunTheirOwnCode() {
-        for (String builder : new String[] {"badlands", "wooded_badlands"}) {
+        for (String builder : new String[] {"badlands", "wooded_badlands", "eroded_badlands"}) {
             Map<String, byte[]> m = jar("{\"type\":\"minecraft:fixed\",\"biome\":\"m:sandy\"}");
             m.put("data/m/worldgen/biome/sandy.json", ("{\"depth\":0.1,\"scale\":0.2,\"surface_builder\":\"minecraft:" + builder + "\"}")
                     .getBytes(StandardCharsets.UTF_8));
@@ -301,10 +301,21 @@ class NoiseSettings1165Test {
         }
     }
 
-    /** The eroded badlands builder has no such end, and the game's own ground and a plain one keep their rules. */
+    /** The builder raises the pillars itself there, so the game must not raise its own as well; its own biome it knows by name. */
+    @Test
+    void pillarsAreRaisedOnce() {
+        Map<String, byte[]> m = jar("{\"type\":\"minecraft:fixed\",\"biome\":\"m:sandy\"}");
+        m.put("data/m/worldgen/biome/sandy.json", "{\"depth\":0.1,\"scale\":0.2,\"surface_builder\":\"minecraft:eroded_badlands\"}".getBytes(StandardCharsets.UTF_8));
+        assertNull(NoiseSettings1165.applyAll(m, new DataConverter1201.Stats()).get("data/legacyconnector/tags/worldgen/biome/surface_1165/eroded_badlands.json"));
+        String games = new String(NoiseSettings1165.applyAll(jar("{\"type\":\"minecraft:fixed\",\"biome\":\"minecraft:eroded_badlands\"}"),
+                new DataConverter1201.Stats()).get(OTHER), StandardCharsets.UTF_8);
+        assertFalse(games.contains("\"builder\":\"minecraft:eroded_badlands\""), games);
+    }
+
+    /** The game's own ground and a plain one keep their rules. */
     @Test
     void theOtherGameBuildersKeepTheirRules() {
-        for (String builder : new String[] {"eroded_badlands", "grass", "nether"}) {
+        for (String builder : new String[] {"grass", "nether"}) {
             Map<String, byte[]> m = jar("{\"type\":\"minecraft:fixed\",\"biome\":\"m:sandy\"}");
             m.put("data/m/worldgen/biome/sandy.json", ("{\"depth\":0.1,\"scale\":0.2,\"surface_builder\":\"minecraft:" + builder + "\"}")
                     .getBytes(StandardCharsets.UTF_8));

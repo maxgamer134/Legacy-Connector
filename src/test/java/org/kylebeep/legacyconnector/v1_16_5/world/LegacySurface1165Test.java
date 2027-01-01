@@ -147,6 +147,52 @@ class LegacySurface1165Test {
         }
     }
 
+    /** The eroded ones go on down the column: a floor below the sea level gets the plain thickness, one above it also its height over the sea. */
+    @Test
+    void theErodedBadlandsCoverEveryFloor() {
+        ProtoChunk chunk = floors();
+        layBadlands(SurfaceBuilder1165.ERODED_BADLANDS, chunk, 0.0D);
+        for (int top = 195; top > 0; top -= 20) {
+            int laid = 0;
+            for (int y = top; y > top - 16; y--) if (at(chunk, y) != Blocks.NETHERRACK) laid++;
+            assertEquals(top >= 155 ? 16 : top == 135 ? 14 : 4, laid, "floor " + top);
+            if (top < 124) assertEquals(Blocks.ORANGE_TERRACOTTA, at(chunk, top), "floor " + top);
+        }
+    }
+
+    /** Its pillars (bytecode of 1.16.5): the air up to a height from two noises becomes rock first, and the ground is laid on top of that. */
+    @Test
+    void theErodedBadlandsRaisePillars() {
+        var pillars = new org.kylebeep.legacyconnector.v1_16_5.migrate.BadlandsSurfaceBuilder1165(null) {
+            double top(int x, int z, double noise) {
+                double d = Math.min(Math.abs(noise), pillarNoise.getValue(x * 0.25D, z * 0.25D, false) * 15.0D);
+                return d <= 0.0D ? 0.0D : 64.0D + Math.min(d * d * 2.5D, 14.0D + Math.ceil(50.0D * Math.abs(pillarRoofNoise.getValue(x / 512.0D, z / 512.0D, false))));
+            }
+        };
+        pillars.initNoise(790L);
+        SurfaceBuilder1165.ERODED_BADLANDS.initNoise(790L);
+        Biome plains = plains();
+        int raised = 0, flat = 0;
+        for (int x = 0; x < 160; x += 32) for (int z = 0; z < 160; z += 32) {
+            ProtoChunk chunk = chunk();
+            for (int y = 61; y <= 80; y++) chunk.setBlockState(new BlockPos(3, y, 5), Blocks.AIR.defaultBlockState(), false);
+            SurfaceBuilder1165.ERODED_BADLANDS.apply(new Random(1), chunk, plains, x + 3, z + 5, 61, 6.0D, STONE, WATER, 63, 790L, SurfaceBuilder1165.CONFIG_BADLANDS);
+            int top = (int) pillars.top(x + 3, z + 5, 6.0D);
+            if (top == 0) {
+                flat++;
+                assertEquals(Blocks.AIR, at(chunk, 61));
+                assertEquals(Blocks.AIR, at(chunk, 23), "a cave stays");
+                continue;
+            }
+            raised++;
+            for (int y = 61; y < top; y++) assertTrue(at(chunk, y) != Blocks.AIR, "a hole in the pillar at " + y);
+            assertEquals(Blocks.AIR, at(chunk, top));
+            assertEquals(STONE.getBlock(), at(chunk, 23), "the air below it is filled too");
+            assertEquals(Blocks.LAVA, at(chunk, -38));
+        }
+        assertTrue(raised > 3 && flat > 3, raised + " raised, " + flat + " flat");
+    }
+
     /** The wooded ones carry grass or coarse dirt high up (over 86 and twice the thickness), the plain ones terracotta. */
     @Test
     void highWoodedBadlandsHaveSoilOnTop() {

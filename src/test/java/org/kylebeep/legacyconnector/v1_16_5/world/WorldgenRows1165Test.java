@@ -98,7 +98,8 @@ class WorldgenRows1165Test {
     @Test
     void erodedBadlandsAndFrozenOceanBuildersRaiseTheirExtensions() {
         var config = org.kylebeep.legacyconnector.v1_16_5.migrate.SurfaceBuilder1165.CONFIG_HELL;
-        assertSame(SurfaceExtensions1165.ERODED_BADLANDS, SurfaceExtensions1165.tagOf(new org.kylebeep.legacyconnector.v1_16_5.migrate.ConfiguredSurfaceBuilder1165(
+        // it raises its pillars itself
+        assertNull(SurfaceExtensions1165.tagOf(new org.kylebeep.legacyconnector.v1_16_5.migrate.ConfiguredSurfaceBuilder1165(
                 org.kylebeep.legacyconnector.v1_16_5.migrate.SurfaceBuilder1165.ERODED_BADLANDS, config)));
         assertSame(SurfaceExtensions1165.FROZEN_OCEAN, SurfaceExtensions1165.tagOf(new org.kylebeep.legacyconnector.v1_16_5.migrate.ConfiguredSurfaceBuilder1165(
                 org.kylebeep.legacyconnector.v1_16_5.migrate.SurfaceBuilder1165.FROZEN_OCEAN, config)));
