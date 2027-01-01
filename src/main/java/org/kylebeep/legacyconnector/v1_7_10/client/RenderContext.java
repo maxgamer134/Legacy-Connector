@@ -1285,8 +1285,7 @@ public final class RenderContext {
         if (s.matrixMode == GL_MODELVIEW && s.projection == null && pose(s) != null && RenderSystem.isOnRenderThread()) {
             org.joml.Matrix4f v = new org.joml.Matrix4f(RenderSystem.getModelViewMatrix());
             if (Math.abs(v.determinant()) > 1e-6f) {
-                pose(s).last().pose().set(v.invert().mul(m));
-                pose(s).last().normal().identity();
+                NormalMatrices.load(pose(s), v.invert().mul(m));
                 return;
             }
         }
@@ -4569,8 +4568,7 @@ public final class RenderContext {
         } else if (s.projection != null && pose(s) != null) {
             // the model-view: only once the legacy code has its own projection (1.7.10's identity then means "no camera");
             // under the modern projection an identity would drop the screen or world transform the legacy code never set up
-            pose(s).last().pose().set(m);
-            pose(s).last().normal().identity();
+            NormalMatrices.load(pose(s), m);
         }
     }
 

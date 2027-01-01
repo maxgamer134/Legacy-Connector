@@ -923,10 +923,7 @@ public class GL11 extends GL11Guard {
         if (RenderContext.multMatrix(matrix)) return; // the texture or projection matrix
         var pose = RenderContext.pose();
         if (pose == null) return;
-        var last = pose.last();
-        last.pose().mul(matrix);
-        org.joml.Matrix3f normal = new org.joml.Matrix3f(matrix);
-        if (Math.abs(normal.determinant()) > 1.0E-12F) last.normal().mul(normal.invert().transpose());
+        org.kylebeep.legacyconnector.v1_7_10.client.NormalMatrices.multiply(pose, matrix);
     }
 
     // ------------------------------------------------------------------ color
