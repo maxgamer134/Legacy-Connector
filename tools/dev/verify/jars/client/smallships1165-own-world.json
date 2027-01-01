@@ -1,0 +1,5 @@
+{"suite": "smallships1165-own-world",
+ "jars": [
+  {"line": ["1.16.5", "smallships-1.16.5-1.10.1"], "file": "smallships-1.16.5-1.10.1.jar", "project": "curseforge", "version": "3425477", "size": 2400243, "sha1": "5ab382fd70a7130c688855d44c0d0ee80ab98956", "sha512": "b5b248843b26d4031d8472544795785c1e3039e6e38b69e2f728912cf6b849f6c9b1c72bcecb79d8fc6a9db942f92097a1b234a1353cf455bcb0e4f3638890a0", "url": "https://mediafilez.forgecdn.net/files/3425/477/smallships-1.16.5-1.10.1.jar"}
+ ],
+ "missing": []}

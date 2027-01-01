@@ -1,0 +1,7 @@
+{"suite": "below-zero1165-ship",
+ "jars": [
+  {"line": ["1.16.5", "create-mc1.16.5_v0.3.2g"], "file": "create-mc1.16.5_v0.3.2g.jar", "project": "curseforge", "version": "3536025", "size": 11564279, "sha1": "5b32b0310d037deed14200e3b748bd02d46d9471", "sha512": "3c9aeb10e51dda75e9e0948a9e0d67b36c4522f3bcead5d3ac721dc6d1460e6e5209fcb95b429969c2df530b69544b1e458f140633235493f1d3dfcae878479f", "url": "https://mediafilez.forgecdn.net/files/3536/25/create-mc1.16.5_v0.3.2g.jar"},
+  {"line": ["1.16.5", "flywheel-1.16-0.2.5"], "file": "flywheel-1.16-0.2.5.jar", "project": "curseforge", "version": "3535459", "size": 420923, "sha1": "30dbb119ce3d455bee065c0bef04a00827b3a5b3", "sha512": "d63aa65bd565afe9434b3ce821e04c855025697b00f948de955df647684a921d9dd38f11db87ddc7ca54fd8d14dc5860cdcc13d8f6c8ef86538e486806dbd25d", "url": "https://mediafilez.forgecdn.net/files/3535/459/flywheel-1.16-0.2.5.jar"},
+  {"line": ["1.16.5", "smallships-1.16.5-1.10.1"], "file": "smallships-1.16.5-1.10.1.jar", "project": "curseforge", "version": "3425477", "size": 2400243, "sha1": "5ab382fd70a7130c688855d44c0d0ee80ab98956", "sha512": "b5b248843b26d4031d8472544795785c1e3039e6e38b69e2f728912cf6b849f6c9b1c72bcecb79d8fc6a9db942f92097a1b234a1353cf455bcb0e4f3638890a0", "url": "https://mediafilez.forgecdn.net/files/3425/477/smallships-1.16.5-1.10.1.jar"}
+ ],
+ "missing": []}

@@ -1,0 +1,36 @@
+# The ship stands at height 100: the mod looks for the water from height 0 up, as the boat of 1.16.5 did, and below 0 it is pushed into the sky (PRF-31).
+# A ship of Small Ships (1.16.5) in a world of one's own: placed on water, seen, a banner hung on it, boarded.
+# judge: a wooden ship with a red banner on the water.
+mods: 1.16.5 smallships-1.16.5-1.10.1
+world: minecraft:flat
+failures: all
+expect ^loaded true$ :: 'loaded '+Java.type('net.neoforged.fml.ModList').get().isLoaded('smallships')
+cmd /gamemode creative
+cmd /time set 6000
+cmd /gamerule doMobSpawning false
+js F=function(id){var r=null;mc.level.entitiesForRendering().forEach(function(e){if(String(e.getType())==id)r=e;});return r;}; 'defined'
+js W=function(){var e=F('entity.smallships.cog');return e==null?'no ship':'seen at '+e.position()+' box '+e.getBoundingBox()+' from '+mc.player.getEyePosition();}; 'defined'
+cmd /fill -70 96 -26 62 99 14 minecraft:stone
+cmd /fill -9 97 -24 9 99 -6 minecraft:water
+cmd /tp @s 0.5 100 -4.5 180 25
+wait 20
+cmd /item replace entity @s hotbar.0 with smallships:oak_cog
+cmd /item replace entity @s hotbar.1 with minecraft:red_banner
+wait 10
+slot 0
+useitem
+js W()
+wait 20
+js W()
+expect ^near true :: (function(){var e=F('entity.smallships.cog');return 'near '+(e!=null&&e.distanceTo(mc.player)<8)+' '+W();})()
+shot smallships1165-placed
+slot 1
+js 'banner '+mc.gameMode.interact(mc.player,F('entity.smallships.cog'),Java.type('net.minecraft.world.InteractionHand').MAIN_HAND)
+wait 20
+expect ^banner true$ :: 'banner '+F('entity.smallships.cog').getHasBanner()
+slot 2
+js 'aboard '+mc.gameMode.interact(mc.player,F('entity.smallships.cog'),Java.type('net.minecraft.world.InteractionHand').MAIN_HAND)
+wait 20
+expect ^rides true$ :: 'rides '+mc.player.isPassenger()
+shot smallships1165-aboard
+js W()

@@ -1,0 +1,44 @@
+# A ship of Small Ships (1.16.5) on water below height 0: its search for the water level began at 0, so it was pushed into the sky (PRF-31).
+# Control: a build before the repair: the ship does not stay on the water.
+# judge: a wooden ship on the water, before and after the world was opened again.
+mods: 1.16.5 create-mc1.16.5_v0.3.2g
+mods: 1.16.5 flywheel-1.16-0.2.5
+mods: 1.16.5 smallships-1.16.5-1.10.1
+world: minecraft:flat
+failures: all
+expect ^loaded true true$ :: 'loaded '+Java.type('net.neoforged.fml.ModList').get().isLoaded('create')+' '+Java.type('net.neoforged.fml.ModList').get().isLoaded('smallships')
+expect ^frozen false$ :: 'frozen '+server.tickRateManager().isFrozen()
+cmd /gamemode creative @s
+cmd /time set 6000
+cmd /gamerule doMobSpawning false
+js F=function(id,y){var r=null;mc.level.entitiesForRendering().forEach(function(e){if(String(e.getType())==id&&(y==null||Math.abs(e.getY()-y)<6))r=e;});return r;}; 'defined'
+cmd /fill -9 -62 -24 9 -61 -6 minecraft:water
+cmd /tp @s 0.5 -60 -4.5 180 25
+wait 20
+cmd /item replace entity @s hotbar.0 with smallships:oak_cog
+wait 10
+slot 0
+useitem
+wait 20
+expect within 10 ^ship true$ :: 'ship '+(F('entity.smallships.cog')!=null)
+wait 100
+expect within 10 ^afloat true :: (function(){var e=F('entity.smallships.cog');return 'afloat '+(e!=null&&e.getY()>-62.5&&e.getY()<-59)+' at y '+(e==null?'none':e.getY());})()
+slot 2
+js 'aboard '+mc.gameMode.interact(mc.player,F('entity.smallships.cog'),Java.type('net.minecraft.world.InteractionHand').MAIN_HAND)
+wait 20
+expect ^rides true$ :: 'rides '+mc.player.isPassenger()
+wait 60
+expect within 10 ^afloat true :: (function(){var e=F('entity.smallships.cog');return 'afloat '+(e!=null&&e.getY()>-62.5&&e.getY()<-59)+' at y '+(e==null?'none':e.getY());})()
+sneak 10
+wait 20
+expect ^rides false$ :: 'rides '+mc.player.isPassenger()
+cmd /tp @s 0.5 -58 -3.5 180 25
+wait 20
+shot below-zero1165-ship
+reload
+wait 60
+js F=function(id,y){var r=null;mc.level.entitiesForRendering().forEach(function(e){if(String(e.getType())==id&&(y==null||Math.abs(e.getY()-y)<6))r=e;});return r;}; 'defined'
+expect within 10 ^afloat true :: (function(){var e=F('entity.smallships.cog');return 'afloat '+(e!=null&&e.getY()>-62.5&&e.getY()<-59)+' at y '+(e==null?'none':e.getY());})()
+wait 100
+expect within 10 ^afloat true :: (function(){var e=F('entity.smallships.cog');return 'afloat '+(e!=null&&e.getY()>-62.5&&e.getY()<-59)+' at y '+(e==null?'none':e.getY());})()
+shot below-zero1165-ship-reopened
