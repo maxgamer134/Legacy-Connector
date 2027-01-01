@@ -1,13 +1,20 @@
 package org.kylebeep.legacyconnector.loader.transform;
 
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.function.Predicate;
+import org.objectweb.asm.Handle;
 import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.tree.AbstractInsnNode;
+import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.FieldInsnNode;
 import org.objectweb.asm.tree.IincInsnNode;
 import org.objectweb.asm.tree.InsnNode;
+import org.objectweb.asm.tree.InvokeDynamicInsnNode;
 import org.objectweb.asm.tree.JumpInsnNode;
 import org.objectweb.asm.tree.LabelNode;
 import org.objectweb.asm.tree.LookupSwitchInsnNode;
@@ -27,18 +34,19 @@ import org.objectweb.asm.tree.analysis.SourceValue;
  * Takes the statements out of a method that use something 1.21.1 has no counterpart for, and leaves the rest: an {@code init} registering five hundred recipes
  * loses the one it cannot make, not all of them. A statement is what stands between two points where the operand stack is empty. With it goes every statement
  * that reads a local it would have set. The method is left as it was, and the caller empties it, when that is not enough to keep the rest true: the statement
- * decides where the method goes on or what it answers, a local may hold its value or another, or it sits in a loop and moves the loop on.
+ * decides where the method goes on or what it answers, a local or a parameter may hold its value or another, the rest reads a field it would have set (here or
+ * in a method of the class it calls), or it sits in a loop and moves the loop on.
  */
 final class DatagenStatements1201 {
     private DatagenStatements1201() {}
 
     /** The members ({@code Class.name}) whose calls went, or null: nothing changed. */
-    static Set<String> drop(String owner, MethodNode m, Predicate<AbstractInsnNode> lacking) {
+    static Set<String> drop(ClassNode owner, MethodNode m, Predicate<AbstractInsnNode> lacking) {
         AbstractInsnNode[] code = m.instructions.toArray();
         int n = code.length;
         Frame<SourceValue>[] frames;
         try {
-            frames = new Analyzer<>(new SourceInterpreter()).analyze(owner, m);
+            frames = new Analyzer<>(new Sources()).analyze(owner.name, m);
         } catch (AnalyzerException | RuntimeException e) {
             return null;
         }
@@ -54,7 +62,7 @@ final class DatagenStatements1201 {
                 if (read >= 0) {
                     int lost = 0;
                     Set<AbstractInsnNode> from = frames[i].getLocal(read).insns;
-                    for (AbstractInsnNode set : from) if (gone[m.instructions.indexOf(set)]) lost++;
+                    for (AbstractInsnNode set : from) if (set != HANDED_IN && gone[m.instructions.indexOf(set)]) lost++;
                     if (lost == 0) continue;
                     if (lost < from.size() || !statement(i, frames, gone)) return null;
                     more = true;
@@ -69,7 +77,7 @@ final class DatagenStatements1201 {
                 }
             }
         }
-        if (!possible(code, m, gone, lacking) || !worthKeeping(code, gone)) return null;
+        if (!possible(code, m, gone, lacking) || !worthKeeping(code, gone) || readsALostField(owner, code, gone)) return null;
 
         Set<String> names = new TreeSet<>();
         for (int i = 0; i < n; i++) {
@@ -79,6 +87,42 @@ final class DatagenStatements1201 {
             if (!(code[i] instanceof LabelNode)) m.instructions.remove(code[i]);
         }
         return names;
+    }
+
+    /** Stands for the caller as the source of a parameter's value ({@link SourceInterpreter} itself names none, so a parameter set on one path looked set on all). */
+    private static final AbstractInsnNode HANDED_IN = new LabelNode();
+
+    private static final class Sources extends SourceInterpreter {
+        Sources() {
+            super(Opcodes.ASM9);
+        }
+
+        @Override
+        public SourceValue newParameterValue(boolean isInstanceMethod, int local, org.objectweb.asm.Type type) {
+            return new SourceValue(type.getSize(), HANDED_IN);
+        }
+    }
+
+    /** Whether the code that stays, or a method of the class it calls, reads a field a statement that goes would have set. */
+    private static boolean readsALostField(ClassNode owner, AbstractInsnNode[] code, boolean[] gone) {
+        Set<String> lost = new HashSet<>();
+        List<AbstractInsnNode> kept = new ArrayList<>();
+        for (int i = 0; i < code.length; i++) {
+            if (!gone[i]) kept.add(code[i]);
+            else if (code[i] instanceof FieldInsnNode f && (f.getOpcode() == Opcodes.PUTFIELD || f.getOpcode() == Opcodes.PUTSTATIC)) lost.add(f.name + ":" + f.desc);
+        }
+        if (lost.isEmpty()) return false;
+        Set<String> called = new HashSet<>();
+        ArrayDeque<Iterable<AbstractInsnNode>> todo = new ArrayDeque<>();
+        todo.add(kept);
+        while (!todo.isEmpty()) {
+            for (AbstractInsnNode in : todo.pop()) {
+                if (in instanceof FieldInsnNode f && (f.getOpcode() == Opcodes.GETFIELD || f.getOpcode() == Opcodes.GETSTATIC) && lost.contains(f.name + ":" + f.desc)) return true;
+                if (!(in instanceof MethodInsnNode call) || !call.owner.equals(owner.name) || !called.add(call.name + call.desc)) continue;
+                for (MethodNode m : owner.methods) if (m.name.equals(call.name) && m.desc.equals(call.desc)) todo.add(m.instructions);
+            }
+        }
+        return false;
     }
 
     /** Whether a call is what its statement is for: nothing of the statement uses its result. */
@@ -168,6 +212,10 @@ final class DatagenStatements1201 {
     private static final int[] NONE = {};
 
     private static String name(AbstractInsnNode in) {
+        if (in instanceof InvokeDynamicInsnNode d) {
+            for (Object arg : d.bsmArgs) if (arg instanceof Handle h) return h.getOwner().substring(h.getOwner().lastIndexOf('/') + 1) + "." + h.getName();
+            return d.name;
+        }
         String owner = in instanceof MethodInsnNode c ? c.owner : in instanceof FieldInsnNode f ? f.owner : ((TypeInsnNode) in).desc;
         String member = in instanceof MethodInsnNode c ? "." + c.name : in instanceof FieldInsnNode f ? "." + f.name : "";
         return owner.substring(owner.lastIndexOf('/') + 1).replace(";", "") + member;

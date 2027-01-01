@@ -1297,12 +1297,13 @@ final class Datagen1201 {
         String cause = descriptorDatagenType(m.desc);
         // a run-time class is judged use by use: what 1.21.1 still does, or the layer translates, is no reason to take its code away
         if (cause == null && !datagenClasses.contains(owner.name) && !datagenPackage(owner.name)) {
-            java.util.function.Predicate<AbstractInsnNode> lacking = in -> datagenRef(in, jar, datagenClasses) != null && !COUNTERPART.get().test(in);
+            java.util.function.Predicate<AbstractInsnNode> plain = in -> datagenRef(in, jar, datagenClasses) != null && !COUNTERPART.get().test(in);
+            java.util.function.Predicate<AbstractInsnNode> lacking = in -> plain.test(in) || lackingReference(in, jar, plain);
             boolean any = false;
-            for (AbstractInsnNode in : m.instructions) any |= lacking.test(in);
+            for (AbstractInsnNode in : m.instructions) any |= plain.test(in);
             if (!any) return null;
             if (!buildsRunTimeObject(m, jar, datagenClasses) && !nullGuardedDatagen(m) && !dropDatagenCalls(m, jar, datagenClasses)) {
-                Set<String> dropped = DatagenStatements1201.drop(owner.name, m, lacking);
+                Set<String> dropped = DatagenStatements1201.drop(owner, m, lacking);
                 if (dropped != null) {
                     stats.reframed.add(owner.name);
                     stats.lose(owner.name, m.name + " (only without: " + String.join(", ", dropped) + ")");
@@ -1354,6 +1355,27 @@ final class Datagen1201 {
         }
         m.maxStack = 2;
         return cause;
+    }
+
+    /**
+     * A method reference to a member that is gone. {@link SoftLink1201} still creates it and calling it throws, which in a method that is cut anyway may be the next
+     * step ({@code stream.map(Gone::make)}) and would end the rest: its statement goes too. A static method or a constructor of the jar's own data generation class
+     * is still there (the shell keeps it).
+     */
+    private static boolean lackingReference(AbstractInsnNode in, Set<String> jar, java.util.function.Predicate<AbstractInsnNode> plain) {
+        if (!(in instanceof org.objectweb.asm.tree.InvokeDynamicInsnNode d)) return false;
+        for (Object arg : d.bsmArgs) {
+            if (!(arg instanceof org.objectweb.asm.Handle h) || h.getTag() < Opcodes.H_INVOKEVIRTUAL) continue;
+            int op = switch (h.getTag()) {
+                case Opcodes.H_INVOKESTATIC -> Opcodes.INVOKESTATIC;
+                case Opcodes.H_INVOKEINTERFACE -> Opcodes.INVOKEINTERFACE;
+                case Opcodes.H_INVOKEVIRTUAL -> Opcodes.INVOKEVIRTUAL;
+                default -> Opcodes.INVOKESPECIAL;
+            };
+            if (jar.contains(h.getOwner()) && (op == Opcodes.INVOKESTATIC || h.getTag() == Opcodes.H_NEWINVOKESPECIAL)) continue;
+            if (plain.test(new MethodInsnNode(op, h.getOwner(), h.getName(), h.getDesc(), h.isInterface()))) return true;
+        }
+        return false;
     }
 
     // --- ATM8 client gaps

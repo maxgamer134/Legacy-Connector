@@ -73,6 +73,15 @@ public final class LootTableRegistries {
         building = null;
     }
 
+    /** A load that failed never comes to its end: when it completes, however it does, nothing of it is kept. A later load keeps its own. */
+    public static void endsWith(java.util.concurrent.CompletableFuture<?> load) {
+        RegistryAccess mine = building;
+        load.whenComplete((done, failure) -> {
+            if (building == mine) building = null;
+            if (loading == mine) loading = null;
+        });
+    }
+
     /** Every table is parsed: the registries are not held on to. */
     public static void parsed() {
         loading = null;

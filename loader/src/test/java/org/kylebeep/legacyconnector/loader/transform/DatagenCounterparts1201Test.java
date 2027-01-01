@@ -103,6 +103,34 @@ class DatagenCounterparts1201Test implements Opcodes {
         assertTrue(stats.reframed.contains("m/recipe/Loader"));
     }
 
+    private static org.objectweb.asm.tree.InvokeDynamicInsnNode reference(int tag, String owner, String name, String desc) {
+        return new org.objectweb.asm.tree.InvokeDynamicInsnNode("accept", "()Ljava/util/function/Consumer;", new org.objectweb.asm.Handle(org.objectweb.asm.Opcodes.H_INVOKESTATIC,
+                "java/lang/invoke/LambdaMetafactory", "metafactory", "(Ljava/lang/invoke/MethodHandles$Lookup;Ljava/lang/String;Ljava/lang/invoke/MethodType;"
+                + "Ljava/lang/invoke/MethodType;Ljava/lang/invoke/MethodHandle;Ljava/lang/invoke/MethodType;)Ljava/lang/invoke/CallSite;", false),
+                org.objectweb.asm.Type.getType("(Ljava/lang/Object;)V"), new org.objectweb.asm.Handle(tag, owner, name, desc, false), org.objectweb.asm.Type.getType("(Ljava/lang/Object;)V"));
+    }
+
+    /** In a method that is cut, a reference to a missing member takes its statement along; one to a member of the game or of the mod stays. */
+    @Test
+    void aReferenceToWhatIsGoneGoesWithItsStatement() {
+        ClassNode n = cls("m/recipe/Loader");
+        var gone = reference(org.objectweb.asm.Opcodes.H_INVOKESTATIC, "net/minecraft/data/recipes/NoSuchRecipeBuilder", "make", "(Ljava/lang/Object;)V");
+        var there = reference(org.objectweb.asm.Opcodes.H_INVOKESTATIC, SPECIAL, "special", "(" + SERIALIZER + ")L" + SPECIAL + ";");
+        var mine = reference(org.objectweb.asm.Opcodes.H_INVOKESTATIC, "m/recipe/Loader", "one", "(Ljava/lang/Object;)V");
+        MethodInsnNode[] each = new MethodInsnNode[3];
+        for (int i = 0; i < 3; i++) each[i] = call(INVOKESTATIC, "m/recipe/Loader", "each", "(Ljava/util/function/Consumer;)V");
+        MethodNode init = method(n, "()V", 1, there, each[0], gone, each[1], mine, each[2],
+                new InsnNode(ACONST_NULL), call(INVOKESTATIC, "net/minecraft/data/recipes/NoSuchRecipeBuilder", "direct", "(Ljava/lang/Object;)V"), new InsnNode(RETURN));
+        MethodNode only = method(n, "()V", 1, reference(org.objectweb.asm.Opcodes.H_INVOKESTATIC, "net/minecraft/data/recipes/NoSuchRecipeBuilder", "make", "(Ljava/lang/Object;)V"),
+                call(INVOKESTATIC, "m/recipe/Loader", "each", "(Ljava/util/function/Consumer;)V"), new InsnNode(RETURN));
+        Datagen1201.Stats stats = apply(n);
+        assertFalse(init.instructions.contains(gone));
+        assertFalse(init.instructions.contains(each[1]));
+        assertTrue(init.instructions.contains(there) && init.instructions.contains(mine));
+        assertEquals(3, only.instructions.size(), "nothing to cut: created, and it fails only when called");
+        assertEquals("{m/recipe/Loader=[m0 (only without: NoSuchRecipeBuilder.direct, NoSuchRecipeBuilder.make, with Loader.each)]}", stats.lost.toString());
+    }
+
     /** The same call in a provider of the mod is data generation, as before. */
     @Test
     void aProviderIsStillAShell() {

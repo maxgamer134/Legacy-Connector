@@ -12,10 +12,12 @@ import java.util.Set;
 import org.junit.jupiter.api.Test;
 import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.ClassWriter;
+import org.objectweb.asm.Handle;
 import org.objectweb.asm.Type;
 import org.objectweb.asm.tree.AbstractInsnNode;
 import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.FieldInsnNode;
+import org.objectweb.asm.tree.InvokeDynamicInsnNode;
 import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.TypeInsnNode;
@@ -93,6 +95,47 @@ public class DatagenStatements1201Test {
             say(o);
         }
 
+        public static void aParameterOrAnother(Object p, boolean flag) {
+            say("first");
+            if (flag) p = Gone.make("x");
+            say(p);
+        }
+
+        /** Set anew on every path, a parameter is a local like any other. */
+        public static void aParameterSetAnew(Object p) {
+            say("first");
+            p = Gone.make("x");
+            say(p);
+        }
+
+        static Object field;
+        static Object unread;
+
+        public static void aFieldReadAgain() {
+            field = Gone.make("x");
+            say(field.toString());
+        }
+
+        public static void aFieldReadByAHelper() {
+            field = Gone.make("x");
+            helper();
+        }
+
+        private static void helper() {
+            say(field.toString());
+        }
+
+        public static void aFieldNothingHereReads() {
+            unread = Gone.make("x");
+            say("x");
+        }
+
+        public static void aReference() {
+            say("first");
+            say(List.of("lost").stream().map(Gone::make).count());
+            say("last");
+        }
+
         /** Without the lost statement this loop would never end. */
         public static void whatMovesTheLoop(Iterator<String> it) {
             while (it.hasNext()) Gone.make(it.next());
@@ -117,7 +160,8 @@ public class DatagenStatements1201Test {
 
     private static boolean lacking(AbstractInsnNode in) {
         return in instanceof MethodInsnNode c && c.owner.equals(GONE) || in instanceof FieldInsnNode f && f.owner.equals(GONE)
-                || in instanceof TypeInsnNode t && t.desc.equals(GONE);
+                || in instanceof TypeInsnNode t && t.desc.equals(GONE)
+                || in instanceof InvokeDynamicInsnNode d && java.util.Arrays.stream(d.bsmArgs).anyMatch(a -> a instanceof Handle h && h.getOwner().equals(GONE));
     }
 
     /** What the case still says, or null when the pass leaves it alone. */
@@ -130,7 +174,7 @@ public class DatagenStatements1201Test {
         }
         MethodNode m = n.methods.stream().filter(x -> x.name.equals(name)).findFirst().orElseThrow();
         int before = m.instructions.size();
-        Set<String> gone = DatagenStatements1201.drop(n.name, m, DatagenStatements1201Test::lacking);
+        Set<String> gone = DatagenStatements1201.drop(n, m, DatagenStatements1201Test::lacking);
         if (gone == null) {
             assertEquals(before, m.instructions.size(), "left as it was");
             return null;
@@ -182,13 +226,31 @@ public class DatagenStatements1201Test {
     }
 
     @Test
+    void aParameterMayHoldWhatTheCallerGave() throws Exception {
+        assertNull(said("aParameterOrAnother", "mine", false));
+        assertEquals(List.of("first"), said("aParameterSetAnew", "mine"));
+    }
+
+    @Test
+    void aLostFieldTheRestReadsLeavesTheMethodForTheCaller() throws Exception {
+        assertNull(said("aFieldReadAgain"));
+        assertNull(said("aFieldReadByAHelper"));
+        assertEquals(List.of("x"), said("aFieldNothingHereReads"));
+    }
+
+    @Test
+    void aReferenceGoesWithItsStatement() throws Exception {
+        assertEquals(List.of("first", "last"), said("aReference"));
+    }
+
+    @Test
     void theNoteNamesTheCallThatWentWithIt() throws Exception {
         ClassNode n = new ClassNode();
         try (var in = Cases.class.getResourceAsStream("DatagenStatements1201Test$Cases.class")) {
             new ClassReader(in.readAllBytes()).accept(n, 0);
         }
         MethodNode m = n.methods.stream().filter(x -> x.name.equals("oneOfMany")).findFirst().orElseThrow();
-        Set<String> gone = DatagenStatements1201.drop(n.name, m, DatagenStatements1201Test::lacking);
+        Set<String> gone = DatagenStatements1201.drop(n, m, DatagenStatements1201Test::lacking);
         assertNotNull(gone);
         assertEquals(true, gone.contains("with DatagenStatements1201Test.say"), gone.toString());
     }

@@ -81,6 +81,31 @@ class BlockLoot1201Test {
         assertSame(other, BlockLoot1201.REGISTRIES.lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.SILK_TOUCH));
     }
 
+    /** A table that cannot be read fails the load before its last step: the next world does not get the registries of this one. */
+    @Test
+    void aFailedLoadLeavesNothingBehind() {
+        var other = BlockLoot1201.now().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.SILK_TOUCH);
+        try {
+            loadBegins(other.value());
+            var failing = new java.util.concurrent.CompletableFuture<Object>();
+            LootTableRegistries.endsWith(failing);
+            assertTrue(LootTableRegistries.building() != null);
+            failing.completeExceptionally(new IllegalStateException("a table"));
+            assertSame(null, LootTableRegistries.building());
+            assertSame(other, BlockLoot1201.REGISTRIES.lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.SILK_TOUCH));
+
+            loadBegins(other.value());
+            var late = new java.util.concurrent.CompletableFuture<Object>();
+            LootTableRegistries.endsWith(late);
+            var mine = loadBegins(other.value());
+            late.completeExceptionally(new IllegalStateException("a table"));
+            assertSame(mine, BlockLoot1201.REGISTRIES.lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.SILK_TOUCH), "the load after it goes on");
+        } finally {
+            LootTableRegistries.parsed();
+            LootTableRegistries.loadEnds();
+        }
+    }
+
     /** What {@code ApplyBonusCount.addOreBonusCount(Enchantments.BLOCK_FORTUNE)} and the like take from a mod's constant. */
     @Test
     void duringALoadAModsConstantIsTheLoadsOwnToo() {
