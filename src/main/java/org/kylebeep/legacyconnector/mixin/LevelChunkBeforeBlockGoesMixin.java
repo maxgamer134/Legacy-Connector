@@ -28,6 +28,7 @@ public abstract class LevelChunkBeforeBlockGoesMixin {
     private BlockState legacyconnector$beforeBlockGoes(LevelChunkSection section, int x, int y, int z, BlockState next, Operation<BlockState> write,
             @Local(argsOnly = true) BlockPos pos, @Local(argsOnly = true) boolean moving) {
         if (level.isClientSide) return write.call(section, x, y, z, next);
+        org.kylebeep.legacyconnector.core.AbsentBlocks.placed((LevelChunk) (Object) this, pos, next);
         BlockState before = section.getBlockState(x, y, z);
         org.kylebeep.legacyconnector.core.TakenAway.before(level, pos, before, next);
         if (before == next || !(before.getBlock() instanceof LegacyBlockAdapter)) return write.call(section, x, y, z, next);

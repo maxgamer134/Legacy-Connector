@@ -529,6 +529,11 @@ translated in place) meet through that modern object. One copy of a mod serves t
   mod renames it again, the first name leads to the newest one. An alias whose target is gone is kept, and works again when the mod is back; so are the aliases of
   mods that are not installed at the moment and parts a later build wrote. A damaged list is used as far as it can be read and stays in the file beside the new one
   (`legacyconnector_names_unreadable`).
+- **Blocks of old mods that are not there (`core/AbsentBlocks`).** A world opened without a mod, or with a version of it that lacks a block, shows air where its blocks
+  stood. Each chunk keeps them (the state with its subtype, the block entity with its contents, scheduled ticks) in the attachment `legacyconnector:absent_blocks`, and they
+  stand again when the mod is back; light and heights are then computed anew. What was built in such a place stays, also when it was taken away again. Forge 1.12.2 did this
+  too, but kept neither subtype nor contents; in 1.7.10 the blocks did not come back. Only names the world's lists give to an old mod count, which `level.dat` remembers in
+  `legacyconnector_absent_blocks`; blocks of NeoForge mods are left to NeoForge. Items and entities of a missing mod are not kept.
 - **Deepslate ores of saved worlds (`core/TwinNames`; 1.7.10, 1.12.2, 1.16.5).** The deepslate forms the layer gives old ores follow the ore through every new name
   it gets, as block and as item: one of a new id rule, of a renamed subtype, or of the mod itself. They are listed in `level.dat` beside the version's names
   (`twins`); one that is not made any more reads as the plain ore, and one whose ore is gone is asked about with it.
