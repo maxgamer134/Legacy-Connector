@@ -2261,9 +2261,10 @@ public class Block {
      */
     public boolean isReplaceableOreGen(World world, int x, int y, int z, Block target) {
         if (this == target) return true;
-        if (target == legacyconnector.v1_7_10.net.minecraft.init.Blocks.stone && mcc$modern != null) {
-            var state = mcc$modern.defaultBlockState();
-            return state.is(net.minecraft.tags.BlockTags.STONE_ORE_REPLACEABLES) || state.is(net.minecraft.tags.BlockTags.DEEPSLATE_ORE_REPLACEABLES);
+        if (target == legacyconnector.v1_7_10.net.minecraft.init.Blocks.stone) {
+            // a wrapped block of the game keeps its modern block in mcc$vanilla; mcc$modern is a mod's block
+            var state = mcc$vanilla != null ? mcc$plainVanillaState() : mcc$modern != null ? mcc$modern.defaultBlockState() : null;
+            return state != null && (state.is(net.minecraft.tags.BlockTags.STONE_ORE_REPLACEABLES) || state.is(net.minecraft.tags.BlockTags.DEEPSLATE_ORE_REPLACEABLES));
         }
         return false;
     }

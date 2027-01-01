@@ -1,0 +1,17 @@
+# Ores of three 1.7.10 mods per height (GregTech 4, Thermal Foundation, Mekanism): 289 chunks far from the start, made one after the other, so that two builds can be compared.
+mods: 1.7.10 gregtechmod-v417.56
+mods: 1.7.10 industrialcraft-2-2.2.828-experimental
+mods: 1.7.10 CoFHCore-[1.7.10]3.1.4-329
+mods: 1.7.10 ThermalFoundation-[1.7.10]1.2.6-118
+mods: 1.7.10 Mekanism-1.7.10-9.1.1.1031
+world: minecraft:normal
+failures: all
+cmd /gamerule doMobSpawning false
+js gT=Java.type; gR=gT("net.minecraft.core.registries.BuiltInRegistries"); gN=0; gC={}; gK=new (gT("java.util.HashMap"))(); gH={stone:0,deepslate:0}; gOf=function(s){var k=gK.get(s);if(k==null){var i=gR.BLOCK.getKey(s.getBlock()),n=String(i.getNamespace()),p=String(i.getPath());k=/^(gregtech_addon|thermalfoundation|mekanism)$/i.test(n)&&/ore/i.test(p)?n+":"+p.replace("deepslate_",""):n=="minecraft"&&(p=="stone"||p=="deepslate")?"="+p:"";gK.put(s,k);}return k;}; "ready"
+js gMore=function(){var o="";server.executeBlocking(function(){try{var l=server.overworld(),t=Date.now();while(gN<289&&Date.now()-t<4000){var c=l.getChunk((200+gN%17)|0,(200+Math.floor(gN/17))|0),q=c.getSections();for(var s=0;s<q.length;s++){if(q[s].hasOnlyAir())continue;for(var y=0;y<16;y++)for(var z=0;z<16;z++)for(var x=0;x<16;x++){var k=gOf(q[s].getBlockState(x|0,y|0,z|0));if(k=="")continue;if(k.charAt(0)=="="){gH[k.substring(1)]++;continue;}var b=Math.floor((s*16+y)/8)*8-64;if(!gC[k])gC[k]={};gC[k][b]=(gC[k][b]||0)+1;}}gN++;}o="chunks "+gN;}catch(e){o="failed "+e;}});return o;}; "ready"
+expect within 900 ^chunks 289$ :: gMore()
+js "ORES host "+JSON.stringify(gH)
+js "ORES thermalfoundation "+JSON.stringify(Object.keys(gC).filter(function(k){return k.toLowerCase().indexOf("thermal")==0;}).sort().map(function(k){return [k,gC[k]];}))
+js "ORES mekanism "+JSON.stringify(Object.keys(gC).filter(function(k){return k.toLowerCase().indexOf("mekanism")==0;}).sort().map(function(k){return [k,gC[k]];}))
+js "ORES gregtech "+JSON.stringify(Object.keys(gC).filter(function(k){return k.toLowerCase().indexOf("gregtech")==0;}).sort().map(function(k){return [k,gC[k]];}))
+expect ^gregtech true thermalfoundation true mekanism true$ :: ["gregtech","thermalfoundation","mekanism"].map(function(m){return m+" "+Object.keys(gC).some(function(k){return k.toLowerCase().indexOf(m)==0;});}).join(" ")
