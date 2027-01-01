@@ -37,6 +37,7 @@ public abstract class FluidContainerRegistry {
     }
 
     public static boolean registerFluidContainer(Fluid fluid, ItemStack filledContainer, ItemStack emptyContainer) {
+        if (fluid != null && !FluidRegistry.isFluidRegistered(fluid)) FluidRegistry.registerFluid(fluid); // Forge did
         return fluid != null && registerFluidContainer(new FluidStack(fluid, BUCKET_VOLUME), filledContainer, emptyContainer);
     }
 
@@ -45,6 +46,7 @@ public abstract class FluidContainerRegistry {
     }
 
     public static boolean registerFluidContainer(Fluid fluid, ItemStack filledContainer) {
+        if (fluid != null && !FluidRegistry.isFluidRegistered(fluid)) FluidRegistry.registerFluid(fluid); // Forge did
         return fluid != null && registerFluidContainer(new FluidStack(fluid, BUCKET_VOLUME), filledContainer);
     }
 

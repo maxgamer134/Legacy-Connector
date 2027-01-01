@@ -140,8 +140,8 @@ public final class ApiCompat {
     private static boolean warnedNullFluid;
 
     /**
-     * {@code new FluidStack(Fluid, int)}: Forge took a null fluid, logged "Null fluid supplied to fluidstack" and made an empty stack; NeoForge throws.
-     * Same here (logged once).
+     * {@code new FluidStack(Fluid, int)}: Forge refused a null fluid with an exception. NeoForge's constructor takes it, but the stack then fails where it is
+     * used (it does not call itself empty); an empty stack here, logged once.
      */
     public static FluidStack newFluidStack(Fluid fluid, int amount) {
         if (fluid == null) {
