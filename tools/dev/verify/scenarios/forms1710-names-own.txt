@@ -1,0 +1,26 @@
+# A world of release 0.6.3 is opened with its own folder config/legacyconnector.
+# Every item and block is the one it was, can be moved by hand, and stays it after this build has saved the world.
+mods: 1.7.10 Mantle-1.7.10-0.3.2b
+mods: 1.7.10 TConstruct-1.7.10-1.8.8
+mods: 1.7.10 CoFHCore-[1.7.10]3.1.4-329
+mods: 1.7.10 ThermalFoundation-[1.7.10]1.2.6-118
+mods: 1.7.10 ThermalExpansion-[1.7.10]4.1.5-248
+mods: 1.7.10 Railcraft_1.7.10-9.12.2.0
+world: minecraft:flat
+failures: all
+wait 40
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/forms.js").normalize().toAbsolutePath())); "loaded"
+expect ^CHECKED items 2076 of 2076, blocks 709 of 709, pockets 36 of 36, forms read as their block 7$ :: FM.check()
+expect ^CLICKED right 6 wrong 0$ :: FM.click()
+expect ^CHECKED items 2076 of 2076, blocks 709 of 709, pockets 36 of 36, forms read as their block 7$ :: FM.check()
+cmd /tp @s 30 126 30 0 60
+wait 40
+shot forms1710-names-own
+restart
+wait 40
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/forms.js").normalize().toAbsolutePath())); "loaded"
+expect ^CHECKED items 2076 of 2076, blocks 709 of 709, pockets 36 of 36, forms read as their block 7$ :: FM.check()
+restart
+wait 40
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/forms.js").normalize().toAbsolutePath())); "loaded"
+expect ^CHECKED items 2076 of 2076, blocks 709 of 709, pockets 36 of 36, forms read as their block 7$ :: FM.check()
