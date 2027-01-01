@@ -228,9 +228,14 @@ public final class Misc1165 {
         return stack;
     }
 
-    /** Forge 36's {@code IForgeBlock.hasTileEntity(state)} default: an {@code ITileEntityProvider} (1.17: {@code EntityBlock}) has one. */
+    /** Forge 36's {@code IForgeBlock.hasTileEntity(state)} default: an {@code ITileEntityProvider} has one ({@link TileProvider1165}). */
     public static boolean baseHasTileEntity(Block block, BlockState state) {
-        return block instanceof EntityBlock;
+        return TileProvider1165.is(block);
+    }
+
+    /** {@code super.createTileEntity(state, world)}, Forge 36's {@code IForgeBlock} default: what the provider's {@code newBlockEntity(world)} makes. */
+    public static net.minecraft.world.level.block.entity.BlockEntity baseCreateTileEntity(Block block, BlockState state, BlockGetter world) {
+        return TileProvider1165.make(block, state, world);
     }
 
     /** {@code block.hasTileEntity(state)}: the block's own override when a legacy class declares one. */
@@ -645,7 +650,7 @@ public final class Misc1165 {
 
     /** Forge 36 {@code block.createTileEntity(state, world)}: the block's own block entity, without a place yet (origin; the world sets the real one). */
     public static net.minecraft.world.level.block.entity.BlockEntity createTileEntity(Block block, BlockState state, BlockGetter world) {
-        return block instanceof EntityBlock entity ? entity.newBlockEntity(BlockPos.ZERO, state) : null;
+        return block instanceof EntityBlock entity ? BlockEntity1165.in(world, () -> entity.newBlockEntity(BlockPos.ZERO, state)) : null;
     }
 
     /** The block state at a place, for calls 1.17 gave the state to ({@code stepOn}). */
@@ -1164,7 +1169,7 @@ public final class Misc1165 {
 
     /** {@code block.newBlockEntity(world)} (Forge 36's {@code ITileEntityProvider}): the block's own block entity at the origin, as {@link #createTileEntity}. */
     public static net.minecraft.world.level.block.entity.BlockEntity newBlockEntity(EntityBlock block, BlockGetter world) {
-        return block instanceof Block b ? block.newBlockEntity(BlockPos.ZERO, b.defaultBlockState()) : null;
+        return block instanceof Block b ? BlockEntity1165.in(world, () -> block.newBlockEntity(BlockPos.ZERO, b.defaultBlockState())) : null;
     }
 
     /** {@code chunk.removeEntity(entity)}: chunks hold no entity lists any more (the level's entity sections do), so there is nothing to remove. */
