@@ -337,7 +337,8 @@ translated in place) meet through that modern object. One copy of a mod serves t
   the 1.20.1 one, and the asker went on to use classes that are nowhere. The loader (`AskedMods`) now looks, once the mod files are
   sorted, at the classes such a mod names in a package named after a mod that is hosted here for another version family. If one of them is in no
   installed file, that mod is absent for this asker: `ModList.isLoaded`, `getModContainerById` and `getModFileById`, in the `LoadingModList`
-  too (mixin plugins), directly, through a library's `isModLoaded(String)` or from the asker's mixin. Every other mod still sees it. The log names
+  too (mixin plugins), directly, through a library's `isModLoaded(String)` or from the asker's mixin. Every other mod still sees it, also one that
+  asks through a helper of the asker, and so do the layer and its addons. The log names
   asker, mod and the first missing class. An asker that names no class of the mod, has all it names, or requires the mod hears yes as before; a
   native release is not judged, and neither are members that changed in a class of the same name. Results are cached in
   `.legacyconnector/cache/asked-mods.txt`. Switch: `legacyconnector.askedMods=false`.
