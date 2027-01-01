@@ -157,6 +157,15 @@ would go to whichever is asked for first, another one after a restart, and the f
 has no folder yet takes the folder with the plain name over. The folder is moved, by ascending id, and `legacyconnector-former-key.txt` in it keeps the
 old key as an alias for the players saved there (`FormerKeys1122`).
 
+**Mods with classes in the same package.** Builds up to 0.6.3 could take one of two such mods for the owner of both, and named the other one's
+dimension after it. That dimension now has its own mod's key and keeps its chunks in the folder it had (`FormerDimensionKeys`). A folder only
+one dimension can have had goes to that one; a folder two can have had goes to the lower number, and the log names both and the choice. No
+folder is moved or deleted.
+Limit: both mods have a dimension of the same name, and the one that was named after the other mod has the lower number (`second:moon` is 5,
+`first:moon` is 10; the earlier keys were `first:moon` and `first:moon_10`). Then `first:moon` opens the folder with the land of `second:moon`, its
+own stays unread in `first/moon_10`, and `second:moon` starts anew, without a line in the log. No such pair of mods is known: none was among the
+8216 jars searched for it on 2027-01-01 (the search does not see every dimension of mods for 1.6.4 and older).
+
 **A provider type without a dimension.** 1.7.10 mods register provider types while loading, and some register the dimension of the same id only when the
 server starts (Galacticraft), after the dimension data is written. Such a type gets a level under its own id. When no dimension ever comes (Mystcraft:
 `mystcraft:myst` is the type, the ages have their own ids) that level is a placeholder: its provider cannot be built, it stays empty without an
