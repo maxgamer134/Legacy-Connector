@@ -1,0 +1,46 @@
+# What 1.12.2 mods have in a world is still right after restarts.
+# CHESTS: Electroblob's Wizardry locks a chest by a key in the data of the game's own chest; the chest that was unlocked stays free, the other one stays locked.
+# CAREERS: a villager of each career of Immersive Engineering's engineer; the careers have other names at the next start, as after an update of the mod: the number decides, as in 1.12.2.
+# RAT: a rat that cannot be made once, as its mod's settings are missing at one opening of the world, is there again at the next start with its own data.
+mods: 1.12.2 ImmersiveEngineering-0.12-98
+mods: 1.12.2 rats-3.2.14-1.12.2
+mods: 1.12.2 llibrary-1.7.20-1.12.2
+mods: 1.12.2 ElectroblobsWizardry-4.3.20
+world: minecraft:flat
+failures: all
+cmd /difficulty easy
+cmd /gamerule doMobSpawning false
+cmd /time set day
+cmd /gamerule doDaylightCycle false
+cmd /fill -8 100 -8 12 100 12 minecraft:stone
+cmd /tp @s 0.5 101 0.5 0 0
+wait 20
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/kept1122.js").normalize().toAbsolutePath())); "loaded"
+expect ^CHESTS opened has an owner, locked has an owner$ :: W12.chests()
+expect ^VILLAGERS 5$ :: W12.villagers()
+cmd /summon rats:rat 8 101 -3 {CustomName:'"Remy"',NoAI:1b,PersistenceRequired:1b,Toga:1b,CheeseFeedings:37}
+wait 40
+expect ^CAREERS 5 of 5$ :: W12.careers()
+expect ^RAT Remy toga true cheese 37$ :: W12.rat()
+expect ^RENAMED 5$ :: W12.rename()
+restart
+wait 40
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/kept1122.js").normalize().toAbsolutePath())); "loaded"
+expect ^CHESTS opened has an owner, locked has an owner$ :: W12.shows()
+expect ^CAREERS 5 of 5$ :: W12.careers()
+expect ^RAT Remy toga true cheese 37$ :: W12.rat()
+expect ^CHESTS opened free, locked has an owner$ :: W12.unlock()
+expect ^BROKEN$ :: W12.broken()
+reload
+wait 60
+expect ^WHOLE was missing true, rats 0$ :: W12.whole()
+expect ^CHESTS opened free, locked has an owner$ :: W12.shows()
+restart
+wait 40
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/kept1122.js").normalize().toAbsolutePath())); "loaded"
+expect ^CHESTS opened free, locked has an owner$ :: W12.shows()
+expect ^CAREERS 5 of 5$ :: W12.careers()
+expect ^RAT Remy toga true cheese 37$ :: W12.rat()
+cmd /tp @s 3.5 101 -6.5 0 10
+wait 20
+shot kept-in-world1122
