@@ -297,6 +297,7 @@ public final class NeighbourUpdates {
     /**
      * The other thing a change of a block entity told the blocks around it ({@code onNeighborChange}, with the place of the block entity): right beside it all of
      * them, behind a solid block those that ask for it, as comparators do. For an update that waited, which knows the block that changed and not where it is.
+     * It waited for the block right beside; where that one is solid, the one behind it is told as well.
      */
     public static void changedBeside(ServerLevel level, BlockPos pos, BlockState source) {
         if (!source.hasBlockEntity()) return;
@@ -310,6 +311,11 @@ public final class NeighbourUpdates {
                         || !level.getBlockState(from).is(source.getBlock())) continue;
             }
             told.onNeighborChange(level, pos, from);
+            if (from.distManhattan(pos) != 1 || !told.isRedstoneConductor(level, pos)) continue;
+            BlockPos behind = pos.relative(side.getOpposite());
+            if (!readable(level, behind)) continue;
+            BlockState there = level.getBlockState(behind);
+            if (there.getWeakChanges(level, behind)) there.onNeighborChange(level, behind, from);
         }
     }
 
