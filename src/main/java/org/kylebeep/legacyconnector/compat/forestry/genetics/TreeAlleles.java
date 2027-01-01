@@ -166,7 +166,7 @@ public final class TreeAlleles {
         @Override public String getName() { return getDescription(); }
         @Override public IGrowthProvider getProvider() { return this; }
         private String description() { return tropical ? "growth.tropical" : "growth.normal"; }
-        @Override public String getDescription() { return LegacyAlleles.name("for." + description(), tropical ? "Tropical" : "Normal"); }
+        @Override public String getDescription() { return LegacyAlleles.name("for." + description(), tropical ? "Tropical" : "Light"); }
         @Override public String[] getInfo() { return new String[0]; }
 
         @Override
