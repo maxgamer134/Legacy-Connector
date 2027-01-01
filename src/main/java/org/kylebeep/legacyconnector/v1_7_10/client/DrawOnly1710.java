@@ -4,18 +4,38 @@ import legacyconnector.v1_7_10.net.minecraft.entity.Entity;
 import legacyconnector.v1_7_10.net.minecraft.entity.EntityAgeable;
 import legacyconnector.v1_7_10.net.minecraft.entity.EntityHanging;
 import legacyconnector.v1_7_10.net.minecraft.entity.EntityLivingBase;
+import legacyconnector.v1_7_10.net.minecraft.entity.boss.EntityDragon;
+import legacyconnector.v1_7_10.net.minecraft.entity.boss.EntityWither;
+import legacyconnector.v1_7_10.net.minecraft.entity.item.EntityBoat;
+import legacyconnector.v1_7_10.net.minecraft.entity.item.EntityEnderCrystal;
 import legacyconnector.v1_7_10.net.minecraft.entity.item.EntityFallingBlock;
 import legacyconnector.v1_7_10.net.minecraft.entity.item.EntityItemFrame;
 import legacyconnector.v1_7_10.net.minecraft.entity.item.EntityMinecart;
+import legacyconnector.v1_7_10.net.minecraft.entity.item.EntityMinecartFurnace;
+import legacyconnector.v1_7_10.net.minecraft.entity.item.EntityMinecartTNT;
+import legacyconnector.v1_7_10.net.minecraft.entity.item.EntityPainting;
 import legacyconnector.v1_7_10.net.minecraft.entity.item.EntityTNTPrimed;
 import legacyconnector.v1_7_10.net.minecraft.entity.item.EntityXPOrb;
+import legacyconnector.v1_7_10.net.minecraft.entity.monster.EntityCreeper;
+import legacyconnector.v1_7_10.net.minecraft.entity.monster.EntityEnderman;
+import legacyconnector.v1_7_10.net.minecraft.entity.monster.EntityGhast;
+import legacyconnector.v1_7_10.net.minecraft.entity.monster.EntityIronGolem;
 import legacyconnector.v1_7_10.net.minecraft.entity.monster.EntitySkeleton;
 import legacyconnector.v1_7_10.net.minecraft.entity.monster.EntitySlime;
 import legacyconnector.v1_7_10.net.minecraft.entity.monster.EntityZombie;
 import legacyconnector.v1_7_10.net.minecraft.entity.passive.EntityBat;
+import legacyconnector.v1_7_10.net.minecraft.entity.passive.EntityChicken;
 import legacyconnector.v1_7_10.net.minecraft.entity.passive.EntityHorse;
 import legacyconnector.v1_7_10.net.minecraft.entity.passive.EntityOcelot;
+import legacyconnector.v1_7_10.net.minecraft.entity.passive.EntityPig;
 import legacyconnector.v1_7_10.net.minecraft.entity.passive.EntitySheep;
+import legacyconnector.v1_7_10.net.minecraft.entity.passive.EntitySquid;
+import legacyconnector.v1_7_10.net.minecraft.entity.passive.EntityTameable;
+import legacyconnector.v1_7_10.net.minecraft.entity.passive.EntityVillager;
+import legacyconnector.v1_7_10.net.minecraft.entity.passive.EntityWolf;
+import legacyconnector.v1_7_10.net.minecraft.entity.projectile.EntityArrow;
+import legacyconnector.v1_7_10.net.minecraft.entity.projectile.EntityPotion;
+import legacyconnector.v1_7_10.net.minecraft.entity.projectile.EntityWitherSkull;
 import legacyconnector.v1_7_10.net.minecraft.item.ItemStack;
 import net.minecraft.core.Direction;
 import net.minecraft.world.entity.AgeableMob;
@@ -23,14 +43,18 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.animal.Sheep;
 import net.minecraft.world.entity.animal.horse.Horse;
+import net.minecraft.world.entity.boss.enderdragon.EndCrystal;
 import net.minecraft.world.entity.decoration.ItemFrame;
 import net.minecraft.world.entity.item.FallingBlockEntity;
 import net.minecraft.world.entity.item.PrimedTnt;
 import net.minecraft.world.entity.monster.Slime;
 import net.minecraft.world.entity.monster.Zombie;
+import net.minecraft.world.entity.projectile.ThrownPotion;
+import net.minecraft.world.entity.projectile.WitherSkull;
 import net.minecraft.world.entity.vehicle.AbstractMinecart;
 import net.minecraft.world.phys.Vec3;
 import org.kylebeep.legacyconnector.client.DrawOnlyEntities;
+import org.kylebeep.legacyconnector.core.LimbSwing;
 import org.kylebeep.legacyconnector.v1_7_10.bridge.BlockBridge;
 import org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge;
 import org.kylebeep.legacyconnector.v1_7_10.entity.ModernAccess;
@@ -111,6 +135,106 @@ public final class DrawOnly1710 {
         if (e instanceof net.minecraft.world.entity.ExperienceOrb o && legacy instanceof EntityXPOrb l && o.getValue() != l.getXpValue()
                 && EntityBridge.wrap(o) instanceof EntityXPOrb view) {
             EntityXPOrb.mcc$set$xpValue(view, l.getXpValue());
+        }
+        copyThings(legacy, e);
+        copyMobs(legacy, e);
+    }
+
+    /** What 1.7.10's renderers of things read besides: read in each of them, for every class {@link VanillaEntities} knows. */
+    private static void copyThings(Entity legacy, net.minecraft.world.entity.Entity e) {
+        if (e instanceof ThrownPotion p && legacy instanceof EntityPotion l && l.mcc$thrown() != null) {
+            var stack = ItemStack.mcc$toModern(l.mcc$thrown());
+            if (!net.minecraft.world.item.ItemStack.matches(stack, p.getItem())) p.setItem(stack.copy());
+        }
+        if (e instanceof WitherSkull s && legacy instanceof EntityWitherSkull l) s.setDangerous(l.isInvulnerable());
+        if (e instanceof EndCrystal c && legacy instanceof EntityEnderCrystal l) c.time = EntityEnderCrystal.mcc$get$innerRotation(l);
+        if (e instanceof net.minecraft.world.entity.projectile.AbstractArrow a && legacy instanceof EntityArrow l) a.shakeTime = l.arrowShake;
+        if (e instanceof net.minecraft.world.entity.ExperienceOrb && legacy instanceof EntityXPOrb l) e.tickCount = EntityXPOrb.mcc$get$xpColor(l); // its colour
+        if (e instanceof net.minecraft.world.entity.decoration.Painting && legacy instanceof EntityPainting l && EntityBridge.wrap(e) instanceof EntityPainting view
+                && EntityPainting.mcc$get$art(view) != EntityPainting.mcc$get$art(l)) {
+            EntityPainting.mcc$set$art(view, EntityPainting.mcc$get$art(l));
+        }
+        if (e instanceof net.minecraft.world.entity.vehicle.VehicleEntity v) { // how it rocks after a hit
+            if (legacy instanceof EntityBoat l) rock(v, l.getTimeSinceHit(), l.getForwardDirection(), l.getDamageTaken());
+            if (legacy instanceof EntityMinecart l) rock(v, l.getRollingAmplitude(), l.getRollingDirection(), l.getDamage());
+        }
+        if (e instanceof net.minecraft.world.entity.vehicle.MinecartFurnace f && legacy instanceof EntityMinecartFurnace) {
+            ModernAccess.showBurning(f, (legacy.getDataWatcher().getWatchableObjectByte(16) & 1) != 0);
+        }
+        if (e instanceof net.minecraft.world.entity.vehicle.MinecartTNT t && legacy instanceof EntityMinecartTNT l) ModernAccess.showFuse(t, l.func_94104_d());
+    }
+
+    private static void rock(net.minecraft.world.entity.vehicle.VehicleEntity v, int time, int direction, float damage) {
+        v.setHurtTime(time);
+        v.setHurtDir(direction);
+        v.setDamage(damage);
+    }
+
+    /** The same for the mobs. Health, things worn, name and the like are not kept by an old mob without a world, so there is nothing to show of them.
+     * A horse cannot be made without a world: 1.7.10's constructor asks it. */
+    private static void copyMobs(Entity legacy, net.minecraft.world.entity.Entity e) {
+        if (e instanceof LivingEntity m && legacy instanceof EntityLivingBase l) {
+            LimbSwing.swing(m, EntityLivingBase.mcc$get$limbSwing(l));
+            LimbSwing.amount(m, EntityLivingBase.mcc$get$limbSwingAmount(l));
+            LimbSwing.prevAmount(m, EntityLivingBase.mcc$get$prevLimbSwingAmount(l));
+        }
+        if (e instanceof net.minecraft.world.entity.TamableAnimal t && legacy instanceof EntityTameable l) {
+            if (t.isTame() != l.isTamed()) t.setTame(l.isTamed(), false);
+            t.setInSittingPose(l.isSitting());
+        }
+        if (e instanceof net.minecraft.world.entity.animal.Wolf w && legacy instanceof EntityWolf l) {
+            w.setRemainingPersistentAngerTime(l.isAngry() ? 1 : 0);
+            if (w.getCollarColor().getId() != l.getCollarColor()) ModernAccess.setCollarColor(w, net.minecraft.world.item.DyeColor.byId(l.getCollarColor()));
+        }
+        if (e instanceof net.minecraft.world.entity.animal.Cat && legacy instanceof EntityOcelot l && EntityBridge.wrap(e) instanceof EntityOcelot view
+                && view.getTameSkin() != l.getTameSkin()) {
+            view.setTameSkin(l.getTameSkin());
+        }
+        if (e instanceof net.minecraft.world.entity.animal.Pig p && legacy instanceof EntityPig l && p.isSaddled() != l.getSaddled()) ModernAccess.setSaddled(p, l.getSaddled());
+        if (e instanceof net.minecraft.world.entity.npc.Villager && legacy instanceof EntityVillager l && EntityBridge.wrap(e) instanceof EntityVillager view
+                && view.getProfession() != l.getProfession()) {
+            view.setProfession(l.getProfession());
+        }
+        if (e instanceof net.minecraft.world.entity.animal.Chicken c && legacy instanceof EntityChicken l) {
+            c.flap = l.field_70886_e;
+            c.oFlap = l.field_70888_h;
+            c.flapSpeed = l.destPos;
+            c.oFlapSpeed = l.field_70884_g;
+        }
+        if (e instanceof net.minecraft.world.entity.animal.Squid s && legacy instanceof EntitySquid l) {
+            s.xBodyRot = l.squidPitch;
+            s.xBodyRotO = l.prevSquidPitch;
+            s.zBodyRot = l.squidYaw;
+            s.zBodyRotO = l.prevSquidYaw;
+            s.tentacleAngle = l.tentacleAngle;
+            s.oldTentacleAngle = l.lastTentacleAngle;
+        }
+        if (e instanceof Slime s && legacy instanceof EntitySlime l) {
+            s.squish = EntitySlime.mcc$get$squishFactor(l);
+            s.oSquish = EntitySlime.mcc$get$prevSquishFactor(l);
+        }
+        if (e instanceof net.minecraft.world.entity.monster.Creeper c && legacy instanceof EntityCreeper l) {
+            ModernAccess.showPowered(c, l.getPowered());
+            // the flash at the beginning and at the end of this tick
+            c.oldSwell = Math.round(l.getCreeperFlashIntensity(0.0F) * (c.maxSwell - 2));
+            c.swell = Math.round(l.getCreeperFlashIntensity(1.0F) * (c.maxSwell - 2));
+        }
+        if (e instanceof net.minecraft.world.entity.monster.EnderMan m && legacy instanceof EntityEnderman l) {
+            ModernAccess.showCreepy(m, l.isScreaming());
+            var block = l.getCarriedBlock();
+            var state = block == null || block == legacyconnector.v1_7_10.net.minecraft.init.Blocks.air ? null : BlockBridge.toModern(block, l.getCarryingData());
+            if (m.getCarriedBlock() != state) m.setCarriedBlock(state);
+        }
+        if (e instanceof net.minecraft.world.entity.monster.Ghast g && legacy instanceof EntityGhast l) g.setCharging(l.func_110182_bF());
+        if (e instanceof net.minecraft.world.entity.monster.ZombieVillager z && legacy instanceof EntityZombie l) ModernAccess.showConverting(z, l.isConverting());
+        if (e instanceof net.minecraft.world.entity.animal.IronGolem g && legacy instanceof EntityIronGolem l) ModernAccess.showArms(g, l.getAttackTimer(), l.getHoldRoseTick());
+        if (e instanceof net.minecraft.world.entity.boss.wither.WitherBoss w && legacy instanceof EntityWither l) w.setInvulnerableTicks(l.getInvulTime());
+        if (e instanceof net.minecraft.world.entity.boss.enderdragon.EnderDragon d && legacy instanceof EntityDragon l) {
+            d.flapTime = EntityDragon.mcc$get$animTime(l);
+            d.oFlapTime = EntityDragon.mcc$get$prevAnimTime(l);
+            d.dragonDeathTime = EntityDragon.mcc$get$deathTicks(l);
+            d.posPointer = l.ringBufferIndex;
+            for (int i = 0; i < d.positions.length; i++) System.arraycopy(l.ringBuffer[i], 0, d.positions[i], 0, 3);
         }
     }
 

@@ -39,7 +39,7 @@ public class EntityPotion extends EntityThrowable {
     }
 
     /** The bottle thrown: the game's own potion holds it itself. */
-    private ItemStack mcc$thrown() {
+    public ItemStack mcc$thrown() {
         var t = mcc$games();
         return t != null ? ItemStack.mcc$wrap(t.getItem()) : potionDamage;
     }
