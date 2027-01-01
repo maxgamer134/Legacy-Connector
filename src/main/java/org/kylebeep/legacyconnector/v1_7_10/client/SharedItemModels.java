@@ -21,12 +21,11 @@ import org.slf4j.LoggerFactory;
  * the same quads thousands of times. The duplicates are dropped after baking (the same model draws, pixel for pixel). An item whose file
  * comes from another pack, one the player chose, keeps the model of that file, and no other item gets it.
  *
- * <p>Steps aside with ModernFix: its dynamic resources bake item models on demand, and reading every model here would bake them all.
+ * <p>Steps aside when models are made only when they are asked for ({@link #madeWhenAsked}): reading every model here would bake them all.
  */
 public final class SharedItemModels {
     private static final Map<ResourceLocation, String> FILES = new ConcurrentHashMap<>();
-    private static final boolean ENABLED = org.kylebeep.legacyconnector.core.LegacyConfig.perfShareItemModels()
-            && !org.kylebeep.legacyconnector.core.NativeMods.isLoaded("modernfix");
+    private static final boolean ENABLED = org.kylebeep.legacyconnector.core.LegacyConfig.perfShareItemModels();
     private static boolean registered;
 
     private SharedItemModels() {}
@@ -45,11 +44,23 @@ public final class SharedItemModels {
 
     private static void onModifyBaking(ModelEvent.ModifyBakingResult event) {
         if (FILES.isEmpty()) return;
+        if (event.getModelBakery() != null && madeWhenAsked(event.getModelBakery().getBakedTopLevelModels())) {
+            FILES.clear();
+            return;
+        }
         var files = net.minecraft.client.Minecraft.getInstance().getResourceManager();
         int shared = share(FILES, event.getModels(), item -> files.getResource(item.withPath(path -> "models/item/" + path + ".json"))
                 .map(file -> file.sourcePackId().equals(GeneratedPackOrder.ASSETS)).orElse(false), SharedItemModels::plain);
         FILES.clear(); // filled again when the pack is generated for the next reload
         if (shared > 0) LoggerFactory.getLogger("LegacyConnector/Models").info("{} legacy item models are identical to another and share its baked model", shared);
+    }
+
+    /**
+     * Whether the bakery's map makes a model when it is asked for it (the dynamic resources of ModernFix, an option that is off by default): such a map
+     * counts no models and still says that it is not empty. The map of the event is another one, which lists them.
+     */
+    static boolean madeWhenAsked(Map<?, ?> models) {
+        return models.size() == 0 && !models.isEmpty();
     }
 
     /**
