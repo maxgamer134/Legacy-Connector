@@ -260,11 +260,13 @@ public class CraftingHelper {
             if (roots.isEmpty()) return defaultUnfoundRoot;
             boolean success = true;
             for (java.nio.file.Path root : roots) {
-                if (preprocessor != null && !Boolean.TRUE.equals(preprocessor.apply(root))) return false;
+                // Forge's paths begin at the jar's root ("/assets/..."): Patchouli cuts its books' folders out of the text
+                java.nio.file.Path from = root.toAbsolutePath();
+                if (preprocessor != null && !Boolean.TRUE.equals(preprocessor.apply(from))) return false;
                 if (processor == null) continue;
                 try (java.util.stream.Stream<java.nio.file.Path> walk = java.nio.file.Files.walk(root)) {
                     for (java.nio.file.Path file : (Iterable<java.nio.file.Path>) walk::iterator) {
-                        if (Boolean.TRUE.equals(processor.apply(root, file))) continue;
+                        if (Boolean.TRUE.equals(processor.apply(from, file.toAbsolutePath()))) continue;
                         if (!visitAllFiles) return false;
                         success = false;
                     }
