@@ -2,6 +2,7 @@ package org.kylebeep.legacyconnector.loader.transform;
 
 import java.util.HashSet;
 import java.util.Set;
+import java.util.function.Predicate;
 import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.tree.AbstractInsnNode;
 import org.objectweb.asm.tree.ClassNode;
@@ -21,12 +22,39 @@ import org.objectweb.asm.tree.VarInsnNode;
  * <p>Only stacks in local variables are followed, and a merge only where the method adds to the size of a stack it compared: a recipe's input is compared too, but
  * taken from, and must go on accepting both forms.
  *
+ * <p>A machine gets its stacks from {@code block.getDrops(world, x, y, z, ...)}, and a block that builds them itself names the stone ore's item for the
+ * deepslate variant too: every such call but a {@code super} one goes through {@code Block.mcc$dropsAt}, which looks at the block that stands there.
+ *
  * <p>Runs before {@link ShimLinker}: the fields are still fields.
  */
 public final class StackCopies {
     static final String STACK = "legacyconnector/v1_7_10/net/minecraft/item/ItemStack";
 
+    static final String BLOCK = "legacyconnector/v1_7_10/net/minecraft/block/Block";
+    private static final String DROPS = "(Llegacyconnector/v1_7_10/net/minecraft/world/World;IIIII)Ljava/util/ArrayList;";
+
     private StackCopies() {}
+
+    /**
+     * @param isBlock whether a class of that name is a block
+     * @return the number of calls asking a block for its drops
+     */
+    public static int drops(ClassNode node, Predicate<String> isBlock) {
+        int n = 0;
+        for (MethodNode method : node.methods) {
+            if (method.instructions == null) continue;
+            for (AbstractInsnNode insn = method.instructions.getFirst(); insn != null; insn = insn.getNext()) {
+                if (!(insn instanceof MethodInsnNode call) || call.getOpcode() != Opcodes.INVOKEVIRTUAL || !call.name.equals("getDrops") || !call.desc.equals(DROPS)
+                        || !(call.owner.equals(BLOCK) || isBlock.test(call.owner))) continue;
+                call.setOpcode(Opcodes.INVOKESTATIC);
+                call.owner = BLOCK;
+                call.name = "mcc$dropsAt";
+                call.desc = "(L" + BLOCK + ";" + DROPS.substring(1);
+                n++;
+            }
+        }
+        return n;
+    }
 
     /** @return the number of copies and merges found */
     public static int apply(ClassNode node) {

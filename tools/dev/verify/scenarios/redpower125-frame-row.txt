@@ -2,6 +2,7 @@
 # A motor pushes a row of three frames along the row, to and back. A moving frame is another tile entity of the same block (metadata 1): the client has to make it.
 # judge: -before, -moving, -after, -back: three frames in a row in each picture; -moving stands between two cells. -list: the frame is in the mod's tab.
 mods: 1.2.5 RedPowerCore-2.0pr5b2
+mods: 1.2.5 RedPowerWiring-2.0pr5b2
 mods: 1.2.5 RedPowerMachine-2.0pr5b2
 cmd /gamemode creative @s
 cmd /gamerule doMobSpawning false

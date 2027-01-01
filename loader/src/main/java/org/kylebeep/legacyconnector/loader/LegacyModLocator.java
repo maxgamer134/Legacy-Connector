@@ -2511,7 +2511,7 @@ public final class LegacyModLocator implements IModFileCandidateLocator {
                     jos.closeEntry();
                 }
             }
-            Files.move(tmp, target, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+            FileReplace.replace(tmp, target);
             LOG.info("Legacy Connector: synthesized {} legacy {} API classes the shim does not implement yet ({} helpers) in {} ms",
                     classes.size(), version.id(), demand.helperCount(), (System.nanoTime() - start) / 1_000_000);
             return target;

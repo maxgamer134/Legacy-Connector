@@ -23,4 +23,14 @@ public interface ClientExtensionsManagerAccess {
     static Map<net.minecraft.world.item.Item, net.neoforged.neoforge.client.extensions.common.IClientItemExtensions> legacyconnector$itemExtensions() {
         throw new AssertionError();
     }
+
+    @Accessor("BLOCK_EXTENSIONS")
+    static Map<net.minecraft.world.level.block.Block, net.neoforged.neoforge.client.extensions.common.IClientBlockExtensions> legacyconnector$blockExtensions() {
+        throw new AssertionError();
+    }
+
+    @Accessor("MOB_EFFECT_EXTENSIONS")
+    static Map<net.minecraft.world.effect.MobEffect, net.neoforged.neoforge.client.extensions.common.IClientMobEffectExtensions> legacyconnector$mobEffectExtensions() {
+        throw new AssertionError();
+    }
 }

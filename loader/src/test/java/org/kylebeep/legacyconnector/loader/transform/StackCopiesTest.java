@@ -60,6 +60,22 @@ class StackCopiesTest {
     }
 
     @Test
+    void aMachineAskingABlockForItsDropsIsSentThroughTheCheckForTheVariant() {
+        String world = "Llegacyconnector/v1_7_10/net/minecraft/world/World;";
+        String drops = "(" + world + "IIIII)Ljava/util/ArrayList;";
+        MethodNode m = method();
+        m.visitMethodInsn(Opcodes.INVOKEVIRTUAL, StackCopies.BLOCK, "getDrops", drops, false);
+        m.visitMethodInsn(Opcodes.INVOKEVIRTUAL, "mod/OreBlock", "getDrops", drops, false);
+        m.visitMethodInsn(Opcodes.INVOKEVIRTUAL, "mod/Table", "getDrops", drops, false);
+        m.visitMethodInsn(Opcodes.INVOKESPECIAL, StackCopies.BLOCK, "getDrops", drops, false);
+        ClassNode node = new ClassNode();
+        node.name = "mod/Miner";
+        node.methods.add(m);
+        assertEquals(2, StackCopies.drops(node, "mod/OreBlock"::equals));
+        assertEquals(List.of("mcc$dropsAt", "mcc$dropsAt", "getDrops", "getDrops"), calls(m));
+    }
+
+    @Test
     void aStackBuiltFromAnothersItemAndDamageKeepsItsForm() {
         MethodNode m = method();
         copy(m, 1, 1);

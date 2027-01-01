@@ -15,7 +15,8 @@ cmd /time set 6000
 cmd /gamerule randomTickSpeed 0
 js rsc={};rsc.J=Java.type;rsc.BP=rsc.J('net.minecraft.core.BlockPos');rsc.D=rsc.J('net.minecraft.core.Direction');rsc.V=rsc.J('net.minecraft.world.phys.Vec3');rsc.HIT=rsc.J('net.minecraft.world.phys.BlockHitResult');rsc.MAIN=rsc.J('net.minecraft.world.InteractionHand').MAIN_HAND;rsc.ST=rsc.J('org.kylebeep.legacyconnector.v1_12_2.bridge.StatesBridge1122');rsc.RL=rsc.J('net.minecraft.resources.ResourceLocation');rsc.REG=rsc.J('net.minecraft.core.registries.BuiltInRegistries');rsc.STACK=rsc.J('net.minecraft.world.item.ItemStack');rsc.at=[];rsc.out={}; 'ready'
 js rsc.srv=function(f){var o='not run';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);o=String(f(p.serverLevel(),p));}catch(e){o='error '+e;}});return o;}; 'ready'
-js rsc.look=function(l,p){var s=l.getBlockState(p),be=l.getBlockEntity(p),r='state='+rsc.ST.toLegacy(s);if(be==null||be.legacy===undefined)return r+' no legacy tile';var t=be.legacy();if(t==null)return r+' tile=null';r+=' tile='+t.getClass().getSimpleName();if(t.getOrientation!==undefined){r+=' orient='+t.getOrientation()+' ports=';var ps=t.availablePorts();for(var i=0;i<ps.length;i++){var q=ps[i];r+='['+q.pin+' '+q.face+' '+q.pos.x.toFixed(2)+','+q.pos.y.toFixed(2)+','+q.pos.z.toFixed(2)+']';}}return r;}; 'ready'
+js rsc.pos=function(q){return q.getClass().getField('pos').get(q);}; 'ready'
+js rsc.look=function(l,p){var s=l.getBlockState(p),be=l.getBlockEntity(p),r='state='+rsc.ST.toLegacy(s);if(be==null||be.legacy===undefined)return r+' no legacy tile';var t=be.legacy();if(t==null)return r+' tile=null';r+=' tile='+t.getClass().getSimpleName();if(t.getOrientation!==undefined){r+=' orient='+t.getOrientation()+' ports=';var ps=t.availablePorts();for(var i=0;i<ps.length;i++){var q=ps[i],v=rsc.pos(q);r+='['+q.pin+' '+q.face+' '+v.x.toFixed(2)+','+v.y.toFixed(2)+','+v.z.toFixed(2)+']';}}return r;}; 'ready'
 js rsc.gate=function(i){var g=rsc.at[i];return new rsc.BP(g[0],g[1],g[2]).relative(rsc.D.byName(g[3]));}; 'ready'
 js rsc.put=function(i){var g=rsc.at[i],d=rsc.D.byName(g[3]),s=new rsc.BP(g[0],g[1],g[2]);var v=new rsc.V(g[0]+0.5+0.5*d.getStepX(),g[1]+0.5+0.5*d.getStepY(),g[2]+0.5+0.5*d.getStepZ());return String(mc.gameMode.useItemOn(mc.player,rsc.MAIN,new rsc.HIT(v,d,s,false)));}; 'ready'
 js rsc.box=function(p){var s=mc.level.getBlockState(p),m=mc.getBlockRenderer().getBlockModel(s),data=m.getModelData(mc.level,p,s,mc.level.getModelData(p)),R=Java.type('net.minecraft.util.RandomSource'),F=Java.type('java.lang.Float'),dirs=[null],all=rsc.D.values();for(var i=0;i<all.length;i++)dirs.push(all[i]);var lo=[9,9,9],hi=[-9,-9,-9],it=m.getRenderTypes(s,R.create(42),data).iterator();while(it.hasNext()){var t=it.next();for(var d=0;d<dirs.length;d++){var qs=m.getQuads(s,dirs[d],R.create(42),data,t);for(var k=0;k<qs.size();k++){var v=qs.get(k).getVertices();for(var c=0;c<4;c++)for(var a=0;a<3;a++){var f=F.intBitsToFloat(v[c*8+a]);if(f<lo[a])lo[a]=f;if(f>hi[a])hi[a]=f;}}}}return {lo:lo,hi:hi,text:'x'+lo[0].toFixed(2)+'..'+hi[0].toFixed(2)+' y'+lo[1].toFixed(2)+'..'+hi[1].toFixed(2)+' z'+lo[2].toFixed(2)+'..'+hi[2].toFixed(2)};}; 'ready'
@@ -157,15 +158,10 @@ cmd /tp @s 7.00 155.88 65.00 90 0
 wait 20
 shot rsctr-east
 cmd /item replace entity @s weapon.mainhand with rs_ctr:wire 64
-js rsc.aim=function(i,j){var p=rsc.gate(i),d=rsc.D.byName(rsc.at[i][3]);rsc.port=null;return rsc.srv(function(l,pl){var be=l.getBlockEntity(p);if(be==null||be.legacy===undefined)return 'no tile';var ps=be.legacy().availablePorts();if(j>=ps.length)return 'no port '+j;var q=ps[j];rsc.port=[i,j];var x=p.getX()+q.pos.x,y=p.getY()+q.pos.y,z=p.getZ()+q.pos.z,ex=x+1.8*d.getStepX(),ey=y+1.8*d.getStepY(),ez=z+1.8*d.getStepZ();var dx=x-ex,dy=y-ey,dz=z-ez,yaw=d.getStepY()!=0?0:Math.atan2(-dx,dz)*180/Math.PI,pitch=-Math.atan2(dy,Math.sqrt(dx*dx+dz*dz))*180/Math.PI;pl.setItemInHand(rsc.MAIN,new rsc.STACK(rsc.REG.ITEM.get(rsc.RL.parse('rs_ctr:wire')),64));pl.inventoryMenu.broadcastChanges();pl.connection.teleport(ex,ey-1.62,ez,yaw,pitch);return 'aimed '+q.pin;});}; 'ready'
+js rsc.aim=function(i,j){var p=rsc.gate(i),d=rsc.D.byName(rsc.at[i][3]);rsc.port=null;return rsc.srv(function(l,pl){var be=l.getBlockEntity(p);if(be==null||be.legacy===undefined)return 'no tile';var ps=be.legacy().availablePorts();if(j>=ps.length)return 'no port '+j;var q=ps[j],v=rsc.pos(q);rsc.port=[i,j];var x=p.getX()+v.x,y=p.getY()+v.y,z=p.getZ()+v.z,ex=x+1.8*d.getStepX(),ey=y+1.8*d.getStepY(),ez=z+1.8*d.getStepZ();var dx=x-ex,dy=y-ey,dz=z-ez,yaw=d.getStepY()!=0?0:Math.atan2(-dx,dz)*180/Math.PI,pitch=-Math.atan2(dy,Math.sqrt(dx*dx+dz*dz))*180/Math.PI;pl.setItemInHand(rsc.MAIN,new rsc.STACK(rsc.REG.ITEM.get(rsc.RL.parse('rs_ctr:wire')),64));pl.inventoryMenu.broadcastChanges();pl.connection.teleport(ex,ey-1.62,ez,yaw,pitch);return 'aimed '+q.pin;});}; 'ready'
 js rsc.click=function(){if(rsc.port==null){rsc.hit='no port';return rsc.hit;}var h=mc.player.pick(5.0,0,false),g=rsc.gate(rsc.port[0]);if(String(h.getType())!=='BLOCK'){rsc.hit='hit nothing';return rsc.hit;}var q=h.getBlockPos();rsc.hit=q.equals(g)?'hit the gate on its '+h.getDirection():'hit '+mc.level.getBlockState(q).getBlock().getDescriptionId()+' at '+q.getX()+','+q.getY()+','+q.getZ()+' not the gate';mc.gameMode.useItemOn(mc.player,rsc.MAIN,h);return rsc.hit;}; 'ready'
 js rsc.after=function(){if(rsc.port==null)return 'no port';var i=rsc.port[0],j=rsc.port[1],g=rsc.at[i],p=rsc.gate(i);var r=rsc.srv(function(l,pl){var q=l.getBlockEntity(p).legacy().availablePorts()[j],st=pl.getMainHandItem();return 'connector='+(q.getConnector()!=null)+' wire='+st.getCount()+' '+st.getComponentsPatch();});var took=/connector=true/.test(r)||!/wire=64 \{\}$/.test(r);rsc.out[i+'/'+j]=took;var line='port '+j+' of #'+i+' on '+g[3]+' yaw '+g[4]+': '+rsc.hit+', took='+took+' '+r;log.info('RSC '+line);return line;}; 'ready'
 js rsc.aim(0,0)
-wait 5
-js rsc.click()
-wait 4
-js rsc.after()
-js rsc.aim(0,1)
 wait 5
 js rsc.click()
 wait 4
@@ -175,12 +171,12 @@ wait 5
 js rsc.click()
 wait 4
 js rsc.after()
-js rsc.aim(1,0)
+js rsc.aim(0,4)
 wait 5
 js rsc.click()
 wait 4
 js rsc.after()
-js rsc.aim(1,1)
+js rsc.aim(1,0)
 wait 5
 js rsc.click()
 wait 4
@@ -190,12 +186,12 @@ wait 5
 js rsc.click()
 wait 4
 js rsc.after()
-js rsc.aim(2,0)
+js rsc.aim(1,4)
 wait 5
 js rsc.click()
 wait 4
 js rsc.after()
-js rsc.aim(2,1)
+js rsc.aim(2,0)
 wait 5
 js rsc.click()
 wait 4
@@ -205,12 +201,12 @@ wait 5
 js rsc.click()
 wait 4
 js rsc.after()
-js rsc.aim(3,0)
+js rsc.aim(2,4)
 wait 5
 js rsc.click()
 wait 4
 js rsc.after()
-js rsc.aim(3,1)
+js rsc.aim(3,0)
 wait 5
 js rsc.click()
 wait 4
@@ -220,12 +216,12 @@ wait 5
 js rsc.click()
 wait 4
 js rsc.after()
-js rsc.aim(4,0)
+js rsc.aim(3,4)
 wait 5
 js rsc.click()
 wait 4
 js rsc.after()
-js rsc.aim(4,1)
+js rsc.aim(4,0)
 wait 5
 js rsc.click()
 wait 4
@@ -235,12 +231,12 @@ wait 5
 js rsc.click()
 wait 4
 js rsc.after()
-js rsc.aim(5,0)
+js rsc.aim(4,4)
 wait 5
 js rsc.click()
 wait 4
 js rsc.after()
-js rsc.aim(5,1)
+js rsc.aim(5,0)
 wait 5
 js rsc.click()
 wait 4
@@ -250,12 +246,12 @@ wait 5
 js rsc.click()
 wait 4
 js rsc.after()
-js rsc.aim(6,0)
+js rsc.aim(5,4)
 wait 5
 js rsc.click()
 wait 4
 js rsc.after()
-js rsc.aim(6,1)
+js rsc.aim(6,0)
 wait 5
 js rsc.click()
 wait 4
@@ -265,12 +261,12 @@ wait 5
 js rsc.click()
 wait 4
 js rsc.after()
-js rsc.aim(7,0)
+js rsc.aim(6,4)
 wait 5
 js rsc.click()
 wait 4
 js rsc.after()
-js rsc.aim(7,1)
+js rsc.aim(7,0)
 wait 5
 js rsc.click()
 wait 4
@@ -280,12 +276,12 @@ wait 5
 js rsc.click()
 wait 4
 js rsc.after()
-js rsc.aim(8,0)
+js rsc.aim(7,4)
 wait 5
 js rsc.click()
 wait 4
 js rsc.after()
-js rsc.aim(8,1)
+js rsc.aim(8,0)
 wait 5
 js rsc.click()
 wait 4
@@ -295,12 +291,12 @@ wait 5
 js rsc.click()
 wait 4
 js rsc.after()
-js rsc.aim(9,0)
+js rsc.aim(8,4)
 wait 5
 js rsc.click()
 wait 4
 js rsc.after()
-js rsc.aim(9,1)
+js rsc.aim(9,0)
 wait 5
 js rsc.click()
 wait 4
@@ -310,12 +306,12 @@ wait 5
 js rsc.click()
 wait 4
 js rsc.after()
-js rsc.aim(10,0)
+js rsc.aim(9,4)
 wait 5
 js rsc.click()
 wait 4
 js rsc.after()
-js rsc.aim(10,1)
+js rsc.aim(10,0)
 wait 5
 js rsc.click()
 wait 4
@@ -325,12 +321,12 @@ wait 5
 js rsc.click()
 wait 4
 js rsc.after()
-js rsc.aim(11,0)
+js rsc.aim(10,4)
 wait 5
 js rsc.click()
 wait 4
 js rsc.after()
-js rsc.aim(11,1)
+js rsc.aim(11,0)
 wait 5
 js rsc.click()
 wait 4
@@ -340,12 +336,12 @@ wait 5
 js rsc.click()
 wait 4
 js rsc.after()
-js rsc.aim(12,0)
+js rsc.aim(11,4)
 wait 5
 js rsc.click()
 wait 4
 js rsc.after()
-js rsc.aim(12,1)
+js rsc.aim(12,0)
 wait 5
 js rsc.click()
 wait 4
@@ -355,12 +351,12 @@ wait 5
 js rsc.click()
 wait 4
 js rsc.after()
-js rsc.aim(13,0)
+js rsc.aim(12,4)
 wait 5
 js rsc.click()
 wait 4
 js rsc.after()
-js rsc.aim(13,1)
+js rsc.aim(13,0)
 wait 5
 js rsc.click()
 wait 4
@@ -370,12 +366,12 @@ wait 5
 js rsc.click()
 wait 4
 js rsc.after()
-js rsc.aim(14,0)
+js rsc.aim(13,4)
 wait 5
 js rsc.click()
 wait 4
 js rsc.after()
-js rsc.aim(14,1)
+js rsc.aim(14,0)
 wait 5
 js rsc.click()
 wait 4
@@ -385,12 +381,12 @@ wait 5
 js rsc.click()
 wait 4
 js rsc.after()
-js rsc.aim(15,0)
+js rsc.aim(14,4)
 wait 5
 js rsc.click()
 wait 4
 js rsc.after()
-js rsc.aim(15,1)
+js rsc.aim(15,0)
 wait 5
 js rsc.click()
 wait 4
@@ -400,12 +396,12 @@ wait 5
 js rsc.click()
 wait 4
 js rsc.after()
-js rsc.aim(16,0)
+js rsc.aim(15,4)
 wait 5
 js rsc.click()
 wait 4
 js rsc.after()
-js rsc.aim(16,1)
+js rsc.aim(16,0)
 wait 5
 js rsc.click()
 wait 4
@@ -415,12 +411,12 @@ wait 5
 js rsc.click()
 wait 4
 js rsc.after()
-js rsc.aim(17,0)
+js rsc.aim(16,4)
 wait 5
 js rsc.click()
 wait 4
 js rsc.after()
-js rsc.aim(17,1)
+js rsc.aim(17,0)
 wait 5
 js rsc.click()
 wait 4
@@ -430,12 +426,12 @@ wait 5
 js rsc.click()
 wait 4
 js rsc.after()
-js rsc.aim(18,0)
+js rsc.aim(17,4)
 wait 5
 js rsc.click()
 wait 4
 js rsc.after()
-js rsc.aim(18,1)
+js rsc.aim(18,0)
 wait 5
 js rsc.click()
 wait 4
@@ -445,12 +441,12 @@ wait 5
 js rsc.click()
 wait 4
 js rsc.after()
-js rsc.aim(19,0)
+js rsc.aim(18,4)
 wait 5
 js rsc.click()
 wait 4
 js rsc.after()
-js rsc.aim(19,1)
+js rsc.aim(19,0)
 wait 5
 js rsc.click()
 wait 4
@@ -460,12 +456,12 @@ wait 5
 js rsc.click()
 wait 4
 js rsc.after()
-js rsc.aim(20,0)
+js rsc.aim(19,4)
 wait 5
 js rsc.click()
 wait 4
 js rsc.after()
-js rsc.aim(20,1)
+js rsc.aim(20,0)
 wait 5
 js rsc.click()
 wait 4
@@ -475,12 +471,12 @@ wait 5
 js rsc.click()
 wait 4
 js rsc.after()
-js rsc.aim(21,0)
+js rsc.aim(20,4)
 wait 5
 js rsc.click()
 wait 4
 js rsc.after()
-js rsc.aim(21,1)
+js rsc.aim(21,0)
 wait 5
 js rsc.click()
 wait 4
@@ -490,12 +486,12 @@ wait 5
 js rsc.click()
 wait 4
 js rsc.after()
-js rsc.aim(22,0)
+js rsc.aim(21,4)
 wait 5
 js rsc.click()
 wait 4
 js rsc.after()
-js rsc.aim(22,1)
+js rsc.aim(22,0)
 wait 5
 js rsc.click()
 wait 4
@@ -505,17 +501,22 @@ wait 5
 js rsc.click()
 wait 4
 js rsc.after()
+js rsc.aim(22,4)
+wait 5
+js rsc.click()
+wait 4
+js rsc.after()
 js rsc.aim(23,0)
 wait 5
 js rsc.click()
 wait 4
 js rsc.after()
-js rsc.aim(23,1)
+js rsc.aim(23,2)
 wait 5
 js rsc.click()
 wait 4
 js rsc.after()
-js rsc.aim(23,2)
+js rsc.aim(23,4)
 wait 5
 js rsc.click()
 wait 4

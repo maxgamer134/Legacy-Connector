@@ -2029,7 +2029,7 @@ public class Block {
         if (world.isRemote || World.mcc$get$restoringBlockSnapshots(world)) return;
         // the drops event sees iron and gold ore as the ore, as it does when a player breaks it; what is still that is spawned as raw metal
         ArrayList<ItemStack> drops = mcc$modernDrops(world, x, y, z, meta, fortune, true);
-        if (drops == null) drops = getDrops(world, x, y, z, meta, fortune);
+        if (drops == null) drops = mcc$dropsAt(this, world, x, y, z, meta, fortune);
         if (drops == null) return;
         // listed for the game, whose own drops event the listeners hear afterwards
         if (!mcc$isListed(this)) chance = legacyconnector.v1_7_10.net.minecraftforge.event.ForgeEventFactory.fireBlockHarvesting(drops, world, this, x, y, z, meta,
@@ -2037,6 +2037,15 @@ public class Block {
         for (ItemStack stack : drops) {
             if (world.rand.nextFloat() <= chance) dropBlockAsItem(world, x, y, z, stack);
         }
+    }
+
+    /**
+     * {@code block.getDrops} as a mod's machine asks it (the loader puts this in place of the call, {@code StackCopies}): where the deepslate variant of a
+     * mod's ore stands, the ore among the drops is the variant's item. The block's own getDrops builds it from the block it knows, which is the stone ore
+     * (#328: a mining machine filled its chest with stone ores).
+     */
+    public static ArrayList<ItemStack> mcc$dropsAt(Block block, World world, int x, int y, int z, int meta, int fortune) {
+        return org.kylebeep.legacyconnector.v1_7_10.bridge.TwinOreItems1710.dropsAt(block.getDrops(world, x, y, z, meta, fortune), world, x, y, z);
     }
 
     /** The block whose drops the game is asking for a list of, and the list. */

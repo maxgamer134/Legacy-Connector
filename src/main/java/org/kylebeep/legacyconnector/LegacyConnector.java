@@ -232,6 +232,10 @@ public final class LegacyConnector {
         org.kylebeep.legacyconnector.mixinplugin.LegacyMixinPlugin.recordDroppedInjections();
         modBus.addListener(net.neoforged.fml.event.lifecycle.FMLLoadCompleteEvent.class,
                 e -> org.kylebeep.legacyconnector.mixinplugin.LegacyMixinPlugin.recordDroppedInjections());
+        modBus.addListener(net.neoforged.fml.event.lifecycle.FMLLoadCompleteEvent.class,
+                e -> org.kylebeep.legacyconnector.compat.swiftboot.SwiftBootCompat.keepCheckingFailedStarts(net.neoforged.fml.loading.FMLPaths.GAMEDIR.get(),
+                        () -> !org.kylebeep.legacyconnector.core.LegacyLifecycle.failureSummary().isEmpty()
+                                || org.kylebeep.legacyconnector.core.problems.LegacyProblems.anyFailure()));
         // the types converted 1.20.1 data names: a copied kubejs folder has such data without any old mod
         modBus.addListener(org.kylebeep.legacyconnector.v1_20_1.ForgeIds1201::onRegisterTypes);
         if (org.kylebeep.legacyconnector.v1_20_1.Forge1201Runtime.needed()) {

@@ -227,6 +227,31 @@ class Manifests(unittest.TestCase):
             self.assertIn("    needs: [plan, %s]\n    if: always() && needs.plan.outputs.left_out != ''\n" % job, last)
             self.assertTrue(last.rstrip().endswith("exit 1"))
 
+    def test_a_github_release_asset_is_a_source(self):
+        name = "a mod-1+2.jar"
+        url = "https://github.com/o/r/releases/download/0.1/a%20mod-1%2B2.jar"
+        self.assertEqual(url, suite_jars.github_url("o/r/0.1", name))
+        entry = {"project": "github", "version": "o/r/0.1", "file": name, "url": url}
+        self.assertTrue(suite_jars.known_source(entry))
+        for field, bad in (("url", url.replace("github.com", "github.com.example.org")), ("url", url.replace("/o/", "/other/")),
+                           ("url", url + "?x"), ("version", "o/r"), ("version", "o/r/a/b"), ("version", "../r/0.1")):
+            self.assertFalse(suite_jars.known_source(dict(entry, **{field: bad})), bad)
+
+    def test_a_github_asset_is_pinned_only_with_the_same_bytes(self):
+        with tempfile.TemporaryDirectory() as d:
+            jar, table = os.path.join(d, "x.jar"), os.path.join(d, "github.txt")
+            with open(jar, "wb") as f:
+                f.write(b"jar bytes")
+            with open(table, "w", encoding="utf-8") as f:
+                f.write("# comment\n%s o/r/0.1 x.jar\n" % suite_jars.digest(jar, "sha1"))
+            files, sha1 = suite_jars.github_files(table), suite_jars.digest(jar, "sha1")
+            with mock.patch.object(suite_jars, "request", lambda url, data=None: io.BytesIO(b"jar bytes")):
+                entry = suite_jars.githubbed(jar, sha1, files)
+            self.assertEqual(("github", "o/r/0.1", 9), (entry["project"], entry["version"], entry["size"]))
+            self.assertTrue(suite_jars.known_source(entry))
+            with mock.patch.object(suite_jars, "request", lambda url, data=None: io.BytesIO(b"other bytes")):
+                self.assertIsNone(suite_jars.githubbed(jar, sha1, files))
+
     def test_another_file_is_refused(self):
         with tempfile.TemporaryDirectory() as d, mock.patch.object(suite_jars, "request", lambda url, data=None: io.BytesIO(b"other bytes")):
             with self.assertRaises(ValueError):

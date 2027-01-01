@@ -76,6 +76,12 @@
 - **1.12.2 mobs spawn where their mod wants them:** fish in water, lava mobs in lava, instead of always on the ground.
 - **Fisk's Superheroes (1.7.10):** you can walk into an open suit, sounds of hero packs load in a running game, and War Machine's shoulder gun points ahead.
 - **1.7.10 and 1.12.2 machines and doors no longer show their inner sides,** and 1.7.10 machines face the right way in the inventory.
+- **Mystcraft (1.7.10) ages with star fissures draw much faster:** looking straight down at one takes about a quarter of the draw calls, and far fewer still with Sodium.
+- **Mining machines get the ore that is really there:** an IC2 miner that digs up a mod's deepslate ore no longer puts the stone ore into the chest (1.2.5 to 1.7.10, and most 1.12.2 mods).
+- **JEI and EMI list crafting recipes that a 1.12.2 mod works out in its own code,** such as the mummy bait of The Betweenlands.
+- **PlayerAnimator for 1.16.5 works on its own,** so Ripples of the Past plays its animations; with the 1.21.1 version installed too, the game runs without them instead of crashing.
+- **Spelunkery (1.20.1) no longer crashes the game while it loads,** and neither do other mods that set up their fluids the same way.
+- **Old mods get along with the start-up accelerator SwiftBoot:** their translated files can be replaced while it holds them open, and a start with a failed mod is checked in full the next time.
 - **IC2 Classic (1.19.2) finishes its setup:** reactor planner, wiki and Curios support.
 - **Crash fixes:** PortalMod's antlines on walls, Crazy Diamond in Ripples of the Past, AcademyCraft at the start, and a freeze with Madoka Magica in superflat worlds.
 - **Mods for 1.3.2 and older draw their furniture and other shaped blocks properly,** with their own textures instead of full cubes.
