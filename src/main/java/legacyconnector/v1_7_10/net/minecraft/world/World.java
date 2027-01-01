@@ -3258,6 +3258,11 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
         // 1.7.10 only marked the entity dead (a player also left the player list): portal code removes a player, sets isDead back to false and
         // places it in the other world (Caveworld's portals do), and the entity was still there. The modern player is removed by its
         // disconnect only, so for a player this does nothing; discarding it would end the transfer with a removed player.
+        if (mcc$level == null) {
+            if (!(entity.mcc$entity instanceof net.minecraft.world.entity.player.Player)) entity.setDead();
+            org.kylebeep.legacyconnector.v1_7_10.bridge.OwnWorldEntities1710.playerLeft(this, entity);
+            return;
+        }
         if (entity.mcc$entity instanceof net.minecraft.world.entity.player.Player) return;
         entity.setDead();
     }
@@ -3859,6 +3864,7 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
     public List selectEntitiesWithinAABB(Class type, AxisAlignedBB box, legacyconnector.v1_7_10.net.minecraft.command.IEntitySelector selector) {
         List<Object> out = new ArrayList<>();
         if (mcc$level == null) return org.kylebeep.legacyconnector.v1_7_10.bridge.OwnWorldEntities1710.ofType(this, type, box, selector);
+        if (lvl() == null) return out; // its server has stopped
         // only the query below knew the parts of multi-part entities
         var wanted = box.mcc$modern();
         var search = org.kylebeep.legacyconnector.core.EntityReach.search(wanted, MAX_ENTITY_RADIUS);
@@ -3877,6 +3883,7 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
     public List getEntitiesWithinAABBExcludingEntity(Entity except, AxisAlignedBB box) {
         List<Entity> out = new ArrayList<>();
         if (mcc$level == null) return org.kylebeep.legacyconnector.v1_7_10.bridge.OwnWorldEntities1710.excluding(this, except, box, null);
+        if (lvl() == null) return out; // its server has stopped
         var exceptModern = except == null ? null : except.mcc$entity();
         var wanted = box.mcc$modern();
         var search = org.kylebeep.legacyconnector.core.EntityReach.search(wanted, MAX_ENTITY_RADIUS);

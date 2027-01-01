@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import legacyconnector.v1_7_10.net.minecraft.command.IEntitySelector;
 import legacyconnector.v1_7_10.net.minecraft.entity.Entity;
+import legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayer;
 import legacyconnector.v1_7_10.net.minecraft.util.AxisAlignedBB;
 import legacyconnector.v1_7_10.net.minecraft.util.MathHelper;
 import legacyconnector.v1_7_10.net.minecraft.world.World;
@@ -36,18 +37,21 @@ public final class OwnWorldEntities1710 {
     public static boolean spawn(World world, Entity entity, boolean event) {
         if (entity == null) return false;
         int x = cell(Entity.mcc$get$posX(entity)), z = cell(Entity.mcc$get$posZ(entity));
-        boolean forced = entity.forceSpawn;
+        boolean player = entity instanceof EntityPlayer, forced = entity.forceSpawn || player;
         if (!forced && !there(world, x, z)) return false;
+        if (player) World.mcc$get$playerEntities(world).add(entity);
         if (event && MinecraftForge.EVENT_BUS.post(new EntityJoinWorldEvent(entity, world)) && !forced) return false;
         var chunk = chunk(world, x, z);
-        if (chunk == null) return false;
-        enter(chunk, entity);
+        if (chunk == null && !forced) return false;
+        if (chunk != null) enter(chunk, entity);
         World.mcc$get$loadedEntityList(world).add(entity);
         world.onEntityAdded(entity);
         return true;
     }
 
     private static void enter(Chunk chunk, Entity entity) {
+        int[] from = entity.mcc$ownPlace();
+        MinecraftForge.EVENT_BUS.post(new EntityEvent.EnteringChunk(entity, chunk.xPosition, chunk.zPosition, from == null ? 0 : from[0], from == null ? 0 : from[2]));
         entity.mcc$ownPlace(chunk.xPosition, MathHelper.clamp_int(cell(Entity.mcc$get$posY(entity)), 0, 15), chunk.zPosition);
         Entity.mcc$set$addedToChunk(entity, true);
         chunk.addEntity(entity);
@@ -111,9 +115,17 @@ public final class OwnWorldEntities1710 {
 
     /** {@code removePlayerEntityDangerously}: out of the lists at once. */
     public static void removeNow(World world, Entity entity) {
-        entity.setDead();
+        if (!(entity.mcc$entity instanceof net.minecraft.world.entity.player.Player)) entity.setDead();
+        if (entity instanceof EntityPlayer) World.mcc$get$playerEntities(world).remove(entity);
         leave(world, entity);
         list(world).remove(entity);
+        world.onEntityRemoved(entity);
+    }
+
+    /** {@code removeEntity} of a player: out of the players at once, out of the entities with the next update. */
+    public static void playerLeft(World world, Entity entity) {
+        if (!(entity instanceof EntityPlayer)) return;
+        World.mcc$get$playerEntities(world).remove(entity);
         world.onEntityRemoved(entity);
     }
 
