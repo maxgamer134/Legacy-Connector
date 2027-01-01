@@ -100,6 +100,56 @@ class InteractWithStack1102Test {
         assertEquals(2, game.getInventory().items.get(1).getCount());
     }
 
+    /** The last one is split off the hand, filled and given back, and the mod clears the hand after. */
+    @Test
+    void whatIsGivenForTheLastOneSplitOffStays() {
+        var inventory = legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer.mcc$get$inventory(player);
+        Redirects1102.splitStack(player.getHeldItem(EnumHand.MAIN_HAND), 4);
+        assertTrue(inHand().isEmpty());
+        assertTrue(inventory.addItemStackToInventory(apples(2)));
+        game.setItemInHand(InteractionHand.MAIN_HAND, net.minecraft.world.item.ItemStack.EMPTY);
+        assertSame(Items.APPLE, game.getInventory().items.get(1).getItem());
+    }
+
+    /** Eats the last bowl of a food made for {@code version} that gives its bowl back after the game's own part, as the game does it; the bowls left. */
+    private int bowlsAfterTheLastMeal(String version) throws Exception {
+        Allocated.set(game, net.minecraft.world.entity.Entity.class, "level", org.kylebeep.legacyconnector.BlocksLevel.of(java.util.Map.of()));
+        var food = new Item();
+        var builtBy = org.kylebeep.legacyconnector.util.LegacyCallers.class.getDeclaredField("BUILT_BY");
+        builtBy.setAccessible(true);
+        @SuppressWarnings("unchecked")
+        var versions = (java.util.Map<Object, String>) builtBy.get(null);
+        versions.put(food, version);
+        try {
+            game.getInventory().clearContent();
+            var last = new net.minecraft.world.item.ItemStack(Items.COOKIE);
+            game.getInventory().items.set(0, last);
+            ItemStack view = Stacks1122.view(last);
+            Allocated.set(view, ItemStack.class, "item", food);
+            view.shrink(1); // ItemFood.onItemUseFinish of the game
+            var inventory = legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer.mcc$get$inventory(player);
+            assertTrue(inventory.addItemStackToInventory(apples(2)));
+            game.setItemInHand(InteractionHand.MAIN_HAND, Stacks1122.toModernLive(view));
+            return game.getInventory().items.stream().filter(s -> s.is(Items.APPLE)).mapToInt(net.minecraft.world.item.ItemStack::getCount).sum();
+        } finally {
+            versions.remove(food);
+        }
+    }
+
+    @Test
+    void theBowlOfTheLastMealStays() throws Exception {
+        assertEquals(2, bowlsAfterTheLastMeal("1.10.2"));
+        assertEquals(2, bowlsAfterTheLastMeal("1.9.4"));
+        assertEquals(2, bowlsAfterTheLastMeal("1.8.9"));
+    }
+
+    /** Since 1.11 the slot is free at once: what such a mod adds there is written over by what it returns, as it was. */
+    @Test
+    void sinceOneElevenTheSlotIsFreeAtOnce() throws Exception {
+        assertEquals(0, bowlsAfterTheLastMeal("1.11.2"));
+        assertEquals(0, bowlsAfterTheLastMeal("1.12.2"));
+    }
+
     /** A 1.12.2 mod counts the stack down with {@code shrink}: there the slot is free at once, as it was. */
     @Test
     void aStackThatShrankToNothingFreesItsSlot() {
