@@ -1,6 +1,7 @@
 package org.kylebeep.legacyconnector.client.gl;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -23,6 +24,15 @@ class GlMessagesTest {
         assertTrue(text.contains("HIGH ERROR, 3 times: api, id 1282: texture 100 is not complete\n  mod: oldmod\n    at a.B.draw:5\n"), text);
         assertEquals(text.indexOf("oldmod"), text.lastIndexOf("oldmod"), "the same place stands there once");
         assertEquals("GL_TEXTURE0 # vec4 0x1F", GlMessages.withoutNumbers("GL_TEXTURE0 17 vec4 0x1F"), "names keep their digits");
+    }
+
+    /** A new kind of message is told: a grave one is written down before the draw that may end the game. */
+    @Test
+    void aNewKindIsToldOnce() {
+        GlMessages m = new GlMessages();
+        assertTrue(m.add("HIGH", "CHECK", "input 3 has no buffer", () -> null));
+        assertFalse(m.add("HIGH", "CHECK", "input 4 has no buffer", () -> null), "only the number differs");
+        assertTrue(m.add("MEDIUM", "CHECK", "input 4 has no buffer", () -> null));
     }
 
     @Test

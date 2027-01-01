@@ -43,28 +43,31 @@ final class GlMessages {
         return NUMBER.matcher(text).replaceAll("#");
     }
 
-    /** Counts the message; {@code caller} is asked only when its answer is wanted. */
-    void add(String severity, String type, String text, java.util.function.Supplier<Place> caller) {
+    /** Counts the message; {@code caller} is asked only when its answer is wanted. True for a message of a new kind. */
+    boolean add(String severity, String type, String text, java.util.function.Supplier<Place> caller) {
         String clean = text.strip();
         String key = severity + '|' + type + '|' + withoutNumbers(clean);
         Entry e;
+        boolean first;
         synchronized (this) {
             changes++;
             e = entries.get(key);
-            if (e == null) {
+            first = e == null;
+            if (first) {
                 if (entries.size() >= MAX) {
                     more++;
-                    return;
+                    return false;
                 }
                 entries.put(key, e = new Entry(severity, type, clean));
             }
             e.count++;
-            if (e.places.size() >= PLACES || e.count > WALK_FIRST && e.count % WALK_EVERY != 0) return;
+            if (e.places.size() >= PLACES || e.count > WALK_FIRST && e.count % WALK_EVERY != 0) return first;
         }
         Place p = caller.get();
         synchronized (this) {
             if (p != null && e.places.size() < PLACES && !e.knows(p)) e.places.add(p);
         }
+        return first;
     }
 
     synchronized int changes() {

@@ -103,7 +103,11 @@ public final class GlLog {
         try (var lines = Files.lines(last, StandardCharsets.UTF_8)) {
             lastCard = lines.filter(l -> l.startsWith(GlCard.CARD) || l.startsWith(GlCard.DRIVER)).limit(2).toList();
         }
-        String text = GlCrashText.of(crash, left, lastCard);
+        List<String> found;
+        try (var lines = Files.lines(last, StandardCharsets.UTF_8)) {
+            found = lines.dropWhile(l -> !l.startsWith("Messages: ")).skip(1).toList();
+        }
+        String text = GlCrashText.of(crash, left, lastCard, found);
         Files.deleteIfExists(logs().resolve(TRAIL)); // told once
         if (text == null) return;
         Files.writeString(logs().resolve(CRASH_FILE), text, StandardCharsets.UTF_8);
@@ -200,7 +204,7 @@ public final class GlLog {
         @Override
         public void before(int call, long args) {
             GlCheck c = check;
-            if (c != null) c.before(call, args);
+            if (c != null && c.before(call, args)) write();
             if (trail == null) return;
             String types = GlTable.types(call);
             int n = Math.min(types.length(), GlTrail.ARGS);
