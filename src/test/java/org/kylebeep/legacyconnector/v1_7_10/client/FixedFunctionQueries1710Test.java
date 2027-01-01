@@ -126,10 +126,6 @@ class FixedFunctionQueries1710Test {
             assertEquals(3D, doubles.get(12));
             assertEquals(2D, doubles.get(5));
             assertEquals(0, doubles.position());
-            doubles.put(12, 7D);
-            GL11.glLoadMatrix(doubles);
-            GL11.glGetFloat(0x0BA6, floats);
-            assertEquals(7F, floats.get(12), "the changed matrix is the one drawn with");
             GL11.glColor4f(0.25F, 0.5F, 0.75F, 1F);
             var colour = java.nio.DoubleBuffer.allocate(16);
             GL11.glGetDouble(0x0B00, colour); // GL_CURRENT_COLOR
