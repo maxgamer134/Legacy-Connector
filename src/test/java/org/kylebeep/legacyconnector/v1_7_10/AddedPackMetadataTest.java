@@ -66,7 +66,7 @@ class AddedPackMetadataTest {
     }
 
     @Test void shadersAndBlockstatesWereReadLenientlyToo() throws Exception {
-        assertEquals("{\"vertex\":\"a\"}", text(served("shaders/program/a.json", "{vertex: 'a'} // one")));
+        assertEquals("{\"vertex\":\"a\"}", text(served("shaders/program/a.json", "{/* one */ vertex: 'a'}")));
         assertEquals("{\"variants\":{\"normal\":{\"model\":\"m\"}}}", text(OldJsonFiles.of("blockstates/a.json", bytes("{variants: {normal: {model: 'm'}}}"))));
     }
 
@@ -76,6 +76,8 @@ class AddedPackMetadataTest {
 
     @Test void aFileTheOldGameRefusedIsGivenOnUnchanged() throws Exception {
         assertEquals("{\"animation\": [}", text(served("textures/items/a.png.mcmeta", "{\"animation\": [}")));
+        // JsonParser.parse(Reader) of Gson 2.2.4 and 2.8.0 is strict again once the value is read, and looks for the end of the file
+        assertEquals("{vertex: 'a'} // one", text(served("shaders/program/a.json", "{vertex: 'a'} // one")));
     }
 
     private static IoSupplier<InputStream> bytes(String text) {
