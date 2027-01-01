@@ -131,7 +131,6 @@ class PreviewRegionTest {
 
     private static class Lists { final java.util.Map<Long, Boolean> done = new java.util.HashMap<>(); }
 
-    /** A generator with a list of its own goes by it in the world later: it does not run for the picture at all. */
     /** Immersive Engineering's ores: of a class with tile entities, and none has one. */
     @Test
     void anOreOfAClassWithTileEntitiesDoesNotEndThePicture() throws Exception {
@@ -161,6 +160,7 @@ class PreviewRegionTest {
         assertEquals(0, ends[8], "ends at the block with a tile entity");
     }
 
+    /** A generator with a list of its own goes by it in the world later: it does not run for the picture at all. */
     @Test
     void aGeneratorThatKeepsAListIsLeftOutOfThePicture() throws Exception {
         var region = preview();
