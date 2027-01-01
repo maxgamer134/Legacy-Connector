@@ -603,7 +603,7 @@ public final class Stacks1122 {
         if (modern.contains(COMPONENTS)) modern.remove(COMPONENTS); // a mod writes into a tag it read
         var backing = stack.mcc$backing();
         var extra = backing != null && !backing.isEmpty() ? modernOnly(backing) : stack.mcc$modernExtra;
-        if (extra == null || stack.isEmpty()) return;
+        if (extra == null || stack.isEmpty() || modern != null) return;
         var encoded = org.kylebeep.legacyconnector.core.data.PatchTags.write(unsaid(extra, modern));
         if (encoded != null) modern.put(COMPONENTS, encoded);
     }

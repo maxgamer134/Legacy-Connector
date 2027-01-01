@@ -64,7 +64,7 @@ public final class LegacyInventory1122 implements net.minecraft.world.Container 
     /** Gives the legacy stack the count the game gave the modern one, unless the mod put another stack there or counted itself since. */
     private void keepCount(int slot) {
         Handed last = slot >= 0 && slot < handed.length ? handed[slot] : null;
-        if (last == null || last.modern.getCount() == last.count) return;
+        if (last == null || last.count >= 0) return;
         handed[slot] = null;
         if (inv.getStackInSlot(slot) == last.legacy && last.legacy.getCount() == last.count) last.legacy.setCount(last.modern.getCount());
     }
