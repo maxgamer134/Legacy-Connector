@@ -1,0 +1,22 @@
+# The names a build gives the content of well-known 1.7.10 mods, written to the log: two builds are compared with it.
+mods: 1.7.10 Baubles-1.7.10-1.0.1.10
+mods: 1.7.10 Mantle-1.7.10-0.3.2b
+mods: 1.7.10 TConstruct-1.7.10-1.8.8
+mods: 1.7.10 CoFHCore-[1.7.10]3.1.4-329
+mods: 1.7.10 ThermalFoundation-[1.7.10]1.2.6-118
+mods: 1.7.10 ThermalExpansion-[1.7.10]4.1.5-248
+mods: 1.7.10 Thaumcraft-1.7.10-4.2.3.5
+mods: 1.7.10 Botania+r1.8-249
+mods: 1.7.10 MineFactoryReloaded-[1.7.10]2.8.2B1-201
+mods: 1.7.10 witchery-1.7.10-0.24.1
+mods: 1.7.10 twilightforest-1.7.10-2.3.7
+mods: 1.7.10 forestry_1.7.10-4.2.16.64
+mods: 1.7.10 Railcraft_1.7.10-9.12.2.0
+mods: 1.7.10 OpenBlocks-1.7.10-1.6
+mods: 1.7.10 OpenModsLib-1.7.10-0.10.1
+world: minecraft:flat
+failures: any
+wait 40
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/names.js").normalize().toAbsolutePath())); "loaded"
+expect ^NAMED [1-9]\d*$ :: NM.dump()
+expect ^LOOKED$ :: NM.left()
