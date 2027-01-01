@@ -3719,6 +3719,12 @@ public final class RenderContext {
         return lights == null ? UnlitNormal.UP : UnlitNormal.of(lights[0], lights[1]);
     }
 
+    /** Whether a list that is baked now writes {@link UnlitNormal#UP}: GL_LIGHTING is off and no slot has its own front. */
+    static boolean bakesUnlit() {
+        State s = st();
+        return !s.lighting && s.bakeColor != 0 && s.flatSlot == null && gui(s) == null;
+    }
+
     /** The light directions for {@link LitTint} in the space the normals are written in, or null. */
     private static org.joml.Vector3f[] tintLights(State s) {
         if (!RenderSystem.isOnRenderThread()) return null;

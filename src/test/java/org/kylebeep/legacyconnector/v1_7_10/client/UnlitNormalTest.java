@@ -40,4 +40,20 @@ class UnlitNormalTest {
         full(v(0.2F, -1.0F, 1.0F), v(-0.2F, -1.0F, 0.0F));
         assertSame(UnlitNormal.UP, UnlitNormal.of(v(0.2F, 1.0F, -0.7F), v(-0.2F, 1.0F, 0.7F)));
     }
+
+    /** A list keeps "straight up" and is drawn turned: what was drawn with lighting off stays full, what was lit follows the turn. */
+    @Test
+    void aTurnedListKeepsItsUnlitPartsFull() {
+        Vector3f[] level = {v(0.2F, 1.0F, -0.7F), v(-0.2F, 1.0F, 0.7F)};
+        Vector3f up = new Vector3f(UnlitNormal.UP[0], UnlitNormal.UP[1], UnlitNormal.UP[2]);
+        for (int x = 0; x < 360; x += 30) {
+            for (int z = 0; z < 360; z += 30) {
+                org.joml.Matrix3f turn = new org.joml.Matrix3f().rotateXYZ((float) Math.toRadians(x), 0.3F, (float) Math.toRadians(z));
+                Vector3f[] unlit = BakedLists.lights(true, level, turn), lit = BakedLists.lights(false, level, turn);
+                assertEquals(1.0F, UnlitNormal.light(up, unlit[0], unlit[1]), 1e-6);
+                Vector3f turned = turn.transform(new Vector3f(up));
+                assertEquals(UnlitNormal.light(turned, level[0], level[1]), UnlitNormal.light(up, lit[0], lit[1]), 1e-5);
+            }
+        }
+    }
 }

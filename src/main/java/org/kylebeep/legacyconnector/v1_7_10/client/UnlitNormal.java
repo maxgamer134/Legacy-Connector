@@ -17,6 +17,11 @@ final class UnlitNormal {
 
     private UnlitNormal() {}
 
+    /** Light directions under which {@link #UP} has its full colour, for a mesh that was made with it and is drawn turned. */
+    static Vector3f[] lights() {
+        return new Vector3f[] {new Vector3f(UP), new Vector3f(UP)};
+    }
+
     /** For the light directions in force; asked for each vertex, so the last answer is kept. */
     static float[] of(Vector3f a, Vector3f b) {
         Known k = known;
