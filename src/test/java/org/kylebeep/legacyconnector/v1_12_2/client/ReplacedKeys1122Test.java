@@ -36,6 +36,15 @@ class ReplacedKeys1122Test {
         }
     }
 
+    /** The tick asks 1.7.10's options first, then 1.12.2's, where the game's own binding stands. */
+    @Test
+    void whatA1710ModHoldsIsNotLetGoHere() {
+        var own = new KeyMapping("key.test.sneak_both", 0, "key.categories.misc");
+        org.kylebeep.legacyconnector.core.input.ReplacedKeys.ask(org.kylebeep.legacyconnector.v1_7_10.client.ReplacedKeys1710.class, () -> true, () -> false, own, Presses.NONE, true);
+        ReplacedKeys1122.ask(KeyBinding.mcc$vanilla(own), own, Presses.NONE, true);
+        assertTrue(own.isDown());
+    }
+
     @Test
     void theGameAsksTheBindingAModPutInTheField() {
         var own = new KeyMapping("key.test.sneak1122", 0, "key.categories.misc");

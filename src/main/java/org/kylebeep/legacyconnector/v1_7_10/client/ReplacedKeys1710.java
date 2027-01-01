@@ -41,10 +41,10 @@ public final class ReplacedKeys1710 {
     static void ask(KeyBinding standing, KeyMapping own, Presses presses, boolean playing) {
         if (standing == null) return;
         if (standing.mcc$ofGame()) {
-            ReplacedKeys.own(own, playing);
+            ReplacedKeys.own(ReplacedKeys1710.class, own, playing);
             return;
         }
         standing.mcc$modern(); // one that was never registered hears of its key too: 1.7.10 knew every binding that was made
-        ReplacedKeys.ask(standing::getIsKeyPressed, standing::isPressed, own, presses, playing);
+        ReplacedKeys.ask(ReplacedKeys1710.class, standing::getIsKeyPressed, standing::isPressed, own, presses, playing);
     }
 }
