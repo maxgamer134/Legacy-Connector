@@ -80,7 +80,7 @@ public class FoodStats {
 
     public FoodStats(FoodData food, legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayer player) {
         this.mcc$food = food;
-        this.entityplayer = player;
+        this.entityplayer = null;
     }
 
     /** The player's world was left: the numbers stay as they are, the player's own food data (which knows the player) goes. A mod's own food data stays. */

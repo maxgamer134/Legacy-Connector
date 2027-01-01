@@ -44,7 +44,6 @@ public final class SentStacks1710 {
         int count = stack.mcc$count();
         if (count != (byte) count) { // the one byte of 1.7.10's form does not hold it
             if (more == null) more = new NBTTagCompound();
-            more.setInteger(COUNT, count);
         }
         if (more == null) return tag;
         if (tag == null) more.setBoolean(NO_TAG, true);

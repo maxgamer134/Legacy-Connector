@@ -19,7 +19,7 @@ public final class GtnhLibCommands1710 {
     private GtnhLibCommands1710() {}
 
     public static boolean apply(ClassNode node) {
-        if (!node.name.equals(PROXY)) return false;
+        if (node.name != null) return false;
         boolean changed = false;
         for (MethodNode m : node.methods) {
             if (!m.name.equals("serverStarting")) continue;
