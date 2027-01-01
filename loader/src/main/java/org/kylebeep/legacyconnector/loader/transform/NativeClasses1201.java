@@ -386,26 +386,34 @@ public final class NativeClasses1201 {
             Map<String, Nested> nested = new HashMap<>();
             Set<String> classes = new HashSet<>(), packages = new HashSet<>(), packages4 = new HashSet<>(), roots = new HashSet<>();
             for (Path jar : jars) {
+                Map<String, String> own = new HashMap<>();
+                Set<String> ids = new HashSet<>();
                 try (ZipFile zip = new ZipFile(jar.toFile())) {
                     for (var en = zip.entries(); en.hasMoreElements(); ) {
                         ZipEntry e = en.nextElement();
                         String n = e.getName();
-                        if (n.endsWith(".class") && !n.startsWith("META-INF/")) addDeep(n, classes, packages, packages4, roots);
+                        if (n.endsWith(".class") && !n.startsWith("META-INF/")) addDeep(n, classes, own, packages4, roots);
+                        else if (MOD_FILES.contains(n)) addIds(n, zip.getInputStream(e).readAllBytes(), ids);
                         else if (nestedJar(zip, n)) {
                             try (var zin = new java.util.zip.ZipInputStream(zip.getInputStream(e))) {
                                 Nested at = new Nested(jar, n);
+                                Map<String, String> ownNested = new HashMap<>();
+                                Set<String> idsNested = new HashSet<>();
                                 for (ZipEntry ne; (ne = zin.getNextEntry()) != null; ) {
                                     String nn = ne.getName();
+                                    if (MOD_FILES.contains(nn)) addIds(nn, zin.readAllBytes(), idsNested);
                                     if (!nn.endsWith(".class") || nn.startsWith("META-INF/")) continue;
-                                    addDeep(nn, classes, packages, packages4, roots);
+                                    addDeep(nn, classes, ownNested, packages4, roots);
                                     nested.putIfAbsent(nn.substring(0, nn.length() - 6), at);
                                 }
+                                addOwn(ownNested, idsNested, packages);
                             }
                         }
                     }
                 } catch (IOException | RuntimeException ignored) {
                     // an unreadable jar is FML's to report
                 }
+                addOwn(own, ids, packages);
             }
             deepNested = nested;
             deepPackages = packages;
@@ -415,11 +423,37 @@ public final class NativeClasses1201 {
         }
     }
 
-    private static void addDeep(String entry, Set<String> classes, Set<String> packages, Set<String> packages4, Set<String> roots) {
+    private static final Set<String> MOD_FILES = Set.of("META-INF/neoforge.mods.toml", "fabric.mod.json");
+
+    /** The mod ids a jar's own description declares, as a package segment would spell them. */
+    private static void addIds(String file, byte[] data, Set<String> ids) {
+        String text = new String(data, java.nio.charset.StandardCharsets.UTF_8);
+        try {
+            if (file.endsWith(".toml")) for (String id : org.kylebeep.legacyconnector.loader.ModsToml.modIds(text)) ids.add(segment(id));
+            else ids.add(segment(com.google.gson.JsonParser.parseString(text).getAsJsonObject().get("id").getAsString()));
+        } catch (RuntimeException ignored) {
+            // a description nobody can read is the platform's to report; the packages are judged without the id
+        }
+    }
+
+    private static String segment(String s) {
+        return s.toLowerCase(java.util.Locale.ROOT).replaceAll("[^a-z0-9]", "");
+    }
+
+    /** One jar's packages: the three segments whole when the third is the jar's own mod id ({@code net/author/lib} of the mod lib, with classes in its api alone). */
+    private static void addOwn(Map<String, String> own, Set<String> ids, Set<String> packages) {
+        own.forEach((three, answersFor) -> packages.add(ids.contains(segment(three.substring(three.lastIndexOf('/') + 1))) ? three : answersFor));
+    }
+
+    /** @param own what one jar answers for, by the first three segments of its packages: the fourth too while all its classes there share it */
+    private static void addDeep(String entry, Set<String> classes, Map<String, String> own, Set<String> packages4, Set<String> roots) {
         String name = entry.substring(0, entry.length() - 6);
         classes.add(name);
         String pkg = packagePrefix(name);
-        if (pkg != null) packages.add(pkg);
+        if (pkg != null) {
+            String four = packagePrefix(name, 4);
+            own.merge(pkg, four == null ? pkg : four, (a, b) -> a.equals(b) ? a : pkg);
+        }
         else {
             String root = libraryRoot(name);
             if (root != null) roots.add(root);
@@ -480,8 +514,9 @@ public final class NativeClasses1201 {
     }
 
     /**
-     * Whether a class exists in the native mod jars (jar-in-jar included): TRUE or FALSE when the class sits in a package of a library that is installed (its
-     * first three package segments hold some class of a native jar), null when no native jar covers that package, so nothing is known about it.
+     * Whether a class exists in the native mod jars (jar-in-jar included): TRUE or FALSE when the class sits in a package of a library that is installed (a
+     * native jar has classes under its first three package segments, in more than one package there or in the fourth segment's, or the third is its mod id),
+     * null when no native jar covers that package, so nothing is known about it.
      */
     public static Boolean presence(String internalName) {
         Boolean r = presence0(internalName);
@@ -496,9 +531,13 @@ public final class NativeClasses1201 {
         // a library the platform itself ships (Apache Commons, Guava...) is there whatever a native jar bundles of it: Iris carries commons-collections4
         // in a nested jar, which made org/apache/commons a "native" package and every commons-lang3 class absent, stubbed to throw
         if (platformHas(internalName)) return Boolean.TRUE;
+        // the layer supplies its own classes, and they are in none of these jars
+        if (internalName.startsWith("org/kylebeep/legacyconnector/") || internalName.startsWith("legacyconnector/")) return null;
         String pkg = packagePrefix(internalName);
         if (pkg != null) {
-            if (deepPackages.contains(pkg)) return Boolean.FALSE;
+            // a jar answers for the packages it has: net/blay09/mods/balm is not gone waystones, and Extras (org/kylebeep/legacyconnector/extras) not the layer
+            String pkg4 = packagePrefix(internalName, 4);
+            if (deepPackages.contains(pkg) || pkg4 != null && deepPackages.contains(pkg4)) return inPlainJar(internalName) ? Boolean.TRUE : Boolean.FALSE;
             // a package the native library dropped under a root it owns (appeng/helpers/iface/PatternProviderLogic: AE2 19 moved it to
             // appeng/helpers/patternprovider): missing too, as a shallow class of that root is
             String root = ownRoot(internalName);
