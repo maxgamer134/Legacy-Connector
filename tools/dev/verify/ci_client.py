@@ -456,6 +456,8 @@ def run(names, scs, limit=RUN_TIMEOUT):
             if len(came) != 1:
                 raise SystemExit("the world %s of %s did not come: %s" % (world, there, came))
             shutil.copytree(came[0], os.path.join(ROOT, "run-verify-client", n, "saves", "old" if config else "restarts"))
+            if config:  # what each name stood for when the release saved it; the game writes level.dat anew
+                shutil.copy(os.path.join(came[0], "level.dat"), os.path.join(ROOT, "run-verify-client", n, "saves", "old", "level-of-the-release.dat"))
             names_of = os.path.join(ROOT, "run-verify-client", n, "config", "legacyconnector")
             if config and config[0] == "other":  # another game's folder: its list of names alone, with pairs of names exchanged
                 text, pairs = other_names(open(os.path.join(came[0], "config-own", "learned-names.txt"), encoding="utf-8").read())

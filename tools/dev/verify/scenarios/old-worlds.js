@@ -37,12 +37,34 @@ OW = (function () {
         });
         return {of: of, back: back};
     }
+    /** 1.12.2 items by what the mod itself calls them, its own name and the subtype: o.stood[saved name] is from the release's level.dat, o.calls[that] the names it has in this start. */
+    function identities() {
+        o.stood = {}; o.calls = {};
+        var file = server.getWorldPath(Root).resolve('level-of-the-release.dat'), spaces = {}, read = 0;
+        if (!Files.exists(file)) return;
+        var rows = Java.type('net.minecraft.nbt.NbtIo').readCompressed(file, Java.type('net.minecraft.nbt.NbtAccounter').unlimitedHeap())
+            .getCompound('legacyconnector_names').getCompound('names').getCompound('1.12.2').getList('item', 10);
+        for (var i = 0; i < rows.size(); i++) { var r = rows.getCompound(i), k = '' + r.getString('K'); o.stood[k] = ('' + r.getString('N') || k) + '@' + r.getInt('M'); spaces[k.split(':')[0]] = true; }
+        if (rows.size() === 0) return;
+        var Old = Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122'), all = REG.ITEM.keySet().iterator();
+        while (all.hasNext()) {
+            var id = all.next(), name = '' + id;
+            if (!spaces['' + id.getNamespace()] || /_deepslate(_\d+)?$/.test(name)) continue;
+            var old = Old.fromModern(new Stack(REG.ITEM.get(id))), what = '' + old.getItem().getRegistryName() + '@' + old.getItemDamage();
+            (o.calls[what] = o.calls[what] || []).push(name); read++;
+        }
+        log.info('OW IDENTITIES ' + rows.size() + ' names of the release, ' + read + ' items of this start');
+    }
     /** What the saved name has to be called in this start: the name of the same subtype of the same mod, whoever has the saved name now. */
     function expected(m) {
         if (m.kind === 'entity_type') return m.name;
         o.was = o.was || subtypes(server.getWorldPath(Root).resolve('config-own').resolve('names.txt'));
         o.now = o.now || subtypes(mc.gameDirectory.toPath().resolve('config').resolve('legacyconnector').resolve('names.txt'));
-        var form = /_deepslate$/.test(m.name) ? '_deepslate' : '', kind = o.was.of[m.name.substring(0, m.name.length - form.length)];
+        if (!o.stood) identities();
+        var form = /_deepslate$/.test(m.name) ? '_deepslate' : '', stem = m.name.substring(0, m.name.length - form.length), kind = o.was.of[stem];
+        var calls = m.kind === 'item' ? o.calls[o.stood[stem]] : undefined; // names.txt does not list the subtype that has the item's bare name
+        if (calls) return (calls.indexOf(stem) >= 0 ? stem : calls[0]) + form;
+        if (m.kind === 'item' && o.stood[stem]) log.info('OW NO ITEM for ' + m.name + ', ' + o.stood[stem]);
         return kind ? (o.now.back[kind] || kind) + form : m.name;
     }
     /** The name it has today: its own, another one, or null when nobody knows it. */
@@ -99,7 +121,7 @@ OW = (function () {
             made().forEach(function (m) {
                 if (m.kind === 'entity_type' || expected(m) === m.name || !reg(m).containsKey(RL.parse(m.name))) return;
                 var got = there(level, m);
-                names++; if (got === today(m)) right++; else log.info('OW SWAPPED ' + m.kind + ' ' + m.name + ' was ' + o.was.of[m.name] + ', is ' + got);
+                names++; if (got === today(m)) right++; else log.info('OW SWAPPED ' + m.kind + ' ' + m.name + ' was ' + (o.stood[m.name] || o.was.of[m.name]) + ', is ' + got);
             });
             return 'TAKEN ' + right + ' of ' + names;
         });
