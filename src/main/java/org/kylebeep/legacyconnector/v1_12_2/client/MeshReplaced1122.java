@@ -37,21 +37,28 @@ import org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122;
  * replaced it: which layers take the block, whether it is left out, and who draws it. A model that draws into the layer's buffer while it is asked for its
  * faces, which such a hook makes possible, is asked for them here and only what it drew is kept.
  *
+ * <p>A mod's mixin in 1.12.2's own {@code BlockModelRenderer} waits for the same call. Where one is, a block whose model is a mod's own code is drawn by that
+ * class, with the place and the world such a mixin gives its models; the game's plain models keep their modern way and are not shown to it.
+ *
  * <p>Not asked: blocks 1.12.2 did not know, fluids (the game draws them by themselves) and blocks without a model. Free until a renderer was replaced.
  */
 public final class MeshReplaced1122 {
     /** Whether a mod's renderer is in place, looked at once a tick: the chunk compilers ask for every block. */
     private static volatile boolean active;
+    /** Whether a mod's mixin is in the class that draws the models. */
+    static volatile boolean mixed;
 
     private MeshReplaced1122() {}
 
     public static boolean active() {
-        return active || CoremodSitesChunk1122.blocks();
+        return active || mixed || CoremodSitesChunk1122.blocks();
     }
 
     /** Each client tick, and before legacy code has chunks built anew: it may have put the renderer in just now. */
     public static void look() {
         active = current() != null;
+        mixed = MixedIn1122.in(legacyconnector.v1_12_2.net.minecraft.client.renderer.BlockModelRenderer.class,
+                "renderModel", "renderModelSmooth", "renderModelFlat", "renderQuadsSmooth", "renderQuadsFlat");
     }
 
     /** The mod's renderer, or null while the game's is in place. */
@@ -76,7 +83,7 @@ public final class MeshReplaced1122 {
         IBlockState state;
         legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos pos;
         legacyconnector.v1_12_2.net.minecraft.world.IBlockAccess world;
-        boolean open, handedOn;
+        boolean open, handedOn, drawn; // drawn: the game's 1.12.2 renderer draws the block itself, for the mixins in it
     }
 
     private static final ThreadLocal<Asking> ASKING = ThreadLocal.withInitial(Asking::new);
@@ -85,7 +92,7 @@ public final class MeshReplaced1122 {
     public static boolean handedOn(IBlockState state, legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos pos, BufferBuilder buffer) {
         if (!active()) return false;
         Asking asking = ASKING.get();
-        if (!asking.open || asking.buffer != buffer || !asking.state.equals(state) || !asking.pos.equals(pos)) return false;
+        if (!asking.open || asking.drawn || asking.buffer != buffer || !asking.state.equals(state) || !asking.pos.equals(pos)) return false;
         asking.handedOn = true;
         if (CoremodSitesChunk1122.LAYER_BUFFER.listed()) drawsBesides(asking);
         return true;
@@ -102,6 +109,14 @@ public final class MeshReplaced1122 {
                     || legacyconnector.v1_12_2.net.minecraftforge.client.model.BakedModelWrapper.class.isAssignableFrom(type);
         }
     };
+
+    /** Whether the block's model is a mod's own code, as it stands at its place. */
+    private static boolean ownModel(IBlockState state, legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos pos,
+            legacyconnector.v1_12_2.net.minecraft.world.IBlockAccess world) {
+        if (state.getRenderType() != EnumBlockRenderType.MODEL) return false;
+        var model = BlockRendererDispatcher.mcc$instance().getModelForState(state.getActualState(world, pos));
+        return model != null && OWN_CODE.get(model.getClass());
+    }
 
     /**
      * The block keeps its model, which the chunk builder asks for its faces later and without a buffer. A mod's model may draw into the layer's buffer when it is
@@ -123,7 +138,7 @@ public final class MeshReplaced1122 {
     public static BakedModel of(BakedModel model, BlockAndTintGetter level, BlockPos pos, BlockState state) {
         if (!active() || model == null || level == null) return model;
         BlockRendererDispatcher dispatcher = current();
-        if (dispatcher == null && CoremodSitesChunk1122.blocks()) dispatcher = BlockRendererDispatcher.mcc$instance();
+        if (dispatcher == null) dispatcher = BlockRendererDispatcher.mcc$instance();
         return dispatcher == null ? model : of(dispatcher, model, level, pos, state);
     }
 
@@ -135,12 +150,13 @@ public final class MeshReplaced1122 {
      * state up again. {@code model} is the one to draw then, null for the block's own.
      */
     public static void drawing(BakedModel model, Runnable draw) {
-        if (model == null) {
+        BakedModel before = DRAWN.get();
+        if (model == before) {
             draw.run();
             return;
         }
-        BakedModel before = DRAWN.get();
-        DRAWN.set(model);
+        if (model == null) DRAWN.remove();
+        else DRAWN.set(model);
         try {
             draw.run();
         } finally {
@@ -178,13 +194,15 @@ public final class MeshReplaced1122 {
         Asking asking = ASKING.get();
         if (asking.open) return model; // asked from within a question: the game's look is what is wanted there
         BlockRenderLayer[] layers = BlockRenderLayer.values();
-        boolean hooked = CoremodSitesChunk1122.blocks();
+        boolean hooked = CoremodSitesChunk1122.blocks(), drawn = mixed && ownModel(state, pos, world);
+        if (!drawn && !hooked && dispatcher == BlockRendererDispatcher.mcc$instance()) return model; // nobody waits for this block
         int accepted = 0, handedOn = 0; // the layers the block itself takes, and those it is handed on in
         List<BakedQuad>[] own = null;
         var previous = legacyconnector.v1_12_2.net.minecraftforge.client.MinecraftForgeClient.getRenderLayer();
         BufferBuilder buffer = asking.buffer;
         try {
             asking.open = true;
+            asking.drawn = drawn;
             asking.state = state;
             asking.pos = pos;
             asking.world = world;
@@ -214,7 +232,7 @@ public final class MeshReplaced1122 {
         } finally {
             legacyconnector.v1_12_2.net.minecraftforge.client.ForgeHooksClient.setRenderLayer(previous);
             if (buffer.isDrawing) buffer.mcc$abort();
-            asking.open = false;
+            asking.open = asking.drawn = false;
             asking.state = null;
             asking.pos = null;
             asking.world = null;

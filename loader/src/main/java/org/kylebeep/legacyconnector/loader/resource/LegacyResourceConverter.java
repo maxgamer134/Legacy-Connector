@@ -914,11 +914,18 @@ public final class LegacyResourceConverter {
      * 1.12.2 read a model JSON with vanilla's deserializer, which ignored the {@code "loader"} key later versions gave a meaning: a file with
      * {@code "loader": "forge:obj"} drew nothing there (Scape and Run: Parasites' relay controller, whose tower its tile renderer draws itself). Loading
      * it as {@code neoforge:obj} draws a second, wrongly textured model on top (its texture keys never had to match). The keys are dropped, which leaves the
-     * empty model of the old game; the first texture stands in as the particle.
+     * empty model of the old game; the first texture stands in as the particle. A key with another name had no meaning to the old game either: NeoForge
+     * would look for a loader of that name and give the whole model up, where the old game read the rest of the file. A mod whose mixin reads the key itself
+     * gets the text as it was written. Only NeoForge's own names stay, which a file made for the modern game has.
      */
     static byte[] dropForgeModelLoader(byte[] data) {
         try {
             JsonElement root = JsonParser.parseString(new String(data, StandardCharsets.UTF_8));
+            if (root instanceof JsonObject obj && obj.get("loader") instanceof JsonPrimitive p && !p.getAsString().startsWith("neoforge:")
+                    && !p.getAsString().equals("forge:obj") && !p.getAsString().equals("forge:bucket")) {
+                obj.remove("loader");
+                return new com.google.gson.Gson().toJson(obj).getBytes(StandardCharsets.UTF_8);
+            }
             if (root instanceof JsonObject obj && obj.get("loader") instanceof JsonPrimitive p && p.isString()
                     && (p.getAsString().equals("forge:obj") || p.getAsString().equals("forge:bucket"))) {
                 obj.remove("loader");

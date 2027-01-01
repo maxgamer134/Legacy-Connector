@@ -29,6 +29,7 @@ public final class CustomSprites1122 {
     static void generate(Map<String, Supplier<byte[]>> out) {
         TextureMap map = TextureMap.mcc$blocks();
         IResourceManager manager = legacyconnector.v1_12_2.net.minecraft.client.Minecraft.getMinecraft().getResourceManager();
+        if (MixedIn1122.in(TextureMap.class, "loadTextureAtlas", "loadTexture", "finishLoading")) madeByTheAtlas(map, manager, out);
         map.mcc$registerDependencies();
         Set<String> done = new HashSet<>();
         Set<String> read = new HashSet<>();
@@ -113,6 +114,55 @@ public final class CustomSprites1122 {
         } catch (RuntimeException | LinkageError e) {
             LOG.warn("The sprite {} could not load its picture", sprite.getIconName(), e);
         }
+    }
+
+    /** The sprites mods make in the loading of the atlas itself. */
+    private static void madeByTheAtlas(TextureMap map, IResourceManager manager, Map<String, Supplier<byte[]>> out) {
+        long start = System.nanoTime();
+        java.util.List<TextureAtlasSprite> made;
+        try {
+            made = map.mcc$trial(manager, pictures());
+        } catch (RuntimeException | LinkageError e) {
+            LOG.warn("The code a mod put into the loading of the block atlas failed: its sprites show their files", e);
+            return;
+        }
+        int written = 0;
+        for (TextureAtlasSprite sprite : made) {
+            try {
+                sprite.mcc$pin(true);
+                int frames = sprite.getFrameCount(), w = sprite.getIconWidth(), h = sprite.getIconHeight();
+                int[] pixels = frames <= 0 || w <= 0 || h <= 0 ? null : strip(sprite, frames, 0, w * h);
+                if (pixels == null) continue;
+                BufferedImage image = new BufferedImage(w, h * frames, BufferedImage.TYPE_INT_ARGB);
+                image.setRGB(0, 0, w, h * frames, pixels, 0, w);
+                ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+                javax.imageio.ImageIO.write(image, "png", bytes);
+                byte[] png = bytes.toByteArray();
+                var modern = Sprites1122.modernName(sprite.getIconName());
+                String file = "assets/" + modern.getNamespace() + "/textures/" + modern.getPath() + ".png";
+                out.put(file, () -> png);
+                // the size of a frame is said in any case: a picture that is not square is one frame, and the file it stands for may have had another animation
+                byte[] meta = ("{\"animation\":{\"width\":" + w + ",\"height\":" + h + "}}").getBytes(java.nio.charset.StandardCharsets.UTF_8);
+                out.put(file + ".mcmeta", () -> meta);
+                written++;
+            } catch (java.io.IOException | RuntimeException | LinkageError e) {
+                LOG.warn("The sprite {} a mod made for the block atlas could not be written", sprite.getIconName(), e);
+            }
+        }
+        LOG.info("{} sprite(s) made in the loading of the 1.12.2 block atlas, {} written, in {} ms", made.size(), written, (System.nanoTime() - start) / 1_000_000L);
+    }
+
+    /** The pictures 1.12.2's models could have registered: those of the mods' block and item folders. */
+    private static Set<String> pictures() {
+        Set<String> names = new HashSet<>();
+        for (String namespace : CoremodSitesPictures1122.namespaces()) {
+            for (String path : org.kylebeep.legacyconnector.core.pack.ModAssetIndex.paths(namespace)) {
+                String name = CoremodSitesPictures1122.picture(path);
+                if (name != null) names.add(namespace + ":" + name);
+            }
+        }
+        for (String texture : org.kylebeep.legacyconnector.v1_12_2.Assets1122.MODEL_TEXTURES) names.add(texture);
+        return names;
     }
 
     /** One level of all frames, one below the other; null when the sprite has no such level. */

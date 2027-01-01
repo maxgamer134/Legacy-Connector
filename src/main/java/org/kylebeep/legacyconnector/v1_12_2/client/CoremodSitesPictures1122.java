@@ -60,9 +60,7 @@ public final class CoremodSitesPictures1122 {
     /** Registers the block and item pictures of the 1.12.2 mods, as their models did in 1.12.2, when a hook may answer another sprite for one. */
     static void registerPictures(TextureMap atlas) {
         if (!SPRITE_MADE.listed() || !SPRITE_MADE.active()) return;
-        java.util.Set<String> namespaces = new java.util.HashSet<>();
-        for (var mod : LegacyMods.all()) if ("1.12.2".equals(mod.version)) namespaces.add(mod.modernId.toLowerCase(java.util.Locale.ROOT));
-        for (String namespace : namespaces) {
+        for (String namespace : namespaces()) {
             for (String path : org.kylebeep.legacyconnector.core.pack.ModAssetIndex.paths(namespace)) {
                 String name = picture(path);
                 if (name == null) continue;
@@ -75,12 +73,18 @@ public final class CoremodSitesPictures1122 {
         }
     }
 
+    static java.util.Set<String> namespaces() {
+        java.util.Set<String> namespaces = new java.util.HashSet<>();
+        for (var mod : LegacyMods.all()) if ("1.12.2".equals(mod.version)) namespaces.add(mod.modernId.toLowerCase(java.util.Locale.ROOT));
+        return namespaces;
+    }
+
     /** The sprite name of a block's or item's picture file, or null for another file. */
     static String picture(String path) {
         int at = path.indexOf("textures/");
         if (at < 0 || !path.endsWith(".png")) return null;
         String name = path.substring(at + 9, path.length() - 4);
-        return name.startsWith("blocks/") || name.startsWith("items/") ? name : null;
+        return name.startsWith("blocks/") || name.startsWith("items/") || name.startsWith("block/") || name.startsWith("item/") ? name : null;
     }
 
     /** The baked models, before ModelBakeEvent. */

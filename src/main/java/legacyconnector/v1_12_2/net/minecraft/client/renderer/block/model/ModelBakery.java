@@ -105,6 +105,40 @@ public class ModelBakery {
         return model;
     }
 
+    private static final java.util.Map<String, String> BUILT_IN_MODELS = java.util.Map.of("missing",
+            "{    'textures': {       'particle': 'missingno',       'missingno': 'missingno'    },    'elements': [         {  'from': [ 0, 0, 0 ],            'to': [ 16, 16, 16 ],            'faces': {                'down':  { 'uv': [ 0, 0, 16, 16 ], 'cullface': 'down', 'texture': '#missingno' },                'up':    { 'uv': [ 0, 0, 16, 16 ], 'cullface': 'up', 'texture': '#missingno' },                'north': { 'uv': [ 0, 0, 16, 16 ], 'cullface': 'north', 'texture': '#missingno' },                'south': { 'uv': [ 0, 0, 16, 16 ], 'cullface': 'south', 'texture': '#missingno' },                'west':  { 'uv': [ 0, 0, 16, 16 ], 'cullface': 'west', 'texture': '#missingno' },                'east':  { 'uv': [ 0, 0, 16, 16 ], 'cullface': 'east', 'texture': '#missingno' }            }        }    ]}".replace('\'', '"'));
+
+    /** Reads a model file as 1.12.2 did, from the text the mod wrote. Here only a mod's code in the reader has it called (ModelLoaderRegistry). */
+    protected ModelBlock loadModel(ResourceLocation location) throws java.io.IOException {
+        java.io.Reader reader = null;
+        legacyconnector.v1_12_2.net.minecraft.client.resources.IResource iresource = null;
+        try {
+            String s = location.getPath();
+            if ("builtin/generated".equals(s)) return MODEL_GENERATED;
+            if ("builtin/entity".equals(s)) return MODEL_ENTITY;
+            if (s.startsWith("builtin/")) {
+                String s1 = BUILT_IN_MODELS.get(s.substring("builtin/".length()));
+                if (s1 == null) throw new java.io.FileNotFoundException(location.toString());
+                reader = new java.io.StringReader(s1);
+            } else {
+                iresource = resourceManager.getResource(getModelLocation(location));
+                reader = new java.io.InputStreamReader(iresource.getInputStream(), java.nio.charset.StandardCharsets.UTF_8);
+            }
+            ModelBlock lvt_5_2_ = ModelBlock.deserialize(reader);
+            lvt_5_2_.name = location.toString();
+            return lvt_5_2_;
+        } finally {
+            org.apache.commons.io.IOUtils.closeQuietly(reader);
+            org.apache.commons.io.IOUtils.closeQuietly(iresource);
+        }
+    }
+
+    /** Where the file of a model is; Forge's model loader takes a name that gives the folder already as it is. */
+    protected ResourceLocation getModelLocation(ResourceLocation location) {
+        String path = location.getPath();
+        return new ResourceLocation(location.getNamespace(), (path.startsWith("models/") ? path : "models/" + path) + ".json");
+    }
+
     /** The names of the models an item can show: the ones registered for it, else its own name. */
     protected java.util.List<String> getVariantNames(Item stack) {
         java.util.List<String> names = new java.util.ArrayList<>();

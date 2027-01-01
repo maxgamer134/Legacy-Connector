@@ -53,7 +53,45 @@ public class ModelLoaderRegistry {
                 LOG.debug("Model loader {} failed on {}: {}", loader.getClass().getName(), location, e.toString());
             }
         }
-        return null;
+        return mcc$readerMakes(location) ? ModelLoader.VanillaLoader.INSTANCE : null;
+    }
+
+    /** What the game's reader of model files made of a file, by its location under models/: kept until the next load. */
+    private static final Map<ResourceLocation, java.util.Optional<IModel>> READ = new ConcurrentHashMap<>();
+    private static volatile Boolean readerMixed;
+
+    /** Whether a mod's mixin sits in the game's reader of model files. Such a mod registers no loader; free for everyone else. */
+    public static boolean mcc$readerMixed() {
+        Boolean known = readerMixed;
+        if (known == null) {
+            readerMixed = known = net.neoforged.fml.loading.FMLEnvironment.dist.isClient() && (
+                    org.kylebeep.legacyconnector.v1_12_2.client.MixedIn1122.in(
+                            legacyconnector.v1_12_2.net.minecraft.client.renderer.block.model.ModelBlock.Deserializer.class, "deserialize")
+                    || org.kylebeep.legacyconnector.v1_12_2.client.MixedIn1122.in(ModelLoader.VanillaLoader.class, "loadModel"));
+        }
+        return known;
+    }
+
+    /** Whether the mod's code in the reader makes a model of its own of a file, and not the game's plain one. */
+    public static boolean mcc$readerMakes(ResourceLocation location) {
+        return mcc$readerMixed() && !(location instanceof ModelResourceLocation) && location.getPath().startsWith("models/") && read(location).isPresent();
+    }
+
+    private static java.util.Optional<IModel> read(ResourceLocation location) {
+        java.util.Optional<IModel> known = READ.get(location);
+        if (known != null) return known;
+        IModel made = null;
+        try {
+            IModel model = ModelLoader.VanillaLoader.INSTANCE.loadModel(location);
+            if (!(model instanceof ModelLoader.VanillaModelWrapper) && !(model instanceof GameModel)) made = model;
+        } catch (java.io.IOException e) {
+            LOG.debug("No model file {}", location); // the game's loader says what is missing
+        } catch (Exception | LinkageError e) {
+            LOG.error("A mod's reader of model files failed on {}", location, e);
+        }
+        known = java.util.Optional.ofNullable(made);
+        READ.put(location, known);
+        return known;
     }
 
     public static IModel getModel(ResourceLocation location) throws Exception {
@@ -82,7 +120,7 @@ public class ModelLoaderRegistry {
             // Forge made its model loader before it loaded any model; mods read VanillaLoader's private field for it (AE2's light-mapped models)
             if (net.minecraft.client.Minecraft.getInstance() != null) ModelLoader.VanillaLoader.INSTANCE.getLoader();
             try {
-                model = loader.loadModel(actual);
+                model = loader == ModelLoader.VanillaLoader.INSTANCE ? read(actual).orElse(null) : loader.loadModel(actual);
             } catch (Exception e) {
                 throw new LoaderException(String.format("Exception loading model %s with loader %s, skipping", location, loader), e);
             }
@@ -106,8 +144,75 @@ public class ModelLoaderRegistry {
             // custom loaders see "models/x", the game knows the model as "x"
             if (location.getPath().startsWith("models/")) location = new ResourceLocation(location.getNamespace(), location.getPath().substring("models/".length()));
             REQUESTED.add(location);
+            if (mcc$readerMixed()) {
+                IModel wrapped = mcc$wrapped(location);
+                if (wrapped != null) return wrapped;
+            }
         }
         return new GameModel(location);
+    }
+
+    /**
+     * A json model of the game's as the instance of {@code VanillaModelWrapper} it was: a mod whose models are read by its own code in the reader looks at the class
+     * of their parents, and at the marker models themselves. Everything asked of it is answered by the model the game bakes. Null without such a file.
+     */
+    private static IModel mcc$wrapped(ResourceLocation location) {
+        ModelLoader loader = ModelLoader.VanillaLoader.INSTANCE.getLoader();
+        if (location.getPath().startsWith("builtin/")) {
+            var marker = switch (location.getPath()) {
+                case "builtin/generated" -> legacyconnector.v1_12_2.net.minecraft.client.renderer.block.model.ModelBakery.MODEL_GENERATED;
+                case "builtin/entity" -> legacyconnector.v1_12_2.net.minecraft.client.renderer.block.model.ModelBakery.MODEL_ENTITY;
+                default -> null;
+            };
+            return marker == null ? null : new WrappedGameModel(loader, location, marker, new GameModel(location));
+        }
+        GameModel game = new GameModel(location);
+        var json = game.asVanillaModel().orElse(null);
+        return json == null ? null : new WrappedGameModel(loader, location, json, game);
+    }
+
+    private static IModel ofGame(IModel model) {
+        return model instanceof WrappedGameModel wrapped ? wrapped.game : model;
+    }
+
+    /** See {@link #mcc$wrapped}. */
+    private static final class WrappedGameModel extends ModelLoader.VanillaModelWrapper {
+        private final GameModel game;
+
+        WrappedGameModel(ModelLoader loader, ResourceLocation location, legacyconnector.v1_12_2.net.minecraft.client.renderer.block.model.ModelBlock json, GameModel game) {
+            loader.super(location, json, false, null);
+            this.game = game;
+        }
+
+        @Override
+        public java.util.Optional<? extends legacyconnector.v1_12_2.net.minecraftforge.common.model.animation.IClip> getClip(String name) {
+            return game.getClip(name);
+        }
+
+        @Override
+        public java.util.Collection<ResourceLocation> getDependencies() {
+            return game.getDependencies();
+        }
+
+        @Override
+        public java.util.Collection<ResourceLocation> getTextures() {
+            return game.getTextures();
+        }
+
+        @Override
+        public IModel retexture(com.google.common.collect.ImmutableMap<String, String> textures) {
+            return textures.isEmpty() ? this : game.retexture(textures);
+        }
+
+        @Override
+        public IModel uvlock(boolean value) {
+            return value ? game.uvlock(true) : this;
+        }
+
+        @Override
+        public IBakedModel bake(IModelState state, VertexFormat format, Function<ResourceLocation, TextureAtlasSprite> getter) {
+            return game.bake(state, format, getter);
+        }
     }
 
     /** Whether Forge's ModelDynBucket.LoaderDynBucket accepted a location: namespace "forge", a path holding "forgebucket". */
@@ -133,13 +238,18 @@ public class ModelLoaderRegistry {
         try {
             return getModel(location);
         } catch (Exception e) {
-            LOG.error(error, e);
-            return getMissingModel();
+            legacyconnector.v1_12_2.net.minecraftforge.fml.common.FMLLog.log.error(error, e);
+            return getMissingModel(location, e);
         }
     }
 
     public static IModel getMissingModel() {
         return MISSING;
+    }
+
+    /** Forge's private answer for a model that failed (mixins of mods call it). Forge drew the model's name into the cube; here it is the plain one. */
+    private static IModel getMissingModel(ResourceLocation location, Throwable cause) {
+        return getMissingModel();
     }
 
     /** Forge's animation state machine of an {@code asms/*.json} file; one that cannot be read is logged and answered by one that stands still. */
@@ -158,7 +268,7 @@ public class ModelLoaderRegistry {
     /** {@code still} answering animations when {@code model} is a json model with joints; else {@code still} itself. */
     public static IBakedModel mcc$animated(IModel model, IModelState rest, IBakedModel still, VertexFormat format,
             Function<ResourceLocation, TextureAtlasSprite> getter) {
-        var joints = model instanceof GameModel game ? game.jointed() : null;
+        var joints = ofGame(model) instanceof GameModel game ? game.jointed() : null;
         return joints == null ? still : new AnimatedModel1122(still, joints, rest, format, getter);
     }
 
@@ -186,6 +296,7 @@ public class ModelLoaderRegistry {
     /** Forgets loaded models (resources were reloaded). */
     public static void clearModelCache(legacyconnector.v1_12_2.net.minecraft.client.resources.IResourceManager manager) {
         CACHE.clear();
+        READ.clear();
         org.kylebeep.legacyconnector.v1_12_2.client.OrphanVariants1122.clear();
         org.kylebeep.legacyconnector.v1_12_2.client.AnimatedVariants1122.clear();
     }
