@@ -635,7 +635,7 @@ public final class Mc1201Migration {
     /**
      * A class extending {@code ItemPredicate} (a final record in 1.21.1; Mekanism's {@code CustomItemPredicate}, Apotheosis, Forbidden Arcanus): it extends the
      * stand-in {@code LegacyItemPredicate} instead, whose constructors are the 1.20.1 ones ({@code ()} and the eight parts) and whose {@code test} asks the
-     * mod's {@code matches}. The superclass constructor calls follow.
+     * mod's {@code matches}. The superclass constructor calls and {@code super.matches(stack)} follow.
      */
     private static void swapItemPredicateSuper(ClassNode node, Counts counts) {
         final String pred = "net/minecraft/advancements/critereon/ItemPredicate";
@@ -644,9 +644,9 @@ public final class Mc1201Migration {
         int slash = node.name.lastIndexOf('/');
         String standIn = (slash < 0 ? "" : node.name.substring(0, slash + 1)) + "$LegacyItemPredicate";
         for (MethodNode m : node.methods) {
-            if (!m.name.equals("<init>")) continue;
             for (AbstractInsnNode in : m.instructions.toArray()) {
-                if (in instanceof MethodInsnNode call && call.getOpcode() == Opcodes.INVOKESPECIAL && call.owner.equals(pred) && call.name.equals("<init>")) {
+                if (in instanceof MethodInsnNode call && call.getOpcode() == Opcodes.INVOKESPECIAL && call.owner.equals(pred)
+                        && (call.name.equals("<init>") && m.name.equals("<init>") || ItemPredicateStandIn1201.keepsSuperCall(pred, call))) {
                     call.owner = standIn;
                 }
             }
@@ -1600,6 +1600,7 @@ public final class Mc1201Migration {
                     // Renamed Minecraft members can be called directly on Minecraft classes or inherited through a mod-owned subclass.
                     // A method declared by the mod itself must keep its own name.
                     for (String ancestor : h.minecraftAncestors(call.owner)) {
+                        if (ItemPredicateStandIn1201.keepsSuperCall(ancestor, call)) break;
                         String renamed = t.renamedMember(ancestor, call.name, call.desc);
                         if (!renamed.equals(call.name)) {
                             call.name = renamed;
