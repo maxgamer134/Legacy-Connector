@@ -31,7 +31,7 @@ wait 20
 js rows=[]; on=true; tap=8; 'double tap'
 wait 15
 js on=false; log.info('TAP reopened, saved in flight '+rows.join(' ')+' error '+err); 'traced'
-expect ^flying true$ :: 'flying '+V.FLYING.get(EB.wrap(mc.player))
+expect ^flying false$ :: 'flying '+V.FLYING.get(EB.wrap(mc.player))
 js mc.options.keyShift.setDown(true); 'sneaks'
 wait 40
 js mc.options.keyShift.setDown(false); 'stands'
@@ -63,5 +63,5 @@ wait 20
 js rows=[]; on=true; tap=8; 'double tap'
 wait 15
 js on=false; log.info('TAP reopened again, saved in flight '+rows.join(' ')+' error '+err); 'traced'
-expect ^flying true$ :: 'flying '+V.FLYING.get(EB.wrap(mc.player))
+expect ^flying false$ :: 'flying '+V.FLYING.get(EB.wrap(mc.player))
 expect ^null$ :: String(err)

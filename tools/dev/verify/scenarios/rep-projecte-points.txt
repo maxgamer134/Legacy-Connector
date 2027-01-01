@@ -66,7 +66,7 @@ useat 14 149 3
 wait 15
 shot pe-gui-condenser
 expect ^SL :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();var m=p.containerMenu;r='SL condenser '+m.slots.size()+' '+String(m.getClass().getSimpleName());}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
-expect ^SET :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();var m=p.containerMenu;m.getSlot(0).set(lcItem('minecraft:cobblestone'));m.getSlot(1).set(lcItem('minecraft:diamond',2));m.broadcastChanges();r='SET';}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+expect ^SET :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();var m=p.containerMenu;var put=function(i,st){m.setCarried(st);m.clicked(i,0,lcT('net.minecraft.world.inventory.ClickType').PICKUP,p);m.setCarried(lcSK.EMPTY);};put(0,lcItem('minecraft:cobblestone'));put(1,lcItem('minecraft:diamond',2));m.broadcastChanges();r='SET';}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
 wait 60
 shot pe-condenser-run
 expect ^COND\s.*Cobblestonex([2-9][0-9]|1[0-9]) :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();r='COND '+lcSlots(p.containerMenu);}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
@@ -78,7 +78,7 @@ useat 18 149 3
 wait 15
 shot pe-gui-dmfurnace
 expect ^SL :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();var m=p.containerMenu;r='SL dmfurnace '+m.slots.size()+' '+String(m.getClass().getSimpleName());}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
-expect ^SET :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();var m=p.containerMenu;m.getSlot(0).set(lcItem('minecraft:iron_ore',16));m.getSlot(1).set(lcItem('minecraft:coal',16));m.broadcastChanges();r='SET '+lcSlots(m,6);}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+expect ^SET :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();var m=p.containerMenu;var put=function(i,st){m.setCarried(st);m.clicked(i,0,lcT('net.minecraft.world.inventory.ClickType').PICKUP,p);m.setCarried(lcSK.EMPTY);};put(1,lcItem('minecraft:iron_ore',16));put(0,lcItem('minecraft:coal',16));m.broadcastChanges();r='SET '+lcSlots(m,6);}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
 wait 100
 shot pe-dmfurnace-run
 expect ^SMELT\s.*Iron\sIngot :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();r='SMELT '+lcSlots(p.containerMenu,30);}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
@@ -90,7 +90,7 @@ useat 22 149 3
 wait 15
 shot pe-gui-rmfurnace
 expect ^SL :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();var m=p.containerMenu;r='SL rmfurnace '+m.slots.size()+' '+String(m.getClass().getSimpleName());}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
-expect ^SET :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();var m=p.containerMenu;m.getSlot(0).set(lcItem('minecraft:iron_ore',16));m.getSlot(1).set(lcItem('minecraft:coal',16));m.broadcastChanges();r='SET '+lcSlots(m,6);}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+expect ^SET :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();var m=p.containerMenu;var put=function(i,st){m.setCarried(st);m.clicked(i,0,lcT('net.minecraft.world.inventory.ClickType').PICKUP,p);m.setCarried(lcSK.EMPTY);};put(1,lcItem('minecraft:iron_ore',16));put(0,lcItem('minecraft:coal',16));m.broadcastChanges();r='SET '+lcSlots(m,6);}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
 wait 100
 shot pe-rmfurnace-run
 expect ^SMELT\s.*Iron\sIngot :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();r='SMELT '+lcSlots(p.containerMenu,30);}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
@@ -129,13 +129,13 @@ wait 20
 expect ^HOLD :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();lcHold(p,lcItem('Red Matter Sword'));var z=lcET.IRON_GOLEM.create(l);z.moveTo(40.5,149,2.5,180,0);z.setNoAi(true);l.addFreshEntity(z);lcZ=z;r='HOLD';}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
 wait 40
 shot pe-held-rmsword
-expect ^HIT\s([1-9][0-9]) :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();var h=lcZ.getHealth();p.resetAttackStrengthTicker();p.attack(lcZ);r='HIT '+(h-lcZ.getHealth()).toFixed(1);}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+expect ^HIT\s([1-9][0-9]) :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();var h=lcZ.getHealth();p.attack(lcZ);r='HIT '+(h-lcZ.getHealth()).toFixed(1);}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
 wait 5
 expect ^ok :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();lcZ.discard();r='ok';}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
 expect ^HOLD :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();lcHold(p,lcItem('Dark Matter Sword'));var z=lcET.IRON_GOLEM.create(l);z.moveTo(40.5,149,2.5,180,0);z.setNoAi(true);l.addFreshEntity(z);lcZ=z;r='HOLD';}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
 wait 40
 shot pe-held-dmsword
-expect ^HIT\s([1-9][0-9]) :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();var h=lcZ.getHealth();p.resetAttackStrengthTicker();p.attack(lcZ);r='HIT '+(h-lcZ.getHealth()).toFixed(1);}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+expect ^HIT\s([1-9][0-9]) :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();var h=lcZ.getHealth();p.attack(lcZ);r='HIT '+(h-lcZ.getHealth()).toFixed(1);}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
 wait 5
 expect ^ok :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();lcZ.discard();r='ok';}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
 expect ^STEP\s1\.0 :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();var B=lcT('net.minecraft.world.entity.EquipmentSlot');lcHold(p,lcSK.EMPTY);var s=lcItem('Gem Boots');p.setItemSlot(B.FEET,s);var t=new (lcT('net.minecraft.nbt.CompoundTag'))();t.putBoolean('StepAssist',true);s.set(lcT('net.minecraft.core.component.DataComponents').CUSTOM_DATA,lcT('net.minecraft.world.item.component.CustomData').of(t));p.inventoryMenu.broadcastChanges();var A=lcT('net.minecraft.world.entity.ai.attributes.Attributes');r='STEP '+p.getAttributeValue(A.STEP_HEIGHT).toFixed(1)+' speed '+p.getAttributeValue(A.MOVEMENT_SPEED).toFixed(3);}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
@@ -144,7 +144,7 @@ expect ^FOV :: (function(){var r="FOV "+mc.player.getFieldOfViewModifier().toFix
 expect ^ok :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();l.setBlock(new lcBP(40,149,4),lcBlk.STONE.defaultBlockState(),3);p.teleportTo(40.5,149,0.5);p.setYRot(0);r='ok';}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
 look 0 20
 wait 10
-walk forward 30
+walk forward 14
 wait 20
 expect ^UP\s(149\.[5-9]|150) :: (function(){var r="UP "+mc.player.getY().toFixed(2)+" z "+mc.player.getZ().toFixed(2);log.info("[REP] "+r);return r;})()
 cmd /tp @s 45.5 149 0.5 180 0
@@ -263,7 +263,7 @@ expect ^CUT\s.*vine :: (function(){var r='';server.executeBlocking(function(){tr
 wait 3
 cmd /fill 58 149 3 62 152 7 minecraft:stone
 cmd /kill @e[type=minecraft:item]
-expect ^BALL\s.*loot :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();p.teleportTo(60.5,149,1.5);p.setYRot(0);p.setXRot(0);var s=lcItem('Dark Matter Hammer');var t=new (lcT('net.minecraft.nbt.CompoundTag'))();t.putByte('Charge',2);s.set(lcT('net.minecraft.core.component.DataComponents').CUSTOM_DATA,lcT('net.minecraft.world.item.component.CustomData').of(t));lcHold(p,s);p.gameMode.useItemOn(p,l,s,lcHand.MAIN_HAND,new lcHit(new lcV(60.5,150.5,3),lcDir.NORTH,new lcBP(60,150,3),false));var o=[];for(var e of l.getAllEntities()){var k=String(lcBR.ENTITY_TYPE.getKey(e.getType()));if(Math.abs(e.getX()-60)<8&&k!='minecraft:player')o.push(k);}r='BALL '+o.join(',');}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+expect ^BALL\s.*loot :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();p.teleportTo(60.5,149,1.5);p.setYRot(0);p.setXRot(0);var s=lcItem('Dark Matter Hammer');var t=new (lcT('net.minecraft.nbt.CompoundTag'))();t.putByte('Charge',2);s.set(lcT('net.minecraft.core.component.DataComponents').CUSTOM_DATA,lcT('net.minecraft.world.item.component.CustomData').of(t));lcHold(p,s);p.gameMode.useItem(p,l,s,lcHand.MAIN_HAND);var o=[];for(var e of l.getAllEntities()){var k=String(lcBR.ENTITY_TYPE.getKey(e.getType()));if(Math.abs(e.getX()-60)<8&&k!='minecraft:player')o.push(k);}r='BALL '+o.join(',');}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
 cmd /tp @s 60.5 149 -1.5 0 20
 wait 5
 shot pe-lootball
@@ -272,7 +272,9 @@ cmd /kill @e[type=!minecraft:player]
 cmd /fill 0 148 5 4 148 9 minecraft:stone
 cmd /tp @s 2.5 149 5.5 0 45
 wait 10
-expect ^USE :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();lcHold(p,lcItem('Philosopher~s Stone'.replace('~',"'")));lcChatN=0;var a=lcUseOn(p,l,2,148,7);var b=String(p.gameMode.useItem(p,l,p.getMainHandItem(),lcHand.MAIN_HAND));r='USE 0 '+a+' '+b;}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+js (function(){server.executeBlocking(function(){var p=server.getPlayerList().getPlayers().get(0);lcHold(p,lcItem('Philosopher~s Stone'.replace('~',"'")));});return 'held';})()
+wait 5
+expect ^USE :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();lcChatN=0;var a=lcUseOn(p,l,2,148,7);var b=String(p.gameMode.useItem(p,l,p.getMainHandItem(),lcHand.MAIN_HAND));r='USE 0 '+a+' '+b;}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
 wait 15
 shot pe-use00
 expect ^AFTER :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();var n={};for(var dx=-2;dx<=2;dx++)for(var dy=-2;dy<=2;dy++)for(var dz=-2;dz<=2;dz++){var k=String(lcBR.BLOCK.getKey(l.getBlockState(new lcBP(2+dx,148+dy,7+dz)).getBlock())).split(':')[1];n[k]=(n[k]||0)+1;}var s=[];for(var k in n)s.push(k+'='+n[k]);var e=[];for(var q of l.getAllEntities()){var t=String(lcBR.ENTITY_TYPE.getKey(q.getType()));if(t!='minecraft:player')e.push(t);}r='AFTER 0 '+s.join(' ')+' entities '+e.slice(0,8).join(',');}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
@@ -280,7 +282,9 @@ cmd /kill @e[type=!minecraft:player]
 cmd /fill 6 148 5 10 148 9 minecraft:stone
 cmd /tp @s 8.5 149 5.5 0 45
 wait 10
-expect ^USE :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();lcHold(p,lcItem('Evertide Amulet'.replace('~',"'")));lcChatN=0;var a=lcUseOn(p,l,8,148,7);var b=String(p.gameMode.useItem(p,l,p.getMainHandItem(),lcHand.MAIN_HAND));r='USE 1 '+a+' '+b;}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+js (function(){server.executeBlocking(function(){var p=server.getPlayerList().getPlayers().get(0);lcHold(p,lcItem('Evertide Amulet'.replace('~',"'")));});return 'held';})()
+wait 5
+expect ^USE :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();lcChatN=0;var a=lcUseOn(p,l,8,148,7);var b=String(p.gameMode.useItem(p,l,p.getMainHandItem(),lcHand.MAIN_HAND));r='USE 1 '+a+' '+b;}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
 wait 15
 shot pe-use01
 expect ^AFTER :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();var n={};for(var dx=-2;dx<=2;dx++)for(var dy=-2;dy<=2;dy++)for(var dz=-2;dz<=2;dz++){var k=String(lcBR.BLOCK.getKey(l.getBlockState(new lcBP(8+dx,148+dy,7+dz)).getBlock())).split(':')[1];n[k]=(n[k]||0)+1;}var s=[];for(var k in n)s.push(k+'='+n[k]);var e=[];for(var q of l.getAllEntities()){var t=String(lcBR.ENTITY_TYPE.getKey(q.getType()));if(t!='minecraft:player')e.push(t);}r='AFTER 1 '+s.join(' ')+' entities '+e.slice(0,8).join(',');}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
@@ -288,7 +292,9 @@ cmd /kill @e[type=!minecraft:player]
 cmd /fill 12 148 5 16 148 9 minecraft:stone
 cmd /tp @s 14.5 149 5.5 0 45
 wait 10
-expect ^USE :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();lcHold(p,lcItem('Volcanite Amulet'.replace('~',"'")));lcChatN=0;var a=lcUseOn(p,l,14,148,7);var b=String(p.gameMode.useItem(p,l,p.getMainHandItem(),lcHand.MAIN_HAND));r='USE 2 '+a+' '+b;}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+js (function(){server.executeBlocking(function(){var p=server.getPlayerList().getPlayers().get(0);lcHold(p,lcItem('Volcanite Amulet'.replace('~',"'")));});return 'held';})()
+wait 5
+expect ^USE :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();lcChatN=0;var a=lcUseOn(p,l,14,148,7);var b=String(p.gameMode.useItem(p,l,p.getMainHandItem(),lcHand.MAIN_HAND));r='USE 2 '+a+' '+b;}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
 wait 15
 shot pe-use02
 expect ^AFTER :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();var n={};for(var dx=-2;dx<=2;dx++)for(var dy=-2;dy<=2;dy++)for(var dz=-2;dz<=2;dz++){var k=String(lcBR.BLOCK.getKey(l.getBlockState(new lcBP(14+dx,148+dy,7+dz)).getBlock())).split(':')[1];n[k]=(n[k]||0)+1;}var s=[];for(var k in n)s.push(k+'='+n[k]);var e=[];for(var q of l.getAllEntities()){var t=String(lcBR.ENTITY_TYPE.getKey(q.getType()));if(t!='minecraft:player')e.push(t);}r='AFTER 2 '+s.join(' ')+' entities '+e.slice(0,8).join(',');}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
@@ -296,7 +302,9 @@ cmd /kill @e[type=!minecraft:player]
 cmd /fill 18 148 5 22 148 9 minecraft:netherrack
 cmd /tp @s 20.5 149 5.5 0 45
 wait 10
-expect ^USE :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();lcHold(p,lcItem('Ignition Ring'.replace('~',"'")));lcChatN=0;var a=lcUseOn(p,l,20,148,7);var b=String(p.gameMode.useItem(p,l,p.getMainHandItem(),lcHand.MAIN_HAND));r='USE 3 '+a+' '+b;}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+js (function(){server.executeBlocking(function(){var p=server.getPlayerList().getPlayers().get(0);lcHold(p,lcItem('Ignition Ring'.replace('~',"'")));});return 'held';})()
+wait 5
+expect ^USE :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();lcChatN=0;var a=lcUseOn(p,l,20,148,7);var b=String(p.gameMode.useItem(p,l,p.getMainHandItem(),lcHand.MAIN_HAND));r='USE 3 '+a+' '+b;}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
 wait 15
 shot pe-use03
 expect ^AFTER :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();var n={};for(var dx=-2;dx<=2;dx++)for(var dy=-2;dy<=2;dy++)for(var dz=-2;dz<=2;dz++){var k=String(lcBR.BLOCK.getKey(l.getBlockState(new lcBP(20+dx,148+dy,7+dz)).getBlock())).split(':')[1];n[k]=(n[k]||0)+1;}var s=[];for(var k in n)s.push(k+'='+n[k]);var e=[];for(var q of l.getAllEntities()){var t=String(lcBR.ENTITY_TYPE.getKey(q.getType()));if(t!='minecraft:player')e.push(t);}r='AFTER 3 '+s.join(' ')+' entities '+e.slice(0,8).join(',');}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
@@ -304,7 +312,9 @@ cmd /kill @e[type=!minecraft:player]
 cmd /fill 24 148 5 28 148 9 minecraft:dirt
 cmd /tp @s 26.5 149 5.5 0 45
 wait 10
-expect ^USE :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();lcHold(p,lcItem('Harvest Goddess Band'.replace('~',"'")));lcChatN=0;var a=lcUseOn(p,l,26,148,7);var b=String(p.gameMode.useItem(p,l,p.getMainHandItem(),lcHand.MAIN_HAND));r='USE 4 '+a+' '+b;}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+js (function(){server.executeBlocking(function(){var p=server.getPlayerList().getPlayers().get(0);lcHold(p,lcItem('Harvest Goddess Band'.replace('~',"'")));});return 'held';})()
+wait 5
+expect ^USE :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();lcChatN=0;var a=lcUseOn(p,l,26,148,7);var b=String(p.gameMode.useItem(p,l,p.getMainHandItem(),lcHand.MAIN_HAND));r='USE 4 '+a+' '+b;}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
 wait 15
 shot pe-use04
 expect ^AFTER :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();var n={};for(var dx=-2;dx<=2;dx++)for(var dy=-2;dy<=2;dy++)for(var dz=-2;dz<=2;dz++){var k=String(lcBR.BLOCK.getKey(l.getBlockState(new lcBP(26+dx,148+dy,7+dz)).getBlock())).split(':')[1];n[k]=(n[k]||0)+1;}var s=[];for(var k in n)s.push(k+'='+n[k]);var e=[];for(var q of l.getAllEntities()){var t=String(lcBR.ENTITY_TYPE.getKey(q.getType()));if(t!='minecraft:player')e.push(t);}r='AFTER 4 '+s.join(' ')+' entities '+e.slice(0,8).join(',');}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
@@ -312,7 +322,9 @@ cmd /kill @e[type=!minecraft:player]
 cmd /fill 30 148 5 34 148 9 minecraft:stone
 cmd /tp @s 32.5 149 5.5 0 45
 wait 10
-expect ^USE :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();lcHold(p,lcItem('Destruction Catalyst'.replace('~',"'")));lcChatN=0;var a=lcUseOn(p,l,32,148,7);var b=String(p.gameMode.useItem(p,l,p.getMainHandItem(),lcHand.MAIN_HAND));r='USE 5 '+a+' '+b;}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+js (function(){server.executeBlocking(function(){var p=server.getPlayerList().getPlayers().get(0);lcHold(p,lcItem('Destruction Catalyst'.replace('~',"'")));});return 'held';})()
+wait 5
+expect ^USE :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();lcChatN=0;var a=lcUseOn(p,l,32,148,7);var b=String(p.gameMode.useItem(p,l,p.getMainHandItem(),lcHand.MAIN_HAND));r='USE 5 '+a+' '+b;}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
 wait 15
 shot pe-use05
 expect ^AFTER :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();var n={};for(var dx=-2;dx<=2;dx++)for(var dy=-2;dy<=2;dy++)for(var dz=-2;dz<=2;dz++){var k=String(lcBR.BLOCK.getKey(l.getBlockState(new lcBP(32+dx,148+dy,7+dz)).getBlock())).split(':')[1];n[k]=(n[k]||0)+1;}var s=[];for(var k in n)s.push(k+'='+n[k]);var e=[];for(var q of l.getAllEntities()){var t=String(lcBR.ENTITY_TYPE.getKey(q.getType()));if(t!='minecraft:player')e.push(t);}r='AFTER 5 '+s.join(' ')+' entities '+e.slice(0,8).join(',');}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
@@ -320,7 +332,9 @@ cmd /kill @e[type=!minecraft:player]
 cmd /fill 36 148 5 40 148 9 minecraft:stone
 cmd /tp @s 38.5 149 5.5 0 45
 wait 10
-expect ^USE :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();lcHold(p,lcItem('Mercurial Eye'.replace('~',"'")));lcChatN=0;var a=lcUseOn(p,l,38,148,7);var b=String(p.gameMode.useItem(p,l,p.getMainHandItem(),lcHand.MAIN_HAND));r='USE 6 '+a+' '+b;}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+js (function(){server.executeBlocking(function(){var p=server.getPlayerList().getPlayers().get(0);lcHold(p,lcItem('Mercurial Eye'.replace('~',"'")));});return 'held';})()
+wait 5
+expect ^USE :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();lcChatN=0;var a=lcUseOn(p,l,38,148,7);var b=String(p.gameMode.useItem(p,l,p.getMainHandItem(),lcHand.MAIN_HAND));r='USE 6 '+a+' '+b;}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
 wait 15
 shot pe-use06
 expect ^AFTER :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();var n={};for(var dx=-2;dx<=2;dx++)for(var dy=-2;dy<=2;dy++)for(var dz=-2;dz<=2;dz++){var k=String(lcBR.BLOCK.getKey(l.getBlockState(new lcBP(38+dx,148+dy,7+dz)).getBlock())).split(':')[1];n[k]=(n[k]||0)+1;}var s=[];for(var k in n)s.push(k+'='+n[k]);var e=[];for(var q of l.getAllEntities()){var t=String(lcBR.ENTITY_TYPE.getKey(q.getType()));if(t!='minecraft:player')e.push(t);}r='AFTER 6 '+s.join(' ')+' entities '+e.slice(0,8).join(',');}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
@@ -328,7 +342,9 @@ cmd /kill @e[type=!minecraft:player]
 cmd /fill 42 148 5 46 148 9 minecraft:stone
 cmd /tp @s 44.5 149 5.5 0 45
 wait 10
-expect ^USE :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();lcHold(p,lcItem('Divining Rod (low)'.replace('~',"'")));lcChatN=0;var a=lcUseOn(p,l,44,148,7);var b=String(p.gameMode.useItem(p,l,p.getMainHandItem(),lcHand.MAIN_HAND));r='USE 7 '+a+' '+b;}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+js (function(){server.executeBlocking(function(){var p=server.getPlayerList().getPlayers().get(0);lcHold(p,lcItem('Divining Rod (low)'.replace('~',"'")));});return 'held';})()
+wait 5
+expect ^USE :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();lcChatN=0;var a=lcUseOn(p,l,44,148,7);var b=String(p.gameMode.useItem(p,l,p.getMainHandItem(),lcHand.MAIN_HAND));r='USE 7 '+a+' '+b;}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
 wait 15
 shot pe-use07
 expect ^AFTER :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();var n={};for(var dx=-2;dx<=2;dx++)for(var dy=-2;dy<=2;dy++)for(var dz=-2;dz<=2;dz++){var k=String(lcBR.BLOCK.getKey(l.getBlockState(new lcBP(44+dx,148+dy,7+dz)).getBlock())).split(':')[1];n[k]=(n[k]||0)+1;}var s=[];for(var k in n)s.push(k+'='+n[k]);var e=[];for(var q of l.getAllEntities()){var t=String(lcBR.ENTITY_TYPE.getKey(q.getType()));if(t!='minecraft:player')e.push(t);}r='AFTER 7 '+s.join(' ')+' entities '+e.slice(0,8).join(',');}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
@@ -336,7 +352,9 @@ cmd /kill @e[type=!minecraft:player]
 cmd /fill 48 148 5 52 148 9 minecraft:stone
 cmd /tp @s 50.5 149 5.5 0 45
 wait 10
-expect ^USE :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();lcHold(p,lcItem('Hyperkinetic Lens'.replace('~',"'")));lcChatN=0;var a=lcUseOn(p,l,50,148,7);var b=String(p.gameMode.useItem(p,l,p.getMainHandItem(),lcHand.MAIN_HAND));r='USE 8 '+a+' '+b;}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+js (function(){server.executeBlocking(function(){var p=server.getPlayerList().getPlayers().get(0);lcHold(p,lcItem('Hyperkinetic Lens'.replace('~',"'")));});return 'held';})()
+wait 5
+expect ^USE :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();lcChatN=0;var a=lcUseOn(p,l,50,148,7);var b=String(p.gameMode.useItem(p,l,p.getMainHandItem(),lcHand.MAIN_HAND));r='USE 8 '+a+' '+b;}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
 wait 15
 shot pe-use08
 expect ^AFTER :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();var n={};for(var dx=-2;dx<=2;dx++)for(var dy=-2;dy<=2;dy++)for(var dz=-2;dz<=2;dz++){var k=String(lcBR.BLOCK.getKey(l.getBlockState(new lcBP(50+dx,148+dy,7+dz)).getBlock())).split(':')[1];n[k]=(n[k]||0)+1;}var s=[];for(var k in n)s.push(k+'='+n[k]);var e=[];for(var q of l.getAllEntities()){var t=String(lcBR.ENTITY_TYPE.getKey(q.getType()));if(t!='minecraft:player')e.push(t);}r='AFTER 8 '+s.join(' ')+' entities '+e.slice(0,8).join(',');}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
@@ -344,7 +362,9 @@ cmd /kill @e[type=!minecraft:player]
 cmd /fill 54 148 5 58 148 9 minecraft:stone
 cmd /tp @s 56.5 149 5.5 0 45
 wait 10
-expect ^USE :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();lcHold(p,lcItem('Nova Catalyst'.replace('~',"'")));lcChatN=0;var a=lcUseOn(p,l,56,148,7);var b=String(p.gameMode.useItem(p,l,p.getMainHandItem(),lcHand.MAIN_HAND));r='USE 9 '+a+' '+b;}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+js (function(){server.executeBlocking(function(){var p=server.getPlayerList().getPlayers().get(0);lcHold(p,lcItem('Nova Catalyst'.replace('~',"'")));});return 'held';})()
+wait 5
+expect ^USE :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();lcChatN=0;var a=lcUseOn(p,l,56,148,7);var b=String(p.gameMode.useItem(p,l,p.getMainHandItem(),lcHand.MAIN_HAND));r='USE 9 '+a+' '+b;}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
 wait 15
 shot pe-use09
 expect ^AFTER :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();var n={};for(var dx=-2;dx<=2;dx++)for(var dy=-2;dy<=2;dy++)for(var dz=-2;dz<=2;dz++){var k=String(lcBR.BLOCK.getKey(l.getBlockState(new lcBP(56+dx,148+dy,7+dz)).getBlock())).split(':')[1];n[k]=(n[k]||0)+1;}var s=[];for(var k in n)s.push(k+'='+n[k]);var e=[];for(var q of l.getAllEntities()){var t=String(lcBR.ENTITY_TYPE.getKey(q.getType()));if(t!='minecraft:player')e.push(t);}r='AFTER 9 '+s.join(' ')+' entities '+e.slice(0,8).join(',');}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
@@ -352,7 +372,9 @@ cmd /kill @e[type=!minecraft:player]
 cmd /fill 60 148 5 64 148 9 minecraft:stone
 cmd /tp @s 62.5 149 5.5 0 45
 wait 10
-expect ^USE :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();lcHold(p,lcItem('Water Orb'.replace('~',"'")));lcChatN=0;var a=lcUseOn(p,l,62,148,7);var b=String(p.gameMode.useItem(p,l,p.getMainHandItem(),lcHand.MAIN_HAND));r='USE 10 '+a+' '+b;}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+js (function(){server.executeBlocking(function(){var p=server.getPlayerList().getPlayers().get(0);lcHold(p,lcItem('Water Orb'.replace('~',"'")));});return 'held';})()
+wait 5
+expect ^USE :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();lcChatN=0;var a=lcUseOn(p,l,62,148,7);var b=String(p.gameMode.useItem(p,l,p.getMainHandItem(),lcHand.MAIN_HAND));r='USE 10 '+a+' '+b;}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
 wait 15
 shot pe-use10
 expect ^AFTER :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();var n={};for(var dx=-2;dx<=2;dx++)for(var dy=-2;dy<=2;dy++)for(var dz=-2;dz<=2;dz++){var k=String(lcBR.BLOCK.getKey(l.getBlockState(new lcBP(62+dx,148+dy,7+dz)).getBlock())).split(':')[1];n[k]=(n[k]||0)+1;}var s=[];for(var k in n)s.push(k+'='+n[k]);var e=[];for(var q of l.getAllEntities()){var t=String(lcBR.ENTITY_TYPE.getKey(q.getType()));if(t!='minecraft:player')e.push(t);}r='AFTER 10 '+s.join(' ')+' entities '+e.slice(0,8).join(',');}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
@@ -360,14 +382,16 @@ cmd /kill @e[type=!minecraft:player]
 cmd /fill 66 148 5 70 148 9 minecraft:stone
 cmd /tp @s 68.5 149 5.5 0 45
 wait 10
-expect ^USE :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();lcHold(p,lcItem('Interdiction Torch'.replace('~',"'")));lcChatN=0;var a=lcUseOn(p,l,68,148,7);var b=String(p.gameMode.useItem(p,l,p.getMainHandItem(),lcHand.MAIN_HAND));r='USE 11 '+a+' '+b;}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+js (function(){server.executeBlocking(function(){var p=server.getPlayerList().getPlayers().get(0);lcHold(p,lcItem('Interdiction Torch'.replace('~',"'")));});return 'held';})()
+wait 5
+expect ^USE :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();lcChatN=0;var a=lcUseOn(p,l,68,148,7);var b=String(p.gameMode.useItem(p,l,p.getMainHandItem(),lcHand.MAIN_HAND));r='USE 11 '+a+' '+b;}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
 wait 15
 shot pe-use11
 expect ^AFTER :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();var n={};for(var dx=-2;dx<=2;dx++)for(var dy=-2;dy<=2;dy++)for(var dz=-2;dz<=2;dz++){var k=String(lcBR.BLOCK.getKey(l.getBlockState(new lcBP(68+dx,148+dy,7+dz)).getBlock())).split(':')[1];n[k]=(n[k]||0)+1;}var s=[];for(var k in n)s.push(k+'='+n[k]);var e=[];for(var q of l.getAllEntities()){var t=String(lcBR.ENTITY_TYPE.getKey(q.getType()));if(t!='minecraft:player')e.push(t);}r='AFTER 11 '+s.join(' ')+' entities '+e.slice(0,8).join(',');}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
 expect ^PED\s.*Pedestal :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();r='PED '+lcPlace(p,l,'Dark Matter Pedestal',75,3);lcHold(p,lcItem('Volcanite Amulet'));lcUseOn(p,l,75,149,3);r+=' '+lcNbt(l,75,149,3);}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
 cmd /weather rain
 wait 40
-expect ^RAIN :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();p.teleportTo(75.5,149,0.5);lcHold(p,lcSK.EMPTY);lcUseOn(p,l,75,149,3);r='RAIN '+l.isRaining()+' '+lcNbt(l,75,149,3);}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+expect ^RAIN :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();p.teleportTo(75.5,149,0.5);lcHold(p,lcSK.EMPTY);p.setShiftKeyDown(true);lcUseOn(p,l,75,149,3);p.setShiftKeyDown(false);var m=p.containerMenu;var put=function(i,st){m.setCarried(st);m.clicked(i,0,lcT('net.minecraft.world.inventory.ClickType').PICKUP,p);m.setCarried(lcSK.EMPTY);};put(0,lcItem('Volcanite Amulet'));p.closeContainer();lcUseOn(p,l,75,149,3);r='RAIN '+l.isRaining()+' '+lcNbt(l,75,149,3);}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
 cmd /tp @s 75.5 150 -0.5 0 20
 wait 200
 shot pe-pedestal

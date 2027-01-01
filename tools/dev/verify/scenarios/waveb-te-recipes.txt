@@ -20,7 +20,7 @@ cmd /fill -20 149 -20 20 156 20 minecraft:air
 cmd /tp @s 0.5 149 0.5 0 20
 wait 40
 expect ^COUNT :: "COUNT "+L751.stacks("thermalexpansion").length+" "+L751.stacks("thermalfoundation").length
-expect ^RECIPES Redstone Furnace [1-9] :: WB.recipesFor("Redstone Furnace")
+expect ^RECIPES Redstone Furnace .Basic. [1-9] :: WB.recipesFor("Redstone Furnace (Basic)")
 expect ^RECIPES Leadstone Energy Cell [1-9] :: WB.recipesFor("Leadstone Energy Cell")
 expect ^RECIPES Hardened Energy Cell [1-9] :: WB.recipesFor("Hardened Energy Cell")
 expect ^RECIPES Tesseract [1-9] :: WB.recipesFor("Tesseract")
