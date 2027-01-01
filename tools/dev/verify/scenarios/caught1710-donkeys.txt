@@ -1,0 +1,54 @@
+# A donkey in the things players catch mobs with in 1.7.10: a safari net (MineFactory Reloaded), a soul vial (Ender IO), a golden lasso (Extra Utilities).
+# Up to 0.6.3 it came out of a net or a vial as a plain horse, without its chest: 1.7.10's name for it, "EntityHorse", says no more. Each is caught by the
+# item's own method and let go by it, once as caught now and once from a copy that lacks what 0.6.3 did not write; before and after a restart.
+# judge: caught1710-first, caught1710-again: every animal is a donkey with a saddle and a chest, no horse.
+mods: 1.7.10 CoFHCore-[1.7.10]3.1.4-329
+mods: 1.7.10 MineFactoryReloaded-
+mods: 1.7.10 EnderCore-1.7.10-0.2.0.39
+mods: 1.7.10 EnderIO-1.7.10-2.3.0.429
+mods: 1.7.10 extrautilities-1.2.12
+world: minecraft:flat
+failures: all
+cmd /gamemode survival @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /difficulty normal
+cmd /time set midnight
+cmd /fill -2 120 -6 22 120 8 minecraft:stone
+cmd /fill -2 127 -6 22 127 8 minecraft:glowstone
+cmd /tp @s 9.5 121 7.5 180 15
+cmd /effect give @s minecraft:resistance 1000 4 true
+wait 40
+cmd /summon minecraft:donkey 1.5 121 0.5 {NoAI:1b,CustomName:'"Pack"',Health:12f,Tame:1b,Owner:[I;1,2,3,4],ChestedHorse:1b,SaddleItem:{id:"minecraft:saddle",count:1},Items:[{Slot:0b,id:"minecraft:diamond",count:5},{Slot:14b,id:"minecraft:stick",count:7}]}
+cmd /summon minecraft:donkey 5.5 121 0.5 {NoAI:1b,CustomName:'"Pack"',Health:12f,Tame:1b,Owner:[I;1,2,3,4],ChestedHorse:1b,SaddleItem:{id:"minecraft:saddle",count:1},Items:[{Slot:0b,id:"minecraft:diamond",count:5},{Slot:14b,id:"minecraft:stick",count:7}]}
+cmd /summon minecraft:donkey 9.5 121 0.5 {NoAI:1b,CustomName:'"Pack"',Health:12f,Tame:1b,Owner:[I;1,2,3,4],ChestedHorse:1b,SaddleItem:{id:"minecraft:saddle",count:1},Items:[{Slot:0b,id:"minecraft:diamond",count:5},{Slot:14b,id:"minecraft:stick",count:7}]}
+wait 20
+js lcN='legacyconnector.v1_7_10.net.minecraft.';lcFull=[];lcS=function(f){var o='not run';server.executeBlocking(function(){try{o=String(f(server.overworld()));}catch(e){o='error '+e;}});log.info('CREATURES '+o);return o;};lcA=Java.type('net.minecraft.world.phys.AABB');lcH=Java.type('net.minecraft.world.entity.animal.horse.AbstractHorse');lcAll=function(l){return l.getEntities(null,new lcA(-2,119,-6,23,126,8));};lcPlayer=function(){return Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge').wrap(server.getPlayerList().getPlayers().get(0));};'ready'
+js lcSay=function(e){return e.getType().toShortString()+' '+(e.getCustomName()==null?'-':e.getCustomName().getString())+' '+e.getHealth().toFixed(1)+' tame '+e.isTamed()+' '+e.getOwnerUUID()+' '+e.getSlot(400).get()+', '+e.getSlot(500).get()+', '+e.getSlot(514).get();};lcLive=function(k){return lcS(function(l){var n=0,r=[],it=lcAll(l).iterator();while(it.hasNext()){var e=it.next();if(!(e instanceof lcH))continue;var s=lcSay(e);if(s=='donkey Pack 12.0 tame true 00000001-0000-0002-0000-000300000004 1 minecraft:saddle, 5 minecraft:diamond, 7 minecraft:stick')n++;else r.push(s);}return k+' whole '+n+' other '+r.length+' '+r.join('; ');});};'ready'
+expect ^BEFORE whole 3 other 0 *$ :: lcLive('BEFORE')
+js lcItems=[Java.type('powercrystals.minefactoryreloaded.setup.MFRThings').safariNetItem,Java.type('crazypants.enderio.EnderIO').itemSoulVessel,Java.type('com.rwtema.extrautils.ExtraUtils').goldenLasso];lcSt=Java.type(lcN+'item.ItemStack');'items '+lcItems.length
+# the items' own way: what right-clicking the animal calls; a vial puts the full one into the inventory, the other two fill the one in the hand
+js lcCatch=lcS(function(l){var p=lcPlayer(),W=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge'),all=[],it=lcAll(l).iterator(),r=[];while(it.hasNext()){var e=it.next();if(e instanceof lcH)all.push(e);}all.sort(function(a,b){return a.getX()-b.getX();});p.mcc$player().getInventory().clearContent();for(var i=0;i<3;i++){var s=new lcSt(lcItems[i],1,0);p.inventory.setInventorySlotContents(0,s);var ok=lcItems[i].itemInteractionForEntity(s,p,W.wrap(all[i]));var full=null;for(var k=0;k<36&&full==null;k++){var x=p.inventory.getStackInSlot(k);if(x!=null&&x.getItem()==lcItems[i]&&x.hasTagCompound()&&x.getTagCompound().hasKey('id'))full=x.copy();}if(full==null&&s.hasTagCompound()&&s.getTagCompound().hasKey('id'))full=s.copy();p.mcc$player().getInventory().clearContent();r.push(full==null?'nothing ('+ok+')':full.getTagCompound().getString('id'));lcFull[i]=full;}return 'CAUGHT '+r.join(', ');})
+expect ^CAUGHT [^,(]+, [^,(]+, [^,(]+$ :: lcCatch
+wait 20
+expect ^GONE whole 0 other 0 *$ :: lcLive('GONE')
+# six into the inventory: each as caught, and a copy as 0.6.3 left it
+js lcStore=lcS(function(l){var p=lcPlayer();for(var i=0;i<3;i++){var o=lcFull[i].copy(),t=o.getTagCompound();t.removeTag('LegacyConnectorKind');var w=t.hasKey('LegacyConnectorOld')?t.getCompoundTag('LegacyConnectorOld'):null;['Type','OwnerUUID'].forEach(function(k){t.removeTag(k);if(w!=null)w.removeTag(k);});p.inventory.setInventorySlotContents(i,lcFull[i].copy());p.inventory.setInventorySlotContents(3+i,o);}return 'stored';})
+js lcGo=function(z){return lcS(function(l){var p=lcPlayer(),w=Java.type(lcN+'world.World').mcc$wrap(l),n=0;for(var i=0;i<6;i++){var s=p.inventory.getStackInSlot(i);if(s==null)continue;s=s.copy();var h=p.inventory.getStackInSlot(8);p.inventory.currentItem=8;p.inventory.setInventorySlotContents(8,s);var x=Math.floor(i*3.5),before=lcCount(l);s.getItem().onItemUse(s,p,w,x,120,Math.floor(z),1,0.5,1.0,0.5);p.inventory.setInventorySlotContents(8,null);lcAll(l).forEach(function(e){if(e instanceof lcH){e.setNoAi(true);e.setYRot(0);e.setYBodyRot(0);e.setYHeadRot(0);}});n+=lcCount(l)-before;}return 'OUT '+n;});};lcCount=function(l){var n=0;lcAll(l).forEach(function(e){if(e instanceof lcH)n++;});return n;};'ready'
+js lcOut1=lcGo(-3.0)
+expect ^OUT 6$ :: lcOut1
+wait 20
+expect ^FIRST whole 6 other 0 *$ :: lcLive('FIRST')
+shot caught1710-first
+restart
+wait 40
+js lcN='legacyconnector.v1_7_10.net.minecraft.';lcFull=[];lcS=function(f){var o='not run';server.executeBlocking(function(){try{o=String(f(server.overworld()));}catch(e){o='error '+e;}});log.info('CREATURES '+o);return o;};lcA=Java.type('net.minecraft.world.phys.AABB');lcH=Java.type('net.minecraft.world.entity.animal.horse.AbstractHorse');lcAll=function(l){return l.getEntities(null,new lcA(-2,119,-6,23,126,8));};lcPlayer=function(){return Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge').wrap(server.getPlayerList().getPlayers().get(0));};'ready'
+js lcSay=function(e){return e.getType().toShortString()+' '+(e.getCustomName()==null?'-':e.getCustomName().getString())+' '+e.getHealth().toFixed(1)+' tame '+e.isTamed()+' '+e.getOwnerUUID()+' '+e.getSlot(400).get()+', '+e.getSlot(500).get()+', '+e.getSlot(514).get();};lcLive=function(k){return lcS(function(l){var n=0,r=[],it=lcAll(l).iterator();while(it.hasNext()){var e=it.next();if(!(e instanceof lcH))continue;var s=lcSay(e);if(s=='donkey Pack 12.0 tame true 00000001-0000-0002-0000-000300000004 1 minecraft:saddle, 5 minecraft:diamond, 7 minecraft:stick')n++;else r.push(s);}return k+' whole '+n+' other '+r.length+' '+r.join('; ');});};'ready'
+expect ^KEPT whole 6 other 0 *$ :: lcLive('KEPT')
+js lcGo=function(z){return lcS(function(l){var p=lcPlayer(),w=Java.type(lcN+'world.World').mcc$wrap(l),n=0;for(var i=0;i<6;i++){var s=p.inventory.getStackInSlot(i);if(s==null)continue;s=s.copy();var h=p.inventory.getStackInSlot(8);p.inventory.currentItem=8;p.inventory.setInventorySlotContents(8,s);var x=Math.floor(i*3.5),before=lcCount(l);s.getItem().onItemUse(s,p,w,x,120,Math.floor(z),1,0.5,1.0,0.5);p.inventory.setInventorySlotContents(8,null);lcAll(l).forEach(function(e){if(e instanceof lcH){e.setNoAi(true);e.setYRot(0);e.setYBodyRot(0);e.setYHeadRot(0);}});n+=lcCount(l)-before;}return 'OUT '+n;});};lcCount=function(l){var n=0;lcAll(l).forEach(function(e){if(e instanceof lcH)n++;});return n;};'ready'
+js lcOut2=lcGo(2.0)
+expect ^OUT 6$ :: lcOut2
+wait 20
+expect ^AGAIN whole 12 other 0 *$ :: lcLive('AGAIN')
+shot caught1710-again
+logabsent NoSuchMethodError
