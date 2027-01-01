@@ -39,8 +39,8 @@ import org.slf4j.LoggerFactory;
  */
 public final class VanillaRecipes1710 {
     private static final Logger LOG = LoggerFactory.getLogger("LegacyConnector/Recipes");
-    /** The views as mods of a release find them, and the recipe manager they are of. */
-    private record Shown(Object manager, List<IRecipe> views) {}
+    /** The views as mods of a release find them, and the table they are of: {@code replaceRecipes} makes another one in the same manager. */
+    private record Shown(Object table, List<IRecipe> views) {}
 
     private static final Map<Form, Shown> SHOWN = new java.util.concurrent.ConcurrentHashMap<>();
     /** The recipes of modern mods and data packs: the same views for every release. */
@@ -111,13 +111,14 @@ public final class VanillaRecipes1710 {
         var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
         if (server == null) return fromPack(form);
         var manager = server.getRecipeManager();
+        Object table = manager.getRecipes();
         Shown cached = SHOWN.get(form);
-        if (cached != null && cached.manager == manager) return cached.views;
+        if (cached != null && cached.table == table) return cached.views;
         synchronized (VanillaRecipes1710.class) {
             cached = SHOWN.get(form);
-            if (cached != null && cached.manager == manager) return cached.views;
-            SHOWN.values().removeIf(s -> s.manager != manager);
-            boolean first = others == null || others.manager != manager;
+            if (cached != null && cached.table == table) return cached.views;
+            SHOWN.values().removeIf(s -> s.table != table);
+            boolean first = others == null || others.table != table;
             List<IRecipe> out = new ArrayList<>(), replaced = new ArrayList<>(), modern = new ArrayList<>();
             int failed = 0;
             for (RecipeHolder<CraftingRecipe> holder : manager.getAllRecipesFor(RecipeType.CRAFTING)) {
@@ -136,10 +137,10 @@ public final class VanillaRecipes1710 {
                     failed++;
                 }
             }
-            if (first) others = new Shown(manager, modern);
+            if (first) others = new Shown(table, modern);
             out.addAll(replaced);
             out.addAll(others.views);
-            cached = new Shown(manager, List.copyOf(out));
+            cached = new Shown(table, List.copyOf(out));
             SHOWN.put(form, cached);
             LOG.info("Offering {} vanilla and modern crafting recipes to legacy mods through CraftingManager.getRecipeList() ({} not convertible)", out.size(), failed);
             return cached.views;
@@ -154,7 +155,7 @@ public final class VanillaRecipes1710 {
         var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
         if (server == null || !server.isSameThread()) return false;
         Shown now = SHOWN.get(form);
-        return now == null || now.manager != server.getRecipeManager() || now.views != shown;
+        return now == null || now.table != server.getRecipeManager().getRecipes() || now.views != shown;
     }
 
     private static boolean isOre(IRecipe view) {

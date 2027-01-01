@@ -1,8 +1,10 @@
 package org.kylebeep.legacyconnector.core.recipe;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
 import java.util.Map;
@@ -25,6 +27,7 @@ import org.kylebeep.legacyconnector.Allocated;
 import org.kylebeep.legacyconnector.BlocksLevel;
 import org.kylebeep.legacyconnector.GameForTests;
 import org.kylebeep.legacyconnector.v1_7_10.bridge.RecipeBridge;
+import org.kylebeep.legacyconnector.v1_7_10.bridge.VanillaRecipes1710;
 import org.kylebeep.legacyconnector.vb1_7_3.RecipesB173;
 
 /** One recipe manager can get another table of recipes; what was answered from the table before no longer counts. */
@@ -116,5 +119,26 @@ class RecipeTableReplacedTest {
         var found = (RecipeHolder<?>) holder.invoke(null, type, now);
         assertEquals(otherId, found.id());
         assertSame(now, found.value());
+    }
+
+    private static RecipeHolder<?> crafting(String name, Item from) {
+        return new RecipeHolder<>(ResourceLocation.fromNamespaceAndPath("test", name), new net.minecraft.world.item.crafting.ShapelessRecipe("",
+                net.minecraft.world.item.crafting.CraftingBookCategory.MISC, new ItemStack(Items.STICK), net.minecraft.core.NonNullList.of(Ingredient.EMPTY, Ingredient.of(from))));
+    }
+
+    /** What is read between a reload and the recipes the layer adds after it must not stay. */
+    @Test
+    void theCraftingListFollowsTheTable() {
+        var form = org.kylebeep.legacyconnector.v1_7_10.bridge.VanillaOreForms1710.Form.V1_7_10;
+        manager.replaceRecipes(List.of(crafting("one", Items.DIRT)));
+        var first = VanillaRecipes1710.views(form);
+        assertEquals(1, first.size());
+        assertSame(first, VanillaRecipes1710.views(form), "the same table, the same list");
+        assertFalse(VanillaRecipes1710.changed(form, first));
+        manager.replaceRecipes(List.of(crafting("one", Items.DIRT), crafting("two", Items.SAND)));
+        assertTrue(VanillaRecipes1710.changed(form, first));
+        var second = VanillaRecipes1710.views(form);
+        assertEquals(2, second.size());
+        assertFalse(VanillaRecipes1710.changed(form, second));
     }
 }
