@@ -241,4 +241,24 @@ class LivingWithoutHost1122Test {
         handedOver(ogre);
         isEquipped(ogre);
     }
+
+    /** 1.12 only marked a removed mob dead; a mod that catches one may save it after that. */
+    @Test
+    void oneAModRemovedKeepsItsEffects() throws Exception {
+        keepsItsEffect((world, ogre) -> ogre.setDead());
+        keepsItsEffect(World::removeEntity);
+        keepsItsEffect(World::removeEntityDangerously);
+    }
+
+    private static void keepsItsEffect(java.util.function.BiConsumer<World, Entity> removal) throws Exception {
+        var ogre = equipped();
+        var world = real();
+        Entity.mcc$set$world(ogre, world);
+        assertTrue(world.spawnEntity(ogre));
+        removal.accept(world, ogre);
+        assertTrue(ogre.mcc$entity.isRemoved());
+        assertTrue(ogre.isPotionActive(MobEffects.SPEED));
+        assertEquals(1, ogre.getActivePotionEffect(MobEffects.SPEED).getAmplifier());
+        assertEquals(1, ogre.getActivePotionEffects().size());
+    }
 }
