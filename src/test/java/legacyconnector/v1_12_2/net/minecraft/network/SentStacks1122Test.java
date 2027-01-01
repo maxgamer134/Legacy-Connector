@@ -89,6 +89,18 @@ class SentStacks1122Test {
         crosses(sword);
     }
 
+    /** Slots of mods hold more than a byte counts: 200 came back as -56, and 256 as nothing. */
+    @Test
+    void aCountOverAByteArrives() throws Exception {
+        for (int count : new int[] {1, 127, 128, 200, 256, 100000}) {
+            crosses(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.COBBLESTONE, count));
+            crosses(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.ECHO_SHARD, count));
+        }
+        ByteBuf buffer = Unpooled.buffer();
+        ByteBufUtils.writeItemStack(buffer, Stacks1122.fromModern(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.COBBLESTONE, 200)));
+        assertNull(ByteBufUtils.readItemStack(buffer).getTagCompound(), "the mod sees no tag of ours");
+    }
+
     @Test
     void theExtraKeyIsTakenOutAgain() throws Exception {
         ItemStack ore = Stacks1122.fromModern(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DEEPSLATE_IRON_ORE));

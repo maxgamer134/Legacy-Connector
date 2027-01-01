@@ -7,6 +7,12 @@ import net.minecraft.world.food.FoodData;
 /** View over the player's modern {@link FoodData}. */
 public class FoodStats {
     private FoodData mcc$food;
+    /**
+     * The player these belong to, or null. The game's class had no such field; a hunger mod whose events need the player looks for one of this name by
+     * reflection (servers that patch the class have it) and refuses to work without.
+     */
+    @SuppressWarnings("unused")
+    private legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayer entityplayer;
 
     /** Phantom fields: accesses are redirected to the {@code mcc$get$}/{@code mcc$set$} accessors below. */
     @Deprecated
@@ -69,7 +75,12 @@ public class FoodStats {
     }
 
     public FoodStats(FoodData food) {
+        this(food, null);
+    }
+
+    public FoodStats(FoodData food, legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayer player) {
         this.mcc$food = food;
+        this.entityplayer = player;
     }
 
     /** The player's world was left: the numbers stay as they are, the player's own food data (which knows the player) goes. A mod's own food data stays. */
@@ -80,6 +91,7 @@ public class FoodStats {
         net.minecraft.world.food.FoodData last = new net.minecraft.world.food.FoodData();
         last.readAdditionalSaveData(now);
         mcc$food = last;
+        entityplayer = null;
     }
 
     public FoodData mcc$modern() {

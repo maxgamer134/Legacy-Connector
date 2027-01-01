@@ -1,0 +1,15 @@
+# A 1.7.10 coremod whose plugin loads a second plugin of its jar with FML's private CoreModManager.loadCoreMod (CompatLib): the plugin does not fail at the start, its
+# class transformers are applied, and the game runs with it, in a new and a reopened world.
+mods: 1.7.10 compatlib-1.7.10
+failures: all
+wait 40
+expect ^alive$ :: mc.level != null && mc.player != null ? 'alive' : 'gone'
+expect ^loaded 1 of 1$ :: var C=Java.type('java.lang.Class'),L=Java.type('java.lang.Thread').currentThread().getContextClassLoader();function K(n){return C.forName(n,true,L);}var n=['compatlib'],k=0;for(var i=0;i<n.length;i++){if(K('legacyconnector.v1_7_10.cpw.mods.fml.common.Loader').static.isModLoaded(n[i]))k++;}'loaded '+k+' of '+n.length
+expect ^plugin failed 0 transformers [34]$ :: var t=String(Java.type('java.nio.file.Files').readString(Java.type('java.nio.file.Path').of('logs/latest.log'))).split('\n');var f=0,n={};for(var i=0;i<t.length;i++){if(/coremod plugin space\.libs\.\S+ of .* failed/.test(t[i]))f++;if(/legacy coremod class transformer\(s\)/.test(t[i])){var m=t[i].match(/space\.libs\.asm\.\w+/g)||[];for(var k=0;k<m.length;k++)n[m[k]]=1;}}'plugin failed '+f+' transformers '+Object.keys(n).length
+expect ^said  :: var t=String(Java.type('java.nio.file.Files').readString(Java.type('java.nio.file.Path').of('logs/latest.log'))).split('\n');var o=[];for(var i=0;i<t.length&&o.length<12;i++)if(/legacy coremod class transformer|space\.libs|Late Transformer/.test(t[i])&&/Legacy Connector|CompatLib/.test(t[i]))o.push(t[i].substring(0,500));'said '+o.join(' ~ ')
+cmd /setblock ~ ~3 ~ minecraft:stone
+wait 20
+reload
+wait 40
+expect ^alive$ :: mc.level != null && mc.player != null ? 'alive' : 'gone'
+logabsent coremod plugin space\.libs\.\S+ of .* failed

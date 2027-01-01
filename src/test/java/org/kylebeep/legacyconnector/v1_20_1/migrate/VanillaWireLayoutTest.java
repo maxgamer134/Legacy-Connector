@@ -55,6 +55,20 @@ class VanillaWireLayoutTest {
         assertFalse(buf.isReadable(), "nothing left over");
     }
 
+    /** A mod's slot holds more than the one byte of 1.20.1's form, and more than a saved stack may. */
+    @Test
+    void aCountOverAByteArrives() {
+        for (int count : new int[] {1, 64, 99, 127, 128, 200, 256, 100000}) {
+            FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
+            MiscCompat.writeItem(buf, new ItemStack(Items.COBBLESTONE, count));
+            ItemStack read = MiscCompat.readItem(buf);
+            assertEquals(count, read.getCount());
+            assertEquals(Items.COBBLESTONE, read.getItem());
+            org.junit.jupiter.api.Assertions.assertTrue(read.getComponentsPatch().isEmpty(), "nothing of ours stays on it");
+            assertFalse(buf.isReadable());
+        }
+    }
+
     /** The reader has one layout for every smithing recipe, so a recipe with a template goes out in it too. */
     @Test
     @SuppressWarnings({"unchecked", "rawtypes"})

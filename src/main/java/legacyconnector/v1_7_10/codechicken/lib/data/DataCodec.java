@@ -14,6 +14,8 @@ import net.minecraft.nbt.NbtIo;
 
 /** Shared wire formats of the composite values (NBT, item and fluid stacks) the data streams read and write. */
 final class DataCodec {
+    private static final String COUNT = "mcc:count";
+
     private DataCodec() {}
 
     static MCDataOutput writeTag(MCDataOutput out, NBTTagCompound tag) {
@@ -52,13 +54,16 @@ final class DataCodec {
         out.writeBoolean(true);
         NBTTagCompound tag = new NBTTagCompound();
         stack.writeToNBT(tag);
+        if (stack.mcc$count() != (byte) stack.mcc$count()) tag.setInteger(COUNT, stack.mcc$count()); // the saved form's count is a byte
         return writeTag(out, tag);
     }
 
     static ItemStack readItemStack(MCDataInput in, boolean large) {
         if (!in.readBoolean()) return null;
         NBTTagCompound tag = readTag(in);
-        return tag == null ? null : ItemStack.loadItemStackFromNBT(tag);
+        ItemStack stack = tag == null ? null : ItemStack.loadItemStackFromNBT(tag);
+        if (stack != null && tag.hasKey(COUNT, 3)) stack.mcc$setCount(tag.getInteger(COUNT));
+        return stack;
     }
 
     static MCDataOutput writeFluidStack(MCDataOutput out, FluidStack fluid) {

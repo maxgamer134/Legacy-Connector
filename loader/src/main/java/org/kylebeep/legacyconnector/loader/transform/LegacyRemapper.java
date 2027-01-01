@@ -70,6 +70,19 @@ public final class LegacyRemapper extends Remapper {
             // log4j 2.0-beta9 (1.7.10) -> 2.x: the core helpers package became core.util.
             "org/apache/logging/log4j/core/helpers/", "org/apache/logging/log4j/core/util/");
 
+    /**
+     * The Google library (Guava, Gson) a mixin loader carried a copy of under Mixin's own package: {@code include} in SpongePowered's Mixin, {@code libraries}
+     * as well in the 1.7.10 ones (UniMixins). Mods import from there, mostly by an editor's completion. Those loaders are not loaded, so the plain library
+     * serves it. Null for every other name.
+     */
+    static String mixinLibrary(String name) {
+        if (!name.startsWith("org/spongepowered/")) return null;
+        for (String copy : new String[] {"org/spongepowered/libraries/", "org/spongepowered/include/"}) {
+            if (name.startsWith(copy + "com/google/")) return name.substring(copy.length());
+        }
+        return null;
+    }
+
     /** The package relocations as an array: {@link #map} runs for every type reference of every class, and iterating the map allocated an iterator each time. */
     private static final Map.Entry<String, String>[] JDK_PACKAGE_RELOCATION_LIST = JDK_PACKAGE_RELOCATIONS.entrySet().toArray(new Map.Entry[0]);
 
@@ -533,6 +546,8 @@ public final class LegacyRemapper extends Remapper {
         String jdk = JDK_RELOCATIONS.get(internalName);
         if (jdk != null) return jdk;
         if (FastutilConsumers.is(internalName)) return FastutilConsumers.PLAIN;
+        String library = mixinLibrary(internalName);
+        if (library != null && !ownedBySet(internalName)) return library;
         for (Map.Entry<String, String> e : JDK_PACKAGE_RELOCATION_LIST) {
             if (internalName.startsWith(e.getKey())) return e.getValue() + internalName.substring(e.getKey().length());
         }
@@ -562,6 +577,8 @@ public final class LegacyRemapper extends Remapper {
     String standIn(String name) {
         String jdk = JDK_RELOCATIONS.get(name);
         if (jdk != null) return jdk;
+        String library = mixinLibrary(name);
+        if (library != null) return library;
         for (Map.Entry<String, String> e : JDK_PACKAGE_RELOCATION_LIST) {
             if (name.startsWith(e.getKey())) return e.getValue() + name.substring(e.getKey().length());
         }

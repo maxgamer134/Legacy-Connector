@@ -2161,16 +2161,19 @@ public final class LegacyCoreModTransformers {
     /**
      * SpongePowered Mixin before 0.8 shipped ASM relocated to {@code org.spongepowered.asm.lib}, and 1.7.10 coremods written against it
      * (GTNH's) build their class writers from that package. The mixin loaders that provided it are not loaded here, so a coremod class outside
-     * Mixin itself is pointed at the real ASM, which those classes were a verbatim copy of.
+     * Mixin itself is pointed at the real ASM, which those classes were a verbatim copy of; the same for {@link LegacyRemapper#mixinLibrary}.
      */
     static byte[] mixinRelocatedAsm(byte[] bytes) {
-        if (!new String(bytes, java.nio.charset.StandardCharsets.ISO_8859_1).contains(MIXIN_ASM)) return bytes;
+        String text = new String(bytes, java.nio.charset.StandardCharsets.ISO_8859_1);
+        if (!text.contains(MIXIN_ASM) && !text.contains("org/spongepowered/libraries/") && !text.contains("org/spongepowered/include/")) return bytes;
         ClassReader reader = new ClassReader(bytes);
         if (reader.getClassName().startsWith("org/spongepowered/")) return bytes;
         ClassWriter writer = new ClassWriter(0);
         reader.accept(new ClassRemapper(writer, new Remapper() {
             @Override
             public String map(String internalName) {
+                String library = LegacyRemapper.mixinLibrary(internalName);
+                if (library != null) return library;
                 return internalName.startsWith(MIXIN_ASM) ? "org/objectweb/asm/" + internalName.substring(MIXIN_ASM.length()) : internalName;
             }
         }), 0);

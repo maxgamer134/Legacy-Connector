@@ -52,7 +52,13 @@ replays what the patch did instead. State: experimental; it is keyed by Minecraf
      patched `addStats(food item, stack)` way (a vanilla food's legacy view is an `ItemFood`), the cake, the peaceful heal and the item use length have
      places of their own (`FoodDataEatHook1710Mixin`, `PlayerFoodHook1710Mixin`, `CakeEatHookMixin`, `LivingUseLengthHookMixin`). The two 80s of
      `onUpdate` are two places (`HEAL_RATE`, `STARVATION_RATE`, keys with `=`): a coremod that patches both gets each hook once (the heal rate place
-     used to take both and chain them). Client scenario `applecore1710-hunger`.
+     used to take both and chain them). Client scenario `applecore1710-hunger`. AppleCore 3.3 and later replaces whole methods with mixins instead, which the
+     modern game does not run: for a jar with the API's implementation and no hook class the loader lists the layer's copy of the older hooks over the same
+     API (`transform/compat/AppleCoreHooks1710`, `compat/applecore/AppleCoreEvents`; client scenario `applecore1710-mixins`).
+   - Screen input (`CoremodSitesInput`, `CoremodSitesInput1122`): a hook in place of `handleMouseInput()` or `handleKeyboardInput()` inside
+     `GuiScreen.handleInput()`. Every mouse and key event of a hosted screen goes through it, a container screen then gets all its keys the old way (Escape
+     too), and a screen of the game offers its events through its stand-in. The hook makes the call itself when it lets the event through; what it throws is
+     not followed by a second call (`Site.standsOrThrows`). Not offered: mouse movement over the game's own screens. Client scenario `modularui2-1710-input`.
    - Instance hooks: a coremod that called a method on its own handler object (`Handler.get().method(...)`) has that method as its hook; the hook
      list's op column names the getter (`instance:<owner>.<name><desc>`, loader `CoremodHookDiscovery.INSTANCE`), and the place calls the getter for
      the receiver at every call (a handler made late is found). The diff can split such an edit where it kept an instruction of the method between

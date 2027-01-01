@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.List;
 import legacyconnector.v1_12_2.net.minecraft.client.Minecraft;
 import legacyconnector.v1_12_2.net.minecraft.item.ItemStack;
+import org.kylebeep.legacyconnector.v1_12_2.bridge.CoremodSitesInput1122;
 import org.kylebeep.legacyconnector.v1_12_2.client.InputEvent1122;
 import org.kylebeep.legacyconnector.v1_7_10.client.RenderContext;
 
@@ -277,7 +278,12 @@ public class GuiScreen extends Gui implements GuiYesNoCallback {
             } finally {
                 org.kylebeep.legacyconnector.core.client.MouseQueue.GAME.endHandling();
             }
-            mcc$input.take(); // an override that does not call this class
+            mcc$besideInput = true; // an override that does not call this class: what mods changed in this class's method is not part of it
+            try {
+                mcc$input.take();
+            } finally {
+                mcc$besideInput = false;
+            }
         } catch (IOException e) {
             throw new java.io.UncheckedIOException(e);
         }
@@ -412,6 +418,8 @@ public class GuiScreen extends Gui implements GuiYesNoCallback {
 
     // ------------------------------------------------------------------ entry points of the hosting modern screen
 
+    private boolean mcc$besideInput;
+
     /** Runs {@link #handleMouseInput} with one modern mouse event as LWJGL 2 state. */
     private void mcc$dispatchMouse(int x, int y, int button, boolean pressed, int wheel) {
         boolean outer = InputEvent1122.mouseDispatching;
@@ -435,7 +443,7 @@ public class GuiScreen extends Gui implements GuiYesNoCallback {
         legacyconnector.v1_7_10.org.lwjgl.input.Mouse.mcc$beginMotion();
         try {
             if (!mcc$post(new legacyconnector.v1_12_2.net.minecraftforge.client.event.GuiScreenEvent.MouseInputEvent.Pre(this))) {
-                handleMouseInput();
+                if (mcc$besideInput || !CoremodSitesInput1122.takes(CoremodSitesInput1122.MOUSE, this)) handleMouseInput();
                 mcc$post(new legacyconnector.v1_12_2.net.minecraftforge.client.event.GuiScreenEvent.MouseInputEvent.Post(this));
             }
         } catch (IOException e) {
@@ -489,7 +497,7 @@ public class GuiScreen extends Gui implements GuiYesNoCallback {
         InputEvent1122.eventKeyState = pressed;
         try {
             if (!mcc$post(new legacyconnector.v1_12_2.net.minecraftforge.client.event.GuiScreenEvent.KeyboardInputEvent.Pre(this))) {
-                handleKeyboardInput();
+                if (mcc$besideInput || !CoremodSitesInput1122.takes(CoremodSitesInput1122.KEY, this)) handleKeyboardInput();
                 mcc$post(new legacyconnector.v1_12_2.net.minecraftforge.client.event.GuiScreenEvent.KeyboardInputEvent.Post(this));
             }
         } catch (IOException e) {

@@ -311,6 +311,8 @@ public final class LateMixinLists1710 {
             public String map(String name) {
                 String to = STAND_INS.get(name);
                 if (to != null) return to;
+                String library = LegacyRemapper.mixinLibrary(name);
+                if (library != null) return library;
                 return name.startsWith("org/spongepowered/asm/lib/") ? "org/objectweb/asm/" + name.substring("org/spongepowered/asm/lib/".length()) : name;
             }
         }) {

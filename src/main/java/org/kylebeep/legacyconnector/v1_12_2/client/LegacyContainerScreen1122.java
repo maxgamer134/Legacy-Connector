@@ -1,5 +1,6 @@
 package org.kylebeep.legacyconnector.v1_12_2.client;
 
+import org.kylebeep.legacyconnector.v1_12_2.bridge.CoremodSitesInput1122;
 import org.kylebeep.legacyconnector.util.MergedHandlers;
 import legacyconnector.v1_12_2.net.minecraft.client.Minecraft;
 import legacyconnector.v1_12_2.net.minecraft.client.gui.GuiButton;
@@ -404,10 +405,21 @@ public class LegacyContainerScreen1122 extends AbstractContainerScreen<LegacyMen
         return super.mouseScrolled(x, y, scrollX, scrollY);
     }
 
+    /**
+     * The GUI handles keys itself, or a mod changed or watches what 1.12.2 did with the keys of every screen (a mixin or coremod in the base classes, a listener
+     * of Forge's keyboard events): both get them as 1.12.2 gave them.
+     */
+    private boolean legacyKeys() {
+        return legacy != null && !failed && (customKeys || CoremodSitesInput1122.KEY.active() || MergedHandlers.in(legacyconnector.v1_12_2.net.minecraft.client.gui.GuiScreen.class)
+                || MergedHandlers.in(GuiContainer.class)
+                || ScreenEvents1122.wants(legacyconnector.v1_12_2.net.minecraftforge.client.event.GuiScreenEvent.KeyboardInputEvent.Pre.class)
+                || ScreenEvents1122.wants(legacyconnector.v1_12_2.net.minecraftforge.client.event.GuiScreenEvent.KeyboardInputEvent.Post.class));
+    }
+
     /** Screens with their own key handling see every key (their base keyTyped closes on Escape or the inventory key, as 1.12's did). */
     @Override
     public boolean keyPressed(int key, int scanCode, int modifiers) {
-        if (customKeys && !failed) {
+        if (legacyKeys()) {
             guard(() -> keys.keyPressed(legacy, key, modifiers));
             return true;
         }
@@ -416,13 +428,13 @@ public class LegacyContainerScreen1122 extends AbstractContainerScreen<LegacyMen
 
     @Override
     public boolean keyReleased(int key, int scanCode, int modifiers) {
-        if (customKeys && !failed) guard(() -> keys.keyReleased(legacy, key));
+        if (legacyKeys()) guard(() -> keys.keyReleased(legacy, key));
         return super.keyReleased(key, scanCode, modifiers);
     }
 
     @Override
     public boolean charTyped(char c, int modifiers) {
-        if (customKeys && !failed) {
+        if (legacyKeys()) {
             guard(() -> keys.charTyped(legacy, c));
             return true;
         }

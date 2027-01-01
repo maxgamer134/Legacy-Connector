@@ -8,6 +8,7 @@ import java.util.Map;
 
 import net.minecraft.launchwrapper.ITweaker;
 import net.minecraft.launchwrapper.LaunchClassLoader;
+import org.apache.logging.log4j.Level;
 
 /**
  * The parts of FML's coremod manager that plugins read or reach into by reflection: the lists of ignored and loaded coremods, and the
@@ -62,6 +63,47 @@ public class CoreModManager {
         IFMLLoadingPlugin.Name annotation = cls.getAnnotation(IFMLLoadingPlugin.Name.class);
         String name = annotation == null || annotation.value().isEmpty() ? cls.getSimpleName() : annotation.value();
         transformers.put(name + " (" + (location == null ? "unknown" : location.getName()) + ")", new ArrayList<>(names));
+    }
+
+    /**
+     * FML's private way to add one more plugin, reached by reflection: a plugin loads another one of its jar with it, one that runs later or only beside
+     * certain mods. Steps and messages are FML's; the hosting loader takes the plugin from {@code loadPlugins}, as FML did.
+     */
+    @SuppressWarnings("unused")
+    private static FMLPluginWrapper loadCoreMod(LaunchClassLoader classLoader, String coreModClass, File location) {
+        String coreModName = coreModClass.substring(coreModClass.lastIndexOf('.') + 1);
+        try {
+            FMLRelaunchLog.fine("Instantiating coremod class %s", coreModName);
+            classLoader.addTransformerExclusion(coreModClass);
+            Class<?> plugin = Class.forName(coreModClass, true, classLoader);
+            IFMLLoadingPlugin.Name name = plugin.getAnnotation(IFMLLoadingPlugin.Name.class);
+            if (name != null && !name.value().isEmpty()) coreModName = name.value();
+            IFMLLoadingPlugin.MCVersion wanted = plugin.getAnnotation(IFMLLoadingPlugin.MCVersion.class);
+            if (wanted == null || wanted.value().isEmpty()) {
+                FMLRelaunchLog.log(Level.WARN, "The coremod %s does not have a MCVersion annotation, it may cause issues with this version of Minecraft", coreModClass);
+            } else if (!FMLInjectionData.mcVersion.equals(wanted.value())) {
+                FMLRelaunchLog.log(Level.ERROR, "The coremod %s is requesting minecraft version %s and minecraft is %s. It will be ignored.", coreModClass, wanted.value(), FMLInjectionData.mcVersion);
+                return null;
+            }
+            IFMLLoadingPlugin.TransformerExclusions exclusions = plugin.getAnnotation(IFMLLoadingPlugin.TransformerExclusions.class);
+            if (exclusions != null) for (String excluded : exclusions.value()) if (!excluded.isEmpty()) classLoader.addTransformerExclusion(excluded);
+            IFMLLoadingPlugin.DependsOn after = plugin.getAnnotation(IFMLLoadingPlugin.DependsOn.class);
+            IFMLLoadingPlugin.SortingIndex index = plugin.getAnnotation(IFMLLoadingPlugin.SortingIndex.class);
+            IFMLLoadingPlugin instance = (IFMLLoadingPlugin) plugin.getDeclaredConstructor().newInstance();
+            String transformer = instance.getAccessTransformerClass();
+            if (transformer != null) accessTransformers.add(transformer);
+            FMLPluginWrapper wrapper = new FMLPluginWrapper(coreModName, instance, location, index == null ? 0 : index.value(), after == null ? new String[0] : after.value());
+            loadPlugins.add(wrapper);
+            FMLRelaunchLog.fine("Enqueued coremod %s", coreModName);
+            return wrapper;
+        } catch (ClassNotFoundException e) {
+            FMLRelaunchLog.log(Level.ERROR, e, "Coremod %s: Unable to class load the plugin %s", coreModName, coreModClass);
+        } catch (ClassCastException e) {
+            FMLRelaunchLog.log(Level.ERROR, e, "Coremod %s: The plugin %s is not an implementor of IFMLLoadingPlugin", coreModName, coreModClass);
+        } catch (ReflectiveOperationException e) {
+            FMLRelaunchLog.log(Level.ERROR, e, "Coremod %s: The plugin class %s was not instantiable", coreModName, coreModClass);
+        }
+        return null;
     }
 
     public static class FMLPluginWrapper implements ITweaker {
