@@ -91,12 +91,17 @@ public final class NetworkBridge {
     }
 
     private static void receive(LegacyPayload payload, IPayloadContext context) {
+        boolean server = context.flow().isServerbound();
+        if (server) context.enqueueWork(() -> PlayerTickOrder1710.handled(context)); // also one nobody takes: the client counts them all
         Channel channel = CHANNELS.get(payload.channel());
         if (channel == null) {
             LOG.debug("Message on unknown legacy channel {}", org.kylebeep.legacyconnector.core.network.PeerNames.shown(payload.channel()));
             return;
         }
-        context.enqueueWork(() -> channel.handle(payload, context));
+        context.enqueueWork(() -> {
+            if (server) channel.handle(payload, context);
+            else PlayerTickOrder1710.onClient(payload.data(), () -> channel.handle(payload, context));
+        });
     }
 
     public static final class Channel {
@@ -155,6 +160,7 @@ public final class NetworkBridge {
             }
             byte[] data = new byte[buf.readableBytes()];
             buf.readBytes(data);
+            PlayerTickOrder1710.beforeSend();
             return new LegacyPayload(VERSION, name, d, data);
         }
 
@@ -248,7 +254,7 @@ public final class NetworkBridge {
                 }
                 return;
             }
-            LegacyClientPayloads.send(payload);
+            LegacyClientPayloads.send(payload, PlayerTickOrder1710::sent);
         }
 
         private void handleLocally(LegacyPayload payload, ServerPlayer player) {

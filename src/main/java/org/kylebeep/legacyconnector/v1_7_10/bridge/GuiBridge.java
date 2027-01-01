@@ -206,6 +206,7 @@ public final class GuiBridge {
                 case "bar" -> Client.progressBar(buf.readInt(), buf.readInt(), buf.readInt());
                 case "manual" -> Client.manualOpen(buf.readInt());
                 case "open" -> {
+                    PlayerTickOrder1710.release();
                     String modId = readModId(buf);
                     if (modId == null || buf.readableBytes() < 12) return;
                     Client.openFromServer(modId, payload.discriminator(), buf.readInt(), buf.readInt(), buf.readInt());
