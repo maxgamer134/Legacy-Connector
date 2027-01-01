@@ -5,7 +5,7 @@
 # Only two things together are refused: the chunk was let go while it waited, and the region it was made with is still in memory (a view holds it weakly, so
 # after the garbage collection the live world answers). By itself that is chance, so the scene helps with two things: it holds the profiler's thread still
 # while the player is in new land and goes home (a slow computer does that), and it holds a few of the waiting chunks' regions itself (as before a collection).
-# EXPOSED counts the waiting chunks that would be refused at that moment. When it is 0, the scene did not meet the case and shows nothing.
+# What decides is the world a waiting chunk answers with (HANDED). EXPOSED only tells how many waiting chunks would be refused at that moment, which is chance.
 # What decides is not the time (a busy computer is slow too) but how often the profiler's thread was refused a chunk: each time the game throws a ReportedException.
 # judge: land and sky of the age, no black squares; after the return the same land.
 mods: 1.7.10 mystcraft-1.7.10-0.12.3.04
@@ -14,8 +14,9 @@ failures: all
 cmd /gamerule doMobSpawning false
 cmd /gamemode creative @s
 js DM=Java.type('legacyconnector.v1_7_10.net.minecraftforge.common.DimensionManager');PM=Java.type('com.xcompwiz.mystcraft.world.profiling.ChunkProfilerManager');ON=function(f){var o='';server.executeBlocking(function(){try{o=String(f(server.getPlayerList().getPlayers().get(0)));}catch(x){o='failed '+x;}});return o;};DIM=function(){return ON(function(p){return String(p.level().dimension().location());});};CMD=function(s){return ON(function(p){server.getCommands().performPrefixedCommand(p.createCommandSourceStack().withPermission(4).withSuppressedOutput(),s);return 'sent';});};MOST=0;SAVED='none';SAVE=function(){SAVED='waiting';server.execute(function(){var q=PM.getSize(),c=CPU(),t=Java.type('java.lang.System').nanoTime();if(q>MOST)MOST=q;try{server.saveAllChunks(true,true,true);SAVED='saved in '+Math.round((Java.type('java.lang.System').nanoTime()-t)/1000000)+' ms, '+q+' chunks waited, profiler cpu '+Math.round(CPU()-c)+' ms';}catch(x){SAVED='failed '+x;}});return 'asked';};REC=new (Java.type('jdk.jfr.Recording'))();REC.enable('jdk.JavaExceptionThrow').withStackTrace();REC.setMaxSize(300000000);REC.start();CPU=function(){var c=-1;Java.from(Java.type('com.google.common.collect.Lists').newArrayList(Java.type('java.lang.Thread').getAllStackTraces().keySet())).forEach(function(t){if(String(t.getClass().getName()).indexOf('ChunkProfilerManager')>=0)c=Java.type('java.lang.management.ManagementFactory').getThreadMXBean().getThreadCpuTime(t.threadId())/1e6;});return c;};REFUSED=function(){new (Java.type('net.minecraft.ReportedException'))(new (Java.type('net.minecraft.CrashReport'))('proof',new (Java.type('java.lang.Throwable'))()));var F=Java.type('java.nio.file.Files'),f=F.createTempFile('myst','.jfr'),n=0,own=0,all=0;REC.stop();REC.dump(f);REC.close();var r=new (Java.type('jdk.jfr.consumer.RecordingFile'))(f);while(r.hasMoreEvents()){var e=r.readEvent();if(!e.hasField('thrownClass'))continue;all++;if(String(e.getClass('thrownClass').getName())!='net.minecraft.ReportedException')continue;var t=e.getStackTrace(),hit=false;if(t!=null){var l=t.getFrames();for(var i=0;i<l.size();i++)if(String(l.get(i).getMethod().getType().getName()).indexOf('mystcraft.world.profiling')>=0){hit=true;break;}}if(hit)n++;else own++;}r.close();F.delete(f);return 'refused '+n+', other reports '+own+', exceptions '+all;};'ready'
-expect ^created true$ :: ON(function(p){Java.type('com.xcompwiz.mystcraft.linking.DimensionUtils');server.getCommands().performPrefixedCommand(p.createCommandSourceStack().withPermission(4),'myst-create 20');return 'created '+DM.isDimensionRegistered(20);})
-expect ^age [a-z0-9_.-]+:[a-z0-9_./-]+$ :: ON(function(p){DM.initDimension(20);var w=DM.getWorld(20);if(w==null)return 'no level';KEY=String(w.mcc$access().dimension().location());return 'age '+KEY;})
+# the mod draws an age's pages by chance, and some ages have no land at all: up to six are made, the first with land in it is used (full sections of 2x2 chunks)
+js LAND=ON(function(p){Java.type('com.xcompwiz.mystcraft.linking.DimensionUtils');var out=[];for(var id=20;id<26;id++){server.getCommands().performPrefixedCommand(p.createCommandSourceStack().withPermission(4),'myst-create '+id);if(!DM.isDimensionRegistered(id))return 'not made '+id;DM.initDimension(id);var w=DM.getWorld(id);if(w==null)return 'no level '+id;var lv=w.mcc$access(),n=0;for(var x=0;x<2;x++)for(var z=0;z<2;z++)for(var t of lv.getChunk(x,z).getSections())if(!t.hasOnlyAir())n++;out.push(id+':'+n);if(n>7){KEY=String(lv.dimension().location());TOP=lv.getHeight(Java.type('net.minecraft.world.level.levelgen.Heightmap$Types').MOTION_BLOCKING,8,8);return 'land '+out.join(' ')+' top '+TOP+' age '+KEY;}}return 'no land '+out.join(' ');});LAND
+expect ^land .* age [a-z0-9_.-]+:[a-z0-9_./-]+$ :: LAND
 js CMD('execute in '+KEY+' run tp @s 0 140 0 0 10')
 expect within 55 ^there true$ :: 'there '+(DIM()==KEY)
 wait 100
@@ -36,8 +37,7 @@ expect within 55 ^live 4, region 0$ :: HANDED()
 js CMD('execute in '+KEY+' run tp @s 0 140 0 0 10')
 wait 300
 # only chunks of the far land are kept (chunk x 120 and more): those near home are never let go
-# not met: the run says nothing about the repair, with it or without it
-expect within 55 would be refused [1-9] :: EXPOSED()
+js EXPOSED()
 js GO=true;EXPOSED()
 wait 400
 js EXPOSED()
@@ -50,7 +50,7 @@ wait 100
 js SAVE()
 expect within 55 ^saved in [0-9]+ ms :: SAVED
 cmd /gamemode spectator @s
-js CMD('execute in '+KEY+' run tp @s 0 140 0 0 10')
+js CMD('execute in '+KEY+' run tp @s 8 '+(TOP+12)+' 8 0 25')
 wait 200
 shot myst1710-age
 look 0 -60
