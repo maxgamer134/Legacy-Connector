@@ -154,10 +154,10 @@ public class RenderGlobal implements legacyconnector.v1_7_10.net.minecraft.world
     private legacyconnector.v1_7_10.net.minecraft.client.multiplayer.WorldClient mcc$boundWorld;
 
     /**
-     * 1.7.10's chunk pass: sorts the visible chunks and draws their lists of {@code pass} (0: solid and cutout, 1: translucent). The game's
-     * own instance draws nothing (the modern renderer has drawn the frame). A mod's own instance bound to the client's world (a second view
-     * of the world: a portal, a mirror, a camera screen) draws those layers under the camera the mod loaded, from the viewer's position
-     * (see client/SecondWorldView).
+     * 1.7.10's chunk pass: sorts the visible chunks and draws their lists of {@code pass} (0: solid and cutout, 1: translucent). In the frame's own
+     * world the game's instance draws nothing (the modern renderer has drawn it). At any other time it, and always a mod's own instance bound to
+     * the client's world (a second view of the world: a portal, a mirror, a camera screen), draws those layers under the camera the mod loaded,
+     * from the viewer's position (see client/SecondWorldView).
      */
     /** 1.7.10 bound the renderer to a world and rebuilt its lists; the modern renderer's chunks follow the client level. */
     public void setWorldAndLoadRenderers(legacyconnector.v1_7_10.net.minecraft.client.multiplayer.WorldClient world) {
@@ -166,7 +166,7 @@ public class RenderGlobal implements legacyconnector.v1_7_10.net.minecraft.world
 
     public int sortAndRender(legacyconnector.v1_7_10.net.minecraft.entity.EntityLivingBase viewer, int pass, double partialTicks) {
         var mc = legacyconnector.v1_7_10.net.minecraft.client.Minecraft.getMinecraft();
-        if (viewer == null || mc == null || this == mc.renderGlobal) return 0;
+        if (viewer == null || mc == null || this == mc.renderGlobal && org.kylebeep.legacyconnector.client.SecondWorldView.gameDraws()) return 0;
         var world = legacyconnector.v1_7_10.net.minecraft.client.Minecraft.mcc$get$theWorld(mc);
         if (world == null || mcc$boundWorld != null && mcc$boundWorld != world) return 0;
         var camera = viewer.mcc$entity;
@@ -711,15 +711,15 @@ public class RenderGlobal implements legacyconnector.v1_7_10.net.minecraft.world
     }
 
     /**
-     * The entities and tile entities {@code camera} can see, drawn from {@code viewer}'s place for the current render pass. The game draws its own view itself,
-     * so its own instance has nothing to do here; an instance a mod made (a second view of the world: a portal, a camera screen) draws them where the mod
-     * is drawing.
+     * The entities and tile entities {@code camera} can see, drawn from {@code viewer}'s place for the current render pass. The game draws the frame's
+     * own world itself, so there its own instance has nothing to do; at any other time it, and always an instance a mod made (a second view of the
+     * world: a portal, a camera screen), draws them where the mod is drawing.
      */
     public void renderEntities(legacyconnector.v1_7_10.net.minecraft.entity.EntityLivingBase viewer, legacyconnector.v1_7_10.net.minecraft.client.renderer.culling.ICamera camera, float partialTicks) {
         if (org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesEdits.Client.WORLD_ENTITIES.listed() && org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesEdits.Client.worldEntities(this, viewer, camera, partialTicks)) return; // coremod place at its head
         var game = mcc$get$mc(this);
         var world = mcc$get$theWorld(this);
-        if (viewer == null || world == null || game == null || this == game.renderGlobal || mcc$boundWorld != null && mcc$boundWorld != world) return;
+        if (viewer == null || world == null || game == null || this == game.renderGlobal && org.kylebeep.legacyconnector.client.SecondWorldView.gameDraws() || mcc$boundWorld != null && mcc$boundWorld != world) return;
         int pass = legacyconnector.v1_7_10.net.minecraftforge.client.MinecraftForgeClient.getRenderPass();
         legacyconnector.v1_7_10.net.minecraft.entity.Entity v = viewer;
         double x = mcc$between(legacyconnector.v1_7_10.net.minecraft.entity.Entity.mcc$get$prevPosX(v), legacyconnector.v1_7_10.net.minecraft.entity.Entity.mcc$get$posX(v), partialTicks);

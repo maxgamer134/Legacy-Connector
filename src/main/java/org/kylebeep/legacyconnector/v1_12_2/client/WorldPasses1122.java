@@ -45,7 +45,8 @@ final class WorldPasses1122 {
         var view = legacyconnector.v1_12_2.net.minecraft.client.Minecraft.getMinecraft().getRenderViewEntity();
         if (view == null) return;
         float partial = e.getPartialTick().getGameTimeDeltaPartialTick(false);
-        ClientEvents1122.inWorldFrame(e, partial, origin -> {
+        // the modern renderer has drawn these passes, whoever's level render this stage belongs to
+        org.kylebeep.legacyconnector.client.SecondWorldView.inGameWorld(() -> ClientEvents1122.inWorldFrame(e, partial, origin -> {
             try {
                 if (layer != null) drawLayer(layer, view, partial);
                 if (entities) drawEntities(0, view, origin, partial);
@@ -56,7 +57,7 @@ final class WorldPasses1122 {
                 failures++;
                 RenderErrors1122.report("in a mod's part of RenderGlobal (" + (layer == null ? "entities" : layer) + ")", ex);
             }
-        });
+        }));
     }
 
     private static void drawLayer(BlockRenderLayer layer, Entity view, float partial) {

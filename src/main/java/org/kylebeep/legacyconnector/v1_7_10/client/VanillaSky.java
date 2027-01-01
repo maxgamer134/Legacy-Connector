@@ -20,7 +20,9 @@ public final class VanillaSky {
     public static void draw(float partialTick) {
         Minecraft mc = Minecraft.getInstance();
         if (!RenderSystem.isOnRenderThread() || mc.level == null || mc.levelRenderer == null) return;
-        Camera camera = mc.gameRenderer.getMainCamera();
+        // outside the frame it is the sky of a view of the mod's own, seen from the render view entity as it stands now
+        Camera camera = !org.kylebeep.legacyconnector.client.SecondWorldView.gameDraws() && mc.getCameraEntity() != null
+                ? org.kylebeep.legacyconnector.client.LegacyViewCamera.at(mc.getCameraEntity(), partialTick) : mc.gameRenderer.getMainCamera();
         var at = camera.getPosition();
         boolean foggy = mc.level.effects().isFoggyAt(Mth.floor(at.x), Mth.floor(at.y)) || mc.gui.getBossOverlay().shouldCreateWorldFog();
         float distance = mc.gameRenderer.getRenderDistance();
