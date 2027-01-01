@@ -234,13 +234,14 @@ public final class GameClassNames {
 
     /**
      * ASM inside another library ({@code net/sf/cglib/asm/Type}, {@code org/mvel2/asm/ClassWriter}): CGLIB writes the classes it makes with the names its
-     * own {@code Type} asks for, and a class made with the old game's names finds none of them.
+     * own {@code Type} asks for, and a class made with the old game's names finds none of them. Newer copies put a dollar sign before the name ({@code $Type}).
      */
     private static boolean shadedAsm(String name) {
         for (int at = name.indexOf("/asm/"); at >= 0; at = name.indexOf("/asm/", at + 1)) {
+            int start = name.startsWith("$", at + 5) ? at + 6 : at + 5;
             for (String type : ASM_CLASSES) {
-                int end = at + 5 + type.length();
-                if (name.startsWith(type, at + 5) && (end == name.length() || !Character.isJavaIdentifierPart(name.charAt(end)))) return true;
+                int end = start + type.length();
+                if (name.startsWith(type, start) && (end == name.length() || !Character.isJavaIdentifierPart(name.charAt(end)))) return true;
             }
         }
         return false;
