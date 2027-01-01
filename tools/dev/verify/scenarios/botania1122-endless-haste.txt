@@ -34,3 +34,8 @@ shot endless-haste
 expect ^HASTE \u221e$ :: "HASTE " + TIME(HASTE)
 expect ^SPEED 0?7:5[0-9]$ :: "SPEED " + TIME(FX.MOVEMENT_SPEED)
 expect ^tick runs$ :: server.tickRateManager().isFrozen() ? "frozen" : "tick runs"
+js mc.execute(function () { mc.setScreen(null); }); "closed"
+# the mod takes its effect away with the item
+cmd /curios clear @s
+wait 20
+expect ^off no haste -1$ :: R.onServer(function (p) { return "off " + HAS(p) + " " + RING(p); })
