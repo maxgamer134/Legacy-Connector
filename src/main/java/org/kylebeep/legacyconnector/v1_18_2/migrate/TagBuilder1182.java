@@ -1,19 +1,26 @@
 package org.kylebeep.legacyconnector.v1_18_2.migrate;
 
+import com.google.common.collect.ImmutableSet;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonSyntaxException;
+import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.JsonOps;
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Stream;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagEntry;
 import net.minecraft.tags.TagFile;
 import net.minecraft.tags.TagLoader;
+import org.kylebeep.legacyconnector.v1_17_1.migrate.Tag1171;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
  * Forge 1.18.2's {@code Tag.Builder} (forward stage B, a hand row of {@code mc-classes.tsv}). In 1.18.2 one class held a tag's entries with their
@@ -204,6 +211,56 @@ public class TagBuilder1182 extends ArrayList<TagLoader.EntryWithSource> {
         JsonArray array = obj.getAsJsonArray(key);
         for (JsonElement e : array) out.add(java.util.Objects.requireNonNull(parser.apply(e), "entry"));
         return out;
+    }
+
+    /**
+     * 1.18.2's {@code build(tags, elements)}: the tag, or the entries whose element or tag is missing. Its two collections and the one question whether
+     * anything is missing stand as 1.18.2 had them: mods take those entries out there, and read the finished tag at the end.
+     */
+    public <T> Either<Collection<TagLoader.EntryWithSource>, Tag1171<T>> build(Function<ResourceLocation, Tag1171<T>> tags, Function<ResourceLocation, T> elements) {
+        ImmutableSet.Builder<T> values = ImmutableSet.builder();
+        List<TagLoader.EntryWithSource> missing = new ArrayList<>();
+        resolve(TagEntries1182.lookup(tags, elements), values, missing);
+        return missing.isEmpty() ? Either.right(BuiltTag1182.copyOf(values.build())) : Either.left(missing);
+    }
+
+    /** The entries in their order, a removal taking out what came before it, as the game's loader does it. */
+    private <T> void resolve(TagEntry.Lookup<T> lookup, ImmutableSet.Builder<T> values, List<TagLoader.EntryWithSource> missing) {
+        Set<T> found = new LinkedHashSet<>();
+        for (TagLoader.EntryWithSource e : this) {
+            if (!e.entry().build(lookup, e.remove() ? found::remove : found::add)) missing.add(e);
+        }
+        values.addAll(found);
+    }
+
+    /** Whether a mod's mixin is in this class's {@code build}, which 1.21.1's loader does not call by itself. */
+    private static final class Hooked {
+        static final boolean BUILD = in(TagBuilder1182.class);
+
+        static boolean in(Class<?> type) {
+            for (java.lang.reflect.Method m : type.getDeclaredMethods()) {
+                if (!m.isAnnotationPresent(org.spongepowered.asm.mixin.transformer.meta.MixinMerged.class)) continue;
+                Class<?>[] p = m.getParameterTypes();
+                if (p.length > 2 && p[0] == Function.class && p[1] == Function.class && p[2] == CallbackInfoReturnable.class) return true;
+            }
+            return false;
+        }
+    }
+
+    /**
+     * The tag 1.21.1's loader is about to build, through {@link #build} when a mod has a hook there; null when none has, or when something is still missing
+     * after the hooks: then the game builds it and says what.
+     */
+    public static <T> Collection<T> buildHooked(TagEntry.Lookup<T> lookup, List<TagLoader.EntryWithSource> entries) {
+        return entries instanceof TagBuilder1182 builder && Hooked.BUILD ? builder.buildFor(lookup) : null;
+    }
+
+    <T> Collection<T> buildFor(TagEntry.Lookup<T> lookup) {
+        Function<ResourceLocation, Tag1171<T>> tags = id -> {
+            Collection<T> tag = lookup.tag(id);
+            return tag == null ? null : BuiltTag1182.of(tag);
+        };
+        return build(tags, lookup::element).right().map(tag -> tag instanceof BuiltTag1182<T> built ? built : BuiltTag1182.copyOf(tag.getValues())).orElse(null);
     }
 
     /** 1.18.2's {@code serializeToJson()}: the tag file of this builder ({@code replace} always written, as 1.18.2 did). */

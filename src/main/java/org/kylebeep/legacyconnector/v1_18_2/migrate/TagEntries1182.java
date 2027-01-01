@@ -116,7 +116,7 @@ public final class TagEntries1182 {
         }
     }
 
-    private static <T> TagEntry.Lookup<T> lookup(Function<ResourceLocation, Tag1171<T>> tags, Function<ResourceLocation, T> elements) {
+    static <T> TagEntry.Lookup<T> lookup(Function<ResourceLocation, Tag1171<T>> tags, Function<ResourceLocation, T> elements) {
         return new TagEntry.Lookup<>() {
             @Override
             public T element(ResourceLocation id) {

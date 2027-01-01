@@ -1,0 +1,5 @@
+{"suite": "futurepack1132-carvers",
+ "jars": [
+  {"line": ["1.13.2", "Futurepack-1.13.2"], "file": "Futurepack-1.13.2-27.0.3.jar", "project": "PQswOZLO", "version": "L4T2M3gu", "size": 24958986, "sha1": "dd641bd3434d574deef93a68e5cc51a1b7bd6f37", "sha512": "2e33c4c9c549bbf87ebaa17e4c6e68c88cc1309b9dfd16dd4ed465777732271ca35c594d538992d870319843a5e53cdc4bd4acc48613e0b641769f42e60a2910", "url": "https://cdn.modrinth.com/data/PQswOZLO/versions/27.0.3/Futurepack-1.13.2-27.0.3.jar"}
+ ],
+ "missing": []}
