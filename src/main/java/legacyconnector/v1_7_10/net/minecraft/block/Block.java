@@ -701,7 +701,7 @@ public class Block {
     public TileEntity createTileEntity(World world, int metadata) {
         TileEntity made = mcc$factoryTile(world, metadata);
         // a block of the game's, or of a modern mod, holds its own block entity; who asks the block for a tile entity (to know how to draw or carry it) gets one all the same
-        return made != null || !mcc$games() || !hasTileEntity(metadata) ? made : org.kylebeep.legacyconnector.v1_7_10.bridge.TileEntityBridge.answer(this);
+        return made;
     }
 
     /** {@link #createTileEntity} for the layer itself: null where the block entity is the game's, and the answer above would only stand in for it. */
