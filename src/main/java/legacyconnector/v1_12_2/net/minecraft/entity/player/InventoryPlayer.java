@@ -601,6 +601,19 @@ public class InventoryPlayer implements IInventory {
         return new legacyconnector.v1_12_2.net.minecraft.util.text.TextComponentTranslation(getName());
     }
 
+    /** What is left of a stack put into a slot a used-up stack still has ({@code UsedUpHand.insert}); null when none has it. */
+    public ItemStack mcc$insertUsedUp(int slot, ItemStack stack, boolean simulate) {
+        if (own() != null || slot < 0 || slot >= getSizeInventory()) return null;
+        int at = mcc$at(slot);
+        if (!org.kylebeep.legacyconnector.core.UsedUpHand.holds(inv(), at)) return null;
+        int left = org.kylebeep.legacyconnector.core.UsedUpHand.insert(inv(), at, Stacks1122.toModern(stack), simulate);
+        if (left <= 0) return ItemStack.EMPTY;
+        if (left == stack.getCount()) return stack;
+        ItemStack rest = stack.copy();
+        rest.setCount(left);
+        return rest;
+    }
+
     /** The player's inventory as a Forge item handler (PlayerInvWrapper: 41 slots). */
     public legacyconnector.v1_12_2.net.minecraftforge.items.IItemHandlerModifiable mcc$itemHandler(legacyconnector.v1_12_2.net.minecraft.util.EnumFacing facing) {
         InventoryPlayer self = this;
@@ -618,6 +631,8 @@ public class InventoryPlayer implements IInventory {
             @Override
             public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
                 if (stack == null || stack.isEmpty()) return ItemStack.EMPTY;
+                ItemStack usedUp = self.mcc$insertUsedUp(slot, stack, simulate);
+                if (usedUp != null) return usedUp;
                 ItemStack existing = self.getStackInSlot(slot);
                 int limit = Math.min(getSlotLimit(slot), stack.getMaxStackSize());
                 if (!existing.isEmpty()) {
