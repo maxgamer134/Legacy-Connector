@@ -60,6 +60,7 @@ org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyBrewing$Mix	to:Lnet/minecraft
 org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyBrewing$Mix	toDelegate(Lorg/kylebeep/legacyconnector/v1_20_1/migrate/LegacyBrewing$Mix;)Lorg/kylebeep/legacyconnector/v1_18_2/migrate/RegistryDelegate1182;
 org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyBrewing$Mix	toValue(Lorg/kylebeep/legacyconnector/v1_20_1/migrate/LegacyBrewing$Mix;)Ljava/lang/Object;
 org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyPotionUtils	<init>()V
+org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyPotionUtils	EMPTY:Lnet/minecraft/world/item/alchemy/Potion;
 org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyPotionUtils	NO_EFFECT:Lnet/minecraft/network/chat/Component;
 org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyPotionUtils	TICK_RATE:Ljava/lang/ThreadLocal;
 org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyPotionUtils	addPotionTooltip(Ljava/util/List;Ljava/util/List;F)V
@@ -67,6 +68,7 @@ org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyPotionUtils	addPotionTooltip(
 org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyPotionUtils	attributeLines(Ljava/util/List;Ljava/util/List;)V
 org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyPotionUtils	colorHooked()Z
 org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyPotionUtils	effectLine(Lnet/minecraft/world/effect/MobEffectInstance;FLjava/util/List;)Lnet/minecraft/network/chat/Component;
+org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyPotionUtils	empty()Lnet/minecraft/world/item/alchemy/Potion;
 org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyPotionUtils	getAllEffects(Lnet/minecraft/nbt/CompoundTag;)Ljava/util/List;
 org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyPotionUtils	getAllEffects(Lnet/minecraft/world/item/alchemy/Potion;Ljava/util/Collection;)Ljava/util/List;
 org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyPotionUtils	getColor(Ljava/util/Collection;)I
@@ -78,6 +80,7 @@ org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyPotionUtils	getCustomEffects(
 org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyPotionUtils	getMobEffects(Lnet/minecraft/world/item/ItemStack;)Ljava/util/List;
 org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyPotionUtils	getPotion(Lnet/minecraft/nbt/CompoundTag;)Lnet/minecraft/world/item/alchemy/Potion;
 org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyPotionUtils	getPotion(Lnet/minecraft/world/item/ItemStack;)Lnet/minecraft/world/item/alchemy/Potion;
+org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyPotionUtils	held(Lnet/minecraft/world/item/alchemy/Potion;)Ljava/util/Optional;
 org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyPotionUtils	hookedColor:Ljava/lang/Boolean;
 org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyPotionUtils	hookedList:Ljava/lang/Boolean;
 org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyPotionUtils	hookedStack:Ljava/lang/Boolean;

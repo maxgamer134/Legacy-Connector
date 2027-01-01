@@ -49,7 +49,7 @@ public final class PredicateCompat {
         if (storedEnchantments != null && storedEnchantments.length > 0) {
             subs.put(ItemSubPredicates.STORED_ENCHANTMENTS, ItemEnchantmentsPredicate.storedEnchantments(List.of(storedEnchantments)));
         }
-        if (potion != null) subs.put(ItemSubPredicates.POTIONS, ItemPotionsPredicate.potions(HolderSet.direct(BuiltInRegistries.POTION.wrapAsHolder(potion))));
+        if (potion != null) subs.put(ItemSubPredicates.POTIONS, ItemPotionsPredicate.potions(HolderSet.direct(HolderCompat.holder(potion))));
         if (nbt != null && !nbt.tag().isEmpty()) subs.put(ItemSubPredicates.CUSTOM_DATA, ItemCustomDataPredicate.customData(nbt));
         return new ItemPredicate(set, count == null ? MinMaxBounds.Ints.ANY : count, DataComponentPredicate.EMPTY, subs);
     }

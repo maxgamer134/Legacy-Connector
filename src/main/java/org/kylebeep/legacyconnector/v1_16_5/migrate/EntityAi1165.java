@@ -337,8 +337,8 @@ public final class EntityAi1165 {
 
     public static void setArrowPotion(net.minecraft.world.entity.projectile.Arrow arrow, net.minecraft.world.item.alchemy.Potion potion) {
         net.minecraft.world.item.alchemy.PotionContents old = contents(arrow);
-        Optional<net.minecraft.core.Holder<net.minecraft.world.item.alchemy.Potion>> holder = potion == null ? Optional.empty()
-                : Optional.of(BuiltInRegistries.POTION.wrapAsHolder(potion));
+        Optional<net.minecraft.core.Holder<net.minecraft.world.item.alchemy.Potion>> holder = 
+                org.kylebeep.legacyconnector.v1_20_1.migrate.LegacyPotionUtils.held(potion);
         arrow.setPotionContents(new net.minecraft.world.item.alchemy.PotionContents(holder, old.customColor(), old.customEffects()));
     }
 

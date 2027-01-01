@@ -9,20 +9,35 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.alchemy.Potion;
 import net.minecraft.world.item.alchemy.PotionContents;
-import net.minecraft.world.item.alchemy.Potions;
 
 /** Stands in for 1.20.1's {@code PotionUtils} (potions live in the {@code POTION_CONTENTS} component now). */
 public class LegacyPotionUtils {
     /** Public as Minecraft's was: a mod's own potion helper extends it. */
     public LegacyPotionUtils() {}
 
+    /**
+     * {@code Potions.EMPTY}: what a stack without a potion has, which is not water (a mod tells a bottle of water from one without a potion by it). 1.21.1 has
+     * no such entry and says "no potion" instead, so it is in no registry: the registries answer it for a name they do not know, and {@link #held} gives none.
+     */
+    private static final Potion EMPTY = new Potion();
+
+    public static Potion empty() {
+        return EMPTY;
+    }
+
+    /** The potion as 1.21.1's potion contents hold it: none for the empty one. */
+    public static java.util.Optional<net.minecraft.core.Holder<Potion>> held(Potion potion) {
+        return potion == null || potion == EMPTY ? java.util.Optional.empty()
+                : java.util.Optional.of(net.minecraft.core.registries.BuiltInRegistries.POTION.wrapAsHolder(potion));
+    }
+
     public static Potion getPotion(ItemStack stack) {
-        return stack.getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY).potion().map(h -> h.value()).orElse(Potions.WATER.value());
+        return stack.getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY).potion().map(h -> h.value()).orElse(EMPTY);
     }
 
     public static ItemStack setPotion(ItemStack stack, Potion potion) {
         PotionContents old = stack.getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY);
-        stack.set(DataComponents.POTION_CONTENTS, new PotionContents(java.util.Optional.of(net.minecraft.core.registries.BuiltInRegistries.POTION.wrapAsHolder(potion)),
+        stack.set(DataComponents.POTION_CONTENTS, new PotionContents(held(potion),
                 old.customColor(), old.customEffects()));
         return stack;
     }
@@ -94,8 +109,11 @@ public class LegacyPotionUtils {
     }
 
     public static ItemStack setCustomEffects(ItemStack stack, java.util.Collection<MobEffectInstance> effects) {
+        if (effects.isEmpty()) return stack;
         PotionContents old = stack.getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY);
-        stack.set(DataComponents.POTION_CONTENTS, new PotionContents(old.potion(), old.customColor(), List.copyOf(effects)));
+        List<MobEffectInstance> all = new java.util.ArrayList<>(old.customEffects()); // they were added to the stack's own list
+        all.addAll(effects);
+        stack.set(DataComponents.POTION_CONTENTS, new PotionContents(old.potion(), old.customColor(), List.copyOf(all)));
         return stack;
     }
 
@@ -104,7 +122,7 @@ public class LegacyPotionUtils {
     }
 
     /**
-     * {@code PotionUtils.getPotion(CompoundTag)}: the {@code Potion} id of an item tag, water when absent. A stack's own tag view without the key
+     * {@code PotionUtils.getPotion(CompoundTag)}: the {@code Potion} id of an item tag, the empty one when absent. A stack's own tag view without the key
      * answers the stack's potion: {@code PotionUtils.setPotion(stack, ...)} keeps it in the potion component, which that view does not hold.
      */
     public static Potion getPotion(net.minecraft.nbt.CompoundTag tag) {
@@ -113,7 +131,7 @@ public class LegacyPotionUtils {
             if (org.kylebeep.legacyconnector.core.host.HostRegistries.has(net.minecraft.core.registries.BuiltInRegistries.POTION, id)) return org.kylebeep.legacyconnector.core.host.HostRegistries.get(net.minecraft.core.registries.BuiltInRegistries.POTION, id);
         }
         if (tag instanceof LiveItemTag live) return getPotion(live.stack());
-        return Potions.WATER.value();
+        return EMPTY;
     }
 
     /**

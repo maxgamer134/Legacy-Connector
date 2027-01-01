@@ -426,7 +426,7 @@ public final class GapCompat {
     public static void cloudSetPotion(net.minecraft.world.entity.AreaEffectCloud cloud, net.minecraft.world.item.alchemy.Potion potion) {
         var had = cloudContents(cloud); // 1.20.1 set its potion field alone: the effects and a fixed colour stay
         cloud.setPotionContents(new net.minecraft.world.item.alchemy.PotionContents(
-                java.util.Optional.of(net.minecraft.core.registries.BuiltInRegistries.POTION.wrapAsHolder(potion)), had.customColor(), had.customEffects()));
+                LegacyPotionUtils.held(potion), had.customColor(), had.customEffects()));
     }
 
     private static final java.lang.reflect.Field CLOUD_POTION = cloudPotionField();

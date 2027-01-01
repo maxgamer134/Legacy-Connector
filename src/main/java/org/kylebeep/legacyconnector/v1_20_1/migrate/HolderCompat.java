@@ -34,6 +34,8 @@ public final class HolderCompat {
     }
 
     public static Holder<net.minecraft.world.item.alchemy.Potion> holder(net.minecraft.world.item.alchemy.Potion p) {
+        // a holder of a potion no registry has cannot be saved or sent: where one has to be named, the empty potion is water
+        if (p == LegacyPotionUtils.empty()) return net.minecraft.world.item.alchemy.Potions.WATER;
         return net.minecraft.core.registries.BuiltInRegistries.POTION.wrapAsHolder(p);
     }
 
