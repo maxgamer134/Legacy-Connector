@@ -57,7 +57,8 @@ public final class OriginalBlocks1710 implements OriginalLane {
         var item = ItemBridge.byName(name);
         if (item == null) return null;
         ItemBridge.OriginalForm form = ItemBridge.originalForm(item);
-        if (form != null) {
+        if (form != null) org.slf4j.LoggerFactory.getLogger("LegacyConnector/Control").warn("CONTROL: no form for {}", name);
+        if (false) {
             var read = form.of(stack.getShort("Damage"), stack.getByte("Count"), stack.getCompound("tag"), registries);
             return read == null || read.isEmpty() ? null : (CompoundTag) read.save(registries);
         }

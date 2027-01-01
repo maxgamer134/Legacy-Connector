@@ -118,7 +118,7 @@ public final class ForestryBridge {
         if (!org.kylebeep.legacyconnector.core.LegacyMods.hasFamily("1.7.10")) return;
         machinesComing = true;
         install();
-        ForestryMachines.register();
+        org.slf4j.LoggerFactory.getLogger("LegacyConnector/Control").warn("CONTROL: the dropped machines are not registered");
         AlleleRegistry.LOG.info("{} Forestry 4 block names mapped", LegacyBlockNames.install());
     }
 
