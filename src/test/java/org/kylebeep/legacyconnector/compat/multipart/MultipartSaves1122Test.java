@@ -46,9 +46,14 @@ class MultipartSaves1122Test {
         return out.append(']').toString();
     }
 
+    /** With a mod that lists every state by its metadata. */
     private static Map<String, String> names() {
+        return names(name -> true);
+    }
+
+    private static Map<String, String> names(java.util.function.Predicate<String> known) {
         var names = new HashMap<String, String>();
-        MultipartSaves1122.renames(MultipartSaves1122.vanilla(), MultipartSaves1122Test::key, (saved, now) -> assertNull(names.put(saved, now), saved));
+        MultipartSaves1122.renames(MultipartSaves1122.vanilla(), MultipartSaves1122Test::key, known, (saved, now) -> assertNull(names.put(saved, now), saved));
         return names;
     }
 
@@ -91,6 +96,26 @@ class MultipartSaves1122Test {
         assertEquals("minecraft:carpet[color=red]", names.get("minecraft:carpet[meta=14]"));
         assertEquals("minecraft:cobblestone_wall[east=false,north=false,south=false,up=false,variant=mossy_cobblestone,west=false]", sorted(names.get("minecraft:cobblestone_wall[meta=1]")));
         assertEquals("minecraft:black_glazed_terracotta[facing=west]", names.get("minecraft:black_glazed_terracotta[meta=1]"));
+    }
+
+    /** Forge Multipart lists the purpur pillar without metadata: the default state, which lies on its side in 1.12.2. */
+    @Test
+    void aBlockListedWithoutMetadataIsItsDefaultState() throws ReflectiveOperationException {
+        var fields = new java.util.ArrayList<>(List.of(SINCE_063.split(" ")));
+        fields.addAll(Vanilla1122.PLAIN);
+        var listed = new java.util.HashSet<String>();
+        for (String field : fields) listed.add(key(field(field).getDefaultState()));
+        var names = names(listed::contains);
+        for (String field : fields) {
+            Block block = field(field);
+            String now = names.get(block.getRegistryName() + "[meta=0]");
+            // where the mod lists the state of metadata 0 as well, the metadata decides; here it lists the default only
+            assertEquals(key(block.getDefaultState()), now, field);
+        }
+        assertEquals("minecraft:purpur_pillar[axis=x]", names.get("minecraft:purpur_pillar[meta=0]"));
+        assertEquals("minecraft:black_glazed_terracotta[facing=north]", names.get("minecraft:black_glazed_terracotta[meta=0]"));
+        assertEquals("minecraft:purpur_pillar[axis=z]", names.get("minecraft:purpur_pillar[meta=8]"), "other numbers were never a default");
+        assertEquals("minecraft:purpur_pillar[axis=y]", names(name -> false).get("minecraft:purpur_pillar[meta=0]"), "a block the mod does not list at all");
     }
 
     private static String sorted(String name) {
