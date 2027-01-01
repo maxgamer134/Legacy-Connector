@@ -46,10 +46,13 @@ expect ^disk: compass x1, chestplate x1, horn x1, stick x1, bottle 3 x1, bottle 
 js OUT=TAKECELL(); OUT
 expect ^taken from the cell: compass x1, chestplate x1, horn x1, stick x1, bottle 3 x1, bottle 4 x1, paper of 16 x1, paper x5, marked a x1, marked b x1, stone x5$ :: OUT
 wait 10
+cmd /gamemode survival @s
+wait 10
 inv
 wait 20
 shot tagstorages-kept
 close
+cmd /gamemode creative @s
 js OUT=FILLCELL(); OUT
 expect ^cell left 0$ :: OUT
 reload
@@ -62,10 +65,13 @@ expect ^taken from the cell: compass x1, chestplate x1, horn x1, stick x1, bottl
 js OUT=TAKEDISK(); OUT
 expect ^taken from the disk: compass x1, chestplate x1, horn x1, stick x1, bottle 3 x1, bottle 4 x1, paper of 16 x1, paper x5, marked a x1, marked b x1, stone x5$ :: OUT
 wait 10
+cmd /gamemode survival @s
+wait 10
 inv
 wait 20
 shot tagstorages-kept-after-reload
 close
+cmd /gamemode creative @s
 js OUT=FILLCELL()+', '+FILLDISK(); OUT
 expect ^cell left 0, disk left 0$ :: OUT
 logabsent NoSuchMethodError
