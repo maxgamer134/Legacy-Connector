@@ -1,0 +1,33 @@
+# Botania's Garden of Glass has a world type of its own, and the client looks at the type: only in a world of it (WorldTypeSkyblock.isWorldSkyblock) does
+# Botania put its own sky there (SkyblockRenderEvents: planets, coloured rings, a rainbow, more stars). The old game sent the type's name when a player joined.
+# The type also answers the height of the clouds itself: 260 where the game's is 192, and 0 for the height below which the sky is dark, with a fade of 1 (getHorizon, voidFadeMagnitude).
+# judge: by night the sky has Botania's large planets and rings, not only the moon and stars; the same after the world was left and opened again.
+mods: 1.12.2 Botania r1.10-364.4
+mods: 1.12.2 GardenOfGlass
+mods: . curios-neoforge-9.5.1
+failures: all
+world: botania:botania-skyblock
+js SKY=function(){var r='none';mc.executeBlocking(function(){try{if(mc.level==null)return;var w=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122').wrap(mc.level),p=Java.type('legacyconnector.v1_12_2.net.minecraft.world.World').mcc$get$provider(w),s=p.getSkyRenderer();r=w.getWorldInfo().getTerrainType().getName()+', '+(s==null?'the game\'s sky':s.getClass().getSimpleName())+', clouds '+mc.level.effects().getCloudHeight()+' and '+p.getCloudHeight()+', horizon '+mc.level.getLevelData().getHorizonHeight(mc.level)+' and '+w.getHorizon()+', fade '+p.getVoidFogYFactor();}catch(x){r='failed '+x;}});return r;}
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /weather clear
+cmd /time set 18000
+wait 60
+expect within 30 ^botania-skyblock, SkyblockSkyRenderer, clouds 260(\.0)? and 260(\.0)?, horizon 0(\.0)? and 0(\.0)?, fade 1(\.0)?$ :: SKY()
+look 90 -35
+wait 40
+shot garden-sky-night
+cmd /time set 6000
+wait 40
+look 200 -20
+wait 20
+shot garden-sky-day
+cmd /time set 18000
+reload
+wait 100
+expect within 30 ^botania-skyblock, SkyblockSkyRenderer, clouds 260(\.0)? and 260(\.0)?, horizon 0(\.0)? and 0(\.0)?, fade 1(\.0)?$ :: SKY()
+look 90 -35
+wait 40
+shot garden-sky-after-reload
+logabsent (NoSuchMethodError|NoSuchFieldError|AbstractMethodError)
