@@ -131,4 +131,15 @@ class ForgeLanguageProvidersTest {
                 provider("net.neoforged.neoforgespi.language.IModLanguageLoader", "thedarkcolour.kotlinforforge.neoforge.KotlinModLoader")));
         assertTrue(Forge1201Holdbacks.missingLanguageDetails(java.util.List.of(mod), java.util.List.of(installed)).isEmpty());
     }
+
+    /** A pack's start asks about every Java mod several times: its jar is read once. */
+    @Test
+    void aJarIsReadOnce() throws Exception {
+        Path p = write("once.jar", zip("META-INF/mods.toml", "modLoader=\"javafml\"\n", "META-INF/jarjar/lib.jar", nested("GAMELIBRARY")));
+        int before = ForgeLanguageProviders.READS.get();
+        assertFalse(ForgeLanguageProviders.isProvider(p));
+        assertEquals(java.util.Set.of(), ForgeLanguageProviders.carriedLanguages(p));
+        assertEquals(java.util.Set.of(), ForgeLanguageProviders.carriedLanguages(p));
+        assertEquals(before + 1, ForgeLanguageProviders.READS.get());
+    }
 }

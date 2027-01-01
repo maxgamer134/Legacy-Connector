@@ -22,41 +22,10 @@ public final class ForgeLanguageProviders {
      * provider out.
      */
     public static boolean isProvider(Path archive) {
-        try (ZipFile zip = new ZipFile(archive.toFile())) {
-            if (zip.getEntry("META-INF/neoforge.mods.toml") != null) return false;
-            if (ordinaryMod(zip) && carriedLanguages(archive) != null) return false;
-            ArchiveBudget budget = ArchiveBudget.inMemory();
-            for (var en = zip.entries(); en.hasMoreElements(); ) {
-                ZipEntry e = en.nextElement();
-                String n = e.getName();
-                if (n.equals("META-INF/MANIFEST.MF")) {
-                    try (InputStream in = zip.getInputStream(e)) {
-                        if (langProviderManifest(budget.read(in))) return true;
-                    }
-                } else if (org.kylebeep.legacyconnector.loader.transform.NestedCopies1201.nestedJarPath(n)) {
-                    try (InputStream in = zip.getInputStream(e)) {
-                        if (nestedLanguageProvider(budget.read(in), 1, budget)) return true;
-                    }
-                }
-            }
-        } catch (IOException | RuntimeException e) {
-            return false;
-        }
-        return false;
-    }
-
-    /** Whether the jar is itself a mod of the Java loader. */
-    private static boolean ordinaryMod(ZipFile zip) throws IOException {
-        ZipEntry toml = zip.getEntry("META-INF/mods.toml"), manifest = zip.getEntry("META-INF/MANIFEST.MF");
-        if (toml == null) return false;
-        ArchiveBudget budget = ArchiveBudget.inMemory();
-        if (manifest != null) try (InputStream in = zip.getInputStream(manifest)) {
-            if (langProviderManifest(budget.read(in))) return false;
-        }
-        try (InputStream in = zip.getInputStream(toml)) {
-            String loader = ModsToml.value(new String(budget.read(in), java.nio.charset.StandardCharsets.UTF_8), "modLoader");
-            return loader != null && (loader.strip().equalsIgnoreCase("javafml") || loader.strip().equalsIgnoreCase("lowcodefml"));
-        }
+        Scan s = scan(archive);
+        if (s == null || s.neoForge()) return false;
+        if (s.ordinaryMod() && languagesOf(s.providers()) != null) return false;
+        return s.ownProvider() || s.nestedProvider();
     }
 
     /**
@@ -64,19 +33,77 @@ public final class ForgeLanguageProviders {
      * is no language that has a NeoForge 1.21.1 build (the Fabric loader for Forge is such a provider: a mod carrying it is a platform of its own).
      */
     static Set<String> carriedLanguages(Path archive) {
-        Set<String> classes = new HashSet<>();
-        try (InputStream in = java.nio.file.Files.newInputStream(archive)) {
-            providerClasses(in, classes, 0, ArchiveBudget.inMemory());
-        } catch (IOException | RuntimeException e) {
-            return null;
-        }
+        Scan s = scan(archive);
+        return s == null ? null : languagesOf(s.providers());
+    }
+
+    private static Set<String> languagesOf(Set<String> providers) {
         Set<String> languages = new java.util.TreeSet<>();
-        for (String cls : classes) {
+        for (String cls : providers) {
             if (cls.startsWith("thedarkcolour.kotlinforforge.")) languages.add("kotlinforforge");
             else if (cls.toLowerCase(java.util.Locale.ROOT).contains("scala")) languages.add(Forge1201Holdbacks.SCALA_PROVIDER);
             else return null;
         }
         return languages;
+    }
+
+    /**
+     * What one reading of a jar told: it has a {@code neoforge.mods.toml} (nothing else is read then), its own manifest says LANGPROVIDER, it is a mod of the
+     * Java loader, a nested jar says LANGPROVIDER, and the loader classes it and its nested jars declare.
+     */
+    private record Scan(boolean neoForge, boolean ownProvider, boolean ordinaryMod, boolean nestedProvider, Set<String> providers) {}
+
+    private record Key(Path jar, long size, long modified) {}
+
+    private static final java.util.Map<Key, Scan> SCANS = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /** Jars read so far (for the test that each is read once). */
+    static final java.util.concurrent.atomic.AtomicInteger READS = new java.util.concurrent.atomic.AtomicInteger();
+
+    /** The jar's scan, read once per start; null when it cannot be read. */
+    private static Scan scan(Path archive) {
+        try {
+            var attributes = java.nio.file.Files.readAttributes(archive, java.nio.file.attribute.BasicFileAttributes.class);
+            Key key = new Key(archive.toAbsolutePath(), attributes.size(), attributes.lastModifiedTime().toMillis());
+            Scan known = SCANS.get(key);
+            if (known == null) SCANS.put(key, known = read(archive));
+            return known;
+        } catch (IOException | RuntimeException e) {
+            return null;
+        }
+    }
+
+    /** Looks the entries up in the jar's central directory and unpacks only the ones asked about and the nested jars. */
+    private static Scan read(Path archive) throws IOException {
+        READS.incrementAndGet();
+        try (ZipFile zip = new ZipFile(archive.toFile())) {
+            if (zip.getEntry("META-INF/neoforge.mods.toml") != null) return new Scan(true, false, false, false, Set.of());
+            ArchiveBudget budget = ArchiveBudget.inMemory(), classBudget = ArchiveBudget.inMemory();
+            ZipEntry manifest = zip.getEntry("META-INF/MANIFEST.MF"), toml = zip.getEntry("META-INF/mods.toml"), service = zip.getEntry(SERVICE);
+            boolean ownProvider = false, ordinary = false, nestedProvider = false;
+            Set<String> providers = new HashSet<>();
+            if (manifest != null) try (InputStream in = zip.getInputStream(manifest)) {
+                ownProvider = langProviderManifest(budget.read(in));
+            }
+            if (toml != null && !ownProvider) try (InputStream in = zip.getInputStream(toml)) {
+                String loader = ModsToml.value(new String(budget.read(in), java.nio.charset.StandardCharsets.UTF_8), "modLoader");
+                ordinary = loader != null && (loader.strip().equalsIgnoreCase("javafml") || loader.strip().equalsIgnoreCase("lowcodefml"));
+            }
+            if (service != null) try (InputStream in = zip.getInputStream(service)) {
+                serviceClasses(budget.read(in), providers);
+            }
+            for (var en = zip.entries(); en.hasMoreElements(); ) {
+                ZipEntry e = en.nextElement();
+                if (!org.kylebeep.legacyconnector.loader.transform.NestedCopies1201.nestedJarPath(e.getName())) continue;
+                byte[] nested;
+                try (InputStream in = zip.getInputStream(e)) {
+                    nested = budget.read(in);
+                }
+                nestedProvider |= nestedLanguageProvider(nested, 1, budget);
+                providerClasses(new java.io.ByteArrayInputStream(nested), providers, 1, classBudget);
+            }
+            return new Scan(false, ownProvider, ordinary, nestedProvider, Set.copyOf(providers));
+        }
     }
 
     static boolean nestedLanguageProvider(byte[] data, int depth, ArchiveBudget budget) {
@@ -100,13 +127,9 @@ public final class ForgeLanguageProviders {
      * their loader class in one package. Scorge has no such build: its mods run on the Scala provider.
      */
     static boolean nativeBuildInstalled(Path provider, Set<String> installed) {
-        Set<String> classes = new HashSet<>();
-        try (InputStream in = java.nio.file.Files.newInputStream(provider)) {
-            providerClasses(in, classes, 0, ArchiveBudget.inMemory());
-        } catch (IOException | RuntimeException e) {
-            return false;
-        }
-        for (String cls : classes) {
+        Scan s = scan(provider);
+        if (s == null) return false;
+        for (String cls : s.providers()) {
             int dot = cls.lastIndexOf('.');
             String language = cls.contains(".scorge.") ? Forge1201Holdbacks.SCALA_PROVIDER : dot < 0 ? cls : cls.substring(0, dot);
             if (Forge1201Holdbacks.provided(language, installed)) return true;
@@ -120,13 +143,17 @@ public final class ForgeLanguageProviders {
         java.util.zip.ZipInputStream zin = new java.util.zip.ZipInputStream(jar);
         for (ZipEntry e = zin.getNextEntry(); e != null; e = zin.getNextEntry()) {
             if (e.getName().equals(SERVICE)) {
-                for (String line : new String(budget.read(zin), java.nio.charset.StandardCharsets.UTF_8).split("\\R")) {
-                    String cls = line.replaceAll("#.*", "").strip();
-                    if (!cls.isEmpty()) out.add(cls);
-                }
+                serviceClasses(budget.read(zin), out);
             } else if (org.kylebeep.legacyconnector.loader.transform.NestedCopies1201.nestedJarPath(e.getName())) {
                 providerClasses(new java.io.ByteArrayInputStream(budget.read(zin)), out, depth + 1, budget);
             }
+        }
+    }
+
+    private static void serviceClasses(byte[] service, Set<String> out) {
+        for (String line : new String(service, java.nio.charset.StandardCharsets.UTF_8).split("\\R")) {
+            String cls = line.replaceAll("#.*", "").strip();
+            if (!cls.isEmpty()) out.add(cls);
         }
     }
 
