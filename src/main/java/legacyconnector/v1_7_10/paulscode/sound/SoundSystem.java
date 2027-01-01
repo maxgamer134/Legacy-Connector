@@ -215,7 +215,10 @@ public class SoundSystem {
     /** The fade distance (linear attenuation) or the roll-off factor (roll-off attenuation). */
     public void setDistOrRoll(String sourcename, float distOrRoll) {
         LegacySoundSources.Source s = sources.get(sourcename);
-        if (s == null) return;
+        if (s == null) {
+            org.kylebeep.legacyconnector.v1_7_10.client.DimensionSounds1710.range(sourcename, distOrRoll); // one of the game's own, named in its event
+            return;
+        }
         s.distOrRoll = distOrRoll;
         s.update(masterVolume);
     }

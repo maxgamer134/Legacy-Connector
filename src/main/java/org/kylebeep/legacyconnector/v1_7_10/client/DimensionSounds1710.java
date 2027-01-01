@@ -50,7 +50,8 @@ public final class DimensionSounds1710 {
                 var event = new legacyconnector.v1_6_4.net.minecraftforge.client.event.sound.PlaySoundEvent(
                         legacyconnector.v1_7_10.net.minecraft.client.audio.SoundManager.INSTANCE,
                         org.kylebeep.legacyconnector.v1_7_10.bridge.SoundNames1710.before17(sound.getLocation()),
-                        (float) sound.getX(), (float) sound.getY(), (float) sound.getZ(), sound.getVolume(), sound.getPitch());
+                        (float) sound.getX(), (float) sound.getY(), (float) sound.getZ(),
+                        org.kylebeep.legacyconnector.core.client.RequestedSound.volume(sound), org.kylebeep.legacyconnector.core.client.RequestedSound.pitch(sound));
                 forge.post(event);
                 if (event.result == null) e.setSound(null);
             } catch (RuntimeException | LinkageError ex) {
@@ -93,13 +94,13 @@ public final class DimensionSounds1710 {
             var forge = legacyconnector.v1_7_10.net.minecraftforge.common.MinecraftForge.EVENT_BUS;
             if (!forge.mcc$hasListeners(legacyconnector.v1_7_10.net.minecraftforge.client.event.sound.PlaySoundSourceEvent.class)) return;
             postSource(forge, new legacyconnector.v1_7_10.net.minecraftforge.client.event.sound.PlaySoundSourceEvent(
-                    legacyconnector.v1_7_10.net.minecraft.client.audio.SoundManager.INSTANCE, legacy(e.getSound()), uuid(e.getChannel())));
+                    legacyconnector.v1_7_10.net.minecraft.client.audio.SoundManager.INSTANCE, legacy(e.getSound()), named(e.getChannel(), e.getSound())));
         });
         gameBus.addListener((net.neoforged.neoforge.client.event.sound.PlayStreamingSourceEvent e) -> {
             var forge = legacyconnector.v1_7_10.net.minecraftforge.common.MinecraftForge.EVENT_BUS;
             if (!forge.mcc$hasListeners(legacyconnector.v1_7_10.net.minecraftforge.client.event.sound.PlayStreamingSourceEvent.class)) return;
             postSource(forge, new legacyconnector.v1_7_10.net.minecraftforge.client.event.sound.PlayStreamingSourceEvent(
-                    legacyconnector.v1_7_10.net.minecraft.client.audio.SoundManager.INSTANCE, legacy(e.getSound()), uuid(e.getChannel())));
+                    legacyconnector.v1_7_10.net.minecraft.client.audio.SoundManager.INSTANCE, legacy(e.getSound()), named(e.getChannel(), e.getSound())));
         });
         gameBus.addListener((PlaySoundEvent e) -> {
             SoundInstance sound = e.getSound();
@@ -126,6 +127,20 @@ public final class DimensionSounds1710 {
     /** A stable name for a playing channel (1.7.10 named sources by a random UUID). */
     private static String uuid(Object channel) {
         return channel == null ? "" : new java.util.UUID(0L, System.identityHashCode(channel)).toString();
+    }
+
+    /** The playing sounds by the name mods were told ({@link #uuid}); an entry goes with its sound. */
+    private static final java.util.Map<String, SoundInstance> NAMED = new com.google.common.collect.MapMaker().weakValues().makeMap();
+
+    static String named(Object channel, SoundInstance sound) {
+        String name = uuid(channel);
+        if (sound != null && !name.isEmpty()) NAMED.put(name, sound);
+        return name;
+    }
+
+    /** {@code SoundSystem.setDistOrRoll} on a source the game itself plays, by the name a source event told: how far it is heard, in blocks. */
+    public static void range(String name, float blocks) {
+        if (name != null && NAMED.get(name) instanceof LegacyAttenuation sound) sound.mcc$range(blocks);
     }
 
     private static void postSource(legacyconnector.v1_7_10.cpw.mods.fml.common.eventhandler.EventBus forge,

@@ -65,6 +65,11 @@ public final class LegacyAttenuation implements TickableSoundInstance {
         return wrapper != null ? wrapper : sound;
     }
 
+    /** The sound itself, without the fall-off around it: what it was asked to play at. */
+    public static SoundInstance inner(SoundInstance sound) {
+        return sound instanceof LegacyAttenuation wrapper ? wrapper.inner : sound;
+    }
+
     /** World sounds of legacy mods' namespaces get the software fall-off too (registered on the game bus, client only). */
     public static void register(IEventBus gameBus) {
         gameBus.addListener((PlaySoundEvent e) -> {
@@ -173,19 +178,45 @@ public final class LegacyAttenuation implements TickableSoundInstance {
         return Set.copyOf(out);
     }
 
-    /** 1.7.10's linear gain at the listener's distance: 1 at the source, 0 at 16 blocks times the volume (when above 1). */
-    private float gain() {
-        Sound sound = inner.getSound();
-        float base = sound == null ? 16.0F : sound.getAttenuationDistance();
-        float range = Math.max(sound == null ? 1.0F : inner.getVolume(), 1.0F) * base;
-        Vec3 listener;
+    /** Where the listener is, null without one; replaceable for tests. */
+    static java.util.function.Supplier<Vec3> LISTENER = LegacyAttenuation::camera;
+
+    static Vec3 camera() {
         try {
             var camera = Minecraft.getInstance().gameRenderer.getMainCamera();
-            if (!camera.isInitialized()) return 1.0F;
-            listener = camera.getPosition();
+            return camera.isInitialized() ? camera.getPosition() : null;
         } catch (RuntimeException e) {
-            return 1.0F;
+            return null;
         }
+    }
+
+    /** How far this play is heard, in blocks; negative until it is worked out at its start. */
+    private volatile float range = -1.0F;
+
+    /**
+     * How far this play is heard. The original gave it to the sound library when it started the sound: 16 blocks, or what a hook at that number answers
+     * (a mod's sounds that carry further), times the volume when that is above 1. A volume that changes later left it alone; only
+     * {@code setDistOrRoll} on the sound's source changed it ({@link #mcc$range}).
+     */
+    private float range() {
+        float known = range;
+        if (known >= 0.0F) return known;
+        Sound sound = inner.getSound();
+        if (sound == null) return 16.0F;
+        float base = org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesClient.attenuationDistance(inner, sound.getAttenuationDistance());
+        return range = Math.max(inner.getVolume(), 1.0F) * base;
+    }
+
+    /** A mod sets how far its playing sound is heard, in blocks ({@code SoundSystem.setDistOrRoll} on the source it was told of). */
+    public void mcc$range(float blocks) {
+        if (blocks >= 0.0F) range = blocks; // not for NaN
+    }
+
+    /** 1.7.10's linear gain at the listener's distance: 1 at the source, 0 at {@link #range}. */
+    private float gain() {
+        float range = range();
+        Vec3 listener = LISTENER.get();
+        if (listener == null) return 1.0F;
         double dx = inner.getX() - listener.x, dy = inner.getY() - listener.y, dz = inner.getZ() - listener.z;
         double distance = Math.sqrt(dx * dx + dy * dy + dz * dz);
         if (distance <= 0.0D) return 1.0F;
@@ -200,11 +231,17 @@ public final class LegacyAttenuation implements TickableSoundInstance {
     @Override
     public float getVolume() {
         if (inner.getSound() == null) return 0.0F; // not resolved yet (the engine resolves before it asks)
+        float loudness = loudness();
+        return loudness <= 0.0F ? 0.0F : loudness * gain();
+    }
+
+    /** {@link #getVolume} right at the source; the sound is resolved. */
+    private float loudness() {
         float volume = inner.getVolume();
         SoundSource source = inner.getSource();
         float slider = source == null || source == SoundSource.MASTER ? 1.0F : Minecraft.getInstance().options.getSoundSourceVolume(source);
         if (slider <= 0.0F || volume <= 0.0F) return 0.0F;
-        return Math.min(volume * slider * merged, 1.0F) * gain() / slider / divisor;
+        return Math.min(volume * slider * merged, 1.0F) / slider / divisor;
     }
 
     @Override
@@ -217,10 +254,15 @@ public final class LegacyAttenuation implements TickableSoundInstance {
         return false;
     }
 
-    /** A loop out of range starts silent and fades in as the listener comes near (paulscode kept such sources playing). */
+    /**
+     * A loop or a moving sound out of range starts silent and is heard as it or the listener comes near. The original left a sound out only when its own
+     * volume was 0 and never looked at the distance. A mod's moving sound depends on that, it has no place yet when it starts (it is at 0, 0, 0) and goes to
+     * its entity with its first tick. A sound that plays once at a place out of range is still left out: the old library gave its channel to the next
+     * sound when none was free, today's keeps it until the sound ends and refuses the next.
+     */
     @Override
     public boolean canStartSilent() {
-        return inner.isLooping() || inner.canStartSilent();
+        return inner.isLooping() || inner.canStartSilent() || inner instanceof TickableSoundInstance && inner.getSound() != null && loudness() > 0.0F;
     }
 
     @Override
@@ -248,6 +290,7 @@ public final class LegacyAttenuation implements TickableSoundInstance {
 
     @Override
     public WeighedSoundEvents resolve(SoundManager manager) {
+        range = -1.0F; // the engine starts it (again)
         return inner.resolve(manager);
     }
 

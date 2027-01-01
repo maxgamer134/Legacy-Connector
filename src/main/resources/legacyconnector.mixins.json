@@ -772,6 +772,8 @@
     "LevelStorageAccessSaveVersionMixin",
     "BrewingStandMenuAccess1122", "BeaconMenuAccess1122", "HorseInventoryMenuAccess1122", "CompoundContainerAccess1122", "CriterionTriggerAccess1122", "MappedRegistryToIdAccess1201",
     "ButtonPressHookMixin",
+    "EndermanTargetPlayerHookMixin",
+    "ServerTickLengthHook1710Mixin",
     "BlockItemPlaceHookMixin",
     "SaplingGrowthHookMixin",
     "MushroomGrowthHookMixin",

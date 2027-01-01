@@ -48,6 +48,29 @@ final class SwappedShapes1710 {
         }
     }
 
+    /** The one box of {@code getCollisionBoundingBoxFromPool}, for a block whose class a coremod gave that method only. */
+    static VoxelShape collisionBox(Block block, BlockGetter level, BlockPos pos) {
+        World world = world(level);
+        if (world == null || ASKED.get() == block) return null;
+        Block outer = ASKED.get();
+        int x = pos.getX(), y = pos.getY(), z = pos.getZ();
+        synchronized (block) {
+            ASKED.set(block);
+            try {
+                block.setBlockBoundsBasedOnState(world, x, y, z);
+                AxisAlignedBB box = block.getCollisionBoundingBoxFromPool(world, x, y, z);
+                var shape = new BoxShapes();
+                if (box != null) shape.add(box.minX - x, box.minY - y, box.minZ - z, box.maxX - x, box.maxY - y, box.maxZ - z);
+                return shape.shape();
+            } catch (RuntimeException | LinkageError e) {
+                LegacyCall.failed("getCollisionBoundingBoxFromPool", block, e, null);
+                return null;
+            } finally {
+                leave(outer);
+            }
+        }
+    }
+
     static VoxelShape collision(Block block, BlockGetter level, BlockPos pos, CollisionContext context) {
         World world = world(level);
         if (world == null || ASKED.get() == block) return null;

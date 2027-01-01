@@ -237,7 +237,7 @@ public class EntityFallingBlock extends Entity {
         mcc$set$prevPosY(this, mcc$get$posY(this));
         mcc$set$prevPosZ(this, mcc$get$posZ(this));
         ++mcc$local_fallTime;
-        mcc$set$motionY(this, mcc$get$motionY(this) - 0.03999999910593033D);
+        mcc$set$motionY(this, mcc$get$motionY(this) - org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSites.ownGravity(this, 0.03999999910593033D));
         moveEntity(mcc$get$motionX(this), mcc$get$motionY(this), mcc$get$motionZ(this));
         setVelocity(mcc$get$motionX(this) * 0.9800000190734863D, mcc$get$motionY(this) * 0.9800000190734863D, mcc$get$motionZ(this) * 0.9800000190734863D);
         if (world.isRemote) return;

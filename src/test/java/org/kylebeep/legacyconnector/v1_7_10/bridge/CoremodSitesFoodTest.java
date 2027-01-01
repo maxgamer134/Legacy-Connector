@@ -62,7 +62,7 @@ class CoremodSitesFoodTest {
         for (int i = 0; i < places.length; i++) {
             Set<CoremodSites.Listed> earlier = Collections.newSetFromMap(new IdentityHashMap<>());
             // the starvation rate asks for the second 80 only ("=": that occurrence)
-            String key = places[i].equals("STARVATION_RATE") ? "=" + APPLECORE[i][0] : APPLECORE[i][0];
+            String key = places[i].equals("STARVATION_RATE") ? "^=" + APPLECORE[i][0] : APPLECORE[i][0];
             List<String> taken = index.take(new String[] {key}, earlier).stream().map(CoremodSites.Listed::name).toList();
             assertEquals(List.of(APPLECORE[i][1]), taken, places[i]);
             // the place itself was built with that key
@@ -80,6 +80,38 @@ class CoremodSitesFoodTest {
         Set<CoremodSites.Listed> earlier = Collections.newSetFromMap(new IdentityHashMap<>());
         assertEquals(List.of("healRate"), index.take(new String[] {"=" + TICK + "const:80"}, earlier).stream().map(CoremodSites.Listed::name).toList());
         assertEquals(List.of("starveRate"), index.take(new String[] {"=" + TICK + "const:80@2"}, earlier).stream().map(CoremodSites.Listed::name).toList());
+    }
+
+    /**
+     * The superhero coremods' two lines: the heal rate for the first 80, and once more in {@code 3.0F / (80.0F / rate)} behind the heal's exhaustion. The
+     * earlier key of the second is the starvation hit's 80: starvation then ran at the heal rate, and the heals cost the full price.
+     */
+    @Test
+    void aHealRateAskedForTheExhaustionIsNotTheStarvationRate() throws Exception {
+        CoremodHookIndex index = new CoremodHookIndex();
+        index.add(TICK + "const:80\tmod/Hooks\thealRate\t(Lnet/minecraft/entity/player/EntityPlayer;I)I");
+        index.add(TICK + "after:ldc 3.0\tmod/Hooks\thealRate\t(Lnet/minecraft/entity/player/EntityPlayer;I)I\t\t\t" + TICK + "const:80@2");
+        var keys = CoremodSites.Site.class.getDeclaredField("keys");
+        keys.setAccessible(true);
+        Map<String, Integer> taken = new java.util.TreeMap<>();
+        for (var place : Map.of("heal rate", CoremodSites.HEAL_RATE, "starvation rate", CoremodSitesFood.STARVATION_RATE, "heal cost", CoremodSitesFood.HEAL_COST).entrySet()) {
+            Set<CoremodSites.Listed> earlier = Collections.newSetFromMap(new IdentityHashMap<>());
+            taken.put(place.getKey(), index.take((String[]) keys.get(place.getValue()), earlier).size());
+        }
+        assertEquals(Map.of("heal rate", 1, "starvation rate", 0, "heal cost", 1), taken);
+    }
+
+    @Test
+    void theSaturatedHealOfThePatchedTickCostsByTheRateToo() {
+        World w = new World();
+        w.food = 20;
+        w.saturation = 6.0F;
+        w.natural = w.hurt = true;
+        w.timer = 9;
+        w.costScale = 0.25F;
+        CoremodSitesFood.run(w, w);
+        assertEquals(1.0F, w.healed);
+        assertEquals(1.5F, w.exhaustionAdded);
     }
 
     /** A food value object of a hunger mod's own API: made from food and modifier, read back by field. */
@@ -116,6 +148,7 @@ class CoremodSitesFoodTest {
         float limit = 4.0F;
         boolean exCancelled, regenCancelled, starveCancelled;
         int regenTicks = 80, starveTicks = 80;
+        float costScale = 1.0F;
         float healed;
         float hit = -1;
         float exhaustionAdded;
@@ -142,6 +175,7 @@ class CoremodSitesFoodTest {
         @Override public void heal(float a) { healed += a; }
         @Override public int allowRegen() { asked++; return allowR; }
         @Override public int regenTicks() { return regenTicks; }
+        @Override public float healCost(float e) { return e * costScale; }
         @Override public CoremodSitesFood.Regen regen() { return new CoremodSitesFood.Regen(1.0F, 3.0F, regenCancelled); }
         @Override public int allowStarvation() { asked++; return allowS; }
         @Override public int starvationTicks() { return starveTicks; }

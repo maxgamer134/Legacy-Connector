@@ -143,12 +143,8 @@ public final class LegacySounds1122 {
         } catch (IllegalArgumentException e) {
             category = legacyconnector.v1_12_2.net.minecraft.util.SoundCategory.MASTER;
         }
-        boolean resolved = instance.getSound() != null;
-        return new legacyconnector.v1_12_2.net.minecraft.client.audio.PositionedSoundRecord(
-                new legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation(id.getNamespace(), id.getPath()), category,
-                resolved ? instance.getVolume() : 1.0F, resolved ? instance.getPitch() : 1.0F, instance.isLooping(), instance.getDelay(),
-                instance.getAttenuation() == SoundInstance.Attenuation.NONE ? ISound.AttenuationType.NONE : ISound.AttenuationType.LINEAR,
-                (float) instance.getX(), (float) instance.getY(), (float) instance.getZ());
+        return legacyconnector.v1_12_2.net.minecraft.client.audio.PositionedSoundRecord.mcc$view(
+                new legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation(id.getNamespace(), id.getPath()), category, instance);
     }
 
     public static void play(ISound sound, int delay) {
