@@ -119,6 +119,7 @@ public final class ClientEvents1122 {
         bus.addListener(ClientEvents1122::onLivingPost);
         bus.addListener(ClientEvents1122::onPlayerPre);
         bus.addListener(ClientEvents1122::onPlayerPost);
+        bus.addListener(net.neoforged.bus.api.EventPriority.HIGHEST, (net.neoforged.neoforge.client.event.RenderFrameEvent.Pre e) -> LeafGraphics1122.follow());
         bus.addListener((net.neoforged.neoforge.client.event.RenderFrameEvent.Pre e) -> {
             frame++;
             org.kylebeep.legacyconnector.core.client.ReplacedInput.drain(legacyconnector.v1_12_2.net.minecraft.client.Minecraft.getMinecraft().mcc$replacedTasks());

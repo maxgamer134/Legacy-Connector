@@ -48,7 +48,8 @@ final class AskedPerMesh1122 {
     /** Whether the block's layers may differ from one question to the next: a method that only returns one layer never does. */
     static boolean layers(Block block) {
         if (Legacy1122Block.overrides(block, "canRenderInLayer", S, BlockRenderLayer.class) || Legacy1122Block.overrides(block, "canRenderInLayer", BlockRenderLayer.class)) return true;
-        if (!Legacy1122Block.overrides(block, "getRenderLayer")) return false;
+        // the game's leaves answer with the graphics level they were told, and a mod tells its own
+        if (!Legacy1122Block.overrides(block, "getRenderLayer")) return block instanceof legacyconnector.v1_12_2.net.minecraft.block.BlockLeaves;
         for (Class<?> c = block.getClass(); c != null && c != Block.class; c = c.getSuperclass()) {
             if (OwnMethods.declares(c, "getRenderLayer")) {
                 return !OwnMethods.onlyReturns(c, "getRenderLayer", "()" + BlockRenderLayer.class.descriptorString());
@@ -62,6 +63,15 @@ final class AskedPerMesh1122 {
         int mask = 0;
         for (BlockRenderLayer layer : BlockRenderLayer.values()) if (state.getBlock().canRenderInLayer(state, layer)) mask |= 1 << layer.ordinal();
         return mask;
+    }
+
+    /**
+     * Leaves are drawn in the layer they name, always: with fast graphics that is the solid one, which their model never is, because its textures have
+     * holes ({@code Assets1122.renderTypeOf}). Any other block keeps its model's type until its answer changes.
+     */
+    private static boolean leaves(Block block) {
+        return block instanceof legacyconnector.v1_12_2.net.minecraft.block.BlockLeaves
+                || block.getMaterialLegacy() == legacyconnector.v1_12_2.net.minecraft.block.material.Material.LEAVES;
     }
 
     /** Wraps the models of the blocks concerned, after every other step has put its own. */
@@ -90,12 +100,12 @@ final class AskedPerMesh1122 {
         if (model instanceof ActualStateModels1122.View) actual = extended = false;
         if (Models1122.asksLayers(model)) layers = false;
         if (!layers && !actual && !extended) return model;
-        return new View(model, block, layers ? asked(StatesBridge1122.toLegacy(state)) : -1, actual || extended);
+        return new View(model, block, !layers ? -1 : leaves(block) ? 0 : asked(StatesBridge1122.toLegacy(state)), actual || extended);
     }
 
     static final class View extends BakedModelWrapper<BakedModel> {
         private final Block legacy;
-        /** The layers the block accepted when the model was baked, whose render types it has; -1: not asked. */
+        /** The layers the block accepted when the model was baked, whose render types it has; 0: none, every answer counts; -1: not asked. */
         private final int baked;
         private final boolean states;
 

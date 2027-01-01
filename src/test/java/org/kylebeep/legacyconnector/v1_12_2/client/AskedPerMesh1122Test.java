@@ -116,6 +116,33 @@ class AskedPerMesh1122Test {
         assertEquals(1, model.getQuads(state, null, rand, ModelData.EMPTY, null).size());
     }
 
+    /** The model of leaves is cut out, as their textures have holes; 1.12.2 drew them solid while graphics were fast, also when the game began so. */
+    @Test
+    void leavesFollowTheGraphicsLevel() {
+        try {
+            for (boolean fancyFirst : new boolean[] {true, false}) {
+                for (var leaves : List.of(new Asked1122.AskingLeaves(), new Asked1122.OwnLeaves())) {
+                    java.util.function.Consumer<Boolean> tell = fancy -> {
+                        LeafGraphics1122.tell(fancy);
+                        leaves.setGraphicsLevel(fancy);
+                    };
+                    tell.accept(fancyFirst);
+                    var block = new Legacy1122PlainBlock(leaves, BlockBehaviour.Properties.of());
+                    leaves.mcc$modern = block;
+                    var state = block.defaultBlockState();
+                    var model = AskedPerMesh1122.of(new Plain(ChunkRenderTypeSet.of(RenderType.cutout())), leaves, state, AskedPerMesh1122.layers(leaves), false, false);
+                    for (boolean fancy : new boolean[] {fancyFirst, !fancyFirst, fancyFirst}) {
+                        tell.accept(fancy);
+                        assertEquals(List.of(fancy ? RenderType.cutoutMipped() : RenderType.solid()),
+                                model.getRenderTypes(state, RandomSource.create(0), ModelData.EMPTY).asList(), leaves.getClass().getSimpleName() + ", fancy " + fancy);
+                    }
+                }
+            }
+        } finally {
+            LeafGraphics1122.tell(true);
+        }
+    }
+
     @Test
     void onlyBlocksWhoseAnswerCanChangeAreAsked() {
         assertTrue(AskedPerMesh1122.layers(new Asked1122.Layered()));
