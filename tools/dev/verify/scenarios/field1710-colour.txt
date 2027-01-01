@@ -1,0 +1,58 @@
+# A force field of an old mod (Fisk's Superheroes, 1.7.10) in the colour the suit's file asks for (#151).
+# The mod draws it with the picture of the enchantment glint, added to what is behind it. That picture was grey until 1.14.4 and is purple since 1.15: white fields were purple.
+# Before a black wall, the mean of many pictures beside the body (see-through-suit.js): a white field adds the same to red, green and blue, and as much as the grey picture times
+# the strength, for every layer of it. Two suits of plain fields, one white and one in the colour of a suit of the mod.
+# The old picture comes from the original client jar; this mod has old coremods, so the jar is there.
+mods: 1.7.10 FiskHeroes-1.7.10-2.4.0
+web: none
+failures: all
+expect gist\.githubusercontent\.com :: (function(){var F=Java.type('java.nio.file.Files'),p=Java.type('java.nio.file.Paths').get(Java.type('java.lang.System').getProperty('jdk.net.hosts.file')).resolveSibling('web-refused.txt');return 'refused '+F.readAllLines(p).stream().distinct().toArray().join(', ');})()
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/see-through-suit.js").normalize().toAbsolutePath())); "loaded"
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/see-through-suit-fisk.js").normalize().toAbsolutePath())); "loaded"
+wait 40
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set 6000
+cmd /weather clear
+cmd /fill -12 148 -8 12 148 12 minecraft:smooth_stone
+cmd /fill -12 149 -6 12 160 -6 minecraft:black_concrete
+expect ^pack written$ :: PACK.write()
+expect ^reloaded :: PACK.load()
+wait 40
+expect ^camera$ :: SEE.camera()
+cmd /tp @s 0.5 149 0.5 0 0
+expect ^wears none 4$ :: PACK.wear("none")
+wait 60
+shot field1710-bare
+expect ^gathering bare$ :: SEE.gather("bare", 60)
+expect within 60 ^gathered bare$ :: SEE.gathered("bare")
+expect ^wears fieldwhite 4$ :: PACK.wear("fieldwhite")
+wait 60
+shot field1710-white
+expect ^gathering white$ :: SEE.gather("white", 60)
+expect within 60 ^gathered white$ :: SEE.gathered("white")
+expect ^wears fieldamber 4$ :: PACK.wear("fieldamber")
+wait 60
+shot field1710-amber
+expect ^gathering amber$ :: SEE.gather("amber", 60)
+expect within 60 ^gathered amber$ :: SEE.gathered("amber")
+expect ^white adds .* off [0-3]$ :: SEE.field("white", [255, 255, 255], 0.15)
+expect ^amber adds .* off [0-3]$ :: SEE.field("amber", [255, 211, 168], 0.15)
+# saved, closed, started again and opened again: the same field in the same world
+restart
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/see-through-suit.js").normalize().toAbsolutePath())); "loaded"
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/see-through-suit-fisk.js").normalize().toAbsolutePath())); "loaded"
+wait 40
+expect ^camera$ :: SEE.camera()
+expect ^wears none 4$ :: PACK.wear("none")
+wait 60
+expect ^gathering bare$ :: SEE.gather("bare", 60)
+expect within 60 ^gathered bare$ :: SEE.gathered("bare")
+expect ^wears fieldwhite 4$ :: PACK.wear("fieldwhite")
+wait 60
+expect ^gathering white$ :: SEE.gather("white", 60)
+expect within 60 ^gathered white$ :: SEE.gathered("white")
+shot field1710-white-again
+expect ^white adds .* off [0-3]$ :: SEE.field("white", [255, 255, 255], 0.15)
+logabsent Error rendering entity|Rendering entity in world|its stripes are not the original

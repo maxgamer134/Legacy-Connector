@@ -1,8 +1,9 @@
 # #151: the whole of Sentry Mode, every step recorded (LCF lines of the log): leaving, the suit as its own creature, sounds, clicks, following, fighting, damage, rejoining, entering.
 mods: 1.7.10 FiskHeroes-1.7.10-2.4.0
-web: raw.githubusercontent.com
+web: none
 failures: all
 wait 60
+expect gist\.githubusercontent\.com :: (function(){var F=Java.type('java.nio.file.Files'),p=Java.type('java.nio.file.Paths').get(Java.type('java.lang.System').getProperty('jdk.net.hosts.file')).resolveSibling('web-refused.txt');return 'refused '+F.readAllLines(p).stream().distinct().toArray().join(', ');})()
 cmd /time set noon
 cmd /gamerule doMobSpawning false
 cmd /fill -6 148 -6 6 148 6 minecraft:stone

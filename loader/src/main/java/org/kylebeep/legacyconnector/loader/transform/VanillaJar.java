@@ -59,6 +59,13 @@ public final class VanillaJar {
         return find(gameDir, config, mc, true);
     }
 
+    /**
+     * {@link #findLocal}, else the download, when the player's settings allow it. It takes as long as the download does: never from a thread the game waits for.
+     */
+    public static Path fetch(Path gameDir, String mc) {
+        return find(gameDir, org.kylebeep.legacyconnector.loader.LibraryBridges.readConfig(gameDir.resolve("mods")), mc, true);
+    }
+
     /** The jar of Minecraft {@code mc}, or null (after one log line saying how to provide it). */
     public static Path find(Path gameDir, Properties config, String mc) {
         return find(gameDir, config, mc, false);

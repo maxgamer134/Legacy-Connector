@@ -35,6 +35,54 @@ var SEE = (function () {
             return place + ' half ' + say(k('half')) + ' wanted ' + say(half) + ' hole ' + say(hole) + ' both ' + say(k('both')) + ' wanted ' + say(both)
                 + ' apart ' + off(half, hole) + ' off ' + off(k('half'), half) + ' ' + off(k('both'), both);
         },
+        // beside the body and inside the field (a ball, 0.2 of the picture's height in radius around 0.6 of it), the mean of many pictures: what it adds to a black wall
+        gather: function (what, pictures) {
+            var all = [0, 0, 0], n = 0, frame = 0, E = Java.type('net.neoforged.neoforge.client.event.RenderFrameEvent$Post'), B = Java.type('net.neoforged.neoforge.common.NeoForge').EVENT_BUS;
+            kept[what] = null;
+            B.addListener(Java.type('net.neoforged.bus.api.EventPriority').LOWEST, false, E.class, function (e) {
+                if (n >= pictures || ++frame % 7) return;
+                var t = mc.getMainRenderTarget(), image = Java.type('net.minecraft.client.Screenshot').takeScreenshot(t);
+                try { for (var i = -2; i <= 2; i++) { var c = mean(image, t.width / 2 + t.height * 0.12 | 0, t.height * (0.53 + i * 0.03) | 0); for (var k = 0; k < 3; k++) all[k] += c[k] / 5; } }
+                finally { image.close(); }
+                if (++n == pictures) kept[what] = all.map(function (v) { return v / n; });
+            });
+            return 'gathering ' + what;
+        },
+        gathered: function (what) { return kept[what] ? 'gathered ' + what : 'not yet'; },
+        // The mod draws the ball twice, with the picture moving at two speeds, and the old game showed its near side only: each time picture * colour * strength is added.
+        // The picture of 1.7.10 is opaque and grey, 126.7 of 255 in the mean.
+        field: function (what, colour, strength) {
+            var add = kept[what].map(function (v, i) { return v - kept.bare[i]; }), one = colour.map(function (c) { return 2 * 126.7 * strength * c / 255; });
+            return what + ' adds ' + add.map(function (v) { return v.toFixed(1); }).join(',') + ' wanted ' + one.map(function (v) { return v.toFixed(1); }).join(',') + ' off ' + off(add, one);
+        },
+        // the colour most of the changed points have, against the picture without the thing
+        picture: function () {
+            return ui(function () {
+                var image = Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget());
+                try { SEE.bare = image.getPixelsRGBA(); SEE.wide = image.getWidth(); } finally { image.close(); }
+                return 'picture ' + SEE.bare.length;
+            });
+        },
+        changed: function (what) {
+            return ui(function () {
+                var image = Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget()), now;
+                try { now = image.getPixelsRGBA(); } finally { image.close(); }
+                var count = {}, best = 0, top = null, all = 0;
+                for (var i = 0; i < now.length; i++) if (now[i] != SEE.bare[i]) {
+                    var key = now[i] + ':' + SEE.bare[i], c = count[key] = (count[key] || 0) + 1;
+                    all++;
+                    if (c > best) { best = c; top = [now[i], SEE.bare[i]]; }
+                }
+                if (!top) return what + ' changed 0';
+                var rgb = function (p) { return [p & 255, p >> 8 & 255, p >> 16 & 255]; };
+                kept[what] = rgb(top[0]); kept[what + 'under'] = rgb(top[1]);
+                return what + ' changed ' + all + ' most ' + best + ' ' + say(kept[what]) + ' over ' + say(kept[what + 'under']);
+            });
+        },
+        over: function (what, colour, strength) {
+            var want = kept[what + 'under'].map(function (v, i) { return v + strength * (colour[i] - v); });
+            return what + ' is ' + say(kept[what]) + ' wanted ' + say(want) + ' off ' + off(kept[what], want);
+        },
         // the time of a frame, in the middle of many
         time: function (frames) {
             var P = 'net.neoforged.neoforge.client.event.RenderFrameEvent$', B = Java.type('net.neoforged.neoforge.common.NeoForge').EVENT_BUS, EP = Java.type('net.neoforged.bus.api.EventPriority');
