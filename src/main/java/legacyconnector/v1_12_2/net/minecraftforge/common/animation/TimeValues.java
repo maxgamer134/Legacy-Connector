@@ -25,6 +25,16 @@ public final class TimeValues {
         public float apply(float input) {
             return output;
         }
+
+        @Override
+        public int hashCode() {
+            return java.util.Objects.hash(output);
+        }
+
+        @Override
+        public boolean equals(Object o) {
+            return o instanceof ConstValue other && output == other.output;
+        }
     }
 
     /** A value the mod sets (a tile entity's progress, a lid's angle); the state machine reads it each frame. */
@@ -42,6 +52,16 @@ public final class TimeValues {
         @Override
         public float apply(float input) {
             return output;
+        }
+
+        @Override
+        public int hashCode() {
+            return java.util.Objects.hash(output);
+        }
+
+        @Override
+        public boolean equals(Object o) {
+            return o instanceof VariableValue other && output == other.output;
         }
     }
 

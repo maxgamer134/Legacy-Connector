@@ -2,6 +2,8 @@ package legacyconnector.v1_7_10.cpw.mods.fml.common;
 
 import java.io.File;
 import java.util.Map;
+import legacyconnector.v1_7_10.cpw.mods.fml.common.versioning.ArtifactVersion;
+import legacyconnector.v1_7_10.cpw.mods.fml.common.versioning.DefaultArtifactVersion;
 
 /** A mod container without a mod class (coremods register these to appear as mods). */
 public class DummyModContainer implements ModContainer {
@@ -56,6 +58,15 @@ public class DummyModContainer implements ModContainer {
     @Override
     public String getDisplayVersion() {
         return getVersion();
+    }
+
+    private ArtifactVersion processedVersion;
+
+    /** Made once, when it is first asked for. */
+    @Override
+    public ArtifactVersion getProcessedVersion() {
+        if (processedVersion == null) processedVersion = new DefaultArtifactVersion(getModId(), getVersion());
+        return processedVersion;
     }
 
     @Override

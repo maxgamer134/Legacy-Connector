@@ -14,7 +14,7 @@ public class FMLOutboundHandler extends ChannelOutboundHandlerAdapter {
 
     /** Where a packet goes: DISPATCHER to the dispatcher in the target args, REPLY to the sender of the message being handled. */
     public enum OutboundTarget {
-        NOWHERE, PLAYER, ALL, DIMENSION, ALLAROUNDPOINT, TOSERVER, DISPATCHER, REPLY
+        NOWHERE, DISPATCHER, REPLY, PLAYER, ALL, DIMENSION, ALLAROUNDPOINT, TOSERVER
     }
 
     @Override
