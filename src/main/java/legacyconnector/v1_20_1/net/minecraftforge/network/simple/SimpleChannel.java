@@ -47,15 +47,15 @@ public class SimpleChannel {
         this.version = version.get();
         this.type = new CustomPacketPayload.Type<>(ChannelIds.payloadId(name));
         ChannelIds.created(name);
-        // NetworkDirection.buildPacket: bytes a mod encoded itself (with encodeMessage) become a payload of this channel
+        // NetworkDirection.buildPacket: a buffer the mod filled itself (or with encodeMessage) is the packet's data as it stands, its first byte the message
+        // index; the number beside it in the pair is the login index, no part of the data
         legacyconnector.v1_20_1.net.minecraftforge.network.RawChannels.register(name, (data, index) -> {
             byte[] bytes = new byte[data.readableBytes()];
             data.getBytes(data.readerIndex(), bytes);
-            return new Payload(index, bytes);
+            return ofWire(bytes);
         });
         // new ClientboundCustomPayloadPacket(name, buffer): Forge's wire format, the message index first
-        legacyconnector.v1_20_1.net.minecraftforge.network.RawChannels.registerWire(name,
-                wire -> wire.length == 0 ? null : new Payload(wire[0] & 0xFF, java.util.Arrays.copyOfRange(wire, 1, wire.length)));
+        legacyconnector.v1_20_1.net.minecraftforge.network.RawChannels.registerWire(name, this::ofWire);
         LoginExchange.receiver(name, this::receiveLogin);
         LoginExchange.source(new LoginExchange.Source() {
             @Override
@@ -137,11 +137,18 @@ public class SimpleChannel {
     record LoginMessage(IndexedMessageCodec.MessageHandler<?> handler, Function<Boolean, ? extends List<?>> generator, boolean needsResponse) {}
 
     private final List<LoginMessage> loginMessages = new java.util.concurrent.CopyOnWriteArrayList<>();
+    /** The {@code loginIndex} getters of the message types that have one ({@link #encodeMessage} answers it). */
+    private final Map<IndexedMessageCodec.MessageHandler<?>, Function<Object, Integer>> loginIndexGetters = new ConcurrentHashMap<>();
     /** The {@code loginIndex} setters of the message types that have one: a decoded login message (or answer) gets the index it travelled with. */
     private final Map<IndexedMessageCodec.MessageHandler<?>, BiConsumer<Object, Integer>> loginIndexSetters = new ConcurrentHashMap<>();
 
     void addLoginMessage(IndexedMessageCodec.MessageHandler<?> handler, Function<Boolean, ? extends List<?>> generator, boolean needsResponse) {
         loginMessages.add(new LoginMessage(handler, generator, needsResponse));
+    }
+
+    @SuppressWarnings("unchecked")
+    void addLoginIndexGetter(IndexedMessageCodec.MessageHandler<?> handler, Function<?, Integer> getter) {
+        loginIndexGetters.put(handler, (Function<Object, Integer>) getter);
     }
 
     @SuppressWarnings("unchecked")
@@ -473,6 +480,11 @@ public class SimpleChannel {
         }
     }
 
+    /** The payload of a whole packet's bytes, Forge's message index first; a packet without any byte has no message. */
+    private Payload ofWire(byte[] wire) {
+        return wire.length == 0 ? null : new Payload(wire[0] & 0xFF, java.util.Arrays.copyOfRange(wire, 1, wire.length));
+    }
+
     /** The message a receiver decodes from what {@link #wrap} encoded. */
     Payload received(Payload sent) {
         var bytes = io.netty.buffer.Unpooled.wrappedBuffer(sent.sent);
@@ -482,12 +494,18 @@ public class SimpleChannel {
         return new Payload(sent.handler, message);
     }
 
-    /** {@code channel.encodeMessage(msg, buffer)}: writes the message the way {@code send} would and returns its index (for {@code NetworkDirection.buildPacket}). */
+    /**
+     * {@code channel.encodeMessage(msg, buffer)}: writes the whole packet, the message index as its first byte and then the message, as Forge's
+     * {@code IndexedMessageCodec.build} did from 1.13.2 to 1.20.1. The answer is not that index: it is the message's login index, or
+     * {@code Integer.MIN_VALUE} for a type without one. Mods hand the buffer to {@code PacketDispatcher.sendPacket} or {@code NetworkDirection.buildPacket}.
+     */
     public <MSG> int encodeMessage(MSG message, FriendlyByteBuf buf) {
         IndexedMessageCodec.MessageHandler<?> h = byClass.get(message.getClass());
         if (h == null) throw new IllegalArgumentException("Message " + message.getClass().getName() + " is not registered on channel " + name);
+        buf.writeByte(h.index & 0xFF);
         write(h, message, buf);
-        return h.index;
+        Function<Object, Integer> loginIndex = loginIndexGetters.get(h);
+        return loginIndex == null ? Integer.MIN_VALUE : loginIndex.apply(message);
     }
 
     private Object read(IndexedMessageCodec.MessageHandler<?> h, FriendlyByteBuf buf) {
@@ -567,6 +585,7 @@ public class SimpleChannel {
         private Function<FriendlyByteBuf, MSG> decoder;
         private BiConsumer<MSG, Supplier<NetworkEvent.Context>> consumer;
         private Function<Boolean, ? extends List<?>> loginPackets;
+        private Function<MSG, Integer> loginIndexGetter;
         private BiConsumer<MSG, Integer> loginIndexSetter;
         private boolean needsResponse = true;
         /** The direction the message may arrive in, or null for any. */
@@ -643,6 +662,7 @@ public class SimpleChannel {
 
         /** The setter is called with the message's login index: on the server's copy before it is sent, on a decoded one with the index it came with. */
         public MessageBuilder<MSG> loginIndex(Function<MSG, Integer> getter, BiConsumer<MSG, Integer> setter) {
+            this.loginIndexGetter = getter;
             this.loginIndexSetter = setter;
             return this;
         }
@@ -661,6 +681,7 @@ public class SimpleChannel {
 
         public void add() {
             IndexedMessageCodec.MessageHandler<MSG> h = channel.registerMessage(id, type, encoder, decoder, consumer, Optional.ofNullable(direction));
+            if (loginIndexGetter != null) channel.addLoginIndexGetter(h, loginIndexGetter);
             if (loginIndexSetter != null) channel.addLoginIndexSetter(h, loginIndexSetter);
             if (loginPackets != null) channel.addLoginMessage(h, loginPackets, needsResponse);
         }
