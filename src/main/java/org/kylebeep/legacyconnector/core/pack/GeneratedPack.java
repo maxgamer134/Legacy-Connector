@@ -369,12 +369,12 @@ public final class GeneratedPack implements PackResources {
         if (type == PackType.SERVER_DATA) addPack(event, DIMENSIONS, "Legacy Connector: legacy mod dimensions", type, false, Pack.Position.BOTTOM);
         if (type == PackType.SERVER_DATA && !LATE_DIMENSION_CONTRIBUTORS.isEmpty()) {
             Pack late = pack(LATE_DIMENSIONS, "Legacy Connector: legacy mod dimensions", type, false, NEVER_LISTED, new PackSelectionConfig(true, Pack.Position.TOP, true));
-            if (late != null) event.addRepositorySource(consumer -> consumer.accept(late.hidden()));
+            if (late != null) event.addRepositorySource(consumer -> consumer.accept(late));
         }
     }
 
     /** Not written into a world's list of packs by itself. */
-    private static final PackSource NEVER_LISTED = PackSource.create(java.util.function.UnaryOperator.identity(), false);
+    private static final PackSource NEVER_LISTED = PackSource.create(java.util.function.UnaryOperator.identity(), true);
 
     private static void addPack(AddPackFindersEvent event, String id, String title, PackType type, boolean recipes, Pack.Position position) {
         Pack pack = pack(id, title, type, recipes, PackSource.BUILT_IN, new PackSelectionConfig(true, position, false));

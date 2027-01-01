@@ -84,7 +84,7 @@ public final class CodeDimensions {
      * was held their entry took its place, so what it makes is used instead of any file, and instead of what the sources of {@link #addSource} make.
      */
     public static void addLateSource(String label, Source source) {
-        add(new Named(label, source, true));
+        add(new Named(label, source, false));
         if (!LATE_INSTALLED.getAndSet(true)) GeneratedPack.addLateDimensionContributor((type, out) -> {
             if (type == PackType.SERVER_DATA) out.putAll(taken(LATE, Files::late));
         });

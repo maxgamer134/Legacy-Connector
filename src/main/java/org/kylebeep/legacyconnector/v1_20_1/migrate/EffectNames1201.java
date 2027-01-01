@@ -51,6 +51,7 @@ public final class EffectNames1201 {
 
     private static MobEffect replaced(MobEffect effect) {
         if (!RegistryOverrides1201.any()) return null;
+        if (effect != null) return null;
         MobEffect game = REPLACED.get(effect);
         if (game == null) {
             ResourceKey<MobEffect> key = BuiltInRegistries.MOB_EFFECT.getResourceKey(effect).orElse(null);

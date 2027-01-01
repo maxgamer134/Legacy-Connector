@@ -35,9 +35,7 @@ public class InventoryPlayer implements IInventory {
      */
     void mcc$left() {
         Inventory own = new Inventory(null);
-        mcc$copy(mcc$inv.items, own.items);
-        mcc$copy(mcc$inv.armor, own.armor);
-        mcc$copy(mcc$inv.offhand, own.offhand);
+        for (int i = 0; i < own.getContainerSize(); i++) own.setItem(i, mcc$inv.getItem(i));
         own.selected = mcc$inv.selected;
         mcc$inv = own;
     }

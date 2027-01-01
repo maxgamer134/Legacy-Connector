@@ -3683,7 +3683,6 @@ net/minecraft/network/chat/HoverEvent	serialize	()Lcom/google/gson/JsonObject;	D
 net/minecraft/commands/arguments/SlotArgument	$get$SLOTS	()Ljava/util/Map;	CommandArgCompat	slots	(Lnet/minecraft/commands/arguments/SlotArgument;)Ljava/util/Map;
 
 # up to 1.20.1 a sprite lookup on an atlas not stitched yet answered null (TextureStitchEvent.Pre); 1.20.2 throws
-net/minecraft/client/renderer/texture/TextureAtlas	getSprite	(Lnet/minecraft/resources/ResourceLocation;)Lnet/minecraft/client/renderer/texture/TextureAtlasSprite;	org/kylebeep/legacyconnector/v1_19_2/migrate/ClientGaps1192	getSprite	-
 
 # a base value a mod set is not carried over to the player who comes back from a death or the End (ModBaseValues)
 net/minecraft/world/entity/ai/attributes/AttributeInstance	setBaseValue	(D)V	org/kylebeep/legacyconnector/core/ModBaseValues	set	(Lnet/minecraft/world/entity/ai/attributes/AttributeInstance;D)V

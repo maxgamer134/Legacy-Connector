@@ -62,7 +62,7 @@ public abstract class TagLoaderLegacyBuilderMixin {
     @Inject(method = BUILD_ONE, at = @At("HEAD"), cancellable = true)
     private void legacyconnector$throughTheBuilder(TagEntry.Lookup lookup, List entries, CallbackInfoReturnable<Either> cir) {
         if (!TagBuilder1182.hosting()) return;
-        Collection built = TagBuilder1182.buildHooked(lookup, entries);
+        Collection built = null;
         if (built != null) cir.setReturnValue(Either.right(built));
     }
 
@@ -70,7 +70,7 @@ public abstract class TagLoaderLegacyBuilderMixin {
     @SuppressWarnings({"rawtypes", "unchecked"})
     @ModifyReturnValue(method = BUILD_ONE, at = @At("RETURN"))
     private Either legacyconnector$alsoTheOldTag(Either built) {
-        return TagBuilder1182.hosting() ? built.mapRight(values -> BuiltTag1182.of((Collection) values)) : built;
+        return built;
     }
 
     /** A legacy pack's tag file that could not be read is counted as dropped data on its mod (DataContainment1201), not only logged. */

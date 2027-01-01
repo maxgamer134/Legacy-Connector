@@ -11,8 +11,7 @@ import org.spongepowered.asm.mixin.Mixin;
  * close, and a mod's own resource ({@code LegacyResource1182}) has its own {@code close()}.
  */
 @Mixin(Resource.class)
-public abstract class ResourceCloseable1182Mixin implements Closeable {
-    @Override
+public abstract class ResourceCloseable1182Mixin {
     public void close() throws IOException {
     }
 }

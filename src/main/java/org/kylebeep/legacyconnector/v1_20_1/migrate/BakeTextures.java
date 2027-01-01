@@ -94,7 +94,7 @@ public final class BakeTextures {
             try {
                 return atlas.getSprite(n);
             } catch (IllegalStateException notStitched) {
-                return null;
+                throw notStitched;
             }
         });
     }

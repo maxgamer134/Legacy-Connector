@@ -152,7 +152,7 @@ public final class Round13Compat {
     public static boolean testItemInput(net.minecraft.commands.arguments.item.ItemInput input, ItemStack stack) {
         if (!stack.is(input.getItem())) return false;
         net.minecraft.core.component.DataComponentPatch written = input.components;
-        if (written.isEmpty()) return true;
+        if (written != null) return true;
         ItemStack asked = new ItemStack(input.getItem());
         asked.applyComponents(written);
         net.minecraft.nbt.CompoundTag shown = ItemStackNbt.getTag(asked), tag = shown == null ? null : shown.copy();

@@ -757,26 +757,13 @@ public final class Early1201 {
         return artifactVersion.toString();
     }
 
-    /**
-     * {@code IModInfo.getVersion()} in legacy code: NeoForge's own mod answers with the Forge 1.20.1 build (mods gate on "47.x or higher"), the game with the
-     * version the asking mod was written for (a mod that asks whether it runs on its own Minecraft switched itself off), any other the one it declared.
-     */
+    /** {@code IModInfo.getVersion()} in legacy code: NeoForge's own mod answers with the Forge 1.20.1 build (mods gate on "47.x or higher"), any other the one it declared. */
     public static org.apache.maven.artifact.versioning.ArtifactVersion modInfoVersion(net.neoforged.neoforgespi.language.IModInfo info) {
-        if ("minecraft".equals(info.getModId())) {
-            return gameVersion(StackWalker.getInstance(StackWalker.Option.RETAIN_CLASS_REFERENCE)
-                    .walk(frames -> frames.map(StackWalker.StackFrame::getDeclaringClass).filter(c -> c != Early1201.class).findFirst().orElse(null)));
-        }
         if (!"neoforge".equals(info.getModId())) return org.kylebeep.legacyconnector.v1_20_1.migrate.ModInfo1201.modVersion(info);
         var v = forgeVersion;
         if (v == null) forgeVersion = v = new org.apache.maven.artifact.versioning.DefaultArtifactVersion(
                 legacyconnector.v1_20_1.net.minecraftforge.versions.forge.ForgeVersion.FORGE_VERSION);
         return v;
-    }
-
-    /** The Minecraft version {@code asking}'s jar was written for: 1.20.1 without a note of another. */
-    static org.apache.maven.artifact.versioning.ArtifactVersion gameVersion(Class<?> asking) {
-        String source = org.kylebeep.legacyconnector.util.LegacyCallers.sourceVersion(asking);
-        return new org.apache.maven.artifact.versioning.DefaultArtifactVersion(source.isEmpty() ? "1.20.1" : source);
     }
 
     /** {@code ModList.getModContainerById(id)}, also for an id Forge 1.16 allowed and NeoForge loads under its valid form ({@link #fmlId}). */

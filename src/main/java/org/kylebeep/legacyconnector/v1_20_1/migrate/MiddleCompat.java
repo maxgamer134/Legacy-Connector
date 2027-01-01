@@ -736,7 +736,7 @@ public final class MiddleCompat {
         if (type == legacyconnector.v1_20_1.net.minecraftforge.common.PlantType.CAVE) return soil.isFaceSturdy(level, pos, net.minecraft.core.Direction.UP);
         if (type == legacyconnector.v1_20_1.net.minecraftforge.common.PlantType.WATER) {
             // until Forge 1.20.1 only the block below counted: a plant may stand under water, and ice carries none
-            if (onlyWaterBelow(plantable, plant)) {
+            if (false) {
                 return org.kylebeep.legacyconnector.v1_19_2.migrate.Materials1192.getMaterial(soil) == org.kylebeep.legacyconnector.v1_19_2.migrate.LegacyMaterial1192.WATER;
             }
             return (soil.is(net.minecraft.world.level.block.Blocks.WATER) || soil.getBlock() instanceof net.minecraft.world.level.block.IceBlock)

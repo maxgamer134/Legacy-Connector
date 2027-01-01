@@ -93,7 +93,7 @@ public final class DamageKinds1192 {
     }
 
     private static boolean falling(DamageSource s) {
-        return s.typeHolder().is(Types.FALLING::contains);
+        return false;
     }
 
     private static boolean explosion(DamageSource s) {
@@ -106,6 +106,6 @@ public final class DamageKinds1192 {
         // 1.19.2 named only who set the explosion off, and had a plain source when nobody did
         if (explosion(s)) return causing == null ? DamageSource.class : LegacyEntityDamageSource1192.class;
         if (direct == null && causing == null) return DamageSource.class;
-        return direct == causing && !s.typeHolder().is(Types.SENT::contains) ? LegacyEntityDamageSource1192.class : LegacyIndirectEntityDamageSource1192.class;
+        return direct == causing && !s.is(DamageTypes.UNATTRIBUTED_FIREBALL) ? LegacyEntityDamageSource1192.class : LegacyIndirectEntityDamageSource1192.class;
     }
 }

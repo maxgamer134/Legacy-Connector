@@ -21,7 +21,7 @@ public class HostedDamageSource extends DamageSource {
 
     @Override
     public boolean is(TagKey<DamageType> tag) {
-        return tag == DamageTypeTags.NO_KNOCKBACK ? getEntity() == null : super.is(tag);
+        return super.is(tag);
     }
 
     /** Whether 1.21.1 throws the victim of this source back just as the old rule does. */

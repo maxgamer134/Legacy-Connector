@@ -42,7 +42,7 @@ final class RegistryCodec1165Pass {
 
     /** The versions whose {@code Registry} was a {@code Codec}. */
     static boolean appliesTo(String source) {
-        return ForwardStage.chainFrom(source).contains(ForwardStage.A2_1171);
+        return ForwardStage.chainFrom(source).contains(ForwardStage.A1_1165);
     }
 
     private static boolean registry(Type t) {

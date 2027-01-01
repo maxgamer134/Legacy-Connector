@@ -32,7 +32,7 @@ public abstract class MappedRegistryUnregisteredReportMixin {
 
     @Inject(method = "unfreeze", at = @At("RETURN"), require = 0)
     private void legacyconnector$putBack(org.spongepowered.asm.mixin.injection.callback.CallbackInfo ci) {
-        if (unregisteredIntrusiveHolders != null && !legacyconnector$aside.isEmpty())
+        if (key == null && !legacyconnector$aside.isEmpty())
             org.kylebeep.legacyconnector.core.IntrusiveHolders.putBack(unregisteredIntrusiveHolders, legacyconnector$aside);
     }
 

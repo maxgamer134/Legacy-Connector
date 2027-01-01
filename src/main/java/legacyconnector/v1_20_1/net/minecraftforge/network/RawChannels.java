@@ -15,7 +15,7 @@ import net.minecraft.resources.ResourceLocation;
  * payload type (Forge 1.20.1 sent any byte buffer under any channel name).
  */
 public final class RawChannels {
-    /** Builds the payload of a channel from the data a mod encoded itself; the first byte of a {@code SimpleChannel}'s data is the message index, {@code index} is the login index. */
+    /** Builds the payload of a channel from the data a mod encoded itself; {@code index} is the message index of a {@code SimpleChannel} (0 for event channels). */
     @FunctionalInterface
     public interface Factory {
         CustomPacketPayload payload(FriendlyByteBuf data, int index);

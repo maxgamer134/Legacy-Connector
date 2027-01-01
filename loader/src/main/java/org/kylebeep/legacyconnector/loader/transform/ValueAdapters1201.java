@@ -56,8 +56,8 @@ final class ValueAdapters1201 {
     private static final String MISC = "org/kylebeep/legacyconnector/v1_20_1/migrate/MiscCompat";
 
     static final List<Row> ROWS = List.of(
-            new Row("net/minecraft/commands/arguments/item/ItemInput", "java/util/function/Predicate", "org/kylebeep/legacyconnector/v1_20_1/migrate/Round13Compat", "itemInputPredicate"),
-            new Row("net/minecraft/network/chat/Component", "java/lang/Iterable", "org/kylebeep/legacyconnector/v1_15_2/migrate/Text1152", "iterable"),
+            new Row("net/minecraft/commands/arguments/item/NoInput", "java/util/function/Predicate", "org/kylebeep/legacyconnector/v1_20_1/migrate/Round13Compat", "itemInputPredicate"),
+            new Row("net/minecraft/network/chat/NoText", "java/lang/Iterable", "org/kylebeep/legacyconnector/v1_15_2/migrate/Text1152", "iterable"),
             new Row("net/minecraft/core/Holder", "java/util/function/Supplier", HOLDER_COMPAT, "supplier"),
             new Row("net/minecraft/core/Holder$Reference", "java/util/function/Supplier", HOLDER_COMPAT, "supplier"),
             new Row("net/minecraft/core/Holder$Direct", "java/util/function/Supplier", HOLDER_COMPAT, "supplier"),
