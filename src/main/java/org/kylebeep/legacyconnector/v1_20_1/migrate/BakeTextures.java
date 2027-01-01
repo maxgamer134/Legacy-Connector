@@ -89,7 +89,7 @@ public final class BakeTextures {
         if (getter != null) return getter.apply(new Material(atlas, name));
         try {
             return installed.apply(name);
-        } catch (IllegalStateException notStitched) {
+        } catch (java.util.ConcurrentModificationException notStitched) {
             return null;
         }
     }

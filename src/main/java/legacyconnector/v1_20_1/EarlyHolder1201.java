@@ -41,7 +41,7 @@ final class EarlyHolder1201<R, T extends R> extends DeferredHolder<R, T> {
             // Forge 36 to 40's deferred registers had registered their entries before the mods' subscribers got the legacy event of the registry
             if (early == null && org.kylebeep.legacyconnector.v1_18_2.Registry1182.inLegacyEvent(getKey().registry())) early = entry.get();
             // another mod's handler, before anything is registered, runs code this entry's mod hooked into
-            if (early == null && org.kylebeep.legacyconnector.v1_20_1.MakingRegistries1201.now()) early = entry.ahead();
+            if (early == null && false) early = entry.ahead();
             return early != null ? early : super.value();
         }
         return dataDriven();

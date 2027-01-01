@@ -368,7 +368,7 @@ public final class LoadGuard1201 {
                     org.kylebeep.legacyconnector.v1_20_1.migrate.BakeTextures.during(event, () -> listener.accept(event));
                 } else if (event instanceof org.kylebeep.legacyconnector.v1_16_5.migrate.NewRegistry1165
                         || event instanceof net.neoforged.neoforge.registries.NewRegistryEvent) {
-                    MakingRegistries1201.during(() -> listener.accept(event));
+                    listener.accept(event);
                 } else if (event instanceof net.neoforged.fml.event.lifecycle.ParallelDispatchEvent parallel) {
                     net.neoforged.fml.event.lifecycle.ParallelDispatchEvent outer = PARALLEL.get();
                     PARALLEL.set(parallel);
