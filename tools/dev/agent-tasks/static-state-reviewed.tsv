@@ -379,7 +379,6 @@ core.UnchangedChunkSaves	SAVED	thread	only the server's own thread sets it, and 
 v1_12_2.bridge.CoremodSitesGame1122b	EVALUATING	thread	only the server's own thread sets it, and that thread ends with the server
 v1_20_1.migrate.DeathLooting1201	LAZY	thread	only the server's own thread sets it, and that thread ends with the server
 v1_7_10.bridge.CoremodSitesPlants	CURRENT	thread	only the server's own thread sets it, and that thread ends with the server
-v1_7_10.bridge.Shears1710	PENDING	thread	only the server's own thread sets it, and that thread ends with the server
 core.worldgen.InPlaceStructureGuard	BOXES	thread	the level or chunk in it is held weakly
 v1_7_10.bridge.CoremodSitesWorld	LAST_VIEW	thread	the level or chunk in it is held weakly
 v1_7_10.bridge.GenerationFarReads	LAST	thread	the level or chunk in it is held weakly
@@ -629,6 +628,7 @@ core.worldgen.LatePopulation	STEP	thread	The decoration call owns its level and 
 v1_12_2.client.ClientEvents1122	specialsOpen	fixed	The client render pair owns the entity through Post. Logout discards an unmatched Pre without firing a callback in another world.
 v1_12_2.client.LightSets1122	pending	fixed	The client light engine owns a batch until finished; logout drops any unfinished level and positions without dispatching them.
 v1_12_2.net.minecraft.advancements.critereon.InventoryChangeTrigger	SUPPRESS_NATIVE	thread	Native inventory forwarding consumes this player marker once; the enclosing trigger restores or removes it in finally even when no listener runs.
+v1_17_1.world.structure.Structures1171	BY_NOISE	keyed	Weak identity keys: the noise settings objects of one server's registries.
 v1_17_1.world.structure.Structures1171	RESOLVED	fixed	The current biome registry owns resolved holders. Switching registries or stopping the server discards the index and late computations must still match the registry identity.
 v1_20_1.migrate.LegacyRecipeIds	PENDING	ok	A constructor handoff of an immutable resource name, not a recipe or registry. bind consumes it; the next pend replaces it.
 v1_20_1.migrate.LootTableRegistries	loading	fixed	The loot parser releases loading access at parsed; server stop also releases it if parsing was interrupted.
@@ -837,3 +837,4 @@ v1_20_1.migrate.DroppedMembers1201	SHOULD_PANIC	thread	a predicate from a constr
 v1_20_1.migrate.GeckoCompat	SERVER_VARIABLES	ok	animation variables by name
 v1_6_4.bridge.BlockWriteHooks	OWN	thread	a write holds its level only while it runs: pushed and popped in one try and finally
 v1_7_10.bridge.VanillaOreForms1710	EXCLUSIONS	ok	a constant list of vanilla stacks
+v1_7_10.bridge.CoremodSitesEdits	HURTING	thread	taken back in a finally on every path: a player is in it only while the hooks of one hit run

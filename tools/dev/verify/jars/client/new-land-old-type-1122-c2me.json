@@ -1,0 +1,6 @@
+{"suite": "new-land-old-type-1122-c2me",
+ "jars": [
+  {"line": [".", "c2me-neoforge"], "file": "c2me-neoforge-mc1.21.1-0.4.0-alpha.0.124.jar", "project": "COlSi5iR", "version": "VACgDPOc", "size": 3717706, "sha1": "469497c209e77742a85020845a361851f14d99e2", "sha512": "ad5675893a856663659b4d73285d154615e6c1924fef0f52513e3f07895ba474e3629778087aa8ec0edcfd802c21ee773f6483397bde858ff30a2b62887b208b", "url": "https://cdn.modrinth.com/data/COlSi5iR/versions/VACgDPOc/c2me-neoforge-mc1.21.1-0.4.0-alpha.0.124.jar"},
+  {"line": ["1.12.2", "BiomesOPlenty-1.12.2"], "file": "BiomesOPlenty-1.12.2-7.0.1.2441-universal.jar", "project": "HXF82T3G", "version": "CstqM0eq", "size": 4696621, "sha1": "8019030382611845de4a0a755ec7e09998a5b272", "sha512": "30f30b77c77f9472ca7d23c8a7b44ac087f9827bf2063c3b544b5b4d5562790e229d4cf7bac8729fd3b409e48832daa33b9474096b4801ff2c00d2e4ffa97dd9", "url": "https://cdn.modrinth.com/data/HXF82T3G/versions/CstqM0eq/BiomesOPlenty-1.12.2-7.0.1.2441-universal.jar"}
+ ],
+ "missing": []}
