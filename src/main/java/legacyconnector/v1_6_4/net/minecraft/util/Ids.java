@@ -270,6 +270,7 @@ public final class Ids {
     }
 
     private static Space space(String version) {
+        if (!SPACES.containsKey(version)) org.slf4j.LoggerFactory.getLogger("LegacyConnector/NumberTables").info("Number table of {} is made here", version, new Throwable("the question that made it"));
         Space space = SPACES.computeIfAbsent(version, v -> new Space());
         if (space.registry == null) {
             IdRegistry r = IdRegistry.vanilla(new ShimResolver());
