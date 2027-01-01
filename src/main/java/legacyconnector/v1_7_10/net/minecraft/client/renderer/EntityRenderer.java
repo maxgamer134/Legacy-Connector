@@ -455,16 +455,31 @@ public class EntityRenderer implements legacyconnector.v1_7_10.net.minecraft.cli
 
     private legacyconnector.v1_7_10.net.minecraft.client.renderer.texture.DynamicTexture mcc$lightmapTexture;
 
-    /** Phantom: a lightmap of its own, all bright: the modern game draws with one of its own that is not in an array. */
+    /** Phantom: the lightmap the game draws with ({@link #mcc$get$lightmapTexture}). */
     @Deprecated
     public legacyconnector.v1_7_10.net.minecraft.client.renderer.texture.DynamicTexture lightmapTexture;
 
     public static legacyconnector.v1_7_10.net.minecraft.client.renderer.texture.DynamicTexture mcc$get$lightmapTexture(EntityRenderer e) {
         if (e.mcc$lightmapTexture == null) {
-            e.mcc$lightmapTexture = new legacyconnector.v1_7_10.net.minecraft.client.renderer.texture.DynamicTexture(16, 16);
-            org.kylebeep.legacyconnector.core.client.LightmapColours.keep(e.mcc$lightmapTexture.getTextureData());
+            e.mcc$lightmapTexture = new legacyconnector.v1_7_10.net.minecraft.client.renderer.texture.LightmapTexture();
         }
         return e.mcc$lightmapTexture;
+    }
+
+    /** Phantom: the name of {@link #lightmapTexture} ({@link #mcc$get$locationLightMap}): mods bind the lightmap by it. */
+    @Deprecated
+    private legacyconnector.v1_7_10.net.minecraft.util.ResourceLocation locationLightMap;
+
+    public static legacyconnector.v1_7_10.net.minecraft.util.ResourceLocation mcc$get$locationLightMap(EntityRenderer e) {
+        if (e.mcc$locationLightMap != null) return e.mcc$locationLightMap;
+        var name = org.kylebeep.legacyconnector.core.client.LightmapColours.textureName();
+        return new legacyconnector.v1_7_10.net.minecraft.util.ResourceLocation(name.getNamespace(), name.getPath());
+    }
+
+    private legacyconnector.v1_7_10.net.minecraft.util.ResourceLocation mcc$locationLightMap;
+
+    public static void mcc$set$locationLightMap(EntityRenderer e, legacyconnector.v1_7_10.net.minecraft.util.ResourceLocation v) {
+        e.mcc$locationLightMap = v;
     }
 
     public static void mcc$set$lightmapTexture(EntityRenderer e, legacyconnector.v1_7_10.net.minecraft.client.renderer.texture.DynamicTexture v) {

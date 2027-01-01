@@ -43,7 +43,8 @@ public final class ForgeTexts {
             String answer;
             try {
                 Object r;
-                if (c[0].equals("strip")) r = forge.getMethod("stripSpecialChars", String.class).invoke(null, c[1]);
+                if (c[0].equals("component")) r = component(c[1].replace("\\n", "\n"), args(c[2]));
+                else if (c[0].equals("strip")) r = forge.getMethod("stripSpecialChars", String.class).invoke(null, c[1]);
                 else r = forge.getMethod(c[0].equals("message") ? "parseMessage" : "parseFormat", String.class, Object[].class)
                         .invoke(null, c[1].equals("<null>") ? null : c[1].replace("\\n", "\n"), args(c[2]));
                 answer = String.valueOf(r).replace("\n", "\\n");
@@ -56,6 +57,36 @@ public final class ForgeTexts {
             out.append(answer).append('\n');
         }
         Files.write(new File(a[1]).toPath(), out.toString().getBytes(StandardCharsets.UTF_8));
+    }
+
+    /**
+     * What Forge's TextComponentMessageFormatHandler puts into a translatable text, "(left)" when it leaves the text to the game. Needs stand-ins for the few
+     * text classes of the game it names, whose toString is their text.
+     */
+    private static Object component(String text, Object[] args) throws Exception {
+        for (String n : new String[] {"internal", "fmllegacy", "fml"}) {
+            Class<?> handler;
+            try {
+                handler = Class.forName("net.minecraftforge." + n + ".TextComponentMessageFormatHandler");
+            } catch (ClassNotFoundException e) {
+                continue;
+            }
+            for (Method m : handler.getMethods()) {
+                if (!m.getName().equals("handle")) continue;
+                final List<Object> parts = new ArrayList<Object>();
+                Object sink = m.getParameterTypes()[1] == List.class ? parts : new java.util.function.Consumer<Object>() {
+                    @Override
+                    public void accept(Object part) {
+                        parts.add(part);
+                    }
+                };
+                int end = (Integer) m.invoke(null, m.getParameterTypes()[0].getConstructor().newInstance(), sink, args, text);
+                if (end == 0 && parts.isEmpty()) return "(left)";
+                if (end != text.length() || parts.size() != 1) throw new AssertionError(end + " " + parts);
+                return parts.get(0);
+            }
+        }
+        throw new ClassNotFoundException("TextComponentMessageFormatHandler");
     }
 
     private static Object[] args(String spec) throws Exception {

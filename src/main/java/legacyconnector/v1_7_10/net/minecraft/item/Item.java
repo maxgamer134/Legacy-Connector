@@ -793,7 +793,8 @@ public class Item {
             return VANILLA_ICONS.registerIcon("minecraft:skull_" + kinds[damage < 0 || damage >= kinds.length ? 0 : damage]);
         }
         var modern = new ItemStack(this, 1, damage).mcc$modern();
-        String name = org.kylebeep.legacyconnector.v1_7_10.client.VanillaModelIcons.itemName(modern.getItem(), pass);
+        String name = org.kylebeep.legacyconnector.v1_7_10.client.VanillaModelIcons.turningName(modern);
+        if (name == null) name = org.kylebeep.legacyconnector.v1_7_10.client.VanillaModelIcons.itemName(modern.getItem(), pass);
         if (name != null) return VANILLA_ICONS.mcc$vanillaIcon(name);
         // a modern item no 1.7.10 name stands for (another version's mod item a legacy renderer draws): its own model's sprite
         String sprite = org.kylebeep.legacyconnector.v1_7_10.client.VanillaModelIcons.itemSprite(modern.getItem(), pass);

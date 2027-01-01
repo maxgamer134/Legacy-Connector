@@ -1,5 +1,5 @@
 # The answers of Forge's own text formatter (ForgeI18n), one column group per difference. Written by tools/dev/ForgeTexts.java, read by ForgeMessagesTest.
-# text: a language entry. format = parseFormat, message = parseMessage, strip = stripSpecialChars. Arguments: s: text, i: int, d: double, z: boolean, x: IllegalStateException with a message,
+# text: a language entry. format = parseFormat, message = parseMessage, component = a translatable text ((left): not touched), strip = stripSpecialChars. Arguments: s: text, i: int, d: double, z: boolean, x: IllegalStateException with a message,
 # r: version range, m: mod id:name, b: feature bound name:value. Then versions=answer; !Class = it throws (every kind of IllegalArgumentException as that), - = no such method.
 text	plain	Nothing to fill
 text	quote	It''s ready
@@ -145,3 +145,38 @@ message	<null>	i:1	*=!java.lang.NullPointerException
 strip	plain §aGreen§r text		1.13.2,1.14.4,1.15.2,1.16.1=-	1.16.5,1.17.1,1.18.1,1.18.2,1.19.2,1.19.3,1.19.4,1.20.1=plain Green text
 strip	§lbold § §z		1.13.2,1.14.4,1.15.2,1.16.1=-	1.16.5,1.17.1,1.18.1,1.18.2,1.19.2,1.19.3,1.19.4,1.20.1=bold  z
 strip	émoji ☃ кот é~|		1.13.2,1.14.4,1.15.2,1.16.1=-	1.16.5,1.17.1,1.18.1,1.18.2,1.19.2,1.19.3,1.19.4,1.20.1=émoji   é~|
+component	Done: {0} blocks	i:50	*=Done: 50 blocks
+component	{0}% done	i:50	*=50% done
+component	{0} {1}	s:a|s:b	*=a b
+component	{0} {1}	s:a	*=a {1}
+component	{0}		*={0}
+component	{0} it''s		1.13.2,1.14.4,1.15.2,1.16.1={0} it's	1.16.5,1.17.1,1.18.1,1.18.2,1.19.2,1.19.3,1.19.4,1.20.1=(left)
+component	{0} it''s	s:a	*=a it's
+component	{0} it's	s:a	*=(left)
+component	it''s {0}		1.13.2,1.14.4,1.15.2,1.16.1=it's {0}	1.16.5,1.17.1,1.18.1,1.18.2,1.19.2,1.19.3,1.19.4,1.20.1=(left)
+component	It''s ready		1.13.2,1.14.4,1.15.2,1.16.1=It's ready	1.16.5,1.17.1,1.18.1,1.18.2,1.19.2,1.19.3,1.19.4,1.20.1=(left)
+component	It''s ready	s:a	1.13.2,1.14.4,1.15.2,1.16.1=It's ready	1.16.5,1.17.1,1.18.1,1.18.2,1.19.2,1.19.3,1.19.4,1.20.1=(left)
+component	It's Bob's		1.13.2,1.14.4,1.15.2,1.16.1=Its Bobs	1.16.5,1.17.1,1.18.1,1.18.2,1.19.2,1.19.3,1.19.4,1.20.1=(left)
+component	It's Bob's {0}	s:a	*=Its Bobs a
+component	It's Bob's {0}		1.13.2,1.14.4,1.15.2,1.16.1=Its Bobs {0}	1.16.5,1.17.1,1.18.1,1.18.2,1.19.2,1.19.3,1.19.4,1.20.1=(left)
+component	'{0}' is {0}	s:a	1.13.2,1.14.4,1.15.2,1.16.1={0} is a	1.16.5,1.17.1,1.18.1,1.18.2,1.19.2,1.19.3,1.19.4,1.20.1=(left)
+component	'{0}'	s:a	1.13.2,1.14.4,1.15.2,1.16.1={0}	1.16.5,1.17.1,1.18.1,1.18.2,1.19.2,1.19.3,1.19.4,1.20.1=(left)
+component	'{0}'	s:{0}	1.13.2,1.14.4,1.15.2,1.16.1={0}	1.16.5,1.17.1,1.18.1,1.18.2,1.19.2,1.19.3,1.19.4,1.20.1=(left)
+component	''{0}''	s:a	*='a'
+component	''{0}''	s:{0}	1.13.2,1.14.4,1.15.2,1.16.1='{0}'	1.16.5,1.17.1,1.18.1,1.18.2,1.19.2,1.19.3,1.19.4,1.20.1=(left)
+component	'{'0}	s:a	1.13.2,1.14.4,1.15.2,1.16.1={0}	1.16.5,1.17.1,1.18.1,1.18.2,1.19.2,1.19.3,1.19.4,1.20.1=(left)
+component	{x} {0}	s:a	*=(left)
+component	{name}	s:a	*=(left)
+component	{0	s:a	*=(left)
+component	{}	s:a	*=(left)
+component	{0} {	s:a	*=!java.lang.ArrayIndexOutOfBoundsException
+component	{0,number,#.#}	d:2.55	*=2.5
+component	{0}	i:12345	*=12,345
+component	{0,choice,0#none|1#one|1<{0} many}	i:5	*=5 many
+component	{0,lower}	s:ABC	*=abc
+component	{0,nothing}	s:ABC	*=(left)
+component	{0}	null	*=null
+component	{0}	s:50%	*=50%
+component	plain		*=plain
+component	plain	s:a	*=plain
+component	{0}\nnext {1}	s:a|i:2	*=a\nnext 2

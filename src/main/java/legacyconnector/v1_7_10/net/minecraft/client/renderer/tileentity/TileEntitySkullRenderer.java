@@ -28,7 +28,7 @@ public class TileEntitySkullRenderer extends TileEntitySpecialRenderer {
 
     public void renderTileEntityAt(TileEntitySkull skull, double x, double y, double z, float partialTicks) {
         func_152674_a((float) x, (float) y, (float) z, skull.getBlockMetadata() & 7, skull.func_145906_b() * 360 / 16.0F, skull.getSkullType(),
-                mcc$profile(skull.func_145907_c()));
+                mcc$owner(skull));
     }
 
     @Override
@@ -132,6 +132,14 @@ public class TileEntitySkullRenderer extends TileEntitySpecialRenderer {
             }
         }
         return net.minecraft.client.resources.DefaultPlayerSkin.getDefaultTexture();
+    }
+
+    /** The owner the tile holds, as in 1.7.10; while it has no skin yet, the player of that name the client knows. */
+    private static GameProfile mcc$owner(TileEntitySkull skull) {
+        GameProfile owner = skull.mcc$drawnProfile();
+        if (owner == null || owner.getProperties().containsKey("textures")) return owner;
+        GameProfile online = mcc$profile(owner.getName());
+        return online != null ? online : owner;
     }
 
     /** A head with an owner name: the profile of that player as the client knows it (null when unknown). */

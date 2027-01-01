@@ -1865,6 +1865,15 @@ An add-on made for 1.12.2 can run on the 1.7.10 build of its mod (and the other 
 
 `checkLegacyMod` with all the jars reports the result ("these count as loaded", "do not see ... its API differs").
 
+## Forge's `{0}` in translatable texts (1.13.2 to 1.20.1)
+
+Forge filled a text in `MessageFormat` style ("Removed {0} items.") when the game found no percent placeholder in it
+(`TextComponentMessageFormatHandler`); NeoForge 21.1 does not. `OldMessageTexts` does it ahead of the game's reader
+(`TranslatablePrintfMixin`), for keys whose text in a translated Forge mod's own language file has such a placeholder; every other text,
+the game's and modern mods' among them, is left alone. As in Forge, "%s and {0}" keeps its `{0}`, and a broken pattern stays as written.
+From 1.16.5 on a text that would only lose apostrophes is left alone too. Not repeated: up to 1.16.1 Forge also took the
+apostrophes out of texts without any placeholder ("It's Bob's" became "Its Bobs"). `forge-texts.tsv` holds the answers of Forge's own class in twelve versions.
+
 ## Old vanilla language keys
 
 `enchantment.digging`, `potion.moveSpeed.postfix`, `commands.generic.num.invalid` and about 2000 more vanilla keys of 1.7.10 and 1.12.2 are gone in

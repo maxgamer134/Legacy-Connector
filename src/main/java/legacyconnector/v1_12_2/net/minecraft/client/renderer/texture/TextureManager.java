@@ -132,7 +132,7 @@ public class TextureManager implements ITickable, IResourceManagerReloadListener
 
     private boolean register(net.minecraft.client.renderer.texture.TextureManager manager, ResourceLocation location, ITextureObject texture) {
         var modern = mcc$modern(location);
-        net.minecraft.client.renderer.texture.AbstractTexture wrapper = texture instanceof DynamicTexture dynamic ? dynamic.mcc$modern() : new LegacyGlTexture1122(texture);
+        net.minecraft.client.renderer.texture.AbstractTexture wrapper = texture instanceof DynamicTexture dynamic && !(texture instanceof LightmapTexture) ? dynamic.mcc$modern() : new LegacyGlTexture1122(texture);
         try {
             manager.register(modern, wrapper);
         } catch (RuntimeException | LinkageError e) {
@@ -212,8 +212,22 @@ public class TextureManager implements ITickable, IResourceManagerReloadListener
         if (!com.mojang.blaze3d.systems.RenderSystem.isOnRenderThread()) return null;
         try {
             var modern = mcc$modern(location);
-            int id = net.minecraft.client.Minecraft.getInstance().getTextureManager().getTexture(modern).getId();
-            com.mojang.blaze3d.platform.GlStateManager._bindTexture(id); // through the state cache: a raw bind left the modern renderer skipping its own next bind
+            var download = org.kylebeep.legacyconnector.v1_12_2.client.GameSkins1122.of(
+                    net.minecraft.client.Minecraft.getInstance().getTextureManager().getTexture(modern), TextureManager::pixels);
+            if (download == null) return null;
+            synchronized (this) {
+                mapTextureObjects.put(location, download);
+            }
+            return download;
+        } catch (RuntimeException | LinkageError e) {
+            return null;
+        }
+    }
+
+    /** The picture a texture of the game holds; null for none. */
+    private static java.awt.image.BufferedImage pixels(net.minecraft.client.renderer.texture.AbstractTexture texture) {
+        try {
+            com.mojang.blaze3d.platform.GlStateManager._bindTexture(texture.getId()); // through the state cache: a raw bind left the modern renderer skipping its own next bind
             int w = org.lwjgl.opengl.GL11C.glGetTexLevelParameteri(org.lwjgl.opengl.GL11C.GL_TEXTURE_2D, 0, org.lwjgl.opengl.GL11C.GL_TEXTURE_WIDTH);
             int h = org.lwjgl.opengl.GL11C.glGetTexLevelParameteri(org.lwjgl.opengl.GL11C.GL_TEXTURE_2D, 0, org.lwjgl.opengl.GL11C.GL_TEXTURE_HEIGHT);
             if (w <= 0 || h <= 0) return null;
@@ -223,12 +237,7 @@ public class TextureManager implements ITickable, IResourceManagerReloadListener
             buffer.get(pixels);
             java.awt.image.BufferedImage image = new java.awt.image.BufferedImage(w, h, java.awt.image.BufferedImage.TYPE_INT_ARGB);
             image.setRGB(0, 0, w, h, pixels, 0, w);
-            var download = new legacyconnector.v1_12_2.net.minecraft.client.renderer.ThreadDownloadImageData(null, null, null, null);
-            download.setBufferedImage(image);
-            synchronized (this) {
-                mapTextureObjects.put(location, download);
-            }
-            return download;
+            return image;
         } catch (RuntimeException | LinkageError e) {
             return null;
         }

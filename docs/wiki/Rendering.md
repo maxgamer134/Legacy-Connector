@@ -479,6 +479,19 @@ and so does a copy into a texture that holds depth and stencil in one.
 With different `glPolygonMode` for the two faces, all are drawn as the front ones, or as the back ones while the front is culled. Extensions of one maker (NV, ATI, APPLE) are reported as not there, as on a card
 of another maker; a mod asks for them before it uses them.
 
+## Textures the game fills or chooses later
+
+Some textures an old mod takes from the game hold their picture later today, or are another one each time:
+
+- **Light map (1.7.10, 1.12.2).** `EntityRenderer.lightmapTexture` has the OpenGL id, the colours and the name (`locationLightMap`) of the lightmap the
+  game draws with (`LightmapTexture`, `LightmapColours`). `updateDynamicTexture` shows what a mod wrote until the game works out its next one.
+- **Skins in 1.12.2.** `TextureManager.getTexture` of a skin still on its way gives a `ThreadDownloadImageData` without an image; the same
+  object gets it when the download is there (`GameSkins1122`), instead of keeping the default skin.
+- **Skull owners.** The old games looked the skin up when the owner was set and waited for it; here it is added when the answer comes
+  (`FilledProfiles`), and the renderer asks once for an owner a client was told without a skin.
+- **Compass and clock (1.7.10).** Each position of the needle and the dial is a picture of its own today; the icon a mod gets from the item is the one for
+  where the player looks now (`VanillaModelIcons.turningName`).
+
 ## Colored block light (RPLE colors for Colorful Lighting)
 
 1.7.10 packs colored their lights with RPLE. It patches the old engine and is not hosted, but its colors are kept: with the modern Colorful

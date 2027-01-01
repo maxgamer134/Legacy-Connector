@@ -248,6 +248,21 @@ public final class VanillaModelIcons {
         }
     }
 
+    /**
+     * The picture a compass or clock shows now. 1.7.10 drew the needle and the dial into their one icon as the player turned and the day went by; today each
+     * position is a picture of its own, chosen by the item's model. Null for other items, and off the render thread or without a player.
+     */
+    public static String turningName(net.minecraft.world.item.ItemStack stack) {
+        if (!stack.is(net.minecraft.world.item.Items.COMPASS) && !stack.is(net.minecraft.world.item.Items.CLOCK)) return null;
+        var mc = Minecraft.getInstance();
+        if (mc == null || mc.level == null || mc.player == null || !com.mojang.blaze3d.systems.RenderSystem.isOnRenderThread()) return null;
+        var base = mc.getItemRenderer().getItemModelShaper().getItemModel(stack);
+        var model = base.getOverrides().resolve(base, stack, mc.level, mc.player, 0);
+        if (model == null) return null;
+        return org.kylebeep.legacyconnector.v1_7_10.Assets1710.legacyVanillaTexture(
+                model.getParticleIcon(net.neoforged.neoforge.client.model.data.ModelData.EMPTY).contents().name(), false);
+    }
+
     /** The sprite of the quad facing the side, else of the first quad. */
     private static net.minecraft.client.renderer.texture.TextureAtlasSprite pick(java.util.List<BakedQuad> quads, Direction dir) {
         if (quads.isEmpty()) return null;

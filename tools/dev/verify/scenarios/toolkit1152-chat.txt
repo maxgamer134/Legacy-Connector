@@ -1,0 +1,23 @@
+# 1.15.2 Toolkit (Modrinth): its answers are translatable texts with Forge's {0} ("Removed {0} items."), which Forge 1.13.2 to 1.20.1 filled in every
+# text that has no percent placeholder. NeoForge does not: the chat showed "Removed {0} items.". Filled for the texts of old Forge mods only
+# (OldMessageTexts); a text of nobody's language file, as a modern mod's would be, keeps its braces.
+#   toolkit1152-chat   three items removed by /tk killAllItems, the line in the chat
+mods: 1.15.2 TOOLKIT-1.15.2
+failures: all
+cmd /fill -6 148 -6 6 148 6 minecraft:stone
+cmd /tp @s 0.5 149 0.5
+cmd /kill @e[type=item]
+wait 20
+cmd /summon item 3 149 0 {Item:{id:"minecraft:apple",count:1},PickupDelay:32767}
+cmd /summon item 3 149 3 {Item:{id:"minecraft:stick",count:1},PickupDelay:32767}
+cmd /summon item -3 149 3 {Item:{id:"minecraft:bone",count:1},PickupDelay:32767}
+wait 10
+js mc.gui.getChat().clearMessages(true); 'clear'
+js mc.player.connection.sendCommand('tk killAllItems'); 'sent'
+wait 20
+expect ^chat .*Removed 3 items\. :: (function(){var c=mc.gui.getChat();var f=c.getClass().getDeclaredField('allMessages');f.setAccessible(true);var l=f.get(c);var out=[];for(var i=0;i<l.size()&&i<4;i++)out.push(l.get(i).content().getString());return 'chat '+out.join(' || ');})()
+expect ^50% \| \{0\} stays$ :: (function(){var C=Java.type('net.minecraft.network.chat.Component'),O=Java.type('java.lang.Object[]');var a=new O(1);a[0]='50%';return C.translatableWithFallback('commands.toolkit.killall.items.done','-',a).getString().replace('Removed ','').replace(' items.','')+' | '+C.translatableWithFallback('somemod.text','{0} stays',a).getString();})()
+js mc.setScreen(new (Java.type('net.minecraft.client.gui.screens.ChatScreen'))('')); 'opened'
+wait 10
+shot toolkit1152-chat chat
+logabsent Legacy 1.15.2 mod 'toolkit' cannot run here
