@@ -78,7 +78,7 @@ class ModReferenceTexts1122Test {
         md.modId = "some";
         String text = "required-after:a@[1,2);after:b@1@2;after:c@[1,2;before:d";
         legacyconnector.v1_12_2.net.minecraftforge.fml.common.MetadataCollection.mcc$bindDependencies(md, text, true);
-        assertEquals("[a@[1,2)]", md.requiredMods.toString());
+        assertEquals("[a@[1,2)]", legacyconnector.v1_12_2.net.minecraftforge.fml.common.ModMetadata.mcc$get$requiredMods(md).toString());
         assertEquals("[a@[1,2)]", md.dependencies.toString());
         assertEquals("[d]", md.dependants.toString());
         // a mod that reads such a string itself is told

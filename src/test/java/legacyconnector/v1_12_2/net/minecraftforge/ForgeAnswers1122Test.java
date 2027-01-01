@@ -27,12 +27,66 @@ class ForgeAnswers1122Test {
     }
 
     @Test
+    void aSettingIsItsDefaultByWhatItSays() {
+        Property number = new Property("p", "1.0", Property.Type.DOUBLE), flag = new Property("p", "TRUE", Property.Type.BOOLEAN);
+        number.set("1");
+        flag.set("true");
+        assertTrue(number.isDefault());
+        assertTrue(flag.isDefault());
+        number.set("2");
+        assertFalse(number.isDefault());
+        number.set("none");
+        assertFalse(number.isDefault());
+        assertFalse(new Property("p", "NaN", Property.Type.DOUBLE).isDefault());
+        Property list = new Property("p", new String[] {"1", "2"}, Property.Type.DOUBLE);
+        list.set(new String[] {"1.0", "2.0"});
+        assertTrue(list.isDefault());
+        list.set(new String[] {"1.0"});
+        assertFalse(list.isDefault());
+    }
+
+    @Test
+    void limitsTheWrongWayRoundGiveTheDefault() {
+        var config = new legacyconnector.v1_12_2.net.minecraftforge.common.config.Configuration();
+        assertEquals(5F, config.getFloat("a", "c", 5F, 10F, 1F, ""));
+        assertEquals(10F, config.getFloat("b", "c", 50F, 1F, 10F, ""));
+    }
+
+    @Test
+    void aFluidHasItsNameOnlyWhenItIsTheRegisteredOne() {
+        Fluid first = new Fluid("answers_named", null, null), second = new Fluid("answers_named", null, null);
+        assertNull(legacyconnector.v1_12_2.net.minecraftforge.fluids.FluidRegistry.getFluidName(first));
+        legacyconnector.v1_12_2.net.minecraftforge.fluids.FluidRegistry.registerFluid(first);
+        assertEquals("answers_named", legacyconnector.v1_12_2.net.minecraftforge.fluids.FluidRegistry.getFluidName(first));
+        assertNull(legacyconnector.v1_12_2.net.minecraftforge.fluids.FluidRegistry.getFluidName(second));
+    }
+
+    @Test
+    void whatIsNoIngredientIsNone() {
+        assertNull(legacyconnector.v1_12_2.net.minecraftforge.common.crafting.CraftingHelper.getIngredient(null));
+        assertNull(legacyconnector.v1_12_2.net.minecraftforge.common.crafting.CraftingHelper.getIngredient(5));
+        assertNotNull(legacyconnector.v1_12_2.net.minecraftforge.common.crafting.CraftingHelper.getIngredient("plankWood"));
+        assertSame(legacyconnector.v1_12_2.net.minecraft.item.crafting.Ingredient.EMPTY, legacyconnector.v1_12_2.net.minecraftforge.common.crafting.CraftingHelper.mcc$ingredient(null));
+    }
+
+    @Test
+    void aDecorationKeepsThePlaceItWasMadeWith() {
+        var random = new java.util.Random(1);
+        var placed = new legacyconnector.v1_12_2.net.minecraftforge.event.terraingen.DecorateBiomeEvent.Post(null, random, new BlockPos(-74, 15, 64));
+        assertEquals(new BlockPos(-74, 15, 64), placed.getPos());
+        assertEquals(new legacyconnector.v1_12_2.net.minecraft.util.math.ChunkPos(-5, 4), placed.getChunkPos());
+        assertEquals(new BlockPos(-80, 0, 64), new legacyconnector.v1_12_2.net.minecraftforge.event.terraingen.DecorateBiomeEvent.Post(null, random,
+                new legacyconnector.v1_12_2.net.minecraft.util.math.ChunkPos(-5, 4)).getPos());
+    }
+
+    @Test
     void aSettingKnowsItsNamesAndItsKind() {
         String[] values = {"a", "b"}, shown = {"A", "B"};
-        assertArrayEquals(new String[0], new Property("p", "a", Property.Type.STRING, values).getValidValuesDisplay());
+        assertArrayEquals(values, new Property("p", "a", Property.Type.STRING, values).getValidValuesDisplay());
         assertArrayEquals(new String[0], new Property("p", values, Property.Type.STRING).getValidValuesDisplay());
         Property named = new Property("p", "a", Property.Type.STRING, values, shown);
-        assertArrayEquals(shown, named.getValidValuesDisplay());
+        assertArrayEquals(values, named.getValidValuesDisplay(), "the names given here were never kept");
+        assertArrayEquals(shown, named.setValidValuesDisplay(shown).getValidValuesDisplay());
         assertEquals("p", named.getLanguageKey());
         assertEquals("key", new Property("p", "a", Property.Type.STRING, values, shown, "key").getLanguageKey());
         Property number = new Property("p", "1", Property.Type.INTEGER), numbers = new Property("p", new String[] {"1", "2"}, Property.Type.INTEGER);

@@ -82,7 +82,7 @@ public class Property {
         this.defaultValue = value;
         this.defaultValues = new String[0];
         this.validValues = validValues;
-        this.mcc$validValuesDisplay = validValuesDisplay;
+        this.mcc$validValuesDisplay = validValues; // Forge took the values themselves here; only setValidValuesDisplay gives them names
         this.langKey = langKey;
         this.minValue = String.valueOf(Integer.MIN_VALUE);
         this.maxValue = String.valueOf(Integer.MAX_VALUE);
@@ -118,7 +118,7 @@ public class Property {
         this.defaultValue = listed(values);
         this.defaultValues = Arrays.copyOf(values, values.length);
         this.validValues = validValues;
-        this.mcc$validValuesDisplay = validValuesDisplay;
+        this.mcc$validValuesDisplay = validValues; // Forge took the values themselves here; only setValidValuesDisplay gives them names
         this.langKey = langKey;
         this.minValue = String.valueOf(Integer.MIN_VALUE);
         this.maxValue = String.valueOf(Integer.MAX_VALUE);
@@ -130,7 +130,23 @@ public class Property {
     }
 
     public boolean isDefault() {
-        return isList ? Arrays.equals(values, defaultValues) : value.equals(defaultValue);
+        if (isBooleanList() || isIntList() || isDoubleList()) {
+            if (values.length != defaultValues.length) return false;
+            for (int i = 0; i < values.length; i++) if (!same(values[i], defaultValues[i])) return false;
+            return true;
+        }
+        if (isList) return Arrays.equals(values, defaultValues);
+        boolean read = type == Type.BOOLEAN && isBooleanValue() || type == Type.INTEGER && isIntValue() || type == Type.DOUBLE && isDoubleValue();
+        return read ? same(value, defaultValue) : value.equals(defaultValue);
+    }
+
+    /** By what the text says, as Forge compared them: 1 is the default 1.0, TRUE is true, and NaN is not itself. */
+    private boolean same(String a, String b) {
+        return switch (type) {
+            case BOOLEAN -> Boolean.parseBoolean(a) == Boolean.parseBoolean(b);
+            case INTEGER -> Integer.parseInt(a) == Integer.parseInt(b);
+            default -> Double.parseDouble(a) == Double.parseDouble(b);
+        };
     }
 
     public Property setToDefault() {

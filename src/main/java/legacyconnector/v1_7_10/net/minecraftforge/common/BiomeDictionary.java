@@ -154,7 +154,7 @@ public class BiomeDictionary {
     private static void registerVanilla() {
         registerBiomeType(BiomeGenBase.ocean, Type.OCEAN);
         registerBiomeType(BiomeGenBase.plains, Type.PLAINS);
-        registerBiomeType(BiomeGenBase.desert, Type.HOT, Type.DRY, Type.SANDY, Type.DESERT);
+        registerBiomeType(BiomeGenBase.desert, Type.HOT, Type.DRY, Type.SANDY);
         registerBiomeType(BiomeGenBase.extremeHills, Type.MOUNTAIN, Type.HILLS);
         registerBiomeType(BiomeGenBase.forest, Type.FOREST);
         registerBiomeType(BiomeGenBase.taiga, Type.COLD, Type.CONIFEROUS, Type.FOREST);
@@ -162,14 +162,14 @@ public class BiomeDictionary {
         registerBiomeType(BiomeGenBase.river, Type.RIVER);
         registerBiomeType(BiomeGenBase.hell, Type.NETHER, Type.HOT, Type.DRY);
         registerBiomeType(BiomeGenBase.sky, Type.END, Type.COLD, Type.DRY);
-        registerBiomeType(BiomeGenBase.frozenOcean, Type.COLD, Type.OCEAN, Type.SNOWY, Type.FROZEN);
-        registerBiomeType(BiomeGenBase.frozenRiver, Type.COLD, Type.RIVER, Type.SNOWY, Type.FROZEN);
-        registerBiomeType(BiomeGenBase.icePlains, Type.COLD, Type.SNOWY, Type.WASTELAND, Type.FROZEN);
-        registerBiomeType(BiomeGenBase.iceMountains, Type.COLD, Type.SNOWY, Type.MOUNTAIN, Type.FROZEN);
+        registerBiomeType(BiomeGenBase.frozenOcean, Type.COLD, Type.OCEAN, Type.SNOWY);
+        registerBiomeType(BiomeGenBase.frozenRiver, Type.COLD, Type.RIVER, Type.SNOWY);
+        registerBiomeType(BiomeGenBase.icePlains, Type.COLD, Type.SNOWY, Type.WASTELAND);
+        registerBiomeType(BiomeGenBase.iceMountains, Type.COLD, Type.SNOWY, Type.MOUNTAIN);
         registerBiomeType(BiomeGenBase.mushroomIsland, Type.MUSHROOM);
         registerBiomeType(BiomeGenBase.mushroomIslandShore, Type.MUSHROOM, Type.BEACH);
         registerBiomeType(BiomeGenBase.beach, Type.BEACH);
-        registerBiomeType(BiomeGenBase.desertHills, Type.HOT, Type.DRY, Type.SANDY, Type.HILLS, Type.DESERT);
+        registerBiomeType(BiomeGenBase.desertHills, Type.HOT, Type.DRY, Type.SANDY, Type.HILLS);
         registerBiomeType(BiomeGenBase.forestHills, Type.FOREST, Type.HILLS);
         registerBiomeType(BiomeGenBase.taigaHills, Type.COLD, Type.CONIFEROUS, Type.FOREST, Type.HILLS);
         registerBiomeType(BiomeGenBase.extremeHillsEdge, Type.MOUNTAIN);
@@ -192,5 +192,9 @@ public class BiomeDictionary {
         registerBiomeType(BiomeGenBase.mesa, Type.MESA, Type.SANDY);
         registerBiomeType(BiomeGenBase.mesaPlateau_F, Type.MESA, Type.SPARSE, Type.SANDY);
         registerBiomeType(BiomeGenBase.mesaPlateau, Type.MESA, Type.SANDY);
+        if (org.kylebeep.legacyconnector.core.LegacyMods.all().stream().noneMatch(org.kylebeep.legacyconnector.core.LegacyMods::isPre17)) return;
+        // mods of 1.6.4 and older know these two for SANDY and SNOWY, and look for them among a biome's types
+        for (BiomeGenBase b : new BiomeGenBase[] {BiomeGenBase.desert, BiomeGenBase.desertHills}) registerBiomeType(b, Type.DESERT);
+        for (BiomeGenBase b : new BiomeGenBase[] {BiomeGenBase.frozenOcean, BiomeGenBase.frozenRiver, BiomeGenBase.icePlains, BiomeGenBase.iceMountains}) registerBiomeType(b, Type.FROZEN);
     }
 }
