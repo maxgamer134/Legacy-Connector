@@ -615,8 +615,8 @@ public final class ForestryRecipes {
             out.put("data/forestry/data_maps/" + e.getKey() + ".json", bytes(file));
         }
         if (n > 0) AlleleRegistry.LOG.info("Legacy Forestry fuels: {} entries as Forestry data maps", n);
-        if (!FuelManager.generatorFuel.isEmpty()) {
-            AlleleRegistry.LOG.info("Legacy Forestry bio generator fuels ({}) have no Forestry 1.21 counterpart; skipped", FuelManager.generatorFuel.size());
+        if (!FuelManager.generatorFuel.isEmpty() && !org.kylebeep.legacyconnector.compat.forestry.machines.ForestryMachines.hasGenerator()) {
+            AlleleRegistry.LOG.info("Legacy Forestry bio generator fuels ({}) are for a machine that is only there with IndustrialCraft 2", FuelManager.generatorFuel.size());
         }
     };
 }

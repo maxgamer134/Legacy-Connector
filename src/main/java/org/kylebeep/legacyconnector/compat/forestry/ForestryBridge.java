@@ -12,6 +12,7 @@ import legacyconnector.v1_7_10.net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.CreativeModeTab;
 import net.neoforged.fml.ModList;
+import org.kylebeep.legacyconnector.compat.forestry.machines.ForestryMachines;
 import org.kylebeep.legacyconnector.compat.forestry.genetics.AlleleRegistry;
 import org.kylebeep.legacyconnector.compat.forestry.genetics.BeeRoot;
 import org.kylebeep.legacyconnector.compat.forestry.genetics.FlowerProviders;
@@ -100,10 +101,20 @@ public final class ForestryBridge {
         Backpacks.installOwn();
         // Forestry 4's registry names (findItem("Forestry", ...), recipe entries) as the CE items
         int names = LegacyItemNames.install();
-        int blocks = LegacyBlockNames.install();
         LegacyFluidNames.install();
-        AlleleRegistry.LOG.info("Forestry bridge installed: legacy forestry.api runs on Forestry {}; {} Forestry 4 item names and {} block names mapped",
-                ModList.get().getModContainerById("forestry").map(c -> c.getModInfo().getVersion().toString()).orElse("?"), names, blocks);
+        AlleleRegistry.LOG.info("Forestry bridge installed: legacy forestry.api runs on Forestry {}; {} Forestry 4 item names mapped",
+                ModList.get().getModContainerById("forestry").map(c -> c.getModInfo().getVersion().toString()).orElse("?"), names);
+    }
+
+    /**
+     * Before the 1.7.10 mods' preInit: the machines Forestry CE no longer has ({@link ForestryMachines}; two of them need to know which mods there are), and
+     * then the names of Forestry 4's blocks, which place them.
+     */
+    public static void installBlocks() {
+        if (!active() || !org.kylebeep.legacyconnector.core.LegacyMods.hasFamily("1.7.10")) return;
+        install();
+        ForestryMachines.register();
+        AlleleRegistry.LOG.info("{} Forestry 4 block names mapped", LegacyBlockNames.install());
     }
 
     private static String tabId(CreativeModeTab tab) {

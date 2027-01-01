@@ -1,4 +1,5 @@
 {
+  "tile.legacyconnector.forestry_raintank.name": "Rain Tank",
   "attribute.name.legacyconnector.hitbox_width": "Hitbox Width",
   "attribute.name.legacyconnector.hitbox_height": "Hitbox Height",
   "attribute.name.legacyconnector.eye_height": "Eye Height",

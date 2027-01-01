@@ -17,6 +17,7 @@ public final class Compat1710 {
     /** Before the 1.7.10 mods' preInit (the native registries are complete). */
     public static void beforePreInit() {
         org.kylebeep.legacyconnector.compat.tinkers.TinkersStatics1710.fill();
+        org.kylebeep.legacyconnector.compat.forestry.ForestryBridge.installBlocks();
     }
 
     public static void register() {

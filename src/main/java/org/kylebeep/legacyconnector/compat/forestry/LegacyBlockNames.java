@@ -11,6 +11,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
+import org.kylebeep.legacyconnector.compat.forestry.machines.ForestryMachines;
 import org.kylebeep.legacyconnector.v1_7_10.bridge.BlockBridge;
 import org.kylebeep.legacyconnector.v1_7_10.bridge.ItemBridge;
 import org.kylebeep.legacyconnector.v1_7_10.bridge.VanillaEquivalents;
@@ -21,13 +22,16 @@ import org.kylebeep.legacyconnector.v1_7_10.bridge.VanillaInfo;
  * legacy block a name, its metadata told apart as Forestry 4's registries numbered them. Placing one sets CE's block, and CE's block reads back as it.
  * <p>
  * Left out: the woods and the candle, whose kind was in the tile entity and the stack's tag, farm blocks (their brick too), and what CE does not have
- * (mail, rain tank). A metadata value without a CE block stands for the first one its name has, as with the items ({@link LegacyItemNames}).
+ * (mail). A metadata value without a CE block stands for the first one its name has, as with the items ({@link LegacyItemNames}).
  */
 final class LegacyBlockNames {
     private LegacyBlockNames() {}
 
     /** Forestry 4 name to CE paths by metadata (null: none). A block of another namespace is placed, but goes on reading as itself. */
     static final Map<String, String[]> NAMES = new LinkedHashMap<>();
+
+    /** Machines Forestry CE dropped, which this mod has ({@link ForestryMachines}). */
+    private static final String OWN = "legacyconnector:";
 
     private static void name(String legacy, String... modernByMeta) {
         NAMES.put(legacy, modernByMeta);
@@ -44,8 +48,8 @@ final class LegacyBlockNames {
                 "alveary_stabilizer", "alveary_sieve"); // 1: the entrance, a look of the plain block now
         name("beehives", null, "forest_hive", "meadows_hive", "modest_hive", "tropical_hive", "ender_hive", "wintry_hive", "marshy_hive", "swarm_hive");
         name("factory", "bottler", "carpenter", "centrifuge", "fermenter", "moistener", "squeezer", "still", "rainmaker");
-        name("factory2", "thermionic_fabricator", null, "worktable"); // 1: the rain tank
-        name("engine", null, "peat_engine", "biogas_engine", null, "clockwork_engine"); // 0: electrical, 3: bio generator
+        name("factory2", "thermionic_fabricator", OWN + ForestryMachines.RAIN_TANK, "worktable");
+        name("engine", OWN + ForestryMachines.ELECTRICAL_ENGINE, "peat_engine", "biogas_engine", OWN + ForestryMachines.BIO_GENERATOR, "clockwork_engine");
         // the lower two bits are the kind, the upper two the maturity of bog earth, which is peat at 3
         name("soil", "humus", "bog_earth#0", null, null, null, "bog_earth#1", null, null, null, "bog_earth#2", null, null, null, "bog_earth#3");
         name("resources", "apatite_ore", "minecraft:copper_ore", "tin_ore");
