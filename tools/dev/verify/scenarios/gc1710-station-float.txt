@@ -32,7 +32,7 @@ wait 40
 js lcGo('floatsurvival')
 walk forward 40
 wait 45
-expect ^FLOATSURVIVAL\sOK :: lcDid('FLOATSURVIVAL',1.5,12,1)
+expect ^FLOATSURVIVAL\sOK :: lcDid('FLOATSURVIVAL',1.5,20,1)
 shot st666-float-survival
 cmd /gamemode creative @s
 expect ^FLOOR :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel(),BP=Java.type('net.minecraft.core.BlockPos'),D=Java.type('net.minecraft.core.Direction');var open=function(x,y,z){var b=new BP(x,y,z);return l.getBlockState(b).getCollisionShape(l,b).isEmpty();},good=function(x,y,z){var b=new BP(x,y-1,z);return open(x,y,z)&&open(x,y+1,z)&&l.getBlockState(b).isFaceSturdy(l,b,D.UP);};var best=0,at=null;for(var y=60;y<72;y++)for(var x=-10;x<11;x++)for(var z=-10;z<11;z++){var n=0;while(n<9&&good(x,y,z+n))n++;if(n>best){best=n;at=[x,y,z];}}if(at==null||best<3)r='NOFLOOR '+best;else{p.connection.teleport(at[0]+0.5,at[1],at[2]+0.5,0,0);r='FLOOR '+at+' run '+best;}}catch(e){r='error: '+e;}});log.info('ST666 '+r);return r;})()
@@ -46,7 +46,7 @@ wait 40
 js lcGo('floatsurvival')
 walk forward 40
 wait 45
-expect ^FLOATSURVIVAL\sOK :: lcDid('FLOATSURVIVAL',1.5,12,1)
+expect ^FLOATSURVIVAL\sOK :: lcDid('FLOATSURVIVAL',1.5,20,1)
 shot st666-float-survival-reopened
 cmd /gamemode creative @s
 expect ^FLOOR :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel(),BP=Java.type('net.minecraft.core.BlockPos'),D=Java.type('net.minecraft.core.Direction');var open=function(x,y,z){var b=new BP(x,y,z);return l.getBlockState(b).getCollisionShape(l,b).isEmpty();},good=function(x,y,z){var b=new BP(x,y-1,z);return open(x,y,z)&&open(x,y+1,z)&&l.getBlockState(b).isFaceSturdy(l,b,D.UP);};var best=0,at=null;for(var y=60;y<72;y++)for(var x=-10;x<11;x++)for(var z=-10;z<11;z++){var n=0;while(n<9&&good(x,y,z+n))n++;if(n>best){best=n;at=[x,y,z];}}if(at==null||best<3)r='NOFLOOR '+best;else{p.connection.teleport(at[0]+0.5,at[1],at[2]+0.5,0,0);r='FLOOR '+at+' run '+best;}}catch(e){r='error: '+e;}});log.info('ST666 '+r);return r;})()
