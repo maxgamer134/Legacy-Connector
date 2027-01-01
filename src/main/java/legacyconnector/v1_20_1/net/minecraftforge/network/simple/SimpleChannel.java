@@ -343,16 +343,19 @@ public class SimpleChannel {
         else write(payload.handler, payload.message, buf);
     }
 
+    /** The index of a packet without content. */
+    private static final int NO_INDEX = -1;
+
     Payload decode(FriendlyByteBuf buf) {
-        int index = buf.readByte() & 0xFF;
+        // Forge logged an empty payload and an index nobody registered, and went on (IndexedMessageCodec.consume); see perChannel
+        int index = buf.isReadable() ? buf.readUnsignedByte() : NO_INDEX;
+        IndexedMessageCodec.MessageHandler<?> h = byIndex.get(index);
         // several channels share the name: the message stays bytes until each of them decodes it with its own index table (handle)
-        if (siblings().size() > 1) {
+        if (h == null || siblings().size() > 1) {
             byte[] bytes = new byte[buf.readableBytes()];
             buf.readBytes(bytes);
             return unread(new Payload(index, bytes), buf);
         }
-        IndexedMessageCodec.MessageHandler<?> h = byIndex.get(index);
-        if (h == null) throw unknown(index);
         // a message with a direction stays bytes until the direction it came in is known (arrive): Forge checked it before the mod's decoder ran.
         // One of a mod whose Forge read it on the game's thread stays bytes until then.
         if (h.direction != null || !readOnArrival(h)) {
@@ -427,7 +430,10 @@ public class SimpleChannel {
             own.registries = payload.registries;
             out.add(own);
         }
-        if (out.isEmpty()) throw unknown(payload.rawIndex);
+        if (out.isEmpty()) {
+            String what = payload.rawIndex == NO_INDEX ? "Empty payload" : "Unknown message index " + payload.rawIndex;
+            PacketFailures.failed(PacketFailures.Step.READ, ChannelIds.mod(name), null, name.toString(), new IllegalStateException(what + " on channel " + name));
+        }
         return out;
     }
 
@@ -572,12 +578,6 @@ public class SimpleChannel {
     private void failed(PacketFailures.Step step, IndexedMessageCodec.MessageHandler<?> h, Throwable t) {
         String mod = org.kylebeep.legacyconnector.core.degraded.DegradedOwners.ofMod(h.type);
         PacketFailures.failed(step, mod != null ? mod : ChannelIds.mod(name), h.type, name.toString(), t);
-    }
-
-    private IllegalStateException unknown(int index) {
-        IllegalStateException e = new IllegalStateException("Unknown message index " + index + " on channel " + name);
-        PacketFailures.failed(PacketFailures.Step.READ, ChannelIds.mod(name), null, name.toString(), e);
-        return e;
     }
 
     public void sendToServer(Object message) {
