@@ -44,6 +44,21 @@ public final class RecipeBridge1122 {
     /** The recipe of the registry each generated crafting recipe is a copy of. */
     private static volatile Map<net.minecraft.resources.ResourceLocation, IRecipe> craftingIds = Map.of();
 
+    /** The recipe of the registry that the crafting recipe {@code id} is a copy of, or null. */
+    public static IRecipe craftingSource(net.minecraft.resources.ResourceLocation id) {
+        return craftingIds.get(id);
+    }
+
+    /** Whether the furnace entry this recipe was made from takes the stack; null for a recipe of another origin. */
+    public static Boolean oldSmelts(net.minecraft.resources.ResourceLocation id, net.minecraft.world.item.ItemStack stack) {
+        for (var e : smeltingIds.entrySet()) {
+            if (!e.getValue().equals(id)) continue;
+            ItemStack in = (ItemStack) e.getKey(), asked = Stacks1122.fromModern(stack);
+            return in.getItem() == asked.getItem() && (in.mcc$rawDamage() == 32767 || in.mcc$rawDamage() == asked.mcc$rawDamage());
+        }
+        return null;
+    }
+
     /** Whether the game's crafting recipe still counts for a 1.12.2 grid: no longer when it stands for a registry entry that was removed or replaced. */
     static boolean answers(net.minecraft.resources.ResourceLocation id) {
         IRecipe made = craftingIds.get(id);

@@ -104,6 +104,29 @@ public final class LegacyCraftingRecipe implements CraftingRecipe {
         return new InventoryCrafting(new TransientCraftingContainer(menu, gridSide(input.width()), gridSide(input.height()), items));
     }
 
+    /**
+     * Whether the recipe of the old list that the recipe {@code id} was made from takes the grid, at any place the trimmed input can have had in it. Null
+     * when there is none to ask: of another origin, or changed by a data pack.
+     */
+    public static Boolean oldTakes(net.minecraft.resources.ResourceLocation id, CraftingInput input, Level level) {
+        if (!(RecipeBridge.sourceOf(id) instanceof IRecipe r) || RecipeBridge.replacementOf(r) != null) return null;
+        try {
+            World world = World.mcc$wrap(level);
+            int width = gridSide(input.width()), height = gridSide(input.height());
+            for (int top = 0; top <= height - input.height(); top++) {
+                for (int left = 0; left <= width - input.width(); left++) {
+                    NonNullList<ItemStack> items = NonNullList.withSize(width * height, ItemStack.EMPTY);
+                    for (int i = 0; i < input.size(); i++) items.set(left + i % input.width() + (top + i / input.width()) * width, input.getItem(i));
+                    if (r.matches(newView(input, items), world)) return true;
+                }
+            }
+            return false;
+        } catch (RuntimeException | LinkageError e) {
+            failed(e);
+            return null;
+        }
+    }
+
     static void failed(Throwable e) {
         if (FAILURES.incrementAndGet() <= 5) org.slf4j.LoggerFactory.getLogger("LegacyConnector/Recipes").warn("A custom legacy recipe failed: {}", e.toString());
     }

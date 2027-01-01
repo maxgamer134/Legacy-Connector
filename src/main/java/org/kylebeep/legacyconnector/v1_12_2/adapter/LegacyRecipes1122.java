@@ -207,6 +207,24 @@ public final class LegacyRecipes1122 {
         return CraftingInput.of(input.width(), input.height(), items);
     }
 
+    /** Whether the recipe of the old registry that the recipe {@code id} was made from takes the grid, wherever in it; null when there is none to ask. */
+    public static Boolean oldTakes(net.minecraft.resources.ResourceLocation id, CraftingInput input, Level level) {
+        IRecipe r = RecipeBridge1122.craftingSource(id);
+        if (r == null) return null;
+        try {
+            var world = WorldBridge1122.wrap(level);
+            for (int top = 0; top <= Math.max(3, input.height()) - input.height(); top++) {
+                for (int left = 0; left <= Math.max(3, input.width()) - input.width(); left++) {
+                    if (r.matches(grid(input, left, top), world)) return true;
+                }
+            }
+            return false;
+        } catch (RuntimeException | LinkageError e) {
+            failed(id.toString(), e);
+            return null;
+        }
+    }
+
     private static boolean matchesAsIs(String name, CraftingInput input, Level level) {
         IRecipe r = legacy(name);
         if (r == null || input.isEmpty()) return false;

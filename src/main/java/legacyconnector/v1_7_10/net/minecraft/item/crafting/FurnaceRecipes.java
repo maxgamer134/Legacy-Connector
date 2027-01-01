@@ -5,6 +5,7 @@ import java.util.Map;
 import legacyconnector.v1_7_10.net.minecraft.block.Block;
 import legacyconnector.v1_7_10.net.minecraft.item.Item;
 import legacyconnector.v1_7_10.net.minecraft.item.ItemStack;
+import org.kylebeep.legacyconnector.core.recipe.UnlistedKinds;
 import org.kylebeep.legacyconnector.v1_7_10.bridge.RecipeBridge;
 
 /** Legacy smelting registry; registrations become modern smelting recipes. Lookups see legacy registrations. */
@@ -113,6 +114,8 @@ public class FurnaceRecipes {
     static boolean mcc$answers(net.minecraft.resources.ResourceLocation id, ItemStack input) {
         FurnaceRecipes list = smeltingBase;
         if (RecipeBridge.smeltingGone(id, list.smeltingList)) return false;
+        // the copy of an entry for another kind, whose item this one's stack borrows
+        if (UnlistedKinds.carried(ItemStack.mcc$toModern(input)) && Boolean.FALSE.equals(RecipeBridge.oldSmelts(id, ItemStack.mcc$toModern(input)))) return false;
         // the game's own, or the copy with the result a mod gave it (VanillaSmeltingRemovals)
         if (!"minecraft".equals(id.getNamespace()) && !("legacyconnector".equals(id.getNamespace()) && id.getPath().startsWith("vanilla_changed/"))) return true;
         boolean removed = false;
