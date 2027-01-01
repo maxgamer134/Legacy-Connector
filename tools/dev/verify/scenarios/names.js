@@ -1,6 +1,24 @@
 // Which names old mods' content has in this build, for comparing two builds (names*.txt). Former names that lead somewhere are listed as well.
 NM = (function () {
     var R = Java.type('net.minecraft.core.registries.Registries'), SKIP = {minecraft: 1, neoforge: 1, c: 1};
+    /** The run keeps 300 characters of a line: short lines, and a count that shows whether all came through. */
+    function tell(what, kind, names) {
+        var line = '';
+        names.forEach(function (n) {
+            if (line.length + n.length > 170) { log.info(what + ' ' + kind + line); line = ''; }
+            line += ' ' + n;
+        });
+        if (line !== '') log.info(what + ' ' + kind + line);
+        log.info('COUNT ' + what + ' ' + kind + ' ' + names.length);
+    }
+    /** NeoForge's own table of former names, the same in every build. */
+    function former(reg) {
+        for (var c = reg.getClass(); c !== null; c = c.getSuperclass()) {
+            var all = c.getDeclaredFields();
+            for (var n = 0; n < all.length; n++) if (all[n].getName() == 'aliases') { all[n].setAccessible(true); return all[n].get(reg); }
+        }
+        throw 'no table of former names';
+    }
     function dump() {
         var access = server.registryAccess(), total = 0, kinds = ['BLOCK', 'ITEM', 'FLUID', 'ENCHANTMENT', 'MOB_EFFECT', 'ENTITY_TYPE', 'VILLAGER_PROFESSION', 'BIOME', 'STRUCTURE',
             'POTION', 'SOUND_EVENT', 'ATTRIBUTE', 'DIMENSION_TYPE', 'DATA_COMPONENT_TYPE', 'BLOCK_ENTITY_TYPE', 'PARTICLE_TYPE', 'MENU', 'CHUNK_GENERATOR', 'BIOME_SOURCE'];
@@ -8,17 +26,17 @@ NM = (function () {
             var reg = access.registryOrThrow(R[kind]), out = [], i = reg.keySet().iterator();
             while (i.hasNext()) { var k = i.next(); if (!SKIP['' + k.getNamespace()]) out.push('' + k); }
             out.sort(); total += out.length;
-            for (var n = 0; n < out.length; n += 60) log.info('NAMES ' + kind + ' ' + out.slice(n, n + 60).join(' '));
+            tell('NAMES', kind, out);
             try {
-                var al = Java.type('org.kylebeep.legacyconnector.v1_20_1.migrate.MissingMappings1201').aliasMap(reg), a = [];
-                if (al !== null) { i = al.keySet().iterator(); while (i.hasNext()) { k = i.next(); if (!SKIP['' + k.getNamespace()]) a.push('' + k); } }
+                var al = former(reg), a = [];
+                { i = al.keySet().iterator(); while (i.hasNext()) { k = i.next(); if (!SKIP['' + k.getNamespace()]) a.push('' + k); } }
                 a.sort();
-                for (n = 0; n < a.length; n += 60) log.info('FORMER ' + kind + ' ' + a.slice(n, n + 60).join(' '));
+                tell('FORMER', kind, a);
             } catch (e) { log.info('FORMER ' + kind + ' not readable: ' + e); }
         });
         var i2 = server.levelKeys().iterator(), l = [];
         while (i2.hasNext()) l.push('' + i2.next().location());
-        log.info('NAMES LEVEL ' + l.sort().join(' '));
+        tell('NAMES', 'LEVEL', l.sort());
         return 'NAMED ' + total;
     }
     // what is left of a stack that holds a name nobody has
