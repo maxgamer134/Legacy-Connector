@@ -26,7 +26,7 @@ public final class TextureNames {
      * deleted behind its back while bound came again from the driver, and the bind of the new texture, its picture and its draws went to no texture at all.
      */
     public static void delete(int name) {
-        com.mojang.blaze3d.platform.GlStateManager._deleteTexture(name);
+        GL11C.glDeleteTextures(name);
         if (RenderContext.mcc$boundById() == name) RenderContext.mcc$boundById(0); // GL binds nothing in its place
     }
 
