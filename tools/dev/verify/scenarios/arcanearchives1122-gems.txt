@@ -19,6 +19,10 @@ wait 60
 js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/arcane1122.js").normalize().toAbsolutePath()))
 js function arsenal(){return "arsenal "+T(AA+"config.ConfigHandler").ArsenalConfig.EnableArsenal+" recipes "+T(AA+"recipe.gct.GCTRecipeList").instance.getRecipeList().size();} arsenal()
 expect ^arsenal true :: arsenal()
+# the restarted game begins with an unharmed player, and a peaceful world feeds and heals
+player mortal
+cmd /difficulty normal
+cmd /gamerule doMobSpawning false
 cmd /gamemode survival @s
 cmd /clear @s
 slot 0
@@ -46,8 +50,9 @@ wait 3
 button 1 2
 wait 8
 expect ^(:fake_air|air) :: sBlock(0,150,-4)
-js sCharge(0)
-expect ^charge 99$ :: sCharge(0)
+# one charge for each block of fluid
+expect ^true$ :: onServer(function(l,p){var n=0;for(var x=-4;x<5;x++)for(var y=149;y<153;y++)for(var z=-8;z<1;z++)if(sBlock(x,y,z).indexOf(":fake_air")==0)n++;K.fake=n;return n>0;})
+expect ^true$ :: sCharge(0)=="charge "+(100-K.fake)
 js sGem(0,":mountaintear",3)
 wait 5
 js cLook(0,149,-5,0.5,1,0.5)
@@ -124,10 +129,15 @@ button 1 2
 wait 8
 expect ^chiseled_stone_bricks :: sBlock(0,150,-2)
 expect ^charge 88$ :: sCharge(0)
+# the anvil's own screen opens first: sneaking gives the click to the item
 cmd /setblock 0 150 -2 minecraft:damaged_anvil
 wait 5
+js mc.options.keyShift.setDown(true); 1
+wait 5
 button 1 2
-wait 8
+wait 5
+js mc.options.keyShift.setDown(false); 1
+wait 5
 expect ^chipped_anvil :: sBlock(0,150,-2)
 expect ^charge 63$ :: sCharge(0)
 # food from blocks: a log is four
@@ -206,9 +216,9 @@ expect speed :: onServer(function(l,p){return "effects "+p.getActiveEffects();})
 expect ^charge 4$ :: sCharge(40)
 expect 0=potion\*1 :: sInv()
 cmd /effect clear @s
-# swaps the player with the mob looked at
+# swaps the player with the mob looked at (it looks from the corner of the block the player is in)
 js sClear();sGem(0,":switchgleam",30)
-js sMob("minecraft:cow",0.5,-9.5,function(e){e.setNoAi(true);})
+js sMob("minecraft:cow",0.0,-9.5,function(e){e.setNoAi(true);})
 cmd /tp @s 0.5 150 0.5 180 6
 wait 10
 button 1 2
@@ -234,7 +244,8 @@ cmd /setblock 0 149 -3 minecraft:lava
 js onServer(function(l,p){var e=new (T("net.minecraft.world.entity.item.ItemEntity"))(l,0.5,150.2,-2.5,p.getInventory().getItem(0).copy());e.setDeltaMovement(0,0,0);p.getInventory().clearContent();l.addFreshEntity(e);return "thrown";})
 wait 60
 js onServer(function(l,p){var o=[];lying(l).forEach(function(e){o.push(nameOf(e.getItem())+" "+T("org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122").view(e.getItem()).getTagCompound());});K.lava=o.join(" ");return K.lava;})
-expect ^:mountaintear .*charge:25 :: K.lava
+js onServer(function(l,p){return "there "+lying(l).map(function(e){var o=T("org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122").wrap(e);return e.getClass().getSimpleName()+"/"+(o==null?"-":o.getClass().getSimpleName())+" at "+e.position()+" gone "+e.isRemoved()+" ticks "+e.tickCount+" lava "+e.isInLava();}).join(" | ");})
+expect ^:mountaintear [^:]*charge:25[^:]*$ :: K.lava
 cmd /setblock 0 149 -3 minecraft:bedrock
 js sSweep()
 # the socket takes a gem and keeps it

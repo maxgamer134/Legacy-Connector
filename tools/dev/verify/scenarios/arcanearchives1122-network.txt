@@ -218,9 +218,8 @@ expect ^trove emerald 40 :: sTrove(21,150,-2)
 expect ^has 9=emerald\*40 10=cobblestone\*50 11=apple\*3$ :: sInv()
 js sGive(0,"emerald",1);1
 wait 20
-button 1 1
-wait 1
-button 1 1
+# twice within 300 ms, as the game sends a click
+js onClient(function(l,p){var h=mc.hitResult,H=T("net.minecraft.world.InteractionHand").MAIN_HAND;if(String(h.getType())!="BLOCK")return "no block";mc.gameMode.useItemOn(p,H,h);mc.gameMode.useItemOn(p,H,h);return "clicked twice";})
 wait 20
 js sTrove(21,150,-2)
 expect ^all emerald 0$ :: sAll("emerald")
@@ -247,7 +246,7 @@ cmd /tp @s 19.5 150 5.5 180 15
 wait 10
 button 1 2
 wait 30
-expect old GUIManifest :: cScreen()
+expect old GUIManifest slots [1-9] :: cScreen()
 js function listed(){return onClient(function(l,p){var h=T(AA+"data.DataHelper").getClientNetwork(p.getUUID()).getManifestHandler(),o=[];for(var i=0;i<60;i++){var s=h.getStackInSlot(i);if(!s.isEmpty())o.push(old(s));}return "manifest "+o.join(" ");});} listed()
 expect emerald\*145 :: listed()
 expect cobblestone\*60 :: listed()

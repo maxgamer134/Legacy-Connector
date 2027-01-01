@@ -148,7 +148,7 @@ js sClear()
 cmd /gamemode creative @s
 js mc.options.hideGui=true; 1
 cmd /tp @s 0.5 149.9 1.3 180 25
-wait 8
+wait 40
 shot block-radiant_chest
 cmd /tp @s 1.9 150.3 0.9 135 35
 wait 5
@@ -248,7 +248,7 @@ wait 10
 js cMenu()
 shot items-1
 close
-js mc.options.hideGui=true; 1
+# (the hand is not drawn either while the screen is cleared of everything)
 cmd /tp @s 30.5 150 5.5 0 0
 js sGive(0,":scepter_manipulation",1)
 wait 15

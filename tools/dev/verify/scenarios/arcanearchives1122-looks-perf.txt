@@ -1,0 +1,11 @@
+# Arcane Archives 0.2.0.25 (1.12.2), the looks of every block and item again beside Sodium, Iris, ImmediatelyFast, ModernFix and C2ME.
+# judge: the same pictures as arcanearchives1122-looks.
+#   tools/dev/verify-client.sh arcanearchives1122-looks-perf
+mods: 1.12.2 arcanearchives-0.2.0.25
+mods: 1.12.2 mysticallib-1.12.2-1.13
+mods: . ImmediatelyFast-NeoForge-1.6.15
+mods: . iris-neoforge-1.8.14
+mods: . modernfix-neoforge-5.28.0
+mods: . sodium-neoforge-0.8.15
+mods: . c2me-neoforge
+steps: arcanearchives1122-looks
