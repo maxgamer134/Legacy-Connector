@@ -60,6 +60,7 @@ net/minecraft/world/level/dimension/DimensionType	END_EFFECTS	Lnet/minecraft/res
 net/minecraft/world/entity/ai/village/poi/PoiType	UNEMPLOYED	Lnet/minecraft/world/entity/ai/village/poi/PoiType;	-	none	org/kylebeep/legacyconnector/v1_18_2/migrate/PoiTypes1182.none
 net/minecraft/world/entity/ai/village/poi/PoiType	NITWIT	Lnet/minecraft/world/entity/ai/village/poi/PoiType;	-	none	org/kylebeep/legacyconnector/v1_18_2/migrate/PoiTypes1182.none
 net/minecraft/world/entity/ai/village/poi/PoiType	ALL	Ljava/util/function/Predicate;	-	none	org/kylebeep/legacyconnector/v1_18_2/migrate/PoiTypes1182.all
+net/minecraft/world/entity/ai/village/poi/PoiType	ALL_JOBS	Ljava/util/function/Predicate;	-	none	org/kylebeep/legacyconnector/v1_18_2/migrate/PoiTypes1182.allJobs
 net/minecraft/world/entity/ai/village/poi/PoiType	ALL_STATES	Ljava/util/Set;	-	none	org/kylebeep/legacyconnector/v1_18_2/migrate/PoiTypes1182.allStates
 # ATM 7 lane (2026-12-18): fields of stages A1/A2 for API that lasted to 1.18.2 (as the mc-calls rows above)
 net/minecraft/world/level/dimension/DimensionType	DEFAULT_OVERWORLD	Lnet/minecraft/world/level/dimension/DimensionType;	-	none-name	org/kylebeep/legacyconnector/v1_16_5/world/RegistrySuppliers1165.dimensionType
