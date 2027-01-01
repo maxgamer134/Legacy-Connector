@@ -1318,6 +1318,15 @@ public final class LegacyBlockCore {
         }
     }
 
+    /**
+     * A block entity of today placed beside: 1.7.10's {@code setTileEntity} told the neighbours of each one, the game now only of those a comparator reads.
+     * The update names the block that was there before.
+     */
+    private static boolean modernTilePlaced(Level level, BlockPos from, net.minecraft.world.level.block.Block before) {
+        BlockState now = level.getBlockState(from);
+        return now.hasBlockEntity() && !now.is(before) && !(now.getBlock() instanceof LegacyBlockAdapter) && !now.hasAnalogOutputSignal();
+    }
+
     private static legacyconnector.v1_7_10.net.minecraft.world.IBlockAccess access(LevelReader level) {
         return level instanceof LevelAccessor l ? world(l) : BlockAccessView.of(level);
     }
@@ -1448,10 +1457,11 @@ public final class LegacyBlockCore {
         // what a legacy tile offers per side (canConnectEnergy, accessible slots, ...) can depend on its neighbours: let cached capabilities (Create, pipes) re-ask
         if (!level.isClientSide && state.hasBlockEntity()) level.invalidateCapabilities(pos);
         // the changed tile entity stands behind a solid block: 1.7.10's func_147453_f called onNeighborChange there too, today's this
-        if (bound.weakChanges && org.kylebeep.legacyconnector.core.NeighbourUpdates.throughABlock(pos, from)) {
+        if (bound.weakChanges && org.kylebeep.legacyconnector.core.NeighbourUpdates.throughABlock(pos, from) && getWeakChanges(state, level, pos)) {
             onNeighborChange(state, level, pos, from);
             return;
         }
+        if (bound.tileChange && modernTilePlaced(level, from, neighbor)) onNeighborChange(state, level, pos, from);
         try {
             legacy.onNeighborBlockChange(world(level), pos.getX(), pos.getY(), pos.getZ(), BlockBridge.legacyBlock(neighbor.defaultBlockState()));
         } catch (RuntimeException | LinkageError e) {
@@ -2039,6 +2049,28 @@ public final class LegacyBlockCore {
                 org.kylebeep.legacyconnector.core.worldgen.GenerationMonitors.leave(here);
                 legacy.setBlockBounds((float) x1, (float) y1, (float) z1, (float) x2, (float) y2, (float) z2);
             }
+        }
+    }
+
+    /**
+     * The block's own answer to a look from {@code eye} that the game says ended at {@code hit}, when it has more in it than such a result: an object of a mod's
+     * class, the part that was hit. 1.7.10 kept the object the block made ({@code Minecraft.objectMouseOver}) and gave it to the highlight event,
+     * {@code getPickBlock} and {@code addHitEffects}; mods cast it. Null otherwise.
+     */
+    public legacyconnector.v1_7_10.net.minecraft.util.MovingObjectPosition ownHit(Level level, net.minecraft.world.phys.BlockHitResult hit, net.minecraft.world.phys.Vec3 eye) {
+        BlockPos pos = hit.getBlockPos();
+        var to = bound.ownRaycast && hit.getType() == net.minecraft.world.phys.HitResult.Type.BLOCK ? org.kylebeep.legacyconnector.core.TraceContext.through(eye, hit.getLocation()) : null;
+        if (to == null) return null;
+        try {
+            var from = org.kylebeep.legacyconnector.core.WorldPositions.toFrame(level, pos, eye);
+            to = org.kylebeep.legacyconnector.core.WorldPositions.toFrame(level, pos, to);
+            var own = ownTrace(world(level), pos, org.kylebeep.legacyconnector.core.TraceContext.entry(pos, from, to), to, () -> {});
+            if (own == null || own.typeOfHit != legacyconnector.v1_7_10.net.minecraft.util.MovingObjectPosition.MovingObjectType.BLOCK
+                    || own.blockX != pos.getX() || own.blockY != pos.getY() || own.blockZ != pos.getZ()) return null;
+            return own.getClass() != legacyconnector.v1_7_10.net.minecraft.util.MovingObjectPosition.class || own.subHit != -1 || own.hitInfo != null ? own : null;
+        } catch (RuntimeException | LinkageError e) {
+            shapeFailure(e);
+            return null;
         }
     }
 
@@ -2870,6 +2902,8 @@ public final class LegacyBlockCore {
                 var loc = hit.getLocation();
                 var mop = new legacyconnector.v1_7_10.net.minecraft.util.MovingObjectPosition(pos.getX(), pos.getY(), pos.getZ(), hit.getDirection().get3DDataValue(),
                         legacyconnector.v1_7_10.net.minecraft.util.Vec3.createVectorHelper(loc.x, loc.y, loc.z));
+                var own = player == null || !(level instanceof Level asked) ? null : ownHit(asked, hit, player.getEyePosition());
+                if (own != null) mop = own;
                 ItemStack picked = legacy.getPickBlock(mop, w, pos.getX(), pos.getY(), pos.getZ(), (EntityPlayer) EntityBridge.wrap(player));
                 return picked == null ? net.minecraft.world.item.ItemStack.EMPTY : asDeepStack(picked.mcc$modern());
             } catch (RuntimeException | LinkageError | StackOverflowError e) { // a mod's two shapes of this method can call each other

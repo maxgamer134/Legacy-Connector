@@ -87,6 +87,27 @@ class GenerationRegionReads1122Test {
         assertTrue(pending.isEmpty());
     }
 
+    /** A mob set up before it has its place stands at 0, 0, 0, where the region may hold no chunk: 1.12.2 left out the chunk's time and the moon. */
+    @Test
+    void theDifficultyOutsideTheRegionHasNoChunkPart() {
+        var hard = net.minecraft.world.Difficulty.HARD;
+        for (boolean inside : new boolean[] {false, true}) {
+            var there = new net.minecraft.world.DifficultyInstance(hard, 2400000L, inside ? 3600000L : 0L, inside ? 1.0F : 0.0F);
+            var world = new RegionWorld((LevelAccessor) Proxy.newProxyInstance(LevelAccessor.class.getClassLoader(), new Class<?>[] {LevelAccessor.class},
+                    (proxy, method, args) -> switch (method.getName()) {
+                        case "hasChunk" -> inside;
+                        case "getDifficulty" -> hard;
+                        case "dayTime" -> 2400000L;
+                        case "getCurrentDifficultyAt" -> {
+                            if (!inside) throw new RuntimeException("We are asking a region for a chunk out of bound");
+                            yield there;
+                        }
+                        default -> method.getReturnType() == boolean.class ? (Object) false : method.getReturnType() == int.class ? (Object) 0 : null;
+                    }));
+            assertEquals(there.getEffectiveDifficulty(), world.getDifficultyForLocation(new BlockPos(0, 0, 0)).mcc$modern().getEffectiveDifficulty());
+        }
+    }
+
     /** The End's void, as 1.12 showed it to a generator: no ground under y=0, and no surface (#307: structures were built at y=0 there). */
     @Test
     void aGeneratorSeesNoGroundInAVoidColumn() {

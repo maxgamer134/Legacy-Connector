@@ -240,6 +240,10 @@ public interface Legacy1122BlockHostBase {
         return mcc$core().mcc$beaconBase(level, pos, beacon);
     }
 
+    default legacyconnector.v1_12_2.net.minecraft.util.math.RayTraceResult ownHit(Level level, BlockHitResult hit, net.minecraft.world.phys.Vec3 eye) {
+        return mcc$core().ownHit(level, hit, eye);
+    }
+
     default List<legacyconnector.v1_12_2.net.minecraft.item.ItemStack> legacyDrops(World world, legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos pos, IBlockState state, int fortune) {
         return mcc$core().legacyDrops(world, pos, state, fortune);
     }

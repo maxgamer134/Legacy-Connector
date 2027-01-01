@@ -127,6 +127,7 @@ public final class CuriosBaubles1122 {
         });
         if (n[0] == 0) return;
         LOG.info("Registered {} 1.12.2 bauble item(s) with Curios", n[0]);
+        SavedPlaces.listen(stack -> baubleOf(Stacks1122.view(stack)) != null);
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, (PlayerEvent.PlayerLoggedInEvent e) -> settle(e.getEntity()));
         if (!LegacyMods.isBridged("Baubles", "1.12.2")) return;
         List<DeathDrops.Place> places = new ArrayList<>();
@@ -266,6 +267,7 @@ public final class CuriosBaubles1122 {
             ItemStack legacyStack = Stacks1122.view(stack);
             IBauble b = baubleOf(legacyStack);
             if (b == null) return false;
+            if (SavedPlaces.reading(ctx)) return true;
             EntityLivingBase e = legacy(ctx.entity());
             return slotsOf(b.getBaubleType(legacyStack)).contains(ctx.identifier()) && (e == null || b.canEquip(legacyStack, e));
         }

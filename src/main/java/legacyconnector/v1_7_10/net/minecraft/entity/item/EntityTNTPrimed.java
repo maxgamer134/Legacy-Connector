@@ -112,7 +112,10 @@ public class EntityTNTPrimed extends Entity {
 
     @Override
     protected void readEntityFromNBT(legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound tag) {
-        if (!mcc$keepsOwn(tag)) mcc$set$fuse(this, tag.getByte("Fuse"));
+        boolean own = mcc$keepsOwn(tag);
+        if (own && tag.hasKey("fuse")) return; // today's save
+        if (own) mcc$readOldPlace();
+        mcc$set$fuse(this, tag.getByte("Fuse"));
     }
 
     @Override

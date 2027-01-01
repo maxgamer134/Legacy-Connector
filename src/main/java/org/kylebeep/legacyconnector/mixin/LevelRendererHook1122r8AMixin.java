@@ -55,6 +55,8 @@ public abstract class LevelRendererHook1122r8AMixin {
             target = "Lnet/minecraft/client/renderer/MultiBufferSource$BufferSource;endBatch(Lnet/minecraft/client/renderer/RenderType;)V"), require = 0)
     private void legacyconnector$coremodGlintTintFlush(MultiBufferSource.BufferSource source, RenderType type, Operation<Void> original) {
         original.call(source, type);
-        if (CoremodSitesR8A1122.GLINT_TINT.listed()) TintedGlint1122.endBatch(source, type);
+        if (CoremodSitesR8A1122.GLINT_TINT.listed() || org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesPictures1122.GLINT_RED.listed()
+                || org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesPictures1122.GLINT_GREEN.listed()
+                || org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesPictures1122.GLINT_BLUE.listed()) TintedGlint1122.endBatch(source, type);
     }
 }

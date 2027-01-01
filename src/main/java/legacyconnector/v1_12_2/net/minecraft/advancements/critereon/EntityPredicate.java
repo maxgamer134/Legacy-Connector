@@ -80,7 +80,7 @@ public class EntityPredicate {
             for (var e : effects.entrySet()) {
                 var effect = net.minecraft.core.registries.BuiltInRegistries.MOB_EFFECT.getHolder(e.getKey().mcc$modern()).orElse(null);
                 var instance = effect == null ? null : living.getEffect(effect);
-                if (instance == null || !e.getValue()[0].test(instance.getAmplifier()) || !e.getValue()[1].test(instance.getDuration())) return false;
+                if (instance == null || !e.getValue()[0].test(instance.getAmplifier()) || !e.getValue()[1].test(org.kylebeep.legacyconnector.core.EndlessEffects.toOld(instance))) return false;
             }
         }
         return nbt.test(entity);

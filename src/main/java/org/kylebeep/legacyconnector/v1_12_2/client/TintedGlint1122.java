@@ -40,6 +40,10 @@ public final class TintedGlint1122 extends RenderType {
     });
 
     private static RenderType copy(String name, ResourceLocation texture, TexturingStateShard texturing, OutputStateShard output) {
+        return copy(name, texture, texturing, output, NO_LAYERING);
+    }
+
+    private static RenderType copy(String name, ResourceLocation texture, TexturingStateShard texturing, OutputStateShard output, LayeringStateShard layering) {
         CompositeState.CompositeStateBuilder state = CompositeState.builder()
                 .setShaderState(TINTED_SHADER)
                 .setTextureState(new TextureStateShard(texture, true, false))
@@ -47,6 +51,7 @@ public final class TintedGlint1122 extends RenderType {
                 .setCullState(NO_CULL)
                 .setDepthTestState(EQUAL_DEPTH_TEST)
                 .setTransparencyState(GLINT_TRANSPARENCY)
+                .setLayeringState(layering)
                 .setTexturingState(texturing);
         if (output != null) state.setOutputState(output);
         return create(name, DefaultVertexFormat.POSITION_TEX_COLOR, VertexFormat.Mode.QUADS, 1536, false, false, state.createCompositeState(false));
@@ -59,6 +64,8 @@ public final class TintedGlint1122 extends RenderType {
             ITEM_ENTITY_TARGET);
     private static final RenderType ENTITY_GLINT_DIRECT = copy("legacyconnector_tinted_entity_glint_direct", ItemRenderer.ENCHANTED_GLINT_ENTITY,
             ENTITY_GLINT_TEXTURING, null);
+    private static final RenderType ARMOR_GLINT = copy("legacyconnector_tinted_armor_glint", ItemRenderer.ENCHANTED_GLINT_ENTITY, ENTITY_GLINT_TEXTURING, null,
+            VIEW_OFFSET_Z_LAYERING);
 
     /** The copy of a vanilla glint type (item, translucent item, entity, direct entity), or null for any other type. */
     private static RenderType counterpart(RenderType type) {
@@ -66,6 +73,7 @@ public final class TintedGlint1122 extends RenderType {
         if (type == RenderType.glintTranslucent()) return GLINT_TRANSLUCENT;
         if (type == RenderType.entityGlint()) return ENTITY_GLINT;
         if (type == RenderType.entityGlintDirect()) return ENTITY_GLINT_DIRECT;
+        if (type == RenderType.armorEntityGlint()) return ARMOR_GLINT;
         return null;
     }
 
@@ -104,6 +112,7 @@ public final class TintedGlint1122 extends RenderType {
             event.registerRenderBuffer(GLINT_TRANSLUCENT);
             event.registerRenderBuffer(ENTITY_GLINT);
             event.registerRenderBuffer(ENTITY_GLINT_DIRECT);
+            event.registerRenderBuffer(ARMOR_GLINT);
             registered = true;
         } catch (RuntimeException | LinkageError e) {
             LOG.warn("Could not register the tinted glint buffers; coremod glint colours stay vanilla", e);

@@ -2,13 +2,16 @@ package org.kylebeep.legacyconnector.mixin;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import org.kylebeep.legacyconnector.mixinplugin.CoremodHook;
+import org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesBodies1122;
 import org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesRender1122;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -51,5 +54,31 @@ public abstract class PlayerRendererRender1122Mixin {
     @Inject(method = "renderLeftHand", at = @At(value = "INVOKE", target = HAND, shift = At.Shift.AFTER), require = 0)
     private void legacyconnector$coremodRender1122LeftArmDrawn(PoseStack pose, MultiBufferSource buffers, int light, AbstractClientPlayer player, CallbackInfo ci) {
         if (CoremodSitesRender1122.LEFT_ARM_DRAWN.listed()) CoremodSitesRender1122.armDrawn(player, pose, buffers, light, false);
+    }
+
+    @Inject(method = "setupRotations(Lnet/minecraft/client/player/AbstractClientPlayer;Lcom/mojang/blaze3d/vertex/PoseStack;FFFF)V", at = @At("RETURN"), require = 0)
+    private void legacyconnector$coremodBodies1122Turned(AbstractClientPlayer player, PoseStack pose, float bob, float bodyYaw, float partialTick, float scale,
+            CallbackInfo ci) {
+        if (CoremodSitesBodies1122.PLAYER_TURNED.listed()) CoremodSitesBodies1122.playerTurned(player, pose, partialTick);
+    }
+
+    @Inject(method = "setModelProperties", at = @At("RETURN"), require = 0)
+    private void legacyconnector$coremodBodies1122Parts(AbstractClientPlayer player, CallbackInfo ci) {
+        if (CoremodSitesBodies1122.PLAYER_PARTS.listed()) CoremodSitesBodies1122.playerParts(((PlayerRenderer) (Object) this).getModel(), player);
+    }
+
+    @WrapOperation(method = "renderHand", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/client/model/geom/ModelPart;render(Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;II)V"), require = 0)
+    private void legacyconnector$coremodBodies1122ArmColor(ModelPart part, PoseStack pose, VertexConsumer vertices, int light, int overlay, Operation<Void> original,
+            @Local(argsOnly = true) AbstractClientPlayer player, @Local(argsOnly = true) MultiBufferSource buffers, @Local(argsOnly = true, ordinal = 0) ModelPart arm) {
+        if (CoremodSitesBodies1122.RIGHT_ARM_COLOR.listed() || CoremodSitesBodies1122.LEFT_ARM_COLOR.listed()) {
+            if (part == arm) CoremodSitesBodies1122.armColored(player, pose, buffers, light, arm == ((PlayerRenderer) (Object) this).getModel().rightArm);
+            int color = CoremodSitesBodies1122.armColor();
+            if (color != -1) {
+                part.render(pose, vertices, light, overlay, color);
+                return;
+            }
+        }
+        original.call(part, pose, vertices, light, overlay);
     }
 }

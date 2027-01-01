@@ -690,7 +690,10 @@ smaller or beside the cell, or nothing for an empty box (`LegacyBlockCore.traced
   default, since it reads the depth buffer back) says what the last frame drew and where its first block entity landed. A hidden client ran the generic path, with and without the performance mods, before the section rebuild, the Sodium
   lists and the mod-chosen chunks were added. The client scenario `securitycraft1122-frame` (a stand's view of a chest, then a frame of
   one mod-chosen chunk) passes with and without the performance mods; the out-of-grid compile and SecurityCraft's own frame block are
-  not tested in a client yet.
+  not tested in a client yet. A second view begins with 1.12.2's `updateFogColor`, for the hooks mods have there (the background of a camera's
+  picture); while the game looks through a 1.12.2 mod's entity, the zoom comes from 1.12.2's `updateFovModifierHand`
+  (`GameRendererLegacyFov1122Mixin`). Hooks in `renderWorldPass` and on `hideGUI` in `updateCameraAndRender` have no place yet. Scenarios
+  `securitycraft1122-feed`, `securitycraft1122-zoom`.
 
 Not tested in a game client.
 

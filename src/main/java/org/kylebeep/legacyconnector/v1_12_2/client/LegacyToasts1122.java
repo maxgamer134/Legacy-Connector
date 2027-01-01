@@ -121,6 +121,7 @@ public final class LegacyToasts1122 {
             stack.drawToast(new legacyconnector.v1_12_2.net.minecraft.client.gui.ScaledResolution(
                     legacyconnector.v1_12_2.net.minecraft.client.Minecraft.getMinecraft()));
         } catch (RuntimeException | LinkageError e) {
+            RenderContext.failed();
             if (!warnedDraw) {
                 warnedDraw = true;
                 org.slf4j.LoggerFactory.getLogger("LegacyConnector/Gui").warn("A mod's toast stack {} failed to draw: {}", stack.getClass().getName(), e.toString());
@@ -140,6 +141,7 @@ public final class LegacyToasts1122 {
         try {
             stack.updateAchievementWindow();
         } catch (RuntimeException | LinkageError e) {
+            RenderContext.failed();
             stack.clearAchievements();
             if (!warnedAchievement) {
                 warnedAchievement = true;
@@ -250,6 +252,7 @@ public final class LegacyToasts1122 {
                 IToast.Visibility v = legacy.draw(gui, timeSinceLastVisible);
                 return v == null ? Visibility.HIDE : v.mcc$modern();
             } catch (RuntimeException | LinkageError e) {
+                RenderContext.failed();
                 org.slf4j.LoggerFactory.getLogger("LegacyConnector/Gui").warn("A legacy toast {} failed: {}", legacy.getClass().getName(), e.toString());
                 return Visibility.HIDE;
             } finally {

@@ -165,7 +165,8 @@ replays what the patch did instead. State: experimental; it is keyed by Minecraf
      has a switch or a lambda, throws, or reads the method's own variables; the loader's debug log names them. Where the modern game does the work of such a
      method there are places too (`CoremodEnds1122`: `FunctionManager.update`, `KeyBinding.isKeyDown`, `Biome.canRain`; the ends of the profiler's section
      switch and the start of `EnchantmentHelper.getEnchantmentLevel`), with mixins applied only for such a hook. Of Forge's own classes only the ones
-     in `CoremodHookScan.FORGE_CLASSES` are shown to the coremods, under the names their jar has for Minecraft's, as Minecraft's own are: `TerrainGen` (code
+     in `CoremodHookScan.FORGE_CLASSES` are shown to the coremods, under the names their jar has for Minecraft's, as Minecraft's own are: `ModelLoader` (the baked models,
+     `ForgePlacesTest` keeps the list complete), `TerrainGen` (code
      at the start and the returns runs in the shim's method, and a sapling of the game asks `saplingGrowTree` when a coremod hooks it or a mod listens to its event)
      and the loading screen's colours.
    - What a transformer noted in static fields while it patched Minecraft (`coremod-state-<mc>.txt`, `CoremodStatics`): the original had one copy of a
@@ -450,6 +451,14 @@ to FML's `AccessTransformer` (skipped: the shim is public), but Astral Sorcery, 
 patches there. Astral Sorcery's change what a method answers; their places are in `CoremodSitesResults1122`: enchantment levels (`GetEnchantmentLevelEvent`),
 sun brightness, drag in water, both ends of the elytra update, a potion effect that started or changed. No place yet: the enchantment tags
 of the tooltip (the levels count, the tooltip shows the stack's own) and the attribute values (`ModifiableAttributeInstance.computeValue`).
+
+Ends of drawing methods, and what is drawn (`CoremodSitesBodies1122`): the scale and the turning of a living model, the parts and arm poses of a player, the colour of
+the arm in first person, the pose and the start of the biped model of vanilla mobs, whether an entity is drawn and by which renderer, the picture of armour and
+wings, an armour slot left out, a block drawn as another, the end of the hotbar, the crosshair left out. `CoremodSitesClock1122`: the client's timer, the tick of the single
+player server, the text of a server address. `CoremodSitesPictures1122`: a sprite of the block atlas made by a hook, the baked models before `ModelBakeEvent`, the
+colour of the armour's glint, and a coremod's own `SuffixArray` in the item search. A mob's hook runs on the legacy model posed like the modern one, where 1.12.2 ran it: zombies, skeletons
+and endermen set their arms after it, a charging vex lifts its arm after it. The block's picture is asked for in Sodium's and Embeddium's chunks too (`SodiumDrawnAsMixin`, `EmbeddiumDrawnAsMixin`); the word list
+only for the creative search tab, not for other tabs or `#tags`. An address is given to its hook once. Not seen in a game yet.
 
 ## Which coremods find nothing
 

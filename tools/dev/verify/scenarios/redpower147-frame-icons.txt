@@ -1,0 +1,62 @@
+# KyleBeep/Legacy-Connector#889, RedPower 2.0pr6 (1.4.7): from the first move of a frame on, the moving blocks and then every block in a slot were invisible until
+# the game was started again, and a pressed button stayed pressed. A motor moves a frame to one side and back; a button on the motor is pressed before each move.
+# judge: -moving-1 and -2 show the frame, the motor on it and the cobblestone between two cells; -slots shows every block of the hotbar, as -slots-before does.
+#   SEARCH_EXTRA=<test jars> VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh redpower147-frame-icons
+failures: all
+mods: 1.4.7 RedPowerCore-2.0pr6
+mods: 1.4.7 RedPowerMechanical-2.0pr6
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule sendCommandFeedback false
+cmd /time set 6000
+cmd /weather clear
+cmd /fill -14 148 -6 14 148 14 minecraft:stone
+cmd /fill -14 149 -6 14 156 14 minecraft:air
+cmd /tp @s 0.5 151 1.5 0 15
+wait 60
+js dPos=Java.type('net.minecraft.core.BlockPos'); 'ready'
+js dS=function(f){var o='not run';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);o=String(f(p.serverLevel(),p));}catch(e){o='error '+e;}});log.info('ICONS '+o);return o;}; 'ready'
+js dMotor=function(p){var T=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.TileEntityBridge');return T.viewOf(p);}; 'ready'
+js dField=function(t,n,v){var c=t.getClass();while(c!=null){try{var f=c.getDeclaredField(n);f.setAccessible(true);if(v!==undefined)f.set(t,v);return f.get(t);}catch(e){c=c.getSuperclass();}}return 'none';}; 'ready'
+js dMove=function(r,x){return dS(function(w,p){var t=dMotor(w.getBlockEntity(new dPos(x,149,6)));if(t==null)return 'NO MOTOR';var I=Java.type('java.lang.Integer'),B=Java.type('java.lang.Boolean');dField(t,'Rotation',I.valueOf(r));var m=t.getClass().getDeclaredMethod('pickFrame');m.setAccessible(true);m.invoke(t);dField(t,'Active',B.TRUE);t.updateBlock();return 'MOVE '+dField(t,'MovePos')+' side '+dField(t,'MoveDir');});}; 'ready'
+js dPress=function(){return dS(function(w,p){var b=new dPos(0,149,5),s=w.getBlockState(b);if(!/button/.test(String(s)))return 'NO BUTTON '+s;s.getBlock().press(s,w,b,p);return 'PRESSED '+/powered=true/.test(String(w.getBlockState(b)));});}; 'ready'
+js dButton=function(){return dS(function(w,p){return 'BUTTON '+w.getBlockState(new dPos(0,149,5))+' waits '+w.getBlockTicks().count();});}; 'ready'
+js dShift=function(){var o='';mc.executeBlocking(function(){var a=Java.type('legacyconnector.v1_7_10.net.minecraft.client.renderer.Tessellator').mcc$get$instance(),f=a.getClass().getDeclaredField('vertices');f.setAccessible(true);var v=f.get(a);o='SHIFT '+v.mcc$tx()+' '+v.mcc$ty()+' '+v.mcc$tz();});return o;}; 'ready'
+cmd /setblock 0 149 6 redpowermachine:machine[meta=7]
+cmd /setblock 0 150 6 redpowermachine:frame[meta=0]
+cmd /setblock 0 151 6 redpowermachine:machine[meta=7]
+cmd /setblock 0 150 5 minecraft:cobblestone
+cmd /setblock -1 149 6 redpowermachine:machine[meta=7]
+cmd /setblock 0 149 5 minecraft:oak_button[face=wall,facing=north]
+cmd /item replace entity @s hotbar.0 with redpowermachine:frame
+cmd /item replace entity @s hotbar.1 with redpowermachine:machine_7
+cmd /item replace entity @s hotbar.2 with redpowermachine:machine
+cmd /item replace entity @s hotbar.3 with minecraft:cobblestone
+wait 40
+shot redpower147-frame-icons-slots-before
+expect ^SHIFT 0(\.0)? 0(\.0)? 0(\.0)?$ :: dShift()
+expect ^PRESSED true :: dPress()
+expect ^MOVE :: dMove(0,0)
+# while it moves: what is drawn then, and whether the next things drawn stand in their places (the last one with the blocks out of sight)
+wait 1
+expect ^SHIFT 0(\.0)? 0(\.0)? 0(\.0)?$ :: dShift()
+shot redpower147-frame-icons-moving-1
+wait 2
+expect ^SHIFT 0(\.0)? 0(\.0)? 0(\.0)?$ :: dShift()
+shot redpower147-frame-icons-moving-2
+look 180 0
+wait 2
+expect ^SHIFT 0(\.0)? 0(\.0)? 0(\.0)?$ :: dShift()
+shot redpower147-frame-icons-slots-away
+look 0 15
+wait 60
+expect ^BUTTON .*powered=false :: dButton()
+expect ^PRESSED true :: dPress()
+expect ^MOVE :: dMove(2,-1)
+wait 8
+wait 60
+expect ^BUTTON .*powered=false :: dButton()
+expect ^SHIFT 0(\.0)? 0(\.0)? 0(\.0)?$ :: dShift()
+shot redpower147-frame-icons-slots
+logabsent TileFrameRenderer failed

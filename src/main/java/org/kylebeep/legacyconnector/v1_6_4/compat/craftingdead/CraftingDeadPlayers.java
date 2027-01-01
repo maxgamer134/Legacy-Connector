@@ -64,12 +64,12 @@ public final class CraftingDeadPlayers implements PlayerExtras {
         specials = method("onRenderSpecials");
         model = method("renderPlayerModel");
         arm = method("onPostFirstPersonRender");
-        drawsCape = hooks.getClass().getField("renderCDCape");
-        cape = hooks.getClass().getField("capeTexture");
+        drawsCape = org.kylebeep.legacyconnector.util.Declared.publicField(hooks.getClass(), "renderCDCape");
+        cape = org.kylebeep.legacyconnector.util.Declared.publicField(hooks.getClass(), "capeTexture");
     }
 
     private Method method(String name) throws NoSuchMethodException {
-        for (Method m : hooks.getClass().getMethods()) if (m.getName().equals(name)) return m;
+        for (Method m : org.kylebeep.legacyconnector.util.Declared.publicMethods(hooks.getClass())) if (m.getName().equals(name)) return m;
         throw new NoSuchMethodException(hooks.getClass().getName() + "." + name);
     }
 

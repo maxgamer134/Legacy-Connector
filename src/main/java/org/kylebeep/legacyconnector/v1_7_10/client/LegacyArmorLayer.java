@@ -145,6 +145,7 @@ public class LegacyArmorLayer<T extends LivingEntity, M extends HumanoidModel<T>
                             () -> worn.render(legacyEntity, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch, 0.0625F));
                 }
             } catch (RuntimeException | LinkageError e) {
+                RenderContext.failed();
                 if (failures++ < 3) LoggerFactory.getLogger("LegacyConnector/Render").error("Legacy armor {} failed to render", armor.getClass().getName(), e);
             } finally {
                 org.kylebeep.legacyconnector.client.LegacyArmorPose.end();

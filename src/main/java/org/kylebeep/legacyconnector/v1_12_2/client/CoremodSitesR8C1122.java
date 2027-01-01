@@ -203,6 +203,7 @@ public final class CoremodSitesR8C1122 {
             Optional<Method> draw = DRAW_WITH_FONT.get(target.getClass());
             if (draw.isPresent()) draw.get().invoke(target, width, height, legacyconnector.v1_12_2.net.minecraft.client.gui.FontRenderer.mcc$INSTANCE);
         } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
+            RenderContext.failed();
             if (worldListFailures++ < 3) LOG.warn("World selection screen hook failed", e);
         } finally {
             RenderContext.end();

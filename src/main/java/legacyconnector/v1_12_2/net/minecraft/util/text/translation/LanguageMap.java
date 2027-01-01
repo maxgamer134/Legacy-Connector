@@ -12,7 +12,9 @@ public class LanguageMap {
     private static final Pattern NUMERIC_VARIABLE_PATTERN = Pattern.compile("%(\\d+\\$)?[\\d\\.]*[df]");
     private static final Splitter EQUAL_SIGN_SPLITTER = Splitter.on('=').limit(2);
     private static final LanguageMap instance = new LanguageMap();
-    public final Map<String, String> languageList = new java.util.concurrent.ConcurrentHashMap<>();
+    /** Every text there is, as in 1.12: mods walk through it by reflection and change texts in place. What code put in answers first. */
+    public final Map<String, String> languageList =
+            new org.kylebeep.legacyconnector.v1_12_2.bridge.LanguageTable1122(LanguageMap::known, LanguageMap::knownKeys);
     private long lastUpdateTimeInMilliseconds = System.currentTimeMillis();
 
     public LanguageMap() {
@@ -96,8 +98,29 @@ public class LanguageMap {
         return language.has(key) || language.has(modernKey(key)) || org.kylebeep.legacyconnector.core.VanillaLangKeys.text(language, key) != null;
     }
 
+    /** The text of a key without what code put in, or null. */
+    private static String known(String key) {
+        return gameHasKey(key) ? gameTranslation(key) : earlyEntry(key);
+    }
+
+    /** The keys with a text: the game's in its language, 1.12's own it no longer has, and before the game has read its files those of the mods' jars. */
+    private static java.util.Set<String> knownKeys() {
+        java.util.Set<String> keys = new java.util.LinkedHashSet<>(net.minecraft.locale.Language.getInstance().getLanguageData().keySet());
+        keys.addAll(org.kylebeep.legacyconnector.core.VanillaLangKeys.keys());
+        earlyEntry("");
+        Map<String, String> early = Early.table;
+        if (early != null) keys.addAll(early.keySet());
+        keys.removeIf(key -> known(key) == null);
+        return keys;
+    }
+
+    /** What code put in for a key, or null. */
+    private String own(String key) {
+        return languageList instanceof org.kylebeep.legacyconnector.v1_12_2.bridge.LanguageTable1122 table ? table.own(key) : languageList.get(key);
+    }
+
     public synchronized String translateKey(String key) {
-        String own = languageList.get(key);
+        String own = own(key);
         if (own != null) return own;
         if (!gameHasKey(key)) {
             String early = earlyEntry(key);

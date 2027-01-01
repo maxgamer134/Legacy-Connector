@@ -276,15 +276,14 @@ public final class RawPrograms1165 {
     // ------------------------------------------------------------------ uniforms
 
     public static int glGetUniformLocation(int program, CharSequence name) {
-        int real = GL20.glGetUniformLocation(program, name);
         // a name GLSL 1.50 took for itself (uniform sampler2D texture;) has another one in the translated source
-        if (real < 0 && name != null) real = GL20.glGetUniformLocation(program, GlslTranslator.RENAMED + name);
+        int real = name == null ? GL20.glGetUniformLocation(program, name) : GlslTranslator.location(name.toString(), n -> GL20.glGetUniformLocation(program, n));
         return handle(program, name, real);
     }
 
     public static int glGetUniformLocationARB(int program, CharSequence name) {
-        int real = ARBShaderObjects.glGetUniformLocationARB(program, name);
-        if (real < 0 && name != null) real = ARBShaderObjects.glGetUniformLocationARB(program, GlslTranslator.RENAMED + name);
+        int real = name == null ? ARBShaderObjects.glGetUniformLocationARB(program, name)
+                : GlslTranslator.location(name.toString(), n -> ARBShaderObjects.glGetUniformLocationARB(program, n));
         return handle(program, name, real);
     }
 
