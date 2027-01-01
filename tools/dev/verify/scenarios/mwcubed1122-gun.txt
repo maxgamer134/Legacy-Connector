@@ -1,0 +1,29 @@
+# Modern Warfare Cubed (1.12.2): its guns are item models that draw themselves while RenderItem asks them for quads; they end the draw that is open
+# then and begin it again. The black gun must be seen in the hand before a white wall, and from outside.
+mods: 1.12.2 Modern-Warfare-Cubed
+mods: 1.12.2 Red-Core-MC-1.7-1.12-0.5.1
+failures: all
+world: minecraft:flat
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /time set 6000
+cmd /fill -12 148 -12 12 148 12 minecraft:white_concrete
+cmd /fill -12 149 8 12 164 8 minecraft:white_concrete
+cmd /tp @s 0.5 149 0.5 0 0
+cmd /clear @s
+slot 0
+wait 60
+js var D = {}; (function () { D.count = function (n) { var S = Java.type('net.minecraft.client.Screenshot'), im = S.takeScreenshot(mc.getMainRenderTarget()), w = im.getWidth(), h = im.getHeight(), c = 0; for (var y = Math.floor(h * 0.3); y < Math.floor(h * 0.85); y++) for (var x = Math.floor(w * 0.3); x < w; x++) { var p = im.getPixelRGBA(x, y); if ((p & 255) < 90 && (p >> 8 & 255) < 90 && (p >> 16 & 255) < 90) c++; } im.close(); return n + ' dark ' + c + ' of ' + w + 'x' + h; }; })(); D.count('EMPTY')
+expect ^EMPTY dark \d{1,2} of \d+x\d+$ :: D.count('EMPTY')
+cmd /give @s mwc:aac_honey_badger
+wait 80
+expect ^GUN dark [1-9]\d{3,} of \d+x\d+$ :: D.count('GUN')
+shot mwcubed-gun-hand
+js mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').THIRD_PERSON_FRONT); 'from the front'
+wait 30
+shot mwcubed-gun-front
+js mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').FIRST_PERSON); 'own eyes'
+inv
+wait 20
+shot mwcubed-gun-slot
+logabsent asking a legacy model com\.paneedah\.[\w.]+ for quads
