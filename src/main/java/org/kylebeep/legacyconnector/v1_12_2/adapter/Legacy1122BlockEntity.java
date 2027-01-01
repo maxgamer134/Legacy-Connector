@@ -485,7 +485,7 @@ public class Legacy1122BlockEntity extends net.minecraft.world.level.block.entit
             return;
         }
         if (te instanceof ITickable t && !te.isInvalid() && !te.mcc$untickable && !(perf && te == tickFailed)) {
-            var outer = org.kylebeep.legacyconnector.core.TileTickReads.enter(this);
+            net.minecraft.world.level.block.entity.BlockEntity outer = null;
             try {
                 // coremod hook site (no-op unless listed): World.updateEntities' tick call, which a hook may stand in for
                 if (!org.kylebeep.legacyconnector.v1_12_2.bridge.CoremodSitesGame1122.tileTicked(t)) t.update();
