@@ -1,5 +1,6 @@
 # 1.16.5 Mekanism (+ Generators, Additions, Tools) from ATM 6 in a client: the mods load, machines, a generator, an energy cube and cables place
-# and keep their block entities, a machine's screen opens, a generator feeds the cube through a cable. Run quiet and off the system drive:
+# and keep their block entities, a machine's screen opens, a generator feeds the cube through a cable; after the world is closed and opened again two
+# cables that touch nothing else, a cube and the energy in them are still there. Run quiet and off the system drive:
 #   NOPERF=1 SEARCH_EXTRA=<folder with the ATM 6 jars> VERIFY_CLIENT_DIR=<scratch> tools/dev/verify-client.sh mekanism1165
 mods: 1.16.5 Mekanism-1.16.5
 mods: 1.16.5 MekanismGenerators-1.16.5
@@ -16,6 +17,10 @@ cmd /setblock 2 149 2 mekanism:basic_energy_cube
 cmd /setblock 3 149 2 mekanism:basic_universal_cable
 cmd /setblock 4 149 2 mekanismgenerators:solar_generator
 cmd /setblock -2 149 0 mekanism:enrichment_chamber
+# apart from the rest: their energy goes nowhere
+cmd /setblock -2 149 3 mekanism:basic_universal_cable
+cmd /setblock -2 149 4 mekanism:basic_universal_cable
+cmd /setblock -5 149 3 mekanism:basic_energy_cube
 cmd /tp @s 0.5 149 0.5
 look 270 30
 wait 60
@@ -32,6 +37,16 @@ expect Screen|GuiMetallurgic|Infuser :: mc.screen == null ? 'no screen' : mc.scr
 shot mekanism1165-infuser-gui
 js (function(){ mc.setScreen(null); return 'closed'; })()
 wait 20
+# full cables and a full cube, the world closed and opened again
+expect ^cables ([1-9][\d.E]*) of \1 together, cube ([1-9][\d.E]*) of \2$ :: (function(){var r='not run';server.executeBlocking(function(){try{var P=Java.type('net.minecraft.core.BlockPos'),l=server.overworld(),a=l.getBlockEntity(new P(-2,149,3)),b=l.getBlockEntity(new P(-2,149,4)),c=l.getBlockEntity(new P(-5,149,3));var n=a.getTransmitter().getTransmitterNetwork().energyContainer,m=b.getTransmitter().getTransmitterNetwork().energyContainer,e=c.getEnergyContainer();n.setEnergy(n.getMaxEnergy());e.setEnergy(e.getMaxEnergy());r='cables '+n.getEnergy().doubleValue()+' of '+n.getMaxEnergy().doubleValue()+(n.equals(m)?' together':' apart')+', cube '+e.getEnergy().doubleValue()+' of '+e.getMaxEnergy().doubleValue();}catch(t){r='error '+t;}});return r;})()
+reload
+wait 60
+expect ^cables ([1-9][\d.E]*) of \1 together, cube ([1-9][\d.E]*) of \2$ :: (function(){var r='not run';server.executeBlocking(function(){try{var P=Java.type('net.minecraft.core.BlockPos'),l=server.overworld(),a=l.getBlockEntity(new P(-2,149,3)),b=l.getBlockEntity(new P(-2,149,4)),c=l.getBlockEntity(new P(-5,149,3));var n=a.getTransmitter().getTransmitterNetwork().energyContainer,m=b.getTransmitter().getTransmitterNetwork().energyContainer,e=c.getEnergyContainer();r='cables '+n.getEnergy().doubleValue()+' of '+n.getMaxEnergy().doubleValue()+(n.equals(m)?' together':' apart')+', cube '+e.getEnergy().doubleValue()+' of '+e.getMaxEnergy().doubleValue();}catch(t){r='error '+t;}});return r;})()
+expect Infuser.* .*EnergyCube.* .*Cable.* .*Solar :: (function(){var P=Java.type('net.minecraft.core.BlockPos');return [[2,0],[2,2],[3,2],[4,2]].map(function(p){var be=mc.level.getBlockEntity(new P(p[0],149,p[1]));return be==null?'none':be.getClass().getName();}).join(' ');})()
+cmd /tp @s -3.5 149 0.5
+look 0 35
+wait 20
+shot mekanism1165-after-reload
 logabsent VerifyError
 logabsent NoSuchMethodError
 logabsent NoSuchFieldError
