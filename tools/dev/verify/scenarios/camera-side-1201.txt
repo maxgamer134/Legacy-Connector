@@ -8,6 +8,7 @@
 # The third argument of 1.21.1's move counts to the right: passed on with its sign unchanged, the camera ends up at right -1.
 # Steering starts as the Maneuver button of the cannon's screen does: CannonController.startControlling(block entity), client side.
 # The last step calls setupCamera itself: it judges the move alone, also when the mod's hook in Camera.setup does not run.
+failures: all
 mods: 1.20.1 supplementaries-1.20-3.1.45
 mods: 1.20.1 moonlight-1.20-2.16.40
 cmd /gamerule doDaylightCycle false
@@ -42,4 +43,19 @@ expect ^called true right true :: (function(){var c=mc.gameRenderer.getMainCamer
 js lcCC.stopControlling();
 wait 10
 expect ^stopped true first-person true :: "stopped "+(!lcCC.isActive())+" first-person "+(String(mc.options.getCameraType())=="FIRST_PERSON")
+reload
+wait 80
+cmd /tp @s 2.5 149 0.5 0 0
+wait 20
+js mc.player.getAbilities().flying=false; mc.player.onUpdateAbilities();
+js lcCC.startControlling(lcTile());
+wait 30
+js lcS.n=0; lcS.last=null;
+wait 20
+expect ^reopened steering true frames true third-person true :: "reopened "+("steering "+lcCC.isActive()+" frames "+(lcS.n>=10)+" third-person "+(String(mc.options.getCameraType())=="THIRD_PERSON_BACK")+" ("+lcS.n+")")
+expect ^reopened side right true :: "reopened "+("side right "+(lcS.last!=null&&Math.abs(lcS.last.r-1)<0.01)+lcSay(lcS.last))
+expect ^reopened place true :: "reopened "+("place "+lcOk(lcS.last)+lcSay(lcS.last))
+shot camera-side-1201-reopened
+js lcCC.stopControlling();
+wait 10
 logabsent Exception in thread

@@ -1,0 +1,56 @@
+# A 1.20.1 mod moves the camera inside the camera angles event: Alex's Mobs 1.22.9, the earthquake effect. Read from its class
+# (ClientEvents.onCameraSetup), while the player has the effect and the game is not paused, every frame:
+#   d = (min(10, ticks left) + frame time) * 0.1 * screen effect scale
+#   camera.move(random * 0.1 * d, random * 0.2 * d, random * 0.4 * d)        (1.20.1: forwards, up, left)
+# It changes no angle. Forge asked after the camera was placed, so the move shakes the placed camera: third person, up to 0.11 forwards,
+# 0.22 up and 0.44 sideways of the unshaken place. Without the repair the move was made before the camera was placed and was lost.
+# The side (left or right) is written out in the answer and is not judged here.
+failures: all
+mods: 1.20.1 alexsmobs-1.22.9
+mods: 1.20.1 citadel-2.6.3-1.20.1
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /gamerule doMobSpawning false
+cmd /time set 6000
+cmd /weather clear
+cmd /fill -6 148 -8 6 148 10 minecraft:stone
+cmd /fill -2 149 8 2 152 8 minecraft:yellow_wool
+cmd /fill -2 149 -7 2 152 -7 minecraft:blue_wool
+cmd /gamemode creative
+cmd /tp @s 0.5 149 0.5 0 0
+wait 40
+js mc.player.getAbilities().flying=false; mc.player.onUpdateAbilities();
+expect ^EFFECT true$ :: "EFFECT "+Java.type("net.minecraft.core.registries.BuiltInRegistries").MOB_EFFECT.containsKey(Java.type("net.minecraft.resources.ResourceLocation").parse("alexsmobs:earthquake"))
+cmd /effect give @s alexsmobs:earthquake 600 0 true
+js lcS={}; lcReset=function(){lcS.n=0;lcS.fa=9;lcS.fb=-9;lcS.ua=9;lcS.ub=-9;lcS.la=9;lcS.lb=-9;lcS.ang=0;}; lcReset();
+js Java.type("net.neoforged.neoforge.common.NeoForge").EVENT_BUS.addListener(Java.type("net.neoforged.bus.api.EventPriority").LOWEST,false,Java.type("net.neoforged.neoforge.client.event.RenderLevelStageEvent").class,new (Java.type("java.util.function.Consumer"))({accept:function(ev){if(String(ev.getStage()).indexOf("after_level")<0)return;var c=ev.getCamera(),p=mc.player,ft=c.getPartialTickTime(),v=p.getViewVector(ft),eye=p.getEyePosition(ft),cp=c.getPosition(),front=mc.options.getCameraType().isMirrored(),d=front?4:-4;var x=cp.x-eye.x-v.x*d,y=cp.y-eye.y-v.y*d,z=cp.z-eye.z-v.z*d;var dot=function(q){return x*q.x()+y*q.y()+z*q.z();};var f=dot(c.getLookVector()),u=dot(c.getUpVector()),l=dot(c.getLeftVector());lcS.n++;lcS.fa=Math.min(lcS.fa,f);lcS.fb=Math.max(lcS.fb,f);lcS.ua=Math.min(lcS.ua,u);lcS.ub=Math.max(lcS.ub,u);lcS.la=Math.min(lcS.la,l);lcS.lb=Math.max(lcS.lb,l);lcS.ang=Math.max(lcS.ang,Math.abs(c.getXRot()-(front?-1:1)*p.getViewXRot(ft)));}}));
+js lcShake=function(){return Math.max(lcS.ub,-lcS.la,lcS.lb)>0.1;}; lcBounds=function(){return lcS.fa>-0.002&&lcS.fb<0.115&&lcS.ua>-0.002&&lcS.ub<0.225&&lcS.la>-0.445&&lcS.lb<0.445;}; lcSay=function(){return " (forwards "+lcS.fa.toFixed(3)+".."+lcS.fb.toFixed(3)+", up "+lcS.ua.toFixed(3)+".."+lcS.ub.toFixed(3)+", left "+lcS.la.toFixed(3)+".."+lcS.lb.toFixed(3)+", "+lcS.n+" frames)";};
+js mc.options.setCameraType(Java.type("net.minecraft.client.CameraType").THIRD_PERSON_BACK);
+wait 20
+js lcReset();
+wait 60
+expect ^back shaken true :: "back shaken "+(lcS.n>=20&&lcShake())+lcSay()
+expect ^back in-bounds true angles-same true :: "back in-bounds "+lcBounds()+" angles-same "+(lcS.ang<0.001)+lcSay()
+js log.info("back"+lcSay());
+shot camera-move-1201-back
+js mc.options.setCameraType(Java.type("net.minecraft.client.CameraType").THIRD_PERSON_FRONT);
+wait 20
+js lcReset();
+wait 60
+expect ^front shaken true :: "front shaken "+(lcS.n>=20&&lcShake())+lcSay()
+expect ^front in-bounds true angles-same true :: "front in-bounds "+lcBounds()+" angles-same "+(lcS.ang<0.001)+lcSay()
+js log.info("front"+lcSay());
+shot camera-move-1201-front
+js mc.options.setCameraType(Java.type("net.minecraft.client.CameraType").FIRST_PERSON);
+reload
+wait 80
+cmd /effect give @s alexsmobs:earthquake 600 0 true
+js mc.player.getAbilities().flying=false; mc.player.onUpdateAbilities(); mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').THIRD_PERSON_BACK);
+wait 20
+js lcReset();
+wait 60
+expect ^reopened back shaken true :: "reopened back shaken "+(lcS.n>=20&&lcShake())+lcSay()
+expect ^reopened back in-bounds true angles-same true :: "reopened back in-bounds "+lcBounds()+" angles-same "+(lcS.ang<0.001)+lcSay()
+shot camera-move-1201-reopened
+js mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').FIRST_PERSON);
+logabsent Exception in thread

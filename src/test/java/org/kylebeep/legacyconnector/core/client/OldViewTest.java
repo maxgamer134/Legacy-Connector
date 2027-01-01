@@ -39,21 +39,38 @@ class OldViewTest {
         assertEquals(0.0F, OldView.tilt(1.0F));
     }
 
+    private static OldView.Tilt tilt(float now, float before) {
+        return new OldView.Tilt(now, before);
+    }
+
     @Test
     void aWrittenTiltIsTheViewsUntilItIsWrittenBack() {
         var written = new OldView.Written();
-        assertEquals(0.0F, written.write(0.0F, 4.5F, 4.5F), "nothing changed");
-        assertEquals(20.0F, written.write(0.0F, 4.5F, 20.0F));
-        assertEquals(0.0F, written.write(20.0F, 20.0F, 4.5F), "a fall's tilt written back is not the view's");
-        assertEquals(0.0F, written.write(3.0F, 3.0F, 0.0F), "a flight that keeps the view level");
+        OldView.Tilt level = tilt(0.0F, 0.0F), fall = tilt(4.5F, 4.0F);
+        assertEquals(level, written.write(level, fall, fall), "nothing changed");
+        assertEquals(tilt(20.0F, 4.0F), written.write(level, fall, tilt(20.0F, 4.0F)));
+        assertEquals(tilt(20.0F, 20.0F), written.write(tilt(20.0F, 4.0F), tilt(20.0F, 4.0F), tilt(20.0F, 20.0F)));
+        written.write(tilt(20.0F, 20.0F), tilt(20.0F, 20.0F), tilt(20.0F, 4.0F));
+        assertEquals(level, written.write(tilt(20.0F, 4.0F), tilt(20.0F, 4.0F), fall), "a fall's tilt written back is not the view's");
+        assertEquals(level, written.write(tilt(3.0F, 0.0F), tilt(3.0F, 0.0F), level), "a flight that keeps the view level");
         written.nextTick();
-        assertEquals(3.0F, written.write(0.0F, 0.0F, 3.0F), "a new tick begins anew");
+        assertEquals(tilt(3.0F, 0.0F), written.write(level, level, tilt(3.0F, 0.0F)), "a new tick begins anew");
+    }
+
+    @Test
+    void aViewHeldStillHasTheSameTiltInBothFields() {
+        // read in the frame before this tick: 2.5, which the tick has made the older one
+        var written = new OldView.Written();
+        OldView.Tilt view = written.write(tilt(0.0F, 0.0F), tilt(2.8F, 2.5F), tilt(2.5F, 2.5F));
+        assertEquals(tilt(2.5F, 2.5F), view);
+        assertEquals(view, written.write(view, tilt(2.5F, 2.5F), tilt(2.5F, 2.5F)));
     }
 
     @Test
     void aRidersViewTurnsWithThePlayerOnAnOldVehicle() {
         assertEquals(0.0F, OldView.riderYaw(true, 350.0F, 370.0F, 42.0F, 0.5F) % 360.0F, 1e-4);
         assertEquals(42.0F, OldView.riderYaw(false, 350.0F, 370.0F, 42.0F, 0.5F));
+        assertEquals(180.0F, OldView.riderYaw(true, 350.0F, 10.0F, 42.0F, 0.5F), 1e-4, "straight, as orientCamera did, not the shorter way round");
     }
 
     @Test

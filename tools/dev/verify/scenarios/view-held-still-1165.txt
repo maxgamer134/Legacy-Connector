@@ -1,0 +1,46 @@
+# A 1.16.5 mod holds the player's view still: Ripples of the Past writes -1/3 into the mouse sensitivity while the player is stunned and puts the old number back afterwards
+# (InputHandler.setMouseSensitivity). 1.16.5 took the number as it was: (s * 0.6 + 0.2)^3 * 8 is 0 for -1/3, a mouse movement turns nothing.
+# At 0.8 a movement of 100 turns by 100 * 0.15 * (0.8 * 0.6 + 0.2)^3 * 8 = 37.73 degrees.
+failures: all
+mods: 1.16.5 JJBA-RipplesOfThePast-1.16.5-0.2.2.3b.jar
+world: minecraft:flat
+wait 60
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set 6000
+cmd /kill @e[type=!minecraft:player]
+cmd /gamemode survival
+cmd /tp @s 0.5 -60 0.5 0 0
+js lcF=function(n){var f=Java.type('net.minecraft.client.MouseHandler').class.getDeclaredField(n);f.setAccessible(true);return f;}; lcT=Java.type('net.minecraft.client.MouseHandler').class.getDeclaredMethod('turnPlayer',java.lang.Double.TYPE); lcT.setAccessible(true); 'helpers'
+js lcTurn=function(dx){var out='';mc.executeBlocking(function(){try{var p=mc.player,was=p.getYRot();lcF('accumulatedDX').setDouble(mc.mouseHandler,dx);lcF('accumulatedDY').setDouble(mc.mouseHandler,0);lcT.invoke(mc.mouseHandler,java.lang.Double.valueOf(0.05));lcF('accumulatedDX').setDouble(mc.mouseHandler,0);out=Math.abs(p.getYRot()-was).toFixed(2);}catch(e){out=String(e);}});return out;}; 'turn'
+js mc.options.pauseOnLostFocus=false; mc.options.smoothCamera=false; mc.options.sensitivity().set(java.lang.Double.valueOf('0.8')); 'sensitivity 0.8'
+wait 10
+js lcA='turned '+lcTurn(100); lcA
+expect ^turned 37\.73$ :: lcA
+cmd /effect give @s jojo:stun 8
+wait 30
+expect ^stunned true$ :: 'stunned '+(function(){var i=mc.player.getActiveEffects().iterator();while(i.hasNext())if(String(i.next().getDescriptionId()).indexOf('stun')>=0)return true;return false;})()
+js lcB='stunned, turned '+lcTurn(100); lcB
+expect ^stunned, turned 0\.00$ :: lcB
+expect ^the setting 0\.80$ :: 'the setting '+Number(String(mc.options.sensitivity().get())).toFixed(2)
+shot view-held-still-1165-stunned
+cmd /effect clear @s
+wait 30
+js lcC='afterwards, turned '+lcTurn(100); lcC
+expect ^afterwards, turned 37\.73$ :: lcC
+expect ^the setting 0\.80$ :: 'the setting '+Number(String(mc.options.sensitivity().get())).toFixed(2)
+cmd /effect give @s jojo:stun 600
+wait 30
+js lcD='stunned before the reload, turned '+lcTurn(100); lcD
+expect ^stunned before the reload, turned 0\.00$ :: lcD
+reload
+wait 80
+js lcE='stunned after the reload, turned '+lcTurn(100); lcE
+expect ^stunned after the reload, turned 0\.00$ :: lcE
+cmd /effect clear @s
+wait 30
+js lcG='after the reload, turned '+lcTurn(100); lcG
+expect ^after the reload, turned 37\.73$ :: lcG
+expect ^the setting 0\.80$ :: 'the setting '+Number(String(mc.options.sensitivity().get())).toFixed(2)
+shot view-held-still-1165-end
+logabsent (NoSuchMethodError|MixinApplyError|InvalidInjectionException)
