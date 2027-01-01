@@ -4,6 +4,8 @@ name: Original against ours, whole lists
 # 1.7.10 against the shim (docs/wiki/Development.md). Too long for every
 # push: once a day and by hand. The official files live in a temporary folder of the runner; they are neither cached nor uploaded nor printed.
 on:
+  push:
+    branches: ['claude/tests-original-*']
   schedule:
     - cron: '20 5 * * *'
   workflow_dispatch:
