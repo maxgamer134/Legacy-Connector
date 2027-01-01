@@ -1,0 +1,91 @@
+# Ender Storage 1.4.7.37: a plain chest window, and the pouch, a bag in the player's own slot.
+# Every kind of click in an open window, sent through the screen; after each one all items are counted on both sides, and nothing may be lost or doubled. Then closed,
+# opened again, and the world left and joined again.
+# judge: the window draws its slots and items once.
+mods: 1.7.10 CodeChickenCore-1.7.10-1.0.7.48
+mods: 1.7.10 EnderStorage-1.7.10-1.4.7.37
+world: minecraft:flat
+failures: all
+cmd /difficulty peaceful
+cmd /gamerule doMobSpawning false
+cmd /fill -6 148 -6 6 148 8 minecraft:stone
+cmd /fill -6 149 -6 6 153 8 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 30
+cmd /gamemode survival @s
+cmd /clear @s
+slot 8
+wait 20
+js load(String((java.lang.System.getenv("LC_REPO_ROOT") ? java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")) : mc.gameDirectory.toPath().resolve("../..")).resolve("tools/dev/verify/scenarios/windowclicks1710.js")))
+expect ^frozen false$ :: "frozen "+server.tickRateManager().isFrozen()
+expect ^HAND enderstorage:\S*pouch :: wcGive(/^enderstorage:.*pouch/i)
+wait 10
+useitem
+wait 20
+shot windowclicks1710-pouch
+expect ^STARTED \d+ ContainerEnderItemStorage own 27$ :: wcStart(wcGeneral().concat(wcChest()))
+expect within 600 ^DONE :: wcReport()
+expect ^DONE cases \d+ clicks \d+ wrong 0\s*$ :: wcReport()
+# closed with a stack on the cursor, opened again, left and joined again
+expect ^ok coal=18 enderstorage:\S*pouch=1 iron_ingot=7$ :: wcFill({a:"coal*10",b:"iron_ingot*7",p:"coal*3",cur:"coal*5"})
+expect within 20 ^TOTAL coal=18 enderstorage:\S*pouch=1 iron_ingot=7 client coal=18 enderstorage:\S*pouch=1 iron_ingot=7$ :: wcTotal()
+js wcClose()
+wait 20
+expect within 10 ^SHUT coal=8 enderstorage:\S*pouch=1$ :: wcOutside()
+useitem
+wait 20
+expect within 20 ^TOTAL coal=18 enderstorage:\S*pouch=1 iron_ingot=7 client coal=18 enderstorage:\S*pouch=1 iron_ingot=7$ :: wcTotal()
+js wcClose()
+wait 20
+reload
+wait 60
+slot 8
+look 0 30
+wait 10
+expect within 10 ^SHUT coal=8 enderstorage:\S*pouch=1$ :: wcOutside()
+useitem
+wait 20
+expect within 20 ^TOTAL coal=18 enderstorage:\S*pouch=1 iron_ingot=7 client coal=18 enderstorage:\S*pouch=1 iron_ingot=7$ :: wcTotal()
+js wcClose()
+wait 10
+cmd /clear @s
+expect ^HAND enderstorage:\S*chest :: wcGive(/^enderstorage:enderchest$/i)
+look 0 50
+wait 10
+use
+wait 20
+cmd /clear @s
+wait 10
+use
+wait 20
+shot windowclicks1710-enderchest
+expect ^STARTED \d+ ContainerEnderItemStorage own 27$ :: wcStart(wcGeneral().concat(wcChest()))
+expect within 600 ^DONE :: wcReport()
+expect ^DONE cases \d+ clicks \d+ wrong 0\s*$ :: wcReport()
+# closed with a stack on the cursor, opened again, left and joined again
+expect ^ok coal=18 iron_ingot=7$ :: wcFill({a:"coal*10",b:"iron_ingot*7",p:"coal*3",cur:"coal*5"})
+expect within 20 ^TOTAL coal=18 iron_ingot=7 client coal=18 iron_ingot=7$ :: wcTotal()
+js wcClose()
+wait 20
+expect within 10 ^SHUT coal=8$ :: wcOutside()
+look 0 50
+wait 5
+use
+wait 20
+expect within 20 ^TOTAL coal=18 iron_ingot=7 client coal=18 iron_ingot=7$ :: wcTotal()
+js wcClose()
+wait 20
+reload
+wait 60
+slot 8
+look 0 30
+wait 10
+expect within 10 ^SHUT coal=8$ :: wcOutside()
+look 0 50
+wait 5
+use
+wait 20
+expect within 20 ^TOTAL coal=18 iron_ingot=7 client coal=18 iron_ingot=7$ :: wcTotal()
+js wcClose()
+wait 10
+logabsent NoSuchMethodError
+logabsent AbstractMethodError
