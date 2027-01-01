@@ -16,6 +16,10 @@ import org.kylebeep.legacyconnector.compat.IrisState;
  * first, as the game's own does at each change of type. Iris's cannot be flushed during the level; there the later types become
  * layers of the blended class, chained in one of its groups. A renderer that never draws solid after blended is batched as before.
  *
+ * <p>A source that batches without Iris sorts the types it holds: those not marked as sorted first, whether they blend or not. A see-through suit (not sorted, its
+ * boxes keep the order the old model drew them in) came before the player's skin (sorted) and hid it by its depth: a head one could look through. So
+ * before each blended type such a source draws what it holds. The game's own source does that at any change of type and needs no help.
+ *
  * <p>Blended types among themselves: Iris draws each type once for the whole level, in an order that fits the groups. A worn suit of see-through pieces
  * asks piece by piece for its texture, its overlay, its texture again; no order of the two fits that, and the overlay was drawn first, under the suit.
  * So in a group each change of blended type goes one layer on ({@link Chain}): a later layer never comes before an earlier one, whatever was asked.
@@ -71,7 +75,7 @@ final class DrawOrder {
         given = type;
         if (source == null || !mixed && !blend && IrisState.group() == 0) return type;
         if (!batched) {
-            if (mixed) flush.accept(source);
+            if (mixed || blend && source.getClass() != MultiBufferSource.BufferSource.class) flush.accept(source);
             return type;
         }
         boolean first = false, solid = !mixed && solidType;
