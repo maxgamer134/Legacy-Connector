@@ -1318,6 +1318,15 @@ public final class LegacyBlockCore {
         }
     }
 
+    /**
+     * A block entity of today placed beside: 1.7.10's {@code setTileEntity} told the neighbours of each one, the game now only of those a comparator reads.
+     * The update names the block that was there before.
+     */
+    private static boolean modernTilePlaced(Level level, BlockPos from, net.minecraft.world.level.block.Block before) {
+        BlockState now = level.getBlockState(from);
+        return now.hasBlockEntity() && !now.is(before) && !(now.getBlock() instanceof LegacyBlockAdapter) && !now.hasAnalogOutputSignal();
+    }
+
     private static legacyconnector.v1_7_10.net.minecraft.world.IBlockAccess access(LevelReader level) {
         return level instanceof LevelAccessor l ? world(l) : BlockAccessView.of(level);
     }
@@ -1448,10 +1457,11 @@ public final class LegacyBlockCore {
         // what a legacy tile offers per side (canConnectEnergy, accessible slots, ...) can depend on its neighbours: let cached capabilities (Create, pipes) re-ask
         if (!level.isClientSide && state.hasBlockEntity()) level.invalidateCapabilities(pos);
         // the changed tile entity stands behind a solid block: 1.7.10's func_147453_f called onNeighborChange there too, today's this
-        if (bound.weakChanges && org.kylebeep.legacyconnector.core.NeighbourUpdates.throughABlock(pos, from)) {
+        if (bound.weakChanges && org.kylebeep.legacyconnector.core.NeighbourUpdates.throughABlock(pos, from) && getWeakChanges(state, level, pos)) {
             onNeighborChange(state, level, pos, from);
             return;
         }
+        if (bound.tileChange && modernTilePlaced(level, from, neighbor)) onNeighborChange(state, level, pos, from);
         try {
             legacy.onNeighborBlockChange(world(level), pos.getX(), pos.getY(), pos.getZ(), BlockBridge.legacyBlock(neighbor.defaultBlockState()));
         } catch (RuntimeException | LinkageError e) {
