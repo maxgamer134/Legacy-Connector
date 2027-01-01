@@ -700,6 +700,24 @@ public final class MiddleCompat {
         };
     }
 
+    /**
+     * The Forge a plant's mod was written with: what its plantable's class says, or its block's where the plantable is the game's or the layer's (one made
+     * from a state). The empty string for a plant of the game.
+     */
+    private static final ClassValue<String> FORGE = new ClassValue<>() {
+        @Override
+        protected String computeValue(Class<?> type) {
+            return org.kylebeep.legacyconnector.util.LegacyCallers.forgeOf(type);
+        }
+    };
+
+    /** Whether the plant's Forge (1.13.2 to 1.19.4, where blocks had materials) asked a water plant's soil for the material water and nothing else. */
+    private static boolean onlyWaterBelow(legacyconnector.v1_20_1.net.minecraftforge.common.IPlantable plantable, BlockState plant) {
+        String forge = FORGE.get(plantable.getClass());
+        if (forge.isEmpty()) forge = FORGE.get(plant.getBlock().getClass());
+        return forge.startsWith("1.1");
+    }
+
     /** Forge's default {@code canSustainPlant}: what the plant type needs under it. */
     public static boolean defaultCanSustainPlant(BlockState soil, net.minecraft.world.level.BlockGetter level, BlockPos pos, net.minecraft.core.Direction facing,
             legacyconnector.v1_20_1.net.minecraftforge.common.IPlantable plantable) {
@@ -717,6 +735,10 @@ public final class MiddleCompat {
         if (type == legacyconnector.v1_20_1.net.minecraftforge.common.PlantType.CROP) return soil.is(net.minecraft.world.level.block.Blocks.FARMLAND);
         if (type == legacyconnector.v1_20_1.net.minecraftforge.common.PlantType.CAVE) return soil.isFaceSturdy(level, pos, net.minecraft.core.Direction.UP);
         if (type == legacyconnector.v1_20_1.net.minecraftforge.common.PlantType.WATER) {
+            // until Forge 1.20.1 only the block below counted: a plant may stand under water, and ice carries none
+            if (onlyWaterBelow(plantable, plant)) {
+                return org.kylebeep.legacyconnector.v1_19_2.migrate.Materials1192.getMaterial(soil) == org.kylebeep.legacyconnector.v1_19_2.migrate.LegacyMaterial1192.WATER;
+            }
             return (soil.is(net.minecraft.world.level.block.Blocks.WATER) || soil.getBlock() instanceof net.minecraft.world.level.block.IceBlock)
                     && level.getFluidState(pos.relative(facing)).isEmpty();
         }

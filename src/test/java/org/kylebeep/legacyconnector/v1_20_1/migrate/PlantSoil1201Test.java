@@ -116,34 +116,74 @@ class PlantSoil1201Test {
         assertTrue(takes(desert, Blocks.RED_GLAZED_TERRACOTTA), "a desert plant on glazed terracotta");
         assertFalse(takes(desert, Blocks.FARMLAND), "a desert plant on farmland");
         assertTrue(takes(water, Blocks.ICE), "a water plant on ice");
-        BlockGetter flooded = new BlockGetter() {
-            @Override
-            public net.minecraft.world.level.block.entity.BlockEntity getBlockEntity(BlockPos pos) {
-                return null;
-            }
-
-            @Override
-            public BlockState getBlockState(BlockPos pos) {
-                return Blocks.WATER.defaultBlockState();
-            }
-
-            @Override
-            public net.minecraft.world.level.material.FluidState getFluidState(BlockPos pos) {
-                return getBlockState(pos).getFluidState();
-            }
-
-            @Override
-            public int getHeight() {
-                return 16;
-            }
-
-            @Override
-            public int getMinBuildHeight() {
-                return 0;
-            }
-        };
-        assertFalse(takes(water, Blocks.ICE, flooded), "a water plant under water");
+        assertFalse(takes(water, Blocks.ICE, FLOODED), "a water plant under water");
         assertFalse(takes(new Seed(Blocks.POPPY, PlantType.get("somewhere")), Blocks.FARMLAND), "a type nobody knows");
         assertTrue(takes(new Seed(Blocks.POPPY, PlantType.PLAINS), Blocks.FARMLAND), "a plains plant on farmland");
+    }
+
+    /** Water everywhere. */
+    private static final BlockGetter FLOODED = new BlockGetter() {
+        @Override
+        public net.minecraft.world.level.block.entity.BlockEntity getBlockEntity(BlockPos pos) {
+            return null;
+        }
+
+        @Override
+        public BlockState getBlockState(BlockPos pos) {
+            return Blocks.WATER.defaultBlockState();
+        }
+
+        @Override
+        public net.minecraft.world.level.material.FluidState getFluidState(BlockPos pos) {
+            return getBlockState(pos).getFluidState();
+        }
+
+        @Override
+        public int getHeight() {
+            return 16;
+        }
+
+        @Override
+        public int getMinBuildHeight() {
+            return 0;
+        }
+    };
+
+    private static String water(IPlantable plant) {
+        return "under water " + takes(plant, Blocks.WATER, FLOODED) + ", over water " + takes(plant, Blocks.WATER) + ", over ice " + takes(plant, Blocks.ICE)
+                + ", on ice under water " + takes(plant, Blocks.ICE, FLOODED) + ", on seagrass " + takes(plant, Blocks.SEAGRASS) + ", on stone " + takes(plant, Blocks.STONE);
+    }
+
+    private static final String OLD = "under water true, over water true, over ice false, on ice under water false, on seagrass false, on stone false";
+    private static final String NEW = "under water false, over water true, over ice true, on ice under water false, on seagrass false, on stone false";
+
+    /** Forge 1.13.2 to 1.19.2 asked for the material of the soil alone: a plant that grows under water stands there. */
+    @Test
+    void aWaterPlantOfAnOldModNeedsWaterBelowAndNothingElse(@org.junit.jupiter.api.io.TempDir(cleanup = org.junit.jupiter.api.io.CleanupMode.NEVER) java.nio.file.Path dir)
+            throws Exception {
+        for (String version : new String[] {"1.13.2", "1.14.4", "1.15.2", "1.16.5", "1.17.1", "1.18.2", "1.19.2"}) {
+            var mod = org.kylebeep.legacyconnector.testsupport.ModJars.hostedAs(dir, version);
+            assertEquals(OLD, water(seed(mod)), version);
+            assertEquals(OLD, water(ofState(mod)), version + ", a plant the layer knows by its state");
+        }
+    }
+
+    /** Forge 1.20.1: the plant's own place is free of water, and ice carries it too. So is a plant of no old mod. */
+    @Test
+    void aWaterPlantOf1201StandsInTheDry(@org.junit.jupiter.api.io.TempDir(cleanup = org.junit.jupiter.api.io.CleanupMode.NEVER) java.nio.file.Path dir) throws Exception {
+        var mod = org.kylebeep.legacyconnector.testsupport.ModJars.hostedAs(dir, "1.20.1");
+        assertEquals(NEW, water(seed(mod)));
+        assertEquals(NEW, water(ofState(mod)));
+        assertEquals(NEW, water(MiddleCompat.plantable(Blocks.LILY_PAD.defaultBlockState())));
+    }
+
+    private static IPlantable seed(org.kylebeep.legacyconnector.testsupport.ModJars mod) throws Exception {
+        return mod.get(org.kylebeep.legacyconnector.modprobes.ModProbes.WaterSeed.class, IPlantable.class).getConstructor().newInstance();
+    }
+
+    private static IPlantable ofState(org.kylebeep.legacyconnector.testsupport.ModJars mod) throws Exception {
+        Object lily = org.kylebeep.legacyconnector.Allocated.of(
+                mod.get(org.kylebeep.legacyconnector.modprobes.ModProbes.Lily.class, net.minecraft.world.level.block.Block.class));
+        return MiddleCompat.plantable(new BlockState((net.minecraft.world.level.block.Block) lily, new it.unimi.dsi.fastutil.objects.Reference2ObjectArrayMap<>(), null));
     }
 }

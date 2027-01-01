@@ -35,6 +35,25 @@ public final class ModProbes {
         }
     }
 
+    /** A seed of a plant that grows on water. */
+    public static class WaterSeed implements legacyconnector.v1_20_1.net.minecraftforge.common.IPlantable {
+        @Override
+        public legacyconnector.v1_20_1.net.minecraftforge.common.PlantType getPlantType(BlockGetter level, BlockPos pos) {
+            return legacyconnector.v1_20_1.net.minecraftforge.common.PlantType.WATER;
+        }
+
+        @Override
+        public BlockState getPlant(BlockGetter level, BlockPos pos) {
+            return net.minecraft.world.level.block.Blocks.LILY_PAD.defaultBlockState();
+        }
+    }
+
+    public static class Lily extends net.minecraft.world.level.block.WaterlilyBlock {
+        public Lily() {
+            super(Properties.of());
+        }
+    }
+
     public static class OldSlot extends Slot {
         public int told;
 
