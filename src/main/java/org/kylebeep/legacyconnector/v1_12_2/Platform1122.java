@@ -163,6 +163,21 @@ public final class Platform1122 implements LegacyPlatform {
     }
 
     @Override
+    public java.util.Map<String, String> modsToTell() {
+        java.util.Map<String, String> out = new java.util.LinkedHashMap<>();
+        for (var mod : legacyconnector.v1_12_2.net.minecraftforge.fml.common.Loader.instance().getActiveModList()) {
+            if (mod.getModId() != null) out.put(mod.getModId(), mod.getVersion() == null ? "" : mod.getVersion());
+        }
+        return out;
+    }
+
+    @Override
+    public java.util.Map<String, String> refusing(java.util.Map<String, String> mods, boolean ofServer) {
+        var side = ofServer ? legacyconnector.v1_12_2.net.minecraftforge.fml.relauncher.Side.SERVER : legacyconnector.v1_12_2.net.minecraftforge.fml.relauncher.Side.CLIENT;
+        return legacyconnector.v1_12_2.net.minecraftforge.fml.common.network.internal.FMLNetworkHandler.mcc$refusing(mods, side);
+    }
+
+    @Override
     public String version() {
         return "1.12.2";
     }

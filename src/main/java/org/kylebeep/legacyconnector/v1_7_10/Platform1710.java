@@ -60,6 +60,21 @@ public final class Platform1710 implements LegacyPlatform {
     private static final String SIDED_PROXY = Type.getDescriptor(SidedProxy.class);
 
     @Override
+    public java.util.Map<String, String> modsToTell() {
+        java.util.Map<String, String> out = new java.util.LinkedHashMap<>();
+        for (var mod : legacyconnector.v1_7_10.cpw.mods.fml.common.Loader.instance().getActiveModList()) {
+            if (mod.getModId() != null) out.put(mod.getModId(), mod.getVersion() == null ? "" : mod.getVersion());
+        }
+        return out;
+    }
+
+    @Override
+    public java.util.Map<String, String> refusing(java.util.Map<String, String> mods, boolean ofServer) {
+        var side = ofServer ? legacyconnector.v1_7_10.cpw.mods.fml.relauncher.Side.SERVER : legacyconnector.v1_7_10.cpw.mods.fml.relauncher.Side.CLIENT;
+        return legacyconnector.v1_7_10.cpw.mods.fml.common.network.internal.FMLNetworkHandler.mcc$refusing(mods, side);
+    }
+
+    @Override
     public String version() {
         return "1.7.10";
     }

@@ -1,0 +1,13 @@
+# The same Ender IO and JourneyMap on both sides: the player gets in, and the mods were asked.
+# Two dedicated-server checks of a 1.12.2 mod that compares the mods of both sides when somebody joins (@NetworkCheckHandler).
+mods: 1.12.2 EnderIO-1.12.2-5.3.72
+mods: 1.12.2 EnderCore-1.12.2-0.5.78
+mods: 1.12.2 journeymap-1.12.2-5.7.1
+world: minecraft:flat
+server:
+connect
+serverexpect ^1$ :: String(server.getPlayerCount() | 0)
+logabsent refuse
+serverlogabsent refuse
+logabsent NetworkCheckHandler .* failed
+serverlogabsent NetworkCheckHandler .* failed

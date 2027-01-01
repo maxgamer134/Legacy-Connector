@@ -17,10 +17,10 @@ import org.objectweb.asm.tree.MethodInsnNode;
  * {@link Platform1122} as it was compiled, under another name and without the listeners its static block hangs into the game: those need a loaded game, which
  * no unit test has, and would stay there for the other tests.
  */
-final class PlatformForTests1122 {
+public final class PlatformForTests1122 {
     private PlatformForTests1122() {}
 
-    static LegacyPlatform make() throws Exception {
+    public static LegacyPlatform make() throws Exception {
         String name = Platform1122.class.getName().replace('.', '/');
         var node = new ClassNode();
         try (var in = Platform1122.class.getResourceAsStream("/" + name + ".class")) {

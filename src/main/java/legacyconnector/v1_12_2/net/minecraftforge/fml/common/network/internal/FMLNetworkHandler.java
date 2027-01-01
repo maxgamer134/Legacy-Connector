@@ -11,6 +11,16 @@ public class FMLNetworkHandler {
     private FMLNetworkHandler() {
     }
 
+    /** Asks every mod's check about the mods of the other side: id and name of those that refuse it. */
+    public static java.util.Map<String, String> mcc$refusing(java.util.Map<String, String> mods, legacyconnector.v1_12_2.net.minecraftforge.fml.relauncher.Side side) {
+        java.util.Map<String, String> refusing = new java.util.TreeMap<>();
+        for (var holder : legacyconnector.v1_12_2.net.minecraftforge.fml.common.network.NetworkRegistry.INSTANCE.registry().values()) {
+            if (holder.getContainer() != null && holder.mcc$refuses(new java.util.LinkedHashMap<>(mods), side))
+                refusing.put(String.valueOf(holder.getContainer().getModId()), String.valueOf(holder.getContainer().getName()));
+        }
+        return refusing;
+    }
+
     /** Opens the GUI itself, as in FML: {@code EntityPlayer.openGui} calls this, never the other way round (a coremod's replacement of that method ends here). */
     public static void openGui(EntityPlayer entityPlayer, Object mod, int modGuiId, World world, int x, int y, int z) {
         if (entityPlayer != null) org.kylebeep.legacyconnector.v1_12_2.entity.PlayerHooks1122.openGui(entityPlayer, mod, modGuiId, world, x, y, z);

@@ -10,6 +10,20 @@ public interface LegacyPlatform {
     /** Load and instantiate the {@code @Mod} class, inject {@code @Instance}/{@code @SidedProxy}/metadata. */
     void construct(LegacyModRecord mod) throws Exception;
 
+    /** The mods FML told the other side of when somebody joined: id and version of each. */
+    default java.util.Map<String, String> modsToTell() {
+        return java.util.Map.of();
+    }
+
+    /**
+     * Asks the mods' own checks about the mods of the other side, which is a server or a client ({@code ofServer}).
+     *
+     * @return id and name of the mods that refuse it
+     */
+    default java.util.Map<String, String> refusing(java.util.Map<String, String> mods, boolean ofServer) {
+        return java.util.Map.of();
+    }
+
     /** Called once before any legacy preInit runs, with all mods of this version constructed. */
     default void beforePreInit() {}
 

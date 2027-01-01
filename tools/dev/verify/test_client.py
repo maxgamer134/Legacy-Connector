@@ -362,6 +362,20 @@ class ServerTest(unittest.TestCase):
         with self.assertRaises(client.ScenarioError):
             client.parse_scenario("t", "server: abc\nwait 1\n")
 
+    def test_refused_and_the_two_sides_own_jars(self):
+        sc = client.parse_scenario("t", "mods: 1.12.2 a-1\nmods: 1.12.2 a-2\nclient-only: a-1\nserver-only: a-2\nserver: 25999\nrefused ^connect failed: .*a: server 2\n")
+        self.assertEqual((["a-1"], ["a-2"]), (sc.client_only, sc.server_only))
+        with self.assertRaises(client.ScenarioError):
+            client.parse_scenario("t", "refused x\n")
+        sent = []
+        for answer, fine in (("connect failed: a: server 2, client 1", True), ("connect failed: Timed out", False), ("connected a: server 2", False)):
+            class Cl:
+                def send(self, text, timeout):
+                    sent.append(text)
+                    return answer
+            self.assertEqual(fine, client.run_step(Cl(), sc.steps[0]) is None, answer)
+        self.assertEqual({"connect 127.0.0.1:25999"}, set(sent))
+
     def test_serverrestart_needs_a_server(self):
         sc = client.parse_scenario("t", "server:\nconnect\nserverrestart\n")
         self.assertEqual("serverrestart", sc.steps[1].kind)

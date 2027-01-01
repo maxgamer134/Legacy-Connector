@@ -422,6 +422,8 @@ public final class LegacyConnector {
         modBus.addListener(LegacyNetwork::onRegisterPayloads);
         modBus.addListener(org.kylebeep.legacyconnector.core.numbers.NumbersSync::onRegisterPayloads);
         modBus.addListener(org.kylebeep.legacyconnector.core.numbers.NumbersSync::onConfigurationTasks);
+        modBus.addListener(org.kylebeep.legacyconnector.core.network.ModLists::onRegisterPayloads);
+        modBus.addListener(org.kylebeep.legacyconnector.core.network.ModLists::onConfigurationTasks);
         modBus.addListener(org.kylebeep.legacyconnector.compat.backport.BackportHandshake::onRegisterPayloads);
         modBus.addListener(org.kylebeep.legacyconnector.compat.backport.BackportHandshake::onConfigurationTasks);
         org.kylebeep.legacyconnector.core.network.LightRecheck.install();

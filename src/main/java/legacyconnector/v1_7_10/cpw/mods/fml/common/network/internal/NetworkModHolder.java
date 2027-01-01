@@ -65,6 +65,16 @@ public class NetworkModHolder {
             }
         }
 
+        private boolean refuses(Map<String, String> remoteVersions, Side remoteSide) {
+            try {
+                Boolean accepts = (Boolean) method.invoke(container.getMod(), remoteVersions, remoteSide);
+                return accepts == null || !accepts;
+            } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
+                LOG.error("The NetworkCheckHandler {} of {} failed, nobody is refused for it", method.getName(), container, e);
+                return false;
+            }
+        }
+
         @Override
         public String toString() {
             return String.format("Invoking method %s", method.getName());
@@ -93,6 +103,11 @@ public class NetworkModHolder {
 
     public boolean check(Map<String, String> remoteVersions, Side remoteSide) {
         return checkCompatible(remoteVersions, remoteSide) == null;
+    }
+
+    /** Whether the mod's check turns the other side away when somebody joins. FML took a check that failed for a refusal, which would lock players out of a game that works. */
+    public boolean mcc$refuses(Map<String, String> remoteVersions, Side remoteSide) {
+        return checker instanceof MethodNetworkChecker own ? own.refuses(remoteVersions, remoteSide) : checkCompatible(remoteVersions, remoteSide) != null;
     }
 
     public String checkCompatible(Map<String, String> remoteVersions, Side remoteSide) {

@@ -783,6 +783,7 @@ shot tc4-book                         screenshot
 logabsent StackOverflowError          fails when logs/latest.log contains the pattern
 serverexpect ^1$ :: server.getPlayerCount()   an expect evaluated on the dedicated server's thread (binding `server`; needs server:)
 serverlogabsent Server thread/ERROR   the same for the dedicated server's logs/latest.log, of every start of it (needs server:)
+refused ^connect failed: .*Ender IO   joins it and must be turned away with a reason that matches (needs server:). `client-only: <jar fragment>` and `server-only: <jar fragment>` give a side a jar of its own
 serverrestart                         the client leaves, the dedicated server saves and stops, a new process opens the same world and the client joins again (needs server:); its earlier logs are server-start<n>*.log
 ```
 

@@ -64,7 +64,10 @@ public final class RemoteControl implements java.util.function.Consumer<Minecraf
             } else if (mc.screen instanceof net.minecraft.client.gui.screens.DisconnectedScreen screen) {
                 connecting = false;
                 WorldScreenshotTest.switchingServer = false;
-                String reason = screen.getTitle().getString();
+                StringBuilder reason = new StringBuilder(screen.getTitle().getString());
+                for (var part : screen.children()) {
+                    if (part instanceof net.minecraft.client.gui.components.MultiLineTextWidget text) reason.append(": ").append(text.getMessage().getString().replace('\n', ' '));
+                }
                 mc.setScreen(new net.minecraft.client.gui.screens.TitleScreen());
                 finish("connect failed: " + reason);
             } else if (++connectWaited > 20 * 60) {

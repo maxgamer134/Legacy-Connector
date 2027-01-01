@@ -25,6 +25,7 @@ the scenario: the steps after it run too and every failure is reported), and `la
   logabsent <regex>                fails when logs/latest.log of the game contains the pattern
   serverexpect <regex> :: <JavaScript>   an expect evaluated on the dedicated server's thread (binding `server`; needs `server:`)
   serverlogabsent <regex>          the same for the scenario's dedicated server (needs `server:`)
+  refused <regex>                  joins the dedicated server and must be turned away with a reason the regex matches (needs server:)
   serverrestart                    the client leaves, the dedicated server saves and stops, a new java process opens the same world and the client
                                    joins it again (needs `server:`; what earlier serverexpect lines defined is gone)
   # comment
@@ -126,6 +127,7 @@ class Scenario:
         self.kubejs = None  # folder under scenarios/kubejs that is the game's kubejs folder, as a player copies a pack's
         self.original = None  # spec of a world the original game's server makes first, as saves/original-<spec> (original_world.py)
         self.server_only = []  # jar fragments of `mods:` that only that original server gets: the client opens the world without them
+        self.client_only = []  # jar fragments of `mods:` the dedicated server does not get (another version of a mod than the client's)
         self.player = None  # `player:` header: safe, mortal, falls or real; None: what its steps ask for (player_mode)
         self.later = []  # jar fragments of `mods:` that are not installed at the first start
         self.props = list(props)  # "legacyconnector.<name>=<value>"
@@ -186,7 +188,7 @@ def parse_scenario(name, text, scenario_dir=None, seen=None):
     seen = list(seen) if seen else [name]
     steps_from, all_failures, heap = [], False, []
     original = kubejs = player = None
-    server_only, later = [], []
+    server_only, client_only, later = [], [], []
     for no, raw in enumerate(text.splitlines(), 1):
         line = raw.strip()
         if not line or line.startswith("#"):
@@ -199,6 +201,10 @@ def parse_scenario(name, text, scenario_dir=None, seen=None):
             mods.append((parts[0], parts[1].strip()))
         elif low.startswith("server-only:"):
             server_only.append(line[12:].strip())
+        elif low.startswith("client-only:"):
+            client_only.append(line[12:].strip())
+        elif low.startswith("refused "):
+            steps.append(Step("refused", line, no, pattern=line[8:].strip()))
         elif low.startswith("later:"):
             later.append(line[6:].strip())
         elif low.split()[0] == "restart":
@@ -294,17 +300,20 @@ def parse_scenario(name, text, scenario_dir=None, seen=None):
         raise ScenarioError("%s: restart is for a singleplayer world, not with a 'server:' header" % name)
     if server is None and any(st.kind == "control" and st.text.split()[0] == "connect" and len(st.text.split()) == 1 for st in steps):
         raise ScenarioError("%s: a bare 'connect' needs a 'server:' header" % name)
-    for kind in ("serverlogabsent", "serverexpect", "serverrestart"):
+    for kind in ("serverlogabsent", "serverexpect", "serverrestart", "refused"):
         if server is None and any(st.kind == kind for st in steps):
             raise ScenarioError("%s: '%s' needs a 'server:' header" % (name, kind))
     if server is not None:
         for st in steps:
+            if st.kind == "refused":
+                st.text = "connect 127.0.0.1:%d" % server
             if st.kind == "control" and st.text.strip() == "connect":
                 st.text = "connect 127.0.0.1:%d" % server  # not localhost: it may resolve to ::1 where the server is not bound
     scenario = Scenario(name, mods, world, steps, scripts, data, server, steps_from, props, all_failures, heap)
     scenario.original = original
     scenario.kubejs = kubejs
     scenario.server_only = server_only
+    scenario.client_only = client_only
     scenario.later = later
     scenario.player = player
     return scenario
@@ -1177,7 +1186,7 @@ def run_scenarios(scs, out_root, without=()):
     if first.server is not None:
         server = Server(game_dir, first.server)
         try:
-            server.start(jars, first.world, shots, WORLD_TIMEOUT, first.props)
+            server.start([j for j in jars if not any(os.path.basename(j[1]).startswith(f) for f in first.client_only)], first.world, shots, WORLD_TIMEOUT, first.props)
         except RuntimeError as e:
             server.stop()
             return [("FAIL", str(e))]
@@ -1373,6 +1382,9 @@ def run_step(cl, st, server=None):
     """Runs one step; returns None when it passed, else the failure text."""
     if st.kind == "serverrestart":
         return restart_server(cl, server)
+    if st.kind == "refused":
+        ans = cl.send(st.text, 240)
+        return None if ans.startswith("connect failed") and matches(st.pattern, ans) else "the server was to refuse with /%s/ but: %s" % (st.pattern, ans[:ANSWER_CHARS])
     if st.kind == "logabsent":
         hit = log_hit(st.pattern, cl.log())
         return "log contains: " + hit[:200] if hit else None

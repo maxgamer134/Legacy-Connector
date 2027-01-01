@@ -731,6 +731,12 @@ In the 1.12.2 Forge shim, the network holder accepts a custom `NetworkChecker` a
 including the remote mod versions and side. A dedicated-server test exercised LootTweaker's responses to matching,
 absent and incompatible versions. The modern login protocol does not exchange the old Forge mod/version map.
 
+A mod's `@NetworkCheckHandler` (1.7.10, 1.12.2) is asked when the mod is made, about a game without mods, and for every join about the mods of the other
+side: `core/network/ModLists` sends the server's ids and versions in the configuration phase and the client answers with its own. A refusal ends the connection
+and names the mod with the version on both sides. Nobody is refused in a game that is its own server, with the same mods on both sides, for a handler that
+fails (FML took that for a refusal) or by a side whose build does not know the list. FML's own rule for mods without a handler (the same version on both sides unless
+`acceptableRemoteVersions` says otherwise) is not applied.
+
 ## Patchouli books
 
 With the modern Patchouli (NeoForge 1.21.1) installed, 1.12.2 mods' Patchouli books work through it and the 1.12 Patchouli jar is skipped

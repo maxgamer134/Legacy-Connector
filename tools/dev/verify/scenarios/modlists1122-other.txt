@@ -1,0 +1,12 @@
+# Another Ender IO on the server: the player is turned away and told which mod and which versions.
+# Two dedicated-server checks of a 1.12.2 mod that compares the mods of both sides when somebody joins (@NetworkCheckHandler).
+mods: 1.12.2 EnderIO-1.12.2-5.3.72
+mods: 1.12.2 EnderIO-1.12.2-5.3.70
+mods: 1.12.2 EnderCore-1.12.2-0.5.78
+mods: 1.12.2 journeymap-1.12.2-5.7.1
+client-only: EnderIO-1.12.2-5.3.72
+server-only: EnderIO-1.12.2-5.3.70
+world: minecraft:flat
+server:
+refused Ender IO: server 5\.3\.70, client 5\.3\.72
+serverexpect ^0$ :: String(server.getPlayerCount() | 0)
