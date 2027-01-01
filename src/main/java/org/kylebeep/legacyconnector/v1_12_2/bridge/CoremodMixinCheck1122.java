@@ -119,6 +119,8 @@ public final class CoremodMixinCheck1122 {
         "net.minecraft.client.gui.components.BossHealthOverlay=legacyconnector$coremodModernBossBars",
         "net.minecraft.client.gui.Gui=legacyconnector$coremodModernCrosshairMode,legacyconnector$coremodBodies1122Crosshair,legacyconnector$coremodBodies1122Hotbar",
         "net.minecraft.client.renderer.block.BlockRenderDispatcher=legacyconnector$coremodBodies1122State",
+        "net.minecraft.client.model.HumanoidModel=legacyconnector$coremodBodies1122MobPosed",
+        "net.minecraft.client.model.VexModel=legacyconnector$coremodBodies1122VexPosed",
         "net.minecraft.client.DeltaTracker$Timer=legacyconnector$coremodClock1122Ticks",
         "net.minecraft.client.server.IntegratedServer=legacyconnector$coremodClock1122ServerTick",
         "net.minecraft.client.multiplayer.resolver.ServerAddress=legacyconnector$coremodClock1122Address",

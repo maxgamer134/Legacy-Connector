@@ -55,11 +55,33 @@ public final class CoremodSitesClock1122 {
         }
     }
 
+    /** What the hook made of the text it was asked about inside {@link #once}: {text, answer}. */
+    private static final ThreadLocal<String[]> READ = new ThreadLocal<>();
+
+    /** Runs what reads one address more than once where 1.12.2 read it once: the hook is asked the first time, the others get its answer. */
+    public static Once once() {
+        READ.set(new String[2]);
+        return READ::remove;
+    }
+
+    /** The end of {@link #once}. */
+    public interface Once extends AutoCloseable {
+        @Override
+        void close();
+    }
+
     /** ServerAddress.parseString and the legacy ServerAddress.fromString, start. */
     public static String address(String typed) {
         if (!ADDRESS.listed() || !ADDRESS.active()) return typed;
+        String[] read = READ.get();
+        if (read != null && typed != null && typed.equals(read[0])) return read[1];
         try {
-            return ADDRESS.modify(0, typed) instanceof String other ? other : typed;
+            String answer = ADDRESS.modify(0, typed) instanceof String other ? other : typed;
+            if (read != null) {
+                read[0] = typed;
+                read[1] = answer;
+            }
+            return answer;
         } catch (RuntimeException | LinkageError e) {
             failed("server address", e);
             return typed;

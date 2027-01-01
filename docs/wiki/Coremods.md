@@ -450,8 +450,9 @@ Ends of drawing methods, and what is drawn (`CoremodSitesBodies1122`): the scale
 the arm in first person, the pose and the start of the biped model of vanilla mobs, whether an entity is drawn and by which renderer, the picture of armour and
 wings, an armour slot left out, a block drawn as another, the end of the hotbar, the crosshair left out. `CoremodSitesClock1122`: the client's timer, the tick of the single
 player server, the text of a server address. `CoremodSitesPictures1122`: a sprite of the block atlas made by a hook, the baked models before `ModelBakeEvent`, the
-colour of the armour's glint, and a coremod's own `SuffixArray` in the item search. A mob's hook runs on the legacy model posed like the modern one; 1.12.2's zombies, skeletons and endermen set
-their arms after that hook, here it has the last word. Not seen in a game yet.
+colour of the armour's glint, and a coremod's own `SuffixArray` in the item search. A mob's hook runs on the legacy model posed like the modern one, where 1.12.2 ran it: zombies, skeletons
+and endermen set their arms after it, a charging vex lifts its arm after it. The block's picture is asked for in Sodium's chunks too (`SodiumDrawnAsMixin`); the word list
+only for the creative search tab, not for other tabs or `#tags`. An address is given to its hook once. Not seen in a game yet.
 
 ## Which coremods find nothing
 

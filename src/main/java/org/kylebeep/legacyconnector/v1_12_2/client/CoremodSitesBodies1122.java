@@ -190,10 +190,14 @@ public final class CoremodSitesBodies1122 {
         return posed && biped instanceof legacyconnector.v1_12_2.net.minecraft.client.model.ModelArmorStandArmor ? null : biped;
     }
 
+    /** Whether a coremod has code at the end of ModelBiped.setRotationAngles. */
+    public static boolean posesMobs() {
+        return CoremodSitesRender1122.BIPED_ANGLES.listed();
+    }
+
     /**
-     * After a vanilla mob's humanoid model was posed: ModelBiped.setRotationAngles' end hooks ({@code CoremodSitesRender1122.BIPED_ANGLES}) on the legacy model
-     * posed like it; what they turn or move is copied back. Zombies, skeletons, endermen and vexes of 1.12.2 set their arms after that call, here the hook comes
-     * last: its change of an arm stays where 1.12.2 overwrote it.
+     * At the end of the game's own humanoid pose: ModelBiped.setRotationAngles' end hooks ({@code CoremodSitesRender1122.BIPED_ANGLES}) on the legacy model
+     * posed like it; what they turn or move is copied back. Zombies, skeletons and endermen set their arms after that, as in 1.12.2.
      */
     public static void mobPosed(HumanoidModel<?> modern, net.minecraft.world.entity.LivingEntity entity, float swing, float amount, float age, float yaw, float pitch) {
         if (!wanted(CoremodSitesRender1122.BIPED_ANGLES) || !(EntityBridge1122.wrap(entity) instanceof EntityLivingBase view)) return;
@@ -204,15 +208,66 @@ public final class CoremodSitesBodies1122 {
             ModelPart[] from = parts(modern);
             pose(from, to);
             legacy.isSneak = modern.crouching;
-            legacy.isChild = modern.young;
-            legacy.isRiding = modern.riding;
-            legacy.swingProgress = modern.attackTime;
             legacy.leftArmPose = ClientEvents1122.legacyPose(modern.leftArmPose);
             legacy.rightArmPose = ClientEvents1122.legacyPose(modern.rightArmPose);
-            CoremodSitesRender1122.BIPED_ANGLES.fire(legacy, view, swing, amount, age, yaw, pitch, 0.0625F);
+            fireAngles(legacy, modern, view, swing, amount, age, yaw, pitch);
             take(to, from);
         } catch (RuntimeException | LinkageError e) {
             failed("mob model pose", e);
+        }
+    }
+
+    private static void fireAngles(ModelBiped legacy, net.minecraft.client.model.EntityModel<?> modern, EntityLivingBase view, float swing, float amount, float age,
+            float yaw, float pitch) {
+        legacy.isChild = modern.young;
+        legacy.isRiding = modern.riding;
+        legacy.swingProgress = modern.attackTime;
+        CoremodSitesRender1122.BIPED_ANGLES.fire(legacy, view, swing, amount, age, yaw, pitch, 0.0625F);
+    }
+
+    /** At the end of the vex's pose: the same hooks. Its model was a biped in 1.12.2, today it has parts of its own. */
+    public static void vexPosed(net.minecraft.client.model.VexModel modern, net.minecraft.world.entity.monster.Vex vex, ModelPart head, ModelPart body, ModelPart rightArm,
+            ModelPart leftArm, float swing, float amount, float age, float yaw, float pitch) {
+        if (!wanted(CoremodSitesRender1122.BIPED_ANGLES) || !(EntityBridge1122.wrap(vex) instanceof EntityLivingBase view)) return;
+        try {
+            ModelBiped legacy = bipedOf(vex, view, true);
+            if (legacy == null) return;
+            ModelPart raised = !vex.isCharging() ? null : vex.getMainArm() == net.minecraft.world.entity.HumanoidArm.RIGHT ? rightArm : leftArm;
+            vexParts(legacy, head, body, rightArm, leftArm, raised, () -> fireAngles(legacy, modern, view, swing, amount, age, yaw, pitch));
+        } catch (RuntimeException | LinkageError e) {
+            failed("vex model pose", e);
+        }
+    }
+
+    /**
+     * {@code raised} is the arm a charging vex lifts: ModelVex.setRotationAngles turned it after the hooks, so they see it at rest and its turn stays the vex's.
+     * The parts hang on other points than the biped's: of a point only what the hooks moved is taken.
+     */
+    static void vexParts(ModelBiped legacy, ModelPart head, ModelPart body, ModelPart rightArm, ModelPart leftArm, ModelPart raised, Runnable hooks) {
+        ModelRenderer[] old = {legacy.bipedHead, legacy.bipedBody, legacy.bipedRightArm, legacy.bipedLeftArm};
+        ModelPart[] own = {head, body, rightArm, leftArm};
+        float turn = raised == null ? 0 : raised.xRot;
+        float[] points = new float[old.length * 3];
+        for (int i = 0; i < old.length; i++) {
+            points[i * 3] = old[i].rotationPointX;
+            points[i * 3 + 1] = old[i].rotationPointY;
+            points[i * 3 + 2] = old[i].rotationPointZ;
+            old[i].rotateAngleX = own[i] == raised ? own[i].getInitialPose().xRot : own[i].xRot;
+            old[i].rotateAngleY = own[i].yRot;
+            old[i].rotateAngleZ = own[i].zRot;
+        }
+        try {
+            hooks.run();
+            for (int i = 0; i < old.length; i++) {
+                own[i].x += old[i].rotationPointX - points[i * 3];
+                own[i].y += old[i].rotationPointY - points[i * 3 + 1];
+                own[i].z += old[i].rotationPointZ - points[i * 3 + 2];
+                own[i].xRot = own[i] == raised ? turn : old[i].rotateAngleX;
+                own[i].yRot = old[i].rotateAngleY;
+                own[i].zRot = old[i].rotateAngleZ;
+            }
+        } finally {
+            for (int i = 0; i < old.length; i++) old[i].setRotationPoint(points[i * 3], points[i * 3 + 1], points[i * 3 + 2]);
         }
     }
 
@@ -380,7 +435,7 @@ public final class CoremodSitesBodies1122 {
 
     // ------------------------------------------------------------------ blocks and the HUD
 
-    /** BlockRenderDispatcher.renderBatched, on the threads that build the chunks: the state whose model is drawn. */
+    /** BlockRenderDispatcher.renderBatched and Sodium's mesher, on the threads that build the chunks: the state whose model is drawn. */
     public static net.minecraft.world.level.block.state.BlockState drawnAs(net.minecraft.world.level.block.state.BlockState state, net.minecraft.core.BlockPos pos) {
         if (!BLOCK_STATE.active()) return state;
         try {

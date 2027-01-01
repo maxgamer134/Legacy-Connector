@@ -41,8 +41,9 @@ public abstract class LivingEntityRendererRender1122Mixin {
                 || CoremodSitesRender1122.ANGLES_SWAPPED || CoremodSitesRender1122.RENDER_SWAPPED)
                 && entity instanceof AbstractClientPlayer player && model instanceof PlayerModel<?> body) {
             CoremodSitesRender1122.playerPosed(body, player, swing, amount, age, yaw, pitch);
-        } else if (CoremodSitesRender1122.BIPED_ANGLES.listed() && entity instanceof LivingEntity mob && model instanceof HumanoidModel<?> humanoid) {
-            CoremodSitesBodies1122.mobPosed(humanoid, mob, swing, amount, age, yaw, pitch);
+        } else if (CoremodSitesRender1122.BIPED_ANGLES.listed() && entity instanceof AbstractClientPlayer player && model instanceof HumanoidModel<?> humanoid) {
+            // mobs: HumanoidModelPose1122Mixin and VexModelPose1122Mixin
+            CoremodSitesBodies1122.mobPosed(humanoid, player, swing, amount, age, yaw, pitch);
         }
     }
 

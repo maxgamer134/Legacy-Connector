@@ -1,7 +1,9 @@
 package org.kylebeep.legacyconnector.v1_12_2.client;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState;
 import legacyconnector.v1_12_2.net.minecraft.client.model.ModelBase;
@@ -71,6 +73,15 @@ class BodyPlaces1122Test {
     void theArmourGlintsOwnColourIsTheItemGlints() {
         assertEquals(0xFF8040CC, CoremodSitesPictures1122.glintColor(0.38F, 0.19F, 0.608F), "0.38 is 0.76 of a half");
         assertEquals(0xFFFF0000, CoremodSitesPictures1122.glintColor(1, 0, 0));
+    }
+
+    @Test
+    void theCoremodsWordListIsAskedForTheSearchTabOnly() {
+        var tabs = net.minecraft.core.registries.BuiltInRegistries.CREATIVE_MODE_TAB;
+        var search = tabs.get(net.minecraft.world.item.CreativeModeTabs.SEARCH);
+        assertTrue(CoremodSitesPictures1122.asks(search, "stone"));
+        assertFalse(CoremodSitesPictures1122.asks(search, "#stone"), "a search by tag");
+        assertFalse(CoremodSitesPictures1122.asks(tabs.get(net.minecraft.world.item.CreativeModeTabs.BUILDING_BLOCKS), "stone"), "another tab");
     }
 
     @Test

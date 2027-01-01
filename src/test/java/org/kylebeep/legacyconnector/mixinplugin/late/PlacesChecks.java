@@ -1,0 +1,129 @@
+package org.kylebeep.legacyconnector.mixinplugin.late;
+
+import java.lang.reflect.Proxy;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState;
+import legacyconnector.v1_12_2.net.minecraft.client.multiplayer.GuiConnecting;
+import legacyconnector.v1_12_2.net.minecraft.client.multiplayer.ServerAddress;
+import legacyconnector.v1_12_2.net.minecraft.client.multiplayer.ServerData;
+import legacyconnector.v1_12_2.net.minecraft.client.network.ServerPinger;
+import legacyconnector.v1_12_2.net.minecraft.init.Blocks;
+import net.minecraft.client.model.EndermanModel;
+import net.minecraft.client.model.HumanoidModel;
+import net.minecraft.client.model.VexModel;
+import net.minecraft.client.model.ZombieModel;
+import net.minecraft.client.model.geom.builders.CubeDeformation;
+import net.minecraft.client.model.geom.builders.LayerDefinition;
+import net.minecraft.client.renderer.block.BlockModelShaper;
+import net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.monster.EnderMan;
+import net.minecraft.world.entity.monster.Vex;
+import net.minecraft.world.entity.monster.Zombie;
+import net.minecraft.world.level.block.state.BlockState;
+import org.kylebeep.legacyconnector.GameForTests;
+import org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesBodies1122;
+import org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesClock1122;
+import org.kylebeep.legacyconnector.v1_7_10.bridge.HookedPlace;
+
+/** What {@link GamePlacesRun} does with the game's changed classes; each answers what it saw. */
+public final class PlacesChecks {
+    private PlacesChecks() {}
+
+    public static final class Hooks {
+        static int asked;
+
+        public static String local(String typed) {
+            asked++;
+            return "127.0.0.1:1";
+        }
+
+        public static IBlockState gold(IBlockState state, legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos pos) {
+            return pos.getY() == 5 ? Blocks.GOLD_BLOCK.getDefaultState() : state;
+        }
+    }
+
+    public static Map<String, Object> poses() throws Exception {
+        GameForTests.living();
+        var level = org.kylebeep.legacyconnector.BlocksLevel.of(Map.of()).withWorldData();
+        Map<String, Object> said = new LinkedHashMap<>();
+        var zombie = new ZombieModel<Zombie>(LayerDefinition.create(HumanoidModel.createMesh(CubeDeformation.NONE, 0), 64, 64).bakeRoot());
+        zombie.setupAnim(new Zombie(EntityType.ZOMBIE, level), 0, 0, 0, 0, 0);
+        said.put("zombie", zombie.head.yRot + " " + (zombie.rightArm.xRot != 9 && zombie.leftArm.xRot != 9));
+        var enderman = new EndermanModel<EnderMan>(EndermanModel.createBodyLayer().bakeRoot());
+        enderman.setupAnim(new EnderMan(EntityType.ENDERMAN, level), 0, 0, 0, 0, 0);
+        said.put("enderman", enderman.head.yRot + " " + (enderman.rightArm.xRot != 9 && enderman.leftArm.xRot != 9));
+        var root = VexModel.createBodyLayer().bakeRoot();
+        new VexModel(root).setupAnim(new Vex(EntityType.VEX, level), 0, 0, 0, 0, 0);
+        said.put("vex", root.getChild("root").getChild("head").yRot + " " + root.getChild("root").getChild("body").getChild("left_arm").xRot);
+        return said;
+    }
+
+    public static Map<String, Object> addresses() throws Exception {
+        GameForTests.boot();
+        Map<String, Object> said = new LinkedHashMap<>();
+        HookedPlace.with("1.12.2", CoremodSitesClock1122.ADDRESS, Hooks.class, "local", "(Ljava/lang/String;)Ljava/lang/String;", "", () -> {
+            var typed = new GuiConnecting(null, null, new ServerData("a", "abc", false)).mcc$address();
+            said.put("typed", told(typed));
+            var read = ServerAddress.fromString("abc");
+            said.put("read", told(new GuiConnecting(null, null, read.getIP(), read.getPort()).mcc$address()));
+            var old = legacyconnector.v1_7_10.net.minecraft.client.multiplayer.ServerAddress.func_78860_a("abc");
+            said.put("old", told(new legacyconnector.v1_7_10.net.minecraft.client.multiplayer.GuiConnecting(null, null, old.getIP(), old.getPort()).mcc$address()));
+            String end = "no end";
+            try {
+                new ServerPinger().ping(new ServerData("a", "abc", false));
+            } catch (NullPointerException e) {
+                // the game's pinger has read the address and asks the client, which is not there, for its network
+                for (var at : e.getStackTrace()) if (at.getClassName().endsWith(".ServerStatusPinger")) end = at.getMethodName();
+            }
+            said.put("ping", end + " " + Hooks.asked);
+            Hooks.asked = 0;
+            CoremodSitesClock1122.address("abc");
+            CoremodSitesClock1122.address("abc");
+            said.put("apart", Hooks.asked);
+        });
+        return said;
+    }
+
+    private static String told(net.minecraft.client.multiplayer.resolver.ServerAddress address) {
+        String told = address.getHost() + " " + address.getPort() + " " + Hooks.asked;
+        Hooks.asked = 0;
+        return told;
+    }
+
+    public static Map<String, Object> sodium() throws Exception {
+        GameForTests.entities();
+        BlockState stone = net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), gold = net.minecraft.world.level.block.Blocks.GOLD_BLOCK.defaultBlockState();
+        var models = new BlockModelShaper(null);
+        models.replaceCache(new java.util.HashMap<>(Map.of(stone, model("stone"), gold, model("gold"))));
+        Map<String, Object> said = new LinkedHashMap<>();
+        HookedPlace.with("1.12.2", CoremodSitesBodies1122.BLOCK_STATE, Hooks.class, "gold",
+                "(Lnet/minecraft/block/state/IBlockState;Lnet/minecraft/util/math/BlockPos;)Lnet/minecraft/block/state/IBlockState;", "", () -> {
+            said.put("at5", mesh(models, stone, 5));
+            said.put("at6", mesh(models, stone, 6));
+        });
+        said.put("without", mesh(models, stone, 5));
+        return said;
+    }
+
+    private static String mesh(BlockModelShaper models, BlockState state, int y) throws Exception {
+        String sodium = "net.caffeinemc.mods.sodium.client.";
+        Object context = Class.forName(sodium + "render.chunk.compile.ChunkBuildContext").getConstructor().newInstance();
+        context.getClass().getField("models").set(context, models);
+        context.getClass().getField("state").set(context, state);
+        context.getClass().getField("y").setInt(context, y);
+        Object task = Class.forName(sodium + "render.chunk.compile.tasks.ChunkBuilderMeshingTask").getConstructor().newInstance();
+        Object out = task.getClass().getMethod("execute", context.getClass(), Class.forName(sodium + "util.task.CancellationToken")).invoke(task, context, null);
+        return out.getClass().getField("model").get(out) + " " + name(out, "state") + " " + name(out, "loop");
+    }
+
+    private static String name(Object out, String field) throws Exception {
+        return net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(((BlockState) out.getClass().getField(field).get(out)).getBlock()).getPath();
+    }
+
+    private static BakedModel model(String name) {
+        return (BakedModel) Proxy.newProxyInstance(PlacesChecks.class.getClassLoader(), new Class<?>[] {BakedModel.class},
+                (self, method, args) -> method.getName().equals("toString") ? name : null);
+    }
+}

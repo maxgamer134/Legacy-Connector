@@ -261,19 +261,12 @@ public final class Client1122 {
         Models1122.setBakedLooks(java.util.Map.of(), java.util.Map.of()); // those of the last bake
         legacyconnector.v1_12_2.net.minecraft.client.renderer.block.model.ModelManager.mcc$baking(registry);
         var meshesBefore = DynamicItemMeshes1122.registered();
-        try {
-            CoremodSitesPictures1122.models(registry);
-        } catch (RuntimeException | LinkageError e) {
-            RenderErrors1122.report("a coremod's change of the baked models", e);
-        }
-        try {
-            // Forge 1.12.2 posted it from the resource reload on the game's thread; handlers make GL objects there (HBM's Nuclear Tech Mod its models')
-            org.kylebeep.legacyconnector.client.GameThreadCalls.run("ModelBakeEvent", () -> MinecraftForge.EVENT_BUS.post(new legacyconnector.v1_12_2.net.minecraftforge.client.event.ModelBakeEvent(
-                            legacyconnector.v1_12_2.net.minecraft.client.renderer.block.model.ModelManager.mcc$instance(), registry,
-                            legacyconnector.v1_12_2.net.minecraftforge.client.model.ModelLoader.VanillaLoader.INSTANCE.getLoader())));
-        } catch (RuntimeException | LinkageError e) {
-            RenderErrors1122.report("posting ModelBakeEvent", e);
-        }
+        // Forge 1.12.2 posted it from the resource reload on the game's thread, where the coremods' code before it ran too; handlers make GL objects there
+        // (HBM's Nuclear Tech Mod its models')
+        BakePost1122.post(org.kylebeep.legacyconnector.client.GameThreadCalls::run, () -> CoremodSitesPictures1122.models(registry),
+                () -> MinecraftForge.EVENT_BUS.post(new legacyconnector.v1_12_2.net.minecraftforge.client.event.ModelBakeEvent(
+                        legacyconnector.v1_12_2.net.minecraft.client.renderer.block.model.ModelManager.mcc$instance(), registry,
+                        legacyconnector.v1_12_2.net.minecraftforge.client.model.ModelLoader.VanillaLoader.INSTANCE.getLoader())));
         if (twinOres != null) twinOres.shareBlocks();
         CustomModels1122.setBaking(null);
         legacyconnector.v1_12_2.net.minecraft.client.renderer.block.model.ModelManager.mcc$baking(null);

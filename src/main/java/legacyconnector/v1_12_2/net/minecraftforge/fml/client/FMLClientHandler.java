@@ -49,7 +49,7 @@ public class FMLClientHandler implements legacyconnector.v1_12_2.net.minecraftfo
     }
 
     public void connectToServerAtStartup(String host, int port) {
-        org.kylebeep.legacyconnector.v1_12_2.client.Minecraft1122.connect(null, host + ":" + port, null);
+        org.kylebeep.legacyconnector.v1_12_2.client.Minecraft1122.connect(null, new net.minecraft.client.multiplayer.resolver.ServerAddress(host, port), host + ":" + port, null);
     }
 
     public EntityPlayerSP getClientPlayerEntity() {
