@@ -48,13 +48,19 @@ shot shields-recipe-message
 # in the recipe book, which knows no other recipe now
 cmd /gamemode survival
 js mc.execute(function(){mc.player.getRecipeBook().setOpen(Java.type('net.minecraft.world.inventory.RecipeBookType').CRAFTING,true);}); 'open'
-wait 10
-inv
+js FIELD=function(o,c,n){var f=Java.type(c).class.getDeclaredField(n);f.setAccessible(true);return f.get(o);};BOOK=function(){if(mc.screen==null||mc.screen.getRecipeBookComponent===undefined)return 'no book in '+mc.screen;var P='net.minecraft.client.gui.screens.recipebook.',g=FIELD(FIELD(mc.screen.getRecipeBookComponent(),P+'RecipeBookComponent','recipeBookPage'),P+'RecipeBookPage','buttons'),o=[];g.forEach(function(b){if(b.visible)o.push(''+b.getRecipe().id());});return mc.screen.getClass().getSimpleName()+' shows '+o.join(' ');}; 'ready'
+# at a crafting table: the book of the inventory leaves out what does not fit into its four slots
+cmd /setblock 0 -60 2 minecraft:crafting_table
+cmd /tp @s 0.5 -60 0.5 0 30
 wait 20
-expect ^InventoryScreen book true recipe true$ :: mc.screen.getClass().getSimpleName()+' book '+mc.screen.getRecipeBookComponent().isVisible()+' recipe '+mc.player.getRecipeBook().contains(L.parse('mekanismtools:bronze/shield'))
+use
+wait 20
+expect within 10 ^CraftingScreen shows mekanismtools:bronze/shield$ :: BOOK()
 shot shields-recipe-book
 js mc.execute(function(){mc.setScreen(null);}); 'closed'
 cmd /gamemode creative
+cmd /setblock 0 -60 2 minecraft:air
+cmd /tp @s 0.5 -60 0.5 0 15
 wait 120
 # after the resources are loaded again (F3+T) the model is there, and a new one
 js BEFORE=SHIELD('bronze'); mc.execute(function(){mc.reloadResourcePacks();}); 'loading'
@@ -77,13 +83,17 @@ wait 20
 shot shields-recipe-message-again
 cmd /gamemode survival
 js mc.execute(function(){mc.player.getRecipeBook().setOpen(Java.type('net.minecraft.world.inventory.RecipeBookType').CRAFTING,true);}); 'open'
-wait 10
-inv
+cmd /setblock 0 -60 2 minecraft:crafting_table
+cmd /tp @s 0.5 -60 0.5 0 30
 wait 20
-expect ^InventoryScreen book true recipe true$ :: mc.screen.getClass().getSimpleName()+' book '+mc.screen.getRecipeBookComponent().isVisible()+' recipe '+mc.player.getRecipeBook().contains(L.parse('mekanismtools:bronze/shield'))
+use
+wait 20
+expect within 10 ^CraftingScreen shows mekanismtools:bronze/shield$ :: BOOK()
 shot shields-recipe-book-again
 js mc.execute(function(){mc.setScreen(null);}); 'closed'
 cmd /gamemode creative
+cmd /setblock 0 -60 2 minecraft:air
+cmd /tp @s 0.5 -60 0.5 0 15
 logabsent RenderMekanismShieldItem
 logabsent Rendering item
 logabsent NoSuchMethodError
