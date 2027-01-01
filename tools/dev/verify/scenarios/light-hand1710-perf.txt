@@ -40,32 +40,72 @@ shot light-hand1710-perf-new-lightblack
 # the block is in the picture, the light too, and nowhere a mixture of the two (edges of the block: up to 1 in 50 of its points)
 expect ^block [1-9][0-9]{3,} light [1-9][0-9]{3,} :: HAND.judge()
 expect ^unmixed true :: (function(){var j=HAND.judge(),n=j.match(/[0-9]+/g);return 'unmixed '+(+n[4]*50<=+n[0])+' '+j;})()
-# a light and an item behind it that one old renderer draws in one call: the item was drawn after the light and covers it
 cmd /clear @s
+expect ^figure$ :: HAND.figure()
+# the same on an armour stand
+cmd /difficulty easy
+cmd /summon minecraft:armor_stand 4.5 149 0.5 {Tags:["figure","stand"],ShowArms:1b,NoGravity:1b,Invulnerable:1b}
+cmd /tp @s 4.5 149 4.5 180 10
 expect ^wears none 4$ :: PACK.wear("none")
-expect ^stand white :: HAND.stand('white', false)
-wait 20
-expect ^drawn true error none$ :: HAND.standing()
+cmd /item replace entity @e[tag=stand] armor.head from entity @s armor.head
+cmd /item replace entity @e[tag=stand] armor.chest from entity @s armor.chest
+cmd /item replace entity @e[tag=stand] armor.legs from entity @s armor.legs
+cmd /item replace entity @e[tag=stand] armor.feet from entity @s armor.feet
+cmd /item replace entity @e[tag=stand] weapon.mainhand with minecraft:white_concrete
+wait 60
 expect ^kept white$ :: HAND.keep("white")
 shot light-hand1710-perf-new-stand-white
-expect ^stand black :: HAND.stand('black', false)
-wait 20
-expect ^drawn true error none$ :: HAND.standing()
+cmd /item replace entity @e[tag=stand] weapon.mainhand with minecraft:black_concrete
+wait 60
 expect ^kept black$ :: HAND.keep("black")
 shot light-hand1710-perf-new-stand-black
-expect ^stand white :: HAND.stand('white', true)
-wait 20
-expect ^drawn true error none$ :: HAND.standing()
+expect ^wears shieldlight 4$ :: PACK.wear("shieldlight")
+cmd /item replace entity @e[tag=stand] armor.head from entity @s armor.head
+cmd /item replace entity @e[tag=stand] armor.chest from entity @s armor.chest
+cmd /item replace entity @e[tag=stand] armor.legs from entity @s armor.legs
+cmd /item replace entity @e[tag=stand] armor.feet from entity @s armor.feet
+cmd /item replace entity @e[tag=stand] weapon.mainhand with minecraft:white_concrete
+wait 60
 expect ^kept lightwhite$ :: HAND.keep("lightwhite")
 shot light-hand1710-perf-new-stand-lightwhite
-expect ^stand black :: HAND.stand('black', true)
-wait 20
-expect ^drawn true error none$ :: HAND.standing()
+cmd /item replace entity @e[tag=stand] weapon.mainhand with minecraft:black_concrete
+wait 60
 expect ^kept lightblack$ :: HAND.keep("lightblack")
 shot light-hand1710-perf-new-stand-lightblack
 expect ^block [1-9][0-9]{3,} light [1-9][0-9]{3,} :: HAND.judge()
 expect ^unmixed true :: (function(){var j=HAND.judge(),n=j.match(/[0-9]+/g);return 'unmixed '+(+n[4]*50<=+n[0])+' '+j;})()
-expect ^stand none :: HAND.stand('none', false)
+# the same on a mob
+cmd /difficulty easy
+cmd /summon minecraft:zombie -4.5 149 0.5 {Tags:["figure","zombie"],NoAI:1b,Silent:1b,PersistenceRequired:1b,Invulnerable:1b,IsBaby:0b,Rotation:[0f,0f]}
+cmd /tp @s -4.5 149 4.5 180 10
+expect ^wears none 4$ :: PACK.wear("none")
+cmd /item replace entity @e[tag=zombie] armor.head from entity @s armor.head
+cmd /item replace entity @e[tag=zombie] armor.chest from entity @s armor.chest
+cmd /item replace entity @e[tag=zombie] armor.legs from entity @s armor.legs
+cmd /item replace entity @e[tag=zombie] armor.feet from entity @s armor.feet
+cmd /item replace entity @e[tag=zombie] weapon.mainhand with minecraft:white_concrete
+wait 60
+expect ^kept white$ :: HAND.keep("white")
+shot light-hand1710-perf-new-zombie-white
+cmd /item replace entity @e[tag=zombie] weapon.mainhand with minecraft:black_concrete
+wait 60
+expect ^kept black$ :: HAND.keep("black")
+shot light-hand1710-perf-new-zombie-black
+expect ^wears shieldlight 4$ :: PACK.wear("shieldlight")
+cmd /item replace entity @e[tag=zombie] armor.head from entity @s armor.head
+cmd /item replace entity @e[tag=zombie] armor.chest from entity @s armor.chest
+cmd /item replace entity @e[tag=zombie] armor.legs from entity @s armor.legs
+cmd /item replace entity @e[tag=zombie] armor.feet from entity @s armor.feet
+cmd /item replace entity @e[tag=zombie] weapon.mainhand with minecraft:white_concrete
+wait 60
+expect ^kept lightwhite$ :: HAND.keep("lightwhite")
+shot light-hand1710-perf-new-zombie-lightwhite
+cmd /item replace entity @e[tag=zombie] weapon.mainhand with minecraft:black_concrete
+wait 60
+expect ^kept lightblack$ :: HAND.keep("lightblack")
+shot light-hand1710-perf-new-zombie-lightblack
+expect ^block [1-9][0-9]{3,} light [1-9][0-9]{3,} :: HAND.judge()
+expect ^unmixed true :: (function(){var j=HAND.judge(),n=j.match(/[0-9]+/g);return 'unmixed '+(+n[4]*50<=+n[0])+' '+j;})()
 # saved, left and opened again
 reload
 wait 60
@@ -94,30 +134,66 @@ shot light-hand1710-perf-reopened-lightblack
 # the block is in the picture, the light too, and nowhere a mixture of the two (edges of the block: up to 1 in 50 of its points)
 expect ^block [1-9][0-9]{3,} light [1-9][0-9]{3,} :: HAND.judge()
 expect ^unmixed true :: (function(){var j=HAND.judge(),n=j.match(/[0-9]+/g);return 'unmixed '+(+n[4]*50<=+n[0])+' '+j;})()
-# a light and an item behind it that one old renderer draws in one call: the item was drawn after the light and covers it
 cmd /clear @s
+expect ^figure$ :: HAND.figure()
+# the same on an armour stand: it was saved with the world
+cmd /tp @s 4.5 149 4.5 180 10
 expect ^wears none 4$ :: PACK.wear("none")
-expect ^stand white :: HAND.stand('white', false)
-wait 20
-expect ^drawn true error none$ :: HAND.standing()
+cmd /item replace entity @e[tag=stand] armor.head from entity @s armor.head
+cmd /item replace entity @e[tag=stand] armor.chest from entity @s armor.chest
+cmd /item replace entity @e[tag=stand] armor.legs from entity @s armor.legs
+cmd /item replace entity @e[tag=stand] armor.feet from entity @s armor.feet
+cmd /item replace entity @e[tag=stand] weapon.mainhand with minecraft:white_concrete
+wait 60
 expect ^kept white$ :: HAND.keep("white")
 shot light-hand1710-perf-reopened-stand-white
-expect ^stand black :: HAND.stand('black', false)
-wait 20
-expect ^drawn true error none$ :: HAND.standing()
+cmd /item replace entity @e[tag=stand] weapon.mainhand with minecraft:black_concrete
+wait 60
 expect ^kept black$ :: HAND.keep("black")
 shot light-hand1710-perf-reopened-stand-black
-expect ^stand white :: HAND.stand('white', true)
-wait 20
-expect ^drawn true error none$ :: HAND.standing()
+expect ^wears shieldlight 4$ :: PACK.wear("shieldlight")
+cmd /item replace entity @e[tag=stand] armor.head from entity @s armor.head
+cmd /item replace entity @e[tag=stand] armor.chest from entity @s armor.chest
+cmd /item replace entity @e[tag=stand] armor.legs from entity @s armor.legs
+cmd /item replace entity @e[tag=stand] armor.feet from entity @s armor.feet
+cmd /item replace entity @e[tag=stand] weapon.mainhand with minecraft:white_concrete
+wait 60
 expect ^kept lightwhite$ :: HAND.keep("lightwhite")
 shot light-hand1710-perf-reopened-stand-lightwhite
-expect ^stand black :: HAND.stand('black', true)
-wait 20
-expect ^drawn true error none$ :: HAND.standing()
+cmd /item replace entity @e[tag=stand] weapon.mainhand with minecraft:black_concrete
+wait 60
 expect ^kept lightblack$ :: HAND.keep("lightblack")
 shot light-hand1710-perf-reopened-stand-lightblack
 expect ^block [1-9][0-9]{3,} light [1-9][0-9]{3,} :: HAND.judge()
 expect ^unmixed true :: (function(){var j=HAND.judge(),n=j.match(/[0-9]+/g);return 'unmixed '+(+n[4]*50<=+n[0])+' '+j;})()
-expect ^stand none :: HAND.stand('none', false)
+# the same on a mob: it was saved with the world
+cmd /tp @s -4.5 149 4.5 180 10
+expect ^wears none 4$ :: PACK.wear("none")
+cmd /item replace entity @e[tag=zombie] armor.head from entity @s armor.head
+cmd /item replace entity @e[tag=zombie] armor.chest from entity @s armor.chest
+cmd /item replace entity @e[tag=zombie] armor.legs from entity @s armor.legs
+cmd /item replace entity @e[tag=zombie] armor.feet from entity @s armor.feet
+cmd /item replace entity @e[tag=zombie] weapon.mainhand with minecraft:white_concrete
+wait 60
+expect ^kept white$ :: HAND.keep("white")
+shot light-hand1710-perf-reopened-zombie-white
+cmd /item replace entity @e[tag=zombie] weapon.mainhand with minecraft:black_concrete
+wait 60
+expect ^kept black$ :: HAND.keep("black")
+shot light-hand1710-perf-reopened-zombie-black
+expect ^wears shieldlight 4$ :: PACK.wear("shieldlight")
+cmd /item replace entity @e[tag=zombie] armor.head from entity @s armor.head
+cmd /item replace entity @e[tag=zombie] armor.chest from entity @s armor.chest
+cmd /item replace entity @e[tag=zombie] armor.legs from entity @s armor.legs
+cmd /item replace entity @e[tag=zombie] armor.feet from entity @s armor.feet
+cmd /item replace entity @e[tag=zombie] weapon.mainhand with minecraft:white_concrete
+wait 60
+expect ^kept lightwhite$ :: HAND.keep("lightwhite")
+shot light-hand1710-perf-reopened-zombie-lightwhite
+cmd /item replace entity @e[tag=zombie] weapon.mainhand with minecraft:black_concrete
+wait 60
+expect ^kept lightblack$ :: HAND.keep("lightblack")
+shot light-hand1710-perf-reopened-zombie-lightblack
+expect ^block [1-9][0-9]{3,} light [1-9][0-9]{3,} :: HAND.judge()
+expect ^unmixed true :: (function(){var j=HAND.judge(),n=j.match(/[0-9]+/g);return 'unmixed '+(+n[4]*50<=+n[0])+' '+j;})()
 logabsent Error rendering entity|Rendering entity in world
