@@ -12,15 +12,19 @@ js server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){
 cmd /clear @s
 cmd /tp @s 0.5 -60 0.5 0 30
 wait 20
-sneak 20
-wait 5
+js mc.options.keyShift.setDown(true); 'crouching'
+wait 10
+expect ^crouches true$ :: 'crouches '+mc.player.isShiftKeyDown()
 use
+js mc.options.keyShift.setDown(false); 'up'
 wait 30
 cmd /tp @s 2.5 -60 0.5 0 30
 wait 20
-sneak 20
-wait 5
+js mc.options.keyShift.setDown(true); 'crouching'
+wait 10
+expect ^crouches true$ :: 'crouches '+mc.player.isShiftKeyDown()
 use
+js mc.options.keyShift.setDown(false); 'up'
 wait 30
 expect ^stands .*oreblock(_1)?}.*meta=1.*machineblock.*meta=8 :: (function(){var BP=Java.type('net.minecraft.core.BlockPos');return 'stands '+mc.level.getBlockState(new BP(0,-60,2))+' '+mc.level.getBlockState(new BP(2,-60,2));})()
 cmd /tp @s 1.5 -60 -0.5 0 30
