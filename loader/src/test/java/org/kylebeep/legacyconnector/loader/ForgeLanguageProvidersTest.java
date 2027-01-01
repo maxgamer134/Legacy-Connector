@@ -1,5 +1,6 @@
 package org.kylebeep.legacyconnector.loader;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -94,5 +95,40 @@ class ForgeLanguageProvidersTest {
     void nativeNeoForgeJarIsLeftAlone() throws Exception {
         Path p = write("native.jar", zip("META-INF/neoforge.mods.toml", "modLoader=\"javafml\"\n", "META-INF/jarjar/lang.jar", nested("LANGPROVIDER")));
         assertFalse(ForgeLanguageProviders.isProvider(p));
+    }
+
+    private byte[] modCarrying(String modLoader, String cls) throws Exception {
+        String all = new String(zip("META-INF/MANIFEST.MF", manifest("LIBRARY"), "META-INF/jarjar/lang.jar",
+                provider("net.minecraftforge.forgespi.language.IModLanguageProvider", cls)), StandardCharsets.ISO_8859_1);
+        return zip("META-INF/mods.toml", "modLoader=\"" + modLoader + "\"\n[[mods]]\nmodId=\"carrier\"\n", "META-INF/jarjar/all.jar", all);
+    }
+
+    @Test
+    void anOrdinaryModCarryingAKnownLanguageIsLoaded() throws Exception {
+        Path p = write("carrier.jar", modCarrying("javafml", "thedarkcolour.kotlinforforge.KotlinLanguageProvider"));
+        assertFalse(ForgeLanguageProviders.isProvider(p));
+        assertEquals(java.util.Set.of("kotlinforforge"), ForgeLanguageProviders.carriedLanguages(p));
+    }
+
+    @Test
+    void aModCarryingAnotherKindOfProviderStaysOut() throws Exception {
+        Path p = write("platform.jar", modCarrying("javafml", "some.platform.LoaderProvider"));
+        assertTrue(ForgeLanguageProviders.isProvider(p));
+    }
+
+    @Test
+    void theCarriedLanguageIsWhatIsNamedMissing() throws Exception {
+        LegacyJar mod = new LegacyJar(write("carrier.jar", modCarrying("javafml", "thedarkcolour.kotlinforforge.KotlinLanguageProvider")));
+        mod.version = LegacyVersion.V1_20_1;
+        LegacyModDecl decl = new LegacyModDecl();
+        decl.legacyId = "carrier";
+        decl.name = "Carrier";
+        decl.version = "1";
+        mod.mods.add(decl);
+        var missing = Forge1201Holdbacks.missingLanguageDetails(java.util.List.of(mod), java.util.List.of());
+        assertEquals("kotlinforforge", missing.get(mod).depId());
+        Path installed = write("lang-5.jar", zip("META-INF/MANIFEST.MF", manifest("LIBRARY"), "META-INF/jarjar/l.jar",
+                provider("net.neoforged.neoforgespi.language.IModLanguageLoader", "thedarkcolour.kotlinforforge.neoforge.KotlinModLoader")));
+        assertTrue(Forge1201Holdbacks.missingLanguageDetails(java.util.List.of(mod), java.util.List.of(installed)).isEmpty());
     }
 }

@@ -87,12 +87,20 @@ final class Forge1201Holdbacks {
             String language = language(j);
             // a Scorge (Forge 1.16 Scala) mod runs on the Java loader (ScorgeEntries1201) with the Scala of the pack's Scala language provider
             if (language != null && language.equalsIgnoreCase("scorge")) language = SCALA_PROVIDER;
-            if (language == null || BUILTIN_LANGUAGES.contains(language.toLowerCase(Locale.ROOT))) continue;
+            if (language == null || BUILTIN_LANGUAGES.contains(language.toLowerCase(Locale.ROOT))) {
+                // a Java mod that carries a language's provider needs that language: the nested provider is left out of its translation
+                Set<String> carried = ForgeLanguageProviders.carriedLanguages(j.existing());
+                if (carried == null || carried.isEmpty()) continue;
+                if (tokens == null) tokens = languageTokens(nativeJars);
+                Set<String> installed = tokens;
+                language = carried.stream().filter(c -> !provided(c, installed)).findFirst().orElse(null);
+                if (language == null) continue;
+            }
             if (tokens == null) tokens = languageTokens(nativeJars);
             if (provided(language, tokens)) continue;
             NativeLibraries1201.Library lib = NativeLibraries1201.table().get(language.toLowerCase(Locale.ROOT));
             String hint = "Install the NeoForge 1.21.1 build of " + (lib != null ? lib.name() + " (" + lib.url() + ")" : "'" + language + "'");
-            String reason = "not loaded: it is written for the language loader '" + language + "', which is not installed; install its NeoForge 1.21.1 build"
+            String reason = "not loaded: it needs the language loader '" + language + "', which is not installed; install its NeoForge 1.21.1 build"
                     + (lib != null ? " (" + lib.name() + ", " + lib.url() + ")" : "") + ". The Forge 1.20.1 build of a language loader cannot run on NeoForge 1.21.1";
             out.put(j, new Missing(ownerName(j), language, "", reason, hint, false));
         }
