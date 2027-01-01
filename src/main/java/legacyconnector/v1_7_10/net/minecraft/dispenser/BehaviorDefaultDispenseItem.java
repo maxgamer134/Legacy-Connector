@@ -1,6 +1,8 @@
 package legacyconnector.v1_7_10.net.minecraft.dispenser;
 
+import java.util.Random;
 import legacyconnector.v1_7_10.net.minecraft.block.BlockDispenser;
+import legacyconnector.v1_7_10.net.minecraft.entity.Entity;
 import legacyconnector.v1_7_10.net.minecraft.entity.item.EntityItem;
 import legacyconnector.v1_7_10.net.minecraft.item.ItemStack;
 import legacyconnector.v1_7_10.net.minecraft.util.EnumFacing;
@@ -24,19 +26,25 @@ public class BehaviorDefaultDispenseItem implements IBehaviorDispenseItem {
         return stack;
     }
 
+    /**
+     * Throws the stack out at {@code position} towards {@code facing} with the numbers of the game's own dispensers today: the item starts a little higher than
+     * in 1.7.10 (higher still out of the top and the bottom) and never strays further than 0.0172275 times {@code speed} a tick.
+     */
     public static void doDispense(World world, ItemStack stack, int speed, EnumFacing facing, IPosition position) {
-        double x = position.getX();
-        double y = position.getY();
-        double z = position.getZ();
-        EntityItem item = new EntityItem(world, x, y - 0.3D, z, stack);
+        double y = position.getY() - (facing.getFrontOffsetY() != 0 ? 0.125D : 0.15625D);
+        EntityItem item = new EntityItem(world, position.getX(), y, position.getZ(), stack);
+        if (item.mcc$entity == null) item.setPosition(position.getX(), y + item.yOffset, position.getZ()); // y is where it lies, posY its middle
         double power = world.rand.nextDouble() * 0.1D + 0.2D;
-        legacyconnector.v1_7_10.net.minecraft.entity.Entity.mcc$set$motionX(item, facing.getFrontOffsetX() * power);
-        legacyconnector.v1_7_10.net.minecraft.entity.Entity.mcc$set$motionY(item, 0.20000000298023224D);
-        legacyconnector.v1_7_10.net.minecraft.entity.Entity.mcc$set$motionZ(item, facing.getFrontOffsetZ() * power);
-        legacyconnector.v1_7_10.net.minecraft.entity.Entity.mcc$set$motionX(item, legacyconnector.v1_7_10.net.minecraft.entity.Entity.mcc$get$motionX(item) + (world.rand.nextGaussian() * 0.007499999832361937D * speed));
-        legacyconnector.v1_7_10.net.minecraft.entity.Entity.mcc$set$motionY(item, legacyconnector.v1_7_10.net.minecraft.entity.Entity.mcc$get$motionY(item) + (world.rand.nextGaussian() * 0.007499999832361937D * speed));
-        legacyconnector.v1_7_10.net.minecraft.entity.Entity.mcc$set$motionZ(item, legacyconnector.v1_7_10.net.minecraft.entity.Entity.mcc$get$motionZ(item) + (world.rand.nextGaussian() * 0.007499999832361937D * speed));
+        double spread = 0.0172275D * speed;
+        Entity.mcc$set$motionX(item, stray(world.rand, facing.getFrontOffsetX() * power, spread));
+        Entity.mcc$set$motionY(item, stray(world.rand, 0.2D, spread));
+        Entity.mcc$set$motionZ(item, stray(world.rand, facing.getFrontOffsetZ() * power, spread));
         world.spawnEntityInWorld(item);
+    }
+
+    /** {@code RandomSource.triangle}. */
+    private static double stray(Random random, double middle, double spread) {
+        return middle + spread * (random.nextDouble() - random.nextDouble());
     }
 
     protected void playDispenseSound(IBlockSource source) {
