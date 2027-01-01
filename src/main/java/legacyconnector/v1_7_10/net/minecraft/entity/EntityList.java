@@ -161,6 +161,15 @@ public class EntityList {
     }
 
     public static Entity createEntityFromNBT(NBTTagCompound tag, World world) {
+        if ("Minecart".equals(tag.getString("id"))) { // of 1.6 and older, one id for three
+            switch (tag.getInteger("Type")) {
+                case 0 -> tag.setString("id", "MinecartRideable");
+                case 1 -> tag.setString("id", "MinecartChest");
+                case 2 -> tag.setString("id", "MinecartFurnace");
+                default -> {}
+            }
+            tag.removeTag("Type");
+        }
         String id = tag.getString("id");
         if (world != null && world.mcc$ownWorld()) { // nothing of today's game is made there: today's ids stand for the old classes
             Entity own = mcc$create(stringToClassMapping.get(mcc$oldName(tag, id)), world);
