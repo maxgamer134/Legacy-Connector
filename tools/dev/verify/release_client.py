@@ -95,6 +95,19 @@ def install(root, neo, java):
     return game, loader, name
 
 
+def server(root, neo, java, heap, folder):
+    """A dedicated server by NeoForge's installer, in the game folder."""
+    installer = os.path.join(root, "installer.jar")
+    get(NEO % (neo, neo), installer)
+    subprocess.run([java, "-jar", installer, "--installServer", folder], check=True, cwd=root, stdout=subprocess.DEVNULL)
+    if os.environ.get("MINECRAFT_EULA") != "true":
+        raise SystemExit("set MINECRAFT_EULA=true if you accept https://aka.ms/MinecraftEULA")
+    for name, text in (("eula.txt", "eula=true\n"), ("server.properties", "server-ip=127.0.0.1\nserver-port=0\nonline-mode=false\nview-distance=4\nsimulation-distance=4\n")):
+        with open(os.path.join(folder, name), "w") as f:
+            f.write(text)
+    return [java, "-Xmx" + heap, "@libraries/net/neoforged/neoforge/%s/%s_args.txt" % (neo, "win" if OS == "windows" else "unix"), "nogui"]
+
+
 def command(root, game, loader, name, java, heap, folder):
     libs, seen = [], set()
     for lib in loader["libraries"] + game["libraries"]:
@@ -179,6 +192,7 @@ def main():
         p.add_argument("--" + a, required=True)
     p.add_argument("--work", default="release-client")
     p.add_argument("--minutes", type=int, default=15)
+    p.add_argument("--server", action="store_true", help="a dedicated server instead of the client, until it is done")
     p.add_argument("--sample", type=int, default=0)
     o = p.parse_args()
     java = os.path.join(os.environ["JAVA_HOME"], "bin", "java" + (".exe" if OS == "windows" else ""))
@@ -193,13 +207,16 @@ def main():
                 shutil.copy(os.path.join(d, f), os.path.join(folder, "mods"))
     with open(os.path.join(folder, "options.txt"), "w") as f:
         f.write("onboardAccessibility:false\nsoundCategory_master:0.0\nnarrator:0\npauseOnLostFocus:false\n")
-    game, loader, name = install(root, o.neo, java)
-    cmd = command(root, game, loader, name, java, o.heap, folder)
+    if o.server:
+        cmd = server(root, o.neo, java, o.heap, folder)
+    else:
+        game, loader, name = install(root, o.neo, java)
+        cmd = command(root, game, loader, name, java, o.heap, folder)
     print("mods:", sorted(os.listdir(os.path.join(folder, "mods"))), flush=True)
     start, peak, ended, last, size, menu, sampled = time.time(), 0, None, time.time(), 0, None, 0
     log = os.path.join(folder, "logs", "latest.log")
     with open(os.path.join(out, "console.txt"), "wb") as console, open(os.path.join(out, "samples.txt"), "w", encoding="utf-8") as samples:
-        proc = subprocess.Popen(cmd, cwd=folder, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        proc = subprocess.Popen(cmd, cwd=folder, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
         import threading
 
         def drain():
@@ -230,10 +247,10 @@ def main():
                     f.seek(size)
                     new = f.read(8 << 20)
                 size, last = os.path.getsize(log), now
-                if menu is None and "Sound engine started" in new:
+                if menu is None and ("! For help, type" if o.server else "Sound engine started") in new:
                     menu = now
             if menu and now - last > QUIET:
-                ended = "title screen"
+                ended = "server done" if o.server else "title screen"
             if o.sample and now - sampled >= o.sample and not menu:
                 sampled = now
                 sample(java, proc.pid, samples, now - start)

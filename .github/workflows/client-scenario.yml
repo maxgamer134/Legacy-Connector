@@ -16,11 +16,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {name: nightly-4g, os: ubuntu-latest, heap: 4G, jar: nightly/legacyconnector-0.6.3-nightly.879.9514114.jar, sample: 3}
-          - {name: nightly-2g, os: ubuntu-latest, heap: 2G, jar: nightly/legacyconnector-0.6.3-nightly.879.9514114.jar, sample: 0}
-          - {name: release-4g, os: ubuntu-latest, heap: 4G, jar: v0.6.3/legacyconnector-0.6.3.jar, sample: 5}
-          - {name: nightly-4g-windows, os: windows-latest, heap: 4G, jar: nightly/legacyconnector-0.6.3-nightly.879.9514114.jar, sample: 0}
-          - {name: nightly-2g-windows, os: windows-latest, heap: 2G, jar: nightly/legacyconnector-0.6.3-nightly.879.9514114.jar, sample: 0}
+          - {name: server-nightly, os: ubuntu-latest, heap: 4G, jar: nightly/legacyconnector-0.6.3-nightly.879.9514114.jar, sample: 5, more: --server}
     defaults:
       run:
         shell: bash
@@ -44,13 +40,14 @@ jobs:
       - name: Start
         env:
           ALSOFT_DRIVERS: 'null'
+          MINECRAFT_EULA: 'true'
           LIBGL_ALWAYS_SOFTWARE: '1'
           GALLIUM_DRIVER: llvmpipe
         run: |
           curl -fsSL --retry 3 -o "$(basename '${{ matrix.jar }}')" 'https://github.com/KyleBeep/Legacy-Connector/releases/download/${{ matrix.jar }}'
           PY=python3; command -v python3 > /dev/null || PY=python
           $PY -c "import sys; sys.path.insert(0, 'tools/dev/verify'); import suite_jars, json; suite_jars.download(json.load(open('tools/dev/verify/jars/client/gregtech1710-start.json')), 'start-mods')"
-          run="$PY tools/dev/verify/release_client.py --jar $(basename '${{ matrix.jar }}') --neo 21.1.269 --heap ${{ matrix.heap }} --mods start-mods --out start-out --sample ${{ matrix.sample }}"
+          run="$PY tools/dev/verify/release_client.py --jar $(basename '${{ matrix.jar }}') --neo 21.1.269 --heap ${{ matrix.heap }} --mods start-mods --out start-out --sample ${{ matrix.sample }} ${{ matrix.more }}"
           if [ "$RUNNER_OS" = Linux ]; then xvfb-run -a -s "-screen 0 854x480x24 +extension GLX -nolisten tcp" $run; else $run; fi
       - uses: actions/upload-artifact@v6
         if: always()
