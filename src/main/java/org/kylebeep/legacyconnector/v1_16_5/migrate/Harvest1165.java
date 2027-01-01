@@ -242,6 +242,7 @@ public final class Harvest1165 {
     public static void onHarvestCheck(net.neoforged.neoforge.event.entity.player.PlayerEvent.HarvestCheck event) {
         Boolean own = ownLevelHarvests(event.getEntity().getMainHandItem(), event.getEntity(), event.getTargetBlock());
         if (own == null) own = stateHarvests(event.getEntity().getMainHandItem(), event.getEntity(), event.getTargetBlock(), event.canHarvest());
+        if (own == null) own = typeHarvests(event.getEntity().getMainHandItem(), event.getEntity(), event.getTargetBlock());
         if (own != null) event.setCanHarvest(own);
     }
 
@@ -260,12 +261,38 @@ public final class Harvest1165 {
     }
 
     /**
-     * Forge's {@code ForgeHooks.canHarvestBlock} (the same from 1.14.4 to 1.16.5) for a block that {@link #answersByState}: the state's tool and level
+     * Whether the mining tags cannot say which tool the block wants: it {@link #answersByState}, or a mod gave it a tool type of its own
+     * ({@code harvestTool(ToolType.get("cutter"))}), for which there is no tag.
+     */
+    public static boolean beyondTags(Block block) {
+        if (answersByState(block)) return true;
+        Harvest h = harvest(block);
+        return h != null && h.tool() != null && mineable(h.tool()) == null;
+    }
+
+    /**
+     * The first rule of Forge's {@code ForgeHooks.canHarvestBlock} for an item with tool types: on a block that requires a tool and names one, a level of 0
+     * or more for that type decides, and the item's own {@code canHarvestBlock} is not asked. Null when that rule does not decide. A block no old mod gave
+     * a level has the tags of 1.21.1 for it, and a stack whose tool component was changed keeps what that says.
+     */
+    static Boolean typeHarvests(ItemStack stack, Player player, BlockState state) {
+        if (stack.isEmpty() || !state.requiresCorrectToolForDrops()) return null;
+        Item item = stack.getItem();
+        if (tools(item) == null || !java.util.Objects.equals(stack.get(DataComponents.TOOL), item.components().get(DataComponents.TOOL))) return null;
+        ToolType1165 tool = getHarvestTool(state);
+        if (tool == null) return null;
+        int level = getHarvestLevel(item, stack, tool, player, state);
+        if (level < 0) return null;
+        return harvest(state.getBlock()) != null ? level >= getHarvestLevel(state) : !state.is(incorrectFor(level));
+    }
+
+    /**
+     * Forge's {@code ForgeHooks.canHarvestBlock} (the same from 1.14.4 to 1.16.5) for a block {@link #beyondTags}: the state's tool and level
      * against the stack's level for that tool. Without a tool, or when the stack has none of that type, the item decided: a pickaxe by the block's material,
      * the other diggers of the game refused. Null when the item is none of these: {@code now}, its own answer, stays.
      */
     static Boolean stateHarvests(ItemStack stack, Player player, BlockState state, boolean now) {
-        if (stack.isEmpty() || !state.requiresCorrectToolForDrops() || !answersByState(state.getBlock())) return null;
+        if (stack.isEmpty() || !state.requiresCorrectToolForDrops() || !beyondTags(state.getBlock())) return null;
         Item item = stack.getItem();
         ToolType1165 tool = getHarvestTool(state);
         if (tool != null) {
@@ -292,7 +319,7 @@ public final class Harvest1165 {
     }
 
     /**
-     * Forge 36's {@code ToolItem.getDestroySpeed} for a block that {@link #answersByState}: the tier's speed when one of the stack's types is effective on
+     * Forge 36's {@code ToolItem.getDestroySpeed} for a block {@link #beyondTags}: the tier's speed when one of the stack's types is effective on
      * the state, when the block is in the item's set, or for the material a pickaxe or an axe digs anyway; else 1. {@code now} stays for an item without
      * tool types and for one that answers its speed itself.
      */
