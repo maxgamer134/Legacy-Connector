@@ -18,6 +18,11 @@ public class ChunkPrimer {
     private static volatile IBlockState[] BY_ID = new IBlockState[65536];
     /** The id of a state whose block id does not fit (never decoded). */
     private static final char WIDE = (char) 0xFFFF;
+    /**
+     * A mod's own buffer class: it may override the accessors and keep the states in an array of its own, and
+     * then nothing here knows them. 1.12.2's chunk takes every block through {@link #getBlockState}, so such a buffer is always asked that way.
+     */
+    private final boolean mcc$ofMod = getClass() != ChunkPrimer.class;
 
     /** The blocks' numbers changed: another world was opened, or the open one was left. */
     public static void mcc$forgetNumbers() {
@@ -97,12 +102,17 @@ public class ChunkPrimer {
     /** A hash of the buffer's states (the same states in the same places: the same hash), for comparing two generations of a chunk. */
     public int mcc$contentHash() {
         int h = 1;
-        for (int i = 0; i < 65536; i++) h = 31 * h + System.identityHashCode(at(i));
+        boolean ask = mcc$ofMod || rewired;
+        for (int i = 0; i < 65536; i++) h = 31 * h + System.identityHashCode(ask ? getBlockState(i >> 12, i & 255, i >> 8 & 15) : at(i));
         return h;
     }
 
     /** Whether anything was set at a position (generators leave most of the buffer untouched). */
     public boolean mcc$isSet(int x, int y, int z) {
+        if (mcc$ofMod) {
+            IBlockState state = getBlockState(x, y, z);
+            return state != null && state != air();
+        }
         int i = getBlockIndex(x, y, z);
         if (data[i] != 0 || mcc$states[i] != null) {
             IBlockState state = at(i);
