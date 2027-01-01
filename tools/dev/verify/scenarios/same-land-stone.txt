@@ -1,0 +1,44 @@
+# How much of each height is stone an old ore may replace, in 144 chunks without any old mod: the land by which the amounts of stretched ores are judged.
+failures: all
+world: minecraft:normal
+cmd /gamemode spectator @s
+js J=Java.type;oS=function(f){var o='not run';server.executeBlocking(function(){try{o=String(f(server.overworld()));}catch(e){o='error '+e;}});log.info('STONE '+o);return o;}; 'ready'
+js oAt=300;oT=0;oMade=0;oRow=function(x){return oS(function(l){var t=J('java.lang.System').nanoTime();for(var z=0;z<12;z++)l.getChunk(oAt+x,oAt+z);t=(J('java.lang.System').nanoTime()-t)/1e6;oT+=t;oMade+=12;return 'MADE row '+x+' '+Math.round(t)+' ms';});}; 'ready'
+expect ^WARM :: oS(function(l){for(var z=0;z<6;z++)l.getChunk(oAt-20,oAt+z);return 'WARM';})
+expect ^MADE :: oRow(0)
+expect ^MADE :: oRow(1)
+expect ^MADE :: oRow(2)
+expect ^MADE :: oRow(3)
+expect ^MADE :: oRow(4)
+expect ^MADE :: oRow(5)
+expect ^MADE :: oRow(6)
+expect ^MADE :: oRow(7)
+expect ^MADE :: oRow(8)
+expect ^MADE :: oRow(9)
+expect ^MADE :: oRow(10)
+expect ^MADE :: oRow(11)
+js oRock=J('net.minecraft.tags.BlockTags').BASE_STONE_OVERWORLD;oN=[];for(var i=0;i<160;i++)oN.push([0,0,0,0]);oC=0;'ready'
+js oCount=function(x){return oS(function(l){var air=J('net.minecraft.world.level.block.Blocks').BEDROCK,W=J('net.minecraft.world.level.block.LiquidBlock');for(var z=0;z<12;z++){var c=l.getChunk(oAt+x,oAt+z),s=c.getSections();oC++;for(var i=0;i<10;i++)for(var y=0;y<16;y++){var r=oN[i*16+y];for(var a=0;a<16;a++)for(var b=0;b<16;b++){var t=s[i].getBlockState(a,y,b);if(t.is(oRock))r[0]++;else if(t.isAir())r[1]++;else if(t.getBlock() instanceof W)r[2]++;else if(t.is(air))r[3]++;}}}return 'COUNTED '+oC;});}; 'ready'
+expect ^COUNTED 12$ :: oCount(0)
+expect ^COUNTED 24$ :: oCount(1)
+expect ^COUNTED 36$ :: oCount(2)
+expect ^COUNTED 48$ :: oCount(3)
+expect ^COUNTED 60$ :: oCount(4)
+expect ^COUNTED 72$ :: oCount(5)
+expect ^COUNTED 84$ :: oCount(6)
+expect ^COUNTED 96$ :: oCount(7)
+expect ^COUNTED 108$ :: oCount(8)
+expect ^COUNTED 120$ :: oCount(9)
+expect ^COUNTED 132$ :: oCount(10)
+expect ^COUNTED 144$ :: oCount(11)
+js oOut=function(k){return oS(function(l){var o=[];for(var y=k*16;y<k*16+16;y++)o.push(oN[y].map(function(v){return Math.round(v*1000/(oC*256));}).join('/'));return 'LAYERS from '+(k*16-64)+' stone/air/fluid/bedrock '+o.join(' ');});}; 'ready'
+expect ^LAYERS :: oOut(0)
+expect ^LAYERS :: oOut(1)
+expect ^LAYERS :: oOut(2)
+expect ^LAYERS :: oOut(3)
+expect ^LAYERS :: oOut(4)
+expect ^LAYERS :: oOut(5)
+expect ^LAYERS :: oOut(6)
+expect ^LAYERS :: oOut(7)
+expect ^LAYERS :: oOut(8)
+expect ^LAYERS :: oOut(9)
