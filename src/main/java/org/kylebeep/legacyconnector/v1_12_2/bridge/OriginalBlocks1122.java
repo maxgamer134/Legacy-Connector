@@ -12,6 +12,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.Level;
 import org.kylebeep.legacyconnector.v1_12_2.dimension.Dimensions1122;
 import net.minecraft.world.level.block.state.BlockState;
+import org.kylebeep.legacyconnector.core.original.OriginalIds;
 import org.kylebeep.legacyconnector.core.original.OriginalLane;
 import org.kylebeep.legacyconnector.v1_12_2.adapter.Legacy1122Block;
 import org.kylebeep.legacyconnector.v1_12_2.adapter.Legacy1122BlockEntity;
@@ -111,6 +112,30 @@ public final class OriginalBlocks1122 implements OriginalLane {
     public String dimensionKey(int id) {
         if (!legacyconnector.v1_12_2.net.minecraftforge.common.DimensionManager.mcc$ownRegistered(id)) return null;
         return Dimensions1122.levelKey(id).location().toString();
+    }
+
+    private final java.util.Map<String, java.util.Optional<OriginalIds>> shipped = new java.util.concurrent.ConcurrentHashMap<>();
+
+    @Override
+    public OriginalIds shippedIds(ResourceKey<Level> dimension) {
+        if (dimensionFolder(dimension) == null) return null;
+        return shipped.computeIfAbsent(dimension.location().getNamespace(), mod -> {
+            var own = Registries1122.BLOCKS.mcc$ownNumbers().stream().filter(e -> !e.modern() && e.name().startsWith(mod + ":"))
+                    .sorted(java.util.Comparator.comparingInt(org.kylebeep.legacyconnector.core.numbers.WorldNumbers.Entry::handle))
+                    .map(org.kylebeep.legacyconnector.core.numbers.WorldNumbers.Entry::name).toList();
+            return java.util.Optional.ofNullable(asOriginal(own));
+        }).orElse(null);
+    }
+
+    /**
+     * The numbers 1.12.2 gave a mod's blocks alone in a world, in the order of registration: the lowest free ones ({@code ForgeRegistry.add}), which the
+     * game itself leaves at 253, 254 and from 256. Items are saved by name.
+     */
+    static OriginalIds asOriginal(java.util.List<String> blocks) {
+        var free = org.kylebeep.legacyconnector.core.original.OriginalNumbers.lowestFree(blocks.size(), n -> n < 253 || n == 255);
+        java.util.Map<Integer, String> numbers = new java.util.LinkedHashMap<>();
+        for (int i = 0; i < free.size(); i++) numbers.put(free.get(i), blocks.get(i));
+        return numbers.isEmpty() ? null : new OriginalIds(numbers, java.util.Map.of(), java.util.Map.of(), java.util.Map.of(), java.util.Map.of(), false, true, 2);
     }
 
     @Override

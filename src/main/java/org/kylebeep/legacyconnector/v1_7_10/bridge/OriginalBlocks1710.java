@@ -47,7 +47,8 @@ public final class OriginalBlocks1710 implements OriginalLane {
     }
 
     /**
-     * The numbers 1.7.10 gave a mod alone in a world: its blocks the free block numbers in the order of registration (165 to 169, then from 176),
+     * The numbers 1.7.10 gave a mod alone in a world: its blocks the free block numbers in the order of registration (165 to 169, then from 176, without
+     * those of the game's own items and records, which came from the same list: {@code FMLControlledNamespacedRegistry.add}),
      * its items those from 4096, a block's item the block's. A mod of before 1.7 states its blocks' numbers itself.
      *
      * @param blocks the mod's blocks in order of registration, each with the number it states or -1
@@ -56,12 +57,13 @@ public final class OriginalBlocks1710 implements OriginalLane {
     static OriginalIds asOriginal(java.util.Map<String, Integer> blocks, java.util.List<String> items) {
         java.util.Map<Integer, String> blockNumbers = new java.util.LinkedHashMap<>(), itemNumbers = new java.util.LinkedHashMap<>();
         java.util.Map<String, Integer> numberOf = new java.util.HashMap<>();
-        int next = 165;
+        var free = org.kylebeep.legacyconnector.core.original.OriginalNumbers.lowestFree(blocks.size(),
+                n -> n < 165 || n >= 170 && n <= 175 || n >= 256 && n <= 422 || n >= 2256 && n <= 2267).iterator();
         for (var block : blocks.entrySet()) {
             int number = block.getValue();
             if (number < 0) {
-                number = next;
-                next = next == 169 ? 176 : next + 1;
+                if (!free.hasNext()) break;
+                number = free.next();
             }
             blockNumbers.put(number, block.getKey());
             numberOf.put(block.getKey(), number);

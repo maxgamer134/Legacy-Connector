@@ -557,6 +557,11 @@ public final class LegacyConnector {
             if (e.getLevel() instanceof net.minecraft.server.level.ServerLevel level && level.dimension() == net.minecraft.world.level.Level.OVERWORLD)
                 org.kylebeep.legacyconnector.core.StoredMaps.prepare(level.getDataStorage());
         });
+        // before the mods hear of the level: they may unpack a saved world into it
+        game.addListener(net.neoforged.bus.api.EventPriority.HIGHEST, (net.neoforged.neoforge.event.level.LevelEvent.Load e) -> {
+            if (e.getLevel() instanceof net.minecraft.server.level.ServerLevel level) org.kylebeep.legacyconnector.core.original.ShippedSave.makeFolder(
+                    level.dimension(), level.getServer().getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT));
+        });
         // last, so that the dimensions mods register while the server starts are known
         game.addListener(net.neoforged.bus.api.EventPriority.LOWEST, (net.neoforged.neoforge.event.server.ServerStartedEvent e) ->
                 org.kylebeep.legacyconnector.core.StoredMaps.copies(e.getServer().overworld().getDataStorage()));

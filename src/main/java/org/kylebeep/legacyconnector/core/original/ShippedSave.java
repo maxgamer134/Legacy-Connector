@@ -44,6 +44,21 @@ public final class ShippedSave {
         return OriginalIds.current() == null && !dimension.location().getNamespace().equals("minecraft");
     }
 
+    /**
+     * Makes the dimension's folder of the old game, as Forge did for every dimension before anybody joined: a mod that unpacks files straight into it
+     * fails without.
+     */
+    public static void makeFolder(ResourceKey<Level> dimension, Path root) {
+        if (dimension.location().getNamespace().equals("minecraft")) return;
+        Path old = folder(dimension, root);
+        if (old == null) return;
+        try {
+            Files.createDirectories(old);
+        } catch (IOException e) {
+            LoggerFactory.getLogger("LegacyConnector/Dimensions").warn("The folder {} of dimension {} cannot be made", old, dimension.location(), e);
+        }
+    }
+
     /** The folder of the old game for the dimension, or null. */
     private static Path folder(ResourceKey<Level> dimension, Path root) {
         for (OriginalLane lane : OriginalChunks.lanes()) {
