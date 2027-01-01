@@ -1,0 +1,25 @@
+# A world with every item and block of some 1.7.10 mods, each noted with what the mod itself calls it. Another build opens it (moved1710-opened).
+mods: 1.7.10 Mantle-1.7.10-0.3.2b
+mods: 1.7.10 TConstruct-1.7.10-1.8.8
+mods: 1.7.10 CoFHCore-[1.7.10]3.1.4-329
+mods: 1.7.10 ThermalFoundation-[1.7.10]1.2.6-118
+mods: 1.7.10 ThermalExpansion-[1.7.10]4.1.5-248
+mods: 1.7.10 Railcraft_1.7.10-9.12.2.0
+world: minecraft:flat
+failures: all
+cmd /gamerule doMobSpawning false
+cmd /gamerule randomTickSpeed 0
+cmd /gamerule doDaylightCycle false
+cmd /tp @s 30 130 30 0 60
+wait 40
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/moved.js").normalize().toAbsolutePath())); "loaded"
+expect ^MADE items [1-9]\d* blocks [1-9]\d* filled [1-9]\d* pockets [1-9]\d*$ :: MV.make()
+wait 60
+expect ^NOTED items [1-9]\d* blocks [1-9]\d* full [1-9]\d*$ :: MV.note()
+shot moved1710-made
+wait 20
+expect ^CHECKED all right .* :: MV.check()
+restart
+wait 40
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/moved.js").normalize().toAbsolutePath())); "loaded"
+expect ^CHECKED all right .* :: MV.check()
