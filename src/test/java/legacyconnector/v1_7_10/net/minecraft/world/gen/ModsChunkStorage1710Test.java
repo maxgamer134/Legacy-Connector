@@ -40,4 +40,18 @@ class ModsChunkStorage1710Test {
         provider.saveExtraData();
         assertEquals(List.of("load 7 1", "tick", "flush"), storage.asked);
     }
+
+    /** 1.7.10 saved a chunk of the queue there before it let go of it. */
+    @Test
+    void aChunkToUnloadIsSavedThereAndGone() throws Exception {
+        var storage = new Machine1710.Storage();
+        storage.chunk = Allocated.of(Stored.class);
+        var provider = new ChunkProviderServer(null, storage, null);
+        provider.loadChunk(7, 1);
+        provider.chunksToUnload.add(legacyconnector.v1_7_10.net.minecraft.world.ChunkCoordIntPair.chunkXZ2Int(7, 1));
+        provider.unloadQueuedChunks();
+        assertTrue(provider.chunksToUnload.isEmpty());
+        provider.loadChunk(7, 1);
+        assertEquals(List.of("load 7 1", "save", "extra", "tick", "load 7 1"), storage.asked);
+    }
 }

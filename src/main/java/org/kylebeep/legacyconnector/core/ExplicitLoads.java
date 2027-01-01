@@ -210,6 +210,20 @@ public final class ExplicitLoads {
         level.getChunkSource().addRegionTicket(ASKED, at, machines(level, x, z) ? 1 : 0, at);
     }
 
+    /** An old mod wants the chunk unloaded: a hold of its {@code loadChunk} ends now. One that a tick handler fetches stays, and so does what anybody else holds. */
+    public static void letGo(ServerLevel level, int x, int z) {
+        long pos = ChunkPos.asLong(x, z);
+        synchronized (OPEN) {
+            var open = OPEN.get(level);
+            if (open == null || !open.containsKey(pos)) return;
+            open.remove(pos);
+            var fetched = FETCHED.get(level);
+            if (fetched != null && fetched.get(pos) - level.getServer().getTickCount() > 0) return;
+        }
+        var at = new ChunkPos(x, z);
+        for (int near = 0; near <= 1; near++) level.getChunkSource().removeRegionTicket(ASKED, at, near, at); // it may have got machines since it was asked for
+    }
+
     /** Whether the chunk has block entities; one that is saved and not there yet may have some. Far from players nothing else ran in the old games either. */
     private static boolean machines(ServerLevel level, int x, int z) {
         var chunk = ReadyChunks.now(level, x, z);
