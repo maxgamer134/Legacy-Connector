@@ -7,7 +7,7 @@ function gmOn(f) {
     return out;
 }
 function gmStack(id, n) { return new gmIS(gmItems.get(gmT('net.minecraft.resources.ResourceLocation').parse(id)), n); }
-function gmLegacy(stack) { return gmOld ? gmT('legacyconnector.v1_7_10.net.minecraft.item.ItemStack').mcc$wrap(stack) : gmT('org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122').toLegacy(stack); }
+function gmLegacy(stack) { return gmOld ? gmT('legacyconnector.v1_7_10.net.minecraft.item.ItemStack').mcc$wrap(stack) : gmT('org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122').fromModern(stack); }
 // what: {slot: [item, count]}
 function gmPut(x, type, what) {
     return gmOn(function(l) {
