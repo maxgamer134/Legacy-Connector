@@ -110,11 +110,30 @@ public class Gui {
     protected void drawGradientRect(int x1, int y1, int x2, int y2, int colorTop, int colorBottom) {
         var gui = RenderContext.gui();
         if (gui == null) {
+            if (RenderContext.pose() != null) mcc$gradientQuad(x1, y1, x2, y2, colorTop, colorBottom);
             mcc$gradientDone();
             return;
         }
         // 1.7.10 drew the gradient at zLevel (tooltips raise it to 300 to lie over items); a lowered one stays at z 0 as it always did here
         mcc$gradient(gui, Math.max(0, (int) zLevel), x1, y1, x2, y2, colorTop, colorBottom);
+    }
+
+    /** drawGradientRect outside a screen: 1.7.10's quad on the current matrix. */
+    private void mcc$gradientQuad(int x1, int y1, int x2, int y2, int top, int bottom) {
+        legacyconnector.v1_7_10.org.lwjgl.opengl.GL11.glDisable(legacyconnector.v1_7_10.org.lwjgl.opengl.GL11.GL_TEXTURE_2D);
+        legacyconnector.v1_7_10.org.lwjgl.opengl.GL11.glEnable(legacyconnector.v1_7_10.org.lwjgl.opengl.GL11.GL_BLEND);
+        legacyconnector.v1_7_10.org.lwjgl.opengl.GL11.glDisable(3008);
+        mcc$plainBlend();
+        legacyconnector.v1_7_10.org.lwjgl.opengl.GL11.glShadeModel(7425);
+        var t = legacyconnector.v1_7_10.net.minecraft.client.renderer.Tessellator.mcc$get$instance();
+        t.startDrawingQuads();
+        t.setColorRGBA(top >> 16 & 255, top >> 8 & 255, top & 255, top >>> 24);
+        t.addVertex(x2, y1, zLevel);
+        t.addVertex(x1, y1, zLevel);
+        t.setColorRGBA(bottom >> 16 & 255, bottom >> 8 & 255, bottom & 255, bottom >>> 24);
+        t.addVertex(x1, y2, zLevel);
+        t.addVertex(x2, y2, zLevel);
+        t.draw();
     }
 
     /** The old games' gradient with the state it left behind: blending off, alpha test and texture on. */

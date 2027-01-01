@@ -30,8 +30,19 @@ public final class PacketThread1122 {
 
     /** Runs work that was handed to the main thread. */
     public static void scheduled(Runnable work) {
+        if (net.neoforged.fml.loading.FMLEnvironment.dist == net.neoforged.api.distmarker.Dist.CLIENT) {
+            Runnable task = work;
+            work = () -> Client.run(task);
+        }
         if (HANDLING.get() == null) work.run();
         else as(null, work);
+    }
+
+    /** 1.12.2 emptied its queue of tasks at the start of every frame, before the ticks, and a task may draw (into a framebuffer of its own) as a tick event may. */
+    private static final class Client {
+        static void run(Runnable task) {
+            org.kylebeep.legacyconnector.v1_7_10.client.TickDrawing.during(task);
+        }
     }
 
     private static void as(Boolean handling, Runnable run) {

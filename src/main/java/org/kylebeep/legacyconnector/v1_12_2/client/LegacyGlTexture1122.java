@@ -9,11 +9,26 @@ import net.minecraft.server.packs.resources.ResourceManager;
  * A 1.12.2 texture object (SimpleTexture, a mod's own AbstractTexture subclass) as a modern texture: registering it runs the legacy
  * {@code loadTexture} (which uploads its images itself), and binding it binds the GL texture the legacy object owns.
  */
-public final class LegacyGlTexture1122 extends AbstractTexture {
+public class LegacyGlTexture1122 extends AbstractTexture {
     private final ITextureObject legacy;
 
     public LegacyGlTexture1122(ITextureObject legacy) {
         this.legacy = legacy;
+    }
+
+    /** One the mod asked to have ticked ({@code TextureManager.loadTickableTexture}). */
+    public static final class Ticking extends LegacyGlTexture1122 implements net.minecraft.client.renderer.texture.Tickable {
+        private final legacyconnector.v1_12_2.net.minecraft.client.renderer.texture.ITickableTextureObject legacy;
+
+        public Ticking(legacyconnector.v1_12_2.net.minecraft.client.renderer.texture.ITickableTextureObject legacy) {
+            super(legacy);
+            this.legacy = legacy;
+        }
+
+        @Override
+        public void tick() {
+            legacy.tick();
+        }
     }
 
     public ITextureObject legacy() {

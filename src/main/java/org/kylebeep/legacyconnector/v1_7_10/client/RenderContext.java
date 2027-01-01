@@ -1559,6 +1559,7 @@ public final class RenderContext {
         s.g = green;
         s.b = blue;
         s.a = alpha;
+        mcc$glyphsDone();
         GuiGraphics gui = gui(s);
         if (gui != null) gui.setColor(red, green, blue, alpha);
     }
@@ -1797,6 +1798,21 @@ public final class RenderContext {
         mcc$fill(gui, 0, 0, width, height, argb());
         pose.popPose();
         return true;
+    }
+
+    /** A screen whose letters, drawn one by one from a font's own sheet, wait to be drawn in the colour now set. Render thread only. */
+    private static GuiGraphics glyphs;
+
+    public static void mcc$glyphsWait(GuiGraphics gui) {
+        glyphs = gui;
+    }
+
+    /** Draws them: before the colour changes, and at the end of their text. */
+    public static void mcc$glyphsDone() {
+        GuiGraphics gui = glyphs;
+        if (gui == null || !RenderSystem.isOnRenderThread()) return;
+        glyphs = null;
+        gui.flush();
     }
 
     /**
@@ -4467,12 +4483,20 @@ public final class RenderContext {
     /**
      * {@code EntityRenderer.setupOverlayRendering}: the GUI's projection and model-view again, over a cleared depth buffer, whatever the code did to
      * the matrices before (a HUD that scaled its own part, or projected with a matrix of its own). As glLoadIdentity did, it replaces the matrices in
-     * place: a later glPopMatrix still pops. Outside a GUI frame there is no GUI pass to return to, and nothing changes.
+     * place: a later glPopMatrix still pops. In the world (a mod that draws on the screen from the last world event) it is the view itself: the screen's
+     * size in GUI pixels, over what the world drew, until the matrices are popped or the event ends.
      */
     public static void mcc$setupOverlay() {
         State s = st();
         Frame f = s.frames.peek();
-        if (f == null || f.gui == null || !f.isolated || !RenderSystem.isOnRenderThread()) return;
+        if (f == null || !RenderSystem.isOnRenderThread()) return;
+        if (f.gui == null && f.kind == KIND_WORLD && s.capture == null) {
+            var window = net.minecraft.client.Minecraft.getInstance().getWindow();
+            if (!overlayInWorld(s, window.getWidth() / window.getGuiScale(), window.getHeight() / window.getGuiScale())) return;
+            RenderSystem.clear(org.lwjgl.opengl.GL11.GL_DEPTH_BUFFER_BIT, net.minecraft.client.Minecraft.ON_OSX);
+            return;
+        }
+        if (f.gui == null || !f.isolated) return;
         GuiMatrices scope = s.guiMatrices.peek();
         if (scope == null) return;
         flushBatch(s, "the screen projection again");
@@ -4485,6 +4509,18 @@ public final class RenderContext {
         s.modelIdentityPending = false;
         s.matrixMode = GL_MODELVIEW;
         RenderSystem.clear(org.lwjgl.opengl.GL11.GL_DEPTH_BUFFER_BIT, net.minecraft.client.Minecraft.ON_OSX);
+    }
+
+    /** The two matrices of setupOverlayRendering in place of the world's. False without a place to draw. */
+    static boolean overlayInWorld(State s, double width, double height) {
+        if (!beginProjection(s)) return false;
+        setProjection(s, new org.joml.Matrix4f().setOrtho(0.0F, (float) width, (float) height, 0.0F, 1000.0F, 3000.0F));
+        PoseStack.Pose top = pose(s).last();
+        top.pose().translation(0.0F, 0.0F, -2000.0F);
+        top.normal().identity();
+        s.modelIdentityPending = false;
+        s.matrixMode = GL_MODELVIEW;
+        return true;
     }
 
     /** glMultMatrix, glOrtho and glFrustum (and translate/rotate/scale) in the texture or projection mode; false in the model-view mode. */
@@ -4659,6 +4695,15 @@ public final class RenderContext {
             }
         }
         return null;
+    }
+
+    /** What a glowing entity's buffers wrap, or null. */
+    public static MultiBufferSource behindOutline(MultiBufferSource outline) {
+        try {
+            return OUTLINE_SOURCE == null ? null : (MultiBufferSource) OUTLINE_SOURCE.get(outline);
+        } catch (IllegalAccessException e) {
+            return null;
+        }
     }
 
     // ------------------------------------------------------------------ glTexGen

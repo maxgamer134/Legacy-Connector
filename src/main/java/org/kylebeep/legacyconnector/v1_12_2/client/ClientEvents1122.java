@@ -148,9 +148,12 @@ public final class ClientEvents1122 {
         bus.addListener(net.neoforged.bus.api.EventPriority.LOWEST, (net.neoforged.neoforge.client.event.ClientTickEvent.Pre e) -> ReplacedKeys1122.tick());
         bus.addListener((net.neoforged.neoforge.client.event.ClientTickEvent.Post e) -> tickMusic());
         bus.addListener((net.neoforged.neoforge.client.event.ClientTickEvent.Post e) -> postPushOut());
-        bus.addListener((net.neoforged.neoforge.client.event.ClientTickEvent.Post e) -> legacyconnector.v1_12_2.net.minecraft.client.renderer.RenderGlobal.mcc$countClouds());
+        bus.addListener((net.neoforged.neoforge.client.event.ClientTickEvent.Post e) -> legacyconnector.v1_12_2.net.minecraft.client.renderer.RenderGlobal.mcc$tick());
         bus.addListener((net.neoforged.neoforge.client.event.ClientTickEvent.Post e) -> tickRenderer());
         bus.addListener((net.neoforged.neoforge.client.event.ClientTickEvent.Post e) -> MeshReplaced1122.look());
+        bus.addListener((net.neoforged.neoforge.event.level.LevelEvent.Unload e) -> {
+            if (e.getLevel().isClientSide()) legacyconnector.v1_12_2.net.minecraftforge.client.MinecraftForgeClient.clearRenderCache();
+        });
         bus.addListener(net.neoforged.bus.api.EventPriority.LOWEST, org.kylebeep.legacyconnector.v1_7_10.client.LegacyFog::keepFogColor);
         bus.addListener((net.neoforged.neoforge.client.event.ClientTickEvent.Post e) -> ClientGui1122.tickManual());
         bus.addListener((net.neoforged.neoforge.client.event.ScreenEvent.Opening e) -> ClientGui1122.leaveAssigned(e.getNewScreen()));
@@ -711,6 +714,12 @@ public final class ClientEvents1122 {
             return new EntityFrame(at, moved.y, atCamera(pose, posed), before);
         }
 
+        /** The pose a frame opened for this event would have. */
+        static com.mojang.blaze3d.vertex.PoseStack poseAtCamera(net.neoforged.neoforge.client.event.RenderPlayerEvent.Pre e, float partial, double[] at) {
+            var moved = moved(e.getRenderer(), e.getEntity(), partial);
+            return ClientEvents1122.atCamera(e.getPoseStack(), new double[] {at[0] + moved.x, at[1] + moved.y, at[2] + moved.z});
+        }
+
         /**
          * The y of a RenderLivingEvent: 1.12's RenderPlayer took 2/16 off a sneaking player before RenderLivingBase posted it, after its own
          * RenderPlayerEvent, which has {@code at}.
@@ -927,6 +936,19 @@ public final class ClientEvents1122 {
             legacyconnector.v1_12_2.net.minecraftforge.client.ForgeHooksClient.setRenderPass(0);
             if (preDone) renderer.mcc$drawAfterPre(player, at[0], at[1], at[2], yaw, partial);
             else renderer.doRender(player, at[0], at[1], at[2], yaw, partial);
+            if (e.getMultiBufferSource() instanceof net.minecraft.client.renderer.OutlineBufferSource outline) {
+                // glowing: once more for the outline, from the matrix this frame began with
+                var place = EntityFrame.poseAtCamera(e, partial, at);
+                OutlinePass1122.draw(outline, e.getEntity().getTeamColor(), manager, renderer, shape -> {
+                    RenderContext.beginWorld(place, shape, e.getPackedLight(), OverlayTexture.NO_OVERLAY);
+                    RenderContext.setFog(false);
+                    try {
+                        renderer.doRender(player, at[0], at[1], at[2], yaw, partial);
+                    } finally {
+                        RenderContext.end();
+                    }
+                });
+            }
             return true;
         } catch (RuntimeException | LinkageError ex) {
             RenderErrors1122.report("running the player renderer " + renderer.getClass().getName(), ex);
@@ -978,6 +1000,8 @@ public final class ClientEvents1122 {
         if (renderer != null) org.kylebeep.legacyconnector.core.client.LegacyShadows.remember(renderer, renderer.mcc$shadowSize());
         var frame = EntityFrame.open(e.getPoseStack(), e.getEntity(), partial, moved(e.getRenderer(), e.getEntity(), partial));
         double[] at = frame.at();
+        var before = org.kylebeep.legacyconnector.core.client.CarriedPoses.Frame.of(frame.pose());
+        org.kylebeep.legacyconnector.core.client.CarriedPoses.Frame left;
         RenderContext.beginWorld(frame.pose(), e.getMultiBufferSource(), e.getPackedLight(), OverlayTexture.NO_OVERLAY);
         RenderContext.setCull(true);
         try (frame) {
@@ -996,11 +1020,14 @@ public final class ClientEvents1122 {
             if (renderer != null && renderer.getMainModel() instanceof legacyconnector.v1_12_2.net.minecraft.client.model.ModelBiped biped) {
                 hideParts(biped, e.getRenderer().getModel());
             }
+            left = org.kylebeep.legacyconnector.core.client.CarriedPoses.Frame.of(frame.pose()); // what the handlers left, before the frame ends and pops it
             RenderContext.setCull(false); // the specials were drawn with the model, culling off
             if (wants(RenderPlayerEvent.Specials.Pre.class)) post(new RenderPlayerEvent.Specials.Pre(player, renderer, partial), "player specials");
         } finally {
             RenderContext.end();
         }
+        // a player scaled or turned between the two events: for the game's model too, until onPlayerPost
+        org.kylebeep.legacyconnector.core.client.CarriedPoses.carry(e.getPoseStack(), before, left);
     }
 
     /**
@@ -1022,6 +1049,7 @@ public final class ClientEvents1122 {
     }
 
     private static void onPlayerPost(net.neoforged.neoforge.client.event.RenderPlayerEvent.Post e) {
+        org.kylebeep.legacyconnector.core.client.CarriedPoses.drop(e.getPoseStack());
         if (!wants(RenderPlayerEvent.Post.class) && !wants(RenderPlayerEvent.Specials.Post.class)) return;
         if (!(EntityBridge1122.wrap(e.getEntity()) instanceof legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer player)) return;
         float partial = e.getPartialTick();

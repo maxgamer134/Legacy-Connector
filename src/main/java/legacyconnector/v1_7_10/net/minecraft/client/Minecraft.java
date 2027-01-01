@@ -219,6 +219,13 @@ public class Minecraft {
         return mc().options.forceUnicodeFont().get();
     }
 
+    /** Now when already there. 1.7.10 ran its tasks at the start of a frame, before the ticks: one may draw into a framebuffer of its own as a tick event may. */
+    private void mcc$onClientThread(Runnable task) {
+        Runnable drawing = () -> org.kylebeep.legacyconnector.v1_7_10.client.TickDrawing.during(task);
+        if (mc().isSameThread()) drawing.run();
+        else mc().execute(drawing);
+    }
+
     /** The same for a task without a result. */
     public com.google.common.util.concurrent.ListenableFuture addScheduledTask(Runnable task) {
         return addScheduledTask(java.util.concurrent.Executors.callable(task));
@@ -234,8 +241,7 @@ public class Minecraft {
                 future.setException(t);
             }
         };
-        if (mc().isSameThread()) run.run();
-        else mc().execute(run);
+        mcc$onClientThread(run);
         return future;
     }
 
@@ -247,8 +253,7 @@ public class Minecraft {
         @Override
         public boolean offer(java.util.concurrent.FutureTask<?> task) {
             if (task == null) return false;
-            if (mc().isSameThread()) task.run();
-            else mc().execute(task);
+            mcc$onClientThread(task);
             return true;
         }
 

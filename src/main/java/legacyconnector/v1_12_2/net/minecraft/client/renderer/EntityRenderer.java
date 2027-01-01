@@ -391,6 +391,7 @@ public class EntityRenderer implements legacyconnector.v1_12_2.net.minecraft.cli
         if (view == null && com.mojang.blaze3d.systems.RenderSystem.getShaderFogColor() != null) {
             GlStateManager.glFog(2918, java.nio.FloatBuffer.wrap(com.mojang.blaze3d.systems.RenderSystem.getShaderFogColor().clone()));
         }
+        if (black) org.kylebeep.legacyconnector.v1_7_10.client.LegacyFog.blackColor();
     }
 
     /** A name plate facing the viewer: a dark background and the text, seen through blocks unless the entity sneaks. */

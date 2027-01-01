@@ -172,4 +172,26 @@ class WorldPassParts1122Test {
         assertNull(LegacyFog.worldFog());
         assertEquals(0.5F, RenderSystem.getShaderFogColor()[0]);
     }
+
+    /** A fog that ends right before the eye hides everything; rounded to none it hid nothing. */
+    @Test
+    void aFogThatEndsAtTheEyeStaysOne() {
+        LegacyFog.setRange(0.0F, 0.01F);
+        assertEquals(0.0F, LegacyFog.worldFog().start());
+        assertEquals(0.01F, LegacyFog.worldFog().end(), 1.0E-3F);
+        LegacyFog.setRange(0.0F, 47.9F);
+        assertEquals(48.0F, LegacyFog.worldFog().end(), "a far one in steps of a quarter, for few render types");
+    }
+
+    /** What is drawn in the black fog may be handed to the graphics card when the frame has its own colour again. */
+    @Test
+    void theBlackFogIsNotToldByTheFramesColour() throws Exception {
+        var renderer = org.kylebeep.legacyconnector.Allocated.of(EntityRenderer.class);
+        renderer.setupFogColor(true);
+        var fog = LegacyFog.worldFog();
+        assertNotNull(fog);
+        assertArrayEquals(new float[] {0.0F, 0.0F, 0.0F}, new float[] {fog.r(), fog.g(), fog.b()});
+        renderer.setupFogColor(false);
+        assertNull(LegacyFog.worldFog());
+    }
 }

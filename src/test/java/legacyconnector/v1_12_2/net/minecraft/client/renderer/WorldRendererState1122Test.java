@@ -55,7 +55,7 @@ class WorldRendererState1122Test {
             RenderGlobal held = Minecraft.mcc$get$renderGlobal(client);
             assertEquals(41, held.cloudTickCounter);
             Allocated.set(level, net.minecraft.client.renderer.LevelRenderer.class, "ticks", 57);
-            RenderGlobal.mcc$countClouds(); // what the client tick runs
+            RenderGlobal.mcc$tick(); // what the client tick runs
             assertEquals(57, held.cloudTickCounter, "a mod that kept the object sees the ticks go on");
             assertEquals(57, Minecraft.mcc$get$renderGlobal(client).cloudTickCounter);
         } finally {

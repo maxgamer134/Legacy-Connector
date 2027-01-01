@@ -240,4 +240,26 @@ class ClientArraysPointers1710Test {
         ClientArrays.setPointer(ClientArrays.VERTEX_ARRAY, 3, GL11.GL_FLOAT, 0, data);
         return new java.lang.ref.WeakReference<>(data);
     }
+
+    /** glBindVertexArray: each object has pointers and switches of its own, and those of none come back. */
+    @Test
+    void aVertexArrayObjectKeepsItsPointers() {
+        ClientArrays.setPointer(ClientArrays.VERTEX_ARRAY, 3, DOUBLE, 0, DoubleBuffer.wrap(new double[] {1, 2, 3}));
+        int object = org.kylebeep.legacyconnector.core.glsl.UserAttributes.genVertexArray();
+        org.kylebeep.legacyconnector.core.glsl.UserAttributes.bindVertexArray(object);
+        try {
+            assertEquals(0.0F, ClientArrays.arrayValue(ClientArrays.VERTEX_ARRAY, 0, 0), "a new one has nothing on");
+            ClientArrays.enable(ClientArrays.VERTEX_ARRAY, true);
+            ClientArrays.setPointer(ClientArrays.VERTEX_ARRAY, 3, DOUBLE, 0, DoubleBuffer.wrap(new double[] {7, 8, 9}));
+            org.kylebeep.legacyconnector.core.glsl.UserAttributes.bindVertexArray(0);
+            assertEquals(1.0F, ClientArrays.arrayValue(ClientArrays.VERTEX_ARRAY, 0, 0));
+            ClientArrays.enable(ClientArrays.VERTEX_ARRAY, false);
+            org.kylebeep.legacyconnector.core.glsl.UserAttributes.bindVertexArray(object);
+            assertEquals(7.0F, ClientArrays.arrayValue(ClientArrays.VERTEX_ARRAY, 0, 0), "on, whatever was switched without it");
+        } finally {
+            org.kylebeep.legacyconnector.core.glsl.UserAttributes.deleteVertexArray(object);
+        }
+        ClientArrays.enable(ClientArrays.VERTEX_ARRAY, true);
+        assertEquals(1.0F, ClientArrays.arrayValue(ClientArrays.VERTEX_ARRAY, 0, 0), "the deleted one was bound: none is now");
+    }
 }

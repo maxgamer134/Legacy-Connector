@@ -15,7 +15,7 @@ public abstract class LivingRenderCarriedPoseMixin1710 {
     @WrapMethod(method = "render(Lnet/minecraft/world/entity/LivingEntity;FFLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V")
     private void legacyconnector$carriedPose(LivingEntity entity, float yaw, float partialTick, PoseStack pose, MultiBufferSource buffers, int light,
             Operation<Void> original) {
-        Object draw = CarriedPoses.open(pose);
+        Object draw = CarriedPoses.open(pose, entity);
         try {
             original.call(entity, yaw, partialTick, pose, buffers, light);
         } finally {

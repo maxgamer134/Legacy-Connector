@@ -72,10 +72,12 @@ public final class UserAttributes {
     }
 
     public static synchronized void bindVertexArray(int id) {
+        ClientArrays.bindVertexArray(id);
         current = id == 0 ? DEFAULT : VAOS.computeIfAbsent(id, k -> new Vao());
     }
 
     public static synchronized void deleteVertexArray(int id) {
+        ClientArrays.deleteVertexArray(id);
         Vao v = VAOS.remove(id);
         if (v != null && v == current) current = DEFAULT;
     }

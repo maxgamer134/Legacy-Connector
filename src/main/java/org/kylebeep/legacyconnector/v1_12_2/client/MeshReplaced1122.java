@@ -44,8 +44,8 @@ public final class MeshReplaced1122 {
         return active;
     }
 
-    /** Each client tick, on its thread. */
-    static void look() {
+    /** Each client tick, and before legacy code has chunks built anew: it may have put the renderer in just now. */
+    public static void look() {
         active = current() != null;
     }
 
@@ -89,6 +89,35 @@ public final class MeshReplaced1122 {
         if (!active || model == null || level == null) return model;
         BlockRendererDispatcher dispatcher = current();
         return dispatcher == null ? model : of(dispatcher, model, level, pos, state);
+    }
+
+    /** The model {@code BlockRenderDispatcher.renderBatched} draws on this thread in place of the one it looks up for the state. */
+    private static final ThreadLocal<BakedModel> DRAWN = new ThreadLocal<>();
+
+    /**
+     * Draws a block of the game's own chunk compiler: it takes the layers from the model {@link #of} gave, but {@code renderBatched} looks the model of the
+     * state up again. {@code model} is the one to draw then, null for the block's own.
+     */
+    public static void drawing(BakedModel model, Runnable draw) {
+        if (model == null) {
+            draw.run();
+            return;
+        }
+        BakedModel before = DRAWN.get();
+        DRAWN.set(model);
+        try {
+            draw.run();
+        } finally {
+            if (before == null) DRAWN.remove();
+            else DRAWN.set(before);
+        }
+    }
+
+    /** In {@code renderBatched}: the model to draw, {@code own} unless {@link #drawing} says another. */
+    public static BakedModel drawn(BakedModel own) {
+        if (!active) return own;
+        BakedModel model = DRAWN.get();
+        return model == null ? own : model;
     }
 
     static BakedModel of(BlockRendererDispatcher dispatcher, BakedModel model, BlockAndTintGetter level, BlockPos pos, BlockState state) {

@@ -42,12 +42,32 @@ public class MinecraftForgeClient {
         if (bit >= 0 && bit < 8) stencilBits |= 1 << bit;
     }
 
+    /** Forge's: one cache for a world and a cube of 16 blocks, kept for a second, or until the cube is built anew. */
+    private static final com.google.common.cache.Cache<org.apache.commons.lang3.tuple.Pair<legacyconnector.v1_12_2.net.minecraft.world.World, legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos>,
+            legacyconnector.v1_12_2.net.minecraft.world.ChunkCache> regionCache = com.google.common.cache.CacheBuilder.newBuilder().maximumSize(500).concurrencyLevel(5)
+            .expireAfterAccess(1, java.util.concurrent.TimeUnit.SECONDS).build();
+
+    public static void onRebuildChunk(legacyconnector.v1_12_2.net.minecraft.world.World world, legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos position,
+            legacyconnector.v1_12_2.net.minecraft.world.ChunkCache cache) {
+        regionCache.put(org.apache.commons.lang3.tuple.Pair.of(world, position), cache);
+    }
+
+    public static void clearRenderCache() {
+        regionCache.invalidateAll();
+        regionCache.cleanUp();
+    }
+
     /** The blocks around a position as a chunk cache (what 1.12 handed block renderers: the render chunk with a one-block border). */
     public static legacyconnector.v1_12_2.net.minecraft.world.ChunkCache getRegionRenderCache(legacyconnector.v1_12_2.net.minecraft.world.World world,
             legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos pos) {
         int x = pos.getX() & ~15, y = pos.getY() & ~15, z = pos.getZ() & ~15;
-        return new legacyconnector.v1_12_2.net.minecraft.world.ChunkCache(world, new legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos(x - 1, y - 1, z - 1),
+        var key = org.apache.commons.lang3.tuple.Pair.of(world, new legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos(x, y, z));
+        var kept = regionCache.getIfPresent(key);
+        if (kept != null) return kept;
+        var made = new legacyconnector.v1_12_2.net.minecraft.world.ChunkCache(world, new legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos(x - 1, y - 1, z - 1),
                 new legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos(x + 16, y + 16, z + 16), 1);
+        regionCache.put(key, made);
+        return made;
     }
 
     private static final java.util.Map<legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation, java.util.function.Supplier<java.awt.image.BufferedImage>>

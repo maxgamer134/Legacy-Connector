@@ -175,9 +175,10 @@ public class LegacyEntityRenderer1122 extends EntityRenderer<Entity> implements 
 
     /** Runs the legacy renderer of {@code legacy} (the view of {@code entity}); false when there is none or it failed (or is disabled). */
     protected boolean drawLegacy(legacyconnector.v1_12_2.net.minecraft.entity.Entity legacy, Entity entity, float partialTicks, PoseStack pose,
-            MultiBufferSource buffers, int light) {
+            MultiBufferSource given, int light) {
         boolean drawn = false;
         names = null;
+        MultiBufferSource buffers = OutlinePass1122.picture(given);
         if (legacy != null) {
             RenderManager manager = RenderManager.mcc$instance();
             Render<legacyconnector.v1_12_2.net.minecraft.entity.Entity> renderer = manager.getEntityRenderObject(legacy);
@@ -192,7 +193,7 @@ public class LegacyEntityRenderer1122 extends EntityRenderer<Entity> implements 
                 // 1.12 tinted a hurt entity only in RenderLivingBase, between setBrightness and unsetBrightness, by the entity that renderer draws
                 int overlay = OverlayTexture.NO_OVERLAY;
                 boolean later = false, defer = LatePasses.defers(buffers);
-                int given = light;
+                int ownLight = light;
                 RenderContext.beginWorld(pose, buffers, light, overlay, RenderContext.KIND_WORLD, org.kylebeep.legacyconnector.v1_12_2.compat.OrbBoomPasses1122.needed(renderer));
                 RenderContext.startCulled(); // a living entity's renderer switches it off
                 var asked = org.kylebeep.legacyconnector.client.HostedNames.of(entity, this, pose, buffers, light, partialTicks);
@@ -225,7 +226,10 @@ public class LegacyEntityRenderer1122 extends EntityRenderer<Entity> implements 
                     pose.popPose();
                     RenderContext.end();
                 }
-                if (later) LatePasses.add(entity, pose, (p, b) -> org.kylebeep.legacyconnector.client.HostedNames.again(asked, () -> drawLegacy(legacy, entity, partialTicks, p, b, given)));
+                if (later) LatePasses.add(entity, pose, (p, b) -> org.kylebeep.legacyconnector.client.HostedNames.again(asked, () -> drawLegacy(legacy, entity, partialTicks, p, b, ownLight)));
+                if (drawn && given instanceof net.minecraft.client.renderer.OutlineBufferSource outline) {
+                    outlined(outline, manager, renderer, legacy, entity, partialTicks, pose, light, x, y, z);
+                }
                 if (drawn && renderer.isMultipass()) {
                     int passLight = light;
                     boolean putOff = later;
@@ -236,6 +240,33 @@ public class LegacyEntityRenderer1122 extends EntityRenderer<Entity> implements 
             }
         }
         return drawn;
+    }
+
+    /** A glowing entity once more, for its outline ({@link OutlinePass1122}): one call of its renderer, in the first pass and without fog, as RenderGlobal made it. */
+    private static void outlined(net.minecraft.client.renderer.OutlineBufferSource outline, RenderManager manager, Render<legacyconnector.v1_12_2.net.minecraft.entity.Entity> renderer,
+            legacyconnector.v1_12_2.net.minecraft.entity.Entity legacy, Entity entity, float partialTicks, PoseStack pose, int light, double x, double y, double z) {
+        OutlinePass1122.draw(outline, entity.getTeamColor(), manager, renderer, shape -> {
+            RenderContext.beginWorld(pose, shape, light, OverlayTexture.NO_OVERLAY);
+            RenderContext.startCulled();
+            RenderContext.setFog(false);
+            boolean outerAsks = managerAsks(false);
+            pose.pushPose();
+            try {
+                legacyconnector.v1_12_2.net.minecraft.client.renderer.Tessellator.mcc$reset();
+                pose.translate(-x, -y, -z);
+                legacyconnector.v1_12_2.net.minecraftforge.client.ForgeHooksClient.setRenderPass(0);
+                renderer.doRender(legacy, x, y, z, Mth.lerp(partialTicks, entity.yRotO, entity.getYRot()), partialTicks);
+            } catch (RuntimeException | LinkageError e) {
+                RenderContext.failed();
+                RenderErrors1122.report("drawing the outline with the entity renderer " + renderer.getClass().getName(), e);
+            } finally {
+                legacyconnector.v1_12_2.net.minecraftforge.client.ForgeHooksClient.setRenderPass(-1);
+                managerAsks(outerAsks);
+                legacyconnector.v1_12_2.net.minecraft.client.renderer.Tessellator.mcc$reset();
+                pose.popPose();
+                RenderContext.end();
+            }
+        });
     }
 
     @Override

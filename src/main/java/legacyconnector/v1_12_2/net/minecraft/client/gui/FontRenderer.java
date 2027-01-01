@@ -195,6 +195,7 @@ public class FontRenderer implements legacyconnector.v1_12_2.net.minecraft.clien
         posX = x;
         posY = y;
         renderStringAtPos(text, dropShadow);
+        RenderContext.mcc$glyphsDone();
         return (int) posX;
     }
 
@@ -341,6 +342,7 @@ public class FontRenderer implements legacyconnector.v1_12_2.net.minecraft.clien
             var vc = buffers.getBuffer(net.minecraft.client.renderer.RenderType.text(r.locationFontTexture.mcc$modern()));
             float u = index % 16 * 8, v = index / 16 * 8, k = italic ? 1.0F : 0.0F, f = width - 0.01F;
             int color = gui != null ? -1 : r.mcc$color(); // in a screen the GL colour multiplies what is drawn
+            if (gui != null) RenderContext.mcc$glyphsWait(gui); // drawn while that colour is still set
             float x = r.posX, y = r.posY;
             vc.addVertex(matrix, x + k, y, 0.0F).setColor(color).setUv(u / 128.0F, v / 128.0F).setLight(light);
             vc.addVertex(matrix, x - k, y + 7.99F, 0.0F).setColor(color).setUv(u / 128.0F, (v + 7.99F) / 128.0F).setLight(light);

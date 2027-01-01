@@ -126,4 +126,28 @@ class CarriedPosesTest {
         shrink(stack); // an event nobody draws for
         assertTrue(own.equals(stack.last().pose(), 1e-5F));
     }
+
+    /** A player's own event comes before the living renderer's draw begins, and its Post after that one ended. */
+    @Test
+    void aPlayersTwoDrawsAreOne() {
+        var stack = atEntity();
+        var own = new Matrix4f(stack.last().pose());
+        Object player = new Object();
+        Object outer = CarriedPoses.open(stack, player);
+        shrink(stack);
+        var shrunk = new Matrix4f(stack.last().pose());
+        Object inner = CarriedPoses.open(stack, player);
+        assertTrue(own.equals(CarriedPoses.held(stack).own(), 1e-5F), "its place, for the inner events");
+        assertEquals(0.5F, CarriedPoses.held(stack).left().pose().m00(), 1e-5F);
+        CarriedPoses.drop(stack); // the inner Post: nothing of its own
+        assertTrue(shrunk.equals(stack.last().pose(), 1e-5F), "still small");
+        CarriedPoses.close(inner);
+        assertTrue(shrunk.equals(stack.last().pose(), 1e-5F));
+        Object rider = CarriedPoses.open(stack, new Object());
+        assertEquals(null, CarriedPoses.held(stack), "another's draw");
+        CarriedPoses.close(rider);
+        CarriedPoses.drop(stack);
+        assertTrue(own.equals(stack.last().pose(), 1e-5F));
+        CarriedPoses.close(outer);
+    }
 }

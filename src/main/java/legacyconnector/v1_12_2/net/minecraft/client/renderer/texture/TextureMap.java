@@ -59,13 +59,23 @@ public class TextureMap extends AbstractTexture implements ITickableTextureObjec
         missingImage.mcc$sync(Sprites1122.sprite("missingno"));
     }
 
-    /** The modern atlas is loaded by the game; legacy code that asks to load this map only gets its populator run. */
+    /** The modern block atlas is loaded by the game; a map of a mod's own is filled by its populator and stitched here, as in 1.12.2. */
     @Override
     public void loadTexture(IResourceManager resourceManager) throws IOException {
         if (iTextureMapPopulator != null) loadSprites(resourceManager, iTextureMapPopulator);
     }
 
     public void loadSprites(IResourceManager resourceManager, ITextureMapPopulator iconCreatorIn) {
+        if (this != blocks) {
+            synchronized (this) {
+                mapRegisteredSprites.clear();
+            }
+            legacyconnector.v1_12_2.net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(new legacyconnector.v1_12_2.net.minecraftforge.client.event.TextureStitchEvent.Pre(this));
+            iconCreatorIn.registerSprites(this);
+            deleteGlTexture();
+            loadTextureAtlas(resourceManager);
+            return;
+        }
         mapRegisteredSprites.clear();
         superseded.clear();
         iconCreatorIn.registerSprites(this);
@@ -73,8 +83,95 @@ public class TextureMap extends AbstractTexture implements ITickableTextureObjec
     }
 
     public void loadTextureAtlas(IResourceManager resourceManager) {
-        mcc$synchronize();
+        if (this == blocks) mcc$synchronize();
+        else mcc$stitchOwn(resourceManager);
     }
+
+    /** A map of a mod's own has been stitched into a texture of its own. */
+    private boolean mcc$stitched;
+
+    /** 1.12.2's {@code loadTextureAtlas} and {@code finishLoading}: every registered sprite is read, placed on one sheet and uploaded. */
+    private void mcc$stitchOwn(IResourceManager manager) {
+        int max = mcc$largestSheet();
+        Stitcher stitcher = new Stitcher(max, max, 0, mipmapLevels);
+        synchronized (this) {
+            mapUploadedSprites.clear();
+        }
+        listAnimatedSprites.clear();
+        java.util.Set<String> done = new java.util.HashSet<>();
+        for (TextureAtlasSprite sprite : mcc$registeredSprites()) mcc$readOwn(stitcher, manager, sprite, done);
+        int[][] missing = new int[mipmapLevels + 1][];
+        missing[0] = TextureUtil.MISSING_TEXTURE_DATA;
+        missingImage.mcc$ofOwnMap();
+        missingImage.setIconWidth(16);
+        missingImage.setIconHeight(16);
+        missingImage.setFramesTextureData(Lists.newArrayList(new int[][][] {missing}));
+        missingImage.generateMipmaps(mipmapLevels);
+        stitcher.addSprite(missingImage);
+        stitcher.doStitch();
+        mcc$sheet(stitcher.getCurrentWidth(), stitcher.getCurrentHeight());
+        Map<String, TextureAtlasSprite> left;
+        synchronized (this) {
+            left = Maps.newHashMap(mapRegisteredSprites);
+        }
+        for (TextureAtlasSprite sprite : stitcher.getStichSlots()) {
+            left.remove(sprite.getIconName());
+            synchronized (this) {
+                mapUploadedSprites.put(sprite.getIconName(), sprite);
+            }
+            mcc$place(sprite);
+            if (sprite.hasAnimationMetadata()) listAnimatedSprites.add(sprite);
+        }
+        for (TextureAtlasSprite sprite : left.values()) sprite.copyFrom(missingImage);
+        mcc$stitched = true;
+        legacyconnector.v1_12_2.net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(new legacyconnector.v1_12_2.net.minecraftforge.client.event.TextureStitchEvent.Post(this));
+    }
+
+    // the three steps that need the graphics card
+
+    int mcc$largestSheet() {
+        return legacyconnector.v1_12_2.net.minecraft.client.Minecraft.getGLMaximumTextureSize();
+    }
+
+    void mcc$sheet(int width, int height) {
+        TextureUtil.allocateTextureImpl(getGlTextureId(), mipmapLevels, width, height);
+        TextureUtil.bindTexture(getGlTextureId());
+    }
+
+    void mcc$place(TextureAtlasSprite sprite) {
+        TextureUtil.uploadTextureMipmap(sprite.getFrameTextureData(0), sprite.getIconWidth(), sprite.getIconHeight(), sprite.getOriginX(), sprite.getOriginY(), false, false);
+    }
+
+    /** One sprite of a mod's own map, after those it needs: from the class itself when it has a loader, else from its file. One without a file shows the missing picture. */
+    private void mcc$readOwn(Stitcher stitcher, IResourceManager manager, TextureAtlasSprite sprite, java.util.Set<String> done) {
+        if (!done.add(sprite.getIconName())) return;
+        for (ResourceLocation needed : sprite.getDependencies()) {
+            if (!mapRegisteredSprites.containsKey(needed.toString())) registerSprite(needed);
+            mcc$readOwn(stitcher, manager, mapRegisteredSprites.get(needed.toString()), done);
+        }
+        ResourceLocation file = getResourceLocation(sprite);
+        sprite.mcc$ofOwnMap();
+        try {
+            if (sprite.hasCustomLoader(manager, file)) {
+                if (sprite.load(manager, file, l -> mapRegisteredSprites.get(l.toString()))) return;
+            } else {
+                PngSizeInfo size = PngSizeInfo.makeFromResource(manager.getResource(file));
+                try (var resource = manager.getResource(file)) {
+                    boolean animated = resource.getMetadata("animation") != null;
+                    if (!animated && size.pngWidth != size.pngHeight) throw new IOException("broken aspect ratio and not an animation");
+                    sprite.loadSprite(size, animated);
+                    sprite.loadSpriteFrames(resource, mipmapLevels + 1);
+                }
+            }
+        } catch (IOException | RuntimeException e) {
+            LOGGER.warn("The sprite {} of a mod's own texture map has no usable picture: {}", file, e.toString());
+            return;
+        }
+        sprite.generateMipmaps(mipmapLevels);
+        stitcher.addSprite(sprite);
+    }
+
+    private static final org.slf4j.Logger LOGGER = org.slf4j.LoggerFactory.getLogger("LegacyConnector/Textures");
 
     public ResourceLocation getResourceLocation(ResourceLocation location, int level) {
         return level == 0 ? new ResourceLocation(location.getNamespace(), String.format("%s/%s%s", basePath, location.getPath(), ".png"))
@@ -105,9 +202,10 @@ public class TextureMap extends AbstractTexture implements ITickableTextureObjec
         if (this != blocks) {
             synchronized (this) {
                 sprite = mapUploadedSprites.get(iconName);
-                if (sprite == null) sprite = mapRegisteredSprites.get(iconName);
+                if (sprite == null && !mcc$stitched) sprite = mapRegisteredSprites.get(iconName);
             }
             if (sprite == null) return getMissingSprite();
+            if (mcc$stitched) return sprite;
             sprite.mcc$modern(); // finds its place
             return sprite;
         }
@@ -128,6 +226,12 @@ public class TextureMap extends AbstractTexture implements ITickableTextureObjec
 
     /** The sprites whose class redraws them; the modern atlas animates all others. */
     public void updateAnimations() {
+        if (this != blocks) {
+            if (listAnimatedSprites.isEmpty()) return;
+            TextureUtil.bindTexture(getGlTextureId());
+            for (TextureAtlasSprite sprite : listAnimatedSprites) sprite.updateAnimation();
+            return;
+        }
         for (TextureAtlasSprite sprite : new java.util.ArrayList<>(listAnimatedSprites)) {
             var atlas = Sprites1122.blockAtlas();
             if (atlas != null) {
@@ -187,14 +291,16 @@ public class TextureMap extends AbstractTexture implements ITickableTextureObjec
                 mapRegisteredSprites.put(name, sprite);
                 made = sprite; // newly registered: 1.12 made it here
             }
-            Sprites1122.register(name);
+            if (this == blocks) Sprites1122.register(name);
         }
         if (made != null && org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesRender1122b.SPRITE_REGISTERED.listed()) org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesRender1122b.fire(org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesRender1122b.SPRITE_REGISTERED, this, made); // coremod hook site (no-op unless listed)
         return sprite;
     }
 
+    /** A mod's own map moves its sprites here; the game's moves with the modern atlas. */
     @Override
     public void tick() {
+        if (this != blocks) updateAnimations();
     }
 
     public void setMipmapLevels(int mipmapLevelsIn) {
@@ -271,6 +377,7 @@ public class TextureMap extends AbstractTexture implements ITickableTextureObjec
             if (existing != null && !superseded.contains(existing)) superseded.add(existing);
             mapRegisteredSprites.put(name, entry);
         }
+        if (this != blocks) return true;
         Sprites1122.register(name);
         org.kylebeep.legacyconnector.v1_12_2.client.OwnSpriteTicks1122.registered(entry);
         return true;
@@ -285,18 +392,25 @@ public class TextureMap extends AbstractTexture implements ITickableTextureObjec
         return basePath;
     }
 
+    /** The block atlas has as many smaller pictures as the game is set to ({@code Minecraft.init} and the option gave it the number). */
     public int getMipmapLevels() {
+        if (this == blocks) {
+            var game = net.minecraft.client.Minecraft.getInstance();
+            if (game != null && game.options != null) mipmapLevels = game.options.mipmapLevels().get();
+        }
         return mipmapLevels;
     }
 
     @Override
     public int getGlTextureId() {
+        if (this != blocks) return super.getGlTextureId();
         var atlas = Sprites1122.blockAtlas();
         return atlas == null ? 0 : atlas.getId();
     }
 
     @Override
     public void deleteGlTexture() {
+        if (this != blocks) super.deleteGlTexture();
     }
 
     /** Whether the block atlas has the game's own filters: no mod's setBlurMipmap is in effect. */

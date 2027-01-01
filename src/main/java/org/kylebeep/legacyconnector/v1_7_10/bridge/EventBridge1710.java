@@ -1658,12 +1658,15 @@ public final class EventBridge1710 {
                 var shown = legacyRenderPlayer();
                 org.kylebeep.legacyconnector.core.client.LegacyShadows.remember(shown, shown.mcc$shadowSize());
                 var pre = new legacyconnector.v1_7_10.net.minecraftforge.client.event.RenderPlayerEvent.Pre(player, shown, partial, x, y, z);
-                boolean canceled = postInWorld(pre, e.getPoseStack(), e.getMultiBufferSource(), e.getPackedLight(), at, shift);
+                var frames = new org.kylebeep.legacyconnector.core.client.CarriedPoses.Frame[2];
+                boolean canceled = postInWorld(pre, e.getPoseStack(), e.getMultiBufferSource(), e.getPackedLight(), at, shift, frames, null);
                 org.kylebeep.legacyconnector.core.client.LegacyShadows.forward(e.getRenderer(), shown, shown.mcc$shadowSize());
                 if (canceled) {
                     e.setCanceled(true);
                     return;
                 }
+                // a player scaled or turned between the two events: also for the game's model, until Post
+                if (frames[1] != null) org.kylebeep.legacyconnector.core.client.CarriedPoses.carry(e.getPoseStack(), frames[0], frames[1]);
                 var renderer = legacyRenderPlayer();
                 boolean drawn = legacyconnector.v1_7_10.net.minecraft.client.renderer.entity.RenderPlayer.mcc$partsReplaced(renderer.modelBipedMain)
                         ? org.kylebeep.legacyconnector.v1_7_10.client.LegacyPlayerRendererOverride.drawBound(renderer, e.getEntity(), partial,
@@ -1673,6 +1676,7 @@ public final class EventBridge1710 {
                 if (drawn) {
                     // a handler bound its own model parts: 1.7.10 drew the player through them; the modern post event will not come, so it is posted here
                     e.setCanceled(true);
+                    org.kylebeep.legacyconnector.core.client.CarriedPoses.drop(e.getPoseStack());
                     postInWorld(new legacyconnector.v1_7_10.net.minecraftforge.client.event.RenderPlayerEvent.Post(player, renderer, partial, x, y, z),
                             e.getPoseStack(), e.getMultiBufferSource(), e.getPackedLight(), at, shift);
                     return;
@@ -1693,6 +1697,7 @@ public final class EventBridge1710 {
             replacedHatPlayer = null;
             var shownModel = shownPlayerModel();
             if (shownModel != null) shownModel.aimedBow = false; // as RenderPlayer did, before the event
+            org.kylebeep.legacyconnector.core.client.CarriedPoses.drop(e.getPoseStack());
             if (!wants(forge(), legacyconnector.v1_7_10.net.minecraftforge.client.event.RenderPlayerEvent.Post.class)) return;
             if (!(EntityBridge.wrap(e.getEntity()) instanceof legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayer player)) return;
             float partial = e.getPartialTick();
@@ -1713,14 +1718,15 @@ public final class EventBridge1710 {
         // (every living entity drawn, every frame: nothing is computed or wrapped unless a legacy listener wants the event)
         gameBus.addListener((net.neoforged.neoforge.client.event.RenderLivingEvent.Pre<?, ?> e) -> {
             if (!wants(forge(), legacyconnector.v1_7_10.net.minecraftforge.client.event.RenderLivingEvent.Pre.class)) return;
-            double[] at = legacyLivingPos(e.getPoseStack(), e.getEntity(), e.getPartialTick());
+            var held = org.kylebeep.legacyconnector.core.client.CarriedPoses.held(e.getPoseStack()); // a player's: what the RenderPlayerEvent.Pre handlers left
+            double[] at = legacyLivingPos(held == null ? e.getPoseStack().last().pose() : held.own(), e.getEntity(), e.getPartialTick());
             double[] shift = originShift(at, e.getPartialTick());
             var legacy = livingRenderEvent(e.getEntity(), true, new double[] {at[0] - shift[0], at[1] - shift[1], at[2] - shift[2]});
             if (legacy == null) return;
             var shown = legacy.renderer;
             if (shown != null) org.kylebeep.legacyconnector.core.client.LegacyShadows.remember(shown, shown.mcc$shadowSize());
             var frames = new org.kylebeep.legacyconnector.core.client.CarriedPoses.Frame[2];
-            boolean canceled = postInWorld(legacy, e.getPoseStack(), e.getMultiBufferSource(), e.getPackedLight(), at, shift, frames, null);
+            boolean canceled = postInWorld(legacy, e.getPoseStack(), e.getMultiBufferSource(), e.getPackedLight(), at, shift, frames, held == null ? null : held.left());
             if (shown != null) org.kylebeep.legacyconnector.core.client.LegacyShadows.forward(e.getRenderer(), shown, shown.mcc$shadowSize());
             if (canceled) e.setCanceled(true);
             else if (frames[1] != null) org.kylebeep.legacyconnector.core.client.CarriedPoses.carry(e.getPoseStack(), frames[0], frames[1]);
@@ -1730,10 +1736,11 @@ public final class EventBridge1710 {
             if (specialsOpen != null) endSpecials(e);
             org.kylebeep.legacyconnector.core.client.CarriedPoses.drop(e.getPoseStack());
             if (!wants(forge(), legacyconnector.v1_7_10.net.minecraftforge.client.event.RenderLivingEvent.Post.class)) return;
-            double[] at = legacyLivingPos(e.getPoseStack(), e.getEntity(), e.getPartialTick());
+            var held = org.kylebeep.legacyconnector.core.client.CarriedPoses.held(e.getPoseStack()); // a player's: what the RenderPlayerEvent.Pre handlers left
+            double[] at = legacyLivingPos(held == null ? e.getPoseStack().last().pose() : held.own(), e.getEntity(), e.getPartialTick());
             double[] shift = originShift(at, e.getPartialTick());
             var legacy = livingRenderEvent(e.getEntity(), false, new double[] {at[0] - shift[0], at[1] - shift[1], at[2] - shift[2]});
-            if (legacy != null) postInWorld(legacy, e.getPoseStack(), e.getMultiBufferSource(), e.getPackedLight(), at, shift);
+            if (legacy != null) postInWorld(legacy, e.getPoseStack(), e.getMultiBufferSource(), e.getPackedLight(), at, shift, null, held == null ? null : held.left());
         });
         gameBus.addListener((net.neoforged.neoforge.client.event.ClientTickEvent.Pre e) -> {
             if (wants(fml(), TickEvent.ClientTickEvent.class)) org.kylebeep.legacyconnector.v1_7_10.client.TickDrawing.during(() -> fml().post(new TickEvent.ClientTickEvent(TickEvent.Phase.START)));

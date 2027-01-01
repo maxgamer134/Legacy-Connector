@@ -33,16 +33,108 @@ public final class CustomSprites1122 {
         Set<String> done = new HashSet<>();
         Set<String> read = new HashSet<>();
         int generated = 0;
+        int levels = map.getMipmapLevels();
+        org.kylebeep.legacyconnector.core.client.SmallPictures.clear();
         long start = System.nanoTime();
         for (TextureAtlasSprite sprite : map.mcc$registeredSprites()) {
             try {
-                if (!sprite.hasCustomLoader(manager, fileLocation(sprite.getIconName()))) continue;
+                if (!sprite.hasCustomLoader(manager, fileLocation(sprite.getIconName()))) {
+                    if (TAKES_PART.get(sprite.getClass()) && done.add(sprite.getIconName())) ownPicture(manager, sprite, levels, out);
+                    continue;
+                }
             } catch (RuntimeException | LinkageError e) {
                 continue;
             }
             if (generateOne(map, manager, sprite, done, read, out, 0)) generated++;
         }
         if (generated > 0) LOG.info("Generated {} 1.12.2 sprite(s) that make their own pixels in {} ms", generated, (System.nanoTime() - start) / 1_000_000L);
+    }
+
+    /** Whether the sprite's class reads its file or makes its smaller pictures itself: then it is handed what 1.12.2 handed it. */
+    private static final ClassValue<Boolean> TAKES_PART = new ClassValue<>() {
+        @Override
+        protected Boolean computeValue(Class<?> type) {
+            for (Class<?> k = type; k != null && k != TextureAtlasSprite.class; k = k.getSuperclass()) {
+                if (org.kylebeep.legacyconnector.util.OwnMethods.declares(k, "generateMipmaps", int.class)
+                        || org.kylebeep.legacyconnector.util.OwnMethods.declares(k, "loadSprite", legacyconnector.v1_12_2.net.minecraft.client.renderer.texture.PngSizeInfo.class, boolean.class)
+                        || org.kylebeep.legacyconnector.util.OwnMethods.declares(k, "loadSpriteFrames", legacyconnector.v1_12_2.net.minecraft.client.resources.IResource.class, int.class)) return true;
+            }
+            return false;
+        }
+    };
+
+    /**
+     * What 1.12.2's atlas did with every sprite that has no custom loader: {@code loadSprite}, {@code loadSpriteFrames} and {@code generateMipmaps}. The modern
+     * atlas does it for the sprites of the game's own class; one whose class takes part is asked here. What it made of the file is written to the pack, its
+     * smaller pictures wait for the atlas ({@link org.kylebeep.legacyconnector.core.client.SmallPictures}).
+     */
+    static void ownPicture(IResourceManager manager, TextureAtlasSprite sprite, int levels, Map<String, Supplier<byte[]>> out) {
+        ResourceLocation file = fileLocation(sprite.getIconName());
+        try {
+            var size = legacyconnector.v1_12_2.net.minecraft.client.renderer.texture.PngSizeInfo.makeFromResource(manager.getResource(file));
+            BufferedImage picture;
+            legacyconnector.v1_12_2.net.minecraft.client.resources.data.AnimationMetadataSection animation;
+            sprite.mcc$pin(true);
+            try (var resource = manager.getResource(file)) {
+                animation = resource.getMetadata("animation");
+                if (animation == null && size.pngWidth != size.pngHeight) return; // broken in 1.12.2, the missing picture
+                sprite.loadSprite(size, animation != null);
+                sprite.loadSpriteFrames(resource, levels + 1);
+            }
+            try (var in = manager.getResource(file).getInputStream()) {
+                picture = javax.imageio.ImageIO.read(in);
+            }
+            int frames = sprite.getFrameCount(), w = sprite.getIconWidth(), h = sprite.getIconHeight();
+            if (frames <= 0 || w <= 0 || h <= 0) return;
+            int most = Math.min(levels, Integer.numberOfTrailingZeros(w | h)); // no more than its size allows
+            sprite.generateMipmaps(most);
+            frames = sprite.getFrameCount();
+            int[] first = strip(sprite, frames, 0, w * h);
+            if (first == null) return;
+            net.minecraft.resources.ResourceLocation modern = Sprites1122.modernName(sprite.getIconName());
+            if (picture == null || picture.getWidth() != w || picture.getHeight() != h * frames || !java.util.Arrays.equals(first, picture.getRGB(0, 0, w, h * frames, null, 0, w))) {
+                BufferedImage image = new BufferedImage(w, h * frames, BufferedImage.TYPE_INT_ARGB);
+                image.setRGB(0, 0, w, h * frames, first, 0, w);
+                ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+                javax.imageio.ImageIO.write(image, "png", bytes);
+                byte[] png = bytes.toByteArray();
+                String base = "assets/" + modern.getNamespace() + "/textures/" + modern.getPath() + ".png";
+                out.put(base, () -> png);
+                if (animation != null) {
+                    byte[] meta = describe(animation).getBytes(java.nio.charset.StandardCharsets.UTF_8);
+                    out.put(base + ".mcmeta", () -> meta);
+                }
+            }
+            int[][] small = new int[most + 1][];
+            for (int level = 1; level <= most; level++) small[level] = strip(sprite, frames, level, (w >> level) * (h >> level));
+            org.kylebeep.legacyconnector.core.client.SmallPictures.keep(modern, w, h * frames, small);
+        } catch (java.io.IOException e) {
+            LOG.debug("The sprite {} has no file of its own: {}", sprite.getIconName(), e.toString());
+        } catch (RuntimeException | LinkageError e) {
+            LOG.warn("The sprite {} could not load its picture", sprite.getIconName(), e);
+        }
+    }
+
+    /** One level of all frames, one below the other; null when the sprite has no such level. */
+    private static int[] strip(TextureAtlasSprite sprite, int frames, int level, int size) {
+        int[] all = new int[size * frames];
+        boolean any = false;
+        for (int frame = 0; frame < frames; frame++) {
+            int[][] data = sprite.getFrameTextureData(frame); // null: a frame of the file its animation leaves out
+            if (data == null || data.length <= level || data[level] == null || data[level].length < size) continue;
+            System.arraycopy(data[level], 0, all, frame * size, size);
+            any = true;
+        }
+        return any ? all : null;
+    }
+
+    private static String describe(legacyconnector.v1_12_2.net.minecraft.client.resources.data.AnimationMetadataSection animation) {
+        StringBuilder frames = new StringBuilder();
+        for (int i = 0; i < animation.getFrameCount(); i++) {
+            frames.append(i == 0 ? "" : ",").append("{\"index\":").append(animation.getFrameIndex(i)).append(",\"time\":").append(animation.getFrameTimeSingle(i)).append('}');
+        }
+        return "{\"animation\":{\"interpolate\":" + animation.isInterpolate() + ",\"frametime\":" + Math.max(1, animation.getFrameTime())
+                + (frames.length() == 0 ? "" : ",\"frames\":[" + frames + "]") + "}}";
     }
 
     /**

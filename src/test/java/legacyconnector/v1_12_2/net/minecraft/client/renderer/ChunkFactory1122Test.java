@@ -61,4 +61,28 @@ class ChunkFactory1122Test {
         assertEquals(true, ViewFrustum.mcc$gamesOwn(new VboChunkFactory()));
         assertEquals(false, ViewFrustum.mcc$gamesOwn((world, renderer, number) -> null));
     }
+
+    /** A mod puts its factory in and has the renderer load again: that makes the grid, and not the mere fetching of the renderer before it. */
+    @Test
+    void fetchingTheRendererMakesNoGrid() throws Exception {
+        var type = new org.objectweb.asm.tree.ClassNode();
+        try (var in = RenderGlobal.class.getResourceAsStream("RenderGlobal.class")) {
+            new org.objectweb.asm.ClassReader(in).accept(type, 0);
+        }
+        assertEquals(false, reaches(type, "mcc$instance", "mcc$followFactory", new java.util.HashSet<>()));
+        assertEquals(true, reaches(type, "mcc$tick", "mcc$followFactory", new java.util.HashSet<>()));
+        assertEquals(true, reaches(type, "loadRenderers", "mcc$gridOfFactory", new java.util.HashSet<>()));
+    }
+
+    private static boolean reaches(org.objectweb.asm.tree.ClassNode type, String from, String to, java.util.Set<String> seen) {
+        if (from.equals(to)) return true;
+        if (!seen.add(from)) return false;
+        for (var method : type.methods) {
+            if (!method.name.equals(from)) continue;
+            for (var insn : method.instructions) {
+                if (insn instanceof org.objectweb.asm.tree.MethodInsnNode call && call.owner.equals(type.name) && reaches(type, call.name, to, seen)) return true;
+            }
+        }
+        return false;
+    }
 }
