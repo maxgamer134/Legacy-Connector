@@ -60,6 +60,13 @@ class GuiRectangleColourTest {
             waiting.add(from);
         }
 
+        /** As with a mod that collects what the HUD draws: the text waits for the next flush. */
+        @Override
+        public int drawString(net.minecraft.client.gui.Font font, String text, int x, int y, int color, boolean shadow) {
+            waiting.add(color);
+            return 0;
+        }
+
         @Override
         public void blit(ResourceLocation texture, int x, int y, int u, int v, int width, int height) {
             drawn.add("texture");
@@ -130,6 +137,28 @@ class GuiRectangleColourTest {
         gui.flush();
         assertEquals(List.of("alpha 51 red 255"), gui.drawn);
         assertArrayEquals(new float[] {1, 1, 1, 0.2F}, RenderSystem.getShaderColor(), "the mod's colour stays set");
+    }
+
+    /** A key list: a translucent black box, the line on it in white, the box of the next line (#151). */
+    @Test
+    void aTextKeepsItsColourWhenTheNextThingIsDrawn() {
+        for (int line = 0; line < 2; line++) {
+            GL11.glDisable(GL11.GL_TEXTURE_2D);
+            GL11.glColor4f(0.0F, 0.0F, 0.0F, 0.2F);
+            RenderContext.mcc$fill(gui, 0, 0, 10, 10, RenderContext.argb());
+            GL11.glEnable(GL11.GL_TEXTURE_2D);
+            GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+            RenderContext.mcc$drawString(gui, null, "line", 0, 0, 0xFFFFFFFF, false);
+        }
+        assertEquals(List.of("alpha 51 red 0", "alpha 255 red 255", "alpha 51 red 0", "alpha 255 red 255"), gui.drawn);
+    }
+
+    @Test
+    void aRectangleKeepsItsColourWhenTheColourChangesAfterIt() {
+        RenderContext.mcc$fill(gui, 0, 0, 10, 10, 0xFFFF0000);
+        GL11.glColor4f(0.0F, 0.0F, 0.0F, 0.2F);
+        gui.flush();
+        assertEquals(List.of("alpha 255 red 255"), gui.drawn);
     }
 
     @Test
