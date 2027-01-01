@@ -1,0 +1,93 @@
+// Block states as an earlier build of the layer saved them (the one property "meta"), read by each mod's own code.
+var srT = Java.type, srMc = srT('net.minecraft.client.Minecraft').getInstance(), srNBT = srT('legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound'),
+    srList = srT('legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagList'), srBP = srT('legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos'), srBlock = srT('legacyconnector.v1_12_2.net.minecraft.block.Block');
+function srOn(f) {
+    var out = 'not run', s = srMc.getSingleplayerServer();
+    s.executeBlocking(function() { try { out = String(f(s.overworld())); } catch (e) { out = 'error ' + e; } });
+    return out;
+}
+function srWorld(level) { return srT('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122').wrap(level); }
+function srTile(level, x, z) { return srWorld(level).getTileEntity(new srBP(x, 151, z)); }
+// Immersive Engineering: three blocks of a feedthrough insulator along z, with a hay bale on its side as the block in the middle
+function srFeedthrough(x) {
+    return srOn(function(l) {
+        var world = srWorld(l), M = srT('blusunrize.immersiveengineering.common.blocks.metal.BlockTypes_Connector'), S = srT('legacyconnector.v1_12_2.net.minecraft.util.EnumFacing').SOUTH;
+        var state = srT('blusunrize.immersiveengineering.common.IEContent').blockConnectors.getStateFromMeta(M.FEEDTHROUGH.getMeta()).withProperty(srT('blusunrize.immersiveengineering.api.IEProperties').FACING_ALL, S);
+        [-1, 0, 1].forEach(function(offset) {
+            world.setBlockState(new srBP(x, 151, offset), state, 3);
+            var t = srTile(l, x, offset);
+            t.reference = srT('blusunrize.immersiveengineering.api.energy.wires.WireType').COPPER;
+            t.stateForMiddle = srBlock.getBlockFromName('minecraft:hay_block').getStateFromMeta(0);
+            t.offset = offset;
+            t.setFacing(S);
+            t.markDirty();
+        });
+        return 'built ' + srTile(l, x, 0).stateForMiddle;
+    });
+}
+function srEarlierMiddle(x, name, meta) {
+    return srOn(function(l) {
+        [-1, 0, 1].forEach(function(z) {
+            var t = srTile(l, x, z), tag = t.writeToNBT(new srNBT()), middle = new srNBT();
+            middle.setString('block', name);
+            middle.setString('meta', String(meta));
+            tag.setTag('middle', middle);
+            t.readFromNBT(tag);
+            t.markDirty();
+            t.markContainingBlockForUpdate(null);
+        });
+        return 'read ' + srTile(l, x, 0).stateForMiddle;
+    });
+}
+function srMiddles(level, xs) { return xs.map(function(x) { return srTile(level, x, 0).stateForMiddle; }).join(' '); }
+function srServer(xs) { return srOn(function(l) { return 'server ' + srMiddles(l, xs); }); }
+function srClient(xs) { try { return 'client ' + srMiddles(srMc.level, xs); } catch (e) { return 'client error ' + e; } }
+// Astral Sorcery: the blocks an architect wand holds, and the changes a structure keeps
+function srAstral(name, meta) {
+    var tag = new srNBT(), list = new srList(), property = new srNBT();
+    property.setString('property', 'meta');
+    property.setString('value', String(meta));
+    list.appendTag(property);
+    tag.setString('registryName', name);
+    tag.setTag('properties', list);
+    return tag;
+}
+function srWand() {
+    return srOn(function(l) {
+        var H = srT('hellfirepvp.astralsorcery.common.util.nbt.NBTHelper'), stack = new (srT('legacyconnector.v1_12_2.net.minecraft.item.ItemStack'))(srT('hellfirepvp.astralsorcery.common.lib.ItemsAS').architectWand), list = new srList();
+        list.appendTag(srAstral('minecraft:carpet', 14));
+        list.appendTag(srAstral('minecraft:hay_block', 8));
+        H.getPersistentData(stack).setTag('storedStates', list);
+        var out = [];
+        srT('hellfirepvp.astralsorcery.common.item.ItemBlockStorage').getMappedStoredStates(stack).entrySet().forEach(function(e) { out.push(e.getKey() + ' ' + e.getValue().getItemDamage()); });
+        return 'wand ' + out.join(' ');
+    });
+}
+function srChanges() {
+    return srOn(function(l) {
+        var H = srT('hellfirepvp.astralsorcery.common.util.nbt.NBTHelper'), one = new srNBT(), list = new srList(), tag = new srNBT(), set = new (srT('hellfirepvp.astralsorcery.common.structure.change.BlockStateChangeSet'))();
+        H.writeBlockPosToNBT(new srBP(1, 2, 3), one);
+        one.setTag('oldState', srAstral('minecraft:hay_block', 4));
+        one.setTag('newState', srAstral('minecraft:black_glazed_terracotta', 1));
+        list.appendTag(one);
+        tag.setTag('changeList', list);
+        set.readFromNBT(tag);
+        var out = [];
+        set.getChanges().forEach(function(c) { out.push(c.oldState + ' ' + c.newState); });
+        return 'changes ' + out.join(' ');
+    });
+}
+// RTSBuilding: a state of a saved blueprint, and one of a job that takes blocks down
+function srRts(type, method, name, meta) {
+    return srOn(function(l) {
+        var tag = new srNBT(), properties = new srNBT(), m = srT(type).class.getDeclaredMethod(method, srNBT.class);
+        properties.setString('meta', String(meta));
+        tag.setString('Name', name);
+        tag.setTag('Properties', properties);
+        m.setAccessible(true);
+        var r = m.invoke(null, [tag]);
+        if (method == 'readState') { var s = r.getClass().getDeclaredMethod('state'); s.setAccessible(true); r = s.invoke(r); }
+        return 'rts ' + r;
+    });
+}
+'saved readers'

@@ -1,0 +1,6 @@
+{"suite": "savedreaders1122-rts",
+ "jars": [
+  {"line": ["1.12.2", "rtsbuilding-1.1.6-1.12.2-port"], "file": "rtsbuilding-1.1.6-1.12.2-port.jar", "project": "5PkY7RJI", "version": "eRqVRZNd", "size": 4779001, "sha1": "b7a47aa394387ba0ee982438fbe2862bb6c46e40", "sha512": "3bbe24043ba7fdd1c52b722ce2b30f5479083be7f18c1a96605ca9c65a42e84b6b206008acbe5dd86cbc6ab869f8fbd190d8b07d9a17462b00a6e2fc44eba40a", "url": "https://cdn.modrinth.com/data/5PkY7RJI/versions/eRqVRZNd/rtsbuilding-1.1.6-1.12.2-port.jar"},
+  {"line": ["1.12.2", "!mixinbooter-12.8"], "file": "!mixinbooter-12.8.jar", "project": "G1ckZuWK", "version": "Sxi2Z9wV", "size": 2619342, "sha1": "7dd7fb8881ae585e384faa795e7b3aaf0dc8739f", "sha512": "fc45d9d1725a801ce0365664e28bab284ca6777d989ad6baa99be2938ec44363b180e4e1c45cfd18e8f6bef9a9ccfaff90cdbaa23d17ce705e77ab3f772607a1", "url": "https://cdn.modrinth.com/data/G1ckZuWK/versions/Sxi2Z9wV/%21mixinbooter-12.8.jar"}
+ ],
+ "missing": []}

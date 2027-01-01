@@ -1,0 +1,38 @@
+# Mods that go through a block's properties to read a saved state keep the variant and direction of one an earlier build saved: the block in Immersive Engineering's
+# feedthrough insulator, the blocks of Astral Sorcery's architect wand and the changes of its structures.
+# judge: three feedthrough insulators side by side, seen from above; the block in their middle is, from left to right, black glazed terracotta, a red carpet and a hay bale lying on its side; the same in both pictures.
+mods: 1.12.2 ImmersiveEngineering-0.12-98
+mods: 1.12.2 astralsorcery-1.12.2-1.10.27
+mods: 1.12.2 Baubles-1.12
+world: minecraft:flat
+failures: all
+cmd /difficulty peaceful
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set noon
+cmd /fill -3 149 -8 9 149 6 minecraft:smooth_stone
+cmd /fill -3 150 -8 9 156 6 minecraft:air
+cmd /gamemode creative @s
+cmd /clear @s
+slot 0
+wait 20
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/saved-readers.js").normalize().toAbsolutePath())); "loaded"
+expect ^built minecraft:hay_block\[axis=y\]$ :: srFeedthrough(0)
+expect ^built minecraft:hay_block\[axis=y\]$ :: srFeedthrough(2)
+expect ^built minecraft:hay_block\[axis=y\]$ :: srFeedthrough(4)
+expect ^read minecraft:hay_block\[axis=x\]$ :: srEarlierMiddle(0,"minecraft:hay_block",4)
+expect ^read minecraft:carpet\[color=red\]$ :: srEarlierMiddle(2,"minecraft:carpet",14)
+expect ^read minecraft:black_glazed_terracotta\[facing=west\]$ :: srEarlierMiddle(4,"minecraft:black_glazed_terracotta",1)
+expect ^wand minecraft:carpet\[color=red\] 14 minecraft:hay_block\[axis=z\] 0$ :: srWand()
+expect ^changes minecraft:hay_block\[axis=x\] minecraft:black_glazed_terracotta\[facing=west\]$ :: srChanges()
+cmd /tp @s 2.5 154 -3.5 0 45
+wait 40
+shot savedreaders1122
+restart
+wait 100
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/saved-readers.js").normalize().toAbsolutePath())); "loaded"
+expect ^server minecraft:hay_block\[axis=x\] minecraft:carpet\[color=red\] minecraft:black_glazed_terracotta\[facing=west\]$ :: srServer([0,2,4])
+expect ^client minecraft:hay_block\[axis=x\] minecraft:carpet\[color=red\] minecraft:black_glazed_terracotta\[facing=west\]$ :: srClient([0,2,4])
+cmd /tp @s 2.5 154 -3.5 0 45
+wait 40
+shot savedreaders1122-again
