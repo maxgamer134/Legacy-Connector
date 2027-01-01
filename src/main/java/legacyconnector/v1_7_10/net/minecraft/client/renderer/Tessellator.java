@@ -418,9 +418,10 @@ public class Tessellator {
     }
 
     /** {@link #setBrightness} for a standard block's face; {@code place}: it is the world's light of the place the face looks at, not a glow. */
-    public void mcc$faceBrightness(int brightness, boolean place) {
+    public void mcc$faceBrightness(int brightness, boolean place, boolean block) {
         setBrightness(brightness);
         if (place) mcc$target().vertices.lightOfPlace();
+        else if (block) mcc$target().vertices.lightOfBlock();
     }
 
     public void setColorOpaque_F(float r, float g, float b) {

@@ -424,8 +424,10 @@ public class RenderBlocks {
         }
         int light = block.getMixedBrightnessForBlock(blockAccess, atX, atY, atZ);
         // beside a torch or lava that is as bright as a glow; only what the block's own method raises above the place's light is one
-        t.mcc$faceBrightness(light, (light & 0xFFFF) >= 0xA0
-                && org.kylebeep.legacyconnector.v1_7_10.bridge.BlockAccessView.mcc$isLightOf(blockAccess, atX, atY, atZ, light));
+        boolean answers = org.kylebeep.legacyconnector.v1_7_10.client.VanillaBlockRenderers.ownLight(block);
+        boolean place = (answers || (light & 0xFFFF) >= 0xA0)
+                && org.kylebeep.legacyconnector.v1_7_10.bridge.BlockAccessView.mcc$isLightOf(blockAccess, atX, atY, atZ, light);
+        t.mcc$faceBrightness(light, place, answers && !place);
     }
 
     /**

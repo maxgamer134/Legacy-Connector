@@ -320,7 +320,17 @@ final class IsbrhQuads {
         double own = capture.get(q, i, 8);
         if (own == 0.0D || own == LegacyVertices.LIGHT_OF_PLACE && capture.smooth(q)) return 0;
         int light = (int) capture.get(q, i, 6);
+        if (own == LegacyVertices.LIGHT_OF_BLOCK) return blockLight(light);
         return cornerLight(light, org.kylebeep.legacyconnector.v1_7_10.bridge.BlockAccessView.mcc$isWorldLight(light), inside, flat);
+    }
+
+    /**
+     * The light baked into a corner of a standard face whose light the block itself answered ({@code getMixedBrightnessForBlock}): 1.7.10 drew the
+     * face with that alone, a black wall stayed black by day. One with a part of the sky's is joined with the world's: the sky is the world's there.
+     */
+    static int blockLight(int light) {
+        if (light >= 0 && light < 0xF0) return OwnLight.of(light);
+        return (light & 0xFFFF) >= 0xF0 ? light : light & 0xFFFF;
     }
 
     /**
