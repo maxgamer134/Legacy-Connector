@@ -167,28 +167,79 @@
 .withBiomeConfig
 .woodedBadlandsPlateauBiome
 .writeBees
+AbstractCriterionTrigger.createInstance
 AccessTransformerEngine.values
+Action.values
 Advancement.getRoot
 AdvancementRewards.deserialize
 AdvancementVisibilityEvaluator.isVisible
 AndHolderSet.codec
+Animation.setClientPartialTickTime
 AnimationStateMachine.getMissing
 AnyHolderSet.codec
 Arrow.getCustomColor
 AxolotlAi.getTemptations
+B3DClip.pastEvents
 B3DClip.values
+B3DLoader.onResourceManagerReload
 B3DLoader.values
 BannerBlockEntity.TAG_PATTERNS
 BeehiveBlock.getRandomOffset
 BeehiveBlockEntity.BEES
 BeehiveBlockEntity.TAG_FLOWER_POS
+BiomeLayer.getBiome
+BiomeMaker.badlandsBiome
+BiomeMaker.bambooJungleBiome
+BiomeMaker.bambooJungleHillsBiome
+BiomeMaker.basaltDeltasBiome
+BiomeMaker.birchForestBiome
+BiomeMaker.coldOceanBiome
+BiomeMaker.crimsonForestBiome
+BiomeMaker.darkForestBiome
+BiomeMaker.deepWarmOceanBiome
+BiomeMaker.desertBiome
+BiomeMaker.endBarrensBiome
+BiomeMaker.endHighlandsBiome
+BiomeMaker.endMidlandsBiome
+BiomeMaker.erodedBadlandsBiome
+BiomeMaker.flowerForestBiome
+BiomeMaker.forestBiome
+BiomeMaker.frozenOceanBiome
+BiomeMaker.giantTreeTaiga
+BiomeMaker.jungleBiome
+BiomeMaker.jungleEdgeBiome
+BiomeMaker.jungleHillsBiome
+BiomeMaker.lukeWarmOceanBiome
+BiomeMaker.modifiedJungleBiome
+BiomeMaker.modifiedJungleEdgeBiome
+BiomeMaker.mountainBiome
+BiomeMaker.mushroomFieldsBiome
+BiomeMaker.netherWastesBiome
+BiomeMaker.oceanBiome
+BiomeMaker.plainsBiome
+BiomeMaker.riverBiome
+BiomeMaker.savanaPlateauBiome
+BiomeMaker.savannaBiome
+BiomeMaker.smallEndIslandsBiome
+BiomeMaker.soulSandValleyBiome
+BiomeMaker.swampBiome
+BiomeMaker.taigaBiome
+BiomeMaker.theEndBiome
+BiomeMaker.tundraBiome
+BiomeMaker.warmOceanBiome
+BiomeMaker.warpedForestBiome
+BiomeMaker.woodedBadlandsPlateauBiome
 BiomeManager.getAdditionalOverworldBiomes
 Block.stateById
 BlockEntitySignTextStrictJsonFix.GSON
+Builder.setAdvancement
+BusBuilder.getMarkerType
 Camel.TEMPTATION_ITEM
 CamelAi.getTemptations
 CapabilityManager.values
+CapabilityProvider.areCapsCompatible
 Carving.byName
+ChannelingEnchantment.checkCompatibility
 ColourScheme.BLACK
 ColourScheme.RED
 ColourScheme.values
@@ -200,36 +251,48 @@ ConditionReference.conditionReference
 ConditionalAdvancement.processConditional
 ConfigTracker.INSTANCE
 ConnectionType.forVersionFlag
+ConnectionType.getFMLVersionNumber
+ConnectionType.isVanilla
 ConnectionType.values
 ContextAwarePredicate.toJson
+Corridor.findCorridorSize
 CriteriaTriggers.all
 Criterion.criterionFromNetwork
+Cross.findCrossing
+CustomRecipeBuilder.special
 DamageEnchantment.ALL
 DamageEnchantment.ARTHROPODS
 DamageEnchantment.UNDEAD
+DamageEnchantment.checkCompatibility
 DebugLevelSource.getBlockStateFor
 Decoder.unsigned
 DecoratedPotPatterns.location
 Decorations.EMPTY
 Decorations.load
 DeferredWorkQueue.lookup
+DepthStriderEnchantment.checkCompatibility
 DyeableLeatherItem.DEFAULT_LEATHER_COLOR
 DyeableLeatherItem.TAG_COLOR
 DyeableLeatherItem.TAG_DISPLAY
 Effect.byId
 Element.values
 Enchantment.byId
+EnchantmentArgument.enchantment
 EnchantmentPredicate.fromJson
 EntityEquipmentPredicate.fromJson
 EntityPredicate.fromJsonArray
 EntitySubPredicate.fromJson
+EntitySummonArgument.id
 EntityTooltipInfo.create
 EntityType.byId
 EntityTypePredicate.fromJson
 EntityTypePredicate.of
 EntityVariantPredicate.create
+Event.getParentListenerList
+Event.setup
 Event.values
 EventGenerator.fromFunction
+FMLNetworkConstants.init
 FailureReason.values
 FinalState.CONFLICT
 FinalState.MAKEFINAL
@@ -237,16 +300,30 @@ FinalState.values
 FishingHookPredicate.fromJson
 FluidPredicate.fromJson
 ForgeDeferredRegistriesSetup.setup
+ForgeFlowingFluid.createAttributes
+ForgeHooks.createVanillaFluidAttributes
+ForgeHooks.fixUpDimensionsData
 ForgeHooks.getLootTableDeserializer
+ForgeHooks.putAttributesOld
 ForgeI18n.loadLanguageData
 ForgeI18n.stripSpecialChars
 ForgeRegistries.SOUND_EVENTS
+ForgeSpawnEggItem.createDispenseBehavior
+ForgeTagHandler.createCustomTagTypeReaders
+ForgeTagHandler.createOptionalTag
+ForgeTagHandler.populateTagCollectionManager
+ForgeTagHandler.reinjectOptionalTagsCustomTypes
+ForgeTagHandler.resetCachedTagCollections
+ForgeTagHandler.withNoCustom
+ForgeTagHandler.withSpecificCustom
 ForgeTextureMetadata.SERIALIZER
+ForgeWorldType.getDefaultWorldType
 Format.values
 FrameTimer.LOGGING_LENGTH
 FriendlyByteBuf.getVarLongSize
 Frog.TEMPTATION_ITEM
 FrogAi.getTemptations
+FrostWalkerEnchantment.checkCompatibility
 FunctionReference.functionReference
 GameData.generateRegistryEvents
 GameData.register_impl
@@ -256,19 +333,43 @@ GrassColorModifier.byName
 GsonAdapterFactory.builder
 GuiOverlayManager.getOverlays
 GuiOverlayManager.init
+ICriterionTrigger.getId
+IForgeEffect.getGuiSortColor
+IForgeStructure.getStructure
+IItemList.serialize
+IJigsawDeserializer.codec
 IModStateTransition.buildNoopTransition
+IModelGeometry.getPart
+IModelGeometry.getParts
+INBTSerializable.serializeNBT
+IPosRuleTests.codec
+IRuleTestType.codec
+IStructureProcessorType.codec
+ITagCollectionSupplier.reinjectOptionalTags
+ITagEntry.build
+IdentityClip.getSerializedName
+IdentityClip.pastEvents
 IdentityClip.values
 IdentityJointClip.values
+IdentityValue.apply
+IdentityValue.getSerializedName
 IdentityValue.values
+InfinityEnchantment.checkCompatibility
 Item.byId
+ItemEntry.build
+ItemInput.test
 Lazy.of
+LevelBasedGraph.queuedUpdateSize
 LightPredicate.fromJson
 LighthingBoltPredicate.fromJson
 ListenerList.clearBusID
+Location.getSerializedName
+Location.values
 LootDataManager.EMPTY_LOOT_TABLE_KEY
 LootItemConditions.createGsonAdapter
 LootItemFunctions.createGsonAdapter
 LootPoolEntries.createGsonAdapter
+LoyaltyEnchantment.checkCompatibility
 MappedRegistry.getKnownRegistries
 MobEffect.byId
 MobEffect.getIdFromNullable
@@ -277,6 +378,8 @@ ModLoadingPhase.values
 ModLoadingState.empty
 ModLoadingState.withInline
 Mode.values
+ModelRegistryEvent.getListenerList
+ModelSettings.equals
 Models.getHiddenModelPart
 Models.getParts
 Models.values
@@ -285,53 +388,105 @@ Modifier.PROTECTED
 Modifier.PUBLIC
 Modifier.values
 ModifierProcessor.finalState
+MultishotEnchantment.checkCompatibility
 NamedEventListener.DEBUG
 NbtProviders.createGsonAdapter
+NetherTravelTrigger.getId
+NetworkRegistry.acceptsVanillaClientConnections
+NetworkRegistry.canConnectToVanillaServer
+NetworkRegistry.getClientNonVanillaNetworkMods
+NetworkRegistry.getServerNonVanillaNetworkMods
+NetworkRegistry.isLocked
+NetworkRegistry.lock
 NotHolderSet.codec
 NumberProviders.createGsonAdapter
 ObjectHolderRegistry.removeHandler
+OptionalItemEntry.build
 OrHolderSet.codec
 PackCompatibility.forFormat
 PacketFlow.CLIENTBOUND
 PacketFlow.SERVERBOUND
+PiercingEnchantment.checkCompatibility
+Placements.RANGE_4_8_ROOFED
 PlayerPredicate.fromJson
+PotionArgument.effect
 PotionUtils.TAG_CUSTOM_POTION_COLOR
 PotionUtils.TAG_CUSTOM_POTION_EFFECTS
 PotionUtils.TAG_POTION
 PrimaryLevelData.parse
+ProtectionEnchantment.checkCompatibility
 Rabbit.EVIL_ARMOR_VALUE
+Registry.encode
+RegistryBuilder.getAdd
+RegistryBuilder.getAllowModifications
+RegistryBuilder.getAllowOverrides
+RegistryBuilder.getBake
+RegistryBuilder.getClear
+RegistryBuilder.getCreate
+RegistryBuilder.getDefault
+RegistryBuilder.getLegacyNames
+RegistryBuilder.getMaxId
+RegistryBuilder.getMinId
+RegistryBuilder.getMissingFactory
+RegistryBuilder.getSaveToDisc
+RegistryBuilder.getSync
+RegistryBuilder.getTagFolder
+RegistryBuilder.getType
+RegistryBuilder.getValidate
+RegistryBuilder.legacyName
 RegistryCodecs.fullCodec
 RegistryCodecs.networkCodec
+RegistryKeyCodec.encode
+RegistryManager.clean
 RegistryManager.generateRegistryPackets
+RegistryManager.getRegistry
 RegistryManager.getRegistryNamesForSyncToClient
+RegistryManager.getSuperType
 RegistryManager.getVanillaRegistryKeys
 RegistryManager.postNewRegistryEvent
+RegistryManager.takeSnapshot
+RegistryManager.updateLegacyName
 RenderElement.clamp
 RenderElement.hsvToRGB
 RenderType.values
 ReplaceItemCommand.register
 ResourceAccess.forResourceManager
+RiptideEnchantment.checkCompatibility
 RuleSource.bootstrap
+RunSometimesTask.toString
+SChatPacket.getType
 ScoreboardNameProviders.createGsonAdapter
 SectionPos.aroundChunk
+SerializableTickList.create
 SetAttributesFunction.modifier
 SetContainerLootTable.withLootTable
+SetContents.setContents
 SetNameFunction.setName
 SharedConstants.filterText
 ShulkerItemStackInvWrapper.createDefaultProvider
 SkullBlockEntity.TAG_NOTE_BLOCK_SOUND
 SnifferAi.getTemptations
 SoundEvent.byId
+StackList.serialize
+Stairs.findStairs
 StartupMessageManager.addModMessage
 StartupMessageManager.addProgressBar
 StartupMessageManager.mcLoaderConsumer
 StartupMessageManager.modLoaderConsumer
 StartupMessageManager.prependProgressBar
 StatusOnly.read
+StructureSpawnManager.gatherEntitySpawns
+TagRegistry.createDelayedOptional
+TagRegistry.createDelayedTag
+TagRegistryManager.validateVanillaTags
 TargetType.values
 TextComponentMessageFormatHandler.handle
+Texture.getBlend
+Texture.getRot
+Texture.getScale
 TextureAtlasSpriteLoaderManager.init
 ThreadSelector.values
+TickTrigger.getId
 TooltipPart.CAN_PLACE
 TransformationHelper.slerp
 TransformerProcessor.main
@@ -359,24 +514,30 @@ Type.values
 UsernameCache.getLastKnownUsername
 UsernameCache.getMap
 WorldPresets.fromSettings
+WorldSavedData.getId
+WorldSavedData.serializeNBT
 new AccessTransformerList
 new AccessTransformerService
 new Action
 new AddPackFindersEvent
 new AddReloadListenerEvent
 new Added
+new AdmireItemTask
 new AdvancementEarnEvent
 new AdvancementEvent
 new AdvancementLoadFix
+new AdvancementManager
 new AdvancementProgressEvent
 new AdvancementRewards
 new AdventureModeCheck
 new AllowDespawn
 new AlterGroundEvent
 new AnimalTameEvent
+new AnvilConverterData
 new AnvilRepairEvent
 new AnvilUpdateEvent
 new Applicable
+new ArgumentTypes
 new ArrowLooseEvent
 new ArrowNockEvent
 new ArtifactVersionSerializer
@@ -392,6 +553,9 @@ new AzaleaTreeGrower
 new BabyEntitySpawnEvent
 new BakingCompleted
 new BasaltDeltasSurfaceBuilder
+new BastionRemantsStructure
+new BiomeManager
+new BitSetVoxelShapePart
 new BlockEvent
 new BlockFlags
 new BlockPredicate
@@ -402,17 +566,75 @@ new BonemealEvent
 new BreakEvent
 new BreakSpeed
 new BrewingRecipeRegistry
+new Brush
+new Builder
+new BuriedTreasureStructure
 new ByteBufUtils
+new CAnimateHandPacket
+new CChatMessagePacket
+new CClickWindowPacket
+new CClientSettingsPacket
+new CClientStatusPacket
+new CCloseWindowPacket
+new CConfirmTeleportPacket
+new CConfirmTransactionPacket
+new CCreativeInventoryActionPacket
+new CCustomPayloadLoginPacket
+new CEditBookPacket
+new CEnchantItemPacket
+new CEncryptionResponsePacket
+new CEntityActionPacket
+new CHandshakePacket
+new CHeldItemChangePacket
+new CInputPacket
+new CJigsawBlockGeneratePacket
+new CKeepAlivePacket
+new CLockDifficultyPacket
+new CLoginStartPacket
+new CMarkRecipeSeenPacket
+new CMoveVehiclePacket
+new CPickItemPacket
+new CPingPacket
+new CPlaceRecipePacket
+new CPlayerAbilitiesPacket
+new CPlayerDiggingPacket
+new CPlayerPacket
+new CPlayerTryUseItemOnBlockPacket
+new CPlayerTryUseItemPacket
+new CQueryEntityNBTPacket
+new CQueryTileEntityNBTPacket
+new CRenameItemPacket
+new CResourcePackStatusPacket
+new CSeenAdvancementsPacket
+new CSelectTradePacket
+new CSetDifficultyPacket
+new CSpectatePacket
+new CSteerBoatPacket
+new CTabCompletePacket
+new CUpdateBeaconPacket
+new CUpdateCommandBlockPacket
+new CUpdateJigsawBlockPacket
+new CUpdateMinecartCommandBlockPacket
+new CUpdateRecipeBookStatusPacket
+new CUpdateSignPacket
+new CUpdateStructureBlockPacket
 new CapabilityAnimation
+new CapabilityEnergy
+new CapabilityFluidHandler
 new CapabilityInjectDefinalize
+new CapabilityItemHandler
 new CapabilityTokenSubclass
+new CaveEdge
+new ChancePlacement
 new Change
 new ChannelList
 new Chat
+new CheckerboardBiomeProvider
 new CherryTreeGrower
 new ChorusFruit
 new ChunkDataEvent
 new ChunkEvent
+new ChunkPrimer
 new ChunkTicketLevelUpdatedEvent
 new ChunkWatchEvent
 new ClassLoaderFactory
@@ -421,6 +643,7 @@ new ClientChatReceivedEvent
 new ClientForgeMod
 new ClientPlayerChangeGameTypeEvent
 new ClientPlayerNetworkEvent
+new ClientRegistry
 new ClientboundDamageEventPacket
 new ClientboundDisguisedChatPacket
 new ClientboundGameProfilePacket
@@ -439,7 +662,9 @@ new Close
 new Color
 new Colour
 new CombatEntry
+new CommandBlockBlock
 new CommandEvent
+new Commands
 new CompositeLootItemCondition
 new CompositeModelData
 new CompositionValue
@@ -449,6 +674,8 @@ new ComputeFov
 new ComputeFovModifierEvent
 new ConditionalAdvancement
 new ConditionalRecipe
+new ConduitTileEntity
+new ConfigGuiHandler
 new ConfigScreenHandler
 new ConstValue
 new Constants
@@ -456,20 +683,38 @@ new ContainedJarIdentifier
 new ContainedJarIdentifierSerializer
 new ContainedJarMetadataSerializer
 new ContainedVersionSerializer
+new Corridor
+new Corridor2
+new Corridor3
+new Corridor4
+new Corridor5
+new CountExtraPlacement
+new CountMultilayerPlacement
+new CountNoiseBiasedPlacement
+new CountNoisePlacement
 new CraftingHelper
+new CrashReportExtender
 new CreateFluidSourceEvent
 new CreateSpawnPosition
 new CriticalHitEvent
 new CropGrowEvent
+new Crossing
+new Crossing2
+new Crossing3
+new CustomRecipeBuilder
 new CustomizeGuiOverlayEvent
 new DamagePredicate
 new DamageSourcePredicate
+new DarkOakTreePlacement
 new DebugText
 new DecodeException
 new DecoratedFeature
+new DecoratedFeatureConfig
+new DecoratedPlacement
 new Decorations
 new DefaultItemAnimationCapabilityProvider
 new DeferredWorkQueue
+new DepthAveragePlacement
 new Deserializers
 new Detonate
 new DisplayText
@@ -478,8 +723,13 @@ new DoubleArgumentSerializer
 new DungeonHooks
 new DungeonMob
 new ElementShader
+new EmptyCarverConfig
+new EnchantmentArgument
 new EnchantmentLevelSetEvent
 new EnchantmentPredicate
+new End
+new EndGateway
+new EndIsland
 new EnderEntity
 new EnderManAngerEvent
 new EnderPearl
@@ -497,12 +747,17 @@ new EntityMobGriefingEvent
 new EntityMountEvent
 new EntityMultiPlaceEvent
 new EntityPlaceEvent
+new EntitySelectionContext
 new EntitySelectorParser
 new EntityStruckByLightningEvent
 new EntityTeleportEvent
 new EntityTravelToDimensionEvent
 new EntityTypeTags
+new EntityViewRenderEvent
+new Entrance
+new Entry
 new ErodedBadlandsSurfaceBuilder
+new Event
 new EventAccessTransformer
 new EventBusEngine
 new EventDispatcher
@@ -517,6 +772,9 @@ new FMLCommonSetupEvent
 new FMLConstructModEvent
 new FMLDedicatedServerSetupEvent
 new FMLLoadCompleteEvent
+new FMLMCRegisterPacketHandler
+new FMLNetworkConstants
+new FMLPlayMessages
 new FMLWorldPersistenceHook
 new Face
 new FarmlandTrampleEvent
@@ -524,7 +782,10 @@ new FieldTarget
 new FillBucketEvent
 new FillPlayerHead
 new FinalizeSpawn
+new FindInteractionAndLookTargetTask
 new Finish
+new FirePlacement
+new FlatGenerationSettings
 new FloatArgumentSerializer
 new FluidModel
 new FluidPlaceBlockEvent
@@ -534,20 +795,36 @@ new ForgeDeferredRegistriesSetup
 new ForgeI18n
 new ForgeRegistries
 new ForgeStatesProvider
+new ForgeTagHandler
 new ForgeWorldTypeScreens
+new ForgetAdmiredItemTask
 new FrameTimer
 new FrozenOceanSurfaceBuilder
 new FurnaceFuelBurnTimeEvent
+new GameRegistry
 new GatherComponents
 new GiantTreeTaigaSurfaceBuilder
+new GlowstonePlacement
 new GravellyMountainSurfaceBuilder
 new GrindstoneEvent
 new GsonAdapterFactory
 new Hands
 new HarvestCheck
+new Height4To32
+new HeightmapPlacement
+new HeightmapSpreadDoublePlacement
+new HeightmapWorldSurfacePlacement
+new IcePathFeature
+new IcebergPlacement
 new IdentityNameHandler
+new IdentityPalette
+new IglooStructure
+new Impl
+new IndexedMessageCodec
 new InlineSerializer
 new InnerClassTarget
+new Instance
+new IntArgumentSerializer
 new InterModEnqueueEvent
 new InterModProcessEvent
 new InteractionKeyMappingTriggered
@@ -563,11 +840,15 @@ new ItemSmeltedEvent
 new ItemStackedOnOtherEvent
 new ItemTooltipEvent
 new ItemTossEvent
+new JigsawTileEntity
 new JointClips
 new JunglePyramidPiece
+new Key
 new KeyBased
 new KeyDispatchDataCodec
 new Keys
+new LakeLava
+new LakeWater
 new LambdaExceptionUtils
 new LayeredZipFileSystemProvider
 new LeftClickBlock
@@ -603,23 +884,27 @@ new LivingUseTotemEvent
 new LivingVisibilityEvent
 new Load
 new LoadFromFile
+new Loader
 new LocationPredicate
 new LockHelper
 new LoggerChunkProgressListener
 new LoggingIn
 new LoggingOut
 new LongArgumentSerializer
+new LookPacket
 new LootItemConditionType
 new LootNbtProviderType
 new LootNumberProviderType
 new LootPoolEntryType
 new LootScoreProviderType
+new LootType
 new LootingLevelEvent
 new MangroveTreeGrower
 new Mapping
 new MavenVersionStringHelper
 new MetadataSerializer
 new MinecraftModTarget
+new MineshaftStructure
 new MobEffectEvent
 new MobSpawnEvent
 new ModLauncherFactory
@@ -633,19 +918,34 @@ new ModifierBuilder
 new ModifyBakingResult
 new MountainSurfaceBuilder
 new MouseButton
+new MouseScrollEvent
 new MouseScrollingEvent
+new MovePacket
 new MultiLayerModel
 new NBT
 new NameFormat
 new NeighborNotifyEvent
+new NetherForestsSurfaceBuilder
+new NetherFossilStructure
+new NetherMagma
+new NetherStalkRoom
 new NetherSurfaceBuilder
 new NetherTravelTrigger
+new NettyCompressionDecoder
+new NettyPacketDecoder
+new NettyPacketEncoder
+new NettyVarint21FrameDecoder
+new NetworkTagManager
 new NetworkedRegistryData
 new NewRegistryEvent
+new NibbleArrayReader
+new NibbleArrayRepeater
 new NonNullList
+new NoopSurfaceBuilder
 new NoteBlockEvent
 new ObjectHolderDefinalize
 new ObjectHolderRegistry
+new OceanRuinStructure
 new OnDatapackSyncEvent
 new Open
 new PacketBundlePacker
@@ -659,11 +959,16 @@ new ParallelDispatchEvent
 new ParameterValue
 new ParserRuleContext
 new ParticleArgument
+new ParticleFactoryRegisterEvent
+new Passthrough
 new PathFileSystemProvider
 new PermissionsChangedEvent
 new PickedUpItemTrigger
 new PickupXp
+new Piece
+new PillagerOutpostStructure
 new PistonEvent
+new Pivot
 new Play
 new PlayLevelSoundEvent
 new PlaySoundEvent
@@ -685,13 +990,19 @@ new PlayerSpawnPhantomsEvent
 new PlayerTickEvent
 new PlayerWakeUpEvent
 new PlayerXpEvent
+new Players
 new PortalSpawnEvent
 new PositionCheck
+new PositionPacket
+new PositionRotationPacket
 new PotentialSpawns
 new PotionBrewEvent
 new PotionColorCalculationEvent
 new ProjectileImpactEvent
 new QuadHelper
+new RangeBiasedPlacement
+new RangePlacement
+new RangeVeryBiasedPlacement
 new RegisterClientTooltipComponentFactoriesEvent
 new RegisterCommandsEvent
 new RegisterEvent
@@ -704,24 +1015,120 @@ new RegisterTextureAtlasSpriteLoadersEvent
 new RegistryAccess
 new RegistryData
 new RegistryManager
+new RelativeMovePacket
 new Remove
 new RenderBlockScreenEffectEvent
 new RenderGuiEvent
 new RenderLevelStageEvent
 new RenderTooltipEvent
+new RenderingRegistry
 new ResetChunksCommand
+new ResourcePackList
 new ResourcePackLoader
 new RightClickBlock
 new RightClickEmpty
 new RightClickItem
 new RoomCrossing
+new RotationPacket
 new RuinedPortalFeature
+new RuinedPortalStructure
+new RunAwayTask
 new RuntimeEnumExtender
+new SAdvancementInfoPacket
+new SAnimateBlockBreakPacket
+new SAnimateHandPacket
+new SBlockActionPacket
+new SCameraPacket
+new SChangeBlockPacket
+new SChangeGameStatePacket
+new SChatPacket
+new SChunkDataPacket
+new SCloseWindowPacket
+new SCollectItemPacket
+new SCombatPacket
+new SCommandListPacket
+new SConfirmTransactionPacket
+new SCooldownPacket
+new SCustomPayloadLoginPacket
+new SDestroyEntitiesPacket
+new SDisconnectLoginPacket
+new SDisconnectPacket
+new SDisplayObjectivePacket
+new SEnableCompressionPacket
+new SEncryptionRequestPacket
+new SEntityEquipmentPacket
+new SEntityHeadLookPacket
+new SEntityMetadataPacket
+new SEntityPacket
+new SEntityPropertiesPacket
+new SEntityStatusPacket
+new SEntityTeleportPacket
+new SEntityVelocityPacket
+new SExplosionPacket
+new SHeldItemChangePacket
+new SJoinGamePacket
+new SKeepAlivePacket
+new SLoginSuccessPacket
+new SMapDataPacket
+new SMerchantOffersPacket
+new SMountEntityPacket
+new SMoveVehiclePacket
+new SMultiBlockChangePacket
+new SOpenBookWindowPacket
+new SOpenHorseWindowPacket
+new SOpenSignMenuPacket
+new SOpenWindowPacket
+new SPlaceGhostRecipePacket
+new SPlayEntityEffectPacket
+new SPlaySoundEffectPacket
+new SPlaySoundEventPacket
+new SPlayerAbilitiesPacket
+new SPlayerDiggingPacket
+new SPlayerListHeaderFooterPacket
+new SPlayerLookPacket
+new SPlayerPositionLookPacket
+new SPongPacket
+new SQueryNBTResponsePacket
+new SRecipeBookPacket
+new SRemoveEntityEffectPacket
+new SRespawnPacket
+new SScoreboardObjectivePacket
+new SSelectAdvancementsTabPacket
+new SSendResourcePackPacket
+new SServerDifficultyPacket
+new SServerInfoPacket
+new SSetExperiencePacket
+new SSetPassengersPacket
+new SSetSlotPacket
+new SSpawnExperienceOrbPacket
+new SSpawnMobPacket
+new SSpawnMovingSoundEffectPacket
+new SSpawnPaintingPacket
+new SStatisticsPacket
+new SStopSoundPacket
 new STBHelper
+new STabCompletePacket
+new STagsListPacket
+new STeamsPacket
+new SUnloadChunkPacket
+new SUpdateBossInfoPacket
+new SUpdateChunkPositionPacket
+new SUpdateHealthPacket
+new SUpdateLightPacket
+new SUpdateRecipesPacket
+new SUpdateScorePacket
+new SUpdateTimePacket
+new SUpdateViewDistancePacket
+new SWindowItemsPacket
+new SWindowPropertyPacket
+new SWorldBorderPacket
+new SWorldSpawnChangedPacket
 new SaplingGrowTreeEvent
 new Save
 new SaveToFile
 new ScoreboardSaveData
+new ScreenShotHelper
+new SerializableTickList
 new Serializer
 new SerializerType
 new ServerAboutToStartEvent
@@ -731,6 +1138,7 @@ new ServerLifecycleEvent
 new ServerStartedEvent
 new ServerStartingEvent
 new ServerStatus
+new ServerStatusResponse
 new ServerStoppedEvent
 new ServerStoppingEvent
 new ServerTickEvent
@@ -742,9 +1150,13 @@ new ServerboundResourcePackPacket
 new ServerboundSetJigsawBlockPacket
 new ServerboundStatusRequestPacket
 new ServiceNameHandler
+new ShatteredSavannaSurfaceBuilder
 new ShieldBlockEvent
+new ShipwreckStructure
 new SimpleExprValue
+new SingleBiomeProvider
 new SingleItemRecipeBuilder
+new SingleJigsawPiece
 new Size
 new SleepFinishedTimeEvent
 new SleepingLocationCheckEvent
@@ -757,18 +1169,32 @@ new SoundEngineLoadEvent
 new SoundEvent
 new SpawnPlacementCheck
 new SpawnPlacementRegisterEvent
+new SphereReplaceFeature
+new Spread32AbovePlacement
 new SpreadPlayersCommand
+new SquarePlacement
+new Stairs
 new Start
 new StartTracking
 new StartupMessageManager
 new Stop
+new StopReachingItemTask
 new StopTracking
+new Straight
+new StructureIndexesSavedData
+new StructureSpawnManager
 new SummonAidEvent
+new SwampHutPiece
 new SwampSurfaceBuilder
 new System
 new TabListNameFormat
+new TagCollectionManager
+new TagRegistryManager
 new TeleportCommand
 new TextComponentMessageFormatHandler
+new Texture
+new Throne
+new ThrownItemPickedUpByEntityTrigger
 new Tick
 new TickTrigger
 new TierSortingRegistry
@@ -776,25 +1202,33 @@ new TimeArgument
 new TimeValues
 new TradeWithVillagerEvent
 new TransformerProcessor
+new TranslationTextComponentFormatException
 new Turn
 new UnWatch
 new Unload
 new UnsafeHacks
 new ValidationContext
+new ValidationTracker
 new VanillaGameEvent
 new VariableValue
 new Varint21FrameDecoder
+new VersionData
 new VersionRangeSerializer
+new Vertex
 new VertexBufferConsumer
 new ViewportEvent
 new VillageSiegeEvent
+new VillageStructure
 new VillagerTradesEvent
 new WandererTradesEvent
 new Watch
 new WildcardTarget
 new WoodedBadlandsSurfaceBuilder
+new WorldCapabilityData
 new WorldEvents
+new WorldGenRegistries
 new WorldGenTickList
 new WorldPersistenceHooks
+new WorldSavedDataCallableSave
 new XpChange
 new ZombieEvent

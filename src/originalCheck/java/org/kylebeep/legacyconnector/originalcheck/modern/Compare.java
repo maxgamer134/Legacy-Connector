@@ -177,7 +177,7 @@ public final class Compare {
             if (u.matches("throws java\\.lang\\.(NoSuch(Method|Field)|NoClassDefFound|AbstractMethod|IncompatibleClassChange|Verify|UnsatisfiedLink|IllegalAccess)Error.*")
                     || u.startsWith("throws java.lang.UnsupportedOperationException") || u.startsWith("throws a SoftLinkException")) {
                 s = "lacking";
-                d = u;
+                d = u + " | in " + e.getValue().call;
             } else if (!o.equals(again.get(e.getKey()))) {
                 s = "not comparable";
                 d = "the original answers another thing each time";
