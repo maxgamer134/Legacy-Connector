@@ -141,3 +141,4 @@ jojo1165-playeranim
 hammerlib1165-language-file
 vampirism1165-minion-inventory
 bloodmagic1165-early-sprites
+firstaid1165-poison

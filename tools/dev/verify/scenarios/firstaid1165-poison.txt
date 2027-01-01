@@ -1,0 +1,41 @@
+# 1.16.5 First Aid's poison stands under the name of the game's and leaves its turns, and every mob, to the game's effect class, which did that work up to
+# 1.20.1. Without the repair nobody loses health by poison, neither the player nor a mob.
+mods: 1.16.5 firstaid-1.9.8
+world: minecraft:flat
+failures: all
+cmd /gamerule doMobSpawning false
+cmd /gamerule naturalRegeneration false
+cmd /difficulty normal
+cmd /time set 6000
+cmd /fill -6 200 -6 6 200 6 minecraft:stone
+cmd /tp @s 0.5 201 -3.5 0 20
+cmd /gamemode survival
+js T=Java.type;N=function(n){return T('net.minecraft.'+n);};L=N('resources.ResourceLocation');EF=N('core.registries.BuiltInRegistries').MOB_EFFECT;SV=function(f){return server.submit(new (T('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0);return ''+f(p.serverLevel(),p);}catch(e){return 'threw '+e;}}})).join();};COW=function(){return SV(function(lv,p){var l=lv.getAllEntities().iterator();while(l.hasNext()){var e=l.next();if(e.getType().toShortString()=='cow'&&e.getTags().contains('lcpoison'))return e.getHealth();}return 'no cow';});};ME=function(){return SV(function(lv,p){return p.getHealth();});}; 'ready'
+# both effects of its own are there: the handler names morphine after its item, which the registry events' order has to allow
+expect ^true PotionPoisonPatched$ :: EF.containsKey(L.parse('firstaid:morphine'))+' '+EF.get(L.parse('minecraft:poison')).getClass().getSimpleName()
+cmd /summon minecraft:cow 2.5 201 1.5 {NoAI:1b,Silent:1b,PersistenceRequired:1b,Tags:["lcpoison"]}
+wait 20
+js ME0=ME()*1;COW0=COW()*1; 'me '+ME0+' cow '+COW0
+cmd /effect give @s minecraft:poison 20 0
+cmd /effect give @e[tag=lcpoison] minecraft:poison 20 0
+wait 200
+expect ^me hurt cow hurt$ :: 'me '+(ME()*1<ME0?'hurt':'well '+ME())+' cow '+(COW()*1<COW0?'hurt':'well '+COW())
+# poison alone kills nobody
+wait 300
+expect ^me alive cow alive$ :: 'me '+(ME()*1>0?'alive':'dead')+' cow '+(COW()*1>0?'alive':'dead '+COW())
+shot poison
+# the world opened again
+reload
+wait 60
+js ME1=ME()*1;COW1=COW()*1; 'me '+ME1+' cow '+COW1
+cmd /effect give @s minecraft:instant_health 1 4
+cmd /effect give @e[tag=lcpoison] minecraft:instant_health 1 4
+wait 40
+js ME1=ME()*1;COW1=COW()*1; 'me '+ME1+' cow '+COW1
+cmd /effect give @s minecraft:poison 20 0
+cmd /effect give @e[tag=lcpoison] minecraft:poison 20 0
+wait 200
+expect ^me hurt cow hurt$ :: 'me '+(ME()*1<ME1?'hurt':'well '+ME())+' cow '+(COW()*1<COW1?'hurt':'well '+COW())
+logabsent firstaid failed in its RegistryEvent
+logabsent MixinApplyError
+logabsent InvalidInjectionException

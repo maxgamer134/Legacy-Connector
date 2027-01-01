@@ -1,0 +1,5 @@
+{"suite": "firstaid1165-poison",
+ "jars": [
+  {"line": ["1.16.5", "firstaid-1.9.8"], "file": "firstaid-1.9.8.jar", "project": "eTiYU57B", "version": "6gUwNNix", "size": 440450, "sha1": "b4e6f5c42bce9400563806445b3e0a88b27b8533", "sha512": "2af961589149054f5d4a61922f2ac875a57a09a88858d948d0be12fc2d03bcb2bc1908416a1eedaa0690f66f9279a5a7fc3dda7bbb6e18ecbe0a77c126bdef20", "url": "https://cdn.modrinth.com/data/eTiYU57B/versions/6gUwNNix/firstaid-1.9.8.jar"}
+ ],
+ "missing": []}
