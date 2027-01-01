@@ -10,6 +10,7 @@ import legacyconnector.v1_12_2.net.minecraft.block.material.Material;
 import legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState;
 import legacyconnector.v1_12_2.net.minecraft.entity.Entity;
 import legacyconnector.v1_12_2.net.minecraft.entity.monster.EntityZombie;
+import legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound;
 import legacyconnector.v1_12_2.net.minecraft.tileentity.TileEntity;
 import legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos;
 import legacyconnector.v1_12_2.net.minecraft.world.World;
@@ -140,6 +141,51 @@ public final class OwnWorld1122 {
         @Override
         public void onLoad() {
             loads++;
+        }
+    }
+
+    /** A mod's own entity, as it stands in such a world: a door on a door, a picture of a machine's part. */
+    public static class Thing extends Entity {
+        public int note, updates;
+        public final List<String> told = new ArrayList<>();
+
+        public Thing(World world) {
+            super(world);
+        }
+
+        @Override
+        public void entityInit() {}
+
+        @Override
+        public void onUpdate() {
+            updates++;
+        }
+
+        @Override
+        public String getEntityString() {
+            return "testmod:thing";
+        }
+
+        @Override
+        public void onAddedToWorld() {
+            super.onAddedToWorld();
+            told.add("added");
+        }
+
+        @Override
+        public void onRemovedFromWorld() {
+            super.onRemovedFromWorld();
+            told.add("removed");
+        }
+
+        @Override
+        public void readEntityFromNBT(NBTTagCompound tag) {
+            note = tag.getInteger("note");
+        }
+
+        @Override
+        public void writeEntityToNBT(NBTTagCompound tag) {
+            tag.setInteger("note", note);
         }
     }
 
