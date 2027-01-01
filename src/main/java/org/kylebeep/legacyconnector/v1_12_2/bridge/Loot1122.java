@@ -24,6 +24,14 @@ import org.kylebeep.legacyconnector.core.data.CodeOnlyLoot;
  * as 1.12's with a view of the modern table.
  */
 public final class Loot1122 {
+    /** What today's game writes for a part 1.12.2 had no words for. */
+    static <T> com.google.gson.JsonElement json(com.mojang.serialization.Codec<T> codec, T value) {
+        var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
+        com.mojang.serialization.DynamicOps<com.google.gson.JsonElement> ops = server == null ? com.mojang.serialization.JsonOps.INSTANCE
+                : server.registryAccess().createSerializationContext(com.mojang.serialization.JsonOps.INSTANCE);
+        return codec.encodeStart(ops, value).getOrThrow(IllegalArgumentException::new);
+    }
+
     private static final org.slf4j.Logger LOG = org.slf4j.LoggerFactory.getLogger("LegacyConnector/Loot1122");
     private static final java.util.concurrent.atomic.AtomicInteger FAILURES = new java.util.concurrent.atomic.AtomicInteger();
     private static final java.util.concurrent.atomic.AtomicInteger UNSAFE_REPLACEMENTS = new java.util.concurrent.atomic.AtomicInteger();

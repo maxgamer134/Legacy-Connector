@@ -53,6 +53,11 @@ public final class OpaqueNativeLootEntry extends LootEntry {
                 && quality == originalQuality && conditions == originalConditions && conditions.length == 0;
     }
 
+    /** As today's game writes it: 1.12.2 has no words for it. */
+    public com.google.gson.JsonElement json() {
+        return Loot1122.json(net.minecraft.world.level.storage.loot.entries.LootPoolEntries.CODEC, mcc$nativeEntry());
+    }
+
     LootPoolEntryContainer mcc$nativeEntry() {
         if (!mcc$canRebuild()) throw new UnsupportedOperationException("Cannot apply legacy edits to an opaque native loot entry: " + originalName);
         return nativeEntry;

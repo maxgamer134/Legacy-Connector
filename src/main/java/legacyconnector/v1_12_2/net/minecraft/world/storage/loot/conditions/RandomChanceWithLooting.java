@@ -13,6 +13,12 @@ public class RandomChanceWithLooting implements LootCondition {
         this.lootingMultiplier = lootingMultiplier;
     }
 
+    /** What the game wrote of it into a table's JSON. */
+    public void mcc$write(com.google.gson.JsonObject json, com.google.gson.JsonSerializationContext context) {
+        json.addProperty("chance", chance);
+        json.addProperty("looting_multiplier", lootingMultiplier);
+    }
+
     @Override
     public boolean testCondition(Random rand, LootContext context) {
         int looting = 0;

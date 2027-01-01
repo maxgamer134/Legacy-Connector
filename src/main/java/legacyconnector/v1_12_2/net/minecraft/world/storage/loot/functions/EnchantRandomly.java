@@ -24,6 +24,18 @@ public class EnchantRandomly extends LootFunction {
         this.enchantments = enchantments == null ? List.of() : enchantments;
     }
 
+    /** What the game wrote of it into a table's JSON. */
+    public void mcc$write(com.google.gson.JsonObject json, com.google.gson.JsonSerializationContext context) {
+        if (enchantments.isEmpty()) return;
+        var names = new com.google.gson.JsonArray();
+        for (Enchantment e : enchantments) {
+            var name = Enchantment.REGISTRY.getNameForObject(e);
+            if (name == null) throw new IllegalArgumentException("Don't know how to serialize enchantment " + e);
+            names.add(name.toString());
+        }
+        json.add("enchantments", names);
+    }
+
     @Override
     public ItemStack apply(ItemStack stack, Random rand, LootContext context) {
         ItemStack hooked = org.kylebeep.legacyconnector.v1_12_2.bridge.CoremodSitesGame1122b.enchantRandomly(stack, rand, enchantments); // coremod hook site (no-op unless listed)

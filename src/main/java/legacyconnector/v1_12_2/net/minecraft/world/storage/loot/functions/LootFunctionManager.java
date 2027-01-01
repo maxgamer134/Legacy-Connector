@@ -38,7 +38,7 @@ public class LootFunctionManager {
         @Override
         public LootFunction deserialize(com.google.gson.JsonElement element, java.lang.reflect.Type type, com.google.gson.JsonDeserializationContext context) {
             var json = element.getAsJsonObject();
-            var name = new ResourceLocation(json.get("function").getAsString());
+            var name = new ResourceLocation(legacyconnector.v1_12_2.net.minecraft.util.JsonUtils.getString(json, "function"));
             legacyconnector.v1_12_2.net.minecraft.world.storage.loot.conditions.LootCondition[] conditions = json.has("conditions")
                     ? context.deserialize(json.get("conditions"), legacyconnector.v1_12_2.net.minecraft.world.storage.loot.conditions.LootCondition[].class)
                     : new legacyconnector.v1_12_2.net.minecraft.world.storage.loot.conditions.LootCondition[0];

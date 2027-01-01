@@ -15,6 +15,11 @@ public class SetDamage extends LootFunction {
         this.damageRange = damageRange;
     }
 
+    /** What the game wrote of it into a table's JSON. */
+    public void mcc$write(com.google.gson.JsonObject json, com.google.gson.JsonSerializationContext context) {
+        json.add("damage", context.serialize(damageRange));
+    }
+
     @Override
     public ItemStack apply(ItemStack stack, Random rand, LootContext context) {
         if (stack.isItemStackDamageable()) {

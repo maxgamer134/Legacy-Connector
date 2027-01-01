@@ -63,25 +63,25 @@ public final class LootSerializers1122 {
 
     private static void functions() {
         LootFunctionManager.registerFunction(new LootFunction.Serializer<SetCount>(new ResourceLocation("set_count"), SetCount.class) {
-            @Override public void serialize(JsonObject o, SetCount f, JsonSerializationContext c) {}
+            @Override public void serialize(JsonObject o, SetCount f, JsonSerializationContext c) { f.mcc$write(o, c); }
             @Override public SetCount deserialize(JsonObject o, JsonDeserializationContext c, LootCondition[] conditions) {
                 return new SetCount(conditions, range(o, "count", c, 1));
             }
         });
         LootFunctionManager.registerFunction(new LootFunction.Serializer<SetMetadata>(new ResourceLocation("set_data"), SetMetadata.class) {
-            @Override public void serialize(JsonObject o, SetMetadata f, JsonSerializationContext c) {}
+            @Override public void serialize(JsonObject o, SetMetadata f, JsonSerializationContext c) { f.mcc$write(o, c); }
             @Override public SetMetadata deserialize(JsonObject o, JsonDeserializationContext c, LootCondition[] conditions) {
                 return new SetMetadata(conditions, range(o, "data", c, 0));
             }
         });
         LootFunctionManager.registerFunction(new LootFunction.Serializer<SetDamage>(new ResourceLocation("set_damage"), SetDamage.class) {
-            @Override public void serialize(JsonObject o, SetDamage f, JsonSerializationContext c) {}
+            @Override public void serialize(JsonObject o, SetDamage f, JsonSerializationContext c) { f.mcc$write(o, c); }
             @Override public SetDamage deserialize(JsonObject o, JsonDeserializationContext c, LootCondition[] conditions) {
                 return new SetDamage(conditions, range(o, "damage", c, 1));
             }
         });
         LootFunctionManager.registerFunction(new LootFunction.Serializer<SetNBT>(new ResourceLocation("set_nbt"), SetNBT.class) {
-            @Override public void serialize(JsonObject o, SetNBT f, JsonSerializationContext c) {}
+            @Override public void serialize(JsonObject o, SetNBT f, JsonSerializationContext c) { f.mcc$write(o, c); }
             @Override public SetNBT deserialize(JsonObject o, JsonDeserializationContext c, LootCondition[] conditions) {
                 try {
                     return new SetNBT(conditions, legacyconnector.v1_12_2.net.minecraft.nbt.JsonToNBT.getTagFromJson(o.get("tag").getAsString()));
@@ -91,7 +91,7 @@ public final class LootSerializers1122 {
             }
         });
         LootFunctionManager.registerFunction(new LootFunction.Serializer<EnchantRandomly>(new ResourceLocation("enchant_randomly"), EnchantRandomly.class) {
-            @Override public void serialize(JsonObject o, EnchantRandomly f, JsonSerializationContext c) {}
+            @Override public void serialize(JsonObject o, EnchantRandomly f, JsonSerializationContext c) { f.mcc$write(o, c); }
             @Override public EnchantRandomly deserialize(JsonObject o, JsonDeserializationContext c, LootCondition[] conditions) {
                 List<Enchantment> list = new ArrayList<>();
                 if (o.has("enchantments") && o.get("enchantments").isJsonArray()) {
@@ -104,21 +104,21 @@ public final class LootSerializers1122 {
             }
         });
         LootFunctionManager.registerFunction(new LootFunction.Serializer<EnchantWithLevels>(new ResourceLocation("enchant_with_levels"), EnchantWithLevels.class) {
-            @Override public void serialize(JsonObject o, EnchantWithLevels f, JsonSerializationContext c) {}
+            @Override public void serialize(JsonObject o, EnchantWithLevels f, JsonSerializationContext c) { f.mcc$write(o, c); }
             @Override public EnchantWithLevels deserialize(JsonObject o, JsonDeserializationContext c, LootCondition[] conditions) {
                 boolean treasure = o.has("treasure") && o.get("treasure").getAsBoolean();
                 return new EnchantWithLevels(conditions, range(o, "levels", c, 1), treasure);
             }
         });
         LootFunctionManager.registerFunction(new LootFunction.Serializer<LootingEnchantBonus>(new ResourceLocation("looting_enchant"), LootingEnchantBonus.class) {
-            @Override public void serialize(JsonObject o, LootingEnchantBonus f, JsonSerializationContext c) {}
+            @Override public void serialize(JsonObject o, LootingEnchantBonus f, JsonSerializationContext c) { f.mcc$write(o, c); }
             @Override public LootingEnchantBonus deserialize(JsonObject o, JsonDeserializationContext c, LootCondition[] conditions) {
                 int limit = o.has("limit") ? o.get("limit").getAsInt() : 0;
                 return new LootingEnchantBonus(conditions, range(o, "count", c, 0), limit);
             }
         });
         LootFunctionManager.registerFunction(new LootFunction.Serializer<SetAttributes>(new ResourceLocation("set_attributes"), SetAttributes.class) {
-            @Override public void serialize(JsonObject o, SetAttributes f, JsonSerializationContext c) {}
+            @Override public void serialize(JsonObject o, SetAttributes f, JsonSerializationContext c) { f.mcc$write(o, c); }
             @Override public SetAttributes deserialize(JsonObject o, JsonDeserializationContext c, LootCondition[] conditions) {
                 JsonElement modifiers = o.get("modifiers");
                 if (modifiers == null || !modifiers.isJsonArray() || modifiers.getAsJsonArray().isEmpty())
@@ -137,25 +137,26 @@ public final class LootSerializers1122 {
 
     private static void conditions() {
         LootConditionManager.registerCondition(new LootCondition.Serializer<RandomChance>(new ResourceLocation("random_chance"), RandomChance.class) {
-            @Override public void serialize(JsonObject o, RandomChance v, JsonSerializationContext c) {}
+            @Override public void serialize(JsonObject o, RandomChance v, JsonSerializationContext c) { v.mcc$write(o, c); }
             @Override public RandomChance deserialize(JsonObject o, JsonDeserializationContext c) {
-                return new RandomChance(o.get("chance").getAsFloat());
+                return new RandomChance(legacyconnector.v1_12_2.net.minecraft.util.JsonUtils.getFloat(o, "chance"));
             }
         });
         LootConditionManager.registerCondition(new LootCondition.Serializer<RandomChanceWithLooting>(new ResourceLocation("random_chance_with_looting"),
                 RandomChanceWithLooting.class) {
-            @Override public void serialize(JsonObject o, RandomChanceWithLooting v, JsonSerializationContext c) {}
+            @Override public void serialize(JsonObject o, RandomChanceWithLooting v, JsonSerializationContext c) { v.mcc$write(o, c); }
             @Override public RandomChanceWithLooting deserialize(JsonObject o, JsonDeserializationContext c) {
-                return new RandomChanceWithLooting(o.get("chance").getAsFloat(), o.has("looting_multiplier") ? o.get("looting_multiplier").getAsFloat() : 0.0F);
+                return new RandomChanceWithLooting(legacyconnector.v1_12_2.net.minecraft.util.JsonUtils.getFloat(o, "chance"), o.has("looting_multiplier") ? o.get("looting_multiplier").getAsFloat() : 0.0F);
             }
         });
         LootConditionManager.registerCondition(new LootCondition.Serializer<KilledByPlayer>(new ResourceLocation("killed_by_player"), KilledByPlayer.class) {
-            @Override public void serialize(JsonObject o, KilledByPlayer v, JsonSerializationContext c) {}
+            @Override public void serialize(JsonObject o, KilledByPlayer v, JsonSerializationContext c) { v.mcc$write(o, c); }
             @Override public KilledByPlayer deserialize(JsonObject o, JsonDeserializationContext c) {
                 return new KilledByPlayer(o.has("inverse") && o.get("inverse").getAsBoolean());
             }
         });
         LootConditionManager.registerCondition(EntityHasProperty.Serializer.mcc$make());
+        LootConditionManager.registerCondition(legacyconnector.v1_12_2.net.minecraft.world.storage.loot.conditions.EntityHasScore.Serializer.mcc$make());
     }
 
     /** A function of a name no mod registered: the stack is left as it is. */

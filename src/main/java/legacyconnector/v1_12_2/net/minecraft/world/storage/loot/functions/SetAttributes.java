@@ -23,6 +23,13 @@ public class SetAttributes extends LootFunction {
         this.modifiers = modifiers;
     }
 
+    /** What the game wrote of it into a table's JSON. */
+    public void mcc$write(com.google.gson.JsonObject json, com.google.gson.JsonSerializationContext context) {
+        var all = new com.google.gson.JsonArray();
+        for (Modifier m : modifiers) all.add(m.mcc$write(context));
+        json.add("modifiers", all);
+    }
+
     @Override
     public ItemStack apply(ItemStack stack, Random rand, LootContext context) {
         for (Modifier m : modifiers) {
@@ -48,6 +55,28 @@ public class SetAttributes extends LootFunction {
             this.amount = amount;
             this.uuid = uuid;
             this.slots = slots;
+        }
+
+        JsonObject mcc$write(com.google.gson.JsonSerializationContext context) {
+            JsonObject json = new JsonObject();
+            json.addProperty("name", modifierName);
+            json.addProperty("attribute", attributeName);
+            json.addProperty("operation", switch (operation) {
+                case 0 -> "addition";
+                case 1 -> "multiply_base";
+                case 2 -> "multiply_total";
+                default -> throw new IllegalArgumentException("Unknown operation " + operation);
+            });
+            json.add("amount", context.serialize(amount));
+            if (uuid != null) json.addProperty("id", uuid.toString());
+            if (slots.length == 1) {
+                json.addProperty("slot", slots[0].getName());
+            } else {
+                var names = new com.google.gson.JsonArray();
+                for (EntityEquipmentSlot s : slots) names.add(s.getName());
+                json.add("slot", names);
+            }
+            return json;
         }
 
         public static Modifier mcc$read(JsonObject json, JsonDeserializationContext context) {
