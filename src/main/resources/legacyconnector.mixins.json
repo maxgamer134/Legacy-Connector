@@ -987,6 +987,7 @@
     "LocalPlayerArrivalMixin",
     "OwnBoatKeys1122Mixin",
     "GameRendererHookModern1122Mixin",
+    "GameRendererLegacyFov1122Mixin",
     "LevelRendererHookModern1122Mixin",
     "LightTextureHook1122Mixin",
     "LightmapColoursMixin",
