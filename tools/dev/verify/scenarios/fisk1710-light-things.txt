@@ -2,7 +2,6 @@
 # dimension's factor times what gravity manipulation set for the entity). With the entity's gravity set to a quarter in the mod's own data one tick of free fall
 # gives: its trick arrow 0.0125 instead of 0.05, an arrow 0.0125, a snowball 0.0075 instead of 0.03, TNT a quarter of its own; a boat keeps its 0.04.
 mods: 1.7.10 FiskHeroes-1.7.10-2.4.0
-web: raw.githubusercontent.com
 failures: all
 cmd /gamerule doMobSpawning false
 cmd /fill -12 148 -12 12 148 12 minecraft:stone

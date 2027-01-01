@@ -2,7 +2,6 @@
 # the same rate (TickrateHandler.tick: /forceslow 1 is 4 ticks a second, 0.5 is 12). The server's length must not reach the client a second time: both run 4, then
 # 12, then 20 ticks a second by the clock.
 mods: 1.7.10 FiskHeroes-1.7.10-2.4.0
-web: raw.githubusercontent.com
 failures: all
 cmd /gamerule doMobSpawning false
 cmd /fill -12 148 -12 12 148 12 minecraft:stone

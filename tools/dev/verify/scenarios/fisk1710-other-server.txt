@@ -1,6 +1,5 @@
 # fisk1710-other-player with a dedicated server: client and server are two programs, each with its own copy of the mod.
 mods: 1.7.10 FiskHeroes-1.7.10-2.4.0
-web: raw.githubusercontent.com
 world: minecraft:flat
 server:
 failures: all

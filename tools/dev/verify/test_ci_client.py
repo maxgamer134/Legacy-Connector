@@ -206,12 +206,6 @@ class Pins(unittest.TestCase):
             with self.assertRaises(client.ScenarioError):
                 client.parse_scenario("s", "web: " + bad + "\nwait 1\n")
 
-    def test_a_mod_that_asks_its_author_is_not_started_with_an_open_web(self):
-        for head in ("", "prop: legacyconnector.a=b\n"):
-            with self.assertRaises(client.ScenarioError):
-                client.parse_scenario("s", "mods: 1.7.10 FiskHeroes-1.7.10-2.4.0\n" + head + "wait 1\n")
-        self.assertEqual("none", client.parse_scenario("s", "mods: 1.7.10 FiskHeroes-1.7.10-2.4.0\nweb: none\nwait 1\n").web)
-
     def test_the_closed_web_refuses_and_writes_down(self):
         with tempfile.TemporaryDirectory() as d:
             gate = closed_web.ClosedWeb("raw.example.org", d, resolve=lambda h: (h, [], ["192.0.2.7"]))

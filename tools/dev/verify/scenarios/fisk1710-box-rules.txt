@@ -3,7 +3,6 @@
 # not press it (each entity is asked first) and a pig does; a stone button is pressed by the mod's trick arrow (getButtonPressClass for a button that is not
 # wooden) and not by a plain arrow, a wooden one by both.
 mods: 1.7.10 FiskHeroes-1.7.10-2.4.0
-web: raw.githubusercontent.com
 failures: all
 cmd /gamerule doMobSpawning false
 cmd /fill -12 148 -12 12 148 12 minecraft:stone

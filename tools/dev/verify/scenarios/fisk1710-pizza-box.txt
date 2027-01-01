@@ -2,7 +2,6 @@
 # plane with different parts of the texture; the mod switches GL_CULL_FACE on around the model, which 1.7.10 obeyed and model boxes in the world did not.
 # Checks: the box is drawn with back faces culled. Judge the shots: the open lid is plain on both sides, no line pattern.
 mods: 1.7.10 FiskHeroes-1.7.10-2.4.0
-web: raw.githubusercontent.com
 js function pzRec(){var o={n:0,lo:99,hi:-99,types:{}},vc=null,V3=Java.type('org.joml.Vector3f'),self=function(){return vc;};var C=Java.extend(Java.type('com.mojang.blaze3d.vertex.VertexConsumer'),{addVertex:function(){var a=arguments,y,v;if(typeof a[0]=='number')v=new V3(a[0],a[1],a[2]);else if(a.length==1)v=a[0];else{var m=typeof a[0].pose=='function'?a[0].pose():a[0];v=a.length==2?m.transformPosition(a[1],new V3()):m.transformPosition(a[1],a[2],a[3],new V3());}y=v.y();if(o.each)o.each(v.x(),y,v.z());o.n++;if(y<o.lo)o.lo=y;if(y>o.hi)o.hi=y;return vc;},setColor:self,setUv:self,setUv1:self,setUv2:self,setOverlay:self,setLight:self,setNormal:self});vc=new C();var B=Java.extend(Java.type('net.minecraft.client.renderer.MultiBufferSource'),{getBuffer:function(t){o.types[''+t]=1;return vc;}});o.source=new B();return o;}"recorder"
 cmd /fill -6 148 -6 6 148 6 minecraft:stone
 cmd /fill -6 149 -6 6 154 6 minecraft:air

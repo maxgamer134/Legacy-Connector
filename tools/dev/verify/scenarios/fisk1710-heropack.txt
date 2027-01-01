@@ -7,7 +7,6 @@
 # and black), not Fisk's fallback model, and the hotbar shows the suit's helmet icon (an animated one, from a built-in suit, with its .mcmeta), not the missing-texture
 # checkerboard.
 mods: 1.7.10 FiskHeroes-1.7.10-2.4.0
-web: raw.githubusercontent.com
 wait 60
 cmd /time set noon
 cmd /gamerule doDaylightCycle false

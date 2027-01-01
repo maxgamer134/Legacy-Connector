@@ -3,7 +3,6 @@
 # Without the change the count of "loaded again" is above 0: the server loads chunks at 100/100 meanwhile, so the listener is known to hear them.
 failures: all
 mods: 1.7.10 FiskHeroes-1.7.10-2.4.0
-web: raw.githubusercontent.com
 wait 60
 cmd /tp @s 5000.5 151 5000.5
 expect within 60 ^chunk true$ :: (function(){return 'chunk '+mc.level.getChunkSource().hasChunk(312,312);})()

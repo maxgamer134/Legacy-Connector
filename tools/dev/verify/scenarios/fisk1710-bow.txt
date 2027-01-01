@@ -6,7 +6,6 @@
 # pull already past it is kept.
 # Each of Minecraft's classes is shown once to a transformer that patched it: shown again, the mod logged "Patching Class ItemBow FAILED!" for all of them.
 mods: 1.7.10 FiskHeroes-1.7.10-2.4.0
-web: raw.githubusercontent.com
 wait 40
 expect ^places true true$ :: (function(){var C=Java.type("org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSites$Client");return "places "+C.BOW_FULL_DRAW.active()+" "+C.BOW_HALF_DRAW.active();})()
 expect ^times 22 30$ :: (function(){var r="";mc.executeBlocking(function(){try{var C=Java.type("org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSites$Client"),B=Java.type("org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge");var v=B.wrap(mc.player);r="times "+C.BOW_FULL_DRAW.modify(1,v,18)+" "+C.BOW_HALF_DRAW.modify(1,v,13);}catch(e){r="times error "+e;}});return r;})()
