@@ -49,7 +49,7 @@ var OD = (function () {
         });
     }
 
-    /** After the restart: the same two classes, one of each, as healthy as they were. */
+    /** After the restart: the same two classes, one of each, the plain one as healthy as it was. The mod's own gives itself regeneration for its first 30 seconds: no less healthy. */
     function back() {
         return onServer(function (player) {
             var count = {plain: 0, own: 0}, it = player.serverLevel().getAllEntities().iterator();
@@ -62,7 +62,8 @@ var OD = (function () {
             }
             if (count.plain !== 1 || count.own !== 1) return 'BACK plain ' + count.plain + ' own ' + count.own;
             var was = String(J('java.nio.file.Files').readString(file()));
-            return 'BACK both, health ' + (was === health() ? 'as it was' : 'was ' + was + ' is') + ' ' + health();
+            var then = was.split(' '), now = health().split(' ');
+            return 'BACK both, health ' + (then[0] === now[0] && Number(now[1]) >= Number(then[1]) ? 'kept' : 'lost') + ' | was ' + was + ' is ' + health();
         });
     }
 
@@ -176,7 +177,7 @@ var OD = (function () {
     function dying() {
         return onServer(function () {
             grave = place(dragon);
-            return 'DYING ' + (OldDragon.mcc$get$deathTicks(dragon) > 0) + ' ' + dragon.getHealth();
+            return 'DYING ' + (dragon.mcc$entity.isRemoved() ? 'of one not in the world ' : '') + (OldDragon.mcc$get$deathTicks(dragon) > 0) + ' ' + dragon.getHealth();
         });
     }
 
