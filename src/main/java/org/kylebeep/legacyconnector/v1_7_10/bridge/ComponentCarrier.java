@@ -22,7 +22,7 @@ import org.slf4j.LoggerFactory;
 /**
  * A legacy stack is its id, damage and NBT tag, and that is all a legacy storage keeps (Applied Energistics' disks, a mod's own inventory
  * or packet). What a modern stack holds in data components that damage and tag do not express (a potion 1.7.10 did not have, enchantments,
- * a custom name, a shulker box's contents, another mod's data) therefore travels inside the legacy tag under {@link #KEY}: it appears in
+ * a custom name, a shulker box's contents, a goat horn's tune, another mod's data) therefore travels inside the legacy tag under {@link #KEY}: it appears in
  * {@code getTagCompound()} and goes back into components when the tag is assigned to a stack.
  */
 public final class ComponentCarrier {
@@ -44,8 +44,21 @@ public final class ComponentCarrier {
 
     private ComponentCarrier() {}
 
-    /** Whether a component type outside {@link #VANILLA} is another mod's (built-in registry: the answer never changes). */
-    private static final Map<DataComponentType<?>, Boolean> FOREIGN = new java.util.concurrent.ConcurrentHashMap<>();
+    /** Whether the damage value, or the tag without {@link #KEY}, says a component outside {@link #VANILLA} (or it is made from them). */
+    private static boolean said(ItemStack stack, DataComponentType<?> type) {
+        if (type == DataComponents.CUSTOM_DATA) return true;
+        // the damage of an item that wears only because this stack has a durability of its own is no damage value of the old item
+        if (type == DataComponents.DAMAGE) return !stack.has(DataComponents.MAX_DAMAGE) || stack.getItem().components().has(DataComponents.MAX_DAMAGE);
+        if (type == DataComponents.MAP_ID) return stack.is(net.minecraft.world.item.Items.FILLED_MAP)
+                || stack.getItem() instanceof org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyItemHolder;
+        return type == DataComponents.ITEM_NAME && stack.getItem() instanceof PotionItem; // Brewing1710 makes a potion's name
+    }
+
+    /**
+     * Whether a component type outside {@link #VANILLA} is carried: another mod's, and everything of the game itself that 1.7.10 had no place for (a goat
+     * horn's tune, a nest's bees, a lodestone compass' target, a stack size of its own). Built-in registry: the answer never changes.
+     */
+    private static final Map<DataComponentType<?>, Boolean> UNSAID = new java.util.concurrent.ConcurrentHashMap<>();
 
     /** The components of {@code stack} that its legacy damage and tag cannot express, or null when there are none. */
     public static DataComponentPatch extra(ItemStack stack) {
@@ -53,9 +66,12 @@ public final class ComponentCarrier {
         if (patch.isEmpty()) return null;
         DataComponentPatch.Builder out = null;
         for (Map.Entry<DataComponentType<?>, Optional<?>> e : patch.entrySet()) {
-            if (e.getValue().isEmpty() || !carried(stack, e.getKey(), e.getValue().get())) continue;
+            // taken away from the stack: the tag says that of its own keys, by not having them
+            boolean gone = e.getValue().isEmpty();
+            if (gone ? VANILLA.contains(e.getKey()) || !carried(stack, e.getKey(), null) : !carried(stack, e.getKey(), e.getValue().get())) continue;
             if (out == null) out = DataComponentPatch.builder();
-            set(out, e.getKey(), e.getValue().get());
+            if (gone) out.remove(e.getKey());
+            else set(out, e.getKey(), e.getValue().get());
         }
         return out == null ? null : out.build();
     }
@@ -63,12 +79,13 @@ public final class ComponentCarrier {
     private static boolean carried(ItemStack stack, DataComponentType<?> type, Object value) {
         if (type.isTransient()) return false;
         if (!VANILLA.contains(type)) {
-            Boolean known = FOREIGN.get(type);
+            if (said(stack, type)) return false;
+            Boolean known = UNSAID.get(type);
             if (known != null) return known;
             ResourceLocation id = BuiltInRegistries.DATA_COMPONENT_TYPE.getKey(type);
-            boolean foreign = id != null && !id.getNamespace().equals("minecraft") && !id.getNamespace().equals("legacyconnector");
-            if (id != null) FOREIGN.put(type, foreign); // a type not registered yet is asked again
-            return foreign;
+            boolean unsaid = id != null && !id.getNamespace().equals("legacyconnector");
+            if (id != null) UNSAID.put(type, unsaid); // a type not registered yet is asked again
+            return unsaid;
         }
         // the tag's own lists show the enchantments 1.7.10 can name (EnchantmentTags): only others have to be carried
         if (type == DataComponents.ENCHANTMENTS || type == DataComponents.STORED_ENCHANTMENTS)
