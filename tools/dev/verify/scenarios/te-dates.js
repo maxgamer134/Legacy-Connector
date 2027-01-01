@@ -72,6 +72,14 @@ var TE = (function () {
             + " " + (m.isInvisible() ? "hides" : "stands") + " at " + [m.getX(), m.getY(), m.getZ()].map(function (v) { return Math.round(v); }).join(" ") + " health " + m.getHealth() + " ticks " + m.tickCount
             + " owner " + (dracula.getOwner() != null) + " hiding " + R.field(dracula, "hiding") + " seen " + R.field(dracula, "seen") + " day " + Bridge.wrap(server.overworld()).isDaytime();
     }
+    /** Every ghost the world holds now, whoever made it. */
+    function ghosts() {
+        return R.onServer(function () {
+            var a = [], T = Java.type(Mc + "core.registries.BuiltInRegistries").ENTITY_TYPE;
+            server.overworld().getAllEntities().forEach(function (e) { if (/dracula/.test(String(T.getKey(e.getType())))) a.push((e.isInvisible() ? "hides" : "stands") + " " + Math.round(e.getX()) + " " + Math.round(e.getY()) + " " + Math.round(e.getZ()) + " ticks " + e.tickCount); });
+            return "GHOSTS " + a.length + " " + a.join(", ");
+        });
+    }
     function ghost() { return R.onServer(function () { return "GHOST " + ghostNow(); }); }
     function name(s) { return s.isEmpty() ? "-" : String(s.getItem().getRegistryName()).replace("minecraft:", ""); }
     /** Spawns them for real until `want` of them show the day's thing (RegExp on head|hand); those stand in a row, the others go. */
@@ -246,5 +254,5 @@ var TE = (function () {
     function winter() {
         return R.onServer(function (p) { return "WINTER " + R.type("thebetweenlands.common.world.event.EventWinter").isFroooosty(Bridge.wrap(p.serverLevel())) + " in " + p.serverLevel().dimension().location(); });
     }
-    return { makeGhost: makeGhost, ghost: ghost, today: today, spawned: spawned, stand: stand, show: row2, winter: winter, oldRow: oldRow, said: said, greetAgain: greetAgain, heads: heads, skeletons1710: skeletons1710, fluids: fluids, names: names, pits: pits, celeb: celeb, thread: thread, fireworks: fireworks, stars: stars, chat: chat, skeletons: skeletons, row: row, fog: fog, bar: bar, config: config };
+    return { ghosts: ghosts, makeGhost: makeGhost, ghost: ghost, today: today, spawned: spawned, stand: stand, show: row2, winter: winter, oldRow: oldRow, said: said, greetAgain: greetAgain, heads: heads, skeletons1710: skeletons1710, fluids: fluids, names: names, pits: pits, celeb: celeb, thread: thread, fireworks: fireworks, stars: stars, chat: chat, skeletons: skeletons, row: row, fog: fog, bar: bar, config: config };
 })();

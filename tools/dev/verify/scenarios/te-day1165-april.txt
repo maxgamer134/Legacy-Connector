@@ -23,7 +23,8 @@ cmd /fill -12 147 -12 12 148 12 minecraft:stone
 cmd /fill -12 149 -12 12 162 12 minecraft:air
 cmd /tp @s 0.5 149 0.5 0 15
 wait 20
-expect ^SAID [1-9].*April :: TE.said(/April/i)
+# as at Christmas: its note never comes, in the original neither
+expect ^SAID 0 :: TE.said(/April/i)
 expect ^APRIL_FOOLS_DAY$ :: String(R.type("dan200.computercraft.shared.util.HolidayUtil").getCurrentHoliday())
 expect ^false$ :: R.type("ichttt.mods.firstaid.client.util.EventCalendar").isNewYear()
 expect ^true$ :: R.type("ichttt.mods.firstaid.client.util.EventCalendar").isAFDay()

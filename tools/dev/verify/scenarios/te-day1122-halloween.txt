@@ -55,20 +55,23 @@ useat 2 149 3
 wait 20
 expect ^CHAT [1-9].*cannot sleep on Halloween :: TE.chat(/sleep/)
 shot vampirism-bed chat
-# the ghost waits at y 3 by the world spawn: down to the ground, or it is farther away than monsters stay
-cmd /fill -6 -60 -6 6 -50 6 minecraft:air
 cmd /tp @s 0.5 -60 0.5 0 0
 wait 20
-js R.onServer(function(){var H=new (R.type("de.teamlapen.vampirism.util.HalloweenSpecial"))(),T="legacyconnector.v1_12_2.net.minecraftforge.fml.common.gameevent.TickEvent",e=new (R.type(T+"$ServerTickEvent"))(R.type(T+"$Phase").END);for(var i=0;i<100;i++)H.onServerTick(e);return "its own count of 100 ticks again: the first one came while the world was peaceful"})
-expect within 20 ^DRACULA (hides|stands) :: (function(){var r=null,e;server.overworld().getAllEntities().forEach(function(e){if(/dracula/.test(String(Java.type("net.minecraft.core.registries.BuiltInRegistries").ENTITY_TYPE.getKey(e.getType()))))r=e;});return r===null?"DRACULA none":"DRACULA "+(e=r,r.isInvisible()?"hides":"stands")+" "+Math.round(r.getX())+" "+Math.round(r.getY())+" "+Math.round(r.getZ());})()
-expect within 120 ^DRACULA stands :: (function(){var r=null,e;server.overworld().getAllEntities().forEach(function(e){if(/dracula/.test(String(Java.type("net.minecraft.core.registries.BuiltInRegistries").ENTITY_TYPE.getKey(e.getType()))))r=e;});return r===null?"DRACULA none":"DRACULA "+(e=r,r.isInvisible()?"hides":"stands")+" "+Math.round(r.getX())+" "+Math.round(r.getY())+" "+Math.round(r.getZ());})()
+js TE.ghosts()
+js TE.makeGhost(60)
+wait 2
+js TE.ghost()
+wait 20
+js TE.ghost()
+wait 60
+js TE.ghost()
+expect ^GHOST .*removed null.* stands :: TE.ghost()
 cmd /tick freeze
-cmd /execute as @s at @s facing entity @e[type=vampirism:special_dracula_halloween,limit=1] eyes run tp @s ~ ~ ~ ~ ~
 cmd /effect give @s minecraft:night_vision infinite 0 true
+cmd /execute at @e[type=vampirism:special_dracula_halloween,limit=1] run tp @s ~ ~ ~3 facing entity @e[type=vampirism:special_dracula_halloween,limit=1] feet
 wait 10
 shot halloween-dracula
 cmd /tick unfreeze
-wait 20
 js TE.chat(/./)
 logabsent running the layer
 logabsent Legacy mod .* failed during

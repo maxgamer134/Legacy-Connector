@@ -11,17 +11,13 @@ cmd /weather clear
 cmd /time set 14000
 cmd /tp @s 0.5 -60 0.5 0 0
 wait 20
-js TE.makeGhost(60)
-wait 2
-js TE.ghost()
-wait 20
-js TE.ghost()
-wait 50
-js TE.ghost()
-expect ^GHOST .*removed null.* stands :: TE.ghost()
+# the mod's own, five seconds after the first player came; its time to hide is 200 to 1200 ticks
+wait 120
+js TE.ghosts()
+expect within 90 ^GHOSTS [1-9].*stands :: TE.ghosts()
 cmd /tick freeze
 cmd /effect give @s minecraft:night_vision infinite 0 true
-cmd /execute as @s at @s facing entity @e[type=vampirism:special_dracula_halloween,limit=1] eyes run tp @s ~ ~ ~ ~ ~
+cmd /execute at @e[type=vampirism:special_dracula_halloween,limit=1] run tp @s ~ ~ ~3 facing entity @e[type=vampirism:special_dracula_halloween,limit=1] feet
 wait 10
 shot dracula
 cmd /tick unfreeze
