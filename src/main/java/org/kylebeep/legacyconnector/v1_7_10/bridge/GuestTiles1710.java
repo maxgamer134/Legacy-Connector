@@ -92,10 +92,7 @@ public final class GuestTiles1710 {
         return own == null ? TileEntity.class : own.getClass();
     }
 
-    /**
-     * Puts a tile entity of a mod's class in the place of the game's block entity at {@code pos}. False: it is none, or the block takes none. As in 1.7.10 the
-     * one that stood there goes with what it holds: the mod moves the contents, or they are gone.
-     */
+    /** Puts a tile entity of a mod's class in the place of the game's block entity at {@code pos}. False: it is none, or the block takes none. */
     public static boolean put(World world, BlockPos pos, TileEntity tile) {
         LevelAccessor level = world.mcc$level();
         if (level == null || !modsOwn(tile)) return false;
@@ -112,6 +109,7 @@ public final class GuestTiles1710 {
         host.replaceLegacy(tile);
         if (tile.worldObj == null) tile.worldObj = world; // in a chunk that is generated
         if (before != null && !before.isInvalid()) before.invalidate();
+        if (level instanceof Level live && !live.isClientSide) keep(before, tile, kind(state));
         return true;
     }
 
@@ -129,14 +127,36 @@ public final class GuestTiles1710 {
     }
 
     /**
+     * Not what 1.7.10 did, on purpose: there the contents of the tile entity that was replaced were gone unless the mod moved them. Worlds saved while the
+     * mod's tile entity was dropped here have the player's items in the game's own one, so they go over into a new one of the same kind and size that is all
+     * empty. A mod that moves them itself writes them into the same slots again.
+     */
+    private static void keep(TileEntity before, TileEntity now, Class<?> kind) {
+        if (!(before instanceof IInventory from) || !(now instanceof IInventory to) || !kind.isInstance(before) || !kind.isInstance(now)) return;
+        try {
+            int size = from.getSizeInventory();
+            if (to.getSizeInventory() != size) return;
+            for (int i = 0; i < size; i++) if (to.getStackInSlot(i) != null) return;
+            for (int i = 0; i < size; i++) {
+                ItemStack stack = from.getStackInSlot(i);
+                if (stack != null) to.setInventorySlotContents(i, stack.copy());
+            }
+        } catch (RuntimeException | LinkageError e) {
+            LOG.warn("The contents of {} did not go over into {}", before.getClass().getName(), now.getClass().getName(), e);
+        }
+    }
+
+    /**
      * A mod takes its tile entity out of the game's block by setting one of the game's own class: the game's block entity stands there again, for
      * {@code tile} to be written into. Null when this is something else.
      */
     static BlockEntity back(World world, BlockPos pos, LegacyBlockEntity host, TileEntity tile) {
         if (tile == null || modsOwn(tile) || !guest(host) || kind(host.getBlockState()) != tile.getClass()) return null;
+        TileEntity before = host.mcc$legacyIfPresent();
         BlockEntity game = ((EntityBlock) host.getBlockState().getBlock()).newBlockEntity(pos.immutable(), host.getBlockState());
         if (game == null || !stands(world.mcc$level(), pos, game)) return null;
         if (!host.isRemoved()) host.setRemoved();
+        keep(before, tile, tile.getClass());
         return game;
     }
 
@@ -149,10 +169,7 @@ public final class GuestTiles1710 {
         if (says.mcc$told(now) != now) put(World.mcc$wrap(level), host.getBlockPos(), tile);
     }
 
-    /**
-     * The tile entity the host reads data of an unknown id into: the mod is gone, and its furnace is one of the game's again with what was in it. Not what
-     * 1.7.10 did, on purpose: its chunk skipped the unknown id and the contents were lost. With the last 1.7.10 mod gone there is no host, and they are lost.
-     */
+    /** The tile entity the host reads data of an unknown id into: the mod is gone, and its furnace is one of the game's again with what was in it. */
     public static TileEntity without(LegacyBlockEntity host) {
         if (!guest(host)) return null;
         BlockState state = host.getBlockState();
