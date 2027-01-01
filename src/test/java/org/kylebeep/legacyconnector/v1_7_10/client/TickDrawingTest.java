@@ -16,7 +16,7 @@ import org.objectweb.asm.tree.MethodNode;
 
 /** Where the drawing of a legacy tick event arrives: the calls made around the event, in order. */
 class TickDrawingTest {
-    private final List<String> calls = new ArrayList<>();
+    private final List<String> calls = new ArrayList<>(), switches = new ArrayList<>();
     private boolean thread = true, active, covered;
 
     private final TickDrawing ticks = new TickDrawing(new TickDrawing.Place() {
@@ -33,6 +33,16 @@ class TickDrawingTest {
         @Override
         public boolean covered() {
             return covered;
+        }
+
+        @Override
+        public void tickState(boolean afterWorld) {
+            switches.add((afterWorld ? "after a world" : "tick") + " at " + calls.size());
+        }
+
+        @Override
+        public void usualState() {
+            switches.add("usual at " + calls.size());
         }
 
         @Override
@@ -199,6 +209,73 @@ class TickDrawingTest {
         ticks.post(fillsItsOwn);
         ticks.postAfterFrame(fillsItsOwn);
         assertEquals(List.of("draw", "draw"), calls);
+    }
+
+    // ------------------------------------------------------------------ the switches
+
+    /** They are set before the handler runs: what it switches ahead of its first matrix call is its own. The layer's other drawing finds its own again. */
+    @Test
+    void theSwitchesAreTheOldTicksFromTheStartOfTheEvent() {
+        ticks.post(fillsItsOwn);
+        assertEquals(List.of("tick at 0", "usual at 4"), switches);
+        switches.clear();
+        calls.clear();
+        ticks.post(says("nothing drawn"));
+        assertEquals(List.of("tick at 0", "usual at 1"), switches);
+        switches.clear();
+        assertThrows(IllegalStateException.class, () -> ticks.post(() -> {
+            throw new IllegalStateException();
+        }));
+        assertEquals(List.of("tick at 1", "usual at 1"), switches);
+    }
+
+    @Test
+    void aWorldInsideATickLeavesTheSwitchesItLeftInTheOldGame() {
+        ticks.post(() -> {
+            ticks.own();
+            ticks.aside(() -> calls.add("world"));
+        });
+        assertEquals(List.of("begin own", "flush", "end", "world", "begin own", "flush", "end"), calls);
+        assertEquals(List.of("tick at 0", "after a world at 4", "usual at 7"), switches);
+        calls.clear();
+        switches.clear();
+        ticks.post(() -> ticks.aside(() -> calls.add("world"))); // one that drew nothing itself
+        assertEquals(List.of("world"), calls);
+        assertEquals(List.of("tick at 0", "after a world at 1", "usual at 1"), switches);
+    }
+
+    @Test
+    void insideAnotherContextTheSwitchesAreThatOnes() {
+        active = true;
+        ticks.post(says("draw"));
+        ticks.aside(() -> calls.add("world"));
+        assertEquals(List.of(), switches);
+    }
+
+    /** What Framebuffer.framebufferRender and EntityRenderer.renderWorld left in both versions. */
+    @Test
+    void theSwitchesOfAnOldTick() throws Exception {
+        try {
+            RenderContext.resetState();
+            RenderContext.tickState(false);
+            for (String off : List.of("depthTest", "legacyDepthTest", "lighting", "alphaTest", "blend", "fog", "lightmap")) assertEquals(false, state(off), off);
+            for (String on : List.of("texture2d", "depthWrite", "startCulled")) assertEquals(true, state(on), on);
+            RenderContext.tickState(true);
+            for (String on : List.of("depthTest", "legacyDepthTest", "alphaTest")) assertEquals(true, state(on), on);
+            for (String off : List.of("lighting", "blend", "fog", "lightmap")) assertEquals(false, state(off), off);
+        } finally {
+            RenderContext.resetState();
+        }
+        for (String on : List.of("depthTest", "lighting", "alphaTest", "fog", "lightmap")) assertEquals(true, state(on), on);
+    }
+
+    private static Object state(String name) throws Exception {
+        var of = RenderContext.class.getDeclaredMethod("st");
+        of.setAccessible(true);
+        Object state = of.invoke(null);
+        var field = state.getClass().getDeclaredField(name);
+        field.setAccessible(true);
+        return field.get(state);
     }
 
     // ------------------------------------------------------------------ the posts

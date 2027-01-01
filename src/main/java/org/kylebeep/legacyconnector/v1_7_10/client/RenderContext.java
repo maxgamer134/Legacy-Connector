@@ -1658,6 +1658,35 @@ public final class RenderContext {
     }
 
     /**
+     * The switches as 1.7.10 and 1.12.2 had them when a tick event came. Framebuffer.framebufferRender, the end of every frame, left depth test, lighting, alpha
+     * test and blending off, the materials following the colour, and white; EntityRenderer.renderWorld had switched fog and the lightmap off and culling on. After
+     * a world that legacy code has drawn inside the event, depth and alpha test are on: renderWorld starts with both and leaves them. {@link #resetState} ends it.
+     */
+    static void tickState(boolean afterWorld) {
+        State s = st();
+        s.texture2d = true;
+        s.depthTest = s.legacyDepthTest = s.alphaTest = afterWorld;
+        s.depthWrite = true;
+        s.lighting = s.lightmap = s.blend = s.fog = s.cull = s.cullSet = false;
+        s.startCulled = true;
+        if (RenderSystem.isOnRenderThread()) org.kylebeep.legacyconnector.core.glsl.LegacyFixedState.glColorMaterial(true);
+        resetColor(s);
+    }
+
+    /** Begins a tick's own drawing, which may come after the legacy code has chosen its colour and texture unit. */
+    static void beginTick() {
+        State s = st();
+        float r = s.r, g = s.g, b = s.b, a = s.a;
+        int unit = s.activeUnit;
+        beginWorld(new PoseStack(), Minecraft.getInstance().renderBuffers().bufferSource(), LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, KIND_WORLD, true);
+        s.activeUnit = unit;
+        s.r = r;
+        s.g = g;
+        s.b = b;
+        s.a = a;
+    }
+
+    /**
      * The state both old games posted RenderHandEvent in: lightmap, GL lighting and fog off, face culling on. A handler that draws the hand
      * itself switches on what it wants; {@code renderHand} and {@code renderItemInFirstPerson} do so for the game's own hand.
      */
