@@ -11,6 +11,7 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import org.kylebeep.legacyconnector.core.SwappedSignals;
 import org.kylebeep.legacyconnector.core.SwappedTiles;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -54,12 +55,17 @@ public abstract class SwappedTilesStateMixin {
     @ModifyReturnValue(method = "hasAnalogOutputSignal", at = @At("RETURN"))
     private boolean legacyconnector$swappedHasSignal(boolean has) {
         var maker = SwappedTiles.of(asState());
-        return maker == null ? has : maker.comparator(asState());
+        return maker == null ? SwappedSignals.has(asState(), has) : maker.comparator(asState());
     }
 
     @Inject(method = "getAnalogOutputSignal", at = @At("HEAD"), cancellable = true)
     private void legacyconnector$swappedSignal(Level level, BlockPos pos, CallbackInfoReturnable<Integer> cir) {
         var maker = SwappedTiles.of(asState());
         if (maker != null) cir.setReturnValue(maker.comparator(asState(), level, pos));
+    }
+
+    @ModifyReturnValue(method = "getAnalogOutputSignal", at = @At("RETURN"))
+    private int legacyconnector$swappedBlockSignal(int game, Level level, BlockPos pos) {
+        return SwappedTiles.of(asState()) != null ? game : SwappedSignals.value(asState(), level, pos, game);
     }
 }

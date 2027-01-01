@@ -122,6 +122,36 @@ class VanillaSwap1710Test {
         assertSame(next, VanillaSwap1710.swapOf(modern, modern.defaultBlockState()).replacement());
     }
 
+    /** A mod's block without a tile entity that a comparator reads. */
+    static class Measured extends Counting {
+        @Override
+        public boolean hasComparatorInputOverride() {
+            return true;
+        }
+
+        @Override
+        public int getComparatorInputOverride(World world, int x, int y, int z, int side) {
+            return world.getBlock(x, y, z) == this ? y - 60 + super.getComparatorInputOverride(world, x, y, z, side) : 0;
+        }
+    }
+
+    @Test
+    void aComparatorReadsWhatTheReplacementSays() throws Exception {
+        var modern = Blocks.LAPIS_BLOCK;
+        var state = modern.defaultBlockState();
+        var at = new BlockPos(5, 64, 5);
+        var level = BlocksLevel.withTiles(Map.of(at, state), false);
+        vanilla("lapis_block", modern);
+        Block.blockRegistry.putObject("minecraft:lapis_block", new Counting());
+        assertFalse(org.kylebeep.legacyconnector.core.SwappedSignals.has(state, false), "it says nothing about a comparator");
+        assertTrue(org.kylebeep.legacyconnector.core.SwappedSignals.has(state, true));
+        assertEquals(5, org.kylebeep.legacyconnector.core.SwappedSignals.value(state, level, at, 5));
+        Block.blockRegistry.putObject("minecraft:lapis_block", new Measured());
+        assertTrue(org.kylebeep.legacyconnector.core.SwappedSignals.has(state, false));
+        assertEquals(4, org.kylebeep.legacyconnector.core.SwappedSignals.value(state, level, at, 0));
+        assertFalse(org.kylebeep.legacyconnector.core.SwappedSignals.has(Blocks.STONE.defaultBlockState(), false));
+    }
+
     @Test
     void superRunsVanillasPartOfTheSameCallOnce() {
         var modern = Blocks.LAPIS_BLOCK;
