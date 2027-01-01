@@ -96,7 +96,7 @@ function srMachineFile() {
     F.createDirectories(dir);
     F.writeString(dir.resolve('bale_press.json'), JSON.stringify({ registryname: 'bale_press', localizedname: 'Bale Press',
         modifiers: [{ elements: 'minecraft:hay_block@4', x: 0, y: 1, z: 0, description: 'A bale on its side', modifier: { io: 'output', target: 'item', operation: 1, multiplier: 2.0 } }],
-        parts: [{ x: 0, y: -1, z: 0, elements: 'modularmachinery:blockcasing@0' }, { x: 0, y: 1, z: 0, elements: 'modularmachinery:blockcasing@0' }] }));
+        parts: [{ x: 0, y: -1, z: 0, elements: 'modularmachinery:blockcasing@0' }, { x: 0, y: 1, z: 0, elements: ['modularmachinery:blockcasing@0', 'minecraft:hay_block@4'] }] }));
     return 'written';
 }
 function srMachineBuild() {
