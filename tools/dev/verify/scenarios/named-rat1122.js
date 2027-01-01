@@ -1,4 +1,4 @@
-// The name of a rat as the game shows it over its head (named-rat1122.txt). Only what release 0.6.3 has too is used.
+// The name of a rat as the game shows it over its head (named-rat1122.txt). The one with the scene's tag: others live in the world's villages. Only what release 0.6.3 has too is used.
 R12 = (function () {
     var o = {}, TXT = Java.type('net.minecraft.network.chat.Component');
     function rat(f) {
@@ -6,7 +6,7 @@ R12 = (function () {
         server.executeBlocking(function () {
             try {
                 var i = server.overworld().getAllEntities().iterator();
-                while (i.hasNext()) { var e = i.next(); if (('' + e.getType()).indexOf('rats') >= 0 && e.getTags().contains('mine')) { // others live in the world's villages r = '' + f(e); break; } }
+                while (i.hasNext()) { var e = i.next(); if (('' + e.getType()).indexOf('rats') >= 0 && e.getTags().contains('mine')) { r = '' + f(e); break; } }
             } catch (x) { r = 'error ' + x; }
         });
         log.info('R12 ' + r);
