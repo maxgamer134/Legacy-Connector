@@ -20,8 +20,8 @@ var CP = (function () {
     if (s == null || s.isEmpty()) return '-';
     return BR.ITEM.getKey(s.getItem()) + ' ' + T('net.minecraft.core.component.DataComponentPatch').CODEC.encodeStart(level.registryAccess().createSerializationContext(T('net.minecraft.nbt.NbtOps').INSTANCE), s.getComponentsPatch()).getOrThrow();
   }
-  function tile(level, i) { return W["mcc$wrap"](level).getTileEntity(i < 4 ? 0 : 1, 150, 3); }
-  function put(level, slot, s) { return tile(level, slot).putItemsIntoSlot(slot % 4, OLD['mcc$wrap'](s.copy()), s.getCount()); }
+  function tile(level, i) { return W["mcc$wrap"](level).getTileEntity(i - 3, 150, 3); }
+  function put(level, slot, s) { return tile(level, slot).putItemsIntoSlot(0, OLD['mcc$wrap'](s.copy()), s.getCount()); }
   function compare(what, level, given) {
     var want = stacks(level), wrong = [], same = 0;
     for (var i = 0; i < 8; i++) { var a = text(want[i], level), b = text(given(i), level); if (a === b) same++; else wrong.push(i + ': ' + b); }
@@ -30,8 +30,8 @@ var CP = (function () {
   return {
     place: function () {
       return on(function (level) {
-        var key = null; BR.BLOCK.keySet().forEach(function (k) { if (key == null && /storagedrawers:fulldrawers4$/.test(('' + k).replace(/_/g, ''))) key = k; });
-        for (var x = 0; x < 2; x++) { level.setBlockAndUpdate(new P(x, 150, 3), BR.BLOCK.get(key).defaultBlockState()); tile(level, x * 4).setDirection(2); }
+        var key = null; BR.BLOCK.keySet().forEach(function (k) { if (key == null && /storagedrawers:fulldrawers1$/.test(('' + k).replace(/_/g, ''))) key = k; });
+        for (var x = 0; x < 8; x++) { level.setBlockAndUpdate(new P(x - 3, 150, 3), BR.BLOCK.get(key).defaultBlockState()); tile(level, x).setDirection(2); }
         return 'placed ' + key;
       });
     },
@@ -46,9 +46,9 @@ var CP = (function () {
       });
     },
     refused: function () { return 'other tune taken in ' + refused; },
-    counts: function () { return on(function (level) { var o = []; for (var i = 0; i < 8; i++) o.push(tile(level, i).getDrawer(i % 4).getStoredItemCount()); return 'counts ' + o.join(' '); }); },
-    held: function () { return on(function (level) { return compare('held', level, function (i) { var s = tile(level, i).getDrawer(i % 4).getStoredItemPrototype(); return s == null ? null : s['mcc$modern'](); }); }); },
-    take: function () { taken = on(function (level) { return compare('taken', level, function (i) { var s = tile(level, i).takeItemsFromSlot(i % 4, 1); return s == null ? null : s['mcc$modern'](); }); }); return taken; },
+    counts: function () { return on(function (level) { var o = []; for (var i = 0; i < 8; i++) o.push(tile(level, i).getDrawer(0).getStoredItemCount()); return 'counts ' + o.join(' '); }); },
+    held: function () { return on(function (level) { return compare('held', level, function (i) { var s = tile(level, i).getDrawer(0).getStoredItemPrototype(); return s == null ? null : s['mcc$modern'](); }); }); },
+    take: function () { taken = on(function (level) { return compare('taken', level, function (i) { var s = tile(level, i).takeItemsFromSlot(0, 1); return s == null ? null : s['mcc$modern'](); }); }); return taken; },
     taken: function () { return taken; }
   };
 })();
