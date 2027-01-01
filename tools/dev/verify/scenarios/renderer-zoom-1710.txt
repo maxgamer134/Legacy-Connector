@@ -1,0 +1,85 @@
+# A 1.7.10 mod that puts a renderer of its own in the place of the game's while the player flies fast: that one has a zoom of its own, from nothing the first time.
+# The expected angles are worked out from the original's zoom formula, a tick at a time: each renderer's zoom goes half the way to the player's (speed / walking speed + 1) / 2,
+# and the view leans by 0.8 of the way to 15 * atan(-0.2 * speed upwards) degrees.
+failures: all
+player: falls
+mods: 1.7.10 FiskHeroes-1.7.10-2.4.0
+world: minecraft:flat
+wait 100
+cmd /difficulty peaceful
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /gamerule fallDamage false
+cmd /time set 6000
+cmd /gamemode survival
+cmd /clear @s
+js mc.options.pauseOnLostFocus=false; mc.options.fov().set(70); mc.options.fovEffectScale().set(1.0); mc.options.bobView().set(true); mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').FIRST_PERSON); 'set'
+js lcErr=null; lcF=function(c,n){var k=c;while(k!=null){try{var f=k.getDeclaredField(n);f.setAccessible(true);return f;}catch(e){k=k.getSuperclass();}}throw 'no field '+n;}; EB=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge'); V=Java.type('com.fiskmods.heroes.common.data.var.Vars'); OM=Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').getMinecraft(); fF=lcF(mc.gameRenderer.getClass(),'fov'); fO=lcF(mc.gameRenderer.getClass(),'oldFov'); Con=Java.type('java.util.function.Consumer'); BUS=Java.type('net.neoforged.neoforge.common.NeoForge').EVENT_BUS; on=false; rows=[]; lean=[]; bare=0; seen=0; sim=[fF.getFloat(mc.gameRenderer),0]; aim=1; tilt=0; gap=0; gapAt='none'; tilts=[]; 'helpers'
+js own=function(){return OM.entityRenderer.getClass().getSimpleName()=='EntityRenderer'?0:1;}; fly=function(){return 'flying '+V.FLYING.get(EB.wrap(mc.player))+' boost '+(V.FLIGHT_BOOST_TIMER.get(EB.wrap(mc.player))>0.9);}; BUS.addListener(Java.type('net.neoforged.neoforge.client.event.ClientTickEvent$Post').class,new Con({accept:function(e){try{var o=own(),n=fF.getFloat(mc.gameRenderer);sim[o]=Math.max(0.1,Math.min(1.5,sim[o]+(aim-sim[o])*0.5));if(on){rows.push([o,fO.getFloat(mc.gameRenderer)*70,n*70]);if(Math.abs(n-sim[o])*70>gap){gap=Math.abs(n-sim[o])*70;gapAt=o+' has '+(n*70).toFixed(2)+' formula '+(sim[o]*70).toFixed(2);}}var p=mc.player;if(p==null){aim=1;tilt=0;return;}aim=(p.getAbilities().flying?1.1:1)*(p.getAttributeValue(Java.type('net.minecraft.world.entity.ai.attributes.Attributes').MOVEMENT_SPEED)/p.getAbilities().getWalkingSpeed()+1)/2;tilt+=((p.onGround()?0:Math.atan(-p.getDeltaMovement().y*0.2)*15)-tilt)*0.8;if(on)tilts.push(tilt);}catch(x){lcErr=String(x);}}})); 'ticks'
+js BUS.addListener(Java.type('net.neoforged.neoforge.client.event.RenderLevelStageEvent').class,new Con({accept:function(e){try{if(!on||String(e.getStage()).indexOf('sky')<0)return;seen++;if(Math.abs(e.getProjectionMatrix().m23())<0.5){bare++;return;}var m=new (Java.type('org.joml.Matrix4f'))(e.getProjectionMatrix()).mul(e.getModelViewMatrix());lean.push(-Math.asin(Math.max(-1,Math.min(1,m.m13()/Math.sqrt(m.m03()*m.m03()+m.m13()*m.m13()+m.m23()*m.m23()))))*180/Math.PI-mc.gameRenderer.getMainCamera().getXRot());}catch(x){lcErr=String(x);}}})); 'frames'
+js begin=function(){rows=[];lean=[];tilts=[];gap=0;gapAt='none';bare=0;seen=0;on=true;return 'on';}; cut=function(own){var i=0;while(i<rows.length&&rows[i][0]!=own)i++;return rows.slice(i);}; tell=function(name){on=false;log.info('RENDERERZOOM '+name+' frames '+seen+' without perspective '+bare+' ticks '+rows.map(function(r){return r[0]+':'+r[1].toFixed(1)+'>'+r[2].toFixed(1);}).join(' ')+' lean '+lean.filter(function(x,i){return i%10==0;}).map(function(x){return x.toFixed(2);}).join(' ')+' tilts '+tilts.map(function(x){return x.toFixed(2);}).join(' ')+' gap '+gap.toFixed(3)+' '+gapAt+' error '+lcErr);return name;}; most=function(){return lean.length==0?'none':Math.min.apply(null,lean).toFixed(2)+' '+Math.max.apply(null,lean).toFixed(2);}; zoom=function(){return rows.length>10&&gap<0.2||rows.length+' ticks, '+gapAt;}; leans=function(up){var f=up?Math.min:Math.max,a=f.apply(null,lean),b=f.apply(null,tilts);return Math.abs(b)>2&&Math.abs(a-b)<0.6||a.toFixed(2)+' formula '+b.toFixed(2);}; 'told'
+expect ^flight suit 4$ :: (function(){var r='none';server.executeBlocking(function(){try{var cl=Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').class.getClassLoader();var EB=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge');var H=cl.loadClass('com.fiskmods.heroes.common.hero.Hero');var IA=cl.loadClass('com.fiskmods.heroes.common.hero.ItemHeroArmor');var It=cl.loadClass('legacyconnector.v1_7_10.net.minecraft.item.Item');var h=H.getMethod('getHeroFromName',Java.type('java.lang.String').class).invoke(null,'fiskheroes:falcon');var create=IA.getMethod('create',It,H,Java.type('boolean').class);var p=EB.wrap(server.getPlayerList().getPlayers().get(0));var k=0;for(var i=0;i<4;i++){var it=h.getItem(i);if(it==null)continue;p.setCurrentItemOrArmor(4-i,create.invoke(null,it,h,false));k++;}r='flight suit '+k;}catch(e){r='err '+e;}});return r;})()
+wait 40
+cmd /tp @s 0.5 -60 0.5 0 0
+wait 20
+expect ^double tap$ :: (function(){var k=mc.options.keyJump;var t=new java.lang.Thread(function(){k.setDown(true);java.lang.Thread.sleep(120);k.setDown(false);java.lang.Thread.sleep(120);k.setDown(true);java.lang.Thread.sleep(120);k.setDown(false);});t.setDaemon(true);t.start();return 'double tap';})()
+wait 25
+expect ^flying true boost false$ :: fly()
+js mc.options.keyUp.setDown(true); 'forward'
+wait 20
+js begin()
+js mc.options.keySprint.setDown(true); 'boost'
+wait 25
+expect ^flying true boost true$ :: fly()
+shot boost
+js tell('first')
+expect ^first boost rises from nothing as the formula true$ :: 'first boost rises from nothing as the formula '+(function(){var r=cut(1).filter(function(x){return x[2]>0;});return r.length>5&&r[0][1]==0&&zoom()||JSON.stringify(r.slice(0,4))+' '+zoom();})()
+expect ^frames without perspective true$ :: 'frames without perspective '+(bare>0&&bare<seen/5)
+js begin(); mc.player.setXRot(-50); 'climb'
+wait 20
+shot climb
+js tell('climb')
+expect ^climb leans as the formula true$ :: 'climb leans as the formula '+leans(true)
+js begin(); mc.player.setXRot(50); 'dive'
+wait 14
+shot dive
+js tell('dive')
+expect ^dive leans as the formula true$ :: 'dive leans as the formula '+leans(false)
+js mc.player.setXRot(0); 'level'
+wait 10
+js begin()
+js mc.options.keySprint.setDown(false); mc.options.keyUp.setDown(false); 'stop'
+wait 30
+expect ^flying true boost false$ :: fly()
+js tell('end')
+expect ^the games own zoom goes on where it stood true$ :: 'the games own zoom goes on where it stood '+(cut(0).length>3&&zoom())
+js mc.options.keyUp.setDown(true); 'forward'
+wait 20
+js begin()
+js mc.options.keySprint.setDown(true); 'boost again'
+wait 25
+js tell('second')
+expect ^second boost goes on where it stood true$ :: 'second boost goes on where it stood '+(bare==0&&cut(1).length>3&&zoom()||'without perspective '+bare)
+js mc.options.keySprint.setDown(false); mc.options.keyUp.setDown(false); 'stop'
+wait 30
+js tell('between'); 'the world is saved and opened again'
+reload
+wait 60
+cmd /tp @s 0.5 -60 0.5 0 0
+wait 20
+expect ^double tap$ :: (function(){var k=mc.options.keyJump;var t=new java.lang.Thread(function(){k.setDown(true);java.lang.Thread.sleep(120);k.setDown(false);java.lang.Thread.sleep(120);k.setDown(true);java.lang.Thread.sleep(120);k.setDown(false);});t.setDaemon(true);t.start();return 'double tap';})()
+wait 25
+expect ^flying true boost false$ :: fly()
+js sim[0]=fF.getFloat(mc.gameRenderer); 'the game started its own anew'
+js mc.options.keyUp.setDown(true); 'forward'
+wait 20
+js begin()
+js mc.options.keySprint.setDown(true); 'boost after the reload'
+wait 25
+expect ^flying true boost true$ :: fly()
+shot boost-after-reload
+js tell('reopened')
+expect ^the boost after the reload goes on as the formula true$ :: 'the boost after the reload goes on as the formula '+(cut(1).length>10&&zoom())
+js mc.options.keySprint.setDown(false); mc.options.keyUp.setDown(false); String(lcErr)
+expect ^null$ :: String(lcErr)
