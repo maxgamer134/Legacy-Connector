@@ -44,7 +44,7 @@ OW = (function () {
         if (!Files.exists(file)) return;
         var rows = Java.type('net.minecraft.nbt.NbtIo').readCompressed(file, Java.type('net.minecraft.nbt.NbtAccounter').unlimitedHeap())
             .getCompound('legacyconnector_names').getCompound('names').getCompound('1.12.2').getList('item', 10);
-        for (var i = 0; i < rows.size(); i++) { var r = rows.getCompound(i), k = '' + r.getString('K'); var is = ('' + r.getString('N') || k) + '@' + r.getInt('M'); if (o.stood[k]) log.info('OW TWO THINGS ' + k + ': ' + o.stood[k] + ', ' + is); o.stood[k] = is; spaces[k.split(':')[0]] = true; }
+        for (var i = 0; i < rows.size(); i++) { var r = rows.getCompound(i), k = '' + r.getString('K'); var is = ('' + r.getString('N') || k) + '@' + r.getInt('M'); if (o.stood[k]) log.info('OW TWO THINGS ' + k + ': ' + o.stood[k] + ', ' + is + '; the release registered the first'); else o.stood[k] = is; spaces[k.split(':')[0]] = true; }
         if (rows.size() === 0) return;
         var Old = Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122'), all = REG.ITEM.keySet().iterator();
         while (all.hasNext()) {
