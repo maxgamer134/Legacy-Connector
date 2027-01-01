@@ -1,0 +1,7 @@
+{"suite": "mekanism-turrets1201",
+ "jars": [
+  {"line": ["1.20.1", "Mekanism-1.20.1-10.4.16.80"], "file": "Mekanism-1.20.1-10.4.16.80.jar", "project": "Ce6I4WUE", "version": "uxe1WQp4", "size": 12558456, "sha1": "b7f12ae710888b01746507a0aa8cb375f5897158", "sha512": "a838bb3fa5550ba3589a81005fde2ca04b5d33417ae65a8060bbc46ba948dec2d16ab0871a55e73e0ca39651b33814eb508b5b85d337e6ed8874b79383f3e6f0", "url": "https://cdn.modrinth.com/data/Ce6I4WUE/versions/uxe1WQp4/Mekanism-1.20.1-10.4.16.80.jar"},
+  {"line": [".", "geckolib-neoforge-1.21.1-4.9.6.jar"], "file": "geckolib-neoforge-1.21.1-4.9.6.jar", "project": "8BmcQJ2H", "version": "k7D9pAsm", "size": 639024, "sha1": "56a92ca535021e7ebcc55c51617500d708416ca0", "sha512": "71c0a40068fcaeae30d22aae098de107a50d3584aac38f38e0479bd299e7bc1529c8bbdcf1176a7b92ed95fb841e636f07afeb41ab205a5e9ee857231409cf33", "url": "https://cdn.modrinth.com/data/8BmcQJ2H/versions/k7D9pAsm/geckolib-neoforge-1.21.1-4.9.6.jar"},
+  {"line": ["1.20.1", "mekanism_turrets-1.3.2"], "file": "mekanism_turrets-1.3.2.jar", "project": "WXVvYlIb", "version": "SKTbqsFQ", "size": 155267, "sha1": "0270a6200c2e9f2dc8de61db53807a9c9c60f245", "sha512": "8f8c879c4a34b244c465c7b52b8159821a061b0e340f6d4e5bfb8117b25376555ebb4c15de26e4694dedf0c84876a5d15f98322b1e3210bfa62a32c4442b0285", "url": "https://cdn.modrinth.com/data/WXVvYlIb/versions/SKTbqsFQ/mekanism_turrets-1.3.2.jar"}
+ ],
+ "missing": []}
