@@ -1,6 +1,6 @@
 # Mystical Agriculture 1.7.3 (1.12.2): its furnace swaps the lit block for the unlit one and puts its tile entity back (BlockInferiumFurnace.setState, keepInventory on for that
 #   call only). Done while the tile entity is told that its chunk goes (onChunkUnload), the unlit block stands there when the chunk comes back, after a restart too, with what the
-#   furnace held at the end of that call, and nothing dropped; broken later, it gives all of it once.
+#   furnace held at the end of that call and turned as it was, and nothing dropped; broken later, it gives all of it once.
 # No 1.12.2 mod we have does this in onChunkUnload by itself, so the script makes the furnace's own calls there (one item smelted, the last coal used up, setState): from a second
 #   block entity put into the leaving chunk after its write, in the turn the game gives each of them.
 # Control: the build before: the block comes back lit, with what was written before.
@@ -21,6 +21,7 @@ js uDo=function(c){var q=new (Java.type('net.minecraft.core.BlockPos'))(3002,152
 js uDrops=function(l){return l.getEntitiesOfClass(Java.type('net.minecraft.world.entity.item.ItemEntity').class,new (Java.type('net.minecraft.world.phys.AABB'))(2990,140,2990,3013,165,3013));};uNear=function(l){var n=0,i=uDrops(l).iterator();while(i.hasNext())n+=i.next().getItem().getCount();return n;}; 'ready'
 # what stands at the place and what it holds, as it is when asked; kept under a name
 js uLook=function(k){return uK[k]=uS(function(l,p){return uName(l,3000)+' '+uHolds(uTile(l,3000))+' drops '+uNear(l);});}; 'ready'
+js uTurn=function(k){return uK[k]=uS(function(l,p){return 'direction '+(String(l.getBlockState(uP(3000))).match(/meta=(\d+)/)||['','none'])[1];});}; 'ready'
 js uGone=function(){return uS(function(l,p){return 'chunk '+(l.getChunkSource().getVisibleChunkIfPresent(Java.type('net.minecraft.world.level.ChunkPos').asLong(187,187))==null?'gone':'there')+' wanted '+(uWant==''?'nothing':uWant);});}; 'ready'
 js uHere=function(){return uS(function(l,p){return 'chunk '+(l.getChunkSource().getChunkNow(187,187)==null?'missing':'there');});}; 'ready'
 js uListen=function(){var D=new (Java.type('java.util.function.Consumer'))({accept:function(e){if(uWant==''||e.getLevel()!=server.overworld())return;var c=e.getChunk(),q=c.getPos();if(q.x==187&&q.z==187){uGoing=true;c.setUnsaved(true);}}});Java.type('net.neoforged.neoforge.common.NeoForge').EVENT_BUS.addListener(Java.type('net.neoforged.bus.api.EventPriority').NORMAL,false,Java.type('net.neoforged.neoforge.event.level.ChunkEvent$Unload').class,D);var C=new (Java.type('java.util.function.Consumer'))({accept:function(e){if(!uGoing||e.getLevel()!=server.overworld())return;var c=e.getChunk(),q=c.getPos();if(q.x!=187||q.z!=187)return;uGoing=false;uWant='';try{uDo(c);}catch(x){uLog='error '+x;}}});Java.type('net.neoforged.neoforge.common.NeoForge').EVENT_BUS.addListener(Java.type('net.neoforged.bus.api.EventPriority').NORMAL,false,Java.type('net.neoforged.neoforge.event.level.ChunkDataEvent$Save').class,C);return 'listening';}; uListen()
@@ -37,9 +38,15 @@ js uK.set=uS(function(l,p){var I=Java.type('legacyconnector.v1_12_2.net.minecraf
 expect ^Tile\w*Furnace set$ :: uK.set
 wait 240
 js uLook('lit')
+js uTurn('way')
 expect ^inferium_furnace_active in 1[0-5] fuel [12] out [1-6] burns true drops 0$ :: uK.lit
 shot ma-furnace-lit
 # cycle 1: the chunk goes, the world is closed before anybody comes back
+# a wall before its front: the furnace's onBlockAdded turns it round, and its setState writes the direction a second time over that
+cmd /setblock 3000 150 2999 minecraft:stone
+wait 10
+js uTurn('way')
+expect ^direction 2$ :: uK.way
 js uT=null;uS(function(l,p){uT=uTile(l,3000);uWant='swap';return 'armed '+uHolds(uT);})
 cmd /tp @s 0.5 151 0.5
 expect within 120 ^chunk gone wanted nothing$ :: uGone()
@@ -53,7 +60,11 @@ cmd /tp @s 3000.5 151 2996.5 0 35
 expect within 90 ^chunk there$ :: uHere()
 wait 60
 js uLook('back1')
+js uTurn('way1')
+expect ^as before$ :: uK.way1==uK.way?'as before':uK.way1+' / before '+uK.way
 expect ^unlit, as held$ :: uK.back1=='inferium_furnace '+uK.held+' drops 0'?'unlit, as held':uK.back1+' / held '+uK.held
+cmd /setblock 3000 150 2999 minecraft:air
+wait 20
 shot ma-furnace-back1
 cmd /tp @s 0.5 151 0.5
 expect within 120 ^chunk gone :: uGone()
@@ -63,6 +74,8 @@ cmd /tp @s 3000.5 151 2996.5 0 35
 expect within 90 ^chunk there$ :: uHere()
 wait 60
 js uLook('back2')
+js uTurn('way2')
+expect ^as before$ :: uK.way2==uK.way?'as before':uK.way2+' / before '+uK.way
 expect ^unlit, as held$ :: uK.back2=='inferium_furnace '+uK.held+' drops 0'?'unlit, as held':uK.back2+' / held '+uK.held
 # cycle 2: lit again by new coal, the chunk goes and comes back without a restart
 js uS(function(l,p){uTile(l,3000).setInventorySlotContents(1,new (Java.type('legacyconnector.v1_12_2.net.minecraft.item.ItemStack'))(Java.type('legacyconnector.v1_12_2.net.minecraft.init.Items').COAL,2));return 'fed';})
@@ -77,6 +90,8 @@ cmd /tp @s 3000.5 151 2996.5 0 35
 expect within 90 ^chunk there$ :: uHere()
 wait 60
 js uLook('back3')
+js uTurn('way3')
+expect ^as before$ :: uK.way3==uK.way?'as before':uK.way3+' / before '+uK.way
 expect ^unlit, as held$ :: uK.back3=='inferium_furnace '+uK.held2+' drops 0'?'unlit, as held':uK.back3+' / held '+uK.held2
 shot ma-furnace-back3
 # broken: everything once

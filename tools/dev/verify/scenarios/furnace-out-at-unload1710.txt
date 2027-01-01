@@ -1,6 +1,6 @@
 # Ragex's Nuclear Tech 3.3 (1.7.10): the electric furnace settles what it owes in onChunkUnload. When its energy ends there, it goes out: the block is swapped for the unlit one
 #   (MachineElectricFurnace.updateBlockState, keepInventory on for that call only) and the tile entity is put back on it. What it holds then is in the unlit block when the chunk
-#   comes back, after a restart too, and nothing dropped; broken later, it gives all of it once.
+#   comes back, turned as it was, after a restart too, and nothing dropped; broken later, it gives all of it once.
 # The chunk's write settles the furnace too, in the same tick before that call, so the call has nothing left to do by itself. Here the script turns the furnace's own clock back
 #   right after the write and leaves it energy for this one item; the callback, the smelted item and the swap are the mod's. A second furnace beside it is left alone.
 # Control: the build before: the block comes back lit, with what was written before the callback.
@@ -20,6 +20,7 @@ js uDo=function(c){var L=server.overworld();uField('lastAccountingTick').setLong
 js uDrops=function(l){return l.getEntitiesOfClass(Java.type('net.minecraft.world.entity.item.ItemEntity').class,new (Java.type('net.minecraft.world.phys.AABB'))(2990,140,2990,3013,165,3013));};uNear=function(l){var n=0,i=uDrops(l).iterator();while(i.hasNext())n+=i.next().getItem().getCount();return n;}; 'ready'
 # what stands at the place and what it holds, as it is when asked; kept under a name
 js uLook=function(k){return uK[k]=uS(function(l,p){return uName(l,3000)+' '+uHolds(uTile(l,3000))+' drops '+uNear(l);});}; 'ready'
+js uTurn=function(k){return uK[k]=uS(function(l,p){return 'direction '+(String(l.getBlockState(uP(3000))).match(/meta=(\d+)/)||['','none'])[1];});}; 'ready'
 js uGone=function(){return uS(function(l,p){return 'chunk '+(l.getChunkSource().getVisibleChunkIfPresent(Java.type('net.minecraft.world.level.ChunkPos').asLong(187,187))==null?'gone':'there')+' wanted '+(uWant==''?'nothing':uWant);});}; 'ready'
 js uHere=function(){return uS(function(l,p){return 'chunk '+(l.getChunkSource().getChunkNow(187,187)==null?'missing':'there');});}; 'ready'
 js uListen=function(){var D=new (Java.type('java.util.function.Consumer'))({accept:function(e){if(uWant==''||e.getLevel()!=server.overworld())return;var c=e.getChunk(),q=c.getPos();if(q.x==187&&q.z==187){uGoing=true;c.setUnsaved(true);}}});Java.type('net.neoforged.neoforge.common.NeoForge').EVENT_BUS.addListener(Java.type('net.neoforged.bus.api.EventPriority').NORMAL,false,Java.type('net.neoforged.neoforge.event.level.ChunkEvent$Unload').class,D);var C=new (Java.type('java.util.function.Consumer'))({accept:function(e){if(!uGoing||e.getLevel()!=server.overworld())return;var c=e.getChunk(),q=c.getPos();if(q.x!=187||q.z!=187)return;uGoing=false;uWant='';try{uDo(c);}catch(x){uLog='error '+x;}}});Java.type('net.neoforged.neoforge.common.NeoForge').EVENT_BUS.addListener(Java.type('net.neoforged.bus.api.EventPriority').NORMAL,false,Java.type('net.neoforged.neoforge.event.level.ChunkDataEvent$Save').class,C);return 'listening';}; uListen()
@@ -36,7 +37,9 @@ js uK.set=uS(function(l,p){var I=Java.type('legacyconnector.v1_7_10.net.minecraf
 expect ^TileEntityMachineElectricFurnace set$ :: uK.set
 wait 180
 js uLook('lit')
+js uTurn('way')
 expect ^machine_electric_furnace_on in 1[0-5] out [1-6] energy \d{6,} drops 0$ :: uK.lit
+expect ^direction 2$ :: uK.way
 shot rntm-furnace-lit
 # cycle 1: the chunk goes, the world is closed before anybody comes back
 js uT=null;uS(function(l,p){uT=uTile(l,3000);uWant='swap';return 'armed '+uHolds(uT);})
@@ -52,6 +55,8 @@ cmd /tp @s 3000.5 151 2996.5 0 35
 expect within 90 ^chunk there$ :: uHere()
 wait 60
 js uLook('back1')
+js uTurn('way1')
+expect ^as before$ :: uK.way1==uK.way?'as before':uK.way1+' / before '+uK.way
 expect ^unlit, as held$ :: uK.back1=='machine_electric_furnace_off '+uK.held+' drops 0'?'unlit, as held':uK.back1+' / held '+uK.held
 shot rntm-furnace-back1
 cmd /tp @s 0.5 151 0.5
@@ -62,6 +67,8 @@ cmd /tp @s 3000.5 151 2996.5 0 35
 expect within 90 ^chunk there$ :: uHere()
 wait 60
 js uLook('back2')
+js uTurn('way2')
+expect ^as before$ :: uK.way2==uK.way?'as before':uK.way2+' / before '+uK.way
 expect ^unlit, as held$ :: uK.back2=='machine_electric_furnace_off '+uK.held+' drops 0'?'unlit, as held':uK.back2+' / held '+uK.held
 # cycle 2: lit again by new energy, the chunk goes and comes back without a restart
 js uS(function(l,p){uTile(l,3000).setStoredEnergyQuanta(1280000);return 'fed';})
@@ -76,6 +83,8 @@ cmd /tp @s 3000.5 151 2996.5 0 35
 expect within 90 ^chunk there$ :: uHere()
 wait 60
 js uLook('back3')
+js uTurn('way3')
+expect ^as before$ :: uK.way3==uK.way?'as before':uK.way3+' / before '+uK.way
 expect ^unlit, as held$ :: uK.back3=='machine_electric_furnace_off '+uK.held2+' drops 0'?'unlit, as held':uK.back3+' / held '+uK.held2
 shot rntm-furnace-back3
 # the one left alone: 16 pieces in all
