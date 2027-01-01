@@ -1,0 +1,393 @@
+# Wizardry: every spell cast once by command in front of a husk; the pictures and the WD lines are judged by eye.
+failures: all
+mods: 1.20.1 electroblobs-wizardry-redux-0.8.11
+world: minecraft:flat
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /gamerule mobGriefing false
+cmd /time set 6000
+cmd /weather clear
+cmd /difficulty normal
+js load(String((java.lang.System.getenv("LC_REPO_ROOT") ? java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")) : mc.gameDirectory.toPath().resolve("../..")).resolve("tools/dev/verify/scenarios/wd-points.js")));
+expect ^wp :: typeof wp=="object"?"wp":"no"
+cmd /fill -8 99 -6 8 99 20 minecraft:smooth_stone
+cmd /tp @s 0.5 100 0.5 0 12
+wait 40
+cmd /gamemode survival @s
+js wp.commands(/cast|wizard|spell|ally/)
+js wp.stage()
+wait 8
+js wp.cast("ebwizardry:healing_aura",["cast %","cast @s %","cast % @s","cast % 60","cast @s % 60"])
+wait 14
+shot wd-redux-spell-063-healing_aura
+js wp.after("healing_aura")
+js wp.stage()
+wait 8
+js wp.cast("ebwizardry:homing_spark",["cast %","cast @s %","cast % @s","cast % 60","cast @s % 60"])
+wait 14
+shot wd-redux-spell-064-homing_spark
+js wp.after("homing_spark")
+js wp.stage()
+wait 8
+js wp.cast("ebwizardry:ice_age",["cast %","cast @s %","cast % @s","cast % 60","cast @s % 60"])
+wait 14
+shot wd-redux-spell-065-ice_age
+js wp.after("ice_age")
+js wp.stage()
+wait 8
+js wp.cast("ebwizardry:ice_charge",["cast %","cast @s %","cast % @s","cast % 60","cast @s % 60"])
+wait 14
+shot wd-redux-spell-066-ice_charge
+js wp.after("ice_charge")
+js wp.stage()
+wait 8
+js wp.cast("ebwizardry:ice_lance",["cast %","cast @s %","cast % @s","cast % 60","cast @s % 60"])
+wait 14
+shot wd-redux-spell-067-ice_lance
+js wp.after("ice_lance")
+js wp.stage()
+wait 8
+js wp.cast("ebwizardry:ice_shard",["cast %","cast @s %","cast % @s","cast % 60","cast @s % 60"])
+wait 14
+shot wd-redux-spell-068-ice_shard
+js wp.after("ice_shard")
+js wp.stage()
+wait 8
+js wp.cast("ebwizardry:ice_spikes",["cast %","cast @s %","cast % @s","cast % 60","cast @s % 60"])
+wait 14
+shot wd-redux-spell-069-ice_spikes
+js wp.after("ice_spikes")
+js wp.stage()
+wait 8
+js wp.cast("ebwizardry:iceball",["cast %","cast @s %","cast % @s","cast % 60","cast @s % 60"])
+wait 14
+shot wd-redux-spell-070-iceball
+js wp.after("iceball")
+js wp.stage()
+wait 8
+js wp.cast("ebwizardry:ignite",["cast %","cast @s %","cast % @s","cast % 60","cast @s % 60"])
+wait 14
+shot wd-redux-spell-071-ignite
+js wp.after("ignite")
+js wp.stage()
+wait 8
+js wp.cast("ebwizardry:invigorating_presence",["cast %","cast @s %","cast % @s","cast % 60","cast @s % 60"])
+wait 14
+shot wd-redux-spell-072-invigorating_presence
+js wp.after("invigorating_presence")
+js wp.stage()
+wait 8
+js wp.cast("ebwizardry:invisibility",["cast %","cast @s %","cast % @s","cast % 60","cast @s % 60"])
+wait 14
+shot wd-redux-spell-073-invisibility
+js wp.after("invisibility")
+js wp.stage()
+wait 8
+js wp.cast("ebwizardry:invoke_weather",["cast %","cast @s %","cast % @s","cast % 60","cast @s % 60"])
+wait 14
+shot wd-redux-spell-074-invoke_weather
+js wp.after("invoke_weather")
+js wp.stage()
+wait 8
+js wp.cast("ebwizardry:leap",["cast %","cast @s %","cast % @s","cast % 60","cast @s % 60"])
+wait 14
+shot wd-redux-spell-075-leap
+js wp.after("leap")
+js wp.stage()
+wait 8
+js wp.cast("ebwizardry:levitation",["cast %","cast @s %","cast % @s","cast % 60","cast @s % 60"])
+wait 14
+shot wd-redux-spell-076-levitation
+js wp.after("levitation")
+js wp.stage()
+wait 8
+js wp.cast("ebwizardry:life_drain",["cast %","cast @s %","cast % @s","cast % 60","cast @s % 60"])
+wait 14
+shot wd-redux-spell-077-life_drain
+js wp.after("life_drain")
+js wp.stage()
+wait 8
+js wp.cast("ebwizardry:lightning_arrow",["cast %","cast @s %","cast % @s","cast % 60","cast @s % 60"])
+wait 14
+shot wd-redux-spell-078-lightning_arrow
+js wp.after("lightning_arrow")
+js wp.stage()
+wait 8
+js wp.cast("ebwizardry:lightning_sigil",["cast %","cast @s %","cast % @s","cast % 60","cast @s % 60"])
+wait 14
+shot wd-redux-spell-079-lightning_sigil
+js wp.after("lightning_sigil")
+js wp.stage()
+wait 8
+js wp.cast("ebwizardry:magic_missile",["cast %","cast @s %","cast % @s","cast % 60","cast @s % 60"])
+wait 14
+shot wd-redux-spell-080-magic_missile
+js wp.after("magic_missile")
+js wp.stage()
+wait 8
+js wp.cast("ebwizardry:metamorphosis",["cast %","cast @s %","cast % @s","cast % 60","cast @s % 60"])
+wait 14
+shot wd-redux-spell-081-metamorphosis
+js wp.after("metamorphosis")
+js wp.stage()
+wait 8
+js wp.cast("ebwizardry:meteor",["cast %","cast @s %","cast % @s","cast % 60","cast @s % 60"])
+wait 14
+shot wd-redux-spell-082-meteor
+js wp.after("meteor")
+js wp.stage()
+wait 8
+js wp.cast("ebwizardry:none",["cast %","cast @s %","cast % @s","cast % 60","cast @s % 60"])
+wait 14
+shot wd-redux-spell-083-none
+js wp.after("none")
+js wp.stage()
+wait 8
+js wp.cast("ebwizardry:oakflesh",["cast %","cast @s %","cast % @s","cast % 60","cast @s % 60"])
+wait 14
+shot wd-redux-spell-084-oakflesh
+js wp.after("oakflesh")
+js wp.stage()
+wait 8
+js wp.cast("ebwizardry:permafrost",["cast %","cast @s %","cast % @s","cast % 60","cast @s % 60"])
+wait 14
+shot wd-redux-spell-085-permafrost
+js wp.after("permafrost")
+js wp.stage()
+wait 8
+js wp.cast("ebwizardry:phase_step",["cast %","cast @s %","cast % @s","cast % 60","cast @s % 60"])
+wait 14
+shot wd-redux-spell-086-phase_step
+js wp.after("phase_step")
+js wp.stage()
+wait 8
+js wp.cast("ebwizardry:plague_of_darkness",["cast %","cast @s %","cast % @s","cast % 60","cast @s % 60"])
+wait 14
+shot wd-redux-spell-087-plague_of_darkness
+js wp.after("plague_of_darkness")
+js wp.stage()
+wait 8
+js wp.cast("ebwizardry:pocket_furnace",["cast %","cast @s %","cast % @s","cast % 60","cast @s % 60"])
+wait 14
+shot wd-redux-spell-088-pocket_furnace
+js wp.after("pocket_furnace")
+js wp.stage()
+wait 8
+js wp.cast("ebwizardry:pocket_workbench",["cast %","cast @s %","cast % @s","cast % 60","cast @s % 60"])
+wait 14
+shot wd-redux-spell-089-pocket_workbench
+js wp.after("pocket_workbench")
+js wp.stage()
+wait 8
+js wp.cast("ebwizardry:poison",["cast %","cast @s %","cast % @s","cast % 60","cast @s % 60"])
+wait 14
+shot wd-redux-spell-090-poison
+js wp.after("poison")
+js wp.stage()
+wait 8
+js wp.cast("ebwizardry:poison_bomb",["cast %","cast @s %","cast % @s","cast % 60","cast @s % 60"])
+wait 14
+shot wd-redux-spell-091-poison_bomb
+js wp.after("poison_bomb")
+js wp.stage()
+wait 8
+js wp.cast("ebwizardry:ray_of_purification",["cast %","cast @s %","cast % @s","cast % 60","cast @s % 60"])
+wait 14
+shot wd-redux-spell-092-ray_of_purification
+js wp.after("ray_of_purification")
+js wp.stage()
+wait 8
+js wp.cast("ebwizardry:remove_curse",["cast %","cast @s %","cast % @s","cast % 60","cast @s % 60"])
+wait 14
+shot wd-redux-spell-093-remove_curse
+js wp.after("remove_curse")
+js wp.stage()
+wait 8
+js wp.cast("ebwizardry:replenish_hunger",["cast %","cast @s %","cast % @s","cast % 60","cast @s % 60"])
+wait 14
+shot wd-redux-spell-094-replenish_hunger
+js wp.after("replenish_hunger")
+js wp.stage()
+wait 8
+js wp.cast("ebwizardry:reversal",["cast %","cast @s %","cast % @s","cast % 60","cast @s % 60"])
+wait 14
+shot wd-redux-spell-095-reversal
+js wp.after("reversal")
+js wp.stage()
+wait 8
+js wp.cast("ebwizardry:ring_of_fire",["cast %","cast @s %","cast % @s","cast % 60","cast @s % 60"])
+wait 14
+shot wd-redux-spell-096-ring_of_fire
+js wp.after("ring_of_fire")
+js wp.stage()
+wait 8
+js wp.cast("ebwizardry:satiety",["cast %","cast @s %","cast % @s","cast % 60","cast @s % 60"])
+wait 14
+shot wd-redux-spell-097-satiety
+js wp.after("satiety")
+js wp.stage()
+wait 8
+js wp.cast("ebwizardry:shockwave",["cast %","cast @s %","cast % @s","cast % 60","cast @s % 60"])
+wait 14
+shot wd-redux-spell-098-shockwave
+js wp.after("shockwave")
+js wp.stage()
+wait 8
+js wp.cast("ebwizardry:shulker_bullet",["cast %","cast @s %","cast % @s","cast % 60","cast @s % 60"])
+wait 14
+shot wd-redux-spell-099-shulker_bullet
+js wp.after("shulker_bullet")
+js wp.stage()
+wait 8
+js wp.cast("ebwizardry:slime",["cast %","cast @s %","cast % @s","cast % 60","cast @s % 60"])
+wait 14
+shot wd-redux-spell-100-slime
+js wp.after("slime")
+js wp.stage()
+wait 8
+js wp.cast("ebwizardry:smoke_bomb",["cast %","cast @s %","cast % @s","cast % 60","cast @s % 60"])
+wait 14
+shot wd-redux-spell-101-smoke_bomb
+js wp.after("smoke_bomb")
+js wp.stage()
+wait 8
+js wp.cast("ebwizardry:spark_bomb",["cast %","cast @s %","cast % @s","cast % 60","cast @s % 60"])
+wait 14
+shot wd-redux-spell-102-spark_bomb
+js wp.after("spark_bomb")
+js wp.stage()
+wait 8
+js wp.cast("ebwizardry:spectral_pathway",["cast %","cast @s %","cast % @s","cast % 60","cast @s % 60"])
+wait 14
+shot wd-redux-spell-103-spectral_pathway
+js wp.after("spectral_pathway")
+js wp.stage()
+wait 8
+js wp.cast("ebwizardry:speed_time",["cast %","cast @s %","cast % @s","cast % 60","cast @s % 60"])
+wait 14
+shot wd-redux-spell-104-speed_time
+js wp.after("speed_time")
+js wp.stage()
+wait 8
+js wp.cast("ebwizardry:spider_swarm",["cast %","cast @s %","cast % @s","cast % 60","cast @s % 60"])
+wait 14
+shot wd-redux-spell-105-spider_swarm
+js wp.after("spider_swarm")
+js wp.stage()
+wait 8
+js wp.cast("ebwizardry:static_aura",["cast %","cast @s %","cast % @s","cast % 60","cast @s % 60"])
+wait 14
+shot wd-redux-spell-106-static_aura
+js wp.after("static_aura")
+js wp.stage()
+wait 8
+js wp.cast("ebwizardry:summon_blaze",["cast %","cast @s %","cast % @s","cast % 60","cast @s % 60"])
+wait 14
+shot wd-redux-spell-107-summon_blaze
+js wp.after("summon_blaze")
+js wp.stage()
+wait 8
+js wp.cast("ebwizardry:summon_lightning_wraith",["cast %","cast @s %","cast % @s","cast % 60","cast @s % 60"])
+wait 14
+shot wd-redux-spell-108-summon_lightning_wraith
+js wp.after("summon_lightning_wraith")
+js wp.stage()
+wait 8
+js wp.cast("ebwizardry:summon_skeleton",["cast %","cast @s %","cast % @s","cast % 60","cast @s % 60"])
+wait 14
+shot wd-redux-spell-109-summon_skeleton
+js wp.after("summon_skeleton")
+js wp.stage()
+wait 8
+js wp.cast("ebwizardry:summon_skeleton_legion",["cast %","cast @s %","cast % @s","cast % 60","cast @s % 60"])
+wait 14
+shot wd-redux-spell-110-summon_skeleton_legion
+js wp.after("summon_skeleton_legion")
+js wp.stage()
+wait 8
+js wp.cast("ebwizardry:summon_snow_golem",["cast %","cast @s %","cast % @s","cast % 60","cast @s % 60"])
+wait 14
+shot wd-redux-spell-111-summon_snow_golem
+js wp.after("summon_snow_golem")
+js wp.stage()
+wait 8
+js wp.cast("ebwizardry:summon_wither_skeleton",["cast %","cast @s %","cast % @s","cast % 60","cast @s % 60"])
+wait 14
+shot wd-redux-spell-112-summon_wither_skeleton
+js wp.after("summon_wither_skeleton")
+js wp.stage()
+wait 8
+js wp.cast("ebwizardry:summon_zombie",["cast %","cast @s %","cast % @s","cast % 60","cast @s % 60"])
+wait 14
+shot wd-redux-spell-113-summon_zombie
+js wp.after("summon_zombie")
+js wp.stage()
+wait 8
+js wp.cast("ebwizardry:telekinesis",["cast %","cast @s %","cast % @s","cast % 60","cast @s % 60"])
+wait 14
+shot wd-redux-spell-114-telekinesis
+js wp.after("telekinesis")
+js wp.stage()
+wait 8
+js wp.cast("ebwizardry:thunderbolt",["cast %","cast @s %","cast % @s","cast % 60","cast @s % 60"])
+wait 14
+shot wd-redux-spell-115-thunderbolt
+js wp.after("thunderbolt")
+js wp.stage()
+wait 8
+js wp.cast("ebwizardry:tornado",["cast %","cast @s %","cast % @s","cast % 60","cast @s % 60"])
+wait 14
+shot wd-redux-spell-116-tornado
+js wp.after("tornado")
+js wp.stage()
+wait 8
+js wp.cast("ebwizardry:vanishing_box",["cast %","cast @s %","cast % @s","cast % 60","cast @s % 60"])
+wait 14
+shot wd-redux-spell-117-vanishing_box
+js wp.after("vanishing_box")
+js wp.stage()
+wait 8
+js wp.cast("ebwizardry:vex_swarm",["cast %","cast @s %","cast % @s","cast % 60","cast @s % 60"])
+wait 14
+shot wd-redux-spell-118-vex_swarm
+js wp.after("vex_swarm")
+js wp.stage()
+wait 8
+js wp.cast("ebwizardry:ward",["cast %","cast @s %","cast % @s","cast % 60","cast @s % 60"])
+wait 14
+shot wd-redux-spell-119-ward
+js wp.after("ward")
+js wp.stage()
+wait 8
+js wp.cast("ebwizardry:water_breathing",["cast %","cast @s %","cast % @s","cast % 60","cast @s % 60"])
+wait 14
+shot wd-redux-spell-120-water_breathing
+js wp.after("water_breathing")
+js wp.stage()
+wait 8
+js wp.cast("ebwizardry:whirlwind",["cast %","cast @s %","cast % @s","cast % 60","cast @s % 60"])
+wait 14
+shot wd-redux-spell-121-whirlwind
+js wp.after("whirlwind")
+js wp.stage()
+wait 8
+js wp.cast("ebwizardry:wither",["cast %","cast @s %","cast % @s","cast % 60","cast @s % 60"])
+wait 14
+shot wd-redux-spell-122-wither
+js wp.after("wither")
+js wp.stage()
+wait 8
+js wp.cast("ebwizardry:wither_skull",["cast %","cast @s %","cast % @s","cast % 60","cast @s % 60"])
+wait 14
+shot wd-redux-spell-123-wither_skull
+js wp.after("wither_skull")
+js wp.stage()
+wait 8
+js wp.cast("ebwizardry:zombie_apocalypse",["cast %","cast @s %","cast % @s","cast % 60","cast @s % 60"])
+wait 14
+shot wd-redux-spell-124-zombie_apocalypse
+js wp.after("zombie_apocalypse")
+logabsent NoSuchMethodError
+expect ^SEEN :: "SEEN"
