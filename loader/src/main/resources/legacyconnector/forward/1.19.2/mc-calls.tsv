@@ -540,6 +540,8 @@ org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyLootData	serialize	(Lnet/mine
 net/minecraft/world/level/storage/loot/LootContext	<init>	(Lnet/minecraft/util/RandomSource;FLnet/minecraft/server/level/ServerLevel;Ljava/util/function/Function;Ljava/util/function/Function;Ljava/util/Map;Ljava/util/Map;)V	Loot1192	newContext	-
 net/minecraft/world/level/storage/loot/LootContext	getLootTable	(Lnet/minecraft/resources/ResourceLocation;)Lnet/minecraft/world/level/storage/loot/LootTable;	Loot1192	lootTable
 net/minecraft/world/level/storage/loot/LootTable	fill	(Lnet/minecraft/world/Container;Lnet/minecraft/world/level/storage/loot/LootContext;)V	Loot1192	fill
+# up to 1.19.2 the consumer form did not run the global loot modifiers (Forge: "manually call ForgeHooks.modifyLoot"); a modifier that rolls a table with it would call itself
+net/minecraft/world/level/storage/loot/LootTable	getRandomItems	(Lnet/minecraft/world/level/storage/loot/LootContext;Ljava/util/function/Consumer;)V	Loot1192	unmodifiedItems
 net/minecraft/world/level/storage/loot/predicates/AnyOfCondition	alternative	([Lnet/minecraft/world/level/storage/loot/predicates/LootItemCondition$Builder;)Lnet/minecraft/world/level/storage/loot/predicates/AnyOfCondition$Builder;	=	anyOf
 org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyLootData	getIds	()Ljava/util/Set;	Loot1192	ids
 # 1.19.3 renamed ResourceOrTagLocationArgument to ResourceOrTagKeyArgument (mc-classes.tsv) and its two static methods
