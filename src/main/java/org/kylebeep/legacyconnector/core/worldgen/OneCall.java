@@ -44,6 +44,7 @@ public final class OneCall {
 
     private final WorldGenRegion region;
     private final int min, passes;
+    private final String owner;
     private final StructureWalls walls;
     private final Count count;
     private final BiFunction<BlockPos, BlockState, BlockState> fit;
@@ -55,6 +56,7 @@ public final class OneCall {
         this.region = region;
         this.min = region.getMinBuildHeight();
         this.passes = OreSpread.deepPasses(min);
+        this.owner = owner;
         this.walls = new StructureWalls(owner);
         this.count = COUNTS.computeIfAbsent(owner, k -> new Count());
         this.fit = fit;
@@ -190,7 +192,7 @@ public final class OneCall {
             count.noStone += moves.size() - moved;
             count.stayed += stayed[0];
             count.walls += stayed[1];
-            if (Long.bitCount(count.calls) == 1) LOG.info("One call for each chunk: {}", line(walls.owner(), count));
+            if (Long.bitCount(count.calls) == 1) LOG.info("One call for each chunk: {}", line(owner, count));
         }
     }
 
