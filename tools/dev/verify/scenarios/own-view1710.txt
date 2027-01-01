@@ -1,0 +1,28 @@
+# The world drawn by a 1.7.10 mod itself (a scope, a camera): at the start of the render tick, before the game draws its frame, it puts its own camera into the GL matrices,
+# binds a framebuffer of its own and asks the game's own RenderGlobal for the blocks, as a copied EntityRenderer does. The red wall ahead must be in that picture, which is
+# shown in the upper left corner; the game's own frame around it stays as it is.
+mods: 1.7.10 AIImprovements-1.7.10
+failures: all
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /time set 6000
+cmd /fill -6 148 -6 6 148 22 minecraft:stone
+cmd /fill -6 149 20 6 158 20 minecraft:red_concrete
+cmd /tp @s 0.5 149 0.5 0 0
+wait 60
+js var V = {err: '', frames: 0}; (function () { var L = 'legacyconnector.v1_7_10.', N = L + 'net.minecraft.client.', G = Java.type(L + 'org.lwjgl.opengl.GL11'), GLU = Java.type(L + 'org.lwjgl.util.glu.Project'), R11 = Java.type('org.lwjgl.opengl.GL11'), BU = Java.type('org.lwjgl.BufferUtils'); var E = L + 'cpw.mods.fml.common.', TE = Java.type(E + 'gameevent.TickEvent$RenderTickEvent'), PH = Java.type(E + 'gameevent.TickEvent$Phase'), PF = Java.type(E + 'gameevent.TickEvent').class.getField('phase'), LI = Java.type(E + 'eventhandler.IEventListener'); var MC = Java.type(N + 'Minecraft'), FB = Java.type(N + 'shader.Framebuffer'), fb = null; var view = function () { var m = MC.getMinecraft(), p = mc.player; if (!fb) fb = new FB(200, 200, true); fb.bindFramebuffer(true); R11.glClearColor(0, 0, 0, 1); G.glClear(16640); G.glMatrixMode(5889); G.glLoadIdentity(); GLU.gluPerspective(40, 1, 0.05, 256); G.glMatrixMode(5888); G.glLoadIdentity(); G.glRotatef(p.getXRot(), 1, 0, 0); G.glRotatef(p.getYRot() + 180, 0, 1, 0); G.glDisable(3042); G.glEnable(2929); G.glEnable(3553); G.glDisable(2896); V.lists = m.renderGlobal.sortAndRender(MC.mcc$get$renderViewEntity(m), 0, 1.0); var b = BU.createByteBuffer(160000), n = [0, 0]; R11.glReadPixels(0, 0, 200, 200, 6408, 5121, b); for (var i = 0; i < 40000; i++) { var r = b.get(i * 4) & 255, g = b.get(i * 4 + 1) & 255, c = b.get(i * 4 + 2) & 255; if (r > 2 * g && r > 2 * c && r > 60) n[0]++; else if (r + g + c > 90) n[1]++; } V.red = n[0]; V.other = n[1]; m.getFramebuffer().bindFramebuffer(true); }; var show = function () { var w = mc.getWindow(); G.glMatrixMode(5889); G.glLoadIdentity(); G.glOrtho(0, w.getGuiScaledWidth(), w.getGuiScaledHeight(), 0, 1000, 3000); G.glMatrixMode(5888); G.glLoadIdentity(); G.glTranslatef(0, 0, -2000); G.glDisable(2896); G.glDisable(2929); G.glDisable(3042); G.glDisable(2884); G.glEnable(3553); G.glColor4f(1, 1, 1, 1); fb.bindFramebufferTexture(); G.glBegin(7); G.glTexCoord2f(0, 1); G.glVertex3f(8, 8, 0); G.glTexCoord2f(0, 0); G.glVertex3f(8, 108, 0); G.glTexCoord2f(1, 0); G.glVertex3f(108, 108, 0); G.glTexCoord2f(1, 1); G.glVertex3f(108, 8, 0); G.glEnd(); fb.unbindFramebufferTexture(); }; var bus = Java.type(E + 'FMLCommonHandler').instance().bus(); new TE(PH.START, 0).getListenerList().register(bus.mcc$busId(), Java.type(E + 'eventhandler.EventPriority').NORMAL, new (Java.extend(LI, {invoke: function (e) { if (!mc.level || !mc.player) return; try { if (PF.get(e) == PH.START) { view(); V.frames++; } else if (fb) show(); } catch (x) { V.err = '' + x; } }}))()); V.say = function () { return 'VIEW red ' + V.red + ' other ' + V.other + ' lists ' + V.lists + (V.err ? ' error ' + V.err : ''); }; })(); 'ready'
+wait 40
+expect ^VIEW red [1-9]\d{3,} other \d+ lists [1-9]\d*$ :: V.say()
+shot own-view1710
+# turned away from the wall there is no red in it: the picture follows the player
+cmd /tp @s 0.5 149 0.5 180 0
+wait 40
+expect ^VIEW red 0 other \d+ lists \d+$ :: V.say()
+cmd /tp @s 0.5 149 0.5 0 0
+wait 20
+# saved, closed and opened again
+reload
+wait 100
+expect ^VIEW red [1-9]\d{3,} other \d+ lists [1-9]\d*$ :: V.say()
+shot own-view1710-again
+logabsent A legacy second world view could not
