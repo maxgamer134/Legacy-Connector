@@ -1,0 +1,38 @@
+# 1.15.2: Silent Gear's crafting station and Extended Crafting's crafting core scale text with RenderSystem in the window's labels, where the window's place was
+# in the same matrix.
+# judge: -station1152: the part text inside the dark panel at the right, the version line one pixel under the window, ending at its right edge; -core1152: the small lines (pedestals, no recipe) stand inside the window, below its title.
+mods: 1.15.2 SilentGear-1.15.2
+mods: 1.15.2 SilentLib-1.15.2
+mods: 1.15.2 ExtendedCrafting-1.15.2
+mods: 1.15.2 Cucumber-1.15.2
+world: minecraft:flat
+failures: all
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule sendCommandFeedback false
+cmd /time set 6000
+wait 40
+js SUP=Java.type('java.util.function.Supplier');ON=function(f){return ''+server.submit(new SUP({get:function(){try{return f(server.getPlayerList().getPlayers().get(0));}catch(e){return 'ERR '+e;}}})).get();};BP=Java.type('net.minecraft.core.BlockPos');REG=Java.type('net.minecraft.core.registries.BuiltInRegistries');RL=Java.type('net.minecraft.resources.ResourceLocation');ST=Java.type('net.minecraft.world.item.ItemStack');ID=function(s){return s.isEmpty()?'nothing':''+REG.ITEM.getKey(s.getItem());};STACK=function(n,c){return new ST(REG.ITEM.get(RL.parse(n)),c||1);};BLOCK=function(x,y,z){return ''+server.overworld().getBlockState(new BP(x,y,z));};LIST=function(re){var o=[];REG.ITEM.keySet().forEach(function(k){if(re.test(''+k))o.push(''+k);});return o.join(' ');};'ready'
+js GRID=function(){return ON(function(p){var c=p.containerMenu,CC=Java.type('net.minecraft.world.inventory.CraftingContainer'),RC=Java.type('net.minecraft.world.inventory.ResultContainer'),g=-1,r=-1;for(var i=0;i<c.slots.size();i++){var k=c.slots.get(i).container;if(g<0&&k instanceof CC)g=i;if(r<0&&k instanceof RC)r=i;}if(g<0||r<0)return 'grid '+g+' result '+r+' in '+c.getClass().getName();c.getSlot(g).set(STACK('minecraft:oak_log'));c.broadcastChanges();return 'grid '+ID(c.getSlot(g).getItem())+' result '+ID(c.getSlot(r).getItem())+' '+c.getSlot(r).getItem().getCount();});};'ready'
+cmd /setblock 0 -60 5 silentgear:crafting_station
+cmd /tp @s 0.5 -60 2.5 0 25
+wait 10
+useat 0 -60 5
+wait 20
+expect (?i)CraftingStation :: ''+(mc.screen==null?'no window':mc.screen.getClass().getName())
+expect ^grid minecraft:oak_log result minecraft:oak_planks 4$ :: GRID()
+wait 10
+shot station1152
+close
+wait 5
+cmd /setblock 4 -60 5 extendedcrafting:crafting_core
+cmd /tp @s 4.5 -60 2.5 0 25
+wait 10
+useat 4 -60 5
+wait 20
+expect (?i)CraftingCore :: ''+(mc.screen==null?'no window':mc.screen.getClass().getName())
+wait 10
+shot core1152
+close
+logabsent (NoSuchMethodError|AbstractMethodError|NoSuchFieldError)
