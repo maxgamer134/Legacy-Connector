@@ -24,6 +24,8 @@ public class Property {
     private String value;
     private String defaultValue;
     public String comment;
+    /** Whether a comment, or that there is none, was ever given: until then Forge for 1.8.9 says "" and later ones null. */
+    public boolean mcc$commented;
     private String[] values;
     private String[] defaultValues;
     private String[] validValues;
@@ -519,6 +521,7 @@ public class Property {
     /** Forge 1.12 declares it void (mods link against {@code (Ljava/lang/String;)V}). */
     public void setComment(String comment) {
         this.comment = comment;
+        this.mcc$commented = true;
     }
 
     private boolean hasSlidingControl;

@@ -243,12 +243,12 @@ public class Configuration {
             }
             if (type == Property.Type.BOOLEAN) mcc$followDefault(category, key, prop, defaultValue);
             prop.setDefaultValue(defaultValue);
-            prop.comment = comment;
+            prop.setComment(comment);
             return prop;
         } else if (defaultValue != null) {
             Property prop = new Property(key, defaultValue, type);
             prop.setValue(defaultValue);
-            prop.comment = comment;
+            prop.setComment(comment);
             cat.put(key, prop);
             if (type == Property.Type.BOOLEAN) mcc$defaultWritten(category, key, defaultValue);
             return prop;
@@ -295,12 +295,12 @@ public class Configuration {
                 cat.put(key, prop);
             }
             prop.setDefaultValues(defaultValues);
-            prop.comment = comment;
+            prop.setComment(comment);
             return prop;
         } else if (defaultValues != null) {
             Property prop = new Property(key, defaultValues, type);
             prop.setDefaultValues(defaultValues);
-            prop.comment = comment;
+            prop.setComment(comment);
             cat.put(key, prop);
             return prop;
         }

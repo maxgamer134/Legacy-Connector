@@ -59,6 +59,15 @@ class CommonMembers189RowsTest {
         assertEquals("182 " + NM + window + ".getItemStacks()Ljava/util/List;", after(call(window, "getItemStacks", "()Ljava/util/List;")));
     }
 
+    /** Since 1.9 the default is read first; a mod with a decimal default and a whole number in the file got that number in 1.8.9. */
+    @Test
+    void aSettingsNumberIsReadBeforeItsDefault() {
+        String setting = "legacyconnector/v1_12_2/net/minecraftforge/common/config/Property";
+        assertEquals("184 " + BRIDGE + "Redirects189.settingNumber(L" + setting + ";)I", after(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, setting, "getInt", "()I", false)));
+        assertEquals("184 " + BRIDGE + "Redirects189.settingComment(L" + setting + ";)Ljava/lang/String;", after(new FieldInsnNode(Opcodes.GETFIELD, setting, "comment", "Ljava/lang/String;")));
+        assertEquals("182 " + setting + ".getInt(I)I", after(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, setting, "getInt", "(I)I", false)));
+    }
+
     @Test
     void aWatcherAModPutsIntoAnEntity() {
         String watcher = "L" + NM + "entity/DataWatcher;";

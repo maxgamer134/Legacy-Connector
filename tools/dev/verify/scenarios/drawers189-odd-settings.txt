@@ -1,0 +1,45 @@
+# Storage Drawers 2.7.0 (1.8.9): the whole numbers of its settings file, one written as a decimal, one as a word, one as a number of the player's own. Forge for 1.8.9 takes the
+# default for the first two. The mod loads, and a drawer placed and filled before keeps its items. Its defaults are whole numbers, so the order of reading shows in the unit test only.
+# judge: both pictures show the same wooden drawer with cobblestone on its front.
+failures: all
+mods: 1.8.9 StorageDrawers-1.8.9
+mods: 1.8.9 Chameleon-1.8.9
+world: minecraft:flat
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set 6000
+cmd /fill -4 148 -4 4 148 6 minecraft:stone
+cmd /fill -4 149 -4 4 153 6 minecraft:air
+cmd /tp @s 0.5 149 -1.5 0 45
+wait 40
+cmd /gamemode survival @s
+cmd /clear @s
+wait 10
+slot 0
+js lcT=Java.type; lcRL=lcT("net.minecraft.resources.ResourceLocation"); lcS=lcT("net.minecraft.world.item.ItemStack"); lcI=lcT("net.minecraft.world.item.Items"); lcBP=lcT("net.minecraft.core.BlockPos"); lcBR=lcT("net.minecraft.core.registries.BuiltInRegistries"); lcX=lcT("org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122"); lcLS=lcT("legacyconnector.v1_12_2.net.minecraft.item.ItemStack"); lcLP=lcT("legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos"); lcTile=function(){return lcT("org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122").wrap(server.overworld()).getTileEntity(new lcLP(0,149,0));}; lcOn=function(f){var o="";server.executeBlocking(function(){try{o=String(f(server.getPlayerList().getPlayers().get(0)));}catch(x){o="failed "+x;}});return o;}; lcCraft=function(cells){var L=new (lcT("java.util.ArrayList"))();for(var i=0;i<9;i++)L.add(cells[i]);var C=lcT("net.minecraft.world.item.crafting.CraftingInput").of(3,3,L),l=server.overworld(),h=server.getRecipeManager().getRecipeFor(lcT("net.minecraft.world.item.crafting.RecipeType").CRAFTING,C,l);return h.isPresent()?h.get().value().assemble(C,l.registryAccess()):lcS.EMPTY;}; lcHas=function(s){return s!=null&&!s.isEmpty();}; "ready"
+js lcCfg=function(){return mc.gameDirectory.toPath().resolve('config').resolve('StorageDrawers.cfg');}; lcF=lcT('java.nio.file.Files'); 'ready'
+js lcMult=function(){return lcOn(function(p){var c=lcTile().getClass().getClassLoader().loadClass('com.jaquadro.minecraft.storagedrawers.StorageDrawers').getField('config').get(null).cache;return 'MULT '+[c.level2Mult,c.level3Mult,c.level4Mult,c.level5Mult].join(' ');});}; 'ready'
+expect ^crafted storagedrawers: :: lcOn(function(p){var o=new lcS(lcI.OAK_PLANKS),e=lcS.EMPTY,r=lcCraft([o,o,o,e,new lcS(lcI.CHEST),e,o,o,o]);lcMade=r.copy();p.getInventory().setItem(0,r);return "crafted "+(r.isEmpty()?"nothing":lcBR.ITEM.getKey(r.getItem()));})
+wait 10
+use
+wait 20
+cmd /item replace entity @s hotbar.0 with minecraft:cobblestone 5
+look 0 37
+wait 10
+use
+wait 10
+expect ^DRAWER storagedrawers:[a-z0-9_]* 5$ :: lcOn(function(p){var t=lcTile();return 'DRAWER '+lcBR.BLOCK.getKey(server.overworld().getBlockState(new lcBP(0,149,0)).getBlock())+' '+t.getDrawer(0).getStoredItemCount();})
+expect ^MULT 2 3 5 8$ :: lcMult()
+wait 20
+shot drawers189-odd-settings-before
+expect ^EDITED 3$ :: (function(){var s=String(lcF.readString(lcCfg())),n=0,put=function(k,v){s=s.replace(new RegExp('I:'+k+'=\\d+'),function(){n++;return 'I:'+k+'='+v;});};put('level2Mult','2.5');put('level3Mult','many');put('level4Mult','9');lcF.writeString(lcCfg(),s);return 'EDITED '+n;})()
+restart
+wait 60
+js lcT=Java.type; lcRL=lcT("net.minecraft.resources.ResourceLocation"); lcS=lcT("net.minecraft.world.item.ItemStack"); lcI=lcT("net.minecraft.world.item.Items"); lcBP=lcT("net.minecraft.core.BlockPos"); lcBR=lcT("net.minecraft.core.registries.BuiltInRegistries"); lcX=lcT("org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122"); lcLS=lcT("legacyconnector.v1_12_2.net.minecraft.item.ItemStack"); lcLP=lcT("legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos"); lcTile=function(){return lcT("org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122").wrap(server.overworld()).getTileEntity(new lcLP(0,149,0));}; lcOn=function(f){var o="";server.executeBlocking(function(){try{o=String(f(server.getPlayerList().getPlayers().get(0)));}catch(x){o="failed "+x;}});return o;}; lcCraft=function(cells){var L=new (lcT("java.util.ArrayList"))();for(var i=0;i<9;i++)L.add(cells[i]);var C=lcT("net.minecraft.world.item.crafting.CraftingInput").of(3,3,L),l=server.overworld(),h=server.getRecipeManager().getRecipeFor(lcT("net.minecraft.world.item.crafting.RecipeType").CRAFTING,C,l);return h.isPresent()?h.get().value().assemble(C,l.registryAccess()):lcS.EMPTY;}; lcHas=function(s){return s!=null&&!s.isEmpty();}; "ready"
+js lcCfg=function(){return mc.gameDirectory.toPath().resolve('config').resolve('StorageDrawers.cfg');}; lcF=lcT('java.nio.file.Files'); 'ready'
+js lcMult=function(){return lcOn(function(p){var c=lcTile().getClass().getClassLoader().loadClass('com.jaquadro.minecraft.storagedrawers.StorageDrawers').getField('config').get(null).cache;return 'MULT '+[c.level2Mult,c.level3Mult,c.level4Mult,c.level5Mult].join(' ');});}; 'ready'
+expect ^MULT 2 3 9 8$ :: lcMult()
+expect ^DRAWER storagedrawers:[a-z0-9_]* 5$ :: lcOn(function(p){var t=lcTile();return 'DRAWER '+lcBR.BLOCK.getKey(server.overworld().getBlockState(new lcBP(0,149,0)).getBlock())+' '+t.getDrawer(0).getStoredItemCount();})
+wait 20
+shot drawers189-odd-settings-after
+logabsent NumberFormatException
