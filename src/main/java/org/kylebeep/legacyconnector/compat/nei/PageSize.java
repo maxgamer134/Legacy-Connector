@@ -295,6 +295,8 @@ public final class PageSize {
         GuiGraphics graphics = new GuiGraphics(mc, mc.renderBuffers().bufferSource());
         graphics.pose().translate(0.0F, FAR, 0.0F);
         RenderContext.beginGui(graphics);
+        int clock = h.cycleticks;
+        h.cycleticks = 0; // a page has the same size whatever the time
         try {
             RecipeScreen screen = new RecipeScreen(h, recipe.index(), -FAR, -FAR); // the mouse is on nothing
             for (int i = 0; i < 2; i++) {
@@ -310,6 +312,7 @@ public final class PageSize {
         } catch (RuntimeException | LinkageError e) {
             if (FAILED.add(h.getClass())) LOG.warn("NEI handler {}: a recipe could not be measured: {}", h.getClass().getName(), e.toString());
         } finally {
+            h.cycleticks = clock;
             RenderContext.end();
             graphics.flush();
         }
