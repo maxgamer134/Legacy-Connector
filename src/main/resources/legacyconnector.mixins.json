@@ -901,6 +901,7 @@
     "AbstractWidgetLegacyTooltipMixin",
     "SpriteLoaderForgeLoader1201Mixin",
     "SpriteLoaderHoledSpritesMixin",
+    "SpriteContentsSmallPicturesMixin",
     "SpriteContentsUpload1192Mixin",
     "TextureAtlasSpriteOwner1192Mixin",
     "ModelBakeryModelsAccess",

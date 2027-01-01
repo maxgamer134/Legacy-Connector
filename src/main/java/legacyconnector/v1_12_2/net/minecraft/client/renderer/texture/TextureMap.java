@@ -392,7 +392,12 @@ public class TextureMap extends AbstractTexture implements ITickableTextureObjec
         return basePath;
     }
 
+    /** The block atlas has as many smaller pictures as the game is set to ({@code Minecraft.init} and the option gave it the number). */
     public int getMipmapLevels() {
+        if (this == blocks) {
+            var game = net.minecraft.client.Minecraft.getInstance();
+            if (game != null && game.options != null) mipmapLevels = game.options.mipmapLevels().get();
+        }
         return mipmapLevels;
     }
 
