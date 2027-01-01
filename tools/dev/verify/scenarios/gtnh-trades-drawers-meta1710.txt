@@ -1,0 +1,51 @@
+# Three things of GT New Horizons (1.7.10) in its own versions: metadata above 15 (EndlessIDs), the trades a mod gives its villager (Tinkers' Construct), and a compacting drawer that turns one stored metal into block, ingot and nugget by the crafting table's recipes (Storage Drawers). All of it again after the world was closed and opened.
+# judge: gtnh-drawer and gtnh-drawer-again: a compacting drawer whose front shows a block of gold, a gold ingot and a gold nugget; gtnh-trades: a trading screen with two trades, each with a bush as what one gets.
+mods: 1.7.10 +unimixins-all-1.7.10-0.3.1
+mods: 1.7.10 gtnhlib-0.11.60
+mods: 1.7.10 falsepatternlib-mc1.7.10-1.12.2
+mods: 1.7.10 endlessids-mc1.7.10-1.7.4
+mods: 1.7.10 chunkapi-mc1.7.10-0.8.4
+mods: 1.7.10 Mantle-0.5.4
+mods: 1.7.10 TConstruct-1.14.126-GTNH
+mods: 1.7.10 StorageDrawers-2.2.31-GTNH
+world: minecraft:flat
+failures: all
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set 6000
+cmd /fill -12 148 -4 12 148 12 minecraft:smooth_stone
+cmd /fill -12 149 -4 12 156 12 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 0
+cmd /clear @s
+wait 40
+js gN='legacyconnector.v1_7_10.net.minecraft.'; gP=Java.type('net.minecraft.core.BlockPos'); gB=Java.type(gN+'block.Block'); gS=Java.type(gN+'item.ItemStack'); gF=Java.type('java.nio.file.Files'); gDir=mc.gameDirectory.toPath(); gOn=function(f){var out='not run';server.executeBlocking(function(){try{out=String(f(server.overworld(),Java.type(gN+'world.World').mcc$wrap(server.overworld())));}catch(e){out='error '+e;}});log.info('GTNH '+out);return out;}; gMany=['TConstruct:decoration.multibrick','TConstruct:CraftedSoil','TConstruct:MetalBlock']; gMetas=[16,255,4000,32767]; gVil=function(l){var r=null;l.getAllEntities().forEach(function(e){if(e.getTags().contains('gtnhtrader'))r=e;});return r;}; gOffers=function(v){var o=[];v.getOffers().forEach(function(x){var R=Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM;o.push(x.getBaseCostA().getCount()+' '+R.getKey(x.getBaseCostA().getItem())+(x.getCostB().isEmpty()?'':' and '+x.getCostB().getCount()+' '+R.getKey(x.getCostB().getItem()))+' for '+x.getResult().getCount()+' '+R.getKey(x.getResult().getItem())+' used '+x.getUses());});return o.join('; ');}; gDrawers=function(w){var t=w.getTileEntity(3,149,5),o=[];for(var i=0;i<t.getDrawerCount();i++){var d=t.getDrawer(i),s=d==null?null:d.getStoredItemPrototype();o.push(s==null?'nothing':s.getItem().getUnlocalizedName(s).replace('tile.','').replace('item.','')+' '+d.getStoredItemCount());}return o.join(', ');}; gMetaRead=function(w){var bad=[],n=0;gMany.forEach(function(k,i){gMetas.forEach(function(m,j){n++;var b=w.getBlock(-8+i,149,5+j),x=w.getBlockMetadata(-8+i,149,5+j);if(b!=gB.getBlockFromName(k)||x!=m)bad.push(k+' '+m+' is '+(b==null?'none':b.getUnlocalizedName())+' '+x);});});return 'metadata '+(n-bad.length)+' of '+n+(bad.length?' wrong: '+bad.join('; '):'');}; 'ready'
+# 1.7.10 itself keeps four bits; the pack's EndlessIDs keeps sixteen
+expect ^metadata 12 of 12$ :: gOn(function(l,w){gMany.forEach(function(k,i){gMetas.forEach(function(m,j){w.setBlock(-8+i,149,5+j,gB.getBlockFromName(k),m,2);});});return gMetaRead(w);})
+# Tinkers' Construct gives its own villager (78943) trades of one kind only: ore berry bushes for pistons, barricades, stations and the like
+expect ^trader 2 offers, 2 of them bushes$ :: gOn(function(l,w){var V=Java.type('net.minecraft.world.entity.EntityType').VILLAGER.create(l),p=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.VillagerBridge').professionOf(78943);V.moveTo(-2.5,149,4.5,180,0);V.setNoAi(true);V.addTag('gtnhtrader');V.setPersistenceRequired();V.setVillagerData(V.getVillagerData().setProfession(p).setLevel(1));V.setVillagerXp(1);l.addFreshEntity(V);var o=gOffers(V),n=V.getOffers().size();gF.writeString(gDir.resolve('gtnh-offers.txt'),o);log.info('GTNH offers of '+p+': '+o);return 'trader '+n+' offers, '+(o.match(/ for [1-9]\d* tconstruct:\S*berr/gi)||[]).length+' of them bushes';})
+# 18 gold ingots are 2 blocks, 18 ingots or 162 nuggets
+expect ^drawer blockGold 2, ingotGold 18, goldNugget 162$ :: gOn(function(l,w){w.setBlock(3,149,5,gB.getBlockFromName('StorageDrawers:compDrawers'),0,3);var t=w.getTileEntity(3,149,5);t.setDirection(2);t.putItemsIntoSlot(0,new gS(Java.type(gN+'init.Items').gold_ingot,18,0),18);t.markDirty();w.markBlockForUpdate(3,149,5);return 'drawer '+gDrawers(w);})
+cmd /tp @s 3.5 149 2.5 0 15
+wait 40
+shot gtnh-drawer
+cmd /tp @s -2.5 149 2.5 0 15
+wait 20
+expect ^open true$ :: gOn(function(l,w){var v=gVil(l),p=server.getPlayerList().getPlayers().get(0);v.interact(p,Java.type('net.minecraft.world.InteractionHand').MAIN_HAND);return 'open '+(p.containerMenu.getClass().getSimpleName()=='MerchantMenu');})
+wait 20
+shot gtnh-trades
+js mc.player.closeContainer(); "closed"
+wait 20
+restart
+wait 60
+js gN='legacyconnector.v1_7_10.net.minecraft.'; gP=Java.type('net.minecraft.core.BlockPos'); gB=Java.type(gN+'block.Block'); gS=Java.type(gN+'item.ItemStack'); gF=Java.type('java.nio.file.Files'); gDir=mc.gameDirectory.toPath(); gOn=function(f){var out='not run';server.executeBlocking(function(){try{out=String(f(server.overworld(),Java.type(gN+'world.World').mcc$wrap(server.overworld())));}catch(e){out='error '+e;}});log.info('GTNH '+out);return out;}; gMany=['TConstruct:decoration.multibrick','TConstruct:CraftedSoil','TConstruct:MetalBlock']; gMetas=[16,255,4000,32767]; gVil=function(l){var r=null;l.getAllEntities().forEach(function(e){if(e.getTags().contains('gtnhtrader'))r=e;});return r;}; gOffers=function(v){var o=[];v.getOffers().forEach(function(x){var R=Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM;o.push(x.getBaseCostA().getCount()+' '+R.getKey(x.getBaseCostA().getItem())+(x.getCostB().isEmpty()?'':' and '+x.getCostB().getCount()+' '+R.getKey(x.getCostB().getItem()))+' for '+x.getResult().getCount()+' '+R.getKey(x.getResult().getItem())+' used '+x.getUses());});return o.join('; ');}; gDrawers=function(w){var t=w.getTileEntity(3,149,5),o=[];for(var i=0;i<t.getDrawerCount();i++){var d=t.getDrawer(i),s=d==null?null:d.getStoredItemPrototype();o.push(s==null?'nothing':s.getItem().getUnlocalizedName(s).replace('tile.','').replace('item.','')+' '+d.getStoredItemCount());}return o.join(', ');}; gMetaRead=function(w){var bad=[],n=0;gMany.forEach(function(k,i){gMetas.forEach(function(m,j){n++;var b=w.getBlock(-8+i,149,5+j),x=w.getBlockMetadata(-8+i,149,5+j);if(b!=gB.getBlockFromName(k)||x!=m)bad.push(k+' '+m+' is '+(b==null?'none':b.getUnlocalizedName())+' '+x);});});return 'metadata '+(n-bad.length)+' of '+n+(bad.length?' wrong: '+bad.join('; '):'');}; 'ready'
+expect ^metadata 12 of 12$ :: gOn(function(l,w){return gMetaRead(w);})
+expect ^offers the same$ :: gOn(function(l,w){var a=String(gF.readString(gDir.resolve('gtnh-offers.txt'))),b=gOffers(gVil(l));return 'offers '+(a==b?'the same':'now '+b+' before '+a);})
+expect ^drawer blockGold 2, ingotGold 18, goldNugget 162$ :: gOn(function(l,w){return 'drawer '+gDrawers(w);})
+# a block taken out is nine ingots less
+expect ^drawer blockGold 1, ingotGold 9, goldNugget 81$ :: gOn(function(l,w){var t=w.getTileEntity(3,149,5),d=t.getDrawer(0);d.setStoredItemCount(d.getStoredItemCount()-1);return 'drawer '+gDrawers(w);})
+expect ^drawer blockGold 2, ingotGold 18, goldNugget 162$ :: gOn(function(l,w){var t=w.getTileEntity(3,149,5),d=t.getDrawer(0);d.setStoredItemCount(d.getStoredItemCount()+1);return 'drawer '+gDrawers(w);})
+cmd /tp @s 3.5 149 2.5 0 15
+wait 40
+shot gtnh-drawer-again
+logabsent NoSuchMethodError|NoSuchFieldError|AbstractMethodError|StackOverflowError|VerifyError

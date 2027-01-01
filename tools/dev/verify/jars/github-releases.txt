@@ -18,3 +18,4 @@ ba7ba33a71c4d9de6a7fee1320a8fa9ba9aded9484954f7b7082687ae339948c GTNewHorizons/A
 78708c2967bd89edc4135b424dd1212d2efea88c7142aad7fb9b627499b387d3 GTNewHorizons/Baubles-Expanded 2.2.30-GTNH BaublesExpanded-2.2.30-GTNH.jar
 274e1f04cee172d4d9ffebf134c80fbd73137b1fecb2a3997e030e41f8050762 GTNewHorizons/EnderCore 0.5.16 endercore-0.5.16.jar
 033fbe30911500b24cb6dd2d6bbe4bed4757975c4fb8c2010ab14c22007b7f11 GTNewHorizons/NewHorizonsCoreMod 2.9.108 GTNewHorizonsCoreMod-2.9.108.jar
+c665572acefc4b6e36e82f960e4fe8dfa05a9ba30e9ae5c96bdde4640a27488b GTNewHorizons/StorageDrawers 2.2.31-GTNH StorageDrawers-2.2.31-GTNH.jar
