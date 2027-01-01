@@ -61,6 +61,7 @@ class ServerStartDimensions1165Test {
         net.neoforged.fml.loading.LoadingModList.of(List.of(), List.of(), List.of(), List.of(), Map.of());
         net.minecraft.SharedConstants.tryDetectVersion();
         net.minecraft.server.Bootstrap.bootStrap();
+        org.kylebeep.legacyconnector.core.worldgen.CodeDimensionCodecs.register();
         lookup = VanillaRegistries.createLookup();
     }
 
