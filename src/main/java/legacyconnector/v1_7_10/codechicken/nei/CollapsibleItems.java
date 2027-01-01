@@ -56,8 +56,17 @@ public class CollapsibleItems {
             return name == null || name.equals(unlocalizedName) ? displayName : name;
         }
 
+        private boolean told;
+
+        /** A filter that fails for a stack does not take it, and the other groups stay. */
         public boolean matches(ItemStack stack) {
-            return filter != null && filter.matches(stack);
+            try {
+                return filter != null && filter.matches(stack);
+            } catch (RuntimeException | LinkageError e) {
+                if (!told) LOG.error("An item group's filter failed ({})", getDisplayName(), e);
+                told = true;
+                return false;
+            }
         }
     }
 

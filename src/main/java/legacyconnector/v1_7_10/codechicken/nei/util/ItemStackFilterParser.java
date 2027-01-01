@@ -100,11 +100,21 @@ public class ItemStackFilterParser {
             Object at = stack.getTagCompound();
             for (int i = 0; i < path.length && at != null; i++) {
                 if (at instanceof NBTTagCompound tag) at = tag.getTag(path[i]);
-                else if (at instanceof NBTTagList list) at = NBTTagList.mcc$get$tagList(list).get(Integer.parseInt(path[i]));
+                else if (at instanceof NBTTagList list) at = entry(NBTTagList.mcc$get$tagList(list), path[i]);
                 else at = null;
             }
             return at == null ? value == null : value != null && value.test(at.toString());
         };
+    }
+
+    /** NEI throws at a place that is no number or not in the list; here nothing is there, and the other groups stay. */
+    private static Object entry(List<?> list, String place) {
+        try {
+            int at = Integer.parseInt(place);
+            return at >= 0 && at < list.size() ? list.get(at) : null;
+        } catch (NumberFormatException e) {
+            return null;
+        }
     }
 
     protected static ItemFilter getDamageFilter(String text) {

@@ -63,6 +63,38 @@ class CollapsibleItemsTest {
         assertTrue(in("tag.wood.kind=", plain));
     }
 
+    /** One line with a place that is not in a list took all groups away: its filter threw in the middle of making them. */
+    @Test
+    void aPlaceThatIsNotInAListHoldsNothingAndTheOtherGroupsStay(@TempDir Path game) throws Exception {
+        ItemStack marked = new ItemStack(Items.stick);
+        var list = new legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagList();
+        list.appendTag(new legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagString("Oak"));
+        NBTTagCompound tag = new NBTTagCompound();
+        tag.setTag("woods", list);
+        marked.setTagCompound(tag);
+        assertTrue(in("tag.woods.0=oak", marked));
+        for (String place : List.of("1", "-1", "first", "99999999999")) {
+            assertFalse(in("tag.woods." + place + "=oak", marked), place);
+            assertTrue(in("tag.woods." + place + "=", marked), place);
+        }
+        FMLPaths.loadAbsolutePaths(game);
+        Path file = FMLPaths.CONFIGDIR.get().resolve("NEI/collapsibleitems.cfg");
+        Files.createDirectories(file.getParent());
+        Files.write(file, List.of("tag.woods.7=oak", "minecraft:stick"));
+        CollapsibleItems.load();
+        assertEquals(1, CollapsibleItems.getGroupIndex(marked));
+    }
+
+    /** A filter of a mod's own that fails. */
+    @Test
+    void aFilterThatFailsCostsOnlyItsGroup() {
+        var bad = new CollapsibleItems.GroupItem() {};
+        bad.setFilter(stack -> {
+            throw new IllegalStateException("for the test");
+        }, "bad");
+        assertFalse(bad.matches(new ItemStack(Items.stick)));
+    }
+
     @Test
     void theFilesLinesAreGroupsInTheirOrder(@TempDir Path game) throws Exception {
         FMLPaths.loadAbsolutePaths(game);

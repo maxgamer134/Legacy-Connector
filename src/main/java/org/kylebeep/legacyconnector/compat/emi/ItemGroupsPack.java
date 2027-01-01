@@ -8,6 +8,7 @@ import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -31,21 +32,23 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.event.AddPackFindersEvent;
+import org.kylebeep.legacyconnector.api.LegacyItemGroups;
+import org.kylebeep.legacyconnector.api.internal.ItemGroupFinder;
 import org.kylebeep.legacyconnector.compat.nei.ItemGroups;
 import org.kylebeep.legacyconnector.core.LegacyMods;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * The old mods' groups for the EMI add-on that folds groups of EMI's list (Reliable EMI, formerly EMI++), as the files it reads from resource packs: a
+ * The groups of a pack's NEI file and of old mods for the EMI add-on that folds groups of EMI's list (Reliable EMI, formerly EMI++), as the files it reads from resource packs: a
  * player turns each off, and a pack replaces it, like any other. The files are made when the add-on asks, for EMI's list is complete then.
- * What the add-on groups itself by a tag (ingots, dusts) is left to it.
+ * The layer finds no groups of its own; an addon can ({@link LegacyItemGroups}).
  */
 public final class ItemGroupsPack extends AbstractPackResources {
     private static final Logger LOG = LoggerFactory.getLogger("LegacyConnector/EMI");
     private static final String FOLDER = "stack_groups", NAMESPACE = "legacyconnector";
-    /** A pack's own groups before those of the add-on, ours after them. */
-    private static final int CHOSEN = 1000, OURS = -1000;
+    /** A pack's own groups come before those of the add-on, what an addon of the layer finds after them. */
+    private static final int CHOSEN = 1000, FOUND = -1000;
 
     private final java.util.function.Supplier<Map<String, JsonObject>> files;
     /** Finding the groups lists the group files of every pack, this one's too: it has none then. */
@@ -131,14 +134,13 @@ public final class ItemGroupsPack extends AbstractPackResources {
             chosen = Nei.hasFile();
         }
         int packs = out.size();
-        List<ItemGroups.Entry> entries = entries(listed);
-        for (ItemGroups.Group g : ItemGroups.stacks(entries, taken)) out.put(g.key(), json(g, OURS));
-        if (!chosen) {
-            taken.addAll(groupedByTag(listed));
-            for (ItemGroups.Group g : ItemGroups.forms(entries, taken)) out.put(g.key(), json(g, OURS - 1));
-            for (ItemGroups.Group g : ItemGroups.kinds(entries, taken)) out.put(g.key(), json(g, OURS - 2));
+        if (ItemGroupFinder.asked()) {
+            int priority = FOUND;
+            for (LegacyItemGroups.Group g : ItemGroupFinder.find(entries(listed, taken), chosen)) {
+                out.putIfAbsent(g.key(), json(new ItemGroups.Group(g.key(), g.name(), g.items().stream().map(ResourceLocation::toString).toList()), priority--));
+            }
         }
-        LOG.info("Item groups of legacy mods for EMI: {} from NEI's file and mods, {} found", packs, out.size() - packs);
+        LOG.info("Item groups for EMI: {} from NEI's file and old mods, {} from an addon", packs, out.size() - packs);
         return out;
     }
 
@@ -158,17 +160,15 @@ public final class ItemGroupsPack extends AbstractPackResources {
         return json;
     }
 
-    private static List<ItemGroups.Entry> entries(Map<String, List<ItemStack>> listed) {
-        Set<String> mods = new HashSet<>();
+    private static List<LegacyItemGroups.Listed> entries(Map<String, List<ItemStack>> listed, Set<String> byPack) {
+        Set<String> mods = new HashSet<>(), byTag = groupedByTag(listed);
         for (var mod : LegacyMods.all()) mods.add(mod.contentId);
         List<Function<ItemStack, Collection<String>>> dictionaries = new ArrayList<>();
         if (LegacyMods.hasFamily("1.7.10")) dictionaries.add(Nei::ores);
         if (LegacyMods.hasFamily("1.12.2")) dictionaries.add(Ores1122::of);
-        List<ItemGroups.Entry> out = new ArrayList<>(listed.size());
+        List<LegacyItemGroups.Listed> out = new ArrayList<>(listed.size());
         listed.forEach((id, stacks) -> {
             ItemStack first = stacks.get(0);
-            Object old = old(first, id.substring(0, id.indexOf(':')), mods);
-            List<String> names = old == null ? List.of() : stacks.stream().map(s -> s.getHoverName().getString()).toList();
             Set<String> ores = new LinkedHashSet<>();
             for (var dictionary : dictionaries) {
                 try {
@@ -177,7 +177,9 @@ public final class ItemGroupsPack extends AbstractPackResources {
                     LOG.debug("The ore names of {} could not be read: {}", id, e.toString());
                 }
             }
-            out.add(new ItemGroups.Entry(id, old, names, ores));
+            var grouped = byPack.contains(id) ? LegacyItemGroups.Grouped.BY_PACK : byTag.contains(id) ? LegacyItemGroups.Grouped.BY_TAG : LegacyItemGroups.Grouped.NOT;
+            out.add(new LegacyItemGroups.Listed(ResourceLocation.parse(id), Collections.unmodifiableList(stacks), old(first, id.substring(0, id.indexOf(':')), mods),
+                    Collections.unmodifiableSet(ores), grouped));
         });
         return out;
     }
