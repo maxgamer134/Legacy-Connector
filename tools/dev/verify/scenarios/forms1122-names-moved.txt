@@ -1,0 +1,62 @@
+# A world of release 0.6.3 with every block, item and mob of 24 mods of 1.12.2 comes into another game folder, whose list gives 82 of its names to other items; a few more may go to another subtype by themselves.
+# Each item and block is the one it was, can be taken by hand, and stays it after this build has saved the world.
+mods: 1.12.2 Botania+r1.10-364.4.jar
+mods: 1.12.2 Mekanism-1.12.2-9.8.3.390
+mods: 1.12.2 Chameleon-1.12
+mods: 1.12.2 StorageDrawers-1.12.2
+mods: 1.12.2 BiomesOPlenty-1.12.2
+mods: 1.12.2 ActuallyAdditions-1.12.2-r152
+mods: 1.12.2 Mantle-1.12
+mods: 1.12.2 TConstruct-1.12.2
+mods: 1.12.2 Cucumber-1.12.2
+mods: 1.12.2 MysticalAgriculture-1.12.2-1.7.5
+mods: 1.12.2 RebornCore-1.12.2
+mods: 1.12.2 TechReborn-1.12.2-2
+mods: 1.12.2 ImmersiveEngineering-0.12-98
+mods: 1.12.2 AutoRegLib-1.3-32
+mods: 1.12.2 Quark-r1.6-179
+mods: 1.12.2 [1.12.2] SecurityCraft
+mods: 1.12.2 CodeChickenLib-1.12.2-3.2.3.358-universal
+mods: 1.12.2 ForgeMultipart-1.12.2-2.6.2.83-universal
+mods: 1.12.2 EnderStorage-1.12.2-2.4.6.137-universal
+mods: 1.12.2 aether-1.12.2
+mods: 1.12.2 Tropicraft-7.1.9
+mods: 1.12.2 Guide-API
+mods: 1.12.2 BloodMagic-1.12.2
+mods: 1.12.2 GrimoireOfGaia3-1.12.2-1.7.2
+mods: . curios-neoforge-9.5.1
+mods: . TerraBlender-neoforge-1.21.1-4.1.0.8
+world: minecraft:flat
+failures: all
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/old-worlds.js").normalize().toAbsolutePath())); "loaded"
+open old
+wait 200
+expect ^still true, ticks since the start 0$ :: OW.still()
+expect ^TAKEN (8[2-9]|9\d) of \1$ :: OW.taken()
+expect ^COUNTED block 1806 of 1806 gone 0 other 0, item 5679 of 5679 gone 0 other 0, entity_type (\d+) of \1 gone 0 other 0, nameless 0, renamed ([1-9]\d+) of \2$ :: OW.count()
+expect ^USED right [1-9]\d* taken only \d+ wrong 0$ :: OW.use(6)
+wait 5
+expect ^OPENED chest :: OW.open()
+wait 20
+shot forms1122-names-moved-chest
+js OW.close()
+wait 5
+expect ^noted [1-9]\d*$ :: OW.note()
+js OW.look()
+wait 40
+shot forms1122-names-moved-used
+restart
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/old-worlds.js").normalize().toAbsolutePath())); "loaded"
+open old
+wait 200
+expect ^still true, ticks since the start 0$ :: OW.still()
+expect ^TAKEN (8[2-9]|9\d) of \1$ :: OW.taken()
+expect ^COUNTED block 1806 of 1806 gone 0 other 0, item 5679 of 5679 gone 0 other 0, entity_type (\d+) of \1 gone 0 other 0, nameless 0, renamed ([1-9]\d+) of \2$ :: OW.count()
+expect ^AGAIN same [1-9]\d* changed 0$ :: OW.again()
+expect ^OPENED chest :: OW.open()
+wait 20
+shot forms1122-names-moved-chest-again
+js OW.close()
+js OW.look()
+wait 40
+shot forms1122-names-moved-again

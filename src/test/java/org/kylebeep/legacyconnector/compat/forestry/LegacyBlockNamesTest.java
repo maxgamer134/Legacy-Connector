@@ -18,6 +18,8 @@ import org.kylebeep.legacyconnector.v1_7_10.bridge.BlockBridge;
 
 /** A mod asks for Forestry 4's blocks by name; blocks the old game did not have stand in for Forestry CE's here. */
 class LegacyBlockNamesTest {
+    static { GameForTests.boot(); } // the map below reads the game's blocks
+
     @BeforeAll
     static void boot() {
         GameForTests.boot();
