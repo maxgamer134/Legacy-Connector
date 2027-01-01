@@ -1444,11 +1444,20 @@ public final class LegacyBlockCore {
      * Blocks without a tile entity still get breakBlock, as when a 1.7.10 piston pushed them.
      */
     boolean movesTileEntity(BlockState state) {
+        return tileEntityOr(state, false);
+    }
+
+    /** Whether the old block has a tile entity in this state; one that fails to answer may have one, as its class says. */
+    boolean holdsTileEntity(BlockState state) {
+        return tileEntityOr(state, true);
+    }
+
+    private boolean tileEntityOr(BlockState state, boolean failed) {
         try {
             return legacy.hasTileEntity(meta(state));
         } catch (RuntimeException | LinkageError e) {
             LegacyCall.failed("movesTileEntity", legacy, e, null);
-            return false;
+            return failed;
         }
     }
 

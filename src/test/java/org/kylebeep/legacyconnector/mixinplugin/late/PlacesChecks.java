@@ -164,6 +164,7 @@ public final class PlacesChecks {
         }
 
         @Override public boolean hasTileEntity(IBlockState state) {
+            if (state.getValue(KIND) == 15) throw new IllegalStateException("no answer for this one");
             return state.getValue(KIND) < 10;
         }
     }
@@ -175,6 +176,7 @@ public final class PlacesChecks {
         }
 
         @Override public boolean hasTileEntity(int metadata) {
+            if (metadata == 15) throw new IllegalStateException("no answer for this one");
             return metadata < 10;
         }
 
@@ -198,6 +200,10 @@ public final class PlacesChecks {
         states.put("1.12.2 without", host12.defaultBlockState().setValue(meta12, 12));
         states.put("1.7.10 with", host7.defaultBlockState().setValue(meta7, 3));
         states.put("1.7.10 without", host7.defaultBlockState().setValue(meta7, 12));
+        states.put("1.12.2 failing", host12.defaultBlockState().setValue(meta12, 15));
+        states.put("1.7.10 failing", host7.defaultBlockState().setValue(meta7, 15));
+        states.put("1.12.2 without, one left there", host12.defaultBlockState().setValue(meta12, 12));
+        states.put("1.7.10 without, one left there", host7.defaultBlockState().setValue(meta7, 12));
         states.put("chest", net.minecraft.world.level.block.Blocks.CHEST.defaultBlockState());
         states.put("stone", net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
         var level = org.kylebeep.legacyconnector.BlocksLevel.of(Map.of()).withWorldData();
@@ -205,8 +211,10 @@ public final class PlacesChecks {
         var at = new net.minecraft.core.BlockPos(1, 64, 1);
         var east = net.minecraft.core.Direction.EAST;
         Map<String, Object> said = new LinkedHashMap<>();
+        var left = at.above();
+        level.tiles = new java.util.HashMap<>(Map.of(left, new net.minecraft.world.level.block.entity.ChestBlockEntity(left, net.minecraft.world.level.block.Blocks.CHEST.defaultBlockState())));
         states.forEach((what, state) -> said.put(what, state.hasBlockEntity() + " "
-                + net.minecraft.world.level.block.piston.PistonBaseBlock.isPushable(state, level, at, east, false, east)));
+                + net.minecraft.world.level.block.piston.PistonBaseBlock.isPushable(state, level, what.endsWith("left there") ? left : at, east, false, east)));
         return said;
     }
 

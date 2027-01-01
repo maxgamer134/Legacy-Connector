@@ -15,6 +15,6 @@ public interface LegacyEntityHost extends LegacyBlockAdapter, EntityBlock, InPla
 
     @Override
     default boolean mcc$holdsTileEntity(BlockState state) {
-        return mcc$core().movesTileEntity(state);
+        return mcc$core().holdsTileEntity(state);
     }
 }
