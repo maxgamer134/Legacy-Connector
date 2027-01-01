@@ -25,6 +25,11 @@ public final class UsedUpHand {
         LAST.set(new WeakReference<>(stack));
     }
 
+    /** Whether a used-up stack kept its slot in the version a mod was written for. */
+    public static boolean keptSlot(String writtenFor) {
+        return writtenFor.startsWith("1.7") || writtenFor.startsWith("1.8") || writtenFor.startsWith("1.9") || writtenFor.startsWith("1.10");
+    }
+
     /** Runs something that looks for room in the inventory; such a stack in the hand keeps its slot. */
     public static <T> T keeping(Inventory inventory, Supplier<T> run) {
         int slot = inventory.selected;
