@@ -1,0 +1,54 @@
+# A create:mixing recipe of a 1.20.1 pack (in the pack's kubejs/data folder, its old folder name and form) asks for a potion fluid by keys of the pack's own
+# beside the potion's name. Create 1.20.1 took a fluid whose tag holds these keys at every depth and may hold more. Three basins on Create's 1.21.1 build:
+# x -3 the keys and more beside them, also inside the nested one; x 0 another brewer, as many keys; x 3 exactly the keys. The first and the last mix, the middle one may not.
+# Shots: the three basins before and after.
+failures: all
+kubejs: old1201-fluid-keys
+mods: . create-1.21.1-6.0.10
+mods: . kubejs-neoforge-2101.7.2-build.381
+mods: . rhino-2101.2.8-build.91
+mods: . better-advanced-tooltips-2101.1.0-build.5
+world: minecraft:flat
+wait 40
+cmd /gamemode creative @s
+cmd /time set noon
+cmd /weather clear
+js function lgServer(f){var r='not run';server.executeBlocking(function(){try{r=f(server.getPlayerList().getPlayers().get(0))}catch(e){r='ERR '+e}});return ''+r} 'ok'
+js var lgThen=0; function lgClock(){return lgServer(function(){var t=server.overworld().getGameTime(),r='frozen '+server.tickRateManager().isFrozen()+' grew '+(t>lgThen);lgThen=t;return r})} 'ok'
+js function lgBasin(x){return new (Java.type('net.minecraft.core.BlockPos'))(x,-59,4)} 'ok'
+js function lgCap(x,kind){return server.overworld().getCapability(Java.type('net.neoforged.neoforge.capabilities.Capabilities$'+kind).BLOCK,lgBasin(x),Java.type('net.minecraft.core.Direction').UP)} 'ok'
+js function lgPour(x,keys){return lgServer(function(){var P=Java.type('net.minecraft.world.item.alchemy.Potions'),f=Java.type('com.simibubi.create.content.fluids.potion.PotionFluidHandler').getFluidFromPotion(new (Java.type('net.minecraft.world.item.alchemy.PotionContents'))(P.MUNDANE),Java.type('com.simibubi.create.content.fluids.potion.PotionFluid$BottleType').REGULAR,1000);f.set(Java.type('net.minecraft.core.component.DataComponents').CUSTOM_DATA,Java.type('net.minecraft.world.item.component.CustomData').of(Java.type('net.minecraft.nbt.TagParser').parseTag(keys)));return 'poured '+lgCap(x,'FluidHandler').fill(f,Java.type('net.neoforged.neoforge.fluids.capability.IFluidHandler$FluidAction').EXECUTE)+' left over '+Java.type('net.neoforged.neoforge.items.ItemHandlerHelper').insertItemStacked(lgCap(x,'ItemHandler'),new (Java.type('net.minecraft.world.item.ItemStack'))(Java.type('net.minecraft.world.item.Items').GOLD_NUGGET,1),false).getCount()})} 'ok'
+js function lgHolds(x){return lgServer(function(){var R=Java.type('net.minecraft.core.registries.BuiltInRegistries'),o=[],h=lgCap(x,'FluidHandler'),i,s;for(i=0;i<h.getTanks();i++){s=h.getFluidInTank(i);if(!s.isEmpty())o.push(s.getAmount()+' '+R.FLUID.getKey(s.getFluid()))}h=lgCap(x,'ItemHandler');for(i=0;i<h.getSlots();i++){s=h.getStackInSlot(i);if(!s.isEmpty())o.push(s.getCount()+' '+R.ITEM.getKey(s.getItem()))}return 'basin '+o.join(' + ')})} 'ok'
+expect ^recipe create:mixing$ :: lgServer(function(){var r=server.getRecipeManager().byKey(Java.type('net.minecraft.resources.ResourceLocation').parse('kubejs:keyed_potion'));return 'recipe '+(r.isPresent()?Java.type('net.minecraft.core.registries.BuiltInRegistries').RECIPE_TYPE.getKey(r.get().value().getType()):'none')})
+cmd /setblock -3 -59 4 create:basin
+cmd /setblock 0 -59 4 create:basin
+cmd /setblock 3 -59 4 create:basin
+wait 20
+expect ^poured 1000 left over 0$ :: lgPour(-3,'{Brewer:"someone",Batch:7,Cellar:{Shelf:3,Row:2}}')
+expect ^poured 1000 left over 0$ :: lgPour(0,'{Brewer:"another",Cellar:{Shelf:3}}')
+expect ^poured 1000 left over 0$ :: lgPour(3,'{Brewer:"someone",Cellar:{Shelf:3}}')
+expect ^basin 1000 create:potion \+ 1 minecraft:gold_nugget$ :: lgHolds(-3)
+expect ^basin 1000 create:potion \+ 1 minecraft:gold_nugget$ :: lgHolds(3)
+cmd /tp @s 0.5 -56 0.5 0 45
+wait 20
+shot create1201-recipe-fluid-keys-before
+expect ^frozen false grew true$ :: lgClock()
+cmd /setblock -3 -57 4 create:mechanical_mixer
+cmd /setblock -2 -57 4 create:cogwheel[axis=y]
+cmd /setblock -2 -58 4 create:creative_motor[facing=up]{ScrollValue:128}
+cmd /setblock 0 -57 4 create:mechanical_mixer
+cmd /setblock 1 -57 4 create:cogwheel[axis=y]
+cmd /setblock 1 -58 4 create:creative_motor[facing=up]{ScrollValue:128}
+cmd /setblock 3 -57 4 create:mechanical_mixer
+cmd /setblock 4 -57 4 create:cogwheel[axis=y]
+cmd /setblock 4 -58 4 create:creative_motor[facing=up]{ScrollValue:128}
+wait 60
+expect ^speed 128 128 128$ :: lgServer(function(){var P=Java.type('net.minecraft.core.BlockPos');return 'speed '+[-3,0,3].map(function(x){return Math.round(Math.abs(server.overworld().getBlockEntity(new P(x,-57,4)).getSpeed()))}).join(' ')})
+wait 300
+expect ^frozen false grew true$ :: lgClock()
+# the exact keys show that the recipe and the machines run
+expect ^basin 750 create:potion \+ 1 minecraft:emerald$ :: lgHolds(3)
+expect ^basin 1000 create:potion \+ 1 minecraft:gold_nugget$ :: lgHolds(0)
+expect ^basin 750 create:potion \+ 1 minecraft:emerald$ :: lgHolds(-3)
+shot create1201-recipe-fluid-keys-after
+logabsent NoSuchMethodError|AbstractMethodError|NoSuchFieldError|IncompatibleClassChangeError|NoClassDefFoundError|VerifyError

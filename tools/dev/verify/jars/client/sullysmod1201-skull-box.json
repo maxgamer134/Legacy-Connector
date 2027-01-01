@@ -1,0 +1,6 @@
+{"suite": "sullysmod1201-skull-box",
+ "jars": [
+  {"line": ["1.20.1", "sullysmod-3.3.1-beta-all"], "file": "sullysmod-3.3.1-beta-all.jar", "project": "vOm0vWW8", "version": "4KbZdaai", "size": 9641632, "sha1": "f5d3c4c3f910933b8513ac1d96d340c16eeec581", "sha512": "3845aeac0a3da0c54350022d9cda40915a42056d1d30acf23f33219f58c3d2baa823a68af17800dcbdeccaf118839e824ff515905439401fb69453345e5d63d9", "url": "https://cdn.modrinth.com/data/vOm0vWW8/versions/4KbZdaai/sullysmod-3.3.1-beta-all.jar"},
+  {"line": ["1.20.1", "blueprint-1.20.1-7.1.5"], "file": "blueprint-1.20.1-7.1.5.jar", "project": "VsM5EDoI", "version": "ZQKDh6gd", "size": 1160817, "sha1": "78d5ce605ee1c19396fa59c45f541b99e1086768", "sha512": "124ec4edbb11f26a49aaa7a60cafeddefef64a0e3641dc6957656f7237ae1f2af848359ffb9c043d20703c35051067cbb285ecf75114ead1688a979b4d302f70", "url": "https://cdn.modrinth.com/data/VsM5EDoI/versions/ZQKDh6gd/blueprint-1.20.1-7.1.5.jar"}
+ ],
+ "missing": []}

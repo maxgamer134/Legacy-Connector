@@ -1,0 +1,25 @@
+# A 1.20.1 mod that changes the recipes of a running server sends them to the players itself: new ClientboundUpdateRecipesPacket(recipeManager.getRecipes()).
+# Goetic Legacy does so when a sacrifice of its Night Cube is defined through its API (NightCubeApi.defineSacrifice). On a dedicated server: the player stays
+# connected, has the new recipe under its name and still has the others, and after removeSacrifice the recipe is gone again.
+failures: all
+mods: 1.20.1 goety-2.5.61.1
+mods: 1.20.1 goeticlegacy-0.6.2fix1-all
+mods: . curios-neoforge-9.5.1+1.21.1
+mods: . Patchouli-1.21.1-93-NEOFORGE
+world: minecraft:flat
+server:
+connect
+wait 40
+js function lgHas(){var c=mc.getConnection();if(c==null||mc.player==null)return 'not connected';var m=c.getRecipeManager(),r=m.byKey(Java.type('net.minecraft.resources.ResourceLocation').parse('goeticlegacy:book_check'));return 'connected, '+(r.isPresent()?'has '+r.get().id()+' '+r.get().value().getClass().getSimpleName():'has it not')+', others '+(m.getRecipes().size()>1000&&m.byKey(Java.type('net.minecraft.resources.ResourceLocation').parse('minecraft:stick')).isPresent())} 'ok'
+expect ^remote true$ :: 'remote '+(mc.getSingleplayerServer()==null&&mc.getConnection()!=null)
+expect ^connected, has it not, others true$ :: lgHas()
+serverexpect ^players 1 defined true$ :: (function(){try{return 'players '+server.getPlayerList().getPlayerCount()+' defined '+Java.type('com.qoocies.goeticlegacy.common.nightcube.api.NightCubeApi').defineSacrifice(server,Java.type('net.minecraft.resources.ResourceLocation').parse('goeticlegacy:book_check'),Java.type('com.google.gson.JsonParser').parseString('{"material":"minecraft:book","max_times":3,"slots":3,"duration":3,"soul_cost":100}').getAsJsonObject())}catch(e){return 'ERR '+e}})()
+wait 40
+shot goetic1201-recipes-sent
+expect ^connected, has goeticlegacy:book_check RitualRecipe, others true$ :: lgHas()
+serverexpect ^players 1 removed true$ :: (function(){try{return 'players '+server.getPlayerList().getPlayerCount()+' removed '+Java.type('com.qoocies.goeticlegacy.common.nightcube.api.NightCubeApi').removeSacrifice(server,Java.type('net.minecraft.resources.ResourceLocation').parse('goeticlegacy:book_check'))}catch(e){return 'ERR '+e}})()
+wait 40
+expect ^connected, has it not, others true$ :: lgHas()
+serverexpect ^players 1$ :: 'players '+server.getPlayerList().getPlayerCount()
+logabsent NoSuchMethodError|AbstractMethodError|NoSuchFieldError|IncompatibleClassChangeError|NoClassDefFoundError|VerifyError
+serverlogabsent RecipeHolder|Failed to encode|ClassCastException
