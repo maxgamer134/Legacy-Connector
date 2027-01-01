@@ -97,6 +97,7 @@ net/minecraft/network/protocol/game/ClientGamePacketListener	handleLevelChunk	(L
 net/minecraft/network/protocol/game/ClientGamePacketListener	handleLightUpdatePacked	(Lnet/minecraft/network/protocol/game/ClientboundLightUpdatePacket;)V	handleLightUpdatePacket
 net/minecraft/network/protocol/game/ClientGamePacketListener	handleRemoveEntity	(Lnet/minecraft/network/protocol/game/ClientboundRemoveEntitiesPacket;)V	handleRemoveEntities
 net/minecraft/network/protocol/game/ClientboundPlayerCombatKillPacket	getMessage	()Lnet/minecraft/network/chat/Component;	message
+net/minecraft/network/protocol/game/ClientboundSetEntityDataPacket	getUnpackedData	()Ljava/util/List;	packedItems
 net/minecraft/network/protocol/game/ClientboundUpdateAttributesPacket$AttributeSnapshot	getBase	()D	base
 net/minecraft/network/protocol/game/ClientboundUpdateAttributesPacket$AttributeSnapshot	getModifiers	()Ljava/util/Collection;	modifiers
 net/minecraft/network/protocol/game/ServerboundContainerClickPacket	getItem	()Lnet/minecraft/world/item/ItemStack;	getCarriedItem
