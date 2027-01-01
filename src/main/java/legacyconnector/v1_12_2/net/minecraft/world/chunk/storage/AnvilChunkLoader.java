@@ -61,10 +61,16 @@ public class AnvilChunkLoader implements IChunkLoader {
         return worldIn.getChunk(x, z);
     }
 
-    /** Forge: loads the chunk if it is saved (the modern game loads it); index 0 the chunk, 1 its NBT (not exposed: null). */
+    /** Forge: loads the chunk if it is saved (the modern game loads it); index 0 the chunk, 1 the data it was read from, which a mod hands on in the loading event it posts. */
     public Object[] loadChunk__Async(World worldIn, int x, int z) {
         Chunk c = loadChunk(worldIn, x, z);
-        return c == null ? null : new Object[] {c, new NBTTagCompound()};
+        if (c == null) return null;
+        return new Object[] {c, mcc$isFolderOf(worldIn) && worldIn.mcc$liveLevel() instanceof net.minecraft.server.level.ServerLevel level
+                ? new NBTTagCompound(org.kylebeep.legacyconnector.core.ChunkLevelTag.saved(level, x, z)) : new NBTTagCompound()};
+    }
+
+    /** Forge: the entities and block entities of a chunk read by {@link #loadChunk__Async}. The game has made them with the chunk. */
+    public void loadEntities(World worldIn, NBTTagCompound tag, Chunk chunk) {
     }
 
     /** Whether the chunk was made: the world knows it for its own folder (also chunks not written yet), else the region files say. */

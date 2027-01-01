@@ -64,10 +64,17 @@ public class AnvilChunkLoader implements IChunkLoader, legacyconnector.v1_7_10.n
         return new Chunk(world, level.getChunk(x, z));
     }
 
-    /** Forge's asynchronous load: the chunk and its saved data (the data stays with the modern save). */
+    /** Forge's asynchronous load: the chunk and the data it was read from, which a mod hands on in the loading event it posts. */
     public Object[] loadChunk__Async(World world, int x, int z) throws IOException {
         Chunk chunk = loadChunk(world, x, z);
-        return chunk == null ? null : new Object[] {chunk, new legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound()};
+        if (chunk == null) return null;
+        var level = ownLevel(world);
+        return new Object[] {chunk, level == null ? new legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound()
+                : new legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound(org.kylebeep.legacyconnector.core.ChunkLevelTag.saved(level, x, z))};
+    }
+
+    /** Forge: the entities and block entities of a chunk read by {@link #loadChunk__Async}. The game has made them with the chunk. */
+    public void loadEntities(World world, legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound tag, Chunk chunk) {
     }
 
     /** Chunks are saved by the modern game. */

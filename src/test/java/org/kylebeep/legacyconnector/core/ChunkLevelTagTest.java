@@ -57,6 +57,21 @@ class ChunkLevelTagTest {
         assertEquals(root, read);
     }
 
+    /** A mod loads a chunk through the old loader and posts the loading event itself with the data it got. */
+    @Test
+    void theDataGivenBesideAChunkHoldsWhatModsSaved() {
+        CompoundTag root = chunk();
+        root.putFloat("radiation", 3.5F);
+        root.put("Level", new CompoundTag());
+        root.getCompound("Level").putInt("own", 7);
+        CompoundTag before = root.copy();
+        var data = new legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound(ChunkLevelTag.saved(root));
+        assertEquals(3.5F, data.getFloat("radiation"));
+        assertEquals(7, data.getCompoundTag("Level").getInteger("own"));
+        assertEquals(5, data.getCompoundTag("Level").getInteger("xPos"));
+        assertEquals(before, root, "the tag may be the one another thread is writing");
+    }
+
     @Test
     void a1122ModToo() {
         CompoundTag root = chunk();
