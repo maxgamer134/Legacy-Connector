@@ -435,9 +435,6 @@ public final class HudEvents1710 {
         try {
             HudGlState.apply(HudGlState.State.BLEND);
             return player.getSleepTimer();
-        } catch (RuntimeException | LinkageError ex) {
-            RenderContext.failed();
-            throw ex;
         } finally {
             RenderContext.end();
         }

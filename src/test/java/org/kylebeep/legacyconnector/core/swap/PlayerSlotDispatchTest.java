@@ -87,6 +87,20 @@ class PlayerSlotDispatchTest {
             super(null, null, null, null);
         }
 
+        /** The light turn: {@code EntityPlayerMP.onUpdate}. */
+        @Override
+        public void tick() {
+            if (!taken(this, SwapSlot.TICK, null, null, null)) LOG.add("game light tick");
+        }
+
+        /** The living turn: {@code EntityPlayerMP.onUpdateEntity}. The game calls {@code Player.tick} here, which asks at its start as its mixin does. */
+        @Override
+        public void doTick() {
+            if (ClassSwaps.ACTIVE && PlayerSwapRuntime.wantsPlayerTick(this)
+                    && PlayerSwapRuntime.call(this, SwapSlot.TICK, null, null, null) != PlayerSwapRuntime.NOT_HANDLED) return;
+            LOG.add("game living tick");
+        }
+
         @Override
         public void travel(Vec3 input) {
             if (!taken(this, SwapSlot.TRAVEL, input, null, null)) LOG.add("game travel " + input.x + " " + input.y + " " + input.z);
@@ -251,6 +265,25 @@ class PlayerSlotDispatchTest {
         player.gameCallsAll();
         assertEquals(EACH_ONCE, LOG);
         answersOfTheMod(player);
+    }
+
+    /** A mod that overrides {@code onUpdate} has it run in the light turn only; the living turn (effects, hunger, air) stays the game's. */
+    @Test
+    void theLivingTurnOfAServerPlayerIsNotReplacedByTheLightOne() throws ReflectiveOperationException {
+        var old = Allocated.of(Modern.class);
+        var view1710 = Allocated.of(SwappedPlayers1710.Mod1710.class);
+        view1710.mcc$entity = old;
+        old.legacyconnector$setSlot1710(view1710);
+        var newer = Allocated.of(Modern.class);
+        var view1122 = Allocated.of(SwappedPlayers1122.Mod1122.class);
+        view1122.mcc$entity = newer;
+        newer.legacyconnector$setSlot1122(view1122);
+        for (Modern player : List.of(old, newer)) {
+            LOG.clear();
+            player.tick();
+            player.doTick();
+            assertEquals(List.of("mod tick", "game light tick", "game living tick"), LOG);
+        }
     }
 
     /** Old code that calls the method itself gets the override once as well, not once more from the game's side. */

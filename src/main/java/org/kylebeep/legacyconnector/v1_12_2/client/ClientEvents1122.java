@@ -353,9 +353,6 @@ public final class ClientEvents1122 {
         try {
             org.kylebeep.legacyconnector.v1_7_10.client.HudGlState.apply(org.kylebeep.legacyconnector.v1_7_10.client.HudGlState.State.BLEND);
             return player.getSleepTimer();
-        } catch (RuntimeException | LinkageError ex) {
-            RenderContext.failed();
-            throw ex;
         } finally {
             RenderContext.end();
         }
