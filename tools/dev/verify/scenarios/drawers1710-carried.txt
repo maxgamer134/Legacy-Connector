@@ -1,0 +1,26 @@
+# What a 1.7.10 tag had no place for (a horn's tune, a nest's bees, a compass' target, a stack size of its own, a box's contents) in a 1.7.10 mod's drawers,
+# which save number, damage and tag of a thing: it comes out as it went in, also after the world was left and entered again; equal things still lie together.
+# judge: carried-in-drawers: two blocks of four drawers with a horn, a nest, a compass, paper, a shulker box, a sword, cobblestone and a horn.
+failures: all
+mods: 1.7.10 StorageDrawers
+world: minecraft:flat
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/drawers1710-carried.js").normalize().toAbsolutePath())); "loaded"
+cmd /gamerule doMobSpawning false
+cmd /fill -3 149 -3 4 149 5 minecraft:stone
+cmd /tp @s 1.0 150 0.5 0 30
+wait 40
+js CP.place()
+wait 10
+js CP.put()
+expect ^counts 2 1 1 32 1 2 128 1$ :: CP.counts()
+expect ^other tune taken in 0$ :: CP.refused()
+expect ^held 8 of 8 same$ :: CP.held()
+wait 20
+shot carried-in-drawers
+reload
+wait 40
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/drawers1710-carried.js").normalize().toAbsolutePath())); "loaded"
+expect ^counts 2 1 1 32 1 2 128 1$ :: CP.counts()
+expect ^held 8 of 8 same$ :: CP.held()
+js CP.take()
+expect ^taken 8 of 8 same$ :: CP.taken()
