@@ -27,17 +27,14 @@ import org.kylebeep.legacyconnector.v1_7_10.client.ModernViews1710;
 import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.ClassWriter;
 import org.objectweb.asm.tree.ClassNode;
+import testmod1122.OwnTitle1122;
+import testmod1710.OwnTitle1710;
 
 /**
  * What an old mod learns when it asks for exactly a class of the game ({@code gui.getClass() == GuiMainMenu.class}) and the object is the layer's stand-in:
  * {@link Mod} is translated by {@link GameClassCompares} and run.
  */
 class GameClassComparesTest {
-    /** A mod's own title screens. */
-    public static class Own1122 extends legacyconnector.v1_12_2.net.minecraft.client.gui.GuiMainMenu {}
-
-    public static class Own1710 extends legacyconnector.v1_7_10.net.minecraft.client.gui.GuiMainMenu {}
-
     /** The questions as mods write them, the 1.12.2 and the 1.7.10 class side by side. */
     public static class Mod {
         static final Map<Class<?>, String> NAMES = new HashMap<>();
@@ -132,7 +129,7 @@ class GameClassComparesTest {
         }
 
         public static boolean own(Object o) {
-            return o.getClass() == Own1122.class || o.getClass() == Own1710.class;
+            return o.getClass() == OwnTitle1122.class || o.getClass() == OwnTitle1710.class;
         }
 
         public static String specialFirst(Object o) {
@@ -207,7 +204,7 @@ class GameClassComparesTest {
             for (Class<?> itself : List.of(legacyconnector.v1_12_2.net.minecraft.client.gui.GuiMainMenu.class, legacyconnector.v1_7_10.net.minecraft.client.gui.GuiMainMenu.class)) {
                 assertEquals(true, ask(mod, question, bare(itself)), "the class itself: " + itself.getName());
             }
-            for (Class<?> other : List.of(Own1122.class, Own1710.class, ModernScreens1122.ChatView.class, ModernViews1710.Options.class, String.class)) {
+            for (Class<?> other : List.of(OwnTitle1122.class, OwnTitle1710.class, ModernScreens1122.ChatView.class, ModernViews1710.Options.class, String.class)) {
                 assertEquals(false, ask(mod, question, bare(other)), other.getName());
             }
         }
@@ -219,7 +216,7 @@ class GameClassComparesTest {
         assertSame(ModernScreens1122.MainMenuView.class, ask(mod1122, "classOf", menu));
         assertEquals(false, ask(mod1122, "oneKind", menu, plain));
         assertEquals(true, ask(mod1122, "oneKind", menu, bare(ModernScreens1122.MainMenuView.class)));
-        assertEquals(true, ask(mod1122, "own", new Object[] {bare(Own1122.class)}));
+        assertEquals(true, ask(mod1122, "own", new Object[] {bare(OwnTitle1122.class)}));
         assertEquals(false, ask(mod1122, "own", menu));
         assertEquals("itself", ask(mod1122, "specialFirst", menu));
         assertTrue(assertThrows(InvocationTargetException.class, () -> ask(mod1122, "nullReceiver", new Object[] {null})).getCause() instanceof NullPointerException);
