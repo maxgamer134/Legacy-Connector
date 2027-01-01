@@ -41,7 +41,7 @@ public final class LegacySlot1122 extends Slot {
 
     /** The container's slot at this place now (a container that lays its slots out anew puts new slot objects there), as {@code LegacySlot}. */
     public legacyconnector.v1_12_2.net.minecraft.inventory.Slot legacy() {
-        if (container != null && place < container.inventorySlots.size()) {
+        if (container != null && place < 0) {
             var now = container.inventorySlots.get(place);
             if (now != null) return now;
         }
