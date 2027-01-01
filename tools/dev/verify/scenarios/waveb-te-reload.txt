@@ -1,0 +1,64 @@
+# #293: blocks keep what they hold over leaving and reopening the world (points 4 and 5); tesseracts pass energy.
+# judge: after the restart the same pictures.
+failures: all
+mods: 1.7.10 CoFHCore-[1.7.10]3.1.4
+mods: 1.7.10 ThermalFoundation-[1.7.10]1.2.6
+mods: 1.7.10 ThermalExpansion-[1.7.10]4.1.5
+mods: 1.7.10 ThermalDynamics-[1.7.10]1.2.1
+mods: . jei-1.21.1-neoforge-19.76
+mods: . mezz_config-1.21.1-neoforge-0.7.5
+world: minecraft:flat
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doMobSpawning false
+cmd /gamerule doWeatherCycle false
+cmd /time set 6000
+cmd /gamemode creative @s
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/waveb-te.js").normalize().toAbsolutePath())); "loaded"
+expect ^LOADED 4 OF 4$ :: L751.loaded(["CoFHCore", "ThermalFoundation", "ThermalExpansion", "ThermalDynamics"])
+expect ^NAMES :: WB.names()
+cmd /fill -20 148 -20 20 148 20 minecraft:stone
+cmd /fill -20 149 -20 20 156 20 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 20
+wait 40
+expect ^STORAGE 12 :: WB.storageBuild()
+wait 20
+expect ^FILLED :: WB.storageFill()
+wait 200
+cmd /tp @s -1.5 151 -4.5 180 30
+wait 40
+shot storage-before
+expect ^OPEN :: WB.open(5, 149, -8)
+wait 30
+shot gui-strongbox
+close
+expect ^OPEN :: WB.open(3, 149, -8)
+wait 20
+shot gui-cache
+close
+expect ^OPEN :: WB.open(1, 149, -8)
+wait 20
+shot gui-tank
+close
+expect ^OPEN :: WB.open(-2, 149, -8)
+wait 30
+shot gui-cell
+close
+expect ^OPEN :: WB.open(-10, 149, -12)
+wait 30
+shot gui-tesseract
+close
+cmd /tp @s -1.5 151 -4.5 180 30
+wait 40
+expect ^REMEMBERED 11 :: WB.remember()
+restart
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/waveb-te.js").normalize().toAbsolutePath())); "loaded"
+wait 100
+expect ^SAME 11 OF 11 :: WB.compare()
+cmd /tp @s -1.5 151 -4.5 180 30
+wait 40
+shot storage-after
+expect ^OPEN :: WB.open(5, 149, -8)
+wait 30
+shot gui-strongbox-after
+close
+logabsent NoSuchMethodError|AbstractMethodError|NoSuchFieldError

@@ -1,0 +1,100 @@
+# #105: turns, slopes and diagonals on the ground of a flat world; a car given a push rolls along them; no train flies up.
+# judge: the track pieces are whole and placed on the ground, the cars sit on them.
+failures: all
+mods: 1.7.10 Traincraft-4.4.1_020-CE_7.1
+mods: . jei-1.21.1-neoforge-19.76
+mods: . mezz_config-1.21.1-neoforge-0.7.5
+world: minecraft:flat
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doMobSpawning false
+cmd /gamerule doWeatherCycle false
+cmd /time set 6000
+cmd /gamemode creative @s
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/waveb-tc.js").normalize().toAbsolutePath())); "loaded"
+expect ^LOADED 1 OF 1$ :: L751.loaded(["tc"])
+expect ^NS [a-z] :: "NS "+TC.ns()+" items "+L751.stacks(TC.ns()).length
+cmd /tp @s 20.5 -50 -3 0 45
+expect ^CLEARED :: TC.srv(function(){TC.clear(-30,-8,90,60);return "CLEARED";})
+wait 20
+expect ^LINE 6 :: TC.line(0, 0, 1)
+expect ^PIECE [1-9] :: TC.srv(function(){var r=TC.use("Turn (3x3)",0,-60,6,0);return "PIECE "+TC.rails(0-12,6,0+12,25,-60)[0]+" "+r;})
+expect ^LINE 6 :: TC.line(10, 0, 1)
+expect ^PIECE [1-9] :: TC.srv(function(){var r=TC.use("Turn (5x5)",10,-60,6,0);return "PIECE "+TC.rails(10-12,6,10+12,25,-60)[0]+" "+r;})
+expect ^LINE 6 :: TC.line(22, 0, 1)
+expect ^PIECE [1-9] :: TC.srv(function(){var r=TC.use("Turn (10x10)",22,-60,6,0);return "PIECE "+TC.rails(22-12,6,22+12,25,-60)[0]+" "+r;})
+expect ^LINE 6 :: TC.line(40, 0, 1)
+expect ^PIECE [1-9] :: TC.srv(function(){var r=TC.use("Slope Track (Wood, 1x6)",40,-60,6,0);return "PIECE "+TC.rails(40-12,6,40+12,25,-60)[0]+" "+r;})
+expect ^LINE 6 :: TC.line(46, 0, 1)
+expect ^PIECE [1-9] :: TC.srv(function(){var r=TC.use("Slope Track (Gravel, 1x12)",46,-60,6,0);return "PIECE "+TC.rails(46-12,6,46+12,25,-60)[0]+" "+r;})
+expect ^LINE 6 :: TC.line(52, 0, 1)
+expect ^PIECE [1-9] :: TC.srv(function(){var r=TC.use("Slope Track (Dynamic, 1x6)",52,-60,6,0);return "PIECE "+TC.rails(52-12,6,52+12,25,-60)[0]+" "+r;})
+expect ^LINE 6 :: TC.line(58, 0, 1)
+expect ^PIECE [1-9] :: TC.srv(function(){var r=TC.use("Curved Slope (Dynamic, 5x5)",58,-60,6,0);return "PIECE "+TC.rails(58-12,6,58+12,25,-60)[0]+" "+r;})
+expect ^LINE 6 :: TC.line(70, 0, 1)
+expect ^PIECE [1-9] :: TC.srv(function(){var r=TC.use("Diagonal Straight (1x6)",70,-60,6,0);return "PIECE "+TC.rails(70-12,6,70+12,25,-60)[0]+" "+r;})
+expect ^LINE 6 :: TC.line(80, 0, 1)
+expect ^PIECE [1-9] :: TC.srv(function(){var r=TC.use("45 Degree Turn (3x4)",80,-60,6,0);return "PIECE "+TC.rails(80-12,6,80+12,25,-60)[0]+" "+r;})
+expect ^LINE 6 :: TC.line(-10, 0, 1)
+expect ^PIECE [1-9] :: TC.srv(function(){var r=TC.use("Parallel Curve (2x8)",-10,-60,6,0);return "PIECE "+TC.rails(-10-12,6,-10+12,25,-60)[0]+" "+r;})
+wait 40
+cmd /tp @s 5.5 -52 -4 0 45
+wait 20
+shot tc-turns
+cmd /tp @s 30.5 -52 -2 0 45
+wait 20
+shot tc-turn10
+cmd /tp @s 49.5 -54 -2 0 35
+wait 20
+shot tc-slopes
+cmd /tp @s 75.5 -54 -2 0 35
+wait 20
+shot tc-diagonals
+expect ^SPAWN .* 1 :: TC.spawnOn("Freight Car", 0, 2)
+wait 5
+expect ^PUSHED :: TC.push("EntityFreightCart", 0.4)
+wait 50
+expect ^STATE :: TC.state("EntityFreightCart")
+expect ^GONE :: TC.srv(function(){var e=TC.find("EntityFreightCart");if(e!==null)e.discard();return "GONE";})
+expect ^SPAWN .* 1 :: TC.spawnOn("Freight Car", 10, 2)
+wait 5
+expect ^PUSHED :: TC.push("EntityFreightCart", 0.4)
+wait 50
+expect ^STATE :: TC.state("EntityFreightCart")
+expect ^GONE :: TC.srv(function(){var e=TC.find("EntityFreightCart");if(e!==null)e.discard();return "GONE";})
+expect ^SPAWN .* 1 :: TC.spawnOn("Freight Car", 22, 2)
+wait 5
+expect ^PUSHED :: TC.push("EntityFreightCart", 0.4)
+wait 50
+expect ^STATE :: TC.state("EntityFreightCart")
+expect ^GONE :: TC.srv(function(){var e=TC.find("EntityFreightCart");if(e!==null)e.discard();return "GONE";})
+expect ^SPAWN .* 1 :: TC.spawnOn("Freight Car", 40, 2)
+wait 5
+expect ^PUSHED :: TC.push("EntityFreightCart", 0.4)
+wait 50
+expect ^STATE :: TC.state("EntityFreightCart")
+expect ^GONE :: TC.srv(function(){var e=TC.find("EntityFreightCart");if(e!==null)e.discard();return "GONE";})
+expect ^SPAWN .* 1 :: TC.spawnOn("Freight Car", 46, 2)
+wait 5
+expect ^PUSHED :: TC.push("EntityFreightCart", 0.4)
+wait 50
+expect ^STATE :: TC.state("EntityFreightCart")
+expect ^GONE :: TC.srv(function(){var e=TC.find("EntityFreightCart");if(e!==null)e.discard();return "GONE";})
+expect ^SPAWN .* 1 :: TC.spawnOn("Freight Car", 52, 2)
+wait 5
+expect ^PUSHED :: TC.push("EntityFreightCart", 0.4)
+wait 50
+expect ^STATE :: TC.state("EntityFreightCart")
+expect ^GONE :: TC.srv(function(){var e=TC.find("EntityFreightCart");if(e!==null)e.discard();return "GONE";})
+expect ^SPAWN .* 1 :: TC.spawnOn("Freight Car", 58, 2)
+wait 5
+expect ^PUSHED :: TC.push("EntityFreightCart", 0.4)
+wait 50
+expect ^STATE :: TC.state("EntityFreightCart")
+expect ^GONE :: TC.srv(function(){var e=TC.find("EntityFreightCart");if(e!==null)e.discard();return "GONE";})
+expect ^SPAWN .* 1 :: TC.spawnOn("Freight Car", 70, 2)
+wait 5
+expect ^PUSHED :: TC.push("EntityFreightCart", 0.4)
+wait 50
+expect ^STATE :: TC.state("EntityFreightCart")
+expect ^GONE :: TC.srv(function(){var e=TC.find("EntityFreightCart");if(e!==null)e.discard();return "GONE";})
+logabsent NoSuchMethodError|AbstractMethodError|NoSuchFieldError

@@ -1,0 +1,164 @@
+# #293: every Thermal item as the inventory and JEI's list draw it.
+# judge: every slot shows its own picture, none black, white, missing or out of its slot.
+failures: all
+mods: 1.7.10 CoFHCore-[1.7.10]3.1.4
+mods: 1.7.10 ThermalFoundation-[1.7.10]1.2.6
+mods: 1.7.10 ThermalExpansion-[1.7.10]4.1.5
+mods: 1.7.10 ThermalDynamics-[1.7.10]1.2.1
+mods: . jei-1.21.1-neoforge-19.76
+mods: . mezz_config-1.21.1-neoforge-0.7.5
+world: minecraft:flat
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doMobSpawning false
+cmd /gamerule doWeatherCycle false
+cmd /time set 6000
+cmd /gamemode creative @s
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/waveb-te.js").normalize().toAbsolutePath())); "loaded"
+expect ^LOADED 4 OF 4$ :: L751.loaded(["CoFHCore", "ThermalFoundation", "ThermalExpansion", "ThermalDynamics"])
+cmd /fill -20 148 -20 20 148 20 minecraft:stone
+cmd /fill -20 149 -20 20 156 20 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 20
+wait 40
+expect ^COUNT :: "COUNT TE "+L751.stacks("thermalexpansion").length+" TF "+L751.stacks("thermalfoundation").length+" TD "+L751.stacks("thermaldynamics").length
+cmd /gamemode creative @s
+expect ^PAGE :: L751.fill(L751.stacks("thermalexpansion"), 0)
+cmd /gamemode survival @s
+wait 10
+inv
+mouse 2 2
+wait 30
+shot te0
+expect ^DRAWN .* ALL$ :: L751.drawn()
+close
+cmd /gamemode creative @s
+expect ^PAGE :: L751.fill(L751.stacks("thermalexpansion"), 1)
+cmd /gamemode survival @s
+wait 10
+inv
+mouse 2 2
+wait 30
+shot te1
+expect ^DRAWN .* ALL$ :: L751.drawn()
+close
+cmd /gamemode creative @s
+expect ^PAGE :: L751.fill(L751.stacks("thermalexpansion"), 2)
+cmd /gamemode survival @s
+wait 10
+inv
+mouse 2 2
+wait 30
+shot te2
+expect ^DRAWN .* ALL$ :: L751.drawn()
+close
+cmd /gamemode creative @s
+expect ^PAGE :: L751.fill(L751.stacks("thermalexpansion"), 3)
+cmd /gamemode survival @s
+wait 10
+inv
+mouse 2 2
+wait 30
+shot te3
+expect ^DRAWN .* ALL$ :: L751.drawn()
+close
+cmd /gamemode creative @s
+expect ^PAGE :: L751.fill(L751.stacks("thermalexpansion"), 4)
+cmd /gamemode survival @s
+wait 10
+inv
+mouse 2 2
+wait 30
+shot te4
+expect ^DRAWN .* ALL$ :: L751.drawn()
+close
+cmd /gamemode creative @s
+expect ^PAGE :: L751.fill(L751.stacks("thermalexpansion"), 5)
+cmd /gamemode survival @s
+wait 10
+inv
+mouse 2 2
+wait 30
+shot te5
+expect ^DRAWN .* ALL$ :: L751.drawn()
+close
+cmd /gamemode creative @s
+expect ^PAGE :: L751.fill(L751.stacks("thermalfoundation"), 0)
+cmd /gamemode survival @s
+wait 10
+inv
+mouse 2 2
+wait 30
+shot tf0
+expect ^DRAWN .* ALL$ :: L751.drawn()
+close
+cmd /gamemode creative @s
+expect ^PAGE :: L751.fill(L751.stacks("thermalfoundation"), 1)
+cmd /gamemode survival @s
+wait 10
+inv
+mouse 2 2
+wait 30
+shot tf1
+expect ^DRAWN .* ALL$ :: L751.drawn()
+close
+cmd /gamemode creative @s
+expect ^PAGE :: L751.fill(L751.stacks("thermalfoundation"), 2)
+cmd /gamemode survival @s
+wait 10
+inv
+mouse 2 2
+wait 30
+shot tf2
+expect ^DRAWN .* ALL$ :: L751.drawn()
+close
+cmd /gamemode creative @s
+expect ^PAGE :: L751.fill(L751.stacks("thermalfoundation"), 3)
+cmd /gamemode survival @s
+wait 10
+inv
+mouse 2 2
+wait 30
+shot tf3
+expect ^DRAWN .* ALL$ :: L751.drawn()
+close
+cmd /gamemode creative @s
+expect ^PAGE :: L751.fill(L751.stacks("thermalfoundation"), 4)
+cmd /gamemode survival @s
+wait 10
+inv
+mouse 2 2
+wait 30
+shot tf4
+expect ^DRAWN .* ALL$ :: L751.drawn()
+close
+cmd /gamemode creative @s
+expect ^PAGE :: L751.fill(L751.stacks("thermalfoundation"), 5)
+cmd /gamemode survival @s
+wait 10
+inv
+mouse 2 2
+wait 30
+shot tf5
+expect ^DRAWN .* ALL$ :: L751.drawn()
+close
+cmd /gamemode creative @s
+expect ^PAGE :: L751.fill(L751.stacks("thermaldynamics"), 0)
+cmd /gamemode survival @s
+wait 10
+inv
+mouse 2 2
+wait 30
+shot td0
+expect ^DRAWN .* ALL$ :: L751.drawn()
+close
+cmd /gamemode creative @s
+expect ^PAGE :: L751.fill(L751.stacks("thermaldynamics"), 1)
+cmd /gamemode survival @s
+wait 10
+inv
+mouse 2 2
+wait 30
+shot td1
+expect ^DRAWN .* ALL$ :: L751.drawn()
+close
+expect ^PURPLE :: L751.pink()
+logabsent NoSuchMethodError|AbstractMethodError|NoSuchFieldError
