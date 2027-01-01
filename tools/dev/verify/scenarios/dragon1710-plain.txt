@@ -40,6 +40,9 @@ js OD.wall()
 wait 10
 expect ^BROKE stone left the bedrock :: OD.broke()
 expect ^STRUCK itself 0 head 20 body 6$ :: OD.strike()
+# the last look left the player beside the first dragon, which may be too far out to be told of the second one
+cmd /tp @s 0 104 0 180 10
+wait 10
 expect ^ADDED true$ :: OD.make('own', -20.5)
 wait 5
 expect ^DRAGON seen as EntityCustomDragon saved (?!not)\S+ in the world$ :: OD.kind()

@@ -3,7 +3,7 @@ var OD = (function () {
     var Old = J(V + 'net.minecraft.entity.Entity'), OldDragon = J(V + 'net.minecraft.entity.boss.EntityDragon'), OldWorld = J(V + 'net.minecraft.world.World');
     var Bridge = J('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge'), Blocks = J('net.minecraft.world.level.block.Blocks'), Pos = J('net.minecraft.core.BlockPos');
     var kinds = {plain: V + 'net.minecraft.entity.boss.EntityDragon', own: 'com.brandon3055.draconicevolution.common.entity.EntityCustomDragon'}, all = {}, moments = [];
-    var dragon = null, path = 0, last = null, farthest = 0, apart = 0, box = null, mixed = 0, stone = 0, grave = null;
+    var dragon = null, path = 0, last = null, farthest = 0, apart = 0, away = '', box = null, mixed = 0, stone = 0, grave = null;
 
     function onServer(work) {
         var out = null;
@@ -91,6 +91,9 @@ var OD = (function () {
             farthest = Math.max(farthest, far(now, place(dragon.dragonPartHead)));
             var seen = mc.level.getEntity(dragon.mcc$entity.getId());
             apart = seen === null ? 999 : far(now, [seen.getX(), seen.getY(), seen.getZ()]);
+            // the game tells a player of it up to this distance over the ground
+            away = 'player ' + Math.sqrt((now[0] - player.getX()) * (now[0] - player.getX()) + (now[2] - player.getZ()) * (now[2] - player.getZ())).toFixed(0) + ' away of '
+                + 16 * Math.min(player.requestedViewDistance(), server.getPlayerList().getViewDistance());
             if (seen !== null) moments.push({server: now, client: [seen.getX(), seen.getY(), seen.getZ()], head: far(place(dragon.dragonPartHead), place(Bridge.wrap(seen).dragonPartHead))});
             return 'ok';
         });
@@ -108,7 +111,7 @@ var OD = (function () {
 
     function flew() {
         return 'FLEW ' + (path > 20 ? 'on' : 'not') + ' head ' + (farthest > 4 && farthest < 9 ? 'ahead' : 'elsewhere') + ' seen ' + (apart < 8 ? 'there' : 'elsewhere')
-            + ' | ' + path.toFixed(1) + ' ' + farthest.toFixed(2) + ' ' + apart.toFixed(2);
+            + ' | ' + path.toFixed(1) + ' ' + farthest.toFixed(2) + ' ' + apart.toFixed(2) + ' ' + away;
     }
 
     /** Stone and bedrock by turns all around it. */
