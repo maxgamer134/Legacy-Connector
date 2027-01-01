@@ -1,0 +1,50 @@
+# Baubles of Botania (1.12.2) in slots of another kind, where a mod may write them: saved and read again they are in the same slots, as the original read them.
+# judge: no pictures, the steps say it.
+mods: 1.12.2 Botania+r1.10-364.4
+mods: . curios-neoforge-9.6.1+1.21.1
+world: minecraft:flat
+failures: all
+cmd /gamemode survival @s
+cmd /difficulty peaceful
+cmd /gamerule spawnRadius 0
+cmd /gamerule keepInventory true
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set 6000
+cmd /fill -6 100 -6 6 100 6 minecraft:smooth_stone
+cmd /setworldspawn 0 101 0
+cmd /clear @s
+cmd /tp @s 0.5 101 0.5
+wait 40
+expect ^put botania:magnetring$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).put(server,'necklace',0,'botania:magnetring')
+expect ^put botania:swapring$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).put(server,'ring',0,'botania:swapring')
+expect ^put botania:cloudpendant$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).put(server,'ring',1,'botania:cloudpendant')
+wait 20
+expect ^worn botania:magnetring$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).worn(server,'necklace',0)
+expect ^worn botania:swapring$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).worn(server,'ring',0)
+expect ^worn botania:cloudpendant$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).worn(server,'ring',1)
+expect ^cloudpendant 1/0/0 magnetring 1/0/0 swapring 1/0/0$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).whereAll(server,['botania:cloudpendant','botania:magnetring','botania:swapring'])
+# the world closed and opened
+reload
+wait 60
+expect ^worn botania:magnetring$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).worn(server,'necklace',0)
+expect ^worn botania:swapring$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).worn(server,'ring',0)
+expect ^worn botania:cloudpendant$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).worn(server,'ring',1)
+expect ^cloudpendant 1/0/0 magnetring 1/0/0 swapring 1/0/0$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).whereAll(server,['botania:cloudpendant','botania:magnetring','botania:swapring'])
+# a death that keeps everything: the player goes on as another object, which Curios reads the slots for
+cmd /kill @s
+wait 40
+js mc.player.respawn(); 1
+wait 60
+expect ^worn botania:magnetring$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).worn(server,'necklace',0)
+expect ^worn botania:swapring$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).worn(server,'ring',0)
+expect ^worn botania:cloudpendant$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).worn(server,'ring',1)
+expect ^cloudpendant 1/0/0 magnetring 1/0/0 swapring 1/0/0$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).whereAll(server,['botania:cloudpendant','botania:magnetring','botania:swapring'])
+# the game started again
+restart
+wait 60
+expect ^worn botania:magnetring$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).worn(server,'necklace',0)
+expect ^worn botania:swapring$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).worn(server,'ring',0)
+expect ^worn botania:cloudpendant$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).worn(server,'ring',1)
+expect ^cloudpendant 1/0/0 magnetring 1/0/0 swapring 1/0/0$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).whereAll(server,['botania:cloudpendant','botania:magnetring','botania:swapring'])
+logabsent NoSuchMethodError|NoSuchFieldError|AbstractMethodError|StackOverflowError
