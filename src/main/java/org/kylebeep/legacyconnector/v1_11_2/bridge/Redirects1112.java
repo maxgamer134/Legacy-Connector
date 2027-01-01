@@ -119,7 +119,11 @@ public final class Redirects1112 {
     /** {@code GameRegistry.addShapelessRecipe(ItemStack, Object...)}. */
     public static void addShapelessRecipe0(ItemStack output, Object[] params) {
         var items = legacyconnector.v1_12_2.net.minecraft.util.NonNullList.<legacyconnector.v1_12_2.net.minecraft.item.crafting.Ingredient>create();
-        for (Object param : params) items.add(legacyconnector.v1_12_2.net.minecraftforge.common.crafting.CraftingHelper.getIngredient(param));
+        for (Object param : params) {
+            var ingredient = legacyconnector.v1_12_2.net.minecraftforge.common.crafting.CraftingHelper.getIngredient(param);
+            if (ingredient == null) throw new IllegalArgumentException("Invalid shapeless recipe: unknown type " + param.getClass().getName() + "!");
+            items.add(ingredient);
+        }
         var recipe = new legacyconnector.v1_12_2.net.minecraft.item.crafting.ShapelessRecipes("", output, items);
         recipe.setRegistryName(nameFor(output));
         addRecipe(recipe);

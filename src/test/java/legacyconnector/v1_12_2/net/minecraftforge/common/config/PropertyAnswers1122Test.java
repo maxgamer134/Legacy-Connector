@@ -43,9 +43,9 @@ class PropertyAnswers1122Test {
     }
 
     @Test
-    void aSettingWithoutACommentHasNone() {
-        assertNull(new Property("a", "5", Property.Type.INTEGER).getComment());
-        assertNull(new Property("a", new String[] {"5"}, Property.Type.INTEGER).getComment());
+    void aSettingWithoutACommentHasAnEmptyOne() {
+        assertEquals("", new Property("a", "5", Property.Type.INTEGER).getComment());
+        assertEquals("", new Property("a", new String[] {"5"}, Property.Type.INTEGER).getComment());
     }
 
     @Test
