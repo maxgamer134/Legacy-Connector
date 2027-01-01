@@ -1,4 +1,4 @@
-# KyleBeep/Legacy-Connector#889, RedPower 2.0pr6 (1.4.7): one Support Frame on a motor at x=-9 y=-20 z=-7, all three below 0, moves there and back.
+# KyleBeep/Legacy-Connector#889, RedPower 2.0pr6 (1.4.7): one Support Frame on a motor at x=-9 y=-20 z=-7, all three below 0, is pushed one block (the motor moves only the frame that lies on it, so there is no way back).
 # Two complaints of the report in one place: frames at negative coordinates stay where they are, and after a move the pictures of blocks in slots are gone
 # until one of them is placed and broken. Nothing else that the same renderer draws moves along, so nothing puts a drawing position left behind back to 0.
 # judge: -moving: the frame stands between two cells; -slots-after, -jei-after and -recipe-after: every block shows, as in the same picture with -before.
@@ -43,6 +43,7 @@ creative
 wait 20
 expect ^CreativeModeInventoryScreen$ :: mc.screen == null ? 'none' : mc.screen.getClass().getSimpleName()
 expect ^TAB .*Machine.* [1-9][0-9]*$ :: dTab(/RedPower.*Machine/)
+js (function(){var o='';mc.executeBlocking(function(){try{var I=Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM,s=mc.screen.getMenu().slots;for(var k=11;k<15;k++)o+=I.getKey(s.get(k).getItem().getItem())+' ';}catch(e){o='error '+e;}});log.info('ICONS purple? '+o);return o;})()
 wait 10
 shot redpower147-frame-negative-icons-slots-before
 js mc.execute(function(){mc.setScreen(null);}); 'closed'
@@ -86,11 +87,4 @@ shot redpower147-frame-negative-icons-recipe-after
 js mc.execute(function(){mc.setScreen(null);}); 'closed'
 wait 10
 shot redpower147-frame-negative-icons-moved
-expect ^OFF false$ :: dOff(-9, -20, -7)
-wait 10
-expect ^MOVING [1-9]\d* 0$ :: dOn(-9, -20, -7,2)
-expect within 15 ^FRAMES 0,1$ :: dSee(-9, -20, -7)
-wait 20
-expect ^SHIFT 0(\.0)? 0(\.0)? 0(\.0)?$ :: dShift()
-shot redpower147-frame-negative-icons-back
 logabsent TileFrameRenderer failed
