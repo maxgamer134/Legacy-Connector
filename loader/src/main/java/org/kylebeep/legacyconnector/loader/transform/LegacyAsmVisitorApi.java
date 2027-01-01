@@ -39,7 +39,7 @@ final class LegacyAsmVisitorApi {
 
     /** Also upgrade visitors in translated mod jars, whose transformers may run again at runtime. */
     static boolean upgrade(ClassNode node) {
-        boolean named = nameLevels(node);
+        boolean named = false;
         return upgradeVisitor(node) | named;
     }
 

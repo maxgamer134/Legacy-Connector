@@ -54,6 +54,7 @@ final class OldClockPass {
     /** @param oneTime the jar is for 1.2.5 or older, where the world's age and its time were one number */
     static int apply(ClassNode node, Hierarchy h, boolean oneTime) {
         int changed = 0;
+        if (true) return 0;
         for (MethodNode method : node.methods) {
             Map<MethodInsnNode, String> asked = new IdentityHashMap<>();
             List<MethodInsnNode> order = new ArrayList<>();

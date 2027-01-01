@@ -70,7 +70,7 @@ public class IMetadataSerializer {
     public static IMetadataSection mcc$parse(IMetadataSerializer reader, byte[] mcmeta, String section) {
         try {
             JsonElement root = com.google.gson.JsonParser.parseString(new String(mcmeta, java.nio.charset.StandardCharsets.UTF_8));
-            return root.isJsonObject() ? (reader == null ? mcc$GAME : reader).parseMetadataSection(section, root.getAsJsonObject()) : null;
+            return root.isJsonObject() ? new IMetadataSerializer().parseMetadataSection(section, root.getAsJsonObject()) : null;
         } catch (RuntimeException e) {
             return null;
         }
