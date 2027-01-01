@@ -1,6 +1,7 @@
 # 1.16.5: a mod draws its shields with an item renderer of its own, which takes the game's shield model from the field the constructor filled there.
 # Read in the jar: RenderMekanismShieldItem calls super() and reads shieldModel (field_187318_g) at each draw. Without the model the game ends at the first
-# shield that is drawn: in the hand, in a slot, on the ground, held by a mob or an armour stand, or in the message of a new recipe.
+# shield that is drawn: in the hand, in a slot, on the ground, held by a mob or an armour stand, in the message of a new recipe (no shield needs to be
+# there, and it comes by itself soon after a world is opened), or in the recipe book.
 mods: 1.16.5 Mekanism-1.16.5
 mods: 1.16.5 MekanismTools-1.16.5
 world: minecraft:flat
@@ -41,8 +42,19 @@ js mc.execute(function(){mc.setScreen(null);}); 'closed'
 cmd /recipe take @s *
 wait 20
 cmd /recipe give @s mekanismtools:bronze/shield
+expect within 5 ^the message is there$ :: mc.getToasts().getToast(Java.type('net.minecraft.client.gui.components.toasts.RecipeToast').class,Java.type('net.minecraft.client.gui.components.toasts.Toast').NO_TOKEN)==null?'no message':'the message is there'
 wait 20
 shot shields-recipe-message
+# in the recipe book, which knows no other recipe now
+cmd /gamemode survival
+js mc.execute(function(){mc.player.getRecipeBook().setOpen(Java.type('net.minecraft.world.inventory.RecipeBookType').CRAFTING,true);}); 'open'
+wait 10
+inv
+wait 20
+expect ^InventoryScreen book true recipe true$ :: mc.screen.getClass().getSimpleName()+' book '+mc.screen.getRecipeBookComponent().isVisible()+' recipe '+mc.player.getRecipeBook().contains(L.parse('mekanismtools:bronze/shield'))
+shot shields-recipe-book
+js mc.execute(function(){mc.setScreen(null);}); 'closed'
+cmd /gamemode creative
 wait 120
 # after the resources are loaded again (F3+T) the model is there, and a new one
 js BEFORE=SHIELD('bronze'); mc.execute(function(){mc.reloadResourcePacks();}); 'loading'
@@ -57,6 +69,21 @@ wait 60
 expect ^bronze_shield steel_shield$ :: R.getKey(mc.player.getMainHandItem().getItem()).getPath()+' '+R.getKey(mc.player.getOffhandItem().getItem()).getPath()
 expect ^models there there there there there there$ :: HAVE()
 shot shields-world-again
+cmd /recipe take @s *
+wait 20
+cmd /recipe give @s mekanismtools:bronze/shield
+expect within 5 ^the message is there$ :: mc.getToasts().getToast(Java.type('net.minecraft.client.gui.components.toasts.RecipeToast').class,Java.type('net.minecraft.client.gui.components.toasts.Toast').NO_TOKEN)==null?'no message':'the message is there'
+wait 20
+shot shields-recipe-message-again
+cmd /gamemode survival
+js mc.execute(function(){mc.player.getRecipeBook().setOpen(Java.type('net.minecraft.world.inventory.RecipeBookType').CRAFTING,true);}); 'open'
+wait 10
+inv
+wait 20
+expect ^InventoryScreen book true recipe true$ :: mc.screen.getClass().getSimpleName()+' book '+mc.screen.getRecipeBookComponent().isVisible()+' recipe '+mc.player.getRecipeBook().contains(L.parse('mekanismtools:bronze/shield'))
+shot shields-recipe-book-again
+js mc.execute(function(){mc.setScreen(null);}); 'closed'
+cmd /gamemode creative
 logabsent RenderMekanismShieldItem
 logabsent Rendering item
 logabsent NoSuchMethodError

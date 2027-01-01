@@ -9,12 +9,12 @@ import org.objectweb.asm.tree.InsnNode;
 import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.TypeInsnNode;
 
-/** {@code new ItemStackTileEntityRenderer()} of 1.14 to 1.16.5 gets the model set that fills the renderer's models in its constructor (ItemRenderers1165). */
+/** {@code new ItemStackTileEntityRenderer()} of 1.13.2 to 1.16.5 gets the model set that fills the renderer's models in its constructor (ItemRenderers1165). */
 class ItemRenderers1165Test {
     @Test
     void theOldConstructorFillsTheModels() {
         String renderer = "net/minecraft/client/renderer/BlockEntityWithoutLevelRenderer", m = "org/kylebeep/legacyconnector/v1_16_5/migrate/";
-        for (String source : List.of("1.14.4", "1.15.2", "1.16.5")) {
+        for (String source : List.of("1.13.2", "1.14.4", "1.15.2", "1.16.5")) {
             var made = TagEntries1182Test.run(source, l -> {
                 l.add(new TypeInsnNode(Opcodes.NEW, renderer));
                 l.add(new InsnNode(Opcodes.DUP));
