@@ -17,7 +17,7 @@ import org.kylebeep.legacyconnector.mixin.ChunkAccessMarksMixin;
 /** What is noted about a chunk while it generates is on the chunk: a weak set of chunks keeps every one of them until ZGC's next full collection. */
 class ChunkMarksTest {
     @Test
-    void theTwoMarksAreApart() {
+    void theMarksAreApart() {
         ChunkMarks marks = new ChunkAccessMarksMixin() {};
         assertFalse(marks.legacyconnector$decorated());
         assertFalse(marks.legacyconnector$populated());
@@ -26,6 +26,12 @@ class ChunkMarksTest {
         assertFalse(marks.legacyconnector$populated());
         marks.legacyconnector$setPopulated();
         assertTrue(marks.legacyconnector$populated());
+        assertFalse(marks.legacyconnector$populating());
+        marks.legacyconnector$setPopulating(true);
+        assertTrue(marks.legacyconnector$populating());
+        marks.legacyconnector$setPopulating(false);
+        assertFalse(marks.legacyconnector$populating());
+        assertTrue(marks.legacyconnector$decorated() && marks.legacyconnector$populated());
     }
 
     @Test

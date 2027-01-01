@@ -45,6 +45,8 @@ class LateWritesTurnTest {
         @Override public void legacyconnector$setDecorated() {}
         @Override public boolean legacyconnector$populated() { return true; }
         @Override public void legacyconnector$setPopulated() {}
+        @Override public boolean legacyconnector$populating() { return false; }
+        @Override public void legacyconnector$setPopulating(boolean now) {}
         @Override public <T> boolean hasData(Supplier<AttachmentType<T>> type) { return false; }
     }
 

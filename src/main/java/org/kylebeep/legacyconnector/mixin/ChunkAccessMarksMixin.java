@@ -12,6 +12,8 @@ public abstract class ChunkAccessMarksMixin implements ChunkMarks {
     private volatile boolean legacyconnector$decorated;
     @Unique
     private volatile boolean legacyconnector$populated;
+    @Unique
+    private volatile boolean legacyconnector$populating;
 
     @Override
     public boolean legacyconnector$decorated() {
@@ -31,5 +33,15 @@ public abstract class ChunkAccessMarksMixin implements ChunkMarks {
     @Override
     public void legacyconnector$setPopulated() {
         legacyconnector$populated = true;
+    }
+
+    @Override
+    public boolean legacyconnector$populating() {
+        return legacyconnector$populating;
+    }
+
+    @Override
+    public void legacyconnector$setPopulating(boolean now) {
+        legacyconnector$populating = now;
     }
 }

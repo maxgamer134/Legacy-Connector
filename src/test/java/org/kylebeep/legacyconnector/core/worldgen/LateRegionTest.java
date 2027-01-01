@@ -179,4 +179,34 @@ class LateRegionTest {
             });
         }
     }
+
+    /**
+     * What a crash left is run in the step that gives its chunk light, and that step holds the chunk alone: one beside it may be finished or getting its
+     * light on another thread. Chunks further off are not handed to it with every mod.
+     */
+    @Test
+    void aChunkThatHoldsItselfAloneWritesNowhereElse() throws Exception {
+        var all = GenRegionForTests.empty();
+        var asked = new java.util.ArrayList<net.minecraft.world.level.ChunkPos>();
+        var region = Allocated.of(LateRegion.class);
+        Allocated.set(region, WorldGenRegion.class, "cache", net.minecraft.util.StaticCache2D.create(0, 0, 1, (x, z) -> all.cache.get(x, z)));
+        Allocated.set(region, WorldGenRegion.class, "generatingStep", LateRegion.aloneStep());
+        Allocated.set(region, WorldGenRegion.class, "center", all.getChunk(0, 0));
+        Allocated.set(region, WorldGenRegion.class, "level", all.getLevel());
+        for (int x = -3; x <= 3; x++) for (int z = -3; z <= 3; z++) {
+            if (RegionChunks.writable(region, x, z)) asked.add(new net.minecraft.world.level.ChunkPos(x, z));
+            boolean beside = Math.max(Math.abs(x), Math.abs(z)) <= 1;
+            org.junit.jupiter.api.Assertions.assertEquals(beside, RegionChunks.readable(region, x, z), x + ", " + z);
+        }
+        org.junit.jupiter.api.Assertions.assertEquals(java.util.List.of(new net.minecraft.world.level.ChunkPos(0, 0)), asked);
+        BlockPos own = new BlockPos(5, 70, 5), beside = new BlockPos(20, 70, 5);
+        assertTrue(region.ensureCanWrite(own));
+        assertFalse(region.ensureCanWrite(beside));
+        DeferredGenWrites.dropped(() -> {
+            assertTrue(region.setBlock(beside, Blocks.BRICKS.defaultBlockState(), 2));
+            assertSame(Blocks.BRICKS, DeferredGenWrites.pendingState(all.getLevel(), beside).getBlock());
+            assertTrue(region.addFreshEntity(Allocated.standingFor(new Object(), beside)));
+            assertTrue(DeferredGenWrites.entityWaits(all.getLevel(), beside));
+        });
+    }
 }
