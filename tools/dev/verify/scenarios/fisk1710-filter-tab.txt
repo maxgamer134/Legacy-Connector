@@ -4,6 +4,7 @@
 # written first, as the button needs two (the pack of fisk1710-heropack). Checks: after the mod's own call the button shows on the suits tab, on no other tab of
 # the game or of any mod (Ripples of the Past 1.16.5 is there), and again back on the suits tab; the private field follows too.
 mods: 1.7.10 FiskHeroes-1.7.10-2.4.0
+web: raw.githubusercontent.com
 mods: 1.16.5 JJBA-RipplesOfThePast-1.16.5-0.2.2.3b
 wait 60
 cmd /gamemode creative

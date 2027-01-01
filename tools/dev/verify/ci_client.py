@@ -133,7 +133,7 @@ def jobs(names):
     out, place = [], {}
     for name in names:
         sc = load(name)
-        key = (sc.world, tuple(sorted((e["line"][0], e["sha512"]) for e in manifest(name)["jars"])), tuple(sorted(sc.mods)))
+        key = (sc.world, tuple(sorted((e["line"][0], e["sha512"]) for e in manifest(name)["jars"])), tuple(sorted(sc.mods)), sc.web)
         if client.solo_reason(sc):
             out.append([name])
         elif key in place and len(place[key]) < PER_CLIENT:

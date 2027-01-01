@@ -7,6 +7,7 @@
 # Sizes need Pehkui (the layer turns legacy Entity.setSize and eyeHeight writes into Pehkui scales; without it they are ignored). The camera
 # sits at the sized eye (not lifted twice by Fisk's yOffset), and the model scale stays 1: Fisk scales the drawn body itself.
 mods: 1.7.10 FiskHeroes-1.7.10-2.4.0
+web: raw.githubusercontent.com
 mods: . Pehkui-3.8.3+1.21-neoforge
 wait 60
 cmd /time set noon

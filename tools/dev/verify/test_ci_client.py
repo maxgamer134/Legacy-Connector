@@ -4,6 +4,8 @@ import io
 import json
 import os
 import re
+import shlex
+import socket
 import sys
 import tempfile
 import unittest
@@ -13,6 +15,7 @@ import zipfile
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import ci_client  # noqa: E402
 import client  # noqa: E402
+import closed_web  # noqa: E402
 
 TEXT = "mods: 1.7.10 Foo\ncmd /time set day\nexpect ^a$ :: 'a'\nshot x\nexpect ^b$ :: 'b'\n"
 SC = client.parse_scenario("s", TEXT)
@@ -194,6 +197,38 @@ class Pins(unittest.TestCase):
         for bad in ("java.home=x", "legacyconnector.a", "legacyconnector.a=b c", "legacyconnector.a=$(x)", "legacyconnector.a=../x"):
             with self.assertRaises(client.ScenarioError):
                 client.parse_scenario("s", "prop: " + bad + "\nwait 1\n")
+
+    def test_a_mod_may_be_left_one_host_of_the_web(self):
+        sc = client.parse_scenario("s", "mods: . a\nweb: raw.example.org\nwait 1\n")
+        self.assertEqual("raw.example.org", sc.web)
+        self.assertIsNone(client.solo_reason(sc))  # shares a client with others of the same header (plan_units, jobs)
+        for bad in ("", "*", "a b.c", "x|y.z", "*.example.org"):
+            with self.assertRaises(client.ScenarioError):
+                client.parse_scenario("s", "web: " + bad + "\nwait 1\n")
+
+    def test_a_mod_that_asks_its_author_is_not_started_with_an_open_web(self):
+        for head in ("", "prop: legacyconnector.a=b\n"):
+            with self.assertRaises(client.ScenarioError):
+                client.parse_scenario("s", "mods: 1.7.10 FiskHeroes-1.7.10-2.4.0\n" + head + "wait 1\n")
+        self.assertEqual("none", client.parse_scenario("s", "mods: 1.7.10 FiskHeroes-1.7.10-2.4.0\nweb: none\nwait 1\n").web)
+
+    def test_the_closed_web_refuses_and_writes_down(self):
+        with tempfile.TemporaryDirectory() as d:
+            gate = closed_web.ClosedWeb("raw.example.org", d, resolve=lambda h: (h, [], ["192.0.2.7"]))
+            try:
+                with socket.create_connection(("127.0.0.1", gate.port), 5) as c:
+                    c.sendall(b"CONNECT shop.example.com:443 HTTP/1.1\r\nHost: shop.example.com\r\n\r\n")
+                    self.assertIn(b" 403 ", c.recv(200))
+                with open(gate.list) as f:
+                    self.assertEqual("CONNECT shop.example.com:443\n", f.read())
+                with open(gate.names) as f:
+                    self.assertIn("192.0.2.7 raw.example.org\n", f.read())
+                opts = shlex.split(client.with_props({}, gate.props())["JAVA_TOOL_OPTIONS"])
+                self.assertIn("-Dhttp.nonProxyHosts=localhost|127.*|raw.example.org", opts)
+                self.assertIn("-Dhttps.proxyPort=%d" % gate.port, opts)
+                self.assertIn("-Djdk.net.hosts.file=" + gate.names.replace("\\", "/"), opts)
+            finally:
+                gate.close()
 
     def test_mods_of_the_oldest_versions_get_their_name_tables(self):
         self.assertEqual({"VERIFY_EXTRA": "-Pmappings125"}, ci_client.name_tables(ci_client.manifest("rp125-covers")))

@@ -5,6 +5,7 @@
 # level. Only growth within the run is judged, never the machine's speed: a run that says "grew" has measured something, compare it with the other slow659 runs.
 # Always midnight, so that the periods are alike, and of the second day: with a full moon (first night) TF2 sends its bosses. The player cannot be hurt.
 mods: 1.7.10 FiskHeroes-1.7.10-2.4.0
+web: raw.githubusercontent.com
 mods: 1.16.5 JJBA-RipplesOfThePast-1.16.5-0.2.2.3b
 world: minecraft:normal
 failures: all
