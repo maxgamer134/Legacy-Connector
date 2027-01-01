@@ -70,6 +70,9 @@ public final class AskedMods implements ICoreMod {
 
         boolean has(String internalName);
 
+        /** The packages its classes are in ({@code a.b.c}). */
+        Set<String> packages();
+
         /** The classes its code names that {@link #owner} gives to one of {@code names}. */
         Set<String> named(Set<String> names);
     }
@@ -122,7 +125,14 @@ public final class AskedMods implements ICoreMod {
     /** @param provided classes of the game's own class path */
     static List<Absent> absent(List<Jar> jars, Predicate<String> provided) {
         Map<String, String> hosted = new TreeMap<>(); // id -> family
-        for (Jar j : jars) if (!j.family().isEmpty()) for (String id : j.ids()) hosted.put(id, j.family());
+        Map<String, Jar> jarOf = new HashMap<>();
+        for (Jar j : jars) {
+            if (j.family().isEmpty()) continue;
+            for (String id : j.ids()) {
+                hosted.put(id, j.family());
+                jarOf.put(id, j);
+            }
+        }
         if (hosted.isEmpty()) return List.of();
         Map<String, Map<String, String>> askedBy = new HashMap<>(); // an asker's family -> plain name of a mod of another family -> its id
         List<List<Absent>> found = jars.parallelStream().map(j -> {
@@ -136,7 +146,7 @@ public final class AskedMods implements ICoreMod {
             for (String c : j.named(names.keySet())) {
                 String id = names.get(owner(c, names.keySet()));
                 if (id == null || j.ids().contains(id) || j.required().contains(id)) continue;
-                if (!there(c, jars) && !provided.test(c)) missing.computeIfAbsent(id, i -> new TreeSet<>()).add(c);
+                if (!there(c, jars) && !provided.test(c) && !authors(c, id, jarOf.get(id).packages())) missing.computeIfAbsent(id, i -> new TreeSet<>()).add(c);
             }
             List<Absent> out = new ArrayList<>();
             missing.forEach((id, classes) -> out.add(new Absent(j.ids().iterator().next(), j.module(), id, hosted.get(id), classes)));
@@ -151,6 +161,33 @@ public final class AskedMods implements ICoreMod {
             if (!f.equals(family) && !GENERIC.contains(plain(id))) out.put(plain(id), id);
         });
         return out;
+    }
+
+    /**
+     * Whether the part of the package that has the mod's name is its author's in truth, and the class another mod's of that author: all the mod's packages
+     * there go on with its name once more ({@code dev/emi/emi/...}), this class's does not ({@code dev/emi/trinkets/...}).
+     */
+    static boolean authors(String c, String id, Set<String> packages) {
+        String name = plain(id);
+        int from = 0, to = c.indexOf('/');
+        while (to > 0 && !plain(c.substring(from, to)).equals(name)) {
+            from = to + 1;
+            to = c.indexOf('/', from);
+        }
+        if (to < 0) return false;
+        int next = c.indexOf('/', to + 1);
+        if (next > 0 && plain(c.substring(to + 1, next)).equals(name)) return false;
+        String prefix = c.substring(0, to).replace('/', '.');
+        boolean any = false;
+        for (String p : packages) {
+            if (p.equals(prefix)) return false;
+            if (!p.startsWith(prefix + ".")) continue;
+            String rest = p.substring(prefix.length() + 1);
+            int dot = rest.indexOf('.');
+            if (!plain(dot < 0 ? rest : rest.substring(0, dot)).equals(name)) return false;
+            any = true;
+        }
+        return any;
     }
 
     private static boolean there(String c, List<Jar> jars) {
@@ -350,10 +387,15 @@ public final class AskedMods implements ICoreMod {
 
         @Override
         public boolean has(String c) {
+            int slash = c.lastIndexOf('/');
+            return slash > 0 && packages().contains(c.substring(0, slash).replace('/', '.')) && Files.exists(file.findResource((c + ".class").split("/")));
+        }
+
+        @Override
+        public Set<String> packages() {
             Set<String> in = packages;
             if (in == null) packages = in = file.getSecureJar().moduleDataProvider().descriptor().packages();
-            int slash = c.lastIndexOf('/');
-            return slash > 0 && in.contains(c.substring(0, slash).replace('/', '.')) && Files.exists(file.findResource((c + ".class").split("/")));
+            return in;
         }
 
         /** What the file is, for the cache: a translation by its provenance (it says when it was made), another file by path, size and time; null: unknown. */

@@ -29,6 +29,13 @@ class AskedModsTest {
         }
 
         @Override
+        public Set<String> packages() {
+            Set<String> out = new TreeSet<>();
+            for (String c : classes) out.add(c.substring(0, c.lastIndexOf('/')).replace('/', '.'));
+            return out;
+        }
+
+        @Override
         public Set<String> named(Set<String> mods) {
             Set<String> out = new TreeSet<>();
             for (String c : names) if (AskedMods.owner(c, mods) != null) out.add(c);
@@ -85,6 +92,18 @@ class AskedModsTest {
         assertNull(AskedMods.owner("com/other/pack/quark/QuarkThing", names), "too deep: another mod's package");
         assertNull(AskedMods.owner("other/compat/quark/QuarkThing", names), "another mod's connection to it");
         assertNull(AskedMods.owner("com/other/Quark", names), "a class of that name");
+    }
+
+    @Test
+    void anAuthorOfTheModsNameHasOtherMods() {
+        Set<String> emi = Set.of("dev.emi.emi", "dev.emi.emi.api");
+        assertTrue(AskedMods.authors("dev/emi/trinkets/api/SlotReference", "emi", emi));
+        assertFalse(AskedMods.authors("dev/emi/emi/api/neoforge/NeoForgeEmiStack", "emi", emi));
+        assertFalse(AskedMods.authors("org/violetmoon/quark/base/Quark", "quark", Set.of("vazkii.quark.base")), "the mod has no such package");
+        assertFalse(AskedMods.authors("vazkii/quark/content/Thing", "quark", Set.of("vazkii.quark.base")), "a package of the mod that is gone");
+        FakeJar hosted = new FakeJar("emi", Set.of("emi"), "1.7.10", Set.of(), Set.of("dev/emi/emi/EmiMain"), Set.of());
+        assertEquals(List.of(), absent(hosted, asker("1.20.1", Set.of(), "dev/emi/trinkets/api/SlotReference", "dev/emi/emi/EmiMain")));
+        assertEquals(1, absent(hosted, asker("1.20.1", Set.of(), "dev/emi/emi/api/EmiGone")).size());
     }
 
     @Test
