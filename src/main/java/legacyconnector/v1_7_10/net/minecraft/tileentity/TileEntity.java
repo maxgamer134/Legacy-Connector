@@ -76,6 +76,16 @@ public class TileEntity {
         classToNameMap.put(cls, used);
     }
 
+    /** The class a mod put into the table itself for the id, or null. */
+    public static Class<?> mcc$classOf(String id) {
+        return nameToClassMap.get(id);
+    }
+
+    /** The id the table has for the class, or null. */
+    public static String mcc$nameOf(Class<?> cls) {
+        return classToNameMap.get(cls);
+    }
+
     public static TileEntity createAndLoadEntity(NBTTagCompound tag) {
         return TileEntityBridge.createAndLoad(tag);
     }

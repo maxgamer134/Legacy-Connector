@@ -1816,6 +1816,11 @@ the Twitch screens are left out.
   (`backport-own.tsv`) and the mod's copies stand for the game's blocks. Mallet and barrel upgrade work on the game's barrel (`BackportBarrels`).
 - Forge Multipart's microblocks: a pack lists the materials by block name in `config/microblocks.cfg`, and a saved cover or slab holds that name (`etfuturum:concrete_5`). The
   game's block takes the line of a copy that is not registered, under the copy's name (`BackportMicroblocks`); a name without a material became another block when the world loaded.
+- Forge Multipart (1.7.10 and 1.12.2) saves a block of parts as a plain holder of data and puts the real tile entity into the chunk's map in `ChunkDataEvent.Load`. The id it writes into
+  the game's table by itself counts (`TileEntityBridge.savedId`), and a chunk's tile entities are made as soon as a mod looks at them in that event (`ChunkBeingRead`); `validate()` waits
+  until the chunk is in the world. A chunk that C2ME reads on another thread is told of on the server's thread, before it enters the world.
+- A metadata value an old item does not list has no modern item: its stack is the first kind's with the number beside it. A translated recipe asks the old one about such stacks
+  (`UnlistedKinds`, 1.7.10 and 1.12.2, crafting and furnaces), so a wood without a recipe no longer makes the first wood's things.
 - **Server and client** compare the key while connecting; when it differs the player reads which key it is and the server's value.
 
 Limits:

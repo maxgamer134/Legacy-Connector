@@ -55,8 +55,15 @@ public class LegacyBlockEntity extends BlockEntity implements org.kylebeep.legac
         return legacy(null);
     }
 
+    /** Made while the mods were told of its chunk's saved data ({@code ChunkBeingRead}): its {@code validate()} is still to come. */
+    private boolean unvalidated;
+
     /** As {@link #legacy()}; {@code fallback} is the world to create the tile entity in while this block entity has no level yet (world generation). */
     public TileEntity legacy(World fallback) {
+        if (unvalidated && legacy != null && !org.kylebeep.legacyconnector.core.ChunkBeingRead.holds(this)) {
+            unvalidated = false;
+            validate(legacy);
+        }
         if (legacy == null && !createFailed) {
             try {
                 if (pending != null) {
@@ -204,6 +211,31 @@ public class LegacyBlockEntity extends BlockEntity implements org.kylebeep.legac
         tickerMayChange();
     }
 
+    /**
+     * A mod put it into the map of a chunk that is read right now, and nothing else: 1.7.10 told neither this tile entity nor the one before it, and the mod has
+     * called what it wants called.
+     */
+    public void mcc$adopt(TileEntity te) {
+        legacy = te;
+        pending = null;
+        createFailed = false;
+        unvalidated = false;
+        te.mcc$host = this;
+        te.mcc$unlisted = false;
+        tickedTile = null;
+        HOSTS.changed(level);
+        te.xCoord = worldPosition.getX();
+        te.yCoord = worldPosition.getY();
+        te.zCoord = worldPosition.getZ();
+        if (te.worldObj == null && level != null) te.worldObj = World.mcc$wrap(level);
+    }
+
+    @Override
+    public void onLoad() {
+        super.onLoad();
+        if (unvalidated) legacy();
+    }
+
     private void attach(TileEntity te) {
         te.mcc$host = this;
         te.mcc$unlisted = false; // a tile entity set into the world is in its list again
@@ -222,6 +254,11 @@ public class LegacyBlockEntity extends BlockEntity implements org.kylebeep.legac
             }
         }
         if (mcc$viewOnly) return;
+        unvalidated = org.kylebeep.legacyconnector.core.ChunkBeingRead.holds(this);
+        if (!unvalidated) validate(te);
+    }
+
+    private static void validate(TileEntity te) {
         try {
             te.validate();
         } catch (RuntimeException | LinkageError e) {
@@ -487,7 +524,7 @@ public class LegacyBlockEntity extends BlockEntity implements org.kylebeep.legac
     public void setRemoved() {
         // Forge never invalidated a tile entity whose chunk unloaded (only onChunkUnload): BuildCraft's quarry releases its chunk loading ticket in invalidate()
         // and the ticket would be gone from the world's save.
-        if (legacy != null && !chunkUnloading) invalidateLegacy(legacy);
+        if (legacy != null && !chunkUnloading && !unvalidated) invalidateLegacy(legacy);
         HOSTS.remove(level, this);
         super.setRemoved();
     }

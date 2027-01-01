@@ -34,6 +34,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import org.kylebeep.legacyconnector.v1_12_2.bridge.Registries1122;
 import org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122;
+import org.kylebeep.legacyconnector.v1_12_2.bridge.RecipeBridge1122;
 import org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122;
 
 /**
@@ -205,6 +206,24 @@ public final class LegacyRecipes1122 {
             items.add(to == null ? s : s.transmuteCopy(to, s.getCount()));
         }
         return CraftingInput.of(input.width(), input.height(), items);
+    }
+
+    /** Whether the recipe of the old registry that the recipe {@code id} was made from takes the grid, wherever in it; null when there is none to ask. */
+    public static Boolean oldTakes(net.minecraft.resources.ResourceLocation id, CraftingInput input, Level level) {
+        IRecipe r = RecipeBridge1122.craftingSource(id);
+        if (r == null) return null;
+        try {
+            var world = WorldBridge1122.wrap(level);
+            for (int top = 0; top <= Math.max(3, input.height()) - input.height(); top++) {
+                for (int left = 0; left <= Math.max(3, input.width()) - input.width(); left++) {
+                    if (r.matches(grid(input, left, top), world)) return true;
+                }
+            }
+            return false;
+        } catch (RuntimeException | LinkageError e) {
+            failed(id.toString(), e);
+            return null;
+        }
     }
 
     private static boolean matchesAsIs(String name, CraftingInput input, Level level) {
