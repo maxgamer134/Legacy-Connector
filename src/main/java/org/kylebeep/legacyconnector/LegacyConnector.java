@@ -512,8 +512,6 @@ public final class LegacyConnector {
         org.kylebeep.legacyconnector.v1_7_10.bridge.DimensionPhysics1710.register(game);
         org.kylebeep.legacyconnector.v1_12_2.bridge.DimensionPhysics1122.register(game);
         org.kylebeep.legacyconnector.v1_7_10.compat.chromaticraft.ChromaDimensionBarriers.register(game);
-        org.kylebeep.legacyconnector.core.ForeignData.register(game);
-        org.kylebeep.legacyconnector.v1_7_10.entity.ViewData1710.register();
         org.kylebeep.legacyconnector.v1_12_2.entity.Entities1122.register(game);
         org.kylebeep.legacyconnector.v1_12_2.bridge.FluidBridge1122.register(game);
         org.kylebeep.legacyconnector.vb1_7_3.SelfTestB173.register(game);
