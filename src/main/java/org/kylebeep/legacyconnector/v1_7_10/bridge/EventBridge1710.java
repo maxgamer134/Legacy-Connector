@@ -253,19 +253,27 @@ public final class EventBridge1710 {
         });
         gameBus.addListener((LevelTickEvent.Pre e) -> worldTick(e.getLevel(), TickEvent.Phase.START));
         gameBus.addListener((LevelTickEvent.Post e) -> worldTick(e.getLevel(), TickEvent.Phase.END));
+        PlayerTicks1710.install();
         gameBus.addListener((PlayerTickEvent.Pre e) -> {
-            if (!wants(fml(), TickEvent.PlayerTickEvent.class)) return;
+            boolean listened = wants(fml(), TickEvent.PlayerTickEvent.class);
+            if (e.getEntity() instanceof net.minecraft.server.level.ServerPlayer sp && !PlayerTicks1710.begin(sp, listened)) return;
+            if (!listened) return;
+            if (!e.getEntity().level().isClientSide()) {
+                PlayerTicks1710.inTick(e.getEntity(), () -> fml().post(new TickEvent.PlayerTickEvent(TickEvent.Phase.START, player(e.getEntity()))));
+                return;
+            }
             var player = player(e.getEntity());
             // before EntityPlayer.onUpdate: prevPos is still the previous tick's start (on the server the player was just placed, prevPos = pos)
-            boolean before = e.getEntity().level().isClientSide();
-            if (before) player.mcc$beginEventTick();
+            player.mcc$beginEventTick();
             try {
                 fml().post(new TickEvent.PlayerTickEvent(TickEvent.Phase.START, player));
             } finally {
-                if (before) player.mcc$endEventTick();
+                player.mcc$endEventTick();
             }
         });
-        gameBus.addListener((PlayerTickEvent.Post e) -> armorTick(e.getEntity()));
+        gameBus.addListener((PlayerTickEvent.Post e) -> {
+            if (PlayerTicks1710.around(e.getEntity())) PlayerTicks1710.inTick(e.getEntity(), () -> armorTick(e.getEntity()));
+        });
         // EntityPlayerMP.onUpdate told the open container's listeners about changed slots
         gameBus.addListener((PlayerTickEvent.Post e) -> {
             if (e.getEntity() instanceof net.minecraft.server.level.ServerPlayer sp) org.kylebeep.legacyconnector.v1_7_10.gui.ModernContainers1710.tick(sp.containerMenu);
@@ -273,8 +281,14 @@ public final class EventBridge1710 {
         gameBus.addListener((PlayerTickEvent.Post e) -> specialArmorDisplay(e.getEntity()));
         gameBus.addListener((PlayerTickEvent.Post e) -> {
             if (EntityBridge.existing(e.getEntity()) instanceof EntityPlayer swinging) swinging.mcc$armSwingTick();
-            if (wants(fml(), TickEvent.PlayerTickEvent.class)) fml().post(new TickEvent.PlayerTickEvent(TickEvent.Phase.END, player(e.getEntity())));
+            if (wants(fml(), TickEvent.PlayerTickEvent.class) && PlayerTicks1710.around(e.getEntity())) {
+                PlayerTicks1710.inTick(e.getEntity(), () -> fml().post(new TickEvent.PlayerTickEvent(TickEvent.Phase.END, player(e.getEntity()))));
+            }
             if (e.getEntity().level().isClientSide() && EntityBridge.existing(e.getEntity()) instanceof EntityPlayer p) p.mcc$endTick();
+        });
+        // where the client sent its movement packet: after what the mods did and sent in this tick
+        gameBus.addListener(net.neoforged.bus.api.EventPriority.LOWEST, (PlayerTickEvent.Post e) -> {
+            if (e.getEntity().level().isClientSide()) PlayerTicks1710.clientTicked(e.getEntity());
         });
 
         // ---- Forge bus: player data files (Thaumcraft keeps research in <uuid>.thaum next to the player's .dat)
@@ -2109,6 +2123,14 @@ public final class EventBridge1710 {
         if (current != null && current.amount() == extra) return;
         armor.addOrUpdateTransientModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(ARMOR_DISPLAY, extra,
                 net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_VALUE));
+    }
+
+    /** A whole player tick of the old mods, without one of the game's own in it ({@link PlayerTicks1710}). */
+    static void wholePlayerTick(net.minecraft.server.level.ServerPlayer player) {
+        boolean listened = wants(fml(), TickEvent.PlayerTickEvent.class);
+        if (listened) fml().post(new TickEvent.PlayerTickEvent(TickEvent.Phase.START, player(player)));
+        armorTick(player);
+        if (listened) fml().post(new TickEvent.PlayerTickEvent(TickEvent.Phase.END, player(player)));
     }
 
     /** 1.7.10 called {@code Item.onArmorTick} for every worn armor stack on every player tick (boots of the traveller, hover armor, ...). */

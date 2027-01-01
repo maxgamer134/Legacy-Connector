@@ -96,7 +96,10 @@ public final class NetworkBridge {
             LOG.debug("Message on unknown legacy channel {}", org.kylebeep.legacyconnector.core.network.PeerNames.shown(payload.channel()));
             return;
         }
-        context.enqueueWork(() -> channel.handle(payload, context));
+        context.enqueueWork(() -> {
+            PlayerTicks1710.beforeMessage(context.player());
+            channel.handle(payload, context);
+        });
     }
 
     public static final class Channel {
