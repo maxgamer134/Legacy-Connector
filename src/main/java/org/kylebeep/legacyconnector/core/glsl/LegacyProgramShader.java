@@ -244,7 +244,7 @@ public final class LegacyProgramShader extends ShaderInstance {
             int same = 0;
             while (own[same] != own[i]) same++;
             // nothing is drawn between two units of one draw, so the second reads the copy made for the first
-            ids[i] = same < i ? ids[same] : ReadWhileDrawn.toRead(own[i]);
+            ids[i] = own[i];
         }
         for (int i = 0; i < ids.length; i++) binding.bind(units.get(i), ids[i]);
     }
