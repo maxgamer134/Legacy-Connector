@@ -52,6 +52,32 @@
    "sha1": "27675ddfcb8cc37e6ea1ab6c15051c7949d94657",
    "sha512": "1f6f8796469f747cff36f477b4f589a3d69613882399f9ee7f86db36c7bca9aa4828731f43db15dc6c7f5a4c1bbe3d4092a232e8cef010b09cec0581848fda90",
    "url": "https://cdn.modrinth.com/data/R2OftAxM/versions/XTVZDOol/FarmersDelight-1.21.1-1.3.4.jar"
+  },
+  {
+   "line": [
+    "1.12.2",
+    "Cyclic-1.12.2"
+   ],
+   "file": "Cyclic-1.12.2-1.20.14.jar",
+   "project": "UcVTWyCI",
+   "version": "QBNqiaIm",
+   "size": 3990921,
+   "sha1": "48b5e54e91adc3505462cf40b49072eae2a7fdea",
+   "sha512": "7dbec7a2978d4d671b419a76dd407a34e89f767540e7c8b808b9f4d884a5283c186a869782df9f682dd0d012d2a5f20c463e9288e820894fbb956a651ba08639",
+   "url": "https://cdn.modrinth.com/data/UcVTWyCI/versions/QBNqiaIm/Cyclic-1.12.2-1.20.14.jar"
+  },
+  {
+   "line": [
+    "1.12.2",
+    "Galacticraft-1.12.2-4.0"
+   ],
+   "file": "Galacticraft-1.12.2-4.0.6.jar",
+   "project": "ZnmdXAk2",
+   "version": "GPQtYzIX",
+   "size": 15682126,
+   "sha1": "425ef01a8625c68452a9ab29873e9252e1089330",
+   "sha512": "eed4e0f5750cdaedf8932a67bb7b24fb0a67822e9e5dbe2482d52264963f7c7b11aafef0cf47be13ccd92ae225140a24885c0dd63232806265b61a72206173b0",
+   "url": "https://cdn.modrinth.com/data/ZnmdXAk2/versions/GPQtYzIX/Galacticraft-1.12.2-4.0.6.jar"
   }
  ],
  "missing": []
