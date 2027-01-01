@@ -86,6 +86,7 @@ public final class LibraryCompat {
     private static final class Client {
         static void init(IEventBus modBus) {
             modBus.addListener(net.neoforged.neoforge.client.event.RegisterColorHandlersEvent.Item.class, Backpacks::registerItemColors);
+            GeneratedPack.addLateContributor(org.kylebeep.legacyconnector.compat.forestry.genetics.TreeClient.MODELS);
         }
     }
 }

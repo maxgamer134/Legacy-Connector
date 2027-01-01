@@ -14,18 +14,21 @@ import org.kylebeep.legacyconnector.core.SavedDataFiles;
 import org.kylebeep.legacyconnector.core.WorldStateReset;
 
 /**
- * What each player found out about bees, under the names Forestry kept it in ({@code ApiaristTracker.<player>}; {@code common} holds the beekeeping mode).
+ * What each player found out about bees (or {@link #trees}), under the names Forestry kept it in ({@code ApiaristTracker.<player>}; {@code common} holds the beekeeping mode).
  * Today's Forestry keeps its own discoveries under the same names, written in another way: the files here are {@code data/legacy_ApiaristTracker.<player>.dat},
  * and those of a world from the old game are renamed to that before today's Forestry could write over them. A client of another one's server has them in memory until it leaves.
  */
 final class BeeTrackers {
+    private static final String BEES = "ApiaristTracker", TREES = "ArboristTracker";
+
     /** One of those files. */
     static final class Saved extends WorldSavedData {
         private volatile Supplier<ModernTracker> modern = () -> null;
-        final Mutations.Tracker tracker = new Mutations.Tracker(this::markDirty, () -> modern.get());
+        final SavedTracker tracker;
 
         public Saved(String name) {
             super(name);
+            tracker = name.startsWith(TREES) ? new SavedTracker.Trees(this::markDirty, () -> modern.get()) : new Mutations.Tracker(this::markDirty, () -> modern.get());
         }
 
         @Override
@@ -42,6 +45,7 @@ final class BeeTrackers {
     private final Map<String, Saved> inMemory = new HashMap<>();
     private final Supplier<MapStorage> files;
     private final Function<GameProfile, ModernTracker> modern;
+    private final String kind;
 
     /** @param left what else is of the world that was left */
     BeeTrackers(Runnable left) {
@@ -53,10 +57,24 @@ final class BeeTrackers {
     }
 
     BeeTrackers(Runnable left, Supplier<MapStorage> files, Function<GameProfile, ModernTracker> modern) {
+        this(BEES, left, files, modern);
+    }
+
+    /** What players know of trees, kept in the same way ({@code ArboristTracker.<player>}). */
+    static BeeTrackers trees(Runnable left) {
+        return trees(left, BeeTrackers::worldFiles, ModernTracker::ofTrees);
+    }
+
+    static BeeTrackers trees(Runnable left, Supplier<MapStorage> files, Function<GameProfile, ModernTracker> modern) {
+        return new BeeTrackers(TREES, left, files, modern);
+    }
+
+    private BeeTrackers(String kind, Runnable left, Supplier<MapStorage> files, Function<GameProfile, ModernTracker> modern) {
+        this.kind = kind;
         this.files = files;
         this.modern = modern;
-        SavedDataFiles.usedByModernMod("ApiaristTracker");
-        SavedDataFiles.usedByModernMod("ArboristTracker"); // the trees': no root for them here, but an old world's file is not to be written over
+        SavedDataFiles.usedByModernMod(BEES);
+        SavedDataFiles.usedByModernMod(TREES);
         WorldStateReset.onWorldLeft(() -> {
             synchronized (this) {
                 inMemory.clear();
@@ -73,7 +91,11 @@ final class BeeTrackers {
     }
 
     IApiaristTracker of(GameProfile player) {
-        String name = "ApiaristTracker." + (player == null ? "common" : player.getId());
+        return (IApiaristTracker) saved(player);
+    }
+
+    SavedTracker saved(GameProfile player) {
+        String name = kind + "." + (player == null ? "common" : player.getId());
         MapStorage storage = files.get();
         Saved saved;
         if (storage == null) {

@@ -265,10 +265,10 @@ public final class Bee extends IBeeBase {
         ModernGenomes.toModern(this).plantFlowerRandom(Housings.modern(housing), List.of());
     }
 
-    /** A legacy mod's plant's; the pollen of modern Forestry's trees has no legacy form. */
+    /** A legacy mod's plant's, or that of modern Forestry's trees. */
     @Override
     public IIndividual retrievePollen(IBeeHousing housing) {
-        return ModernGenomes.toModern(this).retrievePollen(Housings.modern(housing)) instanceof OwnPollen own ? own.individual() : null;
+        return OwnPollen.legacy(ModernGenomes.toModern(this).retrievePollen(Housings.modern(housing)));
     }
 
     @Override

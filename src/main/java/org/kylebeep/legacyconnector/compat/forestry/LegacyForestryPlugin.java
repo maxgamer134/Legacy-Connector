@@ -30,6 +30,7 @@ import org.kylebeep.legacyconnector.compat.forestry.genetics.FlowerProviders;
 import org.kylebeep.legacyconnector.compat.forestry.genetics.LegacyAlleles;
 import org.kylebeep.legacyconnector.compat.forestry.genetics.ModernGenomes;
 import org.kylebeep.legacyconnector.compat.forestry.genetics.SpeciesData;
+import org.kylebeep.legacyconnector.compat.forestry.genetics.TreeContent;
 import org.kylebeep.legacyconnector.compat.forestry.housing.Housings;
 
 /**
@@ -55,6 +56,7 @@ public final class LegacyForestryPlugin implements IForestryPlugin {
     @Override
     public void registerGenetics(IGeneticRegistration genetics) {
         ForestryBridge.install();
+        TreeContent.genetics(genetics);
         if (!(FlowerManager.flowerRegistry instanceof FlowerProviders.Registry registry)) return;
         Set<String> types = new LinkedHashSet<>(registry.customTypes());
         java.util.Map<String, IFlowerProvider> providers = new java.util.HashMap<>();
@@ -123,6 +125,19 @@ public final class LegacyForestryPlugin implements IForestryPlugin {
     @Override
     public void registerCircuits(forestry.api.plugin.ICircuitRegistration circuits) {
         org.kylebeep.legacyconnector.compat.forestry.machines.ForestryMachines.circuits(circuits);
+    }
+
+    // ---- trees ----
+
+    @Override
+    public void registerArboriculture(forestry.api.plugin.IArboricultureRegistration trees) {
+        ForestryBridge.install();
+        TreeContent.register(trees);
+    }
+
+    @Override
+    public void registerClient(java.util.function.Consumer<java.util.function.Consumer<forestry.api.client.plugin.IClientRegistration>> registrar) {
+        registrar.accept(client -> org.kylebeep.legacyconnector.compat.forestry.genetics.TreeClient.register(client));
     }
 
     // ---- effects, jubilances ----

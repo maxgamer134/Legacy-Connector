@@ -363,7 +363,8 @@ public final class Housings {
 
             @Override
             public boolean onPollenRetrieved(forestry.api.core.genetics.pollen.IPollen<?> pollen) {
-                return pollen instanceof OwnPollen own && legacy.onPollenRetrieved(own.individual());
+                IIndividual known = OwnPollen.legacy(pollen);
+                return known != null && legacy.onPollenRetrieved(known);
             }
         };
     }

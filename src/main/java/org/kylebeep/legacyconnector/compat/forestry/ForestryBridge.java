@@ -12,12 +12,18 @@ import legacyconnector.v1_7_10.net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.CreativeModeTab;
 import net.neoforged.fml.ModList;
+import legacyconnector.v1_7_10.forestry.api.arboriculture.TreeManager;
 import org.kylebeep.legacyconnector.compat.forestry.machines.ForestryMachines;
 import org.kylebeep.legacyconnector.compat.forestry.genetics.AlleleRegistry;
 import org.kylebeep.legacyconnector.compat.forestry.genetics.BeeRoot;
 import org.kylebeep.legacyconnector.compat.forestry.genetics.FlowerProviders;
 import org.kylebeep.legacyconnector.compat.forestry.genetics.LegacyAlleles;
 import org.kylebeep.legacyconnector.compat.forestry.genetics.ModernGenomes;
+import org.kylebeep.legacyconnector.compat.forestry.genetics.TreeTextures;
+import org.kylebeep.legacyconnector.compat.forestry.genetics.TreeRoot;
+import org.kylebeep.legacyconnector.compat.forestry.genetics.TreeFactory;
+import org.kylebeep.legacyconnector.compat.forestry.genetics.TreeAlleles;
+import org.kylebeep.legacyconnector.compat.forestry.genetics.ModernTrees;
 import org.kylebeep.legacyconnector.compat.forestry.genetics.Mutations;
 import org.kylebeep.legacyconnector.compat.forestry.housing.Errors;
 import org.kylebeep.legacyconnector.core.LegacyConfig;
@@ -30,7 +36,9 @@ import org.kylebeep.legacyconnector.core.LegacyConfig;
  * <p>Bees: legacy species, effects, flower types and mutations become modern Forestry content (data for species, genera and mutations;
  * code registrations for effects, jubilances and flower types, {@link LegacyForestryPlugin}); legacy housings run modern Forestry's
  * beekeeping logic, and their hives generate ({@link Hives}). Machines: legacy recipes become modern machine recipes ({@link ForestryRecipes}). Backpacks are Forestry's own.
- * Trees, butterflies, circuits and farms are not bridged: their managers stay null, as on a Forestry 4.x install without those plugins.
+ * Trees: saplings, pollen, leaves and growth are modern Forestry's, with the old genes it has no more as chromosomes of their own; legacy species, fruits and
+ * mutations become its content as those of bees do. Butterflies, circuits and farms are not bridged: their managers stay null, as on a Forestry 4.x install
+ * without those plugins.
  */
 public final class ForestryBridge {
     private ForestryBridge() {}
@@ -64,6 +72,7 @@ public final class ForestryBridge {
         ForestryAPI.instance = ForestryBridge.class;
         ForestryAPI.enabledPlugins.add("CORE");
         ForestryAPI.enabledPlugins.add("APICULTURE");
+        ForestryAPI.enabledPlugins.add("ARBORICULTURE");
         ForestryAPI.enabledPlugins.add("FACTORY");
         ForestryAPI.enabledPlugins.add("STORAGE");
         ForestryAPI.errorStateRegistry = new Errors.Registry();
@@ -87,9 +96,25 @@ public final class ForestryBridge {
         BeeManager.villageBees = new java.util.ArrayList[] {new java.util.ArrayList<>(), new java.util.ArrayList<>()};
         ModernGenomes.registerAliases();
         BeeRoot.listen();
+
+        // trees
+        TreeAlleles.register(reg);
+        ModernTrees.registerAliases(reg);
+        TreeRoot trees = new TreeRoot();
+        TreeFactory factory = new TreeFactory();
+        TreeManager.treeRoot = trees;
+        TreeManager.treeFactory = factory;
+        TreeManager.treeMutationFactory = factory;
+        TreeManager.woodItemAccess = factory;
+        reg.registerSpeciesRoot(trees);
+        TreeRoot.listen();
+        ForestryAPI.textureManager = new TreeTextures();
+        if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient())
+            legacyconnector.v1_7_10.net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(new org.kylebeep.legacyconnector.compat.forestry.genetics.TreeClient.Icons());
         HiveManager.hiveRegistry = new Hives.Registry(() -> forestry.core.platform.config.ForestryConfig.SERVER.wildHiveSpawnRate.get());
         HiveManager.genHelper = new Hives.GenHelper();
         org.kylebeep.legacyconnector.v1_7_10.bridge.TileEntityBridge.BRIDGED.add(org.kylebeep.legacyconnector.compat.forestry.housing.HousingTile::of);
+        org.kylebeep.legacyconnector.v1_7_10.bridge.TileEntityBridge.BRIDGED.add(org.kylebeep.legacyconnector.compat.forestry.genetics.LeavesTile::of);
 
         // tabs: legacy items in Forestry's tabs are listed in modern Forestry's
         Tabs.tabApiculture = CreativeTabs.mcc$mirror("apiculture", () -> tabId(ItemGroups.tabApiculture));

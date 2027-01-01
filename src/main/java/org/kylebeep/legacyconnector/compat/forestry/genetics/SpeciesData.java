@@ -45,7 +45,7 @@ public final class SpeciesData {
 
     // ---- ids ----
 
-    private static String[] split(String uid, String prefix) {
+    static String[] split(String uid, String prefix) {
         int dot = uid.indexOf('.');
         String ns = dot > 0 ? uid.substring(0, dot) : "legacyconnector";
         String rest = dot > 0 ? uid.substring(dot + 1) : uid;
@@ -94,7 +94,7 @@ public final class SpeciesData {
 
     // ---- generation ----
 
-    private static Supplier<byte[]> bytes(JsonElement json) {
+    static Supplier<byte[]> bytes(JsonElement json) {
         byte[] b = GSON.toJson(json).getBytes(StandardCharsets.UTF_8);
         return () -> b;
     }
@@ -102,7 +102,10 @@ public final class SpeciesData {
     /** Species, genera and translations (the main pack). */
     public static final GeneratedPack.Contributor DATA = (type, out) -> {
         if (!org.kylebeep.legacyconnector.compat.forestry.ForestryBridge.active()) return;
-        if (type == PackType.SERVER_DATA) species(out);
+        if (type == PackType.SERVER_DATA) {
+            species(out);
+            TreeData.species(out);
+        }
         else lang(out);
     };
 
@@ -207,7 +210,7 @@ public final class SpeciesData {
         return g;
     }
 
-    private static JsonElement value(Object v) {
+    static JsonElement value(Object v) {
         if (v instanceof Number n) return new JsonPrimitive(n);
         if (v instanceof Boolean b) return new JsonPrimitive(b);
         if (v instanceof ResourceLocation r) return new JsonPrimitive(r.toString());
@@ -246,11 +249,12 @@ public final class SpeciesData {
             o.addProperty("id", result.getNamespace() + ":" + path);
             out.put("data/" + result.getNamespace() + "/recipe/" + path + ".json", bytes(o));
         }
+        dropped += TreeData.mutations(out);
         if (dropped > 0) AlleleRegistry.LOG.info("{} legacy mutation conditions have no modern data form; they still apply to legacy callers", dropped);
     }
 
     /** Takes the mods' own conditions out, for a start at which nothing could register their type. */
-    private static int own(JsonArray conditions) {
+    static int own(JsonArray conditions) {
         int n = 0;
         for (var it = conditions.iterator(); it.hasNext();) {
             if (!it.next().getAsJsonObject().get("type").getAsString().equals(OwnCondition.ID.toString())) continue;
@@ -269,6 +273,7 @@ public final class SpeciesData {
             String desc = s.getDescription();
             if (desc != null && !desc.isBlank()) lang.addProperty(key + ".desc", desc);
         }
+        TreeData.lang(lang);
         if (lang.size() > 0) out.put("assets/legacyconnector_forestry/lang/en_us.json", bytes(lang));
     }
 }

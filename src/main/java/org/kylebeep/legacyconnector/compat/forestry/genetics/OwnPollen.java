@@ -40,6 +40,7 @@ public record OwnPollen(IIndividual individual) implements IPollen<IIndividual> 
         @Override
         public IPollen<IIndividual> tryCollectPollen(LevelAccessor level, BlockPos pos, Object by) {
             IPollinatable plant = plant(level, pos, by);
+            if (plant instanceof LeavesTile) return null; // Forestry CE collects it itself
             IIndividual pollen = plant == null ? null : plant.getPollen();
             return pollen == null ? null : new OwnPollen(pollen);
         }
@@ -53,6 +54,12 @@ public record OwnPollen(IIndividual individual) implements IPollen<IIndividual> 
         public IPollen<IIndividual> readNbt(Tag tag) {
             return tag instanceof CompoundTag saved ? read(saved) : null;
         }
+    }
+
+    /** The individual in any pollen that legacy code knows: a mod's own, or a tree's of Forestry CE's. */
+    public static IIndividual legacy(IPollen<?> pollen) {
+        if (pollen instanceof OwnPollen own) return own.individual();
+        return pollen != null && pollen.getPollen() instanceof forestry.api.arboriculture.genetics.ITree tree ? ModernTrees.toLegacy(tree) : null;
     }
 
     static boolean mate(IPollinatable plant, IIndividual pollen) {

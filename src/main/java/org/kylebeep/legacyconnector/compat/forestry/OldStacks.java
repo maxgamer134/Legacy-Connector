@@ -14,6 +14,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ItemContainerContents;
 import org.kylebeep.legacyconnector.compat.forestry.genetics.OldBees;
+import org.kylebeep.legacyconnector.compat.forestry.genetics.OldTrees;
 import org.kylebeep.legacyconnector.core.original.OriginalStacks;
 import org.kylebeep.legacyconnector.v1_7_10.bridge.ItemBridge;
 
@@ -29,12 +30,27 @@ final class OldStacks {
     /** Forestry 4's bees and the bee type they are. */
     private static final Map<String, String> BEES = Map.of("beeDroneGE", "DRONE", "beePrincessGE", "PRINCESS", "beeQueenGE", "QUEEN", "beeLarvaeGE", "LARVAE");
 
+    /** Its saplings and pollen. */
+    private static final Map<String, String> TREES = Map.of("sapling", "SAPLING", "pollenFertile", "POLLEN");
+
     private OldStacks() {}
+
+    /** An individual's stack with what the game itself kept beside it: a name from an anvil. */
+    private static ItemStack plainToo(ItemStack individual, CompoundTag tag) {
+        CompoundTag plain = new CompoundTag();
+        for (String key : PLAIN) if (tag.contains(key)) plain.put(key, tag.get(key).copy());
+        if (individual == null || plain.isEmpty()) return individual;
+        ItemStack out = tagged(new ItemStack(individual.getItem(), individual.getCount()), plain);
+        out.applyComponents(individual.getComponentsPatch());
+        return out;
+    }
 
     static ItemBridge.OriginalForm form(String name, Item[] kinds) {
         if (name.endsWith("Bag") || name.endsWith("BagT2")) return (damage, count, tag, registries) -> bag(kinds[0], damage, count, tag, registries);
         String bee = BEES.get(name);
-        if (bee != null) return (damage, count, tag, registries) -> OldBees.stack(bee, count, tag);
+        if (bee != null) return (damage, count, tag, registries) -> plainToo(OldBees.stack(bee, count, tag), tag);
+        String tree = TREES.get(name);
+        if (tree != null) return (damage, count, tag, registries) -> plainToo(OldTrees.stack(tree, count, tag), tag);
         boolean board = name.equals("chipsets"); // the layout and circuits are saved alike in both
         return (damage, count, tag, registries) -> plain(kinds, damage, count, tag, board);
     }

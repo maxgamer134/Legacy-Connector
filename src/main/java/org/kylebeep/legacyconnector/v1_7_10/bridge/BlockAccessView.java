@@ -39,6 +39,10 @@ public final class BlockAccessView implements IBlockAccess {
         this.dz = dz;
     }
 
+    public BlockGetter getter() {
+        return getter;
+    }
+
     public static IBlockAccess of(BlockGetter getter) {
         return getter instanceof LevelAccessor level ? World.mcc$wrap(level) : new BlockAccessView(getter);
     }

@@ -7,16 +7,15 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Calendar;
 import java.util.Collection;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
-import java.util.Set;
 import java.util.function.Supplier;
 import legacyconnector.v1_7_10.forestry.api.apiculture.BeeManager;
 import legacyconnector.v1_7_10.forestry.api.apiculture.DefaultBeeModifier;
 import legacyconnector.v1_7_10.forestry.api.apiculture.EnumBeeChromosome;
 import legacyconnector.v1_7_10.forestry.api.apiculture.IAlleleBeeSpecies;
 import legacyconnector.v1_7_10.forestry.api.apiculture.IAlleleBeeSpeciesCustom;
+import legacyconnector.v1_7_10.forestry.api.apiculture.IApiaristTracker;
 import legacyconnector.v1_7_10.forestry.api.apiculture.IBee;
 import legacyconnector.v1_7_10.forestry.api.apiculture.IBeeGenome;
 import legacyconnector.v1_7_10.forestry.api.apiculture.IBeeHousing;
@@ -26,7 +25,6 @@ import legacyconnector.v1_7_10.forestry.api.apiculture.IBeeRoot;
 import legacyconnector.v1_7_10.forestry.api.apiculture.IJubilanceProvider;
 import legacyconnector.v1_7_10.forestry.api.core.EnumHumidity;
 import legacyconnector.v1_7_10.forestry.api.core.EnumTemperature;
-import legacyconnector.v1_7_10.forestry.api.core.ForestryEvent;
 import legacyconnector.v1_7_10.forestry.api.core.IClimateProvider;
 import legacyconnector.v1_7_10.forestry.api.genetics.EnumTolerance;
 import legacyconnector.v1_7_10.forestry.api.genetics.IAllele;
@@ -45,7 +43,6 @@ import legacyconnector.v1_7_10.forestry.api.genetics.IMutation;
 import legacyconnector.v1_7_10.forestry.api.genetics.IMutationCondition;
 import legacyconnector.v1_7_10.forestry.api.genetics.IMutationCustom;
 import legacyconnector.v1_7_10.net.minecraft.block.Block;
-import legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayer;
 import legacyconnector.v1_7_10.net.minecraft.item.ItemStack;
 import legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound;
 import legacyconnector.v1_7_10.net.minecraft.util.ChunkCoordinates;
@@ -53,10 +50,8 @@ import legacyconnector.v1_7_10.net.minecraft.util.StatCollector;
 import legacyconnector.v1_7_10.net.minecraft.world.World;
 import legacyconnector.v1_7_10.net.minecraft.world.biome.BiomeGenBase;
 import legacyconnector.v1_7_10.net.minecraftforge.common.BiomeDictionary;
-import legacyconnector.v1_7_10.net.minecraftforge.common.MinecraftForge;
 import legacyconnector.v1_7_10.net.minecraftforge.oredict.OreDictionary;
 import org.kylebeep.legacyconnector.compat.forestry.base.IAlleleFactoryBase;
-import org.kylebeep.legacyconnector.compat.forestry.base.IApiaristTrackerBase;
 import org.kylebeep.legacyconnector.compat.forestry.base.IBeeFactoryBase;
 import org.kylebeep.legacyconnector.compat.forestry.base.IBeeMutationCustomBase;
 import org.kylebeep.legacyconnector.compat.forestry.base.IBeeMutationFactoryBase;
@@ -291,7 +286,7 @@ public final class Mutations {
     // ---- the mutation ----
 
     /** Forestry 4.x BeeMutation: two parent species, a result template, a base chance in percent and conditions. */
-    public static final class BeeMutation extends IBeeMutationCustomBase {
+    public static final class BeeMutation extends IBeeMutationCustomBase implements OwnCondition.Conditions {
         final IAlleleSpecies species0, species1;
         final IAllele[] template;
         final int chance;
@@ -313,7 +308,7 @@ public final class Mutations {
         @Override public float getBaseChance() { return chance; }
         @Override public Collection getSpecialConditions() { return special; }
         @Override public boolean isSecret() { return secret; }
-        public List<IMutationCondition> conditions() { return conditions; }
+        @Override public List<IMutationCondition> conditions() { return conditions; }
 
         @Override
         public boolean isPartner(IAllele allele) {
@@ -537,55 +532,14 @@ public final class Mutations {
     // ---- breeding tracker ----
 
     /** Forestry's BreedingTracker and ApiaristTracker, with their names in the file. */
-    public static final class Tracker extends IApiaristTrackerBase {
-        private final Set<String> species = new LinkedHashSet<>(), mutations = new LinkedHashSet<>(), researched = new LinkedHashSet<>();
-        private final Runnable changed;
+    public static final class Tracker extends SavedTracker implements IApiaristTracker {
         private volatile int queens, princesses, drones;
-        private String modeName;
-        /** Whose it is, for the events. */
-        volatile GameProfile player;
-
-        /** What modern Forestry's own housings have told of the same player's bees; its answers count as this one's. */
-        private final Supplier<ModernTracker> modern;
 
         Tracker(Runnable changed, Supplier<ModernTracker> modern) {
-            this.changed = changed;
-            this.modern = modern;
+            super(changed, modern);
         }
 
-        private ModernTracker modern() {
-            ModernTracker m = modern.get();
-            return m == null ? ModernTracker.NONE : m;
-        }
-
-        static String key(IMutation m) {
-            IAllele[] t = m.getTemplate();
-            return m.getAllele0().getUID() + "-" + m.getAllele1().getUID() + "=" + (t != null && t.length > 0 && t[0] != null ? t[0].getUID() : "?");
-        }
-
-        @Override public synchronized String getModeName() { return modeName; }
-
-        @Override
-        public synchronized void setModeName(String n) {
-            modeName = n;
-            changed.run();
-        }
-
-        @Override
-        public int getSpeciesBred() {
-            Set<String> all = new LinkedHashSet<>(modern().species());
-            synchronized (this) {
-                all.addAll(species);
-            }
-            return all.size();
-        }
-
-        @Override
-        public void registerBirth(IIndividual ind) {
-            if (ind == null || ind.getGenome() == null) return;
-            registerSpecies(ind.getGenome().getPrimary());
-            registerSpecies(ind.getGenome().getSecondary());
-        }
+        @Override legacyconnector.v1_7_10.forestry.api.genetics.ISpeciesRoot root() { return BeeManager.beeRoot; }
 
         /** Only a pure bee of a species that nothing is bred from tells its finder something. */
         @Override
@@ -597,59 +551,6 @@ public final class Mutations {
             registerSpecies(primary);
         }
 
-        /** Whether it was new. */
-        private boolean add(Set<String> to, String id) {
-            synchronized (this) {
-                if (!to.add(id)) return false;
-            }
-            changed.run();
-            return true;
-        }
-
-        @Override
-        public void registerSpecies(IAlleleSpecies s) {
-            if (s == null) return;
-            boolean known = modern().knows(s);
-            if (!add(species, s.getUID()) || known) return;
-            modern().learn(s);
-            MinecraftForge.EVENT_BUS.post(new ForestryEvent.SpeciesDiscovered(BeeManager.beeRoot, player, s, this));
-        }
-
-        @Override
-        public void registerMutation(IMutation m) {
-            if (m == null) return;
-            boolean known = modern().knows(m);
-            if (!add(mutations, key(m)) || known) return;
-            modern().learn(m);
-            MinecraftForge.EVENT_BUS.post(new ForestryEvent.MutationDiscovered(BeeManager.beeRoot, player, m, this));
-        }
-
-        @Override
-        public boolean isDiscovered(IMutation m) {
-            return m != null && (knowsItself(m) || modern().knows(m));
-        }
-
-        @Override public boolean isDiscovered(IAlleleSpecies s) { return s != null && (knowsItself(s) || modern().knows(s)); }
-
-        synchronized boolean knowsItself(IMutation m) { return mutations.contains(key(m)) || researched.contains(key(m)); }
-        synchronized boolean knowsItself(IAlleleSpecies s) { return species.contains(s.getUID()); }
-
-        @Override
-        public void researchMutation(IMutation m) {
-            if (m == null || !add(researched, key(m))) return;
-            registerMutation(m);
-            modern().research(m);
-        }
-
-        @Override
-        public boolean isResearched(IMutation m) {
-            if (m == null) return false;
-            synchronized (this) {
-                if (researched.contains(key(m))) return true;
-            }
-            return modern().researched(m);
-        }
-        @Override public void synchToPlayer(EntityPlayer p) { }
         @Override public synchronized void registerQueen(IIndividual i) { queens++; }
         @Override public int getQueenCount() { return queens + modern().queens(); }
 
@@ -678,11 +579,7 @@ public final class Mutations {
             nbt.setInteger("QueensTotal", queens);
             nbt.setInteger("PrincessesTotal", princesses);
             nbt.setInteger("DronesTotal", drones);
-            if (modeName != null && !modeName.isEmpty()) nbt.setString("BMS", modeName);
-            nbt.setString("TYPE", BeeRoot.UID);
-            write(nbt, species, "SpeciesCount", "SD");
-            write(nbt, mutations, "MutationsCount", "MD");
-            write(nbt, researched, "ResearchedCount", "RD");
+            super.encodeToNBT(nbt);
         }
 
         @Override
@@ -690,23 +587,7 @@ public final class Mutations {
             queens = nbt.getInteger("QueensTotal");
             princesses = nbt.getInteger("PrincessesTotal");
             drones = nbt.getInteger("DronesTotal");
-            if (nbt.hasKey("BMS")) modeName = nbt.getString("BMS");
-            read(nbt, species, "SpeciesCount", "SD");
-            read(nbt, mutations, "MutationsCount", "MD");
-            read(nbt, researched, "ResearchedCount", "RD");
-        }
-
-        private static void write(NBTTagCompound nbt, Set<String> ids, String count, String key) {
-            nbt.setInteger(count, ids.size());
-            int i = 0;
-            for (String id : ids) nbt.setString(key + i++, id);
-        }
-
-        private static void read(NBTTagCompound nbt, Set<String> into, String count, String key) {
-            for (int i = 0, n = nbt.getInteger(count); i < n; i++) {
-                String id = nbt.getString(key + i);
-                if (!id.isEmpty()) into.add(id);
-            }
+            super.decodeFromNBT(nbt);
         }
     }
 

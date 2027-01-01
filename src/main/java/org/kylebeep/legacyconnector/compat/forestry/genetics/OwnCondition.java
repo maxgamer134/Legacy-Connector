@@ -7,6 +7,7 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import forestry.api.ForestryRegistries;
 import forestry.api.IForestryApi;
+import forestry.api.arboriculture.ITreeSpecies;
 import forestry.api.core.climate.IClimateProvider;
 import forestry.api.core.genetics.IGenome;
 import forestry.api.core.genetics.IMutation;
@@ -22,6 +23,9 @@ import legacyconnector.v1_7_10.forestry.api.apiculture.IAlleleBeeSpecies;
 import legacyconnector.v1_7_10.forestry.api.apiculture.IBeeGenome;
 import legacyconnector.v1_7_10.forestry.api.apiculture.IBeeHousing;
 import legacyconnector.v1_7_10.forestry.api.apiculture.IBeeMutation;
+import legacyconnector.v1_7_10.forestry.api.arboriculture.IAlleleTreeSpecies;
+import legacyconnector.v1_7_10.forestry.api.arboriculture.ITreeGenome;
+import legacyconnector.v1_7_10.forestry.api.arboriculture.ITreeMutation;
 import legacyconnector.v1_7_10.net.minecraft.world.World;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
@@ -64,6 +68,11 @@ public record OwnCondition(String mutation, int index) implements IMutationCondi
         return registered;
     }
 
+    /** A mutation that keeps its conditions as a list. */
+    interface Conditions {
+        List<legacyconnector.v1_7_10.forestry.api.genetics.IMutationCondition> conditions();
+    }
+
     // ---- writing ----
 
     /** The names of these mutations, in their order: parents and result, and a number for the second of the same. */
@@ -98,12 +107,12 @@ public record OwnCondition(String mutation, int index) implements IMutationCondi
     /** The conditions of a mutation as modern data: modern Forestry's own where it has the same, else the mod's. */
     static JsonArray conditions(legacyconnector.v1_7_10.forestry.api.genetics.IMutation m, String name) {
         JsonArray out = new JsonArray();
-        if (m instanceof Mutations.BeeMutation bee) {
-            for (int i = 0; i < bee.conditions().size(); i++) {
-                JsonObject same = bee.conditions().get(i) instanceof Mutations.DataCondition d ? d.modernJson() : null;
+        if (m instanceof Conditions own) {
+            for (int i = 0; i < own.conditions().size(); i++) {
+                JsonObject same = own.conditions().get(i) instanceof Mutations.DataCondition d ? d.modernJson() : null;
                 out.add(same != null ? same : new OwnCondition(name, i).json());
             }
-        } else if (m instanceof IBeeMutation) {
+        } else if (m instanceof IBeeMutation || m instanceof ITreeMutation) {
             out.add(new OwnCondition(name, WHOLE).json());
         }
         return out;
@@ -113,17 +122,22 @@ public record OwnCondition(String mutation, int index) implements IMutationCondi
 
     private static legacyconnector.v1_7_10.forestry.api.genetics.IMutation find(String name) {
         var known = byName.get(name);
-        if (known != null || !(BeeManager.beeRoot instanceof BeeRoot root)) return known;
-        List<legacyconnector.v1_7_10.forestry.api.genetics.IMutation> all = List.copyOf(root.mutations());
+        if (known != null) return known;
         Map<String, legacyconnector.v1_7_10.forestry.api.genetics.IMutation> made = new HashMap<>();
-        List<String> names = names(all);
-        for (int i = 0; i < names.size(); i++) if (names.get(i) != null) made.put(names.get(i), all.get(i));
+        if (BeeManager.beeRoot instanceof BeeRoot bees) add(made, bees.mutations());
+        if (TreeRoot.INSTANCE != null) add(made, TreeRoot.INSTANCE.mutations());
         byName = made;
         return made.get(name);
     }
 
+    private static void add(Map<String, legacyconnector.v1_7_10.forestry.api.genetics.IMutation> to, List<legacyconnector.v1_7_10.forestry.api.genetics.IMutation> mutations) {
+        List<legacyconnector.v1_7_10.forestry.api.genetics.IMutation> all = List.copyOf(mutations);
+        List<String> names = names(all);
+        for (int i = 0; i < names.size(); i++) if (names.get(i) != null) to.put(names.get(i), all.get(i));
+    }
+
     private legacyconnector.v1_7_10.forestry.api.genetics.IMutationCondition condition() {
-        return find(mutation) instanceof Mutations.BeeMutation bee && index >= 0 && index < bee.conditions().size() ? bee.conditions().get(index) : null;
+        return find(mutation) instanceof Conditions own && index >= 0 && index < own.conditions().size() ? own.conditions().get(index) : null;
     }
 
     /** Modern Forestry looks with the active species of the first genome and the inactive one of the second; those two are the alleles Forestry 4 handed over. */
@@ -132,6 +146,7 @@ public record OwnCondition(String mutation, int index) implements IMutationCondi
         World world = World.mcc$wrap(level);
         if (world == null) return chance;
         try {
+            if (modern.getResult() instanceof ITreeSpecies) return tree(world, level, pos, first, second, climate, chance);
             IAlleleBeeSpecies a0 = ModernGenomes.speciesFor(first.getActiveSpecies().id()), a1 = ModernGenomes.speciesFor(second.getInactiveSpecies().id());
             IBeeGenome g0 = ModernGenomes.toLegacyGenome(first), g1 = ModernGenomes.toLegacyGenome(second);
             if (index == WHOLE) {
@@ -148,6 +163,15 @@ public record OwnCondition(String mutation, int index) implements IMutationCondi
             if (FAILED.compareAndSet(false, true)) AlleleRegistry.LOG.error("The chance of the legacy mutation {} could not be asked (logged once); it does not happen", mutation, e);
             return 0;
         }
+    }
+
+    /** Trees have no housing: the place is that of the leaves. */
+    private float tree(World world, Level level, BlockPos pos, IGenome first, IGenome second, IClimateProvider climate, float chance) {
+        IAlleleTreeSpecies a0 = ModernTrees.speciesFor(first.getActiveSpecies().id()), a1 = ModernTrees.speciesFor(second.getInactiveSpecies().id());
+        ITreeGenome g0 = ModernTrees.toLegacyGenome(first), g1 = ModernTrees.toLegacyGenome(second);
+        if (index == WHOLE) return find(mutation) instanceof ITreeMutation own ? Math.max(0, own.getChance(world, pos.getX(), pos.getY(), pos.getZ(), a0, a1, g0, g1) / 100) : chance;
+        var condition = condition();
+        return condition == null ? chance : chance * condition.getChance(world, pos.getX(), pos.getY(), pos.getZ(), a0, a1, g0, g1, Housings.legacy(climate, world, pos));
     }
 
     static float whole(IBeeMutation own, IBeeHousing housing, IAlleleBeeSpecies a0, IAlleleBeeSpecies a1, IBeeGenome g0, IBeeGenome g1, float modifiers) {

@@ -532,7 +532,7 @@ public final class ModernGenomes {
     static final Map<ResourceLocation, String> MODERN_SPECIES = constants(ForestryBeeSpecies.class);
     static final Map<ResourceLocation, String> MODERN_EFFECTS = constants(ForestryBeeEffects.class);
 
-    private static Map<ResourceLocation, String> constants(Class<?> holder) {
+    static Map<ResourceLocation, String> constants(Class<?> holder) {
         Map<ResourceLocation, String> out = new LinkedHashMap<>();
         for (Field f : holder.getFields()) {
             if (!Modifier.isStatic(f.getModifiers()) || f.getType() != ResourceLocation.class) continue;

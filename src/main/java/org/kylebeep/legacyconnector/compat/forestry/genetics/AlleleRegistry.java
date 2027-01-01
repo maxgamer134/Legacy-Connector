@@ -134,6 +134,7 @@ public final class AlleleRegistry extends IAlleleRegistryBase {
         IAllele a = alleles.get(uid);
         if (a == null) a = deprecated.get(uid);
         if (a == null) a = ModernGenomes.aliasAllele(uid);
+        if (a == null) a = ModernTrees.named(uid);
         return a;
     }
 
@@ -197,7 +198,8 @@ public final class AlleleRegistry extends IAlleleRegistryBase {
 
     @Override
     public ItemStack getMutationNoteStack(com.mojang.authlib.GameProfile researcher, IMutation mutation) {
-        return ModernGenomes.mutationNote(researcher, mutation);
+        return mutation instanceof legacyconnector.v1_7_10.forestry.api.arboriculture.ITreeMutation ? TreeMutation.note(researcher, mutation)
+                : ModernGenomes.mutationNote(researcher, mutation);
     }
 
     @Override
