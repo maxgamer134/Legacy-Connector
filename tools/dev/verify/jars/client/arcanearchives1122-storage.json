@@ -1,0 +1,6 @@
+{"suite": "arcanearchives1122-storage",
+ "jars": [
+  {"line": ["1.12.2", "arcanearchives-0.2.0.25"], "file": "arcanearchives-0.2.0.25-mixins8.jar", "project": "curseforge", "version": "3057332", "size": 4773716, "sha1": "7579a3a3fb22e5b572a9b49e4e36894cf6bbe6a3", "sha512": "57f29850199131bb285fb760ba80f76064ea495326143be0ffed76096c8477ebb13e44f248a9d869490be84f1868a33c48c7e6f0f4a120326362849e68aa2f08", "url": "https://mediafilez.forgecdn.net/files/3057/332/arcanearchives-0.2.0.25-mixins8.jar"},
+  {"line": ["1.12.2", "mysticallib-1.12.2-1.13"], "file": "mysticallib-1.12.2-1.13.0.jar", "project": "curseforge", "version": "3483816", "size": 426226, "sha1": "015d2d3768a3937e64af8bd93b59436603ad790d", "sha512": "ba8adca0491d67dfa9bfad46fdd009206eb192f70034686f7ddf6fb95f21739aabf04e6bbbece61668fb366e466d80c6d6fc1b770df24aadc2fc5f07efb499f4", "url": "https://mediafilez.forgecdn.net/files/3483/816/mysticallib-1.12.2-1.13.0.jar"}
+ ],
+ "missing": []}

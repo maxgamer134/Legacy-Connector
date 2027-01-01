@@ -1,0 +1,1423 @@
+# Arcane Archives 0.2.0.25 (1.12.2), default config, one game start: rows 11, 18 (dispenser), 19 (fluid), 20, 2, 13, 22, 23 of the coverage list.
+# Every row after the first has a new world of its own.
+#   NOPERF=1 tools/dev/verify-client.sh arcanearchives1122-rest
+mods: 1.12.2 arcanearchives-0.2.0.25
+mods: 1.12.2 mysticallib-1.12.2-1.13
+failures: all
+
+# ==================== row 11: raw quartz struck on a block (EventHandler.onLeftClickBlock)
+js load(String(server.getServerDirectory().toAbsolutePath().resolve("../../tools/dev/verify/scenarios/arcane1122.js").normalize().toAbsolutePath()))
+js load(String(server.getServerDirectory().toAbsolutePath().resolve("../../tools/dev/verify/scenarios/arcane1122-more.js").normalize().toAbsolutePath()))
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle true
+cmd /fill -12 149 -12 12 149 8 minecraft:bedrock
+cmd /fill -12 150 -12 12 154 8 minecraft:air
+cmd /gamemode survival @s
+cmd /clear @s
+slot 0
+cmd /tp @s 0.5 150 0.5 180 30
+wait 20
+js K.day=server.overworld().getDayTime(); K.day
+expect ^loaded arcanearchives=true chest=true$ :: loaded("arcanearchives")
+js function cfg(){var c=T(AA+"config.ConfigHandler").serverSideConfig;return "config "+c.ChanceForSliverCluster+" "+c.ChanceForSliverSingle+" "+c.AmountGeneratedOnSliverClusterMinimum+" "+c.AmountGeneratedOnSliverClusterMaximum;} cfg()
+expect ^config 20 40 8 24$ :: cfg()
+js sGive(0,":raw_quartz",64)
+wait 5
+js function tally(){var r=onServer(function(l,p){var s=has(p,":quartz_sliver"),w=item(":quartz_sliver");lying(l).forEach(function(e){if(e.getItem().getItem()==w)s+=e.getItem().getCount();});return has(p,":raw_quartz")+" "+s;}).split(" ");K.rec.push([+r[0],+r[1]]);return "quartz "+r[0]+" slivers "+r[1];}
+js K.rec=[]; tally()
+js cLook(0,149,-2,0.5,1,0.5)
+wait 3
+shot slivers-before
+button 0 2
+wait 6
+js tally()
+button 0 2
+wait 6
+js tally()
+button 0 2
+wait 6
+js tally()
+button 0 2
+wait 6
+js tally()
+button 0 2
+wait 6
+js tally()
+button 0 2
+wait 6
+js tally()
+button 0 2
+wait 6
+js tally()
+button 0 2
+wait 6
+js tally()
+button 0 2
+wait 6
+js tally()
+button 0 2
+wait 6
+js tally()
+button 0 2
+wait 6
+js tally()
+button 0 2
+wait 6
+js tally()
+button 0 2
+wait 6
+js tally()
+button 0 2
+wait 6
+js tally()
+button 0 2
+wait 6
+js tally()
+shot slivers-lying
+button 0 2
+wait 6
+js tally()
+button 0 2
+wait 6
+js tally()
+button 0 2
+wait 6
+js tally()
+button 0 2
+wait 6
+js tally()
+button 0 2
+wait 6
+js tally()
+button 0 2
+wait 6
+js tally()
+button 0 2
+wait 6
+js tally()
+button 0 2
+wait 6
+js tally()
+button 0 2
+wait 6
+js tally()
+button 0 2
+wait 6
+js tally()
+button 0 2
+wait 6
+js tally()
+button 0 2
+wait 6
+js tally()
+button 0 2
+wait 6
+js tally()
+button 0 2
+wait 6
+js tally()
+button 0 2
+wait 6
+js tally()
+button 0 2
+wait 6
+js tally()
+button 0 2
+wait 6
+js tally()
+button 0 2
+wait 6
+js tally()
+button 0 2
+wait 6
+js tally()
+button 0 2
+wait 6
+js tally()
+button 0 2
+wait 6
+js tally()
+button 0 2
+wait 6
+js tally()
+button 0 2
+wait 6
+js tally()
+button 0 2
+wait 6
+js tally()
+button 0 2
+wait 6
+js tally()
+button 0 2
+wait 6
+js tally()
+button 0 2
+wait 6
+js tally()
+button 0 2
+wait 6
+js tally()
+button 0 2
+wait 6
+js tally()
+button 0 2
+wait 6
+js tally()
+button 0 2
+wait 6
+js tally()
+button 0 2
+wait 6
+js tally()
+button 0 2
+wait 6
+js tally()
+button 0 2
+wait 6
+js tally()
+button 0 2
+wait 6
+js tally()
+button 0 2
+wait 6
+js tally()
+button 0 2
+wait 6
+js tally()
+button 0 2
+wait 6
+js tally()
+button 0 2
+wait 6
+js tally()
+button 0 2
+wait 6
+js tally()
+button 0 2
+wait 6
+js tally()
+button 0 2
+wait 6
+js tally()
+button 0 2
+wait 6
+js tally()
+button 0 2
+wait 6
+js tally()
+button 0 2
+wait 6
+js tally()
+button 0 2
+wait 6
+js tally()
+button 0 2
+wait 6
+js tally()
+button 0 2
+wait 6
+js tally()
+button 0 2
+wait 6
+js tally()
+button 0 2
+wait 6
+js tally()
+button 0 2
+wait 6
+js tally()
+button 0 2
+wait 6
+js tally()
+button 0 2
+wait 6
+js tally()
+button 0 2
+wait 6
+js tally()
+button 0 2
+wait 6
+js tally()
+button 0 2
+wait 6
+js tally()
+button 0 2
+wait 6
+js tally()
+button 0 2
+wait 6
+js tally()
+button 0 2
+wait 6
+js tally()
+button 0 2
+wait 6
+js tally()
+button 0 2
+wait 6
+js tally()
+button 0 2
+wait 6
+js tally()
+button 0 2
+wait 6
+js tally()
+button 0 2
+wait 6
+js tally()
+button 0 2
+wait 6
+js tally()
+button 0 2
+wait 6
+js tally()
+button 0 2
+wait 6
+js tally()
+button 0 2
+wait 6
+js tally()
+button 0 2
+wait 6
+js tally()
+button 0 2
+wait 6
+js tally()
+button 0 2
+wait 6
+js tally()
+button 0 2
+wait 6
+js tally()
+button 0 2
+wait 6
+js tally()
+button 0 2
+wait 6
+js tally()
+button 0 2
+wait 6
+js tally()
+button 0 2
+wait 6
+js tally()
+button 0 2
+wait 6
+js tally()
+button 0 2
+wait 6
+js tally()
+button 0 2
+wait 6
+js tally()
+button 0 2
+wait 6
+js tally()
+button 0 2
+wait 6
+js tally()
+button 0 2
+wait 6
+js tally()
+button 0 2
+wait 6
+js tally()
+button 0 2
+wait 6
+js tally()
+button 0 2
+wait 6
+js tally()
+wait 20
+js tally()
+js function rolls(){var none=0,one=0,cl=0,bad=[],sizes=[];for(var i=1;i<K.rec.length;i++){var q=K.rec[i-1][0]-K.rec[i][0],s=K.rec[i][1]-K.rec[i-1][1];if(q==0&&s==0)none++;else if(q==0&&s==1)one++;else if(q==1&&s>=8&&s<=23){cl++;sizes.push(s);}else bad.push(i+":"+q+"/"+s);}var o="rolls "+(K.rec.length-1)+" none "+none+" single "+one+" cluster "+cl+" bad "+bad.length+" sizes "+sizes.join(",")+" "+bad.join(" ");log.info("ARC "+o);return o;} rolls()
+expect ^rolls 101 none [1-9]\d* single [1-9]\d* cluster [1-9]\d* bad 0  :: rolls()
+js K.end=sAll(":raw_quartz")+" "+sAll(":quartz_sliver"); K.end
+reload
+wait 60
+expect ^true$ :: sAll(":raw_quartz")+" "+sAll(":quartz_sliver") == K.end
+expect ^day runs true :: dayRuns()
+
+# ==================== row 18: the radiant amphora in a dispenser (DispenseAmphora)
+newworld minecraft:flat
+wait 60
+js load(String(server.getServerDirectory().toAbsolutePath().resolve("../../tools/dev/verify/scenarios/arcane1122.js").normalize().toAbsolutePath()))
+js load(String(server.getServerDirectory().toAbsolutePath().resolve("../../tools/dev/verify/scenarios/arcane1122-more.js").normalize().toAbsolutePath()))
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle true
+cmd /fill -12 149 -12 12 149 8 minecraft:bedrock
+cmd /fill -12 150 -12 12 154 8 minecraft:air
+cmd /gamemode survival @s
+cmd /clear @s
+slot 0
+cmd /tp @s 0.5 150 0.5 180 30
+wait 20
+js K.day=server.overworld().getDayTime(); K.day
+expect ^loaded arcanearchives=true chest=true$ :: loaded("arcanearchives")
+slot 0
+js sGive(0,":radiant_tank",1)
+wait 5
+js cLook(0,149,-2,0.5,1,0.5)
+wait 3
+button 1 2
+wait 12
+expect ^filled 4000$ :: sFluid(0,150,-2,"minecraft:water",4000)
+slot 0
+js sGive(0,":radiant_amphora",1)
+wait 5
+js sShift(true)
+wait 5
+js cLook(0,150,-2,0.5,0.5,0.5)
+wait 3
+button 1 2
+wait 10
+js sShift(false)
+wait 5
+expect homeTank :: sTag(0)
+# the dispenser faces north, away from the player; glass keeps the water in one cell
+cmd /setblock 3 150 -2 minecraft:dispenser[facing=north]
+cmd /setblock 2 150 -3 minecraft:glass
+cmd /setblock 4 150 -3 minecraft:glass
+cmd /setblock 3 150 -4 minecraft:glass
+cmd /setblock 3 151 -2 minecraft:lever[face=floor,facing=north]
+slot 0
+cmd /tp @s 3.5 150 0.5 180 30
+wait 10
+js cLook(3,150,-2,0.5,0.5,1.0)
+wait 3
+button 1 2
+wait 10
+js cScreen()
+js cShift(":radiant_amphora")
+wait 5
+close
+wait 5
+expect ^box :radiant_amphora\*1 .*linked true :: sBox(3,150,-2)
+slot 1
+js sGive(1,"air",1)
+wait 5
+# lever on: water stands before the dispenser, 3000 are left, the amphora stays inside
+js cLook(3,151,-2,0.5,0.15,0.5)
+wait 3
+button 1 2
+wait 20
+expect ^water$ :: sName(3,150,-3)
+expect ^tank water 3000 of 16000 :: sTank(0,150,-2)
+expect ^box :radiant_amphora\*1 .*linked true :: sBox(3,150,-2)
+expect ^lying nothing$ :: sDrops()
+shot dispenser-poured
+# off, then on: the water goes back into the tank
+js cLook(3,151,-2,0.5,0.15,0.5)
+wait 3
+button 1 2
+wait 20
+js cLook(3,151,-2,0.5,0.15,0.5)
+wait 3
+button 1 2
+wait 20
+wait 20
+expect ^air$ :: sName(3,150,-3)
+expect ^tank water 4000 of 16000 :: sTank(0,150,-2)
+expect ^box :radiant_amphora\*1 .*linked true :: sBox(3,150,-2)
+expect ^lying nothing$ :: sDrops()
+shot dispenser-taken
+# a stone before it: nothing happens
+cmd /setblock 3 150 -3 minecraft:stone
+js cLook(3,151,-2,0.5,0.15,0.5)
+wait 3
+button 1 2
+wait 20
+js cLook(3,151,-2,0.5,0.15,0.5)
+wait 3
+button 1 2
+wait 20
+expect ^stone$ :: sName(3,150,-3)
+expect ^tank water 4000 of 16000 :: sTank(0,150,-2)
+expect ^box :radiant_amphora\*1 .*linked true :: sBox(3,150,-2)
+expect ^lying nothing$ :: sDrops()
+# after closing and opening the world it pours again
+cmd /setblock 3 150 -3 minecraft:air
+reload
+wait 60
+expect ^box :radiant_amphora\*1 .*linked true :: sBox(3,150,-2)
+cmd /tp @s 3.5 150 0.5 180 30
+wait 10
+slot 1
+js cLook(3,151,-2,0.5,0.15,0.5)
+wait 3
+button 1 2
+wait 20
+js cLook(3,151,-2,0.5,0.15,0.5)
+wait 3
+button 1 2
+wait 20
+expect ^water$ :: sName(3,150,-3)
+expect ^tank water 3000 of 16000 :: sTank(0,150,-2)
+shot dispenser-again
+expect ^day runs true :: dayRuns()
+
+# ==================== row 19: the fluid slot of the devouring charm (ContainerDevouringCharm)
+newworld minecraft:flat
+wait 60
+js load(String(server.getServerDirectory().toAbsolutePath().resolve("../../tools/dev/verify/scenarios/arcane1122.js").normalize().toAbsolutePath()))
+js load(String(server.getServerDirectory().toAbsolutePath().resolve("../../tools/dev/verify/scenarios/arcane1122-more.js").normalize().toAbsolutePath()))
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle true
+cmd /fill -12 149 -12 12 149 8 minecraft:bedrock
+cmd /fill -12 150 -12 12 154 8 minecraft:air
+cmd /gamemode survival @s
+cmd /clear @s
+slot 0
+cmd /tp @s 0.5 150 0.5 180 30
+wait 20
+js K.day=server.overworld().getDayTime(); K.day
+expect ^loaded arcanearchives=true chest=true$ :: loaded("arcanearchives")
+js sGive(0,":devouring_charm",1)
+wait 5
+js sGive(9,"water_bucket",1)
+wait 5
+js sGive(10,"lava_bucket",1)
+wait 5
+js sGive(11,":radiant_amphora",1)
+wait 5
+cmd /tp @s 0.5 150 0.5 180 -60
+wait 10
+button 1 2
+wait 15
+js cScreen()
+expect slots 49$ :: cScreen()
+# a water bucket by two clicks
+js cPress(18,173,0)
+wait 5
+js cPress(90,79,0)
+wait 8
+expect [ :]36=bucket\*1.*\| mouse -$ :: sMenu()
+expect [ :]36=bucket\*1.*\| mouse -$ :: cMenu()
+shot charm-water
+# a lava bucket by shift click: the empty bucket that lay there goes back to the player first
+js cShift("lava_bucket",0,36)
+wait 8
+expect [ :]36=bucket\*1 :: sMenu()
+expect ^all lava_bucket 0$ :: sAll("lava_bucket")
+js sMenu()
+js cMenu()
+# the amphora: shift click empties the slot into the bag and leaves the amphora where it is
+js cShift(":radiant_amphora",0,36)
+wait 8
+expect ^(?!.*[ :]36=).*[ :]2=:radiant_amphora\*1 :: sMenu()
+expect ^all bucket 2$ :: sAll("bucket")
+# by click: the slot does not take it
+js cPress(54,173,0)
+wait 5
+js cPress(90,79,0)
+wait 8
+expect ^(?!.*[ :]36=).*mouse :radiant_amphora\*1$ :: sMenu()
+js cPress(54,173,0)
+wait 5
+close
+wait 5
+js sGive(12,"water_bucket",1)
+wait 5
+cmd /tp @s 0.5 150 0.5 180 -60
+wait 10
+button 1 2
+wait 15
+js cShift("water_bucket",0,36)
+wait 8
+expect [ :]36=bucket\*1 :: sMenu()
+# closing gives back what lies in the slot
+close
+wait 10
+js sInv()
+expect ^all bucket 3 all water_bucket 0$ :: sAll("bucket")+" "+sAll("water_bucket")
+expect ^all :radiant_amphora 1$ :: sAll(":radiant_amphora")
+reload
+wait 60
+expect ^all bucket 3 all water_bucket 0$ :: sAll("bucket")+" "+sAll("water_bucket")
+expect ^day runs true :: dayRuns()
+
+# ==================== row 20: the scepter of revelation (ScepterRevelationItem.onItemUseFirst); name box and routing button of row 2
+newworld minecraft:flat
+wait 60
+js load(String(server.getServerDirectory().toAbsolutePath().resolve("../../tools/dev/verify/scenarios/arcane1122.js").normalize().toAbsolutePath()))
+js load(String(server.getServerDirectory().toAbsolutePath().resolve("../../tools/dev/verify/scenarios/arcane1122-more.js").normalize().toAbsolutePath()))
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle true
+cmd /fill -12 149 -12 12 149 8 minecraft:bedrock
+cmd /fill -12 150 -12 12 154 8 minecraft:air
+cmd /gamemode survival @s
+cmd /clear @s
+slot 0
+cmd /tp @s 0.5 150 0.5 180 30
+wait 20
+js K.day=server.overworld().getDayTime(); K.day
+expect ^loaded arcanearchives=true chest=true$ :: loaded("arcanearchives")
+cmd /tp @s 0.5 150 0.5 180 30
+wait 10
+slot 0
+js sGive(0,":radiant_chest",1)
+wait 5
+js cLook(0,149,-2,0.5,1,0.5)
+wait 3
+button 1 2
+wait 12
+cmd /tp @s 2.5 150 0.5 180 30
+wait 10
+slot 0
+js sGive(0,":radiant_trove",1)
+wait 5
+js cLook(2,149,-2,0.5,1,0.5)
+wait 3
+button 1 2
+wait 12
+cmd /tp @s -1.5 150 0.5 180 30
+wait 10
+slot 0
+js sGive(0,":radiant_tank",1)
+wait 5
+js cLook(-2,149,-2,0.5,1,0.5)
+wait 3
+button 1 2
+wait 12
+cmd /tp @s 4.5 150 0.5 180 30
+wait 10
+slot 0
+js sGive(0,":radiant_crafting_table",1)
+wait 5
+js cLook(4,149,-2,0.5,1,0.5)
+wait 3
+button 1 2
+wait 12
+cmd /tp @s -3.5 150 0.5 180 30
+wait 10
+slot 0
+js sGive(0,":radiant_resonator",1)
+wait 5
+js cLook(-4,149,-2,0.5,1,0.5)
+wait 3
+button 1 2
+wait 12
+cmd /tp @s 6.5 150 0.5 180 30
+wait 10
+slot 0
+js sGive(0,":monitoring_crystal",1)
+wait 5
+js cLook(6,149,-2,0.5,1,0.5)
+wait 3
+button 1 2
+wait 12
+js sBlock(0,150,-2)+" / "+sBlock(6,150,-2)
+cmd /tp @s 0.5 150 0.5 180 30
+wait 10
+slot 1
+js sGive(1,":scepter_revelation",1)
+wait 5
+js mark()
+js cLook(0,150,-2,0.5,0.5,0.5)
+wait 3
+button 1 2
+wait 10
+js said()
+expect Unnamed Radiant Chest\. :: said()
+expect Has 54 slots free\. :: said()
+expect ^SCREEN none :: cScreen()
+shot revelation-chest chat
+cmd /tp @s 2.5 150 0.5 180 30
+wait 10
+slot 1
+js sGive(1,":scepter_revelation",1)
+wait 5
+js mark()
+js cLook(2,150,-2,0.5,0.5,0.5)
+wait 3
+button 1 2
+wait 10
+js said()
+expect Radiant Trove has no associated item\. :: said()
+expect Contains 0/32768 items\. :: said()
+expect ^(?!.*storage upgrade) :: said()
+expect ^SCREEN none :: cScreen()
+cmd /tp @s -1.5 150 0.5 180 30
+wait 10
+slot 1
+js sGive(1,":scepter_revelation",1)
+wait 5
+js mark()
+js cLook(-2,150,-2,0.5,0.5,0.5)
+wait 3
+button 1 2
+wait 10
+js said()
+expect Radiant Tank is empty\. :: said()
+expect Fluid capacity is currently 0/16000\. :: said()
+expect ^SCREEN none :: cScreen()
+cmd /tp @s 4.5 150 0.5 180 30
+wait 10
+slot 1
+js sGive(1,":scepter_revelation",1)
+wait 5
+js mark()
+js cLook(4,150,-2,0.5,0.5,0.5)
+wait 3
+button 1 2
+wait 10
+js said()
+expect Radiant Crafting table is empty\. :: said()
+expect ^SCREEN none :: cScreen()
+cmd /tp @s -3.5 150 0.5 180 30
+wait 10
+slot 1
+js sGive(1,":scepter_revelation",1)
+wait 5
+js mark()
+js cLook(-4,150,-2,0.5,0.5,0.5)
+wait 3
+button 1 2
+wait 10
+js said()
+expect Radiant Resonator current progress: \d+% :: said()
+expect Current status: Resonating\. :: said()
+expect ^SCREEN none :: cScreen()
+shot revelation-resonator chat
+cmd /tp @s 6.5 150 0.5 180 30
+wait 10
+slot 1
+js sGive(1,":scepter_revelation",1)
+wait 5
+js mark()
+# it hangs at the floor: its box is the lowest 4 hundredths of the block
+js cLook(6,150,-2,0.49,0.02,0.5)
+wait 3
+button 1 2
+wait 10
+js said()
+expect Monitoring Crystal is facing down\. :: said()
+expect ^SCREEN none :: cScreen()
+# fill them
+js sPipe(0,150,-2,"UP","cobblestone",300)
+js sPipe(2,150,-2,"UP","redstone",100)
+js sFluid(-2,150,-2,"minecraft:lava",3000)
+cmd /setblock -4 151 -2 minecraft:stone
+cmd /tp @s 4.5 150 0.5 180 30
+wait 10
+js sGive(2,"stick",1)
+wait 5
+slot 8
+js sGive(8,"air",1)
+wait 5
+js cLook(4,150,-2,0.5,0.5,0.5)
+wait 3
+button 1 2
+wait 10
+js cScreen()
+js cClick(slotWith(mc.player,"stick"),0)
+wait 5
+js cClick(1,0)
+wait 5
+js cMenu()
+close
+wait 5
+# the chest gets its name in its own screen (the name field is at 53,238)
+cmd /tp @s 0.5 150 0.5 180 30
+wait 10
+slot 8
+js cLook(0,150,-2,0.5,0.5,0.5)
+wait 3
+button 1 2
+wait 10
+js cPress(97,243,0)
+wait 5
+type oakbox
+wait 5
+js cScreen()
+shot chest-name
+close
+wait 10
+cmd /tp @s 0.5 150 0.5 180 30
+wait 10
+slot 1
+js sGive(1,":scepter_revelation",1)
+wait 5
+js mark()
+js cLook(0,150,-2,0.5,0.5,0.5)
+wait 3
+button 1 2
+wait 10
+js said()
+expect Radiant Chest named: oakbox\. :: said()
+expect Has 52 slots free\. :: said()
+expect ^SCREEN none :: cScreen()
+cmd /tp @s 2.5 150 0.5 180 30
+wait 10
+slot 1
+js sGive(1,":scepter_revelation",1)
+wait 5
+js mark()
+js cLook(2,150,-2,0.5,0.5,0.5)
+wait 3
+button 1 2
+wait 10
+js said()
+expect Radiant Trove is set to store Redstone( Dust)?\. :: said()
+expect Contains 100/32768 items\. :: said()
+expect ^SCREEN none :: cScreen()
+shot revelation-trove chat
+cmd /tp @s -1.5 150 0.5 180 30
+wait 10
+slot 1
+js sGive(1,":scepter_revelation",1)
+wait 5
+js mark()
+js cLook(-2,150,-2,0.5,0.5,0.5)
+wait 3
+button 1 2
+wait 10
+js said()
+expect Radiant Tank is storing Lava\. :: said()
+expect Fluid capacity is currently 3000/16000\. :: said()
+expect ^SCREEN none :: cScreen()
+shot revelation-tank chat
+cmd /tp @s 4.5 150 0.5 180 30
+wait 10
+slot 1
+js sGive(1,":scepter_revelation",1)
+wait 5
+js mark()
+js cLook(4,150,-2,0.5,0.5,0.5)
+wait 3
+button 1 2
+wait 10
+js said()
+expect Radiant Crafting table contains: Stick\. :: said()
+expect ^SCREEN none :: cScreen()
+cmd /tp @s -3.5 150 0.5 180 30
+wait 10
+slot 1
+js sGive(1,":scepter_revelation",1)
+wait 5
+js mark()
+js cLook(-4,150,-2,0.5,0.5,0.5)
+wait 3
+button 1 2
+wait 10
+js said()
+expect Current status: Obstructed\. :: said()
+expect ^SCREEN none :: cScreen()
+# the routing button of the chest (161,236, 12 by 12)
+js function route(){return onServer(function(l,p){return "route "+tile(l,0,150,-2).getRoutingType();});} K.r0=route(); K.r0
+cmd /tp @s 0.5 150 0.5 180 30
+wait 10
+slot 8
+js cLook(0,150,-2,0.5,0.5,0.5)
+wait 3
+button 1 2
+wait 10
+js cPress(167,242,0)
+wait 10
+expect ^true$ :: route() != K.r0
+js K.r1=route(); K.r1
+js cMove(170,242)
+wait 3
+shot routing-button
+close
+wait 5
+cmd /tp @s 0.5 150 0.5 180 30
+wait 10
+cmd /tp @s 0.5 150 0.5 180 20
+wait 10
+shot revelation-row
+reload
+wait 60
+cmd /tp @s 0.5 150 0.5 180 30
+wait 10
+slot 1
+js sGive(1,":scepter_revelation",1)
+wait 5
+js mark()
+js cLook(0,150,-2,0.5,0.5,0.5)
+wait 3
+button 1 2
+wait 10
+js said()
+expect Radiant Chest named: oakbox\. :: said()
+expect Has 52 slots free\. :: said()
+expect ^SCREEN none :: cScreen()
+cmd /tp @s 2.5 150 0.5 180 30
+wait 10
+slot 1
+js sGive(1,":scepter_revelation",1)
+wait 5
+js mark()
+js cLook(2,150,-2,0.5,0.5,0.5)
+wait 3
+button 1 2
+wait 10
+js said()
+expect Contains 100/32768 items\. :: said()
+expect ^SCREEN none :: cScreen()
+cmd /tp @s -1.5 150 0.5 180 30
+wait 10
+slot 1
+js sGive(1,":scepter_revelation",1)
+wait 5
+js mark()
+js cLook(-2,150,-2,0.5,0.5,0.5)
+wait 3
+button 1 2
+wait 10
+js said()
+expect Fluid capacity is currently 3000/16000\. :: said()
+expect ^SCREEN none :: cScreen()
+expect ^true$ :: route() == K.r1
+expect ^day runs true :: dayRuns()
+
+# ==================== rows 2 and 13: drag, double click, number key in the radiant chest; the manifest's sort, search and tracking
+newworld minecraft:flat
+wait 60
+js load(String(server.getServerDirectory().toAbsolutePath().resolve("../../tools/dev/verify/scenarios/arcane1122.js").normalize().toAbsolutePath()))
+js load(String(server.getServerDirectory().toAbsolutePath().resolve("../../tools/dev/verify/scenarios/arcane1122-more.js").normalize().toAbsolutePath()))
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle true
+cmd /fill -12 149 -12 12 149 8 minecraft:bedrock
+cmd /fill -12 150 -12 12 154 8 minecraft:air
+cmd /gamemode survival @s
+cmd /clear @s
+slot 0
+cmd /tp @s 0.5 150 0.5 180 30
+wait 20
+js K.day=server.overworld().getDayTime(); K.day
+expect ^loaded arcanearchives=true chest=true$ :: loaded("arcanearchives")
+slot 0
+js sGive(0,":radiant_chest",1)
+wait 5
+js cLook(0,149,-2,0.5,1,0.5)
+wait 3
+button 1 2
+wait 12
+slot 8
+js sGive(8,"air",1)
+wait 5
+js sGive(0,"cobblestone",64)
+wait 5
+js cLook(0,150,-2,0.5,0.5,0.5)
+wait 3
+button 1 2
+wait 10
+js cScreen()
+js cPress(24,208,0)
+wait 5
+# left button held over three empty slots: 21 each, 1 stays on the mouse
+js cDrag([[24,24],[24,24],[42,24],[60,24],[60,24]],0)
+wait 10
+expect 0=cobblestone\*21 1=cobblestone\*21 2=cobblestone\*21 .*mouse cobblestone\*1$ :: sMenu()
+expect 0=cobblestone\*21 1=cobblestone\*21 2=cobblestone\*21 .*mouse cobblestone\*1$ :: cMenu()
+shot chest-drag
+js cPress(24,42,0)
+wait 10
+# double click on a stack collects all of it on the mouse
+js cDouble(24,24)
+wait 10
+js cMenu()
+expect mouse cobblestone\*64$ :: sMenu()
+js cPress(24,24,0)
+wait 10
+expect 0=cobblestone\*64 :: sMenu()
+expect ^all cobblestone 0$ :: sAll("cobblestone")
+# number key 1 over a chest slot. By reading, the screen may keep its own hovered slot; printed, not judged
+js cMove(24,24)
+wait 5
+key 49
+wait 10
+js "after key 1: "+sMenu()
+close
+wait 5
+js sClear()
+js sPipe(0,150,-2,"UP","iron_ingot",70)
+js sPipe(0,150,-2,"UP","diamond",256)
+js onServer(function(l,p){var h=l.getCapability(CAP.ItemHandler.BLOCK,at(0,150,-2),null),w=item("cobblestone");for(var i=0;i<h.getSlots();i++){var s=h.getStackInSlot(i);if(s.getItem()==w)h.extractItem(i,s.getCount(),false);}var r=new IS(w,5);for(var i=0;i<h.getSlots()&&!r.isEmpty();i++)r=h.insertItem(i,r,false);return holds(l,0,150,-2);})
+wait 40
+slot 0
+js sGive(0,":manifest",1)
+wait 5
+cmd /tp @s 0.5 150 0.5 180 -60
+wait 10
+button 1 2
+wait 20
+js cScreen()
+js listed()
+js K.orders=[]; function order(){var s=listed().replace(/\*\d+/g,"");K.orders.push(s);return s;}
+js cPress(119,17,0)
+wait 10
+js order()
+shot manifest-order-0
+js cPress(137,17,0)
+wait 10
+js order()
+shot manifest-order-1
+js cPress(119,17,0)
+wait 10
+js order()
+shot manifest-order-2
+js cPress(137,17,0)
+wait 10
+js order()
+shot manifest-order-3
+js K.orders.join(" | ")
+expect ^4$ :: K.orders.filter(function(v,i,a){return a.indexOf(v)==i;}).length
+expect manifest cobblestone diamond iron_ingot :: K.orders.join(" | ")
+expect manifest diamond iron_ingot cobblestone :: K.orders.join(" | ")
+# the search field
+js cPress(57,18,0)
+wait 3
+type iron
+wait 10
+expect ^manifest iron_ingot\*70\s*$ :: listed()
+shot manifest-search
+js cTrack("iron_ingot")
+wait 10
+js cScreen()
+js cTracked()
+expect ^tracked 1$ :: cTracked()
+# the same item once more takes the tracking back
+close
+wait 5
+button 1 2
+wait 20
+js cTrack("iron_ingot")
+wait 10
+js cTracked()
+close
+wait 5
+reload
+wait 60
+expect cobblestone\*5( |$) :: sHolds(0,150,-2)
+expect ^day runs true :: dayRuns()
+
+# ==================== row 22: /brazier, /tiles, /rebuild_network, /hive
+newworld minecraft:flat
+wait 60
+js load(String(server.getServerDirectory().toAbsolutePath().resolve("../../tools/dev/verify/scenarios/arcane1122.js").normalize().toAbsolutePath()))
+js load(String(server.getServerDirectory().toAbsolutePath().resolve("../../tools/dev/verify/scenarios/arcane1122-more.js").normalize().toAbsolutePath()))
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle true
+cmd /fill -12 149 -12 12 149 8 minecraft:bedrock
+cmd /fill -12 150 -12 12 154 8 minecraft:air
+cmd /gamemode survival @s
+cmd /clear @s
+slot 0
+cmd /tp @s 0.5 150 0.5 180 30
+wait 20
+js K.day=server.overworld().getDayTime(); K.day
+expect ^loaded arcanearchives=true chest=true$ :: loaded("arcanearchives")
+cmd /tp @s 0.5 150 0.5 180 30
+wait 10
+slot 0
+js sGive(0,":radiant_chest",1)
+wait 5
+js cLook(0,149,-2,0.5,1,0.5)
+wait 3
+button 1 2
+wait 12
+cmd /tp @s 2.5 150 0.5 180 30
+wait 10
+slot 0
+js sGive(0,":radiant_trove",1)
+wait 5
+js cLook(2,149,-2,0.5,1,0.5)
+wait 3
+button 1 2
+wait 12
+cmd /tp @s -1.5 150 0.5 180 30
+wait 10
+slot 0
+js sGive(0,":radiant_tank",1)
+wait 5
+js cLook(-2,149,-2,0.5,1,0.5)
+wait 3
+button 1 2
+wait 12
+cmd /tp @s 4.5 150 0.5 180 30
+wait 10
+slot 0
+js sGive(0,":brazier_of_hoarding",1)
+wait 5
+js cLook(4,149,-2,0.5,1,0.5)
+wait 3
+button 1 2
+wait 12
+js sPipe(0,150,-2,"UP","cobblestone",100)
+wait 60
+cmd /tp @s 0.5 150 0.5 180 30
+wait 10
+slot 8
+js sGive(8,"air",1)
+wait 5
+js mark()
+cmd /brazier
+wait 10
+js said()
+expect Can't trace an empty hand\. :: said()
+slot 0
+js sGive(0,"cobblestone",5)
+wait 5
+js mark()
+cmd /brazier
+wait 10
+js said()
+expect Total number of potential targets: [1-9] :: said()
+expect Entry #1 .*RadiantChestTileEntity weight: \d+ pos: 0,150,-2 :: said()
+cmd /tp @s 0.5 150 1.5 180 20
+wait 10
+shot brazier-weights
+js mark()
+cmd /tiles
+wait 10
+js said()
+expect There are 4 in your network\. :: said()
+expect RadiantChestTileEntity in dim: 0@0,150,-2 and loaded which resolves properly and is valid and is part of your subnetwork :: said()
+expect ^(?!.*does not resolve)(?!.*is invalid) :: said()
+shot tiles-rays
+js mark()
+cmd /tiles mine
+wait 10
+js said()
+expect There are 4 in your network\. :: said()
+js mark()
+cmd /tiles manifest
+wait 10
+js said()
+expect Filtering to manifest tiles only :: said()
+js mark()
+cmd /tiles hive
+wait 10
+js said()
+expect You're not part of a hive! :: said()
+js mark()
+cmd /hive
+wait 10
+js said()
+expect You are not in a hive\. :: said()
+js mark()
+cmd /rebuild_network
+wait 10
+js said()
+expect Cleared all your network tiles\. :: said()
+expect Placed 4 Immanence Tile Entities back into the incoming queue\. :: said()
+wait 100
+js mark()
+cmd /tiles
+wait 10
+js said()
+expect There are 4 in your network\. :: said()
+expect RadiantChestTileEntity in dim: 0@0,150,-2 and loaded which resolves properly and is valid and is part of your subnetwork :: said()
+expect ^(?!.*does not resolve)(?!.*is invalid) :: said()
+reload
+wait 60
+wait 100
+js mark()
+cmd /tiles
+wait 10
+js said()
+expect There are 4 in your network\. :: said()
+expect RadiantChestTileEntity in dim: 0@0,150,-2 and loaded which resolves properly and is valid and is part of your subnetwork :: said()
+expect ^(?!.*does not resolve)(?!.*is invalid) :: said()
+expect ^all cobblestone 5$ :: sAll("cobblestone")
+expect ^day runs true :: dayRuns()
+
+# ==================== row 23a: the Tome of Arcana from a broken bookshelf, once (EventHandler.givePlayerBookMaybe)
+newworld minecraft:flat
+wait 60
+js load(String(server.getServerDirectory().toAbsolutePath().resolve("../../tools/dev/verify/scenarios/arcane1122.js").normalize().toAbsolutePath()))
+js load(String(server.getServerDirectory().toAbsolutePath().resolve("../../tools/dev/verify/scenarios/arcane1122-more.js").normalize().toAbsolutePath()))
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle true
+cmd /fill -12 149 -12 12 149 8 minecraft:bedrock
+cmd /fill -12 150 -12 12 154 8 minecraft:air
+cmd /gamemode survival @s
+cmd /clear @s
+slot 0
+cmd /tp @s 0.5 150 0.5 180 30
+wait 20
+js K.day=server.overworld().getDayTime(); K.day
+expect ^loaded arcanearchives=true chest=true$ :: loaded("arcanearchives")
+cmd /setblock 0 150 -2 minecraft:bookshelf
+slot 0
+js sGive(0,"diamond_axe",1)
+wait 5
+js mark()
+js cLook(0,150,-2,0.5,0.5,0.5)
+wait 3
+button 0 30
+wait 30
+js said()
+expect ^air$ :: sName(0,150,-2)
+expect Something precious was hidden inside that block! :: said()
+expect ^all :tome_arcana 1$ :: sAll(":tome_arcana")
+shot tome-got chat
+js sTag(1)+" | "+sInv()
+cmd /setblock 0 150 -2 minecraft:bookshelf
+slot 0
+js sGive(0,"diamond_axe",1)
+wait 5
+js mark()
+js cLook(0,150,-2,0.5,0.5,0.5)
+wait 3
+button 0 30
+wait 30
+js said()
+expect ^air$ :: sName(0,150,-2)
+expect ^(?!.*precious) :: said()
+expect ^all :tome_arcana 1$ :: sAll(":tome_arcana")
+reload
+wait 60
+cmd /setblock 0 150 -2 minecraft:bookshelf
+slot 0
+js sGive(0,"diamond_axe",1)
+wait 5
+js mark()
+js cLook(0,150,-2,0.5,0.5,0.5)
+wait 3
+button 0 30
+wait 30
+js said()
+expect ^air$ :: sName(0,150,-2)
+expect ^(?!.*precious) :: said()
+expect ^all :tome_arcana 1$ :: sAll(":tome_arcana")
+# the book that was found opens (it lies in hotbar slot 1)
+slot 1
+cmd /tp @s 0.5 150 0.5 180 -60
+wait 10
+button 1 2
+wait 30
+expect old GuiGuidebook :: cScreen()
+shot tome-open
+js bookAt()
+# the word Blocks on its first page is a link, and the key of the book goes back
+js K.page=bookAt()
+click 250 215
+wait 10
+expect ^turned :: (function(){var a=bookAt();return a!=K.page?"turned "+a:"still "+a;})()
+shot tome-page-a
+click 250 215
+wait 10
+js bookAt()
+shot tome-page-b
+close
+logabsent Error loading book|Exception.*gigaherz
+expect ^day runs true :: dayRuns()
+
+# ==================== row 23b: the first crafted radiant resonator gives the tome
+newworld minecraft:flat
+wait 60
+js load(String(server.getServerDirectory().toAbsolutePath().resolve("../../tools/dev/verify/scenarios/arcane1122.js").normalize().toAbsolutePath()))
+js load(String(server.getServerDirectory().toAbsolutePath().resolve("../../tools/dev/verify/scenarios/arcane1122-more.js").normalize().toAbsolutePath()))
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle true
+cmd /fill -12 149 -12 12 149 8 minecraft:bedrock
+cmd /fill -12 150 -12 12 154 8 minecraft:air
+cmd /gamemode survival @s
+cmd /clear @s
+slot 0
+cmd /tp @s 0.5 150 0.5 180 30
+wait 20
+js K.day=server.overworld().getDayTime(); K.day
+expect ^loaded arcanearchives=true chest=true$ :: loaded("arcanearchives")
+js sGive(9,"gold_ingot",2)
+wait 5
+js sGive(10,"iron_bars",1)
+wait 5
+js sGive(11,"oak_log",4)
+wait 5
+js sGive(12,"water_bucket",1)
+wait 5
+cmd /setblock 0 150 -2 minecraft:crafting_table
+slot 8
+js sGive(8,"air",1)
+wait 5
+js cLook(0,150,-2,0.5,0.5,0.5)
+wait 3
+button 1 2
+wait 10
+js cScreen()
+js cClick(10,0)
+wait 4
+js cClick(1,1)
+wait 4
+js cClick(3,1)
+wait 4
+js cClick(10,0)
+wait 4
+js cClick(11,0)
+wait 4
+js cClick(2,1)
+wait 4
+js cClick(11,0)
+wait 4
+js cClick(12,0)
+wait 4
+js cClick(4,1)
+wait 4
+js cClick(6,1)
+wait 4
+js cClick(7,1)
+wait 4
+js cClick(9,1)
+wait 4
+js cClick(12,0)
+wait 4
+js cClick(13,0)
+wait 4
+js cClick(5,0)
+wait 8
+js cMenu()
+shot resonator-grid
+js mark()
+js cClick(0,0,"QUICK_MOVE")
+wait 20
+close
+wait 10
+js said()
+js sInv()
+expect ^all :radiant_resonator 1$ :: sAll(":radiant_resonator")
+expect you find a book on the ground by your crafting table :: said()
+expect ^all :tome_arcana 1$ :: sAll(":tome_arcana")
+shot tome-resonator chat
+cmd /setblock 0 150 -2 minecraft:bookshelf
+slot 5
+js sGive(5,"diamond_axe",1)
+wait 5
+js mark()
+js cLook(0,150,-2,0.5,0.5,0.5)
+wait 3
+button 0 30
+wait 30
+js said()
+expect ^air$ :: sName(0,150,-2)
+expect ^(?!.*precious) :: said()
+expect ^all :tome_arcana 1$ :: sAll(":tome_arcana")
+reload
+wait 60
+expect ^all :tome_arcana 1$ :: sAll(":tome_arcana")
+js sGive(9,"gold_ingot",2)
+wait 5
+js sGive(10,"iron_bars",1)
+wait 5
+js sGive(11,"oak_log",4)
+wait 5
+js sGive(12,"water_bucket",1)
+wait 5
+cmd /setblock 0 150 -2 minecraft:crafting_table
+slot 8
+js sGive(8,"air",1)
+wait 5
+js cLook(0,150,-2,0.5,0.5,0.5)
+wait 3
+button 1 2
+wait 10
+js cScreen()
+js cClick(10,0)
+wait 4
+js cClick(1,1)
+wait 4
+js cClick(3,1)
+wait 4
+js cClick(10,0)
+wait 4
+js cClick(11,0)
+wait 4
+js cClick(2,1)
+wait 4
+js cClick(11,0)
+wait 4
+js cClick(12,0)
+wait 4
+js cClick(4,1)
+wait 4
+js cClick(6,1)
+wait 4
+js cClick(7,1)
+wait 4
+js cClick(9,1)
+wait 4
+js cClick(12,0)
+wait 4
+js cClick(13,0)
+wait 4
+js cClick(5,0)
+wait 8
+js cMenu()
+shot resonator-grid
+js mark()
+js cClick(0,0,"QUICK_MOVE")
+wait 20
+close
+wait 10
+js said()
+js sInv()
+expect ^(?!.*find a book) :: said()
+expect ^all :tome_arcana 1$ :: sAll(":tome_arcana")
+expect ^day runs true :: dayRuns()
+
+# ==================== row 23c: who crafts the tome (book and gold nugget) gets none for free later (onPlayerCrafted)
+newworld minecraft:flat
+wait 60
+js load(String(server.getServerDirectory().toAbsolutePath().resolve("../../tools/dev/verify/scenarios/arcane1122.js").normalize().toAbsolutePath()))
+js load(String(server.getServerDirectory().toAbsolutePath().resolve("../../tools/dev/verify/scenarios/arcane1122-more.js").normalize().toAbsolutePath()))
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle true
+cmd /fill -12 149 -12 12 149 8 minecraft:bedrock
+cmd /fill -12 150 -12 12 154 8 minecraft:air
+cmd /gamemode survival @s
+cmd /clear @s
+slot 0
+cmd /tp @s 0.5 150 0.5 180 30
+wait 20
+js K.day=server.overworld().getDayTime(); K.day
+expect ^loaded arcanearchives=true chest=true$ :: loaded("arcanearchives")
+js sGive(9,"book",1)
+wait 5
+js sGive(10,"gold_nugget",1)
+wait 5
+cmd /setblock 0 150 -2 minecraft:crafting_table
+slot 8
+js sGive(8,"air",1)
+wait 5
+js cLook(0,150,-2,0.5,0.5,0.5)
+wait 3
+button 1 2
+wait 10
+js cClick(10,0)
+wait 4
+js cClick(1,1)
+wait 4
+js cClick(10,0)
+wait 4
+js cClick(11,0)
+wait 4
+js cClick(2,1)
+wait 4
+js cClick(11,0)
+wait 4
+js cMenu()
+js cClick(0,0,"QUICK_MOVE")
+wait 20
+close
+wait 10
+expect ^all :tome_arcana 1$ :: sAll(":tome_arcana")
+js sInv()
+cmd /setblock 0 150 -2 minecraft:bookshelf
+slot 0
+js sGive(0,"diamond_axe",1)
+wait 5
+js mark()
+js cLook(0,150,-2,0.5,0.5,0.5)
+wait 3
+button 0 30
+wait 30
+js said()
+expect ^air$ :: sName(0,150,-2)
+expect ^(?!.*precious) :: said()
+expect ^all :tome_arcana 1$ :: sAll(":tome_arcana")
+expect ^day runs true :: dayRuns()
+logabsent NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError|AbstractMethodError
