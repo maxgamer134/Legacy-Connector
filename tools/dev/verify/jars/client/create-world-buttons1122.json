@@ -1,5 +1,6 @@
 {"suite": "create-world-buttons1122",
  "jars": [
-  {"line": ["1.12.2", "SRParasites-1.10.9"], "file": "SRParasites-1.10.9.jar", "project": "MJX7HTHx", "version": "GqXT1zbV", "size": 116798138, "sha1": "5d5ce93c51cbd91b048e25d97463583e83709789", "sha512": "09e13c8da73c4226f885ac0e08becd00115eb4ec9f664feab761f2ce32f2f576049717c67b31c653c9203e361ead1916919d9ba33875b178c986dcc72e3b2e5a", "url": "https://cdn.modrinth.com/data/MJX7HTHx/versions/GqXT1zbV/SRParasites-1.10.9.jar"}
+  {"line": ["1.12.2", "SRParasites-1.10.9"], "file": "SRParasites-1.10.9.jar", "project": "MJX7HTHx", "version": "GqXT1zbV", "size": 116798138, "sha1": "5d5ce93c51cbd91b048e25d97463583e83709789", "sha512": "09e13c8da73c4226f885ac0e08becd00115eb4ec9f664feab761f2ce32f2f576049717c67b31c653c9203e361ead1916919d9ba33875b178c986dcc72e3b2e5a", "url": "https://cdn.modrinth.com/data/MJX7HTHx/versions/GqXT1zbV/SRParasites-1.10.9.jar"},
+  {"line": ["1.7.10", "Mantle-1.7.10-0.3.2b.jar"], "file": "Mantle-1.7.10-0.3.2b.jar", "project": "Cg6Uc79H", "version": "QIPKIINd", "size": 202458, "sha1": "56552968dc8df9a3ad0f909024d086f3748844dc", "sha512": "35c8841648a5264e45e52d8191dd0ba357d11764c13563c7596e1ca1c1c42c6184a52d0e1e154341c7ed47d33cdc131434035b0953d981a0528d19e4a44a2e32", "url": "https://cdn.modrinth.com/data/Cg6Uc79H/versions/QIPKIINd/Mantle-1.7.10-0.3.2b.jar"}
  ],
  "missing": []}

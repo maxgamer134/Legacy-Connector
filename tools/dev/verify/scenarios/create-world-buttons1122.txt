@@ -2,6 +2,7 @@
 # Game tab at every size, be gone on the other two, open its screen by a click, and the difficulty chosen there has to be the new world's, also after the world was left and opened again.
 failures: all
 mods: 1.12.2 SRParasites-1.10.9
+mods: 1.7.10 Mantle-1.7.10-0.3.2b.jar
 world: minecraft:flat
 wait 40
 js CW={};CW.V=function(){if(mc.screen&&mc.screen.legacy)return mc.screen.legacy();return Java.type("org.kylebeep.legacyconnector.core.client.LegacyScreenView").existing(mc.screen,Java.type("legacyconnector.v1_12_2.net.minecraft.client.gui.GuiScreen").class);};CW.list=function(){var v=CW.V();if(v==null)return [];var F=Java.type("legacyconnector.v1_12_2.net.minecraft.client.gui.GuiScreen").class.getDeclaredField("buttonList");F.setAccessible(true);return F.get(v);};CW.by=function(id){var r=null;CW.list().forEach(function(b){if(b.id==id)r=b;});return r;};"ready"
@@ -31,6 +32,20 @@ expect ^OLD GuiLanguage true missing none :: CW.old({type:"GuiLanguage",ids:"6"}
 js mc.setScreen(new (Java.type("net.minecraft.client.gui.screens.options.controls.ControlsScreen"))(CW.back,mc.options)); "shown"
 wait 8
 expect ^OLD GuiControls true missing none :: CW.old({type:"GuiControls",ids:"200"})
+# 1.7.10 and 1.12.2 had the key list, Reset All and Done on that one screen
+js CW.keys=new (Java.type("net.minecraft.client.gui.screens.options.controls.ControlsScreen"))(null,mc.options);mc.setScreen(new (Java.type("net.minecraft.client.gui.screens.options.controls.KeyBindsScreen"))(CW.keys,mc.options)); "shown"
+wait 8
+expect ^OLD GuiControls true missing none :: CW.old({type:"GuiControls",ids:"200 201"})
+expect ^OLD17 GuiControls true$ :: "OLD17 GuiControls "+Java.type("legacyconnector.v1_7_10.net.minecraft.client.gui.GuiControls").class.isInstance(Java.type("legacyconnector.v1_7_10.net.minecraft.client.Minecraft").mcc$get$currentScreen(Java.type("legacyconnector.v1_7_10.net.minecraft.client.Minecraft").getMinecraft()))
+shot srp-screen-keybinds
+# found by their old numbers, Reset All and Done do what they say
+expect ^KEY changed$ :: (function(){var I=Java.type("com.mojang.blaze3d.platform.InputConstants"),k=mc.options.keyUp;k.setKey(I.getKey("key.keyboard.f13"));Java.type("net.minecraft.client.KeyMapping").resetMapping();return k.isDefault()?"KEY default":"KEY changed";})()
+expect ^PRESSED$ :: CW.pressId(201)
+wait 5
+expect ^KEY default$ :: mc.options.keyUp.isDefault()?"KEY default":"KEY changed"
+expect ^PRESSED$ :: CW.pressId(200)
+wait 5
+expect ^BACK true$ :: "BACK "+(mc.screen===CW.keys)
 js mc.setScreen(new (Java.type("net.minecraft.client.gui.screens.options.SoundOptionsScreen"))(CW.back,mc.options)); "shown"
 wait 8
 expect ^OLD GuiScreenOptionsSounds true missing none :: CW.old({type:"GuiScreenOptionsSounds",ids:"200"})
@@ -130,6 +145,46 @@ wait 10
 expect ^CreateWorldScreen$ :: String(mc.screen.getClass().getSimpleName())
 expect ^BUTTON visible true covers nothing inside true :: CW.say()
 shot srp-back-on-create
+# what a mod switches off while its button is on the other page stays off there, also after another setting was changed; its own word brings it back
+js CW.now=function(key){var C=Java.type("net.minecraft.network.chat.Component").translatable(key).getString(),r="none",near=false;mc.screen.children().forEach(function(c){if(c instanceof Java.type("net.minecraft.client.gui.components.StringWidget"))near=c.getMessage().getString()==C;if(c instanceof Java.type("net.minecraft.client.gui.components.AbstractButton")&&!(c instanceof Java.type("org.kylebeep.legacyconnector.client.LegacyWidgets$Added"))&&r=="none"&&(near||c.getMessage().getString().indexOf(C)==0))r=c;});return r;};CW.state=function(){var t=CW.now("selectWorld.mapType"),s=CW.now("selectWorld.mapFeatures"),u=mc.screen.getUiState();var r="STATE structures "+(s=="none"?"none":s.active)+" "+u.isGenerateStructures()+" type "+(t=="none"?"none":t.active);log.info("CW "+r);return r;};CW.hit=function(k){var c=CW.now(k);return CW.press(c.getX()+c.getWidth()/2,c.getY()+c.getHeight()/2);};"ready"
+js CW.tab(0)
+wait 6
+js CW.kept=CW.by(4);CW.kept.enabled=false;"structures switched off on the first page"
+wait 6
+js CW.tab(1)
+wait 6
+expect ^STATE structures false true type true$ :: CW.state()
+shot srp-create-structures-off
+expect ^PRESSED$ :: CW.hit("selectWorld.mapFeatures")
+wait 4
+expect ^STATE structures false true type true$ :: CW.state()
+# another setting: today's screen writes all its switches anew
+expect ^PRESSED$ :: CW.hit("selectWorld.mapType")
+wait 6
+expect ^STATE structures false true type true$ :: CW.state()
+js mc.screen.getUiState().setWorldType(mc.screen.getUiState().getNormalPresetList().get(0));"the first type again"
+wait 4
+js CW.kept.enabled=true;"switched on"
+wait 4
+expect ^STATE structures true true type true$ :: CW.state()
+expect ^PRESSED$ :: CW.hit("selectWorld.mapFeatures")
+wait 4
+expect ^STATE structures true false type true$ :: CW.state()
+expect ^PRESSED$ :: CW.hit("selectWorld.mapFeatures")
+wait 4
+expect ^STATE structures true true type true$ :: CW.state()
+# the game mode's press writes the bonus chest's button anew, as the old one did
+js CW.tab(0)
+wait 6
+js CW.by(7).enabled=false;CW.by(4).enabled=false;"both off"
+wait 4
+expect ^PRESSED$ :: CW.pressId(2)
+wait 4
+expect ^PRESSED$ :: CW.pressId(2)
+wait 4
+expect ^OLD7 true OLD4 false$ :: "OLD7 "+CW.by(7).enabled+" OLD4 "+CW.by(4).enabled
+js CW.by(4).enabled=true;mc.screen.getUiState().setGameMode(Java.type("net.minecraft.client.gui.screens.worldselection.WorldCreationUiState$SelectedGameMode").SURVIVAL);"as before"
+wait 6
 # the real "Create New World" button, as a player presses it
 expect ^PRESSED$ :: (function(){var r="NO BUTTON",C=Java.type("net.minecraft.network.chat.Component").translatable("selectWorld.create").getString();new (Java.type("java.util.ArrayList"))(mc.screen.children()).forEach(function(c){if(c instanceof Java.type("net.minecraft.client.gui.components.Button")&&c.getMessage().getString()==C&&r!="PRESSED")r=CW.press(c.getX()+c.getWidth()/2,c.getY()+c.getHeight()/2);});return r;})()
 expect within 55 Player :: mc.player == null ? "none" : "Player"
@@ -150,3 +205,28 @@ wait 60
 expect ^CHOICE 2$ :: CW.choice()
 expect ^GROUND [1-9][0-9] of 60 :: (function(){var r="";server.executeBlocking(function(){var l=server.overworld(),p=server.getPlayerList().getPlayers().get(0).blockPosition(),P=Java.type("net.minecraft.core.BlockPos"),B=Java.type("net.minecraft.core.registries.BuiltInRegistries").BLOCK,n=0,first="none";for(var i=1;i<=60;i++){var b=l.getBlockState(new P(p.getX(),p.getY()-i,p.getZ()));if(!b.isAir()){n++;if(first=="none")first=B.getKey(b.getBlock())+" "+i+" below";}}r="GROUND "+n+" of 60, first "+first+", player at "+p.getX()+" "+p.getY()+" "+p.getZ();log.info("CW "+r);});return r;})()
 shot srp-reopened
+js CW.keys=new (Java.type("net.minecraft.client.gui.screens.options.controls.ControlsScreen"))(null,mc.options);mc.setScreen(new (Java.type("net.minecraft.client.gui.screens.options.controls.KeyBindsScreen"))(CW.keys,mc.options)); "shown"
+wait 8
+expect ^OLD GuiControls true missing none :: CW.old({type:"GuiControls",ids:"200 201"})
+expect ^OLD17 GuiControls true$ :: "OLD17 GuiControls "+Java.type("legacyconnector.v1_7_10.net.minecraft.client.gui.GuiControls").class.isInstance(Java.type("legacyconnector.v1_7_10.net.minecraft.client.Minecraft").mcc$get$currentScreen(Java.type("legacyconnector.v1_7_10.net.minecraft.client.Minecraft").getMinecraft()))
+shot srp-screen-keybinds-reopened
+# found by their old numbers, Reset All and Done do what they say
+expect ^KEY changed$ :: (function(){var I=Java.type("com.mojang.blaze3d.platform.InputConstants"),k=mc.options.keyUp;k.setKey(I.getKey("key.keyboard.f13"));Java.type("net.minecraft.client.KeyMapping").resetMapping();return k.isDefault()?"KEY default":"KEY changed";})()
+expect ^PRESSED$ :: CW.pressId(201)
+wait 5
+expect ^KEY default$ :: mc.options.keyUp.isDefault()?"KEY default":"KEY changed"
+expect ^PRESSED$ :: CW.pressId(200)
+wait 5
+expect ^BACK true$ :: "BACK "+(mc.screen===CW.keys)
+js Java.type("net.minecraft.client.gui.screens.worldselection.CreateWorldScreen").openFresh(mc, mc.screen); "opening"
+expect within 30 ^CreateWorldScreen$ :: String(mc.screen.getClass().getSimpleName())
+wait 10
+js CW.kept=CW.by(4);CW.kept.enabled=false;"structures switched off on the first page"
+wait 4
+js CW.tab(1)
+wait 6
+expect ^PRESSED$ :: CW.hit("selectWorld.mapType")
+wait 6
+expect ^STATE structures false true type true$ :: CW.state()
+shot srp-create-structures-off-reopened
+js mc.setScreen(null); "closed"
