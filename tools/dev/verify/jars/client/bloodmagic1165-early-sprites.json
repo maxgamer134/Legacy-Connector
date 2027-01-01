@@ -1,0 +1,31 @@
+{
+  "suite": "bloodmagic1165-early-sprites",
+  "jars": [
+    {
+      "line": [
+        "1.16.5",
+        "BloodMagic-1.16.4-3.1.13-39"
+      ],
+      "file": "BloodMagic-1.16.4-3.1.13-39.jar",
+      "project": "PbNc6qBY",
+      "version": "PC6E2bcI",
+      "size": 10017206,
+      "sha1": "1a5689d41c2668a627b114ff55bab6ae329e609e",
+      "sha512": "946bb1c19418b3c2c3cfb18d9e54262cf820c3cd5d3b29f3834da9e356d67b60e2107242340b783ec4e6812ef8c704047b3566b0142af879661362bc75c28d2d",
+      "url": "https://cdn.modrinth.com/data/PbNc6qBY/versions/PC6E2bcI/BloodMagic-1.16.4-3.1.13-39.jar"
+    },
+    {
+      "line": [
+        "1.16.5",
+        "Patchouli-1.16.4-53.3"
+      ],
+      "file": "Patchouli-1.16.4-53.3.jar",
+      "project": "nU0bVIaL",
+      "version": "swxCEODj",
+      "size": 593352,
+      "sha1": "cf7c2efc013a0247be4c2ce3f3d6a553643e00f7",
+      "sha512": "761c1db33d3d81b077c5db9fadda57d213bd4b43e8e0a2678b3a8294ba0fbe5f45cef507c7d4b79d2dd165253925abddf837e7df2ff553d05987b97c4014e7bf",
+      "url": "https://cdn.modrinth.com/data/nU0bVIaL/versions/1.16.4-53.3-forge/Patchouli-1.16.4-53.3.jar"
+    }
+  ]
+}

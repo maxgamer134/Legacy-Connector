@@ -1,0 +1,26 @@
+# Blood Magic for 1.16 asks the block atlas for its sprites in TextureStitchEvent.Pre, on the first load before the atlas is stitched. Up to 1.20.1 the answer
+# was null there and the handler went on; the next stitch gave it the sprites.
+mods: 1.16.5 BloodMagic-1.16.4-3.1.13-39
+mods: 1.16.5 Patchouli-1.16.4-53.3
+world: minecraft:flat
+failures: all
+expect ^LOADED true$ :: 'LOADED '+Java.type('net.neoforged.fml.ModList').get().isLoaded('bloodmagic')
+logabsent Tried to lookup sprite, but atlas is not initialized
+cmd /gamemode creative @s
+cmd /fill -3 148 -3 6 148 3 minecraft:stone
+cmd /tp @s 0.5 149 0.5 -90 25
+cmd /setblock 3 149 -1 bloodmagic:altar
+cmd /setblock 3 149 0 bloodmagic:blankrune
+cmd /setblock 3 149 1 bloodmagic:ritualstone
+cmd /setblock 3 149 2 bloodmagic:masterritualstone
+wait 60
+shot altar-and-runes
+js mc.reloadResourcePacks(); 1
+wait 200
+expect within 60 ^beacon minecraft:block/beacon glowstone minecraft:block/glowstone$ :: (function(){var C=Java.type('wayoftime.bloodmagic.util.handler.event.ClientHandler');function n(s){return s==null?'none':''+s.contents().name();}return 'beacon '+n(C.beacon)+' glowstone '+n(C.glowstone);})()
+shot after-the-reload
+reload
+wait 60
+shot reopened
+logabsent Tried to lookup sprite, but atlas is not initialized
+logabsent (MixinApplyError|InvalidInjectionException|NoSuchMethodError)
