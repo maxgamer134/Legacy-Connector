@@ -28,6 +28,8 @@ class NoiseSettings1165DecodeTest {
         // the layer's surface rule type and its density functions for 1.16's terrain and climate
         register(net.minecraft.core.registries.BuiltInRegistries.MATERIAL_RULE, "surface_builder_1165",
                 org.kylebeep.legacyconnector.v1_16_5.world.LegacySurfaceRule1165.CODEC);
+        register(net.minecraft.core.registries.BuiltInRegistries.MATERIAL_CONDITION, "column_biome_1165",
+                org.kylebeep.legacyconnector.v1_16_5.world.ColumnBiomeCondition1165.CODEC);
         register(net.minecraft.core.registries.BuiltInRegistries.DENSITY_FUNCTION_TYPE, "noise_terrain_1165",
                 org.kylebeep.legacyconnector.v1_16_5.world.TerrainFunction1165.CODEC);
         register(net.minecraft.core.registries.BuiltInRegistries.DENSITY_FUNCTION_TYPE, "climate_noise_1165",
@@ -113,6 +115,22 @@ class NoiseSettings1165DecodeTest {
             NoiseGeneratorSettings s = NoiseGeneratorSettings.DIRECT_CODEC.parse(JsonOps.INSTANCE, converted)
                     .getOrThrow(m -> new AssertionError(type + ": " + m + "\n" + converted));
             assertNotNull(s.surfaceRule(), type);
+        }
+    }
+
+    /** The game's own eroded badlands in a 1.16 dimension: 1.16's builder raises the pillars, the game does not raise its own on top. */
+    @Test
+    void theGamesErodedBadlandsGetOneSetOfPillars() {
+        for (String biome : new String[] {"eroded_badlands", "badlands", "plains"}) {
+            Map<String, byte[]> jar = new java.util.LinkedHashMap<>();
+            jar.put("data/m/worldgen/noise_settings/n.json", OVERWORLD_LIKE.getBytes(StandardCharsets.UTF_8));
+            jar.put("data/m/dimension/d.json", ("{\"type\":\"m:d\",\"generator\":{\"type\":\"minecraft:noise\",\"settings\":\"m:n\","
+                    + "\"biome_source\":{\"type\":\"minecraft:fixed\",\"biome\":\"minecraft:" + biome + "\"}}}").getBytes(StandardCharsets.UTF_8));
+            Map<String, byte[]> out = DataConverter1201.convertAll(jar, new DataConverter1201.Stats());
+            JsonElement converted = JsonParser.parseString(new String(out.get("data/m/worldgen/noise_settings/n.json"), StandardCharsets.UTF_8));
+            NoiseGeneratorSettings s = NoiseGeneratorSettings.DIRECT_CODEC.parse(JsonOps.INSTANCE, converted).getOrThrow(m -> new AssertionError(biome + ": " + m));
+            assertEquals(biome.equals("eroded_badlands"),
+                    org.kylebeep.legacyconnector.v1_16_5.world.SurfaceExtensions1165.pillarsOfTheBuilder(s.surfaceRule()), biome);
         }
     }
 

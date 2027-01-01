@@ -107,11 +107,18 @@ public record LegacySurfaceRule1165(Optional<String> builder, Optional<BlockStat
         private boolean built;
         private final SurfaceRules.SurfaceRule deepslate;
         private Caves caves;
+        private final ColumnBiome1165 ground;
 
         Column(LegacySurfaceRule1165 rule, SurfaceRules.Context context) {
             this.rule = rule;
             this.context = context;
             this.deepslate = rule.overworld ? DEEPSLATE.apply(context) : null;
+            this.ground = rule.overworld ? null : ColumnBiome1165.of(context);
+        }
+
+        /** 1.16's one biome of the column; in 1.21.1's own overworld, whose biomes differ by height, that of the block. */
+        private Holder<Biome> biome() {
+            return ground == null ? context.biome.get() : ground.get();
         }
 
         @Override
@@ -136,7 +143,7 @@ public record LegacySurfaceRule1165(Optional<String> builder, Optional<BlockStat
 
         private record Surface(SurfaceBuilder1165 builder, SurfaceBuilderConfiguration1165 config) {}
 
-        /** The builder and its blocks for the biome of the block asked for, or null. */
+        /** The builder and its blocks for the biome, or null. */
         private Surface surface() {
             SurfaceBuilder1165 builder;
             SurfaceBuilderConfiguration1165 config;
@@ -145,7 +152,7 @@ public record LegacySurfaceRule1165(Optional<String> builder, Optional<BlockStat
                 config = new SurfaceBuilderConfig1165(rule.top.orElse(rule.defaultBlock), rule.under.orElse(rule.defaultBlock),
                         rule.underwater.orElse(rule.under.orElse(rule.defaultBlock)));
             } else {
-                var key = context.biome.get().unwrapKey().orElse(null);
+                var key = biome().unwrapKey().orElse(null);
                 if (key == null || !(BiomeTerrain1165.surface(key.location().toString()) instanceof ConfiguredSurfaceBuilder1165 configured)) return null;
                 // a native build of the same mod lays its own ground
                 if (!rule.overworld && org.kylebeep.legacyconnector.core.NativeMods.isLoaded(key.location().getNamespace())
@@ -162,7 +169,7 @@ public record LegacySurfaceRule1165(Optional<String> builder, Optional<BlockStat
             if (surface == null) return false;
             SurfaceBuilder1165 builder = surface.builder;
             SurfaceBuilderConfiguration1165 config = surface.config;
-            Holder<Biome> biome = context.biome.get();
+            Holder<Biome> biome = biome();
             ChunkAccess chunk = context.chunk;
             if (random == null) {
                 // 1.16 seeded one random per chunk (setBaseChunkSeed) and passed the world seed; in the overworld a seed of this world stands for it,

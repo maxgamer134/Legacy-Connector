@@ -100,6 +100,8 @@ public final class LegacyConnector {
 
     /** {@code legacyconnector:terrain_1165}: the biome depth and scale of 1.16 noise settings the loader approximated (Terrain1165). */
     // 1.16 surface builders of mods, run as a surface rule (LegacySurfaceRule1165)
+    private static final DeferredRegister<com.mojang.serialization.MapCodec<? extends net.minecraft.world.level.levelgen.SurfaceRules.ConditionSource>> MATERIAL_CONDITIONS =
+            DeferredRegister.create(Registries.MATERIAL_CONDITION, MOD_ID);
     private static final DeferredRegister<com.mojang.serialization.MapCodec<? extends net.minecraft.world.level.levelgen.SurfaceRules.RuleSource>> MATERIAL_RULES =
             DeferredRegister.create(net.minecraft.core.registries.Registries.MATERIAL_RULE, MOD_ID);
     private static final DeferredRegister<com.mojang.serialization.MapCodec<? extends net.minecraft.world.level.levelgen.DensityFunction>> DENSITY_FUNCTION_TYPES =
@@ -119,6 +121,7 @@ public final class LegacyConnector {
         DENSITY_FUNCTION_TYPES.register("climate_noise_1165", () -> org.kylebeep.legacyconnector.v1_16_5.world.ClimateNoise1165.CODEC);
         BLOCK_STATE_PROVIDER_TYPES.register("forest_flower_provider_1165", () -> org.kylebeep.legacyconnector.v1_16_5.world.ForestFlowerProvider1165.TYPE);
         BLOCK_STATE_PROVIDER_TYPES.register("plain_flower_provider_1165", () -> org.kylebeep.legacyconnector.v1_16_5.world.PlainFlowers1165.TYPE);
+        MATERIAL_CONDITIONS.register("column_biome_1165", () -> org.kylebeep.legacyconnector.v1_16_5.world.ColumnBiomeCondition1165.CODEC);
         MATERIAL_RULES.register("surface_builder_1165", () -> org.kylebeep.legacyconnector.v1_16_5.world.LegacySurfaceRule1165.CODEC);
         // Mod dimensions (see org.kylebeep.legacyconnector.v1_7_10.dimension): ids "legacyconnector:legacy".
         CHUNK_GENERATORS.register("legacy", () -> org.kylebeep.legacyconnector.v1_7_10.dimension.LegacyChunkGenerator.CODEC);
@@ -344,6 +347,7 @@ public final class LegacyConnector {
         PLACEMENT_MODIFIERS.register(modBus);
         DENSITY_FUNCTION_TYPES.register(modBus);
         BLOCK_STATE_PROVIDER_TYPES.register(modBus);
+        MATERIAL_CONDITIONS.register(modBus);
         MATERIAL_RULES.register(modBus);
         STRUCTURE_TYPES.register(modBus);
         STRUCTURE_PIECES.register(modBus);

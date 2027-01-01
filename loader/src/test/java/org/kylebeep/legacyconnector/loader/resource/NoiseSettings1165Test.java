@@ -291,6 +291,7 @@ class NoiseSettings1165Test {
             JsonObject first = json(NoiseSettings1165.applyAll(m, new DataConverter1201.Stats()).get(OTHER)).getAsJsonObject("surface_rule")
                     .getAsJsonArray("sequence").get(0).getAsJsonObject();
             assertEquals("[\"m:sandy\"]", first.getAsJsonObject("if_true").get("biome_is").toString());
+            assertEquals("legacyconnector:column_biome_1165", first.getAsJsonObject("if_true").get("type").getAsString());
             JsonObject rule = first.getAsJsonObject("then_run");
             assertEquals("legacyconnector:surface_builder_1165", rule.get("type").getAsString(), builder);
             assertEquals("minecraft:" + builder, rule.get("builder").getAsString());
@@ -301,7 +302,7 @@ class NoiseSettings1165Test {
         }
     }
 
-    /** The builder raises the pillars itself there, so the game must not raise its own as well; its own biome it knows by name. */
+    /** The builder raises the pillars itself there, so the game must not raise its own as well: no tag, and its own biome gets 1.16's builder too. */
     @Test
     void pillarsAreRaisedOnce() {
         Map<String, byte[]> m = jar("{\"type\":\"minecraft:fixed\",\"biome\":\"m:sandy\"}");
@@ -309,7 +310,8 @@ class NoiseSettings1165Test {
         assertNull(NoiseSettings1165.applyAll(m, new DataConverter1201.Stats()).get("data/legacyconnector/tags/worldgen/biome/surface_1165/eroded_badlands.json"));
         String games = new String(NoiseSettings1165.applyAll(jar("{\"type\":\"minecraft:fixed\",\"biome\":\"minecraft:eroded_badlands\"}"),
                 new DataConverter1201.Stats()).get(OTHER), StandardCharsets.UTF_8);
-        assertFalse(games.contains("\"builder\":\"minecraft:eroded_badlands\""), games);
+        assertTrue(games.contains("\"builder\":\"minecraft:eroded_badlands\""), games);
+        assertFalse(games.contains("\"minecraft:biome\""), "1.16 asked for the biome once per column: " + games);
     }
 
     /** The game's own ground and a plain one keep their rules. */

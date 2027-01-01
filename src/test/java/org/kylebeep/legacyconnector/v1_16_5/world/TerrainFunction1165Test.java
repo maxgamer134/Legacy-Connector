@@ -51,6 +51,7 @@ class TerrainFunction1165Test {
         net.minecraft.SharedConstants.tryDetectVersion();
         net.minecraft.server.Bootstrap.bootStrap();
         register(BuiltInRegistries.MATERIAL_RULE, "surface_builder_1165", LegacySurfaceRule1165.CODEC);
+        register(BuiltInRegistries.MATERIAL_CONDITION, "column_biome_1165", ColumnBiomeCondition1165.CODEC);
         register(BuiltInRegistries.DENSITY_FUNCTION_TYPE, "noise_terrain_1165", TerrainFunction1165.CODEC);
         register(BuiltInRegistries.DENSITY_FUNCTION_TYPE, "climate_noise_1165", ClimateNoise1165.CODEC);
     }

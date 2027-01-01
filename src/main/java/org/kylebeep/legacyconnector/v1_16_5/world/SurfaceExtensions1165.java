@@ -15,6 +15,7 @@ import net.minecraft.server.packs.PackType;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
+import net.minecraft.world.level.levelgen.SurfaceRules;
 import org.kylebeep.legacyconnector.core.pack.GeneratedPack;
 import org.kylebeep.legacyconnector.v1_16_5.migrate.ConfiguredSurfaceBuilder1165;
 import org.kylebeep.legacyconnector.v1_16_5.migrate.SurfaceBuilder1165;
@@ -49,6 +50,19 @@ public final class SurfaceExtensions1165 {
     public static boolean extends116(Holder<?> biome, ResourceKey<?> key) {
         if (key == Biomes.ERODED_BADLANDS) return ((Holder<Biome>) biome).is(ERODED_BADLANDS);
         if (key == Biomes.FROZEN_OCEAN) return ((Holder<Biome>) biome).is(FROZEN_OCEAN);
+        return false;
+    }
+
+    /**
+     * Whether these are the ground rules of a 1.16 dimension where the game's own eroded badlands are laid by 1.16's builder, which raises the pillars
+     * itself: the game must not raise its own as well.
+     */
+    public static boolean pillarsOfTheBuilder(SurfaceRules.RuleSource rules) {
+        if (!(rules instanceof SurfaceRules.SequenceRuleSource all)) return false;
+        for (SurfaceRules.RuleSource rule : all.sequence()) {
+            if (rule instanceof SurfaceRules.TestRuleSource test && test.thenRun() instanceof LegacySurfaceRule1165
+                    && test.ifTrue() instanceof ColumnBiomeCondition1165 of && of.biomes().contains(Biomes.ERODED_BADLANDS)) return true;
+        }
         return false;
     }
 
