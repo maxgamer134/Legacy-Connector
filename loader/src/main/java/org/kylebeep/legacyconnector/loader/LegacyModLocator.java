@@ -3535,7 +3535,7 @@ public final class LegacyModLocator implements IModFileCandidateLocator {
         leftOutNotes.add(name + ": " + reason);
     }
 
-    private static void writeReport(Path gameDir, Map<LegacyJar, String> outcomes, SplitPackageResolver.Outcome split) {
+    static void writeReport(Path gameDir, Map<LegacyJar, String> outcomes, SplitPackageResolver.Outcome split) {
         Path report = gameDir.resolve("logs").resolve("legacyconnector-report.txt");
         try {
             Files.createDirectories(report.getParent());
@@ -3566,6 +3566,11 @@ public final class LegacyModLocator implements IModFileCandidateLocator {
                 if (!unreadableNotes.isEmpty()) {
                     w.write("Archives that could not be read (skipped):" + System.lineSeparator());
                     for (String n : unreadableNotes) w.write("  " + n + System.lineSeparator());
+                    w.write(System.lineSeparator());
+                }
+                if (!CarriedMods.damaged().isEmpty()) {
+                    w.write("Damaged jars inside native mods:" + System.lineSeparator());
+                    for (String n : CarriedMods.damaged()) w.write("  " + n + System.lineSeparator());
                     w.write(System.lineSeparator());
                 }
                 if (!notSupportedNotes.isEmpty()) {

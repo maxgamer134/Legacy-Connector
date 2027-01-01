@@ -11,11 +11,15 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Stream;
 import java.util.zip.ZipEntry;
+import java.util.zip.ZipException;
 import java.util.zip.ZipFile;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * The mod inside a native jar that is only its wrapping: such a jar brings a mod locator of its own, declares the mod's id, and carries the jar with the
@@ -29,11 +33,19 @@ import java.util.zip.ZipFile;
 public final class CarriedMods {
     private CarriedMods() {}
 
+    private static final Logger LOG = LoggerFactory.getLogger("Legacy Connector");
     private static final String TOML = "META-INF/neoforge.mods.toml";
     private static final List<String> LOCATORS = List.of("META-INF/services/net.neoforged.neoforgespi.locating.IModFileCandidateLocator",
             "META-INF/services/net.neoforged.neoforgespi.locating.IDependencyLocator");
     /** What {@link #real} found, by outer jar with its size and time ({@code outer -> outer}: a jar that holds its own classes). */
     private static final ConcurrentHashMap<String, Path> KNOWN = new ConcurrentHashMap<>();
+    /** The jars whose inner jar cannot be read, by path, with the line for the report. */
+    private static final Map<Path, String> DAMAGED = new ConcurrentHashMap<>();
+
+    /** One line for each jar whose inner jar cannot be read (the report lists them). */
+    static List<String> damaged() {
+        return DAMAGED.values().stream().sorted().toList();
+    }
 
     /** The folder the inner jars are unpacked to, for the mods folder of a game. */
     public static Path store(Path modsDir) {
@@ -61,11 +73,33 @@ public final class CarriedMods {
         try (ZipFile zip = new ZipFile(jar.toFile())) {
             ZipEntry inner = entry(zip);
             if (inner != null) found = unpack(zip, inner, store);
+        } catch (InnerJarException e) {
+            noteDamaged(jar, e);
+            return jar; // the jar around it still declares the mod; nothing remembered, so the next question tries again
         } catch (IOException | RuntimeException e) {
             return jar; // read as it is, as before; nothing remembered, so the next question tries again
         }
+        DAMAGED.remove(jar.toAbsolutePath());
         KNOWN.put(key, found);
         return found;
+    }
+
+    /** The jar inside another one that cannot be read: its name and why. */
+    private static final class InnerJarException extends ZipException {
+        private final String entry;
+
+        InnerJarException(ZipEntry entry, Exception cause) {
+            super(cause.getMessage() == null ? cause.getClass().getSimpleName() : cause.getMessage());
+            this.entry = entry.getName();
+            initCause(cause);
+        }
+    }
+
+    private static void noteDamaged(Path jar, InnerJarException e) {
+        String line = jar.getFileName() + ": the jar inside it, " + e.entry + ", cannot be read (" + e.getMessage() + "). The classes of that jar are unknown to the translated "
+                + "mods that use them. Download " + jar.getFileName() + " again.";
+        // asked several times in one start, said once
+        if (!line.equals(DAMAGED.put(jar.toAbsolutePath(), line))) LOG.warn("Legacy Connector: {}", line);
     }
 
     /** The entry of {@code zip} that is the mod the jar declares, or null when the jar is no wrapping. */
@@ -95,6 +129,8 @@ public final class CarriedMods {
             for (ZipEntry e; (e = in.getNextEntry()) != null; ) {
                 if (e.getName().equals(TOML)) return new HashSet<>(ModsToml.modIds(new String(in.readAllBytes(), StandardCharsets.UTF_8)));
             }
+        } catch (IOException | RuntimeException e) {
+            throw new InnerJarException(jar, e);
         }
         return new HashSet<>();
     }
@@ -103,18 +139,30 @@ public final class CarriedMods {
         String name = inner.getName().substring(inner.getName().lastIndexOf('/') + 1);
         // the content's checksum and size are in the name: the name is part of the key of every translation made against the jar
         Path target = store.resolve(name.substring(0, name.length() - 4) + "-" + Long.toHexString(inner.getCrc()) + "-" + Long.toHexString(inner.getSize()) + ".jar");
-        if (Files.isRegularFile(target) && Files.size(target) == inner.getSize()) return target;
+        if (Files.isRegularFile(target) && Files.size(target) == inner.getSize() && unreadable(target) == null) return target;
         Files.createDirectories(store);
         Path tmp = Files.createTempFile(store, "carried", ".tmp");
         try {
             try (InputStream in = zip.getInputStream(inner); OutputStream out = Files.newOutputStream(tmp)) {
                 new ArchiveBudget().copy(in, out);
             }
+            // the metadata was read from the front of the jar; its table of contents is at the end, and a jar cut off in between has none
+            IOException damage = unreadable(tmp);
+            if (damage != null) throw new InnerJarException(inner, damage);
             Files.move(tmp, target, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
         } finally {
             Files.deleteIfExists(tmp);
         }
         return target;
+    }
+
+    /** Why {@code jar} cannot be opened as an archive, or null when it can. */
+    private static IOException unreadable(Path jar) {
+        try (ZipFile zip = new ZipFile(jar.toFile())) {
+            return null;
+        } catch (IOException e) {
+            return e;
+        }
     }
 
     /** Deletes what {@code store} holds of jars that are no longer installed. */
