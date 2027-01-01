@@ -1,0 +1,124 @@
+# New land of an old mod's world type (1.7.10), with the mod's own biomes, plants and trees in it: the player walks and flies into it, is sent far off several times, leaves
+# while land is being made and comes back. The server never stands still, no chunk stays unmade or bare, and the land of before is there again, block for block.
+# The same with C2ME, which makes chunks on several threads.
+# The count after "kept" takes every block of the mod, plants and leaves too (only solid ones above y 80 were counted at first, and there were none).
+# judge: -walked-1 to -4 and -back-1 to -4 (close to the mod's blocks, -4 from above): no dark or too bright patches, no holes or cut edges at chunk borders, trees whole.
+#   NOPERF=1 tools/dev/verify-client.sh new-land-old-type-1710-c2me
+mods: . c2me-neoforge
+mods: 1.7.10 BiomesOPlenty-1.7.10-2.1.0.2308
+world: biomesoplenty:biomesop
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule randomTickSpeed 0
+cmd /gamerule doDaylightCycle false
+cmd /time set 6000
+wait 60
+js lJ=Java.type;lOn=function(f){var o='not run';server.executeBlocking(function(){try{o=String(f(server.getPlayerList().getPlayers().get(0)));}catch(e){o='error '+e;}});log.info('LAND '+o);return o;};lM=lJ('net.minecraft.world.level.levelgen.Heightmap$Types').MOTION_BLOCKING;'ready'
+js lAll=function(p,r,f){var l=p.serverLevel(),cx=p.chunkPosition().x,cz=p.chunkPosition().z;for(var x=-r;x<=r;x++)for(var z=-r;z<=r;z++)f(l.getChunkSource().getChunkNow(cx+x,cz+z),cx+x,cz+z);};'ready'
+js lFull=function(r){return lOn(function(p){var n=0,all=0,bare=0;lAll(p,r,function(c){all++;if(c==null)return;n++;for(var i=0;i<16;i+=5)for(var j=0;j<16;j+=5)if(c.getHeight(lM,i,j)<=p.serverLevel().getMinBuildHeight()+4)bare++;});return (n==all?'full ':'missing ')+n+' of '+all+' bare '+bare+' at '+p.chunkPosition();});};'ready'
+js lSeen=function(r){var o='';mc.executeBlocking(function(){var n=0,all=0,q=mc.player.chunkPosition();for(var x=-r;x<=r;x++)for(var z=-r;z<=r;z++){all++;if(mc.level.getChunkSource().hasChunk(q.x+x,q.z+z))n++;}o=(n==all?'seen ':'unseen ')+n+' of '+all;});return o;};'ready'
+js lFile=function(){return server.getWorldPath(lJ('net.minecraft.world.level.storage.LevelResource').ROOT).resolve('land-seen.txt');};'ready'
+js lMod=0;lSolid=0;lNow={};lWas={};lSum=function(p){lMod=0;lSolid=0;lNow={};var s='',R=lJ('net.minecraft.core.registries.BuiltInRegistries').BLOCK,l=p.serverLevel();lAll(p,3,function(c,x,z){var n=0,q=new(lJ('java.util.BitSet'))();lNow[x+','+z]=q;if(c!=null){var S=c.getSections();for(var i=0;i<S.length;i++){if(S[i].hasOnlyAir())continue;for(var a=0;a<16;a++)for(var b=0;b<16;b++)for(var d=0;d<16;d++){var t=S[i].getBlockState(a,b,d);if(R.getKey(t.getBlock()).getNamespace()=='biomesoplenty'){lMod++;if(t.canOcclude())lSolid++;}if(t.canOcclude()){n++;q.set(i*4096+b*256+d*16+a);}}}}s+=x+','+z+'='+n+' ';});return s;};'ready'
+js lWS=lJ('net.minecraft.world.level.levelgen.Heightmap$Types').WORLD_SURFACE;lSpots=function(p){var l=p.serverLevel(),R=lJ('net.minecraft.core.registries.BuiltInRegistries').BLOCK,o=[];lAll(p,3,function(c,x,z){if(c==null)return;for(var a=1;a<16;a+=3)for(var b=1;b<16;b+=3){var y=c.getHeight(lWS,a,b);if(R.getKey(c.getBlockState(new(lJ('net.minecraft.core.BlockPos'))(x*16+a,y,z*16+b)).getBlock()).getNamespace()=='biomesoplenty')o.push([x*16+a,y,z*16+b]);}});return o;};'ready'
+js lLook=function(part,up,tilt){return lOn(function(p){var l=p.serverLevel(),o=lSpots(p);if(!o.length)return 'no block of the mod at the surface';var s=o[Math.min(o.length-1,Math.floor(o.length*part))],top=s[1];for(var x=-9;x<=1;x++)for(var z=-3;z<=3;z++)top=Math.max(top,l.getHeight(lWS,s[0]+x,s[2]+z));p.getAbilities().flying=true;p.onUpdateAbilities();p.teleportTo(l,s[0]-6.5-up/3,Math.min(top,s[1]+12)+up,s[2]+0.5,-90,tilt);mc.options.hideGui=true;return 'look at '+s+' of '+o.length;});};'ready'
+js lLight=function(){return lOn(function(p){var l=p.serverLevel(),K=lJ('net.minecraft.world.level.LightLayer').SKY,n=0,bad=[];lAll(p,3,function(c,x,z){if(c==null)return;for(var a=0;a<16;a++)for(var b=0;b<16;b++){n++;var q=new(lJ('net.minecraft.core.BlockPos'))(x*16+a,l.getHeight(lWS,x*16+a,z*16+b),z*16+b),v=l.getBrightness(K,q);if(v!=15)bad.push(q.getX()+' '+q.getY()+' '+q.getZ()+'='+v);}});return 'light columns '+n+' dark '+bad.length+' '+bad.slice(0,8).join(', ');});};'ready'
+js lBiomes=function(p){var o={},l=p.serverLevel(),b=p.blockPosition();for(var x=-48;x<=48;x+=16)for(var z=-48;z<=48;z+=16){var q=b.offset(x,0,z);o[l.getBiome(q.atY(l.getHeight(lM,q.getX(),q.getZ()))).unwrapKey().get().location()]=1;}return Object.keys(o).sort().join(',');};'ready'
+js lKeep=function(){return lOn(function(p){var s=lSum(p);lJ('java.nio.file.Files').writeString(lFile(),s);var e=lJ('java.util.Base64').getEncoder(),w=[];for(var k in lNow)w.push(k+' '+e.encodeToString(lNow[k].toByteArray()));lJ('java.nio.file.Files').writeString(lFile().resolveSibling('land-places.txt'),w.join('\n'));lWas={};lAll(p,3,function(c,x,z){if(c==null)return;var o=[],S=c.getSections();for(var i=0;i<S.length;i++)o.push(S[i].getStates().copy());lWas[x+','+z]=o;});return 'kept mod '+lMod+' solid '+lSolid+' biomes '+lBiomes(p)+' chunks '+s;});};'ready'
+js lDiff=function(p){var o=[],d=lJ('java.util.Base64').getDecoder(),l=p.serverLevel(),m=l.getMinBuildHeight(),BP=lJ('net.minecraft.core.BlockPos');lJ('java.nio.file.Files').readAllLines(lFile().resolveSibling('land-places.txt')).forEach(function(w){var k=w.split(' ')[0],q=lNow[k];if(q==null)return;var g=lJ('java.util.BitSet').valueOf(d.decode(w.split(' ')[1]));g.xor(q);for(var i=g.nextSetBit(0);i>=0&&o.length<12;i=g.nextSetBit(i+1)){var c=k.split(','),y=i>>8,a=i&15,z=(i>>4)&15,b=new BP(c[0]*16+a,m+y,c[1]*16+z),s=lWas[k];o.push('['+b.getX()+' '+b.getY()+' '+b.getZ()+' was '+(s?s[y>>4].get(a,y&15,z):'?')+' now '+l.getBlockState(b)+' above '+l.getBlockState(b.above())+' below '+l.getBlockState(b.below())+']');}});return o.join(' ');};'ready'
+js lSame=function(){return lOn(function(p){var a=String(lJ('java.nio.file.Files').readString(lFile())),b=lSum(p);if(a==b)return 'same';var A=a.split(' '),B=b.split(' '),o='other';for(var i=0;i<A.length;i++)if(A[i]!=B[i])o+=' '+A[i]+'>'+B[i];return o+' PLACES '+lDiff(p);});};'ready'
+expect within 180 ^full 121 of 121 bare 0 :: lFull(5)
+cmd /spreadplayers ~ ~ 1 4 false @s
+wait 20
+look -90 10
+walk forward 200
+wait 220
+expect within 180 ^full 121 of 121 bare 0 :: lFull(5)
+cmd /tp @s ~ 140 ~ -90 30
+js lOn(function(p){p.getAbilities().flying=true;p.onUpdateAbilities();return 'flying '+p.getAbilities().flying;})
+wait 10
+walk forward 400
+wait 420
+expect within 180 ^full 121 of 121 bare 0 :: lFull(5)
+expect within 90 ^seen :: lSeen(4)
+wait 100
+expect ^kept mod [1-9][0-9]* :: lKeep()
+js lLight()
+js lOn(function(p){lAtX=p.getX();lAtY=p.getY();lAtZ=p.getZ();return 'here';})
+js lLook(0.15,2,30)
+wait 50
+shot new-land-old-type-1710-c2me-walked-1
+js lOn(function(p){p.teleportTo(p.serverLevel(),lAtX,lAtY,lAtZ,-90,30);return 'back';})
+wait 10
+js lLook(0.5,2,30)
+wait 50
+shot new-land-old-type-1710-c2me-walked-2
+js lOn(function(p){p.teleportTo(p.serverLevel(),lAtX,lAtY,lAtZ,-90,30);return 'back';})
+wait 10
+js lLook(0.85,2,30)
+wait 50
+shot new-land-old-type-1710-c2me-walked-3
+js lOn(function(p){p.teleportTo(p.serverLevel(),lAtX,lAtY,lAtZ,-90,30);return 'back';})
+wait 10
+js lLook(0.5,22,55)
+wait 50
+shot new-land-old-type-1710-c2me-walked-4
+js lOn(function(p){p.teleportTo(p.serverLevel(),lAtX,lAtY,lAtZ,-90,30);return 'back';})
+wait 10
+js lOn(function(p){p.teleportTo(p.serverLevel(),6008,140,6008,-90,30);return 'sent';})
+wait 5
+js lOn(function(p){p.teleportTo(p.serverLevel(),-6008,140,6008,-90,30);return 'sent';})
+expect within 240 ^full 121 of 121 bare 0 :: lFull(5)
+js lOn(function(p){p.teleportTo(p.serverLevel(),6008,140,6008,-90,30);return 'sent';})
+expect within 240 ^full 121 of 121 bare 0 :: lFull(5)
+expect within 90 ^seen :: lSeen(4)
+wait 60
+# back to the first land, and on into new land, where the world is left at once
+js lOn(function(p){var a=String(lJ('java.nio.file.Files').readString(lFile())).split(' ')[24].split('=')[0].split(',');p.teleportTo(p.serverLevel(),a[0]*16+8,140,a[1]*16+8,-90,30);return 'back at '+a;})
+expect within 240 ^full 121 of 121 bare 0 :: lFull(5)
+expect ^same$ :: lSame()
+js lOn(function(p){lX=p.getX();p.teleportTo(p.serverLevel(),12008,140,-12008,-90,30);return 'sent';})
+wait 5
+restart
+wait 40
+js lJ=Java.type;lOn=function(f){var o='not run';server.executeBlocking(function(){try{o=String(f(server.getPlayerList().getPlayers().get(0)));}catch(e){o='error '+e;}});log.info('LAND '+o);return o;};lM=lJ('net.minecraft.world.level.levelgen.Heightmap$Types').MOTION_BLOCKING;'ready'
+js lAll=function(p,r,f){var l=p.serverLevel(),cx=p.chunkPosition().x,cz=p.chunkPosition().z;for(var x=-r;x<=r;x++)for(var z=-r;z<=r;z++)f(l.getChunkSource().getChunkNow(cx+x,cz+z),cx+x,cz+z);};'ready'
+js lFull=function(r){return lOn(function(p){var n=0,all=0,bare=0;lAll(p,r,function(c){all++;if(c==null)return;n++;for(var i=0;i<16;i+=5)for(var j=0;j<16;j+=5)if(c.getHeight(lM,i,j)<=p.serverLevel().getMinBuildHeight()+4)bare++;});return (n==all?'full ':'missing ')+n+' of '+all+' bare '+bare+' at '+p.chunkPosition();});};'ready'
+js lSeen=function(r){var o='';mc.executeBlocking(function(){var n=0,all=0,q=mc.player.chunkPosition();for(var x=-r;x<=r;x++)for(var z=-r;z<=r;z++){all++;if(mc.level.getChunkSource().hasChunk(q.x+x,q.z+z))n++;}o=(n==all?'seen ':'unseen ')+n+' of '+all;});return o;};'ready'
+js lFile=function(){return server.getWorldPath(lJ('net.minecraft.world.level.storage.LevelResource').ROOT).resolve('land-seen.txt');};'ready'
+js lMod=0;lSolid=0;lNow={};lWas={};lSum=function(p){lMod=0;lSolid=0;lNow={};var s='',R=lJ('net.minecraft.core.registries.BuiltInRegistries').BLOCK,l=p.serverLevel();lAll(p,3,function(c,x,z){var n=0,q=new(lJ('java.util.BitSet'))();lNow[x+','+z]=q;if(c!=null){var S=c.getSections();for(var i=0;i<S.length;i++){if(S[i].hasOnlyAir())continue;for(var a=0;a<16;a++)for(var b=0;b<16;b++)for(var d=0;d<16;d++){var t=S[i].getBlockState(a,b,d);if(R.getKey(t.getBlock()).getNamespace()=='biomesoplenty'){lMod++;if(t.canOcclude())lSolid++;}if(t.canOcclude()){n++;q.set(i*4096+b*256+d*16+a);}}}}s+=x+','+z+'='+n+' ';});return s;};'ready'
+js lWS=lJ('net.minecraft.world.level.levelgen.Heightmap$Types').WORLD_SURFACE;lSpots=function(p){var l=p.serverLevel(),R=lJ('net.minecraft.core.registries.BuiltInRegistries').BLOCK,o=[];lAll(p,3,function(c,x,z){if(c==null)return;for(var a=1;a<16;a+=3)for(var b=1;b<16;b+=3){var y=c.getHeight(lWS,a,b);if(R.getKey(c.getBlockState(new(lJ('net.minecraft.core.BlockPos'))(x*16+a,y,z*16+b)).getBlock()).getNamespace()=='biomesoplenty')o.push([x*16+a,y,z*16+b]);}});return o;};'ready'
+js lLook=function(part,up,tilt){return lOn(function(p){var l=p.serverLevel(),o=lSpots(p);if(!o.length)return 'no block of the mod at the surface';var s=o[Math.min(o.length-1,Math.floor(o.length*part))],top=s[1];for(var x=-9;x<=1;x++)for(var z=-3;z<=3;z++)top=Math.max(top,l.getHeight(lWS,s[0]+x,s[2]+z));p.getAbilities().flying=true;p.onUpdateAbilities();p.teleportTo(l,s[0]-6.5-up/3,Math.min(top,s[1]+12)+up,s[2]+0.5,-90,tilt);mc.options.hideGui=true;return 'look at '+s+' of '+o.length;});};'ready'
+js lLight=function(){return lOn(function(p){var l=p.serverLevel(),K=lJ('net.minecraft.world.level.LightLayer').SKY,n=0,bad=[];lAll(p,3,function(c,x,z){if(c==null)return;for(var a=0;a<16;a++)for(var b=0;b<16;b++){n++;var q=new(lJ('net.minecraft.core.BlockPos'))(x*16+a,l.getHeight(lWS,x*16+a,z*16+b),z*16+b),v=l.getBrightness(K,q);if(v!=15)bad.push(q.getX()+' '+q.getY()+' '+q.getZ()+'='+v);}});return 'light columns '+n+' dark '+bad.length+' '+bad.slice(0,8).join(', ');});};'ready'
+js lBiomes=function(p){var o={},l=p.serverLevel(),b=p.blockPosition();for(var x=-48;x<=48;x+=16)for(var z=-48;z<=48;z+=16){var q=b.offset(x,0,z);o[l.getBiome(q.atY(l.getHeight(lM,q.getX(),q.getZ()))).unwrapKey().get().location()]=1;}return Object.keys(o).sort().join(',');};'ready'
+js lKeep=function(){return lOn(function(p){var s=lSum(p);lJ('java.nio.file.Files').writeString(lFile(),s);var e=lJ('java.util.Base64').getEncoder(),w=[];for(var k in lNow)w.push(k+' '+e.encodeToString(lNow[k].toByteArray()));lJ('java.nio.file.Files').writeString(lFile().resolveSibling('land-places.txt'),w.join('\n'));lWas={};lAll(p,3,function(c,x,z){if(c==null)return;var o=[],S=c.getSections();for(var i=0;i<S.length;i++)o.push(S[i].getStates().copy());lWas[x+','+z]=o;});return 'kept mod '+lMod+' solid '+lSolid+' biomes '+lBiomes(p)+' chunks '+s;});};'ready'
+js lDiff=function(p){var o=[],d=lJ('java.util.Base64').getDecoder(),l=p.serverLevel(),m=l.getMinBuildHeight(),BP=lJ('net.minecraft.core.BlockPos');lJ('java.nio.file.Files').readAllLines(lFile().resolveSibling('land-places.txt')).forEach(function(w){var k=w.split(' ')[0],q=lNow[k];if(q==null)return;var g=lJ('java.util.BitSet').valueOf(d.decode(w.split(' ')[1]));g.xor(q);for(var i=g.nextSetBit(0);i>=0&&o.length<12;i=g.nextSetBit(i+1)){var c=k.split(','),y=i>>8,a=i&15,z=(i>>4)&15,b=new BP(c[0]*16+a,m+y,c[1]*16+z),s=lWas[k];o.push('['+b.getX()+' '+b.getY()+' '+b.getZ()+' was '+(s?s[y>>4].get(a,y&15,z):'?')+' now '+l.getBlockState(b)+' above '+l.getBlockState(b.above())+' below '+l.getBlockState(b.below())+']');}});return o.join(' ');};'ready'
+js lSame=function(){return lOn(function(p){var a=String(lJ('java.nio.file.Files').readString(lFile())),b=lSum(p);if(a==b)return 'same';var A=a.split(' '),B=b.split(' '),o='other';for(var i=0;i<A.length;i++)if(A[i]!=B[i])o+=' '+A[i]+'>'+B[i];return o+' PLACES '+lDiff(p);});};'ready'
+expect within 240 ^full 121 of 121 bare 0 .*750, -751 :: lFull(5)
+js lOn(function(p){var a=String(lJ('java.nio.file.Files').readString(lFile())).split(' ')[24].split('=')[0].split(',');p.teleportTo(p.serverLevel(),a[0]*16+8,140,a[1]*16+8,-90,30);return 'back at '+a;})
+expect within 240 ^full 121 of 121 bare 0 :: lFull(5)
+expect ^same$ :: lSame()
+expect within 90 ^seen :: lSeen(4)
+wait 60
+js lLight()
+js lOn(function(p){lAtX=p.getX();lAtY=p.getY();lAtZ=p.getZ();return 'here';})
+js lLook(0.15,2,30)
+wait 50
+shot new-land-old-type-1710-c2me-back-1
+js lOn(function(p){p.teleportTo(p.serverLevel(),lAtX,lAtY,lAtZ,-90,30);return 'back';})
+wait 10
+js lLook(0.5,2,30)
+wait 50
+shot new-land-old-type-1710-c2me-back-2
+js lOn(function(p){p.teleportTo(p.serverLevel(),lAtX,lAtY,lAtZ,-90,30);return 'back';})
+wait 10
+js lLook(0.85,2,30)
+wait 50
+shot new-land-old-type-1710-c2me-back-3
+js lOn(function(p){p.teleportTo(p.serverLevel(),lAtX,lAtY,lAtZ,-90,30);return 'back';})
+wait 10
+js lLook(0.5,22,55)
+wait 50
+shot new-land-old-type-1710-c2me-back-4
+js lOn(function(p){p.teleportTo(p.serverLevel(),lAtX,lAtY,lAtZ,-90,30);return 'back';})
+wait 10
+logabsent Can't keep up.*Running [0-9]{5,}ms|Exception generating new chunk|Already decorating|NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError|A single server tick took
