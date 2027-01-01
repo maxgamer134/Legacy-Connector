@@ -1,10 +1,12 @@
 # Two things an old mod does to the world behind its back. 1.7.10: it writes a pressed button straight into the chunk's storage (number, then metadata); the old section
 # counted the block for the random ticks, so the button came out again. 1.12.2: it asks a block itself for a tile entity (to draw or to carry it), here a barrel, which
 # 1.12.2 did not have: Forge answered for every block that has one; what a mod reads into the answer reaches the barrel, and the barrel's own things are never lost.
-# judge: two barrels on the front of a row of stone, whole. The three stone buttons beside them can hardly be told from the stone: their state is asked, not looked at.
+# Both versions, in both orders (tag read before or after the tile entity is put down), and with a modern machine that is no container: Mekanism's energy cube.
+# judge: two barrels on the front of a row of stone, and on top of it three energy cubes (left) and three barrels (right), all whole. The three stone buttons beside them can hardly be told from the stone: their state is asked, not looked at.
 failures: all
 mods: 1.7.10 IronChest-6.2.0
 mods: 1.12.2 ActuallyAdditions-1.12.2-r152
+mods: . Mekanism-1.21.1-10.7.20.86
 cmd /gamemode creative @s
 cmd /gamerule randomTickSpeed 0
 cmd /fill -6 148 -2 6 148 10 minecraft:stone
@@ -35,6 +37,22 @@ expect ^APPLES BarrelBlockEntity 5 / BarrelBlockEntity 0$ :: sApples()
 # what was read into the answer arrives in the second barrel
 expect ^ANSWER a tile entity$ :: sCarry(-2,-3)
 expect ^APPLES BarrelBlockEntity 5 / BarrelBlockEntity 5$ :: sApples()
+# the same on top of the row: cubes at x -4 (filled), -3 (1.12.2 carries it there), -2 (1.7.10); barrels at x 1 (1.12.2, put down first), 2 (1.7.10), 3 (1.7.10, put down first)
+cmd /fill -4 152 7 -2 152 7 mekanism:basic_energy_cube
+cmd /fill 1 152 7 3 152 7 minecraft:barrel[facing=north]
+wait 5
+js sTop=function(){return sS(function(w){var C=Java.type('net.neoforged.neoforge.capabilities.Capabilities$EnergyStorage').BLOCK;return 'TOP cubes '+[-4,-3,-2].map(function(x){var e=w.getCapability(C,new sP(x,152,7),null);return e==null?'none':e.getEnergyStored();}).join(' ')+' barrels '+[1,2,3].map(function(x){var b=w.getBlockEntity(new sP(x,152,7));return b==null?'none':b.countItem(sI.APPLE);}).join(' ');});}; 'ready'
+js sNew=function(a,b,first){return sS(function(w){var W=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122').wrap(w),P=Java.type('legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos'),T=Java.type('legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound'),q=new P(b[0],b[1],b[2]),s=W.getBlockState(q),t=s.getBlock().createTileEntity(W,s),n=W.getTileEntity(new P(a[0],a[1],a[2])).writeToNBT(new T());if(!first)t.readFromNBT(n);W.setTileEntity(q,t);if(first)t.readFromNBT(n);return 'CARRIED';});}; 'ready'
+js sOld=function(a,b,first){return sS(function(w){var W=Java.type('legacyconnector.v1_7_10.net.minecraft.world.World').mcc$wrap(w),T=Java.type('legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound'),n=new T(),t=W.getBlock(b[0],b[1],b[2]).createTileEntity(W,0);W.getTileEntity(a[0],a[1],a[2]).writeToNBT(n);if(!first)t.readFromNBT(n);W.setTileEntity(b[0],b[1],b[2],t);if(first)t.readFromNBT(n);return 'CARRIED';});}; 'ready'
+js sFill=function(){return sS(function(w){var C=Java.type('net.neoforged.neoforge.capabilities.Capabilities$EnergyStorage').BLOCK,n=0;Java.from(Java.type('net.minecraft.core.Direction').values()).forEach(function(d){var e=w.getCapability(C,new sP(-4,152,7),d);if(e!=null&&n==0)n+=e.receiveEnergy(400,false);});return 'FILLED '+n;});}; 'ready'
+expect ^TOP cubes 0 0 0 barrels 0 0 0$ :: sTop()
+expect ^FILLED [1-9][0-9]*$ :: sFill()
+expect ^CARRIED$ :: sNew([-4,152,7],[-3,152,7],false)
+expect ^CARRIED$ :: sOld([-4,152,7],[-2,152,7],false)
+expect ^CARRIED$ :: sNew([-2,150,6],[1,152,7],true)
+expect ^CARRIED$ :: sOld([-2,150,6],[2,152,7],false)
+expect ^CARRIED$ :: sOld([-2,150,6],[3,152,7],true)
+expect ^TOP cubes ([1-9][0-9]*) \1 \1 barrels 5 5 5$ :: sTop()
 wait 10
 shot old-mods-write-and-ask
 restart
@@ -42,10 +60,12 @@ js sP=Java.type('net.minecraft.core.BlockPos'); sI=Java.type('net.minecraft.worl
 js sWrite=function(x){return sS(function(w){var c=Java.type('legacyconnector.v1_7_10.net.minecraft.world.World').mcc$wrap(w).getChunkFromBlockCoords(x,6),s=c.getBlockStorageArray()[9];s.func_150818_a(x&15,150&15,6,Java.type('legacyconnector.v1_7_10.net.minecraft.init.Blocks').stone_button);s.setExtBlockMetadata(x&15,150&15,6,4|8);return 'WRITTEN '+w.getBlockState(new sP(x,150,6)).getBlock();});}; 'ready'
 js sButtons=function(){return sS(function(w){return 'BUTTONS '+[0,1,2].map(function(x){var b=String(w.getBlockState(new sP(x,150,6)));return !/stone_button/.test(b)?'gone':/powered=true/.test(b)?'in':'out';}).join(' ');});}; 'ready'
 js sApples=function(){return sS(function(w){return 'APPLES '+[-2,-3].map(function(x){var b=w.getBlockEntity(new sP(x,150,6));return b==null?'none':b.getClass().getSimpleName()+' '+b.countItem(sI.APPLE);}).join(' / ');});}; 'ready'
+js sTop=function(){return sS(function(w){var C=Java.type('net.neoforged.neoforge.capabilities.Capabilities$EnergyStorage').BLOCK;return 'TOP cubes '+[-4,-3,-2].map(function(x){var e=w.getCapability(C,new sP(x,152,7),null);return e==null?'none':e.getEnergyStored();}).join(' ')+' barrels '+[1,2,3].map(function(x){var b=w.getBlockEntity(new sP(x,152,7));return b==null?'none':b.countItem(sI.APPLE);}).join(' ');});}; 'ready'
 cmd /tp @s 0 149 2.5 0 10
 wait 20
 expect ^BUTTONS out in in$ :: sButtons()
 expect ^APPLES BarrelBlockEntity 5 / BarrelBlockEntity 5$ :: sApples()
+expect ^TOP cubes ([1-9][0-9]*) \1 \1 barrels 5 5 5$ :: sTop()
 cmd /gamerule randomTickSpeed 400
 expect within 20 ^BUTTONS out out in$ :: sButtons()
 cmd /gamerule randomTickSpeed 3
