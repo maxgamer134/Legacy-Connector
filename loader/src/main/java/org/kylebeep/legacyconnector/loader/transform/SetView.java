@@ -19,7 +19,7 @@ import org.kylebeep.legacyconnector.loader.shim.ClassInfo;
  * is answered for a later launch by {@link #answer}, from that launch's set.
  */
 final class SetView {
-    static final String NAME = "set-name", KNOWN = "set-known", BARE = "set-bare", DEFAULT_PACKAGE = "set-default-package", SUPERS = "set-supers",
+    static final String NAME = "set-name", KNOWN = "set-known", BARE = "set-bare", MOVED = "set-moved", SUPERS = "set-supers",
             DECLARES = "set-declares", ORIGINAL = "set-original";
 
     private final Map<String, ClassInfo> all;
@@ -28,7 +28,7 @@ final class SetView {
     /** Those and the names they have after translation. */
     private final Set<String> known = new HashSet<>();
     private final List<String> bare = new ArrayList<>();
-    private final List<String[]> defaultPackage = new ArrayList<>();
+    private final List<String[]> moved = new ArrayList<>();
     private final Map<String, String[]> supers = new HashMap<>();
     private final Map<String, ClassInfo> byOriginal = new HashMap<>();
     private final Map<String, List<ClassInfo>> declares = new ConcurrentHashMap<>();
@@ -43,7 +43,7 @@ final class SetView {
             byOriginal.put(original, c);
             known.add(original);
             if (c.name.indexOf('/') < 0) bare.add(c.name);
-            if (c.originalName != null && c.originalName.indexOf('/') < 0) defaultPackage.add(new String[] {c.originalName, c.name});
+            if (c.originalName != null && (c.originalName.indexOf('/') < 0 || c.name.startsWith("legacyconnector_extra/"))) moved.add(new String[] {c.originalName, c.name});
             if (c.originalSupers != null) supers.put(original, c.originalSupers);
         }
     }
@@ -81,10 +81,10 @@ final class SetView {
         return Collections.unmodifiableList(bare);
     }
 
-    /** {@code {name in the jar, name after translation}} of the classes that had no package. */
-    List<String[]> defaultPackage() {
-        TranslationDeps.record(DEFAULT_PACKAGE, "", () -> answer(DEFAULT_PACKAGE, ""));
-        return Collections.unmodifiableList(defaultPackage);
+    /** {@code {name in the jar, name after translation}} of the classes that moved into a package of their jar's own: those without a package, or in the game's. */
+    List<String[]> moved() {
+        TranslationDeps.record(MOVED, "", () -> answer(MOVED, ""));
+        return Collections.unmodifiableList(moved);
     }
 
     /** {@code own} over the supertypes ({@code [super, interfaces...]}, names of the jar) of the set's classes. */
@@ -146,7 +146,7 @@ final class SetView {
             case NAME -> String.valueOf(names.contains(question));
             case KNOWN -> String.valueOf(known.contains(question));
             case BARE -> digest(bare);
-            case DEFAULT_PACKAGE -> digest(defaultPackage.stream().map(p -> p[0] + ">" + p[1]).toList());
+            case MOVED -> digest(moved.stream().map(p -> p[0] + ">" + p[1]).toList());
             case SUPERS -> supers.get(question) == null ? "-" : String.join(",", java.util.Arrays.stream(supers.get(question)).map(String::valueOf).toList());
             case ORIGINAL -> byOriginal.get(question) == null ? "-" : digest(byOriginal.get(question));
             case DECLARES -> digest(declarers(question).stream().map(c -> c.name).toList());

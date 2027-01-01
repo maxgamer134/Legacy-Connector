@@ -23,13 +23,16 @@ public enum NoiseEffect1182 {
         return adjustment;
     }
 
-    /** {@code piece.getNoiseEffect()} on a piece whose class may not declare it: the piece's own choice, else 1.18.2's default, the beard. */
+    /** {@code piece.getNoiseEffect()} on a piece whose class may not declare it: the piece's own choice, else the game's ({@link #base}). */
     public static NoiseEffect1182 of(StructurePiece piece) {
-        return piece instanceof LegacyNoiseEffectPiece1182 own ? own.getNoiseEffect() : BEARD;
+        return piece instanceof LegacyNoiseEffectPiece1182 own ? own.getNoiseEffect() : base(piece);
     }
 
-    /** {@code super.getNoiseEffect()} (1.18.2's {@code StructurePiece} answered the beard). */
+    /** {@code super.getNoiseEffect()}: 1.18.2's {@code StructurePiece} answered the beard, a stronghold's pieces are buried. */
     public static NoiseEffect1182 base(StructurePiece piece) {
+        for (Class<?> c = piece == null ? null : piece.getClass(); c != null && c != StructurePiece.class; c = c.getSuperclass()) {
+            if (c.getName().equals("net.minecraft.world.level.levelgen.structure.structures.StrongholdPieces$StrongholdPiece")) return BURY;
+        }
         return BEARD;
     }
 }

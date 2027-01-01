@@ -30,11 +30,51 @@ public class Gui {
     }
 
     public static void drawRect(int x1, int y1, int x2, int y2, int color) {
+        if (RenderContext.gui() == null && RenderContext.pose() != null) { // an item renderer's charge bar: half transparent without the renderer asking
+            legacyconnector.v1_7_10.org.lwjgl.opengl.GL11.glEnable(legacyconnector.v1_7_10.org.lwjgl.opengl.GL11.GL_BLEND);
+            mcc$plainBlend();
+        }
+        mcc$box(x1, y1, x2, y2, color);
+        mcc$rectangleDone();
+    }
+
+    /** The picture of drawRect alone: for the places the old games drew a box without drawRect, which left the blending as it was. */
+    public static void mcc$box(int x1, int y1, int x2, int y2, int color) {
         var gui = RenderContext.gui();
         if (gui != null) {
             RenderContext.mcc$fill(gui, x1, y1, x2, y2, color);
-            legacyconnector.v1_7_10.org.lwjgl.opengl.GL11.glEnable(legacyconnector.v1_7_10.org.lwjgl.opengl.GL11.GL_TEXTURE_2D); // 1.7.10 switched it on again when done
         } else if (RenderContext.pose() != null) mcc$flatQuad(x1, y1, x2, y2, color);
+        legacyconnector.v1_7_10.org.lwjgl.opengl.GL11.glEnable(legacyconnector.v1_7_10.org.lwjgl.opengl.GL11.GL_TEXTURE_2D); // 1.7.10 switched it on again when done
+    }
+
+    /** The plain blend function; one that differs in the alpha factors only stays (a framebuffer's alpha alone shows them), so a screen's text is drawn in one go. */
+    private static void mcc$plainBlend() {
+        if (RenderContext.blendSrc() != 770 || RenderContext.blendDst() != 771) legacyconnector.v1_7_10.net.minecraft.client.renderer.OpenGlHelper.glBlendFunc(770, 771, 1, 0);
+    }
+
+    /** What 1.7.10 left behind a flat rectangle: textures on, blending off, the plain blend function. */
+    private static void mcc$rectangleDone() {
+        legacyconnector.v1_7_10.org.lwjgl.opengl.GL11.glDisable(legacyconnector.v1_7_10.org.lwjgl.opengl.GL11.GL_BLEND);
+        mcc$plainBlend();
+        legacyconnector.v1_7_10.org.lwjgl.opengl.GL11.glEnable(legacyconnector.v1_7_10.org.lwjgl.opengl.GL11.GL_TEXTURE_2D);
+    }
+
+    /** Whether a class has a method of {@code base} (with these parameters, returning nothing) of its own. */
+    public static ClassValue<Boolean> mcc$overrides(Class<?> base, String name, Class<?>... parameters) {
+        return new ClassValue<>() {
+            @Override
+            protected Boolean computeValue(Class<?> type) {
+                var found = org.kylebeep.legacyconnector.util.OwnMethods.find(type, name, java.lang.invoke.MethodType.methodType(void.class, parameters));
+                return found != null && found.declaredBy() != base;
+            }
+        };
+    }
+
+    /** The same behind a gradient, whose drawing also had the alpha test off and smooth shading. */
+    public static void mcc$gradientDone() {
+        legacyconnector.v1_7_10.org.lwjgl.opengl.GL11.glShadeModel(7424);
+        mcc$rectangleDone();
+        legacyconnector.v1_7_10.org.lwjgl.opengl.GL11.glEnable(3008);
     }
 
     /** drawRect outside a screen (an item renderer drawing its own charge bar): 1.7.10's untextured quad on the current matrix. */
@@ -69,12 +109,19 @@ public class Gui {
 
     protected void drawGradientRect(int x1, int y1, int x2, int y2, int colorTop, int colorBottom) {
         var gui = RenderContext.gui();
-        if (gui == null) return;
+        if (gui == null) {
+            mcc$gradientDone();
+            return;
+        }
         // 1.7.10 drew the gradient at zLevel (tooltips raise it to 300 to lie over items); a lowered one stays at z 0 as it always did here
-        int z = Math.max(0, (int) zLevel);
+        mcc$gradient(gui, Math.max(0, (int) zLevel), x1, y1, x2, y2, colorTop, colorBottom);
+    }
+
+    /** The old games' gradient with the state it left behind: blending off, alpha test and texture on. */
+    public static void mcc$gradient(net.minecraft.client.gui.GuiGraphics gui, int z, int x1, int y1, int x2, int y2, int colorTop, int colorBottom) {
         var type = RenderContext.mcc$guiDepthOff() ? net.minecraft.client.renderer.RenderType.guiOverlay() : net.minecraft.client.renderer.RenderType.gui();
         RenderContext.mcc$unmodulated(gui, () -> gui.fillGradient(type, x1, y1, x2, y2, colorTop, colorBottom, z));
-        legacyconnector.v1_7_10.org.lwjgl.opengl.GL11.glEnable(legacyconnector.v1_7_10.org.lwjgl.opengl.GL11.GL_TEXTURE_2D);
+        mcc$gradientDone();
     }
 
     public void drawCenteredString(FontRenderer font, String text, int x, int y, int color) {
@@ -95,11 +142,31 @@ public class Gui {
         // blit draws at once while legacy Tessellator geometry waits in the batch: flush it first so the order stays 1.7.10's
         // (Thaumcraft's darkening overlay, batched, covered the Thaumonomicon frame blitted after it)
         RenderContext.mcc$flushGui(gui);
+        mcc$blitRaised(gui, x, y, u, v, width, height);
+    }
+
+    /** Where the item on the cursor begins: the game draws it at 232 + 150, its model reaches some way towards the player and away. */
+    private static final float BELOW_CARRIED = 370.0F;
+
+    /** How far a rectangle at zLevel is raised from {@code base}: one below the old tooltips' 300 lay under the carried item, wherever the screen draws now. */
+    public static float mcc$raise(float base, float zLevel) {
+        if (zLevel <= 0.0F) return 0.0F;
+        return zLevel >= 300.0F ? zLevel : Math.max(0.0F, Math.min(zLevel, BELOW_CARRIED - base));
+    }
+
+    /** The rectangle at zLevel, as 1.7.10's quad was: one that is raised above the items of a screen covers them. A lowered one stays at 0, like the gradient. */
+    public final void mcc$blitRaised(net.minecraft.client.gui.GuiGraphics gui, int x, int y, int u, int v, int width, int height) {
+        float z = mcc$raise(gui.pose().last().pose().m32(), zLevel);
         // a key list's translucent black background (it came out as a piece of the bound texture, narrower than its text)
-        if (RenderContext.mcc$flat(gui, x, y, 0.0F, width, height)) return;
+        if (RenderContext.mcc$flat(gui, x, y, z, width, height)) return;
         org.kylebeep.legacyconnector.v1_7_10.client.SidePanels.drawn(gui.pose(), x, y, width, height);
-        if (mcc$blitVanillaSheet(gui, x, y, u, v, width, height)) return;
-        gui.blit(RenderContext.texture(), x, y, u, v, width, height);
+        gui.pose().pushPose();
+        gui.pose().translate(0.0F, 0.0F, z);
+        try {
+            if (!mcc$blitVanillaSheet(gui, x, y, u, v, width, height)) gui.blit(RenderContext.texture(), x, y, u, v, width, height);
+        } finally {
+            gui.pose().popPose();
+        }
     }
 
     /**
@@ -157,7 +224,17 @@ public class Gui {
         RenderContext.mcc$flushGui(gui);
         var sprite =net.minecraft.client.Minecraft.getInstance().getTextureAtlas(net.minecraft.world.inventory.InventoryMenu.BLOCK_ATLAS)
                 .apply(net.minecraft.resources.ResourceLocation.parse(icon.mcc$modernName()));
+        gui.pose().pushPose();
+        gui.pose().translate(0.0F, 0.0F, Math.max(0.0F, zLevel));
         gui.blit(x, y, 0, width, height, sprite);
+        gui.pose().popPose();
+    }
+
+    /** An icon at the zLevel of the renderer that draws it ({@code RenderItem.renderIcon}). */
+    public static void mcc$iconAt(int x, int y, IIcon icon, int width, int height, float zLevel) {
+        Gui at = new Gui();
+        at.zLevel = zLevel;
+        at.drawTexturedModelRectFromIcon(x, y, icon, width, height);
     }
 
     public static void drawModalRectWithCustomSizedTexture(int x, int y, float u, float v, int width, int height, float texW, float texH) {

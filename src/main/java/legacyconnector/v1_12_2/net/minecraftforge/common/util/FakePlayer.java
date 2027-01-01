@@ -5,17 +5,19 @@ import legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayerMP;
 
 /**
  * Forge's fake player (machines that place, break and use as a player): a view of a NeoForge fake player. Mods constructing one get
- * a NeoForge fake player of the given profile in that world.
+ * a NeoForge fake player of their own, of the given profile in that world.
  */
 public class FakePlayer extends EntityPlayerMP {
     public FakePlayer(legacyconnector.v1_12_2.net.minecraft.world.World world, GameProfile profile) {
         super(mcc$create(world, profile));
+        org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122.bind(this, mcc$entity); // what the game answers for it is this object
         mcc$fireConstructing(); // the original posted it for every entity constructed; the bridge does for the views it makes
     }
 
     /** The 1.12.2 constructor (a server world). */
     public FakePlayer(legacyconnector.v1_12_2.net.minecraft.world.WorldServer world, GameProfile profile) {
         super(mcc$create(world, profile));
+        org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122.bind(this, mcc$entity); // what the game answers for it is this object
         mcc$fireConstructing(); // the original posted it for every entity constructed; the bridge does for the views it makes
     }
 
@@ -23,12 +25,20 @@ public class FakePlayer extends EntityPlayerMP {
         super(modern);
     }
 
+    /** The view of the player {@link FakePlayerFactory} keeps, where another object of a mod stood for it. */
+    static FakePlayer mcc$kept(net.neoforged.neoforge.common.util.FakePlayer modern) {
+        var view = new FakePlayer(modern);
+        org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122.bind(view, modern);
+        view.mcc$fireConstructing();
+        return view;
+    }
+
     private static net.neoforged.neoforge.common.util.FakePlayer mcc$create(legacyconnector.v1_12_2.net.minecraft.world.World world, GameProfile profile) {
         var level = world == null ? null : world.mcc$level();
         if (!(level instanceof net.minecraft.server.level.ServerLevel sl)) {
             throw new IllegalStateException("A fake player needs a server world");
         }
-        return org.kylebeep.legacyconnector.core.LegacyFakePlayers.get(sl, profile);
+        return org.kylebeep.legacyconnector.core.LegacyFakePlayers.made(sl, profile);
     }
 
     @Override

@@ -33,7 +33,10 @@ public class BlockWrapper implements IFluidHandler {
     @Override
     public int fill(FluidStack resource, boolean doFill) {
         if (resource == null || resource.amount < Fluid.BUCKET_VOLUME) return 0;
-        if (doFill) world.setBlockState(blockPos, block.getDefaultState(), 11);
+        if (doFill) {
+            legacyconnector.v1_12_2.net.minecraftforge.fluids.FluidUtil.destroyBlockOnFluidPlacement(world, blockPos);
+            world.setBlockState(blockPos, block.getDefaultState(), 11);
+        }
         return Fluid.BUCKET_VOLUME;
     }
 

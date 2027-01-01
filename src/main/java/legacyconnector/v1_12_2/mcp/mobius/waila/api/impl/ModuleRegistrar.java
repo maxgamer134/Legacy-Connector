@@ -42,7 +42,9 @@ public class ModuleRegistrar implements IWailaRegistrar, IWailaConfigHandler {
     private final Map<String, Boolean> config = new HashMap<>();
     private final Map<String, HashMap<String, String>> modules = new HashMap<>();
 
-    protected ModuleRegistrar() {}
+    protected ModuleRegistrar() {
+        config.put("general.showstates", false); // of Waila's own switches the only one that begins off
+    }
 
     public boolean isEmpty() {
         return stack.isEmpty() && head.isEmpty() && body.isEmpty() && tail.isEmpty() && entityHead.isEmpty() && entityBody.isEmpty()

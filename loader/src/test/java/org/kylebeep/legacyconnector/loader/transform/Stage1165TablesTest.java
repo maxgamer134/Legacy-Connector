@@ -145,7 +145,7 @@ class Stage1165TablesTest {
                 && ("mark:" + hooks + "$Shield").equals(b.ret())));
         assertTrue(t.bridges.stream().anyMatch(b -> b.owner().equals("net/minecraft/world/effect/MobEffect") && b.oldName().equals("shouldRenderInvText")
                 && ("mark:" + hooks + "$EffectText").equals(b.ret())));
-        assertTrue(t.bridges.stream().anyMatch(b -> b.oldName().equals("onUsingTick") && b.newName().equals("onUseTick") && b.args().equals(List.of("2", "1", "3"))));
+        assertTrue(t.bridges.stream().anyMatch(b -> b.oldName().equals("onUsingTick") && ("mark:" + "org/kylebeep/legacyconnector/v1_19_2/migrate/UsingTick1192").equals(b.ret())));
         assertEquals("isShieldDefault", t.calls.get("net/minecraft/world/item/Item.isShield(Lnet/minecraft/world/item/ItemStack;"
                 + "Lnet/minecraft/world/entity/LivingEntity;)Z@special").helperName());
         // removed or retyped members, which mods' mixin accessors also reach through these rows

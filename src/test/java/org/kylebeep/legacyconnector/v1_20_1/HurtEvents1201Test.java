@@ -47,18 +47,18 @@ class HurtEvents1201Test {
         with(LivingHurtEvent.class, e -> {
             assertEquals(4, e.getAmount());
             e.setAmount(10);
-        }, () -> assertTrue(DamageHooks1201.hurt(zombie, null, container)));
+        }, () -> assertEquals(10, DamageHooks1201.hurt(zombie, null, container, 4)));
         assertEquals(10, container.getNewDamage());
     }
 
     @Test
     void aCancelledOrEmptiedHurtEventStopsThereOnly() {
         var container = new DamageContainer(null, 7);
-        with(LivingHurtEvent.class, e -> e.setCanceled(true), () -> assertFalse(DamageHooks1201.hurt(zombie, null, container)));
+        with(LivingHurtEvent.class, e -> e.setCanceled(true), () -> assertEquals(0, DamageHooks1201.hurt(zombie, null, container, 7)));
         assertEquals(7, container.getNewDamage()); // hurt() reads it again: a hit all the same
-        with(LivingHurtEvent.class, e -> e.setAmount(0), () -> assertFalse(DamageHooks1201.hurt(zombie, null, container)));
+        with(LivingHurtEvent.class, e -> e.setAmount(0), () -> assertEquals(0, DamageHooks1201.hurt(zombie, null, container, 7)));
         assertEquals(7, container.getNewDamage());
-        assertTrue(DamageHooks1201.hurt(zombie, null, container));
+        assertEquals(7, DamageHooks1201.hurt(zombie, null, container, 7));
     }
 
     @Test

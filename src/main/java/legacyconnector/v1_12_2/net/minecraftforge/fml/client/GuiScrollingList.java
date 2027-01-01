@@ -5,6 +5,7 @@ import java.util.List;
 import legacyconnector.v1_12_2.net.minecraft.client.Minecraft;
 import legacyconnector.v1_12_2.net.minecraft.client.gui.Gui;
 import legacyconnector.v1_12_2.net.minecraft.client.gui.GuiButton;
+import legacyconnector.v1_12_2.net.minecraft.client.renderer.GlStateManager;
 import legacyconnector.v1_12_2.net.minecraft.client.renderer.Tessellator;
 import org.kylebeep.legacyconnector.v1_12_2.client.InputEvent1122;
 import org.kylebeep.legacyconnector.v1_7_10.client.RenderContext;
@@ -194,11 +195,17 @@ public abstract class GuiScrollingList {
         applyScrollLimits();
 
         var gui = RenderContext.gui();
-        if (gui == null) return;
+        if (gui == null) {
+            GlStateManager.disableDepth();
+            mcc$drawn();
+            return;
+        }
         Tessellator tess = Tessellator.getInstance();
         if (net.minecraft.client.Minecraft.getInstance().level != null) {
             drawGradientRect(left, top, right, bottom, 0xC0101010, 0xD0101010);
         } else {
+            GlStateManager.disableLighting();
+            GlStateManager.disableFog();
             var saved = RenderContext.argb();
             gui.setColor(0.125F, 0.125F, 0.125F, 1.0F);
             gui.blit(net.minecraft.resources.ResourceLocation.withDefaultNamespace("textures/block/dirt.png"), left, top, right - left, bottom - top, left,
@@ -214,8 +221,8 @@ public abstract class GuiScrollingList {
                 int slotBuffer = slotHeight - border;
                 if (slotTop <= bottom && slotTop + slotBuffer >= top) {
                     if (highlightSelected && isSelected(slotIdx)) {
-                        Gui.drawRect(entryLeft, slotTop - 2, entryRight, slotTop + slotBuffer + 2, 0xFF808080);
-                        Gui.drawRect(entryLeft + 1, slotTop - 1, entryRight - 1, slotTop + slotBuffer + 1, 0xFF000000);
+                        Gui.mcc$box(entryLeft, slotTop - 2, entryRight, slotTop + slotBuffer + 2, 0xFF808080);
+                        Gui.mcc$box(entryLeft + 1, slotTop - 1, entryRight - 1, slotTop + slotBuffer + 1, 0xFF000000);
                     }
                     drawSlot(slotIdx, entryRight, slotTop, slotBuffer, tess);
                 }
@@ -223,6 +230,7 @@ public abstract class GuiScrollingList {
         } finally {
             gui.disableScissor();
         }
+        GlStateManager.disableDepth();
         int extraHeight = getContentHeight() + border - viewHeight;
         if (extraHeight > 0) {
             int height = viewHeight * viewHeight / getContentHeight();
@@ -235,10 +243,18 @@ public abstract class GuiScrollingList {
             gui.fill(scrollBarLeft, barTop, scrollBarRight - 1, barTop + height - 1, 0xFFC0C0C0);
         }
         drawScreen(mouseX, mouseY);
+        mcc$drawn();
+    }
+
+    /** What Forge's list left behind, whatever its slots had set; the depth test is off since the scroll bar. */
+    private static void mcc$drawn() {
+        GlStateManager.enableTexture2D();
+        GlStateManager.shadeModel(7424);
+        GlStateManager.enableAlpha();
+        GlStateManager.disableBlend();
     }
 
     protected void drawGradientRect(int left, int top, int right, int bottom, int color1, int color2) {
-        var gui = RenderContext.gui();
-        if (gui != null) gui.fillGradient(left, top, right, bottom, color1, color2);
+        legacyconnector.v1_12_2.net.minecraftforge.fml.client.config.GuiUtils.drawGradientRect(0, left, top, right, bottom, color1, color2);
     }
 }

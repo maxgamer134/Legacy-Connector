@@ -265,11 +265,17 @@ public class DimensionManager {
     /**
      * As the asking mod sees it: an id only other mods registered is free for it (it may register it and gets a hidden id, DimensionIds).
      * Asked with nobody's code on the stack, the global answer.
+     *
+     * <p>In Forge every world a mod could see was registered, so the running server's modern dimensions are too, under the number their provider has.
+     * One a mod used for a dimension of its own in this world stays free for that mod. The layer's own question is {@link #mcc$registered}.
      */
     public static boolean isDimensionRegistered(int dim) {
+        boolean registered;
         synchronized (DIMENSIONS) {
-            if (!DIMENSIONS.containsKey(dim)) return false;
+            registered = DIMENSIONS.containsKey(dim);
+            if (!registered && dim >= 0 && dimensionMap.get(dim)) return false;
         }
+        if (!registered) return mcc$modernIds().contains(dim);
         if (dim == 0 || dim == -1 || dim == 1 || dim >= org.kylebeep.legacyconnector.v1_7_10.dimension.DimensionIds.HIDDEN_BASE) return true;
         String asking = org.kylebeep.legacyconnector.v1_7_10.dimension.DimensionIds.callerMod();
         if (asking == null) return true;
@@ -315,15 +321,62 @@ public class DimensionManager {
     }
 
     public static int getNextFreeDimId() {
+        java.util.Set<Integer> modern = mcc$modernIds();
         synchronized (DIMENSIONS) {
             int next = 0;
-            while (DIMENSIONS.containsKey(next) || dimensionMap.get(next)) next++;
+            while (DIMENSIONS.containsKey(next) || dimensionMap.get(next) || modern.contains(next)) next++;
             return next;
         }
     }
 
-    /** Forge let mods swap the world of a dimension; the host owns its levels, so the call changes nothing. */
+    /** The dimensions of the running server other than the game's three; null without a server (replaced by tests). */
+    public static volatile java.util.function.Supplier<java.util.Set<net.minecraft.resources.ResourceLocation>> mcc$levels =
+            org.kylebeep.legacyconnector.core.ServerDimensions::added;
+
+    /** The numbers of the running server's dimensions that no 1.7.10 mod registered ({@code WorldProvider.mcc$internalId}: made from the name, the same in every world). */
+    private static java.util.Set<Integer> mcc$modernIds() {
+        return mcc$levels.get() == null ? mcc$servers : java.util.Set.copyOf(mcc$modernNumbers().values());
+    }
+
+    /** On the client of a server elsewhere: the numbers of that server's modern dimensions. */
+    private static volatile java.util.Set<Integer> mcc$servers = java.util.Set.of();
+
+    static {
+        org.kylebeep.legacyconnector.core.WorldStateReset.onServerStopped(DimensionManager::mcc$forgetNumbers);
+        // a player who leaves a world of this game: its server still saves it, with the numbers
+        org.kylebeep.legacyconnector.core.WorldStateReset.onClientLogout(() -> {
+            if (mcc$levels.get() == null) mcc$forgetNumbers();
+        });
+    }
+
+    private static void mcc$forgetNumbers() {
+        mcc$used(null);
+        mcc$servers = java.util.Set.of();
+    }
+
+    public static void mcc$serversNumbers(Map<String, Integer> sent) {
+        mcc$servers = java.util.Set.copyOf(sent.values());
+    }
+
+    public static Map<String, Integer> mcc$modernNumbers() {
+        var levels = mcc$levels.get();
+        if (levels == null) return Map.of();
+        Map<String, Integer> out = new TreeMap<>();
+        for (var key : levels) {
+            if (org.kylebeep.legacyconnector.v1_7_10.dimension.LegacyDimensions.idOf(key) != null) continue;
+            out.put(key.toString(), WorldProvider.mcc$internalId(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.DIMENSION, key)));
+        }
+        return out;
+    }
+
+    /**
+     * No world: the dimension's one is unloaded (mods do that before they delete its folder). The server makes its levels itself, so a world handed in here is not
+     * adopted: the real one, put back after a wrapper of a mod, never left.
+     */
     public static void setWorld(int id, WorldServer world) {
+        MinecraftServer server = world == null ? ServerLifecycleHooks.getCurrentServer() : null;
+        ServerLevel level = server == null ? null : org.kylebeep.legacyconnector.v1_7_10.bridge.DimensionBridge.loaded(server, id);
+        if (level != null) org.kylebeep.legacyconnector.core.LevelUnloads.drop(level);
     }
 
     public static WorldServer getWorld(int id) {
@@ -437,7 +490,7 @@ public class DimensionManager {
             WorldProvider provider = (WorldProvider) Declared.constructor(cls).newInstance();
             provider.setDimension(dim);
             return provider;
-        } catch (ReflectiveOperationException | RuntimeException e) {
+        } catch (ReflectiveOperationException | RuntimeException | NoClassDefFoundError e) {
             org.slf4j.LoggerFactory.getLogger("LegacyConnector/Dimensions").warn("Could not create the provider {} for dimension {}", cls.getName(), dim, e);
             return null;
         }

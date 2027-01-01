@@ -176,7 +176,12 @@ public abstract class EntityHanging extends Entity {
                 int dy = (hh - 1) / -2;
                 BlockPos p = behind.offset(ccw, i + dx).up(j + dy);
                 var state = level.getBlockState(p.mcc$modern());
-                if (!state.isSolid() && !net.minecraft.world.level.block.DiodeBlock.isDiode(state)) return false;
+                if (given != null && state.getBlock() instanceof org.kylebeep.legacyconnector.v1_12_2.adapter.Legacy1122Block) {
+                    // a mod's block is asked as 1.12.2 asked it
+                    if (!mcc$holds(given.getBlockState(p), given, p, mcc$facing)) return false;
+                } else if (!state.isSolid() && !net.minecraft.world.level.block.DiodeBlock.isDiode(state)) {
+                    return false;
+                }
             }
         }
         for (var other : level.getEntities(m, m.getBoundingBox(), e -> e instanceof net.minecraft.world.entity.decoration.HangingEntity
@@ -184,6 +189,13 @@ public abstract class EntityHanging extends Entity {
             return false;
         }
         return true;
+    }
+
+    /** 1.12.2's test of one block behind: its side holds, or its material is solid, or it is a repeater or comparator. */
+    static boolean mcc$holds(legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState state,
+            legacyconnector.v1_12_2.net.minecraft.world.IBlockAccess world, BlockPos pos, EnumFacing facing) {
+        return state.isSideSolid(world, pos, facing) || state.getMaterial().isSolid()
+                || legacyconnector.v1_12_2.net.minecraft.block.BlockRedstoneDiode.isDiode(state);
     }
 
     @Override

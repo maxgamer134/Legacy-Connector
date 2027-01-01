@@ -104,6 +104,8 @@ public final class LegacyCrashInfo {
 
     private static String jarName(LegacyModRecord m) {
         try {
+            Path installed = m.installedFile();
+            if (installed != null) return installed.getFileName().toString();
             if (m.metadata != null && m.metadata.has("sourcePath")) return Path.of(m.metadata.get("sourcePath").getAsString()).getFileName().toString();
         } catch (RuntimeException ignored) {
             // a crash report must never fail because of its own extras

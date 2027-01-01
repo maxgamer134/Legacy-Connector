@@ -22,17 +22,19 @@ class Mc125InertTest {
         assertFalse(Mc125Host.active());
     }
 
+    /** FML's own ModLoader ticks (1.3 to 1.6.4) took the clock and the answer as ModLoader 1.2.5 did. */
     @Test
-    void tickHooksKeepRunningAndIgnoreUseClockAndTheResult() {
+    void tickHooksGoByTheClockAndTheirAnswer() {
         ModLoaderHooks125.Hooks<String> hooks = new ModLoaderHooks125.Hooks<>();
         hooks.add("clock", true);
+        hooks.add("always", false);
         hooks.add("once", false);
         List<String> calls = new ArrayList<>();
-        for (int i = 0; i < 2; i++) hooks.run(false, m -> {
+        for (int i = 0; i < 2; i++) hooks.run(i == 1, m -> {
             calls.add(m);
-            return false; // the 1.2.5 rule would drop the hook here
+            return !m.equals("once");
         });
-        assertEquals(List.of("clock", "once", "clock", "once"), calls);
+        assertEquals(List.of("always", "once", "clock", "always"), calls);
         assertEquals(2, hooks.size());
     }
 

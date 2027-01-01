@@ -2,11 +2,22 @@ package org.kylebeep.legacyconnector.v1_20_1.migrate;
 
 import java.lang.reflect.Field;
 import java.util.function.Supplier;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
+import org.kylebeep.legacyconnector.util.Declared;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -81,8 +92,8 @@ public final class MoonlightCompat {
     public static void woodItemBurnTime(Object item, Object woodType, int burnTime) {
         if (!(item instanceof Item it) || burnTime <= 0) return;
         try {
-            if ((boolean) woodType.getClass().getMethod("canBurn").invoke(woodType)) LegacyFuel1201.set(it, burnTime);
-        } catch (ReflectiveOperationException | RuntimeException e) {
+            if ((boolean) Declared.publicMethod(woodType.getClass(), "canBurn").invoke(woodType)) LegacyFuel1201.set(it, burnTime);
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
             LOG.warn("Could not read whether wood type {} burns; {} keeps its burn time ({})", woodType, item, e.toString());
             LegacyFuel1201.set(it, burnTime);
         }
@@ -153,5 +164,37 @@ public final class MoonlightCompat {
         public int getBurnTime(ItemStack stack, RecipeType<?> type) {
             return ApiCompat.burnResult(burnTime.get(), stack, type);
         }
+    }
+
+    /** Moonlight 1.20.1's and 1.19.2's {@code FuelItem} (gone in 1.21.1): an item whose burn time comes from a supplier. */
+    public static class FuelItem extends Item {
+        private final Supplier<Integer> burnTime;
+
+        public FuelItem(Item.Properties properties, Supplier<Integer> burnTime) {
+            super(properties);
+            this.burnTime = burnTime;
+        }
+
+        @Override
+        public int getBurnTime(ItemStack stack, RecipeType<?> type) {
+            return ApiCompat.burnResult(burnTime.get(), stack, type);
+        }
+    }
+
+    /**
+     * {@code Utils.rayTrace(living, level, block, fluid)} (gone in 1.21.1): along the look of the entity, as far as its block reach attribute. The attribute
+     * held no creative bonus in 1.20.1; 1.21.1 adds it as a modifier, which is taken off here.
+     */
+    public static HitResult rayTrace(LivingEntity entity, Level level, ClipContext.Block block, ClipContext.Fluid fluid) {
+        AttributeInstance reach = entity.getAttribute(Attributes.BLOCK_INTERACTION_RANGE);
+        AttributeModifier creative = reach.getModifier(ResourceLocation.withDefaultNamespace("creative_mode_block_range"));
+        return rayTrace((Entity) entity, level, block, fluid, reach.getValue() - (creative == null ? 0 : creative.amount()));
+    }
+
+    /** {@code Utils.rayTrace(entity, level, block, fluid, range)} (gone in 1.21.1). */
+    public static HitResult rayTrace(Entity entity, Level level, ClipContext.Block block, ClipContext.Fluid fluid, double range) {
+        Vec3 start = entity.getEyePosition();
+        Vec3 end = start.add(entity.getViewVector(1.0F).scale(range));
+        return level.clip(new ClipContext(start, end, block, fluid, entity));
     }
 }

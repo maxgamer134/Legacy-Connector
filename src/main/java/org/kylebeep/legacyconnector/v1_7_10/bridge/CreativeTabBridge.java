@@ -535,6 +535,7 @@ public final class CreativeTabBridge {
 
     private static boolean safeNonEmpty(ItemStack s) {
         try {
+            if (BlockBridge.hadNoItem(s.getItem())) return false;
             if (s.mcc$count() <= 0 || s.mcc$modern().isEmpty() || org.kylebeep.legacyconnector.compat.backport.BackportBoxes.plain(s.mcc$modern())
                     || org.kylebeep.legacyconnector.compat.backport.BackportStandIns1710.copy(s)) return false;
             return !org.kylebeep.legacyconnector.core.LegacyLifecycle.isFailed(BuiltInRegistries.ITEM.getKey(s.mcc$modern().getItem()).getNamespace());

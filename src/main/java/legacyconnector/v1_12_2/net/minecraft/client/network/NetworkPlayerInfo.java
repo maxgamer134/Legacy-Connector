@@ -196,6 +196,13 @@ public class NetworkPlayerInfo {
         return info.getSkinType();
     }
 
+    /** What a mod wrote; null: the skin's own. */
+    private String mcc$skinType;
+
+    public static void mcc$set$skinType(NetworkPlayerInfo info, String value) {
+        info.mcc$skinType = value;
+    }
+
     public legacyconnector.v1_12_2.net.minecraft.world.GameType getGameType() {
         if (gameTypeOverride != null) return gameTypeOverride;
         var mode = mcc$modern().getGameMode();
@@ -213,6 +220,7 @@ public class NetworkPlayerInfo {
 
     /** "slim" or "default" (the arm width of the skin's model). */
     public String getSkinType() {
+        if (mcc$skinType != null) return mcc$skinType;
         return mcc$modern().getSkin().model() == net.minecraft.client.resources.PlayerSkin.Model.SLIM ? "slim" : "default";
     }
 

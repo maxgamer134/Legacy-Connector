@@ -1,7 +1,6 @@
 package legacyconnector.v1_7_10.cpw.mods.fml.common.registry;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import legacyconnector.v1_7_10.net.minecraft.entity.EnumCreatureType;
 import legacyconnector.v1_7_10.net.minecraft.world.biome.BiomeGenBase;
@@ -10,7 +9,26 @@ import org.kylebeep.legacyconnector.v1_7_10.entity.LegacyHosts;
 /** Legacy entity registration: each registered class becomes a modern entity type run by a host. */
 public class EntityRegistry {
     private static final EntityRegistry INSTANCE = new EntityRegistry();
-    private static final List<Spawn> SPAWNS = Collections.synchronizedList(new ArrayList<>());
+    /** One entry a mod added for its mob with {@code addSpawn}; {@code listed}: it was put into the biome's own list and counts while it is there. */
+    private record Added(int call, Class<?> cls, EnumCreatureType type, BiomeGenBase biome, BiomeGenBase.SpawnListEntry entry, boolean listed) {
+        boolean is(Class<?> cls, EnumCreatureType type, BiomeGenBase biome) {
+            return this.cls == cls && this.type == type && this.biome == biome;
+        }
+
+        boolean counts() {
+            if (!listed) return true;
+            try {
+                var entries = biome.getSpawnableList(type);
+                if (entries != null) for (var e : entries) if (e == entry) return true;
+                return false;
+            } catch (RuntimeException | LinkageError e) {
+                return true; // a list that cannot be read now says nothing about it
+            }
+        }
+    }
+
+    private static final List<Added> SPAWNS = new ArrayList<>();
+    private static int calls;
     private static int nextGlobalId = 300;
 
     /** A natural spawn entry ({@code addSpawn}). */
@@ -206,65 +224,43 @@ public class EntityRegistry {
         return nextGlobalId++;
     }
 
-    /** As in FML up to 1.7.10: the mob's first entry in each biome takes the new numbers, and another entry is added all the same. */
+    /**
+     * As in FML up to 1.7.10: the mob's first entry in each biome's list takes the new numbers, and another entry is added all the same. What a mod adds
+     * for its own mob is remembered as well ({@link #mcc$spawns}): it spawns through a biome modifier, and the list is what mods read.
+     */
     public static void addSpawn(Class<?> entityClass, int weightedProb, int min, int max, EnumCreatureType typeOfCreature, BiomeGenBase... biomes) {
         if (entityClass == null || typeOfCreature == null || biomes == null) return;
-        List<BiomeGenBase> list = new ArrayList<>();
-        List<BiomeGenBase> changed = new ArrayList<>(); // the biome's own list held the first entry: no other one is changed
-        for (BiomeGenBase b : biomes) {
-            if (b == null) continue;
-            var entries = b.getSpawnableList(typeOfCreature);
-            if (entries == null) {
-                list.add(b);
-                continue;
-            }
-            int weight = mcc$ofGame(entityClass)
-                    ? org.kylebeep.legacyconnector.v1_7_10.bridge.LegacyEntitySpawns.gameMobWeight(registering(entityClass), weightedProb, typeOfCreature, b) : weightedProb;
-            for (var e : entries) {
-                if (e == null || e.entityClass != entityClass) continue;
-                e.itemWeight = weight;
-                e.minGroupCount = min;
-                e.maxGroupCount = max;
-                changed.add(b);
-                break;
-            }
-            if (mcc$ofGame(entityClass)) entries.add(new BiomeGenBase.SpawnListEntry(entityClass, weight, min, max));
-            else list.add(b);
-        }
+        boolean ofGame = entityClass.getName().startsWith("legacyconnector.v1_7_10.net.minecraft.entity.");
         synchronized (SPAWNS) {
-            for (BiomeGenBase b : list) if (!changed.contains(b)) mcc$changeFirst(entityClass, weightedProb, min, max, typeOfCreature, b);
-            if (!list.isEmpty()) SPAWNS.add(new Spawn(entityClass, weightedProb, min, max, typeOfCreature, list));
+            int call = calls++;
+            for (BiomeGenBase b : biomes) {
+                if (b == null) continue;
+                var entries = b.getSpawnableList(typeOfCreature);
+                int weight = entries != null && ofGame
+                        ? org.kylebeep.legacyconnector.v1_7_10.bridge.LegacyEntitySpawns.gameMobWeight(registering(entityClass), weightedProb, typeOfCreature, b) : weightedProb;
+                var first = mcc$first(entries, entityClass, typeOfCreature, b);
+                if (first != null) {
+                    first.itemWeight = weight;
+                    first.minGroupCount = min;
+                    first.maxGroupCount = max;
+                }
+                var entry = new BiomeGenBase.SpawnListEntry(entityClass, weight, min, max);
+                if (entries != null) entries.add(entry);
+                if (entries != null && ofGame) continue; // read from the list, where the game's others are
+                if (entries != null) entry.mcc$registered = b;
+                SPAWNS.add(new Added(call, entityClass, typeOfCreature, b, entry, entries != null));
+            }
         }
     }
 
-    /** A mob of the game: its entries stand in the biomes' own lists, where the game's others are. */
-    private static boolean mcc$ofGame(Class<?> entityClass) {
-        return entityClass.getName().startsWith("legacyconnector.v1_7_10.net.minecraft.entity.");
-    }
-
-    /** Gives the mob's first entry for the biome, if it has one, new numbers; the entry's other biomes keep theirs. */
-    private static void mcc$changeFirst(Class<?> entityClass, int weight, int min, int max, EnumCreatureType type, BiomeGenBase biome) {
-        for (int i = 0; i < SPAWNS.size(); i++) {
-            Spawn s = SPAWNS.get(i);
-            if (s.entityClass() != entityClass || s.type() != type || !s.biomes().contains(biome)) continue;
-            List<BiomeGenBase> left = new ArrayList<>(s.biomes());
-            left.remove(biome);
-            SPAWNS.set(i, new Spawn(entityClass, weight, min, max, type, List.of(biome)));
-            if (!left.isEmpty()) SPAWNS.add(i, new Spawn(entityClass, s.weight(), s.min(), s.max(), type, left));
-            return;
+    /** The mob's first entry for the biome: in its list, or for a type the biome has no list of (a mod's own) among those added here. */
+    private static BiomeGenBase.SpawnListEntry mcc$first(List<BiomeGenBase.SpawnListEntry> entries, Class<?> entityClass, EnumCreatureType type, BiomeGenBase biome) {
+        if (entries != null) {
+            for (var e : entries) if (e != null && e.entityClass == entityClass) return e;
+            return null;
         }
-    }
-
-    /** Takes the biomes out of the mob's earlier entries. */
-    private static void mcc$forget(Class<?> entityClass, EnumCreatureType type, List<BiomeGenBase> biomes) {
-        for (int i = SPAWNS.size() - 1; i >= 0; i--) {
-            Spawn s = SPAWNS.get(i);
-            if (s.entityClass() != entityClass || s.type() != type || java.util.Collections.disjoint(s.biomes(), biomes)) continue;
-            List<BiomeGenBase> left = new ArrayList<>(s.biomes());
-            left.removeAll(biomes);
-            if (left.isEmpty()) SPAWNS.remove(i);
-            else SPAWNS.set(i, new Spawn(entityClass, s.weight(), s.min(), s.max(), type, left));
-        }
+        for (Added a : SPAWNS) if (a.is(entityClass, type, biome) && !a.listed()) return a.entry();
+        return null;
     }
 
     /** {@code addSpawn} by the entity's registered name. */
@@ -286,21 +282,37 @@ public class EntityRegistry {
 
     public static void removeSpawn(Class<?> entityClass, EnumCreatureType typeOfCreature, BiomeGenBase... biomes) {
         if (entityClass == null || typeOfCreature == null || biomes == null) return;
-        List<BiomeGenBase> list = new ArrayList<>();
-        for (BiomeGenBase b : biomes) {
-            if (b == null) continue;
-            list.add(b);
-            var entries = b.getSpawnableList(typeOfCreature);
-            if (entries != null) entries.removeIf(e -> e != null && e.entityClass == entityClass);
-        }
         synchronized (SPAWNS) {
-            mcc$forget(entityClass, typeOfCreature, list);
+            for (BiomeGenBase b : biomes) {
+                if (b == null) continue;
+                var entries = b.getSpawnableList(typeOfCreature);
+                if (entries != null) entries.removeIf(e -> e != null && e.entityClass == entityClass);
+                SPAWNS.removeIf(a -> {
+                    if (!a.is(entityClass, typeOfCreature, b)) return false;
+                    a.entry().mcc$registered = null;
+                    return true;
+                });
+            }
         }
     }
 
+    /**
+     * What mods added for their mobs, as it stands now: with the numbers the entries have, without those a mod took out of the biome's list again. The
+     * biomes of one call are together while their numbers are the same.
+     */
     public static List<Spawn> mcc$spawns() {
+        record Group(int call, Class<?> cls, EnumCreatureType type, int weight, int min, int max) {}
+        java.util.Map<Group, List<BiomeGenBase>> groups = new java.util.LinkedHashMap<>();
         synchronized (SPAWNS) {
-            return List.copyOf(SPAWNS);
+            for (Added a : SPAWNS) {
+                if (!a.counts()) continue;
+                var e = a.entry();
+                var biomes = groups.computeIfAbsent(new Group(a.call(), a.cls(), a.type(), e.itemWeight, e.minGroupCount, e.maxGroupCount), g -> new ArrayList<>());
+                if (!biomes.contains(a.biome())) biomes.add(a.biome());
+            }
         }
+        List<Spawn> out = new ArrayList<>();
+        groups.forEach((g, biomes) -> out.add(new Spawn(g.cls(), g.weight(), g.min(), g.max(), g.type(), List.copyOf(biomes))));
+        return out;
     }
 }

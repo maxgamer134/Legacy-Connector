@@ -260,7 +260,7 @@ public final class CheckJar {
             shared.done();
             if (!shared.isEmpty()) transformer.crossVersion(shared);
             var fit = org.kylebeep.legacyconnector.loader.transform.CrossVersionFit.compute(jars, null,
-                    org.kylebeep.legacyconnector.loader.transform.CrossFillTable.table(name -> CheckJar.class.getResourceAsStream("/" + name)));
+                    org.kylebeep.legacyconnector.loader.transform.CrossFillTable.table(name -> CheckJar.class.getResourceAsStream("/" + name)), transformer.strippedAhead(jars));
             transformer.crossVersionFit(fit);
             System.out.println("cross-version: these count as loaded (family:mod): " + fit.fit());
             fit.notes().forEach(x -> System.out.println("cross-version: " + x));

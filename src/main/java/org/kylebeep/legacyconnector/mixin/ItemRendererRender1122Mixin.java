@@ -66,4 +66,10 @@ public abstract class ItemRendererRender1122Mixin {
             ci.cancel();
         }
     }
+
+    @Inject(method = RENDER, at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/PoseStack;popPose()V"), require = 0)
+    private void legacyconnector$coremodRender1122ItemQuadsDrawn(ItemStack stack, ItemDisplayContext context, boolean leftHand, PoseStack pose,
+            MultiBufferSource buffers, int light, int overlay, BakedModel model, CallbackInfo ci) {
+        if (CoremodSitesRender1122.ITEM_QUADS_DRAWN.listed()) CoremodSitesRender1122.itemQuadsDrawn(stack, model, pose, buffers, light, overlay);
+    }
 }

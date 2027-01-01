@@ -330,7 +330,9 @@ top/theillusivec4/caelus/api/RenderCapeEvent	com/illusivesoulworks/caelus/api/Re
 top/theillusivec4/curios/api/event/CurioEquipEvent	top/theillusivec4/curios/api/event/CurioCanEquipEvent
 top/theillusivec4/curios/api/event/CurioUnequipEvent	top/theillusivec4/curios/api/event/CurioCanUnequipEvent
 software/bernie/geckolib/core/molang/MolangParser	org/kylebeep/legacyconnector/v1_20_1/migrate/GeckoMolangParser
-com/eliotlash/mclib/math/Variable	org/kylebeep/legacyconnector/v1_20_1/migrate/GeckoMolangVariable
+# LazyVariable extended Variable in 4.8: both are the one Variable of 4.9 (two unrelated classes failed verification, #901)
+com/eliotlash/mclib/math/Variable	software/bernie/geckolib/loading/math/value/Variable
+software/bernie/geckolib/core/molang/LazyVariable	software/bernie/geckolib/loading/math/value/Variable
 software/bernie/geckolib/util/ClientUtils	software/bernie/geckolib/util/ClientUtil
 software/bernie/geckolib/network/GeckoLibNetwork	software/bernie/geckolib/util/GeckoLibUtil
 software/bernie/geckolib/network/packet/AnimDataSyncPacket	software/bernie/geckolib/network/packet/SingletonDataSyncPacket
@@ -891,6 +893,7 @@ net/mehvahdjukaar/moonlight/api/platform/network/Message	org/kylebeep/legacyconn
 # Moonlight 1.20.1 ConfigSpec is ModConfigHolder in 1.21.1 (calls that changed: lib-calls.tsv); FuelBlockItem is gone (fuel is a data map there)
 net/mehvahdjukaar/moonlight/api/platform/configs/ConfigSpec	net/mehvahdjukaar/moonlight/api/platform/configs/ModConfigHolder
 net/mehvahdjukaar/moonlight/api/item/FuelBlockItem	org/kylebeep/legacyconnector/v1_20_1/migrate/MoonlightCompat$FuelBlockItem
+net/mehvahdjukaar/moonlight/api/item/FuelItem	org/kylebeep/legacyconnector/v1_20_1/migrate/MoonlightCompat$FuelItem
 # Citadel 1.20.1 CustomArmorMaterial is gone in 2.7 (1.21.1): a stand-in base class for mods' armour materials
 com/github/alexthe666/citadel/server/item/CustomArmorMaterial	org/kylebeep/legacyconnector/v1_20_1/migrate/CitadelCompat$CustomArmorMaterial
 # PuzzlesLib 8 (1.20.1) to 21.1 (1.21.1): the v2 registry, capability and network APIs, the spawn data hook and the brewing registry are gone: the layer's
@@ -912,7 +915,6 @@ fuzs/puzzleslib/api/network/v2/MessageV2$MessageHandler	org/kylebeep/legacyconne
 fuzs/puzzleslib/api/client/init/v1/DynamicBuiltinItemRenderer	fuzs/puzzleslib/api/client/init/v1/ReloadingBuiltInItemRenderer
 fuzs/puzzleslib/api/event/v1/entity/ServerEntityLevelEvents$LoadV2	fuzs/puzzleslib/api/event/v1/entity/ServerEntityLevelEvents$Load
 fuzs/puzzleslib/api/event/v1/entity/player/ItemTossCallback	fuzs/puzzleslib/api/event/v1/entity/player/ItemEntityEvents$Toss
-software/bernie/geckolib/core/molang/LazyVariable	software/bernie/geckolib/loading/math/value/Variable
 com/eliotlash/mclib/math/IValue	software/bernie/geckolib/loading/math/MathValue
 # GeckoLib 4.8 mclib Constant (instanceof checks in a mod's keyframe sampler, #543 Saint's Dragons): a record of one double with get() in 4.9
 com/eliotlash/mclib/math/Constant	software/bernie/geckolib/loading/math/value/Constant

@@ -265,7 +265,9 @@ public final class MenusB173 {
         Player p = modern(player);
         if (p == null || p.level().isClientSide || stack == null || stack.count <= 0) return;
         net.minecraft.world.item.ItemStack modern = StacksB173.toModern(stack);
-        if (!modern.isEmpty()) p.drop(modern, scatter, false);
+        if (modern.isEmpty()) return;
+        p.drop(modern, scatter, false);
+        p.awardStat(net.minecraft.stats.Stats.DROP); // Beta counted every drop, the game today only one that names its thrower
     }
 
     /** {@code Minecraft.displayGuiScreen}. */

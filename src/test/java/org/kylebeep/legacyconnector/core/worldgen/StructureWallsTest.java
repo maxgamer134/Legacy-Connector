@@ -139,6 +139,28 @@ class StructureWallsTest {
         assertEquals(List.of("one again"), veins);
     }
 
+    /** A vein nobody looked at joins the wall that stands beside a room; it is asked about what stood there when it was drawn, and only where there is a room. */
+    @Test
+    void aVeinLeftToAnotherPassIsLookedAtWhenThereIsARoom() {
+        var seen = new java.util.ArrayList<String>();
+        for (boolean room : new boolean[] {false, true}) {
+            seen.clear();
+            var w = new StructureWalls("test");
+            w.wrote(at(5, 10, 0), Blocks.STONE.defaultBlockState()); // before the first of them: nothing to tell
+            w.leave((stood, block) -> {
+                seen.add("first " + stood.get(at(1, 10, 0).asLong()) + " " + stood.get(at(5, 10, 0).asLong()));
+                block.accept(at(1, 10, 0));
+            });
+            w.wrote(at(1, 10, 0), Blocks.STONE.defaultBlockState());
+            w.leave((stood, block) -> seen.add("second " + stood.get(at(1, 10, 0).asLong())));
+            w.wrote(at(1, 10, 0), Blocks.GRANITE.defaultBlockState());
+            ask(w, at(2, 10, 0), "beside it");
+            if (room) w.opened(at(0, 10, 0));
+            assertEquals(room ? List.of("beside it") : List.of(), walls(w));
+            assertEquals(room ? List.of("second " + Blocks.GRANITE.defaultBlockState(), "first " + Blocks.STONE.defaultBlockState() + " null") : List.of(), seen);
+        }
+    }
+
     @Test
     void pastTheBoundNothingMoreIsRemembered() {
         var w = new StructureWalls("test", 2);

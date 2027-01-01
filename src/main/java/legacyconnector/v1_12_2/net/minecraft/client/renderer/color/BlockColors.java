@@ -73,7 +73,7 @@ public class BlockColors {
     public int getColor(IBlockState state, legacyconnector.v1_12_2.net.minecraft.world.World world, BlockPos pos) {
         IBlockColor handler = handlers.get(state.getBlock());
         if (handler != null) return handler.colorMultiplier(state, null, null, 0);
-        return Colors1122.modernBlockColor(state, pos, 0);
+        return Colors1122.modernBlockColor(state, pos);
     }
 
     public int colorMultiplier(IBlockState state, IBlockAccess blockAccess, BlockPos pos, int renderPass) {

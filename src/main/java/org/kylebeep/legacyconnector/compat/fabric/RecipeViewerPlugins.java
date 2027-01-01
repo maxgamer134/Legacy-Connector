@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import org.kylebeep.legacyconnector.core.NativeMods;
+import org.kylebeep.legacyconnector.util.Declared;
 import org.kylebeep.legacyconnector.v1_20_1.Forge1201Runtime;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -41,7 +42,7 @@ public final class RecipeViewerPlugins {
         List<Object> all = new ArrayList<>(containers);
         try {
             List<Object> plugins = new ArrayList<>();
-            for (Object c : containers) plugins.add(c.getClass().getMethod("plugin").invoke(c));
+            for (Object c : containers) plugins.add(Declared.publicMethod(c.getClass(), "plugin").invoke(c));
             for (Found f : found("EMI", "connectorextras_emi_bridge", List.of("emi"), classes(plugins))) {
                 all.add(viewerClass("dev.emi.emi.registry.EmiPluginContainer").getConstructor(viewerClass("dev.emi.emi.api.EmiPlugin"), String.class).newInstance(f.plugin, f.mod));
             }

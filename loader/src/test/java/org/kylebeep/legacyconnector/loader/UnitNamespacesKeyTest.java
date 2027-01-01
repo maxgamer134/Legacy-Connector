@@ -119,4 +119,10 @@ class UnitNamespacesKeyTest {
         LoaderFlags.UNIT_NAMESPACES_1122.set("");
         assertEquals(without, LegacyModLocator.launchParts(CrossVersionPackages.NONE));
     }
+
+    /** Which copy of a class a multi-release jar gives depends on the Java that runs the game: another Java translates again. */
+    @Test
+    void theRunningJavaIsInTheNameOfATranslation() {
+        assertTrue(LegacyModLocator.launchParts(CrossVersionPackages.NONE).contains("|java=" + Runtime.version().feature() + "|"));
+    }
 }

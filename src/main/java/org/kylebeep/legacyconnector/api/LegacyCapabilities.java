@@ -31,6 +31,7 @@ import org.kylebeep.legacyconnector.api.internal.BuiltinAdapters;
  *   <li>Beta 1.7.3 {@code IInventory} tiles as {@code Capabilities.ItemHandler.BLOCK} (no fluids or energy exist in Beta);</li>
  *   <li>1.12.2 tiles answering {@code CapabilityItemHandler.ITEM_HANDLER_CAPABILITY} / {@code CapabilityEnergy.ENERGY} as
  *       the item handler / fluid handler / energy capabilities;</li>
+ *   <li>1.12.2 {@code IInventory}/{@code ISidedInventory} tiles without a handler of their own as {@code Capabilities.ItemHandler.BLOCK};</li>
  *   <li>1.12.2 Redstone Flux {@code IEnergyReceiver}/{@code IEnergyProvider} tiles and {@code IEnergyContainerItem} items as energy storage (1 RF = 1 FE).</li>
  * </ul>
  * The same adapters are available as constants below, to reuse inside an adapter of your own (e.g. to expose only the
@@ -67,7 +68,7 @@ public interface LegacyCapabilities {
     TileAdapter<IEnergyStorage> RF_ENERGY = BuiltinAdapters::rf1710;
     /** Beta 1.7.3 {@code IInventory} tiles as an item handler (added in API 0.3; no side distinction in Beta). */
     TileAdapter<IItemHandler> INVENTORY_ITEMS_B173 = BuiltinAdapters::inventoryB173;
-    /** 1.12.2 tiles that answer the Forge item handler capability. */
+    /** 1.12.2 tiles that answer the Forge item handler capability, and those that are an {@code IInventory}/{@code ISidedInventory} and have none. */
     TileAdapter<IItemHandler> FORGE_ITEMS_1122 = BuiltinAdapters::items1122;
     /** 1.12.2 tiles that answer the Forge fluid handler capability. */
     TileAdapter<IFluidHandler> FORGE_FLUIDS_1122 = BuiltinAdapters::fluids1122;

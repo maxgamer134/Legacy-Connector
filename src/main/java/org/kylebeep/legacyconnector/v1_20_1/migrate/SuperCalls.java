@@ -41,6 +41,11 @@ public final class SuperCalls {
         PENDING.set(new Pending(self, key, caller));
     }
 
+    /** The same in a mixin's code, which runs as part of its target: Mixin turns the class constant into that class, a name it would leave alone. */
+    public static void enter(Object self, String key, Class<?> caller) {
+        PENDING.set(new Pending(self, key, caller.getName().replace('.', '/')));
+    }
+
     /** After it (also clears a mark no bridge consumed: the helper did not dispatch). */
     public static void exit() {
         PENDING.set(null);
@@ -55,6 +60,26 @@ public final class SuperCalls {
         if (p == null || p.self != self || !p.key.equals(key)) return null;
         PENDING.set(null);
         return p.caller;
+    }
+
+    /**
+     * The class whose {@code super.<key>} on {@code self} a helper is answering, as {@link #superMethod} wants it: the marked one ({@link #consume}), else
+     * (another method's super call, a static accessor made for a nested class) the class that called the helper; its parent may be a library's class with
+     * a method of its own, or Minecraft's when a mixin's code was merged into it. Else the mod's class right below Minecraft's.
+     */
+    public static String superCaller(Object self, String key) {
+        String marked = consume(self, key);
+        if (marked != null) return marked;
+        Class<?> asking = Stack.WALKER.walk(frames -> frames.<Class<?>>map(StackWalker.StackFrame::getDeclaringClass)
+                .filter(k -> !k.getName().startsWith("org.kylebeep.legacyconnector.")).findFirst().orElse(null));
+        if (asking != null && asking.isInstance(self)) return asking.getName().replace('.', '/');
+        Class<?> c = self.getClass();
+        while (c.getSuperclass() != null && !c.getSuperclass().getName().startsWith("net.minecraft.")) c = c.getSuperclass();
+        return c.getName().replace('.', '/');
+    }
+
+    private static final class Stack {
+        static final StackWalker WALKER = StackWalker.getInstance(StackWalker.Option.RETAIN_CLASS_REFERENCE);
     }
 
     /**
@@ -78,6 +103,42 @@ public final class SuperCalls {
         }
     }
 
+    /** What a super method threw, for a helper to throw on: an unchecked one as it is. */
+    static RuntimeException unchecked(Throwable t) {
+        if (t instanceof RuntimeException r) return r;
+        if (t instanceof Error e) throw e;
+        return new IllegalStateException(t);
+    }
+
+    /**
+     * For a helper that answers a redirected {@code super.<name><type>} whose super class still has that old method (a mixin put it back, or a stand-in
+     * declares it) and whose 1.21.1 method is answered through it: the old method itself, bound to {@code self}, and the mark is used up. Calling the 1.21.1
+     * method instead came back to the mod's override: its bridge used the mark up, and the super class then asked the object for its old method, without end.
+     * Null when no such call is pending or the super class has no such method; the mark then stays for the bridges.
+     */
+    public static MethodHandle oldSuper(Object self, String name, MethodType type) {
+        Pending p = PENDING.get();
+        if (p == null || p.self != self || !p.key.equals(name + type.toMethodDescriptorString())) return null;
+        MethodHandle old = superMethod(self, p.caller, name, type);
+        if (old != null) PENDING.set(null);
+        return old;
+    }
+
+    /** Runs what {@link #oldSuper} found, throwing what it throws. */
+    @SuppressWarnings("unchecked")
+    public static <T> T run(MethodHandle old, Object... args) {
+        try {
+            return (T) old.invokeWithArguments(args);
+        } catch (Throwable t) {
+            throw SuperCalls.<RuntimeException>asItIs(t);
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    private static <E extends Throwable> E asItIs(Throwable t) throws E {
+        throw (E) t;
+    }
+
     /**
      * At the start of a mod method whose redirected super call has its own name and descriptor (the loader's guard): true when that super call of class
      * {@code caller} on {@code self} is pending, so this entry is the helper dispatching back to the override; the mark is consumed and the method answers
@@ -88,6 +149,11 @@ public final class SuperCalls {
         if (p == null || p.self != self || !p.key.equals(key) || !p.caller.equals(caller)) return false;
         PENDING.set(null);
         return true;
+    }
+
+    /** The same in a mixin's method ({@link #enter(Object, String, Class)}). */
+    public static boolean reentered(Object self, String key, Class<?> caller) {
+        return pending(self, key) && reentered(self, key, caller.getName().replace('.', '/'));
     }
 
     /**
@@ -160,5 +226,10 @@ public final class SuperCalls {
         if (p == null || p.self != self || !p.key.equals(key)) return false;
         if (p.caller.equals(bridge)) PENDING.set(null);
         return true;
+    }
+
+    /** The same in a mixin's bridge ({@link #enter(Object, String, Class)}). */
+    public static boolean forward(Object self, String key, Class<?> bridge) {
+        return pending(self, key) && forward(self, key, bridge.getName().replace('.', '/'));
     }
 }

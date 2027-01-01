@@ -19,18 +19,31 @@ public class GuiBossOverlay extends Gui {
         return net.minecraft.client.Minecraft.getInstance().gui.getBossOverlay();
     }
 
-    @SuppressWarnings("unchecked")
+    /** A live view of the game's bars: what a mod takes out is not drawn until it puts it back. */
     public static Map<UUID, BossInfoClient> mcc$get$mapBossInfos(GuiBossOverlay o) {
-        Map<UUID, BossInfoClient> out = new LinkedHashMap<>();
+        return mcc$barsOver(GuiBossOverlay::mcc$events);
+    }
+
+    /** The view over the game's own table of bars. */
+    static Map<UUID, BossInfoClient> mcc$barsOver(java.util.function.Supplier<Map<UUID, net.minecraft.client.gui.components.LerpingBossEvent>> events) {
+        return org.kylebeep.legacyconnector.core.LiveMaps.map(() -> {
+            Map<UUID, BossInfoClient> out = new LinkedHashMap<>();
+            events.get().forEach((id, e) -> out.put(id, BossInfoClient.mcc$of(e)));
+            return out;
+        }, (id, bar) -> {
+            if (bar != null && bar.mcc$modern() instanceof net.minecraft.client.gui.components.LerpingBossEvent shown) events.get().put(id, shown);
+        }, id -> events.get().remove(id));
+    }
+
+    @SuppressWarnings("unchecked")
+    private static Map<UUID, net.minecraft.client.gui.components.LerpingBossEvent> mcc$events() {
         try {
             var f = net.minecraft.client.gui.components.BossHealthOverlay.class.getDeclaredField("events");
             f.setAccessible(true);
-            var events = (Map<UUID, net.minecraft.client.gui.components.LerpingBossEvent>) f.get(modern());
-            events.forEach((id, e) -> out.put(id, BossInfoClient.mcc$of(e)));
+            return (Map<UUID, net.minecraft.client.gui.components.LerpingBossEvent>) f.get(modern());
         } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
-            // no client
+            return new LinkedHashMap<>(); // no client
         }
-        return out;
     }
 
     /** Draws the bars at the top of the screen, as the game's HUD does. */

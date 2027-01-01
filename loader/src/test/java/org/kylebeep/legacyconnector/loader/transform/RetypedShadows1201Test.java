@@ -62,6 +62,7 @@ class RetypedShadows1201Test {
         assertEquals("Structures1182.getFeature", read(NM + "world/level/levelgen/structure/StructureStart", "feature",
                 "Lorg/kylebeep/legacyconnector/v1_18_2/world/structure/ConfiguredStructureFeature1182;", "1.18.2", false));
         assertEquals("ModelBakeryCompat.blockStateResources", read(NM + "client/resources/model/ModelBakery", "blockStateResources", "Ljava/util/Map;", "1.20.1", false));
+        assertEquals("ShadowFields1201.syncedEntity", read(NM + "network/syncher/SynchedEntityData", "entity", "L" + NM + "world/entity/Entity;", "1.20.1", false));
         // an mc-fields row: a static field whose value a helper without arguments answers
         assertEquals("ClientGaps1192.selectedTabIndex", read(NM + "client/gui/screens/inventory/CreativeModeInventoryScreen", "selectedTab", "I", "1.19.2", true));
     }
@@ -243,5 +244,98 @@ class RetypedShadows1201Test {
         assertEquals(1, Mixin1201.rerouteShadowedCalls(n, List.of(NM + "server/network/ServerGamePacketListenerImpl"), new Mc1201Hierarchy(), Mc1201Tables.get()));
         MethodInsnNode call = (MethodInsnNode) m.instructions.get(4);
         assertEquals("BookPages1201.updateBookPages", call.owner.substring(call.owner.lastIndexOf('/') + 1) + "." + call.name);
+    }
+
+    /** Forge's supplier fields, the stack's holder, the picture widget's texture, and the jukebox's two long counters. */
+    @Test
+    void readsOfFieldsThatWentGoToTheirHelpers() {
+        String supplier = "Ljava/util/function/Supplier;", jukebox = NM + "world/level/block/entity/JukeboxBlockEntity";
+        assertEquals("ShadowMembers1201.fluidSupplier", read(NM + "world/item/BucketItem", "fluidSupplier", supplier, "1.20.1", false));
+        assertEquals("ShadowMembers1201.entityTypeSupplier", read(NM + "world/item/MobBucketItem", "entityTypeSupplier", supplier, "1.20.1", false));
+        assertEquals("ItemStackNbt.delegate", read(NM + "world/item/ItemStack", "delegate", "L" + NM + "core/Holder$Reference;", "1.20.1", false));
+        assertEquals("CallGapsClient1201.imageLocation", read(NM + "client/gui/components/ImageWidget", "imageLocation", "L" + NM + "resources/ResourceLocation;", "1.20.1", false));
+        assertEquals("Jukebox1201.tickCount", read(jukebox, "tickCount", "J", "1.20.1", false));
+        assertEquals("Jukebox1201.recordStartedTick", read(jukebox, "recordStartedTick", "J", "1.20.1", false));
+    }
+
+    /** A two-slot value cannot be swapped with the receiver below it, which still has to be cast to the target. */
+    @Test
+    void aWriteOfALongShadowCastsTheReceiverUnderTheValue() {
+        String target = NM + "world/level/block/entity/JukeboxBlockEntity";
+        Mc1201Tables t = new Mc1201Tables();
+        t.calls.put(target + ".$get$count()J", new Mc1201Tables.Call(target, "$get$count", "()J", "mod/Helper", "count", null));
+        t.calls.put(target + ".$set$count(J)V", new Mc1201Tables.Call(target, "$set$count", "(J)V", "mod/Helper", "setCount", null));
+        ClassNode n = new ClassNode();
+        n.name = "mod/LongMixin";
+        FieldNode f = new FieldNode(0, "count", "J", null, null);
+        n.fields.add(f);
+        MethodNode m = new MethodNode(Opcodes.ACC_PRIVATE, "hook", "()V", null, null);
+        m.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0));
+        m.instructions.add(new InsnNode(Opcodes.LCONST_1));
+        m.instructions.add(new FieldInsnNode(Opcodes.PUTFIELD, n.name, "count", "J"));
+        m.instructions.add(new InsnNode(Opcodes.RETURN));
+        n.methods.add(m);
+        assertTrue(Mixin1201.rerouteShadowedField(n, f, target, t));
+        List<Integer> ops = new ArrayList<>();
+        for (var in : m.instructions) ops.add(in.getOpcode());
+        assertEquals(List.of(Opcodes.ALOAD, Opcodes.LCONST_1, Opcodes.DUP2_X1, Opcodes.POP2, Opcodes.CHECKCAST, Opcodes.DUP_X2, Opcodes.POP, Opcodes.INVOKESTATIC, Opcodes.RETURN), ops);
+        assertEquals("(L" + target + ";J)V", ((MethodInsnNode) m.instructions.get(7)).desc);
+    }
+
+    /** A static shadow (1.20.1's Minecraft.crash(report), which Not Enough Crashes calls) goes to the helper with its arguments alone. */
+    @Test
+    void aCallOfAStaticShadowGoesToItsHelper() {
+        ClassNode n = new ClassNode();
+        n.name = "mod/CrashMixin";
+        String desc = "(L" + NM + "CrashReport;)V";
+        MethodNode shadow = new MethodNode(Opcodes.ACC_PUBLIC | Opcodes.ACC_STATIC, "crash", desc, null, null);
+        shadow.visibleAnnotations = new ArrayList<>(List.of(new AnnotationNode("Lorg/spongepowered/asm/mixin/Shadow;")));
+        shadow.instructions.add(new InsnNode(Opcodes.RETURN));
+        n.methods.add(shadow);
+        MethodNode m = new MethodNode(Opcodes.ACC_PRIVATE, "hook", desc, null, null);
+        m.instructions.add(new VarInsnNode(Opcodes.ALOAD, 1));
+        m.instructions.add(new MethodInsnNode(Opcodes.INVOKESTATIC, n.name, "crash", desc, false));
+        m.instructions.add(new InsnNode(Opcodes.RETURN));
+        n.methods.add(m);
+        assertEquals(1, Mixin1201.rerouteShadowedCalls(n, List.of(NM + "client/Minecraft"), new Mc1201Hierarchy(), Mc1201Tables.forSource("1.20.1")));
+        MethodInsnNode call = (MethodInsnNode) m.instructions.get(1);
+        assertTrue(call.owner.endsWith("/CallGapsClient1201"), call.owner);
+        assertEquals("crash" + desc, call.name + call.desc);
+    }
+
+    /**
+     * The numbered classes of the game: each row names a class 1.21.1 has, no two the same one, and a number whose class went names none (left alone, a mixin
+     * of the dispenser's bucket landed on the armadillo's brush).
+     */
+    @Test
+    void numberedClassesFollowTheirCode() {
+        String dispenser = NM + "core/dispenser/DispenseItemBehavior$";
+        var classes = Mc1201Tables.forSource("1.20.1").classes;
+        assertEquals(dispenser + 6, classes.get(dispenser + 16));
+        assertEquals(dispenser + 7, classes.get(dispenser + 17));
+        assertEquals(dispenser + 14, classes.get(dispenser + 24));
+        assertEquals(dispenser + 18, classes.get(dispenser + 27));
+        String horse = NM + "world/inventory/HorseInventoryMenu$2";
+        assertEquals(horse, classes.getOrDefault(horse, horse), "the armour slot has the same number in both versions");
+        java.util.Set<String> taken = new java.util.HashSet<>(), without = new java.util.TreeSet<>();
+        int rows = 0;
+        for (var e : classes.entrySet()) {
+            if (!e.getKey().matches("(net/minecraft|com/mojang)/.*\\$\\d+")) continue;
+            rows++;
+            assertTrue(taken.add(e.getValue()), e.toString());
+            // a class of the layer's own stands in for it (the constants of the enchantment categories): the game's index does not have that one
+            if (e.getValue().startsWith("org/kylebeep/")) continue;
+            boolean gone = e.getValue().endsWith("$gone");
+            if (gone) without.add(e.getKey());
+            // the member index leaves the Realms classes out
+            if (!e.getKey().startsWith("com/mojang/realmsclient/")) assertEquals(!gone, McMembers1201.get(e.getValue()) != null, e.toString());
+        }
+        assertTrue(rows > 40, rows + " rows");
+        // each of these was looked for in 1.21.1 by its code; a new one needs the same look, or a class that lives on is lost to the mods' mixins
+        java.util.Set<String> read = new java.util.TreeSet<>(List.of("com/mojang/realmsclient/RealmsMainScreen$1", "com/mojang/realmsclient/RealmsMainScreen$2",
+                NM + "Util$3", NM + "Util$4", NM + "gametest/framework/GameTestHelper$1", NM + "network/protocol/BundlerInfo$1",
+                NM + "network/syncher/EntityDataSerializers$3", NM + "network/syncher/EntityDataSerializers$4", NM + "world/entity/animal/Sheep$1"));
+        for (int n : new int[] {1, 2, 3, 4, 5, 6, 7, 8, 14, 15}) read.add(dispenser + n);
+        assertEquals(read, without);
     }
 }

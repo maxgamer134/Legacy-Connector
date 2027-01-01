@@ -3,6 +3,7 @@ package legacyconnector.v1_7_10.net.minecraft.client.gui.inventory;
 import legacyconnector.v1_7_10.net.minecraft.client.gui.GuiScreen;
 import legacyconnector.v1_7_10.net.minecraft.inventory.Container;
 import legacyconnector.v1_7_10.net.minecraft.inventory.Slot;
+import legacyconnector.v1_7_10.net.minecraft.item.ItemStack;
 import legacyconnector.v1_7_10.net.minecraft.util.ResourceLocation;
 
 /**
@@ -22,6 +23,38 @@ public abstract class GuiContainer extends GuiScreen {
         this.allowUserInput = true;
     }
 
+    /** Set by the hosting screen around {@link #drawScreen}: draws the window (background layer, buttons, slots, foreground, held stack). */
+    public mcc$Window mcc$window;
+
+    /** The window as the hosting screen draws it, with the pointer the GUI hands to its super call: a GUI with a popup hands on one that points at nothing. */
+    @FunctionalInterface
+    public interface mcc$Window {
+        void draw(int mouseX, int mouseY, float partialTicks);
+    }
+
+    private boolean mcc$inWindow;
+
+    /**
+     * 1.7.10 drew the window here: background layer, buttons and labels, slots, foreground, held stack. What a GUI draws before its super call lies under
+     * the window, what it draws after it over the window, and a GUI that never calls it shows no window. Without a hosting window (a stand-in of a screen
+     * of the game) only buttons and labels are drawn.
+     */
+    @Override
+    public void drawScreen(int mouseX, int mouseY, float partialTicks) {
+        mcc$Window window = mcc$window;
+        if (window == null) {
+            super.drawScreen(mouseX, mouseY, partialTicks);
+            return;
+        }
+        mcc$window = null; // once a frame
+        mcc$inWindow = true;
+        try {
+            window.draw(mouseX, mouseY, partialTicks);
+        } finally {
+            mcc$inWindow = false;
+        }
+    }
+
     @Override
     public void initGui() {
         super.initGui();
@@ -36,7 +69,10 @@ public abstract class GuiContainer extends GuiScreen {
     protected void mouseClicked(int mouseX, int mouseY, int button) {
         mcc$clicks.reached();
         if (org.kylebeep.legacyconnector.compat.nei.TransferAreas.click(this, mouseX, mouseY, button)) mcc$areaClicked = true;
-        else super.mouseClicked(mouseX, mouseY, button);
+        else {
+            super.mouseClicked(mouseX, mouseY, button);
+            if (mcc$clicksItself()) mcc$press(mouseX, mouseY, button);
+        }
     }
 
     /** The hosting screen clicks the slots, when a press or release comes this far. */
@@ -46,6 +82,142 @@ public abstract class GuiContainer extends GuiScreen {
     protected void mouseMovedOrUp(int mouseX, int mouseY, int which) {
         mcc$clicks.reached();
         super.mouseMovedOrUp(mouseX, mouseY, which);
+        if (mcc$clicksItself()) mcc$release(mouseX, mouseY, which);
+        else {
+            // the player's own release ends a press the mod played and never let go
+            mcc$spreading = false;
+            mcc$spreadSlots.clear();
+        }
+    }
+
+    // What 1.7.10's three mouse methods did with the slots. The hosting screen does it for the mouse; this is for a mod that calls the methods itself.
+
+    private Slot lastClickSlot;
+    private long lastClickTime;
+    private int lastClickButton;
+    /** The second click of a double click. */
+    private boolean doubleClick;
+    /** What the last shift-click moved. */
+    private ItemStack shiftClickedSlot;
+    /** The release after a press that clicked already. */
+    private boolean ignoreMouseUp;
+    private boolean mcc$spreading;
+    private int mcc$spreadButton;
+    private int mcc$spreadKind;
+    private final java.util.Set<Slot> mcc$spreadSlots = new java.util.LinkedHashSet<>();
+
+    /** Nobody else clicks the slots: no event of the hosting screen is under way, and this window is the one that is open. */
+    private boolean mcc$clicksItself() {
+        if (mcc$clicks.asking() || inventorySlots == null) return false;
+        var player = org.kylebeep.legacyconnector.v1_7_10.client.ClientPlayers.local();
+        return player != null && player.containerMenu instanceof org.kylebeep.legacyconnector.v1_7_10.gui.LegacyMenu menu && menu.clientGui() == this;
+    }
+
+    private static ItemStack mcc$carried() {
+        return ItemStack.mcc$wrap(org.kylebeep.legacyconnector.v1_7_10.client.ClientPlayers.local().containerMenu.getCarried());
+    }
+
+    private boolean mcc$picks(int button) {
+        var settings = legacyconnector.v1_7_10.net.minecraft.client.Minecraft.mcc$get$gameSettings(mc);
+        return settings != null && button == settings.keyBindPickBlock.getKeyCode() + 100;
+    }
+
+    /** The slot number a click there has: -999 beside the window, -1 on no slot. */
+    private int mcc$clickedId(Slot slot, int x, int y) {
+        if (x < guiLeft || y < guiTop || x >= guiLeft + xSize || y >= guiTop + ySize) return -999;
+        return slot == null ? -1 : slot.slotNumber;
+    }
+
+    private static boolean mcc$shiftHeld() {
+        return legacyconnector.v1_7_10.org.lwjgl.input.Keyboard.isKeyDown(42) || legacyconnector.v1_7_10.org.lwjgl.input.Keyboard.isKeyDown(54);
+    }
+
+    private void mcc$press(int x, int y, int button) {
+        boolean picks = mcc$picks(button);
+        Slot slot = getSlotAtPosition(x, y);
+        long now = legacyconnector.v1_7_10.net.minecraft.client.Minecraft.getSystemTime();
+        doubleClick = lastClickSlot == slot && now - lastClickTime < 250L && lastClickButton == button;
+        ignoreMouseUp = false;
+        int id = mcc$clickedId(slot, x, y);
+        if ((button == 0 || button == 1 || picks) && id != -1 && !mcc$spreading) {
+            if (mcc$carried() == null) {
+                if (picks) handleMouseClick(slot, id, button, 3);
+                else {
+                    boolean shift = id != -999 && mcc$shiftHeld();
+                    if (shift) shiftClickedSlot = slot != null && slot.getHasStack() ? slot.getStack() : null;
+                    handleMouseClick(slot, id, button, shift ? 1 : id == -999 ? 4 : 0);
+                }
+                ignoreMouseUp = true;
+            } else {
+                mcc$spreading = true;
+                mcc$spreadButton = button;
+                mcc$spreadSlots.clear();
+                if (button == 0 || button == 1) mcc$spreadKind = button;
+            }
+        }
+        lastClickSlot = slot;
+        lastClickTime = now;
+        lastClickButton = button;
+    }
+
+    @Override
+    protected void mouseClickMove(int mouseX, int mouseY, int button, long time) {
+        super.mouseClickMove(mouseX, mouseY, button, time);
+        if (!mcc$spreading || !mcc$clicksItself()) return;
+        Slot slot = getSlotAtPosition(mouseX, mouseY);
+        ItemStack carried = mcc$carried();
+        if (slot != null && carried != null && ItemStack.mcc$get$stackSize(carried) > mcc$spreadSlots.size() && Container.func_94527_a(slot, carried, true)
+                && slot.isItemValid(carried) && inventorySlots.canDragIntoSlot(slot)) mcc$spreadSlots.add(slot);
+    }
+
+    private void mcc$release(int x, int y, int button) {
+        Slot slot = getSlotAtPosition(x, y);
+        int id = mcc$clickedId(slot, x, y);
+        if (doubleClick && slot != null && button == 0 && inventorySlots.func_94530_a(null, slot)) {
+            if (mcc$shiftHeld()) {
+                if (slot.inventory != null && shiftClickedSlot != null) {
+                    var player = legacyconnector.v1_7_10.net.minecraft.client.Minecraft.mcc$get$thePlayer(mc);
+                    for (Object o : new java.util.ArrayList<Object>(inventorySlots.inventorySlots)) {
+                        if (o instanceof Slot other && other.canTakeStack(player) && other.getHasStack() && other.inventory == slot.inventory
+                                && Container.func_94527_a(other, shiftClickedSlot, true)) handleMouseClick(other, other.slotNumber, button, 1);
+                    }
+                }
+            } else handleMouseClick(slot, id, button, 6);
+            doubleClick = false;
+            lastClickTime = 0L;
+        } else {
+            if (mcc$spreading && mcc$spreadButton != button) {
+                mcc$spreading = false;
+                mcc$spreadSlots.clear();
+                ignoreMouseUp = true;
+                return;
+            }
+            if (ignoreMouseUp) {
+                ignoreMouseUp = false;
+                return;
+            }
+            if (mcc$spreading && !mcc$spreadSlots.isEmpty()) {
+                handleMouseClick(null, -999, Container.func_94534_d(0, mcc$spreadKind), 5);
+                for (Slot over : java.util.List.copyOf(mcc$spreadSlots)) handleMouseClick(over, over.slotNumber, Container.func_94534_d(1, mcc$spreadKind), 5);
+                handleMouseClick(null, -999, Container.func_94534_d(2, mcc$spreadKind), 5);
+            } else if (mcc$carried() != null) {
+                if (mcc$picks(button)) handleMouseClick(slot, id, button, 3);
+                else {
+                    boolean shift = id != -999 && mcc$shiftHeld();
+                    if (shift) shiftClickedSlot = slot != null && slot.getHasStack() ? slot.getStack() : null;
+                    handleMouseClick(slot, id, button, shift ? 1 : 0);
+                }
+            }
+        }
+        if (mcc$carried() == null) lastClickTime = 0L;
+        mcc$spreading = false;
+    }
+
+    /** The light over the slot under the pointer, for the hosting screen: a GUI with its own {@code drawGradientRect} draws it. */
+    public final void mcc$highlight(Slot slot) {
+        int x = slot.xDisplayPosition;
+        int y = slot.yDisplayPosition;
+        drawGradientRect(x, y, x + 16, y + 16, -2130706433, -2130706433);
     }
 
     /** True once after a click a transfer area took: the hosting screen does not click a slot with it. */
@@ -69,6 +241,37 @@ public abstract class GuiContainer extends GuiScreen {
         dragSplitting = active;
         dragSplittingSlots.clear();
         if (active) for (Slot s : slots) dragSplittingSlots.add(s);
+    }
+
+    /** The kind of split of the drag: 0 even shares, 1 one each. */
+    private int dragSplittingLimit;
+    /** What stays on the cursor while the carried stack is split. */
+    private int dragSplittingRemnant;
+
+    /** The hosting screen's drag, with its kind. */
+    public void mcc$setDragSplitting(boolean active, Iterable<Slot> slots, int kind) {
+        dragSplittingLimit = kind;
+        mcc$setDragSplitting(active, slots);
+        if (active) updateDragSplitting();
+    }
+
+    /** Works out what stays on the cursor when the carried stack is split over the dragged slots. */
+    public void updateDragSplitting() {
+        var player = net.minecraft.client.Minecraft.getInstance().player;
+        if (player != null) mcc$split(ItemStack.mcc$wrap(player.containerMenu.getCarried()));
+    }
+
+    private void mcc$split(ItemStack carried) {
+        if (carried == null || !dragSplitting) return;
+        dragSplittingRemnant = ItemStack.mcc$get$stackSize(carried);
+        for (Object o : dragSplittingSlots) {
+            Slot slot = (Slot) o;
+            ItemStack share = carried.copy();
+            int there = slot.getStack() == null ? 0 : ItemStack.mcc$get$stackSize(slot.getStack());
+            Container.func_94525_a(dragSplittingSlots, dragSplittingLimit, share, there);
+            int size = Math.min(Math.min(ItemStack.mcc$get$stackSize(share), share.getMaxStackSize()), slot.getSlotStackLimit());
+            dragSplittingRemnant -= size - there;
+        }
     }
 
     protected boolean isMouseOverSlot(Slot slot, int mouseX, int mouseY) {
@@ -103,7 +306,7 @@ public abstract class GuiContainer extends GuiScreen {
     protected Slot getSlotAtPosition(int x, int y) {
         for (Object o : inventorySlots.inventorySlots) {
             Slot s = (Slot) o;
-            if (isPointInRegion(s.xDisplayPosition, s.yDisplayPosition, 16, 16, x, y)) return s;
+            if (isMouseOverSlot(s, x, y)) return s;
         }
         return null;
     }
@@ -149,6 +352,10 @@ public abstract class GuiContainer extends GuiScreen {
     }
 
     // Bridge accessors for the hosting modern screen.
+    public final boolean mcc$pointInRegion(int x, int y, int w, int h, int mouseX, int mouseY) {
+        return isPointInRegion(x, y, w, h, mouseX, mouseY);
+    }
+
     public int mcc$guiLeft() {
         return guiLeft;
     }
@@ -187,6 +394,11 @@ public abstract class GuiContainer extends GuiScreen {
 
     public void mcc$drawBackground(float partialTicks, int mouseX, int mouseY) {
         drawGuiContainerBackgroundLayer(partialTicks, mouseX, mouseY);
+        if (!mcc$inWindow) return;
+        // 1.7.10 drew the buttons with the depth test off: nothing the background layer drew (ghost items) hides them
+        var gui = org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.gui();
+        if (gui != null && !buttonList.isEmpty()) org.kylebeep.legacyconnector.core.client.TooltipOnTop.begin(gui);
+        super.drawScreen(mouseX, mouseY, partialTicks);
     }
 
     public void mcc$drawForeground(int mouseX, int mouseY) {

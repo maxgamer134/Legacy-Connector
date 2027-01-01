@@ -19,6 +19,7 @@ public abstract class OpenContainerEvent1122Mixin {
     private boolean legacyconnector$openContainerEvent(boolean own) {
         Object self = this;
         Player player = self instanceof ServerGamePacketListenerImpl net ? net.player : (Player) self;
+        own = org.kylebeep.legacyconnector.v1_12_2.bridge.CoremodAsked1122.mayInteract(player, own);
         boolean event = org.kylebeep.legacyconnector.v1_7_10.bridge.OpenContainers1710.mayStayOpen(player, OpenContainers1122.mayStayOpen(player, own));
         // a coremod's check in front of the game's (both players of 1.12.2 have it): false leaves the check out
         return event || !org.kylebeep.legacyconnector.v1_12_2.bridge.CoremodSitesMore1122.containerChecked(player);

@@ -152,7 +152,11 @@ public class WorldType {
     }
 
     public boolean hasVoidParticles(boolean flag) {
-        return this != FLAT && !flag;
+        if (this == FLAT || flag) return false;
+        var site = org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSites.VOID_PARTICLES; // coremod place: the constant a hook answers instead
+        if (!site.listed() || !site.active()) return true;
+        Object[] answer = site.answer();
+        return answer == null || !Boolean.FALSE.equals(answer[0]);
     }
 
     public double voidFadeMagnitude() {

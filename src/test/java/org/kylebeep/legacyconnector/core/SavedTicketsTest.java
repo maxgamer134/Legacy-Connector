@@ -127,6 +127,18 @@ class SavedTicketsTest {
     }
 
     @Test
+    void aDamagedFileIsCopiedBeforeNewTicketsAreSaved() throws Exception {
+        java.nio.file.Path file = dir.resolve(SavedTickets.file("1.12.2") + ".dat"), copy = dir.resolve(file.getFileName() + ".damaged-1");
+        java.nio.file.Files.writeString(file, "cut short");
+        var storage = storage();
+        SavedTickets.open(storage, "1.12.2", () -> tickets("ticket_new")).setDirty();
+        save(storage);
+        assertEquals("cut short", java.nio.file.Files.readString(copy));
+        // take() gives back what was loaded: nothing here, so the live ones are saved
+        assertEquals(List.of("ticket_new"), mods(SavedTickets.open(storage(), "1.12.2", ListTag::new).take("1.12.2")));
+    }
+
+    @Test
     void soDoesOneOfASharedFile() throws Exception {
         sharedFile(true, "ticket_old");
         var storage = storage();

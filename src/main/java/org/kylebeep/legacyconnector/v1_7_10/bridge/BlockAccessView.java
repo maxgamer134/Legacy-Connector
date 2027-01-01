@@ -15,6 +15,16 @@ import org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyBlockEntity;
  * full {@link World} view when the getter is a level.
  */
 public final class BlockAccessView implements IBlockAccess {
+    /** A view of another class that reads through one of these. */
+    public interface Over {
+        IBlockAccess mcc$view();
+    }
+
+    /** The view behind {@code access}, or {@code access} itself. */
+    static IBlockAccess behind(IBlockAccess access) {
+        return access instanceof Over over ? over.mcc$view() : access;
+    }
+
     private final BlockGetter getter;
     /** Added to every x / z the legacy code passes in (see {@link #shifted}); 0 normally. */
     private final int dx, dz;
@@ -262,6 +272,8 @@ public final class BlockAccessView implements IBlockAccess {
     @Override
     public boolean isSideSolid(int x, int y, int z, ForgeDirection side, boolean defaultValue) {
         BlockPos p = at(x, y, z);
+        Boolean game = Block.mcc$gameSideSolid(getBlock(x, y, z), this, x, y, z, side);
+        if (game != null) return game;
         var d = side.mcc$modern();
         return d == null ? defaultValue : org.kylebeep.legacyconnector.core.SolidFaces.isSideSolid(getter.getBlockState(p), getter, p, d);
     }

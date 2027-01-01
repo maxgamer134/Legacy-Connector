@@ -18,7 +18,7 @@ public class C00PacketLoginStart extends Packet {
 
     @Override
     public void readPacketData(PacketBuffer data) throws IOException {
-        this.profile = new GameProfile(null, data.readStringFromBuffer(16));
+        this.profile = org.kylebeep.legacyconnector.compat.jdk.GameProfileCompat.named(data.readStringFromBuffer(16));
     }
 
     @Override

@@ -42,7 +42,7 @@ public class EntityEnderman extends EntityMob {
     public EntityEnderman(World world) {
         super(world);
         mcc$kindSize(0.6F, 2.9F);
-        mcc$set$stepHeight(this, 1.0F);
+        if (!mcc$existingNativeView()) mcc$set$stepHeight(this, 1.0F);
     }
 
     /** Teleports to a random spot within 32 blocks, to ground it can stand on (the modern enderman's own teleport rules). */

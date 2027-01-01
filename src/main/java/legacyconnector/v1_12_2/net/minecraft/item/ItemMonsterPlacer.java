@@ -29,10 +29,12 @@ public class ItemMonsterPlacer extends Item {
         return entity == null ? name : name + " " + I18n.translateToLocal("entity." + entity + ".name");
     }
 
-    /** Sets the spawner it is used on, or spawns its entity beside the block. */
+    /**
+     * Sets the spawner it is used on, or spawns its entity beside the block: the entity the stack in the hand names, whichever egg item was asked (1.12.2
+     * had one for all). A player's own click on a modern egg does not come here.
+     */
     @Override
     public EnumActionResult onItemUse(EntityPlayer player, World world, BlockPos pos, EnumHand hand, EnumFacing facing, float hitX, float hitY, float hitZ) {
-        if (mcc$namedEntity() != null) return super.onItemUse(player, world, pos, hand, facing, hitX, hitY, hitZ);
         ItemStack stack = player.getHeldItem(hand);
         if (world.isRemote) return EnumActionResult.SUCCESS;
         BlockPos beside = pos.offset(facing);
@@ -64,7 +66,6 @@ public class ItemMonsterPlacer extends Item {
     /** On water or lava it spawns its entity in the liquid. */
     @Override
     public ActionResult<ItemStack> onItemRightClick(World world, EntityPlayer player, EnumHand hand) {
-        if (mcc$namedEntity() != null) return super.onItemRightClick(world, player, hand);
         ItemStack stack = player.getHeldItem(hand);
         if (world.isRemote) return new ActionResult<>(EnumActionResult.PASS, stack);
         var ray = rayTrace(world, player, true);
@@ -101,11 +102,12 @@ public class ItemMonsterPlacer extends Item {
     }
 
     /**
-     * Creates the named entity at a position and spawns it (a living one with a random facing and its initial-spawn setup). Null when the name is
-     * unknown or the entity cannot be created.
+     * Creates the named entity and spawns it at a position, with a random facing and its initial-spawn setup. Null when no egg has the name, the entity
+     * cannot be created or a mod refuses it: then nothing is spawned, and the caller uses no egg. What is no mob is only created, as in 1.12.2.
      */
     public static legacyconnector.v1_12_2.net.minecraft.entity.Entity spawnCreature(legacyconnector.v1_12_2.net.minecraft.world.World world,
             ResourceLocation id, double x, double y, double z) {
+        if (id == null || !legacyconnector.v1_12_2.net.minecraft.entity.EntityList.mcc$hasEgg(id)) return null;
         legacyconnector.v1_12_2.net.minecraft.entity.Entity entity = legacyconnector.v1_12_2.net.minecraft.entity.EntityList.createEntityByIDFromName(id, world);
         if (entity == null) return null;
         if (entity instanceof legacyconnector.v1_12_2.net.minecraft.entity.EntityLiving living) {
@@ -113,12 +115,12 @@ public class ItemMonsterPlacer extends Item {
             living.setLocationAndAngles(x, y, z, yaw, 0.0F);
             legacyconnector.v1_12_2.net.minecraft.entity.EntityLivingBase.mcc$set$rotationYawHead(living, yaw);
             legacyconnector.v1_12_2.net.minecraft.entity.EntityLivingBase.mcc$set$renderYawOffset(living, yaw);
+            if (legacyconnector.v1_12_2.net.minecraftforge.event.ForgeEventFactory.mcc$specialSpawn(living, world, (float) x, (float) y, (float) z, net.minecraft.world.entity.MobSpawnType.SPAWN_EGG)) return null;
+            // a mod of today says it on the mob instead, which then is not let into the world
+            if (living.mcc$modern() instanceof net.minecraft.world.entity.Mob mob && mob.isSpawnCancelled()) return null;
             living.onInitialSpawn(world.getDifficultyForLocation(new legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos(x, y, z)), null);
             world.spawnEntity(living);
             living.playLivingSound();
-        } else {
-            entity.setLocationAndAngles(x, y, z, 0.0F, 0.0F);
-            world.spawnEntity(entity);
         }
         return entity;
     }
@@ -160,7 +162,7 @@ public class ItemMonsterPlacer extends Item {
 
     public static void applyEntityIdToItemStack(ItemStack stack, ResourceLocation entityId) {
         NBTTagCompound tag = stack.hasTagCompound() ? stack.getTagCompound() : new NBTTagCompound();
-        NBTTagCompound entityTag = tag.hasKey("EntityTag", 10) ? tag.getCompoundTag("EntityTag") : new NBTTagCompound();
+        NBTTagCompound entityTag = new NBTTagCompound(); // the data of the entity named before goes with it
         entityTag.setString("id", entityId.toString());
         tag.setTag("EntityTag", entityTag);
         stack.setTagCompound(tag);
@@ -171,7 +173,12 @@ public class ItemMonsterPlacer extends Item {
         NBTTagCompound tag = stack.getTagCompound();
         if (tag != null && tag.hasKey("EntityTag", 10)) {
             NBTTagCompound entityTag = tag.getCompoundTag("EntityTag");
-            if (entityTag.hasKey("id", 8)) return new ResourceLocation(entityTag.getString("id"));
+            if (entityTag.hasKey("id", 8)) {
+                String name = entityTag.getString("id");
+                ResourceLocation id = new ResourceLocation(name);
+                if (!name.contains(":")) entityTag.setString("id", id.toString());
+                return id;
+            }
         }
         if (stack.getItem() instanceof ItemMonsterPlacer egg) {
             net.minecraft.resources.ResourceLocation id = egg.mcc$namedEntity();

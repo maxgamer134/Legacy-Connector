@@ -27,6 +27,11 @@ public class SharedMonsterAttributes {
         return java.util.List.of(MAX_HEALTH, FOLLOW_RANGE, KNOCKBACK_RESISTANCE, MOVEMENT_SPEED, FLYING_SPEED, ATTACK_DAMAGE, ATTACK_SPEED, ARMOR, ARMOR_TOUGHNESS, LUCK);
     }
 
+    /** After the mods have loaded: the limits they changed, before the first mob is made. */
+    public static void mcc$carryLimits() {
+        for (IAttribute a : mcc$vanilla()) if (a instanceof legacyconnector.v1_12_2.net.minecraft.entity.ai.attributes.RangedAttribute ranged) ranged.mcc$carryLimits();
+    }
+
     /** The vanilla attribute of a 1.12 name (also EntityPlayer.REACH_DISTANCE and the other Forge/vanilla extras), or null. */
     public static IAttribute mcc$byName(String name) {
         if (name == null) return null;

@@ -40,6 +40,46 @@ class FastTileState1122Test {
 
     static class Tank extends TileEntity {}
 
+    /** A tile that asks for the batch itself; its renderer says nothing of being fast. */
+    static class Batched extends TileEntity {
+        @Override
+        public boolean hasFastRenderer() {
+            return true;
+        }
+    }
+
+    /** 1.12.2 asked the tile, not its renderer, and only while the batch was open: in a hand or an item it is drawn the plain way. */
+    @Test
+    void theTileAsksForTheBatch() throws Exception {
+        var drawn = new ArrayList<String>();
+        var tiles = TileEntityRendererDispatcher.instance;
+        tiles.mcc$register(Batched.class, new legacyconnector.v1_12_2.net.minecraft.client.renderer.tileentity.TileEntitySpecialRenderer<Batched>() {
+            @Override
+            public void render(Batched te, double x, double y, double z, float partialTicks, int destroyStage, float alpha) {
+                drawn.add("plain");
+            }
+
+            @Override
+            public void renderTileEntityFast(Batched te, double x, double y, double z, float partialTicks, int destroyStage, float partial, BufferBuilder buffer) {
+                drawn.add("fast");
+            }
+        });
+        var engine = tiles.renderEngine;
+        tiles.renderEngine = null;
+        RenderContext.beginWorld(new PoseStack(), type -> null, 0, OverlayTexture.NO_OVERLAY);
+        try {
+            tiles.render(new Batched(), 0.0D, 0.0D, 0.0D, 0.0F, -1, 1.0F);
+            tiles.preDrawBatch();
+            tiles.render(new Batched(), 0.0D, 0.0D, 0.0D, 0.0F, -1, 1.0F);
+            tiles.drawBatch(0);
+            tiles.render(new Batched(), 0.0D, 0.0D, 0.0D, 0.0F, -1, 1.0F);
+        } finally {
+            RenderContext.end();
+            tiles.renderEngine = engine;
+        }
+        org.junit.jupiter.api.Assertions.assertEquals(List.of("plain", "fast", "plain"), drawn);
+    }
+
     @Test
     void unlitAndBlendedInsideTheFastCall() throws Exception {
         List<String> calls;

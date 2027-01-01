@@ -17,7 +17,7 @@ import org.junit.jupiter.api.Test;
 /** The treasure flag asked of the candidates without using their stream up. */
 class EnchantCandidates1201Test {
     @SuppressWarnings("unchecked")
-    private static Holder<Enchantment> enchantment(String name, Object... tags) {
+    static Holder<Enchantment> enchantment(String name, Object... tags) {
         return (Holder<Enchantment>) Proxy.newProxyInstance(EnchantCandidates1201Test.class.getClassLoader(), new Class<?>[] {Holder.class}, (self, m, args) -> switch (m.getName()) {
             case "is" -> List.of(tags).contains(args[0]);
             case "equals" -> self == args[0];

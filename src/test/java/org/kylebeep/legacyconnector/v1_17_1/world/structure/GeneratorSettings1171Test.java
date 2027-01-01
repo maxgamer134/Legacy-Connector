@@ -53,6 +53,33 @@ class GeneratorSettings1171Test {
         assertSame(shared, Structures1171.settings(nether));
     }
 
+    private static ChunkGenerator noise(net.minecraft.world.level.levelgen.NoiseGeneratorSettings settings) throws Exception {
+        var generator = org.kylebeep.legacyconnector.Allocated.of(net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator.class);
+        org.kylebeep.legacyconnector.Allocated.set(generator, net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator.class, "settings", net.minecraft.core.Holder.direct(settings));
+        return generator;
+    }
+
+    /** The world load handler of most 1.16.5 structure mods: {@code generator.getSettings().structureConfig = map without the structure}, in one dimension. */
+    @Test
+    void aMapWrittenIntoOneDimensionsSettingsIsNotEveryDimensions() throws Exception {
+        var ground = net.minecraft.world.level.levelgen.NoiseGeneratorSettings.dummy();
+        var hell = net.minecraft.world.level.levelgen.NoiseGeneratorSettings.dummy();
+        ChunkGenerator overworld = noise(ground), sameNoise = noise(ground), nether = noise(hell);
+        assertTrue(Structures1171.places(nether, StructureFeature1171.VILLAGE), "nobody asked for its settings");
+        StructureSettings1171 settings = Structures1171.settings(nether);
+        Map<StructureFeature1171<?>, StructureFeatureConfiguration1171> without = new HashMap<>(settings.structureConfig());
+        assertTrue(without.containsKey(StructureFeature1171.VILLAGE));
+        without.remove(StructureFeature1171.VILLAGE);
+        settings.structureConfig = without;
+        assertFalse(Structures1171.places(nether, StructureFeature1171.VILLAGE));
+        assertTrue(Structures1171.places(overworld, StructureFeature1171.VILLAGE));
+        assertTrue(Structures1171.settings(overworld).structureConfig().containsKey(StructureFeature1171.VILLAGE));
+        assertTrue(Structures1171.settings((ChunkGenerator) null).structureConfig().containsKey(StructureFeature1171.VILLAGE), "the shared settings");
+        // 1.16.5's generators of one noise settings object had its one structure settings object
+        assertSame(Structures1171.settings(overworld), Structures1171.settings(sameNoise));
+        assertSame(settings, Structures1171.settings(nether));
+    }
+
     @Test
     void aStructureStartsOnlyWhereTheGeneratorsOwnSettingsListIt() throws Exception {
         ChunkGenerator dimension = generator(), other = generator();

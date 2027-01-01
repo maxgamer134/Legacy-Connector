@@ -68,10 +68,17 @@ public final class ItemCallbacks1122 {
     final boolean creatorModId;
     final boolean fontRenderer;
     final boolean placeOnSide;
+    final boolean stackLimit;
+    final boolean lifespan;
+    final boolean readDamage;
+    final boolean writeDamage;
+    /** An item of a 1.8 mod: there {@code InventoryPlayer.decrementAnimations} ticked the main inventory only; 1.9 brought the armour and the offhand. */
+    boolean mainSlotsOnly;
     private int failures;
 
     ItemCallbacks1122(Item legacy) {
         this.legacy = legacy;
+        mainSlotsOnly = org.kylebeep.legacyconnector.util.LegacyCallers.sourceVersion(legacy.getClass()).startsWith("1.8");
         Class<?> S = ItemStack.class, W = World.class, P = EntityPlayer.class, L = EntityLivingBase.class, H = EnumHand.class, F = EnumFacing.class,
                 B = BlockPos.class, f = float.class;
         rightClick = o("onItemRightClick", W, P, H);
@@ -123,6 +130,10 @@ public final class ItemCallbacks1122 {
         highlightTip = o("getHighlightTip", S, String.class);
         creatorModId = o("getCreatorModId", S);
         fontRenderer = o("getFontRenderer", S);
+        stackLimit = o("getItemStackLimit", S);
+        lifespan = o("getEntityLifespan", S, W);
+        readDamage = o("getDamage", S);
+        writeDamage = o("setDamage", S, int.class);
         placeOnSide = legacy instanceof legacyconnector.v1_12_2.net.minecraft.item.ItemBlock && o("canPlaceBlockOnSide", W, B, F, P, S);
     }
 
@@ -486,9 +497,11 @@ public final class ItemCallbacks1122 {
     }
 
     void update(net.minecraft.world.item.ItemStack stack, Level level, Entity entity, int slot, boolean selected) {
+        if (mainSlotsOnly && entity instanceof Player player && slot >= player.getInventory().items.size()) return;
         try {
             ItemStack view = tickView(stack, entity, slot);
-            legacy.onUpdate(view, world(level), EntityBridge1122.wrap(entity), slot, selected);
+            legacy.onUpdate(view, world(level), EntityBridge1122.wrap(entity), org.kylebeep.legacyconnector.core.CompartmentSlots.slot(stack, entity, slot),
+                    org.kylebeep.legacyconnector.core.CompartmentSlots.selected(stack, entity, slot, selected));
             if (legacy instanceof legacyconnector.v1_12_2.net.minecraft.item.ItemMapBase map && entity instanceof net.minecraft.server.level.ServerPlayer holder) {
                 org.kylebeep.legacyconnector.v1_12_2.bridge.Maps1122.send(map, view, world(level), holder);
             }
@@ -703,6 +716,8 @@ public final class ItemCallbacks1122 {
         if (legacyState == null) return false;
         try {
             var view = Stacks1122.view(stack);
+            Boolean own = legacyconnector.v1_12_2.net.minecraft.item.ItemTool.mcc$ownHarvest(legacy, view, legacyState);
+            if (own != null) return own;
             return legacy.canHarvestBlock(legacyState, view)
                     || legacyconnector.v1_12_2.net.minecraft.item.ItemTool.mcc$canHarvest(legacy, view, legacyState);
         } catch (RuntimeException | LinkageError e) {
@@ -722,6 +737,55 @@ public final class ItemCallbacks1122 {
             return InteractionResult.PASS;
         } finally {
             Stacks1122.flushViews();
+        }
+    }
+
+    /** A stack is asked about itself while its legacy view is made: the inner question gets the modern answer. */
+    private static final ThreadLocal<Boolean> ASKING_LIMIT = new ThreadLocal<>();
+
+    /** Forge's {@code getItemStackLimit(stack)}: a filled cell or a bag with contents that does not stack, though the empty one does. */
+    int stackLimit(net.minecraft.world.item.ItemStack stack, int fallback) {
+        if (stack.isEmpty() || ASKING_LIMIT.get() != null) return fallback;
+        ASKING_LIMIT.set(Boolean.TRUE);
+        try {
+            return Math.max(1, Math.min(net.minecraft.world.item.Item.ABSOLUTE_MAX_STACK_SIZE, legacy.getItemStackLimit(Stacks1122.fromModern(stack))));
+        } catch (RuntimeException | LinkageError e) {
+            failure("getItemStackLimit", e);
+            return fallback;
+        } finally {
+            ASKING_LIMIT.remove();
+        }
+    }
+
+    /** Forge's {@code getEntityLifespan}: how long a dropped stack stays. */
+    int lifespan(net.minecraft.world.item.ItemStack stack, Level level, int fallback) {
+        try {
+            return legacy.getEntityLifespan(Stacks1122.fromModern(stack), world(level));
+        } catch (RuntimeException | LinkageError e) {
+            failure("getEntityLifespan", e);
+            return fallback;
+        }
+    }
+
+    /** Forge's {@code getDamage}: an item that keeps its wear in a tag; null when it failed. */
+    Integer damage(net.minecraft.world.item.ItemStack stack) {
+        try {
+            return Math.max(0, legacy.getDamage(Stacks1122.fromModern(stack)));
+        } catch (RuntimeException | LinkageError e) {
+            failure("getDamage", e);
+            return null;
+        }
+    }
+
+    /** Forge's {@code setDamage}, asked for wear of every kind: a tool that never wears out, or that pays with its energy. False when it failed. */
+    boolean setDamage(net.minecraft.world.item.ItemStack stack, int damage) {
+        try {
+            legacy.setDamage(Stacks1122.view(stack), damage);
+            Stacks1122.flushViews();
+            return true;
+        } catch (RuntimeException | LinkageError e) {
+            failure("setDamage", e);
+            return false;
         }
     }
 

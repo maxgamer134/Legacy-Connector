@@ -52,14 +52,22 @@ class BedHooks1122Test {
     /** A mod that wakes a sleeper says whether the bed becomes the spawn point; the game's own calls did when they did not wake at once. */
     @Test
     void theCallerSaysWhetherTheBedBecomesTheSpawnPoint() {
-        assertTrue(HostedBeds.setsSpawn(false));
-        assertFalse(HostedBeds.setsSpawn(true));
+        assertTrue(HostedBeds.setsSpawn(false, false));
+        assertFalse(HostedBeds.setsSpawn(false, true));
         HostedBeds.waking(false, () -> {
-            assertFalse(HostedBeds.setsSpawn(false));
-            HostedBeds.waking(true, () -> assertTrue(HostedBeds.setsSpawn(true)));
-            assertFalse(HostedBeds.setsSpawn(false));
+            assertFalse(HostedBeds.setsSpawn(false, false));
+            HostedBeds.waking(true, () -> assertTrue(HostedBeds.setsSpawn(false, true)));
+            assertFalse(HostedBeds.setsSpawn(false, false));
         });
-        assertTrue(HostedBeds.setsSpawn(false));
+        assertTrue(HostedBeds.setsSpawn(false, false));
+    }
+
+    /** The client's packet handler woke with {@code wakeUpPlayer(false, false, false)}. */
+    @Test
+    void onTheClientWakingUpSetsNoSpawnPoint() {
+        assertFalse(HostedBeds.setsSpawn(true, false));
+        assertFalse(HostedBeds.setsSpawn(true, true));
+        HostedBeds.waking(true, () -> assertTrue(HostedBeds.setsSpawn(true, false), "a mod that says so itself"));
     }
 
     @Test

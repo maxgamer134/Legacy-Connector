@@ -18,7 +18,7 @@ import net.minecraft.world.entity.decoration.Painting;
 
 /**
  * A painting. Constructing this exact class makes a modern painting (Twilight Forest hangs them in its towers); its art is the
- * modern painting's variant (the 1.7.10 paintings are all still there, as {@code minecraft:<snake_case title>}).
+ * modern painting's variant (the 1.7.10 paintings are all still there, as {@code minecraft:<snake_case title>}; one a mod added has an entry of its own).
  */
 public class EntityPainting extends EntityHanging {
     /** Phantom: the picture (redirected to {@code mcc$get$art}). */
@@ -157,6 +157,7 @@ public class EntityPainting extends EntityHanging {
         public final int sizeY;
         public final int offsetX;
         public final int offsetY;
+        private ResourceLocation mcc$id;
 
         EnumArt(String title, int sizeX, int sizeY, int offsetX, int offsetY) {
             this.title = title;
@@ -166,8 +167,19 @@ public class EntityPainting extends EntityHanging {
             this.offsetY = offsetY;
         }
 
-        /** The modern painting variant: {@code minecraft:} and the title in snake case ("SkullAndRoses" is skull_and_roses). */
+        /** Whether a mod added it ({@code EnumHelper.addArt}). */
+        public boolean mcc$added() {
+            return ordinal() > DonkeyKong.ordinal();
+        }
+
         public ResourceLocation mcc$id() {
+            ResourceLocation id = mcc$id;
+            if (id == null) mcc$id = id = mcc$added() ? org.kylebeep.legacyconnector.core.pack.AddedPictures.id("1710", title) : games();
+            return id;
+        }
+
+        /** The modern painting variant: {@code minecraft:} and the title in snake case ("SkullAndRoses" is skull_and_roses). */
+        private ResourceLocation games() {
             StringBuilder b = new StringBuilder();
             for (int i = 0; i < title.length(); i++) {
                 char c = title.charAt(i);

@@ -57,13 +57,33 @@ public class GuiIngame extends Gui {
     public void renderHorseJumpBar(ScaledResolution resolution, int x) {
         var player = net.minecraft.client.Minecraft.getInstance().player;
         var ridden = player == null ? null : player.jumpableVehicle();
-        if (ridden != null) drawKeepingBlend("renderJumpMeter", ridden, x);
+        if (ridden != null) {
+            drawKeepingBlend("renderJumpMeter", ridden, x);
+            return;
+        }
+        // 1.12.2 asked for no mount: a mod that draws the bar itself gets it empty, or filled by the jump power the player has
+        var self = legacyconnector.v1_12_2.net.minecraft.client.Minecraft.mcc$get$player(legacyconnector.v1_12_2.net.minecraft.client.Minecraft.getMinecraft());
+        if (self == null) return;
+        legacyconnector.v1_12_2.net.minecraft.client.Minecraft.getMinecraft().getTextureManager().bindTexture(ICONS);
+        int filled = (int) (self.getHorseJumpPower() * 183.0F), y = resolution.getScaledHeight() - 32 + 3;
+        drawTexturedModalRect(x, y, 0, 84, 182, 5);
+        if (filled > 0) drawTexturedModalRect(x, y, 0, 89, filled, 5);
     }
 
     /** The experience bar and the level above it. */
     public void renderExpBar(ScaledResolution resolution, int x) {
         drawKeepingBlend("renderExperienceBar", x);
-        draw("renderExperienceLevel", timer());
+        var self = net.minecraft.client.Minecraft.getInstance().player;
+        if (self == null || self.experienceLevel <= 0) return;
+        // the modern HUD asks for the game mode and the mount here; 1.12.2 left that to the caller
+        String level = "" + self.experienceLevel;
+        FontRenderer font = getFontRenderer();
+        int left = (resolution.getScaledWidth() - font.getStringWidth(level)) / 2, top = resolution.getScaledHeight() - 31 - 4;
+        font.drawString(level, left + 1, top, 0);
+        font.drawString(level, left - 1, top, 0);
+        font.drawString(level, left, top + 1, 0);
+        font.drawString(level, left, top - 1, 0);
+        font.drawString(level, left, top, 8453920);
     }
 
     /** The name of the item just selected, above the hotbar. */
@@ -71,8 +91,16 @@ public class GuiIngame extends Gui {
         draw("renderSelectedItemName", 0);
     }
 
+    /** The time left of the demo; whether this is one the caller asks. */
     public void renderDemo(ScaledResolution resolution) {
-        draw("renderDemoOverlay", timer());
+        var level = net.minecraft.client.Minecraft.getInstance().level;
+        if (level == null) return;
+        long time = level.getGameTime();
+        String text = time >= 120500L ? legacyconnector.v1_12_2.net.minecraft.client.resources.I18n.format("demo.demoExpired")
+                : legacyconnector.v1_12_2.net.minecraft.client.resources.I18n.format("demo.remainingTime",
+                        legacyconnector.v1_12_2.net.minecraft.util.StringUtils.ticksToElapsedTime((int) (120500L - time)));
+        FontRenderer font = getFontRenderer();
+        font.drawStringWithShadow(text, resolution.getScaledWidth() - font.getStringWidth(text) - 10, 5.0F, 16777215);
     }
 
     protected void renderScoreboard(legacyconnector.v1_12_2.net.minecraft.scoreboard.ScoreObjective objective, ScaledResolution resolution) {
@@ -81,12 +109,12 @@ public class GuiIngame extends Gui {
 
     /** Hearts, armour, food and air. */
     protected void renderPlayerStats(ScaledResolution resolution) {
-        drawKeepingBlend("renderPlayerHealth");
+        org.kylebeep.legacyconnector.v1_12_2.client.Hud1122.drawFromTheBottom("renderPlayerHealth");
     }
 
     /** The hearts of the living thing being ridden. */
     protected void renderMountHealth(ScaledResolution resolution) {
-        drawKeepingBlend("renderVehicleHealth");
+        org.kylebeep.legacyconnector.v1_12_2.client.Hud1122.drawFromTheBottom("renderVehicleHealth");
     }
 
     private static final net.minecraft.resources.ResourceLocation PUMPKIN_BLUR = net.minecraft.resources.ResourceLocation.withDefaultNamespace("textures/misc/pumpkinblur.png");
@@ -162,6 +190,20 @@ public class GuiIngame extends Gui {
 
     public static Minecraft mcc$get$mc(GuiIngame g) {
         return Minecraft.getMinecraft();
+    }
+
+    private legacyconnector.v1_12_2.net.minecraft.client.renderer.RenderItem mcc$itemRenderer;
+
+    /** Phantom: the HUD's item renderer; the client's when asked (1.12 made its HUD after the mods' init), unless one was put here. */
+    @Deprecated
+    protected legacyconnector.v1_12_2.net.minecraft.client.renderer.RenderItem itemRenderer;
+
+    public static legacyconnector.v1_12_2.net.minecraft.client.renderer.RenderItem mcc$get$itemRenderer(GuiIngame g) {
+        return g.mcc$itemRenderer != null ? g.mcc$itemRenderer : Minecraft.getMinecraft().getRenderItem();
+    }
+
+    public static void mcc$set$itemRenderer(GuiIngame g, legacyconnector.v1_12_2.net.minecraft.client.renderer.RenderItem value) {
+        g.mcc$itemRenderer = value;
     }
 
     /** Phantom: the stack whose name the HUD shows above the hotbar after a slot change. */
@@ -301,11 +343,11 @@ public class GuiIngame extends Gui {
     protected String displayedTitle;
 
     public static String mcc$get$displayedTitle(GuiIngame g) {
-        return mcc$text("title");
+        return mcc$titles[0].read("title");
     }
 
     public static void mcc$set$displayedTitle(GuiIngame g, String value) {
-        setField("title", value == null || value.isEmpty() ? null : net.minecraft.network.chat.Component.literal(value));
+        setField("title", mcc$titles[0].write(value));
     }
 
     /** Phantom: the line below the title. */
@@ -313,12 +355,30 @@ public class GuiIngame extends Gui {
     protected String displayedSubTitle;
 
     public static String mcc$get$displayedSubTitle(GuiIngame g) {
-        return mcc$text("subtitle");
+        return mcc$titles[1].read("subtitle");
     }
 
     public static void mcc$set$displayedSubTitle(GuiIngame g, String value) {
-        setField("subtitle", value == null || value.isEmpty() ? null : net.minecraft.network.chat.Component.literal(value));
+        setField("subtitle", mcc$titles[1].write(value));
     }
+
+    /** A title line a mod wrote reads back as the string it wrote; one the server sent as its formatted text. */
+    private static final class TitleLine {
+        private String written = "";
+        private net.minecraft.network.chat.Component shown;
+
+        net.minecraft.network.chat.Component write(String value) {
+            written = value;
+            return shown = value == null || value.isEmpty() ? null : net.minecraft.network.chat.Component.literal(value);
+        }
+
+        String read(String field) {
+            Object now = org.kylebeep.legacyconnector.v1_12_2.client.Fields1122.get(hudClass(), hud(), field);
+            return now != null && now == shown ? written : mcc$text(field);
+        }
+    }
+
+    private static final TitleLine[] mcc$titles = {new TitleLine(), new TitleLine()};
 
     private static String mcc$text(String field) {
         Object text = org.kylebeep.legacyconnector.v1_12_2.client.Fields1122.get(hudClass(), hud(), field);
@@ -354,6 +414,24 @@ public class GuiIngame extends Gui {
 
     public GuiPlayerTabOverlay getTabList() {
         return GuiPlayerTabOverlay.mcc$INSTANCE;
+    }
+
+    /** An incoming message the game shows itself: only the listeners mods added still have to hear of it. */
+    public void mcc$heard(legacyconnector.v1_12_2.net.minecraft.util.text.ChatType kind, legacyconnector.v1_12_2.net.minecraft.util.text.ITextComponent message) {
+        mcc$hearing = true;
+        try {
+            for (var listener : new java.util.ArrayList<>(chatListeners.get(kind))) listener.say(kind, message);
+        } finally {
+            mcc$hearing = false;
+        }
+    }
+
+    /** While mods' listeners hear a message the game shows itself: the game's own listeners, also as a mod's super class, show it no second time. */
+    public static boolean mcc$hearing;
+
+    public boolean mcc$hasListeners() {
+        for (var list : chatListeners.values()) if (!list.isEmpty()) return true;
+        return false;
     }
 
     /** A chat message of the given kind: game info goes to the action bar, the rest to the chat. */
@@ -410,9 +488,10 @@ public class GuiIngame extends Gui {
             h.clear();
             return;
         }
-        if (title != null) h.setTitle(net.minecraft.network.chat.Component.literal(title));
-        if (subTitle != null) h.setSubtitle(net.minecraft.network.chat.Component.literal(subTitle));
-        if (timeFadeIn >= 0 || displayTime >= 0 || timeFadeOut >= 0) h.setTimes(timeFadeIn, displayTime, timeFadeOut);
+        // one thing a call, as in 1.12.2: the title, else the subtitle, else the times
+        if (title != null) h.setTitle(title.isEmpty() ? net.minecraft.network.chat.Component.empty() : mcc$titles[0].write(title));
+        else if (subTitle != null) h.setSubtitle(subTitle.isEmpty() ? net.minecraft.network.chat.Component.empty() : mcc$titles[1].write(subTitle));
+        else h.setTimes(timeFadeIn, displayTime, timeFadeOut);
     }
 
     /** The boss bars (area R2b). */

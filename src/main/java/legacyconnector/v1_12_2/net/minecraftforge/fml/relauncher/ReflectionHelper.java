@@ -5,8 +5,9 @@ import java.lang.reflect.Method;
 import org.kylebeep.legacyconnector.compat.jdk.ReflectionCompat;
 
 /**
- * Forge's reflection helper: members are looked up by a list of names (deobfuscated first, then SRG). Translated mods use MCP names; a member the
- * shim or the synthesizer does not have gives a harmless stand-in instead of an exception, so the mod can go on without that private access.
+ * Forge's reflection helper: members are looked up by a list of names (deobfuscated first, then SRG). Translated mods use MCP names; a member of the game
+ * the shim or the synthesizer does not have gives a harmless stand-in instead of an exception, so the mod can go on without that private access. A field the
+ * game's class never had is an exception, as it was: mods ask for one to learn whether something is installed.
  */
 public class ReflectionHelper {
     public static class UnableToFindMethodException extends RuntimeException {
@@ -96,13 +97,33 @@ public class ReflectionHelper {
                 }
             }
         }
-        if (ours(clazz)) {
+        if (ours(clazz) && mayHaveHad(clazz, fieldNames)) {
             // one of its own per field: what a mod keeps in one must not come out of another. Its kind is not known, so it is read and written with an object or without
             org.kylebeep.legacyconnector.core.degraded.Ledgers.missReflection("field " + clazz.getName() + "." + String.join("|", fieldNames));
             return org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodFields.standIn(clazz, fieldNames.length == 0 ? "" : fieldNames[0], "Ljava/lang/Object;", true);
         }
         org.kylebeep.legacyconnector.core.degraded.Ledgers.missReflection("field " + clazz.getName() + "." + String.join("|", fieldNames));
         throw new UnableToFindFieldException(fieldNames, null);
+    }
+
+    /**
+     * Whether one of these can be a field the original class (or a class it extends) declared. True as well where nobody can tell: a class the table of
+     * the game's fields does not have, and an SRG id 1.12.2 does not know, which the game of an older mod had.
+     */
+    private static boolean mayHaveHad(Class<?> clazz, String[] names) {
+        boolean known = false;
+        for (Class<?> c = clazz; c != null && c != Object.class; c = c.getSuperclass()) {
+            String[] fields = org.kylebeep.legacyconnector.compat.jdk.LegacyFieldOrder.fieldNames(c);
+            if (fields == null) {
+                if (c == clazz) return true;
+                continue;
+            }
+            known = true;
+            for (String field : fields) for (String name : names) if (field.equals(name)) return true;
+        }
+        if (!known) return true;
+        for (String name : names) if (name.startsWith("field_") && !srgFields.containsKey(name)) return true;
+        return false;
     }
 
     private static final String SHIM = "legacyconnector.v1_12_2.";
@@ -274,6 +295,8 @@ public class ReflectionHelper {
         Exception last = null;
         for (String name : classNames) {
             try {
+                Class<?> game = org.kylebeep.legacyconnector.compat.jdk.ReflectionCompat.gameClass1122(name);
+                if (game != null) return game;
                 return Class.forName(name, false, loader);
             } catch (Exception e) {
                 last = e; // try the next name

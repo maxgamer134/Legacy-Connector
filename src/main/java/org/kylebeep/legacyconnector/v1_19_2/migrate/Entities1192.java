@@ -16,7 +16,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ResultContainer;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.component.CustomData;
 import org.kylebeep.legacyconnector.v1_20_1.migrate.ArmorCompat;
 import org.kylebeep.legacyconnector.v1_20_1.migrate.LegacyArmorMaterial;
 
@@ -184,9 +183,24 @@ public final class Entities1192 {
         return type.create(level, e -> configure(level, tag, name, player, e), pos, spawnType, alignPosition, invertY);
     }
 
+    /**
+     * {@code type.create(level)}: until 1.19.2 only the type's factory was asked, so a mod could make an entity for no level (to read its size or draw
+     * it). 1.19.3 asks the level first which features are on.
+     */
+    @Nullable
+    public static <T extends Entity> T create(EntityType<T> type, @Nullable net.minecraft.world.level.Level level) {
+        return level != null || type.getClass() != EntityType.class ? type.create(level) : type.factory.create(type, null);
+    }
+
+    /** The profiler a new mob gives its goals. 1.15.2 made a mob for no level too; such goals measure nothing. */
+    public static java.util.function.Supplier<net.minecraft.util.profiling.ProfilerFiller> goalProfiler(@Nullable net.minecraft.world.level.Level level,
+            java.util.function.Supplier<java.util.function.Supplier<net.minecraft.util.profiling.ProfilerFiller>> ofLevel) {
+        return level != null ? ofLevel.get() : () -> net.minecraft.util.profiling.InactiveProfiler.INSTANCE;
+    }
+
     private static void configure(ServerLevel level, @Nullable CompoundTag tag, @Nullable Component name, @Nullable Player player, Entity e) {
         if (name != null) e.setCustomName(name);
-        if (tag != null) EntityType.updateCustomEntityTag(level, player, e, CustomData.of(tag));
+        org.kylebeep.legacyconnector.v1_20_1.migrate.RoundCompat.updateCustomEntityTag(level, player, e, tag); // the stack's tag: its "EntityTag"
     }
 
     // ------------------------------------------------------------------ variant tables (static arrays until 1.19.3)

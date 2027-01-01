@@ -82,6 +82,6 @@ class VanillaCommandClassesTest {
         assertEquals("give Bob wool 1 14", new legacyconnector.v1_7_10.net.minecraft.command.CommandGive().mcc$line(new String[] {"Bob", "wool", "1", "14"}));
         assertEquals("gamemode creative Bob", new legacyconnector.v1_7_10.net.minecraft.command.CommandGameMode().mcc$line(new String[] {"1", "Bob"}));
         assertEquals("kill", new legacyconnector.v1_7_10.net.minecraft.command.CommandKill().mcc$line(new String[] {"@a"}));
-        assertEquals("weather rain", new legacyconnector.v1_12_2.net.minecraft.command.CommandToggleDownfall().mcc$line(new String[0]));
+        assertEquals("toggledownfall", new legacyconnector.v1_12_2.net.minecraft.command.CommandToggleDownfall().mcc$line(new String[0]));
     }
 }

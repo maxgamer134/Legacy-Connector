@@ -63,6 +63,22 @@ class GameDataWrapper1122Test {
         assertNull(GameData.getWrapper(VillagerRegistry.VillagerProfession.class).getObject(unknown));
     }
 
+    /** ForgeRegistry.getKey: {@code names.inverse().get(value)}, and the registry's default key when that is null. */
+    @Test
+    void anObjectNobodyRegisteredHasTheNameOfTheDefault() {
+        var air = new ResourceLocation("air");
+        var loose = new Block(legacyconnector.v1_12_2.net.minecraft.block.material.Material.ROCK);
+        assertEquals(air, Block.REGISTRY.getNameForObject(loose), "a mod hashes the name of a block it has not registered yet");
+        assertEquals(air, Block.REGISTRY.getNameForObject(null));
+        assertEquals(air, legacyconnector.v1_12_2.net.minecraftforge.fml.common.registry.ForgeRegistries.BLOCKS.getKey(loose));
+        assertEquals(new ResourceLocation("stone"), Block.REGISTRY.getNameForObject(Blocks.STONE));
+        assertTrue(!Registries1122.BLOCKS.containsValue(loose), "the layer itself still tells it from a registered one");
+        // items, potions and the rest were made without a default
+        assertNull(Item.REGISTRY.getNameForObject(new Item()));
+        assertNull(Item.REGISTRY.getNameForObject(null));
+        assertNull(Potion.REGISTRY.getNameForObject(null));
+    }
+
     @Test
     void theProfessionWrapperWalksVanillaAndModProfessions() {
         var wrapper = GameData.getWrapper(VillagerRegistry.VillagerProfession.class);

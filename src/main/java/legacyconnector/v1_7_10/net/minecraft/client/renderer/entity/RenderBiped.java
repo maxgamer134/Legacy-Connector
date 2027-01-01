@@ -203,11 +203,16 @@ public class RenderBiped extends RenderLiving {
         if (modelBipedMain != null) mcc$renderHeldItem(entity, modelBipedMain.bipedRightArm, this);
     }
 
+    /** 1.7.10 drew a block or a mob head on the head; any other item there that is no armour stayed unseen. */
+    public static boolean mcc$worn(legacyconnector.v1_7_10.net.minecraft.item.Item item) {
+        return item instanceof legacyconnector.v1_7_10.net.minecraft.item.ItemBlock || item != null && item == legacyconnector.v1_7_10.net.minecraft.init.Items.skull;
+    }
+
     /** The head item of a biped drawn with {@code model} (also the player renderer's, {@link RenderPlayer#renderEquippedItems}). */
     static void mcc$renderHeadItem(ModelBiped modelBipedMain, legacyconnector.v1_7_10.net.minecraft.entity.EntityLivingBase entity) {
         legacyconnector.v1_7_10.net.minecraft.item.ItemStack head = entity.getEquipmentInSlot(4);
         var pose = RenderContext.pose();
-        if (modelBipedMain == null || head == null || pose == null || head.getItem() instanceof legacyconnector.v1_7_10.net.minecraft.item.ItemArmor) return;
+        if (modelBipedMain == null || head == null || pose == null || !mcc$worn(head.getItem())) return;
         RenderContext.push();
         try {
             modelBipedMain.bipedHead.postRender(0.0625F);
@@ -225,7 +230,7 @@ public class RenderBiped extends RenderLiving {
                         .func_152674_a(-0.5F, 0.0F, -0.5F, 1, 180.0F, head.getItemDamage(), profile);
             } else {
                 var modern = head.mcc$modern();
-                if (modern == null || modern.isEmpty()) return;
+                if (modern == null || modern.isEmpty() || org.kylebeep.legacyconnector.v1_7_10.client.LegacyArmorLayer.notOnHeads(modern.getItem())) return;
                 var mc = net.minecraft.client.Minecraft.getInstance();
                 // into the modern head layer's space: y up, the head's centre (as CustomHeadLayer places the HEAD transform)
                 RenderContext.translate(0.0F, -0.25F, 0.0F);
@@ -261,6 +266,11 @@ public class RenderBiped extends RenderLiving {
             if (hold != null) mcc$childsHand(hold.mainModel);
             rightArm.postRender(0.0625F);
             if (hold != null) mcc$ownHold(hold, held);
+            else if (entity.mcc$entity instanceof net.minecraft.world.entity.player.Player player // RenderPlayer's own: mobs did not block
+                    && org.kylebeep.legacyconnector.v1_7_10.client.SwordBlock1710.blocking(player, player.getMainArm(), modern)
+                    && org.kylebeep.legacyconnector.v1_7_10.client.SwordBlock1710.turns(held)) {
+                org.kylebeep.legacyconnector.v1_7_10.client.SwordBlock1710.thirdPerson(pose, 1, held.getItem().shouldRotateAroundWhenRendering());
+            }
             RenderContext.rotate(-90.0F, 1.0F, 0.0F, 0.0F);
             RenderContext.rotate(180.0F, 0.0F, 1.0F, 0.0F);
             RenderContext.translate(1.0F / 16.0F, 0.125F, -0.625F);

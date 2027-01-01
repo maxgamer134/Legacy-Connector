@@ -70,7 +70,7 @@ public class ChunkRenderDispatcher {
 
     public String getDebugInfo() {
         SectionRenderDispatcher d = modern();
-        return d == null ? "pC: 000, single-threaded" : d.getStats();
+        return d == null ? String.format("pC: %03d, single-threaded", mcc$queue().size()) : d.getStats();
     }
 
     /** Runs waiting builds and uploads until none is left or the time is over (0: one round); true when an upload ran. */

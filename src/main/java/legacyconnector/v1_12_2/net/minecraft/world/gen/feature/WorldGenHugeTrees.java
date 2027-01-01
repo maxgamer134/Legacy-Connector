@@ -27,12 +27,14 @@ public abstract class WorldGenHugeTrees extends WorldGenAbstractTree {
     }
 
     private boolean isSpaceAt(World worldIn, BlockPos leavesPos, int height) {
-        if (leavesPos.getY() < 1 || leavesPos.getY() + height + 1 > 256) return false;
+        // 1 and 256 in the old worlds; a tree grown in a live world also fits below and above them
+        int bottom = worldIn.mcc$buildBottom(), top = worldIn.mcc$buildTop();
+        if (leavesPos.getY() < bottom + 1 || leavesPos.getY() + height + 1 > top) return false;
         for (int i = 0; i <= 1 + height; ++i) {
             int j = i == 0 ? 1 : 2;
             for (int k = -j; k <= j; ++k) {
                 for (int l = -j; l <= j; ++l) {
-                    if (leavesPos.getY() + i < 0 || leavesPos.getY() + i >= 256 || !isReplaceable(worldIn, leavesPos.add(k, i, l))) return false;
+                    if (leavesPos.getY() + i < bottom || leavesPos.getY() + i >= top || !isReplaceable(worldIn, leavesPos.add(k, i, l))) return false;
                 }
             }
         }
@@ -41,7 +43,7 @@ public abstract class WorldGenHugeTrees extends WorldGenAbstractTree {
 
     private boolean ensureDirtsUnderneath(BlockPos pos, World worldIn) {
         BlockPos down = pos.down();
-        if (!mcc$canSustain(worldIn, down) || pos.getY() < 2) return false;
+        if (!mcc$canSustain(worldIn, down) || pos.getY() < worldIn.mcc$buildBottom() + 2) return false;
         mcc$plantGrows(worldIn, down, pos);
         mcc$plantGrows(worldIn, down.east(), pos);
         mcc$plantGrows(worldIn, down.south(), pos);

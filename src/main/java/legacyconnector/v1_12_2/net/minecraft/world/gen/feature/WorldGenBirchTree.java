@@ -1,10 +1,13 @@
 package legacyconnector.v1_12_2.net.minecraft.world.gen.feature;
 
 import java.util.Random;
+import legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState;
+import legacyconnector.v1_12_2.net.minecraft.init.Blocks;
+import org.kylebeep.legacyconnector.core.worldgen.OldSmallTree;
 import legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos;
 import legacyconnector.v1_12_2.net.minecraft.world.World;
 
-/** 1.12.2's birch (the tall one with extra height): the modern game's own feature (its successor) is placed. */
+/** 1.12.2's birch (the tall one with extra height): the same shape from the same random numbers. */
 public class WorldGenBirchTree extends WorldGenAbstractTree {
     private boolean useExtraRandomHeight;
 
@@ -15,12 +18,16 @@ public class WorldGenBirchTree extends WorldGenAbstractTree {
 
     @Override
     public boolean generate(World worldIn, Random rand, BlockPos position) {
-        return mcc$modernTree(worldIn, useExtraRandomHeight ? net.minecraft.data.worldgen.features.TreeFeatures.SUPER_BIRCH_BEES_0002 : net.minecraft.data.worldgen.features.TreeFeatures.BIRCH, rand, position);
-    }
-
-    @Override
-    protected void mcc$drawHeight(Random rand) {
-        rand.nextInt(3);
-        if (useExtraRandomHeight) rand.nextInt(7);
+        int height = rand.nextInt(3) + 5;
+        if (useExtraRandomHeight) height += rand.nextInt(7);
+        return OldSmallTree.generate(new TreeSite(this, worldIn, Blocks.LOG.getStateFromMeta(2), Blocks.LEAVES.getStateFromMeta(2)) {
+            /** Air only: 1.12.2 asks isAir twice here, where 1.7.10 asked isAir and isLeaves. */
+            @Override
+            public boolean takesLeaves(int x, int y, int z) {
+                BlockPos pos = new BlockPos(x, y, z);
+                IBlockState state = worldIn.getBlockState(pos);
+                return state.getBlock().isAir(state, worldIn, pos);
+            }
+        }, null, rand, position.getX(), position.getY(), position.getZ(), height, worldIn.getHeight());
     }
 }

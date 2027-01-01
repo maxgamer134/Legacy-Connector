@@ -23,11 +23,17 @@ public interface Jei1122Viewer {
     /** A wrapper for one of the viewer's own categories ({@code uid}, or null when only the wrapper's class tells); false when it is none. */
     boolean addVanilla(Object recipe, String uid);
 
-    /** Whether the recipe was one of {@link #addVanilla}; it is gone now. */
+    /** Whether the recipe was one of {@link #addVanilla} or one a plugin registered for such a category; it is gone now. */
     boolean removeVanilla(Object recipe);
 
-    /** One of {@link #addVanilla} that was removed is shown again; nothing for others. */
-    void showVanilla(Object recipe);
+    /** One that {@link #removeVanilla} hid is shown again; false for others. */
+    boolean showVanilla(Object recipe);
+
+    /**
+     * A recipe the viewer has of its own (the game's, a data pack's) leaves its page, or comes back. The plugin's {@code wrapper} is the same object both
+     * times; {@code recipe} describes it and is made anew for each call.
+     */
+    void twinHidden(Object wrapper, VanillaPages.Twin recipe, boolean hide);
 
     /** The categories with recipes for the ingredient, the viewer's own among them. */
     @SuppressWarnings("rawtypes")

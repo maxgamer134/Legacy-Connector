@@ -115,7 +115,7 @@ public class Legacy1122FluidBlock extends Legacy1122PlainBlock implements Bucket
                 if (!block.canDrain(world, p)) return ItemStack.EMPTY;
                 FluidStack simulated = block.drain(world, p, false);
                 if (simulated == null || simulated.getFluid() == null || simulated.amount < Fluid.BUCKET_VOLUME) return ItemStack.EMPTY;
-                ItemStack bucket = FluidBridge1122.modernBucket(simulated.getFluid());
+                ItemStack bucket = FluidBridge1122.modernBucket(simulated);
                 if (bucket.isEmpty()) return ItemStack.EMPTY;
                 FluidStack drained = block.drain(world, p, true);
                 return drained == null ? ItemStack.EMPTY : bucket;

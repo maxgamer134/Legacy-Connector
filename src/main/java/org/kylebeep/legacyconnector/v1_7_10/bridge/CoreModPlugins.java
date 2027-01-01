@@ -90,6 +90,7 @@ public final class CoreModPlugins {
                 setUp(name, o[1], loader, gameDir, plugins);
             });
         }
+        org.kylebeep.legacyconnector.core.CoremodStaticState.apply(mc -> !mc.equals("1.12.2"), name -> Class.forName(name, true, loader));
     }
 
     /** What the coremods listed: {@code <config> <mixin>}. */
@@ -183,14 +184,19 @@ public final class CoreModPlugins {
         if (setup != null && !setup.isEmpty()) {
             Object hook = Class.forName(setup, true, loader).getDeclaredConstructor().newInstance();
             if (hook instanceof IFMLCallHook h) {
-                Map<String, Object> hookData = baseData(gameDir, cls);
-                hookData.put("classLoader", legacyconnector.v1_7_10.net.minecraft.launchwrapper.Launch.classLoader);
-                hookData.put("deobfuscationFileName", null);
-                h.injectData(hookData);
+                h.injectData(hookData(gameDir, cls, legacyconnector.v1_7_10.net.minecraft.launchwrapper.Launch.classLoader));
                 h.call();
             }
         }
         LOG.info("Legacy coremod {} loaded", name);
+    }
+
+    /** What FML hands a coremod's setup class: the last key is {@code FMLInjectionData.debfuscationDataName()}, the resource with the SRG names. */
+    static Map<String, Object> hookData(File gameDir, Class<?> plugin, Object launchLoader) {
+        Map<String, Object> data = baseData(gameDir, plugin);
+        data.put("classLoader", launchLoader);
+        data.put("deobfuscationFileName", "/deobfuscation_data-1.7.10.lzma");
+        return data;
     }
 
     private static Map<String, Object> baseData(File gameDir, Class<?> plugin) {

@@ -40,6 +40,27 @@ class BlueprintCompatTest {
         assertEquals(id, BlueprintCompat.DataProcessors.RESOURCE_LOCATION.read(BlueprintCompat.DataProcessors.RESOURCE_LOCATION.write(id)));
     }
 
+    /** Blueprint 7's stack processor is {@code ItemStack.save} and {@code ItemStack.of}: a mod reads Count and tag out of what it wrote. */
+    @Test
+    void aStackIsWrittenAsTheOldGameDid() throws Exception {
+        org.kylebeep.legacyconnector.GameForTests.boot();
+        MigrateContext.remember(net.minecraft.core.HolderLookup.Provider.create(java.util.stream.Stream.of(net.minecraft.core.registries.BuiltInRegistries.ITEM.asLookup(),
+                net.minecraft.core.registries.BuiltInRegistries.DATA_COMPONENT_TYPE.asLookup())));
+        var stack = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.STICK, 3);
+        ItemStackNbt.setTag(stack, net.minecraft.nbt.TagParser.parseTag("{a:1}"));
+        CompoundTag written = BlueprintCompat.DataProcessors.STACK.write(stack);
+        assertEquals(3, written.getByte("Count"));
+        assertEquals(1, written.getCompound("tag").getInt("a"));
+        assertEquals(true, net.minecraft.world.item.ItemStack.matches(stack, BlueprintCompat.DataProcessors.STACK.read(written)));
+        // what 1.20.1 saved, and what the layer wrote before
+        var old = BlueprintCompat.DataProcessors.STACK.read(net.minecraft.nbt.TagParser.parseTag("{id:\"minecraft:stick\",Count:3b,tag:{a:1}}"));
+        assertEquals(true, net.minecraft.world.item.ItemStack.matches(stack, old));
+        var modern = BlueprintCompat.DataProcessors.STACK.read((CompoundTag) stack.save(MigrateContext.provider(), new CompoundTag()));
+        assertEquals(true, net.minecraft.world.item.ItemStack.matches(stack, modern));
+        var none = net.minecraft.world.item.ItemStack.EMPTY;
+        assertEquals(true, BlueprintCompat.DataProcessors.STACK.read(BlueprintCompat.DataProcessors.STACK.write(none)).isEmpty());
+    }
+
     @Test
     @SuppressWarnings({"unchecked", "rawtypes"})
     void theStreamCodecSendsTheProcessorsCompound() {

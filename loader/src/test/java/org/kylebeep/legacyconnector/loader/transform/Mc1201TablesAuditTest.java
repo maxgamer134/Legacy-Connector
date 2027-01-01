@@ -126,7 +126,10 @@ class Mc1201TablesAuditTest {
         for (String[] r : rows("mc-classes.tsv")) {
             String n = r[1];
             if (McMembers1201.hasClass(n)) continue;
+            // an inner class without a name whose number belongs to another one now: nothing there takes a mod's change
+            if (n.equals(r[0] + "$gone") && r[0].matches(".*\\$\\d+") && McMembers1201.hasClass(r[0].substring(0, r[0].lastIndexOf('$')))) continue;
             if (n.startsWith("com/mojang/serialization/")) continue; // DataFixerUpper: a library, not in the Minecraft index
+            if (n.startsWith("com/mojang/realmsclient/")) continue; // not in the index either
             if (Files.isDirectory(SRC) && (n.startsWith("org/kylebeep/") || n.startsWith("legacyconnector/")) && repoHas(n)) continue;
             if (!Files.isDirectory(SRC) && (n.startsWith("org/kylebeep/") || n.startsWith("legacyconnector/"))) continue; // repository sources not visible
             bad.add(r[0] + " -> " + n);
@@ -513,7 +516,7 @@ class Mc1201TablesAuditTest {
                 continue;
             }
             String owner = cm.getOrDefault(r[0], r[0]);
-            String desc = mapDesc(r[2].replace("@special", "").replace("@virtual", "").replace("@static", ""), cm);
+            String desc = mapDesc(r[2].replace("@special", "").replace("@virtual", "").replace("@own", "").replace("@static", ""), cm);
             if (!declared.contains(method + "(L" + owner + ";" + desc.substring(1)) && !declared.contains(method + desc)) {
                 bad.add(key + " -> " + helper + "." + method + " (neither (L" + owner + ";" + desc.substring(1) + " nor " + desc + ")");
             }
@@ -613,7 +616,7 @@ class Mc1201TablesAuditTest {
         }
         for (String[] r : stageRows) {
             if (r.length < 6 || !r[3].equals("=args") || !r[5].startsWith("(")) continue;
-            org.objectweb.asm.Type[] old = org.objectweb.asm.Type.getArgumentTypes(mapThrough(r[2].replace("@special", "").replace("@virtual", "").replace("@static", ""), maps));
+            org.objectweb.asm.Type[] old = org.objectweb.asm.Type.getArgumentTypes(mapThrough(r[2].replace("@special", "").replace("@virtual", "").replace("@own", "").replace("@static", ""), maps));
             org.objectweb.asm.Type[] now = org.objectweb.asm.Type.getArgumentTypes(mapThrough(r[5], maps.subList(1, maps.size())));   // the new descriptor is already in this stage's target names
             String[] toks = r[4].split(";", 2)[0].split(",");
             for (int j = 0; j < toks.length && j < now.length; j++) {

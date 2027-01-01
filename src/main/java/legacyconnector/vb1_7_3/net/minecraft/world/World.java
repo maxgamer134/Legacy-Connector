@@ -66,8 +66,9 @@ public class World implements BlockView {
 
     /**
      * Beta's {@code World(WorldInfo storage, String name, WorldProvider dimension, long seed)}: a world of its own, with its own lists,
-     * clock and dimension and no native level behind it (a mod's moving block grid extends it and answers the block queries itself). Without
-     * such answers it is empty: the generator Beta started for it would be a second overworld in memory, which nothing asked for.
+     * clock and dimension and no native level behind it (a mod's moving block grid extends it and answers the block queries itself). A class
+     * that answers its own {@link #createChunkCache} keeps its blocks there. Without either it is empty: the generator Beta started for it would
+     * be a second overworld in memory, which nothing asked for.
      */
     public World(legacyconnector.vb1_7_3.net.minecraft.world.storage.WorldStorage storage, String name,
             legacyconnector.vb1_7_3.net.minecraft.world.dimension.Dimension dimension, long seed) {
@@ -76,6 +77,7 @@ public class World implements BlockView {
         this.properties = new WorldProperties(this, seed, name);
         this.dimension = dimension;
         dimension.setWorld(this);
+        askForChunks();
         updateSkyBrightness();
     }
 
@@ -95,8 +97,26 @@ public class World implements BlockView {
             liveLists(mcc$level);
         }
         dimension.setWorld(this);
+        askForChunks();
         updateSkyBrightness();
     }
+
+    /** The chunks of a world a mod makes itself, where its class answers {@link #createChunkCache}; null for every other world. */
+    private org.kylebeep.legacyconnector.vb1_7_3.OwnChunksB173 mcc$ownChunks;
+
+    private void askForChunks(){
+        if(mcc$level!=null)return;
+        try{
+            var source=createChunkCache();
+            if(source!=null&&!(source instanceof ChunkSourceView))mcc$ownChunks=new org.kylebeep.legacyconnector.vb1_7_3.OwnChunksB173(this,source);
+        }catch(RuntimeException|LinkageError error){
+            // the world itself stays usable, with no chunks: every block reads as air
+            org.slf4j.LoggerFactory.getLogger("LegacyConnector/World").warn("{} could not make its chunk source",getClass().getName(),error);
+        }
+    }
+
+    /** Beta's {@code getChunkProvider()} of the world's making. Asked only of a world with no level of the game behind it. */
+    protected legacyconnector.vb1_7_3.net.minecraft.world.chunk.ChunkSource createChunkCache() { return new ChunkSourceView(this); }
 
     private static Level levelOf(World from, legacyconnector.vb1_7_3.net.minecraft.world.dimension.Dimension dimension) {
         var key = org.kylebeep.legacyconnector.vb1_7_3.DimensionsB173.levelKey(dimension.id);
@@ -313,12 +333,21 @@ public class World implements BlockView {
 
     @Override
     public int getBlockId(int x, int y, int z) {
+        if(mcc$ownChunks!=null)return mcc$ownChunks.id(x,y,z);
         return BlocksB173.legacyId(state(x, y, z));
+    }
+
+    /** Whether a vein of the game's ore feature may take the place of the block there: stone, but not a block that only reads as stone. */
+    public boolean mcc$takesOre(int x, int y, int z) {
+        if (getBlockId(x, y, z) != 1) return false;
+        var state = state(x, y, z);
+        return BlocksB173.legacyId(state) != 1 || BlocksB173.takesOre(state); // a world with blocks of its own answers for itself
     }
 
     /** The legacy tile entity of a b1.7.3 block with one (made on first use, as b1.7.3's chunk did). */
     @Override
     public BlockEntity getBlockEntity(int x, int y, int z) {
+        if(mcc$ownChunks!=null)return mcc$ownChunks.blockEntity(x,y,z);
         if (mcc$level == null) return null;
         if(org.kylebeep.legacyconnector.vb1_7_3.WorldGenWritesB173.outside(this,pos(x,y,z)))return org.kylebeep.legacyconnector.vb1_7_3.WorldGenWritesB173.tile(this,pos(x,y,z));
         var access=mcc$access();requireRegionChunk(x>>4,z>>4);
@@ -358,6 +387,7 @@ public class World implements BlockView {
 
     /** MCP {@code setBlockTileEntity}: only a block with a tile entity can hold one. */
     public void setBlockEntity(int x, int y, int z, BlockEntity te) {
+        if(mcc$ownChunks!=null){mcc$ownChunks.setBlockEntity(x,y,z,te);return;}
         if (mcc$level == null || clientRendererWrite()) return;
         if(org.kylebeep.legacyconnector.vb1_7_3.WorldGenWritesB173.outside(this,pos(x,y,z))){org.kylebeep.legacyconnector.vb1_7_3.WorldGenWritesB173.replace(this,pos(x,y,z),te);return;}
         requireRegionChunk(x>>4,z>>4);var nativeEntity=mcc$access().getBlockEntity(pos(x,y,z));
@@ -380,6 +410,7 @@ public class World implements BlockView {
 
     /** MCP {@code removeBlockTileEntity}. */
     public void removeBlockEntity(int x, int y, int z) {
+        if(mcc$ownChunks!=null){mcc$ownChunks.removeBlockEntity(x,y,z);return;}
         if (mcc$level == null || clientRendererWrite()) return;
         if (mcc$access().getBlockEntity(pos(x, y, z)) instanceof org.kylebeep.legacyconnector.vb1_7_3.LegacyB173BlockEntity host) host.setLegacy(null);
     }
@@ -393,6 +424,7 @@ public class World implements BlockView {
 
     @Override
     public int getBlockMeta(int x, int y, int z) {
+        if(mcc$ownChunks!=null)return mcc$ownChunks.meta(x,y,z);
         return BlocksB173.legacyMeta(state(x, y, z));
     }
 
@@ -402,6 +434,7 @@ public class World implements BlockView {
         if (id == 0) return Material.AIR;
         Block b = Block.BLOCKS[id];
         if (b != null && b.material != null) return b.material;
+        if(mcc$ownChunks!=null)return Material.AIR;
         return org.kylebeep.legacyconnector.vb1_7_3.VanillaB173.materialOf(state(x, y, z).getBlock());
     }
 
@@ -413,6 +446,7 @@ public class World implements BlockView {
 
     @Override
     public boolean shouldSuffocate(int x, int y, int z) {
+        if(mcc$ownChunks!=null)return mcc$ownChunks.suffocates(x,y,z);
         if (mcc$level == null) return false;
         BlockState state = state(x, y, z);
         // a mod's block by its material and isFullCube, as Beta: a full block of glass is none
@@ -423,10 +457,12 @@ public class World implements BlockView {
     // -------------------------------------------------------------------------------------------------------- blocks
 
     public boolean isAir(int x, int y, int z) {
+        if(mcc$ownChunks!=null)return getBlockId(x,y,z)==0;
         return state(x, y, z).isAir();
     }
 
     public boolean isPosLoaded(int x, int y, int z) {
+        if(mcc$ownChunks!=null)return mcc$ownChunks.loaded(x,y,z);
         return mcc$level != null && (mcc$access() instanceof net.minecraft.server.level.WorldGenRegion region?org.kylebeep.legacyconnector.core.worldgen.RegionChunks.readable(region, x>>4,z>>4):mcc$level.isLoaded(pos(x,y,z)));
     }
 
@@ -454,6 +490,7 @@ public class World implements BlockView {
                 |net.minecraft.world.level.block.Block.UPDATE_KNOWN_SHAPE:flags;
     }
     private boolean set(int x, int y, int z, int id, int meta, int flags, boolean inferDoorHalf) {
+        if(mcc$ownChunks!=null)return mcc$ownChunks.set(x,y,z,id,meta,(flags&1)!=0,inferDoorHalf);
         if (mcc$level == null || clientRendererWrite() || org.kylebeep.legacyconnector.vb1_7_3.BlockRenderB173.capturing()) return false;
         if(mcc$access() instanceof net.minecraft.server.level.WorldGenRegion)
             id=org.kylebeep.legacyconnector.vb1_7_3.BlockInterceptionB173.intercept(this,
@@ -590,6 +627,7 @@ public class World implements BlockView {
     }
 
     private boolean setMeta(int x, int y, int z, int meta, int flags) {
+        if(mcc$ownChunks!=null)return mcc$ownChunks.setMeta(x,y,z,meta,(flags&1)!=0);
         if (mcc$level == null || clientRendererWrite()) return false;
         BlockPos p = pos(x, y, z);
         BlockState s = state(x,y,z);
@@ -634,7 +672,8 @@ public class World implements BlockView {
 
     /** MCP {@code markBlockNeedsUpdate}: clients redraw it. */
     public void blockUpdateEvent(int x, int y, int z) {
-        if (mcc$level == null) return;
+        // Beta ignored a position outside the world, modern chunk holders throw
+        if (mcc$level == null || mcc$level.isOutsideBuildHeight(y)) return;
         BlockState s = state(x, y, z);
         mcc$level.sendBlockUpdated(pos(x, y, z), s, s, 3);
     }
@@ -652,8 +691,12 @@ public class World implements BlockView {
 
     /** MCP {@code notifyBlocksOfNeighborChange}. */
     public void notifyNeighbors(int x, int y, int z, int id) {
+        if(mcc$ownChunks!=null){mcc$ownChunks.tellNeighbours(x,y,z,id);return;}
         if (mcc$level == null || pauseTicking || !(mcc$access() instanceof Level)) return; // a region tells no neighbours; the real level would be waited for
-        org.kylebeep.legacyconnector.core.NeighbourUpdates.notifying(mcc$level, pos(x, y, z), () -> mcc$level.updateNeighborsAt(pos(x, y, z), id > 0 ? BlocksB173.modernBlock(id) : state(x, y, z).getBlock()));
+        org.kylebeep.legacyconnector.core.NeighbourUpdates.notifying(mcc$level, pos(x, y, z), () -> {
+            mcc$level.updateNeighborsAt(pos(x, y, z), id > 0 ? BlocksB173.modernBlock(id) : state(x, y, z).getBlock());
+            org.kylebeep.legacyconnector.core.NeighbourUpdates.dropUnsupported(mcc$level, pos(x, y, z), null);
+        });
     }
 
     /** MCP {@code scheduleBlockUpdate}. */
@@ -772,7 +815,7 @@ public class World implements BlockView {
     public int getLightLevel(int x, int y, int z, boolean useNeighbors) { return getLightLevel(x, y, z); }
 
     /** Beta's {@code getIChunkProvider}: a chunk source view of this world's loaded terrain. */
-    public legacyconnector.vb1_7_3.net.minecraft.world.chunk.ChunkSource getChunkSource() { return new ChunkSourceView(this); }
+    public legacyconnector.vb1_7_3.net.minecraft.world.chunk.ChunkSource getChunkSource() { return mcc$ownChunks!=null?mcc$ownChunks.source():new ChunkSourceView(this); }
     private static final class ChunkSourceView implements legacyconnector.vb1_7_3.net.minecraft.world.chunk.ChunkSource {
         private final World world;
         ChunkSourceView(World world) { this.world = world; }
@@ -878,13 +921,14 @@ public class World implements BlockView {
 
     /** MCP {@code getChunkFromChunkCoords}: a view of that chunk. */
     public legacyconnector.vb1_7_3.net.minecraft.world.chunk.Chunk getChunk(int chunkX, int chunkZ) {
+        if(mcc$ownChunks!=null)return mcc$ownChunks.source().getChunk(chunkX,chunkZ);
         return new legacyconnector.vb1_7_3.net.minecraft.world.chunk.Chunk(this, chunkX, chunkZ);
     }
 
     /** Beta's {@code getTopSolidOrLiquidBlock}: the y above the highest solid or liquid block of the column, -1 for none. */
     public int getTopSolidBlockY(int x, int z) {
         // not from getTopY: glass and fences are solid and take no light
-        int from = missingTerrain(x, z) != null ? 127 : mcc$level == null ? 64 : mcc$access().getHeight(Heightmap.Types.WORLD_SURFACE, x, z);
+        int from = missingTerrain(x, z) != null ? 127 : mcc$ownChunks != null ? 127 : mcc$level == null ? 64 : mcc$access().getHeight(Heightmap.Types.WORLD_SURFACE, x, z);
         for (int y = Math.min(255, Math.max(0, from)); y >= 0; y--) {
             var material = getMaterial(x, y, z);
             if (material != null && (material.isSolid() || material.isFluid())) return y + 1;
@@ -897,6 +941,7 @@ public class World implements BlockView {
      * Grass, flowers, torches, snow layers, glass and fences do not count.
      */
     public int getTopY(int x, int z) {
+        if(mcc$ownChunks!=null)return mcc$ownChunks.top(x,z);
         if(missingTerrain(x,z)!=null){for(int y=127;y>=0;y--)if(Block.BLOCKS_LIGHT_OPACITY[BlocksB173.legacyId(state(x,y,z))]>0)return y+1;return 0;}
         requireRegionChunk(x>>4,z>>4);return mcc$level == null ? 64 : mcc$lightTop(mcc$access(), x, z, mcc$access().getHeight(Heightmap.Types.WORLD_SURFACE, x, z));
     }

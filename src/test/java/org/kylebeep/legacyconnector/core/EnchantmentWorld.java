@@ -23,8 +23,13 @@ public final class EnchantmentWorld {
     private final RegistryAccess access;
 
     public EnchantmentWorld(String... ids) {
+        this(HolderSet.empty(), ids);
+    }
+
+    /** With enchantments that these items take. */
+    public EnchantmentWorld(HolderSet<net.minecraft.world.item.Item> items, String... ids) {
         var enchantments = new MappedRegistry<>(Registries.ENCHANTMENT, Lifecycle.stable());
-        var definition = Enchantment.definition(HolderSet.empty(), 1, 5, Enchantment.constantCost(1), Enchantment.constantCost(2), 1);
+        var definition = Enchantment.definition(items, 1, 5, Enchantment.constantCost(1), Enchantment.constantCost(2), 1);
         for (String id : ids) {
             enchantments.register(key(id), new Enchantment(Component.literal(id), definition, HolderSet.empty(), DataComponentMap.EMPTY), RegistrationInfo.BUILT_IN);
         }
@@ -42,6 +47,10 @@ public final class EnchantmentWorld {
     public EnchantmentWorld join() {
         MigrateContext.remember(access);
         return this;
+    }
+
+    public RegistryAccess access() {
+        return access;
     }
 
     public static void leave() {

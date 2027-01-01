@@ -42,7 +42,8 @@ public class PlayerManager {
 
     /** Resends the block to every player who sees it (on the next chunk update). */
     public void markBlockForUpdate(int x, int y, int z) {
-        level.getChunkSource().blockChanged(new BlockPos(x, y, z));
+        // 1.7.10 ignored a position outside the world, modern chunk holders throw
+        if (!level.isOutsideBuildHeight(y)) level.getChunkSource().blockChanged(new BlockPos(x, y, z));
     }
 
     /** How far players see, in blocks, for a view distance in chunks. */
@@ -112,7 +113,7 @@ public class PlayerManager {
         /** Marks a block (chunk-local coordinates) as changed. */
         public void flagChunkForUpdate(int x, int y, int z) {
             ChunkHolder holder = mcc$holder();
-            if (holder != null) holder.blockChanged(new BlockPos((chunkX << 4) + x, y, (chunkZ << 4) + z));
+            if (holder != null && !level.isOutsideBuildHeight(y)) holder.blockChanged(new BlockPos((chunkX << 4) + x, y, (chunkZ << 4) + z));
         }
 
         /** Sends the blocks changed in this chunk to its watchers now. */

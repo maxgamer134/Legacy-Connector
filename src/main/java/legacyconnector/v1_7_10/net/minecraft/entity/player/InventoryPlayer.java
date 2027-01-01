@@ -11,7 +11,8 @@ import net.minecraft.world.entity.player.Inventory;
  * View over the modern player {@link Inventory}. Slot layout is identical (36 main + 4 armor in 1.7.10; modern
  * adds the offhand as slot 40, which legacy code never addresses). {@code mainInventory}/{@code armorInventory}
  * are snapshot arrays of live stack views: element reads and stack mutations work; an element a mod assigns in the method that read
- * the array reaches the slot too (the loader's SlotArrayWrites, {@link #mcc$storeSlot}).
+ * the array reaches the slot too, as do {@code System.arraycopy} into it and {@code Arrays.fill} (the loader's SlotArrayWrites,
+ * {@link #mcc$storeSlot}, {@link #mcc$arraycopy}, {@link #mcc$fill}).
  */
 public class InventoryPlayer implements IInventory {
     @Deprecated
@@ -62,6 +63,26 @@ public class InventoryPlayer implements IInventory {
             var slots = array.length == 4 ? inv.mcc$inv.armor : inv.mcc$inv.items;
             slots.set(index, ItemStack.mcc$toModern(stack));
         }
+    }
+
+    /** {@code System.arraycopy} into a slot array: the slots copied over take their stacks. */
+    public static void mcc$arraycopy(Object source, int from, Object target, int to, int length) {
+        System.arraycopy(source, from, target, to, length);
+        if (target instanceof ItemStack[] array) mcc$stored(array, to, to + length);
+    }
+
+    public static void mcc$fill(Object[] array, Object stack) {
+        mcc$fill(array, 0, array.length, stack);
+    }
+
+    public static void mcc$fill(Object[] array, int from, int to, Object stack) {
+        java.util.Arrays.fill(array, from, to, stack);
+        if (array instanceof ItemStack[] slots) mcc$stored(slots, from, to);
+    }
+
+    private static void mcc$stored(ItemStack[] array, int from, int to) {
+        if (org.kylebeep.legacyconnector.core.SnapshotArrays.owner(array) == null) return;
+        for (int i = from; i < to; i++) mcc$storeSlot(array, i, array[i]);
     }
 
     public static ItemStack mcc$get$itemStack(InventoryPlayer inv) {
@@ -123,7 +144,13 @@ public class InventoryPlayer implements IInventory {
     }
 
     public boolean hasItemStack(ItemStack stack) {
-        return stack != null && mcc$inv.contains(stack.mcc$modern());
+        if (stack == null) return false;
+        // the item and its damage: a name or other data on it does not count
+        for (int i = 0; i < 41; i++) { // the off hand too: what a player has there is with him
+            ItemStack held = ItemStack.mcc$wrap(mcc$inv.getItem(i));
+            if (held != null && held.isItemEqual(stack)) return true;
+        }
+        return false;
     }
 
     public boolean addItemStackToInventory(ItemStack stack) {
@@ -143,7 +170,7 @@ public class InventoryPlayer implements IInventory {
     }
 
     public int getTotalArmorValue() {
-        return player.mcc$player().getArmorValue();
+        return org.kylebeep.legacyconnector.v1_7_10.entity.WornArmour1710.points(player.mcc$player());
     }
 
     public void dropAllItems() {
@@ -188,23 +215,27 @@ public class InventoryPlayer implements IInventory {
     }
 
     public void readFromNBT(NBTTagList list) {
-        if (player == null) {
-            for (int i = 0; i < 40; i++) mcc$inv.setItem(i, net.minecraft.world.item.ItemStack.EMPTY);
-            for (int i = 0; i < list.tagCount(); i++) {
-                legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound tag = list.getCompoundTagAt(i);
-                int slot = tag.getByte("Slot") & 255;
-                ItemStack stack = ItemStack.loadItemStackFromNBT(tag);
-                if (stack == null) continue;
-                if (slot < 36) mcc$inv.setItem(slot, stack.mcc$modern());
-                else if (slot >= 100 && slot < 104) mcc$inv.setItem(slot - 100 + 36, stack.mcc$modern());
-            }
-            return;
+        // each entry in the shape it has: 1.7.10's (a list a mod wrote or kept) or the present one (a player's list)
+        for (int i = 0; i < mcc$inv.getContainerSize(); i++) mcc$inv.setItem(i, net.minecraft.world.item.ItemStack.EMPTY);
+        for (int i = 0; i < list.tagCount(); i++) {
+            legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound tag = list.getCompoundTagAt(i);
+            int slot = tag.getByte("Slot") & 255;
+            var entry = org.kylebeep.legacyconnector.core.OldStackTags.handedOut(tag.mcc$modern(),
+                    old -> ItemStack.mcc$toModern(ItemStack.loadItemStackFromNBT(new legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound(old))),
+                    org.kylebeep.legacyconnector.v1_20_1.migrate.MigrateContext::provider);
+            if (entry == null) continue;
+            ItemStack stack = ItemStack.loadItemStackFromNBT(entry == tag.mcc$modern() ? tag : new legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound(entry));
+            if (stack == null) continue;
+            if (slot < 36) mcc$inv.setItem(slot, stack.mcc$modern());
+            else if (slot >= 100 && slot < 104) mcc$inv.setItem(slot - 100 + 36, stack.mcc$modern());
+            else if (slot == 150) mcc$inv.setItem(Inventory.SLOT_OFFHAND, stack.mcc$modern());
         }
-        mcc$inv.load(list.mcc$modern());
     }
 
     public void copyInventory(InventoryPlayer other) {
-        mcc$inv.replaceWith(other.mcc$inv);
+        // copies: the other inventory's stacks stay its own
+        for (int i = 0; i < mcc$inv.getContainerSize(); i++) mcc$inv.setItem(i, other.mcc$inv.getItem(i).copy());
+        mcc$inv.selected = other.mcc$inv.selected;
     }
 
     // ------------------------------------------------------------------ IInventory

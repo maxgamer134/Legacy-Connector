@@ -111,6 +111,26 @@ public class RenderItem extends Render {
         if (gui != null && mcc$isItemless(stack)) mcc$drawFlat(gui, stack, x, y);
         else if (gui != null) gui.renderItem(mcc$shown(stack, effect), x, y);
         else drawGuiIconInWorld(stack, x, y, depth);
+        if (mcc$lightOnAfter(stack)) RenderContext.setLighting(true);
+    }
+
+    /**
+     * Whether 1.7.10 left GL_LIGHTING on after the stack in a slot, however the caller had it: after every flat icon (renderItemIntoGUI) and after a
+     * renderer of the mod's own without INVENTORY_BLOCK (Forge's renderInventoryItem). A block in 3D and a renderer with INVENTORY_BLOCK left it alone.
+     */
+    static boolean mcc$lightOnAfter(ItemStack stack) {
+        var item = stack.getItem();
+        if (item == null) return false;
+        var type = legacyconnector.v1_7_10.net.minecraftforge.client.IItemRenderer.ItemRenderType.INVENTORY;
+        // a renderer drawing its own stack's plain icon is not asked again
+        var own = org.kylebeep.legacyconnector.v1_7_10.client.LegacyItemRenderer.isDrawingInventory(item) ? null
+                : legacyconnector.v1_7_10.net.minecraftforge.client.MinecraftForgeClient.getItemRenderer(stack, type);
+        try {
+            if (own != null) return !own.shouldUseRenderHelper(type, stack, legacyconnector.v1_7_10.net.minecraftforge.client.IItemRenderer.ItemRendererHelper.INVENTORY_BLOCK);
+            return mcc$flat(stack);
+        } catch (RuntimeException | LinkageError e) {
+            return false; // the drawing itself has reported a renderer or block that fails
+        }
     }
 
     /** A block the game has no item for any more (water, lava, fire, a portal): 1.7.10 had one, with an icon (the Infernal Furnace's lava, #152). */
@@ -192,8 +212,7 @@ public class RenderItem extends Render {
     }
 
     public void renderItemOverlayIntoGUI(FontRenderer font, TextureManager tm, ItemStack stack, int x, int y) {
-        var gui = RenderContext.gui();
-        if (gui != null && stack != null) raised(() -> gui.renderItemDecorations(mcc$font(font), stack.mcc$modern(), x, y));
+        renderItemOverlayIntoGUI(font, tm, stack, x, y, null);
     }
 
     public void renderItemOverlayIntoGUI(FontRenderer font, TextureManager tm, ItemStack stack, int x, int y, String text) {
@@ -244,7 +263,7 @@ public class RenderItem extends Render {
     }
 
     public void renderIcon(int x, int y, legacyconnector.v1_7_10.net.minecraft.util.IIcon icon, int width, int height) {
-        new legacyconnector.v1_7_10.net.minecraft.client.gui.Gui().drawTexturedModelRectFromIcon(x, y, icon, width, height);
+        legacyconnector.v1_7_10.net.minecraft.client.gui.Gui.mcc$iconAt(x, y, icon, width, height, zLevel);
     }
 
     /**
@@ -264,7 +283,22 @@ public class RenderItem extends Render {
         vc.addVertex(last, x0, y0, zLevel).setUv(0.0F, 0.0F);
     }
 
+    private static final ClassValue<Boolean> OWN_EFFECT = legacyconnector.v1_7_10.net.minecraft.client.gui.Gui.mcc$overrides(RenderItem.class, "renderEffect",
+            TextureManager.class, int.class, int.class);
+
+    /** Whether 1.7.10 drew the stack as an icon, not as a block in 3D. */
+    static boolean mcc$flat(ItemStack stack) {
+        var block = stack.getItem() == null ? null : legacyconnector.v1_7_10.net.minecraft.block.Block.getBlockFromItem(stack.getItem());
+        return stack.getItemSpriteNumber() != 0 || block == null
+                || !legacyconnector.v1_7_10.net.minecraft.client.renderer.RenderBlocks.renderItemIn3d(block.getRenderType());
+    }
+
     public void renderItemIntoGUI(FontRenderer font, TextureManager tm, ItemStack stack, int x, int y, boolean renderEffect) {
-        raised(() -> drawInGui(stack, x, y, renderWithColor, zLevel, renderEffect));
+        // a subclass with a shimmer of its own draws that one, on flat icons as 1.7.10 did
+        boolean own = renderEffect && stack != null && OWN_EFFECT.get(getClass()) && stack.mcc$displayStack().hasFoil() && mcc$flat(stack);
+        raised(() -> {
+            drawInGui(stack, x, y, renderWithColor, zLevel, renderEffect && !own);
+            if (own) this.renderEffect(tm, x, y);
+        });
     }
 }

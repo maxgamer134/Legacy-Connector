@@ -16,12 +16,21 @@ public class ForgeHooks {
         return block != null && block.isLadder(world, x, y, z, entity);
     }
 
-    /** The armour points a player wears (the value the armour bar shows). */
-    /** A player throws a stack out of their inventory: the dropped entity, or null when a listener of the toss event cancelled it. */
+    /**
+     * A player throws a stack out of their inventory: the dropped entity, or null when a listener of the toss event cancelled it. The game's own toss posts
+     * the event, which reaches the legacy listeners from there, and puts the entity into the world.
+     */
     public static legacyconnector.v1_7_10.net.minecraft.entity.item.EntityItem onPlayerTossEvent(
             legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayer player, ItemStack item, boolean includeName) {
-        return player.func_146097_a(item, false, includeName);
+        var modern = player == null || item == null ? net.minecraft.world.item.ItemStack.EMPTY : item.mcc$modern();
+        if (modern.isEmpty()) return null;
+        var dropped = net.neoforged.neoforge.common.CommonHooks.onPlayerTossEvent(player.mcc$player(), modern, includeName);
+        if (!includeName) player.mcc$countDrop(); // the drop came before the event: a cancelled toss counted too
+        return dropped != null && org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge.wrap(dropped)
+                instanceof legacyconnector.v1_7_10.net.minecraft.entity.item.EntityItem entity ? entity : null;
     }
+
+    /** The armour points a player wears (the value the armour bar shows). */
 
     public static int getTotalArmorValue(legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayer player) {
         return player.getTotalArmorValue();
@@ -82,7 +91,7 @@ public class ForgeHooks {
         }
     }
 
-    /** Plants fertilized grass can grow (mods add their own through {@code MinecraftForge.addGrassPlant}); Forge's own default is tall grass. */
+    /** Plants fertilized grass can grow (mods add their own through {@code MinecraftForge.addGrassPlant}); Forge's own are dandelions and poppies. */
     static final List<GrassEntry> grassList = new ArrayList<>();
 
     public static class GrassEntry extends WeightedRandom.Item {
@@ -97,14 +106,33 @@ public class ForgeHooks {
     }
 
     /**
-     * Grows a random registered plant at the position (the air block above grass): Forge's tall grass (weight 10) or one a mod added, chosen by weight,
-     * only where the block can stay.
+     * Grows a random registered plant at the position (the air block above grass): Forge's dandelion (weight 20) and poppy (10) or one a mod added, chosen by
+     * weight, only where the block can stay.
      */
     public static void plantGrass(legacyconnector.v1_7_10.net.minecraft.world.World world, int x, int y, int z) {
-        List<GrassEntry> entries = new ArrayList<>(grassList.size() + 1);
-        entries.add(new GrassEntry(legacyconnector.v1_7_10.net.minecraft.init.Blocks.tallgrass, 1, 10));
+        List<GrassEntry> entries = new ArrayList<>(grassList.size() + 2);
+        entries.add(new GrassEntry(legacyconnector.v1_7_10.net.minecraft.init.Blocks.yellow_flower, 0, 20));
+        entries.add(new GrassEntry(legacyconnector.v1_7_10.net.minecraft.init.Blocks.red_flower, 0, 10));
         entries.addAll(grassList);
-        GrassEntry grass = (GrassEntry) WeightedRandom.getRandomItem(world.rand, entries);
+        mcc$plant((GrassEntry) WeightedRandom.getRandomItem(world.rand, entries), world, x, y, z);
+    }
+
+    /** Whether a mod added plants to the grass. */
+    public static boolean mcc$grassPlants() {
+        return !grassList.isEmpty();
+    }
+
+    /** {@link #plantGrass} where the game's own flowers grow otherwise: false, and nothing planted, when one of Forge's two was drawn. */
+    public static boolean mcc$plantAdded(legacyconnector.v1_7_10.net.minecraft.world.World world, int x, int y, int z) {
+        int added = grassList.isEmpty() ? 0 : WeightedRandom.getTotalWeight(grassList);
+        if (added <= 0) return false;
+        int pick = world.rand.nextInt(30 + added) - 30;
+        if (pick < 0) return false;
+        mcc$plant((GrassEntry) WeightedRandom.getItem(grassList, pick), world, x, y, z);
+        return true;
+    }
+
+    private static void mcc$plant(GrassEntry grass, legacyconnector.v1_7_10.net.minecraft.world.World world, int x, int y, int z) {
         if (grass == null || grass.block == null || !grass.block.canBlockStay(world, x, y, z)) return;
         world.setBlock(x, y, z, grass.block, grass.metadata, 3);
     }
@@ -131,13 +159,19 @@ public class ForgeHooks {
     /** As Forge: a block that needs no tool is harvestable by hand; otherwise the held tool's harvest level must reach the block's. */
     public static boolean canHarvestBlock(legacyconnector.v1_7_10.net.minecraft.block.Block block,
             legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayer player, int metadata) {
+        Boolean own = mcc$toolHarvests(block, player, metadata);
+        return own != null ? own : player.canHarvestBlock(block);
+    }
+
+    /** {@link #canHarvestBlock} where the block's tool and level decide; null where Forge left the answer to {@code EntityPlayer.canHarvestBlock}. */
+    public static Boolean mcc$toolHarvests(legacyconnector.v1_7_10.net.minecraft.block.Block block,
+            legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayer player, int metadata) {
         if (block.getMaterial().isToolNotRequired()) return true;
         ItemStack stack = player.inventory.getCurrentItem();
         String tool = block.getHarvestTool(metadata);
-        if (stack == null || tool == null) return player.canHarvestBlock(block);
+        if (stack == null || tool == null) return null;
         int toolLevel = stack.getItem().getHarvestLevel(stack, tool);
-        if (toolLevel < 0) return player.canHarvestBlock(block);
-        return toolLevel >= block.getHarvestLevel(metadata);
+        return toolLevel < 0 ? null : (Boolean) (toolLevel >= block.getHarvestLevel(metadata));
     }
 
     /** How fast the player breaks the block: 0 for unbreakable blocks, slower by 3x when the tool cannot harvest it. */
@@ -283,23 +317,23 @@ public class ForgeHooks {
     }
 
     /**
-     * Forge's wrapper around an item's use on a block. The block placement events of the use (the snapshots Forge recorded, and
-     * {@code BlockEvent.PlaceEvent}) are posted by the modern game around the use itself, so this runs the item's own use.
+     * Forge's wrapper around an item's use on a block: the item's own use, then one {@code BlockEvent.PlaceEvent} for the blocks it set; false, with the
+     * old blocks and the old stack back, when a listener cancels that.
      */
     public static boolean onPlaceItemIntoWorld(ItemStack stack, legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayer player,
             legacyconnector.v1_7_10.net.minecraft.world.World world, int x, int y, int z, int side, float hitX, float hitY, float hitZ) {
-        return stack.tryPlaceItemIntoWorld(player, world, x, y, z, side, hitX, hitY, hitZ);
+        return stack != null && org.kylebeep.legacyconnector.v1_7_10.bridge.ItemUse1710.onBlock(stack, player, world, x, y, z, side, hitX, hitY, hitZ);
     }
 
     /** A note block was retuned: posts {@code NoteBlockEvent.Change}; false (and the old note restored) when cancelled. */
     public static boolean onNoteChange(legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntityNote te, byte old) {
         var event = new legacyconnector.v1_7_10.net.minecraftforge.event.world.NoteBlockEvent.Change(te.getWorldObj(), te.xCoord, te.yCoord,
-                te.zCoord, te.getBlockMetadata(), old, te.note);
+                te.zCoord, te.getBlockMetadata(), old, legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntityNote.mcc$get$note(te));
         if (MinecraftForge.EVENT_BUS.post(event)) {
-            te.note = old;
+            legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntityNote.mcc$set$note(te, old);
             return false;
         }
-        te.note = (byte) event.getVanillaNoteId();
+        legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntityNote.mcc$set$note(te, (byte) event.getVanillaNoteId());
         return true;
     }
 

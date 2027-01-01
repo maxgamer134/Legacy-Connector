@@ -65,9 +65,32 @@ public final class SrgNames {
         return t == null ? null : t.methods.get(name);
     }
 
+    /** An SRG member id standing by itself in a text: {@code func_82737_E}, {@code field_70170_p}, {@code func_70071_h_}. */
+    private static final java.util.regex.Pattern ID = java.util.regex.Pattern.compile("\\b(?:func|field)_\\d+_\\w+");
+
+    /** A script of {@code caller}'s mod with the SRG member ids of its game version replaced by the names the layer's game classes have. */
+    static String inScript(String script, Class<?> caller) {
+        if (script == null || !script.contains("func_") && !script.contains("field_")) return script;
+        String[] api = ReflectionCompat.legacyApiOf(caller);
+        if (api.length == 0) return script;
+        Tables t = tables(java.util.Arrays.asList(api).contains("legacyconnector.v1_12_2.") ? V1122 : V1710);
+        return rename(script, id -> id.startsWith("func_") ? t.methods.get(id) : t.fields.get(id));
+    }
+
+    /** The text with each SRG id replaced by its name; one without a name stays. */
+    static String rename(String text, java.util.function.UnaryOperator<String> names) {
+        return ID.matcher(text).replaceAll(m -> {
+            String name = names.apply(m.group());
+            return java.util.regex.Matcher.quoteReplacement(name == null ? m.group() : name);
+        });
+    }
+
     private static Tables tables(Class<?> owner) {
         if (owner == null) return null;
-        String version = VERSION.get(owner);
+        return tables(VERSION.get(owner));
+    }
+
+    private static Tables tables(String version) {
         if (V1710.equals(version)) {
             Tables t = v1710;
             if (t == null) v1710 = t = load(V1710, true);

@@ -1,5 +1,8 @@
 package org.kylebeep.legacyconnector.v1_20_1.migrate;
 
+import java.lang.invoke.MethodHandle;
+import java.lang.invoke.MethodType;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.world.Container;
@@ -15,6 +18,7 @@ import net.minecraft.world.item.crafting.RecipeInput;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
+import org.kylebeep.legacyconnector.util.Declared;
 
 /**
  * Argument and result converters the generated bridge methods call ({@code mc-bridges.tsv}): they turn the 1.21.1 parameters of an overridden method
@@ -25,27 +29,31 @@ public final class BridgeHelpers {
 
     // ------------------------------------------------------------------ block interaction
 
-    /** The result of the mod's {@code Block.use} as the result of {@code useItemOn}: a pass lets vanilla try the empty-hand interaction. */
     /** The registry provider of the running level, for a call of a library method that gained a {@code HolderLookup.Provider} parameter (the argument is ignored). */
     public static HolderLookup.Provider providerFor(net.minecraft.nbt.CompoundTag ignored) {
         return MigrateContext.provider();
     }
 
+    /**
+     * The result of the mod's {@code Block.use} as the result of {@code useItemOn}. In 1.20.1 {@code use} was all a block did with a click: after a pass the
+     * item in hand had its turn. {@code PASS_TO_DEFAULT_BLOCK_INTERACTION} would first run {@code useWithoutItem}, which a mod's class inherits from its
+     * parent (a door the mod keeps shut opened, a chest showed its contents).
+     */
     public static ItemInteractionResult toItemResult(InteractionResult r) {
-        if (r == null) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        if (r == null) return ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
         return switch (r) {
             case SUCCESS -> ItemInteractionResult.SUCCESS;
             case CONSUME -> ItemInteractionResult.CONSUME;
             case CONSUME_PARTIAL -> ItemInteractionResult.CONSUME_PARTIAL;
             case FAIL -> ItemInteractionResult.FAIL;
-            default -> ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+            default -> ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
         };
     }
 
     /** Catnip's {@code PlacementOffset.placeInWorld} returned an {@code InteractionResult} in 1.20.1 and returns an {@code ItemInteractionResult} now (Create 6). */
     public static InteractionResult placeInWorld(Object offset, Level level, net.minecraft.world.item.BlockItem item, Player player, InteractionHand hand, BlockHitResult hit) {
         try {
-            java.lang.reflect.Method m = offset.getClass().getMethod("placeInWorld", Level.class, net.minecraft.world.item.BlockItem.class, Player.class, InteractionHand.class, BlockHitResult.class);
+            java.lang.reflect.Method m = Declared.publicMethod(offset.getClass(), "placeInWorld", Level.class, net.minecraft.world.item.BlockItem.class, Player.class, InteractionHand.class, BlockHitResult.class);
             ItemInteractionResult r = (ItemInteractionResult) m.invoke(offset, level, item, player, hand, hit);
             return switch (r) {
                 case SUCCESS -> InteractionResult.SUCCESS;
@@ -59,39 +67,116 @@ public final class BridgeHelpers {
         }
     }
 
-    /** 1.20.1 {@code BlockState.use(Level, Player, InteractionHand, BlockHitResult)}: the held stack first, then the bare interaction. */
+    /** 1.20.1 {@code BlockState.use(Level, Player, InteractionHand, BlockHitResult)}: the held stack first, then the bare interaction, whichever hand it is. */
     public static InteractionResult use(net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase state, Level level, Player player, InteractionHand hand, BlockHitResult hit) {
-        ItemInteractionResult item = state.useItemOn(player.getItemInHand(hand), level, player, hand, hit);
-        if (item != ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION && item != ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION) {
-            return switch (item) {
-                case SUCCESS -> InteractionResult.SUCCESS;
-                case CONSUME -> InteractionResult.CONSUME;
-                case CONSUME_PARTIAL -> InteractionResult.CONSUME_PARTIAL;
-                default -> InteractionResult.FAIL;
-            };
-        }
-        if (item == ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION || hand != InteractionHand.MAIN_HAND) return InteractionResult.PASS;
-        return state.useWithoutItem(level, player, hit);
+        // NeoForge's event in front of the block's answer asks the player for the stack; 1.20.1 went to the block at once
+        if (player == null) return blockUse(state.getBlock(), (BlockState) state, level, hit.getBlockPos(), null, hand, hit);
+        InteractionResult first = result(state.useItemOn(player.getItemInHand(hand), level, player, hand, hit));
+        return first != null ? first : state.useWithoutItem(level, player, hit);
     }
 
-    /** {@code super.use(...)} of a block whose parent is Minecraft's: the base block does nothing. */
-    public static InteractionResult superUse(Object block, BlockState state, Level level, net.minecraft.core.BlockPos pos, Player player, InteractionHand hand,
-                                             BlockHitResult hit) {
-        return InteractionResult.PASS;
+    /** Built on first use: a class constant in this helper's own initialiser would load Minecraft classes before mixins are ready. */
+    private static final class Use {
+        static final MethodType ITEM = MethodType.methodType(ItemInteractionResult.class, ItemStack.class, BlockState.class, Level.class, BlockPos.class, Player.class,
+                InteractionHand.class, BlockHitResult.class);
+        static final MethodType OLD = MethodType.methodType(InteractionResult.class, BlockState.class, Level.class, BlockPos.class, Player.class, InteractionHand.class,
+                BlockHitResult.class);
+        static final MethodType BARE = MethodType.methodType(InteractionResult.class, BlockState.class, Level.class, BlockPos.class, Player.class, BlockHitResult.class);
+    }
+
+    /**
+     * {@code super.use(...)} of a block whose parent is Minecraft's: both halves of what that parent does with a click in 1.21.1. A parent the translator
+     * could not read (a library's class) that has the old method itself is asked with it.
+     */
+    public static InteractionResult superUse(Object block, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+        String caller = SuperCalls.superCaller(block, "use(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;"
+                + "Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/InteractionHand;Lnet/minecraft/world/phys/BlockHitResult;)"
+                + "Lnet/minecraft/world/InteractionResult;");
+        try {
+            MethodHandle own = SuperCalls.superMethod(block, caller, "use", Use.OLD);
+            if (own != null) return (InteractionResult) own.invokeExact(state, level, pos, player, hand, hit);
+        } catch (RuntimeException | Error e) {
+            throw e;
+        } catch (Throwable t) {
+            throw new IllegalStateException(t);
+        }
+        return superUseFrom(block, caller, state, level, pos, player, hand, hit);
+    }
+
+    /**
+     * The same for a version whose method was {@code key} (name and descriptor). The parent's methods are invoked specially from the mod's class: the
+     * object's own {@code useItemOn} is the bridge that called the mod. The bare half runs for either hand: 1.20.1's {@code use} did not ask which it
+     * was, except the respawn anchor's, whose 1.21.1 item half decides that.
+     */
+    public static InteractionResult superUse(Object block, String key, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+        return superUseFrom(block, SuperCalls.superCaller(block, key), state, level, pos, player, hand, hit);
+    }
+
+    private static InteractionResult superUseFrom(Object block, String caller, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand,
+            BlockHitResult hit) {
+        try {
+            MethodHandle item = SuperCalls.superMethod(block, caller, "useItemOn", Use.ITEM);
+            if (item != null) {
+                InteractionResult first = result((ItemInteractionResult) item.invokeExact(held(player, hand), state, level, pos, player, hand, hit));
+                if (first != null) return first;
+            }
+            MethodHandle bare = SuperCalls.superMethod(block, caller, "useWithoutItem", Use.BARE);
+            return bare == null ? InteractionResult.PASS : (InteractionResult) bare.invokeExact(state, level, pos, player, hit);
+        } catch (RuntimeException | Error e) {
+            throw e;
+        } catch (Throwable t) {
+            throw new IllegalStateException(t);
+        }
+    }
+
+    /** {@code block.use(...)} called on a block, which need not be the state's: that block's answer, as {@link #superUse} puts it together. */
+    public static InteractionResult blockUse(net.minecraft.world.level.block.state.BlockBehaviour block, BlockState state, Level level, BlockPos pos, Player player,
+            InteractionHand hand, BlockHitResult hit) {
+        InteractionResult first = result(BlockCalls1201.useItemOn(block, held(player, hand), state, level, pos, player, hand, hit));
+        return first != null ? first : BlockCalls1201.useWithoutItem(block, state, level, pos, player, hit);
+    }
+
+    /** What the click is made with: a machine may click without a player, whom 1.20.1's {@code use} only handed on. */
+    private static ItemStack held(Player player, InteractionHand hand) {
+        return player == null ? ItemStack.EMPTY : player.getItemInHand(hand);
+    }
+
+    /** What {@code useItemOn} answered in 1.20.1's terms, or null when the bare half is still to come. */
+    private static InteractionResult result(ItemInteractionResult item) {
+        return switch (item) {
+            case SUCCESS -> InteractionResult.SUCCESS;
+            case CONSUME -> InteractionResult.CONSUME;
+            case CONSUME_PARTIAL -> InteractionResult.CONSUME_PARTIAL;
+            case FAIL -> InteractionResult.FAIL;
+            case SKIP_DEFAULT_BLOCK_INTERACTION -> InteractionResult.PASS;
+            case PASS_TO_DEFAULT_BLOCK_INTERACTION -> null;
+        };
     }
 
     // ------------------------------------------------------------------ tooltips
 
-    /** {@code super.appendHoverText(...)} of an item whose parent is Minecraft's: nothing to add (1.21.1's own tooltips come from components). */
-    public static void superAppendHoverText(Object item, ItemStack stack, Level level, java.util.List<net.minecraft.network.chat.Component> lines,
-                                            net.minecraft.world.item.TooltipFlag flag) {}
+    /** The context of the tooltip a mod's old method is writing, which got only its level: its super call and the methods it calls get it back. */
+    private static final ThreadLocal<java.lang.ref.WeakReference<Object>> TOOLTIP = new ThreadLocal<>();
 
     public static net.minecraft.world.level.BlockGetter tooltipGetter(Item.TooltipContext ctx) {
-        return ctx == null ? null : ctx.level();
+        return tooltipLevel(ctx);
     }
 
     public static Level tooltipLevel(Item.TooltipContext ctx) {
-        return ctx == null ? null : ctx.level();
+        if (ctx == null) return null;
+        TOOLTIP.set(new java.lang.ref.WeakReference<>(ctx));
+        return ctx.level();
+    }
+
+    /** The level a 1.20.1 tooltip passes on (null: none) as the context of 1.21.1: the one the game asked with when it is that level's, else a new one. */
+    public static Item.TooltipContext tooltipContext(Level level) {
+        var asked = TOOLTIP.get();
+        return asked != null && asked.get() instanceof Item.TooltipContext ctx && ctx.level() == level ? ctx : Item.TooltipContext.of(level);
+    }
+
+    /** The same for a block's tooltip, which was handed a getter. */
+    public static Item.TooltipContext tooltipContext(net.minecraft.world.level.BlockGetter level) {
+        return tooltipContext(level instanceof Level l ? l : null);
     }
 
     // ------------------------------------------------------------------ recipes
@@ -136,6 +221,12 @@ public final class BridgeHelpers {
         CRAFT_ORIGINS.put(in, cc);
         LAST_INPUTS.put(cc, LastInput.of(in, cc));
         return in;
+    }
+
+    /** Remembers the grid an input was made from, for a legacy recipe that is handed the input back ({@link #container}). */
+    static CraftingInput madeFrom(CraftingInput input, CraftingContainer grid) {
+        CRAFT_ORIGINS.put(input, grid);
+        return input;
     }
 
     /** A grid's last input with the stacks it was made from (the same objects, and copies to see a stack changed in place). */
@@ -253,12 +344,8 @@ public final class BridgeHelpers {
 
     /** {@code BlockEntity.saveWithFullMetadata()}: the provider is the one of the running game. */
     public static net.minecraft.nbt.CompoundTag saveWithFullMetadata(net.minecraft.world.level.block.entity.BlockEntity be) {
-        return be.saveWithFullMetadata(MigrateContext.provider());
+        return OldItemKeys1201.shown(be.saveWithFullMetadata(MigrateContext.provider()));
     }
-
-    /** {@code super.appendHoverText(..)} of a block whose parent is Minecraft's: nothing to add. */
-    public static void superAppendHoverText(Object block, ItemStack stack, net.minecraft.world.level.BlockGetter level, java.util.List<net.minecraft.network.chat.Component> lines,
-                                            net.minecraft.world.item.TooltipFlag flag) {}
 
     /** {@code LootContext.getResolver().getLootTable(id)}. */
     public static net.minecraft.world.level.storage.loot.LootTable lootTable(net.minecraft.core.HolderGetter.Provider provider, net.minecraft.resources.ResourceLocation id) {
@@ -299,5 +386,10 @@ public final class BridgeHelpers {
         } catch (ReflectiveOperationException | RuntimeException e) {
             return null;
         }
+    }
+
+    /** A place on a sprite as 1.20.1's {@code getU(x)} and {@code getV(y)} counted it, 0 to 16; 1.21.1's go from 0 to 1. */
+    public static double spriteUnits(float share) {
+        return share * 16.0D;
     }
 }

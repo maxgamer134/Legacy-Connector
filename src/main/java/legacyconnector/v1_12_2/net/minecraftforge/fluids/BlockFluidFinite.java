@@ -146,8 +146,7 @@ public class BlockFluidFinite extends BlockFluidBase {
     public FluidStack drain(World world, BlockPos pos, boolean doDrain) {
         Fluid fluid = getFluid();
         if (fluid == null) return null;
-        int amount = (int) (getFilledPercentage(world, pos) * Fluid.BUCKET_VOLUME);
-        if (amount <= 0) return null;
+        int amount = legacyconnector.v1_12_2.net.minecraft.util.math.MathHelper.floor(getQuantaPercentage(world, pos) * Fluid.BUCKET_VOLUME);
         if (doDrain) world.setBlockToAir(pos);
         return new FluidStack(fluid, amount);
     }

@@ -17,6 +17,7 @@ import net.minecraft.client.resources.model.ModelBakery;
 import net.minecraft.client.resources.model.UnbakedModel;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
+import org.kylebeep.legacyconnector.util.Declared;
 import org.kylebeep.legacyconnector.v1_16_5.client.model.Models1165;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -83,7 +84,7 @@ public class ModelLoaderRegistry1144 {
         ImmutableMap.Builder<String, String> map = ImmutableMap.builder();
         for (Map.Entry<String, JsonElement> e : values.entrySet()) map.put(e.getKey(), e.getValue().getAsString());
         try {
-            Method own = model.getClass().getMethod(method, ImmutableMap.class);
+            Method own = Declared.publicMethod(model.getClass(), method, ImmutableMap.class);
             own.setAccessible(true);
             return (UnbakedModel) own.invoke(model, map.build());
         } catch (NoSuchMethodException none) {

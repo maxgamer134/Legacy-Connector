@@ -211,7 +211,7 @@ public class FMLInterModComms {
                     var ctor = Declared.constructor(c);
                     ctor.setAccessible(true);
                     return java.util.Optional.of((java.util.function.Function<T, V>) ctor.newInstance());
-                } catch (ReflectiveOperationException | RuntimeException e) {
+                } catch (ReflectiveOperationException | RuntimeException | NoClassDefFoundError e) {
                     // absent
                 }
             }

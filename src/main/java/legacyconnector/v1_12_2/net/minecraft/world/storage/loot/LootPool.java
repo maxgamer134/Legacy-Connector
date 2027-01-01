@@ -44,7 +44,7 @@ public class LootPool {
         this.poolConditions = new ArrayList<>();
         this.rolls = new RandomValueRange(1);
         this.bonusRolls = new RandomValueRange(0);
-        this.name = modern.getName();
+        this.name = mcc$oldName(modern);
         this.mcc$modern = modern;
         this.mcc$source = modern;
         this.mcc$conflictingSources = false;
@@ -60,6 +60,15 @@ public class LootPool {
         this.mcc$modern = detached ? null : modern;
         this.mcc$source = modern;
         this.mcc$conflictingSources = false;
+    }
+
+    /**
+     * The game's first pool without a name is "pool0" once a table has several (NeoForge's CommonHooks.lootPoolsCodec); Forge 1.12.2 called it
+     * "main" there too (ForgeHooks.readPoolName: "main", then "pool1", "pool2"...) and never made a "pool0". One the file itself calls "pool0" keeps that name.
+     */
+    public static String mcc$oldName(net.minecraft.world.level.storage.loot.LootPool modern) {
+        String name = modern.getName();
+        return "pool0".equals(name) && !org.kylebeep.legacyconnector.v1_12_2.bridge.LootPoolProvenance1122.isWritten(modern) ? "main" : name;
     }
 
     /** A complete snapshot or empty if the modern pool cannot be represented without loss. */

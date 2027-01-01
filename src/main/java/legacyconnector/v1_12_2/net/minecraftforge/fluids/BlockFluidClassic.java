@@ -50,7 +50,7 @@ public class BlockFluidClassic extends BlockFluidBase {
     @Override
     public int getQuantaValue(IBlockAccess world, BlockPos pos) {
         IBlockState state = world.getBlockState(pos);
-        if (state.getBlock() == legacyconnector.v1_12_2.net.minecraft.init.Blocks.AIR) return 0;
+        if (state.getBlock().isAir(state, world, pos)) return 0;
         if (state.getBlock() != this) return -1;
         return quantaPerBlock - state.getValue(LEVEL);
     }
@@ -106,10 +106,6 @@ public class BlockFluidClassic extends BlockFluidBase {
             boolean[] flowTo = getOptimalFlowDirections(world, pos);
             for (int i = 0; i < 4; i++) if (flowTo[i]) flowIntoBlock(world, pos.offset(SIDES.get(i)), flowMeta);
         }
-    }
-
-    protected boolean hasVerticalFlow(IBlockAccess world, BlockPos pos) {
-        return world.getBlockState(pos.down(densityDir)).getBlock() == this;
     }
 
     public boolean isFlowingVertically(IBlockAccess world, BlockPos pos) {

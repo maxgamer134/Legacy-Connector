@@ -28,9 +28,7 @@ class ParticleLayers189Test {
     }
 
     @Test void aParticleTakesAnothersPlaceAndTheListIsSorted() throws Exception {
-        var manager = Allocated.of(ParticleManager.class);
-        for (String queue : new String[] {"particles", "queue"}) Allocated.set(manager, ParticleManager.class, queue, new java.util.ArrayDeque<Particle>());
-        Allocated.set(manager, ParticleManager.class, "particleEmitters", new java.util.LinkedList<>());
+        var manager = new ParticleManager();
         var layer = Client189.fxLayers(manager)[0][0];
         Spark one = spark(1), two = spark(2), three = spark(3);
         layer.add(three);
@@ -45,9 +43,7 @@ class ParticleLayers189Test {
 
     /** A swap puts each into the other's place, one after the other: both live on, and neither is in the queue twice. */
     @Test void aNewOrderLosesNoParticle() throws Exception {
-        var manager = Allocated.of(ParticleManager.class);
-        for (String queue : new String[] {"particles", "queue"}) Allocated.set(manager, ParticleManager.class, queue, new java.util.ArrayDeque<Particle>());
-        Allocated.set(manager, ParticleManager.class, "particleEmitters", new java.util.LinkedList<>());
+        var manager = new ParticleManager();
         var layer = Client189.fxLayers(manager)[0][0];
         for (int i = 0; i < 6; i++) layer.add(spark(i));
         var all = new java.util.ArrayList<>(layer);
@@ -69,9 +65,7 @@ class ParticleLayers189Test {
 
     /** The field held the same lists at every read: a particle taken out of one read and put into another lives on. */
     @Test void aParticleMovesBetweenTwoReads() throws Exception {
-        var manager = Allocated.of(ParticleManager.class);
-        for (String queue : new String[] {"particles", "queue"}) Allocated.set(manager, ParticleManager.class, queue, new java.util.ArrayDeque<Particle>());
-        Allocated.set(manager, ParticleManager.class, "particleEmitters", new java.util.LinkedList<>());
+        var manager = new ParticleManager();
         Spark one = spark(1), two = spark(2);
         Client189.fxLayers(manager)[0][0].add(one);
         Client189.fxLayers(manager)[0][0].add(two);

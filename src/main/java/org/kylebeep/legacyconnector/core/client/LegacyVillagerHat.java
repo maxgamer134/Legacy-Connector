@@ -23,6 +23,14 @@ public final class LegacyVillagerHat {
         bus.addListener(LegacyVillagerHat::onRender);
     }
 
+    /**
+     * Whether the profession layer draws the badge of the villager's level (stone to diamond) on its belt. Up to 1.12.2 a villager wore the skin of its
+     * profession and nothing more, so one of a legacy mod's profession has none, nor has a zombie villager of it.
+     */
+    public static boolean wearsLevelBadge(net.minecraft.world.entity.npc.VillagerDataHolder villager) {
+        return !LegacyProfessions.contains(villager.getVillagerData().getProfession());
+    }
+
     private static void onRender(RenderLivingEvent.Pre<?, ?> e) {
         if (!(e.getEntity() instanceof Villager villager) || !(e.getRenderer().getModel() instanceof VillagerModel<?> model)) return;
         if (!model.getHead().hasChild("hat")) return;

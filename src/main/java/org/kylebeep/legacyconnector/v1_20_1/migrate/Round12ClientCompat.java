@@ -13,8 +13,8 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.util.FastColor;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.ResourceLocation;
+import org.kylebeep.legacyconnector.core.client.ComposedSheets;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -44,7 +44,7 @@ public final class Round12ClientCompat {
     // ---- the widgets texture -------------------------------------------------------------------------------------------------------------------
 
     private static final ResourceLocation WIDGETS = ResourceLocation.withDefaultNamespace("textures/gui/legacy_widgets.png");
-    private static boolean widgetsRegistered;
+    private static boolean widgetsQueued;
 
     /**
      * {@code AbstractWidget.WIDGETS_LOCATION} (1.20.1: {@code textures/gui/widgets.png}; 1.21.1 draws widgets from GUI sprites and has no such file). The location
@@ -53,26 +53,17 @@ public final class Round12ClientCompat {
      * Regions of the old file with no sprite counterpart stay transparent.
      */
     public static synchronized ResourceLocation widgetsLocation() {
-        if (!widgetsRegistered) {
-            widgetsRegistered = true;
-            Runnable register = () -> {
-                try {
-                    Minecraft mc = Minecraft.getInstance();
-                    NativeImage image = new NativeImage(256, 256, true);
-                    org.kylebeep.legacyconnector.v1_7_10.client.LegacyWidgets.compose(image);
-                    mc.getTextureManager().register(WIDGETS, new DynamicTexture(image));
-                } catch (Exception | LinkageError e) {
-                    LOGGER.warn("could not compose the legacy widgets texture: {}", e.toString());
-                }
-            };
-            if (RenderSystem.isOnRenderThread()) register.run();
-            else RenderSystem.recordRenderCall(register::run);
+        Runnable register = () -> ComposedSheets.ensure(WIDGETS, org.kylebeep.legacyconnector.v1_7_10.client.LegacyWidgets::compose);
+        if (ComposedSheets.onRenderThread()) register.run();
+        else if (!widgetsQueued) {
+            widgetsQueued = true;
+            RenderSystem.recordRenderCall(register::run);
         }
         return WIDGETS;
     }
 
     private static final ResourceLocation BUNDLE = ResourceLocation.withDefaultNamespace("textures/gui/container/legacy_bundle.png");
-    private static boolean bundleRegistered;
+    private static boolean bundleQueued;
 
     /**
      * {@code ClientBundleTooltip.TEXTURE_LOCATION} (1.20.1: {@code textures/gui/container/bundle.png}, a 128x128 sheet; 1.21.1 draws the bundle tooltip from
@@ -81,47 +72,39 @@ public final class Round12ClientCompat {
      * each), the one-pixel border (the background sprite's edge colour) along row 20 and row 60 and down column 0 from row 21 to 37.
      */
     public static synchronized ResourceLocation bundleLocation() {
-        if (!bundleRegistered) {
-            bundleRegistered = true;
-            Runnable register = () -> registerBundleSheet(BUNDLE);
-            if (RenderSystem.isOnRenderThread()) register.run();
-            else RenderSystem.recordRenderCall(register::run);
+        Runnable register = () -> ComposedSheets.ensure(BUNDLE, Round12ClientCompat::bundleSheet);
+        if (ComposedSheets.onRenderThread()) register.run();
+        else if (!bundleQueued) {
+            bundleQueued = true;
+            RenderSystem.recordRenderCall(register::run);
         }
         return BUNDLE;
     }
 
     /** 1.20.1's own name of the bundle sheet, which 1.21.1 does not ship. */
     public static final ResourceLocation ORIGINAL_BUNDLE = ResourceLocation.withDefaultNamespace("textures/gui/container/bundle.png");
-    private static boolean originalBundleRegistered;
 
     /**
      * A mod that names 1.20.1's sheet itself ({@code new ResourceLocation("textures/gui/container/bundle.png")}, not the field) gets the same composed
      * sheet under that name, the first time the texture manager is asked for it ({@code LegacyGuiSheets}, render thread).
      */
-    public static synchronized void ensureOriginalBundle() {
-        if (originalBundleRegistered || !RenderSystem.isOnRenderThread()) return;
-        originalBundleRegistered = true;
-        registerBundleSheet(ORIGINAL_BUNDLE);
+    public static void ensureOriginalBundle() {
+        ComposedSheets.ensure(ORIGINAL_BUNDLE, Round12ClientCompat::bundleSheet);
     }
 
-    private static void registerBundleSheet(ResourceLocation name) {
-        try {
-            Minecraft mc = Minecraft.getInstance();
-            NativeImage image = new NativeImage(128, 128, true);
-            paste(mc, image, "container/bundle/slot", 0, 0);
-            paste(mc, image, "container/bundle/blocked_slot", 0, 40);
-            int border = edgeColour(mc, "container/bundle/background");
-            if (border != 0) {
-                for (int i = 0; i < 18; i++) {
-                    image.setPixelRGBA(i, 20, border);
-                    image.setPixelRGBA(i, 60, border);
-                }
-                for (int j = 21; j < 38; j++) image.setPixelRGBA(0, j, border);
-            }
-            mc.getTextureManager().register(name, new DynamicTexture(image));
-        } catch (Exception | LinkageError e) {
-            LOGGER.warn("could not compose the legacy bundle texture: {}", e.toString());
-        }
+    private static NativeImage bundleSheet() {
+        Minecraft mc = Minecraft.getInstance();
+        int border = edgeColour(mc, "container/bundle/background");
+        return org.kylebeep.legacyconnector.core.client.SheetArt.compose(128, 128, 0, sheet -> {
+            sheet.put("container/bundle/slot", 0, 0);
+            sheet.put("container/bundle/blocked_slot", 0, 40);
+            sheet.then((image, s) -> {
+                if (border == 0) return;
+                image.fillRect(0, 20 * s, 18 * s, s, border);
+                image.fillRect(0, 60 * s, 18 * s, s, border);
+                image.fillRect(0, 21 * s, s, 17 * s, border);
+            });
+        });
     }
 
     /** The colour (NativeImage ABGR) of a sprite's left edge at half height, or 0 when the sprite cannot be read. */
@@ -132,17 +115,6 @@ public final class Round12ClientCompat {
         } catch (Exception e) {
             LOGGER.debug("no sprite {} for the legacy bundle texture: {}", sprite, e.toString());
             return 0;
-        }
-    }
-
-    private static void paste(Minecraft mc, NativeImage target, String sprite, int x, int y) {
-        ResourceLocation file = ResourceLocation.withDefaultNamespace("textures/gui/sprites/" + sprite + ".png");
-        try (InputStream in = mc.getResourceManager().getResourceOrThrow(file).open(); NativeImage src = NativeImage.read(in)) {
-            for (int j = 0; j < src.getHeight() && y + j < target.getHeight(); j++) {
-                for (int i = 0; i < src.getWidth() && x + i < target.getWidth(); i++) target.setPixelRGBA(x + i, y + j, src.getPixelRGBA(i, j));
-            }
-        } catch (Exception e) {
-            LOGGER.debug("no sprite {} for the legacy widgets texture: {}", sprite, e.toString());
         }
     }
 

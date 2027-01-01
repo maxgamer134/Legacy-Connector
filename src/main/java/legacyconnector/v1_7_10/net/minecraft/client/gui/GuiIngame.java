@@ -1,7 +1,20 @@
 package legacyconnector.v1_7_10.net.minecraft.client.gui;
 
 import legacyconnector.v1_7_10.net.minecraft.client.Minecraft;
+import legacyconnector.v1_7_10.net.minecraft.client.renderer.OpenGlHelper;
+import legacyconnector.v1_7_10.net.minecraft.client.renderer.Tessellator;
+import legacyconnector.v1_7_10.net.minecraft.client.renderer.texture.TextureMap;
+import legacyconnector.v1_7_10.net.minecraft.entity.boss.BossStatus;
+import legacyconnector.v1_7_10.net.minecraft.init.Blocks;
 import legacyconnector.v1_7_10.net.minecraft.item.ItemStack;
+import legacyconnector.v1_7_10.net.minecraft.scoreboard.Score;
+import legacyconnector.v1_7_10.net.minecraft.scoreboard.ScoreObjective;
+import legacyconnector.v1_7_10.net.minecraft.scoreboard.ScorePlayerTeam;
+import legacyconnector.v1_7_10.net.minecraft.scoreboard.Scoreboard;
+import legacyconnector.v1_7_10.net.minecraft.util.EnumChatFormatting;
+import legacyconnector.v1_7_10.net.minecraft.util.IIcon;
+import legacyconnector.v1_7_10.net.minecraft.util.ResourceLocation;
+import legacyconnector.v1_7_10.org.lwjgl.opengl.GL11;
 import org.kylebeep.legacyconnector.v1_12_2.client.Fields1122;
 import org.kylebeep.legacyconnector.v1_7_10.client.RenderContext;
 
@@ -41,6 +54,7 @@ public class GuiIngame extends Gui {
      * parent). The overlay events of the frame are the game's own drawing's; a mod that calls this from one of them gets nothing drawn twice.
      */
     public void renderGameOverlay(float partialTicks, boolean hasScreen, int mouseX, int mouseY) {
+        if (org.kylebeep.legacyconnector.v1_7_10.client.ReplacedHud1710.drawAll(this)) return;
         var modern = net.minecraft.client.Minecraft.getInstance();
         if (mcc$drawingAll || modern.level == null || modern.player == null || !modern.isSameThread()) return;
         var graphics = RenderContext.gui();
@@ -100,6 +114,136 @@ public class GuiIngame extends Gui {
         gui.renderItemDecorations(net.minecraft.client.Minecraft.getInstance().font, stack, x, y);
     }
 
+    // The parts of the old HUD that Forge's draws through, for a mod's HUD in its place.
+
+    private static final ResourceLocation vignetteTexPath = new ResourceLocation("textures/misc/vignette.png");
+    private static final ResourceLocation pumpkinBlurTexPath = new ResourceLocation("textures/misc/pumpkinblur.png");
+
+    protected void renderScoreboard(ScoreObjective objective, int height, int width, FontRenderer font) {
+        Scoreboard board = objective.getScoreboard();
+        java.util.Collection<?> scores = board.getSortedScores(objective);
+        if (scores.size() > 15) return;
+
+        int widest = font.getStringWidth(objective.getDisplayName());
+        for (Object o : scores) {
+            Score score = (Score) o;
+            ScorePlayerTeam team = board.getPlayersTeam(score.getPlayerName());
+            String line = ScorePlayerTeam.formatPlayerName(team, score.getPlayerName()) + ": " + EnumChatFormatting.RED + score.getScorePoints();
+            widest = Math.max(widest, font.getStringWidth(line));
+        }
+
+        int tall = scores.size() * font.FONT_HEIGHT;
+        int bottom = height / 2 + tall / 3;
+        int margin = 3;
+        int x = width - widest - margin;
+        int index = 0;
+
+        for (Object o : scores) {
+            Score score = (Score) o;
+            ++index;
+            ScorePlayerTeam team = board.getPlayersTeam(score.getPlayerName());
+            String name = ScorePlayerTeam.formatPlayerName(team, score.getPlayerName());
+            String points = EnumChatFormatting.RED + "" + score.getScorePoints();
+            int y = bottom - index * font.FONT_HEIGHT;
+            int right = width - margin + 2;
+            drawRect(x - 2, y, right, y + font.FONT_HEIGHT, 1342177280);
+            font.drawString(name, x, y, 553648127);
+            font.drawString(points, right - font.getStringWidth(points), y, 553648127);
+
+            if (index == scores.size()) {
+                String title = objective.getDisplayName();
+                drawRect(x - 2, y - font.FONT_HEIGHT - 1, right, y - 1, 1610612736);
+                drawRect(x - 2, y - 1, right, y, 1342177280);
+                font.drawString(title, x + widest / 2 - font.getStringWidth(title) / 2, y - font.FONT_HEIGHT, 553648127);
+            }
+        }
+    }
+
+    protected void renderBossHealth() {
+        if (BossStatus.bossName == null || BossStatus.statusBarTime <= 0) return;
+        --BossStatus.statusBarTime;
+        FontRenderer font = mc.fontRenderer;
+        ScaledResolution resolution = new ScaledResolution(mc, Minecraft.mcc$get$displayWidth(mc), Minecraft.mcc$get$displayHeight(mc));
+        int width = resolution.getScaledWidth();
+        int barWidth = 182;
+        int x = width / 2 - barWidth / 2;
+        int filled = (int) (BossStatus.healthScale * (float) (barWidth + 1));
+        int y = 12;
+        drawTexturedModalRect(x, y, 0, 74, barWidth, 5);
+        drawTexturedModalRect(x, y, 0, 74, barWidth, 5);
+        if (filled > 0) drawTexturedModalRect(x, y, 0, 79, filled, 5);
+        String name = BossStatus.bossName;
+        font.drawStringWithShadow(name, width / 2 - font.getStringWidth(name) / 2, y - 10, 16777215);
+        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        mc.getTextureManager().bindTexture(icons);
+    }
+
+    protected void renderPumpkinBlur(int width, int height) {
+        GL11.glDisable(2929);
+        GL11.glDepthMask(false);
+        OpenGlHelper.glBlendFunc(770, 771, 1, 0);
+        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GL11.glDisable(3008);
+        mc.getTextureManager().bindTexture(pumpkinBlurTexPath);
+        mcc$fullScreen(width, height, 0.0D, 0.0D, 1.0D, 1.0D);
+        GL11.glDepthMask(true);
+        GL11.glEnable(2929);
+        GL11.glEnable(3008);
+        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+    }
+
+    protected void renderVignette(float brightness, int width, int height) {
+        brightness = 1.0F - brightness;
+        if (brightness < 0.0F) brightness = 0.0F;
+        if (brightness > 1.0F) brightness = 1.0F;
+
+        float eased = mcc$get$prevVignetteBrightness(this);
+        eased = (float) ((double) eased + (double) (brightness - eased) * 0.01D);
+        mcc$set$prevVignetteBrightness(this, eased);
+        GL11.glDisable(2929);
+        GL11.glDepthMask(false);
+        OpenGlHelper.glBlendFunc(0, 769, 1, 0);
+        GL11.glColor4f(eased, eased, eased, 1.0F);
+        mc.getTextureManager().bindTexture(vignetteTexPath);
+        mcc$fullScreen(width, height, 0.0D, 0.0D, 1.0D, 1.0D);
+        GL11.glDepthMask(true);
+        GL11.glEnable(2929);
+        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        OpenGlHelper.glBlendFunc(770, 771, 1, 0);
+    }
+
+    protected void func_130015_b(float strength, int width, int height) {
+        if (strength < 1.0F) {
+            strength *= strength;
+            strength *= strength;
+            strength = strength * 0.8F + 0.2F;
+        }
+
+        GL11.glDisable(3008);
+        GL11.glDisable(2929);
+        GL11.glDepthMask(false);
+        OpenGlHelper.glBlendFunc(770, 771, 1, 0);
+        GL11.glColor4f(1.0F, 1.0F, 1.0F, strength);
+        IIcon icon = Blocks.portal.getBlockTextureFromSide(1);
+        mc.getTextureManager().bindTexture(TextureMap.locationBlocksTexture);
+        mcc$fullScreen(width, height, icon.getMinU(), icon.getMinV(), icon.getMaxU(), icon.getMaxV());
+        GL11.glDepthMask(true);
+        GL11.glEnable(2929);
+        GL11.glEnable(3008);
+        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+    }
+
+    /** The quad over the whole screen at depth -90 that all three drew, written out in each of them. */
+    private static void mcc$fullScreen(int width, int height, double u0, double v0, double u1, double v1) {
+        Tessellator t = Tessellator.mcc$get$instance();
+        t.startDrawingQuads();
+        t.addVertexWithUV(0.0D, height, -90.0D, u0, v1);
+        t.addVertexWithUV(width, height, -90.0D, u1, v1);
+        t.addVertexWithUV(width, 0.0D, -90.0D, u1, v0);
+        t.addVertexWithUV(0.0D, 0.0D, -90.0D, u0, v0);
+        t.draw();
+    }
+
     // The rest of the old HUD's fields that mods read or write by reflection, on the modern HUD (phantoms). Without the first one a mod that
     // hides its held item's name failed in every frame.
 
@@ -121,6 +265,18 @@ public class GuiIngame extends Gui {
     /** Phantom: whether that text cycles its colours. */
     @Deprecated
     protected boolean recordIsPlaying;
+
+    /** Phantom: the vignette's eased brightness (the modern HUD's). */
+    @Deprecated
+    public float prevVignetteBrightness;
+
+    public static float mcc$get$prevVignetteBrightness(GuiIngame g) {
+        return net.minecraft.client.Minecraft.getInstance().gui.vignetteBrightness;
+    }
+
+    public static void mcc$set$prevVignetteBrightness(GuiIngame g, float value) {
+        net.minecraft.client.Minecraft.getInstance().gui.vignetteBrightness = value;
+    }
 
     private static Object hudField(String name) {
         return Fields1122.get(net.minecraft.client.gui.Gui.class, net.minecraft.client.Minecraft.getInstance().gui, name);

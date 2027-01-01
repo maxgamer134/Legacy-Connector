@@ -23,7 +23,7 @@ public class TileEntityChest extends TileEntity implements IInventory {
     public float prevLidAngle;
     public int numPlayersUsing;
     private int ticksSinceSync;
-    private final net.minecraft.world.Container mcc$inv;
+    private net.minecraft.world.Container mcc$inv;
     /** Set while a chunk's load event is posted: the chunk cannot be fetched yet. */
     public static final ThreadLocal<Boolean> MCC_CHUNK_LOADING = ThreadLocal.withInitial(() -> Boolean.FALSE);
 
@@ -43,6 +43,17 @@ public class TileEntityChest extends TileEntity implements IInventory {
     public TileEntityChest(net.minecraft.world.Container modern) {
         this.mcc$inv = modern;
         this.chestContents = new ItemStack[modern.getContainerSize()];
+        mcc$refresh();
+    }
+
+    @Override
+    public void mcc$show(net.minecraft.world.level.block.entity.BlockEntity be) {
+        super.mcc$show(be);
+        if (!(be instanceof net.minecraft.world.level.block.entity.ChestBlockEntity chest)) return;
+        mcc$inv = chest;
+        cachedChestType = -1;
+        chestContents = new ItemStack[chest.getContainerSize()];
+        mcc$seen = chestContents.clone(); // nothing to write back while the items cannot be read
         mcc$refresh();
     }
 
@@ -206,10 +217,11 @@ public class TileEntityChest extends TileEntity implements IInventory {
         if (hasCustomInventoryName()) tag.setString("CustomName", mcc$customName);
     }
 
-    /** The chest type: 0 for a normal chest, 1 for a trapped chest (1.7.10 read it from the block). */
+    /** The chest type: 0 for a normal chest, 1 for a trapped chest, a mod's own number for its chests (1.7.10 read it from the block). */
     public int getChestType() {
         if (cachedChestType >= 0) return cachedChestType;
-        return getBlockType() == legacyconnector.v1_7_10.net.minecraft.init.Blocks.trapped_chest ? 1 : 0;
+        if (worldObj == null || !(getBlockType() instanceof legacyconnector.v1_7_10.net.minecraft.block.BlockChest chest)) return 0;
+        return cachedChestType = chest.chestType;
     }
 
     public int func_145980_j() {

@@ -42,7 +42,7 @@ public final class MixinSelfCheck {
     private static final Set<String> INJECTORS = Set.of("Inject", "Redirect", "ModifyArg", "ModifyArgs", "ModifyConstant", "ModifyVariable", "WrapOperation", "WrapMethod",
             "ModifyExpressionValue", "ModifyReturnValue", "WrapWithCondition", "ModifyReceiver");
     /** {@code inject$zzz000$name}, {@code wrapOperation$zzz001$legacyconnector$name}: prefix, 3 letters of the class id, 3 hex digits of the method id. */
-    private static final Pattern HANDLER = Pattern.compile("^[a-zA-Z]+\\$[a-z]{3}[0-9a-f]{3}\\$(.+)$");
+    static final Pattern HANDLER = Pattern.compile("^[a-zA-Z]+\\$[a-z]{3}[0-9a-f]{3}\\$(.+)$");
 
     /** Per transformed target class (internal name): our mixin classes (internal names) applied to it and the call-site count of each merged handler method. */
     private static final Map<String, TargetRecord> RECORDS = new ConcurrentHashMap<>();

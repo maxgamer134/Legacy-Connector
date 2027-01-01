@@ -16,6 +16,7 @@ technical documentation; the [README](../../README.md) has installation and the 
 | [World generation](World-Generation.md) | Biomes, world types, structures, fluids and input |
 | [Versions in between](In-Between-Versions.md) | Mods for releases such as 1.12.1, 1.16.4 or 1.19.4: what happens with them and how well they fit |
 | [Original worlds](Original-Worlds.md) | Converting a world saved by 1.7.10 to 1.12.2 Forge |
+| [Save format](Save-Format.md) | The number of what Legacy Connector itself saves in a world, and how older and newer worlds are treated |
 | [Mod dimensions](Mod-Dimensions.md) | Dimensions registered by legacy mods, runtime dimensions, mixed 1.7.10/1.12.2 packs |
 | [Name mappings](Name-Mappings.md) | Readable names for numbered dimensions, biomes and unreadable block/item ids; the resolved table |
 | [Entities](Entities.md) | Entity hosts, AI, attributes, renderers and models |

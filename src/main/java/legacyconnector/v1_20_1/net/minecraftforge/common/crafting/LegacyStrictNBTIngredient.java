@@ -6,7 +6,7 @@ import net.minecraft.world.item.crafting.Ingredient;
 
 /**
  * The parent a mod class written against Forge 1.20.1's {@code StrictNBTIngredient} gets (the loader's {@code StrictIngredientSubclass1201} moves it here).
- * 1.21.1 has no such class: {@code StrictNBTIngredient.of(stack)} calls go to the native data-component ingredient, but a subclass needs a parent with the
+ * 1.21.1 has no such class: {@code StrictNBTIngredient.of(stack)} calls go to {@code StrictNbtIngredient1201}, but a subclass needs a parent with the
  * 1.20.1 constructor and behaviour: one stack, matched with its item and all of its data (the 1.20.1 NBT), never simple. It is a custom ingredient through
  * {@link AbstractIngredient}, so the subclass's own {@code test}, {@code getItems} and serializer keep working.
  */
@@ -21,7 +21,7 @@ public abstract class LegacyStrictNBTIngredient extends AbstractIngredient {
 
     @Override
     public boolean test(ItemStack input) {
-        return input != null && ItemStack.isSameItemSameComponents(stack, input);
+        return org.kylebeep.legacyconnector.v1_20_1.migrate.StrictNbtIngredient1201.matches(stack, input);
     }
 
     @Override

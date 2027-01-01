@@ -40,11 +40,14 @@ org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyHorseArmorItem	<init>(ILjava/
 org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyHorseArmorItem	<init>(ILnet/minecraft/resources/ResourceLocation;Lnet/minecraft/world/item/Item$Properties;)V
 org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyHorseArmorItem	<init>(ILnet/minecraft/resources/ResourceLocation;Lnet/minecraft/world/item/Item$Properties;Z)V
 org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyHorseArmorItem	TEXTURE_PREFIX:Ljava/lang/String;
+org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyHorseArmorItem	getOverlayTexture()Lnet/minecraft/resources/ResourceLocation;
 org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyHorseArmorItem	getProtection()I
 org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyHorseArmorItem	getTexture()Lnet/minecraft/resources/ResourceLocation;
 org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyHorseArmorItem	material(ILnet/minecraft/resources/ResourceLocation;)Lnet/minecraft/core/Holder;
+org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyHorseArmorItem	overlayTexture:Lnet/minecraft/resources/ResourceLocation;
 org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyHorseArmorItem	protection:I
 org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyHorseArmorItem	texture:Lnet/minecraft/resources/ResourceLocation;
+org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyHorseArmorItem	textureId(Lnet/minecraft/resources/ResourceLocation;)Lnet/minecraft/resources/ResourceLocation;
 org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyBrewing$Mix	<init>(Ljava/lang/Object;Lnet/minecraft/world/item/crafting/Ingredient;Ljava/lang/Object;)V
 org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyBrewing$Mix	<init>(Llegacyconnector/v1_20_1/net/minecraftforge/registries/IForgeRegistry;Ljava/lang/Object;Lnet/minecraft/world/item/crafting/Ingredient;Ljava/lang/Object;)V
 org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyBrewing$Mix	<init>(Lnet/minecraft/core/Holder$Reference;Lnet/minecraft/world/item/crafting/Ingredient;Lnet/minecraft/core/Holder$Reference;)V

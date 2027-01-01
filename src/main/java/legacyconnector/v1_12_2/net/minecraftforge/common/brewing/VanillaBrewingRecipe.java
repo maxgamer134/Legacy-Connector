@@ -5,9 +5,19 @@ import org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122;
 
 /** Vanilla's brewing (potion mixes and container changes): the running game's own brewing table. */
 public class VanillaBrewingRecipe implements IBrewingRecipe {
+    /** The server's table, on a client that joined one the client's own. */
     private static net.minecraft.world.item.alchemy.PotionBrewing brewing() {
         var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
-        return server == null ? null : server.potionBrewing();
+        if (server != null) return server.potionBrewing();
+        return net.neoforged.fml.loading.FMLEnvironment.dist.isClient() ? OnClient.brewing() : null;
+    }
+
+    /** Loaded on a client only. */
+    private static final class OnClient {
+        static net.minecraft.world.item.alchemy.PotionBrewing brewing() {
+            var game = net.minecraft.client.Minecraft.getInstance();
+            return game == null || game.level == null ? null : game.level.potionBrewing();
+        }
     }
 
     @Override

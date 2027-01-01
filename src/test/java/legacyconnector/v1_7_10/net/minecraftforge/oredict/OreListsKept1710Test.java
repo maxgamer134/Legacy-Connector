@@ -2,8 +2,8 @@ package legacyconnector.v1_7_10.net.minecraftforge.oredict;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -29,15 +29,14 @@ class OreListsKept1710Test {
     }
 
     @Test
-    void aRegistrationIsSeenAndACallersCopyIsItsOwn() {
+    void aRegistrationIsSeenInTheOneListANameHas() {
         String name = "keptTestOne";
         OreDictionary.registerOre(name, new ItemStack(Items.stick));
         List<ItemStack> first = OreDictionary.getOres(name);
         assertEquals(1, first.size());
         List<ItemStack> again = OreDictionary.getOres(name);
-        assertNotSame(first, again);
-        assertSame(first.get(0), again.get(0));
-        again.clear();
+        assertSame(first, again); // Forge's getOres answers the stored view
+        assertThrows(UnsupportedOperationException.class, again::clear);
         assertEquals(1, OreDictionary.getOres(name).size());
         OreDictionary.registerOre(name, new ItemStack(Items.coal));
         assertEquals(2, OreDictionary.getOres(name).size());

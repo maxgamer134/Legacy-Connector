@@ -500,10 +500,10 @@ public final class LinkGaps1192 {
         return net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(stem.fruit);
     }
 
-    /** {@code item.onUsingTick(stack, entity, count)} on any item: 1.21.1 ticks through onUseTick (a 1.19.2 item's override is bridged to it). */
+    /** {@code item.onUsingTick(stack, entity, count)} on any item: its own, else Forge's default. */
     public static void usingTick(net.minecraft.world.item.Item item, net.minecraft.world.item.ItemStack stack, net.minecraft.world.entity.LivingEntity entity,
             int count) {
-        item.onUseTick(entity.level(), entity, stack, count);
+        UsingTick1192.tick(item, stack, entity, count);
     }
 
     // ---- group 6 of the ATM8 audit -------------------------------------------------------------------------------------------------------------
@@ -689,6 +689,16 @@ public final class LinkGaps1192 {
         com.mojang.blaze3d.systems.RenderSystem.glBindBuffer(target, buffer.getAsInt());
     }
 
+    /** To 1.20.1 {@code RenderSystem.glBindVertexArray(id)} took the id from a supplier. */
+    public static void glBindVertexArray(java.util.function.Supplier<Integer> array) {
+        com.mojang.blaze3d.systems.RenderSystem.glBindVertexArray(array.get());
+    }
+
+    /** To 1.20.1 {@code clientChunkCache.drop(x, z)}: 1.21.1 takes the position as one object. */
+    public static void dropChunk(net.minecraft.client.multiplayer.ClientChunkCache chunks, int x, int z) {
+        chunks.drop(new net.minecraft.world.level.ChunkPos(x, z));
+    }
+
     /** 1.19.2 {@code combatTracker.getMob()}: the entity the tracker belongs to. */
     public static net.minecraft.world.entity.LivingEntity combatTrackerMob(net.minecraft.world.damagesource.CombatTracker tracker) {
         return tracker.mob;
@@ -759,14 +769,6 @@ public final class LinkGaps1192 {
             output.accept(r);
             Minecraft.getInstance().setScreen(last);
         }, dir.toPath(), title);
-    }
-
-    /** 1.19.2 {@code PlaceRecipe.placeRecipe(..., recipe, ...)}: 1.21.1 takes the recipe's holder and only reads the recipe from it. */
-    @SuppressWarnings({"unchecked", "rawtypes"})
-    public static void placeRecipe(net.minecraft.recipebook.PlaceRecipe place, int width, int height, int output,
-            net.minecraft.world.item.crafting.Recipe recipe, java.util.Iterator ingredients, int max) {
-        place.placeRecipe(width, height, output, new net.minecraft.world.item.crafting.RecipeHolder<>(
-                ResourceLocation.fromNamespaceAndPath("legacyconnector", "placed_recipe"), recipe), ingredients, max);
     }
 
     /**
@@ -871,10 +873,17 @@ public final class LinkGaps1192 {
         return (net.minecraft.world.level.Level) reader;
     }
 
-    /** 1.19.2's default {@code Fallable.getFallDamageSource()} (a falling-block source; 1.19.4 passes the falling entity): the source with no entity. */
+    /**
+     * 1.19.2's own {@code getFallDamageSource()} (1.19.4 passes the falling entity), as a source with no entity: an anvil's, a stalactite's
+     * ({@code PointedDripstoneBlock}), else {@code Fallable}'s falling block. No mod's method is above the caller, so the game's class decides.
+     */
     public static net.minecraft.world.damagesource.DamageSource superFallDamageSource(net.minecraft.world.level.block.Fallable fallable) {
         net.minecraft.server.MinecraftServer server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
-        return server == null ? null : server.overworld().damageSources().fallingBlock(null);
+        if (server == null) return null;
+        var sources = server.overworld().damageSources();
+        if (fallable instanceof net.minecraft.world.level.block.AnvilBlock) return sources.anvil(null);
+        if (fallable instanceof net.minecraft.world.level.block.PointedDripstoneBlock) return sources.fallingStalactite(null);
+        return sources.fallingBlock(null);
     }
 
     /** 1.19.2 {@code GameEvent.is(tag)}: the event's registry holder in the tag. */

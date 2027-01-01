@@ -10,6 +10,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
+import org.kylebeep.legacyconnector.util.Declared;
 
 /**
  * Balm 7 (1.20.1) networking over {@link LegacyLibChannel}. Balm 21 only registers and sends {@code CustomPacketPayload}s; a 1.20.1 mod registers
@@ -47,7 +48,7 @@ public final class BalmNetworkCompat {
     /** {@code DefaultContainer.serialize()} of Balm 7: Balm 21's takes the registry provider (item stacks are written with components). */
     public static net.minecraft.nbt.CompoundTag containerSerialize(Object container) {
         try {
-            return (net.minecraft.nbt.CompoundTag) container.getClass().getMethod("serialize", net.minecraft.core.HolderLookup.Provider.class).invoke(container, MigrateContext.provider());
+            return (net.minecraft.nbt.CompoundTag) Declared.publicMethod(container.getClass(), "serialize", net.minecraft.core.HolderLookup.Provider.class).invoke(container, MigrateContext.provider());
         } catch (ReflectiveOperationException e) {
             throw new IllegalStateException("Balm DefaultContainer.serialize is not available", e);
         }
@@ -56,7 +57,7 @@ public final class BalmNetworkCompat {
     /** {@code DefaultContainer.deserialize(tag)}. */
     public static void containerDeserialize(Object container, net.minecraft.nbt.CompoundTag tag) {
         try {
-            container.getClass().getMethod("deserialize", net.minecraft.nbt.CompoundTag.class, net.minecraft.core.HolderLookup.Provider.class).invoke(container, tag, MigrateContext.provider());
+            Declared.publicMethod(container.getClass(), "deserialize", net.minecraft.nbt.CompoundTag.class, net.minecraft.core.HolderLookup.Provider.class).invoke(container, tag, MigrateContext.provider());
         } catch (ReflectiveOperationException e) {
             throw new IllegalStateException("Balm DefaultContainer.deserialize is not available", e);
         }

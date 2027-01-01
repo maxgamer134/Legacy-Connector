@@ -8,6 +8,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.pattern.BlockInWorld;
 import net.neoforged.neoforge.common.ItemAbilities;
+import org.kylebeep.legacyconnector.v1_19_2.migrate.UsingTick1192;
 
 /**
  * Forge 36's {@code IForgeItem}/{@code IForgeItemStack} methods and the 1.16 {@code Item} fields that later versions renamed or moved into item
@@ -44,14 +45,14 @@ public final class Items1165 {
         return stack.getItem().getEnchantmentValue(stack);
     }
 
-    /** {@code item.onUsingTick(stack, entity, count)}: the vanilla per-tick use hook, which 1.17 merged it into. */
+    /** {@code item.onUsingTick(stack, entity, count)}: the item's own, else Forge's default. */
     public static void usingTick(Item item, ItemStack stack, LivingEntity entity, int count) {
-        item.onUseTick(entity.level(), entity, stack, count);
+        UsingTick1192.tick(item, stack, entity, count);
     }
 
     /** {@code stack.onUsingTick(entity, count)}. */
     public static void usingTick(ItemStack stack, LivingEntity entity, int count) {
-        stack.onUseTick(entity.level(), entity, count);
+        UsingTick1192.tick(stack.getItem(), stack, entity, count);
     }
 
     /** {@code super.onUsingTick(...)}: Forge's default did nothing. */
@@ -87,8 +88,14 @@ public final class Items1165 {
     public static void deserializeNBT(ItemStack stack, net.minecraft.nbt.CompoundTag tag) {
         if (stack.isEmpty() || tag == null) return;
         ItemStack read = org.kylebeep.legacyconnector.v1_20_1.migrate.ItemStackNbt.of(tag);
+        var bound = org.kylebeep.legacyconnector.core.data.CompatComponents.FORGE_CAPS;
+        var caps = bound.isBound() ? stack.get(bound.get()) : null;
         if (stack.getComponents() instanceof net.minecraft.core.component.PatchedDataComponentMap map)
             map.restorePatch(!read.isEmpty() && read.is(stack.getItem()) ? read.getComponentsPatch() : net.minecraft.core.component.DataComponentPatch.EMPTY);
+        if (!bound.isBound()) return;
+        // the capabilities took the saved data when the saved stack had any, and else kept what they had
+        if (caps != null && !stack.has(bound.get())) stack.set(bound.get(), caps);
+        else if (stack.has(bound.get())) legacyconnector.v1_20_1.Caps1201.readAgain(stack);
     }
 
     /** Bridge result of a Forge 36 {@code getBurnTime(stack)} override: -1 left the decision to the vanilla fuel list (the item's fuel data map entry). */

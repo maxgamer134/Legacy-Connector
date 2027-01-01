@@ -22,7 +22,7 @@ class WeakStackViews1122Test {
         WeakReference<Object> held = new WeakReference<>(view);
         NBTTagCompound tag = new NBTTagCompound();
         tag.setTag("part", new NBTTagCompound());
-        tag.mcc$owner = view;
+        tag.mcc$ownedBy(view);
         NBTTagCompound part = tag.getCompoundTag("part");
         view = null;
         tag = null;

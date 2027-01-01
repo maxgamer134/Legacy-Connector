@@ -9,8 +9,8 @@ import java.util.Map;
 import java.util.regex.Pattern;
 
 /**
- * Forge's adapter between {@code @Config} fields and config properties: mods that keep config classes of their own walk them with it. The
- * layer's own {@link ConfigManager} reads and writes the fields itself.
+ * Forge's adapter between {@code @Config} fields and config properties: mods that keep config classes of their own walk them with it, and
+ * so does {@link ConfigManager}.
  */
 public abstract class FieldWrapper implements IFieldWrapper {
     private static final java.util.Set<Class<?>> SIMPLE = TypeAdapters.mcc$types();

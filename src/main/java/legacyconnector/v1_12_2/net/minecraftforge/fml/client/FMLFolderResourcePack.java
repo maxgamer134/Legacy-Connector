@@ -6,6 +6,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import legacyconnector.v1_12_2.net.minecraft.client.resources.FolderResourcePack;
+import legacyconnector.v1_12_2.net.minecraftforge.fml.common.FMLContainerHolder;
 import legacyconnector.v1_12_2.net.minecraftforge.fml.common.ModContainer;
 
 /**

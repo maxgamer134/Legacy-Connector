@@ -37,7 +37,7 @@ public class ListenerList {
     public IEventListener[] getListeners(int id) {
         var bus = EventBus.mcc$byId(id);
         if (bus == null) return new IEventListener[0];
-        return mcc$listeners(bus.delegate.listenersFor(eventType));
+        return mcc$listeners(mcc$entries(bus, bus.delegate.listenersFor(eventType)));
     }
 
     static IEventListener[] mcc$listeners(java.util.List<org.kylebeep.legacyconnector.core.event.ReflectiveEventBus.ListenerView> views) {
@@ -60,12 +60,16 @@ public class ListenerList {
 
     public void unregister(int id, IEventListener listener) {
         var bus = EventBus.mcc$byId(id);
-        if (bus != null) bus.delegate.unregisterDirect(listener, eventType);
+        if (bus == null) return;
+        if (listener instanceof ASMEventHandler entry) bus.delegate.unregisterHandler(entry.mcc$handler, eventType);
+        bus.delegate.unregisterDirect(listener, eventType);
     }
 
     public static void unregisterAll(int id, IEventListener listener) {
         var bus = EventBus.mcc$byId(id);
-        if (bus != null) bus.unregister(listener);
+        if (bus == null) return;
+        if (listener instanceof ASMEventHandler entry) bus.delegate.unregisterHandler(entry.mcc$handler, null);
+        bus.unregister(listener);
     }
 
     public void unregisterAll(int id) {
@@ -76,5 +80,17 @@ public class ListenerList {
     public static void clearBusID(int id) {
         EventBus bus = EventBus.mcc$byId(id);
         if (bus != null) bus.mcc$clear();
+    }
+
+    /** Annotated handlers as Forge's {@link ASMEventHandler} entries; a listener a mod put into the list itself stays itself. */
+    private java.util.List<org.kylebeep.legacyconnector.core.event.ReflectiveEventBus.ListenerView> mcc$entries(EventBus bus,
+            java.util.List<org.kylebeep.legacyconnector.core.event.ReflectiveEventBus.ListenerView> views) {
+        return views.stream().map(view -> {
+            if (view.owner() instanceof IEventListener && view.name().equals(view.owner().getClass().getName())) return view;
+            EventPriority priority = EventPriority.values()[Math.max(0, Math.min(4, 4 - view.priority()))];
+            ASMEventHandler handler = ASMEventHandler.mcc$of(view.owner(), view.name(), eventType, bus.mcc$owner(view.owner()),
+                    view.invoker(), priority);
+            return new org.kylebeep.legacyconnector.core.event.ReflectiveEventBus.ListenerView(view.name(), view.priority(), handler, view.invoker());
+        }).toList();
     }
 }

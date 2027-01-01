@@ -30,6 +30,16 @@ public final class CallGapsClient1201 {
         return widget;
     }
 
+    /** 1.20.1's field {@code ImageWidget.imageLocation}. */
+    public static ResourceLocation imageLocation(ImageWidget widget) {
+        return widget instanceof ImageWidget.Texture t ? t.texture : widget instanceof ImageWidget.Sprite s ? s.sprite : null;
+    }
+
+    /** A write of {@code ImageWidget.imageLocation}: the widget draws the other picture. (A sprite widget is 1.21.1's own; no 1.20.1 code makes one.) */
+    public static void setImageLocation(ImageWidget widget, ResourceLocation texture) {
+        if (widget instanceof ImageWidget.Texture t) t.texture = texture;
+    }
+
     /** 1.20.1 {@code ServerData.pinged} (a ping was started for this entry): 1.21.1 keeps the ping's state; any state but the first means started. */
     public static boolean serverPinged(net.minecraft.client.multiplayer.ServerData data) {
         return data.state() != net.minecraft.client.multiplayer.ServerData.State.INITIAL;

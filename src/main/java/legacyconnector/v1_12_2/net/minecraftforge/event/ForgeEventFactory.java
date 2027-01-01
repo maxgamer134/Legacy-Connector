@@ -116,10 +116,14 @@ public class ForgeEventFactory {
         return p == null ? null : p.mcc$player();
     }
 
-    /** The chance each drop of a harvested block is kept (the drop list itself is the mod's). */
+    /** Posts {@code HarvestDropsEvent}, whose handlers may change the list; the chance each drop is kept. */
     public static float fireBlockHarvesting(List<ItemStack> drops, World world, BlockPos pos, IBlockState state, int fortune, float dropChance,
             boolean silkTouch, EntityPlayer player) {
-        return dropChance;
+        // a block's own drop method, run for the list of its drops: the game posts the event over that list
+        if (state != null && legacyconnector.v1_12_2.net.minecraft.block.Block.mcc$isListed(state.getBlock())) return dropChance;
+        var event = new legacyconnector.v1_12_2.net.minecraftforge.event.world.BlockEvent.HarvestDropsEvent(world, pos, state, fortune, dropChance, drops, player, silkTouch);
+        legacyconnector.v1_12_2.net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(event);
+        return event.getDropChance();
     }
 
     /** Asks the handlers of {@code PlayerSleepInBedEvent} whether the player may sleep; null leaves it to the game. Called by code that lies a player down itself. */
@@ -268,7 +272,8 @@ public class ForgeEventFactory {
             int extra = modern == null ? 0 : EventHooks.onItemExpire(modern);
             return extra > 0 ? extra : -1;
         }
-        return EventHooks.onItemExpire(modern);
+        int extra = EventHooks.onItemExpire(modern); // posts this version's event too
+        return extra > 0 ? extra : -1;
     }
 
     /** True when a mod stops the taming. */
@@ -301,7 +306,7 @@ public class ForgeEventFactory {
     /** The burn time mods give the stack (-1: the item's own). */
     public static int getItemBurnTime(ItemStack itemStack) {
         if (itemStack == null || itemStack.isEmpty()) return 0;
-        return EventHooks.getItemBurnTime(Stacks1122.toModern(itemStack), -1, null);
+        return org.kylebeep.legacyconnector.v1_12_2.bridge.Fuel1122.answer(itemStack, itemStack.getItem().getItemBurnTime(itemStack));
     }
 
     /** True when a mod stops the lightning bolt hitting the entity. */
@@ -587,12 +592,17 @@ public class ForgeEventFactory {
     /** The spawn finalization of a mob a spawner made: true when a mod took over. */
     public static boolean doSpecialSpawn(legacyconnector.v1_12_2.net.minecraft.entity.EntityLiving entity, World world, float x, float y, float z,
             legacyconnector.v1_12_2.net.minecraft.tileentity.MobSpawnerBaseLogic spawner) {
+        return mcc$specialSpawn(entity, world, x, y, z, spawner != null ? net.minecraft.world.entity.MobSpawnType.SPAWNER : net.minecraft.world.entity.MobSpawnType.NATURAL);
+    }
+
+    /** The same with what 1.21.1 asks besides, why the mob spawns: a mod of today that refuses natural spawns lets the mob of an egg be. */
+    public static boolean mcc$specialSpawn(legacyconnector.v1_12_2.net.minecraft.entity.EntityLiving entity, World world, float x, float y, float z,
+            net.minecraft.world.entity.MobSpawnType why) {
         var mob = mcc$mob(entity);
         var level = world == null ? null : world.mcc$access();
         if (mob == null || !(level instanceof net.minecraft.world.level.ServerLevelAccessor accessor)) return false;
         var event = new net.neoforged.neoforge.event.entity.living.FinalizeSpawnEvent(mob, accessor, x, y, z,
-                mcc$difficulty(accessor, mob.blockPosition()),
-                spawner != null ? net.minecraft.world.entity.MobSpawnType.SPAWNER : net.minecraft.world.entity.MobSpawnType.NATURAL, null, null);
+                mcc$difficulty(accessor, mob.blockPosition()), why, null, null);
         return net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(event).isCanceled();
     }
 
@@ -622,7 +632,7 @@ public class ForgeEventFactory {
             List<String> toolTip, legacyconnector.v1_12_2.net.minecraft.client.util.ITooltipFlag flags) {
         var event = new legacyconnector.v1_12_2.net.minecraftforge.event.entity.player.ItemTooltipEvent(itemStack, entityPlayer, toolTip,
                 flags != null && flags.isAdvanced());
-        mcc$bus().post(event);
+        org.kylebeep.legacyconnector.v1_12_2.bridge.EventBridge1122.post(event); // a handler that fails does not end the screen the tooltip is for
         return event;
     }
 
@@ -639,7 +649,8 @@ public class ForgeEventFactory {
         var sound = event.getSound() == null ? null : event.getSound().mcc$event();
         if (modern == null || sound == null || event.getCategory() == null) return event;
         var holder = net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.wrapAsHolder(sound);
-        var result = EventHooks.onPlaySoundAtEntity(modern, holder, event.getCategory().mcc$modern(), event.getVolume(), event.getPitch());
+        var result = org.kylebeep.legacyconnector.v1_12_2.entity.ForgeEvents1122.mcc$soundTold(modern, sound,
+                () -> EventHooks.onPlaySoundAtEntity(modern, holder, event.getCategory().mcc$modern(), event.getVolume(), event.getPitch()));
         if (result.isCanceled() || result.getSound() == null) {
             event.setCanceled(true);
             return event;

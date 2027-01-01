@@ -131,7 +131,7 @@ public class Potion extends IForgeRegistryEntry.Impl<Potion> {
         return modifier.getAmount() * (amplifier + 1);
     }
 
-    /** The modern effect of the same registry name (the vanilla effects), or null for mod potions. */
+    /** The modern effect made for a mod's potion, or the one of the same registry name (the vanilla effects); null for a potion never registered. */
     public net.minecraft.core.Holder<net.minecraft.world.effect.MobEffect> mcc$modern() {
         var own = org.kylebeep.legacyconnector.v1_12_2.entity.Effects1122.holder(this);
         if (own != null) return own;

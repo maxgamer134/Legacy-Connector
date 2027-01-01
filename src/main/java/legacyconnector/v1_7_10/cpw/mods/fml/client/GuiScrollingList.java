@@ -166,12 +166,18 @@ public abstract class GuiScrollingList {
         applyScrollLimits();
 
         var gui = RenderContext.gui();
-        if (gui == null) return;
+        if (gui == null) {
+            mcc$barNext();
+            mcc$drawn();
+            return;
+        }
         Tessellator tessellator = Tessellator.mcc$get$instance();
         boolean inWorld = Minecraft.mcc$get$theWorld(client) != null;
         if (inWorld) {
             drawGradientRect(left, top, right, bottom, 0xC0101010, 0xD0101010);
         } else {
+            legacyconnector.v1_7_10.org.lwjgl.opengl.GL11.glDisable(2896); // GL_LIGHTING
+            legacyconnector.v1_7_10.org.lwjgl.opengl.GL11.glDisable(2912); // GL_FOG
             Gui.mcc$drawOptionsBackground(left, top, right, bottom, (int) scrollDistance, 0x202020);
         }
         int baseY = top + 4 - (int) scrollDistance;
@@ -183,14 +189,15 @@ public abstract class GuiScrollingList {
                 int h = slotHeight - 4;
                 if (slotTop > bottom || slotTop + h < top) continue;
                 if (field_25123_p && isSelected(i)) {
-                    Gui.drawRect(boxLeft, slotTop - 2, boxRight, slotTop + h + 2, 0xFF808080);
-                    Gui.drawRect(boxLeft + 1, slotTop - 1, boxRight - 1, slotTop + h + 1, 0xFF000000);
+                    Gui.mcc$box(boxLeft, slotTop - 2, boxRight, slotTop + h + 2, 0xFF808080);
+                    Gui.mcc$box(boxLeft + 1, slotTop - 1, boxRight - 1, slotTop + h + 1, 0xFF000000);
                 }
                 drawSlot(i, boxRight, slotTop, h, tessellator);
             }
         } finally {
             gui.disableScissor();
         }
+        mcc$barNext();
         if (!inWorld) {
             overlayBackground(0, top);
             overlayBackground(bottom, listHeight);
@@ -206,6 +213,21 @@ public abstract class GuiScrollingList {
             gui.fill(scrollBarXStart, thumbTop, scrollBarXEnd - 1, thumbTop + thumb - 1, 0xFFC0C0C0);
         }
         func_27257_b(mouseX, mouseY);
+        mcc$drawn();
+    }
+
+    /** FML switched the depth test off and set the plain blend function before the edges and the scroll bar. */
+    private static void mcc$barNext() {
+        legacyconnector.v1_7_10.org.lwjgl.opengl.GL11.glDisable(2929);
+        legacyconnector.v1_7_10.org.lwjgl.opengl.GL11.glBlendFunc(770, 771);
+    }
+
+    /** What FML's list left behind, whatever its slots had set. */
+    private static void mcc$drawn() {
+        legacyconnector.v1_7_10.org.lwjgl.opengl.GL11.glEnable(3553); // GL_TEXTURE_2D
+        legacyconnector.v1_7_10.org.lwjgl.opengl.GL11.glShadeModel(7424);
+        legacyconnector.v1_7_10.org.lwjgl.opengl.GL11.glEnable(3008); // GL_ALPHA_TEST
+        legacyconnector.v1_7_10.org.lwjgl.opengl.GL11.glDisable(3042); // GL_BLEND
     }
 
     private int thumbHeight() {
@@ -223,6 +245,7 @@ public abstract class GuiScrollingList {
 
     protected void drawGradientRect(int x1, int y1, int x2, int y2, int colorTop, int colorBottom) {
         var gui = RenderContext.gui();
-        if (gui != null) gui.fillGradient(x1, y1, x2, y2, colorTop, colorBottom);
+        if (gui != null) Gui.mcc$gradient(gui, 0, x1, y1, x2, y2, colorTop, colorBottom);
+        else Gui.mcc$gradientDone();
     }
 }

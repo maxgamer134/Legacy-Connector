@@ -9,4 +9,9 @@ public interface ChunkViewAnchor {
     Object mcc$anchoredView();
 
     void mcc$anchorView(Object view);
+
+    /** 1.12.2's view of a server's chunk. A client's lies with the chunk's capabilities. */
+    Object mcc$anchoredView1122();
+
+    void mcc$anchorView1122(Object view);
 }

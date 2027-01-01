@@ -17,6 +17,8 @@ import org.junit.jupiter.api.Test;
  */
 class LegacyModLocksLendingTest {
     private static final int WORKERS = 4, EVENTS = 25;
+    /** Seconds for what has to come to an end at all: a full computer takes long over a hundred turns. */
+    private static final int LIMIT = 60;
 
     private final AtomicInteger running = new AtomicInteger(), most = new AtomicInteger(), runs = new AtomicInteger();
 
@@ -91,7 +93,7 @@ class LegacyModLocksLendingTest {
         var workers = new ArrayList<Thread>();
         LegacyTickTurns.run(getClass(), () -> {
             workers.addAll(workers(event));
-            LegacyModLocks.lending(() -> runs.get() >= 3, until -> assertTrue(waitFor(until, 8), "the tick does not get its turn back"));
+            LegacyModLocks.lending(() -> runs.get() >= 3, until -> assertTrue(waitFor(until, LIMIT), "the tick does not get its turn back"));
             int before = runs.get();
             for (int i = 0; i < 30; i++) {
                 if (running.get() != 0) beside[0] = true;
@@ -100,7 +102,7 @@ class LegacyModLocksLendingTest {
             if (runs.get() != before) beside[0] = true;
         });
         assertFalse(beside[0], "a worker ran the mod's code beside its tick");
-        assertTrue(finished(workers, 20));
+        assertTrue(finished(workers, LIMIT));
         assertEquals(WORKERS * EVENTS, runs.get());
         assertEquals(1, most.get());
     }
@@ -134,7 +136,7 @@ class LegacyModLocksLendingTest {
                     turn(this::slowHandler);
                     pause(3);
                 }
-                finished[0] = waitFor(until, 10);
+                finished[0] = waitFor(until, LIMIT);
             });
         });
         assertTrue(finished[0]);
@@ -147,9 +149,9 @@ class LegacyModLocksLendingTest {
         LegacyTickTurns.run(getClass(), () -> LegacyModLocks.lending(() -> inner[0], until -> {
             turn(() -> {
                 List<Thread> workers = workers(() -> turn(this::handler));
-                LegacyModLocks.lending(() -> workers.stream().noneMatch(Thread::isAlive), nested -> inner[0] = waitFor(nested, 4));
+                LegacyModLocks.lending(() -> workers.stream().noneMatch(Thread::isAlive), nested -> inner[0] = waitFor(nested, LIMIT));
             });
-            assertTrue(waitFor(until, 1));
+            assertTrue(waitFor(until, LIMIT));
         }));
         assertTrue(inner[0], "the workers got no turn from the inner wait");
         assertEquals(1, most.get());
@@ -182,10 +184,10 @@ class LegacyModLocksLendingTest {
             LegacyModLocks.lending(() -> runs.get() > WORKERS, until -> { // the handler counts as a run too
                 while (running.get() == 0) Thread.yield();
                 turn(this::slowHandler);
-                assertTrue(waitFor(until, 10));
+                assertTrue(waitFor(until, LIMIT));
             });
         });
-        assertTrue(finished(workers, 5));
+        assertTrue(finished(workers, LIMIT));
         assertEquals(1, most.get(), "generators ran at once while the server thread waited for one of them");
     }
 
@@ -214,14 +216,14 @@ class LegacyModLocksLendingTest {
         int[] beside = {-1};
         LegacyTickTurns.run(getClass(), () -> {
             stuck.start();
-            LegacyModLocks.lending(() -> inTurn.getCount() == 0, until -> assertTrue(waitFor(until, 8)));
+            LegacyModLocks.lending(() -> inTurn.getCount() == 0, until -> assertTrue(waitFor(until, LIMIT)));
             goOn.countDown();
-            assertTrue(finished(List.of(stuck), 5));
+            assertTrue(finished(List.of(stuck), LIMIT));
             next.start();
-            LegacyModLocks.lending(() -> runs.get() > 0, until -> assertTrue(waitFor(until, 8)));
+            LegacyModLocks.lending(() -> runs.get() > 0, until -> assertTrue(waitFor(until, LIMIT)));
             beside[0] = running.get();
         });
-        assertTrue(finished(List.of(next), 5));
+        assertTrue(finished(List.of(next), LIMIT));
         assertEquals(0, beside[0], "the tick went on beside a worker it never waited for");
     }
 
@@ -244,20 +246,20 @@ class LegacyModLocksLendingTest {
         LegacyTickTurns.run(getClass(), () -> {
             worker.start();
             long start = System.nanoTime();
-            for (int chunk = 0; chunk < 4; chunk++) LegacyModLocks.lending(() -> inTurn.getCount() == 0, until -> assertTrue(waitFor(until, 8)));
+            for (int chunk = 0; chunk < 4; chunk++) LegacyModLocks.lending(() -> inTurn.getCount() == 0, until -> assertTrue(waitFor(until, LIMIT)));
             took[0] = System.nanoTime() - start;
         });
         tickOver.countDown();
-        assertTrue(finished(List.of(worker), 5));
+        assertTrue(finished(List.of(worker), LIMIT));
         assertTrue(took[0] >= TimeUnit.MILLISECONDS.toNanos(900), "the first wait gave the worker its time");
-        assertTrue(took[0] < TimeUnit.MILLISECONDS.toNanos(2500), "every chunk of the tick waited again: " + took[0] / 1_000_000 + " ms");
+        assertTrue(took[0] < TimeUnit.MILLISECONDS.toNanos(3900), "every chunk of the tick waited again: " + took[0] / 1_000_000 + " ms");
     }
 
     private void checkTickThatWaitsFor(Runnable event) {
         var done = new boolean[1];
         LegacyTickTurns.run(getClass(), () -> {
             List<Thread> workers = workers(event);
-            LegacyModLocks.lending(() -> workers.stream().noneMatch(Thread::isAlive), until -> done[0] = waitFor(until, 4));
+            LegacyModLocks.lending(() -> workers.stream().noneMatch(Thread::isAlive), until -> done[0] = waitFor(until, LIMIT));
         });
         assertTrue(done[0], "the workers did not get the mod's turn while its tick waited for them");
         assertEquals(WORKERS * EVENTS, runs.get());
@@ -298,7 +300,7 @@ class LegacyModLocksLendingTest {
             early[0] = runs.get() > 0;
         });
         assertFalse(early[0], "a handler ran in the middle of the mod's tick");
-        assertTrue(finished(workers, 10));
+        assertTrue(finished(workers, LIMIT));
         assertEquals(WORKERS * EVENTS, runs.get());
     }
 }

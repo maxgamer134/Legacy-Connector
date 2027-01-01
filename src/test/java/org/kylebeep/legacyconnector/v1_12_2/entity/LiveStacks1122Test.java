@@ -47,6 +47,38 @@ class LiveStacks1122Test {
         }
     }
 
+    /** A mod takes one of five while the game adds four to the same slot: eight, for both. */
+    @Test
+    void whatTheGameAddedMeanwhileIsSeenToo() {
+        Object owner = new Object();
+        Slot slot = new Slot(new ItemStack(Items.STICK, 5));
+        try {
+            LiveStacks1122.view(owner, "hand", slot).shrink(1);
+            slot.stack.grow(4);
+            assertEquals(8, LiveStacks1122.view(owner, "hand", slot).getCount());
+            assertEquals(8, slot.stack.getCount());
+            LiveStacks1122.view(owner, "hand", slot).shrink(2);
+            assertEquals(6, LiveStacks1122.view(owner, "hand", slot).getCount());
+            assertEquals(6, slot.stack.getCount());
+        } finally {
+            LiveStacks1122.forget(owner, "hand");
+        }
+    }
+
+    /** 1.12.2 had no upper limit for a stack that grows in place: a hand with 64 that takes 3 more holds 67. */
+    @Test
+    void aStackGrownAboveAFullOneLosesNothing() {
+        Object owner = new Object();
+        Slot slot = new Slot(new ItemStack(Items.STICK, 64));
+        try {
+            LiveStacks1122.view(owner, "hand", slot).grow(3);
+            assertEquals(67, LiveStacks1122.view(owner, "hand", slot).getCount());
+            assertEquals(67, slot.stack.getCount());
+        } finally {
+            LiveStacks1122.forget(owner, "hand");
+        }
+    }
+
     /** A mod takes the held stack, then calls the game's part of its item's method, which wears the hoe or counts the block down. */
     @Test
     void theStackAModTookIsTheOneTheGamesPartChanges() {
@@ -71,6 +103,21 @@ class LiveStacks1122Test {
         } finally {
             LiveStacks1122.forget(owner, "hand");
             LiveStacks1122.forget(owner, "off");
+        }
+    }
+
+    @Test
+    void aNewStackShowsTheWearOfTheSlotItWasPutInto() {
+        Object owner = new Object();
+        Slot slot = new Slot(ItemStack.EMPTY);
+        try {
+            var tool = org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.fromModern(new ItemStack(Items.IRON_HOE));
+            LiveStacks1122.put(owner, "hand", slot, tool);
+            slot.stack.setDamageValue(3); // the game's own wear, before anybody reads the slot
+            assertEquals(3, tool.getItemDamage());
+            assertSame(tool, LiveStacks1122.view(owner, "hand", slot));
+        } finally {
+            LiveStacks1122.forget(owner, "hand");
         }
     }
 

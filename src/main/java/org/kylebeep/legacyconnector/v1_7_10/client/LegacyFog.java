@@ -46,8 +46,64 @@ public final class LegacyFog {
     private static float worldEnd = Float.NaN;
     private static float worldDensity = Float.NaN;
     private static int worldMode = -1;
+    /** The fog colour a legacy renderer worked out for a view of its own ({@code updateFogColor}), until the outermost legacy context ends. */
+    private static float[] viewColor;
+
+    public static void viewColor(float r, float g, float b) {
+        viewColor = new float[] {r, g, b, 1.0F};
+    }
+
+    /** The colour of the legacy view's fog, or null: the frame's. */
+    public static float[] viewColor() {
+        return viewColor;
+    }
+
+    /** Sets the range the game's fog renderer answers ({@code RenderSystem}'s fog start and end) with the calls 1.12.2's {@code setupFog} made. */
+    public static void setRange(float start, float end) {
+        boolean exp2 = start == org.kylebeep.legacyconnector.core.glsl.ExpFogSource.MARK_EXP2;
+        if ((exp2 || start == org.kylebeep.legacyconnector.core.glsl.ExpFogSource.MARK_EXP) && end > 0.0F) {
+            fog(GL_FOG_MODE, exp2 ? GL_EXP2 : GL_EXP);
+            worldMode = skyMode; // the view's own density counts, also when the frame's event set the same mode
+            fog(GL_FOG_DENSITY, (exp2 ? org.kylebeep.legacyconnector.core.glsl.ExpFogSource.END_EXP2 : org.kylebeep.legacyconnector.core.glsl.ExpFogSource.END_EXP) / end);
+            return;
+        }
+        fog(GL_FOG_MODE, 0x2601); // GL_LINEAR
+        fog(GL_FOG_START, start);
+        fog(GL_FOG_END, end);
+    }
+
+    /** Runs what the game's own renderer draws for legacy code under the fog that code has set ({@link #worldFog}); the frame's fog comes back after. */
+    public static void under(Runnable draw) {
+        WorldFog own = worldFog();
+        if (own == null) {
+            draw.run();
+            return;
+        }
+        float start = com.mojang.blaze3d.systems.RenderSystem.getShaderFogStart(), end = com.mojang.blaze3d.systems.RenderSystem.getShaderFogEnd();
+        float[] c = com.mojang.blaze3d.systems.RenderSystem.getShaderFogColor().clone();
+        var shape = com.mojang.blaze3d.systems.RenderSystem.getShaderFogShape();
+        try {
+            if (own.mode() == 3) {
+                if (!Float.isNaN(own.start())) com.mojang.blaze3d.systems.RenderSystem.setShaderFogStart(own.start());
+                if (!Float.isNaN(own.end())) com.mojang.blaze3d.systems.RenderSystem.setShaderFogEnd(own.end());
+            } else {
+                float[] range = org.kylebeep.legacyconnector.core.glsl.ExpFogSource.range(own.mode() == 5, Float.isNaN(own.density()) ? 1.0F : own.density());
+                com.mojang.blaze3d.systems.RenderSystem.setShaderFogStart(range[0]);
+                com.mojang.blaze3d.systems.RenderSystem.setShaderFogEnd(range[1]);
+                com.mojang.blaze3d.systems.RenderSystem.setShaderFogShape(com.mojang.blaze3d.shaders.FogShape.SPHERE);
+            }
+            if (!Float.isNaN(own.r())) com.mojang.blaze3d.systems.RenderSystem.setShaderFogColor(own.r(), own.g(), own.b(), 1.0F);
+            draw.run();
+        } finally {
+            com.mojang.blaze3d.systems.RenderSystem.setShaderFogStart(start);
+            com.mojang.blaze3d.systems.RenderSystem.setShaderFogEnd(end);
+            com.mojang.blaze3d.systems.RenderSystem.setShaderFogColor(c[0], c[1], c[2], c[3]);
+            com.mojang.blaze3d.systems.RenderSystem.setShaderFogShape(shape);
+        }
+    }
 
     public static void resetWorld() {
+        viewColor = null;
         worldColor = null;
         worldStart = worldEnd = worldDensity = Float.NaN;
         worldMode = -1;
@@ -56,6 +112,13 @@ public final class LegacyFog {
     /** The fog legacy code set for its own world geometry, or null when it set none (the frame's fog applies). */
     public static WorldFog worldFog() {
         float[] c = worldColor;
+        int worldMode = LegacyFog.worldMode;
+        float worldDensity = LegacyFog.worldDensity;
+        if ((worldMode >= 0 || !Float.isNaN(worldDensity) || c != null) && (worldMode < 0 || Float.isNaN(worldDensity)) && frameExp()) {
+            // what the code left as it was in the frame's exponential fog
+            if (worldMode < 0) worldMode = frameMode();
+            if (Float.isNaN(worldDensity)) worldDensity = frameDensity();
+        }
         // the density counts in the exponential modes only, and a linear fog of the frame's own range is the frame's fog
         if (c == null && worldMode != GL_EXP && worldMode != GL_EXP2 && Float.isNaN(worldStart) && Float.isNaN(worldEnd)) return null;
         int mode = worldMode == GL_EXP ? 4 : worldMode == GL_EXP2 ? 5 : 3;
@@ -103,6 +166,15 @@ public final class LegacyFog {
 
     private LegacyFog() {}
 
+    /**
+     * Whether the frame has the ordinary fog of the distance. Only there the old game's {@code setupFog} posted {@code RenderFogEvent}: inside water or
+     * lava and with Blindness it set that fog itself and asked nobody (Darkness, which came later, counts as Blindness here).
+     */
+    public static boolean ofDistance(net.minecraft.world.level.material.FogType type, net.minecraft.world.entity.Entity viewer) {
+        return type == net.minecraft.world.level.material.FogType.NONE && !(viewer instanceof net.minecraft.world.entity.LivingEntity living
+                && (living.hasEffect(net.minecraft.world.effect.MobEffects.BLINDNESS) || living.hasEffect(net.minecraft.world.effect.MobEffects.DARKNESS)));
+    }
+
     public static void begin() {
         capturing = true;
         start = Float.NaN;
@@ -111,11 +183,57 @@ public final class LegacyFog {
         mode = -1;
     }
 
+    /** The mode and the density the frame's fog events left in GL, as mods read them back during the world: NaN and -1 while none set any. */
+    private static float eventDensity = Float.NaN;
+    private static int eventMode = -1;
+
+    /** Both old games set the mode before every fog and the density only with an exponential one: a density stays until the next, a mode does not. */
     public static void end() {
+        if (capturing) {
+            if (!Float.isNaN(density)) {
+                eventDensity = density;
+                densityGiven = true;
+            }
+            eventMode = mode;
+            eventsRan = true;
+        }
         capturing = false;
     }
 
-    /** What {@code glGet} answers for a fog parameter: the legacy code's own, else the frame's (linear, as the old game's world fog; GL's density of 1). */
+    /** What the frame's fog is made of until {@link #settled}: the density inside a mod's fluid, and what its events said. */
+    private static float fluidDensity = Float.NaN;
+    private static boolean densityGiven, eventsRan;
+
+    /** The viewer is in a mod's fluid: {@code setupFog} set exponential fog of this density, which GL kept after the world was drawn. */
+    public static void inFluid(float value) {
+        fluidDensity = value;
+    }
+
+    /** After all of the fog event, which comes for every fog the game sets: what GL is left with. */
+    public static void settled(net.neoforged.neoforge.client.event.ViewportEvent.RenderFog e) {
+        settle();
+    }
+
+    static void settle() {
+        if (!Float.isNaN(fluidDensity)) {
+            if (!densityGiven) {
+                eventDensity = fluidDensity;
+                eventMode = GL_EXP;
+            }
+        } else if (!eventsRan) {
+            eventMode = -1;
+        }
+        fluidDensity = Float.NaN;
+        densityGiven = eventsRan = false;
+    }
+
+    /** The density of the frame's exponential fog, given by the FogDensity event (both old games handed it to GL). */
+    public static void setExpDensity(net.neoforged.neoforge.client.event.ViewportEvent.RenderFog e, float value) {
+        density = value;
+        setExp(e, value);
+    }
+
+    /** What {@code glGet} answers for a fog parameter: the legacy code's own, else the frame's (linear with GL's density of 1, exponential inside a fluid or by an event). */
     static float current(int pname) {
         float own = switch (pname) {
             case GL_FOG_START -> capturing ? start : worldStart;
@@ -128,9 +246,48 @@ public final class LegacyFog {
         return switch (pname) {
             case GL_FOG_START -> frame ? com.mojang.blaze3d.systems.RenderSystem.getShaderFogStart() : 0.0F;
             case GL_FOG_END -> frame ? com.mojang.blaze3d.systems.RenderSystem.getShaderFogEnd() : 1.0F;
-            case GL_FOG_DENSITY -> 1.0F;
-            default -> 0x2601; // GL_LINEAR
+            case GL_FOG_DENSITY -> frame ? frameDensity() : 1.0F;
+            default -> frame ? frameMode() : 0x2601; // GL_LINEAR
         };
+    }
+
+    /** The mode of the frame's fog: exponential inside a fluid, whose range is marked for it ({@link #setExp}), else what the frame's events left. */
+    private static int frameMode() {
+        float start = com.mojang.blaze3d.systems.RenderSystem.getShaderFogStart();
+        return start == org.kylebeep.legacyconnector.core.glsl.ExpFogSource.MARK_EXP ? GL_EXP : start == org.kylebeep.legacyconnector.core.glsl.ExpFogSource.MARK_EXP2 ? GL_EXP2 : eventMode >= 0 ? eventMode : 0x2601;
+    }
+
+    private static boolean frameExp() {
+        float start = com.mojang.blaze3d.systems.RenderSystem.getShaderFogStart();
+        return start == org.kylebeep.legacyconnector.core.glsl.ExpFogSource.MARK_EXP || start == org.kylebeep.legacyconnector.core.glsl.ExpFogSource.MARK_EXP2;
+    }
+
+    /** The density of the frame's exponential fog, which its range stands for; outside one the last density an event gave, GL's own of 1 before any. */
+    private static float frameDensity() {
+        if (!frameExp()) return Float.isNaN(eventDensity) ? 1.0F : eventDensity;
+        float ranged = (frameMode() == GL_EXP2 ? org.kylebeep.legacyconnector.core.glsl.ExpFogSource.END_EXP2 : org.kylebeep.legacyconnector.core.glsl.ExpFogSource.END_EXP) / com.mojang.blaze3d.systems.RenderSystem.getShaderFogEnd();
+        return Math.abs(eventDensity - ranged) < ranged * 1.0E-4F ? eventDensity : ranged; // without the rounding
+    }
+
+    public static final int GL_COLOR_CLEAR_VALUE = 0x0C22;
+    private static float[] clearColor;
+
+    /**
+     * GL's clear colour as the old game left it: the frame's fog colour, or what legacy code set since. The modern game clears its other targets with black in
+     * between, so the real value says nothing.
+     */
+    public static void keepClearColor(float red, float green, float blue, float alpha) {
+        clearColor = new float[] {red, green, blue, alpha};
+    }
+
+    /** {@code EntityRenderer.updateFogColor} ended with {@code glClearColor} of the frame's fog colour in both games; sky renderers read it back. */
+    public static void keepFogColor(net.neoforged.neoforge.client.event.ViewportEvent.ComputeFogColor e) {
+        keepClearColor(e.getRed(), e.getGreen(), e.getBlue(), 0.0F);
+    }
+
+    /** The kept clear colour, or null before any was set. */
+    public static float[] clearColor() {
+        return clearColor;
     }
 
     /** {@code glGetFloat(GL_FOG_COLOR, buffer)}. */
@@ -154,8 +311,14 @@ public final class LegacyFog {
                     skyEnd = value;
                     worldEnd = value == com.mojang.blaze3d.systems.RenderSystem.getShaderFogEnd() ? Float.NaN : value;
                 }
-                case GL_FOG_DENSITY -> skyDensity = worldDensity = value;
-                case GL_FOG_MODE -> skyMode = worldMode = (int) value;
+                case GL_FOG_DENSITY -> {
+                    skyDensity = value;
+                    worldDensity = frameExp() && value == frameDensity() ? Float.NaN : value;
+                }
+                case GL_FOG_MODE -> {
+                    skyMode = (int) value;
+                    worldMode = (frameExp() || eventMode >= 0) && skyMode == frameMode() ? -1 : skyMode;
+                }
                 default -> {
                 }
             }

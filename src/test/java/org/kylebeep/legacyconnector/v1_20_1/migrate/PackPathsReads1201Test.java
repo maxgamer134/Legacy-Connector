@@ -107,4 +107,36 @@ class PackPathsReads1201Test {
         assertEquals(java.util.List.of("occultism:recipes/miner/ores/thorium_ore.json", "occultism:recipe/miner/ores/thorium_ore.json",
                 "mod:tags/item/gems.json"), seen);
     }
+
+    private static net.minecraft.server.packs.resources.ResourceManager manager(Map<String, java.util.List<Resource>> files) {
+        return (net.minecraft.server.packs.resources.ResourceManager) java.lang.reflect.Proxy.newProxyInstance(PackPathsReads1201Test.class.getClassLoader(),
+                new Class<?>[] {net.minecraft.server.packs.resources.ResourceManager.class}, (self, method, args) -> {
+                    boolean stacks = method.getName().equals("listResourceStacks");
+                    if (!stacks && !method.getName().equals("listResources")) throw new UnsupportedOperationException(method.getName());
+                    Map<ResourceLocation, Object> out = new java.util.HashMap<>();
+                    files.forEach((name, all) -> {
+                        ResourceLocation loc = ResourceLocation.parse(name);
+                        @SuppressWarnings("unchecked") var filter = (java.util.function.Predicate<ResourceLocation>) args[1];
+                        if (loc.getPath().startsWith(args[0] + "/") && filter.test(loc)) out.put(loc, stacks ? all : all.get(all.size() - 1));
+                    });
+                    return out;
+                });
+    }
+
+    /** A mod's own listing by the folder's old name (a hook of the game's scan is handed that name too): today's folder, in the old spelling, so its id is cut out right. */
+    @Test
+    void aLegacyFolderIsListedFromTheModernOne() {
+        ResourceLocation chest = ResourceLocation.parse("mod:loot_tables/chests/a.json"), own = ResourceLocation.parse("mod:loot_tables/b.json");
+        var m = manager(Map.of("mod:loot_table/chests/a.json", java.util.List.of(OLD, TEMPLATE), "mod:loot_tables/b.json", java.util.List.of(OLD),
+                "mod:loot_tables/chests/a.json", java.util.List.of(OLD), "mod:loot_table/readme.txt", java.util.List.of(OLD), "mod:lang/a.json", java.util.List.of(OLD)));
+        var converter = net.minecraft.resources.FileToIdConverter.json("loot_tables");
+        Map<ResourceLocation, Resource> found = PackPaths1201.listMatchingResources(converter, m);
+        assertEquals(Map.of(chest, TEMPLATE, own, OLD), found);
+        assertEquals(ResourceLocation.parse("mod:chests/a"), converter.fileToId(chest));
+        assertEquals(Map.of(chest, java.util.List.of(OLD, OLD, TEMPLATE), own, java.util.List.of(OLD)), PackPaths1201.listMatchingResourceStacks(converter, m));
+        assertEquals(found, org.kylebeep.legacyconnector.v1_19_2.migrate.Packs1192.listResources(m, "loot_tables/", loc -> loc.getPath().endsWith(".json")));
+        assertEquals(java.util.Set.of(chest, own),
+                org.kylebeep.legacyconnector.v1_19_2.migrate.Packs1192.listResourceStacks(m, "loot_tables/", loc -> loc.getPath().endsWith(".json")).keySet());
+        assertEquals(java.util.Set.of(ResourceLocation.parse("mod:lang/a.json")), PackPaths1201.listResources(m, "lang", loc -> true).keySet());
+    }
 }

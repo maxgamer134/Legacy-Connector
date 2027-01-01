@@ -68,7 +68,7 @@ public final class ForwardCalls {
                 } else if (insn instanceof FieldInsnNode f && f.getOpcode() == Opcodes.GETSTATIC) {
                     // G owner field desc sfield newOwner newField: a static the shim lacks is another class's static (Vec3.fakePool -> Vec3Pool.INSTANCE)
                     String[] rule = findField(f, table, norm);
-                    if (rule != null && rule[4].equals("sfield") && rule.length >= 7) {
+                    if (rule != null && rule[4].equals("sfield") && rule.length >= 7 && !ownStatic(f, table, norm)) {
                         FieldInsnNode target = new FieldInsnNode(Opcodes.GETSTATIC, norm.link(rule[5]), rule[6], f.desc);
                         method.instructions.set(f, target);
                         insn = target;
@@ -105,6 +105,18 @@ public final class ForwardCalls {
             spill.close();
         }
         return count;
+    }
+
+    /** True when a class of the mod between the named one and the row's declares the static field itself: the JVM takes the nearest. */
+    private static boolean ownStatic(FieldInsnNode f, ForwardMembers table, Normalizer norm) {
+        String desc = norm.strip(f.desc);
+        for (String c = f.owner; c != null && table.fieldCallRule(norm.strip(c), f.name, desc) == null;) {
+            ClassInfo info = norm.hierarchy.find(c);
+            if (info == null) return false;
+            if (info.hasField(f.name, f.desc)) return true;
+            c = info.superName;
+        }
+        return false;
     }
 
     // ------------------------------------------------------------------ calls

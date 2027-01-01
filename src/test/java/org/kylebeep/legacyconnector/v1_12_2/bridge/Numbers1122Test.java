@@ -181,12 +181,14 @@ class Numbers1122Test {
         for (boolean open : new boolean[] {false, true}) {
             if (open) lane.use(lane.build(Map.of(), false), true);
             for (var m : BuiltInRegistries.ITEM) {
+                if (!BuiltInRegistries.ITEM.getKey(m).getNamespace().equals("minecraft")) continue; // what other tests registered
                 Item i = modern(m);
                 if (i == null || m == net.minecraft.world.item.Items.AIR) continue;
                 int n = Item.getIdFromItem(i);
                 if (n <= 0 || n >= 32000 || Item.getItemById(n) != i) wrong.add("item " + m + " " + n + " " + open);
             }
             for (var m : BuiltInRegistries.BLOCK) {
+                if (!BuiltInRegistries.BLOCK.getKey(m).getNamespace().equals("minecraft")) continue; // what other tests registered
                 var state = StatesBridge1122.toLegacy(m.defaultBlockState());
                 if (state == null || state.getBlock() == Blocks.AIR) continue;
                 int n = Block.getIdFromBlock(state.getBlock());
@@ -404,6 +406,7 @@ class Numbers1122Test {
         lane.use(lane.build(Map.of(), true), false);
         List<String> wrong = new ArrayList<>();
         for (var m : BuiltInRegistries.BLOCK) {
+            if (!BuiltInRegistries.BLOCK.getKey(m).getNamespace().equals("minecraft")) continue; // what other tests registered
             var state = StatesBridge1122.toLegacy(m.defaultBlockState());
             if (state == null || state.getBlock() == Blocks.AIR) continue;
             int n = Block.getIdFromBlock(state.getBlock());

@@ -23,6 +23,7 @@ import net.minecraft.world.level.block.state.properties.IntegerProperty;
  */
 public interface Legacy1122Block extends Legacy1122BlockHostBase, net.minecraft.world.level.block.BonemealableBlock,
         org.kylebeep.legacyconnector.core.HostedBeds.Host, org.kylebeep.legacyconnector.core.BeyondCell, org.kylebeep.legacyconnector.core.SolidFaces,
+        org.kylebeep.legacyconnector.core.RayPassed, org.kylebeep.legacyconnector.core.FluidProof,
         net.minecraft.world.level.block.Fallable {
     IntegerProperty META = Legacy1122BlockCore.META;
 
@@ -35,11 +36,6 @@ public interface Legacy1122Block extends Legacy1122BlockHostBase, net.minecraft.
         return Legacy1122BlockCore.overrides(obj, name, params);
     }
 
-    /** Whether the block's class answers {@code collisionRayTrace} itself (the hit then carries what the mod's ray tracer found: sub-hit indices, cuboids). */
-    static boolean mcc$tracesOwnRays(Block block) {
-        return Legacy1122BlockCore.mcc$tracesOwnRays(block);
-    }
-
     /** Whether the block answers its boxes by position: the game's cached shape, made without a world, does not tell their height then. */
     @Override
     default boolean mayCollideBeyondCell() {
@@ -48,9 +44,33 @@ public interface Legacy1122Block extends Legacy1122BlockHostBase, net.minecraft.
     }
 
     @Override
+    default boolean mcc$passedByRays(BlockState state, boolean liquids) {
+        Legacy1122BlockCore core = mcc$core();
+        return core != null && core.mcc$passedByRays(state, liquids);
+    }
+
+    @Override
+    default boolean mcc$fluidProof(BlockState state, net.minecraft.world.level.material.Fluid fluid) {
+        Legacy1122BlockCore core = mcc$core();
+        return core != null && core.mcc$fluidProof(state, fluid);
+    }
+
+    @Override
+    default boolean mcc$waterMaterial(BlockState state) {
+        Legacy1122BlockCore core = mcc$core();
+        return core != null && core.mcc$waterMaterial(state);
+    }
+
+    @Override
     default Boolean mcc$sideSolid(BlockState state, net.minecraft.world.level.BlockGetter getter, net.minecraft.core.BlockPos pos, net.minecraft.core.Direction face) {
         Legacy1122BlockCore core = mcc$core();
         return core == null ? null : core.mcc$sideSolid(state, getter, pos, face);
+    }
+
+    @Override
+    default Boolean mcc$forgeSideSolid(BlockState state, net.minecraft.world.level.BlockGetter getter, net.minecraft.core.BlockPos pos, net.minecraft.core.Direction face) {
+        Legacy1122BlockCore core = mcc$core();
+        return core == null ? null : core.mcc$forgeSideSolid(state, getter, pos, face);
     }
 
     @Override

@@ -86,6 +86,29 @@ public final class RecipeBridge {
         return idOf.get(source);
     }
 
+    /** The registration behind each id of the last generated pack. */
+    private static volatile Map<ResourceLocation, Spec> specOf = Map.of();
+
+    private static Object source(Spec spec) {
+        return switch (spec) {
+            case Shaped s -> s.source;
+            case Shapeless s -> s.source;
+            case Smelting s -> s.source;
+            case Custom c -> c.source;
+        };
+    }
+
+    /** The legacy recipe object (or smelting input key) the recipe of this id was generated from, or null for one of another origin. */
+    public static Object sourceOf(ResourceLocation id) {
+        Spec spec = specOf.get(id);
+        return spec == null ? null : source(spec);
+    }
+
+    /** Whether the id is the copy of a smelting entry that is no longer in the legacy list. */
+    public static boolean smeltingGone(ResourceLocation id, Map<?, ?> list) {
+        return specOf.get(id) instanceof Smelting s && !list.containsKey(s.source) && !smeltingEntries(list).contains(entry(s.input, s.output));
+    }
+
     /** The position of every translated crafting recipe in the legacy recipe list, by id. */
     public static Map<ResourceLocation, Integer> listOrder() {
         Map<ResourceLocation, Integer> out = new java.util.HashMap<>();
@@ -322,6 +345,46 @@ public final class RecipeBridge {
         if (output != null && !pattern.isEmpty()) RECIPES.add(new Shaped(owner(), source, output.copy(), pattern, key, live ? addCustom(source) : -1));
     }
 
+    /** The ore recipe behind a listed recipe object (itself, or what a recipe viewer's wrapper holds), else the object. */
+    private static Object oreRecipe(Object source) {
+        if (source instanceof IRecipe r && !(r instanceof ShapedOreRecipe) && r.getClass().getName().contains(".nei.") && wrapped(r) instanceof ShapedOreRecipe inner) return inner;
+        return source;
+    }
+
+    /** The spec with what a mod wrote into the recipe's {@code getInput()} since it was made; matching code reads the same array. */
+    private static Shaped asWritten(Shaped s) {
+        if (!(oreRecipe(s.source) instanceof ShapedOreRecipe r)) return s;
+        Object[] input = r.mcc$writtenInput();
+        if (input == null) return s;
+        int width = r.mcc$width();
+        List<String> pattern = new ArrayList<>();
+        Map<Character, Object> key = new LinkedHashMap<>();
+        for (int y = 0; y < r.mcc$height(); y++) {
+            StringBuilder row = new StringBuilder();
+            for (int x = 0; x < width; x++) {
+                Object in = input[y * width + x];
+                char symbol = in == null ? ' ' : (char) ('A' + x + y * width);
+                if (in != null) key.put(symbol, in);
+                row.append(symbol);
+            }
+            pattern.add(row.toString());
+        }
+        return new Shaped(s.owner, s.source, s.output, pattern, key, s.live);
+    }
+
+    private static Shapeless asWritten(Shapeless s) {
+        if (!(s.source instanceof ShapelessOreRecipe r)) return s;
+        List<Object> input = r.mcc$writtenInput();
+        return input == null ? s : new Shapeless(s.owner, s.source, s.output, input);
+    }
+
+    /** What a change of {@code recipe}'s ingredients changes: ore recipes hand their input to mods. */
+    private static int inputHash(Object recipe) {
+        Object ore = oreRecipe(recipe);
+        if (ore instanceof ShapedOreRecipe s) return s.mcc$inputHash();
+        return ore instanceof ShapelessOreRecipe s ? s.mcc$inputHash() : 0;
+    }
+
     // ------------------------------------------------------------------ data pack generation
 
     /** Writes recipe JSON (and the item tags they and the ore dictionary need) into {@code out}. */
@@ -333,24 +396,20 @@ public final class RecipeBridge {
         Set<SmeltingContent.Entry> smelts = SmeltingContent.set(smeltingEntries(smelting));
         Map<Object, ResourceLocation> ids = new IdentityHashMap<>();
         Map<ResourceLocation, byte[]> jsons = new java.util.HashMap<>();
+        Map<ResourceLocation, Spec> specs = new java.util.HashMap<>();
         var used = new org.kylebeep.legacyconnector.core.pack.UniqueNames();
         int removed = 0;
         var cooking = org.kylebeep.legacyconnector.compat.backport.BackportCooking.open(); // null without a back-port mod's smoker and blast furnace
         for (Spec spec : RECIPES) {
             try {
-                Object source = switch (spec) {
-                    case Shaped s -> s.source;
-                    case Shapeless s -> s.source;
-                    case Smelting s -> s.source;
-                    case Custom c -> c.source;
-                };
+                Object source = source(spec);
                 if (spec instanceof Smelting s ? !smelting.containsKey(source) && !smelts.contains(entry(s.input, s.output)) : !crafting.contains(source)) {
                     removed++;
                     continue;
                 }
                 JsonObject json = switch (spec) {
-                    case Shaped s -> shaped(s);
-                    case Shapeless s -> shapeless(s);
+                    case Shaped s -> shaped(asWritten(s));
+                    case Shapeless s -> shapeless(asWritten(s));
                     case Smelting s -> smelting(s);
                     case Custom c -> custom(c);
                 };
@@ -375,6 +434,7 @@ public final class RecipeBridge {
                 if (cooking != null && spec instanceof Smelting s) cooking.furnace(out, ns, path, s.input, s.output, s.xp, json, RecipeBridge::cooked);
                 ResourceLocation id = ResourceLocation.fromNamespaceAndPath(ns, path);
                 ids.put(source, id);
+                specs.put(id, spec);
                 jsons.put(id, bytes);
             } catch (RuntimeException e) {
                 org.kylebeep.legacyconnector.core.degraded.Ledgers.swallowed("1.7.10 recipe conversion", null, e);
@@ -384,6 +444,7 @@ public final class RecipeBridge {
         }
         if (cooking != null) cooking.listed(out, RecipeBridge::cooked);
         idOf = ids;
+        specOf = specs;
         bridgedIds = Set.copyOf(ids.values());
         jsonOf = jsons;
         if (removed > 0) LOG.info("Left out {} legacy recipe(s) removed from the legacy registries (scripts or mods)", removed);
@@ -444,7 +505,7 @@ public final class RecipeBridge {
     private static synchronized long state() {
         try {
             long h = RECIPES.size();
-            for (Object o : CraftingManager.getInstance().mcc$snapshot()) h = h * 31 + System.identityHashCode(o);
+            for (Object o : CraftingManager.getInstance().mcc$snapshot()) h = (h * 31 + System.identityHashCode(o)) * 31 + inputHash(o);
             h = h * 31 + SmeltingContent.digest(smeltingEntries(FurnaceRecipes.smelting().getSmeltingList()));
             return h * 31 + org.kylebeep.legacyconnector.compat.backport.BackportCooking.digest() + org.kylebeep.legacyconnector.compat.backport.BackportLists.digest();
         } catch (java.util.ConcurrentModificationException e) {
@@ -481,9 +542,10 @@ public final class RecipeBridge {
         var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
         if (server == null) return null;
         var manager = server.getRecipeManager();
-        if (replacementsOwner != manager) {
+        // the table, not the manager: recipes no client can be sent are taken out of the same manager
+        if (replacementsOwner != manager.byName) {
             REPLACEMENTS.clear();
-            replacementsOwner = manager;
+            replacementsOwner = manager.byName;
         }
         Replacement r = REPLACEMENTS.computeIfAbsent(id, k -> compare(server, k));
         return r == UNCHANGED ? null : r;

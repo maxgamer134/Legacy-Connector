@@ -59,15 +59,18 @@ public class Loader {
     private static final Map<com.google.common.eventbus.EventBus, ModContainer> MCC$BUS_CONTAINERS = new java.util.concurrent.ConcurrentHashMap<>();
     static {
         MCC$CORE_BUSES.add(LoadController.mcc$master());
-        MCC$LATE_BUSES.add(LoadController.mcc$master());
     }
     /** FML's load controller (mods reach the lifecycle bus through it by reflection). */
-    private final LoadController modController = new LoadController();
+    private final LoadController modController = new LoadController(this);
+
+    LoadController mcc$controller() {
+        return modController;
+    }
 
     public static void mcc$registerCoreModBus(ModContainer container) {
         try {
             com.google.common.eventbus.EventBus bus = new com.google.common.eventbus.EventBus(container.getModId());
-            if (container.registerBus(bus, new LoadController())) {
+            if (container.registerBus(bus, INSTANCE.modController)) {
                 MCC$BUS_CONTAINERS.put(bus, container);
                 MCC$CORE_BUSES.add(bus);
                 var after = container.getDependencies();
@@ -83,32 +86,60 @@ public class Loader {
         mcc$postToCoreModBuses(event, true);
     }
 
-    /** {@code afterMods}: what hears an event after the mods did (listeners on FML's own bus, containers that ask to be sorted after a mod), else the other containers. */
+    /** {@code afterMods}: what hears an event after the mods did (listeners for the base event on FML's own bus, containers that ask to be sorted after a mod), else the others. */
     public static void mcc$postToCoreModBuses(Object event, boolean afterMods) {
         for (com.google.common.eventbus.EventBus bus : MCC$CORE_BUSES) {
-            if (MCC$LATE_BUSES.contains(bus) == afterMods) mcc$post(bus, event);
+            if (bus == LoadController.mcc$master()) mcc$postToMasterBus(event, afterMods);
+            else if (MCC$LATE_BUSES.contains(bus) == afterMods) mcc$post(bus, event);
         }
     }
 
-    /** The coremods' containers alone, FML's own bus not (see {@link #mcc$postToMasterBus}). */
+    /** What hears an event before the mods, and every coremod's container (see {@link #mcc$postToMasterBus}). */
     public static void mcc$postToContainers(Object event) {
+        mcc$postToMasterBus(event, false);
         for (com.google.common.eventbus.EventBus bus : MCC$CORE_BUSES) if (bus != LoadController.mcc$master()) mcc$post(bus, event);
     }
 
+    /** The coremods' containers alone, for the events FML hands its mod list itself (no listener on its bus). */
+    public static void mcc$postToContainerBuses(Object event) {
+        for (com.google.common.eventbus.EventBus bus : MCC$CORE_BUSES) if (bus != LoadController.mcc$master()) mcc$post(bus, event);
+    }
+
+    /** FML's one IMCEvent: what listens on its bus and the coremods' containers have it before the mods, each container with its own messages. */
+    public static void mcc$postImc() {
+        mcc$postToMasterBus(new legacyconnector.v1_7_10.cpw.mods.fml.common.event.FMLInterModComms.IMCEvent(List.of()), false);
+        for (com.google.common.eventbus.EventBus bus : MCC$CORE_BUSES) {
+            ModContainer container = MCC$BUS_CONTAINERS.get(bus);
+            if (container == null) continue;
+            String id = container.getModId();
+            // messages under a mod's id are that mod's
+            mcc$post(bus, new legacyconnector.v1_7_10.cpw.mods.fml.common.event.FMLInterModComms.IMCEvent(LegacyMods.byLegacyId(id) != null ? List.of()
+                    : legacyconnector.v1_7_10.cpw.mods.fml.common.event.FMLInterModComms.mcc$drain(id)));
+        }
+    }
+
     /**
-     * What listens on FML's own bus. FML's load controller was the first listener there and handed the event to every mod, so the others (a library
-     * a mod brings) heard a state's event after the last mod did, with the loader still in that state.
+     * What listens on FML's own bus (a library a mod brings): for a certain event before the mods, for the base event after the last of them, both
+     * with the loader in the event's state. See {@link org.kylebeep.legacyconnector.core.event.MasterBus}.
      */
-    public static void mcc$postToMasterBus(Object event) {
-        mcc$post(LoadController.mcc$master(), event);
+    public static void mcc$postToMasterBus(Object event, boolean afterMods) {
+        try {
+            mcc$withLand("a listener on FML's bus", event, () -> {
+                if (afterMods) LoadController.mcc$master().afterMods(event);
+                else LoadController.mcc$master().beforeMods(event);
+            });
+        } catch (RuntimeException | LinkageError e) {
+            org.slf4j.LoggerFactory.getLogger("LegacyConnector/CoreMods").warn("A listener on FML's bus failed handling {}: {}", event.getClass().getSimpleName(), e.toString());
+        }
     }
 
     private static void mcc$post(com.google.common.eventbus.EventBus bus, Object event) {
         try {
             ModContainer container = MCC$BUS_CONTAINERS.get(bus);
             // this one says whose it is
-            bus.post(container != null && event instanceof legacyconnector.v1_7_10.cpw.mods.fml.common.event.FMLPreInitializationEvent
-                    ? new legacyconnector.v1_7_10.cpw.mods.fml.common.event.FMLPreInitializationEvent(container) : event);
+            Object own = container != null && event instanceof legacyconnector.v1_7_10.cpw.mods.fml.common.event.FMLPreInitializationEvent
+                    ? new legacyconnector.v1_7_10.cpw.mods.fml.common.event.FMLPreInitializationEvent(container) : event;
+            mcc$withLand(container == null ? "a coremod" : container.getModId(), own, () -> bus.post(own));
         } catch (RuntimeException | LinkageError e) {
             org.slf4j.LoggerFactory.getLogger("LegacyConnector/CoreMods").warn("A coremod container failed handling {}: {}", event.getClass().getSimpleName(), e.toString());
         }
@@ -249,8 +280,9 @@ public class Loader {
         return out;
     }
 
+    /** The load controller's live list. */
     public List<ModContainer> getActiveModList() {
-        return getModList();
+        return modController.getActiveModList();
     }
 
     private static final Map<String, ModContainer> PSEUDO = new java.util.concurrent.ConcurrentHashMap<>();
@@ -278,10 +310,7 @@ public class Loader {
                 case "Minecraft" -> "1.7.10";
                 // the build whose API the stand-in follows (mods ask for the tooltip event, the item filters and the recipe transfer by it)
                 case "NotEnoughItems" -> "2.7.8-GTNH";
-                default -> {
-                    var record = LegacyMods.byLegacyId(k);
-                    yield record == null || record.modVersion() == null || record.modVersion().isBlank() ? "1.0.0" : record.modVersion();
-                }
+                default -> LegacyMods.versionOrDefault(k, "1.7.10");
             });
         });
     }
@@ -370,6 +399,44 @@ public class Loader {
         return out;
     }
 
+    /**
+     * Sorts a {@code @Mod(dependencies = "required-after:x@[1.0,);before:y")} string into the three lists.
+     *
+     * @throws LoaderException for a string it cannot read, after the parts it could
+     */
+    public void computeDependencies(String dependencyString, java.util.Set<legacyconnector.v1_7_10.cpw.mods.fml.common.versioning.ArtifactVersion> requirements,
+            List<legacyconnector.v1_7_10.cpw.mods.fml.common.versioning.ArtifactVersion> dependencies,
+            List<legacyconnector.v1_7_10.cpw.mods.fml.common.versioning.ArtifactVersion> dependants) {
+        if (dependencyString == null || dependencyString.isEmpty()) return;
+        boolean wrong = false;
+        for (String dep : dependencyString.split(";")) {
+            if (dep.isBlank()) continue;
+            var parts = new ArrayList<String>();
+            for (String part : dep.split(":")) if (!part.isBlank()) parts.add(part.trim());
+            if (parts.size() != 2) {
+                wrong = true;
+                continue;
+            }
+            String instruction = parts.get(0);
+            String target = parts.get(1);
+            boolean all = target.startsWith("*");
+            boolean required = instruction.equals("required-before") || instruction.equals("required-after");
+            if (all && (target.length() > 1 || required)) {
+                wrong = true;
+                continue;
+            }
+            if (required) requirements.add(legacyconnector.v1_7_10.cpw.mods.fml.common.versioning.VersionParser.parseVersionReference(target));
+            if (instruction.equals("required-before") || instruction.equals("before")) {
+                dependants.add(legacyconnector.v1_7_10.cpw.mods.fml.common.versioning.VersionParser.parseVersionReference(target));
+            } else if (instruction.equals("required-after") || instruction.equals("after")) {
+                dependencies.add(legacyconnector.v1_7_10.cpw.mods.fml.common.versioning.VersionParser.parseVersionReference(target));
+            } else {
+                wrong = true;
+            }
+        }
+        if (wrong) throw new LoaderException("Unable to parse dependency string " + dependencyString);
+    }
+
     public ModContainer activeModContainer() {
         ModContainer active = LegacyModContainer1710.active();
         return active != null ? active : mcc$otherVersionActive();
@@ -424,5 +491,19 @@ public class Loader {
      */
     public LoaderState.ModState getModState(ModContainer mod) {
         return new LoadController().getModState(mod);
+    }
+
+    /**
+     * Runs one mod's handler of a lifecycle event. In the server's start events 1.7.10 loaded or made every chunk that was read or written
+     * ({@code ChunkProviderServer.provideChunk}; about-to-start comes before the worlds, there and here). In the others a read finds what is loaded.
+     */
+    public static void mcc$withLand(String mod, Object event, Runnable handler) {
+        if (event instanceof legacyconnector.v1_7_10.cpw.mods.fml.common.event.FMLServerAboutToStartEvent
+                || event instanceof legacyconnector.v1_7_10.cpw.mods.fml.common.event.FMLServerStartingEvent
+                || event instanceof legacyconnector.v1_7_10.cpw.mods.fml.common.event.FMLServerStartedEvent) {
+            org.kylebeep.legacyconnector.core.worldgen.LegacySearches.starting(mod, () -> legacyconnector.v1_7_10.net.minecraft.world.World.mcc$loadingReads(handler));
+        } else {
+            handler.run();
+        }
     }
 }

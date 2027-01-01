@@ -39,7 +39,12 @@ public final class GameRecipe1122 extends IForgeRegistryEntry.Impl<IRecipe> impl
             var other = renamed == null ? null : net.minecraft.resources.ResourceLocation.tryParse(renamed);
             if (other != null) holder = manager.byKey(other).orElse(null);
         }
-        return holder == null ? null : VIEWS.computeIfAbsent(holder, GameRecipe1122::new);
+        return holder == null ? null : view(holder);
+    }
+
+    /** The view of the recipe: the same one each time. */
+    static GameRecipe1122 view(RecipeHolder<?> holder) {
+        return VIEWS.computeIfAbsent(holder, GameRecipe1122::new);
     }
 
     /**

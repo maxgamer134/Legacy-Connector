@@ -19,7 +19,7 @@ Scope, measurements and the worklist: [Legacy-1.14.4-Estimate](Legacy-1.14.4-Est
 - Recognition test `Mc1144JarsTest` (range, class evidence, folder; not a lax Forge `[28,)` range alone, not a 1.15.2 jar, switch off). The folder `mods/1.14.4/` now
   decides whenever nothing rules 1.14 out (a Forge 28 range no longer blocks it).
 - Offline probe: `./gradlew gap1144` and `tools/compat/probe.py <dir> --mc 1.14.4` (the jars pass Z0 and every later stage).
-- `forward/1.14.4/mc-bridges.tsv`: `Block.use` boolean bridged straight to 1.21.1's `useItemOn` (`Use1144.toItemResult`; a 1.15-shaped step made the bridge's marked super call name a method the game lacks); marks for
+- `forward/1.14.4/mc-bridges.tsv`: `Block.use` boolean bridged straight to 1.21.1's `useItemOn` (`Use1144.toItemResult`: `true` is a success, `false` gives the item its turn, and `super.use` runs what the parent does with a click; a 1.15-shaped step made the bridge's marked super call name a method the game lacks); marks for
   `Block.getRenderLayer`, Forge 28 `Block.canRenderInLayer`, `Fluid.getRenderLayer` (`Layers1144`); the block entity renderer's `render(te, x, y, z, partial, destroy)`
   as a `self:` bridge to the 1.15 `render(te, partial, pose, buffers, light, overlay)` (`Render1144`: pose multiplied onto the fixed-function model-view of the
   1.16.5 lane, position (0, 0, 0), destroy stage -1).

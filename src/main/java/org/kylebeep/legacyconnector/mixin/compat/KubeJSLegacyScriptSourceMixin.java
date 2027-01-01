@@ -1,6 +1,7 @@
 package org.kylebeep.legacyconnector.mixin.compat;
 
 import org.kylebeep.legacyconnector.compat.kubejs.LegacyScriptTags;
+import org.kylebeep.legacyconnector.util.Declared;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.injection.At;
@@ -21,7 +22,7 @@ public abstract class KubeJSLegacyScriptSourceMixin {
         // the fields by reflection, not shadowed: their types are KubeJS classes the layer does not compile against
         Object info;
         try {
-            info = ((Object) this).getClass().getField("info").get(this);
+            info = Declared.publicField(((Object) this).getClass(), "info").get(this);
         } catch (ReflectiveOperationException e) {
             return source;
         }
@@ -29,7 +30,7 @@ public abstract class KubeJSLegacyScriptSourceMixin {
                 || !org.kylebeep.legacyconnector.v1_20_1.Forge1201Runtime.modIds().contains("kubejs")) return source;
         String location;
         try {
-            location = (String) info.getClass().getField("location").get(info);
+            location = (String) Declared.publicField(info.getClass(), "location").get(info);
         } catch (ReflectiveOperationException | ClassCastException e) {
             location = "?";
         }

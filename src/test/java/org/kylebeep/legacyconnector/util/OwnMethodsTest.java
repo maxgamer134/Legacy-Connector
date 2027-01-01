@@ -110,6 +110,30 @@ class OwnMethodsTest {
         }
     }
 
+    @SuppressWarnings("unused")
+    private static final class Answers {
+        private boolean changes;
+
+        Thread.State constant() {
+            return Thread.State.NEW;
+        }
+
+        boolean no() {
+            return false;
+        }
+
+        Thread.State chosen() {
+            return changes ? Thread.State.NEW : Thread.State.RUNNABLE;
+        }
+    }
+
+    @Test
+    void aConstantOfAnEnumIsOneAnswerForEver() {
+        assertTrue(OwnMethods.onlyReturns(Answers.class, "constant", "()Ljava/lang/Thread$State;"));
+        assertTrue(OwnMethods.onlyReturns(Answers.class, "no", "()Z"));
+        assertFalse(OwnMethods.onlyReturns(Answers.class, "chosen", "()Ljava/lang/Thread$State;"));
+    }
+
     @Test
     void reflectionAndTheClassFileAgree() {
         assertEquals(java.util.Set.copyOf(OwnMethods.of(Mod.class)), java.util.Set.copyOf(OwnMethods.ofFile(Mod.class)));

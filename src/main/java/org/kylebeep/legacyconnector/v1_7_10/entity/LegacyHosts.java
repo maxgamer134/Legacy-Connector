@@ -128,7 +128,7 @@ public final class LegacyHosts {
             // registerGlobalEntityID made the type with default tracker values; the mod's registerModEntity says the real ones
             if (DEFAULT_TRACKED.remove(cls) && trackingFor(cls) == null) {
                 try {
-                    patchInt(existing.type(), "clientTrackingRange", Math.max(4, (trackingRange + 15) / 16));
+                    patchInt(existing.type(), "clientTrackingRange", org.kylebeep.legacyconnector.core.host.TrackingRange.chunks(trackingRange));
                     patchInt(existing.type(), "updateInterval", Math.max(1, updateFrequency));
                     patchVelocity(existing.type(), velocityUpdates);
                 } catch (ReflectiveOperationException | RuntimeException e) {
@@ -154,7 +154,7 @@ public final class LegacyHosts {
             id = ResourceLocation.fromNamespaceAndPath(modId, id.getPath() + "_" + Integer.toHexString(cls.getName().hashCode()));
         }
         EntityType.Builder<?> builder = builder(kind, categoryOf(cls))
-                .clientTrackingRange(Math.max(4, (trackingRange + 15) / 16))
+                .clientTrackingRange(org.kylebeep.legacyconnector.core.host.TrackingRange.chunks(trackingRange))
                 .updateInterval(Math.max(1, updateFrequency))
                 .setShouldReceiveVelocityUpdates(velocityUpdates);
         EntityType<?> type = builder.build(id.toString());
@@ -235,7 +235,7 @@ public final class LegacyHosts {
             Class<?> c = info.legacyClass();
             if (!cls.isAssignableFrom(c) || (c != cls && TRACKING_OVERRIDES.containsKey(c))) continue;
             try {
-                patchInt(info.type(), "clientTrackingRange", Math.max(4, (trackingRange + 15) / 16));
+                patchInt(info.type(), "clientTrackingRange", org.kylebeep.legacyconnector.core.host.TrackingRange.chunks(trackingRange));
                 patchInt(info.type(), "updateInterval", Math.max(1, updateFrequency));
             } catch (ReflectiveOperationException | RuntimeException e) {
                 LOG.warn("Could not change the tracker settings of {} after its registration: {}", c.getName(), e.toString());
@@ -424,7 +424,7 @@ public final class LegacyHosts {
 
     /** A host for a legacy object a mod constructed itself; null when the world is not a real level. */
     public static LegacyHost adopt(Entity legacy, World world) {
-        Level level = world == null ? null : world.mcc$levelObject();
+        Level level = world == null ? null : world.mcc$homeLevel();
         if (level == null || isParticle(legacy.getClass())) return null;
         Info info = info(legacy.getClass());
         Kind kind = info != null ? info.kind() : kindOf(legacy.getClass());

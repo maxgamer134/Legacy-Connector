@@ -4,6 +4,8 @@ import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import org.kylebeep.legacyconnector.core.degraded.FailedCalls;
+import org.kylebeep.legacyconnector.util.Declared;
 import org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSites.Site;
 
 /**
@@ -430,7 +432,7 @@ public final class CoremodSitesFood {
     private static Field field(Object o, String name) {
         Field f = FIELDS.computeIfAbsent(o.getClass().getName() + '.' + name, k -> {
             try {
-                return o.getClass().getField(name);
+                return Declared.publicField(o.getClass(), name);
             } catch (NoSuchFieldException e) {
                 return NONE;
             }
@@ -443,6 +445,7 @@ public final class CoremodSitesFood {
         try {
             return f == null ? fallback : f.getFloat(o);
         } catch (IllegalAccessException | IllegalArgumentException e) {
+            FailedCalls.report(o.getClass(), "a food value could not be read, the game's own is used", e);
             return fallback;
         }
     }
@@ -452,6 +455,7 @@ public final class CoremodSitesFood {
         try {
             return f == null ? fallback : f.getInt(o);
         } catch (IllegalAccessException | IllegalArgumentException e) {
+            FailedCalls.report(o.getClass(), "a food value could not be read, the game's own is used", e);
             return fallback;
         }
     }
@@ -461,7 +465,7 @@ public final class CoremodSitesFood {
         if (type == null) return null;
         Constructor<?> c = MAKERS.computeIfAbsent(type, t -> {
             try {
-                return t.getConstructor(int.class, float.class);
+                return Declared.publicConstructor(t, int.class, float.class);
             } catch (NoSuchMethodException e) {
                 return CoremodSitesFood.class.getDeclaredConstructors()[0];
             }
@@ -470,6 +474,7 @@ public final class CoremodSitesFood {
         try {
             return c.newInstance(food, modifier);
         } catch (ReflectiveOperationException | RuntimeException e) {
+            FailedCalls.report(type, "the food values could not be made, the hook is not asked", e);
             return null;
         }
     }

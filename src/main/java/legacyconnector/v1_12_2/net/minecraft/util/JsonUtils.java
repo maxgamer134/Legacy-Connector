@@ -140,6 +140,14 @@ public class JsonUtils {
         return json.has(memberName) ? getJsonArray(json.get(memberName), memberName) : fallback;
     }
 
+    public static <T> T gsonDeserialize(Gson gson, String json, Class<T> adapter) {
+        return gsonDeserialize(gson, json, adapter, false);
+    }
+
+    public static <T> T gsonDeserialize(Gson gson, String json, java.lang.reflect.Type type) {
+        return fromJson(gson, new StringReader(json), type, false);
+    }
+
     public static <T> T gsonDeserialize(Gson gson, String json, Class<T> adapter, boolean lenient) {
         return gsonDeserialize(gson, new StringReader(json), adapter, lenient);
     }

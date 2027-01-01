@@ -110,6 +110,32 @@ public final class EnchantmentIds {
         return new Ids(Map.copyOf(now), Map.copyOf(aliases));
     }
 
+    /**
+     * The ids with those an enchantment could have had as another mod's ({@code elsewhere}, by its former id): they lead to it too, unless they are
+     * another enchantment's or more than one could have had them.
+     */
+    public static Ids withFormerOwners(Ids ids, Map<ResourceLocation, List<Unnamed>> elsewhere) {
+        if (elsewhere.isEmpty()) return ids;
+        Map<ResourceLocation, Set<ResourceLocation>> more = new HashMap<>();
+        elsewhere.forEach((former, others) -> {
+            ResourceLocation now = ids.now.get(former);
+            if (now == null) return;
+            for (Unnamed e : others) {
+                more.computeIfAbsent(e.former, k -> new HashSet<>()).add(now);
+                for (String path : paths(e)) {
+                    ResourceLocation id = path == null ? null : ResourceLocation.tryBuild(e.former.getNamespace(), path);
+                    if (id != null) more.computeIfAbsent(id, k -> new HashSet<>()).add(now);
+                }
+            }
+        });
+        Set<ResourceLocation> taken = new HashSet<>(ids.now.values());
+        Map<ResourceLocation, ResourceLocation> aliases = new HashMap<>(ids.aliases);
+        more.forEach((id, all) -> {
+            if (all.size() == 1 && !taken.contains(id)) aliases.putIfAbsent(id, all.iterator().next());
+        });
+        return new Ids(ids.now, Map.copyOf(aliases));
+    }
+
     /** The paths an enchantment could have, the best first; null for one it has not. */
     private static List<String> paths(Unnamed e) {
         String namespace = e.former.getNamespace();

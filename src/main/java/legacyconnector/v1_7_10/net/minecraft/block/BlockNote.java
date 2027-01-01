@@ -33,9 +33,9 @@ public class BlockNote extends BlockContainer {
         }
         boolean powered = world.isBlockIndirectlyGettingPowered(x, y, z);
         TileEntityNote note = note(world, x, y, z);
-        if (note == null || note.previousRedstoneState == powered) return;
+        if (note == null || TileEntityNote.mcc$get$previousRedstoneState(note) == powered) return;
         if (powered) note.triggerNote(world, x, y, z);
-        note.previousRedstoneState = powered;
+        TileEntityNote.mcc$set$previousRedstoneState(note, powered);
     }
 
     @Override
@@ -44,9 +44,9 @@ public class BlockNote extends BlockContainer {
         if (world.isRemote) return true;
         TileEntityNote note = note(world, x, y, z);
         if (note != null) {
-            int old = note.note;
+            int old = TileEntityNote.mcc$get$note(note);
             note.changePitch();
-            if (old == note.note) return false; // a mod kept the note
+            if (old == TileEntityNote.mcc$get$note(note)) return false; // a mod kept the note
             note.triggerNote(world, x, y, z);
         }
         return true;

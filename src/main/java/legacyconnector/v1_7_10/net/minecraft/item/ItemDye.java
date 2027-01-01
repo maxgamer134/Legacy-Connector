@@ -93,7 +93,7 @@ public class ItemDye extends Item {
         if (level == null) return mcc$grow(stack, world, x, y, z, player);
         net.minecraft.world.item.ItemStack modern = stack == null || ItemStack.mcc$toModern(stack).isEmpty()
                 ? new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BONE_MEAL) : ItemStack.mcc$toModern(stack);
-        return net.minecraft.world.item.BoneMealItem.applyBonemeal(modern, level, new net.minecraft.core.BlockPos(x, y, z),
+        return org.kylebeep.legacyconnector.core.worldgen.OldBoneMeal.apply(modern, level, new net.minecraft.core.BlockPos(x, y, z),
                 player == null ? null : (net.minecraft.world.entity.player.Player) player.mcc$entity);
     }
 

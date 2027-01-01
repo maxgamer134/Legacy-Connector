@@ -52,10 +52,26 @@ def read(path):
 
 
 @functools.lru_cache(None)
+def base_reader(): return subprocess.Popen(["git", "-C", ROOT, "cat-file", "--batch"], stdin=subprocess.PIPE, stdout=subprocess.PIPE)
+
+
+def base_text(name):
+    """The text of <commit>:<path>, or None; one git process answers for all files (one per changed file was hundreds of program starts)."""
+    p = base_reader()
+    p.stdin.write((name + "\n").encode("utf-8"))
+    p.stdin.flush()
+    head = p.stdout.readline().split()
+    if len(head) != 3 or not head[2].isdigit(): return None  # "<name> missing"
+    data = p.stdout.read(int(head[2]))
+    p.stdout.read(1)  # the line end behind it
+    return data.decode("utf-8").replace("\r\n", "\n")
+
+
+@functools.lru_cache(None)
 def at_base(path, base):
     """The source file as it was in the base commit, or None."""
-    old = subprocess.run(["git", "-C", ROOT, "show", f"{base}:{path}"], capture_output=True, text=True, encoding="utf-8")
-    return None if old.returncode else Source(path, repo, old.stdout)
+    old = base_text(f"{base}:{path}")
+    return None if old is None else Source(path, repo, old)
 
 
 def report(check, path, line, text): problems.append(f"{check}: {path}{':%d' % line if line else ''}: {text}")

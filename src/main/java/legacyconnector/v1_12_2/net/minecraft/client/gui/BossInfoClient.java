@@ -24,6 +24,11 @@ public class BossInfoClient extends BossInfo {
         }
     }
 
+    /** The game's bar this is a view of. */
+    public net.minecraft.world.BossEvent mcc$modern() {
+        return modern;
+    }
+
     @Override
     public ITextComponent getName() {
         // with its parts, so a mod reads the translation key; kept until the game's bar has another name

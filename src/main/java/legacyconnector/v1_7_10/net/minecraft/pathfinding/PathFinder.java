@@ -42,6 +42,11 @@ public class PathFinder {
         return mcc$search(entity, x + 0.5F, y + 0.5F, z + 0.5F, range);
     }
 
+    /** The search both of the others go through (private in 1.7.10; mods open it for a path to a place inside a block). */
+    public PathEntity createEntityPathTo(Entity entity, double x, double y, double z, float range) {
+        return mcc$search(entity, x, y, z, range);
+    }
+
     /**
      * The block a path to the place ends in. A path's points are the low corner of the blocks the mob's box covers, and it walks to the middle of them:
      * 1.7.10 took half the mob's width off the target, so a wide mob ends on the place, where the modern navigation ends beside it.

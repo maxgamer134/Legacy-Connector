@@ -11,6 +11,8 @@ public class ModifiableAttributeInstance implements IAttributeInstance {
     private final AbstractAttributeMap attributeMap;
     private final IAttribute genericAttribute;
     private final Map<UUID, AttributeModifier> modifiers = new LinkedHashMap<>();
+    /** The sets {@link #getModifiersByOperation} hands out: mods write to them, and the value is made of what they hold. */
+    private final java.util.List<java.util.Set<AttributeModifier>> byOperation = java.util.List.of(new LinkedHashSet<>(), new LinkedHashSet<>(), new LinkedHashSet<>());
     private double baseValue;
     private boolean needsUpdate = true;
     private double cachedValue;
@@ -40,15 +42,14 @@ public class ModifiableAttributeInstance implements IAttributeInstance {
 
     @Override
     public Collection<AttributeModifier> getModifiersByOperation(int operation) {
-        if (operation < 0 || operation > 2) return null;
-        Collection<AttributeModifier> out = new LinkedHashSet<>(); // a set as in 1.12.2: mods cast it
-        for (AttributeModifier m : modifiers.values()) if (m.getOperation() == operation) out.add(m);
-        return out;
+        return operation < 0 || operation > 2 ? null : byOperation.get(operation);
     }
 
     @Override
     public Collection<AttributeModifier> getModifiers() {
-        return new LinkedHashSet<>(modifiers.values());
+        Collection<AttributeModifier> out = new LinkedHashSet<>();
+        for (var set : byOperation) out.addAll(set);
+        return out;
     }
 
     @Override
@@ -66,22 +67,26 @@ public class ModifiableAttributeInstance implements IAttributeInstance {
         if (modifier == null) return;
         if (modifiers.containsKey(modifier.getID())) throw new IllegalArgumentException("Modifier is already applied on this attribute!");
         modifiers.put(modifier.getID(), modifier);
+        byOperation.get(modifier.getOperation()).add(modifier);
         flagForUpdate();
     }
 
     @Override
     public void removeModifier(AttributeModifier modifier) {
-        if (modifier != null && modifiers.remove(modifier.getID()) != null) flagForUpdate();
+        if (modifier == null) return;
+        boolean removed = modifiers.remove(modifier.getID()) != null;
+        for (var set : byOperation) removed |= set.remove(modifier);
+        if (removed) flagForUpdate();
     }
 
     @Override
     public void removeModifier(UUID id) {
-        if (modifiers.remove(id) != null) flagForUpdate();
+        removeModifier(modifiers.get(id));
     }
 
     @Override
     public void removeAllModifiers() {
-        modifiers.clear();
+        for (AttributeModifier modifier : getModifiers()) removeModifier(modifier);
         flagForUpdate();
     }
 

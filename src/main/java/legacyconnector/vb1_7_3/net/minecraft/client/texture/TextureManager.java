@@ -32,6 +32,7 @@ public class TextureManager {
         @Override public Integer put(String key,Integer id){
             String path=id==null?null:RECENT.get(id);
             String before=OVERRIDES.get(key);
+            BEFORE_REMOTE.remove(key);
             if(path==null||path.equals(key))OVERRIDES.remove(key);else OVERRIDES.put(key,path);
             String after=OVERRIDES.get(key);
             var listener=LISTENER;if(listener!=null&&!java.util.Objects.equals(before,after))listener.accept(key,after);
@@ -43,8 +44,19 @@ public class TextureManager {
     public static volatile java.util.function.BiConsumer<String,String> LISTENER;
     /** An override a remote server reported: set without the listener. */
     public static void mcc$remoteOverride(String key,String path){
-        if(path==null||path.isEmpty())OVERRIDES.remove(key);
-        else if(OVERRIDES.size()<MAX_REMOTE||OVERRIDES.containsKey(key))OVERRIDES.put(key,path);
+        boolean gone=path==null||path.isEmpty();
+        if(!gone&&OVERRIDES.size()>=MAX_REMOTE&&!OVERRIDES.containsKey(key))return;
+        String before=gone?OVERRIDES.remove(key):OVERRIDES.put(key,path);
+        if(!gone||before!=null)BEFORE_REMOTE.putIfAbsent(key,java.util.Optional.ofNullable(before));
+        if(gone)BEFORE_REMOTE.remove(key,java.util.Optional.<String>empty()); // as it was: the list cannot grow by names that come and go
+    }
+    /** What stood under a key before another computer's server wrote it; that comes back when the client leaves the server. */
+    private static final java.util.Map<String,java.util.Optional<String>> BEFORE_REMOTE=new java.util.concurrent.ConcurrentHashMap<>();
+    static{
+        org.kylebeep.legacyconnector.core.WorldStateReset.onClientLogout(()->{
+            BEFORE_REMOTE.forEach((key,before)->before.ifPresentOrElse(path->OVERRIDES.put(key,path),()->OVERRIDES.remove(key)));
+            BEFORE_REMOTE.clear();
+        });
     }
     /** More texture names than Beta and its mods have to replace. */
     private static final int MAX_REMOTE=1024;

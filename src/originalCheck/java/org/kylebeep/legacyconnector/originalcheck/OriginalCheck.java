@@ -50,6 +50,8 @@ public final class OriginalCheck {
         boolean opaque;
         String note = "";
         final List<String> examples = new ArrayList<>();
+        /** Every call that differs in the known way: written to the report when there are more of them than the line is for. */
+        final List<String> expected = new ArrayList<>();
     }
 
     /** A difference that is meant to be: the member, a pattern every difference of it has to match, and why. */
@@ -375,7 +377,10 @@ public final class OriginalCheck {
         r.different++;
         String line = input + ": original " + cut(theirs, own) + " | ours " + cut(own, theirs);
         Known k = known.get(key);
-        if (k != null && k.only().matcher(line).find()) return;
+        if (k != null && k.only().matcher(line).find()) {
+            if (k.most() < Integer.MAX_VALUE) r.expected.add(line);
+            return;
+        }
         r.unexplained++;
         if (r.examples.size() < Integer.getInteger("originalcheck.examples", 4)) r.examples.add(line.length() > 700 ? line.substring(0, 700) + "..." : line);
     }
@@ -434,6 +439,10 @@ public final class OriginalCheck {
             Result r = e.getValue();
             Known k = known.get(e.getKey());
             full.add(r.outcome + "\t" + e.getKey() + "\t" + r.calls + " calls, " + r.answered + " answered" + (r.opaque ? ", compared in part" : "") + "\t" + (r.outcome == Outcome.KNOWN ? k.reason() : r.note));
+        }
+        for (var e : results.entrySet()) {
+            Known k = known.get(e.getKey());
+            if (k != null && e.getValue().different > k.most()) for (String x : e.getValue().expected) full.add("CALL\t" + e.getKey() + "\t" + x);
         }
         for (String m : render.missing) full.add("UNSEEN\t" + m + "\tshown by the original's objects, absent in ours");
         if (file.toAbsolutePath().getParent() != null) Files.createDirectories(file.toAbsolutePath().getParent());

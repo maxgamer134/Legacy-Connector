@@ -30,6 +30,9 @@ public class ItemSeeds extends Item implements IPlantable {
         if (facing == EnumFacing.UP && player.canPlayerEdit(pos.offset(facing), facing, itemstack)
                 && state.getBlock().canSustainPlant(state, worldIn, pos, EnumFacing.UP, this) && worldIn.isAirBlock(pos.up())) {
             worldIn.setBlockState(pos.up(), crops.getDefaultState());
+            if (player instanceof legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayerMP mp) {
+                legacyconnector.v1_12_2.net.minecraft.advancements.CriteriaTriggers.PLACED_BLOCK.trigger(mp, pos.up(), itemstack);
+            }
             itemstack.shrink(1);
             return EnumActionResult.SUCCESS;
         }

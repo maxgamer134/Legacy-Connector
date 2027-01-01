@@ -299,7 +299,7 @@ public final class ItemStack implements legacyconnector.v1_12_2.net.minecraftfor
     public void mcc$commit() {
         var b = mcc$backing;
         if (b == null || b.isEmpty()) return;
-        if (stackTagCompound != null) stackTagCompound.mcc$owner = this;
+        if (stackTagCompound != null) stackTagCompound.mcc$ownedBy(this);
         // Refresh immediately before flush to merge modern changes made since the last legacy read.
         if (b.is(net.minecraft.world.item.Items.WRITTEN_BOOK)) mcc$refreshTag(false);
         if (item != null && item.mcc$stackView != null && stackTagCompound != null) item.mcc$stackView.write(stackTagCompound.mcc$modern());
@@ -501,7 +501,7 @@ public final class ItemStack implements legacyconnector.v1_12_2.net.minecraftfor
             if (shown >= 0) return shown;
         }
         var b = mcc$backing;
-        if (b != null && (mcc$worn(b) || mcc$stackDurability())) itemDamage = b.getDamageValue();
+        if (b != null && (mcc$worn(b) || mcc$stackDurability())) itemDamage = org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.storedDamage(b);
         return itemDamage;
     }
 
@@ -524,7 +524,7 @@ public final class ItemStack implements legacyconnector.v1_12_2.net.minecraftfor
         this.itemDamage = damage;
         mcc$changed();
         var b = mcc$backing;
-        if (b != null && (mcc$worn(b) || mcc$stackDurability())) b.setDamageValue(Math.max(0, damage));
+        if (b != null && (mcc$worn(b) || mcc$stackDurability())) org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.storeDamage(b, Math.max(0, damage));
         else if (b != null && !b.isEmpty() && item != null) org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.followSubtype(this, b, damage);
     }
 
@@ -537,7 +537,7 @@ public final class ItemStack implements legacyconnector.v1_12_2.net.minecraftfor
     }
 
     public boolean isItemStackDamageable() {
-        if (item == null || item.getMaxDamage(this) <= 0) return false;
+        if (isEmpty() || item.getMaxDamage(this) <= 0) return false; // an empty stack takes no damage and keeps what it has
         NBTTagCompound tag = getTagCompound();
         return tag == null || !tag.getBoolean("Unbreakable");
     }
@@ -678,7 +678,7 @@ public final class ItemStack implements legacyconnector.v1_12_2.net.minecraftfor
             legacyconnector.v1_12_2.net.minecraft.world.World world, legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos pos,
             legacyconnector.v1_12_2.net.minecraft.util.EnumHand hand, legacyconnector.v1_12_2.net.minecraft.util.EnumFacing side, float hitX, float hitY,
             float hitZ) {
-        return mcc$used().onItemUse(player, world, pos, hand, side, hitX, hitY, hitZ);
+        return org.kylebeep.legacyconnector.v1_12_2.bridge.ItemUse1122.onBlock(this, mcc$used(), player, world, pos, hand, side, hitX, hitY, hitZ);
     }
 
     public legacyconnector.v1_12_2.net.minecraft.util.ActionResult<ItemStack> useItemRightClick(legacyconnector.v1_12_2.net.minecraft.world.World world,
@@ -819,13 +819,21 @@ public final class ItemStack implements legacyconnector.v1_12_2.net.minecraftfor
             net.minecraft.world.entity.EquipmentSlot slot = l.getMainHandItem() == b ? net.minecraft.world.entity.EquipmentSlot.MAINHAND
                     : l.getOffhandItem() == b ? net.minecraft.world.entity.EquipmentSlot.OFFHAND : null;
             if (slot != null) {
-                b.hurtAndBreak(mcc$cappedDamage(amount), l, slot);
+                b.hurtAndBreak(org.kylebeep.legacyconnector.v1_12_2.adapter.OwnWear1122.hit(b, amount), l, slot);
                 return;
             }
         }
         if (attemptDamageItem(amount, new java.util.Random(), null)) {
+            if (entity != null) {
+                entity.renderBrokenItemStack(this); // before the shrink: the particles are the item's
+                // the server lets the game tell of a held item's break (above); the holder's hand is empty here by then
+                var holder = entity.mcc$living();
+                if (holder != null && holder.level().isClientSide) {
+                    org.kylebeep.legacyconnector.core.BrokenOnClient.heard(holder, org.kylebeep.legacyconnector.core.BrokenOnClient.hand(holder, b));
+                }
+            }
             shrink(1);
-            setItemDamage(0);
+            mcc$setRawDamage(0); // the field itself: an item that keeps its damage elsewhere was not asked
         }
     }
 
@@ -835,22 +843,19 @@ public final class ItemStack implements legacyconnector.v1_12_2.net.minecraftfor
         if (amount > 0) {
             int unbreaking = legacyconnector.v1_12_2.net.minecraft.enchantment.EnchantmentHelper.getEnchantmentLevel(
                     legacyconnector.v1_12_2.net.minecraft.enchantment.Enchantment.getEnchantmentByLocation("unbreaking"), this);
-            // never more points than can still matter: a huge hit (an instant-kill source through ISpecialArmor) looped billions of times
-            amount = (int) Math.min(amount, ((long) getMaxDamage() - getItemDamage() + 1) * (unbreaking + 1));
-            int saved = 0;
-            for (int i = 0; unbreaking > 0 && i < amount; i++) {
-                if (random.nextInt(unbreaking + 1) > 0) saved++;
-            }
-            amount -= saved;
+            // a huge hit (an instant-kill source through ISpecialArmor) would roll billions of times
+            if (unbreaking > 0) amount = org.kylebeep.legacyconnector.core.LargeHits.left(amount, points -> {
+                int left = points;
+                for (int i = 0; i < points; i++) {
+                    if (legacyconnector.v1_12_2.net.minecraft.enchantment.EnchantmentDurability.negateDamage(this, unbreaking, random)) left--;
+                }
+                return left;
+            });
             if (amount <= 0) return false;
         }
-        setItemDamage((int) Math.min((long) getItemDamage() + amount, (long) getMaxDamage() + 1));
+        // all of it, as an item that pays with energy has to pay; as a long, for a huge amount wrapped negative and repaired the item
+        setItemDamage(Math.clamp((long) getItemDamage() + amount, Integer.MIN_VALUE, Integer.MAX_VALUE));
         return getItemDamage() > getMaxDamage();
-    }
-
-    /** A damage amount cut to what can still matter for this stack (modern per-point loops stay short). */
-    private int mcc$cappedDamage(int amount) {
-        return (int) Math.max(0, Math.min(amount, ((long) getMaxDamage() - getItemDamage() + 1) * 4));
     }
 
     public boolean hasCapability(legacyconnector.v1_12_2.net.minecraftforge.common.capabilities.Capability<?> capability,
@@ -1089,6 +1094,8 @@ public final class ItemStack implements legacyconnector.v1_12_2.net.minecraftfor
                     bus.post(event);
                     attached = event.getCapabilities();
                 }
+                if (item instanceof legacyconnector.v1_12_2.baubles.api.IBauble bauble)
+                    attached = legacyconnector.v1_12_2.baubles.api.cap.BaublesCapabilities.mcc$withBauble(bauble, provider, attached);
                 if (!attached.isEmpty() || provider instanceof legacyconnector.v1_12_2.net.minecraftforge.common.util.INBTSerializable<?>
                         || capNbt != null && !org.kylebeep.legacyconnector.core.AbsentModData.unattached(capNbt.mcc$modern(), java.util.Set.of()).isEmpty()) {
                     var d = new legacyconnector.v1_12_2.net.minecraftforge.common.capabilities.CapabilityDispatcher(attached, provider);
@@ -1369,7 +1376,7 @@ public final class ItemStack implements legacyconnector.v1_12_2.net.minecraftfor
         if (!isEmpty()) {
             text.getStyle().setHoverEvent(new legacyconnector.v1_12_2.net.minecraft.util.text.event.HoverEvent(legacyconnector.v1_12_2.net.minecraft.util.text.event.HoverEvent.Action.SHOW_ITEM,
                     new legacyconnector.v1_12_2.net.minecraft.util.text.TextComponentString(writeToNBT(new NBTTagCompound()).toString())));
-            text.getStyle().setColor(getRarity().color);
+            text.getStyle().setColor(getItem().getForgeRarity(this).getColor());
         }
         return text;
     }
@@ -1404,22 +1411,30 @@ public final class ItemStack implements legacyconnector.v1_12_2.net.minecraftfor
 
     /** Adventure mode: whether the stack's {@code CanDestroy} list names the block. */
     public boolean canDestroy(legacyconnector.v1_12_2.net.minecraft.block.Block blockIn) {
-        NBTTagCompound tag = getTagCompound();
-        if (blockIn == null || tag == null || !tag.hasKey("CanDestroy", 9)) return false;
-        var list = tag.getTagList("CanDestroy", 8);
-        for (int i = 0; i < list.tagCount(); ++i) {
-            if (legacyconnector.v1_12_2.net.minecraft.block.Block.getBlockFromName(list.getStringTagAt(i)) == blockIn) return true;
-        }
-        return false;
+        if (blockIn == canDestroyCacheBlock) return canDestroyCacheResult;
+        canDestroyCacheBlock = blockIn;
+        return canDestroyCacheResult = mcc$names("CanDestroy", blockIn);
     }
 
     /** Adventure mode: whether the stack's {@code CanPlaceOn} list names the block. */
     public boolean canPlaceOn(legacyconnector.v1_12_2.net.minecraft.block.Block blockIn) {
+        if (blockIn == canPlaceOnCacheBlock) return canPlaceOnCacheResult;
+        canPlaceOnCacheBlock = blockIn;
+        return canPlaceOnCacheResult = mcc$names("CanPlaceOn", blockIn);
+    }
+
+    /** The last block each question was about and its answer: 1.12 kept both on the stack, and a new tag did not reset them. */
+    private legacyconnector.v1_12_2.net.minecraft.block.Block canDestroyCacheBlock;
+    private boolean canDestroyCacheResult;
+    private legacyconnector.v1_12_2.net.minecraft.block.Block canPlaceOnCacheBlock;
+    private boolean canPlaceOnCacheResult;
+
+    private boolean mcc$names(String key, legacyconnector.v1_12_2.net.minecraft.block.Block block) {
         NBTTagCompound tag = getTagCompound();
-        if (blockIn == null || tag == null || !tag.hasKey("CanPlaceOn", 9)) return false;
-        var list = tag.getTagList("CanPlaceOn", 8);
+        if (block == null || tag == null || !tag.hasKey(key, 9)) return false;
+        var list = tag.getTagList(key, 8);
         for (int i = 0; i < list.tagCount(); ++i) {
-            if (legacyconnector.v1_12_2.net.minecraft.block.Block.getBlockFromName(list.getStringTagAt(i)) == blockIn) return true;
+            if (legacyconnector.v1_12_2.net.minecraft.block.Block.getBlockFromName(list.getStringTagAt(i)) == block) return true;
         }
         return false;
     }
@@ -1437,31 +1452,121 @@ public final class ItemStack implements legacyconnector.v1_12_2.net.minecraftfor
     }
 
     /**
-     * The tooltip as 1.12.2 built it: the name (italic when renamed), the item's own lines, the enchantments, and with advanced
-     * tooltips the durability and registry name. Server-safe (translations through the shim's I18n).
+     * The tooltip as 1.12.2 built it, line by line, with {@code ItemTooltipEvent} at its end. The game's own tooltip posts the event itself
+     * ({@code EventBridge1122}); this is the list a mod asks for, so either way it is posted once. Server-safe (translations through the shim's I18n).
      */
     public java.util.List<String> getTooltip(legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer playerIn,
             legacyconnector.v1_12_2.net.minecraft.client.util.ITooltipFlag advanced) {
+        boolean details = advanced != null && advanced.isAdvanced();
         java.util.List<String> list = new java.util.ArrayList<>();
         String s = getDisplayName();
         if (hasDisplayName()) s = "\u00a7o" + s;
-        list.add(s + "\u00a7r");
-        if (item != null) {
+        s += "\u00a7r";
+        if (details) {
+            String close = "";
+            if (!s.isEmpty()) {
+                s += " (";
+                close = ")";
+            }
+            int id = Item.getIdFromItem(mcc$used());
+            s += getHasSubtypes() ? String.format("#%04d/%d%s", id, getItemDamage(), close) : String.format("#%04d%s", id, close);
+        } else if (!hasDisplayName() && item != null && item == legacyconnector.v1_12_2.net.minecraft.init.Items.FILLED_MAP) {
+            s += " #" + getItemDamage();
+        }
+        list.add(s);
+        NBTTagCompound tag = getTagCompound();
+        int hidden = tag != null && tag.hasKey("HideFlags", 99) ? tag.getInteger("HideFlags") : 0;
+        if ((hidden & 32) == 0) {
             try {
-                item.addInformation(this, playerIn == null ? null : playerIn.getEntityWorld(), list, advanced);
+                mcc$used().addInformation(this, playerIn == null ? null : playerIn.getEntityWorld(), list, advanced);
             } catch (RuntimeException | LinkageError e) {
                 // a tooltip that needs the client shows without the item's lines
             }
         }
-        for (var e : legacyconnector.v1_12_2.net.minecraft.enchantment.EnchantmentHelper.getEnchantments(this).entrySet()) {
-            if (e.getKey() != null) list.add(e.getKey().getTranslatedName(e.getValue()));
+        if (tag != null) mcc$tagLines(tag, hidden, details, list);
+        if ((hidden & 2) == 0) mcc$modifierLines(playerIn, list);
+        if (tag != null) {
+            if (tag.getBoolean("Unbreakable") && (hidden & 4) == 0) list.add("\u00a79" + mcc$text("item.unbreakable"));
+            if ((hidden & 8) == 0) mcc$blockLines(tag, "CanDestroy", "item.canBreak", list);
+            if ((hidden & 16) == 0) mcc$blockLines(tag, "CanPlaceOn", "item.canPlace", list);
         }
-        if (advanced != null && advanced.isAdvanced()) {
-            if (isItemDamaged()) list.add("Durability: " + (getMaxDamage() - getItemDamage()) + " / " + getMaxDamage());
+        if (details) {
+            if (isItemDamaged()) list.add(mcc$text("item.durability", getMaxDamage() - getItemDamage(), getMaxDamage()));
             var name = mcc$used().getRegistryName();
             if (name != null) list.add("\u00a78" + name);
+            if (tag != null) list.add("\u00a78" + mcc$text("item.nbt_tags", tag.getKeySet().size()));
         }
+        legacyconnector.v1_12_2.net.minecraftforge.event.ForgeEventFactory.onItemTooltip(this, playerIn, list, advanced);
         return list;
+    }
+
+    private static String mcc$text(String key, Object... args) {
+        return args.length == 0 ? legacyconnector.v1_12_2.net.minecraft.util.text.translation.I18n.translateToLocal(key)
+                : legacyconnector.v1_12_2.net.minecraft.util.text.translation.I18n.translateToLocalFormatted(key, args);
+    }
+
+    /** The enchantments, the dyed colour and the lore. */
+    private void mcc$tagLines(NBTTagCompound tag, int hidden, boolean details, java.util.List<String> list) {
+        if ((hidden & 1) == 0) {
+            var enchantments = getEnchantmentTagList();
+            for (int i = 0; i < enchantments.tagCount(); i++) {
+                NBTTagCompound e = enchantments.getCompoundTagAt(i);
+                var enchantment = legacyconnector.v1_12_2.net.minecraft.enchantment.Enchantment.getEnchantmentByID(e.getShort("id"));
+                if (enchantment != null) list.add(enchantment.getTranslatedName(e.getShort("lvl")));
+            }
+        }
+        if (!tag.hasKey("display", 10)) return;
+        NBTTagCompound display = tag.getCompoundTag("display");
+        if (display.hasKey("color", 3)) {
+            list.add(details ? mcc$text("item.color", String.format("#%06X", display.getInteger("color"))) : "\u00a7o" + mcc$text("item.dyed"));
+        }
+        if (display.getTagId("Lore") == 9) {
+            var lore = display.getTagList("Lore", 8);
+            for (int i = 0; i < lore.tagCount(); i++) list.add("\u00a75\u00a7o" + lore.getStringTagAt(i));
+        }
+    }
+
+    private void mcc$modifierLines(legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer player, java.util.List<String> list) {
+        for (var slot : legacyconnector.v1_12_2.net.minecraft.inventory.EntityEquipmentSlot.values()) {
+            var modifiers = getAttributeModifiers(slot);
+            if (modifiers == null || modifiers.isEmpty()) continue;
+            list.add("");
+            list.add(mcc$text("item.modifiers." + slot.getName()));
+            for (var entry : modifiers.entries()) {
+                var modifier = entry.getValue();
+                double amount = modifier.getAmount();
+                boolean total = false;
+                // the constants themselves, as 1.12.2 compared them: a modifier read from the stack's tag is shown as an addition
+                if (player != null && modifier.getID() == Item.ATTACK_DAMAGE_MODIFIER) {
+                    amount += player.getEntityAttribute(legacyconnector.v1_12_2.net.minecraft.entity.SharedMonsterAttributes.ATTACK_DAMAGE).getBaseValue();
+                    amount += legacyconnector.v1_12_2.net.minecraft.enchantment.EnchantmentHelper.getModifierForCreature(this,
+                            legacyconnector.v1_12_2.net.minecraft.entity.EnumCreatureAttribute.UNDEFINED);
+                    total = true;
+                } else if (player != null && modifier.getID() == Item.ATTACK_SPEED_MODIFIER) {
+                    amount += player.getEntityAttribute(legacyconnector.v1_12_2.net.minecraft.entity.SharedMonsterAttributes.ATTACK_SPEED).getBaseValue();
+                    total = true;
+                }
+                int operation = modifier.getOperation();
+                double shown = operation == 1 || operation == 2 ? amount * 100.0D : amount;
+                String name = mcc$text("attribute.name." + entry.getKey());
+                if (total) list.add(" " + mcc$text("attribute.modifier.equals." + operation, DECIMALFORMAT.format(shown), name));
+                else if (amount > 0.0D) list.add("\u00a79 " + mcc$text("attribute.modifier.plus." + operation, DECIMALFORMAT.format(shown), name));
+                else if (amount < 0.0D) list.add("\u00a7c " + mcc$text("attribute.modifier.take." + operation, DECIMALFORMAT.format(-shown), name));
+            }
+        }
+    }
+
+    /** The blocks an adventure mode player may break or place the stack on. */
+    private static void mcc$blockLines(NBTTagCompound tag, String key, String title, java.util.List<String> list) {
+        if (!tag.hasKey(key, 9)) return;
+        var names = tag.getTagList(key, 8);
+        if (names.tagCount() == 0) return;
+        list.add("");
+        list.add("\u00a77" + mcc$text(title));
+        for (int i = 0; i < names.tagCount(); i++) {
+            var block = legacyconnector.v1_12_2.net.minecraft.block.Block.getBlockFromName(names.getStringTagAt(i));
+            list.add("\u00a78" + (block != null ? block.getLocalizedName() : "missingno"));
+        }
     }
 
     /**

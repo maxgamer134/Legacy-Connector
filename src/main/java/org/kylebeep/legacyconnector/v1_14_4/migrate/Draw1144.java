@@ -449,11 +449,27 @@ public final class Draw1144 {
         callTranslateToHand(model, scale, arm);
     }
 
-    /** {@code super.translateToHand(scale, arm)} of a {@code HumanoidModel} subclass: the arm the game moves to, whatever the subclass overrides. */
+    /**
+     * {@code super.translateToHand(scale, arm)} of a {@code HumanoidModel} subclass: the parent's own (a slim player's, a skeleton's and an armour stand's hands are
+     * elsewhere), invoked specially: the object's method is the bridge to the mod's.
+     */
     public static void superTranslateToHand(Object model, float scale, net.minecraft.world.entity.HumanoidArm arm) {
         if (!(model instanceof net.minecraft.client.model.HumanoidModel<?> humanoid)) return;
         PoseStack pose = new PoseStack();
-        (arm == net.minecraft.world.entity.HumanoidArm.LEFT ? humanoid.leftArm : humanoid.rightArm).translateAndRotate(pose);
+        java.lang.invoke.MethodHandle parents = org.kylebeep.legacyconnector.v1_20_1.migrate.SuperCalls.superMethod(model,
+                org.kylebeep.legacyconnector.v1_20_1.migrate.SuperCalls.superCaller(model, "translateToHand(FLnet/minecraft/world/entity/HumanoidArm;)V"), "translateToHand",
+                java.lang.invoke.MethodType.methodType(void.class, net.minecraft.world.entity.HumanoidArm.class, PoseStack.class));
+        if (parents == null) {
+            (arm == net.minecraft.world.entity.HumanoidArm.LEFT ? humanoid.leftArm : humanoid.rightArm).translateAndRotate(pose);
+        } else {
+            try {
+                parents.invokeExact(arm, pose);
+            } catch (RuntimeException | Error e) {
+                throw e;
+            } catch (Throwable t) {
+                throw new IllegalStateException(t);
+            }
+        }
         org.kylebeep.legacyconnector.v1_16_5.migrate.Render1165.multMatrix(pose.last().pose());
     }
 

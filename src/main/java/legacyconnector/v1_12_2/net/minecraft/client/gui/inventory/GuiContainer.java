@@ -39,8 +39,9 @@ public abstract class GuiContainer extends GuiScreen implements org.kylebeep.leg
     protected ItemStack returningStack = ItemStack.EMPTY;
     protected Slot returningStackDestSlot;
     protected long returningStackTime;
-    /** The slot a drag or click started on, and the kind of drag split (0 even, 1 one each, 2 clone). */
+    /** Touchscreen mode: the slot a stack is being taken from (kept by the actual screen). */
     private Slot clickedSlot;
+    /** The kind of drag split (0 even, 1 one each, 2 clone). */
     protected int dragSplittingLimit;
     protected int touchUpX;
     protected int touchUpY;
@@ -110,7 +111,14 @@ public abstract class GuiContainer extends GuiScreen implements org.kylebeep.leg
             case "ignoreMouseUp" -> ignoreMouseUp = org.kylebeep.legacyconnector.v1_12_2.client.Fields1122.getBoolean(owner, screen, "skipNextRelease");
             case "dragSplitting" -> dragSplitting = org.kylebeep.legacyconnector.v1_12_2.client.Fields1122.getBoolean(owner, screen, "isQuickCrafting");
             case "dragSplittingButton" -> dragSplittingButton = org.kylebeep.legacyconnector.v1_12_2.client.Fields1122.getInt(owner, screen, "quickCraftingButton");
+            case "clickedSlot" -> clickedSlot = mcc$legacySlot((net.minecraft.world.inventory.Slot) org.kylebeep.legacyconnector.v1_12_2.client.Fields1122.get(owner, screen, "clickedSlot"));
         }
+    }
+
+    /** The container's own slot at the place of a slot of the hosting menu. */
+    private Slot mcc$legacySlot(net.minecraft.world.inventory.Slot modern) {
+        int at = modern == null || inventorySlots == null ? -1 : modern.index;
+        return at >= 0 && at < inventorySlots.inventorySlots.size() ? inventorySlots.inventorySlots.get(at) : null;
     }
 
     @Override
@@ -123,6 +131,8 @@ public abstract class GuiContainer extends GuiScreen implements org.kylebeep.leg
             case "ignoreMouseUp" -> org.kylebeep.legacyconnector.v1_12_2.client.Fields1122.set(owner, screen, "skipNextRelease", ignoreMouseUp);
             case "dragSplitting" -> org.kylebeep.legacyconnector.v1_12_2.client.Fields1122.set(owner, screen, "isQuickCrafting", dragSplitting);
             case "dragSplittingButton" -> org.kylebeep.legacyconnector.v1_12_2.client.Fields1122.set(owner, screen, "quickCraftingButton", dragSplittingButton);
+            case "clickedSlot" -> org.kylebeep.legacyconnector.v1_12_2.client.Fields1122.set(owner, screen, "clickedSlot",
+                    clickedSlot == null || clickedSlot.slotNumber >= screen.getMenu().slots.size() ? null : screen.getMenu().slots.get(clickedSlot.slotNumber));
         }
     }
 
@@ -160,7 +170,7 @@ public abstract class GuiContainer extends GuiScreen implements org.kylebeep.leg
         if (mcc$host == null) return;
         // 1.12 drew it through renderToolTip: a GUI that overrides that shows its own lines for the slot
         if (org.kylebeep.legacyconnector.v1_12_2.gui.LegacyMenu1122.overrides(this, "renderToolTip",
-                legacyconnector.v1_12_2.net.minecraft.item.ItemStack.class, int.class, int.class)) {
+                legacyconnector.v1_12_2.net.minecraft.item.ItemStack.class, int.class, int.class) || mcc$ownTooltip()) {
             Slot hovered = mcc$host.mcc$hoveredSlot();
             var player = net.minecraft.client.Minecraft.getInstance().player;
             if (hovered != null && hovered.getHasStack() && player != null && player.containerMenu.getCarried().isEmpty()) {
@@ -184,6 +194,20 @@ public abstract class GuiContainer extends GuiScreen implements org.kylebeep.leg
         pointX -= guiLeft;
         pointY -= guiTop;
         return pointX >= rectX - 1 && pointX < rectX + rectWidth + 1 && pointY >= rectY - 1 && pointY < rectY + rectHeight + 1;
+    }
+
+    /** The light over the slot under the pointer, for the hosting screen: a GUI with its own {@code drawGradientRect} draws it. */
+    public final void mcc$highlight(Slot slot) {
+        drawGradientRect(slot.xPos, slot.yPos, slot.xPos + 16, slot.yPos + 16, -2130706433, -2130706433);
+    }
+
+    /** {@link #isMouseOverSlot} for the hosting screen. */
+    public final boolean mcc$overSlot(Slot slot, int mouseX, int mouseY) {
+        return isMouseOverSlot(slot, mouseX, mouseY);
+    }
+
+    public final boolean mcc$pointInRegion(int x, int y, int w, int h, int mouseX, int mouseY) {
+        return isPointInRegion(x, y, w, h, mouseX, mouseY);
     }
 
     protected Slot getSlotAtPosition(int x, int y) {
@@ -213,6 +237,10 @@ public abstract class GuiContainer extends GuiScreen implements org.kylebeep.leg
     /** The screen's own answer for a click, asked by the hosting screen as mouseClicked and mouseReleased did. */
     public boolean mcc$clickedOutside(int mouseX, int mouseY) {
         return hasClickedOutside(mouseX, mouseY, guiLeft, guiTop);
+    }
+
+    public final void mcc$handleMouseClick(Slot slotIn, int slotId, int mouseButton, ClickType type) {
+        handleMouseClick(slotIn, slotId, mouseButton, type);
     }
 
     /** Clicks a slot as the player would (the server runs the container's slotClick). */
@@ -310,6 +338,15 @@ public abstract class GuiContainer extends GuiScreen implements org.kylebeep.leg
     public void mcc$setSize(int xSize, int ySize) {
         this.xSize = xSize;
         this.ySize = ySize;
+    }
+
+    @Override
+    public void mcc$twinOf(legacyconnector.v1_12_2.net.minecraft.client.gui.GuiScreen view) {
+        super.mcc$twinOf(view);
+        if (view instanceof GuiContainer shown) {
+            mcc$setSize(shown.xSize, shown.ySize);
+            mcc$setOrigin(shown.guiLeft, shown.guiTop);
+        }
     }
 
     public void mcc$setOrigin(int left, int top) {

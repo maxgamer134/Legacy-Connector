@@ -4,13 +4,13 @@ import java.util.Random;
 
 /** Several octaves of improved noise (vanilla terrain, biome and surface noise). */
 public class NoiseGeneratorOctaves extends NoiseGenerator {
-    private final NoiseGeneratorImproved[] generators;
+    private final NoiseGeneratorImproved[] generatorCollection;
     private final int octaves;
 
     public NoiseGeneratorOctaves(Random random, int octaves) {
         this.octaves = octaves;
-        this.generators = new NoiseGeneratorImproved[octaves];
-        for (int i = 0; i < octaves; i++) generators[i] = new NoiseGeneratorImproved(random);
+        this.generatorCollection = new NoiseGeneratorImproved[octaves];
+        for (int i = 0; i < octaves; i++) generatorCollection[i] = new NoiseGeneratorImproved(random);
     }
 
     /** 3D noise: {@code xSize * ySize * zSize} values, x outermost then z then y. */
@@ -30,7 +30,7 @@ public class NoiseGeneratorOctaves extends NoiseGenerator {
             zl %= 16777216L;
             x += xl;
             z += zl;
-            generators[o].populateNoiseArray(out, x, y, z, xSize, ySize, zSize, xScale * frequency, yScale * frequency, zScale * frequency,
+            generatorCollection[o].populateNoiseArray(out, x, y, z, xSize, ySize, zSize, xScale * frequency, yScale * frequency, zScale * frequency,
                     frequency);
             frequency /= 2.0D;
         }

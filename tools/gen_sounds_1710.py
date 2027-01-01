@@ -1,0 +1,89 @@
+#!/usr/bin/env python3
+"""Generates src/main/resources/legacyconnector/sounds-1710.tsv: today's sound events with the 1.7.10 event that played there.
+
+Forge 1.7.10 tells a mod which sound starts by its 1.7.10 name (PlaySoundEvent17: "mob.creeper.say"); 1.9 renamed every event. The two versions'
+sounds.json are joined by their sound files (vanilla-sound-files.tsv knows the moved ones): the 1.7.10 event with the most similar file set wins, ties
+broken by the words of the names. HAND holds what the files cannot tell: sounds that got new recordings, by the calls in 1.7.10's code.
+
+usage: py -3 tools/gen_sounds_1710.py <sounds-1.7.10.json> <sounds-1.21.1.json> [out.tsv]
+(the files: minecraft/sounds.json of the asset indexes 1.7.10 and 17, https://piston-meta.mojang.com/mc/game/version_manifest_v2.json)
+"""
+import json
+import pathlib
+import re
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+MOVED = ROOT / "loader/src/main/resources/legacyconnector/resource/vanilla-sound-files.tsv"
+SYNONYMS = {"say": "ambient", "idle": "ambient", "hit": "hurt", "hitt": "hurt", "die": "death", "dig": "break", "neutral": "generic"}
+SMALLEST = 0.5  # of the files of both events together; below it only music counts, whose lists grew
+HAND = {
+    "ui.button.click": "gui.button.press",  # GuiButton.func_146113_a
+    "block.chest.open": "random.chestopen", "block.chest.close": "random.chestclosed",
+    "block.ender_chest.open": "random.chestopen", "block.ender_chest.close": "random.chestclosed",  # TileEntityEnderChest.updateEntity
+    "block.note_block.harp": "note.harp", "block.note_block.bass": "note.bassattack",  # BlockNote.onBlockEventReceived
+    "entity.firework_rocket.large_blast": "fireworks.largeBlast", "entity.firework_rocket.large_blast_far": "fireworks.largeBlast_far",
+    "block.anvil.step": "step.anvil", "block.anvil.fall": "step.anvil", "block.anvil.hit": "step.anvil",  # Block.soundTypeAnvil; it has no recording
+    "block.glass.place": "step.stone",  # Block$1.func_150496_b
+    "entity.fishing_bobber.throw": "random.bow",  # ItemFishingRod.onItemRightClick
+    "entity.ocelot.death": "mob.cat.hitt",  # EntityOcelot.getDeathSound
+    "entity.player.swim": "game.player.swim",  # EntityPlayer.getSwimSound
+    "music.under_water": "music.game", "music.nether.warped_forest": "music.game.nether",
+}
+for _now, _then in (("ambient", "say"), ("hurt", "hurt"), ("death", "death"), ("step", "step")):  # one class, EntitySkeleton
+    HAND["entity.wither_skeleton." + _now] = "mob.skeleton." + _then
+for _now, _then in (("ambient", "say"), ("hurt", "hurt"), ("death", "death")):  # EntityZombie, villager or not
+    HAND["entity.zombie_villager." + _now] = "mob.zombie." + _then
+for _how in ("hurt_drown", "hurt_on_fire", "hurt_freeze", "hurt_sweet_berry_bush"):
+    HAND["entity.player." + _how] = "game.player.hurt"  # EntityPlayer.getHurtSound
+
+
+def names(event):
+    for s in event.get("sounds", []):
+        if isinstance(s, dict):
+            if s.get("type") == "event":
+                continue
+            s = s["name"]
+        yield s.split(":")[-1]
+
+
+def words(name):
+    return {SYNONYMS.get(p, p) for p in re.split(r"[._]", name.lower())}
+
+
+def build(old, new, moved):
+    was = {}
+    for line in moved.splitlines():
+        if line and line[0] != "#" and "\t" in line:
+            a, b = line.split("\t")[:2]
+            was.setdefault(b.strip(), []).append(a)
+    old_files = {k: set(names(v)) for k, v in old.items()}
+    table = {}
+    for now, event in new.items():
+        mine = set(names(event))
+        reach = mine | {a for f in mine for a in was.get(f, [])}
+        best = max(((round(len(f & reach) / len(f | mine), 6), len(words(k) & words(now)), k) for k, f in old_files.items() if f & reach), default=None)
+        if best and (best[0] >= SMALLEST or now.startswith("music.") or now == "ambient.cave"):
+            table[now] = best[2]
+        # every door, trapdoor and gate, whatever it is made of (RenderGlobal.playAuxSFX 1003)
+        m = re.fullmatch(r"block\.\w*(?:door|fence_gate)\.(open|close)", now)
+        if m:
+            table[now] = "random.door_" + m[1]
+        if now.startswith("music.overworld."):
+            table[now] = "music.game"
+    table.update({k: v for k, v in HAND.items() if k in new})
+    return table
+
+
+if __name__ == "__main__":
+    old, new = (json.load(open(p, encoding="utf-8")) for p in sys.argv[1:3])
+    out = pathlib.Path(sys.argv[3]) if len(sys.argv) > 3 else ROOT / "src/main/resources/legacyconnector/sounds-1710.tsv"
+    table = build(old, new, MOVED.read_text(encoding="utf-8"))
+    unknown = sorted({v for k, v in table.items() if v not in old and k not in HAND})
+    if unknown:
+        sys.exit("not in 1.7.10: " + ", ".join(unknown))
+    with open(out, "w", encoding="utf-8", newline="\n") as f:
+        f.write("# today's sound event -> the 1.7.10 one that played there, joined by sound files (generated by tools/gen_sounds_1710.py)\n")
+        for k in sorted(table):
+            f.write(f"{k}\t{table[k]}\n")
+    print(len(table), "events; 1.7.10 events not reached:", sorted(set(old) - set(table.values())))

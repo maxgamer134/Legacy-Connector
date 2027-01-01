@@ -81,6 +81,19 @@ public class Jei1122HostTest {
         }
     }
 
+    /** Gives JEI 4's internals the ingredient registry, and a test of another package the helper of transfer handlers. */
+    public static legacyconnector.v1_12_2.mezz.jei.api.recipe.transfer.IRecipeTransferHandlerHelper internals() {
+        legacyconnector.v1_12_2.mezz.jei.Internal.setIngredientRegistry(Jei1122Host.Helpers.INGREDIENTS);
+        return Jei1122Host.Helpers.INSTANCE.recipeTransferHandlerHelper();
+    }
+
+    /** JEI 4's recipe registry over the host made last, with this viewer; for a test of another package. */
+    public static legacyconnector.v1_12_2.mezz.jei.api.IRecipeRegistry recipes(Jei1122Viewer viewer) {
+        internals();
+        Jei1122Host.viewer = viewer;
+        return Jei1122Host.Helpers.RECIPES;
+    }
+
     public static final class Host extends Jei1122Host {
         @Override
         protected Page page(IRecipeCategory<IRecipeWrapper> legacy, String namespace, String path, String uid) {
@@ -301,7 +314,7 @@ public class Jei1122HostTest {
 
     @Test
     void anAnvilRecipeKeepsItsThreeLists() {
-        var modern = VanillaRecipes.modern(new VanillaRecipes.Anvil(new ItemStack(Items.STICK), List.of(new ItemStack(Items.COAL)), List.of(new ItemStack(Items.DIAMOND))), null, 0);
+        var modern = VanillaRecipes.modern(VanillaRecipes.FACTORY.createAnvilRecipe(new ItemStack(Items.STICK), List.of(new ItemStack(Items.COAL)), List.of(new ItemStack(Items.DIAMOND))), null, 0);
         assertSame(net.minecraft.world.item.Items.STICK, modern.first().get(0).getItem());
         assertSame(net.minecraft.world.item.Items.COAL, modern.second().get(0).getItem());
         assertSame(net.minecraft.world.item.Items.DIAMOND, modern.made().get(0).getItem());

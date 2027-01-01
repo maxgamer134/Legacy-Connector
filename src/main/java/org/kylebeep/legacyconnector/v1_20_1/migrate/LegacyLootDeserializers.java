@@ -42,9 +42,12 @@ public final class LegacyLootDeserializers {
 
     private static final class CodecAdapter<T> implements JsonSerializer<T>, JsonDeserializer<T> {
         private final Codec<T> codec;
+        /** The data folder whose files hold this type, as the loader's converter knows them, or null. */
+        private final String folder;
 
-        CodecAdapter(Codec<T> codec) {
+        CodecAdapter(Codec<T> codec, String folder) {
             this.codec = codec;
+            this.folder = folder;
         }
 
         @Override
@@ -66,8 +69,15 @@ public final class LegacyLootDeserializers {
             DataResult<T> result = codec.parse(ops, json);
             if (result.isError()) {
                 // the 1.20.1 shape (what serialize writes, or JSON a mod wrote itself): read again as 1.21.1 says it
-                DataResult<T> again = codec.parse(ops, LootJson1201.toModern(json, LegacyLootDeserializers::tagComponents));
+                DataResult<T> again = codec.parse(ops, LootJson1201.toModern(json.deepCopy(), LegacyLootDeserializers::tagComponents));
                 if (again.isSuccess()) return again.getOrThrow();
+                // a file of the mod's own folder, which the loader left as it was: everything it changes in a loot table of the usual place
+                JsonElement converted = folder == null ? null : asDataFile(folder, json);
+                if (converted != null) {
+                    again = codec.parse(ops, converted);
+                    if (again.isSuccess()) return again.getOrThrow();
+                    result = again; // what is still wrong with it, not that it is an old file
+                }
             }
             return result.getOrThrow(msg -> new JsonParseException(String.valueOf(msg)));
         }
@@ -120,7 +130,20 @@ public final class LegacyLootDeserializers {
     }
 
     private static <T> void add(GsonBuilder builder, Class<T> type, Codec<T> codec) {
-        builder.registerTypeHierarchyAdapter(type, new CodecAdapter<>(codec));
+        add(builder, type, codec, null);
+    }
+
+    private static <T> void add(GsonBuilder builder, Class<T> type, Codec<T> codec, String folder) {
+        builder.registerTypeHierarchyAdapter(type, new CodecAdapter<>(codec, folder));
+    }
+
+    /** The JSON as the loader converts a file of that data folder in a jar, or null when it changes nothing or is not there. */
+    private static JsonElement asDataFile(String folder, JsonElement json) {
+        byte[] bytes = json.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        java.util.Collection<byte[]> out = PackPaths1201.convertFile("data/legacyconnector/" + folder + "/own.json", bytes).values();
+        if (out.size() != 1) return null;
+        JsonElement converted = com.google.gson.JsonParser.parseString(new String(out.iterator().next(), java.nio.charset.StandardCharsets.UTF_8));
+        return converted.equals(json) ? null : converted;
     }
 
     /**
@@ -128,9 +151,10 @@ public final class LegacyLootDeserializers {
      * 1.20.1: mods read single loot entries with it, Mantle's {@code add_entry} loot modifier for one).
      */
     public static GsonBuilder createFunctionSerializer() {
+        // parts of a table go through the converter as predicate files: walked alike, and a list of conditions at the top stays theirs
         GsonBuilder b = createConditionSerializer();
-        add(b, LootPoolEntryContainer.class, LootPoolEntries.CODEC);
-        add(b, LootItemFunction.class, LootItemFunctions.ROOT_CODEC);
+        add(b, LootPoolEntryContainer.class, LootPoolEntries.CODEC, "predicates");
+        add(b, LootItemFunction.class, LootItemFunctions.ROOT_CODEC, "predicates");
         add(b, net.minecraft.world.level.storage.loot.providers.nbt.NbtProvider.class,
                 net.minecraft.world.level.storage.loot.providers.nbt.NbtProviders.CODEC);
         return b;
@@ -143,7 +167,7 @@ public final class LegacyLootDeserializers {
     public static GsonBuilder createConditionSerializer() {
         GsonBuilder b = new GsonBuilder();
         add(b, IntRange.class, IntRange.CODEC);
-        add(b, LootItemCondition.class, LootItemCondition.DIRECT_CODEC);
+        add(b, LootItemCondition.class, LootItemCondition.DIRECT_CODEC, "predicates");
         add(b, NumberProvider.class, NumberProviders.CODEC);
         // the range type itself, as 1.16's builder had it (RandomValueBounds is UniformGenerator): a number is a fixed range, not a constant provider
         b.registerTypeAdapter(net.minecraft.world.level.storage.loot.providers.number.UniformGenerator.class,
@@ -157,8 +181,8 @@ public final class LegacyLootDeserializers {
     /** {@code Deserializers.createLootTableSerializer()}: loot tables and pools on top of the function serializer. */
     public static GsonBuilder createLootTableSerializer() {
         GsonBuilder b = createFunctionSerializer();
-        add(b, LootTable.class, LootTable.DIRECT_CODEC);
-        add(b, LootPool.class, LootPool.CODEC);
+        add(b, LootTable.class, LootTable.DIRECT_CODEC, "loot_tables");
+        add(b, LootPool.class, LootPool.CODEC, "predicates");
         return b;
     }
 }

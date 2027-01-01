@@ -27,7 +27,7 @@ import org.slf4j.LoggerFactory;
  * constructed its own item there. Recipes named items by id, so the vanilla recipes made the mod's item from then on, and the mod's
  * item was accepted wherever the id was asked for (Railcraft's minecart, chest cart and furnace cart have no recipes of their own, #323).
  * The data pack does the same: vanilla crafting recipes that make a replaced item make the replacement, and ingredients naming the
- * vanilla item accept both.
+ * vanilla item accept both. A right click with the vanilla item runs the replacement ({@link ReplacedItemUse}).
  */
 public final class VanillaReplacements {
     private static final Logger LOG = LoggerFactory.getLogger("LegacyConnector/Recipes");
@@ -44,7 +44,31 @@ public final class VanillaReplacements {
 
     /** {@code replacement} took the id of the vanilla item {@code vanilla}, which the mod had cleared. */
     public static synchronized void note(Item vanilla, Item replacement) {
-        if (vanilla != null && replacement != null && vanilla != replacement) REPLACED.put(vanilla, replacement);
+        if (vanilla != null && replacement != null && vanilla != replacement) {
+            REPLACED.put(vanilla, replacement);
+            modern = null;
+            any = true;
+        }
+    }
+
+    private static volatile boolean any;
+    private static volatile Map<net.minecraft.world.item.Item, net.minecraft.world.item.Item> modern;
+
+    /** The modern item of the mod's item that replaced {@code vanilla}, or null. Asked for in a running world, when every item has its modern form. */
+    static net.minecraft.world.item.Item of(net.minecraft.world.item.Item vanilla) {
+        if (!any) return null;
+        var known = modern;
+        if (known == null) {
+            synchronized (VanillaReplacements.class) {
+                known = new IdentityHashMap<>();
+                for (var e : ids().entrySet()) {
+                    known.put(BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.parse(e.getKey())),
+                            BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.parse(e.getValue())));
+                }
+                modern = known;
+            }
+        }
+        return known.get(vanilla);
     }
 
     /** Modern item ids: vanilla item to the item that replaced it. Replacements without a modern item of their own are left out. */

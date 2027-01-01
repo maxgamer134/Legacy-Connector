@@ -29,12 +29,18 @@ public final class NetworkBridge1122 {
 
     static {
         LegacyNetwork.registerReceiver(VERSION, NetworkBridge1122::receive);
+        org.kylebeep.legacyconnector.core.network.FmlPipeline.form(VERSION, true, FmlChannelBridge1122.FORM);
     }
 
     private NetworkBridge1122() {}
 
     public static Channel channel(String name) {
         return CHANNELS.computeIfAbsent(name, Channel::new);
+    }
+
+    /** Whether a mod made a message channel of this name. */
+    public static boolean has(String name) {
+        return CHANNELS.containsKey(name);
     }
 
     private static void receive(LegacyPayload payload, IPayloadContext context) {
@@ -60,8 +66,18 @@ public final class NetworkBridge1122 {
         return null;
     }
 
+    /** The end of a message channel as FML's list has it, made now that someone asks; null when there is no such channel. */
+    public static legacyconnector.v1_12_2.net.minecraftforge.fml.common.network.FMLEmbeddedChannel pipeline(String name,
+            legacyconnector.v1_12_2.net.minecraftforge.fml.relauncher.Side side) {
+        Channel channel = CHANNELS.get(name);
+        var pipelines = channel == null ? null : channel.pipelines;
+        return pipelines == null ? null : pipelines.get(side);
+    }
+
     public static final class Channel {
         private final String name;
+        /** The wrapper's pipelines, which it makes when they are looked into. */
+        public volatile Map<legacyconnector.v1_12_2.net.minecraftforge.fml.relauncher.Side, legacyconnector.v1_12_2.net.minecraftforge.fml.common.network.FMLEmbeddedChannel> pipelines;
         private volatile boolean ownCodec;
         private final Map<Integer, Class<? extends IMessage>> types = new ConcurrentHashMap<>();
         private final Map<Class<?>, Integer> discriminators = new ConcurrentHashMap<>();

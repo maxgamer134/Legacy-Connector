@@ -3,8 +3,9 @@ package legacyconnector.v1_12_2.net.minecraft.world.gen.feature;
 import java.util.Random;
 import legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos;
 import legacyconnector.v1_12_2.net.minecraft.world.World;
+import org.kylebeep.legacyconnector.core.worldgen.OldForkedTrees;
 
-/** 1.12.2's dark oak: the modern game's own feature (its successor) is placed. */
+/** 1.12.2's dark oak, by 1.12.2's algorithm. */
 public class WorldGenCanopyTree extends WorldGenAbstractTree {
     public WorldGenCanopyTree(boolean notify) {
         super(notify);
@@ -12,12 +13,7 @@ public class WorldGenCanopyTree extends WorldGenAbstractTree {
 
     @Override
     public boolean generate(World worldIn, Random rand, BlockPos position) {
-        return mcc$modernTree(worldIn, net.minecraft.data.worldgen.features.TreeFeatures.DARK_OAK, rand, position);
-    }
-
-    @Override
-    protected void mcc$drawHeight(Random rand) {
-        rand.nextInt(3);
-        rand.nextInt(2);
+        return OldForkedTrees.darkOak(new ForkedSite(this, worldIn, true), rand, position.getX(), position.getY(), position.getZ(), true,
+                worldIn.mcc$buildBottom(), worldIn.mcc$buildTop(), worldIn.getHeight());
     }
 }

@@ -621,6 +621,11 @@ public final class BlockBridge {
                 derivedId, legacyDomain, () -> ownName(block.getUnlocalizedName()),
                 () -> org.kylebeep.legacyconnector.core.NameMappings.formerNameOfKey(block.getUnlocalizedName()), BlockBridge::idTaken, derivedId.getPath(), name);
         String legacyName = legacyDomain + ":" + name;
+        // another block's id (names that differ only in what a modern id cannot say): an id of its own, unless the very name was registered
+        // before (the first then stays)
+        if (!BY_NAME.containsKey(legacyName) && BuiltInRegistries.BLOCK.containsKey(id) && BuiltInRegistries.BLOCK.get(id) instanceof LegacyBlockAdapter) {
+            id = LegacyRegistrar.ownId(id);
+        }
 
         LegacyBlockAdapter adapter = (LegacyBlockAdapter) LegacyRegistrar.register(BuiltInRegistries.BLOCK, id, (net.minecraft.world.level.block.Block) LegacyBlockAdapter.create(block));
         if (!id.equals(derivedId)) {
@@ -813,6 +818,18 @@ public final class BlockBridge {
         }
     }
 
+    /** The items the layer made for blocks that had none in the old game. */
+    private static final java.util.Set<legacyconnector.v1_7_10.net.minecraft.item.Item> MADE_UP =
+            java.util.Collections.synchronizedSet(java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>()));
+
+    /**
+     * Whether the old game had no such item: its block was constructed by a mod of 1.6.4 or older and never registered (a planted crop, a multiblock part).
+     * Creative tabs and item viewers went through {@code Item.itemsList}, so nothing could list it.
+     */
+    public static boolean hadNoItem(legacyconnector.v1_7_10.net.minecraft.item.Item item) {
+        return MADE_UP.contains(item);
+    }
+
     private static boolean registerImplicitOne(Block block, int id) {
         org.kylebeep.legacyconnector.core.LegacyModRecord owner = implicitOwner(block);
         if (owner == null) return false;
@@ -824,12 +841,15 @@ public final class BlockBridge {
             for (int n = 2; BY_NAME.containsKey(owner.contentId + ":" + name); n++) name = name.replaceAll("_v\\d+$", "") + "_v" + n;
             legacyconnector.v1_7_10.net.minecraft.item.Item item = legacyconnector.v1_6_4.net.minecraft.util.Ids.item(id);
             boolean hasItemBlock = item instanceof ItemBlock ib0 && ib0.mcc$block() == block;
-            // 1.6.4 had an item for every block id: a block whose mod put none in Item.itemsList gets a plain ItemBlock, as if registered
+            // Up to 1.6.4 only registering a block gave it an item (the game's own Block.<clinit> filled Item.itemsList for vanilla blocks alone). A block the
+            // mod only constructed gets a plain ItemBlock all the same: commands, drops and pick block of today need one. No list shows it (MADE_UP).
+            boolean itemless = item == null;
             register(block, hasItemBlock ? null : ItemBlock.class, name, owner.legacyId, new Object[0]);
             if (hasItemBlock && block.mcc$modern != null) {
                 ItemBridge.registerBlockItem((ItemBlock) item, block, BuiltInRegistries.BLOCK.getKey((net.minecraft.world.level.block.Block) block.mcc$modern), NAMES.get(block));
             } else if (!hasItemBlock) {
-                ItemBridge.fromBlock(block);
+                legacyconnector.v1_7_10.net.minecraft.item.Item made = ItemBridge.fromBlock(block);
+                if (itemless && made != null) MADE_UP.add(made);
             }
             return true;
         } catch (RuntimeException | LinkageError e) {
@@ -842,7 +862,7 @@ public final class BlockBridge {
      * The mod an id-era block or item that was never registered belongs to: the mod whose phase constructed it, as FML 1.4.7-1.6.4 gave the id
      * to the active mod. Only an object made outside any phase falls back to its class's package; an instance of a shim class itself
      * ({@code new Block(id, material)}) names no mod package and has no owner then. The package alone is ambiguous when several mods of a jar
-     * share it (each module's main class in one package): the first of them in discovery order took every module's blocks.
+     * share it (each module's main class in one package): the first of them in the mod list took every module's blocks.
      */
     public static org.kylebeep.legacyconnector.core.LegacyModRecord implicitOwner(Object obj) {
         org.kylebeep.legacyconnector.core.LegacyModRecord owner = legacyconnector.v1_6_4.net.minecraft.util.Ids.constructedBy(obj);
@@ -895,12 +915,34 @@ public final class BlockBridge {
         return best;
     }
 
-    /** The legacy mod whose main class shares the longest package prefix with {@code cls}. */
+    /** The legacy mod whose main class shares the longest package prefix with {@code cls}; of several, one of the class's own jar. */
     static org.kylebeep.legacyconnector.core.LegacyModRecord ownerOf(Class<?> cls) {
-        org.kylebeep.legacyconnector.core.LegacyModRecord best = null;
+        return ofOwnJar(closestByPackage(cls.getName(), org.kylebeep.legacyconnector.core.LegacyMods.all()), cls.getModule().getName());
+    }
+
+    /** The mods {@link #ownerOf} chooses from: before that choice was made by the jar, any of them could be the owner. */
+    static java.util.List<org.kylebeep.legacyconnector.core.LegacyModRecord> possibleOwners(Class<?> cls) {
+        return closestByPackage(cls.getName(), org.kylebeep.legacyconnector.core.LegacyMods.all());
+    }
+
+    private static org.kylebeep.legacyconnector.core.LegacyModRecord ofOwnJar(java.util.List<org.kylebeep.legacyconnector.core.LegacyModRecord> mods, String module) {
+        if (mods.size() > 1 && module != null) {
+            for (var m : mods) {
+                try {
+                    if (m.container != null && module.equals(m.container.getModInfo().getOwningFile().moduleName())) return m;
+                } catch (RuntimeException e) {
+                    // a mod without a file of its own
+                }
+            }
+        }
+        return mods.isEmpty() ? null : mods.get(0);
+    }
+
+    /** The mods whose main class shares the longest package prefix with the class {@code name}, in the order of {@code mods}. */
+    static java.util.List<org.kylebeep.legacyconnector.core.LegacyModRecord> closestByPackage(String name, java.util.List<org.kylebeep.legacyconnector.core.LegacyModRecord> mods) {
+        java.util.List<org.kylebeep.legacyconnector.core.LegacyModRecord> best = new java.util.ArrayList<>();
         int bestLen = -1;
-        String name = cls.getName();
-        for (var m : org.kylebeep.legacyconnector.core.LegacyMods.all()) {
+        for (var m : mods) {
             String main = m.mainClassName == null ? "" : m.mainClassName;
             int i = 0;
             int n = Math.min(main.length(), name.length());
@@ -909,10 +951,10 @@ public final class BlockBridge {
                 if (main.charAt(i) == '.') lastDot = i;
                 i++;
             }
-            if (lastDot > bestLen) {
-                bestLen = lastDot;
-                best = m;
-            }
+            if (lastDot < bestLen) continue;
+            if (lastDot > bestLen) best.clear();
+            bestLen = lastDot;
+            best.add(m);
         }
         return best;
     }
@@ -961,7 +1003,9 @@ public final class BlockBridge {
 
     /** A block that gets no twin keeps saved worlds readable: a twin id of an earlier build reads as the plain ore. */
     private static void skippedTwin(ResourceLocation id) {
-        aliasRenamed(BuiltInRegistries.BLOCK, ResourceLocation.fromNamespaceAndPath(id.getNamespace(), id.getPath() + "_deepslate"), id);
+        ResourceLocation twin = ResourceLocation.fromNamespaceAndPath(id.getNamespace(), id.getPath() + "_deepslate");
+        aliasRenamed(BuiltInRegistries.BLOCK, twin, id);
+        org.kylebeep.legacyconnector.core.TwinNames.note("1.7.10", BuiltInRegistries.BLOCK, twin, id);
     }
 
     /** After postInit, before the subtype blocks are made: the twins of the name-detected ores whose generators did not say another rock. */
@@ -983,8 +1027,9 @@ public final class BlockBridge {
     private static void registerDeepVariantUnchecked(Block block, LegacyBlockAdapter adapter, ResourceLocation id) {
         try {
             LegacyBlockAdapter twin = LegacyBlockAdapter.create(block);
-            LegacyRegistrar.register(BuiltInRegistries.BLOCK, ResourceLocation.fromNamespaceAndPath(id.getNamespace(), id.getPath() + "_deepslate"),
-                    (net.minecraft.world.level.block.Block) twin);
+            ResourceLocation twinId = ResourceLocation.fromNamespaceAndPath(id.getNamespace(), id.getPath() + "_deepslate");
+            LegacyRegistrar.register(BuiltInRegistries.BLOCK, twinId, (net.minecraft.world.level.block.Block) twin);
+            org.kylebeep.legacyconnector.core.TwinNames.note("1.7.10", BuiltInRegistries.BLOCK, twinId, id);
             adapter.linkDeepVariant(twin);
             DEEP_VARIANTS.add(block);
         } catch (RuntimeException | LinkageError e) {
@@ -1374,9 +1419,12 @@ public final class BlockBridge {
     }
 
     /** Whether a 1.7.10 block of the game has the name. */
-    static synchronized boolean oldName(String name) {
-        ensureVanilla();
-        Block b = BY_NAME.get(name);
+    static boolean oldName(String name) {
+        ensureVanilla(); // before the lock: each constant takes it
+        Block b;
+        synchronized (BlockBridge.class) {
+            b = BY_NAME.get(name);
+        }
         return b != null && b.mcc$vanilla != null && b.mcc$vanilla.legacyId() >= 0;
     }
 
@@ -1400,8 +1448,8 @@ public final class BlockBridge {
         // below FIRST_MOD_ID as well: in a world of the original game a mod's block may have any number the game left free, from 165 on
         int at = world == null ? 0 : world.blocks().at(id);
         if (at < 0) return rawLegacyBlock(BuiltInRegistries.BLOCK.byId(-at - 1).defaultBlockState());
+        ensureVanilla(); // before the lock: each constant takes it
         synchronized (BlockBridge.class) {
-            ensureVanilla();
             // nobody has the number in this world: neither has who had it at the start
             b = at > 0 ? BY_ID.get(at - 1) : world != null && (id >= FIRST_MOD_ID && world.blocks().knows(id) || world.blocks().kept(id)) ? null : BY_ID.get(id);
         }
@@ -1427,7 +1475,7 @@ public final class BlockBridge {
     }
 
     /** The generated Blocks class creates every vanilla wrapper; make sure it ran before any lookup. */
-    private static void ensureVanilla() {
+    static void ensureVanilla() {
         if (vanillaReady) return;
         try {
             Class.forName("legacyconnector.v1_7_10.net.minecraft.init.Blocks", true, BlockBridge.class.getClassLoader());
@@ -1457,8 +1505,8 @@ public final class BlockBridge {
         Block b = item instanceof ItemBlock ib ? ib.mcc$block() : item == null ? null : ItemBridge.blockOf(item);
         if (b != null) return b;
         if (vanillaReady && AbsentNames.closed()) return BY_ID.get(0);
+        ensureVanilla();
         synchronized (BlockBridge.class) {
-            ensureVanilla();
             return BY_ID.get(0);
         }
     }
@@ -1498,11 +1546,13 @@ public final class BlockBridge {
                 slot.legacyconnector$setSlot1710(PER_STATE);
                 return perStateBlock(state);
             }
+            ensureVanilla(); // before the lock: each constant takes it
             Block made = legacyBlockLocked(state);
             slot.legacyconnector$setSlot1710(made);
             return made;
         }
         if (VanillaFlattening.splitsAcrossIds(modern)) return perStateBlock(state);
+        ensureVanilla();
         return legacyBlockLocked(state);
     }
 
@@ -1519,8 +1569,8 @@ public final class BlockBridge {
         if (known != null) return known;
         int key = VanillaFlattening.nearestLegacyKey(state);
         Block b = null;
+        ensureVanilla();
         if (key >= 0) {
-            ensureVanilla();
             synchronized (BlockBridge.class) {
                 b = BY_ID.get(key >> 4);
             }
@@ -1683,7 +1733,7 @@ public final class BlockBridge {
     public static BlockState withMeta(BlockState current, int meta) {
         if (current.getBlock() instanceof LegacyBlockAdapter a) return a.stateForMeta(meta);
         // a write keeps the block that is there: the read-as pairing only changes what legacy code reads
-        return toModern(rawLegacyBlock(current), meta);
+        return org.kylebeep.legacyconnector.core.flatten.ToldByTile.stays(current, toModern(rawLegacyBlock(current), meta));
     }
 
     public static net.minecraft.world.level.block.Block modernBlock(Block block) {

@@ -71,14 +71,17 @@ public class SoundManager {
     public static void mcc$set$invPlayingSounds(SoundManager m, java.util.Map<ISound, String> value) {
     }
 
-    /** Phantom: the same sounds by source name (1.12's {@code playingSounds}, the map {@link #invPlayingSounds} is the inverse of); a snapshot too. */
+    /** Phantom: the same sounds by source name (1.12's {@code playingSounds}, the map {@link #invPlayingSounds} is the inverse of), a live view; the game alone adds and removes sounds. */
     @Deprecated
     public java.util.Map<String, ISound> playingSounds;
 
     public static java.util.Map<String, ISound> mcc$get$playingSounds(SoundManager m) {
-        java.util.Map<String, ISound> out = new java.util.HashMap<>();
-        mcc$get$invPlayingSounds(m).forEach((sound, source) -> out.put(source, sound));
-        return out;
+        // read anew each time: a mod keeps the map and looks for its sounds in it later
+        return org.kylebeep.legacyconnector.core.LiveMaps.map(() -> {
+            java.util.Map<String, ISound> out = new java.util.HashMap<>();
+            mcc$get$invPlayingSounds(m).forEach((sound, source) -> out.put(source, sound));
+            return out;
+        }, (source, sound) -> {}, source -> {});
     }
 
     public static void mcc$set$playingSounds(SoundManager m, java.util.Map<String, ISound> value) {

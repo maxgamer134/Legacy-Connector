@@ -16,6 +16,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
+import org.kylebeep.legacyconnector.util.Declared;
 import org.kylebeep.legacyconnector.v1_13_2.client.Particle1132;
 
 /**
@@ -39,12 +40,13 @@ public final class Particles1132 {
     public static ParticleRenderType renderType(Object particle) {
         int layer = 0;
         try {
-            Method own = particle.getClass().getMethod("func_70537_b");
+            Method own = Declared.publicMethod(particle.getClass(), "func_70537_b");
             own.setAccessible(true);
             layer = (Integer) own.invoke(particle);
         } catch (NoSuchMethodException e) {
             // the game's default: the particle atlas
         } catch (ReflectiveOperationException | RuntimeException e) {
+            org.kylebeep.legacyconnector.core.degraded.FailedCalls.report(particle.getClass(), "the particle could not tell its layer, it is not drawn", e);
             return ParticleRenderType.NO_RENDER;
         }
         if (layer == 0) return ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT;

@@ -22,6 +22,7 @@ import net.minecraft.client.gui.components.EditBox;
 import org.kylebeep.legacyconnector.compat.jei.Jei1122Host.Helpers;
 import org.kylebeep.legacyconnector.compat.jei.Jei1122Host.Page;
 import org.kylebeep.legacyconnector.compat.jei.Jei1122Host.Recipe;
+import org.kylebeep.legacyconnector.util.Declared;
 import org.kylebeep.legacyconnector.v1_12_2.bridge.FluidBridge1122;
 import org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122;
 
@@ -92,8 +93,72 @@ final class Jei1122OnJei implements Jei1122Viewer {
     }
 
     @Override
-    public void showVanilla(Object recipe) {
-        if (Jei1122Bridge.RUNTIME_VANILLA.containsKey(recipe)) Jei1122Bridge.addRuntimeVanilla(runtime, recipe, null);
+    public boolean showVanilla(Object recipe) {
+        return Jei1122Bridge.VANILLA.containsKey(recipe) && Jei1122Bridge.addRuntimeVanilla(runtime, recipe, null);
+    }
+
+    @Override
+    public void twinHidden(Object wrapper, VanillaPages.Twin twin, boolean hide) {
+        RecipeType<?> type = bridge.typeOf(twin.uid());
+        if (type != null) hide(type, twin, hide);
+    }
+
+    private <T> void hide(RecipeType<T> type, VanillaPages.Twin twin, boolean hide) {
+        try {
+            var parts = twin.parts();
+            boolean made = !parts.made().isEmpty();
+            var side = made ? parts.made() : parts.in();
+            var focus = side.isEmpty() ? null : focusOn(made ? RecipeIngredientRole.OUTPUT : RecipeIngredientRole.INPUT, side.get(0).get(0));
+            List<T> found = focus == null ? List.of() : twins(type, twin, List.of(focus));
+            if (found.isEmpty() && (focus == null || !twin.ids().isEmpty())) found = twins(type, twin, List.of()); // the running game makes something else by that name
+            if (found.isEmpty()) LOG.debug("The modern JEI has no recipe of {} like the one a 1.12.2 plugin hides or shows: {}", twin.uid(), parts);
+            else if (hide) runtime.getRecipeManager().hideRecipes(type, found);
+            else runtime.getRecipeManager().unhideRecipes(type, found);
+        } catch (RuntimeException e) {
+            LOG.debug("JEI refused to {} a recipe of {}: {}", hide ? "hide" : "unhide", twin.uid(), e.toString());
+        }
+    }
+
+    private <T> List<T> twins(RecipeType<T> type, VanillaPages.Twin twin, List<mezz.jei.api.recipe.IFocus<?>> focuses) {
+        var lookup = runtime.getRecipeManager().createRecipeLookup(type).includeHidden();
+        try (var recipes = (focuses.isEmpty() ? lookup : lookup.limitFocus(focuses)).get()) {
+            return recipes.filter(r -> isTwin(twin, r)).toList();
+        }
+    }
+
+    /** Whether JEI's recipe is the one; by its slots, which each kind of recipe names in its own way. */
+    static boolean isTwin(VanillaPages.Twin twin, Object recipe) {
+        var id = recipe instanceof net.minecraft.world.item.crafting.RecipeHolder<?> holder ? holder.id() : null;
+        if (!twin.ids().isEmpty()) return twin.is(id, List.of(), List.of());
+        var parts = partsOf(recipe);
+        return parts != null && twin.is(id, VanillaPages.slots(parts.in()), VanillaPages.slots(parts.made()));
+    }
+
+    /** What a recipe of JEI's own takes and makes, slot by slot; null for another. */
+    static Jei1122Host.Parts partsOf(Object recipe) {
+        if (recipe instanceof net.minecraft.world.item.crafting.RecipeHolder<?> holder) {
+            var registries = org.kylebeep.legacyconnector.core.ReloadRecipes.registries();
+            List<List<Object>> in = new ArrayList<>();
+            for (var i : holder.value().getIngredients()) in.add(List.of((Object[]) i.getItems()));
+            return new Jei1122Host.Parts(in, List.of(List.of(holder.value().getResultItem(registries != null ? registries : net.minecraft.core.RegistryAccess.EMPTY))));
+        }
+        if (recipe instanceof mezz.jei.api.recipe.vanilla.IJeiBrewingRecipe b) {
+            return new Jei1122Host.Parts(List.of(List.copyOf(b.getPotionInputs()), List.copyOf(b.getIngredients())), List.of(List.of(b.getPotionOutput())));
+        }
+        if (recipe instanceof mezz.jei.api.recipe.vanilla.IJeiAnvilRecipe a) {
+            return new Jei1122Host.Parts(List.of(List.copyOf(a.getLeftInputs()), List.copyOf(a.getRightInputs())), List.of(List.copyOf(a.getOutputs())));
+        }
+        if (recipe instanceof mezz.jei.api.recipe.vanilla.IJeiFuelingRecipe f) return new Jei1122Host.Parts(List.of(List.copyOf(f.getInputs())), List.of());
+        if (recipe instanceof mezz.jei.api.recipe.vanilla.IJeiIngredientInfoRecipe i) {
+            return new Jei1122Host.Parts(List.of(new ArrayList<>(i.getIngredients().stream().map(ITypedIngredient::getIngredient).toList())), List.of());
+        }
+        return null;
+    }
+
+    private mezz.jei.api.recipe.IFocus<?> focusOn(RecipeIngredientRole role, Object modern) {
+        var factory = runtime.getJeiHelpers().getFocusFactory();
+        if (modern instanceof net.minecraft.world.item.ItemStack s) return factory.createFocus(role, VanillaTypes.ITEM_STACK, s);
+        return modern instanceof net.neoforged.neoforge.fluids.FluidStack f ? factory.createFocus(role, NeoForgeTypes.FLUID_STACK, f) : modTypeFocus(factory, role, modern);
     }
 
     @SuppressWarnings("rawtypes")
@@ -108,7 +173,7 @@ final class Jei1122OnJei implements Jei1122Viewer {
     }
 
     /** A category of the modern JEI as a legacy plugin sees it. */
-    private static IRecipeCategory<?> other(mezz.jei.api.recipe.category.IRecipeCategory<?> modern) {
+    private IRecipeCategory<?> other(mezz.jei.api.recipe.category.IRecipeCategory<?> modern) {
         var type = modern.getRecipeType();
         String uid = type.equals(RecipeTypes.CRAFTING) ? VanillaRecipeCategoryUid.CRAFTING
                 : type.equals(RecipeTypes.SMELTING) ? VanillaRecipeCategoryUid.SMELTING
@@ -117,7 +182,8 @@ final class Jei1122OnJei implements Jei1122Viewer {
                 : type.equals(RecipeTypes.ANVIL) ? VanillaRecipeCategoryUid.ANVIL
                 : type.equals(RecipeTypes.INFORMATION) ? VanillaRecipeCategoryUid.INFORMATION
                 : type.getUid().toString();
-        return new Helpers.OtherCategory(uid, modern.getTitle().getString(), type.getUid().getNamespace(), modern.getWidth(), modern.getHeight());
+        var own = bridge.vanilla.page(uid);
+        return own != null ? own.legacy : new Helpers.OtherCategory(uid, modern.getTitle().getString(), type.getUid().getNamespace(), modern.getWidth(), modern.getHeight());
     }
 
     /** A legacy focus for the modern JEI, or null when JEI does not run or does not take the ingredient. An enchantment stands for its book. */
@@ -306,7 +372,7 @@ final class Jei1122OnJei implements Jei1122Viewer {
     /** The API only tells the ingredient under the real mouse, without its place; JEI's own class takes a position. */
     private static ClickedIngredient<?> at(Object overlay, int mouseX, int mouseY, ITypedIngredient<?> underMouse) {
         try {
-            var found = (Stream<?>) overlay.getClass().getMethod("getIngredientUnderMouse", double.class, double.class).invoke(overlay, (double) mouseX, (double) mouseY);
+            var found = (Stream<?>) Declared.publicMethod(overlay.getClass(), "getIngredientUnderMouse", double.class, double.class).invoke(overlay, (double) mouseX, (double) mouseY);
             Object clickable = found.findFirst().orElse(null);
             if (clickable == null) return null;
             Class<?> type = Class.forName("mezz.jei.gui.input.IClickableIngredientInternal", false, overlay.getClass().getClassLoader());

@@ -36,7 +36,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * Common-side helpers of gap round 9 (1.20.1 mods on 1.21.1): overrides the bridges turn around ({@code dropCustomDeathLoot}, {@code onArmorTick}), the
+ * Common-side helpers of gap round 9 (1.20.1 mods on 1.21.1): overrides the bridges turn around ({@code dropCustomDeathLoot}), the
  * banner pattern API, the cauldron interaction result and the effect blend data. Reached from {@code mc-calls.tsv} and {@code mc-bridges.tsv}.
  */
 public final class Round9Compat {
@@ -57,26 +57,6 @@ public final class Round9Compat {
         }
         return 0;
     }
-
-    // ---- onArmorTick(ItemStack, Level, Player) ---------------------------------------------------------------------------------------------
-
-    /**
-     * The player wearing {@code stack} when {@code Item.inventoryTick} runs for one of the four armour slots, else null. 1.21.1's inventory ticks the armour
-     * list with the index inside that list, so an armour slot is told from a hotbar slot by the identity of the stack there.
-     */
-    public static Player wornBy(Entity entity, int slot, ItemStack stack) {
-        if (entity instanceof Player player && slot >= 0 && slot < 4 && player.getInventory().armor.get(slot) == stack) return player;
-        return null;
-    }
-
-    /** {@code super.onArmorTick(...)} of Forge's {@code IForgeItem}: a no-op default. */
-    public static void noArmorTick(Item item, ItemStack stack, Level level, Player player) {}
-
-    /**
-     * {@code stack.onArmorTick(level, player)}: Forge's inventory ran it for the worn armour. APPROXIMATION: nothing here, the item's own override already
-     * runs every tick through the {@code inventoryTick} bridge, a second call from a mod's own hook would tick twice.
-     */
-    public static void stackArmorTick(ItemStack stack, Level level, Player player) {}
 
     /** {@code new Pack.Info(description, format, features)}: the pack is taken as compatible with this version (APPROXIMATION: the format is not compared). */
     public static net.minecraft.server.packs.repository.Pack.Metadata newPackInfo(net.minecraft.network.chat.Component description, int format,
@@ -105,21 +85,27 @@ public final class Round9Compat {
 
     /** The pattern of an old code, or of the id {@link #code} gives one the old list never had; null when there is none (any more). */
     static Holder<BannerPattern> pattern(String code) {
-        String path = PATTERN_CODES.getOrDefault(code, code);
-        ResourceLocation id = ResourceLocation.tryParse(path);
+        String path = PATTERN_CODES.get(code);
+        ResourceLocation id = path != null ? ResourceLocation.withDefaultNamespace(path) : BannerCodes1201.id(code);
+        if (id == null) id = ResourceLocation.tryParse(code);
         var patterns = id == null ? null : MigrateContext.registries().lookup(Registries.BANNER_PATTERN).orElse(null);
         return patterns == null ? null : patterns.get(ResourceKey.create(Registries.BANNER_PATTERN, id)).orElse(null);
     }
 
     private static String code(Holder<BannerPattern> pattern) {
         ResourceLocation id = pattern.unwrapKey().map(ResourceKey::location).orElse(ResourceLocation.withDefaultNamespace("base"));
-        if (!id.getNamespace().equals("minecraft")) return id.toString(); // a mod's or data pack's pattern: found again by its whole id
+        if (!id.getNamespace().equals("minecraft")) {
+            String hash = BannerCodes1201.hash(id);
+            return hash != null ? hash : id.toString(); // a data pack's or a 1.21.1 mod's pattern: found again by its whole id
+        }
         for (Map.Entry<String, String> e : PATTERN_CODES.entrySet()) if (e.getValue().equals(id.getPath())) return e.getKey();
         return id.getPath();
     }
 
-    /** {@code BannerPattern.getHashname()}: the short code of the pattern ({@code "bs"}); the asset's path for a pattern the old list never had. */
+    /** {@code BannerPattern.getHashname()}: the short code of the pattern ({@code "bs"}) or what its mod named it; the asset's path for any other. */
     public static String hashname(BannerPattern pattern) {
+        String own = BannerCodes1201.hash(pattern);
+        if (own != null) return own;
         String path = pattern.assetId().getPath();
         for (Map.Entry<String, String> e : PATTERN_CODES.entrySet()) if (e.getValue().equals(path)) return e.getKey();
         return path;
@@ -245,14 +231,14 @@ public final class Round9Compat {
 
     // ---- effect blend data ------------------------------------------------------------------------------------------------------------------
 
-    /** {@code MobEffectInstance.getFactorData()}: 1.21.1 blends through {@code getBlendFactor}; the 1.20.1 data object is not kept (empty). */
+    /** {@code MobEffectInstance.getFactorData()}: the instance's running fade data. */
     public static Optional<LegacyFactorData> getFactorData(MobEffectInstance instance) {
-        return Optional.empty();
+        return FactorData1201.of(instance);
     }
 
     /** {@code MobEffect.createFactorData()}. */
     public static Optional<LegacyFactorData> createFactorData(MobEffect effect) {
-        return Optional.empty();
+        return FactorData1201.create(effect);
     }
 
     // ---- Forge API leftovers ----------------------------------------------------------------------------------------------------------------

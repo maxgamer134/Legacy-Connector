@@ -70,11 +70,16 @@ class NameLookups1122Test {
                 synchronized (Vanilla1122.class) {
                     synchronized (Registries1122.BLOCKS) {
                         synchronized (Registries1122.ITEMS) {
-                            held.countDown();
-                            try {
-                                done.await();
-                            } catch (InterruptedException e) {
-                                // the test ends
+                            // the legacy views of the two too: listing their names holds one while it waits for its registry
+                            synchronized (Block.REGISTRY) {
+                                synchronized (Item.REGISTRY) {
+                                    held.countDown();
+                                    try {
+                                        done.await();
+                                    } catch (InterruptedException e) {
+                                        // the test ends
+                                    }
+                                }
                             }
                         }
                     }

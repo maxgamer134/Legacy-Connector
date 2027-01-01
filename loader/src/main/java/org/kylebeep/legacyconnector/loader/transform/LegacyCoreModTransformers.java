@@ -82,6 +82,13 @@ public final class LegacyCoreModTransformers {
 
     /** The classes this set's frame computations merge (its own launch class loader); null for an empty set. */
     private CompatClassWriter.Frames frames;
+    private CoremodStatics statics = new CoremodStatics();
+
+    /** What the coremods' classes hold in their static fields. */
+    CoremodStatics statics() {
+        return statics;
+    }
+
 
     /** This set's frames, for a caller that runs other sets' coremods on a class of this set ({@link CompatClassWriter#within}). */
     public CompatClassWriter.Frames frames() {
@@ -335,6 +342,9 @@ public final class LegacyCoreModTransformers {
                 if (captureMixinRequests && captureClass.test(new ClassReader(transformed).getClassName())) transformed = StagedMixinRegistrations.redirect(transformed);
                 return api == LegacyVersion.V1_12_2 ? MixinQueue.answers(CoremodMixinBootstrap.quiet(transformed)) : transformed;
             });
+            CoremodStatics statics = new CoremodStatics();
+            lclClass.getField("mcc$marker").set(null, (UnaryOperator<byte[]>) CoremodStatics::mark);
+            lclClass.getField("mcc$onInitialised").set(null, (java.util.function.Consumer<Class<?>>) statics::initialised);
             Class<?> lclImpl = api == LegacyVersion.V1_6_4 ? apiLoader.loadClass("cpw.mods.fml.relauncher.RelaunchClassLoader") : lclClass;
             URLClassLoader lcl = (URLClassLoader) lclImpl.getConstructor(URL[].class, ClassLoader.class)
                     .newInstance(urls.toArray(URL[]::new), fml);
@@ -609,6 +619,7 @@ public final class LegacyCoreModTransformers {
             LegacyCoreModTransformers result = new LegacyCoreModTransformers(out, exclusions, transform);
             result.mixinRequests = List.copyOf(requests);
             result.frames = frames;
+            result.statics = statics;
             result.gameUrls = apiLoader;
             result.fmlRemapper = apiLoader.loadClass(remapperClass(api));
             result.shimClasses = fml instanceof ShimLoader shim ? shim : null;

@@ -135,23 +135,33 @@ public final class Client1182 {
             java.util.concurrent.ForkJoinPool.managedBlock(new java.util.concurrent.ForkJoinPool.ManagedBlocker() {
                 @Override
                 public boolean block() throws InterruptedException {
-                    long left = deadline - System.nanoTime();
-                    return left <= 0 || SIDED_SETUP.await(left, java.util.concurrent.TimeUnit.NANOSECONDS);
+                    SetupWait1182.await(SIDED_SETUP, deadline, Client1182::loadingFailed);
+                    return true;
                 }
 
                 @Override
                 public boolean isReleasable() {
-                    return SIDED_SETUP.getCount() == 0 || System.nanoTime() >= deadline;
+                    return SetupWait1182.over(SIDED_SETUP, deadline, Client1182::loadingFailed);
                 }
             });
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
         }
         long ms = (System.nanoTime() - start) / 1_000_000;
+        if (loadingFailed()) return;
         if (SIDED_SETUP.getCount() > 0) {
             LOG.warn("Client setup had not finished after {} s; the legacy stitch event for {} runs without it", ms / 1000, definition);
         } else if (ms >= 1000) {
             LOG.info("The legacy stitch event for {} waited {} ms for the mods' client setup", definition, ms);
+        }
+    }
+
+    /** The mod loader holds an error: no client setup will come, and the error screen is what the reload is for. */
+    private static boolean loadingFailed() {
+        try {
+            return net.neoforged.fml.ModLoader.hasErrors();
+        } catch (RuntimeException e) {
+            return false; // the list is being written
         }
     }
 
@@ -165,6 +175,7 @@ public final class Client1182 {
      */
     static java.util.Collection<ResourceLocation> lateStitch(Collection<String> modIds, ResourceLocation definition) {
         if (SIDED_SETUP.getCount() > 0 && !com.mojang.blaze3d.systems.RenderSystem.isOnRenderThread()) awaitSidedSetup(definition);
+        if (loadingFailed()) return java.util.List.of(); // the mods are not set up, and NeoForge sends them no events any more
         synchronized (STITCH_LOCK) {
             geometryLoadersReady();
             return STITCH_ORDER.sprites(definition, atlas -> stitch(modIds, atlas));

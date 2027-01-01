@@ -1,10 +1,12 @@
 package legacyconnector.v1_12_2.net.minecraft.world.gen.feature;
 
 import java.util.Random;
+import legacyconnector.v1_12_2.net.minecraft.init.Blocks;
 import legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos;
 import legacyconnector.v1_12_2.net.minecraft.world.World;
+import org.kylebeep.legacyconnector.core.worldgen.OldForestTrees;
 
-/** 1.12.2's spruce: the modern game's own feature (its successor) is placed. */
+/** 1.12.2's spruce: the same shape from the same random numbers. */
 public class WorldGenTaiga2 extends WorldGenAbstractTree {
     public WorldGenTaiga2(boolean notify) {
         super(notify);
@@ -12,13 +14,6 @@ public class WorldGenTaiga2 extends WorldGenAbstractTree {
 
     @Override
     public boolean generate(World worldIn, Random rand, BlockPos position) {
-        return mcc$modernTree(worldIn, net.minecraft.data.worldgen.features.TreeFeatures.SPRUCE, rand, position);
-    }
-
-    @Override
-    protected void mcc$drawHeight(Random rand) {
-        rand.nextInt(4);
-        rand.nextInt(2);
-        rand.nextInt(2);
+        return OldForestTrees.spruce(new TreeSite(this, worldIn, Blocks.LOG.getStateFromMeta(1), Blocks.LEAVES.getStateFromMeta(1)), rand, position.getX(), position.getY(), position.getZ(), worldIn.getHeight());
     }
 }

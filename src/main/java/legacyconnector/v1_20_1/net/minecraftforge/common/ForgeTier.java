@@ -1,15 +1,14 @@
 package legacyconnector.v1_20_1.net.minecraftforge.common;
 
 import java.util.function.Supplier;
-import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Tier;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.block.Block;
 
 /**
- * Forge 1.20.1's {@code ForgeTier}. 1.21.1 tiers list the blocks they cannot mine ({@code getIncorrectBlocksForDrops}) instead of a harvest level: the
- * level picks the vanilla "incorrect for" tag of the same strength.
+ * Forge 1.20.1's {@code ForgeTier}. 1.21.1 tiers list the blocks they cannot mine ({@code getIncorrectBlocksForDrops}) instead of a harvest level and a
+ * place in {@link TierSortingRegistry}: a tag of the tier's own, filled from that place or, for a tier outside the order, from its level.
  */
 public class ForgeTier implements Tier {
     private final int level;
@@ -54,13 +53,7 @@ public class ForgeTier implements Tier {
 
     @Override
     public TagKey<Block> getIncorrectBlocksForDrops() {
-        return switch (level) {
-            case 0 -> BlockTags.INCORRECT_FOR_WOODEN_TOOL;
-            case 1 -> BlockTags.INCORRECT_FOR_STONE_TOOL;
-            case 2 -> BlockTags.INCORRECT_FOR_IRON_TOOL;
-            case 3 -> BlockTags.INCORRECT_FOR_DIAMOND_TOOL;
-            default -> BlockTags.INCORRECT_FOR_NETHERITE_TOOL;
-        };
+        return org.kylebeep.legacyconnector.v1_20_1.migrate.TierTags1201.incorrectFor(this, getLevel());
     }
 
     @Override
@@ -79,5 +72,11 @@ public class ForgeTier implements Tier {
 
     public TagKey<Block> getTag() {
         return tag;
+    }
+
+    @Override
+    public String toString() {
+        return "ForgeTier[level=" + level + ", uses=" + uses + ", speed=" + speed + ", attackDamageBonus=" + damage + ", enchantmentValue=" + enchantmentValue
+                + ", tag=" + tag + ", repairIngredient=" + repairIngredient + ']';
     }
 }

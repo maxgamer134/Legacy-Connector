@@ -30,6 +30,15 @@ public final class Records1122 {
         return id == null ? null : ResourceKey.create(Registries.JUKEBOX_SONG, id);
     }
 
+    /** The item id of the disc with this song, or 0. */
+    public static int discOf(net.minecraft.world.level.Level level, int song) {
+        for (ItemRecord disc : ItemRecord.mcc$all()) {
+            int id = legacyconnector.v1_12_2.net.minecraft.item.Item.getIdFromItem(disc);
+            if (id != 0 && songId(level, id) == song) return id;
+        }
+        return 0;
+    }
+
     /**
      * The registry id of the song of a 1.12 disc item id (the data of its record level event), or -1 when the item is no disc or the
      * level does not know its song. Vanilla discs resolve to their own songs, mod discs to the generated ones.

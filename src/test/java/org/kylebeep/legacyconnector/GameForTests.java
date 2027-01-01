@@ -20,11 +20,23 @@ public final class GameForTests {
         } catch (ReflectiveOperationException e) {
             throw new AssertionError(e);
         }
+        folder();
         LoadingModList.of(List.of(), List.of(), List.of(), List.of(), Map.of());
         SharedConstants.tryDetectVersion();
         Bootstrap.bootStrap();
         org.kylebeep.legacyconnector.core.data.TestComponents.bindTradeRule();
         states();
+    }
+
+    /** A game folder of its own, unless the test named one: the game's option and log classes ask for it as soon as they load. */
+    private static void folder() {
+        if (net.neoforged.fml.loading.FMLPaths.GAMEDIR.get() != null) return;
+        try {
+            java.nio.file.Path folder = java.nio.file.Files.createTempDirectory("gamefortests");
+            net.neoforged.fml.loading.FMLPaths.loadAbsolutePaths(folder);
+        } catch (java.io.IOException e) {
+            throw new java.io.UncheckedIOException(e);
+        }
     }
 
     /** Numbers the states of all blocks as the loader does when it closes the registries, which no unit test does; also after a test added single ones itself. */

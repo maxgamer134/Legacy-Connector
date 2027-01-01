@@ -11,6 +11,7 @@ import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.multiplayer.SessionSearchTrees;
 import net.minecraft.client.searchtree.SearchTree;
 import net.minecraft.world.item.ItemStack;
+import org.kylebeep.legacyconnector.util.Declared;
 
 /**
  * Stand-in for 1.20.1's client {@code SearchRegistry} (removed in 1.21: the creative and recipe-book search trees moved to the connection's
@@ -257,7 +258,7 @@ public class LegacySearchRegistry {
         if (tree == null) return;
         java.lang.reflect.Method refresh;
         try {
-            refresh = tree.getClass().getMethod("refresh");
+            refresh = Declared.publicMethod(tree.getClass(), "refresh");
         } catch (NoSuchMethodException e) {
             return;
         }

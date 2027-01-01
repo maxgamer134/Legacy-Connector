@@ -15,7 +15,7 @@ import java.util.Map;
 public final class SoundNames189 {
     private SoundNames189() {}
 
-    /** Hand-written: where the file join picks a sibling event that plays the same files (random.splash is not the bobber's). */
+    /** Hand-written: where the file join picks a sibling event that plays the same files. */
     private static final Map<String, String> MANUAL = Map.ofEntries(
             Map.entry("fireworks.largeBlast", "entity.firework.large_blast"),
             Map.entry("fireworks.largeBlast_far", "entity.firework.large_blast_far"),
@@ -43,7 +43,6 @@ public final class SoundNames189 {
             Map.entry("random.burp", "entity.player.burp"),
             Map.entry("random.drink", "entity.generic.drink"),
             Map.entry("random.fuse", "entity.tnt.primed"),
-            Map.entry("random.splash", "entity.generic.splash"),
             Map.entry("random.successful_hit", "entity.arrow.hit_player"),
             Map.entry("random.bowhit", "entity.arrow.hit"),
             Map.entry("random.hurt", "entity.player.hurt"),

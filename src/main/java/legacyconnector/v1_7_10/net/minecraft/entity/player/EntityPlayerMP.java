@@ -51,24 +51,28 @@ public class EntityPlayerMP extends EntityPlayer implements legacyconnector.v1_7
 
     /**
      * A server player no client is connected to, as mods built with {@code new EntityPlayerMP(server, world, profile,
-     * new ItemInWorldManager(world))} (Thaumcraft reading offline research): backed by NeoForge's fake player.
+     * new ItemInWorldManager(world))} (Thaumcraft reading offline research): one of its own each time, which can be hurt and die.
      */
     public EntityPlayerMP(MinecraftServer server, WorldServer world, com.mojang.authlib.GameProfile profile,
             legacyconnector.v1_7_10.net.minecraft.server.management.ItemInWorldManager manager) {
         this(mcc$boundOrFake(world, profile));
+        if (manager != null) {
+            mcc$manager = manager;
+            legacyconnector.v1_7_10.net.minecraft.server.management.ItemInWorldManager.mcc$set$thisPlayerMP(manager, this);
+        }
         mcc$madeByMod();
     }
 
-    /** The server player a coremod's class swap is constructing this class as a view of, else NeoForge's fake player of the profile. */
+    /** The server player a coremod's class swap is constructing this class as a view of, else a new player of the profile. */
     private static ServerPlayer mcc$boundOrFake(WorldServer world, com.mojang.authlib.GameProfile profile) {
         if (org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge.takeViewBinding() instanceof ServerPlayer bound) return bound;
-        return org.kylebeep.legacyconnector.core.LegacyFakePlayers.get((net.minecraft.server.level.ServerLevel) world.mcc$fullLevel(), profile);
+        return org.kylebeep.legacyconnector.core.LegacyFakePlayers.own((net.minecraft.server.level.ServerLevel) world.mcc$fullLevel(), profile);
     }
 
     /** 1.6.4 shape {@code new EntityPlayerMP(server, world, name, manager)}: an offline profile of that name. */
     public EntityPlayerMP(MinecraftServer server, legacyconnector.v1_7_10.net.minecraft.world.World world, String name,
             legacyconnector.v1_7_10.net.minecraft.server.management.ItemInWorldManager manager) {
-        this(server, (WorldServer) world, new com.mojang.authlib.GameProfile(net.minecraft.core.UUIDUtil.createOfflinePlayerUUID(name == null ? "" : name), name), manager);
+        this(server, (WorldServer) world, org.kylebeep.legacyconnector.core.PlayerNames.offline(name), manager);
     }
 
     /** {@code (MinecraftServer, WorldServer, GameProfile, ItemInWorldManager)}: the server, the player's world, profile and interaction manager. */
@@ -201,10 +205,10 @@ public class EntityPlayerMP extends EntityPlayer implements legacyconnector.v1_7
     /**
      * The player's connection handler, made on first use (nothing declared it, so it read as null: every mod sending a packet
      * through {@code player.playerNetServerHandler} failed, the CodeChicken mods' and EnderIO's login packets among them).
-     * Mods' fake players assign their own.
+     * A player without a client has none until a mod makes one for it, as in 1.7.10: mods tell fake players by it.
      */
     public static legacyconnector.v1_7_10.net.minecraft.network.NetHandlerPlayServer mcc$get$playerNetServerHandler(EntityPlayerMP p) {
-        if (p.mcc$netHandler == null) p.mcc$netHandler = new legacyconnector.v1_7_10.net.minecraft.network.NetHandlerPlayServer(p);
+        if (p.mcc$netHandler == null && !(p.mcc$entity instanceof net.neoforged.neoforge.common.util.FakePlayer)) p.mcc$netHandler = new legacyconnector.v1_7_10.net.minecraft.network.NetHandlerPlayServer(p);
         return p.mcc$netHandler;
     }
 
@@ -227,7 +231,7 @@ public class EntityPlayerMP extends EntityPlayer implements legacyconnector.v1_7
 
     /** Whether the player respawns at their spawn point even without a bed or anchor there (the point was set by a command). */
     public boolean isSpawnForced(int dimension) {
-        return mcc$serverPlayer().isRespawnForced();
+        return super.isSpawnForced(dimension);
     }
 
     /** The per-tick update of the player (the host's: containers, health, experience and chunk data are sent). */
@@ -305,5 +309,36 @@ public class EntityPlayerMP extends EntityPlayer implements legacyconnector.v1_7
     public void handleFalling(double y, boolean onGround) {
         ServerPlayer player = mcc$serverPlayer();
         if (player != null) player.doCheckFallDamage(0, y, 0, onGround);
+    }
+
+    /** Ids of entities the client is to forget: what is added goes out in one packet on the next tick. */
+    private final java.util.List destroyedItemsNetCache = new org.kylebeep.legacyconnector.v1_7_10.entity.ForgottenEntities1710(this::mcc$afterThisTick, this::mcc$sendForgotten);
+
+    private boolean mcc$afterThisTick(Runnable task) {
+        ServerPlayer player = mcc$serverPlayer();
+        var server = player == null ? null : player.getServer();
+        if (server == null || player.connection == null) return false;
+        server.tell(new net.minecraft.server.TickTask(server.getTickCount(), task));
+        return true;
+    }
+
+    private void mcc$sendForgotten(int[] ids) {
+        ServerPlayer player = mcc$serverPlayer();
+        if (player != null && player.connection != null) player.connection.send(new net.minecraft.network.protocol.game.ClientboundRemoveEntitiesPacket(ids));
+    }
+
+    /** Tells the client to forget an entity: a player at once, others with the next tick's packet. */
+    public void func_152339_d(legacyconnector.v1_7_10.net.minecraft.entity.Entity entity) {
+        if (entity instanceof EntityPlayer) mcc$sendForgotten(new int[] {entity.getEntityId()});
+        else destroyedItemsNetCache.add(entity.getEntityId());
+    }
+
+    /** The steering a riding player's client sent; on foot it changes nothing. */
+    public void setEntityActionState(float strafe, float forward, boolean jump, boolean sneak) {
+        if (mcc$get$ridingEntity(this) == null) return;
+        if (strafe >= -1.0F && strafe <= 1.0F) mcc$set$moveStrafing(this, strafe);
+        if (forward >= -1.0F && forward <= 1.0F) mcc$set$moveForward(this, forward);
+        mcc$set$isJumping(this, jump);
+        setSneaking(sneak);
     }
 }

@@ -744,6 +744,10 @@ net/mehvahdjukaar/moonlight/api/platform/configs/ModConfigHolder	hasConfigScreen
 net/mehvahdjukaar/moonlight/api/fluids/ModFlowingFluid$Properties	copyFluid	(Lnet/minecraft/world/level/material/Fluid;)Lnet/mehvahdjukaar/moonlight/api/fluids/ModFlowingFluid$Properties;	MoonlightCompat	copyFluid	(Ljava/lang/Object;Lnet/minecraft/world/level/material/Fluid;)Ljava/lang/Object;
 # ModBucketItem(Fluid, Properties) is gone; the supplier constructor it delegated to stays
 net/mehvahdjukaar/moonlight/api/item/ModBucketItem	<init>	(Lnet/minecraft/world/level/material/Fluid;Lnet/minecraft/world/item/Item$Properties;)V	=args	MoonlightCompat.fluidSupplier@0,1	(Ljava/util/function/Supplier;Lnet/minecraft/world/item/Item$Properties;)V
+# Moonlight 1.21.1 dropped Utils.rayTrace and ClientHelper.getModel(ModelManager, ResourceLocation) (Forge's ModelManager.getModel inside)
+net/mehvahdjukaar/moonlight/api/util/Utils	rayTrace	(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/level/Level;Lnet/minecraft/world/level/ClipContext$Block;Lnet/minecraft/world/level/ClipContext$Fluid;)Lnet/minecraft/world/phys/HitResult;	MoonlightCompat	rayTrace	-
+net/mehvahdjukaar/moonlight/api/util/Utils	rayTrace	(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/level/Level;Lnet/minecraft/world/level/ClipContext$Block;Lnet/minecraft/world/level/ClipContext$Fluid;D)Lnet/minecraft/world/phys/HitResult;	MoonlightCompat	rayTrace	-
+net/mehvahdjukaar/moonlight/api/platform/ClientHelper	getModel	(Lnet/minecraft/client/resources/model/ModelManager;Lnet/minecraft/resources/ResourceLocation;)Lnet/minecraft/client/resources/model/BakedModel;	ModelLocationCompat	getModel	-
 # Moonlight 1.21.1 asks whether an optional texture pack starts enabled (1.20.1: off)
 net/mehvahdjukaar/moonlight/api/platform/ClientHelper	registerOptionalTexturePack	(Lnet/minecraft/resources/ResourceLocation;)V	=args	0,false	(Lnet/minecraft/resources/ResourceLocation;Z)V
 # WoodBasedItem lost its burn time parameter in 1.21.1: the burn time goes to LegacyFuel1201 after the constructor (when the wood type burns, as in 1.20.1)
@@ -772,6 +776,10 @@ net/bettercombat/mixin/client/MinecraftClientAccessor	getEntityRenderDispatcher	
 # MolangParser.getVariable (4.8, answered a LazyVariable) is MathParser.getVariableFor in 4.9 (a Variable, which has the same get/set)
 software/bernie/geckolib/core/molang/MolangParser	getVariable	(Ljava/lang/String;)Lsoftware/bernie/geckolib/core/molang/LazyVariable;	GeckoCompat	molangVariable	(Ljava/lang/Object;Ljava/lang/String;)Ljava/lang/Object;
 org/kylebeep/legacyconnector/v1_20_1/migrate/GeckoMolangParser	getVariable	(Ljava/lang/String;)Lsoftware/bernie/geckolib/loading/math/value/Variable;	GeckoCompat	molangVariable	(Ljava/lang/Object;Ljava/lang/String;)Ljava/lang/Object;
+# MolangParser.register puts the mod's own variable into the library's table (MathParser.registerVariable); getName is the record's name()
+org/kylebeep/legacyconnector/v1_20_1/migrate/GeckoMolangParser	register	(Lsoftware/bernie/geckolib/loading/math/value/Variable;)V	GeckoCompat	registerMolangVariable	(Ljava/lang/Object;Ljava/lang/Object;)V
+software/bernie/geckolib/loading/math/value/Variable	getName	()Ljava/lang/String;	=	name	-
+software/bernie/geckolib/loading/math/value/Variable	from	(Lsoftware/bernie/geckolib/loading/math/value/Variable;)Lsoftware/bernie/geckolib/loading/math/value/Variable;	GeckoCompat	copyMolangVariable	(Ljava/lang/Object;)Ljava/lang/Object;
 com/github/alexthe666/citadel/Citadel	sendMSGToAll	(Ljava/lang/Object;)V	CitadelCompat	sendMSGToAll	-
 com/github/alexthe666/citadel/Citadel	sendMSGToServer	(Ljava/lang/Object;)V	CitadelCompat	sendMSGToServer	-
 com/github/alexthe666/citadel/server/message/PacketBufferUtils	readItemStack	(Lio/netty/buffer/ByteBuf;)Lnet/minecraft/world/item/ItemStack;	CitadelCompat	readItemStack	-

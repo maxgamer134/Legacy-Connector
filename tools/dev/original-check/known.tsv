@@ -115,7 +115,7 @@
 1.12.2	net.minecraft.item.crafting.CraftingManager.getRemainingItems(InventoryCrafting,World)	.	Forge changed it: getContainerItem of the stack decides	233
 1.12.2	net.minecraft.item.crafting.Ingredient.apply(ItemStack)	.	Forge changed it: empty stacks are left out and an item stands for all its kinds	3
 1.12.2	net.minecraft.item.crafting.Ingredient.fromItem(Item)	.	Forge changed it: empty stacks are left out and an item stands for all its kinds	240
-1.12.2	net.minecraft.item.crafting.Ingredient.fromItems(Item[])	.	Forge changed it: empty stacks are left out and an item stands for all its kinds	82
+1.12.2	net.minecraft.item.crafting.Ingredient.fromItems(Item[])	.	Forge changed it: empty stacks are left out and an item stands for all its kinds	83
 1.12.2	net.minecraft.item.crafting.Ingredient.fromStacks(ItemStack[])	.	Forge changed it: empty stacks are left out and an item stands for all its kinds	3
 1.12.2	net.minecraft.item.crafting.Ingredient.getMatchingStacks()	.	Forge changed it: empty stacks are left out and an item stands for all its kinds	3
 1.12.2	net.minecraft.item.crafting.Ingredient.getValidItemStacksPacked()	.	Forge changed it: empty stacks are left out and an item stands for all its kinds	2
@@ -153,11 +153,11 @@
 1.7.10	net.minecraft.block.Block.getBlockBoundsMinZ()	^\w+ minecraft:(carrots|deadbush|melon_stem|nether_wart|potatoes|pumpkin_stem|sapling|tallgrass|waterlily|wheat)\W	the shape of today's block, which is what the player stands on and points at
 1.7.10	net.minecraft.block.Block.getBlockColor()	^\w+ minecraft:(grass|leaves|leaves2|tallgrass)\W	the colour map is loaded by the client only; the original answers 0 or fails without it
 1.7.10	net.minecraft.block.Block.getBlockFromName(String)	.	ours also takes a name in capitals	7
-1.7.10	net.minecraft.block.Block.getBlockTextureFromSide(int)	.	no texture atlas outside the client: the original has no icon yet, ours names its sprite	310
+1.7.10	net.minecraft.block.Block.getBlockTextureFromSide(int)	.	no texture atlas outside the client: the original has no icon yet (null, or a failure where it keeps them in an array), ours names its sprite, also for a name no picture has (wheat, carrots, potatoes, acacia_stairs)	342
 1.7.10	net.minecraft.block.Block.getCollisionBoundingBoxFromPool(World,int,int,int)	^\w+ minecraft:(cactus|soul_sand|waterlily)\W	the shape of today's block, which is what the player stands on and points at
-1.7.10	net.minecraft.block.Block.getIcon(IBlockAccess,int,int,int,int)	.	no texture atlas outside the client: the original has no icon yet, ours names its sprite	310
-1.7.10	net.minecraft.block.Block.getIcon(int,int)	.	no texture atlas outside the client: the original has no icon yet, ours names its sprite	309
-1.7.10	net.minecraft.block.Block.getItemIcon(int,int)	.	no texture atlas outside the client: the original has no icon yet, ours names its sprite	309
+1.7.10	net.minecraft.block.Block.getIcon(IBlockAccess,int,int,int,int)	.	no texture atlas outside the client: the original has no icon yet (null, or a failure where it keeps them in an array), ours names its sprite, also for a name no picture has (wheat, carrots, potatoes, acacia_stairs)	342
+1.7.10	net.minecraft.block.Block.getIcon(int,int)	.	no texture atlas outside the client: the original has no icon yet (null, or a failure where it keeps them in an array), ours names its sprite, also for a name no picture has (wheat, carrots, potatoes, acacia_stairs)	342
+1.7.10	net.minecraft.block.Block.getItemIcon(int,int)	.	no texture atlas outside the client: the original has no icon yet (null, or a failure where it keeps them in an array), ours names its sprite, also for a name no picture has (wheat, carrots, potatoes, acacia_stairs)	342
 1.7.10	net.minecraft.block.Block.getItemIconName()	^\w+ minecraft:(hopper)\W	no texture atlas outside the client: the original has no icon yet, ours names its sprite
 1.7.10	net.minecraft.block.Block.getLocalizedName()	.	names come from today's language file	148
 1.7.10	net.minecraft.block.Block.getMapColor(int)	^\w+ minecraft:(sand)\W	the original and ours differ only for numbers the game never uses
@@ -171,13 +171,14 @@
 1.7.10	net.minecraft.block.Block.shouldSideBeRendered(IBlockAccess,int,int,int,int)	^\w+ minecraft:(glass|stained_glass|stone_slab|wooden_slab)\W	the original fails for a side that is none
 1.7.10	net.minecraft.block.BlockLeaves.colorMultiplier(IBlockAccess,int,int,int)	^\w+ minecraft:(leaves|leaves2)\W	the colour map is loaded by the client only; the original answers 0 or fails without it
 1.7.10	net.minecraft.block.BlockLeaves.getBlockColor()	^\w+ minecraft:(leaves|leaves2)\W	the colour map is loaded by the client only; the original answers 0 or fails without it
+1.7.10	net.minecraft.block.BlockCrops.getIcon(int,int)	.	no texture atlas outside the client: the original has no icon yet (null, or a failure where it keeps them in an array), ours names its sprite, also for a name no picture has (wheat, carrots, potatoes, acacia_stairs)
 1.7.10	net.minecraft.block.BlockLeaves.getIcon(int,int)	^\w+ minecraft:(leaves|leaves2)\W	no texture atlas outside the client: the original has no icon yet, ours names its sprite
 1.7.10	net.minecraft.block.BlockLiquid.colorMultiplier(IBlockAccess,int,int,int)	^\w+ minecraft:(flowing_water|water)\W	the colour map is loaded by the client only; the original answers 0 or fails without it
 1.7.10	net.minecraft.block.BlockLiquid.getFlowDirection(IBlockAccess,int,int,int,Material)	throws: original (NullPointerException)	the original fails for another block than a liquid
 1.7.10	net.minecraft.block.BlockLiquid.getIcon(int,int)	^\w+ minecraft:(flowing_lava|flowing_water|lava|water)\W	no texture atlas outside the client: the original has no icon yet, ours names its sprite
 1.7.10	net.minecraft.block.BlockLiquid.randomDisplayTick(World,int,int,int,Random)	^\w+ minecraft:(flowing_water|water)\W	the particles of today's block, which draws other random numbers
 1.7.10	net.minecraft.block.BlockSlab.shouldSideBeRendered(IBlockAccess,int,int,int,int)	^\w+ minecraft:(stone_slab|wooden_slab)\W	the original fails for a side that is none
-1.7.10	net.minecraft.block.BlockStairs.getIcon(int,int)	^\w+ minecraft:(brick_stairs|nether_brick_stairs|quartz_stairs|stone_stairs)\W	no texture atlas outside the client: the original has no icon yet, ours names its sprite
+1.7.10	net.minecraft.block.BlockStairs.getIcon(int,int)	.	no texture atlas outside the client: the original has no icon yet (null, or a failure where it keeps them in an array), ours names its sprite, also for a name no picture has (wheat, carrots, potatoes, acacia_stairs)
 1.7.10	net.minecraft.block.BlockStairs.getSelectedBoundingBoxFromPool(World,int,int,int)	^\w+ minecraft:(acacia_stairs|birch_stairs|brick_stairs|dark_oak_stairs|jungle_stairs|nether_brick_stairs|oak_stairs|quartz_stairs|sandstone_stairs|spruce_stairs|stone_brick_stairs|stone_stairs)\W	the shape of today's block, which is what the player stands on and points at
 1.7.10	net.minecraft.creativetab.CreativeTabs.displayAllReleventItems(List)	throws: original (NullPointerException)	the original fails without the textures these flowers are listed with
 1.7.10	net.minecraft.enchantment.EnchantmentHelper.addRandomEnchantment(Random,ItemStack,int)	.	Forge asks canApplyAtEnchantingTable, which is canApply: thorns and others on more items than in the bare client	32
@@ -192,9 +193,9 @@
 1.7.10	net.minecraft.entity.SharedMonsterAttributes.readAttributeModifierFromNBT(NBTTagCompound)	throws: original (IllegalArgumentException)	the original refuses a tag without an id; ours answers
 1.7.10	net.minecraft.item.Item.getColorFromItemStack(ItemStack,int)	^\w+ minecraft:(grass)\W	the colour map is loaded by the client only; the original answers 0 or fails without it
 1.7.10	net.minecraft.item.Item.getHasSubtypes()	^\w+ minecraft:(filled_map|potion|snow_layer|spawn_egg|sponge|stone|yellow_flower)\W	today's stack tells the kinds
-1.7.10	net.minecraft.item.Item.getIconFromDamage(int)	.	no texture atlas outside the client: the original has no icon yet, ours names its sprite	268
-1.7.10	net.minecraft.item.Item.getIconFromDamageForRenderPass(int,int)	.	no texture atlas outside the client: the original has no icon yet, ours names its sprite	269
-1.7.10	net.minecraft.item.Item.getIconIndex(ItemStack)	.	no texture atlas outside the client: the original has no icon yet, ours names its sprite	266
+1.7.10	net.minecraft.item.Item.getIconFromDamage(int)	.	no texture atlas outside the client: the original has no icon yet (null, or a failure where it keeps them in an array), ours names its sprite, also for a name no picture has (wheat, carrots, potatoes, acacia_stairs)	292
+1.7.10	net.minecraft.item.Item.getIconFromDamageForRenderPass(int,int)	.	no texture atlas outside the client: the original has no icon yet (null, or a failure where it keeps them in an array), ours names its sprite, also for a name no picture has (wheat, carrots, potatoes, acacia_stairs)	292
+1.7.10	net.minecraft.item.Item.getIconIndex(ItemStack)	.	no texture atlas outside the client: the original has no icon yet (null, or a failure where it keeps them in an array), ours names its sprite, also for a name no picture has (wheat, carrots, potatoes, acacia_stairs)	290
 1.7.10	net.minecraft.item.Item.getItemById(int)	.	the original has a block and an item of one name without a link between them; ours answers the item of the block, which mods want	18
 1.7.10	net.minecraft.item.Item.getItemStackDisplayName(ItemStack)	.	names come from today's language file	141
 1.7.10	net.minecraft.item.Item.getItemStackLimit()	^\w+ minecraft:(iron_door|wooden_door)\W	doors stack to 64 today
@@ -212,7 +213,7 @@
 1.7.10	net.minecraft.item.ItemArmor.EMPTY_SLOT_NAMES	.	no texture atlas outside the client: the original has no icon yet, ours names its sprite
 1.7.10	net.minecraft.item.ItemArmor.getBackgroundIcon(int)	.	no texture atlas outside the client: the original has no icon yet, ours names its sprite	8
 1.7.10	net.minecraft.item.ItemBlock.<init>(Block)	.	1.7.10 left these blocks without a name; ours names them; a slab or fish of a number that is none has the first name in the original	6
-1.7.10	net.minecraft.item.ItemBlock.getIconFromDamage(int)	.	no texture atlas outside the client: the original has no icon yet, ours names its sprite	265
+1.7.10	net.minecraft.item.ItemBlock.getIconFromDamage(int)	.	no texture atlas outside the client: the original has no icon yet (null, or a failure where it keeps them in an array), ours names its sprite, also for a name no picture has (wheat, carrots, potatoes, acacia_stairs)	288
 1.7.10	net.minecraft.item.ItemBlock.getSpriteNumber()	^\w+ minecraft:(hopper)\W	no texture atlas outside the client: the original has no icon yet, ours names its sprite
 1.7.10	net.minecraft.item.ItemBlock.getSubItems(Item,CreativeTabs,List)	^\w+ minecraft:(red_flower)\W	the original fails without the textures these flowers are listed with
 1.7.10	net.minecraft.item.ItemBlock.getUnlocalizedName()	^\w+ minecraft:(end_portal)\W	1.7.10 left these blocks without a name; ours names them; a slab or fish of a number that is none has the first name in the original
@@ -235,7 +236,7 @@
 1.7.10	net.minecraft.item.ItemStack.func_151000_E()	.	names come from today's language file	48
 1.7.10	net.minecraft.item.ItemStack.getDisplayName()	.	names come from today's language file	48
 1.7.10	net.minecraft.item.ItemStack.getHasSubtypes()	.	today's stack tells the kinds	7
-1.7.10	net.minecraft.item.ItemStack.getIconIndex()	.	no texture atlas outside the client: the original has no icon yet, ours names its sprite	105
+1.7.10	net.minecraft.item.ItemStack.getIconIndex()	.	no texture atlas outside the client: the original has no icon yet (null, or a failure where it keeps them in an array), ours names its sprite, also for a name no picture has (wheat, carrots, potatoes, acacia_stairs)	114
 1.7.10	net.minecraft.item.ItemStack.getItemSpriteNumber()	.	no texture atlas outside the client: the original has no icon yet, ours names its sprite	2
 1.7.10	net.minecraft.item.ItemStack.getTooltip(EntityPlayer,boolean)	.	names come from today's language file	157
 1.7.10	net.minecraft.item.ItemStack.readFromNBT(NBTTagCompound)	.	ours reads and writes names beside the numbers, so that a stack survives a change of the numbers	240

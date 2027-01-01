@@ -76,6 +76,7 @@ public class WorldGenMinable extends WorldGenerator {
     }
 
     private boolean mcc$vein(World world, Random rand, int x, int y, int z) {
+        Block ore = field_150519_a, target = field_150518_c;
         float f = rand.nextFloat() * (float) Math.PI;
         double d0 = x + 8 + MathHelper.sin(f) * numberOfBlocks / 8.0F;
         double d1 = x + 8 - MathHelper.sin(f) * numberOfBlocks / 8.0F;
@@ -85,16 +86,38 @@ public class WorldGenMinable extends WorldGenerator {
         double d5 = y + rand.nextInt(3) - 2;
         // as far as a block can be from the middle line: half the widest ball, and what rounding adds
         int reach = numberOfBlocks / 16 + 2, wide = numberOfBlocks / 8 + 1 + reach;
-        int leaves = world.mcc$vein(field_150519_a, mineableBlockMeta, field_150518_c, x + 8 - wide, y - 2 - reach, z + 8 - wide, x + 8 + wide, z + 8 + wide);
+        int leaves = world.mcc$vein(ore, mineableBlockMeta, target, x + 8 - wide, y - 2 - reach, z + 8 - wide, x + 8 + wide, z + 8 + wide);
         if (leaves == World.MCC_NOTHING) {
             for (int l = 0; l <= numberOfBlocks; ++l) rand.nextDouble(); // the next vein starts from the same numbers
             return true;
         }
+        if (leaves == World.MCC_NOTES) {
+            // the same numbers in the same order, kept: the places are asked for when the run is over, and only if it opened a room
+            double[] sizes = new double[Math.max(0, numberOfBlocks + 1)];
+            for (int l = 0; l < sizes.length; ++l) sizes[l] = rand.nextDouble();
+            if (!world.mcc$leaveVein(target, cells -> mcc$places(d0, d1, d2, d3, d4, d5, l -> sizes[l], cells))) {
+                mcc$places(d0, d1, d2, d3, d4, d5, l -> sizes[l], (i, j, k) -> {
+                    Block existing = world.getBlock(i, j, k);
+                    if (existing != null && existing.isReplaceableOreGen(world, i, j, k, target)) world.mcc$veinNote(i, j, k);
+                });
+            }
+            return true;
+        }
+        mcc$places(d0, d1, d2, d3, d4, d5, l -> rand.nextDouble(), (i, j, k) -> {
+            Block existing = world.getBlock(i, j, k);
+            if (existing != null && existing.isReplaceableOreGen(world, i, j, k, target)) world.setBlock(i, j, k, ore, mineableBlockMeta, 2);
+        });
+        return true;
+    }
+
+    /** The places of a vein, in the original's order; {@code sizes} is asked once for each step, before its places. */
+    private void mcc$places(double d0, double d1, double d2, double d3, double d4, double d5, java.util.function.IntToDoubleFunction sizes,
+            org.kylebeep.legacyconnector.core.worldgen.StructureWalls.Cells cells) {
         for (int l = 0; l <= numberOfBlocks; ++l) {
             double d6 = d0 + (d1 - d0) * l / numberOfBlocks;
             double d7 = d4 + (d5 - d4) * l / numberOfBlocks;
             double d8 = d2 + (d3 - d2) * l / numberOfBlocks;
-            double d9 = rand.nextDouble() * numberOfBlocks / 16.0D;
+            double d9 = sizes.applyAsDouble(l) * numberOfBlocks / 16.0D;
             double d10 = (MathHelper.sin(l * (float) Math.PI / numberOfBlocks) + 1.0F) * d9 + 1.0D;
             double d11 = (MathHelper.sin(l * (float) Math.PI / numberOfBlocks) + 1.0F) * d9 + 1.0D;
             int i1 = MathHelper.floor_double(d6 - d10 / 2.0D);
@@ -111,17 +134,10 @@ public class WorldGenMinable extends WorldGenerator {
                     if (d12 * d12 + d13 * d13 >= 1.0D) continue;
                     for (int i3 = k1; i3 <= j2; ++i3) {
                         double d14 = (i3 + 0.5D - d8) / (d10 / 2.0D);
-                        if (d12 * d12 + d13 * d13 + d14 * d14 < 1.0D) {
-                            Block existing = world.getBlock(k2, l2, i3);
-                            if (existing != null && existing.isReplaceableOreGen(world, k2, l2, i3, field_150518_c)) {
-                                if (leaves == World.MCC_NOTES) world.mcc$veinNote(k2, l2, i3);
-                                else world.setBlock(k2, l2, i3, field_150519_a, mineableBlockMeta, 2);
-                            }
-                        }
+                        if (d12 * d12 + d13 * d13 + d14 * d14 < 1.0D) cells.at(k2, l2, i3);
                     }
                 }
             }
         }
-        return true;
     }
 }

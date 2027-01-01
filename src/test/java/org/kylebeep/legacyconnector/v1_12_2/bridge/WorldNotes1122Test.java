@@ -103,4 +103,14 @@ class WorldNotes1122Test {
         WorldSaves1122.tell(null);
         assertEquals(1, asked[0]);
     }
+
+    /** A mod that keeps worlds of its own writes their level.dat itself and asks for the coremods' part (ForgeEssentials' multiworlds). */
+    @Test
+    void anotherWorldsLevelDataHoldsItToo() {
+        Container mod = new Container();
+        mod.count = 7;
+        NBTTagCompound tag = new NBTTagCompound();
+        WorldNotes1122.save(List.of(new DummyModContainer(new ModMetadata()), mod), null, null, tag);
+        assertEquals(7, tag.getCompoundTag("wncoremod").getInteger("count"));
+    }
 }

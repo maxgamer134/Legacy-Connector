@@ -16,13 +16,17 @@ import net.minecraft.world.level.levelgen.GenerationStep;
 import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.levelgen.blending.Blender;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
+import org.kylebeep.legacyconnector.core.ServerWork;
 import org.kylebeep.legacyconnector.core.worldgen.LegacyGeneratorSteps;
+import org.kylebeep.legacyconnector.v1_20_1.migrate.LegacyChunkStatus1201;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
 /**
  * Each generator call of chunk generation through {@link LegacyGeneratorSteps}: a hosted legacy mod's generator, or its code, that throws in a step
  * ends that step with what it produced, instead of leaving the chunk unfinished (the server would wait for it for ever).
+ * No handler here takes a {@code @Local}: a mod that runs a step on another thread carries the call there with its handlers, and by then MixinExtras has
+ * closed the variables of the method ("Use of a disposed LocalRef").
  */
 @Mixin(ChunkStatusTasks.class)
 public abstract class ChunkStatusTasksLegacyGuardMixin {
@@ -63,14 +67,16 @@ public abstract class ChunkStatusTasksLegacyGuardMixin {
             target = "Lnet/minecraft/world/level/chunk/ChunkGenerator;buildSurface(Lnet/minecraft/server/level/WorldGenRegion;Lnet/minecraft/world/level/StructureManager;Lnet/minecraft/world/level/levelgen/RandomState;Lnet/minecraft/world/level/chunk/ChunkAccess;)V"))
     private static void legacyconnector$surface(ChunkGenerator generator, WorldGenRegion region, StructureManager structures, RandomState random,
             ChunkAccess chunk, Operation<Void> original) {
-        LegacyGeneratorSteps.run(generator, "buildSurface", () -> original.call(generator, region, structures, random, chunk));
+        LegacyChunkStatus1201.during(region, chunk,
+                () -> LegacyGeneratorSteps.run(generator, "buildSurface", () -> original.call(generator, region, structures, random, chunk)));
     }
 
     @WrapOperation(method = "generateCarvers", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/world/level/chunk/ChunkGenerator;applyCarvers(Lnet/minecraft/server/level/WorldGenRegion;JLnet/minecraft/world/level/levelgen/RandomState;Lnet/minecraft/world/level/biome/BiomeManager;Lnet/minecraft/world/level/StructureManager;Lnet/minecraft/world/level/chunk/ChunkAccess;Lnet/minecraft/world/level/levelgen/GenerationStep$Carving;)V"))
     private static void legacyconnector$carvers(ChunkGenerator generator, WorldGenRegion region, long seed, RandomState random, BiomeManager biomes,
             StructureManager structures, ChunkAccess chunk, GenerationStep.Carving step, Operation<Void> original) {
-        LegacyGeneratorSteps.run(generator, "applyCarvers", () -> original.call(generator, region, seed, random, biomes, structures, chunk, step));
+        LegacyChunkStatus1201.during(region, chunk,
+                () -> LegacyGeneratorSteps.run(generator, "applyCarvers", () -> original.call(generator, region, seed, random, biomes, structures, chunk, step)));
     }
 
     @WrapOperation(method = "generateFeatures", at = @At(value = "INVOKE",
@@ -78,13 +84,17 @@ public abstract class ChunkStatusTasksLegacyGuardMixin {
     private static void legacyconnector$features(ChunkGenerator generator, WorldGenLevel level, ChunkAccess chunk, StructureManager structures,
             Operation<Void> original) {
         // the legacy generators of a chunk come once the features of all chunks they build in are placed (LatePopulation)
-        org.kylebeep.legacyconnector.core.worldgen.LatePopulation.step(generator, level, chunk,
-                () -> LegacyGeneratorSteps.run(generator, "applyBiomeDecoration", () -> original.call(generator, level, chunk, structures)));
+        ServerWork.step(() -> {
+            org.kylebeep.legacyconnector.core.worldgen.LatePopulation.step(generator, level, chunk,
+                    () -> LegacyGeneratorSteps.run(generator, "applyBiomeDecoration", () -> original.call(generator, level, chunk, structures)));
+            return null;
+        });
     }
 
     @WrapOperation(method = "generateSpawn", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/world/level/chunk/ChunkGenerator;spawnOriginalMobs(Lnet/minecraft/server/level/WorldGenRegion;)V"))
     private static void legacyconnector$spawn(ChunkGenerator generator, WorldGenRegion region, Operation<Void> original) {
+        if (org.kylebeep.legacyconnector.core.worldgen.RefusedAnimals.take(region.getChunk(region.getCenter().x, region.getCenter().z))) return;
         LegacyGeneratorSteps.run(generator, "spawnOriginalMobs", () -> original.call(generator, region));
     }
 }

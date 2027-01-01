@@ -26,7 +26,13 @@ public final class GenerationTurns {
     public static Turn turn(Object monitor, net.minecraft.server.level.ServerLevel level, int cx, int cz) {
         if (level == null || held(monitor) || level.getServer().isSameThread()) return NONE;
         boolean preview = RegionChunks.inPreview();
-        return GATES.computeIfAbsent(monitor, k -> new Gate()).enter(() -> preview ? PREVIEW : priority(level, cx, cz));
+        Turn hold = GenerationHolds.take();
+        Turn turn = GATES.computeIfAbsent(monitor, k -> new Gate()).enter(() -> preview ? PREVIEW : priority(level, cx, cz));
+        if (hold == NONE) return turn;
+        return () -> {
+            turn.close();
+            hold.close();
+        };
     }
 
     /** A turn at {@code key} with a given priority (lower goes first). */

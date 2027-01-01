@@ -47,7 +47,7 @@ public class RegionFile {
     private long lastModified;
 
     public RegionFile(File file) {
-        this.fileName = file;
+        this.fileName = org.kylebeep.legacyconnector.core.SaveFolders.regionFile(file); // the game's own, for the old folder of a dimension
         this.sizeDelta = 0;
         if (!mcc$live()) mcc$open();
     }

@@ -66,6 +66,21 @@ class ModernContainerClasses1122Test {
         assertEquals(3, view.getMerchantInventory().getSizeInventory());
     }
 
+    /** A mod's own GuiMerchant over the game's menu draws the old window, and the game's window is announced with the same container. */
+    @Test
+    void tradingSlotsFollowTheScreen() {
+        MerchantMenu menu = new MerchantMenu(1, new Inventory(null));
+        Container view = ModernContainer1122.of(menu);
+        ((ModernMenuView1122) view).mcc$oldScreen(true);
+        int[][] old = {{0, 36, 53}, {1, 62, 53}, {2, 120, 53}, {3, 8, 84}, {11, 152, 84}, {29, 152, 120}, {30, 8, 142}, {38, 152, 142}};
+        for (int[] at : old) {
+            assertEquals(at[1], view.inventorySlots.get(at[0]).xPos, "x of slot " + at[0]);
+            assertEquals(at[2], view.inventorySlots.get(at[0]).yPos, "y of slot " + at[0]);
+        }
+        ((ModernMenuView1122) view).mcc$oldScreen(false);
+        for (int i = 0; i < 39; i++) assertEquals(menu.slots.get(i).x, view.inventorySlots.get(i).xPos, "x of slot " + i);
+    }
+
     private static <T extends Container> T view(Class<T> type, net.minecraft.world.inventory.AbstractContainerMenu menu, int slots) {
         T view = assertInstanceOf(type, ModernContainer1122.of(menu));
         assertSame(view, ModernContainer1122.of(menu));

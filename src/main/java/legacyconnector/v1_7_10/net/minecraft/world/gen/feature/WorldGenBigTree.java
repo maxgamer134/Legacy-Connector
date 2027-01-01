@@ -7,20 +7,13 @@ import legacyconnector.v1_7_10.net.minecraft.block.Block;
 import legacyconnector.v1_7_10.net.minecraft.init.Blocks;
 import legacyconnector.v1_7_10.net.minecraft.util.MathHelper;
 import legacyconnector.v1_7_10.net.minecraft.world.World;
-import legacyconnector.v1_7_10.net.minecraftforge.common.util.ForgeDirection;
 
-/**
- * Big oak: the modern fancy oak feature for the game's own tree at its own size. A mod's class places its own wood and leaves through
- * {@code setBlockAndNotifyAdequately}, and one with another scale has another shape: those grow by 1.7.10's algorithm, with its
- * one height per generator: drawn for the first tree, and lower from then on when a tree had less room.
- */
+/** Big oak, by 1.7.10's algorithm, with its one height per generator: drawn for the first tree, and lower from then on when a tree had less room. */
 public class WorldGenBigTree extends WorldGenAbstractTree {
     private int mcc$tallest = 12;
     private int mcc$leaves = 4;
     private double mcc$width = 1.0D;
     private double mcc$density = 1.0D;
-    /** The game set (1, 1, 1) before each tree it placed. */
-    private boolean mcc$scaled;
     /** 1.7.10's {@code heightLimit}: 0 until the first tree. */
     private int mcc$limit;
 
@@ -34,14 +27,12 @@ public class WorldGenBigTree extends WorldGenAbstractTree {
         if (height > 0.5D) mcc$leaves = 5;
         mcc$width = width;
         mcc$density = density;
-        mcc$scaled = height != 1.0D || width != 1.0D || density != 1.0D;
     }
 
     @Override
     public boolean generate(World world, Random random, int x, int y, int z) {
         // as 1.7.10: one number of the mod's random, also when the tree finds no place; the shape comes from a random of the tree's own
         Random own = new Random(random.nextLong());
-        if (getClass() == WorldGenBigTree.class && !mcc$scaled) return ModernFeature.tree(world, "fancy_oak", own, x, y, z);
         synchronized (this) { // chunks are made on several threads
             return new Tree(world, own, x, y, z).grow();
         }
@@ -65,8 +56,7 @@ public class WorldGenBigTree extends WorldGenAbstractTree {
         boolean grow() {
             if (mcc$limit == 0) mcc$limit = 5 + rand.nextInt(mcc$tallest);
             limit = mcc$limit;
-            Block soil = world.getBlock(x, y - 1, z);
-            if (!soil.canSustainPlant(world, x, y - 1, z, ForgeDirection.UP, (legacyconnector.v1_7_10.net.minecraft.block.BlockSapling) Blocks.sapling)) return false;
+            if (!LegacyFeatures.sustainsTree(world, x, y - 1, z)) return false;
             int free = blocked(new int[] {x, y, z}, new int[] {x, y + limit - 1, z});
             if (free != -1) {
                 if (free < 6) return false;

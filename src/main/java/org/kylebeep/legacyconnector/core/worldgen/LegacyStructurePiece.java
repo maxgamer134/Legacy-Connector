@@ -34,7 +34,7 @@ public final class LegacyStructurePiece extends StructurePiece {
      * Held while the component builds. The old game built and saved on one thread; here two workers may have neighbouring chunks of one component, and
      * the mod's own lock is passed by when the server thread keeps it. Taken inside the mod's lock only.
      */
-    private final java.util.concurrent.locks.ReentrantLock building = new java.util.concurrent.locks.ReentrantLock();
+    private final org.kylebeep.legacyconnector.core.RingLock building = new org.kylebeep.legacyconnector.core.RingLock();
     private volatile boolean off;
 
     LegacyStructurePiece(String generator, int startX, int startZ, int index, Object handle, BoundingBox box, int depth) {
@@ -149,21 +149,15 @@ public final class LegacyStructurePiece extends StructurePiece {
     private boolean build(LegacyStructureSource source, Object h, WorldGenLevel level, BoundingBox box, long seed) {
         boolean[] keep = new boolean[1];
         LegacyModLocks.generation(source.lock(), () -> {
-            boolean mine = false;
-            try {
-                // whoever has it may want a lock of ours: a chunk built beside it is better than a world that stands still
-                mine = building.tryLock(5, java.util.concurrent.TimeUnit.SECONDS);
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-            }
+            var mine = building.enter(); // however long the other chunk takes: the component remembers what it built there
             try {
                 if (off) return; // given up in the chunk this one waited for
-                CompoundTag now = mine ? read(source) : null;
+                CompoundTag now = mine == building ? read(source) : null;
                 if (now != null) saved = now;
                 keep[0] = source.place(h, level, box, seed);
                 if (!keep[0]) off = true; // before the next chunk begins
             } finally {
-                if (mine) building.unlock();
+                if (mine != null) mine.unlock();
             }
         });
         return keep[0];

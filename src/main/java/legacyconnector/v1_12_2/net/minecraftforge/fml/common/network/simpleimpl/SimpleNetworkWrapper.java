@@ -15,6 +15,7 @@ public class SimpleNetworkWrapper {
     public SimpleNetworkWrapper(String channelName) {
         this.channel = NetworkBridge1122.channel(channelName);
         this.mcc$name = channelName;
+        this.channel.pipelines = mcc$channels;
         if (getClass() != SimpleNetworkWrapper.class) channel.ownCodec();
     }
 

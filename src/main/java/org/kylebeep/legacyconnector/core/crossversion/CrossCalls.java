@@ -78,6 +78,8 @@ public final class CrossCalls {
             }
         } catch (ReflectiveOperationException | RuntimeException e) {
             return failing(type, new NoSuchMethodError(owner + "." + member + type + ": " + e), caller, owner, member);
+        } catch (NoClassDefFoundError e) {
+            return failing(type, e, caller, owner, member);
         }
         return failing(type, new NoSuchMethodError("Legacy Connector: no member of " + owner + " named " + member + " fits the call " + type
                 + " from " + caller.lookupClass().getName()), caller, owner, member);
@@ -204,7 +206,7 @@ public final class CrossCalls {
                 MethodHandle h = method(lookup, owner, name, kind == STATIC ? type : type.insertParameterTypes(0, owner), kind);
                 if (h != null) return h;
             }
-        } catch (ReflectiveOperationException | RuntimeException e) {
+        } catch (ReflectiveOperationException | RuntimeException | NoClassDefFoundError e) {
             // no such member for this caller
         }
         return null;

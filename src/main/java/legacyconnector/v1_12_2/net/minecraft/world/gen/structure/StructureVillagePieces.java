@@ -288,15 +288,12 @@ public class StructureVillagePieces {
                 if (entity == null) continue;
                 entity.moveTo(j + 0.5D, k, l + 0.5D, 0.0F, 0.0F);
                 if (entity instanceof net.minecraft.world.entity.Mob mob) mob.setPersistenceRequired();
-                var forge = this.chooseForgeProfession(i, null);
-                if (forge == null) {
-                    // 1.8 and 1.9 pieces choose by number
-                    int id = this.chooseProfession(i, -1);
-                    if (id >= 0) forge = legacyconnector.v1_12_2.net.minecraftforge.fml.common.registry.VillagerRegistry.getById(id);
-                }
+                var forge = mcc$professionOf(i, worldIn.rand);
                 if (forge != null && forge.mcc$modern() != null && entity instanceof net.minecraft.world.entity.npc.Villager villager) {
                     villager.setVillagerData(villager.getVillagerData().setProfession(forge.mcc$modern()));
                     org.kylebeep.legacyconnector.core.entity.LegacyProfessions.keep(villager);
+                } else if (forge != null && forge.mcc$modern() != null && entity instanceof net.minecraft.world.entity.monster.ZombieVillager zombie) {
+                    zombie.setVillagerData(zombie.getVillagerData().setProfession(forge.mcc$modern()));
                 }
                 if (access instanceof net.minecraft.world.level.ServerLevelAccessor server && entity instanceof net.minecraft.world.entity.Mob mob) {
                     mob.finalizeSpawn(server, server.getCurrentDifficultyAt(entity.blockPosition()), net.minecraft.world.entity.MobSpawnType.STRUCTURE, null);
@@ -310,12 +307,27 @@ public class StructureVillagePieces {
         }
 
         /**
-         * Forge: the profession of the villager spawned in this piece ({@code prof} is none here: the villager takes the host's pick unless
-         * a house returns one of its own, vanilla or a mod's with a vanilla look).
+         * As in 1.12.2 the piece is told whom it has before it, a farmer in a zombie village, else a villager of a random profession, and its answer
+         * counts whatever it is: a piece that chooses none leaves the villager what he was.
          */
+        final legacyconnector.v1_12_2.net.minecraftforge.fml.common.registry.VillagerRegistry.VillagerProfession mcc$professionOf(int villager, java.util.Random random) {
+            return this.chooseForgeProfession(villager, this.isZombieInfested ? mcc$farmer() : mcc$anyProfession(random));
+        }
+
+        private static legacyconnector.v1_12_2.net.minecraftforge.fml.common.registry.VillagerRegistry.VillagerProfession mcc$farmer() {
+            return legacyconnector.v1_12_2.net.minecraftforge.fml.common.registry.VillagerRegistry.getById(0);
+        }
+
+        private static legacyconnector.v1_12_2.net.minecraftforge.fml.common.registry.VillagerRegistry.VillagerProfession mcc$anyProfession(Random rand) {
+            var all = legacyconnector.v1_12_2.net.minecraftforge.fml.common.registry.VillagerRegistry.mcc$professions();
+            return all.isEmpty() ? mcc$farmer() : all.get(rand.nextInt(all.size()));
+        }
+
+        /** Forge: the profession of the villager spawned in this piece; {@code prof} is the one it has so far. Without an override the numbered form decides. */
         protected legacyconnector.v1_12_2.net.minecraftforge.fml.common.registry.VillagerRegistry.VillagerProfession chooseForgeProfession(int count,
                 legacyconnector.v1_12_2.net.minecraftforge.fml.common.registry.VillagerRegistry.VillagerProfession prof) {
-            return prof;
+            return legacyconnector.v1_12_2.net.minecraftforge.fml.common.registry.VillagerRegistry.getById(this.chooseProfession(count,
+                    legacyconnector.v1_12_2.net.minecraftforge.fml.common.registry.VillagerRegistry.getId(prof)));
         }
 
         /** The block a village of this style uses instead of a plains block (Forge's GetVillageBlockID event first). */

@@ -99,6 +99,54 @@ public final class EarlyServerConfigs1201 {
         }
     }
 
+    /**
+     * Forge kept server configs in the world ({@code <world>/serverconfig}, to 1.20.1); NeoForge opens them in the config folder and takes the world's file only
+     * when there is one. So the world gets the file of each legacy mod's server config before NeoForge looks, and NeoForge opens it as always.
+     * <ul>
+     * <li>A world played before: the config folder's file, whose values were in force there until now, else what Forge made.</li>
+     * <li>A new world: what Forge made, the default configs' file or the spec's defaults. One thing differs on purpose: without a file in the default configs,
+     * one in the config folder is taken before the spec's defaults, because a player or pack may have made its settings there while it was the file in use.</li>
+     * </ul>
+     * The files in the config folder and in the default configs are only read, and a world's own file is never written over.
+     */
+    public static void intoWorld(java.nio.file.Path world, boolean newWorld) {
+        java.nio.file.Path defaults = net.neoforged.fml.loading.FMLPaths.GAMEDIR.get().resolve(net.neoforged.fml.loading.FMLConfig.defaultConfigPath());
+        String said = intoWorld(net.neoforged.fml.loading.FMLPaths.CONFIGDIR.get(), defaults, world, newWorld, org.kylebeep.legacyconnector.v1_20_1.Forge1201Runtime.modIds());
+        if (said != null) LOG.info(said);
+    }
+
+    /** The one line for the log, null when the world had every file already (each later start). */
+    static String intoWorld(java.nio.file.Path configs, java.nio.file.Path defaults, java.nio.file.Path world, boolean newWorld, Set<String> legacyModIds) {
+        Set<ModConfig> server = FacadeCompat.configSets(null).get(ModConfig.Type.SERVER);
+        if (server == null || legacyModIds.isEmpty()) return null;
+        int copied = 0, fromDefaults = 0, made = 0;
+        for (ModConfig c : server) {
+            if (!legacyModIds.contains(c.getModId())) continue;
+            java.nio.file.Path file = world.resolve(c.getFileName());
+            if (java.nio.file.Files.exists(file)) continue;
+            java.nio.file.Path used = configs.resolve(c.getFileName()), given = defaults.resolve(c.getFileName());
+            java.nio.file.Path from = newWorld && java.nio.file.Files.exists(given) || !java.nio.file.Files.exists(used) ? given : used;
+            try {
+                if (java.nio.file.Files.exists(from)) {
+                    java.nio.file.Files.createDirectories(file.getParent());
+                    java.nio.file.Files.copy(from, file);
+                    if (from == used) copied++;
+                    else fromDefaults++;
+                } else {
+                    java.lang.reflect.Method make = ConfigTracker.class.getDeclaredMethod("setupConfigFile", ModConfig.class, java.nio.file.Path.class);
+                    make.setAccessible(true);
+                    make.invoke(null, c, file);
+                    made++;
+                }
+            } catch (java.io.IOException | ReflectiveOperationException | RuntimeException e) {
+                LOG.warn("Could not make the world's file of server config {}; the config folder's is used", c.getFileName(), e);
+            }
+        }
+        if (copied + fromDefaults + made == 0) return null;
+        return "The server settings of older mods are read from " + world.toAbsolutePath().normalize() + " from now on; change them there for this world (" + copied
+                + " files copied from the config folder, which stays as it is, " + fromDefaults + " from the default configs, " + made + " with the mods' defaults)";
+    }
+
     static synchronized void afterWorldConfigs() {
         for (ModConfigSpec spec : PRELOADED) {
             try {

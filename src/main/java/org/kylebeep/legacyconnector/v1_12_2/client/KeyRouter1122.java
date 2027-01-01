@@ -11,6 +11,21 @@ import org.lwjgl.glfw.GLFW;
  */
 final class KeyRouter1122 {
     private int pendingKey;
+    /** The host's mouse events go through the screen's {@code mcc$input}: the keys do too. A container's host hands both on at once. */
+    private final boolean withInput;
+
+    KeyRouter1122() {
+        this(false);
+    }
+
+    KeyRouter1122(boolean withInput) {
+        this.withInput = withInput;
+    }
+
+    private void send(GuiScreen legacy, Runnable event) {
+        if (withInput) legacy.mcc$input.key(event);
+        else event.run();
+    }
 
     /** A key press of the hosting screen. */
     void keyPressed(GuiScreen legacy, int glfwKey, int modifiers) {
@@ -20,19 +35,19 @@ final class KeyRouter1122 {
         boolean typesCharacter = (modifiers & (GLFW.GLFW_MOD_CONTROL | GLFW.GLFW_MOD_ALT | GLFW.GLFW_MOD_SUPER)) == 0
                 && (glfwKey >= GLFW.GLFW_KEY_SPACE && glfwKey <= GLFW.GLFW_KEY_GRAVE_ACCENT || glfwKey >= GLFW.GLFW_KEY_KP_0 && glfwKey <= GLFW.GLFW_KEY_KP_EQUAL);
         if (typesCharacter) pendingKey = legacyKey;
-        else legacy.mcc$keyTyped('\0', legacyKey);
+        else send(legacy, () -> legacy.mcc$keyTyped('\0', legacyKey));
     }
 
     void charTyped(GuiScreen legacy, char c) {
         int key = pendingKey;
         pendingKey = 0;
-        legacy.mcc$keyTyped(c, key);
+        send(legacy, () -> legacy.mcc$keyTyped(c, key));
     }
 
     void keyReleased(GuiScreen legacy, int glfwKey) {
         flush(legacy);
         int legacyKey = LegacyKeys.toLegacy(glfwKey);
-        if (legacyKey != 0) legacy.mcc$keyReleased(legacyKey);
+        if (legacyKey != 0) send(legacy, () -> legacy.mcc$keyReleased(legacyKey));
     }
 
     /** Sends a held-back key whose character did not come (called before other events and each tick). */
@@ -40,6 +55,6 @@ final class KeyRouter1122 {
         if (pendingKey == 0) return;
         int key = pendingKey;
         pendingKey = 0;
-        legacy.mcc$keyTyped('\0', key);
+        send(legacy, () -> legacy.mcc$keyTyped('\0', key));
     }
 }

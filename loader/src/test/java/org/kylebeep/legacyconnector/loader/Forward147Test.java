@@ -61,6 +61,14 @@ class Forward147Test {
         assertEquals(now, ForwardRenames.map(LegacyVersion.V1_4_7, "net/minecraft/src/ChestItemRenderHelper"));
     }
 
+    /** Forge 4 to 6.6 had the natural spawner's event as a class of its own (Mekanism Tools of 1.4.7 gives mobs its gear there). */
+    @Test
+    void theSpecialSpawnEventIsTheInnerOneOf15() {
+        String old = "net/minecraftforge/event/entity/living/LivingSpecialSpawnEvent";
+        assertEquals("net/minecraftforge/event/entity/living/LivingSpawnEvent$SpecialSpawn", ForwardRenames.map(LegacyVersion.V1_4_7, old));
+        assertEquals(old, ForwardRenames.map(LegacyVersion.V1_5_2, old));
+    }
+
     @Test
     void flatTableTargetsExistInThe152Hierarchy() {
         var h147 = LegacyHierarchyData.forVersion(LegacyVersion.V1_4_7);

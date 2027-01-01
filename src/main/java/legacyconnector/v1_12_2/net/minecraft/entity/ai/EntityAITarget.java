@@ -34,7 +34,9 @@ public abstract class EntityAITarget extends EntityAIBase {
         EntityLivingBase t = taskOwner.getAttackTarget();
         if (t == null) t = target;
         if (t == null || !t.isEntityAlive()) return false;
-        if (taskOwner.isOnSameTeam(t)) return false;
+        // 1.12.2 compared the two teams here, not isOnSameTeam (which mods override and which counts owners)
+        var team = taskOwner.getTeam();
+        if (team != null && t.getTeam() == team) return false;
         double d = getTargetDistance();
         if (taskOwner.getDistanceSq(t) > d * d) return false;
         if (shouldCheckSight) {

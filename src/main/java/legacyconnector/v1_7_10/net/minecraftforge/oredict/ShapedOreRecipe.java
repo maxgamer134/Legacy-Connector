@@ -73,10 +73,17 @@ public class ShapedOreRecipe implements IRecipe {
         for (String row : rows) width = Math.max(width, row.length());
         height = rows.size();
         input = new Object[width * height];
+        mcc$built = new java.util.IdentityHashMap<>();
         for (int y = 0; y < height; y++) {
             String row = rows.get(y);
-            for (int x = 0; x < row.length(); x++) input[y * width + x] = key.get(row.charAt(x));
+            for (int x = 0; x < row.length(); x++) {
+                Object v = key.get(row.charAt(x));
+                Object held = v instanceof String name ? OreDictionary.mcc$view(name) : v;
+                input[y * width + x] = held;
+                if (held != null) mcc$built.put(held, v);
+            }
         }
+        mcc$initial = input.clone();
     }
 
     public ShapedOreRecipe setMirrored(boolean mirror) {
@@ -84,30 +91,46 @@ public class ShapedOreRecipe implements IRecipe {
         return this;
     }
 
-    /** The grid as Forge kept it: item stacks, and the stacks registered for an ore name in place of the name. */
+    /**
+     * The grid as Forge kept it, and the array itself: item stacks, and for an ore name the dictionary's list of its stacks. A mod writes
+     * other ingredients into it.
+     */
     public Object[] getInput() {
+        return input;
+    }
+
+    /** Each element the constructor put into {@link #input} with the argument it stands for, and the grid as it was then. */
+    private java.util.Map<Object, Object> mcc$built;
+    private Object[] mcc$initial;
+
+    /** A digest of which objects the grid holds, to notice that a mod wrote into it. */
+    public int mcc$inputHash() {
+        int h = 1;
+        for (Object o : input) h = h * 31 + System.identityHashCode(o);
+        return h;
+    }
+
+    /** Null while the grid is what the constructor was given, else the ingredient each cell holds now, as a recipe argument. */
+    public Object[] mcc$writtenInput() {
+        // a mod may also put a whole other array into the field
+        boolean same = input.length == mcc$initial.length;
+        for (int i = 0; i < input.length && same; i++) same = input[i] == mcc$initial[i];
+        if (same) return null;
         Object[] out = new Object[input.length];
-        for (int i = 0; i < out.length; i++) out[i] = input[i] instanceof String name ? OreDictionary.getOres(name) : input[i];
+        for (int i = 0; i < out.length; i++) out[i] = OreDictionary.mcc$argument(input[i], mcc$built);
         return out;
     }
 
-    private Object[] mcc$resolved;
-    private long mcc$resolvedAt = -1;
+    /** For a view of the game's recipe: per cell what the game's takes besides the stacks shown here (null: nothing). Only matching reads it. */
+    private java.util.List<java.util.List<ItemStack>> mcc$also;
 
-    /**
-     * {@link #getInput()} for matching, kept while the ore dictionary is unchanged. Resolving every ore name of a recipe builds its list of
-     * stacks; a crafting table that matches its grid against every recipe on each change (several times while its window opens) spent
-     * seconds doing that. Matching only reads the result.
-     */
-    private Object[] mcc$resolved() {
-        long stamp = OreDictionary.mcc$stamp();
-        Object[] grid = mcc$resolved;
-        if (grid == null || mcc$resolvedAt != stamp) {
-            grid = getInput();
-            mcc$resolved = grid;
-            mcc$resolvedAt = stamp;
-        }
-        return grid;
+    public void mcc$alsoTakes(java.util.List<java.util.List<ItemStack>> perCell) {
+        mcc$also = perCell;
+    }
+
+    /** Whether the cell takes the stack as one of those; no longer when a mod wrote another ingredient into it. */
+    private boolean mcc$alsoTaken(Object[] grid, int cell, ItemStack slot) {
+        return mcc$also != null && cell < mcc$initial.length && grid[cell] == mcc$initial[cell] && OreDictionary.mcc$oneOf(mcc$also.get(cell), slot);
     }
 
     /** The grid width and height Forge kept in private fields (NEI read them by reflection to lay a shaped ore recipe out). */
@@ -149,7 +172,7 @@ public class ShapedOreRecipe implements IRecipe {
      */
     @Override
     public boolean matches(InventoryCrafting inv, World world) {
-        Object[] grid = mcc$resolved();
+        Object[] grid = input;
         for (int x = 0; x <= 3 - width; x++) {
             for (int y = 0; y <= 3 - height; y++) {
                 if (checkMatch(inv, grid, x, y, false)) return true;
@@ -165,12 +188,14 @@ public class ShapedOreRecipe implements IRecipe {
                 int subX = x - startX;
                 int subY = y - startY;
                 Object target = null;
+                int cell = -1;
                 if (subX >= 0 && subY >= 0 && subX < width && subY < height) {
-                    target = mirror ? grid[width - subX - 1 + subY * width] : grid[subX + subY * width];
+                    cell = mirror ? width - subX - 1 + subY * width : subX + subY * width;
+                    target = grid[cell];
                 }
                 ItemStack slot = inv.getStackInRowAndColumn(x, y);
                 if (target instanceof ItemStack want) {
-                    if (!OreDictionary.itemMatches(want, slot, false)) return false;
+                    if (!OreDictionary.itemMatches(want, slot, false) && !mcc$alsoTaken(grid, cell, slot)) return false;
                 } else if (target instanceof java.util.List<?> options) {
                     boolean matched = false;
                     for (Object o : options) {
@@ -179,7 +204,7 @@ public class ShapedOreRecipe implements IRecipe {
                             break;
                         }
                     }
-                    if (!matched) return false;
+                    if (!matched && !mcc$alsoTaken(grid, cell, slot)) return false;
                 } else if (target == null && slot != null) {
                     return false;
                 }

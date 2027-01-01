@@ -60,7 +60,7 @@ public final class LegacyStructureIndex extends SavedData {
     static LegacyStructureIndex of(ServerLevel level) {
         LegacyStructureIndex known = OPEN.get(level);
         if (known != null) return known;
-        LegacyStructureIndex read = level.getDataStorage().computeIfAbsent(factory(), NAME);
+        LegacyStructureIndex read = org.kylebeep.legacyconnector.core.SavedDataFiles.open(level.getDataStorage(), factory(), NAME);
         OPEN.put(level, read);
         return read;
     }

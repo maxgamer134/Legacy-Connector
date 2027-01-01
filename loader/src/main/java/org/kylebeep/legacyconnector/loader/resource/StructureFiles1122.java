@@ -17,6 +17,17 @@ public final class StructureFiles1122 {
 
     private StructureFiles1122() {}
 
+    /**
+     * The template's own name when it has characters a modern id cannot ({@code tower+x.nbt}), else null. The converted resources hold it under a replaced name
+     * ({@code tower_x.nbt}), where two files can fall on one; the mod's template manager asks for the name it has.
+     */
+    public static String ownName(String name) {
+        Matcher m = OLD.matcher(name);
+        if (!m.matches()) return null;
+        String path = m.group(2).toLowerCase(Locale.ROOT);
+        return LegacyResourceConverter.normalizePath(path).equals(path) ? null : "assets/" + LegacyResourceConverter.normalizePath(m.group(1)) + "/structures/" + path;
+    }
+
     /** The modern place of the file, or null when it is no structure template or its name is none the modern game can hold. */
     public static String modernPath(String name) {
         Matcher m = OLD.matcher(name);

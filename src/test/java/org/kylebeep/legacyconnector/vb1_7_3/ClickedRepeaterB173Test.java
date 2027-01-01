@@ -26,6 +26,7 @@ class ClickedRepeaterB173Test {
     @BeforeAll
     static void boot() {
         GameForTests.living();
+        VanillaB173.init(); // the vanilla id table the runtime fills before the first mod
     }
 
     @Test

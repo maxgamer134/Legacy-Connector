@@ -261,22 +261,29 @@ public final class OreDictBridge {
         for (String name : OreDictionary.getOreNames()) {
             if (!name.startsWith("ore") || name.length() < 4 || !Character.isUpperCase(name.charAt(3))) continue;
             try {
-                var tagged = BuiltInRegistries.ITEM.getTag(TagKey.create(Registries.ITEM, tagFor(name)));
-                if (tagged.isEmpty()) continue;
-                for (var holder : tagged.get()) {
-                    // legacy mods register their own items themselves
-                    if (!(holder.value() instanceof net.minecraft.world.item.BlockItem)
-                            || holder.value() instanceof org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyItemHolder || isolated(holder.value())) continue;
-                    ItemStack stack = ItemStack.mcc$wrap(new net.minecraft.world.item.ItemStack(holder.value()));
-                    if (stack == null || registered(name, stack)) continue;
-                    OreDictionary.registerOre(name, stack);
-                    added++;
-                }
+                added += publishModernOres(name);
             } catch (RuntimeException | LinkageError e) {
                 LOG.warn("Modern ores could not be registered as {}", name, e);
             }
         }
         if (added > 0) LOG.info("Registered {} modern ore block(s) in the legacy ore dictionary", added);
+    }
+
+    /** Registers the ore blocks of one name's tag; one a script took out of the name stays out. */
+    static int publishModernOres(String name) {
+        var tagged = BuiltInRegistries.ITEM.getTag(TagKey.create(Registries.ITEM, tagFor(name)));
+        if (tagged.isEmpty()) return 0;
+        int added = 0;
+        for (var holder : tagged.get()) {
+            // legacy mods register their own items themselves
+            if (!(holder.value() instanceof net.minecraft.world.item.BlockItem)
+                    || holder.value() instanceof org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyItemHolder || isolated(holder.value())) continue;
+            ItemStack stack = ItemStack.mcc$wrap(new net.minecraft.world.item.ItemStack(holder.value()));
+            if (stack == null || registered(name, stack) || OreDictionary.mcc$refuses(name, stack)) continue;
+            OreDictionary.registerOre(name, stack);
+            added++;
+        }
+        return added;
     }
 
     /** Item namespaces kept out of the legacy ore names ({@code legacyconnector/oredict-isolated-namespaces.txt}). */

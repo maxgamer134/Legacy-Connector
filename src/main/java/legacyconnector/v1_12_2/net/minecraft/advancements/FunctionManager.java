@@ -60,8 +60,10 @@ public class FunctionManager {
         return out;
     }
 
-    /** Ticks are run by the modern function manager. */
+    /** One tick of the functions, which the modern function manager runs. */
     public void update() {
+        var m = modern();
+        if (m != null) m.getFunctions().tick();
     }
 
     /** Runs the function as the sender; the number of commands run (1 for a data pack function, which runs as a whole). */

@@ -37,6 +37,8 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.event.EventHooks;
 import org.kylebeep.legacyconnector.core.pack.GeneratedPack;
+import org.kylebeep.legacyconnector.v1_19_2.migrate.LegacyMaterial1192;
+import org.kylebeep.legacyconnector.v1_19_2.migrate.Materials1192;
 import org.kylebeep.legacyconnector.v1_20_1.migrate.OwnMethods1201;
 
 /**
@@ -94,6 +96,12 @@ public final class Harvest1165 {
         return p;
     }
 
+    /** {@code Properties.copy(block)}: Forge 36's copy took the source's harvest tool and level along (a mod's slab, stairs and wall of its own ore or stone). */
+    public static void copied(BlockBehaviour.Properties from, BlockBehaviour.Properties to) {
+        Harvest h = BLOCKS.get(from);
+        if (h != null) BLOCKS.put(to, h);
+    }
+
     public static ToolType1165 getHarvestTool(BlockBehaviour.Properties p) {
         Harvest h = BLOCKS.get(p);
         return h == null ? null : h.tool();
@@ -110,6 +118,7 @@ public final class Harvest1165 {
     public static ToolType1165 baseHarvestTool(Block block, BlockState state) {
         Harvest h = BLOCKS.get(block.properties());
         if (h != null) return h.tool();
+        if (ofOldMod(block)) return null;   // it named no tool; its mining tags come from its material
         if (state.is(BlockTags.MINEABLE_WITH_PICKAXE)) return ToolType1165.PICKAXE;
         if (state.is(BlockTags.MINEABLE_WITH_AXE)) return ToolType1165.AXE;
         if (state.is(BlockTags.MINEABLE_WITH_SHOVEL)) return ToolType1165.SHOVEL;
@@ -117,9 +126,14 @@ public final class Harvest1165 {
         return null;
     }
 
+    private static boolean ofOldMod(Block block) {
+        return org.kylebeep.legacyconnector.v1_20_1.Forge1201Runtime.upTo1165(BuiltInRegistries.BLOCK.getKey(block).getNamespace());
+    }
+
     public static int baseHarvestLevel(Block block, BlockState state) {
         Harvest h = BLOCKS.get(block.properties());
         if (h != null) return h.level();
+        if (ofOldMod(block)) return -1;
         if (state.is(BlockTags.NEEDS_DIAMOND_TOOL)) return 3;
         if (state.is(BlockTags.NEEDS_IRON_TOOL)) return 2;
         if (state.is(BlockTags.NEEDS_STONE_TOOL)) return 1;
@@ -181,7 +195,74 @@ public final class Harvest1165 {
     /** Game bus listener of the runtime, first in line: other mods' listeners see Forge 36's answer, as they did there. */
     public static void onHarvestCheck(net.neoforged.neoforge.event.entity.player.PlayerEvent.HarvestCheck event) {
         Boolean own = ownLevelHarvests(event.getEntity().getMainHandItem(), event.getEntity(), event.getTargetBlock());
+        if (own == null) own = stateHarvests(event.getEntity().getMainHandItem(), event.getEntity(), event.getTargetBlock(), event.canHarvest());
         if (own != null) event.setCanHarvest(own);
+    }
+
+    private static final ClassValue<Boolean> BY_STATE = new ClassValue<>() {
+        @Override
+        protected Boolean computeValue(Class<?> type) {
+            return override(type, "getHarvestTool", ToolType1165.class, BlockState.class) != null
+                    || override(type, "getHarvestLevel", int.class, BlockState.class) != null
+                    || override(type, "isToolEffective", boolean.class, BlockState.class, ToolType1165.class) != null;
+        }
+    };
+
+    /** Whether the block's class answers its tool, its level or {@code isToolEffective} itself: by the state, which the mining tags cannot say. */
+    public static boolean answersByState(Block block) {
+        return BY_STATE.get(block.getClass());
+    }
+
+    /**
+     * Forge's {@code ForgeHooks.canHarvestBlock} (the same from 1.14.4 to 1.16.5) for a block that {@link #answersByState}: the state's tool and level
+     * against the stack's level for that tool. Without a tool, or when the stack has none of that type, the item decided: a pickaxe by the block's material,
+     * the other diggers of the game refused. Null when the item is none of these: {@code now}, its own answer, stays.
+     */
+    static Boolean stateHarvests(ItemStack stack, Player player, BlockState state, boolean now) {
+        if (stack.isEmpty() || !state.requiresCorrectToolForDrops() || !answersByState(state.getBlock())) return null;
+        Item item = stack.getItem();
+        ToolType1165 tool = getHarvestTool(state);
+        if (tool != null) {
+            int level = getHarvestLevel(item, stack, tool, player, state);
+            if (level >= 0) return level >= getHarvestLevel(state);
+        }
+        Tool component = stack.get(DataComponents.TOOL);
+        if (vanillaTool(item) == null || component == null || component.isCorrectForDrops(state) != now) return null;   // an answer of the item's own
+        if (!(item instanceof PickaxeItem pickaxe)) return false;
+        return tool == ToolType1165.PICKAXE ? tierLevel(pickaxe) >= getHarvestLevel(state) : pickaxeMaterial(state);
+    }
+
+    /** 1.16's {@code PickaxeItem}: stone, metal and heavy metal. */
+    private static boolean pickaxeMaterial(BlockState state) {
+        LegacyMaterial1192 material = Materials1192.getMaterial(state);
+        return material == LegacyMaterial1192.STONE || material == LegacyMaterial1192.METAL || material == LegacyMaterial1192.HEAVY_METAL;
+    }
+
+    /** 1.16's {@code AxeItem.DIGGABLE_MATERIALS}. */
+    private static boolean axeMaterial(BlockState state) {
+        LegacyMaterial1192 material = Materials1192.getMaterial(state);
+        return material == LegacyMaterial1192.WOOD || material == LegacyMaterial1192.NETHER_WOOD || material == LegacyMaterial1192.PLANT
+                || material == LegacyMaterial1192.REPLACEABLE_PLANT || material == LegacyMaterial1192.BAMBOO || material == LegacyMaterial1192.VEGETABLE;
+    }
+
+    /**
+     * Forge 36's {@code ToolItem.getDestroySpeed} for a block that {@link #answersByState}: the tier's speed when one of the stack's types is effective on
+     * the state, when the block is in the item's set, or for the material a pickaxe or an axe digs anyway; else 1. {@code now} stays for an item without
+     * tool types and for one that answers its speed itself.
+     */
+    public static float stateSpeed(ItemStack stack, BlockState state, float now) {
+        if (!(stack.getItem() instanceof net.minecraft.world.item.DiggerItem item)) return now;
+        Tool component = stack.get(DataComponents.TOOL);
+        if (component == null || component.getMiningSpeed(state) != now) return now;
+        Set<ToolType1165> types = getToolTypes(stack);
+        if (types.isEmpty()) return now;
+        boolean fast = item instanceof PickaxeItem && pickaxeMaterial(state) || item instanceof AxeItem && axeMaterial(state);
+        for (ToolType1165 type : types) fast |= isToolEffective(state, type);
+        if (!fast) {
+            Set<Block> own = legacyBlockSet(item);
+            fast = own != null && own.contains(state.getBlock());
+        }
+        return fast ? item.getTier().getSpeed() : 1.0F;
     }
 
     // ------------------------------------------------------------------ items
@@ -328,8 +409,10 @@ public final class Harvest1165 {
         };
     }
 
-    /** The Forge 36 level of a vanilla tier (by the blocks it cannot mine; 1.20.5 dropped the number). */
+    /** The Forge 36 level of a tier: its own, or by the blocks it cannot mine (1.20.5 dropped the number). */
     private static int tierLevel(TieredItem item) {
+        java.util.OptionalInt declared = org.kylebeep.legacyconnector.v1_20_1.migrate.EntityCompat.declaredTierLevel(item.getTier());
+        if (declared.isPresent()) return declared.getAsInt();
         TagKey<Block> incorrect = item.getTier().getIncorrectBlocksForDrops();
         if (incorrect.equals(BlockTags.INCORRECT_FOR_NETHERITE_TOOL)) return 4;
         if (incorrect.equals(BlockTags.INCORRECT_FOR_DIAMOND_TOOL)) return 3;
@@ -502,7 +585,8 @@ public final class Harvest1165 {
     /**
      * Forge 36's {@code state.getToolModifiedState(world, pos, player, stack, toolType)}: NeoForge's {@code getToolModifiedState(context, ability, false)},
      * which fires {@code BlockToolModificationEvent} and asks the block as Forge 36 did. The context is the block's top face at its centre, held in the
-     * main hand; a tool type without an ability (a mod's own) answers null as Forge 36's default did.
+     * main hand; a tool type 1.21.1 has no ability for (the pickaxe, a mod's own) is asked under an ability of its own ({@link #abilityOf}), so the event and
+     * a block's override see it as they did.
      */
     public static BlockState toolModifiedState(BlockState state, net.minecraft.world.level.Level level, BlockPos pos, Player player, ItemStack stack,
                                                ToolType1165 tool) {
@@ -513,7 +597,7 @@ public final class Harvest1165 {
 
     /**
      * NeoForge's {@code getToolModifiedState(state, context, ability, simulate)} of a block class with a Forge 36 override ({@code self:} row of
-     * mc-bridges.tsv): for the three abilities 1.16 had (strip, flatten, till) the override answers with the context's parts and the ability's tool type,
+     * mc-bridges.tsv): for the three abilities 1.16 had (strip, flatten, till) and those that stand for another tool type the override answers with the context's parts and the ability's tool type,
      * a simulated question as a real one (Forge 36 asked one question, whose answer is the state; the flag has no place in it); any other ability
      * (1.17's scraping, waxing off, dousing and NeoForge's own) is answered by the game without the override, as 1.16 never asked it. The ability is
      * typed Object: the generated bridge passes a parameter of a class outside Minecraft as Object.
@@ -542,12 +626,12 @@ public final class Harvest1165 {
         }
     };
 
-    /** The Forge 36 tool type of a tool modification ability 1.16 had, or null. */
+    /** The Forge 36 tool type of a tool modification ability 1.16 had, or of one made by {@link #abilityOf}; else null. */
     public static ToolType1165 toolTypeOf(net.neoforged.neoforge.common.ItemAbility ability) {
         if (ability == net.neoforged.neoforge.common.ItemAbilities.AXE_STRIP) return ToolType1165.AXE;
         if (ability == net.neoforged.neoforge.common.ItemAbilities.SHOVEL_FLATTEN) return ToolType1165.SHOVEL;
         if (ability == net.neoforged.neoforge.common.ItemAbilities.HOE_TILL) return ToolType1165.HOE;
-        return null;
+        return ability.name().startsWith(TOOL_TYPE) ? ToolType1165.get(ability.name().substring(TOOL_TYPE.length())) : null;
     }
 
     /** Forge 36's {@code BlockToolInteractEvent.getToolType()}. */
@@ -557,19 +641,58 @@ public final class Harvest1165 {
 
     /**
      * Forge 36's {@code IForgeBlock.getToolModifiedState} default, for a legacy override's super call: the axe strips (vanilla's table), the shovel makes a
-     * path, the hoe tills grass, paths and dirt to farmland and coarse dirt to dirt (1.16's table, without 1.17's air check above).
+     * path, the hoe tills by {@link #tillables} (without 1.17's air check above).
      */
     public static BlockState baseToolModifiedState(Block block, BlockState state, net.minecraft.world.level.Level level, BlockPos pos, Player player,
                                                    ItemStack stack, ToolType1165 tool) {
         if (tool == ToolType1165.AXE) return AxeItem.getAxeStrippingState(state);
         if (tool == ToolType1165.SHOVEL) return ShovelItem.getShovelPathingState(state);
-        if (tool == ToolType1165.HOE) {
-            Block b = state.getBlock();
-            if (b == net.minecraft.world.level.block.Blocks.GRASS_BLOCK || b == net.minecraft.world.level.block.Blocks.DIRT_PATH
-                    || b == net.minecraft.world.level.block.Blocks.DIRT) return net.minecraft.world.level.block.Blocks.FARMLAND.defaultBlockState();
-            if (b == net.minecraft.world.level.block.Blocks.COARSE_DIRT) return net.minecraft.world.level.block.Blocks.DIRT.defaultBlockState();
-        }
+        if (tool == ToolType1165.HOE) return tillables().get(state.getBlock());
         return null;
+    }
+
+    private static volatile Map<Block, BlockState> tillables;
+
+    /**
+     * 1.14 to 1.16's {@code HoeItem.TILLABLES}, what a hoe makes of a block, which mods added their soils to. 1.21.1's map of that name holds other values and
+     * NeoForge does not read it; {@link #onTill} answers a hoe for what mods changed here.
+     */
+    public static Map<Block, BlockState> tillables() {
+        Map<Block, BlockState> map = tillables;
+        if (map != null) return map;
+        synchronized (Harvest1165.class) {
+            if (tillables == null) tillables = new ConcurrentHashMap<>(gameTillables());
+            return tillables;
+        }
+    }
+
+    /** A write of {@code HoeItem.TILLABLES} (an access transformer or a mixin's setter). */
+    public static void setTillables(Map<Block, BlockState> map) {
+        tillables = map;
+    }
+
+    private static Map<Block, BlockState> gameTillables() {
+        BlockState farmland = net.minecraft.world.level.block.Blocks.FARMLAND.defaultBlockState();
+        return Map.of(net.minecraft.world.level.block.Blocks.GRASS_BLOCK, farmland, net.minecraft.world.level.block.Blocks.DIRT_PATH, farmland,
+                net.minecraft.world.level.block.Blocks.DIRT, farmland,
+                net.minecraft.world.level.block.Blocks.COARSE_DIRT, net.minecraft.world.level.block.Blocks.DIRT.defaultBlockState());
+    }
+
+    /**
+     * Game bus listener, last in line: a hoe on a block whose entry a mod added to, changed in or took from {@link #tillables}. As in 1.16 other listeners come
+     * first, a block's own override answers itself, and the hoe needs air above and any face but the lower one.
+     */
+    public static void onTill(net.neoforged.neoforge.event.level.BlockEvent.BlockToolModificationEvent event) {
+        Map<Block, BlockState> map = tillables;
+        if (map == null || event.getItemAbility() != net.neoforged.neoforge.common.ItemAbilities.HOE_TILL || event.getFinalState() != event.getState()) return;
+        Block block = event.getState().getBlock();
+        if (block instanceof Hooks1165.ToolModified) return;
+        BlockState now = map.get(block);
+        if (now == gameTillables().get(block)) return;
+        net.minecraft.world.item.context.UseOnContext context = event.getContext();
+        if (context.getClickedFace() == net.minecraft.core.Direction.DOWN || !context.getLevel().isEmptyBlock(context.getClickedPos().above())) return;
+        if (now == null) event.setCanceled(true);
+        else event.setFinalState(now);
     }
 
     /** {@code block.getToolModifiedState(state, world, pos, player, stack, toolType)} called on a block: NeoForge's question, which reaches an override. */
@@ -580,11 +703,14 @@ public final class Harvest1165 {
         return block.getToolModifiedState(state, context(level, pos, player, stack), ability, false);
     }
 
-    private static net.neoforged.neoforge.common.ItemAbility abilityOf(ToolType1165 tool) {
+    private static final String TOOL_TYPE = "legacyconnector:tool_type/";
+
+    /** The ability a tool type is asked under: the game's for the axe, the shovel and the hoe, one named after the type for any other. */
+    static net.neoforged.neoforge.common.ItemAbility abilityOf(ToolType1165 tool) {
         if (tool == ToolType1165.AXE) return net.neoforged.neoforge.common.ItemAbilities.AXE_STRIP;
         if (tool == ToolType1165.SHOVEL) return net.neoforged.neoforge.common.ItemAbilities.SHOVEL_FLATTEN;
         if (tool == ToolType1165.HOE) return net.neoforged.neoforge.common.ItemAbilities.HOE_TILL;
-        return null;
+        return tool == null ? null : net.neoforged.neoforge.common.ItemAbility.get(TOOL_TYPE + tool.getName());
     }
 
     private static net.minecraft.world.item.context.UseOnContext context(net.minecraft.world.level.Level level, BlockPos pos, Player player, ItemStack stack) {
@@ -628,7 +754,8 @@ public final class Harvest1165 {
 
     // ------------------------------------------------------------------ mining tags
 
-    private static void contribute() {
+    /** Adds the tags to the generated data pack: a block that answers by method has no properties to do it. */
+    public static void contribute() {
         if (contributing) return;
         synchronized (Harvest1165.class) {
             if (contributing) return;
@@ -637,28 +764,60 @@ public final class Harvest1165 {
         }
     }
 
-    /** The mining and tier tags of the blocks built with recorded properties (or answering through a legacy override). */
+    /** The blocks whose recorded harvest level is higher than {@code level}. */
+    public static List<net.minecraft.resources.ResourceLocation> blocksAbove(int level) {
+        if (!contributing) return List.of();
+        List<net.minecraft.resources.ResourceLocation> out = new ArrayList<>();
+        for (Block block : BuiltInRegistries.BLOCK) {
+            Harvest recorded = BLOCKS.get(block.properties());
+            boolean overrides = override(block.getClass(), "getHarvestLevel", int.class, BlockState.class) != null;
+            if (recorded == null && !overrides) continue;
+            try {
+                if (getHarvestLevel(block, block.defaultBlockState()) > level) out.add(BuiltInRegistries.BLOCK.getKey(block));
+            } catch (RuntimeException | LinkageError e) {
+                // a harvest rule that needs a world: the mining tags leave the block out too
+            }
+        }
+        return out;
+    }
+
+    /**
+     * The mining and tier tags of one block: those of the tool and level it names, and for a block of a mod of 1.16.5 or older ({@code oldMod}) those of its
+     * material. {@code PickaxeItem} dug stone, metal and heavy metal at its speed and was the correct tool for them at any level when the block named no
+     * pickaxe level; {@code AxeItem} dug the wood and plant materials at its speed, but was not the correct tool for them, so a block that asks for one stays out.
+     */
+    static Set<String> tagsOf(Block block, boolean oldMod) {
+        Set<String> out = new TreeSet<>();
+        BlockState state = block.defaultBlockState();
+        boolean overrides = override(block.getClass(), "getHarvestTool", ToolType1165.class, BlockState.class) != null
+                || override(block.getClass(), "getHarvestLevel", int.class, BlockState.class) != null;
+        if (overrides || BLOCKS.get(block.properties()) != null) {
+            try {
+                ToolType1165 tool = getHarvestTool(block, state);
+                int level = getHarvestLevel(block, state);
+                TagKey<Block> mineable = tool == null ? null : mineable(tool);
+                // without a tool of the game the level said nothing to the game's tools (ForgeHooks.canHarvestBlock)
+                if (mineable != null) {
+                    out.add(mineable.location().toString());
+                    if (level > 0) out.add(NEEDS[Math.min(level, 4)]);
+                }
+            } catch (RuntimeException | LinkageError e) {
+                return out;   // a harvest rule that needs a world: no tags
+            }
+        }
+        if (!oldMod) return out;
+        if (pickaxeMaterial(state)) out.add(BlockTags.MINEABLE_WITH_PICKAXE.location().toString());
+        if (axeMaterial(state) && !state.requiresCorrectToolForDrops()) out.add(BlockTags.MINEABLE_WITH_AXE.location().toString());
+        return out;
+    }
+
+    /** The mining and tier tags of the blocks built with recorded properties (or answering through a legacy override), and of old mods' blocks by material. */
     private static void tags(PackType type, Map<String, Supplier<byte[]>> out) {
         if (type != PackType.SERVER_DATA) return;
         Map<String, Set<String>> tags = new LinkedHashMap<>();
         for (Block block : BuiltInRegistries.BLOCK) {
-            Harvest recorded = BLOCKS.get(block.properties());
-            boolean overrides = override(block.getClass(), "getHarvestTool", ToolType1165.class, BlockState.class) != null
-                    || override(block.getClass(), "getHarvestLevel", int.class, BlockState.class) != null;
-            if (recorded == null && !overrides) continue;
-            ToolType1165 tool;
-            int level;
-            try {
-                BlockState state = block.defaultBlockState();
-                tool = getHarvestTool(block, state);
-                level = getHarvestLevel(block, state);
-            } catch (RuntimeException | LinkageError e) {
-                continue;   // a harvest rule that needs a world: no tags
-            }
             String id = BuiltInRegistries.BLOCK.getKey(block).toString();
-            TagKey<Block> mineable = tool == null ? null : mineable(tool);
-            if (mineable != null) tags.computeIfAbsent(mineable.location().toString(), k -> new TreeSet<>()).add(id);
-            if (level > 0) tags.computeIfAbsent(NEEDS[Math.min(level, 4)], k -> new TreeSet<>()).add(id);
+            for (String tag : tagsOf(block, ofOldMod(block))) tags.computeIfAbsent(tag, k -> new TreeSet<>()).add(id);
         }
         synchronized (DIGGER_SETS) {
             for (int i = 0; i < DIGGER_SETS.size(); i++) {

@@ -8,9 +8,17 @@ import net.minecraft.world.damagesource.DamageSource;
  * legacy object; the shim's legacy base classes, reached through {@code super}, call back into the host's vanilla implementations
  * ({@code mcc$super*}) so behaviour composes as it did on 1.12.2.
  */
-public interface Host1122 extends org.kylebeep.legacyconnector.core.SolidBoxes.Owner {
+public interface Host1122 extends org.kylebeep.legacyconnector.core.SolidBoxes.Owner, org.kylebeep.legacyconnector.core.LegacyMobRules.Shoved {
     /** The legacy object (null on a client until its spawn data arrived). */
     Entity mcc$legacy();
+
+    /** A push from another entity goes through the mod's own {@code addVelocity}, which may take none. */
+    @Override
+    default void mcc$shove(double x, double y, double z) {
+        Entity legacy = mcc$legacy();
+        if (legacy != null) legacy.addVelocity(x, y, z);
+        else ((net.minecraft.world.entity.Entity) this).push(x, y, z);
+    }
 
     void mcc$superTick();
 

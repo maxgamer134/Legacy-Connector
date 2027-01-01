@@ -21,6 +21,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import net.neoforged.fml.loading.FMLPaths;
+import org.kylebeep.legacyconnector.util.Declared;
 
 /**
  * Runtime bridge for Palladium 4.5.x addon-pack scripts after its KubeJS 6
@@ -444,7 +445,7 @@ public final class PalladiumKubeJSCompat {
     }
 
     private static Object publicField(Object owner, String name) throws ReflectiveOperationException {
-        Field field = owner.getClass().getField(name);
+        Field field = Declared.publicField(owner.getClass(), name);
         return field.get(owner);
     }
 

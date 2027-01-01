@@ -16,6 +16,8 @@ net/minecraft/advancements/FrameType	net/minecraft/advancements/AdvancementType
 net/minecraft/advancements/RequirementsStrategy	net/minecraft/advancements/AdvancementRequirements$Strategy
 net/minecraft/world/entity/SpawnPlacements$Type	net/minecraft/world/entity/SpawnPlacementType
 net/minecraft/world/level/block/GlassBlock	net/minecraft/world/level/block/TransparentBlock
+# what a block entity with a listener of its own implements (new in 1.20): the chunk asks for the new name only
+net/minecraft/world/level/gameevent/GameEventListener$Holder	net/minecraft/world/level/gameevent/GameEventListener$Provider
 net/minecraft/world/level/block/AbstractGlassBlock	net/minecraft/world/level/block/TransparentBlock
 net/minecraft/world/entity/animal/IronGolem$Crackiness	net/minecraft/world/entity/Crackiness$Level
 net/minecraft/world/inventory/RecipeHolder	net/minecraft/world/inventory/RecipeCraftingHolder
@@ -313,6 +315,69 @@ net/minecraft/client/particle/DripParticle$SporeBlossomFallProvider	org/kylebeep
 net/minecraft/client/particle/DripParticle$ObsidianTearHangProvider	org/kylebeep/legacyconnector/v1_20_1/client/DripProviders1201$ObsidianTearHangProvider	hand
 net/minecraft/client/particle/DripParticle$ObsidianTearFallProvider	org/kylebeep/legacyconnector/v1_20_1/client/DripProviders1201$ObsidianTearFallProvider	hand
 net/minecraft/client/particle/DripParticle$ObsidianTearLandProvider	org/kylebeep/legacyconnector/v1_20_1/client/DripProviders1201$ObsidianTearLandProvider	hand
+# Numbered (anonymous) classes, which mixins name: the compiler counts them per class, so one more or less in 1.21.1 moves every number behind it and a
+# mixin landed on another class. Matched by the code inside; "$gone": the old class has no counterpart and its number belongs to another one now.
+com/mojang/realmsclient/RealmsMainScreen$1	com/mojang/realmsclient/RealmsMainScreen$1$gone
+com/mojang/realmsclient/RealmsMainScreen$2	com/mojang/realmsclient/RealmsMainScreen$2$gone
+com/mojang/realmsclient/RealmsMainScreen$5	com/mojang/realmsclient/RealmsMainScreen$1
+net/minecraft/Util$3	net/minecraft/Util$3$gone
+net/minecraft/Util$4	net/minecraft/Util$4$gone
+net/minecraft/Util$5	net/minecraft/Util$3
+net/minecraft/Util$6	net/minecraft/Util$4
+net/minecraft/Util$7	net/minecraft/Util$5
+net/minecraft/Util$8	net/minecraft/Util$6
+net/minecraft/Util$9	net/minecraft/Util$7
+net/minecraft/Util$10	net/minecraft/Util$8
+net/minecraft/Util$11	net/minecraft/Util$9
+net/minecraft/core/BlockPos$1	net/minecraft/core/BlockPos$2
+net/minecraft/core/BlockPos$2	net/minecraft/core/BlockPos$3
+net/minecraft/core/BlockPos$3	net/minecraft/core/BlockPos$4
+net/minecraft/core/BlockPos$4	net/minecraft/core/BlockPos$5
+net/minecraft/core/dispenser/DispenseItemBehavior$1	net/minecraft/core/dispenser/DispenseItemBehavior$1$gone
+net/minecraft/core/dispenser/DispenseItemBehavior$2	net/minecraft/core/dispenser/DispenseItemBehavior$2$gone
+net/minecraft/core/dispenser/DispenseItemBehavior$3	net/minecraft/core/dispenser/DispenseItemBehavior$3$gone
+net/minecraft/core/dispenser/DispenseItemBehavior$4	net/minecraft/core/dispenser/DispenseItemBehavior$4$gone
+net/minecraft/core/dispenser/DispenseItemBehavior$5	net/minecraft/core/dispenser/DispenseItemBehavior$5$gone
+net/minecraft/core/dispenser/DispenseItemBehavior$6	net/minecraft/core/dispenser/DispenseItemBehavior$6$gone
+net/minecraft/core/dispenser/DispenseItemBehavior$7	net/minecraft/core/dispenser/DispenseItemBehavior$7$gone
+net/minecraft/core/dispenser/DispenseItemBehavior$8	net/minecraft/core/dispenser/DispenseItemBehavior$8$gone
+net/minecraft/core/dispenser/DispenseItemBehavior$9	net/minecraft/core/dispenser/DispenseItemBehavior$1
+net/minecraft/core/dispenser/DispenseItemBehavior$10	net/minecraft/core/dispenser/DispenseItemBehavior$2
+net/minecraft/core/dispenser/DispenseItemBehavior$11	net/minecraft/core/dispenser/DispenseItemBehavior$3
+net/minecraft/core/dispenser/DispenseItemBehavior$12	net/minecraft/core/dispenser/DispenseItemBehavior$4
+net/minecraft/core/dispenser/DispenseItemBehavior$13	net/minecraft/core/dispenser/DispenseItemBehavior$5
+net/minecraft/core/dispenser/DispenseItemBehavior$14	net/minecraft/core/dispenser/DispenseItemBehavior$14$gone
+net/minecraft/core/dispenser/DispenseItemBehavior$15	net/minecraft/core/dispenser/DispenseItemBehavior$15$gone
+net/minecraft/core/dispenser/DispenseItemBehavior$16	net/minecraft/core/dispenser/DispenseItemBehavior$6
+net/minecraft/core/dispenser/DispenseItemBehavior$17	net/minecraft/core/dispenser/DispenseItemBehavior$7
+net/minecraft/core/dispenser/DispenseItemBehavior$18	net/minecraft/core/dispenser/DispenseItemBehavior$8
+net/minecraft/core/dispenser/DispenseItemBehavior$19	net/minecraft/core/dispenser/DispenseItemBehavior$9
+net/minecraft/core/dispenser/DispenseItemBehavior$20	net/minecraft/core/dispenser/DispenseItemBehavior$10
+net/minecraft/core/dispenser/DispenseItemBehavior$21	net/minecraft/core/dispenser/DispenseItemBehavior$11
+net/minecraft/core/dispenser/DispenseItemBehavior$22	net/minecraft/core/dispenser/DispenseItemBehavior$12
+net/minecraft/core/dispenser/DispenseItemBehavior$23	net/minecraft/core/dispenser/DispenseItemBehavior$13
+net/minecraft/core/dispenser/DispenseItemBehavior$24	net/minecraft/core/dispenser/DispenseItemBehavior$14
+net/minecraft/core/dispenser/DispenseItemBehavior$25	net/minecraft/core/dispenser/DispenseItemBehavior$15
+net/minecraft/core/dispenser/DispenseItemBehavior$26	net/minecraft/core/dispenser/DispenseItemBehavior$17
+net/minecraft/core/dispenser/DispenseItemBehavior$27	net/minecraft/core/dispenser/DispenseItemBehavior$18
+net/minecraft/gametest/framework/GameTestHelper$1	net/minecraft/gametest/framework/GameTestHelper$1$gone
+net/minecraft/gametest/framework/GameTestHelper$2	net/minecraft/gametest/framework/GameTestHelper$1
+net/minecraft/gametest/framework/GameTestHelper$3	net/minecraft/gametest/framework/GameTestHelper$2
+net/minecraft/network/Connection$2	net/minecraft/network/Connection$3
+net/minecraft/network/protocol/BundlerInfo$1	net/minecraft/network/protocol/BundlerInfo$1$gone
+net/minecraft/network/protocol/BundlerInfo$2	net/minecraft/network/protocol/BundlerInfo$1
+net/minecraft/network/syncher/EntityDataSerializers$3	net/minecraft/network/syncher/EntityDataSerializers$3$gone
+net/minecraft/network/syncher/EntityDataSerializers$4	net/minecraft/network/syncher/EntityDataSerializers$4$gone
+net/minecraft/network/syncher/EntityDataSerializers$5	net/minecraft/network/syncher/EntityDataSerializers$3
+net/minecraft/network/syncher/EntityDataSerializers$7	net/minecraft/network/syncher/EntityDataSerializers$4
+net/minecraft/util/ExtraCodecs$3	net/minecraft/util/ExtraCodecs$4
+net/minecraft/util/ExtraCodecs$4	net/minecraft/util/ExtraCodecs$5
+net/minecraft/world/entity/SlotAccess$2	net/minecraft/world/entity/SlotAccess$3
+net/minecraft/world/entity/SlotAccess$3	net/minecraft/world/entity/SlotAccess$4
+net/minecraft/world/entity/animal/Sheep$1	net/minecraft/world/entity/animal/Sheep$1$gone
+net/minecraft/world/entity/animal/horse/AbstractHorse$1	net/minecraft/world/entity/animal/horse/AbstractHorse$2
+net/minecraft/world/inventory/InventoryMenu$1	net/minecraft/world/inventory/ArmorSlot
+net/minecraft/world/inventory/InventoryMenu$2	net/minecraft/world/inventory/InventoryMenu$1
 # 1.21.1 spells it Lightning
 net/minecraft/advancements/critereon/LighthingBoltPredicate	net/minecraft/advancements/critereon/LightningBoltPredicate
 # a list of item functions decodes to SequenceFunction since 1.20.2 (as CompositePredicate -> AllOfCondition)

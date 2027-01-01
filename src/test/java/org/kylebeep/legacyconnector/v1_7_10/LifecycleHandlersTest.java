@@ -34,6 +34,14 @@ class LifecycleHandlersTest {
         assertEquals(List.of("mcc$modLoaderInit", "mcc$modLoaderPostInit"), names(Platform1710.handlers(LoaderMod.class)));
     }
 
+    static class Messaged {
+        @Mod.IMCCallback public void messages(legacyconnector.v1_7_10.cpw.mods.fml.common.event.FMLInterModComms.IMCEvent event) {}
+    }
+
+    @Test void theMessageCallbackOf147To164IsAHandler() {
+        assertEquals(List.of("messages"), names(Platform1710.handlers(Messaged.class)));
+    }
+
     static class OverrideBase {
         @Mod.EventHandler public void preInit(FMLPreInitializationEvent event) {}
     }

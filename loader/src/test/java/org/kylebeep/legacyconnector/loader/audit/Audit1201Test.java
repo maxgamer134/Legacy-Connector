@@ -77,18 +77,16 @@ class Audit1201Test {
 
     @Test
     void removedOverrideIsReportedAndForwardedOneIsNot(@TempDir Path dir) throws IOException {
-        String node = "Lnet/minecraft/world/level/pathfinder/Node;";
-        byte[] removed = cls("mod/Eval", "net/minecraft/world/level/pathfinder/WalkNodeEvaluator", cw -> {
-            MethodVisitor m = cw.visitMethod(ACC_PUBLIC, "m_77629_", "(" + node + node + node + node + ")Z", null, null);
+        byte[] removed = cls("mod/Goals", "net/minecraft/world/entity/ai/goal/GoalSelector", cw -> {
+            MethodVisitor m = cw.visitMethod(ACC_PUBLIC, "m_148097_", "(I)V", null, null);
             m.visitCode();
-            m.visitInsn(ICONST_0);
-            m.visitInsn(IRETURN);
+            m.visitInsn(RETURN);
             m.visitMaxs(0, 0);
             m.visitEnd();
         });
-        Path o = jar(dir, "o.jar", Map.of("mod/Eval.class", removed));
+        Path o = jar(dir, "o.jar", Map.of("mod/Goals.class", removed));
         var r = Audit1201.run(o, null, ShimLiveness.empty(), null);
-        assertTrue(has(r, TranslationAudit.OVERRIDE_REMOVED, "isDiagonalValid"), r.findings.toString());
+        assertTrue(has(r, TranslationAudit.OVERRIDE_REMOVED, "setNewGoalRate"), r.findings.toString());
     }
 
     @Test

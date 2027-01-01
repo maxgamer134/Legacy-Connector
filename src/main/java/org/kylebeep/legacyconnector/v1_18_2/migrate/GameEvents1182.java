@@ -47,9 +47,10 @@ public final class GameEvents1182 {
         return level instanceof ServerLevel server ? block.getListener(server, blockEntity) : null;
     }
 
-    /** The interface's own body, for a super call: no listener. */
+    /** A super call: the interface answered no listener, the sculk sensor's block its block entity's. */
     public static GameEventListener noListener(EntityBlock block, Level level, BlockEntity blockEntity) {
-        return null;
+        return block instanceof net.minecraft.world.level.block.SculkSensorBlock
+                && blockEntity instanceof net.minecraft.world.level.block.entity.SculkSensorBlockEntity sensor ? sensor.getListener() : null;
     }
 
     /** The entity an event came from, as a 1.18.2 listener was handed it (null: none). */

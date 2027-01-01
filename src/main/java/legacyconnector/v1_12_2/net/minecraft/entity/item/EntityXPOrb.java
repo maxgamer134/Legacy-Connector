@@ -120,6 +120,13 @@ public class EntityXPOrb extends Entity {
         return false;
     }
 
+    /** An orb is only pushed by water: no splash, no end to its fall, no fire put out, and a boat makes no difference. */
+    @Override
+    public boolean handleWaterMovement() {
+        return mcc$entity != null && (mcc$entity.updateFluidHeightAndDoFluidPushing(net.minecraft.tags.FluidTags.WATER, 0.014D)
+                || org.kylebeep.legacyconnector.v1_12_2.bridge.FluidBridge1122.inWater(mcc$entity));
+    }
+
     @Override
     protected void dealFireDamage(int amount) {
         attackEntityFrom(legacyconnector.v1_12_2.net.minecraft.util.DamageSource.IN_FIRE, amount);

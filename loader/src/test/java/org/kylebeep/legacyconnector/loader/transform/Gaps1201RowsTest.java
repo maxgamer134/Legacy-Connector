@@ -115,21 +115,69 @@ class Gaps1201RowsTest implements Opcodes {
 
     /** The one call left of {@code super.name()} in a class whose parent belongs to a library nobody has. */
     private static MethodInsnNode superThroughUnknown(String name, String desc) {
+        List<MethodInsnNode> calls = supersThroughUnknown("1.20.1", name, desc);
+        assertEquals(1, calls.size(), name);
+        return calls.get(0);
+    }
+
+    private static List<MethodInsnNode> supersThroughUnknown(String source, String name, String desc) {
         ClassNode n = cls("test/OfALibrary", "absent/library/Base");
         MethodNode m = new MethodNode(ACC_PUBLIC, "ask", "()V", null, null);
         m.instructions.add(new VarInsnNode(ALOAD, 0));
+        int parameters = org.objectweb.asm.Type.getArgumentTypes(desc).length; // objects only
+        for (int i = 0; i < parameters; i++) m.instructions.add(new InsnNode(ACONST_NULL));
         m.instructions.add(new MethodInsnNode(INVOKESPECIAL, "absent/library/Base", name, desc, false));
         if (desc.endsWith("D")) m.instructions.add(new InsnNode(POP2));
         else if (!desc.endsWith("V")) m.instructions.add(new InsnNode(POP));
         m.instructions.add(new InsnNode(RETURN));
-        m.maxStack = 2;
+        m.maxStack = 2 + parameters;
         m.maxLocals = 1;
         n.methods.add(m);
-        apply(n);
+        Mc1201Migration.apply(n, new Mc1201Hierarchy().add(n), Mc1201Tables.forSource(source));
         List<MethodInsnNode> calls = new ArrayList<>();
         for (AbstractInsnNode in : m.instructions) if (in instanceof MethodInsnNode c) calls.add(c);
-        assertEquals(1, calls.size(), name);
-        return calls.get(0);
+        return calls;
+    }
+
+    /** Rows for one class of the game, by helper or by renaming the call where it stands: a library's own class may well have these methods, and has them by the old name. */
+    @Test
+    void aSuperCallIntoAnUnknownLibraryIsNotRenamedInPlace() {
+        String tag = "Lnet/minecraft/nbt/CompoundTag;";
+        for (String[] c : new String[][] {{"1.17.1", "save", "(" + tag + ")" + tag}, {"1.18.1", "save", "(" + tag + ")" + tag}, {"1.15.2", "load", "(" + tag + ")V"},
+                {"1.16.5", "getItem", "()Lnet/minecraft/world/item/Item;"}, {"1.16.5", "load", "(" + tag + ")V"},
+                {"1.16.5", "getBlock", "()Lnet/minecraft/world/level/block/Block;"}, {"1.16.5", "getStack", "()Lnet/minecraft/world/item/ItemStack;"},
+                {"1.16.5", "isValid", "(Lnet/minecraft/world/level/block/Block;)Z"}, {"1.14.4", "tick", "(Lnet/minecraft/world/entity/LivingEntity;)Z"}}) {
+            List<MethodInsnNode> calls = supersThroughUnknown(c[0], c[1], c[2]);
+            assertEquals(List.of("absent/library/Base." + c[1] + c[2]), calls.stream().map(x -> x.owner + "." + x.name + x.desc).toList(), c[0]);
+        }
+    }
+
+    /** Methods only a block, an item or a block entity has: the unknown parent has them too, in 1.21.1's shape. */
+    @Test
+    void aTooltipSuperCallIntoAnUnknownLibraryTakesTheNewShape() {
+        String stack = "(Lnet/minecraft/world/item/ItemStack;", rest = "Ljava/util/List;Lnet/minecraft/world/item/TooltipFlag;)V";
+        for (String level : new String[] {"Level", "BlockGetter"}) {
+            MethodInsnNode call = supersThroughUnknown("1.20.1", "appendHoverText", stack + "Lnet/minecraft/world/level/" + level + ";" + rest).getLast();
+            assertEquals(INVOKESPECIAL, call.getOpcode());
+            assertEquals("absent/library/Base", call.owner);
+            assertEquals(stack + "Lnet/minecraft/world/item/Item$TooltipContext;" + rest, call.desc);
+        }
+        assertEquals("(Lnet/minecraft/core/HolderLookup$Provider;)Lnet/minecraft/nbt/CompoundTag;",
+                supersThroughUnknown("1.20.1", "getUpdateTag", "()Lnet/minecraft/nbt/CompoundTag;").getLast().desc);
+    }
+
+    /** Whoever asks for a super call's rule by name and descriptor alone calls its helper: an in-place row has none ({@code =args} is no class). */
+    @Test
+    void theRuleOfAnyOwnerIsAHelper() {
+        for (String source : new String[] {"1.13.2", "1.14.4", "1.15.2", "1.16.5", "1.17.1", "1.18.2", "1.19.2", "1.20.1"}) {
+            Mc1201Tables t = Mc1201Tables.forSource(source);
+            for (String key : t.calls.keySet()) {
+                if (!key.endsWith("@special")) continue;
+                int dot = key.indexOf('.'), paren = key.indexOf('(');
+                Mc1201Tables.Call rule = t.specialRuleFor(key.substring(dot + 1, paren), key.substring(paren, key.length() - "@special".length()));
+                assertTrue(rule == null || !rule.helper().startsWith("="), source + " " + key);
+            }
+        }
     }
 
     @Test
@@ -140,9 +188,8 @@ class Gaps1201RowsTest implements Opcodes {
             assertEquals(INVOKESPECIAL, call.getOpcode(), c[0]);
             assertEquals("absent/library/Base", call.owner, c[0]);
         }
-        for (String[] c : new String[][] {{"getMyRidingOffset", "()D"}, {"getGravity", "()F"}}) {
-            assertEquals(INVOKESTATIC, superThroughUnknown(c[0], c[1]).getOpcode(), c[0]);
-        }
+        assertEquals(INVOKESTATIC, superThroughUnknown("getMyRidingOffset", "()D").getOpcode());
+        assertEquals("superThrowableGravity", superThroughUnknown("getGravity", "()F").name);
     }
 
     @Test

@@ -5,31 +5,48 @@ import legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer;
 import legacyconnector.v1_12_2.net.minecraft.inventory.IInventory;
 import legacyconnector.v1_12_2.net.minecraft.item.ItemStack;
 import legacyconnector.v1_12_2.net.minecraft.util.text.ITextComponent;
-import org.kylebeep.legacyconnector.compat.curios.CuriosBaubles1122;
+import legacyconnector.v1_12_2.net.minecraft.util.text.TextComponentString;
 
-/** Baubles 1.12's IInventory view of a player's Baubles slots (what the deprecated {@code BaublesApi.getBaubles} returns): the Curios-backed inventory. */
+/** Baubles 1.12's IInventory view of a Baubles handler (what the deprecated {@code BaublesApi.getBaubles} returns for a player's). */
 public class BaublesInventoryWrapper implements IInventory {
-    private final IInventory inner;
+    final IBaublesItemHandler handler;
+    final EntityPlayer player;
 
-    public BaublesInventoryWrapper(IBaublesItemHandler handler, EntityPlayer player) {
-        this.inner = player == null || !net.neoforged.fml.ModList.get().isLoaded("curios") ? null : CuriosBaubles1122.inventory(player);
+    public BaublesInventoryWrapper(IBaublesItemHandler handler) {
+        this(handler, null);
     }
 
-    public int getSizeInventory() { return inner == null ? 0 : inner.getSizeInventory(); }
+    public BaublesInventoryWrapper(IBaublesItemHandler handler, EntityPlayer player) {
+        this.handler = handler;
+        this.player = player;
+    }
 
-    public boolean isEmpty() { return inner == null || inner.isEmpty(); }
+    public String getName() { return "BaublesInventory"; }
 
-    public ItemStack getStackInSlot(int index) { return inner == null ? ItemStack.EMPTY : inner.getStackInSlot(index); }
+    public boolean hasCustomName() { return false; }
 
-    public ItemStack decrStackSize(int index, int count) { return inner == null ? ItemStack.EMPTY : inner.decrStackSize(index, count); }
+    public ITextComponent getDisplayName() { return new TextComponentString(getName()); }
 
-    public ItemStack removeStackFromSlot(int index) { return inner == null ? ItemStack.EMPTY : inner.removeStackFromSlot(index); }
+    public int getSizeInventory() { return handler.getSlots(); }
 
-    public void setInventorySlotContents(int index, ItemStack stack) { if (inner != null) inner.setInventorySlotContents(index, stack); }
+    /** As in Baubles, whatever it holds. */
+    public boolean isEmpty() { return false; }
 
-    public int getInventoryStackLimit() { return 1; }
+    public ItemStack getStackInSlot(int index) { return handler.getStackInSlot(index); }
 
-    public void markDirty() { if (inner != null) inner.markDirty(); }
+    public ItemStack decrStackSize(int index, int count) { return handler.extractItem(index, count, false); }
+
+    public ItemStack removeStackFromSlot(int index) {
+        ItemStack out = getStackInSlot(index);
+        handler.setStackInSlot(index, ItemStack.EMPTY);
+        return out;
+    }
+
+    public void setInventorySlotContents(int index, ItemStack stack) { handler.setStackInSlot(index, stack); }
+
+    public int getInventoryStackLimit() { return 64; }
+
+    public void markDirty() { }
 
     public boolean isUsableByPlayer(EntityPlayer player) { return true; }
 
@@ -37,7 +54,7 @@ public class BaublesInventoryWrapper implements IInventory {
 
     public void closeInventory(EntityPlayer player) { }
 
-    public boolean isItemValidForSlot(int index, ItemStack stack) { return inner != null && inner.isItemValidForSlot(index, stack); }
+    public boolean isItemValidForSlot(int index, ItemStack stack) { return handler.isItemValidForSlot(index, stack, player); }
 
     public int getField(int id) { return 0; }
 
@@ -45,11 +62,5 @@ public class BaublesInventoryWrapper implements IInventory {
 
     public int getFieldCount() { return 0; }
 
-    public void clear() { if (inner != null) inner.clear(); }
-
-    public String getName() { return "baubles"; }
-
-    public boolean hasCustomName() { return false; }
-
-    public ITextComponent getDisplayName() { return inner == null ? null : inner.getDisplayName(); }
+    public void clear() { for (int i = 0; i < getSizeInventory(); i++) setInventorySlotContents(i, ItemStack.EMPTY); }
 }

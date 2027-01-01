@@ -101,7 +101,7 @@ public class PotionEffect {
 
     public void performEffect(legacyconnector.v1_7_10.net.minecraft.entity.EntityLivingBase entity) {
         Potion p = potionID >= 0 && potionID < Potion.potionTypes.length ? Potion.potionTypes[potionID] : null;
-        if (p != null) p.performEffect(entity, amplifier);
+        if (p != null && duration > 0) p.performEffect(entity, amplifier);
     }
 
     private int deincrementDuration() {

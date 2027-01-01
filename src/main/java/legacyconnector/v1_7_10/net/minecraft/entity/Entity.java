@@ -278,7 +278,8 @@ public abstract class Entity implements ICommandSender {
     /** Modern entity this view represents (null for a legacy entity that is not in a world yet). */
     public net.minecraft.world.entity.Entity mcc$entity;
     private World mcc$world;
-    private UUID mcc$uuid = UUID.randomUUID();
+    /** Only of an entity without a modern one, made when it is first asked for (a random UUID comes from the slow source every thread shares). */
+    private UUID mcc$uuid;
     private NBTTagCompound mcc$customData;
 
     protected DataWatcher dataWatcher;
@@ -341,6 +342,7 @@ public abstract class Entity implements ICommandSender {
 
     /** Forge's EntityConstructing (legacy fired it at the end of the base constructor). */
     public final void mcc$fireConstructing() {
+        if (dataWatcher != null) dataWatcher.mcc$ownDone();
         try {
             legacyconnector.v1_7_10.net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(
                     new legacyconnector.v1_7_10.net.minecraftforge.event.entity.EntityEvent.EntityConstructing(this));
@@ -1501,7 +1503,9 @@ public abstract class Entity implements ICommandSender {
 
     public static java.util.UUID mcc$get$entityUniqueID(Entity e) {
         var m = e.mcc$entity;
-        return m != null ? m.getUUID() : e.mcc$uuid;
+        if (m != null) return m.getUUID();
+        if (e.mcc$uuid == null) e.mcc$uuid = UUID.randomUUID();
+        return e.mcc$uuid;
     }
 
     // ------------------------------------------------------------------ shim-internal accessors
@@ -1574,6 +1578,13 @@ public abstract class Entity implements ICommandSender {
     public static void mcc$set$entityId(Entity e, int id) {
         if (e.mcc$entity == null) e.mcc$localId = id;
         else e.mcc$entity.setId(id);
+    }
+
+    /** What the game attacks and uses in place of this entity: its modern one, or its owner's hit box for a part that is no entity of the level itself. */
+    public final net.minecraft.world.entity.Entity mcc$target() {
+        if (mcc$partOwner == null || mcc$partOwner.mcc$entity == null || mcc$entity != null && mcc$entity.isAddedToLevel()) return mcc$entity;
+        var box = org.kylebeep.legacyconnector.core.host.LegacyPartEntity.of(mcc$partOwner.mcc$entity, mcc$partIndex);
+        return box != null ? box : mcc$entity;
     }
 
     private int mcc$localId = -1;
@@ -1666,6 +1677,7 @@ public abstract class Entity implements ICommandSender {
 
     public void setDead() {
         if (mcc$entity != null) {
+            if (!(mcc$entity instanceof net.minecraft.world.entity.player.Player)) org.kylebeep.legacyconnector.v1_6_4.bridge.OneWorld125.change(this, Entity::setDead);
             if (!mcc$entity.isRemoved()) mcc$entity.discard();
         } else mcc$set$isDead(this, true);
     }
@@ -1948,7 +1960,9 @@ public abstract class Entity implements ICommandSender {
     public Vec3 getLook(float partialTick) {
         if (mcc$entity == null) return Vec3.createVectorHelper(0, 0, 1);
         var v = org.kylebeep.legacyconnector.core.ClickAim.look(mcc$entity);
-        if (v == null) v = mcc$entity.getViewVector(partialTick);
+        // where the body points: 1.7.10 did not ask the head
+        if (v == null) v = partialTick == 1.0F ? mcc$entity.getLookAngle() : net.minecraft.world.phys.Vec3.directionFromRotation(
+                net.minecraft.util.Mth.lerp(partialTick, mcc$entity.xRotO, mcc$entity.getXRot()), net.minecraft.util.Mth.lerp(partialTick, mcc$entity.yRotO, mcc$entity.getYRot()));
         return Vec3.createVectorHelper(v.x, v.y, v.z);
     }
 
@@ -1995,6 +2009,11 @@ public abstract class Entity implements ICommandSender {
         return 300;
     }
 
+    /** 1.7.10 asked blocks alone (World.func_147461_a): neither boats and shulkers nor the world border count. */
+    static boolean mcc$meetsNoBlock(net.minecraft.world.level.CollisionGetter level, net.minecraft.world.phys.AABB box) {
+        return level.noBlockCollision(null, box);
+    }
+
     /** Pushes the entity out of the blocks it is stuck in; true when it moved (the base asks the modern game to do it for a hosted entity). */
     public boolean pushOutOfBlocks(double x, double y, double z) {
         var host = mcc$host();
@@ -2003,7 +2022,7 @@ public abstract class Entity implements ICommandSender {
         // (a projectile calling this every tick shook and crawled)
         var level = mcc$entity.level();
         var pos = net.minecraft.core.BlockPos.containing(x, y, z);
-        if (level.noCollision(mcc$entity, mcc$entity.getBoundingBox().deflate(1.0E-7D)) && !level.getBlockState(pos).isCollisionShapeFullBlock(level, pos)) return false;
+        if (mcc$meetsNoBlock(level, mcc$entity.getBoundingBox().deflate(1.0E-7D)) && !level.getBlockState(pos).isCollisionShapeFullBlock(level, pos)) return false;
         double px = mcc$entity.getX(), py = mcc$entity.getY(), pz = mcc$entity.getZ();
         host.mcc$superPushOut(x, y, z);
         return mcc$entity.getX() != px || mcc$entity.getY() != py || mcc$entity.getZ() != pz;
@@ -2070,7 +2089,9 @@ public abstract class Entity implements ICommandSender {
     }
 
     public void setFire(int seconds) {
-        if (mcc$entity != null) mcc$entity.igniteForSeconds(seconds);
+        if (mcc$entity == null) return;
+        org.kylebeep.legacyconnector.v1_6_4.bridge.OneWorld125.change(this, e -> e.setFire(seconds));
+        mcc$entity.igniteForSeconds(seconds);
     }
 
     /** Lava contact: lava damage and ten more seconds of fire (1.7.10's Entity.setOnFireFromLava). */
@@ -2087,7 +2108,9 @@ public abstract class Entity implements ICommandSender {
     }
 
     public void extinguish() {
-        if (mcc$entity != null) mcc$entity.clearFire();
+        if (mcc$entity == null) return;
+        org.kylebeep.legacyconnector.v1_6_4.bridge.OneWorld125.change(this, Entity::extinguish);
+        mcc$entity.clearFire();
     }
 
     public boolean isImmuneToFire() {
@@ -2152,12 +2175,12 @@ public abstract class Entity implements ICommandSender {
 
     /**
      * Pushes the entity along flowing water and returns whether it is in water; in water it stops burning and its fall resets.
-     * Legacy entities whose onUpdate does not chain to the base tick (TNT, projectiles) call this themselves.
+     * Legacy entities whose onUpdate does not chain to the base tick (TNT, projectiles) call this themselves. A mod's water counts for a mod's entity.
      */
     public boolean handleWaterMovement() {
         if (mcc$entity == null) return false;
         var call = mcc$waterCall;
-        if (!mcc$entity.updateFluidHeightAndDoFluidPushing(net.minecraft.tags.FluidTags.WATER, 0.014D)) {
+        if (!mcc$inWaterBlocks()) {
             if (call != null) call.inWater = false;
             return false;
         }
@@ -2165,6 +2188,12 @@ public abstract class Entity implements ICommandSender {
         mcc$entity.resetFallDistance();
         mcc$entity.clearFire();
         return true;
+    }
+
+    /** Whether the entity touches water, the game's or a mod's; the water carries it along by its flow. */
+    protected final boolean mcc$inWaterBlocks() {
+        boolean game = mcc$entity.updateFluidHeightAndDoFluidPushing(net.minecraft.tags.FluidTags.WATER, 0.014D);
+        return mcc$hosted() && org.kylebeep.legacyconnector.v1_7_10.entity.ModWater1710.carries(this) || game;
     }
 
     public boolean isWet() {
@@ -2207,6 +2236,8 @@ public abstract class Entity implements ICommandSender {
     public boolean attackEntityFrom(DamageSource source, float amount) {
         if (mcc$entity == null) return false;
         if (source == null) source = DamageSource.generic;
+        DamageSource by = source;
+        if (org.kylebeep.legacyconnector.v1_6_4.bridge.OneWorld125.hurt(this, by, e -> e.attackEntityFrom(by, amount))) return true;
         if (mcc$entity instanceof org.kylebeep.legacyconnector.v1_7_10.entity.LegacyHost h) {
             return h.mcc$superHurt(source.mcc$modern(mcc$entity.level()), amount);
         }
@@ -2220,9 +2251,13 @@ public abstract class Entity implements ICommandSender {
     }
 
     public void playSound(String name, float volume, float pitch) {
-        // on the client only the local player is heard (1.7.10 EntityPlayerSP.playSound); other entities' sounds come from the server
-        if (mcc$entity != null && (!mcc$entity.level().isClientSide()
-                || mcc$entity instanceof net.minecraft.world.entity.player.Player p && p.isLocalPlayer())) SoundBridge.play(mcc$entity.level(), null, mcc$x(), mcc$y(), mcc$z(), name, volume, pitch, mcc$entity.getSoundSource());
+        if (mcc$entity == null) return;
+        if (mcc$entity instanceof net.minecraft.world.entity.player.Player p && p.isLocalPlayer()) { // EntityPlayerSP.playSound: heard on the client itself
+            String heard = org.kylebeep.legacyconnector.v1_7_10.bridge.EntitySounds1710.asked(this, name, volume, pitch);
+            if (heard != null) SoundBridge.play(mcc$entity.level(), null, mcc$x(), mcc$y(), mcc$z(), heard, volume, pitch, mcc$entity.getSoundSource());
+        } else {
+            mcc$world().playSoundAtEntity(this, name, volume, pitch); // silent on a client: the server sends it
+        }
     }
 
     /** Forge: the stack middle-click picks for this entity: its spawn egg (damage = entity id) when it has one, else nothing. */
@@ -2242,11 +2277,15 @@ public abstract class Entity implements ICommandSender {
     }
 
     public EntityItem entityDropItem(ItemStack stack, float offsetY) {
-        if (stack == null || stack.mcc$count() == 0 || mcc$world().isRemote) return null;
-        EntityItem item = new EntityItem(mcc$world(), mcc$x(), mcc$y() + offsetY, mcc$z(), stack);
+        if (stack == null || stack.mcc$count() == 0) return null;
+        var world = mcc$world();
+        EntityItem item = new EntityItem(world, mcc$x(), mcc$y() + offsetY, mcc$z(), stack);
         EntityItem.mcc$set$delayBeforeCanPickup(item, 10); // 1.7.10: a dropped item waits, a player or hopper beside it did not take it at once
         if (captureDrops) capturedDrops.add(item);
-        else mcc$get$worldObj(this).spawnEntityInWorld(item);
+        // the game is collecting what this entity drops at its death (one of its own mobs, dropping through its legacy view)
+        else if (mcc$entity != null && mcc$entity.captureDrops() != null && item.mcc$entity instanceof net.minecraft.world.entity.item.ItemEntity drop) mcc$entity.captureDrops().add(drop);
+        else if (world != null && !world.isRemote) world.spawnEntityInWorld(item);
+        // a client gets the item too (mods push what they dropped), it only stays out of the world: the server's item is the one that is seen
         return item;
     }
 
@@ -2317,13 +2356,37 @@ public abstract class Entity implements ICommandSender {
         }
         if (kept != null) mcc$entity.setBoundingBox(kept);
         // 1.7.10 picked the tracker's position rounding from the width (HBM's TrackerUtil reads it)
+        mcc$set$myEntitySize(this, mcc$rounding(width));
+    }
+
+    private static EnumEntitySize mcc$rounding(float width) {
         float f = width % 2.0F;
-        myEntitySize = f < 0.375D ? EnumEntitySize.SIZE_1 : f < 0.75D ? EnumEntitySize.SIZE_2 : f < 1.0D ? EnumEntitySize.SIZE_3
+        return f < 0.375D ? EnumEntitySize.SIZE_1 : f < 0.75D ? EnumEntitySize.SIZE_2 : f < 1.0D ? EnumEntitySize.SIZE_3
                 : f < 1.375D ? EnumEntitySize.SIZE_4 : f < 1.75D ? EnumEntitySize.SIZE_5 : EnumEntitySize.SIZE_6;
     }
 
-    /** How the entity tracker rounds this entity's position to 1/32 block. */
-    public EnumEntitySize myEntitySize = EnumEntitySize.SIZE_2;
+    /** Phantom: how the entity tracker rounds this entity's position to 1/32 block. */
+    @Deprecated
+    public EnumEntitySize myEntitySize;
+    private EnumEntitySize mcc$local_myEntitySize = EnumEntitySize.SIZE_2;
+    /** The width {@link #mcc$local_myEntitySize} was picked or written for; of a view only. */
+    private float mcc$roundedWidth = Float.NaN;
+
+    /** A view of a game entity follows its width, which 1.7.10's {@code setSize} did whenever the entity grew: a slime, a calf. */
+    public static EnumEntitySize mcc$get$myEntitySize(Entity e) {
+        if (e.mcc$entity == null || e.mcc$entity instanceof org.kylebeep.legacyconnector.v1_7_10.entity.LegacyHost) return e.mcc$local_myEntitySize;
+        float width = mcc$get$width(e);
+        if (e.mcc$roundedWidth != width) {
+            e.mcc$roundedWidth = width;
+            e.mcc$local_myEntitySize = mcc$rounding(width);
+        }
+        return e.mcc$local_myEntitySize;
+    }
+
+    public static void mcc$set$myEntitySize(Entity e, EnumEntitySize size) {
+        e.mcc$local_myEntitySize = size;
+        if (e.mcc$entity != null) e.mcc$roundedWidth = mcc$get$width(e);
+    }
 
     /** 1.7.10's tracker rounding per entity size. */
     public static enum EnumEntitySize {
@@ -2471,6 +2534,7 @@ public abstract class Entity implements ICommandSender {
         org.kylebeep.legacyconnector.core.entity.SavedKind.forget(tag.mcc$modern());
         if (mcc$entity == null || mcc$hosted()) { // a host's save already includes the legacy data
             if (mcc$entity == null) {
+                mcc$saveExtended(tag);
                 mcc$callWrite(tag);
                 return;
             }
@@ -2483,6 +2547,16 @@ public abstract class Entity implements ICommandSender {
         var saved = new net.minecraft.nbt.CompoundTag();
         mcc$entity.saveWithoutId(saved);
         for (String key : saved.getAllKeys()) tag.mcc$modern().put(key, saved.get(key));
+        if (mcc$hasExtended()) { // beside the entity's own keys, where mods read them; readFromNBT takes them from there
+            var data = saved.getCompound("NeoForgeData");
+            var own = data.getCompound(EntityBridge.EXTENDED_KEY); // written just now
+            if (mcc$entity.level().isClientSide() || !data.contains(EntityBridge.EXTENDED_KEY, 10)) {
+                var asked = new NBTTagCompound();
+                mcc$saveExtended(asked);
+                own = asked.mcc$modern();
+            }
+            for (String key : own.getAllKeys()) tag.mcc$modern().put(key, own.get(key).copy());
+        }
         mcc$callWrite(tag);
         for (String key : saved.getAllKeys()) if (!MCC$OTHER_MEANING.contains(key)) tag.mcc$modern().put(key, saved.get(key));
         EntityList.mcc$noteKind(this, tag);
@@ -2492,13 +2566,22 @@ public abstract class Entity implements ICommandSender {
 
     public void readFromNBT(NBTTagCompound saved) {
         NBTTagCompound tag = mcc$present(saved);
-        if (mcc$entity != null) {
-            var present = org.kylebeep.legacyconnector.core.SavedName.present(tag.mcc$modern(), mcc$entity.registryAccess());
+        if (mcc$entity == null) {
+            mcc$loadExtended(tag);
+            mcc$callRead(tag);
+            return;
+        }
+        // one that is being made reads them in the reading of its maker
+        boolean own = !mcc$hosted() && mcc$hasExtended()
+                && org.kylebeep.legacyconnector.core.EntityLegacyData.Reading.of(mcc$entity, EntityBridge.EXTENDED_KEY) == null;
+        try (var reading = own ? new org.kylebeep.legacyconnector.core.EntityLegacyData.Reading(mcc$entity, EntityBridge.EXTENDED_KEY, tag.mcc$modern()) : null) {
+            var present = org.kylebeep.legacyconnector.core.SavedName.present(org.kylebeep.legacyconnector.v1_7_10.bridge.PlayerTags1710.take(tag.mcc$modern()), mcc$entity.registryAccess());
             mcc$entity.load(mcc$hosted() ? present : org.kylebeep.legacyconnector.core.OldStackTags.present(mcc$entity, present,
                     old -> legacyconnector.v1_7_10.net.minecraft.item.ItemStack.mcc$toModern(legacyconnector.v1_7_10.net.minecraft.item.ItemStack.loadItemStackFromNBT(new NBTTagCompound(old))),
                     old -> org.kylebeep.legacyconnector.v1_7_10.bridge.MerchantBridge.offers(new legacyconnector.v1_7_10.net.minecraft.village.MerchantRecipeList(new NBTTagCompound(old)))));
             // EntityPlayerMP.readEntityFromNBT also applied the stored game mode, which 1.21.1's load leaves out
             org.kylebeep.legacyconnector.core.LegacyPlayerGameType.apply(mcc$entity, tag.mcc$modern());
+            if (reading != null && !reading.done()) EntityBridge.readSaved(this, mcc$entity);
         }
         if (!mcc$hosted()) mcc$callRead(tag);
     }
@@ -2547,6 +2630,7 @@ public abstract class Entity implements ICommandSender {
     }
 
     public void setAir(int air) {
+        org.kylebeep.legacyconnector.v1_6_4.bridge.OneWorld125.change(this, e -> e.setAir(air));
         mcc$writeAir(air);
     }
 
@@ -2896,6 +2980,16 @@ public abstract class Entity implements ICommandSender {
     public void func_145781_i(int id) {
     }
 
+    /** What the game's own entity behind this view holds instead of the watcher's slot {@code id}; null: the watcher holds it. */
+    public Object mcc$heldValue(int id) {
+        return null;
+    }
+
+    /** Gives the game's own entity behind this view what a mod writes in slot {@code id}; false: the watcher holds that slot. */
+    public boolean mcc$holdValue(int id, Object value) {
+        return false;
+    }
+
     /** Whether flowing water pushes the entity (flying players are not pushed). */
     public boolean isPushedByWater() {
         return true;
@@ -2931,7 +3025,13 @@ public abstract class Entity implements ICommandSender {
         var level = mcc$entity.level();
         var pos = new net.minecraft.core.BlockPos(x, y, z);
         var above = level.getBlockState(pos.above());
-        var state = above.is(net.minecraft.world.level.block.Blocks.SNOW) ? above : level.getBlockState(pos);
+        boolean snow = above.is(net.minecraft.world.level.block.Blocks.SNOW);
+        if (!snow && block != null && block.stepSound != null && mcc$world().getBlock(x, y, z) != block) {
+            // a mod names another block than the one there: that one's sound
+            if (!block.getMaterial().isLiquid()) playSound(block.stepSound.getStepResourcePath(), block.stepSound.getVolume() * 0.15F, block.stepSound.getPitch());
+            return;
+        }
+        var state = snow ? above : level.getBlockState(pos);
         if (!state.liquid()) {
             var sound = state.getSoundType(level, pos, mcc$entity);
             mcc$entity.playSound(sound.getStepSound(), sound.getVolume() * 0.15F, sound.getPitch());

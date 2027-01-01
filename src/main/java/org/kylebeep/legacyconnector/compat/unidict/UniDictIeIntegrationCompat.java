@@ -2,6 +2,7 @@ package org.kylebeep.legacyconnector.compat.unidict;
 
 import java.lang.reflect.InvocationTargetException;
 import java.util.concurrent.atomic.AtomicBoolean;
+import org.kylebeep.legacyconnector.util.Declared;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -33,7 +34,7 @@ public final class UniDictIeIntegrationCompat {
             return false;
         }
         try {
-            return (boolean) manager.getClass().getMethod("add", Class.class).invoke(manager, integrationClass);
+            return (boolean) Declared.publicMethod(manager.getClass(), "add", Class.class).invoke(manager, integrationClass);
         } catch (InvocationTargetException e) {
             Throwable cause = e.getCause();
             if (cause instanceof RuntimeException runtime) throw runtime;

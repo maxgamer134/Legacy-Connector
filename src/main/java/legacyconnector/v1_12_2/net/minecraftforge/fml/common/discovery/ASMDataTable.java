@@ -15,7 +15,8 @@ import net.neoforged.fml.ModList;
  */
 public class ASMDataTable {
     private static ASMDataTable instance;
-    private final Map<String, Set<ASMData>> byAnnotation = new HashMap<>();
+    /** By annotation name, the shim's prefix left off: {@link #getAll} answers both spellings. FML's field of this name. */
+    private final com.google.common.collect.SetMultimap<String, ASMData> globalAnnotationData = com.google.common.collect.LinkedHashMultimap.create();
     /**
      * The annotations by the mod file they were found in, built on the first {@link #getAnnotationsFor} after a change. Mods' annotation
      * handlers (config injection, network wrappers, event subscribers) ask it once per mod; each ask walked every annotation of the pack
@@ -24,18 +25,16 @@ public class ASMDataTable {
     private Map<File, com.google.common.collect.SetMultimap<String, ASMData>> byFile;
 
     private synchronized void mcc$add(String annotation, ASMData data) {
-        byAnnotation.computeIfAbsent(annotation, k -> new LinkedHashSet<>()).add(data);
+        globalAnnotationData.put(mcc$plain(annotation), data);
         byFile = null;
     }
 
     private synchronized Map<File, com.google.common.collect.SetMultimap<String, ASMData>> byFile() {
         if (byFile == null) {
             Map<File, com.google.common.collect.SetMultimap<String, ASMData>> index = new HashMap<>();
-            for (var e : byAnnotation.entrySet()) {
-                for (ASMData d : e.getValue()) {
-                    File file = d.getCandidate() == null ? null : d.getCandidate().getModContainer();
-                    if (file != null) index.computeIfAbsent(file, k -> com.google.common.collect.LinkedHashMultimap.create()).put(e.getKey(), d);
-                }
+            for (ASMData d : globalAnnotationData.values()) {
+                File file = d.getCandidate() == null ? null : d.getCandidate().getModContainer();
+                if (file != null) index.computeIfAbsent(file, k -> com.google.common.collect.LinkedHashMultimap.create()).put(d.getAnnotationName(), d);
             }
             byFile = index;
         }
@@ -137,11 +136,9 @@ public class ASMDataTable {
                         var parser = new legacyconnector.v1_12_2.net.minecraftforge.fml.common.discovery.asm.ASMModParser(in);
                         var scratch = new ASMDataTable();
                         parser.sendToTable(scratch, candidate);
-                        for (var set : scratch.byAnnotation.values()) {
-                            for (ASMData d : set) {
-                                if (!seen.add(d.getAnnotationName() + "|" + d.getClassName() + "|" + d.getObjectName())) continue;
-                                mcc$add(d.getAnnotationName(), d);
-                            }
+                        for (ASMData d : scratch.globalAnnotationData.values()) {
+                            if (!seen.add(d.getAnnotationName() + "|" + d.getClassName() + "|" + d.getObjectName())) continue;
+                            mcc$add(d.getAnnotationName(), d);
                         }
                     } catch (java.io.IOException | RuntimeException e) {
                         // an unreadable class: skip it
@@ -195,11 +192,13 @@ public class ASMDataTable {
         return null;
     }
 
+    /** The table's own set for the name, as FML's ({@code SetMultimap.get}): one a mod keeps shows what is added later. */
     public Set<ASMData> getAll(String annotation) {
-        Set<ASMData> out = new LinkedHashSet<>(byAnnotation.getOrDefault(annotation, Set.of()));
-        if (!annotation.startsWith("legacyconnector.")) out.addAll(byAnnotation.getOrDefault("legacyconnector.v1_12_2." + annotation, Set.of()));
-        else out.addAll(byAnnotation.getOrDefault(annotation.substring("legacyconnector.v1_12_2.".length()), Set.of()));
-        return out;
+        return globalAnnotationData.get(mcc$plain(annotation));
+    }
+
+    private static String mcc$plain(String annotation) {
+        return annotation.startsWith("legacyconnector.v1_12_2.") ? annotation.substring("legacyconnector.v1_12_2.".length()) : annotation;
     }
 
     public com.google.common.collect.SetMultimap<String, ASMData> getAnnotationsFor(legacyconnector.v1_12_2.net.minecraftforge.fml.common.ModContainer container) {
@@ -227,7 +226,7 @@ public class ASMDataTable {
         var local = getAnnotationsFor(container);
         log.info("Annotation ownership for {}: loader={}, source={}, translated={}, local annotations={}",
                 owner.getName(), owner.getClassLoader(), container.getSource(), container.record().sourceFile(), local.size());
-        for (var entry : byAnnotation.entrySet()) for (ASMData data : entry.getValue()) {
+        for (ASMData data : globalAnnotationData.values()) {
             if (!owner.getName().equals(data.getClassName())) continue;
             File candidate = data.getCandidate() == null ? null : data.getCandidate().getModContainer();
             try {
@@ -235,13 +234,13 @@ public class ASMDataTable {
                 if (!java.lang.reflect.Modifier.isStatic(field.getModifiers())) continue;
                 Object value = field.get(null);
                 log.info("Annotation {} on {}.{} candidate={} local={} valueType={} valueLoader={}",
-                        entry.getKey(), owner.getName(), field.getName(), candidate,
-                        local.containsEntry(entry.getKey(), data), value == null ? null : value.getClass().getName(),
+                        data.getAnnotationName(), owner.getName(), field.getName(), candidate,
+                        local.containsEntry(data.getAnnotationName(), data), value == null ? null : value.getClass().getName(),
                         value == null ? null : value.getClass().getClassLoader());
             } catch (NoSuchFieldException ignored) {
                 // Annotation belongs to a method, class, or non-public field.
             } catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
-                log.info("Cannot inspect annotation {} on {}.{}: {}", entry.getKey(), owner.getName(), data.getObjectName(), e.toString());
+                log.info("Cannot inspect annotation {} on {}.{}: {}", data.getAnnotationName(), owner.getName(), data.getObjectName(), e.toString());
             }
         }
     }

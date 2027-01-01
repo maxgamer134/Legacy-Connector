@@ -11,14 +11,14 @@ import legacyconnector.v1_12_2.net.minecraft.world.biome.BiomeProvider;
 
 /**
  * Forge's overworld biome lists per climate (vanilla's defaults plus what mods add), read by {@code GenLayerBiome}; the spawn biomes are
- * {@code BiomeProvider.allowedBiomes} as in 1.12. Village and stronghold biomes are kept as data (the modern game places its own structures).
+ * {@code BiomeProvider.allowedBiomes} as in 1.12. The village biomes are {@code MapGenVillage}'s list, which
+ * says where the modern game's villages start ({@code VillageBiomes}); the stronghold biomes are kept as data.
  */
 public class BiomeManager {
     private static TrackedList<BiomeEntry>[] biomes;
     public static List<Biome> oceanBiomes = new ArrayList<>();
     public static ArrayList<Biome> strongHoldBiomes = new ArrayList<>();
     public static ArrayList<Biome> strongHoldBiomesBlackList = new ArrayList<>();
-    private static final List<Biome> VILLAGE = new ArrayList<>();
 
     static {
         oceanBiomes.add(Biomes.OCEAN);
@@ -58,26 +58,21 @@ public class BiomeManager {
         }
     }
 
-    /** The live list of village biomes ({@code MapGenVillage.VILLAGE_SPAWN_BIOMES} is this list; it starts with the vanilla four). */
-    public static List<Biome> mcc$villageBiomes() {
-        synchronized (VILLAGE) {
-            if (VILLAGE.isEmpty()) {
-                for (Biome b : new Biome[] {Biomes.PLAINS, Biomes.DESERT, Biomes.SAVANNA, Biomes.TAIGA}) if (b != null && !VILLAGE.contains(b)) VILLAGE.add(b);
-            }
-        }
-        return VILLAGE;
+    /** As Forge: a list of its own each time (mods assign theirs, some of fixed size), and {@code canSpawn} is not looked at. */
+    public static synchronized void addVillageBiome(Biome biome, boolean canSpawn) {
+        List<Biome> now = legacyconnector.v1_12_2.net.minecraft.world.gen.structure.MapGenVillage.VILLAGE_SPAWN_BIOMES;
+        if (biome == null || now.contains(biome)) return;
+        List<Biome> biomes = new ArrayList<>(now);
+        biomes.add(biome);
+        legacyconnector.v1_12_2.net.minecraft.world.gen.structure.MapGenVillage.VILLAGE_SPAWN_BIOMES = biomes;
     }
 
-    public static void addVillageBiome(Biome biome, boolean canSpawn) {
-        synchronized (VILLAGE) {
-            if (canSpawn && biome != null && !VILLAGE.contains(biome)) VILLAGE.add(biome);
-        }
-    }
-
-    public static void removeVillageBiome(Biome biome) {
-        synchronized (VILLAGE) {
-            VILLAGE.remove(biome);
-        }
+    public static synchronized void removeVillageBiome(Biome biome) {
+        List<Biome> now = legacyconnector.v1_12_2.net.minecraft.world.gen.structure.MapGenVillage.VILLAGE_SPAWN_BIOMES;
+        if (!now.contains(biome)) return;
+        List<Biome> biomes = new ArrayList<>(now);
+        biomes.remove(biome);
+        legacyconnector.v1_12_2.net.minecraft.world.gen.structure.MapGenVillage.VILLAGE_SPAWN_BIOMES = biomes;
     }
 
     public static void addStrongholdBiome(Biome biome) {

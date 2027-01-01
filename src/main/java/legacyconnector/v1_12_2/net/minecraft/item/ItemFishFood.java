@@ -2,6 +2,12 @@ package legacyconnector.v1_12_2.net.minecraft.item;
 
 import java.util.HashMap;
 import java.util.Map;
+import legacyconnector.v1_12_2.net.minecraft.creativetab.CreativeTabs;
+import legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer;
+import legacyconnector.v1_12_2.net.minecraft.init.MobEffects;
+import legacyconnector.v1_12_2.net.minecraft.potion.PotionEffect;
+import legacyconnector.v1_12_2.net.minecraft.util.NonNullList;
+import legacyconnector.v1_12_2.net.minecraft.world.World;
 
 /** Vanilla's raw/cooked fish item: one subtype per {@link FishType}, whose metadata is the stack's. */
 public class ItemFishFood extends ItemFood {
@@ -22,6 +28,30 @@ public class ItemFishFood extends ItemFood {
     public float getSaturationModifier(ItemStack stack) {
         FishType type = FishType.byItemStack(stack);
         return cooked && type.canCook() ? type.getCookedSaturationModifier() : type.getUncookedSaturationModifier();
+    }
+
+    @Override
+    protected void onFoodEaten(ItemStack stack, World worldIn, EntityPlayer player) {
+        if (FishType.byItemStack(stack) == FishType.PUFFERFISH) {
+            player.addPotionEffect(new PotionEffect(MobEffects.POISON, 1200, 3));
+            player.addPotionEffect(new PotionEffect(MobEffects.HUNGER, 300, 2));
+            player.addPotionEffect(new PotionEffect(MobEffects.NAUSEA, 300, 1));
+        }
+        super.onFoodEaten(stack, worldIn, player);
+    }
+
+    @Override
+    public void getSubItems(CreativeTabs tab, NonNullList<ItemStack> items) {
+        if (!isInCreativeTab(tab)) return;
+        for (FishType type : FishType.values()) {
+            if (!cooked || type.canCook()) items.add(new ItemStack(this, 1, type.getMetadata()));
+        }
+    }
+
+    @Override
+    protected String defaultKey(ItemStack stack) {
+        FishType type = FishType.byItemStack(stack);
+        return getTranslationKey() + "." + type.getTranslationKey() + "." + (cooked && type.canCook() ? "cooked" : "raw");
     }
 
     public enum FishType {

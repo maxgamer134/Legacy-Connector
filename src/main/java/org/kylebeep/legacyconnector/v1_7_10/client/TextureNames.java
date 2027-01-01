@@ -27,6 +27,7 @@ public final class TextureNames {
      */
     public static void delete(int name) {
         com.mojang.blaze3d.platform.GlStateManager._deleteTexture(name);
+        if (RenderContext.mcc$boundById() == name) RenderContext.mcc$boundById(0); // GL binds nothing in its place
     }
 
     /** Fills the buffer, from its position to its limit, with new names; its position stays. */

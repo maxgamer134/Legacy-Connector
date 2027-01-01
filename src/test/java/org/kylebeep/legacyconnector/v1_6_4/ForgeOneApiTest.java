@@ -77,9 +77,12 @@ class ForgeOneApiTest {
     @Test
     void oreHandlersAreNotToldTheGamesOwnNames() {
         org.kylebeep.legacyconnector.GameForTests.boot();
+        org.kylebeep.legacyconnector.core.data.TestComponents.bindLegacyMeta();
         List<String> names = new ArrayList<>();
         legacyconnector.v1_7_10.net.minecraftforge.oredict.OreDictionary.registerOre("oreOfAMod1234", new legacyconnector.v1_7_10.net.minecraft.item.ItemStack(legacyconnector.v1_7_10.net.minecraft.init.Items.apple));
+        var bus = org.kylebeep.legacyconnector.util.BusAsItWas1710.now();
         MinecraftForge.registerOreHandler((name, stack) -> names.add(name));
+        bus.restore();
         assertFalse(names.contains("dye"), names.toString());
         assertEquals(1, names.stream().filter("oreOfAMod1234"::equals).count());
     }

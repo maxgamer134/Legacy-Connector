@@ -23,6 +23,11 @@ public class TagContainer1171 {
         public <T> TagCollection1171<T> getOrEmpty(ResourceKey<? extends Registry<T>> registry) {
             return TagCollection1171.empty();
         }
+
+        @Override
+        public java.util.Map<ResourceLocation, TagCollection1171<?>> getCustomTagTypes() {
+            return java.util.Map.of();
+        }
     };
 
     @SuppressWarnings({"unchecked", "rawtypes"})
@@ -75,6 +80,11 @@ public class TagContainer1171 {
     @SuppressWarnings({"unchecked", "rawtypes"})
     public <T> TagCollection1171<T> getCustomTypeCollection(ResourceLocation registryName) {
         return getOrEmpty((ResourceKey) ResourceKey.createRegistryKey(registryName));
+    }
+
+    /** Forge 36's {@code ITagCollectionSupplier.getCustomTagTypes()}: the tag collections of the registries besides the game's four, by registry name. */
+    public java.util.Map<ResourceLocation, TagCollection1171<?>> getCustomTagTypes() {
+        return org.kylebeep.legacyconnector.v1_16_5.migrate.ForgeTagHandler1165.getCustomTagTypes();
     }
 
     /** 1.17 bound the client's received tags globally; the host binds its own. */

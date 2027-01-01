@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Set;
 import legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer;
 import legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayerMP;
+import legacyconnector.v1_12_2.net.minecraft.entity.player.InventoryPlayer;
 import legacyconnector.v1_12_2.net.minecraft.item.ItemStack;
 import legacyconnector.v1_12_2.net.minecraft.util.NonNullList;
 import legacyconnector.v1_12_2.net.minecraft.world.World;
@@ -141,12 +142,206 @@ public abstract class Container {
 
     /**
      * A click in the container. The behaviour is the modern menu's; containers that override this (ghost slots, filters) are called by
-     * the hosting menu for every click and reach it through {@code super.slotClick}.
+     * the hosting menu for every click and reach it through {@code super.slotClick}. Without a menu (no window shows it) it is 1.12.2's.
      */
     public ItemStack slotClick(int slotId, int dragType, ClickType clickType, EntityPlayer player) {
+        if (mcc$menu == null) {
+            return org.kylebeep.legacyconnector.v1_12_2.bridge.CoremodSitesClicks.clickRefused(this, slotId, dragType, clickType, player) ? ItemStack.EMPTY
+                    : mcc$click(slotId, dragType, clickType, player);
+        }
         ItemStack before = slotId >= 0 && slotId < inventorySlots.size() ? inventorySlots.get(slotId).getStack().copy() : ItemStack.EMPTY;
         if (mcc$menu instanceof org.kylebeep.legacyconnector.v1_12_2.gui.LegacyMenu1122 menu) menu.mcc$modernClick(slotId, dragType, clickType);
         return before;
+    }
+
+    /** 1.12.2's slotClick, for a container without a menu. */
+    private ItemStack mcc$click(int slotId, int button, ClickType type, EntityPlayer player) {
+        InventoryPlayer inv = EntityPlayer.mcc$get$inventory(player);
+        if (type == ClickType.QUICK_CRAFT) {
+            mcc$drag(slotId, button, player);
+            return ItemStack.EMPTY;
+        }
+        if (dragEvent != 0) {
+            resetDrag();
+            return ItemStack.EMPTY;
+        }
+        if ((type == ClickType.PICKUP || type == ClickType.QUICK_MOVE) && (button == 0 || button == 1)) {
+            if (slotId == -999) {
+                ItemStack held = inv.getItemStack();
+                if (held.isEmpty()) return ItemStack.EMPTY;
+                if (button == 0) {
+                    player.dropItem(held, true);
+                    inv.setItemStack(ItemStack.EMPTY);
+                } else {
+                    player.dropItem(held.splitStack(1), true);
+                }
+                return ItemStack.EMPTY;
+            }
+            if (slotId < 0) return ItemStack.EMPTY;
+            Slot slot = inventorySlots.get(slotId);
+            if (slot == null) return ItemStack.EMPTY;
+            return type == ClickType.QUICK_MOVE ? mcc$quickMove(slot, slotId, player) : mcc$pickup(slot, button, player);
+        }
+        if (type == ClickType.SWAP && button >= 0 && button < 9) {
+            mcc$swap(inventorySlots.get(slotId), button, player);
+        } else if (type == ClickType.CLONE && player.isCreative() && inv.getItemStack().isEmpty() && slotId >= 0) {
+            Slot slot = inventorySlots.get(slotId);
+            if (slot != null && slot.getHasStack()) {
+                ItemStack copy = slot.getStack().copy();
+                copy.setCount(copy.getMaxStackSize());
+                inv.setItemStack(copy);
+            }
+        } else if (type == ClickType.THROW && inv.getItemStack().isEmpty() && slotId >= 0) {
+            Slot slot = inventorySlots.get(slotId);
+            if (slot != null && slot.getHasStack() && slot.canTakeStack(player)) {
+                ItemStack taken = slot.decrStackSize(button == 0 ? 1 : slot.getStack().getCount());
+                slot.onTake(player, taken);
+                player.dropItem(taken, true);
+            }
+        } else if (type == ClickType.PICKUP_ALL && slotId >= 0) {
+            mcc$pickupAll(inventorySlots.get(slotId), button, player);
+        }
+        return ItemStack.EMPTY;
+    }
+
+    private void mcc$drag(int slotId, int button, EntityPlayer player) {
+        InventoryPlayer inv = EntityPlayer.mcc$get$inventory(player);
+        int before = dragEvent;
+        dragEvent = getDragEvent(button);
+        ItemStack held = inv.getItemStack();
+        if ((before != 1 || dragEvent != 2) && before != dragEvent || held.isEmpty()) {
+            resetDrag();
+        } else if (dragEvent == 0) {
+            dragMode = extractDragMode(button);
+            if (isValidDragMode(dragMode, player)) {
+                dragEvent = 1;
+                dragSlots.clear();
+            } else {
+                resetDrag();
+            }
+        } else if (dragEvent == 1) {
+            Slot slot = inventorySlots.get(slotId);
+            if (slot != null && canAddItemToSlot(slot, held, true) && slot.isItemValid(held) && (dragMode == 2 || held.getCount() > dragSlots.size()) && canDragIntoSlot(slot)) {
+                dragSlots.add(slot);
+            }
+        } else {
+            if (dragEvent == 2 && !dragSlots.isEmpty()) {
+                ItemStack rest = held.copy();
+                int left = held.getCount();
+                for (Slot slot : dragSlots) {
+                    if (slot == null || !canAddItemToSlot(slot, held, true) || !slot.isItemValid(held) || dragMode != 2 && held.getCount() < dragSlots.size()
+                            || !canDragIntoSlot(slot)) continue;
+                    ItemStack put = rest.copy();
+                    int there = slot.getHasStack() ? slot.getStack().getCount() : 0;
+                    computeStackSize(dragSlots, dragMode, put, there);
+                    put.setCount(Math.min(put.getCount(), Math.min(put.getMaxStackSize(), slot.getItemStackLimit(put))));
+                    left -= put.getCount() - there;
+                    slot.putStack(put);
+                }
+                rest.setCount(left);
+                inv.setItemStack(rest);
+            }
+            resetDrag();
+        }
+    }
+
+    private ItemStack mcc$quickMove(Slot slot, int slotId, EntityPlayer player) {
+        if (!slot.canTakeStack(player)) return ItemStack.EMPTY;
+        ItemStack out = ItemStack.EMPTY;
+        for (ItemStack moved = transferStackInSlot(player, slotId); !moved.isEmpty() && ItemStack.areItemsEqual(slot.getStack(), moved); moved = transferStackInSlot(player, slotId)) {
+            out = moved.copy();
+        }
+        return out;
+    }
+
+    private ItemStack mcc$pickup(Slot slot, int button, EntityPlayer player) {
+        InventoryPlayer inv = EntityPlayer.mcc$get$inventory(player);
+        ItemStack there = slot.getStack();
+        ItemStack held = inv.getItemStack();
+        ItemStack out = there.isEmpty() ? ItemStack.EMPTY : there.copy();
+        if (there.isEmpty()) {
+            if (!held.isEmpty() && slot.isItemValid(held)) slot.putStack(held.splitStack(Math.min(button == 0 ? held.getCount() : 1, slot.getItemStackLimit(held))));
+        } else if (slot.canTakeStack(player)) {
+            if (held.isEmpty()) {
+                inv.setItemStack(slot.decrStackSize(button == 0 ? there.getCount() : (there.getCount() + 1) / 2));
+                if (there.isEmpty()) slot.putStack(ItemStack.EMPTY);
+                slot.onTake(player, inv.getItemStack());
+            } else if (slot.isItemValid(held)) {
+                if (there.getItem() == held.getItem() && there.getMetadata() == held.getMetadata() && ItemStack.areItemStackTagsEqual(there, held)) {
+                    // less than none when the slot holds more than it takes: the rest goes to the hand
+                    int count = Math.min(button == 0 ? held.getCount() : 1, slot.getItemStackLimit(held) - there.getCount());
+                    count = Math.min(count, held.getMaxStackSize() - there.getCount());
+                    held.shrink(count);
+                    there.grow(count);
+                } else if (held.getCount() <= slot.getItemStackLimit(held)) {
+                    slot.putStack(held);
+                    inv.setItemStack(there);
+                }
+            } else if (there.getItem() == held.getItem() && held.getMaxStackSize() > 1 && (!there.getHasSubtypes() || there.getMetadata() == held.getMetadata())
+                    && ItemStack.areItemStackTagsEqual(there, held)) {
+                int count = there.getCount();
+                if (count + held.getCount() <= held.getMaxStackSize()) {
+                    held.grow(count);
+                    if (slot.decrStackSize(count).isEmpty()) slot.putStack(ItemStack.EMPTY);
+                    slot.onTake(player, inv.getItemStack());
+                }
+            }
+        }
+        slot.onSlotChanged();
+        return out;
+    }
+
+    private void mcc$swap(Slot slot, int hotbar, EntityPlayer player) {
+        InventoryPlayer inv = EntityPlayer.mcc$get$inventory(player);
+        ItemStack key = inv.getStackInSlot(hotbar);
+        ItemStack there = slot.getStack();
+        if (key.isEmpty()) {
+            if (there.isEmpty() || !slot.canTakeStack(player)) return;
+            inv.setInventorySlotContents(hotbar, there);
+            slot.onSwapCraft(there.getCount());
+            slot.putStack(ItemStack.EMPTY);
+            slot.onTake(player, there);
+        } else if (there.isEmpty()) {
+            if (!slot.isItemValid(key)) return;
+            int limit = slot.getItemStackLimit(key);
+            if (key.getCount() > limit) {
+                slot.putStack(key.splitStack(limit));
+            } else {
+                slot.putStack(key);
+                inv.setInventorySlotContents(hotbar, ItemStack.EMPTY);
+            }
+        } else if (slot.canTakeStack(player) && slot.isItemValid(key)) {
+            int limit = slot.getItemStackLimit(key);
+            if (key.getCount() > limit) {
+                slot.putStack(key.splitStack(limit));
+                slot.onTake(player, there);
+                if (!inv.addItemStackToInventory(there)) player.dropItem(there, true);
+            } else {
+                slot.putStack(key);
+                inv.setInventorySlotContents(hotbar, there);
+                slot.onTake(player, there);
+            }
+        }
+    }
+
+    private void mcc$pickupAll(Slot clicked, int button, EntityPlayer player) {
+        ItemStack held = EntityPlayer.mcc$get$inventory(player).getItemStack();
+        if (!held.isEmpty() && (clicked == null || !clicked.getHasStack() || !clicked.canTakeStack(player))) {
+            int step = button == 0 ? 1 : -1;
+            for (int round = 0; round < 2; ++round) { // full stacks only when the others are not enough
+                for (int i = button == 0 ? 0 : inventorySlots.size() - 1; i >= 0 && i < inventorySlots.size() && held.getCount() < held.getMaxStackSize(); i += step) {
+                    Slot slot = inventorySlots.get(i);
+                    if (!slot.getHasStack() || !canAddItemToSlot(slot, held, true) || !slot.canTakeStack(player) || !canMergeSlot(held, slot)) continue;
+                    ItemStack there = slot.getStack();
+                    if (round == 0 && there.getCount() == there.getMaxStackSize()) continue;
+                    ItemStack taken = slot.decrStackSize(Math.min(held.getMaxStackSize() - held.getCount(), there.getCount()));
+                    held.grow(taken.getCount());
+                    if (taken.isEmpty()) slot.putStack(ItemStack.EMPTY);
+                    slot.onTake(player, taken);
+                }
+            }
+        }
+        detectAndSendChanges();
     }
 
     public boolean canMergeSlot(ItemStack stack, Slot slot) {
@@ -325,17 +520,29 @@ public abstract class Container {
         if (world == null || world.isRemote) return;
         ItemStack itemstack;
         legacyconnector.v1_12_2.net.minecraft.item.crafting.IRecipe recipe = legacyconnector.v1_12_2.net.minecraft.item.crafting.CraftingManager.findMatchingRecipe(inv, world);
+        var server = org.kylebeep.legacyconnector.v1_12_2.bridge.Inventories1122.player(player) instanceof net.minecraft.server.level.ServerPlayer s ? s : null;
+        boolean limited = server != null && server.level().getGameRules().getBoolean(net.minecraft.world.level.GameRules.RULE_LIMITED_CRAFTING);
         if (recipe != null) {
-            result.setRecipeUsed(recipe);
-            itemstack = recipe.getCraftingResult(inv);
+            // only a recipe the game knows can be unlocked, so no other is held back
+            boolean unlocked = limited && player instanceof EntityPlayerMP mp && (recipe.getRegistryName() == null
+                    || server.server.getRecipeManager().byKey(recipe.getRegistryName().mcc$modern()).isEmpty() || mp.getRecipeBook().isUnlocked(recipe));
+            boolean may = mcc$mayCraft(recipe.isDynamic(), limited, unlocked);
+            result.setRecipeUsed(may ? recipe : null);
+            itemstack = may ? recipe.getCraftingResult(inv) : ItemStack.EMPTY;
         } else {
             result.setRecipeUsed(null);
-            itemstack = org.kylebeep.legacyconnector.v1_12_2.bridge.Crafting1122.modernResult(inv, world);
+            itemstack = limited && org.kylebeep.legacyconnector.v1_12_2.bridge.Crafting1122.modernLocked(inv, world, server) ? ItemStack.EMPTY
+                    : org.kylebeep.legacyconnector.v1_12_2.bridge.Crafting1122.modernResult(inv, world);
         }
         result.setInventorySlotContents(0, itemstack);
         if (org.kylebeep.legacyconnector.v1_12_2.bridge.Inventories1122.player(player) instanceof net.minecraft.server.level.ServerPlayer sp) {
             sp.connection.send(new net.minecraft.network.protocol.game.ClientboundContainerSetSlotPacket(windowId, 0, 0,
                     org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.toModern(itemstack)));
         }
+    }
+
+    /** 1.12.2: a recipe crafts when it is dynamic, or doLimitedCrafting is off, or the player's book has it. */
+    static boolean mcc$mayCraft(boolean dynamic, boolean limited, boolean unlocked) {
+        return dynamic || !limited || unlocked;
     }
 }

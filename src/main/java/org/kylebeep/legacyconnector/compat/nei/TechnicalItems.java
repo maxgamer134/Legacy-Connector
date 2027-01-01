@@ -18,12 +18,17 @@ public final class TechnicalItems {
     /**
      * Items of blocks their mod never named ("tile.null", e.g. a planted crop block or a multiblock part) are technical: they have no creative tab and
      * nothing to show but the translation key, yet a recipe viewer lists every registered item that is in no tab. Hidden from the list (recipes still work).
+     * So is the item of a block that had none in the old game, whatever its name and tab ({@code BlockBridge.hadNoItem}).
      */
     public static List<net.minecraft.world.item.ItemStack> unnamed() {
         List<net.minecraft.world.item.ItemStack> out = new ArrayList<>();
         try {
             for (legacyconnector.v1_7_10.net.minecraft.item.Item item : org.kylebeep.legacyconnector.v1_7_10.bridge.ItemBridge.modItems()) {
                 try {
+                    if (org.kylebeep.legacyconnector.v1_7_10.bridge.BlockBridge.hadNoItem(item)) {
+                        for (net.minecraft.world.item.Item variant : item.mcc$variants.values()) out.add(new net.minecraft.world.item.ItemStack(variant));
+                        continue;
+                    }
                     if (!neverNamed(item.getUnlocalizedName(), item.getCreativeTab() != null)) continue;
                     for (net.minecraft.world.item.Item variant : item.mcc$variants.values()) {
                         var stack = new net.minecraft.world.item.ItemStack(variant);

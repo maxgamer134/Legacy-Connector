@@ -76,12 +76,13 @@ public abstract class FluidRegistry {
     }
 
     public static synchronized Map<String, Fluid> getRegisteredFluids() {
-        return java.util.Collections.unmodifiableMap(new LinkedHashMap<>(FLUIDS));
+        // read-only and live, as Forge's ({@code Maps.unmodifiableBiMap(fluids)})
+        return java.util.Collections.unmodifiableMap(FLUIDS);
     }
 
     /** Fluid to numeric id (assigned in registration order). */
     public static synchronized Map<Fluid, Integer> getRegisteredFluidIDs() {
-        return java.util.Collections.unmodifiableMap(new HashMap<>(IDS));
+        return java.util.Collections.unmodifiableMap(IDS);
     }
 
     /** The fluid whose block this is (vanilla water and lava, flowing or still, included); null for other blocks. */
@@ -194,13 +195,11 @@ public abstract class FluidRegistry {
         return (owner == null ? "minecraft" : owner) + ":" + fluid.getName();
     }
 
-    /** The mod that registered the fluid of a stack (minecraft for water and lava). */
+    /** The mod that registered the fluid of a stack (minecraft for water, lava and one registered outside of any mod), or null without a fluid. */
     public static synchronized String getModId(FluidStack stack) {
         if (stack == null || stack.getFluid() == null) return null;
-        Fluid f = stack.getFluid();
-        if (f == WATER || f == LAVA) return "minecraft";
-        var block = f.getBlock();
-        return block != null && block.getRegistryName() != null ? block.getRegistryName().getNamespace() : null;
+        String name = getDefaultFluidName(stack.getFluid());
+        return name.substring(0, name.indexOf(':'));
     }
 
     /** The highest numeric fluid id handed out so far (mods size per-fluid arrays with it). */

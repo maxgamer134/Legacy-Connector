@@ -6,6 +6,9 @@ import legacyconnector.v1_12_2.net.minecraft.util.SoundEvent;
 
 /** Armour: the material gives its protection per slot. */
 public class ItemArmor extends Item {
+    /** The hits armour of durability factor 1 takes, by the slot's index (boots to helmet); mods read and change it. */
+    private static final int[] MAX_DAMAGE_ARRAY = {13, 15, 16, 11};
+
     public final EntityEquipmentSlot armorType;
     public final int damageReduceAmount;
     public final float toughness;
@@ -65,8 +68,6 @@ public class ItemArmor extends Item {
         IRON("iron", 15, new int[] {2, 5, 6, 2}, 9, SoundEvents.ITEM_ARMOR_EQUIP_IRON, 0.0F),
         GOLD("gold", 7, new int[] {1, 3, 5, 2}, 25, SoundEvents.ITEM_ARMOR_EQUIP_GOLD, 0.0F),
         DIAMOND("diamond", 33, new int[] {3, 6, 8, 3}, 10, SoundEvents.ITEM_ARMOR_EQUIP_DIAMOND, 2.0F);
-
-        private static final int[] MAX_DAMAGE_ARRAY = {13, 15, 16, 11};
 
         private final String name;
         private final int maxDamageFactor;

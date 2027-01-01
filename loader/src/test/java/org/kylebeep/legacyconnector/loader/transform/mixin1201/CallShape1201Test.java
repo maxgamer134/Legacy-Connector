@@ -302,4 +302,139 @@ class CallShape1201Test {
         assertEquals(1, node.methods.size(), "no wrapper");
         assertEquals("Lnet/minecraft/client/gui/Font;drawShadow" + OLD, at[0].values.get(3));
     }
+
+    private static MethodNode wrapped(String owner, String name, String desc, String handler) {
+        CallShape1201.Row row = TargetRemap.callShape(owner, name, desc);
+        assertNotNull(row, owner + "." + name + desc);
+        ClassNode node = new ClassNode();
+        node.name = "mod/DrawMixin";
+        MethodNode h = new MethodNode(Opcodes.ACC_PRIVATE, "hook", handler, null, null);
+        AnnotationNode at = new AnnotationNode("Lorg/spongepowered/asm/mixin/injection/At;");
+        at.values = new ArrayList<>(List.of("value", "INVOKE", "target", "L" + owner + ";" + name + desc));
+        AnnotationNode wrap = new AnnotationNode(CallShape1201.WRAP_OPERATION);
+        wrap.values = new ArrayList<>(List.of("method", List.of("draw"), "at", at));
+        h.visibleAnnotations = new ArrayList<>(List.of(wrap));
+        node.methods.add(h);
+        assertTrue(CallShape1201.wrap(node, h, wrap, owner, desc, row));
+        assertEquals(row.target(), at.values.get(3));
+        return node.methods.get(1);
+    }
+
+    private static List<String> calls(MethodNode w) {
+        List<String> calls = new ArrayList<>();
+        for (var in : w.instructions) if (in instanceof MethodInsnNode mi) calls.add(mi.name + mi.desc);
+        return calls;
+    }
+
+    /** Subtle Effects' screen fire, Brewin' And Chewin's hearts and Elytra Trims' wings: calls with another name, a flag for a row, no colour. */
+    @Test
+    void renamedAndReshapedDrawCalls() {
+        String op = "Lcom/llamalad7/mixinextras/injector/wrapoperation/Operation;", vc = "Lcom/mojang/blaze3d/vertex/VertexConsumer;";
+        MethodNode colour = wrapped("com/mojang/blaze3d/vertex/VertexConsumer", "color", "(FFFF)" + vc, "(" + vc + "FFFF" + op + ")" + vc);
+        assertEquals("(" + vc + "FFFF" + op + ")" + vc, colour.desc);
+        assertEquals("same(" + op + ")" + op, calls(colour).get(0));
+        String gui = "net/minecraft/client/gui/Gui", heart = "Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/client/gui/Gui$HeartType;";
+        MethodNode hearts = wrapped(gui, "renderHeart", "(" + heart + "IIIZZ)V", "(L" + gui + ";" + heart + "IIIZZ" + op + ")V");
+        assertEquals("(L" + gui + ";" + heart + "IIZZZ" + op + ")V", hearts.desc);
+        assertEquals(List.of("heartRow(Z)I", "heartDraw(" + op + ")" + op), calls(hearts).subList(0, 2));
+        String elytra = "net/minecraft/client/model/ElytraModel", draw = "Lcom/mojang/blaze3d/vertex/PoseStack;" + vc + "II";
+        MethodNode wings = wrapped(elytra, "renderToBuffer", "(" + draw + "FFFF)V", "(L" + elytra + ";" + draw + "FFFF" + op + ")V");
+        assertEquals("(L" + elytra + ";" + draw + op + ")V", wings.desc);
+        assertEquals(List.of("fullColor()F", "fullColor()F", "fullColor()F", "fullColor()F", "plainModelDraw(" + op + ")" + op), calls(wings).subList(0, 5));
+    }
+
+    private static AnnotationNode hook(ClassNode node, String kind, String method, String point, String target, String handler) {
+        node.name = "mod/HookMixin";
+        MethodNode h = new MethodNode(Opcodes.ACC_PRIVATE, "hook", handler, null, null);
+        AnnotationNode at = new AnnotationNode("Lorg/spongepowered/asm/mixin/injection/At;");
+        at.values = new ArrayList<>(List.of("value", point, "target", target));
+        if (point.equals("FIELD")) at.values.addAll(List.of("opcode", Opcodes.GETFIELD));
+        AnnotationNode injector = new AnnotationNode(kind);
+        injector.values = new ArrayList<>(List.of("method", List.of(method), "at", at));
+        h.visibleAnnotations = new ArrayList<>(List.of(injector));
+        node.methods.add(h);
+        return injector;
+    }
+
+    private static Object value(AnnotationNode a, String name) {
+        for (int i = 0; i + 1 < a.values.size(); i += 2) if (name.equals(a.values.get(i))) return a.values.get(i + 1);
+        return null;
+    }
+
+    private static AnnotationNode at(AnnotationNode injector) {
+        return (AnnotationNode) value(injector, "at");
+    }
+
+    private static boolean wrap(ClassNode node, AnnotationNode injector, String owner, String name, String desc) {
+        CallShape1201.Row row = TargetRemap.callShape(owner, name, desc);
+        assertNotNull(row, owner + "." + name + desc);
+        return CallShape1201.wrap(node, node.methods.get(0), injector, owner, desc, row);
+    }
+
+    /** Mixin finds the argument of a @ModifyArg without index by the handler's type (VanillaBackport's camels, Species' disguises). */
+    @Test
+    void modifyArgWithoutAnIndexTakesTheOnlyArgumentOfItsType() {
+        String camel = "net/minecraft/world/entity/animal/camel/Camel", sound = "Lnet/minecraft/sounds/SoundEvent;";
+        ClassNode node = new ClassNode();
+        AnnotationNode arg = hook(node, CallShape1201.MODIFY_ARG, "sitDown", "INVOKE", "L" + camel + ";playSound(" + sound + "FF)V", "(" + sound + ")" + sound);
+        assertTrue(wrap(node, arg, camel, "playSound", "(" + sound + "FF)V"));
+        assertEquals("L" + camel + ";makeSound(" + sound + ")V", value(at(arg), "target"));
+        assertEquals(0, value(arg, "index"));
+        assertEquals("(" + sound + ")" + sound, node.methods.get(1).desc);
+
+        node = new ClassNode();
+        arg = hook(node, CallShape1201.MODIFY_ARG, "setup", "INVOKE", "Lnet/minecraft/client/Camera;getMaxZoom(D)D", "(D)D");
+        assertTrue(wrap(node, arg, "net/minecraft/client/Camera", "getMaxZoom", "(D)D"));
+        assertEquals("(F)F", node.methods.get(1).desc);
+        assertEquals(0, value(arg, "index"));
+        assertEquals("Lnet/minecraft/client/Camera;getMaxZoom(F)F", value(at(arg), "target"));
+    }
+
+    /** Two arguments of the handler's type: Mixin refuses such a hook, so nothing is guessed here either. */
+    @Test
+    void modifyArgWithoutAnIndexOfTwoSuchArgumentsIsLeftAlone() {
+        ClassNode node = new ClassNode();
+        AnnotationNode arg = hook(node, CallShape1201.MODIFY_ARG, "render", "INVOKE", "Lnet/minecraft/client/gui/Font;drawShadow" + OLD, "(F)F");
+        assertFalse(wrap(node, arg, "net/minecraft/client/gui/Font", "drawShadow", OLD));
+        assertEquals(1, node.methods.size());
+    }
+
+    /** A row whose old arguments the new call has not ("-") serves the hooks that don't need them; a hook that does is left alone. */
+    @Test
+    void redirectThatNeedsAnArgumentTheNewCallLacksIsLeftAlone() {
+        String camel = "net/minecraft/world/entity/animal/camel/Camel", desc = "(Lnet/minecraft/sounds/SoundEvent;FF)V";
+        ClassNode node = new ClassNode();
+        AnnotationNode redirect = hook(node, CallShape1201.REDIRECT, "sitDown", "INVOKE", "L" + camel + ";playSound" + desc, "(L" + camel + ";Lnet/minecraft/sounds/SoundEvent;FF)V");
+        assertFalse(wrap(node, redirect, camel, "playSound", desc));
+        assertEquals(1, node.methods.size());
+    }
+
+    /** Minecraft Comes Alive leaves its books out of the rewards: the field is still read, as a list of keys. */
+    @Test
+    void aFieldOfAnotherTypeStaysAFieldRead() {
+        String rewards = "net/minecraft/advancements/AdvancementRewards", ids = "[Lnet/minecraft/resources/ResourceLocation;";
+        ClassNode node = new ClassNode();
+        AnnotationNode value = hook(node, CallShape1201.MODIFY_EXPRESSION, "grant", "FIELD", "L" + rewards + ";loot:" + ids, "(" + ids + ")" + ids);
+        assertTrue(wrap(node, value, rewards, "loot", ":" + ids));
+        assertEquals("FIELD", value(at(value), "value"));
+        assertEquals("L" + rewards + ";loot:Ljava/util/List;", value(at(value), "target"));
+        assertEquals(Opcodes.GETFIELD, value(at(value), "opcode"));
+        MethodNode w = node.methods.get(1);
+        assertEquals("(Ljava/util/List;)Ljava/util/List;", w.desc);
+        assertEquals(List.of("rewardIds(Ljava/util/List;)" + ids, "hook(" + ids + ")" + ids, "rewardKeys(" + ids + "Ljava/util/List;)Ljava/util/List;"), calls(w));
+    }
+
+    /** The shadow's size is a method in 1.21.1 (Species' disguises): the redirected field read is that call. */
+    @Test
+    void theRedirectedShadowRadiusIsTheRenderersAnswer() {
+        String renderer = "net/minecraft/client/renderer/entity/EntityRenderer", entity = "Lnet/minecraft/world/entity/Entity;";
+        ClassNode node = new ClassNode();
+        AnnotationNode redirect = hook(node, CallShape1201.REDIRECT, "render", "FIELD", "L" + renderer + ";shadowRadius:F", "(L" + renderer + ";" + entity + "DDDFF)F");
+        assertTrue(wrap(node, redirect, renderer, "shadowRadius", ":F"));
+        assertEquals("INVOKE", value(at(redirect), "value"));
+        assertEquals("L" + renderer + ";getShadowRadius(" + entity + ")F", value(at(redirect), "target"));
+        MethodNode w = node.methods.get(1);
+        assertEquals("(L" + renderer + ";" + entity + entity + "DDDFF)F", w.desc);
+        assertEquals(List.of("hook(L" + renderer + ";" + entity + "DDDFF)F", "shadow(FL" + renderer + ";" + entity + ")F"), calls(w));
+    }
 }

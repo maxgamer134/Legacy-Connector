@@ -3,6 +3,7 @@ package org.kylebeep.legacyconnector.v1_17_1.migrate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
@@ -34,6 +35,25 @@ public final class BlockEntities1171 {
         if (tag == null) return full;
         tag.merge(full);
         return tag;
+    }
+
+    /**
+     * {@code tank.save(tag)} where the mod's own class declares {@code save}: that method ran, and {@code answer} is what it returned. Its {@code super.save}
+     * is {@code saveAdditional} here ({@code mc-calls.tsv}), which writes the data alone: a world adds the rest itself. Up to 1.17 {@code BlockEntity.save}
+     * also wrote the id, the position, Forge's own data and the attached capabilities, and mods make update tags, dropped items and moved blocks out of the
+     * answer ({@code BlockEntity.loadStatic} makes nothing of a tag without an id). What the override wrote itself stays: it wrote after the game.
+     */
+    public static CompoundTag ownSave(BlockEntity be, CompoundTag given, CompoundTag answer) {
+        if (be == null || answer == null) return answer;
+        ResourceLocation id = BlockEntityType.getKey(be.getType());
+        // 1.17 threw for a type nobody registered; without an id the tag is what this layer answered before
+        if (id != null && !answer.contains("id")) answer.putString("id", id.toString());
+        BlockPos pos = be.getBlockPos();
+        if (!answer.contains("x")) answer.putInt("x", pos.getX());
+        if (!answer.contains("y")) answer.putInt("y", pos.getY());
+        if (!answer.contains("z")) answer.putInt("z", pos.getZ());
+        if (!answer.contains("ForgeCaps")) legacyconnector.v1_20_1.CapsSave1201.save(be, answer);
+        return answer;
     }
 
     /**

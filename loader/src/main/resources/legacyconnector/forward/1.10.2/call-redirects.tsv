@@ -6,6 +6,8 @@ virtual	=net/minecraft/item/ItemStack	isItemEqual	(L{S}net/minecraft/item/ItemSt
 virtual	=net/minecraft/item/ItemStack	getItem	()L{S}net/minecraft/item/Item;	org/kylebeep/legacyconnector/v1_10_2/bridge/Redirects1102	getItem
 virtual	=net/minecraft/item/ItemStack	getEnchantmentTagList	()L{S}net/minecraft/nbt/NBTTagList;	org/kylebeep/legacyconnector/v1_10_2/bridge/Redirects1102	getEnchantmentTagList
 virtual	=net/minecraft/item/ItemStack	isItemEqualIgnoreDurability	(L{S}net/minecraft/item/ItemStack;)Z	org/kylebeep/legacyconnector/v1_10_2/bridge/Redirects1102	isItemEqualIgnoreDurability
+virtual	=net/minecraft/item/ItemStack	isItemStackDamageable	()Z	org/kylebeep/legacyconnector/v1_10_2/bridge/Redirects1102	isItemStackDamageable
+virtual	=net/minecraft/item/ItemStack	isItemDamaged	()Z	org/kylebeep/legacyconnector/v1_10_2/bridge/Redirects1102	isItemDamaged
 static	net/minecraft/item/ItemStack	areItemsEqualIgnoreDurability	(L{S}net/minecraft/item/ItemStack;L{S}net/minecraft/item/ItemStack;)Z	org/kylebeep/legacyconnector/v1_10_2/bridge/Redirects1102	areItemsEqualIgnoreDurability
 static	net/minecraft/item/ItemStack	areItemsEqual	(L{S}net/minecraft/item/ItemStack;L{S}net/minecraft/item/ItemStack;)Z	org/kylebeep/legacyconnector/v1_10_2/bridge/Redirects1102	areItemsEqual
 static	net/minecraft/item/ItemStack	areItemStacksEqual	(L{S}net/minecraft/item/ItemStack;L{S}net/minecraft/item/ItemStack;)Z	org/kylebeep/legacyconnector/v1_10_2/bridge/Redirects1102	areItemStacksEqual

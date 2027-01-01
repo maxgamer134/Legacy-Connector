@@ -16,28 +16,32 @@ public class AdvancementManager {
             .registerTypeAdapterFactory(new legacyconnector.v1_12_2.net.minecraft.util.EnumTypeAdapterFactory())
             .create();
 
-    /**
-     * What mods reach by reflection to reload the advancement list (Animania adds its own in WorldEvent.Load: it empties the list, reads
-     * the built-in ones and its jars', and loads them all again). The reload does not touch the game's data-driven advancements: this list
-     * is a detached stand-in, and the mod's reflective calls below change nothing.
-     */
-    private static final AdvancementList ADVANCEMENT_LIST = new AdvancementList();
+    /** The server's own (a mod takes it by reflection to add or remove advancements, or to load them all again). */
+    private static final AdvancementList ADVANCEMENT_LIST = new ServerAdvancementList();
     private boolean hasErrored;
 
     public AdvancementManager() {
     }
 
-    /** {@code loadCustomAdvancements}: the advancement files of the advancements folder (the data packs' ones are the game's own). */
-    private java.util.Map<ResourceLocation, Object> loadCustomAdvancements() {
+    /** {@code loadCustomAdvancements}: the files of the advancements folder of the world. Those are data packs today, which the game has read with the others. */
+    private java.util.Map<ResourceLocation, Advancement.Builder> loadCustomAdvancements() {
         return new java.util.HashMap<>();
     }
 
-    /** {@code loadBuiltInAdvancements}: the jar's own advancements (the game loads them from the data packs). */
-    private void loadBuiltInAdvancements(java.util.Map<ResourceLocation, Object> into) {
+    /** {@code loadBuiltInAdvancements}: what the game has read, the game's own and every mod's. */
+    private void loadBuiltInAdvancements(java.util.Map<ResourceLocation, Advancement.Builder> into) {
+        ServerAdvancementList.read(into);
     }
 
-    /** 1.12's constructor (the advancements folder): the data pack ones of the server are used, not this folder. */
+    /** What the jars of the mods brought ({@code ForgeHooks.loadAdvancements}). */
+    public static void mcc$readMods(java.util.Map<ResourceLocation, Advancement.Builder> into) {
+        var mods = net.neoforged.fml.ModList.get();
+        if (mods != null) ServerAdvancementList.read(into, namespace -> !namespace.equals("minecraft") && mods.isLoaded(namespace));
+    }
+
+    /** 1.12's constructor (the advancements folder): the data packs of the server are used, not this folder. */
     public AdvancementManager(java.io.File advancementsFolder) {
+        reload();
     }
 
     private static net.minecraft.server.ServerAdvancementManager mcc$modern() {
@@ -46,18 +50,30 @@ public class AdvancementManager {
     }
 
     public Advancement getAdvancement(ResourceLocation id) {
-        var modern = mcc$modern();
-        return modern == null || id == null ? null : Advancement.mcc$of(modern.get(id.mcc$modern()));
+        return ADVANCEMENT_LIST.getAdvancement(id);
     }
 
     public Iterable<Advancement> getAdvancements() {
-        var modern = mcc$modern();
-        java.util.List<Advancement> out = new java.util.ArrayList<>();
-        if (modern != null) for (var h : modern.getAllAdvancements()) out.add(Advancement.mcc$of(h));
-        return out;
+        return ADVANCEMENT_LIST.getAdvancements();
     }
 
+    /** Fills the list again with what the game read from its data; a manager of a mod adds its own to it. */
     public void reload() {
+        hasErrored = false;
+        ADVANCEMENT_LIST.clear();
+        var all = loadCustomAdvancements();
+        loadBuiltInAdvancements(all);
+        ADVANCEMENT_LIST.loadAdvancements(all);
+    }
+
+    public boolean hasErrored() {
+        return hasErrored;
+    }
+
+    /** The game has read its data again: 1.12 asked the world's manager to do that, which may be a mod's. */
+    public static void mcc$gameHasRead(net.minecraft.server.MinecraftServer server) {
+        var manager = legacyconnector.v1_12_2.net.minecraft.server.MinecraftServer.mcc$instance().getAdvancementManager();
+        if (server != null && manager != null && manager.getClass() != AdvancementManager.class) manager.reload();
     }
 
     public boolean isLoaded() {

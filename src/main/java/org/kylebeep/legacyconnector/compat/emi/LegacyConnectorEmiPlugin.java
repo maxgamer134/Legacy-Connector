@@ -94,7 +94,9 @@ public final class LegacyConnectorEmiPlugin implements EmiPlugin {
         List<Category> lookupOnly = new ArrayList<>();
         int categories = 0, recipes = 0;
         Map<String, Category> tableGroups = tableGroups();
+        Set<String> given = new HashSet<>();
         for (TemplateRecipeHandler handler : NeiBridge.templateHandlers()) {
+            given.add(NeiBridge.keyName(handler));
             try {
                 List<NeiBridge.Recipe> listed = NeiBridge.recipes(handler);
                 Category group = tableGroups.get(NeiBridge.keyName(handler));
@@ -147,7 +149,7 @@ public final class LegacyConnectorEmiPlugin implements EmiPlugin {
         }
         NeiBridge.emiPluginRan();
         NeiBridge.lookupOpener = EmiViewer::show;
-        NeiBridge.viewer = new EmiViewer(shown);
+        NeiBridge.viewer = new EmiViewer(shown, given);
         if (!lookupOnly.isEmpty()) registry.addDeferredRecipes(add -> lookupRecipes(lookupOnly, add));
         LOG.info("NEI -> EMI: {} categories, {} recipes ({} handlers answer only item lookups)", categories, recipes, lookupOnly.size());
     }
@@ -548,8 +550,7 @@ public final class LegacyConnectorEmiPlugin implements EmiPlugin {
             TemplateRecipeHandler h = recipe.handler();
             try {
                 int mx = mouseX + PageSize.x(recipe), my = mouseY + PageSize.y(recipe);
-                List<String> tips = new RecipeScreen(h, recipe.index(), mx, my).getTooltip(h, recipe.index());
-                if (tips == null || tips.isEmpty()) tips = NeiBridge.fluidTooltip(recipe, mx, my);
+                List<String> tips = org.kylebeep.legacyconnector.compat.nei.SlotExtras.pageTooltip(recipe, mx, my);
                 if (tips.isEmpty()) return List.of();
                 return org.kylebeep.legacyconnector.compat.nei.TipLines.components(tips);
             } catch (RuntimeException | LinkageError e) {

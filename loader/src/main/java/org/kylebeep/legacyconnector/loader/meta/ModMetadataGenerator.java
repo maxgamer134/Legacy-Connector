@@ -141,6 +141,7 @@ public final class ModMetadataGenerator {
             o.addProperty("name", mod.name);
             o.addProperty("version", mod.version);
             o.addProperty("dependencies", mod.dependencies);
+            if (mod.overridesMetadata) o.addProperty("ownDependencies", true);
             o.addProperty("clientSideOnly", mod.clientSideOnly);
             o.addProperty("serverSideOnly", mod.serverSideOnly);
             o.addProperty("inCoreModJar", jar.coreModClass != null && !jar.coreModClass.isBlank());

@@ -38,9 +38,4 @@ public abstract class ModelBase {
     public TextureOffset getTextureOffset(String name) {
         return modelTextureMap.get(name);
     }
-
-    public int[] mcc$textureOffset(String name) {
-        TextureOffset offset = modelTextureMap.get(name);
-        return offset == null ? null : new int[] {offset.textureOffsetX, offset.textureOffsetY};
-    }
 }

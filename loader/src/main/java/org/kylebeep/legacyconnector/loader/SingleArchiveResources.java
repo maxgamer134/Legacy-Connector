@@ -29,6 +29,7 @@ public final class SingleArchiveResources {
             Set<String> namespaces = new java.util.HashSet<>();
             collect(root.resolve("assets"), namespaces);
             collect(root.resolve("legacyconnector_raw/assets"), namespaces);
+            collect(root.resolve("legacyconnector_written/assets"), namespaces);
             ENTRIES.put(file, new Entry(union, Set.copyOf(namespaces)));
         } catch (IOException | RuntimeException e) {
             // Unknown filesystems remain on the ordinary lookup path.

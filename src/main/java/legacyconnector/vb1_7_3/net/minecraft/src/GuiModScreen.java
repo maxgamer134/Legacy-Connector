@@ -20,7 +20,7 @@ public class GuiModScreen extends Screen {
     @Override public void init(){controls=new org.kylebeep.legacyconnector.vb1_7_3.GuiWidgetsB173(mainwidget);controls.resize(width,height);}
     @Override public void render(int x,int y,float delta){if(drawbg)org.kylebeep.legacyconnector.vb1_7_3.GuiDrawB173.fill(0,0,width,height,0xB0101010);if(controls!=null)controls.render(x,y);}
     @Override protected void mouseClicked(int x,int y,int button){if(controls!=null)controls.press(x,y,button);}
-    @Override protected void mouseReleased(int x,int y,int button){if(controls!=null)controls.release(x,y,button);}
+    @Override protected void mouseReleased(int x,int y,int button){if(button>=0&&controls!=null)controls.release(x,y,button);}
     @Override public void mcc$mouseDragged(int x,int y,int button){if(controls!=null)controls.drag(x,y,button);}
     @Override public void mcc$mouseScrolled(double amount){if(controls!=null)controls.scroll(amount);}
     @Override protected void keyPressed(char character,int key){if(key==1)back();else if(controls!=null)controls.key(key);}

@@ -11,7 +11,7 @@ import org.kylebeep.legacyconnector.v1_12_2.bridge.Registries1122;
 
 /**
  * A brewable potion (water, awkward, long swiftness, ...): a list of effects. The vanilla types carry the effects of the modern potion of
- * the same name; mod types are registered through {@code RegistryEvent.Register<PotionType>}.
+ * the same name; mod types are registered through {@code RegistryEvent.Register<PotionType>} and get a modern potion ({@code PotionTypes1122}).
  */
 public class PotionType extends IForgeRegistryEntry.Impl<PotionType> {
     @SuppressWarnings("unchecked")
@@ -43,8 +43,10 @@ public class PotionType extends IForgeRegistryEntry.Impl<PotionType> {
         });
     }
 
-    /** The modern potion of this type, or null (the empty type, mod types that have no modern potion). */
+    /** The modern potion of this type, or null (the empty type). */
     public net.minecraft.core.Holder<net.minecraft.world.item.alchemy.Potion> mcc$modern() {
+        var own = org.kylebeep.legacyconnector.v1_12_2.entity.PotionTypes1122.holder(this);
+        if (own != null) return own;
         ResourceLocation name = getRegistryName();
         if (name == null) return null;
         var holder = net.minecraft.core.registries.BuiltInRegistries.POTION.getHolder(name.mcc$modern());
@@ -53,6 +55,8 @@ public class PotionType extends IForgeRegistryEntry.Impl<PotionType> {
 
     /** The legacy type of a modern potion: the vanilla type of that name or the registered mod type. */
     public static PotionType mcc$fromModern(net.minecraft.core.Holder<net.minecraft.world.item.alchemy.Potion> potion) {
+        PotionType own = org.kylebeep.legacyconnector.v1_12_2.entity.PotionTypes1122.legacy(potion);
+        if (own != null) return own;
         var key = potion.unwrapKey();
         if (key.isEmpty()) return null;
         var id = key.get().location();
@@ -105,6 +109,8 @@ public class PotionType extends IForgeRegistryEntry.Impl<PotionType> {
 
     /** The type of a modern potion; none is the empty one. */
     public static PotionType mcc$of(net.minecraft.core.Holder<net.minecraft.world.item.alchemy.Potion> modern) {
+        PotionType own = org.kylebeep.legacyconnector.v1_12_2.entity.PotionTypes1122.legacy(modern);
+        if (own != null) return own;
         var key = modern == null ? null : modern.unwrapKey().orElse(null);
         var type = key == null ? null : getPotionTypeForName(key.location().toString());
         return type != null ? type : legacyconnector.v1_12_2.net.minecraft.init.PotionTypes.EMPTY;

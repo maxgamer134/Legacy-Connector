@@ -8,6 +8,7 @@ import legacyconnector.v1_12_2.net.minecraft.util.text.ITextComponent;
  * {@code printChatMessageWithOptionalDeletion}); the id becomes a message signature of the modern chat, which deletes by signature.
  */
 public class GuiNewChat extends Gui {
+    private static final org.apache.logging.log4j.Logger LOGGER = org.apache.logging.log4j.LogManager.getLogger();
     public static final GuiNewChat mcc$INSTANCE = new GuiNewChat(null);
     private static final java.util.Map<Integer, net.minecraft.network.chat.MessageSignature> SIGNATURES = new java.util.concurrent.ConcurrentHashMap<>();
 

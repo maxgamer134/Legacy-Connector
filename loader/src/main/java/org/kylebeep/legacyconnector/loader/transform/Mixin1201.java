@@ -1030,6 +1030,8 @@ final class Mixin1201 {
         if (refmapped > 0) st.repair.notes.add("Mixin " + node.name + ": " + refmapped + " string target(s) in other names than Mojang's read through the refmap (as Mixin does)");
         int nested = nestedStringTargets(mixin, h);
         if (nested > 0) st.repair.notes.add("Mixin " + node.name + ": " + nested + " string target(s) naming a nested class with a dot read as the nested class (as Mixin does through the refmap)");
+        int renamed = forgeStringTargets(mixin, forge);
+        if (renamed > 0) st.repair.notes.add("Mixin " + node.name + ": " + renamed + " string target(s) naming a Forge class follow it to NeoForge's");
         List<String> targets = targets(mixin);
         if (targets.size() == 1) {
             int unread = org.kylebeep.legacyconnector.loader.transform.mixin1201.UnreadArguments1201.apply(node, targets.get(0));
@@ -1092,6 +1094,8 @@ final class Mixin1201 {
         if (targets.size() == 1) {
             int views = RecipeJsonHooks1201.apply(node, targets.get(0));
             if (views > 0) st.repair.notes.add("Mixin " + node.name + ": " + views + " recipe JSON hook(s) see the recipes in the legacy shape");
+            int scans = ScanHooks1201.apply(node, targets.get(0));
+            if (scans > 0) st.repair.notes.add("Mixin " + node.name + ": " + scans + " hook(s) on the reading of data folders know them by their former names");
         }
         if (targets.size() == 1) {
             boolean stoodIn = false;
@@ -2034,8 +2038,11 @@ final class Mixin1201 {
             // the accessor calls that helper, exactly as a plain write of the field would
             Mc1201Tables.Call put = tables.calls.get(target + ".$put$" + name + m.desc);
             McMembers1201.Members host = McMembers1201.get(target);
+            // 1.21.1 may have a field of that name and type with other contents (HoeItem.TILLABLES): the reads that go to a helper say so
+            Mc1201Tables.Field read = tables.fields.get(target + "." + name + ":" + Type.getArgumentTypes(m.desc)[0].getDescriptor());
+            boolean replaced = read != null && "none".equals(read.newDesc());
             if (put != null && !put.helper().startsWith("=") && put.helperName() != null && (put.helperDesc() == null || put.helperDesc().equals(m.desc))
-                    && host != null && !host.fields().contains(name + ":" + Type.getArgumentTypes(m.desc)[0].getDescriptor())) {
+                    && host != null && (replaced || !host.fields().contains(name + ":" + Type.getArgumentTypes(m.desc)[0].getDescriptor()))) {
                 field = (put.helper().contains("/") ? put.helper() : Mc1201Tables.HELPER_PACKAGE + put.helper()) + "#" + put.helperName();
             }
         }
@@ -2818,7 +2825,7 @@ final class Mixin1201 {
      * Fields whose erased type 1.21.1 kept while the type arguments changed: Forge 1.20.1 patched the colour handler maps to be keyed by registry delegates
      * ({@code Map<Holder.Reference<Block>, BlockColor>}), NeoForge 1.21.1 keys them by the block or item; {@code TrackedEntity.seenBy} held players until
      * 1.16 and holds their connections since; the recipe book's {@code RecipeCollection} held recipes until 1.20.1 and
-     * holds their holders since. Their accessors and shadows go to the {@code $get$} / {@code $set$} rows like a retyped field's (a converting view); a jar
+     * holds their holders since. {@code DimensionSpecialEffects.EFFECTS} is kept and unread. Their accessors and shadows go to the {@code $get$} / {@code $set$} rows like a retyped field's (a converting view); a jar
      * of a version without such a row keeps the field.
      */
     static final java.util.Set<String> REKEYED_FIELDS = java.util.Set.of("net/minecraft/client/color/block/BlockColors.blockColors",
@@ -2826,7 +2833,8 @@ final class Mixin1201 {
             "net/minecraft/client/gui/screens/recipebook/RecipeCollection.recipes",
             "net/minecraft/client/gui/screens/recipebook/RecipeCollection.craftable",
             "net/minecraft/client/gui/screens/recipebook/RecipeCollection.fitsDimensions",
-            "net/minecraft/client/gui/screens/recipebook/RecipeCollection.known");
+            "net/minecraft/client/gui/screens/recipebook/RecipeCollection.known",
+            "net/minecraft/client/renderer/DimensionSpecialEffects.EFFECTS");
 
     /** The same for methods: descriptor unchanged, other elements expected. A mixin's own call of such a shadow takes the call row as in any other class. */
     static final java.util.Set<String> REKEYED_METHODS = java.util.Set.of("net/minecraft/world/level/block/state/StateHolder.populateNeighbours(Ljava/util/Map;)V");
@@ -3916,7 +3924,7 @@ final class Mixin1201 {
     /**
      * A {@code @Shadow} field whose type changed in 1.21.1 (LootPool.entries: array to List) and whose reads and writes have {@code $get$name} / {@code $set$name}
      * rows in {@code mc-calls.tsv} (the same helpers any other 1.20.1 class gets): the mixin's own accesses go to them with the shadowed object as receiver, so the
-     * rest of the mixin (an interface it makes the target implement) still applies. False (nothing changed) when a row is missing or the field is two slots wide.
+     * rest of the mixin (an interface it makes the target implement) still applies. False (nothing changed) when a row is missing.
      */
     static boolean rerouteShadowedField(ClassNode node, FieldNode f, String target, Mc1201Tables t) {
         Mc1201Tables.Call get = t.calls.get(target + ".$get$" + f.name + "()" + f.desc);
@@ -3936,7 +3944,8 @@ final class Mixin1201 {
             writes |= in instanceof org.objectweb.asm.tree.FieldInsnNode fi && (fi.getOpcode() == org.objectweb.asm.Opcodes.PUTFIELD || fi.getOpcode() == org.objectweb.asm.Opcodes.PUTSTATIC) && fi.owner.equals(node.name)
                     && fi.name.equals(f.name) && fi.desc.equals(f.desc);
         }
-        if (get == null || writes && set == null || get.helper().startsWith("=") || set != null && set.helper().startsWith("=") || f.desc.equals("J") || f.desc.equals("D")) return false;
+        if (get == null || writes && set == null || get.helper().startsWith("=") || set != null && set.helper().startsWith("=")) return false;
+        boolean wide = f.desc.equals("J") || f.desc.equals("D");
         for (MethodNode m : node.methods) for (org.objectweb.asm.tree.AbstractInsnNode in : m.instructions.toArray()) {
             if (!(in instanceof org.objectweb.asm.tree.FieldInsnNode fi) || !fi.owner.equals(node.name) || !fi.name.equals(f.name) || !fi.desc.equals(f.desc)) continue;
             int op = fi.getOpcode();
@@ -3957,12 +3966,21 @@ final class Mixin1201 {
                     m.instructions.remove(fi);
                     continue;
                 }
-                l.add(new org.objectweb.asm.tree.InsnNode(org.objectweb.asm.Opcodes.POP));
+                l.add(new org.objectweb.asm.tree.InsnNode(wide ? org.objectweb.asm.Opcodes.POP2 : org.objectweb.asm.Opcodes.POP));
                 l.add(new org.objectweb.asm.tree.InsnNode(org.objectweb.asm.Opcodes.POP));
             } else if (op == org.objectweb.asm.Opcodes.PUTFIELD) {
-                l.add(new org.objectweb.asm.tree.InsnNode(org.objectweb.asm.Opcodes.SWAP));
-                l.add(new org.objectweb.asm.tree.TypeInsnNode(org.objectweb.asm.Opcodes.CHECKCAST, target));
-                l.add(new org.objectweb.asm.tree.InsnNode(org.objectweb.asm.Opcodes.SWAP));
+                if (wide) {
+                    // (self, two-slot value): the value goes under the receiver, which is cast, and then back on top of it
+                    l.add(new org.objectweb.asm.tree.InsnNode(org.objectweb.asm.Opcodes.DUP2_X1));
+                    l.add(new org.objectweb.asm.tree.InsnNode(org.objectweb.asm.Opcodes.POP2));
+                    l.add(new org.objectweb.asm.tree.TypeInsnNode(org.objectweb.asm.Opcodes.CHECKCAST, target));
+                    l.add(new org.objectweb.asm.tree.InsnNode(org.objectweb.asm.Opcodes.DUP_X2));
+                    l.add(new org.objectweb.asm.tree.InsnNode(org.objectweb.asm.Opcodes.POP));
+                } else {
+                    l.add(new org.objectweb.asm.tree.InsnNode(org.objectweb.asm.Opcodes.SWAP));
+                    l.add(new org.objectweb.asm.tree.TypeInsnNode(org.objectweb.asm.Opcodes.CHECKCAST, target));
+                    l.add(new org.objectweb.asm.tree.InsnNode(org.objectweb.asm.Opcodes.SWAP));
+                }
                 l.add(new org.objectweb.asm.tree.MethodInsnNode(org.objectweb.asm.Opcodes.INVOKESTATIC, set.helper(), set.helperName(),
                         set.helperDesc() != null ? set.helperDesc() : "(L" + target + ";" + f.desc + ")V", false));
             } else if (op == org.objectweb.asm.Opcodes.GETSTATIC) {
@@ -4079,14 +4097,17 @@ final class Mixin1201 {
                 if (rewriteShadowedCalls(node, s, target, call, h)) gone.add(s);
                 continue;
             }
-            if (call == null || (s.access & org.objectweb.asm.Opcodes.ACC_STATIC) != 0) continue;
+            if (call == null) continue;
+            // a static method's helper takes its arguments alone (Minecraft.crash(report)), as at the same call in any other class
+            boolean isStatic = (s.access & org.objectweb.asm.Opcodes.ACC_STATIC) != 0;
             String hdesc = call.helperDesc();
-            if (hdesc == null) hdesc = "(L" + call.owner() + ";" + s.desc.substring(1);
+            if (hdesc == null) hdesc = isStatic ? s.desc : "(L" + call.owner() + ";" + s.desc.substring(1);
             for (MethodNode m : node.methods) {
                 if (m == s) continue;
                 for (org.objectweb.asm.tree.AbstractInsnNode in : m.instructions.toArray()) {
                     if (in instanceof org.objectweb.asm.tree.MethodInsnNode mi && mi.owner.equals(node.name) && mi.name.equals(s.name) && mi.desc.equals(s.desc)
-                            && (mi.getOpcode() == org.objectweb.asm.Opcodes.INVOKEVIRTUAL || mi.getOpcode() == org.objectweb.asm.Opcodes.INVOKESPECIAL)) {
+                            && (isStatic ? mi.getOpcode() == org.objectweb.asm.Opcodes.INVOKESTATIC
+                                    : mi.getOpcode() == org.objectweb.asm.Opcodes.INVOKEVIRTUAL || mi.getOpcode() == org.objectweb.asm.Opcodes.INVOKESPECIAL)) {
                         m.instructions.set(mi, new org.objectweb.asm.tree.MethodInsnNode(org.objectweb.asm.Opcodes.INVOKESTATIC, call.helper(), call.helperName(), hdesc, false));
                     }
                 }
@@ -4741,6 +4762,9 @@ final class Mixin1201 {
     }
 
     /** True/false when the class chain is known, null when it leaves into classes the index does not know (then nothing is claimed). */
+    /** Fields 1.21.1 dropped that a mixin of the layer adds to the class again under their old name. */
+    private static final java.util.Set<String> PUT_BACK_FIELDS = java.util.Set.of("net/minecraft/world/effect/MobEffectInstance.factorData:Ljava/util/Optional;");
+
     private static Boolean hasMember(String owner, String key, boolean method, Mc1201Hierarchy h, java.util.Set<String> seen) {
         // Record declares nothing else: without it every member a record lacks (MapDecoration.getType) was "unknown" and the shadow stayed
         if (owner.equals("java/lang/Object") || owner.equals("java/lang/Record")) return method && java.util.Set.of("equals(Ljava/lang/Object;)Z", "hashCode()I", "toString()Ljava/lang/String;").contains(key);
@@ -4755,6 +4779,7 @@ final class Mixin1201 {
             return null;
         }
         if ((method ? mm.methods() : mm.fields()).contains(key)) return true;
+        if (!method && PUT_BACK_FIELDS.contains(owner + "." + key)) return true;
         // a method the layer puts back on the class (mixin-targets.tsv E row) is there when legacy mixins apply, so a shadow of it holds
         if (method && key.indexOf('(') > 0
                 && org.kylebeep.legacyconnector.loader.transform.mixin1201.TargetRemap.emulated(owner, key.substring(0, key.indexOf('('))).contains(key.substring(key.indexOf('('))))
@@ -5148,6 +5173,28 @@ final class Mixin1201 {
                 String nestedName = o instanceof String str ? nestedReading(str.replace('.', '/'), h) : null;
                 if (nestedName != null) n++;
                 out.add(nestedName != null ? nestedName.replace('/', '.') : o);
+            }
+            mixin.values.set(i + 1, out);
+        }
+        return n;
+    }
+
+    /**
+     * A Forge class named as text (a hidden one, {@code net.minecraftforge.registries.GameData$BlockCallbacks}) moves to NeoForge's as a class literal does.
+     * Returns how many were rewritten; one whose place a facade of the layer takes stays, there is no game code in it to hook.
+     */
+    static int forgeStringTargets(AnnotationNode mixin, java.util.function.UnaryOperator<String> forge) {
+        if (mixin.values == null) return 0;
+        int n = 0;
+        for (int i = 0; i + 1 < mixin.values.size(); i += 2) {
+            if (!"targets".equals(mixin.values.get(i)) || !(mixin.values.get(i + 1) instanceof List<?> list)) continue;
+            List<Object> out = new ArrayList<>(list.size());
+            for (Object o : list) {
+                String name = o instanceof String str ? str.replace('.', '/') : "";
+                String now = name.startsWith("net/minecraftforge/") ? forge.apply(name) : name;
+                boolean moves = !now.equals(name) && now.startsWith("net/neoforged/");
+                if (moves) n++;
+                out.add(moves ? now.replace('/', '.') : o);
             }
             mixin.values.set(i + 1, out);
         }
@@ -5895,9 +5942,33 @@ final class Mixin1201 {
         String newDesc = desc.isEmpty() ? desc : mapDescriptor(standInTarget ? mapAllClasses(desc, ctx.t) : desc, ctx.t, ctx.forge);
         String emulated = desc.startsWith("(") ? emulatedDescriptor(newOwner == null ? ctx.targets : List.of(newOwner), name, desc, ctx.t) : null;
         if (emulated != null) newDesc = emulated;
+        String known = newDesc.startsWith("(") && newDesc.contains("Lnet/minecraftforge/") ? facadeDescriptor(newOwner == null ? ctx.targets : List.of(newOwner), name, newDesc, ctx.forge) : null;
+        if (known != null) newDesc = known;
         if (newOwner != null && newOwner.equals(owner) && name.equals(origName) && newDesc.equals(desc)) return spec;
         ctx.st.stringsMoved++;
         return (newOwner == null ? "" : "L" + newOwner + ";") + name + newDesc;
+    }
+
+    /**
+     * {@code desc} with the layer's facades of the Forge classes 1.21.1 lacks, when a row of {@code mixin-targets.tsv} knows the old method by it (the
+     * registry and its manager that Forge's block callbacks were handed); null otherwise: a selector keeps those classes' own names.
+     */
+    private static String facadeDescriptor(java.util.Collection<String> owners, String name, String desc, java.util.function.UnaryOperator<String> forge) {
+        StringBuilder out = new StringBuilder();
+        for (int i = 0; i < desc.length(); i++) {
+            int semi = desc.charAt(i) == 'L' ? desc.indexOf(';', i) : -1;
+            if (semi < 0) {
+                out.append(desc.charAt(i));
+                continue;
+            }
+            String cls = desc.substring(i + 1, semi);
+            out.append('L').append(cls.startsWith("net/minecraftforge/") ? forge.apply(cls) : cls).append(';');
+            i = semi;
+        }
+        String facades = out.toString();
+        if (facades.equals(desc)) return null;
+        for (String o : owners) if (org.kylebeep.legacyconnector.loader.transform.mixin1201.TargetRemap.method(o, name, facades, List.of()) != null) return facades;
+        return null;
     }
 
     /**

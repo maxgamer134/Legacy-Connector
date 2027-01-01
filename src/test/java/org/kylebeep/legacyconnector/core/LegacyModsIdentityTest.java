@@ -11,7 +11,11 @@ class LegacyModsIdentityTest {
     private static Field field(String name)throws Exception{var f=LegacyMods.class.getDeclaredField(name);f.setAccessible(true);return f;}
     @SuppressWarnings("unchecked") private static void withMods(List<LegacyModRecord> mods,Runnable proof)throws Exception{
         var all=(List<LegacyModRecord>)field("MODS").get(null);var byId=(Map<String,LegacyModRecord>)field("BY_LEGACY_ID").get(null);var previous=new ArrayList<>(all);var ids=new HashMap<>(byId);
-        try{all.clear();byId.clear();for(var mod:mods)LegacyMods.add(mod);proof.run();}finally{all.clear();all.addAll(previous);byId.clear();byId.putAll(ids);}
+        try{all.clear();byId.clear();for(var mod:mods)LegacyMods.add(mod);proof.run();}finally{all.clear();all.addAll(previous);byId.clear();byId.putAll(ids);ModOrderForTests.forget();}
+    }
+    @Test void theListHasOneOrderHoweverTheModsArrive()throws Exception{
+        var expansion=mod("1.7.10","ThermalExpansion","");var core=mod("1.7.10","CoFHCore","");var arsenal=mod("1.7.10","RedstoneArsenal","");var old=mod("1.12.2","cofhcore","");
+        for(var arriving:List.of(List.of(expansion,arsenal,old,core),List.of(core,old,expansion,arsenal),List.of(old,core,arsenal,expansion)))withMods(arriving,()->assertEquals(List.of(core,old,arsenal,expansion),LegacyMods.all()));
     }
     @Test void bothCopiesRunAndDependenciesResolveWithinTheirOwnVersion()throws Exception{
         var beta=mod("b1.7.3","Shared","");var forge=mod("1.7.10","shared","");var betaConsumer=mod("b1.7.3","aaa","after:shared");var forgeConsumer=mod("1.7.10","AAA","required-after:Shared");
@@ -20,6 +24,10 @@ class LegacyModsIdentityTest {
     @Test void exactForwardedVersionWinsBeforeCompatibleFamily()throws Exception{
         var old=mod("1.6.4","Shared","");var current=mod("1.7.10","shared","");
         withMods(List.of(old,current),()->{assertEquals(2,LegacyMods.ordered().size());assertSame(old,LegacyMods.byLegacyId("shared","1.6.4"));assertSame(current,LegacyMods.byLegacyId("shared","1.7.10"));assertSame(current,LegacyMods.byLegacyId("shared","1.5.2"));});
+    }
+    @Test void theNewerOfTwoVersionsAnswersHoweverTheyArrive()throws Exception{
+        var older=mod("1.6.4","Shared","");var newer=mod("1.7.10","shared","");
+        for(var arriving:List.of(List.of(older,newer),List.of(newer,older)))withMods(arriving,()->{assertSame(newer,LegacyMods.byLegacyId("shared"));assertSame(newer,LegacyMods.byLegacyId("shared","1.5.2"));assertSame(older,LegacyMods.byLegacyId("shared","1.6.4"));});
     }
     @Test void existingSameVersionDuplicateAndDependencySemanticsStayStable()throws Exception{
         var previous=mod("1.7.10","shared","");var latest=mod("1.7.10","SHARED","");var user=mod("1.7.10","aaa","after:shared@1.0");
@@ -134,5 +142,18 @@ class LegacyModsIdentityTest {
         var user=mod("1.7.10","aaa_user","after:ccc_mid");var silent=mod("1.7.10","bbb_silent","");var mid=mod("1.7.10","ccc_mid","required-after:ddd_base");var base=mod("1.7.10","ddd_base","");
         var x=mod("1.7.10","xxx","after:yyy");var y=mod("1.7.10","yyy","after:xxx");
         withMods(List.of(silent,user,y,base,x,mid),()->assertEquals(List.of(base,mid,user,silent,x,y),LegacyMods.ordered()));
+    }
+
+    @Test void theWordsOfAnInstructionComeInAnyOrder()throws Exception{
+        // Just Enough Reactors: after-required:jei; Chisel: required-after-client:ctm (the tests run as a client)
+        org.kylebeep.legacyconnector.GameForTests.boot();
+        for(String how:List.of("after-required","required-after-client","client-after","after-client")){
+            var user=mod("1.12.2","aaa_user",how+":library");var library=mod("1.12.2","library","");
+            withMods(List.of(user,library),()->assertEquals(List.of(library,user),LegacyMods.ordered(),how));
+        }
+        for(String how:List.of("required","after-server")){
+            var user=mod("1.12.2","aaa_user",how+":library");var library=mod("1.12.2","library","");
+            withMods(List.of(user,library),()->assertEquals(List.of(user,library),LegacyMods.ordered(),how));
+        }
     }
 }

@@ -11,9 +11,11 @@ import org.kylebeep.legacyconnector.BlocksLevel;
 import org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge;
 
 /** A mod's mob with the host it has in the game, for tests. */
-final class HostedMob1710 extends LegacyMobHost implements org.kylebeep.legacyconnector.core.perf.LegacySlot {
+public final class HostedMob1710 extends LegacyMobHost implements org.kylebeep.legacyconnector.core.perf.LegacySlot {
     /** The mixin that gives entities their view slot is not applied in a unit test. */
     private Object view;
+    /** The slot keeps nothing, as with perf.entityViewCache off. */
+    static boolean noSlot;
     float width;
     float height;
 
@@ -22,7 +24,7 @@ final class HostedMob1710 extends LegacyMobHost implements org.kylebeep.legacyco
         super((EntityType) EntityType.ZOMBIE, level, null);
     }
 
-    static <T extends Entity> T of(Class<T> type) throws ReflectiveOperationException {
+    public static <T extends Entity> T of(Class<T> type) throws ReflectiveOperationException {
         return in(type, BlocksLevel.of(Map.of()));
     }
 
@@ -49,6 +51,14 @@ final class HostedMob1710 extends LegacyMobHost implements org.kylebeep.legacyco
         this.height = height;
     }
 
+    /** Leaves out the modern game's own part of the living update, which wants a whole world. */
+    boolean still;
+
+    @Override
+    public void mcc$superAiStep() {
+        if (!still) super.mcc$superAiStep();
+    }
+
     @Override
     public Object legacyconnector$slot1710() {
         return view;
@@ -56,6 +66,6 @@ final class HostedMob1710 extends LegacyMobHost implements org.kylebeep.legacyco
 
     @Override
     public void legacyconnector$setSlot1710(Object value) {
-        view = value;
+        view = noSlot ? null : value;
     }
 }

@@ -63,6 +63,13 @@ public abstract class TileEntityLockableLoot extends TileEntityLockable implemen
     }
 
     @Override
+    public void mcc$show(net.minecraft.world.level.block.entity.BlockEntity be) {
+        super.mcc$show(be);
+        // the game rolls the table when a player opens its container
+        if (lootTable != null && be instanceof net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity) setLootTable(lootTable, lootTableSeed);
+    }
+
+    @Override
     public ResourceLocation getLootTable() {
         return lootTable;
     }

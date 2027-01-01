@@ -24,14 +24,27 @@ import net.minecraft.world.level.chunk.LevelChunk;
 public final class Round4Compat {
     private Round4Compat() {}
 
-    /** {@code IForgeBlockGetter.getExistingBlockEntity}: the block entity of a loaded chunk, never loading or creating one. */
+    /**
+     * {@code IForgeBlockGetter.getExistingBlockEntity}: the block entity a loaded chunk has, never loading a chunk or creating one. Forge answered on every
+     * thread: a block whose light comes from its block entity is asked by the light engine's. The server's chunk source answers {@code getChunkNow} on its own
+     * thread only, so another one takes the chunk the light engine itself reads, which neither waits nor loads.
+     */
     public static BlockEntity existingBlockEntity(BlockGetter getter, BlockPos pos) {
         if (getter instanceof Level level) {
-            if (!level.hasChunkAt(pos)) return null;
-            LevelChunk chunk = level.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4);
-            return chunk == null ? null : chunk.getBlockEntity(pos, LevelChunk.EntityCreationType.CHECK);
+            int x = pos.getX() >> 4;
+            int z = pos.getZ() >> 4;
+            if (level instanceof net.minecraft.server.level.ServerLevel server && !server.getServer().isSameThread()) {
+                return existingIn(server.getChunkSource().getChunkForLighting(x, z), pos);
+            }
+            return level.hasChunk(x, z) ? existingIn(level.getChunkSource().getChunkNow(x, z), pos) : null;
         }
-        return getter.getBlockEntity(pos);
+        return getter instanceof LevelChunk || getter instanceof net.minecraft.world.level.chunk.ImposterProtoChunk ? existingIn(getter, pos) : getter.getBlockEntity(pos);
+    }
+
+    /** Forge read the chunk's map as it is: nothing is taken out of it or made, whichever thread asks. */
+    static BlockEntity existingIn(BlockGetter chunk, BlockPos pos) {
+        LevelChunk full = chunk instanceof LevelChunk c ? c : chunk instanceof net.minecraft.world.level.chunk.ImposterProtoChunk p ? p.getWrapped() : null;
+        return full == null ? null : full.getBlockEntities().get(pos);
     }
 
     /** {@code MapItem.getMapId(stack)}: the map number, or null when the stack carries none (the id is a component in 1.21.1). */
@@ -151,7 +164,7 @@ public final class Round4Compat {
     /** {@code item.appendHoverText(stack, level, lines, flag)}: 1.21.1 takes a tooltip context (the level is all a 1.20.1 caller can give). */
     public static void itemAppendHoverText(net.minecraft.world.item.Item item, ItemStack stack, Level level, java.util.List<net.minecraft.network.chat.Component> lines,
                                            net.minecraft.world.item.TooltipFlag flag) {
-        item.appendHoverText(stack, level == null ? net.minecraft.world.item.Item.TooltipContext.EMPTY : net.minecraft.world.item.Item.TooltipContext.of(level), lines, flag);
+        item.appendHoverText(stack, BridgeHelpers.tooltipContext(level), lines, flag);
     }
 
     /** {@code ItemUtils.onContainerDestroyed(entity, stacks)}: takes the stacks as an iterable now. */
@@ -271,7 +284,12 @@ public final class Round4Compat {
         return entity.getLootTable().location();
     }
 
-    /** {@code super.getLootTable()} and {@code super.getDefaultLootTable()} of a mod's entity: the default table of its type, as the id 1.20.1 returned. */
+    /** What {@code super.getLootTable()} and {@code super.getDefaultLootTable()} of a mod's entity got from the parent, as the id 1.20.1 returned. */
+    public static Object tableName(net.minecraft.resources.ResourceKey<?> table) {
+        return table.location();
+    }
+
+    /** {@code super.getDefaultLootTable()} of an entity that is no mob: the default table of its type. */
     public static net.minecraft.resources.ResourceLocation superLootTableLocation(LivingEntity entity) {
         return entity.getType().getDefaultLootTable().location();
     }

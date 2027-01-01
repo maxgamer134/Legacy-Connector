@@ -48,8 +48,9 @@ public final class HudEvents1710 {
     private static boolean renderTickEndPosted;
 
     public static void register() {
+        ReplacedHud1710.enable();
         HudParts.register(NeoForge.EVENT_BUS);
-        registerLayers();
+        registerLayers(NeoForge.EVENT_BUS);
         CameraOverlays.add(NeoForge.EVENT_BUS, new Camera());
         registerText();
         NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOW, (net.neoforged.neoforge.client.event.RenderFrameEvent.Pre e) -> {
@@ -66,11 +67,9 @@ public final class HudEvents1710 {
             GuiIngameForge.renderHealthMount = hud.mount();
             GuiIngameForge.renderFood = !hud.mount();
             GuiIngameForge.renderJumpBar = hud.jump();
-            if (!wants(RenderGameOverlayEvent.Pre.class)) return;
-            var held = heldName();
-            var name = HeldNames1710.before(held);
-            if (post(e.getGuiGraphics(), e.getPartialTick().getGameTimeDeltaPartialTick(false), ElementType.ALL, false)) e.setCanceled(true);
-            HeldNames1710.after(held, name);
+            debugCancelled = false;
+            // a mod's HUD posts its own events
+            if (!ReplacedHud1710.inUse() && preAll(e.getGuiGraphics(), e.getPartialTick().getGameTimeDeltaPartialTick(false))) e.setCanceled(true);
         });
         // 1.7.10 posted RenderTickEvent END and the ALL overlay after the whole HUD: lowest priority and a raised depth keep legacy
         // overlays (ChromatiCraft's progress cards, Thaumcraft's warp text) above the HUD of modern mods (minimaps draw at a raised z).
@@ -78,7 +77,7 @@ public final class HudEvents1710 {
             e.getGuiGraphics().pose().pushPose();
             e.getGuiGraphics().pose().translate(0, 0, LEGACY_OVERLAY_Z);
             try {
-                postEnd(e);
+                end(e);
             } finally {
                 e.getGuiGraphics().pose().popPose();
             }
@@ -97,6 +96,16 @@ public final class HudEvents1710 {
         });
     }
 
+    /** The event before the whole HUD; whether a handler cancelled it. */
+    static boolean preAll(GuiGraphics graphics, float partial) {
+        if (!wants(RenderGameOverlayEvent.Pre.class)) return false;
+        var held = heldName();
+        var name = HeldNames1710.before(held);
+        boolean cancelled = post(graphics, partial, ElementType.ALL, false);
+        HeldNames1710.after(held, name);
+        return cancelled;
+    }
+
     /** The stack whose name is above the hotbar, or null. */
     private static net.minecraft.world.item.ItemStack heldName() {
         var held = legacyconnector.v1_7_10.net.minecraft.client.gui.GuiIngame.mcc$get$highlightingItemStack(null);
@@ -112,13 +121,30 @@ public final class HudEvents1710 {
         org.kylebeep.legacyconnector.v1_7_10.bridge.EventBridge1710.renderTick(legacyconnector.v1_7_10.cpw.mods.fml.common.gameevent.TickEvent.Phase.END, partial, graphics);
     }
 
+    /** A handler cancelled the DEBUG element: 1.7.10 still posted the text, with empty lists, and Post(TEXT). */
+    private static boolean debugCancelled;
+
+    /** An event posted from within a mod's HUD: in the GL state that HUD is in. Whether it was cancelled. */
+    public static boolean fireDirect(RenderGameOverlayEvent event) {
+        try {
+            return MinecraftForge.EVENT_BUS.post(event);
+        } catch (RuntimeException | LinkageError ex) {
+            failed(ex);
+            return false;
+        }
+    }
+
+    /** After the HUD. A mod's own HUD has posted its text and its end itself: the tick's end alone is left. */
+    private static void end(RenderGuiEvent.Post e) {
+        if (!ReplacedHud1710.endedItself()) postEnd(e);
+        else if (net.minecraft.client.Minecraft.getInstance().screen == null) postTickEnd(e.getGuiGraphics(), e.getPartialTick().getGameTimeDeltaPartialTick(false));
+    }
+
     private static void postEnd(RenderGuiEvent.Post e) {
         {
-            // with a screen open it comes after that screen
-            if (net.minecraft.client.Minecraft.getInstance().screen == null) postTickEnd(e.getGuiGraphics(), e.getPartialTick().getGameTimeDeltaPartialTick(false));
             float partial = e.getPartialTick().getGameTimeDeltaPartialTick(false);
             // with the debug screen open the text is its lines (registerText)
-            if (wants(RenderGameOverlayEvent.Text.class) && !Minecraft.getInstance().getDebugOverlay().showDebugScreen()) {
+            if (wants(RenderGameOverlayEvent.Text.class) && (debugCancelled || !Minecraft.getInstance().getDebugOverlay().showDebugScreen())) {
                 var text = new RenderGameOverlayEvent.Text(root(partial), new ArrayList<>(), new ArrayList<>());
                 if (!post(e.getGuiGraphics(), text)) HudParts.drawText1710(e.getGuiGraphics(), Minecraft.getInstance().font, text.left, text.right);
             }
@@ -126,6 +152,8 @@ public final class HudEvents1710 {
                 post(e.getGuiGraphics(), partial, ElementType.TEXT, true); // renderHUDText ended with it
                 post(e.getGuiGraphics(), partial, ElementType.ALL, true);
             }
+            // FML ended the render tick when the whole HUD was drawn, the text and the last events included; with a screen open it comes after that screen
+            if (net.minecraft.client.Minecraft.getInstance().screen == null) postTickEnd(e.getGuiGraphics(), partial);
         }
     }
 
@@ -139,9 +167,10 @@ public final class HudEvents1710 {
     private static org.joml.Matrix4f experienceTransform;
     private static ResourceLocation transformed;
 
-    private static void registerLayers() {
+    static void registerLayers(net.neoforged.bus.api.IEventBus bus) {
         // lowest priority: a layer another listener cancels gets no Post, which would leave the pose pushed
-        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST, (RenderGuiLayerEvent.Pre e) -> {
+        bus.addListener(net.neoforged.bus.api.EventPriority.LOWEST, (RenderGuiLayerEvent.Pre e) -> {
+            if (ReplacedHud1710.active()) return;
             float partial = e.getPartialTick().getGameTimeDeltaPartialTick(false);
             boolean heard = wants(RenderGameOverlayEvent.Pre.class);
             ElementType type = LAYERS.get(e.getName());
@@ -158,6 +187,7 @@ public final class HudEvents1710 {
             if (type != null && heard && hud.draws(type.name())) {
                 preTransform = null;
                 if (postWithRows(e.getGuiGraphics(), partial, type, false)) {
+                    if (type == ElementType.DEBUG) debugCancelled = true;
                     cancel(e, type);
                     return;
                 }
@@ -172,7 +202,8 @@ public final class HudEvents1710 {
                 transformed = e.getName();
             }
         });
-        NeoForge.EVENT_BUS.addListener((RenderGuiLayerEvent.Post e) -> {
+        bus.addListener((RenderGuiLayerEvent.Post e) -> {
+            if (ReplacedHud1710.active()) return;
             if (e.getName().equals(transformed)) {
                 e.getGuiGraphics().pose().popPose();
                 transformed = null;
@@ -195,7 +226,8 @@ public final class HudEvents1710 {
         @Override
         public boolean pre(CameraOverlays.Part part, GuiGraphics graphics, net.minecraft.client.DeltaTracker delta, net.minecraft.client.gui.LayeredDraw.Layer layer) {
             ElementType type = type(part);
-            if (type == null) return false;
+            if (ReplacedHud1710.leavesOut(part)) return true;
+            if (type == null || ReplacedHud1710.active()) return false;
             return switchedOff(type) || wants(RenderGameOverlayEvent.Pre.class) && hud.draws(type.name())
                     && HudEvents1710.post(graphics, delta.getGameTimeDeltaPartialTick(false), type, false);
         }
@@ -203,7 +235,7 @@ public final class HudEvents1710 {
         @Override
         public void post(CameraOverlays.Part part, GuiGraphics graphics, net.minecraft.client.DeltaTracker delta, net.minecraft.client.gui.LayeredDraw.Layer layer) {
             ElementType type = type(part);
-            if (type != null && wants(RenderGameOverlayEvent.Post.class) && hud.draws(type.name())) {
+            if (type != null && !ReplacedHud1710.active() && wants(RenderGameOverlayEvent.Post.class) && hud.draws(type.name())) {
                 HudEvents1710.post(graphics, delta.getGameTimeDeltaPartialTick(false), type, true);
             }
         }

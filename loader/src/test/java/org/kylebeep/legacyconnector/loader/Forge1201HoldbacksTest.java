@@ -139,6 +139,17 @@ class Forge1201HoldbacksTest {
         assertTrue(details.get(onAddon).transitive(), "transitive holdback does not clutter the error screen");
     }
 
+    /** AeroBlender's 1.21.1 build moved its classes: a mod for the 1.20.1 one failed on the first of them, so only the 1.20.1 build satisfies it. */
+    @Test
+    void aNativeBuildWithOtherClassesDoesNotSatisfyTheDependency() throws Exception {
+        LegacyJar addon = legacy("skyaddon", toml("javafml", "skyaddon", "aeroblender", "BOTH"));
+        LegacyJar library = legacy("aeroblender", toml("javafml", "aeroblender"));
+        String reason = Forge1201Holdbacks.unmetRequired(List.of(addon), j -> true, Set.of("aeroblender"), j -> Set.of(), true).get(addon);
+        assertNotNull(reason);
+        assertTrue(reason.contains("1.20.1 build"), reason);
+        assertNull(Forge1201Holdbacks.unmetRequired(List.of(addon, library), j -> true, Set.of(), j -> Set.of(), true).get(addon));
+    }
+
     @Test
     void modsOfTheClassPathCountInDevelopmentRunsOnly() throws Exception {
         Path lib = write("biomelib.jar", zip("META-INF/neoforge.mods.toml", "modLoader=\"javafml\"\nloaderVersion=\"[4,)\"\n[[mods]]\nmodId=\"biomelib\"\nversion=\"4\"\n"));

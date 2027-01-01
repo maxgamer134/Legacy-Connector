@@ -235,9 +235,11 @@ public class LegacyBlockItemAdapter extends BlockItem implements LegacyItemHolde
 
     @Override
     public int getBurnTime(ItemStack stack, RecipeType<?> recipeType) {
-        int t = ItemCallbacks.burnTime(stack);
+        // wood and wooden tools first, then the mods' fuel handlers, as 1.7.10; a data pack's word stands for either
+        int wood = ItemCallbacks.woodBurnTime(binding.legacy());
+        int t = wood > 0 ? 0 : ItemCallbacks.burnTime(stack);
         if (t <= 0) t = super.getBurnTime(stack, recipeType);
-        return t > 0 ? t : ItemCallbacks.woodBurnTime(binding.legacy());
+        return t > 0 ? t : wood;
     }
 
     @Override

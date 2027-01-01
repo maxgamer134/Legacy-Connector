@@ -133,7 +133,7 @@ public enum EnumParticleTypes {
             case WATER_BUBBLE -> ParticleTypes.BUBBLE;
             case WATER_SPLASH -> ParticleTypes.SPLASH;
             case WATER_WAKE -> ParticleTypes.FISHING;
-            case SUSPENDED, SUSPENDED_DEPTH -> ParticleTypes.UNDERWATER;
+            case SUSPENDED -> ParticleTypes.UNDERWATER;
             case CRIT -> ParticleTypes.CRIT;
             case CRIT_MAGIC -> ParticleTypes.ENCHANTED_HIT;
             case SMOKE_NORMAL -> ParticleTypes.SMOKE;
@@ -147,7 +147,7 @@ public enum EnumParticleTypes {
             case DRIP_LAVA -> ParticleTypes.DRIPPING_LAVA;
             case VILLAGER_ANGRY -> ParticleTypes.ANGRY_VILLAGER;
             case VILLAGER_HAPPY -> ParticleTypes.HAPPY_VILLAGER;
-            case TOWN_AURA -> ParticleTypes.MYCELIUM;
+            case TOWN_AURA, SUSPENDED_DEPTH -> ParticleTypes.MYCELIUM; // one particle class in 1.12.2
             case NOTE -> ParticleTypes.NOTE;
             case PORTAL -> ParticleTypes.PORTAL;
             case ENCHANTMENT_TABLE -> ParticleTypes.ENCHANT;

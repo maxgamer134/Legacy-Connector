@@ -884,12 +884,43 @@ public class Biome extends IForgeRegistryEntry.Impl<Biome> {
         flowers.add(new FlowerEntry(state, weight));
     }
 
+    /** A biome of the game: its flowers before any mod touched them, else null. */
+    private List<Object> mcc$firstFlowers;
+
+    /** Called once for each of the game's biomes, when it is made. */
+    public void mcc$noteFlowers() {
+        mcc$firstFlowers = List.copyOf(flowers);
+    }
+
+    public boolean mcc$flowersChanged() {
+        return mcc$firstFlowers != null && !mcc$firstFlowers.equals(flowers);
+    }
+
+    /**
+     * {@link #plantFlower} in a biome of the game: false, and nothing planted, when the flower drawn is one of the game's own and
+     * the game may choose for itself. A biome a mod took one of them from gets the drawn one.
+     */
+    public boolean mcc$plantAdded(legacyconnector.v1_12_2.net.minecraft.world.World world, java.util.Random rand, legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos pos) {
+        if (!mcc$flowersChanged()) return false;
+        FlowerEntry f = mcc$drawFlower(rand);
+        if (f != null && mcc$firstFlowers.contains(f) && flowers.containsAll(mcc$firstFlowers)) return false;
+        mcc$plant(f, world, pos);
+        return true;
+    }
+
     /** Places a flower (bonemeal on grass): a weighted pick from {@link #flowers}, where it can stay; a biome without flowers has none to place. */
     public void plantFlower(legacyconnector.v1_12_2.net.minecraft.world.World world, java.util.Random rand, legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos pos) {
+        mcc$plant(mcc$drawFlower(rand), world, pos);
+    }
+
+    private FlowerEntry mcc$drawFlower(java.util.Random rand) {
         List<FlowerEntry> entries = new ArrayList<>();
         for (Object o : flowers) if (o instanceof FlowerEntry f) entries.add(f);
-        if (entries.isEmpty()) return;
-        IBlockState state = legacyconnector.v1_12_2.net.minecraft.util.WeightedRandom.getRandomItem(rand, entries).state;
+        return entries.isEmpty() ? null : legacyconnector.v1_12_2.net.minecraft.util.WeightedRandom.getRandomItem(rand, entries);
+    }
+
+    private static void mcc$plant(FlowerEntry flower, legacyconnector.v1_12_2.net.minecraft.world.World world, legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos pos) {
+        IBlockState state = flower == null ? null : flower.state;
         if (state == null || state.getBlock() instanceof legacyconnector.v1_12_2.net.minecraft.block.BlockBush b && !b.canBlockStay(world, pos, state)) return;
         world.setBlockState(pos, state, 3);
     }
@@ -1014,7 +1045,7 @@ public class Biome extends IForgeRegistryEntry.Impl<Biome> {
     /** The swamp oak (vines hanging, roots in water) swamp biomes grow. */
     protected static final legacyconnector.v1_12_2.net.minecraft.world.gen.feature.WorldGenSwamp SWAMP_FEATURE = new legacyconnector.v1_12_2.net.minecraft.world.gen.feature.WorldGenSwamp();
     protected static final legacyconnector.v1_12_2.net.minecraft.world.gen.feature.WorldGenBigTree BIG_TREE_FEATURE = new legacyconnector.v1_12_2.net.minecraft.world.gen.feature.WorldGenBigTree(false);
-    protected static final legacyconnector.v1_12_2.net.minecraft.world.gen.feature.WorldGenDoublePlant DOUBLE_PLANT_GENERATOR = new legacyconnector.v1_12_2.net.minecraft.world.gen.feature.WorldGenDoublePlant();
+    protected static final legacyconnector.v1_12_2.net.minecraft.world.gen.feature.WorldGenDoublePlant DOUBLE_PLANT_GENERATOR = legacyconnector.v1_12_2.net.minecraft.world.gen.feature.WorldGenDoublePlant.mcc$shared();
 
     /** A random tree generator: big oaks one time in ten, else small oaks (vanilla's default). */
     public legacyconnector.v1_12_2.net.minecraft.world.gen.feature.WorldGenAbstractTree getRandomTreeFeature(java.util.Random rand) {

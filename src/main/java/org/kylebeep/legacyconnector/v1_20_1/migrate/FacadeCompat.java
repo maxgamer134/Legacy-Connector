@@ -262,11 +262,23 @@ public final class FacadeCompat {
             return id + " " + net.minecraft.commands.arguments.blocks.BlockStateParser.serialize(b.getState());
         }
         if (options instanceof net.minecraft.core.particles.ItemParticleOption i) {
-            return id + " " + net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(i.getItem().getItem());
+            net.minecraft.nbt.CompoundTag tag = ItemStackNbt.getTag(i.getItem());
+            return id + " " + net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(i.getItem().getItem()) + (tag == null ? "" : tag.toString());
         }
         if (options instanceof net.minecraft.core.particles.DustParticleOptions d) {
             var c = d.getColor();
             return String.format(java.util.Locale.ROOT, "%s %.2f %.2f %.2f %.2f", id, c.x(), c.y(), c.z(), d.getScale());
+        }
+        if (options instanceof net.minecraft.core.particles.DustColorTransitionOptions d) {
+            var from = d.getFromColor();
+            var to = d.getToColor();
+            return String.format(java.util.Locale.ROOT, "%s %.2f %.2f %.2f %.2f %.2f %.2f %.2f", id, from.x(), from.y(), from.z(), d.getScale(), to.x(), to.y(), to.z());
+        }
+        if (options instanceof net.minecraft.core.particles.SculkChargeParticleOptions s) return String.format(java.util.Locale.ROOT, "%s %.2f", id, s.roll());
+        if (options instanceof net.minecraft.core.particles.ShriekParticleOption s) return String.format(java.util.Locale.ROOT, "%s %d", id, s.getDelay());
+        if (options instanceof net.minecraft.core.particles.VibrationParticleOption v) {
+            var at = v.getDestination().getPosition(null).orElse(null);   // without a level only a block destination has a position
+            if (at != null) return String.format(java.util.Locale.ROOT, "%s %.2f %.2f %.2f %d", id, at.x(), at.y(), at.z(), v.getArrivalInTicks());
         }
         return id;
     }

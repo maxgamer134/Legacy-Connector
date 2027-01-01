@@ -123,6 +123,7 @@ public class EntityFX extends Entity {
         mcc$set$motionY(this, mcc$get$motionY(this) - 0.04 * particleGravity);
         moveEntity(mcc$get$motionX(this), mcc$get$motionY(this), mcc$get$motionZ(this));
         setVelocity(mcc$get$motionX(this) * 0.98, mcc$get$motionY(this) * 0.98, mcc$get$motionZ(this) * 0.98);
+        mcc$groundFriction();
     }
 
     /** Draws a camera-facing quad (the rotation arguments are the legacy camera basis). */
@@ -153,11 +154,14 @@ public class EntityFX extends Entity {
         return 0;
     }
 
+    /** 1.7.10 asked for the layer and threw for a wrong one; older versions, whose particles come here too, took any. */
     public void setParticleIcon(IIcon icon) {
+        if (getFXLayer() != 1) getFXLayer();
         this.particleIcon = icon;
     }
 
     public void setParticleTextureIndex(int index) {
+        getFXLayer();
         particleTextureIndexX = index % 16;
         particleTextureIndexY = index / 16;
     }

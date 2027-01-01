@@ -104,7 +104,7 @@ final class Forge1201Events {
 
         static void register() {
             if (!available(EVENT)) {
-                LootingLevels1201.activate();
+                LootingLevels1201.activate(Looting::ask);
                 org.slf4j.LoggerFactory.getLogger("LegacyConnector").info(
                         "This NeoForge build has no {} (added in 21.1.263): the layer's own hooks ask 1.20.1 mods' LootingLevelEvent listeners.", EVENT);
                 return;

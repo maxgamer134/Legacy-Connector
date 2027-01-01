@@ -223,4 +223,31 @@ class OldStacks1122Test {
         assertEquals(3, now.getInt("ItemRotation"));
         assertSame(now, present(cart.chest, new NBTTagCompound(now)), "converted once");
     }
+
+    /** A mod reads a player's file and puts what it finds there into something else (a grave, a cart, a backpack). */
+    @Test
+    void entriesOfAPlayersFileElsewhere() throws Exception {
+        var registries = org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.registries();
+        var player = new CompoundTag();
+        player.putInt("DataVersion", net.minecraft.SharedConstants.getCurrentVersion().getDataVersion().getVersion());
+        player.putInt("playerGameType", 0);
+        var items = new net.minecraft.nbt.ListTag();
+        items.add(modernSword(7).save(registries));
+        items.add(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND, 5).save(registries));
+        for (int i = 0; i < 2; i++) items.getCompound(i).putByte("Slot", (byte) i);
+        player.put("Inventory", items);
+        var bytes = new java.io.ByteArrayOutputStream();
+        net.minecraft.nbt.NbtIo.writeCompressed(player, bytes);
+        var read = legacyconnector.v1_12_2.net.minecraft.nbt.CompressedStreamTools.readCompressed(new java.io.ByteArrayInputStream(bytes.toByteArray())).getTagList("Inventory", 10);
+        read.getCompoundTagAt(1).setByte("Count", (byte) 33);
+        var tag = new NBTTagCompound();
+        tag.setTag("Items", read);
+        var cart = Cart.make();
+        cart.readFromNBT(tag);
+        assertEquals(7, cart.chest.getItem(0).getDamageValue());
+        assertSame(net.minecraft.world.item.Items.IRON_SWORD, cart.chest.getItem(0).getItem());
+        assertSame(net.minecraft.world.item.Items.DIAMOND, cart.chest.getItem(1).getItem());
+        assertEquals(33, cart.chest.getItem(1).getCount());
+        assertEquals(33, read.getCompoundTagAt(1).getByte("Count"), "the mod's tag is not changed");
+    }
 }

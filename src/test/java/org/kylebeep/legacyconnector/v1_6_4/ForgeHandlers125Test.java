@@ -21,11 +21,26 @@ import legacyconnector.v1_7_10.net.minecraftforge.event.entity.minecart.Minecart
 import legacyconnector.v1_7_10.net.minecraftforge.event.entity.player.PlayerDestroyItemEvent;
 import legacyconnector.v1_7_10.net.minecraftforge.event.entity.player.PlayerSleepInBedEvent;
 import legacyconnector.v1_7_10.net.minecraftforge.event.entity.player.UseHoeEvent;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.kylebeep.legacyconnector.util.BusAsItWas1710;
 
 /** Forge 3.x's handler interfaces dispatch through the shim's event of the same purpose: fake handlers registered, events posted on the shim's bus. */
 class ForgeHandlers125Test {
     private static final legacyconnector.v1_7_10.cpw.mods.fml.common.eventhandler.EventBus BUS = legacyconnector.v1_7_10.net.minecraftforge.common.MinecraftForge.EVENT_BUS;
+
+    private BusAsItWas1710 bus;
+
+    @BeforeEach
+    void bus() {
+        bus = BusAsItWas1710.now();
+    }
+
+    @AfterEach
+    void withoutTheHandlers() {
+        bus.restore();
+    }
 
     @Test
     void sleepHandlerRefusesThroughTheEventResult() {

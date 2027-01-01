@@ -41,8 +41,9 @@ class FrameRenderers1710Test {
 
     @Test
     void theFrameRendererHasItsBackgroundIcon() {
-        // icons are named by the game's sprite: itemframe_background is block/item_frame now
-        assertEquals("minecraft:block/item_frame", RenderItemFrame.INSTANCE.field_94147_f.getIconName());
+        // drawn with the game's sprite: itemframe_background is block/item_frame now
+        assertEquals("minecraft:block/item_frame", RenderItemFrame.INSTANCE.field_94147_f.mcc$modernName());
+        assertEquals("itemframe_background", RenderItemFrame.INSTANCE.field_94147_f.getIconName());
     }
 
     @Test

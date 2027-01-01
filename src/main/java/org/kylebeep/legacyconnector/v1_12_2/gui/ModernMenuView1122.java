@@ -14,11 +14,22 @@ import org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122;
 public interface ModernMenuView1122 {
     AbstractContainerMenu mcc$modern();
 
+    /** Whether the container only shows {@code open}: its clicks and what the server sends are that menu's. */
+    static boolean shows(Object container, AbstractContainerMenu open) {
+        return open != null && container instanceof ModernMenuView1122 view && view.mcc$modern() == open;
+    }
+
     /** Adds views for modern slots added since the last call (menus add slots in their constructors, a few later). */
     void mcc$sync();
 
     /** Runs the view's detectAndSendChanges when a legacy listener was added to it. */
     void mcc$tickListeners();
+
+    /**
+     * An old screen over this container opens or closes. A window whose slots the game has moved since puts them where the old screen draws them, and back:
+     * the game's own window is announced to mods with the same container and needs its own places.
+     */
+    default void mcc$oldScreen(boolean open) {}
 
     static net.minecraft.world.entity.player.Player modern(EntityPlayer player) {
         return player != null && player.mcc$entity instanceof net.minecraft.world.entity.player.Player p ? p : null;

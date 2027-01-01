@@ -225,6 +225,12 @@ public final class LegacyRenderTypes extends RenderType {
                     .setLayeringState(VIEW_OFFSET_Z_LAYERING)
                     .createCompositeState(true)));
 
+    /** What the game draws armour with, a little nearer to the viewer ({@link RenderContext#setOverSkin}). */
+    static void nearer(boolean on) {
+        if (on) VIEW_OFFSET_Z_LAYERING.setupRenderState();
+        else VIEW_OFFSET_Z_LAYERING.clearRenderState();
+    }
+
     public static RenderType armorTranslucent(ResourceLocation texture) {
         return ARMOR_TRANSLUCENT.apply(texture);
     }

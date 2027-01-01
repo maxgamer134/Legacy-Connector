@@ -5,7 +5,7 @@ import legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound;
 /** 1.12.2's comparator tile entity: the signal it outputs. A comparator of the game is seen through a view of its output. */
 public class TileEntityComparator extends TileEntity {
     private int outputSignal;
-    private final net.minecraft.world.level.block.entity.ComparatorBlockEntity mcc$comparator;
+    private net.minecraft.world.level.block.entity.ComparatorBlockEntity mcc$comparator;
 
     public TileEntityComparator() {
         this.mcc$comparator = null;
@@ -14,6 +14,13 @@ public class TileEntityComparator extends TileEntity {
     /** A view of a game comparator. */
     public TileEntityComparator(net.minecraft.world.level.block.entity.ComparatorBlockEntity comparator) {
         this.mcc$comparator = comparator;
+    }
+
+    @Override
+    public void mcc$show(net.minecraft.world.level.block.entity.BlockEntity be) {
+        super.mcc$show(be);
+        if (!(be instanceof net.minecraft.world.level.block.entity.ComparatorBlockEntity comparator)) return;
+        mcc$comparator = comparator;
     }
 
     @Override
@@ -26,7 +33,7 @@ public class TileEntityComparator extends TileEntity {
     @Override
     public void readFromNBT(NBTTagCompound compound) {
         super.readFromNBT(compound);
-        outputSignal = compound.getInteger("OutputSignal");
+        setOutputSignal(compound.getInteger("OutputSignal"));
     }
 
     public int getOutputSignal() {

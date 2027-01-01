@@ -238,7 +238,7 @@ public class BlockChest extends BlockContainer {
         ILockableContainer out = chest;
         for (EnumFacing f : EnumFacing.Plane.HORIZONTAL) {
             BlockPos p = pos.offset(f);
-            if (worldIn.getBlockState(p).getBlock() != this) continue;
+            if (worldIn.getBlockState(p).getBlock() != this || !mcc$joined(worldIn.mcc$access(), pos, p)) continue;
             if (!allowBlocking && isBlocked(worldIn, p)) return null;
             TileEntity other = worldIn.getTileEntity(p);
             if (other instanceof TileEntityChest otherChest) {
@@ -247,6 +247,17 @@ public class BlockChest extends BlockContainer {
             }
         }
         return out;
+    }
+
+    /** Whether two neighbouring chests of one block make a double chest: always for a mod's own, as the present game placed them for its own. */
+    public static boolean mcc$joined(net.minecraft.world.level.BlockGetter level, BlockPos one, BlockPos other) {
+        if (level == null) return true;
+        var at = new net.minecraft.core.BlockPos(one.getX(), one.getY(), one.getZ());
+        var state = level.getBlockState(at);
+        if (!(state.getBlock() instanceof net.minecraft.world.level.block.ChestBlock) || !state.hasProperty(net.minecraft.world.level.block.ChestBlock.TYPE)) return true;
+        if (state.getValue(net.minecraft.world.level.block.ChestBlock.TYPE) == net.minecraft.world.level.block.state.properties.ChestType.SINGLE) return false;
+        var half = at.relative(net.minecraft.world.level.block.ChestBlock.getConnectedDirection(state));
+        return half.getX() == other.getX() && half.getY() == other.getY() && half.getZ() == other.getZ();
     }
 
     @Override

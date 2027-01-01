@@ -65,7 +65,7 @@ public class ItemPotion extends legacyconnector.v1_7_10.net.minecraft.item.Item 
             case "overlay" -> "potion_overlay";
             default -> null;
         };
-        return texture == null ? null : IconHolder.ICONS.registerIcon("minecraft:" + texture);
+        return texture == null ? null : IconHolder.ICONS.mcc$vanillaIcon(texture);
     }
 
     private static final class IconHolder {

@@ -98,7 +98,16 @@ public final class Mc1201Hierarchy {
         // the call rows of the host's version of that library apply (one bundled JOML in a set kept every other jar's JOML rows from matching)
         if (LegacyJarTransformer.isProvidedLibrary(node.name)) return this;
         mod.put(node.name, node);
+        uploadsMatrices = null;
         return this;
+    }
+
+    private Boolean uploadsMatrices;
+
+    /** Whether a class of the jar gives matrices to GL itself ({@link RawPose1201Pass}). */
+    boolean uploadsMatrices() {
+        if (uploadsMatrices == null) uploadsMatrices = mod.values().stream().anyMatch(RawPose1201Pass::uploads);
+        return uploadsMatrices;
     }
 
     private static Map<String, McClass> mc() {
@@ -320,6 +329,25 @@ public final class Mc1201Hierarchy {
             owner = vanilla == null ? null : vanilla.superName();
         }
         return false;
+    }
+
+    /**
+     * Whether a static field named through {@code owner} is one a class of the mod or of a peer jar declares: the JVM looks in the class, then in its
+     * interfaces, then in its parent, and takes the first of that name and type. A mod's own constant hides the game's of the same name.
+     */
+    boolean ownStatic(String owner, String name, String desc) {
+        return ownStatic(owner, name, desc, 0);
+    }
+
+    private boolean ownStatic(String owner, String name, String desc, int depth) {
+        if (owner == null || depth > 64) return false; // bounded: see declaredByModOrPeer
+        ClassNode local = mod.get(owner);
+        var peer = local == null ? peers.get(owner) : null;
+        if (local == null && peer == null) return false;
+        if (local != null ? local.fields.stream().anyMatch(f -> f.name.equals(name) && f.desc.equals(desc)) : peer.hasField(name, desc)) return true;
+        List<String> interfaces = local != null ? local.interfaces : peer.interfaces;
+        if (interfaces != null) for (String i : interfaces) if (ownStatic(i, name, desc, depth + 1)) return true;
+        return ownStatic(local != null ? superOf(local) : peer.superName, name, desc, depth + 1);
     }
 
     /** True when a class of the mod (or a peer jar) on the way up from {@code owner} declares the field itself: it is not Minecraft's. */
@@ -550,6 +578,7 @@ public final class Mc1201Hierarchy {
             Map.entry(MIG + "LegacyCommandRuntimeException", "java/lang/RuntimeException"),
             Map.entry(MIG + "BlueprintCompat$BewlrBlockItem", "net/minecraft/world/item/BlockItem"),
             Map.entry(MIG + "MoonlightCompat$FuelBlockItem", "net/minecraft/world/item/BlockItem"),
+            Map.entry(MIG + "MoonlightCompat$FuelItem", "net/minecraft/world/item/Item"),
             Map.entry(MIG + "FarmersDelightCompat$KelpRollItem", "net/minecraft/world/item/Item"),
             Map.entry(MIG + "MutilCompat$ToggleableSlot", "net/neoforged/neoforge/items/SlotItemHandler"),
             Map.entry(MIG + "LegacySimpleCriterionTrigger", "net/minecraft/advancements/critereon/SimpleCriterionTrigger"),
@@ -608,6 +637,22 @@ public final class Mc1201Hierarchy {
         if (host != null) return host.isInterface();
         NativeClasses1201.Info info = NativeClasses1201.info(name);
         return info != null ? Boolean.valueOf(info.isInterface()) : loaderKind(name);
+    }
+
+    /**
+     * Whether a class of another package may name {@code name}, only where that is known: null for a class of no known jar. The class list of the game holds no
+     * access flags and its classes count as public: read from the 1.21.1 jar, no client class has a base class that is not, but ten private to client code.
+     */
+    Boolean exactPublic(String name) {
+        ClassNode n = mod.get(name);
+        if (n != null) return (n.access & org.objectweb.asm.Opcodes.ACC_PUBLIC) != 0;
+        if (mc().containsKey(name)) return true;
+        var p = peers.get(name);
+        if (p == null && shim != null) p = shim.get(name);
+        if (p != null) return (p.access & org.objectweb.asm.Opcodes.ACC_PUBLIC) != 0;
+        if (standInSupers().containsKey(name)) return true;
+        NativeClasses1201.Info info = NativeClasses1201.info(name);
+        return info == null ? null : Boolean.valueOf(info.isPublic());
     }
 
     private static final Map<String, java.util.Optional<Boolean>> LOADER_KINDS = new java.util.concurrent.ConcurrentHashMap<>();
@@ -1095,6 +1140,21 @@ public final class Mc1201Hierarchy {
             c = sup;
         }
         return null;
+    }
+
+    /** Whether loading the class loads a client class of the game: it is one, or a known link of its superclass chain is. */
+    boolean needsClientClass(String name) {
+        String c = name;
+        for (int guard = 0; guard < 64 && c != null; guard++) {
+            if (ClientClassLinks1201.isClientClass(c)) return true;
+            ClassNode n = mod.get(c);
+            if (n != null) c = superOf(n);
+            else if (mc().containsKey(c)) c = mc().get(c).superName();
+            else if (peers.containsKey(c)) c = peers.get(c).superName;
+            else if (standInSupers().containsKey(c)) c = standInSupers().get(c);
+            else c = nativeSuper(c);
+        }
+        return false;
     }
 
     /** Whether {@code target} is a link of the superclass chain of {@code from}, walking the known links (the class names of the unknown end count). */

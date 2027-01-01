@@ -3,6 +3,8 @@ package legacyconnector.v1_7_10.mcp.mobius.waila.api;
 import legacyconnector.v1_7_10.net.minecraft.entity.Entity;
 import legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayer;
 import legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound;
+import legacyconnector.v1_7_10.net.minecraft.util.MovingObjectPosition;
+import legacyconnector.v1_7_10.net.minecraft.util.Vec3;
 import legacyconnector.v1_7_10.net.minecraft.world.World;
 
 public interface IWailaEntityAccessor {
@@ -11,6 +13,10 @@ public interface IWailaEntityAccessor {
     EntityPlayer getPlayer();
 
     Entity getEntity();
+
+    MovingObjectPosition getPosition();
+
+    Vec3 getRenderingPosition();
 
     NBTTagCompound getNBTData();
 

@@ -41,6 +41,7 @@ public class EntityPlayerMP extends EntityPlayer implements legacyconnector.v1_1
             legacyconnector.v1_12_2.net.minecraft.server.management.PlayerInteractionManager manager) {
         super(world, profile);
         if (manager != null) mcc$set$interactionManager(this, manager);
+        mcc$set$stepHeight(this, 1.0F);
     }
 
     public EntityPlayerMP(net.minecraft.server.level.ServerPlayer modern) {
@@ -76,7 +77,9 @@ public class EntityPlayerMP extends EntityPlayer implements legacyconnector.v1_1
     public void openGuiHorseInventory(legacyconnector.v1_12_2.net.minecraft.entity.passive.AbstractHorse horse,
             legacyconnector.v1_12_2.net.minecraft.inventory.IInventory inventoryIn) {
         var p = mcc$serverPlayer();
-        if (p != null && horse != null && horse.mcc$modern() instanceof net.minecraft.world.entity.animal.horse.AbstractHorse h) p.openHorseInventory(h, h.getInventory());
+        if (p != null && horse != null && horse.mcc$modern() instanceof net.minecraft.world.entity.animal.horse.AbstractHorse h) {
+            mcc$own(org.kylebeep.legacyconnector.core.PlayerCalls.Asked.HORSE, () -> p.openHorseInventory(h, h.getInventory()));
+        }
         else if (p != null && horse != null && inventoryIn != null) org.kylebeep.legacyconnector.v1_12_2.gui.HorseWindow1122.open(p, this, horse, inventoryIn);
     }
 
@@ -256,8 +259,19 @@ public class EntityPlayerMP extends EntityPlayer implements legacyconnector.v1_1
 
     /** The server's fall bookkeeping for a move the client reported (landing hands the fall to the block below). */
     public void handleFalling(double y, boolean onGroundIn) {
-        legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos below = new legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos(this).down();
-        legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState state = mcc$world() == null ? null : mcc$world().getBlockState(below);
+        legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos below = new legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos(mcc$x(), mcc$y() - 0.20000000298023224D, mcc$z());
+        legacyconnector.v1_12_2.net.minecraft.world.World world = mcc$world();
+        legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState state = world == null ? null : world.getBlockState(below);
+        if (state != null && state.getBlock().isAir(state, world, below)) {
+            // a fence, wall or fence gate reaches half a block into the air above it
+            legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState under = world.getBlockState(below.down());
+            var block = under.getBlock();
+            if (block instanceof legacyconnector.v1_12_2.net.minecraft.block.BlockFence || block instanceof legacyconnector.v1_12_2.net.minecraft.block.BlockWall
+                    || block instanceof legacyconnector.v1_12_2.net.minecraft.block.BlockFenceGate) {
+                below = below.down();
+                state = under;
+            }
+        }
         updateFallState(y, onGroundIn, state, below);
     }
 
@@ -265,9 +279,19 @@ public class EntityPlayerMP extends EntityPlayer implements legacyconnector.v1_1
         return (net.minecraft.server.level.ServerPlayer) mcc$entity;
     }
 
+    /** Null for a player without a client until a mod makes a handler for it, as in 1.12.2: mods tell fake players by it. */
     public static legacyconnector.v1_12_2.net.minecraft.network.NetHandlerPlayServer mcc$get$connection(EntityPlayerMP p) {
-        if (p.mcc$connection == null) p.mcc$connection = new legacyconnector.v1_12_2.net.minecraft.network.NetHandlerPlayServer(p);
+        if (p.mcc$connection == null && !p.mcc$noClient()) p.mcc$connection = new legacyconnector.v1_12_2.net.minecraft.network.NetHandlerPlayServer(p);
         return p.mcc$connection;
+    }
+
+    private boolean mcc$noClient() {
+        return mcc$entity instanceof net.neoforged.neoforge.common.util.FakePlayer;
+    }
+
+    /** The handler a mod gave to a player without a client: nobody else hears what the game would send. */
+    public legacyconnector.v1_12_2.net.minecraft.network.NetHandlerPlayServer mcc$ownHandler() {
+        return mcc$noClient() ? mcc$connection : null;
     }
 
     public static legacyconnector.v1_12_2.net.minecraft.server.MinecraftServer mcc$get$server(EntityPlayerMP p) {
@@ -374,6 +398,12 @@ public class EntityPlayerMP extends EntityPlayer implements legacyconnector.v1_1
     @Override
     public void sendAllContents(legacyconnector.v1_12_2.net.minecraft.inventory.Container container,
             legacyconnector.v1_12_2.net.minecraft.util.NonNullList<legacyconnector.v1_12_2.net.minecraft.item.ItemStack> items) {
+        var own = mcc$ownHandler();
+        if (own != null) {
+            own.sendPacket(new legacyconnector.v1_12_2.net.minecraft.network.play.server.SPacketWindowItems(container.windowId, items));
+            own.sendPacket(new legacyconnector.v1_12_2.net.minecraft.network.play.server.SPacketSetSlot(-1, -1, EntityPlayer.mcc$get$inventory(this).getItemStack()));
+            return;
+        }
         org.kylebeep.legacyconnector.v1_12_2.bridge.GuiBridge1122.sendAllContents(mcc$serverPlayer(), container);
     }
 
@@ -443,6 +473,10 @@ public class EntityPlayerMP extends EntityPlayer implements legacyconnector.v1_1
 
     /** Resends the whole container (slots, carried stack and properties) to the client. */
     public void sendContainerToPlayer(legacyconnector.v1_12_2.net.minecraft.inventory.Container container) {
+        if (container != null && mcc$ownHandler() != null) {
+            sendAllContents(container, container.getInventory());
+            return;
+        }
         var menu = org.kylebeep.legacyconnector.v1_12_2.entity.MenuView1122.modern(container);
         if (menu != null) menu.sendAllDataToRemote();
         else if (container != null) mcc$serverPlayer().containerMenu.sendAllDataToRemote();
@@ -592,10 +626,10 @@ public class EntityPlayerMP extends EntityPlayer implements legacyconnector.v1_1
         if (sp != null) sp.setPlayerInput(strafe, forward, jumping, sneaking);
     }
 
-    /** Registers the player's own inventory menu as the listener of the player's crafting inventory. */
+    /** Makes the player a listener of the open container (the own inventory when nothing else is open). */
     public void addSelfToInternalCraftingInventory() {
         var sp = mcc$serverPlayer();
-        if (sp != null) sp.initInventoryMenu();
+        if (sp != null) sp.initMenu(sp.containerMenu);
     }
 
     private static final org.kylebeep.legacyconnector.v1_12_2.entity.ModernField1122 mcc$SEEN_CREDITS =

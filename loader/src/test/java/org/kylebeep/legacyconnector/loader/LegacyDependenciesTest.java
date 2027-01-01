@@ -192,4 +192,22 @@ class LegacyDependenciesTest {
                         "cross-version gap: something"), Set.of(), org.kylebeep.legacyconnector.loader.transform.CrossVersionFit.Result.NONE.classes(), java.util.Map.of());
         assertEquals(Set.of("1.12.2:endercore"), fitResult.unfit());
     }
+
+    /** FML 1.12.2 split an instruction into its words: Just Enough Reactors writes after-required, Chisel required-after-client. */
+    @Test
+    void theWordsOfAnInstructionComeInAnyOrder() {
+        LegacyModDecl m = new LegacyModDecl();
+        m.dependencies = "after-required:jei;required-after-client:ctm;client-required-before:a;required:b, after-client:c;after:*";
+        var deps = m.parsedDependencies();
+        assertEquals(List.of("jei AFTER true", "ctm AFTER true", "a BEFORE true", "b NONE true", "c AFTER false"),
+                deps.stream().map(d -> d.legacyId() + " " + d.ordering() + " " + d.required()).toList());
+
+        var parsed = LegacyDependencies.parse("after-required:jei;required-client-after:ctm;server-required:x;none:y");
+        assertEquals(List.of("jei", "ctm", "x"), parsed.stream().map(LegacyDependencies.Dep::id).toList());
+        assertTrue(parsed.stream().allMatch(LegacyDependencies.Dep::required));
+        LegacyJar mod = jar("mod", "Mod", "1.0", "required-client-after:ctm;server-required:x");
+        Set<String> present = LegacyDependencies.presentIds(List.of(mod), List.of(), Set.of(), List.of());
+        assertEquals(List.of("ctm"), LegacyDependencies.check(List.of(mod), present, List.of(), true).stream().map(p -> p.dep().id()).toList());
+        assertEquals(List.of("x"), LegacyDependencies.check(List.of(mod), present, List.of(), false).stream().map(p -> p.dep().id()).toList());
+    }
 }

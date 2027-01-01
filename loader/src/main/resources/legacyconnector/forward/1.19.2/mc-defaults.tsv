@@ -33,3 +33,5 @@ net/minecraft/world/level/block/SignBlock	getYRotationDegrees	(Lnet/minecraft/wo
 net/minecraft/server/packs/repository/PackSource	shouldAddAutomatically	()Z	org/kylebeep/legacyconnector/v1_19_2/migrate/AbstractGaps1192.yes	-
 # --- a flower with its own stew effect
 net/minecraft/world/level/block/FlowerBlock	getSuspiciousEffects	()Lnet/minecraft/world/item/component/SuspiciousStewEffects;	org/kylebeep/legacyconnector/v1_20_1/migrate/FlowerEffects1201.effects	getSuspiciousStewEffect()Lnet/minecraft/world/effect/MobEffect;
+# --- a random tick of a magma block was its own until 1.19.4, not its tick (stage D's row for every block, which comes later)
+net/minecraft/world/level/block/MagmaBlock	randomTick	(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/core/BlockPos;Lnet/minecraft/util/RandomSource;)V	org/kylebeep/legacyconnector/v1_20_1/migrate/BlockTicks1201.magmaRandomTick	-

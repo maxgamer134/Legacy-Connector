@@ -33,6 +33,7 @@ public final class ChunkCapabilities1122 {
     private ChunkCapabilities1122() {}
 
     public static void register(IEventBus bus) {
+        ChunkBiomes1122.register(TYPES);
         TYPES.register(bus);
     }
 

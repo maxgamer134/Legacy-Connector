@@ -91,12 +91,13 @@ public final class MigrateContext {
     public static void remember(Object o) {
         if (o instanceof HolderLookup.Provider p) {
             long started = PROVIDER.generation();
+            boolean known = p == lastAccess; // looked through already: what registries an access has does not change
             // the empty access of a call before any registries existed must not hide the real one remembered earlier
-            if (p instanceof RegistryAccess empty && empty.registries().findAny().isEmpty()) return;
+            if (!known && p instanceof RegistryAccess empty && empty.registries().findAny().isEmpty()) return;
             // nor may an access of no world (the built-in registries only: this class's own fallback before any world, which translated code then hands
             // back to a bridged method): remembered on the render thread before the first world, it hid the client's registries in that world, and a
             // mod's data-driven enchantment then had "no registry yet" (a client recipe-sync handler that builds an entry per enchantment)
-            if (p instanceof RegistryAccess ra && worldless(ra)) return;
+            if (!known && p instanceof RegistryAccess ra && worldless(ra)) return;
             synchronized (MigrateContext.class) {
                 if (started != PROVIDER.generation()) return;
                 PROVIDER.setIfCurrent(started, p);

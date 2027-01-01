@@ -18,6 +18,7 @@ public final class PathfinderCompat1201 {
     /** Built on first use: a Minecraft class loaded by this helper's own initialiser could not be mixed into any more (HelperStaticInitTest). */
     private static final class Handles {
         static final java.lang.invoke.MethodHandle CACHED;
+        static final java.lang.invoke.MethodHandle MOB;
         static final java.lang.invoke.MethodHandle DIAGONAL_ONE;
         static final java.lang.invoke.MethodHandle DIAGONAL_THREE;
 
@@ -25,6 +26,7 @@ public final class PathfinderCompat1201 {
             try {
                 var lookup = java.lang.invoke.MethodHandles.privateLookupIn(WalkNodeEvaluator.class, java.lang.invoke.MethodHandles.lookup());
                 CACHED = lookup.findVirtual(WalkNodeEvaluator.class, "getCachedPathType", java.lang.invoke.MethodType.methodType(PathType.class, int.class, int.class, int.class));
+                MOB = lookup.findGetter(WalkNodeEvaluator.class, "mob", Mob.class);
                 DIAGONAL_ONE = lookup.findVirtual(WalkNodeEvaluator.class, "isDiagonalValid", java.lang.invoke.MethodType.methodType(boolean.class, Node.class));
                 DIAGONAL_THREE = lookup.findVirtual(WalkNodeEvaluator.class, "isDiagonalValid",
                         java.lang.invoke.MethodType.methodType(boolean.class, Node.class, Node.class, Node.class));
@@ -48,8 +50,29 @@ public final class PathfinderCompat1201 {
      * check of the diagonal neighbour.
      */
     public static boolean isDiagonalValid(WalkNodeEvaluator evaluator, Node root, Node xNode, Node zNode, Node diagonal) {
+        String key = "isDiagonalValid(Lnet/minecraft/world/level/pathfinder/Node;Lnet/minecraft/world/level/pathfinder/Node;Lnet/minecraft/world/level/pathfinder/Node;Lnet/minecraft/world/level/pathfinder/Node;)Z";
+        var own = AskedOverrides1201.own(evaluator, AskedOverrides1201.Diagonal.class, key);
+        if (own != null) return own.isDiagonalValid(root, xNode, zNode, diagonal);
+        if (evaluator instanceof AskedOverrides1201.Diagonal) return vanillaDiagonal(evaluator, root, xNode, zNode, diagonal);
         try {
             return (boolean) Handles.DIAGONAL_ONE.invokeExact(evaluator, diagonal) && (boolean) Handles.DIAGONAL_THREE.invokeExact(evaluator, root, xNode, zNode);
+        } catch (Throwable t) {
+            throw sneaky(t);
+        }
+    }
+
+    /** 1.20.1's method itself, for the super call of an override: 1.21.1's two would come back to the override. */
+    private static boolean vanillaDiagonal(WalkNodeEvaluator evaluator, Node root, Node xNode, Node zNode, Node diagonal) {
+        if (diagonal == null || zNode == null || xNode == null || diagonal.closed || zNode.y > root.y || xNode.y > root.y) return false;
+        if (xNode.type == PathType.WALKABLE_DOOR || zNode.type == PathType.WALKABLE_DOOR || diagonal.type == PathType.WALKABLE_DOOR) return false;
+        boolean betweenPosts = zNode.type == PathType.FENCE && xNode.type == PathType.FENCE && evaluatorMob(evaluator).getBbWidth() < 0.5D;
+        return diagonal.costMalus >= 0.0F && (zNode.y < root.y || zNode.costMalus >= 0.0F || betweenPosts)
+                && (xNode.y < root.y || xNode.costMalus >= 0.0F || betweenPosts);
+    }
+
+    private static Mob evaluatorMob(WalkNodeEvaluator evaluator) {
+        try {
+            return (Mob) Handles.MOB.invoke(evaluator);
         } catch (Throwable t) {
             throw sneaky(t);
         }

@@ -122,16 +122,42 @@ public class BlockJukebox extends BlockContainer {
         return new BlockStateContainer(this, HAS_RECORD);
     }
 
-    /** The jukebox's disc, saved as "RecordItem". */
+    /** The jukebox's disc, saved as "RecordItem". A view of the game's own jukebox reads and changes that one's. */
     public static class TileEntityJukebox extends TileEntity {
         private ItemStack record = ItemStack.EMPTY;
+        /** The game's jukebox this shows; null for a mod's own. */
+        private net.minecraft.world.level.block.entity.JukeboxBlockEntity mcc$jukebox;
+
+        public TileEntityJukebox() {
+        }
+
+        /** A view of a game jukebox. */
+        public TileEntityJukebox(net.minecraft.world.level.block.entity.JukeboxBlockEntity jukebox) {
+            this.mcc$jukebox = jukebox;
+        }
+
+        @Override
+        public void mcc$show(net.minecraft.world.level.block.entity.BlockEntity be) {
+            super.mcc$show(be);
+            if (be instanceof net.minecraft.world.level.block.entity.JukeboxBlockEntity jukebox) mcc$jukebox = jukebox;
+        }
+
+        /** A disc from saved data makes no sound. */
+        private void mcc$load(ItemStack stack) {
+            if (mcc$jukebox == null) {
+                setRecord(stack);
+                return;
+            }
+            mcc$jukebox.item = org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.toModern(stack);
+            mcc$jukebox.setChanged();
+        }
 
         @Override
         public void readFromNBT(NBTTagCompound compound) {
             super.readFromNBT(compound);
-            if (compound.hasKey("RecordItem", 10)) setRecord(new ItemStack(compound.getCompoundTag("RecordItem")));
+            if (compound.hasKey("RecordItem", 10)) mcc$load(new ItemStack(compound.getCompoundTag("RecordItem")));
             else if (compound.getInteger("Record") > 0) {
-                setRecord(new ItemStack(legacyconnector.v1_12_2.net.minecraft.item.Item.getItemById(compound.getInteger("Record"))));
+                mcc$load(new ItemStack(legacyconnector.v1_12_2.net.minecraft.item.Item.getItemById(compound.getInteger("Record"))));
             }
         }
 
@@ -143,10 +169,19 @@ public class BlockJukebox extends BlockContainer {
         }
 
         public ItemStack getRecord() {
-            return record;
+            return mcc$jukebox != null ? org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.view(mcc$jukebox.getTheItem()) : record;
         }
 
+        /** The game's jukebox plays what is put into it. */
         public void setRecord(ItemStack recordStack) {
+            if (mcc$jukebox != null) {
+                // the modern jukebox starts the song of a disc put into it: not again for the one it has
+                if (!ItemStack.areItemStacksEqual(recordStack, getRecord())) {
+                    org.kylebeep.legacyconnector.core.BlockEntitiesInGeneration.disc(mcc$jukebox, org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.toModern(recordStack.copy()),
+                            world == null ? null : world.mcc$access());
+                }
+                return;
+            }
             this.record = recordStack;
             markDirty();
         }

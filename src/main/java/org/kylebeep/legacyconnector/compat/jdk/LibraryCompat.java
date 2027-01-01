@@ -4,6 +4,7 @@ import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.minecraft.MinecraftSessionService;
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
+import org.kylebeep.legacyconnector.util.Declared;
 import org.lwjgl.opengl.GL20;
 
 /** Replacements for library APIs (LWJGL 2, old authlib) that legacy mods call and that no longer exist. */
@@ -75,7 +76,7 @@ public final class LibraryCompat {
     }
 
     public static boolean isComplete(GameProfile profile) {
-        return profile.getId() != null && profile.getName() != null && !profile.getName().isBlank();
+        return GameProfileCompat.getId(profile) != null && profile.getName() != null && !profile.getName().isBlank();
     }
 
     /** Properties are filled by the modern skin pipeline; legacy callers just get the profile back. */
@@ -182,10 +183,10 @@ public final class LibraryCompat {
                 // a legacy callback: fall through to the old signature
             }
             try {
-                java.lang.reflect.Method old = delegate.getClass().getMethod("onProfileLookupFailed", GameProfile.class, Exception.class);
+                java.lang.reflect.Method old = Declared.publicMethod(delegate.getClass(), "onProfileLookupFailed", GameProfile.class, Exception.class);
                 old.setAccessible(true);
                 old.invoke(delegate, new GameProfile(GameProfileCompat.id(null, name), GameProfileCompat.name(name)), exception);
-            } catch (ReflectiveOperationException | RuntimeException e) {
+            } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
                 // the lookup simply failed
             }
         }

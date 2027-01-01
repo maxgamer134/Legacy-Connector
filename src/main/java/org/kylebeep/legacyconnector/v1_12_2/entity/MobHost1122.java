@@ -286,6 +286,7 @@ public class MobHost1122 extends PathfinderMob implements LivingHost1122, org.ky
             if (!level().isClientSide()) discard();
             return;
         }
+        if (BlockedUpdates1122.blocks(this, legacy)) return;
         var ticking = legacy;
         ticking.mcc$beginTick();
         try {
@@ -359,6 +360,14 @@ public class MobHost1122 extends PathfinderMob implements LivingHost1122, org.ky
             l.onLivingUpdate();
             if (anchorStationary) SrpStationary1122.restoreHorizontalPosition(legacy, anchorX, anchorZ);
         }
+    }
+
+    /** The modern update walks to the target the mob's fields name: its own setPositionAndRotationDirect may only write them, without a super call. */
+    @Override
+    public void mcc$walkToOwnTarget() {
+        if (!(legacy instanceof EntityLiving l) || l.mcc$interpolationSteps <= 0 || !HookState1122.customLerp(legacy)) return;
+        double[] to = l.mcc$interpolationTarget;
+        super.lerpTo(to[0], to[1], to[2], (float) to[3], (float) to[4], l.mcc$interpolationSteps--);
     }
 
     @Override
@@ -476,6 +485,32 @@ public class MobHost1122 extends PathfinderMob implements LivingHost1122, org.ky
     @Override
     public void mcc$superDie(DamageSource source) {
         super.die(source);
+    }
+
+    /** 1.12.2 walked at {@code getAIMoveSpeed()}. */
+    @Override
+    public float getSpeed() {
+        EntityLivingBase l = living();
+        if (l == null || !Hosts1122.overrides(l.getClass(), "getAIMoveSpeed")) return super.getSpeed();
+        return l.getAIMoveSpeed();
+    }
+
+    @Override
+    public float mcc$superSpeed() {
+        return super.getSpeed();
+    }
+
+    /** The table of a hosted mob is rolled by its {@code dropLoot}, which {@link #dropCustomDeathLoot} calls next: a mod's own may leave it out. */
+    @Override
+    protected void dropFromLootTable(DamageSource source, boolean recentlyHit) {
+        if (living() instanceof EntityLiving l && l.mcc$lootTable() != null) return;
+        super.dropFromLootTable(source, recentlyHit);
+    }
+
+    @Override
+    public void mcc$superDropTable(legacyconnector.v1_12_2.net.minecraft.util.DamageSource source, boolean recentlyHit) {
+        if (!(level() instanceof ServerLevel server)) return;
+        super.dropFromLootTable(dropSource != null ? dropSource : source != null ? source.mcc$modern(server) : damageSources().generic(), recentlyHit);
     }
 
     @Override
@@ -1006,7 +1041,7 @@ public class MobHost1122 extends PathfinderMob implements LivingHost1122, org.ky
 
     @Override
     public void mcc$superPush(net.minecraft.world.entity.Entity other) {
-        org.kylebeep.legacyconnector.core.LegacyMobRules.push(this, other, legacy == null ? 0.0F : legacy.entityCollisionReduction, () -> super.push(other));
+        org.kylebeep.legacyconnector.core.LegacyMobRules.collide(this, other, legacy == null ? 0.0F : legacy.entityCollisionReduction, true);
     }
 
     @Override
@@ -1172,11 +1207,43 @@ public class MobHost1122 extends PathfinderMob implements LivingHost1122, org.ky
         return super.canDrownInFluidType(type);
     }
 
+    /** Set while the loot of a death is dropped, and who killed the mob: its experience waits for the end of the dying. */
+    private boolean droppingLoot;
+    private net.minecraft.world.entity.Entity killedBy;
+
+    @Override
+    protected void dropAllDeathLoot(ServerLevel level, DamageSource source) {
+        droppingLoot = legacy != null;
+        try {
+            super.dropAllDeathLoot(level, source);
+        } finally {
+            droppingLoot = false;
+        }
+    }
+
+    @Override
+    public void dropExperience(net.minecraft.world.entity.Entity killer) {
+        if (droppingLoot) killedBy = killer;
+        else super.dropExperience(killer);
+    }
+
+    /**
+     * 1.12.2's {@code onDeathUpdate}: the experience comes in the twentieth tick, just before the body goes, not with the hit that kills. A mob whose own
+     * {@code onDeathUpdate} does not call the game's gives none.
+     */
+    private void gameTickDeath() {
+        if (legacy != null && deathTime == 19 && !isRemoved() && !level().isClientSide()) {
+            super.dropExperience(killedBy);
+            killedBy = null;
+        }
+        super.tickDeath();
+    }
+
     @Override
     protected void tickDeath() {
         EntityLivingBase l = living();
         if (l != null && Hosts1122.answers(legacy.getClass(), "onDeathUpdate")) l.mcc$onDeathUpdate(); // the dragon's own death is the game class's, not a mod's
-        else super.tickDeath();
+        else gameTickDeath();
     }
 
     private boolean inLegacySetDead;
@@ -1217,7 +1284,7 @@ public class MobHost1122 extends PathfinderMob implements LivingHost1122, org.ky
 
     @Override
     public void mcc$superTickDeath() {
-        super.tickDeath();
+        gameTickDeath();
     }
 
     @Override
@@ -1743,6 +1810,7 @@ public class MobHost1122 extends PathfinderMob implements LivingHost1122, org.ky
             legacy.mcc$writeEntityToNBT(new NBTTagCompound(tag));
             legacy.mcc$writeCaps(new NBTTagCompound(tag));
         }, legacy, net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(getType()), blockPosition().toShortString());
+        org.kylebeep.legacyconnector.v1_12_2.bridge.DataFix1122.stamp(tag, legacy);
         // a legacy owned entity (tameable) also exposes its owner the modern way: "Owner" as a UUID int array, as vanilla tameables save it
         UUID owner = getOwnerUUID();
         if (owner != null && !tag.contains("Owner")) tag.putUUID("Owner", owner);
@@ -1782,9 +1850,10 @@ public class MobHost1122 extends PathfinderMob implements LivingHost1122, org.ky
         readDropChances(tag);
         if (legacy == null) return;
         unread.read(tag, saved -> {
-            legacy.mcc$loadExtended(new NBTTagCompound(saved));
-            legacy.mcc$readEntityFromNBT(new NBTTagCompound(saved));
-            legacy.mcc$readCaps(new NBTTagCompound(saved));
+            CompoundTag data = org.kylebeep.legacyconnector.v1_12_2.bridge.DataFix1122.entity(saved, legacy);
+            legacy.mcc$loadExtended(new NBTTagCompound(data));
+            legacy.mcc$readEntityFromNBT(new NBTTagCompound(data));
+            legacy.mcc$readCaps(new NBTTagCompound(data));
         }, e -> Hosts1122.nbtFailure(this, "reading", e));
     }
 
@@ -1840,6 +1909,12 @@ public class MobHost1122 extends PathfinderMob implements LivingHost1122, org.ky
     public boolean isControlledByLocalInstance() {
         Boolean here = HostForwards1122.steeredHere(legacy);
         return here != null ? here : super.isControlledByLocalInstance();
+    }
+
+    @Override
+    public boolean isAlliedTo(net.minecraft.world.entity.Entity other) {
+        Boolean own = HostForwards1122.allied(legacy, other);
+        return own != null ? own : super.isAlliedTo(other);
     }
 
     @Override
@@ -1987,7 +2062,7 @@ public class MobHost1122 extends PathfinderMob implements LivingHost1122, org.ky
     /** 1.12 {@code canTriggerWalking}: false means no step sounds, trampling or step events. */
     @Override
     protected net.minecraft.world.entity.Entity.MovementEmission getMovementEmission() {
-        if (legacy != null && HookState1122.customWalking(legacy) && !legacy.mcc$canTriggerWalking()) return net.minecraft.world.entity.Entity.MovementEmission.NONE;
+        if (legacy != null && !legacy.mcc$canTriggerWalking()) return net.minecraft.world.entity.Entity.MovementEmission.NONE;
         return super.getMovementEmission();
     }
 

@@ -26,6 +26,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.inventory.Slot;
 import org.kylebeep.legacyconnector.compat.jei.Jei1122Host.Kind;
+import org.kylebeep.legacyconnector.compat.jei.Jei1122Host.Recipe;
 import org.kylebeep.legacyconnector.compat.jei.Jei1122Transfer;
 import org.kylebeep.legacyconnector.compat.jei.Jei1122Transfer.Basic;
 import org.kylebeep.legacyconnector.compat.jei.Jei1122Transfer.Entry;
@@ -54,23 +55,32 @@ final class Emi1122Fill implements EmiRecipeHandler<LegacyMenu1122> {
 
     // ------------------------------------------------------------------ which registration
 
-    /** The registration for the recipe and the container, the first that fits as in JEI 4; null when there is none. */
+    /** The registration for the recipe and the container; null when there is none. */
     private Entry entryOf(EmiRecipe recipe, LegacyMenu1122 menu) {
         if (menu == null || menu.legacy() == null) return null;
         String uid = uidOf(recipe);
         if (uid == null) return null;
-        for (Entry e : host.transfers()) {
-            try {
-                if (!e.uid().equals(uid) || !Jei1122Transfer.accepts(e, menu.legacy())) continue;
-                if (e instanceof Handler h && h.handler() instanceof legacyconnector.v1_12_2.mezz.jei.transfer.BasicRecipeTransferHandler<?> basic) return new Info(basic.info());
-                // a plugin's own handler reads JEI 4's layout of the recipe, which only its own categories have here
-                if (e instanceof Handler && !(recipe instanceof Emi1122Recipe)) continue;
-                return e;
-            } catch (RuntimeException | LinkageError ex) {
-                LOG.debug("1.12.2 JEI transfer registration failed: {}", ex.toString());
-            }
+        try {
+            Entry e = Jei1122Transfer.find(host.transfers(), menu.legacy(), uid);
+            return e instanceof Handler && legacyOf(recipe) == null ? null : e;
+        } catch (RuntimeException | LinkageError ex) {
+            LOG.debug("1.12.2 JEI transfer registration failed: {}", ex.toString());
+            return null;
         }
-        return null;
+    }
+
+    private EmiRecipe asked;
+    private Recipe legacy;
+
+    /** What a plugin's own handler is given: JEI 4's recipe, also for one on a page of EMI's own; null when it cannot be one. */
+    private Recipe legacyOf(EmiRecipe recipe) {
+        if (recipe instanceof Emi1122Recipe own) return own.recipe;
+        if (asked != recipe) {
+            String uid = uidOf(recipe);
+            legacy = uid == null ? null : host.legacyOf(recipe, uid);
+            asked = recipe;
+        }
+        return legacy;
     }
 
     private static String uidOf(EmiRecipe recipe) {
@@ -170,7 +180,7 @@ final class Emi1122Fill implements EmiRecipeHandler<LegacyMenu1122> {
     private IRecipeTransferError answer;
 
     /** What the plugin's handler says when it is only asked. */
-    private IRecipeTransferError ask(Handler h, Emi1122Recipe recipe, LegacyMenu1122 menu) {
+    private IRecipeTransferError ask(Handler h, EmiRecipe recipe, LegacyMenu1122 menu) {
         long now = System.currentTimeMillis();
         if (answeredFor != recipe || now - answeredAt > KEPT_MILLIS) {
             answer = run(h, recipe, menu, false, false);
@@ -180,9 +190,9 @@ final class Emi1122Fill implements EmiRecipeHandler<LegacyMenu1122> {
         return answer;
     }
 
-    private static IRecipeTransferError run(Handler h, Emi1122Recipe recipe, LegacyMenu1122 menu, boolean max, boolean move) {
+    private IRecipeTransferError run(Handler h, EmiRecipe recipe, LegacyMenu1122 menu, boolean max, boolean move) {
         try {
-            return Jei1122Transfer.run(h.handler(), menu, recipe.recipe, Minecraft.getInstance().player, max, move);
+            return Jei1122Transfer.run(h.handler(), menu, legacyOf(recipe), Minecraft.getInstance().player, max, move);
         } catch (RuntimeException | LinkageError e) {
             LOG.debug("1.12.2 JEI transfer of {} failed: {}", h.uid(), e.toString());
             return new Jei1122Transfer.Error(IRecipeTransferError.Type.INTERNAL, null, List.of());
@@ -201,7 +211,7 @@ final class Emi1122Fill implements EmiRecipeHandler<LegacyMenu1122> {
         LegacyMenu1122 menu = context.getScreenHandler();
         Entry entry = entryOf(recipe, menu);
         try {
-            if (entry instanceof Handler h) return allows(ask(h, (Emi1122Recipe) recipe, menu));
+            if (entry instanceof Handler h) return allows(ask(h, recipe, menu));
             if (entry == null) return false;
             Slots slots = new Slots(entry);
             EmiRecipe filling = filling(recipe);
@@ -219,7 +229,7 @@ final class Emi1122Fill implements EmiRecipeHandler<LegacyMenu1122> {
         if (entry == null) return false;
         if (entry instanceof Handler h) {
             answeredFor = null;
-            boolean moved = allows(run(h, (Emi1122Recipe) recipe, menu, context.getAmount() > 1, true));
+            boolean moved = allows(run(h, recipe, menu, context.getAmount() > 1, true));
             if (moved) Minecraft.getInstance().setScreen(context.getScreen());
             return moved;
         }
@@ -230,7 +240,7 @@ final class Emi1122Fill implements EmiRecipeHandler<LegacyMenu1122> {
     @Override
     public List<ClientTooltipComponent> getTooltip(EmiRecipe recipe, EmiCraftContext<LegacyMenu1122> context) {
         if (entryOf(recipe, context.getScreenHandler()) instanceof Handler h) {
-            var error = ask(h, (Emi1122Recipe) recipe, context.getScreenHandler());
+            var error = ask(h, recipe, context.getScreenHandler());
             String text = error == null ? "" : Jei1122Transfer.message(error);
             List<ClientTooltipComponent> out = new ArrayList<>();
             if (!text.isBlank()) for (String line : text.split("\n")) out.add(ClientTooltipComponent.create(Component.literal(line).getVisualOrderText()));
@@ -248,8 +258,11 @@ final class Emi1122Fill implements EmiRecipeHandler<LegacyMenu1122> {
         List<Emi1122Slot> items = new ArrayList<>();
         for (Widget w : widgets) if (w instanceof Emi1122Slot s && s.isItem()) items.add(s);
         if (entry instanceof Handler h) {
-            var missing = ask(h, (Emi1122Recipe) recipe, menu) instanceof Jei1122Transfer.Error e ? e.slots() : List.<Integer>of();
+            var missing = ask(h, recipe, menu) instanceof Jei1122Transfer.Error e ? e.slots() : List.<Integer>of();
             for (Emi1122Slot s : items) if (missing.contains(s.index())) mark(s.getBounds(), graphics);
+            if (recipe instanceof Emi1122Recipe || recipe.getCategory() != dev.emi.emi.api.recipe.VanillaEmiRecipeCategories.CRAFTING) return;
+            int number = 0; // the grid comes first on EMI's page; JEI 4 counted it from one
+            for (Widget w : widgets) if (w instanceof dev.emi.emi.api.widget.SlotWidget s && ++number <= 9 && missing.contains(number)) mark(s.getBounds(), graphics);
             return;
         }
         var inventory = inventory(new Slots(entry), menu);

@@ -1,6 +1,8 @@
 package legacyconnector.v1_12_2.net.minecraft.item;
 
+import legacyconnector.v1_12_2.net.minecraft.creativetab.CreativeTabs;
 import legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer;
+import legacyconnector.v1_12_2.net.minecraft.util.NonNullList;
 import legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos;
 import legacyconnector.v1_12_2.net.minecraft.world.World;
 
@@ -14,6 +16,18 @@ public class ItemDye extends Item {
         setHasSubtypes(true);
         setMaxDamage(0);
         setCreativeTab(legacyconnector.v1_12_2.net.minecraft.creativetab.CreativeTabs.MATERIALS);
+    }
+
+    @Override
+    public void getSubItems(CreativeTabs tab, NonNullList<ItemStack> items) {
+        if (!isInCreativeTab(tab)) return;
+        for (int meta = 0; meta < 16; meta++) items.add(new ItemStack(this, 1, meta));
+    }
+
+    /** The item's own key (not an override of the no-argument form below Item, as in 1.12.2) and the colour. */
+    @Override
+    protected String defaultKey(ItemStack stack) {
+        return super.getTranslationKey() + "." + EnumDyeColor.byDyeDamage(stack.getMetadata()).getTranslationKey();
     }
 
     /** Bone meal on a block: grows what can grow there (through the modern bone meal, which reaches legacy growables too). */
@@ -51,7 +65,7 @@ public class ItemDye extends Item {
         if (stack.isEmpty()) return false;
         var modern = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BONE_MEAL, stack.getCount());
         int before = modern.getCount();
-        if (!net.minecraft.world.item.BoneMealItem.applyBonemeal(modern, level, target.mcc$modern(), player)) return false;
+        if (!org.kylebeep.legacyconnector.core.worldgen.OldBoneMeal.apply(modern, level, target.mcc$modern(), player)) return false;
         stack.shrink(before - modern.getCount());
         return true;
     }

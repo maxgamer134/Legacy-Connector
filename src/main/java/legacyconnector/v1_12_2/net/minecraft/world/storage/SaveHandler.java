@@ -7,18 +7,22 @@ import java.io.File;
  * mods use the handler for their own files under the world folder ({@code getWorldDirectory}, {@code data/<name>.dat}).
  */
 public class SaveHandler implements ISaveHandler, IPlayerFileData {
+    private static final org.apache.logging.log4j.Logger LOGGER = org.apache.logging.log4j.LogManager.getLogger();
     private final File worldDirectory;
     private final File mapDataDir;
     private final String saveDirectoryName;
     private final net.minecraft.world.level.Level level;
 
     public SaveHandler(File savesDirectory, String directoryName, boolean playersDirectoryIn, legacyconnector.v1_12_2.net.minecraft.util.datafix.DataFixer dataFixer) {
-        this(new File(savesDirectory, directoryName), null);
+        this(new File(savesDirectory, directoryName), directoryName, null);
+        mapDataDir.mkdirs(); // and the world's folder with it
+        if (playersDirectoryIn) new File(worldDirectory, "playerdata").mkdirs();
+        // the original's session.lock is not written: the game holds that file for the world that is open
     }
 
-    private SaveHandler(File worldDirectory, net.minecraft.world.level.Level level) {
+    private SaveHandler(File worldDirectory, String name, net.minecraft.world.level.Level level) {
         this.worldDirectory = worldDirectory;
-        this.saveDirectoryName = worldDirectory.getName();
+        this.saveDirectoryName = name;
         this.mapDataDir = new File(worldDirectory, "data");
         this.level = level;
     }
@@ -32,7 +36,7 @@ public class SaveHandler implements ISaveHandler, IPlayerFileData {
         } catch (java.io.IOException e) {
             dir = dir.getAbsoluteFile();
         }
-        return new SaveHandler(dir, level);
+        return new SaveHandler(dir, dir.getName(), level);
     }
 
     @Override
@@ -69,6 +73,11 @@ public class SaveHandler implements ISaveHandler, IPlayerFileData {
     private static final java.util.Map<String, legacyconnector.v1_12_2.net.minecraft.world.gen.structure.template.TemplateManager> TEMPLATES =
             new java.util.concurrent.ConcurrentHashMap<>();
 
+    static {
+        // 1.12's handler made its manager for the world it opened: a later world under the same folder name must not be served this one's templates
+        org.kylebeep.legacyconnector.core.WorldStateReset.onWorldLeft(TEMPLATES::clear);
+    }
+
     /** One template manager per world folder (templates are cached in it). */
     @Override
     public legacyconnector.v1_12_2.net.minecraft.world.gen.structure.template.TemplateManager getStructureTemplateManager() {
@@ -101,15 +110,25 @@ public class SaveHandler implements ISaveHandler, IPlayerFileData {
 
     @Override
     public void writePlayerData(legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer player) {
-        var storage = mcc$playerStorage();
-        if (storage != null && player != null && player.mcc$modern() instanceof net.minecraft.world.entity.player.Player p) storage.save(p);
+        mcc$write(player);
     }
 
     @Override
     public legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound readPlayerData(legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer player) {
+        return mcc$read(player);
+    }
+
+    /** Writes the file, then posts {@code PlayerEvent.SaveToFile}, as the server does for its players. */
+    static void mcc$write(legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer player) {
+        var storage = mcc$playerStorage();
+        if (storage != null && player != null && player.mcc$modern() instanceof net.minecraft.world.entity.player.Player p) storage.save(p);
+    }
+
+    /** Reads the file into the player, then posts {@code PlayerEvent.LoadFromFile}, also for one who has no file (the storage's own load does both). */
+    static legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound mcc$read(legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer player) {
         var storage = mcc$playerStorage();
         if (storage == null || player == null || !(player.mcc$modern() instanceof net.minecraft.world.entity.player.Player p)) return null;
-        return storage.load(p).map(legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound::new).orElse(null);
+        return storage.load(p).map(org.kylebeep.legacyconnector.v1_12_2.bridge.PlayerTags1122::give).map(legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound::new).orElse(null);
     }
 
     @Override

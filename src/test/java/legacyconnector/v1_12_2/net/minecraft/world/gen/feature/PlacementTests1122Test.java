@@ -90,6 +90,12 @@ class PlacementTests1122Test {
                 public IBlockState getBlockState(BlockPos pos) {
                     return pos.getY() > 10 && pos.getY() <= top ? Blocks.WATER.getDefaultState() : super.getBlockState(pos);
                 }
+
+                /** The room for the trunk is read from the modern block. */
+                @Override
+                public net.minecraft.world.level.block.state.BlockState mcc$stateAtLegacy(BlockPos pos) {
+                    return org.kylebeep.legacyconnector.v1_12_2.bridge.StatesBridge1122.toModern(getBlockState(pos));
+                }
             };
             Random rand = new Random(9L), original = new Random(9L);
             assertFalse(tree.generate(lake, rand, new BlockPos(3, top + 1, 5)));

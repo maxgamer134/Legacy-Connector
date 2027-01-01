@@ -10,6 +10,7 @@ import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.storage.LevelStorageSource;
 import org.kylebeep.legacyconnector.core.WorldQuestion;
+import org.kylebeep.legacyconnector.core.save.SaveVersion;
 
 /** FML's {@code GuiConfirmation} and {@code GuiNotification} for a world with missing blocks and items: what is gone, and go on (after a backup) or not. */
 public final class WorldQuestionScreen extends Screen {
@@ -32,14 +33,41 @@ public final class WorldQuestionScreen extends Screen {
         boolean backup = question.backs();
         Runnable confirmed = () -> {
             if (question.next() != null) ask(question.next(), world, open, close);
-            else if (!backup || backup(world)) open.run();
-            else minecraft.setScreen(new WorldQuestionScreen(Component.translatable("selectWorld.edit.backupFailed"),
+            else if (!backup || backup(world)) {
+                Component closed = SaveVersion.agreed();
+                if (closed == null) open.run();
+                else minecraft.setScreen(new WorldQuestionScreen(Component.translatableWithFallback("legacyconnector.save.failed.title", "This world cannot be opened"), closed, false, null, close));
+            } else minecraft.setScreen(new WorldQuestionScreen(Component.translatable("selectWorld.edit.backupFailed"),
                     Component.translatableWithFallback("legacyconnector.missing.nobackup", "The world stays closed, nothing in it was changed."), false, null, close));
         };
         WorldQuestion.Answer answer = question.preset();
         if (answer == WorldQuestion.Answer.CONFIRM) confirmed.run();
         else if (answer == WorldQuestion.Answer.CANCEL) close.run();
         else minecraft.setScreen(new WorldQuestionScreen(question.title(), question.message(backup), backup && question.next() == null, question.isRefusal() ? null : confirmed, close));
+    }
+
+    /** The answer was yes, and the game's method is called once more. */
+    private static boolean answered;
+
+    /**
+     * Whether "Optimize World" may begin. When not, the question about it comes as the next screen; {@code again} calls the game's method after a yes,
+     * {@code close} goes back to the list of worlds.
+     */
+    public static boolean mayOptimize(LevelStorageSource.LevelStorageAccess world, Runnable again, Runnable close) {
+        if (answered) return true;
+        if (world.getIconFile().isEmpty()) return true; // the lock is lost: nothing here may be touched, and the game refuses it itself
+        WorldQuestion question = WorldQuestion.unopened(SaveVersion.optimizing(world.getLevelDirectory().path()));
+        if (question == null) return true;
+        // the caller shows what the method returns, so not before that
+        Minecraft.getInstance().tell(() -> ask(question, world, () -> {
+            answered = true;
+            try {
+                again.run();
+            } finally {
+                answered = false;
+            }
+        }, close));
+        return false;
     }
 
     private static boolean backup(LevelStorageSource.LevelStorageAccess world) {

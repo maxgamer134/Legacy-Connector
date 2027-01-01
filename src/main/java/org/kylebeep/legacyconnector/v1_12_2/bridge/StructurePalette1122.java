@@ -83,6 +83,25 @@ public final class StructurePalette1122 {
         return fixed;
     }
 
+    /**
+     * The block of today that a game block of an old template is with this tile entity (none: null), for a mod that places the template itself; null when the
+     * tile entity does not say. A head without one is a skeleton's and a banner black, as 1.12.2 made them.
+     */
+    public static net.minecraft.world.level.block.state.BlockState told(CompoundTag entry, CompoundTag tile) {
+        String name = entry.getString("Name").toLowerCase(java.util.Locale.ROOT);
+        if (name.indexOf(':') < 0) name = "minecraft:" + name;
+        if (tile == null && name.equals("minecraft:flower_pot")) { // its tile entity was made from the metadata
+            String data = entry.getCompound("Properties").getString("legacy_data");
+            return org.kylebeep.legacyconnector.core.flatten.VanillaFlattening.state(140, data.matches("[0-9]|1[0-5]") ? Integer.parseInt(data) : 0);
+        }
+        if (!name.startsWith("minecraft:") || tile == null && !name.equals("minecraft:skull") && !name.endsWith("_banner")) return null;
+        CompoundTag named = entry.copy(), data = tile == null ? new CompoundTag() : tile;
+        named.putString("Name", name);
+        CompoundTag state = plain(data);
+        if (state == null) state = kind(named, data);
+        return state == null ? null : NbtUtils.readBlockState(net.minecraft.core.registries.BuiltInRegistries.BLOCK.asLookup(), state);
+    }
+
     private static CompoundTag state(String name, String property, String value) {
         CompoundTag state = new CompoundTag();
         state.putString("Name", "minecraft:" + name);
@@ -108,7 +127,7 @@ public final class StructurePalette1122 {
             }
             case "minecraft:bed" -> {
                 int color = tile.getInt("color");
-                if (color < 0 || color > 15) return null;
+                if (color < 0 || color > 15 || !tile.contains("color")) return null; // red, as the block alone is
                 CompoundTag bed = state(COLORS[color] + "_bed", "facing", facing);
                 for (String p : new String[] {"occupied", "part"}) bed.getCompound("Properties").putString(p, had.getString(p));
                 return bed;

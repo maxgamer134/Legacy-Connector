@@ -10,6 +10,7 @@ import legacyconnector.v1_7_10.net.minecraft.item.ItemStack;
 import legacyconnector.v1_7_10.net.minecraft.world.World;
 import org.kylebeep.legacyconnector.util.Declared;
 import org.kylebeep.legacyconnector.v1_7_10.bridge.RecipeBridge;
+import org.kylebeep.legacyconnector.v1_7_10.bridge.VanillaOreForms1710.Form;
 import org.kylebeep.legacyconnector.v1_7_10.bridge.VanillaRecipes1710;
 
 /**
@@ -18,11 +19,23 @@ import org.kylebeep.legacyconnector.v1_7_10.bridge.VanillaRecipes1710;
  */
 public class CraftingManager {
     private static final CraftingManager instance = new CraftingManager();
+    /** What {@link #getRecipeList} answers, vanilla's recipes included: mods read this field by reflection too. Filled when it is first read. */
     @SuppressWarnings("rawtypes")
-    private List recipes = new RecipeList();
+    private List recipes;
+    /** The recipes legacy mods registered. */
+    private final RecipeList registered = new RecipeList();
+    private final WithVanilla withVanilla = new WithVanilla(registered);
+    /** The same list for the mods of older releases, whose Forge made ore recipes of fewer of vanilla's: each release gets one object. */
+    private final java.util.Map<Form, WithVanilla> older = new java.util.EnumMap<>(Form.class);
     /** Recipes already handed to the bridge (a list a mod swapped in cannot do that itself). */
     private final java.util.Set<Object> bridged = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
     private boolean listSwapChecked;
+    /** The list a mod put into the field, once it was looked at (see {@link #own}). */
+    private volatile Object adopted;
+
+    {
+        recipes = withVanilla;
+    }
 
     public static CraftingManager getInstance() {
         return instance;
@@ -85,7 +98,7 @@ public class CraftingManager {
     }
 
     public ItemStack findMatchingRecipe(InventoryCrafting inv, World world) {
-        for (Object o : recipes) {
+        for (Object o : own()) {
             if (isSwappedView(o)) continue; // vanilla's recipes are looked up in the modern manager below
             IRecipe r = (IRecipe) o;
             RecipeBridge.Replacement replaced = RecipeBridge.replacementOf(r);
@@ -116,6 +129,10 @@ public class CraftingManager {
         MODERN_LOOKUP.set(Boolean.TRUE);
         try {
             var found = level.getRecipeManager().getRecipeFor(net.minecraft.world.item.crafting.RecipeType.CRAFTING, input, level);
+            if (found.isPresent() && !mcc$answers(found.get().id())) {
+                found = level.getRecipeManager().getRecipesFor(net.minecraft.world.item.crafting.RecipeType.CRAFTING, input, level).stream()
+                        .filter(r -> mcc$answers(r.id())).findFirst();
+            }
             if (found.isEmpty()) return null;
             net.minecraft.world.item.ItemStack result = found.get().value().assemble(input, level.registryAccess());
             return result.isEmpty() ? null : ItemStack.mcc$wrap(result);
@@ -124,6 +141,41 @@ public class CraftingManager {
         } finally {
             MODERN_LOOKUP.set(Boolean.FALSE);
         }
+    }
+
+    /**
+     * Whether a recipe of the game may answer for the old list. Not one a mod took out of the list, which was the end of it in 1.7.10: the game keeps
+     * its copy until the data packs are loaded again. And not the copy of one in the list that has an empty row or column at its edge: the present
+     * game cuts that off, so the copy takes grids the mod's recipe, which was asked before, refuses for their place.
+     */
+    private static boolean mcc$answers(net.minecraft.resources.ResourceLocation id) {
+        if (VanillaRecipes1710.isRemoved(id)) return false;
+        if (!RecipeBridge.isBridged(id)) return true;
+        Object source = RecipeBridge.sourceOf(id);
+        for (Object o : getInstance().own()) {
+            if (o == source || id.equals(RecipeBridge.idOf(o))) return RecipeBridge.replacementOf(o) != null || !mcc$emptyEdge(o);
+        }
+        return false;
+    }
+
+    private static boolean mcc$emptyEdge(Object recipe) {
+        if (recipe instanceof ShapedRecipes s) return mcc$emptyEdge(s.recipeItems, s.recipeWidth, s.recipeHeight);
+        if (recipe instanceof legacyconnector.v1_7_10.net.minecraftforge.oredict.ShapedOreRecipe s) return mcc$emptyEdge(s.getInput(), s.mcc$width(), s.mcc$height());
+        return false;
+    }
+
+    private static boolean mcc$emptyEdge(Object[] cells, int width, int height) {
+        if (width <= 0 || height <= 0 || cells.length < width * height) return false;
+        boolean top = true, bottom = true, left = true, right = true;
+        for (int x = 0; x < width; x++) {
+            top &= cells[x] == null;
+            bottom &= cells[x + (height - 1) * width] == null;
+        }
+        for (int y = 0; y < height; y++) {
+            left &= cells[y * width] == null;
+            right &= cells[y * width + width - 1] == null;
+        }
+        return top || bottom || left || right;
     }
 
     /**
@@ -167,7 +219,7 @@ public class CraftingManager {
     @SuppressWarnings({"rawtypes", "unchecked"})
     private void register(IRecipe recipe) {
         bridge(recipe);
-        recipes.add(recipe);
+        own().add(recipe);
     }
 
     private void bridge(IRecipe recipe) {
@@ -183,14 +235,15 @@ public class CraftingManager {
      */
     @SuppressWarnings({"rawtypes", "unchecked"})
     public synchronized List getRecipeList() {
-        if (!listSwapChecked) {
+        if (!listSwapChecked && recipes == withVanilla) {
             listSwapChecked = true;
             for (ClassLoader loader : new ClassLoader[] {Thread.currentThread().getContextClassLoader(), CraftingManager.class.getClassLoader()}) {
                 if (loader == null) continue;
                 try {
                     Class<?> cls = Class.forName("Reika.DragonAPI.Instantiable.Data.Collections.EventRecipeList", true, loader);
                     List swapped = (List) Declared.constructor(cls).newInstance();
-                    swapped.addAll(recipes);
+                    swapped.addAll(registered);
+                    adopted = swapped;
                     recipes = swapped;
                     break;
                 } catch (ReflectiveOperationException | LinkageError | RuntimeException ignored) {
@@ -198,30 +251,75 @@ public class CraftingManager {
                 }
             }
         }
-        if (recipes instanceof RecipeList list) {
-            List<IRecipe> vanilla = VanillaRecipes1710.views();
-            if (!vanilla.isEmpty()) {
-                // one list object, refreshed when either side changed: mods keep the list they got and compare it by identity
-                if (withVanilla == null) withVanilla = new WithVanilla(list);
-                withVanilla.sync(vanilla);
-                return withVanilla;
-            }
+        // one list object, refreshed when either side changed: mods keep the list they got and compare it by identity
+        if (recipes instanceof WithVanilla) {
+            WithVanilla list = asked();
+            list.sync(VanillaRecipes1710.views(list.form));
+            return list;
         } else {
+            own();
             syncSwappedViews();
         }
         return recipes;
     }
 
-    private WithVanilla withVanilla;
+    /** The list for the mod that asks. */
+    private WithVanilla asked() {
+        Form form = Form.asked();
+        return form == withVanilla.form ? withVanilla : older.computeIfAbsent(form, f -> new WithVanilla(withVanilla, f));
+    }
+
+    /** Whether it is this manager's own list, as some mod gets it. */
+    public synchronized boolean mcc$isGames(Object list) {
+        if (list == null) return false;
+        if (list == recipes) return true;
+        for (WithVanilla l : older.values()) if (l == list) return true;
+        return false;
+    }
+
+    /** The list the mods' recipes are in: {@link #registered}, or the one a mod put into the field (vanilla's views are in it as well, see {@link #isSwappedView}). */
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    private List<Object> own() {
+        List now = recipes;
+        if (now instanceof WithVanilla || now == null) return registered;
+        if (now != adopted) adopt(now);
+        return now;
+    }
+
+    /**
+     * A mod wrote its own list into the field. One copied from the old list holds vanilla's views where the mod wants them; those it left out are
+     * removed, as they were in 1.7.10. Any other is given them ({@link #syncSwappedViews}).
+     */
+    private synchronized void adopt(List<?> list) {
+        if (list == adopted) return;
+        adopted = list;
+        var views = new org.kylebeep.legacyconnector.v1_7_10.bridge.SwappedListViews();
+        // the release whose list it was copied from, else the one of the mod that asks
+        WithVanilla from = asked();
+        int most = from.viewsIn(list);
+        List<WithVanilla> all = new ArrayList<>(older.values());
+        all.add(withVanilla);
+        for (WithVanilla l : all) {
+            int held = l == from ? 0 : l.viewsIn(list);
+            if (held > most) {
+                most = held;
+                from = l;
+            }
+        }
+        swappedForm = from.form;
+        List<Object> shown = from.views();
+        if (views.adopt(list, shown, from.vanilla)) for (Object view : shown) if (!views.contains(view)) VanillaRecipes1710.remove(view);
+        swappedViews = views;
+    }
 
     static {
         org.kylebeep.legacyconnector.core.WorldStateReset.onWorldLeft(() -> getInstance().mcc$releaseRecipeViews());
     }
 
     private synchronized void mcc$releaseRecipeViews() {
-        if (withVanilla == null) return;
         withVanilla.dropped.clear();
-        withVanilla.sync(List.of());
+        withVanilla.release();
+        older.values().forEach(WithVanilla::release);
     }
 
     /**
@@ -230,10 +328,13 @@ public class CraftingManager {
      * can make) otherwise found no vanilla recipe at all. They are replaced when the views change (a world loads) and left out of matching,
      * bridging and the bridge's snapshot, as the views of the unswapped list are.
      */
-    private final org.kylebeep.legacyconnector.v1_7_10.bridge.SwappedListViews swappedViews = new org.kylebeep.legacyconnector.v1_7_10.bridge.SwappedListViews();
+    private org.kylebeep.legacyconnector.v1_7_10.bridge.SwappedListViews swappedViews = new org.kylebeep.legacyconnector.v1_7_10.bridge.SwappedListViews();
+
+    /** The release whose form the views in a swapped list have. */
+    private Form swappedForm = Form.V1_7_10;
 
     private void syncSwappedViews() {
-        swappedViews.sync(recipes, VanillaRecipes1710.views());
+        swappedViews.sync(recipes, VanillaRecipes1710.views(swappedForm));
     }
 
     /** True for a vanilla view put into a swapped list: not a mod's recipe. */
@@ -259,24 +360,79 @@ public class CraftingManager {
     @SuppressWarnings({"rawtypes", "unchecked"})
     private static final class WithVanilla extends org.kylebeep.legacyconnector.core.LiveArrayList<Object> {
         private final RecipeList backing;
+        final Form form;
         private List<IRecipe> vanilla = List.of();
         private int backingMods = -1;
+        /** Nobody has read the list yet (in this world): vanilla's views are made when somebody does. */
+        private volatile boolean unread = true;
         /** For each entry whether it is a mod's recipe (the n-th of them is the n-th of {@link #backing}); the others are views. */
         private final ArrayList<Boolean> ofMods = new ArrayList<>();
         /** Views in front of the mods' recipes: as many as the first sync had, less those removed since; -1 before it. */
         private int vanillaSize = -1;
-        /** Vanilla views mods removed: left out of every later refresh. */
-        private final java.util.Set<Object> dropped = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
+        /** The vanilla recipes mods removed, one set for the lists of all releases: left out of every later refresh. */
+        private final java.util.Set<net.minecraft.resources.ResourceLocation> dropped;
+        /** How many of them have left this list. */
+        private int droppedSeen;
 
         WithVanilla(RecipeList backing) {
             this.backing = backing;
+            this.form = Form.V1_7_10;
+            this.dropped = java.util.concurrent.ConcurrentHashMap.newKeySet();
+        }
+
+        /** The same list as mods of an older release find it. */
+        WithVanilla(WithVanilla now, Form form) {
+            this.backing = now.backing;
+            this.form = form;
+            this.dropped = now.dropped;
+        }
+
+        /** A vanilla recipe a mod removed, here or from the list of another release: left out of every later refresh. */
+        private boolean isDropped(Object view) {
+            if (dropped.isEmpty()) return false;
+            var id = VanillaRecipes1710.idOf(view);
+            return id != null && dropped.contains(id);
+        }
+
+        /** The world is left: its views go, the places stay. */
+        void release() {
+            if (unread) return;
+            sync(List.of());
+            unread = true;
+        }
+
+        /** How many of the views here the list holds. */
+        int viewsIn(List<?> list) {
+            java.util.Set<Object> views = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
+            views.addAll(views());
+            int n = 0;
+            for (Object o : list) if (views.contains(o)) n++;
+            return n;
+        }
+
+        /** The views in the list now. */
+        List<Object> views() {
+            List<Object> out = new ArrayList<>();
+            for (int i = 0; i < ofMods.size(); i++) if (!ofMods.get(i) && !(rawGet(i) instanceof NoRecipe)) out.add(rawGet(i));
+            return out;
         }
 
         void sync(List<IRecipe> current) {
-            if (current == vanilla && backingMods == backing.mcc$mods()) return;
+            unread = false;
+            int left = dropped.size();
+            if (current == vanilla && backingMods == backing.mcc$mods() && droppedSeen == left) return;
+            if (droppedSeen != left) {
+                for (int i = ofMods.size() - 1; i >= 0; i--) {
+                    if (ofMods.get(i) || !isDropped(rawGet(i))) continue;
+                    rawRemove(i);
+                    ofMods.remove(i);
+                    if (i < vanillaSize) vanillaSize--;
+                }
+                droppedSeen = left;
+            }
             List<Object> views = new ArrayList<>();
             if (current != vanilla || vanillaSize < 0) {
-                for (Object o : current) if (!dropped.contains(o)) views.add(o);
+                for (Object o : current) if (!isDropped(o)) views.add(o);
             } else {
                 for (int i = 0; i < ofMods.size(); i++) if (!ofMods.get(i)) views.add(rawGet(i)); // in the order the mod may have given them
             }
@@ -318,12 +474,19 @@ public class CraftingManager {
         /** Takes over what was registered another way since (Applied Energistics of 1.6.4 stopped in postInit: its position was past the copy's end). */
         @Override
         protected void fresh() {
-            if (backingMods != backing.mcc$mods()) sync(vanilla);
+            if (unread) {
+                List<IRecipe> views = VanillaRecipes1710.views(form); // not under the lock: it may wait for a class another thread is loading
+                synchronized (this) {
+                    if (unread) sync(views);
+                }
+            }
+            if (VanillaRecipes1710.changed(form, vanilla)) sync(VanillaRecipes1710.views(form));
+            else if (backingMods != backing.mcc$mods() || droppedSeen != dropped.size()) sync(vanilla);
         }
 
         /** {@link #fresh} for a change at an index: the entry the mod saw there last, wherever the refresh puts it. */
         private int fresh(int index) {
-            if (backingMods == backing.mcc$mods()) return index;
+            if (!unread && backingMods == backing.mcc$mods() && droppedSeen == dropped.size()) return index;
             Object o = index >= 0 && index < rawSize() ? rawGet(index) : null;
             fresh();
             if (o == null || index < rawSize() && rawGet(index) == o) return index;
@@ -377,8 +540,8 @@ public class CraftingManager {
             } else {
                 if (index < vanillaSize) vanillaSize--;
                 if (!(o instanceof NoRecipe)) {
-                    dropped.add(o);
-                    droppedVanilla(o);
+                    var id = VanillaRecipes1710.remove(o);
+                    if (id != null && dropped.add(id)) droppedSeen++;
                 }
             }
             return o;
@@ -392,10 +555,6 @@ public class CraftingManager {
             Object old = rawSet(index, o);
             synced();
             return old;
-        }
-
-        private static void droppedVanilla(Object recipe) {
-            org.kylebeep.legacyconnector.v1_7_10.bridge.VanillaRecipes1710.remove(recipe);
         }
 
         /** The mods' list takes the new order of its recipes too, so that later changes by position meet the right one. */
@@ -441,15 +600,16 @@ public class CraftingManager {
     /** A copy of the list (the recipe bridge compares it with what it translated); throws if it is being edited. */
     @SuppressWarnings("unchecked")
     public List<Object> mcc$snapshot() {
-        ArrayList<Object> copy = new ArrayList<Object>(recipes);
+        ArrayList<Object> copy = new ArrayList<Object>(own());
         if (!swappedViews.isEmpty()) copy.removeIf(this::isSwappedView);
         return copy;
     }
 
     /** Recipes added straight to a list a mod swapped in are translated once loading is over. */
     public synchronized void mcc$syncSwappedList() {
-        if (recipes instanceof RecipeList) return;
-        for (Object o : new ArrayList<>(recipes)) if (o instanceof IRecipe r && !isSwappedView(o)) bridge(r);
+        List<Object> own = own();
+        if (own == registered) return;
+        for (Object o : new ArrayList<>(own)) if (o instanceof IRecipe r && !isSwappedView(o)) bridge(r);
     }
 
     /** Lists a recipe the bridge already translated (GameRegistry paths), without translating it again. */
@@ -458,8 +618,9 @@ public class CraftingManager {
         synchronized (bridged) {
             bridged.add(recipe);
         }
-        if (recipes instanceof RecipeList list) list.addUntracked(recipe);
-        else recipes.add(recipe);
+        List<Object> own = own();
+        if (own == registered) registered.addUntracked(recipe);
+        else own.add(recipe);
     }
 
     /** Forwards additions to the recipe bridge (mods often append to the list directly). */

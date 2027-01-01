@@ -169,6 +169,16 @@ class Library1201TablesTest implements Opcodes {
         assertEquals(org.objectweb.asm.Opcodes.CHECKCAST, helper.getNext().getOpcode());
     }
 
+    /** {@code LazyVariable} extended mclib's {@code Variable}: mapped to two unrelated classes, passing one for the other fails verification (#901). */
+    @Test
+    void bothMolangVariableClassesAreTheOneOfTheNewLibrary() {
+        Mc1201Tables t = Mc1201Tables.load();
+        String variable = t.classes.get("software/bernie/geckolib/core/molang/LazyVariable");
+        assertEquals("software/bernie/geckolib/loading/math/value/Variable", variable);
+        assertEquals(variable, t.classes.get("com/eliotlash/mclib/math/Variable"));
+        assertNotNull(t.calls.get(t.classes.get("software/bernie/geckolib/core/molang/MolangParser") + ".register(L" + variable + ";)V"), "the parser takes that class");
+    }
+
     @Test
     void nativeLibraryJarIsSkippedOnlyWhenTheModernBuildIsInstalled() {
         LegacyJar jar = new LegacyJar(Path.of("architectury-9.2.14-forge.jar"));
@@ -246,6 +256,53 @@ class Library1201TablesTest implements Opcodes {
         h2.add(addon);
         Mc1201Migration.apply(addon, h2);
         assertEquals("org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyProcessingRecipe", addon.superName, "with the native build, the stand-in");
+    }
+
+    @Test
+    void anAddonsNewProcessingSerializerIsTheLayers() {
+        String pkg = "com/simibubi/create/content/processing/recipe/", old = pkg + "ProcessingRecipeSerializer", standIn = "org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyProcessingRecipeSerializer";
+        String desc = "(L" + pkg + "ProcessingRecipeBuilder$ProcessingRecipeFactory;)V", newDesc = "(L" + pkg + "StandardProcessingRecipe$Factory;)V";
+        for (boolean translatedCreate : new boolean[] {false, true}) {
+            ClassNode n = new ClassNode();
+            n.version = V17;
+            n.access = ACC_PUBLIC;
+            n.name = "m/Addon";
+            n.superName = "java/lang/Object";
+            MethodNode m = new MethodNode(ACC_PUBLIC | org.objectweb.asm.Opcodes.ACC_STATIC, "make", "(L" + pkg + "ProcessingRecipeBuilder$ProcessingRecipeFactory;)Ljava/lang/Object;", null, null);
+            m.instructions.add(new org.objectweb.asm.tree.TypeInsnNode(org.objectweb.asm.Opcodes.NEW, old));
+            m.instructions.add(new InsnNode(org.objectweb.asm.Opcodes.DUP));
+            m.instructions.add(new VarInsnNode(ALOAD, 0));
+            m.instructions.add(new MethodInsnNode(INVOKESPECIAL, old, "<init>", desc, false));
+            m.instructions.add(new InsnNode(org.objectweb.asm.Opcodes.ARETURN));
+            m.instructions.add(new org.objectweb.asm.tree.InvokeDynamicInsnNode("apply", "()Ljava/util/function/Function;",
+                    new org.objectweb.asm.Handle(org.objectweb.asm.Opcodes.H_INVOKESTATIC, "java/lang/invoke/LambdaMetafactory", "metafactory",
+                            "(Ljava/lang/invoke/MethodHandles$Lookup;Ljava/lang/String;Ljava/lang/invoke/MethodType;Ljava/lang/invoke/MethodType;Ljava/lang/invoke/MethodHandle;Ljava/lang/invoke/MethodType;)Ljava/lang/invoke/CallSite;", false),
+                    org.objectweb.asm.Type.getType("(Ljava/lang/Object;)Ljava/lang/Object;"),
+                    new org.objectweb.asm.Handle(org.objectweb.asm.Opcodes.H_NEWINVOKESPECIAL, old, "<init>", desc, false),
+                    org.objectweb.asm.Type.getType("(L" + pkg + "ProcessingRecipeBuilder$ProcessingRecipeFactory;)L" + old + ";")));
+            m.instructions.add(new InsnNode(org.objectweb.asm.Opcodes.ARETURN));
+            m.maxStack = 3;
+            m.maxLocals = 1;
+            n.methods.add(m);
+            try {
+                if (translatedCreate) Mc1201Tables.setFallbackRoots(Set.of("com/simibubi/create/"));
+                Mc1201Migration.apply(n, new Mc1201Hierarchy());
+            } finally {
+                Mc1201Tables.setFallbackRoots(Set.of());
+            }
+            int made = 0, called = 0, referred = 0;
+            for (var in : m.instructions) {
+                if (in instanceof org.objectweb.asm.tree.TypeInsnNode t && t.desc.equals(standIn)) made++;
+                if (in instanceof MethodInsnNode c && c.owner.equals(standIn) && c.desc.equals(newDesc)) called++;
+                if (in instanceof org.objectweb.asm.tree.InvokeDynamicInsnNode i) {
+                    for (Object arg : i.bsmArgs) if (arg instanceof org.objectweb.asm.Handle h && h.getOwner().equals(standIn) && h.getDesc().equals(newDesc)) referred++;
+                }
+            }
+            int expected = translatedCreate ? 0 : 1;
+            assertEquals(expected, made);
+            assertEquals(expected, called);
+            assertEquals(expected, referred);
+        }
     }
 
     @Test

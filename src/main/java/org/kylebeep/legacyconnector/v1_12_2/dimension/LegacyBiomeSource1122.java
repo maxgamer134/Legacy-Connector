@@ -230,11 +230,13 @@ public class LegacyBiomeSource1122 extends BiomeSource implements org.kylebeep.l
 
     /**
      * The biome of a column of a chunk that exists, in a dimension whose biomes a 1.12.2 provider makes: 1.12's chunks kept one per column. {@code cell}
-     * is what the modern chunk has there; one that a mod changed since it was made ({@code ChunkBiomes1122}) stands: null, as in every other dimension.
+     * is what the modern {@code chunk} (null for one that is being generated) has there; one that a mod changed since it was made ({@code ChunkBiomes1122}) stands: null, as in every other dimension.
      */
-    public static legacyconnector.v1_12_2.net.minecraft.world.biome.Biome exact(net.minecraft.server.level.ServerLevel level, Holder<Biome> cell, int blockX, int blockZ) {
+    public static legacyconnector.v1_12_2.net.minecraft.world.biome.Biome exact(net.minecraft.server.level.ServerLevel level,
+            net.minecraft.world.level.chunk.LevelChunk chunk, Holder<Biome> cell, int blockX, int blockZ) {
         LegacyBiomeSource1122 source = of(level);
-        return source != null && cell.equals(source.getNoiseBiome(blockX >> 2, 0, blockZ >> 2, null)) ? source.exactLegacy(blockX, blockZ) : null;
+        if (source == null || chunk != null && org.kylebeep.legacyconnector.v1_12_2.bridge.ChunkBiomes1122.wrote(chunk, blockX, blockZ)) return null;
+        return cell.equals(source.getNoiseBiome(blockX >> 2, 0, blockZ >> 2, null)) ? source.exactLegacy(blockX, blockZ) : null;
     }
 
     /** The source of a level whose biomes a 1.12.2 provider makes, or null. */

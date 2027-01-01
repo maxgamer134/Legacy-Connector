@@ -32,7 +32,12 @@ public abstract class WorldGenerator {
         setBlockAndNotifyAdequately(world, x, y, z, block, 0);
     }
 
-    protected void setBlockAndNotifyAdequately(World world, int x, int y, int z, Block block, int meta) {
+    /** The neighbours are told only when the generator was made to do so (a sapling's tree), never while land is made. */
+    public final void mcc$write(World world, int x, int y, int z, Block block, int meta) {
         world.setBlock(x, y, z, block, meta, doBlockNotify ? 3 : 2);
+    }
+
+    protected void setBlockAndNotifyAdequately(World world, int x, int y, int z, Block block, int meta) {
+        mcc$write(world, x, y, z, block, meta);
     }
 }

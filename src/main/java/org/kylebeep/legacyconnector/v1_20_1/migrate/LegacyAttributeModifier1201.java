@@ -1,12 +1,12 @@
 package org.kylebeep.legacyconnector.v1_20_1.migrate;
 
 import com.google.common.collect.MapMaker;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 
 import java.lang.ref.WeakReference;
-import java.nio.charset.StandardCharsets;
 import java.util.Map;
 import java.util.UUID;
 import java.util.function.Supplier;
@@ -43,9 +43,9 @@ public abstract class LegacyAttributeModifier1201 {
         this.operation = operation;
     }
 
-    /** 1.20.1's name-only constructor: the id comes from the name, as {@code HolderCompat.newModifier(String, ...)} makes it. */
+    /** 1.20.1's name-only constructor: a random id, as {@code HolderCompat.newModifier(String, ...)} gives it. */
     protected LegacyAttributeModifier1201(String name, double amount, AttributeModifier.Operation operation) {
-        this(UUID.nameUUIDFromBytes(name.getBytes(StandardCharsets.UTF_8)), name, amount, operation);
+        this(UUID.randomUUID(), name, amount, operation);
     }
 
     /** The amount; a subclass overrides this or {@link #amount()} to compute it. */
@@ -81,6 +81,28 @@ public abstract class LegacyAttributeModifier1201 {
     /** Behind {@code setSerialize(save)} of 1.13 to 1.15, which returned the modifier itself (the rows' helper does). */
     public void legacyconnector$setSerialize(boolean save) {
         serialize = save;
+    }
+
+    /** 1.20.1's {@code save()}, with its keys; a subclass that keeps data of its own calls it and adds to the tag. */
+    public CompoundTag save() {
+        CompoundTag tag = new CompoundTag();
+        tag.putString("Name", getName());
+        tag.putDouble("Amount", amount);
+        tag.putInt("Operation", operation.id());
+        tag.putUUID("UUID", id);
+        return tag;
+    }
+
+    /**
+     * What an attribute saves for a modifier: the game's tag, and beside it what the mod's own class writes when it writes more than 1.20.1's class
+     * did (1.20.1's keys are spelled differently, so both forms stand in one tag and the mod's own reader finds its keys again).
+     */
+    public static CompoundTag withOwnData(AttributeModifier m, CompoundTag saved) {
+        LegacyAttributeModifier1201 s = source(m);
+        CompoundTag own = s == null ? null : s.save();
+        if (own == null || saved == null || java.util.Set.of("Name", "Amount", "Operation", "UUID").containsAll(own.getAllKeys())) return saved;
+        for (String key : own.getAllKeys()) if (!saved.contains(key)) saved.put(key, own.get(key).copy());
+        return saved;
     }
 
     /** The mod's object a modifier was made from, or null for a modifier not made from a subclass. */

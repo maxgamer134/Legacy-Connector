@@ -70,7 +70,7 @@ public class SaveFormatOld implements ISaveFormat {
             if (!f.exists()) continue;
             try (var in = new java.io.FileInputStream(f)) {
                 NBTTagCompound root = CompressedStreamTools.readCompressed(in);
-                return new WorldInfo(root.getCompoundTag("Data"));
+                return WorldInfo.mcc$ofHostSave(root.getCompoundTag("Data"));
             } catch (java.io.IOException | RuntimeException e) {
                 // try the backup
             }

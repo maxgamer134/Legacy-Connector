@@ -2,6 +2,7 @@ package org.kylebeep.legacyconnector.v1_20_1.migrate;
 
 import java.lang.reflect.Method;
 import net.minecraft.world.level.storage.loot.LootPool;
+import org.kylebeep.legacyconnector.util.Declared;
 
 /**
  * Architectury 9 (1.20.1) calls that changed in Architectury 13 (1.21.1). Architectury is not a compile dependency of the layer: its types arrive
@@ -14,7 +15,7 @@ public final class ArchitecturyCompat {
     /** {@code LootTableModificationContext.addPool(LootPool)}: 13 takes the builder. */
     public static void addPool(Object context, LootPool pool) {
         try {
-            Method m = context.getClass().getMethod("addPool", LootPool.Builder.class);
+            Method m = Declared.publicMethod(context.getClass(), "addPool", LootPool.Builder.class);
             m.setAccessible(true);
             m.invoke(context, new PrebuiltPool(pool));
         } catch (ReflectiveOperationException e) {
@@ -22,10 +23,21 @@ public final class ArchitecturyCompat {
         }
     }
 
+    private static final ClassValue<java.lang.reflect.Method> GET_PATCH = new ClassValue<>() {
+        @Override
+        protected java.lang.reflect.Method computeValue(Class<?> type) {
+            try {
+                return type.getMethod("getPatch");
+            } catch (NoSuchMethodException e) {
+                throw new IllegalStateException("Architectury FluidStack.getPatch is not available", e);
+            }
+        }
+    };
+
     /** {@code FluidStack.getTag()}: the stack's NBT is the custom data component of its patch (null without one). */
     public static net.minecraft.nbt.CompoundTag fluidGetTag(Object stack) {
         try {
-            var patch = (net.minecraft.core.component.DataComponentPatch) stack.getClass().getMethod("getPatch").invoke(stack);
+            var patch = (net.minecraft.core.component.DataComponentPatch) GET_PATCH.get(stack.getClass()).invoke(stack);
             var data = patch.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA);
             return data == null || data.isEmpty() ? null : data.get().copyTag();
         } catch (ReflectiveOperationException e) {

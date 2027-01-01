@@ -146,16 +146,16 @@ public final class BlueprintCompat {
                 return tag;
             }
         };
-        /** Item stacks need the registries in 1.21.1: those of the running game. */
+        /** {@code ItemStack.save} and {@code ItemStack.of}, in the old form with the new one beside it: a mod reads {@code Count} and {@code tag} from it. */
         public static final DataProcessor<ItemStack> STACK = new DataProcessor<>() {
             @Override
             public CompoundTag write(ItemStack value) {
-                return value.isEmpty() ? new CompoundTag() : (CompoundTag) value.save(MigrateContext.provider(), new CompoundTag());
+                return ItemStackNbt.save(value, new CompoundTag());
             }
 
             @Override
             public ItemStack read(CompoundTag tag) {
-                return ItemStack.parseOptional(MigrateContext.provider(), tag);
+                return ItemStackNbt.of(tag);
             }
         };
         public static final DataProcessor<ResourceLocation> RESOURCE_LOCATION = of("ResourceLocation", (t, k, v) -> t.putString(k, v.toString()),

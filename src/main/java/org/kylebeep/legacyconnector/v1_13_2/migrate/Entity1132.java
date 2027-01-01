@@ -26,7 +26,7 @@ public final class Entity1132 {
 
     /** Forge 25's {@code builder.tracker(range, updateFrequency, sendVelocityUpdates)}; the range was in blocks, now it is in chunks. */
     public static EntityType.Builder<?> tracker(EntityType.Builder<?> builder, int range, int updateFrequency, boolean velocityUpdates) {
-        return builder.clientTrackingRange(Math.max(1, (range + 15) / 16)).updateInterval(updateFrequency).setShouldReceiveVelocityUpdates(velocityUpdates);
+        return builder.clientTrackingRange(range <= 0 ? 1 : org.kylebeep.legacyconnector.core.host.TrackingRange.chunks(range)).updateInterval(updateFrequency).setShouldReceiveVelocityUpdates(velocityUpdates);
     }
 
     /** Forge 25's {@code ActionResult.newResult(type, value)}. */

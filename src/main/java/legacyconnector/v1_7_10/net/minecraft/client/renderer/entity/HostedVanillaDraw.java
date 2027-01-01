@@ -46,6 +46,7 @@ public final class HostedVanillaDraw {
         var renderer = (net.minecraft.client.renderer.entity.EntityRenderer<net.minecraft.world.entity.item.ItemEntity>)
                 Minecraft.getInstance().getEntityRenderDispatcher().renderers.get(EntityType.ITEM);
         if (renderer == null) return false;
+        renderer = org.kylebeep.legacyconnector.v1_7_10.client.VanillaOverrides1710.original(renderer);
         var pose = RenderContext.pose();
         pose.pushPose();
         pose.translate(x, y - entity.mcc$yShift(), z);
@@ -86,7 +87,7 @@ public final class HostedVanillaDraw {
             var pose = RenderContext.pose();
             pose.pushPose();
             pose.translate(x, y, z);
-            Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(crystal).render(crystal, 0.0F, partialTicks, pose, RenderContext.buffers(),
+            org.kylebeep.legacyconnector.v1_7_10.client.VanillaOverrides1710.original(Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(crystal)).render(crystal, 0.0F, partialTicks, pose, RenderContext.buffers(),
                     RenderContext.light());
             pose.popPose();
         }

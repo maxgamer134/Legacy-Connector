@@ -99,6 +99,27 @@ class AbstractDefaults1201Test implements Opcodes {
      * An item that is also a Container (its own inventory) inherits two defaults of getMaxStackSize(ItemStack) in 1.21.1 (Container's is new, the item
      * extension's was the only one in 1.20.1): the class gets the item's answer. A plain Container and an item whose ancestor answers it get nothing.
      */
+    /** 1.14.4 to 1.20.1: {@code randomTick} was {@code tick} unless a class said otherwise. */
+    @Test
+    void aBlockThatWritesOnlyTickIsTickedByRandomTicks() {
+        String desc = "(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/core/BlockPos;"
+                + "Lnet/minecraft/util/RandomSource;)V", block = "net/minecraft/world/level/block/Block";
+        ClassNode foam = cls("test/Foam", block, 0), child = cls("test/HardFoam", "test/Foam", 0), quiet = cls("test/Quiet", block, 0), both = cls("test/Both", block, 0),
+                crop = cls("test/Crop", "net/minecraft/world/level/block/CropBlock", 0);
+        method(foam, "tick", desc, RETURN);
+        method(both, "tick", desc, RETURN);
+        method(both, "randomTick", desc, RETURN);
+        method(crop, "tick", desc, RETURN);
+        migrate(foam, child, quiet, both, crop);
+        MethodInsnNode call = onlyCall(find(foam, "randomTick", desc));
+        assertEquals("randomTick", call.name);
+        assertTrue(call.owner.endsWith("/BlockTicks1201"));
+        assertNull(find(child, "randomTick", desc), "its parent has it");
+        assertNull(find(quiet, "randomTick", desc), "nothing to tick");
+        assertEquals(1, find(both, "randomTick", desc).instructions.size(), "its own stays");
+        assertNull(find(crop, "randomTick", desc), "the game's crops grow by themselves");
+    }
+
     @Test
     void anItemThatIsAContainerGetsOneMaxStackSize() {
         String desc = "(Lnet/minecraft/world/item/ItemStack;)I";
@@ -621,6 +642,152 @@ class AbstractDefaults1201Test implements Opcodes {
         bow.methods.add(m);
         translate(bow, "1.18.2");
         assertEquals(List.of(helper + "arrowSetKnockback(L" + arrow + ";I)V"), calls(m));
+    }
+
+    private static final String STAIRS = "net/minecraft/world/level/block/StairBlock", TICK = "(Lnet/minecraft/world/level/block/state/BlockState;"
+            + "Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/core/BlockPos;Lnet/minecraft/util/RandomSource;)V";
+    /** Vanilla's stairs had no {@code randomTick} of their own, then one that asked the base block. */
+    private static final List<String> STAIRS_TICK = List.of("1.13.2", "1.14.4", "1.15.2"), STAIRS_ASK_THE_BASE = List.of("1.16.1", "1.16.5", "1.17.1", "1.18.1",
+            "1.18.2", "1.19.2", "1.19.3", "1.19.4", "1.20.1", "fabric-1.16.5", "fabric-1.18.2", "fabric-1.19.2", "fabric-1.20.1");
+
+    /** A stair with its own tick: random ticks came to it until 1.15.2, and to its base block from 1.16 on (StairBlock.randomTick, StairBaseCalls1201Mixin). */
+    @Test
+    void aStairsOwnTickTakesRandomTicksOnlyUntil115() {
+        for (String version : STAIRS_TICK) {
+            ClassNode stair = cls("test/Stair", STAIRS, 0);
+            method(stair, "tick", TICK, RETURN);
+            translate(stair, version);
+            MethodNode added = find(stair, "randomTick", TICK);
+            assertNotNull(added, version);
+            assertEquals("BlockTicks1201.randomTick", helper(onlyCall(added)), version);
+        }
+        for (String version : STAIRS_ASK_THE_BASE) {
+            ClassNode stair = cls("test/Stair", STAIRS, 0), child = cls("test/ChildStair", stair.name, 0), foam = cls("test/Foam", "net/minecraft/world/level/block/Block", 0);
+            Mc1201Hierarchy h = new Mc1201Hierarchy();
+            for (ClassNode c : List.of(stair, child, foam)) {
+                method(c, "tick", TICK, RETURN);
+                h.add(c);
+            }
+            for (ClassNode c : List.of(stair, child, foam)) Mc1201Migration.apply(c, h, Mc1201Tables.forSource(version));
+            assertNull(find(stair, "randomTick", TICK), version);
+            assertNull(find(child, "randomTick", TICK), version);
+            assertNotNull(find(foam, "randomTick", TICK), version + ": any other block's still is its tick");
+        }
+    }
+
+    /** The super call of a stair's own randomTick was its tick until 1.15.2 and reached the base block from 1.16 on, whether it writes a tick or not. */
+    @Test
+    void theSuperRandomTickOfAStairIsVanillasOfItsVersion() {
+        for (String version : STAIRS_TICK) {
+            MethodInsnNode call = onlyCall(find(tickingStair(version), "randomTick", TICK));
+            assertEquals(INVOKESTATIC, call.getOpcode(), version);
+            assertEquals("BlockTicks1201.randomTick", helper(call), version);
+        }
+        for (String version : STAIRS_ASK_THE_BASE) {
+            MethodInsnNode call = onlyCall(find(tickingStair(version), "randomTick", TICK));
+            assertEquals(INVOKESPECIAL, call.getOpcode(), version);
+            assertEquals(STAIRS + ".randomTick" + TICK, call.owner + "." + call.name + call.desc, version);
+        }
+    }
+
+    private static final String BLOCKS = "net/minecraft/world/level/block/", OLD_TICK = "(Lnet/minecraft/world/level/block/state/BlockState;"
+            + "Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Ljava/util/Random;)V", FLAG = "(Lnet/minecraft/world/level/block/state/BlockState;)Z";
+
+    /** Until 1.15.2 the game's crops and ice acted in their tick, so a mod's class below them got its own at random; since 1.16 they have a randomTick. */
+    @Test
+    void aTickBelowTheGamesCropsTakesRandomTicksUntil115() {
+        for (String version : STAIRS_TICK) {
+            for (String game : List.of("CropBlock", "BeetrootBlock", "IceBlock", "FrostedIceBlock", "SaplingBlock", "GrassBlock", "KelpBlock", "BambooStalkBlock", "VineBlock")) {
+                // 1.13.2's and 1.14.4's took a Level; the bridge of that form makes the new one
+                String tick = version.equals("1.15.2") ? TICK : OLD_TICK;
+                ClassNode mods = cls("test/Mods", BLOCKS + game, 0);
+                method(mods, "tick", tick, RETURN);
+                translate(mods, version);
+                assertNotNull(find(mods, "tick", TICK), version + " " + game);
+                assertNotNull(find(mods, "randomTick", TICK), version + " " + game);
+                assertEquals("BlockTicks1201.randomTick", helper(onlyCall(find(mods, "randomTick", TICK))), version + " " + game);
+            }
+            ClassNode plain = cls("test/Plain", BLOCKS + "CropBlock", 0);
+            translate(plain, version);
+            assertNull(find(plain, "randomTick", TICK), version + ": the game's own does it");
+            assertEquals("Ticks1152.ticksRandomly", helper(onlyCall(find(plain, "isRandomlyTicking", FLAG))), version);
+        }
+        for (String version : STAIRS_ASK_THE_BASE) {
+            ClassNode crop = cls("test/Crop", BLOCKS + "CropBlock", 0);
+            method(crop, "tick", TICK, RETURN);
+            translate(crop, version);
+            assertNull(find(crop, "randomTick", TICK), version);
+            assertNull(find(crop, "isRandomlyTicking", FLAG), version);
+        }
+    }
+
+    /** {@code super.tick} and {@code state.tick}: what the game's blocks did there is split in two since 1.16. */
+    @Test
+    void aCallOfTheGamesTickIsTheOldOneUntil115() {
+        for (String version : List.of("1.13.2", "1.14.4", "1.15.2", "1.16.5", "1.20.1")) {
+            boolean levels = version.equals("1.13.2") || version.equals("1.14.4"), old = levels || version.equals("1.15.2");
+            String tick = levels ? OLD_TICK : TICK, state = "net/minecraft/world/level/block/state/BlockState", helpers = levels ? "Ticks1144." : "Ticks1152.";
+            ClassNode crop = cls("test/Crop", BLOCKS + "CropBlock", 0);
+            MethodNode m = new MethodNode(ACC_PUBLIC, "tick", tick, null, null);
+            for (int i = 0; i <= 4; i++) m.visitVarInsn(ALOAD, i);
+            m.visitMethodInsn(INVOKESPECIAL, BLOCKS + "CropBlock", "tick", tick, false);
+            m.visitInsn(RETURN);
+            crop.methods.add(m);
+            MethodNode s = new MethodNode(ACC_PUBLIC, "grow", tick, null, null);
+            for (int i = 1; i <= 4; i++) s.visitVarInsn(ALOAD, i);
+            s.visitMethodInsn(INVOKEVIRTUAL, state, "tick", tick.replace("L" + state + ";", ""), false);
+            s.visitInsn(RETURN);
+            crop.methods.add(s);
+            translate(crop, version);
+            assertEquals(old ? helpers + "superTick" : "CropBlock.tick", ownCall(find(crop, "tick", tick)), version);
+            assertEquals(old ? helpers + "stateTick" : "BlockState.tick", ownCall(find(crop, "grow", tick)), version);
+        }
+    }
+
+    /** {@code MagmaBlock} had a randomTick of its own, the fizz, from 1.13.2 to 1.19.4; 1.20.1's random tick was its tick. */
+    @Test
+    void theRandomTickOfAMagmaBlockIsItsFizzUntil1194() {
+        List<String> versions = new java.util.ArrayList<>(STAIRS_TICK);
+        versions.addAll(STAIRS_ASK_THE_BASE);
+        for (String version : versions) {
+            String expected = version.endsWith("1.20.1") ? "BlockTicks1201.randomTick" : "BlockTicks1201.magmaRandomTick";
+            ClassNode magma = cls("test/Magma", BLOCKS + "MagmaBlock", 0);
+            translate(magma, version);
+            assertEquals(expected, helper(onlyCall(find(magma, "randomTick", TICK))), version);
+            ClassNode own = cls("test/OwnMagma", BLOCKS + "MagmaBlock", 0);
+            MethodNode m = new MethodNode(ACC_PUBLIC, "randomTick", TICK, null, null);
+            for (int i = 0; i <= 4; i++) m.visitVarInsn(ALOAD, i);
+            m.visitMethodInsn(INVOKESPECIAL, BLOCKS + "MagmaBlock", "randomTick", TICK, false);
+            m.visitInsn(RETURN);
+            own.methods.add(m);
+            translate(own, version);
+            assertEquals(expected, helper(onlyCall(find(own, "randomTick", TICK))), version);
+        }
+    }
+
+    /** A stair with a tick of its own and a randomTick that calls super, translated. */
+    private static ClassNode tickingStair(String version) {
+        ClassNode c = cls("test/Stair", STAIRS, 0);
+        method(c, "tick", TICK, RETURN);
+        MethodNode m = new MethodNode(ACC_PUBLIC, "randomTick", TICK, null, null);
+        for (int i = 0; i <= 4; i++) m.visitVarInsn(ALOAD, i);
+        m.visitMethodInsn(INVOKESPECIAL, STAIRS, "randomTick", TICK, false);
+        m.visitInsn(RETURN);
+        c.methods.add(m);
+        translate(c, version);
+        return c;
+    }
+
+    /** The one call besides the marks of a super call. */
+    private static String ownCall(MethodNode m) {
+        List<String> out = new java.util.ArrayList<>();
+        for (var in : m.instructions) if (in instanceof MethodInsnNode call && !call.owner.endsWith("/SuperCalls")) out.add(helper(call));
+        assertEquals(1, out.size(), out.toString());
+        return out.get(0);
+    }
+
+    private static String helper(MethodInsnNode call) {
+        return call.owner.substring(call.owner.lastIndexOf('/') + 1) + "." + call.name;
     }
 
     private static void translate(ClassNode c, String version) {

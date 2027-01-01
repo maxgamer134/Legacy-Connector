@@ -27,7 +27,7 @@ public class FaceBakery {
         return Quads1122.toLegacy(quad);
     }
 
-    private static net.minecraft.client.resources.model.ModelState modelState(ITransformation transform, boolean uvLocked) {
+    static net.minecraft.client.resources.model.ModelState modelState(ITransformation transform, boolean uvLocked) {
         if (transform instanceof ModelRotation rotation) {
             var modern = rotation.mcc$modern();
             if (!uvLocked) return modern;
@@ -40,6 +40,11 @@ public class FaceBakery {
                 @Override
                 public boolean isUvLocked() {
                     return true;
+                }
+
+                @Override
+                public boolean mayApplyArbitraryRotation() {
+                    return false;
                 }
             };
         }
@@ -61,6 +66,12 @@ public class FaceBakery {
             @Override
             public boolean isUvLocked() {
                 return uvLocked;
+            }
+
+            // 1.12.2 put the corners in the face's order (applyFacing) whatever the transform, unless the element had its own rotation
+            @Override
+            public boolean mayApplyArbitraryRotation() {
+                return false;
             }
         };
     }

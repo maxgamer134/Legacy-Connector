@@ -6,6 +6,7 @@ import net.neoforged.bus.api.Event;
  * Forge 28's {@code ConfigChangedEvent} (Forge 29 removed it with the configuration screens that posted it): mods still listen to it, and some post it
  * from their own screen. The layer posts none, as Forge 28 itself no longer did.
  */
+@legacyconnector.v1_20_1.net.minecraftforge.eventbus.api.Event$HasResult
 public class ConfigChangedEvent1144 extends Event {
     private final String modID;
     private final boolean isWorldRunning;

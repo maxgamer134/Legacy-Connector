@@ -52,9 +52,8 @@ public final class LegacyMovingPiston1122 extends HostedMovingPiston {
         tile.setWorld(world);
         tile.setPos(new legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos(at.getX(), at.getY(), at.getZ()));
         if (made != old) live.setBlockEntity(made);
-        if (tile instanceof TileEntityPiston piston && !(made instanceof LegacyMovingPiston1122)) {
-            piston.mcc$become(made);
-            TileViews1122.adopt(made, tile);
+        if (tile instanceof TileEntityPiston && !(made instanceof LegacyMovingPiston1122)) {
+            TileViews1122.shows(world, made, tile);
         }
         return true;
     }
