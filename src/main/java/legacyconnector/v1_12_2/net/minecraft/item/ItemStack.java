@@ -10,6 +10,8 @@ public final class ItemStack implements legacyconnector.v1_12_2.net.minecraftfor
     private Item item;
     private int stackSize;
     private int itemDamage;
+    /** The last write was past what the modern stack holds: one of the game's own tools stops at its maximum. */
+    private boolean mcc$wornPast;
     private NBTTagCompound stackTagCompound;
     /**
      * The modern stack this one is a live view of (a stack in a hand, an inventory slot, ...), or null. Count and damage changes are
@@ -421,7 +423,18 @@ public final class ItemStack implements legacyconnector.v1_12_2.net.minecraftfor
     }
 
     private void mcc$writeCount() {
-        if (mcc$backing != null) mcc$backing.setCount(Math.max(0, stackSize));
+        if (mcc$backing == null) return;
+        boolean last = stackSize <= 0 && !mcc$backing.isEmpty();
+        mcc$backing.setCount(Math.max(0, stackSize));
+        // also counted down by the game's own code an item of 1.8 to 1.10 calls (its food's super.onItemUseFinish)
+        if (last) mcc$keepSlot();
+    }
+
+    /** An item of 1.8 to 1.10 is used up: its stack has the slot until the click is over. */
+    private void mcc$keepSlot() {
+        if (item != null && org.kylebeep.legacyconnector.core.UsedUpHand.keptSlot(org.kylebeep.legacyconnector.util.LegacyCallers.builtBy(item))) {
+            org.kylebeep.legacyconnector.core.UsedUpHand.usedUp(mcc$backing);
+        }
     }
 
     /** Minecraft 1.9 to 1.10: replaces the stack's item. */
@@ -552,8 +565,10 @@ public final class ItemStack implements legacyconnector.v1_12_2.net.minecraftfor
         this.itemDamage = damage;
         mcc$changed();
         var b = mcc$backing;
-        if (b != null && (mcc$worn(b) || mcc$stackDurability())) org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.storeDamage(b, Math.max(0, damage));
-        else if (b != null && !b.isEmpty() && item != null) {
+        if (b != null && (mcc$worn(b) || mcc$stackDurability())) {
+            org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.storeDamage(b, Math.max(0, damage));
+            mcc$wornPast = b.isDamageableItem() && org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.storedDamage(b) < damage;
+        } else if (b != null && !b.isEmpty() && item != null) {
             org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.followSubtype(this, b, damage);
             mcc$sawNumber(b);
         }
@@ -857,6 +872,7 @@ public final class ItemStack implements legacyconnector.v1_12_2.net.minecraftfor
             if (!b.isEmpty()) for (var s : net.minecraft.world.entity.EquipmentSlot.values()) if (slot == null && l.getItemBySlot(s) == b) slot = s;
             if (slot != null) {
                 b.hurtAndBreak(org.kylebeep.legacyconnector.v1_12_2.adapter.OwnWear1122.hit(b, amount), l, slot);
+                if (b.isEmpty()) mcc$keepSlot();
                 return;
             }
         }
@@ -902,8 +918,18 @@ public final class ItemStack implements legacyconnector.v1_12_2.net.minecraftfor
                     getItemDamage() + amount);
         }
         // all of it, as an item that pays with energy has to pay; as a long, for a huge amount wrapped negative and repaired the item
+        mcc$wornPast = false;
         setItemDamage(Math.clamp((long) getItemDamage() + amount, Integer.MIN_VALUE, Integer.MAX_VALUE));
-        return getItemDamage() > getMaxDamage();
+        return mcc$pastMaximum();
+    }
+
+    /**
+     * 1.12.2's {@code itemDamage > getMaxDamage()}, asked after the write. A modern stack that stops at the same maximum cannot hold more: there the write
+     * itself tells, unless the item's class answers something else than what is stored.
+     */
+    private boolean mcc$pastMaximum() {
+        int damage = getItemDamage(), max = getMaxDamage();
+        return damage > max || mcc$wornPast && damage == max && mcc$rawDamage() == damage;
     }
 
     public boolean hasCapability(legacyconnector.v1_12_2.net.minecraftforge.common.capabilities.Capability<?> capability,

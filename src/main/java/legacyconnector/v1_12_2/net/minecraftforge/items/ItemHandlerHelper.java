@@ -56,7 +56,22 @@ public class ItemHandlerHelper {
 
     public static void giveItemToPlayer(legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer player, ItemStack stack, int preferredSlot) {
         if (stack.isEmpty() || player == null || !(player.mcc$entity instanceof net.minecraft.world.entity.player.Player p)) return;
-        net.neoforged.neoforge.items.ItemHandlerHelper.giveItemToPlayer(p, org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.toModern(stack), preferredSlot);
+        var given = org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.toModern(stack);
+        var inventory = p.getInventory();
+        // Forge 1.8.9 to 1.10.2: more of a used-up item goes onto its stack, unless the wished slot takes it
+        if (preferredSlot < 0 || org.kylebeep.legacyconnector.core.UsedUpHand.holds(inventory, preferredSlot)) {
+            var rest = given.copy();
+            if (org.kylebeep.legacyconnector.core.UsedUpHand.refill(inventory, rest, false)) {
+                if (!rest.isEmpty()) giveItemToPlayer(player, org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.fromModern(rest), preferredSlot);
+                else p.level().playSound(null, p.getX(), p.getY() + 0.5, p.getZ(), net.minecraft.sounds.SoundEvents.ITEM_PICKUP, net.minecraft.sounds.SoundSource.PLAYERS, 0.2F,
+                        ((p.level().random.nextFloat() - p.level().random.nextFloat()) * 0.7F + 1.0F) * 2.0F);
+                return;
+            }
+        }
+        org.kylebeep.legacyconnector.core.UsedUpHand.keeping(inventory, () -> {
+            net.neoforged.neoforge.items.ItemHandlerHelper.giveItemToPlayer(p, given, preferredSlot);
+            return null;
+        });
     }
 
     /** The comparator signal of an item handler's fill level. */

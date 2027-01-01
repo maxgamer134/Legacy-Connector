@@ -62,6 +62,165 @@ class InteractWithStack1102Test {
         }
     }
 
+    /** What a mod gives for the last one in the hand goes beside it: the mod hands the used-up stack back, and the game clears the hand. */
+    @Test
+    void whatAModGivesForTheLastOneGoesBesideIt() {
+        var inventory = legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer.mcc$get$inventory(player);
+        ItemStack hand = player.getHeldItem(EnumHand.MAIN_HAND);
+        Redirects1102.setStackSize(hand, 3);
+        assertEquals(3, inHand().getCount());
+        Redirects1102.setStackSize(hand, 0);
+        assertEquals(1, inventory.getFirstEmptyStack());
+        assertTrue(inventory.addItemStackToInventory(apples(2)));
+        game.setItemInHand(InteractionHand.MAIN_HAND, net.minecraft.world.item.ItemStack.EMPTY);
+        assertSame(Items.APPLE, game.getInventory().items.get(1).getItem());
+        assertEquals(2, game.getInventory().items.get(1).getCount());
+        assertEquals(0, inventory.getFirstEmptyStack());
+    }
+
+    @Test
+    void whatForgeGivesForTheLastOneGoesBesideItToo() throws Exception {
+        Allocated.set(game, net.minecraft.world.entity.Entity.class, "level", org.kylebeep.legacyconnector.BlocksLevel.of(java.util.Map.of()));
+        Allocated.set(game, net.minecraft.world.entity.Entity.class, "position", net.minecraft.world.phys.Vec3.ZERO);
+        Allocated.set(game, net.minecraft.world.entity.player.Player.class, "containerMenu", new net.minecraft.world.inventory.AbstractContainerMenu(null, 0) {
+            @Override
+            public net.minecraft.world.item.ItemStack quickMoveStack(net.minecraft.world.entity.player.Player who, int slot) {
+                return net.minecraft.world.item.ItemStack.EMPTY;
+            }
+
+            @Override
+            public boolean stillValid(net.minecraft.world.entity.player.Player who) {
+                return true;
+            }
+        });
+        Redirects1102.setStackSize(player.getHeldItem(EnumHand.MAIN_HAND), 0);
+        legacyconnector.v1_12_2.net.minecraftforge.items.ItemHandlerHelper.giveItemToPlayer(player, apples(2), 0);
+        assertTrue(inHand().isEmpty());
+        assertSame(Items.APPLE, game.getInventory().items.get(1).getItem());
+        assertEquals(2, game.getInventory().items.get(1).getCount());
+    }
+
+    /** The last one is split off the hand, filled and given back, and the mod clears the hand after. */
+    @Test
+    void whatIsGivenForTheLastOneSplitOffStays() {
+        var inventory = legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer.mcc$get$inventory(player);
+        Redirects1102.splitStack(player.getHeldItem(EnumHand.MAIN_HAND), 4);
+        assertTrue(inHand().isEmpty());
+        assertTrue(inventory.addItemStackToInventory(apples(2)));
+        game.setItemInHand(InteractionHand.MAIN_HAND, net.minecraft.world.item.ItemStack.EMPTY);
+        assertSame(Items.APPLE, game.getInventory().items.get(1).getItem());
+    }
+
+    private legacyconnector.v1_12_2.net.minecraft.entity.player.InventoryPlayer inventory() {
+        return legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer.mcc$get$inventory(player);
+    }
+
+    /** 1.10.2 looked for a slot without a stack: one of 0 is a stack in any slot. */
+    @Test
+    void everyUsedUpStackKeepsItsSlot() {
+        var second = new net.minecraft.world.item.ItemStack(Items.PAPER, 1);
+        game.getInventory().items.set(1, second);
+        Redirects1102.setStackSize(player.getHeldItem(EnumHand.MAIN_HAND), 0);
+        Redirects1102.setStackSize(Stacks1122.view(second), 0);
+        assertEquals(2, inventory().getFirstEmptyStack());
+        assertTrue(inventory().addItemStackToInventory(apples(2)));
+        assertSame(Items.APPLE, game.getInventory().items.get(2).getItem());
+        assertSame(held, game.getInventory().items.get(0));
+        assertSame(second, game.getInventory().items.get(1));
+    }
+
+    /** One of the game's own tools breaks by the mod's {@code damageItem}: 1.10.2 counted it down in place. */
+    @Test
+    void aToolTheModBreaksKeepsItsSlot() {
+        var shovel = new net.minecraft.world.item.ItemStack(Items.WOODEN_SHOVEL);
+        game.getInventory().items.set(0, shovel);
+        Redirects1102.damageItem(Stacks1122.view(shovel), 1000, null);
+        assertTrue(shovel.isEmpty());
+        assertEquals(1, inventory().getFirstEmptyStack());
+    }
+
+    /** Worn and not broken, nothing is used up. */
+    @Test
+    void aToolTheModWearsStays() {
+        var shovel = new net.minecraft.world.item.ItemStack(Items.WOODEN_SHOVEL);
+        game.getInventory().items.set(0, shovel);
+        Redirects1102.damageItem(Stacks1122.view(shovel), 1, null);
+        assertEquals(1, shovel.getCount());
+        assertEquals(1, shovel.getDamageValue());
+    }
+
+    /** The same item goes onto the used-up stack; since 1.9 the hand is asked first, then the off hand, then the slots from the left. */
+    @Test
+    void theSameItemGoesOntoTheUsedUpStack() {
+        game.getInventory().items.set(2, new net.minecraft.world.item.ItemStack(Items.STICK, 3));
+        game.getInventory().selected = 4;
+        var hand = new net.minecraft.world.item.ItemStack(Items.STICK, 1);
+        game.getInventory().items.set(4, hand);
+        Redirects1102.setStackSize(Stacks1122.view(hand), 0);
+        assertTrue(inventory().addItemStackToInventory(new ItemStack(Item.getByNameOrId("minecraft:stick"), 5)));
+        assertSame(hand, game.getInventory().items.get(4));
+        assertEquals(5, hand.getCount());
+        assertEquals(4, held.getCount());
+        assertEquals(3, game.getInventory().items.get(2).getCount());
+    }
+
+    @Test
+    void theSameItemGoesOntoTheUsedUpStackInTheOffHand() {
+        var off = new net.minecraft.world.item.ItemStack(Items.APPLE, 1);
+        game.getInventory().offhand.set(0, off);
+        Redirects1102.setStackSize(Stacks1122.view(off), 0);
+        assertTrue(inventory().addItemStackToInventory(apples(3)));
+        assertSame(off, game.getInventory().offhand.get(0));
+        assertEquals(3, off.getCount());
+    }
+
+    /** Eats the last bowl of a food made for {@code version} that gives its bowl back after the game's own part, as the game does it; the bowls left. */
+    private int bowlsAfterTheLastMeal(String version) throws Exception {
+        Allocated.set(game, net.minecraft.world.entity.Entity.class, "level", org.kylebeep.legacyconnector.BlocksLevel.of(java.util.Map.of()));
+        var food = new Item();
+        var builtBy = org.kylebeep.legacyconnector.util.LegacyCallers.class.getDeclaredField("BUILT_BY");
+        builtBy.setAccessible(true);
+        @SuppressWarnings("unchecked")
+        var versions = (java.util.Map<Object, String>) builtBy.get(null);
+        versions.put(food, version);
+        try {
+            game.getInventory().clearContent();
+            var last = new net.minecraft.world.item.ItemStack(Items.COOKIE);
+            game.getInventory().items.set(0, last);
+            ItemStack view = Stacks1122.view(last);
+            Allocated.set(view, ItemStack.class, "item", food);
+            view.shrink(1); // ItemFood.onItemUseFinish of the game
+            var inventory = legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer.mcc$get$inventory(player);
+            assertTrue(inventory.addItemStackToInventory(apples(2)));
+            game.setItemInHand(InteractionHand.MAIN_HAND, Stacks1122.toModernLive(view));
+            return game.getInventory().items.stream().filter(s -> s.is(Items.APPLE)).mapToInt(net.minecraft.world.item.ItemStack::getCount).sum();
+        } finally {
+            versions.remove(food);
+        }
+    }
+
+    @Test
+    void theBowlOfTheLastMealStays() throws Exception {
+        assertEquals(2, bowlsAfterTheLastMeal("1.10.2"));
+        assertEquals(2, bowlsAfterTheLastMeal("1.9.4"));
+        assertEquals(2, bowlsAfterTheLastMeal("1.8.9"));
+    }
+
+    /** Since 1.11 the slot is free at once: what such a mod adds there is written over by what it returns, as it was. */
+    @Test
+    void sinceOneElevenTheSlotIsFreeAtOnce() throws Exception {
+        assertEquals(0, bowlsAfterTheLastMeal("1.11.2"));
+        assertEquals(0, bowlsAfterTheLastMeal("1.12.2"));
+    }
+
+    /** A 1.12.2 mod counts the stack down with {@code shrink}: there the slot is free at once, as it was. */
+    @Test
+    void aStackThatShrankToNothingFreesItsSlot() {
+        var inventory = legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer.mcc$get$inventory(player);
+        player.getHeldItem(EnumHand.MAIN_HAND).shrink(4);
+        assertEquals(0, inventory.getFirstEmptyStack());
+    }
+
     private static ItemStack apples(int count) {
         return new ItemStack(Item.getByNameOrId("minecraft:apple"), count);
     }

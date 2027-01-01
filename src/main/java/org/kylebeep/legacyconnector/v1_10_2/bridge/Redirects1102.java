@@ -249,8 +249,24 @@ public final class Redirects1102 {
         int n = Math.min(amount, stack.mcc$size());
         ItemStack part = stack.mcc$copyOfAnySize();
         part.setCount(n);
+        var live = stack.mcc$backing();
         stack.shrink(n);
+        keepSlot(live);
         return part;
+    }
+
+    /** A mod of 1.8 to 1.10 used {@code live} up, also one of the game's own items: the stack has its slot until the click is over. */
+    private static void keepSlot(net.minecraft.world.item.ItemStack live) {
+        if (live != null && live != net.minecraft.world.item.ItemStack.EMPTY && live.isEmpty()) org.kylebeep.legacyconnector.core.UsedUpHand.usedUp(live);
+    }
+
+    /** 1.10.2 counted a stack that breaks down by one in place. */
+    public static void damageItem(Object receiver, int amount, legacyconnector.v1_12_2.net.minecraft.entity.EntityLivingBase entity) {
+        ItemStack stack = (ItemStack) receiver;
+        var live = stack.mcc$backing();
+        boolean had = live != null && !live.isEmpty();
+        stack.damageItem(amount, entity);
+        if (had) keepSlot(live);
     }
 
     public static boolean isItemEqual(Object receiver, ItemStack other) {
@@ -343,7 +359,9 @@ public final class Redirects1102 {
 
     /** {@code stack.stackSize = n}: 1.11 made the field private. */
     public static void setStackSize(ItemStack stack, int size) {
+        var live = size <= 0 ? stack.mcc$backing() : null;
         stack.setCount(size);
+        if (live != null) org.kylebeep.legacyconnector.core.UsedUpHand.usedUp(live); // since 1.11 its slot is free at once
     }
 
     public static ItemStack[] mainInventory(legacyconnector.v1_12_2.net.minecraft.entity.player.InventoryPlayer inv) {

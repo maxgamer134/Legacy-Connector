@@ -43,9 +43,16 @@ public class InventoryPlayer implements IInventory {
         this.mcc$inv = player == null ? new Inventory(null) : player.mcc$player().getInventory();
     }
 
+    /** The modern slot of a 1.7.10 one: the selected slot is the off hand while an item there runs its code ({@code ActingHand.offSlot}). */
+    private int mcc$at(int slot) {
+        return slot >= 0 && slot == org.kylebeep.legacyconnector.core.ActingHand.offSlot(mcc$inv.player) ? Inventory.SLOT_OFFHAND : slot;
+    }
+
     public static ItemStack[] mcc$get$mainInventory(InventoryPlayer inv) {
         ItemStack[] out = new ItemStack[36];
         for (int i = 0; i < 36; i++) out[i] = ItemStack.mcc$wrap(inv.mcc$inv.items.get(i));
+        int off = org.kylebeep.legacyconnector.core.ActingHand.offSlot(inv.mcc$inv.player);
+        if (off >= 0 && off < 36) out[off] = ItemStack.mcc$wrap(inv.mcc$inv.getItem(Inventory.SLOT_OFFHAND));
         return out;
     }
 
@@ -68,6 +75,10 @@ public class InventoryPlayer implements IInventory {
     public static void mcc$storeSlot(ItemStack[] array, int index, ItemStack stack) {
         array[index] = stack;
         if (org.kylebeep.legacyconnector.core.SnapshotArrays.owner(array) instanceof InventoryPlayer inv) {
+            if (array.length != 4 && inv.mcc$at(index) != index) {
+                inv.mcc$inv.offhand.set(0, ItemStack.mcc$toModern(stack));
+                return;
+            }
             var slots = array.length == 4 ? inv.mcc$inv.armor : inv.mcc$inv.items;
             slots.set(index, ItemStack.mcc$toModern(stack));
         }
@@ -110,7 +121,7 @@ public class InventoryPlayer implements IInventory {
     }
 
     public ItemStack getCurrentItem() {
-        ItemStack held = ItemStack.mcc$wrap(mcc$inv.getSelected());
+        ItemStack held = ItemStack.mcc$wrap(mcc$at(mcc$inv.selected) == Inventory.SLOT_OFFHAND ? mcc$inv.getItem(Inventory.SLOT_OFFHAND) : mcc$inv.getSelected());
         var site = org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSites.CURRENT_ITEM; // coremod hook site (no-op unless listed)
         return site.listed() && site.active() ? (ItemStack) site.modify(0, held, this) : held;
     }
@@ -120,35 +131,52 @@ public class InventoryPlayer implements IInventory {
     }
 
     public int getFirstEmptyStack() {
-        return mcc$inv.getFreeSlot();
+        int off = org.kylebeep.legacyconnector.core.ActingHand.offSlot(mcc$inv.player);
+        if (off < 0) return org.kylebeep.legacyconnector.core.UsedUpHand.keeping(mcc$inv, mcc$inv::getFreeSlot);
+        for (int i = 0; i < 36; i++) { // what the off hand holds has the selected slot
+            if (mcc$inv.getItem(mcc$at(i)).isEmpty() && !org.kylebeep.legacyconnector.core.UsedUpHand.holds(mcc$inv, mcc$at(i))) return i;
+        }
+        return -1;
     }
 
     public int getInventorySlotContainItem(Item item) {
         // the vanilla arrow stands for every arrow (tipped, spectral, modern mods'): 1.7.10 had only the one
-        if (org.kylebeep.legacyconnector.v1_7_10.entity.ArrowAmmo1710.isArrowQuery(item)) return org.kylebeep.legacyconnector.v1_7_10.entity.ArrowAmmo1710.slot(mcc$inv);
-        for (int i = 0; i < 36; i++) {
-            // an empty slot is null in 1.7.10; wrapping a stack just shrunk to 0 would give its live count-0 view
-            if (mcc$inv.items.get(i).isEmpty()) continue;
-            ItemStack s = ItemStack.mcc$wrap(mcc$inv.items.get(i));
-            if (s != null && s.getItem() == item) return i;
-        }
+        boolean arrow = org.kylebeep.legacyconnector.v1_7_10.entity.ArrowAmmo1710.isArrowQuery(item);
+        for (int i = 0; i < 36; i++) if (mcc$holds(mcc$at(i), item, arrow)) return i;
         return -1;
+    }
+
+    private boolean mcc$holds(int modernSlot, Item item, boolean arrow) {
+        var stack = mcc$inv.getItem(modernSlot);
+        // an empty slot is null in 1.7.10; wrapping a stack just shrunk to 0 would give its live count-0 view
+        if (stack.isEmpty()) return false;
+        if (arrow) return org.kylebeep.legacyconnector.v1_7_10.entity.ArrowAmmo1710.isAmmo(stack);
+        ItemStack s = ItemStack.mcc$wrap(stack);
+        return s != null && s.getItem() == item;
+    }
+
+    /** The modern slot of {@link #getInventorySlotContainItem}, or the main hand's own while the off hand stands for it: what a player holds there is his too. */
+    private int mcc$slotWith(Item item) {
+        int slot = getInventorySlotContainItem(item);
+        if (slot >= 0) return mcc$at(slot);
+        int off = org.kylebeep.legacyconnector.core.ActingHand.offSlot(mcc$inv.player);
+        return off >= 0 && mcc$holds(off, item, false) ? off : -1;
     }
 
     public boolean consumeInventoryItem(Item item) {
         // a bow using up "an arrow": any arrow, picked like a modern bow picks it; the arrow it spawns becomes that one (ArrowAmmo1710)
         if (org.kylebeep.legacyconnector.v1_7_10.entity.ArrowAmmo1710.isArrowQuery(item)) return org.kylebeep.legacyconnector.v1_7_10.entity.ArrowAmmo1710.consume(mcc$inv);
-        int slot = getInventorySlotContainItem(item);
+        int slot = mcc$slotWith(item);
         if (slot < 0) return false;
         // 1.7.10: if (--stackSize <= 0) mainInventory[slot] = null
-        mcc$inv.items.get(slot).shrink(1);
-        if (mcc$inv.items.get(slot).isEmpty()) mcc$inv.items.set(slot, net.minecraft.world.item.ItemStack.EMPTY);
+        mcc$inv.getItem(slot).shrink(1);
+        if (mcc$inv.getItem(slot).isEmpty()) mcc$inv.setItem(slot, net.minecraft.world.item.ItemStack.EMPTY);
         return true;
     }
 
     public boolean hasItem(Item item) {
         if (org.kylebeep.legacyconnector.v1_7_10.entity.ArrowAmmo1710.isArrowQuery(item)) return org.kylebeep.legacyconnector.v1_7_10.entity.ArrowAmmo1710.has(mcc$inv);
-        return getInventorySlotContainItem(item) >= 0;
+        return mcc$slotWith(item) >= 0;
     }
 
     public boolean hasItemStack(ItemStack stack) {
@@ -163,7 +191,8 @@ public class InventoryPlayer implements IInventory {
 
     public boolean addItemStackToInventory(ItemStack stack) {
         if (stack == null) return false;
-        return mcc$inv.add(stack.mcc$modern());
+        var modern = stack.mcc$modern();
+        return org.kylebeep.legacyconnector.core.UsedUpHand.giving(mcc$inv, modern, false, () -> mcc$inv.add(modern));
     }
 
     /** {@code canHarvestBlock}: a block that needs no tool, else what the held stack says (nothing with an empty hand). */
@@ -255,22 +284,22 @@ public class InventoryPlayer implements IInventory {
 
     @Override
     public ItemStack getStackInSlot(int slot) {
-        return ItemStack.mcc$wrap(mcc$inv.getItem(slot));
+        return ItemStack.mcc$wrap(mcc$inv.getItem(mcc$at(slot)));
     }
 
     @Override
     public ItemStack decrStackSize(int slot, int amount) {
-        return ItemStack.mcc$take(mcc$inv, slot, amount);
+        return ItemStack.mcc$take(mcc$inv, mcc$at(slot), amount);
     }
 
     @Override
     public ItemStack getStackInSlotOnClosing(int slot) {
-        return ItemStack.mcc$wrap(mcc$inv.removeItemNoUpdate(slot));
+        return ItemStack.mcc$wrap(mcc$inv.removeItemNoUpdate(mcc$at(slot)));
     }
 
     @Override
     public void setInventorySlotContents(int slot, ItemStack stack) {
-        mcc$inv.setItem(slot, ItemStack.mcc$toModern(stack));
+        mcc$inv.setItem(mcc$at(slot), ItemStack.mcc$toModern(stack));
     }
 
     @Override
@@ -336,8 +365,8 @@ public class InventoryPlayer implements IInventory {
     /** The slot of the first stack of the item with exactly that damage value (metadata), or -1. */
     public int getInventorySlotContainItemAndDamage(Item item, int meta) {
         for (int i = 0; i < 36; i++) {
-            if (mcc$inv.items.get(i).isEmpty()) continue;
-            ItemStack s = ItemStack.mcc$wrap(mcc$inv.items.get(i));
+            if (mcc$inv.getItem(mcc$at(i)).isEmpty()) continue;
+            ItemStack s = ItemStack.mcc$wrap(mcc$inv.getItem(mcc$at(i)));
             if (s != null && s.getItem() == item && s.getItemDamage() == meta) return i;
         }
         return -1;

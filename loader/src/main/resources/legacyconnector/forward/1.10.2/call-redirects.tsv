@@ -15,6 +15,7 @@ static	net/minecraft/item/ItemStack	areItemStackTagsEqual	(L{S}net/minecraft/ite
 # --- a stack of size 0 kept its item up to 1.10.2; since 1.11 these methods look at the size first
 virtual	=net/minecraft/item/ItemStack	copy	()L{S}net/minecraft/item/ItemStack;	org/kylebeep/legacyconnector/v1_10_2/bridge/Redirects1102	copy
 virtual	=net/minecraft/item/ItemStack	splitStack	(I)L{S}net/minecraft/item/ItemStack;	org/kylebeep/legacyconnector/v1_10_2/bridge/Redirects1102	splitStack
+virtual	=net/minecraft/item/ItemStack	damageItem	(IL{S}net/minecraft/entity/EntityLivingBase;)V	org/kylebeep/legacyconnector/v1_10_2/bridge/Redirects1102	damageItem
 virtual	=net/minecraft/item/ItemStack	getRarity	()L{S}net/minecraft/item/EnumRarity;	org/kylebeep/legacyconnector/v1_10_2/bridge/Redirects1102	getRarity
 virtual	=net/minecraft/item/ItemStack	hasEffect	()Z	org/kylebeep/legacyconnector/v1_10_2/bridge/Redirects1102	hasEffect
 virtual	=net/minecraft/item/ItemStack	isItemEnchantable	()Z	org/kylebeep/legacyconnector/v1_10_2/bridge/Redirects1102	isItemEnchantable
