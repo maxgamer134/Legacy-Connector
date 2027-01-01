@@ -13,7 +13,7 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
  * channel's own payload instead ({@code RawChannels.fromWire}, see {@code FacadeCompat.newClientboundPayload}), so its receiver gets them.
  * <p>
  * NeoForge 1.21.1 refuses to send a payload of a type the other side did not register ("Payload ... may not be sent"), which Forge 1.20.1 did not check, so such
- * a payload travels inside one envelope type of this layer ({@link #TYPE}, registered optional in both phases): sending never throws.
+ * a payload travels inside one envelope type of this layer ({@link #TYPE}, registered optional); a connection whose other side lacks it is left out ({@code OldModPayload}).
  * <p>
  * Forge 1.20.1 ended such a packet in the listener's {@code handleCustomPayload} on the game thread: the client logged "Unknown custom packet identifier",
  * the server asked {@code NetworkHooks.onCustomPayload}, which found no channel. Mods with their own packet systems read their channels at those calls (a
@@ -22,7 +22,7 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
  * {@code ServerPacketListenerPayload1201Mixin}), which makes the old call, and translation moves mods' injectors at that call into it (S rows of
  * {@code forward/1.20.1/mixin-targets.tsv}). A packet no injector takes ends as before this layer put the call back: ignored, one line per channel.
  */
-public record LegacyRawPayload(ResourceLocation id, byte[] data) implements CustomPacketPayload {
+public record LegacyRawPayload(ResourceLocation id, byte[] data) implements CustomPacketPayload, org.kylebeep.legacyconnector.core.network.OldModPayload {
     public static final Type<LegacyRawPayload> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath("legacyconnector", "legacy_raw_payload"));
 
     /** Channel id, then the bytes as they are (no length prefix: the rest of the packet). */
@@ -37,6 +37,11 @@ public record LegacyRawPayload(ResourceLocation id, byte[] data) implements Cust
     });
 
     private static final org.kylebeep.legacyconnector.core.network.PeerNames REPORTED = new org.kylebeep.legacyconnector.core.network.PeerNames();
+
+    @Override
+    public String shownChannel() {
+        return id.toString();
+    }
 
     @Override
     public Type<LegacyRawPayload> type() {
