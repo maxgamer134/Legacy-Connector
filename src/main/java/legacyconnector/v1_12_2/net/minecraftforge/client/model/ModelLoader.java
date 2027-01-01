@@ -51,6 +51,12 @@ public class ModelLoader extends legacyconnector.v1_12_2.net.minecraft.client.re
     public ModelLoader() {
     }
 
+    /** A loader that holds the models now being baked (not a Forge constructor). */
+    public ModelLoader(legacyconnector.v1_12_2.net.minecraft.util.registry.RegistrySimple<ModelResourceLocation,
+            legacyconnector.v1_12_2.net.minecraft.client.renderer.block.model.IBakedModel> baking) {
+        super(baking);
+    }
+
     public static synchronized void setCustomModelResourceLocation(Item item, int metadata, ModelResourceLocation model) {
         if (item != null) item.mcc$initDelegate();
         var replaced = customModels.put(org.apache.commons.lang3.tuple.Pair.of(item == null ? null : item.delegate, metadata), model);

@@ -1,0 +1,5 @@
+{"suite": "chunk-set-callbacks1122",
+ "jars": [
+  {"line": ["1.12.2", "malisiscore-1.12.2"], "file": "malisiscore-1.12.2-6.5.1.jar", "project": "curseforge", "version": "2680892", "size": 1939783, "sha1": "4b4a9fd82030ec2e31e64c9807779695323800c3", "sha512": "da65180733a9f2151542bb038ef58bad21dd3ebe4dcc6c1bb3dce79e0eed1e91231f104addd038b3dde4a0562db82a44fe6cc27c9376a61345d7eb9f40d1465a", "url": "https://mediafilez.forgecdn.net/files/2680/892/malisiscore-1.12.2-6.5.1.jar"}
+ ],
+ "missing": []}

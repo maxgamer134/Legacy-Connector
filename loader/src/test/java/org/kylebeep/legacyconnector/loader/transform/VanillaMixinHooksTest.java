@@ -112,7 +112,7 @@ class VanillaMixinHooksTest implements Opcodes {
 
     /** The class with the copied handlers, every method verified. */
     private ClassNode copied() throws Exception {
-        String name = classes.keySet().stream().filter(n -> n.startsWith(VanillaMixinHooks.PACKAGE)).findFirst().orElseThrow();
+        String name = classes.keySet().stream().filter(n -> n.startsWith(VanillaMixinHooks.PACKAGE) && !n.endsWith("__fields")).findFirst().orElseThrow();
         ClassNode n = new ClassNode();
         new ClassReader(classes.get(name)).accept(n, 0);
         for (MethodNode m : n.methods) {
@@ -255,6 +255,17 @@ class VanillaMixinHooksTest implements Opcodes {
         assertEquals(Map.of(), out, "without the list of places no method is guessed");
     }
 
+    /** The coremod ran and registered it: whatever the condition was, it held. */
+    @Test
+    void aConfigRegisteredUnderAConditionThatHeldIsKnown() {
+        drawing("RETURN");
+        registration(true);
+        assertEquals("its config is registered under a condition", extract().get(0).reason());
+        jar.mixinConfigsRegistered = Set.of("storm.json");
+        assertEquals(null, extract().get(0).reason());
+        assertEquals(Set.of("storm.json"), jar.mixinConfigsAlways);
+    }
+
     @Test
     void aConfigRegisteredWithoutConditionIsKnown() {
         extract();
@@ -381,17 +392,131 @@ class VanillaMixinHooksTest implements Opcodes {
         assertEquals(ER + ".func_78474_d(F)V#replace:func_76738_d()Z\t" + copied().name + "\tat$storm$dry\t(L" + BIOME + ";L" + ER + ";)Z\t\n", list(rows, Set.of(MIXIN)));
     }
 
-    /** The mixin's own state lives in the patched object, which has no such field here; and a super call has no place in a static copy. */
+    /** A static field the mixin adds is one of the patched class: every copy, whatever its object, and what is left of the mixin share it. */
+    @Test
+    void aStaticFieldOfTheMixinIsSharedByAllObjects() throws Exception {
+        mixin.fields.add(new org.objectweb.asm.tree.FieldNode(ACC_PRIVATE | ACC_STATIC, "own", "D", null, null));
+        MethodNode h = handler("storm$count", "(FL" + CI + ";)V", inject("TAIL"));
+        h.visitFieldInsn(GETSTATIC, MIXIN, "own", "D");
+        h.visitVarInsn(FLOAD, 1);
+        h.visitInsn(F2D);
+        h.visitInsn(DADD);
+        h.visitFieldInsn(PUTSTATIC, MIXIN, "own", "D");
+        h.visitInsn(RETURN);
+        h.visitMaxs(4, 3);
+        assertEquals(List.of(7.5D, 7.5D), countedByTwo());
+    }
+
+    private MethodNode counting() {
+        mixin.fields.add(new org.objectweb.asm.tree.FieldNode(ACC_PRIVATE, "own", "D", null, null));
+        MethodNode h = handler("storm$count", "(FL" + CI + ";)V", inject("TAIL"));
+        h.visitVarInsn(ALOAD, 0);
+        h.visitInsn(DUP);
+        h.visitFieldInsn(GETFIELD, MIXIN, "own", "D");
+        h.visitVarInsn(FLOAD, 1);
+        h.visitInsn(F2D);
+        h.visitInsn(DADD);
+        h.visitFieldInsn(PUTFIELD, MIXIN, "own", "D");
+        h.visitInsn(RETURN);
+        h.visitMaxs(5, 3);
+        return h;
+    }
+
+    /** A field the mixin adds stays in the object: the copy asks the object through an interface the mixin has now, and what is left of the mixin sees the same value. */
+    @Test
+    void aFieldOfTheMixinIsReadAndWrittenInTheObject() throws Exception {
+        counting();
+        assertEquals(List.of(3.5D, 4D), countedByTwo());
+    }
+
+    /** The handler's copy run three times for two objects of the merged class: the field's value as each sees it. */
+    private List<Object> countedByTwo() throws Exception {
+        assertEquals(null, extract().get(0).reason());
+        byte[] copy = bytes(copied()), callback = returnable();
+        String access = classes.keySet().stream().filter(n -> n.endsWith("__fields")).findFirst().orElseThrow();
+        ClassNode merged = new ClassNode();
+        new ClassReader(classes.get(MIXIN)).accept(new org.objectweb.asm.commons.ClassRemapper(merged, new org.objectweb.asm.commons.SimpleRemapper(MIXIN, ER)), 0);
+        assertEquals(List.of(access), merged.interfaces);
+        merged.access = ACC_PUBLIC;
+        merged.methods.removeIf(m -> m.name.startsWith("storm$"));
+        MethodNode init = new MethodNode(ACC_PUBLIC, "<init>", "()V", null, null);
+        init.visitVarInsn(ALOAD, 0);
+        init.visitMethodInsn(INVOKESPECIAL, "java/lang/Object", "<init>", "()V", false);
+        init.visitInsn(RETURN);
+        init.visitMaxs(1, 1);
+        merged.methods.add(init);
+        byte[] target = bytes(merged), fields = classes.get(access);
+        var loader = new ClassLoader(getClass().getClassLoader()) {
+            Class<?> define(byte[] b) {
+                return defineClass(null, b, 0, b.length);
+            }
+        };
+        ClassNode info = new ClassNode();
+        new ClassReader(callback).accept(new org.objectweb.asm.commons.ClassRemapper(info, new org.objectweb.asm.commons.SimpleRemapper(CIR, CI)), 0);
+        loader.define(fields);
+        loader.define(bytes(info));
+        Class<?> game = loader.define(target);
+        var hook = Arrays.stream(loader.define(copy).getMethods()).filter(m -> m.getName().equals("storm$count")).findFirst().orElseThrow();
+        Object one = game.getConstructor().newInstance(), other = game.getConstructor().newInstance();
+        for (float f : new float[] {1.5F, 2F}) hook.invoke(null, one, f, null);
+        hook.invoke(null, other, 4F, null);
+        var own = game.getDeclaredField("own");
+        own.setAccessible(true);
+        return List.of(own.get(one), own.get(other));
+    }
+
+    /** A mixin that is not applied adds no field: its handlers that need one are reported. */
+    @Test
+    void aFieldOfAMixinThatIsNotAppliedIsReported() {
+        counting();
+        var rows = extract();
+        var inPlace = new MixinsInPlace1710.Result();
+        assertEquals(List.of(1, 0), List.of(listed(rows, inPlace), lost(rows, inPlace)));
+        inPlace.dropped(MIXIN);
+        assertEquals(List.of(0, 1), List.of(listed(rows, inPlace), lost(rows, inPlace)));
+    }
+
+    private int listed(List<VanillaMixinHooks.Row> rows, MixinsInPlace1710.Result inPlace) {
+        Map<String, byte[]> out = new HashMap<>();
+        VanillaMixinHooks.finish(rows, out, Set.of(MIXIN), UnaryOperator.identity(), new LinkReport(), Set.of(), inPlace, Map.of());
+        return out.size();
+    }
+
+    private int lost(List<VanillaMixinHooks.Row> rows, MixinsInPlace1710.Result inPlace) {
+        return (int) VanillaMixinHooks.finish(rows, new HashMap<>(), Set.of(MIXIN), UnaryOperator.identity(), new LinkReport(), Set.of(), inPlace, Map.of()).stream()
+                .filter(n -> n.contains("storm$count (a field of the mixin, which is not applied)")).count();
+    }
+
+    /** A place the run time has in every class of a package. */
+    @Test
+    void aMethodAskedOfEveryClassOfAPackageIsAPlace() {
+        on("net/minecraft/inventory/ContainerChest");
+        MethodNode h = handler("storm$reach", "(FL" + CI + ";)V", inject("TAIL"));
+        h.access = ACC_PRIVATE | ACC_STATIC;
+        h.visitInsn(RETURN);
+        h.visitMaxs(0, 2);
+        var rows = extract();
+        String method = rows.get(0).site().substring(rows.get(0).site().indexOf('.') + 1, rows.get(0).site().indexOf('(') + 1);
+        for (String place : List.of("net/minecraft/inventory/*." + method + "#tail", "net/minecraft/client/*." + method + "#tail", "net/minecraft/inventory/*." + method + "#head")) {
+            assertEquals(place.startsWith("net/minecraft/inventory/") && place.endsWith("#tail") ? 1 : 0, VanillaMixinHooks.placed(rows, Set.of(place), UnaryOperator.identity()).size(), place);
+        }
+    }
+
+    /** A static method of the mixin has no object to ask for a field; and a super call has no place in a static copy. */
     @Test
     void whatOnlyTheMixinHasIsReported() {
-        mixin.fields.add(new org.objectweb.asm.tree.FieldNode(ACC_PRIVATE, "own", "I", null, null));
+        mixin.fields.add(new org.objectweb.asm.tree.FieldNode(ACC_PRIVATE | ACC_STATIC, "own", "I", null, null));
         MethodNode h = handler("storm$own", "(FL" + CI + ";)V", inject("TAIL"));
-        h.visitVarInsn(ALOAD, 0);
-        h.visitFieldInsn(GETFIELD, MIXIN, "own", "I");
-        h.visitInsn(POP);
+        h.visitMethodInsn(INVOKESTATIC, MIXIN, "storm$read", "()V", false);
         h.visitInsn(RETURN);
         h.visitMaxs(1, 3);
-        refused(extract(), "a field of the mixin");
+        MethodNode read = new MethodNode(ACC_PRIVATE | ACC_STATIC, "storm$read", "()V", null, null);
+        read.visitFieldInsn(GETSTATIC, MIXIN, "own", "I");
+        read.visitInsn(POP);
+        read.visitInsn(RETURN);
+        read.visitMaxs(1, 0);
+        mixin.methods.add(read);
+        refused(extract(), "a field of the mixin, in a method without its object");
         mixin.methods.clear();
         h = handler("storm$up", "(FL" + CI + ";)V", inject("TAIL"));
         h.visitVarInsn(ALOAD, 0);

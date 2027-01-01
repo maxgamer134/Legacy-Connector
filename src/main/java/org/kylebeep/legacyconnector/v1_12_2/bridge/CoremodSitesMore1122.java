@@ -239,9 +239,12 @@ public final class CoremodSitesMore1122 {
         return a == null || !Boolean.FALSE.equals(a[0]);
     }
 
-    /** World.setBlockState, last thing: the block at a position changed. Values: world, position. */
-    public static final Site BLOCK_CHANGED = CoremodSites.site("block changed in the world", new Class<?>[] {WORLD, BLOCK_POS},
-            MC + "world/World.func_180501_a(Lnet/minecraft/util/math/BlockPos;Lnet/minecraft/block/state/IBlockState;I)Z#tail").returns(void.class);
+    /** World.setBlockState, last thing: the block at a position changed. Values: world, position, the new state, the update flags. */
+    public static final Site BLOCK_CHANGED = CoremodSites.site("block changed in the world", new Class<?>[] {WORLD, BLOCK_POS, STATE, int.class},
+            SET_BLOCK_STATE + "#tail").returns(void.class);
+    /** The same place, for a hook that answers what the method returns. Values: true, then as {@link #BLOCK_CHANGED}. */
+    public static final Site BLOCK_CHANGED_ANSWER = CoremodSites.site("block changed in the world (answer)", new Class<?>[] {boolean.class, WORLD, BLOCK_POS, STATE, int.class},
+            SET_BLOCK_STATE + "#tail").returns(boolean.class);
 
     private static final ThreadLocal<Boolean> IN_BLOCK_CHANGED = new ThreadLocal<>();
 
@@ -256,11 +259,17 @@ public final class CoremodSitesMore1122 {
                 StatesBridge1122.toLegacy(state), flags);
     }
 
-    public static void blockChanged(Level level, BlockPos pos) {
-        if (!BLOCK_CHANGED.active() || IN_BLOCK_CHANGED.get() != null) return;
+    /** {@link #BLOCK_CHANGED} and {@link #BLOCK_CHANGED_ANSWER}: what the method returns, true unless a hook says otherwise. */
+    public static boolean blockChanged(Level level, BlockPos pos, net.minecraft.world.level.block.state.BlockState state, int flags) {
+        boolean told = BLOCK_CHANGED.active(), answers = BLOCK_CHANGED_ANSWER.active();
+        if (!told && !answers || IN_BLOCK_CHANGED.get() != null) return true;
         IN_BLOCK_CHANGED.set(Boolean.TRUE);
         try {
-            BLOCK_CHANGED.fire(WorldBridge1122.wrap(level), legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos.mcc$of(pos.immutable()));
+            var world = WorldBridge1122.wrap(level);
+            var at = legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos.mcc$of(pos.immutable());
+            var now = StatesBridge1122.toLegacy(state);
+            if (told) BLOCK_CHANGED.fire(world, at, now, flags);
+            return !answers || !Boolean.FALSE.equals(BLOCK_CHANGED_ANSWER.modify(0, Boolean.TRUE, world, at, now, flags));
         } finally {
             IN_BLOCK_CHANGED.remove();
         }
@@ -750,6 +759,7 @@ public final class CoremodSitesMore1122 {
         if (ENTITY_UPDATE_END.listed()) gameBus.addListener((net.neoforged.neoforge.event.tick.EntityTickEvent.Post e) -> entityFires(ENTITY_UPDATE_END, e.getEntity()));
         if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) {
             Client.touch();
+            CoremodSitesWhole1122.Client.touch();
             CoremodAsked1122.Client.touch();
             CoremodEnds1122.Client.touch();
             // the other client site classes of 1.12.2 (initialised here so the start report sees their keys)
@@ -759,6 +769,8 @@ public final class CoremodSitesMore1122 {
             org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesPictures1122.touch();
             org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesRender1122b.touch();
             org.kylebeep.legacyconnector.v1_12_2.client.CoremodLightmap1122.touch();
+            org.kylebeep.legacyconnector.v1_12_2.client.CoremodClientTicks1122.touch();
+            org.kylebeep.legacyconnector.v1_12_2.client.CoremodNameTags1122.touch();
             org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesR8B1122.touch();
             org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesR8A1122.touch();
             CoremodSitesModern1122.Client.touch();
@@ -769,6 +781,9 @@ public final class CoremodSitesMore1122 {
         CoremodAsked1122.touch();
         CoremodSitesClicks.touch();
         CoremodEnds1122.touch();
+        CoremodSitesLimits1122.touch();
+        CoremodSitesWhole1122.touch();
+        CoremodSitesWhole1122.Saved.touch();
         CoremodSitesModern1122.touch();
         CoremodSitesGame1122.touch();
         CoremodSitesGame1122b.touch();

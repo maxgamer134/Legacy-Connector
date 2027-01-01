@@ -234,7 +234,7 @@ public class EntityBoat extends Entity {
         mcc$before = mcc$now;
         mcc$now = getBoatStatus();
         outOfControlTicks = mcc$now == Status.UNDER_WATER || mcc$now == Status.UNDER_FLOWING_WATER ? outOfControlTicks + 1.0F : 0.0F;
-        if (!world.isRemote && outOfControlTicks >= 60.0F) removePassengers();
+        if (!world.isRemote && outOfControlTicks >= org.kylebeep.legacyconnector.v1_12_2.bridge.CoremodSitesLimits1122.boatLimit(org.kylebeep.legacyconnector.v1_12_2.bridge.CoremodSitesLimits1122.BOAT_THROWS_OUT, this, 60.0F)) removePassengers();
         if (getTimeSinceHit() > 0) setTimeSinceHit(getTimeSinceHit() - 1);
         if (getDamageTaken() > 0.0F) setDamageTaken(getDamageTaken() - 1.0F);
         super.onUpdate();
@@ -329,7 +329,7 @@ public class EntityBoat extends Entity {
     public boolean processInitialInteract(legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer player,
             legacyconnector.v1_12_2.net.minecraft.util.EnumHand hand) {
         if (!mcc$hosted() || player == null || player.isSneaking()) return false;
-        if (!mcc$entity.level().isClientSide && outOfControlTicks < 60.0F) player.startRiding(this);
+        if (!mcc$entity.level().isClientSide && outOfControlTicks < org.kylebeep.legacyconnector.v1_12_2.bridge.CoremodSitesLimits1122.boatLimit(org.kylebeep.legacyconnector.v1_12_2.bridge.CoremodSitesLimits1122.BOAT_TAKES_NOBODY, this, 60.0F)) player.startRiding(this);
         return true;
     }
 

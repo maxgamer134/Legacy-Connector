@@ -1,0 +1,6 @@
+{"suite": "client-tick-mixins1122",
+ "jars": [
+  {"line": ["1.12.2", "minihud-forge-1.12.2"], "file": "minihud-forge-1.12.2-0.19.0-dev.20210503.192331.jar", "project": "UMxybHE8", "version": "Ilot9zRz", "size": 240812, "sha1": "ba7bec85fb6f94e614c1847526857a8e93b093cb", "sha512": "779c83636a5d378b920004feefe8adbaaf02b0d2182f5941b8fe3cc92fd2059cb2fd99c0815e376d1b13fe62a867912f08cdc572a33eb1aef7048ab00497cf6b", "url": "https://cdn.modrinth.com/data/UMxybHE8/versions/Ilot9zRz/minihud-forge-1.12.2-0.19.0-dev.20210503.192331.jar"},
+  {"line": ["1.12.2", "malilib-forge-1.12.2"], "file": "malilib-forge-1.12.2-0.10.0-dev.23.jar", "project": "GcWjdA9I", "version": "dDzb9CtH", "size": 1468377, "sha1": "bb34540f3c1c724899eaac96391e73e40c601cbc", "sha512": "6dcde6a05e9a06c203c9c652b88b7d95c7f2c3a602c176282ecab47b3a881233ce9a1943d777ae7d272f1c0efa60a2d678bce10c959afdabb649ef1423b4ae34", "url": "https://cdn.modrinth.com/data/GcWjdA9I/versions/dDzb9CtH/malilib-forge-1.12.2-0.10.0-dev.23.jar"}
+ ],
+ "missing": []}

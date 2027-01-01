@@ -58,16 +58,16 @@ public final class CoremodSitesNet {
                 NH + "func_147296_c()V#after:aload 0").returns(void.class);
         /** NetHandlerPlayClient.handleBlockChange. Value: the packet (a view of the modern one). */
         public static final Site BLOCK_CHANGED = CoremodSites.site("block change packet",
-                new Class<?>[] {legacyconnector.v1_7_10.net.minecraft.network.play.server.S23PacketBlockChange.class},
-                NH + "func_147234_a(Lnet/minecraft/network/play/server/S23PacketBlockChange;)V#head").returns(void.class);
-        /** NetHandlerPlayClient.handleChunkData. Value: the packet. */
+                new Class<?>[] {legacyconnector.v1_7_10.net.minecraft.network.play.server.S23PacketBlockChange.class, NET_CLIENT},
+                NH + "func_147234_a(Lnet/minecraft/network/play/server/S23PacketBlockChange;)V#head", NH + "func_147234_a(Lnet/minecraft/network/play/server/S23PacketBlockChange;)V#tail").returns(void.class);
+        /** NetHandlerPlayClient.handleChunkData, after the chunk was read or last thing. Values: the packet, the connection. */
         public static final Site CHUNK_DATA = CoremodSites.site("chunk data packet",
-                new Class<?>[] {legacyconnector.v1_7_10.net.minecraft.network.play.server.S21PacketChunkData.class},
-                NH + "func_147263_a(Lnet/minecraft/network/play/server/S21PacketChunkData;)V#after:aload 1").returns(void.class);
+                new Class<?>[] {legacyconnector.v1_7_10.net.minecraft.network.play.server.S21PacketChunkData.class, NET_CLIENT},
+                NH + "func_147263_a(Lnet/minecraft/network/play/server/S21PacketChunkData;)V#after:aload 1", NH + "func_147263_a(Lnet/minecraft/network/play/server/S21PacketChunkData;)V#tail").returns(void.class);
         /** NetHandlerPlayClient.handleMultiBlockChange. Value: the packet. */
         public static final Site MULTI_BLOCK_CHANGED = CoremodSites.site("multi block change packet",
-                new Class<?>[] {legacyconnector.v1_7_10.net.minecraft.network.play.server.S22PacketMultiBlockChange.class},
-                NH + "func_147287_a(Lnet/minecraft/network/play/server/S22PacketMultiBlockChange;)V#after:aload 1").returns(void.class);
+                new Class<?>[] {legacyconnector.v1_7_10.net.minecraft.network.play.server.S22PacketMultiBlockChange.class, NET_CLIENT},
+                NH + "func_147287_a(Lnet/minecraft/network/play/server/S22PacketMultiBlockChange;)V#after:aload 1", NH + "func_147287_a(Lnet/minecraft/network/play/server/S22PacketMultiBlockChange;)V#tail").returns(void.class);
         /** EntityClientPlayerMP.respawnPlayer (the death screen's respawn), first thing. Value: the player. */
         public static final Site RESPAWN = CoremodSites.site("local player respawns",
                 new Class<?>[] {legacyconnector.v1_7_10.net.minecraft.client.entity.EntityClientPlayerMP.class},
@@ -99,7 +99,7 @@ public final class CoremodSitesNet {
             try {
                 var world = world();
                 if (world != null) BLOCK_CHANGED.fire(new legacyconnector.v1_7_10.net.minecraft.network.play.server.S23PacketBlockChange(
-                        pos.getX(), pos.getY(), pos.getZ(), world));
+                        pos.getX(), pos.getY(), pos.getZ(), world), connection());
             } catch (RuntimeException | LinkageError e) {
                 LOG.debug("Block change packet view failed: {}", e.toString());
             }
@@ -110,7 +110,7 @@ public final class CoremodSitesNet {
             try {
                 var world = world();
                 var chunk = world == null ? null : world.getChunkFromChunkCoords(chunkX, chunkZ);
-                if (chunk != null) CHUNK_DATA.fire(new legacyconnector.v1_7_10.net.minecraft.network.play.server.S21PacketChunkData(chunk, true, 65535));
+                if (chunk != null) CHUNK_DATA.fire(new legacyconnector.v1_7_10.net.minecraft.network.play.server.S21PacketChunkData(chunk, true, 65535), connection());
             } catch (RuntimeException | LinkageError e) {
                 LOG.debug("Chunk data packet view failed: {}", e.toString());
             }
@@ -130,7 +130,7 @@ public final class CoremodSitesNet {
                     // 1.7.10's packed chunk-local position: x << 12 | z << 8 | y (0-255)
                     offsets[i] = (short) ((p.getX() & 15) << 12 | (p.getZ() & 15) << 8 | (p.getY() & 255));
                 }
-                MULTI_BLOCK_CHANGED.fire(new legacyconnector.v1_7_10.net.minecraft.network.play.server.S22PacketMultiBlockChange(offsets.length, offsets, chunk));
+                MULTI_BLOCK_CHANGED.fire(new legacyconnector.v1_7_10.net.minecraft.network.play.server.S22PacketMultiBlockChange(offsets.length, offsets, chunk), connection());
             } catch (RuntimeException | LinkageError e) {
                 LOG.debug("Multi block change packet view failed: {}", e.toString());
             }

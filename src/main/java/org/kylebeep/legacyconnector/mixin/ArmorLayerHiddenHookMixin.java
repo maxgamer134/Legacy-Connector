@@ -29,7 +29,7 @@ public abstract class ArmorLayerHiddenHookMixin {
     private void legacyconnector$coremodArmorHidden(PoseStack pose, MultiBufferSource buffers, LivingEntity entity, EquipmentSlot slot, int light, HumanoidModel<?> model,
             float limbSwing, float limbSwingAmount, float partialTick, float ageInTicks, float netHeadYaw, float headPitch, CallbackInfo ci) {
         if (CoremodSites1122.ARMOR_HIDDEN.listed() && CoremodSites1122.armorHidden(entity, entity.getItemBySlot(slot))
-                || CoremodSitesBodies1122.ARMOR_LEFT.listed() && CoremodSitesBodies1122.armorLeft(entity, slot)) ci.cancel();
+                || CoremodSitesBodies1122.ARMOR_LEFT.listed() && CoremodSitesBodies1122.armorLeft(entity, slot, limbSwing, limbSwingAmount, partialTick, ageInTicks, netHeadYaw, headPitch)) ci.cancel();
     }
 
     @com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation(method = PIECE, at = @At(value = "INVOKE",

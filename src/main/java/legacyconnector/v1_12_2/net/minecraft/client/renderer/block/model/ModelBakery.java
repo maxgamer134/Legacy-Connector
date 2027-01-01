@@ -22,8 +22,7 @@ public class ModelBakery {
     /** The face bakery json models are baked with (mods replace it by reflection to add data to the quads: AE2's light maps). */
     protected FaceBakery faceBakery = new FaceBakery();
     /** The baked models by location; the game's own model manager holds the real ones (see ModelManager.getModel). */
-    protected final legacyconnector.v1_12_2.net.minecraft.util.registry.RegistrySimple<ModelResourceLocation, IBakedModel> bakedRegistry =
-            new legacyconnector.v1_12_2.net.minecraft.util.registry.RegistrySimple<>();
+    protected final legacyconnector.v1_12_2.net.minecraft.util.registry.RegistrySimple<ModelResourceLocation, IBakedModel> bakedRegistry;
     /** The client's resources and block model shapes (Forge's model loaders read models and blockstates through them). */
     protected final legacyconnector.v1_12_2.net.minecraft.client.resources.IResourceManager resourceManager;
     /** The block atlas the models' sprites come from. */
@@ -49,6 +48,19 @@ public class ModelBakery {
 
     public ModelBakery(legacyconnector.v1_12_2.net.minecraft.client.resources.IResourceManager resourceManagerIn, TextureMap textureMapIn,
             legacyconnector.v1_12_2.net.minecraft.client.renderer.BlockModelShapes blockModelShapesIn) {
+        this(resourceManagerIn, textureMapIn, blockModelShapesIn, new legacyconnector.v1_12_2.net.minecraft.util.registry.RegistrySimple<>());
+    }
+
+    /** With a registry of its own (not a 1.12.2 constructor). */
+    protected ModelBakery(legacyconnector.v1_12_2.net.minecraft.util.registry.RegistrySimple<ModelResourceLocation, IBakedModel> baked) {
+        this(legacyconnector.v1_12_2.net.minecraft.client.Minecraft.getMinecraft().getResourceManager(), TextureMap.mcc$blocks(),
+                ModelManager.mcc$instance().getBlockModelShapes(), baked);
+    }
+
+    private ModelBakery(legacyconnector.v1_12_2.net.minecraft.client.resources.IResourceManager resourceManagerIn, TextureMap textureMapIn,
+            legacyconnector.v1_12_2.net.minecraft.client.renderer.BlockModelShapes blockModelShapesIn,
+            legacyconnector.v1_12_2.net.minecraft.util.registry.RegistrySimple<ModelResourceLocation, IBakedModel> baked) {
+        bakedRegistry = baked;
         resourceManager = resourceManagerIn;
         textureMap = textureMapIn;
         blockModelShapes = blockModelShapesIn;

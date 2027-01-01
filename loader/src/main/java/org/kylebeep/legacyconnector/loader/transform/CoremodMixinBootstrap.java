@@ -15,9 +15,10 @@ import org.objectweb.asm.tree.MethodNode;
 /**
  * Coremods that start Mixin themselves ({@code MixinBootstrap.init()}, {@code Mixins.addConfiguration(...)} in the plugin's constructor or {@code injectData}):
  * where the plugins run, before the translation, there is no Mixin to start. A jar's own copy refused its class loader ("wrong classloader") and a jar without
- * a copy lacked the class; either way the plugin failed and its transformers were lost. These calls do nothing here: the configs a jar carries are found and
- * registered by its translation ({@link LegacyMixinConfigs}), as for the mods whose booter library calls Mixin for them. A plugin that reaches
- * {@code Mixins} by reflection (it runs without Mixin too) finds {@link StagedMixins} under that name: Mixin itself would register the untranslated config.
+ * a copy lacked the class; either way the plugin failed and its transformers were lost. The start does nothing here, and a config is only noted
+ * ({@link StagedMixins}): those a jar carries are registered by its translation ({@link LegacyMixinConfigs}), as for the mods whose booter library calls Mixin
+ * for them. A plugin that reaches
+ * {@code Mixins} by reflection (it runs without Mixin too) finds the same class under that name: Mixin itself would register the untranslated config.
  */
 final class CoremodMixinBootstrap {
     private static final String BOOTSTRAP = "org/spongepowered/asm/launch/MixinBootstrap";
@@ -71,7 +72,11 @@ final class CoremodMixinBootstrap {
             if (call.getOpcode() == Opcodes.INVOKESTATIC && call.name.equals("init") && call.desc.equals("()V") && (call.owner.equals(BOOTSTRAP) || call.owner.equals(EXTRAS))) {
                 pops = 0;
             } else if (call.getOpcode() == Opcodes.INVOKESTATIC && call.owner.equals(MIXINS) && CONFIG_CALLS.contains(call.name + call.desc)) {
-                pops = call.desc.contains(SOURCE) ? 2 : 1;
+                if (call.desc.contains(SOURCE)) method.instructions.insertBefore(call, new InsnNode(Opcodes.POP));
+                call.owner = StagedMixins.class.getName().replace('.', '/');
+                call.desc = call.desc.replace(SOURCE, "");
+                changed = true;
+                continue;
             } else if (call.getOpcode() == Opcodes.INVOKEVIRTUAL && call.owner.equals(ENVIRONMENT) && call.name.equals("setObfuscationContext")) {
                 pops = 2;
                 // the usual form, MixinEnvironment.getDefaultEnvironment().setObfuscationContext("searge"): a jar without a copy of Mixin has no such class

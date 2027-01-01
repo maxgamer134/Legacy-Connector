@@ -73,8 +73,9 @@ public final class CoremodSitesBodies1122 {
     public static final Site BIPED_START = site("biped model render (start)", new Class<?>[] {ModelBiped.class, Entity.class},
             MC + "client/model/ModelBiped.func_78088_a(Lnet/minecraft/entity/Entity;FFFFFF)V#head");
 
-    /** RenderManager.renderEntity, start: true from a hook leaves the entity undrawn. Values: entity, x, y, z, yaw, partial tick. */
-    public static final Site ENTITY_HIDDEN = site("entity not drawn", new Class<?>[] {Entity.class, double.class, double.class, double.class, float.class, float.class},
+    /** RenderManager.renderEntity, start: true from a hook leaves the entity undrawn. Values: entity, x, y, z, yaw, partial tick, false (boxes are drawn apart), the manager. */
+    public static final Site ENTITY_HIDDEN = site("entity not drawn",
+            new Class<?>[] {Entity.class, double.class, double.class, double.class, float.class, float.class, boolean.class, RenderManager.class},
             ENTITIES + "RenderManager.func_188391_a(Lnet/minecraft/entity/Entity;DDDFFZ)V#head-cancel").returns(boolean.class);
     /** RenderManager.getEntityRenderObject, end: the hook answers the renderer. Values: renderer, entity. */
     public static final Site RENDERER = site("entity renderer", new Class<?>[] {Render.class, Entity.class},
@@ -90,8 +91,9 @@ public final class CoremodSitesBodies1122 {
     public static final Site ARMOR_PICTURE = site("armour picture", new Class<?>[] {RESOURCE, EntityLivingBase.class, STACK, SLOT},
             ARMOR + "#after:invokevirtual " + LAYERS + "LayerArmorBase.getArmorResource(Lnet/minecraft/entity/Entity;Lnet/minecraft/item/ItemStack;"
                     + "Lnet/minecraft/inventory/EntityEquipmentSlot;Ljava/lang/String;)Lnet/minecraft/util/ResourceLocation;").returns(RESOURCE);
-    /** LayerArmorBase.renderArmorLayer, start: true from a hook leaves the piece undrawn. Values: entity, slot. */
-    public static final Site ARMOR_LEFT = site("armour slot not drawn", new Class<?>[] {EntityLivingBase.class, SLOT}, ARMOR + "#head-cancel",
+    /** LayerArmorBase.renderArmorLayer, start: true from a hook leaves the piece undrawn. Values: entity, slot, then limb swing and its amount, partial tick, age, head yaw and pitch, scale. */
+    public static final Site ARMOR_LEFT = site("armour slot not drawn", new Class<?>[] {EntityLivingBase.class, SLOT,
+            float.class, float.class, float.class, float.class, float.class, float.class, float.class}, ARMOR + "#head-cancel",
             ARMOR + "#cancel-after:aload 9").returns(boolean.class);
 
     /** BlockRendererDispatcher.renderBlock, start: the hook answers the state whose model is drawn. Values: state, position. */
@@ -353,7 +355,7 @@ public final class CoremodSitesBodies1122 {
         if (!hides && !chooses || !(EntityBridge1122.wrap(entity) instanceof Entity view)) return false;
         Render<Entity> other;
         try {
-            if (hides && ENTITY_HIDDEN.cancels(view, x, y, z, yaw, partialTick)) return true;
+            if (hides && ENTITY_HIDDEN.cancels(view, x, y, z, yaw, partialTick, false, RenderManager.mcc$instance())) return true;
             if (!chooses) return false;
             Render<?> usual = RenderManager.mcc$instance().mcc$rendererOf(view);
             Object answer = RENDERER.modify(0, usual, view);
@@ -412,10 +414,11 @@ public final class CoremodSitesBodies1122 {
     }
 
     /** HumanoidArmorLayer.renderArmorPiece, start: whether the hooks leave this slot out. */
-    public static boolean armorLeft(net.minecraft.world.entity.LivingEntity entity, net.minecraft.world.entity.EquipmentSlot slot) {
+    public static boolean armorLeft(net.minecraft.world.entity.LivingEntity entity, net.minecraft.world.entity.EquipmentSlot slot, float limbSwing, float limbSwingAmount,
+            float partialTick, float age, float headYaw, float headPitch) {
         if (!wanted(ARMOR_LEFT) || !(EntityBridge1122.wrap(entity) instanceof EntityLivingBase view)) return false;
         try {
-            return ARMOR_LEFT.cancels(view, slot(slot));
+            return ARMOR_LEFT.cancels(view, slot(slot), limbSwing, limbSwingAmount, partialTick, age, headYaw, headPitch, 0.0625F);
         } catch (RuntimeException | LinkageError e) {
             failed("armour slot", e);
             return false;

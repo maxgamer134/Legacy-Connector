@@ -24,6 +24,7 @@ public final class StagedMixinRegistrations {
     static boolean collecting() { return SCOPE.get() != null; }
 
     public static void addConfiguration(String configuration) {
+        StagedMixins.note(configuration);
         Scope scope = SCOPE.get();
         if (scope == null) throw new IllegalStateException("Mixin configuration requested outside coremod staging");
         if (configuration == null || configuration.isBlank()) throw new IllegalArgumentException("Empty mixin configuration");

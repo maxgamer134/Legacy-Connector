@@ -20,8 +20,8 @@ public final class CoremodSitesWeather1122 {
     /** EntityRenderer.renderRainSnow, last thing: draws in the world after the rain. Value: the partial tick. */
     public static final Site RAIN_DRAWN = CoremodSites.site("after the rain and snow are drawn", new Class<?>[] {float.class},
             ER + "func_78474_d(F)V#tail").returns(void.class);
-    /** EntityRenderer.setupFog, last thing: sets the fog with GL calls. Values: the start coordinate (-1 for the sky), the partial tick. */
-    public static final Site FOG_SET = CoremodSites.site("after the fog is set", new Class<?>[] {int.class, float.class},
+    /** EntityRenderer.setupFog, last thing: sets the fog with GL calls. Values: the start coordinate (-1 for the sky), the partial tick, the entity renderer. */
+    public static final Site FOG_SET = CoremodSites.site("after the fog is set", new Class<?>[] {int.class, float.class, Object.class},
             ER + "func_78468_a(IF)V#tail").returns(void.class);
     /** EntityRenderer.renderRainSnow, whether the biome has rain. Value: the biome. */
     public static final Site BIOME_RAINS = CoremodSites.site("biome rain, drawing", new Class<?>[] {legacyconnector.v1_12_2.net.minecraft.world.biome.Biome.class},

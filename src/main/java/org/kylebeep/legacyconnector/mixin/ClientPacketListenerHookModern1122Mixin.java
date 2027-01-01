@@ -43,7 +43,7 @@ public abstract class ClientPacketListenerHookModern1122Mixin {
 
     @Inject(method = "handleLogin", at = @At("TAIL"), require = 0)
     private void legacyconnector$coremodModernJoinEnd(ClientboundLoginPacket packet, CallbackInfo ci) {
-        if (CoremodSitesModern1122.Client.JOIN_END.listed()) CoremodSitesModern1122.Client.joinEnd();
+        if (CoremodSitesModern1122.Client.JOIN_END.listed()) CoremodSitesModern1122.Client.joinEnd(packet);
     }
 
     @Inject(method = "close", at = @At("HEAD"), require = 0)

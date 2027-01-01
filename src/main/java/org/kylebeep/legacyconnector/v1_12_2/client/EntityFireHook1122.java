@@ -36,7 +36,8 @@ public final class EntityFireHook1122 {
         try {
             legacyconnector.v1_12_2.net.minecraft.client.renderer.Tessellator.mcc$reset();
             pose.translate(-x, -y, -z); // the pose is at the entity; the legacy code works from the origin of 1.12.2
-            return CoremodSites1122.ENTITY_FIRE.cancels(legacy, x, y, z);
+            return CoremodSites1122.ENTITY_FIRE.cancels(legacy, x, y, z, partialTick, CoremodSites1122.ENTITY_FIRE.wants(5)
+                    ? legacyconnector.v1_12_2.net.minecraft.client.renderer.entity.RenderManager.mcc$instance().mcc$rendererOf(legacy) : null);
         } catch (RuntimeException | LinkageError e) {
             failures++;
             RenderErrors1122.report("running a coremod hook for the flames of an entity", e);

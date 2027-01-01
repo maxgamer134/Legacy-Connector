@@ -90,6 +90,8 @@ final class LegacyMixinConfigs {
         // 1.7.10 itself, not the versions hosted on it: their mixins name other methods
         boolean gameClasses = jar.version == org.kylebeep.legacyconnector.loader.LegacyVersion.V1_7_10 && (jar.sourceVersion == null || jar.sourceVersion == jar.version);
         java.util.Set<String> placed = gameClasses ? VanillaMixinHooks.placed(jar.mixinHooks, hierarchy.shim().places(), classMap) : java.util.Set.of();
+        java.util.Set<String> places1122 = jar.version == org.kylebeep.legacyconnector.loader.LegacyVersion.V1_12_2 && !jar.mixinHooks.isEmpty()
+                ? hierarchy.shim().places1122() : java.util.Set.of();
         java.util.Set<String> reportedMixins = new java.util.HashSet<>();
         for (var row : jar.mixinHooks) reportedMixins.add(classMap.apply(row.mixin()));
         List<String> notes = new ArrayList<>();
@@ -175,6 +177,7 @@ final class LegacyMixinConfigs {
                         if (node == null || missingSpongeListenerType(node, hierarchy) || namesAbsentClass(node, hierarchy)) continue;
                         if (targetsLegacy(node, nodes, hierarchy, shimTargets)) {
                             ok.add(cls);
+                            if (VanillaMixinHooks.takePlaced(node, jar.mixinHooks, places1122, classMap, inPlace.stays)) reducedOut.add(cls);
                             continue;
                         }
                         java.util.Set<org.objectweb.asm.tree.MethodNode> changes = java.util.Set.of();

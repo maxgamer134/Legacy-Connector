@@ -180,8 +180,8 @@ public final class CoremodSitesRender1122 {
     /** RenderPlayer's constructor, after the model is made: the hook answers the model to use. Values: renderer, model, small arms. */
     public static final Site PLAYER_MODEL = CoremodSites.site("player renderer model (1.12.2)", new Class<?>[] {RENDER_PLAYER, MODEL_BIPED, boolean.class},
             RP + "<init>(Lnet/minecraft/client/renderer/entity/RenderManager;Z)V#after:pop").returns(MODEL_BIPED);
-    /** RenderPlayer's constructor, end: the hooks add layers. Values: renderer. */
-    public static final Site PLAYER_LAYERS = CoremodSites.site("player renderer layers (1.12.2)", new Class<?>[] {RENDER_PLAYER},
+    /** RenderPlayer's constructor, end: the hooks add layers. Values: renderer, the manager, small arms. */
+    public static final Site PLAYER_LAYERS = CoremodSites.site("player renderer layers (1.12.2)", new Class<?>[] {RENDER_PLAYER, RenderManager.class, boolean.class},
             RP + "<init>(Lnet/minecraft/client/renderer/entity/RenderManager;Z)V#tail");
     /** RenderPlayer.applyRotations, the arc cosine of the elytra roll: the hook answers it. Values: the cosine. */
     public static final Site PLAYER_ROLL_ACOS = CoremodSites.site("player elytra roll (1.12.2)", new Class<?>[] {double.class},

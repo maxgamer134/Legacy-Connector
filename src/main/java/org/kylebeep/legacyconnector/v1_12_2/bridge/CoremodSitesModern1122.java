@@ -243,22 +243,23 @@ public final class CoremodSitesModern1122 {
         /** NetHandlerPlayClient.handleJoinGame, first thing (on the game thread). Value: the connection. */
         public static final Site JOIN_START = CoremodSites.site("joined a game (start)", new Class<?>[] {NET_CLIENT},
                 NH + "func_147282_a(Lnet/minecraft/network/play/server/SPacketJoinGame;)V#after:aload 0").returns(void.class);
-        /** NetHandlerPlayClient.handleJoinGame, last thing. */
-        public static final Site JOIN_END = CoremodSites.site("joined a game (end)", new Class<?>[0],
+        /** NetHandlerPlayClient.handleJoinGame, last thing. Values: the packet (a view of the modern one), the connection. */
+        public static final Site JOIN_END = CoremodSites.site("joined a game (end)",
+                new Class<?>[] {legacyconnector.v1_12_2.net.minecraft.network.play.server.SPacketJoinGame.class, NET_CLIENT},
                 NH + "func_147282_a(Lnet/minecraft/network/play/server/SPacketJoinGame;)V#tail").returns(void.class);
         /** NetHandlerPlayClient.cleanup (the connection closes), first thing. Value: the connection. */
         public static final Site CONNECTION_CLOSED = CoremodSites.site("play connection closed", new Class<?>[] {NET_CLIENT},
                 NH + "func_147296_c()V#after:aload 0").returns(void.class);
         /** NetHandlerPlayClient.handleBlockChange. Value: the packet (a view of the modern one). */
-        public static final Site BLOCK_CHANGED = CoremodSites.site("block change packet", new Class<?>[] {legacyconnector.v1_12_2.net.minecraft.network.play.server.SPacketBlockChange.class},
-                NH + "func_147234_a(Lnet/minecraft/network/play/server/SPacketBlockChange;)V#" + PACKET_THREAD).returns(void.class);
-        /** NetHandlerPlayClient.handleChunkData. Value: the packet. */
-        public static final Site CHUNK_DATA = CoremodSites.site("chunk data packet", new Class<?>[] {legacyconnector.v1_12_2.net.minecraft.network.play.server.SPacketChunkData.class},
-                NH + "func_147263_a(Lnet/minecraft/network/play/server/SPacketChunkData;)V#after:aload 1").returns(void.class);
+        public static final Site BLOCK_CHANGED = CoremodSites.site("block change packet", new Class<?>[] {legacyconnector.v1_12_2.net.minecraft.network.play.server.SPacketBlockChange.class, NET_CLIENT},
+                NH + "func_147234_a(Lnet/minecraft/network/play/server/SPacketBlockChange;)V#" + PACKET_THREAD, NH + "func_147234_a(Lnet/minecraft/network/play/server/SPacketBlockChange;)V#tail").returns(void.class);
+        /** NetHandlerPlayClient.handleChunkData, after the chunk was read or last thing. Values: the packet, the connection. */
+        public static final Site CHUNK_DATA = CoremodSites.site("chunk data packet", new Class<?>[] {legacyconnector.v1_12_2.net.minecraft.network.play.server.SPacketChunkData.class, NET_CLIENT},
+                NH + "func_147263_a(Lnet/minecraft/network/play/server/SPacketChunkData;)V#after:aload 1", NH + "func_147263_a(Lnet/minecraft/network/play/server/SPacketChunkData;)V#tail").returns(void.class);
         /** NetHandlerPlayClient.handleMultiBlockChange. Value: the packet. */
         public static final Site MULTI_BLOCK_CHANGED = CoremodSites.site("multi block change packet",
-                new Class<?>[] {legacyconnector.v1_12_2.net.minecraft.network.play.server.SPacketMultiBlockChange.class},
-                NH + "func_147287_a(Lnet/minecraft/network/play/server/SPacketMultiBlockChange;)V#after:aload 1").returns(void.class);
+                new Class<?>[] {legacyconnector.v1_12_2.net.minecraft.network.play.server.SPacketMultiBlockChange.class, NET_CLIENT},
+                NH + "func_147287_a(Lnet/minecraft/network/play/server/SPacketMultiBlockChange;)V#after:aload 1", NH + "func_147287_a(Lnet/minecraft/network/play/server/SPacketMultiBlockChange;)V#tail").returns(void.class);
         /** NetHandlerPlayClient.handleWorldBorder (each of 1.21's border packets). Value: the packet. */
         public static final Site WORLD_BORDER = CoremodSites.site("world border packet", new Class<?>[] {legacyconnector.v1_12_2.net.minecraft.network.play.server.SPacketWorldBorder.class},
                 NH + "func_175093_a(Lnet/minecraft/network/play/server/SPacketWorldBorder;)V#after:aload 1").returns(void.class);
@@ -276,8 +277,13 @@ public final class CoremodSitesModern1122 {
             if (JOIN_START.listed() && JOIN_START.active()) JOIN_START.fire(connection());
         }
 
-        public static void joinEnd() {
-            if (JOIN_END.listed() && JOIN_END.active()) JOIN_END.fire();
+        public static void joinEnd(net.minecraft.network.protocol.game.ClientboundLoginPacket packet) {
+            if (!JOIN_END.listed() || !JOIN_END.active()) return;
+            var world = JOIN_END.wants(0) ? world() : null;
+            JOIN_END.fire(world == null ? null : new legacyconnector.v1_12_2.net.minecraft.network.play.server.SPacketJoinGame(packet.playerId(),
+                    legacyconnector.v1_12_2.net.minecraft.world.GameType.getByID(packet.commonPlayerSpawnInfo().gameType().getId()), packet.hardcore(),
+                    legacyconnector.v1_12_2.net.minecraft.world.World.mcc$get$provider(world).getDimension(), legacyconnector.v1_12_2.net.minecraft.world.EnumDifficulty.mcc$of(net.minecraft.client.Minecraft.getInstance().level.getDifficulty()),
+                    packet.maxPlayers(), world.getWorldInfo().getTerrainType(), packet.reducedDebugInfo()), connection());
         }
 
         public static void connectionClosed() {
@@ -289,7 +295,7 @@ public final class CoremodSitesModern1122 {
             try {
                 var world = world();
                 if (world != null) BLOCK_CHANGED.fire(new legacyconnector.v1_12_2.net.minecraft.network.play.server.SPacketBlockChange(world,
-                        legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos.mcc$of(pos.immutable())));
+                        legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos.mcc$of(pos.immutable())), connection());
             } catch (RuntimeException | LinkageError e) {
                 LOG.debug("Block change packet view failed: {}", e.toString());
             }
@@ -300,7 +306,7 @@ public final class CoremodSitesModern1122 {
             try {
                 var world = world();
                 var chunk = world == null ? null : world.getChunk(chunkX, chunkZ);
-                if (chunk != null) CHUNK_DATA.fire(new legacyconnector.v1_12_2.net.minecraft.network.play.server.SPacketChunkData(chunk, 65535));
+                if (chunk != null) CHUNK_DATA.fire(new legacyconnector.v1_12_2.net.minecraft.network.play.server.SPacketChunkData(chunk, 65535), connection());
             } catch (RuntimeException | LinkageError e) {
                 LOG.debug("Chunk data packet view failed: {}", e.toString());
             }
@@ -320,7 +326,7 @@ public final class CoremodSitesModern1122 {
                     // 1.12.2's packed chunk-local position: x << 12 | z << 8 | y (0-255)
                     offsets[i] = (short) ((p.getX() & 15) << 12 | (p.getZ() & 15) << 8 | (p.getY() & 255));
                 }
-                MULTI_BLOCK_CHANGED.fire(new legacyconnector.v1_12_2.net.minecraft.network.play.server.SPacketMultiBlockChange(offsets.length, offsets, chunk));
+                MULTI_BLOCK_CHANGED.fire(new legacyconnector.v1_12_2.net.minecraft.network.play.server.SPacketMultiBlockChange(offsets.length, offsets, chunk), connection());
             } catch (RuntimeException | LinkageError e) {
                 LOG.debug("Multi block change packet view failed: {}", e.toString());
             }

@@ -83,8 +83,14 @@ public final class CoremodSitesPictures1122 {
         return name.startsWith("blocks/") || name.startsWith("items/") ? name : null;
     }
 
+    /** ModelLoader.setupModelRegistry, end, for hooks that change the models through the loader itself. Values: the loader, whose registry is the one being baked. */
+    public static final Site MODEL_LOADER = CoremodSites.site("baked models, by the loader (1.12.2)",
+            new Class<?>[] {legacyconnector.v1_12_2.net.minecraftforge.client.model.ModelLoader.class},
+            "net/minecraftforge/client/model/ModelLoader.func_177570_a()Lnet/minecraft/util/registry/IRegistry;#tail").returns(void.class);
+
     /** The baked models, before ModelBakeEvent. */
-    static void models(IRegistry<ModelResourceLocation, IBakedModel> registry) {
+    static void models(legacyconnector.v1_12_2.net.minecraft.util.registry.RegistrySimple<ModelResourceLocation, IBakedModel> registry) {
+        if (MODEL_LOADER.listed() && MODEL_LOADER.active()) MODEL_LOADER.fire(new legacyconnector.v1_12_2.net.minecraftforge.client.model.ModelLoader(registry));
         if (!MODELS.listed() || !MODELS.active()) return;
         Object answer = MODELS.modify(0, registry);
         if (answer == registry || !(answer instanceof IRegistry<?, ?>)) return;

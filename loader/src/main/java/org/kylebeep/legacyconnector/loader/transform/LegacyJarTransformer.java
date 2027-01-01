@@ -74,6 +74,7 @@ public final class LegacyJarTransformer {
 
     private java.util.List<org.kylebeep.legacyconnector.loader.LegacyModDecl> installedMods = java.util.List.of();
     private java.util.function.BiFunction<LegacyJar, LegacyModSet, MixinQueue.Decisions> mixinDecisions;
+    private java.util.function.Function<LegacyVersion, java.util.Set<String>> registeredConfigs;
 
     public LegacyJarTransformer(ShimIndex shim, ClassLoader libraries) {
         this.shim = shim;
@@ -256,6 +257,12 @@ public final class LegacyJarTransformer {
         // mixins on vanilla classes: their @Shadow fields become accesses of the vanilla class, translated like the mod's own code
         if (LegacyMixinConfigs.handles(jar.version)) c.notes.addAll(LegacyMixinConfigs.retargetShadowFields(c.classes));
         // handlers of mixins on vanilla classes that stand on their own: hooks at the same place of the modern game, if the mixin itself does not apply
+        if (registeredConfigs != null && jar.coreModClass != null && (jar.version == LegacyVersion.V1_12_2 || jar.version == LegacyVersion.V1_7_10)
+                && c.classes.values().stream().anyMatch(AccessorCalls::mentionsMixin)) {
+            java.util.Set<String> own = new java.util.TreeSet<>(registeredConfigs.apply(jar.version));
+            own.retainAll(c.other.keySet());
+            jar.mixinConfigsRegistered = own;
+        }
         jar.mixinHooks = VanillaMixinHooks.extract(jar, c.classes, c.other);
         // Beta 1.7.3 jars are obfuscated: named first, then relocated like the other families
         if (jar.version == LegacyVersion.VB1_7_3) c.notes.addAll(BetaDeobfuscator.apply(jar, c.classes, c.other, shim));
@@ -310,6 +317,12 @@ public final class LegacyJarTransformer {
     }
 
     /** Answers which mixins of a jar its own code would apply ({@link MixinQueue}); null where no coremods run. */
+    /** {@code registered}: the mixin configs the coremods of a version registered while they ran ({@link LegacyCoreModTransformers#registeredConfigs}). */
+    public LegacyJarTransformer registeredConfigs(java.util.function.Function<LegacyVersion, java.util.Set<String>> registered) {
+        this.registeredConfigs = registered;
+        return this;
+    }
+
     public LegacyJarTransformer mixinDecisions(java.util.function.BiFunction<LegacyJar, LegacyModSet, MixinQueue.Decisions> decisions) {
         this.mixinDecisions = decisions;
         return this;
@@ -1485,7 +1498,7 @@ public final class LegacyJarTransformer {
             java.util.Set<String> withoutHandlers = new java.util.HashSet<>(droppedMixins);
             withoutHandlers.addAll(reducedMixins);
             result.notes.addAll(VanillaMixinHooks.finish(jar.mixinHooks, outResources, withoutHandlers, remapper::map, result.links,
-                    version == LegacyVersion.V1_7_10 ? shim.places() : java.util.Set.of(), inPlace, own == null ? Map.of() : own.listed()));
+                    version == LegacyVersion.V1_7_10 ? shim.places() : version == LegacyVersion.V1_12_2 ? shim.placesFor1122() : java.util.Set.of(), inPlace, own == null ? Map.of() : own.listed()));
             // a mixin that is not applied is never loaded: what it references of the legacy API is not a placeholder in use
             result.links.forgetReferencesFrom(droppedMixins);
         }

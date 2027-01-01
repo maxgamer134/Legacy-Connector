@@ -50,6 +50,9 @@ final class MixinsInPlace1710 {
     static final class Result {
         /** {@code <translated mixin>.<method>} of the handlers that are applied to the layer's class. */
         final Set<String> applied = new TreeSet<>();
+        /** 1.12.2, by the same names: the handlers left in a mixin on the layer's class others were taken out of ({@link VanillaMixinHooks#takePlaced}). */
+        final Set<String> stays = new TreeSet<>();
+        private final Set<String> dropped = new HashSet<>();
         /** Report name to the reason, of what {@link VanillaMixinHooks} does not report itself. */
         final Map<String, String> lost = new TreeMap<>();
         /** What the mixins share: decides last, when it is known of every mixin of the jar what is left of it. */
@@ -74,8 +77,15 @@ final class MixinsInPlace1710 {
             return out;
         }
 
+        /** Whether the mixin is not applied at all: the fields it adds are nowhere. */
+        boolean isDropped(String mixin) {
+            return dropped.contains(mixin);
+        }
+
         /** A mixin that is left out after all (it needs another one that is). */
         void dropped(String mixin) {
+            dropped.add(mixin);
+            stays.removeIf(s -> s.startsWith(mixin + "."));
             for (String a : List.copyOf(applied)) {
                 if (!a.startsWith(mixin + ".")) continue;
                 applied.remove(a);

@@ -445,8 +445,9 @@ public final class CoremodSites1122 {
     public static final Site ARMOR_HIDDEN = CoremodSites.site("armour piece hidden", new Class<?>[] {ENTITY, ITEM_STACK},
             ARMOR_LAYER + "func_188361_a(Lnet/minecraft/entity/EntityLivingBase;FFFFFFFLnet/minecraft/inventory/EntityEquipmentSlot;)V#cancel-after:aload 10");
 
-    /** Render.renderEntityOnFire, first thing: a hook answering true has drawn the flames itself. Values: the entity, x, y, z (relative to the camera). */
-    public static final Site ENTITY_FIRE = CoremodSites.site("burning entity flames", new Class<?>[] {ENTITY, double.class, double.class, double.class},
+    /** Render.renderEntityOnFire, first thing: a hook answering true has drawn the flames itself. Values: the entity, x, y, z (relative to the camera), the partial
+     * tick, the entity's renderer. */
+    public static final Site ENTITY_FIRE = CoremodSites.site("burning entity flames", new Class<?>[] {ENTITY, double.class, double.class, double.class, float.class, Object.class},
             "net/minecraft/client/renderer/entity/Render.func_76977_a(Lnet/minecraft/entity/Entity;DDDF)V#head-cancel");
 
     /** LayerEntityOnShoulder.renderEntityOnShoulder, after the texture was chosen: the hook answers the texture. Values: the texture, the shoulder entity's tag. */

@@ -67,6 +67,9 @@ public final class LegacyCoreModTransformers {
 
     /** Requests captured in the isolated staging loader; the host must apply them. */
     public List<StagedMixinRegistrations.Request> mixinRequests() { return mixinRequests; }
+    private Set<String> registeredConfigs = Set.of();
+    /** The mixin configs the coremods' own code registered while it ran, whatever that depended on. What is not named here may still be registered later. */
+    public Set<String> registeredConfigs() { return Set.copyOf(registeredConfigs); }
     public synchronized List<TransformEvidence> transformEvidence() { return List.copyOf(evidence); }
     /** Select sites before translation; absence of an observation is never proof of a successful transform. */
     public synchronized void observeOnly(java.util.function.Predicate<TransformSite> filter) {
@@ -288,6 +291,7 @@ public final class LegacyCoreModTransformers {
             java.util.function.BiFunction<Object, ClassLoader, List<String>> completedHook, Set<Path> selectedLibraries) {
         java.util.Objects.requireNonNull(captureClass);
         List<StagedMixinRegistrations.Request> requests = new ArrayList<>();
+        Set<String> registeredConfigs = StagedMixins.note();
         List<LegacyJar> legacy = jars.stream().filter(j -> supports(j.version) && apiFor(j.version) == api).toList();
         List<LegacyJar> coremods = legacy.stream().filter(j -> j.coreModClass != null && !j.coreModClass.isBlank()).toList();
         // jars whose own classes register a transformer when they load, coremod or not (Immibis Core 57 and later are ordinary mods)
@@ -645,6 +649,7 @@ public final class LegacyCoreModTransformers {
             } catch (Throwable e) {
                 LOG.warn("Legacy Connector: transformers registered by mod classes could not be collected: {}", rootChain(e));
             }
+            for (Plugin p : plugins) EarlyMixinLoaders1122.queued(p.instance(), StagedMixins::note);
             replayTransformerLookups(out, legacy, lcl);
             if (api == LegacyVersion.V1_12_2 && !out.isEmpty()) sendConstruction(containers, legacy, lcl);
             replayConstructionCalls(legacy, lcl);
@@ -652,6 +657,7 @@ public final class LegacyCoreModTransformers {
             if (!out.isEmpty()) LOG.info("Legacy Connector: applying {} legacy coremod class transformer(s): {}", out.size(), owners);
             LegacyCoreModTransformers result = new LegacyCoreModTransformers(out, exclusions, transform);
             result.mixinRequests = List.copyOf(requests);
+            result.registeredConfigs = registeredConfigs;
             result.frames = frames;
             result.statics = statics;
             result.gameUrls = apiLoader;

@@ -183,6 +183,9 @@ public abstract class Render<T extends Entity> {
 
     protected void renderLivingLabel(T entityIn, String str, double x, double y, double z, int maxDistance) {
         if (str == null || renderManager == null) return;
+        // coremod hook site (no-op unless listed)
+        if (org.kylebeep.legacyconnector.v1_12_2.client.CoremodNameTags1122.LABEL.listed()
+                && org.kylebeep.legacyconnector.v1_12_2.client.CoremodNameTags1122.LABEL.cancels(this, entityIn, str, x, y, z, maxDistance)) return;
         Entity viewer = renderManager.renderViewEntity;
         double distance = viewer == null ? 0.0D : entityIn.getDistanceSq(viewer);
         if (distance > (double) (maxDistance * maxDistance)) return;

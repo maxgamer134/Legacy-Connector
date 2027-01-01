@@ -30,7 +30,7 @@ import java.util.TreeMap;
  * ({@link #contains} does not know them): the loader cannot see the game's classes while it links, and with a parent it cannot look at, a member the shim
  * class lacks would count as "perhaps the parent's" ({@link #parent}).</p>
  *
- * <p>An {@code H} line is the key of a place of Minecraft 1.7.10's code at which the run time calls a coremod's or a mixin's hook ({@link #places}).</p>
+ * <p>An {@code H} line is the key of a place of Minecraft 1.7.10's code at which the run time calls a coremod's or a mixin's hook ({@link #places}), a {@code J} line that of a place made for 1.12.2 ({@link #places1122}).</p>
  */
 public final class ShimIndex {
     public static final String RESOURCE = "legacyconnector/shim-index.txt";
@@ -40,7 +40,7 @@ public final class ShimIndex {
 
     private final Map<String, ClassInfo> classes;
     private final Map<String, ClassInfo> parents;
-    private final java.util.Set<String> places;
+    private final java.util.Set<String> places, places1122;
 
     public ShimIndex(Map<String, ClassInfo> classes) {
         this(classes, Map.of());
@@ -51,14 +51,32 @@ public final class ShimIndex {
     }
 
     public ShimIndex(Map<String, ClassInfo> classes, Map<String, ClassInfo> parents, java.util.Set<String> places) {
+        this(classes, parents, places, java.util.Set.of());
+    }
+
+    public ShimIndex(Map<String, ClassInfo> classes, Map<String, ClassInfo> parents, java.util.Set<String> places, java.util.Set<String> places1122) {
         this.classes = classes;
         this.parents = parents;
         this.places = places;
+        this.places1122 = places1122;
     }
 
     /** The keys of the run time's places for 1.7.10 hooks ({@code <class>.<srg method><desc>#<where>}); empty when the index does not know them. */
     public java.util.Set<String> places() {
         return places;
+    }
+
+    /** The keys of the places that are made for 1.12.2 hooks. */
+    public java.util.Set<String> places1122() {
+        return places1122;
+    }
+
+    /** Every key a 1.12.2 hook may have: many a place of 1.7.10's takes those of 1.12.2 too, by the same key. */
+    public java.util.Set<String> placesFor1122() {
+        if (places1122.isEmpty()) return places1122;
+        java.util.Set<String> all = new java.util.HashSet<>(places);
+        all.addAll(places1122);
+        return all;
     }
 
     /** A game or library class above a shim class, or null. */
@@ -89,7 +107,7 @@ public final class ShimIndex {
     public static ShimIndex read(InputStream in) throws IOException {
         Map<String, ClassInfo> classes = new HashMap<>();
         Map<String, ClassInfo> parents = new HashMap<>();
-        java.util.Set<String> places = new java.util.HashSet<>();
+        java.util.Set<String> places = new java.util.HashSet<>(), places1122 = new java.util.HashSet<>();
         try (BufferedReader reader = new BufferedReader(new InputStreamReader(in, StandardCharsets.UTF_8))) {
             ClassInfo current = null;
             String line;
@@ -97,6 +115,10 @@ public final class ShimIndex {
                 if (line.isEmpty()) continue;
                 if (line.startsWith("H ")) { // a key can have spaces
                     places.add(line.substring(2));
+                    continue;
+                }
+                if (line.startsWith("J ")) {
+                    places1122.add(line.substring(2));
                     continue;
                 }
                 String[] p = line.split(" ");
@@ -112,7 +134,7 @@ public final class ShimIndex {
                 }
             }
         }
-        return new ShimIndex(classes, parents, places);
+        return new ShimIndex(classes, parents, places, places1122);
     }
 
     public void write(Writer out) throws IOException {
@@ -120,6 +142,7 @@ public final class ShimIndex {
         write(w, classes, "C ", "M ", "F ");
         write(w, parents, "P ", "m ", "f ");
         for (String place : new java.util.TreeSet<>(places)) w.write("H " + place + "\n");
+        for (String place : new java.util.TreeSet<>(places1122)) w.write("J " + place + "\n");
         w.flush();
     }
 

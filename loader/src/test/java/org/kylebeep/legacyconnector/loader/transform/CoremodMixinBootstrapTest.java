@@ -24,7 +24,7 @@ class CoremodMixinBootstrapTest implements Opcodes {
         c.visitMethodInsn(INVOKESTATIC, "com/llamalad7/mixinextras/MixinExtrasBootstrap", "init", "()V", false);
         c.visitLdcInsn("mixins.mod.json");
         c.visitMethodInsn(INVOKESTATIC, MIXINS, "addConfiguration", "(Ljava/lang/String;)V", false);
-        c.visitLdcInsn("mixins.mod.json");
+        c.visitLdcInsn("mixins.late.json");
         c.visitInsn(ACONST_NULL);
         c.visitMethodInsn(INVOKESTATIC, MIXINS, "addConfiguration", "(Ljava/lang/String;Lorg/spongepowered/asm/mixin/extensibility/IMixinConfigSource;)V", false);
         c.visitInsn(ICONST_0);
@@ -38,7 +38,9 @@ class CoremodMixinBootstrapTest implements Opcodes {
         c.visitEnd();
         byte[] out = CoremodMixinBootstrap.quiet(w.toByteArray());
         assertFalse(new String(out, StandardCharsets.ISO_8859_1).contains("setObfuscationContext"));
-        assertDoesNotThrow(() -> define("mod.Plugin", out).getDeclaredConstructor().newInstance());
+        java.util.Set<String> noted = StagedMixins.note();
+        assertDoesNotThrow(() -> define("mod.Plugin", out, StagedMixins.class.getClassLoader()).getDeclaredConstructor().newInstance());
+        assertEquals(java.util.Set.of("mixins.mod.json", "mixins.late.json"), noted, "what the plugin registers is known");
     }
 
     @Test

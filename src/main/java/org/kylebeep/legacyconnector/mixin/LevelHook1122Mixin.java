@@ -33,8 +33,9 @@ public abstract class LevelHook1122Mixin {
         if (CoremodSitesMore1122.BLOCK_CHANGING.listed()) CoremodSitesMore1122.blockChanging((Level) (Object) this, pos, state, flags);
     }
 
-    @Inject(method = "setBlock(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;II)Z", at = @At("RETURN"), require = 0)
+    @Inject(method = "setBlock(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;II)Z", at = @At("RETURN"), cancellable = true, require = 0)
     private void legacyconnector$coremodBlockChanged(BlockPos pos, BlockState state, int flags, int recursion, CallbackInfoReturnable<Boolean> cir) {
-        if (CoremodSitesMore1122.BLOCK_CHANGED.listed() && cir.getReturnValueZ()) CoremodSitesMore1122.blockChanged((Level) (Object) this, pos);
+        if ((CoremodSitesMore1122.BLOCK_CHANGED.listed() || CoremodSitesMore1122.BLOCK_CHANGED_ANSWER.listed()) && cir.getReturnValueZ()
+                && !CoremodSitesMore1122.blockChanged((Level) (Object) this, pos, state, flags)) cir.setReturnValue(false);
     }
 }

@@ -294,6 +294,12 @@ public final class CheckJar {
                 }
             });
             // and the mods' own code answers which of its mixins it wants, as in the game
+            transformer.registeredConfigs(version -> {
+                synchronized (loaded) {
+                    return loaded.computeIfAbsent(version, a -> org.kylebeep.legacyconnector.loader.transform.LegacyCoreModTransformers.load(
+                            coremodJars, coremodDir, coremodDir, "CLIENT", null, a)).registeredConfigs();
+                }
+            });
             transformer.mixinDecisions((jar, mods) -> {
                 synchronized (loaded) {
                     var t = loaded.computeIfAbsent(jar.version, a -> org.kylebeep.legacyconnector.loader.transform.LegacyCoreModTransformers.load(

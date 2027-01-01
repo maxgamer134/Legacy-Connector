@@ -5,6 +5,7 @@ import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
 import org.kylebeep.legacyconnector.mixinplugin.CoremodHook;
+import org.kylebeep.legacyconnector.v1_12_2.bridge.CoremodSitesWhole1122;
 import org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesCollision;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -25,6 +26,15 @@ public interface BlockGetterClipHookMixin {
     private void legacyconnector$coremodRayTrace(ClipContext context, CallbackInfoReturnable<BlockHitResult> cir) {
         if (!CoremodSitesCollision.RAY_RESULT.listed() || !((Object) this instanceof Level level)) return;
         BlockHitResult hit = CoremodSitesCollision.clip(level, context, cir.getReturnValue());
+        if (hit != cir.getReturnValue()) cir.setReturnValue(hit);
+    }
+
+    /** {@code CoremodSitesWhole1122.RAY}: the same method of 1.12.2, start and end. */
+    @Inject(method = "clip", at = @At("RETURN"), cancellable = true, require = 0)
+    private void legacyconnector$coremodRayTrace1122(ClipContext context, CallbackInfoReturnable<BlockHitResult> cir) {
+        if (!CoremodSitesWhole1122.RAY.listed() || !((Object) this instanceof Level level)) return;
+        var flags = (ClipContextFlagsAccessor1122Mixin) context;
+        BlockHitResult hit = CoremodSitesWhole1122.clip(level, context, flags.legacyconnector$block(), flags.legacyconnector$fluid(), cir.getReturnValue());
         if (hit != cir.getReturnValue()) cir.setReturnValue(hit);
     }
 }

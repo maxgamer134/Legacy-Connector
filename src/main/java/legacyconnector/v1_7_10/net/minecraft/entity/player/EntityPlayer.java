@@ -1448,7 +1448,12 @@ public abstract class EntityPlayer extends EntityLivingBase implements legacycon
         // coremod place at the head; the data a modern player writes pass it in the game's own method (PlayerDataHook1710Mixin)
         if (org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesEdits.PLAYER_WRITE.listed() && (mcc$player() == null || !mcc$ownTag(tag))) org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesEdits.playerData(this, tag, true);
         super.writeEntityToNBT(tag);
-        if (mcc$player() == null || mcc$ownTag(tag)) return;
+        if (mcc$player() != null && mcc$ownTag(tag)) return;
+        if (mcc$player() != null) mcc$writeKeys(tag);
+        org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesEnds1710.playerData(this, tag, true);
+    }
+
+    private void mcc$writeKeys(legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound tag) {
         var inv = inventory;
         tag.setTag("Inventory", inv.writeToNBT(new legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagList()));
         tag.setInteger("SelectedItemSlot", InventoryPlayer.mcc$get$currentItem(inv));
@@ -1486,7 +1491,12 @@ public abstract class EntityPlayer extends EntityLivingBase implements legacycon
     public void readEntityFromNBT(legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound tag) {
         if (org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesEdits.PLAYER_READ.listed() && (mcc$player() == null || !mcc$ownTag(tag))) org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesEdits.playerData(this, tag, false);
         super.readEntityFromNBT(tag);
-        if (mcc$player() == null || mcc$ownTag(tag)) return;
+        if (mcc$player() != null && mcc$ownTag(tag)) return;
+        if (mcc$player() != null) mcc$readKeys(tag);
+        org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesEnds1710.playerData(this, tag, false);
+    }
+
+    private void mcc$readKeys(legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound tag) {
         var inv = inventory;
         inv.readFromNBT(tag.getTagList("Inventory", 10));
         InventoryPlayer.mcc$set$currentItem(inv, tag.getInteger("SelectedItemSlot"));

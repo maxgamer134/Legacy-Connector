@@ -3681,6 +3681,11 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
     }
 
     public List selectEntitiesWithinAABB(Class type, AxisAlignedBB box, legacyconnector.v1_7_10.net.minecraft.command.IEntitySelector selector) {
+        return org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesEnds1710.ENTITIES_OF_CLASS.listed() ? org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesEnds1710.searched(
+                org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesEnds1710.ENTITIES_OF_CLASS, () -> mcc$select(type, box, selector), this, type, box, selector) : mcc$select(type, box, selector);
+    }
+
+    private List mcc$select(Class type, AxisAlignedBB box, legacyconnector.v1_7_10.net.minecraft.command.IEntitySelector selector) {
         List<Object> out = new ArrayList<>();
         // only the query below knew the parts of multi-part entities
         var wanted = box.mcc$modern();
@@ -3698,6 +3703,11 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
     }
 
     public List getEntitiesWithinAABBExcludingEntity(Entity except, AxisAlignedBB box) {
+        return org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesEnds1710.ENTITIES_BUT_ONE.listed() ? org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesEnds1710.searched(
+                org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesEnds1710.ENTITIES_BUT_ONE, () -> mcc$allBut(except, box), this, except, box, null) : mcc$allBut(except, box);
+    }
+
+    private List mcc$allBut(Entity except, AxisAlignedBB box) {
         List<Entity> out = new ArrayList<>();
         if (lvl() == null) return out; // a mod's own world without a level
         var exceptModern = except == null ? null : except.mcc$entity();
@@ -3721,8 +3731,13 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
     }
 
     public List getEntitiesWithinAABBExcludingEntity(Entity except, AxisAlignedBB box, legacyconnector.v1_7_10.net.minecraft.command.IEntitySelector selector) {
+        return org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesEnds1710.ENTITIES_BUT_ONE.listed() ? org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesEnds1710.searched(
+                org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesEnds1710.ENTITIES_BUT_ONE, () -> mcc$allBut(except, box, selector), this, except, box, selector) : mcc$allBut(except, box, selector);
+    }
+
+    private List mcc$allBut(Entity except, AxisAlignedBB box, legacyconnector.v1_7_10.net.minecraft.command.IEntitySelector selector) {
         List<Entity> out = new ArrayList<>();
-        for (Object o : getEntitiesWithinAABBExcludingEntity(except, box)) {
+        for (Object o : mcc$allBut(except, box)) {
             if (selector == null || selector.isEntityApplicable((Entity) o)) out.add((Entity) o);
         }
         return out;

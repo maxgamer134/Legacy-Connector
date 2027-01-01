@@ -506,4 +506,44 @@ class LegacyMixinConfigsTest implements Opcodes {
         classes.put("mod/Plain", bytes(plain("mod/Plain")));
         assertTrue(LegacyMixinConfigs.retargetShadowFields(classes).isEmpty());
     }
+
+    /** The modern game's own code does not go through the layer's class: a handler with a place runs there, and the mixin keeps the others. */
+    @Test
+    void aHandlerWithAPlaceLeavesTheMixinOnTheLayersClass() {
+        String site = "net/minecraft/entity/Entity.func_70071_h_()V#head-cancel", other = "net/minecraft/entity/Entity.func_70030_z()V#tail";
+        for (boolean keeps : new boolean[] {false, true}) {
+            ClassNode mx = mixin("mod/mixin/EntityMixin", "java/lang/Object", SHIM_ENTITY);
+            inject(mx, "first", "onUpdate()V");
+            inject(mx, "last", "onUpdate()V");
+            if (keeps) mx.fields.add(new FieldNode(ACC_PRIVATE, "mine", "I", null, null));
+            LegacyJar jar = new LegacyJar(Path.of("places.jar"));
+            jar.version = LegacyVersion.V1_12_2;
+            jar.mixinHooks = List.of(new VanillaMixinHooks.Row(mx.name, site, "mod/Hooks", "at$first", "()Z", null, "", false),
+                    new VanillaMixinHooks.Row(mx.name, other, "mod/Hooks", "at$last", "()V", null, "", false));
+            Map<String, ClassInfo> shim = new HashMap<>();
+            shim.put("java/lang/Object", new ClassInfo("java/lang/Object", null, List.of(), ACC_PUBLIC));
+            ClassInfo entity = new ClassInfo(SHIM_ENTITY, "java/lang/Object", List.of(), ACC_PUBLIC);
+            entity.methods.put("onUpdate()V", ACC_PUBLIC);
+            shim.put(entity.name, entity);
+            ShimIndex index = new ShimIndex(shim, Map.of(), java.util.Set.of(), java.util.Set.of(site));
+            Map<String, byte[]> files = files("mixins.mod.json", config("mod.mixin", List.of("EntityMixin"), null, null));
+            java.util.Set<String> dropped = new java.util.HashSet<>(), changed = new java.util.HashSet<>();
+            MixinsInPlace1710.Result result = new MixinsInPlace1710.Result();
+            LegacyMixinConfigs.apply(jar, files, new HashMap<>(Map.of(mx.name, mx)), new Hierarchy(index, null, Map.of(), LegacyVersion.V1_12_2), dropped,
+                    java.util.function.UnaryOperator.identity(), LegacyModSet.of(id -> false, List.of(), null), null, changed, result);
+            assertEquals(java.util.Set.of(), dropped);
+            assertEquals(keeps ? List.of("first", "last") : List.of("last"), mx.methods.stream().map(m -> m.name).filter(n -> !n.startsWith("<")).toList());
+            if (keeps) {
+                assertFalse(changed.contains(mx.name), "the handlers may share the field");
+                continue;
+            }
+            assertTrue(changed.contains(mx.name));
+            List<String> notes = VanillaMixinHooks.finish(jar.mixinHooks, files, changed, java.util.function.UnaryOperator.identity(),
+                    new LinkReport(), index.placesFor1122(), result, Map.of());
+            String list = new String(files.get(VanillaMixinHooks.RESOURCE), StandardCharsets.UTF_8);
+            assertTrue(list.startsWith(site + "\tmod/Hooks\tat$first\t()Z"), list);
+            assertEquals(1, list.lines().count(), "the handler that stays is not run a second time");
+            assertEquals(1, notes.size(), notes::toString);
+        }
+    }
 }

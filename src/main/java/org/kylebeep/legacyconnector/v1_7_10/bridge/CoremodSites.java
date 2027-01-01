@@ -2264,6 +2264,7 @@ public final class CoremodSites {
             CoremodSitesHeads.Client.touch();
             CoremodSitesEdits.Client.touch();
             org.kylebeep.legacyconnector.v1_12_2.client.CoremodLightmap1122.touch(); // the lightmap places, shared with 1.12.2
+            org.kylebeep.legacyconnector.v1_12_2.client.CoremodClientTicks1122.touch(); // and the client tick's
         } // registers the client places too (their classes initialise on first use)
         CoremodSitesWorld.touch(); // the second part of the catalog
         CoremodSitesMobs.touch(); // mobs, sounds, legacy paths, panes
@@ -2271,6 +2272,7 @@ public final class CoremodSites {
         CoremodSitesPlants.touch(); // the random tick of the vanilla plants
         CoremodSitesFood.touch(); // hunger, eating, the peaceful heal
         CoremodSitesEdits.touch(); // saved data, a player's damage, explosions, anvil, enchanting, crafting, leaves, trapdoors, slabs, fluids, temperature
+        CoremodSitesEnds1710.touch(); // ends of methods: a player's data, a ladder, searches for entities, one neighbour update
         CoremodSitesHeads.touch(); // the heads of short methods, for both versions
         CoremodSitesCollision.touch(); // block ray trace, extra collision boxes, placement and block change vetoes
         CoremodSitesServer.touch(); // biome mutation, zombie data, server loop, crafting table

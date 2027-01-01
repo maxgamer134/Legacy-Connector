@@ -55,7 +55,7 @@ public final class ShimIndexGenerator {
         Map<String, ClassInfo> parents = gameParents(classes, Path.of(System.getProperty("shimIndex.classpath")));
         Files.createDirectories(output.getParent());
         try (Writer w = Files.newBufferedWriter(output, StandardCharsets.UTF_8)) {
-            new ShimIndex(classes, parents, places(args)).write(w);
+            new ShimIndex(classes, parents, places(args, "v1_7_10", SHARED_PLACES), places(args, "v1_12_2", List.of())).write(w);
         }
         System.out.println("Indexed " + classes.size() + " shim classes, " + parents.size() + " game and library classes above them -> " + output);
         // what the layer does with the shim (liveness of methods and fields), for the translation-time audit; the whole runtime is read, not just the shim
@@ -74,6 +74,9 @@ public final class ShimIndexGenerator {
         System.out.println("Liveness: " + live.methodTier.size() + " methods reached, " + live.stubs.size() + " stubs, " + live.fieldWrite.size() + " fields written");
     }
 
+    /** Places of 1.12.2's that serve both versions. */
+    private static final List<String> SHARED_PLACES = List.of("v1_12_2/client/CoremodLightmap1122.class", "v1_12_2/client/CoremodClientTicks1122.class");
+
     private static final java.util.regex.Pattern PLACE = java.util.regex.Pattern.compile("=?((?:net/minecraft(?:forge)?|cpw/mods/fml)/[\\w/$]+\\.[\\w<>$]+\\([^)]*\\)[^#]+#.+)");
     private static final java.util.regex.Pattern METHOD = java.util.regex.Pattern.compile("(?:net/minecraft(?:forge)?|cpw/mods/fml)/[\\w/$]+\\.[\\w<>$]+\\([^)]*\\)[^#]+");
 
@@ -81,12 +84,14 @@ public final class ShimIndexGenerator {
      * The 1.7.10 place keys the runtime's classes name (string constants; the compiler has joined their parts), without the mark of an exact one. The keys at the
      * start of a method that {@code CoremodHookIndex.heads} makes of the method's name are put together here as they are there.
      */
-    private static java.util.Set<String> places(String[] args) throws IOException {
+    private static java.util.Set<String> places(String[] args, String version, List<String> shared) throws IOException {
         java.util.Set<String> out = new java.util.HashSet<>();
         for (int i = 1; i < args.length; i++) {
-            Path layer = Path.of(args[i]).resolve("org/kylebeep/legacyconnector"), root = layer.resolve("v1_7_10");
-            Path shared = layer.resolve("v1_12_2/client/CoremodLightmap1122.class"); // the lightmap's places serve both versions
-            if (Files.isRegularFile(shared)) places(Files.readAllBytes(shared), out);
+            Path layer = Path.of(args[i]).resolve("org/kylebeep/legacyconnector"), root = layer.resolve(version);
+            for (String s : shared) {
+                Path type = layer.resolve(s);
+                if (Files.isRegularFile(type)) places(Files.readAllBytes(type), out);
+            }
             if (!Files.isDirectory(root)) continue;
             try (Stream<Path> walk = Files.walk(root)) {
                 for (Path p : (Iterable<Path>) walk::iterator) if (p.toString().endsWith(".class")) places(Files.readAllBytes(p), out);
@@ -100,10 +105,26 @@ public final class ShimIndexGenerator {
             @Override
             public MethodVisitor visitMethod(int access, String name, String desc, String sig, String[] ex) {
                 return new MethodVisitor(Opcodes.ASM9) {
-                    private String method;
+                    private static final String ASKED = "org/kylebeep/legacyconnector/v1_12_2/bridge/CoremodAsked1122";
+                    private final List<String> methods = new ArrayList<>();
+                    private String method, before, last;
 
                     @Override
                     public void visitMethodInsn(int opcode, String owner, String name, String desc, boolean itf) {
+                        // the start and the end of one method, and of the methods of that name of every class in a package
+                        if (owner.equals(ASKED + "$Method") && name.equals("<init>")) {
+                            for (String m : methods) {
+                                out.add(m + "#head");
+                                out.add(m + "#tail");
+                            }
+                            methods.clear();
+                        } else if (owner.endsWith("/v1_12_2/bridge/CoremodSitesWhole1122$Whole") && name.equals("<init>")) {
+                            for (String m : methods) for (String place : List.of("#head", "#head-cancel", "#head-result", "#tail")) out.add(m + place);
+                            methods.clear();
+                        } else if (owner.equals(ASKED) && name.equals("family") && before != null) {
+                            out.add(before + "*." + last + "#head");
+                            out.add(before + "*." + last + "#tail");
+                        }
                         if (!name.equals("heads") || !desc.startsWith("(Ljava/lang/String;") || method == null) return;
                         out.add(method + "#head");
                         out.add(method + "#head-cancel");
@@ -113,9 +134,14 @@ public final class ShimIndexGenerator {
                     @Override
                     public void visitLdcInsn(Object value) {
                         if (!(value instanceof String s) || s.indexOf('\n') >= 0) return;
+                        before = last;
+                        last = s;
                         var m = PLACE.matcher(s);
                         if (m.matches()) out.add(m.group(1));
-                        else if (METHOD.matcher(s).matches()) method = s;
+                        else if (METHOD.matcher(s).matches()) {
+                            method = s;
+                            methods.add(s);
+                        }
                     }
                 };
             }

@@ -1,0 +1,29 @@
+# Mixins of a 1.12.2 client mod (MiniHUD) on the game's own classes, which the modern game's code never went through: the start of the client's tick
+# (Minecraft.runTick) and the end of the block and chunk packets. Its coremod registers the config under a condition that holds. Read from the mod's own
+# store: each tick clears one cell of its block counter (100 cells), and a chunk that arrives or a block that changes is marked for its height check.
+# judge: client-tick-mixins: the ordinary flat world with a gold block in front.
+mods: 1.12.2 minihud-forge-1.12.2
+mods: 1.12.2 malilib-forge-1.12.2
+world: minecraft:flat
+failures: all
+cmd /gamemode creative @s
+cmd /tp @s 0.5 -60 0.5 0 20
+wait 40
+expect ^true true 0$ :: (function(){var S=Java.type('org.kylebeep.legacyconnector.v1_12_2.client.CoremodClientTicks1122').START;return S.listed()+' '+S.active()+' '+S.failureCount();})()
+expect ^filled [1-9]\d*$ :: (function(){var D=Java.type('fi.dy.masa.minihud.util.DataStorage'),d=D.getInstance(),F=function(n){var f=D.class.getDeclaredField(n);f.setAccessible(true);return f.get(d);};var n=0;mc.executeBlocking(function(){var a=F('blockBreakCounter');n=a.length;for(var i=0;i<n;i++)a[i]=5;});return 'filled '+n;})()
+wait 140
+expect ^left 0$ :: (function(){var D=Java.type('fi.dy.masa.minihud.util.DataStorage'),d=D.getInstance(),F=function(n){var f=D.class.getDeclaredField(n);f.setAccessible(true);return f.get(d);};var a=F('blockBreakCounter'),n=0;for(var i=0;i<a.length;i++)if(a[i]!=0)n++;return 'left '+n;})()
+# a block the server changes (not the player's own click)
+js (function(){var D=Java.type('fi.dy.masa.minihud.util.DataStorage'),d=D.getInstance(),F=function(n){var f=D.class.getDeclaredField(n);f.setAccessible(true);return f.get(d);};mc.executeBlocking(function(){F('chunkHeightmapsToCheck').clear();});return 'cleared';})()
+cmd /setblock 2 -60 4 minecraft:gold_block
+wait 20
+expect ^marked true$ :: (function(){var D=Java.type('fi.dy.masa.minihud.util.DataStorage'),d=D.getInstance(),F=function(n){var f=D.class.getDeclaredField(n);f.setAccessible(true);return f.get(d);};var r=false;mc.executeBlocking(function(){var it=F('chunkHeightmapsToCheck').iterator();while(it.hasNext())if(String(it.next())=='[0, 0]')r=true;});return 'marked '+r;})()
+js (function(){var D=Java.type('fi.dy.masa.minihud.util.DataStorage'),d=D.getInstance(),F=function(n){var f=D.class.getDeclaredField(n);f.setAccessible(true);return f.get(d);};mc.executeBlocking(function(){F('chunkHeightmapsToCheck').clear();});return 'cleared';})()
+# chunks that were not there arrive
+cmd /tp @s 1600.5 -60 1600.5 0 20
+wait 100
+expect ^arrived true$ :: (function(){var D=Java.type('fi.dy.masa.minihud.util.DataStorage'),d=D.getInstance(),F=function(n){var f=D.class.getDeclaredField(n);f.setAccessible(true);return f.get(d);};var r=false;mc.executeBlocking(function(){var it=F('chunkHeightmapsToCheck').iterator();while(it.hasNext())if(String(it.next())=='[100, 100]')r=true;});return 'arrived '+r;})()
+expect ^0 0$ :: (function(){var C=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.CoremodSitesModern1122$Client');return C.CHUNK_DATA.failureCount()+' '+C.BLOCK_CHANGED.failureCount();})()
+cmd /tp @s 0.5 -60 0.5 0 20
+wait 60
+shot client-tick-mixins

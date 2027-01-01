@@ -1220,7 +1220,7 @@ public final class ClientEvents1122 {
             int mode = e.getMode() == net.minecraft.client.renderer.FogRenderer.FogMode.FOG_SKY ? -1 : 0;
             if (render) post(new EntityViewRenderEvent.RenderFogEvent(entityRenderer(), entity, state, e.getPartialTick(), mode,
                     Minecraft.getInstance().gameRenderer.getRenderDistance()), "fog");
-            if (set) placed.fire(mode, (float) e.getPartialTick()); // setupFog's end
+            if (set) placed.fire(mode, (float) e.getPartialTick(), entityRenderer()); // setupFog's end
             boolean changed = false;
             if (!Float.isNaN(LegacyFog.start)) {
                 e.setNearPlaneDistance(LegacyFog.start);

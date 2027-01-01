@@ -53,7 +53,7 @@ public class RenderPlayer extends RenderLivingBase<AbstractClientPlayer> {
         mcc$builtInLayers.addAll(layerRenderers);
         // after the built-in layers are noted: layers the hooks add are mod layers, drawn over modern players too
         var layersSite = org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesRender1122.PLAYER_LAYERS; // coremod hook site (no-op unless listed)
-        if (layersSite.listed() && layersSite.active()) layersSite.fire(this);
+        if (layersSite.listed() && layersSite.active()) layersSite.fire(this, renderManager, useSmallArms);
     }
 
     /** The model this renderer was made with, which the modern player model stands for. */

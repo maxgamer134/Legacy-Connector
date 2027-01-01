@@ -453,7 +453,7 @@ wings, an armour slot left out, a block drawn as another, the end of the hotbar,
 player server, the text of a server address. `CoremodSitesPictures1122`: a sprite of the block atlas made by a hook, the baked models before `ModelBakeEvent`, the
 colour of the armour's glint, and a coremod's own `SuffixArray` in the item search. A mob's hook runs on the legacy model posed like the modern one, where 1.12.2 ran it: zombies, skeletons
 and endermen set their arms after it, a charging vex lifts its arm after it. The block's picture is asked for in Sodium's chunks too (`SodiumDrawnAsMixin`); the word list
-only for the creative search tab, not for other tabs or `#tags`. An address is given to its hook once. Not seen in a game yet.
+only for the creative search tab, not for other tabs or `#tags`. An address is given to its hook once. The poses of a skeleton, a vex, an enderman and a zombie were seen in a game (Thaumic Augmentation); the rest was not yet.
 
 ## Which coremods find nothing
 
@@ -507,6 +507,31 @@ reported and not run. In 1.7.10 `@ModifyReturnValue`, a `@ModifyConstant` of one
   of a helper overrides. `checkLegacyMod -Pcoremods=true` prints a line per
   handler (`mixin handler:`, with kind, class, method and verdict), so two builds can be compared over real jars. An `@Inject` handler that fails on something the shim object lacks is
   logged once (`MixinFaults`) and the method goes on.
+- **Places first (1.12.2).** A 1.12.2 mixin whose members the shim class has is applied to it whole. The modern game's own code never goes through that class, so a
+  handler with a place made for 1.12.2 (`J` lines of the shim index) is taken out of the mixin and runs at the place (`VanillaMixinHooks.takePlaced`); the mixin keeps
+  its other handlers. A handler without any place is named in the report.
+  Methods that the run time asks per class (`CoremodAsked1122`) are places too, a whole package of them as `<package>/*.<method>`.
+- **Fields a mixin adds.** A handler that notes something in a field of its mixin for another one (the old state at the start of `Chunk.setBlockState`, read at its end) is
+  carried as well: the mixin stays on the layer's class, so the field is in the object, and gets an interface with a getter and a setter that the copied handlers ask
+  (`MixinFields`). In 307 jars of 1.12.2 with mixins 249 handlers were left out for such a field. A static field is one of the patched class and is asked for through the object too;
+  a method of the mixin without an object cannot. A mixin that is not applied has no such field; its handlers are named.
+- **Configs a coremod registers.** The plugins run before the translation, and each `Mixins.addConfiguration` they make is noted (`StagedMixins`), also the configs an
+  `IEarlyMixinLoader` of 1.12.2 wants to have queued (`EarlyMixinLoaders1122`). Whatever condition stood before the call, it held, so the config counts as chosen. One
+  that was not named there stays undecided: the mod may register it later.
+- **Places both versions share.** `CoremodClientTicks1122` has the two ends of the client's tick and the pick block key: `Minecraft`'s methods have the same names in 1.7.10 and
+  1.12.2, and each hook gets the game object of its version. The chunk data, block change and multi block change packets also take handlers at the method's end.
+  `CoremodNameTags1122.LABEL` is the start of 1.12.2's `renderLivingLabel`. None of them has been seen in a game yet.
+- **Ends of methods (1.7.10, `CoremodSitesEnds1710`).** `EntityPlayer.writeEntityToNBT` and `readEntityFromNBT` (what a mod keeps with the player), `EntityLivingBase.isOnLadder`,
+  the lists of `World.getEntitiesWithinAABBExcludingEntity` and `selectEntitiesWithinAABB`, and a start of `World.notifyBlockOfNeighborChange` that may leave it out.
+  Not seen in a game yet.
+- **Whole methods (1.12.2, `CoremodSitesWhole1122`).** The block ray trace (`World.rayTraceBlocks`), one block told of another's change (`World.neighborChanged`), the end of a server
+  world's tick, what an `EntityLivingBase`, `EntityLiving`, `EntityPlayer`, `EntityPlayerMP` or `EntityVillager` writes and reads of itself, `Entity.isImmuneToFire` and the colour of an outline (`Render.getTeamColor`): handlers at the start that look, leave the method out or answer in its place, and at
+  the end. Asked on the game's own threads only. Not seen in a game yet.
+- **Rules of the world (1.12.2, `CoremodSitesLimits1122`).** A block put into a chunk (`Chunk.setBlockState`, start, refusal, answer, end), the 12 blocks a piston moves, the 60 ticks
+  after which a boat out of control throws its riders out, the speed of a minecart (`getMaximumSpeed`) and the blocks a tree grows through (`canGrowInto`). Boats and carts are
+  asked about only when they are the game's own; a 1.12.2 mod's run the shim's method, and a modern mod's are left alone. Not open: the calls of `breakBlock` and
+  `onBlockAdded` in `Chunk.setBlockState` (Moving Elevators, Litematica leave them out), and `EntityDataManager.set`, whose keys are only partly those of the modern
+  game (no mod of the test collection edits it). Not seen in a game yet.
 - **The server's loop.** `CoremodSitesServer.SERVER_RUN`, `SERVER_RUN_END` and `SERVER_LEVELS` are the first and the last thing of `MinecraftServer.run` on the server
   thread and the first thing of `updateTimeLightAndEntities` (1.21.1: `runServer` and `tickChildren`). Library mods keep the server and run the tasks other
   threads left for it there.

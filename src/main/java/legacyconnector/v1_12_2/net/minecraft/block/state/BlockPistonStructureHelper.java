@@ -77,7 +77,7 @@ public class BlockPistonStructureHelper {
         if (origin.equals(pistonPos)) return true;
         if (toMove.contains(origin)) return true;
         int length = 1;
-        if (length + toMove.size() > 12) return false;
+        if (length + toMove.size() > org.kylebeep.legacyconnector.v1_12_2.bridge.CoremodSitesLimits1122.pistonLimit(0, 12)) return false;
         while (isSticky(state)) {
             BlockPos p = origin.offset(moveDirection.getOpposite(), length);
             state = world.getBlockState(p);
@@ -86,7 +86,7 @@ public class BlockPistonStructureHelper {
                 break;
             }
             ++length;
-            if (length + toMove.size() > 12) return false;
+            if (length + toMove.size() > org.kylebeep.legacyconnector.v1_12_2.bridge.CoremodSitesLimits1122.pistonLimit(1, 12)) return false;
         }
         int added = 0;
         for (int i = length - 1; i >= 0; --i) {
@@ -112,7 +112,7 @@ public class BlockPistonStructureHelper {
                 toDestroy.add(next);
                 return true;
             }
-            if (toMove.size() >= 12) return false;
+            if (toMove.size() >= org.kylebeep.legacyconnector.v1_12_2.bridge.CoremodSitesLimits1122.pistonLimit(2, 12)) return false;
             toMove.add(next);
             ++added;
             ++step;

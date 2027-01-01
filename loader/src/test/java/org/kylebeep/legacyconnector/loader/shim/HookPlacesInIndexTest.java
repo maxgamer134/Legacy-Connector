@@ -6,6 +6,7 @@ import java.io.ByteArrayInputStream;
 import java.io.StringWriter;
 import java.nio.charset.StandardCharsets;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
@@ -21,6 +22,14 @@ class HookPlacesInIndexTest {
         StringWriter out = new StringWriter();
         new ShimIndex(Map.of(), Map.of(), Set.of(HEAL, SPACE)).write(out);
         assertEquals(Set.of(HEAL, SPACE), ShimIndex.read(new ByteArrayInputStream(out.toString().getBytes(StandardCharsets.UTF_8))).places());
+    }
+
+    @Test
+    void thePlacesOf1122AreKeptApart() throws Exception {
+        StringWriter out = new StringWriter();
+        new ShimIndex(Map.of(), Map.of(), Set.of(HEAL), Set.of(SPACE)).write(out);
+        ShimIndex read = ShimIndex.read(new ByteArrayInputStream(out.toString().getBytes(StandardCharsets.UTF_8)));
+        assertEquals(List.of(Set.of(HEAL), Set.of(SPACE), Set.of(HEAL, SPACE)), List.of(read.places(), read.places1122(), read.placesFor1122()));
     }
 
     /** A key at a method's start is made at run time of the method's name. */
@@ -40,6 +49,31 @@ class HookPlacesInIndexTest {
         Set<String> out = new HashSet<>();
         ShimIndexGenerator.places(w.toByteArray(), out);
         assertEquals(Set.of(method + "#head", method + "#head-cancel"), out);
+    }
+
+    /** The methods asked at their start and end, one by one and in every class of a package. */
+    @Test
+    void theMethodsAskedPerClassAreTaken() {
+        String asked = "org/kylebeep/legacyconnector/v1_12_2/bridge/CoremodAsked1122", method = "net/minecraft/world/biome/Biome.func_76738_d()Z",
+                whole = "org/kylebeep/legacyconnector/v1_12_2/bridge/CoremodSitesWhole1122$Whole", fire = "net/minecraft/entity/Entity.func_70045_F()Z";
+        ClassWriter w = new ClassWriter(ClassWriter.COMPUTE_MAXS);
+        w.visit(Opcodes.V1_8, Opcodes.ACC_PUBLIC, "a/Sites", null, "java/lang/Object", null);
+        var m = w.visitMethod(Opcodes.ACC_STATIC, "<clinit>", "()V", null, null);
+        m.visitTypeInsn(Opcodes.NEW, asked + "$Method");
+        m.visitLdcInsn("biome rains");
+        m.visitLdcInsn(method);
+        m.visitMethodInsn(Opcodes.INVOKESPECIAL, asked + "$Method", "<init>", "(Ljava/lang/String;Ljava/lang/String;)V", false);
+        m.visitTypeInsn(Opcodes.NEW, whole);
+        m.visitLdcInsn("fire immunity");
+        m.visitLdcInsn(fire);
+        m.visitMethodInsn(Opcodes.INVOKESPECIAL, whole, "<init>", "(Ljava/lang/String;Ljava/lang/String;)V", false);
+        for (String s : new String[] {"container in reach", "net/minecraft/inventory/", "func_75145_c("}) m.visitLdcInsn(s);
+        m.visitMethodInsn(Opcodes.INVOKESTATIC, asked, "family", "(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V", false);
+        m.visitInsn(Opcodes.RETURN);
+        m.visitMaxs(0, 0);
+        Set<String> out = new HashSet<>();
+        ShimIndexGenerator.places(w.toByteArray(), out);
+        assertEquals(Set.of(fire + "#head", fire + "#head-cancel", fire + "#head-result", fire + "#tail", method + "#head", method + "#tail", "net/minecraft/inventory/*.func_75145_c(#head", "net/minecraft/inventory/*.func_75145_c(#tail"), out);
     }
 
     @Test

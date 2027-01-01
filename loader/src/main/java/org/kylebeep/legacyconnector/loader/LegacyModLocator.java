@@ -1162,6 +1162,12 @@ public final class LegacyModLocator implements IModFileCandidateLocator {
             var crossFills = org.kylebeep.legacyconnector.loader.transform.CrossFillTable.table(name -> runtimeResource(runtimeJar, name));
             var foreignCoremods = new org.kylebeep.legacyconnector.loader.transform.ForeignCoremods(loading, crossFills);
             transformer.installedMods(loading.stream().flatMap(j -> j.mods.stream()).toList());
+            transformer.registeredConfigs(version -> {
+                synchronized (coremods) {
+                    var transformers = coremodsFor.apply(version);
+                    return transformers == null ? java.util.Set.of() : transformers.registeredConfigs();
+                }
+            });
             transformer.mixinDecisions((jar, mods) -> {
                 synchronized (coremods) {
                     if (jar.version == LegacyVersion.V1_7_10) {

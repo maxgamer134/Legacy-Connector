@@ -69,6 +69,8 @@ public final class LegacyJar {
     public List<org.kylebeep.legacyconnector.loader.transform.VanillaMixinHooks.Row> mixinHooks = List.of();
     /** The mixin configs (file names) that apply as they are listed: registered under no condition, and without a config plugin that decides. */
     public final java.util.Set<String> mixinConfigsAlways = new java.util.HashSet<>();
+    /** The mixin configs coremods registered when their code ran (of those this jar has; 1.7.10 and 1.12.2). */
+    public java.util.Set<String> mixinConfigsRegistered = new java.util.TreeSet<>();
     /** Files another jar of the set gives this one (a mixin-only jar's configs, see {@code MixinOnlyJars}); read as if the jar held them. */
     public final java.util.Map<String, byte[]> adoptedResources = new java.util.TreeMap<>();
     public String accessTransformer;

@@ -1,0 +1,407 @@
+package org.kylebeep.legacyconnector.v1_7_10.bridge;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import com.google.gson.JsonObject;
+import java.util.ArrayList;
+import java.util.List;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.kylebeep.legacyconnector.GameForTests;
+import org.kylebeep.legacyconnector.core.LegacyModRecord;
+import org.kylebeep.legacyconnector.core.LegacyMods;
+import org.kylebeep.legacyconnector.v1_12_2.bridge.CoremodSites1122;
+import org.kylebeep.legacyconnector.v1_12_2.bridge.CoremodSitesLimits1122;
+import org.kylebeep.legacyconnector.v1_12_2.bridge.CoremodSitesModern1122;
+import org.kylebeep.legacyconnector.v1_12_2.bridge.CoremodSitesMore1122;
+import org.kylebeep.legacyconnector.v1_12_2.bridge.CoremodSitesWeather1122;
+import org.kylebeep.legacyconnector.v1_12_2.bridge.CoremodSitesWhole1122;
+import org.kylebeep.legacyconnector.v1_12_2.client.CoremodClientTicks1122;
+import org.kylebeep.legacyconnector.v1_12_2.client.CoremodNameTags1122;
+import org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesBodies1122;
+import org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesPictures1122;
+import org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesRender1122;
+
+/** The places mixins of several mods share (the client's tick, a chunk that arrived, a name over an entity) bind hooks of their shapes as a start does. */
+class CoremodTickAndNamePlacesTest {
+    private static final List<String> TOLD = new ArrayList<>();
+    private static boolean answer;
+
+    public static class Hooks {
+        public static boolean plain() {
+            TOLD.add("plain");
+            return answer;
+        }
+
+        public static boolean game1710(legacyconnector.v1_7_10.net.minecraft.client.Minecraft mc) {
+            TOLD.add("1710");
+            return answer;
+        }
+
+        public static boolean game1122(legacyconnector.v1_12_2.net.minecraft.client.Minecraft mc) {
+            TOLD.add("1122");
+            return answer;
+        }
+
+        public static void ended(legacyconnector.v1_12_2.net.minecraft.client.Minecraft mc) {
+            TOLD.add("ended");
+        }
+
+        public static void chunk1122(legacyconnector.v1_12_2.net.minecraft.client.network.NetHandlerPlayClient net,
+                legacyconnector.v1_12_2.net.minecraft.network.play.server.SPacketChunkData packet) {}
+
+        public static void chunk1710(legacyconnector.v1_7_10.net.minecraft.network.play.server.S21PacketChunkData packet) {}
+
+        public static boolean name(legacyconnector.v1_12_2.net.minecraft.client.renderer.entity.Render<?> render, legacyconnector.v1_12_2.net.minecraft.entity.Entity entity,
+                String text, double x, double y, double z, int seen) {
+            TOLD.add(text + " " + x + " " + y + " " + z + " " + seen);
+            return text.startsWith("hidden");
+        }
+
+        public static boolean blockSet(boolean result, legacyconnector.v1_12_2.net.minecraft.world.World world, legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos pos,
+                legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState state, int flags) {
+            TOLD.add(result + " " + flags);
+            return answer;
+        }
+
+        public static void blockTold(legacyconnector.v1_12_2.net.minecraft.world.World world, legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos pos,
+                legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState state, int flags) {}
+
+        public static boolean flames(legacyconnector.v1_12_2.net.minecraft.client.renderer.entity.Render<?> render, legacyconnector.v1_12_2.net.minecraft.entity.Entity entity, double x, double y,
+                double z, float partialTick) {
+            TOLD.add(x + " " + y + " " + z + " " + partialTick);
+            return answer;
+        }
+
+        public static boolean entityLeft(legacyconnector.v1_12_2.net.minecraft.client.renderer.entity.RenderManager manager, legacyconnector.v1_12_2.net.minecraft.entity.Entity entity,
+                double x, double y, double z, float yaw, float partialTick, boolean boxes) {
+            return answer;
+        }
+
+        public static boolean armourLeft(legacyconnector.v1_12_2.net.minecraft.entity.EntityLivingBase entity, float limbSwing, float limbSwingAmount, float partialTick, float age,
+                float headYaw, float headPitch, float scale, legacyconnector.v1_12_2.net.minecraft.inventory.EntityEquipmentSlot slot) {
+            TOLD.add(limbSwing + " " + scale);
+            return answer;
+        }
+
+        public static void layers(legacyconnector.v1_12_2.net.minecraft.client.renderer.entity.RenderPlayer render, legacyconnector.v1_12_2.net.minecraft.client.renderer.entity.RenderManager manager,
+                boolean smallArms) {}
+
+        public static void models(legacyconnector.v1_12_2.net.minecraftforge.client.model.ModelLoader loader) {}
+
+        public static void fog(legacyconnector.v1_12_2.net.minecraft.client.renderer.EntityRenderer renderer, int start, float partialTick) {}
+
+        public static void chunkSet(legacyconnector.v1_12_2.net.minecraft.world.chunk.Chunk chunk, legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos pos, legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState state) {
+            TOLD.add("set");
+        }
+
+        public static boolean chunkRefused(legacyconnector.v1_12_2.net.minecraft.world.chunk.Chunk chunk, legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos pos, legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState state) {
+            return answer;
+        }
+
+        public static Object[] chunkAnswered(legacyconnector.v1_12_2.net.minecraft.world.chunk.Chunk chunk, legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos pos, legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState state) {
+            return answer ? new Object[] {null} : null;
+        }
+
+        public static legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState chunkResult(legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState before, legacyconnector.v1_12_2.net.minecraft.world.chunk.Chunk chunk, legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos pos, legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState state) {
+            TOLD.add("result");
+            return before;
+        }
+
+        public static boolean rayLooks(legacyconnector.v1_12_2.net.minecraft.world.World world, legacyconnector.v1_12_2.net.minecraft.util.math.Vec3d from, legacyconnector.v1_12_2.net.minecraft.util.math.Vec3d to, boolean liquid, boolean bodies, boolean last) {
+            TOLD.add("looks " + liquid + " " + bodies);
+            return false;
+        }
+
+        public static Object[] rayInstead(legacyconnector.v1_12_2.net.minecraft.world.World world, legacyconnector.v1_12_2.net.minecraft.util.math.Vec3d from, legacyconnector.v1_12_2.net.minecraft.util.math.Vec3d to, boolean liquid, boolean bodies, boolean last) {
+            return answer ? new Object[] {null} : null;
+        }
+
+        public static legacyconnector.v1_12_2.net.minecraft.util.math.RayTraceResult rayAnswer(legacyconnector.v1_12_2.net.minecraft.util.math.RayTraceResult hit, legacyconnector.v1_12_2.net.minecraft.world.World world, legacyconnector.v1_12_2.net.minecraft.util.math.Vec3d from, legacyconnector.v1_12_2.net.minecraft.util.math.Vec3d to, boolean liquid, boolean bodies, boolean last) {
+            TOLD.add("answers");
+            return null;
+        }
+
+        public static boolean told(legacyconnector.v1_12_2.net.minecraft.world.World world, legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos pos, legacyconnector.v1_12_2.net.minecraft.block.Block changed, legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos from) {
+            return answer;
+        }
+
+        public static void ticked(legacyconnector.v1_12_2.net.minecraft.world.WorldServer world) {
+            TOLD.add("ticked");
+        }
+
+        public static boolean immune(boolean own, legacyconnector.v1_12_2.net.minecraft.entity.Entity entity) {
+            return !own;
+        }
+
+        public static boolean keeps(legacyconnector.v1_12_2.net.minecraft.entity.EntityLiving entity, legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound tag) {
+            return answer;
+        }
+
+        public static void kept(legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayerMP player, legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound tag) {
+            TOLD.add("kept");
+        }
+
+        public static Object[] colour(legacyconnector.v1_12_2.net.minecraft.entity.Entity entity) {
+            return new Object[] {0x123456};
+        }
+
+        public static void saved(legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayer player, legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound tag) {
+            TOLD.add("saved " + tag);
+        }
+
+        public static boolean climbs(boolean on, legacyconnector.v1_7_10.net.minecraft.entity.EntityLivingBase entity) {
+            return !on;
+        }
+
+        public static boolean quiet(legacyconnector.v1_7_10.net.minecraft.world.World world, int x, int y, int z, legacyconnector.v1_7_10.net.minecraft.block.Block changed) {
+            TOLD.add(x + " " + y + " " + z);
+            return answer;
+        }
+
+        public static List<Object> more(List<Object> found, legacyconnector.v1_7_10.net.minecraft.world.World world, legacyconnector.v1_7_10.net.minecraft.entity.Entity but, legacyconnector.v1_7_10.net.minecraft.util.AxisAlignedBB box, legacyconnector.v1_7_10.net.minecraft.command.IEntitySelector selector) {
+            found.add("a");
+            found.add("b");
+            return found;
+        }
+
+        public static int pushes(int limit) {
+            return limit * 2;
+        }
+
+        public static float drifts(float limit, legacyconnector.v1_12_2.net.minecraft.entity.item.EntityBoat boat) {
+            return limit + 5.0F;
+        }
+
+        public static double rolls(double speed, legacyconnector.v1_12_2.net.minecraft.entity.item.EntityMinecart cart) {
+            return speed / 2;
+        }
+
+        public static boolean grows(boolean free, legacyconnector.v1_12_2.net.minecraft.block.Block block) {
+            return !free;
+        }
+
+        public static void joined(legacyconnector.v1_12_2.net.minecraft.network.play.server.SPacketJoinGame packet) {}
+    }
+
+    @BeforeAll
+    static void boot() {
+        GameForTests.boot();
+    }
+
+    @BeforeEach
+    void forget() {
+        TOLD.clear();
+    }
+
+    private static String desc(String hook) {
+        for (var m : Hooks.class.getMethods()) if (m.getName().equals(hook)) return org.objectweb.asm.Type.getMethodDescriptor(m);
+        throw new AssertionError(hook);
+    }
+
+    /** The hook listed at the place while {@code run} runs. */
+    @SuppressWarnings("unchecked")
+    private static void with(CoremodSites.Site site, String version, String name, Runnable run) throws Exception {
+        var modsField = LegacyMods.class.getDeclaredField("MODS");
+        modsField.setAccessible(true);
+        var mods = (List<LegacyModRecord>) modsField.get(null);
+        List<LegacyModRecord> previous = new ArrayList<>(mods);
+        var meta = new JsonObject();
+        meta.addProperty("modernId", "test");
+        var rec = new LegacyModRecord(version, "test", Hooks.class.getName(), null, null, meta);
+        rec.mainClass = Hooks.class;
+        var ready = CoremodSites.class.getDeclaredField("ready");
+        var list = CoremodSites.Site.class.getDeclaredField("listed");
+        var hooks = CoremodSites.Site.class.getDeclaredField("hooks");
+        var any = CoremodSites.Site.class.getDeclaredField("any");
+        for (var f : List.of(ready, list, hooks, any)) f.setAccessible(true);
+        Object readyBefore = ready.get(null), hooksBefore = hooks.get(site), anyBefore = any.get(site);
+        var listed = new CoremodSites.Listed("test#head", Hooks.class.getName().replace('.', '/'), name, desc(name), "");
+        try {
+            mods.clear();
+            mods.add(rec);
+            ready.set(null, true);
+            ((List<Object>) list.get(site)).add(listed);
+            any.set(site, true);
+            hooks.set(site, null);
+            assertTrue(site.active(), name + " is bound");
+            run.run();
+            assertEquals(0, site.failureCount(), name);
+        } finally {
+            ((List<Object>) list.get(site)).remove(listed);
+            any.set(site, anyBefore);
+            hooks.set(site, hooksBefore);
+            ready.set(null, readyBefore);
+            mods.clear();
+            mods.addAll(previous);
+        }
+    }
+
+    /** One method of both versions: each hook is called once, with the game object of its version, and its answer leaves the tick or the picking out. */
+    @Test
+    void theTicksStartServesBothVersions() throws Exception {
+        for (String[] hook : new String[][] {{"plain", "1.7.10"}, {"plain", "1.12.2"}, {"game1710", "1.7.10"}, {"game1122", "1.12.2"}}) {
+            for (boolean out : new boolean[] {false, true}) {
+                answer = out;
+                TOLD.clear();
+                with(CoremodClientTicks1122.START, hook[1], hook[0], () -> assertEquals(out, CoremodClientTicks1122.starts()));
+                with(CoremodClientTicks1122.PICK, hook[1], hook[0], () -> assertEquals(out, CoremodClientTicks1122.picks()));
+                assertEquals(2, TOLD.size(), TOLD::toString);
+            }
+        }
+        assertFalse(CoremodClientTicks1122.starts(), "no hook, no change");
+        with(CoremodClientTicks1122.END, "1.12.2", "ended", CoremodClientTicks1122::ends);
+        assertEquals("ended", TOLD.get(TOLD.size() - 1));
+    }
+
+    @Test
+    void theEndOfAChunkPacketTakesTheConnectionToo() throws Exception {
+        with(CoremodSitesModern1122.Client.CHUNK_DATA, "1.12.2", "chunk1122", () -> {});
+        with(CoremodSitesNet.Client.CHUNK_DATA, "1.7.10", "chunk1710", () -> {});
+    }
+
+    @Test
+    void aNameIsLeftOutByTheAnswer() throws Exception {
+        with(CoremodNameTags1122.LABEL, "1.12.2", "name", () -> {
+            assertTrue(CoremodNameTags1122.LABEL.cancels(null, null, "hidden", 1.0D, 2.0D, 3.0D, 64));
+            assertFalse(CoremodNameTags1122.LABEL.cancels(null, null, "shown", 1.0D, 2.0D, 3.0D, 64));
+        });
+        assertEquals(List.of("hidden 1.0 2.0 3.0 64", "shown 1.0 2.0 3.0 64"), TOLD);
+    }
+
+    /** A mixin's handler takes every value of the method it was put in, and the object: each of these places offers them all. */
+    @Test
+    void aHandlerTakesAllValuesOfItsMethod() throws Exception {
+        answer = false;
+        with(CoremodSitesMore1122.BLOCK_CHANGED_ANSWER, "1.12.2", "blockSet",
+                () -> assertEquals(false, CoremodSitesMore1122.BLOCK_CHANGED_ANSWER.modify(0, Boolean.TRUE, null, null, null, 3)));
+        with(CoremodSitesMore1122.BLOCK_CHANGED, "1.12.2", "blockTold", () -> CoremodSitesMore1122.BLOCK_CHANGED.fire(null, null, null, 3));
+        answer = true;
+        with(CoremodSites1122.ENTITY_FIRE, "1.12.2", "flames", () -> assertTrue(CoremodSites1122.ENTITY_FIRE.cancels(null, 1.0D, 2.0D, 3.0D, 0.5F, null)));
+        with(CoremodSitesBodies1122.ENTITY_HIDDEN, "1.12.2", "entityLeft",
+                () -> assertTrue(CoremodSitesBodies1122.ENTITY_HIDDEN.cancels(null, 1.0D, 2.0D, 3.0D, 0.0F, 0.5F, false, null)));
+        with(CoremodSitesBodies1122.ARMOR_LEFT, "1.12.2", "armourLeft",
+                () -> assertTrue(CoremodSitesBodies1122.ARMOR_LEFT.cancels(null, null, 1.0F, 2.0F, 3.0F, 4.0F, 5.0F, 6.0F, 0.0625F)));
+        assertEquals(List.of("true 3", "1.0 2.0 3.0 0.5", "1.0 0.0625"), TOLD);
+        with(CoremodSitesRender1122.PLAYER_LAYERS, "1.12.2", "layers", () -> CoremodSitesRender1122.PLAYER_LAYERS.fire(null, null, true));
+        with(CoremodSitesPictures1122.MODEL_LOADER, "1.12.2", "models", () -> CoremodSitesPictures1122.MODEL_LOADER.fire((Object) null));
+        with(CoremodSitesWeather1122.FOG_SET, "1.12.2", "fog", () -> CoremodSitesWeather1122.FOG_SET.fire(-1, 0.5F, null));
+        with(CoremodSitesModern1122.Client.JOIN_END, "1.12.2", "joined", () -> CoremodSitesModern1122.Client.JOIN_END.fire(null, null));
+    }
+
+    /** The rules of the world 1.12.2 coremods change: each place takes the edit's value with the method's own ones, and its answer is used. */
+    @Test
+    void theRulesOfTheWorldTakeTheirEdits() throws Exception {
+        with(CoremodSitesLimits1122.CHUNK_SET, "1.12.2", "chunkSet", () -> CoremodSitesLimits1122.CHUNK_SET.fire(null, null, null));
+        for (boolean says : new boolean[] {true, false}) {
+            answer = says;
+            with(CoremodSitesLimits1122.CHUNK_SET_REFUSED, "1.12.2", "chunkRefused", () -> assertEquals(says, CoremodSitesLimits1122.CHUNK_SET_REFUSED.cancels(null, null, null)));
+            with(CoremodSitesLimits1122.CHUNK_SET_ANSWERED, "1.12.2", "chunkAnswered",
+                    () -> assertEquals(says, CoremodSitesLimits1122.CHUNK_SET_ANSWERED.result(null, null, null) != null));
+        }
+        with(CoremodSitesLimits1122.CHUNK_SET_DONE, "1.12.2", "chunkSet", () -> CoremodSitesLimits1122.CHUNK_SET_DONE.fire(null, null, null));
+        with(CoremodSitesLimits1122.CHUNK_SET_RESULT, "1.12.2", "chunkResult", () -> CoremodSitesLimits1122.CHUNK_SET_RESULT.modify(0, null, null, null, null));
+        assertEquals(List.of("set", "set", "result"), TOLD);
+        var limits = CoremodSitesLimits1122.class.getDeclaredField("PISTON_LIMIT");
+        limits.setAccessible(true);
+        for (int place = 0; place < 3; place++) {
+            int at = place;
+            with(((CoremodSites.Site[]) limits.get(null))[at], "1.12.2", "pushes", () -> {
+                assertEquals(24, CoremodSitesLimits1122.pistonLimit(at, 12));
+                assertEquals(12, CoremodSitesLimits1122.pistonLimit((at + 1) % 3, 12), "each place has its own edit");
+            });
+        }
+        for (var site : List.of(CoremodSitesLimits1122.BOAT_THROWS_OUT, CoremodSitesLimits1122.BOAT_TAKES_NOBODY)) {
+            with(site, "1.12.2", "drifts", () -> assertEquals(65.0F, CoremodSitesLimits1122.boatLimit(site, (legacyconnector.v1_12_2.net.minecraft.entity.item.EntityBoat) null, 60.0F)));
+        }
+        with(CoremodSitesLimits1122.CART_SPEED, "1.12.2", "rolls", () -> assertEquals(0.2D, CoremodSitesLimits1122.CART_SPEED.modify(0, 0.4D, null)));
+        with(CoremodSitesLimits1122.TREE_ROOM, "1.12.2", "grows", () -> assertEquals(true, CoremodSitesLimits1122.TREE_ROOM.modify(0, false, null)));
+    }
+
+    /** Methods a mixin takes as a whole: looked at, left out, answered in their place or anew. */
+    @Test
+    void aWholeMethodAsksItsHandlers() throws Exception {
+        TOLD.clear();
+        var hit = new legacyconnector.v1_12_2.net.minecraft.util.math.RayTraceResult(new legacyconnector.v1_12_2.net.minecraft.util.math.Vec3d(1, 2, 3), legacyconnector.v1_12_2.net.minecraft.util.EnumFacing.UP, new legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos(1, 2, 3));
+        Object[] trace = {null, null, null, true, false, false};
+        with(CoremodSitesWhole1122.RAY.leavesOut, "1.12.2", "rayLooks", () -> assertEquals(hit, CoremodSitesWhole1122.RAY.answer(hit, trace)));
+        for (boolean says : new boolean[] {true, false}) {
+            answer = says;
+            with(CoremodSitesWhole1122.RAY.answers, "1.12.2", "rayInstead", () -> assertEquals(says ? null : hit, CoremodSitesWhole1122.RAY.answer(hit, trace)));
+            with(CoremodSitesWhole1122.NEIGHBOUR.leavesOut, "1.12.2", "told", () -> assertEquals(says, CoremodSitesWhole1122.NEIGHBOUR.starts(null, null, null, null)));
+        }
+        with(CoremodSitesWhole1122.RAY.changes, "1.12.2", "rayAnswer", () -> assertEquals(null, CoremodSitesWhole1122.RAY.answer(hit, trace)));
+        with(CoremodSitesWhole1122.WORLD_TICK.ends, "1.12.2", "ticked", () -> CoremodSitesWhole1122.WORLD_TICK.ends((Object) null));
+        with(CoremodSitesWhole1122.FIRE.changes, "1.12.2", "immune", () -> assertEquals(true, CoremodSitesWhole1122.FIRE.answer(false, (Object) null)));
+        with(CoremodSitesWhole1122.Client.OUTLINE.answers, "1.12.2", "colour", () -> assertEquals(0x123456, CoremodSitesWhole1122.Client.OUTLINE.answer(0xFFFFFF, null, null)));
+        answer = true;
+        with(CoremodSitesWhole1122.Saved.MOB_WRITES.leavesOut, "1.12.2", "keeps", () -> assertEquals(true, CoremodSitesWhole1122.Saved.MOB_WRITES.starts(null, null)));
+        with(CoremodSitesWhole1122.Saved.SERVER_PLAYER_READS.ends, "1.12.2", "kept", () -> CoremodSitesWhole1122.Saved.SERVER_PLAYER_READS.ends(null, null));
+        assertEquals(List.of("looks true false", "answers", "ticked", "kept"), TOLD);
+    }
+
+    /** The ends of 1.7.10's methods: the player's data, the ladder, the searches, and a neighbour update left out. */
+    @Test
+    void theEndsOf1710TakeTheirHandlers() throws Exception {
+        TOLD.clear();
+        for (var site : List.of(CoremodSitesEnds1710.PLAYER_WRITTEN, CoremodSitesEnds1710.PLAYER_LOADED)) with(site, "1.7.10", "saved", () -> site.fire(null, null));
+        with(CoremodSitesEnds1710.ON_LADDER, "1.7.10", "climbs", () -> assertEquals(true, CoremodSitesEnds1710.ON_LADDER.modify(0, false, null)));
+        for (boolean says : new boolean[] {true, false}) {
+            answer = says;
+            with(CoremodSitesEnds1710.NEIGHBOR_MAY, "1.7.10", "quiet", () -> assertEquals(says, CoremodSitesEnds1710.NEIGHBOR_MAY.cancels(null, 1, 2, 3, null)));
+        }
+        List<Object> game = List.of("a");
+        with(CoremodSitesEnds1710.ENTITIES_BUT_ONE, "1.7.10", "more", () -> assertEquals(List.of("a", "b"),
+                CoremodSitesEnds1710.searched(CoremodSitesEnds1710.ENTITIES_BUT_ONE, () -> game, null, null, null, null), "what the game found already is there once"));
+        List<Object> inner = new ArrayList<>();
+        with(CoremodSitesEnds1710.ENTITIES_BUT_ONE, "1.7.10", "more", () -> CoremodSitesEnds1710.searched(CoremodSitesEnds1710.ENTITIES_BUT_ONE, () -> {
+            inner.addAll(CoremodSitesEnds1710.searched(CoremodSitesEnds1710.ENTITIES_BUT_ONE, () -> game, null, null, null, null));
+            return game;
+        }, null, null, null, null));
+        assertEquals(game, inner, "a search inside a search asks no hook");
+        assertEquals(List.of("saved null", "saved null", "1 2 3", "1 2 3"), TOLD);
+    }
+
+    /** What the hooks in the modern game's methods hold on to is there, as often as they say. */
+    @Test
+    void theGameHasWhatTheHooksChange() throws Exception {
+        assertEquals(1, uses("vehicle/Boat", "entity/", "tick", 60.0F));
+        assertEquals(1, uses("vehicle/Boat", "entity/", "interact", 60.0F));
+        assertEquals(3, uses("piston/PistonStructureResolver", "level/block/", "addBlockLine", 12));
+        assertEquals(1, uses("feature/TreeFeature", "level/levelgen/", "getMaxFreeTreeHeight", "isFree"));
+        assertEquals(1, uses("redstone/NeighborUpdater", "level/", "executeUpdate", "handleNeighborChanged"));
+        assertEquals(1, uses("vehicle/AbstractMinecart", "entity/", "getMaxSpeed", "isInWater"));
+    }
+
+    /** How often a method of the game has a constant, or calls a method of that name. */
+    private static int uses(String type, String in, String method, Object what) throws Exception {
+        var n = new org.objectweb.asm.tree.ClassNode();
+        try (var bytes = net.minecraft.world.level.Level.class.getClassLoader().getResourceAsStream("net/minecraft/world/" + in + type + ".class")) {
+            new org.objectweb.asm.ClassReader(bytes).accept(n, 0);
+        }
+        int found = 0;
+        for (var m : n.methods) {
+            if (!m.name.equals(method) || (m.access & org.objectweb.asm.Opcodes.ACC_BRIDGE) != 0) continue;
+            for (var i : m.instructions) {
+                if (i instanceof org.objectweb.asm.tree.LdcInsnNode l && l.cst.equals(what) || i instanceof org.objectweb.asm.tree.IntInsnNode c && what.equals(c.operand)
+                        || i instanceof org.objectweb.asm.tree.MethodInsnNode c && c.name.equals(what)) found++;
+            }
+        }
+        return found;
+    }
+
+    /** The keys a mixin's handler is listed under. */
+    @Test
+    void theKeysAreThoseOfTheGamesOwnMethods() throws Exception {
+        var keys = CoremodSites.Site.class.getDeclaredField("keys");
+        keys.setAccessible(true);
+        assertTrue(List.of((String[]) keys.get(CoremodClientTicks1122.START)).contains("net/minecraft/client/Minecraft.func_71407_l()V#head-cancel"));
+        assertTrue(List.of((String[]) keys.get(CoremodSitesModern1122.Client.CHUNK_DATA))
+                .contains("net/minecraft/client/network/NetHandlerPlayClient.func_147263_a(Lnet/minecraft/network/play/server/SPacketChunkData;)V#tail"));
+        assertTrue(List.of((String[]) keys.get(CoremodSitesNet.Client.CHUNK_DATA))
+                .contains("net/minecraft/client/network/NetHandlerPlayClient.func_147263_a(Lnet/minecraft/network/play/server/S21PacketChunkData;)V#tail"));
+    }
+}

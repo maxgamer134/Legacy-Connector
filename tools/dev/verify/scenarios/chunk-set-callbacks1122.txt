@@ -1,0 +1,21 @@
+# A 1.12.2 library (MalisisCore) asks its mods before and after a block is put into a chunk: two mixin handlers on Chunk.setBlockState, the first notes the
+# old state in a field the mixin adds to the chunk, the second reads it. Each side is told once of a block the game itself sets, with the block that was
+# there, and a mod that says no keeps the block out.
+# judge: chunk-set-callbacks: the ordinary flat world with one gold block left of the middle and nothing right of it.
+mods: 1.12.2 malisiscore-1.12.2
+world: minecraft:flat
+failures: all
+cmd /gamemode creative @s
+cmd /tp @s 3.5 -60 -1.5 0 20
+wait 40
+js (function(){var seen=new (Java.type('java.util.concurrent.CopyOnWriteArrayList'))();Java.type('java.lang.System').getProperties().put('lc.sets',seen);var R=Java.type('net.malisis.core.registry.MalisisRegistry'),A=Java.type('net.malisis.core.util.callback.CallbackResult'),O=Java.type('net.malisis.core.util.callback.ICallback$CallbackOption');var at=function(c,p,o,n){return (c.getWorld().isRemote?'client ':'server ')+p.getX()+' '+o.getBlock().getRegistryName().getPath()+' to '+n.getBlock().getRegistryName().getPath();};server.executeBlocking(function(){R.onPreSetBlock(function(c,p,o,n){if(p.getZ()==4&&p.getY()==-60)seen.add('before '+at(c,p,o,n));return p.getX()==5&&p.getZ()==4?A.returnNull():A.noResult();},O.of());R.onPostSetBlock(function(c,p,o,n){if(p.getZ()==4&&p.getY()==-60)seen.add('after '+at(c,p,o,n));return A.noResult();},O.of());});return 'registered';})()
+cmd /setblock 2 -60 4 minecraft:gold_block
+wait 20
+expect ^after client 2 air to gold_block, after server 2 air to gold_block, before client 2 air to gold_block, before server 2 air to gold_block$ :: (function(){var l=new (Java.type('java.util.ArrayList'))(Java.type('java.lang.System').getProperties().get('lc.sets'));l.sort(null);return Java.type('java.lang.String').join(', ',l);})()
+js (function(){Java.type('java.lang.System').getProperties().get('lc.sets').clear();return 'cleared';})()
+# one a mod refuses: nothing changed, so nobody is told after it and no client hears of it
+cmd /setblock 5 -60 4 minecraft:gold_block
+wait 20
+expect ^before server 5 air to gold_block; air$ :: (function(){return Java.type('java.lang.String').join(', ',Java.type('java.lang.System').getProperties().get('lc.sets'))+'; '+Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK.getKey(server.overworld().getBlockState(new (Java.type('net.minecraft.core.BlockPos'))(5,-60,4)).getBlock()).getPath();})()
+expect ^0 0$ :: (function(){var C=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.CoremodSitesLimits1122');return C.CHUNK_SET_ANSWERED.failureCount()+' '+C.CHUNK_SET_DONE.failureCount();})()
+shot chunk-set-callbacks
