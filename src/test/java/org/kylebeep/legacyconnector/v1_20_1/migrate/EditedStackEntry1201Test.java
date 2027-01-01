@@ -73,7 +73,7 @@ class EditedStackEntry1201Test {
         e.getCompound("tag").remove("backup");
         assertFalse(ItemStackNbt.getTag(read(e)).contains("backup"));
         e.remove("tag");
-        assertFalse(ItemStackNbt.hasTag(read(e)));
+        assertEquals(java.util.Set.of("mcc$components"), ItemStackNbt.getTag(read(e)).getAllKeys(), "only the component without an old form");
     }
 
     @Test

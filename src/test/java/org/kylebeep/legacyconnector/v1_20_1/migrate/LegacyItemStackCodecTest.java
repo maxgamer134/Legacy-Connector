@@ -78,6 +78,7 @@ class LegacyItemStackCodecTest {
         ItemStackNbt.getOrCreateTag(s).putInt("mine", 3);
         var written = (net.minecraft.nbt.CompoundTag) codec.encodeStart(NbtOps.INSTANCE, s).getOrThrow();
         assertEquals(2, written.getInt("Count"));
+        assertEquals(16, written.getCompound("components").getInt("minecraft:max_stack_size"), "where a release before the layer's key reads it");
         assertTrue(ItemStack.matches(s, codec.parse(NbtOps.INSTANCE, written).getOrThrow()));
         written.putInt("Count", 5);
         written.getCompound("tag").putInt("mine", 4);
@@ -87,7 +88,7 @@ class LegacyItemStackCodecTest {
         assertEquals(16, changed.getMaxStackSize());
         written.remove("tag");
         ItemStack bare = codec.parse(NbtOps.INSTANCE, written).getOrThrow();
-        assertEquals(null, ItemStackNbt.getTag(bare));
+        assertEquals(java.util.Set.of("mcc$components"), ItemStackNbt.getTag(bare).getAllKeys());
         assertEquals(16, bare.getMaxStackSize());
     }
 

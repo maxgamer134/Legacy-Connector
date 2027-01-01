@@ -145,7 +145,7 @@ public final class ItemStackNbt {
      */
     public static CompoundTag getBucketTag(ItemStack stack, HolderLookup.Provider provider) {
         if (stack.isEmpty()) return new CompoundTag();
-        CompoundTag legacy = getTagCopy(stack, provider);
+        CompoundTag legacy = ItemTagKeys.withoutUnsaid(getTagCopy(stack, provider)); // for the mob: what only an item has says nothing to it
         if (legacy == null) legacy = new CompoundTag();
         return appendEntityStackComponents(stack, legacy);
     }
@@ -163,7 +163,7 @@ public final class ItemStackNbt {
     public static CompoundTag getSpawnTag(@Nullable ItemStack stack, HolderLookup.Provider provider) {
         if (stack == null || stack.isEmpty()) return null;
 
-        CompoundTag legacy = getTagCopy(stack, provider);
+        CompoundTag legacy = ItemTagKeys.withoutUnsaid(getTagCopy(stack, provider));
         CustomData bucketData = stack.get(DataComponents.BUCKET_ENTITY_DATA);
         CustomData entityData = stack.get(DataComponents.ENTITY_DATA);
         boolean hasBucketData = bucketData != null && !bucketData.isEmpty();
