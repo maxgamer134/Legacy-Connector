@@ -1,7 +1,7 @@
 # A 1.12.2 mod's thrown thing (Botania's vine ball, which leaves its flight to the game) goes through a nether portal and through an End gateway, as it did in 1.12.2.
 # The world stands still and is moved on tick by tick, so that the ball can be looked at where it is. It is summoned without gravity (the mod's default) and flies straight.
 # judge: -before the small green ball in the air in front of the purple portal; -nether the same ball in the air of the nether; -gateway the ball in the air above the stone, no portal near.
-mods: 1.12.2 Botania r1.10-363
+mods: 1.12.2 Botania+r1.10-364.4
 mods: 1.12.2 Baubles-1.12-1.5
 world: minecraft:flat
 failures: all
