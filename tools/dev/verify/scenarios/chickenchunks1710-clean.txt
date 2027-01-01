@@ -10,3 +10,9 @@ js cAt=(Math.floor(cT()/1200)+1)*1200; cSeen=mc.level.getChunkSource().getLoaded
 expect within 110 ^PAST :: cT()>cAt+60?'PAST the first by '+(cT()-cAt):'at '+cT()+' of '+cAt
 expect within 110 ^PAST :: cT()>cAt+1260?'PAST the second by '+(cT()-cAt-1200):'at '+cT()+' of '+(cAt+1200)
 expect ^SAME [1-9] :: (mc.level.getChunkSource().getLoadedChunksCount()==cSeen?'SAME ':'OTHER than '+cSeen+': ')+mc.level.getChunkSource().getLoadedChunksCount()
+restart
+wait 200
+js cT=function(){return server.overworld().getGameTime();}; cF=Java.type('codechicken.chunkloader.ChunkLoaderManager').class.getDeclaredField('cleanupTicks'); cF.setAccessible(true);
+js cAt=(Math.floor(cT()/1200)+1)*1200; cSeen=mc.level.getChunkSource().getLoadedChunksCount(); log.info('CLEAN next at '+cAt+', now '+cT()+', chunks the client has '+cSeen);
+expect within 110 ^PAST :: cT()>cAt+60?'PAST it after the restart by '+(cT()-cAt):'at '+cT()+' of '+cAt
+expect ^SAME [1-9] :: (mc.level.getChunkSource().getLoadedChunksCount()==cSeen?'SAME ':'OTHER than '+cSeen+': ')+mc.level.getChunkSource().getLoadedChunksCount()
