@@ -12,6 +12,7 @@ import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.UseAnim;
 import org.kylebeep.legacyconnector.core.problems.LegacyProblems;
+import org.kylebeep.legacyconnector.util.HostedDamageSource;
 import org.kylebeep.legacyconnector.util.LegacyCallers;
 import org.kylebeep.legacyconnector.v1_19_2.migrate.ChangedDamage1192;
 import org.kylebeep.legacyconnector.v1_19_2.migrate.LegacyDamageSource1192;
@@ -75,7 +76,7 @@ public final class DamageRules1201 {
     @Nullable
     public static double[] pushedFrom(LivingEntity victim, DamageSource source) {
         Entity attacker = source.getEntity();
-        if (attacker == null || !old(source)) return null;
+        if (attacker == null || !(source instanceof HostedDamageSource) && !old(source)) return null;
         double x = attacker.getX() - victim.getX();
         double z = attacker.getZ() - victim.getZ();
         while (x * x + z * z < 1.0E-4D) {

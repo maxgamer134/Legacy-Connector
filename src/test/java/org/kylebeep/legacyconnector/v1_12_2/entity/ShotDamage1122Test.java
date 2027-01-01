@@ -42,4 +42,22 @@ class ShotDamage1122Test {
         is(DamageTypes.MOB_PROJECTILE, "mob", false, true);
         is(DamageTypes.THROWN, "thrown", false, true);
     }
+
+    /** The original's attackEntityFrom threw the victim back only when there was an attacker, and away from it; the game's own falling anvil throws back without one. */
+    @Test
+    void onlyAnAttackerThrowsBack() throws ReflectiveOperationException {
+        var level = BlocksLevel.of(Map.of()).withWorldData().withDamage();
+        var noKnockback = net.minecraft.tags.DamageTypeTags.NO_KNOCKBACK;
+        for (DamageSource s : new DamageSource[] {DamageSource.ANVIL, DamageSource.FALLING_BLOCK, new DamageSource("radiation")})
+            assertTrue(s.mcc$modern(level).is(noKnockback), s.damageType);
+        assertFalse(level.damageSources().anvil(null).is(noKnockback), "the game's own stays as it is");
+        var shot = HostedMob1122.in(Monsters1122.Zombie.class, level);
+        var shooter = HostedMob1122.in(Monsters1122.Zombie.class, level);
+        var hit = new EntityDamageSourceIndirect("thrown", shot, shooter).setProjectile().mcc$modern(level);
+        assertFalse(hit.is(noKnockback));
+        shooter.mcc$entity.setPosRaw(3, 0, 5);
+        shot.mcc$entity.setPosRaw(1, 0, 1);
+        assertArrayEquals(new double[] {2, 4}, org.kylebeep.legacyconnector.v1_20_1.migrate.DamageRules1201.pushedFrom(
+                (net.minecraft.world.entity.LivingEntity) shot.mcc$entity, hit));
+    }
 }

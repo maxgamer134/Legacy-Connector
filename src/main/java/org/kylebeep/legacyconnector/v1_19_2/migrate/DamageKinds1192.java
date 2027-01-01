@@ -8,6 +8,7 @@ import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
+import org.kylebeep.legacyconnector.util.HostedDamageSource;
 
 /**
  * Which of the three damage source classes of 1.19.2 a source was: {@code DamageSource} without an entity, {@code EntityDamageSource} with an attacker,
@@ -50,7 +51,7 @@ public final class DamageKinds1192 {
     public static Class<?> classOf(Object o) {
         Class<?> c = o.getClass();
         if (c == LegacyDamageSource1192.class) return DamageSource.class;
-        return c == DamageSource.class ? kind((DamageSource) o) : c;
+        return o instanceof DamageSource s && plain(s) ? kind(s) : c;
     }
 
     /** {@code EntityDamageSource.isThorns()}. */
@@ -66,13 +67,13 @@ public final class DamageKinds1192 {
     /** {@code getEntity()}: the attacker; nobody for a source that had no entity. */
     @Nullable
     public static Entity getEntity(DamageSource s) {
-        return s.getClass() == DamageSource.class && falling(s) ? null : s.getEntity();
+        return plain(s) && falling(s) ? null : s.getEntity();
     }
 
     /** {@code getDirectEntity()}: what hit. Of an explosion 1.19.2 knew only who set it off. */
     @Nullable
     public static Entity getDirectEntity(DamageSource s) {
-        if (s.getClass() != DamageSource.class) return s.getDirectEntity(); // a mod's own answers for itself
+        if (!plain(s)) return s.getDirectEntity(); // a mod's own answers for itself
         return falling(s) ? null : explosion(s) ? s.getEntity() : s.getDirectEntity();
     }
 
@@ -81,6 +82,11 @@ public final class DamageKinds1192 {
     public static Vec3 getSourcePosition(DamageSource s) {
         Entity direct = getDirectEntity(s);
         return direct == s.getDirectEntity() ? s.getSourcePosition() : direct == null ? null : direct.position();
+    }
+
+    /** The game's own class, or the modern form of a 1.12.2 mod's source; any other class answers for itself. */
+    private static boolean plain(DamageSource s) {
+        return s.getClass() == DamageSource.class || s.getClass() == HostedDamageSource.class;
     }
 
     private static boolean falling(DamageSource s) {
