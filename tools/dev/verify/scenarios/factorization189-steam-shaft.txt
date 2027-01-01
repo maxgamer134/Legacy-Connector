@@ -1,0 +1,21 @@
+# Factorization (1.8.9): every kind of its blocks is made once while it starts, and the steam shaft hands its steam to a helper that takes an entity, which a particle
+# was until 1.8.9. Its model loader extends Forge's. The mod starts, a shaft gives off steam, and the steam flies as the mod says.
+# judge: the world, and nothing in front of it that says a mod failed.
+mods: 1.8.9 Factorization-1.8.9-0.9.35
+world: minecraft:flat
+failures: all
+wait 100
+cmd /gamemode survival @s
+expect ^in the world true, screen null$ :: 'in the world '+(mc.player!=null&&mc.level!=null)+', screen '+(mc.screen==null?null:mc.screen.getClass().getSimpleName())
+shot factorization189-steam-shaft-world
+js fzSteam=function(){var all=Java.type('legacyconnector.v1_12_2.net.minecraft.client.Minecraft').getMinecraft().effectRenderer.mcc$particles(),o=[];for(var i=0;i<all.size();i++)if(/EntityFXSteam$/.test(all.get(i).getClass().getName()))o.push(all.get(i));return o;};'ready'
+expect ^kinds [1-9]\d*, failed 0$ :: (function(){var r='not run';server.executeBlocking(function(){var v=Java.type('factorization.common.FactoryType').values(),n=0,bad=[];for(var i=0;i<v.length;i++){if(v[i].getFactoryTypeClass()==null)continue;try{v[i].makeTileEntity();n++;}catch(e){bad.push(v[i]+' '+e);}}r='kinds '+n+', failed '+bad.length+(bad.length?' '+bad.join('; '):'');});return r;})()
+expect ^asked$ :: (function(){var r='not run';mc.executeBlocking(function(){try{var C=Java.type('factorization.beauty.TileEntitySteamShaft'),t=new C();t.setWorld(Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122').wrap(mc.level));var f=C.class.getDeclaredField('velocity');f.setAccessible(true);f.setDouble(t,4);var m=C.class.getDeclaredMethod('emitParticles');m.setAccessible(true);m.invoke(t);r='asked';}catch(e){r='threw '+e+(e.getCause&&e.getCause()?' '+e.getCause():'');}});return r;})()
+wait 2
+expect ^steam [1-9]\d*, moving [1-9]\d*$ :: (function(){var r='not run';mc.executeBlocking(function(){var a=fzSteam(),n=0,P=Java.type('legacyconnector.v1_12_2.net.minecraft.client.particle.Particle').class,f=P.getDeclaredField('motionX'),g=P.getDeclaredField('motionZ');f.setAccessible(true);g.setAccessible(true);for(var i=0;i<a.length;i++)if(Math.abs(f.getDouble(a[i]))+Math.abs(g.getDouble(a[i]))>0.05)n++;r='steam '+a.length+', moving '+n;});return r;})()
+restart
+wait 100
+expect ^in the world true, screen null$ :: 'in the world '+(mc.player!=null&&mc.level!=null)+', screen '+(mc.screen==null?null:mc.screen.getClass().getSimpleName())
+shot factorization189-steam-shaft-again
+logabsent Bad type on operand stack
+logabsent Exception in server tick loop
