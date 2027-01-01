@@ -1,0 +1,32 @@
+{
+ "suite": "view-tilt-1122",
+ "jars": [
+  {
+   "line": [
+    "1.12.2",
+    "AoV-1.12-0.11.7"
+   ],
+   "file": "AoV-1.12-0.11.7.jar",
+   "project": "curseforge",
+   "version": "2947179",
+   "size": 3730273,
+   "sha1": "44b2f4c18772f1a3109b0a86844de4298102a4e4",
+   "sha512": "04802f9ecac83433742e25132d85b6d284874eac79b430d77a6ea01f348572956f31ebf267452f29aee666bdf64cca229660e1337e0fd017cd2afd07da945c57",
+   "url": "https://mediafilez.forgecdn.net/files/2947/179/AoV-1.12-0.11.7.jar"
+  },
+  {
+   "line": [
+    "1.12.2",
+    "TamModized-1.12.2-0.15.6"
+   ],
+   "file": "TamModized-1.12.2-0.15.6.jar",
+   "project": "curseforge",
+   "version": "2641061",
+   "size": 205328,
+   "sha1": "2dc4e48f634ee477da4b81c13924d2d2dbdb5de9",
+   "sha512": "019d17ba1adce03a56fb91027fbdf54f53ea70f0ce0e4574c247352ec08b6252440198892fc92452dc2fa91dcbb7125f23bb1c52559fe1a9ad638c294345449c",
+   "url": "https://mediafilez.forgecdn.net/files/2641/61/TamModized-1.12.2-0.15.6.jar"
+  }
+ ],
+ "missing": []
+}
