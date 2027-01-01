@@ -115,8 +115,8 @@ public final class LegacyCraftingManagers {
             // a mod that ships NEI handlers shows its machines there
             java.util.Set<Object> modsWithHandlers = new java.util.HashSet<>();
             for (TemplateRecipeHandler h : NeiBridge.templateHandlers()) {
-                String n = h.getClass().getName();
-                if (!n.startsWith("org.kylebeep.") && !n.startsWith("legacyconnector.")) modsWithHandlers.add(LegacyMachineRecipes.modOf(h.getClass()));
+                String n = NeiHandlers.ownClass(h).getName();
+                if (!n.startsWith("org.kylebeep.") && !n.startsWith("legacyconnector.")) modsWithHandlers.add(LegacyMachineRecipes.modOf(NeiHandlers.ownClass(h)));
             }
             LegacyMachineRecipes.register(machines, modsWithHandlers, found);
         }
@@ -262,7 +262,7 @@ public final class LegacyCraftingManagers {
     private static List<byte[]> handlerBytes() {
         List<byte[]> out = new ArrayList<>();
         for (TemplateRecipeHandler h : NeiBridge.templateHandlers()) {
-            Class<?> type = h.getClass();
+            Class<?> type = NeiHandlers.ownClass(h);
             if (type.getName().startsWith("org.kylebeep.") || type.getName().startsWith("legacyconnector.")) continue;
             List<Class<?>> classes = new ArrayList<>(List.of(type));
             try {
@@ -655,7 +655,7 @@ public final class LegacyCraftingManagers {
                     for (int x = 0; x < s.width(); x++) {
                         Object cell = s.cells()[y * s.width() + x];
                         if (cell == null || cell instanceof Collection<?> c && c.isEmpty()) continue;
-                        PositionedStack stack = new PositionedStack(cell, x0() + x * 18, y0() + y * 18, true);
+                        PositionedStack stack = new PositionedStack(legacyconnector.v1_7_10.codechicken.nei.NEIServerUtils.mcc$stacks(cell), x0() + x * 18, y0() + y * 18, true);
                         if (stack.items.length == 0) continue;
                         stack.setMaxSize(1);
                         ingredients.add(stack);

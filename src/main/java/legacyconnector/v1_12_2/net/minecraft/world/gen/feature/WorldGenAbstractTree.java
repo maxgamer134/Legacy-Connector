@@ -76,6 +76,13 @@ public abstract class WorldGenAbstractTree extends WorldGenerator {
         return s.isAir() || s.getBlock() instanceof net.minecraft.world.level.block.LeavesBlock;
     }
 
+    /** Whether leaves may go there: a mod's block is asked with {@code canBeReplacedByLeaves}. */
+    protected boolean mcc$takesLeaves(World world, BlockPos pos) {
+        if (!(mcc$modernAt(world, pos).getBlock() instanceof org.kylebeep.legacyconnector.v1_12_2.adapter.Legacy1122Block)) return mcc$airOrLeaves(world, pos);
+        IBlockState legacy = world.getBlockState(pos);
+        return legacy == null || legacy.getBlock().canBeReplacedByLeaves(legacy, world, pos);
+    }
+
     /** Whether the block under a tree can hold it: grass, dirt, podzol, farmland (not mycelium); a mod's block is asked, as 1.12.2 asked every block. */
     protected boolean mcc$canSustain(World world, BlockPos pos) {
         var s = mcc$modernAt(world, pos);

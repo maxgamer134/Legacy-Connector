@@ -61,16 +61,27 @@ public final class BrokenOnClient {
         return hand != null && player.level() instanceof OfLevel level && level.legacyconnector$broken().takes(hand);
     }
 
-    /** The five particles of {@code renderBrokenItemStack}. Legacy servers sent none. */
+    /** The five particles of {@code renderBrokenItemStack} on a client. */
     public static void particles(LivingEntity by, ItemStack stack) {
         if (!by.level().isClientSide || stack == null || stack.isEmpty()) return;
+        fly(by, (at, speed) -> by.level().addParticle(new ItemParticleOption(ParticleTypes.ITEM, stack), at.x, at.y, at.z, speed.x, speed.y + 0.05, speed.z));
+    }
+
+    /** The same from the server: Forge 1.12.2's sent them to everybody near, with a speed of none; up to 1.7.10 it sent nothing. */
+    public static void send(LivingEntity by, ItemStack stack) {
+        if (!(by.level() instanceof net.minecraft.server.level.ServerLevel level) || stack == null || stack.isEmpty()) return;
+        var shown = new ItemParticleOption(ParticleTypes.ITEM, stack.copy()); // the stack is emptied before the packet is written
+        fly(by, (at, speed) -> level.sendParticles(shown, at.x, at.y, at.z, 0, speed.x, speed.y + 0.05, speed.z, 0.0));
+    }
+
+    private static void fly(LivingEntity by, java.util.function.BiConsumer<Vec3, Vec3> each) {
         var random = by.getRandom();
         float pitch = -by.getXRot() * (float) (Math.PI / 180.0), yaw = -by.getYRot() * (float) (Math.PI / 180.0);
         for (int i = 0; i < 5; i++) {
             Vec3 speed = new Vec3((random.nextFloat() - 0.5) * 0.1, Math.random() * 0.1 + 0.1, 0.0).xRot(pitch).yRot(yaw);
             double down = -random.nextFloat() * 0.6 - 0.3;
             Vec3 at = new Vec3((random.nextFloat() - 0.5) * 0.3, down, 0.6).xRot(pitch).yRot(yaw).add(by.getX(), by.getEyeY(), by.getZ());
-            by.level().addParticle(new ItemParticleOption(ParticleTypes.ITEM, stack), at.x, at.y, at.z, speed.x, speed.y + 0.05, speed.z);
+            each.accept(at, speed);
         }
     }
 }

@@ -218,9 +218,22 @@ public final class ZenAddons {
         if (undone > 0) LOG.info("Undid {} ZenScript add-on action(s) of the previous script run", undone);
         runs++;
         running = true;
+        BEFORE_RUN.forEach(Runnable::run);
     }
 
     static synchronized void endRun() {
-        running = false;
+        try {
+            AFTER_RUN.forEach(Runnable::run); // what they apply still belongs to this run
+        } finally {
+            running = false;
+        }
+    }
+
+    private static final List<Runnable> BEFORE_RUN = new java.util.concurrent.CopyOnWriteArrayList<>(), AFTER_RUN = new java.util.concurrent.CopyOnWriteArrayList<>();
+
+    /** Asks to be told of every run: before the first file and after the last one. */
+    public static void aroundRuns(Runnable before, Runnable after) {
+        BEFORE_RUN.add(before);
+        AFTER_RUN.add(after);
     }
 }

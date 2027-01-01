@@ -24,7 +24,7 @@ import org.kylebeep.legacyconnector.v1_20_1.compat.create.FluidIngredients1201;
 /**
  * Create 0.5/6.0 (1.20.1) {@code ProcessingRecipeBuilder.ProcessingRecipeParams}: its constructor took the recipe id, which a subclass may read. Create 6
  * (1.21.1) keeps no id in the params; a translated addon class that extends the params class extends this one
- * ({@code Mc1201Migration.swapProcessingRecipeSuper}).
+ * ({@code Mc1201Migration.swapProcessingRecipeSuper}), which hands the id to the recipe ({@link LegacyProcessingRecipe}).
  */
 public class LegacyProcessingRecipeParams extends ProcessingRecipeParams {
     private static final org.slf4j.Logger LOG = org.slf4j.LoggerFactory.getLogger("LegacyConnector/Recipes");

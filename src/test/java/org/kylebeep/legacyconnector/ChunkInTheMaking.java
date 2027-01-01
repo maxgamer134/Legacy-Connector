@@ -31,6 +31,8 @@ public final class ChunkInTheMaking extends ServerChunkCache {
     public volatile int waits;
     /** The tile entities of the chunks that are ready. */
     public final java.util.Map<net.minecraft.core.BlockPos, net.minecraft.world.level.block.entity.BlockEntity> tiles = null;
+    /** Blocks of the chunks that are ready; else they are stone below 100 and air above. */
+    public final java.util.Map<net.minecraft.core.BlockPos, net.minecraft.world.level.block.state.BlockState> blocks = null;
     /** Nobody makes a chunk that is not ready: whoever does not insist on it gets none. */
     public boolean nobody;
     private Finished finished;
@@ -87,6 +89,8 @@ public final class ChunkInTheMaking extends ServerChunkCache {
         chunks.finished = Allocated.of(Finished.class);
         Allocated.set(chunks, ChunkInTheMaking.class, "tiles", new java.util.concurrent.ConcurrentHashMap<>());
         chunks.finished.tiles = chunks.tiles;
+        Allocated.set(chunks, ChunkInTheMaking.class, "blocks", new java.util.concurrent.ConcurrentHashMap<>());
+        chunks.finished.blocks = chunks.blocks;
         Holder<Biome> land = named(biome);
         chunks.finished.biome = land;
         chunks.generator = Allocated.of(DebugLevelSource.class);
@@ -151,6 +155,19 @@ public final class ChunkInTheMaking extends ServerChunkCache {
         return finished;
     }
 
+    /** From here on the level's own blocks and block entities are those of its chunks, and whoever asks for one waits for the chunk, as in the game. */
+    public ChunkInTheMaking ofItsChunks() {
+        level.asksItsChunks = true;
+        return this;
+    }
+
+    /** From here on the chunks that are ready have this biome, and no light. */
+    public ChunkInTheMaking dark(Holder<Biome> biome) throws ReflectiveOperationException {
+        finished.biome = biome;
+        level.dark(biome);
+        return this;
+    }
+
     /** This chunk has its biomes, and is not ready yet. */
     public void partly(int x, int z) {
         partly.add(net.minecraft.world.level.ChunkPos.asLong(x, z));
@@ -189,6 +206,7 @@ public final class ChunkInTheMaking extends ServerChunkCache {
     private static final class Finished extends LevelChunk {
         private Holder<Biome> biome;
         private java.util.Map<net.minecraft.core.BlockPos, net.minecraft.world.level.block.entity.BlockEntity> tiles;
+        private java.util.Map<net.minecraft.core.BlockPos, net.minecraft.world.level.block.state.BlockState> blocks;
 
         private Finished() {
             super(null, null);
@@ -211,6 +229,8 @@ public final class ChunkInTheMaking extends ServerChunkCache {
 
         @Override
         public net.minecraft.world.level.block.state.BlockState getBlockState(net.minecraft.core.BlockPos pos) {
+            var set = blocks.get(pos);
+            if (set != null) return set;
             return (pos.getY() < 100 ? net.minecraft.world.level.block.Blocks.STONE : net.minecraft.world.level.block.Blocks.AIR).defaultBlockState();
         }
     }

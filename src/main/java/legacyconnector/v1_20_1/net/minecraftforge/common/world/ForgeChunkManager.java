@@ -10,6 +10,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
+import net.neoforged.neoforge.common.world.chunk.ForcedChunkManager;
 import net.neoforged.neoforge.common.world.chunk.RegisterTicketControllersEvent;
 import net.neoforged.neoforge.common.world.chunk.TicketController;
 import net.neoforged.neoforge.common.world.chunk.TicketSet;
@@ -67,6 +68,68 @@ public final class ForgeChunkManager {
 
         public void removeTicket(UUID owner, long chunk, boolean ticking) {
             helper.removeTicket(owner, chunk, ticking);
+        }
+    }
+
+    /** The owner of a ticket: a mod and its block position or entity id. */
+    public static class TicketOwner<T extends Comparable<? super T>> implements Comparable<TicketOwner<T>> {
+        /** NeoForge's own, of a class it keeps to itself; comparable with its kind. */
+        private final Object owner;
+
+        private TicketOwner(Object owner) {
+            this.owner = owner;
+        }
+
+        @Override
+        @SuppressWarnings("unchecked")
+        public int compareTo(TicketOwner<T> other) {
+            return ((Comparable<Object>) owner).compareTo(other.owner);
+        }
+
+        @Override
+        public boolean equals(Object o) {
+            return o instanceof TicketOwner<?> other && owner.equals(other.owner);
+        }
+
+        @Override
+        public int hashCode() {
+            return owner.hashCode();
+        }
+    }
+
+    /** What {@code ForcedChunksSavedData.getBlockForcedChunks()} and {@code getEntityForcedChunks()} answer: the forced chunks of a level per owner. */
+    public static class TicketTracker<T extends Comparable<? super T>> {
+        private final ForcedChunkManager.TicketTracker<T> tracker;
+
+        public TicketTracker() {
+            this(new ForcedChunkManager.TicketTracker<>());
+        }
+
+        private TicketTracker(ForcedChunkManager.TicketTracker<T> tracker) {
+            this.tracker = tracker;
+        }
+
+        /** NeoForge's tracker as 1.20.1 showed it. */
+        public static <T extends Comparable<? super T>> TicketTracker<T> mcc$of(ForcedChunkManager.TicketTracker<T> tracker) {
+            return new TicketTracker<>(tracker);
+        }
+
+        public Map<TicketOwner<T>, LongSet> getChunks() {
+            return owned(tracker.getChunks());
+        }
+
+        public Map<TicketOwner<T>, LongSet> getTickingChunks() {
+            return owned(tracker.getTickingChunks());
+        }
+
+        public boolean isEmpty() {
+            return tracker.isEmpty();
+        }
+
+        private static <T extends Comparable<? super T>> Map<TicketOwner<T>, LongSet> owned(Map<?, LongSet> chunks) {
+            Map<TicketOwner<T>, LongSet> out = new HashMap<>();
+            chunks.forEach((owner, held) -> out.put(new TicketOwner<>(owner), held));
+            return java.util.Collections.unmodifiableMap(out);
         }
     }
 

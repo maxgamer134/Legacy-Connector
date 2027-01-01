@@ -96,11 +96,17 @@ public final class Registry1165 {
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})
-    public static Registry getWrapper(ResourceKey key, com.mojang.serialization.Lifecycle lifecycle) {
+    public static net.minecraft.core.MappedRegistry getWrapper(ResourceKey key, com.mojang.serialization.Lifecycle lifecycle) {
         Registry<?> r = MADE.get(key.location());
         if (r == null) r = net.minecraft.core.registries.BuiltInRegistries.REGISTRY.get(key.location());
         if (r == null) throw new IllegalStateException("Legacy Connector: no registry " + key.location());
-        return r;
+        return (net.minecraft.core.MappedRegistry) r;
+    }
+
+    /** 1.20.1's form with a default key, which answers a {@code MappedRegistry} too. */
+    @SuppressWarnings("rawtypes")
+    public static net.minecraft.core.MappedRegistry getDefaultedWrapper(ResourceKey key, com.mojang.serialization.Lifecycle lifecycle, String defaultKey) {
+        return (net.minecraft.core.MappedRegistry) getWrapper(key, lifecycle, defaultKey);
     }
 
     /** {@code new DefaultedRegistry(name, key, lifecycle)}: a mod's own registry that answers its default entry for an unknown one. */

@@ -99,9 +99,19 @@ class PackPathsBridge1201Test implements Opcodes {
     }
 
     @Test
-    void aPackOnlyBelowAVanillaPackClassIsLeftAlone() {
-        // a mod pack over its own translated jar (extends vanilla's AbstractPackResources): its files already have the 1.21.1 names
+    void aPackBelowAVanillaPackClassIsAskedByBothNames() {
+        // filled by the mod's code (the old names), or over its own translated jar (today's): the helper asks for both
         ClassNode n = pack("m/JarPack", ACC_PUBLIC, "net/minecraft/server/packs/AbstractPackResources");
+        assertEquals(2, PackPaths1201.apply(n, Map.of()));
+        MethodNode get = n.methods.stream().filter(m -> m.name.equals("getResource")).findFirst().orElseThrow();
+        assertTrue(java.util.Arrays.stream(get.instructions.toArray()).anyMatch(i -> i instanceof org.objectweb.asm.tree.MethodInsnNode c
+                && c.owner.equals(PackPaths1201.HELPER) && c.name.equals("get")));
+    }
+
+    @Test
+    void aMixinOfTheGamesPackIsNoPack() {
+        ClassNode n = pack("m/mixin/PackMixin", ACC_PUBLIC | ACC_ABSTRACT, "net/minecraft/server/packs/AbstractPackResources");
+        n.invisibleAnnotations = List.of(new org.objectweb.asm.tree.AnnotationNode("Lorg/spongepowered/asm/mixin/Mixin;"));
         assertEquals(0, PackPaths1201.apply(n, Map.of()));
     }
 }

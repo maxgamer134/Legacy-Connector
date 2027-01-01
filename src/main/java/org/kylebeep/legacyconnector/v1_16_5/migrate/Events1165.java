@@ -42,6 +42,7 @@ public final class Events1165 {
         ProjectileImpact1165.install();
         PlaySoundAtEntity1165.install();
         EnteringChunk1165.install();
+        org.kylebeep.legacyconnector.core.ChatLines.listen();
     }
 
     /**

@@ -108,14 +108,19 @@ public class GuiUtils {
     public static void drawHoveringText(legacyconnector.v1_12_2.net.minecraft.item.ItemStack stack, java.util.List<String> textLines, int mouseX, int mouseY,
             int screenWidth, int screenHeight, int maxTextWidth, legacyconnector.v1_12_2.net.minecraft.client.gui.FontRenderer font) {
         var gui = RenderContext.gui();
-        if (gui == null || textLines == null || textLines.isEmpty()) return;
+        if (textLines == null || textLines.isEmpty()) return;
+        var held = stack == null ? legacyconnector.v1_12_2.net.minecraft.item.ItemStack.EMPTY : stack;
+        if (gui == null) {
+            org.kylebeep.legacyconnector.v1_12_2.client.ClientEvents1122.announce(held, textLines, mouseX, mouseY, screenWidth, screenHeight, maxTextWidth, font);
+            return;
+        }
         var own = org.kylebeep.legacyconnector.v1_12_2.client.LegacyFont1122.of(font);
         var modernFont = own != null ? own : net.minecraft.client.Minecraft.getInstance().font;
         var shown = stack == null || stack.isEmpty() ? net.minecraft.world.item.ItemStack.EMPTY : org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.toModernRead(stack);
         if (org.kylebeep.legacyconnector.client.HoveringBox.ownSize(gui, screenWidth, screenHeight)) {
             java.util.List<net.minecraft.network.chat.Component> whole = new java.util.ArrayList<>();
             for (Object o : textLines) whole.add(org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.legacyText(String.valueOf(o)));
-            org.kylebeep.legacyconnector.v1_12_2.client.ClientEvents1122.drawing(gui, shown, textLines, () -> org.kylebeep.legacyconnector.client.HoveringBox.draw(gui,
+            org.kylebeep.legacyconnector.v1_12_2.client.ClientEvents1122.drawing(gui, shown, held, maxTextWidth, textLines, () -> org.kylebeep.legacyconnector.client.HoveringBox.draw(gui,
                     modernFont, whole, mouseX, mouseY, screenWidth, screenHeight, maxTextWidth));
             return;
         }
@@ -125,7 +130,7 @@ public class GuiUtils {
             if (maxTextWidth > 0) lines.addAll(modernFont.split(c, maxTextWidth));
             else lines.add(c.getVisualOrderText());
         }
-        org.kylebeep.legacyconnector.v1_12_2.client.ClientEvents1122.drawing(gui, shown, textLines, () -> gui.renderTooltip(modernFont, lines, mouseX, mouseY));
+        org.kylebeep.legacyconnector.v1_12_2.client.ClientEvents1122.drawing(gui, shown, held, maxTextWidth, textLines, () -> gui.renderTooltip(modernFont, lines, mouseX, mouseY));
     }
 
     /** A vertical gradient (top colour to bottom colour) at a depth. */

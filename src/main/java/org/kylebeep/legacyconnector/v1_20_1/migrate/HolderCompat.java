@@ -75,6 +75,7 @@ public final class HolderCompat {
     public static Holder<?> holderOf(Object value) {
         if (value == null || value instanceof Holder<?>) return (Holder<?>) value;
         if (value instanceof LegacyEnchantment e) return holderOrNull(e);
+        if (value instanceof LegacyArmorMaterial m) return ArmorCompat.lookup(m);
         // biomes are data: the world registry's entry, found by the id a mod registered its code-built biome under (a direct one cannot be saved in a chunk)
         if (value instanceof net.minecraft.world.level.biome.Biome biome) return org.kylebeep.legacyconnector.v1_19_2.migrate.BiomeSources1192.serverHolder(biome);
         net.minecraft.core.Registry<Object> registry = REGISTRY_OF.get(value.getClass());
@@ -573,6 +574,12 @@ public final class HolderCompat {
                             LegacyEnchantment e = entry == null ? null : real.getResourceKey(entry).map(k -> LegacyEnchantments.lookupLegacy(k.location())).orElse(null);
                             if (e != null || name.equals("byId")) return e;
                             throw new IllegalArgumentException("No value with id " + n);
+                        }
+                        if (name.equals("wrapAsHolder") && args != null && args.length == 1 && args[0] instanceof LegacyEnchantment e) {
+                            // the registry's own holder, which has the tags; asked for the wrapper the registry made one without
+                            ResourceLocation id = e.wrappedId() != null ? e.wrappedId() : LegacyEnchantments.idOf(e);
+                            var entry = id == null ? null : real.getHolder(id).orElse(null);
+                            return entry == null ? net.minecraft.core.Holder.direct(e) : legacyValued(entry);
                         }
                         if (args != null && args.length == 1) {
                             ResourceLocation id = idOf(args[0]);

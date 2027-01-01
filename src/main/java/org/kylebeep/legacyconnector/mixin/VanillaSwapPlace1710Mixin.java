@@ -22,7 +22,7 @@ public abstract class VanillaSwapPlace1710Mixin {
         var s = VanillaSwap1710.swapOf(block, state);
         if (s != null) VanillaSwap1710.addedFirst(s, level, pos, state);
         if (s != null && VanillaSwap1710.placedBy(s, level, pos, placer, stack, () -> original.call(block, level, pos, state, placer, stack))) return;
-        var later = VanillaSwap1122.swapOf(block);
+        var later = VanillaSwap1122.swapOf(block, state);
         if (later == null || !VanillaSwap1122.placedBy(later, state, level, pos, placer, stack, () -> original.call(block, level, pos, state, placer, stack))) {
             original.call(block, level, pos, state, placer, stack);
         }

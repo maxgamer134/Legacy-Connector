@@ -133,8 +133,7 @@ public final class TileViews1122 {
                 var legacy = made.getBlockState(at);
                 var state = chunk.getBlockState(pos);
                 if (!legacy.getBlock().hasTileEntity(legacy) || StatesBridge1122.toModern(legacy) != state) continue;
-                if (!(state.getBlock() instanceof net.minecraft.world.level.block.EntityBlock kind)) continue;
-                var be = kind.newBlockEntity(pos, state);
+                var be = org.kylebeep.legacyconnector.core.SwappedTiles.make(pos, state);
                 if (be == null) continue;
                 World world = te.getWorld();
                 var level = world == null ? null : world.mcc$access();

@@ -9,6 +9,7 @@ import legacyconnector.v1_7_10.codechicken.nei.PositionedStack;
 import legacyconnector.v1_7_10.codechicken.nei.recipe.TemplateRecipeHandler;
 import legacyconnector.v1_7_10.net.minecraft.item.ItemStack;
 import org.kylebeep.legacyconnector.compat.nei.NeiBridge;
+import org.kylebeep.legacyconnector.util.Declared;
 
 /**
  * Forestry (1.4.7 to 1.5.2) keeps the recipes of its machines (Carpenter, Squeezer, Centrifuge, Fermenter, Still, Bottler, Moistener,
@@ -200,8 +201,8 @@ public final class ForestryNei {
     /** A 3x3 shaped grid of {@code ShapedRecipeCustom} (Carpenter, Fabricator), placed at x, y. */
     static void grid(Machine.Row row, Object shaped, int x, int y) throws ReflectiveOperationException {
         if (shaped == null) return;
-        int width = (Integer) shaped.getClass().getMethod("getWidth").invoke(shaped);
-        Object[] ingredients = (Object[]) shaped.getClass().getMethod("getIngredients").invoke(shaped);
+        int width = (Integer) Declared.publicMethod(shaped.getClass(), "getWidth").invoke(shaped);
+        Object[] ingredients = (Object[]) Declared.publicMethod(shaped.getClass(), "getIngredients").invoke(shaped);
         for (int i = 0; i < ingredients.length; i++) {
             if (ingredients[i] != null) row.in(ingredients[i], x + (i % width) * 18, y + (i / width) * 18);
         }
@@ -217,7 +218,7 @@ public final class ForestryNei {
             grid(row, get(r, "internal"), 40, 5);
             row.in(get(r, "box"), 4, 5);
             row.fluidIn(get(r, "liquid"), 4, 41);
-            row.out((ItemStack) r.getClass().getMethod("getCraftingResult").invoke(r), 130, 23);
+            row.out((ItemStack) Declared.publicMethod(r.getClass(), "getCraftingResult").invoke(r), 130, 23);
         }
     }
 

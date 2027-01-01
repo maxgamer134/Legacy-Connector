@@ -29,9 +29,15 @@ public class EntityHorse extends AbstractHorse {
         return mcc$entity instanceof net.minecraft.world.entity.animal.horse.Horse m ? m : null;
     }
 
-    private static final DataParameter<Integer> HORSE_VARIANT = EntityDataManager.createKey(EntityHorse.class, DataSerializers.VARINT);
-    private static final DataParameter<Integer> HORSE_ARMOR = EntityDataManager.createKey(EntityHorse.class, DataSerializers.VARINT);
-    private static final DataParameter<legacyconnector.v1_12_2.net.minecraft.item.ItemStack> HORSE_ARMOR_STACK = EntityDataManager.createKey(EntityHorse.class, DataSerializers.ITEM_STACK);
+    private static final DataParameter<Integer> HORSE_VARIANT =
+            org.kylebeep.legacyconnector.v1_12_2.entity.VanillaDataKey1122.same(EntityHorse.class, legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.VARINT, net.minecraft.world.entity.animal.horse.Horse.class, "DATA_ID_TYPE_VARIANT");
+    private static final DataParameter<Integer> HORSE_ARMOR =
+            org.kylebeep.legacyconnector.v1_12_2.entity.VanillaDataKey1122.game(EntityHorse.class, legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.VARINT, net.minecraft.world.entity.animal.horse.Horse.class,
+                    (v, m) -> v.getHorseArmorType().getOrdinal(),
+                    (v, m, value) -> org.kylebeep.legacyconnector.core.entity.ArmourByNumber.horse(m, value));
+    private static final DataParameter<legacyconnector.v1_12_2.net.minecraft.item.ItemStack> HORSE_ARMOR_STACK =
+            org.kylebeep.legacyconnector.v1_12_2.entity.VanillaDataKey1122.stack(EntityHorse.class, net.minecraft.world.entity.animal.horse.Horse.class, null, m -> m.getBodyArmorItem(),
+                    (m, stack) -> m.setBodyArmorItem(stack));
     private static final java.util.UUID ARMOR_MODIFIER_UUID = java.util.UUID.fromString("556E1665-8B10-40C8-8F9D-CF9B1667F295");
 
     @Override
@@ -179,13 +185,11 @@ public class EntityHorse extends AbstractHorse {
     /** The texture layers of the horse's coat: base, markings (null for none) and armor (null for none), as resource paths. */
     /** The kind of armor the horse wears (NONE without). */
     public HorseArmorType getHorseArmorType() {
-        if (mcc$hosted()) {
-            var worn = HorseArmorType.getByItemStack(dataManager.get(HORSE_ARMOR_STACK));
-            Integer kind = dataManager.get(HORSE_ARMOR);
-            return worn == HorseArmorType.NONE && kind != null ? HorseArmorType.getByOrdinal(kind) : worn;
-        }
-        var armor = HorseArmorType.getByItemStack(getItemStackFromSlot(legacyconnector.v1_12_2.net.minecraft.inventory.EntityEquipmentSlot.CHEST));
-        return armor == null ? HorseArmorType.NONE : armor;
+        var worn = HorseArmorType.getByItemStack(dataManager.get(HORSE_ARMOR_STACK));
+        // the game's horse has the item only: its number is read from here
+        if (worn != HorseArmorType.NONE || mcc$self() != null && !mcc$hosted()) return worn == null ? HorseArmorType.NONE : worn;
+        Integer kind = dataManager.get(HORSE_ARMOR);
+        return kind == null ? HorseArmorType.NONE : HorseArmorType.getByOrdinal(kind);
     }
 
     /** 1.8 (client): whether the variant's colour and markings have textures. */
@@ -257,7 +261,6 @@ public class EntityHorse extends AbstractHorse {
             }
             return;
         }
-        if (horseChest != null && horseChest.getSizeInventory() > 1) horseChest.setInventorySlotContents(1, itemStackIn);
         var h = mcc$self();
         if (h != null && !mcc$hosted()) h.setBodyArmorItem(org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.toModern(itemStackIn));
     }

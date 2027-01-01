@@ -41,7 +41,7 @@ public class ThreadedFileIOBase implements Runnable {
             boolean more;
             try {
                 more = io.writeNextIO();
-            } catch (RuntimeException | LinkageError e) {
+            } catch (Throwable e) { // any error too: with the thread gone, waitForFinish would wait for good
                 org.slf4j.LoggerFactory.getLogger("LegacyConnector/FileIO").warn("A legacy file writer failed; dropping it", e);
                 more = false;
             }

@@ -110,6 +110,19 @@ net/minecraft/world/item/Item	getToolTypes	(Lnet/minecraft/world/item/ItemStack;
 net/minecraft/world/item/Item	getHarvestLevel	(Lnet/minecraft/world/item/ItemStack;Lorg/kylebeep/legacyconnector/v1_16_5/migrate/ToolType1165;Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/level/block/state/BlockState;)I@special	org/kylebeep/legacyconnector/v1_16_5/migrate/Harvest1165	baseHarvestLevel
 net/minecraft/world/item/Item	getHarvestLevel	(Lnet/minecraft/world/item/ItemStack;Lorg/kylebeep/legacyconnector/v1_16_5/migrate/ToolType1165;Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/level/block/state/BlockState;)I	org/kylebeep/legacyconnector/v1_16_5/migrate/Harvest1165	getHarvestLevel
 net/minecraft/world/item/ItemStack	getToolTypes	()Ljava/util/Set;	org/kylebeep/legacyconnector/v1_16_5/migrate/Harvest1165	getToolTypes
+# the private fields behind them, which mods read and write by reflection
+net/minecraft/world/level/block/state/BlockBehaviour$Properties	$get$harvestLevel	()I	org/kylebeep/legacyconnector/v1_16_5/migrate/Harvest1165	getHarvestLevel	(Lnet/minecraft/world/level/block/state/BlockBehaviour$Properties;)I
+net/minecraft/world/level/block/state/BlockBehaviour$Properties	$set$harvestLevel	(I)V	org/kylebeep/legacyconnector/v1_16_5/migrate/Harvest1165	setPropertiesHarvestLevel	-
+net/minecraft/world/level/block/state/BlockBehaviour$Properties	$get$harvestTool	()Lorg/kylebeep/legacyconnector/v1_16_5/migrate/ToolType1165;	org/kylebeep/legacyconnector/v1_16_5/migrate/Harvest1165	getHarvestTool	(Lnet/minecraft/world/level/block/state/BlockBehaviour$Properties;)Lorg/kylebeep/legacyconnector/v1_16_5/migrate/ToolType1165;
+net/minecraft/world/level/block/state/BlockBehaviour$Properties	$set$harvestTool	(Lorg/kylebeep/legacyconnector/v1_16_5/migrate/ToolType1165;)V	org/kylebeep/legacyconnector/v1_16_5/migrate/Harvest1165	setPropertiesHarvestTool	-
+net/minecraft/world/level/block/Block	$get$harvestLevel	()I	org/kylebeep/legacyconnector/v1_16_5/migrate/Harvest1165	blockHarvestLevel	(Lnet/minecraft/world/level/block/Block;)I
+net/minecraft/world/level/block/Block	$set$harvestLevel	(I)V	org/kylebeep/legacyconnector/v1_16_5/migrate/Harvest1165	setBlockHarvestLevel	-
+net/minecraft/world/level/block/Block	$get$harvestTool	()Lorg/kylebeep/legacyconnector/v1_16_5/migrate/ToolType1165;	org/kylebeep/legacyconnector/v1_16_5/migrate/Harvest1165	blockHarvestTool	(Lnet/minecraft/world/level/block/Block;)Lorg/kylebeep/legacyconnector/v1_16_5/migrate/ToolType1165;
+net/minecraft/world/level/block/Block	$set$harvestTool	(Lorg/kylebeep/legacyconnector/v1_16_5/migrate/ToolType1165;)V	org/kylebeep/legacyconnector/v1_16_5/migrate/Harvest1165	setBlockHarvestTool	-
+net/minecraft/world/item/Item$Properties	$get$toolClasses	()Ljava/util/Map;	org/kylebeep/legacyconnector/v1_16_5/migrate/Harvest1165	propertiesToolClasses	-
+net/minecraft/world/item/Item$Properties	$set$toolClasses	(Ljava/util/Map;)V	org/kylebeep/legacyconnector/v1_16_5/migrate/Harvest1165	setPropertiesToolClasses	-
+net/minecraft/world/item/Item$Properties	$get$ister	()Ljava/util/function/Supplier;	org/kylebeep/legacyconnector/v1_16_5/migrate/Isters1165	propertiesIster	-
+net/minecraft/world/item/Item$Properties	$set$ister	(Ljava/util/function/Supplier;)V	org/kylebeep/legacyconnector/v1_16_5/migrate/Isters1165	setPropertiesIster	-
 # the same through a mod interface that extends IForgeItem
 net/neoforged/neoforge/common/extensions/IItemExtension	getToolTypes	(Lnet/minecraft/world/item/ItemStack;)Ljava/util/Set;	org/kylebeep/legacyconnector/v1_16_5/migrate/ExtensionCalls1165	getToolTypes	(Ljava/lang/Object;Lnet/minecraft/world/item/ItemStack;)Ljava/util/Set;
 net/minecraft/world/item/ItemStack	getHarvestLevel	(Lorg/kylebeep/legacyconnector/v1_16_5/migrate/ToolType1165;Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/level/block/state/BlockState;)I	org/kylebeep/legacyconnector/v1_16_5/migrate/Harvest1165	getHarvestLevel
@@ -154,10 +167,13 @@ net/minecraft/world/level/storage/DimensionDataStorage	computeIfAbsent	(Ljava/ut
 net/minecraft/world/level/storage/DimensionDataStorage	get	(Ljava/util/function/Supplier;Ljava/lang/String;)Lnet/minecraft/world/level/saveddata/SavedData;	org/kylebeep/legacyconnector/v1_16_5/migrate/Saved1165	get
 net/minecraft/world/level/storage/DimensionDataStorage	set	(Lnet/minecraft/world/level/saveddata/SavedData;)V	org/kylebeep/legacyconnector/v1_16_5/migrate/Saved1165	set
 
+# the words in the chat event's line had their links made clickable (1.18.2's row gives them as a string)
+net/neoforged/neoforge/event/ServerChatEvent	getComponent	()Lnet/minecraft/network/chat/Component;	org/kylebeep/legacyconnector/v1_18_2/migrate/ChatEvent1182	getLinkedComponent	(Lnet/neoforged/neoforge/event/ServerChatEvent;)Lnet/minecraft/network/chat/Component;
+net/neoforged/neoforge/event/ServerChatEvent	setComponent	(Lnet/minecraft/network/chat/Component;)V	org/kylebeep/legacyconnector/v1_18_2/migrate/ChatEvent1182	setLinkedComponent	(Lnet/neoforged/neoforge/event/ServerChatEvent;Lnet/minecraft/network/chat/Component;)V
 # super.onTake / super.clicked in a mod's override: the call stays (a static helper cannot make a super call) and the old return value is pushed after it
 net/minecraft/world/inventory/Slot	onTake	(Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/item/ItemStack;)Lnet/minecraft/world/item/ItemStack;@special	=ret:1	-	(Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/item/ItemStack;)V
-# AbstractContainerMenu.clicked returned the stack of the clicked slot as it was before the click; 1.17's is void
-net/minecraft/world/inventory/AbstractContainerMenu	clicked	(IILnet/minecraft/world/inventory/ClickType;Lnet/minecraft/world/entity/player/Player;)Lnet/minecraft/world/item/ItemStack;@special	=ret:org/kylebeep/legacyconnector/v1_16_5/migrate/Misc1165.emptyStack	-	(IILnet/minecraft/world/inventory/ClickType;Lnet/minecraft/world/entity/player/Player;)V
+# AbstractContainerMenu.clicked returned the stack of the clicked slot as it was before a plain click, what a shift click moved, else nothing; 1.17's is void
+net/minecraft/world/inventory/AbstractContainerMenu	clicked	(IILnet/minecraft/world/inventory/ClickType;Lnet/minecraft/world/entity/player/Player;)Lnet/minecraft/world/item/ItemStack;@special	=around:org/kylebeep/legacyconnector/v1_16_5/migrate/ClickResult1165	-	(IILnet/minecraft/world/inventory/ClickType;Lnet/minecraft/world/entity/player/Player;)V
 net/minecraft/world/inventory/AbstractContainerMenu	clicked	(IILnet/minecraft/world/inventory/ClickType;Lnet/minecraft/world/entity/player/Player;)Lnet/minecraft/world/item/ItemStack;	org/kylebeep/legacyconnector/v1_16_5/migrate/Misc1165	clicked
 
 # render types a 1.16 mod builds: a shader chosen by format, the GL draw mode as VertexFormat.Mode, the removed shards ignored (RenderTypes1165)
@@ -395,8 +411,7 @@ net/minecraft/world/level/block/Block	box	(DDDDDD)Lnet/minecraft/world/phys/shap
 net/minecraft/world/phys/shapes/Shapes	box	(DDDDDD)Lnet/minecraft/world/phys/shapes/VoxelShape;	org/kylebeep/legacyconnector/v1_16_5/migrate/Misc1165	shapesBox
 # Forge 36's RegistryObject.updateReference(IForgeRegistry): a DeferredHolder binds itself when read
 net/neoforged/neoforge/registries/DeferredHolder	updateReference	(Llegacyconnector/v1_20_1/net/minecraftforge/registries/IForgeRegistry;)V	org/kylebeep/legacyconnector/v1_20_1/migrate/ReflectiveAdapters1201	updateReference	(Lnet/neoforged/neoforge/registries/DeferredHolder;Ljava/lang/Object;)V
-# Forge 36's GameData.getWrapper: the registry itself
-net/neoforged/neoforge/registries/GameData	getWrapper	(Lnet/minecraft/resources/ResourceKey;Lcom/mojang/serialization/Lifecycle;)Lnet/minecraft/core/Registry;	org/kylebeep/legacyconnector/v1_16_5/migrate/Registry1165	getWrapper
+# (Forge 36's GameData.getWrapper: rows in the 1.20.1 stage, which 1.16.5 jars pass too)
 # 1.16's durability(0): not damageable
 net/minecraft/world/item/Item$Properties	durability	(I)Lnet/minecraft/world/item/Item$Properties;	org/kylebeep/legacyconnector/v1_16_5/migrate/Misc1165	durability
 # 1.16 static level bounds checks (instance methods over the level height since 1.17)
@@ -507,8 +522,6 @@ net/minecraft/world/entity/ai/util/RandomPos	getAirPosTowards	(Lnet/minecraft/wo
 net/minecraft/world/entity/ai/util/RandomPos	getAboveLandPos	(Lnet/minecraft/world/entity/PathfinderMob;IILnet/minecraft/world/phys/Vec3;FII)Lnet/minecraft/world/phys/Vec3;	org/kylebeep/legacyconnector/v1_16_5/migrate/Mobs1165	getAboveLandPos	-
 net/minecraft/world/entity/ai/attributes/DefaultAttributes	put	(Lnet/minecraft/world/entity/EntityType;Lnet/minecraft/world/entity/ai/attributes/AttributeSupplier;)Lnet/minecraft/world/entity/ai/attributes/AttributeSupplier;	org/kylebeep/legacyconnector/v1_16_5/migrate/Mobs1165	putAttributes	-
 net/minecraft/world/entity/ai/goal/TemptGoal	<init>	(Lnet/minecraft/world/entity/PathfinderMob;DZLnet/minecraft/world/item/crafting/Ingredient;)V	=args	0,1,3,2	(Lnet/minecraft/world/entity/PathfinderMob;DLjava/util/function/Predicate;Z)V
-# batch wide-rows: a SimpleReloadableResourceManager of a mod's own gets its packs through a reload (Resources1165)
-net/minecraft/world/level/BlockAndTintGetter	getBrightness	(Lnet/minecraft/core/BlockPos;)F	=	getLightLevelDependentMagicValue	(Lnet/minecraft/core/BlockPos;)F
 
 # rendering leftovers (session mc1165-render, 2026-12-17): fog, attribute stack, projection, threads and smaller fixed-function calls (GlState1165,
 # Projection1165); fog equation and density are remembered only, the attribute stack restores 1.16.5's push masks (GlAttributes1165)
@@ -651,8 +664,6 @@ net/minecraft/core/WritableRegistry	get	(Lnet/minecraft/resources/ResourceLocati
 net/minecraft/core/WritableRegistry	containsKey	(Lnet/minecraft/resources/ResourceLocation;)Z	org/kylebeep/legacyconnector/v1_16_5/world/BiomeNames1165	containsKey	(Lnet/minecraft/core/Registry;Lnet/minecraft/resources/ResourceLocation;)Z
 # worldgen gaps of 2026-12-17, server run 4: 1.16's disk configuration took the radius as UniformInt (FeatureSpread): the 1.19.2 helper
 net/minecraft/world/level/levelgen/feature/configurations/DiskConfiguration	<init>	(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/util/valueproviders/UniformInt;ILjava/util/List;)V	org/kylebeep/legacyconnector/v1_16_5/world/FeatureConfigs1165	disk	(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/util/valueproviders/IntProvider;ILjava/util/List;)Lnet/minecraft/world/level/levelgen/feature/configurations/DiskConfiguration;
-# worldgen gaps of 2026-12-17, server run 4: a 1.16 treasure map trade names a structure feature (1.19: a structure tag and a map name)
-net/minecraft/world/entity/npc/VillagerTrades$TreasureMapForEmeralds	<init>	(ILorg/kylebeep/legacyconnector/v1_17_1/world/structure/StructureFeature1171;Lnet/minecraft/world/level/saveddata/maps/MapDecoration$Type;II)V	=args	0,org/kylebeep/legacyconnector/v1_16_5/world/Structures1165.mapTag@1,org/kylebeep/legacyconnector/v1_16_5/world/Structures1165.mapName@1,2,3,4	(ILnet/minecraft/tags/TagKey;Ljava/lang/String;Lnet/minecraft/world/level/saveddata/maps/MapDecoration$Type;II)V
 # batch block-item-members (2026-12-17): Forge 36 IForgeBlockState/IForgeBlock/IForgeItem(Stack) methods and 1.16 BaseSpawner calls
 # (Blocks1165, Items1165, Spawner1165, client/BlockEffects1165); overrides NeoForge must reach are in mc-bridges.tsv under the same batch name
 net/minecraft/world/level/block/state/BlockState	createTileEntity	(Lnet/minecraft/world/level/BlockGetter;)Lnet/minecraft/world/level/block/entity/BlockEntity;	org/kylebeep/legacyconnector/v1_16_5/migrate/Blocks1165	createTileEntity
@@ -3250,3 +3261,11 @@ org/lwjgl/opengl/GL46	glVertexAttribPointer	(IIIZIJ)V	org/kylebeep/legacyconnect
 net/minecraft/world/level/biome/Biome	getBiomeCategory	()Lorg/kylebeep/legacyconnector/v1_18_2/world/BiomeCategory1182;	org/kylebeep/legacyconnector/v1_16_5/world/BiomeMembers1165	categoryOf1165	(Lnet/minecraft/world/level/biome/Biome;)Lorg/kylebeep/legacyconnector/v1_18_2/world/BiomeCategory1182;
 net/minecraft/world/level/biome/Biome	$get$biomeCategory	()Lorg/kylebeep/legacyconnector/v1_18_2/world/BiomeCategory1182;	org/kylebeep/legacyconnector/v1_16_5/world/BiomeMembers1165	categoryOf1165	(Lnet/minecraft/world/level/biome/Biome;)Lorg/kylebeep/legacyconnector/v1_18_2/world/BiomeCategory1182;
 org/kylebeep/legacyconnector/v1_18_2/world/BiomeLoading1182	getCategory	()Lorg/kylebeep/legacyconnector/v1_18_2/world/BiomeCategory1182;	org/kylebeep/legacyconnector/v1_16_5/world/BiomeMembers1165	loadingCategory1165	(Lorg/kylebeep/legacyconnector/v1_18_2/world/BiomeLoading1182;)Lorg/kylebeep/legacyconnector/v1_18_2/world/BiomeCategory1182;
+# HoeItem.TILLABLES written (its reads: mc-fields.tsv)
+net/minecraft/world/item/HoeItem	$put$TILLABLES	(Ljava/util/Map;)V	org/kylebeep/legacyconnector/v1_16_5/migrate/Harvest1165	setTillables	-
+# the player who may write on a sign: the player itself up to 1.16.5, the id since 1.17
+net/minecraft/world/level/block/entity/SignBlockEntity	getPlayerWhoMayEdit	()Lnet/minecraft/world/entity/player/Player;	org/kylebeep/legacyconnector/v1_16_5/migrate/EntityAi1165	getPlayerWhoMayEdit	-
+# Forge 36 named a capability by its type's class name (with dots), later Forge by the internal name
+legacyconnector/v1_20_1/net/minecraftforge/common/capabilities/Capability	getName	()Ljava/lang/String;	org/kylebeep/legacyconnector/v1_16_5/migrate/CapabilityInject1165	name	-
+# LootPool's own constructor (Forge's, with the pool's name): the bonus rolls were a value range, a UniformGenerator here; mods read pools of their own files through it
+net/minecraft/world/level/storage/loot/LootPool	<init>	([Lnet/minecraft/world/level/storage/loot/entries/LootPoolEntryContainer;[Lnet/minecraft/world/level/storage/loot/predicates/LootItemCondition;[Lnet/minecraft/world/level/storage/loot/functions/LootItemFunction;Lnet/minecraft/world/level/storage/loot/providers/number/NumberProvider;Lnet/minecraft/world/level/storage/loot/providers/number/UniformGenerator;Ljava/lang/String;)V	org/kylebeep/legacyconnector/v1_20_1/migrate/Round11Compat	newPool	([Lnet/minecraft/world/level/storage/loot/entries/LootPoolEntryContainer;[Lnet/minecraft/world/level/storage/loot/predicates/LootItemCondition;[Lnet/minecraft/world/level/storage/loot/functions/LootItemFunction;Lnet/minecraft/world/level/storage/loot/providers/number/NumberProvider;Lnet/minecraft/world/level/storage/loot/providers/number/NumberProvider;Ljava/lang/String;)Lnet/minecraft/world/level/storage/loot/LootPool;

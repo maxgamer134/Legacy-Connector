@@ -41,7 +41,7 @@ public class EnchantmentHelper {
         if (stack.isEmpty() || enchantment == null) return 0;
         int level = mcc$ownLevel(enchantment, stack);
         // coremod hook site (no-op unless listed)
-        return org.kylebeep.legacyconnector.v1_12_2.bridge.CoremodSitesResults1122.ENCHANTMENT_LEVEL.listed()
+        return org.kylebeep.legacyconnector.v1_12_2.bridge.CoremodSitesResults1122.levelListed()
                 ? org.kylebeep.legacyconnector.v1_12_2.bridge.CoremodSitesResults1122.legacyLevel(level, enchantment, stack) : level;
     }
 

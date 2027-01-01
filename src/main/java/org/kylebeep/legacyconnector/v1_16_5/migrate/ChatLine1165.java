@@ -47,6 +47,17 @@ public final class ChatLine1165 {
         }
     }
 
+    /** Sends without the player's {@code chat}: a packet a mod built itself never passed it. */
+    public static void asItIs(Runnable send) {
+        boolean before = sending;
+        sending = true;
+        try {
+            send.run();
+        } finally {
+            sending = before;
+        }
+    }
+
     private static Player player(ClientPacketListener connection) {
         if (sending) return null;
         LocalPlayer player = Minecraft.getInstance().player;

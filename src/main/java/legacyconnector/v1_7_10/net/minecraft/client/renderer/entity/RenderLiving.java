@@ -35,6 +35,17 @@ public class RenderLiving extends RendererLivingEntity {
 
     public void doRender(EntityLiving entity, double x, double y, double z, float yaw, float partialTicks) {
         super.doRender((EntityLivingBase) entity, x, y, z, yaw, partialTicks);
+        mcc$gamesLead = false;
+        func_110827_b(entity, x, y, z, yaw, partialTicks);
+        if (!mcc$gamesLead) mcc$ownLead(entity);
+    }
+
+    /** The lead's step was not replaced (render thread only). */
+    private static boolean mcc$gamesLead;
+
+    /** Draws the lead of a mob that is held on one: the game does it, after this renderer. */
+    protected void func_110827_b(EntityLiving entity, double x, double y, double z, float yaw, float partialTicks) {
+        mcc$gamesLead = true;
     }
 
     @Override

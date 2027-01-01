@@ -49,4 +49,21 @@ class RegisteredCodec1201Test {
         assertEquals(JsonParser.parseString("{\"value\":{\"biome\":\"minecraft:plains\"}}"), written);
         assertEquals("minecraft:plains", registered.codec().parse(JsonOps.INSTANCE, written).getOrThrow());
     }
+
+    /**
+     * Vanilla Backport 1.2.2 registers an int provider {@code minecraft:trapezoid}; the converter puts the fields of a nested {@code trapezoid} next to the
+     * type, for the game's float provider of that name. Three features could not be read, and no world opened.
+     */
+    @Test
+    @SuppressWarnings("unchecked")
+    void aCodecThatIsNoMapIsReadWithItsFieldsNextToTheTypeToo() {
+        Codec<String> noMap = Codec.of(REGISTERED.codec(), REGISTERED.codec());
+        MapCodec<String> registered = (MapCodec<String>) EntityCompat.toMapCodec(noMap);
+        Codec<String> byType = Codec.STRING.dispatch(s -> "minecraft:trapezoid", type -> registered);
+        assertEquals("minecraft:plains", byType.parse(JsonOps.INSTANCE, JsonParser.parseString("{\"type\":\"minecraft:trapezoid\",\"biome\":\"minecraft:plains\"}")).getOrThrow());
+        assertEquals("minecraft:plains", byType.parse(JsonOps.INSTANCE, JsonParser.parseString("{\"type\":\"minecraft:trapezoid\",\"value\":{\"biome\":\"minecraft:plains\"}}")).getOrThrow());
+        assertThrows(IllegalStateException.class, () -> byType.parse(JsonOps.INSTANCE, JsonParser.parseString("{\"type\":\"minecraft:trapezoid\"}")).getOrThrow());
+        assertEquals(JsonParser.parseString("{\"type\":\"minecraft:trapezoid\",\"value\":{\"biome\":\"minecraft:plains\"}}"),
+                byType.encodeStart(JsonOps.INSTANCE, "minecraft:plains").getOrThrow());
+    }
 }

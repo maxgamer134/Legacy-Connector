@@ -105,6 +105,29 @@ class AdvancementList1122Test {
         assertEquals("coils:made", AdvancementManager.INSTANCE.getAdvancement(new ResourceLocation("coils:made_below")).getParent().getId().toString());
     }
 
+    private static Object field(String name) throws Exception {
+        var field = AdvancementList.class.getDeclaredField(name);
+        field.setAccessible(true);
+        return field.get(list());
+    }
+
+    /** Mods reach the list's own fields by name. */
+    @Test
+    @SuppressWarnings("unchecked")
+    void theFieldsShowTheTree() throws Exception {
+        var all = (Map<ResourceLocation, Advancement>) field("advancements");
+        var roots = (Set<Advancement>) field("roots");
+        var others = (Set<Advancement>) field("nonRoots");
+        var root = AdvancementManager.INSTANCE.getAdvancement(new ResourceLocation("coils:root"));
+        assertEquals(3, all.size());
+        assertEquals(root, all.get(new ResourceLocation("coils:root")));
+        assertEquals(Set.of(root), roots);
+        assertEquals(2, others.size());
+        all.remove(new ResourceLocation("coils:wire"));
+        assertEquals(Set.of("root"), names());
+        assertEquals(0, others.size());
+    }
+
     @Test
     void whatAModTakesOutIsGoneWithWhatHangsOnIt() throws Exception {
         list().removeAll(Set.of(new ResourceLocation("coils:wire"), new ResourceLocation("coils:unknown")));
@@ -142,6 +165,22 @@ class AdvancementList1122Test {
         list().loadAdvancements(all);
         assertEquals(Set.of("root", "wire", "spool", "made"), names());
         assertSame(before, game.get(before.id()));
+    }
+
+    /** What {@code ForgeHooks.loadAdvancements} asks for: only the namespaces of the mods, and none that is in the map already. */
+    @Test
+    void theOnesOfSomeNamespacesAreRead() throws Exception {
+        var more = holder("wires:root", null);
+        var read = new HashMap<>(game.advancements);
+        read.put(more.id(), more);
+        game.advancements = Map.copyOf(read);
+        game.tree().addAll(List.of(more));
+        Map<ResourceLocation, Advancement.Builder> into = new HashMap<>();
+        var own = builder("coils:root");
+        into.put(new ResourceLocation("coils:wire"), own);
+        ServerAdvancementList.read(into, "coils"::equals);
+        assertEquals(Set.of(new ResourceLocation("coils:root"), new ResourceLocation("coils:wire"), new ResourceLocation("coils:spool")), into.keySet());
+        assertSame(own, into.get(new ResourceLocation("coils:wire")));
     }
 
     private static final class Own extends AdvancementManager {

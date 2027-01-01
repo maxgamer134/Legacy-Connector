@@ -47,22 +47,22 @@ public final class VanillaWindows1710 {
     public static void furnace(EntityPlayer player, TileEntityFurnace tile) {
         ServerPlayer sp = server(player);
         if (sp == null || tile == null) return;
-        if (tile.mcc$host instanceof net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity game) sp.openMenu(game);
-        else sp.openMenu(new SimpleMenuProvider((id, inv, p) -> new Furnace(id, inv, tile), title(tile.hasCustomInventoryName(), tile.getInventoryName())));
+        if (tile.mcc$host instanceof net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity game) org.kylebeep.legacyconnector.core.PlayerCalls.Asked.open(sp, game);
+        else org.kylebeep.legacyconnector.core.PlayerCalls.Asked.open(sp, new SimpleMenuProvider((id, inv, p) -> new Furnace(id, inv, tile), title(tile.hasCustomInventoryName(), tile.getInventoryName())));
     }
 
     public static void brewingStand(EntityPlayer player, TileEntityBrewingStand tile) {
         ServerPlayer sp = server(player);
         if (sp == null || tile == null) return;
-        if (tile.mcc$host instanceof net.minecraft.world.level.block.entity.BrewingStandBlockEntity game) sp.openMenu(game);
-        else sp.openMenu(new SimpleMenuProvider((id, inv, p) -> new Brewing(id, inv, tile), title(tile.hasCustomInventoryName(), tile.getInventoryName())));
+        if (tile.mcc$host instanceof net.minecraft.world.level.block.entity.BrewingStandBlockEntity game) org.kylebeep.legacyconnector.core.PlayerCalls.Asked.open(sp, game);
+        else org.kylebeep.legacyconnector.core.PlayerCalls.Asked.open(sp, new SimpleMenuProvider((id, inv, p) -> new Brewing(id, inv, tile), title(tile.hasCustomInventoryName(), tile.getInventoryName())));
     }
 
     public static void beacon(EntityPlayer player, TileEntityBeacon tile) {
         ServerPlayer sp = server(player);
         if (sp == null || tile == null) return;
-        if (tile.mcc$host instanceof net.minecraft.world.level.block.entity.BeaconBlockEntity game) sp.openMenu(game);
-        else sp.openMenu(new SimpleMenuProvider((id, inv, p) -> new Beacon(id, inv, tile), title(tile.hasCustomInventoryName(), tile.getInventoryName())));
+        if (tile.mcc$host instanceof net.minecraft.world.level.block.entity.BeaconBlockEntity game) org.kylebeep.legacyconnector.core.PlayerCalls.Asked.open(sp, game);
+        else org.kylebeep.legacyconnector.core.PlayerCalls.Asked.open(sp, new SimpleMenuProvider((id, inv, p) -> new Beacon(id, inv, tile), title(tile.hasCustomInventoryName(), tile.getInventoryName())));
     }
 
     /** Closes at once where no enchanting table of the game stands, as 1.7.10's container did. */
@@ -70,7 +70,7 @@ public final class VanillaWindows1710 {
         ServerPlayer sp = server(player);
         if (sp == null) return;
         ContainerLevelAccess at = ContainerLevelAccess.create(sp.level(), new BlockPos(x, y, z));
-        sp.openMenu(new SimpleMenuProvider((id, inv, p) -> new EnchantmentMenu(id, inv, at), title(name != null, name != null ? name : "container.enchant")));
+        org.kylebeep.legacyconnector.core.PlayerCalls.Asked.open(sp, new SimpleMenuProvider((id, inv, p) -> new EnchantmentMenu(id, inv, at), title(name != null, name != null ? name : "container.enchant")));
     }
 
     /** The furnace window over a mod's tile entity. */

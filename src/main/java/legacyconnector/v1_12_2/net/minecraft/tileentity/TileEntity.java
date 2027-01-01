@@ -210,15 +210,18 @@ public abstract class TileEntity implements legacyconnector.v1_12_2.net.minecraf
         org.slf4j.LoggerFactory.getLogger("LegacyConnector/TileEntities").warn("Could not create the tile entity {}: {}", compound.getString("id"), e.toString());
     }
 
+    /**
+     * What a client gets with the chunk: id, place and what others (Forge) keep with the tile entity, not its own data. One that shows more overrides this.
+     */
     public NBTTagCompound getUpdateTag() {
-        return writeToNBT(new NBTTagCompound());
+        return writeInternal(new NBTTagCompound());
     }
 
     public void handleUpdateTag(NBTTagCompound tag) {
         readFromNBT(tag);
     }
 
-    /** The packet that tells clients about this tile entity when it changes; none by default (the update tag is sent). */
+    /** The packet that tells clients about this tile entity when its block is updated; null, the default, sends nothing. */
     public legacyconnector.v1_12_2.net.minecraft.network.play.server.SPacketUpdateTileEntity getUpdatePacket() {
         return null;
     }
@@ -259,7 +262,7 @@ public abstract class TileEntity implements legacyconnector.v1_12_2.net.minecraf
 
     public int getBlockMetadata() {
         if (mcc$host == null) return blockMetadata < 0 ? 0 : blockMetadata;
-        var modern = mcc$host.hasLevel() ? mcc$host.getLevel().getBlockState(mcc$host.getBlockPos()) : mcc$host.getBlockState();
+        var modern = mcc$host.hasLevel() ? org.kylebeep.legacyconnector.core.worldgen.KeptLand.at(mcc$host.getLevel(), mcc$host.getBlockPos()).getBlockState(mcc$host.getBlockPos()) : mcc$host.getBlockState();
         var state = org.kylebeep.legacyconnector.v1_12_2.bridge.StatesBridge1122.toLegacy(modern);
         var block = state == null ? null : state.getBlock();
         blockMetadata = block == null ? 0 : block.getMetaFromState(state);

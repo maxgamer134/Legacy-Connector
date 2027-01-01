@@ -131,6 +131,16 @@ public final class EnergyCompat {
 
     // ---- units
 
+    /** {@code EnergyConversionHelper.feConversion()}. */
+    public static IEnergyConversion feConversion() {
+        return mekanism.api.energy.IEnergyConversionHelper.INSTANCE.feConversion();
+    }
+
+    /** {@code EnergyConversionHelper.jouleConversion()}. */
+    public static IEnergyConversion jouleConversion() {
+        return mekanism.api.energy.IEnergyConversionHelper.INSTANCE.jouleConversion();
+    }
+
     private static FloatingLong rate(IEnergyConversion unit) {
         return FloatingLong.createConst(unit.getConversion());
     }
@@ -202,7 +212,7 @@ public final class EnergyCompat {
     public static CachedFloatingLongValue config(Object config, String field) {
         Object value;
         try {
-            Field f = config.getClass().getField(field);
+            Field f = org.kylebeep.legacyconnector.util.Declared.publicField(config.getClass(), field);
             value = f.get(config);
         } catch (NoSuchFieldException e) {
             throw new NoSuchFieldError(config.getClass().getName() + "." + field);

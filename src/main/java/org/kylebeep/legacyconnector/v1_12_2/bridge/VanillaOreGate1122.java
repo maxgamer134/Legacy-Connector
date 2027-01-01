@@ -3,6 +3,12 @@ package org.kylebeep.legacyconnector.v1_12_2.bridge;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
+import legacyconnector.v1_12_2.net.minecraft.block.BlockStone;
+import legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState;
+import legacyconnector.v1_12_2.net.minecraft.block.state.pattern.BlockMatcher;
+import legacyconnector.v1_12_2.net.minecraft.init.Blocks;
+import legacyconnector.v1_12_2.net.minecraft.world.gen.feature.WorldGenMinable;
+import legacyconnector.v1_12_2.net.minecraft.world.gen.feature.WorldGenerator;
 import legacyconnector.v1_12_2.net.minecraftforge.common.MinecraftForge;
 import legacyconnector.v1_12_2.net.minecraftforge.event.terraingen.OreGenEvent;
 import legacyconnector.v1_12_2.net.minecraftforge.event.terraingen.TerrainGen;
@@ -36,12 +42,39 @@ public final class VanillaOreGate1122 {
         if (type.isEmpty()) return true;
         try {
             try (var step = WorldBridge1122.generation(level)) {
-                return TerrainGen.generateOre(step.world(), new java.util.Random(origin.asLong()), null,
+                return TerrainGen.generateOre(step.world(), new java.util.Random(origin.asLong()), generator(type.get()),
                         new legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos(origin.getX() & ~15, 0, origin.getZ() & ~15), type.get());
             }
         } catch (RuntimeException | LinkageError e) {
             return true;
         }
+    }
+
+    private static final Map<OreGenEvent.GenerateMinable.EventType, WorldGenerator> GENERATORS = new ConcurrentHashMap<>();
+
+    /** The generator 1.12.2 asked with, which a handler may look at or run: of the same block and number of blocks (the emerald's own class put one). */
+    static WorldGenerator generator(OreGenEvent.GenerateMinable.EventType type) {
+        return GENERATORS.computeIfAbsent(type, t -> switch (t) {
+            case COAL -> new WorldGenMinable(Blocks.COAL_ORE.getDefaultState(), 17);
+            case IRON -> new WorldGenMinable(Blocks.IRON_ORE.getDefaultState(), 9);
+            case GOLD -> new WorldGenMinable(Blocks.GOLD_ORE.getDefaultState(), 9);
+            case REDSTONE -> new WorldGenMinable(Blocks.REDSTONE_ORE.getDefaultState(), 8);
+            case DIAMOND -> new WorldGenMinable(Blocks.DIAMOND_ORE.getDefaultState(), 8);
+            case LAPIS -> new WorldGenMinable(Blocks.LAPIS_ORE.getDefaultState(), 7);
+            case EMERALD -> new WorldGenMinable(Blocks.EMERALD_ORE.getDefaultState(), 1);
+            case SILVERFISH -> new WorldGenMinable(Blocks.MONSTER_EGG.getDefaultState(), 9);
+            case GRANITE -> new WorldGenMinable(stone(BlockStone.EnumType.GRANITE), 33);
+            case DIORITE -> new WorldGenMinable(stone(BlockStone.EnumType.DIORITE), 33);
+            case ANDESITE -> new WorldGenMinable(stone(BlockStone.EnumType.ANDESITE), 33);
+            case DIRT -> new WorldGenMinable(Blocks.DIRT.getDefaultState(), 33);
+            case GRAVEL -> new WorldGenMinable(Blocks.GRAVEL.getDefaultState(), 33);
+            case QUARTZ -> new WorldGenMinable(Blocks.QUARTZ_ORE.getDefaultState(), 14, BlockMatcher.forBlock(Blocks.NETHERRACK));
+            default -> null;
+        });
+    }
+
+    private static IBlockState stone(BlockStone.EnumType kind) {
+        return Blocks.STONE.getDefaultState().withProperty(BlockStone.VARIANT, kind);
     }
 
     private static OreGenEvent.GenerateMinable.EventType typeOf(String path) {

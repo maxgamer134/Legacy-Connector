@@ -11,6 +11,9 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Enumeration;
+import java.net.URI;
+import java.net.URISyntaxException;
+import java.net.URL;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -98,6 +101,25 @@ public final class TranslatedJars {
                 FILESYSTEMS.put(key, fs);
             }
             return fs;
+        }
+    }
+
+    /**
+     * The address of a file inside a jar ({@code jar:file:...!/name}) that opens: mods make one from their own jar's place, which is the translated jar, and
+     * a file its original serves is there. Any other address as it is.
+     */
+    public static URL address(URL url) {
+        int inside;
+        if (url == null || !"jar".equals(url.getProtocol()) || !url.getFile().startsWith("file:") || (inside = url.getFile().indexOf("!/")) < 0) return url;
+        try {
+            Path jar = Path.of(new URI(url.getFile().substring(0, inside)));
+            if (originalOf(jar) == null) return url;
+            String name = new URI(url.getFile().substring(inside + 1)).getPath().substring(1);
+            String source = served(jar).get(name);
+            if (source == null) return url;
+            return new URI("jar:" + originalOf(jar).toUri() + "!" + new URI(null, null, "/" + source, null).getRawPath()).toURL();
+        } catch (IOException | URISyntaxException | IllegalArgumentException e) {
+            return url;
         }
     }
 

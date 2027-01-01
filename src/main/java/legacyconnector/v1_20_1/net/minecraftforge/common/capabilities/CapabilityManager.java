@@ -81,11 +81,31 @@ public final class CapabilityManager {
         ensureBuiltins();
         // Forge named a capability by the internal name of its type (a/b/IFoo$Bar, as Type.getInternalName gives it): mods key their own tables on getName()
         String type = internal(token.getType());
-        return (Capability<T>) CAPABILITIES.computeIfAbsent(type, name -> {
-            Capability<T> cap = (Capability<T>) create(name, token.getClass().getClassLoader());
-            if (!present(name, token.getClass().getClassLoader())) cap.mcc$absent();
-            return cap;
-        });
+        return (Capability<T>) CAPABILITIES.computeIfAbsent(type, name -> named(name, token.getClass().getClassLoader()));
+    }
+
+    /** The capability of a type asked for by name: not registered when the type's mod is not installed. */
+    private static Capability<?> named(String name, ClassLoader loader) {
+        Capability<?> cap = create(name, loader);
+        if (!present(name, loader)) cap.mcc$absent();
+        return cap;
+    }
+
+    /**
+     * Forge's own lookup by internal name, not public there either: a mod that names its capabilities by class takes it by reflection. {@code registering} is
+     * the registration, which Forge refused the second time.
+     */
+    @SuppressWarnings("unchecked")
+    <T> Capability<T> get(String realName, boolean registering) {
+        ensureBuiltins();
+        String type = internal(realName);
+        // this class's loader is the one of all mods of the game
+        Capability<T> cap = (Capability<T>) CAPABILITIES.computeIfAbsent(type, name -> named(name, CapabilityManager.class.getClassLoader()));
+        if (!registering) return cap;
+        if (!REGISTERED.add(type)) throw new IllegalArgumentException("Cannot register a capability implementation multiple times : " + realName);
+        cap.mcc$register();
+        mcc$markRegistered(type);
+        return cap;
     }
 
     private static Capability<?> create(String internalName, ClassLoader loader) {

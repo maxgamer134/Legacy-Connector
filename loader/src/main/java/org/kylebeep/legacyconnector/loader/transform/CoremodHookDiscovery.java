@@ -30,7 +30,8 @@ import org.objectweb.asm.tree.VarInsnNode;
  * <ul>
  * <li>{@code head-cancel}: called first; the method returns on the hook's answer (true, or false where the list's op column says {@code ifne_return});</li>
  * <li>{@code replace:<name><desc>}: stands in for that call (the hook takes the receiver first);</li>
- * <li>{@code const:<value>}: receives or replaces that constant of the method (one the transformer itself pushes as an argument of its hook names no
+ * <li>{@code const:<value>}: receives or replaces that constant of the method (a static field read in its place is listed with the field's descriptor;
+ * one the transformer itself pushes as an argument of its hook names no
  * place: the hook is keyed like any other, and the constant is kept in {@link Hook#pushed});</li>
  * <li>{@code tail}: called before the method's last return;</li>
  * <li>{@code before:<instruction>} / {@code after:<instruction>}: anything else, by its neighbour.</li>
@@ -46,14 +47,17 @@ public final class CoremodHookDiscovery {
 
     /**
      * {@link Hook#combineOp()} prefix of a hook that answers true or false in a method that does too, and after which the transformer returned: what
-     * follows is {@code itself} (the hook's answer is the method's), or {@code <answer>:<constant>} (on that answer the method returns 0 or 1).
+     * follows is {@code itself} (the hook's answer is the method's), or {@code <answer>:<constant>} (on that answer the method returns 0 or 1), for both
+     * answers {@code true:<constant>,false:<constant>}. In a method that returns a number the constant is that number, and a hook that answers one can be
+     * {@code itself} too.
      */
     public static final String ANSWERS = "answers:";
 
     /**
      * {@link Hook#combineOp()} prefix of an instance hook: the transformer added a static call that returns an object of the mod's own class (a
      * singleton getter, {@code Handler.get()}) and then called a method on it; the hook is that method, and the rest of the op names the getter
-     * ({@code instance:<owner>.<name><desc>}), which the place calls for the receiver every time.
+     * ({@code instance:<owner>.<name><desc>}), which the place calls for the receiver every time. A static field that holds the object is named
+     * {@code instance:<owner>.<name>:<desc>}. What the method did on the hook's answer follows after a space ({@link #ANSWERS}, {@link #RETURNS_ON_FALSE}).
      */
     public static final String INSTANCE = "instance:";
 
@@ -63,8 +67,14 @@ public final class CoremodHookDiscovery {
      *
      * <p>{@code pushed}: the constants the transformer passes for the last parameters of the hook (an id that tells one hook method which place calls it), or
      * "" when there are none; see {@link #pushed(List, List, int, String)} for the form.
+     *
+     * <p>{@code ends}: what the patched method does on the answers of a hook that says true or false, as {@link CoremodHookAnswer} reads it, or "".
      */
-    public record Hook(String site, String owner, String name, String desc, List<String> added, List<String> removed, String raw, String via, String pushed) {
+    public record Hook(String site, String owner, String name, String desc, List<String> added, List<String> removed, String raw, String via, String pushed, String ends) {
+        public Hook(String site, String owner, String name, String desc, List<String> added, List<String> removed, String raw, String via, String pushed) {
+            this(site, owner, name, desc, added, removed, raw, via, pushed, "");
+        }
+
         public Hook(String site, String owner, String name, String desc, List<String> added, List<String> removed, String raw, String via) {
             this(site, owner, name, desc, added, removed, raw, via, "");
         }
@@ -82,18 +92,31 @@ public final class CoremodHookDiscovery {
          * without a helper method), or "" when there is none.
          */
         public String combineOp() {
-            // an instance hook: the place calls the getter for the receiver (the call's own use of the answer is the place's to know)
-            if (!via.isEmpty()) return INSTANCE + via;
+            // an instance hook: the place calls the getter for the receiver
+            if (!via.isEmpty()) return INSTANCE + via + (ends.isEmpty() ? "" : " " + ends);
+            if (!ends.isEmpty()) return ends;
             int at = added.indexOf("invokestatic " + owner + "." + name + desc);
             if (at < 0 || at + 1 >= added.size()) return "";
             String next = added.get(at + 1);
             // a head hook that jumps over the return when it answers true: the method returns when it answers false
             if (next.equals("ifne") && at + 2 < added.size() && added.get(at + 2).endsWith("return") && desc.endsWith(")Z")) return RETURNS_ON_FALSE;
+            // the same in a method that answers an object: it returns null or the empty stack
+            if (next.equals("ifne") && site.endsWith("#head") && at + 3 < added.size() && added.get(at + 3).equals("areturn") && desc.endsWith(")Z")
+                    && (added.get(at + 2).equals("aconst_null") || added.get(at + 2).startsWith("getstatic net/minecraft/item/ItemStack."))) return RETURNS_ON_FALSE;
             if (desc.endsWith(")Z") && site.contains(")Z#")) {
                 if (next.equals("ireturn")) return ANSWERS + "itself";
                 if ((next.equals("ifeq") || next.equals("ifne")) && at + 3 < added.size() && added.get(at + 3).equals("ireturn")
                         && (added.get(at + 2).equals("iconst_0") || added.get(at + 2).equals("iconst_1"))) {
                     return ANSWERS + next.equals("ifeq") + ":" + added.get(at + 2).substring("iconst_".length());
+                }
+            }
+            char returned = site.contains(")I#") ? 'i' : site.contains(")J#") ? 'l' : site.contains(")F#") ? 'f' : site.contains(")D#") ? 'd' : 0;
+            if (returned != 0) {
+                String end = returned + "return";
+                if (next.equals(end) && desc.endsWith(")" + (returned == 'l' ? 'J' : Character.toUpperCase(returned)))) return ANSWERS + "itself";
+                if (desc.endsWith(")Z") && (next.equals("ifeq") || next.equals("ifne")) && at + 3 < added.size() && added.get(at + 3).equals(end)
+                        && isConstant(added.get(at + 2)) && !added.get(at + 2).startsWith("ldc \"")) {
+                    return ANSWERS + next.equals("ifeq") + ":" + constant(added.get(at + 2));
                 }
             }
             if (!removed.isEmpty()) return "";
@@ -132,8 +155,8 @@ public final class CoremodHookDiscovery {
     public record Run(int index, String previous, String next, List<String> removed, List<String> added) {}
 
     /**
-     * One structural addition a transformer made to a Minecraft class: {@code kind} is {@code interface}, {@code field} or {@code method}; {@code desc}
-     * is empty for an interface; {@code access} is the member's access flags.
+     * One structural addition a transformer made to a Minecraft class: {@code kind} is {@code interface}, {@code annotation}, {@code field} or
+     * {@code method}; {@code desc} is empty for the first two; {@code access} is the member's access flags.
      */
     public record Addition(String className, String kind, String name, String desc, int access) {
         @Override
@@ -146,6 +169,7 @@ public final class CoremodHookDiscovery {
     public static List<Addition> additions(ClassNode before, ClassNode after) {
         List<Addition> out = new ArrayList<>();
         for (String i : after.interfaces) if (!before.interfaces.contains(i)) out.add(new Addition(before.name, "interface", i, "", 0));
+        for (var a : annotations(before, after)) out.add(new Addition(before.name, "annotation", org.objectweb.asm.Type.getType(a.desc).getInternalName(), "", 0));
         java.util.Set<String> fields = new java.util.HashSet<>();
         for (var f : before.fields) fields.add(f.name + ":" + f.desc);
         for (var f : after.fields) if (!fields.contains(f.name + ":" + f.desc)) out.add(new Addition(before.name, "field", f.name, f.desc, f.access));
@@ -153,6 +177,14 @@ public final class CoremodHookDiscovery {
         for (MethodNode m : before.methods) methods.add(m.name + m.desc);
         for (MethodNode m : after.methods) if (!methods.contains(m.name + m.desc)) out.add(new Addition(before.name, "method", m.name, m.desc, m.access));
         return out;
+    }
+
+    /** The annotations (kept at run time) {@code after} has on the class itself and {@code before} lacks. */
+    static List<org.objectweb.asm.tree.AnnotationNode> annotations(ClassNode before, ClassNode after) {
+        if (after.visibleAnnotations == null) return List.of();
+        java.util.Set<String> had = new java.util.HashSet<>();
+        if (before.visibleAnnotations != null) for (var a : before.visibleAnnotations) had.add(a.desc);
+        return after.visibleAnnotations.stream().filter(a -> !had.contains(a.desc)).toList();
     }
 
     /** The hooks {@code after} has and {@code before} lacks; both in SRG names. */
@@ -168,21 +200,30 @@ public final class CoremodHookDiscovery {
             Map<String, Integer> seenRaw = new HashMap<>();
             List<String> was = text(old);
             String method = before.name + "." + m.name + m.desc + "#";
-            List<Run> all = whole(runs(was, text(m)));
+            List<String> now = text(m);
+            List<Run> all = whole(runs(was, now));
+            boolean[] added = added(all, now.size());
+            Map<String, Integer> calls = new HashMap<>();
             for (int k = 0; k < all.size(); k++) {
                 Run found = all.get(k);
+                fields(found, method, seen, out);
                 Run run = canonical(found, was);
                 Map<String, Integer> occurrence = new HashMap<>();
                 for (int i = 0; i < run.added.size(); i++) {
                     String insn = run.added.get(i);
-                    if (!insn.startsWith("invokestatic ")) continue;
-                    String target = insn.substring("invokestatic ".length());
+                    boolean field = insn.startsWith("getstatic ");
+                    if (!field && !insn.startsWith("invokestatic ")) continue;
+                    String target = insn.substring(insn.indexOf(' ') + 1);
                     int dot = target.indexOf('.');
-                    int paren = target.indexOf('(');
+                    int paren = target.indexOf(field ? ' ' : '(');
                     String owner = target.substring(0, dot);
                     if (isPlatform(owner)) continue;
                     String name = target.substring(dot + 1, paren);
-                    String desc = target.substring(paren);
+                    // a static field that holds the mod's handler is a getter without a call; any other field is no hook
+                    String desc = field ? "()" + target.substring(paren + 1) : target.substring(paren);
+                    int called = nthIndex(now, insn, calls.merge(insn, 1, Integer::sum));
+                    String[] call = instanceCall(all, k, run, i, desc);
+                    if (field && call == null) continue;
                     // a constant the transformer pushes for its own hook is no constant of the method: the hook sits where the edit does
                     Run edit = run;
                     int at = i;
@@ -208,12 +249,14 @@ public final class CoremodHookDiscovery {
                         if (r > 1) raw += "@" + r;
                         if (raw.equals(site)) raw = "";
                     }
-                    String[] call = instanceCall(all, k, run, i, desc);
                     if (call != null) {
-                        out.add(new Hook(site, call[0], call[1], call[2], List.copyOf(run.added), List.copyOf(run.removed), raw, owner + "." + name + desc));
+                        String asked = " " + call[0] + "." + call[1] + call[2];
+                        while (called >= 0 && called < now.size() && !(now.get(called).startsWith("invoke") && now.get(called).endsWith(asked))) called++;
+                        out.add(new Hook(site, call[0], call[1], call[2], List.copyOf(run.added), List.copyOf(run.removed), raw,
+                                owner + "." + name + (field ? ":" + desc.substring(2) : desc), "", ends(m, added, called, call[2])));
                     } else {
                         out.add(new Hook(site, owner, name, desc, List.copyOf(run.added), List.copyOf(run.removed), raw, "",
-                                passes ? pushed(all, edit.added, at, desc) : ""));
+                                passes ? pushed(all, edit.added, at, desc) : "", ends(m, added, called, desc)));
                     }
                 }
             }
@@ -259,6 +302,43 @@ public final class CoremodHookDiscovery {
         return null;
     }
 
+    /** Which instructions of the patched method the edits added. */
+    private static boolean[] added(List<Run> all, int size) {
+        boolean[] out = new boolean[size];
+        int moved = 0;
+        for (Run r : all) {
+            for (int i = 0; i < r.added().size(); i++) out[r.index() + moved + i] = true;
+            moved += r.added().size() - r.removed().size();
+        }
+        return out;
+    }
+
+    /** {@link Hook#ends()} of the hook called at instruction {@code at} of the patched method. */
+    private static String ends(MethodNode m, boolean[] added, int at, String desc) {
+        if (at < 0 || at >= added.length || !desc.endsWith(")Z")) return "";
+        int goesOn = at + 1;
+        while (goesOn < added.length && added[goesOn]) goesOn++;
+        return CoremodHookAnswer.op(m, at, goesOn);
+    }
+
+    /**
+     * Static fields of the mod's own that the transformer reads in place of a constant ({@code ldc 50} became {@code getstatic Rate.millis J}), one for one: each
+     * is a hook at that constant that takes nothing, with the field's type as its descriptor. Listed with the static calls' keys, counted alike.
+     */
+    private static void fields(Run run, String method, Map<String, Integer> seen, List<Hook> out) {
+        if (run.removed.isEmpty() || run.removed.size() != run.added.size()) return;
+        for (int i = 0; i < run.added.size(); i++) {
+            String insn = run.added.get(i), gone = run.removed.get(i);
+            if (!insn.startsWith("getstatic ") || !isConstant(gone)) continue;
+            int dot = insn.indexOf('.'), space = insn.lastIndexOf(' ');
+            String owner = insn.substring("getstatic ".length(), dot), desc = insn.substring(space + 1);
+            if (isPlatform(owner) || !fits(org.objectweb.asm.Type.getType(desc), gone)) continue;
+            String site = method + "const:" + constant(gone);
+            int n = seen.merge(site, 1, Integer::sum);
+            out.add(new Hook(n > 1 ? site + "@" + n : site, owner, insn.substring(dot + 1, space), desc, List.copyOf(run.added), List.copyOf(run.removed)));
+        }
+    }
+
     /** The index of the {@code nth} (from 1) occurrence of {@code insn} in {@code list}, or -1. */
     private static int nthIndex(List<String> list, String insn, int nth) {
         int k = 0;
@@ -267,7 +347,7 @@ public final class CoremodHookDiscovery {
     }
 
     /**
-     * A jump over {@code return true} (or false) that the diff cut in two, because the method goes on with the same constant after the insertion and the diff
+     * A jump over {@code return true} (or false, nothing, the empty stack) that the diff cut in two, because the method goes on with the same constant after the insertion and the diff
      * kept the inserted one: the two edits joined again, so what the method returns on the hook's answer stays with the hook. The place is the same.
      */
     static List<Run> whole(List<Run> runs) {
@@ -276,8 +356,10 @@ public final class CoremodHookDiscovery {
             Run a = out.get(k), b = out.get(k + 1);
             if (!a.removed().isEmpty() || !b.removed().isEmpty() || a.added().isEmpty() || b.added().isEmpty() || b.index() != a.index() + 1) continue;
             String jump = a.added().getLast();
-            if (!jump.equals("ifeq") && !jump.equals("ifne") || !"iconst_0".equals(a.next()) && !"iconst_1".equals(a.next())) continue;
-            if (!b.added().getFirst().equals("ireturn") || !b.added().getLast().equals(a.next())) continue;
+            if (!jump.equals("ifeq") && !jump.equals("ifne") || a.next() == null) continue;
+            String ends = a.next().equals("iconst_0") || a.next().equals("iconst_1") ? "ireturn"
+                    : a.next().equals("aconst_null") || a.next().startsWith("getstatic net/minecraft/item/ItemStack.") ? "areturn" : null;
+            if (!b.added().getFirst().equals(ends) || !b.added().getLast().equals(a.next())) continue;
             if (b.added().stream().anyMatch(s -> s.startsWith("invokestatic "))) continue; // a second hook keeps the place it has
             List<String> added = new ArrayList<>(a.added());
             added.add(a.next());
@@ -394,11 +476,12 @@ public final class CoremodHookDiscovery {
     }
 
     /**
-     * Whether two versions of a class are the same for everything the scan reads: super class, interfaces, fields (name, descriptor, access) and methods
+     * Whether two versions of a class are the same for everything the scan reads: super class, interfaces, added annotations, fields (name, descriptor, access) and methods
      * (name, descriptor, access, instruction text). Constant pool order, debug info and frames do not count.
      */
     public static boolean sameStructure(ClassNode a, ClassNode b) {
         if (!java.util.Objects.equals(a.superName, b.superName) || a.access != b.access || !new java.util.HashSet<>(a.interfaces).equals(new java.util.HashSet<>(b.interfaces))) return false;
+        if (!annotations(a, b).isEmpty()) return false;
         if (a.fields.size() != b.fields.size() || a.methods.size() != b.methods.size()) return false;
         Map<String, Integer> fields = new HashMap<>();
         a.fields.forEach(f -> fields.put(f.name + ":" + f.desc, f.access));

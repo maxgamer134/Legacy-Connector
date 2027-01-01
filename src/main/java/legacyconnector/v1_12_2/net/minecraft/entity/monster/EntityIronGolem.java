@@ -43,7 +43,8 @@ public class EntityIronGolem extends EntityGolem {
         e.mcc$local_homeCheckTimer = v;
     }
 
-    protected static final DataParameter<Byte> PLAYER_CREATED = EntityDataManager.createKey(EntityIronGolem.class, DataSerializers.BYTE);
+    protected static final DataParameter<Byte> PLAYER_CREATED =
+            org.kylebeep.legacyconnector.v1_12_2.entity.VanillaDataKey1122.same(EntityIronGolem.class, legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.BYTE, net.minecraft.world.entity.animal.IronGolem.class, "DATA_FLAGS_ID");
     private int attackTimer;
     private int holdRoseTick;
 

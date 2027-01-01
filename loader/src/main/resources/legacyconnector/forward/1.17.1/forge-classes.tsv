@@ -78,6 +78,7 @@ net/minecraftforge/fmllegacy/network/FMLStatusPing$Serializer	net/minecraftforge
 net/minecraftforge/fmllegacy/network/FMLLoginWrapper	net/minecraftforge/network/LoginWrapper	hand
 net/minecraftforge/fmllegacy/network/filters/FMLConnectionNetworkFilter	net/minecraftforge/network/filters/ForgeConnectionNetworkFilter	hand
 net/minecraftforge/fmllegacy/packs/ModFileResourcePack	net/minecraftforge/resource/PathResourcePack	hand
+net/minecraftforge/fmllegacy/packs/DelegatingResourcePack	net/minecraftforge/resource/DelegatingResourcePack	hand
 net/minecraftforge/fmllegacy/server/ServerLifecycleHooks	net/minecraftforge/server/ServerLifecycleHooks	hand
 net/minecraftforge/fmlserverevents/FMLServerAboutToStartEvent	net/minecraftforge/event/server/ServerAboutToStartEvent	hand
 net/minecraftforge/fmlserverevents/FMLServerStartedEvent	net/minecraftforge/event/server/ServerStartedEvent	hand

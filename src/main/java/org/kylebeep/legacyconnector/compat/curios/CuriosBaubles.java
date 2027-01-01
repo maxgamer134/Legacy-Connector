@@ -9,9 +9,9 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Supplier;
-import legacyconnector.v1_7_10.baubles.api.BaubleType;
 import legacyconnector.v1_7_10.baubles.api.IBauble;
-import legacyconnector.v1_7_10.baubles.api.expanded.IBaubleExpanded;
+import legacyconnector.v1_7_10.baubles.common.lib.ItemStackHelper;
+import legacyconnector.v1_7_10.baubles.common.lib.PlayerHandler;
 import legacyconnector.v1_7_10.net.minecraft.entity.EntityLivingBase;
 import legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayer;
 import legacyconnector.v1_7_10.net.minecraft.inventory.IInventory;
@@ -25,48 +25,23 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import top.theillusivec4.curios.api.CuriosApi;
 import top.theillusivec4.curios.api.SlotContext;
+import top.theillusivec4.curios.api.type.capability.ICurio;
 import top.theillusivec4.curios.api.type.capability.ICurioItem;
 import top.theillusivec4.curios.api.type.inventory.ICurioStacksHandler;
 
 /**
  * Baubles -> Curios bridge. Legacy items implementing {@link IBauble} become curios for the slot matching their
- * bauble type, players get the slots Baubles had (amulet, two rings, belt), and {@code BaublesApi.getBaubles} is a
- * view over those Curios slots. Callers must check {@code ModList.isLoaded("curios")} before touching this class:
+ * bauble type, players get the slots Baubles had (amulet, two rings, belt) and those mods asked Baubles Expanded for
+ * ({@link BaubleSlotLayout}), and {@code BaublesApi.getBaubles} is a view over those Curios slots. Callers must check {@code ModList.isLoaded("curios")} before touching this class:
  * loading it links against the Curios API.
  */
 public final class CuriosBaubles {
     private static final Logger LOG = LoggerFactory.getLogger("LegacyConnector/Curios");
-    /** By BaubleType ordinal. */
-    private static final String[] SLOT = {"ring", "necklace", "belt", "curio", "head", "body", "charm"};
-    /** Legacy Baubles inventory slot -> Curios slot id and index (Baubles' four slots, then Baubles Expanded's head, body, charm, trinket). */
-    private static final String[] INV_ID = {"necklace", "ring", "ring", "belt", "head", "body", "charm", "curio"};
-    private static final int[] INV_INDEX = {0, 0, 1, 0, 0, 0, 0, 0};
+    /** Slots Curios has itself, with one place each, and gives nobody by default. */
+    private static final Set<String> CURIOS_OWN = Set.of("back", "belt", "body", "bracelet", "charm", "curio", "hands", "head", "necklace", "ring");
 
-    /** The Curios slot ids an item may be worn in: its Baubles Expanded type names when it has them, else its {@link BaubleType}; {@code UNIVERSAL} takes any. */
-    static Set<String> slotsOf(IBauble bauble, ItemStack stack) {
-        Set<String> out = new LinkedHashSet<>();
-        if (bauble instanceof IBaubleExpanded expanded) {
-            String[] names = expanded.getBaubleTypes(stack);
-            if (names != null) for (String n : names) addName(out, n);
-        }
-        if (out.isEmpty()) {
-            BaubleType type = bauble.getBaubleType(stack);
-            if (type == BaubleType.UNIVERSAL) out.addAll(java.util.List.of(SLOT));
-            else if (type != null && type.ordinal() < SLOT.length) out.add(SLOT[type.ordinal()]);
-        }
-        return out;
-    }
-
-    private static void addName(Set<String> out, String name) {
-        if (name == null) return;
-        switch (name) {
-            case "amulet" -> out.add("necklace");
-            case "universal" -> out.addAll(java.util.List.of(SLOT));
-            case "ring", "belt", "head", "body", "charm" -> out.add(name);
-            case "trinket" -> out.add("curio");
-            default -> { }
-        }
-    }
+    /** Server side: whom Curios' calls still have to reach. */
+    private static final WornTold TOLD = new WornTold();
 
     private CuriosBaubles() {}
 
@@ -91,7 +66,7 @@ public final class CuriosBaubles {
             for (var e : legacy.mcc$variants.entrySet()) {
                 Set<String> slots;
                 try {
-                    slots = slotsOf(bauble, new ItemStack(legacy, 1, e.getKey()));
+                    slots = BaubleSlotLayout.now().slotsOf(bauble, new ItemStack(legacy, 1, e.getKey()));
                 } catch (RuntimeException ex) {
                     continue;
                 }
@@ -107,15 +82,18 @@ public final class CuriosBaubles {
             tag.add("values", values);
             put(out, "data/curios/tags/item/" + e.getKey() + ".json", tag);
         }
-        JsonObject ring = new JsonObject();
-        ring.addProperty("size", 2); // Baubles had two ring slots
-        put(out, "data/legacyconnector/curios/slots/ring.json", ring);
+        BaubleSlotLayout.now().sizes().forEach((id, size) -> {
+            // Baubles had two ring slots, and mods ask for more and for kinds of their own
+            boolean known = CURIOS_OWN.contains(id);
+            if (known && size == 1) return;
+            SlotFiles.put(out, id, size, !known);
+        });
         JsonObject entities = new JsonObject();
         JsonArray ents = new JsonArray();
         ents.add("player");
         entities.add("entities", ents);
         JsonArray slots = new JsonArray();
-        for (String s : SLOT) slots.add(s);
+        BaubleSlotLayout.now().sizes().keySet().forEach(slots::add);
         entities.add("slots", slots);
         put(out, "data/legacyconnector/curios/entities/legacy_baubles.json", entities);
     }
@@ -125,16 +103,19 @@ public final class CuriosBaubles {
         out.put(path, () -> bytes);
     }
 
+    /** The player's slots themselves: reading gives the worn stack, writing calls no bauble ({@code InventoryBaubles} does that, as in Baubles). */
     public static IInventory inventory(EntityPlayer player) {
         return new BaublesInventory(player);
     }
 
     /** Puts a stack into the Curios slot that stands for Baubles slot {@code slot}, if the player has it and it is empty. */
     public static boolean wear(LivingEntity player, int slot, net.minecraft.world.item.ItemStack stack) {
-        if (slot < 0 || slot >= INV_ID.length) return false;
-        var handler = CuriosApi.getCuriosInventory(player).flatMap(h -> h.getStacksHandler(INV_ID[slot])).orElse(null);
-        if (handler == null || INV_INDEX[slot] >= handler.getStacks().getSlots() || !handler.getStacks().getStackInSlot(INV_INDEX[slot]).isEmpty()) return false;
-        handler.getStacks().setStackInSlot(INV_INDEX[slot], stack);
+        BaubleSlotLayout layout = BaubleSlotLayout.now();
+        if (slot < 0 || slot >= layout.size()) return false;
+        int index = layout.index(slot);
+        var handler = CuriosApi.getCuriosInventory(player).flatMap(h -> h.getStacksHandler(layout.id(slot))).orElse(null);
+        if (handler == null || index >= handler.getStacks().getSlots() || !handler.getStacks().getStackInSlot(index).isEmpty()) return false;
+        handler.getStacks().setStackInSlot(index, stack);
         return true;
     }
 
@@ -142,30 +123,85 @@ public final class CuriosBaubles {
         return EntityBridge.wrap(entity) instanceof EntityLivingBase l ? l : null;
     }
 
-    private record BaubleCurio(IBauble bauble) implements ICurioItem {
+    /** Curios calls the baubles on the server only; the clients hear of it through Baubles' own message. */
+    private static void tellClients(EntityLivingBase wearer, SlotContext ctx) {
+        if (!(wearer instanceof EntityPlayer player)) return;
+        int slot = BaubleSlotLayout.now().slot(ctx.identifier(), ctx.index());
+        if (slot >= 0) PlayerHandler.getPlayerBaubles(player).syncSlotToClients(slot);
+    }
+
+    /** What the player wears now is on already: Curios, which calls "equip" for everything a player comes in with, reaches no bauble with it. */
+    public static void settle(EntityPlayer player) {
+        if (!(player.mcc$entity() instanceof LivingEntity wearer)) return;
+        BaubleSlotLayout layout = BaubleSlotLayout.now();
+        IInventory slots = inventory(player);
+        for (int i = 0; i < layout.size(); i++) TOLD.settle(wearer, key(layout.id(i), layout.index(i)), ItemStack.mcc$toModern(slots.getStackInSlot(i)));
+    }
+
+    /** On a client: the slot holds {@code now}. The bauble the client knew there is taken off, the new one put on. */
+    public static void changed(EntityPlayer player, int slot, ItemStack now) {
+        BaubleSlotLayout layout = BaubleSlotLayout.now();
+        if (slot < 0 || slot >= layout.size() || !(player.mcc$entity() instanceof LivingEntity wearer)) return;
+        ClientBaubles.changed(TOLD, wearer, key(layout.id(slot), layout.index(slot)), inventory(player), slot, now, player, !PlayerHandler.getPlayerBaubles(player).blockEvents);
+    }
+
+    /** On a client: the player wears exactly this. Nothing is put on or taken off. */
+    public static void all(EntityPlayer player, Map<Integer, ItemStack> worn) {
+        IInventory slots = inventory(player);
+        for (int i = 0; i < slots.getSizeInventory(); i++) slots.setInventorySlotContents(i, worn.get(i));
+        settle(player);
+    }
+
+    /** On a client: the player goes on as another object. */
+    static void moved(LivingEntity from, LivingEntity to) {
+        TOLD.move(from, to);
+    }
+
+    /** What {@link #TOLD} calls a Curios slot. */
+    private static String key(String id, int index) {
+        return id + ':' + index;
+    }
+
+    record BaubleCurio(IBauble bauble) implements ICurioItem {
         @Override
         public void curioTick(SlotContext ctx, net.minecraft.world.item.ItemStack stack) {
             EntityLivingBase e = legacy(ctx.entity());
-            if (e != null) bauble.onWornTick(ItemStack.mcc$wrap(stack), e);
+            if (e == null) return;
+            bauble.onWornTick(ItemStack.mcc$wrap(stack), e);
+            // a mod may have written into the slot array without calling anything
+            if (e instanceof EntityPlayer player) PlayerHandler.mcc$writeBack(player);
         }
 
         @Override
         public void onEquip(SlotContext ctx, net.minecraft.world.item.ItemStack prev, net.minecraft.world.item.ItemStack stack) {
             EntityLivingBase e = legacy(ctx.entity());
-            if (e != null) bauble.onEquipped(ItemStack.mcc$wrap(stack), e);
+            if (e == null || !TOLD.putOn(ctx.entity(), key(ctx.identifier(), ctx.index()), stack)) return;
+            bauble.onEquipped(ItemStack.mcc$wrap(stack), e);
+            tellClients(e, ctx);
         }
 
         @Override
         public void onUnequip(SlotContext ctx, net.minecraft.world.item.ItemStack next, net.minecraft.world.item.ItemStack stack) {
             EntityLivingBase e = legacy(ctx.entity());
-            if (e != null) bauble.onUnequipped(ItemStack.mcc$wrap(stack), e);
+            var worn = e == null ? null : TOLD.takenOff(ctx.entity(), key(ctx.identifier(), ctx.index()), next, stack);
+            if (worn == null) return;
+            bauble.onUnequipped(ItemStack.mcc$wrap(worn), e);
+            // another bauble in its place is put on next, and the message of that takes this one off
+            if (next.isEmpty() || !(ItemStack.mcc$wrap(next).getItem() instanceof IBauble)) tellClients(e, ctx);
+        }
+
+        /** Curios drops the worn stacks of a dead player itself; those the pack calls soul bound stayed on. */
+        @Override
+        public ICurio.DropRule getDropRule(SlotContext ctx, net.minecraft.world.damagesource.DamageSource source, boolean recentlyHit, net.minecraft.world.item.ItemStack stack) {
+            return !stack.isEmpty() && ItemStackHelper.isSoulBound(ItemStack.mcc$wrap(stack)) ? ICurio.DropRule.ALWAYS_KEEP
+                    : ICurioItem.super.getDropRule(ctx, source, recentlyHit, stack);
         }
 
         @Override
         public boolean canEquip(SlotContext ctx, net.minecraft.world.item.ItemStack stack) {
             ItemStack legacyStack = ItemStack.mcc$wrap(stack);
             EntityLivingBase e = legacy(ctx.entity());
-            return slotsOf(bauble, legacyStack).contains(ctx.identifier()) && (e == null || bauble.canEquip(legacyStack, e));
+            return BaubleSlotLayout.now().slotsOf(bauble, legacyStack).contains(ctx.identifier()) && (e == null || bauble.canEquip(legacyStack, e));
         }
 
         @Override
@@ -175,46 +211,62 @@ public final class CuriosBaubles {
         }
     }
 
-    /** Baubles' 4-slot player inventory as a view over the Curios slots. */
+    /** Baubles' player inventory as a view over the Curios slots. */
     private static final class BaublesInventory implements IInventory {
-        private final EntityPlayer player;
+        /** Weak: this is kept for the player ({@code PlayerHandler}). */
+        private final java.lang.ref.WeakReference<EntityPlayer> player;
+        /** Players come after the mods have started: it does not change any more. */
+        private final BaubleSlotLayout layout = BaubleSlotLayout.now();
 
         BaublesInventory(EntityPlayer player) {
-            this.player = player;
+            this.player = new java.lang.ref.WeakReference<>(player);
+        }
+
+        private LivingEntity wearer() {
+            EntityPlayer p = player.get();
+            return p != null && p.mcc$entity() instanceof LivingEntity living ? living : null;
         }
 
         private Optional<ICurioStacksHandler> handler(int slot) {
-            if (slot < 0 || slot >= INV_ID.length || !(player.mcc$entity() instanceof LivingEntity living)) return Optional.empty();
-            return CuriosApi.getCuriosInventory(living).flatMap(h -> h.getStacksHandler(INV_ID[slot]))
-                    .filter(h -> INV_INDEX[slot] < h.getSlots());
+            LivingEntity living = slot < 0 || slot >= layout.size() ? null : wearer();
+            if (living == null) return Optional.empty();
+            return CuriosApi.getCuriosInventory(living).flatMap(h -> h.getStacksHandler(layout.id(slot)))
+                    .filter(h -> layout.index(slot) < h.getSlots());
         }
 
         @Override
         public int getSizeInventory() {
-            return INV_ID.length;
+            return layout.size();
         }
 
         @Override
         public ItemStack getStackInSlot(int slot) {
-            return handler(slot).map(h -> ItemStack.mcc$wrap(h.getStacks().getStackInSlot(INV_INDEX[slot]))).orElse(null);
+            return handler(slot).map(h -> ItemStack.mcc$wrap(h.getStacks().getStackInSlot(layout.index(slot)))).orElse(null);
         }
 
         @Override
         public ItemStack decrStackSize(int slot, int amount) {
-            var h = handler(slot);
-            if (h.isEmpty()) return null;
-            net.minecraft.world.item.ItemStack taken = h.get().getStacks().extractItem(INV_INDEX[slot], amount, false);
-            return ItemStack.mcc$wrap(taken);
+            ItemStack held = getStackInSlot(slot);
+            if (held == null) return null;
+            if (ItemStack.mcc$get$stackSize(held) > amount) return held.splitStack(amount);
+            setInventorySlotContents(slot, null);
+            return held;
         }
 
         @Override
         public ItemStack getStackInSlotOnClosing(int slot) {
-            return null;
+            ItemStack held = getStackInSlot(slot);
+            if (held != null) setInventorySlotContents(slot, null);
+            return held;
         }
 
         @Override
         public void setInventorySlotContents(int slot, ItemStack stack) {
-            handler(slot).ifPresent(h -> h.getStacks().setStackInSlot(INV_INDEX[slot], ItemStack.mcc$toModern(stack)));
+            handler(slot).ifPresent(h -> {
+                int index = layout.index(slot);
+                h.getStacks().setStackInSlot(index, ItemStack.mcc$toModern(stack));
+                TOLD.settle(wearer(), key(layout.id(slot), index), h.getStacks().getStackInSlot(index));
+            });
         }
 
         @Override
@@ -251,7 +303,7 @@ public final class CuriosBaubles {
 
         @Override
         public boolean isItemValidForSlot(int slot, ItemStack stack) {
-            return slot >= 0 && slot < INV_ID.length && stack != null && stack.getItem() instanceof IBauble b && slotsOf(b, stack).contains(INV_ID[slot]);
+            return slot >= 0 && slot < layout.size() && stack != null && stack.getItem() instanceof IBauble b && layout.slotsOf(b, stack).contains(layout.id(slot));
         }
     }
 }

@@ -66,7 +66,9 @@ public final class CoremodSitesClient {
      * loads it (behind the player's: they win over everything). Value: the list.
      */
     public static final Site RESOURCE_PACKS = CoremodSites.site("resource packs refreshed", new Class<?>[] {java.util.ArrayList.class},
-            MC + "func_110436_a()V#after:astore 1");
+            MC + "func_110436_a()V#after:astore 1",
+            // a hook given the list right where it is made (it keeps a copy on the stack)
+            MC + "func_110436_a()V#after:invokestatic com/google/common/collect/Lists.newArrayList(Ljava/lang/Iterable;)Ljava/util/ArrayList;");
     public static final Site RESOURCE_PACKS_FORCED = CoremodSites.site("resource packs loaded", new Class<?>[] {java.util.ArrayList.class},
             MC + "func_110436_a()V#after:getfield net/minecraft/client/Minecraft.field_110451_am Lnet/minecraft/client/resources/IReloadableResourceManager;");
 

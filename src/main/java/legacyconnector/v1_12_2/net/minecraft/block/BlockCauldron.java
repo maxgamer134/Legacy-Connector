@@ -133,7 +133,7 @@ public class BlockCauldron extends Block {
     public void fillWithRain(World worldIn, BlockPos pos) {
         if (worldIn.rand.nextInt(20) != 1) return;
         float temp = worldIn.getBiome(pos).getTemperature(pos);
-        if (temp < 0.15F) return;
+        if (worldIn.getBiomeProvider().getTemperatureAtHeight(temp, pos.getY()) < 0.15F) return;
         IBlockState state = worldIn.getBlockState(pos);
         int level = mcc$level(worldIn, pos, state);
         if (level < 3) setWaterLevel(worldIn, pos, state, level + 1);

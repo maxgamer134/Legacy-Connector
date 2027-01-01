@@ -31,7 +31,8 @@ public class EntityParrot extends EntityShoulderRiding {
         return mcc$entity instanceof net.minecraft.world.entity.animal.Parrot m ? m : null;
     }
 
-    private static final DataParameter<Integer> VARIANT = EntityDataManager.createKey(EntityParrot.class, DataSerializers.VARINT);
+    private static final DataParameter<Integer> VARIANT =
+            org.kylebeep.legacyconnector.v1_12_2.entity.VanillaDataKey1122.same(EntityParrot.class, legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.VARINT, net.minecraft.world.entity.animal.Parrot.class, "DATA_VARIANT_ID");
     public float flap;
     public float flapSpeed;
     public float oFlapSpeed;

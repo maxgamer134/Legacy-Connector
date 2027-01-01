@@ -20,6 +20,19 @@ public class InventoryBasic implements IInventory {
         this.inventoryContents = new ItemStack[slots];
     }
 
+    /**
+     * The game's own container behind this inventory, for an entity of the game whose class held one: what is read is what the entity has now, what is
+     * written is the entity's. Null: this inventory holds its stacks itself.
+     */
+    protected net.minecraft.world.Container mcc$live() {
+        return null;
+    }
+
+    /** The title such an inventory has while no mod gave it another. */
+    protected String mcc$liveName() {
+        return null;
+    }
+
     public void func_110134_a(IInvBasic listener) {
         if (field_70480_d == null) field_70480_d = new ArrayList<>();
         field_70480_d.add(listener);
@@ -31,11 +44,20 @@ public class InventoryBasic implements IInventory {
 
     @Override
     public ItemStack getStackInSlot(int slot) {
+        var live = mcc$live();
+        if (live != null) return slot >= 0 && slot < live.getContainerSize() ? ItemStack.mcc$wrap(live.getItem(slot)) : null;
         return slot >= 0 && slot < inventoryContents.length ? inventoryContents[slot] : null;
     }
 
     @Override
     public ItemStack decrStackSize(int slot, int amount) {
+        var live = mcc$live();
+        if (live != null) {
+            var taken = live.removeItem(slot, amount);
+            if (taken.isEmpty()) return null;
+            markDirty();
+            return ItemStack.mcc$wrap(taken);
+        }
         if (inventoryContents[slot] == null) return null;
         ItemStack out;
         if (inventoryContents[slot].mcc$count() <= amount) {
@@ -51,6 +73,11 @@ public class InventoryBasic implements IInventory {
 
     @Override
     public ItemStack getStackInSlotOnClosing(int slot) {
+        var live = mcc$live();
+        if (live != null) {
+            var taken = live.removeItemNoUpdate(slot);
+            return taken.isEmpty() ? null : ItemStack.mcc$wrap(taken);
+        }
         if (inventoryContents[slot] == null) return null;
         ItemStack out = inventoryContents[slot];
         inventoryContents[slot] = null;
@@ -59,24 +86,31 @@ public class InventoryBasic implements IInventory {
 
     @Override
     public void setInventorySlotContents(int slot, ItemStack stack) {
-        inventoryContents[slot] = stack;
-        if (stack != null && stack.mcc$count() > getInventoryStackLimit()) stack.mcc$setCount(getInventoryStackLimit());
+        var live = mcc$live();
+        if (live == null) inventoryContents[slot] = stack;
+        else live.setItem(slot, stack == null ? net.minecraft.world.item.ItemStack.EMPTY : ItemStack.mcc$toModern(stack));
+        if (stack != null && stack.mcc$count() > getInventoryStackLimit()) {
+            stack.mcc$setCount(getInventoryStackLimit());
+            if (live != null) live.getItem(slot).setCount(getInventoryStackLimit()); // it may hold a copy
+        }
         markDirty();
     }
 
     @Override
     public int getSizeInventory() {
-        return slotsCount;
+        var live = mcc$live();
+        return live != null ? live.getContainerSize() : slotsCount;
     }
 
     @Override
     public String getInventoryName() {
-        return inventoryTitle;
+        String live = hasCustomName ? null : mcc$liveName();
+        return live != null ? live : inventoryTitle;
     }
 
     @Override
     public boolean hasCustomInventoryName() {
-        return hasCustomName;
+        return hasCustomName || mcc$liveName() != null;
     }
 
     public void func_110133_a(String title) {
@@ -91,6 +125,8 @@ public class InventoryBasic implements IInventory {
 
     @Override
     public void markDirty() {
+        var live = mcc$live();
+        if (live != null) live.setChanged();
         if (field_70480_d != null) for (IInvBasic l : new ArrayList<>(field_70480_d)) l.onInventoryChanged(this);
     }
 

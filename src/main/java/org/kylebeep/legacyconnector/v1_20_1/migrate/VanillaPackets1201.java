@@ -22,6 +22,7 @@ import net.minecraft.network.protocol.game.GameProtocols;
 import net.minecraft.network.protocol.handshake.HandshakeProtocols;
 import net.minecraft.network.protocol.login.LoginProtocols;
 import net.minecraft.network.protocol.status.StatusProtocols;
+import org.kylebeep.legacyconnector.util.Declared;
 
 /**
  * A vanilla packet written into and read from a mod's own buffer by its 1.19.2/1.20.1 numeric id ({@code ConnectionProtocol.getProtocolForPacket},
@@ -129,7 +130,7 @@ public final class VanillaPackets1201 {
             failure = e;
         }
         try {
-            Method own = packet.getClass().getMethod("write", FriendlyByteBuf.class);
+            Method own = Declared.publicMethod(packet.getClass(), "write", FriendlyByteBuf.class);
             own.invoke(packet, buf);
         } catch (ReflectiveOperationException e) {
             throw failure;

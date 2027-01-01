@@ -223,4 +223,84 @@ class MixinAddedMembers1201Test implements Opcodes {
         assertTrue(st.dropped.get(0).contains("LegacyTagCollection1152"), st.dropped.toString());
         assertFalse(Mixin1201.isMixin(tags));
     }
+
+    // ---- methods the layer puts back (E rows)
+
+    private static final String ARMOR = "net/minecraft/client/renderer/entity/layers/HumanoidArmorLayer";
+    private static final String RESOURCE = "(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/entity/EquipmentSlot;"
+            + "Ljava/lang/String;)Lnet/minecraft/resources/ResourceLocation;";
+    private static final String MODEL = "(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;IZLnet/minecraft/client/model/Model;"
+            + "FFFLnet/minecraft/resources/ResourceLocation;)V";
+
+    /** A mixin of the armor layer with its own plain copies of two Forge methods, called where it draws its own armour. */
+    @Test
+    void ownCopyOfAPutBackMethodGetsItsOwnName() {
+        ClassNode layer = mixin("m/ArmorMixin", ARMOR);
+        MethodNode texture = method(layer, ACC_PUBLIC, "getArmorResource", RESOURCE), model = method(layer, ACC_PRIVATE, "renderModel", MODEL);
+        MethodInsnNode asks = call(layer, INVOKEVIRTUAL, "m/ArmorMixin", "getArmorResource", RESOURCE), draws = call(layer, INVOKEVIRTUAL, "m/ArmorMixin", "renderModel", MODEL);
+        assertEquals(2, run(Map.of(), Set.of(), layer), notes.toString());
+        assertEquals("getArmorResource$lc$ArmorMixin", texture.name);
+        assertEquals(texture.name, asks.name);
+        assertEquals("renderModel$lc$ArmorMixin", model.name);
+        assertEquals(model.name, draws.name);
+    }
+
+    /** Mixins that mean the put-back method itself keep its name: an overwrite, an injection, a value modifier, a shadow, a copy that nothing calls. */
+    @Test
+    void whatMeansThePutBackMethodStays() {
+        for (String mark : List.of("Overwrite", "Shadow", "injection/Inject")) {
+            ClassNode layer = mixin("m/ArmorMixin", ARMOR);
+            MethodNode m = method(layer, ACC_PUBLIC, "getArmorResource", RESOURCE, mark);
+            MethodInsnNode c = call(layer, INVOKEVIRTUAL, "m/ArmorMixin", "getArmorResource", RESOURCE);
+            assertEquals(0, run(Map.of(), Set.of(), layer), mark + notes);
+            assertEquals("getArmorResource", m.name, mark);
+            assertEquals("getArmorResource", c.name, mark);
+        }
+        ClassNode value = mixin("m/ArmorMixin", ARMOR);
+        MethodNode m = method(value, ACC_PRIVATE, "getArmorResource", RESOURCE);
+        m.visibleAnnotations.add(new AnnotationNode("Lcom/llamalad7/mixinextras/injector/ModifyReturnValue;"));
+        call(value, INVOKEVIRTUAL, "m/ArmorMixin", "getArmorResource", RESOURCE);
+        assertEquals(0, run(Map.of(), Set.of(), value), notes.toString());
+        ClassNode plain = mixin("m/ArmorMixin", ARMOR);
+        method(plain, ACC_PUBLIC, "getArmorResource", RESOURCE);
+        assertEquals(0, run(Map.of(), Set.of(), plain), notes.toString());
+    }
+
+    /** What Forge declared in an interface is an answer the game asks the class for, also when the mod asks itself; {@code @Unique} says it is not. */
+    @Test
+    void anAnswerForgeAskedForStays() {
+        String furnace = "net/minecraft/world/level/block/entity/AbstractFurnaceBlockEntity";
+        ClassNode own = mixin("m/FurnaceMixin", furnace);
+        MethodNode m = method(own, ACC_PUBLIC, "invalidateCaps", "()V");
+        call(own, INVOKEVIRTUAL, "m/FurnaceMixin", "invalidateCaps", "()V");
+        assertEquals(0, run(Map.of(), Set.of(), own), notes.toString());
+        assertEquals("invalidateCaps", m.name);
+        ClassNode unique = mixin("m/FurnaceMixin", furnace);
+        MethodNode u = method(unique, ACC_PUBLIC, "invalidateCaps", "()V", "Unique");
+        assertEquals(1, run(Map.of(), Set.of(), unique), notes.toString());
+        assertEquals("invalidateCaps$lc$FurnaceMixin", u.name);
+    }
+
+    /** The rule holds for every method the layer puts back: called by the mod itself, a plain copy leaves the put-back alone unless its row says override. */
+    @Test
+    void everyPutBackMethodIsSafeFromACopy() throws Exception {
+        int rows = 0, answers = 0;
+        String table;
+        try (var in = MixinAddedMembers1201.class.getResourceAsStream("/legacyconnector/forward/1.20.1/mixin-targets.tsv")) {
+            table = new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        }
+        for (String line : table.split("\\R")) {
+            String[] f = line.split("\t");
+            if (!f[0].equals("E") || f[2].startsWith("lc$") || !McMembers1201.hasClass(f[1]) || McMembers1201.get(f[1]).methods().contains(f[2] + f[3])) continue;
+            boolean isStatic = f[4].trim().equals("static"), override = line.contains(" override");
+            ClassNode n = mixin("m/CopyMixin", f[1]);
+            MethodNode m = method(n, isStatic ? ACC_PRIVATE | ACC_STATIC : ACC_PUBLIC, f[2], f[3]);
+            call(n, isStatic ? INVOKESTATIC : INVOKEVIRTUAL, "m/CopyMixin", f[2], f[3]);
+            run(Map.of(), Set.of(), n);
+            assertEquals(override ? f[2] : f[2] + "$lc$CopyMixin", m.name, line);
+            rows++;
+            if (override) answers++;
+        }
+        assertTrue(rows > 100 && answers > 0, rows + " rows, " + answers + " answers");
+    }
 }

@@ -9,7 +9,6 @@ import com.mojang.serialization.JsonOps;
 import com.simibubi.create.content.processing.recipe.HeatCondition;
 import com.simibubi.create.content.processing.recipe.ProcessingRecipe;
 import com.simibubi.create.content.processing.recipe.ProcessingRecipeParams;
-import com.simibubi.create.content.processing.recipe.StandardProcessingRecipe;
 import com.simibubi.create.foundation.recipe.IRecipeTypeInfo;
 import io.netty.buffer.Unpooled;
 import java.util.ArrayList;
@@ -152,9 +151,8 @@ class ProcessingRecipes1201Test {
         return RegistryOps.create(JsonOps.INSTANCE, MigrateContext.registries());
     }
 
-    @SuppressWarnings("unchecked")
-    private static StandardProcessingRecipe.Serializer<Charging> serializer() {
-        return LegacyProcessingRecipeSerializer.of((StandardProcessingRecipe.Factory<Charging>) Charging::new);
+    private static LegacyProcessingRecipeSerializer<Charging> serializer() {
+        return new LegacyProcessingRecipeSerializer<>(Charging::new);
     }
 
     private static void check(Charging r) {
@@ -186,6 +184,27 @@ class ProcessingRecipes1201Test {
         assertEquals(4000, json.get("energy_needed").getAsInt());
         assertEquals(80, json.get("processingTime").getAsInt());
         check(s.codec().codec().parse(ops(), json).getOrThrow());
+    }
+
+    /** The same recipe as the data converter or a 1.21.1 pack writes it. */
+    @Test
+    void theNewFormIsReadToo() {
+        check(serializer().codec().codec().parse(ops(), JsonParser.parseString("""
+                {"type": "addon:charging", "energy_needed": 4000, "processing_time": 80, "heat_requirement": "superheated",
+                 "ingredients": [{"item": "minecraft:stick"}, {"type": "neoforge:single", "fluid": "minecraft:water", "amount": 250}],
+                 "results": [{"id": "minecraft:diamond", "count": 3, "chance": 0.5, "components": {"minecraft:custom_data": "{a:1}"}},
+                             {"id": "minecraft:lava", "amount": 100}]}""")).getOrThrow());
+    }
+
+    @Test
+    void theRecipeKnowsItsId() {
+        ResourceLocation id = ResourceLocation.fromNamespaceAndPath("addon", "charging/diamond");
+        assertEquals(id, ((Charging) serializer().fromJson(id, JsonParser.parseString(JSON).getAsJsonObject())).getId());
+    }
+
+    @Test
+    void aMissingValueOfItsOwnFailsTheRecipeOnly() {
+        assertTrue(serializer().codec().codec().parse(ops(), JsonParser.parseString(JSON.replace("energy_needed", "other"))).isError());
     }
 
     /** Create 1.20.1 wrote {@code fluid}, {@code nbt} and {@code amount}, and no type. */

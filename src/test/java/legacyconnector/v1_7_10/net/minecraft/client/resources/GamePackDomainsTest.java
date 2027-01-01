@@ -74,7 +74,8 @@ class GamePackDomainsTest {
         LegacyResourcePacks.DEFAULT_PACKS.add(a);
         SimpleReloadableResourceManager game = new LegacySprites.ModResources();
         assertEquals(0, a.asked, "nobody looked yet");
-        assertEquals(Set.of("alpha", "shared"), game.domainResourceManagers.keySet());
+        assertEquals(Set.of("minecraft", "alpha", "shared"), game.domainResourceManagers.keySet());
+        assertEquals(List.of(DefaultResourcePack.mcc$INSTANCE), packs(game.domainResourceManagers.get("minecraft")), "the game's own assets");
         assertEquals(List.of(a), packs(game.domainResourceManagers.get("alpha")));
         LegacyResourcePacks.DEFAULT_PACKS.add(b);
         assertEquals(List.of(a, b), packs(game.domainResourceManagers.get("shared")), "a pack that came since");

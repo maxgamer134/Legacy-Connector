@@ -1130,7 +1130,9 @@ public final class SoftLink1201 implements Opcodes {
                     CallAdapter1201.Conv conv = nd == null ? null : CallAdapter1201.fieldConv(Type.getType(fi.desc), Type.getType(nd), read, adapterLookup);
                     if (conv != null) {
                         String sym = fi.owner + "." + fi.name + ":" + fi.desc;
-                        CallAdapter1201.applyField(m, fi, nd, conv);
+                        Type old = Type.getType(fi.desc);
+                        CallAdapter1201.applyField(m, fi, nd, conv, read && conv == CallAdapter1201.Conv.UNWRAP_HOLDER
+                                ? CallAdapter1201.readAs(old, NativeClasses1201.holds(fi.owner, fi.name), adapterLookup) : old);
                         stats.adapted.add("field " + sym + " -> " + nd + " (" + conv.name().toLowerCase(java.util.Locale.ROOT) + ")");
                         stats.sites++;
                         changes++;

@@ -37,9 +37,13 @@ public final class SignedJars {
     }
 
     public static Path unsigned(Path dir, String name) throws IOException {
+        return unsigned(dir, name, CLASS);
+    }
+
+    public static Path unsigned(Path dir, String name, String mainClass) throws IOException {
         Path jar = dir.resolve(name);
         try (var out = new ZipOutputStream(Files.newOutputStream(jar))) {
-            out.putNextEntry(new ZipEntry(CLASS));
+            out.putNextEntry(new ZipEntry(mainClass));
             out.write(new byte[] {1, 2, 3});
             out.putNextEntry(new ZipEntry("example/Other.class"));
             out.write(new byte[] {4});

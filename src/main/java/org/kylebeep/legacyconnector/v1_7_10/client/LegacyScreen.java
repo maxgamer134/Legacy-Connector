@@ -26,6 +26,16 @@ public class LegacyScreen extends Screen implements ScreenGuard.Host {
         return legacy;
     }
 
+    /**
+     * What 1.7.10 gave its screens for the smooth part of a movement: how far the tick under way is ({@code timer.renderPartialTicks}, 0 to 1), which they add
+     * to what they count in {@code updateScreen}. Since 1.12 a screen gets the length of the frame instead. {@code given} counts where no game runs.
+     */
+    static float partialTicks(float given) {
+        var game = net.minecraft.client.Minecraft.getInstance();
+        var timer = game == null ? null : game.getTimer();
+        return timer == null ? given : timer.getGameTimeDeltaPartialTick(true); // screens tick while the world is frozen
+    }
+
     @Override
     protected void init() {
         failed = !ScreenGuard.run(this, () -> legacy.setWorldAndResolution(Minecraft.getMinecraft(), width, height));
@@ -39,7 +49,7 @@ public class LegacyScreen extends Screen implements ScreenGuard.Host {
         // 1.7.10's screen depth state: cleared depth, depth test on (see RenderContext.mcc$beginScreenDepth)
         RenderContext.mcc$beginScreenDepth();
         try {
-            failed = !ScreenGuard.run(this, () -> legacy.drawScreen(mouseX, mouseY, partialTick));
+            failed = !ScreenGuard.run(this, () -> legacy.drawScreen(mouseX, mouseY, partialTicks(partialTick)));
         } finally {
             RenderContext.end();
             com.mojang.blaze3d.systems.RenderSystem.enableDepthTest();
@@ -91,7 +101,7 @@ public class LegacyScreen extends Screen implements ScreenGuard.Host {
     @Override
     public boolean keyPressed(int key, int scanCode, int modifiers) {
         int legacyKey = LegacyKeys.toLegacy(key);
-        if (legacyKey != 0 && !keyPairing.press(key, legacyKey, modifiers, this::sendKey)) SingleWorldUse.input(legacy, () -> legacy.mcc$input.key(() -> legacy.mcc$keyTyped('\0', legacyKey)));
+        if (legacyKey != 0 && !keyPairing.press(key, legacyKey, modifiers, this::sendKey)) SingleWorldUse.input(legacy, () -> legacy.mcc$input.key(() -> legacy.mcc$keyTyped(org.kylebeep.legacyconnector.core.input.KeyCharacters.control(key), legacyKey)));
         return true;
     }
 

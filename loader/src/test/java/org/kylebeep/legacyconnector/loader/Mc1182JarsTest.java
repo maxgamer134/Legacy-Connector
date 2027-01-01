@@ -1,6 +1,7 @@
 package org.kylebeep.legacyconnector.loader;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -94,6 +95,7 @@ class Mc1182JarsTest {
         assertEquals("1.18.1", j.sourceVersionDetail);
         var provenance = com.google.gson.JsonParser.parseString(new String(Provenance.json(j, "test", 1), StandardCharsets.UTF_8)).getAsJsonObject();
         assertEquals("1.18.1", provenance.get("sourceVersionDetail").getAsString());
+        assertFalse(provenance.has("modLoader"), "a Forge jar");
     }
 
     @Test

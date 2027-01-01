@@ -75,6 +75,19 @@ public class LegacyModConfig {
         return r == null ? null : r.getLoadedConfig();
     }
 
+    /**
+     * Forge's {@code getConfigData()}: the loaded data, as the {@code CommentedFileConfig} Forge kept (null while nothing is loaded). A subclass may
+     * override it; the layer asks the mod's object ({@code RoundCompat.getConfigData}).
+     */
+    public com.electronwill.nightconfig.core.CommentedConfig getConfigData() {
+        return org.kylebeep.legacyconnector.v1_20_1.migrate.ForgeConfigInternals1201.dataOf(backing());
+    }
+
+    /** Forge's {@code save()}: the loaded data is written to its file. */
+    public void save() {
+        org.kylebeep.legacyconnector.v1_20_1.migrate.ForgeConfigInternals1201.save(getLoadedConfig());
+    }
+
     private ModConfig backing() {
         ModConfig r = real;
         return r != null ? r : detached;

@@ -13,7 +13,6 @@ import legacyconnector.v1_12_2.net.minecraft.util.math.AxisAlignedBB;
 import legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos;
 import legacyconnector.v1_12_2.net.minecraft.world.IBlockAccess;
 import legacyconnector.v1_12_2.net.minecraft.world.World;
-import legacyconnector.v1_12_2.net.minecraftforge.common.EnumPlantType;
 import legacyconnector.v1_12_2.net.minecraftforge.common.IPlantable;
 
 /** 1.12.2 farmland: moisture 0-7 (metadata), wet within four blocks of water, dries back to dirt with nothing planted. */
@@ -94,12 +93,6 @@ public class BlockFarmland extends Block {
             }
         }
         return false;
-    }
-
-    /** Crops and stems grow on farmland. */
-    @Override
-    public boolean canSustainPlant(IBlockState state, IBlockAccess world, BlockPos pos, EnumFacing direction, IPlantable plantable) {
-        return plantable.getPlantType(world, pos.offset(direction)) == EnumPlantType.Crop || super.canSustainPlant(state, world, pos, direction, plantable);
     }
 
     @Override

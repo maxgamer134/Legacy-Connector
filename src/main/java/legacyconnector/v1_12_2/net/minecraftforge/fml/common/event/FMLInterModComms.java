@@ -48,7 +48,7 @@ public class FMLInterModComms {
     }
 
     public static boolean sendFunctionMessage(String modId, String key, String functionClassName) {
-        return enqueue(modId, new IMCMessage(key, functionClassName));
+        return enqueue(modId, new IMCMessage(key, functionClassName, true));
     }
 
     private static boolean enqueue(String modId, IMCMessage message) {
@@ -151,11 +151,17 @@ public class FMLInterModComms {
     public static final class IMCMessage {
         public final String key;
         private final Object value;
+        private final boolean function;
         private String sender;
 
         IMCMessage(String key, Object value) {
+            this(key, value, false);
+        }
+
+        IMCMessage(String key, Object value, boolean function) {
             this.key = key;
             this.value = value;
+            this.function = function;
         }
 
         /** FML: {@code private void setSender(ModContainer)}. */
@@ -188,34 +194,22 @@ public class FMLInterModComms {
         }
 
         public boolean isFunctionMessage() {
-            return value instanceof java.util.function.Function<?, ?> || functionClass() != null;
+            return value instanceof java.util.function.Function<?, ?>; // as Forge: false for a function message, whose value is a name
         }
 
-        /** A function message names its class (the mod instantiates it on the receiving side). */
-        private Class<?> functionClass() {
-            if (!(value instanceof String name) || !key.toLowerCase(java.util.Locale.ROOT).contains("function") && !name.contains(".")) return null;
-            try {
-                Class<?> c = Class.forName(name, true, Thread.currentThread().getContextClassLoader());
-                return java.util.function.Function.class.isAssignableFrom(c) ? c : null;
-            } catch (ClassNotFoundException | LinkageError e) {
-                return null;
-            }
-        }
-
+        /** The function whose class a {@link #sendFunctionMessage function message} names, made here on the receiving side; empty for any other message. */
         @SuppressWarnings("unchecked")
         public <T, V> java.util.Optional<java.util.function.Function<T, V>> getFunctionValue(Class<T> inType, Class<V> outType) {
-            if (value instanceof java.util.function.Function<?, ?> f) return java.util.Optional.of((java.util.function.Function<T, V>) f);
-            Class<?> c = functionClass();
-            if (c != null) {
-                try {
-                    var ctor = Declared.constructor(c);
-                    ctor.setAccessible(true);
-                    return java.util.Optional.of((java.util.function.Function<T, V>) ctor.newInstance());
-                } catch (ReflectiveOperationException | RuntimeException | NoClassDefFoundError e) {
-                    // absent
-                }
+            if (!function) return java.util.Optional.empty();
+            try {
+                Class<?> c = Class.forName((String) value, true, Thread.currentThread().getContextClassLoader()).asSubclass(java.util.function.Function.class);
+                var ctor = Declared.constructor(c);
+                ctor.setAccessible(true);
+                return java.util.Optional.of((java.util.function.Function<T, V>) ctor.newInstance());
+            } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
+                legacyconnector.v1_12_2.net.minecraftforge.fml.common.FMLLog.log.info("The function of the message {} from {} could not be made: {}", key, sender, value, e);
+                return java.util.Optional.empty();
             }
-            return java.util.Optional.empty();
         }
 
         public Class<?> getMessageType() {

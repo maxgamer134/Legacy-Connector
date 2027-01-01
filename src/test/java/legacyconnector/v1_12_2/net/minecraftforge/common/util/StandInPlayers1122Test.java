@@ -39,7 +39,7 @@ class StandInPlayers1122Test {
 
     @BeforeEach
     void levelWithItsStandIn() throws Exception {
-        GameForTests.boot();
+        GameForTests.living(); // a player asks for its attributes
         level = BlocksLevel.of(Map.of()).withWorldData().withServer();
         var modern = Allocated.of(net.neoforged.neoforge.common.util.FakePlayer.class);
         Allocated.set(modern, net.minecraft.world.entity.Entity.class, "level", level);
@@ -47,13 +47,26 @@ class StandInPlayers1122Test {
         Allocated.set(modern, net.minecraft.world.entity.player.Player.class, "foodData", new net.minecraft.world.food.FoodData());
         Allocated.set(modern, net.minecraft.server.level.ServerPlayer.class, "server", level.getServer());
         players().put(level, new HashMap<>(Map.of(profile, modern)));
+        before = placing(own());
         MinecraftForge.EVENT_BUS.register(listener);
     }
+
+    /** The players made for {@code new FakePlayer}: a test has no server to make one in. */
+    private static Object placing(Object now) throws ReflectiveOperationException {
+        var field = LegacyFakePlayers.class.getDeclaredField("placing");
+        field.setAccessible(true);
+        Object before = field.get(null);
+        field.set(null, now);
+        return before;
+    }
+
+    private Object before;
 
     @AfterEach
     void forget() throws Exception {
         MinecraftForge.EVENT_BUS.unregister(listener);
         players().remove(level);
+        placing(before);
     }
 
     @SuppressWarnings("unchecked")
@@ -108,7 +121,21 @@ class StandInPlayers1122Test {
     void theGameKnowsTheModsObject() {
         var made = new FakePlayer(world(), profile) {};
         assertSame(made, org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122.wrap(made.mcc$entity));
-        assertSame(made, FakePlayerFactory.get(world(), profile));
+        assertSame(made, org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122.existing(made.mcc$entity));
+    }
+
+    /** Forge's constructor made a player each time; only its factory keeps one for a profile. */
+    @Test
+    void twoOfOneProfileAreTwo() {
+        var one = new FakePlayer(world(), profile) {};
+        var two = new FakePlayer(world(), profile) {};
+        org.junit.jupiter.api.Assertions.assertNotSame(one.mcc$entity, two.mcc$entity);
+        assertSame(one, org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122.wrap(one.mcc$entity));
+        assertSame(two, org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122.wrap(two.mcc$entity));
+        var kept = FakePlayerFactory.get(world(), profile);
+        org.junit.jupiter.api.Assertions.assertNotSame(one, kept);
+        org.junit.jupiter.api.Assertions.assertNotSame(two, kept);
+        assertSame(kept, FakePlayerFactory.get(world(), profile));
     }
 
     @Test

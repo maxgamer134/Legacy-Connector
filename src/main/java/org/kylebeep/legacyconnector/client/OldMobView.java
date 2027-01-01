@@ -51,6 +51,15 @@ public final class OldMobView {
         view = new View(new WeakReference<>(entity), eyes, headOfAnimals);
     }
 
+    /**
+     * Whether a rider's keys still move it while the game looks from {@code camera}: 1.7.10 copied them to the player whatever the view entity was
+     * ({@code EntityPlayerSP.updateEntityActionState}), and the server steers a mod's vehicle by them; 1.12.2 asked for the view entity as the game does now.
+     * A player on foot is left out: the game tells the server nothing of its steps while it looks from elsewhere.
+     */
+    public static boolean ridersKeysCount(Entity player, Entity camera) {
+        return view != null && !view.headOfAnimals && camera != null && view.entity.refersTo(camera) && player.isPassenger();
+    }
+
     static void onAngles(ViewportEvent.ComputeCameraAngles e) {
         if (view == null && !moved) return;
         Camera camera = e.getCamera();

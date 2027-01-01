@@ -27,7 +27,7 @@ public abstract class ChunkMapStructureSpacing1165Mixin {
     private ChunkGeneratorStructureState legacyconnector$structureGrids(ChunkGenerator generator, HolderLookup<StructureSet> sets, RandomState random,
             long seed, Operation<ChunkGeneratorStructureState> original) {
         ChunkGeneratorStructureState state = original.call(generator, sets, random, seed);
-        StructureSpacing1165.apply(level, state);
+        StructureSpacing1165.apply(level, generator, state);
         return state;
     }
 }

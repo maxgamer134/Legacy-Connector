@@ -53,6 +53,7 @@ class StartupClassesLinkWithoutModsTest {
             "LegacyConnector -> compat/curios/CuriosBaubles",
             "v1_7_10/Data1710 -> compat/curios/CuriosBaubles",
             "v1_7_10/Platform1710 -> compat/curios/CuriosBaubles",
+            "compat/curios/BaublesClient -> compat/curios/CuriosBaubles",
             "v1_12_2/Data1122 -> compat/curios/CuriosBaubles1122",
             "v1_12_2/Platform1122 -> compat/curios/CuriosBaubles1122",
             // LibraryCompat.init asks for the modern Forestry first, and everything below it is part of that bridge

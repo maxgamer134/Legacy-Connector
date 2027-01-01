@@ -1,8 +1,11 @@
 package org.kylebeep.legacyconnector.util;
 
+import java.lang.reflect.AccessibleObject;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
+import java.lang.reflect.Member;
 import java.lang.reflect.Method;
+import java.lang.reflect.Modifier;
 import java.util.function.Supplier;
 import org.spongepowered.asm.mixin.throwables.MixinError;
 
@@ -13,6 +16,10 @@ import org.spongepowered.asm.mixin.throwables.MixinError;
  * stopped the server; or a class of the client, which the loader refuses there with a {@link RuntimeException}. These methods answer the same as those of
  * {@link Class}, but throw a {@link NoClassDefFoundError} (cause: the other error) for both.
  * Every other error (out of memory, stack overflow, thread death) comes through as it is.
+ *
+ * <p>A public member of a class that is not public itself (package-private, or a private nested class) is handed out opened. The game and its libraries
+ * called such a class through an interface or a super class, where the visibility of the class never mattered; a reflective call is refused for it. A
+ * member that is not public itself stays as closed as {@link Class} hands it out.
  */
 public final class Declared {
     private Declared() {
@@ -20,13 +27,13 @@ public final class Declared {
 
     /** {@link Class#getDeclaredMethods()}. */
     public static Method[] methods(Class<?> owner) {
-        return ask(owner, owner::getDeclaredMethods);
+        return opened(ask(owner, owner::getDeclaredMethods));
     }
 
     /** {@link Class#getDeclaredMethod}. */
     public static Method method(Class<?> owner, String name, Class<?>... params) throws NoSuchMethodException {
         try {
-            return owner.getDeclaredMethod(name, params);
+            return opened(owner.getDeclaredMethod(name, params));
         } catch (MixinError e) {
             throw unloadable(owner, e);
         } catch (RuntimeException e) {
@@ -36,13 +43,13 @@ public final class Declared {
 
     /** {@link Class#getMethods()}. */
     public static Method[] publicMethods(Class<?> owner) {
-        return ask(owner, owner::getMethods);
+        return opened(ask(owner, owner::getMethods));
     }
 
     /** {@link Class#getMethod}. */
     public static Method publicMethod(Class<?> owner, String name, Class<?>... params) throws NoSuchMethodException {
         try {
-            return owner.getMethod(name, params);
+            return opened(owner.getMethod(name, params));
         } catch (MixinError e) {
             throw unloadable(owner, e);
         } catch (RuntimeException e) {
@@ -66,13 +73,13 @@ public final class Declared {
 
     /** {@link Class#getDeclaredConstructors()}. */
     public static Constructor<?>[] constructors(Class<?> owner) {
-        return ask(owner, owner::getDeclaredConstructors);
+        return opened(ask(owner, owner::getDeclaredConstructors));
     }
 
     /** {@link Class#getDeclaredConstructor}. */
     public static <T> Constructor<T> constructor(Class<T> owner, Class<?>... params) throws NoSuchMethodException {
         try {
-            return owner.getDeclaredConstructor(params);
+            return opened(owner.getDeclaredConstructor(params));
         } catch (MixinError e) {
             throw unloadable(owner, e);
         } catch (RuntimeException e) {
@@ -82,13 +89,13 @@ public final class Declared {
 
     /** {@link Class#getConstructors()}. */
     public static Constructor<?>[] publicConstructors(Class<?> owner) {
-        return ask(owner, owner::getConstructors);
+        return opened(ask(owner, owner::getConstructors));
     }
 
     /** {@link Class#getConstructor}. */
     public static <T> Constructor<T> publicConstructor(Class<T> owner, Class<?>... params) throws NoSuchMethodException {
         try {
-            return owner.getConstructor(params);
+            return opened(owner.getConstructor(params));
         } catch (MixinError e) {
             throw unloadable(owner, e);
         } catch (RuntimeException e) {
@@ -99,7 +106,18 @@ public final class Declared {
     /** {@link Class#getDeclaredField}. */
     public static Field field(Class<?> owner, String name) throws NoSuchFieldException {
         try {
-            return owner.getDeclaredField(name);
+            return opened(owner.getDeclaredField(name));
+        } catch (MixinError e) {
+            throw unloadable(owner, e);
+        } catch (RuntimeException e) {
+            throw refused(owner, e);
+        }
+    }
+
+    /** {@link Class#getField}. */
+    public static Field publicField(Class<?> owner, String name) throws NoSuchFieldException {
+        try {
+            return opened(owner.getField(name));
         } catch (MixinError e) {
             throw unloadable(owner, e);
         } catch (RuntimeException e) {
@@ -109,12 +127,23 @@ public final class Declared {
 
     /** {@link Class#getDeclaredFields()}. */
     public static Field[] fields(Class<?> owner) {
-        return ask(owner, owner::getDeclaredFields);
+        return opened(ask(owner, owner::getDeclaredFields));
     }
 
     /** {@link Class#getFields()}. */
     public static Field[] publicFields(Class<?> owner) {
-        return ask(owner, owner::getFields);
+        return opened(ask(owner, owner::getFields));
+    }
+
+    /** The member, opened when it is public and only its class is not (see the class comment). A class of the JDK may refuse: the member stays closed then. */
+    private static <T extends AccessibleObject & Member> T opened(T member) {
+        if (Modifier.isPublic(member.getModifiers()) && !Modifier.isPublic(member.getDeclaringClass().getModifiers())) member.trySetAccessible();
+        return member;
+    }
+
+    private static <T extends AccessibleObject & Member> T[] opened(T[] members) {
+        for (T member : members) opened(member);
+        return members;
     }
 
     private static <T> T ask(Class<?> owner, Supplier<T> question) {

@@ -34,8 +34,17 @@ public final class DimensionFolders {
 
     private DimensionFolders() {}
 
+    /** The running server; null also before there is a game: a coremod may empty a folder of its own while the class loaders are built. */
+    private static net.minecraft.server.MinecraftServer server() {
+        try {
+            return ServerLifecycleHooks.getCurrentServer();
+        } catch (NoClassDefFoundError noGameYet) {
+            return null;
+        }
+    }
+
     public static void cleanDirectory(File dir) throws IOException {
-        var server = ServerLifecycleHooks.getCurrentServer();
+        var server = server();
         File chunks = SaveFolders.storageOfPart(dir);
         var key = server == null ? null : dimensionOf(server, chunks, dir);
         if (key == null) {
@@ -48,7 +57,7 @@ public final class DimensionFolders {
     }
 
     public static void deleteDirectory(File dir) throws IOException {
-        var server = ServerLifecycleHooks.getCurrentServer();
+        var server = server();
         File chunks = SaveFolders.storageOfPart(dir);
         var key = server == null ? null : dimensionOf(server, chunks, dir);
         if (key != null) discard(server, key, chunks);
@@ -56,7 +65,7 @@ public final class DimensionFolders {
     }
 
     public static void forceDelete(File file) throws IOException {
-        var server = ServerLifecycleHooks.getCurrentServer();
+        var server = server();
         File chunks = SaveFolders.storageOfPart(file);
         var key = server == null ? null : dimensionOf(server, chunks, file);
         if (key != null) discard(server, key, chunks);
@@ -64,7 +73,7 @@ public final class DimensionFolders {
     }
 
     public static boolean deleteQuietly(File file) {
-        var server = ServerLifecycleHooks.getCurrentServer();
+        var server = server();
         File chunks = SaveFolders.storageOfPart(file);
         var key = server == null || file == null ? null : dimensionOf(server, chunks, file);
         if (key == null) return FileUtils.deleteQuietly(file);

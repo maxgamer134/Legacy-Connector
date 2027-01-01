@@ -334,7 +334,7 @@ What is converted:
 - **Recipes** (vanilla recipe types; a mod's own type keeps its own format, its serializer reads it): `result` string or `{item,count,nbt}` becomes `{id,count,components}` (stonecutting's sibling `count`
   moved in), item NBT becomes data components where there is a form (potions, enchantments, stored enchantments), other NBT is dropped and counted (`nbt_dropped`); `forge:nbt` ingredients become
   `neoforge:components` where that says the same; a `forge:nbt` ingredient, and a `forge:partial_nbt` one with a mod's own keys, stays as it is and is read by the layer with
-  Forge's own test (`StrictNbtIngredient1201`: the same damage and the very same tag; `PartialNbtIngredient1201`: the stack's tag contains the given one); top-level `conditions` becomes `neoforge:conditions`; `forge:conditional` becomes one recipe per branch (`name.json`, `name_alt1.json`...).
+  Forge's own test (`StrictNbtIngredient1201`: the same damage and the very same tag; `PartialNbtIngredient1201`: the stack's tag contains the given one); top-level `conditions` becomes `neoforge:conditions`; `forge:conditional` becomes one file per branch (`name.json`, `name_alt1.json`...), of which the first whose conditions hold is loaded, under the id `name` (`ConditionalChoices1201`).
 - **Loot tables / modifiers**: `looting_enchant` to `enchanted_count_increase`, `random_chance_with_looting` to `random_chance_with_enchanted_bonus`, `set_nbt`/`copy_nbt` to `set_custom_data`/`copy_custom_data`
   (`{Potion:..}` to `set_potion`), `set_attributes` (uuid dropped, id added, operation names), `enchant_with_levels.treasure` to `options`, `enchant_randomly.enchantments` to `options`, `set_contents.type`
   to `component`, `loot_table` entry `name` to `value`, `match_tool` item predicates, `forge:can_tool_perform_action` to `neoforge:can_item_perform_ability`.
@@ -1329,3 +1329,38 @@ layer's deferred register, so one failing entry ended that registrar's `Register
   "not a missing API". `FailureAttribution1201.unwrapLoading` looks inside.
 - A start that failed no longer holds the loading screen for the 120 s of the legacy stitch event (`SetupWait1182`).
 - Library rows: Moonlight's `FuelItem`, `Utils.rayTrace` and `ClientHelper.getModel(ModelManager, ResourceLocation)` (all gone in its 1.21.1 build).
+
+## 58. Answers old mods get from the game (2026-12-31)
+
+Covered by unit tests, not yet seen in a game:
+
+- **Capability handles end with their block.** The `LazyOptional` of a vanilla container is kept per object and ended when the block goes or changes, as Forge's
+  `invalidateCaps` did (`Caps1201`).
+- **Saved data keeps 1.20.1's names**: a renamed item, potion or entity id is resolved through the registry's aliases, `AttributeModifier.save` writes the old keys,
+  a banner layer carries the hash name its mod gave the pattern (`BannerCodes1201`), and a plain `CustomName` in an `nbt` predicate is compared in the form
+  1.21.1 saves. `ItemStack.CODEC` reads both forms and writes 1.21.1's.
+- **Slot limits**: a container, slot or `ItemStackHandler` without a limit of its own takes 64 for a translated mod, as before; the game's own keep 99 for the game (`StackLimits1201`).
+- **Block experience** is asked before a player's break; `spawnAfterBreak` gets `false` from a player's break (Forge passed that) and `true` elsewhere. A break without a player (explosion, piston, machine) gives what the block's `getExpDrop` answers for a 1.20.1 Forge mod, and nothing for one of 1.13.2 to 1.19.2, as Forge had it (`BlockExperience1201`).
+- **Hooks**: the creative mode question (`creative-reads.tsv`), the bow, saved player data, `Commands`, Forge's registry callbacks, and `scanDirectory`, whose
+  handlers get the former folder name and have their changed files converted (`ScanHooks1201`, `ScannedData1201`). A hook that finds no place counts in the report's "dropped" number.
+
+Not covered: hooks on `prepare` that read the listener's own folder field, hooks at the bow's shot that take the method's arguments, the original name of a
+stored attribute modifier, commands typed with a data tag show red on the client although they run, experience of ores broken by an explosion.
+
+## 59. The armour texture hook, capabilities during construction, absorption hearts (issue #905)
+
+- **`HumanoidArmorLayer.getArmorResource(entity, stack, slot, type)`**, Forge's own method up to 1.20.1, is back in the game's armor layer
+  (`HumanoidArmorResourceLegacy1201Mixin`, an `E` row in `mixin-targets.tsv`), so a mod's injection into it lands. The layer asks it for each piece it draws
+  (type null, "overlay" for the untinted second texture); without a mod it answers with the texture the game chose, and for any other stack by Forge's rule
+  (`ArmorTexture1201`). Before, such an injection was dropped and the worn piece looked for a texture named after its material.
+- **A mod's own copy of a put-back method** (Hexerei brings `getArmorResource` and `renderModel` in its mixin of the armor layer) takes the put-back's place
+  when Mixin merges it, and then answered for the armour of modern mods too. A plain or `@Unique` copy that the jar itself calls gets a name of its own
+  (`MixinAddedMembers1201`), its calls follow; `@Overwrite`, injections and a copy that nothing in the jar calls still reach the put-back. An `E` row says
+  `override` where Forge declared the method in an interface or a class above (`getCapability`, `onSheared`): such an answer keeps its name.
+- **`ArmorMaterial.getName()` of a modern material** has its namespace (`mod:name`, the first layer's id), as 1.20.1's texture path needed it.
+- **Capabilities of an entity that is still being made.** Forge 1.16.5 to 1.20.1 gathered them last in `Entity`'s constructor. The layer attaches them at the
+  first question, so a mob that asked for its own in `defineSynchedData` got an answer too early and used fields its class had not set yet ("Mob.armorItems is
+  null"); it could not be made at all. Until that constructor has ended, `getCapability` answers empty and nothing is attached (`Caps1201`, `EntityForgeCapsMixin`).
+- **`LivingEntity.setAbsorptionAmount`** goes through `LegacyAbsorption`: 1.21.1 clamps the hearts to the attribute `max_absorption`, which is 0 without an
+  effect, so golden hearts that a mod gives directly were lost. Not covered: a call through a mod's own entity class that itself declares the method.
+- The rows and mixins serve 1.16.5 to 1.19.2 mods as well (same methods, same order in the constructor). Not tested in a game client.

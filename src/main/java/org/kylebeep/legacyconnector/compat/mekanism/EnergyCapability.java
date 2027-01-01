@@ -19,6 +19,7 @@ import net.neoforged.neoforge.capabilities.EntityCapability;
 import net.neoforged.neoforge.capabilities.ItemCapability;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import org.kylebeep.legacyconnector.v1_20_1.Forge1201Runtime;
+import org.kylebeep.legacyconnector.v1_20_1.migrate.BorrowedTypeTiles1201;
 
 /** The capability of {@code IStrictEnergyHandler}: the interface kept its name in 10.7, so 1.20.1's capability is 10.7's keys and needs no view. */
 public final class EnergyCapability implements Supplier<Capability<IStrictEnergyHandler>> {
@@ -43,6 +44,7 @@ public final class EnergyCapability implements Supplier<Capability<IStrictEnergy
         Set<String> mods = Forge1201Runtime.modIds();
         for (var entry : BuiltInRegistries.BLOCK_ENTITY_TYPE.entrySet()) {
             if (mods.contains(entry.getKey().location().getNamespace())) blocks(event, entry.getValue());
+            else if (!mods.isEmpty()) borrowed(event, entry.getValue());
         }
         for (var entry : BuiltInRegistries.ITEM.entrySet()) {
             if (mods.contains(entry.getKey().location().getNamespace()) && entry.getValue() instanceof Caps1201.InitCapabilities1201) items(event, entry.getValue());
@@ -56,14 +58,22 @@ public final class EnergyCapability implements Supplier<Capability<IStrictEnergy
         event.registerBlockEntity(Capabilities.STRICT_ENERGY.block(), type, (be, side) -> be instanceof ICapabilityProvider p ? handler(be, p, side) : null);
     }
 
-    private static void items(RegisterCapabilitiesEvent event, Item item) {
+    /** A mod's block entity under a type that is not the mod's ({@link BorrowedTypeTiles1201}). */
+    static void borrowed(RegisterCapabilitiesEvent event, BlockEntityType<?> type) {
+        event.registerBlockEntity(Capabilities.STRICT_ENERGY.block(), type, (be, side) -> {
+            ICapabilityProvider p = BorrowedTypeTiles1201.own(be);
+            return p == null ? null : handler(be, p, side);
+        });
+    }
+
+    static void items(RegisterCapabilitiesEvent event, Item item) {
         event.registerItem(Capabilities.STRICT_ENERGY.item(), (stack, context) -> {
             ICapabilityProvider p = Caps1201.itemProvider(stack);
             return p == null ? null : handler(stack, p, null);
         }, item);
     }
 
-    private static void entities(RegisterCapabilitiesEvent event, EntityType<?> type) {
+    static void entities(RegisterCapabilitiesEvent event, EntityType<?> type) {
         event.registerEntity(Capabilities.STRICT_ENERGY.entity(), type,
                 (entity, context) -> entity instanceof ICapabilityProvider p ? handler(entity, p, (Object) context instanceof Direction d ? d : null) : null);
     }

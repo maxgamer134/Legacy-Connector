@@ -37,6 +37,11 @@ public abstract class AbstractClientPlayer extends EntityPlayer implements SkinM
         mcc$fireConstructing();
     }
 
+    /** The client's stand-in for a player a mod constructs from the plain player class while no server runs (a renderer's own world, made as the game starts). */
+    public static Player mcc$standIn(com.mojang.authlib.GameProfile profile) {
+        return Remote.create(profile);
+    }
+
     private static final class Remote {
         static Player create(com.mojang.authlib.GameProfile profile) {
             var level = net.minecraft.client.Minecraft.getInstance().level;
@@ -46,7 +51,8 @@ public abstract class AbstractClientPlayer extends EntityPlayer implements SkinM
 
         /**
          * No world is loaded (a legacy main menu drawing the player's head and name): a modern player cannot be built without a
-         * level, so a hollow remote player that only knows its profile stands in (skin and name lookups work, nothing ticks it).
+         * level, so a hollow remote player that only knows its profile stands in (skin and name lookups work, nothing ticks it). What it carries and may do
+         * is its own and empty: mods put the block to place in its hand.
          */
         private static Player menuStandIn(com.mojang.authlib.GameProfile profile) {
             try {
@@ -59,6 +65,13 @@ public abstract class AbstractClientPlayer extends EntityPlayer implements SkinM
                         if (field.getType() == com.mojang.authlib.GameProfile.class && !java.lang.reflect.Modifier.isStatic(field.getModifiers())) {
                             unsafe.putObject(player, unsafe.objectFieldOffset(field), profile);
                         }
+                        if (java.lang.reflect.Modifier.isStatic(field.getModifiers())) continue;
+                        Object own = field.getType() == net.minecraft.world.entity.player.Inventory.class ? new net.minecraft.world.entity.player.Inventory(player)
+                                : field.getType() == net.minecraft.world.entity.player.Abilities.class ? new net.minecraft.world.entity.player.Abilities()
+                                : field.getType() == net.minecraft.world.food.FoodData.class ? new net.minecraft.world.food.FoodData()
+                                : field.getType() == net.minecraft.world.phys.Vec3.class ? net.minecraft.world.phys.Vec3.ZERO
+                                : field.getType() == net.minecraft.core.BlockPos.class ? net.minecraft.core.BlockPos.ZERO : null;
+                        if (own != null) unsafe.putObject(player, unsafe.objectFieldOffset(field), own);
                     }
                 }
                 return player;

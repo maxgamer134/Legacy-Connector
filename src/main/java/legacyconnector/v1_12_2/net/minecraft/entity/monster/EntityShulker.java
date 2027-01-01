@@ -176,10 +176,24 @@ public class EntityShulker extends EntityGolem implements IMob {
         return new ResourceLocation("minecraft", "entities/shulker");
     }
 
-    protected static final DataParameter<legacyconnector.v1_12_2.net.minecraft.util.EnumFacing> ATTACHED_FACE = EntityDataManager.createKey(EntityShulker.class, DataSerializers.FACING);
-    protected static final DataParameter<com.google.common.base.Optional<legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos>> ATTACHED_BLOCK_POS = EntityDataManager.createKey(EntityShulker.class, DataSerializers.OPTIONAL_BLOCK_POS);
-    protected static final DataParameter<Byte> PEEK_TICK = EntityDataManager.createKey(EntityShulker.class, DataSerializers.BYTE);
-    protected static final DataParameter<Byte> COLOR = EntityDataManager.createKey(EntityShulker.class, DataSerializers.BYTE);
+    private static final org.kylebeep.legacyconnector.core.entity.GameData<net.minecraft.core.Direction> MCC$FACE =
+            new org.kylebeep.legacyconnector.core.entity.GameData<>(net.minecraft.world.entity.monster.Shulker.class, "DATA_ATTACH_FACE_ID");
+    private static final org.kylebeep.legacyconnector.core.entity.GameData<Byte> MCC$COLOR =
+            new org.kylebeep.legacyconnector.core.entity.GameData<>(net.minecraft.world.entity.monster.Shulker.class, "DATA_COLOR_ID");
+    protected static final DataParameter<legacyconnector.v1_12_2.net.minecraft.util.EnumFacing> ATTACHED_FACE =
+            org.kylebeep.legacyconnector.v1_12_2.entity.VanillaDataKey1122.game(EntityShulker.class, legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.FACING, net.minecraft.world.entity.monster.Shulker.class,
+                    (v, m) -> v.getAttachmentFacing(),
+                    (v, m, value) -> MCC$FACE.set(m, value.mcc$modern()));
+    protected static final DataParameter<com.google.common.base.Optional<legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos>> ATTACHED_BLOCK_POS =
+            org.kylebeep.legacyconnector.v1_12_2.entity.VanillaDataKey1122.game(EntityShulker.class, legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.OPTIONAL_BLOCK_POS, net.minecraft.world.entity.monster.Shulker.class,
+                    (v, m) -> com.google.common.base.Optional.fromNullable(v.getAttachmentPos()),
+                    (v, m, value) -> v.setAttachmentPos(value.orNull()));
+    protected static final DataParameter<Byte> PEEK_TICK =
+            org.kylebeep.legacyconnector.v1_12_2.entity.VanillaDataKey1122.same(EntityShulker.class, legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.BYTE, net.minecraft.world.entity.monster.Shulker.class, "DATA_PEEK_ID");
+    protected static final DataParameter<Byte> COLOR =
+            org.kylebeep.legacyconnector.v1_12_2.entity.VanillaDataKey1122.game(EntityShulker.class, legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.BYTE, net.minecraft.world.entity.monster.Shulker.class,
+                    (v, m) -> (byte) v.getColor().getMetadata(),
+                    (v, m, value) -> MCC$COLOR.set(m, value));
 
     @Override
     protected void entityInit() {

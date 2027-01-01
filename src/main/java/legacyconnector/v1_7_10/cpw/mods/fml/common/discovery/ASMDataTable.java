@@ -26,11 +26,31 @@ public class ASMDataTable {
     private final Map<String, Set<ModCandidate>> byPackage = new HashMap<>();
 
     public static synchronized ASMDataTable mcc$get() {
-        if (instance == null) instance = new ASMDataTable(true);
+        if (instance == null) {
+            instance = new ASMDataTable(true);
+            instance.mcc$ownApis();
+        }
         return instance;
     }
 
     public ASMDataTable() {
+    }
+
+    /**
+     * The {@code @API} notes of the packages the layer stands in for, as CoFHLib 1.0.13B2 has them on {@code cofh.api}: mods look the version up in FML's
+     * list of APIs. A jar that brings such a package tells its own.
+     */
+    void mcc$ownApis() {
+        String api = legacyconnector.v1_7_10.cpw.mods.fml.common.API.class.getName();
+        Set<Object> told = new HashSet<>();
+        for (ASMData data : getAll(api)) told.add(data.getAnnotationInfo().get("provides"));
+        ModCandidate layer = new ModCandidate(null); // no file: Forge's own entries would count as mods that bring it
+        for (String part : new String[] {"", "block", "core", "energy", "fluid", "inventory", "item", "tileentity", "transport", "world"}) {
+            String provides = part.isEmpty() ? "CoFHAPI" : "CoFHAPI|" + part;
+            String name = (part.isEmpty() ? "cofh.api" : "cofh.api." + part) + ".package-info";
+            if (told.contains(provides)) continue;
+            addASMData(layer, api, name, name, Map.of("apiVersion", "1.7.10R1.0.13B2", "owner", part.isEmpty() ? "CoFHLib" : "CoFHAPI", "provides", provides));
+        }
     }
 
     private ASMDataTable(boolean scan) {

@@ -1,5 +1,7 @@
 package legacyconnector.v1_20_1;
 
+import org.kylebeep.legacyconnector.util.Declared;
+
 /**
  * Helpers for the Forge 1.20.1 calls a mod makes before the game classes may load: in a mixin config plugin ({@code onLoad}, {@code shouldApplyMixin}), a
  * mixin connector or a coremod (reflection, FML's loading list). They name no Minecraft or NeoForge game class in their signatures and none is loaded with
@@ -32,8 +34,8 @@ public final class Early1201 {
     /** A fluid's built-in registry holder (a {@code Holder.Reference}, what Forge's {@code fluidDelegate} held); by name, see {@link #fieldSet}. */
     private static Object fluidHolder(Object fluid) {
         try {
-            return fluid.getClass().getMethod("builtInRegistryHolder").invoke(fluid);
-        } catch (ReflectiveOperationException | RuntimeException e) {
+            return Declared.publicMethod(fluid.getClass(), "builtInRegistryHolder").invoke(fluid);
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
             return fluid;
         }
     }
@@ -217,6 +219,7 @@ public final class Early1201 {
      */
     public static Object methodInvoke(java.lang.reflect.Method method, Object target, Object... args)
             throws IllegalAccessException, java.lang.reflect.InvocationTargetException {
+        if (Reflect1201.isCallRow(method)) return org.kylebeep.legacyconnector.v1_20_1.migrate.CallRows1201.invoke(method, target, args);
         if (Reflect1201.isAdapter(method)) {
             String missing = org.kylebeep.legacyconnector.v1_20_1.migrate.ReflectiveAdapters1201.missingSymbol(method);
             if (missing != null) {
@@ -234,6 +237,18 @@ public final class Early1201 {
         } catch (IllegalAccessException e) {
             if (!CallerAccess1201.openFor(method, target)) throw e;
             return method.invoke(target, args);
+        }
+    }
+
+    /** {@code Constructor.newInstance} in mod code: a constructor a lookup answered from the call rows ({@code CallRows1201}) runs its row. */
+    public static Object constructorNewInstance(java.lang.reflect.Constructor<?> constructor, Object... args)
+            throws InstantiationException, IllegalAccessException, java.lang.reflect.InvocationTargetException {
+        if (Reflect1201.isCallRow(constructor)) return org.kylebeep.legacyconnector.v1_20_1.migrate.CallRows1201.newInstance(constructor, args);
+        try {
+            return constructor.newInstance(args);
+        } catch (IllegalAccessException e) {
+            if (!CallerAccess1201.openFor(constructor, null)) throw e;
+            return constructor.newInstance(args);
         }
     }
 
@@ -364,6 +379,8 @@ public final class Early1201 {
             // stand-in ObfuscationReflectionHelper already hands out, so getDeclaredField finds what a direct read of the field reads
             java.lang.reflect.Field standIn = org.kylebeep.legacyconnector.v1_16_5.migrate.ReflectedFields1165.standIn(owner, name);
             if (standIn != null) return standIn;
+            java.lang.reflect.Field moved = org.kylebeep.legacyconnector.v1_16_5.migrate.ReflectedFields1165.movedUp(owner, name);
+            if (moved != null) return moved;
             throw e;
         }
     }
@@ -381,13 +398,46 @@ public final class Early1201 {
      */
     public static java.lang.reflect.Method classGetDeclaredMethod(Class<?> owner, String name, Class<?>... params) throws NoSuchMethodException {
         try {
-            return owner.getDeclaredMethod(name, params);
+            return org.kylebeep.legacyconnector.v1_20_1.migrate.CallRows1201.ofItsVersion(owner.getDeclaredMethod(name, params));
         } catch (NoSuchMethodException e) {
             if (ADAPTED_OWNERS.contains(owner.getName())) {
                 java.lang.reflect.Method adapter = org.kylebeep.legacyconnector.v1_20_1.migrate.ReflectiveAdapters1201.find(owner, name,
                         params == null ? new Class<?>[0] : params);
                 if (adapter != null) return adapter;
             }
+            // a method the mod's version had: what a direct call of it is sent to
+            java.lang.reflect.Method row = org.kylebeep.legacyconnector.v1_20_1.migrate.CallRows1201.declaredMethod(owner, name, params);
+            if (row != null) return row;
+            throw e;
+        }
+    }
+
+    /** {@code Class.getMethod} in mod code: as {@link #classGetDeclaredMethod}, with the super classes. A method that is there but not public stays unfound, as in Java. */
+    public static java.lang.reflect.Method classGetMethod(Class<?> owner, String name, Class<?>... params) throws NoSuchMethodException {
+        try {
+            return org.kylebeep.legacyconnector.v1_20_1.migrate.CallRows1201.ofItsVersion(owner.getMethod(name, params));
+        } catch (NoSuchMethodException e) {
+            if (ADAPTED_OWNERS.contains(owner.getName())) {
+                java.lang.reflect.Method adapter = org.kylebeep.legacyconnector.v1_20_1.migrate.ReflectiveAdapters1201.find(owner, name,
+                        params == null ? new Class<?>[0] : params);
+                if (adapter != null) return adapter;
+            }
+            java.lang.reflect.Method row = org.kylebeep.legacyconnector.v1_20_1.migrate.CallRows1201.publicMethod(owner, name, params);
+            if (row != null) return row;
+            throw e;
+        }
+    }
+
+    /** {@code Class.getField} in mod code: a game field 1.21.1 no longer has or has with another type, as {@link #classGetDeclaredField} answers it. */
+    public static java.lang.reflect.Field classGetField(Class<?> owner, String name) throws NoSuchFieldException {
+        try {
+            java.lang.reflect.Field found = owner.getField(name);
+            return org.kylebeep.legacyconnector.v1_20_1.migrate.FieldAccessRows1201.gameField(found)
+                    ? org.kylebeep.legacyconnector.v1_16_5.migrate.ReflectedFields1165.retyped(found) : found;
+        } catch (NoSuchFieldException e) {
+            java.lang.reflect.Field standIn = org.kylebeep.legacyconnector.v1_16_5.migrate.ReflectedFields1165.standIn(owner, name);
+            if (standIn == null) standIn = org.kylebeep.legacyconnector.v1_16_5.migrate.ReflectedFields1165.ofRegistryEntry(owner, name);
+            if (standIn != null) return standIn;
             throw e;
         }
     }
@@ -402,9 +452,11 @@ public final class Early1201 {
                     declared.setAccessible(true);
                     return declared;
                 } catch (NoSuchMethodException | RuntimeException ignored) {
-                    // the constructor is gone, not hidden: the mod gets the failure for what it asked
+                    // the constructor is gone, not hidden: a row for direct calls of it may answer
                 }
             }
+            java.lang.reflect.Constructor<?> row = org.kylebeep.legacyconnector.v1_20_1.migrate.CallRows1201.constructor(owner, types);
+            if (row != null) return row;
             throw e;
         }
     }
@@ -461,6 +513,8 @@ public final class Early1201 {
                     // fall through: the mod gets the failure for what it asked
                 }
             }
+            java.lang.reflect.Constructor<?> row = org.kylebeep.legacyconnector.v1_20_1.migrate.CallRows1201.constructor(owner, types);
+            if (row != null) return row;
             throw e;
         }
     }

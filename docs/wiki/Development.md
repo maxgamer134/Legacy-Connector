@@ -177,7 +177,7 @@ python3 tools/extract_legacy_hierarchy.py 1.7.10
   local translation is published there. An entry is a directory `<key>/` with the translated jar, its `.synth.txt`/`.links.txt`/`.risk.txt` and a manifest of
   sizes and SHA-256 hashes; it is built under a `.tmp-` name and renamed into place atomically, never overwritten, verified on every read (a corrupt entry is
   logged and ignored) and restored by hard link when the volume allows it, else copy. A jar whose own legacy coremod runs also carries the mod set's coremod lists of its version
-  (`coremod-hooks-<mc>.txt`, `coremod-structure-`, `coremod-swaps-`, written only while the coremods load during a translation, read by the run time's
+  (`coremod-hooks-<mc>.txt`, `coremod-structure-`, `coremod-swaps-`, `coremod-state-`, written only while the coremods load during a translation, read by the run time's
   `CoremodSites` and class swaps) and a `coremods` marker; a fetch puts them back beside the folder's own lists. An entry published before 2026-12-21 lacks the
   marker, and such a jar is translated locally instead (a hit there would have left the coremod's hooks out). Processes of several worktrees can share one directory (no lock is held
   while translating; the loser of a race discards its copy). Publishing runs on one low-priority background thread, so the game does not wait for the copy (after a loader
@@ -453,7 +453,7 @@ job **Packaged Jar Smoke Test** of the `Check` workflow) tests the jar players g
 empty `.legacyconnector` folder, again with what the first start kept, and with the jar in a game folder named with a space, a `#` and an accented letter.
 The repository's own 1.7.10 fixture mod (`testmods`) is in `mods`, so a legacy jar is translated by the packaged loader too.
 It fails when the server does not come up or save, on a crash report, when the unpacked runtime is missing, not loaded or unpacked again on
-the second start, when the fixture mod does not load, and on errors of the loader. It prints the start times and the unpacking time. `SMOKE_JAR=<jar>` tests a jar built before.
+the second start, when the fixture mod does not load or a check of its self test fails, and on errors of the loader. It prints the start times and the unpacking time. `SMOKE_JAR=<jar>` tests a jar built before.
 TerraBlender, which players are advised to install, is next to it, from the jar Gradle resolves for the build (task `syncOptionalMods`).
 
 ## Dimension tour (would the watchdog have fired?)
@@ -615,7 +615,8 @@ after a pause (at most 4 tries); a compile error, a missing artifact and everyth
   `# answers: <note> / <check>` (that check is judged on this run although it names other jars), `# expect:`, `# expect-log:`, `# reject-log:`, `# control-log:` (a
   check of the suite itself).
 - **Two worlds, one seed** (`owed-samegen1122`, `owed-samegen1710`, the same with a player in the middle as `owed-samegen-player1122` and `owed-samegen-player1710` (`# env: LC_FINGERPRINT_PLAYER=1`), and `owed-samegen-control` with `# no-mods: yes`, the game with no mod at all): `# launches: 2` with `# fresh-world: yes` gives each launch a new world of the same seed;
-  the script `world-fingerprint` writes the block counts per chunk and the structure starts of a fixed area, and `tools/dev/verify/world_compare.py` lists what
+  the script `world-fingerprint` writes the block counts per chunk and the structure starts of a fixed area (`LC_FINGERPRINT_NETHER=1` adds the Nether,
+  `LC_FINGERPRINT_MORE=1` the biomes and the kinds of block entities of each chunk), and `tools/dev/verify/world_compare.py` lists what
   differs in the job's summary (also after a local run: `world_compare.py run-verify/<suite>/fingerprint <log 1> <log 2>`). A difference is no failure
   ([World generation](World-Generation.md), "Same seed, same place?"); a chunk that never gets finished or a missing fingerprint is.
   What the control run differs in is recorded with `world_compare.py record <its metrics.json>` in `tools/dev/verify/world-control.json`; reports then say whether more
@@ -1559,6 +1560,10 @@ methods that mods override on the shim's classes and the layer never calls, by n
 `python3 tools/dev/audit_stage_rows.py` compares the call, field and bridge rows with the member lists of every source version and lists those whose member a later
 version still had (`--apply` moves them up; then run the dedup tool). Run it after adding rows to a stage older than 1.20.1.
 
+`audit_row_names.py` (the game's members), `audit_forge_row_names.py` (Forge's) and `audit_old_row_names.py` (1.8.9 to 1.11.2) in the same folder ask the other question: does a row name
+a member that some version reading it really had? A row that names none is never met. They read the original jars from a folder outside the repository; a line they
+print is a candidate to read, not a verdict.
+
 **Unbounded world scans.** `tools/dev/ScanUnboundedScans.java` lists loops in legacy mod jars that step a coordinate by one, read the
 world there (1.7.10 and 1.12.2 block getters) and end only on what the world answers, with no counter bound: they relied on 1.7.10's
 bedrock floor and air above the top. Run it on the pack's jar folders (ASM, asm-tree and asm-analysis 9 on the class path):
@@ -1731,7 +1736,7 @@ Besides the offline resource check above, the layer records broken content while
 | `late_registration` | a hosted mod whose classes native 1.21.1 mods call runs its postInit after every mod's common setup (`LegacyLifecycle`); what it registers there comes after the registries are frozen and is left out; the subject is the id and the registry | `LegacyRegistrar` |
 | `workaround` | the layer did something another way than the mod did (it works, but not exactly as before): a registry a 1.19.2 mod made after the registries were frozen was added to the frozen root registry late | `Common1192.register` |
 | `old_script` | a line of a KubeJS script for 1.14 to 1.20.1 that could not be carried over to the native KubeJS, or an error in one of its handlers; the subject is the file and line. The rest of the script runs. See [KubeJS scripts](KubeJS-Scripts.md) | `OldScope.say`, `OldScope.failed` |
-| `mixin_dropped` | a mixin injection, injection point or mixin class of a translated 1.20.1 mod was dropped at translation because its 1.21.1 target is gone or changed shape (a name-only `@Inject` whose `CallbackInfoReturnable<T>` no longer fits the method's return type counts too); that part of the mod does nothing. The subject is the dropped entry, as listed in the jar's `META-INF/legacyconnector/mixin-dropped.txt`; neutralised members that still answer are not counted, and neither are hooks a `covered` row of `forward/1.20.1/mixin-targets.tsv` names (a gone target whose work 1.21.1 does itself: the row holds the 1.21.1 member and one line of proof, `tools/dev/check_forward_tables.py` fails a row without it; the file lists them as `covered ...` lines and the translation notes say "covered by 1.21.1"; they make no degraded entry and no problem) |
+| `mixin_dropped` | a mixin injection, injection point or mixin class of a translated 1.20.1 mod was dropped at translation because its 1.21.1 target is gone or changed shape (a name-only `@Inject` whose `CallbackInfoReturnable<T>` no longer fits the method's return type counts too); that part of the mod does nothing. The subject is the dropped entry, as listed in the jar's `META-INF/legacyconnector/mixin-dropped.txt`; a hook whose target still exists but whose method no longer makes the call it names is found when the game loads that class (`UnappliedHooks`) and counted too; neutralised members that still answer are not counted, and neither are hooks a `covered` row of `forward/1.20.1/mixin-targets.tsv` names (a gone target whose work 1.21.1 does itself: the row holds the 1.21.1 member and one line of proof, `tools/dev/check_forward_tables.py` fails a row without it; the file lists them as `covered ...` lines and the translation notes say "covered by 1.21.1"; they make no degraded entry and no problem) |
 
 Only plain vanilla-loader models are scanned for textures; models that draw by code (legacy renderers, wrappers) are not asked. Blocks with more than 64 states are sampled.
 

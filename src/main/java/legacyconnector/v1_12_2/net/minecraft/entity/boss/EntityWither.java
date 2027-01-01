@@ -40,20 +40,19 @@ public class EntityWither extends legacyconnector.v1_12_2.net.minecraft.entity.m
         experienceValue = 50;
     }
 
-    private static final legacyconnector.v1_12_2.net.minecraft.network.datasync.DataParameter<Integer>[] MCC$HEADS = mcc$heads();
-    private static final legacyconnector.v1_12_2.net.minecraft.network.datasync.DataParameter<Integer> MCC$INVUL =
-            legacyconnector.v1_12_2.net.minecraft.network.datasync.EntityDataManager.createKey(EntityWither.class, legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.VARINT);
+    private static final legacyconnector.v1_12_2.net.minecraft.network.datasync.DataParameter<Integer> FIRST_HEAD_TARGET =
+            org.kylebeep.legacyconnector.v1_12_2.entity.VanillaDataKey1122.same(EntityWither.class, legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.VARINT, net.minecraft.world.entity.boss.wither.WitherBoss.class, "DATA_TARGET_A");
+    private static final legacyconnector.v1_12_2.net.minecraft.network.datasync.DataParameter<Integer> SECOND_HEAD_TARGET =
+            org.kylebeep.legacyconnector.v1_12_2.entity.VanillaDataKey1122.same(EntityWither.class, legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.VARINT, net.minecraft.world.entity.boss.wither.WitherBoss.class, "DATA_TARGET_B");
+    private static final legacyconnector.v1_12_2.net.minecraft.network.datasync.DataParameter<Integer> THIRD_HEAD_TARGET =
+            org.kylebeep.legacyconnector.v1_12_2.entity.VanillaDataKey1122.same(EntityWither.class, legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.VARINT, net.minecraft.world.entity.boss.wither.WitherBoss.class, "DATA_TARGET_C");
+    @SuppressWarnings("unchecked")
+    private static final legacyconnector.v1_12_2.net.minecraft.network.datasync.DataParameter<Integer>[] HEAD_TARGETS =
+            new legacyconnector.v1_12_2.net.minecraft.network.datasync.DataParameter[] {FIRST_HEAD_TARGET, SECOND_HEAD_TARGET, THIRD_HEAD_TARGET};
+    private static final legacyconnector.v1_12_2.net.minecraft.network.datasync.DataParameter<Integer> INVULNERABILITY_TIME =
+            org.kylebeep.legacyconnector.v1_12_2.entity.VanillaDataKey1122.same(EntityWither.class, legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.VARINT, net.minecraft.world.entity.boss.wither.WitherBoss.class, "DATA_ID_INV");
     private static final com.google.common.base.Predicate<Entity> MCC$NOT_UNDEAD = e -> e instanceof EntityLivingBase living
             && living.getCreatureAttribute() != legacyconnector.v1_12_2.net.minecraft.entity.EnumCreatureAttribute.UNDEAD && living.attackable();
-
-    @SuppressWarnings("unchecked")
-    private static legacyconnector.v1_12_2.net.minecraft.network.datasync.DataParameter<Integer>[] mcc$heads() {
-        var heads = new legacyconnector.v1_12_2.net.minecraft.network.datasync.DataParameter[3];
-        for (int i = 0; i < 3; i++) {
-            heads[i] = legacyconnector.v1_12_2.net.minecraft.network.datasync.EntityDataManager.createKey(EntityWither.class, legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.VARINT);
-        }
-        return heads;
-    }
 
     private final float[] xRotationHeads = new float[2];
     private final float[] yRotationHeads = new float[2];
@@ -112,8 +111,8 @@ public class EntityWither extends legacyconnector.v1_12_2.net.minecraft.entity.m
     @Override
     protected void entityInit() {
         super.entityInit();
-        for (var head : MCC$HEADS) dataManager.register(head, 0);
-        dataManager.register(MCC$INVUL, 0);
+        for (var head : HEAD_TARGETS) dataManager.register(head, 0);
+        dataManager.register(INVULNERABILITY_TIME, 0);
     }
 
     /** While it charges up it does nothing at all. */
@@ -389,24 +388,24 @@ public class EntityWither extends legacyconnector.v1_12_2.net.minecraft.entity.m
 
     public int getInvulTime() {
         var m = mcc$self();
-        return m != null && !mcc$hosted() ? m.getInvulnerableTicks() : dataManager.get(MCC$INVUL);
+        return m != null && !mcc$hosted() ? m.getInvulnerableTicks() : dataManager.get(INVULNERABILITY_TIME);
     }
 
     public void setInvulTime(int ticks) {
         var m = mcc$self();
         if (m != null && !mcc$hosted()) m.setInvulnerableTicks(ticks);
-        else dataManager.set(MCC$INVUL, ticks);
+        else dataManager.set(INVULNERABILITY_TIME, ticks);
     }
 
     public int getWatchedTargetId(int head) {
         var m = mcc$self();
-        return m != null && !mcc$hosted() ? m.getAlternativeTarget(head) : dataManager.get(MCC$HEADS[head]);
+        return m != null && !mcc$hosted() ? m.getAlternativeTarget(head) : dataManager.get(HEAD_TARGETS[head]);
     }
 
     public void updateWatchedTargetId(int head, int id) {
         var m = mcc$self();
         if (m != null && !mcc$hosted()) m.setAlternativeTarget(head, id);
-        else dataManager.set(MCC$HEADS[head], id);
+        else dataManager.set(HEAD_TARGETS[head], id);
     }
 
     /** Below half health: arrows bounce off. */

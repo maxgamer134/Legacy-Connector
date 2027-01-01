@@ -443,6 +443,40 @@ class DataConverter1201Test {
                 one("data/m/recipes/s.json", "{\"type\":\"othermod:milling\",\"ingredients\":[{\"item\":\"a:b\"}],\"results\":[{\"item\":\"c:d\"}],\"conditions\":[{\"type\":\"forge:mod_loaded\",\"modid\":\"x\"}]}", "data/m/recipe/s.json"));
     }
 
+    /** A predicate compares the saved string; the game saves a plain name as "Name" now, not as an object. */
+    @Test
+    void aNameInAnEntityPredicateIsInTheFormTheGameSaves() {
+        java.util.function.UnaryOperator<String> converted = snbt -> {
+            JsonObject pig = new JsonObject();
+            pig.addProperty("type", "minecraft:pig");
+            pig.addProperty("nbt", snbt);
+            JsonObject kill = JsonParser.parseString("{\"criteria\":{\"k\":{\"trigger\":\"minecraft:player_killed_entity\",\"conditions\":{\"entity\":{}}}}}").getAsJsonObject();
+            kill.getAsJsonObject("criteria").getAsJsonObject("k").getAsJsonObject("conditions").add("entity", pig);
+            return entityNbt(one("data/m/advancements/k.json", kill.toString(), "data/m/advancement/k.json"));
+        };
+        assertEquals("{CustomName:\"\\\"Target\\\"\"}", converted.apply("{CustomName:'{\"text\":\"Target\"}'}"));
+        assertEquals("{Passengers:[{CustomName:\"\\\"A\\\"\"}],Age:1}", converted.apply("{Passengers:[{CustomName:'{\"text\":\"A\"}'}],Age:1}"));
+        for (String same : new String[] {"{CustomName:'{\"text\":\"T\",\"color\":\"red\"}'}", "{CustomName:'{\"translate\":\"a\"}'}", "{mine:'{\"text\":\"T\"}'}", "{Age:1}"})
+            assertEquals(same, converted.apply(same));
+    }
+
+    /** The {@code nbt} string of the entity a converted criterion names, wherever the conversion put the predicate. */
+    private static String entityNbt(JsonElement e) {
+        if (e instanceof JsonObject o) {
+            if (o.has("nbt") && o.get("nbt").isJsonPrimitive()) return o.get("nbt").getAsString();
+            for (var x : o.entrySet()) {
+                String found = entityNbt(x.getValue());
+                if (found != null) return found;
+            }
+        } else if (e instanceof com.google.gson.JsonArray a) {
+            for (JsonElement x : a) {
+                String found = entityNbt(x);
+                if (found != null) return found;
+            }
+        }
+        return null;
+    }
+
     @Test
     void conditionalRecipeBecomesOneRecipePerBranch() {
         String json = """

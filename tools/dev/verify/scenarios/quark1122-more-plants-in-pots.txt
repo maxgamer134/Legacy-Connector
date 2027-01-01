@@ -1,0 +1,50 @@
+# Quark r1.6-179 (1.12.2) registers a flower pot of its own over the game's, which also takes its glowshroom and grass-like plants. The game's pots are a block for
+# each plant today: a plant they take makes one of those, a plant only Quark takes puts Quark's pot there with the plant in it, and one nobody takes changes nothing.
+# judge: -row: three pots; a poppy in the left one, a glowshroom in the middle one, the right one empty.
+mods: 1.12.2 Quark-r1.6-179
+mods: 1.12.2 AutoRegLib-1.3-32
+world: minecraft:flat
+failures: all
+cmd /gamemode survival @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set 6000
+cmd /clear @s
+cmd /fill -4 148 -3 4 148 5 minecraft:smooth_stone
+cmd /tp @s 0.5 149 0.5 0 40
+cmd /setblock -1 149 3 minecraft:flower_pot
+cmd /setblock 0 149 3 minecraft:flower_pot
+cmd /setblock 1 149 3 minecraft:flower_pot
+wait 40
+expect ^MOD true$ :: 'MOD '+Java.type('legacyconnector.v1_12_2.net.minecraftforge.fml.common.Loader').isModLoaded('quark')
+js at=function(x){return ''+Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK.getKey(server.overworld().getBlockState(new (Java.type('net.minecraft.core.BlockPos'))(x,149,3)).getBlock())}; 'ready'
+js held=function(i){return server.getPlayerList().getPlayers().get(0).getInventory().getItem(i).getCount()}; 'ready'
+cmd /item replace entity @s hotbar.0 with minecraft:poppy 4
+cmd /item replace entity @s hotbar.1 with quark:glowshroom 4
+cmd /item replace entity @s hotbar.2 with minecraft:stick 4
+wait 10
+expect ^HELD 4 4 4$ :: 'HELD '+held(0)+' '+held(1)+' '+held(2)
+slot 0
+wait 5
+slot 0
+wait 5
+useat -1 149 3
+wait 20
+expect ^POPPY minecraft:potted_poppy left 3$ :: 'POPPY '+at(-1)+' left '+held(0)
+slot 1
+wait 5
+useat 0 149 3
+wait 20
+expect ^GLOW (?!minecraft:).+ left 3$ :: 'GLOW '+at(0)+' left '+held(1)
+slot 2
+wait 5
+useat 1 149 3
+wait 20
+expect ^STICK minecraft:flower_pot left 4$ :: 'STICK '+at(1)+' left '+held(2)
+expect ^PLANT .*glowshroom.*$ :: (function(){var t=server.overworld().getBlockEntity(new (Java.type('net.minecraft.core.BlockPos'))(0,149,3));return 'PLANT '+(t==null?'no tile':t.saveWithFullMetadata(server.registryAccess()).toString())})()
+cmd /tp @s 0.5 149 1.2 0 35
+wait 20
+shot quark1122-more-plants-in-pots-row
+reload
+expect ^AFTER minecraft:potted_poppy (?!minecraft:).+ minecraft:flower_pot$ :: 'AFTER '+at(-1)+' '+at(0)+' '+at(1)
+logabsent NoSuchMethodError|NoSuchFieldError|AbstractMethodError|StackOverflowError

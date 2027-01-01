@@ -20,7 +20,7 @@ public abstract class VanillaSwapAnimate1122Mixin {
     private void legacyconnector$swapAnimate(Block block, BlockState state, Level level, BlockPos pos, RandomSource random, Operation<Void> original) {
         var old = VanillaSwap1710.swapOf(block, state);
         if (old != null && VanillaSwap1710.animateTick(old, level, pos, random, () -> original.call(block, state, level, pos, random))) return;
-        var s = VanillaSwap1122.swapOf(block);
+        var s = VanillaSwap1122.swapOf(block, state);
         if (s == null || !VanillaSwap1122.animateTick(s, state, level, pos, random, () -> original.call(block, state, level, pos, random))) {
             original.call(block, state, level, pos, random);
         }

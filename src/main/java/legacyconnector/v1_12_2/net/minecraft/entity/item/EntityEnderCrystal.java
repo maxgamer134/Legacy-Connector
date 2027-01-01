@@ -5,11 +5,11 @@ import legacyconnector.v1_12_2.net.minecraft.world.World;
 /** 1.12.2 end crystal: beam target and base plate over the modern crystal. */
 public class EntityEnderCrystal extends legacyconnector.v1_12_2.net.minecraft.entity.Entity {
     private static final legacyconnector.v1_12_2.net.minecraft.network.datasync.DataParameter<com.google.common.base.Optional<legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos>> BEAM_TARGET =
-            legacyconnector.v1_12_2.net.minecraft.network.datasync.EntityDataManager.createKey(EntityEnderCrystal.class,
-                    legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.OPTIONAL_BLOCK_POS);
+            org.kylebeep.legacyconnector.v1_12_2.entity.VanillaDataKey1122.game(EntityEnderCrystal.class, legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.OPTIONAL_BLOCK_POS, net.minecraft.world.entity.boss.enderdragon.EndCrystal.class,
+                    (v, m) -> com.google.common.base.Optional.fromNullable(v.getBeamTarget()),
+                    (v, m, value) -> v.setBeamTarget(value.orNull()));
     private static final legacyconnector.v1_12_2.net.minecraft.network.datasync.DataParameter<Boolean> SHOW_BOTTOM =
-            legacyconnector.v1_12_2.net.minecraft.network.datasync.EntityDataManager.createKey(EntityEnderCrystal.class,
-                    legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.BOOLEAN);
+            org.kylebeep.legacyconnector.v1_12_2.entity.VanillaDataKey1122.same(EntityEnderCrystal.class, legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.BOOLEAN, net.minecraft.world.entity.boss.enderdragon.EndCrystal.class, "DATA_SHOW_BOTTOM");
 
     /** Phantom: the spin counter (redirected to {@code mcc$get$innerRotation}). */
     @Deprecated

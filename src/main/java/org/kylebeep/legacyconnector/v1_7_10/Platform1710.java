@@ -102,6 +102,7 @@ public final class Platform1710 implements LegacyPlatform {
         LegacyModContainer1710 container = mod.platformData instanceof LegacyModContainer1710 c ? c : new LegacyModContainer1710(mod);
         mod.platformData = container;
         LegacyModContainer1710.setActive(container);
+        legacyconnector.v1_7_10.cpw.mods.fml.common.event.FMLFingerprintViolationEvent violation;
         try {
             // @Mod(modLanguageAdapter): the adapter constructs the mod and sets its proxies (Kotlin objects), as FML's FMLModContainer did
             legacyconnector.v1_7_10.cpw.mods.fml.common.ILanguageAdapter adapter = languageAdapter(mod, loader);
@@ -112,8 +113,7 @@ public final class Platform1710 implements LegacyPlatform {
             } else {
                 mod.instance = create(mod.mainClass);
             }
-            checkFingerprint(mod, loader); // as FML: the mod is made, its proxies are not
-            LegacyModContainer1710.setActive(container);
+            violation = checkFingerprint(mod, loader);
             injectInstanceAndMetadata(mod, container);
             injectProxies(mod, loader, adapter);
             if (adapter != null) adapter.setInternalProxies(container, FMLEnvironment.dist.isClient()
@@ -123,7 +123,8 @@ public final class Platform1710 implements LegacyPlatform {
         } finally {
             LegacyModContainer1710.setActive(null);
         }
-        dispatch(mod, new legacyconnector.v1_7_10.cpw.mods.fml.common.event.FMLConstructionEvent());
+        // FML posts the violation before it sets the proxies, but from inside a subscriber of the mod's own bus (FMLModContainer.constructMod)
+        dispatch(mod, new legacyconnector.v1_7_10.cpw.mods.fml.common.event.FMLConstructionEvent(), violation);
         // the mod list's Config button opens the mod's @Mod(guiFactory) screen
         if (FMLEnvironment.dist.isClient()) org.kylebeep.legacyconnector.v1_7_10.client.LegacyConfigScreens.register(mod);
     }
@@ -155,18 +156,18 @@ public final class Platform1710 implements LegacyPlatform {
                 asked.isEmpty() ? null : asked);
     }
 
-    /** Only a mod that asks for a fingerprint or listens has its jar read. */
-    private static void checkFingerprint(LegacyModRecord mod, ClassLoader loader) throws Exception {
+    /** The event for a mod that listens to it and whose jar lacks the signature, or null. Only a mod that asks for a fingerprint or listens has its jar read. */
+    private static legacyconnector.v1_7_10.cpw.mods.fml.common.event.FMLFingerprintViolationEvent checkFingerprint(LegacyModRecord mod, ClassLoader loader) throws Exception {
         Mod annotation = mod.mainClass.getAnnotation(Mod.class);
         if (annotation == null) annotation = Class.forName(mod.mainClassName, false, loader).getAnnotation(Mod.class);
-        if (annotation == null) return;
+        if (annotation == null) return null;
         boolean listens = false;
         for (Method m : handlers(mod.mainClass)) {
             listens |= m.getParameterTypes()[0].isAssignableFrom(legacyconnector.v1_7_10.cpw.mods.fml.common.event.FMLFingerprintViolationEvent.class);
         }
-        if (!listens && annotation.certificateFingerprint().isEmpty()) return;
+        if (!listens && annotation.certificateFingerprint().isEmpty()) return null;
         var event = fingerprintViolation(mod.legacyId, annotation.certificateFingerprint(), mod.installedFile(), mod.mainClassName);
-        if (event != null && listens) dispatch(mod, event);
+        return listens ? event : null;
     }
 
     /** FML's discovery had made every mod's container before it constructed the first one: a coremod's container asks there which mod an annotated class is of. */
@@ -376,22 +377,18 @@ public final class Platform1710 implements LegacyPlatform {
         }
     }
 
-    /** Invokes every {@code @Mod.EventHandler} method of the mod whose parameter accepts {@code event}. */
     private static void dispatch(LegacyModRecord mod, FMLEvent event) throws Exception {
-        LegacyModContainer1710 container = (LegacyModContainer1710) mod.platformData;
-        LegacyModContainer1710.setActive(container);
+        dispatch(mod, event, null);
+    }
+
+    /**
+     * Sends {@code event} to the mod. {@code meanwhile} is what FML posted on the mod's bus while that bus handed out {@code event}, or null: Guava keeps such
+     * an event back until every subscriber had the first one. The mod's state follows when it had both.
+     */
+    private static void dispatch(LegacyModRecord mod, FMLEvent event, FMLEvent meanwhile) throws Exception {
         try {
-            for (Method m : handlers(mod.mainClass)) {
-                if (m.getParameterTypes()[0].isInstance(event)) {
-                    m.setAccessible(true);
-                    try {
-                        m.invoke(Modifier.isStatic(m.getModifiers()) ? null : mod.instance, event);
-                    } catch (java.lang.reflect.InvocationTargetException e) {
-                        throw e.getCause() instanceof Exception ex ? ex : new RuntimeException(e.getCause());
-                    }
-                }
-            }
-            legacyconnector.v1_7_10.cpw.mods.fml.common.LoadController.mcc$postToChannel(mod.legacyId, event);
+            tell(mod, event);
+            if (meanwhile != null) tell(mod, meanwhile);
             if (event instanceof legacyconnector.v1_7_10.cpw.mods.fml.common.event.FMLStateEvent state) {
                 legacyconnector.v1_7_10.cpw.mods.fml.common.LoadController.mcc$modState(mod.legacyId, state.getModState());
             }
@@ -403,6 +400,22 @@ public final class Platform1710 implements LegacyPlatform {
         } finally {
             LegacyModContainer1710.setActive(null);
         }
+    }
+
+    /** Invokes every {@code @Mod.EventHandler} method of the mod whose parameter accepts {@code event}, then what else listens on the mod's channel. */
+    private static void tell(LegacyModRecord mod, FMLEvent event) throws Exception {
+        LegacyModContainer1710.setActive((LegacyModContainer1710) mod.platformData);
+        for (Method m : handlers(mod.mainClass)) {
+            if (m.getParameterTypes()[0].isInstance(event)) {
+                m.setAccessible(true);
+                try {
+                    m.invoke(Modifier.isStatic(m.getModifiers()) ? null : mod.instance, event);
+                } catch (java.lang.reflect.InvocationTargetException e) {
+                    throw e.getCause() instanceof Exception ex ? ex : new RuntimeException(e.getCause());
+                }
+            }
+        }
+        legacyconnector.v1_7_10.cpw.mods.fml.common.LoadController.mcc$postToChannel(mod.legacyId, event);
     }
 
     /** {@code @Mod.EventHandler}, or one of the per-event annotations Forge 1.6.4 mods use (@PreInit, @Init, @ServerStarting, ...). */
@@ -444,12 +457,21 @@ public final class Platform1710 implements LegacyPlatform {
     public static void dispatchAll(Function<LegacyModRecord, FMLEvent> factory) {
         for (LegacyModRecord mod : legacyconnector.v1_7_10.cpw.mods.fml.common.LoadController.mcc$eventOrder(LegacyMods.ordered())) {
             if (!LegacyMods.family(mod.version).equals("1.7.10") || mod.instance == null || org.kylebeep.legacyconnector.core.LegacyLifecycle.hasFailed(mod)) continue;
+            FMLEvent event;
             try {
-                dispatch(mod, factory.apply(mod));
-            } catch (Exception | LinkageError e) {
-                // A mod that failed to link (a missing optional API such as ComputerCraft's turtle API) must not end the server.
+                event = factory.apply(mod);
+            } catch (RuntimeException | LinkageError e) {
                 LOG.error("{} failed handling a server lifecycle event", mod.legacyId, e);
+                continue;
             }
+            legacyconnector.v1_7_10.cpw.mods.fml.common.Loader.mcc$withLand(mod.legacyId, event, () -> {
+                try {
+                    dispatch(mod, event);
+                } catch (Exception | LinkageError e) {
+                    // A mod that failed to link (a missing optional API such as ComputerCraft's turtle API) must not end the server.
+                    LOG.error("{} failed handling a server lifecycle event", mod.legacyId, e);
+                }
+            });
         }
     }
 
@@ -492,7 +514,10 @@ public final class Platform1710 implements LegacyPlatform {
         // FML put the coremods' containers first in its mod list: a mod's init uses what a container's init did (Immibis Core hands out the ids
         // that the container of Immibis's Microblocks asks for). FML's own bus passed the event on to the mods, so what listens there comes after them.
         if (phase.equals("init") || phase.equals("initDone")) {
-            if (phase.equals("init")) legacyconnector.v1_7_10.cpw.mods.fml.common.Loader.mcc$setState(legacyconnector.v1_7_10.cpw.mods.fml.common.LoaderState.INITIALIZATION);
+            if (phase.equals("init")) {
+                legacyconnector.v1_7_10.cpw.mods.fml.common.Loader.mcc$setState(legacyconnector.v1_7_10.cpw.mods.fml.common.LoaderState.INITIALIZATION);
+                legacyconnector.v1_7_10.baubles.common.BaublesConfig.mcc$read(net.neoforged.fml.loading.FMLPaths.CONFIGDIR.get().resolve("Baubles.cfg").toFile());
+            }
             legacyconnector.v1_7_10.cpw.mods.fml.common.Loader.mcc$postToCoreModBuses(new FMLInitializationEvent(), phase.equals("initDone"));
             return;
         }
@@ -637,7 +662,10 @@ public final class Platform1710 implements LegacyPlatform {
             if (org.kylebeep.legacyconnector.core.NativeMods.isLoaded("curios")) {
                 org.kylebeep.legacyconnector.compat.curios.CuriosBaubles.registerItems();
                 // not with the bridge switched off: the real Baubles has the same channel and numbers
-                if (org.kylebeep.legacyconnector.core.LegacyMods.isBridged("Baubles", "1.7.10")) legacyconnector.v1_7_10.baubles.common.network.PacketHandler.init();
+                if (org.kylebeep.legacyconnector.core.LegacyMods.isBridged("Baubles", "1.7.10")) {
+                    legacyconnector.v1_7_10.baubles.common.network.PacketHandler.init();
+                    if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) org.kylebeep.legacyconnector.compat.curios.BaublesClient.register();
+                }
             }
         });
         step("the Waila registrations", () -> org.kylebeep.legacyconnector.compat.waila.WailaBridge.processRegistrations());

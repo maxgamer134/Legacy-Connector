@@ -30,13 +30,16 @@ import org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122;
  * collision box. The legacy block keeps flowing by its own scheduled ticks ({@code updateTick}) and keeps its legacy callbacks
  * ({@code onEntityCollision}, {@code neighborChanged}, ...). Unbound (a fluid block of no registered Forge fluid) it is a plain legacy block.
  */
-public class Legacy1122FluidBlock extends Legacy1122PlainBlock implements BucketPickup {
+public class Legacy1122FluidBlock extends Legacy1122PlainBlock implements BucketPickup, org.kylebeep.legacyconnector.core.OwnLiquid {
     private volatile FluidState[] fluidByMeta;
     private volatile int[] lightByMeta;
     private volatile Fluid fluid;
     private int pickupFailures;
     /** The block draws and collides as its legacy block (it holds another block's fluid, see {@link #mcc$bindShared}). */
     private volatile boolean shared;
+    /** The block holds the game's water or lava ({@link #mcc$bindGame}). */
+    private volatile boolean game;
+    private boolean flows;
 
     public Legacy1122FluidBlock(Block legacy, Properties properties) {
         super(legacy, properties);
@@ -53,6 +56,36 @@ public class Legacy1122FluidBlock extends Legacy1122PlainBlock implements Bucket
     public void mcc$bindShared(Legacy1122FluidBlock own) {
         this.shared = true;
         own.copyBindingTo(this);
+    }
+
+    /**
+     * Holds the game's water or lava: a mod's {@code BlockLiquid} without a Forge fluid (rivers) was water or lava by its material alone. It is drawn, swum in
+     * and picked up as that, and keeps moving by the block's own ticks.
+     */
+    public void mcc$bindGame(FluidState[] byMeta) {
+        this.flows = Legacy1122BlockCore.modDeclares(legacy().getClass(), "getFlow", legacyconnector.v1_12_2.net.minecraft.world.IBlockAccess.class,
+                legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos.class, legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState.class);
+        this.game = true;
+        this.fluidByMeta = byMeta;
+        org.kylebeep.legacyconnector.core.OwnLiquid.Known.add();
+    }
+
+    @Override
+    public boolean mcc$holdsGameFluid() {
+        return game;
+    }
+
+    @Override
+    public net.minecraft.world.phys.Vec3 mcc$ownFlow(BlockGetter level, BlockPos pos, BlockState state) {
+        if (!flows) return null;
+        try {
+            var flow = ((legacyconnector.v1_12_2.net.minecraft.block.BlockLiquid) legacy()).mcc$ownFlow(WorldBridge1122.access(level),
+                    legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos.mcc$of(pos), org.kylebeep.legacyconnector.v1_12_2.bridge.StatesBridge1122.toLegacy(state));
+            return flow == null ? null : new net.minecraft.world.phys.Vec3(flow.x, flow.y, flow.z);
+        } catch (RuntimeException | LinkageError e) {
+            org.kylebeep.legacyconnector.core.degraded.LegacyCall.failed("getFlow", legacy(), e, null);
+            return null;
+        }
     }
 
     private void copyBindingTo(Legacy1122FluidBlock other) {
@@ -106,6 +139,12 @@ public class Legacy1122FluidBlock extends Legacy1122PlainBlock implements Bucket
     /** An empty bucket on a source: the legacy block is drained (its own {@code drain}) and the bucket of its fluid is returned. */
     @Override
     public ItemStack pickupBlock(Player player, LevelAccessor level, BlockPos pos, BlockState state) {
+        if (game) {
+            // ItemBucket: a source of the material is taken away and fills the bucket
+            if (!state.getFluidState().isSource()) return ItemStack.EMPTY;
+            level.setBlock(pos, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 11);
+            return new ItemStack(state.getFluidState().getType().getBucket());
+        }
         Fluid own = mcc$fluid();
         if (own == null || shared || !(level instanceof Level real) || !state.getFluidState().isSource()) return ItemStack.EMPTY;
         try {
@@ -134,6 +173,7 @@ public class Legacy1122FluidBlock extends Legacy1122PlainBlock implements Bucket
 
     @Override
     public Optional<SoundEvent> getPickupSound() {
+        if (game) return fluidByMeta[0].getType().getPickupSound();
         Fluid own = mcc$fluid();
         try {
             var sound = own == null ? null : own.getFillSound();

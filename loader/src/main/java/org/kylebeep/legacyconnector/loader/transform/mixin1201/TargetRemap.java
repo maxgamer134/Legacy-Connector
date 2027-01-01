@@ -280,6 +280,17 @@ public final class TargetRemap {
             return v == null ? -1 : Integer.parseInt(v);
         }
 
+        /** This entry with one more {@code onlyIf=} test. */
+        Entry onlyIfToo(String test) {
+            List<String> f = new ArrayList<>(flags);
+            f.removeIf(x -> x.startsWith("onlyIf="));
+            f.add("onlyIf=" + (onlyIf() == null ? test : onlyIf() + "&" + test));
+            Entry e = new Entry(newDesc, argMap, oldReturn, List.copyOf(f));
+            String old = OLD_DESCS.get(this);
+            if (old != null) OLD_DESCS.put(e, old);
+            return e;
+        }
+
         /** This entry for a {@code @Redirect} handler whose first {@code natural} parameters are the call's own values (see {@link #capture}). */
         public Entry capturing(int natural) {
             List<String> f = new ArrayList<>(flags);
@@ -573,6 +584,101 @@ public final class TargetRemap {
         return all != null && java.util.Arrays.asList(all.split(";")).contains("slots");
     }
 
+    /** What {@link #guardOf} and {@link #argumentsOf} made of a row (it has one of them). */
+    private static final Map<Scoped, Entry> OF_ROWS = new java.util.IdentityHashMap<>();
+
+    private static String condition(Scoped s, String key) {
+        String all = CONDITIONS.get(s);
+        if (all != null) for (String c : all.split(";")) if (c.startsWith(key)) return c.substring(key.length());
+        return null;
+    }
+
+    /**
+     * {@code onlyIf=Helper.method@N}: the new point is reached where the old one was not (on the client too, say); an {@code @Inject} gets a wrapper that asks
+     * the helper about the method's parameters first ({@link Entry#onlyIf}). Null without it.
+     */
+    static synchronized Entry guardOf(Scoped s) {
+        String test = condition(s, "onlyIf=");
+        return test == null ? null : OF_ROWS.computeIfAbsent(s, k -> guarded(k.newDesc(), test));
+    }
+
+    /** A method that kept its parameters, with an {@code onlyIf=} test. */
+    static Entry guarded(String desc, String test) {
+        List<String> same = new ArrayList<>();
+        for (int i = 0; i < Type.getArgumentTypes(desc).length; i++) same.add(Integer.toString(i));
+        Entry e = new Entry(desc, same, "", List.of("onlyIf=" + test));
+        OLD_DESCS.put(e, desc);
+        return e;
+    }
+
+    private static final Map<AnnotationNode, Entry> GUARDS = java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
+
+    /** The {@code @Inject} runs only where the guard's test says yes. */
+    static void guard(AnnotationNode injector, Entry guard) {
+        GUARDS.put(injector, guard);
+    }
+
+    static Entry guard(AnnotationNode injector) {
+        return GUARDS.get(injector);
+    }
+
+    private static final Map<AnnotationNode, Entry> MOVED_ARGUMENTS = java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
+
+    /**
+     * {@code args=token,token...}: the new method's parameters are others, and these argmap tokens make the old ones of them, for a {@code @Redirect} or
+     * {@code @WrapOperation} that takes some after the call's values. Null without it.
+     */
+    static synchronized Entry argumentsOf(Scoped s) {
+        String tokens = condition(s, "args=");
+        if (tokens == null) return null;
+        return OF_ROWS.computeIfAbsent(s, k -> {
+            Entry e = new Entry(k.newDesc(), List.of(tokens.split(",")), "");
+            OLD_DESCS.put(e, k.oldDesc());
+            return e;
+        });
+    }
+
+    static void moveArguments(AnnotationNode injector, Entry arguments) {
+        MOVED_ARGUMENTS.put(injector, arguments);
+    }
+
+    static Entry movedArguments(AnnotationNode injector) {
+        return MOVED_ARGUMENTS.get(injector);
+    }
+
+    /**
+     * Per handler parameter after the call's {@code natural} values, the old parameter it is: one taken in order, or a {@code @Local(argsOnly = true)} by its
+     * type alone; -1 for sugar that is none. Null when one of them cannot be told, or is another variable of the old method.
+     */
+    static int[] movedSources(MethodNode handler, int natural, Entry arguments) {
+        Type[] ha = Type.getArgumentTypes(handler.desc), old = Type.getArgumentTypes(OLD_DESCS.get(arguments));
+        int[] out = new int[ha.length - natural];
+        for (int p = natural; p < ha.length; p++) {
+            AnnotationNode sugar = null;
+            for (List<AnnotationNode>[] all : java.util.Arrays.asList(handler.invisibleParameterAnnotations, handler.visibleParameterAnnotations)) {
+                if (all != null && p < all.length && all[p] != null) for (AnnotationNode a : all[p]) if (sugarName(a.desc) != null) sugar = a;
+            }
+            int at = p - natural;
+            if (sugar == null) {
+                if (at >= old.length || !old[at].equals(ha[p]) || at > 0 && out[at - 1] != at - 1) return null;
+                out[at] = at;
+            } else if (!"Local;".equals(sugarName(sugar.desc))) {
+                out[at] = -1;
+            } else {
+                if (sugar.values == null || sugar.values.size() != 2 || !"argsOnly".equals(sugar.values.get(0)) || !Boolean.TRUE.equals(sugar.values.get(1))) return null;
+                int found = -1;
+                for (int j = 0; j < old.length; j++) {
+                    if (!old[j].equals(ha[p])) continue;
+                    if (found >= 0) return null;
+                    found = j;
+                }
+                if (found < 0) return null;
+                out[at] = found;
+            }
+        }
+        return out;
+    }
+
     /** The {@code argsOnly} sources of an {@code S} row ({@code T:Helper.method}, {@code ;}-separated), or null. */
     public static synchronized String argsOnlySources(Scoped s) {
         return ARGS_ONLY.get(s);
@@ -741,6 +847,7 @@ public final class TargetRemap {
 
     /** {@code E} rows: the access the layer's mixin gives each put-back method ("owner.name" + desc to public, protected, package, private or layer). */
     private static final Map<String, String> EMULATED_ACCESS = new HashMap<>();
+    private static final java.util.Set<String> EMULATED_OVERRIDES = new java.util.HashSet<>();
 
     /**
      * The access of a method the layer's mixin puts back on {@code owner} ({@code E} row): "public", "protected", "package", "private" or "layer" (the
@@ -760,6 +867,12 @@ public final class TargetRemap {
         List<String> out = new ArrayList<>();
         for (String d : EMULATED.getOrDefault(owner + "." + name, List.of())) out.add(d.split(" ")[0]);
         return out;
+    }
+
+    /** Whether Forge declared the put-back method in an interface or a class above {@code owner} ({@code override} in its {@code E} row). */
+    public static synchronized boolean emulatedOverride(String owner, String name, String desc) {
+        load();
+        return EMULATED_OVERRIDES.contains(owner + "." + name + desc);
     }
 
     /** True/false when {@code owner.name+desc} is an emulated method (static or not), null when it is not one. */
@@ -1053,6 +1166,7 @@ public final class TargetRemap {
                     for (int i = 4; i < f.length; i++) {
                         for (String flag : f[i].trim().split(" ")) {
                             if (flag.equals("static")) isStatic = true;
+                            else if (flag.equals("override")) EMULATED_OVERRIDES.add(f[1] + "." + f[2] + f[3].trim());
                             else if (flag.equals("public") || flag.equals("protected") || flag.equals("package") || flag.equals("private") || flag.equals("layer")) access = flag;
                         }
                     }
@@ -1078,7 +1192,7 @@ public final class TargetRemap {
     }
 
     /** The old descriptor of an {@code M} row's entry: what a handler that captures none of the old parameters can still read one of. */
-    private static final Map<Entry, String> OLD_DESCS = new java.util.IdentityHashMap<>();
+    private static final Map<Entry, String> OLD_DESCS = java.util.Collections.synchronizedMap(new java.util.IdentityHashMap<>());
 
     private static final Map<String, List<String[]>> MOVED = new HashMap<>();
     /** {@code H} rows: {the old method that tells the old class, the stand-in}. */
@@ -1796,7 +1910,7 @@ public final class TargetRemap {
      * and {@code Class.method@N+M}. New parameter N is in variable {@code slots[first + N]}. False when the token does not fit the types or is none of
      * these; the caller then gives its instructions up, so that hook is reported and nothing else is lost.
      */
-    private static boolean loadOld(InsnList il, String tok, Type want, Type[] newArgs, int[] slots, int first, boolean noInstance, boolean narrowed) {
+    static boolean loadOld(InsnList il, String tok, Type want, Type[] newArgs, int[] slots, int first, boolean noInstance, boolean narrowed) {
         if (tok.equals(THIS)) {
             // the old parameter is the new target itself (a static method that became an instance method of its argument's class)
             if (noInstance || want.getSort() != Type.OBJECT) return false;
@@ -2438,7 +2552,7 @@ public final class TargetRemap {
     }
 
     /** The {@code onlyIf=} tests of a wrapper over its new arguments: a jump to {@code skip} at the first that says no. False when one cannot be asked. */
-    private static boolean tests(InsnList il, String onlyIf, Type[] newArgs, int[] slots, boolean wrapperStatic, org.objectweb.asm.tree.LabelNode skip) {
+    static boolean tests(InsnList il, String onlyIf, Type[] newArgs, int[] slots, boolean wrapperStatic, org.objectweb.asm.tree.LabelNode skip) {
         for (String test : onlyIf.split("&")) {
             int at = test.indexOf('@');
             if (at < 0) return false;

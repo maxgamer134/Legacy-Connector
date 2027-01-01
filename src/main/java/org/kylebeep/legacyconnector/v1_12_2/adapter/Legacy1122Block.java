@@ -22,7 +22,7 @@ import net.minecraft.world.level.block.state.properties.IntegerProperty;
  * </ul>
  */
 public interface Legacy1122Block extends Legacy1122BlockHostBase, net.minecraft.world.level.block.BonemealableBlock,
-        org.kylebeep.legacyconnector.core.HostedBeds.Host, org.kylebeep.legacyconnector.core.BeyondCell, org.kylebeep.legacyconnector.core.SolidFaces,
+        org.kylebeep.legacyconnector.core.HostedBeds.Host, org.kylebeep.legacyconnector.core.BeyondCell, org.kylebeep.legacyconnector.core.PlacedOpacity, org.kylebeep.legacyconnector.core.SolidFaces,
         org.kylebeep.legacyconnector.core.RayPassed, org.kylebeep.legacyconnector.core.FluidProof,
         net.minecraft.world.level.block.Fallable {
     IntegerProperty META = Legacy1122BlockCore.META;
@@ -44,15 +44,39 @@ public interface Legacy1122Block extends Legacy1122BlockHostBase, net.minecraft.
     }
 
     @Override
+    default boolean mcc$opacityByPlace(BlockState state) {
+        Legacy1122BlockCore core = mcc$core();
+        return core != null && core.opacityByPlace(state);
+    }
+
+    @Override
     default boolean mcc$passedByRays(BlockState state, boolean liquids) {
         Legacy1122BlockCore core = mcc$core();
         return core != null && core.mcc$passedByRays(state, liquids);
     }
 
     @Override
-    default boolean mcc$fluidProof(BlockState state) {
+    default Boolean mcc$fluidProof(BlockState state, net.minecraft.world.level.material.Fluid fluid) {
         Legacy1122BlockCore core = mcc$core();
-        return core != null && core.mcc$fluidProof(state);
+        return core == null ? null : core.mcc$fluidProof(state, fluid);
+    }
+
+    @Override
+    default org.kylebeep.legacyconnector.core.WaterKinds.Known mcc$waterKind() {
+        var legacy = mcc$core().legacy();
+        var name = legacy.getRegistryName();
+        var material = legacy.getDefaultState().getMaterial();
+        boolean itself = org.kylebeep.legacyconnector.core.WaterKinds.modAnswers(legacy.getClass(), "getMaterial", java.lang.invoke.MethodType.methodType(
+                legacyconnector.v1_12_2.net.minecraft.block.material.Material.class, legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState.class))
+                || org.kylebeep.legacyconnector.core.WaterKinds.modAnswers(material.getClass(), "blocksMovement", java.lang.invoke.MethodType.methodType(boolean.class));
+        return org.kylebeep.legacyconnector.core.WaterKinds.Known.of(name == null ? null : name.toString(), legacy.getClass(), itself,
+                () -> org.kylebeep.legacyconnector.v1_12_2.bridge.VanillaBlocks1122.todayOfItsClass(legacy));
+    }
+
+    @Override
+    default boolean mcc$waterMaterial(BlockState state) {
+        Legacy1122BlockCore core = mcc$core();
+        return core != null && core.mcc$waterMaterial(state);
     }
 
     @Override

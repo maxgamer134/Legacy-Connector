@@ -355,6 +355,10 @@ Iris and the test pack; with Complementary no crash.
 | Legacy cloud and weather renderers, `RenderWorldLastEvent` (`AFTER_LEVEL`), DragonAPI's entity loop events | entity types | entity programs (drawn into the gbuffers before Iris's composite passes) |
 | Screens and HUD (`guiUnlit`, `guiAdditive`, Stated wrappers) | position_tex_color, depth/blend state carried by the type | unchanged: Iris overrides nothing outside the level render |
 
+**Depth of 1.7.10 particles.** Layers 0 to 2 write no depth, as in `renderParticles`. The lit layer (3) wrote it in 1.7.10, so soft smoke cut
+squares out of the smoke behind it. On purpose unlike the old game, a lit particle that is one see-through quad writes none either
+(`RenderContext.seeThroughParticle`); solid ones and models still do.
+
 **Shadow pass.** Iris draws entities and block entities a second time from the sun (`ShadowRenderer`: `renderEntity`,
 `BlockEntityRenderDispatcher.render`; no render stage events), so legacy tile entity and entity renderers run twice a frame. Overlays
 (no depth test), lines and additive glows are not drawn into the shadow map (they are no surfaces and shadowed everything), and particles legacy
@@ -589,6 +593,8 @@ successor). Not tested in a game client.
 
 A block with its own `collisionRayTrace` and a `getSelectedBoundingBoxFromPool` that leaves its cell (a hatch of 2x3x2 cells answers one 2x2
 lid from each) is hit and outlined by that whole box where the look meets it, as in 1.7.10 (`LegacyBlockCore.wholeSelection`).
+Without a trace of its own a block is clicked and shot by its bounds (`Block.collisionRayTrace`), and `getSelectedBoundingBoxFromPool` is only drawn: larger,
+smaller or beside the cell, or nothing for an empty box (`LegacyBlockCore.tracedBounds`, `core/DrawnWhole`).
 
 ## 1.12.2 chat screens, toast stacks and the server ping (client)
 

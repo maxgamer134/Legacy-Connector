@@ -43,7 +43,7 @@ public final class LegacyMovingPiston1122 extends HostedMovingPiston {
     public static boolean put(World world, BlockPos at, TileEntity tile) {
         Level live = world.mcc$liveLevel();
         if (live == null) return false;
-        BlockState there = live.getBlockState(at);
+        BlockState there = org.kylebeep.legacyconnector.core.worldgen.KeptLand.at(live, at).getBlockState(at);
         if (!(there.getBlock() instanceof MovingPistonBlock)) return false;
         var old = live.getBlockEntity(at);
         if (old instanceof LegacyMovingPiston1122 own && own.legacy == tile) return true;

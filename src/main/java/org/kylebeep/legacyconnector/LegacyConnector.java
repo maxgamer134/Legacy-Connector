@@ -277,6 +277,8 @@ public final class LegacyConnector {
         LegacyMods.registerPlatform(new org.kylebeep.legacyconnector.v1_12_2.Platform1122());
         org.kylebeep.legacyconnector.core.WorldNotes.lane("1.7.10", new org.kylebeep.legacyconnector.v1_7_10.bridge.WorldNotes1710());
         org.kylebeep.legacyconnector.core.WorldNotes.lane("1.12.2", new org.kylebeep.legacyconnector.v1_12_2.bridge.WorldNotes1122());
+        org.kylebeep.legacyconnector.core.WorldNotes.lane(org.kylebeep.legacyconnector.core.WorldNotes.NUMBERED,
+                new org.kylebeep.legacyconnector.v1_15_2.migrate.DimensionNumbers1152());
         LegacyMods.registerPlatform(new org.kylebeep.legacyconnector.vb1_7_3.PlatformB173());
         org.kylebeep.legacyconnector.vb1_7_3.GameHookNetworkB173.install();
         org.kylebeep.legacyconnector.v1_12_2.bridge.ChunkCapabilities1122.register(modBus);
@@ -308,6 +310,7 @@ public final class LegacyConnector {
         NeoForge.EVENT_BUS.addListener(org.kylebeep.legacyconnector.core.scripts.ScriptEntityDrops::onLivingDrops);
         modBus.addListener(org.kylebeep.legacyconnector.v1_12_2.adapter.CauldronWash1122::onCommonSetup);
         modBus.addListener(org.kylebeep.legacyconnector.v1_7_10.adapter.CauldronWash1710::onCommonSetup);
+        modBus.addListener(org.kylebeep.legacyconnector.core.LavaOnOldWater::onCommonSetup);
         modBus.addListener(org.kylebeep.legacyconnector.v1_16_5.migrate.CauldronWash1165::onCommonSetup);
         NeoForge.EVENT_BUS.addListener(org.kylebeep.legacyconnector.core.scripts.ScriptTooltips::onDatapackSync);
         // every legacy version: one recipe the network codec cannot write disconnected every joining player (was registered by the 1.7.10 platform only)
@@ -374,7 +377,10 @@ public final class LegacyConnector {
         // Optional: the chunks of Sable / Create Aeronautics ships join the legacy lists of loaded chunks and tile entities.
         org.kylebeep.legacyconnector.core.NativeMods.startOptional("sable", () -> org.kylebeep.legacyconnector.compat.sable.SableCompat.init());
         org.kylebeep.legacyconnector.core.NativeMods.startOptional("biolith", () -> org.kylebeep.legacyconnector.compat.biolith.BiolithEnd.init());
+        org.kylebeep.legacyconnector.core.NativeMods.startOptional(org.kylebeep.legacyconnector.compat.generatoraccelerator.AcceleratorHooks.MOD_ID,
+                org.kylebeep.legacyconnector.compat.generatoraccelerator.AcceleratorHooks::start);
         if (FMLEnvironment.dist.isClient()) org.kylebeep.legacyconnector.core.client.StitchedAtlases.register(modBus);
+        if (FMLEnvironment.dist.isClient()) org.kylebeep.legacyconnector.core.client.FrameStart.register();
         if (FMLEnvironment.dist.isClient()) org.kylebeep.legacyconnector.core.client.FrameStallLog.register();
         else org.kylebeep.legacyconnector.core.problems.StuckThreads.watchServerStart();
         if (FMLEnvironment.dist.isClient()) org.kylebeep.legacyconnector.v1_7_10.client.DrawStats.install();
@@ -388,6 +394,7 @@ public final class LegacyConnector {
             org.kylebeep.legacyconnector.client.FaintParticles.register(modBus);
         }
         if (FMLEnvironment.dist.isClient()) org.kylebeep.legacyconnector.client.LegacyConnectorClient.register(container);
+        if (FMLEnvironment.dist.isClient()) org.kylebeep.legacyconnector.core.pack.PictureLibrary.keepInMemory();
         if (FMLEnvironment.dist.isClient()) org.kylebeep.legacyconnector.core.pack.ModernizedTextures.register();
         // the old GUI icon sheet (textures/gui/icons.png, split into sprites in 1.20.2) that legacy mods still bind
         if (FMLEnvironment.dist.isClient()) {

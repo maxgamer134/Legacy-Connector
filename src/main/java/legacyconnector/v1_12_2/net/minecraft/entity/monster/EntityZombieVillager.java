@@ -81,8 +81,12 @@ public class EntityZombieVillager extends EntityZombie {
         return mcc$entity instanceof net.minecraft.world.entity.monster.ZombieVillager m ? m : null;
     }
 
-    private static final DataParameter<Boolean> CONVERTING = EntityDataManager.createKey(EntityZombieVillager.class, DataSerializers.BOOLEAN);
-    private static final DataParameter<Integer> PROFESSION = EntityDataManager.createKey(EntityZombieVillager.class, DataSerializers.VARINT);
+    private static final DataParameter<Boolean> CONVERTING =
+            org.kylebeep.legacyconnector.v1_12_2.entity.VanillaDataKey1122.same(EntityZombieVillager.class, legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.BOOLEAN, net.minecraft.world.entity.monster.ZombieVillager.class, "DATA_CONVERTING_ID");
+    private static final DataParameter<Integer> PROFESSION =
+            org.kylebeep.legacyconnector.v1_12_2.entity.VanillaDataKey1122.game(EntityZombieVillager.class, legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.VARINT, net.minecraft.world.entity.monster.ZombieVillager.class,
+                    (v, m) -> v.getProfession(),
+                    (v, m, value) -> v.setProfession((int) value));
     @Deprecated
     public int conversionTime;
     private int mcc$conversionTime;
@@ -105,6 +109,7 @@ public class EntityZombieVillager extends EntityZombie {
     public void setProfession(int profession) {
         var m = mcc$self();
         if (m != null) {
+            if (legacyconnector.v1_12_2.net.minecraft.entity.passive.EntityVillager.mcc$reads(m, m.getVillagerData().getProfession(), profession)) return;
             m.setVillagerData(m.getVillagerData().setProfession(legacyconnector.v1_12_2.net.minecraft.entity.passive.EntityVillager.mcc$modernProfession(profession)));
             return;
         }

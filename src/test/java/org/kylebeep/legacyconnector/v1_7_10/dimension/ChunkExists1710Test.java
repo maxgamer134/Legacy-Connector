@@ -210,6 +210,44 @@ class ChunkExists1710Test {
         assertTrue(Chunk.mcc$get$isTerrainPopulated(early));
     }
 
+    /**
+     * A mod that holds the chunk object asks the chunk: 1.7.10's had its heights, its blocks and its tile entities in itself, and answered from them. The
+     * world, which asks whether the chunk exists, says 0. The chunk is still being made, so asking the level for it fails here.
+     */
+    @Test
+    void aChunkObjectAnswersFromItsOwnBlocks() throws Exception {
+        Allocated.set(world.mcc$level().getServer(), net.minecraft.server.MinecraftServer.class, "running", true);
+        place(2, -3, ChunkStatus.FEATURES);
+        var land = chunks.places.get(ChunkPos.asLong(2, -3)).chunk;
+        for (int y = 70; y < 256; y++) land.getSection(y >> 4).setBlockState(3, y & 15, 4, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+        land.getSection(4).setBlockState(3, 6, 4, net.minecraft.world.level.block.Blocks.GLASS.defaultBlockState());
+        Chunk held = world.getChunkFromChunkCoords(2, -3);
+        assertEquals(70, held.getHeightValue(3, 4), "glass takes no light away");
+        assertEquals(71, held.getPrecipitationHeight(3, 4), "but rain falls on it");
+        assertEquals(256, held.getHeightValue(4, 4));
+        assertEquals(70, Chunk.mcc$get$heightMap(held)[4 << 4 | 3]);
+        assertEquals(0, world.getHeightValue(35, -44));
+        assertEquals(null, held.func_150806_e(3, 40, 4));
+        assertEquals(null, held.getTileEntityUnsafe(3, 200, 4));
+        land.getSection(2).setBlockState(3, 8, 4, net.minecraft.world.level.block.Blocks.FURNACE.defaultBlockState());
+        org.junit.jupiter.api.Assertions.assertThrows(AssertionError.class, () -> held.func_150806_e(3, 40, 4), "a tile entity there is the level's to find");
+    }
+
+    /** Nothing is in it yet. */
+    @Test
+    void aChunkObjectWithoutLandIsEmpty() throws Exception {
+        place(2, -3, ChunkStatus.BIOMES);
+        chunks.places.get(ChunkPos.asLong(2, -3)).chunk = new ProtoChunk(new ChunkPos(2, -3), UpgradeData.EMPTY, LevelHeightAccessor.create(0, 256),
+                new net.minecraft.core.MappedRegistry<>(net.minecraft.core.registries.Registries.BIOME, com.mojang.serialization.Lifecycle.stable()) {
+                    {
+                        net.minecraft.core.Registry.register(this, net.minecraft.world.level.biome.Biomes.PLAINS, Allocated.of(net.minecraft.world.level.biome.Biome.class));
+                    }
+                }, null);
+        Chunk held = world.getChunkFromChunkCoords(2, -3);
+        assertEquals(0, held.getHeightValue(3, 4));
+        assertEquals(-1, held.getPrecipitationHeight(3, 4));
+    }
+
     /** The flag is the mod's to set, but it cannot make a chunk readable. */
     @Test
     void theFlagAModSetCountsOnceTheChunkIsThere() throws Exception {

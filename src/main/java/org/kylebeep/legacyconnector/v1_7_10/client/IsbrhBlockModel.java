@@ -333,7 +333,10 @@ public class IsbrhBlockModel extends BakedModelWrapper<BakedModel> {
             // Thaumcraft's jars, vanilla's RenderBlocks) would otherwise snap vertices to the 2-block steps of a float there.
             BlockAccessView shifted = ox != 0 || oz != 0 ? BlockAccessView.shifted(level, ox, oz) : null;
             if (shifted != null) access = shifted;
-            else ox = oz = 0;
+            else {
+                ox = oz = 0;
+                access = RegionChunkCache.drawing(access, clientWorld(), level, pos);
+            }
             if (builtIn == null) RenderContext.setDefaultSheet(ownSheet147(block));
             RenderBlocks renderBlocks = new RenderBlocks(access);
             // 1.7.10's renderBlockByRenderType, before it handed a block to its handler: the block's bounds for this position, then
@@ -381,6 +384,12 @@ public class IsbrhBlockModel extends BakedModelWrapper<BakedModel> {
             }
         }
         return IsbrhQuads.bake(capture, pos.getX() - ox, pos.getY(), pos.getZ() - oz, getParticleIcon(ModelData.EMPTY));
+    }
+
+    /** Null outside a world. */
+    private static legacyconnector.v1_7_10.net.minecraft.world.World clientWorld() {
+        var client = net.minecraft.client.Minecraft.getInstance();
+        return client == null || client.level == null ? null : legacyconnector.v1_7_10.net.minecraft.world.World.mcc$wrap(client.level);
     }
 
     private static org.kylebeep.legacyconnector.core.LegacyModRecord modOf(Block block) {

@@ -475,12 +475,12 @@ public final class LegacyGeneratorStructures {
         StructureStart existing = chunk.getStartForStructure(structure);
         if (existing != null && existing.isValid()) return; // already recorded there
         StructureStart start = new StructureStart(structure, at, 0, new PiecesContainer(List.of(new LegacyMarkerPiece(box))));
-        chunk.setStartForStructure(structure, start);
+        StructureMarks.start(chunk, structure, start);
         long packed = at.toLong();
         for (int x = centre.x - 1; x <= centre.x + 1; x++) {
             for (int z = centre.z - 1; z <= centre.z + 1; z++) {
                 if (!box.intersects(x << 4, z << 4, (x << 4) + 15, (z << 4) + 15) || !RegionChunks.writable(region, x, z) || !RegionChunks.readable(region, x, z)) continue;
-                region.getChunk(x, z).addReferenceForStructure(structure, packed);
+                StructureMarks.reference(region.getChunk(x, z), structure, packed);
             }
         }
         // StructureCheck (what /locate asks) keeps what it read of loaded chunks: refresh this one

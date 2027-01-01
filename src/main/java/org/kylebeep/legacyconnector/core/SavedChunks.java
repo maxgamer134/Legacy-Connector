@@ -74,7 +74,9 @@ public final class SavedChunks {
     /** From here on, every chunk that is finished, new or read from its save, is remembered. */
     public static void init() {
         NeoForge.EVENT_BUS.addListener((ChunkEvent.Load e) -> {
-            if (e.getLevel() instanceof ServerLevel level) of(level).finished(e.getChunk().getPos().x, e.getChunk().getPos().z);
+            if (!(e.getLevel() instanceof ServerLevel level)) return;
+            of(level).finished(e.getChunk().getPos().x, e.getChunk().getPos().z);
+            if (e.getChunk() instanceof net.minecraft.world.level.chunk.LevelChunk chunk) LateWrites.entered(level, chunk);
         });
     }
 

@@ -28,8 +28,7 @@ public class EntityWitherSkull extends EntityFireball {
 
     /** A mod's skull tells its client it is a blue one here. */
     private static final legacyconnector.v1_12_2.net.minecraft.network.datasync.DataParameter<Boolean> INVULNERABLE =
-            legacyconnector.v1_12_2.net.minecraft.network.datasync.EntityDataManager.createKey(EntityWitherSkull.class,
-                    legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.BOOLEAN);
+            org.kylebeep.legacyconnector.v1_12_2.entity.VanillaDataKey1122.same(EntityWitherSkull.class, legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.BOOLEAN, net.minecraft.world.entity.projectile.WitherSkull.class, "DATA_DANGEROUS");
 
     @Override
     protected void entityInit() {

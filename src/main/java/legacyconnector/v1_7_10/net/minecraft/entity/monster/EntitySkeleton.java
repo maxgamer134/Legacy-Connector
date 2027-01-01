@@ -205,19 +205,13 @@ public class EntitySkeleton extends EntityMob implements legacyconnector.v1_7_10
     }
 
     public int getSkeletonType() {
-        if (mcc$entity instanceof net.minecraft.world.entity.monster.AbstractSkeleton s && !mcc$hosted())
-            return org.kylebeep.legacyconnector.core.EntityKinds.typeOf(s) == net.minecraft.world.entity.EntityType.WITHER_SKELETON ? 1 : 0;
         return dataWatcher.getWatchableObjectByte(13);
     }
 
     /** A vanilla skeleton becomes the modern entity of that type; a mod's own keeps the value. */
     public void setSkeletonType(int type) {
-        if (mcc$entity instanceof net.minecraft.world.entity.monster.AbstractSkeleton s && !mcc$hosted()) {
-            if (type != getSkeletonType()) org.kylebeep.legacyconnector.core.EntityKinds.become(s, type == 1 ? net.minecraft.world.entity.EntityType.WITHER_SKELETON
-                    : net.minecraft.world.entity.EntityType.SKELETON, e -> org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge.bind(this, e));
-            return;
-        }
         dataWatcher.updateObject(13, (byte) type);
+        if (mcc$entity instanceof net.minecraft.world.entity.monster.AbstractSkeleton && !mcc$hosted()) return;
         isImmuneToFire = type == 1;
         if (type == 1) setSize(0.72F, 2.34F);
         else setSize(0.6F, 1.8F);

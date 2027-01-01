@@ -354,4 +354,99 @@ class EnergyBridge1201Test {
         assertNull(asked(battery, Direction.SOUTH), "no handler there, and no endless asking");
         assertNull(asked(new net.minecraft.world.level.block.entity.BellBlockEntity(battery.getBlockPos(), battery.getBlockState()), Direction.NORTH));
     }
+
+    private static LazyOptional<?> handed(Capability<?> cap, IStrictEnergyHandler handler) {
+        return cap == (Object) EnergyCapability.strictEnergy() ? LazyOptional.of(() -> handler) : LazyOptional.empty();
+    }
+
+    private static IStrictEnergyHandler handler() {
+        return (IStrictEnergyHandler) Proxy.newProxyInstance(EnergyBridge1201Test.class.getClassLoader(), new Class<?>[] {IStrictEnergyHandler.class}, (proxy, method, args) -> null);
+    }
+
+    /** A mod's item whose {@code initCapabilities} hands out an energy handler of Mekanism's kind. */
+    private static final class Cell extends net.minecraft.world.item.Item implements legacyconnector.v1_20_1.Caps1201.InitCapabilities1201 {
+        final IStrictEnergyHandler handler = handler();
+
+        Cell() {
+            super(new Properties());
+        }
+
+        @Override
+        public ICapabilityProvider initCapabilities(net.minecraft.world.item.ItemStack stack, net.minecraft.nbt.CompoundTag nbt) {
+            return new ICapabilityProvider() {
+                @Override
+                public <T> LazyOptional<T> getCapability(Capability<T> cap, Direction side) {
+                    return handed(cap, handler).cast();
+                }
+            };
+        }
+    }
+
+    @Test
+    void theLibraryFindsTheHandlerOfAModsItem() throws ReflectiveOperationException {
+        var open = org.kylebeep.legacyconnector.util.OpenItemRegistry.open();
+        try {
+            Cell cell = new Cell();
+            var stack = new net.minecraft.world.item.ItemStack(cell);
+            assertNull(Capabilities.STRICT_ENERGY.item().getCapability(stack, null));
+            EnergyCapability.items(Allocated.of(RegisterCapabilitiesEvent.class), cell);
+            assertSame(cell.handler, Capabilities.STRICT_ENERGY.item().getCapability(stack, null));
+        } finally {
+            open.restore();
+        }
+    }
+
+    /** A mod's entity (a charged cart) that answers for itself. */
+    private static class Cart extends net.minecraft.world.entity.Marker implements ICapabilityProvider {
+        static final IStrictEnergyHandler HANDLER = handler();
+
+        Cart(net.minecraft.world.level.Level level) {
+            super(net.minecraft.world.entity.EntityType.MARKER, level);
+        }
+
+        @Override
+        public net.minecraft.world.entity.EntityType<?> getType() {
+            return net.minecraft.world.entity.EntityType.MARKER;
+        }
+
+        @Override
+        public <T> LazyOptional<T> getCapability(Capability<T> cap, Direction side) {
+            return handed(cap, HANDLER).cast();
+        }
+    }
+
+    @Test
+    void theLibraryFindsTheHandlerOfAModsEntity() throws ReflectiveOperationException {
+        Cart cart = Allocated.of(Cart.class);
+        assertNull(Capabilities.STRICT_ENERGY.entity().getCapability(cart, null));
+        EnergyCapability.entities(Allocated.of(RegisterCapabilitiesEvent.class), net.minecraft.world.entity.EntityType.MARKER);
+        assertSame(Cart.HANDLER, Capabilities.STRICT_ENERGY.entity().getCapability(cart, null));
+    }
+
+    /** The same under a type that is the game's: only an object that answers for itself is asked. */
+    @Test
+    void theLibraryFindsTheHandlerOfAModsBlockUnderTheGamesType() throws ReflectiveOperationException {
+        class Lectern extends net.minecraft.world.level.block.entity.LecternBlockEntity implements ICapabilityProvider {
+            final IStrictEnergyHandler handler = handler();
+
+            Lectern() {
+                super(net.minecraft.core.BlockPos.ZERO, Blocks.LECTERN.defaultBlockState());
+            }
+
+            @Override
+            public <T> LazyOptional<T> getCapability(Capability<T> cap, Direction side) {
+                return handed(cap, handler).cast();
+            }
+        }
+        EnergyCapability.borrowed(Allocated.of(RegisterCapabilitiesEvent.class), BlockEntityType.LECTERN);
+        Lectern own = new Lectern();
+        assertSame(own.handler, asked(own, Direction.NORTH));
+        assertNull(asked(new net.minecraft.world.level.block.entity.LecternBlockEntity(own.getBlockPos(), own.getBlockState()), Direction.NORTH));
+    }
+
+    @Test
+    void theUnitsOfTheOldHelperAreTheLibrarysOwn() {
+        assertSame(EnergyUnit.FORGE_ENERGY, EnergyCompat.feConversion());
+        assertSame(EnergyUnit.JOULES, EnergyCompat.jouleConversion());
+    }
 }

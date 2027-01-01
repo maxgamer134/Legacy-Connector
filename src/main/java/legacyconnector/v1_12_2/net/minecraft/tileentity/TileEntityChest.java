@@ -82,7 +82,7 @@ public class TileEntityChest extends TileEntityLockableLoot implements ITickable
     /** Refreshes a view's open count and lid from the modern chest. */
     public void mcc$refresh() {
         if (mcc$chest == null || mcc$chest.getLevel() == null) return;
-        numPlayersUsing = net.minecraft.world.level.block.entity.ChestBlockEntity.getOpenCount(mcc$chest.getLevel(), mcc$chest.getBlockPos());
+        numPlayersUsing = net.minecraft.world.level.block.entity.ChestBlockEntity.getOpenCount(org.kylebeep.legacyconnector.core.worldgen.KeptLand.at(mcc$chest.getLevel(), mcc$chest.getBlockPos()), mcc$chest.getBlockPos());
         prevLidAngle = lidAngle;
         lidAngle = mcc$chest.getOpenNess(1.0F);
     }
@@ -179,8 +179,9 @@ public class TileEntityChest extends TileEntityLockableLoot implements ITickable
             var level = world.mcc$access();
             if (level == null) return false;
             var here = mcc$chest.getBlockState();
-            var there = level.getBlockState(new net.minecraft.core.BlockPos(posIn.getX(), posIn.getY(), posIn.getZ()));
-            return there.getBlock() == here.getBlock() && legacyconnector.v1_12_2.net.minecraft.block.BlockChest.mcc$joined(level, pos, posIn);
+            var land = org.kylebeep.legacyconnector.core.worldgen.KeptLand.at(level, mcc$chest.getBlockPos());
+            var there = land.getBlockState(new net.minecraft.core.BlockPos(posIn.getX(), posIn.getY(), posIn.getZ()));
+            return there.getBlock() == here.getBlock() && legacyconnector.v1_12_2.net.minecraft.block.BlockChest.mcc$joined(land, pos, posIn);
         }
         var block = world.getBlockState(posIn).getBlock();
         return block != null && block == getBlockType();

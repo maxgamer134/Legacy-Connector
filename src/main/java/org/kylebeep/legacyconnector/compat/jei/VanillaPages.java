@@ -40,8 +40,6 @@ import legacyconnector.v1_12_2.net.minecraft.item.ItemStack;
 import legacyconnector.v1_12_2.net.minecraft.item.crafting.FurnaceRecipes;
 import legacyconnector.v1_12_2.net.minecraft.item.crafting.IRecipe;
 import legacyconnector.v1_12_2.net.minecraft.item.crafting.Ingredient;
-import legacyconnector.v1_12_2.net.minecraft.item.crafting.ShapedRecipes;
-import legacyconnector.v1_12_2.net.minecraft.item.crafting.ShapelessRecipes;
 import legacyconnector.v1_12_2.net.minecraft.potion.PotionType;
 import legacyconnector.v1_12_2.net.minecraft.potion.PotionUtils;
 import legacyconnector.v1_12_2.net.minecraft.tileentity.TileEntityFurnace;
@@ -218,7 +216,7 @@ public final class VanillaPages {
                 IRecipeWrapper wrapper = null;
                 if (recipe instanceof GameRecipe1122 view) {
                     if (fits(view)) host.registry.keep(VanillaRecipeCategoryUid.CRAFTING, view, wrapper = ofGame(view));
-                } else if (!(recipe instanceof ShapedRecipes || recipe instanceof ShapelessRecipes) || fits(recipe)) {
+                } else if (!(recipe instanceof org.kylebeep.legacyconnector.v1_12_2.bridge.ListedGrid1122) || fits(recipe)) {
                     wrapper = host.registry.wrapper(recipe, VanillaRecipeCategoryUid.CRAFTING); // another class needs the handler of its mod
                 }
                 if (wrapper != null) out.add(wrapper);

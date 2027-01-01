@@ -28,9 +28,11 @@ public final class ReflectiveAdapters1201 {
         try {
             if (owner == ModConfig.class && "setConfigData".equals(name) && params.length == 1 && params[0] == CommentedConfig.class)
                 return ReflectiveAdapters1201.class.getMethod("setConfigData", ModConfig.class, CommentedConfig.class);
-            // Forge's private ModConfig.fireEvent(IConfigEvent) (Configured fires a config's loading/reloading event through it)
+            // Forge's private ModConfig.fireEvent(IConfigEvent) (Configured fires a config's loading/reloading event through it); up to Forge 36 it took
+            // the event itself, ModConfig.ModConfigEvent
             if (owner == ModConfig.class && "fireEvent".equals(name) && params.length == 1
-                    && params[0] == legacyconnector.v1_20_1.net.minecraftforge.fml.config.IConfigEvent.class)
+                    && (params[0] == legacyconnector.v1_20_1.net.minecraftforge.fml.config.IConfigEvent.class
+                    || params[0] == net.neoforged.fml.event.config.ModConfigEvent.class))
                 return ReflectiveAdapters1201.class.getMethod("fireEvent", ModConfig.class, params[0]);
             // Forge's private ConfigTracker.openConfig(config, basePath): a mod that resets a server config deletes its file and opens it again
             // through it (FML 4's takes a third path, the default configs)
@@ -247,6 +249,12 @@ public final class ReflectiveAdapters1201 {
      * owns the config, as {@code ModContainer.dispatchConfigEvent} does. Forge's {@code IConfigEvent} is unwrapped to the NeoForge event it stands for.
      */
     public static void fireEvent(ModConfig config, legacyconnector.v1_20_1.net.minecraftforge.fml.config.IConfigEvent event) {
+        if (config == null) return;
+        net.neoforged.fml.ModList.get().getModContainerById(config.getModId()).ifPresent(c -> FacadeCompat.dispatchConfigEvent(c, event));
+    }
+
+    /** {@code ModConfig.fireEvent(ModConfigEvent)} of Forge 32 to 36: the event itself, to the same listeners. */
+    public static void fireEvent(ModConfig config, net.neoforged.fml.event.config.ModConfigEvent event) {
         if (config == null) return;
         net.neoforged.fml.ModList.get().getModContainerById(config.getModId()).ifPresent(c -> FacadeCompat.dispatchConfigEvent(c, event));
     }

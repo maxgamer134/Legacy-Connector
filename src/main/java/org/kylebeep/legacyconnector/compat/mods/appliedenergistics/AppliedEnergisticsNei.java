@@ -6,6 +6,7 @@ import legacyconnector.v1_7_10.codechicken.nei.PositionedStack;
 import legacyconnector.v1_7_10.codechicken.nei.recipe.TemplateRecipeHandler;
 import legacyconnector.v1_7_10.net.minecraft.item.ItemStack;
 import org.kylebeep.legacyconnector.compat.nei.NeiBridge;
+import org.kylebeep.legacyconnector.util.Declared;
 
 /**
  * Applied Energistics (1.4.7) keeps the Quartz Grindstone recipes in a manager of its own ({@code AppEng.getGrinderRecipeManage()}, the
@@ -54,7 +55,7 @@ public final class AppliedEnergisticsNei {
                 }
             }
         }
-        return target.getClass().getMethod(method).invoke(target);
+        return Declared.publicMethod(target.getClass(), method).invoke(target);
     }
 
     /** Quartz Grindstone: one entry per grinder recipe. */

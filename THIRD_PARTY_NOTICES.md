@@ -86,6 +86,16 @@ https://www.apache.org/licenses/LICENSE-2.0; source and the project's NOTICE: ht
 other netty modules at the same version without it. The loader hands it to the game only when a legacy mod references `io.netty.handler.codec.http`
 and neither the game nor another jar of the pack provides those packages.
 
+## JAXB (javax.xml.bind)
+
+[Jakarta XML Binding](https://github.com/jakartaee/jaxb-api) `jakarta.xml.bind:jakarta.xml.bind-api` 2.3.3 and
+[Eclipse Implementation of JAXB](https://github.com/eclipse-ee4j/jaxb-ri) `org.glassfish.jaxb:jaxb-runtime` 2.3.9, `org.glassfish.jaxb:txw2` 2.3.9,
+`com.sun.istack:istack-commons-runtime` 3.0.12, Eclipse Distribution License v1.0 (BSD 3-Clause), Copyright (c) Oracle and/or its affiliates.
+
+Bundled as plain resources of the distributable jar (`META-INF/legacyconnector/libs/`, with their `META-INF/LICENSE.md` and `NOTICE.md`). Java 8 had
+these classes, Java 11 removed them. The loader hands them to the game, without their module declarations, only when a legacy mod binds XML with
+`javax.xml.bind` and neither the game nor another jar of the pack provides those packages.
+
 ## Typesafe Config
 
 [Typesafe Config](https://github.com/lightbend/config) `com.typesafe:config` 1.2.1, Apache License 2.0, Copyright (C) 2011-2012 Typesafe Inc.

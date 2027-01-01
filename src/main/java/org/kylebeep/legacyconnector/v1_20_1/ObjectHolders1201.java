@@ -144,7 +144,7 @@ public final class ObjectHolders1201 {
             value = org.kylebeep.legacyconnector.v1_16_5.world.SurfaceBuilders1165.get(h.key.toString());
         } else {
             Registry<?> registry = registryOf(h);
-            if (registry == null || !registry.containsKey(h.key)) return false;
+            if (registry == null || !org.kylebeep.legacyconnector.core.host.HostRegistries.has(registry, h.key)) return false;
             value = registry.get(h.key);
         }
         if (value == null || !h.field.getType().isInstance(value)) return false;

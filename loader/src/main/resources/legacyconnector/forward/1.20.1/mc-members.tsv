@@ -155,8 +155,10 @@ net/minecraft/server/level/ChunkMap	viewDistance	:I	serverViewDistance
 # 1.20.1 MouseHandler.lastMouseEventTime is lastHandleMovementTime (Hexerei's turnPlayer mixin shadows it); LocateCommand.ERROR_FAILED is ERROR_STRUCTURE_NOT_FOUND
 net/minecraft/client/MouseHandler	lastMouseEventTime	:D	lastHandleMovementTime
 net/minecraft/server/commands/LocateCommand	ERROR_FAILED	:Lcom/mojang/brigadier/exceptions/DynamicCommandExceptionType;	ERROR_STRUCTURE_NOT_FOUND
-# the server list ping's listener captured pingServer's ServerData as "data"; 1.21.1 names the parameter serverData (a mixin's shadow of the capture)
-net/minecraft/client/multiplayer/ServerStatusPinger$1	val$data	:*	val$serverData
+# the ServerData the server list ping's listener captured is val$data in the game players run, as in 1.20.1; a mod looks it up by reflection under that
+# name or under the parameter name Forge's own game had (1.17 to 1.20.1). The type finds it in a recompiled development game, which names it otherwise
+net/minecraft/client/multiplayer/ServerStatusPinger$1	val$data	:Lnet/minecraft/client/multiplayer/ServerData;	val$data
+net/minecraft/client/multiplayer/ServerStatusPinger$1	val$p_105460_	:Lnet/minecraft/client/multiplayer/ServerData;	val$data
 # --- 1.20.1 probe: LevelRenderer.playingRecords (record sounds by jukebox position) is playingJukeboxSongs
 net/minecraft/client/renderer/LevelRenderer	playingRecords	:Ljava/util/Map;	playingJukeboxSongs
 # Forge's CreativeModeTab background (full texture path) is NeoForge's backgroundTexture (same default: tab_items.png)

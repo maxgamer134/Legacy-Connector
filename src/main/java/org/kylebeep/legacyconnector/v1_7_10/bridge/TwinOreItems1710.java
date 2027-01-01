@@ -85,7 +85,7 @@ public final class TwinOreItems1710 {
         metas.sort(java.util.Comparator.reverseOrder()); // metadata 0 last: it becomes the variant block's own item
         for (int meta : metas) {
             var modern = item.mcc$variants.get(meta);
-            if (modern == null) continue;
+            if (modern == null || base.inOwnRock(item.getMetadata(meta))) continue;
             ResourceLocation id = BuiltInRegistries.ITEM.getKey(modern);
             ResourceLocation twinId = id.withSuffix("_deepslate");
             if (id.getNamespace().equals("minecraft") || BuiltInRegistries.ITEM.containsKey(twinId)) continue;
@@ -109,12 +109,12 @@ public final class TwinOreItems1710 {
             }
             if (OreHost.of(texts, null) != null) continue;
             if (OreHost.inOtherRock(texts)) {
-                base.sitsInOwnRock(item.getMetadata(meta) & 15);
+                base.sitsInOwnRock(item.getMetadata(meta));
                 BlockBridge.aliasRenamed(BuiltInRegistries.ITEM, twinId, id); // an earlier build's deepslate item reads as the ore itself
                 org.kylebeep.legacyconnector.core.TwinNames.note("1.7.10", BuiltInRegistries.ITEM, twinId, id);
                 continue;
             }
-            int blockMeta = item.getMetadata(meta) & 15;
+            int blockMeta = org.kylebeep.legacyconnector.v1_7_10.compat.ids.WideIds1710.meta(item.getMetadata(meta));
             var twin = new TwinOreItem1710(base, base.deepVariant(), item, meta, org.kylebeep.legacyconnector.core.host.HostProperties.item());
             // the twin's subtype block of this metadata, set before registering: that is when the block learns its item
             if (base.deepVariant().stateForMeta(blockMeta).getBlock() instanceof LegacyBlockAdapter member && member != base.deepVariant()) {

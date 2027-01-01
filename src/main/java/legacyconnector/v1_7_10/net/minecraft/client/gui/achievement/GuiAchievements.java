@@ -45,7 +45,7 @@ public class GuiAchievements extends GuiScreen implements IProgressMeter {
     protected double field_146573_x;
     protected int field_146554_D;
     protected StatFileWriter statFileWriter;
-    protected boolean loadingAchievements = false;
+    protected boolean loadingAchievements = true;
     /** Forge: the page shown (-1 is Minecraft's), the button cycling it and the achievements no page claims. */
     private int currentPage = -1;
     private GuiButton button;
@@ -70,6 +70,11 @@ public class GuiAchievements extends GuiScreen implements IProgressMeter {
 
     @Override
     public void initGui() {
+        // the page opens with the numbers the server answers with (see ClientGui.statisticsCame)
+        var server = mc.getNetHandler();
+        if (server == null) loadingAchievements = false;
+        else server.addToSendQueue(new legacyconnector.v1_7_10.net.minecraft.network.play.client.C16PacketClientStatus(
+                legacyconnector.v1_7_10.net.minecraft.network.play.client.C16PacketClientStatus.EnumState.REQUEST_STATS));
         buttonList.clear();
         buttonList.add(new GuiOptionButton(1, width / 2 + 24, height / 2 + 74, 80, 20, I18n.format("gui.done")));
         buttonList.add(button = new GuiButton(2, (width - field_146555_f) / 2 + 24, height / 2 + 74, 125, 20, AchievementPage.getTitle(currentPage)));

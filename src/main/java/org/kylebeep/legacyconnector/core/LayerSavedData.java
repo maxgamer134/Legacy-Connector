@@ -74,6 +74,11 @@ public final class LayerSavedData extends SavedData {
     private final CompoundTag others;
     private CompoundTag data;
     private String owner;
+    /** Whether the file is behind because its last write failed. */
+    private volatile boolean behind;
+    private long turns;
+    private final Object file = new Object();
+    private long written;
 
     private LayerSavedData(CompoundTag saved) {
         data = saved.contains("data", 10) ? saved.getCompound("data") : null;
@@ -196,7 +201,10 @@ public final class LayerSavedData extends SavedData {
     public synchronized CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
         parts.forEach((version, part) -> {
             CompoundTag written = NbtSaveGuard.attempt(part::write, part.source(), null, "saved data");
-            if (written == null) return; // the last data stays
+            if (written == null) { // the last data stays, and the next save asks again
+                setDirty();
+                return;
+            }
             if (version.equals(owner)) data = written;
             else others.put(version, written);
         });
@@ -206,9 +214,39 @@ public final class LayerSavedData extends SavedData {
         return tag;
     }
 
+    /**
+     * As the game's, but a file that could not be written is written again with the next save; the game takes the change for saved. The turn, the mark and
+     * the picture are taken in one step: a save of another thread in between would make the newer picture the one that is dropped.
+     */
+    @Override
+    public synchronized void save(java.io.File target, HolderLookup.Provider registries) {
+        if (!isDirty()) return;
+        long turn = ++turns;
+        setDirty(false);
+        CompoundTag root = new CompoundTag();
+        root.put("data", save(new CompoundTag(), registries));
+        net.minecraft.nbt.NbtUtils.addCurrentDataVersion(root);
+        CompoundTag copied = root.copy(); // what the mods go on changing is not what the other thread writes
+        net.neoforged.neoforge.common.IOUtilities.withIOWorker(() -> store(target, copied, turn));
+    }
+
+    private void store(java.io.File target, CompoundTag root, long turn) {
+        synchronized (file) {
+            if (turn < written) return; // a later save was faster
+            written = turn;
+            try {
+                net.neoforged.neoforge.common.IOUtilities.writeNbtCompressed(root, target.toPath());
+                behind = false;
+            } catch (java.io.IOException | RuntimeException e) {
+                if (!behind) LOG.error("Legacy saved data could not be written to {}; each save tries again", target, e);
+                behind = true;
+            }
+        }
+    }
+
     @Override
     public synchronized boolean isDirty() {
-        if (super.isDirty()) return true;
+        if (behind || super.isDirty()) return true;
         for (Part part : parts.values()) if (part.dirty()) return true;
         return false;
     }

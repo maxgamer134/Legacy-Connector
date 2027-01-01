@@ -187,9 +187,138 @@ class AskedEachTime1122Test {
             var state = ((net.minecraft.world.level.block.Block) block.mcc$modern).defaultBlockState();
             state.initCache();
             assertFalse(state.blocksMotion());
-            assertEquals(i < 2, org.kylebeep.legacyconnector.core.FluidProof.refuses(state), "material " + i);
+            assertEquals(i < 2, org.kylebeep.legacyconnector.core.FluidProof.refuses(state, net.minecraft.world.level.material.Fluids.WATER), "material " + i);
         }
-        assertFalse(org.kylebeep.legacyconnector.core.FluidProof.refuses(net.minecraft.world.level.block.Blocks.SHORT_GRASS.defaultBlockState()));
+        assertFalse(org.kylebeep.legacyconnector.core.FluidProof.refuses(net.minecraft.world.level.block.Blocks.SHORT_GRASS.defaultBlockState(), net.minecraft.world.level.material.Fluids.WATER));
+    }
+
+    /** BlockDynamicLiquid.canFlowInto asked the material each time a liquid came to it: not only what it said when the block was made. */
+    @Test
+    void aFlowingLiquidAsksTheMaterial() {
+        var water = net.minecraft.world.level.material.Fluids.WATER;
+        var lava = net.minecraft.world.level.material.Fluids.LAVA;
+        var material = new Asked1122.Gate();
+        var gate = host(new Asked1122.Thin(material));
+        material.asked = 0;
+        assertFalse(org.kylebeep.legacyconnector.core.FluidProof.refuses(gate, water));
+        assertTrue(material.asked > 0, "the material was not asked");
+        material.shut = true;
+        assertTrue(org.kylebeep.legacyconnector.core.FluidProof.refuses(gate, water));
+        assertTrue(org.kylebeep.legacyconnector.core.FluidProof.refuses(gate, lava));
+        var wet = host(new Asked1122.Thin(legacyconnector.v1_12_2.net.minecraft.block.material.Material.WATER));
+        assertTrue(org.kylebeep.legacyconnector.core.FluidProof.refuses(wet, water), "its own material");
+        assertTrue(org.kylebeep.legacyconnector.core.FluidProof.refuses(wet, net.minecraft.world.level.material.Fluids.FLOWING_WATER));
+        assertFalse(org.kylebeep.legacyconnector.core.FluidProof.refuses(wet, lava));
+        var hot = host(new Asked1122.Thin(legacyconnector.v1_12_2.net.minecraft.block.material.Material.LAVA));
+        assertTrue(org.kylebeep.legacyconnector.core.FluidProof.refuses(hot, water));
+        assertTrue(org.kylebeep.legacyconnector.core.FluidProof.refuses(hot, lava));
+    }
+
+    /** The material decides, also where the block was made solid because it said so then. */
+    @Test
+    void aMaterialThatOpensLaterLetsTheLiquidIn() {
+        var water = net.minecraft.world.level.material.Fluids.WATER;
+        var material = new Asked1122.Gate();
+        material.shut = true;
+        var block = new Asked1122.Of(material);
+        block.setRegistryName(new ResourceLocation("testmod:gate"));
+        BlockBridge1122.register(block);
+        var state = ((net.minecraft.world.level.block.Block) block.mcc$modern).defaultBlockState();
+        state.initCache();
+        assertTrue(state.blocksMotion());
+        assertFalse(org.kylebeep.legacyconnector.core.FluidProof.holds(!state.blocksMotion(), state, water, s -> true));
+        material.shut = false;
+        assertTrue(state.blocksMotion(), "what it was given");
+        assertTrue(org.kylebeep.legacyconnector.core.FluidProof.holds(!state.blocksMotion(), state, water, s -> true));
+        var stone = net.minecraft.world.level.block.Blocks.STONE.defaultBlockState();
+        assertFalse(org.kylebeep.legacyconnector.core.FluidProof.holds(false, stone, water, s -> true));
+        assertTrue(org.kylebeep.legacyconnector.core.FluidProof.holds(true, net.minecraft.world.level.block.Blocks.SHORT_GRASS.defaultBlockState(), water, s -> true));
+    }
+
+    /** BlockDynamicLiquid knew no collision boxes: a cube of a material that does not block movement was washed away. */
+    @Test
+    void aCollisionBoxClosesNoSide() throws Exception {
+        var east = net.minecraft.core.Direction.EAST;
+        var to = AT.relative(east);
+        var from = net.minecraft.world.level.block.Blocks.WATER.defaultBlockState();
+        var water = net.minecraft.world.level.material.Fluids.WATER;
+        var level = BlocksLevel.of(Map.of(AT, from));
+        for (boolean open : new boolean[] {true, false}) {
+            var block = new Asked1122.Of(open ? legacyconnector.v1_12_2.net.minecraft.block.material.Material.CIRCUITS : legacyconnector.v1_12_2.net.minecraft.block.material.Material.IRON);
+            block.setRegistryName(new ResourceLocation("testmod:cube_" + open));
+            BlockBridge1122.register(block);
+            var state = ((net.minecraft.world.level.block.Block) block.mcc$modern).defaultBlockState();
+            state.initCache();
+            level.put(to, state);
+            boolean game = !net.minecraft.world.phys.shapes.Shapes.mergedFaceOccludes(from.getCollisionShape(level, AT), state.getCollisionShape(level, to), east);
+            assertFalse(game, "a whole cube");
+            assertEquals(open, org.kylebeep.legacyconnector.core.FluidProof.passes(game, east, level, AT, from, to, state, water, s -> true));
+            // getNewLiquid asks from the block towards the water
+            assertEquals(open, org.kylebeep.legacyconnector.core.FluidProof.passes(game, east.getOpposite(), level, to, state, AT, from, water, s -> true));
+            var stone = net.minecraft.world.level.block.Blocks.STONE.defaultBlockState();
+            assertFalse(org.kylebeep.legacyconnector.core.FluidProof.passes(false, east, level, AT, stone, to, state, water, s -> true), "the stone's own side");
+        }
+    }
+
+    /** What the mixin takes hold of. */
+    @Test
+    void theGameStillAsksThere() throws Exception {
+        var flowing = net.minecraft.world.level.material.FlowingFluid.class;
+        assertSame(boolean.class, flowing.getDeclaredMethod("canHoldFluid", net.minecraft.world.level.BlockGetter.class, BlockPos.class, BlockState.class,
+                net.minecraft.world.level.material.Fluid.class).getReturnType());
+        assertSame(boolean.class, flowing.getDeclaredMethod("canPassThroughWall", net.minecraft.core.Direction.class, net.minecraft.world.level.BlockGetter.class,
+                BlockPos.class, BlockState.class, BlockPos.class, BlockState.class).getReturnType());
+    }
+
+    /** A mod's fluid of a material of its own gives way to the game's water and lava, as in canFlowInto. */
+    @Test
+    void theGamesLiquidsTakeThePlaceOfAFluidOfAnotherMaterial() {
+        var own = new legacyconnector.v1_12_2.net.minecraft.block.material.MaterialLiquid(legacyconnector.v1_12_2.net.minecraft.block.material.MapColor.PINK);
+        for (var liquid : List.of(net.minecraft.world.level.material.Fluids.WATER, net.minecraft.world.level.material.Fluids.FLOWING_WATER,
+                net.minecraft.world.level.material.Fluids.LAVA, net.minecraft.world.level.material.Fluids.FLOWING_LAVA)) {
+            assertTrue(FluidBridge1122.givesWay(own, liquid));
+            assertEquals(net.minecraft.world.level.material.Fluids.LAVA.isSame(liquid),
+                    FluidBridge1122.givesWay(legacyconnector.v1_12_2.net.minecraft.block.material.Material.WATER, liquid));
+            assertFalse(FluidBridge1122.givesWay(legacyconnector.v1_12_2.net.minecraft.block.material.Material.LAVA, liquid));
+        }
+        assertFalse(FluidBridge1122.givesWay(own, net.minecraft.world.level.material.Fluids.EMPTY));
+    }
+
+    /** checkForMixing and updateTick asked the material of the block beside and below. */
+    @Test
+    void lavaOnTheWaterMaterial() throws Exception {
+        org.kylebeep.legacyconnector.core.LavaOnOldWaterCheck.of(host(new Asked1122.Thin(legacyconnector.v1_12_2.net.minecraft.block.material.Material.WATER)),
+                host(new Asked1122.Thin(legacyconnector.v1_12_2.net.minecraft.block.material.Material.PLANTS)));
+    }
+
+    /** A mod whose material fails: the liquid's tick goes on, into a plain block and not into a fluid. */
+    @Test
+    void aMaterialThatFailsDoesNotStopTheLiquid() {
+        var broken = new legacyconnector.v1_12_2.net.minecraft.block.material.Material(legacyconnector.v1_12_2.net.minecraft.block.material.MapColor.PINK) {
+            private boolean fails;
+
+            @Override
+            public boolean blocksMovement() {
+                if (fails) throw new IllegalStateException("no material now");
+                return false;
+            }
+        };
+        // a state of the mod's own class: the game's asks the block and has an answer when that fails
+        var state = (legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState) java.lang.reflect.Proxy.newProxyInstance(getClass().getClassLoader(),
+                new Class<?>[] {legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState.class}, (self, method, args) -> {
+                    if (broken.fails || !method.getName().equals("getMaterial")) throw new IllegalStateException("no material now");
+                    return broken;
+                });
+        var fluid = new Block(broken) {
+            {
+                setDefaultState(state);
+            }
+        };
+        assertTrue(FluidBridge1122.givesWay(fluid, net.minecraft.world.level.material.Fluids.WATER));
+        var plain = host(new Asked1122.Thin(broken));
+        broken.fails = true;
+        assertFalse(FluidBridge1122.givesWay(fluid, net.minecraft.world.level.material.Fluids.WATER));
+        assertFalse(org.kylebeep.legacyconnector.core.FluidProof.refuses(plain, net.minecraft.world.level.material.Fluids.WATER));
     }
 
     private static void assertWashedAway(boolean washed, legacyconnector.v1_12_2.net.minecraft.block.material.Material material, Block.EnumOffsetType type,

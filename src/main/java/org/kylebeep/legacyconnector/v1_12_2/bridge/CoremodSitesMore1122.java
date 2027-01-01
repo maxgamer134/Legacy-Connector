@@ -266,15 +266,19 @@ public final class CoremodSitesMore1122 {
         }
     }
 
-    /** World.mayPlace, first thing: false keeps a block from being placed there. Values: world, block, position. */
+    /** World.mayPlace, first thing: what the method returns there is whether the block may be placed. Values: world, block, position. */
     public static final Site MAY_PLACE = CoremodSites.site("block may be placed", new Class<?>[] {WORLD, BLOCK, BLOCK_POS},
             MC + "world/World.func_190527_a(Lnet/minecraft/block/Block;Lnet/minecraft/util/math/BlockPos;ZLnet/minecraft/util/EnumFacing;Lnet/minecraft/entity/Entity;)Z#after:aload 2")
             .returns(boolean.class);
 
-    public static boolean mayPlace(Level level, net.minecraft.world.level.block.state.BlockState state, BlockPos pos) {
-        if (!MAY_PLACE.listed() || !MAY_PLACE.active()) return true;
-        Object[] a = MAY_PLACE.answer(WorldBridge1122.wrap(level), StatesBridge1122.legacyBlock(state), legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos.mcc$of(pos));
-        return a == null || !Boolean.FALSE.equals(a[0]);
+    /** {@link #MAY_PLACE}, or null when the game decides. */
+    public static Boolean mayPlace(Level level, net.minecraft.world.level.block.state.BlockState state, BlockPos pos) {
+        if (!MAY_PLACE.listed() || !MAY_PLACE.active()) return null;
+        return mayPlace(WorldBridge1122.wrap(level), StatesBridge1122.legacyBlock(state), legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos.mcc$of(pos));
+    }
+
+    static Boolean mayPlace(Object world, Object block, Object pos) {
+        return MAY_PLACE.answersOr(said -> said ? null : false, world, block, pos);
     }
 
     // ---- world rules with a season: the hooks take a state object of their own, answered by a hook of the same coremod in the same method
@@ -742,6 +746,7 @@ public final class CoremodSitesMore1122 {
         if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) {
             Client.touch();
             CoremodAsked1122.Client.touch();
+            CoremodEnds1122.Client.touch();
             // the other client site classes of 1.12.2 (initialised here so the start report sees their keys)
             org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesRender1122.touch();
             org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesRender1122b.touch();
@@ -754,6 +759,8 @@ public final class CoremodSitesMore1122 {
         }
         org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesHeads.touch(); // shared with 1.7.10
         CoremodAsked1122.touch();
+        CoremodSitesClicks.touch();
+        CoremodEnds1122.touch();
         CoremodSitesModern1122.touch();
         CoremodSitesGame1122.touch();
         CoremodSitesGame1122b.touch();

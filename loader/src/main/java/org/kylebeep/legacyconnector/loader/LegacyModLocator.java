@@ -931,8 +931,9 @@ public final class LegacyModLocator implements IModFileCandidateLocator {
             // (Slab Machines extended FastWorkbench's container). Dependencies on it still count as satisfied (obsoleteIds).
             // A client-only mod on a dedicated server is not there either: FML dropped it, so isModLoaded said false and its integrations stayed off
             // (Roots and Mystical World call Just Enough Resources' API when it is loaded).
-            List<String> present = new ArrayList<>(legacy.stream().filter(j -> LibraryBridges.obsoleteReason(j) == null && !clientOnlyHere(j)).flatMap(j -> j.mods.stream())
-                    .map(m -> m.legacyId).toList());
+            List<String> present = new ArrayList<>(legacy.stream().filter(j -> LibraryBridges.obsoleteReason(j) == null && !clientOnlyHere(j))
+                    // a coremod's own container is a mod too, beside the jar's @Mod (AE2's "appliedenergistics2-core"): others ask for it by that id
+                    .flatMap(j -> java.util.stream.Stream.concat(j.mods.stream().map(m -> m.legacyId), j.containerModIds.stream())).toList());
             // the runtime's copy names each jar's version family ("1.12.2:twilightforest"): a mod of another family counts as loaded for a family
             // only when its API links there (cross-version fit). Untagged entries (bridged libraries, declared APIs) count for every family.
             List<String> presentTagged = new ArrayList<>();
@@ -1234,6 +1235,7 @@ public final class LegacyModLocator implements IModFileCandidateLocator {
             keep.add(cacheDir.resolve(org.kylebeep.legacyconnector.loader.transform.CoremodScanNotes.FILE));
             for (Path list : coremodHooks.values()) keep.add(list.resolveSibling(list.getFileName().toString().replace("coremod-hooks-", "coremod-structure-")));
             for (Path list : coremodHooks.values()) keep.add(list.resolveSibling(list.getFileName().toString().replace("coremod-hooks-", "coremod-swaps-")));
+            for (Path list : coremodHooks.values()) keep.add(list.resolveSibling(list.getFileName().toString().replace("coremod-hooks-", "coremod-state-")));
             for (LegacyVersion api : List.of(LegacyVersion.V1_7_10, LegacyVersion.V1_6_4, LegacyVersion.V1_12_2)) {
                 keep.add(cacheDir.resolve(org.kylebeep.legacyconnector.loader.transform.LegacyCoreModTransformers.apiJarName(api)));
             }
@@ -3022,7 +3024,7 @@ public final class LegacyModLocator implements IModFileCandidateLocator {
     /** The part of a coremod jar's shared entry that says it carries the set's coremod lists (published with them since 2026-12-21). */
     static final String COREMOD_MARKER = "coremods";
     /** The per-set coremod lists of one Minecraft version, by shared part name ({@code coremod-hooks-<mc>.txt} and its siblings). */
-    static final List<String> COREMOD_LISTS = List.of("coremod-hooks", "coremod-structure", "coremod-swaps");
+    static final List<String> COREMOD_LISTS = List.of("coremod-hooks", "coremod-structure", "coremod-swaps", "coremod-state");
 
     /**
      * The coremod lists a jar's shared entry carries: those of its Minecraft version when the jar's own coremod runs (it has a coremod class

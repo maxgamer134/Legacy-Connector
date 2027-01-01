@@ -77,7 +77,9 @@ public class EntityPlayerMP extends EntityPlayer implements legacyconnector.v1_1
     public void openGuiHorseInventory(legacyconnector.v1_12_2.net.minecraft.entity.passive.AbstractHorse horse,
             legacyconnector.v1_12_2.net.minecraft.inventory.IInventory inventoryIn) {
         var p = mcc$serverPlayer();
-        if (p != null && horse != null && horse.mcc$modern() instanceof net.minecraft.world.entity.animal.horse.AbstractHorse h) p.openHorseInventory(h, h.getInventory());
+        if (p != null && horse != null && horse.mcc$modern() instanceof net.minecraft.world.entity.animal.horse.AbstractHorse h) {
+            mcc$own(org.kylebeep.legacyconnector.core.PlayerCalls.Asked.HORSE, () -> p.openHorseInventory(h, h.getInventory()));
+        }
         else if (p != null && horse != null && inventoryIn != null) org.kylebeep.legacyconnector.v1_12_2.gui.HorseWindow1122.open(p, this, horse, inventoryIn);
     }
 
@@ -612,10 +614,10 @@ public class EntityPlayerMP extends EntityPlayer implements legacyconnector.v1_1
                 java.util.Optional.empty()));
     }
 
-    /** Sends the open container's changes to the client (the per-tick sync of 1.12's player). */
+    /** The player's whole tick, which its connection ran in 1.12 (sleep, food, effects, the health and experience sent): a mod runs it for a player it made. */
     public void onUpdateEntity() {
         var sp = mcc$serverPlayer();
-        if (sp != null) sp.containerMenu.broadcastChanges();
+        if (sp != null) sp.doTick();
     }
 
     /** Sets the movement the player's client asked for (strafe, forward, jump, sneak). */

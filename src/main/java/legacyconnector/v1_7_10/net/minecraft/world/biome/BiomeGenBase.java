@@ -20,7 +20,7 @@ public class BiomeGenBase {
             new legacyconnector.v1_7_10.net.minecraft.world.gen.NoiseGeneratorPerlin(new Random(1234L), 1);
     protected static final legacyconnector.v1_7_10.net.minecraft.world.gen.NoiseGeneratorPerlin plantNoise =
             new legacyconnector.v1_7_10.net.minecraft.world.gen.NoiseGeneratorPerlin(new Random(2345L), 1);
-    private static final BiomeGenBase[] biomeList = new BiomeGenBase[256];
+    private static final BiomeGenBase[] biomeList = new BiomeGenBase[org.kylebeep.legacyconnector.v1_7_10.compat.ids.WideIds1710.BIOMES];
     public static final Set<BiomeGenBase> explorationBiomesList = new HashSet<>();
     public static final Height height_Default = new Height(0.1F, 0.2F);
     public static final Height height_ShallowWaters = new Height(-0.5F, 0.0F);
@@ -120,7 +120,7 @@ public class BiomeGenBase {
             new org.kylebeep.legacyconnector.core.worldgen.LegacyClimate[256];
 
     static {
-        for (int i = 0; i < biomeList.length; i++) if (biomeList[i] != null) MCC_CLIMATE_BASE[i] = biomeList[i].mcc$climate();
+        for (int i = 0; i < MCC_CLIMATE_BASE.length; i++) if (biomeList[i] != null) MCC_CLIMATE_BASE[i] = biomeList[i].mcc$climate();
     }
 
     private org.kylebeep.legacyconnector.core.worldgen.LegacyClimate mcc$climate() {
@@ -130,7 +130,7 @@ public class BiomeGenBase {
     /** What mods wrote into the climate fields of the game's own biomes ({@code temperature}, {@code setEnableSnow()}, ...), by biome. */
     public static java.util.Map<BiomeGenBase, org.kylebeep.legacyconnector.core.worldgen.LegacyClimate.Change> mcc$climateChanges() {
         var out = new java.util.LinkedHashMap<BiomeGenBase, org.kylebeep.legacyconnector.core.worldgen.LegacyClimate.Change>();
-        for (int i = 0; i < biomeList.length; i++) {
+        for (int i = 0; i < MCC_CLIMATE_BASE.length; i++) {
             BiomeGenBase b = biomeList[i];
             // a mod's own biome in the place of the game's: its climate is the vanilla biome's now
             if (MCC_CLIMATE_BASE[i] == null || b == null || b.mcc$owner != null && !b.mcc$replacesVanilla()) continue;
@@ -304,17 +304,23 @@ public class BiomeGenBase {
         if (taken.mcc$owner == null && (id <= mcc$lastIdEraVanillaBiome() || !legacyconnector.v1_6_4.net.minecraft.util.Ids.idEraClass(cls))) return id;
         // from the top down: mods' configs default to low ids (ASJCore's Helheim to 40), and a biome built later checks that its
         // configured id still holds its own biome, so a moved biome must not take an id another mod has yet to fill
-        int free = -1;
-        for (int i = biomeList.length - 1; i >= 40 && free < 0; i--) {
-            if (i >= 128 && i <= 167) continue; // vanilla's mutated variants
-            if (biomeList[i] == null && !RESERVED_IDS.contains(i)) free = i;
-        }
+        int free = mcc$freeId(255);
+        if (free < 0) free = mcc$freeId(biomeList.length - 2); // the raised limit of a pack; its last id stands for "none"
         if (free < 0) return id;
         RESERVED_IDS.add(free);
         MOVED.put(cls.getName() + "@" + id, free);
         org.slf4j.LoggerFactory.getLogger("LegacyConnector/Biomes").warn("Biome id {} of {} ({}) is already used by {} ({}); it gets the free id {} instead",
                 id, owner, cls.getSimpleName(), taken.mcc$owner == null ? "minecraft" : taken.mcc$owner, taken.getClass().getSimpleName(), free);
         return free;
+    }
+
+    /** The highest free id from {@code top} down, or -1. */
+    private static int mcc$freeId(int top) {
+        for (int i = top; i >= 40; i--) {
+            if (i >= 128 && i <= 167) continue; // vanilla's mutated variants
+            if (biomeList[i] == null && !RESERVED_IDS.contains(i)) return i;
+        }
+        return -1;
     }
 
     private static int mcc$lastIdEraVanilla = -1;
@@ -534,6 +540,11 @@ public class BiomeGenBase {
     }
 
     public final float getFloatTemperature(int x, int y, int z) {
+        if (org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesEdits.TEMPERATURE.listed() || org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesEdits.TEMPERATURE_RESULT.listed()) return org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesEdits.temperature(this, x, y, z, () -> mcc$temperatureAt(x, y, z));
+        return mcc$temperatureAt(x, y, z);
+    }
+
+    private float mcc$temperatureAt(int x, int y, int z) {
         if (y <= 64) return temperature;
         float noise = (float) temperatureNoise.func_151601_a(x * 1.0D / 8.0D, z * 1.0D / 8.0D) * 4.0F;
         return temperature - (noise + y - 64.0F) * 0.05F / 30.0F;
@@ -633,7 +644,7 @@ public class BiomeGenBase {
     }
 
     protected static final legacyconnector.v1_7_10.net.minecraft.world.gen.feature.WorldGenDoublePlant genTallFlowers =
-            new legacyconnector.v1_7_10.net.minecraft.world.gen.feature.WorldGenDoublePlant();
+            legacyconnector.v1_7_10.net.minecraft.world.gen.feature.WorldGenDoublePlant.mcc$shared();
     protected legacyconnector.v1_7_10.net.minecraft.world.gen.feature.WorldGenTrees worldGeneratorTrees =
             new legacyconnector.v1_7_10.net.minecraft.world.gen.feature.WorldGenTrees(false);
     protected legacyconnector.v1_7_10.net.minecraft.world.gen.feature.WorldGenBigTree worldGeneratorBigTree =

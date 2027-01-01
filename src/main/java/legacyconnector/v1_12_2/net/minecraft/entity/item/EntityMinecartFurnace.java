@@ -16,8 +16,8 @@ public class EntityMinecartFurnace extends EntityMinecart {
         super(modern);
     }
 
-    private static final legacyconnector.v1_12_2.net.minecraft.network.datasync.DataParameter<Boolean> POWERED = legacyconnector.v1_12_2.net.minecraft.network.datasync.EntityDataManager
-            .createKey(EntityMinecartFurnace.class, legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.BOOLEAN);
+    private static final legacyconnector.v1_12_2.net.minecraft.network.datasync.DataParameter<Boolean> POWERED =
+            org.kylebeep.legacyconnector.v1_12_2.entity.VanillaDataKey1122.same(EntityMinecartFurnace.class, legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.BOOLEAN, net.minecraft.world.entity.vehicle.MinecartFurnace.class, "DATA_ID_FUEL");
 
     @Override
     protected void entityInit() {

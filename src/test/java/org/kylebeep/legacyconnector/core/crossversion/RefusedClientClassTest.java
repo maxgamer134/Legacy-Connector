@@ -155,9 +155,9 @@ public class RefusedClientClassTest {
     @Test
     void anInterModFunctionThatCannotBeAskedIsAbsent() throws Exception {
         Class<?> named = named(Object.class, java.util.function.Function.class);
-        var make = legacyconnector.v1_12_2.net.minecraftforge.fml.common.event.FMLInterModComms.IMCMessage.class.getDeclaredConstructor(String.class, Object.class);
+        var make = legacyconnector.v1_12_2.net.minecraftforge.fml.common.event.FMLInterModComms.IMCMessage.class.getDeclaredConstructor(String.class, Object.class, boolean.class);
         make.setAccessible(true);
-        var message = make.newInstance("register_function", named.getName());
+        var message = make.newInstance("register_function", named.getName(), true);
         Thread thread = Thread.currentThread();
         ClassLoader before = thread.getContextClassLoader();
         thread.setContextClassLoader(named.getClassLoader());

@@ -41,6 +41,7 @@ public abstract class InactiveProfilerGame1122Mixin {
         CoremodSitesGame1122.profilerEndStart(name);
         CoremodSitesGame1122.profilerEnd();
         CoremodSitesGame1122.profilerStart(name);
+        CoremodSitesGame1122.profilerSwitched(name);
     }
 
     @Inject(method = "popPush(Ljava/util/function/Supplier;)V", at = @At("HEAD"), require = 0)
@@ -50,5 +51,6 @@ public abstract class InactiveProfilerGame1122Mixin {
         if (n != null) CoremodSitesGame1122.profilerEndStart(n);
         CoremodSitesGame1122.profilerEnd();
         if (n != null) CoremodSitesGame1122.profilerStart(n);
+        if (n != null) CoremodSitesGame1122.profilerSwitched(n);
     }
 }

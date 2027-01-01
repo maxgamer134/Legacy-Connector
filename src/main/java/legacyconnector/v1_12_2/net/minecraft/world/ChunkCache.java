@@ -88,7 +88,8 @@ public class ChunkCache implements IBlockAccess {
 
     @Override
     public boolean isAirBlock(BlockPos pos) {
-        return getBlockState(pos).getMaterial() == legacyconnector.v1_12_2.net.minecraft.block.material.Material.AIR;
+        var state = getBlockState(pos);
+        return state.getBlock().isAir(state, this, pos);
     }
 
     public int getLightFor(EnumSkyBlock type, BlockPos pos) {

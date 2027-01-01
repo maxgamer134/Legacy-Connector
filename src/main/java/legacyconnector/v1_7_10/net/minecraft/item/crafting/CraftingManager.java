@@ -98,6 +98,8 @@ public class CraftingManager {
     }
 
     public ItemStack findMatchingRecipe(InventoryCrafting inv, World world) {
+        Object[] edited = org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesEdits.crafting(inv, world); // coremod place at its head
+        if (edited != null) return (ItemStack) edited[0];
         for (Object o : own()) {
             if (isSwappedView(o)) continue; // vanilla's recipes are looked up in the modern manager below
             IRecipe r = (IRecipe) o;

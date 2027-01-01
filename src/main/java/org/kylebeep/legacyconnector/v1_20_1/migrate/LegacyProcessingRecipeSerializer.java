@@ -24,7 +24,7 @@ import net.minecraft.world.item.crafting.Recipe;
 import org.kylebeep.legacyconnector.v1_20_1.compat.create.FluidIngredients1201;
 
 /**
- * Create's {@code ProcessingRecipeSerializer} of 1.20.1, for an add-on's recipe type: made directly ({@link #of}) or subclassed. It reads and writes the common
+ * Create's {@code ProcessingRecipeSerializer} of 1.20.1, for an add-on's recipe type: made directly or subclassed. It reads and writes the common
  * fields and then has the recipe read and write its own ({@code readAdditional}, {@code writeAdditional}); a subclass may replace either form as a whole. The
  * codecs Create 6 asks for go through these methods, as for any other 1.20.1 serializer ({@link RecipeCompat#codec}, {@link RecipeCompat#streamCodec}).
  */
@@ -38,12 +38,6 @@ public class LegacyProcessingRecipeSerializer<R extends StandardProcessingRecipe
     public LegacyProcessingRecipeSerializer(StandardProcessingRecipe.Factory<R> factory) {
         super(factory);
         this.factory = factory;
-    }
-
-    /** {@code new ProcessingRecipeSerializer(factory)}. */
-    @SuppressWarnings({"unchecked", "rawtypes"})
-    public static StandardProcessingRecipe.Serializer of(StandardProcessingRecipe.Factory factory) {
-        return new LegacyProcessingRecipeSerializer(factory);
     }
 
     public StandardProcessingRecipe.Factory<R> getFactory() {

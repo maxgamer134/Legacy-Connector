@@ -87,7 +87,9 @@ public final class NeighbourUpdates {
     public static void checkLater(LevelAccessor level, BlockPos pos) {
         if (level.isClientSide() || !level.hasChunksAt(pos.offset(-1, 0, -1), pos.offset(1, 0, 1))) return;
         BlockState state = level.getBlockState(pos);
-        if (!checksItself(state) || !lacksUpperHalf(state, level, pos) && state.canSurvive(level, pos)) return;
+        if (!checksItself(state)) return;
+        // where the chunk beside it cannot be waited for the tick looks again
+        if (LegacyChunkRead.asked(level, pos, () -> !lacksUpperHalf(state, level, pos) && state.canSurvive(level, pos), false)) return;
         int speed = level instanceof net.minecraft.world.level.ServerLevelAccessor in
                 ? in.getLevel().getGameRules().getInt(net.minecraft.world.level.GameRules.RULE_RANDOMTICKING) : 0;
         if (speed > 0) level.scheduleTick(pos, state.getBlock(), delay(pos, speed));
@@ -256,6 +258,29 @@ public final class NeighbourUpdates {
             state.handleNeighborChanged(level, pos, neighbor, from, false);
             dropIfUnsupported(level, pos);
         });
+    }
+
+    /**
+     * The other thing a change of a block entity told the blocks around it ({@code onNeighborChange}, with the place of the block entity): right beside it all of
+     * them, behind a solid block those that ask for it, as comparators do. For an update that waited, which knows the block that changed and not where it is.
+     */
+    public static void changedBeside(ServerLevel level, BlockPos pos, BlockState source) {
+        if (!source.hasBlockEntity()) return;
+        BlockState told = level.getBlockState(pos);
+        for (Direction side : Direction.values()) {
+            BlockPos from = pos.relative(side);
+            if (!readable(level, from)) continue;
+            BlockState beside = level.getBlockState(from);
+            if (!beside.is(source.getBlock())) {
+                if (!told.getWeakChanges(level, pos) || !beside.isRedstoneConductor(level, from) || !readable(level, from = from.relative(side))
+                        || !level.getBlockState(from).is(source.getBlock())) continue;
+            }
+            told.onNeighborChange(level, pos, from);
+        }
+    }
+
+    private static boolean readable(ServerLevel level, BlockPos pos) {
+        return !level.isOutsideBuildHeight(pos) && ReadyChunks.ready(level, pos.getX() >> 4, pos.getZ() >> 4);
     }
 
     private static boolean enter(LevelAccessor access, BlockPos pos) {

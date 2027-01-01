@@ -13,7 +13,7 @@ public class EntityPlayerSP extends AbstractClientPlayer {
 
     public EntityPlayerSP(Player modern) {
         super(modern);
-        if (modern instanceof net.minecraft.client.player.LocalPlayer) movementInput = new legacyconnector.v1_7_10.net.minecraft.util.MovementInputFromOptions(null);
+        mcc$takeKeys();
         // 1.7.10's client player stood at eye level: posY = feet + yOffset, and its eye height above posY was 0.12
         this.yOffset = (float) mcc$EYE;
         this.mcc$posYShift = mcc$EYE;
@@ -27,6 +27,15 @@ public class EntityPlayerSP extends AbstractClientPlayer {
         this.yOffset = (float) mcc$EYE;
         this.mcc$posYShift = mcc$EYE;
         this.mcc$constructedWith = new Object[] {mc, world, session, dimension};
+        mcc$takeKeys();
+    }
+
+    /**
+     * 1.7.10's {@code Minecraft} gave the player it had just made an input that reads the keys (in {@code loadWorld} and {@code setDimensionAndSpawnPlayer}),
+     * whichever class a coremod had made it of. Such a class comes through the constructor above; a mod's stand-in, which is not the game's player, gets none.
+     */
+    private void mcc$takeKeys() {
+        if (mcc$entity instanceof net.minecraft.client.player.LocalPlayer) movementInput = new legacyconnector.v1_7_10.net.minecraft.util.MovementInputFromOptions(null);
     }
 
     private Object[] mcc$constructedWith;
@@ -206,9 +215,9 @@ public class EntityPlayerSP extends AbstractClientPlayer {
     public void updateEntityActionState() {
         // inside a coremod's override (swap slot): the modern serverAiStep copies the input into the move fields and the jump flag first
         if (mcc$forwardActionState()) mcc$syncInput();
-        else if (mcc$player() instanceof net.minecraft.client.player.LocalPlayer local && local.input != null) {
+        else if (mcc$player() instanceof net.minecraft.client.player.LocalPlayer local && GameInput.there(local)) {
             // a mod's own onLivingUpdate that never calls the game's: what it made of the input counts, and the game's step does the rest (jump flag, arm sway)
-            mcc$giveInput(local.input);
+            GameInput.write(movementInput, local);
             try (var scope = org.kylebeep.legacyconnector.core.swap.SwapGuard.forward(local, org.kylebeep.legacyconnector.core.swap.SwapSlot.ACTION_STATE)) {
                 ((org.kylebeep.legacyconnector.mixin.LivingEntityServerAiStepInvoker) local).legacyconnector$serverAiStep();
             }
@@ -220,21 +229,51 @@ public class EntityPlayerSP extends AbstractClientPlayer {
 
     /** Copies the modern keyboard input into {@link #movementInput}, which legacy code reads as plain fields. */
     public void mcc$syncInput() {
-        if (mcc$player() instanceof net.minecraft.client.player.LocalPlayer local) {
-            var in = local.input;
-            movementInput.moveForward = in.forwardImpulse;
-            movementInput.moveStrafe = in.leftImpulse;
-            movementInput.jump = in.jumping;
-            movementInput.sneak = in.shiftKeyDown;
+        if (mcc$player() instanceof net.minecraft.client.player.LocalPlayer local) GameInput.read(local, movementInput);
+    }
+
+    /**
+     * The game's input, in a class of its own: a dedicated server loads this player class too (the bridge names it), and when a coremod of the pack changes it
+     * its frames are computed anew, which asked for the client's {@code Input} there and failed for every player.
+     */
+    private static final class GameInput {
+        static boolean there(net.minecraft.client.player.LocalPlayer player) {
+            return player.input != null;
+        }
+
+        static void read(net.minecraft.client.player.LocalPlayer player, legacyconnector.v1_7_10.net.minecraft.util.MovementInput to) {
+            var in = player.input;
+            to.moveForward = in.forwardImpulse;
+            to.moveStrafe = in.leftImpulse;
+            to.jump = in.jumping;
+            to.sneak = org.kylebeep.legacyconnector.core.client.RidersSneak.held(in);
+        }
+
+        /** The other way round: {@link #movementInput} into the game's input. */
+        static void write(legacyconnector.v1_7_10.net.minecraft.util.MovementInput from, net.minecraft.client.player.LocalPlayer player) {
+            var in = player.input;
+            in.forwardImpulse = from.moveForward;
+            in.leftImpulse = from.moveStrafe;
+            in.jumping = from.jump;
+            org.kylebeep.legacyconnector.core.client.RidersSneak.set(in, from.sneak);
         }
     }
 
-    /** The other way round: {@link #movementInput} into the game's input. */
-    void mcc$giveInput(net.minecraft.client.player.Input in) {
-        in.forwardImpulse = movementInput.moveForward;
-        in.leftImpulse = movementInput.moveStrafe;
-        in.jumping = movementInput.jump;
-        in.shiftKeyDown = movementInput.sneak;
+    /**
+     * Has a mod's own {@link #movementInput} read the keys, as {@code onLivingUpdate} did, and gives the game what it decided. {@code slow}: the game slows
+     * the player to {@code speed} (sneaking, crawling, by an attribute); an input of 1.7.10 slowed itself to 0.3 while its sneak key was down. False when
+     * the input is the game's.
+     */
+    public boolean mcc$steer(net.minecraft.client.player.Input in, boolean slow, float speed) {
+        MovementInput own = movementInput;
+        if (own == null || own.getClass() == MovementInput.class || own.getClass() == legacyconnector.v1_7_10.net.minecraft.util.MovementInputFromOptions.class) return false;
+        own.updatePlayerMoveState();
+        float share = !slow ? 1.0F : own.sneak ? speed / 0.3F : speed;
+        in.forwardImpulse = own.moveForward * share;
+        in.leftImpulse = own.moveStrafe * share;
+        in.jumping = own.jump;
+        in.shiftKeyDown = own.sneak;
+        return true;
     }
 
     // Members125 batch 1

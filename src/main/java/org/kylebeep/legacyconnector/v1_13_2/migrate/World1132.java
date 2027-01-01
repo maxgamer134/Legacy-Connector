@@ -127,6 +127,16 @@ public final class World1132 {
         return new BlockHitResult(at, side, pos, false);
     }
 
+    /** {@code new RayTraceResult(type, at, side, pos)}: the type is the caller's word (a miss at the end of a ray, mostly). */
+    public static HitResult typedResult(HitResult.Type type, Vec3 at, Direction side, BlockPos pos) {
+        return new BlockHitResult(at, side, pos, false) {
+            @Override
+            public HitResult.Type getType() {
+                return type;
+            }
+        };
+    }
+
     public static HitResult blockResult(Vec3 at, Direction side) {
         return new BlockHitResult(at, side, BlockPos.containing(at), false);
     }

@@ -51,7 +51,7 @@ class BlockQuestions1152SuperTest implements Opcodes {
     void newPropertiesAreTheOldOnes() {
         String props = "net/minecraft/world/level/block/state/BlockBehaviour$Properties", material = "Lorg/kylebeep/legacyconnector/v1_19_2/migrate/LegacyMaterial1192;";
         for (String[] c : new String[][] {{"of", material}, {"of", material + "Lnet/minecraft/world/level/material/MapColor;"}, {"of", material + "Lnet/minecraft/world/item/DyeColor;"},
-                {"copy", "Lnet/minecraft/world/level/block/state/BlockBehaviour;"}}) {
+                {"copy", "Lnet/minecraft/world/level/block/Block;"}, {"copy", "Lnet/minecraft/world/level/block/state/BlockBehaviour;"}}) {
             String desc = "(" + c[1] + ")L" + props + ";";
             ClassNode node = new ClassNode();
             node.version = V17;
@@ -68,7 +68,8 @@ class BlockQuestions1152SuperTest implements Opcodes {
             Mc1201Migration.apply(node, new Mc1201Hierarchy().add(node), Mc1201Tables.forSource("1.15.2"));
             List<String> called = new ArrayList<>();
             for (AbstractInsnNode i : m.instructions) if (i instanceof MethodInsnNode mi) called.add(mi.owner + "." + mi.name + mi.desc);
-            org.junit.jupiter.api.Assertions.assertEquals(List.of(Type.getInternalName(org.kylebeep.legacyconnector.v1_15_2.migrate.Blocks1152.class) + "." + c[0] + desc), called);
+            org.junit.jupiter.api.Assertions.assertEquals(List.of(Type.getInternalName(org.kylebeep.legacyconnector.v1_15_2.migrate.Blocks1152.class) + "." + c[0]
+                    + desc.replace("(Lnet/minecraft/world/level/block/Block;)", "(Lnet/minecraft/world/level/block/state/BlockBehaviour;)")), called);
         }
     }
 }

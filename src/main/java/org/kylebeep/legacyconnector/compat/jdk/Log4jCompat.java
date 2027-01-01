@@ -59,6 +59,35 @@ public final class Log4jCompat {
         return b.build();
     }
 
+    /** beta9 rolled a file over that is older than the game, however small it is; later versions ask for the least size (1 byte without one). */
+    public static org.apache.logging.log4j.core.appender.rolling.OnStartupTriggeringPolicy onStartupPolicy() {
+        return org.apache.logging.log4j.core.appender.rolling.OnStartupTriggeringPolicy.createPolicy(0L);
+    }
+
+    public static org.apache.logging.log4j.core.appender.rolling.DefaultRolloverStrategy createStrategy(String max, String min, String fileIndex,
+            String compressionLevel, Configuration config) {
+        return org.apache.logging.log4j.core.appender.rolling.DefaultRolloverStrategy.newBuilder().withMax(max).withMin(min).withFileIndex(fileIndex)
+                .withCompressionLevelStr(compressionLevel).withConfig(config).build();
+    }
+
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    public static org.apache.logging.log4j.core.appender.RollingRandomAccessFileAppender createRollingAppender(String fileName, String filePattern, String append,
+            String name, String immediateFlush, org.apache.logging.log4j.core.appender.rolling.TriggeringPolicy policy,
+            org.apache.logging.log4j.core.appender.rolling.RolloverStrategy strategy, Layout layout, Filter filter, String ignore, String advertise,
+            String advertiseURI, Configuration config) {
+        if (name == null || fileName == null || filePattern == null || policy == null) return null;
+        org.apache.logging.log4j.core.appender.RollingRandomAccessFileAppender.Builder b =
+                org.apache.logging.log4j.core.appender.RollingRandomAccessFileAppender.newBuilder();
+        b.withFileName(fileName).withFilePattern(filePattern).withAppend(append == null || Boolean.parseBoolean(append)).withPolicy(policy)
+                .withAdvertise(Boolean.parseBoolean(advertise)).withAdvertiseURI(advertiseURI);
+        if (strategy != null) b.withStrategy(strategy);
+        b.setImmediateFlush(immediateFlush == null || Boolean.parseBoolean(immediateFlush));
+        b.setName(name).setIgnoreExceptions(ignore == null || Boolean.parseBoolean(ignore)).setConfiguration(config);
+        if (layout != null) b.setLayout((Layout<? extends Serializable>) layout);
+        b.setFilter(filter);
+        return (org.apache.logging.log4j.core.appender.RollingRandomAccessFileAppender) b.build();
+    }
+
     /** log4j 2.0-beta9's {@code Logger.log(Marker, fqcn, Level, Message, Throwable)}; later versions call it {@code logMessage} with the arguments reordered. */
     public static void log(org.apache.logging.log4j.core.Logger logger, org.apache.logging.log4j.Marker marker, String fqcn,
             org.apache.logging.log4j.Level level, org.apache.logging.log4j.message.Message message, Throwable t) {

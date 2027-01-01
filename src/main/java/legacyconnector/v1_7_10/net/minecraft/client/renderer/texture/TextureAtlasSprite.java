@@ -31,6 +31,8 @@ public class TextureAtlasSprite implements IIcon {
     protected int frameCounter;
     protected int tickCounter;
     protected boolean useAnisotropicFiltering;
+    /** The sprite was told its place ({@link #initSprite}), itself or the one it is a copy of. */
+    private boolean mcc$placed;
 
     protected TextureAtlasSprite(String name) {
         this.iconName = name;
@@ -47,6 +49,7 @@ public class TextureAtlasSprite implements IIcon {
     public void initSprite(int sheetWidth, int sheetHeight, int originX, int originY, boolean rotated) {
         this.originX = originX;
         this.originY = originY;
+        this.mcc$placed = true;
         this.rotated = rotated;
         if (sheetWidth > 0 && sheetHeight > 0 && width > 0 && height > 0) {
             // as vanilla: the icon's own UV fields (subclasses such as MalisisIcon return and derive from them)
@@ -78,6 +81,7 @@ public class TextureAtlasSprite implements IIcon {
         this.mcc$copySource = other;
         this.originX = other.originX;
         this.originY = other.originY;
+        this.mcc$placed = other.mcc$placed;
         this.width = other.width;
         this.height = other.height;
         this.rotated = other.rotated;
@@ -85,15 +89,16 @@ public class TextureAtlasSprite implements IIcon {
 
     /**
      * Where the sprite lies on its atlas, in pixels. 1.7.10's stitcher told every sprite (initSprite); an icon registered here is placed by the
-     * modern atlas, so its place comes from there, as {@link #getMinU} does (a map mod reads each block's pixels from the atlas picture).
+     * modern atlas, so its place comes from there, as {@link #getMinU} does (a map mod reads each block's pixels from the atlas picture). One that was told
+     * its place answers that: a mod cuts its own icons out of a stitched one (MalisisCore's ClippedIcon, the edges of its doors), and the atlas knows no such name.
      */
     public int getOriginX() {
-        float[] uv = mcc$ownAtlas ? null : uv();
+        float[] uv = mcc$ownAtlas || mcc$placed ? null : uv();
         return uv == null ? originX : mcc$origin(uv[0], uv[1], uv[4], originX);
     }
 
     public int getOriginY() {
-        float[] uv = mcc$ownAtlas ? null : uv();
+        float[] uv = mcc$ownAtlas || mcc$placed ? null : uv();
         return uv == null ? originY : mcc$origin(uv[2], uv[3], uv[5], originY);
     }
 

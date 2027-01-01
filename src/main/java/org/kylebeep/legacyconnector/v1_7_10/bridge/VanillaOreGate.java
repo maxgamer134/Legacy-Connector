@@ -3,6 +3,9 @@ package org.kylebeep.legacyconnector.v1_7_10.bridge;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
+import legacyconnector.v1_7_10.net.minecraft.init.Blocks;
+import legacyconnector.v1_7_10.net.minecraft.world.gen.feature.WorldGenMinable;
+import legacyconnector.v1_7_10.net.minecraft.world.gen.feature.WorldGenerator;
 import legacyconnector.v1_7_10.net.minecraftforge.common.MinecraftForge;
 import legacyconnector.v1_7_10.net.minecraftforge.event.terraingen.OreGenEvent;
 import legacyconnector.v1_7_10.net.minecraftforge.event.terraingen.TerrainGen;
@@ -37,10 +40,28 @@ public final class VanillaOreGate {
         if (type.isEmpty()) return true;
         try {
             var world = legacyconnector.v1_7_10.net.minecraft.world.World.mcc$wrap(level);
-            return TerrainGen.generateOre(world, new java.util.Random(origin.asLong()), null, origin.getX() & ~15, origin.getZ() & ~15, type.get());
+            return TerrainGen.generateOre(world, new java.util.Random(origin.asLong()), generator(type.get()), origin.getX() & ~15, origin.getZ() & ~15, type.get());
         } catch (RuntimeException | LinkageError e) {
             return true;
         }
+    }
+
+    private static final Map<OreGenEvent.GenerateMinable.EventType, WorldGenerator> GENERATORS = new ConcurrentHashMap<>();
+
+    /** The generator 1.7.10 asked with, which a handler may look at or run: of the same block and number of blocks. */
+    static WorldGenerator generator(OreGenEvent.GenerateMinable.EventType type) {
+        return GENERATORS.computeIfAbsent(type, t -> switch (t) {
+            case COAL -> new WorldGenMinable(Blocks.coal_ore, 16);
+            case IRON -> new WorldGenMinable(Blocks.iron_ore, 8);
+            case GOLD -> new WorldGenMinable(Blocks.gold_ore, 8);
+            case REDSTONE -> new WorldGenMinable(Blocks.redstone_ore, 7);
+            case DIAMOND -> new WorldGenMinable(Blocks.diamond_ore, 7);
+            case LAPIS -> new WorldGenMinable(Blocks.lapis_ore, 6);
+            case DIRT -> new WorldGenMinable(Blocks.dirt, 32);
+            case GRAVEL -> new WorldGenMinable(Blocks.gravel, 32);
+            case QUARTZ -> new WorldGenMinable(Blocks.quartz_ore, 13, Blocks.netherrack);
+            default -> null;
+        });
     }
 
     private static OreGenEvent.GenerateMinable.EventType typeOf(String path) {

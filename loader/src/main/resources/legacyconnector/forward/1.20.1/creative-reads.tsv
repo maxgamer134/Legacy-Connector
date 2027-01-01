@@ -1,0 +1,55 @@
+# Up to 1.20.4 the game asked player.getAbilities().instabuild and then took from the stack: if (!instabuild) stack.shrink(1). 1.21.1 calls
+# stack.consume(1, entity), which asks for itself, or player.hasInfiniteMaterials(). Hooks at the old read or at the shrink go to those (CreativeReads1201).
+# owner TAB method TAB per read of instabuild its place now TAB per shrink its place now TAB class hasInfiniteMaterials is called on
+#   [TAB test TAB descriptor of the method: 1.21.1 comes to the place without a player too, where 1.20.1 asked nobody; the test (onlyIf= of mixin-targets.tsv) says whether one is there]
+# a place: C<n> the n-th consume of the method, I<n> the n-th hasInfiniteMaterials, F<n> the n-th ItemUtils.createFilledResult, R<n> the n-th read of
+#   instabuild that is left
+# from the bytecode of 1.20.1 and 1.21.1 (CreativeReads1201Test counts the calls); a method that lost its read altogether has no row
+net/minecraft/world/entity/LivingEntity	eat	C0	C0	-	CreativeReads1201.player@this	(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/food/FoodProperties;)Lnet/minecraft/world/item/ItemStack;
+net/minecraft/world/entity/animal/Animal	usePlayerItem	C0	C0	-
+net/minecraft/world/entity/animal/Cat	mobInteract	C0	C0	-
+net/minecraft/world/entity/animal/Dolphin	mobInteract	C0	C0	-
+net/minecraft/world/entity/animal/IronGolem	mobInteract	C0	C0	-
+net/minecraft/world/entity/animal/MushroomCow	mobInteract	C0	C0	-
+net/minecraft/world/entity/animal/Panda	mobInteract	I0	-	net/minecraft/world/entity/player/Player
+net/minecraft/world/entity/animal/Parrot	mobInteract	C0,C1	C0,C1	-
+net/minecraft/world/entity/animal/Wolf	mobInteract	C0,C1,C3	C0,C1,C3	-
+net/minecraft/world/entity/animal/allay/Allay	removeInteractionItem	C0	C0	-
+net/minecraft/world/entity/animal/frog/Tadpole	usePlayerItem	C0	C0	-
+net/minecraft/world/entity/animal/horse/AbstractChestedHorse	equipChest	C0	C0	-
+net/minecraft/world/entity/animal/horse/AbstractHorse	fedFood	C0	C0	-
+net/minecraft/world/entity/decoration/ArmorStand	swapItem	I0	-	net/minecraft/world/entity/player/Player
+net/minecraft/world/entity/decoration/ItemFrame	dropItem	I0	-	net/minecraft/world/entity/player/Player
+net/minecraft/world/entity/decoration/ItemFrame	interact	C0	C0	-
+net/minecraft/world/entity/decoration/Painting	dropItem	I0	-	net/minecraft/world/entity/player/Player
+net/minecraft/world/entity/monster/ZombieVillager	mobInteract	C0	C0	-
+net/minecraft/world/entity/player/Inventory	add	I0,I1	-	net/minecraft/world/entity/player/Player
+net/minecraft/world/entity/projectile/AbstractArrow	tryPickup	I0	-	net/minecraft/world/entity/player/Player
+net/minecraft/world/entity/vehicle/MinecartFurnace	interact	C0	C0	-
+net/minecraft/world/inventory/AbstractContainerMenu	doClick	I0	-	net/minecraft/world/entity/player/Player
+net/minecraft/world/inventory/AbstractContainerMenu	isValidQuickcraftType	I0	-	net/minecraft/world/entity/player/Player
+net/minecraft/world/inventory/AnvilMenu	mayPickup	I0	-	net/minecraft/world/entity/player/Player
+net/minecraft/world/inventory/EnchantmentMenu	clickMenuButton	I0,R0	-	net/minecraft/world/entity/player/Player
+net/minecraft/world/item/BlockItem	place	C0	C0	-	CreativeReads1201.placer@0	(Lnet/minecraft/world/item/context/BlockPlaceContext;)Lnet/minecraft/world/InteractionResult;
+net/minecraft/world/item/BoatItem	use	C0	C0	-
+net/minecraft/world/item/BowItem	use	I0	-	net/minecraft/world/entity/player/Player
+net/minecraft/world/item/BucketItem	getEmptySuccessItem	I0	-	net/minecraft/world/entity/player/Player
+net/minecraft/world/item/CompassItem	useOn	I0,C0	C0	net/minecraft/world/entity/player/Player
+net/minecraft/world/item/EggItem	use	C0	C0	-
+net/minecraft/world/item/EmptyMapItem	use	C0	C0	-
+net/minecraft/world/item/EnderEyeItem	use	C0	C0	-
+net/minecraft/world/item/EnderpearlItem	use	C0	C0	-
+net/minecraft/world/item/ExperienceBottleItem	use	C0	C0	-
+net/minecraft/world/item/FireworkRocketItem	use	C0	C0	-
+net/minecraft/world/item/HoneyBottleItem	finishUsingItem	I0	-	net/minecraft/world/entity/player/Player
+net/minecraft/world/item/ItemStack	hurtAndBreak	I0	-	net/minecraft/world/entity/LivingEntity	CreativeReads1201.byPlayer@2	(ILnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/entity/LivingEntity;Ljava/util/function/Consumer;)V
+net/minecraft/world/item/ItemUtils	createFilledResult	I0	C0	net/minecraft/world/entity/player/Player
+net/minecraft/world/item/KnowledgeBookItem	use	C0	-	-
+# (a player's milk is used up in createFilledResult; the consume beside it is for everything else, which 1.20.1 took nothing from)
+net/minecraft/world/item/MilkBucketItem	finishUsingItem	F0	-	-
+net/minecraft/world/item/PotionItem	finishUsingItem	C0,I0	C0	net/minecraft/world/entity/player/Player
+net/minecraft/world/item/SnowballItem	use	C0	C0	-
+net/minecraft/world/item/SpawnEggItem	spawnOffspringFromSpawnEgg	C0	C0	-
+net/minecraft/world/item/SpawnEggItem	use	C0	C0	-
+net/minecraft/world/item/ThrowablePotionItem	use	C0	C0	-
+net/minecraft/world/item/TridentItem	releaseUsing	I0,I1	-	net/minecraft/world/entity/player/Player

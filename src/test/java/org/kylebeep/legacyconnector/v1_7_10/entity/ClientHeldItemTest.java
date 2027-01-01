@@ -132,6 +132,7 @@ class ClientHeldItemTest {
         var level = unsafe.allocateInstance(net.minecraft.client.multiplayer.ClientLevel.class);
         unsafe.putBoolean(level, unsafe.objectFieldOffset(net.minecraft.world.level.Level.class.getDeclaredField("isClientSide")), true);
         put(host, net.minecraft.world.entity.Entity.class, "level", level);
+        put(host, net.minecraft.world.entity.LivingEntity.class, "activeEffects", new java.util.HashMap<>());
         put(host, Mob.class, "handItems", NonNullList.withSize(2, ItemStack.EMPTY));
         put(host, Mob.class, "armorItems", NonNullList.withSize(4, ItemStack.EMPTY));
         put(host, LegacyMobHost.class, "legacy", legacy);

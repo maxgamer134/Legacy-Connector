@@ -16,6 +16,7 @@ import legacyconnector.v1_7_10.net.minecraft.item.crafting.ShapelessRecipes;
 import legacyconnector.v1_7_10.net.minecraftforge.oredict.ShapedOreRecipe;
 import legacyconnector.v1_7_10.net.minecraftforge.oredict.ShapelessOreRecipe;
 import org.kylebeep.legacyconnector.compat.nei.NeiBridge;
+import org.kylebeep.legacyconnector.util.Declared;
 
 /**
  * Railcraft (1.4.7) keeps the Rock Crusher and Rolling Machine recipes in lists of its own ({@code RailcraftCraftingManager.rockCrusher} /
@@ -91,7 +92,7 @@ public final class RailcraftNei {
                 }
             }
         }
-        return target.getClass().getMethod(method).invoke(target);
+        return Declared.publicMethod(target.getClass(), method).invoke(target);
     }
 
     /** The shared part: a handler over one of the mod's recipe lists. */
@@ -107,7 +108,7 @@ public final class RailcraftNei {
         final List<?> recipes() {
             try {
                 Object m = MANAGER.getField(field).get(null);
-                return new ArrayList<>((List<?>) m.getClass().getMethod(method).invoke(m));
+                return new ArrayList<>((List<?>) Declared.publicMethod(m.getClass(), method).invoke(m));
             } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
                 return List.of();
             }
@@ -296,7 +297,7 @@ public final class RailcraftNei {
 
         private static void put(List<PositionedStack> in, Object ingredient, int x, int y) {
             if (ingredient == null) return;
-            PositionedStack p = new PositionedStack(ingredient, 25 + x * 18, 6 + y * 18, false);
+            PositionedStack p = new PositionedStack(legacyconnector.v1_7_10.codechicken.nei.NEIServerUtils.mcc$stacks(ingredient), 25 + x * 18, 6 + y * 18, false);
             if (p.items != null && p.items.length > 0) in.add(p);
             else in.add(null); // an ingredient nothing provides (an ore name of a mod that is absent): the recipe cannot be made, it is dropped
         }

@@ -57,8 +57,7 @@ public final class DimensionIds {
         public boolean holds(int id, String owner) {
             List<Claim> list = byLegacy.get(id);
             if (list == null) return false;
-            String o = norm(owner);
-            for (Claim c : list) if (c.owner != null && c.owner.equals(o)) return true;
+            for (Claim c : list) if (sameOwner(c.owner, owner)) return true;
             return false;
         }
 
@@ -113,6 +112,7 @@ public final class DimensionIds {
             if (list == null || list.size() < 2) return id;
             String o = owner != null ? norm(owner) : caller(list);
             if (o != null) for (Claim c : list) if (o.equals(c.owner)) return c.internal;
+            if (o != null) for (Claim c : list) if (sameOwner(o, c.owner)) return c.internal;
             return list.get(0).internal;
         }
 
@@ -158,7 +158,7 @@ public final class DimensionIds {
     private static String caller(List<Claim> claims) {
         return WALKER.walk(frames -> frames.map(f -> ownerOf(f.getDeclaringClass())).filter(o -> {
             if (o == null) return false;
-            for (Claim c : claims) if (o.equals(c.owner)) return true;
+            for (Claim c : claims) if (sameOwner(o, c.owner)) return true;
             return false;
         }).findFirst().orElse(null));
     }
@@ -166,6 +166,31 @@ public final class DimensionIds {
     /** The legacy mod whose code is nearest on the stack, else null. */
     public static String callerMod() {
         return WALKER.walk(frames -> frames.map(f -> ownerOf(f.getDeclaringClass())).filter(java.util.Objects::nonNull).findFirst().orElse(null));
+    }
+
+    /** Pairs of mod ids and whether one jar holds both. */
+    private static final Map<List<String>, Boolean> ONE_JAR = new ConcurrentHashMap<>();
+
+    /**
+     * Whether two mod ids are one owner: the same mod, or two mods of one jar. Which of a jar's mods registers an id depends on the moment (the one
+     * loading) and which asks can only be told as "this jar's", so a core mod's planets are its planet mod's too.
+     */
+    public static boolean sameOwner(String a, String b) {
+        if (a == null || b == null) return false;
+        if (a.equalsIgnoreCase(b)) return true;
+        List<String> pair = List.of(norm(a), norm(b));
+        Boolean known = ONE_JAR.get(pair);
+        if (known != null) return known;
+        var first = org.kylebeep.legacyconnector.core.LegacyMods.byLegacyId(a);
+        var second = org.kylebeep.legacyconnector.core.LegacyMods.byLegacyId(b);
+        if (first == null || second == null || first.mainClass == null || second.mainClass == null) return false; // not known yet
+        boolean same = oneJar(first.mainClass, second.mainClass);
+        ONE_JAR.put(pair, same);
+        return same;
+    }
+
+    static boolean oneJar(Class<?> a, Class<?> b) {
+        return a.getModule().isNamed() ? a.getModule() == b.getModule() : !b.getModule().isNamed() && a.getClassLoader() == b.getClassLoader();
     }
 
     static String norm(String owner) {

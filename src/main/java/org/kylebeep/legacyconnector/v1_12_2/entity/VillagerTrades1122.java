@@ -2,10 +2,9 @@ package org.kylebeep.legacyconnector.v1_12_2.entity;
 
 import java.lang.ref.WeakReference;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.IdentityHashMap;
 import java.util.List;
-import java.util.Set;
+import java.util.Map;
 import legacyconnector.v1_12_2.net.minecraft.entity.IMerchant;
 import legacyconnector.v1_12_2.net.minecraft.entity.passive.EntityVillager;
 import legacyconnector.v1_12_2.net.minecraft.village.MerchantRecipe;
@@ -64,22 +63,26 @@ public final class VillagerTrades1122 {
         public MerchantOffer getOffer(Entity trader, RandomSource random) {
             if (trader instanceof Villager villager && Professions1122.legacy(villager.getVillagerData().getProfession()) != null) {
                 if (Professions1122.career(villager) != career) return null;
-                pickedFor(villager).add(trade);
+                var offers = offers(trade, level, trader, random);
+                if (offers.isEmpty()) return null;
+                pickedFor(villager).put(trade, offers);
+                return offers.get(0);
             }
-            return offer(trade, level, trader, random);
+            var offers = offers(trade, level, trader, random);
+            return offers.isEmpty() ? null : offers.get(0);
         }
     }
 
-    /** The trades vanilla has picked for the villager whose offers are being made. */
-    private record Picked(WeakReference<Villager> villager, int level, Set<EntityVillager.ITradeList> trades) {}
+    /** The trades vanilla has picked for the villager whose offers are being made, with the offers they made. */
+    private record Picked(WeakReference<Villager> villager, int level, Map<EntityVillager.ITradeList, List<MerchantOffer>> trades) {}
 
     private static final ThreadLocal<Picked> PICKED = new ThreadLocal<>();
 
-    private static Set<EntityVillager.ITradeList> pickedFor(Villager villager) {
+    private static Map<EntityVillager.ITradeList, List<MerchantOffer>> pickedFor(Villager villager) {
         int level = villager.getVillagerData().getLevel();
         Picked now = PICKED.get();
         if (now == null || now.level() != level || now.villager().get() != villager) {
-            now = new Picked(new WeakReference<>(villager), level, Collections.newSetFromMap(new IdentityHashMap<>()));
+            now = new Picked(new WeakReference<>(villager), level, new IdentityHashMap<>());
             PICKED.set(now);
         }
         return now.trades();
@@ -90,35 +93,41 @@ public final class VillagerTrades1122 {
         return Professions1122.legacy(villager.getVillagerData().getProfession()) != null;
     }
 
-    /** A villager has made the offers of its level: one with a legacy career gets the rest of the level's trades. */
+    /**
+     * A villager has made the offers of its level: one with a legacy career gets the rest of the level's trades, and all of them stand in the order the
+     * career has them, as 1.12.2 went through its list. A trade may make several offers.
+     */
     public static void offersMade(Villager villager) {
         if (villager.level() != null && villager.level().isClientSide()) return;
         VillagerCareer career = Professions1122.career(villager);
         if (career == null || Professions1122.legacy(villager.getVillagerData().getProfession()) == null) return;
         int level = villager.getVillagerData().getLevel();
-        Set<EntityVillager.ITradeList> picked = pickedFor(villager);
+        var picked = pickedFor(villager);
         PICKED.remove();
+        var all = villager.getOffers();
+        for (var made : picked.values()) all.removeIf(offer -> offer == made.get(0));
         for (var trade : trades(career, Math.max(1, Math.min(LEVELS, level)))) {
-            if (picked.contains(trade)) continue;
-            MerchantOffer offer = offer(trade, level, villager, villager.getRandom());
-            if (offer != null) villager.getOffers().add(offer);
+            var made = picked.get(trade);
+            all.addAll(made != null ? made : offers(trade, level, villager, villager.getRandom()));
         }
     }
 
-    private static MerchantOffer offer(EntityVillager.ITradeList trade, int level, Entity trader, RandomSource random) {
+    private static List<MerchantOffer> offers(EntityVillager.ITradeList trade, int level, Entity trader, RandomSource random) {
         try {
             MerchantRecipeList list = new MerchantRecipeList();
             IMerchant merchant = org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122.wrap(trader) instanceof IMerchant m ? m : null;
             trade.addMerchantRecipe(merchant, list, new java.util.Random(random.nextLong()));
-            if (list.isEmpty()) return null;
-            MerchantRecipe recipe = list.get(0);
-            MerchantOffer made = recipe.mcc$toModern();
-            if (made == null || made.getXp() == 0) return made;
-            return new MerchantOffer(made.getItemCostA(), made.getItemCostB(), made.getResult(), made.getUses(), made.getMaxUses(),
-                    EXPERIENCE[Math.max(1, Math.min(LEVELS, level)) - 1], made.getPriceMultiplier());
+            List<MerchantOffer> out = new ArrayList<>();
+            for (MerchantRecipe recipe : list) {
+                MerchantOffer made = recipe.mcc$toModern();
+                if (made == null) continue;
+                out.add(made.getXp() == 0 ? made : new MerchantOffer(made.getItemCostA(), made.getItemCostB(), made.getResult(), made.getUses(), made.getMaxUses(),
+                        EXPERIENCE[Math.max(1, Math.min(LEVELS, level)) - 1], made.getPriceMultiplier()));
+            }
+            return out;
         } catch (RuntimeException | LinkageError ex) {
             LoggerFactory.getLogger("LegacyConnector/Villagers").debug("A 1.12.2 trade list failed: {}", ex.toString());
-            return null;
+            return List.of();
         }
     }
 }

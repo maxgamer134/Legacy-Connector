@@ -76,7 +76,8 @@ public class EntityRabbit extends EntityAnimal {
         else e.mcc$local_carrotTicks = v;
     }
 
-    private static final DataParameter<Integer> RABBIT_TYPE = EntityDataManager.createKey(EntityRabbit.class, DataSerializers.VARINT);
+    private static final DataParameter<Integer> RABBIT_TYPE =
+            org.kylebeep.legacyconnector.v1_12_2.entity.VanillaDataKey1122.same(EntityRabbit.class, legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.VARINT, net.minecraft.world.entity.animal.Rabbit.class, "DATA_TYPE_ID");
 
     @Override
     protected void entityInit() {

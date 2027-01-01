@@ -105,15 +105,39 @@ class LivingEventsAroundDrawTest {
 
     /** RenderLivingEvent.Specials was never posted; cancelling Pre hides the name tag and leaves Post out. */
     @Test
-    void theNameTagEventsArePosted() {
+    void theNameTagEventsArePosted() throws Exception {
         NameTagListener tags = new NameTagListener();
+        class Tagged extends RendererLivingEntity {
+            List<String> drawn;
+
+            Tagged() {
+                super(null, 0);
+            }
+
+            @Override
+            public legacyconnector.v1_7_10.net.minecraft.util.ResourceLocation getEntityTexture(legacyconnector.v1_7_10.net.minecraft.entity.Entity entity) {
+                return null;
+            }
+
+            @Override
+            public boolean canRenderName(legacyconnector.v1_7_10.net.minecraft.entity.EntityLivingBase entity) {
+                drawn.add("name");
+                return false;
+            }
+        }
+        Tagged renderer = org.kylebeep.legacyconnector.Allocated.of(Tagged.class);
+        renderer.drawn = tags.calls;
+        var pig = org.kylebeep.legacyconnector.Allocated.of(OwnRenderSteps1710Test.Pig.class);
         MinecraftForge.EVENT_BUS.register(tags);
         try {
-            assertFalse(RendererLivingEntity.mcc$postSpecials(null, null, 1, 2, 3));
-            assertEquals(List.of("pre 1.0 2.0 3.0", "post 1.0 2.0 3.0"), tags.calls);
+            renderer.passSpecialRender(pig, 1, 2, 3);
+            assertFalse(RendererLivingEntity.mcc$isTagHidden(pig));
+            assertEquals(List.of("pre 1.0 2.0 3.0", "name", "post 1.0 2.0 3.0"), tags.calls);
             tags.calls.clear();
             tags.cancel = true;
-            assertTrue(RendererLivingEntity.mcc$postSpecials(null, null, 1, 2, 3));
+            renderer.passSpecialRender(pig, 1, 2, 3);
+            assertTrue(RendererLivingEntity.mcc$isTagHidden(pig));
+            RendererLivingEntity.mcc$takeTagHidden(null);
             assertEquals(List.of("pre 1.0 2.0 3.0"), tags.calls);
             assertEquals(List.of(), listener.calls);
         } finally {

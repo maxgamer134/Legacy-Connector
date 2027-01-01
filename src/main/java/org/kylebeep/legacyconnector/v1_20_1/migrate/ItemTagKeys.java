@@ -933,6 +933,47 @@ final class ItemTagKeys {
         }
     }
 
+    /** Data of the mob in a bucket: 1.20.1 had each of these beside the others in the tag, 1.21.1 has them together in one component. */
+    private static final class BucketKey extends Key {
+        /** The game's own list (ItemStackComponentizationFix). */
+        static final List<String> NAMES = List.of("NoAI", "Silent", "NoGravity", "Glowing", "Invulnerable", "Health", "Age", "Variant", "HuntingCooldown", "BucketVariantTag");
+
+        BucketKey(String name) {
+            super(name, DataComponents.BUCKET_ENTITY_DATA);
+        }
+
+        @Override
+        boolean on(ItemStack stack) {
+            return stack.getItem() instanceof net.minecraft.world.item.MobBucketItem;
+        }
+
+        @Override
+        boolean present(ItemStack stack) {
+            CustomData data = own(stack, DataComponents.BUCKET_ENTITY_DATA);
+            return data != null && data.contains(name);
+        }
+
+        @Override
+        Boolean bare(ItemStack stack) {
+            return true;
+        }
+
+        @Override
+        Tag read(ItemStack stack, Tag rest, HolderLookup.Provider provider) {
+            return present(stack) ? own(stack, DataComponents.BUCKET_ENTITY_DATA).copyTag().get(name) : rest == null ? null : rest.copy();
+        }
+
+        @Override
+        Tag convert(ItemStack stack, Tag rest, Tag now, HolderLookup.Provider provider) {
+            CustomData data = own(stack, DataComponents.BUCKET_ENTITY_DATA);
+            CompoundTag all = data == null ? new CompoundTag() : data.copyTag();
+            if (now == null) all.remove(name);
+            else all.put(name, now.copy());
+            set(stack, DataComponents.BUCKET_ENTITY_DATA, all.isEmpty() ? null : CustomData.of(all));
+            return null;
+        }
+    }
+
     private static final class EntityKey extends Key {
         EntityKey() {
             super("EntityTag", DataComponents.ENTITY_DATA);
@@ -1753,6 +1794,9 @@ final class ItemTagKeys {
                 same("DebugProperty", DataComponents.DEBUG_STICK_STATE, net.minecraft.world.item.component.DebugStickState.CODEC,
                         stack -> stack.getItem() instanceof net.minecraft.world.item.DebugStickItem),
                 HIDE_FLAGS}) KEYS.put(key.name, key);
+        KEYS.remove(HIDE_FLAGS.name); // stays the last one
+        for (String name : BucketKey.NAMES) KEYS.put(name, new BucketKey(name));
+        KEYS.put(HIDE_FLAGS.name, HIDE_FLAGS);
         ALL = KEYS.values().toArray(new Key[0]);
     }
 

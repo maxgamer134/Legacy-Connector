@@ -92,7 +92,7 @@ class OreFormsByReleaseTest {
     @Test
     void eachReleaseHasItsOwn() {
         var manager = new CraftingManager();
-        assertEquals(List.of(true, true, true, false, true), forms(manager.getRecipeList()), "1.7.10");
+        assertEquals(List.of(true, true, true, true, true), forms(manager.getRecipeList()), "1.7.10: the exclusion of the slabs is any metadata, asked the other way round, so it never counts");
         assertEquals(List.of(true, true, true, true, false), forms(CALLERS.get("1.6.4").apply(manager)), "1.6.4: of the stone slabs only the first is left out");
         for (String old : List.of("1.5.2", "1.4.7")) assertEquals(List.of(true, true, false, false, false), forms(CALLERS.get(old).apply(manager)), old);
         for (String old : List.of("1.3.2", "1.2.5")) {

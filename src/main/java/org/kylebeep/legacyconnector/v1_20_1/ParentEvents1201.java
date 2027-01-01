@@ -12,6 +12,7 @@ import java.util.Set;
 import net.neoforged.bus.api.Event;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.event.IModBusEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import org.objectweb.asm.Type;
 
 /**
@@ -34,6 +35,7 @@ public final class ParentEvents1201 {
             "net.neoforged.neoforge.event.entity.living.EffectParticleModificationEvent",
             "net.neoforged.neoforge.event.entity.living.MobDespawnEvent",
             "net.neoforged.neoforge.event.enchanting.EnchantedEntityLootEvent",
+            "net.neoforged.neoforge.event.entity.player.PlayerEvent$LoadFromFile",
             "net.neoforged.neoforge.event.entity.player.CanPlayerSleepEvent",
             "net.neoforged.neoforge.event.entity.player.CanContinueSleepingEvent",
             "net.neoforged.neoforge.event.level.BlockGrowFeatureEvent",
@@ -92,6 +94,18 @@ public final class ParentEvents1201 {
         return out;
     }
 
+    /** Whether the bus takes the class: it refuses, for listeners and for posting alike, one with an abstract parent below a concrete event. */
+    private static boolean accepted(Class<?> type) {
+        boolean abstractBelow = false;
+        for (Class<?> p = type.getSuperclass(); p != null && p != Object.class; p = p.getSuperclass()) {
+            // read upwards: once a parent is abstract, everything above it has to be
+            if (!Modifier.isAbstract(p.getModifiers())) {
+                if (abstractBelow) return false;
+            } else abstractBelow = true;
+        }
+        return true;
+    }
+
     /**
      * The classes of {@code candidates} to register for a listener of {@code base}: concrete, and none that has a concrete parent below the base, as NeoForge
      * passes such an event on to its parent's listeners itself (a listener of {@code BlockEvent} got {@code EntityMultiPlaceEvent} twice).
@@ -103,8 +117,9 @@ public final class ParentEvents1201 {
             if (c == base || c.isInterface() || !base.isAssignableFrom(c) || Modifier.isAbstract(c.getModifiers())) continue;
             // a mod bus event is never posted on the bus of a game bus parent, and that bus refuses it
             if (IModBusEvent.class.isAssignableFrom(c) && !IModBusEvent.class.isAssignableFrom(base)) continue;
-            // a listener of the NeoForge event's own two-part parent (LivingDamageEvent of 1.21.1) names it and gets it
-            if (NOT_IN_FORGE.contains(c.getName()) && c.getDeclaringClass() != base) continue;
+            // a listener of the NeoForge event's own two-part parent (LivingDamageEvent of 1.21.1) names it and gets it; PlayerEvent is Forge's parent too
+            if (NOT_IN_FORGE.contains(c.getName()) && (c.getDeclaringClass() != base || base == PlayerEvent.class)) continue;
+            if (!accepted(c)) continue;
             boolean passedOn = false;
             for (Class<?> p = c.getSuperclass(); p != null && p != base; p = p.getSuperclass()) passedOn |= !Modifier.isAbstract(p.getModifiers());
             if (!passedOn) out.add((Class<? extends Event>) c);

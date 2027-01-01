@@ -24,6 +24,8 @@ S	net/minecraft/entity/player/EntityPlayer	username	Ljava/lang/String;	legacycon
 R	net/minecraft/entity/player/EntityPlayer	addChatMessage	(Ljava/lang/String;)V	wrap-text	addChatMessage	(Lnet/minecraft/util/IChatComponent;)V
 # World: tile entities are addressed the way 1.7.10 names them; materials and opacity come from the block
 M	net/minecraft/world/World	removeBlockTileEntity	(III)V	removeTileEntity
+# whether a scheduled update runs at once while a generator has scheduledUpdatesAreImmediate on
+M	net/minecraft/block/Block	func_82506_l	()Z	requiresUpdates
 R	net/minecraft/world/IBlockAccess	getBlockMaterial	(III)Lnet/minecraft/block/material/Material;	chain	=	getBlock	(III)Lnet/minecraft/block/Block;	net/minecraft/block/Block	getMaterial	()Lnet/minecraft/block/material/Material;
 R	net/minecraft/world/World	getBlockMaterial	(III)Lnet/minecraft/block/material/Material;	chain	=	getBlock	(III)Lnet/minecraft/block/Block;	net/minecraft/block/Block	getMaterial	()Lnet/minecraft/block/material/Material;
 R	net/minecraft/world/IBlockAccess	isBlockOpaqueCube	(III)Z	chain	=	getBlock	(III)Lnet/minecraft/block/Block;	net/minecraft/block/Block	isOpaqueCube	()Z

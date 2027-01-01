@@ -597,7 +597,7 @@ public class Configuration {
         if (lines.isEmpty()) loadedConfigVersion = definedConfigVersion;
         for (String raw : lines) {
             lineNum++;
-            String line = raw;
+            String line = org.kylebeep.legacyconnector.compat.jdk.LegacyClassNames.savedLine(raw);
             if (line.startsWith("﻿")) line = line.substring(1);
             String trimmed = line.trim();
             if (list != null) {
@@ -606,7 +606,8 @@ public class Configuration {
                     current.put(listName, prop);
                     list = null;
                     listName = null;
-                } else if (!trimmed.isEmpty()) {
+                } else {
+                    // Forge keeps a blank line inside a list as an empty entry: a list a pack blanked is not an empty list
                     list.add(trimmed);
                 }
                 continue;

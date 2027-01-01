@@ -43,26 +43,37 @@ public class ResourcePackRepository {
         modern().reload();
     }
 
+    /** Packs of the player's folder: what 1.12.2 listed, each with its file. The game's own, the mods' and the server's packs are no entries. */
+    static boolean mcc$listed(String id) {
+        return id.startsWith("file/");
+    }
+
+    /** The ids to select: what is not the player's choice stays, then the entries, the lowest first. */
+    static List<String> mcc$selection(List<String> selected, List<String> entries) {
+        List<String> ids = new ArrayList<>();
+        for (String id : selected) if (!mcc$listed(id)) ids.add(id);
+        for (String id : entries) if (!ids.contains(id)) ids.add(id);
+        return ids;
+    }
+
     /** Every pack the player can choose. */
     public List<Entry> getRepositoryEntriesAll() {
         List<Entry> out = new ArrayList<>();
-        for (var pack : modern().getAvailablePacks()) out.add(new Entry(pack));
+        for (var pack : modern().getAvailablePacks()) if (mcc$listed(pack.getId())) out.add(new Entry(pack));
         return out;
     }
 
     /** The active packs, lowest priority first. */
     public List<Entry> getRepositoryEntries() {
         List<Entry> out = new ArrayList<>();
-        for (var pack : modern().getSelectedPacks()) out.add(new Entry(pack));
+        for (var pack : modern().getSelectedPacks()) if (mcc$listed(pack.getId())) out.add(new Entry(pack));
         return out;
     }
 
     /** Makes these the active packs (the game's required packs stay) and reloads the resources. */
     public void setRepositories(List<Entry> entries) {
-        List<String> ids = new ArrayList<>();
-        for (var pack : modern().getSelectedPacks()) if (pack.isRequired()) ids.add(pack.getId());
-        for (Entry e : entries) if (e.pack != null && !ids.contains(e.pack.getId())) ids.add(e.pack.getId());
-        modern().setSelected(ids);
+        modern().setSelected(mcc$selection(modern().getSelectedPacks().stream().map(net.minecraft.server.packs.repository.Pack::getId).toList(),
+                entries.stream().filter(e -> e.pack != null).map(e -> e.pack.getId()).toList()));
         var mc = net.minecraft.client.Minecraft.getInstance();
         mc.options.updateResourcePacks(modern());
     }

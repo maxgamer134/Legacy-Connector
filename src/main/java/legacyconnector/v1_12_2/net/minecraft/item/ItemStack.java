@@ -88,6 +88,7 @@ public final class ItemStack implements legacyconnector.v1_12_2.net.minecraftfor
     public ItemStack(NBTTagCompound tag) {
         this((Item) null);
         var present = tag == null ? null : org.kylebeep.legacyconnector.core.OldStackTags.present(tag.mcc$modern(), org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122::registries);
+        if (present == null && tag != null) present = org.kylebeep.legacyconnector.core.OldStackTags.foreign(tag.mcc$modern(), "1.12.2");
         if (present != null) { // the present game's shape: a mod reads the save of one of the game's entities or chests
             ItemStack read = org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.fromModern(present);
             if (read.isEmpty()) return;
@@ -96,6 +97,7 @@ public final class ItemStack implements legacyconnector.v1_12_2.net.minecraftfor
             this.itemDamage = read.mcc$rawDamage();
             this.stackTagCompound = read.getTagCompound();
             this.mcc$deepslate = read.mcc$deepslate;
+            this.mcc$modernExtra = read.mcc$modernExtra;
         } else if (tag != null && tag.hasKey("id")) {
             var found = org.kylebeep.legacyconnector.v1_12_2.bridge.SavedItems1122.read(tag, org.kylebeep.legacyconnector.v1_12_2.bridge.Registries1122.ITEMS.getValue(
                     new legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation(tag.getString("id"))));
@@ -106,6 +108,7 @@ public final class ItemStack implements legacyconnector.v1_12_2.net.minecraftfor
                 if (tag.hasKey("tag", 10)) this.stackTagCompound = tag.getCompoundTag("tag");
                 if (tag.hasKey("ForgeCaps", 10)) this.mcc$capNbt = tag.getCompoundTag("ForgeCaps");
                 this.mcc$deepslate = tag.getBoolean("mcc$deepslate");
+                this.mcc$modernExtra = org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.readExtra(tag);
             }
         }
     }
@@ -1094,6 +1097,8 @@ public final class ItemStack implements legacyconnector.v1_12_2.net.minecraftfor
                     bus.post(event);
                     attached = event.getCapabilities();
                 }
+                if (item instanceof legacyconnector.v1_12_2.baubles.api.IBauble bauble)
+                    attached = legacyconnector.v1_12_2.baubles.api.cap.BaublesCapabilities.mcc$withBauble(bauble, provider, attached);
                 if (!attached.isEmpty() || provider instanceof legacyconnector.v1_12_2.net.minecraftforge.common.util.INBTSerializable<?>
                         || capNbt != null && !org.kylebeep.legacyconnector.core.AbsentModData.unattached(capNbt.mcc$modern(), java.util.Set.of()).isEmpty()) {
                     var d = new legacyconnector.v1_12_2.net.minecraftforge.common.capabilities.CapabilityDispatcher(attached, provider);
@@ -1294,6 +1299,7 @@ public final class ItemStack implements legacyconnector.v1_12_2.net.minecraftfor
         NBTTagCompound caps = mcc$capsToNbt();
         if (caps != null) tag.setTag("ForgeCaps", caps);
         if (mcc$deepslate) tag.setBoolean("mcc$deepslate", true);
+        org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.writeExtra(this, tag);
         return tag;
     }
 
@@ -1315,6 +1321,7 @@ public final class ItemStack implements legacyconnector.v1_12_2.net.minecraftfor
         this.itemDamage = parsed.itemDamage;
         this.stackTagCompound = parsed.stackTagCompound;
         this.mcc$deepslate = parsed.mcc$deepslate;
+        this.mcc$modernExtra = parsed.mcc$modernExtra;
         this.mcc$capNbt = parsed.mcc$capNbt; // for providers not made yet, as in Forge
     }
 
@@ -1338,6 +1345,7 @@ public final class ItemStack implements legacyconnector.v1_12_2.net.minecraftfor
         // what writeToNBT and the constructor of this class keep beside them
         mcc$resetCaps(nbt.hasKey("ForgeCaps", 10) ? nbt.getCompoundTag("ForgeCaps") : null);
         this.mcc$deepslate = nbt.getBoolean("mcc$deepslate");
+        this.mcc$modernExtra = org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.readExtra(nbt);
         if (nbt.hasKey("tag", 10)) {
             NBTTagCompound tag = nbt.getCompoundTag("tag");
             setTagCompound(tag);

@@ -418,6 +418,10 @@ dependencies {
                  'com.typesafe:config:1.2.1', 'com.typesafe.akka:akka-actor_2.11:2.3.3',
                  // Java 8 had javax.activation (removed from the JDK in 11); 1.12.2 mods use it for MIME types (Silent Lib, Scaling Health).
                  'com.sun.activation:jakarta.activation:1.2.2',
+                 // Java 8 had JAXB (javax.xml.bind, removed from the JDK in 11); mods read and write their XML configs with it (Too Much Loot, GregTech 5).
+                 // The last 2.x line keeps the javax package; its implementation needs txw2 and istack.
+                 'jakarta.xml.bind:jakarta.xml.bind-api:2.3.3', 'org.glassfish.jaxb:jaxb-runtime:2.3.9', 'org.glassfish.jaxb:txw2:2.3.9',
+                 'com.sun.istack:istack-commons-runtime:3.0.12',
                  // Minecraft 1.6.4's launcher libraries included argo (JSON; 3.x keeps the 2.x argo.jdom API, whose 2.25 pom Gradle cannot parse); CodeChickenCore's DepLoader reads its dependency list with it.
                  'net.sourceforge.argo:argo:3.5',
                  // Forge 1.7.10 / 1.6.4 shipped lzma:lzma:0.0.1 (LZMA.LzmaInputStream); mods use it to read compressed model data.
@@ -488,8 +492,9 @@ tasks.named('test', Test) {
     }
     // test classes run in 2 JVMs (each class stays in one; capped by --max-workers): a one-file gate's tests took 61 s instead of 119 s. -PtestForks=N
     maxParallelForks = (project.findProperty('testForks') ?: '2').toString() as int
-    // Gradle gives 512 MB: a JVM that gets both the game's data fixers and the world generation tests keeps about 530 MB (measured 2026-12-23)
-    maxHeapSize = '1g'
+    // Gradle gives 512 MB: a JVM that gets both the game's data fixers and the world generation tests keeps about 530 MB (measured 2026-12-23).
+    // With 1 GB two whole runs of 2026-12-31 ended in "Java heap space" without a failed test; with 2 GB the same tests pass
+    maxHeapSize = '2g'
     // ModJarFilesTest opens a class-only translation through the union filesystem, which takes the JDK's private lookup as it does in the game
     jvmArgs '--add-opens', 'java.base/java.lang.invoke=ALL-UNNAMED'
     // ShimClientTypesTest: ./gradlew test --tests '*ShimClientTypesTest' -Dshim.client.update=true rewrites tools/dev/shim-client-baseline.txt (shrinking only)
@@ -744,15 +749,16 @@ tasks.named('processResources') {
     // the field order of the in-place versions' game classes (OldFieldOrder1201)
     from(project(':loader').layout.buildDirectory.dir('generated/field-order'))
     // the access rows of reflected game fields (FieldAccessRows1201) read the forward stages' tables at run time; the shipped runtime sits in another
-    // class loader than the loader's resources, so it carries its own copy: mc-fields.tsv whole, of mc-calls.tsv only the $get$/$set$ rows
+    // class loader than the loader's resources, so it carries its own copy; CallRows1201 answers looked-up methods from the call rows of mc-calls.tsv and
+    // forge-call-rewrites.tsv, RenamedFields1201 renamed fields from mc-members.tsv and mc-classes.tsv (without their comments)
     from(project(':loader').layout.projectDirectory.dir('src/main/resources/legacyconnector/forward')) {
         include '*/mc-fields.tsv'
         into 'legacyconnector/access-rows'
     }
     from(project(':loader').layout.projectDirectory.dir('src/main/resources/legacyconnector/forward')) {
-        include '*/mc-calls.tsv'
+        include '*/mc-calls.tsv', '*/forge-call-rewrites.tsv', '*/mc-members.tsv', '*/mc-classes.tsv'
         into 'legacyconnector/access-rows'
-        filter { String line -> (line.startsWith('#') || line.split('\t', -1).length > 1 && (line.split('\t', -1)[1].startsWith('$get$') || line.split('\t', -1)[1].startsWith('$set$'))) ? line : null }
+        filter { String line -> line.isBlank() || line.startsWith('#') ? null : line }
     }
 }
 
@@ -1683,7 +1689,8 @@ def widenShimClasses = tasks.register('widenShimClasses') {
                 java.nio.file.Files.copy(new File(javacOut, rel).toPath(), target.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING)
             }
             removed.each { rel -> new File(out, rel).delete() }
-            def shim = (changed + removed).findAll { it.startsWith('legacyconnector/') }
+            // and the one enum outside the shim that mods extend (ShimAccessWidener.EXTENDED_ENUMS)
+            def shim = (changed + removed).findAll { it.startsWith('legacyconnector/') || it == 'org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyEnchantmentCategory.class' }
             if (!shim.isEmpty()) {
                 File list = new File(temporaryDir, 'widen-changed.txt')
                 list.text = shim.join('\n')

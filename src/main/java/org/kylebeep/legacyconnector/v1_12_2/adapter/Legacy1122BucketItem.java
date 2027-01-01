@@ -16,6 +16,11 @@ public class Legacy1122BucketItem extends BucketItem implements org.kylebeep.leg
 
     @Override
     public Component getName(ItemStack stack) {
+        var fluid = org.kylebeep.legacyconnector.v1_12_2.bridge.FluidBridge1122.fluidOfBucket(this);
+        if (fluid != null) { // words for this fluid's bucket
+            String own = "item.forge.bucketFilled." + fluid.getName();
+            if (net.minecraft.locale.Language.getInstance().has(own)) return Component.translatable(own);
+        }
         return Component.translatableWithFallback("item.forge.bucketFilled.name", "%s Bucket", content.getFluidType().getDescription(org.kylebeep.legacyconnector.v1_12_2.bridge.FluidBridge1122.fluidIn(stack)));
     }
 

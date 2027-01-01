@@ -337,7 +337,7 @@ public final class CoremodInPlaceSwaps {
             boolean taken = false;
             for (String s : sites) if (h.site().startsWith(s + "#")) taken = true;
             out.add(!taken ? h : new CoremodHookDiscovery.Hook(SWAPPED + h.site(), h.owner(), h.name(), h.desc(), h.added(), h.removed(),
-                    h.raw() == null || h.raw().isEmpty() ? h.raw() : SWAPPED + h.raw(), h.via(), h.pushed()));
+                    h.raw() == null || h.raw().isEmpty() ? h.raw() : SWAPPED + h.raw(), h.via(), h.pushed(), h.ends()));
         }
         return out;
     }

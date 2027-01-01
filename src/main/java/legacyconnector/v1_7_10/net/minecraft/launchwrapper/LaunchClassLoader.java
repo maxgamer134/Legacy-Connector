@@ -25,6 +25,9 @@ public class LaunchClassLoader extends URLClassLoader {
      */
     private final java.util.Map<String, Class<?>> cachedClasses = new java.util.concurrent.ConcurrentHashMap<>();
 
+    /** LaunchWrapper's private cache of class bytes, which mods fill by reflection with classes they make (LogisticsPipes); byte lookups answer from it. */
+    private final java.util.Map<String, byte[]> resourceCache = new java.util.concurrent.ConcurrentHashMap<>();
+
     public LaunchClassLoader(URL[] sources) {
         this(LaunchClassLoader.class.getClassLoader());
     }
@@ -52,6 +55,9 @@ public class LaunchClassLoader extends URLClassLoader {
     public Class<?> findClass(String name) throws ClassNotFoundException {
         Class<?> cached = cachedClasses.get(name);
         if (cached != null) return cached;
+        // the old name of a game class first: the running game may have another class of that name
+        Class<?> old = org.kylebeep.legacyconnector.compat.jdk.ReflectionCompat.gameClass1710(name);
+        if (old != null) return old;
         try {
             return Class.forName(name, false, game);
         } catch (ClassNotFoundException e) {
@@ -63,12 +69,14 @@ public class LaunchClassLoader extends URLClassLoader {
     }
 
     public byte[] getClassBytes(String name) throws IOException {
+        byte[] made = resourceCache.get(name);
+        if (made != null) return made;
         // In a production game Minecraft's classes only existed under obfuscated names: mods probe for
         // "net.minecraft.world.World" to detect a development environment (and then ask for MCP mappings). Other
         // classes are read (CodeChickenLib builds multipart pass-through traits from ISidedInventory, IFluidHandler...).
         String plain = name.startsWith("legacyconnector.v1_7_10.") ? name.substring("legacyconnector.v1_7_10.".length()) : name;
         if (DEV_PROBES.contains(plain)) return null;
-        for (String n : new String[] {name, relocate(name)}) {
+        for (String n : new String[] {relocate(name), name}) {
             if (n == null) continue;
             try (InputStream in = game.getResourceAsStream(n.replace('.', '/') + ".class")) {
                 if (in != null) return in.readAllBytes();
@@ -109,6 +117,7 @@ public class LaunchClassLoader extends URLClassLoader {
 
     public void addTransformerExclusion(String prefix) {
         transformerExceptions.add(prefix);
+        org.kylebeep.legacyconnector.compat.jdk.ResourceCompat.excludeFromTransformers(prefix);
     }
 
     public void addClassLoaderExclusion(String prefix) {

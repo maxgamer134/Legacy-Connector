@@ -21,8 +21,16 @@ public final class WorldNotes {
     static final String RULES = "GameRules", DIMENSIONS = "DimensionData";
     private static final String USED = "UsedDimensions", MODERN = "ModernDimensions";
 
+    /** The version under which the numbers of 1.13 to 1.15 mods are kept; those had names for dimensions beside. */
+    public static final String NUMBERED = "1.15.2";
+
     /** A version's part in the reading and writing of a world. */
     public interface Lane {
+        /** Whether mods this lane is for are installed. */
+        default boolean installed(String version) {
+            return WorldNotes.installed.test(version);
+        }
+
         /** The dimension numbers used so far in the world that opens; null when it does not say (a new world). */
         default void usedDimensions(int[] ids) {}
 
@@ -85,7 +93,7 @@ public final class WorldNotes {
 
     private static Map<String, Lane> lanes() {
         Map<String, Lane> out = new TreeMap<>(LANES);
-        out.keySet().removeIf(version -> !installed.test(version));
+        out.entrySet().removeIf(lane -> !lane.getValue().installed(lane.getKey()));
         return out;
     }
 
@@ -114,9 +122,38 @@ public final class WorldNotes {
                 if (used == null) used = forgeDimensions(root.getCompound(forge).getCompound("DimensionData"));
             }
             if (used != null) for (String version : lanes().keySet()) used().putIntArray(version, used);
+            CompoundTag numbers = forgeNumbers(root.getCompound("forge").getCompound("dims"));
+            if (!numbers.isEmpty()) child(notes, MODERN).put(NUMBERED, numbers); // kept also while no mod of that version is installed
         } catch (RuntimeException e) {
             LOG.error("The data of old mods in level.dat could not be read", e);
         }
+    }
+
+    /**
+     * The numbers of mods' dimensions by name, as Forge 28 and 31 (1.14.4, 1.15.2) wrote them: {@code entries} of {@code {id, name, type, ...}}, where
+     * {@code id} is the number in the registry, one more than {@code DimensionType.getId()}. Those of missing mods are in it too.
+     */
+    static CompoundTag forgeNumbers(CompoundTag dims) {
+        CompoundTag out = new CompoundTag();
+        java.util.Set<Integer> taken = new java.util.HashSet<>();
+        for (Tag each : dims.getList("entries", Tag.TAG_COMPOUND)) {
+            CompoundTag entry = (CompoundTag) each;
+            var name = net.minecraft.resources.ResourceLocation.tryParse(entry.getString("name"));
+            int number = entry.getInt("id") - 1;
+            if (name == null || number < 2 || out.contains(name.toString()) || !taken.add(number)) continue; // below 2 are the game's own three
+            out.putInt(name.toString(), number);
+        }
+        return out;
+    }
+
+    /** The same out of a {@code level.dat} of the original game as it was read; empty for any other. */
+    public static Map<String, Integer> originalDimensions(CompoundTag root) {
+        return numbers(forgeNumbers(root.getCompound("forge").getCompound("dims")));
+    }
+
+    /** The numbers saved with the open world for a version's mods, by dimension key; empty when it does not say. */
+    public static synchronized Map<String, Integer> savedDimensions(String version) {
+        return numbers(notes.getCompound(MODERN).getCompound(version));
     }
 
     /** Forge wrote a list since 1.12.2 and a bit for each number before. */

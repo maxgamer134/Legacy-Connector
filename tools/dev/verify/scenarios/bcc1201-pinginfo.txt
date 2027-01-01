@@ -1,8 +1,10 @@
 # Better Compatibility Checker 1.20.1 shows a modpack compatibility marker on server list entries. It reads the server's BetterStatus off the
 # status response into the ServerData (a mixin on ServerStatusPinger$1.handleStatusResponse that shadows the captured "data"), and draws in a
-# HEAD hook of Forge's ForgeHooksClient.drawForgePingInfo. Both were dropped: the captured local is val$serverData in 1.21.1, and NeoForge has
-# no drawForgePingInfo. B2 9A-69: the shadow follows an mc-members rename of the capture (Mixin1201 now renames val$ shadows), and the method is
-# put back on ClientHooks (E row), called at the end of a server list entry's render. Checked here: both handlers are merged into their targets.
+# HEAD hook of Forge's ForgeHooksClient.drawForgePingInfo, which NeoForge lacks: it is put back on ClientHooks (E row) and called at the end of a
+# server list entry's render. Checked here: both handlers are merged into their targets.
+# A pass counts only on the original class files (a build with CI=true, or an installed game). The pass of 2026-12-20 was of a recompiled
+# development game, where the captured local is val$serverData; players have val$data, as the mod does, and the rename written for the development
+# game took the shadow away from them. The shadow keeps its name now and has the other one as an alias (CompilerNames1201).
 # The marker itself needs a server answering the status ping with BCC data (not covered).
 mods: 1.20.1 BetterCompatibilityChecker-forge-4.0.8
 wait 40

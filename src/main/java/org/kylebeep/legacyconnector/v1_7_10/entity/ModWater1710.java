@@ -17,7 +17,7 @@ import org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyBlockAdapter;
  * The water of 1.7.10 mods for the mods' own entities that are not alive (arrows, thrown things, items and all others). Such a block holds no fluid of the
  * modern game, which therefore never finds it; 1.7.10 went by the material ({@code Entity.handleWaterMovement}, {@code World.handleMaterialAcceleration}).
  * The answer decides what the entity's own update does in water: 0.8 of the motion is left to an arrow, a thrown thing and a fireball. What a living thing
- * and an entity of the game do in it stands in {@code LegacyBlockCore.liquidMotion}.
+ * and an entity of the game do in it stands in {@code bridge.MaterialWater1710}.
  */
 public final class ModWater1710 {
     private ModWater1710() {}
@@ -38,6 +38,11 @@ public final class ModWater1710 {
         return true;
     }
 
+    /** Items and orbs had a {@code handleWaterMovement} of their own: the flow took them along, and that was all water did to them. */
+    public static boolean onlyPushed(Entity legacy) {
+        return legacy instanceof EntityItem || legacy instanceof EntityXPOrb;
+    }
+
     private static boolean look(Entity legacy, Vec3 flow) {
         if (legacy == null || legacy.mcc$entity == null || legacy instanceof EntityLivingBase) return false;
         World world = Entity.mcc$get$worldObj(legacy);
@@ -45,7 +50,7 @@ public final class ModWater1710 {
         AxisAlignedBB box = Entity.mcc$get$boundingBox(legacy);
         // items and orbs looked in their whole box. For the others a box lower than 0.8 turns inside out here, so that a small thing is out of the water at some
         // heights of its cell: the original's arithmetic
-        if (!(legacy instanceof EntityItem) && !(legacy instanceof EntityXPOrb)) box = box.expand(0.0D, -0.4000000059604645D, 0.0D).contract(0.001D, 0.001D, 0.001D);
+        if (!onlyPushed(legacy)) box = box.expand(0.0D, -0.4000000059604645D, 0.0D).contract(0.001D, 0.001D, 0.001D);
         int x1 = Mth.floor(box.minX), x2 = Mth.floor(box.maxX + 1.0D), y1 = Mth.floor(box.minY), y2 = Mth.floor(box.maxY + 1.0D);
         int z1 = Mth.floor(box.minZ), z2 = Mth.floor(box.maxZ + 1.0D);
         if (y1 >= y2 || !world.checkChunksExist(x1, y1, z1, x2, y2, z2)) return false;

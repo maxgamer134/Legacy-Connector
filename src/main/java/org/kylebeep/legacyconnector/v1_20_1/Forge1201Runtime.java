@@ -75,6 +75,9 @@ public final class Forge1201Runtime {
         if (!modIds.isEmpty()) LOG.info("Forge 1.20.1 facades active for {} mod(s): {}", modIds.size(), modIds);
         if (!FABRIC.isEmpty()) LOG.info("1.20.1 helpers active for {} Fabric mod(s): {}", FABRIC.size(), FABRIC);
         modBus.addListener(Forge1201Runtime::onRegisterCapabilities);
+        // before NeoForge's own providers for the same containers: the first one with an answer counts
+        modBus.addListener(net.neoforged.bus.api.EventPriority.HIGHEST, org.kylebeep.legacyconnector.v1_20_1.migrate.BorrowedTypeTiles1201::register);
+        modBus.addListener(net.neoforged.bus.api.EventPriority.HIGHEST, org.kylebeep.legacyconnector.v1_20_1.migrate.ContainerHandlers1201::register);
         // what hosted Fabric mods registered through Architectury before the containers existed goes on their buses now, before the registry events
         if (!FABRIC.isEmpty()) org.kylebeep.legacyconnector.compat.architectury.EarlyArchitectury.bind(modBus);
         SelfTest1201.register();
@@ -232,6 +235,8 @@ public final class Forge1201Runtime {
         // a Forge 36 tool whose harvest level depends on the stack, or a block whose tool depends on the state: their own answers decide
         if (modIds.stream().anyMatch(id -> before1165(sourceVersion(id)) || sourceVersion(id).startsWith("1.16"))) org.kylebeep.legacyconnector.v1_16_5.migrate.Harvest1165.contribute();
         NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.HIGHEST, org.kylebeep.legacyconnector.v1_16_5.migrate.Harvest1165::onHarvestCheck);
+        // soils mods of 1.16.5 and older put into the hoe's table
+        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST, org.kylebeep.legacyconnector.v1_16_5.migrate.Harvest1165::onTill);
         // Forge 1.19.2/1.20.1 code that rewrote every item's enchantment level answers (IForgeItem defaults): NeoForge's level event runs it
         NeoForge.EVENT_BUS.addListener(org.kylebeep.legacyconnector.v1_20_1.migrate.LegacyEnchantLevelHooks::onGetLevel);
         modBus.addListener((net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent e) -> org.kylebeep.legacyconnector.v1_20_1.compat.ForgeItemDelegates1201.install());

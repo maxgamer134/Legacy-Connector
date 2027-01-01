@@ -4,7 +4,6 @@ import legacyconnector.v1_7_10.net.minecraft.client.renderer.entity.RenderManage
 import legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayer;
 import legacyconnector.v1_7_10.net.minecraft.item.ItemStack;
 import legacyconnector.v1_7_10.net.minecraft.util.MovingObjectPosition;
-import legacyconnector.v1_7_10.net.minecraft.util.Vec3;
 import legacyconnector.v1_7_10.net.minecraftforge.client.event.DrawBlockHighlightEvent;
 import legacyconnector.v1_7_10.net.minecraftforge.client.event.RenderWorldLastEvent;
 import org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSites;
@@ -39,6 +38,21 @@ public final class RenderEvents1710 {
                 sp.mcc$syncInput();
             }
         });
+        // before the coremod hooks, which stood behind the read
+        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.HIGH, RenderEvents1710::onInput);
+    }
+
+    private static boolean inputFailed;
+
+    private static void onInput(net.neoforged.neoforge.client.event.MovementInputUpdateEvent e) {
+        if (inputFailed || !(e.getEntity() instanceof net.minecraft.client.player.LocalPlayer local)
+                || !(EntityBridge.wrap(local) instanceof legacyconnector.v1_7_10.net.minecraft.client.entity.EntityPlayerSP sp)) return;
+        try {
+            sp.mcc$steer(e.getInput(), local.isMovingSlowly(), (float) local.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.SNEAKING_SPEED));
+        } catch (RuntimeException | LinkageError ex) {
+            inputFailed = true;
+            org.slf4j.LoggerFactory.getLogger("LegacyConnector").warn("The movement input {} failed; the game's keys count again", sp.movementInput.getClass().getName(), ex);
+        }
     }
 
     private static void onStage(RenderLevelStageEvent e) {
@@ -237,11 +251,8 @@ public final class RenderEvents1710 {
             e.setCanceled(true); // an aura node is targetable but has no outline, as in 1.7.10
         }
         if (!MinecraftForge.EVENT_BUS.mcc$hasListeners(DrawBlockHighlightEvent.class) || Minecraft.getInstance().player == null) return;
-        var hit = e.getTarget();
-        var pos = hit.getBlockPos();
-        var at = hit.getLocation();
-        MovingObjectPosition target = new MovingObjectPosition(pos.getX(), pos.getY(), pos.getZ(), hit.getDirection().get3DDataValue(),
-                Vec3.createVectorHelper(at.x, at.y, at.z));
+        MovingObjectPosition target = LegacyHits.of(e.getTarget());
+        if (target == null) return;
         EntityPlayer player = (EntityPlayer) EntityBridge.wrap(Minecraft.getInstance().player);
         ItemStack held = ItemStack.mcc$wrap(Minecraft.getInstance().player.getMainHandItem());
         var legacy = new DrawBlockHighlightEvent(legacyconnector.v1_7_10.net.minecraft.client.Minecraft.getMinecraft().renderGlobal, player, target, 0, held,

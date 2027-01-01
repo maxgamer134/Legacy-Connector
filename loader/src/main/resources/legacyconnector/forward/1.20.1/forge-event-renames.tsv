@@ -229,7 +229,6 @@ net/minecraftforge/event/entity/player/PlayerEvent$Clone	net/neoforged/neoforge/
 net/minecraftforge/event/entity/player/PlayerEvent$HarvestCheck	net/neoforged/neoforge/event/entity/player/PlayerEvent$HarvestCheck
 net/minecraftforge/event/entity/player/PlayerEvent$ItemCraftedEvent	net/neoforged/neoforge/event/entity/player/PlayerEvent$ItemCraftedEvent
 net/minecraftforge/event/entity/player/PlayerEvent$ItemSmeltedEvent	net/neoforged/neoforge/event/entity/player/PlayerEvent$ItemSmeltedEvent
-net/minecraftforge/event/entity/player/PlayerEvent$LoadFromFile	net/neoforged/neoforge/event/entity/player/PlayerEvent$LoadFromFile
 net/minecraftforge/event/entity/player/PlayerEvent$NameFormat	net/neoforged/neoforge/event/entity/player/PlayerEvent$NameFormat
 net/minecraftforge/event/entity/player/PlayerEvent$PlayerChangeGameModeEvent	net/neoforged/neoforge/event/entity/player/PlayerEvent$PlayerChangeGameModeEvent
 net/minecraftforge/event/entity/player/PlayerEvent$PlayerChangedDimensionEvent	net/neoforged/neoforge/event/entity/player/PlayerEvent$PlayerChangedDimensionEvent

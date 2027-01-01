@@ -102,7 +102,7 @@ public class FoodStats {
     }
 
     public void addStats(int food, float saturation) {
-        mcc$food.eat(food, saturation);
+        org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesHeads.feed(this, mcc$food, food, saturation);
     }
 
     public void addStats(ItemFood item, ItemStack stack) {

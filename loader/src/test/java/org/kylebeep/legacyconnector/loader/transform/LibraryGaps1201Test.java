@@ -122,7 +122,7 @@ class LibraryGaps1201Test implements Opcodes {
     }
 
     @Test
-    void createsAirPacketsAndRecipeTypes() {
+    void createsAirAndPackets() {
         String tank = "com/simibubi/create/content/equipment/armor/BacktankUtil", compat = LAYER + "compat/create/";
         assertEquals(List.of(compat + "BacktankAir1201.getAir(" + STACK + ")F"), after(INVOKESTATIC, tank, "getAir", "(" + STACK + ")F"));
         String consume = "(Lnet/minecraft/world/entity/LivingEntity;" + STACK + "F)V";
@@ -130,9 +130,5 @@ class LibraryGaps1201Test implements Opcodes {
         String edit = "(Ljava/util/UUID;Ljava/lang/String;" + RL + "I)";
         List<String> made = after(0, "com/simibubi/create/content/trains/station/TrainEditPacket", "<init>", edit + "V");
         assertEquals(List.of(compat + "CreatePackets1201.trainEdit" + edit + "L" + compat + "SimplePacketBase;"), made);
-        String recipe = "com/simibubi/create/content/processing/recipe/StandardProcessingRecipe$";
-        made = after(0, recipe + "Serializer", "<init>", "(L" + recipe + "Factory;)V");
-        assertEquals(List.of(LAYER + "migrate/LegacyProcessingRecipeSerializer.of(L" + recipe + "Factory;)L" + recipe + "Serializer;"), made);
-        assertFalse(made.contains("new " + recipe + "Serializer"));
     }
 }

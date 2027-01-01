@@ -12,6 +12,7 @@ import net.minecraft.advancements.critereon.ItemPredicate;
 import net.minecraft.advancements.critereon.LocationPredicate;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.world.item.ItemStack;
+import org.kylebeep.legacyconnector.core.degraded.FailedCalls;
 import org.kylebeep.legacyconnector.util.Declared;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -297,13 +298,19 @@ public final class CritCompat {
         // and it calls the mod's method
         if (create == null) create = bridge;
         final java.lang.reflect.Method createFinal = create;
-        String id;
+        // the class of a trigger need not be public: the game called it through the interface, whose methods 1.21.1 dropped (Declared opens them)
+        net.minecraft.resources.ResourceLocation asked = null;
+        Throwable failure = null;
         try {
-            id = String.valueOf(Declared.publicMethod(trigger.getClass(), "getId").invoke(trigger));
-        } catch (ReflectiveOperationException | RuntimeException e) {
-            id = trigger.getClass().getName();
+            asked = (net.minecraft.resources.ResourceLocation) Declared.publicMethod(trigger.getClass(), "getId").invoke(trigger);
+            if (asked == null) failure = new IllegalStateException("getId() answered null");
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
+            failure = FailedCalls.reason(e);
         }
-        final String name = id;
+        if (failure != null) FailedCalls.report(trigger.getClass(), "the advancement trigger could not tell its id, its conditions cannot be read", failure);
+        final net.minecraft.resources.ResourceLocation id = asked;
+        final Throwable noId = failure;
+        final String name = id != null ? id.toString() : trigger.getClass().getName(); // for messages only
         return new Codec<Object>() {
             @Override
             public <U> com.mojang.serialization.DataResult<com.mojang.datafixers.util.Pair<Object, U>> decode(DynamicOps<U> ops, U input) {
@@ -313,8 +320,12 @@ public final class CritCompat {
                 try {
                     JsonObject json = asObject(ops.convertTo(JsonOps.INSTANCE, input));
                     // 1.14 and 1.15 handed the plain Gson context in, 1.16 its own (the predicates' context)
-                    Object context = createFinal.getParameterTypes()[1] == com.google.gson.JsonDeserializationContext.class ? PLAIN_CONTEXT
-                            : new LegacyDeserializationContext(net.minecraft.resources.ResourceLocation.parse(name));
+                    boolean plain = createFinal.getParameterTypes()[1] == com.google.gson.JsonDeserializationContext.class;
+                    if (!plain && id == null) {
+                        return com.mojang.serialization.DataResult.error(() -> "Cannot read the conditions of trigger " + name + " of mod "
+                                + FailedCalls.modOf(trigger.getClass()) + ": it could not tell its id: " + noId);
+                    }
+                    Object context = plain ? PLAIN_CONTEXT : new LegacyDeserializationContext(id);
                     Object instance = createFinal.invoke(trigger, json, context);
                     return com.mojang.serialization.DataResult.success(com.mojang.datafixers.util.Pair.of(instance, ops.empty()));
                 } catch (ReflectiveOperationException | RuntimeException e) {
@@ -334,7 +345,7 @@ public final class CritCompat {
                     JsonObject json = (JsonObject) Declared.publicMethod(instance.getClass(), "serializeToJson", LegacySerializationContext.class).invoke(instance, LegacySerializationContext.INSTANCE);
                     return com.mojang.serialization.DataResult.success(JsonOps.INSTANCE.convertTo(ops, (JsonElement) json));
                 } catch (ReflectiveOperationException | RuntimeException | NoClassDefFoundError e) {
-                    return com.mojang.serialization.DataResult.error(() -> "Cannot write the conditions of trigger " + name + ": " + e);
+                    return com.mojang.serialization.DataResult.error(() -> "Cannot write the conditions of trigger " + name + ": " + FailedCalls.reason(e));
                 }
             }
         };

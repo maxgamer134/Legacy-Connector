@@ -181,15 +181,12 @@ public class EntityMinecartFurnace extends EntityMinecart {
         fuel = tag.getShort("Fuel");
     }
 
-    /** Whether it burns (watcher slot 16; a vanilla furnace cart: whether it is still pushing). */
+    /** Whether it burns (watcher slot 16). */
     protected boolean isMinecartPowered() {
-        var f = mcc$furnace();
-        if (f != null) return f.xPush != 0.0D || f.zPush != 0.0D;
         return (dataWatcher.getWatchableObjectByte(16) & 1) != 0;
     }
 
     protected void setMinecartPowered(boolean powered) {
-        if (mcc$furnace() != null) return;
         byte flags = dataWatcher.getWatchableObjectByte(16);
         dataWatcher.updateObject(16, Byte.valueOf((byte) (powered ? flags | 1 : flags & -2)));
     }

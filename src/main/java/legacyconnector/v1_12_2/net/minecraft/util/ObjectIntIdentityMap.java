@@ -40,6 +40,6 @@ public class ObjectIntIdentityMap<T> implements Iterable<T> {
     }
 
     public int size() {
-        return objectList.size();
+        return identityMap.size();
     }
 }

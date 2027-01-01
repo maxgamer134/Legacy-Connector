@@ -255,8 +255,10 @@ public final class RenderContext {
         boolean flatGuiQuad;
         /** Set while a quad the legacy code gave no normal is emitted (LegacyVertices). */
         boolean noOwnNormal;
+        /** Set while a quad of a draw the legacy code gave a normal is emitted (LegacyVertices). */
+        boolean ownNormal;
         /** Set while RenderBlocks draws a standard block's faces (see {@link Capture#smooth}). */
-        boolean armorLayering;
+        boolean armorLayering, cullBeforeArmor;
         /** Set while legacy code draws on a player ({@link RenderContext#setOverSkin}). */
         boolean overSkin;
         /** The buffers of the glint pass over a piece of legacy armor ({@link #drawArmorGlint}), else null. */
@@ -2330,6 +2332,13 @@ public final class RenderContext {
         }
         if (!s.texture2d) {
             if (additive) return buffers.getBuffer(stated(s, RenderType.lightning(), LegacyFixedFunction.Kind.LIGHTNING));
+            // GL lit faces without a texture like any other: the plain colour types have no normal and no light, and every side of a model came out the
+            // same flat colour (#787). As model boxes do; a draw that sets no normal keeps the plain colour, and a mod's own program does its own lighting
+            if (!gui && s.lighting && s.ownNormal && org.kylebeep.legacyconnector.core.glsl.LegacyPrograms.currentUsable() == null) {
+                s.whiteTextured = true;
+                return buffers.getBuffer(stated(s, s.blend ? LegacyRenderTypes.translucent(WHITE_TEXTURE, false) : RenderType.entityCutoutNoCull(WHITE_TEXTURE),
+                        LegacyFixedFunction.Kind.LIT));
+            }
             return buffers.getBuffer(stated(s, s.blend ? LegacyRenderTypes.untextured() : LegacyRenderTypes.untexturedSolid(), LegacyFixedFunction.Kind.COLOR));
         }
         if (additive) return buffers.getBuffer(stated(s, LegacyRenderTypes.additiveCutout(texture), LegacyFixedFunction.Kind.LIT));
@@ -3587,11 +3596,7 @@ public final class RenderContext {
         // GL_TEXTURE_2D off: the boxes are drawn in the current colour alone. Left on the bound texture they showed whatever was
         // bound last (Advanced Lightsabers' crystals, coloured but with another block's pixels)
         ResourceLocation texture = s.texture2d ? s.texture : WHITE_TEXTURE;
-        // faded armour parts (a suit's glow or beam model at a glColor alpha below 1) blend; the armour type drew them solid, or dropped them below 0.1
-        if (s.armorLayering && s.blend && s.a < 0.99F) {
-            return buffers.getBuffer(fixed(s, statedState(s, LegacyRenderTypes.armorTranslucent(texture), cullable), LegacyFixedFunction.Kind.LIT));
-        }
-        if (s.armorLayering) return buffers.getBuffer(fixed(s, RenderType.armorCutoutNoCull(texture), LegacyFixedFunction.Kind.ARMOR));
+        if (s.armorLayering) return buffers.getBuffer(armorType(s, texture));
         // untextured and unlit under a shader pack: the program raw geometry of that state takes, or one white blade is lit in some places only
         if (!s.texture2d && !s.lighting && !(s.blend && s.additive) && s.depthTest && packItem(s)) {
             return buffers.getBuffer(stated(s, s.blend ? LegacyRenderTypes.untextured() : LegacyRenderTypes.untexturedSolid(), LegacyFixedFunction.Kind.COLOR));
@@ -3623,6 +3628,20 @@ public final class RenderContext {
         return buffers.getBuffer(fixed(s, statedState(s, solid, cullable), LegacyFixedFunction.Kind.LIT));
     }
 
+    /**
+     * What a box of a worn piece is drawn with. The armour type knows no blending: with GL_BLEND on, a suit whose texture has half see-through pixels, a
+     * faded part ({@code glColor4f} with less alpha) or additive light on it was solid. It stays where blending would give the same picture, so such a suit is
+     * still in the depth buffer of a shader pack. The depth mask goes along in both cases: a see-through suit hid what was drawn behind it later.
+     */
+    static RenderType armorType(ResourceLocation texture) {
+        return armorType(st(), texture);
+    }
+
+    private static RenderType armorType(State s, ResourceLocation texture) {
+        if (s.blend && !binaryAlphaOverlay(s)) return fixed(s, statedState(s, LegacyRenderTypes.armorTranslucent(texture), s.cull), LegacyFixedFunction.Kind.LIT);
+        return fixed(s, statedState(s, RenderType.armorCutoutNoCull(texture), s.cull), LegacyFixedFunction.Kind.ARMOR);
+    }
+
     /** Model boxes: the legacy alpha test and fog (see LegacyFixedFunction). */
     private static RenderType fixed(State s, RenderType type, LegacyFixedFunction.Kind kind) {
         RenderType programmed = programmed(s, type);
@@ -3644,10 +3663,15 @@ public final class RenderContext {
 
     /**
      * Drawing legacy armor: models go in front of the body they lie on, as modern armor does (Fisk's Heroes' suits use the
-     * body's own boxes and lost to the skin at the same depth).
+     * body's own boxes and lost to the skin at the same depth). 1.7.10's RendererLivingEntity had GL_CULL_FACE off around all of a living thing, also in
+     * the figure of a screen, which has it on.
      */
     public static void setArmorLayering(boolean on) {
-        st().armorLayering = on;
+        State s = st();
+        if (on == s.armorLayering) return;
+        s.armorLayering = on;
+        if (on) s.cullBeforeArmor = s.cull;
+        s.cull = !on && s.cullBeforeArmor;
     }
 
     /**
@@ -3890,6 +3914,20 @@ public final class RenderContext {
 
     static boolean writesDepth() {
         return st().depthWrite;
+    }
+
+    /**
+     * Whether a draw is one see-through flat particle that writes depth: a blended quad with a colour below full strength or a soft texture. 1.7.10 left
+     * depth writing on for the lit layer (3), so such smoke cut squares out of the smoke behind it. Here it is drawn without, on purpose unlike the old
+     * game. Solid particles and those made of more than one quad (models) keep it, they would show their far sides.
+     */
+    public static boolean seeThroughParticle(int mode, java.util.List<double[]> corners) {
+        State s = st();
+        Frame frame = s.frames.peek();
+        if (frame == null || frame.kind != KIND_PARTICLES || !s.depthWrite || !s.blend || mode != 7 || corners.size() != 4) return false;
+        for (double[] corner : corners) if ((corner[7] != 0.0D ? (int) (long) corner[5] : argbQuiet(s)) >>> 24 != 255) return true;
+        // the block sheet is not scanned: what it shows is taken as solid
+        return s.texture2d && !net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_BLOCKS.equals(s.texture) && !TextureAlpha.binary(s.texture);
     }
 
     /** The caller's pose as a number: the same for two draws that put the same corners in the same places. */
