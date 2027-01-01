@@ -122,7 +122,7 @@ public class TextureAtlasSprite {
 
     private void ensure() {
         // a dedicated server has no atlas: the sprite keeps whatever the mod set on it
-        if (!mcc$pinned && mcc$modern == null && maxU == 0.0F && maxV == 0.0F && net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) {
+        if (!mcc$pinned && !TextureMap.mcc$trying() && mcc$modern == null && maxU == 0.0F && maxV == 0.0F && net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) {
             Client.lookUp(this);
         }
     }
@@ -401,7 +401,7 @@ public class TextureAtlasSprite {
     }
 
     public boolean hasAnimationMetadata() {
-        return animationMetadata != null || !mcc$ofOwnMap && Client.animated(this);
+        return animationMetadata != null || !mcc$ofOwnMap && !TextureMap.mcc$trying() && Client.animated(this);
     }
 
     public void setFramesTextureData(List<int[][]> newFramesTextureData) {

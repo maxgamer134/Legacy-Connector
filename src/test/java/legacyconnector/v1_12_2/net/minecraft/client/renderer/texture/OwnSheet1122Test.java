@@ -123,8 +123,9 @@ class OwnSheet1122Test {
         assertEquals(3, map.placed.size(), "both, and the missing picture");
         assertEquals(0xFFFF0000, made[0].getFrameTextureData(0)[0][0]);
         assertEquals(32, made[1].getIconWidth());
-        assertEquals(32.0F / map.width, made[1].getMaxU() - made[1].getMinU(), 1.0E-4F);
-        assertEquals((float) made[0].getOriginX() / map.width, made[0].getMinU(), 1.0E-4F);
+        float inset = 0.01F / map.width; // 1.12.2's initSprite stays this far inside the picture on every side
+        assertEquals(32.0F / map.width - 2.0F * inset, made[1].getMaxU() - made[1].getMinU(), 1.0E-6F);
+        assertEquals((float) made[0].getOriginX() / map.width + inset, made[0].getMinU(), 1.0E-6F);
         boolean apart = made[0].getMaxU() <= made[1].getMinU() || made[1].getMaxU() <= made[0].getMinU() || made[0].getMaxV() <= made[1].getMinV() || made[1].getMaxV() <= made[0].getMinV();
         assertTrue(apart);
         assertEquals(map.getMissingSprite().getMinU(), made[2].getMinU(), "one without a file looks like the missing picture");
