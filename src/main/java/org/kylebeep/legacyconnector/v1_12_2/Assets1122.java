@@ -1933,10 +1933,18 @@ public final class Assets1122 implements GeneratedPack.Contributor {
      */
     private static final ThreadLocal<Boolean> FORGE_MARKER = ThreadLocal.withInitial(() -> Boolean.TRUE);
 
-    /** The name the mod's own files carry for a block: its 1.12 registry name when the modern block lives under the layer's alias for a replaced vanilla block. */
+    /**
+     * The name the mod's own files carry for a block: its 1.12 registry name when the modern block lives under the layer's alias for a replaced vanilla
+     * block, or when that name has folders in it ("rock/slate" is the block rock_slate here, and its file blockstates/rock/slate.json).
+     */
     private static ResourceLocation legacyFileId(Block block, ResourceLocation id) {
-        if (!"legacyconnector".equals(id.getNamespace()) || !id.getPath().startsWith("minecraft_") || block.getRegistryName() == null) return id;
         var name = block.getRegistryName();
+        if (name == null) return id;
+        if (name.getPath().indexOf('/') >= 0) {
+            ResourceLocation inFolder = ResourceLocation.fromNamespaceAndPath(UnitIds1122.namespace(name.getNamespace()), Ids.normalizePath(name.getPath()));
+            return readOriginal(inFolder) != null ? inFolder : id;
+        }
+        if (!"legacyconnector".equals(id.getNamespace()) || !id.getPath().startsWith("minecraft_")) return id;
         ResourceLocation own = ResourceLocation.fromNamespaceAndPath(UnitIds1122.namespace(name.getNamespace()), Ids.normalizePath(name.getPath()));
         return "minecraft".equals(own.getNamespace()) ? own : id;
     }
