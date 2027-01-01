@@ -81,7 +81,7 @@ final class CreateRecipes1201 {
                 JsonObject data = o.has("fluid") ? fluidData(o, c) : new JsonObject();
                 if (data.size() > 0) {
                     // the fluid with this data and whatever else: the fields of NeoForge's neoforge:components, which compares each component as a whole
-                    f.addProperty("type", "legacyconnector:old_fluid_data");
+                    f.addProperty("type", "neoforge:components");
                     f.add("amount", o.has("amount") ? o.get("amount") : new com.google.gson.JsonPrimitive(1000));
                     f.add("fluids", o.get("fluid"));
                     f.add("components", data);

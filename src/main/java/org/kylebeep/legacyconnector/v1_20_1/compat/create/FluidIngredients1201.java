@@ -109,7 +109,7 @@ public final class FluidIngredients1201 {
                 int amount = GsonHelper.getAsInt(o, "amount", 1000);
                 FluidStack stack = stack(fluid, amount, tag);
                 if (stack.isEmpty()) throw new JsonSyntaxException("Invalid empty fluid '" + name + "'");
-                return new SizedFluidIngredient(OldFluidData1201.of(stack), amount);
+                return new SizedFluidIngredient(DataComponentFluidIngredient.of(false, stack), amount);
             }
             typed.addProperty("type", single ? "neoforge:single" : "neoforge:tag");
             typed.addProperty("amount", o.has("amount") ? o.get("amount").getAsInt() : 1000);
