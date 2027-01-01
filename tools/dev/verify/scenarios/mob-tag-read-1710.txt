@@ -1,0 +1,28 @@
+# A 1.7.10 mod takes a mob's tag (writeToNBT), changes it and gives it back (readFromNBT), as mob editors and cages do: a name that looks like JSON
+# stays the text, the helmet goes into its slot without the equip sound, and a hand holding more than 99 does not stop the reading. The mob is the
+# game's zombie; the installed mod only brings the 1.7.10 layer up.
+mods: 1.7.10 IronChest-6.2.0
+world: minecraft:flat
+failures: all
+wait 40
+expect ^mod true$ :: (function(){var it=Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK.keySet().iterator();while(it.hasNext()){if(String(it.next()).indexOf('ironchest:')==0)return 'mod true';}return 'mod false';})()
+expect ^frozen false$ :: 'frozen '+server.tickRateManager().isFrozen()
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set midnight
+cmd /difficulty normal
+cmd /tp @s 5 -59 0 0 10
+cmd /summon minecraft:zombie 3 -59 5 {NoAI:1b,PersistenceRequired:1b,Invulnerable:1b,Tags:["lcz1"]}
+cmd /summon minecraft:zombie 5 -59 5 {NoAI:1b,PersistenceRequired:1b,Invulnerable:1b,Tags:["lcz2"]}
+cmd /summon minecraft:zombie 7 -59 5 {NoAI:1b,PersistenceRequired:1b,Invulnerable:1b,Tags:["lcz3"]}
+wait 40
+js lcSrv=function(f){var out='none';server.executeBlocking(function(){try{out=f();}catch(e){out='err '+e;}});return out;}; lcZ=function(tag){var it=server.overworld().getAllEntities().iterator();while(it.hasNext()){var e=it.next();if(e.getTags().contains(tag))return e;}return null;}; lcW=function(e){return Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge').wrap(e);}; java.lang.System.setProperty('lc.sounds','0'); Java.type('net.neoforged.neoforge.common.NeoForge').EVENT_BUS.addListener(Java.type('net.neoforged.bus.api.EventPriority').NORMAL,false,Java.type('net.neoforged.neoforge.event.PlayLevelSoundEvent$AtPosition').class,function(e){var h=e.getSound();if(h!=null&&String(h.value().getLocation()).indexOf('armor.equip')>=0){java.lang.System.setProperty('lc.sounds',String(Number(java.lang.System.getProperty('lc.sounds'))+1));}}); 'helpers'
+# the counter works: the mod's own setter is heard
+expect ^control 1$ :: lcSrv(function(){var I=Java.type('legacyconnector.v1_7_10.net.minecraft.init.Items');var S=Java.type('legacyconnector.v1_7_10.net.minecraft.item.ItemStack');lcW(lcZ('lcz2')).setCurrentItemOrArmor(4,new S(I.iron_helmet));return 'control '+java.lang.System.getProperty('lc.sounds');})
+expect ^name=\[Guard\] health=7 head=minecraft:iron_helmet sounds=0$ :: lcSrv(function(){var N=Java.type('legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound');var L=Java.type('legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagList');var I=Java.type('legacyconnector.v1_7_10.net.minecraft.init.Items');var S=Java.type('legacyconnector.v1_7_10.net.minecraft.item.ItemStack');var z=lcZ('lcz1');var w=lcW(z);var t=new N();w.writeToNBT(t);t.setString('CustomName','[Guard]');t.setFloat('HealF',7);var list=new L();for(var i=0;i<5;i++){var c=new N();if(i==4)new S(I.iron_helmet).writeToNBT(c);list.appendTag(c);}t.setTag('Equipment',list);var before=Number(java.lang.System.getProperty('lc.sounds'));w.readFromNBT(t);var head=z.getItemBySlot(Java.type('net.minecraft.world.entity.EquipmentSlot').HEAD);return 'name='+z.getCustomName().getString()+' health='+Math.round(z.getHealth())+' head='+Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.getKey(head.getItem())+' sounds='+(Number(java.lang.System.getProperty('lc.sounds'))-before);})
+expect ^held 120 read empty true$ :: lcSrv(function(){var N=Java.type('legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound');var IS=Java.type('net.minecraft.world.item.ItemStack');var Slot=Java.type('net.minecraft.world.entity.EquipmentSlot');var z=lcZ('lcz3');var w=lcW(z);var t=new N();w.writeToNBT(t);z.setItemSlot(Slot.MAINHAND,new IS(Java.type('net.minecraft.world.item.Items').STICK,120));var held=z.getMainHandItem().getCount();try{w.readFromNBT(t);}finally{if(z.getMainHandItem().getCount()>99)z.setItemSlot(Slot.MAINHAND,IS.EMPTY);}return 'held '+held+' read empty '+z.getMainHandItem().isEmpty();})
+shot mob-tag-read-1710
+reload
+wait 60
+expect within 30 ^name=\[Guard\] health=7 head=minecraft:iron_helmet$ :: (function(){var out='none';server.executeBlocking(function(){try{var it=server.overworld().getAllEntities().iterator();while(it.hasNext()){var z=it.next();if(z.getTags().contains('lcz1'))out='name='+z.getCustomName().getString()+' health='+Math.round(z.getHealth())+' head='+Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.getKey(z.getItemBySlot(Java.type('net.minecraft.world.entity.EquipmentSlot').HEAD).getItem());}}catch(e){out='err '+e;}});return out;})()
+shot mob-tag-read-1710-reopened

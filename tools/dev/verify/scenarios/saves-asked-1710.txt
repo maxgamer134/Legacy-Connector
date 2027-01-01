@@ -1,0 +1,37 @@
+# A 1.7.10 mod asks for a save (WorldServer.saveAllChunks(true, null), the call backup mods make): what is on the disk afterwards, read while the world
+# stays open. A tile entity field changed without markDirty in a chunk with an entity, a game rule and the world border; then the same with saving off.
+mods: 1.7.10 IronChest-6.2.0
+mods: 1.7.10 HBM-NTM-[1.0.27_X5687]
+world: minecraft:flat
+failures: all
+wait 40
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/saves-asked-1710.js").normalize().toAbsolutePath())); "loaded"
+expect ^mods true true$ :: (function(){var R=Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK;var h=false,c=false;var it=R.keySet().iterator();while(it.hasNext()){var k=String(it.next());if(k.indexOf('hbm:')==0)h=true;if(k.indexOf('ironchest:')==0)c=true;}return 'mods '+h+' '+c;})()
+expect ^frozen false$ :: 'frozen '+server.tickRateManager().isFrozen()
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /forceload add 0 0
+cmd /tp @s 8 -59 8
+cmd /summon minecraft:pig 5 -59 5 {NoAI:1b,PersistenceRequired:1b,Invulnerable:1b}
+wait 40
+expect ^filled$ :: lcSrv(function(){var R=Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK;var it=R.iterator();var chest=null;while(it.hasNext()){var k=it.next();var id=String(R.getKey(k));if(chest==null&&id.indexOf('ironchest:')==0&&id.indexOf('chest')>0)chest=k;}var L=server.overworld();L.setBlockAndUpdate(lcPos(),chest.defaultBlockState());var h=L.getCapability(Java.type('net.neoforged.neoforge.capabilities.Capabilities$ItemHandler').BLOCK,lcPos(),null);var IS=Java.type('net.minecraft.world.item.ItemStack');var left=h.insertItem(1,new IS(Java.type('net.minecraft.world.item.Items').RED_WOOL,13),false);return left.isEmpty()?'filled':'left '+left;})
+wait 10
+expect ^13 keep=false border=59999968$ :: lcSrv(function(){server.saveEverything(true,true,false);return lcDiskCount()+' '+lcDiskLevel();})
+# 1.7.10 wrote a chunk with a mob in it again when the time had gone on since its last save, changed or not (Chunk.needsSaving)
+js lcSrv(function(){var L=server.overworld();L.save(null,true,false);L.getBlockEntity(lcPos()).legacy().chestContents[1].stackSize=5;lcRule(true);L.getWorldBorder().setSize(500);return 'changed, unsaved='+L.getChunk(0,0).isUnsaved();})
+wait 20
+expect ^unsaved=false 13 keep=false border=59999968 then 5 keep=true border=500$ :: lcSrv(function(){var u=server.overworld().getChunk(0,0).isUnsaved();var before=lcDiskCount()+' '+lcDiskLevel();lcWorld().saveAllChunks(true,null);return 'unsaved='+u+' '+before+' then '+lcDiskCount()+' '+lcDiskLevel();})
+# what /save-off does on a server; a world of one's own has no such command
+js lcSrv(function(){server.overworld().noSave=true;return 'saving off';})
+wait 10
+expect ^off 5 keep=true border=500$ :: lcSrv(function(){var L=server.overworld();var t=L.getBlockEntity(lcPos()).legacy();t.chestContents[1].stackSize=9;t.markDirty();lcRule(false);L.getWorldBorder().setSize(600);lcWorld().saveAllChunks(true,null);return (L.noSave?'off ':'ON ')+lcDiskCount()+' '+lcDiskLevel();})
+js lcSrv(function(){server.overworld().noSave=false;return 'saving on';})
+wait 10
+js lcBefore=lcSrv(function(){return lcDump();}); java.lang.System.setProperty('lc.chest',lcBefore); lcBefore
+shot saves-asked-1710
+reload
+wait 60
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/saves-asked-1710.js").normalize().toAbsolutePath())); "loaded"
+expect within 30 ^same true keep=false border=600 9$ :: lcSrv(function(){var now=lcDump();var was=String(java.lang.System.getProperty('lc.chest'));return 'same '+(now==was)+' '+lcDiskLevel()+' '+lcDiskCount()+(now==was?'':' was '+was+' is '+now);})
+shot saves-asked-1710-reopened
+logabsent Failed to save

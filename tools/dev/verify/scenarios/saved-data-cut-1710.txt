@@ -1,0 +1,16 @@
+# A 1.7.10 mod's world data file that cannot be read (cut in half) is copied aside before the mod's new data replaces it. Blood Magic keeps each
+# player's life essence in data/<name>.dat; the file of one name is the first half of another's, written before the mod first asks for that name.
+mods: 1.7.10 BloodMagic-1.7.10-1.3.3-17
+world: minecraft:flat
+failures: all
+wait 40
+js lcSrv=function(f){var out='none';server.executeBlocking(function(){try{out=f();}catch(e){out='err '+e;}});return out;}; lcData=function(n){return server.getWorldPath(Java.type('net.minecraft.world.level.storage.LevelResource').ROOT).resolve('data').resolve(n);}; lcRead=function(n){return Java.type('java.nio.file.Files').readAllBytes(lcData(n));}; lcSoul=function(){return Java.type('WayofTime.alchemicalWizardry.api.soulNetwork.SoulNetworkHandler');}; 'helpers'
+expect ^mod true$ :: (function(){var it=Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.keySet().iterator();while(it.hasNext()){if(String(it.next()).toLowerCase().indexOf('weakbloodorb')>=0)return 'mod true';}return 'mod false';})()
+expect ^frozen false$ :: 'frozen '+server.tickRateManager().isFrozen()
+expect ^cut true copies false$ :: lcSrv(function(){lcSoul().setCurrentEssence('lcWhole',500);server.saveEverything(true,true,false);var b=lcRead('lcWhole.dat');var half=Java.type('java.util.Arrays').copyOf(b,Math.floor(b.length/2));var F=Java.type('java.io.FileOutputStream');var o=new F(lcData('lcCut.dat').toFile());o.write(half);o.close();java.lang.System.getProperties().put('lc.half',half);return 'cut '+(half.length>10)+' copies '+lcData('lcCut.dat.damaged-1').toFile().isFile();})
+# the mod's first question for that name: it gets nothing, makes new data, and the old bytes are beside it
+expect ^essence 0 kept true$ :: lcSrv(function(){var e=lcSoul().getCurrentEssence('lcCut');var f=lcData('lcCut.dat.damaged-1').toFile();var kept=f.isFile()&&Java.type('java.util.Arrays').equals(lcRead('lcCut.dat.damaged-1'),java.lang.System.getProperties().get('lc.half'));return 'essence '+e+' kept '+kept;})
+expect ^set 7 500$ :: lcSrv(function(){lcSoul().setCurrentEssence('lcCut',7);server.saveEverything(true,true,false);return 'set '+lcSoul().getCurrentEssence('lcCut')+' '+lcSoul().getCurrentEssence('lcWhole');})
+reload
+wait 60
+expect within 30 ^after 7 500 kept true$ :: lcSrv(function(){var kept=Java.type('java.util.Arrays').equals(lcRead('lcCut.dat.damaged-1'),java.lang.System.getProperties().get('lc.half'));return 'after '+lcSoul().getCurrentEssence('lcCut')+' '+lcSoul().getCurrentEssence('lcWhole')+' kept '+kept;})
