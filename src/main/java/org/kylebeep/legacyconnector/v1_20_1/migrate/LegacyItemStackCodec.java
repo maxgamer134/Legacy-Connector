@@ -50,7 +50,8 @@ public final class LegacyItemStackCodec {
                 if (!stack.isEmpty() && BuiltInRegistries.ITEM.getResourceKey(stack.getItem()).isEmpty())
                     return DataResult.error(() -> "Unregistered item " + stack.getItem().getClass().getName());
                 DataResult<T> old = WRITTEN.encode(stack, ops, prefix);
-                if (stack.isEmpty() || ItemStack.isSameItemSameComponents(stack, stack(stack.getItem(), 1, tag(stack)))) return old;
+                // without what the tag says under the layer's key: releases up to 0.6.4 do not know that key and read the components
+                if (stack.isEmpty() || ItemStack.isSameItemSameComponents(stack, stack(stack.getItem(), 1, tag(stack).map(ItemTagKeys::withoutUnsaid)))) return old;
                 DynamicOps<T> today = withRegistries(ops);
                 Optional<T> components = ItemStack.CODEC.encodeStart(today, stack.copyWithCount(1)).result().flatMap(t -> today.get(t, "components").result());
                 return components.isEmpty() ? old : old.flatMap(t -> ops.mergeToMap(t, ops.createString("components"), components.get()));

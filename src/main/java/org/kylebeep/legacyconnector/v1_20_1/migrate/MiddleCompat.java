@@ -122,7 +122,8 @@ public final class MiddleCompat {
 
     /** {@code ItemStack.areShareTagsEqual(ItemStack)}; the fluid of an item tank was in the tag, as was what modern mods keep in components. */
     public static boolean areShareTagsEqual(ItemStack a, ItemStack b) {
-        return Objects.equals(stackShareTag(a), stackShareTag(b)) && StrictNbtIngredient1201.modern(a).equals(StrictNbtIngredient1201.modern(b));
+        // what the old tag had no key for is compared apart (StrictNbtIngredient1201.modern): of the game's own a recipe of 1.20.1 cannot ask for any
+        return Objects.equals(ItemTagKeys.withoutUnsaid(stackShareTag(a)), ItemTagKeys.withoutUnsaid(stackShareTag(b))) && StrictNbtIngredient1201.modern(a).equals(StrictNbtIngredient1201.modern(b));
     }
 
     /** {@code Item.shouldOverrideMultiplayerNbt()}: the data components always travel. */
