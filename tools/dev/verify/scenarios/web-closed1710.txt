@@ -1,0 +1,11 @@
+# The `web:` header: what a mod asks the web for is refused inside the game and written down, past the proxy too; only the named host answers.
+# Played with a mod that asks nothing, so a fault of the header reaches nobody's server. The scene stops at the first failure.
+mods: 1.7.10 IronChest-6.2.0
+web: raw.githubusercontent.com
+js ask=function(u,past){try{var U=new (Java.type('java.net.URL'))(u),c=past?U.openConnection(Java.type('java.net.Proxy').NO_PROXY):U.openConnection();c.setConnectTimeout(8000);c.setReadTimeout(8000);c.setInstanceFollowRedirects(false);return 'answered '+c.getResponseCode();}catch(e){return 'refused '+e;}}; seen=function(){var F=Java.type('java.nio.file.Files'),p=Java.type('java.nio.file.Paths').get(Java.type('java.lang.System').getProperty('jdk.net.hosts.file')).resolveSibling('web-refused.txt');return 'asked '+F.readAllLines(p).stream().distinct().sorted().toArray().join(', ');}; 'helpers'
+expect ^loaded true$ :: 'loaded '+Java.type('net.neoforged.fml.ModList').get().isLoaded('ironchest')
+expect ^refused .*Unable to tunnel through proxy.* 403 Closed for this test :: ask('https://example.com/',false)
+expect ^refused .*UnknownHostException: example\.com :: ask('https://example.com/',true)
+expect ^answered 403$ :: ask('http://example.com/',false)
+expect ^answered (200|301|302)$ :: ask('https://raw.githubusercontent.com/',false)
+expect asked .*CONNECT example\.com:443, GET http://example\.com/ :: seen()

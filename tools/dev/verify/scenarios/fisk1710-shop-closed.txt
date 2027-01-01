@@ -1,0 +1,12 @@
+# Fisk's Superheroes reads two lists of its author at every start and every pack reload. With the `web:` header both requests are refused inside the game:
+# first the mod's own one at the start, then the same two calls of the mod made here, with the mod's own message.
+mods: 1.7.10 FiskHeroes-1.7.10-2.4.0
+web: none
+js cl=Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').class.getClassLoader(); T=function(n){return cl.loadClass('com.fiskmods.'+n).static;}; load=function(n){try{T('heroes.marketplace.'+n).load();return 'loaded '+n;}catch(e){return 'failed '+e;}}; ask=function(u,past){try{var U=new (Java.type('java.net.URL'))(u),c=past?U.openConnection(Java.type('java.net.Proxy').NO_PROXY):U.openConnection();c.setConnectTimeout(8000);c.setReadTimeout(8000);c.setInstanceFollowRedirects(false);return 'answered '+c.getResponseCode();}catch(e){return 'refused '+e;}}; seen=function(){var F=Java.type('java.nio.file.Files'),p=Java.type('java.nio.file.Paths').get(Java.type('java.lang.System').getProperty('jdk.net.hosts.file')).resolveSibling('web-refused.txt');return 'asked '+F.readAllLines(p).stream().distinct().sorted().toArray().join(', ');}; 'helpers'
+expect ^loaded true$ :: 'loaded '+Java.type('net.neoforged.fml.ModList').get().isLoaded('fiskheroes')
+expect CONNECT gist\.githubusercontent\.com:443 :: seen()
+expect ^failed .*Could not connect to API keys: java\.io\.IOException: Unable to tunnel through proxy.* 403 Closed for this test :: load('ApiKeys')
+expect ^failed .*Could not connect to marketplace repository: java\.io\.IOException: Unable to tunnel through proxy.* 403 Closed for this test :: load('RemoteMarketplace')
+expect ^packs 0$ :: 'packs '+T('heroes.marketplace.RemoteMarketplace').getCachedPacks().size()
+expect ^asked .*gist.* :: seen()
+shot shop-closed
