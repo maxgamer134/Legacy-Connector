@@ -55,6 +55,7 @@ import time
 import zipfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import closed_web  # noqa: E402
 import fabric_drop  # noqa: E402
 import original_world  # noqa: E402
 import verify  # noqa: E402
@@ -126,6 +127,7 @@ class Scenario:
         self.kubejs = None  # folder under scenarios/kubejs that is the game's kubejs folder, as a player copies a pack's
         self.original = None  # spec of a world the original game's server makes first, as saves/original-<spec> (original_world.py)
         self.server_only = []  # jar fragments of `mods:` that only that original server gets: the client opens the world without them
+        self.web = None  # `web:` header: 'none' or the one host that stays open (closed_web.py); None: the web as it is
         self.player = None  # `player:` header: safe, mortal, falls or real; None: what its steps ask for (player_mode)
         self.later = []  # jar fragments of `mods:` that are not installed at the first start
         self.props = list(props)  # "legacyconnector.<name>=<value>"
@@ -185,7 +187,7 @@ def parse_scenario(name, text, scenario_dir=None, seen=None):
     mods, world, steps, scripts, data, server, props = [], "minecraft:flat", [], [], [], None, []
     seen = list(seen) if seen else [name]
     steps_from, all_failures, heap = [], False, []
-    original = kubejs = player = None
+    original = kubejs = player = web = None
     server_only, later = [], []
     for no, raw in enumerate(text.splitlines(), 1):
         line = raw.strip()
@@ -217,6 +219,10 @@ def parse_scenario(name, text, scenario_dir=None, seen=None):
             if not PROP.match(val):
                 raise ScenarioError("%s:%d: prop needs 'legacyconnector.<name>=<value>' (letters, digits and . , : _ - only)" % (name, no))
             props.append(val)
+        elif low.startswith("web:"):
+            web = line[4:].strip()
+            if not closed_web.HOST.match(web):
+                raise ScenarioError("%s:%d: web takes 'none' or the one host a mod may ask" % (name, no))
         elif low.startswith("failures:"):
             if low[9:].strip() != "all":
                 raise ScenarioError("%s:%d: failures takes only 'all'" % (name, no))
@@ -307,6 +313,7 @@ def parse_scenario(name, text, scenario_dir=None, seen=None):
     scenario.server_only = server_only
     scenario.later = later
     scenario.player = player
+    scenario.web = web
     return scenario
 
 
@@ -1173,11 +1180,18 @@ def run_scenarios(scs, out_root, without=()):
             return [("NO-SERVER", str(e))]
         except (Exception, SystemExit) as e:  # whatever goes wrong there is this scenario's failure
             return [("FAIL", "the original world was not made: %s" % e)]
+    props, gate = first.props, None
+    if first.web is not None:  # before anything of the game starts; the same gate for the client, its restarts and the dedicated server
+        try:
+            gate = closed_web.ClosedWeb(first.web, shots)
+        except OSError as e:
+            return [("FAIL", "the web could not be closed (%s): not started" % e)]
+        props = props + gate.props()
     server = None
     if first.server is not None:
         server = Server(game_dir, first.server)
         try:
-            server.start(jars, first.world, shots, WORLD_TIMEOUT, first.props)
+            server.start(jars, first.world, shots, WORLD_TIMEOUT, props)
         except RuntimeError as e:
             server.stop()
             return [("FAIL", str(e))]
@@ -1199,7 +1213,7 @@ def run_scenarios(scs, out_root, without=()):
         extra += " -PshotLoadWorld=" + RESTART_WORLD  # made under this name at the first start, opened by the others
     env = dict(os.environ, SCENARIO="control", WORLD=first.world, EXTRA=extra, LC_REPO_ROOT=ROOT, QUICK_PERF_DONE="1")
     # a world opened without a mod it was saved with: the layer's question about what is missing gets a yes
-    env = with_props(env, first.props + (["fml.queryResult=confirm"] if restarts else []))
+    env = with_props(env, props + (["fml.queryResult=confirm"] if restarts else []))
     env.setdefault("JAVA_HOME", "C:/Program Files/Java/jdk-21")
     glog = open(os.path.join(shots, "gradle.log"), "w")
     start_game(cl, env, glog)
@@ -1286,6 +1300,11 @@ def run_scenarios(scs, out_root, without=()):
                     f.write("one client for: %s\n" % ", ".join(s.name for s in scs))
         if server is not None:
             server.stop()
+        if gate is not None:
+            gate.close()
+            for sc in scs[1:]:
+                shutil.copy2(gate.list, shots_of[sc.name])
+            print("web: %s; %d request(s) refused: %s" % (first.web, len(gate.refused), ", ".join(sorted(set(gate.refused))) or "none asked"), file=sys.stderr, flush=True)
     # the scenarios after a failure (or a new world that could not be made) run alone
     return results + [run_group([s], out_root)[0] for s in scs[len(results):]]
 
@@ -1671,7 +1690,7 @@ def plan_units(names, group=True):
         if not sc.mods or solo_reason(sc):
             units.append([n])
             continue
-        key = (tuple(sorted(sc.mods)), sc.world)
+        key = (tuple(sorted(sc.mods)), sc.world, sc.web)
         u = open_units.get(key)
         if u is None or len(u) >= cap:
             u = open_units[key] = []

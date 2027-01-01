@@ -1,0 +1,16 @@
+# Behind a proxy a computer often knows no name outside by itself: the `web:` header makes such a game, where raw.githubusercontent.com answers through the proxy
+# only. Fisk's Superheroes downloads its packs' sounds from there at the start (SoundIndexMap.downloadAndIndex); without them it writes "Unable to download".
+mods: 1.7.10 FiskHeroes-1.7.10-2.4.0
+web: proxy raw.githubusercontent.com
+failures: all
+js F=Java.type('java.io.File'); sounds=function(){var l=new F('sounds/fiskheroes').listFiles();return 'sounds '+(l==null?0:l.length)+', index '+new F('sounds/indexes/fiskheroes.json').isFile();}; known=function(h){try{return 'known '+Java.type('java.net.InetAddress').getByName(h);}catch(e){return 'unknown '+h;}}; 'helpers'
+# this computer does not know the name, the proxy does
+expect ^unknown raw\.githubusercontent\.com$ :: known('raw.githubusercontent.com')
+expect ^sounds [1-9][0-9]*, index true$ :: sounds()
+logabsent Unable to download sounds for
+logabsent Caught exception fetching stats json
+# the next start reads them from the disk
+restart
+wait 40
+expect ^sounds [1-9][0-9]*, index true$ :: (function(){var F=Java.type('java.io.File'),l=new F('sounds/fiskheroes').listFiles();return 'sounds '+(l==null?0:l.length)+', index '+new F('sounds/indexes/fiskheroes.json').isFile();})()
+logabsent Unable to download sounds for
