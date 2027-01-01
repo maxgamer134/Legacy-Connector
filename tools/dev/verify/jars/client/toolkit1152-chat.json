@@ -1,0 +1,5 @@
+{"suite": "toolkit1152-chat",
+ "jars": [
+  {"line": ["1.15.2", "TOOLKIT-1.15.2"], "file": "TOOLKIT-1.15.2-1.6.4.jar", "project": "fWj0tJp5", "version": "JFnGTwfo", "size": 52700, "sha1": "02caea6ae760730715f809dfb9040ee3bc07bccb", "sha512": "687bb34857305e0fd64fc2a5b0839fc9a8d9e170338f3f4c89eec2fc4f653272fd84cbaada767fceee96a380b89620059343133e98fc596c4343c262f6e7b818", "url": "https://cdn.modrinth.com/data/fWj0tJp5/versions/JFnGTwfo/TOOLKIT-1.15.2-1.6.4.jar"}
+ ],
+ "missing": []}
