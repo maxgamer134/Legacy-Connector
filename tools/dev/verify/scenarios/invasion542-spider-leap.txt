@@ -1,0 +1,34 @@
+# KyleBeep/Legacy-Connector#542, the last open point: the reporter's IM Spider (tier 2, the jumper) showed short backward movement near takeoff on the
+# client only (0.12 and 0.05 blocks). A tier 2 spider stalks a survival player; every client tick its position on the client and on the server are
+# kept. Printed per leap and side: ticks in the air, distance toward the player, height, backward steps and the largest one. The jar is 1.1.5 (the
+# reporter has 1.1.2, which no runner can download). No pass mark for the size: compare client with server.
+#   SEARCH_EXTRA=<test jars> tools/dev/verify-client.sh invasion542-spider-leap
+failures: all
+player: mortal
+mods: 1.7.10 Invasion-1.7.10-1.1.5
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /gamerule sendCommandFeedback false
+cmd /time set noon
+cmd /weather clear
+cmd /difficulty normal
+cmd /time set 18000
+cmd /fill -12 148 -6 12 148 22 minecraft:stone
+cmd /fill -12 149 -6 12 158 22 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 5
+cmd /gamemode survival
+cmd /effect give @s minecraft:resistance 600 4 true
+cmd /effect give @s minecraft:regeneration 600 4 true
+wait 60
+expect ^SPIDER spawned .*tier\ 2 :: (function(){var r='SPIDER none';server.executeBlocking(function(){try{var R=Java.type('net.minecraft.core.registries.BuiltInRegistries'),EB=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge');var t=null;R.ENTITY_TYPE.keySet().forEach(function(k){if(/imspider$/.test(String(k)))t=R.ENTITY_TYPE.get(k);});if(t==null){r='SPIDER no type';return;}var l=server.overworld(),e=t.create(l);e.moveTo(0.5,149,14.5,180,0);e.setPersistenceRequired();var le=EB.wrap(e);le.setFlavour(0);le.setTier(2);l.addFreshEntity(e);r='SPIDER spawned '+t.toShortString()+' tier '+le.getTier();}catch(ex){r='SPIDER error '+ex;}});log.info(r);return r;})()
+expect ^RECORDING :: (function(){var S=Java.type('java.lang.System'),rec=new (Java.type('java.util.ArrayList'))();S.getProperties().put('lc.542',rec);var NF=Java.type('net.neoforged.neoforge.common.NeoForge'),P=Java.type('net.neoforged.bus.api.EventPriority'),T=Java.type('net.neoforged.neoforge.client.event.ClientTickEvent$Post');var C=Java.type('java.util.function.Consumer');NF.EVENT_BUS.addListener(P.LOWEST,false,T.class,new C({accept:function(ev){if(mc.level==null||rec.size()>4000)return;var it=mc.level.entitiesForRendering().iterator();while(it.hasNext()){var e=it.next();if(!/imspider$/.test(String(e.getType().toShortString())))continue;var s=server.overworld().getEntity(e.getUUID());rec.add([e.getX(),e.getY(),e.getZ(),s==null?0:s.getX(),s==null?0:s.getY(),s==null?0:s.getZ(),mc.player.getX(),mc.player.getZ()].join(' '));break;}}}));return 'RECORDING';})()
+wait 300
+shot invasion542-leap
+cmd /tp @s 0.5 149 18.5 180 5
+wait 300
+cmd /tp @s 0.5 149 0.5 0 5
+wait 300
+expect ^LEAPS\ samples=[0-9]+\ client=[1-9] :: (function(){var rec=Java.type('java.lang.System').getProperties().get('lc.542');var s=[];for(var i=0;i<rec.size();i++)s.push(String(rec.get(i)).split(' ').map(Number));var side=function(o){var leaps=[],cur=null;for(var i=1;i<s.length;i++){var a=s[i-1],b=s[i],up=b[o+1]>149.05;if(up){if(cur==null){var tx=b[6]-a[o],tz=b[7]-a[o+2],d=Math.sqrt(tx*tx+tz*tz)||1;cur={ux:tx/d,uz:tz/d,ticks:0,back:0,worst:0,far:0,high:0,still:0};leaps.push(cur);}var step=(b[o]-a[o])*cur.ux+(b[o+2]-a[o+2])*cur.uz;cur.ticks++;cur.far+=step;cur.high=Math.max(cur.high,b[o+1]-149);if(step<-0.02){cur.back++;cur.worst=Math.max(cur.worst,-step);}if(Math.abs(step)<0.001&&Math.abs(b[o+1]-a[o+1])<0.001)cur.still++;}else cur=null;}return leaps.filter(function(l){return l.ticks>=5;});};var f=function(l){return l.map(function(x){return '[ticks='+x.ticks+' forward='+x.far.toFixed(2)+' high='+x.high.toFixed(2)+' backSteps='+x.back+' worstBack='+x.worst.toFixed(2)+' still='+x.still+']';}).join(' ');};var c=side(0),v=side(3);var o='LEAPS samples='+s.length+' client='+c.length+' '+f(c)+' | server='+v.length+' '+f(v);log.info(o);return o;})()
+logabsent Legacy renderer .*invmod.* failed

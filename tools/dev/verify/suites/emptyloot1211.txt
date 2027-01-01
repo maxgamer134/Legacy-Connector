@@ -3,3 +3,4 @@
 # reject-log: Failed to load datapacks
 lib jitl
 lib curios-neoforge-9.6.1+1.21.1.jar
+lib geckolib-neoforge-1.21.1-4.9.6.jar

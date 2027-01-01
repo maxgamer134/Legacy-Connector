@@ -1,0 +1,5 @@
+{"suite": "regeneration1201-chalice",
+ "jars": [
+  {"line": ["1.20.1", "Regeneration-v1.20.1-42.1.1-forge-42.1.1"], "file": "Regeneration-v1.20.1-42.1.1-forge-42.1.1.jar", "project": "8gkWtwQu", "version": "OIui6HZO", "size": 10914699, "sha1": "5208347659f96838d509fc9583b8ad797ac2e322", "sha512": "3687268d2ec7c770064ab84114de73e54fb2459d7fb4c6b2ad5541598439b0c0c6608e2d3bf79eed7e24bd01692f75af2c434ad7dbace00f505ded1fd8c18a3f", "url": "https://cdn.modrinth.com/data/8gkWtwQu/versions/OIui6HZO/Regeneration-v1.20.1-42.1.1-forge-42.1.1.jar"}
+ ],
+ "missing": []}

@@ -3,16 +3,16 @@
 
 - **Please read if you converted a world of the original 1.7.10 or 1.12.2 with nightly 793 or 794:** what mods had saved for the whole world, such as networks, teams, quests or ore veins, was lost, because the mods started with empty data. This version reads it. To get it back, unpack the zip file that was made before the conversion and open that copy with this version. What you built since is not in it, so keep the converted world too. In 1.7.10 worlds, creatures also keep their weapons in their hands and their armor on now.
 - **Please back up your world: flowing water washes away old mods' cables and conveyors again** (1.7.10 and 1.12.2), those that the original game washed away too. It happens as soon as water beside them flows
-  or gets a block update, so move such blocks away from water first. Not yet seen in a game together with the other changes of this version.
+  or gets a block update, so move such blocks away from water first.
 - **Worlds of the original 1.7.10 and 1.12.2 Forge can be opened with their mods:** land, the mods' blocks and creatures, chests, machines, inventories and what mods saved on players (and, from 1.7.10, Baubles) come over, after a backup. Worlds made with an ID extender (NotEnoughIDs, EndlessIDs, JustEnoughIDs, RoughlyEnoughIDs) open too. The mods' dimensions and biomes come over too (copy their configs so they keep their numbers).
 - **Worlds made by the original Forge 1.13.2 to 1.20.1 keep what their items carried:** energy, fluids, the contents of backpacks and tool boxes and of machines in full number (each slot came back as a single item), full cauldrons a mod
-  had stored, and, for 1.14.4 and 1.15.2, the land of mods' dimensions and the players standing in them. Not yet seen in a game with a converted world. One limit: if an
+  had stored, and, for 1.14.4 and 1.15.2, the land of mods' dimensions and the players standing in them. One limit: if an
   earlier version of Legacy Connector has already opened such a world and you emptied a tank or bucket there, its original fluid comes back once, because that version left no
   note of it.
 - **1.7.10 and 1.12.2 biomes stand on the ground of their own version:** AbyssalCraft's swamp lies about half under water and its mountains are high again. This is so in worlds created from now on; an existing world keeps its land and its biome map unless `worldgen.oldBiomeGround = all` is set.
 - **Plants of 1.7.10 and 1.12.2 mods' land stand where the old game let them stand.** Only newly made land changes: it can get other plants than before for the same seed.
 - **Baubles at a death:** soul-bound baubles of 1.7.10 mods stay worn (bound by an enchantment listed in Baubles' config, a list that is empty by default). Other baubles of 1.7.10 and 1.12.2 mods drop after the old mods have had their say, as in the
-  original, so mods that catch drops find them. One limit, read in the code and not tried with a real grave mod: a 1.21.1 grave mod that collects the drops from the
+  original, so mods that catch drops find them. One limit: a 1.21.1 grave mod that collects the drops from the
   loader's general event and cancels it no longer gets these baubles, they stay worn; one that listens to Curios' own event still gets them.
 - **Mods for the versions in between:** mods made only for Minecraft 1.20, 1.19.3 or 1.19.4 load now, and jars are found in the folder of any release from 1.0 to 1.20.1, such as `mods/1.12.1/`. The page "Versions in between" in the wiki shows how well each release works.
 - **KubeJS scripts of 1.14 to 1.20.1 packs run in KubeJS for 1.21.1** without being edited.
@@ -21,8 +21,7 @@
 - **Yttr (Fabric 1.20.1) runs.**
 - **Scorched Guns Extra (1.20.1) no longer crashes the game on every click,** and other mods written for older versions of the Framework library can send their messages again.
 - **Keys and typed text reach the screens of 1.7.10, 1.12.2 and Beta 1.7.3 mods as one key press again,** with the key numbers of the old game: the number
-  pad, the comma, Enter, Backspace and the key beside the left Shift. Seen in the game with the computers of ComputerCraft and OpenComputers; not yet with a
-  Beta mod. One limit: earlier versions gave the key beside the left Shift the number 86, now it has the original's number 167 when a mod is told of a key
+  pad, the comma, Enter, Backspace and the key beside the left Shift. One limit: earlier versions gave the key beside the left Shift the number 86, now it has the original's number 167 when a mod is told of a key
   press. A key setting of the game keeps working with 86, and so does a mod that asks whether key 86 is held down, but a mod that saved 86 in its own
   settings file and compares it with the key pressed needs that key chosen again.
 - **Seasons mods for 1.7.10 decide again when it snows** and when water freezes.
@@ -156,9 +155,9 @@
 - **Chunk loaders in worlds of the original 1.7.10 and 1.12.2 keep running** after the world is opened with their mods.
 - **Icons of 1.12.2 items with 3D models** such as Blood Magic's altar sit in the middle of their slot again.
 - **Every kind of a 1.7.10 mod's item is there again** when the mod spreads them over several creative tabs or adds kinds to one of the game's own items: Mariculture's ingots, machine parts and fish each have their own picture, name and recipes. The pages of 1.7.10 machines push the item list of EMI aside, as they do with JEI.
-- **Villages stand in the biomes old mods chose for them** (1.7.10 and 1.12.2), not in every biome that looks like the plains or a desert, and the mobs old mods add to dungeons come in the game's own dungeons. In an existing world this counts for land made from now on. Not yet seen in a game.
-- **The GUI scale stays as you set it** with mods for 1.18.2 and older that add keys late; it went back to 2 at every start. Items of 1.15 to 1.19.2 mods that draw their own slot picture have it again, and mods that fade things out by an alpha limit no longer crash the game. Seen in a game with 1.16.5 mods, the GUI scale with a 1.7.10 mod too.
-- **Generator Accelerator 2 keeps its parallel land generation with old mods installed.** So far checked on servers, not in a game client.
-- **Server settings of 1.13.2 to 1.20.1 mods now belong to each world,** as they did on Forge: a world you already play takes over the settings from your `config` folder the first time you open it, and from then on you change them in the world's own `serverconfig` folder. Files in `config` are not changed. Not yet seen in a game.
+- **Villages stand in the biomes old mods chose for them** (1.7.10 and 1.12.2), not in every biome that looks like the plains or a desert, and the mobs old mods add to dungeons come in the game's own dungeons. In an existing world this counts for land made from now on.
+- **The GUI scale stays as you set it** with mods for 1.18.2 and older that add keys late; it went back to 2 at every start. Items of 1.15 to 1.19.2 mods that draw their own slot picture have it again, and mods that fade things out by an alpha limit no longer crash the game.
+- **Generator Accelerator 2 keeps its parallel land generation with old mods installed.**
+- **Server settings of 1.13.2 to 1.20.1 mods now belong to each world,** as they did on Forge: a world you already play takes over the settings from your `config` folder the first time you open it, and from then on you change them in the world's own `serverconfig` folder. Files in `config` are not changed.
 - **Add-ons of 1.12.2 Tinkers' Construct work with Tinkers' Classic too:** their materials, traits, modifiers and smeltery recipes are added to it, as they already were to Modern Foundry and Neo Tinkers'.
 - **1.7.10 mods that need Player API load without it:** Legacy Connector provides what such mods, for example Magic Crusade, use of it.

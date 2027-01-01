@@ -696,6 +696,7 @@ public final class InjectionRepair {
         trimmed |= retypedOverload(handler, injectors, hosts, idx, id, counts);
         trimmed |= graphicsCaptures(handler, injectors, hosts, idx, id, counts);
         trimmed |= restoreLostLocals(handler, injectors, hosts, idx, id, counts);
+        trimmed |= ReplacedConstructor.apply(handler, injectors, hosts, idx, id, counts);
         if (retypedLocal(node, handler, injectors, hosts, idx, id, counts)) {
             // the injector sits on the wrapper now, whose method and point may have moved as well (ChatComponent.render); the wrapper's type has no V row
             MethodNode w = node.methods.get(node.methods.size() - 1);

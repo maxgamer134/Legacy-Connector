@@ -1,0 +1,19 @@
+# KyleBeep/Legacy-Connector#901, Tameable Beasts 7.1.3: "no creative tab, no items and no mobs". The creative screen opened in creative: every tab of the mod that is
+# registered, whether it is shown and what is in it; the mod's items and entity types in the registries.
+# judge: -creative: the inventory with the tabs; -tab: the mod's creatures' items.
+mods: 1.20.1 tameablebeasts-1.20.1-7.1.3
+failures: all
+wait 40
+cmd /gamemode creative @s
+wait 20
+inv
+wait 30
+shot tameablebeasts1201-creative
+js lcR=Java.type('net.minecraft.core.registries.BuiltInRegistries'); lcTabs=function(){var sorted=Java.type('net.neoforged.neoforge.common.CreativeModeTabRegistry').getSortedCreativeModeTabs(),r=[],it=lcR.CREATIVE_MODE_TAB.keySet().iterator();while(it.hasNext()){var k=it.next();if(String(k.getNamespace())==='minecraft')continue;var t=lcR.CREATIVE_MODE_TAB.get(k),a=t.getDisplayItems().iterator(),n=[];while(a.hasNext())n.push(String(lcR.ITEM.getKey(a.next().getItem()).getPath()));r.push(k+' listed='+sorted.contains(t)+' shown='+t.shouldDisplay()+' items='+n.length+' ['+n.slice(0,60).join(',')+']');}return r.join(' ; ');}; "ok"
+expect ^TABS .*tameablebeasts:\S+ listed=true shown=true items=[1-9] :: 'TABS '+lcTabs()
+expect ^REG items=[1-9]\d* entities=[1-9] :: (function(){var c=function(g){var n=0,it=g.keySet().iterator();while(it.hasNext())if(String(it.next().getNamespace())==='tameablebeasts')n++;return n;};return 'REG items='+c(lcR.ITEM)+' entities='+c(lcR.ENTITY_TYPE)+' blocks='+c(lcR.BLOCK);})()
+js var s=mc.screen;(function(){var sorted=Java.type('net.neoforged.neoforge.common.CreativeModeTabRegistry').getSortedCreativeModeTabs();for(var i=0;i<sorted.size();i++){var t=sorted.get(i);if(String(lcR.CREATIVE_MODE_TAB.getKey(t).getNamespace())==='tameablebeasts'){var m=s.getClass().getDeclaredMethod('selectTab',Java.type('net.minecraft.world.item.CreativeModeTab').class);m.setAccessible(true);m.invoke(s,t);var pg=s.getClass().getDeclaredFields();return 'selected '+t.getDisplayName().getString();}}return 'no tab of the mod';})()
+wait 20
+shot tameablebeasts1201-tab
+expect ^LOG  :: (function(){var F=Java.type('java.nio.file.Files'),P=Java.type('java.nio.file.Paths'),it=F.readAllLines(P.get(mc.gameDirectory.getPath(),'logs','latest.log'),Java.type('java.nio.charset.StandardCharsets').ISO_8859_1),r=[],take=0;for(var i=0;i<it.size();i++){var s=String(it.get(i));if(/(ERROR|FATAL|Exception)/.test(s)&&/tameablebeasts/i.test(s+String(it.get(Math.min(i+1,it.size()-1)))+String(it.get(Math.min(i+4,it.size()-1))))){take=9;}if(take>0){take--;if(r.length<40)r.push(s.substring(0,220));}}return 'LOG '+r.length+' '+r.join(' || ');})()
+logabsent Legacy 1.20.1 mod tameablebeasts cannot run here

@@ -263,6 +263,18 @@ public class FontRenderer implements IResourceManagerReloadListener {
         return (fe - fs) / 2.0F + 1.0F;
     }
 
+    /** For client scenarios: while a list is here, every string drawn is told to it (what, where, colour, font, depth state). Null in a game. */
+    public static volatile java.util.List<String> mcc$drawn;
+
+    private String mcc$describe(String text, int x, int y, int color, boolean shadow) {
+        var gui = RenderContext.gui();
+        var pose = gui != null ? gui.pose().last().pose() : RenderContext.pose() != null ? RenderContext.pose().last().pose() : null;
+        return "'" + text + "' at " + x + "," + y + " argb " + Integer.toHexString(color) + (shadow ? " shadow" : "") + " font " + getClass().getSimpleName()
+                + (mcc$bitmap ? " bitmap" : "") + (unicodeFlag ? " unicode" : "") + (gui != null ? " gui" : " world")
+                + (pose == null ? " no-pose" : " shift " + pose.m30() + "," + pose.m31() + "," + pose.m32())
+                + " depthTest " + RenderContext.mcc$legacyDepthTest();
+    }
+
     public int drawStringWithShadow(String text, int x, int y, int color) {
         return drawString(text, x, y, color, true);
     }
@@ -274,6 +286,8 @@ public class FontRenderer implements IResourceManagerReloadListener {
     public int drawString(String text, int x, int y, int color, boolean shadow) {
         enableAlpha(); // as 1.7.10 did first, whatever the text
         if (text == null) return 0;
+        var drawn = mcc$drawn;
+        if (drawn != null) drawn.add(mcc$describe(text, x, y, color, shadow));
         if (!mcc$bitmap) {
             // DragonAPI's font keys (the text of another font; DelegateFontRenderer hands keyed strings it has no font
             // for to this one) are not drawn: see LegacyText

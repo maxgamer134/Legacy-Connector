@@ -1,0 +1,44 @@
+# #252, The Betweenlands' caving rope and the light it places (thebetweenlands:caving_rope_light: an air block with no item of its own).
+# judge (log, tag ROPE): which of the ids have an item and what its model is; the rope nodes the rope item places and the renderer each got; the light blocks beside them
+#   (shape=INVISIBLE, light above 0). Pictures: rope-held (the rope in the hand, first person), rope-laid, rope-light-placed (the block set by command in a dark box: lit,
+#   nothing drawn at its place).
+#   SEARCH_EXTRA=<test jars> tools/dev/verify-client.sh betweenlands1122-caving-rope
+mods: 1.12.2 TheBetweenlands-3.9.6
+world: minecraft:flat
+failures: all
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule randomTickSpeed 0
+cmd /time set 18000
+cmd /difficulty peaceful
+cmd /fill -8 149 -6 8 155 16 minecraft:stone hollow
+cmd /setblock -3 154 2 minecraft:glowstone
+cmd /setblock 3 154 6 minecraft:glowstone
+cmd /tp @s 0.5 150 0.5 0 55
+wait 40
+js ro={};ro.J=Java.type;ro.REG=ro.J('net.minecraft.core.registries.BuiltInRegistries');ro.RL=ro.J('net.minecraft.resources.ResourceLocation');ro.BP=ro.J('net.minecraft.core.BlockPos');ro.STACK=ro.J('net.minecraft.world.item.ItemStack');ro.LL=ro.J('net.minecraft.world.level.LightLayer');ro.item=function(id){var k=ro.RL.parse('thebetweenlands:'+id);if(!ro.REG.ITEM.containsKey(k))return id+': no item (block '+ro.REG.BLOCK.containsKey(k)+')';var m=mc.getItemRenderer().getModel(new ro.STACK(ro.REG.ITEM.get(k)),mc.level,mc.player,0);return id+': item model='+m.getClass().getSimpleName()+' custom='+m.isCustomRenderer()+' sprite='+m.getParticleIcon().contents().name()+' quads='+m.getQuads(null,null,ro.J('net.minecraft.util.RandomSource').create(42)).size();}; 'ready'
+js ['caving_rope','caving_rope_light','weedwood_lever'].map(function(id){var r=ro.item(id);log.info('ROPE '+r);return r;}).join(' ; ')
+cmd /item replace entity @s weapon.mainhand with thebetweenlands:caving_rope 16
+slot 0
+wait 20
+shot rope-held
+use
+wait 20
+walk back 12
+wait 20
+look 0 30
+wait 40
+js ro.scan=function(tag){var nodes=[];mc.level.entitiesForRendering().forEach(function(e){var l=e['mcc$legacy']?e['mcc$legacy']():null;if(l!=null&&/Rope/.test(l.getClass().getSimpleName()))nodes.push(l.getClass().getSimpleName()+' at '+e.getX().toFixed(1)+','+e.getY().toFixed(1)+','+e.getZ().toFixed(1)+' renderer='+mc.getEntityRenderDispatcher().getRenderer(e).getClass().getName());});var lights=[];for(var x=-7;x<=7;x++)for(var y=149;y<=154;y++)for(var z=-5;z<=15;z++){var q=new ro.BP(x,y,z),s=mc.level.getBlockState(q);if(String(ro.REG.BLOCK.getKey(s.getBlock()))=='thebetweenlands:caving_rope_light')lights.push(x+','+y+','+z+' shape='+s.getRenderShape()+' emits='+s.getLightEmission()+' light='+mc.level.getBrightness(ro.LL.BLOCK,q));}nodes.forEach(function(n){log.info('ROPE '+tag+' node '+n);});lights.forEach(function(n){log.info('ROPE '+tag+' light '+n);});var r=tag+' nodes='+nodes.length+' lights='+lights.length+' '+lights.join('; ');log.info('ROPE '+r);return r;}; 'ready'
+expect ^laid nodes=[1-9] :: ro.scan('laid')
+shot rope-laid
+cmd /kill @e[type=!player]
+cmd /clear @s
+cmd /fill -7 150 -5 7 154 15 minecraft:air
+wait 20
+cmd /setblock 0 150 4 thebetweenlands:caving_rope_light
+cmd /tp @s 0.5 150 0.5 0 15
+wait 40
+expect ^placed nodes=0 lights=1 .*shape=INVISIBLE emits=[1-9] :: ro.scan('placed')
+shot rope-light-placed
+logabsent the renderer \S+ failed

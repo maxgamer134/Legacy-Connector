@@ -81,34 +81,40 @@ the PR as merged. Read the diff first: a green check is not a review.
 
 Roadmap and order of versions: `CLAUDE.md`, "Roadmap and rules". Diagnostics plan: reference dumps from the real Forge, compared with the layer's (`docs/wiki/Diagnostics.md`).
 
-## 6. Where things stand (2027-01-01; update this section)
+## 6. Where things stand (2027-01-01, evening; update this section)
 
-Stable 0.6.3 (2026-12-25), nightly 887 (`4aace77249`). maxgamer134 works daily through pull requests, mostly with Claude Code too; agree on who takes what on the issue itself.
+Stable 0.6.3 (2026-12-25). Master `ac08b41592` holds pull requests #927 and #930; its nightly is built. maxgamer134 works daily through pull requests, mostly with Claude Code too; agree on who takes
+what on the issue itself.
 
-**Pull requests:** #930 (name tables always in the jar) is on master (`b507876ad`). #927 (415 commits) had four conflicts, resolved together with #930 on branch `lead-927`; its Check is run 53181829752.
-Green: push that merge to master.
+**Round 2, on test branch `lead-round2`, not on master yet:** #929 #928 #749 #890 #737 #848 #849 #841 #898 #817 #888 #839 #555. Its first tests found three faults (an add-on's setup beside Tinkers'
+Classic, a crash with two PlayerAnimator versions, a forbidden reflection call); all three are repaired and being tested again. When green: push the tested commit to master, then answer the issues.
+**Reika's mods:** the reported failure to start was probably a mix of V33 and V34 jars (maintainer, 2027-01-01); the mods themselves refuse that. Release V34a starts on a server and in a client (suites
+`reika1710`, `chromaticraft1710` and the client scenarios of the same names with `-start`). No further work planned.
 
-**Workers running:**
+**Rotation:** agents go through all open issues until none is left; their rules are in `.claude/lead-scripts/rotation-0101.md` of the main checkout. The first pass over the queues is done: most issues wait for
+their reporters. The open points left need a running game, so the agents now write client scenarios that print numbers, and the lead runs them on GitHub.
 
-| Branch | Issues |
+| Branch | Work |
 |---|---|
-| `w0101-tclassic` | #929 Tinkers' Classic as a third target of the 1.12.2 Tinkers' add-on bridge (asked for by the maintainer) |
-| `w0101-x1122` | #928 two hands drawn at once; #749 Scape and Run: slow while spawning is delayed, missing difficulty setting |
-| `w0101-crash120` | #888 Beyblade recall, #839 SoniCraft Frontiers portal, #724 Death Egg Robot |
-| `w0101-ic2c` | #890 IC2 Classic 1.19.2, ten points (the recipe point is also #737) |
-| `w0101-xold` | #848 Magic Crusade, #849 RioV beside Journey Into The Light, #891 Better Dungeons, #841 Bush Mod |
-| `w0101-ywzj` | #898 Limitless Vehicle and RVP, #659 the PlayerAnimator point only |
+| `w0101-120x` | Support for 1.20.2 to 1.20.6 (asked for by the maintainer): measuring, estimate page, then the nearest version first |
+| `w0101c-1122a` | #732 shaking projectiles; jars for the scenarios of #470 and #705 |
+| `w0101c-1122b` | #138 RedstoneControl, #233 IC2 Classic boats and dynamite, #252 caving rope light |
+| `w0101c-1710a` | #542 Invasion Mod, #308 Mystcraft looking down, #787 JointBlock outline, #403 screen effects |
+| `w0101c-old` | #103 Legends, #143 Ars Magica 2 |
+| `w0101d-playeranim` | PlayerAnimator copies in the 1.18.2 and 1.19.2 lanes, 0.4.0 alone (#659) |
 
-**With maxgamer134 (do not assign):** #151, #311, #666, #786, #790, #838, #847, #889, the Crazy Diamond point of #659, and RFC 3 about saved data (#744).
-**Free or waiting:** #132 (Fisk's leftovers), #916 (its log bundle has to be uploaded again), #727 (kept open on purpose).
-**Fixed on master, waiting for the reporters:** #851, #853, #886, #901, #903, #905, #908.
+**With maxgamer134 (do not assign):** #132, #151, #311, #397, #666, #790, #838, #847, #889, and RFC 3 about saved data (#744).
 **Still unexplained:** #919, GregTech 4 ends at the start without a crash report. Pull request 922 repaired other faults of the mod; the reported crash did not happen in six starts.
+
+**Branches on GitHub** were cleaned up on 2027-01-01 (the maintainer wants the list short): only `master`, `site-data`, `issue-media` (pictures used in issues) and the current test branches stay. Delete a test
+branch when its work is on master. Old branches with commits that master lacks are kept out of the list under `refs/archive/<name>`: `git ls-remote origin 'refs/archive/*'` shows them,
+`git fetch origin refs/archive/<name>` gets one.
 
 ## 7. Work that exists only on the old machine
 
 About 60 local branches are on no remote. Most are snapshots of stopped workers, measuring branches and merged work under other hashes. Checked by name only, not by content. Worth a look before they are dropped:
 `vb-316` (texture coordinates, #316), `next-sub-d` and `next-sub-d-fluid` (1.13.2 loot and fluids), `gen-118` (1.18.1 tags), `xf-yttr`, `wip-waila-117-118` (Waila plugins in Jade),
-`xclient-alpha-wip`, `wip/fabric19-1225`, `wip/fabric1165-1225`, `wip/ncont3-1225`, `wip/nslow4-1225`, and `api-0.4` in the Extras clone. Older rescued branches are on origin under `archive/` ([list](archive-branches.md)).
+`xclient-alpha-wip`, `wip/fabric19-1225`, `wip/fabric1165-1225`, `wip/ncont3-1225`, `wip/nslow4-1225`, and `api-0.4` in the Extras clone. Older rescued branches: see [the list](archive-branches.md) and `refs/archive/` in section 6.
 Compare with master before merging any of them: much of it landed in another form.
 
 ## 8. Where to look

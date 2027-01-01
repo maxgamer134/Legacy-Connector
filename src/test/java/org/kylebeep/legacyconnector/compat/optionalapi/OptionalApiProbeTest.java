@@ -52,6 +52,18 @@ class OptionalApiProbeTest {
     }
 
     @Test
+    void anOlderVersionsCopyWithoutItsMixinReadsAsAbsentToItsMods() {
+        String duck = "legacyconnector_relocated/sbs_1_18_2/dev/example/Duck";
+        var copy = Map.of("lib_l1182", Set.of(duck + ".class"));
+        java.util.function.BiFunction<String, String, Boolean> holds = (mod, path) -> copy.containsKey(mod) ? copy.get(mod).contains(path) : null;
+        assertFalse(OptionalApiProbe.olderCopyWorks("lib", PROBE, "1.18.2", holds, d -> false));
+        assertTrue(OptionalApiProbe.olderCopyWorks("lib", PROBE, "1.18.2", holds, duck::equals));
+        // no copy of this mod's version, or one without that interface: the mod list's answer stands
+        assertTrue(OptionalApiProbe.olderCopyWorks("lib", PROBE, "1.19.2", holds, d -> false));
+        assertTrue(OptionalApiProbe.olderCopyWorks("lib", PROBE, "1.18.2", (mod, path) -> false, d -> false));
+    }
+
+    @Test
     void aMixinIsLiveWhenTheTargetImplementsTheInterface() {
         String duck = Duck.class.getName().replace('.', '/');
         assertTrue(OptionalApiProbe.mixedIn(duck, Mixed.class));
