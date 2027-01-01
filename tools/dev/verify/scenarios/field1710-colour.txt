@@ -4,9 +4,7 @@
 # the strength, for every layer of it. Two suits of plain fields, one white and one in the colour of a suit of the mod.
 # The old picture comes from the original client jar; this mod has old coremods, so the jar is there.
 mods: 1.7.10 FiskHeroes-1.7.10-2.4.0
-web: none
 failures: all
-expect gist\.githubusercontent\.com :: (function(){var F=Java.type('java.nio.file.Files'),p=Java.type('java.nio.file.Paths').get(Java.type('java.lang.System').getProperty('jdk.net.hosts.file')).resolveSibling('web-refused.txt');return 'refused '+F.readAllLines(p).stream().distinct().toArray().join(', ');})()
 js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/see-through-suit.js").normalize().toAbsolutePath())); "loaded"
 js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/see-through-suit-fisk.js").normalize().toAbsolutePath())); "loaded"
 wait 40

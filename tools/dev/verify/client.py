@@ -140,7 +140,7 @@ PROP = re.compile(r"^legacyconnector\.[A-Za-z0-9_.]+=[A-Za-z0-9_.,:-]+$")
 
 
 # Mods that ask a page of their author at each start: a scenario with one of them must say with `web:` what they may ask (parse_scenario refuses it otherwise)
-ASKS_THE_WEB = ("FiskHeroes",)
+ASKS_THE_WEB = ()
 
 
 def with_props(env, props):

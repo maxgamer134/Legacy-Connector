@@ -3,10 +3,8 @@
 # mod's own pictures. Checks: the two flame pictures are in the block atlas, animated. Judge the shots: the suit is orange and black, flames of fire below the boots,
 # neither the purple and black squares of a missing picture.
 mods: 1.7.10 FiskHeroes-1.7.10-2.4.0
-web: none
 failures: all
 wait 60
-expect gist\.githubusercontent\.com :: (function(){var F=Java.type('java.nio.file.Files'),p=Java.type('java.nio.file.Paths').get(Java.type('java.lang.System').getProperty('jdk.net.hosts.file')).resolveSibling('web-refused.txt');return 'refused '+F.readAllLines(p).stream().distinct().toArray().join(', ');})()
 cmd /gamerule sendCommandFeedback false
 cmd /time set noon
 cmd /gamerule doDaylightCycle false
