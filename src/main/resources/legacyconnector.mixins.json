@@ -5,7 +5,7 @@
   "compatibilityLevel": "JAVA_21",
   "plugin": "org.kylebeep.legacyconnector.mixinplugin.LegacyMixinPlugin",
   "mixins": [
-    "ServerLevelTellsMixin", "HoverItemOldFormsMixin",
+    "ServerLevelTellsMixin",
     "EntityOwnSoundMixin", "PlayerOwnSoundMixin",
     "ServerItemRefusedMixin", "ServerToolRefusedMixin",
     "BlockableEventLoopReceiverTasksMixin", "PackFilterSectionMixin", "WorldGenSettingsStableLegacy1182Mixin", "WorldDimensionsStableLegacy1182Mixin", "DustParticleOptionsColorAccess", "DustColorTransitionOptionsColorAccess", "PlayerDisplayNameAccess",
