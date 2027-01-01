@@ -228,7 +228,9 @@ class VanillaMixinHooksTest implements Opcodes {
         drawing("RETURN");
         var rows = extract();
         Map<String, byte[]> out = new HashMap<>();
-        var notes = VanillaMixinHooks.finish(rows, out, Set.of(MIXIN), UnaryOperator.identity(), new LinkReport(), Set.of("net/minecraft/A.a()V#head"), null, Map.of());
+        var told = new LostMixins("storms (storms.jar)", List.of(mixin));
+        var notes = VanillaMixinHooks.finish(rows, out, Set.of(MIXIN), UnaryOperator.identity(), new LinkReport(), Set.of("net/minecraft/A.a()V#head"), null, Map.of(), told);
+        assertEquals(List.of("no such place in the modern game"), told.all().stream().map(LostMixins.Lost::reason).toList());
         assertEquals(List.of("1 mixin handler(s) on Minecraft's own classes are not carried over: RainMixin.storm$draw (no such place in the modern game)"), notes);
         assertEquals(Map.of(), out);
         VanillaMixinHooks.finish(rows, out, Set.of(MIXIN), UnaryOperator.identity(), new LinkReport(), Set.of(rows.get(0).site()), null, Map.of());

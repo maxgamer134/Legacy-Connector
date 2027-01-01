@@ -1,0 +1,7 @@
+{"suite": "mixins-told1122",
+ "jars": [
+  {"line": ["1.12.2", "rechiseled-1.3.0"], "file": "rechiseled-1.3.0-forge-mc1.12.jar", "project": "B0g2vT6l", "version": "Hpt4jf6v", "size": 9140047, "sha1": "b604d3565235e4afb4b87931e5777e0e87660d8e", "sha512": "967dd8fad3fdf482cb7ac7b8e848269040f9b9fe11801c1dbac56353597d0ea18e88ef672b9acb1f78197799e2e85968c6506588a90918a298862e11b7f74030", "url": "https://cdn.modrinth.com/data/B0g2vT6l/versions/Hpt4jf6v/rechiseled-1.3.0-forge-mc1.12.jar"},
+  {"line": ["1.12.2", "supermartijn642corelib-1.1.29"], "file": "supermartijn642corelib-1.1.29-forge-mc1.12.jar", "project": "rOUBggPv", "version": "zSvNFpxi", "size": 691025, "sha1": "eda3dec20aa274b4776d85a90da0f2ea2a3d46bd", "sha512": "aea90398ce9f7aebb7cc841b6f2e6a4e7d2df33e34ac0642adbec186048476c9e0cf21e407867f2445860f9729cc62513f79b8bc017e2d7bd25db4f626c32fcd", "url": "https://cdn.modrinth.com/data/rOUBggPv/versions/zSvNFpxi/supermartijn642corelib-1.1.29-forge-mc1.12.jar"},
+  {"line": ["1.12.2", "fusion-1.3.18"], "file": "fusion-1.3.18-forge-mc1.12.jar", "project": "p19vrgc2", "version": "381m1B76", "size": 813084, "sha1": "5a23dd378c1d65fe9da1d002be3b00cf4e0e2a26", "sha512": "8fdabbc8587ab1da34105aad064048571b5c5bc5b5845958be6a389c922a72128c798c3eccd8aa23b611c5100cffb887be689621a9ed4c1889511487a9512786", "url": "https://cdn.modrinth.com/data/p19vrgc2/versions/381m1B76/fusion-1.3.18-forge-mc1.12.jar"}
+ ],
+ "missing": []}

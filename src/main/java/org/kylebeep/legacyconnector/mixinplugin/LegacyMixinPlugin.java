@@ -686,6 +686,7 @@ public final class LegacyMixinPlugin implements IMixinConfigPlugin {
                     owner, subject, "the hook finds no place in the 1.21.1 method, which no longer makes the call (or read) it names");
             org.kylebeep.legacyconnector.core.degraded.Degraded.note(org.kylebeep.legacyconnector.core.degraded.Degraded.Category.MIXIN, owner,
                     "mixin hooks without a place in 1.21.1's methods", subject);
+            if (hook[0].startsWith(LEGACY_PREFIX)) UnappliedHooks.log(owner, hook, contextClassLoader());
         }
         for (String[] drop; (drop = PENDING_DROPS.poll()) != null; ) {
             String owner = drop[0];

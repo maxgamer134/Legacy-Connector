@@ -1,0 +1,31 @@
+# 1.7.10 (Campfire Backport, Waystones): each change of their mixins that does nothing is named in the log, at the first start and at one that finds the translated files.
+#   The first one's mixin config has a plugin that decides, the second one's coremod lists its mixins. The world with a campfire and a waystone is saved, opened again, and opened by a second start.
+# Control: the build before writes no such line.
+mods: 1.7.10 campfirebackport-1.7.10-1.11.3
+mods: 1.7.10 waystones-1.0.18
+failures: all
+world: minecraft:flat
+wait 40
+js mS=function(f){var o='not run';server.executeBlocking(function(){try{o=String(f(server.overworld(),server.getPlayerList().getPlayers().get(0)));}catch(e){o='error '+e;}});log.info('TOLD '+o);return o;}; mK={}; 'ready'
+js mLines=function(part){var a=Java.type('java.nio.file.Files').readAllLines(mc.gameDirectory.toPath().resolve('logs/latest.log'),Java.type('java.nio.charset.StandardCharsets').ISO_8859_1),n=0;for(var i=0;i<a.size();i++){var l=a.get(i);if(l.indexOf(' does not change ')>0&&l.indexOf(part)>0)n++;}return n;}; 'ready'
+js mAt=function(x){var B=Java.type('net.minecraft.core.BlockPos');return new B(x,-60,3);}; 'ready'
+js mK.put=mS(function(l,p){var R=Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK,it=R.keySet().iterator(),n=[];while(it.hasNext()){var k=it.next();if(k.getNamespace()=='campfirebackport'&&k.getPath().indexOf('campfire')>=0||k.getNamespace()=='waystones'&&k.getPath()=='waystone')n.push(k);}n.sort();n=[n[0],n[n.length-1]];for(var i=0;i<2;i++)l.setBlockAndUpdate(mAt(i*2),R.get(n[i]).defaultBlockState());return 'put '+n[0]+' '+n[1];})
+expect ^put campfirebackport:\S*campfire\S* waystones:waystone$ :: mK.put
+js mThere=function(){return mS(function(l,p){var R=Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK;return 'put '+R.getKey(l.getBlockState(mAt(0)).getBlock())+' '+R.getKey(l.getBlockState(mAt(2)).getBlock());});}; 'ready'
+js log.info('TOLD lines campfire '+mLines('connor135246')+' waystones '+mLines('blay09')); 'told'
+expect ^true$ :: mLines('MixinEntityPotion')>=1 && mLines('handler onOnImpact')>=2
+expect ^true$ :: mLines('blay09')>=3
+cmd /time set noon
+cmd /tp @s 1.5 -60 0.5 0 25
+wait 40
+shot campfires
+reload
+expect ^true$ :: mThere()==mK.put
+js mSaved=mK.put; 'kept'
+restart
+js mS=function(f){var o='not run';server.executeBlocking(function(){try{o=String(f(server.overworld(),server.getPlayerList().getPlayers().get(0)));}catch(e){o='error '+e;}});log.info('TOLD '+o);return o;}; 'ready'
+js mLines=function(part){var a=Java.type('java.nio.file.Files').readAllLines(mc.gameDirectory.toPath().resolve('logs/latest.log'),Java.type('java.nio.charset.StandardCharsets').ISO_8859_1),n=0;for(var i=0;i<a.size();i++){var l=a.get(i);if(l.indexOf(' does not change ')>0&&l.indexOf(part)>0)n++;}return n;}; 'ready'
+js mK={};mK.there=mS(function(l,p){var R=Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK,B=Java.type('net.minecraft.core.BlockPos');return R.getKey(l.getBlockState(new B(0,-60,3)).getBlock())+' '+R.getKey(l.getBlockState(new B(2,-60,3)).getBlock());}); mK.there
+expect ^campfirebackport:\S*campfire\S* waystones:waystone$ :: mK.there
+expect ^true$ :: mLines('handler onOnImpact')>=2 && mLines('blay09')>=3
+shot campfires-second-start
