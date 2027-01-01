@@ -1298,11 +1298,20 @@ public final class ClientEvents1122 {
         if (entity == null) return;
         var legacy = new EntityViewRenderEvent.CameraSetup(entityRenderer(), entity, stateAt(e.getCamera()), e.getPartialTick(), oldYaw(e.getYaw()), e.getPitch(),
                 e.getRoll());
-        post(legacy, "camera setup");
+        // 1.12.2 posted it while the matrix of the world was being made: a mod may turn the view with GL calls instead of an answer
+        var matrix = new com.mojang.blaze3d.vertex.PoseStack();
+        RenderContext.beginWorld(matrix, Minecraft.getInstance().renderBuffers().bufferSource(), net.minecraft.client.renderer.LightTexture.FULL_BRIGHT,
+                net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY);
+        try {
+            post(legacy, "camera setup");
+        } finally {
+            RenderContext.end();
+        }
         // an angle that is no number would turn the whole picture black and never let the frustum search end (client/CameraWatch)
         if (Float.isFinite(legacy.getYaw()) && legacy.getYaw() != oldYaw(e.getYaw())) e.setYaw(legacy.getYaw() - 180.0F);
         if (Float.isFinite(legacy.getPitch())) e.setPitch(legacy.getPitch());
         if (Float.isFinite(legacy.getRoll())) e.setRoll(legacy.getRoll());
+        org.kylebeep.legacyconnector.core.client.OldCameraAngles.turned(e, matrix.last().pose());
     }
 
     private static void onFov(net.neoforged.neoforge.client.event.ViewportEvent.ComputeFov e) {
