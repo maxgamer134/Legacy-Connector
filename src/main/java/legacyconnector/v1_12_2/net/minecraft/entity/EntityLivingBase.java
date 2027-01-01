@@ -1956,7 +1956,9 @@ public abstract class EntityLivingBase extends Entity {
     }
 
     public ItemStack getActiveItemStack() {
-        return mcc$get$activeItemStack(this);
+        var l = mcc$living();
+        if (l == null || !l.isUsingItem()) return ItemStack.EMPTY;
+        return getHeldItem(getActiveHand());
     }
 
     public int getItemInUseCount() {
@@ -2458,11 +2460,7 @@ public abstract class EntityLivingBase extends Entity {
     public static ItemStack mcc$get$activeItemStack(EntityLivingBase e) {
         var m = e.mcc$living();
         if (m == null) return e.mcc$local_activeItemStack;
-        // the stack itself, not whether the entity says it uses one: on a client that is the server's word, which an entity of the client alone never gets
-        var used = m.getUseItem();
-        if (used.isEmpty()) return ItemStack.EMPTY;
-        // not getActiveItemStack: a mod's override may read this field
-        return e.getHeldItem(used == m.getMainHandItem() ? EnumHand.MAIN_HAND : used == m.getOffhandItem() ? EnumHand.OFF_HAND : e.getActiveHand());
+        return m.isUsingItem() ? e.getHeldItem(e.getActiveHand()) : ItemStack.EMPTY; // not getActiveItemStack: a mod's override may read this field
     }
 
     /** A mod that counts the use itself puts the hand's stack here when it was exchanged for an equal one; the game ends only the use of the very stack in the hand. */
