@@ -1,0 +1,6 @@
+{"suite": "origins1201-enters",
+ "jars": [
+  {"line": ["1.20.1", "origins-forge-1.20.1-1.10.0.9"], "file": "origins-forge-1.20.1-1.10.0.9-all.jar", "project": "jl3m2lR9", "version": "vynFXywM", "size": 2307868, "sha1": "71af2b5fa4d2905ab71ca7c488a508dba277f109", "sha512": "b103ac2ac509e98eaceedf04891bbe302e82f8b4a7fc3790b3d63bd912306bb09f9925489473211627a7a87d2049672a3e66c5cf6f5b1e34e62049f3a43d0e5d", "url": "https://cdn.modrinth.com/data/jl3m2lR9/versions/vynFXywM/origins-forge-1.20.1-1.10.0.9-all.jar"},
+  {"line": ["1.20.1", "caelus-forge-3.2.0"], "file": "caelus-forge-3.2.0+1.20.1.jar", "project": "40FYwb4z", "version": "mRry0DgY", "size": 40125, "sha1": "d14e8ee892d4d8764f523ad0e89bdcfc061fb007", "sha512": "906baad404c33288d8daf8937bc6a85d3bcc03db67a4a68395b8f01eea57f773420ff97919aadb08a7618b62b0c6c3db72270f9c3af836b822385464f509cf78", "url": "https://cdn.modrinth.com/data/40FYwb4z/versions/mRry0DgY/caelus-forge-3.2.0%2B1.20.1.jar"}
+ ],
+ "missing": []}
