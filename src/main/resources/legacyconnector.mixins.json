@@ -141,6 +141,7 @@
     "BlockSoilLegacy1201Mixin", "BlockStateSoilLegacy1201Mixin",
     "PlantableVanilla1201Mixin", "PlantableCactus1201Mixin", "PlantableSugarCane1201Mixin",
     "MobEffectNoCounterLegacyMixin",
+    "EndlessEffectTickLegacyMixin",
     "ArmorTrimUpgradeHoverLegacy1201Mixin",
     "ItemStackUpgradeHoverLegacy1201Mixin",
     "ArmorTrimPaletteLegacy1201Mixin",

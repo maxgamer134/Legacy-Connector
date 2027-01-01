@@ -1408,6 +1408,13 @@ net/minecraft/network/chat/contents/TranslatableContents	<init>	(Ljava/lang/Stri
 net/minecraft/network/chat/contents/TranslatableContents	<init>	(Ljava/lang/String;[Ljava/lang/Object;)V	org/kylebeep/legacyconnector/v1_19_2/migrate/Common1192	translatable	-
 # 1.19.2 formatted an effect duration as a String (the 1.20.1 Component form has its own stage D row)
 net/minecraft/world/effect/MobEffectUtil	formatDuration	(Lnet/minecraft/world/effect/MobEffectInstance;F)Ljava/lang/String;	org/kylebeep/legacyconnector/v1_19_2/migrate/Common1192	formatDuration	-
+# no endless effects before 1.19.4: a mod gives Integer.MAX_VALUE for one, and reads a number that falls from there (EndlessEffects)
+net/minecraft/world/effect/MobEffectInstance	<init>	(Lnet/minecraft/world/effect/MobEffect;I)V	=args	0,org/kylebeep/legacyconnector/core/EndlessEffects.toModern@1	(Lnet/minecraft/world/effect/MobEffect;I)V
+net/minecraft/world/effect/MobEffectInstance	<init>	(Lnet/minecraft/world/effect/MobEffect;II)V	=args	0,org/kylebeep/legacyconnector/core/EndlessEffects.toModern@1,2	(Lnet/minecraft/world/effect/MobEffect;II)V
+net/minecraft/world/effect/MobEffectInstance	<init>	(Lnet/minecraft/world/effect/MobEffect;IIZZ)V	=args	0,org/kylebeep/legacyconnector/core/EndlessEffects.toModern@1,2,3,4	(Lnet/minecraft/world/effect/MobEffect;IIZZ)V
+net/minecraft/world/effect/MobEffectInstance	<init>	(Lnet/minecraft/world/effect/MobEffect;IIZZZ)V	=args	0,org/kylebeep/legacyconnector/core/EndlessEffects.toModern@1,2,3,4,5	(Lnet/minecraft/world/effect/MobEffect;IIZZZ)V
+net/minecraft/world/effect/MobEffectInstance	getDuration	()I@virtual	org/kylebeep/legacyconnector/core/EndlessEffects	toOld	-
+net/minecraft/world/effect/MobEffectInstance	getDuration	()I@special	org/kylebeep/legacyconnector/core/EndlessEffects	toOldSuper	-
 net/minecraft/world/effect/MobEffectInstance	setNoCounter	(Z)V	org/kylebeep/legacyconnector/v1_19_2/migrate/Common1192	setNoCounter	-
 net/minecraft/world/effect/MobEffectInstance	isNoCounter	()Z	org/kylebeep/legacyconnector/v1_19_2/migrate/Common1192	isNoCounter	-
 # math and directions: removed or renamed members

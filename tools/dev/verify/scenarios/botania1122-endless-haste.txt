@@ -1,4 +1,4 @@
-# An effect a mod gives for ever (Botania's Ring of the Mantle: 2147483647 ticks) is listed without a time, as the game lists its own endless effects; a long potion still counts down.
+# An effect a mod gives for ever is the game's own endless one (Botania's Ring of the Mantle: 2147483647 ticks): listed without a time, as the game lists its own endless effects; a long potion still counts down.
 failures: all
 mods: 1.12.2 Botania r1.10-364.4
 mods: . curios-neoforge-9.5.1
@@ -20,8 +20,8 @@ expect ^worn haste 1 in slot [12] hand 0$ :: R.onServer(function (p) { return "w
 js var UTIL = Java.type("net.minecraft.world.effect.MobEffectUtil"), FX = Java.type("net.minecraft.world.effect.MobEffects"); function TIME(e) { var x = mc.player.getEffect(e); return x == null ? "none" : String(UTIL.formatDuration(x, 1.0, 20.0).getString()); } "text"
 cmd /effect give @s minecraft:speed 480
 wait 20
-# the mod's own number stays on the entity
-expect ^TICKS true$ :: R.onServer(function (p) { return "TICKS " + (p.getEffect(HASTE).getDuration() > 2147000000); })
+# the game's own endless effect; the mod reads the number its own game gave it, less the ticks since
+expect ^ENDLESS -1 the mod reads true$ :: R.onServer(function (p) { var it = EB.wrap(p).getActivePotionEffects().iterator(), n = 0; while (it.hasNext()) { var e = it.next(); if (e.getAmplifier() === 1) n = e.getDuration(); } return "ENDLESS " + p.getEffect(HASTE).getDuration() + " the mod reads " + (n > 2147483000); })
 js mc.execute(function () { mc.setScreen(new (Java.type("net.minecraft.client.gui.screens.inventory.InventoryScreen"))(mc.player)); }); "open"
 wait 10
 shot endless-haste
