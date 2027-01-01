@@ -12,7 +12,6 @@ cmd /gamemode creative @s
 cmd /tp @s 0.5 149 -1.5 0 10
 wait 40
 cmd /summon srparasites:pri_longarms 0.5 149 1.0 {NoAI:1b,Tags:["fresh"]}
-cmd /item replace entity @s weapon.mainhand with minecraft:netherite_sword
 wait 40
 # one hit only: an expect is asked again until it matches, and a second ask would hit the mob a second time
 js lcTook=(function(){var o="no mob";server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);server.overworld().getAllEntities().forEach(function(e){if(!e.getTags().contains("fresh"))return;var h=e.getHealth();p.attack(e);o="took "+(h-e.getHealth())+" of "+h+", armour "+e.getArmorValue();});}catch(x){o="error "+x;}});return o;})(); log.info('first hit: '+lcTook); lcTook
