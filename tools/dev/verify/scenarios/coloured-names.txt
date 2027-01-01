@@ -1,0 +1,50 @@
+# The name over a creature of an old mod has the colour it was given, as 1.12.2 and 1.7.10 drew it: below rats of Rats (1.12.2), above phygs of the Aether (1.7.10).
+#   Left to right: a red name, a plain one, a plain one in a green team with the prefix "<A> ", a red one in that team. 1.12.2 drew a mob's team around its name
+#   (Entity.getDisplayName), 1.7.10 a player's only (Entity.func_145748_c_): above, the third is plain and the fourth red.
+# Control: the build before: all eight white, below with "<A> ".
+#   NOPERF=1 tools/dev/verify-client.sh coloured-names
+mods: 1.12.2 rats-3.2.14-1.12.2
+mods: 1.12.2 llibrary-1.7.20-1.12.2
+mods: 1.7.10 aether-1.7.10-v1.1.2.5.jar
+world: minecraft:flat
+failures: all
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set 6000
+cmd /fill -9 100 -3 9 100 9 minecraft:stone
+cmd /fill -9 101 9 9 106 9 minecraft:black_concrete
+cmd /tp @s 0.5 102 0.5 0 0
+cmd /team add lcgreen
+cmd /team modify lcgreen color green
+cmd /team modify lcgreen prefix "<A> "
+js cnId=function(w){var i=Java.type('net.minecraft.core.registries.BuiltInRegistries').ENTITY_TYPE.keySet().iterator();while(i.hasNext()){var k=''+i.next();if(k.indexOf('aether')>=0&&k.endsWith(w))return k;}return 'none';}; 'ready'
+js cnRun=function(c){server.executeBlocking(function(){server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(),c);});return c;}; 'ready'
+cmd /summon rats:rat 4.25 101 6.5 {Tags:["rred"],CustomName:'{"text":"Red","color":"red"}',CustomNameVisible:1b,NoAI:1b,NoGravity:1b,PersistenceRequired:1b,Rotation:[180f,0f]}
+cmd /summon rats:rat 1.75 101 6.5 {Tags:["rplain"],CustomName:'"Plain"',CustomNameVisible:1b,NoAI:1b,NoGravity:1b,PersistenceRequired:1b,Rotation:[180f,0f]}
+cmd /summon rats:rat -0.75 101 6.5 {Tags:["rteam"],CustomName:'"Team"',CustomNameVisible:1b,NoAI:1b,NoGravity:1b,PersistenceRequired:1b,Rotation:[180f,0f]}
+cmd /summon rats:rat -3.25 101 6.5 {Tags:["rboth"],CustomName:'{"text":"Both","color":"red"}',CustomNameVisible:1b,NoAI:1b,NoGravity:1b,PersistenceRequired:1b,Rotation:[180f,0f]}
+js cnRun('summon '+cnId('phyg')+' 4.25 104 7.5 '+"{Tags:[\"pred\"],CustomName:'{\"text\":\"Red\",\"color\":\"red\"}',CustomNameVisible:1b,NoAI:1b,NoGravity:1b,PersistenceRequired:1b,Rotation:[180f,0f]}")
+js cnRun('summon '+cnId('phyg')+' 1.75 104 7.5 '+"{Tags:[\"pplain\"],CustomName:'\"Plain\"',CustomNameVisible:1b,NoAI:1b,NoGravity:1b,PersistenceRequired:1b,Rotation:[180f,0f]}")
+js cnRun('summon '+cnId('phyg')+' -0.75 104 7.5 '+"{Tags:[\"pteam\"],CustomName:'\"Team\"',CustomNameVisible:1b,NoAI:1b,NoGravity:1b,PersistenceRequired:1b,Rotation:[180f,0f]}")
+js cnRun('summon '+cnId('phyg')+' -3.25 104 7.5 '+"{Tags:[\"pboth\"],CustomName:'{\"text\":\"Both\",\"color\":\"red\"}',CustomNameVisible:1b,NoAI:1b,NoGravity:1b,PersistenceRequired:1b,Rotation:[180f,0f]}")
+cmd /team join lcgreen @e[tag=rteam]
+cmd /team join lcgreen @e[tag=rboth]
+cmd /team join lcgreen @e[tag=pteam]
+cmd /team join lcgreen @e[tag=pboth]
+wait 40
+# what the client's renderers are given
+js cnText=function(x,y){var i=mc.level.entitiesForRendering().iterator(),p=0;while(i.hasNext()){var e=i.next();if(e.getCustomName()!==null&&Math.abs(e.getX()-x)<1&&Math.abs(e.getY()-y)<1.5){var o=y<103?Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122').wrap(e).getDisplayName():Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge').wrap(e).getFormattedCommandSenderName();return 'TEXT '+(''+o.getUnformattedText()).split('\u00a7').join('&');}}return 'nobody';}; 'ready'
+shot names
+expect ^TEXT &cRed$ :: cnText(4.25,101)
+expect ^TEXT Plain$ :: cnText(1.75,101)
+expect ^TEXT &a<A> Team$ :: cnText(-0.75,101)
+expect ^TEXT &a<A> (&r)?&cBoth$ :: cnText(-3.25,101)
+expect ^TEXT &cRed$ :: cnText(4.25,104)
+expect ^TEXT Plain$ :: cnText(1.75,104)
+expect ^TEXT Team$ :: cnText(-0.75,104)
+expect ^TEXT &cBoth$ :: cnText(-3.25,104)
+reload
+wait 60
+shot names-again
+expect ^TEXT &cRed$ :: cnText(4.25,101)
+expect ^TEXT &cRed$ :: cnText(4.25,104)
