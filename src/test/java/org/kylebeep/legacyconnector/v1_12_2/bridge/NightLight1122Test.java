@@ -48,7 +48,10 @@ class NightLight1122Test {
     /** Blood Magic's night sight works where this is 9 or less: outside it never did. */
     @Test
     void theNightIsDarkToTheOneWhoAsksForThePlaceOnly() throws Exception {
-        var world = new Seen(Allocated.of(Night.class));
+        var night = Allocated.of(Night.class);
+        // a server on another thread: nothing is loaded for this read
+        Allocated.set(night, ServerLevel.class, "server", Allocated.of(net.minecraft.server.dedicated.DedicatedServer.class));
+        var world = new Seen(night);
         var outside = new BlockPos(0, 64, 0);
         assertEquals(4, world.getLight(outside, false));
         assertEquals(13, world.getLight(new BlockPos(1, 64, 0), false));
