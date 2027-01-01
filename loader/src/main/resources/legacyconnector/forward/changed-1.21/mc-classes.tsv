@@ -1,0 +1,18 @@
+# Classes Minecraft and NeoForge 1.21 renamed or removed that a jar of 1.20.2 to 1.20.6 names (NeoForge names; Forge names are in forward/1.20.1).
+# Read by the stages of every release before 1.21 (ForwardStage).
+net/neoforged/neoforge/event/entity/SpawnPlacementRegisterEvent	net/neoforged/neoforge/event/entity/RegisterSpawnPlacementsEvent
+net/neoforged/neoforge/event/entity/SpawnPlacementRegisterEvent$Operation	net/neoforged/neoforge/event/entity/RegisterSpawnPlacementsEvent$Operation
+net/neoforged/neoforge/common/ToolAction	net/neoforged/neoforge/common/ItemAbility
+net/neoforged/neoforge/common/ToolActions	net/neoforged/neoforge/common/ItemAbilities
+net/neoforged/neoforge/event/entity/living/LivingAttackEvent	net/neoforged/neoforge/event/entity/living/LivingIncomingDamageEvent
+net/neoforged/neoforge/event/entity/living/LivingHurtEvent	net/neoforged/neoforge/event/entity/living/LivingIncomingDamageEvent
+# NeoForge 20.5 made the subscriber annotation a class of its own (its FORGE bus is renamed to GAME by the migration)
+net/neoforged/fml/common/Mod$EventBusSubscriber	net/neoforged/fml/common/EventBusSubscriber
+net/neoforged/fml/common/Mod$EventBusSubscriber$Bus	net/neoforged/fml/common/EventBusSubscriber$Bus
+# the mod bus context of FMLJavaModLoadingContext: the layer's facade of Forge's class answers it
+net/neoforged/fml/javafmlmod/FMLJavaModLoadingContext	legacyconnector/v1_20_1/net/minecraftforge/fml/javafmlmod/FMLJavaModLoadingContext
+# NeoForge 20.x types 1.21.1 no longer has: the stand-ins of their Forge twins, which the rows keyed on those names then serve too
+net/neoforged/neoforge/common/IPlantable	legacyconnector/v1_20_1/net/minecraftforge/common/IPlantable
+net/neoforged/neoforge/common/PlantType	legacyconnector/v1_20_1/net/minecraftforge/common/PlantType
+net/neoforged/neoforge/common/util/ITeleporter	legacyconnector/v1_20_1/net/minecraftforge/common/util/ITeleporter
+net/neoforged/neoforge/event/entity/living/LivingEvent$LivingTickEvent	legacyconnector/v1_20_1/net/minecraftforge/event/entity/living/LivingEvent$LivingTickEvent

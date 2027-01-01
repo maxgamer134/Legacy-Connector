@@ -83,25 +83,26 @@ Roadmap and order of versions: `CLAUDE.md`, "Roadmap and rules". Diagnostics pla
 
 ## 6. Where things stand (2027-01-01, evening; update this section)
 
-Stable 0.6.3 (2026-12-25). Master `ac08b41592` holds pull requests #927 and #930; its nightly is built. maxgamer134 works daily through pull requests, mostly with Claude Code too; agree on who takes
-what on the issue itself.
+Stable 0.6.4 (2027-01-01), built from master `f6341bb730`. maxgamer134 works daily through pull requests, mostly with Claude Code too; agree on who takes what on the issue itself.
 
-**Round 2, on test branch `lead-round2`, not on master yet:** #929 #928 #749 #890 #737 #848 #849 #841 #898 #817 #888 #839 #555. Its first tests found three faults (an add-on's setup beside Tinkers'
-Classic, a crash with two PlayerAnimator versions, a forbidden reflection call); all three are repaired and being tested again. When green: push the tested commit to master, then answer the issues.
+**After 0.6.4:** reporters are asked to confirm the fixes of that day (#138 #233 #247 #308 #315 #328 #659 #732 #787 #788 #903). The maintainer does not want a client scene run only to confirm a fix: write one where
+the cause is unknown without it, and let the reporter confirm the rest.
 **Reika's mods:** the reported failure to start was probably a mix of V33 and V34 jars (maintainer, 2027-01-01); the mods themselves refuse that. Release V34a starts on a server and in a client (suites
 `reika1710`, `chromaticraft1710` and the client scenarios of the same names with `-start`). No further work planned.
+**SwiftBoot:** works beside the layer in three starts; replacing a translated jar that SwiftBoot holds open still needs a try on Windows.
 
-**Rotation:** agents go through all open issues until none is left; their rules are in `.claude/lead-scripts/rotation-0101.md` of the main checkout. The first pass over the queues is done: most issues wait for
-their reporters. The open points left need a running game, so the agents now write client scenarios that print numbers, and the lead runs them on GitHub.
+**Rotation:** agents go through all open issues until none is left; their rules are in `.claude/lead-scripts/rotation-0101.md` of the main checkout. Most issues wait for their reporters.
 
 | Branch | Work |
 |---|---|
-| `w0101-120x` | Support for 1.20.2 to 1.20.6 (asked for by the maintainer): measuring, estimate page, then the nearest version first |
-| `w0101c-1122a` | #732 shaking projectiles; jars for the scenarios of #470 and #705 |
-| `w0101c-1122b` | #138 RedstoneControl, #233 IC2 Classic boats and dynamite, #252 caving rope light |
-| `w0101c-1710a` | #542 Invasion Mod, #308 Mystcraft looking down, #787 JointBlock outline, #403 screen effects |
-| `w0101c-old` | #103 Legends, #143 Ars Magica 2 |
-| `w0101d-playeranim` | PlayerAnimator copies in the 1.18.2 and 1.19.2 lanes, 0.4.0 alone (#659) |
+| `lead-round12` | next merge: wall gates of Redstone Control 2 (#138), Legends camera (#103), description in the mod list (#933), later blocks and items answer old mods (#751), 1.20.2 to 1.20.6 follow-up (#525) |
+| `lead-round13` | round 12 plus the smithing table picture (#934), Magic Crusade's dungeons (#848), TF2 scenes (#178) |
+| `w0101o-probe` | compatibility probe: mods whose dependency is not in the set are left out and the dependency is noted for the next run; cleans the published data of old local runs |
+| `w0101p-gaps`, `w0101p-own1165`, `w0101p-fabric` | mods that miss something in the automated results, no issue behind them (#751) |
+
+**0.6.4 and worlds of 0.6.3:** pull request 932 (maxgamer134, a draft) reports that commit 15bae843a4 sorts 1.12.2 item subtypes differently, so some items of older worlds turn into another variant. Seen from
+the commits only, not reproduced. A 0.6.5 should follow when that pull request is ready.
+**Website (maintainer, 2027-01-01):** the automated results show Modrinth downloads only: no local pack runs, no libraries with a native 1.21.1 build, no mods whose dependency was missing.
 
 **With maxgamer134 (do not assign):** #132, #151, #311, #397, #666, #790, #838, #847, #889, and RFC 3 about saved data (#744).
 **Still unexplained:** #919, GregTech 4 ends at the start without a crash report. Pull request 922 repaired other faults of the mod; the reported crash did not happen in six starts.

@@ -40,6 +40,9 @@ file	mcpconfig1182	build	f60527297dd4e81e3da93dc95981e426a81d3b03457cf2f94af8281
 file	mcpconfig1192	build	fd4cf084b96492de87499b49d1ae5896ef14a3f85b5462d2842d7b193fba9135	neoforged,forge	de/oceanlabs/mcp/mcp_config/1.19.2-20220805.130853/mcp_config-1.19.2-20220805.130853.zip
 file	mcpconfig1193	build	f080d79220911e034d913e5301c688278c0bf110dfa4baef5e957a595a7578d8	neoforged,forge	de/oceanlabs/mcp/mcp_config/1.19.3-20221207.122022/mcp_config-1.19.3-20221207.122022.zip
 file	mcpconfig1194	build	c50b4070f92fbdaf00206b673b3669400abfb78b61baa13467b566468477ae8f	neoforged,forge	de/oceanlabs/mcp/mcp_config/1.19.4-20230314.122934/mcp_config-1.19.4-20230314.122934.zip
+file	mcpconfig1204	build	345414d0b7b10fd57ef3c44c08fcb444ed49491cf6d12e3582ba5b881c17b161	neoforged,forge	de/oceanlabs/mcp/mcp_config/1.20.4-20231207.112700/mcp_config-1.20.4-20231207.112700.zip
+file	mcpconfig1203	build	b6bb05197fb5ed89e565088266a153d76bac7c4609046b0101a2a89e0a79693e	neoforged,forge	de/oceanlabs/mcp/mcp_config/1.20.3-20231205.124940/mcp_config-1.20.3-20231205.124940.zip
+file	mcpconfig1202	build	fcf9eccde006b343ab9e0406a20c79b9c8f8679cc2514b97b3674248dbd3fdd5	neoforged,forge	de/oceanlabs/mcp/mcp_config/1.20.2-20230921.100330/mcp_config-1.20.2-20230921.100330.zip
 file	mcpconfig1201	build	f46d1050d8bed9046886b90a0d2fb80b4c6b5120fc35d32e5d37498dbe0a6d2a	neoforged,forge	de/oceanlabs/mcp/mcp_config/1.20.1-20230612.114412/mcp_config-1.20.1-20230612.114412.zip
 file	mojang1144	build	2dd53a5e70ba493cf6e33c0fc52bbdf4c57f9429c7a13842565aa825fd44d910	mojang	v1/objects/6073e4ba6949217eb708c4512be2ccc1850a603f/client.txt
 file	mojang1152	build	65ad295b6cf63821f5d8f961c128128475e6d39386358d22eb238a3ce6e31777	mojang	v1/objects/1fbf9f0bc9c326af859b3ccf71c2a8f5edc47ef8/client.txt
@@ -51,6 +54,9 @@ file	mojang1182	build	a2aa6ee1030bfef79e9b2e08e79de1637fdd7ecb5bf8891cf2e9a4b186
 file	mojang1192	build	c5db94c44c1ce6c5d3bfce64152831090310c202f4abe4375adbb3454afcec76	mojang	v1/objects/8e8c9be5dc27802caba47053d4fdea328f7f89bd/client.txt
 file	mojang1193	build	f72a4675ae77fa16966a0338567e30ee3a64bb7476932e264e8b25937f664a1b	mojang	v1/objects/42366909cc612e76208d34bf1356f05a88e08a1d/client.txt
 file	mojang1194	build	5ef270b938f89cfc77371e0deee9f9044c41d9a373fa11dcb1fd1923272c4606	mojang	v1/objects/f14771b764f943c154d3a6fcb47694477e328148/client.txt
+file	mojang1204	build	ad03c803d866062909dd378ed5f1611687dc0ed0a76cc7fd57e968a99d641e5f	mojang	v1/objects/be76ecc174ea25580bdc9bf335481a5192d9f3b7/client.txt
+file	mojang1203	build	ad03c803d866062909dd378ed5f1611687dc0ed0a76cc7fd57e968a99d641e5f	mojang	v1/objects/be76ecc174ea25580bdc9bf335481a5192d9f3b7/client.txt
+file	mojang1202	build	d4e2eb2b32ae7bd2e95ea3a8391813a7b6795e20884cf01d989dce68f906e2fd	mojang	v1/objects/5c292ff7d3161977041116698e295083fd5ec8f5/client.txt
 file	mojang1201	build	67bfc33ef0c7103f002d6ac134f8eddd3d67e2ce45d266e83816d1a2e2c9b01d	mojang	v1/objects/6c48521eed01fe2e8ecdadbd5ae348415f3c47da/client.txt
 file	terrablender	build	6f9b488dbfebe134b848d1a07f462fed711bb1c96b6bd50645eaa8b9569da0b1	forge	com/github/glitchfiend/TerraBlender-neoforge/1.21.1-4.1.0.8/TerraBlender-neoforge-1.21.1-4.1.0.8.jar
 file	forge140	tables	dca2d5f2bf52e3228bbfc01508beec2854858d27728d5ed5e305769a53fd7d0e	forge	net/minecraftforge/forge/1.4.0-5.0.0.326/forge-1.4.0-5.0.0.326-src.zip

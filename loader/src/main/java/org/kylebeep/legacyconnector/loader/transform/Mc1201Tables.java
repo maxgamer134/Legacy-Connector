@@ -338,7 +338,8 @@ public final class Mc1201Tables {
 
     /** The tables of one stage (engine entry point: the stage is the only thing that differs between 1.20.1 and later stages). */
     static Mc1201Tables load(ForwardStage stage) {
-        return load(stage, true);
+        // a later 1.20 stage reads stage D's tables but its jars are not 1.20.1 ones: rows marked "first" are not theirs
+        return load(stage, !org.kylebeep.legacyconnector.loader.Mc120xJars.isRelease(stage.source()));
     }
 
     /** {@code first}: the jar is of this stage's own version (the chain starts here), so the rows only that version's jars take apply too. */
@@ -352,7 +353,7 @@ public final class Mc1201Tables {
             t.classes.put(f[0], embeddium ? EmbeddiumNames1201.target(f[0], f[1]) : f[1]);
             if (!generated) handClasses.add(f[0]);
         }
-        if (embeddium && stage == STAGE) EmbeddiumNames1201.more(t.classes);
+        if (embeddium && stage.reads(STAGE.dir())) EmbeddiumNames1201.more(t.classes);
         for (String[] f : rows(stage, "mc-members.tsv", 4)) {
             // a constructor or static initializer is never renamed (renaming one to the other writes a call the JVM rejects: "Bad method name")
             if (isInitializer(f[1]) || isInitializer(f[3])) continue;

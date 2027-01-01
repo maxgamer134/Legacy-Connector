@@ -2,7 +2,7 @@
 """Link probe: translates a directory of legacy mod jars offline (no game) and adds the result to docs/data/mods.json,
 like the Sinytra Connector compatibility checker does for Fabric.
 
-usage: probe.py <jar-dir> [--mc b1.7.3|1.0|1.1|1.2.1|1.2.2|1.2.3|1.2.4|1.2.5|1.3.1|1.3.2|1.4|1.4.1|1.4.2|1.4.3|1.4.4|1.4.5|1.4.6|1.4.7|1.5|1.5.1|1.5.2|1.6.1|1.6.2|1.6.3|1.6.4|1.7.2|1.7.10|1.8.9|1.9.4|1.10.2|1.11.2|1.12.2|1.13.2|1.14.4|1.15.2|1.16.5|1.17.1|1.18.2|1.19.2|1.20.1|"1.16.5 Fabric"|"1.18.2 Fabric"|"1.19.2 Fabric"|"1.20.1 Fabric"] [--date YYYY-MM-DD] [--version <layer version>] [--json out.json] [--dry-run] [--no-history] [--fail-on-regression]
+usage: probe.py <jar-dir> [--mc b1.7.3|1.0|1.1|1.2.1|1.2.2|1.2.3|1.2.4|1.2.5|1.3.1|1.3.2|1.4|1.4.1|1.4.2|1.4.3|1.4.4|1.4.5|1.4.6|1.4.7|1.5|1.5.1|1.5.2|1.6.1|1.6.2|1.6.3|1.6.4|1.7.2|1.7.10|1.8.9|1.9.4|1.10.2|1.11.2|1.12.2|1.13.2|1.14.4|1.15.2|1.16.5|1.17.1|1.18.2|1.19.2|1.20.1|1.20.2|1.20.3|1.20.4|1.20.5|1.20.6|"1.16.5 Fabric"|"1.18.2 Fabric"|"1.19.2 Fabric"|"1.20.1 Fabric"] [--date YYYY-MM-DD] [--version <layer version>] [--json out.json] [--dry-run] [--no-history] [--fail-on-regression]
        probe.py --from-json probe.json [...]     (convert an earlier run without translating again)
 
 The jars are only read (test-mods/ stays gitignored, never commit or redistribute them); only results are written.
@@ -393,6 +393,8 @@ FORWARD_GAP_TASKS = {
     "1.13.2": "gap1132",   # forward stage Y0 in front of the 1.14.4 stage (docs/wiki/Legacy-1.13.2.md)
     "1.14.4": "gap1144",   # forward stage Z0 in front of the 1.15.2 stage (docs/wiki/Legacy-1.14.4.md)
     "1.20.1": "gap1201",
+    # 1.20.2 to 1.20.6 (Forge and NeoForge) are 1.20.1 jars with a release of their own (Mc120xJars), which the gap tool reads from each jar
+    "1.20.2": "gap1201", "1.20.3": "gap1201", "1.20.4": "gap1201", "1.20.5": "gap1201", "1.20.6": "gap1201",
     "1.19.2": "gap1192",
     "1.18.2": "gap1182",
     "1.17.1": "gap1171",

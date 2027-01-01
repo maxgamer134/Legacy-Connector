@@ -26,7 +26,7 @@
   var PLANNED = ["1.20.1", "1.19.2", "1.18.2", "1.17.1", "1.16.5", "1.15.2", "1.14.4", "1.13.2", "1.3.2", "1.1", "1.0", "1.11.2", "1.10.2", "1.9.4", "1.8.9", "1.6.4", "1.5.2", "1.4.7", "1.2.5", "b1.7.3",
                  "1.20.1 Fabric", "1.19.2 Fabric", "1.18.2 Fabric", "1.16.5 Fabric"];
   // display order everywhere: by version, newest first
-  var VERSION_ORDER = ["1.20.1", "1.20.1 Fabric", "1.19.2", "1.19.2 Fabric", "1.18.2", "1.18.2 Fabric", "1.17.1", "1.16.5", "1.16.5 Fabric", "1.15.2", "1.14.4", "1.13.2", "1.12.2", "1.11.2", "1.10.2", "1.9.4", "1.8.9", "1.7.10", "1.6.4", "1.5.2", "1.4.7", "1.3.2", "1.2.5", "1.1", "1.0", "b1.7.3"];
+  var VERSION_ORDER = ["1.20.6", "1.20.5", "1.20.4", "1.20.3", "1.20.2", "1.20.1", "1.20.1 Fabric", "1.19.2", "1.19.2 Fabric", "1.18.2", "1.18.2 Fabric", "1.17.1", "1.16.5", "1.16.5 Fabric", "1.15.2", "1.14.4", "1.13.2", "1.12.2", "1.11.2", "1.10.2", "1.9.4", "1.8.9", "1.7.10", "1.6.4", "1.5.2", "1.4.7", "1.3.2", "1.2.5", "1.1", "1.0", "b1.7.3"];
   // Plain-language result categories of the automated check (probe.py "kind"). "unresolved" is the older, unsplit cause of runs made before the split.
   var KINDS = [
     { key: "links", label: "Ready to test", color: "var(--links)", hint: "translates, and nothing it needs is missing" },
@@ -36,12 +36,10 @@
     { key: "gap_mod", label: "Needs another mod", color: "var(--gap-mod)", hint: "depends on another mod's code that is not available or does not match" },
     { key: "gap_lib", label: "Needs removed code", color: "var(--gap-lib)", hint: "uses old Java/library code that no longer exists" },
     { key: "gap_version", label: "Built for another Minecraft version", color: "var(--gap-version)", hint: "built for a Minecraft release the layer has no obfuscation table for (for example 1.6.2/1.6.3)" },
-    { key: "unresolved", label: "Has missing pieces", color: "var(--unresolved)", hint: "something it needs is missing (older runs, cause not split)" },
-    { key: "obsolete", label: "Not needed", color: "var(--obsolete)", hint: "libraries replaced by their native 1.21.1 build (older runs) and jars the layer leaves to another build of the mod" }
+    { key: "unresolved", label: "Has missing pieces", color: "var(--unresolved)", hint: "something it needs is missing (older runs, cause not split)" }
   ];
   // not slices of the pie: in no percentage (shown under it, still filterable)
   var UNCOUNTED = [
-    { key: "native", label: "Use the native 1.21.1 version", color: "var(--native)", hint: "a NeoForge 1.21.1 version of this mod exists (Modrinth)" },
     { key: "engine", label: "Not needed on 1.21.1", color: "var(--engine)", hint: "performance, renderer and patch mods the layer never hosts by design, and back-ports of features 1.21.1 has itself" }
   ];
   var RESLABEL = { links: "Ready", soft: "Optional parts off", native: "Native 1.21.1", engine: "Not needed", stubs: "Placeholder", gap_shim: "Game features", gap_mod: "Other mod", gap_lib: "Old code", gap_version: "Other version", unresolved: "Missing", obsolete: "Not needed" };
@@ -248,9 +246,29 @@
   function versionsWithData() { var seen = {}; state.all.forEach(function (m) { seen[m.mc] = true; }); return seen; }
   function tabMods() { return state.all.filter(function (m) { return m.mc === state.tab; }); }
   // Runs come from different jar populations ("source": the maintainer's corpus, MCArchive, Modrinth in CI, none = local). They are never mixed:
-  // the page shows one source per Minecraft version (the one whose latest run has the most mods unless the reader picks another),
-  // so a small run of one source does not look like a collapse of a large run of another.
+  // the page shows one source per Minecraft version (the one with the newest run unless the reader picks another; 1.7.2 jars never lead the
+  // 1.7.10 page), so a small run of one source does not look like a collapse of a large run of another.
   function sourceOf(r) { return r.source || "local"; }
+  // Maintainer, 2027-01-01: the page shows the top downloads, not one computer's mods folder. Left out: every run over the ATM 9 pack, a local run of a
+  // version that has Modrinth runs, and the 1.20.1 mod results only those runs wrote (the last is of 2026-12-08, the first kept one of 2026-12-23).
+  function withoutLocalRuns(runs) {
+    var top = {};
+    runs.forEach(function (r) { if (r.source === "modrinth") top[r.mc] = true; });
+    return runs.filter(function (r) { return r.source !== "atm9" && !(sourceOf(r) === "local" && top[r.mc]); });
+  }
+  // Maintainer, 2027-01-01: what the layer leaves alone (a library or mod with a native 1.21.1 build, a jar or data pack it does not translate) is no result of
+  // the check, so the automated page does not have it: no grey slice, no count, no row.
+  function withoutSkipped(runs) {
+    var skip = { obsolete: true, native: true };
+    runs.forEach(function (r) {
+      if (r.counts) Object.keys(skip).forEach(function (k) { delete r.counts[k]; });
+      if (r.mods) r.mods = r.mods.filter(function (m) { return !skip[m[2]]; });
+    });
+    return runs;
+  }
+  function withoutPackResults(mods) {
+    return mods.filter(function (m) { return !(m.mc === "1.20.1" && m.source === "probe" && (m.date || "") < "2026-12-09"); });
+  }
   function runsOfSource(mc, src) {
     return state.runs.filter(function (r) { return r.mc === mc && sourceOf(r) === src; })
       // newest first; on the same day and version the larger population leads
@@ -263,7 +281,7 @@
     state.runs.forEach(function (r) { if (r.mc === mc) seen[sourceOf(r)] = 1; });
     return Object.keys(seen).sort(function (a, b) {
       var ra = runsOfSource(mc, a)[0], rb = runsOfSource(mc, b)[0];
-      return jarsIn(rb.counts) - jarsIn(ra.counts) || (rb.date || "").localeCompare(ra.date || "") || (a < b ? -1 : 1);
+      return /-1\.7\.2$/.test(a) - /-1\.7\.2$/.test(b) || (rb.date || "").localeCompare(ra.date || "") || jarsIn(rb.counts) - jarsIn(ra.counts) || (a < b ? -1 : 1);
     });
   }
   function sourceFor(mc) {
@@ -491,6 +509,7 @@
     var inMc = function (x) { return !state.mc || x.m.mc === state.mc; };
     var inSt = function (x) { return inStatus(x.m.status, state.status); };
     var shown = base.filter(function (x) { return inMc(x) && inSt(x); });
+    renderAutoSummary();
     renderVersionCards(base.filter(inSt));
     renderStatusChips(base.filter(inMc));
     versionNote($("vnote-mods"), state.mc);
@@ -596,7 +615,7 @@
     box.appendChild(allBtn);
     versions.forEach(function (v) {
       box.appendChild(card(v, shown(v), VERSION_STAGE[v] || "", byMc[v] || 0, (totalByMc[v] ? Math.round(100 * (runByMc[v] || 0) / totalByMc[v]) + "% translate without missing parts" : (nativeByMc[v] || engineByMc[v] ? "no rated mods" : "no reports yet")) + (goodByMc[v] ? " · " + goodByMc[v] + " confirmed working" : "") +
-        (nativeByMc[v] ? " · " + nativeByMc[v] + " have a native 1.21.1 version" : "") + (engineByMc[v] ? " · " + engineByMc[v] + " mods not needed" : ""), statBar(statByMc[v] || {})));
+        (engineByMc[v] ? " · " + engineByMc[v] + " mods not needed" : ""), statBar(statByMc[v] || {})));
     });
   }
 
@@ -793,6 +812,45 @@
   }
 
   // ---------- automated view ----------
+  // the newest run of every version in a few lines, above the version cards of the landing page; out of the way while somebody searches
+  function renderAutoSummary() {
+    var box = $("autosum"), mcs = probeVersions();
+    box.textContent = "";
+    box.hidden = !mcs.length || !!state.q.trim() || state.status !== "all";
+    if (box.hidden) return;
+    var sum = {};
+    mcs.forEach(function (mc) { var c = runsOf(mc)[0].counts; Object.keys(c).forEach(function (k) { sum[k] = (sum[k] || 0) + (c[k] || 0); }); });
+    var head = el("div", "ashead");
+    head.appendChild(el("h2", null, "Automated checks"));
+    head.appendChild(el("b", "aspct", pct((sum.links || 0) + (sum.soft || 0), applicable(sum))));
+    head.appendChild(el("span", "small", "of " + applicable(sum) + " checked mods are ready to test"));
+    var all = el("a", "asall", "All results"); all.href = "#/automated"; head.appendChild(all);
+    box.appendChild(head);
+    box.appendChild(stackBar(sum));
+    var key = el("div", "askey");
+    KINDS.forEach(function (k) {
+      if (!sum[k.key]) return;
+      var s = el("span", "small"), dot = el("span", "dot"); dot.style.background = k.color;
+      s.title = k.hint;
+      s.appendChild(dot); s.appendChild(document.createTextNode(k.label + " " + sum[k.key]));
+      key.appendChild(s);
+    });
+    box.appendChild(key);
+    var list = el("div", "aslist");
+    mcs.forEach(function (mc) {
+      var c = runsOf(mc)[0].counts, a = el("a", "asver");
+      a.href = "#/automated/" + encodeURIComponent(mc);
+      a.title = ((c.links || 0) + (c.soft || 0)) + " of " + applicable(c) + " mods ready to test";
+      var top = el("span", "astop");
+      top.appendChild(el("span", null, shown(mc))); top.appendChild(el("b", null, applicable(c) ? Math.round(rate(c)) + "%" : "n/a"));
+      a.appendChild(top);
+      var bar = stackBar(c); bar.removeAttribute("role"); bar.removeAttribute("aria-label"); bar.setAttribute("aria-hidden", "true");
+      a.appendChild(bar);
+      list.appendChild(a);
+    });
+    box.appendChild(list);
+  }
+
   function renderCompare() {
     var box = $("compare");
     box.textContent = "";
@@ -806,7 +864,7 @@
       var ready = (c.links || 0) + (c.soft || 0);
       var big = el("div", "big", pct(ready, applicable(c)));
       card.appendChild(big);
-      var sub = el("div", "sub", ready + " of " + applicable(c) + " applicable mods ready to test · " + t + " checked" + ((c.native || c.engine) ? " (not counted: " + [c.native ? c.native + " native 1.21.1" : "", c.engine ? c.engine + " not needed" : ""].filter(Boolean).join(", ") + ")" : ""));
+      var sub = el("div", "sub", ready + " of " + applicable(c) + " mods ready to test" + (c.engine ? " (not counted: " + c.engine + " not needed)" : ""));
       card.appendChild(sub);
       var foot = el("div", "foot");
       foot.appendChild(stackBar(c));
@@ -926,7 +984,7 @@
       box.appendChild(row);
     });
     host.appendChild(box);
-    // native and engine mods are in no slice and no percentage; they stay listed (and filterable) here
+    // engine mods are in no slice and no percentage; they stay listed (and filterable) here
     var extra = UNCOUNTED.filter(function (k) { return c[k.key]; });
     if (extra.length) {
       var ub = el("div", "legendbox uncounted");
@@ -980,12 +1038,12 @@
     if (runs.length > 1) host.appendChild(sparkline(runs.slice().reverse()));
     var table = el("table");
     var thead = el("thead"), head = el("tr");
-    ["Date", "Connector", "Mods", "Ready", "Placeholder", "Missing", "Not needed", "Ready share", ""].forEach(function (h, i) { head.appendChild(el("th", i >= 2 && i <= 7 ? "num" : "", h)); });
+    ["Date", "Connector", "Mods", "Ready", "Placeholder", "Missing", "Ready share", ""].forEach(function (h, i) { head.appendChild(el("th", i >= 2 && i <= 6 ? "num" : "", h)); });
     thead.appendChild(head); table.appendChild(thead);
     var tb = el("tbody");
     (state.histAll ? runs : runs.slice(0, HISTORY_SHOWN)).forEach(function (r) {
       var c = r.counts, t = total(c), tr = el("tr");
-      [r.date, r.version || "-", t, (c.links || 0) + (c.soft || 0), c.stubs || 0, missingCount(c), c.obsolete || 0, rate(c).toFixed(1) + "%"].forEach(function (v, i) {
+      [r.date, r.version || "-", t, (c.links || 0) + (c.soft || 0), c.stubs || 0, missingCount(c), rate(c).toFixed(1) + "%"].forEach(function (v, i) {
         tr.appendChild(el("td", i >= 2 ? "num" : "", String(v)));
       });
       var td = el("td"); td.appendChild(stackBar(c)); tr.appendChild(td);
@@ -1249,9 +1307,9 @@
   }
 
   function boot(res) {
-    state.all = merge(res[0].mods || [], res[1].reports || []);
+    state.all = merge(withoutPackResults(res[0].mods || []), res[1].reports || []);
     state.all.forEach(function (m) { m.nn = norm(m.name); m.low = m.name.toLowerCase(); });
-    state.runs = res[2].runs || [];
+    state.runs = withoutSkipped(withoutLocalRuns(res[2].runs || []));
     // 1.7.2 has no section of its own: its jars run on the 1.7.10 layer, so its probe runs show under 1.7.10 as a separate jar population
     state.runs.forEach(function (r) { if (r.mc === "1.7.2") { r.mc = "1.7.10"; r.source = (r.source || "local") + "-1.7.2"; } });
     state.res = (res[3] && res[3].runs) || {};
@@ -1267,6 +1325,6 @@
     renderRoute();
   }
 
-  if (window.LC_TEST) { window.LC_TEST.merge = merge; window.LC_TEST.state = state; } // tools/compat/test_site_merge.js
+  if (window.LC_TEST) { window.LC_TEST.merge = merge; window.LC_TEST.state = state; window.LC_TEST.sourcesOf = sourcesOf; window.LC_TEST.withoutLocalRuns = withoutLocalRuns; window.LC_TEST.withoutPackResults = withoutPackResults; window.LC_TEST.withoutSkipped = withoutSkipped; } // tools/compat/test_site_merge.js
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
 })();

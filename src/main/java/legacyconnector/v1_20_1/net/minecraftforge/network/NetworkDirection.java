@@ -3,7 +3,7 @@ package legacyconnector.v1_20_1.net.minecraftforge.network;
 import net.neoforged.fml.LogicalSide;
 
 /** Forge 1.20.1's packet directions. */
-public enum NetworkDirection {
+public enum NetworkDirection implements INetworkDirection<NetworkDirection> {
     PLAY_TO_SERVER(LogicalSide.SERVER),
     PLAY_TO_CLIENT(LogicalSide.CLIENT),
     LOGIN_TO_SERVER(LogicalSide.SERVER),
@@ -34,6 +34,15 @@ public enum NetworkDirection {
 
     public static NetworkDirection valueOf(int ordinal) {
         return values()[ordinal];
+    }
+
+    /** Forge 48 (1.20.2) and later: the buffer holds the whole packet, a channel's message index first. */
+    @SuppressWarnings("unchecked")
+    public <T extends ICustomPacket<?>> T buildPacket(net.minecraft.network.FriendlyByteBuf data, net.minecraft.resources.ResourceLocation channelName) {
+        byte[] wire = new byte[data.readableBytes()];
+        data.getBytes(data.readerIndex(), wire);
+        var payload = RawChannels.fromWire(channelName, wire);
+        return (T) RawChannels.raw(payload == null ? null : RawChannels.wrap(this, payload), data, channelName);
     }
 
     /**

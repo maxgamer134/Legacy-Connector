@@ -8,11 +8,12 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 /**
- * {@code System.out} and {@code System.err} as log lines while legacy coremods run. FML 1.7.10/1.12.2 did the same from launch
- * (TracingPrintStream), so legacy coremods print freely: ASM handlers list what they patched, dependency loaders and agents report
- * progress. Here they run in the loader phase, before Minecraft's bootstrap wraps the streams, and their raw text landed between the
- * structured log events a launcher reads from the console (Prism's log view stopped showing the game log). Each complete line becomes
- * an event of the {@code STDOUT} / {@code STDERR} logger instead. Minecraft's bootstrap replaces both streams later as usual.
+ * {@code System.out} and {@code System.err} as log lines, installed as soon as there is an old mod to load. Old FML did the same from
+ * launch (TracingPrintStream), so old mods and their coremods print freely and report their errors with {@code printStackTrace}.
+ * NeoForge 1.21.1 leaves the streams alone (its {@code Bootstrap} skips vanilla's wrapping), so that text reached the console only, not
+ * {@code latest.log}, and raw text between a launcher's structured log events stopped Prism's log view. Each complete line becomes an
+ * event of the {@code STDOUT} / {@code STDERR} logger, with the caller in front as FML wrote it. One line of code that prints more than
+ * {@value #LIMIT} lines in ten seconds has the rest of those ten seconds left out.
  *
  * <p>A log4j appender always writes to the original stream. One configured before this holds that stream already. One configured
  * after it (log4j's configuration started again, or a second logger context, picks up {@code System.out} as it is then: this
@@ -20,12 +21,14 @@ import org.apache.logging.log4j.Logger;
  * same appender, which log4j drops as a recursive call: from then on the console, and a launcher's log view, showed only the
  * STDOUT and STDERR lines. Lines this wrapper logs itself pass through by the re-entrancy guard.
  */
-final class LegacyStdout {
+public final class LegacyStdout {
+    static final int LIMIT = 500;
+    private static final long WINDOW_NANOS = 10_000_000_000L;
     private static boolean installed;
 
     private LegacyStdout() {}
 
-    static synchronized void install() {
+    public static synchronized void install() {
         if (installed) return;
         installed = true;
         try {
@@ -108,6 +111,8 @@ final class LegacyStdout {
         private final Logger logger;
         private final boolean error;
         private final ThreadLocal<ByteArrayOutputStream> line = ThreadLocal.withInitial(ByteArrayOutputStream::new);
+        /** Per printing line of code: the start of its window and the lines logged in it. */
+        private final java.util.Map<String, long[]> sites = new java.util.concurrent.ConcurrentHashMap<>();
 
         LineLogger(PrintStream original, Logger logger, boolean error) {
             this.original = original;
@@ -154,12 +159,39 @@ final class LegacyStdout {
             boolean[] busy = LOGGING.get();
             busy[0] = true;
             try {
+                String site = caller();
+                int count = count(site);
+                if (count > LIMIT + 1) return;
+                if (count > LIMIT) text = "more than " + LIMIT + " lines in ten seconds from here, the next ones are left out";
+                if (!site.isEmpty()) text = "[" + site + "]: " + text;
                 if (error) logger.error(text);
                 else logger.info(text);
             } catch (RuntimeException | LinkageError e) {
                 original.println(text);
             } finally {
                 busy[0] = false;
+            }
+        }
+
+        /** The code that printed: the first frame outside this class and the JDK ({@code printStackTrace} is {@code Throwable}'s). */
+        private static String caller() {
+            return WALKER.walk(frames -> frames.filter(f -> {
+                String c = f.getClassName();
+                String own = LegacyStdout.class.getName();
+                return !c.equals(own) && !c.startsWith(own + "$") && !c.startsWith("java.") && !c.startsWith("jdk.") && !c.startsWith("sun.");
+            }).findFirst().map(f -> f.getClassName() + ":" + f.getMethodName() + ":" + f.getLineNumber()).orElse(""));
+        }
+
+        /** How many lines this site has printed in its current window, this one included. */
+        private int count(String site) {
+            long now = System.nanoTime();
+            long[] window = sites.computeIfAbsent(site, s -> new long[] {now, 0});
+            synchronized (window) {
+                if (now - window[0] >= WINDOW_NANOS) {
+                    window[0] = now;
+                    window[1] = 0;
+                }
+                return (int) Math.min(Integer.MAX_VALUE, ++window[1]);
             }
         }
 

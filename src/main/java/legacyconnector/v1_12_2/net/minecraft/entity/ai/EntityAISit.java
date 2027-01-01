@@ -38,5 +38,6 @@ public class EntityAISit extends EntityAIBase {
 
     public void setSitting(boolean sitting) {
         this.isSitting = sitting;
+        if (tameable != null) org.kylebeep.legacyconnector.v1_12_2.entity.MixedViews1122.sitOrder(tameable, sitting);
     }
 }
