@@ -67,6 +67,27 @@ public final class LegacyFakePlayers {
         return making.apply(level, profile);
     }
 
+    /** How a fake player of a mod's was made, so that the object the mod keeps can go on in another world after its own was left. */
+    public record Again(GameProfile profile, boolean own, net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> dimension) {
+        /** Another one like it, for the same object. */
+        public FakePlayer in(ServerLevel level) {
+            return own ? LegacyFakePlayers.own(level, profile) : LegacyFakePlayers.made(level, profile);
+        }
+
+        /** The level like the one that was left, on the thread of a running server; else null. */
+        public ServerLevel level() {
+            var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
+            if (server == null || !server.isRunning() || !server.isSameThread()) return null;
+            var level = server.getLevel(dimension);
+            return level != null ? level : server.overworld();
+        }
+    }
+
+    /** What {@code modern} was made as, or null when it is no fake player of a mod's. */
+    public static Again again(net.minecraft.world.entity.Entity modern) {
+        return modern instanceof Made made ? new Again(made.getGameProfile(), modern instanceof Own, made.level().dimension()) : null;
+    }
+
     /** A fake player behind the object a mod holds: what a class of the mod's own overrides is asked of that object ({@link PlayerCalls}). */
     public abstract static class Made extends FakePlayer {
         private volatile PlayerCalls calls;

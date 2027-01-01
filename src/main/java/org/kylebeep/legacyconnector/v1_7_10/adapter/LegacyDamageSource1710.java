@@ -30,6 +30,15 @@ public final class LegacyDamageSource1710 extends DamageSource {
         return legacy;
     }
 
+    /**
+     * Only damage with an attacker threw its victim back, away from that one (EntityLivingBase.attackEntityFrom). Today every damage outside the tag does, in a
+     * random direction when nobody did it: a falling anvil, a mod's own poison or electricity.
+     */
+    @Override
+    public boolean is(net.minecraft.tags.TagKey<net.minecraft.world.damagesource.DamageType> tag) {
+        return tag == net.minecraft.tags.DamageTypeTags.NO_KNOCKBACK ? getEntity() == null : super.is(tag);
+    }
+
     /** The legacy source's own answer ({@code isDifficultyScaled}), whatever the picked type says: whether a player takes more of it on hard and less on easy. */
     @Override
     public boolean scalesWithDifficulty() {

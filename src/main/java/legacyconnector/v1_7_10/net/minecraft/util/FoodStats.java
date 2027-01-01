@@ -82,6 +82,15 @@ public class FoodStats {
         mcc$food = last;
     }
 
+    /** Another player of the game stands behind the object again: its food data takes the numbers. A mod's own food data stays. */
+    public final void mcc$entered(net.minecraft.world.food.FoodData game) {
+        if (mcc$food.getClass() != net.minecraft.world.food.FoodData.class) return;
+        net.minecraft.nbt.CompoundTag now = new net.minecraft.nbt.CompoundTag();
+        mcc$food.addAdditionalSaveData(now);
+        game.readAdditionalSaveData(now);
+        mcc$food = game;
+    }
+
     public FoodData mcc$modern() {
         return mcc$food;
     }

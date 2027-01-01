@@ -541,8 +541,12 @@ public final class ItemCallbacks {
         ItemStack view = ItemStack.mcc$wrap(stack);
         if (view != null) view.mcc$resetWear();
         ItemStack r = view == null ? null : legacy.getContainerItem(view);
-        // Forge: a damageable remainder worn past its maximum is used up
-        return r == null || r.mcc$brokenByCrafting() ? net.minecraft.world.item.ItemStack.EMPTY : r.mcc$modern().copy();
+        if (r == null) return net.minecraft.world.item.ItemStack.EMPTY;
+        if (!r.mcc$brokenByCrafting()) return r.mcc$modern().copy();
+        // Forge: a damageable remainder worn past its maximum is used up, and the mods hear of it from whoever takes the result
+        Player crafter = net.neoforged.neoforge.common.CommonHooks.getCraftingPlayer();
+        if (crafter != null) legacyconnector.v1_7_10.net.minecraftforge.event.ForgeEventFactory.onPlayerDestroyItem(player(crafter), r);
+        return net.minecraft.world.item.ItemStack.EMPTY;
     }
 
     static boolean hasRemainder(Item legacy, net.minecraft.world.item.ItemStack stack) {

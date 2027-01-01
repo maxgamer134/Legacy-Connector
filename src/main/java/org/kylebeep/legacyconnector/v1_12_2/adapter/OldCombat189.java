@@ -14,7 +14,17 @@ public final class OldCombat189 {
 
     /** Whether the item is a 1.8 mod's and the player wants the old combat: a class of the mod's, or one of the game's that the mod registered. */
     public static boolean fights(Item item) {
-        if (LegacyConfig.modernWeaponCombat() || item == null) return false;
+        return !LegacyConfig.modernWeaponCombat() && made(item);
+    }
+
+    /** Whether a mob's sword lacks the point 1.9 took off for the cooldown ({@code ItemSword.mcc$oldPoint}). */
+    public static boolean loweredSword(net.minecraft.world.item.ItemStack tool) {
+        return LegacyConfig.modernWeaponCombat() && tool.getItem() instanceof Legacy1122Item item
+                && item.legacy() instanceof legacyconnector.v1_12_2.net.minecraft.item.ItemSword sword && made(sword);
+    }
+
+    private static boolean made(Item item) {
+        if (item == null) return false;
         if (LegacyCallers.sourceVersion(item.getClass()).startsWith("1.8")) return true;
         var name = item.getRegistryName();
         return name != null && Assets1122.source189(name.getNamespace());

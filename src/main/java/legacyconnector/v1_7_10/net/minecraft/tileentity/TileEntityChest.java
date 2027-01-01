@@ -72,7 +72,7 @@ public class TileEntityChest extends TileEntity implements IInventory {
             if (!level.isClientSide && level.getChunkSource().getChunkNow(r.getBlockPos().getX() >> 4, r.getBlockPos().getZ() >> 4) == null) return;
         }
         if (chestContents.length != mcc$inv.getContainerSize()) chestContents = new ItemStack[mcc$inv.getContainerSize()];
-        for (int i = 0; i < chestContents.length; i++) chestContents[i] = ItemStack.mcc$wrap(mcc$inv.getItem(i));
+        for (int i = 0; i < chestContents.length; i++) chestContents[i] = ItemStack.mcc$inSlot(mcc$inv.getItem(i));
         mcc$seen = chestContents.clone();
     }
 

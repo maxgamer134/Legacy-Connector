@@ -189,4 +189,62 @@ class OldAnswers1710Test {
         assertEquals(8.0F, ItemCallbacks.attackDamageBonus((Item) OldMods.make("1.4.7", OldAnswers1710.Bane.class), null, null));
         assertEquals(9.0F, ItemCallbacks.attackDamageBonus(new OldAnswers1710.Bane(), null, null));
     }
+
+    /** A mob that holds one gets the point back that the cooldown costs a player. */
+    @Test
+    void aSwordOf16AndNewerIsLoweredForThePlayer() throws Exception {
+        assertTrue(ItemBridge.loweredSword(registered(new OldAnswers1710.Sword())));
+        assertFalse(ItemBridge.loweredSword(registered((Item) OldMods.make("1.4.7", OldAnswers1710.Sword.class))), "that one counts at the hit");
+        assertFalse(ItemBridge.loweredSword(registered(new OldAnswers1710.Pick())));
+        assertFalse(ItemBridge.loweredSword(new ItemStack(net.minecraft.world.item.Items.IRON_SWORD)));
+        assertFalse(ItemBridge.loweredSword(ItemStack.EMPTY));
+    }
+
+    public static final class Destroyed {
+        final List<Integer> damages = new java.util.ArrayList<>();
+
+        @legacyconnector.v1_7_10.cpw.mods.fml.common.eventhandler.SubscribeEvent
+        public void on(legacyconnector.v1_7_10.net.minecraftforge.event.entity.player.PlayerDestroyItemEvent e) {
+            damages.add(e.original.getItemDamage());
+        }
+    }
+
+    /** SlotCrafting.onPickupFromSlot: an ingredient past its maximum is gone, and the mods are told with the worn one. */
+    @Test
+    void anIngredientThatWearsOutWhileCraftingIsTold() throws Exception {
+        var file = new Tools1710.File();
+        var fresh = registered(file);
+        var worn = fresh.copy();
+        legacyconnector.v1_7_10.net.minecraft.item.ItemStack.mcc$wrap(worn).setItemDamage(3);
+        var player = AServerPlayer.of(BlocksLevel.of(Map.of()).withServer(), GameType.SURVIVAL);
+        var heard = new Destroyed();
+        legacyconnector.v1_7_10.net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(heard);
+        try {
+            assertTrue(ItemCallbacks.remainder(file, worn).isEmpty());
+            assertEquals(List.of(), heard.damages, "nobody crafts");
+            net.neoforged.neoforge.common.CommonHooks.setCraftingPlayer(player);
+            assertEquals(1, ItemCallbacks.remainder(file, fresh).getCount());
+            assertEquals(List.of(), heard.damages, "it is worn by one");
+            assertTrue(ItemCallbacks.remainder(file, worn).isEmpty());
+            assertEquals(List.of(4), heard.damages);
+        } finally {
+            net.neoforged.neoforge.common.CommonHooks.setCraftingPlayer(null);
+            legacyconnector.v1_7_10.net.minecraftforge.common.MinecraftForge.EVENT_BUS.unregister(heard);
+        }
+    }
+
+    /** A bow's last shot: destroyCurrentEquippedItem told of it, and the modern game tells once more when the use ends. */
+    @Test
+    void aStackUsedUpInUseIsToldOnce() throws Exception {
+        var player = AServerPlayer.of(BlocksLevel.of(Map.of()).withWorldData().withServer(), GameType.SURVIVAL);
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(net.minecraft.world.item.Items.BOW));
+        player.startUsingItem(net.minecraft.world.InteractionHand.MAIN_HAND);
+        assertTrue(player.isUsingItem());
+        var old = (legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayer) org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge.wrap(player);
+        assertFalse(old.mcc$toldOfUsedUp());
+        old.destroyCurrentEquippedItem();
+        assertTrue(player.getMainHandItem().isEmpty());
+        assertTrue(old.mcc$toldOfUsedUp());
+        assertFalse(old.mcc$toldOfUsedUp(), "the next one is another");
+    }
 }

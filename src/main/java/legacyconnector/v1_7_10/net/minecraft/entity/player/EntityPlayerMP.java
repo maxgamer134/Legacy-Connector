@@ -108,6 +108,12 @@ public class EntityPlayerMP extends EntityPlayer implements legacyconnector.v1_7
         mcc$manager = null;
     }
 
+    @Override
+    protected void mcc$entered(net.minecraft.world.entity.Entity modern) {
+        super.mcc$entered(modern);
+        mcServer = MinecraftServer.mcc$wrap(((ServerPlayer) modern).server);
+    }
+
     public ServerPlayer mcc$serverPlayer() {
         return (ServerPlayer) mcc$entity;
     }

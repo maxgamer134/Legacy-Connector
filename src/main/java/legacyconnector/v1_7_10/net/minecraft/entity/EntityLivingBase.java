@@ -585,14 +585,16 @@ public abstract class EntityLivingBase extends Entity {
             net.minecraft.world.item.ItemStack last = mcc$previousModern[i];
             if (last != null && net.minecraft.world.item.ItemStack.matches(last, modern)) continue;
             mcc$previousModern[i] = modern.copy();
-            ItemStack current = ItemStack.mcc$wrap(modern);
+            ItemStack current = ItemStack.mcc$inSlot(modern);
             previousEquipment[i] = current == null ? null : current.copy();
         }
     }
 
     public ItemStack getEquipmentInSlot(int slot) {
         if (mcc$entity == null) return null;
-        return org.kylebeep.legacyconnector.v1_7_10.bridge.ModelHookArmor.seen(ItemStack.mcc$wrap(mcc$living().getItemBySlot(mcc$slot(slot))), slot - 1);
+        // the held item may be at 0 while its own code runs; armour the game wore out is gone
+        var modern = mcc$living().getItemBySlot(mcc$slot(slot));
+        return org.kylebeep.legacyconnector.v1_7_10.bridge.ModelHookArmor.seen(slot == 0 ? ItemStack.mcc$wrap(modern) : ItemStack.mcc$inSlot(modern), slot - 1);
     }
 
     /** {@code getCurrentArmor(slot)}, 0 the boots: 1.7.10 has it on EntityLiving, up to 1.5.2 every living thing had it. */

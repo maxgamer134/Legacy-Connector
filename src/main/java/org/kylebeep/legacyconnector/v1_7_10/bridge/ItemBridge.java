@@ -1587,6 +1587,17 @@ public final class ItemBridge {
         return 0.0F;
     }
 
+    /** Whether the stack is a sword of 1.6 or newer registered one point below what its mod gave it ({@link #properties}; for older ones see {@link #heldByMobBonus}). */
+    public static boolean loweredSword(net.minecraft.world.item.ItemStack tool) {
+        if (!(tool.getItem() instanceof org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyItemHolder holder)
+                || !(holder.legacyItem() instanceof legacyconnector.v1_7_10.net.minecraft.item.ItemSword sword)
+                || legacyconnector.v1_6_4.net.minecraft.util.Ids.madeBefore16(sword) || Double.isNaN(legacyAttackSpeed(sword))) return false;
+        for (var e : tool.getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS, net.minecraft.world.item.component.ItemAttributeModifiers.EMPTY).modifiers()) {
+            if (e.modifier().is(net.minecraft.world.item.Item.BASE_ATTACK_DAMAGE_ID)) return true;
+        }
+        return false;
+    }
+
     /** Asks the legacy item which subtypes exist ({@code getSubItems}); always includes 0. */
     private static void registerIconsForDiscovery(Item item) {
         // the maps are thrown away: what the icons subscribe is replaced by the atlas's own (ReflectiveEventBus.IconPass)

@@ -155,6 +155,7 @@ public final class ItemStack {
         // A stack of size 0 is the empty modern stack, which has no damage: mods that name their subtypes build "new ItemStack(block, 0, meta)" keys
         // for LanguageRegistry.addName (Xycraft), and every subtype got the damage 0 name.
         if (count <= 0 && meta > 0) mcc$emptiedMeta = meta;
+        mcc$countedOut = count <= 0;
         if (item != null && count > 0 && mcc$stack.isEmpty()) {
             ItemBridge.noteNoModernItem(item, meta);
             mcc$bare = mcc$stack;
@@ -218,6 +219,27 @@ public final class ItemStack {
             recent[at + 1] = view;
         }
         return view;
+    }
+
+    /**
+     * Whether old code made this stack a stack of 0 itself (counted down, or made with no items). 1.7.10 left such a stack where it was until the code that
+     * counted put null there; a stack the game itself used up was gone at once.
+     */
+    private boolean mcc$countedOut;
+
+    /** Whether the game used this stack up: in 1.7.10 the slot it lay in was empty then. */
+    public boolean mcc$usedUpByGame() {
+        return !mcc$countedOut && mcc$deferredItem == null && !mcc$hasNoModernItem() && mcc$stack != null
+                && mcc$stack != net.minecraft.world.item.ItemStack.EMPTY && mcc$stack.isEmpty();
+    }
+
+    /**
+     * What old code finds in a slot the game keeps (a chest, a crafting grid, armour): {@link #mcc$wrap}, but nothing for a stack the game used up. The modern
+     * game leaves the used-up stack in the slot, and whoever had seen it before found a stack of 0 there.
+     */
+    public static ItemStack mcc$inSlot(net.minecraft.world.item.ItemStack modern) {
+        ItemStack view = mcc$wrap(modern);
+        return view != null && view.mcc$usedUpByGame() ? null : view;
     }
 
     /** What a stack used up to 0 was: a view of a copy, counted down, that still knows its item, damage and tag. */
@@ -315,6 +337,7 @@ public final class ItemStack {
     }
 
     public void mcc$setCount(int count) {
+        mcc$countedOut = count <= 0;
         if (mcc$hasNoModernItem()) {
             mcc$bareCount = count;
             return;

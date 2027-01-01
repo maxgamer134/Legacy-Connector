@@ -189,6 +189,7 @@ public abstract class EntityPlayer extends EntityLivingBase implements legacycon
     }
 
     public Player mcc$player() {
+        if (mcc$entity == null) mcc$goOn();
         return (Player) mcc$entity;
     }
 
@@ -199,6 +200,15 @@ public abstract class EntityPlayer extends EntityLivingBase implements legacycon
         capabilities.mcc$left();
         mcc$food.mcc$left();
         mcc$inventoryContainer = null;
+    }
+
+    @Override
+    protected void mcc$entered(net.minecraft.world.entity.Entity modern) {
+        super.mcc$entered(modern);
+        Player player = (Player) modern;
+        inventory.mcc$entered(player.getInventory());
+        capabilities.mcc$entered(player);
+        mcc$food.mcc$entered(player.getFoodData());
     }
 
     // ------------------------------------------------------------------ cloak and camera bob (capes drawn by mods follow the player with these)
@@ -409,6 +419,16 @@ public abstract class EntityPlayer extends EntityLivingBase implements legacycon
         modern.getInventory().setItem(modern.getInventory().selected, net.minecraft.world.item.ItemStack.EMPTY);
         // the game's own event: EventBridge1710 hands it to 1.7.10 mods, and the mods of the other versions hear it too
         if (!original.isEmpty()) net.neoforged.neoforge.event.EventHooks.onPlayerDestroyItem(modern, original, net.minecraft.world.InteractionHand.MAIN_HAND);
+        if (modern.isUsingItem() && destroyed != null && destroyed.mcc$modern() == modern.getUseItem()) mcc$toldOf = modern.getUseItem();
+    }
+
+    /** The stack in use the mods were told of already; the game tells of it once more when the use ends (a bow's last shot), 1.7.10 did not. */
+    private net.minecraft.world.item.ItemStack mcc$toldOf;
+
+    public boolean mcc$toldOfUsedUp() {
+        var told = mcc$toldOf;
+        mcc$toldOf = null;
+        return told != null && mcc$entity instanceof net.minecraft.world.entity.player.Player modern && modern.isUsingItem() && modern.getUseItem() == told;
     }
 
     public ItemStack getCurrentArmor(int slot) {
