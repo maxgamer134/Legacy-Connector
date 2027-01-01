@@ -28,6 +28,15 @@ class ClientGaps1192TablesTest {
         assertTrue(Mc1201Tables.get().calls.get("com/mojang/blaze3d/systems/RenderSystem.setProjectionMatrix(Lorg/joml/Matrix4f;)V") == null);
     }
 
+    /** Up to 1.20.1 an atlas that was not stitched yet answered null: every source version goes through a helper that does. */
+    @Test
+    void anAtlasIsAskedForASpriteThroughTheLayerInEveryVersion() {
+        String key = "net/minecraft/client/renderer/texture/TextureAtlas.getSprite(Lnet/minecraft/resources/ResourceLocation;)Lnet/minecraft/client/renderer/texture/TextureAtlasSprite;";
+        for (String v : new String[] { "1.14.4", "1.16.5" }) assertEquals("atlasSprite", Mc1201Tables.forSource(v).calls.get(key).helperName(), v);
+        for (String v : new String[] { "1.18.2", "1.19.2" }) assertEquals(CG, Mc1201Tables.forSource(v).calls.get(key).helper(), v);
+        assertEquals(CG, Mc1201Tables.get().calls.get(key).helper());
+    }
+
     @Test
     void stageDefaultsAndBridgesAreInTheChain() {
         Mc1201Tables t = Mc1201Tables.forSource("1.19.2");

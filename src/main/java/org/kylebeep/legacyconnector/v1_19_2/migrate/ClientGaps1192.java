@@ -428,21 +428,14 @@ public final class ClientGaps1192 {
     // --- END ATM8 client gaps
 
     /**
-     * {@code TextureAtlas.getSprite(name)} up to 1.19.2: an atlas that was not stitched yet answered null (its sprite map was empty), mods looked sprites up
-     * in {@code TextureStitchEvent.Pre} and kept them until {@code Post} refreshed them (Blood Magic's rune and altar sprites). 1.19.3 throws "Tried to
+     * {@code TextureAtlas.getSprite(name)} up to 1.20.1: an atlas that was not stitched yet answered null (its sprite map was empty), mods looked sprites up
+     * in {@code TextureStitchEvent.Pre} and kept them until {@code Post} refreshed them (Blood Magic's rune and altar sprites). 1.20.2 throws "Tried to
      * lookup sprite, but atlas is not initialized" there; this answers null in that case and the sprite (or the missing sprite) otherwise.
      */
     public static net.minecraft.client.renderer.texture.TextureAtlasSprite getSprite(net.minecraft.client.renderer.texture.TextureAtlas atlas,
             net.minecraft.resources.ResourceLocation name) {
         // while models bake, the bake's own sprite: the atlas's is installed after the bake (null on the first load, the last pack's on a reload)
-        if (org.kylebeep.legacyconnector.v1_20_1.migrate.BakeTextures.current() != null) {
-            return org.kylebeep.legacyconnector.v1_20_1.migrate.BakeTextures.atlasSprite(atlas, name);
-        }
-        try {
-            return atlas.getSprite(name);
-        } catch (IllegalStateException notStitched) {
-            return null;
-        }
+        return org.kylebeep.legacyconnector.v1_20_1.migrate.BakeTextures.atlasSprite(atlas, name);
     }
 
     /**
