@@ -342,27 +342,39 @@ public class EntityRenderer implements legacyconnector.v1_7_10.net.minecraft.cli
     public float fovModifierHandPrev;
 
     public static float mcc$get$fovModifierHand(EntityRenderer e) {
-        return mcc$zoom("fov");
+        return mcc$zoom(e, 0, "fov");
     }
 
     public static void mcc$set$fovModifierHand(EntityRenderer e, float value) {
-        mcc$zoom("fov", value);
+        mcc$zoom(e, 0, "fov", value);
     }
 
     public static float mcc$get$fovModifierHandPrev(EntityRenderer e) {
-        return mcc$zoom("oldFov");
+        return mcc$zoom(e, 1, "oldFov");
     }
 
     public static void mcc$set$fovModifierHandPrev(EntityRenderer e, float value) {
-        mcc$zoom("oldFov", value);
+        mcc$zoom(e, 1, "oldFov", value);
     }
 
-    private static float mcc$zoom(String field) {
+    /** The counters of a renderer that is not in use (a mod changed it for another), else null. */
+    private static float[] mcc$keptZoom(EntityRenderer e) {
+        return e == null ? null : org.kylebeep.legacyconnector.client.RendererZoom.kept(e, e.getClass() != EntityRenderer.class);
+    }
+
+    private static float mcc$zoom(EntityRenderer e, int place, String field) {
+        float[] kept = mcc$keptZoom(e);
+        if (kept != null) return kept[place];
         return org.kylebeep.legacyconnector.v1_12_2.client.Fields1122.get(net.minecraft.client.renderer.GameRenderer.class,
                 net.minecraft.client.Minecraft.getInstance().gameRenderer, field) instanceof Float f ? f : 1.0F;
     }
 
-    private static void mcc$zoom(String field, float value) {
+    private static void mcc$zoom(EntityRenderer e, int place, String field, float value) {
+        float[] kept = mcc$keptZoom(e);
+        if (kept != null) {
+            kept[place] = value;
+            return;
+        }
         org.kylebeep.legacyconnector.v1_12_2.client.Fields1122.set(net.minecraft.client.renderer.GameRenderer.class,
                 net.minecraft.client.Minecraft.getInstance().gameRenderer, field, value);
     }

@@ -45,6 +45,11 @@ public final class LegacyRendererOverrides {
         return legacyconnector.v1_7_10.net.minecraft.client.Minecraft.getMinecraft();
     }
 
+    /** The renderer a mod put in the place of the game's, or null. */
+    public static Object replacedRenderer() {
+        return overriddenRenderer();
+    }
+
     /** Whether the renderer object is a mod's subclass (it replaced the game's). */
     private static EntityRenderer overriddenRenderer() {
         if (!present()) return null;
