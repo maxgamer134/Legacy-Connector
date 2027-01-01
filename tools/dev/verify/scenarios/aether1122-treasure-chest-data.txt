@@ -8,7 +8,7 @@ failures: all
 wait 40
 cmd /gamemode creative @s
 cmd /gamerule doMobSpawning false
-cmd /tp @s 0.5 -60 0.5 0 35
+cmd /tp @s 0.5 -60 0.5 0 25
 cmd /setblock 0 -60 3 aether_legacy:treasure_chest
 cmd /setblock 3 -60 3 aether_legacy:treasure_chest
 wait 20
@@ -23,7 +23,7 @@ wait 100
 expect within 30 ^kinds 1 0 locked false true$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var L=server.overworld();var a=L.getBlockEntity(new (Java.type('net.minecraft.core.BlockPos'))(0,-60,3)).legacy(),b=L.getBlockEntity(new (Java.type('net.minecraft.core.BlockPos'))(3,-60,3)).legacy();return 'kinds '+a.getKind()+' '+b.getKind()+' locked '+a.isLocked()+' '+b.isLocked();}catch(e){return 'error '+e;}}})).get()
 # the client has what the original sent with the chunk: nothing of the chest's own
 expect within 30 ^client kinds 0 0 locked false false$ :: (function(){var L=mc.level;var a=L.getBlockEntity(new (Java.type('net.minecraft.core.BlockPos'))(0,-60,3)).legacy(),b=L.getBlockEntity(new (Java.type('net.minecraft.core.BlockPos'))(3,-60,3)).legacy();return 'client kinds '+a.getKind()+' '+b.getKind()+' locked '+a.isLocked()+' '+b.isLocked();})()
-cmd /tp @s 0.5 -60 0.5 0 35
+cmd /tp @s 0.5 -60 0.5 0 25
 wait 20
 use
 wait 30
