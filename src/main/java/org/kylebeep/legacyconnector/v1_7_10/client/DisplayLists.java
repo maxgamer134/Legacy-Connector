@@ -256,6 +256,7 @@ public final class DisplayLists {
     public static boolean recordBind(ResourceLocation texture, boolean cached, Runnable bind) {
         Recording r = RECORDING.get();
         if (r == null) return false;
+        if (texture != null) return false; // control: a bind by name is done at once and not kept
         if (cached && texture != null && texture.equals(r.bound)) return !r.execute;
         r.bound = texture;
         r.actions.add(bind);

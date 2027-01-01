@@ -1402,7 +1402,7 @@ public final class RenderContext {
     }
 
     public static void setSheet(String path) {
-        if (DisplayLists.recording() && DisplayLists.record(() -> setSheet(path))) return; // goes with the bind before it
+        // control: not kept either
         st().sheet = path;
     }
 
