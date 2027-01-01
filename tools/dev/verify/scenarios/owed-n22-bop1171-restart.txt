@@ -1,6 +1,8 @@
 # Biomes O' Plenty 1.17.1, its world type, across a restart of the game (owed branch n22): the world made again from its file gives every place the biomes
 # it gave before. Places A (25 Overworld and 9 Nether chunks) are made before the restart; of places B the type's biome source is only asked. After the
 # restart A is read again from disk, and B is made new and must have the biomes the source named before. Four places a chunk at y 64.
+# The mod keeps the variants of a biome (rainforest: cliffs, floodplain) in a hash map of objects without a hash of their own, so Java orders them anew at
+# each start and the same draw can take the other one; the original does the same. Such a place counts as the same and is told ("other variant").
 # The Nether has the mod's biomes in both sets; without the change the type's own Nether is not in its world preset and has none.
 mods: 1.17.1 BiomesOPlenty-1.17.1
 world: minecraft:biomesoplenty
@@ -79,6 +81,7 @@ js lcS(function(){var m=null;lcRows.push(['B','nether',3250,3430,m?m.was:'-',m?m
 js lcS(function(){var m=null;lcRows.push(['B','nether',3340,3430,m?m.was:'-',m?m.biomes:'-',lcAsk('nether',3340,3430)].join(' '));return lcRows[lcRows.length-1];})
 js lcS(function(){var m=null;lcRows.push(['B','nether',3430,3430,m?m.was:'-',m?m.biomes:'-',lcAsk('nether',3430,3430)].join(' '));return lcRows[lcRows.length-1];})
 js lcBefore=function(set,d){var n=0,fresh=0,mod=0,agree=0;for(var r of lcRows){var a=r.split(' ');if(a[0]!=set||a[1]!=d)continue;n++;if(a[4]=='minecraft:empty')fresh++;if(a[5]==a[6])agree++;if(a[6].indexOf('biomesoplenty:')>=0)mod++;}return 'BEFORE '+set+' '+d+' places '+n+' new '+fresh+' chunk as asked '+agree+' with mod biomes '+mod;};'ready'
+js lcLots=function(){var src=lcLevel('overworld').getChunkSource().getGenerator().getBiomeSource(),m=lcT('java.lang.Class').forName('biomesoplenty.init.ModBiomes',true,src.getClass().getClassLoader()).getField('subBiomes').get(null),o=[];for(var k of lcT('java.util.Arrays').asList(new (lcT('java.util.TreeSet'))(m.keySet()).toArray())){var l=[];for(var it=m.get(k).iterator();it.hasNext();){var s=it.next();l.push(String(s.getClass().getField('biome').get(s).location()));}if(l.length>1)o.push(l);}return o;};lcS(function(){return 'LOTS before '+JSON.stringify(lcLots());})
 expect ^BEFORE A overworld places 25 new 25 chunk as asked 25 with mod biomes [1-9]\d*$ :: lcBefore('A','overworld')
 expect ^BEFORE A nether places 9 new 9 chunk as asked 9 with mod biomes [1-9]$ :: lcBefore('A','nether')
 expect ^WRITTEN 68$ :: lcS(function(){lcT('java.nio.file.Files').writeString(lcFile(),lcRows.join('\n'));return 'WRITTEN '+lcRows.length;})
@@ -89,7 +92,9 @@ js lcT=Java.type;lcS=function(f){var o=['none'];server.executeBlocking(function(
 js lcLevel=function(d){return d=='nether'?server.getLevel(lcT('net.minecraft.world.level.Level').NETHER):server.overworld();};lcFile=function(){return server.getWorldPath(lcT('net.minecraft.world.level.storage.LevelResource').ROOT).resolve('lc-biomes.txt');};lcFour=function(cx,cz,f){var o=[];for(var dx of [0,2])for(var dz of [0,2])o.push(String(f((cx<<2)+dx,16,(cz<<2)+dz).unwrapKey().get().location()));return o.join(',');};lcAsk=function(d,cx,cz){var l=lcLevel(d),src=l.getChunkSource().getGenerator().getBiomeSource(),s=l.getChunkSource().randomState().sampler();return lcFour(cx,cz,function(x,y,z){return src.getNoiseBiome(x,y,z,s);});};lcMake=function(d,cx,cz){var l=lcLevel(d),was=String(l.getChunk(cx,cz,lcT('net.minecraft.world.level.chunk.status.ChunkStatus').EMPTY,true).getPersistedStatus()),c=l.getChunk(cx,cz);return {was:was,biomes:lcFour(cx,cz,function(x,y,z){return c.getNoiseBiome(x,y,z);})};};'ready'
 expect ^DIMS overworld [1-9]\d* nether [1-9]\d*$ :: lcS(function(){var o=[];for(var d of ['overworld','nether']){var n=0;for(var it=lcLevel(d).getChunkSource().getGenerator().getBiomeSource().possibleBiomes().iterator();it.hasNext();){if(String(it.next().unwrapKey().get().location()).indexOf('biomesoplenty:')==0)n++;}o.push(d+' '+n);}return 'DIMS '+o.join(' ');})
 js lcOld=String(lcT('java.nio.file.Files').readString(lcFile())).split('\n');lcGot={};'READ '+lcOld.length
-js lcAfter=function(i){return lcS(function(){var a=lcOld[i].split(' '),d=a[1],cx=+a[2],cz=+a[3],m=lcMake(d,cx,cz),ask=lcAsk(d,cx,cz),want=a[0]=='A'?a[5]:a[6],k=a[0]+' '+d,t=lcGot[k]||(lcGot[k]={n:0,fresh:0,chunk:0,asked:0,mod:0});t.n++;if(m.was=='minecraft:empty')t.fresh++;if(m.biomes==want)t.chunk++;else log.info('BIOMES DIFFER '+k+' '+cx+' '+cz+' was '+want+' is '+m.biomes);if(ask==a[6])t.asked++;else log.info('BIOMES ASKED DIFFER '+k+' '+cx+' '+cz+' was '+a[6]+' is '+ask+' chunk '+m.biomes);if(m.biomes.indexOf('biomesoplenty:')>=0)t.mod++;return k+' '+cx+' '+cz+' '+m.was+' '+m.biomes;});};lcTally=function(k){var t=lcGot[k];return t?'AFTER '+k+' places '+t.n+' new '+t.fresh+' chunk same '+t.chunk+' asked same '+t.asked+' with mod biomes '+t.mod:'nothing read';};'ready'
+js lcLots=function(){var src=lcLevel('overworld').getChunkSource().getGenerator().getBiomeSource(),m=lcT('java.lang.Class').forName('biomesoplenty.init.ModBiomes',true,src.getClass().getClassLoader()).getField('subBiomes').get(null),o=[];for(var k of lcT('java.util.Arrays').asList(new (lcT('java.util.TreeSet'))(m.keySet()).toArray())){var l=[];for(var it=m.get(k).iterator();it.hasNext();){var s=it.next();l.push(String(s.getClass().getField('biome').get(s).location()));}if(l.length>1)o.push(l);}return o;};lcAlike=function(x,y){var a=x.split(','),b=y.split(','),lots=lcLots(),n=0;for(var i=0;i<4;i++){if(a[i]==b[i])continue;var ok=false;for(var l of lots)if(l.indexOf(a[i])>=0&&l.indexOf(b[i])>=0)ok=true;if(!ok)return -1;n++;}return n;};'ready'
+js lcS(function(){return 'LOTS now '+JSON.stringify(lcLots());})
+js lcAfter=function(i){return lcS(function(){var a=lcOld[i].split(' '),d=a[1],cx=+a[2],cz=+a[3],m=lcMake(d,cx,cz),ask=lcAsk(d,cx,cz),want=a[0]=='A'?a[5]:a[6],k=a[0]+' '+d,t=lcGot[k]||(lcGot[k]={n:0,fresh:0,lot:0,chunk:0,asked:0,mod:0});t.n++;if(m.was=='minecraft:empty')t.fresh++;var c=lcAlike(m.biomes,want),q=lcAlike(ask,a[6]);if(c>=0){t.chunk++;t.lot+=c;}else log.info('BIOMES DIFFER '+k+' '+cx+' '+cz+' was '+want+' is '+m.biomes);if(q>=0){t.asked++;t.lot+=q;}else log.info('BIOMES ASKED DIFFER '+k+' '+cx+' '+cz+' was '+a[6]+' is '+ask+' chunk '+m.biomes);if(m.biomes.indexOf('biomesoplenty:')>=0)t.mod++;return k+' '+cx+' '+cz+' '+m.was+' '+m.biomes;});};lcTally=function(k){var t=lcGot[k];return t?'AFTER '+k+' places '+t.n+' new '+t.fresh+' chunk same '+t.chunk+' asked same '+t.asked+' with mod biomes '+t.mod+' other variant '+t.lot:'nothing read';};'ready'
 js lcAfter(0)
 js lcAfter(1)
 js lcAfter(2)
@@ -158,9 +163,9 @@ js lcAfter(64)
 js lcAfter(65)
 js lcAfter(66)
 js lcAfter(67)
-expect ^AFTER A overworld places 25 new 0 chunk same 25 asked same 25 with mod biomes [1-9]\d*$ :: lcTally('A overworld')
-expect ^AFTER A nether places 9 new 0 chunk same 9 asked same 9 with mod biomes [1-9]$ :: lcTally('A nether')
-expect ^AFTER B overworld places 25 new 25 chunk same 25 asked same 25 with mod biomes [1-9]\d*$ :: lcTally('B overworld')
-expect ^AFTER B nether places 9 new 9 chunk same 9 asked same 9 with mod biomes [1-9]$ :: lcTally('B nether')
+expect ^AFTER A overworld places 25 new 0 chunk same 25 asked same 25 with mod biomes [1-9]\d* other variant \d$ :: lcTally('A overworld')
+expect ^AFTER A nether places 9 new 0 chunk same 9 asked same 9 with mod biomes [1-9] other variant 0$ :: lcTally('A nether')
+expect ^AFTER B overworld places 25 new 25 chunk same 25 asked same 25 with mod biomes [1-9]\d* other variant \d$ :: lcTally('B overworld')
+expect ^AFTER B nether places 9 new 9 chunk same 9 asked same 9 with mod biomes [1-9] other variant 0$ :: lcTally('B nether')
 shot after-restart
 logabsent NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError|AbstractMethodError|VerifyError
