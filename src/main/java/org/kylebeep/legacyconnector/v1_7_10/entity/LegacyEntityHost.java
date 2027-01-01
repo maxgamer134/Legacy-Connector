@@ -144,6 +144,7 @@ public class LegacyEntityHost extends net.minecraft.world.entity.Entity implemen
             if (!level().isClientSide()) discard();
             return;
         }
+        if (stopped) return;
         // 1.7.10 removed a hook whose angler was gone (EntityFishHook.onUpdate); a mod's own onUpdate reads the angler without a check
         if (!level().isClientSide() && LegacyHookState.anglerless(legacy)) {
             discard();
@@ -155,7 +156,7 @@ public class LegacyEntityHost extends net.minecraft.world.entity.Entity implemen
             legacy.onUpdate();
             failedTicks = 0;
         } catch (RuntimeException | LinkageError e) {
-            if (LegacyHosts.tickFailed(this, legacy.getClass(), e, ++failedTicks)) discard();
+            if (LegacyHosts.tickFailed(this, legacy.getClass(), e, ++failedTicks)) stopped = true;
         } finally {
             ticked.mcc$endTick();
         }
@@ -163,6 +164,8 @@ public class LegacyEntityHost extends net.minecraft.world.entity.Entity implemen
     }
 
     private int failedTicks;
+    /** Every tick failed: no more in this session ({@link org.kylebeep.legacyconnector.core.StoppedTicks}). */
+    private boolean stopped;
 
     private static final ThreadLocal<Boolean> NAMING = ThreadLocal.withInitial(() -> false);
 

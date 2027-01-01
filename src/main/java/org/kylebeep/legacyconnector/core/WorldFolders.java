@@ -23,9 +23,23 @@ public final class WorldFolders {
             CompoundTag root = NbtIo.readCompressed(level, NbtAccounter.unlimitedHeap());
             if (!root.contains("Data", net.minecraft.nbt.Tag.TAG_COMPOUND)) return;
             root.getCompound("Data").putString("LevelName", shown);
-            NbtIo.writeCompressed(root, level);
+            write(root, level);
         } catch (IOException | RuntimeException e) {
             // the name stays
+        }
+    }
+
+    /**
+     * Writes a world's {@code level.dat} as the game does: into a file beside it, which then takes its place, and the one it replaces becomes
+     * {@code level.dat_old}. Written in place, a full disk or a crash in between leaves half a file.
+     */
+    public static void write(CompoundTag root, Path level) throws IOException {
+        Path part = Files.createTempFile(level.toAbsolutePath().getParent(), "level", ".dat");
+        try {
+            NbtIo.writeCompressed(root, part);
+            net.minecraft.Util.safeReplaceFile(level, part, level.resolveSibling("level.dat_old"));
+        } finally {
+            Files.deleteIfExists(part);
         }
     }
 

@@ -16,13 +16,13 @@ public class ChunkDataEvent extends ChunkEvent {
         return data;
     }
 
-    public static class Load extends ChunkDataEvent {
+    public static class Load extends ChunkDataEvent implements org.kylebeep.legacyconnector.core.ChunkReadGuard.Reads {
         public Load(Chunk chunk, NBTTagCompound data) {
             super(chunk, data);
         }
     }
 
-    public static class Save extends ChunkDataEvent {
+    public static class Save extends ChunkDataEvent implements org.kylebeep.legacyconnector.core.ChunkReadGuard.Writes {
         public Save(Chunk chunk, NBTTagCompound data) {
             super(chunk, data);
         }
