@@ -95,6 +95,50 @@ public final class ChemicalCompat {
         return left;
     }
 
+    /**
+     * {@code ChemicalUtils.extract(amount)} of 10.4: out of the tanks in their order, all of the chemical the first one gave; {@code empty} when nothing
+     * came out. As there, what the first tank gave is the stack that grows.
+     */
+    public static ChemicalStack extract(long amount, Action action, ChemicalStack empty, java.util.function.IntSupplier tanks,
+            it.unimi.dsi.fastutil.ints.Int2ObjectFunction<ChemicalStack> inTank, ExtractChemical extract) {
+        int count = tanks.getAsInt();
+        if (count == 1) return extract.extract(0, amount, action);
+        ChemicalStack out = empty;
+        long left = amount;
+        for (int tank = 0; tank < count; tank++) {
+            if (!out.isEmpty() && !isTypeEqual(out, inTank.get(tank))) continue;
+            ChemicalStack some = extract.extract(tank, left, action);
+            if (some.isEmpty()) continue;
+            left -= some.getAmount();
+            if (out.isEmpty()) out = some;
+            else out.grow(some.getAmount());
+            if (left == 0) break;
+        }
+        return out;
+    }
+
+    /** {@code ChemicalUtils.extract(stack)} of 10.4: as much as {@code stack} has, of its chemical only. */
+    public static ChemicalStack extract(ChemicalStack stack, Action action, ChemicalStack empty, java.util.function.IntSupplier tanks,
+            it.unimi.dsi.fastutil.ints.Int2ObjectFunction<ChemicalStack> inTank, ExtractChemical extract) {
+        int count = tanks.getAsInt();
+        if (count == 1) {
+            ChemicalStack there = inTank.get(0);
+            return there.isEmpty() || !isTypeEqual(there, stack) ? empty : extract.extract(0, stack.getAmount(), action);
+        }
+        ChemicalStack out = empty;
+        long left = stack.getAmount();
+        for (int tank = 0; tank < count; tank++) {
+            if (!isTypeEqual(stack, inTank.get(tank))) continue;
+            ChemicalStack some = extract.extract(tank, left, action);
+            if (some.isEmpty()) continue;
+            left -= some.getAmount();
+            if (out.isEmpty()) out = some;
+            else out.grow(some.getAmount());
+            if (left == 0) break;
+        }
+        return out;
+    }
+
     public static ChemicalStack emptyStack(IChemicalHandler handler) {
         return handler instanceof KindHandler k ? k.getEmptyStack() : ChemicalStack.EMPTY;
     }
@@ -143,5 +187,27 @@ public final class ChemicalCompat {
     public static void writeToPacket(ChemicalStack stack, FriendlyByteBuf buffer) {
         writeChemical(buffer, chemical(stack));
         if (!stack.isEmpty()) buffer.writeVarLong(stack.getAmount());
+    }
+
+    // ---- ChemicalUtils' own forms of them
+
+    /** {@code ChemicalUtils.writeChemicalStack}: whether there is one, then the stack. */
+    public static void writeChemicalStack(FriendlyByteBuf buffer, ChemicalStack stack) {
+        buffer.writeBoolean(!stack.isEmpty());
+        if (!stack.isEmpty()) writeToPacket(stack, buffer);
+    }
+
+    /** {@code ChemicalUtils.readGasStack} and the three others. */
+    public static ChemicalStack readChemicalStack(FriendlyByteBuf buffer) {
+        return buffer.readBoolean() ? readFromPacket(buffer) : ChemicalStack.EMPTY;
+    }
+
+    public static Chemical readChemicalFromNBT(CompoundTag nbt, Chemical empty, String key, java.util.function.Function<ResourceLocation, Chemical> byId) {
+        return nbt == null || nbt.isEmpty() ? empty : byId.apply(ResourceLocation.parse(nbt.getString(key)));
+    }
+
+    public static Chemical readChemicalFromRegistry(ResourceLocation id, Chemical empty, legacyconnector.v1_20_1.net.minecraftforge.registries.IForgeRegistry<Chemical> registry) {
+        Chemical found = id == null ? null : registry.getValue(id);
+        return found == null ? empty : found;
     }
 }

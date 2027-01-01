@@ -206,6 +206,47 @@ class ChemicalBridge1201Test {
     }
 
     @Test
+    void extractingKeepsToTheFirstChemicalInTheTanksOrder() {
+        for (Action action : Action.values()) {
+            var asked = new java.util.ArrayList<String>();
+            ChemicalStack[] in = {ChemicalStack.EMPTY, new ChemicalStack(gas, 3), new ChemicalStack(slurry, 8), new ChemicalStack(gas, 9), new ChemicalStack(gas, 5)};
+            ExtractChemical out = (tank, amount, how) -> {
+                asked.add(tank + " " + amount + " " + (how == action));
+                return in[tank].isEmpty() ? ChemicalStack.EMPTY : new ChemicalStack(in[tank].getChemical(), Math.min(amount, in[tank].getAmount()));
+            };
+            ChemicalStack none = new ChemicalStack(gas, 0);
+            ChemicalStack got = ChemicalCompat.extract(10, action, none, () -> 5, i -> in[i], out);
+            assertSame(gas, got.getChemical());
+            assertEquals(10, got.getAmount());
+            assertEquals(java.util.List.of("0 10 true", "1 10 true", "3 7 true"), asked, "the slurry is passed over, the last tank is not needed");
+            asked.clear();
+            got = ChemicalCompat.extract(new ChemicalStack(slurry, 20), action, none, () -> 5, i -> in[i], out);
+            assertSame(slurry, got.getChemical());
+            assertEquals(8, got.getAmount());
+            assertEquals(java.util.List.of("2 20 true"), asked, "only tanks with that chemical");
+            assertSame(none, ChemicalCompat.extract(new ChemicalStack(pigment, 1), action, none, () -> 5, i -> in[i], out));
+            asked.clear();
+            assertSame(none, ChemicalCompat.extract(new ChemicalStack(gas, 4), action, none, () -> 1, i -> in[2], out), "the only tank has another chemical");
+            assertEquals(java.util.List.of(), asked);
+            assertEquals(3, ChemicalCompat.extract(new ChemicalStack(gas, 4), action, none, () -> 1, i -> in[1], (tank, amount, how) -> out.extract(1, amount, how)).getAmount());
+        }
+    }
+
+    @Test
+    void aStackInAPacketSaysFirstWhetherThereIsOne() {
+        var buffer = new net.minecraft.network.FriendlyByteBuf(io.netty.buffer.Unpooled.buffer());
+        ChemicalCompat.writeChemicalStack(buffer, ChemicalStack.EMPTY);
+        assertEquals(1, buffer.readableBytes(), "one byte for nothing, as in 10.4");
+        assertTrue(ChemicalCompat.readChemicalStack(buffer).isEmpty());
+        CompoundTag nbt = new CompoundTag();
+        assertSame(slurry, ChemicalCompat.readChemicalFromNBT(nbt, slurry, "gasName", id -> gas), "nothing saved");
+        assertSame(slurry, ChemicalCompat.readChemicalFromNBT(null, slurry, "gasName", id -> gas));
+        nbt.putString("gasName", "mekanism:hydrogen");
+        assertSame(gas, ChemicalCompat.readChemicalFromNBT(nbt, slurry, "gasName", id -> id.toString().equals("mekanism:hydrogen") ? gas : null));
+        assertSame(slurry, ChemicalCompat.readChemicalFromRegistry(null, slurry, null));
+    }
+
+    @Test
     void aNativeHandlerShowsEachKindItsOwnContents() {
         Tanks tanks = new Tanks(new ChemicalStack(slurry, 100), ChemicalStack.EMPTY, new ChemicalStack(gas, 30));
         KindHandler gases = KindViews.of(ChemicalKind.GAS, tanks);

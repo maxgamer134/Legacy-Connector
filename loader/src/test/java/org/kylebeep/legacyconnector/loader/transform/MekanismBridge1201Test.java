@@ -293,6 +293,33 @@ class MekanismBridge1201Test implements Opcodes {
                 new MethodInsnNode(INVOKESTATIC, "mekanism/api/chemical/ChemicalUtils", "insert", desc, false), new InsnNode(POP), new InsnNode(RETURN))));
     }
 
+    /** Every public method of 10.4's ChemicalUtils has its row. */
+    @Test
+    void theOtherMethodsOfChemicalUtilsGoToTheHelper() {
+        String stack = "Lmekanism/api/chemical/ChemicalStack;", helper = "org/kylebeep/legacyconnector/compat/mekanism/ExtractChemical";
+        String buffer = "Lnet/minecraft/network/FriendlyByteBuf;", chemical = "Lmekanism/api/chemical/Chemical;", utils = "mekanism/api/chemical/ChemicalUtils";
+        assertEquals(helper, Mc1201Tables.load().classes.get("mekanism/api/chemical/ChemicalUtils$ExtractChemical"));
+        String rest = "Lmekanism/api/Action;" + stack + "Ljava/util/function/IntSupplier;Lit/unimi/dsi/fastutil/ints/Int2ObjectFunction;L" + helper + ";)" + stack;
+        assertEquals(java.util.List.of("ChemicalCompat.extract(J" + rest, "ChemicalCompat.extract(" + stack + rest), calls(body(modClass("mod/M"), "()V",
+                new InsnNode(org.objectweb.asm.Opcodes.LCONST_1), new InsnNode(ACONST_NULL), new InsnNode(ACONST_NULL), new InsnNode(ACONST_NULL), new InsnNode(ACONST_NULL),
+                new InsnNode(ACONST_NULL), new MethodInsnNode(INVOKESTATIC, utils, "extract", "(J" + rest, false), new InsnNode(POP),
+                new InsnNode(ACONST_NULL), new InsnNode(ACONST_NULL), new InsnNode(ACONST_NULL), new InsnNode(ACONST_NULL), new InsnNode(ACONST_NULL),
+                new InsnNode(ACONST_NULL), new MethodInsnNode(INVOKESTATIC, utils, "extract", "(" + stack + rest, false), new InsnNode(POP), new InsnNode(RETURN))));
+        for (String kind : java.util.List.of("Gas", "Infusion", "Pigment", "Slurry")) {
+            assertEquals(java.util.List.of("ChemicalCompat.readChemicalStack(" + buffer + ")" + stack), calls(body(modClass("mod/N"), "()V", new InsnNode(ACONST_NULL),
+                    new MethodInsnNode(INVOKESTATIC, utils, "read" + kind + "Stack", "(" + buffer + ")" + stack, false), new InsnNode(POP), new InsnNode(RETURN))));
+        }
+        String nbt = "(Lnet/minecraft/nbt/CompoundTag;" + chemical + "Ljava/lang/String;Ljava/util/function/Function;)" + chemical;
+        String registry = "(Lnet/minecraft/resources/ResourceLocation;" + chemical + "Llegacyconnector/v1_20_1/net/minecraftforge/registries/IForgeRegistry;)" + chemical;
+        assertEquals(java.util.List.of("ChemicalCompat.writeChemicalStack(" + buffer + stack + ")V", "ChemicalCompat.readChemicalFromNBT" + nbt,
+                "ChemicalCompat.readChemicalFromRegistry" + registry), calls(body(modClass("mod/O"), "()V",
+                new InsnNode(ACONST_NULL), new InsnNode(ACONST_NULL), new MethodInsnNode(INVOKESTATIC, utils, "writeChemicalStack", "(" + buffer + stack + ")V", false),
+                new InsnNode(ACONST_NULL), new InsnNode(ACONST_NULL), new InsnNode(ACONST_NULL), new InsnNode(ACONST_NULL),
+                new MethodInsnNode(INVOKESTATIC, utils, "readChemicalFromNBT", nbt, false), new InsnNode(POP),
+                new InsnNode(ACONST_NULL), new InsnNode(ACONST_NULL), new InsnNode(ACONST_NULL),
+                new MethodInsnNode(INVOKESTATIC, utils, "readChemicalFromRegistry", registry, false), new InsnNode(POP), new InsnNode(RETURN))));
+    }
+
     @Test
     void theStrictEnergyCapabilityAndTheRenamedTurbineFieldsAreFound() {
         String cap = "Llegacyconnector/v1_20_1/net/minecraftforge/common/capabilities/Capability;";
