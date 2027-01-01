@@ -1,0 +1,6 @@
+{"suite": "covers1710-063-made",
+ "jars": [
+  {"line": ["1.7.10", "ForgeMultipart-1.7.10-1.2.0.345-universal.jar"], "file": "ForgeMultipart-1.7.10-1.2.0.345-universal.jar", "project": "LmvnWWSV", "version": "fl9jer5i", "size": 943474, "sha1": "34d4354ef1692be305511537c6a9b2ac18b69d7a", "sha512": "51b2a01ae838946287891afb2340f3dcd7ec76cd2e7cccce5616bbfcad263657ded0b3beee4826222a3f6984661c5ce6df37a8136b9ac192f853a2845e03190d", "url": "https://cdn.modrinth.com/data/LmvnWWSV/versions/fl9jer5i/ForgeMultipart-1.7.10-1.2.0.345-universal.jar"},
+  {"line": ["1.7.10", "CodeChickenCore-1.7.10-1.0.7.48-universal.jar"], "file": "CodeChickenCore-1.7.10-1.0.7.48-universal.jar", "project": "AtposSQj", "version": "8GyioK6H", "size": 143985, "sha1": "42340568aa6c7d6a9333e30540d4a9803d262f5d", "sha512": "33f8cf83be12c25612c3451bf6aafb0a078add54688cdd4f9c2df72de434ef27877ed363fa126454ddcce28e77ab26e8296eb7d5b85222ddbadad3c02760a2b5", "url": "https://cdn.modrinth.com/data/AtposSQj/versions/8GyioK6H/CodeChickenCore-1.7.10-1.0.7.48-universal.jar"}
+ ],
+ "missing": []}

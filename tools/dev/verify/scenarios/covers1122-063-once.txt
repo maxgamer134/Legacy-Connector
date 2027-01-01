@@ -1,0 +1,63 @@
+# The released 0.6.3: covers of ForgeMultipart placed by hand, the game started again 1 time(s). The world is kept for a later build.
+# judge: the same two covers on the floor in every picture.
+mods: 1.12.2 ForgeMultipart-1.12.2-2.6.2.83-universal
+mods: 1.12.2 CodeChickenLib-1.12.2-3.2.3.358-universal
+world: minecraft:flat
+failures: all
+cmd /difficulty peaceful
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set noon
+cmd /fill -3 149 -6 12 149 6 minecraft:smooth_stone
+cmd /fill -3 150 -6 12 155 6 minecraft:air
+cmd /gamemode creative @s
+cmd /clear @s
+slot 0
+wait 20
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/covers-saved.js").normalize().toAbsolutePath())); msOld=false; "loaded"
+cmd /tp @s 0.5 151 0.5 0 90
+wait 10
+expect ^given true$ :: msCover(1,"minecraft:stone")
+wait 5
+use
+wait 10
+js msNow=msServer(0)
+expect ^1 parts ccmb:mcr_ :: msNow
+js msNow=msDisk(0)
+expect ^disk \{.*id :: msNow
+cmd /tp @s 1.5 151 0.5 0 90
+wait 10
+expect ^given true$ :: msCover(258,"minecraft:planks")
+wait 5
+use
+wait 10
+js msNow=msServer(1)
+expect ^1 parts ccmb:mcr_ :: msNow
+js msNow=msDisk(1)
+expect ^disk \{.*id :: msNow
+cmd /clear @s
+cmd /tp @s 4.5 151 -4.5 0 35
+wait 40
+shot covers1122-once-before
+expect ^kept 2$ :: msKeep([0,1])
+restart
+wait 100
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/covers-saved.js").normalize().toAbsolutePath())); msOld=false; "loaded"
+js msNow=msSame(0)
+expect ^the same 1 parts ccmb:mcr_ :: msNow
+js msNow=msClient(0)
+expect ^client 1 parts ccmb:mcr_ :: msNow
+js msNow=msDisk(0)
+expect ^disk \{.*id:"?ccmp:saved_multipart :: msNow
+js msNow=msSame(1)
+expect ^the same 1 parts ccmb:mcr_ :: msNow
+js msNow=msClient(1)
+expect ^client 1 parts ccmb:mcr_ :: msNow
+js msNow=msDisk(1)
+expect ^disk \{.*id:"?ccmp:saved_multipart :: msNow
+cmd /clear @s
+cmd /tp @s 4.5 151 -4.5 0 35
+wait 40
+shot covers1122-once-start1
+expect ^saved$ :: msSave()
+wait 20
