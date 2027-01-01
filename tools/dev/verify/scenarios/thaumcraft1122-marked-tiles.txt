@@ -1,0 +1,41 @@
+# World.markTileEntityForRemoval of Forge 1.12.2, asked as a mod asks it: the next tick takes the tile entity out of the world's lists, but it stays in its chunk with
+# what it holds and is saved (World.updateEntities only calls onChunkUnload on it). Asked here of a chest of the game and of Thaumcraft 6's hungry chest.
+# World.loadedTileEntityList names both, on the server and on the client, as 1.12.2's did.
+# judge: -marked and -reopened: both chests stand there and the open window holds the diamonds.
+mods: 1.12.2 Thaumcraft-1.12.2-6.1
+mods: 1.12.2 Baubles-1.12
+failures: all
+world: minecraft:flat
+cmd /gamemode creative @s
+cmd /fill -4 148 -4 4 148 4 minecraft:stone
+cmd /fill -4 149 -4 4 153 4 minecraft:air
+cmd /tp @s 0.5 149 -1.5 0 20
+wait 20
+cmd /setblock 1 149 1 minecraft:chest
+cmd /setblock -1 149 1 thaumcraft:hungry_chest
+wait 20
+js lcT=Java.type;lcOn=function(f){var o="not run";server.executeBlocking(function(){try{o=String(f(lcT("org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122").wrap(server.getPlayerList().getPlayers().get(0)).getEntityWorld()));}catch(x){o="failed "+x;}});return o;};lcPos=function(x){return new (lcT("legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos"))(x,149,1);};lcName=function(t){return t.getCount()+" "+lcT("net.minecraft.core.registries.BuiltInRegistries").ITEM.getKey(t.getItem()).getPath();};lcHolds=function(){return lcOn(function(w){var o=[];for(var x of [1,-1]){var b=server.overworld().getBlockEntity(new (lcT("net.minecraft.core.BlockPos"))(x,149,1)),c=w.getTileEntity(lcPos(x));o.push(b==null||c==null?"no tile":lcName(c.getStackInSlot(4).mcc$backing()));}return "holds "+o.join(", ");});};lcListed=function(){return lcOn(function(w){var n=0;for(var t of lcT("legacyconnector.v1_12_2.net.minecraft.world.World").mcc$get$loadedTileEntityList(w))if(t!=null&&(t.getPos().equals(lcPos(1))||t.getPos().equals(lcPos(-1))))n++;return "listed "+n;});};lcSeen=function(){var o="not run";mc.executeBlocking(function(){var n=0;for(var t of lcT("legacyconnector.v1_12_2.net.minecraft.world.World").mcc$get$loadedTileEntityList(lcT("org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122").wrap(mc.player).getEntityWorld()))if(t!=null&&(t.getPos().equals(lcPos(1))||t.getPos().equals(lcPos(-1))))n++;o="seen "+n;});return o;};"ready"
+js lcR=lcOn(function(w){var S=lcT("legacyconnector.v1_12_2.net.minecraft.item.ItemStack"),I=lcT("legacyconnector.v1_12_2.net.minecraft.init.Items");for(var x of [1,-1])w.getTileEntity(lcPos(x)).setInventorySlotContents(4,new S(I.DIAMOND,x+4));return "filled";});lcR
+expect ^filled$ :: lcR
+expect ^holds 5 diamond, 3 diamond$ :: lcHolds()
+expect ^listed 2$ :: lcListed()
+expect ^seen 2$ :: lcSeen()
+js lcR=lcOn(function(w){for(var x of [1,-1])w.markTileEntityForRemoval(w.getTileEntity(lcPos(x)));return "marked";});lcR
+expect ^marked$ :: lcR
+wait 20
+expect ^holds 5 diamond, 3 diamond$ :: lcHolds()
+expect ^listed 0$ :: lcListed()
+useat -1 149 1
+wait 20
+shot marked-tiles-marked
+close
+wait 10
+reload
+wait 100
+expect ^holds 5 diamond, 3 diamond$ :: lcHolds()
+expect ^listed 2$ :: lcListed()
+expect ^seen 2$ :: lcSeen()
+useat -1 149 1
+wait 20
+shot marked-tiles-reopened
+logabsent (NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError|AbstractMethodError|IllegalAccessError|ClassCastException|Reported exception thrown)

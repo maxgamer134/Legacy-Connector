@@ -1,0 +1,22 @@
+# Mods' own methods that have the name of a game method today (1.14.4): Lycanites Mobs' creatures have an isBlocking() of their own. While a creature blocks, its defense counts four times,
+# but at least 1 of the damage gets through. 1.14.4's own question whether an entity holds up a shield had an SRG id. Today's game asks isBlocking(); when the mod's method answers it, a hit
+# from the front is stopped as by a shield and does no damage at all.
+# Read in the bytecode: BaseCreatureEntity.isBlocking is currentBlockingTime > 0 on the server, setBlocking starts that time, getDamageAfterDefense(d) = max(d - defense * 4, 1) while blocking.
+mods: 1.14.4 lycanitesmobs-1.14.4
+world: minecraft:flat
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set 6000
+cmd /tp @s 0.5 -60 0.5 0 0
+wait 60
+js T=Java.type;Sup=T("java.util.function.Supplier");srv=function(f){return server.submit(new Sup({get:function(){try{return ""+f(server.overworld());}catch(e){return "failed "+e;}}})).join();};make=function(id,l){return T("net.minecraft.core.registries.BuiltInRegistries").ENTITY_TYPE.get(T("net.minecraft.resources.ResourceLocation").parse(id)).create(l);};"ready"
+js hit=function(side,blocks){return srv(function(l){var p=server.getPlayerList().getPlayers().get(0),e=make("lycanitesmobs:aegis",l);e.moveTo(0.5,-60,3.5,side,0);e.setYHeadRot(side);e.setYBodyRot(side);e.setNoAi(true);l.addFreshEntity(e);if(blocks)e.setBlocking();var h=e.getHealth(),r=e.hurt(e.damageSources().playerAttack(p),10),lost=h-e.getHealth();e.discard();return "hit "+r+" lost "+lost.toFixed(2);});};"ready"
+# from the front while it blocks: at least 1 of the 10
+expect within 10 ^hit true lost [1-9] :: hit(180,true)
+# from behind, and without blocking
+expect ^hit true lost [1-9] :: hit(0,true)
+expect ^hit true lost [1-9] :: hit(180,false)
+logabsent ClassFormatError
+logabsent AbstractMethodError
+logabsent NoSuchMethodError

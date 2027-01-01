@@ -1,0 +1,5 @@
+{"suite": "myst1122-saves",
+ "jars": [
+  {"line": ["1.12.2", "mystcraft-1.12.2-0.13.7.06"], "file": "mystcraft-1.12.2-0.13.7.06.jar", "project": "eXgdv1oC", "version": "IXZatyKM", "size": 2349249, "sha1": "a810dd2881a74187fb0ac9093899b5e14fd8d2fc", "sha512": "7710af03de1a7a711dd6e5adc9f7197a9dd3b385006f582fd2912316a96ec412278360cedc25da8114cd5d811401eec67efd5c0ea9208a08443d1123450c1e23", "url": "https://cdn.modrinth.com/data/eXgdv1oC/versions/IXZatyKM/mystcraft-1.12.2-0.13.7.06.jar"}
+ ],
+ "missing": []}

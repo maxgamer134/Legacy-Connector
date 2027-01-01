@@ -1,0 +1,7 @@
+{"suite": "botania1122-garden-sky",
+ "jars": [
+  {"line": ["1.12.2", "Botania r1.10-364.4"], "file": "Botania r1.10-364.4.jar", "project": "pfjLUfGv", "version": "QYXVsA5d", "size": 13817704, "sha1": "7ad38e809f785c18fbc17c5beac2650342ae4a96", "sha512": "700a966083210d9be7bd86a2f2abdcc11ba67d0031fa8423cdb9e6b6435b0961bbf380e12a6550d612688d592f40c15374ff80c115996a16030dacda820d1fe2", "url": "https://cdn.modrinth.com/data/pfjLUfGv/versions/1.10-364.4-forge/Botania%2Br1.10-364.4.jar"},
+  {"line": ["1.12.2", "GardenOfGlass"], "file": "GardenOfGlass.jar", "project": "curseforge", "version": "2391198", "size": 8960, "sha1": "d779aff0b03266bdb1d1e186d813abe7d49e2c29", "sha512": "32486d08a11da458ef37531d64e715b41f15c12d7e8f429746d8252402d1ea02f2b8b83645e38820dbd2a839841a7db930f7949254d9b623ebe708ea94de045a", "url": "https://mediafilez.forgecdn.net/files/2391/198/GardenOfGlass.jar"},
+  {"line": [".", "curios-neoforge-9.5.1"], "file": "curios__curios-neoforge-9.5.1+1.21.1.jar", "project": "vvuO3ImH", "version": "yohfFbgD", "size": 410690, "sha1": "418fcd42e3a7844c9bdc71c9b6401fdb3894e0c4", "sha512": "5981a267686b744e7e3c227f78cbcd5267c14ac6979a28e814695f4589273998563147207fef4a5cdb7cdbdc39797cd95d9e4abadb55869f18e02a38d0654ae5", "url": "https://cdn.modrinth.com/data/vvuO3ImH/versions/yohfFbgD/curios-neoforge-9.5.1%2B1.21.1.jar"}
+ ],
+ "missing": []}

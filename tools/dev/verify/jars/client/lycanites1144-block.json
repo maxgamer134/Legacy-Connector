@@ -1,0 +1,5 @@
+{"suite": "lycanites1144-block",
+ "jars": [
+  {"line": ["1.14.4", "lycanitesmobs-1.14.4"], "file": "lycanitesmobs-1.14.4-2.1.4.4.jar", "project": "kESMTJSz", "version": "rYMa6m9C", "size": 74133055, "sha1": "a0c0df7de3956cc312f6a792af25f14e104768c0", "sha512": "1eedd5d0554f2dac825210e860577d62b8e36b894857a98bc1c1b1e15f782b7030988dda32e396c7455a60fd1f7c26714f72b5e6dd58856c9fe223c5abb543d3", "url": "https://cdn.modrinth.com/data/kESMTJSz/versions/rYMa6m9C/lycanitesmobs-1.14.4-2.1.4.4.jar"}
+ ],
+ "missing": []}

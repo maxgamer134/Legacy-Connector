@@ -65,3 +65,13 @@ bc1698fbce79e6769d6c5f395fe692de3ce642b4 2221721 AnimationAPI-1.7.10-1.2.4.jar
 d9bb85ab05463f4a9db728c17abc3bc3a31a6584 9857445 OpenTerrainGenerator-1.12.2-v9.10.jar
 96bcccff798c14ec66b5354feb9dd927ef640a89 3341828 [BETA]dannys_expansion1.16.5-1.0.9.1.jar
 0b5233474cba0b6ad18fdd7c1f58ffe34b32605c 2704186 llibrary-1.7.19-1.12.2.jar
+7d897c6a50b6381ea294dfbec74911f23f924a39 2338768 gadomancy-1.7.10-1.0.7.3.jar
+d779aff0b03266bdb1d1e186d813abe7d49e2c29 2391198 GardenOfGlass.jar
+98d37f4fde8efdd42df153120f8eb465c41a01d7 2246106 GardenOfGlass.jar
+3568d977c90987c58ad2c7cb3837c4ac8de49216 2926431 ThermalExpansion-1.12.2-5.5.7.1-universal.jar
+6bd93897638fd68794cae17c9520b68a85fc97d0 2926428 ThermalFoundation-1.12.2-2.6.7.1-universal.jar
+4dd5aa3ff30d7966ae253556f79bb3f13bc5576e 2920433 CoFHCore-1.12.2-4.6.6.1-universal.jar
+863e1524fe0087d434a5e44d27cc2dd0353b9399 2920434 CoFHWorld-1.12.2-1.4.0.1-universal.jar
+7835c1dcc006e5d4a406a6b0615012b825e25044 2920436 RedstoneFlux-1.12-2.1.1.1-universal.jar
+e5c3c11eafc5daf73652a2dabe855e3759caa8b5 2747063 appliedenergistics2-rv6-stable-7.jar
+8a15aa919ec9c0ed54999e0eed80b927ddf27103 2454983 appliedenergistics2-rv4-stable-1.jar

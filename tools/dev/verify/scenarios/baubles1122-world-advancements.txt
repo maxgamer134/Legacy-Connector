@@ -1,0 +1,36 @@
+# 1.12.2 read advancements from the world's own folder, data/advancements/<mod>/<name>.json, when the world opened and at each /reload, and they counted before a jar's.
+# The files are 1.12.2's: wool with a number for its colour, as icon and as what has to be held.
+# judge: the first picture shows the toast with red wool as its icon; the second the tab of the game's first advancement with a red and a blue wool beside the others.
+mods: 1.12.2 Baubles-1.12
+failures: all
+world: minecraft:flat
+js PUT=function(name,text){var F=Java.type('java.nio.file.Files'),f=server.getWorldPath(Java.type('net.minecraft.world.level.storage.LevelResource').ROOT).resolve('data/advancements/'+name);F.createDirectories(f.getParent());F.writeString(f,text);return 'written';}
+js HAS=function(name){var r='none';server.executeBlocking(function(){var a=server.getAdvancements().get(Java.type('net.minecraft.resources.ResourceLocation').parse(name));if(a==null)return;var p=server.getPlayerList().getPlayers().get(0).getAdvancements().getOrStartProgress(a);r=a.value().display().get().getTitle().getString()+', '+Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.getKey(a.value().display().get().getIcon().getItem())+', '+(p.isDone()?'done':'open');});return r;}
+cmd /gamemode survival @s
+cmd /clear @s
+js PUT('own/red.json',"{\"parent\": \"minecraft:story/root\", \"display\": {\"icon\": {\"item\": \"minecraft:wool\", \"data\": 14}, \"title\": \"Red from the world\", \"description\": \"From the world's own folder\"}, \"criteria\": {\"wool\": {\"trigger\": \"minecraft:inventory_changed\", \"conditions\": {\"items\": [{\"item\": \"minecraft:wool\", \"data\": 14}]}}}}")
+expect ^none$ :: HAS('own:red')
+reload
+wait 100
+expect within 30 ^Red from the world, minecraft:red_wool, open$ :: HAS('own:red')
+cmd /give @s minecraft:white_wool
+wait 20
+expect ^Red from the world, minecraft:red_wool, open$ :: HAS('own:red')
+cmd /give @s minecraft:red_wool
+wait 30
+expect ^Red from the world, minecraft:red_wool, done$ :: HAS('own:red')
+shot world-advancement-toast
+js PUT('own/blue.json',"{\"parent\": \"own:red\", \"display\": {\"icon\": {\"item\": \"minecraft:wool\", \"data\": 11}, \"title\": \"Blue from the world\", \"description\": \"From the world's own folder\"}, \"criteria\": {\"wool\": {\"trigger\": \"minecraft:inventory_changed\", \"conditions\": {\"items\": [{\"item\": \"minecraft:wool\", \"data\": 11}]}}}}")
+cmd /reload
+wait 100
+expect within 30 ^Blue from the world, minecraft:blue_wool, open$ :: HAS('own:blue')
+expect ^Red from the world, minecraft:red_wool, done$ :: HAS('own:red')
+cmd /give @s minecraft:blue_wool
+wait 30
+expect ^Blue from the world, minecraft:blue_wool, done$ :: HAS('own:blue')
+wait 200
+js mc.execute(function(){mc.setScreen(new (Java.type('net.minecraft.client.gui.screens.advancements.AdvancementsScreen'))(mc.player.connection.getAdvancements()));})
+wait 20
+shot world-advancement-tab
+close
+logabsent (NoSuchMethodError|NoSuchFieldError|AbstractMethodError)

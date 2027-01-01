@@ -1,0 +1,22 @@
+# Tinkers' Mechworks 1.16.3+ scales the word over the upgrade slots of its drawbridge with RenderSystem in the window's labels.
+# judge: -drawbridge1165: the small word Upgrades stands inside the window over the upgrade slots at its right side.
+mods: 1.16.5 TMechworks-1.16.3
+mods: 1.16.5 Mantle-1.16.5
+world: minecraft:flat
+failures: all
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule sendCommandFeedback false
+cmd /time set 6000
+wait 40
+cmd /setblock 0 -60 5 tmechworks:drawbridge
+cmd /tp @s 0.5 -60 2.5 0 25
+wait 10
+useat 0 -60 5
+wait 20
+expect (?i)Drawbridge :: ''+(mc.screen==null?'no window':mc.screen.getClass().getName())
+wait 10
+shot drawbridge1165
+close
+logabsent (NoSuchMethodError|AbstractMethodError|NoSuchFieldError)
