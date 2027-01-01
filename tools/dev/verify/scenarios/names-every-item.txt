@@ -1,0 +1,9 @@
+# Every item of the mods and every stack of the creative tabs answers with its key and its name (item lists such as EMI and JEI ask all of them), and a name
+# built from the item's raw one comes out as in the old game (Thermal Dynamics' covers: "<block> Cover").
+mods: 1.7.10 CoFHCore-[1.7.10]
+mods: 1.7.10 ThermalFoundation-[1.7.10]
+mods: 1.7.10 ThermalExpansion-[1.7.10]
+mods: 1.7.10 ThermalDynamics-[1.7.10]
+failures: all
+wait 60
+expect within 50 ^NAMES [1-9]\d+ errors 0 cover \S.* Cover  *\| :: (function(){var J=Java.type,R=J('net.minecraft.core.registries.BuiltInRegistries'),IS=J('net.minecraft.world.item.ItemStack'),T=J('net.minecraft.world.item.CreativeModeTabs'),n=0,err=[],raw=[],cover='',list=[];try{T.tryRebuildTabContents(mc.player.connection.enabledFeatures(),true,mc.level.registryAccess());}catch(e){err.push('tabs '+e);}var it=R.ITEM.iterator();while(it.hasNext()){var i=it.next();if(String(R.ITEM.getKey(i).getNamespace())!='minecraft')list.push(new IS(i));}var t=T.allTabs().iterator();while(t.hasNext()){var d=t.next().getDisplayItems().iterator();while(d.hasNext())list.push(d.next());}for(var k=0;k<list.length;k++){var s=list[k],id='?';try{id=String(R.ITEM.getKey(s.getItem()));s.getItem().getDescriptionId();var key=String(s.getItem().getDescriptionId(s)),name=String(s.getHoverName().getString());String(mc.player==null?'':J('net.minecraft.client.resources.language.I18n').get(key));n++;if(/\.name$/.test(name)&&raw.indexOf(id)<0)raw.push(id);if(id=='thermaldynamics:cover'&&s.getComponents().has(J('net.minecraft.core.component.DataComponents').CUSTOM_DATA)&&cover=='')cover=name;}catch(e){if(err.length<12)err.push(id+' '+String(e).substring(0,80));else err.length++;}}return 'NAMES '+n+' errors '+err.length+' cover '+cover+' | '+err.join(', ')+' | shown raw '+raw.length+': '+raw.slice(0,25).join(' ');})()

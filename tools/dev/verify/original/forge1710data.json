@@ -1,0 +1,99 @@
+{
+ "mc": "1.7.10",
+ "forge": "1.7.10-10.13.4.1614-1.7.10",
+ "level-type": "FLAT",
+ "seed": 1234,
+ "spawn": [
+  8,
+  4,
+  8
+ ],
+ "player": {
+  "name": "Alex",
+  "commands": [
+   "give Alex AWWayofTime:weakBloodOrb",
+   "use",
+   "give Alex minecraft:filled_map 1 50"
+  ]
+ },
+ "commands": [
+  "gamerule doDaylightCycle false",
+  "gamerule doMobSpawning false",
+  "time set 18000",
+  "setblock <x+1> 150 <z+1> EnderStorage:enderChest 0 replace {freq:273,owner:\"global\"}",
+  "setblock <x+1> 151 <z+1> minecraft:hopper 0 replace {Items:[{Slot:0b,id:264,Count:3b,Damage:0s},{Slot:1b,id:276,Count:1b,Damage:7s,tag:{ench:[{id:16s,lvl:3s}],RepairCost:2,display:{Name:\"Old friend\",Lore:[\"one\",\"two\"]}}},{Slot:2b,id:<ActuallyAdditions:itemDust>,Count:9b,Damage:1s,tag:{lcList:[1,2,3],lcByte:3b,lcLong:123456789012L,lcDouble:1.5d,lcInts:[I;1,2,3],display:{Name:\"Kept\"}}},{Slot:3b,id:<ActuallyAdditions:itemMisc>,Count:1b,Damage:0s}]}",
+  "setblock <x+1> 149 <z+7> minecraft:stone",
+  "setblock <x+1> 149 <z+8> minecraft:stone",
+  "setblock <x+1> 149 <z+9> minecraft:stone",
+  "setblock <x+2> 149 <z+7> minecraft:stone",
+  "setblock <x+2> 149 <z+8> minecraft:stone",
+  "setblock <x+2> 149 <z+9> minecraft:stone",
+  "setblock <x+3> 149 <z+7> minecraft:stone",
+  "setblock <x+3> 149 <z+8> minecraft:stone",
+  "setblock <x+3> 149 <z+9> minecraft:stone",
+  "setblock <x+4> 149 <z+7> minecraft:stone",
+  "setblock <x+4> 149 <z+8> minecraft:stone",
+  "setblock <x+4> 149 <z+9> minecraft:stone",
+  "setblock <x+5> 149 <z+7> minecraft:stone",
+  "setblock <x+5> 149 <z+8> minecraft:stone",
+  "setblock <x+5> 149 <z+9> minecraft:stone",
+  "setblock <x+6> 149 <z+7> minecraft:stone",
+  "setblock <x+6> 149 <z+8> minecraft:stone",
+  "setblock <x+6> 149 <z+9> minecraft:stone",
+  "setblock <x+7> 149 <z+7> minecraft:stone",
+  "setblock <x+7> 149 <z+8> minecraft:stone",
+  "setblock <x+7> 149 <z+9> minecraft:stone",
+  "setblock <x+8> 149 <z+7> minecraft:stone",
+  "setblock <x+8> 149 <z+8> minecraft:stone",
+  "setblock <x+8> 149 <z+9> minecraft:stone",
+  "setblock <x+9> 149 <z+7> minecraft:stone",
+  "setblock <x+9> 149 <z+8> minecraft:stone",
+  "setblock <x+9> 149 <z+9> minecraft:stone",
+  "setblock <x+10> 149 <z+7> minecraft:stone",
+  "setblock <x+10> 149 <z+8> minecraft:stone",
+  "setblock <x+10> 149 <z+9> minecraft:stone",
+  "setblock <x+11> 149 <z+7> minecraft:stone",
+  "setblock <x+11> 149 <z+8> minecraft:stone",
+  "setblock <x+11> 149 <z+9> minecraft:stone",
+  "setblock <x+12> 149 <z+7> minecraft:stone",
+  "setblock <x+12> 149 <z+8> minecraft:stone",
+  "setblock <x+12> 149 <z+9> minecraft:stone",
+  "setblock <x+13> 149 <z+7> minecraft:stone",
+  "setblock <x+13> 149 <z+8> minecraft:stone",
+  "setblock <x+13> 149 <z+9> minecraft:stone",
+  "setblock <x+14> 149 <z+7> minecraft:stone",
+  "setblock <x+14> 149 <z+8> minecraft:stone",
+  "setblock <x+14> 149 <z+9> minecraft:stone",
+  "summon MinecartChest <x+2> 150 <z+8> {Items:[{Slot:0b,id:264,Count:3b,Damage:0s},{Slot:1b,id:276,Count:1b,Damage:7s,tag:{ench:[{id:16s,lvl:3s}],RepairCost:2,display:{Name:\"Old friend\",Lore:[\"one\",\"two\"]}}},{Slot:2b,id:<ActuallyAdditions:itemDust>,Count:9b,Damage:1s,tag:{lcList:[1,2,3],lcByte:3b,lcLong:123456789012L,lcDouble:1.5d,lcInts:[I;1,2,3],display:{Name:\"Kept\"}}},{Slot:3b,id:<ActuallyAdditions:itemMisc>,Count:1b,Damage:0s}],ForgeData:{lcMark:\"abc\",lcNumber:5,lcList:[1,2,3]}}",
+  "summon MinecartHopper <x+4> 150 <z+8> {Enabled:0b,Items:[{Slot:0b,id:264,Count:3b,Damage:0s},{Slot:1b,id:276,Count:1b,Damage:7s,tag:{ench:[{id:16s,lvl:3s}],RepairCost:2,display:{Name:\"Old friend\",Lore:[\"one\",\"two\"]}}},{Slot:2b,id:<ActuallyAdditions:itemDust>,Count:9b,Damage:1s,tag:{lcList:[1,2,3],lcByte:3b,lcLong:123456789012L,lcDouble:1.5d,lcInts:[I;1,2,3],display:{Name:\"Kept\"}}},{Slot:3b,id:<ActuallyAdditions:itemMisc>,Count:1b,Damage:0s}]}",
+  "summon EntityHorse <x+6> 150 <z+8> {Type:1,ChestedHorse:1b,Tame:1b,Attributes:[{Name:\"generic.movementSpeed\",Base:0.0d}],Items:[{Slot:2b,id:264,Count:3b,Damage:0s},{Slot:3b,id:276,Count:1b,Damage:7s,tag:{ench:[{id:16s,lvl:3s}],RepairCost:2,display:{Name:\"Old friend\",Lore:[\"one\",\"two\"]}}},{Slot:4b,id:<ActuallyAdditions:itemDust>,Count:9b,Damage:1s,tag:{lcList:[1,2,3],lcByte:3b,lcLong:123456789012L,lcDouble:1.5d,lcInts:[I;1,2,3],display:{Name:\"Kept\"}}},{Slot:5b,id:<ActuallyAdditions:itemMisc>,Count:1b,Damage:0s}],ForgeData:{lcMark:\"abc\",lcNumber:5,lcList:[1,2,3]}}",
+  "setblock <x+10> 155 <z+8> minecraft:stone",
+  "summon Item <x+10> 156 <z+8> {Item:{id:<ActuallyAdditions:itemDust>,Count:4b,Damage:1s,tag:{lcList:[1,2,3],lcByte:3b,lcLong:123456789012L,lcDouble:1.5d,lcInts:[I;1,2,3],display:{Name:\"Kept\"}}},Age:-32768s,PickupDelay:32767s}",
+  "summon Zombie <x+12> 150 <z+8> {Attributes:[{Name:\"generic.movementSpeed\",Base:0.0d}],PersistenceRequired:1b,Equipment:[{id:<ActuallyAdditions:itemDust>,Count:1b,Damage:1s,tag:{lcList:[1,2,3],lcByte:3b,lcLong:123456789012L,lcDouble:1.5d,lcInts:[I;1,2,3],display:{Name:\"Kept\"}}}],ForgeData:{lcMark:\"abc\",lcNumber:5,lcList:[1,2,3]}}",
+  "wait 30"
+ ],
+ "nbt": [
+  [
+   1,
+   150,
+   1
+  ],
+  [
+   2,
+   150,
+   8
+  ]
+ ],
+ "tiles": [
+  [
+   1,
+   150,
+   1
+  ],
+  [
+   1,
+   151,
+   1
+  ]
+ ]
+}

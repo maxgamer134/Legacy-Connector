@@ -1,0 +1,15 @@
+{
+ "suite": "events1201-counting",
+ "jars": [
+  {
+   "line": [
+    "1.20.1",
+    "lctestevents1201-1.0"
+   ],
+   "file": "lctestevents1201-1.0.jar",
+   "generator": "gen_events_mod.py",
+   "sha512": "gen_events_mod.py"
+  }
+ ],
+ "missing": []
+}

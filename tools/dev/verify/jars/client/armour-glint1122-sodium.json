@@ -1,0 +1,7 @@
+{"suite": "armour-glint1122-sodium",
+ "jars": [
+  {"line": ["1.12.2", "TechReborn-1.12.2-2"], "file": "TechReborn-1.12.2-2.27.3.1084-universal.jar", "project": "3eMENr4V", "version": "igWQfnP7", "size": 2737024, "sha1": "1a0cb9170ee03f44ed340ef1b578647647ee7e0a", "sha512": "ae0b2a0bf74013fff4633c73bcced1bdb461abc4219e4c1ed05bfed42ef6c87fe2abc24127482f6486c19e260f9122c60a2fc06554c20519e0aea34199b255f4", "url": "https://cdn.modrinth.com/data/3eMENr4V/versions/igWQfnP7/TechReborn-1.12.2-2.27.3.1084-universal.jar"},
+  {"line": ["1.12.2", "RebornCore-1.12.2"], "file": "RebornCore-1.12.2-3.19.5-universal.jar", "project": "3NCrJdj3", "version": "9QJTQQ6n", "size": 2285146, "sha1": "7a296b3ea8cbffce723b9949bf3726af3a4e8215", "sha512": "19433144a60e65a0fe3207e8c64151495e8504d7b5b87293c79395148fb819c5b34ddea33e1c9ed5e69631f179549049aa4e47ceb95ac4c806fe8e2903f8fbbd", "url": "https://cdn.modrinth.com/data/3NCrJdj3/versions/9QJTQQ6n/RebornCore-1.12.2-3.19.5-universal.jar"},
+  {"line": [".", "sodium-neoforge-0.8.15"], "file": "sodium-neoforge-0.8.15+mc1.21.1.jar", "project": "AANobbMI", "version": "npJ9iftz", "size": 1298426, "sha1": "68c5a80d9b4d9a11ff585862cc2ad4b5d44f1d2e", "sha512": "6908e26136de93527135ac8985e2db6908a44f4d6177caae384a435a9cc1ca5f8f9bea8caa074ccee683284c5ee3512d30129011ae990eebacdab7a5ef8715a4", "url": "https://cdn.modrinth.com/data/AANobbMI/versions/npJ9iftz/sodium-neoforge-0.8.15%2Bmc1.21.1.jar"}
+ ],
+ "missing": []}

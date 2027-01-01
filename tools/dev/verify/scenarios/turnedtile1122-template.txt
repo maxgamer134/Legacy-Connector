@@ -1,0 +1,21 @@
+# Immersive Engineering 0.12-98 (1.12.2): a dynamo keeps its side in its tile entity and turns it in TileEntity.rotate/mirror. The game's own structure
+# template (structure blocks, /place template, village buildings) takes one that looks north and puts it down turned: a quarter to the east, half to the south.
+mods: 1.12.2 ImmersiveEngineering-0.12-98
+world: minecraft:flat
+logabsent Mixin apply .*TemplateTurn1122Mixin.* failed
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set 6000
+cmd /fill -6 148 -6 6 148 8 minecraft:stone
+cmd /fill -6 149 -6 6 156 8 minecraft:air
+cmd /gamemode creative @s
+cmd /tp @s 0.5 151 -3.5 0 25
+wait 40
+cmd /setblock -3 149 2 immersiveengineering:metal_device1[meta=2]
+wait 10
+js lcB=Java.type('net.minecraft.core.BlockPos'); lcF=Java.type('legacyconnector.v1_12_2.net.minecraft.util.EnumFacing'); lcDo=function(f){var o='';server.executeBlocking(function(){try{o=String(f(server.overworld()));}catch(x){o='error '+x;}});log.info(o);return o;}; lcTile=function(l,x){return l.getBlockEntity(new lcB(x,149,2)).legacy();}; 'ready'
+expect ^set north$ :: lcDo(function(l){var t=lcTile(l,-3);t.setFacing(lcF.NORTH);t.markDirty();return 'set '+t.getFacing();})
+js lcDo(function(l){var T=Java.type('net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate');var S=Java.type('net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings');var R=Java.type('net.minecraft.world.level.block.Rotation');var t=new T();t.fillFromWorld(l,new lcB(-3,149,2),new (Java.type('net.minecraft.core.Vec3i'))(1,1,1),false,null);[[0,R.CLOCKWISE_90],[3,R.CLOCKWISE_180]].forEach(function(p){var at=new lcB(p[0],149,2);t.placeInWorld(l,at,at,new S().setRotation(p[1]),l.getRandom(),2);});return 'placed';})
+wait 20
+expect ^north east south$ :: lcDo(function(l){return [-3,0,3].map(function(x){return String(lcTile(l,x).getFacing());}).join(' ');})
+shot turnedtile-three

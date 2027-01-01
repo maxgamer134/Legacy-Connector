@@ -1,0 +1,18 @@
+# #788 in 1.7.10: a falling block that calls the game's update tick and then builds in its own place did not fall then; here it fell as well and built once more where it landed.
+# From a test mod of our own (tools/dev/verify/gen_falling_builder1710_mod.py). The 1.12.2 counterpart is falling-builder1122.
+# Run: py -3 tools/dev/verify/gen_falling_builder1710_mod.py <dir>; SEARCH_EXTRA=<dir> tools/dev/verify-client.sh falling-builder1710
+# judge: falling-builder1710: one gold block high in the air on the left, nothing under it; one cyan block on the grass on the right.
+mods: 1.7.10 lctestbuild17-1.0
+world: minecraft:flat
+failures: all
+cmd /gamemode creative @s
+cmd /clear @s
+cmd /tp @s 0.5 -60 -3.5 0 -15
+wait 20
+cmd /setblock 2 -52 8 lctestbuild17:builder
+cmd /setblock -2 -52 8 lctestbuild17:sand
+wait 80
+expect ^BUILT 1 gold 1 at -50 left 0 :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){var l=server.overworld(),B=Java.type('net.minecraft.core.BlockPos'),R=Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK,n={},y={};for(var h=-60;h<=-30;h++){var k=''+R.getKey(l.getBlockState(new B(2,h,8)).getBlock());n[k]=(n[k]||0)+1;y[k]=h;}var o='BUILT '+Java.type('lctest.build17.LcBuilder').builds+' gold '+(n['minecraft:gold_block']||0)+' at '+y['minecraft:gold_block']+' left '+(n['lctestbuild17:builder']||0);log.info('LCB '+o);return o;}})).get()
+expect ^SAND 1 at -60 :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){var l=server.overworld(),B=Java.type('net.minecraft.core.BlockPos'),R=Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK,n={},y={};for(var h=-60;h<=-30;h++){var k=''+R.getKey(l.getBlockState(new B(-2,h,8)).getBlock());n[k]=(n[k]||0)+1;y[k]=h;}var o='SAND '+(n['lctestbuild17:sand']||0)+' at '+y['lctestbuild17:sand'];log.info('LCB '+o);return o;}})).get()
+shot falling-builder1710
+logabsent updateTick.*failed|NoSuchMethodError|AbstractMethodError

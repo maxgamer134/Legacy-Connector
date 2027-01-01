@@ -1,0 +1,23 @@
+# The game's own primed TNT, fireball, snowball and slime as a 1.7.10 mod gets them: of their old class, with the fuse and the push of the real ones,
+# in the chunk's entity lists; a push written back turns the fireball in the world.
+# The game's dragon too: a hit on its head through the old part takes all of the damage.
+# judge: -sent: the fireball stands or flies over the TNT and the slime.
+mods: 1.7.10 Controlling-1.7.10
+cmd /gamemode creative @s
+cmd /time set noon
+cmd /gamerule doMobSpawning false
+cmd /difficulty easy
+cmd /tp @s 8 -58 8 0 0
+cmd /summon minecraft:tnt 8 -60 14 {fuse:4000}
+cmd /summon minecraft:fireball 8 -56 14 {acceleration_power:0.0d,Motion:[0.0d,0.0d,0.01d]}
+cmd /summon minecraft:snowball 8 -55 14 {NoGravity:1b}
+cmd /summon minecraft:slime 10 -60 14 {Size:2,NoAI:1b}
+cmd /summon minecraft:ender_dragon 8 -50 50 {NoAI:1b}
+wait 20
+expect ^KINDS EntityLargeFireball EntitySlime EntitySnowball EntityTNTPrimed$ :: (function(){T=function(n){return Java.type('java.lang.Class').forName(n,true,Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').class.getClassLoader()).static;};B=T('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge');L=server.getPlayerList().getPlayers().get(0).serverLevel();V={};var it=L.getAllEntities().iterator(),names=[];while(it.hasNext()){var e=it.next(),k=e.getClass().getSimpleName();if(k=='PrimedTnt'||k=='LargeFireball'||k=='Snowball'||k=='Slime'){V[k]=e;names.push(B.wrap(e).getClass().getSimpleName());}}return 'KINDS '+names.sort().join(' ');})()
+expect ^FUSE true$ :: (function(){var P=T('legacyconnector.v1_7_10.net.minecraft.entity.item.EntityTNTPrimed'),t=B.wrap(V.PrimedTnt);var same=P.mcc$get$fuse(t)==V.PrimedTnt.getFuse()&&P.mcc$get$fuse(t)>3000;P.mcc$set$fuse(t,2500);return 'FUSE '+(same&&V.PrimedTnt.getFuse()==2500);})()
+expect ^PUSH true$ :: (function(){var F=T('legacyconnector.v1_7_10.net.minecraft.entity.projectile.EntityFireball'),f=B.wrap(V.LargeFireball);F.mcc$set$accelerationX(f,0.0);F.mcc$set$accelerationZ(f,0.0);F.mcc$set$accelerationY(f,0.001);return 'PUSH '+(V.LargeFireball.getDeltaMovement().y>0&&Math.abs(V.LargeFireball.getDeltaMovement().z)<1.0E-6);})()
+expect ^LISTS true true$ :: (function(){var W=T('legacyconnector.v1_7_10.net.minecraft.world.World'),C=T('legacyconnector.v1_7_10.net.minecraft.world.chunk.Chunk'),t=B.wrap(V.PrimedTnt);var c=W.mcc$wrap(L).getChunkFromBlockCoords(8,14),n=0,l=C.mcc$get$entityLists(c),held=false;for(var i=0;i<l.length;i++){n+=l[i].size();if(l[i].contains(t))held=true;}return 'LISTS '+(n>=4&&held)+' '+(C.mcc$get$heightMap(c)[14<<4|8]==c.getHeightValue(8,14));})()
+expect ^DRAGON EntityDragon 7 EntityDragonPart true head 150$ :: (function(){var it=L.getAllEntities().iterator(),d=null;while(it.hasNext()){var e=it.next();if(e.getClass().getSimpleName()=='EnderDragon')d=e;}var o=B.wrap(d),h=B.wrap(d.head);var p=server.getPlayerList().getPlayers().get(0),S=T('legacyconnector.v1_7_10.net.minecraft.util.DamageSource');d.setHealth(200);h.attackEntityFrom(S.causePlayerDamage(B.wrap(p)),50);return 'DRAGON '+o.getClass().getSimpleName()+' '+o.getParts().length+' '+h.getClass().getSimpleName()+' '+(h.entityDragonObj==o&&h==o.dragonPartHead)+' '+h.field_146032_b+' '+Math.round(d.getHealth());})()
+wait 10
+shot sent

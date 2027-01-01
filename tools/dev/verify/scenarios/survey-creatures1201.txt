@@ -1,0 +1,45 @@
+# Sully's Mod, Savage and Ravage, Biomancy, Dragon Mounts and Enlightend for 1.20.1, surveyed.
+# Every living entity type and every block with a renderer is put in front of the camera; the ones that change nothing, throw, log errors or draw the missing
+# texture are listed (docs/wiki/Development.md, "Drawing survey"). A menu of the mods is opened as well.
+failures: all
+mods: 1.20.1 sullysmod-3.3.1-beta-all
+mods: 1.20.1 savage_and_ravage-1.20.1-6.0.1
+mods: 1.20.1 blueprint-1.20.1-7.1.5
+mods: 1.20.1 biomancy-forge-1.20.1-2.9.0.1-alpha.0
+mods: 1.20.1 dragonmounts-1.20.1-1.2.3-beta
+mods: 1.20.1 enlightend-5.0.14-1.20.1
+mods: . geckolib-neoforge-1.21.1-4.9.6.jar
+world: minecraft:flat
+wait 100
+expect ^LOADED true true true true true$ :: 'LOADED'+' '+Java.type('net.neoforged.fml.ModList').get().isLoaded('sullysmod')+' '+Java.type('net.neoforged.fml.ModList').get().isLoaded('savage_and_ravage')+' '+Java.type('net.neoforged.fml.ModList').get().isLoaded('biomancy')+' '+Java.type('net.neoforged.fml.ModList').get().isLoaded('dragonmounts')+' '+Java.type('net.neoforged.fml.ModList').get().isLoaded('enlightened_end')
+cmd /gamemode creative @s
+cmd /fill -12 148 -12 12 148 12 minecraft:smooth_stone
+cmd /fill -12 149 -12 12 158 12 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 15
+cmd /clear @s
+wait 20
+cmd /setblock 0 149 3 biomancy:decomposer
+wait 10
+expect ^BLOCK biomancy:decomposer$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'),RL=Java.type('net.minecraft.resources.ResourceLocation');var a='0 149 3'.split(' ');return 'BLOCK '+BR.BLOCK.getKey(p.serverLevel().getBlockState(new (Java.type('net.minecraft.core.BlockPos'))(a[0]|0,a[1]|0,a[2]|0)).getBlock());}catch(e){return 'ERR '+e;}}})).get()
+expect ^used (SUCCESS|CONSUME) :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var a='0 149 3'.split(' '),pos=new (Java.type('net.minecraft.core.BlockPos'))(a[0]|0,a[1]|0,a[2]|0);var hit=new (Java.type('net.minecraft.world.phys.BlockHitResult'))(Java.type('net.minecraft.world.phys.Vec3').atCenterOf(pos),Java.type('net.minecraft.core.Direction').NORTH,pos,false);return 'used '+mc.gameMode.useItemOn(mc.player,Java.type('net.minecraft.world.InteractionHand').MAIN_HAND,hit);}catch(e){return 'ERR '+e;}}})).get()
+expect ^DecomposerScreen$ :: mc.screen==null?'none':mc.screen.getClass().getSimpleName()
+wait 20
+wait 10
+shot decomposer
+expect ^closed$ :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{mc.player.closeContainer();mc.setScreen(null);return 'closed';}catch(e){return 'ERR '+e;}}})).get()
+wait 10
+cmd /setblock 0 149 3 enlightened_end:nuclear_furnace
+wait 10
+expect ^BLOCK enlightened_end:nuclear_furnace$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'),RL=Java.type('net.minecraft.resources.ResourceLocation');var a='0 149 3'.split(' ');return 'BLOCK '+BR.BLOCK.getKey(p.serverLevel().getBlockState(new (Java.type('net.minecraft.core.BlockPos'))(a[0]|0,a[1]|0,a[2]|0)).getBlock());}catch(e){return 'ERR '+e;}}})).get()
+expect ^used (SUCCESS|CONSUME) :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var a='0 149 3'.split(' '),pos=new (Java.type('net.minecraft.core.BlockPos'))(a[0]|0,a[1]|0,a[2]|0);var hit=new (Java.type('net.minecraft.world.phys.BlockHitResult'))(Java.type('net.minecraft.world.phys.Vec3').atCenterOf(pos),Java.type('net.minecraft.core.Direction').NORTH,pos,false);return 'used '+mc.gameMode.useItemOn(mc.player,Java.type('net.minecraft.world.InteractionHand').MAIN_HAND,hit);}catch(e){return 'ERR '+e;}}})).get()
+expect ^NuclearFurnaceScreenScreen$ :: mc.screen==null?'none':mc.screen.getClass().getSimpleName()
+wait 20
+wait 10
+shot nuclear
+expect ^closed$ :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{mc.player.closeContainer();mc.setScreen(null);return 'closed';}catch(e){return 'ERR '+e;}}})).get()
+wait 10
+# the xenon gas sinks and becomes a gas block over a solid block (the mod's XenonBubbleEntityTickProcedure), so it is gone before its picture
+survey entities known=GONE@enlightened_end:disturbed_xenon_gas
+shot survey-creatures1201-end
+survey blocks
+logabsent (Reported exception thrown|Rendering entity in world|Rendering Block Entity)

@@ -1,0 +1,49 @@
+# Delightful on Farmer's Delight 1.19.2: pie, cabinet, sack and a cut melon are drawn, the cabinet opens, a cheeseburger is eaten and feeds the player.
+failures: all
+mods: 1.19.2 Delightful-1.19.2-3.4.1
+mods: 1.19.2 FarmersDelight-1.19.2-1.2.4
+world: minecraft:flat
+expect ^LOADED true true$ :: 'LOADED'+' '+Java.type('net.neoforged.fml.ModList').get().isLoaded('delightful')+' '+Java.type('net.neoforged.fml.ModList').get().isLoaded('farmersdelight')
+cmd /gamemode creative @s
+cmd /fill -12 148 -12 12 148 12 minecraft:smooth_stone
+cmd /fill -12 149 -12 12 158 12 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 15
+cmd /clear @s
+wait 20
+cmd /setblock 0 149 3 delightful:basalt_cabinet
+wait 10
+expect ^BLOCK delightful:basalt_cabinet$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'),RL=Java.type('net.minecraft.resources.ResourceLocation');var a='0 149 3'.split(' ');return 'BLOCK '+BR.BLOCK.getKey(p.serverLevel().getBlockState(new (Java.type('net.minecraft.core.BlockPos'))(a[0]|0,a[1]|0,a[2]|0)).getBlock());}catch(e){return 'ERR '+e;}}})).get()
+cmd /setblock -2 149 4 delightful:salmonberry_pie
+wait 10
+expect ^BLOCK delightful:salmonberry_pie$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'),RL=Java.type('net.minecraft.resources.ResourceLocation');var a='-2 149 4'.split(' ');return 'BLOCK '+BR.BLOCK.getKey(p.serverLevel().getBlockState(new (Java.type('net.minecraft.core.BlockPos'))(a[0]|0,a[1]|0,a[2]|0)).getBlock());}catch(e){return 'ERR '+e;}}})).get()
+cmd /setblock 2 149 4 delightful:salmonberry_sack
+wait 10
+expect ^BLOCK delightful:salmonberry_sack$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'),RL=Java.type('net.minecraft.resources.ResourceLocation');var a='2 149 4'.split(' ');return 'BLOCK '+BR.BLOCK.getKey(p.serverLevel().getBlockState(new (Java.type('net.minecraft.core.BlockPos'))(a[0]|0,a[1]|0,a[2]|0)).getBlock());}catch(e){return 'ERR '+e;}}})).get()
+cmd /setblock 4 149 5 delightful:mini_melon
+wait 10
+expect ^BLOCK delightful:mini_melon$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'),RL=Java.type('net.minecraft.resources.ResourceLocation');var a='4 149 5'.split(' ');return 'BLOCK '+BR.BLOCK.getKey(p.serverLevel().getBlockState(new (Java.type('net.minecraft.core.BlockPos'))(a[0]|0,a[1]|0,a[2]|0)).getBlock());}catch(e){return 'ERR '+e;}}})).get()
+cmd /setblock -4 149 5 delightful:quartz_cabinet
+wait 10
+expect ^BLOCK delightful:quartz_cabinet$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'),RL=Java.type('net.minecraft.resources.ResourceLocation');var a='-4 149 5'.split(' ');return 'BLOCK '+BR.BLOCK.getKey(p.serverLevel().getBlockState(new (Java.type('net.minecraft.core.BlockPos'))(a[0]|0,a[1]|0,a[2]|0)).getBlock());}catch(e){return 'ERR '+e;}}})).get()
+wait 10
+shot blocks
+expect ^used (SUCCESS|CONSUME) :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var a='0 149 3'.split(' '),pos=new (Java.type('net.minecraft.core.BlockPos'))(a[0]|0,a[1]|0,a[2]|0);var hit=new (Java.type('net.minecraft.world.phys.BlockHitResult'))(Java.type('net.minecraft.world.phys.Vec3').atCenterOf(pos),Java.type('net.minecraft.core.Direction').NORTH,pos,false);return 'used '+mc.gameMode.useItemOn(mc.player,Java.type('net.minecraft.world.InteractionHand').MAIN_HAND,hit);}catch(e){return 'ERR '+e;}}})).get()
+expect ^ContainerScreen$ :: mc.screen==null?'none':mc.screen.getClass().getSimpleName()
+wait 20
+expect ^closed$ :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{mc.player.closeContainer();mc.setScreen(null);return 'closed';}catch(e){return 'ERR '+e;}}})).get()
+wait 10
+cmd /gamemode survival @s
+cmd /clear @s
+js server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{server.getPlayerList().getPlayers().get(0).getFoodData().setFoodLevel(5);return 'hungry';}catch(e){return 'ERR '+e;}}})).get()
+cmd /item replace entity @s weapon.mainhand with delightful:cheeseburger 2
+slot 0
+look 0 -30
+wait 5
+holduse 45
+wait 20
+expect ^FED [1-9][0-9]* left=1$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0);return 'FED '+(p.getFoodData().getFoodLevel()-5)+' left='+p.getMainHandItem().getCount();}catch(e){return 'ERR '+e;}}})).get()
+wait 10
+shot burger
+logabsent An exception was thrown in the code of legacy 1.19.2 mod
+logabsent NoSuchFieldError
+logabsent NoSuchMethodError

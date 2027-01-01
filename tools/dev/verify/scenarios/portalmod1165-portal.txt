@@ -15,11 +15,11 @@ wait 40
 expect ^tags true true$ :: (function(){var T=Java.type('net.minecraft.tags.TagKey'),R=Java.type('net.minecraft.core.registries.Registries').BLOCK,L=Java.type('net.minecraft.resources.ResourceLocation');var P=Java.type('net.minecraft.core.BlockPos');var w=server.overworld().getBlockState(new P(0,-58,8));var a=server.overworld().getBlockState(new P(0,-58,4));return 'tags '+w.is(T.create(R,L.parse('portalmod:portal/portalable')))+' '+a.is(T.create(R,L.parse('portalmod:portal/portal_nonblocking')));})()
 js mc.player.setYRot(20);mc.player.setXRot(0);"aim left"
 wait 10
-js (function(){var m=mc.mouseHandler.getClass().getDeclaredMethod('onPress',java.lang.Long.TYPE,java.lang.Integer.TYPE,java.lang.Integer.TYPE,java.lang.Integer.TYPE);m.setAccessible(true);var w=mc.getWindow().getWindow();mc.execute(function(){mc.mouseHandler.grabMouse();m.invoke(mc.mouseHandler,w,0,1,0);m.invoke(mc.mouseHandler,w,0,0,0);});return 'primary shot';})()
+button 0
 wait 40
 js mc.player.setYRot(-20);"aim right"
 wait 10
-js (function(){var m=mc.mouseHandler.getClass().getDeclaredMethod('onPress',java.lang.Long.TYPE,java.lang.Integer.TYPE,java.lang.Integer.TYPE,java.lang.Integer.TYPE);m.setAccessible(true);var w=mc.getWindow().getWindow();mc.execute(function(){m.invoke(mc.mouseHandler,w,1,1,0);m.invoke(mc.mouseHandler,w,1,0,0);});return 'secondary shot';})()
+button 1
 wait 40
 js mc.player.setYRot(0);"look ahead"
 wait 20

@@ -1,0 +1,11 @@
+# 1.14.4: mods made with MCreator (net.mcreator.*): its templates for dimensions, biomes, plants, tools, screens, procedures and entities
+# Jars from Modrinth (tools/dev/verify/jars/mcreator1144.json), never committed.
+# expected-failure: xmod /ResourceLocationException: Non \[a-z0-9\/\._-\] character in path of location: xmod:textures\/download\(4\)\.png/ - its effect builds a ResourceLocation with "(" in the path, which 1.14.4 refused with the same exception: the mod failed there too
+1.14.4 ApocalypseDimension_1.14.4_1.6.5.jar
+1.14.4 LuckyTNTMod-1.14.4-1.1.7.jar
+1.14.4 LukiAndPollution-1.2.0-release-1.14.4-forge.jar
+1.14.4 MinecraftEarthMod114Edition-1.1.6.2.jar
+1.14.4 Newerite_Mod_V_1_6_1_Texture_Update.jar
+1.14.4 XModAdditionsV4.1.0[MC1.14.4].jar
+1.14.4 minecraft expansion 1.5.0.jar
+1.14.4 tools! a1.0.jar

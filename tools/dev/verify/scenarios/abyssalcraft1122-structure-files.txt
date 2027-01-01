@@ -1,0 +1,17 @@
+# What a 1.12.2 mod builds in code has structure files without anyone going there, and nothing of the ground it was built on is in the world.
+mods: 1.12.2 AbyssalCraft-1.12.2-1.11.3
+prop: legacyconnector.structurePreviews=true
+failures: all
+world: minecraft:normal
+cmd /gamemode creative @s
+wait 1000
+wait 1000
+wait 1000
+wait 1000
+wait 1000
+wait 1000
+expect within 58 ^FILES .*abyssalcraft/structure/ :: (function(){var J=Java.type,n=[],p=server.getWorldPath(J('net.minecraft.world.level.storage.LevelResource').DATAPACK_DIR).resolve('old_mod_structures');if(!J('java.nio.file.Files').exists(p))return 'FILES none';J('java.nio.file.Files').walk(p).forEach(function(x){if(/nbt$/.test(String(x)))n.push(String(p.relativize(x)));});return 'FILES '+n.length+' '+n.join(' ');})()
+wait 200
+expect ^FAR false :: 'FAR '+(server.overworld().getChunkSource().getChunkNow(60000,60000)!=null)
+logabsent structure file .* could not be written
+expect ^LOG built :: 'LOG '+(/Structure files: \d+ built/.test(String(Java.type('java.nio.file.Files').readString(Java.type('java.nio.file.Path').of('logs/latest.log'))))?'built':'still working')

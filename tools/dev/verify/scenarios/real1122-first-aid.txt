@@ -1,0 +1,41 @@
+# First Aid 1.12.2: damage goes to body parts (a fall to the feet), the plaster opens the mod's health screen, and holding the button of a foot applies it: the foot heals, the item is used up.
+# judge: firstaid-screen shows the player's model between eight buttons with hearts and numbers per part, the two feet damaged; firstaid-hud the parts' display in a corner of the view.
+failures: all
+mods: 1.12.2 firstaid-1.6.22
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/real1122.js").normalize().toAbsolutePath())); "loaded"
+expect ^function$ :: typeof R.client
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doMobSpawning false
+cmd /time set 6000
+cmd /weather clear
+cmd /fill -12 148 -12 12 148 12 minecraft:stone
+cmd /fill -12 149 -12 12 162 12 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 0
+cmd /clear @s
+wait 20
+js function PARTS(p){var m=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122').wrap(p).getCapability(R.type('ichttt.mods.firstaid.api.CapabilityExtendedHealthSystem').INSTANCE,null);return m;} function FEET(p){var m=PARTS(p);return m.LEFT_FOOT.currentHealth+' '+m.RIGHT_FOOT.currentHealth+' of '+m.LEFT_FOOT.getMaxHealth()+' head '+m.HEAD.currentHealth;} 'parts'
+cmd /gamemode survival @s
+expect ^FEET 4 4 of 4 head 4 :: 'FEET '+R.onServer(FEET)
+cmd /damage @s 6 minecraft:fall
+wait 20
+expect ^FEET [0-3](\.\d+)? [0-3](\.\d+)? of 4 head 4 :: 'FEET '+R.onServer(FEET)
+expect ^SAME true :: (function(){var a=R.onServer(FEET),b=R.client(function(){return FEET(mc.player);});return 'SAME '+(a===b)+' '+a+' | '+b;})()
+shot firstaid-hud
+cmd /item replace entity @s hotbar.0 with firstaid:plaster 3
+slot 0
+wait 5
+js java.lang.System.setProperty("lc.feet", String(R.onServer(function(p){return PARTS(p).LEFT_FOOT.currentHealth;}))); "kept"
+useitem
+wait 10
+expect ^OPEN .*GuiHealthScreen 640x360$ :: R.open()
+mouse 222 204
+shot firstaid-screen
+forcebutton 0 on
+wait 100
+shot firstaid-held
+forcebutton 0 off
+wait 10
+expect ^LEFT 2$ :: R.onServer(function(p){return 'LEFT '+p.getInventory().getItem(0).getCount();})
+expect within 60 ^HEALED true :: R.onServer(function(p){var h=PARTS(p).LEFT_FOOT.currentHealth;return 'HEALED '+(h>Number(java.lang.System.getProperty('lc.feet')))+' '+h;})
+close
+logabsent (?i)(exception|failed).{0,80}firstaid

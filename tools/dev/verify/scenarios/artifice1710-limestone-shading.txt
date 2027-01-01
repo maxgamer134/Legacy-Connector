@@ -1,0 +1,36 @@
+# Artifice draws its limestone as a standard block with a renderer of its own. The game hands out a smoothly lit face's corner shades by the order
+# of the corners: each visible face has to start at the corner a face of plain stone starts at, or its shading is turned.
+mods: 1.7.10 Artifice-1.7.10
+mods: 1.7.10 CoFHCore
+failures: all
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doMobSpawning false
+cmd /time set noon
+cmd /gamemode creative @s
+js mc.options.ambientOcclusion().set(true); 'smooth'
+cmd /fill -12 99 -12 24 114 24 minecraft:air
+js ID=null; (function(){var it=Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK.keySet().iterator(),l=[];while(it.hasNext()){var k=it.next().toString();if(/artifice.*limestone/.test(k)&&!/slab/.test(k))l.push(k);}l.sort();for(var i=0;i<l.length;i++)if(/red/.test(l[i])){ID=l[i];break;}if(!ID)ID=l[0];return l.join(' ');})()
+expect ^ID artifice :: 'ID '+ID
+# two equal stepped walls that rise towards the west, plain stone in the north and limestone in the south, seen from the east
+js WALL=function(id,z0){server.executeBlocking(function(){var B=Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK,R=Java.type('net.minecraft.resources.ResourceLocation'),P=Java.type('net.minecraft.core.BlockPos'),s=B.get(R.parse(id)).defaultBlockState(),l=server.overworld();for(var y=0;y<8;y++)for(var z=0;z<8;z++){var d=(z*3+y*5)%4;for(var x=-4;x<=d;x++)l.setBlock(new P(x|0,(100+y)|0,(z0+z)|0),s,3);}});return id;}; WALL('minecraft:stone',0)+' '+WALL(ID,8)
+wait 60
+js FACES=function(x,y,z){var out='none';mc.executeBlocking(function(){try{var MD=Java.type('net.neoforged.neoforge.client.model.data.ModelData'),D=Java.type('net.minecraft.core.Direction'),RS=Java.type('net.minecraft.util.RandomSource'),F=Java.type('java.lang.Float'),FI=Java.type('net.minecraft.client.renderer.FaceInfo'),p=new (Java.type('net.minecraft.core.BlockPos'))(x|0,y|0,z|0),s=mc.level.getBlockState(p),m=mc.getBlockRenderer().getBlockModel(s),d=m.getModelData(mc.level,p,s,MD.EMPTY),n=0,turned=[],flat=0,it=m.getRenderTypes(s,RS.create(1),d).iterator(),sides=[null].concat(Java.from(D.values()));while(it.hasNext()){var rt=it.next();for(var i=0;i<sides.length;i++){var q=m.getQuads(s,sides[i],RS.create(1),d,rt).iterator();while(q.hasNext()){var k=q.next(),v=k.getVertices(),c=FI.fromFacing(k.getDirection()).getVertexInfo(0),w=[c.xFace,c.yFace,c.zFace],ok=true;n++;if(!k.hasAmbientOcclusion())flat++;for(var a=0;a<3;a++){var o=[0,1,2,3].map(function(j){return F.intBitsToFloat(v[j*8+a]);}),e=w[a]%2==1?Math.max.apply(null,o):Math.min.apply(null,o);if(Math.abs(o[0]-e)>0.001)ok=false;}if(!ok)turned.push(''+k.getDirection());}}}out='faces '+n+' flat '+flat+' turned '+turned.length+' '+turned.join(',');}catch(e){out='ERR '+e;}});return out;}; 'ready'
+expect faces [1-9]\d* flat 0 turned 0 :: 'STONE '+FACES(0,100,0)
+expect faces [1-9]\d* flat 0 turned 0 :: 'LIMESTONE side '+FACES(0,100,8)
+expect faces [1-9]\d* flat 0 turned 0 :: 'LIMESTONE top '+FACES(-2,107,12)
+cmd /tp @s 14.5 102.5 8 90 0
+wait 80
+shot east
+cmd /fill -4 108 0 3 108 15 minecraft:air
+cmd /tp @s 9.5 112.5 8 90 45
+wait 60
+shot top
+# the same wall in the same place, once of each block: the pictures may differ by the texture only
+cmd /fill -12 99 -12 24 114 24 minecraft:air
+js WALL('minecraft:stone',4)
+cmd /tp @s 14.5 102.5 8 90 0
+wait 100
+shot same-stone
+js WALL(ID,4)
+wait 100
+shot same-limestone

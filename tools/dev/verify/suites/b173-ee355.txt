@@ -1,2 +1,7 @@
 # The one mod of b173-content that is on Modrinth. Not covered: marsmod, Tropicraft, Fossil, Baby Animals and Zeppelin, and all of them together.
+# Refused, 1 block and its item ("2 replacement(s) of vanilla blocks/items kept as the vanilla ones"): BlockHarvestland, which the mod builds at id 60, the
+# id of vanilla farmland; a block at a vanilla id stays the vanilla block. A loss: the mod's farmland neither dries out nor is trampled while the Harvest
+# Ring is on (ItemHarvestRing.itemEquipped), the vanilla one does. The other 11 blocks are all placed.
+# 10 of the 11 drop something: BlockNova.quantityDropped returns 0 in the mod. No entity is refused: all 8 are registered, but no test spawns them
+# (ENTITY SELF TEST counts no Beta entity), and the zeros of the block test are no loss either: it places no Beta block, B1.7.3 SELF TEST does.
 b1.7.3 EquivalentExchange_Forge_3.55

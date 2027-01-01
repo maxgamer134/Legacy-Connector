@@ -1,0 +1,10 @@
+# Builds for releases between the supported ones directly in mods/: the layer tells the release itself, by letters and declarations
+# place: root
+1.6.1 EnchantingPlus-1.16.jar
+1.6.2 immibis-core-56.0.5.jar
+1.6.2 redlogic-56.1.1.jar
+1.5.1 Factorization-0.7.22.jar
+1.5 ComputerCraft1.51.zip
+1.4.6 dragonmount_v0.92_mc1.4.6_forge.jar
+1.4.5 buildcraft-A-3.2.2.jar
+1.2.3 EE2ServerV1.4.1.5.zip

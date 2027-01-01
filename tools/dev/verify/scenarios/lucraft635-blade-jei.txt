@@ -1,0 +1,23 @@
+# Speedster Heroes 1.12.2 with JEI (#635: "when having Savitar's blade in your inventory or looking at it in JEI it makes the whole screen gray"). The blade is an OBJ file in large
+# units that the blockstate variant scales down (gui 0.0007); lucraft553g looks at it in the hand, this one at the slot and at JEI's list.
+# judge: the blade as a small grey icon in JEI's list and in the hotbar slot, the rest of the screen as always.
+mods: 1.12.2 LucraftCore-1.12.2
+mods: 1.12.2 SpeedsterHeroes-1.12.2
+mods: . jei-1.21.1-neoforge-19.76
+mods: . mezz_config-1.21.1-neoforge
+wait 60
+cmd /clear @s
+expect ^FILTER :: (function(){mc.executeBlocking(function(){Java.type("mezz.jei.common.Internal").getJeiRuntime().getIngredientFilter().setFilterText("nothinghasthisname");});return "FILTER";})()
+inv
+wait 20
+expect ^CreativeModeInventoryScreen$ :: mc.screen == null ? 'none' : mc.screen.getClass().getSimpleName()
+expect ^kept [1-9] :: (function(){var a=[];mc.executeBlocking(function(){var im=Java.type("net.minecraft.client.Screenshot").takeScreenshot(mc.getMainRenderTarget()),w=im.getWidth(),h=im.getHeight();for(var y=0;y<h;y+=4)for(var x=0;x<w;x+=4)a.push(im.getPixelRGBA(x,y));im.close();}); java.lang.System.getProperties().put("lcframe",Java.to(a,"int[]"));return "kept "+a.length;})()
+close
+cmd /give @s speedsterheroes:savitar_blade
+expect ^FILTER :: (function(){mc.executeBlocking(function(){Java.type("mezz.jei.common.Internal").getJeiRuntime().getIngredientFilter().setFilterText("savitar");});return "FILTER";})()
+expect within 20 ^LISTED [1-9] :: (function(){var n=0;mc.executeBlocking(function(){var BR=Java.type("net.minecraft.core.registries.BuiltInRegistries"),RL=Java.type("net.minecraft.resources.ResourceLocation"),item=BR.ITEM.get(RL.parse("speedsterheroes:savitar_blade")),it=Java.type("mezz.jei.common.Internal").getJeiRuntime().getIngredientFilter().getFilteredIngredients(Java.type("mezz.jei.api.constants.VanillaTypes").ITEM_STACK).iterator();while(it.hasNext())if(it.next().getItem()===item)n++;});return "LISTED "+n;})()
+inv
+wait 20
+shot lucraft635-blade-jei
+expect ^covered ([1-9]|1\d)%$ :: (function(){var a=[],p=java.lang.System.getProperties().get("lcframe"),d=0;mc.executeBlocking(function(){var im=Java.type("net.minecraft.client.Screenshot").takeScreenshot(mc.getMainRenderTarget()),w=im.getWidth(),h=im.getHeight();for(var y=0;y<h;y+=4)for(var x=0;x<w;x+=4)a.push(im.getPixelRGBA(x,y));im.close();}); for(var i=0;i<a.length;i++)if(Math.abs((p[i]&255)-(a[i]&255))+Math.abs(((p[i]>>8)&255)-((a[i]>>8)&255))+Math.abs(((p[i]>>16)&255)-((a[i]>>16)&255))>60)d++;return "covered "+Math.ceil(100*d/a.length)+"%";})()
+close

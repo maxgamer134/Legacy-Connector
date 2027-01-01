@@ -1,0 +1,12 @@
+# Textures 1.7.10 mods fill off the render thread: none still waits with its pixels in memory after the title screen, and each has its size on the graphics card (PendingTextures.makeWaiting).
+#   SEARCH_EXTRA=<test jars> VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh alfheim1710-waiting-textures
+mods: 1.7.10 1.7.10-ASJCore-1.7.0.3
+mods: 1.7.10 Alfheim-67
+mods: 1.7.10 Botania-1.13.7-GTNH-pre
+mods: 1.7.10 DummyCore-2.0.1710.0A
+mods: 1.7.10 Enchiridion 2-1.7.10-2.0.2a
+failures: all
+world: minecraft:flat
+js function F751(c, n) { var f = Java.type('java.lang.Class').forName(c).getDeclaredField(n); f.setAccessible(true); return f; }
+wait 100
+expect ^TEXTURES [1-9]\d* waiting 0 .* empty 0$ :: (function(){var P='org.kylebeep.legacyconnector.v1_7_10.client.PendingTextures',m=F751(P,'PENDING').get(null),n=0,w=0,r=0,sz=[],it=m.values().iterator(),G=Java.type('org.lwjgl.opengl.GL11C'),was=G.glGetInteger(G.GL_TEXTURE_BINDING_2D);while(it.hasNext()){var p=it.next();n++;if(!F751(P+'$Pending','calls').get(p).isEmpty())w++;var id=F751(P+'$Pending','real').getInt(p);if(id!=0){r++;G.glBindTexture(G.GL_TEXTURE_2D,id);sz.push(G.glGetTexLevelParameteri(G.GL_TEXTURE_2D,0,G.GL_TEXTURE_WIDTH)+'x'+G.glGetTexLevelParameteri(G.GL_TEXTURE_2D,0,G.GL_TEXTURE_HEIGHT));}}G.glBindTexture(G.GL_TEXTURE_2D,was);return 'TEXTURES '+n+' waiting '+w+' made '+r+' handed out '+(F751(P,'NEXT').get(null).get()-0x60000000)+' sizes '+sz.slice(0,12).join(' ')+' empty '+sz.filter(function(q){return q.indexOf('0x')==0;}).length;})()

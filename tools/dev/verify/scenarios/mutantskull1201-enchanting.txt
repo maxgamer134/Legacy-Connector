@@ -2,6 +2,7 @@
 # EnchantmentHelper.getAvailableEnchantmentResults that also reads the treasure flag. 1.21.1 passes the candidate enchantments as a stream in place of
 # the flag; the hook was left out, and the skull got none of them. Asked with the table's candidates (no treasure enchantment may be among the answers) and
 # with every candidate; then the skull lies in a table with fifteen bookshelves, to look at.
+# Asked on the server thread, as the table does (a client has enchantment objects of its own, so there the mod took each for missing); Mending starts at power 25.
 #   SEARCH_EXTRA=<folder with the 1.20.1 jars>;<folder with PuzzlesLib> tools/dev/verify-client.sh mutantskull1201-enchanting
 mods: 1.20.1 mutant-skeleton-armor-tweaks
 mods: 1.20.1 MutantMonsters-v8
@@ -11,15 +12,15 @@ world: minecraft:flat
 wait 40
 cmd /time set noon
 expect ^LOADED true true$ :: (function(){var L=Java.type('net.neoforged.fml.ModList').get();return 'LOADED '+L.isLoaded('mutant_skeleton_armor_tweaks')+' '+L.isLoaded('mutantmonsters');})()
-js var lcOffers=function(tag){var E=Java.type('net.minecraft.world.item.enchantment.EnchantmentHelper'),R=Java.type('net.minecraft.core.registries.Registries'),T=Java.type('net.minecraft.tags.EnchantmentTags'),B=Java.type('net.minecraft.core.registries.BuiltInRegistries'),RL=Java.type('net.minecraft.resources.ResourceLocation'),S=Java.type('net.minecraft.world.item.ItemStack');var reg=server.registryAccess().registryOrThrow(R.ENCHANTMENT);var skull=new S(B.ITEM.get(RL.parse('mutantmonsters:mutant_skeleton_skull')));var got=E.getAvailableEnchantmentResults(20,skull,reg.getTag(T[tag]).get().stream()),n=[],t=0;for(var i=0;i<got.size();i++){var h=got.get(i).enchantment;n.push(h.unwrapKey().get().location().getPath());if(h.is(T.TREASURE))t++;}n.sort();return tag+' '+skull.getItem()+' treasure='+(t>0)+' '+n.join(' ');}; "ready"
-expect ^IN_ENCHANTING_TABLE mutantmonsters:mutant_skeleton_skull treasure=false .*protection.*unbreaking :: lcOffers('IN_ENCHANTING_TABLE')
-expect ^ON_RANDOM_LOOT mutantmonsters:mutant_skeleton_skull treasure=true .*mending.*protection :: lcOffers('ON_RANDOM_LOOT')
-cmd /gamemode survival @p
+js var lcOffers=function(tag,power){return server.submit(new (Java.type('java.util.function.Supplier'))(function(){return lcAsk(tag,power);})).get();};var lcAsk=function(tag,power){var E=Java.type('net.minecraft.world.item.enchantment.EnchantmentHelper'),R=Java.type('net.minecraft.core.registries.Registries'),T=Java.type('net.minecraft.tags.EnchantmentTags'),B=Java.type('net.minecraft.core.registries.BuiltInRegistries'),RL=Java.type('net.minecraft.resources.ResourceLocation'),S=Java.type('net.minecraft.world.item.ItemStack');var reg=server.registryAccess().registryOrThrow(R.ENCHANTMENT);var skull=new S(B.ITEM.get(RL.parse('mutantmonsters:mutant_skeleton_skull')));var got=E.getAvailableEnchantmentResults(power,skull,reg.getTag(T[tag]).get().stream()),n=[],t=0;for(var i=0;i<got.size();i++){var h=got.get(i).enchantment;n.push(h.unwrapKey().get().location().getPath());if(h.is(T.TREASURE))t++;}n.sort();return tag+' '+skull.getItem()+' treasure='+(t>0)+' '+n.join(' ');}; "ready"
+expect ^IN_ENCHANTING_TABLE mutantmonsters:mutant_skeleton_skull treasure=false (?!.*(?:breach|density))(?!.* (\S+) \1(?: |$)).*protection.*unbreaking :: lcOffers('IN_ENCHANTING_TABLE',20)
+expect ^ON_RANDOM_LOOT mutantmonsters:mutant_skeleton_skull treasure=true .*mending.*protection :: lcOffers('ON_RANDOM_LOOT',30)
 cmd /xp set @p 30 levels
 cmd /fill 1 -60 1 5 -59 5 minecraft:bookshelf
 cmd /fill 2 -60 2 4 -59 4 minecraft:air
 cmd /setblock 3 -60 3 minecraft:enchanting_table
 cmd /tp @p 3.5 -60 2.4 0 50
+cmd /gamemode survival @p
 cmd /item replace entity @p hotbar.0 with mutantmonsters:mutant_skeleton_skull
 cmd /item replace entity @p hotbar.1 with minecraft:lapis_lazuli 64
 wait 20

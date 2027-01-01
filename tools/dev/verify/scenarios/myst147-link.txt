@@ -1,0 +1,40 @@
+# Mystcraft (1.4.7, #751 item 20): a linking book leads its reader back to where it was written, from another dimension, and stays behind. Read in the mod: a new book takes the place of the player who holds it (ItemLinking.validate, initialize).
+# LinkListenerBasic refuses a link within one dimension; ItemLinking.activate drops the book as an EntityLinkbook unless it follows; GuiElementBook takes a click on the
+# panel of the first page, at 173 to 305 by 20 to 103 of a window of 312 by 195.
+# judge: the open book with its panel on the right page; then the meadow again with the gold block in front.
+mods: 1.4.7 mystcraft-uni-1.4.7
+world: minecraft:flat
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set 6000
+cmd /fill -6 148 -6 6 148 6 minecraft:grass_block
+cmd /fill -6 149 -6 6 156 6 minecraft:air
+cmd /setblock 0 149 4 minecraft:gold_block
+cmd /execute in minecraft:the_nether run forceload add 80 80
+cmd /tp @s 0.5 149 0.5 0 -60
+wait 60
+cmd /execute in minecraft:the_nether run fill 84 99 84 96 99 96 minecraft:obsidian
+cmd /execute in minecraft:the_nether run fill 84 100 84 96 106 96 minecraft:air
+cmd /gamemode survival @s
+cmd /clear @s
+wait 10
+slot 0
+js lcT=Java.type; lcS=lcT("net.minecraft.world.item.ItemStack"); lcI=lcT("net.minecraft.world.item.Items"); lcBP=lcT("net.minecraft.core.BlockPos"); lcBR=lcT("net.minecraft.core.registries.BuiltInRegistries"); lcLS=lcT("legacyconnector.v1_7_10.net.minecraft.item.ItemStack"); lcW=lcT("legacyconnector.v1_7_10.net.minecraft.world.World"); lcDir=lcT("legacyconnector.v1_7_10.net.minecraftforge.common.util.ForgeDirection"); lcOn=function(f){var o="";server.executeBlocking(function(){try{o=String(f(server.getPlayerList().getPlayers().get(0)));}catch(x){o="failed "+x;}});return o;}; lcGive=function(p,i,s){p.getInventory().setItem(i,s);p.inventoryMenu.broadcastChanges();return "given "+!s.isEmpty();}; lcTile=function(x,y,z){return lcW.mcc$wrap(server.overworld()).getTileEntity(x,y,z);}; lcId=function(l,x,y,z){return String(lcBR.BLOCK.getKey(l.getBlockState(new lcBP(x,y,z)).getBlock()));}; lcHand=function(p){var s=p.getMainHandItem();return s.isEmpty()?"empty":s.getCount()+" "+lcBR.ITEM.getKey(s.getItem());}; lcTake=function(i){mc.executeBlocking(function(){var m=mc.player.containerMenu;mc.gameMode.handleInventoryMouseClick(m.containerId,i,0,lcT("net.minecraft.world.inventory.ClickType").PICKUP,mc.player);});return "clicked";}; lcBoar=null; lcH=0; lcCount=function(p){var l=p.level(),n=0,o=p.blockPosition();for(var x=-24;x<=24;x++)for(var z=-24;z<=24;z++)for(var y=-10;y<=40;y+=2){var q=o.offset(x,y,z);if(l.isLoaded(q)&&String(lcBR.BLOCK.getKey(l.getBlockState(q).getBlock())).indexOf("twilightforest:")==0)n++;}return n;}; lcPlace=function(p){return String(p.level().dimension().location().getPath())+" "+Math.round(p.getX()*10)/10+" "+Math.round(p.getY())+" "+Math.round(p.getZ()*10)/10;}; "ready"
+expect ^given true$ :: lcOn(function(p){return lcGive(p,0,lcLS.mcc$toModern(new lcLS(lcT("com.xcompwiz.mystcraft.item.ItemLinkbook").instance)));})
+wait 10
+js lcBook=lcOn(function(p){return lcHand(p)+" "+lcLS.mcc$wrap(p.getMainHandItem()).getItem().getClass().getSimpleName();}); lcBook
+expect ^1 mystcraft:.* ItemLinkbook$ :: lcBook
+cmd /execute in minecraft:the_nether run tp @s 90.5 100 90.5 0 -30
+wait 100
+expect ^the_nether 90.5 100 90.5$ :: lcOn(lcPlace)
+useitem
+wait 20
+shot myst147-link-book
+click 400 143
+expect within 30 ^overworld 0.5 149 0.5$ :: lcOn(lcPlace)
+wait 60
+look 0 20
+wait 20
+shot myst147-link-back
+expect ^hand empty, [1-9] of the mod left behind$ :: lcOn(function(p){var n=0;for(var e of server.getLevel(lcT("net.minecraft.world.level.Level").NETHER).getAllEntities())if(/mystcraft/.test(String(lcBR.ENTITY_TYPE.getKey(e.getType()))))n++;return "hand "+lcHand(p)+", "+n+" of the mod left behind";})
+logabsent (NullPointerException|NoSuchMethodError|NoSuchFieldError|AbstractMethodError)

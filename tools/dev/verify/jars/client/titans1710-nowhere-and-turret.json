@@ -1,0 +1,5 @@
+{"suite": "titans1710-nowhere-and-turret",
+ "jars": [
+  {"line": ["1.7.10", "Titans"], "file": "The Titans MC 1.7.10 version 0.45.jar", "project": "4px3rAEy", "version": "9f54jxB3", "size": 13413718, "sha1": "be1a840f8967c3602e38c3aa087d46ac806b32e7", "sha512": "20d9371efcde3c798b47eb5b5524555669fe0ed177fa03e1c93926c1beee61af6d760457a1ae1cd919c4864e30686507aef3b90896c6e6e9ecf80a12114d2d6c", "url": "https://cdn.modrinth.com/data/4px3rAEy/versions/9f54jxB3/The%20Titans%20MC%201.7.10%20version%200.45.jar"}
+ ],
+ "missing": []}

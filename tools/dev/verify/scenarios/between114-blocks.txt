@@ -1,0 +1,30 @@
+# Mods built only for Minecraft 1.14.2 or 1.14.3, read as 1.14.4 (stage Z0): their blocks and creatures in the world.
+# judge: two rows of different blocks with their own textures (no magenta, no black), penguins and a green spider-like creeper drawn as models.
+mods: 1.14.3 embellishcraft-1.14.3
+mods: 1.14.3 roadstuff-1.14.3
+mods: 1.14.3 ruby-1.14.3
+mods: 1.14.3 creeper_spider
+mods: 1.14.2 Waddles-1.14.2
+world: minecraft:flat
+cmd /gamemode creative @s
+# hostile creatures leave a peaceful world at once
+cmd /difficulty normal
+cmd /gamerule doMobSpawning false
+cmd /time set noon
+cmd /gamerule doDaylightCycle false
+cmd /tp @s 0.5 -59 0.5 0 20
+wait 40
+cmd /fill -6 -60 3 6 -60 10 minecraft:smooth_stone
+cmd /setblock -4 -59 6 embellishcraft:basalt_bricks
+cmd /setblock -3 -59 6 embellishcraft:basalt_bricks_stairs
+cmd /setblock -2 -59 6 embellishcraft:acacia_chair
+cmd /setblock -1 -59 6 embellishcraft:acacia_terrace_table
+cmd /setblock 1 -59 6 ruby:ruby_block
+cmd /setblock 2 -59 6 ruby:ruby_ore
+cmd /setblock 3 -59 6 roadstuff:asphalt
+cmd /setblock 4 -59 6 roadstuff:asphalt_white_line_1
+expect ^creatures [2-9].*$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var BR=Java.type('net.minecraft.core.registries.BuiltInRegistries');var P=Java.type('net.minecraft.core.BlockPos');var R=Java.type('net.minecraft.world.entity.MobSpawnType');var l=server.overworld();var ids=[];BR.ENTITY_TYPE.keySet().forEach(function(k){var n=String(k.getNamespace());if(n=='waddles'||n=='creeperspider')ids.push(k);});var n=0;for(var i=0;i<ids.length;i++){var e=BR.ENTITY_TYPE.get(ids[i]).spawn(l,new P(-3+2*i,-59,4),R.COMMAND);if(e!=null){if(e.setNoAi)e.setNoAi(true);n++;}}return 'creatures '+n+' '+ids;}catch(x){return 'ERR '+x;}}})).join()
+wait 60
+expect ^alive creeperspider waddles$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){var names=[];server.overworld().getAllEntities().forEach(function(e){var n=String(Java.type('net.minecraft.core.registries.BuiltInRegistries').ENTITY_TYPE.getKey(e.getType()).getNamespace());if(n!='minecraft')names.push(n);});names.sort();return 'alive '+names.join(' ');}})).join()
+shot between114-blocks
+logabsent NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError: net/minecraft|AbstractMethodError|Rendering screen

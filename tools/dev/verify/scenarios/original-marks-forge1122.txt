@@ -1,0 +1,16 @@
+# A normal world of the ORIGINAL 1.12.2 Forge server (spec forge1122marks) whose mod marks each chunk its generator runs in: a gold block, a diamond block when it runs
+# again (gen_marks_mod.py). Opened here, the generator must not run over land the old game populated, and must run once in each new chunk (#770). Runs of
+# the deep layer are counted apart: they give old land its ores below the old floor.
+#   JAVA8_HOME=<Java 8> MINECRAFT_EULA=true tools/dev/verify-client.sh original-marks-forge1122
+# judge: original-marks-forge1122: land with gold blocks in the sky, one a chunk, and no diamond block.
+mods: 1.12.2 lctestmarks1122-1.0
+world: minecraft:flat
+original: forge1122marks
+failures: all
+wait 40
+open original-forge1122marks
+wait 200
+expect ^LAND old 49 chunks runs=0 most=0 gold=49 diamond=0 deep=\d+ new 12 chunks runs=12 most=1 gold=12 diamond=0 deep=\d+$ :: (function(){var out='none';server.executeBlocking(function(){try{var BP=Java.type('net.minecraft.core.BlockPos');var M=Java.type('lctest.marks1122.LcMarks');var O=server.overworld();var world=mc.gameDirectory.toPath().resolve('saves').resolve('original-forge1122marks');var e=JSON.parse(String(Java.type('java.nio.file.Files').readString(world.resolve('expected.json'))));var bx=e.base[0]>>4,bz=e.base[1]>>4;var count=function(x0,x1,z0,z1){var n=0,runs=0,most=0,deep=0,gold=0,diamond=0;for(var x=x0;x<=x1;x++)for(var z=z0;z<=z1;z++){var c=O.getChunk(x,z);n++;var r=M.RUNS.get(x+','+z);if(r!=null){runs+=r;most=Math.max(most,r);}if(M.DEEP.get(x+','+z)!=null)deep++;var b=String(c.getBlockState(new BP(x*16+8,180,z*16+8)).getBlock());if(b.indexOf('gold_block')>=0)gold++;if(b.indexOf('diamond_block')>=0)diamond++;}return n+' chunks runs='+runs+' most='+most+' gold='+gold+' diamond='+diamond+' deep='+deep;};out='LAND old '+count(bx-3,bx+3,bz-3,bz+3)+' new '+count(e.border+6,e.border+9,bz-1,bz+1);}catch(x){out='err '+x;}});return out;})()
+js server.execute(function(){var p=server.getPlayerList().getPlayers().get(0);p.setGameMode(Java.type('net.minecraft.world.level.GameType').SPECTATOR);p.teleportTo(server.overworld(),p.getX(),172.0,p.getZ(),0.0,-5.0);}); 'camera'
+wait 80
+shot original-marks-forge1122

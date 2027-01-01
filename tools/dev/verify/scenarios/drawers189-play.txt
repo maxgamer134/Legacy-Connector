@@ -1,0 +1,56 @@
+# Storage Drawers 2.7.0 (1.8.9, #751 item 15): registration, a recipe, a model and the empty stack, by a player's own clicks. Read in the mod: ModRecipes makes the
+# basic drawer of planks in the shape "xxx", " y ", "xxx" around a chest; BlockDrawers.onBlockActivated puts the whole held stack in, onBlockClicked takes one out
+# on the drawer's front. The sixth click finds it empty. The hand holds a stick for the clicks: with an empty hand the
+# first item taken lands in it, and a held button starts on the block again when the held item changes (the old game and this one), which is a second click. An empty stack is null for this mod.
+# The brightness of the block on the front, as fixed-function GL gave it with the matrices and lights read from the mod and the game: top 0.68, both sides 0.74: the mod turns lighting off, the game on again for a block, and the matrix flattened across the front makes all faces take the light of the front.
+# judge: a wooden drawer with its front to the camera; in the second picture cobblestone is drawn on the front with its count of 5, in the third nothing is.
+mods: 1.8.9 StorageDrawers-1.8.9
+mods: 1.8.9 Chameleon-1.8.9
+world: minecraft:flat
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set 6000
+cmd /fill -4 148 -4 4 148 6 minecraft:stone
+cmd /fill -4 149 -4 4 153 6 minecraft:air
+cmd /tp @s 0.5 149 -1.5 0 45
+wait 40
+cmd /gamemode survival @s
+cmd /clear @s
+wait 10
+slot 0
+js lcT=Java.type; lcRL=lcT("net.minecraft.resources.ResourceLocation"); lcS=lcT("net.minecraft.world.item.ItemStack"); lcI=lcT("net.minecraft.world.item.Items"); lcBP=lcT("net.minecraft.core.BlockPos"); lcBR=lcT("net.minecraft.core.registries.BuiltInRegistries"); lcX=lcT("org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122"); lcLS=lcT("legacyconnector.v1_12_2.net.minecraft.item.ItemStack"); lcLP=lcT("legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos"); lcTile=function(){return lcT("org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122").wrap(server.overworld()).getTileEntity(new lcLP(0,149,0));}; lcOn=function(f){var o="";server.executeBlocking(function(){try{o=String(f(server.getPlayerList().getPlayers().get(0)));}catch(x){o="failed "+x;}});return o;}; lcCraft=function(cells){var L=new (lcT("java.util.ArrayList"))();for(var i=0;i<9;i++)L.add(cells[i]);var C=lcT("net.minecraft.world.item.crafting.CraftingInput").of(3,3,L),l=server.overworld(),h=server.getRecipeManager().getRecipeFor(lcT("net.minecraft.world.item.crafting.RecipeType").CRAFTING,C,l);return h.isPresent()?h.get().value().assemble(C,l.registryAccess()):lcS.EMPTY;}; lcHas=function(s){return s!=null&&!s.isEmpty();}; "ready"
+expect ^crafted storagedrawers: :: lcOn(function(p){var o=new lcS(lcI.OAK_PLANKS),e=lcS.EMPTY,r=lcCraft([o,o,o,e,new lcS(lcI.CHEST),e,o,o,o]);lcMade=r.copy();p.getInventory().setItem(0,r);return "crafted "+(r.isEmpty()?"nothing":lcBR.ITEM.getKey(r.getItem()));})
+wait 10
+shot drawers189-item
+use
+wait 20
+expect ^storagedrawers:[a-z_]*drawers[a-z0-9_]* hand empty true$ :: lcOn(function(p){return lcBR.BLOCK.getKey(server.overworld().getBlockState(new lcBP(0,149,0)).getBlock())+" hand empty "+p.getMainHandItem().isEmpty();})
+expect ^block and item have their own model$ :: (function(){var s=mc.level.getBlockState(new lcBP(0,149,0)),m=mc.getModelManager().getMissingModel(),a=mc.getBlockRenderer().getBlockModel(s),i=mc.getItemRenderer().getModel(lcMade,mc.level,null,0);if(s.isAir())return "no block";if(a==m)return "block without a model";if(i==m)return "item without a model";if(String(a.getParticleIcon().contents().name()).indexOf("missingno")>=0)return "block without a texture";return "block and item have their own model";})()
+cmd /item replace entity @s hotbar.0 with minecraft:cobblestone 5
+look 0 37
+wait 10
+use
+wait 10
+expect ^drawer 5 hand empty true$ :: lcOn(function(p){return "drawer "+lcTile().getDrawer(0).getStoredItemCount()+" hand empty "+p.getMainHandItem().isEmpty();})
+wait 20
+shot drawers189-full
+expect ^faces top 0\.(6[3-9]|7[0-2]) left 0\.(69|7[0-9]) right 0\.(69|7[0-9])$ :: (function(){var i=Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget()),w=i.getWidth(),h=i.getHeight(),f=function(cx,cy,rx,ry){var t=0,n=0;for(var x=Math.floor(w*(cx-rx));x<w*(cx+rx);x+=2)for(var y=Math.floor(h*(cy-ry));y<h*(cy+ry);y+=2){t+=(i.getPixelRGBA(x,y)>>8)&255;n++;}return (t/n/127).toFixed(2);},s='faces top '+f(0.5,0.4396,0.022,0.012)+' left '+f(0.4745,0.506,0.013,0.025)+' right '+f(0.5255,0.506,0.013,0.025);i.close();return s;})()
+cmd /item replace entity @s hotbar.0 with minecraft:stick
+wait 10
+button 0 2
+wait 15
+expect ^drawer 4 player 1$ :: lcOn(function(p){return "drawer "+lcTile().getDrawer(0).getStoredItemCount()+" player "+p.getInventory().countItem(lcI.COBBLESTONE);})
+button 0 2
+wait 15
+button 0 2
+wait 15
+button 0 2
+wait 15
+button 0 2
+wait 15
+button 0 2
+wait 15
+expect ^drawer empty true player 5$ :: lcOn(function(p){return "drawer empty "+lcTile().getDrawer(0).isEmpty()+" player "+p.getInventory().countItem(lcI.COBBLESTONE);})
+wait 20
+shot drawers189-empty
+logabsent NullPointerException

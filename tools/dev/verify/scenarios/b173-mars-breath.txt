@@ -1,0 +1,47 @@
+# Mars Mod 1.2 (Beta 1.7.3): on Mars its own player class writes what is left in the air tanks into the player's breath every tick (EntityPlayerMars.onLivingUpdate:
+# air = 300 / 100 * marsAir; marsAir counts down from 100 to -5, then it is 0 again and the player is hurt), on dry land. Beta filled the breath up at the start of every tick with the head out of water
+# and drew the bubbles under water only (its in-game screen asks for the water first), so on Mars no bubbles stand over the food bar. (Other mods can show their number in water: b173-quantum-breath.)
+# The mod's class is the player's only with something in all four armor slots; with all four pieces of the mod's suit the tanks are filled every tick (99 after
+# the tick's own breath), with other armor the air runs out within 105 ticks. The first part wears iron, the second the suit. The scene fills the tanks
+# (marsAir = 100) before it looks, so that the whole way down is seen.
+# judge: -land no bubbles (Beta drew the bar in water only, and there is no water on Mars); -home none.
+#   NOPERF=1 SEARCH_EXTRA=<test jars> tools/dev/verify-client.sh b173-mars-breath
+mods: b1.7.3 marsmod
+mods: b1.7.3 ShockAhPI
+world: minecraft:flat
+failures: all
+js T=Java.type;W={on:false,s:[],c:[],m:[]};SP=function(){return server.getPlayerList().getPlayers().get(0);};DON=function(){var f=T("org.kylebeep.legacyconnector.vb1_7_3.PlayerClassOverridesB173").class.getDeclaredField("DONORS");f.setAccessible(true);var i=f.get(null).values().iterator();return i.hasNext()?i.next():null;};BUS=T("net.neoforged.neoforge.common.NeoForge").EVENT_BUS;LOW=T("net.neoforged.bus.api.EventPriority").LOWEST;BUS["addListener(net.neoforged.bus.api.EventPriority,boolean,java.lang.Class,java.util.function.Consumer)"](LOW,false,T("net.neoforged.neoforge.event.tick.ServerTickEvent$Post").class,function(e){if(W.on&&W.s.length<400){W.s.push(SP().getAirSupply());var d=DON();W.m.push(d!=null&&d.marsAir!==undefined?d.marsAir:-999);}});BUS["addListener(net.neoforged.bus.api.EventPriority,boolean,java.lang.Class,java.util.function.Consumer)"](LOW,false,T("net.neoforged.neoforge.client.event.ClientTickEvent$Post").class,function(e){if(W.on&&mc.player!=null&&W.c.length<400)W.c.push(mc.player.getAirSupply());});FULL=function(){var d=DON();if(d!=null)d.marsAir=100;return d==null?"nobody":"full";};START=function(){FULL();W.s=[];W.c=[];W.m=[];W.on=true;return "started";};MM=function(a){var lo=9999,hi=-9999;for(var i=0;i<a.length;i++){lo=Math.min(lo,a[i]);hi=Math.max(hi,a[i]);}return lo+".."+hi;};SAY=function(){W.on=false;log.info("AIR server "+W.s.join(" "));log.info("AIR client "+W.c.join(" "));log.info("AIR mod "+W.m.join(" "));return "server "+MM(W.s)+" client "+MM(W.c)+" mod "+MM(W.m)+" ticks "+(W.s.length>=100);};ID=function(re){for(var k of T("net.minecraft.core.registries.BuiltInRegistries").ITEM.keySet())if(re.test(""+k))return ""+k;return "none";};"ready"
+cmd /gamerule doMobSpawning false
+cmd /difficulty peaceful
+cmd /effect give @s minecraft:resistance infinite 255 true
+cmd /gamemode survival @s
+wait 20
+expect ^MARS \S+ of 4 :: (function(){var D=T("org.kylebeep.legacyconnector.vb1_7_3.dimension.DimensionRegistrationsB173"),r="none",a=[];for(var k of server.levelKeys()){a.push(""+k.location());if(!/^minecraft:/.test(""+k.location())&&D.registeredId(server.getLevel(k))!=null)r=""+k.location();}MARS=r;return "MARS "+r+" of "+(r=="none"?0:a.length)+" "+a.join(",")+" known "+T("legacyconnector.vb1_7_3.net.minecraft.src.DimensionBase").list.size();})()
+# the mod gives the player its class only with something in all four armor slots (mod_Mars.OnTickInGame returns before that)
+expect ^wears 4$ :: (function(){var o=[0];server.executeBlocking(function(){var p=SP(),S=T("net.minecraft.world.item.ItemStack"),I=T("net.minecraft.world.item.Items"),E=T("net.minecraft.world.entity.EquipmentSlot"),l=[[E.HEAD,I.IRON_HELMET],[E.CHEST,I.IRON_CHESTPLATE],[E.LEGS,I.IRON_LEGGINGS],[E.FEET,I.IRON_BOOTS]];for(var x of l){p.setItemSlot(x[0],new S(x[1]));if(!p.getItemBySlot(x[0]).isEmpty())o[0]++;}});return "wears "+o[0];})()
+js (function(){server.execute(function(){server.getCommands().performPrefixedCommand(server.createCommandSourceStack(),"execute in "+MARS+" run forceload add -4 -3 12 4");});return "sent";})()
+wait 200
+js (function(){server.execute(function(){var c=server.getCommands(),s=server.createCommandSourceStack();var run=function(t){c.performPrefixedCommand(s,"execute in "+MARS+" run "+t);};run("fill -4 98 -4 12 106 4 minecraft:stone");run("fill -3 100 -3 3 105 3 minecraft:air");run("fill 6 100 -3 11 105 3 minecraft:water");run("tp Dev 0.5 100 0.5 -90 0");});return "sent";})()
+wait 100
+expect within 40 ^THERE true EntityPlayerMars$ :: "THERE "+((""+mc.level.dimension().location())==MARS)+" "+(DON()==null?"none":DON().getClass().getSimpleName())
+js START()
+wait 150
+shot b173-mars-land
+expect ^server 300\.\.300 client 300\.\.300 mod -\d+\.\.(9\d|100) ticks true$ :: SAY()
+# Mars has no water: the mod's block intercept handler (mod_Mars.canIntercept/intercept) answers air for both water ids there, as for wood and leaves
+expect ^water 0 stone [1-9]\d*$ :: (function(){var o=["none"];server.executeBlocking(function(){var l=SP().serverLevel(),B=T("net.minecraft.world.level.block.Blocks"),w=0,s=0;for(var x=6;x<=11;x++)for(var y=99;y<=105;y++)for(var z=-3;z<=3;z++){var b=l.getBlockState(new (T("net.minecraft.core.BlockPos"))(x,y,z)).getBlock();if(b===B.WATER)w++;if(b===B.STONE)s++;}o[0]="water "+w+" stone "+s;});return o[0];})()
+# the suit: the tanks stay full for as long as it is worn
+expect ^suit 4$ :: (function(){var o=[0];server.executeBlocking(function(){var p=SP(),S=T("net.minecraft.world.item.ItemStack"),R=T("net.minecraft.core.registries.BuiltInRegistries").ITEM,L=T("net.minecraft.resources.ResourceLocation"),E=T("net.minecraft.world.entity.EquipmentSlot"),l=[[E.HEAD,"helmet"],[E.CHEST,"suit"],[E.LEGS,"pants"],[E.FEET,"boots"]];for(var x of l){p.setItemSlot(x[0],new S(R.get(L.parse(ID(new RegExp("space_?"+x[1]+"$","i"))))));if(!p.getItemBySlot(x[0]).isEmpty())o[0]++;}});return "suit "+o[0];})()
+wait 20
+js START()
+wait 150
+expect ^server 300\.\.300 client 300\.\.300 mod 99\.\.(99|100) ticks true$ :: SAY()
+shot b173-mars-suit-air
+# home again
+cmd /execute in minecraft:overworld run tp @s 0.5 -60 0.5 0 0
+wait 100
+js START()
+wait 110
+expect ^server 300\.\.300 client 300\.\.300 :: SAY()
+shot b173-mars-home
+logabsent keeps running without it|NoSuchMethodError|NoSuchFieldError|AbstractMethodError

@@ -1,0 +1,6 @@
+{"suite": "delightful1192-foods",
+ "jars": [
+  {"line": ["1.19.2", "Delightful-1.19.2-3.4.1"], "file": "Delightful-1.19.2-3.4.1.jar", "project": "JtSnhtNJ", "version": "3kuWUhts", "size": 952298, "sha1": "531b4031e28fc5c72ae2584f9123f9439d633342", "sha512": "02e667dbe89b6fffa67eeacc9ce153bc619e62561df65a5c1b80349fd36484c684fc0bdfceb2a91d121c12c399d31b57c5ffa23605f24c08f7ff5acdeb1f18e0", "url": "https://cdn.modrinth.com/data/JtSnhtNJ/versions/3kuWUhts/Delightful-1.19.2-3.4.1.jar"},
+  {"line": ["1.19.2", "FarmersDelight-1.19.2-1.2.4"], "file": "FarmersDelight-1.19.2-1.2.4.jar", "project": "R2OftAxM", "version": "rFTKVUtq", "size": 2769499, "sha1": "7474aaf58f3001455db9426d4bf36bc3e80455f1", "sha512": "daf096361c36f91970ed88b199d744ee52e4a29ed123b9792736106d45f98a1b6e61d15942e2cd64b11277a9e5b9ff4db61c993dcff685f480f94b21f3170300", "url": "https://cdn.modrinth.com/data/R2OftAxM/versions/rFTKVUtq/FarmersDelight-1.19.2-1.2.4.jar"}
+ ],
+ "missing": []}

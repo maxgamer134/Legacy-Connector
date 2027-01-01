@@ -1,0 +1,7 @@
+# CraftTweaker 4.1.19 (1.12.2) with a script of its own: the furnace can no longer be crafted and sand no longer smelts, the chest and cobblestone stay, and a
+# recipe the script adds is there.
+mods: 1.12.2 CraftTweaker2-1.12
+script: . crafttweaker1122-recipes.zs
+world: minecraft:flat
+wait 60
+expect ^furnace false chest true sand false cobblestone true added true$ :: (function(){var I=Java.type('net.minecraft.world.item.Items');var S=Java.type('net.minecraft.world.item.ItemStack');var In=Java.type('net.minecraft.world.item.crafting.SingleRecipeInput');var C=Java.type('net.minecraft.world.item.crafting.CraftingInput');var L=Java.type('java.util.ArrayList');var RT=Java.type('net.minecraft.world.item.crafting.RecipeType');var m=server.getRecipeManager(),l=server.overworld();function out(w,h,a){var q=new L();a.forEach(function(i){q.add(i==null?S.EMPTY:new S(i));});var r=m.getRecipeFor(RT.CRAFTING,C.of(w,h,q),l);return r.isPresent()?String(r.get().value().getResultItem(l.registryAccess()).getItem()):'none';}function smelts(i){return m.getRecipeFor(RT.SMELTING,new In(new S(i)),l).isPresent();}var c=I.COBBLESTONE,p=I.OAK_PLANKS,d=I.DIRT;return 'furnace '+(out(3,3,[c,c,c,c,null,c,c,c,c])=='minecraft:furnace')+' chest '+(out(3,3,[p,p,p,p,null,p,p,p,p])=='minecraft:chest')+' sand '+smelts(I.SAND)+' cobblestone '+smelts(c)+' added '+(out(2,2,[d,d,d,I.STICK])=='minecraft:diamond');})()

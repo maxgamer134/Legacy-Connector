@@ -1,0 +1,24 @@
+# A 1.12.2 mod's own vertex array objects (GL30 generate, bind, attribute, bind 0: OpenModsLib's way) leave the game's draws as they were (issue 772,
+# the other legacy lanes). Test mod of our own (tools/dev/verify/gen_vao_mod.py). judge: after the mod acted, the hand, the hotbar pictures and the
+# inventory are drawn as before, and at the top left both the red and the green square of the mod are there (the green one is the draw after the array). Run: py -3 tools/dev/verify/gen_vao_mod.py <dir>; SEARCH_EXTRA=<dir> tools/dev/verify-client.sh vao1122
+mods: 1.12.2 lctestvao-1.0
+world: minecraft:flat
+failures: all
+wait 40
+cmd /gamemode creative @a
+cmd /time set noon
+cmd /tp @a 0.5 -60 0.5 0 0
+cmd /give @a minecraft:diamond_sword
+cmd /give @a minecraft:grass_block
+cmd /give @a minecraft:chest
+wait 60
+shot vao-before
+expect ^ARRAYS (FIRST|SAME) :: (function(){var r='';mc.executeBlocking(function(){var T=Java.type,G=T('org.lwjgl.opengl.GL11'),G15=T('org.lwjgl.opengl.GL15'),G20=T('org.lwjgl.opengl.GL20'),DF=T('com.mojang.blaze3d.vertex.DefaultVertexFormat'),VB=T('com.mojang.blaze3d.vertex.VertexBuffer');var names=['NEW_ENTITY','POSITION_COLOR_TEX_LIGHTMAP','POSITION_COLOR','POSITION_TEX_COLOR'],o='';for(var k=0;k<names.length;k++){var b=DF[names[k]].getImmediateDrawVertexBuffer();b.bind();o+=' '+names[k]+' vao '+G.glGetInteger(0x85B5)+' elements '+G.glGetInteger(0x8895);for(var a=0;a<8;a++){if(G20.glGetVertexAttribi(a,0x8622))o+=' ['+a+' size '+G20.glGetVertexAttribi(a,0x8623)+' stride '+G20.glGetVertexAttribi(a,0x8624)+' buffer '+G20.glGetVertexAttribi(a,0x889F)+' offset '+G20.glGetVertexAttribPointer(a,0x8645)+']';}var fs=b.getClass().getDeclaredFields();for(var i=0;i<fs.length;i++){var f=fs[i],n=''+f.getName();if(n=='indexCount'||n=='sequentialIndices'||n=='indexBufferId'||n=='vertexBufferId'){try{f.setAccessible(true);var v=f.get(b);o+=' '+n+'='+(n=='sequentialIndices'&&v!=null?'seq':v);}catch(x){}}}VB.unbind();}o+=' error '+G.glGetError();r=o;});var S=Java.type('java.lang.System'),k=(''+r).replace(/ (indexCount|sequentialIndices|indexBufferId)=\S+/g,'').replace(/ elements \d+/g,''),was=S.getProperty('lc.arrays'),m=was==null?'FIRST':(''+was)==k?'SAME':'DIFF';S.setProperty('lc.arrays',k);log.info('ARRAYS '+m+' '+r);return 'ARRAYS '+m+' '+r;})()
+js Java.type('java.lang.System').setProperty('lctest.vao', 'yes'); 'on'
+wait 40
+expect ^RAN yes$ :: 'RAN ' + Java.type('java.lang.System').getProperty('lctest.vao.ran')
+shot vao-after
+expect ^ARRAYS (FIRST|SAME) :: (function(){var r='';mc.executeBlocking(function(){var T=Java.type,G=T('org.lwjgl.opengl.GL11'),G15=T('org.lwjgl.opengl.GL15'),G20=T('org.lwjgl.opengl.GL20'),DF=T('com.mojang.blaze3d.vertex.DefaultVertexFormat'),VB=T('com.mojang.blaze3d.vertex.VertexBuffer');var names=['NEW_ENTITY','POSITION_COLOR_TEX_LIGHTMAP','POSITION_COLOR','POSITION_TEX_COLOR'],o='';for(var k=0;k<names.length;k++){var b=DF[names[k]].getImmediateDrawVertexBuffer();b.bind();o+=' '+names[k]+' vao '+G.glGetInteger(0x85B5)+' elements '+G.glGetInteger(0x8895);for(var a=0;a<8;a++){if(G20.glGetVertexAttribi(a,0x8622))o+=' ['+a+' size '+G20.glGetVertexAttribi(a,0x8623)+' stride '+G20.glGetVertexAttribi(a,0x8624)+' buffer '+G20.glGetVertexAttribi(a,0x889F)+' offset '+G20.glGetVertexAttribPointer(a,0x8645)+']';}var fs=b.getClass().getDeclaredFields();for(var i=0;i<fs.length;i++){var f=fs[i],n=''+f.getName();if(n=='indexCount'||n=='sequentialIndices'||n=='indexBufferId'||n=='vertexBufferId'){try{f.setAccessible(true);var v=f.get(b);o+=' '+n+'='+(n=='sequentialIndices'&&v!=null?'seq':v);}catch(x){}}}VB.unbind();}o+=' error '+G.glGetError();r=o;});var S=Java.type('java.lang.System'),k=(''+r).replace(/ (indexCount|sequentialIndices|indexBufferId)=\S+/g,'').replace(/ elements \d+/g,''),was=S.getProperty('lc.arrays'),m=was==null?'FIRST':(''+was)==k?'SAME':'DIFF';S.setProperty('lc.arrays',k);log.info('ARRAYS '+m+' '+r);return 'ARRAYS '+m+' '+r;})()
+inv
+wait 20
+shot vao-inventory-after

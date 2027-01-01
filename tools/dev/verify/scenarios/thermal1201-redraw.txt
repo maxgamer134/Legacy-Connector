@@ -1,0 +1,148 @@
+# 1.20.1: thousands of Thermal dynamos (their model shows the fluid inside) meshed again and again by Sodium's threads. The model keeps the fluid's quads in
+# one static map with (block state, fluid stack) as key. Forge's stacks were equal by fluid and tag; without that the map got an entry per draw, and two
+# threads that made it grow at once crashed the client (ArrayIndexOutOfBoundsException in Object2ObjectOpenHashMap.rehash). Every second round empties the map
+# first, so the threads fill it together. Then one Mekanism tank, whose renderer keeps its models in a map with a fluid stack as key: one entry, not one per frame.
+# Sodium is a mods line (GitHub runs without performance mods): NOPERF=1 SEARCH_EXTRA=<test jars> tools/dev/verify-client.sh thermal1201-redraw
+mods: 1.20.1 cofh_core-1.20.1
+mods: 1.20.1 thermal_foundation-1.20.1
+mods: 1.20.1 thermal_expansion-1.20.1
+mods: 1.20.1 Mekanism-1.20.1-10
+mods: . sodium-neoforge-0.8.15
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set 6000
+cmd /weather clear
+cmd /gamemode creative @s
+cmd /fill -24 149 -24 24 149 24 minecraft:smooth_stone
+cmd /fill -24 150 -24 24 160 24 minecraft:air
+cmd /tp @s 0.5 162 0.5 0 60
+js mc.player.getAbilities().flying=true
+wait 40
+expect ^MODS ok$ :: (function(){var L=Java.type('net.neoforged.fml.ModList').get();var bad=['cofh_core','thermal','thermal_expansion','mekanism','sodium'].filter(function(i){return !L.isLoaded(i);});return bad.length?'MODS missing '+bad.join(', '):'MODS ok';})()
+cmd /fill -24 150 -24 24 152 -18 thermal:dynamo_magmatic[facing=up]
+cmd /fill -24 150 -16 24 152 -10 thermal:dynamo_magmatic[facing=down]
+cmd /fill -24 150 -8 24 152 -2 thermal:dynamo_magmatic[facing=north]
+cmd /fill -24 150 0 24 152 6 thermal:dynamo_magmatic[facing=south]
+cmd /fill -24 150 8 24 152 14 thermal:dynamo_magmatic[facing=west]
+cmd /fill -24 150 16 24 152 22 thermal:dynamo_magmatic[facing=east]
+wait 100
+shot thermal-redraw-before
+expect ^QUADS few :: (function(){var g=function(c,n){var f=Java.type('java.lang.Class').forName(c,true,mc.getClass().getClassLoader()).getDeclaredField(n);f.setAccessible(true);return f.get(null);};var m=g('cofh.thermal.core.client.renderer.model.UnderlayBakedModel','FLUID_QUAD_CACHE');return 'QUADS '+(m.size()<1?'none':m.size()<=12?'few':'many')+' '+m.size()+' '+m.getClass().getSimpleName();})()
+js mc.levelRenderer.allChanged()
+wait 12
+js Java.type('java.lang.Class').forName('cofh.thermal.core.client.renderer.model.UnderlayBakedModel',true,mc.getClass().getClassLoader()).getMethod('clearCache').invoke(null)
+js mc.levelRenderer.allChanged()
+wait 12
+js mc.levelRenderer.allChanged()
+wait 12
+js Java.type('java.lang.Class').forName('cofh.thermal.core.client.renderer.model.UnderlayBakedModel',true,mc.getClass().getClassLoader()).getMethod('clearCache').invoke(null)
+js mc.levelRenderer.allChanged()
+wait 12
+js mc.levelRenderer.allChanged()
+wait 12
+js Java.type('java.lang.Class').forName('cofh.thermal.core.client.renderer.model.UnderlayBakedModel',true,mc.getClass().getClassLoader()).getMethod('clearCache').invoke(null)
+js mc.levelRenderer.allChanged()
+wait 12
+js mc.levelRenderer.allChanged()
+wait 12
+js Java.type('java.lang.Class').forName('cofh.thermal.core.client.renderer.model.UnderlayBakedModel',true,mc.getClass().getClassLoader()).getMethod('clearCache').invoke(null)
+js mc.levelRenderer.allChanged()
+wait 12
+js mc.levelRenderer.allChanged()
+wait 12
+js Java.type('java.lang.Class').forName('cofh.thermal.core.client.renderer.model.UnderlayBakedModel',true,mc.getClass().getClassLoader()).getMethod('clearCache').invoke(null)
+js mc.levelRenderer.allChanged()
+wait 12
+js mc.levelRenderer.allChanged()
+wait 12
+js Java.type('java.lang.Class').forName('cofh.thermal.core.client.renderer.model.UnderlayBakedModel',true,mc.getClass().getClassLoader()).getMethod('clearCache').invoke(null)
+js mc.levelRenderer.allChanged()
+wait 12
+js mc.levelRenderer.allChanged()
+wait 12
+js Java.type('java.lang.Class').forName('cofh.thermal.core.client.renderer.model.UnderlayBakedModel',true,mc.getClass().getClassLoader()).getMethod('clearCache').invoke(null)
+js mc.levelRenderer.allChanged()
+wait 12
+js mc.levelRenderer.allChanged()
+wait 12
+js Java.type('java.lang.Class').forName('cofh.thermal.core.client.renderer.model.UnderlayBakedModel',true,mc.getClass().getClassLoader()).getMethod('clearCache').invoke(null)
+js mc.levelRenderer.allChanged()
+wait 12
+js mc.levelRenderer.allChanged()
+wait 12
+js Java.type('java.lang.Class').forName('cofh.thermal.core.client.renderer.model.UnderlayBakedModel',true,mc.getClass().getClassLoader()).getMethod('clearCache').invoke(null)
+js mc.levelRenderer.allChanged()
+wait 12
+js mc.levelRenderer.allChanged()
+wait 12
+js Java.type('java.lang.Class').forName('cofh.thermal.core.client.renderer.model.UnderlayBakedModel',true,mc.getClass().getClassLoader()).getMethod('clearCache').invoke(null)
+js mc.levelRenderer.allChanged()
+wait 12
+js mc.levelRenderer.allChanged()
+wait 12
+js Java.type('java.lang.Class').forName('cofh.thermal.core.client.renderer.model.UnderlayBakedModel',true,mc.getClass().getClassLoader()).getMethod('clearCache').invoke(null)
+js mc.levelRenderer.allChanged()
+wait 12
+js mc.levelRenderer.allChanged()
+wait 12
+js Java.type('java.lang.Class').forName('cofh.thermal.core.client.renderer.model.UnderlayBakedModel',true,mc.getClass().getClassLoader()).getMethod('clearCache').invoke(null)
+js mc.levelRenderer.allChanged()
+wait 12
+js mc.levelRenderer.allChanged()
+wait 12
+js Java.type('java.lang.Class').forName('cofh.thermal.core.client.renderer.model.UnderlayBakedModel',true,mc.getClass().getClassLoader()).getMethod('clearCache').invoke(null)
+js mc.levelRenderer.allChanged()
+wait 12
+js mc.levelRenderer.allChanged()
+wait 12
+js Java.type('java.lang.Class').forName('cofh.thermal.core.client.renderer.model.UnderlayBakedModel',true,mc.getClass().getClassLoader()).getMethod('clearCache').invoke(null)
+js mc.levelRenderer.allChanged()
+wait 12
+js mc.levelRenderer.allChanged()
+wait 12
+js Java.type('java.lang.Class').forName('cofh.thermal.core.client.renderer.model.UnderlayBakedModel',true,mc.getClass().getClassLoader()).getMethod('clearCache').invoke(null)
+js mc.levelRenderer.allChanged()
+wait 12
+js mc.levelRenderer.allChanged()
+wait 12
+js Java.type('java.lang.Class').forName('cofh.thermal.core.client.renderer.model.UnderlayBakedModel',true,mc.getClass().getClassLoader()).getMethod('clearCache').invoke(null)
+js mc.levelRenderer.allChanged()
+wait 12
+js mc.levelRenderer.allChanged()
+wait 12
+js Java.type('java.lang.Class').forName('cofh.thermal.core.client.renderer.model.UnderlayBakedModel',true,mc.getClass().getClassLoader()).getMethod('clearCache').invoke(null)
+js mc.levelRenderer.allChanged()
+wait 12
+js mc.levelRenderer.allChanged()
+wait 12
+js Java.type('java.lang.Class').forName('cofh.thermal.core.client.renderer.model.UnderlayBakedModel',true,mc.getClass().getClassLoader()).getMethod('clearCache').invoke(null)
+js mc.levelRenderer.allChanged()
+wait 12
+js mc.levelRenderer.allChanged()
+wait 12
+js Java.type('java.lang.Class').forName('cofh.thermal.core.client.renderer.model.UnderlayBakedModel',true,mc.getClass().getClassLoader()).getMethod('clearCache').invoke(null)
+js mc.levelRenderer.allChanged()
+wait 12
+js mc.levelRenderer.allChanged()
+wait 12
+js Java.type('java.lang.Class').forName('cofh.thermal.core.client.renderer.model.UnderlayBakedModel',true,mc.getClass().getClassLoader()).getMethod('clearCache').invoke(null)
+js mc.levelRenderer.allChanged()
+wait 12
+wait 60
+expect ^QUADS few \d+ Open$ :: (function(){var g=function(c,n){var f=Java.type('java.lang.Class').forName(c,true,mc.getClass().getClassLoader()).getDeclaredField(n);f.setAccessible(true);return f.get(null);};var m=g('cofh.thermal.core.client.renderer.model.UnderlayBakedModel','FLUID_QUAD_CACHE');return 'QUADS '+(m.size()<1?'none':m.size()<=12?'few':'many')+' '+m.size()+' '+m.getClass().getSimpleName();})()
+shot thermal-redraw-after
+cmd /tp @s 0.5 154 -26.5 0 25
+wait 40
+shot thermal-redraw-close
+logabsent Encountered exception while building chunk meshes
+logabsent ArrayIndexOutOfBoundsException
+logabsent ConcurrentModificationException
+cmd /fill -24 150 -24 24 152 24 minecraft:air
+cmd /setblock 0 150 0 mekanism:basic_fluid_tank
+cmd /tp @s 0.5 150 -3.5 0 10
+wait 40
+expect ^FILLED 8000$ :: (function(){var out='ERR not run';server.executeBlocking(function(){var lvl=server.overworld();var P=Java.type('net.minecraft.core.BlockPos');var C=Java.type('net.neoforged.neoforge.capabilities.Capabilities');var S=Java.type('net.neoforged.neoforge.fluids.FluidStack');var F=Java.type('net.minecraft.world.level.material.Fluids');var A=Java.type('net.neoforged.neoforge.fluids.capability.IFluidHandler$FluidAction');var h=lvl.getCapability(C.FluidHandler.BLOCK,new P(0,150,0),Java.type('net.minecraft.core.Direction').UP);out=h==null?'no handler':'FILLED '+h.fill(new S(F.WATER,8000),A.EXECUTE);});return out;})()
+wait 200
+expect ^TANK one :: (function(){var g=function(c,n){var f=Java.type('java.lang.Class').forName(c,true,mc.getClass().getClassLoader()).getDeclaredField(n);f.setAccessible(true);return f.get(null);};var m=g('mekanism.client.render.tileentity.RenderFluidTank','cachedCenterFluids');return 'TANK '+(m.size()<1?'none':m.size()==1?'one':'many')+' '+m.size();})()
+shot mekanism-tank-water
+logabsent Rendering Block Entity

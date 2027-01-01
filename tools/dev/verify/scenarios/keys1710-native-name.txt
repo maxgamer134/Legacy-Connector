@@ -1,0 +1,19 @@
+# A 1.7.10 mod beside its own native version, both with a key of the same name.
+# The game's own table kept one of the two (KeyMapping.ALL, by name), options.txt got two lines of one name, and FML's early window, which collects the
+# lines into a map, stopped every later start. Both keys are there, both react to a key of their own, and no name is in options.txt twice (#151).
+mods: 1.7.10 CarbonConfig-1.7.10-2.0.3
+mods: . CarbonConfig-Neoforge-1.21.1
+world: minecraft:flat
+wait 5
+expect ^KEYS 2 names=1$ :: (function(){try{var ks=mc.options.keyMappings,n=0,s={};for(var i=0;i<ks.length;i++)if(ks[i].getName()=='key.carbon_config.key'){n++;s[ks[i].getName()]=1;}return 'KEYS '+n+' names='+Object.keys(s).length;}catch(x){return 'failed '+x;}})()
+# each gets a key of its own and is pressed alone
+expect ^PRESS first=1,0 second=0,1$ :: (function(){var r='none';mc.executeBlocking(function(){try{var K=Java.type('net.minecraft.client.KeyMapping'),I=Java.type('com.mojang.blaze3d.platform.InputConstants');var ks=mc.options.keyMappings,a=[];for(var i=0;i<ks.length;i++)if(ks[i].getName()=='key.carbon_config.key')a.push(ks[i]);var k=[I.getKey('key.keyboard.f13'),I.getKey('key.keyboard.f14')];a[0].setKey(k[0]);a[1].setKey(k[1]);K.resetMapping();function took(m){var c=0;while(m.consumeClick())c++;return c;}took(a[0]);took(a[1]);K.click(k[0]);var x=took(a[0])+','+took(a[1]);K.click(k[1]);var y=took(a[0])+','+took(a[1]);r='PRESS first='+x+' second='+y;}catch(e){r='failed '+e;}});return r;})()
+# the rule of FML's early window: lines of two parts, each name once
+expect ^SAVED lines=2 twice=$ :: (function(){var r='none';mc.executeBlocking(function(){try{mc.options.save();var L=Java.type('java.nio.file.Files').readAllLines(mc.gameDirectory.toPath().resolve('options.txt'));var s={},d=[],n=0;for(var i=0;i<L.size();i++){var p=(''+L.get(i)).split(':');if(p.length!=2)continue;if(s[p[0]])d.push(p[0]);s[p[0]]=1;if(p[0].indexOf('key_key.carbon_config.key')==0)n++;}r='SAVED lines='+n+' twice='+d.join(',');}catch(e){r='failed '+e;}});return r;})()
+# and both come back from the file
+expect ^LOADED key.keyboard.f13 key.keyboard.f14$ :: (function(){var r='none';mc.executeBlocking(function(){try{var K=Java.type('net.minecraft.client.KeyMapping'),I=Java.type('com.mojang.blaze3d.platform.InputConstants');var ks=mc.options.keyMappings,a=[];for(var i=0;i<ks.length;i++)if(ks[i].getName()=='key.carbon_config.key')a.push(ks[i]);a[0].setKey(I.UNKNOWN);a[1].setKey(I.UNKNOWN);mc.options.load();r='LOADED '+a[0].saveString()+' '+a[1].saveString();}catch(e){r='failed '+e;}});return r;})()
+js (function(){mc.execute(function(){var S=Java.type('net.minecraft.client.gui.screens.options.controls.KeyBindsScreen');mc.setScreen(new S(null,mc.options));});return 'open';})()
+wait 2
+expect ^SCROLL true$ :: (function(){var r='none';mc.executeBlocking(function(){try{var l=null,c=mc.screen.children();for(var i=0;i<c.size();i++)if(c.get(i).getClass().getSimpleName()=='KeyBindsList')l=c.get(i);var E=l.children(),at=-1;for(var i=0;i<E.size();i++){var f=E.get(i).getClass().getDeclaredFields();for(var j=0;j<f.length;j++)if(f[j].getType().getSimpleName()=='KeyMapping'){f[j].setAccessible(true);if(f[j].get(E.get(i)).getName()=='key.carbon_config.key'&&at<0)at=i;}}l.setScrollAmount(Math.max(0,at-2)*20);r='SCROLL '+(at>=0);}catch(e){r='failed '+e;}});return r;})()
+wait 1
+shot keys1710-native-name

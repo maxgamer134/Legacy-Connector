@@ -1,0 +1,12 @@
+# 1.14.4: the elytra model's old calls (caelus; colytra needs it), MessageBuilder.direction (valkyrielib, its dependent, SilentLib, Patchouli)
+# Jars from Modrinth (tools/dev/verify/jars/gen1144.json), never committed.
+1.14.4 caelus-FORGE-1.14.4-1.0.1.2.jar
+1.14.4 colytra-FORGE-1.14.4-2.1.0.jar
+1.14.4 valkyrielib-forge-1.14.4-3.1.0.0.jar
+1.14.4 simplegenerators-forge-1.14.4-2.1.0.0.jar
+1.14.4 SilentLib-1.14.4-4.4.0+44.jar
+1.14.4 Patchouli-1.14.4-1.1-26.5.jar
+# dimensions of MCreator's template (a ModDimension in an @ObjectHolder field): each must make its own generator
+1.14.4 ApocalypseDimension_1.14.4_1.6.5.jar
+1.14.4 LukiAndPollution-1.2.0-release-1.14.4-forge.jar
+1.14.4 mikancraft-mining_dimension-1.14.4-1.0.jar

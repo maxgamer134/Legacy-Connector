@@ -1,7 +1,7 @@
 # Atmospheric (1.16.5) with abnormals_core: its biomes join the overworld through Forge's BiomeManager (BiomeManager1165, climate placement), and
 # their hill variants come from abnormals_core's HillsLayerMixin on the layer's 1.16 hills layer (registered through BiomeUtil.addHillBiome).
 # The mixin applies to the layer's stand-in (its selectors name the stand-in's Context and Area), the layer values are 1.16 biome numbers (the biome
-# registry's getId/byId and Biomes.byId answer them), and each placed biome is asked once for its variant (HillVariants1165): the variant takes the
+# registry's getId/byId and Biomes.byId answer them), and each placed biome is asked once for its variant (LayerVariants1165): the variant takes the
 # biome's points on hilly terrain (BiomePlacement, erosion bands 1-2), so the overworld's biome source can place every variant (loss row 103).
 # Run quiet and off the system drive, e.g.
 #   SEARCH_EXTRA="<test jars>/test-mods-1165/modrinth <test jars>/test-mods-1165/atm6" VERIFY_CLIENT_DIR=<scratch dir> \
@@ -10,7 +10,8 @@ mods: 1.16.5 abnormals_core-1.16.5-3.3.1
 mods: 1.16.5 atmospheric-1.16.5-3.1.1
 world: minecraft:normal
 cmd /gamemode creative @s
-expect within 20 ^hills [1-9][0-9]* of [1-9][0-9]* placed, [1-9][0-9]* in the overworld$ :: (function(){ return server.submit(new (Java.type('java.util.function.Supplier'))({ get: function(){ var P=Java.type('org.kylebeep.legacyconnector.core.worldgen.BiomePlacement'); var all=P.entries(); var withHill=0, placed=0; var possible=server.overworld().getChunkSource().getGenerator().getBiomeSource().possibleBiomes(); var keys=new (Java.type('java.util.HashSet'))(); var it=possible.iterator(); while (it.hasNext()) { var k=it.next().unwrapKey(); if (k.isPresent()) keys.add(k.get()); } var mod=0; for (var i=0;i<all.size();i++) { var e=all.get(i); if (keys.contains(e.biome())) mod++; if (e.hill() == null) continue; withHill++; if (keys.contains(e.hill())) placed++; } return 'hills ' + placed + ' of ' + withHill + ' placed, ' + mod + ' in the overworld'; } })).get(); })()
+wait 400
+expect ^hills [1-9][0-9]* of [1-9][0-9]* placed, [1-9][0-9]* in the overworld$ :: (function(){ return server.submit(new (Java.type('java.util.function.Supplier'))({ get: function(){ var P=Java.type('org.kylebeep.legacyconnector.core.worldgen.BiomePlacement'); var all=P.entries(); var withHill=0, placed=0; var V=Java.type('org.kylebeep.legacyconnector.core.worldgen.BiomeVariants').placed().iterator(); var possible=server.overworld().getChunkSource().getGenerator().getBiomeSource().possibleBiomes(); var keys=new (Java.type('java.util.HashSet'))(); var it=possible.iterator(); while (it.hasNext()) { var k=it.next().unwrapKey(); if (k.isPresent()) keys.add(k.get()); } var mod=0; for (var i=0;i<all.size();i++) { var e=all.get(i); if (keys.contains(e.biome())) mod++; } while (V.hasNext()) { withHill++; if (keys.contains(V.next())) placed++; } return 'hills ' + placed + ' of ' + withHill + ' placed, ' + mod + ' in the overworld'; } })).get(); })()
 logabsent HillsLayerMixin
 logabsent NoSuchMethodError
 logabsent IncompatibleClassChangeError

@@ -1,0 +1,9 @@
+# Builds made for 1.4.4, 1.4.5 and 1.4.6, each in the folder of its release (docs/wiki/Legacy-1.4.7-Estimate.md)
+1.4.4 ComputerCraft1.47.zip
+1.4.4 mystcraft-uni-1.4.4-0.9.4.05.jar
+1.4.5 buildcraft-A-3.2.2.jar
+1.4.5 forestry-A-1.6.3.0.jar
+1.4.5 immibis-core_51.0.5_for_1.4.5.jar
+1.4.5 tubestuff_51.0.4_for_1.4.5.jar
+1.4.5 CameraCraft-Mod-1.4.5.zip
+1.4.6 dragonmount_v0.92_mc1.4.6_forge.jar

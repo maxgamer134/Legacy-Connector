@@ -11,4 +11,5 @@ expect ^LIST .*complete=true :: (function(){var r="LIST";mc.executeBlocking(func
 expect ^FILTER :: (function(){mc.executeBlocking(function(){Java.type("mezz.jei.common.Internal").getJeiRuntime().getIngredientFilter().setFilterText("injection");});return "FILTER";})()
 inv
 wait 20
+expect ^CreativeModeInventoryScreen$ :: mc.screen == null ? 'none' : mc.screen.getClass().getSimpleName()
 shot he633-jei-list

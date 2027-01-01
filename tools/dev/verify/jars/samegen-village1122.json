@@ -1,0 +1,10 @@
+{"suite": "samegen-village1122",
+ "jars": [
+  {"line": ["1.12.2", "ImmersiveEngineering-0.12"], "file": "ImmersiveEngineering-0.12-98.jar", "project": "tIm2nV03", "version": "qklpKVVz", "size": 6360959, "sha1": "633070d9c447fdaf6a9ead59425017815c890c63", "sha512": "2e9a91d5102c476284525e53614f57b27e5cb91944b6db7aca0010b832d5d0cd545071ca4b92ac6e5d90086d03d544ae6da03f15eeea84ea82c59c1b958dfb67", "url": "https://cdn.modrinth.com/data/tIm2nV03/versions/qklpKVVz/ImmersiveEngineering-0.12-98.jar"},
+  {"line": ["1.12.2", "forestry_1.12.2"], "file": "forestry_1.12.2-5.8.2.427.jar", "project": "MHni9gjy", "version": "zycSza6a", "size": 5399484, "sha1": "63669c2a95126acde241476783e2feb87f6b50e0", "sha512": "c8ab7e6f1d7b6f670734fa6a325917568539cba224b3422b4263ba2289e44eb77973af648de9215d229e4a157b1a9194caf33c53a9cbd58ad1b40330c86adbb5", "url": "https://cdn.modrinth.com/data/MHni9gjy/versions/zycSza6a/forestry_1.12.2-5.8.2.427.jar"},
+  {"line": ["1.12.2", "ActuallyAdditions-1.12.2"], "file": "ActuallyAdditions-1.12.2-r152.jar", "project": "4K7Q3nqd", "version": "iShpAIK6", "size": 2958699, "sha1": "6e5f7deda0d3cf196b38f57eb60ef18a85b0ca2d", "sha512": "0b52e7d517d304cf3ddc258ed0ce3963c90955a91b31df7ba1dc59b7cacfcd1d118858efeaa4e730ffbdd4abcfbbaebb443a0d340346937a85d64f467318764a", "url": "https://cdn.modrinth.com/data/4K7Q3nqd/versions/iShpAIK6/ActuallyAdditions-1.12.2-r152.jar"}
+ ],
+ "missing": [
+  {"line": ["1.12.2", "Waystones_1.12.2"], "file": "Waystones_1.12.2-4.1.0.jar", "why": "not on Modrinth"},
+  {"line": ["1.12.2", "signpost-1.12.2"], "file": "signpost-1.12.2-1.08.5.jar", "why": "not on Modrinth"}
+ ]}

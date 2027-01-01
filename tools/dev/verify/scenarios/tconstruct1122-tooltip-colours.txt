@@ -18,6 +18,8 @@ mouse 320 200
 wait 10
 expect ^OPEN InventoryScreen :: "OPEN " + (mc.screen == null ? "none" : mc.screen.getClass().getSimpleName())
 shot tconstruct1122-tooltip-colours
+# the letters are drawn with GL lighting off as in the old game (#293: at 55 % of their colour): the brightest grey beside the tooltip's own background
+expect ^LETTERS (24\d|25\d) :: (function(){var best=0,n=0;mc.executeBlocking(function(){var im=Java.type("net.minecraft.client.Screenshot").takeScreenshot(mc.getMainRenderTarget()),w=im.getWidth(),h=im.getHeight();for(var y=0;y<h;y++){var back=-9;for(var x=0;x<w;x++){var c=im.getPixelRGBA(x,y),r=c&255,g=(c>>8)&255,b=(c>>16)&255;if(g<8&&r>7&&r<34&&Math.abs(r-b)<8)back=x;else if(x-back<4&&Math.abs(r-g)<4&&Math.abs(g-b)<4){n++;if(r>best)best=r;}}}im.close();});var out="LETTERS "+best+" of "+n;log.info(out);return out;})()
 # the stats, with the mining level's name, show while Shift is held
 forcekey 42 on
 wait 10

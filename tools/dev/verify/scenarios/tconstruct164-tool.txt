@@ -1,0 +1,59 @@
+# Tinkers' Construct EX.30 (1.6.4, #751 item 19): a pickaxe built at the tool station and used. Read in the mod: ToolStationContainer has the result in slot 0, the head in
+# 1, the handle in 2 and the binding in 3; ToolStationLogic builds the tool from them, taking it uses the three parts up.
+# judge: the tool station's own screen with the three parts, the pickaxe in the result slot and its values on the right; then the pickaxe in the hand with a grey
+# stone head, a wooden handle and a binding.
+mods: 1.6.4 TConstruct_mc1.6.4_EX.30
+world: minecraft:flat
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set 6000
+cmd /fill -4 148 -4 4 148 6 minecraft:stone
+cmd /fill -4 149 -4 4 153 6 minecraft:air
+cmd /tp @s 0.5 149 -1.5 0 37
+wait 40
+cmd /gamemode survival @s
+cmd /clear @s
+wait 10
+slot 0
+js lcT=Java.type; lcS=lcT("net.minecraft.world.item.ItemStack"); lcI=lcT("net.minecraft.world.item.Items"); lcBP=lcT("net.minecraft.core.BlockPos"); lcBR=lcT("net.minecraft.core.registries.BuiltInRegistries"); lcLS=lcT("legacyconnector.v1_7_10.net.minecraft.item.ItemStack"); lcW=lcT("legacyconnector.v1_7_10.net.minecraft.world.World"); lcDir=lcT("legacyconnector.v1_7_10.net.minecraftforge.common.util.ForgeDirection"); lcOn=function(f){var o="";server.executeBlocking(function(){try{o=String(f(server.getPlayerList().getPlayers().get(0)));}catch(x){o="failed "+x;}});return o;}; lcGive=function(p,i,s){p.getInventory().setItem(i,s);p.inventoryMenu.broadcastChanges();return "given "+!s.isEmpty();}; lcTile=function(x,y,z){return lcW.mcc$wrap(server.overworld()).getTileEntity(x,y,z);}; lcId=function(l,x,y,z){return String(lcBR.BLOCK.getKey(l.getBlockState(new lcBP(x,y,z)).getBlock()));}; lcHand=function(p){var s=p.getMainHandItem();return s.isEmpty()?"empty":s.getCount()+" "+lcBR.ITEM.getKey(s.getItem());}; lcTake=function(i){mc.executeBlocking(function(){var m=mc.player.containerMenu;mc.gameMode.handleInventoryMouseClick(m.containerId,i,0,lcT("net.minecraft.world.inventory.ClickType").PICKUP,mc.player);});return "clicked";}; lcSlot=function(p,i){return p.containerMenu.getSlot(i).getItem();}; lcName=function(s){return s.isEmpty()?"empty":String(lcBR.ITEM.getKey(s.getItem()));}; "ready"
+expect ^given true$ :: lcOn(function(p){var T=lcT("tconstruct.common.TContent");p.getInventory().setItem(0,lcLS.mcc$toModern(new lcLS(T.toolStationWood,1,0)));p.inventoryMenu.broadcastChanges();return "given "+!p.getInventory().getItem(0).isEmpty();})
+wait 5
+useat 0 148 0
+wait 20
+expect ^tconstruct:.* hand empty$ :: lcOn(function(p){return lcId(server.overworld(),0,149,0).toLowerCase()+" hand "+lcHand(p);})
+expect ^given true$ :: lcOn(function(p){var T=lcT("tconstruct.common.TContent");p.getInventory().setItem(1,lcLS.mcc$toModern(new lcLS(T.pickaxeHead,1,1)));p.getInventory().setItem(2,lcLS.mcc$toModern(new lcLS(T.toolRod,1,0)));p.getInventory().setItem(3,lcLS.mcc$toModern(new lcLS(T.binding,1,0)));p.inventoryMenu.broadcastChanges();return "given "+!p.getInventory().getItem(3).isEmpty();})
+useat 0 149 0
+wait 20
+expect ^slots 40$ :: lcOn(function(p){return "slots "+p.containerMenu.slots.size();})
+js lcTake(32)
+wait 5
+js lcTake(1)
+wait 5
+js lcTake(33)
+wait 5
+js lcTake(2)
+wait 5
+js lcTake(34)
+wait 5
+js lcTake(3)
+wait 5
+wait 10
+expect ^result tconstruct:.*pickaxe :: lcOn(function(p){return "result "+lcName(lcSlot(p,0)).toLowerCase();})
+shot tc164-station
+js lcTake(0)
+wait 10
+js lcTake(31)
+wait 10
+expect ^parts left 0, hand 1 tconstruct:.*pickaxe :: lcOn(function(p){var n=0;for(var i=1;i<4;i++)if(!lcSlot(p,i).isEmpty())n++;return "parts left "+n+", hand "+lcHand(p).toLowerCase();})
+close
+cmd /setblock 0 149 0 minecraft:air
+cmd /setblock 0 150 1 minecraft:stone
+look 0 0
+wait 10
+shot tc164-hand
+attack 60
+wait 10
+cmd /tp @s 0.5 149 1.2 0 0
+wait 40
+expect ^mined true, cobblestone 1, worn [1-9]\d*$ :: lcOn(function(p){var t=lcLS.mcc$wrap(p.getMainHandItem()).getTagCompound();return "mined "+server.overworld().getBlockState(new lcBP(0,150,1)).isAir()+", cobblestone "+p.getInventory().countItem(lcI.COBBLESTONE)+", worn "+(t==null?"no tag":t.getCompoundTag("InfiTool").getInteger("Damage"));})
+logabsent NullPointerException

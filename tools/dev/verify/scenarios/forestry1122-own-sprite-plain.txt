@@ -1,0 +1,23 @@
+# Forestry (1.12.2) without Sodium: the habitat locator's icon turns its needle each tick all the time, as in 1.12.2, seen or not.
+# The one with Sodium: forestry1122-own-sprite.
+mods: 1.12.2 forestry_1.12.2
+world: minecraft:flat
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /time set 6000
+cmd /fill -8 100 -8 8 100 8 minecraft:stone
+cmd /tp @s 0.5 101 -4.5 0 10
+cmd /clear @s
+wait 60
+js lcT=Java.type; lcGL=lcT("org.lwjgl.opengl.GL45C"); lcB=lcT("org.lwjgl.BufferUtils"); lcAt=lcT("net.minecraft.client.renderer.texture.TextureAtlas"); lcM=lcT("legacyconnector.v1_12_2.net.minecraft.client.Minecraft").getMinecraft().getTextureMapBlocks(); lcF=lcT("legacyconnector.v1_12_2.net.minecraft.client.renderer.texture.TextureMap").class.getDeclaredField("listAnimatedSprites"); lcF.setAccessible(true); lcAll=function(a){return a.getTextures();}; lcHash=function(){var a=mc.getTextureManager().getTexture(lcAt.LOCATION_BLOCKS),o={};lcF.get(lcM).forEach(function(s){var m=lcAll(a).get(lcT("org.kylebeep.legacyconnector.v1_12_2.client.Sprites1122").modernName(s.getIconName())),w=m.contents().width(),h=m.contents().height(),b=lcB.createByteBuffer(w*h*4);lcGL.glGetTextureSubImage(a.getId(),0,m.getX(),m.getY(),0,w,h,1,0x1908,0x1401,b);var x=7;for(var i=0;i<w*h*4;i++)x=(x*31+b.get(i))|0;o[String(m.contents().name())]=x;});return o;}; lcMoved=function(){var n=lcHash(),r=[];for(var k in n)if(n[k]!==lcOld[k])r.push(k);return r;}; lcSet=function(v){lcT("net.caffeinemc.mods.sodium.client.SodiumClientMod").options().performance.animateOnlyVisibleTextures=v;return "only visible "+v;}; "ready"
+js lcOld=lcHash(); "read"
+expect within 10 ^always sent: forestry:[a-z0-9_/]*biomefinder$ :: "always sent: "+lcMoved().join(" ")
+cmd /item replace entity @s hotbar.4 with forestry:habitat_locator
+wait 60
+js lcOld=lcHash(); "read"
+expect within 10 ^the slot moves: forestry:[a-z0-9_/]*biomefinder$ :: "the slot moves: "+lcMoved().join(" ")
+shot own-sprite1122-plain-1
+wait 13
+shot own-sprite1122-plain-2
+logabsent a sprite redraws itself

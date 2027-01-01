@@ -1,0 +1,42 @@
+# Illage and Spillage: Respillaged: igniter, magispeller, ragno and freakager are drawn, a twittollager lives with its AI.
+failures: all
+mods: 1.20.1 illageandspillagerespillaged-1.2.8
+world: minecraft:flat
+expect ^LOADED true$ :: 'LOADED'+' '+Java.type('net.neoforged.fml.ModList').get().isLoaded('illageandspillage')
+cmd /gamemode creative @s
+cmd /fill -12 148 -12 12 148 12 minecraft:smooth_stone
+cmd /fill -12 149 -12 12 158 12 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 15
+cmd /clear @s
+wait 20
+cmd /difficulty easy
+cmd /summon illageandspillage:igniter -3.5 149 6.5 {NoAI:1b,Rotation:[180f,0f]}
+wait 30
+expect ^SEEN illageandspillage:igniter [1-9] :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var n=0,i=mc.level.entitiesForRendering().iterator(),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries');while(i.hasNext())if(''+BR.ENTITY_TYPE.getKey(i.next().getType())=='illageandspillage:igniter')n++;return 'SEEN illageandspillage:igniter '+n;}catch(e){return 'ERR '+e;}}})).get()
+cmd /summon illageandspillage:magispeller -1 149 7.5 {NoAI:1b,Rotation:[180f,0f]}
+wait 30
+expect ^SEEN illageandspillage:magispeller [1-9] :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var n=0,i=mc.level.entitiesForRendering().iterator(),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries');while(i.hasNext())if(''+BR.ENTITY_TYPE.getKey(i.next().getType())=='illageandspillage:magispeller')n++;return 'SEEN illageandspillage:magispeller '+n;}catch(e){return 'ERR '+e;}}})).get()
+cmd /summon illageandspillage:freakager 1.5 149 7.5 {NoAI:1b,Rotation:[180f,0f]}
+wait 30
+expect ^SEEN illageandspillage:freakager [1-9] :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var n=0,i=mc.level.entitiesForRendering().iterator(),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries');while(i.hasNext())if(''+BR.ENTITY_TYPE.getKey(i.next().getType())=='illageandspillage:freakager')n++;return 'SEEN illageandspillage:freakager '+n;}catch(e){return 'ERR '+e;}}})).get()
+cmd /summon illageandspillage:ragno 5.5 149 10.5 {NoAI:1b,Rotation:[180f,0f]}
+wait 30
+expect ^SEEN illageandspillage:ragno [1-9] :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var n=0,i=mc.level.entitiesForRendering().iterator(),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries');while(i.hasNext())if(''+BR.ENTITY_TYPE.getKey(i.next().getType())=='illageandspillage:ragno')n++;return 'SEEN illageandspillage:ragno '+n;}catch(e){return 'ERR '+e;}}})).get()
+wait 10
+shot illagers
+cmd /kill @e[type=!player]
+wait 30
+cmd /kill @e[type=!player]
+wait 10
+cmd /summon illageandspillage:twittollager 0.5 149 7.5 {PersistenceRequired:1b}
+wait 30
+expect ^SEEN illageandspillage:twittollager [1-9] :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var n=0,i=mc.level.entitiesForRendering().iterator(),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries');while(i.hasNext())if(''+BR.ENTITY_TYPE.getKey(i.next().getType())=='illageandspillage:twittollager')n++;return 'SEEN illageandspillage:twittollager '+n;}catch(e){return 'ERR '+e;}}})).get()
+wait 100
+expect ^ALIVE illageandspillage:twittollager :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'),RL=Java.type('net.minecraft.resources.ResourceLocation');var i=p.serverLevel().getAllEntities().iterator();while(i.hasNext()){var e=i.next();if(''+BR.ENTITY_TYPE.getKey(e.getType())=='illageandspillage:twittollager')return 'ALIVE illageandspillage:twittollager '+e.getHealth()+' '+e.tickCount;}return 'GONE';}catch(e){return 'ERR '+e;}}})).get()
+wait 10
+shot twittollager
+expect ^RAIDERS .*twittollager.*VALUES [1-9][0-9] :: (function(){try{var R=Java.type('net.minecraft.world.entity.raid.Raid$RaiderType'),v=R.values(),n=[];for(var i=0;i<v.length;i++)n.push(v[i].name());var f=R.class.getDeclaredField('VALUES');f.setAccessible(true);return 'RAIDERS '+n.join(',')+' VALUES '+Java.type('java.lang.reflect.Array').getLength(f.get(null));}catch(e){return 'ERR '+e;}})()
+logabsent RaiderType.create\(.*was not declared
+logabsent An exception was thrown in the code of legacy 1.20.1 mod
+logabsent NoSuchFieldError
+logabsent NoSuchMethodError

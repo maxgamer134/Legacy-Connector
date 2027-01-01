@@ -1,0 +1,16 @@
+# A 1.7.10 mod keeps an item entity without a world for its renderer, made while it starts (a furniture mod's plate). Ripples of the Past (1.16.5) hooks what an
+# item entity does with its stack and asks the entity's level: the 1.7.10 mod's start stopped there, and none of its tile entities existed (#770).
+# The first line fails when that hook is not there any more: the scenario then tests nothing.
+# judge: item-without-world-1710: a gold chest block on grass, one chest item lying beside it.
+mods: 1.7.10 IronChest-6.2.0
+mods: 1.16.5 JJBA-RipplesOfThePast-1.16.5-0.2.2.3b
+world: minecraft:flat
+failures: all
+cmd /gamerule doMobSpawning false
+wait 20
+expect ^HOOK there$ :: (function(){try{var e=new (Java.type('net.minecraft.world.entity.item.ItemEntity'))(Java.type('net.minecraft.world.entity.EntityType').ITEM,null);e.setItem(new (Java.type('net.minecraft.world.item.ItemStack'))(Java.type('net.minecraft.world.item.Items').STONE));return 'HOOK gone';}catch(x){return String(x).indexOf('isClientSide')>=0?'HOOK there':'other '+x;}})()
+expect ^DETACHED ironchest:\S+x3 then minecraft:stonex2$ :: (function(){try{var L=Java.type('legacyconnector.v1_7_10.net.minecraft.item.ItemStack');var BB=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.BlockBridge');var R=Java.type('net.minecraft.core.registries.BuiltInRegistries');var say=function(e){var m=L.mcc$toModern(e.getEntityItem());return String(R.ITEM.getKey(m.getItem()))+'x'+m.getCount();};var e=new (Java.type('legacyconnector.v1_7_10.net.minecraft.entity.item.EntityItem'))(null,0,0,0,new L(BB.byName('IronChest:BlockIronChest'),3));var out='DETACHED '+say(e);e.setEntityItemStack(new L(BB.byName('minecraft:stone'),2));return out+' then '+say(e);}catch(x){return 'err '+x;}})()
+js server.execute(function(){var p=server.getPlayerList().getPlayers().get(0);var W=Java.type('legacyconnector.v1_7_10.net.minecraft.world.World').mcc$wrap(server.overworld());var BB=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.BlockBridge');var b=BB.byName('IronChest:BlockIronChest');var L=Java.type('legacyconnector.v1_7_10.net.minecraft.item.ItemStack');W.setBlock(3,-60,4,b,1,3);var i=new (Java.type('legacyconnector.v1_7_10.net.minecraft.entity.item.EntityItem'))(W,1.5,-59.5,4.5,new L(b,1,1));W.spawnEntityInWorld(i);}); 'placed'
+cmd /tp @s 2.5 -60 0.5 0 20
+wait 40
+shot item-without-world-1710

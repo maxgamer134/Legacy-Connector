@@ -1,0 +1,25 @@
+# Inventory Tweaks 1.63 (1.12.2) puts its buttons into the open window's button list from a tick handler, after the init events: they are shown and work.
+# judge: -inventory: a "..." button at the window's upper right corner; -chest: that button and three sort buttons; -sorted: the chest after one of
+#   them was pressed, two stacks from the first slot on.
+mods: 1.12.2 InventoryTweaks
+cmd /gamerule doMobSpawning false
+cmd /time set noon
+cmd /fill -6 148 -6 6 148 6 minecraft:stone
+cmd /setblock 0 149 2 minecraft:chest{Items:[{Slot:3b,id:"minecraft:dirt",count:4},{Slot:14b,id:"minecraft:dirt",count:9},{Slot:22b,id:"minecraft:apple",count:2}]}
+cmd /tp @s 0.5 149 0.5 0 40
+cmd /gamemode survival @s
+wait 60
+inv
+wait 40
+expect ^BUTTONS 1$ :: (function(){var A=Java.type("org.kylebeep.legacyconnector.client.LegacyWidgets$Added"),l=Java.from(mc.screen.children()).filter(function(c){return A.class.isInstance(c)&&c.mcc$shown();});return "BUTTONS "+l.length;})()
+shot invtweaks1122-late-buttons-inventory
+close
+useat 0 149 2
+wait 40
+expect ^BUTTONS 4$ :: (function(){var A=Java.type("org.kylebeep.legacyconnector.client.LegacyWidgets$Added"),l=Java.from(mc.screen.children()).filter(function(c){return A.class.isInstance(c)&&c.mcc$shown();});return "BUTTONS "+l.length;})()
+shot invtweaks1122-late-buttons-chest
+expect ^PRESSED true$ :: (function(){var A=Java.type("org.kylebeep.legacyconnector.client.LegacyWidgets$Added"),l=Java.from(mc.screen.children()).filter(function(c){return A.class.isInstance(c)&&c.mcc$shown();});var b=l[l.length-1],r="?";mc.executeBlocking(function(){r=mc.screen.mouseClicked(b.getX()+3,b.getY()+3,0);mc.screen.mouseReleased(b.getX()+3,b.getY()+3,0);});return "PRESSED "+r;})()
+wait 40
+expect ^CHEST (0=2 minecraft:apple,1=13 minecraft:dirt|0=13 minecraft:dirt,1=2 minecraft:apple)$ :: (function(){var s=mc.player.containerMenu.slots,o=[];for(var i=0;i<27;i++){var k=s.get(i).getItem();if(!k.isEmpty())o.push(i+"="+k.getCount()+" "+k.getItem());}return "CHEST "+o.join(",");})()
+shot invtweaks1122-late-buttons-sorted
+logabsent NoSuchMethodError|AbstractMethodError

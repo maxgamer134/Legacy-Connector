@@ -1,0 +1,17 @@
+# The world of original-world-forge1201 opened without Alex's Mobs: the other entities and their items are there, its bear stands as a marker.
+mods: 1.20.1 alexsmobs-1.22.9
+mods: 1.20.1 citadel-2.6.3-1.20.1
+mods: 1.20.1 TConstruct-1.20.1-3.12.1.231
+mods: 1.20.1 Mantle-1.20.1-1.11.128
+world: minecraft:flat
+original: forge1201
+failures: all
+server-only: alexsmobs-1.22.9
+server-only: citadel-2.6.3-1.20.1
+wait 40
+open original-forge1201
+wait 300
+cmd /tp @s 7 104 14 180 15
+wait 300
+expect ^ENTITIES 6\b :: (function(){var out='none';server.executeBlocking(function(){try{var O=server.overworld();var R=Java.type('net.minecraft.core.registries.BuiltInRegistries');var Tag=Java.type('net.minecraft.nbt.CompoundTag');var a=[];var it=O.getAllEntities().iterator();while(it.hasNext()){var e=it.next();var k=String(R.ENTITY_TYPE.getKey(e.getType()));if(k=='minecraft:player'||k=='alexsmobs:grizzly_bear'&&e.getCustomName()==null)continue;var t=new Tag();e.saveWithoutId(t);var s=k+' at '+Math.round(e.getX())+','+Math.round(e.getY())+','+Math.round(e.getZ());['CustomName','NeoForgeData','ForgeData','ForgeCaps','neoforge:attachments','HandItems','Item'].forEach(function(n){if(t.contains(n))s+=' '+n+'='+String(t.get(n));});if(t.contains('attributes'))s+=' attributes='+String(t.get('attributes')).substring(0,400);if(e.getX()<16&&e.getY()>99)a.push(s);}out='ENTITIES '+a.length+' '+a.join(' || ').substring(0,3500);}catch(e){out='err '+e;}});return out;})()
+shot original-world-forge1201-missing

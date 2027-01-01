@@ -1,0 +1,32 @@
+# Region types a mod adds to TerraBlender (#768): Deep Aether 1.20.1 carries AeroBlender, whose mixins (made for TerraBlender 3) add the region type
+# THE_AETHER; TerraBlender 4 stopped the server's start for it and the client hung. A new world opens, the Aether's biome source lists Deep Aether's
+# biomes and its noise settings answer the namespaced surface rules. Also the two trim materials and the loot modifier that 1.21.1 left out.
+# The set is the reporter's: Aether: Lost Content 1.20.1 (needs Structure Gel) adds moa types to the Aether's registry, a dungeon to its world and a boss that a
+# Deep Aether mixin hooks.
+# TerraBlender's NeoForge 1.21.1 build is in the mods folder, as a player has it: the loader does not look for it on the development class path.
+# Run: SEARCH_EXTRA=<folder with the five jars> tools/dev/verify-client.sh deepaether1201-aether
+mods: . TerraBlender-neoforge-1.21.1-4.1.0.8
+mods: 1.20.1 aether-1.20.1-1.5.2-neoforge
+mods: 1.20.1 deep_aether-1.20.1-1.1.7
+mods: 1.20.1 lost_aether_content-1.20.1-1.2.3
+mods: 1.20.1 structure_gel-1.20.1-2.16.2
+world: minecraft:normal
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+wait 40
+expect ^LOADED all$ :: (function(){var L=Java.type('net.neoforged.fml.ModList').get(),m=['terrablender','aeroblender','aether','deep_aether','structure_gel','lost_aether_content'].filter(function(i){return !L.isLoaded(i);});return 'LOADED '+(m.length?'without '+m.join(' '):'all');})()
+cmd /execute in aether:the_aether run tp @s 0 160 0
+expect within 40 ^in aether:the_aether$ :: (function(){return 'in '+mc.level.dimension().location();})()
+expect ^SOURCE deep_aether=[1-9][0-9]*$ :: (function(){var lvl=server.getLevel(mc.level.dimension());var n=0,it=lvl.getChunkSource().getGenerator().getBiomeSource().possibleBiomes().iterator();while(it.hasNext()){var k=it.next().unwrapKey();if(k.isPresent()&&k.get().location().getNamespace()=='deep_aether')n++;}return 'SOURCE deep_aether='+n;})()
+expect ^RULES terrablender\.worldgen\.surface\.NamespacedSurfaceRuleSource$ :: (function(){var lvl=server.getLevel(mc.level.dimension());return 'RULES '+lvl.getChunkSource().getGenerator().generatorSettings().value().surfaceRule().getClass().getName();})()
+expect ^LOCATE [0-9]+ deep_aether:.*$ :: (function(){var lvl=server.getLevel(mc.level.dimension());var p=mc.player.blockPosition();var found=lvl.findClosestBiome3d(function(h){var k=h.unwrapKey();return k.isPresent()&&k.get().location().getNamespace()=='deep_aether';},p,6400,32,64);return found==null?'LOCATE none':'LOCATE '+Math.round(Math.sqrt(found.getFirst().distSqr(p)))+' '+found.getSecond().unwrapKey().get().location();})()
+expect ^TRIMS skyjade=true stratus=true$ :: (function(){var RL=Java.type('net.minecraft.resources.ResourceLocation');var t=server.registryAccess().registryOrThrow(Java.type('net.minecraft.core.registries.Registries').TRIM_MATERIAL);return 'TRIMS skyjade='+t.containsKey(RL.parse('deep_aether:skyjade'))+' stratus='+t.containsKey(RL.parse('deep_aether:stratus'));})()
+expect ^MOAS brown=true orange=true blue=true$ :: (function(){var RL=Java.type('net.minecraft.resources.ResourceLocation'),RK=Java.type('net.minecraft.resources.ResourceKey');var r=server.registryAccess().registryOrThrow(RK.createRegistryKey(RL.parse('aether:moa_type')));return 'MOAS brown='+r.containsKey(RL.parse('lost_aether_content:brown'))+' orange='+r.containsKey(RL.parse('lost_aether_content:orange'))+' blue='+r.containsKey(RL.parse('aether:blue'));})()
+expect ^DUNGEON biomes=[1-9][0-9]*$ :: (function(){var RL=Java.type('net.minecraft.resources.ResourceLocation');var s=server.registryAccess().registryOrThrow(Java.type('net.minecraft.core.registries.Registries').STRUCTURE).get(RL.parse('lost_aether_content:platinum_dungeon'));return 'DUNGEON biomes='+(s==null?'none':s.biomes().size());})()
+cmd /summon lost_aether_content:aerwhale_king ~ ~ ~24 {NoAI:1b}
+expect within 20 ^KING server=1 client=1$ :: (function(){function n(l){var c=0,it=l.iterator();while(it.hasNext()){if(String(it.next().getType()).indexOf('aerwhale_king')>=0)c++;}return c;}return 'KING server='+n(server.getLevel(mc.level.dimension()).getAllEntities())+' client='+n(mc.level.entitiesForRendering());})()
+look 0 25
+wait 200
+shot deepaether1201-aether
+logabsent Could not decode GlobalLootModifier with json id deep_aether
+logabsent Attempted to get surface rule category

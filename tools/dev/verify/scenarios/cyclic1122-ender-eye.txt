@@ -1,0 +1,21 @@
+# Cyclic 1.20.3 (1.12.2): the reusable ender eye throws an eye of the mod's own class over 1.12.2's EntityEnderEye, which flies to the stronghold and shatters. Until the
+# layer's class had the flight, the eye stood still and never went.
+# judge: the eye hangs in the air ahead of the player, not at the player's own place.
+mods: 1.12.2 Cyclic-1.12.2-1.20.3
+world: minecraft:normal
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /weather clear
+cmd /time set noon
+cmd /tp @s 0.5 200 0.5 0 0
+cmd /fill -4 199 -4 4 199 4 minecraft:stone
+cmd /tp @s 0.5 200 0.5 0 0
+cmd /item replace entity @s weapon.mainhand with cyclicmagic:ender_eye_orb
+wait 60
+useitem
+wait 30
+expect ^eyes 1 flew (?!0$)\d+$ :: (function(){var n=0,d=0,it=mc.level.entitiesForRendering().iterator();while(it.hasNext()){var e=it.next();var k=''+Java.type('net.minecraft.core.registries.BuiltInRegistries').ENTITY_TYPE.getKey(e.getType());if(k.indexOf('ender_eye')>=0){n++;d=Math.round(Math.sqrt(Math.pow(e.getX()-0.5,2)+Math.pow(e.getZ()-0.5,2)));mc.player.lookAt(Java.type('net.minecraft.commands.arguments.EntityAnchorArgument$Anchor').EYES,e.position());}}return 'eyes '+n+' flew '+d;})()
+wait 2
+shot flying
+expect within 20 ^eyes 0$ :: (function(){var n=0,it=mc.level.entitiesForRendering().iterator();while(it.hasNext()){var e=it.next();if((''+Java.type('net.minecraft.core.registries.BuiltInRegistries').ENTITY_TYPE.getKey(e.getType())).indexOf('ender_eye')>=0)n++;}return 'eyes '+n;})()

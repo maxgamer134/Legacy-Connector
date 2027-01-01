@@ -1,0 +1,21 @@
+# A structure that stands only in the mod's own dimension has its structure file without anyone going there, and nothing of the ground it was built on is in the world.
+mods: 1.7.10 shadowworld-1.3.3
+prop: legacyconnector.structurePreviews=true
+failures: all
+world: minecraft:normal
+cmd /gamemode creative @s
+wait 1000
+wait 1000
+wait 1000
+wait 1000
+wait 1000
+wait 1000
+wait 1000
+wait 1000
+wait 1000
+expect within 58 ^FILES .*shadowworld/structure/tower.nbt :: (function(){var J=Java.type,n=[],p=server.getWorldPath(J('net.minecraft.world.level.storage.LevelResource').DATAPACK_DIR).resolve('old_mod_structures');if(!J('java.nio.file.Files').exists(p))return 'FILES none';J('java.nio.file.Files').walk(p).forEach(function(x){if(/nbt$/.test(String(x)))n.push(String(p.relativize(x)));});return 'FILES '+n.length+' '+n.join(' ');})()
+wait 200
+expect ^TOWER \d+x\d+x\d+ blocks [1-9]\d\d* .*shadowworld: :: (function(){var J=Java.type,p=server.getWorldPath(J('net.minecraft.world.level.storage.LevelResource').DATAPACK_DIR).resolve('old_mod_structures/data/shadowworld/structure/tower.nbt'),t=J('net.minecraft.nbt.NbtIo').readCompressed(p,J('net.minecraft.nbt.NbtAccounter').unlimitedHeap()),s=t.getList('size',3),l=[],pal=t.getList('palette',10);for(var i=0;i<pal.size();i++)l.push(pal.getCompound(i).getString('Name'));return 'TOWER '+s.getInt(0)+'x'+s.getInt(1)+'x'+s.getInt(2)+' blocks '+t.getList('blocks',10).size()+' '+l.join(' ');})()
+expect ^FAR false :: 'FAR '+(server.overworld().getChunkSource().getChunkNow(60000,60000)!=null)
+logabsent structure file .* could not be written
+expect ^LOG built :: 'LOG '+(/Structure files: \d+ built/.test(String(Java.type('java.nio.file.Files').readString(Java.type('java.nio.file.Path').of('logs/latest.log'))))?'built':'still working')

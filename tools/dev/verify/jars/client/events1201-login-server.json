@@ -1,0 +1,5 @@
+{"suite": "events1201-login-server",
+ "jars": [
+  {"line": ["1.20.1", "xiaoxiang_cultivation-0.3.377"], "file": "xiaoxiang_cultivation-0.3.377.jar", "project": "Wq7Uh1TY", "version": "RT35Rvo4", "size": 288633370, "sha1": "304092dc67064e9b67e603a538523a0ad64e2d5a", "sha512": "65c85d0806413208cca4d8d78dc6e5c34a3c32a445b72f4ab39bf171d5a9276989faa4ca7845ab185b8ea85997f2b19d386152541f267937b75c8ab9f0a42904", "url": "https://cdn.modrinth.com/data/Wq7Uh1TY/versions/RT35Rvo4/xiaoxiang_cultivation-0.3.377.jar"}
+ ],
+ "missing": []}

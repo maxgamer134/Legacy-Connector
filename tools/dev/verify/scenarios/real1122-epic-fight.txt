@@ -1,0 +1,61 @@
+# Epic Fight 1.12.2: battle mode draws the player and mobs from its own skinned meshes in place of the game's models, with its own animations and a skill bar on the screen.
+# judge: epicfight-battle shows the player from the front holding the katana in both hands, whole body and skin; epicfight-attack the same in a swing; epicfight-mobs a zombie and
+#        a skeleton with whole, textured bodies in poses of their own; no mesh stretched across the picture;
+#        epicfight-front-tag the zombie's name readable, not mirrored.
+failures: all
+mods: 1.12.2 EpicFightMod-1.12.2-2.2.8
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/real1122.js").normalize().toAbsolutePath())); "loaded"
+expect ^function$ :: typeof R.client
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doMobSpawning false
+cmd /time set 6000
+cmd /weather clear
+cmd /fill -12 148 -12 12 148 12 minecraft:stone
+cmd /fill -12 149 -12 12 162 12 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 0
+cmd /clear @s
+wait 20
+cmd /difficulty normal
+cmd /fill -12 158 -12 12 158 12 minecraft:sea_lantern
+cmd /item replace entity @s weapon.mainhand with epicfight:katana
+slot 0
+wait 20
+expect ^katana :: 'katana '+R.id(mc.player.getMainHandItem())
+holdkey switch_mode 3
+wait 10
+expect ^battle true$ :: R.client(function(){return 'battle '+R.type('maninthehouse.epicfight.client.ClientEngine').INSTANCE.isBattleMode();})
+shot epicfight-first-person
+expect ^icon true$ :: 'icon '+!/most 2\d\d,0,2\d\d/.test(R.colours(mc.getWindow().getGuiScaledWidth()/2-88,mc.getWindow().getGuiScaledHeight()-19,16,16))
+look 0 60
+wait 10
+shot epicfight-first-down
+look 0 0
+js R.camera('THIRD_PERSON_FRONT')
+wait 20
+# the mod draws the player's name tag in RenderLivingEvent.Pre, with no legacy entity in sight that would have set the view: the tag was mirrored
+expect ^view 0$ :: R.client(function(){return 'view '+Math.abs(Math.round(R.type('legacyconnector.v1_12_2.net.minecraft.client.renderer.entity.RenderManager').mcc$instance().playerViewY-mc.gameRenderer.getMainCamera().getYRot()));})
+shot epicfight-battle
+# another creature's tag, beside the player and drawn by the mod too: read from the front it has to say "Front tag"
+cmd /summon minecraft:zombie 2.5 149 0.5 {NoAI:1b,CustomName:'"Front tag"',CustomNameVisible:1b,Tags:["lctag"]}
+wait 20
+shot epicfight-front-tag
+cmd /kill @e[tag=lctag]
+wait 30
+button 0 2
+wait 5
+shot epicfight-attack
+wait 40
+js R.camera('FIRST_PERSON')
+wait 5
+button 0 2
+wait 2
+shot epicfight-first-attack
+wait 3
+shot epicfight-first-attack2
+wait 20
+cmd /summon minecraft:zombie -1.5 149 5.5 {NoAI:1b,Rotation:[180f,0f]}
+cmd /summon minecraft:skeleton 2.5 149 5.5 {NoAI:1b,Rotation:[180f,0f]}
+look 0 10
+wait 30
+shot epicfight-mobs
+logabsent (?i)(exception|error).{0,80}epicfight

@@ -1,0 +1,27 @@
+# The same as frozen-world for what is not seen every tick: a block update the layer delays (one that asks for itself again runs once a tick) and the old
+# teleporters, which are asked on every 20th tick: the clock is held at such a tick, where a world that runs on asks them again and again.
+failures: all
+mods: 1.7.10 Thaumcraft-1.7.10-4.2.3.5
+mods: 1.12.2 TF2-Stuff-Reloaded-1.12.2-1.7.3a
+world: minecraft:flat
+js lcT=Java.type; lcI=lcT("java.util.concurrent.atomic.AtomicInteger"); lcLate=new lcI(); lcSeven=new lcI(); lcTwelve=new lcI(); lcOn=function(f){var o="";server.executeBlocking(function(){try{o=String(f(server.overworld()));}catch(x){o="failed "+x;}});return o;}; "ready"
+cmd /fill 0 148 0 4 148 4 minecraft:stone
+cmd /tp @s 0.5 149 0.5 0 0
+wait 40
+expect ^asked$ :: lcOn(function(l){var B=lcT("net.minecraft.core.BlockPos"),S=lcT("net.minecraft.world.level.block.Blocks").STONE,U=lcT("org.kylebeep.legacyconnector.core.LateUpdates"),at=new B(1,148,1);var again=new (lcT("java.lang.Runnable"))({run:function(){lcLate.incrementAndGet();U.add(l,at,S,0,again);}});U.add(l,at,S,0,again);return "asked";})
+expect ^teleporters$ :: lcOn(function(l){var a=lcT("legacyconnector.v1_7_10.net.minecraft.world.World").mcc$wrap(l),b=lcT("org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122").wrap(l);var A=Java.extend(lcT("legacyconnector.v1_7_10.net.minecraft.world.Teleporter")),B=Java.extend(lcT("legacyconnector.v1_12_2.net.minecraft.world.Teleporter"));a.customTeleporters.add(new A(a){removeStalePortalLocations:function(t){lcSeven.incrementAndGet();}});b.customTeleporters.add(new B(b){removeStalePortalLocations:function(t){lcTwelve.incrementAndGet();}});return "teleporters";})
+wait 60
+expect ^all asked true true true$ :: "all asked "+(lcLate.get()>0)+" "+(lcSeven.get()>0)+" "+(lcTwelve.get()>0)
+cmd /tick freeze
+wait 10
+expect ^held at 0$ :: lcOn(function(l){l.getLevelData().setGameTime((Math.floor(l.getGameTime()/20)+1)*20);return "held at "+(l.getGameTime()%20);})
+js lcA=lcLate.get(); lcB=lcSeven.get(); lcC=lcTwelve.get(); [lcA,lcB,lcC].join(" ")
+wait 40
+expect ^gained 0 0 0$ :: "gained "+[lcLate.get()-lcA,lcSeven.get()-lcB,lcTwelve.get()-lcC].join(" ")
+# twenty ticks: twenty updates, and the clock comes to a 20th tick once
+cmd /tick step 20
+wait 40
+expect ^gained 20 1 1$ :: "gained "+[lcLate.get()-lcA,lcSeven.get()-lcB,lcTwelve.get()-lcC].join(" ")
+cmd /tick unfreeze
+wait 60
+expect ^goes on true true true$ :: "goes on "+(lcLate.get()-lcA>20)+" "+(lcSeven.get()-lcB>1)+" "+(lcTwelve.get()-lcC>1)

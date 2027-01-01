@@ -1,0 +1,14 @@
+# Issue 764: up to 1.19.3 EntityDataSerializers.BLOCK_STATE carried an Optional<BlockState>, the serializer 1.21.1 calls OPTIONAL_BLOCK_STATE. A mod's
+# entity with such data failed to encode, disconnecting the player, again on every load. (The reported mod is not on Modrinth for 1.18.2; Goety's
+# falling block has the same data.) The client has to receive the block state, before and after the world is closed and opened again.
+mods: 1.19.2 Goety-2.43.1
+mods: . curios-neoforge-9.5.1
+wait 40
+cmd /summon goety:falling_block ~ ~1 ~3 {BlockState:{Name:"minecraft:stone"},duration:1000000,mode:"MOBILE"}
+wait 60
+expect ^FB Block\{minecraft:stone\}$ :: (function(){try{var R=Java.type('net.minecraft.core.registries.BuiltInRegistries').ENTITY_TYPE;var it=mc.level.entitiesForRendering().iterator();while(it.hasNext()){var e=it.next();if(String(R.getKey(e.getType()))=='goety:falling_block')return 'FB '+e.getBlock();}return 'none';}catch(x){return 'ERR '+x;}})()
+reload
+wait 60
+expect ^FB Block\{minecraft:stone\}$ :: (function(){try{var R=Java.type('net.minecraft.core.registries.BuiltInRegistries').ENTITY_TYPE;var it=mc.level.entitiesForRendering().iterator();while(it.hasNext()){var e=it.next();if(String(R.getKey(e.getType()))=='goety:falling_block')return 'FB '+e.getBlock();}return 'none';}catch(x){return 'ERR '+x;}})()
+logabsent Failed to encode packet
+logabsent cannot be sent to clients

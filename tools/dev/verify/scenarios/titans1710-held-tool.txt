@@ -1,0 +1,28 @@
+# A 1.7.10 mob renderer that moves the tool its mob holds (RenderBiped.func_82422_c, The Titans' loyal skeleton has the game's skeleton's numbers), and a tile renderer that
+# draws a mob and then quads of its own: the quads keep the culling the old game had on (the back of a quad is not drawn, its front is).
+# judge: held-tool-front and held-tool-side: the sword's grip lies in the skeleton's right hand, not beside it.
+failures: all
+mods: 1.7.10 Titans
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /time set 6000
+cmd /fill -6 148 -6 6 148 8 minecraft:stone
+cmd /fill -6 149 7 6 154 7 minecraft:white_concrete
+cmd /fill -6 155 -6 6 155 8 minecraft:sea_lantern
+cmd /difficulty normal
+cmd /tp @s 0.5 149 0.5 0 15
+wait 20
+expect ^SUMMONED .*loyalist.*$ :: (function(){var R=Java.type('net.minecraft.core.registries.BuiltInRegistries').ENTITY_TYPE,id=null,all='';R.keySet().forEach(function(k){if(k.getNamespace()!='minecraft'){all+=k+' ';if(/skeleton_?loyalist/i.test(String(k.getPath())))id=k;}});if(id==null)return 'NONE '+all;lcId=String(id);var s=server.createCommandSourceStack().withSuppressedOutput();if(typeof lcSummoned=='undefined'){lcSummoned=1;server.executeBlocking(function(){server.getCommands().performPrefixedCommand(s,'summon '+id+' 0.5 149 3.0 {NoAI:1b,PersistenceRequired:1b,Tags:["lc"],Rotation:[180f,0f]}');server.getCommands().performPrefixedCommand(s,'summon '+id+' 2.6 149 3.0 {NoAI:1b,PersistenceRequired:1b,Tags:["lc"],Rotation:[90f,0f]}');});}return 'SUMMONED '+id;})()
+wait 20
+cmd /item replace entity @e[tag=lc] weapon.mainhand with minecraft:iron_sword
+wait 20
+expect ^HELD 2$ :: (function(){var n=0,seen='';for each(var e in Java.from(Java.type('com.google.common.collect.Lists').newArrayList(mc.level.entitiesForRendering()).toArray())){seen+=e.getType()+' '+e.getMainHandItem()+', ';if(String(Java.type('net.minecraft.core.registries.BuiltInRegistries').ENTITY_TYPE.getKey(e.getType()))==lcId&&String(e.getMainHandItem()).indexOf('iron_sword')>=0){n++;lcMob=e;}}return 'HELD '+n+(n==2?'':' of '+seen);})()
+js mc.options.hideGui=true; 'hidden'
+wait 5
+shot held-tool-front
+cmd /tp @s -0.6 149 2.2 -60 20
+wait 20
+shot held-tool-side
+js mc.options.hideGui=false; 'shown'
+expect ^ready$ :: var lcDraw=function(ver,body,read){var RS=Java.type('com.mojang.blaze3d.systems.RenderSystem'),RC=Java.type('org.kylebeep.legacyconnector.v1_7_10.client.RenderContext'),M4=Java.type('org.joml.Matrix4f'),GL=Java.type('legacyconnector.v1_7_10.org.lwjgl.opengl.GL11'),t=mc.getMainRenderTarget(),b=mc.renderBuffers().bufferSource();b.endBatch();t.bindWrite(true);RS.backupProjectionMatrix();RS.setProjectionMatrix(new M4(),Java.type('com.mojang.blaze3d.vertex.VertexSorting').ORTHOGRAPHIC_Z);var mv=RS.getModelViewStack();mv.pushMatrix();mv.identity();RS.applyModelViewMatrix();Java.type('net.minecraft.client.renderer.FogRenderer').setupNoFog();RS.setShaderColor(1,1,1,1);try{RC.beginWorld(new (Java.type('com.mojang.blaze3d.vertex.PoseStack'))(),b,15728880,Java.type('net.minecraft.client.renderer.texture.OverlayTexture').NO_OVERLAY,0);try{GL.glDisable(2896);GL.glDisable(2884);GL.glDisable(2929);GL.glDisable(3042);GL.glDisable(2912);Java.type('org.lwjgl.opengl.GL11').glClearColor(0,0,0,1);GL.glClear(16640);body(GL,RC,t);}finally{RC.end();b.endBatch();}return read(function(x,y){var p=Java.type('org.lwjgl.BufferUtils').createByteBuffer(4);Java.type('org.lwjgl.opengl.GL11').glReadPixels(x,y,1,1,6408,5121,p);return p.get(0)&255;},t);}finally{mv.popMatrix();RS.applyModelViewMatrix();RS.restoreProjectionMatrix();}};'ready'
+expect ^front drawn back dropped$ :: (function(){var q=function(back){return lcDraw(0,function(GL,RC){RC.startCulled();var W=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge').wrap(lcMob);GL.glPushMatrix();GL.glTranslatef(0,-9,0);GL.glScalef(0.1,0.1,0.1);Java.type('legacyconnector.v1_7_10.net.minecraft.client.renderer.entity.RenderManager').instance.renderEntityWithPosYaw(W,0,0,0,0,1);GL.glPopMatrix();GL.glDisable(3553);GL.glDisable(3042);GL.glColor4f(1,1,1,1);GL.glBegin(7);var x=back?-0.5:0.5;GL.glVertex3f(-x,-0.5,0);GL.glVertex3f(x,-0.5,0);GL.glVertex3f(x,0.5,0);GL.glVertex3f(-x,0.5,0);GL.glEnd();},function(px,t){return px(t.width>>1,t.height>>1)>100?'drawn':'dropped';});};return 'front '+q(false)+' back '+q(true);})()

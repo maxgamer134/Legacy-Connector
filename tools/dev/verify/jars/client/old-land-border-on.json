@@ -1,0 +1,6 @@
+{"suite": "old-land-border-on",
+ "jars": [
+  {"line": ["1.7.10", "lctestreach1710-1.0"], "file": "lctestreach1710-1.0.jar", "generator": "gen_marks_mod.py", "sha512": "gen_marks_mod.py"},
+  {"line": ["1.12.2", "lctestreach1122-1.0"], "file": "lctestreach1122-1.0.jar", "generator": "gen_marks_mod.py", "sha512": "gen_marks_mod.py"}
+ ],
+ "missing": []}

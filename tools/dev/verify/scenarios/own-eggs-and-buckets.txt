@@ -1,0 +1,41 @@
+# Spawn eggs and buckets of old mods as pictures: the eggs in no creative tab first, then the mods' own, then the buckets of their fluids, each in an opened double chest
+mods: 1.7.10 LOTRMod
+mods: 1.7.10 CoFHCore-[1.7.10]
+mods: 1.7.10 ThermalFoundation-[1.7.10]
+mods: 1.7.10 DragonAPI
+mods: 1.7.10 ChromatiCraft
+mods: 1.12.2 twilightforest-1.12.2
+cmd /gamemode creative @s
+cmd /time set noon
+cmd /gamerule doDaylightCycle false
+cmd /fill -4 149 -6 6 149 6 minecraft:stone
+cmd /setblock 0 150 0 minecraft:chest[facing=south,type=right]
+cmd /setblock 1 150 0 minecraft:chest[facing=south,type=left]
+cmd /setblock 0 150 2 minecraft:chest[facing=south,type=right]
+cmd /setblock 1 150 2 minecraft:chest[facing=south,type=left]
+cmd /setblock 0 150 4 minecraft:chest[facing=south,type=right]
+cmd /setblock 1 150 4 minecraft:chest[facing=south,type=left]
+cmd /tp @s 3.5 150 2.5
+expect ^SCALE 3 :: (function(){mc.getWindow().setWindowed(1280,720);mc.options.guiScale().set(Java.type('java.lang.Integer').valueOf(3));mc.resizeDisplay();return 'SCALE '+mc.options.guiScale().get();})()
+wait 40
+expect ^FILLED [1-9]\d* of 54 :: (function(){var r='';server.executeBlocking(function(){var J=Java.type,R=J('net.minecraft.core.registries.BuiltInRegistries'),E=J('net.minecraft.world.item.SpawnEggItem'),S=J('net.minecraft.world.item.ItemStack'),P=J('net.minecraft.core.BlockPos'),l=server.overworld(),st=l.getBlockState(new P(0,150,0));var c=J('net.minecraft.world.level.block.ChestBlock').getContainer(st.getBlock(),st,l,new P(0,150,0),true),out=[],ids={};function add(i){var id=String(R.ITEM.getKey(i));if(id!='minecraft:air'&&!ids[id]&&out.length<54){ids[id]=1;out.push(i);}}var all=[],it=R.ITEM.iterator();while(it.hasNext()){var t=it.next();if(t instanceof E&&String(R.ITEM.getKey(t).getNamespace())!='minecraft')all.push(t);}all.forEach(function(t){if(String(t.getClass().getName()).indexOf('Unlisted')>=0)add(t);});all.forEach(function(t){if(String(R.ITEM.getKey(t).getNamespace())!='lotr')add(t);});for(var k=0;k<out.length;k++)c.setItem(k,new S(out[k]));r='FILLED '+out.length+' of '+c.getContainerSize()+' '+Object.keys(ids).slice(0,60).join(' ');});return r;})()
+wait 20
+useat 0 150 0
+wait 30
+shot eggs-unlisted-first
+expect ^CLOSED :: (function(){var s=mc.screen;mc.player.closeContainer();return 'CLOSED '+(s==null?'nothing':s.getTitle().getString());})()
+wait 10
+expect ^FILLED [1-9]\d* of 54 :: (function(){var r='';server.executeBlocking(function(){var J=Java.type,R=J('net.minecraft.core.registries.BuiltInRegistries'),E=J('net.minecraft.world.item.SpawnEggItem'),S=J('net.minecraft.world.item.ItemStack'),P=J('net.minecraft.core.BlockPos'),l=server.overworld(),st=l.getBlockState(new P(0,150,2));var c=J('net.minecraft.world.level.block.ChestBlock').getContainer(st.getBlock(),st,l,new P(0,150,2),true),out=[],ids={};function add(i){var id=String(R.ITEM.getKey(i));if(id!='minecraft:air'&&!ids[id]&&out.length<54){ids[id]=1;out.push(i);}}var all=[],it=R.ITEM.iterator();while(it.hasNext()){var t=it.next();if(t instanceof E&&String(R.ITEM.getKey(t).getNamespace())!='minecraft')all.push(t);}all=all.filter(function(t){return String(R.ITEM.getKey(t).getNamespace())=='lotr'});for(var q=0;q<54;q++)add(all[Math.floor(q*all.length/54)]);for(var k=0;k<out.length;k++)c.setItem(k,new S(out[k]));r='FILLED '+out.length+' of '+c.getContainerSize()+' '+Object.keys(ids).slice(0,60).join(' ');});return r;})()
+wait 20
+useat 0 150 2
+wait 30
+shot eggs-lotr
+expect ^CLOSED :: (function(){var s=mc.screen;mc.player.closeContainer();return 'CLOSED '+(s==null?'nothing':s.getTitle().getString());})()
+wait 10
+expect ^FILLED [1-9]\d* of 54 :: (function(){var r='';server.executeBlocking(function(){var J=Java.type,R=J('net.minecraft.core.registries.BuiltInRegistries'),E=J('net.minecraft.world.item.SpawnEggItem'),S=J('net.minecraft.world.item.ItemStack'),P=J('net.minecraft.core.BlockPos'),l=server.overworld(),st=l.getBlockState(new P(0,150,4));var c=J('net.minecraft.world.level.block.ChestBlock').getContainer(st.getBlock(),st,l,new P(0,150,4),true),out=[],ids={};function add(i){var id=String(R.ITEM.getKey(i));if(id!='minecraft:air'&&!ids[id]&&out.length<54){ids[id]=1;out.push(i);}}var f=R.FLUID.iterator();while(f.hasNext()){var x=f.next();if(String(R.FLUID.getKey(x).getNamespace())!='minecraft')add(x.getBucket());}for(var k=0;k<out.length;k++)c.setItem(k,new S(out[k]));r='FILLED '+out.length+' of '+c.getContainerSize()+' '+Object.keys(ids).slice(0,60).join(' ');});return r;})()
+wait 20
+useat 0 150 4
+wait 30
+shot buckets
+expect ^CLOSED :: (function(){var s=mc.screen;mc.player.closeContainer();return 'CLOSED '+(s==null?'nothing':s.getTitle().getString());})()
+wait 10

@@ -1,0 +1,12 @@
+# #147 (nikele321 11-18: does the mod's loot spawn in dungeons?). HuajiAge 1.3.6.2 answers LootTableLoadEvent for four chests: end city, desert pyramid, jungle temple and
+# nether bridge, one more pool of 0 to 1 rolls each (LootTableModule.addPool), so about half of those chests roll its table. A monster room is not among them.
+# Its discs get their stand from the mod's own loot function (huajiage:set_nbts_random).
+mods: 1.12.2 HuajiAge-InfiniteGalaxy
+wait 40
+js lcRoll=function(name,n){var o="none";server.executeBlocking(function(){try{var J=Java.type,l=server.overworld(),K=J("net.minecraft.resources.ResourceKey"),R=J("net.minecraft.core.registries.Registries"),RL=J("net.minecraft.resources.ResourceLocation"),P=J("net.minecraft.world.level.storage.loot.LootParams$Builder"),LP=J("net.minecraft.world.level.storage.loot.parameters.LootContextParams"),S=J("net.minecraft.world.level.storage.loot.parameters.LootContextParamSets"),BR=J("net.minecraft.core.registries.BuiltInRegistries"),V=J("net.minecraft.world.phys.Vec3"),D=J("net.minecraft.core.component.DataComponents");var t=server.reloadableRegistries().getLootTable(K.create(R.LOOT_TABLE,RL.parse("minecraft:chests/"+name)));var chests=0,discs=0,stands={},items={};for(var i=0;i<n;i++){var got=false;t.getRandomItems(new P(l).withParameter(LP.ORIGIN,new V(0,100,0)).create(S.CHEST)).forEach(function(s){var id=BR.ITEM.getKey(s.getItem());if(String(id.getNamespace())!="huajiage")return;got=true;items[id.getPath()]=1;if(String(id.getPath()).indexOf("disc")==0){discs++;var m=/StandId:"?([a-z_:\-]+)/.exec(String(s.get(D.CUSTOM_DATA)));stands[m?m[1]:"NONE"]=1;}});if(got)chests++;}o=name+" "+Math.round(100*chests/n)+"% discs "+discs+" stands "+Object.keys(stands).sort().join(",")+" items "+Object.keys(items).sort().join(",");}catch(e){o="error "+e;}});return o;}; "ready"
+expect ^simple_dungeon 0% discs 0 :: lcRoll("simple_dungeon",400)
+expect ^end_city_treasure (3[0-9]|4[0-9]|5[0-9])% :: lcRoll("end_city_treasure",400)
+expect ^desert_pyramid ([2-5][0-9])% :: lcRoll("desert_pyramid",400)
+expect ^nether_bridge ([2-5][0-9])% :: lcRoll("nether_bridge",400)
+expect ^jungle_temple ([1-5][0-9])% discs [1-9][0-9]* stands [a-z_:,]*hierophant_green,huajiage:hermit_purple[a-z_:,]* items :: lcRoll("jungle_temple",400)
+logabsent set_nbts_random

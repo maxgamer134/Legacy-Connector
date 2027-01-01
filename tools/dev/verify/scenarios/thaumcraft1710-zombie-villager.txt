@@ -1,0 +1,27 @@
+# Thaumcraft 4.2.3.5 (1.7.10): a zombie drawn by a mod's renderer built on RenderZombie. Read in the mod: RenderBrainyZombie extends it and leaves the choice of the
+# models to it (func_82427_a, by isVillager); EntityBrainyZombie extends EntityZombie.
+# judge: two angry zombies side by side, facing the camera. The left one has a zombie's square head, the right one a villager's tall head with the big nose, with its
+# face, clothes and iron chestplate where they belong.
+mods: 1.7.10 Thaumcraft-1.7.10-4.2.3.5
+world: minecraft:flat
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /difficulty normal
+cmd /time set 6000
+cmd /fill -6 148 -6 6 148 6 minecraft:stone
+cmd /fill -6 149 -6 6 154 6 minecraft:air
+# no sun on them: they would burn
+cmd /fill -6 154 1 6 154 6 minecraft:glowstone
+cmd /gamemode creative @s
+cmd /tp @s 0.5 149 -0.5 0 8
+wait 40
+js lcT=Java.type; lcL="legacyconnector.v1_7_10.net.minecraft."; lcOn=function(f){var o="";server.executeBlocking(function(){try{var l=server.overworld();o=String(f(l,lcT(lcL+"world.World").mcc$wrap(l)));}catch(x){o="failed "+x;}});return o;}; lcMake=function(l,w,x,villager,tag){var b=new (lcT("thaumcraft.common.entities.monster.EntityBrainyZombie"))(w);b.setVillager(villager);b.setLocationAndAngles(x,149.0,3.0,180.0,0.0);if(!w.spawnEntityInWorld(b))return "refused";var m=b.mcc$entity;m.setNoAi(true);m.setInvulnerable(true);m.setPersistenceRequired();m.setSilent(true);m.setYBodyRot(180);m.setYHeadRot(180);m.addTag(tag);m.setItemSlot(lcT("net.minecraft.world.entity.EquipmentSlot").CHEST,new (lcT("net.minecraft.world.item.ItemStack"))(lcT("net.minecraft.world.item.Items").IRON_CHESTPLATE));return "villager "+b.isVillager();}; "ready"
+expect ^villager false$ :: lcOn(function(l,w){return lcMake(l,w,2.0,false,"lczombie");})
+expect ^villager true$ :: lcOn(function(l,w){return lcMake(l,w,-1.0,true,"lcvillager");})
+wait 40
+expect ^1 of 2 brainy zombies is a villager$ :: (function(){var n=0,v=0;mc.level.entitiesForRendering().forEach(function(e){var o=lcT("org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge").wrap(e);if(o!=null&&o instanceof lcT("thaumcraft.common.entities.monster.EntityBrainyZombie")){n++;if(o.isVillager())v++;}});return v+" of "+n+" brainy zombies is a villager";})()
+cmd /tick freeze
+wait 5
+shot tc1710-zombie-villager
+cmd /tick unfreeze
+logabsent NullPointerException

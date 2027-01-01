@@ -1,0 +1,25 @@
+# Beta 1.7.3: Skylands Portal. The mod's Magic Wand, used inside a frame of gold blocks, lights the portal; it leads into the sky dimension, whose land is the game's own sky terrain.
+# judge (b173-skylands-portal): the portal in its frame; floating islands with grass and trees around the player.
+mods: b1.7.3 SkylandsPortal
+js (function(){lcType=function(a){var R=Java.type("net.minecraft.core.registries.BuiltInRegistries").ENTITY_TYPE,r=null;R.keySet().forEach(function(k){var s=String(k).toLowerCase().replace(/[^a-z0-9:]/g,"");if(s.indexOf(a)>=0&&r==null)r=R.get(k);});return r;};lcOn=function(f){var r="none";server.executeBlocking(function(){try{r=f(server.overworld(),server.getPlayerList().getPlayers().get(0));}catch(x){r="failed "+x;}});log.info("LC "+r);return String(r);};lcMob=function(a,x,y,z){return function(l,p){var t=lcType(a);if(t==null)return "no type "+a;var e=t.create(l);e.setNoAi(a!="sentry");e.moveTo(x,y,z,180,0);l.addFreshEntity(e);e.addTag("lc_"+a);return "SPAWNED "+e.legacy().getClass().getSimpleName();};};lcFind=function(l,a){var r=null;l.getAllEntities().forEach(function(e){if(e.getTags().contains("lc_"+a))r=e;});return r;};lcBlock=function(n){var A=Java.type("legacyconnector.vb1_7_3.net.minecraft.block.Block").BLOCKS;for(var i=0;i<A.length;i++)if(A[i]!=null&&A[i].getClass().getSimpleName()==n)return A[i];return null;};lcState=function(n){return Java.type("org.kylebeep.legacyconnector.vb1_7_3.BlocksB173").modernBlock(lcBlock(n).id).defaultBlockState();};lcPos=function(x,y,z){return new (Java.type("net.minecraft.core.BlockPos"))(x,y,z);};lcWorld=function(l){return Java.type("legacyconnector.vb1_7_3.net.minecraft.world.World").mcc$wrap(l);};return "ready";})()
+js (function(){var R=Java.type("net.minecraft.core.registries.BuiltInRegistries").ITEM;R.keySet().forEach(function(k){if(["minecraft","legacyconnector"].indexOf(String(k.getNamespace()))<0)log.info("ITEM "+k+" "+new (Java.type("net.minecraft.world.item.ItemStack"))(R.get(k)).getHoverName().getString());});return "listed";})()
+cmd /fill -6 148 -10 6 148 4 minecraft:stone
+cmd /tp @s 0.5 149 -1.5 180 10
+cmd /fill -1 149 -6 2 153 -6 minecraft:gold_block
+cmd /fill 0 150 -6 1 152 -6 minecraft:air
+cmd /item replace entity @s weapon.mainhand with b173_skylandsportal:magic_wand
+wait 20
+useat 0 149 -6
+wait 40
+shot portal
+expect ^PORTAL [1-9]$ :: lcOn(function(l,p){var n=0,s=[];for(var x=0;x<2;x++)for(var y=150;y<153;y++){var b=String(l.getBlockState(lcPos(x,y,-6)));s.push(b);if(b.indexOf("b173_")>=0)n++;}return n>0?"PORTAL "+n:"no portal: "+s.join(" ");})
+cmd /tp @s 1.0 150 -5.5 180 10
+wait 200
+shot arrived
+expect within 60 ^SKY (?!minecraft:overworld)[a-z0-9_.:/]+ grass=[1-9][0-9]*$ :: (function(){var r="none";server.executeBlocking(function(){var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel(),n=0,q=p.blockPosition();for(var x=-40;x<=40;x+=2)for(var z=-40;z<=40;z+=2)for(var y=1;y<127;y++)if(String(l.getBlockState(lcPos(q.getX()+x,y,q.getZ()+z)).getBlock()).indexOf("grass_block")>=0)n++;r="SKY "+l.dimension().location()+" grass="+n;});return r;})()
+# nothing of the End comes with it: no obsidian tower, crystal, enderman or dragon fight around the islands
+expect ^END 0 0 none (?!minecraft:)\S+$ :: (function(){var r="none";server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel(),q=p.blockPosition(),n=0,e=0;for(var x=-96;x<=96;x+=2)for(var z=-96;z<=96;z+=2)for(var y=40;y<120;y+=8)if(String(l.getBlockState(lcPos(q.getX()+x,y,q.getZ()+z))).indexOf("obsidian")>=0)n++;l.getAllEntities().forEach(function(o){var t=String(o.getType());if(t.indexOf("end_crystal")>=0||t.indexOf("enderm")>=0||t.indexOf("ender_dragon")>=0)e++;});r="END "+n+" "+e+" "+(l.getDragonFight()==null?"none":"fight")+" "+l.getBiome(q).unwrapKey().get().location();}catch(x){r="failed "+x;}});return r;})()
+cmd /gamemode spectator
+cmd /tp @s ~ 120 ~ 0 45
+wait 200
+shot islands

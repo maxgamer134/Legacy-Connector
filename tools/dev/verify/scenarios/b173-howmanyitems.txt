@@ -1,0 +1,30 @@
+# Beta 1.7.3: How Many Items draws its item list beside the inventory.
+# judge (b173-howmanyitems): the list of items beside the survival inventory; the name of the item under the mouse; the recipe window with the list beside it.
+mods: b1.7.3 HowManyItems
+js (function(){lcType=function(a){var R=Java.type("net.minecraft.core.registries.BuiltInRegistries").ENTITY_TYPE,r=null;R.keySet().forEach(function(k){var s=String(k).toLowerCase().replace(/[^a-z0-9:]/g,"");if(s.indexOf(a)>=0&&r==null)r=R.get(k);});return r;};lcOn=function(f){var r="none";server.executeBlocking(function(){try{r=f(server.overworld(),server.getPlayerList().getPlayers().get(0));}catch(x){r="failed "+x;}});log.info("LC "+r);return String(r);};lcMob=function(a,x,y,z){return function(l,p){var t=lcType(a);if(t==null)return "no type "+a;var e=t.create(l);e.setNoAi(a!="sentry");e.moveTo(x,y,z,180,0);l.addFreshEntity(e);e.addTag("lc_"+a);return "SPAWNED "+e.legacy().getClass().getSimpleName();};};lcFind=function(l,a){var r=null;l.getAllEntities().forEach(function(e){if(e.getTags().contains("lc_"+a))r=e;});return r;};lcBlock=function(n){var A=Java.type("legacyconnector.vb1_7_3.net.minecraft.block.Block").BLOCKS;for(var i=0;i<A.length;i++)if(A[i]!=null&&A[i].getClass().getSimpleName()==n)return A[i];return null;};lcState=function(n){return Java.type("org.kylebeep.legacyconnector.vb1_7_3.BlocksB173").modernBlock(lcBlock(n).id).defaultBlockState();};lcPos=function(x,y,z){return new (Java.type("net.minecraft.core.BlockPos"))(x,y,z);};lcWorld=function(l){return Java.type("legacyconnector.vb1_7_3.net.minecraft.world.World").mcc$wrap(l);};return "ready";})()
+js (function(){hmi=function(){var T=Java.type("org.kylebeep.legacyconnector.vb1_7_3.ContentB173").class.getDeclaredField("TICK_HOOKS");T.setAccessible(true);var l=null;T.get(null).keySet().forEach(function(k){if(/mod_HowManyItems$/.test(String(k.getClass().getName())))l=k.getClass().getClassLoader();});return Java.type("java.lang.Class").forName("hmi.GuiOverlay",true,l);};hmiGet=function(n){var f=hmi().getDeclaredField(n);f.setAccessible(true);return f.get(null);};hmiDrawn=function(){var c=Java.type("org.kylebeep.legacyconnector.vb1_7_3.ContentB173").class.getClassLoader();var f=Java.type("java.lang.Class").forName("org.kylebeep.legacyconnector.vb1_7_3.client.ModTicksClientB173",false,c).getDeclaredField("over");f.setAccessible(true);var d=f.get(null),m=d.getClass().getDeclaredMethod("gui");m.setAccessible(true);return m.invoke(d).size();};return "ready";})()
+wait 20
+cmd /fill -4 148 -4 4 148 8 minecraft:stone
+cmd /tp @s 0.5 149 0.5 0 40
+wait 20
+cmd /gamemode survival
+wait 20
+inv
+wait 60
+shot inventory
+# the overlay was made for the inventory with the window's size, holds the game's items, and is drawn over the window
+expect ^LIST screen=InventoryScreen 176x166 items=(1[5-9]|[2-9]\d)\d drawn=(1[5-9]|[2-9]\d)\d$ :: (function(){try{var s=hmiGet("screen"),i=hmiGet("currentItems");return "LIST screen="+(s==null?"none":s.getClass().getSimpleName()+" "+s.mcc$backgroundWidth()+"x"+s.mcc$backgroundHeight())+" items="+(i==null?0:i.size())+" drawn="+hmiDrawn();}catch(e){return "LIST err "+e;}})()
+# the first cell of the list, right of the inventory: the mouse is on Stone, and its name is drawn
+mouse 424 36
+wait 20
+shot hover
+expect ^HOVER 1$ :: (function(){try{var h=hmiGet("hoverItem");return "HOVER "+(h==null?"nothing":h.itemId);}catch(e){return "HOVER err "+e;}})()
+# a click there opens the recipes for it, and does not reach the inventory
+click 424 36
+wait 30
+shot recipes
+expect ^RECIPES GuiRecipeViewer$ :: (function(){try{var s=hmiGet("screen");return "RECIPES "+(mc.screen==null?"closed":s==null?"none":s.getClass().getSimpleName());}catch(e){return "RECIPES err "+e;}})()
+# the recipe itself is drawn: the viewer lays its slots out while it draws, smooth stone comes from cobblestone (ids 1 and 4)
+expect ^SLOTS (?=.*\b1x)(?=.*\b4x) :: (function(){try{var o=[];mc.screen.getMenu().lateSlots().forEach(function(s){var t=s.getStack();o.push(t==null?"-":t.itemId+"x"+t.count);});return "SLOTS "+o.join(" ");}catch(e){return "SLOTS err "+e;}})()
+# and the picture has them: the stone in the big slot and the cobblestone in the upper one are not one flat grey
+expect ^DRAWN [1-9]\d+ [1-9]\d+$ :: (function(){var g=Java.type("net.minecraft.client.Screenshot").takeScreenshot(mc.getMainRenderTarget()),n=function(x,y){var c={},k=0;for(var i=0;i<14;i++)for(var j=0;j<14;j++){var p=String(g.getPixelRGBA(x+i,y+j));if(!c[p]){c[p]=1;k++;}}return k;};var r="DRAWN "+n(281,158)+" "+n(341,176);g.close();return r;})()

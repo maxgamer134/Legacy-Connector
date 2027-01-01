@@ -1,0 +1,78 @@
+# Loot of old mods in generated chests. Enhanced Portals 3.0.12 (1.7.10) adds one portal module to dungeon chests, weight 2 (ChestGenHooks): 8 draws
+# from 119 + 1 (book) + 2, less what a later draw put in the same slot of 27: 0.115 a chest. Magical Sculptures 1.0.0 (1.12.2, LootTableLoadEvent):
+# six relics at 5 of 1000 and eleven at 3 of 1000 in a dungeon chest (0.063), one at 10 of 100 in a fortress chest. 20000 seeded rolls of each
+# table, then every dungeon chest of 48 by 48 generated chunks. Dark Utilities 1.0.0.27 (1.8.9) adds seven rings and two potions of weight 1 each to
+# dungeon chests: 8 draws from 108 + 9, 0.541 a chest.
+mods: 1.7.10 EnhancedPortals_1.7.10-universal-3.0.12
+mods: 1.8.9 Bookshelf-1.8.9-1.1.2.207
+mods: 1.8.9 DarkUtilities-1.8.9-1.0.0.27
+mods: 1.12.2 librikka-1.0.0
+mods: 1.12.2 magicalsculpture-1.0.0
+world: minecraft:normal
+failures: all
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set 6000
+cmd /gamemode creative
+wait 40
+js J=Java.type;clT=function(){return {K:J("net.minecraft.resources.ResourceKey"),R:J("net.minecraft.core.registries.Registries"),RL:J("net.minecraft.resources.ResourceLocation"),P:J("net.minecraft.world.level.storage.loot.LootParams$Builder"),LP:J("net.minecraft.world.level.storage.loot.parameters.LootContextParams"),S:J("net.minecraft.world.level.storage.loot.parameters.LootContextParamSets"),BR:J("net.minecraft.core.registries.BuiltInRegistries"),V:J("net.minecraft.world.phys.Vec3")};}; "ready"
+js clSum=function(){var t={};return {chests:0,add:function(stacks){this.chests++;var seen={};for(var i=0;i<stacks.length;i++){var s=stacks[i],ns=s[0];if(ns!="enhancedportals"&&ns!="darkutils"&&ns!="magicalsculpture")continue;var e=t[ns]||(t[ns]={n:0,c:0,lo:99,hi:0,ids:{}});e.n++;if(!seen[ns]){seen[ns]=1;e.c++;}e.lo=Math.min(e.lo,s[2]);e.hi=Math.max(e.hi,s[2]);e.ids[s[1]]=(e.ids[s[1]]||0)+1;}},of:t,text:function(){var o="chests "+this.chests;["enhancedportals","darkutils","magicalsculpture"].forEach(function(k){var e=t[k];o+=" | "+k+" stacks "+(e?e.n:0)+" in "+(e?e.c:0)+" size "+(e?e.lo+"-"+e.hi:"-")+" "+(e?Object.keys(e.ids).sort().map(function(i){return i+"="+e.ids[i];}).join(" "):"");});return o;}};}; "ready"
+js clRoll=function(name,n){var o="none";server.executeBlocking(function(){try{var c=clT(),l=server.overworld(),sum=clSum(),t=server.reloadableRegistries().getLootTable(c.K.create(c.R.LOOT_TABLE,c.RL.parse("minecraft:chests/"+name)));for(var i=1;i<=n;i++){var a=[];var list=t.getRandomItems(new c.P(l).withParameter(c.LP.ORIGIN,new c.V(0,100,0)).create(c.S.CHEST),i);for(var k=0;k<list.size();k++){var s=list.get(k),id=c.BR.ITEM.getKey(s.getItem());a.push([String(id.getNamespace()),String(id.getPath()),s.getCount()]);}sum.add(a);}cl[name]=sum;o=name+" "+sum.text();}catch(e){o="error "+e;}});return o;};cl={}; "ready"
+js clReal=function(R){var o="none";server.executeBlocking(function(){try{var c=clT(),l=server.overworld(),sum=clSum(),p=server.getPlayerList().getPlayers().get(0),first=null,RC=J("net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity");for(var x=-R;x<R;x++)for(var z=-R;z<R;z++){var ch=l.getChunkSource().getChunkNow(x,z);if(ch==null)continue;var it=new (J("java.util.ArrayList"))(ch.getBlockEntities().values()).iterator();while(it.hasNext())(function(b){if(!(b instanceof RC)||b.getLootTable()==null||String(b.getLootTable().location())!="minecraft:chests/simple_dungeon")return;b.unpackLootTable(p);var a=[],own=false;for(var i=0;i<b.getContainerSize();i++){var s=b.getItem(i);if(s.isEmpty())continue;var id=c.BR.ITEM.getKey(s.getItem()),ns=String(id.getNamespace());if(ns=="enhancedportals")own=true;a.push([ns,String(id.getPath()),s.getCount()]);}if(own&&first==null)first=b.getBlockPos();sum.add(a);})(it.next());}cl.real=sum;cl.first=first;o="real "+sum.text()+" first "+(first?first.toShortString():"none");}catch(e){o="error "+e;}});return o;}; "ready"
+js clIn=function(what,ns,lo,hi){var s=cl[what],e=s&&s.of[ns],v=s?(e?e.n:0)/s.chests:-1;return (v>=lo&&v<=hi?"in range ":"OUT OF RANGE ")+what+" "+ns+" "+v.toFixed(4)+" a chest, wanted "+lo+" to "+hi;}; "ready"
+expect ^simple_dungeon chests 20000 :: clRoll("simple_dungeon",20000)
+expect ^nether_bridge chests 20000 :: clRoll("nether_bridge",20000)
+expect ^in range :: clIn("simple_dungeon","enhancedportals",0.1075,0.123)
+expect ^in range :: clIn("simple_dungeon","darkutils",0.52,0.563)
+expect ^in range :: clIn("simple_dungeon","magicalsculpture",0.0575,0.0685)
+expect ^in range :: clIn("nether_bridge","enhancedportals",0,0)
+expect ^in range :: clIn("nether_bridge","darkutils",0,0)
+expect ^in range :: clIn("nether_bridge","magicalsculpture",0.0935,0.1065)
+expect ^real chests [0-9]+ :: clReal(4)
+cmd /forceload add -384 -384 -257 -257
+cmd /forceload add -384 -256 -257 -129
+cmd /forceload add -384 -128 -257 -1
+cmd /forceload add -384 0 -257 127
+cmd /forceload add -384 128 -257 255
+cmd /forceload add -384 256 -257 383
+cmd /forceload add -256 -384 -129 -257
+cmd /forceload add -256 -256 -129 -129
+cmd /forceload add -256 -128 -129 -1
+cmd /forceload add -256 0 -129 127
+cmd /forceload add -256 128 -129 255
+cmd /forceload add -256 256 -129 383
+cmd /forceload add -128 -384 -1 -257
+cmd /forceload add -128 -256 -1 -129
+cmd /forceload add -128 -128 -1 -1
+cmd /forceload add -128 0 -1 127
+cmd /forceload add -128 128 -1 255
+cmd /forceload add -128 256 -1 383
+cmd /forceload add 0 -384 127 -257
+cmd /forceload add 0 -256 127 -129
+cmd /forceload add 0 -128 127 -1
+cmd /forceload add 0 0 127 127
+cmd /forceload add 0 128 127 255
+cmd /forceload add 0 256 127 383
+cmd /forceload add 128 -384 255 -257
+cmd /forceload add 128 -256 255 -129
+cmd /forceload add 128 -128 255 -1
+cmd /forceload add 128 0 255 127
+cmd /forceload add 128 128 255 255
+cmd /forceload add 128 256 255 383
+cmd /forceload add 256 -384 383 -257
+cmd /forceload add 256 -256 383 -129
+cmd /forceload add 256 -128 383 -1
+cmd /forceload add 256 0 383 127
+cmd /forceload add 256 128 383 255
+cmd /forceload add 256 256 383 383
+expect within 900 ^2304 of 2304 :: var o="none";server.executeBlocking(function(){var n=0,s=server.overworld().getChunkSource();for(var x=-24;x<24;x++)for(var z=-24;z<24;z++)if(s.getChunkNow(x,z)!=null)n++;o=n+" of 2304";});o
+expect ^real chests [1-9][0-9]+ :: clReal(24)
+expect ^in range :: clIn("real","enhancedportals",0.05,0.2)
+expect ^in range :: clIn("real","darkutils",0.3,0.8)
+expect ^in range :: clIn("real","magicalsculpture",0.01,0.13)
+js var f=cl.first,o="no chest";if(f!=null){o="to "+f.toShortString();server.executeBlocking(function(){var p=server.getPlayerList().getPlayers().get(0);p.teleportTo(server.overworld(),f.getX()+0.5,f.getY()+1.0,f.getZ()+0.5,0,90);});}o
+wait 60
+js var o="none";server.executeBlocking(function(){var p=server.getPlayerList().getPlayers().get(0),b=cl.first==null?null:server.overworld().getBlockEntity(cl.first);if(b!=null){p.openMenu(b);o="opened";}});o
+wait 20
+shot chest
+logabsent Could not add the (legacy|1.8.9) loot

@@ -1,0 +1,10 @@
+# A mod deletes the texture that is bound, makes a new one and binds it: the driver hands the same name out again, and the game must really bind it.
+# judge: texture-names-1710: the measures are the steps before it; the picture shows only sky and grass.
+mods: 1.7.10 IronChest-6.2.0
+world: minecraft:flat
+failures: all
+wait 40
+expect ^BOUND true again true$ :: (function(){var L=Java.type('legacyconnector.v1_7_10.org.lwjgl.opengl.GL11'),R=Java.type('org.lwjgl.opengl.GL11C');var a=L.glGenTextures();L.glBindTexture(3553,a);var r1=R.glGetInteger(32873)==a;L.glDeleteTextures(a);var b=L.glGenTextures();L.glBindTexture(3553,b);var r2=R.glGetInteger(32873)==b;L.glDeleteTextures(b);return 'BOUND '+r1+' again '+(a!=b?'OTHER NAME':r2);})()
+# The same in a downloaded skin (the player a vehicle mod draws, the hands of a gun mod: black, #742): the stand-in picture is bound, deleted and replaced by the skin.
+expect ^SKIN 64x32 pixel ff336699$ :: (function(){var P='legacyconnector.v1_7_10.net.minecraft.',L=Java.type('legacyconnector.v1_7_10.org.lwjgl.opengl.GL11'),R=Java.type('org.lwjgl.opengl.GL11C'),B=Java.type('java.awt.image.BufferedImage');var T=Java.type(P+'client.renderer.ThreadDownloadImageData'),RL=Java.type(P+'util.ResourceLocation');var img=new B(64,32,2);for(var x=0;x<64;x++)for(var y=0;y<32;y++)img.setRGB(x,y,0x336699-0x1000000);var d=new T(null,null,new RL('textures/entity/zombie/zombie.png'),null);d.loadTexture(Java.type(P+'client.Minecraft').getMinecraft().getResourceManager());d.setBufferedImage(img);var id=d.getGlTextureId();L.glBindTexture(3553,0);L.glBindTexture(3553,id);var w=R.glGetTexLevelParameteri(3553,0,0x1000),h=R.glGetTexLevelParameteri(3553,0,0x1001);var px='none';if(w>0){var b=Java.type('org.lwjgl.BufferUtils').createIntBuffer(w*h);R.glGetTexImage(3553,0,0x80E1,0x1401,b);px=Java.type('java.lang.Integer').toHexString(b.get(0));}d.deleteGlTexture();return 'SKIN '+w+'x'+h+' pixel '+px;})()
+shot texture-names-1710

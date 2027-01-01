@@ -1,0 +1,6 @@
+{"suite": "iceandfire1152-pixiehouse",
+ "jars": [
+  {"line": ["1.15.2", "iceandfire-2.1.0-1.15.2"], "file": "iceandfire-2.1.0-1.15.2.jar", "project": "LVnvHVBp", "version": "lqOUIWIA", "size": 24524460, "sha1": "7fb425d3d38208892f0ad73f4ac6665d49277419", "sha512": "5ca4eb9f50fca6ec4eb4fc1dc855d79564b792d5b4397d5b76db30d7b23c26c455c934d9f172680d67a9c53ac88c370eb6087d53e367416eba9b25d104aac0d9", "url": "https://cdn.modrinth.com/data/LVnvHVBp/versions/lqOUIWIA/iceandfire-2.1.0-1.15.2.jar"},
+  {"line": ["1.15.2", "citadel-1.1.11-1.15.2"], "file": "citadel-1.1.11-1.15.2.jar", "project": "jJfV67b1", "version": "l1j29UHl", "size": 368597, "sha1": "d09cc8967f764a0e9ddcbc1f82946f940eee26e0", "sha512": "d34ee7d15aa77198f078fb48f4237c3db272caa2847af6223bc9ed0c4fbdc63372ba817acca4ff6062160c090bc27c06b0d1289822ff338012ae1118d20d9a48", "url": "https://cdn.modrinth.com/data/jJfV67b1/versions/l1j29UHl/citadel-1.1.11-1.15.2.jar"}
+ ],
+ "missing": []}

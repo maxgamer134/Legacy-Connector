@@ -1,0 +1,62 @@
+# A world held by /tick freeze: what the layer runs itself in place of a part of the old world tick stands still with it, goes on tick by tick with /tick step
+# and by itself after /tick unfreeze. Thaumcraft's bursts (1.7.10) and TF2's bullet tracers (1.12.2) are the mods' own particles; the other counters are
+# in frozen-world.js. The player is not frozen, in the game as here.
+# judge: frozen-world-1 and frozen-world-2 are at least 40 ticks apart and show three bursts, the flames and three tracers the same; in frozen-world-3 the tracers are gone.
+failures: all
+mods: 1.7.10 Thaumcraft-1.7.10-4.2.3.5
+mods: 1.12.2 TF2-Stuff-Reloaded-1.12.2-1.7.3a
+world: minecraft:flat
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/frozen-world.js").normalize().toAbsolutePath())); "loaded"
+expect ^function$ :: typeof FW.particles
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /fill -8 148 -4 8 148 10 minecraft:stone
+cmd /fill -8 149 -4 8 158 10 minecraft:air
+cmd /fill -8 149 9 8 158 9 minecraft:black_concrete
+cmd /gamemode creative @s
+cmd /tp @s 0.5 149 0.5 0 -5
+wait 60
+expect ^bolts true true$ :: FW.bolts()
+expect ^villages$ :: FW.villages()
+expect ^providers$ :: FW.providers()
+expect ^textures$ :: FW.textures()
+js fire=function(x){return function(w){var F=Java.type("legacyconnector.v1_7_10.net.minecraft.client.particle.EntityFlameFX");return new F(w,x,149.7,5.5,0.0,0.0,0.0);};}; burst=function(x){return function(w){var F=Java.type("thaumcraft.client.fx.particles.FXBurst");return new F(w,x,150.6,5.5,1.0);};}; flame=function(x){return function(w){var F=Java.type("legacyconnector.v1_12_2.net.minecraft.client.particle.ParticleFlame");return new F(w,x,151.4,5.5,0.0,0.0,0.0);};}; tracer=function(x){return function(w){var T=Java.type("rafradek.TF2weapons.client.particle.EntityBulletTracer");return new T(w,x,152.2,5.5,x+3,153.2,5.5,400,0,1.0);};}; "ready"
+expect ^particles EntityFlameFX ParticleFlame$ :: FW.particles(fire(-2),flame(-1.5))
+expect ^particles EntityFlameFX ParticleFlame$ :: FW.particles(fire(-1),flame(-0.5))
+expect ^particles EntityFlameFX ParticleFlame$ :: FW.particles(fire(3),flame(2.5))
+expect ^bolts true true$ :: FW.bolts()
+js FW.mark("running")
+wait 5
+expect ^GAINED 15 counters, all 1..9999$ :: FW.gained("running",1,9999)
+expect ^bolts true true$ :: FW.bolts(true)
+cmd /tick freeze
+wait 10
+# a burst lives for 31 ticks: eight steps into it, it stays as it is; a tracer lives for one tick: put in before the last step, it stays in the air until the next one
+expect ^added 3$ :: FW.brief7([burst(-3),burst(0.5),burst(4)])
+cmd /tick step 8
+wait 30
+expect ^added 3$ :: FW.brief([tracer(-3),tracer(-1),tracer(1)])
+cmd /tick step 1
+wait 10
+expect ^frames counted$ :: FW.frames(true)
+js FW.mark("frozen")
+js lcAge=mc.player.tickCount; lcAge
+shot frozen-world-1
+wait 40
+shot frozen-world-2
+expect ^GAINED 15 counters, all 0..0$ :: FW.gained("frozen",0,0)
+expect ^held 3$ :: FW.held7("FXBurst")
+expect ^held 3$ :: FW.held("EntityBulletTracer")
+expect ^frames true 1.00 1.00 entity true$ :: FW.frames(false)
+expect ^the player goes on true$ :: "the player goes on "+(mc.player.tickCount-lcAge>=35)
+cmd /tick step 7
+wait 30
+expect ^GAINED 15 counters, all 7..7$ :: FW.gained("frozen",7,7)
+expect ^held 0$ :: FW.held("EntityBulletTracer")
+js FW.mark("again")
+cmd /tick unfreeze
+wait 20
+expect ^GAINED 15 counters, all 10..9999$ :: FW.gained("again",10,9999)
+shot frozen-world-3
+logabsent (NoSuchMethodError|NoSuchFieldError|AbstractMethodError|Beta animation tick failed)

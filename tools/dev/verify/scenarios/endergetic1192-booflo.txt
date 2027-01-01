@@ -1,0 +1,61 @@
+# The Endergetic Expansion on Blueprint: booflo, puff bug and eetles are drawn and live, a bolloom bud and a poise chest are placed, the chest opens.
+failures: all
+mods: 1.19.2 endergetic-1.19.2-4.0.0
+mods: 1.19.2 blueprint-1.19.2-6.2.0
+world: minecraft:flat
+expect ^LOADED true true$ :: 'LOADED'+' '+Java.type('net.neoforged.fml.ModList').get().isLoaded('endergetic')+' '+Java.type('net.neoforged.fml.ModList').get().isLoaded('blueprint')
+cmd /difficulty easy
+cmd /gamemode creative @s
+cmd /fill -12 148 -12 12 148 12 minecraft:smooth_stone
+cmd /fill -12 149 -12 12 158 12 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 15
+cmd /clear @s
+wait 20
+cmd /summon endergetic:booflo -2.5 149 7.5 {NoAI:1b,Rotation:[180f,0f]}
+wait 30
+expect ^SEEN endergetic:booflo [1-9] :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var n=0,i=mc.level.entitiesForRendering().iterator(),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries');while(i.hasNext())if(''+BR.ENTITY_TYPE.getKey(i.next().getType())=='endergetic:booflo')n++;return 'SEEN endergetic:booflo '+n;}catch(e){return 'ERR '+e;}}})).get()
+cmd /summon endergetic:puff_bug 0.5 150 4.5 {NoAI:1b,Rotation:[180f,0f]}
+wait 30
+expect ^SEEN endergetic:puff_bug [1-9] :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var n=0,i=mc.level.entitiesForRendering().iterator(),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries');while(i.hasNext())if(''+BR.ENTITY_TYPE.getKey(i.next().getType())=='endergetic:puff_bug')n++;return 'SEEN endergetic:puff_bug '+n;}catch(e){return 'ERR '+e;}}})).get()
+cmd /summon endergetic:brood_eetle 4.5 149 9.5 {NoAI:1b,Rotation:[180f,0f]}
+wait 30
+expect ^SEEN endergetic:brood_eetle [1-9] :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var n=0,i=mc.level.entitiesForRendering().iterator(),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries');while(i.hasNext())if(''+BR.ENTITY_TYPE.getKey(i.next().getType())=='endergetic:brood_eetle')n++;return 'SEEN endergetic:brood_eetle '+n;}catch(e){return 'ERR '+e;}}})).get()
+wait 10
+shot end-animals
+cmd /kill @e[type=!player]
+wait 30
+cmd /kill @e[type=!player]
+wait 10
+cmd /summon endergetic:booflo 0.5 149 7.5 {PersistenceRequired:1b}
+wait 30
+expect ^SEEN endergetic:booflo [1-9] :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var n=0,i=mc.level.entitiesForRendering().iterator(),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries');while(i.hasNext())if(''+BR.ENTITY_TYPE.getKey(i.next().getType())=='endergetic:booflo')n++;return 'SEEN endergetic:booflo '+n;}catch(e){return 'ERR '+e;}}})).get()
+cmd /summon endergetic:charger_eetle 3.5 149 7.5 {PersistenceRequired:1b}
+wait 30
+expect ^SEEN endergetic:charger_eetle [1-9] :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var n=0,i=mc.level.entitiesForRendering().iterator(),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries');while(i.hasNext())if(''+BR.ENTITY_TYPE.getKey(i.next().getType())=='endergetic:charger_eetle')n++;return 'SEEN endergetic:charger_eetle '+n;}catch(e){return 'ERR '+e;}}})).get()
+wait 100
+expect ^ALIVE endergetic:booflo :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'),RL=Java.type('net.minecraft.resources.ResourceLocation');var i=p.serverLevel().getAllEntities().iterator();while(i.hasNext()){var e=i.next();if(''+BR.ENTITY_TYPE.getKey(e.getType())=='endergetic:booflo')return 'ALIVE endergetic:booflo '+e.getHealth()+' '+e.tickCount;}return 'GONE';}catch(e){return 'ERR '+e;}}})).get()
+wait 10
+shot booflo-alive
+cmd /kill @e[type=!player]
+wait 30
+cmd /kill @e[type=!player]
+wait 10
+cmd /setblock 0 149 3 endergetic:poise_chest
+wait 10
+expect ^BLOCK endergetic:poise_chest$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'),RL=Java.type('net.minecraft.resources.ResourceLocation');var a='0 149 3'.split(' ');return 'BLOCK '+BR.BLOCK.getKey(p.serverLevel().getBlockState(new (Java.type('net.minecraft.core.BlockPos'))(a[0]|0,a[1]|0,a[2]|0)).getBlock());}catch(e){return 'ERR '+e;}}})).get()
+cmd /setblock 3 149 5 endergetic:bolloom_bud
+wait 10
+expect ^BLOCK endergetic:bolloom_bud$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'),RL=Java.type('net.minecraft.resources.ResourceLocation');var a='3 149 5'.split(' ');return 'BLOCK '+BR.BLOCK.getKey(p.serverLevel().getBlockState(new (Java.type('net.minecraft.core.BlockPos'))(a[0]|0,a[1]|0,a[2]|0)).getBlock());}catch(e){return 'ERR '+e;}}})).get()
+cmd /setblock -2 149 4 endergetic:end_corrock_crown
+wait 10
+expect ^BLOCK endergetic:end_corrock_crown$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'),RL=Java.type('net.minecraft.resources.ResourceLocation');var a='-2 149 4'.split(' ');return 'BLOCK '+BR.BLOCK.getKey(p.serverLevel().getBlockState(new (Java.type('net.minecraft.core.BlockPos'))(a[0]|0,a[1]|0,a[2]|0)).getBlock());}catch(e){return 'ERR '+e;}}})).get()
+wait 10
+shot end-blocks
+expect ^used (SUCCESS|CONSUME) :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var a='0 149 3'.split(' '),pos=new (Java.type('net.minecraft.core.BlockPos'))(a[0]|0,a[1]|0,a[2]|0);var hit=new (Java.type('net.minecraft.world.phys.BlockHitResult'))(Java.type('net.minecraft.world.phys.Vec3').atCenterOf(pos),Java.type('net.minecraft.core.Direction').NORTH,pos,false);return 'used '+mc.gameMode.useItemOn(mc.player,Java.type('net.minecraft.world.InteractionHand').MAIN_HAND,hit);}catch(e){return 'ERR '+e;}}})).get()
+expect ^ContainerScreen$ :: mc.screen==null?'none':mc.screen.getClass().getSimpleName()
+wait 20
+expect ^closed$ :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{mc.player.closeContainer();mc.setScreen(null);return 'closed';}catch(e){return 'ERR '+e;}}})).get()
+wait 10
+logabsent An exception was thrown in the code of legacy 1.19.2 mod
+logabsent NoSuchFieldError
+logabsent NoSuchMethodError

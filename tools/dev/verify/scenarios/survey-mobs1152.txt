@@ -1,0 +1,15 @@
+# 1.15.2 creature mods, surveyed: every living entity type and every block with a renderer is put in front of the camera; the ones that change nothing,
+# throw or log errors are listed (RemoteControlSurvey), with a contact sheet. docs/wiki/Development.md, "Drawing survey".
+# Run: SEARCH_EXTRA=<test jars> tools/dev/verify-client.sh survey-mobs1152
+mods: 1.15.2 iceandfire-2.1.0-1.15.2
+mods: 1.15.2 citadel-1.1.11-1.15.2
+mods: 1.15.2 Wyrmroost-1.15.2-1.2.7
+mods: 1.15.2 midnight-1.15.2-0.5.13
+mods: 1.15.2 [1.15.2]pvzmod-0.5.1
+failures: all
+wait 100
+expect ^LOADED all$ :: (function(){var L=Java.type('net.neoforged.fml.ModList').get(),m=['iceandfire','citadel','wyrmroost','midnight','pvz'].filter(function(i){return !L.isLoaded(i);});return 'LOADED '+(m.length?'without '+m.join(' '):'all');})()
+survey entities
+shot survey-mobs1152-end
+survey blocks
+logabsent (Reported exception thrown|Rendering entity in world|Rendering Block Entity)

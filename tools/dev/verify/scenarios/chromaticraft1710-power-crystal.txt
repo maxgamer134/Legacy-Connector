@@ -1,0 +1,32 @@
+# ChromatiCraft's Power Crystal is three crystals on a base, in the world as in the inventory: it was a plain cube. Beside it the Avolite Defence Beam.
+# judge: chroma-power-crystal: crystals on a base, no cube. chroma-defence-beam: a ball with bright lines on the machine.
+#   SEARCH_EXTRA=<test jars> tools/dev/verify-client.sh chromaticraft1710-power-crystal
+mods: 1.7.10 DragonAPI
+mods: 1.7.10 ChromatiCraft
+cmd /gamemode creative @s
+cmd /time set noon
+cmd /fill -8 148 -6 12 148 12 minecraft:grass_block
+cmd /tp @s 0.5 149 0.5 0 30
+wait 40
+expect IDS :: (function(){var it=Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK.keySet().iterator(),o=[];while(it.hasNext()){var k=''+it.next();if(/^chromaticraft:.*(rainbow|power_crystal|chroma_crystal|avo|tile)/.test(k))o.push(k);}return 'IDS '+o.join(' ');})()
+expect ITEMS :: (function(){var R=Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM,it=R.keySet().iterator(),o=[];while(it.hasNext()){var k=''+it.next();if(!/^chromaticraft:/.test(k))continue;var n=''+new (Java.type('net.minecraft.world.item.ItemStack'))(R.get(Java.type('net.minecraft.resources.ResourceLocation').parse(k))).getHoverName().getString();if(/Power Crystal|Defence Beam|Aura Locus/.test(n))o.push(k+'='+n);}return 'ITEMS '+o.join(' ');})()
+expect ^held :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var R=Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM,S=Java.type('net.minecraft.world.item.ItemStack'),it=R.iterator(),st=null;while(it.hasNext()){var s=new S(it.next());if(/^chromaticraft:/.test(''+R.getKey(s.getItem()))&&(''+s.getHoverName().getString())=='Power Crystal'){st=s;break;}}if(st==null)return 'none';mc.player.getInventory().setItem(0,st);mc.player.getInventory().selected=0;mc.gameMode.handleCreativeModeItemAdd(st,36);return 'held '+st;}catch(e){return 'ERR '+e;}}})).get()
+wait 10
+cmd /tp @s 0.5 149 0.8 0 35
+wait 10
+expect ^used$ :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var P=Java.type('net.minecraft.core.BlockPos'),H=Java.type('net.minecraft.world.phys.BlockHitResult'),V=Java.type('net.minecraft.world.phys.Vec3'),b=new P(0,148,3);mc.gameMode.useItemOn(mc.player,Java.type('net.minecraft.world.InteractionHand').MAIN_HAND,new H(new V(b.getX()+0.5,149,3.5),Java.type('net.minecraft.core.Direction').UP,b,false));return 'used';}catch(e){return 'ERR '+e;}}})).get()
+wait 40
+expect PLACED :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var b=mc.level.getBlockState(new (Java.type('net.minecraft.core.BlockPos'))(0,149,3));return 'PLACED '+b+' shape '+b.getRenderShape()+' '+b.getBlock().getClass();}catch(e){return 'ERR '+e;}}})).get()
+slot 5
+wait 10
+shot chroma-power-crystal
+expect ^held :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var R=Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM,S=Java.type('net.minecraft.world.item.ItemStack'),it=R.iterator(),st=null;while(it.hasNext()){var s=new S(it.next());if(/^chromaticraft:/.test(''+R.getKey(s.getItem()))&&(''+s.getHoverName().getString())=='Avolite Defence Beam'){st=s;break;}}if(st==null)return 'none';mc.player.getInventory().setItem(0,st);mc.player.getInventory().selected=0;mc.gameMode.handleCreativeModeItemAdd(st,36);return 'held '+st;}catch(e){return 'ERR '+e;}}})).get()
+wait 10
+cmd /tp @s 3.5 149 0.8 0 35
+wait 10
+expect ^used$ :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var P=Java.type('net.minecraft.core.BlockPos'),H=Java.type('net.minecraft.world.phys.BlockHitResult'),V=Java.type('net.minecraft.world.phys.Vec3'),b=new P(3,148,3);mc.gameMode.useItemOn(mc.player,Java.type('net.minecraft.world.InteractionHand').MAIN_HAND,new H(new V(b.getX()+0.5,149,3.5),Java.type('net.minecraft.core.Direction').UP,b,false));return 'used';}catch(e){return 'ERR '+e;}}})).get()
+wait 40
+expect PLACED :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var b=mc.level.getBlockState(new (Java.type('net.minecraft.core.BlockPos'))(3,149,3));return 'PLACED '+b+' shape '+b.getRenderShape()+' '+b.getBlock().getClass();}catch(e){return 'ERR '+e;}}})).get()
+slot 5
+wait 10
+shot chroma-defence-beam

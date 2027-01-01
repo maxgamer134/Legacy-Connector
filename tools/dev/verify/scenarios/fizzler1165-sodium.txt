@@ -1,0 +1,7 @@
+# fizzler1165-gaps with Sodium, which meshes sections itself and left the air field out (issue 727). No pin beyond the jars.
+# SEARCH_EXTRA=<test jars>;<run-perfmods> tools/dev/verify-client.sh fizzler1165-sodium
+mods: 1.16.5 portalmod-1.3.2
+mods: . sodium-neoforge-0.8.15
+world: minecraft:flat
+failures: all
+steps: fizzler1165-gaps

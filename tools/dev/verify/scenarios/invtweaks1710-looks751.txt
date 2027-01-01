@@ -1,0 +1,43 @@
+# #751: Inventory Tweaks 1.59 (1.7.10): the sort key (R) puts the player's things together, and nothing is lost.
+# judge: -before: seven loose stacks; -after: the same things as four full stacks, in the mod's order; -before and -after: its "..." button at the window's upper right corner;
+#   -chest: that button and its three sort buttons at a chest; -sorted: the chest after one of them was pressed, two stacks from the first slot on.
+mods: 1.7.10 InventoryTweaks-1.59
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/looks751.js").normalize().toAbsolutePath())); "loaded"
+expect ^LOADED 1 OF 1$ :: L751.loaded(["inventorytweaks"])
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doMobSpawning false
+cmd /time set 6000
+cmd /weather clear
+cmd /gamemode creative @s
+cmd /fill -20 148 -20 20 148 20 minecraft:stone
+cmd /fill -20 149 -20 20 156 20 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 0
+js mc.options.gamma().set(java.lang.Double.valueOf(0)); mc.options.hideGui = false; "ok"
+js function things751() { return L751.onServer(function (p) { var t = {}, n = 0; for (var i = 0; i < 36; i++) { var s = p.getInventory().getItem(i | 0); if (s.isEmpty()) continue; n++; var k = L751.label(s).split("|")[0].split(":")[1]; t[k] = (t[k] || 0) + s.getCount(); } return "STACKS " + n + " " + Object.keys(t).sort().map(function (k) { return k + "=" + t[k]; }).join(","); }); } "ok"
+expect ^SET :: L751.onServer(function(p){var I=Java.type("net.minecraft.world.item.Items"),S=Java.type("net.minecraft.world.item.ItemStack"),v=p.getInventory();v.clearContent();[[9,I.COBBLESTONE,10],[11,I.TORCH,5],[20,I.COBBLESTONE,20],[25,I.IRON_SWORD,1],[30,I.BREAD,3],[33,I.TORCH,7],[35,I.BREAD,2]].forEach(function(a){v.setItem(a[0]|0,new S(a[1],a[2]|0));});p.inventoryMenu.broadcastChanges();return "SET";})
+cmd /gamemode survival @s
+wait 20
+inv
+mouse 2 2
+wait 20
+expect ^STACKS 7 bread=5,cobblestone=30,iron_sword=1,torch=12$ :: things751()
+expect ^BUTTONS 1$ :: (function(){var A=Java.type("org.kylebeep.legacyconnector.client.LegacyWidgets$Added"),l=Java.from(mc.screen.children()).filter(function(c){return A.class.isInstance(c)&&c.mcc$shown();});return "BUTTONS "+l.length;})()
+shot invtweaks1710-looks751-before
+forcekey 19 on
+wait 4
+forcekey 19 off
+wait 60
+expect ^STACKS 4 bread=5,cobblestone=30,iron_sword=1,torch=12$ :: things751()
+shot invtweaks1710-looks751-after
+close
+cmd /setblock 0 149 2 minecraft:chest{Items:[{Slot:3b,id:"minecraft:dirt",count:4},{Slot:14b,id:"minecraft:dirt",count:9},{Slot:22b,id:"minecraft:apple",count:2}]}
+cmd /tp @s 0.5 149 0.5 0 40
+useat 0 149 2
+wait 40
+expect ^BUTTONS 4$ :: (function(){var A=Java.type("org.kylebeep.legacyconnector.client.LegacyWidgets$Added"),l=Java.from(mc.screen.children()).filter(function(c){return A.class.isInstance(c)&&c.mcc$shown();});return "BUTTONS "+l.length;})()
+shot invtweaks1710-looks751-chest
+expect ^PRESSED true$ :: (function(){var A=Java.type("org.kylebeep.legacyconnector.client.LegacyWidgets$Added"),l=Java.from(mc.screen.children()).filter(function(c){return A.class.isInstance(c)&&c.mcc$shown();});var b=l[l.length-1],r="?";mc.executeBlocking(function(){r=mc.screen.mouseClicked(b.getX()+3,b.getY()+3,0);mc.screen.mouseReleased(b.getX()+3,b.getY()+3,0);});return "PRESSED "+r;})()
+wait 40
+expect ^CHEST (0=2 minecraft:apple,1=13 minecraft:dirt|0=13 minecraft:dirt,1=2 minecraft:apple)$ :: (function(){var s=mc.player.containerMenu.slots,o=[];for(var i=0;i<27;i++){var k=s.get(i).getItem();if(!k.isEmpty())o.push(i+"="+k.getCount()+" "+k.getItem());}return "CHEST "+o.join(",");})()
+shot invtweaks1710-looks751-sorted
+logabsent NoSuchMethodError|AbstractMethodError

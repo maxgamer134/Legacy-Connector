@@ -1,0 +1,32 @@
+# Balkon's WeaponMod 1.26.0 (1.7.10) as it is played: an iron spear leaves the hand with a right click, hurts what it hits, and one that hits a wall stays in it.
+# judge: spear-hand: a long spear in the hand. spear-in-wall: a spear sticking in the stone wall in front of the player.
+mods: 1.7.10 weaponmod-forge-1.7.10-1.26.0
+failures: all
+cmd /gamerule doMobSpawning false
+cmd /time set noon
+cmd /fill -6 149 -6 8 149 8 minecraft:stone
+cmd /fill -6 150 -6 8 156 8 minecraft:air
+cmd /tp @s 0.5 150 -1.5 0 40
+cmd /gamemode survival
+cmd /clear @s
+wait 20
+cmd /fill -3 150 6 4 154 6 minecraft:stone
+cmd /summon minecraft:cow 0.5 150 3.5 {NoAI:1b}
+cmd /tp @s 0.5 150 -1.5 0 4
+wait 10
+expect ^HAND weaponmod: :: (function(){var out='not run';server.executeBlocking(function(){try{var BP=Java.type('net.minecraft.core.BlockPos'),R=Java.type('net.minecraft.core.registries.BuiltInRegistries'),L=server.overworld(),p=server.getPlayerList().getPlayers().get(0),IS=Java.type('net.minecraft.world.item.ItemStack'),W=Java.type('legacyconnector.v1_7_10.net.minecraft.world.World');function find(reg,re){var f=null;reg.keySet().forEach(function(k){if(f==null&&re.test((''+k).replace(/_/g,'')))f=k;});return f;}var T=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.TileEntityBridge');function te(x,y,z){return T.viewOf(L.getBlockEntity(new BP(x,y,z)));}var k=find(R.ITEM,/weaponmod:spear.?(iron|steel)$/);if(k==null)out='no item';else{p.getInventory().selected=0;p.getInventory().setItem(0,new IS(R.ITEM.get(k),1));p.connection.send(new (Java.type('net.minecraft.network.protocol.game.ClientboundSetCarriedItemPacket'))(0));out='HAND '+k;}}catch(e){out='error '+e;}});return out;})()
+wait 20
+shot spear-hand
+holduse 2
+wait 20
+expect COW hurt .* HAND empty$ :: (function(){var out='not run';server.executeBlocking(function(){try{var BP=Java.type('net.minecraft.core.BlockPos'),R=Java.type('net.minecraft.core.registries.BuiltInRegistries'),L=server.overworld(),p=server.getPlayerList().getPlayers().get(0),IS=Java.type('net.minecraft.world.item.ItemStack'),W=Java.type('legacyconnector.v1_7_10.net.minecraft.world.World');function find(reg,re){var f=null;reg.keySet().forEach(function(k){if(f==null&&re.test((''+k).replace(/_/g,'')))f=k;});return f;}var T=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.TileEntityBridge');function te(x,y,z){return T.viewOf(L.getBlockEntity(new BP(x,y,z)));}var E=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge'),n=0,h='gone';L.getAllEntities().forEach(function(e){var v=null;try{v=E.wrap(e);}catch(x){}if(v!=null&&v.getClass().getSimpleName()=='EntitySpear')n++;if((''+R.ENTITY_TYPE.getKey(e.getType()))=='minecraft:cow')h=e.getHealth();});out='SPEARS '+n+' COW '+(h=='gone'||h<10?'hurt':'unhurt')+' '+h+' HAND '+(p.getMainHandItem().isEmpty()?'empty':'full');}catch(e){out='error '+e;}});return out;})()
+cmd /kill @e[type=minecraft:cow]
+cmd /kill @e[type=minecraft:item]
+cmd /tp @s 0.5 150 1.5 0 0
+wait 10
+expect ^HAND weaponmod: :: (function(){var out='not run';server.executeBlocking(function(){try{var BP=Java.type('net.minecraft.core.BlockPos'),R=Java.type('net.minecraft.core.registries.BuiltInRegistries'),L=server.overworld(),p=server.getPlayerList().getPlayers().get(0),IS=Java.type('net.minecraft.world.item.ItemStack'),W=Java.type('legacyconnector.v1_7_10.net.minecraft.world.World');function find(reg,re){var f=null;reg.keySet().forEach(function(k){if(f==null&&re.test((''+k).replace(/_/g,'')))f=k;});return f;}var T=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.TileEntityBridge');function te(x,y,z){return T.viewOf(L.getBlockEntity(new BP(x,y,z)));}var k=find(R.ITEM,/weaponmod:spear.?(iron|steel)$/);if(k==null)out='no item';else{p.getInventory().selected=0;p.getInventory().setItem(0,new IS(R.ITEM.get(k),1));p.connection.send(new (Java.type('net.minecraft.network.protocol.game.ClientboundSetCarriedItemPacket'))(0));out='HAND '+k;}}catch(e){out='error '+e;}});return out;})()
+wait 10
+holduse 2
+wait 40
+expect ^SPEARS [1-9] .* HAND empty$ :: (function(){var out='not run';server.executeBlocking(function(){try{var BP=Java.type('net.minecraft.core.BlockPos'),R=Java.type('net.minecraft.core.registries.BuiltInRegistries'),L=server.overworld(),p=server.getPlayerList().getPlayers().get(0),IS=Java.type('net.minecraft.world.item.ItemStack'),W=Java.type('legacyconnector.v1_7_10.net.minecraft.world.World');function find(reg,re){var f=null;reg.keySet().forEach(function(k){if(f==null&&re.test((''+k).replace(/_/g,'')))f=k;});return f;}var T=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.TileEntityBridge');function te(x,y,z){return T.viewOf(L.getBlockEntity(new BP(x,y,z)));}var E=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge'),n=0,h='gone';L.getAllEntities().forEach(function(e){var v=null;try{v=E.wrap(e);}catch(x){}if(v!=null&&v.getClass().getSimpleName()=='EntitySpear')n++;if((''+R.ENTITY_TYPE.getKey(e.getType()))=='minecraft:cow')h=e.getHealth();});out='SPEARS '+n+' COW '+(h=='gone'||h<10?'hurt':'unhurt')+' '+h+' HAND '+(p.getMainHandItem().isEmpty()?'empty':'full');}catch(e){out='error '+e;}});return out;})()
+shot spear-in-wall

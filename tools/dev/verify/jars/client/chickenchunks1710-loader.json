@@ -1,0 +1,6 @@
+{"suite": "chickenchunks1710-loader",
+ "jars": [
+  {"line": ["1.7.10", "CodeChickenCore-1.7.10-1.0.7.48"], "file": "CodeChickenCore-1.7.10-1.0.7.48-universal.jar", "project": "AtposSQj", "version": "8GyioK6H", "size": 143985, "sha1": "42340568aa6c7d6a9333e30540d4a9803d262f5d", "sha512": "33f8cf83be12c25612c3451bf6aafb0a078add54688cdd4f9c2df72de434ef27877ed363fa126454ddcce28e77ab26e8296eb7d5b85222ddbadad3c02760a2b5", "url": "https://cdn.modrinth.com/data/AtposSQj/versions/8GyioK6H/CodeChickenCore-1.7.10-1.0.7.48-universal.jar"},
+  {"line": ["1.7.10", "ChickenChunks-1.7.10-1.3.4.19"], "file": "ChickenChunks-1.7.10-1.3.4.19-universal.jar", "project": "2JkvF271", "version": "2oZouxrJ", "size": 106701, "sha1": "45cd34a3d7a3a6d9d2dd7bfd91bbadb5bf1bf893", "sha512": "d2dd26f983ac3284be79acfa6d1a66e19543c49de411dc12ba4be68629f76dde14a77084a911db1721b0ae81bde405d9038b03f8d4866a3689b89a3cc72f912f", "url": "https://cdn.modrinth.com/data/2JkvF271/versions/2oZouxrJ/ChickenChunks-1.7.10-1.3.4.19-universal.jar"}
+ ],
+ "missing": []}

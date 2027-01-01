@@ -1,0 +1,39 @@
+# Thaumcraft 4 draws its amber ore as a standard block after setting a brightness of its own: like the game's ore in the same recess, each corner of
+# its face is lit and shaded by what stands around it, with and without a torch near.
+mods: 1.7.10 Thaumcraft-1.7.10
+failures: all
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doMobSpawning false
+cmd /time set noon
+cmd /gamemode creative @s
+js mc.options.ambientOcclusion().set(true); 'smooth'
+cmd /fill -12 99 -12 24 112 12 minecraft:air
+cmd /fill -4 100 -4 20 106 4 minecraft:stone
+# four recesses of one block, open to the north side at z -4: amber, gold, and the same with a torch beside
+cmd /fill 0 101 -4 0 103 -4 minecraft:air
+cmd /fill 4 101 -4 4 103 -4 minecraft:air
+cmd /fill 10 101 -4 10 103 -4 minecraft:air
+cmd /fill 14 101 -4 14 103 -4 minecraft:air
+cmd /fill 0 101 -4 0 101 -4 minecraft:grass_block
+cmd /fill 4 101 -4 4 101 -4 minecraft:grass_block
+cmd /fill 10 101 -4 10 101 -4 minecraft:grass_block
+cmd /fill 14 101 -4 14 101 -4 minecraft:grass_block
+cmd /setblock 0 104 -4 minecraft:dirt
+cmd /setblock 4 104 -4 minecraft:dirt
+cmd /setblock 4 102 -3 minecraft:gold_ore
+cmd /setblock 14 102 -3 minecraft:gold_ore
+cmd /setblock 12 102 -5 minecraft:wall_torch[facing=north]
+js PUT=function(x){server.executeBlocking(function(){var S=Java.type('legacyconnector.v1_7_10.net.minecraft.block.Block'),W=Java.type('legacyconnector.v1_7_10.net.minecraft.world.World');W.mcc$wrap(server.overworld()).setBlock(x|0,102,-3,S.getBlockFromName('Thaumcraft:blockCustomOre'),7,3);});return 'put';}; PUT(0); PUT(10)
+cmd /tp @s 2.5 101.5 -9.5 0 0
+wait 100
+expect ^BLOCK thaumcraft :: 'BLOCK '+Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK.getKey(mc.level.getBlockState(new (Java.type('net.minecraft.core.BlockPos'))(0,102,-3)).getBlock())
+js FACE=function(x){var out='none';mc.executeBlocking(function(){try{var BP=Java.type('net.minecraft.core.BlockPos'),MD=Java.type('net.neoforged.neoforge.client.model.data.ModelData'),D=Java.type('net.minecraft.core.Direction'),RS=Java.type('net.minecraft.util.RandomSource'),p=new BP(x|0,102,-3),s=mc.level.getBlockState(p),m=mc.getBlockRenderer().getBlockModel(s),d=m.getModelData(mc.level,p,s,MD.EMPTY),l=[];var it=m.getRenderTypes(s,RS.create(1),d).iterator();while(it.hasNext()){var rt=it.next(),sides=[null,D.NORTH];for(var i=0;i<2;i++){var q=m.getQuads(s,sides[i],RS.create(1),d,rt).iterator();while(q.hasNext()){var k=q.next();if(k.getDirection()!=D.NORTH)continue;var v=k.getVertices();l.push('ao='+k.hasAmbientOcclusion()+' shade='+k.isShade()+' light='+[v[6],v[14],v[22],v[30]].join('/')+' colour='+[v[3],v[11],v[19],v[27]].join('/'));}}}out='model '+m.getClass().getSimpleName()+' ao '+m.useAmbientOcclusion()+' emission '+s.getLightEmission(mc.level,p)+' faces '+l.length+' '+l.join(' ; ');}catch(e){out='ERR '+e;}});return out;}; 'ready'
+expect ao=true.*light=0/0/0/0 :: 'AMBER dark '+FACE(0)
+expect ao=true.*light=0/0/0/0 :: 'GOLD dark '+FACE(4)
+expect ao=true.*light=0/0/0/0 :: 'AMBER torch '+FACE(10)
+expect ao=true.*light=0/0/0/0 :: 'GOLD torch '+FACE(14)
+shot day
+cmd /tp @s 12.5 101.5 -9.5 0 0
+cmd /time set midnight
+wait 100
+shot torch

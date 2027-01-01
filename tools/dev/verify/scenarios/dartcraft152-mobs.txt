@@ -1,0 +1,24 @@
+# DartCraft Beta 0.1.18 (1.5.2, #751 item 20): the mod's mobs (cold cow, chicken and pig, angry enderman, ender tot), held still.
+# judge: every mob has its own model and skin, stands on the floor and faces the player.
+mods: 1.5.2 DartCraft-0.1.18
+world: minecraft:flat
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /time set 6000
+cmd /difficulty normal
+cmd /fill -12 148 -8 12 148 16 minecraft:stone
+cmd /fill -12 149 -8 12 160 16 minecraft:air
+cmd /tp @s 0.5 151 -4 0 12
+wait 40
+js lcT=Java.type; lcBP=lcT("net.minecraft.core.BlockPos"); lcBR=lcT("net.minecraft.core.registries.BuiltInRegistries"); lcOn=function(f){var o="";server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);o=String(f(p,server.overworld()));}catch(x){o="failed "+x;}});return o;}; lcKinds=function(){var a=[];for(var t of lcBR.ENTITY_TYPE){var k=lcBR.ENTITY_TYPE.getKey(t);if(k.getNamespace()=="dartcraft")a.push(t);}return a;}; lcAll=[]; lcRow=function(p,l,from,n){for(var e of lcAll)e.discard();lcAll=[];var K=lcKinds(),M=lcT("net.minecraft.world.entity.Mob").class,o=[];for(var i=from;i<K.length&&lcAll.length<n;i++){lcNext=i+1;var e=K[i].create(l);if(e==null||!M.isInstance(e)||e.getBbWidth()>3)continue;var c=lcAll.length;e.moveTo((c%6)*3-7,149,4+Math.floor(c/6)*4,180,0);e.setYHeadRot(180);e.setYBodyRot(180);e.setNoAi(true);e.setInvulnerable(true);e.setPersistenceRequired();l.addFreshEntity(e);lcAll.push(e);o.push(lcBR.ENTITY_TYPE.getKey(K[i]).getPath());}return o.length+" "+o.join(" ");}; "ready"
+js lcNext=0; "start"
+js lcMade=lcOn(function(p,l){return lcRow(p,l,lcNext,12);}); lcMade
+expect ^[3-9] :: lcMade
+wait 40
+cmd /tick freeze
+wait 10
+shot dartcraft152-mobs-1
+cmd /tick unfreeze
+expect ^all there true$ :: lcOn(function(p,l){return "all there "+lcAll.every(function(e){return e.isAlive()&&e.level()==l;});})
+logabsent (NullPointerException|NoSuchMethodError|NoSuchFieldError|AbstractMethodError|has no legacy renderer registered)

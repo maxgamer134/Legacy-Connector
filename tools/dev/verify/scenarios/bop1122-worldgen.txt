@@ -1,0 +1,18 @@
+# Biomes O' Plenty (1.12.2, #174): its own world type makes its biomes, and their decoration puts the mod's plants, trees and ground there. The mod adds
+# no biome to normal worlds (it registers them for spawn and villages only), so this world type is where its generation shows.
+# judge: ground, plants and trees of one or more of the mod's biomes, no bare or cut chunks.
+mods: 1.12.2 BiomesOPlenty-1.12.2
+world: biomesoplenty:biomesop
+wait 100
+cmd /gamemode creative @s
+js bopCount=function(){var o="none";server.executeBlocking(function(){try{var l=server.overworld(),p=server.getPlayerList().getPlayers().get(0).blockPosition(),BP=Java.type("net.minecraft.core.BlockPos"),H=Java.type("net.minecraft.world.level.levelgen.Heightmap$Types"),R=Java.type("net.minecraft.core.registries.BuiltInRegistries");var kinds={},biomes={},n=0;for(var x=-40;x<40;x++)for(var z=-40;z<40;z++){var y=l.getHeight(H.WORLD_SURFACE,p.getX()+x,p.getZ()+z);for(var d=-3;d<2;d++){var b=new BP(p.getX()+x,y+d,p.getZ()+z),k=String(R.BLOCK.getKey(l.getBlockState(b).getBlock()));if(k.indexOf("biomesoplenty:")==0){n++;kinds[k]=(kinds[k]||0)+1;}}biomes[String(l.getBiome(new BP(p.getX()+x,y,p.getZ()+z)).unwrapKey().get().location())]=1;}o="blocks "+n+" kinds "+Object.keys(kinds).length+" of "+JSON.stringify(kinds)+" in "+Object.keys(biomes).join(" ");}catch(e){o="error "+e;}});return o;}; "ready"
+expect within 25 ^blocks [1-9][0-9]{2,} kinds ([2-9]|[1-9][0-9]) .* in .*biomesoplenty: :: bopCount()
+cmd /tp @s ~ 120 ~ 0 55
+wait 200
+shot bop1122-ground
+cmd /tp @s ~300 120 ~300 0 55
+wait 300
+expect within 25 ^blocks [1-9][0-9]{2,} kinds ([2-9]|[1-9][0-9]) :: bopCount()
+shot bop1122-ground-2
+logabsent Exception generating new chunk
+logabsent Already decorating

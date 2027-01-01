@@ -13,7 +13,7 @@ usage: xvfb-run ... python3 tools/dev/verify/ci_client.py <scenario> ...    exit
 
 SKIP, a timeout, no result, a crash report, a missing game log or an expect line without an answer is a failure. No performance mods (NOPERF=1),
 no sound (quick-shots.sh sets OpenAL's null driver). Published in build/ci-client/: result.json, report.md, a trimmed log, and in shots/ the
-scenarios' screenshots (PNG files only; the workflow uploads them, for 3 days, only when its input 'screenshots' is ticked). Never a jar, a translated class or a full log.
+scenarios' screenshots, heap-<scenario>.txt (who holds the old instances after a failed heap count; the dump itself is deleted here) (PNG files only; the workflow uploads them, for 3 days, only when its input 'screenshots' is ticked). Never a jar, a translated class or a full log.
 """
 import glob
 import json
@@ -22,18 +22,24 @@ import re
 import shutil
 import subprocess
 import sys
+import threading
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import ci_suite  # noqa: E402
 import client  # noqa: E402
+import original_world  # noqa: E402
 import suite_jars  # noqa: E402
 
 ROOT = ci_suite.ROOT
 SCENARIOS = os.path.join(HERE, "scenarios")
 OUT = os.path.join(ROOT, "build", "ci-client")
+ORIGINALS = os.path.join(ROOT, "build", "original-worlds")
 GROUPS = ("default", "more", "new")
-PER_CLIENT, MAX_JOBS = 6, 80
+LIVE_SERVER = "net.minecraft.client.Minecraft.instance.singleplayerServer"
+HEAP_TIMEOUT = 600
+STALL_DUMPS = (900, 1200)  # seconds after which a run still going has its threads written out (the upload takes heap-*.txt)
+PER_CLIENT, MAX_JOBS = 6, 200  # GitHub takes at most 256 jobs in one matrix
 RUN_TIMEOUT = 3600  # seconds for all scenarios of the call, the client's start included; the workflow's own limit lies above it
 SEEN = re.compile(r"^  (?:server)?expect line (\d+) -> (.*)$", re.M)
 EXPECTS = ("expect", "serverexpect")
@@ -71,7 +77,9 @@ def problems(name, sc):
     out = suite_jars.bad_entries(name, doc)
     if doc["missing"] or sorted(e["line"] for e in doc["jars"]) != sorted(map(list, sc.mods)):
         out.append("%s: the scenario's mods changed since its jars were pinned (suite_jars.py pin-client)" % name)
-    if sc.data:
+    # a data archive one of the scenario's own generators writes beside its jar: {"data": [{"file": ..., "generator": ...}]}
+    built = [d["file"].lower() for d in doc.get("data", []) if d["generator"] in {e.get("generator") for e in doc["jars"]}]
+    if any(not any(frag.lower() in f for f in built) for frag in sc.data):
         out.append("%s: its data archive has no pinned source" % name)
     if not any(st.kind in EXPECTS for st in sc.steps):
         out.append("%s: no expect line, nothing here could judge it" % name)
@@ -137,6 +145,23 @@ def sections(output):
     return dict(zip(parts[1::2], parts[2::2]))
 
 
+def dump_threads(path, after):
+    """The threads of every Java process, appended to {@code path}: a run that stalls says where. Never raises."""
+    try:
+        home = os.environ.get("JAVA_HOME", "")
+        jcmd = os.path.join(home, "bin", "jcmd") if home else "jcmd"
+        listed = subprocess.run([jcmd, "-l"], capture_output=True, text=True, timeout=60).stdout.splitlines()
+        with open(path, "a", encoding="utf-8") as out:
+            for line in listed:
+                pid = line.split()[0]
+                if "jdk.jcmd" in line:
+                    continue
+                out.write("=== after %d s: %s\n" % (after, line[:300]))
+                out.write(subprocess.run([jcmd, pid, "Thread.print"], capture_output=True, text=True, timeout=60).stdout)
+    except (OSError, subprocess.SubprocessError, IndexError) as e:
+        print("no thread dump: %s" % e)
+
+
 def judge(name, sc, code, output, results, log):
     """(problems, rows) of one scenario: code is client.py's exit code or None for a timeout, results the text of its report.txt."""
     out = []
@@ -185,7 +210,63 @@ def publish_shots(name, folder, dest):
     return count
 
 
+def original_specs(names):
+    return [s for s in (load(n).original for n in names) if s]
+
+
+def no_server(error):
+    """The result of a job that tested nothing because the original game's files could not be downloaded."""
+    os.makedirs(OUT, exist_ok=True)
+    with open(os.path.join(OUT, "result.json"), "w", encoding="utf-8") as f:
+        json.dump({"status": "NO-SERVER", "reason": str(error), "scenarios": []}, f, indent=1)
+    with open(os.path.join(OUT, "report.md"), "w", encoding="utf-8") as f:
+        f.write("## original server could not be downloaded\n\nNothing was tested, this says nothing about the commit. %s\n" % error)
+    print("::error title=Original server could not be downloaded::%s" % str(error).replace("\n", " "), flush=True)
+    return 1
+
+
+def install_originals(names):
+    """The original servers alone, before any mod is near their folders: what the Actions cache keeps."""
+    for spec in original_specs(names):
+        plan = original_world.plan_of(spec)
+        try:
+            original_world.install(plan["mc"], plan["forge"])
+        except original_world.Unavailable as e:
+            return no_server(e)
+    return 0
+
+
+def make_originals(names):
+    """The worlds of the original game these scenarios open, made before anything else is built: a server that does not start fails in minutes."""
+    for name in names:
+        spec = load(name).original
+        if not spec:
+            continue
+        jars = suite_jars.download(manifest(name), os.path.join(ROOT, "test-mods-ci", "original-" + name))
+        try:
+            original_world.build(spec, os.path.join(ORIGINALS, spec), [path for line, path in jars if line != "."])
+        except original_world.Unavailable as e:
+            return no_server(e)
+        except (Exception, SystemExit) as e:
+            os.makedirs(OUT, exist_ok=True)
+            with open(os.path.join(OUT, "log.txt"), "a", encoding="utf-8") as f:
+                f.write("%s: the original world was not made: %s\n" % (name, e))
+            print("::error::%s: %s" % (name, str(e).splitlines()[0]), flush=True)
+            return 1
+    return 0
+
+
 def main(argv):
+    if argv[1:2] == ["--original"]:
+        return make_originals(argv[2:])
+    if argv[1:2] == ["--install-originals"]:
+        return install_originals(argv[2:])
+    if argv[1:2] == ["--original-key"]:
+        specs = original_specs(argv[2:])
+        key, prefix = original_world.cache_key(specs) if specs else ("", "")
+        # the other lines of the download's retries go to stderr: stdout is the step's output
+        print("key=%s\nprefix=%s" % (key, prefix))
+        return 0
     if argv[1:] == ["--matrix"]:
         try:
             names, left = chosen(os.environ.get("SCENARIOS", ""))
@@ -216,17 +297,45 @@ def main(argv):
     if sys.platform.startswith("linux") and not os.environ.get("DISPLAY"):
         print("no DISPLAY: start this under xvfb-run", file=sys.stderr)
         return 2
-    if any(sc.server is not None for sc in scs.values()) and os.environ.get("MINECRAFT_EULA") != "true":  # client.py writes its server's eula.txt
+    if any(sc.server is not None or sc.original for sc in scs.values()) and os.environ.get("MINECRAFT_EULA") != "true":  # client.py writes eula.txt
         print("Read https://aka.ms/MinecraftEULA and set MINECRAFT_EULA=true if you accept it.", file=sys.stderr)
         return 2
     return run(names, scs)
 
 
+def heap_paths(name, sc, folder, dest):
+    """Turns the heap dump client.py left after a failed count into the ways to the old instances (text), and deletes it; a note for the report or None."""
+    dump = os.path.join(folder, client.HEAP_DUMP)
+    if not os.path.isfile(dump):
+        return None
+    java = os.path.join(os.environ["JAVA_HOME"], "bin", "java") if os.environ.get("JAVA_HOME") else "java"
+    size = os.path.getsize(dump) >> 20
+    try:
+        done = subprocess.run([java, "-Xmx6g", os.path.join(ROOT, "tools", "dev", "HeapPaths.java"), dump, "--live", LIVE_SERVER] + sc.heap,
+                              stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=HEAP_TIMEOUT)
+        text = done.stdout.decode("utf-8", "replace") + ("" if done.returncode == 0 else "\nHeapPaths.java ended with code %d\n" % done.returncode)
+    except (OSError, subprocess.TimeoutExpired) as e:
+        text = "HeapPaths.java did not finish: %s\n" % e
+    finally:
+        os.remove(dump)
+    with open(os.path.join(dest, "heap-%s.txt" % name), "w", encoding="utf-8") as f:
+        f.write(text)
+    return "heap dump of %d MB read: %s; who holds them is in heap-%s.txt" % (size, (text.strip().splitlines() or ["no text"])[0][:300], name)
+
+
+def name_tables(doc):
+    """A development build has no name tables of 1.0 to 1.3.2 and of the releases next to 1.4.7, 1.5.2 and 1.6.4, and leaves the mods of those versions out; verify.sh asks for them the same way."""
+    return {"VERIFY_EXTRA": "-Pmappings125"} if {e["line"][0] for e in doc["jars"]} & ({"1.0", "1.1", "1.2.5", "1.3.2"} | set(suite_jars.picker.NEIGHBOURS)) else {}
+
+
 def run(names, scs):
     jars = os.path.join(ROOT, "test-mods-ci", "client-" + names[0])  # gitignored
-    settings = dict(NOPERF="1", JAR_ROOT=ROOT, SEARCH_EXTRA=jars, ALSOFT_DRIVERS="null", PYTHONUNBUFFERED="1")
+    settings = dict(NOPERF="1", JAR_ROOT=ROOT, SEARCH_EXTRA=jars, ALSOFT_DRIVERS="null", PYTHONUNBUFFERED="1", VERIFY_HEAP_DUMP="1")
+    if os.path.isdir(ORIGINALS):
+        settings["ORIGINAL_WORLDS"] = ORIGINALS
     for key in ("VERIFY_EXTRA", "VERIFY_KEEP_SAVES", "VERIFY_CLIENT_DIR", "VERIFY_CLIENT_GRADLE", "VERIFY_NO_GROUP", "LAUNCH_FILE"):
         os.environ.pop(key, None)
+    settings.update(name_tables(manifest(names[0])))
     env = dict(os.environ, **settings)
     shutil.rmtree(OUT, ignore_errors=True)
     os.makedirs(OUT)
@@ -241,9 +350,16 @@ def run(names, scs):
     results, printed = os.path.join(work, "report.txt"), os.path.join(work, "ci-output.txt")
     games = [os.path.join(ROOT, "run-verify-client", n) for n in names]
     servers = [os.path.join(ROOT, "run-verify-client", n + "-server") for n in names if scs[n].server is not None]
+    for n in names:  # an earlier dump must not be read as this run's
+        if os.path.exists(os.path.join(work, n, client.HEAP_DUMP)):
+            os.remove(os.path.join(work, n, client.HEAP_DUMP))
     for old in [results] + [os.path.join(work, n) for n in names] + [os.path.join(g, d) for g in games + servers for d in ("crash-reports", "logs/kubejs")]:
         shutil.rmtree(old, ignore_errors=True) if os.path.isdir(old) else os.path.exists(old) and os.remove(old)
     os.makedirs(work, exist_ok=True)
+    dumps = [threading.Timer(after, dump_threads, (os.path.join(OUT, "heap-threads.txt"), after)) for after in STALL_DUMPS]
+    for t in dumps:
+        t.daemon = True
+        t.start()
     with open(printed, "w", encoding="utf-8") as f:
         try:
             code = subprocess.run([sys.executable, os.path.join(HERE, "client.py"), "run"] + names, cwd=ROOT, env=env, stdout=f, stderr=subprocess.STDOUT,
@@ -252,12 +368,16 @@ def run(names, scs):
             code = None
             for g in games:
                 client.kill_client(g)
+    for t in dumps:
+        t.cancel()
     read = ci_suite.read
     output, answers = read(printed), read(results)
     crashes = [c for g in games + servers for c in sorted(glob.glob(os.path.join(g, "crash-reports", "*.txt")))]
     summary, rows_out, logs = "", [], {}
     for n, g in zip(names, games):
         log = read(os.path.join(work, n, "latest.log")) or read(os.path.join(g, "logs", "latest.log"))
+        for early in sorted(glob.glob(os.path.join(work, n, "start*-latest.log"))):  # the starts before the last one (step `restart`)
+            logs.setdefault(read(early), []).append("%s, %s" % (n, os.path.basename(early)[:-11]))
         logs.setdefault(log, []).append(n)
         if scs[n].server is not None:
             server_log = read(os.path.join(work, n, "server-latest.log"))
@@ -267,6 +387,7 @@ def run(names, scs):
         bad, rows = judge(n, scs[n], code, output, answers, log)
         notes = ["%d screenshot(s), uploaded only on request (input screenshots)" % publish_shots(n, os.path.join(work, n), os.path.join(OUT, "shots"))]
         notes += [m.group(0) for m in re.finditer(r"=== \d+ legacy mod\(s\) failed to load[^\n]*", log)][:1]
+        notes += [note for note in [heap_paths(n, scs[n], os.path.join(work, n), OUT)] if note]
         notes += [note for note in [client.fabric_note(scs[n].mods, log)] if note]
         summary += report(n, bad, rows, notes) + "\n"
         rows_out.append({"scenario": n, "status": "FAIL" if bad else "PASS", "problems": bad, "expects": [[no, a] for no, _, a in rows]})

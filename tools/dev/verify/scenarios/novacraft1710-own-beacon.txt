@@ -1,0 +1,51 @@
+# NovaCraft 1.6.1 (1.7.10): its Legendary Beacon keeps 1.7.10's TileEntityBeacon and ContainerBeacon and sends the game's own message MC|Beacon from a screen of its own
+# (GuiLegendaryBeacon). Read in 1.7.10's NetHandlerPlayServer.processVanilla250Packet: one payment is taken from the container's first slot, both powers are set on the tile.
+# The mod's tile takes every 80 ticks who stands near; one layer of the mod's or of diamond blocks gives speed (1) and haste (3).
+# The mod counts its layers down to y 0 only, as 1.7.10's beacon did, so the scene stands on a floor at y 63.
+# The seven buttons of the powers draw the effects' icons from the old inventory picture (textures/gui/container/inventory.png, the cells below the window).
+# judge: every button has its icon, also after the resources are read again; -beam: the beacon on its diamonds with a beam; -screen: the mod's screen with the haste button pressed down and an ingot in the slot; -again: haste is still the chosen one after coming back.
+#   NOPERF=1 SEARCH_EXTRA=<test jars> tools/dev/verify-client.sh novacraft1710-own-beacon
+mods: 1.7.10 NovaCraft-V1.6.1
+world: minecraft:flat
+failures: all
+js T=Java.type;SY=function(f){var o=['none'];server.executeBlocking(function(){try{o[0]=''+f(server.getPlayerList().getPlayers().get(0),server.overworld());}catch(e){o[0]='failed '+e;log.warn('SY',e);}});return o[0];};CL=function(f){var o=['none'];mc.executeBlocking(function(){try{o[0]=''+f();}catch(e){o[0]='failed '+e;log.warn('CL',e);}});return o[0];};W7=T("legacyconnector.v1_7_10.net.minecraft.world.World");GUI=function(){var M=T("legacyconnector.v1_7_10.net.minecraft.client.Minecraft");return M["mcc$get$currentScreen"](M.getMinecraft());};TILE=function(l){return W7["mcc$wrap"](l).getTileEntity(0,65,4);};BF=function(b,n){return T("legacyconnector.v1_7_10.net.minecraft.client.gui.GuiButton").class.getField(n).get(b);};PRESS=function(id){return CL(function(){var ids="";for(var b of GUI()["mcc$buttons"]()){ids+=" "+BF(b,"id");if(BF(b,"id")!=id)continue;if(!BF(b,"enabled")||!BF(b,"visible"))return "grey "+id;var x=BF(b,"xPosition")+5,y=BF(b,"yPosition")+5;mc.screen.mouseClicked(x,y,0);if(mc.screen!=null)mc.screen.mouseReleased(x,y,0);return "pressed "+id;}return "no button "+id+" of"+ids;});};BE=function(){return SY(function(p,l){var t=TILE(l),E=T("net.minecraft.world.effect.MobEffects");return "levels "+t.getLevels()+" powers "+t.getPrimaryEffect()+" "+t.getSecondaryEffect()+" haste "+p.hasEffect(E.DIG_SPEED)+" speed "+p.hasEffect(E.MOVEMENT_SPEED)+" ingots "+p.getInventory().countItem(T("net.minecraft.world.item.Items").GOLD_INGOT)+" slot "+(t.getStackInSlot(0)==null?"empty":"full");});};"ready"
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set 6000
+cmd /fill -6 63 -6 6 63 8 minecraft:stone
+cmd /fill -1 64 3 1 64 5 minecraft:diamond_block
+cmd /setblock 0 65 4 nova_craft:legendary_beacon
+cmd /tp @s 0.5 64 0.5 0 0
+cmd /gamemode survival @s
+cmd /clear @s
+cmd /item replace entity @s hotbar.4 with minecraft:gold_ingot 2
+expect within 15 ^levels 1 powers 0 0 haste false speed false ingots 2 slot empty$ :: BE()
+wait 60
+shot nova-beacon-beam
+useat 0 65 4
+wait 20
+expect ^screen GuiLegendaryBeacon ContainerLegendaryBeacon$ :: CL(function(){var g=GUI();return "screen "+(g==null?"none":g.getClass().getSimpleName()+" "+g.inventorySlots.getClass().getSimpleName());})
+js CL(function(){var m=mc.player.containerMenu,n=-1;for(var i=1;i<m.slots.size();i++)if(m.slots.get(i).hasItem())n=i;mc.gameMode.handleInventoryMouseClick(m.containerId,n,1,T("net.minecraft.world.inventory.ClickType").PICKUP,mc.player);mc.gameMode.handleInventoryMouseClick(m.containerId,0,0,T("net.minecraft.world.inventory.ClickType").PICKUP,mc.player);return "paid";})
+wait 10
+expect ^levels 1 powers 0 0 haste false speed false ingots 1 slot full$ :: BE()
+expect ^pressed 3$ :: PRESS(3)
+wait 5
+shot nova-beacon-screen
+expect ^pressed -1$ :: PRESS(-1)
+expect within 15 ^levels 1 powers 3 2 haste true speed false ingots 1 slot empty$ :: BE()
+expect ^no screen$ :: mc.screen==null?"no screen":"open"
+# saved with the world
+restart
+js T=Java.type;SY=function(f){var o=['none'];server.executeBlocking(function(){try{o[0]=''+f(server.getPlayerList().getPlayers().get(0),server.overworld());}catch(e){o[0]='failed '+e;log.warn('SY',e);}});return o[0];};CL=function(f){var o=['none'];mc.executeBlocking(function(){try{o[0]=''+f();}catch(e){o[0]='failed '+e;log.warn('CL',e);}});return o[0];};W7=T("legacyconnector.v1_7_10.net.minecraft.world.World");GUI=function(){var M=T("legacyconnector.v1_7_10.net.minecraft.client.Minecraft");return M["mcc$get$currentScreen"](M.getMinecraft());};TILE=function(l){return W7["mcc$wrap"](l).getTileEntity(0,65,4);};BF=function(b,n){return T("legacyconnector.v1_7_10.net.minecraft.client.gui.GuiButton").class.getField(n).get(b);};PRESS=function(id){return CL(function(){var ids="";for(var b of GUI()["mcc$buttons"]()){ids+=" "+BF(b,"id");if(BF(b,"id")!=id)continue;if(!BF(b,"enabled")||!BF(b,"visible"))return "grey "+id;var x=BF(b,"xPosition")+5,y=BF(b,"yPosition")+5;mc.screen.mouseClicked(x,y,0);if(mc.screen!=null)mc.screen.mouseReleased(x,y,0);return "pressed "+id;}return "no button "+id+" of"+ids;});};BE=function(){return SY(function(p,l){var t=TILE(l),E=T("net.minecraft.world.effect.MobEffects");return "levels "+t.getLevels()+" powers "+t.getPrimaryEffect()+" "+t.getSecondaryEffect()+" haste "+p.hasEffect(E.DIG_SPEED)+" speed "+p.hasEffect(E.MOVEMENT_SPEED)+" ingots "+p.getInventory().countItem(T("net.minecraft.world.item.Items").GOLD_INGOT)+" slot "+(t.getStackInSlot(0)==null?"empty":"full");});};"ready"
+expect within 20 ^levels 1 powers 3 2 haste true speed false ingots 1 slot empty$ :: BE()
+cmd /tp @s 0.5 64 0.5 0 0
+wait 20
+useat 0 65 4
+wait 20
+shot nova-beacon-again
+js mc.execute(function(){mc.reloadResourcePacks();}); "reading the resources again"
+wait 20
+expect within 120 ^overlay none$ :: "overlay "+(mc.getOverlay()==null?"none":"up")
+wait 20
+shot nova-beacon-resources
+logabsent NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError|AbstractMethodError|IllegalAccessError|ClassCastException|VerifyError

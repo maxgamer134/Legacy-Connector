@@ -1,0 +1,10 @@
+# The layers a 1.8.9 mod draws biomes with (they are 1.12.2's) give the ORIGINAL 1.8.9 game's biomes: its server without mods made the chunks around 15 spawn points (three seeds, two of them also with
+# large biomes; spec forge189biomes, original_biomes.py), and each of their columns has the biome number the layer stack gives there.
+mods: 1.8.9 StorageDrawers-1.8.9
+mods: 1.8.9 Chameleon-1.8.9
+world: minecraft:flat
+original: forge189biomes
+failures: all
+wait 40
+expect ^BIOMES maps=15 columns=[78]\d{5} worst=100\.00$ :: (function(){try{var F=Java.type('java.nio.file.Files');var dir=mc.gameDirectory.toPath().resolve('saves').resolve('original-forge189biomes');var maps=JSON.parse(String(F.readString(dir.resolve('expected.json')))).maps;var G=Java.type('legacyconnector.v1_12_2.net.minecraft.world.gen.layer.GenLayer');var T=Java.type('legacyconnector.v1_12_2.net.minecraft.world.WorldType');var worst=100,sum=0,columns=0,off=[];for(var i=0;i<maps.length;i++){var m=maps[i],want=F.readAllBytes(dir.resolve(m.file));var type=m.type=='LARGEBIOMES'?T.LARGE_BIOMES:T.DEFAULT;var layer=G.initializeAllBiomeGenerators(m.seed,type,null)[1];var got=layer.getInts(m.x,m.z,m.side,m.side);var same=0,all=0;for(var k=0;k<m.side*m.side;k+=3){var w=want[k]&255;if(w==255)continue;all++;if((got[k]&255)==w)same++;}var p=all==0?0:100*same/all;if(p<worst)worst=p;columns+=all;if(p<100)off.push(m.seed+' '+m.type+' '+m.x+','+m.z+': '+p.toFixed(2));}return 'BIOMES maps='+maps.length+' columns='+columns+' worst='+worst.toFixed(2)+(off.length?' ':'')+off.join('; ');}catch(e){return 'err '+e;}})()
+logabsent NoSuchMethodError

@@ -1,0 +1,24 @@
+# A 1.7.10 mod removes a filled container of the game itself (#310): a laser calls the block's breakBlock and sets air. What was in it lies there once, with the block.
+# Mekanism's own LaserManager.breakBlock is called, without a laser. judge: nothing, the texts say it.
+mods: 1.7.10 Mekanism-1.7.10-9.1.1.1031.jar
+mods: 1.7.10 ForgeMultipart-1.7.10-1.2.0.345-universal.jar
+world: minecraft:flat
+failures: all
+cmd /difficulty peaceful
+cmd /fill -4 148 -3 4 148 6 minecraft:stone
+cmd /fill -4 149 -3 4 152 6 minecraft:air
+cmd /tp @s 0.5 149 -2.5 0 30
+wait 5
+cmd /setblock 0 149 2 minecraft:chest[facing=north]{Items:[{Slot:0b,id:"minecraft:diamond",count:5},{Slot:26b,id:"minecraft:stick",count:7}]}
+wait 5
+expect ^LASER block.minecraft.air chest\*1,diamond\*5,stick\*7$ :: var out='not run';server.executeBlocking(function(){try{var J=Java.type,l=server.overworld(),BP=J('net.minecraft.core.BlockPos'),at=new BP(0,149,2),R=J('net.minecraft.core.registries.BuiltInRegistries').ITEM;var each=function(f){var q=l.getAllEntities().iterator(),a=[];while(q.hasNext()){var e=q.next();if(String(e.getClass().getSimpleName())=='ItemEntity')a.push(e);}a.forEach(f);};each(function(e){e.discard();});var w=J('legacyconnector.v1_7_10.net.minecraft.world.World').mcc$wrap(l),C=J('mekanism.api.Coord4D');J('mekanism.common.LaserManager').breakBlock(new C(0,149,2),true,w);var n={};each(function(e){var k=String(R.getKey(e.getItem().getItem()).getPath());n[k]=(n[k]||0)+e.getItem().getCount();});out='LASER '+l.getBlockState(at).getBlock().getDescriptionId()+' '+Object.keys(n).sort().map(function(k){return k+'*'+n[k];}).join(',');}catch(e){out='error: '+e;}});out
+wait 5
+cmd /setblock 0 149 2 minecraft:furnace[facing=north]{Items:[{Slot:0b,id:"minecraft:diamond",count:5},{Slot:2b,id:"minecraft:stick",count:7}]}
+wait 5
+expect ^LASER block.minecraft.air diamond\*5,furnace\*1,stick\*7$ :: var out='not run';server.executeBlocking(function(){try{var J=Java.type,l=server.overworld(),BP=J('net.minecraft.core.BlockPos'),at=new BP(0,149,2),R=J('net.minecraft.core.registries.BuiltInRegistries').ITEM;var each=function(f){var q=l.getAllEntities().iterator(),a=[];while(q.hasNext()){var e=q.next();if(String(e.getClass().getSimpleName())=='ItemEntity')a.push(e);}a.forEach(f);};each(function(e){e.discard();});var w=J('legacyconnector.v1_7_10.net.minecraft.world.World').mcc$wrap(l),C=J('mekanism.api.Coord4D');J('mekanism.common.LaserManager').breakBlock(new C(0,149,2),true,w);var n={};each(function(e){var k=String(R.getKey(e.getItem().getItem()).getPath());n[k]=(n[k]||0)+e.getItem().getCount();});out='LASER '+l.getBlockState(at).getBlock().getDescriptionId()+' '+Object.keys(n).sort().map(function(k){return k+'*'+n[k];}).join(',');}catch(e){out='error: '+e;}});out
+wait 5
+cmd /setblock 0 149 2 minecraft:hopper{Items:[{Slot:0b,id:"minecraft:diamond",count:5},{Slot:4b,id:"minecraft:stick",count:7}]}
+wait 5
+expect ^LASER block.minecraft.air diamond\*5,hopper\*1,stick\*7$ :: var out='not run';server.executeBlocking(function(){try{var J=Java.type,l=server.overworld(),BP=J('net.minecraft.core.BlockPos'),at=new BP(0,149,2),R=J('net.minecraft.core.registries.BuiltInRegistries').ITEM;var each=function(f){var q=l.getAllEntities().iterator(),a=[];while(q.hasNext()){var e=q.next();if(String(e.getClass().getSimpleName())=='ItemEntity')a.push(e);}a.forEach(f);};each(function(e){e.discard();});var w=J('legacyconnector.v1_7_10.net.minecraft.world.World').mcc$wrap(l),C=J('mekanism.api.Coord4D');J('mekanism.common.LaserManager').breakBlock(new C(0,149,2),true,w);var n={};each(function(e){var k=String(R.getKey(e.getItem().getItem()).getPath());n[k]=(n[k]||0)+e.getItem().getCount();});out='LASER '+l.getBlockState(at).getBlock().getDescriptionId()+' '+Object.keys(n).sort().map(function(k){return k+'*'+n[k];}).join(',');}catch(e){out='error: '+e;}});out
+wait 5
+shot lost-chest1710

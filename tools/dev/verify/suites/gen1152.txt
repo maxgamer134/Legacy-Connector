@@ -1,0 +1,7 @@
+# 1.15.2: __MACOSX entries named .class (Infinity Water Bucket), MoveBackToVillage, Mth.pct and the squid spawn rule (Eternal Tales), chat packets without a
+# sender (mine mine no mi), the name plate event (tntimer and mine mine no mi)
+# Jars from Modrinth (tools/dev/verify/jars/gen1152.json), never committed.
+1.15.2 Infinity-Water-Bucket-1.15.2-2.0.0.jar
+1.15.2 tntimer-forge-3.0.0.jar
+1.15.2 Eternal Tales [v1.1.6] [1.15.2].jar
+1.15.2 mine-mine-no-mi-1.15.2-0.8.2.jar

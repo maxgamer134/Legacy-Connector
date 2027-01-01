@@ -1,0 +1,77 @@
+# The Betweenlands 3.9.6 (1.12.2), ancient greatsword: damage in the tooltip and whom a swing reaches. Numbers of the mod's own classes: 3 + valonite's 3 on
+# the player's 1 = 7 damage, attack speed 4 - 2.5 = 1.5 (ItemGreatsword.getAttributeModifiers); the target under the crosshair is hit up to 5.5 blocks
+# away (getReach), and everything nearer than 2.8 blocks and within 45 degrees of the look is hit with it (onLeftClick, getAoEReach, getAoEHalfAngle).
+# The server hits the near ones first (MessageExtendedReach: onLeftClick, then the target), which spends the swing's charge: with one of them the far target
+# gets 7 * (0.2 + 0.8 * (0.5 / 13.33)^2) = 1.41, alone it gets all 7.
+# The octine sword is a plain sword: it sweeps the husk beside its target, as every ItemSword of 1.12.2 did.
+# judge: -tooltip: 7 Attack Damage, 1.5 Attack Speed; -swing-1 to -4, taken right after the hit: the far husk and the one near on the left of the picture
+#   flash red, the one too far on the side does not; -sweep-1 to -4: the game's white arc, both husks flash red.
+# The husks hold still but can be hurt: they are what is tested.
+failures: all
+mods: 1.12.2 TheBetweenlands
+cmd /gamemode creative @s
+cmd /difficulty normal
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set 6000
+cmd /weather clear
+cmd /fill -10 148 -10 10 148 10 minecraft:stone
+cmd /fill -10 149 -10 10 156 10 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 0
+cmd /clear @s
+wait 20
+cmd /gamemode survival @s
+wait 40
+cmd /item replace entity @s hotbar.0 with thebetweenlands:ancient_greatsword
+cmd /item replace entity @s hotbar.1 with thebetweenlands:octine_sword
+slot 0
+wait 40
+js gsHusk=function(tag,x,z){return 'summon minecraft:husk '+x+' 149 '+z+' {NoAI:1b,Silent:1b,PersistenceRequired:1b,Rotation:[180f,0f],Tags:["gs","'+tag+'"],Health:200f,attributes:[{id:"minecraft:generic.max_health",base:200},{id:"minecraft:generic.armor",base:0}]}';};gsRun=function(c){server.execute(function(){server.getCommands().performPrefixedCommand(server.createCommandSourceStack(),c);});return c;};gsLost=function(){var r='';server.executeBlocking(function(){var it=server.overworld().getAllEntities().iterator(),l=[];while(it.hasNext()){var e=it.next();if(e.getTags().contains('gs')){var t=e.getTags().toArray(),n='';for(var i=0;i<t.length;i++)if(t[i]!='gs')n=t[i];l.push(n+' '+(Math.round((200-e.getHealth())*100)/100));}}l.sort();r=l.join(', ');});return r;}; 'ready'
+inv
+wait 10
+js mc.screen.getClass().getSimpleName()
+js (function(){var sc=mc.getWindow().getGuiScale(),x=(mc.screen.getGuiLeft()+16)*sc,y=(mc.screen.getGuiTop()+150)*sc;var m=Java.type('net.minecraft.client.MouseHandler').class.getDeclaredMethod('onMove',java.lang.Long.TYPE,java.lang.Double.TYPE,java.lang.Double.TYPE);m.setAccessible(true);m.invoke(mc.mouseHandler,mc.getWindow().getWindow(),x,y);return 'hover';})()
+wait 10
+expect ^(?=.* 7 Attack Damage)(?=.* 1\.5 Attack Speed) :: (function(){var C=Java.type('net.minecraft.world.item.Item$TooltipContext'),F=Java.type('net.minecraft.world.item.TooltipFlag');return ''+mc.player.getMainHandItem().getTooltipLines(C.of(mc.level),mc.player,F.NORMAL).stream().map(function(c){return c.getString();}).toList();})()
+shot betweenlands1122-greatsword-tooltip
+close
+wait 10
+js gsRun(gsHusk('far',0.5,5.3))
+look 0 5
+wait 60
+expect ^far 0$ :: gsLost()
+button 0 2
+wait 20
+expect ^far 7$ :: gsLost()
+cmd /kill @e[tag=gs]
+wait 30
+js gsRun(gsHusk('far',0.5,5.3))
+js gsRun(gsHusk('near',1.8,2.3))
+js gsRun(gsHusk('behind',2.77,-0.5))
+js gsRun(gsHusk('outside',2.2,4.1))
+look 0 5
+wait 60
+expect ^behind 0, far 0, near 0, outside 0$ :: gsLost()
+shot betweenlands1122-greatsword-before
+button 0 1
+shot betweenlands1122-greatsword-swing-1
+shot betweenlands1122-greatsword-swing-2
+shot betweenlands1122-greatsword-swing-3
+shot betweenlands1122-greatsword-swing-4
+wait 20
+expect ^behind 0, far 1\.41, near 7, outside 0$ :: gsLost()
+cmd /kill @e[tag=gs]
+wait 30
+js gsRun(gsHusk('front',0.5,2.9))
+js gsRun(gsHusk('beside',1.6,2.9))
+slot 1
+look 0 15
+wait 60
+expect ^beside 0, front 0$ :: gsLost()
+button 0 1
+shot betweenlands1122-greatsword-sweep-1
+shot betweenlands1122-greatsword-sweep-2
+shot betweenlands1122-greatsword-sweep-3
+shot betweenlands1122-greatsword-sweep-4
+wait 20
+expect ^beside 1, front [1-9][0-9.]*$ :: gsLost()

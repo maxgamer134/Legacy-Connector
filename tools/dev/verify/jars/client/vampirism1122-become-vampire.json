@@ -1,0 +1,5 @@
+{"suite": "vampirism1122-become-vampire",
+ "jars": [
+  {"line": ["1.12.2", "Vampirism-1.12.2-1.6.2"], "file": "Vampirism-1.12.2-1.6.2.jar", "project": "jVZ0F1wn", "version": "JBd0KUB4", "size": 9399500, "sha1": "a1ac0161fca6236ebac14c0fec8b57a66937be04", "sha512": "3d73ee048870de1e09e0de57ca8514e64a39f19c2a003dd8401467be0794648e1877f5fec8d731f41ab7896a7f1640d027db64a1517aa53bccb1b58c3a49eeab", "url": "https://cdn.modrinth.com/data/jVZ0F1wn/versions/JBd0KUB4/Vampirism-1.12.2-1.6.2.jar"}
+ ],
+ "missing": []}

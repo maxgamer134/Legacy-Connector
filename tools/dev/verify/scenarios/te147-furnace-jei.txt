@@ -1,0 +1,23 @@
+# Thermal Expansion 2.2.2.2 for 1.4.7 (#248): "uses" of the Powered Furnace lists every smelting recipe, not only the mod's own.
+# Read in the mod: PowFurnaceRecipeHandler.checkFurnaceRecipes adds FurnaceRecipes' own lists (fields 1 and 3, keyed by item id) after the machine's list.
+# The handler reads those lists through CodeChickenCore's ReflectionManager: NEI and CodeChickenCore were always installed together.
+# Second half (#329): no crafting recipe of these 1.4.7 mods has an empty grid or no result.
+mods: 1.4.7 CoFHCore-1.4.7.3
+mods: 1.4.7 CodeChickenCore
+mods: 1.4.7 ThermalExpansion-2.2.2.2
+mods: 1.4.7 buildcraft-A-1.4.7-3.4.6
+mods: . jei-1.21.1-neoforge-19.70
+# The machine is called "Powered Furnace" in this version (machine.furnace in its language file).
+# judge: the page opened from the Powered Furnace shows smelting recipes with an input, a result and the energy bar.
+cmd /gamemode creative @s
+cmd /tp @s 0.5 150 0.5
+js lcIn=function(){var N=Java.type("org.kylebeep.legacyconnector.compat.nei.NeiBridge"),K=Java.type("net.minecraft.core.registries.BuiltInRegistries").ITEM;N.loadConfigs();var o={};for(var h of Java.from(N.templateHandlers().toArray())){if(String(h.getClass().getName()).indexOf("PowFurnaceRecipeHandler")<0)continue;for(var r of Java.from(N.recipes(h).toArray()))for(var s of Java.from(r.inputs().toArray()))for(var t of Java.from(s.stacks().toArray()))o[String(K.getKey(t.getItem()))]=1;}return o;}; "x"
+expect within 20 listed=[1-9][0-9]* missing=$ :: (function(){var o=lcIn();var want=["minecraft:sand","minecraft:cobblestone","minecraft:iron_ore","minecraft:gold_ore","minecraft:clay_ball","minecraft:beef","minecraft:potato","minecraft:cactus"];return "listed="+Object.keys(o).length+" missing="+want.filter(function(w){return !o[w];}).join(",");})()
+expect blank=0 of [1-9][0-9]* :: (function(){var RT=Java.type("net.minecraft.world.item.crafting.RecipeType"),n=0,bad=[];for(var h of Java.from(mc.level.getRecipeManager().getAllRecipesFor(RT.CRAFTING).toArray())){var r=h.value();if(r.isSpecial())continue;n++;var some=false;for(var i of Java.from(r.getIngredients().toArray()))if(i.getItems().length>0)some=true;if(!some||r.getResultItem(mc.level.registryAccess()).isEmpty())bad.push(String(h.id()));}return "blank="+bad.length+" of "+n+" "+bad.slice(0,12).join(" ");})()
+expect ^USES (?!0 ).*[Ff]urnace :: (function(){var out="nothing";mc.executeBlocking(function(){try{out=(function(){var K=Java.type("net.minecraft.core.registries.BuiltInRegistries").ITEM,IS=Java.type("net.minecraft.world.item.ItemStack"),VT=Java.type("mezz.jei.api.constants.VanillaTypes"),R=Java.type("mezz.jei.api.recipe.RecipeIngredientRole"),L=Java.type("java.util.List");var st=null;for(var it of Java.from(K.stream().toArray())){if(String(K.getKey(it)).indexOf("thermalexpansion")!=0)continue;var s=new IS(it);if(String(s.getHoverName().getString())=="Powered Furnace"){st=s;break;}}if(st==null)return "no Powered Furnace";var rt=Java.type("mezz.jei.common.Internal").getJeiRuntime(),ff=rt.getJeiHelpers().getFocusFactory();var fs=L.of(ff.createFocus(R.INPUT,VT.ITEM_STACK,st),ff.createFocus(R.CATALYST,VT.ITEM_STACK,st));var cs=Java.from(rt.getRecipeManager().createRecipeCategoryLookup().limitFocus(fs).get().toList().toArray());mc.setScreen(new (Java.type("net.minecraft.client.gui.screens.inventory.InventoryScreen"))(mc.player));rt.getRecipesGui().show(fs);return "USES "+cs.length+" "+cs.map(function(c){return String(c.getTitle().getString());}).join(" | ");})();}catch(x){out="failed "+x;}});return out;})()
+wait 20
+# the first page is the tags of the block: the furnace's own tab is beside it
+click 259 37
+wait 20
+shot te147-furnace-uses
+js mc.setScreen(null); "x"

@@ -1,0 +1,6 @@
+{"suite": "real1122-enchanting-plus",
+ "jars": [
+  {"line": ["1.12.2", "EnchantingPlus-1.12.2-5.0.179"], "file": "EnchantingPlus-1.12.2-5.0.179.jar", "project": "SXmIbFhs", "version": "14k9zxG5", "size": 146787, "sha1": "075bd2585f73a83b9105d3e35ae2071c29f0c7c0", "sha512": "a9bb972cd44b6f3940725528f4f1142515ecffb20b4ad9cd7755a090e78e4bc03c2d7daadd832c7627713c9575f4de1d90116d1a5f5af5f7fcd731ef2f34917e", "url": "https://cdn.modrinth.com/data/SXmIbFhs/versions/14k9zxG5/EnchantingPlus-1.12.2-5.0.179.jar"},
+  {"line": ["1.12.2", "Bookshelf-1.12.2-2.3.590"], "file": "Bookshelf-1.12.2-2.3.590.jar", "project": "uy4Cnpcm", "version": "VdfPMCPQ", "size": 266636, "sha1": "83a1864dd78f48102609849dd36866d6cf32b907", "sha512": "a3217d1072d98c9c3ff2d9190a7c37cc81aad390179ac72abea7edea3485c6f2851a6cc5f94f07c229d5ac1fd78db58f558b45a299ceaae11ccdfd1aa351fcd7", "url": "https://cdn.modrinth.com/data/uy4Cnpcm/versions/VdfPMCPQ/Bookshelf-1.12.2-2.3.590.jar"}
+ ],
+ "missing": []}
