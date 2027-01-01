@@ -1,0 +1,43 @@
+# A 1.7.10 mod's sound that is stopped before its file is read stays silent (#705, SoundHandler.playSound and stopSound as a mod calls them, with a ten second
+# sound of a mod): at once, before another of the same name, and later. Only with OpenAL's silent backend (it raises the master volume to 0.01).
+mods: 1.7.10 MrCrayfishFurnitureModv3.4.7
+world: minecraft:flat
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/sound-stops.js").normalize().toAbsolutePath())); "loaded"
+expect ^volume set$ :: SS.volume()
+js SS.watch("cfm:flush")
+js SP=function(){var C=Java.type('legacyconnector.v1_7_10.net.minecraft.client.audio.PositionedSoundRecord'),L=Java.type('legacyconnector.v1_7_10.net.minecraft.util.ResourceLocation');return new C(new L('cfm:flush'),1.0,1.0,Math.floor(mc.player.getX()),149.0,Math.floor(mc.player.getZ()));};SH=Java.type('legacyconnector.v1_7_10.net.minecraft.client.audio.SoundHandler').INSTANCE;"ready"
+wait 30
+js SS.round(0,149,0,0,1)
+wait 20
+js SH.playSound(A=SP());SH.stopSound(A);"stopped at once"
+wait 60
+expect ^stopped at once: together for 0 ticks, now 0 \[\]$ :: SS.say('stopped at once')
+js SS.round(0,149,0,0,1)
+wait 20
+js SH.playSound(A=SP());SH.stopSound(A);SH.playSound(B=SP());"the second stays"
+wait 60
+expect ^the second stays: together for 0 ticks, now 1 \[cfm:flush\]$ :: SS.say('the second stays')
+js SH.stopSound(B);"stopped later"
+wait 10
+expect ^stopped later: together for 0 ticks, now 0 \[\]$ :: SS.say('stopped later')
+shot sound-stops1710
+restart
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/sound-stops.js").normalize().toAbsolutePath())); "loaded"
+expect ^volume set$ :: SS.volume()
+js SS.watch("cfm:flush")
+js SP=function(){var C=Java.type('legacyconnector.v1_7_10.net.minecraft.client.audio.PositionedSoundRecord'),L=Java.type('legacyconnector.v1_7_10.net.minecraft.util.ResourceLocation');return new C(new L('cfm:flush'),1.0,1.0,Math.floor(mc.player.getX()),149.0,Math.floor(mc.player.getZ()));};SH=Java.type('legacyconnector.v1_7_10.net.minecraft.client.audio.SoundHandler').INSTANCE;"ready"
+wait 30
+js SS.round(0,149,0,0,1)
+wait 20
+js SH.playSound(A=SP());SH.stopSound(A);"stopped at once"
+wait 60
+expect ^stopped at once: together for 0 ticks, now 0 \[\]$ :: SS.say('stopped at once')
+js SS.round(0,149,0,0,1)
+wait 20
+js SH.playSound(A=SP());SH.stopSound(A);SH.playSound(B=SP());"the second stays"
+wait 60
+expect ^the second stays: together for 0 ticks, now 1 \[cfm:flush\]$ :: SS.say('the second stays')
+js SH.stopSound(B);"stopped later"
+wait 10
+expect ^stopped later: together for 0 ticks, now 0 \[\]$ :: SS.say('stopped later')
+logabsent SOUNDS failed
