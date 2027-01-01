@@ -292,11 +292,13 @@ class GuestTiles1122Test {
     public static class Machine extends legacyconnector.v1_12_2.net.minecraft.block.Block {
         static final legacyconnector.v1_12_2.net.minecraft.block.properties.PropertyInteger KIND =
                 legacyconnector.v1_12_2.net.minecraft.block.properties.PropertyInteger.create("kind", 0, 3);
+        final net.minecraft.world.level.block.Block host;
 
         Machine(String name) {
             super(legacyconnector.v1_12_2.net.minecraft.block.material.Material.ROCK);
             setRegistryName(new legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation("legacytest", name));
-            mcc$modern = new org.kylebeep.legacyconnector.v1_12_2.adapter.Legacy1122PlainBlock(this, net.minecraft.world.level.block.state.BlockBehaviour.Properties.of());
+            host = new org.kylebeep.legacyconnector.v1_12_2.adapter.Legacy1122EntityBlock(this, net.minecraft.world.level.block.state.BlockBehaviour.Properties.of());
+            mcc$modern = host;
         }
 
         @Override
@@ -331,7 +333,7 @@ class GuestTiles1122Test {
         ((net.minecraft.core.MappedRegistry<?>) BuiltInRegistries.BLOCK).unfreeze();
         Machine first = new Machine("first"), second = new Machine("second");
         Object hosting = type.get(null);
-        type.set(null, BlockEntityType.Builder.of(Legacy1122BlockEntity::new, first.mcc$modern, second.mcc$modern).build(null));
+        type.set(null, BlockEntityType.Builder.of(Legacy1122BlockEntity::new, first.host, second.host).build(null));
         try {
             World world = WorldBridge1122.wrap(org.kylebeep.legacyconnector.GenRegionForTests.empty().withTiles());
             world.setBlockState(at(), first.getStateFromMeta(0), 2);
