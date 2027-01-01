@@ -1353,7 +1353,7 @@ public final class SoftLink1201 implements Opcodes {
         }
         boolean fluent = receiver && classExists && owner != null && r.getSort() == Type.OBJECT && !owner.startsWith("[")
                 && assignable(owner, r.getInternalName(), new HashSet<>());
-        SoftShape1201.Decision d = SoftShape1201.decide(name, desc, fluent, construction, classExists);
+        SoftShape1201.Decision d = SoftShape1201.decide(owner, name, desc, fluent, construction, classExists);
         String site = symbol + " @ " + (current == null ? "?" : current.name);
         switch (d.treatment()) {
             case FLUENT -> stat(site, "fluent");
