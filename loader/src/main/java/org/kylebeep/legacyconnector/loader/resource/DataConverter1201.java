@@ -2732,13 +2732,11 @@ public final class DataConverter1201 {
             changed = true;
         }
         if (o.has("enchantments") && o.get("enchantments").isJsonArray()) {
-            JsonArray asked = enchantList(o.remove("enchantments").getAsJsonArray());
-            if (!asked.isEmpty()) preds.add("minecraft:enchantments", asked);
+            preds.add("minecraft:enchantments", enchantList(o.remove("enchantments").getAsJsonArray()));
             changed = true;
         }
         if (o.has("stored_enchantments") && o.get("stored_enchantments").isJsonArray()) {
-            JsonArray asked = enchantList(o.remove("stored_enchantments").getAsJsonArray());
-            if (!asked.isEmpty()) preds.add("minecraft:stored_enchantments", asked);
+            preds.add("minecraft:stored_enchantments", enchantList(o.remove("stored_enchantments").getAsJsonArray()));
             changed = true;
         }
         if (o.has("potion")) {
@@ -2875,16 +2873,15 @@ public final class DataConverter1201 {
         return true;
     }
 
-    /** The entries that ask for something: one with neither enchantment nor levels matched every item, in 1.21.1 it asks for an enchantment of any kind. */
     private static JsonArray enchantList(JsonArray old) {
         JsonArray out = new JsonArray();
         for (JsonElement x : old) {
             if (!x.isJsonObject()) continue;
             JsonObject e = x.getAsJsonObject();
             JsonObject n = new JsonObject();
-            if (e.has("enchantment") && !e.get("enchantment").isJsonNull()) n.add("enchantments", e.get("enchantment"));
-            if (e.has("levels") && !e.get("levels").isJsonNull()) n.add("levels", e.get("levels"));
-            if (n.size() > 0) out.add(n);
+            if (e.has("enchantment")) n.add("enchantments", e.get("enchantment"));
+            if (e.has("levels")) n.add("levels", e.get("levels"));
+            out.add(n);
         }
         return out;
     }

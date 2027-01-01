@@ -106,15 +106,6 @@ final class CollapsedTypeTests1201 extends ClassVisitor {
             "net/minecraftforge/resource/DelegatingPackResources", "isModResourcePack",
             "net/neoforged/neoforge/resource/DelegatingPackResources", "isModResourcePack");
 
-    /**
-     * Forge's ingredients made of others, which were subclasses of {@code Ingredient} up to 1.20.1. NeoForge's classes of these names are the custom part of a
-     * plain {@code Ingredient}: a test or cast looks at that part ({@code IngredientClasses1201.part}), or code that walks the children never finds any.
-     */
-    static final java.util.Set<String> INGREDIENT_PARTS = java.util.Set.of(
-            "net/minecraftforge/common/crafting/CompoundIngredient", "net/neoforged/neoforge/common/crafting/CompoundIngredient",
-            "net/minecraftforge/common/crafting/DifferenceIngredient", "net/neoforged/neoforge/common/crafting/DifferenceIngredient",
-            "net/minecraftforge/common/crafting/IntersectionIngredient", "net/neoforged/neoforge/common/crafting/IntersectionIngredient");
-
     private final AtomicInteger count;
     /** False when the class does more with {@code DelegatingPackResources} than test for it. */
     private final boolean packTestsOnly;
@@ -185,12 +176,6 @@ final class CollapsedTypeTests1201 extends ClassVisitor {
         return mv == null ? null : new MethodVisitor(Opcodes.ASM9, mv) {
             @Override
             public void visitTypeInsn(int opcode, String type) {
-                if ((opcode == Opcodes.INSTANCEOF || opcode == Opcodes.CHECKCAST) && INGREDIENT_PARTS.contains(type)) {
-                    super.visitMethodInsn(Opcodes.INVOKESTATIC, "org/kylebeep/legacyconnector/v1_20_1/migrate/IngredientClasses1201", "part", "(Ljava/lang/Object;)Ljava/lang/Object;", false);
-                    super.visitTypeInsn(opcode, type);
-                    count.incrementAndGet();
-                    return;
-                }
                 String component = opcode == Opcodes.INSTANCEOF || opcode == Opcodes.CHECKCAST ? COMPONENT_TYPES.get(type) : null;
                 if (component != null) {
                     if (opcode == Opcodes.INSTANCEOF) {

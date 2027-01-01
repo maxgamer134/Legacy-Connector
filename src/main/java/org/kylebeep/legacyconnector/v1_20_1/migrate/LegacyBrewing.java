@@ -18,7 +18,6 @@ import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.common.brewing.BrewingRecipe;
 import net.neoforged.neoforge.common.brewing.IBrewingRecipe;
 import net.neoforged.neoforge.event.brewing.RegisterBrewingRecipesEvent;
 import net.neoforged.neoforge.server.ServerLifecycleHooks;
@@ -474,9 +473,24 @@ public final class LegacyBrewing {
         return true;
     }
 
-    /** {@code BrewingRecipeRegistry.addRecipe(input, ingredient, output)}: Forge made a {@code BrewingRecipe} of them, which recipe viewers and mods read back. */
+    /** {@code BrewingRecipeRegistry.addRecipe(input, ingredient, output)}. */
     public static boolean addRecipe(Ingredient input, Ingredient ingredient, ItemStack output) {
-        return addRecipe(new BrewingRecipe(input, ingredient, output));
+        return addRecipe(new IBrewingRecipe() {
+            @Override
+            public boolean isInput(ItemStack stack) {
+                return input.test(stack);
+            }
+
+            @Override
+            public boolean isIngredient(ItemStack stack) {
+                return ingredient.test(stack);
+            }
+
+            @Override
+            public ItemStack getOutput(ItemStack in, ItemStack ing) {
+                return isInput(in) && isIngredient(ing) ? output.copy() : ItemStack.EMPTY;
+            }
+        });
     }
 
     /** {@code BrewingRecipeRegistry.getRecipes()}: the recipes of the brewing registry in use. */
