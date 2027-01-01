@@ -89,7 +89,6 @@ org/kylebeep/legacyconnector/v1_18_2/migrate/LegacyResource1182	net/minecraft/se
 # the 1.16.5 stand-ins 1.18.2 jars now reach (mc-classes.tsv)
 org/kylebeep/legacyconnector/v1_16_5/client/gui/TooltipAccessor1165	java/lang/Object
 org/kylebeep/legacyconnector/v1_19_2/migrate/LegacyInterpolationData1192	java/lang/Object
-org/kylebeep/legacyconnector/v1_16_5/client/SpriteLoader1165	java/lang/Object
 # 1.16.5 stage rows for members 1.18.2 shares (sweep of the 1.18.2 probe, 2026-12-21: exact owner, name and descriptor of a reference that did not link)
 org/kylebeep/legacyconnector/v1_16_5/client/AmbientOcclusionStatus1165	java/lang/Enum
 org/kylebeep/legacyconnector/v1_16_5/client/StatsUpdateListener1165	java/lang/Object

@@ -1,0 +1,30 @@
+package legacyconnector.v1_12_2.net.minecraft.world;
+
+import static org.junit.jupiter.api.Assertions.assertFalse;
+
+import java.util.List;
+import java.util.Map;
+import net.minecraft.world.level.GameType;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+import org.kylebeep.legacyconnector.AServerPlayer;
+import org.kylebeep.legacyconnector.BlocksLevel;
+import org.kylebeep.legacyconnector.GameForTests;
+
+/** {@code WorldServer.areAllPlayersAsleep}: a world of spectators is not asleep (Mystcraft moved an age to its sunrise each tick then). */
+class AllAsleep1122Test {
+    @BeforeAll
+    static void registries() {
+        GameForTests.living();
+    }
+
+    @Test
+    void someoneHasToSleep() throws ReflectiveOperationException {
+        var level = BlocksLevel.of(Map.of());
+        var spectator = AServerPlayer.of(level, GameType.SPECTATOR);
+        var awake = AServerPlayer.of(level, GameType.SURVIVAL);
+        assertFalse(WorldServer.mcc$allAsleep(List.of()));
+        assertFalse(WorldServer.mcc$allAsleep(List.of(spectator)));
+        assertFalse(WorldServer.mcc$allAsleep(List.of(spectator, awake)));
+    }
+}

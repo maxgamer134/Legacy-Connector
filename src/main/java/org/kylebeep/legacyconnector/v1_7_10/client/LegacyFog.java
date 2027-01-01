@@ -211,7 +211,23 @@ public final class LegacyFog {
 
     /** After all of the fog event, which comes for every fog the game sets: what GL is left with. */
     public static void settled(net.neoforged.neoforge.client.event.ViewportEvent.RenderFog e) {
+        if (Float.isNaN(fluidDensity)) fluidDensity = ofTheGame(e.getType(), e.getCamera().getEntity());
         settle();
+    }
+
+    /** The density both old games set inside water and lava, NaN for any other fog; the blind had the blindness' fog, which came first. */
+    private static float ofTheGame(net.minecraft.world.level.material.FogType type, net.minecraft.world.entity.Entity viewer) {
+        boolean water = type == net.minecraft.world.level.material.FogType.WATER;
+        if (!water && type != net.minecraft.world.level.material.FogType.LAVA) return Float.NaN;
+        if (!(viewer instanceof net.minecraft.world.entity.LivingEntity living)) return water ? 0.1F : 2.0F;
+        if (living.hasEffect(net.minecraft.world.effect.MobEffects.BLINDNESS) || living.hasEffect(net.minecraft.world.effect.MobEffects.DARKNESS)) return Float.NaN;
+        return water ? waterDensity(living.hasEffect(net.minecraft.world.effect.MobEffects.WATER_BREATHING),
+                living.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.OXYGEN_BONUS), org.kylebeep.legacyconnector.core.LegacyMods.hasFamily("1.7.10")) : 2.0F;
+    }
+
+    /** With Water Breathing 1.7.10 set 0.05 and 1.12.2 0.01; with mods of both it is 1.7.10's. */
+    static float waterDensity(boolean waterBreathing, double respiration, boolean is1710) {
+        return waterBreathing ? is1710 ? 0.05F : 0.01F : Math.max(0.0F, 0.1F - (float) respiration * 0.03F);
     }
 
     static void settle() {

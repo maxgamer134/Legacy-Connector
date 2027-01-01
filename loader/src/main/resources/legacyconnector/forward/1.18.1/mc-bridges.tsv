@@ -3,3 +3,5 @@ net/minecraft/client/renderer/block/BlockRenderDispatcher	renderLiquid	(Lnet/min
 net/minecraft/world/entity/LivingEntity	canStandOnFluid	(Lnet/minecraft/world/level/material/Fluid;)Z	canStandOnFluid	(Lnet/minecraft/world/level/material/FluidState;)Z	org/kylebeep/legacyconnector/v1_16_5/migrate/Entities1165.fluidOf@0	-	-
 net/minecraft/world/level/LevelReader	getUncachedNoiseBiome	(III)Lnet/minecraft/world/level/biome/Biome;	getUncachedNoiseBiome	(III)Lnet/minecraft/core/Holder;	-	org/kylebeep/legacyconnector/v1_16_5/world/Biomes1165.holderOf	-
 net/minecraft/world/level/chunk/ChunkSource	tick	(Ljava/util/function/BooleanSupplier;)V	tick	(Ljava/util/function/BooleanSupplier;Z)V	0	-	-
+# a source of biomes (BiomeManager's, up to 1.18.1): it answered the biome, 1.18.2 its holder
+net/minecraft/world/level/biome/BiomeManager$NoiseBiomeSource	getNoiseBiome	(III)Lnet/minecraft/world/level/biome/Biome;	getNoiseBiome	(III)Lnet/minecraft/core/Holder;	0,1,2	org/kylebeep/legacyconnector/v1_16_5/world/Biomes1165.holderOf	-

@@ -1646,7 +1646,7 @@ public final class Mc1201Migration {
                 if (codecLambda(m, d)) c.calls++;   // the stack grew: counted so the class gets its frames and limits computed again
                 if (holderSetFactoryLambda(m, d)) c.calls++;
                 registryBufferLambda(d);
-                if (adaptLambda(m, d, t, c) || ListedRecipes1201.lambda(c.current, d, h, c.trampolines)) c.calls++;
+                if (adaptLambda(m, d, h, t, c) || ListedRecipes1201.lambda(c.current, d, h, c.trampolines)) c.calls++;
                 redirectHandles(d, h, t, c);
                 if (concatOfItems(d)) c.calls++;
             } else if (in instanceof FieldInsnNode f && f.getOpcode() == Opcodes.GETFIELD && f.owner.equals("net/minecraft/client/Minecraft")
@@ -1849,10 +1849,30 @@ public final class Mc1201Migration {
         return false;
     }
 
-    private static boolean adaptLambda(MethodNode method, org.objectweb.asm.tree.InvokeDynamicInsnNode d, Mc1201Tables t, Counts c) {
+    /**
+     * The row for a lambda of {@code made}: the interface's own, or that of the interface a mod's interface extends without a method of its own
+     * ({@code interface SinkBehavior extends CauldronInteraction}: its lambdas implement the game's method).
+     */
+    private static String[] lambdaRow(String made, String member, Mc1201Hierarchy h, Mc1201Tables t) {
+        String[] row = t.lambdas.get(made + "." + member);
+        if (row != null || h.isMinecraft(made)) return row;
+        var todo = new java.util.ArrayDeque<>(h.supers(made));
+        var seen = new java.util.HashSet<String>();
+        while (!todo.isEmpty()) {
+            String up = todo.poll();
+            if (!seen.add(up)) continue;
+            row = t.lambdas.get(up + "." + member);
+            // "interface:" rows make another type, which is not the mod's interface
+            if (row != null) return row[3].startsWith("interface:") || h.nearestDeclares(made, member, "") ? null : row;
+            todo.addAll(h.supers(up));
+        }
+        return null;
+    }
+
+    private static boolean adaptLambda(MethodNode method, org.objectweb.asm.tree.InvokeDynamicInsnNode d, Mc1201Hierarchy h, Mc1201Tables t, Counts c) {
         if (t.lambdas.isEmpty() || c.current == null || !d.bsm.getOwner().equals("java/lang/invoke/LambdaMetafactory") || d.bsmArgs.length < 3
                 || !(d.bsmArgs[0] instanceof Type sam) || !(d.bsmArgs[1] instanceof org.objectweb.asm.Handle impl)) return false;
-        String[] row = t.lambdas.get(Type.getReturnType(d.desc).getInternalName() + "." + d.name + sam.getDescriptor());
+        String[] row = lambdaRow(Type.getReturnType(d.desc).getInternalName(), d.name + sam.getDescriptor(), h, t);
         if (row == null) return false;
         if (row[3].startsWith("interface:")) {   // the interface got another method: a sub-interface of the layer keeps the old one and answers the new one
             String made = row[3].substring("interface:".length());

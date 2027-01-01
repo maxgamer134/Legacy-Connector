@@ -1,0 +1,3 @@
+# Lambdas and method references for functional interfaces whose method changed its parameters (as forward/1.20.1/lib-lambdas.tsv).
+# a source of biomes (BiomeManager's, up to 1.18.1): it answered the biome, 1.18.2 its holder
+net/minecraft/world/level/biome/BiomeManager$NoiseBiomeSource	getNoiseBiome	(III)Lnet/minecraft/world/level/biome/Biome;	(III)Lnet/minecraft/core/Holder;	-,-,-,org/kylebeep/legacyconnector/v1_16_5/world/Biomes1165.holderOf

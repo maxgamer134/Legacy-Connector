@@ -271,6 +271,12 @@ public class Block extends IForgeRegistryEntry.Impl<Block> {
         return REGISTRY.getIDForObject(block);
     }
 
+    /** The block's number, -1 for one that is not registered (the registry itself answers air's, 0). */
+    public static int mcc$knownId(Block block) {
+        int id = getIdFromBlock(block);
+        return id == 0 && block != legacyconnector.v1_12_2.net.minecraft.init.Blocks.AIR ? -1 : id;
+    }
+
     public static Block getBlockFromItem(legacyconnector.v1_12_2.net.minecraft.item.Item item) {
         // 1.12 never answers null: an item that is no block's item gives air (Atum's kiln recipes call getRegistryName on the answer)
         return item instanceof legacyconnector.v1_12_2.net.minecraft.item.ItemBlock ib && ib.getBlock() != null ? ib.getBlock()
@@ -784,7 +790,7 @@ public class Block extends IForgeRegistryEntry.Impl<Block> {
                 @Override
                 public int get(legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState key) {
                     if (key == null) return -1;
-                    int block = getIdFromBlock(key.getBlock());
+                    int block = mcc$knownId(key.getBlock());
                     return block < 0 ? -1 : block << 4 | key.getBlock().getMetaFromState(key) & 15;
                 }
 

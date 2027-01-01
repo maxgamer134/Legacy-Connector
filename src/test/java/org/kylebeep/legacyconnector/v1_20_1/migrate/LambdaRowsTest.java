@@ -10,14 +10,25 @@ import java.lang.reflect.Modifier;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.kylebeep.legacyconnector.BlocksLevel;
+import org.kylebeep.legacyconnector.GameForTests;
+import org.kylebeep.legacyconnector.v1_13_2.migrate.ClientWorld1132;
 import org.kylebeep.legacyconnector.v1_18_2.migrate.Resources1182;
+import org.kylebeep.legacyconnector.v1_19_2.client.OptionTooltips1192;
 import org.objectweb.asm.Type;
 
 /** The lib-lambdas.tsv rows of game interfaces against the running game: a lambda made for a method the interface does not leave open fails on its first call. */
 class LambdaRowsTest {
-    private static final String[] STAGES = {"1.13.2", "1.14.4", "1.15.2", "1.16.1", "1.16.5", "1.17.1", "1.18.2", "1.19.2", "1.20.1"};
+    private static final String[] STAGES = {"1.13.2", "1.14.4", "1.15.2", "1.16.1", "1.16.5", "1.17.1", "1.18.1", "1.18.2", "1.19.2", "1.20.1"};
+
+    @BeforeAll
+    static void boot() {
+        GameForTests.boot();
+    }
 
     private static Class<?> type(String name) throws ClassNotFoundException {
         return Class.forName(name.replace('/', '.'), false, LambdaRowsTest.class.getClassLoader());
@@ -61,7 +72,23 @@ class LambdaRowsTest {
             }
         }
         assertEquals("", String.join("\n", wrong));
-        assertTrue(seen >= 15, "rows read: " + seen);
+        assertTrue(seen >= 20, "rows read: " + seen);
+    }
+
+    @Test
+    void anOldTooltipAnswersItsLines() {
+        assertNull(OptionTooltips1192.tooltip(null));
+        assertNull(OptionTooltips1192.tooltip(List.of()), "no lines were no tooltip");
+        var made = net.minecraft.client.gui.components.Tooltip.create(Component.literal("a"));
+        assertSame(made, OptionTooltips1192.tooltip(made));
+        assertNotNull(OptionTooltips1192.tooltip(List.of(Component.literal("a").getVisualOrderText())));
+    }
+
+    @Test
+    void anOldColourIsAskedWithALevelReader() throws Exception {
+        assertNull(ClientWorld1132.reader(null), "an item's colour has no place");
+        var level = BlocksLevel.of(java.util.Map.of());
+        assertSame(level, ClientWorld1132.reader(level));
     }
 
     @Test

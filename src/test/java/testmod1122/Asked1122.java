@@ -47,6 +47,17 @@ public final class Asked1122 {
         }
     }
 
+    /** Gives 9 while it stands in the world and 1 when it is gone; drops its things its own way. */
+    public static class Standing extends Payer {
+        public int asked;
+
+        @Override
+        public int getExpDrop(IBlockState state, IBlockAccess world, BlockPos pos, int fortune) {
+            asked++;
+            return world.getBlockState(pos).getBlock() == this ? 9 : 1;
+        }
+    }
+
     public static class Tooled extends Block {
         public String tool = "pickaxe";
         public int level;

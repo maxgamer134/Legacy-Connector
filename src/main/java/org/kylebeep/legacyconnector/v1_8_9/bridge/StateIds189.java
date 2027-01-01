@@ -24,7 +24,7 @@ public final class StateIds189 {
 
     private static int id(IBlockState state) {
         Block block = state.getBlock();
-        int number = swapAir(Block.getIdFromBlock(block));
+        int number = swapAir(Block.mcc$knownId(block));
         return number < 0 ? -1 : number << 4 | block.getMetaFromState(state) & 15;
     }
 

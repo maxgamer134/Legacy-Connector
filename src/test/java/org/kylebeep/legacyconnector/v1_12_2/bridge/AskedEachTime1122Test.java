@@ -35,6 +35,7 @@ import org.kylebeep.legacyconnector.core.BreakExperience;
 import org.kylebeep.legacyconnector.core.data.TestComponents;
 import org.kylebeep.legacyconnector.util.RegistryAsItWas;
 import org.kylebeep.legacyconnector.v1_12_2.adapter.Legacy1122PlainBlock;
+import org.kylebeep.legacyconnector.v1_20_1.migrate.BlockExperience1201;
 import testmod1122.Asked1122;
 import testmod1122.OwnRegistry1122.Quiet;
 import testmod1122.OwnRegistry1122.Spell;
@@ -82,6 +83,36 @@ class AskedEachTime1122Test {
         BreakExperience.set(level, AT, 0, null);
         state.getBlock().playerDestroy(level, player, AT, state, null, ItemStack.EMPTY);
         assertEquals(List.of(9, 20), payer.paid);
+    }
+
+    /** BlockEvent.BreakEvent asked getExpDrop before the block went, once; its handlers and the ground got that answer. */
+    @Test
+    void theExperienceIsFromBeforeTheBreak() throws Exception {
+        var standing = new Asked1122.Standing();
+        var state = host(standing);
+        var level = BlocksLevel.of(Map.of(AT, state)).withServer().withWorldData();
+        var player = AServerPlayer.of(level, GameType.SURVIVAL);
+        assertTrue(state.canHarvestBlock(level, AT, player));
+        var world = WorldBridge1122.wrap(level);
+        var at = legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos.mcc$of(AT);
+        var miner = (legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer) EntityBridge1122.wrap(player);
+        var blocks = BlocksLevel.class.getDeclaredField("blocks");
+        blocks.setAccessible(true);
+        var told = new java.util.ArrayList<Integer>();
+        assertTrue(BlockExperience1201.breaking(level, AT, player, () -> {
+            told.add(new legacyconnector.v1_12_2.net.minecraftforge.event.world.BlockEvent.BreakEvent(world, at, standing.getDefaultState(), miner).getExpToDrop());
+            try {
+                ((Map<?, ?>) blocks.get(level)).remove(AT);
+            } catch (IllegalAccessException e) {
+                throw new AssertionError(e);
+            }
+            state.getBlock().playerDestroy(level, player, AT, state, null, ItemStack.EMPTY);
+            told.add(BlockExperience1201.ofDrops(state, level, AT, null, player, ItemStack.EMPTY, () -> state.getExpDrop(level, AT, null, player, ItemStack.EMPTY)));
+            return true;
+        }));
+        assertEquals(List.of(9), standing.paid, "with a harvestBlock of its own");
+        assertEquals(List.of(9, 9), told, "the break event, and the game's own drops");
+        assertEquals(1, standing.asked);
     }
 
     /** ForgeHooks.canHarvestBlock asked getHarvestTool and getHarvestLevel at every break. */

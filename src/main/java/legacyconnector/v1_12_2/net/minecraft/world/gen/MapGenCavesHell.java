@@ -43,8 +43,8 @@ public class MapGenCavesHell extends MapGenCaves {
 
     @Override
     protected boolean isOceanBlock(ChunkPrimer data, int x, int y, int z, int chunkX, int chunkZ) {
-        var m = org.kylebeep.legacyconnector.v1_12_2.bridge.StatesBridge1122.toModern(data.getBlockState(x, y, z));
-        return m.getFluidState().is(net.minecraft.tags.FluidTags.LAVA);
+        var block = data.getBlockState(x, y, z).getBlock();
+        return block == legacyconnector.v1_12_2.net.minecraft.init.Blocks.FLOWING_LAVA || block == legacyconnector.v1_12_2.net.minecraft.init.Blocks.LAVA;
     }
 
     @Override

@@ -51,6 +51,23 @@ public final class ClassInfo {
      */
     public final java.util.Set<String> selfCallRenamed = new java.util.HashSet<>();
     /**
+     * The same for methods that are renamed only when none of these types of other jars declares a method of that name ({@code name+desc} to the types): the scan
+     * of one jar does not know them, a jar's translation asks the set.
+     */
+    public final Map<String, java.util.Set<String>> selfCallUndecided = new HashMap<>();
+    /**
+     * Those of {@link #selfCallUndecided} that are renamed only when a game class above the class has the method too, and the jar reaches that one through
+     * another jar's class: per class of the family the types above it outside the jar, comma separated ({@code !} in front: only an SRG id counts).
+     */
+    public final Map<String, java.util.Set<String>> selfCallBelow = new HashMap<>();
+    /**
+     * The names of the class's instance methods that a game method has or had too: a class of another jar below it that declares one overrides this one.
+     * {@link #methods} of a scanned jar holds only what the migration tables name. {@link #selfCallGame}: the version the names were compared with, null
+     * when nothing is known.
+     */
+    public final java.util.Set<String> selfCallDeclares = new java.util.HashSet<>();
+    public String selfCallGame;
+    /**
      * For a mixin class of a peer jar: the classes it targets, and the methods it declares that are not {@code @Shadow} ({@code name+desc}). Those
      * members exist on the targets once Mixin has run, so another jar of the set calling them (an add-on calling KubeJS's {@code Player.kjs$getData()})
      * links. Empty for every other class.
