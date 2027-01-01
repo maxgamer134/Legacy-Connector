@@ -66,6 +66,9 @@ function cClick(slot, button, type) { return onClient(function (l, p) { mc.gameM
 function slotWith(p, id, from, to) { var m = p.containerMenu, w = item(id); for (var i = from || 0; i < (to || m.slots.size()); i++) if (m.slots.get(i).getItem().getItem() == w) return i; return -1; }
 function cShift(id, from, to) { return onClient(function (l, p) { var i = slotWith(p, id, from, to); if (i < 0) return "no slot with " + id; mc.gameMode.handleInventoryMouseClick(p.containerMenu.containerId, i, 0, CT.QUICK_MOVE, p); return "moved from " + i; }); }
 
+/** A press and release of a mouse button at a place of the open screen, counted from the screen's own corner. */
+function cPress(x, y, button) { return onClient(function (l, p) { var s = mc.screen, a = s.getGuiLeft() + x, b = s.getGuiTop() + y; s.mouseMoved(a, b); s.mouseClicked(a, b, button || 0); if (mc.screen == s) s.mouseReleased(a, b, button || 0); return "pressed " + a + " " + b; }); }
+
 // ---- blocks
 function sBlock(x, y, z) {
   return onServer(function (l, p) {
