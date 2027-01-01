@@ -336,7 +336,7 @@
     "CrossbowLoadLegacy1201Mixin",
     "PlayerEatLegacy1201Mixin",
     "ChunkStatusGenerateLegacy1201Mixin",
-    "ChunkStatusTasksLegacy1201Mixin",
+    "ChunkStatusTasksLegacy1201Mixin", "ChunkStatusTasksLeftPopulationMixin",
     "PlayerPortalWaitMixin",
     "NetherPortalWaitMixin",
     "SynchedEntityDataBuilderMixin",

@@ -17,7 +17,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 /** The question 1.12.2 mods ask for every column around a portal: was this chunk made before? */
-class SavedChunksTest {
+public class SavedChunksTest {
     @TempDir
     Path folder;
     private File file;
@@ -40,8 +40,14 @@ class SavedChunksTest {
         save(file, target, x, z, sector, time, status, saysX);
     }
 
-    static void save(File file, String target, int x, int z, int sector, int time, String status, int saysX) throws Exception {
+    public static void save(File file, String target, int x, int z, int sector, int time, String status, int saysX) throws Exception {
+        save(file, target, x, z, sector, time, status, saysX, null);
+    }
+
+    /** @param attachments what the chunk carries of NeoForge's data, or null */
+    public static void save(File file, String target, int x, int z, int sector, int time, String status, int saysX, CompoundTag attachments) throws Exception {
         var tag = new CompoundTag();
+        if (attachments != null) tag.put("neoforge:attachments", attachments);
         var sections = new ListTag();
         for (int i = 0; i < 24; i++) sections.add(new CompoundTag());
         tag.put("sections", sections);
@@ -126,6 +132,33 @@ class SavedChunksTest {
         assertEquals("xx-----", lit.toString());
         chunks.finished(6, 0);
         assertTrue(chunks.whole(6, 0, 0) && chunks.lit(6, 0, 0), "finished in this session");
+    }
+
+    /** The generators of old mods are done with a chunk long before the game is: what they noted is saved with it. Nobody else may take it for a made one. */
+    @Test
+    void aChunkTheGeneratorsAreDoneWithIsPopulated() throws Exception {
+        var notes = new CompoundTag();
+        notes.put("legacyconnector:forge_chunk_capabilities_1122", new CompoundTag());
+        var waits = notes.copy();
+        waits.put("legacyconnector:late_population", new CompoundTag());
+        save(file, null, 0, 0, 2, 100, "minecraft:carvers", 0, notes);
+        save(file, null, 1, 0, 3, 100, "minecraft:features", 1, notes);
+        save(file, null, 2, 0, 4, 100, "minecraft:features", 2, waits);
+        save(file, null, 3, 0, 5, 100, "minecraft:features", 3, null);
+        save(file, null, 4, 0, 6, 100, "minecraft:spawn", 4, notes);
+        save(file, null, 5, 0, 7, 100, "minecraft:full", 5, notes);
+        save(file, null, 6, 0, 8, 100, null, 6, null); // from before 1.18
+        save(file, "minecraft:noise", 7, 0, 9, 100, "minecraft:features", 7, null); // not populated in the old world either
+        var populated = new StringBuilder();
+        var made = new StringBuilder();
+        for (int x = 0; x < 9; x++) {
+            populated.append(chunks.populated(x, 0, 0) ? 'x' : '-');
+            made.append(chunks.has(x, 0, 0) ? 'x' : '-');
+        }
+        assertEquals("-x-xxxx--", populated.toString());
+        assertEquals("-----xx--", made.toString());
+        chunks.finished(8, 0);
+        assertTrue(chunks.populated(8, 0, 0), "finished in this session");
     }
 
     @Test
