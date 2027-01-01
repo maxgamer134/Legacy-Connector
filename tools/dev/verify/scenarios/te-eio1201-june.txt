@@ -1,0 +1,27 @@
+# June: the ring around the place the travel staff leads to has the colours of the rainbow.
+date: 2026-06-15 12:00:00
+mods: 1.20.1 EnderIO-1.20.1-6.2.15
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/real1122.js").normalize().toAbsolutePath())); "loaded"
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/te-dates.js").normalize().toAbsolutePath())); "loaded"
+expect ^TODAY .*Jun 15 :: TE.today()
+cmd /difficulty peaceful
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /weather clear
+cmd /time set 18000
+cmd /fill -12 147 -12 12 148 12 minecraft:stone
+cmd /fill -12 149 -12 12 162 12 minecraft:air
+cmd /gamemode survival @s
+cmd /tp @s 0.5 149 0.5 0 35
+cmd /effect give @s minecraft:night_vision infinite 0 true
+cmd /item replace entity @s weapon.mainhand with enderio:staff_of_travelling
+wait 20
+slot 0
+js TE.ring()
+js R.hold("key.sneak", true)
+wait 80
+expect ^RING [1-9]\d* colours ([6-9]|10)\b :: TE.ring()
+shot eio1201-june-ring
+js R.hold("key.sneak", false)
+logabsent cannot run here
+logabsent Exception caught during firing event

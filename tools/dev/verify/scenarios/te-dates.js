@@ -80,6 +80,17 @@ var TE = (function () {
             return "GHOSTS " + a.length + " " + a.join(", ");
         });
     }
+    /** The glowing particles in the air now, by their colour. */
+    function ring() {
+        return R.client(function () {
+            var n = 0, c = {}, kinds = {};
+            R.field(mc.particleEngine, "particles").values().forEach(function (q) { q.forEach(function (p) {
+                n++; kinds[p.getClass().getSimpleName()] = 1;
+                var k = ["rCol", "gCol", "bCol"].map(function (f) { return Math.round(R.field(p, f) * 255); }).join("/"); c[k] = (c[k] || 0) + 1;
+            }); });
+            return "RING " + n + " colours " + Object.keys(c).length + " " + Object.keys(c).map(function (k) { return k + ":" + c[k]; }).join(" ") + " " + Object.keys(kinds).join(",");
+        });
+    }
     function ghost() { return R.onServer(function () { return "GHOST " + ghostNow(); }); }
     function name(s) { return s.isEmpty() ? "-" : String(s.getItem().getRegistryName()).replace("minecraft:", ""); }
     /** Spawns them for real until `want` of them show the day's thing (RegExp on head|hand); those stand in a row, the others go. */
@@ -254,5 +265,5 @@ var TE = (function () {
     function winter() {
         return R.onServer(function (p) { return "WINTER " + R.type("thebetweenlands.common.world.event.EventWinter").isFroooosty(Bridge.wrap(p.serverLevel())) + " in " + p.serverLevel().dimension().location(); });
     }
-    return { ghosts: ghosts, makeGhost: makeGhost, ghost: ghost, today: today, spawned: spawned, stand: stand, show: row2, winter: winter, oldRow: oldRow, said: said, greetAgain: greetAgain, heads: heads, skeletons1710: skeletons1710, fluids: fluids, names: names, pits: pits, celeb: celeb, thread: thread, fireworks: fireworks, stars: stars, chat: chat, skeletons: skeletons, row: row, fog: fog, bar: bar, config: config };
+    return { ring: ring, ghosts: ghosts, makeGhost: makeGhost, ghost: ghost, today: today, spawned: spawned, stand: stand, show: row2, winter: winter, oldRow: oldRow, said: said, greetAgain: greetAgain, heads: heads, skeletons1710: skeletons1710, fluids: fluids, names: names, pits: pits, celeb: celeb, thread: thread, fireworks: fireworks, stars: stars, chat: chat, skeletons: skeletons, row: row, fog: fog, bar: bar, config: config };
 })();
