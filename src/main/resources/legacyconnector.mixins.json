@@ -792,7 +792,8 @@
     "OldWallNbt1152Mixin",
     "LivingEntityHurtEvents1201Mixin", "PlayerHurtEvents1201Mixin", "DamageContainerPassed1201Mixin",
     "LivingAttackEvent1201Mixin", "PlayerAttackEvent1201Mixin",
-    "ClipContextRayPassedMixin", "ServerSneakBypass1122Mixin"
+    "ClipContextRayPassedMixin", "ServerSneakBypass1122Mixin",
+    "ServerPlayerGameModeSpectator1122Mixin"
   ],
   "client": [
     "ClientPacketListenerModBaseMixin",
