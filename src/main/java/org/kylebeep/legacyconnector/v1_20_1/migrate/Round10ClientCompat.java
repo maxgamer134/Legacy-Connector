@@ -176,10 +176,10 @@ public final class Round10ClientCompat {
 
     /**
      * {@code Camera.rotation()}: 1.21 turned the camera's local frame by half a turn (it now looks along -Z, 1.20.1 along +Z), so a 1.20.1 billboard built
-     * from the new quaternion winds backwards and is culled (Photon's particles). Answers the 1.20.1 orientation, as a copy.
+     * from the new quaternion winds backwards and is culled (Photon's particles). Answers the 1.20.1 orientation, the camera's own object as it was there.
      */
     public static org.joml.Quaternionf cameraRotation(Camera camera) {
-        return legacyOrientation(camera.rotation());
+        return org.kylebeep.legacyconnector.core.client.OldCameraFrame.rotation(camera);
     }
 
     /** {@code EntityRenderDispatcher.cameraOrientation()} in the 1.20.1 frame (name tags and other billboards), see {@link #cameraRotation}. */
@@ -310,8 +310,8 @@ public final class Round10ClientCompat {
                 new net.minecraft.world.level.block.entity.BannerPatternLayers(layers));
     }
 
-    /** Forge 1.16.5–1.20.1 {@code Camera.setAnglesInternal(yaw, pitch)}: NeoForge 1.21.1 uses {@code Camera.setRotation(yaw, pitch)}. */
+    /** Forge 1.16.5–1.20.1 {@code Camera.setAnglesInternal(yaw, pitch)}: the two angles, which turned the view; what faces the camera kept its rotation. */
     public static void cameraSetAnglesInternal(Camera camera, float yaw, float pitch) {
-        camera.setRotation(yaw, pitch);
+        org.kylebeep.legacyconnector.core.client.OldCameraFrame.setAngles(camera, yaw, pitch);
     }
 }

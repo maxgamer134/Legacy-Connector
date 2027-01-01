@@ -206,6 +206,8 @@ java/util/UUID.fromString(Ljava/lang/String;)Ljava/util/UUID;	org/kylebeep/legac
 # Item.maxDamage / maxStackSize (default data components now) reached by reflection: the lookup answers a stand-in field (ComponentFields1201)
 java/lang/reflect/Field.getInt(Ljava/lang/Object;)I	Early.fieldGetInt
 java/lang/reflect/Field.setInt(Ljava/lang/Object;I)V	Early.fieldSetInt
+java/lang/reflect/Field.getFloat(Ljava/lang/Object;)F	Early.fieldGetFloat
+java/lang/reflect/Field.setFloat(Ljava/lang/Object;F)V	Early.fieldSetFloat
 # a reflective lookup of a Forge 1.20.1 member NeoForge lacks may be answered with a static stand-in taking the receiver first (ReflectiveAdapters1201)
 java/lang/reflect/Method.invoke(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;	Early.methodInvoke
 # reflection-only mods: a Minecraft constructor 1.21.1 made private; proxies of library interfaces (undeclared failures, attribute map keys)
