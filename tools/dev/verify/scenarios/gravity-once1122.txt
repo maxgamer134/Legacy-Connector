@@ -5,10 +5,11 @@ world: minecraft:flat
 failures: all
 player: real
 cmd /gamerule doMobSpawning false
-cmd /gamemode survival @s
-wait 40
+# creative without flying: the fall at the start and the missing air on the Moon would kill or push a survival player
+cmd /gamemode creative @s
+wait 60
 js lcY=[];if(typeof lcR=='undefined'){lcR=1;Java.type('net.neoforged.neoforge.common.NeoForge').EVENT_BUS.addListener(Java.type('net.neoforged.bus.api.EventPriority').NORMAL,false,Java.type('net.neoforged.neoforge.client.event.ClientTickEvent$Post').class,new (Java.type('java.util.function.Consumer'))({accept:function(e){if(mc.player!=null&&lcY.length<400)lcY.push(mc.player.getY());}}));}'rec'
-expect ^GROUND\strue :: 'GROUND '+mc.player.onGround()
+expect ^GROUND\strue :: 'GROUND '+(mc.player.isAlive()&&!mc.player.getAbilities().flying&&mc.player.onGround())
 js lcY=[];"c"
 jump 1
 wait 110
@@ -18,10 +19,8 @@ expect ^AT\s :: (function(){var r='';server.executeBlocking(function(){try{var G
 wait 160
 js (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();var h=l.getHeight(Java.type('net.minecraft.world.level.levelgen.Heightmap$Types').MOTION_BLOCKING,8,8);var B=Java.type('net.minecraft.world.level.block.Blocks'),BP=Java.type('net.minecraft.core.BlockPos');for(var x=0;x<=18;x++)for(var z=0;z<=18;z++){l.setBlock(new BP(x,h+2,z),B.STONE.defaultBlockState(),3);}p.connection.teleport(8.5,h+3,8.5,0,35);p.getAbilities().flying=false;p.onUpdateAbilities();r='FLOOR '+h;}catch(e){r='error: '+e;}});log.info('[GRAV] '+r);return r;})()
 wait 40
-cmd /gamemode survival @s
-cmd /effect give @s minecraft:instant_health 1 5 true
 wait 20
-expect ^GROUND\strue :: 'GROUND '+mc.player.onGround()
+expect ^GROUND\strue :: 'GROUND '+(mc.player.isAlive()&&!mc.player.getAbilities().flying&&mc.player.onGround())
 js lcY=[];"c"
 jump 1
 wait 110
@@ -35,11 +34,10 @@ expect ^NEAR\strue :: 'NEAR '+lcN.onGround()+' y '+lcN.getY()
 shot 1122-item-on-moon
 js (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();lcM=Java.type('net.minecraft.world.entity.EntityType').ZOMBIE.create(l);lcM.moveTo(p.getX()+4,p.getY()+1,p.getZ(),0,0);lcM.setNoAi(true);l.addFreshEntity(lcM);var h=lcM.getHealth();lcM.causeFallDamage(60,1,l.damageSources().fall());lcH=h-lcM.getHealth();lcG=lcM.getGravity();lcM.discard();r='MOB';}catch(e){r='error: '+e;}});log.info('[GRAV] '+r);return r;})()
 expect ^MOB\smoon\sOK :: 'MOB moon '+(Math.abs(lcG-0.018)<1e-6&&Math.abs(lcH-8)<0.01?'OK':'WRONG')+' gravity '+lcG+' original 0.018 fall hurt '+lcH+' original 8'
-cmd /effect give @s minecraft:instant_health 1 5 true
 reload
 wait 120
 js lcY=[];"c"
-expect ^GROUND\strue :: 'GROUND '+mc.player.onGround()
+expect ^GROUND\strue :: 'GROUND '+(mc.player.isAlive()&&!mc.player.getAbilities().flying&&mc.player.onGround())
 js lcY=[];"c"
 jump 1
 wait 110
@@ -47,7 +45,7 @@ expect ^JUMP\smoon\sOK :: (function(){var a=lcY[0],b=a;lcY.forEach(function(y){b
 js (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();p.getAttribute(Java.type('net.minecraft.world.entity.ai.attributes.Attributes').GRAVITY).setBaseValue(0.018000001013278963);r='BASE';}catch(e){r='error: '+e;}});log.info('[GRAV] '+r);return r;})()
 reload
 wait 120
-expect ^GROUND\strue :: 'GROUND '+mc.player.onGround()
+expect ^GROUND\strue :: 'GROUND '+(mc.player.isAlive()&&!mc.player.getAbilities().flying&&mc.player.onGround())
 js lcY=[];"c"
 jump 1
 wait 110
@@ -61,10 +59,8 @@ expect ^AT\s :: (function(){var r='';server.executeBlocking(function(){try{var G
 wait 160
 js (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();var h=l.getHeight(Java.type('net.minecraft.world.level.levelgen.Heightmap$Types').MOTION_BLOCKING,8,8);var B=Java.type('net.minecraft.world.level.block.Blocks'),BP=Java.type('net.minecraft.core.BlockPos');for(var x=0;x<=18;x++)for(var z=0;z<=18;z++){l.setBlock(new BP(x,h+2,z),B.STONE.defaultBlockState(),3);}p.connection.teleport(8.5,h+3,8.5,0,35);p.getAbilities().flying=false;p.onUpdateAbilities();r='FLOOR '+h;}catch(e){r='error: '+e;}});log.info('[GRAV] '+r);return r;})()
 wait 40
-cmd /gamemode survival @s
-cmd /effect give @s minecraft:instant_health 1 5 true
 wait 20
-expect ^GROUND\strue :: 'GROUND '+mc.player.onGround()
+expect ^GROUND\strue :: 'GROUND '+(mc.player.isAlive()&&!mc.player.getAbilities().flying&&mc.player.onGround())
 js lcY=[];"c"
 jump 1
 wait 110
