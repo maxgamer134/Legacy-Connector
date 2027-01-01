@@ -1,0 +1,77 @@
+# 1.12.2 (Thaumcraft 6): Forge's EntityPlayer.damageEntity wore every ItemArmor by a quarter of the damage that reached its armour step, one at least: a hit of 30 on someone
+#   hurt by 20 a moment ago is one of 10 there. EntityLivingBase.damageEntity asks no ISpecialArmor and wears nothing on a mob (read from the bytecode).
+#   Thaumium is plain armour: 20 wears 5, 30 after it 2 more.
+# Control: the build before: 12 after the third kind of hit, and the zombie's fortress piece wears.
+mods: 1.12.2 Thaumcraft-1.12.2-6.1
+mods: 1.12.2 Baubles-1.12
+failures: all
+world: minecraft:flat
+player: mortal
+wait 40
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule naturalRegeneration false
+cmd /time set midnight
+cmd /difficulty normal
+cmd /gamemode survival @s
+cmd /attribute @s minecraft:generic.max_health base set 200
+cmd /tp @s 0.5 -60 -2.5 0 20
+js wS=function(f){var o='not run';server.executeBlocking(function(){try{o=String(f(server.overworld(),server.getPlayerList().getPlayers().get(0)));}catch(e){o='error '+e;}});log.info('WEAR '+o);return o;}; wK={}; 'ready'
+js wNames=['HEAD','CHEST','LEGS','FEET']; wSlot=function(n){return Java.type('net.minecraft.world.entity.EquipmentSlot').valueOf(n);}; 'ready'
+js wOf=function(e){return wNames.map(function(n){var s=e.getItemBySlot(wSlot(n));return s.isEmpty()?'-':''+s.getDamageValue();}).join(' ');}; wWorn=function(k){return wK[k]=wS(function(l,p){return wOf(p);});}; 'ready'
+js wHit=function(e,d){return e.hurt(e.damageSources().cactus(),d);}; wWell=function(p){p.setHealth(200);p.invulnerableTime=0;}; 'ready'
+js wKinds=['helm','chest','legs','boots']; wItem=function(c,t){var s=new (Java.type('net.minecraft.world.item.ItemStack'))(Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.get(Java.type('net.minecraft.resources.ResourceLocation').parse('thaumcraft:'+c+'_'+wKinds[t])));if(s.isEmpty())throw 'no '+c+t;return s;}; 'ready'
+js wK.set=wS(function(l,p){for(var t=0;t<4;t++)p.setItemSlot(wSlot(wNames[t]),wItem('thaumium',t));return wOf(p);})
+expect ^0 0 0 0$ :: wK.set
+js wT=server.overworld().getGameTime(); 'from '+wT
+wait 40
+js wK.time='frozen '+server.tickRateManager().isFrozen()+' runs '+(server.overworld().getGameTime()-wT>=20); wK.time
+expect ^frozen false runs true$ :: wK.time
+js wWorn('fresh')
+expect ^0 0 0 0$ :: wK.fresh
+# in one tick, as from several mobs at once: 20, four times 20 that do nothing, then 30, which counts for 10
+js wK.plain=wS(function(l,p){wWell(p);wHit(p,20);var a=wOf(p);for(var i=0;i<4;i++)wHit(p,20);var b=wOf(p);wHit(p,30);return a+' | '+b+' | '+wOf(p)+' | '+(200-p.getHealth()).toFixed(2);})
+expect ^5 5 5 5 \| 5 5 5 5 \| 7 7 7 7 \| [0-9.]+$ :: wK.plain
+wait 30
+# a bath in lava: 4 damage every tick, of which one in ten ticks counts
+cmd /fill -1 -61 -4 1 -61 -2 minecraft:stone
+cmd /fill -1 -60 -4 1 -60 -2 minecraft:glass
+cmd /fill -1 -59 -4 1 -59 -2 minecraft:glass
+cmd /setblock 0 -59 -3 minecraft:air
+cmd /tp @s 0.5 -60 -2.5 0 20
+js wK.start=wS(function(l,p){wWell(p);p.clearFire();wK.lava0=wOf(p);l.setBlockAndUpdate(new (Java.type('net.minecraft.core.BlockPos'))(0,-60,-3),Java.type('net.minecraft.world.level.block.Blocks').LAVA.defaultBlockState());return l.getGameTime();})
+wait 100
+shot armour-cooldown1122-lava
+js wK.lava=wS(function(l,p){var g=l.getGameTime()-Number(wK.start),a=wK.lava0.split(' '),b=wOf(p).split(' ');var in_=p.isInLava();l.setBlockAndUpdate(new (Java.type('net.minecraft.core.BlockPos'))(0,-60,-3),Java.type('net.minecraft.world.level.block.Blocks').AIR.defaultBlockState());p.clearFire();return 'ticks '+g+' in lava '+in_+' wear '+b.map(function(x,i){return x-a[i];}).join(' ');})
+expect ^right$ :: (function(){var m=/^ticks (\d+) in lava true wear (\d+) (\d+) (\d+) (\d+)$/.exec(wK.lava);if(!m)return wK.lava;var n=m[1]/10;for(var i=2;i<6;i++)if(m[i]<n-2||m[i]>n+2)return wK.lava;return 'right';})()
+cmd /fill -1 -60 -4 1 -59 -2 minecraft:air
+wait 40
+# an anvil of 10 on the head: the helmet wears by 40 to 59 for it, then the armour step takes its one point of each
+js wK.head0=wS(function(l,p){p.clearFire();wWell(p);return wOf(p);})
+cmd /damage @s 10 minecraft:falling_anvil
+wait 10
+js wK.anvil=wS(function(l,p){var a=wK.head0.split(' ');return wOf(p).split(' ').map(function(x,i){return x-a[i];}).join(' ');})
+expect ^(4[1-9]|5[0-9]|60) 1 1 1$ :: wK.anvil
+# a zombie in the same armour: it counts, it does not wear
+js wZ=function(l){return l.getEntitiesOfClass(Java.type('net.minecraft.world.entity.monster.Zombie').class,Java.type('net.minecraft.world.phys.AABB').ofSize(new (Java.type('net.minecraft.world.phys.Vec3'))(0.5,-60,2.5),6,6,6)).get(0);}; 'ready'
+cmd /summon minecraft:zombie 0.5 -60 2.5 {NoAI:1b,PersistenceRequired:1b,Rotation:[180f,0f]}
+wait 10
+js wK.dress=wS(function(l,p){var z=wZ(l);z.setBaby(false);wNames.forEach(function(n,i){z.setItemSlot(wSlot(n),i==3?wItem('thaumium',3):wItem('fortress',i));});return wOf(z);})
+expect ^0 0 0 0$ :: wK.dress
+wait 10
+js wK.zombie=wS(function(l,p){var z=wZ(l),h=z.getHealth();wHit(z,10);var c=(h-z.getHealth());z.setHealth(20);z.invulnerableTime=0;wHit(z,10);z.setHealth(20);z.invulnerableTime=0;z.hurt(z.damageSources().cactus(),10);log.info('WEAR zombie lost '+c);return wOf(z)+' '+(c>0.5&&c<9?'held':'lost '+c);})
+expect ^0 0 0 0 held$ :: wK.zombie
+js wS(function(l,p){wZ(l).setHealth(20);return 'healed';})
+wait 30
+shot armour-cooldown1122-zombie
+js wWorn('before')
+reload
+wait 60
+js wWorn('after')
+expect ^same$ :: wK.after==wK.before?'same':wK.before+' / '+wK.after
+js wK.zombie1=wS(function(l,p){return wOf(wZ(l));})
+expect ^0 0 0 0$ :: wK.zombie1
+inv
+wait 20
+shot armour-cooldown1122-worn
+logabsent InvalidInjectionException|MixinApplyError
