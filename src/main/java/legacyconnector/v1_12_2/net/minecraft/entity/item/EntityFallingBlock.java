@@ -328,7 +328,7 @@ public class EntityFallingBlock extends Entity {
 
     @Override
     protected void readEntityFromNBT(legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound tag) {
-        if (mcc$falling() != null && mcc$ownTag(tag)) return;
+        if (mcc$falling() != null && mcc$hasRead(tag, "Block", "BlockState")) return;
         int data = tag.getByte("Data") & 255;
         var block = tag.hasKey("Block", 8) ? legacyconnector.v1_12_2.net.minecraft.block.Block.getBlockFromName(tag.getString("Block"))
                 : legacyconnector.v1_12_2.net.minecraft.block.Block.getBlockById(tag.hasKey("TileID", 99) ? tag.getInteger("TileID") : tag.getByte("Tile") & 255);

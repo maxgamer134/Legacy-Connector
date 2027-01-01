@@ -119,7 +119,7 @@ public class EntityPigZombie extends EntityZombie {
     @Override
     public void readEntityFromNBT(NBTTagCompound tag) {
         super.readEntityFromNBT(tag);
-        if (mcc$self() != null && mcc$ownTag(tag)) return;
+        if (mcc$self() != null && mcc$hasRead(tag, "Anger", "AngerTime")) return;
         angerLevel = tag.getShort("Anger");
         String s = tag.getString("HurtBy");
         var m = mcc$self();

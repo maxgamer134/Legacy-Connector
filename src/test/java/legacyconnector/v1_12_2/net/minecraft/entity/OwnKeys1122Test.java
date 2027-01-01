@@ -166,6 +166,8 @@ class OwnKeys1122Test {
         assertTrue(saddled.hasKey("SaddleItem", 10), "what the layer saved before");
         assertFalse(saddled.hasKey("Saddle"), "1.12.2 had no such key in a mod's tag");
         var own = new NBTTagCompound();
+        // the layer's own save is of one the game has
+        org.kylebeep.legacyconnector.Allocated.set(horse, Entity.class, "mcc$entity", org.kylebeep.legacyconnector.Allocated.of(net.minecraft.world.entity.Marker.class));
         horse.mcc$writeEntityToNBT(own);
         assertTrue(own.hasKey("SaddleItem", 10));
         assertTrue(own.getBoolean("Saddle"), "for a player who goes back to an older build");

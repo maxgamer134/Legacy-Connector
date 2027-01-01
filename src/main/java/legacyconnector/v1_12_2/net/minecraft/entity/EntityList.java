@@ -371,12 +371,15 @@ public class EntityList {
 
     /**
      * A new entity of a registered name, not yet spawned: a mod entity through its modern type (its host constructs the legacy object),
-     * a vanilla one as a view of a new modern entity. Null for unknown names or without a real world.
+     * a vanilla one as a view of a new modern entity. Null for unknown names or without a world.
      */
     public static Entity createEntityByIDFromName(ResourceLocation name, legacyconnector.v1_12_2.net.minecraft.world.World world) {
-        if (name == null || world == null || world.mcc$levelObject() == null) return null;
-        var level = world.mcc$levelObject();
+        if (name == null || world == null) return null;
         EntityEntry entry = ForgeRegistries.ENTITIES.getValue(name);
+        // in a world a mod made itself there is no entity of the game: the object alone, as its constructor makes it (a building's copy of a creature)
+        if (world.mcc$ownWorld()) return entry == null || entry.mcc$hasStandInClass() ? null : entry.newInstance(world);
+        var level = world.mcc$levelObject();
+        if (level == null) return null;
         if (entry != null && (!"minecraft".equals(name.getNamespace())
                 || org.kylebeep.legacyconnector.v1_12_2.entity.Hosts1122.info(entry.getEntityClass()) != null)) {
             var info = org.kylebeep.legacyconnector.v1_12_2.entity.Hosts1122.info(entry.getEntityClass());

@@ -1135,7 +1135,11 @@ public abstract class AbstractHorse extends EntityAnimal implements legacyconnec
     @Override
     public void readEntityFromNBT(NBTTagCompound tag) {
         super.readEntityFromNBT(tag);
-        if (mcc$horse() != null && mcc$ownTag(tag)) return;
+        if (mcc$horse() != null && mcc$ownTag(tag)) {
+            // the rest has the same names today
+            if (!mcc$hasRead(tag, "OwnerUUID", "Owner") && !mcc$ownerId(tag).isEmpty()) setOwnerUniqueId(java.util.UUID.fromString(mcc$ownerId(tag)));
+            return;
+        }
         setEatingHaystack(tag.getBoolean("EatingHaystack"));
         setBreeding(tag.getBoolean("Bred"));
         setTemper(tag.getInteger("Temper"));

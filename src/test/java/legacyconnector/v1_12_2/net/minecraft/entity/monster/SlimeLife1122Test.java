@@ -91,10 +91,14 @@ class SlimeLife1122Test {
         var slime = new Green(air);
         slime.setSlimeSize(4, true);
         slime.setDead();
+        assertTrue(air.spawned.isEmpty(), "one that is taken away whole leaves none");
+        slime.setHealth(0.0F);
+        slime.setDead();
         assertTrue(air.spawned.size() >= 2 && air.spawned.size() <= 4, "two to four: " + air.spawned.size());
         for (Entity part : air.spawned) assertEquals(2, assertInstanceOf(Green.class, part).getSlimeSize());
         air.spawned.clear();
         slime.setSlimeSize(1, true);
+        slime.setHealth(0.0F);
         slime.setDead();
         assertTrue(air.spawned.isEmpty());
     }

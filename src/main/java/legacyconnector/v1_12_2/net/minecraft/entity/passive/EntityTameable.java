@@ -70,7 +70,7 @@ public abstract class EntityTameable extends EntityAnimal implements IEntityOwna
     @Override
     public void readEntityFromNBT(NBTTagCompound tag) {
         super.readEntityFromNBT(tag);
-        if (mcc$tamable() != null && mcc$ownTag(tag)) return;
+        if (mcc$tamable() != null && mcc$hasRead(tag, "OwnerUUID", "Owner")) return;
         String owner = mcc$ownerId(tag);
         if (!owner.isEmpty()) {
             try {

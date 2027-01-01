@@ -1293,6 +1293,14 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
         return mcc$entity != null && mcc$ownTag != null && tag.mcc$modern() == mcc$ownTag;
     }
 
+    /**
+     * Whether the game's entity has what 1.12.2 wrote under {@code old}, for one that reads a whole tag: today's save says it under {@code now}. Where only
+     * the old key is there (a save of 1.12.2 itself, or of one in a world a mod made) nobody else reads it.
+     */
+    protected final boolean mcc$hasRead(NBTTagCompound tag, String old, String now) {
+        return mcc$ownTag(tag) && (!tag.hasKey(old) || tag.hasKey(now));
+    }
+
     /** The modern entity's save, for a mod's tag: many keys kept 1.12.2's name and meaning. */
     protected final net.minecraft.nbt.CompoundTag mcc$saved() {
         var saved = new net.minecraft.nbt.CompoundTag();

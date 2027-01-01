@@ -187,7 +187,7 @@ public class EntityEnderman extends EntityMob {
     @Override
     public void readEntityFromNBT(NBTTagCompound tag) {
         super.readEntityFromNBT(tag);
-        if (mcc$self() != null && mcc$ownTag(tag)) return;
+        if (mcc$self() != null && mcc$hasRead(tag, "carried", "carriedBlockState")) return;
         var block = tag.hasKey("carried", 8) ? legacyconnector.v1_12_2.net.minecraft.block.Block.getBlockFromName(tag.getString("carried")) : legacyconnector.v1_12_2.net.minecraft.block.Block.getBlockById(tag.getShort("carried"));
         var state = block == null ? null : block.getStateFromMeta(tag.getShort("carriedData") & 65535);
         setHeldBlockState(state == null || state.getMaterial() == legacyconnector.v1_12_2.net.minecraft.block.material.Material.AIR ? null : state);
