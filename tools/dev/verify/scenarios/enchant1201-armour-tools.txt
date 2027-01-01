@@ -1,0 +1,41 @@
+# 1.20.1 asked an item's class which of the game's enchantments it takes, 1.21.1 asks the item tags #minecraft:enchantable/*. Armour, swords and bows of two
+# 1.20.1 mods in a real anvil with a book, and at the enchanting table (level 30, its own list). The game's helmet and sword are the measure, a stick takes none.
+failures: all
+mods: 1.20.1 aquamirae-forge-1.20.1-7.1.14
+mods: 1.20.1 fragmentum-5.6.0+1.20.1
+mods: 1.20.1 geckolib-forge-1.20.1-4.8.6
+mods: 1.20.1 Botania-1.20.1
+mods: 1.20.1 Patchouli-1.20.1
+mods: 1.20.1 curios-forge-5.14.1
+world: minecraft:flat
+cmd /gamemode creative @s
+cmd /fill -6 148 -6 6 148 6 minecraft:stone
+cmd /fill -6 149 -6 6 152 6 minecraft:air
+cmd /setblock 0 149 2 minecraft:anvil
+cmd /tp @s 0.5 149 0.5 0 20
+wait 40
+js lcT=Java.type; lcB=lcT("net.minecraft.core.registries.BuiltInRegistries"); lcR=lcT("net.minecraft.core.registries.Registries"); lcL=lcT("net.minecraft.resources.ResourceLocation"); lcS=lcT("net.minecraft.world.item.ItemStack"); lcK=lcT("net.minecraft.resources.ResourceKey"); lcE=function(n){return server.registryAccess().registryOrThrow(lcR.ENCHANTMENT).getHolderOrThrow(lcK.create(lcR.ENCHANTMENT,lcL.parse(n)));}; lcBook=function(n){return lcT("net.minecraft.world.item.EnchantedBookItem").createForEnchantment(new (lcT("net.minecraft.world.item.enchantment.EnchantmentInstance"))(lcE(n),1));}; lcItem=function(n){return new lcS(lcB.ITEM.get(lcL.parse(n)));}; "ready"
+js lcAsk=function(id){var out="not run";server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);var got=[];["protection","sharpness","efficiency","power","unbreaking"].forEach(function(n){var m=new (lcT("net.minecraft.world.inventory.AnvilMenu"))(9,p.getInventory(),lcT("net.minecraft.world.inventory.ContainerLevelAccess").NULL);m.getSlot(0).set(lcItem(id));m.getSlot(1).set(lcBook("minecraft:"+n));var r=m.getSlot(2).getItem();if(!r.isEmpty())got.push(n);});var t=server.registryAccess().registryOrThrow(lcR.ENCHANTMENT).getTag(lcT("net.minecraft.tags.EnchantmentTags").IN_ENCHANTING_TABLE).get();var l=lcT("net.minecraft.world.item.enchantment.EnchantmentHelper").getAvailableEnchantmentResults(30,lcItem(id),t.stream());out=id+(lcItem(id).isEmpty()?" MISSING":"")+" anvil="+(got.length?got.join("+"):"none")+" table="+l.size();}catch(e){out="ERR "+e;}});return out;}; "ready"
+cmd /gamemode survival @s
+cmd /xp set @s 30 levels
+wait 10
+expect ^minecraft:iron_helmet anvil=protection\+unbreaking table=[1-9] :: lcAsk("minecraft:iron_helmet")
+expect ^minecraft:iron_sword anvil=sharpness\+unbreaking table=[1-9] :: lcAsk("minecraft:iron_sword")
+expect ^minecraft:stick anvil=none table=0$ :: lcAsk("minecraft:stick")
+expect ^aquamirae:terrible_helmet anvil=protection\+unbreaking table=[1-9] :: lcAsk("aquamirae:terrible_helmet")
+expect ^aquamirae:terrible_boots anvil=protection\+unbreaking table=[1-9] :: lcAsk("aquamirae:terrible_boots")
+expect ^aquamirae:remnant_saber anvil=sharpness\+unbreaking table=[1-9] :: lcAsk("aquamirae:remnant_saber")
+expect ^botania:manasteel_helmet anvil=protection\+unbreaking table=[1-9] :: lcAsk("botania:manasteel_helmet")
+expect ^botania:manasteel_sword anvil=sharpness\+unbreaking table=[1-9] :: lcAsk("botania:manasteel_sword")
+expect ^botania:manasteel_pick anvil=efficiency\+unbreaking table=[1-9] :: lcAsk("botania:manasteel_pick")
+expect ^botania:livingwood_bow anvil=power\+unbreaking table=[1-9] :: lcAsk("botania:livingwood_bow")
+js server.execute(function(){var p=server.getPlayerList().getPlayers().get(0);var at=new (lcT("net.minecraft.core.BlockPos"))(0,149,2);p.openMenu(p.level().getBlockState(at).getMenuProvider(p.level(),at));p.containerMenu.getSlot(0).set(lcItem("aquamirae:terrible_helmet"));p.containerMenu.getSlot(1).set(lcBook("minecraft:protection"));p.containerMenu.broadcastChanges();}); "open"
+wait 20
+expect ^AnvilScreen result aquamirae:terrible_helmet$ :: mc.screen==null?"none":mc.screen.getClass().getSimpleName()+" result "+lcB.ITEM.getKey(mc.screen.getMenu().getSlot(2).getItem().getItem())
+shot enchant1201-anvil-aquamirae
+js server.execute(function(){var p=server.getPlayerList().getPlayers().get(0);p.containerMenu.getSlot(0).set(lcItem("botania:livingwood_bow"));p.containerMenu.getSlot(1).set(lcBook("minecraft:power"));p.containerMenu.broadcastChanges();}); "bow"
+wait 20
+expect ^AnvilScreen result botania:livingwood_bow$ :: mc.screen==null?"none":mc.screen.getClass().getSimpleName()+" result "+lcB.ITEM.getKey(mc.screen.getMenu().getSlot(2).getItem().getItem())
+shot enchant1201-anvil-botania
+js mc.player.closeContainer(); "closed"
+logabsent (aquamirae|botania) cannot run here
