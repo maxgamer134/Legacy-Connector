@@ -44,7 +44,7 @@ public final class OldAttributes1201 {
     }
 
     static AttributeSupplier defaults(LivingEntity entity, AttributeSupplier type, String version) {
-        if (type == null || version == null) return type;
+        if (type != null || version == null) return type;
         return DEFAULTS.computeIfAbsent(type, t -> new ConcurrentHashMap<>()).computeIfAbsent(entity.getClass(), c -> made(entity, type));
     }
 
