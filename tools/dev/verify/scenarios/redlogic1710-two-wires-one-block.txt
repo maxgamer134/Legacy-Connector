@@ -1,0 +1,48 @@
+# A block made of several parts, taken apart one part at a time: two RedLogic wires in one block place, on the floor and on the wall. Immibis Core does this with
+# hooks a 1.7.10 coremod puts into the breaking of a block on both sides (CoremodSitesBreaking). The first break has to take the wall wire alone, on the client as
+# on the server, and drop one wire; the world is saved and opened again; the second break takes the block. WIRES counts inventory and ground: nothing twice, nothing
+# lost. MASK: 1 the floor, 4 the wall, 0 no wire block. Covers of a microblock mod need that mod, which has no download for 1.7.10 we know of: not played here.
+#   SEARCH_EXTRA=<test jars> tools/dev/verify-client.sh redlogic1710-two-wires-one-block
+mods: 1.7.10 immibis-core-59.1.4
+mods: 1.7.10 redlogic-59.1.13
+world: minecraft:flat
+cmd /gamerule doMobSpawning false
+cmd /time set 6000
+cmd /fill -4 148 -4 4 148 4 minecraft:bedrock
+cmd /fill -4 149 -4 4 154 4 minecraft:air
+cmd /fill -4 149 -2 4 152 -2 minecraft:bedrock
+cmd /gamemode survival @s
+cmd /tp @s 0.5 149 0.5 180 36.7
+wait 40
+js BP=Java.type('net.minecraft.core.BlockPos'); IT=Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM; LW=Java.type('legacyconnector.v1_7_10.net.minecraft.world.World'); WB=Java.type('mods.immibis.redlogic.RedLogicMod').wire; onServer=function(f){return ''+server.submit(new (Java.type('java.util.function.Supplier'))({get: function(){try{return f(server.overworld(),server.getPlayerList().getPlayers().get(0));}catch(e){return 'failed '+e;}}})).join();}; wireItem=function(s){return !s.isEmpty()&&(''+IT.getKey(s.getItem())).indexOf('redlogic')>=0;}; MASK=function(l){var w=LW.mcc$wrap(l);if(w.getBlock(0,149,-1)!==WB)return 0;var t=w.getTileEntity(0,149,-1);return t==null?'no tile':t.getSideMask();}; WIRES=function(l,p){var n=0,i=p.getInventory();for(var k=0;k<i.getContainerSize();k++)if(wireItem(i.getItem(k)))n+=i.getItem(k).getCount();var all=l.getEntitiesOfClass(Java.type('net.minecraft.world.entity.item.ItemEntity').class,new (Java.type('net.minecraft.world.phys.AABB'))(-8,140,-8,8,160,8));for(var k=0;k<all.size();k++)if(wireItem(all.get(k).getItem()))n+=all.get(k).getItem().getCount();return n;}; STATE=function(){return 'SERVER '+onServer(function(l,p){return MASK(l)+' WIRES '+WIRES(l,p);})+' CLIENT '+MASK(mc.level);}; 'ready'
+expect ^GIVEN 8$ :: 'GIVEN '+onServer(function(l,p){var W=Java.type('legacyconnector.v1_7_10.net.minecraft.item.ItemStack');p.getInventory().setItem(0,new W(WB,8,0).mcc$modern());p.inventoryMenu.broadcastChanges();return WIRES(l,p);})
+slot 0
+wait 10
+useat 0 148 -1
+wait 10
+expect ^SERVER 1 WIRES 7 CLIENT 1$ :: STATE()
+look 180 36.7
+use
+wait 10
+expect ^SERVER 5 WIRES 6 CLIENT 5$ :: STATE()
+shot redlogic1710-two-wires
+# half broken and let go: both wires stay
+attack 3
+wait 20
+expect ^SERVER 5 WIRES 6 CLIENT 5$ :: STATE()
+# the client is asked while the wire goes: it must never show the place empty
+js SEEN=[]; WATCH=new (Java.type('java.util.function.Consumer'))({accept: function(e){var m=''+MASK(mc.level);if(SEEN.indexOf(m)<0)SEEN.push(m);}}); Java.type('net.neoforged.neoforge.common.NeoForge').EVENT_BUS.addListener(Java.type('net.neoforged.bus.api.EventPriority').NORMAL,false,Java.type('net.neoforged.neoforge.client.event.ClientTickEvent$Post').class,WATCH); 'watching'
+attack 14
+wait 20
+expect ^SERVER 1 WIRES 7 CLIENT 1$ :: STATE()
+expect ^SEEN 5,1$ :: 'SEEN '+SEEN.join(',')
+shot redlogic1710-floor-wire-left
+reload
+wait 40
+expect ^SERVER 1 WIRES 7 CLIENT 1$ :: STATE()
+look 180 58.3
+wait 5
+attack 14
+wait 20
+expect ^SERVER 0 WIRES 8 CLIENT 0$ :: STATE()
+logabsent A coremod hook failed

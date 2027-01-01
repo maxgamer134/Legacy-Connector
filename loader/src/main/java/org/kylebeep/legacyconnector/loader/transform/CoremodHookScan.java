@@ -216,6 +216,7 @@ public final class CoremodHookScan {
         for (Change c : changes) {
             try {
                 for (CoremodHookDiscovery.Hook h : CoremodHookDiscovery.hooks(c.before(), c.after())) out.putIfAbsent(h.toString(), h);
+                for (CoremodHookDiscovery.Hook h : CoremodHookDiscovery.everyReturn(c.before(), c.after())) out.putIfAbsent(h.toString(), h);
             } catch (RuntimeException e) {
                 LOG.debug("Legacy Connector: the changes of {} to {} could not be read", c.transformer(), c.className(), e);
             }
