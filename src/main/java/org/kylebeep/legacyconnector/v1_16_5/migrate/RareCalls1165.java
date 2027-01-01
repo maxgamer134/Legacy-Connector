@@ -40,6 +40,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
@@ -54,17 +55,16 @@ import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.CommonHooks;
-import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.loot.IGlobalLootModifier;
 import net.neoforged.neoforge.event.EventHooks;
 import net.neoforged.neoforge.event.entity.EntityEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
-import net.neoforged.neoforge.event.level.block.CreateFluidSourceEvent;
 import org.kylebeep.legacyconnector.v1_16_5.world.Structures1165;
 import org.kylebeep.legacyconnector.v1_17_1.migrate.NamedTag1171;
 import org.kylebeep.legacyconnector.v1_17_1.migrate.Tag1171;
 import org.kylebeep.legacyconnector.v1_17_1.world.structure.StructureFeature1171;
 import org.kylebeep.legacyconnector.v1_19_2.migrate.PredicateBuilders1192;
+import org.kylebeep.legacyconnector.v1_20_1.migrate.ApiCompat;
 import org.kylebeep.legacyconnector.v1_20_1.migrate.LegacyComponentSerializer;
 import org.kylebeep.legacyconnector.v1_20_1.migrate.PredicateGaps1201;
 
@@ -186,8 +186,8 @@ public final class RareCalls1165 {
     }
 
     /**
-     * {@code SpawnLocationHelper.getSpawnPosInChunk(level, chunk, checkValid)}: the first column of the chunk a player can stand on; with the check only one
-     * whose ground is of the valid spawn blocks (1.16 asked the biome's top block, which 1.18 dropped; the block that lies there is that block).
+     * {@code SpawnLocationHelper.getSpawnPosInChunk(level, chunk, checkValid)}: the first column of the chunk with the biome's own top block in it, above
+     * which a player can stand; with the check only where that block is one of the valid spawn blocks.
      */
     @Nullable
     public static BlockPos spawnPosInChunk(ServerLevel level, ChunkPos chunk, boolean checkValid) {
@@ -206,14 +206,28 @@ public final class RareCalls1165 {
         int top = level.dimensionType().hasCeiling() ? level.getChunkSource().getGenerator().getSpawnHeight(level)
                 : in.getHeight(Heightmap.Types.MOTION_BLOCKING, x & 15, z & 15);
         if (top < level.getMinBuildHeight()) return null;
+        // 1.16 had one biome for the whole column: that of the surface
+        BlockState ground = org.kylebeep.legacyconnector.v1_16_5.world.BiomeTerrain1165.topOf(level.getBiome(new BlockPos(x, top, z)).value());
+        if (checkValid && ground != null && !ground.is(BlockTags.VALID_SPAWN)) return null;
         int surface = in.getHeight(Heightmap.Types.WORLD_SURFACE, x & 15, z & 15);
         if (surface <= top && surface > in.getHeight(Heightmap.Types.OCEAN_FLOOR, x & 15, z & 15)) return null;
+        return above(level, x, z, top + 1, ground, checkValid);
+    }
+
+    /**
+     * The place above the column's {@code ground}, looked for from {@code top} down to the first fluid. Null stands for a biome 1.16 had no top block for:
+     * there the first full face that no tree grew.
+     */
+    @Nullable
+    static BlockPos above(BlockGetter level, int x, int z, int top, @Nullable BlockState ground, boolean checkValid) {
         var at = new BlockPos.MutableBlockPos();
-        for (int y = top + 1; y >= level.getMinBuildHeight(); y--) {
+        for (int y = top; y >= level.getMinBuildHeight(); y--) {
             BlockState state = level.getBlockState(at.set(x, y, z));
             if (!state.getFluidState().isEmpty()) return null;
-            // 1.16 went on down to the ground below a tree
-            if (Block.isFaceFull(state.getCollisionShape(level, at), Direction.UP) && (!checkValid || state.is(BlockTags.VALID_SPAWN))) return at.above().immutable();
+            boolean found = ground != null ? state.equals(ground)
+                    : Block.isFaceFull(state.getCollisionShape(level, at), Direction.UP) && !state.is(BlockTags.LOGS) && !state.is(BlockTags.LEAVES)
+                            && (!checkValid || state.is(BlockTags.VALID_SPAWN));
+            if (found) return at.above().immutable();
         }
         return null;
     }
@@ -225,9 +239,7 @@ public final class RareCalls1165 {
 
     /** {@code ForgeEventFactory.canCreateFluidSource(level, pos, state, otherwise)}: {@code otherwise} unless a listener says something else. */
     public static boolean canCreateFluidSource(LevelReader level, BlockPos pos, BlockState state, boolean otherwise) {
-        if (!(level instanceof Level real)) return otherwise;
-        CreateFluidSourceEvent event = NeoForge.EVENT_BUS.post(new CreateFluidSourceEvent(real, pos, state));
-        return event.canConvert() == event.getVanillaResult() ? otherwise : event.canConvert();
+        return level instanceof Level real ? ApiCompat.canCreateFluidSource(real, pos, state, otherwise) : otherwise;
     }
 
     /** {@code ForgeHooks.onServerChatEvent(connection, raw, message)}: the message as the listeners leave it, null when one refused it. */

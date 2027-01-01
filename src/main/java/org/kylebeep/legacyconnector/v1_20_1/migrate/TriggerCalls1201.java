@@ -202,6 +202,8 @@ public final class TriggerCalls1201 {
     }
 
     public static PlayerPredicate.Builder setLookingAt(PlayerPredicate.Builder builder, EntityPredicate entity) {
+        // nothing asked: an empty predicate of today still wants an entity to be there
+        if (entity == null || entity.equals(EntityPredicate.Builder.entity().build())) return builder;
         return builder.setLookingAt(new EntityPredicate.Builder() {
             @Override
             public EntityPredicate build() {

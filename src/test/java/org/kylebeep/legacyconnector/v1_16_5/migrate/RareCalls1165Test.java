@@ -129,4 +129,71 @@ class RareCalls1165Test {
         assertTrue(RareCalls1165.canCreateFluidSource(null, net.minecraft.core.BlockPos.ZERO, Blocks.WATER.defaultBlockState(), true));
         assertFalse(RareCalls1165.canCreateFluidSource(null, net.minecraft.core.BlockPos.ZERO, Blocks.WATER.defaultBlockState(), false));
     }
+
+    /** A column of blocks from y 0 up. */
+    private static net.minecraft.world.level.BlockGetter column(net.minecraft.world.level.block.Block... blocks) {
+        return new net.minecraft.world.level.BlockGetter() {
+            @Override
+            public net.minecraft.world.level.block.entity.BlockEntity getBlockEntity(net.minecraft.core.BlockPos pos) {
+                return null;
+            }
+
+            @Override
+            public net.minecraft.world.level.block.state.BlockState getBlockState(net.minecraft.core.BlockPos pos) {
+                return (pos.getY() < blocks.length ? blocks[pos.getY()] : Blocks.AIR).defaultBlockState();
+            }
+
+            @Override
+            public net.minecraft.world.level.material.FluidState getFluidState(net.minecraft.core.BlockPos pos) {
+                return getBlockState(pos).getFluidState();
+            }
+
+            @Override
+            public int getHeight() {
+                return 16;
+            }
+
+            @Override
+            public int getMinBuildHeight() {
+                return 0;
+            }
+        };
+    }
+
+    private static Integer above(net.minecraft.world.level.BlockGetter column, net.minecraft.world.level.block.Block ground, boolean valid) {
+        var at = RareCalls1165.above(column, 0, 0, 8, ground == null ? null : ground.defaultBlockState(), valid);
+        return at == null ? null : at.getY();
+    }
+
+    /** 1.16.5's {@code SpawnLocationHelper}: down to the biome's own top block, whatever stands on it, with the check and without. */
+    @Test
+    void theSpawnIsOnTheGroundAndNotOnATree() {
+        var tree = column(Blocks.STONE, Blocks.DIRT, Blocks.GRASS_BLOCK, Blocks.OAK_LOG, Blocks.OAK_LOG, Blocks.OAK_LEAVES);
+        var blocks = net.minecraft.core.registries.BuiltInRegistries.BLOCK;
+        blocks.bindTags(java.util.Map.of(net.minecraft.tags.BlockTags.LOGS, List.of(Blocks.OAK_LOG.builtInRegistryHolder()),
+                net.minecraft.tags.BlockTags.LEAVES, List.of(Blocks.OAK_LEAVES.builtInRegistryHolder()),
+                net.minecraft.tags.BlockTags.VALID_SPAWN, List.of(Blocks.GRASS_BLOCK.builtInRegistryHolder())));
+        for (boolean valid : new boolean[] {false, true}) {
+            assertEquals(3, above(tree, Blocks.GRASS_BLOCK, valid));
+            assertEquals(3, above(tree, null, valid));
+        }
+        assertEquals(2, above(column(Blocks.SANDSTONE, Blocks.SAND, Blocks.CACTUS), Blocks.SAND, false));
+        assertNull(above(column(Blocks.GRASS_BLOCK, Blocks.WATER), Blocks.GRASS_BLOCK, false));
+        assertNull(above(column(Blocks.STONE, Blocks.STONE), Blocks.GRASS_BLOCK, false));
+        assertEquals(2, above(column(Blocks.STONE, Blocks.STONE), null, false));
+        assertNull(above(column(Blocks.STONE, Blocks.STONE), null, true));
+        blocks.resetTags();
+    }
+
+    @Test
+    void aBiomesTopBlockIsThatOf116() {
+        var tops = new java.util.TreeMap<String, net.minecraft.world.level.block.Block>();
+        for (String id : List.of("plains", "desert", "mushroom_fields", "badlands", "nether_wastes", "the_end", "meadow", "stony_peaks")) {
+            var top = org.kylebeep.legacyconnector.v1_16_5.world.BiomeTerrain1165.topOfId("minecraft:" + id);
+            if (top != null) tops.put(id, top.getBlock());
+        }
+        assertEquals(java.util.Map.of("plains", Blocks.GRASS_BLOCK, "desert", Blocks.SAND, "mushroom_fields", Blocks.MYCELIUM, "badlands", Blocks.RED_SAND,
+                "nether_wastes", Blocks.NETHERRACK, "the_end", Blocks.END_STONE), tops);
+        assertNull(org.kylebeep.legacyconnector.v1_16_5.world.BiomeTerrain1165.topOfId("amod:unknown"));
+    }
 }

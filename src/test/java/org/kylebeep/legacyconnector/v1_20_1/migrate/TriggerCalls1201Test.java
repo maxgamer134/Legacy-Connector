@@ -115,6 +115,10 @@ class TriggerCalls1201Test {
         assertEquals(Stats.JUMP, asked.stats().get(0).value().value());
         assertEquals(List.of(GameType.ADVENTURE), asked.gameType().types());
         assertEquals(Optional.of(pig), asked.lookingAt());
+        // nothing asked: the player need not look at anything
+        var anything = net.minecraft.advancements.critereon.EntityPredicate.Builder.entity().build();
+        assertTrue(TriggerCalls1201.setLookingAt(PlayerPredicate.Builder.player(), anything).build().lookingAt().isEmpty());
+        assertTrue(TriggerCalls1201.setLookingAt(PlayerPredicate.Builder.player(), null).build().lookingAt().isEmpty());
         var built = TriggerCalls1201.requirements(Advancement.Builder.advancement().addCriterion("a", PlayerTrigger.TriggerInstance.tick())
                 .addCriterion("b", PlayerTrigger.TriggerInstance.tick()), new String[][] {{"a", "b"}}).build(ResourceLocation.withDefaultNamespace("x"));
         assertEquals(List.of(List.of("a", "b")), built.value().requirements().requirements());
