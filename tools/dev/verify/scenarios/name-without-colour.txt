@@ -1,0 +1,53 @@
+# An old mod that reads a creature's tag, writes its name back without the colour and gives the tag to the creature takes the colour away, as in its own game;
+# one that leaves the name alone keeps it. 1.7.10, the Aether's phygs: the left one's name was written without its colour, the right one's was left alone.
+# The mod's part is done by the script, on the entity as the mod has it.
+# judge: names: the left name white, the right one red. names-again: the same after the world was opened again.
+# Control: the build before: the left name stays red.
+#   NOPERF=1 tools/dev/verify-client.sh name-without-colour
+# At the end, a chunk packet made by a mod holds the chunk as it was when it was made, and the client still shows the block set after that.
+# A packet with no section in it has no bytes of them (the class is asked in the running game).
+# A donkey with three diamonds in its chest is sent to the Nether by Ender Utilities' own teleport (1.7.10), which makes a mob of EntityList.getEntityString(entity)
+# and copies the data into it: the donkey arrives with its chest, and is there after the world was opened again. Control: a horse arrives, without them.
+mods: 1.7.10 enderutilities-1.7.10
+mods: 1.7.10 aether-1.7.10-v1.1.2.5.jar
+world: minecraft:flat
+failures: all
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set 6000
+cmd /fill -9 100 -3 9 100 9 minecraft:stone
+cmd /fill -9 101 9 9 106 9 minecraft:black_concrete
+cmd /tp @s 0.5 102 0.5 0 0
+js nwId=function(w){var i=Java.type('net.minecraft.core.registries.BuiltInRegistries').ENTITY_TYPE.keySet().iterator();while(i.hasNext()){var k=''+i.next();if(k.indexOf('aether')>=0&&k.endsWith(w))return k;}return 'none';}; 'ready'
+js nwMake=function(id,x,y){server.executeBlocking(function(){server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(),'summon '+id+' '+x+' '+y+' 6.5 '+"{CustomName:'{\"text\":\"Red\",\"color\":\"red\"}',CustomNameVisible:1b,NoAI:1b,NoGravity:1b,PersistenceRequired:1b,Rotation:[180f,0f]}");});return id;}; 'ready'
+js nwMake(nwId('phyg'),2.25,104)+' '+nwMake(nwId('phyg'),-1.25,104)
+wait 40
+js nwFind=function(l,x,y){var i=l.iterator();while(i.hasNext()){var e=i.next();if(e.getCustomName()!==null&&Math.abs(e.getX()-x)<1&&Math.abs(e.getY()-y)<1.5)return e;}return null;}; 'ready'
+js nwGive=function(x,y,name){var out='none';server.executeBlocking(function(){var v='v1_7_10',e=nwFind(server.overworld().getAllEntities(),x,y),o=Java.type('org.kylebeep.legacyconnector.'+v+'.bridge.EntityBridge').wrap(e),T=Java.type('legacyconnector.'+v+'.net.minecraft.nbt.NBTTagCompound'),t=new T();o.writeToNBT(t);out='got '+(''+t.getString('CustomName')).split('\u00a7').join('&');if(name!==null)t.setString('CustomName',name);o.readFromNBT(t);});return out;}; 'ready'
+expect ^got &cRed$ :: nwGive(2.25,104,'Red')
+expect ^got &cRed$ :: nwGive(-1.25,104,null)
+wait 20
+js nwName=function(x,y){var e=nwFind(mc.level.entitiesForRendering(),x,y);return e===null?'nobody':'NAME '+(''+Java.type('org.kylebeep.legacyconnector.core.LegacyText').of(e.getCustomName())).split('\u00a7').join('&');}; 'ready'
+shot names
+expect ^NAME &cRed$ :: nwName(-1.25,104)
+expect ^NAME Red$ :: nwName(2.25,104)
+cmd /execute in minecraft:the_nether run forceload add 0 0
+cmd /summon minecraft:donkey 5.5 101 -5.5 {NoAI:1b,NoGravity:1b,Tame:1b,ChestedHorse:1b}
+cmd /item replace entity @e[type=minecraft:donkey] horse.0 with minecraft:diamond 3
+wait 20
+js nwAt=function(t){var l=server.getLevel(Java.type('net.minecraft.world.level.Level').NETHER),n=[],i=l.getAllEntities().iterator();while(i.hasNext()){var e=i.next();if((''+Java.type('net.minecraft.core.registries.BuiltInRegistries').ENTITY_TYPE.getKey(e.getType()))==t)n.push(e);}return n;}; 'ready'
+expect ^SENT true$ :: (function(){var r=['nothing'];server.executeBlocking(function(){try{r[0]=(function(){var i=server.overworld().getAllEntities().iterator(),d=null;while(i.hasNext()){var e=i.next();if(e.getType()==Java.type('net.minecraft.world.entity.EntityType').DONKEY)d=e;}return 'SENT '+(Java.type('fi.dy.masa.enderutilities.util.teleport.TeleportEntity').teleportEntity(Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge').wrap(d),4.5,130.0,4.5,-1,false,false)!==null);})();}catch(e){r[0]='error '+e;}});return ''+r[0];})()
+expect within 30 ^NETHER donkey 1 horse 0 CHEST minecraft:diamond 3$ :: (function(){var r=['nothing'];server.executeBlocking(function(){try{r[0]=(function(){var d=nwAt('minecraft:donkey');return 'NETHER donkey '+d.length+' horse '+nwAt('minecraft:horse').length+' CHEST '+d.map(function(e){var s=e.getSlot(500).get();return Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.getKey(s.getItem())+' '+s.getCount();}).join(' ');})();}catch(e){r[0]='error '+e;}});return ''+r[0];})()
+reload
+wait 60
+shot names-again
+expect ^NAME &cRed$ :: nwName(-1.25,104)
+expect ^NAME Red$ :: nwName(2.25,104)
+expect within 30 ^NETHER donkey 1 horse 0 CHEST minecraft:diamond 3$ :: (function(){var r=['nothing'];server.executeBlocking(function(){try{r[0]=(function(){var d=nwAt('minecraft:donkey');return 'NETHER donkey '+d.length+' horse '+nwAt('minecraft:horse').length+' CHEST '+d.map(function(e){var s=e.getSlot(500).get();return Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.getKey(s.getItem())+' '+s.getCount();}).join(' ');})();}catch(e){r[0]='error '+e;}});return ''+r[0];})()
+# the carts with a spawner and a command block have their names of 1.7.10, and are made by them
+expect ^CARTS MinecartSpawner minecraft:spawner_minecart MinecartCommandBlock minecraft:command_block_minecart$ :: (function(){var r=['nothing'];server.executeBlocking(function(){try{r[0]=(function(){var l=server.overworld(),E=Java.type('net.minecraft.world.entity.EntityType'),L=Java.type('legacyconnector.v1_7_10.net.minecraft.entity.EntityList'),W=Java.type('legacyconnector.v1_7_10.net.minecraft.world.World').mcc$wrap(l),B=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge');return 'CARTS '+[E.SPAWNER_MINECART,E.COMMAND_BLOCK_MINECART].map(function(t){var n=L.getEntityString(B.wrap(t.create(l)));return n+' '+Java.type('net.minecraft.core.registries.BuiltInRegistries').ENTITY_TYPE.getKey(L.createEntityByName(n,W).mcc$entity.getType());}).join(' ');})();}catch(e){r[0]='error '+e;}});return ''+r[0];})()
+# the chunk packets
+expect ^PACKET one true false many true false$ :: (function(){var r=['nothing'];server.executeBlocking(function(){try{var l=server.overworld(),B=Java.type('net.minecraft.core.BlockPos'),K=Java.type('net.minecraft.world.level.block.Blocks');r[0]=(function(l,put){var W=Java.type('legacyconnector.v1_7_10.net.minecraft.world.World').mcc$wrap(l),Q='legacyconnector.v1_7_10.net.minecraft.network.play.server.',P=Java.type(Q+'S21PacketChunkData'),M=Java.type(Q+'S26PacketMapChunkBulk'),A=Java.type('java.util.Arrays'),c=W.getChunkFromChunkCoords(0,0),L=Java.type('java.util.List').of(c);var one=new P(c,true,65535),many=new M(L),was=new P(c,true,65535).func_149272_d();put('DIAMOND_BLOCK');var now=new P(c,true,65535).func_149272_d(),t=function(x){return A.equals(x,was)+' '+A.equals(x,now);},out='PACKET one '+t(one.func_149272_d())+' many '+t(many.func_149256_c(0));var E=Java.type('legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayerMP');E.mcc$get$playerNetServerHandler(Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge').wrap(server.getPlayerList().getPlayers().get(0))).sendPacket(one);return out;})(l,function(k){l.setBlockAndUpdate(new B(2,101,8),K[k].defaultBlockState());});}catch(e){r[0]='error '+e;}});return ''+r[0];})()
+wait 20
+expect ^SEEN Block.minecraft:diamond_block.$ :: 'SEEN '+mc.level.getBlockState(new (Java.type('net.minecraft.core.BlockPos'))(2,101,8)).getBlock()
+expect ^EMPTY length 0 bytes 17$ :: (function(){var r=['nothing'];server.executeBlocking(function(){try{r[0]=(function(){var W=Java.type('legacyconnector.v1_7_10.net.minecraft.world.World').mcc$wrap(server.overworld()),P=Java.type('legacyconnector.v1_7_10.net.minecraft.network.play.server.S21PacketChunkData'),b=new (Java.type('legacyconnector.v1_7_10.net.minecraft.network.PacketBuffer'))(Java.type('io.netty.buffer.Unpooled').buffer());new P(W.getChunkFromChunkCoords(0,0),false,0).writePacketData(b);return 'EMPTY length '+b.getInt(13)+' bytes '+b.readableBytes();})();}catch(e){r[0]='error '+e;}});return ''+r[0];})()

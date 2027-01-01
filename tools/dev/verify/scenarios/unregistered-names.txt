@@ -1,0 +1,62 @@
+# The name an old mod gets for a creature it catches, and whether the creature comes back from it: Cyclic's magic net (1.12.2) asks EntityList.getKey(entity.getClass()),
+#   MineFactory Reloaded's safari net (1.7.10) EntityList.getEntityString(entity). An allay is a mob neither game had: its view has a class it shares with others.
+#   One of each is caught, the world is saved and opened again, the creatures are let out, and it is opened once more: none is lost, neither is the rat nobody caught.
+# Control: the build before: Cyclic's net names the allay after the view's class, and no allay comes out of it; the id a mod writes for the piglin is today's.
+#   NOPERF=1 tools/dev/verify-client.sh unregistered-names
+mods: 1.12.2 Cyclic-1.12.2-1.20.14
+mods: 1.12.2 rats-3.2.14-1.12.2
+mods: 1.12.2 llibrary-1.7.20-1.12.2
+mods: 1.7.10 MineFactoryReloaded-[1.7.10]2.8.2B1-201
+mods: 1.7.10 CoFHCore
+world: minecraft:flat
+failures: all
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set 6000
+cmd /difficulty normal
+cmd /gamemode survival @s
+cmd /effect give @s minecraft:resistance infinite 4 true
+cmd /fill -12 100 -12 12 100 12 minecraft:stone
+cmd /tp @s 0.5 101 -8.5 0 10
+js unSrv=function(f){var r=['nothing'];server.executeBlocking(function(){try{r[0]=f(server.overworld());}catch(e){r[0]='error '+e;}});return ''+r[0];}; 'ready'
+js unE=function(l,t){var n=[],i=l.getAllEntities().iterator();while(i.hasNext()){var e=i.next();if((''+Java.type('net.minecraft.core.registries.BuiltInRegistries').ENTITY_TYPE.getKey(e.getType()))==t)n.push(e);}return n;}; 'ready'
+js un12=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122'); un7=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge'); unS12=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122'); 'ready'
+js unNets=function(){return unSrv(function(l){var n=[];unE(l,'minecraft:item').forEach(function(e){var t=unS12.fromModern(e.getItem()).getTagCompound();if(t!==null&&t.hasKey('id'))n.push(''+t.getString('id'));});return 'NETS '+n.sort().join(' ');});}; 'ready'
+js unSafari=function(){return unSrv(function(l){var n=[],v=server.getPlayerList().getPlayers().get(0).getInventory(),S=Java.type('legacyconnector.v1_7_10.net.minecraft.item.ItemStack');for(var k=0;k<v.getContainerSize();k++){var s=v.getItem(k);if((''+Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.getKey(s.getItem())).indexOf('safarinet')>=0){var t=S.mcc$wrap(s).getTagCompound();n.push(t===null?'empty':''+t.getString('id'));}}return 'SAFARI '+n.sort().join(' ');});}; 'ready'
+js unCount=function(){return unSrv(function(l){return 'HERE allay '+unE(l,'minecraft:allay').length+' piglin '+unE(l,'minecraft:zombified_piglin').length+' rat '+unE(l,'rats:rat').length;});}; 'ready'
+cmd /summon minecraft:allay 8.5 101 4.5 {NoAI:1b,NoGravity:1b,PersistenceRequired:1b,Tags:["c12"]}
+cmd /summon minecraft:zombified_piglin 4.5 101 4.5 {NoAI:1b,PersistenceRequired:1b,Tags:["c12"]}
+cmd /summon rats:rat 0.5 101 4.5 {NoAI:1b,PersistenceRequired:1b,Tags:["c12"]}
+cmd /summon minecraft:allay -4.5 101 4.5 {NoAI:1b,NoGravity:1b,PersistenceRequired:1b,Tags:["c7"]}
+cmd /summon minecraft:zombified_piglin -6.5 101 4.5 {NoAI:1b,PersistenceRequired:1b,Tags:["c7"]}
+cmd /summon rats:rat -9.5 101 4.5 {NoAI:1b,PersistenceRequired:1b}
+wait 40
+shot before
+expect ^HERE allay 2 piglin 2 rat 2$ :: unCount()
+# the id a mod gets with the creature's data
+expect ^WRITES minecraft:zombie_pigman PigZombie$ :: unSrv(function(l){var e=unE(l,'minecraft:zombified_piglin')[0],N=Java.type('legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound'),M=Java.type('legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound'),a=new N(),b=new M();un12.wrap(e).writeToNBTOptional(a);un7.wrap(e).writeToNBTOptional(b);return 'WRITES '+a.getString('id')+' '+b.getString('id');})
+# Cyclic's net, thrown from above on each of the three
+js unSrv(function(l){var W=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122').wrap(l),T=Java.type('com.lothrazar.cyclicmagic.item.mobcapture.EntityMagicNetEmpty'),n=0;['minecraft:allay','minecraft:zombified_piglin','rats:rat'].forEach(function(t){unE(l,t).forEach(function(e){if(e.getTags().contains('c12')){W.spawnEntity(new T(W,e.getX(),e.getY()+e.getBbHeight()+1.5,e.getZ()));n++;}});});return 'threw '+n;})
+wait 60
+shot caught
+expect ^NETS minecraft:allay minecraft:zombie_pigman rats:rat$ :: unNets()
+# the safari net, used on the other two
+js unSrv(function(l){var R=Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM,i=R.keySet().iterator(),id=null;while(i.hasNext()){var k=''+i.next();if(k.indexOf('safarinet')>=0&&k.indexOf('reusable')>=0)id=k;}var p=server.getPlayerList().getPlayers().get(0),I=Java.type('net.minecraft.world.item.ItemStack'),H=Java.type('net.minecraft.world.InteractionHand').MAIN_HAND,out=''+id;['minecraft:allay','minecraft:zombified_piglin'].forEach(function(t){unE(l,t).forEach(function(e){if(e.getTags().contains('c7')){p.setItemInHand(H,new I(R.get(Java.type('net.minecraft.resources.ResourceLocation').parse(id))));out+=' '+p.interactOn(e,H);var s=p.getItemInHand(H);p.setItemInHand(H,I.EMPTY);if(!s.isEmpty())p.getInventory().add(s);}});});return out;})
+wait 10
+expect ^SAFARI PigZombie allay$ :: unSafari()
+expect ^HERE allay 0 piglin 0 rat 1$ :: unCount()
+reload
+wait 60
+expect ^NETS minecraft:allay minecraft:zombie_pigman rats:rat$ :: unNets()
+expect ^SAFARI PigZombie allay$ :: unSafari()
+expect ^HERE allay 0 piglin 0 rat 1$ :: unCount()
+# all let out again: Cyclic's full net falls on the ground, the safari net is used on the floor
+js unSrv(function(l){var W=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122').wrap(l),T=Java.type('com.lothrazar.cyclicmagic.item.mobcapture.EntityMagicNetFull'),n=0;unE(l,'minecraft:item').forEach(function(e){var s=unS12.fromModern(e.getItem()),t=s.getTagCompound();if(t!==null&&t.hasKey('id')){var b=new T(W,e.getX(),103,e.getZ());b.setCaptured(s.copy());W.spawnEntity(b);e.discard();n++;}});return 'threw '+n;})
+js unSrv(function(l){var p=server.getPlayerList().getPlayers().get(0),v=p.getInventory(),H=Java.type('net.minecraft.world.InteractionHand').MAIN_HAND,x=-4,out='used';for(var k=0;k<v.getContainerSize();k++){var s=v.getItem(k);if((''+Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.getKey(s.getItem())).indexOf('safarinet')>=0){v.setItem(k,Java.type('net.minecraft.world.item.ItemStack').EMPTY);p.setItemInHand(H,s);var P=new (Java.type('net.minecraft.core.BlockPos'))(x,100,-4),V=new (Java.type('net.minecraft.world.phys.Vec3'))(x+0.5,101,-3.5);out+=' '+p.gameMode.useItemOn(p,l,p.getItemInHand(H),H,new (Java.type('net.minecraft.world.phys.BlockHitResult'))(V,Java.type('net.minecraft.core.Direction').UP,P,false));var q=p.getItemInHand(H);p.setItemInHand(H,Java.type('net.minecraft.world.item.ItemStack').EMPTY);p.drop(q,false);x-=3;}}return out;})
+wait 40
+expect ^HERE allay 2 piglin 2 rat 2$ :: unCount()
+shot back
+reload
+wait 60
+expect ^HERE allay 2 piglin 2 rat 2$ :: unCount()
+shot again
