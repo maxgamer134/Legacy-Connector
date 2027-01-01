@@ -1,0 +1,40 @@
+# Aether (1.12.2): what is ridden below the land falls into the overworld; the mod moves that very mob (transferEntityToWorld) and, when a player rode it,
+# the player after it. There is one of each afterwards, with its name and health, also after the world was left and opened again. Before that the
+# first animals of new chunks, which the mod's generator asks the old spawner for with its own biome.
+# judge: a sheepuff with the name lcmount stands or floats before the player in the overworld; the second picture is after the restart.
+mods: 1.12.2 aether-1.12.2
+world: minecraft:flat
+player: falls
+failures: all
+cmd /gamemode creative @s
+cmd /difficulty easy
+cmd /gamerule doMobSpawning false
+wait 20
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/carried-entity.js").normalize().toAbsolutePath())); "loaded"
+expect ^forced$ :: ceForced()
+expect ^in true$ :: ceIn()
+wait 100
+expect ^animals [1-9][0-9]* stuck [0-9]+ :: ceNewChunks(40, 40, 12)
+expect ^ridden true$ :: ceRideMob()
+wait 40
+expect ^lcalone overworld=1 lcalone health=3(\.0)? alive=true$ :: ceCount('lcalone')
+expect ^ridden true$ :: ceRideSelf()
+wait 100
+expect ^lcmount overworld=1 lcmount health=3(\.0)? alive=true$ :: ceCount('lcmount')
+expect ^player in overworld rides true :: ceRider()
+shot aether1122-carried
+expect ^saved$ :: ceSave()
+restart
+wait 100
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/carried-entity.js").normalize().toAbsolutePath())); "loaded"
+expect ^lcalone overworld=1 lcalone health=3(\.0)? alive=true$ :: ceCount('lcalone')
+expect ^lcmount overworld=1 lcmount health=3(\.0)? alive=true$ :: ceCount('lcmount')
+shot aether1122-carried-again
+# the same fall without a mount, to tell the mount's part in it
+expect ^dropped$ :: ceDrop(false)
+wait 60
+expect ^client overworld .*server overworld :: ceWhere()
+expect ^dropped$ :: ceDrop(true)
+wait 60
+expect ^client overworld .*server overworld .*mayfly false :: ceWhere()
+
