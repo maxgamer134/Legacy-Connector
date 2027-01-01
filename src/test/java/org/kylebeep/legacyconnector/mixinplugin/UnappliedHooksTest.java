@@ -47,6 +47,22 @@ class UnappliedHooksTest {
         assertEquals("examplemod$faster", UnappliedHooks.plain(lost.get(0)[3]));
     }
 
+    /** A handler the run time asks at the modern game's place is no loss, though the layer's old class never calls it; another one of the same mixin is. */
+    @Test
+    void oneTheRunTimeAsksIsNotLost() {
+        List<String> rows = List.of("net/minecraft/client/renderer/EntityRenderer.func_78474_d(F)V#replace:canRain()Z\texamplemod/mixin/RainMixin\tmod$noRain\t()Z\t184",
+                "net/minecraft/client/renderer/RenderGlobal.func_174976_a(FI)V#replace:sunset()[F\texamplemod/mixin/RainMixin\tat$noSunset\t()[F\t184");
+        assertEquals(true, UnappliedHooks.carried(hook("examplemod.mixin.RainMixin", "examplemod$mod$noRain"), rows));
+        assertEquals(true, UnappliedHooks.carried(hook("examplemod.mixin.RainMixin", "examplemod$noSunset$mcc1122call"), rows));
+        assertEquals(false, UnappliedHooks.carried(hook("examplemod.mixin.RainMixin", "examplemod$mod$noSnow"), rows));
+        assertEquals(false, UnappliedHooks.carried(hook("examplemod.mixin.OtherMixin", "examplemod$mod$noRain"), rows));
+        assertEquals(false, UnappliedHooks.carried(hook("examplemod.mixin.RainMixin", "examplemod$mod$noRain"), List.of()));
+    }
+
+    private static String[] hook(String mixin, String handler) {
+        return new String[] {"examplemod.mixins.json", mixin, "layer/EntityRenderer", handler, "redirect$zza000$" + handler};
+    }
+
     @Test
     void oneAlreadyToldIsNotCountedTwice() {
         int before = UnappliedHooks.LOST.size();

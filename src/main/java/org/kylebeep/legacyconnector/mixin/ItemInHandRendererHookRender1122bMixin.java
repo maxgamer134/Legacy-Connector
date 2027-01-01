@@ -31,4 +31,13 @@ public abstract class ItemInHandRendererHookRender1122bMixin {
         return org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesR8A1122.EMPTY_HAND.listed()
                 ? org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesR8A1122.emptyHandDrawn(mainHand, mainHandItem) : mainHand;
     }
+
+    /** Coremod hook site (generic, {@code CoremodSitesR8A1122.REEQUIP}): whether a hand goes down, asked for the main hand and for the off hand. */
+    @WrapOperation(method = "tick", at = @At(value = "INVOKE", target = "Lnet/neoforged/neoforge/client/ClientHooks;shouldCauseReequipAnimation("
+            + "Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/ItemStack;I)Z"), require = 0)
+    private boolean legacyconnector$coremodReequip(net.minecraft.world.item.ItemStack shown, net.minecraft.world.item.ItemStack held, int slot, Operation<Boolean> original) {
+        Boolean said = org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesR8A1122.REEQUIP.listed()
+                ? org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesR8A1122.reequip(shown, held, slot) : null;
+        return said != null ? said : original.call(shown, held, slot);
+    }
 }

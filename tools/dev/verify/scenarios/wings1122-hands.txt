@@ -1,0 +1,63 @@
+# #928, Wings 1.1.6 (1.12.2): with empty hands both bare arms stood in the picture. The mod's coremod replaces ForgeHooksClient.shouldCauseReequipAnimation (two empty
+# stacks: the off hand goes down) and lets ItemRenderer draw an empty off hand (shown while the player flies with wings).
+# judge: hands-empty, -again, -armour and -reopened: ONE bare arm, at the right; hands-sword: the sword only; hands-both: sword right, torch left; hands-map: the map held in both
+# hands; hands-flying: two bare arms; hands-landed: one arm again.
+failures: all
+mods: 1.12.2 wings-1.1.6-1.12.2
+mods: 1.12.2 llibrary-1.7.20-1.12.2
+world: minecraft:flat
+cmd /gamerule doMobSpawning false
+cmd /gamerule sendCommandFeedback false
+cmd /fill -6 148 -6 6 148 14 minecraft:stone
+cmd /tp @s 0.5 149 0.5 0 0
+cmd /gamemode survival @s
+cmd /clear @s
+slot 0
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/real1122.js").normalize().toAbsolutePath())); "loaded"
+expect ^function$ :: typeof R.client
+js HA={};HA.f=function(n){var c=Java.type("net.minecraft.client.renderer.ItemInHandRenderer").class.getDeclaredField(n);c.setAccessible(true);return c.get(mc.gameRenderer.itemInHandRenderer);};HA.say=function(){var r="HANDS "+R.client(function(){return "main "+HA.f("mainHandHeight")+" off "+HA.f("offHandHeight")+" shown "+HA.f("mainHandItem").getItem()+" "+HA.f("offHandItem").getItem();});log.info(r);return r;};"ready"
+js HA.flight=function(p){return R.type("me.paulf.wings.server.flight.Flights").get(Java.type("org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122").wrap(p));};HA.fly=function(on){return R.onServer(function(p){HA.flight(p).setIsFlying(on,R.type("me.paulf.wings.server.flight.Flight$PlayerSet").ofAll());return "fly "+HA.flight(p).isFlying();});};HA.amount=function(){var r="FLYING "+(HA.flight(mc.player).getFlyingAmount(1)>0);log.info(r);return r;};"ready"
+wait 30
+expect ^HANDS main 1(\.0)? off 0(\.0)? shown .*air .*air$ :: HA.say()
+shot hands-empty
+cmd /item replace entity @s hotbar.0 with minecraft:iron_sword
+wait 30
+expect ^HANDS main 1(\.0)? off 0(\.0)? shown .*iron_sword .*air$ :: HA.say()
+shot hands-sword
+cmd /item replace entity @s weapon.offhand with minecraft:torch
+wait 30
+expect ^HANDS main 1(\.0)? off 1(\.0)? shown .*iron_sword .*torch$ :: HA.say()
+shot hands-both
+cmd /item replace entity @s weapon.offhand with minecraft:air
+slot 3
+wait 30
+expect ^HANDS main 1(\.0)? off 0(\.0)? shown .*air .*air$ :: HA.say()
+shot hands-again
+cmd /item replace entity @s hotbar.4 with minecraft:filled_map
+slot 4
+wait 30
+expect ^HANDS main 1(\.0)? off 0(\.0)? shown .*filled_map .*air$ :: HA.say()
+shot hands-map
+slot 3
+cmd /item replace entity @s armor.chest with wings:angel_wings
+cmd /item replace entity @s armor.legs with minecraft:iron_leggings
+wait 30
+expect ^HANDS main 1(\.0)? off 0(\.0)? shown .*air .*air$ :: HA.say()
+shot hands-armour
+expect ^fly true$ :: HA.fly(true)
+wait 30
+expect ^FLYING true$ :: HA.amount()
+expect ^HANDS main 1(\.0)? off 0(\.0)? shown .*air .*air$ :: HA.say()
+shot hands-flying
+expect ^fly false$ :: HA.fly(false)
+wait 60
+expect ^FLYING false$ :: HA.amount()
+shot hands-landed
+restart
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/real1122.js").normalize().toAbsolutePath())); "loaded"
+expect ^function$ :: typeof R.client
+js HA={};HA.f=function(n){var c=Java.type("net.minecraft.client.renderer.ItemInHandRenderer").class.getDeclaredField(n);c.setAccessible(true);return c.get(mc.gameRenderer.itemInHandRenderer);};HA.say=function(){var r="HANDS "+R.client(function(){return "main "+HA.f("mainHandHeight")+" off "+HA.f("offHandHeight")+" shown "+HA.f("mainHandItem").getItem()+" "+HA.f("offHandItem").getItem();});log.info(r);return r;};"ready"
+js HA.flight=function(p){return R.type("me.paulf.wings.server.flight.Flights").get(Java.type("org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122").wrap(p));};HA.fly=function(on){return R.onServer(function(p){HA.flight(p).setIsFlying(on,R.type("me.paulf.wings.server.flight.Flight$PlayerSet").ofAll());return "fly "+HA.flight(p).isFlying();});};HA.amount=function(){var r="FLYING "+(HA.flight(mc.player).getFlyingAmount(1)>0);log.info(r);return r;};"ready"
+wait 30
+expect ^HANDS main 1(\.0)? off 0(\.0)? shown .*air .*air$ :: HA.say()
+shot hands-reopened

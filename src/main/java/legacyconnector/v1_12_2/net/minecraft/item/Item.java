@@ -751,7 +751,16 @@ public class Item extends IForgeRegistryEntry.Impl<Item> {
         return true;
     }
 
+    /**
+     * Forge: whether a changed stack in hand goes down and comes up again. An item without an answer of its own, also one of the game or of a modern mod,
+     * answers as today's item does, so asking through this method (a coremod's hook does) and asking the modern item are the same.
+     */
     public boolean shouldCauseReequipAnimation(ItemStack oldStack, ItemStack newStack, boolean slotChanged) {
+        var shown = org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.toModernLive(oldStack);
+        if (!shown.isEmpty() && !(shown.getItem() instanceof org.kylebeep.legacyconnector.util.HeldStackSwap.Hosted hosted && hosted.legacyconnector$ownReequipHook())) {
+            var held = oldStack == newStack ? shown : org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.toModernLive(newStack);
+            return shown.getItem().shouldCauseReequipAnimation(shown, held, slotChanged);
+        }
         return slotChanged || !ItemStack.areItemStacksEqual(oldStack, newStack);
     }
 

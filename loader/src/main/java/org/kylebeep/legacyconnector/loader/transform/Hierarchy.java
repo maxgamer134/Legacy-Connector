@@ -211,12 +211,26 @@ public final class Hierarchy {
 
     private Optional<ClassInfo> loadLibrary(String name) {
         if (libraries == null) return Optional.empty();
-        try (InputStream in = libraries.getResourceAsStream(name + ".class")) {
+        try (InputStream in = libraryClass(libraries, ModuleLayer.boot(), name)) {
             if (in == null) return Optional.empty();
             return Optional.of(ShimIndexGenerator.read(new ClassReader(in)));
         } catch (IOException | RuntimeException e) {
             return Optional.empty();
         }
+    }
+
+    /**
+     * The class file of a library, null when there is none. The game's module loader looks in its own layers and then only in the JDK's platform loader,
+     * so the modules the game is started with (ASM) are asked by themselves: every coremod's {@code new ClassNode()} counted as unresolved without them.
+     * Only named modules: the launcher's class path can hold the unpatched game.
+     */
+    static InputStream libraryClass(ClassLoader libraries, ModuleLayer boot, String name) throws IOException {
+        InputStream in = libraries.getResourceAsStream(name + ".class");
+        int slash = name.lastIndexOf('/');
+        if (in != null || slash < 0) return in;
+        String pkg = name.substring(0, slash).replace('/', '.');
+        for (Module m : boot.modules()) if (m.getPackages().contains(pkg)) return m.getResourceAsStream(name + ".class");
+        return null;
     }
 
     public enum Lookup { FOUND, MISSING_MEMBER, MISSING_CLASS, UNKNOWN }

@@ -20,6 +20,7 @@ import org.kylebeep.legacyconnector.loader.EmbeddedJar;
 import org.kylebeep.legacyconnector.loader.LegacyJar;
 import org.kylebeep.legacyconnector.loader.LegacyVersion;
 import org.objectweb.asm.ClassWriter;
+import org.objectweb.asm.Label;
 import org.objectweb.asm.Opcodes;
 
 /**
@@ -101,10 +102,14 @@ class ForgeClassNamesTest {
     }
 
     private LegacyCoreModTransformers coremod(LegacyVersion version, String target, String inJar, String srg) throws Exception {
+        return coremod(version, TRANSFORMER.formatted(target.replace('/', '.'), inJar, srg));
+    }
+
+    private LegacyCoreModTransformers coremod(LegacyVersion version, String source) throws Exception {
         Path api = temp.resolve("api.jar"), classes = Files.createDirectories(temp.resolve("classes"));
         EmbeddedJar.find("/META-INF/legacyconnector/coremod-api/" + version.id()).extract(api);
         Path plugin = Files.writeString(temp.resolve("Plugin.java"), PLUGIN.formatted(version == LegacyVersion.V1_7_10 ? "cpw.mods" : "net.minecraftforge"));
-        Path transformer = Files.writeString(temp.resolve("Transformer.java"), TRANSFORMER.formatted(target.replace('/', '.'), inJar, srg));
+        Path transformer = Files.writeString(temp.resolve("Transformer.java"), source);
         var compiler = ToolProvider.getSystemJavaCompiler();
         assertNotNull(compiler);
         assertEquals(0, compiler.run(null, null, null, "-proc:none", "-nowarn", "-cp", api + File.pathSeparator + System.getProperty("java.class.path"),
@@ -129,6 +134,8 @@ class ForgeClassNamesTest {
                 + "|saplingGrowTree(Lnet/minecraft/world/World;Ljava/util/Random;III)Z",
         "1.12.2|net/minecraftforge/event/terraingen/TerrainGen|java/lang/Object|saplingGrowTree|(Lamu;Ljava/util/Random;Let;)Z"
                 + "|saplingGrowTree(Lnet/minecraft/world/World;Ljava/util/Random;Lnet/minecraft/util/math/BlockPos;)Z",
+        "1.12.2|net/minecraftforge/client/ForgeHooksClient|java/lang/Object|shouldCauseReequipAnimation|(Laip;Laip;I)Z"
+                + "|shouldCauseReequipAnimation(Lnet/minecraft/item/ItemStack;Lnet/minecraft/item/ItemStack;I)Z",
         "1.12.2|net/minecraftforge/fml/client/SplashProgress|java/lang/Object|getHex|(Ljava/lang/String;I)I|getHex(Ljava/lang/String;I)I"})
     void aHookInForgesOwnClassHasTheKeyItsPlaceAsksFor(String mc, String type, String above, String method, String desc, String key) throws Exception {
         LegacyVersion version = mc.equals("1.7.10") ? LegacyVersion.V1_7_10 : LegacyVersion.V1_12_2;
@@ -140,5 +147,105 @@ class ForgeClassNamesTest {
         List<String> keys = Files.exists(list) ? Files.readAllLines(list).stream().filter(l -> l.contains("\tmod/Hooks\t")).map(l -> l.substring(0, l.indexOf('\t'))).toList() : List.of();
         // no key: a class of Forge's without a place is not shown
         assertEquals(key == null ? List.of() : List.of(type + "." + key + "#tail"), keys);
+    }
+
+    /** ForgeHooksClient.shouldCauseReequipAnimation instruction by instruction as Forge 1.12.2's jar has it (obfuscated names: aip = ItemStack, ain = Item). */
+    private static byte[] reequip() {
+        ClassWriter w = new ClassWriter(0);
+        w.visit(Opcodes.V1_6, Opcodes.ACC_PUBLIC, HOOKS_CLIENT, null, "java/lang/Object", null);
+        w.visitField(Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC, "slotMainHand", "I", null, null).visitEnd();
+        var m = w.visitMethod(Opcodes.ACC_PUBLIC | Opcodes.ACC_STATIC, "shouldCauseReequipAnimation", "(Laip;Laip;I)Z", null, null);
+        Label one = new Label(), lowered = new Label(), both = new Label(), same = new Label(), stored = new Label(), ask = new Label();
+        m.visitCode();
+        m.visitVarInsn(Opcodes.ALOAD, 0);
+        m.visitMethodInsn(Opcodes.INVOKEVIRTUAL, "aip", "b", "()Z", false);
+        m.visitVarInsn(Opcodes.ISTORE, 3);
+        m.visitVarInsn(Opcodes.ALOAD, 1);
+        m.visitMethodInsn(Opcodes.INVOKEVIRTUAL, "aip", "b", "()Z", false);
+        m.visitVarInsn(Opcodes.ISTORE, 4);
+        m.visitVarInsn(Opcodes.ILOAD, 3);
+        m.visitJumpInsn(Opcodes.IFEQ, one);
+        m.visitVarInsn(Opcodes.ILOAD, 4);
+        m.visitJumpInsn(Opcodes.IFEQ, one);
+        m.visitInsn(Opcodes.ICONST_0);
+        m.visitInsn(Opcodes.IRETURN);
+        m.visitLabel(one);
+        m.visitVarInsn(Opcodes.ILOAD, 3);
+        m.visitJumpInsn(Opcodes.IFNE, lowered);
+        m.visitVarInsn(Opcodes.ILOAD, 4);
+        m.visitJumpInsn(Opcodes.IFEQ, both);
+        m.visitLabel(lowered);
+        m.visitInsn(Opcodes.ICONST_1);
+        m.visitInsn(Opcodes.IRETURN);
+        m.visitLabel(both);
+        m.visitInsn(Opcodes.ICONST_0);
+        m.visitVarInsn(Opcodes.ISTORE, 5);
+        m.visitVarInsn(Opcodes.ILOAD, 2);
+        m.visitInsn(Opcodes.ICONST_M1);
+        m.visitJumpInsn(Opcodes.IF_ICMPEQ, ask);
+        m.visitVarInsn(Opcodes.ILOAD, 2);
+        m.visitFieldInsn(Opcodes.GETSTATIC, HOOKS_CLIENT, "slotMainHand", "I");
+        m.visitJumpInsn(Opcodes.IF_ICMPEQ, same);
+        m.visitInsn(Opcodes.ICONST_1);
+        m.visitJumpInsn(Opcodes.GOTO, stored);
+        m.visitLabel(same);
+        m.visitInsn(Opcodes.ICONST_0);
+        m.visitLabel(stored);
+        m.visitVarInsn(Opcodes.ISTORE, 5);
+        m.visitVarInsn(Opcodes.ILOAD, 2);
+        m.visitFieldInsn(Opcodes.PUTSTATIC, HOOKS_CLIENT, "slotMainHand", "I");
+        m.visitLabel(ask);
+        m.visitVarInsn(Opcodes.ALOAD, 0);
+        m.visitMethodInsn(Opcodes.INVOKEVIRTUAL, "aip", "c", "()Lain;", false);
+        m.visitVarInsn(Opcodes.ALOAD, 0);
+        m.visitVarInsn(Opcodes.ALOAD, 1);
+        m.visitVarInsn(Opcodes.ILOAD, 5);
+        m.visitMethodInsn(Opcodes.INVOKEVIRTUAL, "ain", "shouldCauseReequipAnimation", "(Laip;Laip;Z)Z", false);
+        m.visitInsn(Opcodes.IRETURN);
+        m.visitMaxs(4, 6);
+        m.visitEnd();
+        w.visitEnd();
+        return w.toByteArray();
+    }
+
+    private static final String HOOKS_CLIENT = "net/minecraftforge/client/ForgeHooksClient";
+
+    /** A coremod that replaces the whole method by a call of its own is listed under the key CoremodSitesR8A1122.REEQUIP asks for. */
+    @org.junit.jupiter.api.Test
+    void theHandQuestionReplacedAsAWholeIsListed() throws Exception {
+        String whole = """
+                package my;
+                import org.objectweb.asm.*;
+                import org.objectweb.asm.tree.*;
+                public class Transformer implements net.minecraft.launchwrapper.IClassTransformer {
+                    public byte[] transform(String name, String shown, byte[] bytes) {
+                        if (bytes == null || !"net.minecraftforge.client.ForgeHooksClient".equals(shown)) return bytes;
+                        ClassNode c = new ClassNode();
+                        new ClassReader(bytes).accept(c, 0);
+                        for (Object o : c.methods) {
+                            MethodNode m = (MethodNode) o;
+                            if (!m.name.equals("shouldCauseReequipAnimation")) continue;
+                            m.instructions.clear();
+                            m.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0));
+                            m.instructions.add(new VarInsnNode(Opcodes.ALOAD, 1));
+                            m.instructions.add(new VarInsnNode(Opcodes.ILOAD, 2));
+                            m.instructions.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "mod/Hooks", "hand", m.desc, false));
+                            m.instructions.add(new InsnNode(Opcodes.IRETURN));
+                        }
+                        ClassWriter w = new ClassWriter(ClassWriter.COMPUTE_MAXS);
+                        c.accept(w);
+                        return w.toByteArray();
+                    }
+                }
+                """;
+        Path forge = jar("forge.jar", Map.of(HOOKS_CLIENT, reequip())), client = jar("client.jar", Map.of("aip", type("aip", "java/lang/Object", 0, null, null)));
+        Path list = temp.resolve("coremod-hooks-1.12.2.txt");
+        CoremodHookScan.write(coremod(LegacyVersion.V1_12_2, whole), client, ForgeBinPatches.of(forge), list, "1.12.2");
+        List<String> lines = Files.readAllLines(list).stream().filter(l -> l.contains("\tmod/Hooks\t")).toList();
+        assertEquals(1, lines.size(), lines.toString());
+        String[] columns = lines.getFirst().split("\t", -1);
+        assertEquals(HOOKS_CLIENT + ".shouldCauseReequipAnimation(Lnet/minecraft/item/ItemStack;Lnet/minecraft/item/ItemStack;I)Z#replace:func_77973_b()Lnet/minecraft/item/Item;",
+                columns[0]);
+        assertEquals("hand", columns[2]);
     }
 }
