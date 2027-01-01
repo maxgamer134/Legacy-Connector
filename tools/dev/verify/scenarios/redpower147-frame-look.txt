@@ -51,13 +51,13 @@ wait 10
 shot redpower147-frame-look-machines-before
 js mc.execute(function(){mc.setScreen(null);}); 'closed'
 wait 10
-cmd /tp @s 0.5 151 1.5 0 15
+cmd /tp @s 0.5 150.2 2.2 0 18
 wait 20
 shot redpower147-frame-look-front-before
-cmd /tp @s 0.5 151 10.5 180 15
+cmd /tp @s 0.5 150.2 9.8 180 18
 wait 20
 shot redpower147-frame-look-back-before
-cmd /tp @s 0.5 151 1.5 0 15
+cmd /tp @s 0.5 150.2 2.2 0 18
 wait 20
 expect ^PRESSED true :: dPress()
 expect ^MOVE :: dMove(0,0)
@@ -67,7 +67,7 @@ expect ^SHIFT 0(\.0)? 0(\.0)? 0(\.0)?$ :: dShift()
 wait 70
 expect ^SHIFT 0(\.0)? 0(\.0)? 0(\.0)?$ :: dShift()
 shot redpower147-frame-look-front-after
-cmd /tp @s 0.5 151 10.5 180 15
+cmd /tp @s 0.5 150.2 9.8 180 18
 wait 20
 shot redpower147-frame-look-back-after-first
 expect ^PRESSED true :: dPress()
@@ -78,7 +78,7 @@ expect ^SHIFT 0(\.0)? 0(\.0)? 0(\.0)?$ :: dShift()
 wait 70
 expect ^SHIFT 0(\.0)? 0(\.0)? 0(\.0)?$ :: dShift()
 shot redpower147-frame-look-back-after
-cmd /tp @s 0.5 151 1.5 0 15
+cmd /tp @s 0.5 150.2 2.2 0 18
 wait 20
 shot redpower147-frame-look-front-after-second
 creative
