@@ -60,7 +60,7 @@ public class CoreModManager {
      * certain mods. Steps and messages are FML's; the hosting loader takes the plugin from {@code loadPlugins}, as FML did.
      */
     @SuppressWarnings("unused")
-    private static FMLPluginWrapper loadCoreMod(LaunchClassLoader classLoader, String coreModClass, File location) {
+    private static FMLPluginWrapper loadAnother(LaunchClassLoader classLoader, String coreModClass, File location) {
         String coreModName = coreModClass.substring(coreModClass.lastIndexOf('.') + 1);
         try {
             FMLRelaunchLog.fine("Instantiating coremod class %s", coreModName);

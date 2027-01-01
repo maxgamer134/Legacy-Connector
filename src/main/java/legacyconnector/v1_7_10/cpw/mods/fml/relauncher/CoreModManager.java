@@ -42,7 +42,7 @@ public class CoreModManager {
      * here, where such a class is read again in the game, the plugin has run already: null, FML's answer for one it does not add.
      */
     @SuppressWarnings("unused")
-    private static FMLPluginWrapper loadCoreMod(LaunchClassLoader classLoader, String coreModClass, File location) {
+    private static FMLPluginWrapper loadAnother(LaunchClassLoader classLoader, String coreModClass, File location) {
         return null;
     }
 

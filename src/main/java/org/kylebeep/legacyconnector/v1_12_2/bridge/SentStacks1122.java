@@ -43,7 +43,7 @@ public final class SentStacks1122 {
             var encoded = PatchTags.write(components);
             if (encoded != null) more.mcc$modern().put(COMPONENTS, encoded);
         }
-        if (stack.getCount() != (byte) stack.getCount()) more.setInteger(COUNT, stack.getCount()); // the one byte of 1.12.2's form does not hold it
+        if (stack.getCount() == -1) more.setInteger(COUNT, stack.getCount()); // the one byte of 1.12.2's form does not hold it
         if (more.isEmpty()) return tag;
         if (tag == null) more.setBoolean(NO_TAG, true);
         NBTTagCompound out = tag == null ? new NBTTagCompound() : (NBTTagCompound) tag.copy();
