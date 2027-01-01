@@ -59,6 +59,7 @@ js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenari
 js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/te-dates.js").normalize().toAbsolutePath())); "loaded"
 js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/te-census.js").normalize().toAbsolutePath())); "loaded"
 js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/te-classes-1122.js").normalize().toAbsolutePath())); "loaded"
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/te-special.js").normalize().toAbsolutePath())); "loaded"
 expect ^TODAY .*Dec 25.*Dec 25.*2026-12-25 :: TE.today()
 expect ^false$ :: server.tickRateManager().isFrozen()
 js TE.chat(/./)
@@ -79,6 +80,47 @@ expect isChristmas\(\)=true :: CE.find(/^DATE\t34\t/)
 expect christmas=true :: CE.find(/^DATE\t106\t/)
 expect isDecember\(\)=true :: CE.find(/^DATE\t121\t/)
 expect isChristmas\(\)=true :: CE.find(/^DATE\t104\t/)
+expect = 1\.0 :: SP.mutations("forestry.api.genetics.AlleleManager","forestry.core.genetics.mutations.MutationConditionTimeLimited")
+js SP.craft(/^opencomputers:/, /present/, 400)
+expect gifts [1-9] :: SP.crafted()
+expect isDateAroundChristmas=true :: SP.ask("com.viesis.viescraft.api.References")
+expect ^CHANGED :: CE.changed("te-ordinary-1122.txt")
+js CE.show(0)
+wait 40
+shot 1122-christmas-00
+js CE.show(1)
+wait 40
+shot 1122-christmas-01
+js CE.show(2)
+wait 40
+shot 1122-christmas-02
+js CE.show(3)
+wait 40
+shot 1122-christmas-03
+js CE.show(4)
+wait 40
+shot 1122-christmas-04
+js CE.show(5)
+wait 40
+shot 1122-christmas-05
+js CE.show(6)
+wait 40
+shot 1122-christmas-06
+js CE.show(7)
+wait 40
+shot 1122-christmas-07
+js CE.show(8)
+wait 40
+shot 1122-christmas-08
+js CE.show(9)
+wait 40
+shot 1122-christmas-09
+js CE.show(10)
+wait 40
+shot 1122-christmas-10
+js CE.show(11)
+wait 40
+shot 1122-christmas-11
 js CE.title()
 wait 20
 shot 1122-christmas-title

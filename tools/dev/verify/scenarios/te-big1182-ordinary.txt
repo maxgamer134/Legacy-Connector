@@ -1,0 +1,72 @@
+# 2026-05-12 with as many 1.18.2 mods with dates as load together: what every mob, block, item and title line looks like on that day (census), compared with an ordinary day.
+failures: all
+serve: https raw.githubusercontent.com /none -
+serve: https gist.githubusercontent.com /none -
+serve: https i.imgur.com /none -
+serve: https moddinglegacy.com /none -
+serve: http mc-drama.herokuapp.com /none -
+date: 2026-05-12 12:00:00
+mods: 1.18.2 Mekanism-1.18.2-10.2.5.465
+mods: 1.18.2 supplementaries-1.18.2-1.5.18
+mods: 1.18.2 alexsmobs-1.18.6
+mods: 1.18.2 artifacts-1.18.2-4.2.3
+mods: 1.18.2 industrial-foregoing-1.18.2-3.3.1.6-10
+mods: 1.18.2 RoughlyEnoughItems-8.4.778-forge
+mods: 1.18.2 pneumaticcraft-repressurized-1.18.2-3.6.4-45
+mods: 1.18.2 productivebees-1.18.2-0.9.3.0
+mods: 1.18.2 Quark-3.2-358
+mods: 1.18.2 Botania-1.18.2-435
+mods: 1.18.2 aquamirae-5.api10 (1)
+mods: 1.18.2 cc-tweaked-1.18.2-1.101.3
+mods: 1.18.2 creeperoverhaul-1.3.1-forge
+mods: 1.18.2 blue_skies-1.18.2-1.3.12
+mods: 1.18.2 tombstone-1.18.2-7.8.0
+mods: 1.18.2 cofh_core-1.18.2-9.2.3.47
+mods: 1.18.2 touhoulittlemaid-1.18.2-release-1.2.2
+mods: 1.18.2 create-1.18.2-0.5.1.i
+mods: 1.18.2 occultism-1.18.2-1.84.0
+mods: 1.18.2 mahoutsukai-1.18.2-v1.34.62
+mods: 1.18.2 journeymap-1.18.2-5.9.8-forge
+mods: 1.18.2 TConstruct-1.18.2-3.6.4.113
+mods: 1.18.2 selene-1.18.2-1.17.17
+mods: 1.18.2 citadel-1.11.3-1.18.2
+mods: 1.18.2 curios-forge-1.18.2-5.0.9.2
+mods: 1.18.2 titanium-1.18.2-3.5.11-47
+mods: 1.18.2 cloth-config-6.5.102-forge
+mods: 1.18.2 architectury-4.12.94-forge
+mods: 1.18.2 Patchouli-1.18.2-71.1
+mods: 1.18.2 obscure_api-10
+mods: 1.18.2 geckolib-forge-1.18-3.0.57
+mods: 1.18.2 structure_gel-1.18.2-2.4.8
+mods: 1.18.2 modonomicon-1.18.2-1.33.1
+mods: 1.18.2 SmartBrainLib-forge-1.18.2-1.9
+mods: 1.18.2 Mantle-1.18.2-1.9.50
+mods: 1.18.2 AutoRegLib-1.7-53
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/real1122.js").normalize().toAbsolutePath())); "loaded"
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/te-dates.js").normalize().toAbsolutePath())); "loaded"
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/te-census.js").normalize().toAbsolutePath())); "loaded"
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/te-classes-1182.js").normalize().toAbsolutePath())); "loaded"
+expect ^TODAY .*May 12.*May 12.*2026-05-12 :: TE.today()
+expect ^false$ :: server.tickRateManager().isFrozen()
+js TE.chat(/./)
+cmd /difficulty easy
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /weather clear
+cmd /time set 6000
+cmd /fill -12 147 -12 12 148 12 minecraft:stone
+cmd /fill -12 149 -12 12 162 12 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 15
+wait 40
+js CE.start("1182-ordinary", CLASSES)
+expect within 1500 ^CENSUS DONE :: CE.done()
+js CE.find(/^(DAY|SPLASH)/)
+js CE.find(/-ERROR/)
+js CE.title()
+wait 20
+shot 1182-ordinary-title
+js CE.close()
+js TE.chat(/./)
+logabsent could not be downloaded
+logabsent running the layer
+logabsent Legacy mod .* failed during

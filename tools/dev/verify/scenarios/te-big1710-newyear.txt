@@ -1,0 +1,118 @@
+# 2027-01-01 with as many 1.7.10 mods with dates as load together: what every mob, block, item and title line looks like on that day (census), compared with an ordinary day.
+failures: all
+serve: https raw.githubusercontent.com /none -
+serve: https gist.githubusercontent.com /none -
+serve: https i.imgur.com /none -
+serve: https moddinglegacy.com /none -
+serve: http mc-drama.herokuapp.com /none -
+date: 2027-01-01 12:00:00
+mods: 1.7.10 BigReactors-0.4.3A
+mods: 1.7.10 DragonAPI 1.7.10 V33b
+mods: 1.7.10 FiskHeroes-1.7.10-2.4.0
+mods: 1.7.10 Game of Thrones 24.08.29
+mods: 1.7.10 hee-1.7.10-1.8.6
+mods: 1.7.10 IvToolkit-1.2.1
+mods: 1.7.10 shaderfixer-5.5-FINAL
+mods: 1.7.10 PortalGun-4.0.0-beta-6-fix-1
+mods: 1.7.10 iChunUtil-4.2.3
+mods: 1.7.10 Thaumcraft-1.7.10-4.2.3.5
+mods: 1.7.10 Alfheim-67
+mods: 1.7.10 CoFHCore-[1.7.10]3.1.4-329
+mods: 1.7.10 aether-1.7.10-v1.1.2.5
+mods: 1.7.10 ImmersiveEngineering-0.7.7
+mods: 1.7.10 AM2PlayGround-Beta-0.12.2
+mods: 1.7.10 ActuallyAdditions-1.7.10-r21
+mods: 1.7.10 CustomMainMenu-MC1.7.10-1.9.2
+mods: 1.7.10 binnie-mods-2.0-pre14
+mods: 1.7.10 deathlyhallows-1.1.8
+mods: 1.7.10 EnderTech-1.7.10-0.3.2.405
+mods: 1.7.10 Factorization-1.7.10-0.8.109
+mods: 1.7.10 forestry_1.7.10-4.2.16.64
+mods: 1.7.10 manametalmod-8.1.0
+mods: 1.7.10 The Mists of RioV - v2.2.3
+mods: 1.7.10 more_planets-mc1.7.10-v1.4.4-gc502
+mods: 1.7.10 OpenComputers-MC1.7.10-1.8.10+667626d-universal
+mods: 1.7.10 zombieplague2
+mods: 1.7.10 Railcraft_1.7.10-9.12.2.0
+mods: 1.7.10 DivineRPG-1.4.2.3
+mods: 1.7.10 RX-RNTM-[3.3_X1000]
+mods: 1.7.10 Galacticraft-1.7-3.0.12.504
+mods: 1.7.10 witchery-1.7.10-0.24.1
+mods: 1.7.10 Baubles-1.7.10-1.0.1.10
+mods: 1.7.10 Botania+r1.8-249
+mods: 1.7.10 AM2.5-LTS-1.6.7
+mods: 1.7.10 AnimationAPI-1.7.10-1.2.4
+mods: 1.7.10 1.7.10-ASJCore-1.7.0.3
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/real1122.js").normalize().toAbsolutePath())); "loaded"
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/te-dates.js").normalize().toAbsolutePath())); "loaded"
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/te-census.js").normalize().toAbsolutePath())); "loaded"
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/te-classes-1710.js").normalize().toAbsolutePath())); "loaded"
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/te-special.js").normalize().toAbsolutePath())); "loaded"
+expect ^TODAY .*Jan 01.*Jan 01.*2027-01-01 :: TE.today()
+expect ^false$ :: server.tickRateManager().isFrozen()
+js TE.chat(/./)
+cmd /difficulty easy
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /weather clear
+cmd /time set 6000
+cmd /fill -12 147 -12 12 148 12 minecraft:stone
+cmd /fill -12 149 -12 12 162 12 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 15
+wait 40
+js CE.start("1710-newyear", CLASSES)
+expect within 1500 ^CENSUS DONE :: CE.done()
+js CE.find(/^(DAY|SPLASH)/)
+js CE.find(/-ERROR/)
+expect = 1\.0 :: SP.mutations("forestry.api.genetics.AlleleManager","forestry.core.genetics.mutations.MutationConditionTimeLimited")
+js SP.craft(/^opencomputers:/, /present/, 400)
+expect gifts [1-9] :: SP.crafted()
+expect isNewYear\(\)=true :: CE.find(/^DATE\t18\t/)
+expect isNewYear\(\)=true :: CE.find(/^DATE\t23\t/)
+expect isNewYear\(\)=true :: CE.find(/^DATE\t99\t/)
+expect isNewYear\(\)=true :: CE.find(/^DATE\t148\t/)
+expect ^CHANGED :: CE.changed("te-ordinary-1710.txt")
+js CE.show(0)
+wait 40
+shot 1710-newyear-00
+js CE.show(1)
+wait 40
+shot 1710-newyear-01
+js CE.show(2)
+wait 40
+shot 1710-newyear-02
+js CE.show(3)
+wait 40
+shot 1710-newyear-03
+js CE.show(4)
+wait 40
+shot 1710-newyear-04
+js CE.show(5)
+wait 40
+shot 1710-newyear-05
+js CE.show(6)
+wait 40
+shot 1710-newyear-06
+js CE.show(7)
+wait 40
+shot 1710-newyear-07
+js CE.show(8)
+wait 40
+shot 1710-newyear-08
+js CE.show(9)
+wait 40
+shot 1710-newyear-09
+js CE.show(10)
+wait 40
+shot 1710-newyear-10
+js CE.show(11)
+wait 40
+shot 1710-newyear-11
+js CE.title()
+wait 20
+shot 1710-newyear-title
+js CE.close()
+js TE.chat(/./)
+logabsent could not be downloaded
+logabsent running the layer
+logabsent Legacy mod .* failed during

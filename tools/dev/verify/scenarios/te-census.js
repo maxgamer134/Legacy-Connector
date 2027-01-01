@@ -239,15 +239,17 @@ var CE = (function () {
     }
     /** Compares with the census of an ordinary day (a file beside the scenes); the changed mobs, blocks and items become pages for show(). */
     var pages = [], changes = [];
-    function changed(file) {
-        var old = {}, key = function (r) { return /^(RECIPE|DATE)$/.test(r[0]) ? r.slice(0, 3).join("\t") : r.slice(0, 2).join("\t"); }, by = { MOB: [], TILE: [], BLOCK: [], ITEM: [] };
+    function changed(file) { // one line a thing: its key and a checksum (te-ordinary-*.txt), so no mod's text lies beside the scenes
+        var known = {}, old = {}, key = function (r) { return /^(RECIPE|DATE)$/.test(r[0]) ? r.slice(0, 3).join("\t") : r.slice(0, 2).join("\t"); }, by = { MOB: [], TILE: [], BLOCK: [], ITEM: [] };
+        var sum = function (l) { if (/^(MOB|TILE)\t/.test(l)) l = l.replace(/ #[0-9a-f]+/g, ""); var h = 0; for (var i = 0; i < l.length; i++) h = (h * 31 + l.charCodeAt(i)) | 0; return String(h); }; // legs and wings move: only other textures or parts count
         var path = mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/" + file).normalize().toAbsolutePath();
-        String(new (Java.type("java.lang.String"))(Files.readAllBytes(path), "UTF-8")).split("\n").forEach(function (l) { if (l) { old[key(l.split("\t"))] = l; if (/^BLOCK\t/.test(l)) old.BLOCKS = 1; } });
+        String(new (Java.type("java.lang.String"))(Files.readAllBytes(path), "UTF-8")).split("\n").forEach(function (l) { var at = l.lastIndexOf("\t"); if (at < 0) return; var k = l.substring(0, at), q = k.split("\t"); known[String(q[1]).split(":")[0]] = 1; old[k] = l.substring(at + 1); });
         changes = [];
         out.forEach(function (l) {
-            var r = l.split("\t"), o = old[key(r)], plain = function (x) { return String(x).replace(/ #[0-9a-f]+/g, ""); };
-            if (o === l || r[0] === "DAY" || o === undefined && /^(RECIPE|SPAWNS|BLOCK)$/.test(r[0]) && !old.BLOCKS) return;
-            if (r[0] === "MOB" && o !== undefined && plain(o) === plain(l)) return; // legs and wings move: only other textures or parts count
+            l = String(l);
+            var r = l.split("\t"), o = old[key(r)];
+            if (o === undefined && /^(MOB|TILE|BLOCK|ITEM|WEARS|SPAWNS|RULE)$/.test(r[0]) && !known[String(r[1]).split(":")[0]]) return; // a mod the ordinary day did not have
+            if (r[0] === "DAY" || o === sum(l)) return;
             if (r[0] === "RULE" || r[0] === "WEARS" || r[0] === "DROPS") { changes.push(l); return; } // chance plays in these: they are read, not counted
             changes.push(l);
             if (by[r[0]]) by[r[0]].push(r[1]);

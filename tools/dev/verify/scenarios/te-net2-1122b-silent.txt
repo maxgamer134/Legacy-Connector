@@ -12,6 +12,7 @@ js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenari
 expect ^false$ :: server.tickRateManager().isFrozen()
 js TE.chat(/./)
 expect within 30 ^CALLS.*moddinglegacy\.com :: (function(){var F=Java.type("java.nio.file.Files"),f=mc.gameDirectory.toPath().resolve("played/calls.txt");return "CALLS "+(F.exists(f)?String(F.readAllLines(f)):"none");})()
+js R.type("com.gildedgames.the_aether.AetherConfig").visual_options.menu_enabled = true; "the Aether's menu is off by default; switched on as a player would"
 js CE.title()
 wait 20
 expect ^(?!.*Scene test splash).*$ :: CE.splash()

@@ -1,0 +1,63 @@
+# 2026-05-12 with as many 1.19.2 mods with dates as load together: what every mob, block, item and title line looks like on that day (census), compared with an ordinary day.
+failures: all
+serve: https raw.githubusercontent.com /none -
+serve: https gist.githubusercontent.com /none -
+serve: https i.imgur.com /none -
+serve: https moddinglegacy.com /none -
+serve: http mc-drama.herokuapp.com /none -
+date: 2026-05-12 12:00:00
+mods: 1.19.2 Mekanism-1.19.2-10.3.9.13
+mods: 1.19.2 supplementaries-1.19.2-2.4.20
+mods: 1.19.2 artifacts-1.19.2-5.0.6
+mods: 1.19.2 industrial-foregoing-1.19.2-3.3.2.3-5
+mods: 1.19.2 moonlight-1.19.2-2.3.7-forge
+mods: 1.19.2 pneumaticcraft-repressurized-1.19.2-4.3.11-43
+mods: 1.19.2 productivebees-1.19.2-0.10.7.2
+mods: 1.19.2 Quark-3.4-418
+mods: 1.19.2 Botania-1.19.2-440-FORGE
+mods: 1.19.2 cc-tweaked-1.19.2-1.101.3
+mods: 1.19.2 creeperoverhaul-2.0.9-forge
+mods: 1.19.2 blue_skies-1.19.2-1.3.20
+mods: 1.19.2 tombstone-8.2.12-1.19.2
+mods: 1.19.2 cofh_core-1.19.2-10.3.1.48
+mods: 1.19.2 touhoulittlemaid-1.19.2-release-1.2.2
+mods: 1.19.2 create-1.19.2-0.5.1.i
+mods: 1.19.2 Kiwi-1.19.2-forge-8.3.6
+mods: 1.19.2 mahoutsukai-1.19.2-v1.34.59
+mods: 1.19.2 journeymap-1.19.2-5.9.8-forge
+mods: 1.19.2 curios-forge-1.19.2-5.1.6.4
+mods: 1.19.2 titanium-1.19.2-3.7.4-28
+mods: 1.19.2 Patchouli-1.19.2-77
+mods: 1.19.2 geckolib-forge-1.19-3.1.40
+mods: 1.19.2 resourcefulconfig-forge-1.19.2-1.0.20
+mods: 1.19.2 structure_gel-1.19.2-2.7.3
+mods: 1.19.2 architectury-6.6.92-forge
+mods: 1.19.2 AutoRegLib-1.8.2-55
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/real1122.js").normalize().toAbsolutePath())); "loaded"
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/te-dates.js").normalize().toAbsolutePath())); "loaded"
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/te-census.js").normalize().toAbsolutePath())); "loaded"
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/te-classes-1192.js").normalize().toAbsolutePath())); "loaded"
+expect ^TODAY .*May 12.*May 12.*2026-05-12 :: TE.today()
+expect ^false$ :: server.tickRateManager().isFrozen()
+js TE.chat(/./)
+cmd /difficulty easy
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /weather clear
+cmd /time set 6000
+cmd /fill -12 147 -12 12 148 12 minecraft:stone
+cmd /fill -12 149 -12 12 162 12 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 15
+wait 40
+js CE.start("1192-ordinary", CLASSES)
+expect within 1500 ^CENSUS DONE :: CE.done()
+js CE.find(/^(DAY|SPLASH)/)
+js CE.find(/-ERROR/)
+js CE.title()
+wait 20
+shot 1192-ordinary-title
+js CE.close()
+js TE.chat(/./)
+logabsent could not be downloaded
+logabsent running the layer
+logabsent Legacy mod .* failed during

@@ -55,12 +55,13 @@ mods: 1.20.1 Patchouli-1.20.1-85-FORGE
 mods: 1.20.1 geckolib-forge-1.20.1-4.8.6
 mods: 1.20.1 structure_gel-1.20.1-2.16.2
 mods: 1.20.1 create-1.20.1-6.0.8
-mods: lib fragmentum-5.6.0+1.21.1-neoforge
-mods: lib kotlinforforge-5.14.0-all
+mods: . fragmentum-5.6.0+1.21.1-neoforge
+mods: . kotlinforforge-5.14.0-all
 js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/real1122.js").normalize().toAbsolutePath())); "loaded"
 js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/te-dates.js").normalize().toAbsolutePath())); "loaded"
 js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/te-census.js").normalize().toAbsolutePath())); "loaded"
 js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/te-classes-1201.js").normalize().toAbsolutePath())); "loaded"
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/te-special.js").normalize().toAbsolutePath())); "loaded"
 expect ^TODAY .*May 12.*May 12.*2026-05-12 :: TE.today()
 expect ^false$ :: server.tickRateManager().isFrozen()
 js TE.chat(/./)

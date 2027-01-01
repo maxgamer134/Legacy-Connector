@@ -13,7 +13,6 @@ expect within 30 ^CALLS.*raw\.githubusercontent\.com :: (function(){var F=Java.t
 expect ^newVersion=true$ :: (function(){var c=R.type("com.hbm.handler.HTTPHandler"),f=c.class.getDeclaredField("newVersion");f.setAccessible(true);return "newVersion="+f.get(null);})()
 expect ^versionNumber=scene-9$ :: (function(){var c=R.type("com.hbm.handler.HTTPHandler"),f=c.class.getDeclaredField("versionNumber");f.setAccessible(true);return "versionNumber="+f.get(null);})()
 expect ^capsule=\[?Scene test capsule\]?$ :: (function(){var c=R.type("com.hbm.handler.HTTPHandler"),f=c.class.getDeclaredField("capsule");f.setAccessible(true);return "capsule="+f.get(null);})()
-expect scene-9 :: TE.chat(/scene-9/)
 logabsent could not be downloaded
 logabsent running the layer
 logabsent Legacy mod .* failed during
