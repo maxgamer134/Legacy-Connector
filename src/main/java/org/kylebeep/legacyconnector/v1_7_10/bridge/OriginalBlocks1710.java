@@ -24,6 +24,21 @@ import org.kylebeep.legacyconnector.v1_7_10.entity.LegacyHosts;
 public final class OriginalBlocks1710 implements OriginalLane {
     private static final java.util.Map<legacyconnector.v1_7_10.net.minecraft.block.Block, BlockState[]> FORMS =
             java.util.Collections.synchronizedMap(new java.util.IdentityHashMap<>());
+    private static final java.util.Map<String, TileForm> TILES = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /** How a modern block takes over what an old library's tile entity saved. */
+    public interface TileForm {
+        /** The saved form of the block entity at the place, its position left out; null when it cannot take all of it. */
+        CompoundTag of(BlockState state, CompoundTag tileEntity, HolderLookup.Provider registries);
+
+        /** Whether the modern block entity holds nothing but what a newly placed one does. */
+        boolean empty(CompoundTag saved);
+    }
+
+    /** What becomes of an old library's tile entity of that id in an original world, where its block has an {@link #originalForm original form}. */
+    public static void originalTile(String id, TileForm form) {
+        TILES.put(id, form);
+    }
 
     /**
      * What a bridge's stand-in for a block of an old library becomes in an original world, by metadata. A metadata value with null is not converted: no
@@ -86,7 +101,20 @@ public final class OriginalBlocks1710 implements OriginalLane {
     }
 
     @Override
+    public CompoundTag blockEntity(BlockState state, BlockPos pos, CompoundTag tileEntity, HolderLookup.Provider registries) {
+        TileForm form = TILES.get(tileEntity.getString("id"));
+        CompoundTag out = form == null ? null : form.of(state, tileEntity, registries);
+        if (out == null) return blockEntity(state, pos, tileEntity);
+        out.putInt("x", pos.getX());
+        out.putInt("y", pos.getY());
+        out.putInt("z", pos.getZ());
+        return out;
+    }
+
+    @Override
     public boolean untouched(CompoundTag hosted, CompoundTag tileEntity) {
+        TileForm form = TILES.get(tileEntity.getString("id"));
+        if (form != null) return form.empty(hosted);
         CompoundTag now = hosted.getCompound("legacy").copy();
         if (!TileEntityBridge.same(now.getString("id"), tileEntity.getString("id"))) return false;
         CompoundTag fresh = TileEntityBridge.savedNew(tileEntity.getString("id"));
