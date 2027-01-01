@@ -36,7 +36,7 @@ public final class LegacyDamageSource1710 extends DamageSource {
      */
     @Override
     public boolean is(net.minecraft.tags.TagKey<net.minecraft.world.damagesource.DamageType> tag) {
-        return tag == net.minecraft.tags.DamageTypeTags.NO_KNOCKBACK ? getEntity() == null : super.is(tag);
+        return tag == null ? getEntity() == null : super.is(tag);
     }
 
     /** The legacy source's own answer ({@code isDifficultyScaled}), whatever the picked type says: whether a player takes more of it on hard and less on easy. */

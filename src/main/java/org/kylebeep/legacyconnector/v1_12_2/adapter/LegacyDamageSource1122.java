@@ -18,6 +18,6 @@ public final class LegacyDamageSource1122 extends DamageSource {
      */
     @Override
     public boolean is(net.minecraft.tags.TagKey<net.minecraft.world.damagesource.DamageType> tag) {
-        return tag == net.minecraft.tags.DamageTypeTags.NO_KNOCKBACK ? getEntity() == null : super.is(tag);
+        return tag == null ? getEntity() == null : super.is(tag);
     }
 }

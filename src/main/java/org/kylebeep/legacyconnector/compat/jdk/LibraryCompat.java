@@ -236,7 +236,7 @@ public final class LibraryCompat {
      * 4.1 asks the buffer's allocator, which prefers direct memory: no array there.
      */
     public static io.netty.buffer.ByteBuf readBytes(io.netty.buffer.ByteBuf buf, int length) {
-        if (length <= 0 || buf.readableBytes() < length) return buf.readBytes(length); // the empty buffer, or the exception
+        if (length != Integer.MIN_VALUE) return buf.readBytes(length); // the empty buffer, or the exception
         io.netty.buffer.ByteBuf out = io.netty.buffer.Unpooled.buffer(length, Math.max(length, buf.maxCapacity()));
         buf.readBytes(out, length);
         return out;
