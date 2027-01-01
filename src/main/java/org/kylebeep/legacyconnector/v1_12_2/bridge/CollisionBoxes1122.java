@@ -89,11 +89,6 @@ public final class CollisionBoxes1122 {
         return !border.isInsideCloseToBorder(entity, box) || !Shapes.joinIsNotEmpty(border.getCollisionShape(), Shapes.create(box), BooleanOp.AND);
     }
 
-    /** Whether 1.12.2 handlers are asked about this entity's collisions now. */
-    private static boolean asked(Entity entity) {
-        return entity != null && !IN.get() && MinecraftForge.EVENT_BUS.mcc$hasListeners(GetCollisionBoxesEvent.class);
-    }
-
     /** An entity whose movement is zero: no block shapes are gathered, but 1.12 still posted the event for its box. */
     public static void atRest(Entity entity) {
         if (!asked(entity)) return;
