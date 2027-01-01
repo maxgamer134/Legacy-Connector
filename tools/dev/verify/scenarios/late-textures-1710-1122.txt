@@ -17,14 +17,17 @@ expect ^light same true dark \d{1,2} bright 2\d\d name true$ :: lcOn(function(){
 expect ^light same true dark \d{1,2} bright 2\d\d name true$ :: lcOn(function(){return lcLight('v1_12_2');})
 cmd /setworldspawn 0 64 -300
 wait 20
-js lcCompass=function(){return ''+Java.type('legacyconnector.v1_7_10.net.minecraft.init.Items').compass.getIconFromDamage(0).getIconName();}; lcNeedle=function(){var n='';for(var i=0;i<90;i++){n=lcOn(lcCompass);Java.type('java.lang.Thread').sleep(60);}return n;}; lcSeen=lcNeedle(); lcSeen
+js lcLast='';lcSame=0;lcSeen='';lcRest=function(){var n=''+Java.type('legacyconnector.v1_7_10.net.minecraft.init.Items').compass.getIconFromDamage(0).getIconName();lcSame=n==lcLast?lcSame+1:0;lcLast=n;return (lcSame>=12?'at rest ':'turning ')+n;}; 'needle'
+# the needle moves with the game's time, a step each time it is asked for: asked once a second until it stays for twelve answers (it swings past its place first)
+expect within 120 ^at rest compass_\d\d$ :: lcOn(lcRest)
+js lcSeen=lcLast;lcSame=0;lcLast=''; lcSeen
 cmd /tp @s ~ ~ ~ 180 0
 wait 20
-# a mod asks every frame: asked for five seconds each, the needle has settled; half a turn is 16 of its 32 positions
-expect ^half a turn, compass_\d\d to compass_\d\d$ :: (function(){var n=lcNeedle(),d=Math.abs(parseInt(n.slice(-2),10)-parseInt(lcSeen.slice(-2),10));return (d>=14&&d<=18?'half a turn, ':'off by '+d+', ')+lcSeen+' to '+n;})()
+# half a turn is 16 of its 32 positions
+expect within 120 ^half a turn from compass_\d\d, at rest compass_\d\d$ :: lcOn(function(){var n=lcRest(),d=Math.abs(parseInt(lcLast.slice(-2),10)-parseInt(lcSeen.slice(-2),10));return (d>=15&&d<=17?'half a turn':'off by '+d)+' from '+lcSeen+', '+n;})
 js lcOn(function(){lcSkull=new (Java.type('legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntitySkull'))();lcSkull.func_145905_a(3,'jeb_');lcSkull12=new (Java.type('legacyconnector.v1_12_2.net.minecraft.tileentity.TileEntitySkull'))();lcSkull12.setPlayerProfile(Java.type('org.kylebeep.legacyconnector.compat.jdk.GameProfileCompat').named('jeb_'));return 'set';})
 expect within 60 ^skulls true true$ :: lcOn(function(){return 'skulls '+lcSkull.mcc$drawnProfile().getProperties().containsKey('textures')+' '+lcSkull12.mcc$drawnProfile().getProperties().containsKey('textures');})
 js lcSkin=function(){var f=lcLate.getClass().getSuperclass().getDeclaredField('bufferedImage');f.setAccessible(true);var i=f.get(lcLate);return i==null?'skin none':'skin '+i.getWidth()+'x'+i.getHeight()+' opaque '+((i.getRGB(8,8)>>>24)==255);}; 'skin'
-expect ^skin none$ :: lcOn(function(){var R=Java.type('net.minecraft.resources.ResourceLocation'),H=Java.type('net.minecraft.client.renderer.texture.HttpTexture');var url=mc.getMinecraftSessionService().getTextures(lcSkull.mcc$drawnProfile()).skin().getUrl();mc.getTextureManager().register(R.parse('minecraft:skins/late'),new H(null,url,R.parse('minecraft:textures/entity/player/wide/steve.png'),true,null));var L=Java.type('legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation');lcLate=Java.type('legacyconnector.v1_12_2.net.minecraft.client.Minecraft').getMinecraft().getTextureManager().getTexture(new L('minecraft','skins/late'));return lcSkin();})
+expect ^skin none$ :: lcOn(function(){var R=Java.type('net.minecraft.resources.ResourceLocation'),H=Java.type('net.minecraft.client.renderer.texture.HttpTexture');var url=mc.getMinecraftSessionService().getTextures(lcSkull.mcc$drawnProfile()).skin().getUrl();mc.getTextureManager().register(R.parse('minecraft:skins/late'),new H(new (Java.type('java.io.File'))(Java.type('java.io.File').createTempFile('skin','')+'.png'),url,R.parse('minecraft:textures/entity/player/wide/steve.png'),true,null));var L=Java.type('legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation');lcLate=Java.type('legacyconnector.v1_12_2.net.minecraft.client.Minecraft').getMinecraft().getTextureManager().getTexture(new L('minecraft','skins/late'));return lcSkin();})
 expect within 30 ^skin 64x64 opaque true$ :: lcOn(lcSkin)
 logabsent HttpTextureLoaded1122Mixin|LightmapColoursMixin.*(failed|error)
