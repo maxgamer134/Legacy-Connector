@@ -1,0 +1,5 @@
+{"suite": "ieores1710-deep",
+ "jars": [
+  {"line": ["1.7.10", "ImmersiveEngineering-0.7.7"], "file": "ImmersiveEngineering-0.7.7.jar", "project": "curseforge", "version": "2299019", "size": 3610468, "sha1": "5574a1fd5b308d169f053eaeb52ad40ae89a5015", "sha512": "51b79526ae002d6fa23043bdddd84c3444686d03cc4cf9580333e6e4957c2e09610490910f34b3ad280a740838e8174c26a79f3c856e7176a129d645a1e8665e", "url": "https://mediafilez.forgecdn.net/files/2299/19/ImmersiveEngineering-0.7.7.jar"}
+ ],
+ "missing": []}
