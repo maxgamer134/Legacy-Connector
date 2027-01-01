@@ -29,12 +29,21 @@ public class InventoryPlayer implements IInventory {
 
     private Inventory mcc$inv;
 
-    /** The player's world was left: the slots stay as they are, without the game's player. */
+    /**
+     * The player's world was left: the slots stay as they are, without the game's player. The lists are filled, not {@code setItem} called: nothing is put
+     * into a slot here, and other mods' mixins there ask the inventory for its player.
+     */
     void mcc$left() {
         Inventory own = new Inventory(null);
-        for (int i = 0; i < own.getContainerSize(); i++) own.setItem(i, mcc$inv.getItem(i));
+        mcc$copy(mcc$inv.items, own.items);
+        mcc$copy(mcc$inv.armor, own.armor);
+        mcc$copy(mcc$inv.offhand, own.offhand);
         own.selected = mcc$inv.selected;
         mcc$inv = own;
+    }
+
+    private static void mcc$copy(java.util.List<net.minecraft.world.item.ItemStack> from, java.util.List<net.minecraft.world.item.ItemStack> to) {
+        for (int i = 0; i < to.size(); i++) to.set(i, from.get(i));
     }
 
     public InventoryPlayer(EntityPlayer player) {

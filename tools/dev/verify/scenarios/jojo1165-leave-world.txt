@@ -1,0 +1,28 @@
+# A world is left with Ripples of the Past (1.16.5) installed: its item tracker hooks Inventory.setItem and reads the inventory's player. The layer's own copy
+# of an old player's slots went through setItem without a player, failed there, and the old player kept leading to the world that was left.
+mods: 1.16.5 JJBA-RipplesOfThePast-1.16.5-0.2.2.3b.jar
+world: minecraft:flat
+failures: all
+cmd /gamerule doMobSpawning false
+cmd /kill @e[type=!minecraft:player]
+expect ^LOADED true$ :: 'LOADED '+Java.type('net.neoforged.fml.ModList').get().isLoaded('jojo')
+cmd /stand give @s jojo:star_platinum
+cmd /item replace entity @s hotbar.3 with minecraft:diamond 7
+cmd /item replace entity @s armor.head with minecraft:iron_helmet
+cmd /item replace entity @s weapon.offhand with minecraft:shield
+slot 3
+wait 20
+cmd /summon minecraft:item ~ ~1 ~ {Item:{id:"minecraft:stick",count:3}}
+wait 60
+js function HAS(){var p=server.getPlayerList().getPlayers().get(0),i=p.getInventory();return ''+i.getItem(3)+', '+i.getItem(39)+', '+i.getItem(40)+' sticks '+p.getInventory().countItem(Java.type('net.minecraft.world.item.Items').STICK);} 1
+expect ^7 minecraft:diamond, 1 minecraft:iron_helmet, 1 minecraft:shield sticks 3$ :: HAS()
+shot before-leaving
+reload
+wait 60
+expect within 90 ^7 minecraft:diamond, 1 minecraft:iron_helmet, 1 minecraft:shield sticks 3$ :: HAS()
+shot after-reopening
+reload
+wait 60
+expect within 90 ^7 minecraft:diamond, 1 minecraft:iron_helmet, 1 minecraft:shield sticks 3$ :: HAS()
+logabsent still leads to the level it was in
+logabsent (NoSuchMethodError|MixinApplyError|InvalidInjectionException)
