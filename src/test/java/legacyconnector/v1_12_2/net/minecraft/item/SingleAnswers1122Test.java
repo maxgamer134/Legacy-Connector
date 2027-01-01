@@ -56,6 +56,16 @@ class SingleAnswers1122Test {
         assertEquals(2, legacyconnector.v1_12_2.net.minecraftforge.common.crafting.CraftingHelper.getItemStack(json, context).getCount());
     }
 
+    /** Forge gives nothing back, and its shapeless recipe then says so, instead of a recipe nobody can craft. */
+    @Test
+    void whatIsNoIngredientIsNone() {
+        assertEquals(null, legacyconnector.v1_12_2.net.minecraftforge.common.crafting.CraftingHelper.getIngredient(7));
+        var result = new ItemStack(legacyconnector.v1_12_2.net.minecraft.init.Items.APPLE);
+        org.junit.jupiter.api.Assertions.assertThrows(RuntimeException.class, () -> new legacyconnector.v1_12_2.net.minecraftforge.oredict.ShapelessOreRecipe((ResourceLocation) null, result, 7));
+        org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class,
+                () -> org.kylebeep.legacyconnector.v1_11_2.bridge.Redirects1112.addShapelessRecipe0(result, new Object[] {7}));
+    }
+
     @Test
     void fortuneGivesMoreSeeds() {
         int most = 0;

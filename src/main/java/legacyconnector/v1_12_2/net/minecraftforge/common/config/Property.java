@@ -23,7 +23,8 @@ public class Property {
     private String name;
     private String value;
     private String defaultValue;
-    public String comment;
+    /** Empty when none was given: mods ask its length. */
+    public String comment = "";
     private String[] values;
     private String[] defaultValues;
     private String[] validValues;
@@ -542,7 +543,7 @@ public class Property {
     }
 
     public String getComment() {
-        return comment; // null when none was given
+        return comment;
     }
 
     /** Forge 1.12 declares it void (mods link against {@code (Ljava/lang/String;)V}). */
