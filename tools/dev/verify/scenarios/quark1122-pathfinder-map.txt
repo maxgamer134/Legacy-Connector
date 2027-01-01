@@ -1,0 +1,52 @@
+# Quark r1.6-179 (1.12.2): the cartographer's pathfinder map. The mod takes a number for it, stores the map's data with the world and gives out the game's own filled map of that number:
+# the game has to find the data. From the mod's bytecode (PathfinderMaps.createMap): scale 2, centre within 100 blocks of the biome it looks for, both trackings on, the biomes drawn, a red cross.
+# judge: -hand: the map shows brown land and water outlines of an explorer map and a red cross, not an empty or "unknown" map.
+# Then the world is opened again with two more maps of old: one in a file as the original game wrote it, one in the file this layer kept mods' maps in.
+# -hand-again, -original, -earlier: the same explorer map with its square; a map that is one dark half and one light half; the same in two other colours.
+# control: without the repair the game has no map of these numbers and the maps in the hand are blank.
+mods: 1.12.2 Quark-r1.6-179
+mods: 1.12.2 AutoRegLib-1.3-32
+world: minecraft:normal
+failures: all
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/looks751.js").normalize().toAbsolutePath())); "loaded"
+expect ^LOADED 1 OF 1$ :: L751.loaded(["quark"])
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set 6000
+cmd /weather clear
+cmd /clear @s
+wait 20
+js PF={n:-1,tried:0,mine:null}; "ready"
+expect ^MADE minecraft:filled_map number \d+ name \S.*$ :: (function(){var r='none';server.executeBlocking(function(){try{var P=Java.type('vazkii.quark.world.feature.PathfinderMaps'),W=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122'),S=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122'),B=Java.type('legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos'),M=Java.type('legacyconnector.v1_12_2.net.minecraft.world.storage.MapData'),DC=Java.type('net.minecraft.core.component.DataComponents'),R=Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM;var p=server.getPlayerList().getPlayers().get(0),w=W.wrap(server.overworld()),it=P.trades.values().iterator(),st=null;while(it.hasNext()&&(st===null||st.isEmpty())){PF.tried++;st=P.createMap(w,new B(p.getBlockX()|0,64,p.getBlockZ()|0),it.next());}if(st===null||st.isEmpty()){r='NO BIOME after '+PF.tried;return;}var m=S.toModern(st);PF.n=m.get(DC.MAP_ID).id();PF.mine=w.loadData(M.class,'map_'+PF.n);p.getInventory().setItem(0,m.copy());p.inventoryMenu.broadcastChanges();r='MADE '+R.getKey(m.getItem())+' number '+PF.n+' name '+m.getHoverName().getString();}catch(e){r='error '+e;}});log.info(r);return r;})()
+slot 0
+wait 60
+expect ^GAME scale 2 tracking true true same place true marked target_x painted true$ :: (function(){var r='GAME none';server.executeBlocking(function(){try{var d=server.overworld().getMapData(new (Java.type('net.minecraft.world.level.saveddata.maps.MapId'))(PF.n|0)),M=Java.type('legacyconnector.v1_12_2.net.minecraft.world.storage.MapData');if(d===null)return;var k=[],n=0;d.getDecorations().forEach(function(e){var t=String(e.type().value().assetId().getPath());if(t.indexOf('player')<0)k.push(t);});for(var i=0;i<16384;i++)if(d.colors[i]!==0)n++;log.info('PAINTED '+n);r='GAME scale '+d.scale+' tracking '+d.trackingPosition+' '+d.unlimitedTracking+' same place '+(M.mcc$get$xCenter(PF.mine)===d.centerX&&M.mcc$get$zCenter(PF.mine)===d.centerZ)+' marked '+k.join(',')+' painted '+(n>500);}catch(e){r='error '+e;}});return r;})()
+expect ^SEEN scale 2 marked target_x painted true$ :: (function(){var d=mc.level.getMapData(new (Java.type('net.minecraft.world.level.saveddata.maps.MapId'))(PF.n|0));if(d===null)return 'SEEN none';var k=[],n=0;d.getDecorations().forEach(function(e){var t=String(e.type().value().assetId().getPath());if(t.indexOf('player')<0)k.push(t);});for(var i=0;i<16384;i++)if(d.colors[i]!==0)n++;return 'SEEN scale '+d.scale+' marked '+k.join(',')+' painted '+(n>500);})()
+# the mod paints a square of the map it holds: the player who holds the item sees it
+js (function(){server.executeBlocking(function(){for(var x=60;x<68;x++)for(var z=60;z<68;z++){PF.mine.colors[x+z*128]=(18)|0;}PF.mine.markDirty();});return 'painted'})()
+wait 20
+expect ^SQUARE 18 18$ :: (function(){var d=mc.level.getMapData(new (Java.type('net.minecraft.world.level.saveddata.maps.MapId'))(PF.n|0));return d===null?'SQUARE none':'SQUARE '+d.colors[60+60*128]+' '+d.colors[67+67*128];})()
+js var p=mc.player; p.setXRot(75); "looks down"
+wait 20
+shot quark1122-pathfinder-map-hand
+# a map as 1.12.2 wrote it (no data version), and one in the layer's own file as builds before this one left them
+expect ^FILES$ :: (function(){var r='none';server.executeBlocking(function(){try{var C=Java.type('net.minecraft.nbt.CompoundTag'),IO=Java.type('net.minecraft.nbt.NbtIo'),P=server.getWorldPath(Java.type('net.minecraft.world.level.storage.LevelResource').ROOT).resolve('data'),BA=Java.type('byte[]');var tag=function(x,z,s,a,b){var c=new C(),k=new BA(16384);for(var i=0;i<16384;i++)k[i]=i<8192?a:b;c.putInt('dimension',0);c.putInt('xCenter',x);c.putInt('zCenter',z);c.putByte('scale',s);c.putShort('width',128);c.putShort('height',128);c.putByteArray('colors',k);c.putBoolean('trackingPosition',true);c.putBoolean('unlimitedTracking',false);return c;};var root=new C();root.put('data',tag(5184,64,3,18,34));IO.writeCompressed(root,P.resolve('map_40.dat'));Java.type('org.kylebeep.legacyconnector.core.LayerSavedData').write(server.overworld().getDataStorage(),'legacy_map_41','1.12.2',tag(9984,-64,2,50,66));r='FILES';}catch(e){r='error '+e;}});return r;})()
+restart
+wait 40
+js QM=function(l,n){var d=l.getMapData(new (Java.type('net.minecraft.world.level.saveddata.maps.MapId'))(n|0));if(d===null)return 'none';var k=[];d.getDecorations().forEach(function(e){var t=String(e.type().value().assetId().getPath());if(t.indexOf('player')<0)k.push(t);});return d.centerX+' '+d.centerZ+' '+d.scale+' '+d.colors[60+60*128]+' '+d.colors[67+67*128]+(k.length?' '+k.join(','):'');}; QN=-1; "ready"
+expect ^AGAIN -?\d+ -?\d+ 2 18 18 target_x$ :: (function(){var r='none';server.executeBlocking(function(){try{var DC=Java.type('net.minecraft.core.component.DataComponents');QN=server.getPlayerList().getPlayers().get(0).getInventory().getItem(0).get(DC.MAP_ID).id();r='AGAIN '+QM(server.overworld(),QN);}catch(e){r='error '+e;}});log.info(r);return r;})()
+expect ^ORIGINAL 5184 64 3 18 34$ :: (function(){var r='none';server.executeBlocking(function(){try{r='ORIGINAL '+QM(server.overworld(),40);}catch(e){r='error '+e;}});log.info(r);return r;})()
+expect ^EARLIER 9984 -64 2 50 66$ :: (function(){var r='none';server.executeBlocking(function(){try{r='EARLIER '+QM(server.overworld(),41);}catch(e){r='error '+e;}});log.info(r);return r;})()
+expect ^NEXT 42$ :: (function(){var r='none';server.executeBlocking(function(){r='NEXT '+server.overworld().getFreeMapId().id();});log.info(r);return r;})()
+js server.executeBlocking(function(){var p=server.getPlayerList().getPlayers().get(0),IS=Java.type('net.minecraft.world.item.ItemStack'),I=Java.type('net.minecraft.world.item.Items').FILLED_MAP,DC=Java.type('net.minecraft.core.component.DataComponents'),M=Java.type('net.minecraft.world.level.saveddata.maps.MapId');[40,41].forEach(function(n,i){var s=new IS(I);s.set(DC.MAP_ID,new M(n|0));p.getInventory().setItem(i+1,s);});p.inventoryMenu.broadcastChanges();}); mc.player.setXRot(75); "given"
+slot 0
+wait 40
+shot quark1122-pathfinder-map-hand-again
+slot 1
+wait 40
+expect ^CLIENT 3 18 34$ :: (function(){var d=mc.level.getMapData(new (Java.type('net.minecraft.world.level.saveddata.maps.MapId'))(40));return d===null?'CLIENT none':'CLIENT '+d.scale+' '+d.colors[60+60*128]+' '+d.colors[67+67*128];})()
+shot quark1122-pathfinder-map-original
+slot 2
+wait 40
+shot quark1122-pathfinder-map-earlier

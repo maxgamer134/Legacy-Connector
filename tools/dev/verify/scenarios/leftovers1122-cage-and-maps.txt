@@ -1,0 +1,41 @@
+# 1.12.2, two things seen in the game. Rats 3.2.14: a rat cage is a multipart block whose six sides have bars where no other cage stands; with a cage on
+# every side no part applies and the original draws nothing of the block file. And a map: the centre, scale and dimension a mod writes into a map's data are
+# the map's own, on the server and for the player who holds it.
+# Control, without the repair: the cage in the middle draws the faces of a stand-in, and the map stays where it was.
+# judge: -cages: a cross of seven cages with bars on the outside and nothing solid between them; -map: a map in the hand with a square in one colour.
+mods: 1.12.2 rats-3.2.14-1.12.2
+mods: 1.12.2 llibrary-1.7.20-1.12.2
+failures: all
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set 6000
+cmd /fill -8 148 -4 8 148 12 minecraft:stone
+cmd /fill -8 149 -4 8 158 12 minecraft:air
+cmd /setblock -4 151 6 rats:rat_cage
+cmd /setblock 2 151 6 rats:rat_cage
+cmd /setblock 1 151 6 rats:rat_cage
+cmd /setblock 3 151 6 rats:rat_cage
+cmd /setblock 2 150 6 rats:rat_cage
+cmd /setblock 2 152 6 rats:rat_cage
+cmd /setblock 2 151 5 rats:rat_cage
+cmd /setblock 2 151 7 rats:rat_cage
+cmd /tp @s 0.5 150 -1.5 0 -5
+wait 40
+js CF=function(x,y,z){var n='not run';mc.executeBlocking(function(){try{var P=new (Java.type('net.minecraft.core.BlockPos'))(x|0,y|0,z|0),l=mc.level,s=l.getBlockState(P),m=mc.getBlockRenderer().getBlockModel(s),d=m.getModelData(l,P,s,l.getModelData(P)),R=Java.type('net.minecraft.util.RandomSource'),c=0,D=Java.type('net.minecraft.core.Direction').values();for(var i=0;i<=6;i++)c+=m.getQuads(s,i<6?D[i]:null,R.create(42),d,null).size();n=c;}catch(e){n='error '+e;}});return n;}; "ready"
+expect ^CAGES alone [1-9]\d* middle 0 side [1-9]\d*$ :: (function(){var r='CAGES alone '+CF(-4,151,6)+' middle '+CF(2,151,6)+' side '+CF(1,151,6);log.info(r);return r;})()
+shot leftovers1122-cages
+js MP={n:-1,m:null}; "ready"
+expect ^MAP \d+ at 128 128 0$ :: (function(){var r='none';server.executeBlocking(function(){try{var L=server.overworld(),S=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122'),W=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122'),DC=Java.type('net.minecraft.core.component.DataComponents'),p=server.getPlayerList().getPlayers().get(0);var st=Java.type('net.minecraft.world.item.MapItem').create(L,70,70,0,true,false);MP.n=st.get(DC.MAP_ID).id();var o=S.view(st);MP.m=o.getItem().getMapData(o,W.wrap(L));p.getInventory().setItem(0,st);p.inventoryMenu.broadcastChanges();var d=Java.type('net.minecraft.world.item.MapItem').getSavedData(st,L);r='MAP '+MP.n+' at '+d.centerX+' '+d.centerZ+' '+d.scale;}catch(e){r='error '+e;}});log.info(r);return r;})()
+slot 0
+wait 20
+# a mod moves the map and makes it larger, as BiblioCraft's atlas or a treasure map's maker does, and paints a square
+expect ^WROTE$ :: (function(){var r='none';server.executeBlocking(function(){try{var M=Java.type('legacyconnector.v1_12_2.net.minecraft.world.storage.MapData'),m=MP.m;if(typeof M['mcc$set$xCenter']==='function'){M['mcc$set$xCenter'](m,1216);M['mcc$set$zCenter'](m,-320);M['mcc$set$scale'](m,2);}else{m.xCenter=1216;m.zCenter=-320;m.scale=2;}for(var x=32;x<96;x++)for(var z=32;z<96;z++)m.colors[x+z*128]=18;m.markDirty();r='WROTE';}catch(e){r='error '+e;}});return r;})()
+wait 40
+expect ^SERVER 1216 -320 2$ :: (function(){var r='none';server.executeBlocking(function(){var d=server.overworld().getMapData(new (Java.type('net.minecraft.world.level.saveddata.maps.MapId'))(MP.n|0));r='SERVER '+d.centerX+' '+d.centerZ+' '+d.scale;});log.info(r);return r;})()
+# the player who holds it sees the square the mod painted
+expect ^PAINTED 18$ :: (function(){var d=mc.level.getMapData(new (Java.type('net.minecraft.world.level.saveddata.maps.MapId'))(MP.n|0));return 'PAINTED '+(d===null?'none':d.colors[64+64*128]);})()
+js var p=mc.player; p.setXRot(70); "looks down"
+wait 20
+shot leftovers1122-map
+logabsent (NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError|AbstractMethodError|IllegalAccessError|Reported exception thrown)

@@ -1,0 +1,5 @@
+{"suite": "ic2classic1122-mowing",
+ "jars": [
+  {"line": ["1.12.2", "IC2Classic-1.12.2"], "file": "IC2Classic-1.12.2-1.5.15.jar", "project": "nIaMQHTd", "version": "JyOJ28dm", "size": 6225775, "sha1": "f3884369407e025d6afb9731337e9848a7437075", "sha512": "b093927e48a11721613bb6088747c37dc7ba640aeeb317c818d0cc237e386c6e627a3e68ae4cf25a12ab2eac3b5ecfde31e44947c2c0bfee126bc0f4ab723323", "url": "https://cdn.modrinth.com/data/nIaMQHTd/versions/JyOJ28dm/IC2Classic-1.12.2-1.5.15.jar"}
+ ],
+ "missing": []}

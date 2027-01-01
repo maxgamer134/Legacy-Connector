@@ -1,0 +1,29 @@
+# Old recipes that ask how large the grid is and where in it the things lie: Extra Utilities' soul (1.7.10) is made in the player's own four slots only, Extra
+# Alchemy's potions (1.12.2) are split in the middle of a table only.
+# judge: a potion between two empty bottles in the middle row gives a bottle as the result, in the top row nothing; then the inventory with an ethereal sword in its first crafting slot and a soul as the result.
+failures: all
+mods: 1.7.10 extrautilities-1.2.12
+mods: 1.12.2 extraalchemy-forge-1.12-build11-0.5.4
+mods: 1.12.2 minerva-library-1.0.13
+world: minecraft:flat
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/old-grid-place.js").normalize().toAbsolutePath())); "loaded"
+cmd /gamerule doMobSpawning false
+cmd /gamemode survival @s
+wait 40
+expect ^SOUL by hand 4 of 4 \S*soul\S*, in the table 0 of 9$ :: OG.soul()
+expect ^TAKEN \S*soul\S*, left :: OG.take()
+expect ^SPLIT beside (?!-)\S+, corners (?!-)\S+, top row -, by hand -$ :: OG.split()
+expect ^TABLE row 1 (?!-)\S+ x1$ :: OG.table(1)
+wait 20
+shot old-grid-place-potion-middle
+js OG.close()
+wait 10
+expect ^TABLE row 0 - x0$ :: OG.table(0)
+wait 20
+shot old-grid-place-potion-top
+js OG.close()
+wait 10
+expect ^shown$ :: OG.show()
+inv
+wait 20
+shot old-grid-place-soul
