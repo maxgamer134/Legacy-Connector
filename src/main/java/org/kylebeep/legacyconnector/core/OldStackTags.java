@@ -32,6 +32,11 @@ public final class OldStackTags {
         return ItemStack.parseOptional(registries.get(), tag);
     }
 
+    /** The place of a donkey's {@code Items} entry in the old inventory, where the saddle and the armour had the first two; today's save counts the chest alone. */
+    public static int chestSlot(CompoundTag entry) {
+        return (entry.getByte("Slot") & 255) + (entry.contains("count") && !entry.contains("Count") ? 2 : 0);
+    }
+
     /**
      * A stack the layer wrote for a mod of ANOTHER version than the reader's, which would find one item, none, or not all of it: read by the writer's own
      * reader. The writers leave their marks: 1.7.10 the item's name under a key of the layer's beside the number, 1.12.2 the components its form has no

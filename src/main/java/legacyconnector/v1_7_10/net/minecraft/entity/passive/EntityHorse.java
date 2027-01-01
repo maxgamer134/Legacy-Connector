@@ -223,7 +223,7 @@ public class EntityHorse extends EntityAnimal implements legacyconnector.v1_7_10
             var items = tag.getTagList("Items", 10);
             for (int i = 0; i < items.tagCount(); i++) {
                 var entry = items.getCompoundTagAt(i);
-                int slot = entry.getByte("Slot") & 255;
+                int slot = org.kylebeep.legacyconnector.core.OldStackTags.chestSlot(entry.mcc$modern());
                 if (slot >= 2 && slot < horseChest.getSizeInventory()) horseChest.setInventorySlotContents(slot, ItemStack.loadItemStackFromNBT(entry));
             }
         }

@@ -175,7 +175,7 @@ public abstract class AbstractChestHorse extends AbstractHorse {
             initHorseChest();
             for (int i = 0; i < items.tagCount(); i++) {
                 var item = items.getCompoundTagAt(i);
-                int slot = item.getByte("Slot") & 255;
+                int slot = org.kylebeep.legacyconnector.core.OldStackTags.chestSlot(item.mcc$modern());
                 if (slot >= 2 && slot < mcc$chestSlots(getInventoryColumns())) mcc$chestSlot(slot, new legacyconnector.v1_12_2.net.minecraft.item.ItemStack(item));
             }
         }

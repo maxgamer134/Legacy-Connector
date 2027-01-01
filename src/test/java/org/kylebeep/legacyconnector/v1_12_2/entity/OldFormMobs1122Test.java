@@ -164,4 +164,26 @@ class OldFormMobs1122Test {
             assertEquals(5, modern.getSlot(500).get().getCount());
         }
     }
+
+    /** As Schematica saves a building: today's save, made again in the mod's own world and saved from there. */
+    @Test
+    void aBuildingsDonkeyHasItsChestAndOwner() throws Exception {
+        var world = new World(BlocksLevel.of(Map.of()).withWorldData().withServer()) {};
+        for (String kind : new String[] {"donkey", "mule"}) {
+            var mob = EntityList.createEntityFromNBT(new NBTTagCompound(TagParser.parseTag("{id:\"minecraft:" + kind + "\",Tame:1b,Temper:40,Owner:[I;1,2,3,4],ChestedHorse:1b,"
+                    + "SaddleItem:{id:\"minecraft:saddle\",count:1},Items:[{Slot:0b,id:\"minecraft:diamond\",count:5},{Slot:14b,id:\"minecraft:stick\",count:7}]}")), world);
+            var saved = new NBTTagCompound();
+            assertTrue(mob.writeToNBTOptional(saved));
+            var own = EntityList.createEntityFromNBT(saved, new OwnWorld1122.Building());
+            assertNull(own.mcc$entity);
+            saved = new NBTTagCompound();
+            assertTrue(own.writeToNBTOptional(saved));
+            var modern = assertInstanceOf(AbstractChestedHorse.class, EntityList.createEntityFromNBT(saved, world).mcc$entity);
+            assertEquals(kind, modern.getType().toShortString());
+            assertEquals("00000001-0000-0002-0000-000300000004", String.valueOf(modern.getOwnerUUID()));
+            assertTrue(modern.isSaddled());
+            assertEquals(5, modern.getInventory().getItem(1).getCount());
+            assertEquals(7, modern.getInventory().getItem(15).getCount());
+        }
+    }
 }

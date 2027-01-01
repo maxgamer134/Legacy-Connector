@@ -285,4 +285,69 @@ class OldFormMobs1710Test {
         assertEquals(EntityType.HORSE, made(old).mcc$entity.getType());
         assertEquals(EntityType.SKELETON, made(named("Skeleton")).mcc$entity.getType());
     }
+
+    /** As Schematica saves a building: today's save, made again in the mod's own world and saved from there; then put down from that. */
+    private net.minecraft.world.entity.Entity copied(String today) throws Exception {
+        var mob = made(new NBTTagCompound(net.minecraft.nbt.TagParser.parseTag(today)));
+        var saved = new NBTTagCompound();
+        assertTrue(mob.writeToNBTOptional(saved));
+        saved.setString("id", EntityList.getEntityString(mob));
+        var own = EntityList.createEntityFromNBT(saved, new OwnWorld1710.Building());
+        assertNotNull(own);
+        return back(own).mcc$entity;
+    }
+
+    @Test
+    void aBuildingsDonkeyHasItsChestAndOwner() throws Exception {
+        for (String kind : new String[] {"donkey", "mule"}) {
+            var modern = assertInstanceOf(AbstractChestedHorse.class, copied("{id:\"minecraft:" + kind + "\",Tame:1b,Temper:40,Owner:[I;1,2,3,4],ChestedHorse:1b,"
+                    + "SaddleItem:{id:\"minecraft:saddle\",count:1},Items:[{Slot:0b,id:\"minecraft:diamond\",count:5},{Slot:14b,id:\"minecraft:stick\",count:7}]}"));
+            assertEquals(kind, modern.getType().toShortString());
+            assertTrue(modern.isTamed());
+            assertEquals(40, modern.getTemper());
+            assertEquals("00000001-0000-0002-0000-000300000004", String.valueOf(modern.getOwnerUUID()));
+            assertTrue(modern.isSaddled());
+            assertTrue(modern.hasChest());
+            assertEquals(5, modern.getInventory().getItem(1).getCount());
+            assertEquals(7, modern.getInventory().getItem(15).getCount());
+        }
+    }
+
+    @Test
+    void aBuildingsHorseHasItsArmour() throws Exception {
+        var modern = assertInstanceOf(net.minecraft.world.entity.animal.horse.Horse.class,
+                copied("{id:\"minecraft:horse\",Tame:1b,Variant:515,body_armor_item:{id:\"minecraft:iron_horse_armor\",count:1}}"));
+        assertEquals(515, modern.getVariant().getId() | modern.getMarkings().getId() << 8);
+        assertSame(net.minecraft.world.item.Items.IRON_HORSE_ARMOR, modern.getBodyArmorItem().getItem());
+    }
+
+    @Test
+    void aBuildingsOtherMobsAreWhatTheyWere() throws Exception {
+        assertEquals(EntityType.ZOMBIE_VILLAGER, copied("{id:\"minecraft:zombie_villager\"}").getType());
+        assertEquals(EntityType.WITHER_SKELETON, copied("{id:\"minecraft:wither_skeleton\"}").getType());
+        var wolf = assertInstanceOf(net.minecraft.world.entity.animal.Wolf.class, copied("{id:\"minecraft:wolf\",Owner:[I;1,2,3,4],CollarColor:11b,Sitting:1b}"));
+        assertEquals("00000001-0000-0002-0000-000300000004", String.valueOf(wolf.getOwnerUUID()));
+        assertEquals(net.minecraft.world.item.DyeColor.BLUE, wolf.getCollarColor());
+        assertTrue(wolf.isOrderedToSit());
+        var piglin = assertInstanceOf(net.minecraft.world.entity.monster.ZombifiedPiglin.class, copied("{id:\"minecraft:zombified_piglin\",AngerTime:300}"));
+        assertEquals(300, piglin.getRemainingPersistentAngerTime());
+        var enderman = assertInstanceOf(net.minecraft.world.entity.monster.EnderMan.class, copied("{id:\"minecraft:enderman\",carriedBlockState:{Name:\"minecraft:grass_block\"}}"));
+        assertTrue(enderman.getCarriedBlock() != null && enderman.getCarriedBlock().is(net.minecraft.world.level.block.Blocks.GRASS_BLOCK));
+        var villager = assertInstanceOf(net.minecraft.world.entity.npc.Villager.class,
+                copied("{id:\"minecraft:villager\",VillagerData:{profession:\"minecraft:librarian\",level:2,type:\"minecraft:plains\"}}"));
+        assertEquals(net.minecraft.world.entity.npc.VillagerProfession.LIBRARIAN, villager.getVillagerData().getProfession());
+    }
+
+    /** The old keys are beside today's for mods to read, and the game's own mob is made from today's. */
+    @Test
+    void aModFindsTheOldKeysOfTheGamesMob() throws Exception {
+        var donkey = made(new NBTTagCompound(net.minecraft.nbt.TagParser.parseTag("{id:\"minecraft:donkey\",Owner:[I;1,2,3,4]}")));
+        var tag = new NBTTagCompound();
+        donkey.writeToNBT(tag);
+        assertEquals(1, tag.getInteger("Type"));
+        assertEquals("00000001-0000-0002-0000-000300000004", tag.getString("OwnerUUID"));
+        var present = Entity.mcc$present(tag.mcc$modern(), null);
+        assertFalse(present.contains("Type"));
+        assertFalse(present.contains("OwnerUUID"));
+    }
 }

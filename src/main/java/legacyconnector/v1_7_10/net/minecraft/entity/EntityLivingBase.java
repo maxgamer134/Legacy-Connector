@@ -1253,7 +1253,13 @@ public abstract class EntityLivingBase extends Entity {
     @Override
     void mcc$addOldKeys(legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound tag) {
         var old = new legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound();
-        mcc$oldKeys(old);
+        // one of the game's own says all of 1.7.10's keys (a donkey's Type, a zombie's IsVillager); a mod's mob writes its own itself
+        if (mcc$entity == null || mcc$hosted()) mcc$oldKeys(old);
+        else try {
+            writeEntityToNBT(old);
+        } catch (RuntimeException | LinkageError e) {
+            org.kylebeep.legacyconnector.core.degraded.Ledgers.swallowed("1.7.10 keys of " + getClass().getSimpleName(), null, e); // the save itself is complete
+        }
         org.kylebeep.legacyconnector.core.OldKeys.add(tag.mcc$modern(), old.mcc$modern(), mcc$effectPlaces());
     }
 
