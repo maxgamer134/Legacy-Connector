@@ -453,7 +453,12 @@ public final class ItemStack implements legacyconnector.v1_12_2.net.minecraftfor
         boolean last = stackSize <= 0 && !mcc$backing.isEmpty();
         mcc$backing.setCount(Math.max(0, stackSize));
         // also counted down by the game's own code an item of 1.8 to 1.10 calls (its food's super.onItemUseFinish)
-        if (last && item != null && org.kylebeep.legacyconnector.core.UsedUpHand.keptSlot(org.kylebeep.legacyconnector.util.LegacyCallers.builtBy(item))) {
+        if (last) mcc$keepSlot();
+    }
+
+    /** An item of 1.8 to 1.10 is used up: its stack has the slot until the click is over. */
+    private void mcc$keepSlot() {
+        if (item != null && org.kylebeep.legacyconnector.core.UsedUpHand.keptSlot(org.kylebeep.legacyconnector.util.LegacyCallers.builtBy(item))) {
             org.kylebeep.legacyconnector.core.UsedUpHand.usedUp(mcc$backing);
         }
     }
@@ -891,6 +896,7 @@ public final class ItemStack implements legacyconnector.v1_12_2.net.minecraftfor
             if (!b.isEmpty()) for (var s : net.minecraft.world.entity.EquipmentSlot.values()) if (slot == null && l.getItemBySlot(s) == b) slot = s;
             if (slot != null) {
                 b.hurtAndBreak(org.kylebeep.legacyconnector.v1_12_2.adapter.OwnWear1122.hit(b, amount), l, slot);
+                if (b.isEmpty()) mcc$keepSlot();
                 return;
             }
         }

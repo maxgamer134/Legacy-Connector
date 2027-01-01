@@ -8,8 +8,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 /**
- * The stack in the hand that a mod has just counted down to 0. Up to 1.10.2 it held its slot until the click was over, so what the mod gave the player went
- * beside it, and the mod then wrote the used-up stack back to the hand. Today the slot counts as free: the full vial went there and was written over.
+ * Stacks a mod has just counted down to 0. Up to 1.10.2 such a stack held its slot until somebody cleared it: the inventory looked for a slot without a stack
+ * (read in 1.7.10, 1.8.9 and 1.10.2), so what the mod gave the player went beside it, and more of the same item went onto it. The mod then wrote the used-up
+ * stack back to the hand. Today the slot counts as free: the full vial went there and was written over.
  */
 public final class UsedUpHand {
     /** The last few of this tick: a mod may use up a second stack (a bottle beside the tool in the hand) before it gives anything. */
@@ -30,8 +31,10 @@ public final class UsedUpHand {
         last.addLast(new WeakReference<>(stack));
     }
 
-    private static boolean known(ItemStack held) {
-        for (var used : LAST.get()) if (used.get() == held) return true;
+    /** Whether {@code stack} is used up and still has its slot. */
+    private static boolean keeps(ItemStack stack) {
+        if (stack == ItemStack.EMPTY || !stack.isEmpty()) return false;
+        for (var used : LAST.get()) if (used.get() == stack) return true;
         return false;
     }
 
@@ -40,18 +43,84 @@ public final class UsedUpHand {
         return writtenFor.startsWith("1.7") || writtenFor.startsWith("1.8") || writtenFor.startsWith("1.9") || writtenFor.startsWith("1.10");
     }
 
-    /** Runs something that looks for room in the inventory; such a stack in the hand keeps its slot. */
+    /** Runs something that looks for room in the inventory; the used-up stacks in it keep their slots. */
     public static <T> T keeping(Inventory inventory, Supplier<T> run) {
-        int slot = inventory.selected;
-        if (slot < 0 || slot >= inventory.items.size()) return run.get();
-        ItemStack held = inventory.items.get(slot);
-        if (!held.isEmpty() || held == ItemStack.EMPTY || !known(held)) return run.get();
-        ItemStack taken = new ItemStack(Items.BARRIER, 64); // nothing is added to a full one; no event or sound: nothing changes for the player
-        inventory.items.set(slot, taken);
+        if (LAST.get().isEmpty()) return run.get();
+        var items = inventory.items;
+        ItemStack[] kept = null;
+        ItemStack taken = null;
+        for (int slot = 0; slot < items.size(); slot++) {
+            ItemStack stack = items.get(slot);
+            if (!keeps(stack)) continue;
+            if (kept == null) {
+                kept = new ItemStack[items.size()];
+                taken = new ItemStack(Items.BARRIER, 64); // nothing is added to a full one; no event or sound: nothing changes for the player
+            }
+            kept[slot] = stack;
+            items.set(slot, taken);
+        }
+        if (kept == null) return run.get();
         try {
             return run.get();
         } finally {
-            if (inventory.items.get(slot) == taken) inventory.items.set(slot, held);
+            for (int slot = 0; slot < kept.length; slot++) if (kept[slot] != null && items.get(slot) == taken) items.set(slot, kept[slot]);
+        }
+    }
+
+    /**
+     * Adds {@code given} to the inventory with {@code add}, which shrinks it by what fitted. A used-up stack of the same item takes it up first.
+     *
+     * @param handFirst since 1.9 the stack in the hand and the one in the off hand are filled before the others; before, the first from the left
+     */
+    public static boolean giving(Inventory inventory, ItemStack given, boolean handFirst, Supplier<Boolean> add) {
+        boolean some = refill(inventory, given, handFirst);
+        if (some && given.isEmpty()) return true;
+        return keeping(inventory, add) | some;
+    }
+
+    /** Whether a used-up stack has {@code slot}. */
+    public static boolean holds(Inventory inventory, int slot) {
+        return slot >= 0 && slot < inventory.items.size() && keeps(inventory.items.get(slot));
+    }
+
+    /** Fills the stacks like {@code given} in the order of the old game, where a used-up one is among them; does nothing otherwise. */
+    public static boolean refill(Inventory inventory, ItemStack given, boolean handFirst) {
+        if (LAST.get().isEmpty() || !given.isStackable()) return false;
+        int size = inventory.items.size(), offHand = size + inventory.armor.size();
+        int[] order = new int[handFirst ? size + 2 : size];
+        int n = 0;
+        if (handFirst) {
+            order[n++] = Math.max(0, inventory.selected);
+            order[n++] = offHand;
+        }
+        for (int slot = 0; slot < size; slot++) order[n++] = slot;
+        boolean used = false;
+        for (int slot : order) used |= keeps(inventory.getItem(slot)) && like(inventory.getItem(slot), given);
+        if (!used) return false;
+        int before = given.getCount();
+        for (int slot : order) {
+            ItemStack stack = inventory.getItem(slot);
+            if (given.isEmpty()) break;
+            if (stack == given || stack.isEmpty() && !keeps(stack) || !like(stack, given)) continue;
+            int room = Math.min(given.getCount(), inventory.getMaxStackSize(given) - Math.max(stack.getCount(), 0));
+            if (room <= 0) continue;
+            stack.setCount(Math.max(stack.getCount(), 0) + room);
+            stack.setPopTime(5);
+            given.shrink(room);
+        }
+        return given.getCount() < before;
+    }
+
+    /** The same item with the same data, also where {@code stack} is used up: an empty stack says air and no data. */
+    private static boolean like(ItemStack stack, ItemStack given) {
+        if (stack == ItemStack.EMPTY) return false;
+        int count = stack.getCount();
+        if (count > 0) return ItemStack.isSameItemSameComponents(stack, given);
+        stack.setCount(1);
+        try {
+            return ItemStack.isSameItemSameComponents(stack, given);
+        } finally {
+            stack.setCount(count);
         }
     }
 }
