@@ -1,0 +1,167 @@
+# ApocalypseCraft's city once its buildings stand: the ORIGINAL 1.12.2 game against ours, same seed, same 19x19 chunks (spec forge1122flatcity).
+# The generator only sets a slot block on the y 0 grid; the slot's own block ticks (every 5) place the building and the slots around it, so a chunk nobody
+# ticks has no buildings. original-flat-city counts our new world right after it was made. Here:
+#   NEW-MADE: as made. NEW-GROWN: the same chunks after they were kept ticking. SAVED: what the original server saved. SAVED-GROWN: that world kept ticking as long.
+# SLOTS: of the grid's 361 places, how many hold a slot not worked on yet, how many a finished cell, and the game time.
+# LOW: the five lowest ground columns inside the city, with the blocks that stand there.
+# The mod draws its buildings with Math.random: two runs are alike in amount, never block by block. Measures only.
+mods: 1.12.2 ApocalypseCraft_0.27r
+world: minecraft:normal
+original: forge1122flatcity
+failures: all
+wait 60
+cmd /gamemode spectator @s
+js J=Java.type;oS=function(f){var o='not run';server.executeBlocking(function(){try{o=String(f(server.overworld()));}catch(e){o='error '+e;}});log.info(o);return o;};'ready'
+js zB='apocalypse_craft:city';zNS='apocalypse_craft:';cC=[];zX=0;zZ=0;zW=304;zNat={};('stone granite diorite andesite dirt coarse_dirt grass_block podzol sand red_sand gravel sandstone terracotta clay snow_block deepslate tuff '+'white orange magenta light_blue yellow lime pink gray light_gray cyan purple blue brown green red black'.split(' ').map(function(c){return c+'_terracotta';}).join(' ')).split(' ').forEach(function(n){zNat['minecraft:'+n]=1;});'ready'
+expect ^SEED 20241022$ :: oS(function(l){return 'SEED '+l.getSeed();})
+expect ^ORIGINAL 361 chunks, cells of mods' biomes [1-9]\d*$ :: oS(function(l){var F=J('java.nio.file.Files'),p=mc.gameDirectory.toPath().resolve('saves').resolve('original-forge1122flatcity').resolve('expected.json'),c=JSON.parse(String(F.readString(p))).census;cC=[];c.chunks.forEach(function(e){cC.push([e[0],e[1]]);});zX=Math.min.apply(null,cC.map(function(q){return q[0];}))*16;zZ=Math.min.apply(null,cC.map(function(q){return q[1];}))*16;return 'ORIGINAL '+cC.length+' chunks, cells of mods\' biomes '+c.biomes.length;})
+js zMap=new (J('java.util.IdentityHashMap'))();zReg=J('net.minecraft.core.registries.BuiltInRegistries');zKind=function(b){var k=zMap.get(b);if(k===null||k===undefined){var id=String(zReg.BLOCK.getKey(b.getBlock()));k=id.indexOf(zNS)==0?2:zNat[id]?1:0;var f=b.getFluidState();if(!f.isEmpty()&&String(zReg.FLUID.getKey(f.getType())).indexOf('water')>=0)k+=4;zMap.put(b,k);}return Number(k);};'ready'
+js zSide=function(){return {g:[],wet:[],inB:[],name:[],mod:[],buried:[],low:[]};};zN=zSide();zS=zSide();'ready'
+js zChunk=function(l,S,q){var c=l.getChunk(q[0],q[1]),sec=c.getSections(),lo=c.getMinBuildHeight(),has=[],cells={},n=0,i,a,b,y;for(i=0;i<sec.length;i++)has.push(!sec[i].hasOnlyAir()&&sec[i].maybeHas(function(s){return (zKind(s)&3)==2;}));for(a=0;a<16;a++)for(b=0;b<16;b++){var x=q[0]*16+a,z=q[1]*16+b,at=(z-zZ)*zW+x-zX,g=null,wet=false,m=0,bur=0,low=0;for(i=sec.length-1;i>=0;i--){if(sec[i].hasOnlyAir()||(g!==null&&!has[i]))continue;for(y=15;y>=0;y--){var k=zKind(sec[i].getBlockState(a,y,b)),h=lo+i*16+y;if((k&3)==2){m++;if(g!==null){bur++;if(h<=0)low++;}}if(g===null){if(k&4)wet=true;if((k&3)==1)g=h;}}}var cell=(a>>2)+' '+(b>>2),name=cells[cell];if(name===undefined){var key=c.getNoiseBiome(x>>2,16,z>>2).unwrapKey();name=cells[cell]=key.isPresent()?String(key.get().location()):'?';}S.g[at]=g;S.wet[at]=wet;S.name[at]=name;S.inB[at]=name==zB;S.mod[at]=m;S.buried[at]=bur;S.low[at]=low;if(name==zB)n++;}return n;};'ready'
+js zGen=function(i){return oS(function(l){var n=0;cC.slice(i*19,i*19+19).forEach(function(q){l.getChunk(q[0],q[1]);n++;});return 'GEN '+i+' chunks '+n;});};zRow=function(say,S,i){return oS(function(l){var n=0,m=0;cC.slice(i*19,i*19+19).forEach(function(q){n+=zChunk(l,S,q);m++;});return say+' ROW '+i+' chunks '+m+' columns '+(m*256)+' biome '+n;});};'ready'
+js zStat=function(say,S,inside){var v=[],n=0,none=0,wet=0,band=0,sum=0,step=0,at;for(at=0;at<zW*zW;at++){if(S.name[at]===undefined||S.inB[at]!==inside)continue;n++;if(S.wet[at])wet++;var g=S.g[at];if(g===null){none++;continue;}v.push(g);sum+=g;if(g>=60&&g<=69)band++;[at%zW<zW-1?at+1:-1,at+zW].forEach(function(o){if(o>=0&&S.name[o]!==undefined&&S.inB[o]===inside&&S.g[o]!==null)step=Math.max(step,Math.abs(g-S.g[o]));});}v.sort(function(a,b){return a-b;});var q=function(p){return v.length?v[Math.floor(p*(v.length-1))]:'-';};var o=say+' columns '+n+' noground '+none+' min '+q(0)+' p5 '+q(0.05)+' median '+q(0.5)+' p95 '+q(0.95)+' max '+q(1)+' mean '+(v.length?(sum/v.length).toFixed(1):'-')+' y60-69 '+(v.length?Math.round(100*band/v.length):'-')+'% wet '+(n?Math.round(100*wet/n):'-')+'% step '+step;log.info(o);return o;};'ready'
+js zTop=function(say,S){var t={},k,a=[];S.name.forEach(function(n){t[n]=(t[n]||0)+1;});for(k in t)a.push([t[k],k]);a.sort(function(u,v){return v[0]-u[0];});var o=(say+' BIOMES '+a.map(function(e){return e[1]+' '+e[0];}).join(', ')).substring(0,290);log.info(o);return o;};'ready'
+js zMods=function(say,S){var t=[0,0,0,0,0,0],at;for(at=0;at<zW*zW;at++){if(S.name[at]===undefined)continue;var o=S.inB[at]?0:3;t[o]+=S.mod[at];t[o+1]+=S.buried[at];t[o+2]+=S.low[at];}var r=say+' MOD blocks inside '+t[0]+' buried '+t[1]+' of-those-y0-or-lower '+t[2]+' outside '+t[3]+' buried '+t[4]+' of-those-y0-or-lower '+t[5];log.info(r);return r;};'ready'
+js zGround=function(say){return oS(function(l){var C=J('org.kylebeep.legacyconnector.core.LegacyConfig'),f=server.getWorldPath(J('net.minecraft.world.level.storage.LevelResource').ROOT).resolve('data/legacyconnector_explored_land.dat'),begun=false;if(J('java.nio.file.Files').exists(f))begun=J('net.minecraft.nbt.NbtIo').readCompressed(f,J('net.minecraft.nbt.NbtAccounter').unlimitedHeap()).getBoolean('begunWithIt');var o=say+' OLDGROUND setting '+C.oldBiomeGround()+' begun-with-it '+begun+' old-map-active '+J('org.kylebeep.legacyconnector.core.worldgen.OldBiomeMap').active();log.info(o);return o;});};'ready'
+js zAll=function(say,S){var n=0,none=0,inside=0,lo=9999,hi=-9999,sum=0,sq=0,at;for(at=0;at<zW*zW;at++){if(S.name[at]===undefined)continue;n++;if(S.inB[at])inside++;var g=S.g[at];if(g===null){none++;continue;}lo=Math.min(lo,g);hi=Math.max(hi,g);sum+=g;sq+=g*g;}var m=n-none,mean=sum/m;var o=say+' ALL columns '+n+' noground '+none+' lowest '+lo+' highest '+hi+' mean '+mean.toFixed(2)+' spread max-min '+(hi-lo)+' sd '+Math.sqrt(Math.max(0,sq/m-mean*mean)).toFixed(2);log.info(o);var h=say+' SHARE biome '+inside+' of '+n+' columns '+(100*inside/n).toFixed(1)+'%';log.info(h);return o+' | '+h;};'ready'
+# a place to stand inside the city, near the middle: open ground (nothing more than one block over it), 10 blocks of free view, and a tall mod build ahead
+js zFind=function(S){var cx=4584,cz=552,dirs=[[0,1,0],[-1,0,90],[0,-1,180],[1,0,270]],any=null;var at=function(x,z){var i=(z-zZ)*zW+x-zX;return x>=zX&&x<zX+zW&&z>=zZ&&z<zZ+zW&&S.name[i]!==undefined?i:-1;};return (function(){var l=server.overworld(),P=J('net.minecraft.core.BlockPos'),H=J('net.minecraft.world.level.levelgen.Heightmap$Types').MOTION_BLOCKING,top=function(x,z){l.getChunk(x>>4,z>>4);return l.getHeight(H,x,z)-1;},air=function(x,y,z){return l.getBlockState(new P(x,y,z)).isAir();};for(var r=0;r<=96;r++)for(var dx=-r;dx<=r;dx++)for(var dz=-r;dz<=r;dz++){if(Math.max(Math.abs(dx),Math.abs(dz))!=r)continue;var x=cx+dx,z=cz+dz,i=at(x,z);if(i<0||!S.inB[i]||S.g[i]===null)continue;var g=S.g[i],t=top(x,z);if(t-g>1||t<g)continue;var y=t+1;if(!air(x,y,z)||!air(x,y+1,z))continue;for(var d=0;d<4;d++){var v=dirs[d],free=true;for(var k=1;k<=10&&free;k++)if(!air(x+v[0]*k,y+1,z+v[1]*k)||!air(x+v[0]*k,y,z+v[1]*k))free=false;if(!free)continue;if(any===null)any=[x,y,z,v[2],'open'];for(var k=12;k<=36;k+=2)for(var w=-6;w<=6;w+=3){var j=at(x+v[0]*k+v[1]*w,z+v[1]*k+v[0]*w);if(j>=0&&S.mod[j]>0&&top(x+v[0]*k+v[1]*w,z+v[1]*k+v[0]*w)-y>=4)return [x,y,z,v[2],'building-ahead'];}}}return any;})();};'ready'
+js zStreet=function(say,S){var o=say+' STREET none';server.executeBlocking(function(){try{var p=zFind(S);if(p){server.getPlayerList().getPlayers().get(0).teleportTo(server.overworld(),p[0]+0.5,p[1],p[2]+0.5,p[3],0);o=say+' STREET x '+p[0]+' y '+p[1]+' z '+p[2]+' yaw '+p[3]+' '+p[4];}}catch(e){o=say+' STREET error '+e;}});log.info(o);return o;};'ready'
+js zSlots=function(say){return oS(function(l){var P=J('net.minecraft.core.BlockPos'),slot=0,done=0,t={},rest='';cC.forEach(function(q){l.getChunk(q[0],q[1]);var id=String(zReg.BLOCK.getKey(l.getBlockState(new P(q[0]*16,0,q[1]*16)).getBlock()));if(id.indexOf('buildingslotblock')>=0)slot++;else if(id.indexOf('buildingstructuredefineblock')>=0)done++;else t[id]=(t[id]||0)+1;});Object.keys(t).sort(function(a,b){return t[b]-t[a];}).slice(0,4).forEach(function(k){rest+=' '+k+' '+t[k];});return say+' SLOTS waiting '+slot+' done '+done+' time '+l.getGameTime()+' other'+rest;});};'ready'
+js zLow=function(say,S){return oS(function(l){var P=J('net.minecraft.core.BlockPos'),v=[],at;for(at=0;at<zW*zW;at++)if(S.name[at]!==undefined&&S.inB[at]&&S.g[at]!==null)v.push(at);v.sort(function(a,b){return S.g[a]-S.g[b];});var n=0;v.slice(0,5).forEach(function(i){var x=zX+i%zW,z=zZ+Math.floor(i/zW),o='',last='',from=0,y;for(y=90;y>=S.g[i]-3;y--){var id=String(zReg.BLOCK.getKey(l.getBlockState(new P(x,y,z)).getBlock())).replace('minecraft:','').replace(zNS,'~');if(id!=last){if(last!='')o+=' '+last+' '+from+'..'+(y+1);last=id;from=y;}}log.info(say+' LOW x '+x+' z '+z+' ground '+S.g[i]+':'+o+' '+last+' '+from+'..'+(y+1));n++;});return say+' LOWEST '+n;});};'ready'
+cmd /time set noon
+cmd /weather clear
+# NEW: all chunks first, then a wait for what is placed late, then the reading
+expect ^GEN 0 chunks 19$ :: zGen(0)
+expect ^GEN 1 chunks 19$ :: zGen(1)
+expect ^GEN 2 chunks 19$ :: zGen(2)
+expect ^GEN 3 chunks 19$ :: zGen(3)
+expect ^GEN 4 chunks 19$ :: zGen(4)
+expect ^GEN 5 chunks 19$ :: zGen(5)
+expect ^GEN 6 chunks 19$ :: zGen(6)
+expect ^GEN 7 chunks 19$ :: zGen(7)
+expect ^GEN 8 chunks 19$ :: zGen(8)
+expect ^GEN 9 chunks 19$ :: zGen(9)
+expect ^GEN 10 chunks 19$ :: zGen(10)
+expect ^GEN 11 chunks 19$ :: zGen(11)
+expect ^GEN 12 chunks 19$ :: zGen(12)
+expect ^GEN 13 chunks 19$ :: zGen(13)
+expect ^GEN 14 chunks 19$ :: zGen(14)
+expect ^GEN 15 chunks 19$ :: zGen(15)
+expect ^GEN 16 chunks 19$ :: zGen(16)
+expect ^GEN 17 chunks 19$ :: zGen(17)
+expect ^GEN 18 chunks 19$ :: zGen(18)
+wait 200
+expect ^NEW ROW 0 chunks 19 columns 4864 biome \d+$ :: zRow('NEW',zN,0)
+expect ^NEW ROW 1 chunks 19 columns 4864 biome \d+$ :: zRow('NEW',zN,1)
+expect ^NEW ROW 2 chunks 19 columns 4864 biome \d+$ :: zRow('NEW',zN,2)
+expect ^NEW ROW 3 chunks 19 columns 4864 biome \d+$ :: zRow('NEW',zN,3)
+expect ^NEW ROW 4 chunks 19 columns 4864 biome \d+$ :: zRow('NEW',zN,4)
+expect ^NEW ROW 5 chunks 19 columns 4864 biome \d+$ :: zRow('NEW',zN,5)
+expect ^NEW ROW 6 chunks 19 columns 4864 biome \d+$ :: zRow('NEW',zN,6)
+expect ^NEW ROW 7 chunks 19 columns 4864 biome \d+$ :: zRow('NEW',zN,7)
+expect ^NEW ROW 8 chunks 19 columns 4864 biome \d+$ :: zRow('NEW',zN,8)
+expect ^NEW ROW 9 chunks 19 columns 4864 biome \d+$ :: zRow('NEW',zN,9)
+expect ^NEW ROW 10 chunks 19 columns 4864 biome \d+$ :: zRow('NEW',zN,10)
+expect ^NEW ROW 11 chunks 19 columns 4864 biome \d+$ :: zRow('NEW',zN,11)
+expect ^NEW ROW 12 chunks 19 columns 4864 biome \d+$ :: zRow('NEW',zN,12)
+expect ^NEW ROW 13 chunks 19 columns 4864 biome \d+$ :: zRow('NEW',zN,13)
+expect ^NEW ROW 14 chunks 19 columns 4864 biome \d+$ :: zRow('NEW',zN,14)
+expect ^NEW ROW 15 chunks 19 columns 4864 biome \d+$ :: zRow('NEW',zN,15)
+expect ^NEW ROW 16 chunks 19 columns 4864 biome \d+$ :: zRow('NEW',zN,16)
+expect ^NEW ROW 17 chunks 19 columns 4864 biome \d+$ :: zRow('NEW',zN,17)
+expect ^NEW ROW 18 chunks 19 columns 4864 biome \d+$ :: zRow('NEW',zN,18)
+expect ^NEW OLDGROUND setting (NEW|ALL|OFF) begun-with-it (true|false) old-map-active (true|false)$ :: zGround('NEW')
+expect ^NEW-MADE MOD blocks inside [1-9]\d* buried \d+ of-those-y0-or-lower \d+ outside \d+ buried \d+ of-those-y0-or-lower \d+$ :: zMods('NEW-MADE',zN)
+expect ^NEW-MADE SLOTS waiting \d+ done \d+ time \d+ other.*$ :: zSlots('NEW-MADE')
+expect ^NEW-MADE LOWEST 5$ :: zLow('NEW-MADE',zN)
+cmd /forceload add 4432 400 4735 551
+cmd /forceload add 4432 552 4735 703
+wait 1200
+expect ^NEW-GROWING SLOTS waiting \d+ done \d+ time \d+ other.*$ :: zSlots('NEW-GROWING')
+wait 1200
+expect ^NEW-GROWN SLOTS waiting \d+ done \d+ time \d+ other.*$ :: zSlots('NEW-GROWN')
+js zN=zSide();'ready'
+expect ^NEW-GROWN ROW 0 chunks 19 columns 4864 biome \d+$ :: zRow('NEW-GROWN',zN,0)
+expect ^NEW-GROWN ROW 1 chunks 19 columns 4864 biome \d+$ :: zRow('NEW-GROWN',zN,1)
+expect ^NEW-GROWN ROW 2 chunks 19 columns 4864 biome \d+$ :: zRow('NEW-GROWN',zN,2)
+expect ^NEW-GROWN ROW 3 chunks 19 columns 4864 biome \d+$ :: zRow('NEW-GROWN',zN,3)
+expect ^NEW-GROWN ROW 4 chunks 19 columns 4864 biome \d+$ :: zRow('NEW-GROWN',zN,4)
+expect ^NEW-GROWN ROW 5 chunks 19 columns 4864 biome \d+$ :: zRow('NEW-GROWN',zN,5)
+expect ^NEW-GROWN ROW 6 chunks 19 columns 4864 biome \d+$ :: zRow('NEW-GROWN',zN,6)
+expect ^NEW-GROWN ROW 7 chunks 19 columns 4864 biome \d+$ :: zRow('NEW-GROWN',zN,7)
+expect ^NEW-GROWN ROW 8 chunks 19 columns 4864 biome \d+$ :: zRow('NEW-GROWN',zN,8)
+expect ^NEW-GROWN ROW 9 chunks 19 columns 4864 biome \d+$ :: zRow('NEW-GROWN',zN,9)
+expect ^NEW-GROWN ROW 10 chunks 19 columns 4864 biome \d+$ :: zRow('NEW-GROWN',zN,10)
+expect ^NEW-GROWN ROW 11 chunks 19 columns 4864 biome \d+$ :: zRow('NEW-GROWN',zN,11)
+expect ^NEW-GROWN ROW 12 chunks 19 columns 4864 biome \d+$ :: zRow('NEW-GROWN',zN,12)
+expect ^NEW-GROWN ROW 13 chunks 19 columns 4864 biome \d+$ :: zRow('NEW-GROWN',zN,13)
+expect ^NEW-GROWN ROW 14 chunks 19 columns 4864 biome \d+$ :: zRow('NEW-GROWN',zN,14)
+expect ^NEW-GROWN ROW 15 chunks 19 columns 4864 biome \d+$ :: zRow('NEW-GROWN',zN,15)
+expect ^NEW-GROWN ROW 16 chunks 19 columns 4864 biome \d+$ :: zRow('NEW-GROWN',zN,16)
+expect ^NEW-GROWN ROW 17 chunks 19 columns 4864 biome \d+$ :: zRow('NEW-GROWN',zN,17)
+expect ^NEW-GROWN ROW 18 chunks 19 columns 4864 biome \d+$ :: zRow('NEW-GROWN',zN,18)
+expect ^NEW-GROWN MOD blocks inside [1-9]\d* buried \d+ of-those-y0-or-lower \d+ outside \d+ buried \d+ of-those-y0-or-lower \d+$ :: zMods('NEW-GROWN',zN)
+expect ^NEW-GROWN LOWEST 5$ :: zLow('NEW-GROWN',zN)
+js zAt=zStreet('NEW',zN);'moved'
+expect ^NEW STREET x -?\d+ y -?\d+ z -?\d+ yaw \d+ (open|building-ahead)$ :: String(zAt)
+wait 300
+shot new-street
+# SAVED
+title
+wait 60
+open original-forge1122flatcity
+wait 100
+cmd /gamemode spectator @s
+expect ^SAVED SLOTS waiting \d+ done \d+ time \d+ other.*$ :: zSlots('SAVED')
+js zS=zSide();'ready'
+expect ^SAVED ROW 0 chunks 19 columns 4864 biome \d+$ :: zRow('SAVED',zS,0)
+expect ^SAVED ROW 1 chunks 19 columns 4864 biome \d+$ :: zRow('SAVED',zS,1)
+expect ^SAVED ROW 2 chunks 19 columns 4864 biome \d+$ :: zRow('SAVED',zS,2)
+expect ^SAVED ROW 3 chunks 19 columns 4864 biome \d+$ :: zRow('SAVED',zS,3)
+expect ^SAVED ROW 4 chunks 19 columns 4864 biome \d+$ :: zRow('SAVED',zS,4)
+expect ^SAVED ROW 5 chunks 19 columns 4864 biome \d+$ :: zRow('SAVED',zS,5)
+expect ^SAVED ROW 6 chunks 19 columns 4864 biome \d+$ :: zRow('SAVED',zS,6)
+expect ^SAVED ROW 7 chunks 19 columns 4864 biome \d+$ :: zRow('SAVED',zS,7)
+expect ^SAVED ROW 8 chunks 19 columns 4864 biome \d+$ :: zRow('SAVED',zS,8)
+expect ^SAVED ROW 9 chunks 19 columns 4864 biome \d+$ :: zRow('SAVED',zS,9)
+expect ^SAVED ROW 10 chunks 19 columns 4864 biome \d+$ :: zRow('SAVED',zS,10)
+expect ^SAVED ROW 11 chunks 19 columns 4864 biome \d+$ :: zRow('SAVED',zS,11)
+expect ^SAVED ROW 12 chunks 19 columns 4864 biome \d+$ :: zRow('SAVED',zS,12)
+expect ^SAVED ROW 13 chunks 19 columns 4864 biome \d+$ :: zRow('SAVED',zS,13)
+expect ^SAVED ROW 14 chunks 19 columns 4864 biome \d+$ :: zRow('SAVED',zS,14)
+expect ^SAVED ROW 15 chunks 19 columns 4864 biome \d+$ :: zRow('SAVED',zS,15)
+expect ^SAVED ROW 16 chunks 19 columns 4864 biome \d+$ :: zRow('SAVED',zS,16)
+expect ^SAVED ROW 17 chunks 19 columns 4864 biome \d+$ :: zRow('SAVED',zS,17)
+expect ^SAVED ROW 18 chunks 19 columns 4864 biome \d+$ :: zRow('SAVED',zS,18)
+expect ^SAVED MOD blocks inside [1-9]\d* buried \d+ of-those-y0-or-lower \d+ outside \d+ buried \d+ of-those-y0-or-lower \d+$ :: zMods('SAVED',zS)
+expect ^SAVED LOWEST 5$ :: zLow('SAVED',zS)
+cmd /forceload add 4432 400 4735 551
+cmd /forceload add 4432 552 4735 703
+wait 2400
+expect ^SAVED-GROWN SLOTS waiting \d+ done \d+ time \d+ other.*$ :: zSlots('SAVED-GROWN')
+js zS=zSide();'ready'
+expect ^SAVED-GROWN ROW 0 chunks 19 columns 4864 biome \d+$ :: zRow('SAVED-GROWN',zS,0)
+expect ^SAVED-GROWN ROW 1 chunks 19 columns 4864 biome \d+$ :: zRow('SAVED-GROWN',zS,1)
+expect ^SAVED-GROWN ROW 2 chunks 19 columns 4864 biome \d+$ :: zRow('SAVED-GROWN',zS,2)
+expect ^SAVED-GROWN ROW 3 chunks 19 columns 4864 biome \d+$ :: zRow('SAVED-GROWN',zS,3)
+expect ^SAVED-GROWN ROW 4 chunks 19 columns 4864 biome \d+$ :: zRow('SAVED-GROWN',zS,4)
+expect ^SAVED-GROWN ROW 5 chunks 19 columns 4864 biome \d+$ :: zRow('SAVED-GROWN',zS,5)
+expect ^SAVED-GROWN ROW 6 chunks 19 columns 4864 biome \d+$ :: zRow('SAVED-GROWN',zS,6)
+expect ^SAVED-GROWN ROW 7 chunks 19 columns 4864 biome \d+$ :: zRow('SAVED-GROWN',zS,7)
+expect ^SAVED-GROWN ROW 8 chunks 19 columns 4864 biome \d+$ :: zRow('SAVED-GROWN',zS,8)
+expect ^SAVED-GROWN ROW 9 chunks 19 columns 4864 biome \d+$ :: zRow('SAVED-GROWN',zS,9)
+expect ^SAVED-GROWN ROW 10 chunks 19 columns 4864 biome \d+$ :: zRow('SAVED-GROWN',zS,10)
+expect ^SAVED-GROWN ROW 11 chunks 19 columns 4864 biome \d+$ :: zRow('SAVED-GROWN',zS,11)
+expect ^SAVED-GROWN ROW 12 chunks 19 columns 4864 biome \d+$ :: zRow('SAVED-GROWN',zS,12)
+expect ^SAVED-GROWN ROW 13 chunks 19 columns 4864 biome \d+$ :: zRow('SAVED-GROWN',zS,13)
+expect ^SAVED-GROWN ROW 14 chunks 19 columns 4864 biome \d+$ :: zRow('SAVED-GROWN',zS,14)
+expect ^SAVED-GROWN ROW 15 chunks 19 columns 4864 biome \d+$ :: zRow('SAVED-GROWN',zS,15)
+expect ^SAVED-GROWN ROW 16 chunks 19 columns 4864 biome \d+$ :: zRow('SAVED-GROWN',zS,16)
+expect ^SAVED-GROWN ROW 17 chunks 19 columns 4864 biome \d+$ :: zRow('SAVED-GROWN',zS,17)
+expect ^SAVED-GROWN ROW 18 chunks 19 columns 4864 biome \d+$ :: zRow('SAVED-GROWN',zS,18)
+expect ^SAVED-GROWN MOD blocks inside [1-9]\d* buried \d+ of-those-y0-or-lower \d+ outside \d+ buried \d+ of-those-y0-or-lower \d+$ :: zMods('SAVED-GROWN',zS)
+js zAt=zStreet('SAVED',zS);'moved'
+expect ^SAVED STREET x -?\d+ y -?\d+ z -?\d+ yaw \d+ (open|building-ahead)$ :: String(zAt)
+wait 300
+shot saved-street
