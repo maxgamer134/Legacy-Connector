@@ -1,0 +1,47 @@
+# A world of release 0.5.8 with every block, item and mob of 21 mods of 1.7.10: opened, used, saved and opened again.
+# Nothing in it has a name that nobody knows, and all that has another name today is there.
+mods: 1.7.10 Botania+r1.8-249.jar
+mods: 1.7.10 ForgeMultipart-1.7.10-1.2.0.345-universal.jar
+mods: 1.7.10 Mekanism-1.7.10-9.1.1.1031.jar
+mods: 1.7.10 Mantle-1.7.10-0.3.2b.jar
+mods: 1.7.10 TConstruct-1.7.10-1.8.8.jar
+mods: 1.7.10 StorageDrawers
+mods: 1.7.10 BiomesOPlenty-1.7.10-2.1.0.2308
+mods: 1.7.10 BloodMagic-1.7.10-1.3.3-17
+mods: 1.7.10 CodeChickenCore-1.7.10-1.0.7.48
+mods: 1.7.10 EnderStorage-1.7.10-1.4.7.37
+mods: 1.7.10 SecurityCraft
+mods: 1.7.10 NovaCraft-V1.6.1-1.7.10
+mods: 1.7.10 aether-1.7.10
+mods: 1.7.10 ActuallyAdditions-1.7.10-r21
+mods: 1.7.10 IC2Classic-1.7.10
+mods: 1.7.10 IronChest-6.2.0
+mods: 1.7.10 buildcraft-7.1.27
+mods: 1.7.10 DivineRPG-1.4.2.3
+mods: 1.7.10 GrimoireOfGaia3-1.7.10-1.2.7
+mods: 1.7.10 BrandonsCore-1.0.0.12
+mods: 1.7.10 Draconic-Evolution-1.7.10-1.0.2h
+mods: . curios-neoforge-9.5.1
+mods: . TerraBlender-neoforge-1.21.1-4.1.0.8
+world: minecraft:flat
+failures: all
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/old-worlds.js").normalize().toAbsolutePath())); "loaded"
+open old
+wait 200
+expect ^still true, ticks since the start 0$ :: OW.still()
+expect ^COUNTED block ([1-9]\d*) of \1 gone 0 other 0, item ([1-9]\d*) of \2 gone 0 other 0, entity_type .*, nameless 0, renamed ([1-9]\d*) of \3$ :: OW.count()
+expect ^USED right [1-9]\d* taken only \d+ wrong 0$ :: OW.use(0)
+wait 5
+expect ^noted [1-9]\d*$ :: OW.note()
+js OW.look()
+wait 40
+shot forms1710-058-used
+restart
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/old-worlds.js").normalize().toAbsolutePath())); "loaded"
+open old
+wait 200
+expect ^still true, ticks since the start 0$ :: OW.still()
+expect ^AGAIN same [1-9]\d* changed 0$ :: OW.again()
+js OW.look()
+wait 40
+shot forms1710-058-again

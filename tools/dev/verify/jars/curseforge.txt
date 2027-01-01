@@ -42,3 +42,9 @@ ac9dabab53c99e9dd4468ae75b0f94decbab5147 10053464 sonicraft-frontiers-1.18.2-0.1
 14481dfdc2069760f0803e727afe530c2fd45266 10631402 tinkersclassic-1.21.1-0.5.2.jar
 454e57dda7da2204bc243df016d03944419ffbe0 2254978 chocolateQuest-1.7.10-1.1d.jar
 df94a442d326ed1a434a72bee930f7be0c64f8e0 2215431 magiccrusade-1.0.jar
+ba0a5da5feee6afca0783ff9f72ec0228780e565 2233216 CodeChickenCore 0.8.1.6.jar
+b49c6ca4a340f8f5fffbede0e56d0441ab366499 2233242 ChickenChunks 1.3.1.2.jar
+02b44554a7c80695a5a3a409c82c0b9b5db24754 2207571 CodeChickenCore-1.6.4-0.9.0.9-universal.jar
+3800eae0663b50a658d51e57d3fb79dbe974ec81 2233248 ChickenChunks-1.6.4-1.3.3.4-universal.jar
+b6a7e3b889c354216059a3bfad298e30a1e46a2d 2779848 CodeChickenLib-1.12.2-3.2.3.358-universal.jar
+68a2c2291477782fee4655e26227cc40fcda7067 2755785 ChickenChunks-1.12.2-2.4.2.74-universal.jar

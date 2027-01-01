@@ -1,0 +1,32 @@
+{
+ "suite": "chickenchunks1122-watchers",
+ "jars": [
+  {
+   "line": [
+    "1.12.2",
+    "CodeChickenLib-1.12.2-3.2.3.358-universal"
+   ],
+   "file": "CodeChickenLib-1.12.2-3.2.3.358-universal.jar",
+   "project": "curseforge",
+   "version": "2779848",
+   "size": 704330,
+   "sha1": "b6a7e3b889c354216059a3bfad298e30a1e46a2d",
+   "sha512": "7d80d3cd39cb16c0dd16b88a66b809ab60ee468a25ec427ef2f7a8bde1f170a71ddf99b82d44bebeacc6bfa5e76450b18c476e8067fb1f9de35f743b920622ac",
+   "url": "https://mediafilez.forgecdn.net/files/2779/848/CodeChickenLib-1.12.2-3.2.3.358-universal.jar"
+  },
+  {
+   "line": [
+    "1.12.2",
+    "ChickenChunks-1.12.2-2.4.2.74-universal"
+   ],
+   "file": "ChickenChunks-1.12.2-2.4.2.74-universal.jar",
+   "project": "curseforge",
+   "version": "2755785",
+   "size": 134367,
+   "sha1": "68a2c2291477782fee4655e26227cc40fcda7067",
+   "sha512": "905481fc3b451a3e7f723cc8bfcdb16a513a77e86fbaf9d337620be868b1ba0fb196e34e0eb4e62a813b27f5ba91bbe849f609c0bef104ecae17fb3ac3052429",
+   "url": "https://mediafilez.forgecdn.net/files/2755/785/ChickenChunks-1.12.2-2.4.2.74-universal.jar"
+  }
+ ],
+ "missing": []
+}

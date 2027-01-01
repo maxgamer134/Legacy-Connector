@@ -1,0 +1,76 @@
+# KyleBeep/Legacy-Connector#889: Chicken Chunks 2.4.2.74 (1.12.2) has no such clean-up of its own; the loop of its older versions runs here on 1.12.2's entry of a chunk at the border of the view.
+failures: all
+mods: 1.12.2 CodeChickenLib-1.12.2-3.2.3.358-universal
+mods: 1.12.2 ChickenChunks-1.12.2-2.4.2.74-universal
+cmd /gamerule doMobSpawning false
+cmd /gamerule sendCommandFeedback false
+js dPos=Java.type('net.minecraft.core.BlockPos'); dThread=Java.type('java.lang.Thread'); 'ready'
+js dStacks=function(){var all=Java.type('java.lang.management.ManagementFactory').getThreadMXBean().dumpAllThreads(true,true),o=[];for(var i=0;i<all.length;i++){var t=all[i],s=t.getStackTrace(),x=[];if(t.getThreadName()!='Server thread'&&String(t.getThreadState())!='BLOCKED')continue;for(var k=0;k<s.length&&k<60;k++)x.push(s[k].getClassName().replace(/^.*\./,'')+'.'+s[k].getMethodName()+':'+s[k].getLineNumber());o.push(t.getThreadName()+' '+t.getThreadState()+' waits for '+t.getLockName()+' of '+t.getLockOwnerName()+': '+x.join(' < '));}return o.join(' || ');}; 'ready'
+js dGoes=function(){var a=server.getTickCount(),f=new (Java.type('java.util.concurrent.atomic.AtomicBoolean'))(false),r='',n;server.execute(function(){f.set(true);});dThread.sleep(2000);if(server.getTickCount()-a>=5&&f.get())return 'GOES ON '+(server.getTickCount()-a);for(n=0;n<3;n++){r=dStacks();log.info('STANDS STILL ticks '+(server.getTickCount()-a)+' answered '+f.get()+' alive '+server.getRunningThread().isAlive()+' '+r);dThread.sleep(1000);}return 'STANDS STILL ticks '+(server.getTickCount()-a)+' answered '+f.get()+' alive '+server.getRunningThread().isAlive()+' '+r.substring(0,1500);}; 'ready'
+cmd /fill -8 148 -4 40 148 12 minecraft:stone
+cmd /tp @s 0.5 149 0.5 0 0
+wait 100
+expect ^GOES ON :: dGoes()
+# a player taken off the watchers of a chunk at the border of his view: the loop of the mod ends, a block that changes there still reaches him, and one chunk nearer he is on the list again
+js dB=Java.type('net.minecraft.core.BlockPos'); dO=function(f){var o='not run';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);o=String(f(p.serverLevel(),p));}catch(e){o='error '+e;}});return o;}; dX=0; 'ready'
+js dO(function(w,p){dX=p.chunkPosition().x+server.getPlayerList().getViewDistance()+1;dW=new (Java.type('legacyconnector.v1_12_2.net.minecraft.server.management.PlayerChunkMap'))(w).getOrCreateEntry(dX,0);return 'BORDER '+dX;})
+expect ^LISTED 1$ :: dO(function(w,p){return 'LISTED '+dW.getWatchingPlayers().size();})
+js dO(function(w,p){var n=0;while(dW.getWatchingPlayers().size()>0&&n<50){dW.removePlayer(dW.getWatchingPlayers().get(0));n++;}return 'TAKEN OFF '+n;})
+expect ^LISTED 0$ :: dO(function(w,p){return 'LISTED '+dW.getWatchingPlayers().size();})
+js dO(function(w,p){w.setBlock(new dB(dX*16+8,150,8),Java.type('net.minecraft.world.level.block.Blocks').DIAMOND_BLOCK.defaultBlockState(),3);return 'SET';})
+wait 20
+expect ^CLIENT .*(redpower|diamond) :: 'CLIENT '+mc.level.getBlockState(new dB(dX*16+8,150,8))
+cmd /tp @s 24.5 149 0.5 -90 0
+wait 60
+expect ^LISTED 1$ :: dO(function(w,p){return 'LISTED '+dW.getWatchingPlayers().size();})
+js dO(function(w,p){w.setBlock(new dB(dX*16+9,150,8),Java.type('net.minecraft.world.level.block.Blocks').DIAMOND_BLOCK.defaultBlockState(),3);return 'SET';})
+wait 20
+expect ^CLIENT .*(redpower|diamond) :: 'CLIENT '+mc.level.getBlockState(new dB(dX*16+9,150,8))
+cmd /tp @s 0.5 149 0.5 0 0
+wait 40
+expect ^GOES ON :: dGoes()
+cmd /gamemode creative @s
+# a chunk in the player's view that is still being made was not sent to him: a mod's spawner asks that before it reads a chunk, and asking makes nothing. Once it is there it was sent, and he can be taken off it
+# (in the tick of the teleport itself no chunk is begun yet, so this looks again and again while they are being made)
+js dE=null; dM=function(w){return new (Java.type('legacyconnector.v1_12_2.net.minecraft.server.management.PlayerChunkMap'))(w);}; dLook=function(x){var t=[0,0,0],r=server.getPlayerList().getViewDistance(),cx=x>>4,n,o='';dO(function(w,p){p.teleportTo(x+0.5,149,0.5);w.getChunkSource().move(p);dE=dM(w).getOrCreateEntry(cx+1,0);return 'ok';});for(n=0;n<150;n++){o=dO(function(w,p){var m=dM(w),c=w.getChunkSource(),l=[];for(var i=-r;i<=r;i++)for(var j=-r;j<=r;j++){if(!m.contains(cx+i,j)||c.getChunkNow(cx+i,j)!=null)continue;var e=m.getOrCreateEntry(cx+i,j);if(e.getWatchingPlayers().size()==0)continue;t[0]++;if(e.isSentToPlayers())t[1]++;l.push([cx+i,j]);}for(i=0;i<l.length;i++)if(c.getChunkNow(l[i][0],l[i][1])!=null)t[2]++;return 'ok';});if(o!='ok')return o;dThread.sleep(20);}return 'STILL MADE '+t[0]+' CALLED SENT '+t[1]+' MADE BY ASKING '+t[2];}; 'ready'
+expect ^STILL MADE [1-9][0-9]* CALLED SENT 0 MADE BY ASKING 0$ :: dLook(5000)
+expect within 60 ^SENT true LISTED 1$ :: dO(function(w,p){return 'SENT '+dE.isSentToPlayers()+' LISTED '+dE.getWatchingPlayers().size();})
+js dO(function(w,p){var n=0;while(dE.getWatchingPlayers().size()>0&&n<50){dE.removePlayer(dE.getWatchingPlayers().get(0));n++;}return 'TAKEN OFF '+n;})
+expect ^LISTED 0$ :: dO(function(w,p){return 'LISTED '+dE.getWatchingPlayers().size();})
+expect ^GOES ON :: dGoes()
+cmd /tp @s 0.5 149 0.5 0 0
+wait 60
+reload
+wait 100
+js dPos=Java.type('net.minecraft.core.BlockPos'); dThread=Java.type('java.lang.Thread'); 'ready'
+js dStacks=function(){var all=Java.type('java.lang.management.ManagementFactory').getThreadMXBean().dumpAllThreads(true,true),o=[];for(var i=0;i<all.length;i++){var t=all[i],s=t.getStackTrace(),x=[];if(t.getThreadName()!='Server thread'&&String(t.getThreadState())!='BLOCKED')continue;for(var k=0;k<s.length&&k<60;k++)x.push(s[k].getClassName().replace(/^.*\./,'')+'.'+s[k].getMethodName()+':'+s[k].getLineNumber());o.push(t.getThreadName()+' '+t.getThreadState()+' waits for '+t.getLockName()+' of '+t.getLockOwnerName()+': '+x.join(' < '));}return o.join(' || ');}; 'ready'
+js dGoes=function(){var a=server.getTickCount(),f=new (Java.type('java.util.concurrent.atomic.AtomicBoolean'))(false),r='',n;server.execute(function(){f.set(true);});dThread.sleep(2000);if(server.getTickCount()-a>=5&&f.get())return 'GOES ON '+(server.getTickCount()-a);for(n=0;n<3;n++){r=dStacks();log.info('STANDS STILL ticks '+(server.getTickCount()-a)+' answered '+f.get()+' alive '+server.getRunningThread().isAlive()+' '+r);dThread.sleep(1000);}return 'STANDS STILL ticks '+(server.getTickCount()-a)+' answered '+f.get()+' alive '+server.getRunningThread().isAlive()+' '+r.substring(0,1500);}; 'ready'
+expect ^GOES ON :: dGoes()
+# a player taken off the watchers of a chunk at the border of his view: the loop of the mod ends, a block that changes there still reaches him, and one chunk nearer he is on the list again
+js dB=Java.type('net.minecraft.core.BlockPos'); dO=function(f){var o='not run';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);o=String(f(p.serverLevel(),p));}catch(e){o='error '+e;}});return o;}; dX=0; 'ready'
+js dO(function(w,p){dX=p.chunkPosition().x+server.getPlayerList().getViewDistance()+1;dW=new (Java.type('legacyconnector.v1_12_2.net.minecraft.server.management.PlayerChunkMap'))(w).getOrCreateEntry(dX,0);return 'BORDER '+dX;})
+expect ^LISTED 1$ :: dO(function(w,p){return 'LISTED '+dW.getWatchingPlayers().size();})
+js dO(function(w,p){var n=0;while(dW.getWatchingPlayers().size()>0&&n<50){dW.removePlayer(dW.getWatchingPlayers().get(0));n++;}return 'TAKEN OFF '+n;})
+expect ^LISTED 0$ :: dO(function(w,p){return 'LISTED '+dW.getWatchingPlayers().size();})
+js dO(function(w,p){w.setBlock(new dB(dX*16+8,150,8),Java.type('net.minecraft.world.level.block.Blocks').DIAMOND_BLOCK.defaultBlockState(),3);return 'SET';})
+wait 20
+expect ^CLIENT .*(redpower|diamond) :: 'CLIENT '+mc.level.getBlockState(new dB(dX*16+8,150,8))
+cmd /tp @s 24.5 149 0.5 -90 0
+wait 60
+expect ^LISTED 1$ :: dO(function(w,p){return 'LISTED '+dW.getWatchingPlayers().size();})
+js dO(function(w,p){w.setBlock(new dB(dX*16+9,150,8),Java.type('net.minecraft.world.level.block.Blocks').DIAMOND_BLOCK.defaultBlockState(),3);return 'SET';})
+wait 20
+expect ^CLIENT .*(redpower|diamond) :: 'CLIENT '+mc.level.getBlockState(new dB(dX*16+9,150,8))
+cmd /tp @s 0.5 149 0.5 0 0
+wait 40
+expect ^GOES ON :: dGoes()
+# a chunk in the player's view that is still being made was not sent to him: a mod's spawner asks that before it reads a chunk, and asking makes nothing. Once it is there it was sent, and he can be taken off it
+# (in the tick of the teleport itself no chunk is begun yet, so this looks again and again while they are being made)
+js dE=null; dM=function(w){return new (Java.type('legacyconnector.v1_12_2.net.minecraft.server.management.PlayerChunkMap'))(w);}; dLook=function(x){var t=[0,0,0],r=server.getPlayerList().getViewDistance(),cx=x>>4,n,o='';dO(function(w,p){p.teleportTo(x+0.5,149,0.5);w.getChunkSource().move(p);dE=dM(w).getOrCreateEntry(cx+1,0);return 'ok';});for(n=0;n<150;n++){o=dO(function(w,p){var m=dM(w),c=w.getChunkSource(),l=[];for(var i=-r;i<=r;i++)for(var j=-r;j<=r;j++){if(!m.contains(cx+i,j)||c.getChunkNow(cx+i,j)!=null)continue;var e=m.getOrCreateEntry(cx+i,j);if(e.getWatchingPlayers().size()==0)continue;t[0]++;if(e.isSentToPlayers())t[1]++;l.push([cx+i,j]);}for(i=0;i<l.length;i++)if(c.getChunkNow(l[i][0],l[i][1])!=null)t[2]++;return 'ok';});if(o!='ok')return o;dThread.sleep(20);}return 'STILL MADE '+t[0]+' CALLED SENT '+t[1]+' MADE BY ASKING '+t[2];}; 'ready'
+expect ^STILL MADE [1-9][0-9]* CALLED SENT 0 MADE BY ASKING 0$ :: dLook(-5000)
+expect within 60 ^SENT true LISTED 1$ :: dO(function(w,p){return 'SENT '+dE.isSentToPlayers()+' LISTED '+dE.getWatchingPlayers().size();})
+js dO(function(w,p){var n=0;while(dE.getWatchingPlayers().size()>0&&n<50){dE.removePlayer(dE.getWatchingPlayers().get(0));n++;}return 'TAKEN OFF '+n;})
+expect ^LISTED 0$ :: dO(function(w,p){return 'LISTED '+dE.getWatchingPlayers().size();})
+expect ^GOES ON :: dGoes()
+cmd /tp @s 0.5 149 0.5 0 0
+wait 20
