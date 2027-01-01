@@ -1,0 +1,49 @@
+# Two places of 1.12.2 mods that had no game of their own yet. Thaumic Augmentation's coremod calls its hook at the end of ModelBiped.setRotationAngles and
+# aims both arms of whoever holds its impulse cannon along the head, mobs too: a skeleton and a vex keep that, an enderman halves and limits it to 0.4 as the
+# game does after the hook, a zombie sets its own arms after it (1.12.2's order of the calls). Electroblob's Wizardry reads the creative screen's chosen tab
+# after every key and then fills its Spells tab by its own search ("type=attack"), which the game's search by name does not know.
+# judge: mob-pose: the skeleton (left) and the vex (right) stretch both arms to the front, zombie and enderman (arms only a little lifted) as ever;
+#        creative-spells: the Spells tab with "type=attack" typed shows spell books.
+mods: 1.12.2 ThaumicAugmentation-1.12.2
+mods: 1.12.2 Thaumcraft-1.12.2
+mods: 1.12.2 Baubles-1.12
+mods: 1.12.2 ElectroblobsWizardry-4.3.20
+world: minecraft:flat
+failures: all
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /time set 18000
+cmd /effect give @s minecraft:night_vision 600 0 true
+cmd /tp @s 0.5 -60 0.5 0 10
+cmd /summon minecraft:skeleton 3.5 -60 5.5 {NoAI:1b,Silent:1b,Rotation:[180f,0f],HandItems:[{id:"thaumicaugmentation:impulse_cannon",count:1},{}]}
+cmd /summon minecraft:zombie 1.5 -60 5.5 {NoAI:1b,Silent:1b,Rotation:[180f,0f],HandItems:[{id:"thaumicaugmentation:impulse_cannon",count:1},{}]}
+cmd /summon minecraft:enderman -0.5 -60 5.5 {NoAI:1b,Silent:1b,Rotation:[180f,0f],HandItems:[{id:"thaumicaugmentation:impulse_cannon",count:1},{}]}
+cmd /summon minecraft:vex -2.5 -59 5.5 {NoAI:1b,Silent:1b,Rotation:[180f,0f],HandItems:[{id:"thaumicaugmentation:impulse_cannon",count:1},{}]}
+wait 60
+js (function(){LCPOSE=function(kind){var r='';mc.executeBlocking(function(){var it=mc.level.entitiesForRendering().iterator();while(it.hasNext()){var e=it.next();if(e.getType().toShortString()!=kind)continue;var m=mc.getEntityRenderDispatcher().getRenderer(e).getModel();m.setupAnim(e,0,0,0,0,0);var arm=function(n){var c=m.getClass();while(c!=null){try{var f=c.getDeclaredField(n);f.setAccessible(true);return f.get(m).xRot.toFixed(2);}catch(x){c=c.getSuperclass();}}return 'no '+n;};r=kind+' '+e.getMainHandItem().getItem()+' '+arm('rightArm')+' '+arm('leftArm');}});return r==''?'no '+kind:r;};return 'ok';})()
+expect ^skeleton thaumicaugmentation:impulse_cannon -1\.57 -1\.57$ :: LCPOSE('skeleton')
+expect ^vex thaumicaugmentation:impulse_cannon -1\.57 -1\.57$ :: LCPOSE('vex')
+expect ^enderman thaumicaugmentation:impulse_cannon -0\.40 -0\.40$ :: LCPOSE('enderman')
+expect ^zombie thaumicaugmentation:impulse_cannon -1\.40 -1\.40$ :: LCPOSE('zombie')
+shot mob-pose
+cmd /tp @s 3.5 -60 2.5 0 10
+wait 10
+shot mob-pose-skeleton
+cmd /tp @s -2.5 -60 2.5 0 -5
+wait 10
+shot mob-pose-vex
+expect ^open$ :: (function(){mc.executeBlocking(function(){var S=Java.type('net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen');mc.setScreen(new S(mc.player,mc.player.connection.enabledFeatures(),false));});return 'open';})()
+wait 10
+expect ^clicked Spells -> Spells$ :: (function(){var r='no tab';mc.executeBlocking(function(){var s=mc.screen,C=s.getClass(),I=java.lang.Integer.TYPE,T=Java.type('net.minecraft.world.item.CreativeModeTab').class;var fld=function(n){var c=C;while(c!=null){try{var f=c.getDeclaredField(n);f.setAccessible(true);return f.get(s);}catch(x){c=c.getSuperclass();}}};var pos=function(n,t){var m=C.getDeclaredMethod(n,T);m.setAccessible(true);return m.invoke(s,t);};var ps=fld('pages').iterator();while(ps.hasNext()){var p=ps.next(),ts=p.getVisibleTabs().iterator();while(ts.hasNext()){var t=ts.next();if(t.getDisplayName().getString()!='Spells')continue;s.setCurrentPage(p);var x=s.getGuiLeft()+pos('getTabX',t)+13,y=s.getGuiTop()+pos('getTabY',t)+16;s.mouseClicked(x,y,0);s.mouseReleased(x,y,0);r='clicked Spells -> '+fld('selectedTab').getDisplayName().getString();}}});return r;})()
+wait 10
+js (function(){LCTYPE=function(text){var r='';mc.executeBlocking(function(){var K=mc.keyboardHandler,I=java.lang.Integer.TYPE,L=java.lang.Long.TYPE,w=mc.getWindow().getWindow();var typed=Java.type('net.minecraft.client.KeyboardHandler').class.getDeclaredMethod('charTyped',L,I,I);typed.setAccessible(true);for(var i=0;i<text.length;i++){var c=text.charCodeAt(i),k=text.toUpperCase().charCodeAt(i);K.keyPress(w,k,0,1,0);typed.invoke(K,new java.lang.Long(w),new java.lang.Integer(c),new java.lang.Integer(0));K.keyPress(w,k,0,0,0);}r='typed '+text;});return r;};LCSHOWN=function(){var r=[];mc.executeBlocking(function(){var it=mc.screen.getMenu().items.iterator();while(it.hasNext())r.push(''+it.next().getHoverName().getString());});return r;};LCALL=LCSHOWN();return 'ok';})()
+expect ^all true$ :: 'all '+(LCALL.length>150)
+expect ^typed type=attack$ :: LCTYPE('type=attack')
+wait 10
+expect ^type=attack shows some true, all of them from the tab true$ :: (function(){var n=LCSHOWN(),own=true;LCSOME=n.length;for(var i=0;i<n.length;i++)if(LCALL.indexOf(n[i])<0)own=false;return 'type=attack shows some '+(n.length>9&&n.length<LCALL.length)+', all of them from the tab '+own;})()
+shot creative-spells
+expect ^typed ;tier=novice$ :: LCTYPE(';tier=novice')
+wait 10
+expect ^fewer of the first tier true$ :: 'fewer of the first tier '+(LCSHOWN().length>0&&LCSHOWN().length<LCSOME)
+js mc.executeBlocking(function(){mc.setScreen(null);})
+cmd /kill @e[type=!minecraft:player]
