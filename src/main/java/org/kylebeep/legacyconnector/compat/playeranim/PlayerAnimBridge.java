@@ -9,7 +9,6 @@ import java.util.WeakHashMap;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Tuple;
 
 /**
@@ -26,9 +25,9 @@ public final class PlayerAnimBridge {
 
     /** The library's own members, looked up once. */
     private static final class Lib {
-        static final MethodHandle BEND_ENABLED, BEND, INIT, ROTATE, UPPER, PAIR_LEFT, PAIR_RIGHT, ANIMATION;
+        static final MethodHandle BEND_ENABLED, BEND, INIT, ROTATE, UPPER, PAIR_LEFT, PAIR_RIGHT;
         static final Object HELPER;
-        static final Class<?> KEYFRAMES, UPPER_PART;
+        static final Class<?> UPPER_PART;
 
         static {
             try {
@@ -45,9 +44,7 @@ public final class PlayerAnimBridge {
                 UPPER = l.unreflect(UPPER_PART.getMethod("setUpperPart", boolean.class));
                 PAIR_LEFT = l.unreflect(pair.getMethod("getLeft"));
                 PAIR_RIGHT = l.unreflect(pair.getMethod("getRight"));
-                ANIMATION = l.unreflect(Class.forName(lib + "minecraftApi.PlayerAnimationRegistry", true, loader).getMethod("getAnimation", ResourceLocation.class));
                 HELPER = helper.getField("INSTANCE").get(null);
-                KEYFRAMES = Class.forName(lib + "core.data.KeyframeAnimation", true, loader);
             } catch (ReflectiveOperationException e) {
                 throw new ExceptionInInitializerError(e);
             }
@@ -196,16 +193,4 @@ public final class PlayerAnimBridge {
     public static void setLeftArm(Object model, IBendHelper helper) { set(model, LEFT_ARM, helper); }
     public static void setRightLeg(Object model, IBendHelper helper) { set(model, RIGHT_LEG, helper); }
     public static void setLeftLeg(Object model, IBendHelper helper) { set(model, LEFT_LEG, helper); }
-
-    // --- row: PlayerAnimationRegistry ------------------------------------------------------------------------------------------------------------
-
-    /** {@code PlayerAnimationRegistry.getAnimation(id)}: the key frame animation of that name; any other kind is one the old library could not load, so null. */
-    public static Object getAnimation(ResourceLocation id) {
-        try {
-            Object animation = Lib.ANIMATION.invoke(id);
-            return Lib.KEYFRAMES.isInstance(animation) ? animation : null;
-        } catch (Throwable t) {
-            throw thrown(t);
-        }
-    }
 }
