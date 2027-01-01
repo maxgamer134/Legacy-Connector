@@ -230,7 +230,7 @@ public final class FmlChannelBridge {
         LegacyPayload p = payload(packet);
         var server = ServerLifecycleHooks.getCurrentServer();
         switch (target) {
-            case TOSERVER -> LegacyClientPayloads.send(p, PlayerTickOrder1710::sent);
+            case TOSERVER -> LegacyClientPayloads.send(p);
             case ALL -> LegacyServerSends.toAll(p);
             case PLAYER -> {
                 if (args instanceof EntityPlayerMP player) LegacyServerSends.toPlayer(player.mcc$serverPlayer(), p);
@@ -267,10 +267,8 @@ public final class FmlChannelBridge {
                 server ? EntityPlayerMP.mcc$get$playerNetServerHandler((EntityPlayerMP) EntityBridge.wrap(context.player())) : NetHandlerPlayClient.INSTANCE,
                 dispatcher);
         // a player's packet is one explicit action: server-side handlers' reads load chunks as in 1.7.10 (World.MCC_LOAD_ON_READ)
-        context.enqueueWork(server ? () -> {
-            PlayerTickOrder1710.handled(context);
-            legacyconnector.v1_7_10.net.minecraft.world.World.mcc$request(context.player(), delivery);
-        } : () -> PlayerTickOrder1710.onClient(payload.data(), delivery));
+        context.enqueueWork(server ? () -> legacyconnector.v1_7_10.net.minecraft.world.World.mcc$request(context.player(), delivery)
+                : () -> PlayerTickOrder1710.onClient(payload.data(), delivery));
     }
 
     /** Feeds raw bytes into a side's pipeline (also used for tile entity description packets). */

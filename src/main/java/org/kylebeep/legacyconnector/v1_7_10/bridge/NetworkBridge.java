@@ -33,7 +33,7 @@ public final class NetworkBridge {
     /** {@code -Dlegacyconnector.traceMessages=true}: log (the first 400) legacy messages as they arrive, to tell "never sent" from "handler did nothing". */
     public static volatile boolean TRACE = Flags.TRACE_MESSAGES.on();
     private static int traced;
-    private static final String VERSION = "1.7.10";
+    static final String VERSION = "1.7.10";
     private static final Map<String, Channel> CHANNELS = new ConcurrentHashMap<>();
 
     static {
@@ -92,7 +92,6 @@ public final class NetworkBridge {
 
     private static void receive(LegacyPayload payload, IPayloadContext context) {
         boolean server = context.flow().isServerbound();
-        if (server) context.enqueueWork(() -> PlayerTickOrder1710.handled(context)); // also one nobody takes: the client counts them all
         Channel channel = CHANNELS.get(payload.channel());
         if (channel == null) {
             LOG.debug("Message on unknown legacy channel {}", org.kylebeep.legacyconnector.core.network.PeerNames.shown(payload.channel()));
@@ -230,7 +229,10 @@ public final class NetworkBridge {
                 if (toServer) legacyconnector.v1_7_10.net.minecraft.world.World.mcc$request(context.player(), () -> reply0[0] = h.onMessage(message, ctx));
                 else reply0[0] = handler.onMessage(message, ctx);
                 IMessage reply = reply0[0];
-                if (reply != null) context.reply(encode(reply));
+                if (reply != null) {
+                    if (toServer) context.reply(encode(reply));
+                    else LegacyClientPayloads.send(encode(reply)); // the one way out of the client
+                }
             } catch (Exception | LinkageError | AssertionError e) {
                 if (PacketFailures.failed(PacketFailures.Step.HANDLE, null, type, name, e))
                     LOG.error("Legacy message {} on channel {} failed", type.getName(), name, e);
@@ -254,7 +256,7 @@ public final class NetworkBridge {
                 }
                 return;
             }
-            LegacyClientPayloads.send(payload, PlayerTickOrder1710::sent);
+            LegacyClientPayloads.send(payload);
         }
 
         private void handleLocally(LegacyPayload payload, ServerPlayer player) {

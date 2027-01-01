@@ -41,7 +41,7 @@ public final class LegacyNetwork {
         event.registrar("1").optional().playBidirectional(LegacyPayload.TYPE, LegacyPayload.CODEC, LegacyNetwork::receive);
     }
 
-    private static void receive(LegacyPayload payload, IPayloadContext context) {
+    static void receive(LegacyPayload payload, IPayloadContext context) {
         var receiver = RECEIVERS.get(payload.version());
         if (receiver == null) {
             LoggerFactory.getLogger("LegacyConnector/Network").debug("Dropping legacy message for unknown family {}", PeerNames.shown(payload.version()));

@@ -1,7 +1,11 @@
 package org.kylebeep.legacyconnector.core.network;
 
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
+import java.util.function.Function;
 import java.util.function.Supplier;
+import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.neoforged.fml.loading.FMLEnvironment;
 
@@ -12,15 +16,29 @@ import net.neoforged.fml.loading.FMLEnvironment;
  * ({@link org.kylebeep.legacyconnector.core.AfterClick}).
  */
 public final class LegacyClientPayloads {
+    private static final Map<String, Function<Connection, CustomPacketPayload>> AHEAD = new ConcurrentHashMap<>();
+
+    /** Takes what would leave, for tests: they have no connection. */
+    static volatile Consumer<CustomPacketPayload> instead;
+
     private LegacyClientPayloads() {}
 
-    public static void send(CustomPacketPayload payload) {
-        send(payload, () -> {});
+    /** What leaves right ahead of every message of a family, made when the message goes to the connection: a click can put that off. */
+    public static void ahead(String family, Function<Connection, CustomPacketPayload> payload) {
+        AHEAD.put(family, payload);
     }
 
-    /** @param leaving told right before the payload goes to the connection, which a click can put off */
-    public static void send(CustomPacketPayload payload, Runnable leaving) {
-        if (onClient(FMLEnvironment.dist.isClient()) && !org.kylebeep.legacyconnector.core.AfterClick.later(() -> Client.send(payload, leaving))) Client.send(payload, leaving);
+    public static void send(CustomPacketPayload payload) {
+        Consumer<CustomPacketPayload> test = instead;
+        if (test == null && !onClient(FMLEnvironment.dist.isClient())) return;
+        Runnable send = test == null ? () -> Client.send(payload) : () -> leave(payload, null, test);
+        if (!org.kylebeep.legacyconnector.core.AfterClick.later(send)) send.run();
+    }
+
+    static void leave(CustomPacketPayload payload, Connection connection, Consumer<CustomPacketPayload> send) {
+        var ahead = payload instanceof LegacyPayload message ? AHEAD.get(message.version()) : null;
+        if (ahead != null) send.accept(ahead.apply(connection));
+        send.accept(payload);
     }
 
     /** Whether a serverbound send can go anywhere in this distribution. */
@@ -35,12 +53,9 @@ public final class LegacyClientPayloads {
     }
 
     private static final class Client {
-        private static void send(CustomPacketPayload payload, Runnable leaving) {
+        private static void send(CustomPacketPayload payload) {
             // no game yet while mods load
-            dispatch(() -> connection(net.minecraft.client.Minecraft.getInstance()), listener -> {
-                leaving.run();
-                listener.send(payload);
-            });
+            dispatch(() -> connection(net.minecraft.client.Minecraft.getInstance()), listener -> leave(payload, listener.getConnection(), listener::send));
         }
 
         private static net.minecraft.client.multiplayer.ClientPacketListener connection(net.minecraft.client.Minecraft game) {

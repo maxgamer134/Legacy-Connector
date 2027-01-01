@@ -15,6 +15,7 @@ import net.neoforged.neoforge.client.event.RenderFrameEvent;
 import net.neoforged.neoforge.event.level.LevelEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
+import org.kylebeep.legacyconnector.core.network.LegacyClientPayloads;
 import org.kylebeep.legacyconnector.core.network.LegacyNetwork;
 import org.kylebeep.legacyconnector.core.network.LegacyPayload;
 import org.kylebeep.legacyconnector.core.network.LegacyServerSends;
@@ -25,6 +26,9 @@ import org.slf4j.LoggerFactory;
  * An old mod's message the server sent from inside a player's tick reaches that player's client after the client's own tick, as up to 1.8 ({@link TickOrder}).
  * Only old mods' messages wait, on the client, as a rule for less than a tick; ticks, the game's packets and other mods' stay as they are. Without a
  * message of an old mod from the client there is nothing to compare, and nothing is counted or sent.
+ * <p>
+ * Neither side counts the other's messages: one that is lost on the way or refused would put them apart for good. Ahead of each of its own the client says
+ * which tick it is in ({@link LegacyClientPayloads#ahead}), and the server names that tick again.
  * <p>
  * A game packet can so overtake a waiting message. Where that could be seen, what waits is handled first: an old window opens, an entity goes that a message
  * may name, the world changes.
@@ -41,7 +45,7 @@ public final class PlayerTickOrder1710 {
     private PlayerTickOrder1710() {}
 
     static void register(IEventBus gameBus) {
-        LegacyNetwork.registerReceiver(FAMILY, PlayerTickOrder1710::receive);
+        network();
         gameBus.addListener(EventPriority.HIGHEST, (PlayerTickEvent.Pre e) -> {
             if (SERVERS.isEmpty() || !(e.getEntity() instanceof ServerPlayer player) || player.connection == null) return;
             TickOrder.Server order = SERVERS.get(player.connection.getConnection());
@@ -55,18 +59,26 @@ public final class PlayerTickOrder1710 {
         if (FMLEnvironment.dist.isClient()) Client.register(gameBus);
     }
 
+    public static void network() {
+        LegacyNetwork.registerReceiver(FAMILY, PlayerTickOrder1710::receive);
+        for (String family : new String[] {NetworkBridge.VERSION, FmlChannelBridge.FAMILY}) LegacyClientPayloads.ahead(family, PlayerTickOrder1710::mark);
+    }
+
+    private static LegacyPayload mark(Connection connection) {
+        return new LegacyPayload(FAMILY, "", Client.mark(connection), new byte[0]);
+    }
+
     private static void receive(LegacyPayload payload, IPayloadContext context) {
-        if (!context.flow().isClientbound() || payload.data().length != 4) return;
+        if (context.flow().isServerbound()) {
+            context.enqueueWork(() -> SERVERS.computeIfAbsent(context.connection(), c -> new TickOrder.Server()).mark(payload.discriminator()));
+            return;
+        }
+        if (payload.data().length != 4) return;
         int ticks = org.kylebeep.legacyconnector.core.network.LegacyBuffers.wrap(payload.data()).readInt();
         Connection connection = context.connection();
         context.enqueueWork(() -> {
             if (Client.order != null && Client.connection == connection) Client.order.told(payload.discriminator(), ticks);
         });
-    }
-
-    /** An old mod's message from a client is handled next. */
-    static void handled(IPayloadContext context) {
-        SERVERS.computeIfAbsent(context.connection(), c -> new TickOrder.Server()).message();
     }
 
     /** An old mod's message is about to leave. */
@@ -77,11 +89,6 @@ public final class PlayerTickOrder1710 {
         if (order == null || !order.tell()) return;
         byte[] ticks = {(byte) (order.ticks() >> 24), (byte) (order.ticks() >> 16), (byte) (order.ticks() >> 8), (byte) order.ticks()};
         LegacyServerSends.toPlayer(player, new LegacyPayload(FAMILY, "", order.since(), ticks));
-    }
-
-    /** An old mod's message leaves the client now. */
-    static void sent() {
-        Client.sent();
     }
 
     /** An old mod's message has come to the client. */
@@ -100,7 +107,7 @@ public final class PlayerTickOrder1710 {
         if (Client.order != null && Client.order.waits()) Client.entityGoes(id);
     }
 
-    /** Client thread, but for {@link #sent}. */
+    /** Client thread, but for {@link #mark}. */
     private static final class Client {
         /** Of the connection whose server an old mod has sent something; else null. */
         static volatile TickOrder.Client order;
@@ -127,16 +134,12 @@ public final class PlayerTickOrder1710 {
             });
         }
 
-        static void sent() {
-            var listener = Minecraft.getInstance().getConnection();
-            if (listener == null) return;
-            synchronized (Client.class) {
-                if (connection != listener.getConnection()) {
-                    connection = listener.getConnection();
-                    order = new TickOrder.Client();
-                }
-                order.sent();
+        static synchronized int mark(Connection to) {
+            if (order == null || connection != to) {
+                connection = to;
+                order = new TickOrder.Client();
             }
+            return order.mark();
         }
 
         private static void tickOver() {

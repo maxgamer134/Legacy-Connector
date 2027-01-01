@@ -17,8 +17,7 @@ class TickOrderTest {
     private final List<String> handled = new ArrayList<>();
 
     private void fromClient() {
-        client.sent();
-        server.message();
+        server.mark(client.mark());
     }
 
     private void clientTick() {
@@ -61,9 +60,9 @@ class TickOrderTest {
                             }
                             if (!pressed && ms >= 300 + key) {
                                 pressed = true;
-                                c.sent();
+                                int mark = c.mark();
                                 toServer.add(() -> {
-                                    s.message();
+                                    s.mark(mark);
                                     ticks[1] = 1;
                                 });
                             }
@@ -163,6 +162,31 @@ class TickOrderTest {
         assertEquals(List.of("one", "two", "three"), handled);
     }
 
+    /** Whatever becomes of a message, or of its mark, the next one is compared as if nothing had happened. */
+    @Test
+    void lostMessagesShiftNothing() {
+        for (int lost = 0; lost < 300; lost++) {
+            client.mark();
+            if (lost % 7 == 0) clientTick();
+        }
+        fromClient();
+        server.tick();
+        fromTick("one");
+        assertEquals(List.of(), handled, "waits for the next tick");
+        clientTick();
+        assertEquals(List.of("one"), handled, "and no longer");
+    }
+
+    @Test
+    void aMarkFromBeforeLostTicksIsNoMeasure() {
+        int old = client.mark();
+        client.forget();
+        server.mark(old);
+        server.tick();
+        fromTick("one");
+        assertEquals(List.of("one"), handled);
+    }
+
     @Test
     void theClockIsNotComparedForEver() {
         fromClient();
@@ -177,7 +201,7 @@ class TickOrderTest {
     @Test
     void wrongNumbersFromAServerDoNotWait() {
         fromClient();
-        int[][] wrong = {{5, 1}, {-1, 1}, {0, 1}, {1, -3}, {1, Integer.MAX_VALUE}};
+        int[][] wrong = {{5, 1}, {-1, 1}, {Integer.MAX_VALUE, 1}, {0, 0}, {0, -3}, {0, Integer.MAX_VALUE}};
         for (int[] w : wrong) {
             client.told(w[0], w[1]);
             outside("x");

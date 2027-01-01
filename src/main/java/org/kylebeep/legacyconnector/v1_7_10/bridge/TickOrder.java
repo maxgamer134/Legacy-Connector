@@ -18,20 +18,20 @@ final class TickOrder {
     static final int MOST = 10;
     /** After so many ticks without a message from the client the two clocks are no longer compared: each pause or lost tick would add to the difference. */
     static final int LONGEST = 1200;
-    /** How many of its own last messages the client remembers the tick of. */
-    private static final int KEPT = 256;
 
     private TickOrder() {}
 
     /** The server's side of one connection. Server thread only. */
     static final class Server {
-        private int handled;
+        private boolean marked;
+        private int mark;
         private int ticks;
         private boolean told;
 
-        /** A message of the client is handled. */
-        void message() {
-            handled++;
+        /** A message of the client is handled next, sent after its {@code mark}-th tick. */
+        void mark(int mark) {
+            marked = true;
+            this.mark = mark;
             ticks = 0;
             told = false;
         }
@@ -44,13 +44,13 @@ final class TickOrder {
 
         /** A message leaves from inside the player's tick: whether the client has to be told of the tick first (once per tick). */
         boolean tell() {
-            if (told || handled == 0 || ticks == 0 || ticks > LONGEST) return false;
+            if (told || !marked || ticks == 0 || ticks > LONGEST) return false;
             return told = true;
         }
 
-        /** The number of the client's message the ticks are counted from. */
+        /** The client's tick the ticks are counted from. */
         int since() {
-            return handled;
+            return mark;
         }
 
         int ticks() {
@@ -63,18 +63,16 @@ final class TickOrder {
         private record Waiting(long need, long arrived, byte[] data, Runnable handler) {}
 
         private final ArrayDeque<Waiting> waiting = new ArrayDeque<>();
-        /** The ticks the player had finished when the messages were sent, by their number. */
-        private final long[] sentAt = new long[KEPT];
-        private int sent;
-        /** Messages up to this one are no measure any more. */
-        private int forgotten;
-        private long done;
+        /** The ticks the player has finished. */
+        private int done;
+        /** A mark from before this tick is no measure any more. */
+        private int from;
         private long gameTicks;
         private long need;
 
-        /** A message goes out to the server. */
-        synchronized void sent() {
-            sentAt[++sent & KEPT - 1] = done;
+        /** What the server is told ahead of a message. */
+        synchronized int mark() {
+            return done;
         }
 
         /** The player has finished a tick, and what follows is sent after it. */
@@ -82,10 +80,10 @@ final class TickOrder {
             done++;
         }
 
-        /** What comes now was sent in the server's {@code ticks}-th player tick after it had handled message {@code since}. */
+        /** What comes now was sent in the server's {@code ticks}-th player tick after a message with the mark {@code since}. */
         synchronized void told(int since, int ticks) {
-            boolean known = since > forgotten && since <= sent && sent - since < KEPT && ticks > 0 && ticks <= LONGEST;
-            need = known ? sentAt[since & KEPT - 1] + ticks : 0;
+            boolean known = since >= from && since <= done && ticks > 0 && ticks <= LONGEST;
+            need = known ? since + ticks : 0;
         }
 
         /** A message of the server: handled now, or kept until the player's ticks are made. Behind a kept one everything waits. */
@@ -109,7 +107,7 @@ final class TickOrder {
         /** The client has lost ticks: no comparison until its next message, and nothing waits. */
         void forget() {
             synchronized (this) {
-                forgotten = sent;
+                from = ++done; // no mark so far has this number
                 need = 0;
             }
             release();
