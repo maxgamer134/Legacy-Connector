@@ -126,6 +126,9 @@ class NoiseSettings1165DecodeTest {
             jar.put("data/m/worldgen/noise_settings/n.json", OVERWORLD_LIKE.getBytes(StandardCharsets.UTF_8));
             jar.put("data/m/dimension/d.json", ("{\"type\":\"m:d\",\"generator\":{\"type\":\"minecraft:noise\",\"settings\":\"m:n\","
                     + "\"biome_source\":{\"type\":\"minecraft:fixed\",\"biome\":\"minecraft:" + biome + "\"}}}").getBytes(StandardCharsets.UTF_8));
+            // the mod ships its version of the game's biome: of one it only names, no rule is written
+            jar.put("data/minecraft/worldgen/biome/" + biome + ".json", ("{\"depth\":0.1,\"scale\":0.2,\"surface_builder\":\"minecraft:"
+                    + (biome.equals("plains") ? "grass" : biome) + "\"}").getBytes(StandardCharsets.UTF_8));
             Map<String, byte[]> out = DataConverter1201.convertAll(jar, new DataConverter1201.Stats());
             JsonElement converted = JsonParser.parseString(new String(out.get("data/m/worldgen/noise_settings/n.json"), StandardCharsets.UTF_8));
             NoiseGeneratorSettings s = NoiseGeneratorSettings.DIRECT_CODEC.parse(JsonOps.INSTANCE, converted).getOrThrow(m -> new AssertionError(biome + ": " + m));

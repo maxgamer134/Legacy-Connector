@@ -308,8 +308,10 @@ class NoiseSettings1165Test {
         Map<String, byte[]> m = jar("{\"type\":\"minecraft:fixed\",\"biome\":\"m:sandy\"}");
         m.put("data/m/worldgen/biome/sandy.json", "{\"depth\":0.1,\"scale\":0.2,\"surface_builder\":\"minecraft:eroded_badlands\"}".getBytes(StandardCharsets.UTF_8));
         assertNull(NoiseSettings1165.applyAll(m, new DataConverter1201.Stats()).get("data/legacyconnector/tags/worldgen/biome/surface_1165/eroded_badlands.json"));
-        String games = new String(NoiseSettings1165.applyAll(jar("{\"type\":\"minecraft:fixed\",\"biome\":\"minecraft:eroded_badlands\"}"),
-                new DataConverter1201.Stats()).get(OTHER), StandardCharsets.UTF_8);
+        Map<String, byte[]> shipped = jar("{\"type\":\"minecraft:fixed\",\"biome\":\"minecraft:eroded_badlands\"}");
+        shipped.put("data/minecraft/worldgen/biome/eroded_badlands.json",
+                "{\"depth\":0.1,\"scale\":0.2,\"surface_builder\":\"minecraft:eroded_badlands\"}".getBytes(StandardCharsets.UTF_8));
+        String games = new String(NoiseSettings1165.applyAll(shipped, new DataConverter1201.Stats()).get(OTHER), StandardCharsets.UTF_8);
         assertTrue(games.contains("\"builder\":\"minecraft:eroded_badlands\""), games);
         assertFalse(games.contains("\"minecraft:biome\""), "1.16 asked for the biome once per column: " + games);
     }

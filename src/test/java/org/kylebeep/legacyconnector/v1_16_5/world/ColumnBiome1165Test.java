@@ -45,8 +45,10 @@ class ColumnBiome1165Test {
 
     /** A nether-like column with a floor every 20 blocks, the highest ground at {@link #TOP}. */
     private static ProtoChunk floors() {
-        ProtoChunk chunk = new ProtoChunk(new ChunkPos(0, 0), UpgradeData.EMPTY, LevelHeightAccessor.create(0, 256),
-                new MappedRegistry<Biome>(Registries.BIOME, com.mojang.serialization.Lifecycle.stable()), null);
+        // an empty chunk is filled with the plains of its registry
+        MappedRegistry<Biome> biomes = new MappedRegistry<>(Registries.BIOME, com.mojang.serialization.Lifecycle.stable());
+        net.minecraft.core.Registry.register(biomes, Biomes.PLAINS, lookup.lookupOrThrow(Registries.BIOME).getOrThrow(Biomes.PLAINS).value());
+        ProtoChunk chunk = new ProtoChunk(new ChunkPos(0, 0), UpgradeData.EMPTY, LevelHeightAccessor.create(0, 256), biomes, null);
         for (int y = 0; y <= TOP; y++) {
             if (y % 20 < 16) chunk.setBlockState(new BlockPos(3, y, 5), Blocks.NETHERRACK.defaultBlockState(), false);
         }
