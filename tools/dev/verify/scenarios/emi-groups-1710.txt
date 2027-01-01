@@ -1,7 +1,6 @@
 # Groups in EMI's list (Reliable EMI) for the facades of Applied Energistics 2 (1.7.10), one item whose stacks differ only in their data. The layer shows the groups a pack's NEI file
 #   names and finds none by itself: first without a file, then with one, whose first line asks for a place no list has. Whether a group opens is Reliable EMI's own.
-# judge: groups-1710-plain: beside the inventory rows of facades. groups-1710-file: one folded entry with the group mark instead. groups-1710-open: the open group and rows of
-#   facades behind it. groups-1710-off: as -plain.
+# judge: groups-1710-plain: beside the inventory rows of facades. groups-1710-file: one folded entry with the group mark instead. groups-1710-off: as -plain; groups-1710-on: as -file.
 mods: 1.7.10 appliedenergistics2-rv3-beta-6
 mods: . emi-1.1.24+1.21.1+neoforge.jar
 mods: . remi-neoforge-1.21.1-4.10.0
@@ -36,22 +35,14 @@ js gM(function(){Java.type('dev.emi.emi.runtime.EmiReloadManager').reload();retu
 wait 100
 expect within 120 ^loaded true$ :: gReady()
 js gK.named=gFiles()
-js gM(function(){Java.type('java.nio.file.Files').delete(Java.type('net.neoforged.fml.loading.FMLPaths').CONFIGDIR.get().resolve('NEI/collapsibleitems.cfg'));return 'deleted';})
 expect ^files 1 nei/\S+$ :: gK.named
 js gFind('facade')
 wait 60
 expect ^all in one$ :: (function(){var s=gShown();return s=='folded 1 single 0 items '+gK.n?'all in one':s+' of '+gK.n;})()
 shot groups-1710-file
-# opened, as a click on the group does it: every facade stands in the list again, behind the open group
-js gOpen=function(){return gM(function(){var M=Java.type('com.evandev.remi.integration.emi.StackManager'),l=M.displayedStacks;for(var i=0;i<l.size();i++)if(l.get(i).getClass().getSimpleName()=='EmiGroupStack'){gK.id=l.get(i).group.getId();M.onStackInteraction(l.get(i),Java.type('dev.emi.emi.config.SidebarType').INDEX);return 'clicked '+gK.id;}return 'no group';});}; 'ready'
-js gK.was=gOpen()
-expect ^clicked \S+$ :: gK.was
-wait 40
-expect ^one open group and all$ :: (function(){var l=Java.type('com.evandev.remi.integration.emi.StackManager').displayedStacks,g=0,o=0;for(var i=0;i<l.size();i++){if(l.get(i).getClass().getSimpleName()=='EmiGroupStack'){g++;if(l.get(i).isExpanded)o++;}}return g==1&&o==1&&l.size()==gK.n+1?'one open group and all':g+' groups, '+o+' open, '+l.size()+' entries of '+gK.n;})()
-shot groups-1710-open
-js gK.was=gOpen()
-wait 40
-expect ^all in one$ :: (function(){var s=gShown();return s=='folded 1 single 0 items '+gK.n?'all in one':s+' of '+gK.n;})()
+# the group's name, for the switch
+js gK.id=null;gK.was=gM(function(){var l=Java.type('com.evandev.remi.integration.emi.StackManager').displayedStacks;for(var i=0;i<l.size();i++)if(l.get(i).getClass().getSimpleName()=='EmiGroupStack'){gK.id=l.get(i).group.getId();return 'the group '+gK.id;}return 'no group';})
+expect ^the group legacyconnector:nei/\S+$ :: gK.was
 # turned off in Reliable EMI's own screen of groups (its set of switched off groups, then its save and reload), and on again
 js gOff=function(off){return gM(function(){var C=Java.type('com.evandev.remi.feature.stackgroup.gui.StackGroupConfigScreen').class,s=C.getConstructors()[0].newInstance(mc.screen),f=C.getDeclaredField('disabledStackGroups');f.setAccessible(true);if(off)f.get(s).add(gK.id);else f.get(s).remove(gK.id);['save','reload'].forEach(function(m){var k=C.getDeclaredMethod(m);k.setAccessible(true);k.invoke(s);});return (off?'off ':'on ')+gK.id;});}; 'ready'
 js gK.was=gOff(true)
@@ -59,14 +50,19 @@ expect ^off \S+$ :: gK.was
 js gFind('facade')
 wait 60
 expect ^all$ :: (function(){var s=gShown();return s=='folded 0 single '+gK.n+' items '+gK.n?'all':s+' of '+gK.n;})()
+# the group is still offered: it is the switch that took it out of the list, not a missing file
+expect ^files 1 nei/\S+$ :: gFiles()
 shot groups-1710-off
 js gK.was=gOff(false)
 expect ^on \S+$ :: gK.was
 js gFind('facade')
 wait 60
 expect ^all in one$ :: (function(){var s=gShown();return s=='folded 1 single 0 items '+gK.n?'all in one':s+' of '+gK.n;})()
+expect ^files 1 nei/\S+$ :: gFiles()
+shot groups-1710-on
 # the search still finds each of the folded items by its own name (one that is found alone stands alone)
 js gFind('"'+gK.one+'"')
 wait 60
 expect ^folded (1 single 0|0 single 1) items \d+ named true$ :: gShown(gK.one)
+js gM(function(){Java.type('java.nio.file.Files').delete(Java.type('net.neoforged.fml.loading.FMLPaths').CONFIGDIR.get().resolve('NEI/collapsibleitems.cfg'));return 'deleted';})
 logabsent InvalidInjectionException|MixinApplyError|The items of legacy mods are not grouped|item groups of .* are left out
