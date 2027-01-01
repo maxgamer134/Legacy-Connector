@@ -597,7 +597,7 @@ public class Block extends IForgeRegistryEntry.Impl<Block> {
     protected final boolean mcc$standsToday(legacyconnector.v1_12_2.net.minecraft.world.World world, legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos pos) {
         if (world == null || pos == null || mcc$vanilla == null || !getClass().getName().startsWith("legacyconnector.v1_12_2.net.minecraft.") || world.getBlockState(pos).getBlock() != this) return false;
         var at = pos.mcc$modern();
-        return world.mcc$access() instanceof net.minecraft.world.level.LevelReader reader && reader.getBlockState(at).canSurvive(reader, at);
+        return org.kylebeep.legacyconnector.core.worldgen.StandsToday.at(world.mcc$access(), null, at);
     }
 
     public void neighborChanged(legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState state, legacyconnector.v1_12_2.net.minecraft.world.World world, legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos pos, Block block, legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos fromPos) {

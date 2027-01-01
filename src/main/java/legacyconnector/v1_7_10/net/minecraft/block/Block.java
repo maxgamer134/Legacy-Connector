@@ -1640,7 +1640,7 @@ public class Block {
     public final boolean mcc$standsToday(World world, int x, int y, int z) {
         if (world == null || !mcc$vanillaShell() || world.getBlock(x, y, z) != this) return false;
         var state = mcc$shellState(world, x, y, z);
-        return state != null && world.mcc$blockGetter() instanceof net.minecraft.world.level.LevelReader reader && state.canSurvive(reader, new net.minecraft.core.BlockPos(x, y, z));
+        return state != null && org.kylebeep.legacyconnector.core.worldgen.StandsToday.at(world.mcc$blockGetter(), state, new net.minecraft.core.BlockPos(x, y, z));
     }
 
     public boolean canPlaceBlockAt(World world, int x, int y, int z) {

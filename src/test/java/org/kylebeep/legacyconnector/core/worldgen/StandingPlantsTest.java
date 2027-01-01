@@ -121,6 +121,46 @@ class StandingPlantsTest {
         }
     }
 
+    private static boolean stands(boolean old, net.minecraft.world.level.LevelAccessor level, BlockPos p) {
+        if (old) {
+            var world = legacyconnector.v1_7_10.net.minecraft.world.World.mcc$wrap(level);
+            return world.getBlock(p.getX(), p.getY(), p.getZ()).mcc$standsToday(world, p.getX(), p.getY(), p.getZ());
+        }
+        var world = org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122.wrap(level);
+        var pos = new legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos(p.getX(), p.getY(), p.getZ());
+        try {
+            var asked = legacyconnector.v1_12_2.net.minecraft.block.Block.class.getDeclaredMethod("mcc$standsToday", legacyconnector.v1_12_2.net.minecraft.world.World.class, pos.getClass());
+            asked.setAccessible(true);
+            return (boolean) asked.invoke(world.getBlockState(pos).getBlock(), world, pos);
+        } catch (java.lang.reflect.InvocationTargetException e) {
+            throw new AssertionError("thrown: " + e.getCause(), e.getCause());
+        } catch (ReflectiveOperationException e) {
+            throw new AssertionError(e);
+        }
+    }
+
+    /** While land is made nothing past the region is asked for: a vine at its edge whose wall is in the next chunk, and any plant out there. */
+    @Test
+    void whileLandIsMadeOnlyTheRegionIsAsked() throws ReflectiveOperationException {
+        var vine = Blocks.VINE.defaultBlockState().setValue(net.minecraft.world.level.block.VineBlock.EAST, true);
+        var region = org.kylebeep.legacyconnector.GenRegionForTests.readable();
+        region.ends = true;
+        BlockPos edge = new BlockPos(31, 70, 5), inside = new BlockPos(20, 70, 5), flower = new BlockPos(31, 70, 9);
+        region.setBlock(edge, vine, 2);
+        region.setBlock(inside, vine, 2);
+        region.setBlock(inside.east(), Blocks.STONE.defaultBlockState(), 2);
+        region.setBlock(flower, Blocks.DANDELION.defaultBlockState(), 2);
+        region.setBlock(flower.below(), Blocks.MOSS_BLOCK.defaultBlockState(), 2);
+        for (boolean old : new boolean[] {true, false}) {
+            String version = old ? "1.7.10" : "1.12.2";
+            assertTrue(stands(old, region, inside), version);
+            assertTrue(stands(old, region, flower), version + ": a flower looks down only");
+            assertFalse(stands(old, region, edge), version);
+        }
+        assertFalse(StandsToday.at(region, null, new BlockPos(40, 70, 5)));
+        assertFalse(StandsToday.at(region, Blocks.DANDELION.defaultBlockState(), new BlockPos(40, 70, 5)));
+    }
+
     /** What neither game lets stand is not kept, and a mod's own plant has the old rule alone. */
     @Test
     void onlyTheGamesOwnPlantAndOnlyWhereItStands() {

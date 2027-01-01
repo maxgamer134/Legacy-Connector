@@ -146,6 +146,9 @@ public class GenRegionForTests extends WorldGenRegion {
 
     private boolean over;
 
+    /** Whether a read past the chunks around its middle is refused, as in the game. */
+    public boolean ends;
+
     /** From here on its middle chunk holds block entities, and as in the game a block without one takes away what stood in its place. */
     public GenRegionForTests withTiles() {
         ((Chunk) getChunk(0, 0)).tiles = true;
@@ -198,6 +201,7 @@ public class GenRegionForTests extends WorldGenRegion {
     }
     @Override public BlockState getBlockState(BlockPos pos) {
         if (over) throw new AssertionError("a whole crash report for " + pos);
+        if (ends && (Math.abs(pos.getX() >> 4) > 1 || Math.abs(pos.getZ() >> 4) > 1)) throw new IllegalStateException("Requested chunk unavailable during world generation: " + pos);
         return blocks.getOrDefault(pos, Blocks.AIR.defaultBlockState());
     }
     @Override public FluidState getFluidState(BlockPos pos) { return getBlockState(pos).getFluidState(); }
