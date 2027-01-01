@@ -42,4 +42,20 @@ class CraftTweakerStacks1122Test {
         assertEquals(tool.get(DataComponents.CUSTOM_MODEL_DATA), changed.get(DataComponents.CUSTOM_MODEL_DATA));
         assertEquals(17, tool.getDamageValue());
     }
+
+    /** A script that names a compass means one with a lodestone too: the script has no word for it. */
+    @Test
+    void aScriptsPlainItemIsOneWithWhatTodaysGameAdds() {
+        ItemStack compass = new ItemStack(Items.COMPASS);
+        var script = CraftTweakerMC.fromModern(compass);
+        compass.set(DataComponents.LODESTONE_TRACKER, new net.minecraft.world.item.component.LodestoneTracker(java.util.Optional.of(net.minecraft.core.GlobalPos.of(
+                net.minecraft.world.level.Level.NETHER, new net.minecraft.core.BlockPos(1, 2, 3))), true));
+        var given = CraftTweakerMC.fromModern(compass);
+        assertTrue(CraftTweakerMC.getItemStack(given).hasTagCompound());
+        assertTrue(script.matches(given));
+        assertTrue(script.matchesExact(given));
+        assertTrue(CraftTweakerMC.matches(script, CraftTweakerMC.getItemStack(given)));
+        compass.set(DataComponents.CUSTOM_NAME, Component.literal("Home"));
+        assertFalse(CraftTweakerMC.matches(script, CraftTweakerMC.getItemStack(CraftTweakerMC.fromModern(compass))), "a tag of the old game counts as it did");
+    }
 }
