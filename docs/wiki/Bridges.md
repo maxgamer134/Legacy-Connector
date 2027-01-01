@@ -658,7 +658,13 @@ TOP is left alone (the legacy providers reach Jade only; feeding a native TOP th
 | Forestry 4 internals addons extend (`IApiary`, `IApiaryInventory`, `ApiaryBeeListener`, `BeeGenome.getSpecies`, `ItemInventory`, `ContainerItemInventory`, `GuiForestry`) | exact-class re-implementations in the shim (Magic Bees' magic apiary and effect ring); item inventories keep Forestry 4's NBT layout, `GuiForestry` draws only the background (no ledgers) |
 | Forestry 4 internals mods with their own bees use (`AlleleHelper`, `EnumAllele`, the fields of `AlleleEffect`, `Fluids`) | the same names over the bridge's allele registry and fluids; mods that also subclass Forestry's genetics (`Bee`, `Genome`, `BeeMutation`, `IBeeDefinition`) still need the original Forestry |
 
-Trees, butterflies, circuits and farms are not bridged (their managers stay null, as on a Forestry 4 install without those plugins).
+**Trees** (`TreeManager.treeRoot`): saplings, pollen, leaves and growth are Forestry CE's. Species, fruits, leaf effects and mutations of legacy mods become CE data and content;
+saplings and pollen of an original world keep both alleles of every gene and their mate. CE has no growth, plant type and territory gene, so those three are chromosomes of the
+layer, empty while a tree has what Forestry 4 gave its species (an untouched sapling is the same item as CE's own). A sapling or pollen with a species or gene nobody here knows stays as it was saved.
+Limits: a child bred from plain CE trees takes the three genes from its species; CE's bees do not bring CE tree pollen to a legacy mod's own pollinatable block; CE's pods hold only CE's pod fruits;
+Forestry's internal classes (`forestry.arboriculture.*`) are not there.
+
+Butterflies, circuits and farms are not bridged (their managers stay null, as on a Forestry 4 install without those plugins).
 
 ## Legacy pack scripts as data
 

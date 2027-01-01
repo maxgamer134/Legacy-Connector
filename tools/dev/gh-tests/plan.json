@@ -1,0 +1,31 @@
+{
+ "main": [
+  "org.kylebeep.legacyconnector.compat.forestry.genetics.OwnTrees1710Test",
+  "org.kylebeep.legacyconnector.compat.forestry.genetics.OwnBreeding1710Test",
+  "org.kylebeep.legacyconnector.compat.forestry.genetics.BeeTrackersSavedTest",
+  "org.kylebeep.legacyconnector.compat.forestry.genetics.BeeTrackersTest",
+  "org.kylebeep.legacyconnector.compat.forestry.genetics.SavedBee1710Test",
+  "org.kylebeep.legacyconnector.compat.forestry.OldStacksTest",
+  "*.CompatMixinGateTest",
+  "*.LegacyMixinPluginGuardTest"
+ ],
+ "loader": [],
+ "controls": [
+  {
+   "name": "tracker file not kept",
+   "patch": "tools/dev/gh-tests/control1.patch",
+   "main": [
+    "org.kylebeep.legacyconnector.compat.forestry.genetics.OwnTrees1710Test"
+   ],
+   "loader": []
+  },
+  {
+   "name": "lost genes",
+   "patch": "tools/dev/gh-tests/control2.patch",
+   "main": [
+    "org.kylebeep.legacyconnector.compat.forestry.genetics.OwnTrees1710Test"
+   ],
+   "loader": []
+  }
+ ]
+}

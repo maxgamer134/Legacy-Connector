@@ -1,0 +1,25 @@
+diff --git a/src/main/java/org/kylebeep/legacyconnector/compat/forestry/genetics/TreeGenome.java b/src/main/java/org/kylebeep/legacyconnector/compat/forestry/genetics/TreeGenome.java
+index 5925c80f11..cfcad2f028 100644
+--- a/src/main/java/org/kylebeep/legacyconnector/compat/forestry/genetics/TreeGenome.java
++++ b/src/main/java/org/kylebeep/legacyconnector/compat/forestry/genetics/TreeGenome.java
+@@ -50,7 +50,7 @@ public final class TreeGenome extends ITreeGenomeBase {
+             if (slot < 0 || slot >= out.length) continue;
+             Genome.Chromosome ch = new Genome.Chromosome(null, null);
+             ch.readFromNBT(c);
+-            if (ch.getPrimaryAllele() != null && fits(TYPES[slot], ch.getPrimaryAllele()) && fits(TYPES[slot], ch.getSecondaryAllele())) out[slot] = ch;
++            if (i < 0 && ch.getPrimaryAllele() != null && fits(TYPES[slot], ch.getPrimaryAllele()) && fits(TYPES[slot], ch.getSecondaryAllele())) out[slot] = ch;
+         }
+         IAllele species = out[0] == null ? null : out[0].getPrimaryAllele();
+         IAllele[] fallback = TreeRoot.template(species);
+diff --git a/src/main/java/org/kylebeep/legacyconnector/compat/forestry/genetics/TreeTable.java b/src/main/java/org/kylebeep/legacyconnector/compat/forestry/genetics/TreeTable.java
+index 3923bdcffc..f3f0c37166 100644
+--- a/src/main/java/org/kylebeep/legacyconnector/compat/forestry/genetics/TreeTable.java
++++ b/src/main/java/org/kylebeep/legacyconnector/compat/forestry/genetics/TreeTable.java
+@@ -88,6 +88,6 @@ final class TreeTable {
+     /** The allele a species has in Forestry 4 when nothing says otherwise; for a species Forestry 4 did not have, what all of its trees started with. */
+     static String allele(ResourceLocation species, EnumTreeChromosome c) {
+         Row row = BY_MODERN.get(species);
+-        return row == null ? DEFAULTS.get(c) : row.alleles.get(c);
++        return DEFAULTS.get(c);
+     }
+ }
