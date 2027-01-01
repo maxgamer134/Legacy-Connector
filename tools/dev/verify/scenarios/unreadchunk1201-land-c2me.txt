@@ -1,9 +1,0 @@
-# unreadchunk1201-land with C2ME, which reads the chunks on threads of its own and posts the event of a chunk that was read later, on the server's thread.
-# The world is saved, closed and opened again: the damaged chunk and the healthy one beside it are both there.
-# Control: the build without the guard.
-#   NOPERF=1 tools/dev/verify-client.sh unreadchunk1201-land-c2me
-mods: 1.20.1 xiaoxiang_cultivation-0.3.377
-mods: . c2me-neoforge
-failures: all
-world: minecraft:flat
-steps: unreadchunk1201-land

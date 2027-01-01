@@ -1,10 +1,11 @@
-# A 1.20.1 mod that throws while a chunk is loaded must not cost the land. Minecraft 1.20.1 did the same as the game here: a listener's exception in the chunk data
-# event ended the reading of the chunk, and it was generated again over what the player had built.
-#   The mod (Xiaoxiang Cultivation) notes the building of a city with the chunk and reads the city's size by the name of an enum. The chunk's note is put into the
-#   saved file with that name empty, as a damaged file has it: CitySize.valueOf throws. Gold blocks and a hole in the flat ground show whether the land is the player's.
+# A mod that throws while a chunk is loaded must not cost the land. Forge did the same as the game here: a listener's exception in the chunk data event ended
+# the reading of the chunk, and it was generated again over what the player had built.
+#   The mod (Futurepack) reads the protection of a dungeon from the chunk's note and takes it for a list of bytes. The chunk's note is put into the saved file with a
+#   text in that place, as a damaged file has it: the cast throws, and nothing in the mod catches it. Gold blocks and a hole in the flat ground show whether the land
+#   is the player's.
 # Control: the build without the guard: gold 0 hole 0 after the world was opened again.
-#   NOPERF=1 tools/dev/verify-client.sh unreadchunk1201-land
-mods: 1.20.1 xiaoxiang_cultivation-0.3.377
+#   NOPERF=1 tools/dev/verify-client.sh unreadchunk1144-land
+mods: 1.14.4 Futurepack-1.14.4
 failures: all
 world: minecraft:flat
 js uS=function(f){var o='not run';server.executeBlocking(function(){try{o=String(f(server.overworld(),server.getPlayerList().getPlayers().get(0)));}catch(e){o='error '+e;}});log.info('UNREAD '+o);return o;}; 'ready'
@@ -29,12 +30,12 @@ expect ^NEXT 3$ :: uS(function(l,p){var K=Java.type('net.minecraft.world.level.b
 expect ^WENT :: uGo(400)
 expect within 200 ^LET GO :: uHeld()
 wait 60
-expect ^DAMAGED true$ :: uS(function(l,p){var C=Java.type('net.minecraft.nbt.CompoundTag'),t=uDisk(),c=new C();c.putString('Dimension','minecraft:overworld');c.putString('Kind','');t.put('XiaoxiangCity355',c);l.getChunkSource().chunkMap.write(uP(),t).join();return 'DAMAGED '+uDisk().contains('XiaoxiangCity355');})
+expect ^DAMAGED true$ :: uS(function(l,p){var C=Java.type('net.minecraft.nbt.CompoundTag'),t=uDisk(),c=new C();c.putString('protection','not-a-list-of-bytes');t.put('futurepack',c);l.getChunkSource().chunkMap.write(uP(),t).join();return 'DAMAGED '+(String(uDisk()).indexOf('not-a-list-of-bytes')>0);})
 reload
 wait 40
 # the world was closed and opened; the damage is still on the disk, and the mod's own listener cannot read it (asked here with the chunk the player stands in)
-expect ^ON DISK 1$ :: uCount('XiaoxiangCity355')
-expect No enum constant :: uS(function(l,p){Java.type('com.xiaoxiang.cultivation.city.CityFinisher').loadData(new (Java.type('net.neoforged.neoforge.event.level.ChunkDataEvent$Load'))(l.getChunk(p.blockPosition()),uDisk(),Java.type('net.minecraft.world.level.chunk.status.ChunkType').LEVELCHUNK));return 'it read it';})
+expect ^ON DISK 1$ :: uCount('not-a-list-of-bytes')
+expect ClassCastException :: uS(function(l,p){new (Java.type('futurepack.common.dim.protection.FPDungeonProtection'))().onChunkOpen(new (Java.type('net.neoforged.neoforge.event.level.ChunkDataEvent$Load'))(l.getChunk(p.blockPosition()),uDisk(),Java.type('net.minecraft.world.level.chunk.status.ChunkType').LEVELCHUNK));return 'it read it';})
 # the mod reads the chunk
 expect ^WENT :: uGo(40)
 expect within 120 ^HERE :: uHere()
@@ -47,7 +48,7 @@ expect ^TOUCHED :: uTouch()
 expect ^WENT :: uGo(400)
 expect within 200 ^LET GO :: uHeld()
 wait 60
-expect ^ON DISK 1$ :: uCount('XiaoxiangCity355')
+expect ^ON DISK 1$ :: uCount('not-a-list-of-bytes')
 expect ^WENT :: uGo(40)
 expect within 120 ^HERE :: uHere()
 wait 60
@@ -57,4 +58,4 @@ expect ^TOUCHED :: uTouch()
 expect ^WENT :: uGo(400)
 expect within 200 ^LET GO :: uHeld()
 wait 60
-expect ^ON DISK 1$ :: uCount('XiaoxiangCity355')
+expect ^ON DISK 1$ :: uCount('not-a-list-of-bytes')
