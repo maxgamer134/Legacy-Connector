@@ -56,6 +56,39 @@ class ChunkBufferOfMod1122Test {
         assertEquals(with(new OwnStore(), 70).mcc$contentHash(), with(new OwnStore(), 70).mcc$contentHash());
     }
 
+    /** The quick way through the game's own buffer and the way place by place give the same land: 65,536 places, filled both by state and by number. */
+    @Test
+    void bothWaysReadTheSameLand() {
+        IBlockState[] kinds = {Blocks.STONE.getDefaultState(), Blocks.DIRT.getDefaultState(), Blocks.GRASS.getDefaultState(), Blocks.WATER.getDefaultState(),
+                Blocks.GRAVEL.getDefaultState(), Blocks.AIR.getDefaultState()};
+        java.util.Random random = new java.util.Random(1122);
+        ChunkPrimer quick = new ChunkPrimer();
+        ChunkPrimer own = new OwnStore();
+        int solid = 0;
+        for (int i = 0; i < 65536; i++) {
+            int x = i >> 12, y = i & 255, z = i >> 8 & 15, what = random.nextInt(9);
+            if (what >= kinds.length + 1) continue; // never touched
+            if (what == kinds.length) {
+                quick.data[i] = 1 << 4; // as generators do that write the numbers themselves
+                own.setBlockState(x, y, z, quick.getBlockState(x, y, z));
+            } else {
+                quick.setBlockState(x, y, z, kinds[what]);
+                own.setBlockState(x, y, z, kinds[what]);
+            }
+        }
+        for (int i = 0; i < 65536; i++) {
+            int x = i >> 12, y = i & 255, z = i >> 8 & 15;
+            IBlockState state = quick.getBlockState(x, y, z);
+            boolean block = state.getBlock() != Blocks.AIR;
+            if (block) solid++;
+            assertEquals(block, quick.mcc$isSet(x, y, z), "the quick way");
+            assertEquals(block, own.mcc$isSet(x, y, z), "place by place");
+            assertEquals(state, own.getBlockState(x, y, z));
+        }
+        assertTrue(solid > 30000, "a test of mostly air says nothing: " + solid);
+        assertEquals(quick.mcc$contentHash(), own.mcc$contentHash());
+    }
+
     @Test
     void theGamesOwnBufferAnswersAsBefore() {
         ChunkPrimer primer = with(new ChunkPrimer(), 70);

@@ -8,17 +8,36 @@ cmd /gamemode creative @s
 cmd /time set 6000
 js J=Java.type;oS=function(f){var o='not run';server.executeBlocking(function(){try{o=String(f(server.overworld()));}catch(e){o='error '+e;}});log.info(o);return o;};BP=J('net.minecraft.core.BlockPos');RG=J('net.minecraft.core.registries.BuiltInRegistries');tN=new (J('java.util.IdentityHashMap'))();tName=function(s){var k=tN.get(s);if(k===null||k===undefined){k=String(RG.BLOCK.getKey(s.getBlock()));tN.put(s,k);}return String(k);};'ready'
 js tLeave=function(){tWorld=String(server.getWorldPath(J('net.minecraft.world.level.storage.LevelResource').ROOT).toAbsolutePath().normalize().getFileName());mc.level.disconnect();mc.disconnect(new (J('net.minecraft.client.gui.screens.GenericMessageScreen'))(J('net.minecraft.network.chat.Component').literal('x')));mc.setScreen(new (J('net.minecraft.client.gui.screens.TitleScreen'))());return 'left';};'ready'
-js tRaw=-1;tLand=function(){return oS(function(l){var H=J('net.minecraft.world.level.levelgen.Heightmap').Types,sp=l.getSharedSpawnPos(),cx=sp.getX()>>4,cz=sp.getZ()>>4,n=0,empty=0,least=1e9,raw=0,t={},i,j,a,b;for(i=-2;i<=2;i++)for(j=-2;j<=2;j++){var c=l.getChunk(cx+i,cz+j),sum=0;n++;c.getSections().forEach(function(s){if(s.hasOnlyAir())return;s.getStates().count(function(st,k){if(st.isAir())return;sum+=Number(k);var m=tName(st);t[m]=(t[m]||0)+Number(k);if(m.indexOf('tfc:raw_')==0)raw+=Number(k);});});least=Math.min(least,sum);for(a=0;a<16;a++)for(b=0;b<16;b++)if(c.getHeight(H.WORLD_SURFACE,a,b)<64)empty++;}tRaw=raw;var k=Object.keys(t);k.sort(function(u,v){return t[v]-t[u];});return 'LAND chunks '+n+' emptycolumns '+empty+' least '+least+' raw '+raw+' kinds '+k.length+': '+k.slice(0,8).map(function(q){return q+' '+t[q];}).join(', ');});};'ready'
+js tRaw=-1;tSum={ore:0,log:0,leaves:0,salt:0,fresh:0};tLand=function(l,cx,cz){var H=J('net.minecraft.world.level.levelgen.Heightmap').Types,n=0,empty=0,least=1e9,raw=0,t={},w={ore:0,log:0,leaves:0,salt:0,fresh:0},i,j,a,b;for(i=-2;i<=2;i++)for(j=-2;j<=2;j++){var c=l.getChunk(cx+i,cz+j),sum=0;n++;c.getSections().forEach(function(s){if(s.hasOnlyAir())return;s.getStates().count(function(st,k){if(st.isAir())return;k=Number(k);sum+=k;var m=tName(st);t[m]=(t[m]||0)+k;if(m.indexOf('tfc:raw_')==0)raw+=k;if(m.indexOf('tfc:ore_')==0)w.ore+=k;if(m.indexOf('tfc:wood_log_')==0)w.log+=k;if(m.indexOf('tfc:wood_leaves_')==0)w.leaves+=k;if(m=='tfc:fluid_salt_water')w.salt+=k;if(m=='tfc:fluid_fresh_water')w.fresh+=k;});});least=Math.min(least,sum);for(a=0;a<16;a++)for(b=0;b<16;b++)if(c.getHeight(H.WORLD_SURFACE,a,b)<64)empty++;}tRaw=raw;var o=[];for(i in w){tSum[i]+=w[i];o.push(i+' '+w[i]);}var k=Object.keys(t);k.sort(function(u,v){return t[v]-t[u];});return 'LAND chunks '+n+' emptycolumns '+empty+' least '+least+' raw '+raw+' '+o.join(' ')+' kinds '+k.length+': '+k.slice(0,6).map(function(q){return q+' '+t[q];}).join(', ');};tHome=function(l){var p=l.getSharedSpawnPos();return tLand(l,p.getX()>>4,p.getZ()>>4);};'ready'
 expect ^GROUND depth [0-3] y 1[0-9][0-9] on tfc:[a-z0-9_]+ void 0$ :: oS(function(l){var p=server.getPlayerList().getPlayers().get(0).blockPosition(),n=0,v=0,s;for(;n<60;n++){s=l.getBlockState(new BP(p.getX(),p.getY()-n,p.getZ()));if(tName(s)=='minecraft:void_air')v++;if(s.blocksMotion())break;}return 'GROUND depth '+n+' y '+p.getY()+' on '+tName(s)+' void '+v;})
-expect ^LAND chunks 25 emptycolumns 0 least [2-9][0-9]{4} :: tLand()
+expect ^LAND chunks 25 emptycolumns 0 least [2-9][0-9]{4} :: oS(tHome)
 js tPos=null;tEdit=oS(function(l){var p=l.getSharedSpawnPos();tPos=[p.getX(),p.getZ()];l.setBlock(new BP(p.getX(),40,p.getZ()),J('net.minecraft.world.level.block.Blocks').AIR.defaultBlockState(),2);l.setBlock(new BP(p.getX(),200,p.getZ()),J('net.minecraft.world.level.block.Blocks').GOLD_BLOCK.defaultBlockState(),2);return 'edited';})
 js tHeld=function(){return oS(function(l){return 'HELD '+tName(l.getBlockState(new BP(tPos[0],40,tPos[1])))+' '+tName(l.getBlockState(new BP(tPos[0],200,tPos[1])))+' beside '+tName(l.getBlockState(new BP(tPos[0],30,tPos[1])));});};'ready'
 expect ^HELD minecraft:air minecraft:gold_block beside tfc:[a-z0-9_]+$ :: tHeld()
-expect ^LAND chunks 25 emptycolumns 0 least [2-9][0-9]{4} :: tLand()
+expect ^LAND chunks 25 emptycolumns 0 least [2-9][0-9]{4} :: oS(tHome)
 js tBefore=tRaw;'raw '+tBefore
 js mc.player.setXRot(20);mc.options.hideGui=true;'look'
 wait 60
 shot tfc-land-new
+# land made later and far away, with what belongs on it
+expect ^LAND chunks 25 emptycolumns 0 least [2-9][0-9]{4} :: oS(function(l){return tLand(l,125,0);})
+expect ^LAND chunks 25 emptycolumns 0 least [2-9][0-9]{4} :: oS(function(l){return tLand(l,-125,0);})
+expect ^LAND chunks 25 emptycolumns 0 least [2-9][0-9]{4} :: oS(function(l){return tLand(l,0,125);})
+expect ^LAND chunks 25 emptycolumns 0 least [2-9][0-9]{4} :: oS(function(l){return tLand(l,0,-125);})
+expect ^LAND chunks 25 emptycolumns 0 least [2-9][0-9]{4} :: oS(function(l){return tLand(l,190,190);})
+expect ^LAND chunks 25 emptycolumns 0 least [2-9][0-9]{4} :: oS(function(l){return tLand(l,-190,-190);})
+expect ^SUM ore [1-9]\d* log [1-9]\d* leaves [1-9]\d* salt [1-9]\d* fresh \d+$ :: (function(){var o='SUM';for(var i in tSum)o+=' '+i+' '+tSum[i];log.info(o);return o;})()
+js mc.options.renderDistance().set(10);'far view'
+cmd /gamemode spectator @s
+cmd /tp @s 2008 190 8 45 35
+wait 300
+shot tfc-land-far
+cmd /tp @s ~ ~ ~ 225 35
+wait 60
+shot tfc-land-far-other-way
+js tHome2=oS(function(l){var p=l.getSharedSpawnPos(),H=J('net.minecraft.world.level.levelgen.Heightmap').Types,y=l.getChunk(p.getX()>>4,p.getZ()>>4).getHeight(H.MOTION_BLOCKING,p.getX()&15,p.getZ()&15)+1;server.getPlayerList().getPlayers().get(0).teleportTo(l,p.getX()+0.5,y,p.getZ()+0.5,0,20);return 'HOME '+y;})
+cmd /gamemode creative @s
+wait 60
 js tLeave()
 expect within 30 true :: String(mc.level == null && mc.getSingleplayerServer() == null)
 wait 40
@@ -26,7 +45,7 @@ js mc.createWorldOpenFlows().openWorld(tWorld, function () { mc.setScreen(new (J
 expect within 55 Player :: mc.player == null ? 'none' : 'Player'
 wait 120
 expect ^GROUND depth [0-3] y 1[0-9][0-9] on tfc:[a-z0-9_]+ void 0$ :: oS(function(l){var p=server.getPlayerList().getPlayers().get(0).blockPosition(),n=0,v=0,s;for(;n<60;n++){s=l.getBlockState(new BP(p.getX(),p.getY()-n,p.getZ()));if(tName(s)=='minecraft:void_air')v++;if(s.blocksMotion())break;}return 'GROUND depth '+n+' y '+p.getY()+' on '+tName(s)+' void '+v;})
-expect ^LAND chunks 25 emptycolumns 0 least [2-9][0-9]{4} :: tLand()
+expect ^LAND chunks 25 emptycolumns 0 least [2-9][0-9]{4} :: oS(tHome)
 expect ^HELD minecraft:air minecraft:gold_block beside tfc:[a-z0-9_]+$ :: tHeld()
 expect ^RAW same true of [1-9]\d{5,}$ :: 'RAW same '+(tRaw==tBefore)+' of '+tBefore
 js mc.player.setXRot(20);'look'

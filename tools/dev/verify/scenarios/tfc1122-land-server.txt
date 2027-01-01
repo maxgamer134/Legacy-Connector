@@ -1,0 +1,28 @@
+# The same on a DEDICATED server whose server.properties names the world type: land under the player and everywhere, also after the server was stopped and started again.
+mods: 1.12.2 TerraFirmaCraft-MC1.12.2
+world: tfc:tfc_classic
+server:
+failures: all
+connect
+wait 100
+serverexpect ^ready$ :: J=Java.type;BP=J('net.minecraft.core.BlockPos');RG=J('net.minecraft.core.registries.BuiltInRegistries');tN=new (J('java.util.IdentityHashMap'))();tName=function(s){var k=tN.get(s);if(k===null||k===undefined){k=String(RG.BLOCK.getKey(s.getBlock()));tN.put(s,k);}return String(k);};tRaw=-1;tSum={ore:0,log:0,leaves:0,salt:0,fresh:0};tLand=function(l,cx,cz){var H=J('net.minecraft.world.level.levelgen.Heightmap').Types,n=0,empty=0,least=1e9,raw=0,t={},w={ore:0,log:0,leaves:0,salt:0,fresh:0},i,j,a,b;for(i=-2;i<=2;i++)for(j=-2;j<=2;j++){var c=l.getChunk(cx+i,cz+j),sum=0;n++;c.getSections().forEach(function(s){if(s.hasOnlyAir())return;s.getStates().count(function(st,k){if(st.isAir())return;k=Number(k);sum+=k;var m=tName(st);t[m]=(t[m]||0)+k;if(m.indexOf('tfc:raw_')==0)raw+=k;if(m.indexOf('tfc:ore_')==0)w.ore+=k;if(m.indexOf('tfc:wood_log_')==0)w.log+=k;if(m.indexOf('tfc:wood_leaves_')==0)w.leaves+=k;if(m=='tfc:fluid_salt_water')w.salt+=k;if(m=='tfc:fluid_fresh_water')w.fresh+=k;});});least=Math.min(least,sum);for(a=0;a<16;a++)for(b=0;b<16;b++)if(c.getHeight(H.WORLD_SURFACE,a,b)<64)empty++;}tRaw=raw;var o=[];for(i in w){tSum[i]+=w[i];o.push(i+' '+w[i]);}var k=Object.keys(t);k.sort(function(u,v){return t[v]-t[u];});return 'LAND chunks '+n+' emptycolumns '+empty+' least '+least+' raw '+raw+' '+o.join(' ')+' kinds '+k.length+': '+k.slice(0,6).map(function(q){return q+' '+t[q];}).join(', ');};tHome=function(l){var p=l.getSharedSpawnPos();return tLand(l,p.getX()>>4,p.getZ()>>4);};'ready'
+serverexpect ^DEDICATED true$ :: 'DEDICATED '+server.isDedicatedServer()
+serverexpect ^GROUND depth [0-3] y 1[0-9][0-9] on tfc:[a-z0-9_]+ void 0$ :: (function(l){var p=server.getPlayerList().getPlayers().get(0).blockPosition(),n=0,v=0,s;for(;n<60;n++){s=l.getBlockState(new BP(p.getX(),p.getY()-n,p.getZ()));if(tName(s)=='minecraft:void_air')v++;if(s.blocksMotion())break;}return 'GROUND depth '+n+' y '+p.getY()+' on '+tName(s)+' void '+v;})(server.overworld())
+serverexpect ^LAND chunks 25 emptycolumns 0 least [2-9][0-9]{4} :: tHome(server.overworld())
+cmd /forceload add 2008 8
+wait 100
+cmd /setblock 2008 220 8 minecraft:gold_block
+serverexpect ^LAND chunks 25 emptycolumns 0 least [2-9][0-9]{4} :: tLand(server.overworld(),125,0)
+serverexpect ^LAND chunks 25 emptycolumns 0 least [2-9][0-9]{4} :: tLand(server.overworld(),0,-125)
+cmd /time set 6000
+js mc.player.setXRot(20);mc.options.hideGui=true;'look'
+wait 60
+shot tfc-land-server
+serverrestart
+wait 100
+serverexpect ^ready$ :: J=Java.type;BP=J('net.minecraft.core.BlockPos');RG=J('net.minecraft.core.registries.BuiltInRegistries');tN=new (J('java.util.IdentityHashMap'))();tName=function(s){var k=tN.get(s);if(k===null||k===undefined){k=String(RG.BLOCK.getKey(s.getBlock()));tN.put(s,k);}return String(k);};tRaw=-1;tSum={ore:0,log:0,leaves:0,salt:0,fresh:0};tLand=function(l,cx,cz){var H=J('net.minecraft.world.level.levelgen.Heightmap').Types,n=0,empty=0,least=1e9,raw=0,t={},w={ore:0,log:0,leaves:0,salt:0,fresh:0},i,j,a,b;for(i=-2;i<=2;i++)for(j=-2;j<=2;j++){var c=l.getChunk(cx+i,cz+j),sum=0;n++;c.getSections().forEach(function(s){if(s.hasOnlyAir())return;s.getStates().count(function(st,k){if(st.isAir())return;k=Number(k);sum+=k;var m=tName(st);t[m]=(t[m]||0)+k;if(m.indexOf('tfc:raw_')==0)raw+=k;if(m.indexOf('tfc:ore_')==0)w.ore+=k;if(m.indexOf('tfc:wood_log_')==0)w.log+=k;if(m.indexOf('tfc:wood_leaves_')==0)w.leaves+=k;if(m=='tfc:fluid_salt_water')w.salt+=k;if(m=='tfc:fluid_fresh_water')w.fresh+=k;});});least=Math.min(least,sum);for(a=0;a<16;a++)for(b=0;b<16;b++)if(c.getHeight(H.WORLD_SURFACE,a,b)<64)empty++;}tRaw=raw;var o=[];for(i in w){tSum[i]+=w[i];o.push(i+' '+w[i]);}var k=Object.keys(t);k.sort(function(u,v){return t[v]-t[u];});return 'LAND chunks '+n+' emptycolumns '+empty+' least '+least+' raw '+raw+' '+o.join(' ')+' kinds '+k.length+': '+k.slice(0,6).map(function(q){return q+' '+t[q];}).join(', ');};tHome=function(l){var p=l.getSharedSpawnPos();return tLand(l,p.getX()>>4,p.getZ()>>4);};'ready'
+serverexpect ^GROUND depth [0-3] y 1[0-9][0-9] on tfc:[a-z0-9_]+ void 0$ :: (function(l){var p=server.getPlayerList().getPlayers().get(0).blockPosition(),n=0,v=0,s;for(;n<60;n++){s=l.getBlockState(new BP(p.getX(),p.getY()-n,p.getZ()));if(tName(s)=='minecraft:void_air')v++;if(s.blocksMotion())break;}return 'GROUND depth '+n+' y '+p.getY()+' on '+tName(s)+' void '+v;})(server.overworld())
+serverexpect ^LAND chunks 25 emptycolumns 0 least [2-9][0-9]{4} :: tHome(server.overworld())
+serverexpect ^HELD minecraft:gold_block$ :: 'HELD '+tName(server.overworld().getBlockState(new BP(2008,220,8)))
+shot tfc-land-server-again
+serverlogabsent (NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError|AbstractMethodError|IllegalAccessError|VerifyError)
