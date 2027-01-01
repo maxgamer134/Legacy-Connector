@@ -1,0 +1,51 @@
+# Two 1.12.2 mods that answer a click in the game's place, through mixins on PlayerControllerMP. Rechiseled: the button held with a chisel in the hand leaves
+# the block whole (onPlayerDamageBlock). Favorita: a click on a slot the player locked does nothing (windowClick). Each is followed by the same click without it.
+# judge: chisel: a whole dirt block without cracks, the chisel in the hand; locked: the inventory with cobblestone in the first place of the hotbar and nothing at the pointer.
+mods: 1.12.2 rechiseled-1.3.0
+mods: 1.12.2 Favorita-0.5.1
+mods: 1.12.2 supermartijn642corelib
+mods: 1.12.2 supermartijn642configlib
+mods: 1.12.2 fusion-1.3
+mods: 1.12.2 !mixinbooter
+world: minecraft:flat
+failures: all
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set 6000
+cmd /fill -4 -61 -4 4 -61 6 minecraft:stone
+cmd /tp @s 0.5 -60 -1.5 0 30
+cmd /gamemode survival @s
+cmd /clear @s
+cmd /setblock 0 -60 0 minecraft:dirt
+slot 0
+cmd /item replace entity @s hotbar.0 with rechiseled:chisel 1
+wait 30
+expect ^chisel, dirt$ :: (function(){LCBLOCK=function(){var R=Java.type('net.minecraft.core.registries.BuiltInRegistries');return R.ITEM.getKey(mc.player.getMainHandItem().getItem()).getPath()+', '+R.BLOCK.getKey(server.overworld().getBlockState(new (Java.type('net.minecraft.core.BlockPos'))(0,-60,0)).getBlock()).getPath();};return LCBLOCK();})()
+button 0 60
+wait 40
+shot click-answers1122-chisel
+wait 30
+expect ^chisel, dirt$ :: LCBLOCK()
+cmd /item replace entity @s hotbar.0 with minecraft:stick 1
+wait 10
+button 0 60
+wait 70
+expect ^stick, air$ :: LCBLOCK()
+# the locked slot
+cmd /clear @s
+cmd /item replace entity @s hotbar.0 with minecraft:cobblestone 7
+wait 10
+inv
+wait 20
+js (function(){LCLOCK=function(on){var C=Java.type('dev.deftu.favorita.client.FavoritaConfig');for(var i=0;i<46;i++)C.setFavorited(i,on);return 'locked '+on;};LCPICK=function(){var s=mc.screen,t=s.getMenu().getSlot(36),x=s.getGuiLeft()+t.x+8,y=s.getGuiTop()+t.y+8;s.mouseClicked(x,y,0);s.mouseReleased(x,y,0);return 'slot '+t.getItem().getCount()+' pointer '+s.getMenu().getCarried().getCount();};return LCLOCK(true);})()
+expect ^slot 7 pointer 0$ :: LCPICK()
+wait 10
+shot click-answers1122-locked
+js LCLOCK(false)
+wait 10
+expect ^slot 0 pointer 7$ :: LCPICK()
+wait 10
+expect ^slot 7 pointer 0$ :: LCPICK()
+js mc.setScreen(null)
+logabsent VerifyError
+logabsent NoSuchMethodError
