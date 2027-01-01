@@ -442,7 +442,7 @@ section compiler; quads without a cull face are never culled. The `LevelSlice` c
 
 **Not covered.** Legacy code that binds a framebuffer of its own while the level is drawn (1.12.2 `Framebuffer.bindFramebuffer`) draws into
 it only until the next draw: Iris binds its gbuffers when it applies a program. Iris's `block.properties` ids do not know legacy blocks, so a
-pack treats them as plain blocks (no waving leaves, no emissive ores).
+pack treats them as plain blocks (no waving leaves, no emissive ores, and no brighter portal: the packs raise the Nether portal by its id).
 
 ## OpenGL calls of old mods
 
