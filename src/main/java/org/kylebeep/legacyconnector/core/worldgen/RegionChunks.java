@@ -264,10 +264,21 @@ public final class RegionChunks {
     public static boolean madeEarlier(WorldGenRegion region, int cx, int cz) {
         var center = region.getCenter();
         if (populatedTogether(cx - center.x, cz - center.z)) return true;
-        if (preview(region)) return false;
+        if (preview(region) || waits(region, cx, cz)) return false;
         if (finished(region, cx, cz) || org.kylebeep.legacyconnector.core.SavedChunks.has(region.getLevel(), cx, cz)) return true;
         // a chunk in reach is loaded and tells more than its save, which may be from the middle of its generators' work
         return region.hasChunk(cx, cz) ? populated(region, cx, cz) : org.kylebeep.legacyconnector.core.SavedChunks.populated(region.getLevel(), cx, cz);
+    }
+
+    /** Whether the mods' generators still have to run for a chunk of the region: also for a finished one, in a world from before {@link LatePopulation#leftOver}. */
+    private static boolean waits(WorldGenRegion region, int cx, int cz) {
+        if (!region.hasChunk(cx, cz)) return false;
+        try {
+            GenerationChunkHolder holder = region.cache.get(cx, cz);
+            return holder != null && LatePopulation.waits(region.getLevel(), holder.getChunkIfPresentUnchecked(ChunkStatus.EMPTY));
+        } catch (RuntimeException e) {
+            return false;
+        }
     }
 
     /** Whether the mods' generators are done with a chunk of the region, finished or not. */

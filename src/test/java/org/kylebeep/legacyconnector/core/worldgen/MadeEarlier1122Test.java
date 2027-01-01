@@ -212,13 +212,140 @@ class MadeEarlier1122Test {
 
     /** A chunk whose generators wait for its neighbours has its features, but nothing of the mods'; while they run their notes may be missing yet. */
     @Test
-    @SuppressWarnings("unchecked")
     void aChunkWhoseGeneratorsWaitOrRunDoesNotStand() throws Exception {
+        withWaiting((type, generators) -> {
+            var chunks = marked();
+            var own = chunks.get(new ChunkPos(0, 0));
+            var heard = new java.util.ArrayList<Boolean>();
+            generators.put(ASKS, new LegacyGenerators.Generator(new Object(), "legacytest", (level, x, z) -> heard.add(LatePopulation.over(region.getLevel(), own))));
+            assertTrue(LatePopulation.over(region.getLevel(), own), "nothing waits");
+            LatePopulation.step(new Object(), region, own, () -> {
+                assertTrue(LatePopulation.postpone(region, own.getPos().getWorldPosition(), ASKS));
+                own.setData(type, new LatePopulation.Waiting());
+                assertFalse(LatePopulation.over(region.getLevel(), own), "it waits");
+            });
+            assertEquals(List.of(false), heard, "while they run");
+            assertTrue(LatePopulation.over(region.getLevel(), own), "they are done");
+            chunks.get(new ChunkPos(-2, 2)).setData(type, new LatePopulation.Waiting());
+            chunks.get(new ChunkPos(-2, 1)).populating = true;
+            World world = WorldBridge1122.wrap(region);
+            assertTrue(world.isChunkGeneratedAt(-2, 0));
+            assertFalse(world.isChunkGeneratedAt(-2, 1), "they run there");
+            assertFalse(world.isChunkGeneratedAt(-2, 2), "they wait there");
+            chunks.get(new ChunkPos(-2, 2)).setPersistedStatus(ChunkStatus.FULL);
+            assertFalse(world.isChunkGeneratedAt(-2, 2), "and never ran, in a world from before they were caught up");
+        });
+    }
+
+    private static final net.minecraft.resources.ResourceLocation ASKS = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("legacytest", "asks");
+
+    private Map<ChunkPos, Marked> marked() throws Exception {
+        var chunks = new HashMap<ChunkPos, Marked>();
+        for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++) {
+            var chunk = new Marked(x, z);
+            chunks.put(chunk.getPos(), chunk);
+            region.with(chunk);
+        }
+        held();
+        return chunks;
+    }
+
+    private static LatePopulation.Waiting waiting() {
+        var out = new LatePopulation.Waiting();
+        out.features.add(ASKS);
+        return out;
+    }
+
+    /** The chunk as the game writes it when it lets go of it, read again. */
+    private Marked restarted(ChunkAccess chunk) {
+        var tag = chunk.writeAttachmentsToNBT(net.minecraft.core.RegistryAccess.EMPTY);
+        var out = new Marked(chunk.getPos().x, chunk.getPos().z);
+        if (tag != null) out.readAttachmentsFromNBT(net.minecraft.core.RegistryAccess.EMPTY, tag);
+        return out;
+    }
+
+    /** The server stops while a chunk waits for a neighbour: it waits on, counts as not made, and the neighbour's features run its generators. */
+    @Test
+    void aRestartInBetweenLosesNothing() throws Exception {
+        withWaiting((type, generators) -> {
+            var chunks = marked();
+            var last = chunks.get(new ChunkPos(-1, 1));
+            last.setPersistedStatus(ChunkStatus.CARVERS);
+            var chunk = chunks.get(new ChunkPos(-2, 0));
+            chunk.setData(type, waiting());
+            var back = restarted(chunk);
+            region.with(back);
+            held();
+            World world = WorldBridge1122.wrap(region);
+            assertTrue(back.hasData(type));
+            assertFalse(world.isChunkGeneratedAt(-2, 0), "it has no notes yet");
+            var turns = LatePopulation.finished(region, last, null);
+            assertEquals(1, turns.size());
+            org.junit.jupiter.api.Assertions.assertSame(back, turns.get(0).chunk());
+            assertEquals(List.of(ASKS), turns.get(0).waiting().features);
+            assertFalse(world.isChunkGeneratedAt(-2, 0), "they are about to run");
+            back.populating = false;
+            assertTrue(world.isChunkGeneratedAt(-2, 0));
+            assertEquals(List.of(), LatePopulation.finished(region, last, null), "once");
+        });
+    }
+
+    /** The game crashes after the neighbours were written with their features, and before the chunk was: nobody takes its turn but the chunk itself. */
+    @Test
+    void whatACrashLeftRunsBeforeTheLight() throws Exception {
+        withWaiting((type, generators) -> {
+            var chunks = marked();
+            var chunk = chunks.get(new ChunkPos(-2, 0));
+            chunk.setData(type, waiting());
+            var back = restarted(chunk);
+            region.with(back);
+            held();
+            var ran = new java.util.ArrayList<String>();
+            generators.put(ASKS, new LegacyGenerators.Generator(new Object(), "legacytest",
+                    (level, x, z) -> ran.add(x + "," + z + (LatePopulation.over(region.getLevel(), back) ? " done" : " running"))));
+            World world = WorldBridge1122.wrap(region);
+            assertFalse(world.isChunkGeneratedAt(-2, 0));
+            back.setPersistedStatus(ChunkStatus.INITIALIZE_LIGHT);
+            LatePopulation.leftOver(new Object(), region.getLevel(), back, () -> region);
+            assertEquals(List.of("-2,0 running"), ran);
+            assertTrue(world.isChunkGeneratedAt(-2, 0));
+            LatePopulation.leftOver(new Object(), region.getLevel(), back, () -> region);
+            assertEquals(1, ran.size(), "once");
+            // one that is finished comes through the step each time it is loaded, over neighbours that may not be there
+            back.setData(type, waiting());
+            back.setPersistedStatus(ChunkStatus.FULL);
+            LatePopulation.leftOver(new Object(), region.getLevel(), back, () -> region);
+            assertEquals(1, ran.size());
+        });
+    }
+
+    /** The game's step that gives a chunk its light is where that happens. */
+    @Test
+    void theLightStepAsks() throws Exception {
+        var at = java.util.Arrays.stream(Class.forName("org.kylebeep.legacyconnector.mixin.ChunkStatusTasksLeftPopulationMixin").getDeclaredMethods())
+                .filter(m -> !m.isSynthetic()).toList();
+        assertEquals(1, at.size());
+        var kinds = at.get(0).getParameterTypes();
+        var step = java.util.Arrays.stream(net.minecraft.world.level.chunk.status.ChunkStatusTasks.class.getDeclaredMethods())
+                .filter(m -> m.getName().equals("light")).toList();
+        assertEquals(1, step.size());
+        assertEquals(List.of(step.get(0).getParameterTypes()), List.of(kinds).subList(0, kinds.length - 1));
+        try (var in = MadeEarlier1122Test.class.getResourceAsStream("/legacyconnector.mixins.json")) {
+            assertTrue(new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8).contains("\"ChunkStatusTasksLeftPopulationMixin\""));
+        }
+    }
+
+    private interface Scene {
+        void run(AttachmentType<LatePopulation.Waiting> type, Map<net.minecraft.resources.ResourceLocation, LegacyGenerators.Generator> generators) throws Exception;
+    }
+
+    /** Runs a scene with what waits registered, as in the game. */
+    @SuppressWarnings("unchecked")
+    private static void withWaiting(Scene scene) throws Exception {
         var register = DeferredRegister.<AttachmentType<?>>create(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, "legacyconnector");
         var type = LatePopulation.class.getDeclaredField("type");
         type.setAccessible(true);
         Object before = type.get(null);
-        var id = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("legacytest", "asks");
         var byId = LegacyGenerators.class.getDeclaredField("BY_ID");
         byId.setAccessible(true);
         var generators = (Map<net.minecraft.resources.ResourceLocation, LegacyGenerators.Generator>) byId.get(null);
@@ -226,32 +353,9 @@ class MadeEarlier1122Test {
             LatePopulation.register(register);
             var holder = (DeferredHolder<AttachmentType<?>, ?>) type.get(null);
             registered(holder, made(register, holder));
-            var chunks = new HashMap<ChunkPos, Marked>();
-            for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++) {
-                var chunk = new Marked(x, z);
-                chunks.put(chunk.getPos(), chunk);
-                region.with(chunk);
-            }
-            held();
-            var own = chunks.get(new ChunkPos(0, 0));
-            var heard = new java.util.ArrayList<Boolean>();
-            generators.put(id, new LegacyGenerators.Generator(new Object(), "legacytest", (level, x, z) -> heard.add(LatePopulation.over(region.getLevel(), own))));
-            assertTrue(LatePopulation.over(region.getLevel(), own), "nothing waits");
-            LatePopulation.step(new Object(), region, own, () -> {
-                assertTrue(LatePopulation.postpone(region, own.getPos().getWorldPosition(), id));
-                own.setData((AttachmentType<LatePopulation.Waiting>) holder.get(), new LatePopulation.Waiting());
-                assertFalse(LatePopulation.over(region.getLevel(), own), "it waits");
-            });
-            assertEquals(List.of(false), heard, "while they run");
-            assertTrue(LatePopulation.over(region.getLevel(), own), "they are done");
-            chunks.get(new ChunkPos(-2, 2)).setData((AttachmentType<LatePopulation.Waiting>) holder.get(), new LatePopulation.Waiting());
-            chunks.get(new ChunkPos(-2, 1)).populating = true;
-            World world = WorldBridge1122.wrap(region);
-            assertTrue(world.isChunkGeneratedAt(-2, 0));
-            assertFalse(world.isChunkGeneratedAt(-2, 1), "they run there");
-            assertFalse(world.isChunkGeneratedAt(-2, 2), "they wait there");
+            scene.run((AttachmentType<LatePopulation.Waiting>) holder.get(), generators);
         } finally {
-            generators.remove(id);
+            generators.remove(ASKS);
             type.set(null, before);
         }
     }
