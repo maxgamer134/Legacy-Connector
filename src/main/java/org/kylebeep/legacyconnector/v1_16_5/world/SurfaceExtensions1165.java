@@ -20,6 +20,8 @@ import org.kylebeep.legacyconnector.v1_16_5.migrate.ConfiguredSurfaceBuilder1165
 import org.kylebeep.legacyconnector.v1_16_5.migrate.SurfaceBuilder1165;
 
 /**
+ * For a dimension whose file does not tell its biomes, and for frozen oceans, 1.21.1's own extensions stand in for two 1.16 surface builders (eroded
+ * badlands raise their pillars themselves wherever their builder runs, {@code ErodedBadlandsSurfaceBuilder1165}).
  * 1.16's eroded badlands and frozen ocean surface builders: besides the surface, the first raised terracotta pillars (hoodoos) and the second packed
  * ice icebergs, wherever a biome used them. 1.18 kept that code as {@code SurfaceSystem}'s eroded badlands and frozen ocean extensions and runs it for
  * the vanilla biome keys only. Two biome tags of the layer name the other biomes that get them ({@code SurfaceExtensions1165Mixin}): a 1.16 biome of a
@@ -50,10 +52,9 @@ public final class SurfaceExtensions1165 {
         return false;
     }
 
-    /** The tag of a 1.16 surface builder's extension, or null when the builder has none. */
+    /** The tag of the extension that stands in for a part of a 1.16 surface builder built in code, or null when the builder does all of it itself. */
     static TagKey<Biome> tagOf(Object surface) {
         if (!(surface instanceof ConfiguredSurfaceBuilder1165 configured)) return null;
-        if (configured.surfaceBuilder == SurfaceBuilder1165.ERODED_BADLANDS) return ERODED_BADLANDS;
         if (configured.surfaceBuilder == SurfaceBuilder1165.FROZEN_OCEAN) return FROZEN_OCEAN;
         return null;
     }
@@ -71,7 +72,7 @@ public final class SurfaceExtensions1165 {
     }
 
     private static void files(Map<String, Supplier<byte[]>> out) {
-        for (TagKey<Biome> tag : List.of(ERODED_BADLANDS, FROZEN_OCEAN)) {
+        for (TagKey<Biome> tag : List.of(FROZEN_OCEAN)) {
             TreeSet<String> ids = new TreeSet<>();
             for (String id : BiomeTerrain1165.surfaceIds()) {
                 if (tagOf(BiomeTerrain1165.surface(id)) == tag) ids.add(id);

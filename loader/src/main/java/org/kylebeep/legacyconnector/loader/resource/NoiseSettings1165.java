@@ -255,8 +255,14 @@ final class NoiseSettings1165 {
     /**
      * The game's 1.16 builders whose own code lays the ground, not the surface rule that keeps their pattern. The badlands builders stop after 15 blocks of
      * a column. A surface rule has no such end: it covered every floor of a layered dimension with terracotta, which a nether cave does not dig through.
+     * The eroded one has no end either, but its pillars come from noises of its own, and a floor below the sea level gets only the plain thickness.
      */
-    private static final java.util.Set<String> OWN_CODE = java.util.Set.of("minecraft:badlands", "minecraft:wooded_badlands");
+    private static final java.util.Set<String> OWN_CODE = java.util.Set.of("minecraft:badlands", "minecraft:wooded_badlands", "minecraft:eroded_badlands");
+
+    /** Whether the biome's ground is laid by one of them. The game raises the pillars of its own eroded badlands by the biome's name, so that one keeps its rule. */
+    private static boolean ownCode(Biome b) {
+        return b.top() != null && b.builder() != null && OWN_CODE.contains(b.builder()) && !b.id().equals("minecraft:eroded_badlands");
+    }
 
     /**
      * The biomes whose 1.16 surface builder runs at run time: with a mod's builder or one of {@link #OWN_CODE} in their file, or built in code (the builder their code gave
@@ -277,7 +283,7 @@ final class NoiseSettings1165 {
             id.add(b.id());
             if (!b.known() || b.top() == null && !b.id().startsWith("minecraft:")) {
                 if (!code.contains(id.get(0))) code.add(b.id());
-            } else if (b.top() != null && b.builder() != null && (!b.builder().startsWith("minecraft:") || OWN_CODE.contains(b.builder()))) {
+            } else if (b.top() != null && b.builder() != null && (!b.builder().startsWith("minecraft:") || ownCode(b))) {
                 JsonObject own = legacyRule(old, defaultBlock, seaLevel, ctx.seed());
                 own.addProperty("builder", b.builder());
                 own.add("top", b.top());
@@ -580,6 +586,8 @@ final class NoiseSettings1165 {
         if (biomeFiles.isEmpty() && oldSettings.isEmpty() && dimensions.values().stream().noneMatch(NoiseSettings1165::hasInlineOld)) return entries;
         Map<String, byte[]> out = new LinkedHashMap<>(entries);
         Map<String, Context> contexts = new LinkedHashMap<>();
+        // the biomes whose builder lays their ground and raises their pillars itself
+        java.util.Set<String> laid = new java.util.HashSet<>();
         // the structures each biome's dimensions allow (1.16 placed a structure where the settings listed it and the biome started it)
         Map<String, java.util.Set<String>> allowed = new LinkedHashMap<>();
         for (var d : dimensions.entrySet()) {
@@ -601,6 +609,7 @@ final class NoiseSettings1165 {
                 gen.add("settings", approximate(inline, ctx));
                 out.put(d.getKey(), GSON.toJson(d.getValue()).getBytes(StandardCharsets.UTF_8));
                 allow(allowed, ctx, inline, stats);
+                for (Biome b : ctx.biomes()) if (ownCode(b)) laid.add(b.id());
                 count(ctx, stats);
                 continue;
             }
@@ -610,6 +619,7 @@ final class NoiseSettings1165 {
             if (!oldSettings.containsKey(settings)) continue;
             Context ctx = context(source, biomeFiles, entries, gen);
             allow(allowed, ctx, oldSettings.get(settings), stats);
+            for (Biome b : ctx.biomes()) if (ownCode(b)) laid.add(b.id());
             Context first = contexts.putIfAbsent(settings, ctx);
             if (first != null && !sameLand(first, ctx)) {
                 // a second dimension on the same settings with another seed or other biomes: its land is its own, so are its settings
@@ -629,7 +639,7 @@ final class NoiseSettings1165 {
         }
         structureStarts(biomeFiles, allowed, out, stats);
         modStructureSets(biomeFiles, out, stats);
-        surfaceExtensions(biomeFiles, entries, out, stats);
+        surfaceExtensions(biomeFiles, entries, laid, out, stats);
         return out;
     }
 
@@ -644,10 +654,11 @@ final class NoiseSettings1165 {
     /**
      * 1.16's eroded badlands and frozen ocean surface builders also raised terracotta pillars and packed ice icebergs; 1.21 runs that code (the
      * surface system's two extensions) for the vanilla biomes and for the biomes in the layer's tags {@code legacyconnector:surface_1165/...}
-     * (runtime {@code SurfaceExtensions1165}). Each biome file with one of those builders goes into its tag.
+     * (runtime {@code SurfaceExtensions1165}). Each biome file with one of those builders goes into its tag, except one whose builder runs
+     * itself ({@code laid}).
      */
-    private static void surfaceExtensions(Map<String, JsonObject> biomeFiles, Map<String, byte[]> entries, Map<String, byte[]> out,
-            DataConverter1201.Stats stats) {
+    private static void surfaceExtensions(Map<String, JsonObject> biomeFiles, Map<String, byte[]> entries, java.util.Set<String> laid,
+            Map<String, byte[]> out, DataConverter1201.Stats stats) {
         Map<String, java.util.TreeSet<String>> tags = new java.util.TreeMap<>();
         for (String id : biomeFiles.keySet()) {
             String builder = biome(id, null, biomeFiles, entries).builder();
@@ -656,7 +667,7 @@ final class NoiseSettings1165 {
                 case "minecraft:frozen_ocean" -> "frozen_ocean";
                 default -> null;
             };
-            if (tag == null) continue;
+            if (tag == null || laid.contains(id)) continue;
             tags.computeIfAbsent(tag, k -> new java.util.TreeSet<>()).add(id);
             stats.add("surface_extension_tagged");
         }

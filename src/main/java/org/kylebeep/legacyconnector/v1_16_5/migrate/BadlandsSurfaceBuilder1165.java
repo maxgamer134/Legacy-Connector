@@ -68,10 +68,13 @@ public class BadlandsSurfaceBuilder1165 extends SurfaceBuilder1165 {
         int depth = -1;
         boolean orangeBelow = false;
         int laid = 0;
+        int pillar = pillarTop(x, z, noise);
+        int most = mostBlocks();
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
-        for (int y = height; y >= chunk.getMinBuildHeight(); --y) {
-            if (laid >= 15) break;
+        for (int y = Math.max(height, pillar + 1); y >= chunk.getMinBuildHeight(); --y) {
+            if (laid >= most) break;
             pos.set(lx, y, lz);
+            if (y < pillar && y >= 0 && chunk.getBlockState(pos).isAir()) chunk.setBlockState(pos, defaultBlock, false);
             BlockState current = chunk.getBlockState(pos);
             if (current.isAir()) {
                 depth = -1;
@@ -119,6 +122,16 @@ public class BadlandsSurfaceBuilder1165 extends SurfaceBuilder1165 {
         SurfaceBuilderConfig1165 base = config instanceof SurfaceBuilderConfig1165 b ? b
                 : config == null ? CONFIG_BADLANDS : new SurfaceBuilderConfig1165(config.getTopMaterial(), config.getUnderMaterial(), config.getUnderMaterial());
         apply(random, chunk, biome, x, z, height, noise, defaultBlock, defaultFluid, seaLevel, seed, base);
+    }
+
+    /** The height up to which the column's air becomes rock before the ground is laid: no pillar here ({@link ErodedBadlandsSurfaceBuilder1165} has them). */
+    int pillarTop(int x, int z, double noise) {
+        return Integer.MIN_VALUE;
+    }
+
+    /** How many blocks of a column this builder goes through before it stops. */
+    int mostBlocks() {
+        return 15;
     }
 
     /** The top block of ground so high up that the bands end there, or null: the plain badlands have none ({@link WoodedBadlandsSurfaceBuilder1165} has). */
