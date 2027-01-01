@@ -1,0 +1,13 @@
+diff --git a/src/main/java/org/kylebeep/legacyconnector/core/worldgen/LateRegion.java b/src/main/java/org/kylebeep/legacyconnector/core/worldgen/LateRegion.java
+index 8411a93921..c2a59cdf33 100644
+--- a/src/main/java/org/kylebeep/legacyconnector/core/worldgen/LateRegion.java
++++ b/src/main/java/org/kylebeep/legacyconnector/core/worldgen/LateRegion.java
+@@ -57,7 +57,7 @@ final class LateRegion extends WorldGenRegion {
+     /** The features step as far as the chunks beside the centre: a later step is given no others (C2ME makes its cache no wider). */
+     static ChunkStep aloneStep() {
+         ChunkStep step = ChunkPyramid.GENERATION_PYRAMID.getStepTo(ChunkStatus.FEATURES);
+-        return new ChunkStep(step.targetStatus(), new ChunkDependencies(step.directDependencies().asList().subList(0, 2)), step.accumulatedDependencies(),
++        return new ChunkStep(step.targetStatus(), new ChunkDependencies(step.directDependencies().asList()), step.accumulatedDependencies(),
+                 step.blockStateWriteRadius(), step.task());
+     }
+ 

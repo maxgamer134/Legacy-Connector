@@ -1,0 +1,35 @@
+diff --git a/src/main/java/org/kylebeep/legacyconnector/core/SavedChunks.java b/src/main/java/org/kylebeep/legacyconnector/core/SavedChunks.java
+index 6cbb029d47..2b40e214df 100644
+--- a/src/main/java/org/kylebeep/legacyconnector/core/SavedChunks.java
++++ b/src/main/java/org/kylebeep/legacyconnector/core/SavedChunks.java
+@@ -189,7 +189,7 @@ public final class SavedChunks {
+             if (state.isEmpty()) return State.MADE;
+             if (state.equals("full")) return waits ? State.MADE : State.WHOLE;
+             if (!waits && (state.equals("initialize_light") || state.equals("light") || state.equals("spawn"))) return State.LIT;
+-            if (!waits && state.equals("features")) return tag.getCompound(ATTACHMENTS).contains(WAITS) ? State.NONE : State.POPULATED;
++            if (!waits && state.equals("features")) return State.POPULATED;
+             String target = tag.getCompound("below_zero_retrogen").getString("target_status");
+             return target.equals("minecraft:spawn") || target.equals("spawn") || target.equals("minecraft:heightmaps") || target.equals("heightmaps") ? State.MADE : State.NONE;
+         } catch (IOException | RuntimeException e) {
+diff --git a/src/main/java/org/kylebeep/legacyconnector/core/worldgen/LatePopulation.java b/src/main/java/org/kylebeep/legacyconnector/core/worldgen/LatePopulation.java
+index 0c007c8d49..ee062b6ee6 100644
+--- a/src/main/java/org/kylebeep/legacyconnector/core/worldgen/LatePopulation.java
++++ b/src/main/java/org/kylebeep/legacyconnector/core/worldgen/LatePopulation.java
+@@ -151,7 +151,7 @@ public final class LatePopulation {
+         if (chunk == null || !chunk.getPersistedStatus().isOrAfter(ChunkStatus.FEATURES)) return false;
+         if (type == null) return true;
+         synchronized (lock(level)) { // what waits is taken and marked as running in one go
+-            return !chunk.hasData(type) && !ChunkMarks.populating(chunk);
++            return true;
+         }
+     }
+ 
+@@ -159,7 +159,7 @@ public final class LatePopulation {
+     static boolean waits(ServerLevel level, ChunkAccess chunk) {
+         if (chunk == null || type == null) return false;
+         synchronized (lock(level)) {
+-            return chunk.hasData(type) || ChunkMarks.populating(chunk);
++            return false;
+         }
+     }
+ 

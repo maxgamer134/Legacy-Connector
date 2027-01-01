@@ -1,0 +1,35 @@
+diff --git a/src/main/java/org/kylebeep/legacyconnector/core/worldgen/LatePopulation.java b/src/main/java/org/kylebeep/legacyconnector/core/worldgen/LatePopulation.java
+index 0c007c8d49..ae21c57e96 100644
+--- a/src/main/java/org/kylebeep/legacyconnector/core/worldgen/LatePopulation.java
++++ b/src/main/java/org/kylebeep/legacyconnector/core/worldgen/LatePopulation.java
+@@ -151,7 +151,7 @@ public final class LatePopulation {
+         if (chunk == null || !chunk.getPersistedStatus().isOrAfter(ChunkStatus.FEATURES)) return false;
+         if (type == null) return true;
+         synchronized (lock(level)) { // what waits is taken and marked as running in one go
+-            return !chunk.hasData(type) && !ChunkMarks.populating(chunk);
++            return !chunk.hasData(type);
+         }
+     }
+ 
+@@ -159,7 +159,7 @@ public final class LatePopulation {
+     static boolean waits(ServerLevel level, ChunkAccess chunk) {
+         if (chunk == null || type == null) return false;
+         synchronized (lock(level)) {
+-            return chunk.hasData(type) || ChunkMarks.populating(chunk);
++            return chunk.hasData(type);
+         }
+     }
+ 
+diff --git a/src/main/java/org/kylebeep/legacyconnector/core/worldgen/RegionChunks.java b/src/main/java/org/kylebeep/legacyconnector/core/worldgen/RegionChunks.java
+index bc3fa37255..335708a8c8 100644
+--- a/src/main/java/org/kylebeep/legacyconnector/core/worldgen/RegionChunks.java
++++ b/src/main/java/org/kylebeep/legacyconnector/core/worldgen/RegionChunks.java
+@@ -265,7 +265,7 @@ public final class RegionChunks {
+         var center = region.getCenter();
+         if (populatedTogether(cx - center.x, cz - center.z)) return true;
+         if (preview(region) || waits(region, cx, cz)) return false;
+-        if (finished(region, cx, cz) || org.kylebeep.legacyconnector.core.SavedChunks.has(region.getLevel(), cx, cz)) return true;
++        if (finished(region, cx, cz) || orderedBefore(region, cx, cz) || org.kylebeep.legacyconnector.core.SavedChunks.has(region.getLevel(), cx, cz)) return true;
+         // a chunk in reach is loaded and tells more than its save, which may be from the middle of its generators' work
+         return region.hasChunk(cx, cz) ? populated(region, cx, cz) : org.kylebeep.legacyconnector.core.SavedChunks.populated(region.getLevel(), cx, cz);
+     }

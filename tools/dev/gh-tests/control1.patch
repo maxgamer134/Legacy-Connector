@@ -1,0 +1,27 @@
+diff --git a/src/main/java/legacyconnector/v1_12_2/net/minecraft/world/gen/ChunkProviderServer.java b/src/main/java/legacyconnector/v1_12_2/net/minecraft/world/gen/ChunkProviderServer.java
+index 0e7264ebd7..28e6f4776b 100644
+--- a/src/main/java/legacyconnector/v1_12_2/net/minecraft/world/gen/ChunkProviderServer.java
++++ b/src/main/java/legacyconnector/v1_12_2/net/minecraft/world/gen/ChunkProviderServer.java
+@@ -397,9 +397,6 @@ public class ChunkProviderServer implements IChunkProvider {
+ 
+     @Override
+     public boolean isChunkGeneratedAt(int x, int z) {
+-        if (access() instanceof net.minecraft.server.level.WorldGenRegion region) {
+-            return org.kylebeep.legacyconnector.core.worldgen.RegionChunks.madeEarlier(region, x, z) || mcc$ownLoader() && chunkLoader.isChunkGeneratedAt(x, z);
+-        }
+         if (chunkExists(x, z)) return true;
+         if (mcc$ownLoader()) return mcc$asksLoader() && getLoadedChunk(x, z) != null || chunkLoader.isChunkGeneratedAt(x, z);
+         return access() instanceof net.minecraft.server.level.ServerLevel sl && org.kylebeep.legacyconnector.core.SavedChunks.has(sl, x, z);
+diff --git a/src/main/java/org/kylebeep/legacyconnector/core/worldgen/LatePopulation.java b/src/main/java/org/kylebeep/legacyconnector/core/worldgen/LatePopulation.java
+index 0c007c8d49..2edd5342de 100644
+--- a/src/main/java/org/kylebeep/legacyconnector/core/worldgen/LatePopulation.java
++++ b/src/main/java/org/kylebeep/legacyconnector/core/worldgen/LatePopulation.java
+@@ -176,7 +176,7 @@ public final class LatePopulation {
+     /** @param around the region to populate in, for {@link Waiting#stood} */
+     static void leftOver(Object generator, ServerLevel level, ChunkAccess chunk, IntFunction<WorldGenRegion> around) {
+         // a finished chunk comes through the step again when it is loaded
+-        if (type == null || !chunk.hasData(type) || chunk.getPersistedStatus().isOrAfter(ChunkStatus.LIGHT)) return;
++        if (true) return;
+         Waiting waiting;
+         synchronized (lock(level)) {
+             if (!chunk.hasData(type)) return;
