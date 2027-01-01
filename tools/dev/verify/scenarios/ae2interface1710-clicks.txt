@@ -1,0 +1,102 @@
+# Applied Energistics 2 rv3 (1.7.10): the clicks in its ME Interface, each compared with what the mod's own classes do. AEBaseGui has its own mouseClickMove (a stack dragged over the
+# row of settings is written into each of them), its own handleMouseClick (a click on a setting goes to the server as the mod's own message) and its own checkHotbarKeys, which asks
+# GuiContainer's private field for the slot under the pointer. AEBaseContainer.doAction: a left click writes a copy of the held stack or clears the setting, a right click with the same
+# item adds one, a right click with nothing held takes one away; the held stack stays as it is. The player's own slots are clicked, spread and gathered as in 1.7.10's own windows.
+# The mouse is moved and pressed through the game's own MouseHandler.
+# judge: -settings: three pictures of cobblestone side by side in the upper row, six hanging on the mouse; -end: 6 in the first setting, the second empty, 6 in the third, 11 in the first slot of the row below them, the mouse free
+mods: 1.7.10 appliedenergistics2-rv3-beta-6
+failures: all
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/real1122.js").normalize().toAbsolutePath())); "loaded"
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doMobSpawning false
+cmd /time set 6000
+cmd /fill -5 148 -5 5 148 5 minecraft:smooth_stone
+cmd /fill -5 149 -5 5 154 5 minecraft:air
+cmd /gamemode survival @s
+cmd /clear @s
+expect ^PLACED :: R.onServer(function(p){var B=Java.type("net.minecraft.core.registries.BuiltInRegistries").BLOCK,k=null;for(var b of B){var i=String(B.getKey(b));if(/^appliedenergistics2:.*interface$/.test(i)&&(k==null||i.length<k.length))k=i;}if(k==null)return "no interface";p.serverLevel().setBlockAndUpdate(new (Java.type("net.minecraft.core.BlockPos"))(0,149,2),B.get(Java.type("net.minecraft.resources.ResourceLocation").parse(k)).defaultBlockState());return "PLACED "+k;})
+cmd /tp @s 0.5 149 -0.5 0 20
+cmd /item replace entity @s container.9 with minecraft:cobblestone 6
+cmd /item replace entity @s container.10 with minecraft:cobblestone 5
+slot 8
+wait 40
+useat 0 149 2
+wait 20
+expect ^OPEN appeng\.client\.gui\.implementations\.GuiInterface :: R.open()
+js aeKind=function(i){var l=R.slots().get(i).legacy;return l?String(R.slots().get(i).legacy().getClass().getSimpleName()):"none";}; "ready"
+js aeC=R.slot(function(s,i){return aeKind(i)=="SlotFake";}); aeS=R.slot(function(s,i){return aeKind(i)=="SlotNormal";}); aeP=function(n){return R.slot(function(s,i){return /Player/.test(aeKind(i))&&s.legacy().getSlotIndex()==n;});}; "found"
+# the mod puts the settings at 8+18*n, 35 and the row it holds at 8+18*n, 53
+expect ^settings 8 35 and 152 35, held 8 53 and 152 53$ :: (function(){var at=function(i){var s=R.slots().get(i);return s.x+" "+s.y;};return "settings "+at(aeC)+" and "+at(aeC+8)+", held "+at(aeS)+" and "+at(aeS+8);})()
+js aeText=function(st){return st.isEmpty()?"-":(R.id(st)=="minecraft:cobblestone"?"":R.id(st)+" ")+st.getCount();}; "ready"
+# what client and server hold in the slots asked for and on the mouse; "differ" when the two are not the same
+js aeNow=function(list){var say=function(m){return list.map(function(i){return aeText(m.slots.get(i).getItem());}).join(" ")+" mouse "+aeText(m.getCarried());};var c=R.client(function(){return say(mc.player.containerMenu);}),s=R.onServer(function(p){return say(p.containerMenu);});return String(c)==String(s)?String(s):"differ: client "+c+" server "+s;}; "ready"
+js aeM=function(name,kinds){var m=Java.type("net.minecraft.client.MouseHandler").class.getDeclaredMethod(name,kinds);m.setAccessible(true);return m;}; aeL=Java.type("java.lang.Long").TYPE; aeD=Java.type("java.lang.Double").TYPE; aeI=Java.type("java.lang.Integer").TYPE; aeMove=aeM("onMove",Java.to([aeL,aeD,aeD],"java.lang.Class[]")); aePress=aeM("onPress",Java.to([aeL,aeI,aeI,aeI],"java.lang.Class[]")); "ready"
+js aeTo=function(i){return R.client(function(){var s=R.slots().get(i),g=mc.getWindow().getGuiScale();mc.setWindowActive(true);aeMove.invoke(mc.mouseHandler,mc.getWindow().getWindow(),(mc.screen.getGuiLeft()+s.x+8)*g,(mc.screen.getGuiTop()+s.y+8)*g);mc.mouseHandler.handleAccumulatedMovement();return "at "+i;});}; "ready"
+js aeBtn=function(b,down){return R.client(function(){aePress.invoke(mc.mouseHandler,mc.getWindow().getWindow(),b,down?1:0,0);return "button "+b+" "+down;});}; "ready"
+js aeClick=function(i,b){return aeTo(i)+" "+aeBtn(b,true)+" "+aeBtn(b,false);}; "ready"
+js aeDrag=function(list,b){var r=aeTo(list[0])+" "+aeBtn(b,true);for(var n=1;n<list.length;n++)r+=" "+aeTo(list[n]);return r+" "+aeBtn(b,false);}; "ready"
+js aeRow=[aeC,aeC+1,aeC+2]; aeInv=[18,19,20,21,22].map(aeP); "ready"
+# six cobblestone picked up
+js aeClick(aeP(9),0)
+wait 10
+expect ^- 5 mouse 6$ :: aeNow([aeP(9),aeP(10)])
+# dragged over three settings: each takes a copy of the held stack, the stack stays on the mouse
+js aeDrag(aeRow,0)
+wait 10
+expect ^6 6 6 mouse 6$ :: aeNow(aeRow)
+shot ae2interface1710-settings
+# a right click with the same item on the first setting: one more
+js aeClick(aeC,1)
+wait 10
+expect ^7 6 6 mouse 6$ :: aeNow(aeRow)
+# put down on the other five
+js aeClick(aeP(10),0)
+wait 10
+expect ^- 11 mouse -$ :: aeNow([aeP(9),aeP(10)])
+js R.client(function(){return String(aeClick(aeP(10),0));})
+wait 10
+expect ^- mouse 11$ :: aeNow([aeP(10)])
+# eleven spread with the left button over three slots: three each, two stay; then one each over two slots with the right button
+js aeDrag(aeInv.slice(0,3),0)
+wait 10
+expect ^3 3 3 - - mouse 2$ :: aeNow(aeInv)
+js aeDrag(aeInv.slice(3),1)
+wait 10
+expect ^3 3 3 1 1 mouse -$ :: aeNow(aeInv)
+# a double click gathers all of them, and nothing out of the settings
+js R.client(function(){aeClick(aeInv[0],0);aeClick(aeInv[0],0);return "double";})
+wait 10
+expect ^- - - - - mouse 11$ :: aeNow(aeInv)
+expect ^7 6 6 mouse 11$ :: aeNow(aeRow)
+js aeClick(aeInv[0],0)
+wait 10
+expect ^11 - - - - mouse -$ :: aeNow(aeInv)
+# the key 3 over the stack: it goes into the third slot of the hotbar
+js aeTo(aeInv[0])
+wait 10
+key 51
+wait 10
+expect ^- 11 mouse -$ :: aeNow([aeInv[0],aeP(2)])
+# nothing held: a left click empties a setting, a right click takes one away
+js aeClick(aeC+1,0)
+wait 10
+js aeClick(aeC,1)
+wait 10
+expect ^6 - 6 mouse -$ :: aeNow(aeRow)
+# a shift click, as the game sends it: into the row the interface holds
+js R.client(function(){mc.gameMode.handleInventoryMouseClick(mc.player.containerMenu.containerId,aeP(2),0,Java.type("net.minecraft.world.inventory.ClickType").QUICK_MOVE,mc.player);return "sent";})
+wait 10
+expect ^11 - - mouse -$ :: aeNow([aeS,aeS+1,aeP(2)])
+mouse 2 2
+wait 5
+shot ae2interface1710-end
+close
+wait 10
+reload
+wait 60
+useat 0 149 2
+wait 20
+expect ^OPEN appeng\.client\.gui\.implementations\.GuiInterface :: R.open()
+expect ^6 - 6 11 - mouse -$ :: aeNow([aeC,aeC+1,aeC+2,aeS,aeP(2)])
+expect ^none left$ :: R.onServer(function(p){var n=0;for(var i=0;i<36;i++)n+=p.getInventory().getItem(i).getCount();return n==0?"none left":"left "+n;})
+logabsent failed and was closed
