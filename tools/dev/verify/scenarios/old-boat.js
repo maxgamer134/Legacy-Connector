@@ -14,24 +14,14 @@ var OB = (function () {
         return out;
     }
 
-    function dimension() {
-        var id = J('jajo_11.ShadowWorld.ShadowWorld').DimID, it = server.getAllLevels().iterator();
-        while (it.hasNext()) {
-            var level = it.next();
-            if (new RegExp('dim_' + id + '$').test(String(level.dimension().location()))) return level;
-        }
-        return null;
-    }
-
     function set(level, x, y, z, block) {
         level.setBlock(new (Pos['(int,int,int)'])(x | 0, y | 0, z | 0), block.defaultBlockState(), 2);
     }
 
-    /** To the mod's dimension, above a pool whose end in the direction +x is marked with gold. */
+    /** Above a pool whose end in the direction +x is marked with gold. */
     function go() {
         return onServer(function (player) {
-            var level = dimension();
-            if (level === null) return 'no dimension';
+            var level = player.serverLevel();
             for (var x = -8; x <= 24; x++) for (var z = -8; z <= 10; z++) for (var y = 148; y <= 168; y++) {
                 var edge = x < -6 || x > 22 || z < -6 || z > 8;
                 set(level, x, y, z, y === 148 || y <= 150 && edge ? (x > 22 ? Blocks.GOLD_BLOCK : Blocks.STONE) : y <= 150 ? Blocks.WATER : Blocks.AIR);
@@ -50,14 +40,11 @@ var OB = (function () {
         return out;
     }
 
-    /** The player respawned in the mod's sea: the mod's own handler puts a boat there. */
-    function respawn() {
+    /** The two calls of a mod that puts a boat beside the player: new EntityBoat(world, x, y, z) and spawnEntityInWorld. */
+    function put() {
         return onServer(function (player) {
             var world = OldWorld.mcc$wrap(player.serverLevel());
-            world.setBlock(0, 157, 0, J('jajo_11.ShadowWorld.ShadowWorld').quicksilverStill);
-            J(V + 'cpw.mods.fml.common.FMLCommonHandler').instance().firePlayerRespawnEvent(Bridge.wrap(player));
-            set(player.serverLevel(), 0, 157, 0, Blocks.AIR);
-            return 'ok';
+            return 'PUT ' + world.spawnEntityInWorld(new (OldBoat['(legacyconnector.v1_7_10.net.minecraft.world.World,double,double,double)'])(world, 1.0, 152.0, 1.0));
         });
     }
 
@@ -248,6 +235,6 @@ var OB = (function () {
         });
     }
 
-    return {go: go, respawn: respawn, boat: boat, row: row, bow: bow, drawn: drawn, registered: registered, thingsDrawn: thingsDrawn, register: register, show: show, look: look,
+    return {go: go, put: put, boat: boat, row: row, bow: bow, drawn: drawn, registered: registered, thingsDrawn: thingsDrawn, register: register, show: show, look: look,
         where: function () { return 'IN ' + mc.level.dimension().location() + (mc.screen === null ? '' : ' screen'); }};
 })();
