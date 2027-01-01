@@ -1,0 +1,19 @@
+diff --git a/src/main/java/legacyconnector/v1_12_2/net/minecraft/item/ItemStack.java b/src/main/java/legacyconnector/v1_12_2/net/minecraft/item/ItemStack.java
+index df1962fe19..2ad0c3aa84 100644
+--- a/src/main/java/legacyconnector/v1_12_2/net/minecraft/item/ItemStack.java
++++ b/src/main/java/legacyconnector/v1_12_2/net/minecraft/item/ItemStack.java
+@@ -449,13 +449,7 @@ public final class ItemStack implements legacyconnector.v1_12_2.net.minecraftfor
+     }
+ 
+     private void mcc$writeCount() {
+-        if (mcc$backing == null) return;
+-        boolean last = stackSize <= 0 && !mcc$backing.isEmpty();
+-        mcc$backing.setCount(Math.max(0, stackSize));
+-        // also counted down by the game's own code an item of 1.8 to 1.10 calls (its food's super.onItemUseFinish)
+-        if (last && item != null && org.kylebeep.legacyconnector.core.UsedUpHand.keptSlot(org.kylebeep.legacyconnector.util.LegacyCallers.builtBy(item))) {
+-            org.kylebeep.legacyconnector.core.UsedUpHand.usedUp(mcc$backing);
+-        }
++        if (mcc$backing != null) mcc$backing.setCount(Math.max(0, stackSize));
+     }
+ 
+     /** Minecraft 1.9 to 1.10: replaces the stack's item. */

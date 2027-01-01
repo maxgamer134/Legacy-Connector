@@ -1,0 +1,12 @@
+diff --git a/src/main/java/org/kylebeep/legacyconnector/core/UsedUpHand.java b/src/main/java/org/kylebeep/legacyconnector/core/UsedUpHand.java
+index 89be5e8b5b..00f99ecc46 100644
+--- a/src/main/java/org/kylebeep/legacyconnector/core/UsedUpHand.java
++++ b/src/main/java/org/kylebeep/legacyconnector/core/UsedUpHand.java
+@@ -20,7 +20,6 @@ public final class UsedUpHand {
+ 
+     /** A click or a bite ends with the tick it came in; the slot is free from then on. */
+     public static void register(net.neoforged.bus.api.IEventBus game) {
+-        game.addListener(net.neoforged.bus.api.EventPriority.HIGHEST, net.neoforged.neoforge.event.tick.LevelTickEvent.Pre.class, e -> LAST.remove());
+     }
+ 
+     /** A mod, not the game, used {@code stack} up. */

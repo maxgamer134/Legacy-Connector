@@ -1,0 +1,64 @@
+{
+ "main": [
+  "UsedUpHand1710Test",
+  "UsedUpStack1710Test",
+  "InteractWithStack1102Test",
+  "UsedUpStacks1102Test",
+  "DetachedInventoryFormat1122Test",
+  "TickSlots1122Test",
+  "ChangedSlotHook1122Test",
+  "HeldByItem1122Test",
+  "OldStacks1122Test",
+  "OldStacks1710Test",
+  "TableWithItsOwnGrid1122Test",
+  "LegacyModLocksLendingTest",
+  "SavedStacks1122Test",
+  "LiveStacks1122Test",
+  "StackCaps1122Test",
+  "StackCapabilitiesField1122Test",
+  "OwnSlots1122Test",
+  "ItemCharge1122Test",
+  "ContainerDrag1122Test",
+  "OldStackAnswers1122Test",
+  "ViewsPerThread1122Test",
+  "HopperPush1122Test",
+  "OldInventories1122Test",
+  "DroppedForTheCaller1122Test",
+  "LegacyCallersTest"
+ ],
+ "loader": [],
+ "controls": [
+  {
+   "name": "used up hand counts as free",
+   "patch": "tools/dev/gh-tests/control1.patch",
+   "main": [
+    "UsedUpHand1710Test"
+   ],
+   "loader": []
+  },
+  {
+   "name": "used up hand free for 1.10.2",
+   "patch": "tools/dev/gh-tests/control2.patch",
+   "main": [
+    "InteractWithStack1102Test"
+   ],
+   "loader": []
+  },
+  {
+   "name": "never forgotten",
+   "patch": "tools/dev/gh-tests/control3.patch",
+   "main": [
+    "UsedUpHand1710Test"
+   ],
+   "loader": []
+  },
+  {
+   "name": "last meal not marked",
+   "patch": "tools/dev/gh-tests/control4.patch",
+   "main": [
+    "InteractWithStack1102Test"
+   ],
+   "loader": []
+  }
+ ]
+}

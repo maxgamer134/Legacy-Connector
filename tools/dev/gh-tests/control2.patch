@@ -1,0 +1,48 @@
+diff --git a/src/main/java/legacyconnector/v1_12_2/net/minecraft/entity/player/InventoryPlayer.java b/src/main/java/legacyconnector/v1_12_2/net/minecraft/entity/player/InventoryPlayer.java
+index aa96cd15bf..34652b14bd 100644
+--- a/src/main/java/legacyconnector/v1_12_2/net/minecraft/entity/player/InventoryPlayer.java
++++ b/src/main/java/legacyconnector/v1_12_2/net/minecraft/entity/player/InventoryPlayer.java
+@@ -273,7 +273,7 @@ public class InventoryPlayer implements IInventory {
+             for (int i = 0; i < 36; i++) if (mcc$own[i].isEmpty()) return i;
+             return -1;
+         }
+-        return org.kylebeep.legacyconnector.v1_12_2.entity.LentHand.withHeld(inv(), () -> org.kylebeep.legacyconnector.core.UsedUpHand.keeping(inv(), inv()::getFreeSlot));
++        return org.kylebeep.legacyconnector.v1_12_2.entity.LentHand.withHeld(inv(), inv()::getFreeSlot);
+     }
+ 
+     public int getSlotFor(ItemStack stack) {
+@@ -342,7 +342,7 @@ public class InventoryPlayer implements IInventory {
+         if (own() != null) return mcc$addOwn(stack);
+         LiveStacks1122.flushAll(); // what a mod just took from a slot makes room there
+         var modern = Stacks1122.toModern(stack);
+-        boolean added = org.kylebeep.legacyconnector.v1_12_2.entity.LentHand.withHeld(inv(), () -> org.kylebeep.legacyconnector.core.UsedUpHand.keeping(inv(), () -> inv().add(modern)));
++        boolean added = org.kylebeep.legacyconnector.v1_12_2.entity.LentHand.withHeld(inv(), () -> inv().add(modern));
+         // vanilla shrank the passed stack by what fitted
+         stack.setCount(modern.getCount());
+         return added;
+@@ -383,7 +383,7 @@ public class InventoryPlayer implements IInventory {
+         }
+         LiveStacks1122.flushAll();
+         var modern = Stacks1122.toModern(stack);
+-        boolean added = slot < 0 ? org.kylebeep.legacyconnector.v1_12_2.entity.LentHand.withHeld(inv(), () -> org.kylebeep.legacyconnector.core.UsedUpHand.keeping(inv(), () -> inv().add(modern))) : inv().add(slot, modern);
++        boolean added = slot < 0 ? org.kylebeep.legacyconnector.v1_12_2.entity.LentHand.withHeld(inv(), () -> inv().add(modern)) : inv().add(slot, modern);
+         stack.setCount(modern.getCount());
+         return added;
+     }
+diff --git a/src/main/java/legacyconnector/v1_12_2/net/minecraftforge/items/ItemHandlerHelper.java b/src/main/java/legacyconnector/v1_12_2/net/minecraftforge/items/ItemHandlerHelper.java
+index 4aed303778..6989528da2 100644
+--- a/src/main/java/legacyconnector/v1_12_2/net/minecraftforge/items/ItemHandlerHelper.java
++++ b/src/main/java/legacyconnector/v1_12_2/net/minecraftforge/items/ItemHandlerHelper.java
+@@ -56,11 +56,7 @@ public class ItemHandlerHelper {
+ 
+     public static void giveItemToPlayer(legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer player, ItemStack stack, int preferredSlot) {
+         if (stack.isEmpty() || player == null || !(player.mcc$entity instanceof net.minecraft.world.entity.player.Player p)) return;
+-        var given = org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.toModern(stack);
+-        org.kylebeep.legacyconnector.core.UsedUpHand.keeping(p.getInventory(), () -> {
+-            net.neoforged.neoforge.items.ItemHandlerHelper.giveItemToPlayer(p, given, preferredSlot);
+-            return null;
+-        });
++        net.neoforged.neoforge.items.ItemHandlerHelper.giveItemToPlayer(p, org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.toModern(stack), preferredSlot);
+     }
+ 
+     /** The comparator signal of an item handler's fill level. */
