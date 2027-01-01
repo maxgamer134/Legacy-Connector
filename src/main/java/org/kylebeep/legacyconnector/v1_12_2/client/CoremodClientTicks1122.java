@@ -23,6 +23,15 @@ public final class CoremodClientTicks1122 {
     /** The pick block key, first thing: true leaves the picking out. */
     public static final Site PICK = CoremodSites.site("pick block key (start)", GAMES, "net/minecraft/client/Minecraft.func_147112_ai()V#head-cancel").returns(boolean.class);
 
+    /** The attack key, right before the block under the crosshair is hit (1.12.2): true leaves the hit out. Value: the game. */
+    public static final Site BLOCK_HIT = CoremodSites.site("attack key (before the block is hit, 1.12.2)", new Class<?>[] {legacyconnector.v1_12_2.net.minecraft.client.Minecraft.class},
+            "net/minecraft/client/Minecraft.func_147116_af()V#before:func_180511_b(Lnet/minecraft/util/math/BlockPos;Lnet/minecraft/util/EnumFacing;)Z").returns(boolean.class);
+
+    /** {@link #BLOCK_HIT}, asked. */
+    public static boolean blockHit() {
+        return BLOCK_HIT.active() && BLOCK_HIT.cancels(legacyconnector.v1_12_2.net.minecraft.client.Minecraft.getMinecraft());
+    }
+
     private static final String LOAD = "net/minecraft/client/Minecraft.func_71403_a(Lnet/minecraft/client/multiplayer/WorldClient;)V#tail",
             LOAD_SAYING = "net/minecraft/client/Minecraft.func_71353_a(Lnet/minecraft/client/multiplayer/WorldClient;Ljava/lang/String;)V#tail";
     /** Minecraft.loadWorld, last thing: on joining, on each dimension change and on leaving (no world). Values: the world, as 1.7.10 and as 1.12.2, the message. */

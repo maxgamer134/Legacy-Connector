@@ -2281,6 +2281,7 @@ public final class CoremodSites {
         CoremodSitesHeads.touch(); // the heads of short methods, for both versions
         CoremodSitesCollision.touch(); // block ray trace, extra collision boxes, placement and block change vetoes
         CoremodSitesServer.touch(); // biome mutation, zombie data, server loop, crafting table
+        CoremodSitesJoin.touch(); // a player joins
         CoremodSitesNet.touch(); // the play connection: world info, join, close, block and chunk packets, respawn, model parts
         CoremodSitesBlockRender.touch(); // legacy block rendering (its client classes are only named inside methods)
         // every place exists now: a place that resolved its hooks earlier may hold one by its earlier key that a place made since asks for by its

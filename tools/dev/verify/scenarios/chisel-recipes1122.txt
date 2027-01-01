@@ -1,5 +1,5 @@
 # Two 1.12.2 mods whose mixins run at the end of a method the game or Forge has once. Rechiseled reads its chiseling recipes at the end of Forge's
-# GameData.fireRegistryEvents: its window offers the variants of stone and a click turns the stones in it into another block. JourneyMap makes its block
+# GameData.fireRegistryEvents and sends them to a player who joins, right before the held slot is told: its window offers the variants of stone and a click turns the stones in it into another block. JourneyMap makes its block
 # colours again at the end of Minecraft.loadWorld.
 # judge: window: stone in the large slot and many variants in the list; changed: another variant in the large slot; placed: that block on the grass. The small
 # map at the top right shows green ground and the grey stone floor.
@@ -22,7 +22,7 @@ slot 0
 cmd /item replace entity @s hotbar.0 with rechiseled:chisel 1
 cmd /item replace entity @s hotbar.1 with minecraft:stone 16
 wait 40
-expect ^recipes true true$ :: (function(){var M=Java.type('com.supermartijn642.rechiseled.chiseling.ChiselingRecipeManagerImpl');return 'recipes '+(M.get(false).getAllRecipes().size()>20)+' '+(M.get(true).getAllRecipes().size()>20);})()
+expect ^recipes true true$ :: (function(){var M=Java.type('com.supermartijn642.rechiseled.chiseling.ChiselingRecipeManagerImpl');var n=function(client){try{return ''+(M.get(client).getAllRecipes().size()>20);}catch(e){return 'none';}};return 'recipes '+n(false)+' '+n(true);})()
 expect ^places true true$ :: (function(){var L=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.CoremodSitesLimits1122').REGISTRIES_POSTED,C=Java.type('org.kylebeep.legacyconnector.v1_12_2.client.CoremodClientTicks1122').WORLD_SET;return 'places '+(L.active()&&L.failureCount()==0)+' '+(C.active()&&C.failureCount()==0);})()
 use
 wait 20

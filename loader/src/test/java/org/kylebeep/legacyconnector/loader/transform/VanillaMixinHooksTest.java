@@ -775,6 +775,35 @@ class VanillaMixinHooksTest implements Opcodes {
         assertEquals(70F, call("at$storm$fov", two, 70F, 0F), "a handler that sets nothing keeps the result");
     }
 
+    private static final String LIST = "net/minecraft/server/management/PlayerList", JOIN = "initializeConnectionToPlayer(Lnet/minecraft/network/NetworkManager;"
+            + "Lnet/minecraft/entity/player/EntityPlayerMP;Lnet/minecraft/network/NetHandlerPlayServer;)V";
+
+    /** A handler right before a packet is made while a player joins, named without its method's descriptor. */
+    private List<VanillaMixinHooks.Row> beforeThePacket(String packet) {
+        on(LIST);
+        MethodNode h = handler("storm$joins", JOIN.substring(JOIN.indexOf('('), JOIN.indexOf(')')) + "L" + CI + ";)V", annotation(M + "injection/Inject;",
+                "method", List.of("initializeConnectionToPlayer"), "at", List.of(annotation(M + "injection/At;", "value", "INVOKE", "target",
+                        "Lnet/minecraft/network/play/server/" + packet + ";<init>(I)V", "shift", new String[] {"Lorg/spongepowered/asm/mixin/injection/At$Shift;", "BEFORE"}))));
+        h.visitInsn(RETURN);
+        h.visitMaxs(0, 5);
+        return extract();
+    }
+
+    @Test
+    void aHandlerRightBeforeAKnownCallIsAHook() {
+        var rows = beforeThePacket("SPacketHeldItemChange");
+        assertEquals(1, rows.size(), rows.toString());
+        assertEquals(LIST + "." + JOIN + "#before:new net/minecraft/network/play/server/SPacketHeldItemChange(I)V", rows.get(0).site());
+        assertEquals(JOIN.substring(JOIN.indexOf('('), JOIN.indexOf(')')) + ")Z", rows.get(0).desc(), "it answers whether the handler ended the method");
+    }
+
+    @Test
+    void aHandlerBeforeACallWithoutAPlaceIsReported() {
+        var rows = beforeThePacket("SPacketOther");
+        assertEquals(1, rows.size(), rows.toString());
+        assertEquals("a place with shift", rows.get(0).reason());
+    }
+
     /** GTNHLib's block models: after the bounds are set, with the render type the method has in a local variable. */
     private List<VanillaMixinHooks.Row> afterTheBounds(String local, String extra) {
         on(RB);

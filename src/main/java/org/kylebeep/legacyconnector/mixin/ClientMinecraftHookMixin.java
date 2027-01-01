@@ -47,6 +47,15 @@ public abstract class ClientMinecraftHookMixin {
         if (org.kylebeep.legacyconnector.v1_12_2.client.CoremodClientTicks1122.LEFT.listed()) org.kylebeep.legacyconnector.v1_12_2.client.CoremodClientTicks1122.left();
     }
 
+    /** {@code CoremodClientTicks1122.BLOCK_HIT}: 1.12.2's clickMouse left the method there, without the swing. */
+    @Inject(method = "startAttack", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/MultiPlayerGameMode;startDestroyBlock(Lnet/minecraft/core/BlockPos;"
+            + "Lnet/minecraft/core/Direction;)Z"), cancellable = true, require = 0)
+    private void legacyconnector$coremodBlockHit(CallbackInfoReturnable<Boolean> cir) {
+        if (org.kylebeep.legacyconnector.v1_12_2.client.CoremodClientTicks1122.BLOCK_HIT.listed() && org.kylebeep.legacyconnector.v1_12_2.client.CoremodClientTicks1122.blockHit()) {
+            cir.setReturnValue(false);
+        }
+    }
+
     /** {@code CoremodClientTicks1122.WORLD_SET}: the end of 1.7.10's and 1.12.2's loadWorld. */
     @Inject(method = "updateLevelInEngines", at = @At("TAIL"), require = 0)
     private void legacyconnector$coremodWorldSet(net.minecraft.client.multiplayer.ClientLevel level, org.spongepowered.asm.mixin.injection.callback.CallbackInfo ci) {

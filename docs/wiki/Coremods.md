@@ -126,6 +126,9 @@ replays what the patch did instead. State: experimental; it is keyed by Minecraf
      an item worn there -> `HEAD_TURNED`; a shoulder parrot -> `PARROT` (the legacy layer draws the modern parrot for such a player, which it left out
      before); player heads -> `SKULL_START` / `SKULL_END`. A method that a transformer makes return while a field it added is set
      (`ModelBiped.setRotationAngles`) is listed with that field as the answer (`CoremodHookDiscovery.ADDED_FIELD`) -> `ANGLES_KEPT`. Not seen in a game yet.
+   - A player who joins (`initializeConnectionToPlayer`, both versions) -> `CoremodSitesJoin` (`PlayerJoinHookMixin` on `placeNewPlayer`): first thing, last
+     thing, and for 1.12.2 right before the held slot is sent. The attack key right before a block is hit, 1.12.2 -> `CoremodClientTicks1122.BLOCK_HIT`.
+     Mixin handlers right before a call are taken only at the calls the run time has a place for (`VanillaMixinHooks.BEFORE_CALLS`). Not seen in a game yet.
    - Custom payloads no mod registered, 1.12.2 -> `CoremodPackets1122`; `Minecraft.loadWorld` when the player leaves, before and after the integrated
      server is let go -> `CoremodClientTicks1122.LEAVES_SERVER` / `LEFT`. Not seen in a game yet.
    - `BlockButton`'s arrow check (the class searched, then "pressed all the same" when nothing was found) -> `CoremodSitesGen.BUTTON_PRESS_CLASS` /

@@ -111,6 +111,14 @@ public final class VanillaMixinHooks {
     private static final Map<String, Map<String, String>> AFTER_CALLS = Map.of(
             "net/minecraft/client/renderer/RenderBlocks.func_147805_b(Lnet/minecraft/block/Block;III)Z#after:func_147775_a(Lnet/minecraft/block/Block;)V", Map.of("l", "I"));
 
+    /**
+     * Places right before a call of the method, for handlers that may end the method there: those the run time has. A handler at another call is reported.
+     */
+    private static final java.util.Set<String> BEFORE_CALLS = java.util.Set.of(
+            "net/minecraft/server/management/PlayerList.initializeConnectionToPlayer(Lnet/minecraft/network/NetworkManager;Lnet/minecraft/entity/player/EntityPlayerMP;"
+                    + "Lnet/minecraft/network/NetHandlerPlayServer;)V#before:new net/minecraft/network/play/server/SPacketHeldItemChange(I)V",
+            "net/minecraft/client/Minecraft.func_147116_af()V#before:func_180511_b(Lnet/minecraft/util/math/BlockPos;Lnet/minecraft/util/EnumFacing;)Z");
+
     /** What is known about the config of a mixin: why its choice is not known (or ""), and its {@link Row#listing} (or ""). */
     private record Listed(String reason, String listing) {}
 
@@ -472,8 +480,9 @@ public final class VanillaMixinHooks {
         if (ats.size() != 1 || !(ats.get(0) instanceof AnnotationNode at)) throw new Unsupported("several places");
         String point = String.valueOf(value(at, "value"));
         boolean after = inject && point.equals("INVOKE") && value(at, "shift") instanceof String[] s && s[1].equals("AFTER");
+        boolean before = inject && point.equals("INVOKE") && !after && (!(value(at, "shift") instanceof String[] s) || s[1].equals("BEFORE"));
         for (String key : List.of("ordinal", "shift", "by", "slice", "opcode", "args")) {
-            if (value(at, key) != null && !(after && key.equals("shift"))) throw new Unsupported("a place with " + key);
+            if (value(at, key) != null && !((after || before) && key.equals("shift"))) throw new Unsupported("a place with " + key);
         }
         Type[] args = Type.getArgumentTypes(m.desc);
         int info = -1;
@@ -494,7 +503,7 @@ public final class VanillaMixinHooks {
             if (info < 0) throw new Unsupported("captured values");
             boolean returnable = args[info].getInternalName().equals(CIR);
             boolean head = point.equals("HEAD"), tail = point.equals("TAIL") || point.equals("RETURN");
-            if (!head && !tail && !after) throw new Unsupported("a place at " + point);
+            if (!head && !tail && !after && !before) throw new Unsupported("a place at " + point);
             // the method's result: asked for or set through the callback
             boolean result = returnable && (after || loads(m, slot(m, args, info)));
             if (after) {
@@ -502,6 +511,15 @@ public final class VanillaMixinHooks {
                 place = "after:" + strip(refs.getOrDefault(call, call));
                 for (String t : targets) for (String method : methods) locals(m, args, info, AFTER_CALLS.get(t + "." + method + "#" + place));
                 if (!returnable) throw new Unsupported("a place with shift");
+            } else if (before) {
+                String call = String.valueOf(value(at, "target"));
+                call = refs.getOrDefault(call, call);
+                // a constructor is told apart by its class
+                place = "before:" + (call.startsWith("L") && call.contains(";<init>(") ? "new " + call.substring(1).replace(";<init>", "") : strip(call));
+                for (String t : targets) for (String method : methods) {
+                    if (!BEFORE_CALLS.contains(t + "." + method + "#" + place)) throw new Unsupported(value(at, "shift") == null ? "a place at " + point : "a place with shift");
+                }
+                if (returnable || info != args.length - 1) throw new Unsupported("captured values");
             } else {
                 if (info != args.length - 1) throw new Unsupported("captured values");
                 place = !head ? "tail" : result ? "head-result" : "head-cancel";
@@ -523,8 +541,8 @@ public final class VanillaMixinHooks {
             if (result) {
                 desc = resultWrapper(hooks, copied, handlerDesc, args, info, tail ? value : null, Boolean.TRUE.equals(value(a, "cancellable")), m.name);
             } else {
-                desc = Type.getMethodDescriptor(head ? Type.BOOLEAN_TYPE : Type.VOID_TYPE, java.util.Arrays.copyOf(args, info));
-                wrapper(hooks, copied, handlerDesc, args, info, returnable, head, desc, m.name);
+                desc = Type.getMethodDescriptor(head || before ? Type.BOOLEAN_TYPE : Type.VOID_TYPE, java.util.Arrays.copyOf(args, info));
+                wrapper(hooks, copied, handlerDesc, args, info, returnable, head || before, desc, m.name);
             }
             copied = "at$" + copied;
         } else {
