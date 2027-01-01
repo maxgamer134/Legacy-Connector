@@ -25,6 +25,11 @@ public final class RendererOverrides1122 {
     /** Whether the running {@code getMouseOver} override wrote a target of its own. */
     private static boolean targeted;
 
+    /** The renderer a mod put in the place of the game's, or null. */
+    public static Object replacedRenderer() {
+        return mods;
+    }
+
     private RendererOverrides1122() {}
 
     /** {@code Minecraft.entityRenderer} was written. */

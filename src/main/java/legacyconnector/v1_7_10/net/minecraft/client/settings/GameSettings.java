@@ -209,20 +209,11 @@ public class GameSettings {
     public float mouseSensitivity;
 
     public static float mcc$get$mouseSensitivity(GameSettings s) {
-        if (!net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) return 0.5F;
-        try {
-            return modern().sensitivity().get().floatValue();
-        } catch (RuntimeException | LinkageError e) {
-            return 0.5F;
-        }
+        return (float) org.kylebeep.legacyconnector.core.client.OldOptions.sensitivity(0.5D);
     }
 
     public static void mcc$set$mouseSensitivity(GameSettings s, float v) {
-        if (!net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) return;
-        try {
-            modern().sensitivity().set((double) v);
-        } catch (RuntimeException | LinkageError ignored) {
-        }
+        org.kylebeep.legacyconnector.core.client.OldOptions.writeSensitivity(v);
     }
 
     /** Phantom: whether Y-axis mouse look is inverted. */
@@ -288,11 +279,11 @@ public class GameSettings {
     public float fovSetting;
 
     public static float mcc$get$fovSetting(GameSettings e) {
-        return !net.neoforged.fml.loading.FMLEnvironment.dist.isClient() || modern() == null ? 70.0F : modern().fov().get();
+        return (float) org.kylebeep.legacyconnector.core.client.OldOptions.fov(70.0D);
     }
 
     public static void mcc$set$fovSetting(GameSettings e, float v) {
-        if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient() && modern() != null) modern().fov().set(net.minecraft.util.Mth.clamp(Math.round(v), 30, 110));
+        org.kylebeep.legacyconnector.core.client.OldOptions.writeFov(v);
     }
 
     /** Phantom: view bobbing. */

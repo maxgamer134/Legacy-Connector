@@ -1113,6 +1113,7 @@ public final class TargetRemap {
                         else if (flag.trim().startsWith("ord=")) for (String pair : flag.trim().substring(4).split("\\+"))
                             ordinals.put(Integer.valueOf(pair.substring(0, pair.indexOf(':'))), Integer.valueOf(pair.substring(pair.indexOf(':') + 1)));
                         else if (flag.trim().equals("oldStatic")) oldStatic = true;
+                        else if (flag.trim().startsWith("kept=")) KEPT_CALLS.put(f[1] + "." + f[2] + f[3], Integer.valueOf(flag.trim().substring(5)));
                         else if (flag.trim().startsWith("unless=")) unless = flag.trim().substring(7);
                         else if (flag.trim().startsWith("ordinal=")) ordinal = Integer.valueOf(flag.trim().substring(8));
                         else if (flag.trim().matches("arg\\d+=.+")) argBack.put(Integer.valueOf(flag.trim().substring(3, flag.trim().indexOf('='))), flag.trim().substring(flag.trim().indexOf('=') + 1));
@@ -1184,7 +1185,7 @@ public final class TargetRemap {
                     METHODS.put(f[1] + "." + f[2] + f[3], row);
                     OLD_DESCS.put(row, f[3]);
                 }
-                else if (f[0].equals("A")) AT.put(f[1] + "." + f[2] + f[3], new String[] {f[4], f[5], f.length > 6 && !f[6].isEmpty() ? f[6] : f[1]});
+                else if (f[0].equals("A")) AT.put(f[1] + "." + f[2] + f[3], new String[] {f[4], f[5].equals("*") ? "" : f[5], f.length > 6 && !f[6].isEmpty() ? f[6] : f[1]});
             }
         } catch (IOException e) {
             throw new IllegalStateException(e);
@@ -1538,6 +1539,14 @@ public final class TargetRemap {
     public static synchronized String standInCall(String owner, String name, String desc) {
         load();
         return STAND_IN_CALLS.get(owner + "." + name + desc);
+    }
+
+    private static final Map<String, Integer> KEPT_CALLS = new HashMap<>();
+
+    /** The old ordinal of the one call that still has its old shape while 1.21.1 reshaped the others before it ({@code W} row, flag {@code kept=}), or null. */
+    static synchronized Integer keptCall(String owner, String name, String oldDesc) {
+        load();
+        return KEPT_CALLS.get(owner + "." + name + oldDesc);
     }
 
     /** The new "name+descriptor" of a called method an {@code @At(target)} names, or null. */
