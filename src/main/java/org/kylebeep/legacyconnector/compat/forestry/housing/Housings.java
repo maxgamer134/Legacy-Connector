@@ -265,7 +265,7 @@ public final class Housings {
         @Override public legacyconnector.v1_7_10.forestry.api.core.IErrorLogic getErrorLogic() { return Errors.legacy(modern.getErrorLogic()); }
     }
 
-    // ---- modifiers: legacy factors are multiplied in; legacy production is additive (Forestry 4.x), a speed factor of 1 + sum ----
+    // ---- modifiers: factors in both, 1 for "no change"; lifespan against aging is BeeLife's (Forestry 4's BeeHousingModifier multiplies them all, production too) ----
 
     private static final Vec3i PROBE = new Vec3i(1000, 1000, 1000);
 
@@ -283,8 +283,8 @@ public final class Housings {
                 return current * legacy.getMutationModifier(lg(genome), lg(mate), 1.0f);
             }
 
-            @Override public float modifyAging(IGenome genome, IGenome mate, float current) { return current * legacy.getLifespanModifier(lg(genome), lg(mate), 1.0f); }
-            @Override public float modifyProductionSpeed(IGenome genome, float current) { return current * (1.0f + legacy.getProductionModifier(lg(genome), 0.0f)); }
+            @Override public float modifyAging(IGenome genome, IGenome mate, float current) { return BeeLife.aging(current, legacy.getLifespanModifier(lg(genome), lg(mate), 1.0f)); }
+            @Override public float modifyProductionSpeed(IGenome genome, float current) { return current * legacy.getProductionModifier(lg(genome), 1.0f); }
             @Override public float modifyPollination(IGenome genome, float current) { return current * legacy.getFloweringModifier(lg(genome), 1.0f); }
             @Override public float modifyGeneticDecay(IGenome genome, float current) { return current * legacy.getGeneticDecay(lg(genome), 1.0f); }
             @Override public boolean isSealed() { return legacy.isSealed(); }
@@ -311,8 +311,8 @@ public final class Housings {
 
         @Override public float getTerritoryModifier(IBeeGenome g, float cur) { return cur * modern.modifyTerritory(mg(g), PROBE).getX() / 1000f; }
         @Override public float getMutationModifier(IBeeGenome g, IBeeGenome mate, float cur) { return cur * modern.modifyMutationChance(mg(g), mg(mate), null, 1.0f); }
-        @Override public float getLifespanModifier(IBeeGenome g, IBeeGenome mate, float cur) { return cur * modern.modifyAging(mg(g), mg(mate), 1.0f); }
-        @Override public float getProductionModifier(IBeeGenome g, float cur) { return cur + modern.modifyProductionSpeed(mg(g), 1.0f) - 1.0f; }
+        @Override public float getLifespanModifier(IBeeGenome g, IBeeGenome mate, float cur) { return BeeLife.lifespan(cur, modern.modifyAging(mg(g), mg(mate), 1.0f)); }
+        @Override public float getProductionModifier(IBeeGenome g, float cur) { return cur * modern.modifyProductionSpeed(mg(g), 1.0f); }
         @Override public float getFloweringModifier(IBeeGenome g, float cur) { return cur * modern.modifyPollination(mg(g), 1.0f); }
         @Override public float getGeneticDecay(IBeeGenome g, float cur) { return cur * modern.modifyGeneticDecay(mg(g), 1.0f); }
         @Override public boolean isSealed() { return modern.isSealed(); }
