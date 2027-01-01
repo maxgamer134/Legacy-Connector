@@ -1,0 +1,55 @@
+# 1.12.2: AnvilRepairEvent and ItemFishedEvent give an old mod the item itself, not a copy. A listener, registered through the old event list as a mod may do,
+# writes on both items; the written word must be on what the player holds afterwards, also after the world was closed and opened.
+mods: 1.12.2 Mantle-1.12
+world: minecraft:flat
+failures: all
+js function T(n){return Java.type(n);} var E='legacyconnector.v1_12_2.net.minecraftforge.event.entity.player.',H='legacyconnector.v1_12_2.net.minecraftforge.',IS=T('net.minecraft.world.item.ItemStack'),IT=T('net.minecraft.world.item.Items'),heard=[];
+js function on(f){var o='not run';server.executeBlocking(function(){try{o=String(f(server.overworld(),server.getPlayerList().getPlayers().get(0)));}catch(e){o='error '+e;}});log.info('ITEMEVENT '+o);return o;}
+js function cl(f){var o='not run';mc.executeBlocking(function(){try{o=String(f(mc.player));}catch(e){o='error '+e;}});log.info('ITEMEVENT '+o);return o;}
+js function write(s,w){if(s.isEmpty())return;var t=new (T('legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound'))();t.setString('word',w);s.setTagCompound(t);heard.push(w);}
+js function listen(){return on(function(){var bus=T(H+'common.MinecraftForge').EVENT_BUS,f=bus.getClass().getDeclaredField('busID');f.setAccessible(true);var id=f.getInt(bus),L=T(H+'fml.common.eventhandler.IEventListener'),P=T(H+'fml.common.eventhandler.EventPriority').NORMAL,none=T('legacyconnector.v1_12_2.net.minecraft.item.ItemStack').EMPTY;new (T(E+'AnvilRepairEvent'))(null,none,none,none).getListenerList().register(id,P,new L(function(e){write(e.getItemResult(),'anvil');}));new (T(E+'ItemFishedEvent'))(new (T('java.util.ArrayList'))(),0,null).getListenerList().register(id,P,new L(function(e){var i=e.getDrops().iterator();while(i.hasNext())write(i.next(),'caught');}));return 'listening';});}
+js function words(){return on(function(l,p){var o=[],C=T('net.minecraft.core.component.DataComponents').CUSTOM_DATA;for(var i=0;i<36;i++){var s=p.getInventory().getItem(i);if(!s.isEmpty()&&s.has(C))o.push(s.getCount()+' '+s.get(C).copyTag().getString('word'));}return 'words '+o.sort().join(', ');});}
+expect ^listening$ :: (typeof done=='undefined'?(done=listen()):done)
+cmd /gamerule doMobSpawning false
+cmd /difficulty peaceful
+cmd /fill -6 148 -6 6 149 10 minecraft:stone
+cmd /fill -6 150 -6 6 156 10 minecraft:air
+cmd /fill -2 149 3 2 149 8 minecraft:water
+cmd /gamemode survival @s
+cmd /clear @s
+cmd /xp add @s 20 levels
+cmd /tp @s 0.5 150 0.5 0 30
+slot 0
+# the anvil: paper is renamed and taken
+cmd /give @s minecraft:paper
+cmd /setblock 0 150 2 minecraft:anvil
+wait 10
+use
+wait 10
+js cl(function(p){var m=p.containerMenu;mc.gameMode.handleInventoryMouseClick(m.containerId,30,0,T('net.minecraft.world.inventory.ClickType').QUICK_MOVE,p);return m.getClass().getSimpleName();})
+wait 5
+js cl(function(p){p.containerMenu.setItemName('Friend');p.connection.send(new (T('net.minecraft.network.protocol.game.ServerboundRenameItemPacket'))('Friend'));return 'named';})
+wait 10
+js cl(function(p){mc.gameMode.handleInventoryMouseClick(p.containerMenu.containerId,2,0,T('net.minecraft.world.inventory.ClickType').PICKUP,p);return 'taken';})
+wait 5
+js cl(function(p){mc.gameMode.handleInventoryMouseClick(p.containerMenu.containerId,12,0,T('net.minecraft.world.inventory.ClickType').PICKUP,p);return 'put down';})
+wait 5
+close
+wait 5
+expect ^words 1 anvil$ :: words()
+# the catch: the line is out, a fish bites at once, the rod is drawn in
+cmd /setblock 0 150 2 minecraft:air
+cmd /item replace entity @s hotbar.0 with minecraft:fishing_rod
+cmd /tp @s 0.5 150 0.5 0 20
+wait 10
+button 1 2
+wait 50
+js on(function(l,p){if(p.fishing==null)return 'no hook';var f=T('net.minecraft.world.entity.projectile.FishingHook').class.getDeclaredField('nibble');f.setAccessible(true);f.setInt(p.fishing,200);return 'bites';})
+button 1 2
+wait 40
+expect ^heard (anvil,)+caught$ :: 'heard '+heard.join(',')
+expect ^words 1 anvil, 1 caught$ :: words()
+reload
+wait 40
+expect ^words 1 anvil, 1 caught$ :: words()
+logabsent NoSuchMethodError|AbstractMethodError

@@ -279,18 +279,21 @@ public final class ForgeEvents1122 {
         game.addListener((net.neoforged.neoforge.event.entity.player.AnvilRepairEvent e) -> {
             EntityPlayer p = player(e.getEntity());
             if (p == null) return;
-            var event = new AnvilRepairEvent(p, Stacks1122.fromModern(e.getLeft()), Stacks1122.fromModern(e.getRight()), Stacks1122.fromModern(e.getOutput()));
+            // the stacks themselves, as ContainerRepair's result slot gave them: a mod writes on the one the player takes
+            var event = new AnvilRepairEvent(p, Stacks1122.view(e.getLeft()), Stacks1122.view(e.getRight()), Stacks1122.view(e.getOutput()));
             event.setBreakChance(e.getBreakChance());
             post(event);
+            Stacks1122.flushViews();
             e.setBreakChance(event.getBreakChance());
         });
         game.addListener((net.neoforged.neoforge.event.entity.player.ItemFishedEvent e) -> {
             java.util.List<legacyconnector.v1_12_2.net.minecraft.item.ItemStack> drops = new java.util.ArrayList<>();
-            for (var s : e.getDrops()) drops.add(Stacks1122.fromModern(s));
+            for (var s : e.getDrops()) drops.add(Stacks1122.view(s)); // EntityFishHook threw the very stacks the event had
             var hook = EntityBridge1122.wrap(e.getHookEntity()) instanceof legacyconnector.v1_12_2.net.minecraft.entity.projectile.EntityFishHook h ? h : null;
             if (hook == null || hook.getAngler() == null) return;
             var event = new ItemFishedEvent(drops, e.getRodDamage(), hook);
             if (post(event)) e.setCanceled(true);
+            Stacks1122.flushViews();
             // a cancelled catch wears the rod by what the event says too
             if (event.getRodDamage() != e.getRodDamage()) e.damageRodBy(Math.max(0, event.getRodDamage()));
         });
