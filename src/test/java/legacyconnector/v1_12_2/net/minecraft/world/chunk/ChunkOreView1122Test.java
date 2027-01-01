@@ -137,6 +137,7 @@ class ChunkOreView1122Test {
         partition.setAccessible(true);
         var old = new SomeTiles();
         old.setRegistryName(new legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation("ores", "some"));
+        ((net.minecraft.core.MappedRegistry<?>) net.minecraft.core.registries.BuiltInRegistries.BLOCK).unfreeze();
         var host = new org.kylebeep.legacyconnector.v1_12_2.adapter.Legacy1122EntityBlock(old, net.minecraft.world.level.block.state.BlockBehaviour.Properties.of());
         old.mcc$modern = host;
         var meta = org.kylebeep.legacyconnector.v1_12_2.adapter.Legacy1122BlockCore.META;
