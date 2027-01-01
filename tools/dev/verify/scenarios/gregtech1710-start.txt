@@ -1,0 +1,9 @@
+# GregTech 4 with IndustrialCraft 2 (1.7.10), JEI and Jade (#919): the game starts, both mods are there, and a new world opens and runs.
+mods: 1.7.10 gregtechmod-v417.56
+mods: 1.7.10 industrialcraft-2-2.2.828-experimental
+mods: . jei-1.21.1-neoforge-19.76.1.484
+mods: . jade-15.10.6+neoforge
+world: minecraft:normal
+failures: all
+wait 200
+expect ^gregtech items \d{2,} ic2 items \d{2,}$ :: (function(){var g=0,i=0;var it=Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.keySet().iterator();while(it.hasNext()){var n=''+it.next().getNamespace();if(n.indexOf('gregtech')==0)g++;if(n=='ic2')i++;}return 'gregtech items '+g+' ic2 items '+i;})()
