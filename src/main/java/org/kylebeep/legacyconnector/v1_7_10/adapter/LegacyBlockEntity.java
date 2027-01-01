@@ -180,6 +180,11 @@ public class LegacyBlockEntity extends BlockEntity implements org.kylebeep.legac
         return tile;
     }
 
+    @Override
+    public boolean mcc$sameBlock(net.minecraft.world.level.block.Block before, net.minecraft.world.level.block.Block now) {
+        return LegacyBlockAdapter.sameFamily(before, now);
+    }
+
     /** Client: a metadata change from the server is 1.7.10's client-side setBlock, which refreshes the tile entity as on the server. */
     @Override
     public void setBlockState(BlockState state) {

@@ -2148,9 +2148,14 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
     private static void ensureGeneratedBlockEntity(net.minecraft.server.level.WorldGenRegion region, BlockPos p, BlockState state) {
         if (!state.hasBlockEntity()) return;
         var chunk = region.getChunk(p);
-        // an unfinished chunk keeps the block entity of the block that stood here before; 1.7.10 made a new one for the new block
+        // an unfinished chunk keeps the block entity of the block that stood here before; 1.7.10 made a new one for the new block: Chunk.func_150807_a
+        // called breakBlock (a BlockContainer's takes the tile entity away) and then asked shouldRefresh, which says yes for another block
         var stale = chunk.getBlockEntity(p);
-        if (stale != null && stale.getType().isValid(state) && !org.kylebeep.legacyconnector.core.LeftHost.left(stale, state)) return;
+        if (stale != null && stale.getType().isValid(state) && !org.kylebeep.legacyconnector.core.LeftHost.replaced(stale, state)) {
+            // the same block with another metadata: the tile entity made next is the one of the new metadata, and one that stays hears of it
+            if (stale instanceof org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyBlockEntity && stale.getBlockState() != state) stale.setBlockState(state);
+            return;
+        }
         if (stale != null) chunk.removeBlockEntity(p);
         var be = org.kylebeep.legacyconnector.core.SwappedTiles.make(p, state);
         if (be != null) chunk.setBlockEntity(be);

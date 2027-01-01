@@ -250,6 +250,60 @@ class TileOnGameBlock1710Test {
         assertInstanceOf(net.minecraft.world.level.block.entity.ChestBlockEntity.class, chunk.getBlockEntity(AT));
     }
 
+    /** A machine with one kind of tile entity for each metadata. */
+    public static class Machine extends legacyconnector.v1_7_10.net.minecraft.block.BlockContainer {
+        public Machine() {
+            super(legacyconnector.v1_7_10.net.minecraft.block.material.Material.rock);
+        }
+
+        @Override
+        public legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntity createNewTileEntity(World world, int meta) {
+            return meta == 0 ? new ModFurnace() : new ModDispenser();
+        }
+    }
+
+    private static Machine machine() {
+        var block = new Machine();
+        block.mcc$modern = org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyBlockAdapter.create(block).block();
+        return block;
+    }
+
+    /** {@code Chunk.func_150807_a}: a mod's block set over another one of a mod's has its own tile entity; set again with another metadata, the one of that. */
+    @Test
+    void aMachineGeneratedOverAnotherOneHasItsOwnTile() throws Exception {
+        ((net.minecraft.core.MappedRegistry<?>) BuiltInRegistries.BLOCK).unfreeze();
+        Machine first = machine(), second = machine();
+        var hosting = type.get(null);
+        type.set(null, BlockEntityType.Builder.of(LegacyBlockEntity::new, first.mcc$modern, second.mcc$modern).build(null));
+        try {
+            var region = org.kylebeep.legacyconnector.GenRegionForTests.empty().withTiles();
+            var world = World.mcc$wrap(region);
+            world.setBlock(1, 64, 2, first, 0, 2);
+            var old = assertInstanceOf(ModFurnace.class, world.getTileEntity(1, 64, 2));
+            old.mark = 9;
+            world.setBlock(1, 64, 2, second, 0, 2);
+            var now = assertInstanceOf(ModFurnace.class, world.getTileEntity(1, 64, 2));
+            org.junit.jupiter.api.Assertions.assertNotSame(old, now);
+            assertEquals(0, now.mark);
+            assertSame(second, now.getBlockType());
+            world.setBlock(1, 64, 2, second, 0, 2); // stands there already
+            assertSame(now, world.getTileEntity(1, 64, 2));
+            world.setBlock(1, 64, 2, second, 1, 2);
+            assertInstanceOf(ModDispenser.class, world.getTileEntity(1, 64, 2));
+        } finally {
+            type.set(null, hosting);
+        }
+    }
+
+    @Test
+    void aModsBlockTakesTheHostOfAnotherOneOnlyInARunningLevel() {
+        ((net.minecraft.core.MappedRegistry<?>) BuiltInRegistries.BLOCK).unfreeze();
+        var host = new LegacyBlockEntity(AT, Blocks.FURNACE.defaultBlockState());
+        var mine = machine().mcc$modern.defaultBlockState();
+        assertTrue(LeftHost.replaced(host, mine));
+        assertFalse(LeftHost.left(host, mine), "its onRemove sees to that");
+    }
+
     @Test
     void aHostCountsOnlyInItsOwnBlock() {
         var host = new LegacyBlockEntity(AT, Blocks.FURNACE.defaultBlockState());
