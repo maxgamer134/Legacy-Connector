@@ -43,7 +43,7 @@ public final class OldCommands1710 {
         var level = world != null && world.mcc$levelObject() instanceof net.minecraft.server.level.ServerLevel l ? l : server.overworld();
         var entity = sender instanceof legacyconnector.v1_7_10.net.minecraft.entity.Entity e ? e.mcc$entity() : null;
         var block = sender.getPlayerCoordinates();
-        Vec3 at = place(line, entity == null ? null : entity.position(), block);
+        Vec3 at = place(line, entity == null ? null : entity.position(), block, name -> hearer(sender, name));
         // a player typed what a command block holds
         String now = NativeCommands.downfall(atLeast == 0 && sender instanceof CommandBlockLogic ? line : translate("/" + line), raining), name = now.split(" ", 2)[0];
         boolean feedback = !(entity instanceof net.minecraft.world.entity.player.Player) || level.getGameRules().getBoolean(net.minecraft.world.level.GameRules.RULE_SENDCOMMANDFEEDBACK);
@@ -65,9 +65,24 @@ public final class OldCommands1710 {
     /** Commands that counted {@code ~} from the sender's block ({@code getPlayerCoordinates}); the others, like tp, from where an entity is. */
     private static final java.util.Set<String> BY_BLOCK = java.util.Set.of("setblock", "testforblock", "playsound", "spawnpoint", "setworldspawn");
 
-    /** Where the line counts from. {@code summon} went from the middle of the block. */
-    static Vec3 place(String line, Vec3 entity, legacyconnector.v1_7_10.net.minecraft.util.ChunkCoordinates block) {
-        String name = line.split(" ", 2)[0];
+    /** The block of the one player a command names; null when there is none, and the command says so itself. */
+    private static legacyconnector.v1_7_10.net.minecraft.util.ChunkCoordinates hearer(ICommandSender sender, String name) {
+        try {
+            return legacyconnector.v1_7_10.net.minecraft.command.CommandBase.getPlayer(sender, name).getPlayerCoordinates();
+        } catch (legacyconnector.v1_7_10.net.minecraft.command.CommandException e) {
+            return null;
+        }
+    }
+
+    /** Where the line counts from. {@code summon} went from the middle of the block, {@code playsound} from the block of the player who hears it. */
+    static Vec3 place(String line, Vec3 entity, legacyconnector.v1_7_10.net.minecraft.util.ChunkCoordinates block,
+            java.util.function.Function<String, legacyconnector.v1_7_10.net.minecraft.util.ChunkCoordinates> players) {
+        String[] words = line.trim().split(" +");
+        String name = words[0];
+        if (name.equals("playsound") && words.length > 2) {
+            var hears = players.apply(words[2]);
+            if (hears != null) return new Vec3(hears.posX, hears.posY, hears.posZ);
+        }
         if (block != null && BY_BLOCK.contains(name)) return new Vec3(block.posX, block.posY, block.posZ);
         if (entity != null && (block == null || !name.equals("summon"))) return entity;
         return block == null ? Vec3.ZERO : new Vec3(block.posX + 0.5D, block.posY, block.posZ + 0.5D);

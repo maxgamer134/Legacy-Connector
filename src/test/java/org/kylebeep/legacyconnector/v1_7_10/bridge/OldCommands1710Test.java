@@ -42,12 +42,26 @@ class OldCommands1710Test {
         var entity = new net.minecraft.world.phys.Vec3(10.7, 64.5, -3.2);
         var block = new legacyconnector.v1_7_10.net.minecraft.util.ChunkCoordinates(20, 70, -9);
         for (String line : new String[] {"setblock ~ ~1 ~ stone", "testforblock ~ ~ ~ stone", "playsound random.pop @a", "spawnpoint", "setworldspawn"}) {
-            assertEquals(new net.minecraft.world.phys.Vec3(20, 70, -9), OldCommands1710.place(line, entity, block), line);
+            assertEquals(new net.minecraft.world.phys.Vec3(20, 70, -9), OldCommands1710.place(line, entity, block, name -> null), line);
         }
-        assertEquals(new net.minecraft.world.phys.Vec3(20.5, 70, -8.5), OldCommands1710.place("summon Pig", entity, block));
-        assertEquals(entity, OldCommands1710.place("tp ~ ~5 ~", entity, block));
-        assertEquals(entity, OldCommands1710.place("setblock ~ ~ ~ stone", entity, null));
-        assertEquals(new net.minecraft.world.phys.Vec3(20.5, 70, -8.5), OldCommands1710.place("say hi", null, block));
+        assertEquals(new net.minecraft.world.phys.Vec3(20.5, 70, -8.5), OldCommands1710.place("summon Pig", entity, block, name -> null));
+        assertEquals(entity, OldCommands1710.place("tp ~ ~5 ~", entity, block, name -> null));
+        assertEquals(entity, OldCommands1710.place("setblock ~ ~ ~ stone", entity, null, name -> null));
+        assertEquals(new net.minecraft.world.phys.Vec3(20.5, 70, -8.5), OldCommands1710.place("say hi", null, block, name -> null));
+    }
+
+    /** CommandPlaySound takes getPlayerCoordinates of the player it names, with and without numbers behind it. */
+    @Test
+    void aSoundCountsFromTheOneWhoHearsIt() {
+        var entity = new net.minecraft.world.phys.Vec3(10.7, 64.5, -3.2);
+        var block = new legacyconnector.v1_7_10.net.minecraft.util.ChunkCoordinates(20, 70, -9);
+        java.util.function.Function<String, legacyconnector.v1_7_10.net.minecraft.util.ChunkCoordinates> players =
+                name -> name.equals("Other") ? new legacyconnector.v1_7_10.net.minecraft.util.ChunkCoordinates(-300, 12, 5) : null;
+        for (String line : new String[] {"playsound random.pop Other", "playsound random.pop Other ~ ~1 ~", "playsound  random.pop  Other 1 2 3"}) {
+            assertEquals(new net.minecraft.world.phys.Vec3(-300, 12, 5), OldCommands1710.place(line, entity, block, players), line);
+        }
+        assertEquals(new net.minecraft.world.phys.Vec3(20, 70, -9), OldCommands1710.place("playsound random.pop Nobody ~ ~ ~", entity, block, players));
+        assertEquals(new net.minecraft.world.phys.Vec3(20, 70, -9), OldCommands1710.place("setblock ~ ~ Other stone", entity, block, players));
     }
 
     private String now(String old) {
