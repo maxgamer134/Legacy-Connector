@@ -12,7 +12,6 @@ import java.util.Set;
 import java.util.UUID;
 import legacyconnector.v1_12_2.net.minecraft.init.Blocks;
 import legacyconnector.v1_12_2.net.minecraft.world.World;
-import legacyconnector.v1_12_2.net.minecraft.world.WorldServer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.server.MinecraftServer;
@@ -156,7 +155,7 @@ class TileTickReads1122Test {
         Allocated.set(level, Level.class, "dimensionTypeRegistration", Holder.direct(new DimensionType(OptionalLong.empty(), true, false, false, true, 1.0, true, false, -64, 384,
                 384, net.minecraft.tags.BlockTags.INFINIBURN_OVERWORLD, net.minecraft.world.level.dimension.BuiltinDimensionTypes.OVERWORLD_EFFECTS, 0.0F,
                 new DimensionType.MonsterSettings(false, true, ConstantInt.of(0), 0))));
-        world = new WorldServer(level) {};
+        world = new World(level) {};
         tile = new EdgeReader1122();
         tile.setWorld(world);
         host = Allocated.of(Legacy1122BlockEntity.class);
