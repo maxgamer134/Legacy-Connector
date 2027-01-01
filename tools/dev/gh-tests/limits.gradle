@@ -1,0 +1,7 @@
+// No test may wait without an end: four minutes for a test method, 25 for a test task; then it fails.
+allprojects {
+    tasks.withType(Test).configureEach {
+        systemProperty 'junit.jupiter.execution.timeout.testable.method.default', '240 s'
+        timeout = java.time.Duration.ofMinutes(25)
+    }
+}

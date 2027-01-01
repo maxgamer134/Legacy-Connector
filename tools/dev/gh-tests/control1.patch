@@ -1,0 +1,13 @@
+diff --git a/src/main/java/legacyconnector/v1_20_1/net/minecraftforge/network/simple/SimpleChannel.java b/src/main/java/legacyconnector/v1_20_1/net/minecraftforge/network/simple/SimpleChannel.java
+index 04bb1f6b7e..20e9d2a9ee 100644
+--- a/src/main/java/legacyconnector/v1_20_1/net/minecraftforge/network/simple/SimpleChannel.java
++++ b/src/main/java/legacyconnector/v1_20_1/net/minecraftforge/network/simple/SimpleChannel.java
+@@ -387,7 +387,7 @@ public class SimpleChannel {
+      * over the memory connection of single player is read on the game's thread, just before its handler.
+      */
+     void arrive(Payload payload, IPayloadContext ctx) {
+-        if (!payload.unread) {
++        if (true) {
+             ctx.enqueueWork(() -> handle(payload, ctx));
+             return;
+         }

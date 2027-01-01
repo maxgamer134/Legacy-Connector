@@ -1,0 +1,33 @@
+{
+ "main": [
+  "*SimpleChannelReadThreadTest",
+  "*SimpleChannelDirectionTest",
+  "*SimpleChannelDuplicateTest",
+  "*SimpleChannelEncodeOnceTest",
+  "*SimpleChannelFailureReportTest",
+  "*SimpleChannelLoginTest",
+  "*SimpleChannelOrderTest",
+  "*SimpleChannelVanillaPacketTest",
+  "*LoginExchange1201Test",
+  "*ChannelIds1201Test",
+  "*ConnectionData1201Test",
+  "*NetworkInstance1201Test",
+  "*LegacyLibChannelTest",
+  "*RepeatedEntry1201Test"
+ ],
+ "loader": [
+  "*DataCalls1201Test",
+  "*RegistryRows1201Test",
+  "*Mc1201TablesAuditTest"
+ ],
+ "controls": [
+  {
+   "name": "readthread",
+   "patch": "tools/dev/gh-tests/control1.patch",
+   "main": [
+    "*SimpleChannelReadThreadTest"
+   ],
+   "loader": []
+  }
+ ]
+}
