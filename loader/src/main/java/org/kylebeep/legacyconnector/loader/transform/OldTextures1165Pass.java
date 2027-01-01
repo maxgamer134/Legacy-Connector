@@ -1,5 +1,6 @@
 package org.kylebeep.legacyconnector.loader.transform;
 
+import java.util.Set;
 import java.util.regex.Pattern;
 import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.tree.AbstractInsnNode;
@@ -10,10 +11,11 @@ import org.objectweb.asm.tree.MethodNode;
 /**
  * Forward stage A1 (1.16.5): the calls that make, fill, copy or set up a texture go through {@code OldGlTextures}, which has LWJGL's signatures. 1.16.5 ran on
  * GL 2.1's pipeline: an image could be luminance or alpha alone, {@code GL_GENERATE_MIPMAP} made the smaller ones, {@code GL_CLAMP} was a wrap mode and a depth
- * read (D,D,D,1). The core profile refuses or changes each. A function of GL 1.1 is found in every later class of LWJGL, so the class a mod names says nothing.
+ * read (D,D,D,1). The core profile refuses or changes each. Hints, the polygon mode and the choice of a buffer go through {@code OldGlState} the same way. A function of GL 1.1 is found in every later class of LWJGL, so the class a mod names says nothing.
  */
 final class OldTextures1165Pass {
-    static final String HELPER = "org/kylebeep/legacyconnector/core/glsl/OldGlTextures";
+    static final String HELPER = "org/kylebeep/legacyconnector/core/glsl/OldGlTextures", STATE_HELPER = "org/kylebeep/legacyconnector/core/glsl/OldGlState";
+    private static final Set<String> SETTINGS = Set.of("glHint(II)V", "glPolygonMode(II)V", "glReadBuffer(I)V", "glDrawBuffer(I)V");
     private static final Pattern OWNER = Pattern.compile("org/lwjgl/opengl/GL[1-4][0-6]C?");
     private static final Pattern NAME = Pattern.compile("gl((Copy)?Tex(Sub)?Image[123]D|TexParameter(i|f|iv|fv))");
     private static final String STATE = "com/mojang/blaze3d/platform/GlStateManager", SYSTEM = "com/mojang/blaze3d/systems/RenderSystem";
@@ -40,6 +42,11 @@ final class OldTextures1165Pass {
         for (MethodNode m : node.methods) {
             for (AbstractInsnNode in : m.instructions) {
                 if (!(in instanceof MethodInsnNode call)) continue;
+                if (call.getOpcode() == Opcodes.INVOKESTATIC && OWNER.matcher(call.owner).matches() && SETTINGS.contains(call.name + call.desc)) {
+                    call.owner = STATE_HELPER;
+                    n++;
+                    continue;
+                }
                 String name = helper(call);
                 if (name == null) continue;
                 call.owner = HELPER;

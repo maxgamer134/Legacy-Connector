@@ -18,7 +18,7 @@ class OldTextures1165PassTest {
         int n = OldTextures1165Pass.apply(node);
         MethodInsnNode call = (MethodInsnNode) m.instructions.getFirst();
         assertEquals(desc, call.desc);
-        assertEquals(n == 1, call.owner.equals(OldTextures1165Pass.HELPER));
+        assertEquals(n == 1, call.owner.equals(name.contains("Tex") || name.contains("tex") ? OldTextures1165Pass.HELPER : OldTextures1165Pass.STATE_HELPER));
         return n == 0 ? null : call.name;
     }
 
@@ -37,6 +37,15 @@ class OldTextures1165PassTest {
         assertEquals("glTexParameteri", sent("com/mojang/blaze3d/systems/RenderSystem", "texParameter", "(III)V"));
         assertEquals("glTexParameterf", sent("com/mojang/blaze3d/platform/GlStateManager", "_texParameter", "(IIF)V"));
         assertEquals("glTexImage2D", sent("com/mojang/blaze3d/platform/GlStateManager", "_texImage2D", "(IIIIIIIILjava/nio/IntBuffer;)V"));
+    }
+
+    @Test
+    void settingsGoToTheirs() {
+        assertEquals("glHint", sent("org/lwjgl/opengl/GL11", "glHint", "(II)V"));
+        assertEquals("glDrawBuffer", sent("org/lwjgl/opengl/GL30", "glDrawBuffer", "(I)V"));
+        assertEquals("glReadBuffer", sent("org/lwjgl/opengl/GL11C", "glReadBuffer", "(I)V"));
+        assertEquals("glPolygonMode", sent("org/lwjgl/opengl/GL20C", "glPolygonMode", "(II)V"));
+        assertEquals(null, sent("org/lwjgl/opengl/GL20", "glDrawBuffers", "([I)V"));
     }
 
     @Test
