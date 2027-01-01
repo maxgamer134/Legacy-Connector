@@ -6,7 +6,7 @@ R12 = (function () {
         server.executeBlocking(function () {
             try {
                 var i = server.overworld().getAllEntities().iterator();
-                while (i.hasNext()) { var e = i.next(); if (('' + e.getType()).indexOf('rats') >= 0) { r = '' + f(e); break; } }
+                while (i.hasNext()) { var e = i.next(); if (('' + e.getType()).indexOf('rats') >= 0 && e.getTags().contains('mine')) { // others live in the world's villages r = '' + f(e); break; } }
             } catch (x) { r = 'error ' + x; }
         });
         log.info('R12 ' + r);
