@@ -26,7 +26,7 @@ cmd /setblock 4 149 4 minecraft:comparator[facing=north]
 cmd /setblock 4 149 5 minecraft:redstone_lamp
 wait 40
 expect ^MOD true$ :: 'MOD '+Java.type('legacyconnector.v1_12_2.net.minecraftforge.fml.common.Loader').isModLoaded('quark')
-js P=Java.type('net.minecraft.core.BlockPos');at=function(x,z){return server.overworld().getBlockState(new P(x,149,z))};sig=function(x){return server.overworld().getBlockEntity(new P(x,149,4)).getOutputSignal()+(String(at(x,5)).indexOf('lit=true')>=0?' lit':' dark')}; 'ready'
+js P=Java.type('net.minecraft.core.BlockPos');at=function(x,z){return server.overworld().getBlockState(new P(x,149,z))};sig=function(x){var got=['none'];server.executeBlocking(function(){var c=server.overworld().getBlockEntity(new P(x,149,4));if(c!=null)got[0]=c.getOutputSignal();});return got[0]+(String(at(x,5)).indexOf('lit=true')>=0?' lit':' dark')}; 'ready'
 js own=function(id){var s=Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.get(Java.type('net.minecraft.resources.ResourceLocation').parse(id));return Java.type('vazkii.quark.decoration.feature.ColoredFlowerPots').getFlowerComparatorPower(Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122').fromModern(new (Java.type('net.minecraft.world.item.ItemStack'))(s)))}; 'ready'
 # the numbers of the mod's own list
 expect ^OWN poppy [1-9]\d* cactus 15 glowshroom [1-9]\d*$ :: 'OWN poppy '+own('minecraft:poppy')+' cactus '+own('minecraft:cactus')+' glowshroom '+own('quark:glowshroom')
@@ -56,7 +56,7 @@ wait 20
 shot quark1122-pot-signals-row
 reload
 wait 20
-js P=Java.type('net.minecraft.core.BlockPos');at=function(x,z){return server.overworld().getBlockState(new P(x,149,z))};sig=function(x){return server.overworld().getBlockEntity(new P(x,149,4)).getOutputSignal()+(String(at(x,5)).indexOf('lit=true')>=0?' lit':' dark')}; 'ready'
+js P=Java.type('net.minecraft.core.BlockPos');at=function(x,z){return server.overworld().getBlockState(new P(x,149,z))};sig=function(x){var got=['none'];server.executeBlocking(function(){var c=server.overworld().getBlockEntity(new P(x,149,4));if(c!=null)got[0]=c.getOutputSignal();});return got[0]+(String(at(x,5)).indexOf('lit=true')>=0?' lit':' dark')}; 'ready'
 expect ^AFTER 15 lit 0 dark$ :: 'AFTER '+sig(0)+' '+sig(4)
 # the plant is taken out again: no signal
 cmd /tp @s 1.0 149 0.5 0 40

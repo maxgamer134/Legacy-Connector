@@ -184,7 +184,7 @@
                     for (var n = 0; n < slots; n++) {
                         var stack = inside.getStackInSlot(n);
                         if (stack == null) continue;
-                        var modern = stack.mcc$modern(), id = String(Items.getKey(modern.getItem()));
+                        var modern = stack.mcc$modern ? stack.mcc$modern() : Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122').toModern(stack), id = String(Items.getKey(modern.getItem()));
                         if (!modern.isEmpty()) count[id] = (count[id] || 0) + modern.getCount();
                     }
                     out.push('grave ' + i + ' ' + j + ' ' + k + ' ' + ids.map(function (id) { return id.split(':')[1] + ' ' + (count[id] || 0); }).join(' '));

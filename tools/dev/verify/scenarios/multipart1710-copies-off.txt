@@ -26,23 +26,28 @@ wait 20
 js var gM=Java.type('codechicken.microblock.ItemMicroPart');server.executeBlocking(function(){var inv=server.getPlayerList().getPlayers().get(0).getInventory();['etfuturum:concrete_5','etfuturum:concrete_14','etfuturum:deepslate','etfuturum:purpur_block','etfuturum:blue_ice'].forEach(function(n,i){inv.setItem(i,gM.create(4,n).mcc$modern());});}); 'given'
 wait 20
 slot 0
-wait 5
+cmd /tp @s -1.5 101 1.5 0 39
+wait 10
 useat -2 100 3
 wait 10
 slot 1
-wait 5
+cmd /tp @s -0.5 101 1.5 0 39
+wait 10
 useat -1 100 3
 wait 10
 slot 2
-wait 5
+cmd /tp @s 0.5 101 1.5 0 39
+wait 10
 useat 0 100 3
 wait 10
 slot 3
-wait 5
+cmd /tp @s 1.5 101 1.5 0 39
+wait 10
 useat 1 100 3
 wait 10
 slot 4
-wait 5
+cmd /tp @s 2.5 101 1.5 0 39
+wait 10
 useat 2 100 3
 wait 10
 expect ^PLACED 1 etfuturum:concrete_5 1 etfuturum:concrete_14 1 etfuturum:deepslate 1 etfuturum:purpur_block 1 etfuturum:blue_ice$ :: 'PLACED '+[-2,-1,0,1,2].map(part).join(' ')
