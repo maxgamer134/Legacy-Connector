@@ -358,6 +358,11 @@ public final class Client1122 {
         return present;
     }
 
+    /** The third-person distance in a frame: on the way from the one a mod wrote ({@code thirdPersonDistancePrev}) to the normal one. */
+    public static float thirdPersonDistance(float normal, float partialTick) {
+        return present() ? legacyconnector.v1_12_2.net.minecraft.client.renderer.EntityRenderer.mcc$instance().mcc$thirdPersonDistance(normal, partialTick) : normal;
+    }
+
     private static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
         org.kylebeep.legacyconnector.core.client.ReplacedSignRenderer.add(new SignRenderer1122());
         if (TileEntityBridge1122.type() != null) event.registerBlockEntityRenderer(TileEntityBridge1122.type(), ctx -> new LegacyBlockEntityRenderer1122());

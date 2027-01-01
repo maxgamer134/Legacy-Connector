@@ -1290,7 +1290,10 @@ public final class ClientEvents1122 {
     }
 
     private static void onCamera(net.neoforged.neoforge.client.event.ViewportEvent.ComputeCameraAngles e) {
-        if (!wants(EntityViewRenderEvent.CameraSetup.class)) return;
+        if (wants(EntityViewRenderEvent.CameraSetup.class)) org.kylebeep.legacyconnector.core.client.OldCameraAngles.atOnce(e, () -> answerCamera(e));
+    }
+
+    private static void answerCamera(net.neoforged.neoforge.client.event.ViewportEvent.ComputeCameraAngles e) {
         var entity = EntityBridge1122.wrap(e.getCamera().getEntity());
         if (entity == null) return;
         var legacy = new EntityViewRenderEvent.CameraSetup(entityRenderer(), entity, stateAt(e.getCamera()), e.getPartialTick(), oldYaw(e.getYaw()), e.getPitch(),

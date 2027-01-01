@@ -1,0 +1,107 @@
+# 1.12.2 posted CameraSetup in EntityRenderer.orientCamera after the pull back of the third person, but the three turns by its answer were the last calls and acted on the world first:
+# a shaken view swings round the player, and from the front it is turned round with the view. In bed the answer turned the view off the bed's angle.
+# CameraOverhaul Vintage 2.0.6.3 answers the event every frame and shakes the view. Every drawn frame compares the camera's place and turn with the old calls multiplied out in their order, from the entity's angles and the mod's answer.
+# The last part writes EntityRenderer.thirdPersonDistancePrev each frame, as a mod does by reflection: distance = written + (4 - written) * partialTicks.
+failures: all
+mods: 1.12.2 cameraoverhaul-v2.0.6.3-vintage
+world: minecraft:flat
+player: falls
+wait 80
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /gamerule playersSleepingPercentage 101
+cmd /difficulty peaceful
+cmd /time set 18000
+cmd /weather clear
+cmd /gamemode survival
+cmd /kill @e[type=!minecraft:player]
+cmd /fill -3 -61 -3 3 -61 4 minecraft:stone
+cmd /setblock -1 -60 2 minecraft:red_bed[facing=west,part=head]
+cmd /setblock 0 -60 2 minecraft:red_bed[facing=west,part=foot]
+cmd /effect give @s minecraft:night_vision infinite 0 true
+js mc.options.pauseOnLostFocus=false; CT=Java.type('net.minecraft.client.CameraType'); lcView=function(v){mc.options.setCameraType(v==0?CT.FIRST_PERSON:v==1?CT.THIRD_PERSON_BACK:CT.THIRD_PERSON_FRONT);return 'view '+v;}; lcType=function(c){for(var n of ['','legacyconnector_relocated.v1_12_2.'])try{return Java.type(n+c);}catch(e){}return null;}; SH=lcType('ua.myxazaur.cameraoverhaul.camera.ScreenShakes'); lcShake=function(s){mc.executeBlocking(function(){var t=SH.createDirect();t.trauma=1;t.lengthInSeconds=s;});return 'shaken';}; SH==null?'no mod':'mod'
+js M4=Java.type('org.joml.Matrix4f'); M3=Java.type('org.joml.Matrix3f'); V3=Java.type('org.joml.Vector3f'); rad=function(d){return d*Math.PI/180;}; old=function(v,bed,y,p,ny,np,nr,d){var m=new M4();if(bed!=null)m.rotateY(rad(bed)).rotateY(rad(-(y+180))).rotateX(rad(-p));var q=v==2?p+180:p;if(v==2)m.rotateY(rad(180));if(v>0)m.rotateX(rad(p-q)).translate(0,0,-d).rotateX(rad(q-p));return m.rotateZ(rad(nr)).rotateX(rad(np)).rotateY(rad(ny+180));}; 'the old calls'
+js lcErr=null; written=0; ask=null; lcZero=function(){n=0;offTurn=0;offPlace=0;most=0;minD=99;maxD=0;}; lcZero(); ER=Java.type('legacyconnector.v1_12_2.net.minecraft.client.renderer.EntityRenderer'); fPrev=ER.class.getDeclaredField('thirdPersonDistancePrev'); fPrev.setAccessible(true); BUS=Java.type('net.neoforged.neoforge.common.NeoForge').EVENT_BUS; Con=Java.type('java.util.function.Consumer'); PR=Java.type('net.neoforged.bus.api.EventPriority'); 'measure'
+js BUS.addListener(Java.type('net.neoforged.neoforge.client.event.RenderFrameEvent$Pre').class,new Con({accept:function(e){try{if(written>0)fPrev.setFloat(ER['mcc$instance'](),written);}catch(x){lcErr=x;}}})); BUS.addListener(PR.LOWEST,Java.type('net.neoforged.neoforge.client.event.ViewportEvent$ComputeCameraAngles').class,new Con({accept:function(e){ask={y:e.getYaw(),p:e.getPitch(),r:e.getRoll(),t:e.getPartialTick()};}})); 'asked'
+js BUS.addListener(Java.type('net.neoforged.neoforge.client.event.RenderLevelStageEvent').class,new Con({accept:function(e){try{if(ask==null||String(e.getStage()).indexOf('after_level')<0)return;var c=mc.gameRenderer.getMainCamera(),p=mc.player,t=ask.t,y=p.getViewYRot(t),x=p.getViewXRot(t),o=mc.options.getCameraType(),v=o==CT.FIRST_PERSON?0:o==CT.THIRD_PERSON_BACK?1:2,d=written>0?written+(4-written)*t:4,b=p.isSleeping()?p.getBedOrientation().toYRot():null,m=old(v,b,y,x,ask.y,ask.p,ask.r,d),r=new M3(m),s=new M3().rotation(c.rotation()).transpose();for(var i=0;i<3;i++)for(var j=0;j<3;j++)offTurn=Math.max(offTurn,Math.abs(r.get(i,j)-s.get(i,j)));most=Math.max(most,Math.abs(ask.y-y)+Math.abs(ask.p-x)+Math.abs(ask.r));if(b==null){var w=new M4(m).invert().transformPosition(new V3()),q=c.getPosition(),eye=p.getEyePosition(t),dx=q.x-eye.x,dy=q.y-eye.y,dz=q.z-eye.z,l=Math.sqrt(dx*dx+dy*dy+dz*dz);offPlace=Math.max(offPlace,Math.abs(w.x-dx),Math.abs(w.y-dy),Math.abs(w.z-dz));minD=Math.min(minD,l);maxD=Math.max(maxD,l);}n++;}catch(z){lcErr=z;}}})); 'compared'
+js lcSay=function(w){var a=w+' shaken '+(most>1)+' turned as the old calls '+(n>10&&offTurn<0.001)+' placed as the old calls '+(n>10&&offPlace<0.005)+' (frames '+n+', answer up to '+most.toFixed(2)+' degrees, off '+offTurn.toFixed(5)+' '+offPlace.toFixed(5)+', distance '+minD.toFixed(2)+' to '+maxD.toFixed(2)+')';log.info('VIEWSHAKE '+a);return a;}; 'say'
+cmd /tp @s 0.5 -60 0.5 0 12
+wait 20
+js lcView(1)
+wait 5
+js lcShake(4); lcZero(); 'shake'
+wait 15
+shot view-shake-1122-behind
+wait 20
+expect ^behind shaken true turned as the old calls true placed as the old calls true :: lcSay('behind')
+js lcView(2)
+wait 5
+js lcShake(4); lcZero(); 'shake'
+wait 15
+shot view-shake-1122-front
+wait 20
+expect ^front shaken true turned as the old calls true placed as the old calls true :: lcSay('front')
+js lcView(1); mc.player.setXRot(0); mc.player.xRotO=0; 'level'
+js written=9; 'nine blocks written'
+wait 10
+js lcShake(4); lcZero(); 'shake'
+wait 30
+shot view-shake-1122-written
+expect ^written distance: shaken true turned as the old calls true placed as the old calls true :: lcSay('written distance:')
+expect ^written distance seen true$ :: 'written distance seen '+(maxD>6)
+js written=0; 'nothing written'
+wait 10
+js lcZero(); 'again'
+wait 15
+expect ^four blocks again true$ :: 'four blocks again '+(n>5&&Math.abs(maxD-4)<0.01&&Math.abs(minD-4)<0.01)
+js lcView(0)
+cmd /tp @s 0.5 -60 0.5 0 30
+wait 10
+js lcShake(3); lcZero(); 'shake'
+wait 30
+expect ^own eyes shaken true turned as the old calls true placed as the old calls true :: lcSay('own eyes')
+wait 60
+cmd /tp @s 0.5 -60 0.5 0 30
+wait 10
+use
+wait 40
+js lcShake(4); lcZero(); 'shake'
+wait 15
+shot view-shake-1122-bed
+wait 20
+expect ^asleep true$ :: 'asleep '+mc.player.isSleeping()
+expect ^in bed shaken true turned as the old calls true :: lcSay('in bed')
+js if(mc.screen!=null)mc.screen.onClose(); 'up'
+wait 20
+expect ^asleep false$ :: 'asleep '+mc.player.isSleeping()
+reload
+wait 80
+cmd /time set 18000
+cmd /tp @s 0.5 -60 0.5 0 12
+wait 20
+js lcView(1)
+wait 5
+js lcShake(4); lcZero(); 'shake'
+wait 35
+expect ^reopened, behind shaken true turned as the old calls true placed as the old calls true :: lcSay('reopened, behind')
+js lcView(2)
+wait 5
+js lcShake(4); lcZero(); 'shake'
+wait 15
+shot view-shake-1122-reopened
+wait 20
+expect ^reopened, front shaken true turned as the old calls true placed as the old calls true :: lcSay('reopened, front')
+js lcView(0)
+wait 60
+cmd /tp @s 0.5 -60 0.5 0 30
+wait 10
+use
+wait 40
+js lcShake(4); lcZero(); 'shake'
+wait 35
+expect ^reopened, in bed shaken true turned as the old calls true :: lcSay('reopened, in bed')
+js if(mc.screen!=null)mc.screen.onClose(); 'up'
+wait 20
+expect ^error null$ :: 'error '+lcErr
+logabsent (NoSuchMethodError|MixinApplyError|InvalidInjectionException)

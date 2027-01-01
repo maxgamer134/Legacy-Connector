@@ -4,13 +4,20 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 import net.minecraft.client.Camera;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.LivingEntity;
 import net.neoforged.neoforge.client.event.ViewportEvent;
+import org.joml.Matrix3f;
+import org.joml.Vector3f;
 
 /**
- * When an old mod is asked for the camera's angles. Forge (1.13.2 to 1.20.1) posted the event in {@code GameRenderer.renderLevel}, after the camera was placed:
+ * When an old mod is asked for the camera's angles. Forge (1.14.4 to 1.20.1) posted the event in {@code GameRenderer.renderLevel}, after the camera was placed:
  * the event had the angles the view really got (turned round in front of the player, along the bed of a sleeping one), and a mod's answer turned the view on
  * the spot. NeoForge posts it while the camera is set up, before it is pulled back from the player: the same answer moved the camera round the player, came
  * out mirrored from the front and was lost in bed. Listeners of old mods wait until the camera stands; today's mods are asked when NeoForge asks them.
+ * <p>Up to 1.13.2 {@code orientCamera} posted it with the angles of the entity, and its three turns were the last calls before the eye height, so they acted
+ * on the world before the pull back did: the answer moves the view round the player and is mirrored from the front, just as NeoForge's event does it. Those
+ * mods are asked at once; only in bed, where today's camera forgets the answer, it is added afterwards ({@link #atOnce}).</p>
  */
 public final class OldCameraAngles {
     private static List<Consumer<ViewportEvent.ComputeCameraAngles>> waiting;
@@ -35,6 +42,42 @@ public final class OldCameraAngles {
         if (waiting == null) return false;
         waiting.add(listener);
         return true;
+    }
+
+    /** The listener of a mod up to 1.12.2: asked now, and its answer kept for a viewer who lies in bed and looks out of his own eyes. */
+    public static void atOnce(ViewportEvent.ComputeCameraAngles event, Runnable listener) {
+        float yaw = event.getYaw(), pitch = event.getPitch(), roll = event.getRoll();
+        listener.run();
+        Camera camera = event.getCamera();
+        if (waiting == null || camera.isDetached() || !(camera.getEntity() instanceof LivingEntity viewer) || !viewer.isSleeping()) return;
+        float newYaw = event.getYaw(), newPitch = event.getPitch(), newRoll = event.getRoll();
+        if (newYaw == yaw && newPitch == pitch && newRoll == roll) return;
+        waiting.add(placed -> {
+            Vector3f angles = inBed(view(placed.getYaw(), placed.getPitch(), placed.getRoll()), view(yaw, pitch, roll), view(newYaw, newPitch, newRoll));
+            placed.setYaw(angles.x);
+            placed.setPitch(angles.y);
+            placed.setRoll(angles.z);
+        });
+    }
+
+    /** The turn of the world for a view: roll, pitch, and the yaw half a turn on, in the order of the old calls. */
+    static Matrix3f view(float yaw, float pitch, float roll) {
+        return new Matrix3f().rotateZ(radians(roll)).rotateX(radians(pitch)).rotateY(radians(yaw + 180.0F));
+    }
+
+    /**
+     * {@code orientCamera} turned a sleeper's view along the bed, took the entity's own yaw and pitch back and then turned by the event's: along the bed when
+     * the mod changed nothing, else off it by the change. Yaw, pitch and roll of that view.
+     */
+    static Vector3f inBed(Matrix3f bed, Matrix3f asked, Matrix3f answered) {
+        Matrix3f m = new Matrix3f(bed).mul(new Matrix3f(asked).transpose()).mul(answered); // m<column><row>
+        float pitch = (float) Math.toDegrees(Math.asin(Math.max(-1.0F, Math.min(1.0F, m.m12()))));
+        return new Vector3f(Mth.wrapDegrees((float) Math.toDegrees(Math.atan2(-m.m02(), m.m22())) - 180.0F), pitch,
+                (float) Math.toDegrees(Math.atan2(-m.m10(), m.m11())));
+    }
+
+    private static float radians(float degrees) {
+        return (float) Math.toRadians(degrees);
     }
 
     /** The angles after the waiting listeners, or null when there are none. */
