@@ -1,0 +1,5 @@
+{"suite": "taxfree1165-rename",
+ "jars": [
+  {"line": ["1.16.5", "TaxFreeLevels-1.3.5-forge-1.16.5"], "file": "TaxFreeLevels-1.3.5-forge-1.16.5.jar", "project": "jCBrrLTs", "version": "hTA88KZf", "size": 38233, "sha1": "a4f9c540f834debc969e3c6ebc807c8afdd5b4d2", "sha512": "f4eb2df5ebcabe94c71eee7ba4b0a4f7b0df3bc33d8a91382bf6bfa6404ca49e3b2b462bf674e8ed14e107325c55d97d21e4972fc331c33c1c401aae985e3b15", "url": "https://cdn.modrinth.com/data/jCBrrLTs/versions/hTA88KZf/TaxFreeLevels-1.3.5-forge-1.16.5.jar"}
+ ],
+ "missing": []}

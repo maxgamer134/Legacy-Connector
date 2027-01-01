@@ -1,0 +1,37 @@
+# Row 34 (start S), aed1a9ae92 and 64874c4ff2 (head 94962f51c0): a right click a 1.7.10 mod sends itself reaches the server, and the fireworks
+# recipe is the original's. The scene sends the packet through NetHandlerPlayClient.addToSendQueue, as a mod's client code does.
+# Original (m1710.jar): NetHandlerPlayServer.processPlayerBlockPlacement takes side 255 as a use of the held item in the air (tryUseItem), any
+# other side as a click on that block. RecipeFireworks.matches: every damage of the dye item is a dye (ItemDye.dyeColors[damage & 15], an ink
+# sac is 1973019, bone meal 15790320); paper and gunpowder make ONE rocket; a star takes one gunpowder and dyes.
+# Iron Chest is only there so that the 1.7.10 layer runs (pinned: tools/dev/verify/jars/curseforge.txt, 2230908).
+# Control: aed1a9ae92 taken back: BLOCK says air, AIR says minecraft:map. 64874c4ff2 taken back: INK says false, ROCKET says count 3.
+failures: all
+mods: 1.7.10 ironchest-1.7.10-6.0.62.742-universal
+world: minecraft:flat
+wait 40
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule sendCommandFeedback false
+cmd /time set noon
+cmd /gamemode survival @s
+cmd /fill -4 148 -4 4 148 4 minecraft:stone
+cmd /fill -4 149 -4 4 153 4 minecraft:air
+cmd /clear @s
+cmd /tp @s 0.5 149 0.5 0 40
+cmd /item replace entity @s hotbar.0 with minecraft:stone 1
+slot 0
+wait 20
+js P=Java.type('legacyconnector.v1_7_10.net.minecraft.network.play.client.C08PacketPlayerBlockPlacement'); H=Java.type('legacyconnector.v1_7_10.net.minecraft.client.network.NetHandlerPlayClient'); BP=Java.type('net.minecraft.core.BlockPos'); BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'); 'helpers'
+expect ^BEFORE minecraft:air$ :: (function(){var r='';server.executeBlocking(function(){r='BEFORE '+BR.BLOCK.getKey(server.overworld().getBlockState(new BP(0,149,2)).getBlock());});return r;})()
+js mc.executeBlocking(function(){new H().addToSendQueue(new P(0,148,2,1,null,0.5,1.0,0.5));}); 'sent on a block'
+wait 20
+expect ^BLOCK minecraft:stone$ :: (function(){var r='';server.executeBlocking(function(){r='BLOCK '+BR.BLOCK.getKey(server.overworld().getBlockState(new BP(0,149,2)).getBlock());});return r;})()
+cmd /item replace entity @s hotbar.0 with minecraft:map 1
+wait 20
+js mc.executeBlocking(function(){new H().addToSendQueue(new P(-1,-1,-1,255,null,0.0,0.0,0.0));}); 'sent in the air'
+wait 20
+expect ^AIR minecraft:filled_map$ :: (function(){var r='';server.executeBlocking(function(){r='AIR '+BR.ITEM.getKey(server.getPlayerList().getPlayers().get(0).getInventory().getItem(0).getItem());});return r;})()
+js Inv=Java.type('legacyconnector.v1_7_10.net.minecraft.inventory.InventoryCrafting'); S=Java.type('legacyconnector.v1_7_10.net.minecraft.item.ItemStack'); I=Java.type('legacyconnector.v1_7_10.net.minecraft.init.Items'); R=Java.type('legacyconnector.v1_7_10.net.minecraft.item.crafting.RecipeFireworks'); grid=function(list){var g=new Inv(null,3,3);for(var i=0;i<list.length;i++)g.setInventorySlotContents(i,list[i]);return g;}; 'recipe helpers'
+expect ^INK true star true count 1 colour 1973019$ :: (function(){var r='';server.executeBlocking(function(){var c=new R(),g=grid([new S(I.gunpowder),new S(I.dye,1,0)]),m=c.matches(g,null);if(!m){r='INK false';return;}var o=c.getCraftingResult(g);r='INK true star '+o.getItem().equals(I.firework_charge)+' count '+S.mcc$get$stackSize(o)+' colour '+o.getTagCompound().getCompoundTag('Explosion').getIntArray('Colors')[0];});return r;})()
+expect ^BONE true colour 15790320$ :: (function(){var r='';server.executeBlocking(function(){var c=new R(),g=grid([new S(I.gunpowder),new S(I.dye,1,15)]),m=c.matches(g,null);if(!m){r='BONE false';return;}r='BONE true colour '+c.getCraftingResult(g).getTagCompound().getCompoundTag('Explosion').getIntArray('Colors')[0];});return r;})()
+expect ^ROCKET true rocket true count 1$ :: (function(){var r='';server.executeBlocking(function(){var c=new R(),g=grid([new S(I.paper),new S(I.gunpowder)]),m=c.matches(g,null);if(!m){r='ROCKET false';return;}var o=c.getCraftingResult(g);r='ROCKET true rocket '+o.getItem().equals(I.fireworks)+' count '+S.mcc$get$stackSize(o);});return r;})()

@@ -1,0 +1,40 @@
+# Row 52 (start V), 4efafef945: a mod that asks the fog of Darkness for its effect gets it. Tinkers' Compatibility 2.1.0 (public), with Neo
+# Tinkers' and Neo Mantle, which stand for its one dependency, Tinkers' Construct.
+# Original (the mod's bytecode): DarknessFogFunctionMixin adds isEnabled to DarknessFogFunction: false while the "brightness" modifier is worn,
+# else entity.hasEffect(getMobEffect()). So without that modifier Darkness has its fog as in the game: end = lerp(blend factor, view distance,
+# 15), start = 0.75 * end (read in 1.20.1's own class; 1.21.1 has the same).
+# Without the repair the call answered null and the mod's isEnabled said no: no Darkness fog at all.
+# Control: 4efafef945 taken back: AFTER says end 256. (a1dcd2752e, the same pull's recipe repair, changes nothing here.)
+# The mixin itself: APPLIED fails if it is not there (the game's class declares no isEnabled of its own).
+# Not asked: the modifier that switches the fog off.
+# CurseForge jars, lines for tools/dev/verify/jars/curseforge.txt: json/darkness-fog-1201.curseforge.txt.
+failures: all
+mods: 1.20.1 tcompat-1.20.1-2.1.0
+mods: . NeoTinkers-1.21.1-v42
+mods: . NeoMantle-1.21.1-v32
+world: minecraft:flat
+wait 60
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /gamerule sendCommandFeedback false
+cmd /time set noon
+cmd /weather clear
+cmd /gamemode creative @s
+cmd /fill -20 148 -4 20 148 44 minecraft:white_concrete
+cmd /fill -20 149 -4 20 156 44 minecraft:air
+cmd /fill -4 149 8 -3 153 8 minecraft:red_concrete
+cmd /fill 3 149 30 5 155 30 minecraft:blue_concrete
+cmd /clear @s
+cmd /effect clear @s
+cmd /tp @s 0.5 149 0.5 0 5
+js mc.options.pauseOnLostFocus=false; mc.options.bobView().set(false); mc.options.hideGui=true; FR=Java.type('net.minecraft.client.renderer.FogRenderer'); RS=Java.type('com.mojang.blaze3d.systems.RenderSystem'); MODE=Java.type('net.minecraft.client.renderer.FogRenderer$FogMode'); fog=function(){var r='';mc.executeBlocking(function(){FR.setupFog(mc.gameRenderer.getMainCamera(),MODE.FOG_TERRAIN,256.0,false,1.0);r='end '+Math.round(RS.getShaderFogEnd());});return r;}; 'helpers'
+expect ^APPLIED true$ :: (function(){var r='';mc.executeBlocking(function(){var F=FR.class.getDeclaredField('MOB_EFFECT_FOG');F.setAccessible(true);var it=F.get(null).iterator(),hit=false;while(it.hasNext()){var c=it.next().getClass();if(c.getSimpleName()=='DarknessFogFunction'){var ms=c.getDeclaredMethods();for(var i=0;i<ms.length;i++)if(ms[i].getName()=='isEnabled')hit=true;}}r='APPLIED '+hit;});return r;})()
+expect ^BEFORE end 256$ :: 'BEFORE '+fog()
+shot darkness-fog-none
+cmd /effect give @s minecraft:darkness 600 0 true
+wait 100
+expect ^AFTER end 15$ :: 'AFTER '+fog()
+shot darkness-fog-on
+logabsent (?i)(mixin apply failed|InvalidInjectionException).{0,120}DarknessFogFunction
+cmd /effect clear @s

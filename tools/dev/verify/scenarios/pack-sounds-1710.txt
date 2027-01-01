@@ -1,0 +1,24 @@
+# Row 30 (start S), 3f269516df: a 1.7.10-era resource pack (pack_format 1) in resourcepacks keeps its sounds. The scene makes the pack.
+# Original (m1710.jar): SoundHandler.onResourceManagerReload reads every domain's sounds.json; loadSoundResource gives a sound name without ':'
+# the event's own domain and asks for sounds/<name>.ogg under that domain, capitals and all.
+# Measured through the sound manager (games run muted): the event resolves to a file, and that file is served by the pack. One pack as a folder,
+# one as a zip. Event and file names have capitals; today's names for them are lower case, the category is "record".
+# The tiny ogg is the file behind the game's own button click, copied at run time.
+# Control: 3f269516df taken back (the same without FolderPackDetectorLegacyFormatMixin, which has require=0): both FOLDER and ZIP say "no event".
+failures: all
+# Iron Chest is only there so that the 1.7.10 layer runs
+mods: 1.7.10 ironchest-1.7.10-6.0.62.742-universal
+world: minecraft:flat
+wait 40
+js RL=Java.type('net.minecraft.resources.ResourceLocation'); Rnd=Java.type('net.minecraft.util.RandomSource'); Writer=Java.type('java.io.OutputStreamWriter'); FOS=Java.type('java.io.FileOutputStream'); ZOS=Java.type('java.util.zip.ZipOutputStream'); ZE=Java.type('java.util.zip.ZipEntry'); DIR=mc.getResourcePackDirectory(); 'helpers'
+expect ^COPIED [1-9][0-9]* bytes$ :: (function(){var ev=mc.getSoundManager().getSoundEvent(RL.parse('minecraft:ui.button.click')),res=mc.getResourceManager().getResource(ev.getSound(Rnd.create()).getPath()).get(),inp=res.open();OGG=inp.readAllBytes();inp.close();return 'COPIED '+OGG.length+' bytes';})()
+expect ^MADE$ :: (function(){var meta='{"pack":{"pack_format":1,"description":"lc scene"}}',json=function(){return '{"Music.Track_Name":{"category":"record","sounds":["Tones/Beep_One"]}}';};var root=DIR.resolve('lc-scene-folder');root.resolve('assets/lcfolder/sounds/Tones').toFile().mkdirs();var put=function(p,s){var w=new Writer(new FOS(root.resolve(p).toString()),'UTF-8');w.write(s);w.close();};put('pack.mcmeta',meta);put('assets/lcfolder/sounds.json',json());var o=new FOS(root.resolve('assets/lcfolder/sounds/Tones/Beep_One.ogg').toString());o.write(OGG);o.close();var z=new ZOS(new FOS(DIR.resolve('lc-scene-zip.zip').toString()));var add=function(n,s){z.putNextEntry(new ZE(n));var w=new Writer(z,'UTF-8');w.write(s);w.flush();z.closeEntry();};add('pack.mcmeta',meta);add('assets/lczip/sounds.json',json());z.putNextEntry(new ZE('assets/lczip/sounds/Tones/Beep_One.ogg'));z.write(OGG);z.closeEntry();z.close();return 'MADE';})()
+expect ^SELECTED file/lc-scene-folder true file/lc-scene-zip\.zip true$ :: (function(){var r='';mc.executeBlocking(function(){var repo=mc.getResourcePackRepository();repo.reload();var ids=new (Java.type('java.util.ArrayList'))(repo.getSelectedIds());ids.add('file/lc-scene-folder');ids.add('file/lc-scene-zip.zip');repo.setSelected(ids);var s=repo.getSelectedIds();r='SELECTED file/lc-scene-folder '+s.contains('file/lc-scene-folder')+' file/lc-scene-zip.zip '+s.contains('file/lc-scene-zip.zip');mc.reloadResourcePacks();});return r;})()
+wait 300
+expect ^FOLDER lcfolder:sounds/tones/beep_one\.ogg from file/lc-scene-folder same true$ :: (function(){var r='';mc.executeBlocking(function(){var ev=mc.getSoundManager().getSoundEvent(RL.parse('lcfolder:music.track_name'));if(ev==null){r='FOLDER no event';return;}var p=ev.getSound(Rnd.create()).getPath(),res=mc.getResourceManager().getResource(p);if(!res.isPresent()){r='FOLDER '+p+' no file';return;}var i=res.get().open(),b=i.readAllBytes();i.close();r='FOLDER '+p+' from '+res.get().sourcePackId()+' same '+Java.type('java.util.Arrays').equals(b,OGG);});return r;})()
+expect ^ZIP lczip:sounds/tones/beep_one\.ogg from file/lc-scene-zip\.zip same true$ :: (function(){var r='';mc.executeBlocking(function(){var ev=mc.getSoundManager().getSoundEvent(RL.parse('lczip:music.track_name'));if(ev==null){r='ZIP no event';return;}var p=ev.getSound(Rnd.create()).getPath(),res=mc.getResourceManager().getResource(p);if(!res.isPresent()){r='ZIP '+p+' no file';return;}var i=res.get().open(),b=i.readAllBytes();i.close();r='ZIP '+p+' from '+res.get().sourcePackId()+' same '+Java.type('java.util.Arrays').equals(b,OGG);});return r;})()
+logabsent (Invalid sounds\.json|Invalid path)
+# put the client back as it was
+js mc.executeBlocking(function(){var repo=mc.getResourcePackRepository(),ids=new (Java.type('java.util.ArrayList'))(repo.getSelectedIds());ids.remove('file/lc-scene-folder');ids.remove('file/lc-scene-zip.zip');repo.setSelected(ids);mc.reloadResourcePacks();}); 'restored'
+wait 300
+js ['assets/lcfolder/sounds/Tones/Beep_One.ogg','assets/lcfolder/sounds/Tones','assets/lcfolder/sounds.json','assets/lcfolder/sounds','assets/lcfolder','assets','pack.mcmeta',''].forEach(function(p){DIR.resolve('lc-scene-folder').resolve(p).toFile().delete();}); DIR.resolve('lc-scene-zip.zip').toFile().delete(); 'removed'
