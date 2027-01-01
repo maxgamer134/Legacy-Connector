@@ -2,7 +2,7 @@ var OD = (function () {
     var J = Java.type, V = 'legacyconnector.v1_7_10.';
     var Old = J(V + 'net.minecraft.entity.Entity'), OldDragon = J(V + 'net.minecraft.entity.boss.EntityDragon'), OldWorld = J(V + 'net.minecraft.world.World');
     var Bridge = J('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge'), Blocks = J('net.minecraft.world.level.block.Blocks'), Pos = J('net.minecraft.core.BlockPos');
-    var kinds = {plain: V + 'net.minecraft.entity.boss.EntityDragon', own: 'com.brandon3055.draconicevolution.common.entity.EntityCustomDragon'}, all = {};
+    var kinds = {plain: V + 'net.minecraft.entity.boss.EntityDragon', own: 'com.brandon3055.draconicevolution.common.entity.EntityCustomDragon'}, all = {}, moments = [];
     var dragon = null, path = 0, last = null, farthest = 0, apart = 0, box = null, mixed = 0, stone = 0, grave = null;
 
     function onServer(work) {
@@ -22,6 +22,7 @@ var OD = (function () {
             dragon = all[which] = new (J(kinds[which])['(legacyconnector.v1_7_10.net.minecraft.world.World)'])(world);
             path = farthest = 0;
             last = null;
+            moments = [];
             dragon.setPosition(x, 100.0, 20.5);
             return 'ADDED ' + world.spawnEntityInWorld(dragon);
         });
@@ -89,8 +90,19 @@ var OD = (function () {
             farthest = Math.max(farthest, far(now, place(dragon.dragonPartHead)));
             var seen = mc.level.getEntity(dragon.mcc$entity.getId());
             apart = seen === null ? 999 : far(now, [seen.getX(), seen.getY(), seen.getZ()]);
+            if (seen !== null) moments.push({server: now, client: [seen.getX(), seen.getY(), seen.getZ()], head: far(place(dragon.dragonPartHead), place(Bridge.wrap(seen).dragonPartHead))});
             return 'ok';
         });
+    }
+
+    /** What the player's side of the game has, at the second and at the last look: how far it moved there in between, and how far it and its head are from the server's each time. */
+    function screen() {
+        if (moments.length < 3) return 'SCREEN looks ' + moments.length;
+        var one = moments[1], two = moments[moments.length - 1], way = 0;
+        for (var i = 2; i < moments.length; i++) way += far(moments[i - 1].client, moments[i].client);
+        var a = far(one.server, one.client), b = far(two.server, two.client);
+        return 'SCREEN ' + (way > 20 ? 'moved' : 'stands') + (a < 6 && b < 6 ? ' where the server has it' : ' elsewhere') + (one.head < 7 && two.head < 7 ? ' and its head' : ' but not its head')
+            + ' | way ' + way.toFixed(1) + ' apart ' + a.toFixed(2) + ' ' + b.toFixed(2) + ' heads ' + one.head.toFixed(2) + ' ' + two.head.toFixed(2);
     }
 
     function flew() {
@@ -182,5 +194,5 @@ var OD = (function () {
         });
     }
 
-    return {make: make, take: take, remember: remember, back: back, kind: kind, watch: watch, flew: flew, wall: wall, broke: broke, look: look, strike: strike, slay: slay, dying: dying, gone: gone};
+    return {make: make, take: take, remember: remember, back: back, kind: kind, watch: watch, flew: flew, screen: screen, wall: wall, broke: broke, look: look, strike: strike, slay: slay, dying: dying, gone: gone};
 })();
