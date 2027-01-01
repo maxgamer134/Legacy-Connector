@@ -19,7 +19,7 @@ public final class HurtRun {
             "org.apache.", "org.kylebeep.legacyconnector.mixinplugin.");
 
     private static final String RUN = "org.kylebeep.legacyconnector.mixinplugin.late." + System.getProperty("fixture.run", "hurt.HurtHits");
-    private static final List<String> MIXED = List.of("net.minecraft.world.entity.", "net.neoforged.neoforge.common.", "net.minecraft.world.level.block.",
+    private static final List<String> MIXED = List.of("net.minecraft.world.entity.", "net.minecraft.world.effect.", "net.neoforged.neoforge.common.", "net.minecraft.world.level.block.",
             "net.minecraft.server.packs.repository.", "net.minecraft.world.level.chunk.status.");
 
     private HurtRun() {}
