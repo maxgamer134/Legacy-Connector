@@ -1,0 +1,45 @@
+# The item handler of players and other living entities by side, for mods for 1.13.2 to 1.20.1 (Forge's LivingEntity and Player): without a side everything, from above and below a player's 36
+# main slots or a mob's hands, from the four sides the armour, for a player the off hand after it. Asked as a mod's translated getCapability asks; the mod only brings the 1.20.1 lane up.
+# judge: sides-player and sides-player-reopened: the player's own inventory with torches in the off hand slot, an elytra worn in the first and none in the second; sides-zombie: a zombie with an iron helmet and a shield.
+failures: all
+mods: 1.20.1 appleskin-forge-mc1.20.1
+world: minecraft:flat
+cmd /gamerule doMobSpawning false
+cmd /gamerule sendCommandFeedback false
+cmd /time set 6000
+cmd /fill -6 148 -6 6 148 6 minecraft:stone
+cmd /tp @s 0.5 149 0.5 0 10
+cmd /gamemode survival @s
+cmd /clear @s
+cmd /item replace entity @s hotbar.0 with minecraft:apple 5
+cmd /item replace entity @s armor.chest with minecraft:elytra
+cmd /summon minecraft:zombie 0.5 149 3.5 {NoAI:1b,Silent:1b,Invulnerable:1b,PersistenceRequired:1b,Rotation:[180f,0f],ArmorItems:[{},{},{},{id:"minecraft:iron_helmet",count:1}],HandItems:[{},{id:"minecraft:shield",count:1}]}
+js SI={};SI.C=Java.type("legacyconnector.v1_20_1.net.minecraftforge.common.capabilities.ForgeCapabilities").ITEM_HANDLER;SI.D=Java.type("net.minecraft.core.Direction");SI.of=function(e,d){return Java.type("legacyconnector.v1_20_1.Caps1201").getCapability(e,SI.C,d).resolve().orElse(null);};SI.say=function(e){var r=[];[["none",null],["up",SI.D.UP],["down",SI.D.DOWN],["north",SI.D.NORTH],["south",SI.D.SOUTH],["west",SI.D.WEST],["east",SI.D.EAST]].forEach(function(p){var h=SI.of(e,p[1]),t=p[0]+"=";if(h==null){r.push(t+"nothing");return;}t+=h.getSlots();for(var i=0;i<h.getSlots();i++){var s=h.getStackInSlot(i);if(!s.isEmpty())t+=","+i+":"+s.getItem().toString().replace("minecraft:","");}r.push(t);});return r.join(" ");};"ready"
+js SI.server=function(f){var r="none";server.executeBlocking(function(){try{r=String(f());}catch(e){r="ERR "+e;}});log.info("SIDES "+r);return r;};SI.me=function(){return server.getPlayerList().getPlayers().get(0);};SI.mob=function(l){var r=null;var it=l.iterator();while(it.hasNext()){var e=it.next();if(e instanceof Java.type("net.minecraft.world.entity.monster.Zombie"))r=e;}return r;};"ready"
+wait 30
+# a mod puts torches into the off hand by the handler of a horizontal side: they are there for the game
+expect ^PUT left 0 offhand 3 minecraft:torch$ :: SI.server(function(){var p=SI.me(),T=Java.type("net.minecraft.world.item.ItemStack"),I=Java.type("net.minecraft.world.item.Items"),h=SI.of(p,SI.D.NORTH);var left=h.insertItem(4,new T(I.TORCH,3),false);return "PUT left "+left.getCount()+" offhand "+p.getOffhandItem();})
+wait 20
+expect ^PLAYER none=41,0:apple,38:elytra,40:torch up=36,0:apple down=36,0:apple north=5,2:elytra,4:torch south=5,2:elytra,4:torch west=5,2:elytra,4:torch east=5,2:elytra,4:torch$ :: SI.server(function(){return "PLAYER "+SI.say(SI.me());})
+expect ^CLIENT none=41,0:apple,38:elytra,40:torch up=36,0:apple down=36,0:apple north=5,2:elytra,4:torch south=5,2:elytra,4:torch west=5,2:elytra,4:torch east=5,2:elytra,4:torch$ :: "CLIENT "+SI.say(mc.player)
+expect ^ZOMBIE none=6,1:shield,5:iron_helmet up=2,1:shield down=2,1:shield north=4,3:iron_helmet south=4,3:iron_helmet west=4,3:iron_helmet east=4,3:iron_helmet$ :: SI.server(function(){return "ZOMBIE "+SI.say(SI.mob(server.overworld().getAllEntities()));})
+shot sides-zombie
+js mc.setScreen(new (Java.type("net.minecraft.client.gui.screens.inventory.InventoryScreen"))(mc.player)); "shown"
+wait 10
+shot sides-player
+js mc.setScreen(null); "closed"
+# the same world again
+expect ^NAME . :: "NAME "+(SI.name=String(server.getWorldPath(Java.type("net.minecraft.world.level.storage.LevelResource").ROOT).toAbsolutePath().normalize().getFileName()))
+js mc.level.disconnect();mc.disconnect(new (Java.type("net.minecraft.client.gui.screens.GenericMessageScreen"))(Java.type("net.minecraft.network.chat.Component").literal("x")));mc.setScreen(new (Java.type("net.minecraft.client.gui.screens.TitleScreen"))()); "left"
+expect true :: String(mc.level == null && mc.getSingleplayerServer() == null)
+wait 40
+js mc.createWorldOpenFlows().openWorld(SI.name, function () { mc.setScreen(new (Java.type("net.minecraft.client.gui.screens.TitleScreen"))()); })
+expect within 55 Player :: mc.player == null ? "none" : "Player"
+wait 60
+expect ^PLAYER none=41,0:apple,38:elytra,40:torch up=36,0:apple down=36,0:apple north=5,2:elytra,4:torch south=5,2:elytra,4:torch west=5,2:elytra,4:torch east=5,2:elytra,4:torch$ :: SI.server(function(){return "PLAYER "+SI.say(SI.me());})
+expect ^ZOMBIE none=6,1:shield,5:iron_helmet up=2,1:shield down=2,1:shield north=4,3:iron_helmet south=4,3:iron_helmet west=4,3:iron_helmet east=4,3:iron_helmet$ :: SI.server(function(){return "ZOMBIE "+SI.say(SI.mob(server.overworld().getAllEntities()));})
+# and a mod takes the worn elytra by its side
+expect ^TAKE 1 minecraft:elytra chest 0 minecraft:air$ :: SI.server(function(){var p=SI.me(),got=SI.of(p,SI.D.WEST).extractItem(2,1,false);return "TAKE "+got+" chest "+p.getInventory().getItem(38);})
+js mc.setScreen(new (Java.type("net.minecraft.client.gui.screens.inventory.InventoryScreen"))(mc.player)); "shown"
+wait 10
+shot sides-player-reopened

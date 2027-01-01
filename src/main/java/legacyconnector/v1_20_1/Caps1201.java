@@ -10,11 +10,20 @@ import net.neoforged.neoforge.energy.IEnergyStorage;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.fluids.capability.IFluidHandlerItem;
 import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.items.wrapper.CombinedInvWrapper;
+import net.neoforged.neoforge.items.wrapper.EntityArmorInvWrapper;
+import net.neoforged.neoforge.items.wrapper.EntityHandsInvWrapper;
+import net.neoforged.neoforge.items.wrapper.PlayerArmorInvWrapper;
+import net.neoforged.neoforge.items.wrapper.PlayerInvWrapper;
+import net.neoforged.neoforge.items.wrapper.PlayerMainInvWrapper;
+import net.neoforged.neoforge.items.wrapper.PlayerOffhandInvWrapper;
 import legacyconnector.v1_20_1.net.minecraftforge.common.capabilities.ICapabilityProvider;
 import legacyconnector.v1_20_1.net.minecraftforge.common.util.LazyOptional;
 import legacyconnector.v1_20_1.net.minecraftforge.event.AttachCapabilitiesEvent;
 import net.minecraft.core.Direction;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.neoforged.neoforge.capabilities.BaseCapability;
@@ -208,6 +217,8 @@ public final class Caps1201 {
         if (unbuilt(recv)) return LazyOptional.empty();
         LazyOptional<T> container = containerDefault ? defaultContainerHandler(recv, cap, side) : null;
         if (container != null) return container;
+        LivingEntity wearer = cap == (Object) ForgeCapabilities.ITEM_HANDLER ? wearer(recv, askNeoForge) : null;
+        if (wearer != null && wearer.isAlive()) return (LazyOptional<T>) equipment(wearer, side);
         List<ICapabilityProvider> attached = attached(recv);
         if (attached != null) {
             for (ICapabilityProvider p : attached) {
@@ -219,6 +230,7 @@ public final class Caps1201 {
         }
         // a capability field a mod never filled (Forge compared it by identity, so its providers answered nothing): no NeoForge capability to ask
         if (!askNeoForge || cap == null || BRIDGING.get().contains(recv)) return LazyOptional.empty();
+        if (wearer != null) return LazyOptional.empty(); // dead: Forge had only what is attached
         if (recv instanceof BlockEntity be && cap.mcc$block != null && be.getLevel() != null) {
             BlockCapability c = cap.mcc$block;
             boolean game = ofTheGame(net.minecraft.core.registries.BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(be.getType()));
@@ -236,6 +248,35 @@ public final class Caps1201 {
             return LazyOptional.ofNullable((T) seen(cap, c.getCapability(stack, context(c, side))));
         }
         return LazyOptional.empty();
+    }
+
+    /**
+     * The living entity whose items Forge's {@code LivingEntity} or {@code Player} answered for, or null. A horse answered with its own inventory, and a creature
+     * of a mod for today's game with what that mod registered: both are asked through NeoForge. {@code whole}: false for the {@code super} call of a mod's own class.
+     */
+    private static LivingEntity wearer(Object recv, boolean whole) {
+        if (!(recv instanceof LivingEntity living) || living instanceof net.minecraft.world.entity.animal.horse.AbstractHorse) return null;
+        boolean forge = !whole || living instanceof Player || ofTheGame(net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(living.getType()))
+                || org.kylebeep.legacyconnector.v1_20_1.migrate.MobTypes1201.ofLegacyMod(living);
+        return forge ? living : null;
+    }
+
+    /**
+     * Forge's item handlers of a living entity (1.13.2 to 1.20.1), asked before anything attached and one handle each. Without a side: everything; above and below:
+     * a player's 36 main slots, another's two hands; the four sides: the armour (boots first), for a player the off hand after it. NeoForge knows only the first.
+     */
+    private static LazyOptional<?> equipment(LivingEntity living, Direction side) {
+        Direction from = side == null ? null : side.getAxis().isVertical() ? Direction.UP : Direction.NORTH;
+        return handed(living, ForgeCapabilities.ITEM_HANDLER, from, true, () -> {
+            if (living instanceof Player player) {
+                var inventory = player.getInventory();
+                if (from == null) return new PlayerInvWrapper(inventory);
+                return from == Direction.UP ? new PlayerMainInvWrapper(inventory)
+                        : new CombinedInvWrapper(new PlayerArmorInvWrapper(inventory), new PlayerOffhandInvWrapper(inventory));
+            }
+            if (from == null) return new CombinedInvWrapper(new EntityHandsInvWrapper(living), new EntityArmorInvWrapper(living));
+            return from == Direction.UP ? new EntityHandsInvWrapper(living) : new EntityArmorInvWrapper(living);
+        });
     }
 
     /** What a mod sees of a handler: the handler, or for one of several types a library merged into one the view of that type (null: nothing of the kind). */
