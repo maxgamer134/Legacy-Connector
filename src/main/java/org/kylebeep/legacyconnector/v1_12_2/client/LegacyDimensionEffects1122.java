@@ -52,6 +52,79 @@ public final class LegacyDimensionEffects1122 extends DimensionSpecialEffects {
         }
     }
 
+    /** The provider a mod gave the Overworld, the Nether or the End, which keep the game's own effects; null otherwise. What it does not override stays the game's. */
+    private static WorldProvider replaced() {
+        ClientLevel level = Minecraft.getInstance().level;
+        if (level == null || Dimensions1122.idOf(level.dimension().location()) != null || !Dimensions1122.ofAMod(level)) return null;
+        try {
+            return World.mcc$get$provider(org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122.wrap(level));
+        } catch (RuntimeException | LinkageError e) {
+            return null;
+        }
+    }
+
+    /** The mod's provider of the level the player is in, in a mod's dimension or in the game's; null where the game's own is. */
+    private static WorldProvider asked() {
+        WorldProvider p = provider();
+        return p != null ? p : replaced();
+    }
+
+    /** {@link #replaced()} when it overrides this method and has not failed in it. */
+    private static WorldProvider replaced(String method, Class<?>... params) {
+        if (IN_HOOK.get()) return null;
+        WorldProvider p = replaced();
+        return p == null || FAILED.contains(p.getClass().getName() + ":" + method) || !overrides(p, method, params) ? null : p;
+    }
+
+    /** The fog colour of a provider that took the place of the game's ({@code ProviderFogMixin}). */
+    public static Vec3 replacedFogColor(ClientLevel level, float partialTick, Vec3 current) {
+        WorldProvider p = replaced("getFogColor", float.class, float.class);
+        if (p == null) return current;
+        try {
+            var legacy = p.getFogColor(level.getTimeOfDay(partialTick), partialTick);
+            return legacy == null ? current : vec(legacy);
+        } catch (RuntimeException | LinkageError e) {
+            fail(p, "getFogColor", e);
+            return current;
+        }
+    }
+
+    /** Whether fog is close at a place, the same way. */
+    public static boolean replacedFoggy(boolean current, int x, int z) {
+        WorldProvider p = replaced("doesXZShowFog", int.class, int.class);
+        if (p == null) return current;
+        try {
+            return p.doesXZShowFog(x, z);
+        } catch (RuntimeException | LinkageError e) {
+            fail(p, "doesXZShowFog", e);
+            return current;
+        }
+    }
+
+    /** The glow of sunrise and sunset, the same way (null: none). */
+    public static float[] replacedSunrise(float[] current, float timeOfDay, float partialTick) {
+        WorldProvider p = replaced("calcSunriseSunsetColors", float.class, float.class);
+        if (p == null) return current;
+        try {
+            return p.calcSunriseSunsetColors(timeOfDay, partialTick);
+        } catch (RuntimeException | LinkageError e) {
+            fail(p, "calcSunriseSunsetColors", e);
+            return current;
+        }
+    }
+
+    /** The height of the clouds, the same way. */
+    public static float replacedCloudHeight(float current) {
+        WorldProvider p = replaced("getCloudHeight");
+        if (p == null) return current;
+        try {
+            return p.getCloudHeight();
+        } catch (RuntimeException | LinkageError e) {
+            fail(p, "getCloudHeight", e);
+            return current;
+        }
+    }
+
     /** The provider of a level that has the game's own effects, once a mod gave any provider a renderer; null otherwise. Mods' dimensions have these effects, which ask their provider. */
     private static WorldProvider hosted(ClientLevel level) {
         if (!WorldProvider.mcc$anyRenderer || level == null || level.effects() instanceof LegacyDimensionEffects1122
@@ -108,7 +181,7 @@ public final class LegacyDimensionEffects1122 extends DimensionSpecialEffects {
     /** The sky colour a provider's {@code getSkyColor} overrides (from ClientLevelSkyColorMixin); the game's colour otherwise. */
     public static Vec3 skyColor(ClientLevel level, Vec3 current, float partialTick) {
         if (IN_HOOK.get() || level != Minecraft.getInstance().level) return current;
-        WorldProvider p = provider();
+        WorldProvider p = asked();
         if (p == null || FAILED.contains(p.getClass().getName() + ":skyColor")
                 || !overrides(p, "getSkyColor", legacyconnector.v1_12_2.net.minecraft.entity.Entity.class, float.class)) return current;
         IN_HOOK.set(Boolean.TRUE);
@@ -126,7 +199,7 @@ public final class LegacyDimensionEffects1122 extends DimensionSpecialEffects {
 
     /** After the game's own sky: the plane below the horizon in the sky's colour, for a provider whose {@code isSkyColored} is false ({@code LowerSky}). */
     public static void lowerSky(net.neoforged.neoforge.client.event.RenderLevelStageEvent e) {
-        WorldProvider p = provider();
+        WorldProvider p = asked();
         if (p == null || FAILED.contains(p.getClass().getName() + ":isSkyColored") || !overrides(p, "isSkyColored")) return;
         try {
             if (p.isSkyColored() || !p.isSurfaceWorld() || p.getSkyRenderer() != null) return;
@@ -139,7 +212,7 @@ public final class LegacyDimensionEffects1122 extends DimensionSpecialEffects {
 
     /** How fast the fog darkens towards the bottom of the world, for a provider that overrides {@code getVoidFogYFactor} (1: no dark below floating land). */
     public static float voidFogFactor(float current) {
-        WorldProvider p = provider();
+        WorldProvider p = asked();
         if (p == null || FAILED.contains(p.getClass().getName() + ":voidFog") || !overrides(p, "getVoidFogYFactor")) return current;
         try {
             return (float) p.getVoidFogYFactor();
@@ -155,6 +228,10 @@ public final class LegacyDimensionEffects1122 extends DimensionSpecialEffects {
      */
     public static float lightBrightness(int light, float current) {
         WorldProvider p = provider();
+        if (p == null) {
+            p = replaced();
+            if (p != null && !overrides(p, "generateLightBrightnessTable")) return current; // the game's own is the same
+        }
         float[] table = p == null ? null : p.getLightBrightnessTable();
         // a table nobody filled is all dark
         if (table == null || light < 0 || light >= table.length || !(table[table.length - 1] > 0.0F)) return current;
@@ -167,7 +244,7 @@ public final class LegacyDimensionEffects1122 extends DimensionSpecialEffects {
      */
     public static float sunBrightness(ClientLevel level, float current, float partialTick) {
         if (IN_HOOK.get() || level != Minecraft.getInstance().level) return current;
-        WorldProvider p = provider();
+        WorldProvider p = asked();
         if (p == null || FAILED.contains(p.getClass().getName() + ":sunBrightness") || !overrides(p, "getSunBrightness", float.class)) return current;
         IN_HOOK.set(Boolean.TRUE);
         try {
@@ -184,7 +261,7 @@ public final class LegacyDimensionEffects1122 extends DimensionSpecialEffects {
     /** The star brightness a provider overrides (from the mixin). */
     public static float starBrightness(ClientLevel level, float current, float partialTick) {
         if (IN_HOOK.get() || level != Minecraft.getInstance().level) return current;
-        WorldProvider p = provider();
+        WorldProvider p = asked();
         if (p == null || FAILED.contains(p.getClass().getName() + ":starBrightness") || !overrides(p, "getStarBrightness", float.class)) return current;
         IN_HOOK.set(Boolean.TRUE);
         try {

@@ -51,6 +51,16 @@ class AskedInTheGame1122MixinTest {
         assertEquals(1, calls(applied("LiquidFaceAsked1122Mixin", "net.minecraft.client.renderer.block.LiquidBlockRenderer"), "isFaceOccludedByNeighbor"));
     }
 
+    /** The looks a mod's provider of the Overworld, the Nether or the End answers for. */
+    @Test
+    void theLooksOfAReplacedProvider() throws Exception {
+        assertEquals(1, calls(applied("ProviderFogMixin", "net.minecraft.client.renderer.FogRenderer"), "setupColor"));
+        assertEquals(1, calls(applied("ProviderFogPlacesMixin", "net.minecraft.client.renderer.LevelRenderer"), "renderLevel"));
+        var effects = applied("ProviderSkyEffectsMixin", "net.minecraft.client.renderer.DimensionSpecialEffects");
+        assertEquals(1, calls(effects, "getCloudHeight"));
+        assertEquals(2, calls(effects, "getSunriseColor"));
+    }
+
     /** The method as Embeddium 1.0.15 has it, in a class of its name. */
     @Test
     void theNeighbourOfAFluidUnderEmbeddium() throws Exception {

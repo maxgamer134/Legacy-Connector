@@ -107,7 +107,7 @@ public final class DimensionPhysics1122 {
     }
 
     private static Float number(Level level, java.util.function.Function<Methods, Method> pick) {
-        if (level == null || org.kylebeep.legacyconnector.v1_12_2.dimension.Dimensions1122.idOf(level.dimension().location()) == null) return null;
+        if (level == null || !org.kylebeep.legacyconnector.v1_12_2.dimension.Dimensions1122.ofAMod(level)) return null;
         try {
             Object provider = legacyconnector.v1_12_2.net.minecraft.world.World.mcc$get$provider(WorldBridge1122.wrap(level));
             if (provider == null) return null;

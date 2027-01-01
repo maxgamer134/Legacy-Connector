@@ -302,6 +302,16 @@ public final class LegacyDimensions {
         });
     }
 
+    /** Whether a mod's provider has a say in this level: a dimension of a mod, or one of the game's three whose provider a mod replaced. */
+    public static boolean ofAMod(Level level) {
+        var key = level.dimension();
+        // not remembered: the next world of the session may have the game's again
+        if (key == Level.OVERWORLD) return ReplacedOverworld.provider() != null;
+        if (key == Level.NETHER) return ReplacedNether.provider() != null;
+        if (key == Level.END) return ReplacedEnd.provider() != null;
+        return idOf(key.location()) != null;
+    }
+
     /** The provider object of a level: the mod's class for mod dimensions, the game's own class otherwise. */
     public static WorldProvider newProvider(Level level) {
         Integer id = idOf(level.dimension().location());

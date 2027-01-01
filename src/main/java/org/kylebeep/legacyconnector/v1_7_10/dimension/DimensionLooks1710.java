@@ -16,9 +16,9 @@ public final class DimensionLooks1710 {
 
     private DimensionLooks1710() {}
 
-    /** The provider of a mod's dimension; null for the game's own dimensions. */
+    /** The provider of a mod; null for a dimension that has the game's. */
     private static WorldProvider provider(Level level) {
-        return LegacyDimensions.idOf(level.dimension().location()) == null ? null : World.mcc$get$provider(World.mcc$wrap(level));
+        return !LegacyDimensions.ofAMod(level) ? null : World.mcc$get$provider(World.mcc$wrap(level));
     }
 
     /** {@code shouldMapSpin}: whether a map's marker for this entity turns at random, by default in every dimension with a negative number. */

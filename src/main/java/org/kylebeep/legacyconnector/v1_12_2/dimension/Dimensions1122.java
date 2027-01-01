@@ -158,7 +158,7 @@ public final class Dimensions1122 {
      */
     public static net.minecraft.core.Holder<net.minecraft.world.level.dimension.DimensionType> clientType(net.minecraft.core.RegistryAccess registries, int id) {
         java.util.List<ResourceLocation> names = new java.util.ArrayList<>();
-        if (id == 1 && replacedEnd() != null) names.add(ResourceLocation.parse(REPLACED_END_TYPE));
+        if (id == 1 && replacedEndTerrain() != null) names.add(ResourceLocation.parse(REPLACED_END_TYPE));
         if (id >= -1 && id <= 1) {
             names.add(ResourceLocation.withDefaultNamespace(id == 0 ? "overworld" : id == 1 ? "the_end" : "the_nether"));
         } else if (DimensionManager.mcc$ownRegistered(id)) {
@@ -205,27 +205,52 @@ public final class Dimensions1122 {
         return cls != null && SwitchGenerator1122.ownTerrain(cls) ? cls : null;
     }
 
-    /** Whether {@code provider} is the Nether's and makes its land: it cannot ask the world for biomes, the world asks it. */
-    public static boolean makesTheNether(WorldProvider provider) {
-        return provider.getDimension() == -1 && provider.getClass() == replacedNetherTerrain();
+    /** Whether {@code provider} is the Nether's or the End's and makes its land: it cannot ask the world for biomes, the world asks it. */
+    public static boolean makesItsLand(WorldProvider provider) {
+        int id = provider.getDimension();
+        return id == -1 && provider.getClass() == replacedNetherTerrain() || id == 1 && provider.getClass() == replacedEndTerrain();
+    }
+
+    /**
+     * Whether the land under {@code provider} is the game's, with the biomes that has. Under a mod's own dimension, and where a mod makes the land itself, there
+     * is nothing of the game: the world asks the provider for its biomes, and the old Nether's and End's classes name one.
+     */
+    public static boolean onTheGamesLand(WorldProvider provider) {
+        int id = provider.getDimension();
+        return id >= -1 && id <= 1 && !makesItsLand(provider) && !(id == 0 && SwitchGenerator1122.makesTerrain(provider.getClass()));
+    }
+
+    /** Whether a mod's provider has a say in this level: a dimension of a mod, or one of the game's three whose provider a mod replaced. */
+    public static boolean ofAMod(Level level) {
+        var key = level.dimension();
+        // not remembered: the next world of the session may have the game's again
+        if (key == Level.OVERWORLD) return SwitchGenerator1122.replaced();
+        if (key == Level.NETHER) return replacedNether() != null;
+        if (key == Level.END) return replacedEnd() != null;
+        return idOf(key.location()) != null;
     }
 
     private static final String REPLACED_END_TYPE = NAMESPACE + ":replaced_end_1122";
 
     /**
      * The mod's World provider class when a mod took the End over ({@code DimensionManager.unregisterDimension(1)} + {@code registerDimension(1, its
-     * type)}, the End overhauls) and it brings terrain of its own; else null (also with {@code dimensions.replacedEnd} off).
+     * type)}, the End overhauls); else null (also with {@code dimensions.replacedEnd} off). Forge made the world's provider of it whatever it changes.
      */
     public static Class<?> replacedEnd() {
         if (!org.kylebeep.legacyconnector.core.LegacyConfig.replacedEnd()) return null;
         try {
             DimensionType type = DimensionManager.getProviderType(1);
             Class<?> cls = type == null ? null : type.mcc$providerClass();
-            if (cls == null || cls.getName().startsWith("legacyconnector.")) return null;
-            return Declared.publicOwner(cls, "createChunkGenerator").getName().startsWith("legacyconnector.") ? null : cls;
-        } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
+            return cls == null || cls.getName().startsWith("legacyconnector.") ? null : cls;
+        } catch (RuntimeException | LinkageError e) {
             return null;
         }
+    }
+
+    /** {@link #replacedEnd()} when it brings terrain of its own, else null: the land, its biomes and the dragon fight stay the game's. */
+    public static Class<?> replacedEndTerrain() {
+        Class<?> cls = replacedEnd();
+        return cls != null && SwitchGenerator1122.ownTerrain(cls) ? cls : null;
     }
 
     /** The legacy dimension id of a mod dimension's key ({@code twilightforest:twilight_forest}, or {@code legacyconnector:dim_<id>}), or null. */
@@ -501,7 +526,7 @@ public final class Dimensions1122 {
      * the mod's own (the mod runs its own DragonFightManager).
      */
     private static void contributeReplacedEnd(Map<String, Supplier<byte[]>> out) {
-        Class<?> provider = replacedEnd();
+        Class<?> provider = replacedEndTerrain();
         if (provider == null) return;
         byte[] type = ("{\"ultrawarm\":false,\"natural\":false,\"coordinate_scale\":1.0,\"has_skylight\":false,\"has_ceiling\":false,\"ambient_light\":0.0,"
                 + "\"fixed_time\":6000,\"monster_spawn_light_level\":{\"type\":\"minecraft:uniform\",\"min_inclusive\":0,\"max_inclusive\":7},"

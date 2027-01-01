@@ -7,7 +7,10 @@ public class WorldProviderEnd extends WorldProvider {
 
     @Override
     public void init() {
-        this.biomeProvider = legacyconnector.v1_12_2.net.minecraft.world.biome.BiomeProvider.mcc$of(world);
+        // as the Nether's (WorldProviderHell)
+        this.biomeProvider = org.kylebeep.legacyconnector.v1_12_2.dimension.Dimensions1122.onTheGamesLand(this)
+                ? legacyconnector.v1_12_2.net.minecraft.world.biome.BiomeProvider.mcc$of(world)
+                : new legacyconnector.v1_12_2.net.minecraft.world.biome.BiomeProviderSingle(legacyconnector.v1_12_2.net.minecraft.init.Biomes.SKY);
         this.hasSkyLight = false;
     }
 

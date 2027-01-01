@@ -1107,6 +1107,7 @@
     "ClientLevelDimensionEffects1152Mixin",
     "ClientLevelHorizonB173Mixin",
     "ClientLevelHorizonLegacyMixin",
+    "ProviderFogMixin", "ProviderFogPlacesMixin", "ProviderSkyEffectsMixin",
     "ModelDataManagerAccess",
     "MinecraftAttackMixin",
     "MinecraftFailedClick1122Mixin",
