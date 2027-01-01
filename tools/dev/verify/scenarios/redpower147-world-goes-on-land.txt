@@ -1,0 +1,258 @@
+# KyleBeep/Legacy-Connector#889, RedPower 2.0pr6 (1.4.7): the same in land of the game, beside the modern mods of the report
+# All of it with the player's own mouse buttons: a frame motor, a battery box and a Support Frame are placed, the motor is turned with the screwdriver, a button
+# on it is pressed twice, and everything is broken; then the same in the world that was saved and opened again. After each step the server must go on: its ticks
+# are counted, and it has to answer. One that stands still answers with the place its thread is at; the log then holds three samples of the stacks.
+# judge: -placed: motor, battery box, frame and button stand on the floor; -moved: the frame stands beside its first place.
+failures: all
+mods: 1.4.7 RedPowerCore-2.0pr6
+mods: 1.4.7 RedPowerMechanical-2.0pr6
+mods: 1.4.7 RedPowerDigital-2.0pr6
+mods: 1.4.7 RedPowerCompat-2.0pr6
+mods: . curios-neoforge-9.6.1
+mods: . TerraBlender-neoforge-1.21.1-4.1.0.8
+mods: . Pehkui-3.8.3
+world: minecraft:normal
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule sendCommandFeedback false
+cmd /time set 6000
+cmd /clear @s
+js dPos=Java.type('net.minecraft.core.BlockPos'); dThread=Java.type('java.lang.Thread'); 'ready'
+js dStacks=function(){var all=Java.type('java.lang.management.ManagementFactory').getThreadMXBean().dumpAllThreads(true,true),o=[];for(var i=0;i<all.length;i++){var t=all[i],s=t.getStackTrace(),x=[];if(t.getThreadName()!='Server thread'&&String(t.getThreadState())!='BLOCKED')continue;for(var k=0;k<s.length&&k<60;k++)x.push(s[k].getClassName().replace(/^.*\./,'')+'.'+s[k].getMethodName()+':'+s[k].getLineNumber());o.push(t.getThreadName()+' '+t.getThreadState()+' waits for '+t.getLockName()+' of '+t.getLockOwnerName()+': '+x.join(' < '));}return o.join(' || ');}; 'ready'
+js dGoes=function(){var a=server.getTickCount(),f=new (Java.type('java.util.concurrent.atomic.AtomicBoolean'))(false),r='',n;server.execute(function(){f.set(true);});dThread.sleep(2000);if(server.getTickCount()-a>=5&&f.get())return 'GOES ON '+(server.getTickCount()-a);for(n=0;n<3;n++){r=dStacks();log.info('STANDS STILL ticks '+(server.getTickCount()-a)+' answered '+f.get()+' alive '+server.getRunningThread().isAlive()+' '+r);dThread.sleep(1000);}return 'STANDS STILL ticks '+(server.getTickCount()-a)+' answered '+f.get()+' alive '+server.getRunningThread().isAlive()+' '+r.substring(0,1500);}; 'ready'
+js dEach=function(f){var R=Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM,i=R.iterator(),S=Java.type('net.minecraft.world.item.ItemStack');while(i.hasNext()){var s=new S(i.next());if(f(s,String(R.getKey(s.getItem())),String(s.getHoverName().getString())))return;}}; 'ready'
+js dList=function(){var o=[];dEach(function(s,id,n){if(/^redpower/.test(id)&&/motor|batter|frame|screw/i.test(n))o.push(id+'='+n);return false;});return o.join(', ');}; 'ready'
+js dTake=function(slot,re){var o='NONE';dEach(function(s,id,n){if(!re.test(id+'='+n))return false;s.setCount(s.getMaxStackSize());mc.player.getInventory().setItem(slot,s);mc.gameMode.handleCreativeModeItemAdd(s,36+slot);o='TOOK '+id+' '+n;return true;});return o;}; 'ready'
+js dSee=function(){var o=[];for(var y=149;y<=151;y++)for(var z=1;z<=5;z++)for(var x=-2;x<=2;x++){var q=new dPos(x,y,z),s=String(server.overworld().getBlockState(q)),c=String(mc.level.getBlockState(q));if(!/air/.test(s)||!/air/.test(c))o.push(x+' '+y+' '+z+' '+s.replace('Block','')+(s==c?'':' BUT THE CLIENT '+c));}return 'SEE '+(o.length==0?'nothing':o.join(' ; '));}; 'ready'
+js dHit=function(){var h=mc.hitResult;return 'HIT '+(h==null?'none':h.getType()+(String(h.getType())=='BLOCK'?' '+h.getBlockPos().toShortString()+' '+h.getDirection():''))+' holding '+mc.player.getMainHandItem()+' screen '+(mc.screen==null?'none':mc.screen.getClass().getSimpleName());}; 'ready'
+js dBattery=function(){var m=mc.player.containerMenu,o='NO BATTERY of '+m.slots.size();for(var i=0;i<m.slots.size();i++){var s=m.slots.get(i);if(s.container==mc.player.getInventory()&&/Battery/.test(s.getItem().getHoverName().getString())&&!/Box/.test(s.getItem().getHoverName().getString())){mc.gameMode.handleInventoryMouseClick(m.containerId,i,0,Java.type('net.minecraft.world.inventory.ClickType').QUICK_MOVE,mc.player);o='MOVED '+i+' of '+m.slots.size();break;}}return o;}; 'ready'
+js dCount=function(){var i=server.getPlayerList().getPlayers().get(0).getInventory(),o=[];for(var k=0;k<i.getContainerSize();k++)if(!i.getItem(k).isEmpty())o.push(k+'='+i.getItem(k));return 'HAS '+o.join(', ');}; 'ready'
+cmd /fill -8 148 -4 8 148 12 minecraft:stone
+cmd /fill -8 149 -4 8 156 12 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 0
+wait 40
+expect ^GOES ON :: dGoes()
+js dList()
+js dTake(0,/^redpower.*=Frame Motor$/)
+js dTake(1,/^redpower.*=Battery Box$/)
+js dTake(2,/^redpower.*=Support Frame$/)
+js dTake(3,/^redpower.*=Screwdriver$/)
+js dTake(4,/^minecraft:stone_button=/)
+js dTake(5,/^redpower.*(BT|Blu\w+) Battery$/)
+js dTake(6,/^minecraft:dirt=/)
+wait 10
+# the motor on the floor, the battery box beside it, the frame on the motor
+slot 0
+look 0 28.4
+wait 6
+js dHit()
+button 1 2
+wait 10
+expect ^GOES ON :: dGoes()
+slot 1
+look -18.4 27.1
+wait 6
+button 1 2
+wait 10
+expect ^GOES ON :: dGoes()
+slot 2
+look 0 11.7
+wait 6
+button 1 2
+wait 10
+expect ^GOES ON :: dGoes()
+js dSee()
+# the charged battery into the box, by its own screen
+slot 8
+look -18.4 20
+wait 6
+js dHit()
+button 1 2
+wait 20
+js dHit()
+js dBattery()
+wait 10
+close
+expect ^GOES ON :: dGoes()
+# the screwdriver on the motor, three times
+slot 3
+look 0 24
+wait 6
+js dHit()
+button 1 2
+wait 10
+expect ^GOES ON :: dGoes()
+button 1 2
+wait 10
+expect ^GOES ON :: dGoes()
+js dSee()
+# a button on the motor's front, and pressed
+slot 4
+button 1 2
+wait 10
+expect ^GOES ON :: dGoes()
+js dSee()
+shot redpower147-world-goes-on-land-placed-1
+slot 8
+wait 40
+button 1 2
+wait 30
+expect ^GOES ON :: dGoes()
+js dSee()
+shot redpower147-world-goes-on-land-moved-1
+wait 60
+button 1 2
+wait 60
+expect ^GOES ON :: dGoes()
+js dSee()
+# all of it broken by hand, as the player in creative does
+slot 8
+look 0 24
+wait 6
+js dHit()
+button 0 2
+wait 12
+button 0 2
+wait 12
+expect ^GOES ON :: dGoes()
+look -18.4 20
+wait 6
+button 0 2
+wait 12
+expect ^GOES ON :: dGoes()
+js dSee()
+# and in survival: a block placed, mined, and its item picked up
+cmd /gamemode survival @s
+slot 6
+look 0 28.4
+wait 6
+button 1 2
+wait 10
+js dSee()
+slot 7
+button 0 60
+wait 20
+js dSee()
+walk forward 12
+wait 20
+js dCount()
+expect ^GOES ON :: dGoes()
+cmd /gamemode creative @s
+cmd /fill -4 149 1 4 153 6 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 0
+wait 20
+# the same in the world that was saved and opened again
+reload
+wait 40
+js dPos=Java.type('net.minecraft.core.BlockPos'); dThread=Java.type('java.lang.Thread'); 'ready'
+js dStacks=function(){var all=Java.type('java.lang.management.ManagementFactory').getThreadMXBean().dumpAllThreads(true,true),o=[];for(var i=0;i<all.length;i++){var t=all[i],s=t.getStackTrace(),x=[];if(t.getThreadName()!='Server thread'&&String(t.getThreadState())!='BLOCKED')continue;for(var k=0;k<s.length&&k<60;k++)x.push(s[k].getClassName().replace(/^.*\./,'')+'.'+s[k].getMethodName()+':'+s[k].getLineNumber());o.push(t.getThreadName()+' '+t.getThreadState()+' waits for '+t.getLockName()+' of '+t.getLockOwnerName()+': '+x.join(' < '));}return o.join(' || ');}; 'ready'
+js dGoes=function(){var a=server.getTickCount(),f=new (Java.type('java.util.concurrent.atomic.AtomicBoolean'))(false),r='',n;server.execute(function(){f.set(true);});dThread.sleep(2000);if(server.getTickCount()-a>=5&&f.get())return 'GOES ON '+(server.getTickCount()-a);for(n=0;n<3;n++){r=dStacks();log.info('STANDS STILL ticks '+(server.getTickCount()-a)+' answered '+f.get()+' alive '+server.getRunningThread().isAlive()+' '+r);dThread.sleep(1000);}return 'STANDS STILL ticks '+(server.getTickCount()-a)+' answered '+f.get()+' alive '+server.getRunningThread().isAlive()+' '+r.substring(0,1500);}; 'ready'
+js dEach=function(f){var R=Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM,i=R.iterator(),S=Java.type('net.minecraft.world.item.ItemStack');while(i.hasNext()){var s=new S(i.next());if(f(s,String(R.getKey(s.getItem())),String(s.getHoverName().getString())))return;}}; 'ready'
+js dList=function(){var o=[];dEach(function(s,id,n){if(/^redpower/.test(id)&&/motor|batter|frame|screw/i.test(n))o.push(id+'='+n);return false;});return o.join(', ');}; 'ready'
+js dTake=function(slot,re){var o='NONE';dEach(function(s,id,n){if(!re.test(id+'='+n))return false;s.setCount(s.getMaxStackSize());mc.player.getInventory().setItem(slot,s);mc.gameMode.handleCreativeModeItemAdd(s,36+slot);o='TOOK '+id+' '+n;return true;});return o;}; 'ready'
+js dSee=function(){var o=[];for(var y=149;y<=151;y++)for(var z=1;z<=5;z++)for(var x=-2;x<=2;x++){var q=new dPos(x,y,z),s=String(server.overworld().getBlockState(q)),c=String(mc.level.getBlockState(q));if(!/air/.test(s)||!/air/.test(c))o.push(x+' '+y+' '+z+' '+s.replace('Block','')+(s==c?'':' BUT THE CLIENT '+c));}return 'SEE '+(o.length==0?'nothing':o.join(' ; '));}; 'ready'
+js dHit=function(){var h=mc.hitResult;return 'HIT '+(h==null?'none':h.getType()+(String(h.getType())=='BLOCK'?' '+h.getBlockPos().toShortString()+' '+h.getDirection():''))+' holding '+mc.player.getMainHandItem()+' screen '+(mc.screen==null?'none':mc.screen.getClass().getSimpleName());}; 'ready'
+js dBattery=function(){var m=mc.player.containerMenu,o='NO BATTERY of '+m.slots.size();for(var i=0;i<m.slots.size();i++){var s=m.slots.get(i);if(s.container==mc.player.getInventory()&&/Battery/.test(s.getItem().getHoverName().getString())&&!/Box/.test(s.getItem().getHoverName().getString())){mc.gameMode.handleInventoryMouseClick(m.containerId,i,0,Java.type('net.minecraft.world.inventory.ClickType').QUICK_MOVE,mc.player);o='MOVED '+i+' of '+m.slots.size();break;}}return o;}; 'ready'
+js dCount=function(){var i=server.getPlayerList().getPlayers().get(0).getInventory(),o=[];for(var k=0;k<i.getContainerSize();k++)if(!i.getItem(k).isEmpty())o.push(k+'='+i.getItem(k));return 'HAS '+o.join(', ');}; 'ready'
+expect ^GOES ON :: dGoes()
+# the motor on the floor, the battery box beside it, the frame on the motor
+slot 0
+look 0 28.4
+wait 6
+js dHit()
+button 1 2
+wait 10
+expect ^GOES ON :: dGoes()
+slot 1
+look -18.4 27.1
+wait 6
+button 1 2
+wait 10
+expect ^GOES ON :: dGoes()
+slot 2
+look 0 11.7
+wait 6
+button 1 2
+wait 10
+expect ^GOES ON :: dGoes()
+js dSee()
+# the charged battery into the box, by its own screen
+slot 8
+look -18.4 20
+wait 6
+js dHit()
+button 1 2
+wait 20
+js dHit()
+js dBattery()
+wait 10
+close
+expect ^GOES ON :: dGoes()
+# the screwdriver on the motor, three times
+slot 3
+look 0 24
+wait 6
+js dHit()
+button 1 2
+wait 10
+expect ^GOES ON :: dGoes()
+button 1 2
+wait 10
+expect ^GOES ON :: dGoes()
+js dSee()
+# a button on the motor's front, and pressed
+slot 4
+button 1 2
+wait 10
+expect ^GOES ON :: dGoes()
+js dSee()
+shot redpower147-world-goes-on-land-placed-2
+slot 8
+wait 40
+button 1 2
+wait 30
+expect ^GOES ON :: dGoes()
+js dSee()
+shot redpower147-world-goes-on-land-moved-2
+wait 60
+button 1 2
+wait 60
+expect ^GOES ON :: dGoes()
+js dSee()
+# all of it broken by hand, as the player in creative does
+slot 8
+look 0 24
+wait 6
+js dHit()
+button 0 2
+wait 12
+button 0 2
+wait 12
+expect ^GOES ON :: dGoes()
+look -18.4 20
+wait 6
+button 0 2
+wait 12
+expect ^GOES ON :: dGoes()
+js dSee()
+# and in survival: a block placed, mined, and its item picked up
+cmd /gamemode survival @s
+slot 6
+look 0 28.4
+wait 6
+button 1 2
+wait 10
+js dSee()
+slot 7
+button 0 60
+wait 20
+js dSee()
+walk forward 12
+wait 20
+js dCount()
+expect ^GOES ON :: dGoes()
+cmd /gamemode creative @s
+cmd /fill -4 149 1 4 153 6 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 0
+wait 20
