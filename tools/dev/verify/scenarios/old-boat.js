@@ -162,13 +162,14 @@ var OB = (function () {
         return original;
     }
 
-    /** A mod has the boat in the world drawn, and one it made without a world: both are to lie as the game draws the boat itself. */
+    /** A mod has the boat in the world drawn, and one it made without a world: both are to lie as the game draws the boat itself. The second stands three eighths
+     * of a block lower than asked, as in 1.7.10, whose renderer did not lift the model as today's does. */
     function drawn() {
         var e = mine();
         if (e === null) return 'no boat';
         var old = Bridge.wrap(e), yaw = Old.mcc$get$rotationYaw(old), above = Old.mcc$get$posY(old) - e.getY(), want = byGame(e);
         return compare('WORLD', byOld(function () { Manager.instance.renderEntityWithPosYaw(old, 0.0, above, 0.0, yaw, 1.0); }), want) + ' | '
-            + compare('WORLDLESS', byOld(function () { Manager.instance.renderEntityWithPosYaw(noWorld(yaw), 0.0, above, 0.0, yaw, 1.0); }), want);
+            + compare('WORLDLESS', byOld(function () { Manager.instance.renderEntityWithPosYaw(noWorld(yaw), 0.0, 0.375, 0.0, yaw, 1.0); }), want);
     }
 
     /** With 1.7.10's own boat renderer registered by a mod, the boat in the world lies as that renderer draws it with the boat's own numbers. */
