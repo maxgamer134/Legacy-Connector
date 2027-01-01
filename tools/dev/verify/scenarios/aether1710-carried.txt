@@ -24,8 +24,14 @@ expect ^lcalone overworld=1 lcalone health=3(\.0)? alive=true$ :: ceCount('lcalo
 expect ^ridden true$ :: ceRideSelf()
 wait 100
 expect ^lcmount overworld=1 lcmount health=3(\.0)? alive=true$ :: ceCount('lcmount')
+expect ^client :: ceWhere()
 expect ^falls from -[0-9]+ in aether :: ceFall()
-wait 60
+wait 3
+expect ^client :: ceWhere()
+wait 10
+expect ^client :: ceWhere()
+wait 50
+expect ^client :: ceWhere()
 expect ^player in overworld rides true :: ceRider()
 shot aether1710-carried
 expect ^saved$ :: ceSave()
@@ -35,3 +41,11 @@ js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenari
 expect ^lcalone overworld=1 lcalone health=3(\.0)? alive=true$ :: ceCount('lcalone')
 expect ^lcmount overworld=1 lcmount health=3(\.0)? alive=true$ :: ceCount('lcmount')
 shot aether1710-carried-again
+# the same fall without a mount, to tell the mount's part in it
+expect ^dropped$ :: ceDrop(false)
+wait 60
+expect ^client :: ceWhere()
+expect ^dropped$ :: ceDrop(true)
+wait 40
+expect ^client :: ceWhere()
+
