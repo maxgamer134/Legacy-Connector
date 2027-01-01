@@ -60,12 +60,24 @@ public class SPacketPlayerPosLook implements Packet<INetHandlerPlayClient> {
 
     @Override
     public void readPacketData(PacketBuffer buf) throws IOException {
-        // read by the modern client from the modern packet
+        x = buf.readDouble();
+        y = buf.readDouble();
+        z = buf.readDouble();
+        yaw = buf.readFloat();
+        pitch = buf.readFloat();
+        flags = EnumFlags.unpack(buf.readUnsignedByte());
+        teleportId = buf.readVarInt();
     }
 
     @Override
     public void writePacketData(PacketBuffer buf) throws IOException {
-        // written as the modern packet
+        buf.writeDouble(x);
+        buf.writeDouble(y);
+        buf.writeDouble(z);
+        buf.writeFloat(yaw);
+        buf.writeFloat(pitch);
+        buf.writeByte(EnumFlags.pack(flags));
+        buf.writeVarInt(teleportId);
     }
 
     @Override

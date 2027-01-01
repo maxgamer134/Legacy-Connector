@@ -35,16 +35,16 @@ public class SPacketEntity implements Packet<INetHandlerPlayClient> {
         return worldIn.getEntityByID(entityId);
     }
 
-    public double getX() {
-        return posX / 4096.0D;
+    public int getX() {
+        return posX;
     }
 
-    public double getY() {
-        return posY / 4096.0D;
+    public int getY() {
+        return posY;
     }
 
-    public double getZ() {
-        return posZ / 4096.0D;
+    public int getZ() {
+        return posZ;
     }
 
     public byte getYaw() {
@@ -65,12 +65,12 @@ public class SPacketEntity implements Packet<INetHandlerPlayClient> {
 
     @Override
     public void readPacketData(PacketBuffer buf) throws IOException {
-        // read by the modern client from the modern packet
+        entityId = buf.readVarInt();
     }
 
     @Override
     public void writePacketData(PacketBuffer buf) throws IOException {
-        // written as the modern packet
+        buf.writeVarInt(entityId);
     }
 
     @Override
@@ -97,6 +97,24 @@ public class SPacketEntity implements Packet<INetHandlerPlayClient> {
         }
 
         @Override
+        public void readPacketData(PacketBuffer buf) throws IOException {
+            super.readPacketData(buf);
+            posX = buf.readShort();
+            posY = buf.readShort();
+            posZ = buf.readShort();
+            onGround = buf.readBoolean();
+        }
+
+        @Override
+        public void writePacketData(PacketBuffer buf) throws IOException {
+            super.writePacketData(buf);
+            buf.writeShort(posX);
+            buf.writeShort(posY);
+            buf.writeShort(posZ);
+            buf.writeBoolean(onGround);
+        }
+
+        @Override
         public net.minecraft.network.protocol.Packet<?> mcc$modern() {
             return new net.minecraft.network.protocol.game.ClientboundMoveEntityPacket.Pos(entityId, (short) posX, (short) posY, (short) posZ, onGround);
         }
@@ -113,6 +131,22 @@ public class SPacketEntity implements Packet<INetHandlerPlayClient> {
             this.pitch = pitchIn;
             this.rotating = true;
             this.onGround = onGroundIn;
+        }
+
+        @Override
+        public void readPacketData(PacketBuffer buf) throws IOException {
+            super.readPacketData(buf);
+            yaw = buf.readByte();
+            pitch = buf.readByte();
+            onGround = buf.readBoolean();
+        }
+
+        @Override
+        public void writePacketData(PacketBuffer buf) throws IOException {
+            super.writePacketData(buf);
+            buf.writeByte(yaw);
+            buf.writeByte(pitch);
+            buf.writeBoolean(onGround);
         }
 
         @Override
@@ -135,6 +169,28 @@ public class SPacketEntity implements Packet<INetHandlerPlayClient> {
             this.pitch = pitchIn;
             this.onGround = onGroundIn;
             this.rotating = true;
+        }
+
+        @Override
+        public void readPacketData(PacketBuffer buf) throws IOException {
+            super.readPacketData(buf);
+            posX = buf.readShort();
+            posY = buf.readShort();
+            posZ = buf.readShort();
+            yaw = buf.readByte();
+            pitch = buf.readByte();
+            onGround = buf.readBoolean();
+        }
+
+        @Override
+        public void writePacketData(PacketBuffer buf) throws IOException {
+            super.writePacketData(buf);
+            buf.writeShort(posX);
+            buf.writeShort(posY);
+            buf.writeShort(posZ);
+            buf.writeByte(yaw);
+            buf.writeByte(pitch);
+            buf.writeBoolean(onGround);
         }
 
         @Override

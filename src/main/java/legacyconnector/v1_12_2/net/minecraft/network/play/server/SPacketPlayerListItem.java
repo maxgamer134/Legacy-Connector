@@ -1,6 +1,7 @@
 package legacyconnector.v1_12_2.net.minecraft.network.play.server;
 
 import com.mojang.authlib.GameProfile;
+import com.mojang.authlib.properties.Property;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
@@ -43,14 +44,69 @@ public class SPacketPlayerListItem implements Packet<INetHandlerPlayClient> {
         return action;
     }
 
+    private static void writeName(PacketBuffer buf, AddPlayerData player) {
+        buf.writeBoolean(player.getDisplayName() != null);
+        if (player.getDisplayName() != null) buf.writeTextComponent(player.getDisplayName());
+    }
+
     @Override
     public void readPacketData(PacketBuffer buf) throws IOException {
-        // read by the modern client from the modern packet
+        action = buf.readEnumValue(Action.class);
+        int count = buf.readVarInt();
+        for (int i = 0; i < count; i++) {
+            var id = buf.readUniqueId();
+            // 1.12.2 gave a profile without a name here; today's needs one
+            GameProfile profile = new GameProfile(id, action == Action.ADD_PLAYER ? buf.readString(16) : "");
+            int ping = 0;
+            GameType mode = null;
+            ITextComponent name = null;
+            switch (action) {
+                case ADD_PLAYER -> {
+                    int properties = buf.readVarInt();
+                    for (int p = 0; p < properties; p++) {
+                        String key = buf.readString(32767);
+                        String value = buf.readString(32767);
+                        profile.getProperties().put(key, buf.readBoolean() ? new Property(key, value, buf.readString(32767)) : new Property(key, value));
+                    }
+                    mode = GameType.getByID(buf.readVarInt());
+                    ping = buf.readVarInt();
+                    if (buf.readBoolean()) name = buf.readTextComponent();
+                }
+                case UPDATE_GAME_MODE -> mode = GameType.getByID(buf.readVarInt());
+                case UPDATE_LATENCY -> ping = buf.readVarInt();
+                case UPDATE_DISPLAY_NAME -> name = buf.readBoolean() ? buf.readTextComponent() : null;
+                case REMOVE_PLAYER -> {}
+            }
+            players.add(new AddPlayerData(profile, ping, mode, name));
+        }
     }
 
     @Override
     public void writePacketData(PacketBuffer buf) throws IOException {
-        // written as the modern packet
+        buf.writeEnumValue(action);
+        buf.writeVarInt(players.size());
+        for (AddPlayerData player : players) {
+            buf.writeUniqueId(player.getProfile().getId());
+            switch (action) {
+                case ADD_PLAYER -> {
+                    buf.writeString(player.getProfile().getName());
+                    buf.writeVarInt(player.getProfile().getProperties().size());
+                    for (Property property : player.getProfile().getProperties().values()) {
+                        buf.writeString(property.name());
+                        buf.writeString(property.value());
+                        buf.writeBoolean(property.hasSignature());
+                        if (property.hasSignature()) buf.writeString(property.signature());
+                    }
+                    buf.writeVarInt(player.getGameMode().getID());
+                    buf.writeVarInt(player.getPing());
+                    writeName(buf, player);
+                }
+                case UPDATE_GAME_MODE -> buf.writeVarInt(player.getGameMode().getID());
+                case UPDATE_LATENCY -> buf.writeVarInt(player.getPing());
+                case UPDATE_DISPLAY_NAME -> writeName(buf, player);
+                case REMOVE_PLAYER -> {}
+            }
+        }
     }
 
     @Override

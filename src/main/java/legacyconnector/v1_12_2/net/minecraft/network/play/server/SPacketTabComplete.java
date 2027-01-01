@@ -22,12 +22,14 @@ public class SPacketTabComplete implements Packet<INetHandlerPlayClient> {
 
     @Override
     public void readPacketData(PacketBuffer buf) throws IOException {
-        // read by the modern client from the modern packet
+        matches = new String[buf.readVarInt()];
+        for (int i = 0; i < matches.length; i++) matches[i] = buf.readString(32767);
     }
 
     @Override
     public void writePacketData(PacketBuffer buf) throws IOException {
-        // written as the modern packet
+        buf.writeVarInt(matches.length);
+        for (String match : matches) buf.writeString(match);
     }
 
     @Override

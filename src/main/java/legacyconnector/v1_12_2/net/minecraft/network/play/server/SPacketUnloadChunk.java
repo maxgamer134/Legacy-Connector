@@ -28,12 +28,14 @@ public class SPacketUnloadChunk implements Packet<INetHandlerPlayClient> {
 
     @Override
     public void readPacketData(PacketBuffer buf) throws IOException {
-        // read by the modern client from the modern packet
+        x = buf.readInt();
+        z = buf.readInt();
     }
 
     @Override
     public void writePacketData(PacketBuffer buf) throws IOException {
-        // written as the modern packet
+        buf.writeInt(x);
+        buf.writeInt(z);
     }
 
     @Override

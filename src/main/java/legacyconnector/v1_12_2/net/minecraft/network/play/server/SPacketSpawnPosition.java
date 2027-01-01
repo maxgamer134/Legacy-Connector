@@ -23,12 +23,12 @@ public class SPacketSpawnPosition implements Packet<INetHandlerPlayClient> {
 
     @Override
     public void readPacketData(PacketBuffer buf) throws IOException {
-        // read by the modern client from the modern packet
+        spawnBlockPos = buf.readBlockPos();
     }
 
     @Override
     public void writePacketData(PacketBuffer buf) throws IOException {
-        // written as the modern packet
+        buf.writeBlockPos(spawnBlockPos);
     }
 
     @Override

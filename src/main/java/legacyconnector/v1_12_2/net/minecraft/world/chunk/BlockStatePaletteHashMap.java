@@ -36,20 +36,20 @@ public class BlockStatePaletteHashMap implements IBlockStatePalette {
     public void read(PacketBuffer buf) {
         statePaletteMap.clear();
         int n = buf.readVarInt();
-        for (int i = 0; i < n; ++i) statePaletteMap.add(Block.getStateById(buf.readVarInt()));
+        for (int i = 0; i < n; ++i) statePaletteMap.add(Block.BLOCK_STATE_IDS.getByValue(buf.readVarInt()));
     }
 
     @Override
     public void write(PacketBuffer buf) {
         int n = statePaletteMap.size();
         buf.writeVarInt(n);
-        for (int i = 0; i < n; ++i) buf.writeVarInt(Block.getStateId(statePaletteMap.get(i)));
+        for (int i = 0; i < n; ++i) buf.writeVarInt(Block.BLOCK_STATE_IDS.get(statePaletteMap.get(i)));
     }
 
     @Override
     public int getSerializedSize() {
         int size = PacketBuffer.getVarIntSize(statePaletteMap.size());
-        for (int i = 0; i < statePaletteMap.size(); ++i) size += PacketBuffer.getVarIntSize(Block.getStateId(statePaletteMap.get(i)));
+        for (int i = 0; i < statePaletteMap.size(); ++i) size += PacketBuffer.getVarIntSize(Block.BLOCK_STATE_IDS.get(statePaletteMap.get(i)));
         return size;
     }
 }

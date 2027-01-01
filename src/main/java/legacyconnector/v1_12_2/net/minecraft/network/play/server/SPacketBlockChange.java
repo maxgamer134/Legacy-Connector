@@ -40,12 +40,14 @@ public class SPacketBlockChange implements Packet<INetHandlerPlayClient> {
 
     @Override
     public void readPacketData(PacketBuffer buf) throws IOException {
-        // read by the modern client from the modern packet
+        blockPosition = buf.readBlockPos();
+        mcc$set$blockState(this, legacyconnector.v1_12_2.net.minecraft.block.Block.BLOCK_STATE_IDS.getByValue(buf.readVarInt()));
     }
 
     @Override
     public void writePacketData(PacketBuffer buf) throws IOException {
-        // written as the modern packet
+        buf.writeBlockPos(blockPosition);
+        buf.writeVarInt(legacyconnector.v1_12_2.net.minecraft.block.Block.BLOCK_STATE_IDS.get(getBlockState()));
     }
 
     @Override

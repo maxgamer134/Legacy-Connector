@@ -20,6 +20,7 @@ public class SPacketSpawnPlayer implements Packet<INetHandlerPlayClient> {
     private EntityPlayer mcc$player;
     private int currentItem;
     private java.util.List<?> mcc$watched;
+    private java.util.List<legacyconnector.v1_12_2.net.minecraft.network.datasync.EntityDataManager.DataEntry<?>> dataManagerEntries;
 
     public SPacketSpawnPlayer() {
     }
@@ -74,9 +75,9 @@ public class SPacketSpawnPlayer implements Packet<INetHandlerPlayClient> {
         return currentItem;
     }
 
-    /** The values of a packet that was read; null for one the server made, and this one is only made. */
+    /** The values of a packet that was read; null for one the server made. */
     public java.util.List<legacyconnector.v1_12_2.net.minecraft.network.datasync.EntityDataManager.DataEntry<?>> getDataManagerEntries() {
-        return null;
+        return dataManagerEntries;
     }
 
     /** 1.8's form of them: {@code DataWatcher.WatchableObject}s, also of a packet that was only made. */
@@ -87,12 +88,27 @@ public class SPacketSpawnPlayer implements Packet<INetHandlerPlayClient> {
 
     @Override
     public void readPacketData(PacketBuffer buf) throws IOException {
-        // read by the modern client from the modern packet
+        entityId = buf.readVarInt();
+        uniqueId = buf.readUniqueId();
+        x = buf.readDouble();
+        y = buf.readDouble();
+        z = buf.readDouble();
+        yaw = buf.readByte();
+        pitch = buf.readByte();
+        dataManagerEntries = legacyconnector.v1_12_2.net.minecraft.network.datasync.EntityDataManager.readEntries(buf);
     }
 
     @Override
     public void writePacketData(PacketBuffer buf) throws IOException {
-        // written as the modern packet
+        buf.writeVarInt(entityId);
+        buf.writeUniqueId(uniqueId);
+        buf.writeDouble(x);
+        buf.writeDouble(y);
+        buf.writeDouble(z);
+        buf.writeByte(yaw);
+        buf.writeByte(pitch);
+        if (mcc$player != null) mcc$player.getDataManager().writeEntries(buf);
+        else legacyconnector.v1_12_2.net.minecraft.network.datasync.EntityDataManager.writeEntries(dataManagerEntries, buf);
     }
 
     @Override
@@ -103,7 +119,13 @@ public class SPacketSpawnPlayer implements Packet<INetHandlerPlayClient> {
     @Override
     public net.minecraft.network.protocol.Packet<?> mcc$modern() {
         var e = mcc$entity;
-        if (e == null) return null;
+        if (e == null) {
+            if (uniqueId == null) return null;
+            // one that was read
+            float turn = yaw * 360.0F / 256.0F;
+            return new net.minecraft.network.protocol.game.ClientboundAddEntityPacket(entityId, uniqueId, x, y, z, pitch * 360.0F / 256.0F, turn,
+                    net.minecraft.world.entity.EntityType.PLAYER, 0, net.minecraft.world.phys.Vec3.ZERO, turn);
+        }
         return new net.minecraft.network.protocol.game.ClientboundAddEntityPacket(e.getId(), e.getUUID(), x, y, z, e.getXRot(), e.getYRot(), e.getType(), 0,
                 e.getDeltaMovement(), e.getYHeadRot());
     }

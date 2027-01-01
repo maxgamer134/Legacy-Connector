@@ -42,12 +42,19 @@ public class SPacketBlockAction implements Packet<INetHandlerPlayClient> {
 
     @Override
     public void readPacketData(PacketBuffer buf) throws IOException {
-        // read by the modern client from the modern packet
+        blockPosition = buf.readBlockPos();
+        instrument = buf.readUnsignedByte();
+        pitch = buf.readUnsignedByte();
+        block = Block.getBlockById(buf.readVarInt());
     }
 
     @Override
     public void writePacketData(PacketBuffer buf) throws IOException {
-        // written as the modern packet
+        buf.writeBlockPos(blockPosition);
+        buf.writeByte(instrument);
+        buf.writeByte(pitch);
+        // 1.12.2 cut the number to 12 bits; there are more blocks than that now, and the number is as long as it needs to be
+        buf.writeVarInt(Block.getIdFromBlock(block));
     }
 
     @Override

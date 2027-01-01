@@ -52,14 +52,34 @@ public class SPacketRecipeBook implements Packet<INetHandlerPlayClient> {
         INIT, ADD, REMOVE
     }
 
+    private static java.util.List<legacyconnector.v1_12_2.net.minecraft.item.crafting.IRecipe> readRecipes(PacketBuffer buf) {
+        int count = buf.readVarInt();
+        java.util.List<legacyconnector.v1_12_2.net.minecraft.item.crafting.IRecipe> read = new java.util.ArrayList<>();
+        for (int i = 0; i < count; i++) read.add(legacyconnector.v1_12_2.net.minecraft.item.crafting.CraftingManager.getRecipeById(buf.readVarInt()));
+        return read;
+    }
+
+    private static void writeRecipes(PacketBuffer buf, java.util.List<legacyconnector.v1_12_2.net.minecraft.item.crafting.IRecipe> recipes) {
+        buf.writeVarInt(recipes.size());
+        for (var recipe : recipes) buf.writeVarInt(legacyconnector.v1_12_2.net.minecraft.item.crafting.CraftingManager.getIDForRecipe(recipe));
+    }
+
     @Override
     public void readPacketData(PacketBuffer buf) throws IOException {
-        // read by the modern client from the modern packet
+        state = buf.readEnumValue(State.class);
+        guiOpen = buf.readBoolean();
+        filteringCraftable = buf.readBoolean();
+        recipes = readRecipes(buf);
+        if (state == State.INIT) displayedRecipes = readRecipes(buf);
     }
 
     @Override
     public void writePacketData(PacketBuffer buf) throws IOException {
-        // written as the modern packet
+        buf.writeEnumValue(state);
+        buf.writeBoolean(guiOpen);
+        buf.writeBoolean(filteringCraftable);
+        writeRecipes(buf, recipes);
+        if (state == State.INIT) writeRecipes(buf, displayedRecipes);
     }
 
     @Override

@@ -83,12 +83,35 @@ public class SPacketParticles implements Packet<INetHandlerPlayClient> {
 
     @Override
     public void readPacketData(PacketBuffer buf) throws IOException {
-        // read by the modern client from the modern packet
+        particleType = legacyconnector.v1_12_2.net.minecraft.util.EnumParticleTypes.getParticleFromId(buf.readInt());
+        if (particleType == null) particleType = legacyconnector.v1_12_2.net.minecraft.util.EnumParticleTypes.BARRIER;
+        longDistance = buf.readBoolean();
+        xCoord = buf.readFloat();
+        yCoord = buf.readFloat();
+        zCoord = buf.readFloat();
+        xOffset = buf.readFloat();
+        yOffset = buf.readFloat();
+        zOffset = buf.readFloat();
+        particleSpeed = buf.readFloat();
+        particleCount = buf.readInt();
+        particleArguments = new int[particleType.getArgumentCount()];
+        for (int i = 0; i < particleArguments.length; i++) particleArguments[i] = buf.readVarInt();
     }
 
     @Override
     public void writePacketData(PacketBuffer buf) throws IOException {
-        // written as the modern packet
+        buf.writeInt(particleType.getParticleID());
+        buf.writeBoolean(longDistance);
+        buf.writeFloat(xCoord);
+        buf.writeFloat(yCoord);
+        buf.writeFloat(zCoord);
+        buf.writeFloat(xOffset);
+        buf.writeFloat(yOffset);
+        buf.writeFloat(zOffset);
+        buf.writeFloat(particleSpeed);
+        buf.writeInt(particleCount);
+        int count = particleType.getArgumentCount();
+        for (int i = 0; i < count; i++) buf.writeVarInt(particleArguments[i]);
     }
 
     @Override

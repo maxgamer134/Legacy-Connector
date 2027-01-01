@@ -35,12 +35,16 @@ public class SPacketCollectItem implements Packet<INetHandlerPlayClient> {
 
     @Override
     public void readPacketData(PacketBuffer buf) throws IOException {
-        // read by the modern client from the modern packet
+        collectedItemEntityId = buf.readVarInt();
+        entityId = buf.readVarInt();
+        collectedQuantity = buf.readVarInt();
     }
 
     @Override
     public void writePacketData(PacketBuffer buf) throws IOException {
-        // written as the modern packet
+        buf.writeVarInt(collectedItemEntityId);
+        buf.writeVarInt(entityId);
+        buf.writeVarInt(collectedQuantity);
     }
 
     @Override

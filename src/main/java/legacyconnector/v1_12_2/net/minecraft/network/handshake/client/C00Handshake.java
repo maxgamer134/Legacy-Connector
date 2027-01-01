@@ -33,10 +33,20 @@ public class C00Handshake implements Packet<INetHandler> {
 
     @Override
     public void readPacketData(PacketBuffer buf) {
+        protocolVersion = buf.readVarInt();
+        ip = buf.readString(255);
+        port = buf.readUnsignedShort();
+        requestedState = EnumConnectionState.getById(buf.readVarInt());
+        hasFMLMarker = ip.contains("\0FML\0");
+        ip = ip.split("\0")[0];
     }
 
     @Override
     public void writePacketData(PacketBuffer buf) {
+        buf.writeVarInt(protocolVersion);
+        buf.writeString(ip + "\0FML\0");
+        buf.writeShort(port);
+        buf.writeVarInt(requestedState.getId());
     }
 
     @Override

@@ -52,7 +52,7 @@ public final class S21PacketChunkData {
     }
 
     /** Two cells a byte, the even x in the low half. */
-    private static int light(ExtendedBlockStorage s, boolean sky, byte[] data, int at) {
+    static int light(ExtendedBlockStorage s, boolean sky, byte[] data, int at) {
         for (int i = 0; i < 4096; i += 2) data[at++] = (byte) (light(s, sky, i) | light(s, sky, i + 1) << 4);
         return at;
     }
