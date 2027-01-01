@@ -46,8 +46,6 @@ final class MixinsInPlace1710 {
     /** Run time: names a handler that failed, once ({@code v1_7_10/bridge/MixinFaults}). */
     static final String FAULTS = "org/kylebeep/legacyconnector/v1_7_10/bridge/MixinFaults";
 
-    private static final String APPLIED = "applied", PLACED = "at a place of the run time";
-
     /** What became of the handlers and replaced methods of a jar's mixins. */
     static final class Result {
         /** {@code <translated mixin>.<method>} of the handlers that are applied to the layer's class. */
@@ -67,15 +65,6 @@ final class MixinsInPlace1710 {
                 return new String[] {"@" + a.desc.substring(a.desc.lastIndexOf('/') + 1, a.desc.length() - 1), String.join(",", MixinInterfaceParts.targets(mixin)),
                         a.desc.equals(OVERWRITE) ? m.name + m.desc : String.join(" ", on.stream().map(String::valueOf).toList()), ""};
             })[3] = verdict;
-        }
-
-        /** Every change that runs nowhere, with its reason. */
-        void tell(LostMixins told) {
-            verdicts.forEach((k, v) -> {
-                String handler = k.substring(0, k.indexOf('('));
-                int dot = handler.lastIndexOf('.');
-                if (!v[3].equals(APPLIED) && !v[3].equals(PLACED)) told.lost(handler.substring(0, dot), handler.substring(dot + 1), v[3]);
-            });
         }
 
         /** The table's lines: mixin and handler, kind, classes, methods, verdict. */
@@ -123,9 +112,9 @@ final class MixinsInPlace1710 {
             AnnotationNode a = change(m);
             if (a == null) continue;
             boolean there = placed.test(m.name);
-            String why = there ? PLACED : refused != null ? refused : (mixin.access & Opcodes.ACC_INTERFACE) != 0 ? "a mixin interface"
+            String why = there ? "at a place of the run time" : refused != null ? refused : (mixin.access & Opcodes.ACC_INTERFACE) != 0 ? "a mixin interface"
                     : result.state.alwaysThrows(mixin, m) ? "it only throws, and the layer's own code calls such methods" : unfit(mixin, m, a, targets, hierarchy, result.state);
-            result.verdict(mixin, m, why == null ? APPLIED : why);
+            result.verdict(mixin, m, why == null ? "applied" : why);
             result.state.change(mixin, m, there, constructors,
                     a.desc.equals(OVERWRITE) ? List.of(m.name + m.desc) : VanillaMixinHooks.list(VanillaMixinHooks.value(a, "method")));
             if (there) continue;

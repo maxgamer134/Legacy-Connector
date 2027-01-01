@@ -406,7 +406,6 @@ public final class CheckJar {
                     + result.links.stubbedMembers.size() + " synthesized members");
             if (jar.coreModClass != null) System.out.println("  coremod: " + jar.coreModClass + " (not executed)");
             for (String note : result.notes) System.out.println("  note: " + note);
-            for (String lost : result.mixinsLost) System.out.println("  mixin lost: " + lost); // tab-separated: the columns of LostMixins.Lost
             for (String handler : result.mixinsInPlace) System.out.println("  mixin handler: " + handler); // tab-separated: handler, kind, classes, methods, verdict
             for (String w : result.links.missingClassAssign) System.out.println("  warning: " + w);
             if (!result.links.missingClassAssign.isEmpty()) { JsonArray wl = new JsonArray(); result.links.missingClassAssign.forEach(wl::add); rec.add("missingClassAssign", wl); }
