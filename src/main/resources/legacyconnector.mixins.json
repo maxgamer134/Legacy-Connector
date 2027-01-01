@@ -231,6 +231,7 @@
     "AnvilMenuGame1122Mixin",
     "AttributeInstanceSaveMixin",
     "AttributeInstanceUncappedMixin",
+    "AttributeInstanceModBaseMixin", "AttributeMapModBaseMixin", "PlayerModBaseMixin", "ServerPlayerModBaseMixin",
     "GameDataRegisterGuardMixin",
     "LiquidBlockDeferredFluidMixin",
     "RegisterEventSideBySideMixin",
@@ -760,6 +761,7 @@
     "ClipContextRayPassedMixin", "ServerSneakBypass1122Mixin"
   ],
   "client": [
+    "ClientPacketListenerModBaseMixin",
     "ClientLevelTellsMixin", "ClientLevelOldRemove1165Mixin",
     "ClientItemMinedMixin", "BlockFaceAsked1122Mixin",
     "LegacySlotHover1122Mixin",

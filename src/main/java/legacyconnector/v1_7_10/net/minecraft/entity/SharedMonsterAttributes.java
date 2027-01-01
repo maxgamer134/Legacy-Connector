@@ -133,7 +133,7 @@ public class SharedMonsterAttributes {
 
         @Override
         public void setBaseValue(double value) {
-            modern.setBaseValue(value);
+            org.kylebeep.legacyconnector.core.ModBaseValues.set(modern, value);
         }
 
         @Override

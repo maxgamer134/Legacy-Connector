@@ -3509,3 +3509,6 @@ net/minecraft/world/level/block/entity/BaseContainerBlockEntity	$get$itemHandler
 net/minecraft/world/level/block/entity/BaseContainerBlockEntity	$set$itemHandler	(Llegacyconnector/v1_20_1/net/minecraftforge/common/util/LazyOptional;)V	ContainerHandlers1201	setItemHandler	-
 net/minecraft/world/level/block/entity/ChestBlockEntity	$get$chestHandler	()Llegacyconnector/v1_20_1/net/minecraftforge/common/util/LazyOptional;	ContainerHandlers1201	chestHandler	-
 net/minecraft/world/level/block/entity/ChestBlockEntity	$set$chestHandler	(Llegacyconnector/v1_20_1/net/minecraftforge/common/util/LazyOptional;)V	ContainerHandlers1201	setChestHandler	-
+
+# a base value a mod set is not carried over to the player who comes back from a death or the End (ModBaseValues)
+net/minecraft/world/entity/ai/attributes/AttributeInstance	setBaseValue	(D)V	org/kylebeep/legacyconnector/core/ModBaseValues	set	(Lnet/minecraft/world/entity/ai/attributes/AttributeInstance;D)V

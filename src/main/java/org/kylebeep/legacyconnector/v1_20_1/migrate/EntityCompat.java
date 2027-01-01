@@ -52,7 +52,7 @@ public final class EntityCompat {
     public static void setMaxUpStep(Entity entity, float height) {
         if (entity instanceof LivingEntity living) {
             var attribute = living.getAttribute(Attributes.STEP_HEIGHT);
-            if (attribute != null) attribute.setBaseValue(height);
+            if (attribute != null) org.kylebeep.legacyconnector.core.ModBaseValues.set(attribute, height);
         } else {
             org.kylebeep.legacyconnector.core.LegacyStepHeight.set(entity, height);
         }

@@ -62,7 +62,7 @@ public class ItemInWorldManager {
     public void setBlockReachDistance(double distance) {
         if (mcc$player() == null) return;
         var attribute = mcc$player().getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.BLOCK_INTERACTION_RANGE);
-        if (attribute != null) attribute.setBaseValue(Math.max(0.0D, Math.min(distance - MCC_REACH_AHEAD, 1024.0D)));
+        if (attribute != null) org.kylebeep.legacyconnector.core.ModBaseValues.set(attribute, Math.max(0.0D, Math.min(distance - MCC_REACH_AHEAD, 1024.0D)));
     }
 
     /** Phantom: redirected to {@link #mcc$get$blockReachDistance} / {@link #mcc$set$blockReachDistance} (Forge made the field public). */
