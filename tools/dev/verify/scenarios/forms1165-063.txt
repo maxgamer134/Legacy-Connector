@@ -1,0 +1,54 @@
+# A world of release 0.6.3 with every block, item and mob of 31 mods of 1.16.5: opened, used, saved and opened again.
+# Nothing in it has a name that nobody knows, and all that has another name today is there.
+mods: 1.16.5 AutoRegLib-1.6-49
+mods: 1.16.5 BloodMagic-1.16.4
+mods: 1.16.5 Botania-1.16.5
+mods: 1.16.5 BrandonsCore-1.16.5
+mods: 1.16.5 CodeChickenLib-1.16.5
+mods: 1.16.5 Draconic-Evolution-1.16.5
+mods: 1.16.5 EnderStorage-1.16.5
+mods: 1.16.5 ImmersiveEngineering-1.16.5
+mods: 1.16.5 Mantle-1.16.5-1.6.157
+mods: 1.16.5 Mekanism-1.16.5-10.1.2.457
+mods: 1.16.5 MekanismAdditions-1.16.5
+mods: 1.16.5 MekanismGenerators-1.16.5
+mods: 1.16.5 MekanismTools-1.16.5
+mods: 1.16.5 Patchouli-1.16
+mods: 1.16.5 Quark-r2.4-322
+mods: 1.16.5 TConstruct-1.16.5-3.3.4.335
+mods: 1.16.5 alexsmobs-1.12.1
+mods: 1.16.5 citadel-1.8.1-1.16.5
+mods: 1.16.5 cofh_core-1.16.5
+mods: 1.16.5 ensorcellation-1.16.5
+mods: 1.16.5 cc-tweaked-1.16.5
+mods: 1.16.5 constructionwand-1.16.5
+mods: 1.16.5 supplementaries-1.16.5
+mods: 1.16.5 selene-1.16.5
+mods: 1.16.5 iceandfire-2.1.12
+mods: 1.16.5 structure_gel-1.16.5-1.7.8
+mods: 1.16.5 sophisticatedbackpacks-1.16.5
+mods: 1.16.5 mcw-doors-1.1.5-mc1.16.5forge.jar
+mods: 1.16.5 mcw-fences-1.2.0-1.16.5forge.jar
+mods: 1.16.5 mcw-roofs-2.3.2-mc1.16.5forge.jar
+mods: 1.16.5 curios-forge-1.16.5
+mods: . TerraBlender-neoforge-1.21.1-4.1.0.8
+world: minecraft:flat
+failures: all
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/old-worlds.js").normalize().toAbsolutePath())); "loaded"
+expect ^still true$ :: OW.still()
+wait 40
+expect ^COUNTED block [1-9]\d* of \d+ gone \d+ other 0, item (\d+) of \1 gone 0 other 0, entity_type .*, nameless 0, renamed (\d+) of \2$ :: OW.count()
+expect ^USED right [1-9]\d* taken only 0 wrong 0$ :: OW.use(6)
+wait 5
+expect ^noted [1-9]\d*$ :: OW.note()
+js OW.look()
+wait 40
+shot forms1165-063-used
+restart
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/old-worlds.js").normalize().toAbsolutePath())); "loaded"
+expect ^still true$ :: OW.still()
+wait 40
+expect ^AGAIN same [1-9]\d* changed 0$ :: OW.again()
+js OW.look()
+wait 40
+shot forms1165-063-again
