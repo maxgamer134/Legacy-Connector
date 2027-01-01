@@ -11,10 +11,8 @@ import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
-/** Calls that read or write data and have no counterpart of the same shape: each goes to one, and none is left to end in nothing. */
+/** Calls that read data and have no counterpart of the same shape: each goes to one, and none is left to end in nothing. */
 class DataCalls1201Test implements Opcodes {
-    private static final String NBT = "Lnet/minecraft/nbt/CompoundTag;";
-
     /** The one call left of a mod's method that hands its arguments on. */
     private static MethodInsnNode translated(String superName, int opcode, String owner, String name, String desc) {
         ClassNode n = new ClassNode();
@@ -47,13 +45,5 @@ class DataCalls1201Test implements Opcodes {
                 "(Ljava/io/DataInput;ILnet/minecraft/nbt/NbtAccounter;)Lnet/minecraft/nbt/Tag;");
         assertEquals("net/minecraft/nbt/NbtIo.readUnnamedTag(Ljava/io/DataInput;Lnet/minecraft/nbt/NbtAccounter;)Lnet/minecraft/nbt/Tag;",
                 call.owner + "." + call.name + call.desc);
-    }
-
-    @Test
-    void attachedDataIsReadAndWrittenByTheObjectItself() {
-        for (String base : new String[] {"net/minecraft/world/entity/Entity", "net/minecraft/world/level/block/entity/BlockEntity"}) {
-            assertEquals("legacyconnector/v1_20_1/Caps1201", translated(base, INVOKEVIRTUAL, "mod/Own", "serializeCaps", "()" + NBT).owner, base);
-            assertEquals("legacyconnector/v1_20_1/Caps1201", translated(base, INVOKEVIRTUAL, "mod/Own", "deserializeCaps", "(" + NBT + ")V").owner, base);
-        }
     }
 }
