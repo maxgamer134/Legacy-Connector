@@ -73,6 +73,7 @@ public final class CraftedLeftovers1710Run {
 
     public static void main(String[] args) throws Exception {
         GameForTests.boot();
+        GameForTests.living();
         GameForTests.entities();
         org.kylebeep.legacyconnector.core.data.TestComponents.bindLegacyMeta();
         NeoForge.EVENT_BUS.start();

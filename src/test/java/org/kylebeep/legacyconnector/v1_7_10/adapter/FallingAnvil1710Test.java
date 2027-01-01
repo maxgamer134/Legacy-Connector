@@ -36,7 +36,7 @@ class FallingAnvil1710Test {
     @BeforeAll
     static void boot() throws Exception {
         GameForTests.boot();
-        GameForTests.entities();
+        GameForTests.living();
         org.kylebeep.legacyconnector.core.data.TestComponents.bindLegacyMeta();
         blocks = RegistryAsItWas.open(BuiltInRegistries.BLOCK);
     }
@@ -55,7 +55,8 @@ class FallingAnvil1710Test {
     }
 
     private static boolean hurts(Block legacy) throws Exception {
-        var level = BlocksLevel.of(Map.of(AT, LegacyBlockAdapter.create(legacy).block().defaultBlockState())).withWorldData().withServer().writable();
+        legacy.mcc$modern = LegacyBlockAdapter.create(legacy).block();
+        var level = BlocksLevel.of(Map.of(AT, ((LegacyBlockAdapter) legacy.mcc$modern).defaultBlockState())).withWorldData().withServer().writable();
         legacy.updateTick(World.mcc$wrap(level), 3, 70, 5, new Random(0));
         assertEquals(1, level.added.size());
         return ModernAccess1122.fallingHurts(assertInstanceOf(FallingBlockEntity.class, level.added.get(0)));

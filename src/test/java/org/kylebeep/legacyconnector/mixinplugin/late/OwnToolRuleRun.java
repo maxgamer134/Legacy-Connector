@@ -53,21 +53,28 @@ public final class OwnToolRuleRun {
         var blocks = RegistryAsItWas.open(BuiltInRegistries.BLOCK);
         try (var game = new RunningGame()) {
             var carved = new Carved();
-            dig("1.7.10", LegacyBlockAdapter.create(carved).block().defaultBlockState());
+            var carvedHost = LegacyBlockAdapter.create(carved).block();
+            carved.mcc$modern = carvedHost; // as its registration does
+            dig("1.7.10", registered("carved", carvedHost));
             var axe = legacyconnector.v1_7_10.net.minecraft.init.Items.iron_axe;
             var pickaxe = legacyconnector.v1_7_10.net.minecraft.init.Items.iron_pickaxe;
             System.out.println("1.7.10 asked by a mod axe=" + axe.getDigSpeed(new legacyconnector.v1_7_10.net.minecraft.item.ItemStack(axe), carved, 0)
                     + " pickaxe=" + pickaxe.getDigSpeed(new legacyconnector.v1_7_10.net.minecraft.item.ItemStack(pickaxe), carved, 0));
-            dig("plain", LegacyBlockAdapter.create(new Plain()).block().defaultBlockState());
+            dig("plain", registered("plain", LegacyBlockAdapter.create(new Plain()).block()));
             var later = new Carved1122();
             var host = new Legacy1122PlainBlock(later, BlockBehaviour.Properties.of());
             later.mcc$modern = host;
-            dig("1.12.2", host.defaultBlockState());
+            dig("1.12.2", registered("later", host));
             dig("stone", net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
         } finally {
             blocks.restore();
         }
         System.exit(0);
+    }
+
+    /** A tool's rules compare the block's key with theirs. */
+    private static BlockState registered(String name, net.minecraft.world.level.block.Block block) {
+        return net.minecraft.core.Registry.register(BuiltInRegistries.BLOCK, net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("own_tool_rule", name), block).defaultBlockState();
     }
 
     private static void dig(String name, BlockState state) {
