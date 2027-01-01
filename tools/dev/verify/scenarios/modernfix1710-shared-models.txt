@@ -13,6 +13,8 @@ expect ^ITEMS [1-9][0-9]+ without a model 0$ :: var n=0,mm=mc.getModelManager(),
 expect ^SHARED [1-9][0-9]*$ :: var t=Java.type('java.nio.file.Files').readString(mc.gameDirectory.toPath().resolve('logs/latest.log')),m=/(\d+) legacy item models are identical/.exec(t);'SHARED '+(m?m[1]:0)
 js server.executeBlocking(function(){var inv=server.getPlayerList().getPlayers().get(0).getInventory(),S=Java.type('net.minecraft.world.item.ItemStack');for(var k=0;k<36&&k<lcItems.length;k++)inv.setItem(k,new S(lcItems[k]));});'given'
 wait 20
+cmd /gamemode survival @s
+wait 5
 js mc.setScreen(new (Java.type('net.minecraft.client.gui.screens.inventory.InventoryScreen'))(mc.player));'open'
 wait 20
 shot modernfix1710-items
