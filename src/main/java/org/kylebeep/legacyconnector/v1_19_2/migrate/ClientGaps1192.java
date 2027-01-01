@@ -205,6 +205,16 @@ public final class ClientGaps1192 {
                 screen, Gui1192.graphics(pose), modern, x, y);
     }
 
+    /**
+     * What a hook of {@code renderTabButton} is given for today's tab. In 1.19.2 {@code renderBg} bound the tabs image right before each call, and a hook
+     * that draws the button itself ({@code blit(pose, x, y, u, v, 28, 32)}) draws from it; today every draw names its own sprite and nothing is bound.
+     */
+    public static LegacyCreativeModeTab1192 tabToDraw(CreativeModeTab modern) {
+        LegacyCreativeModeTab1192 tab = Tabs1192.legacyOf(modern);
+        if (tab != null) com.mojang.blaze3d.systems.RenderSystem.setShaderTexture(0, tab.getTabsImage());
+        return tab;
+    }
+
     /** {@code renderTabButton(pose, tab)} with a 1.19.2 tab. */
     public static void renderTabButton(CreativeModeInventoryScreen screen, PoseStack pose, LegacyCreativeModeTab1192 tab) {
         CreativeModeTab modern = Tabs1192.modernOf(tab);

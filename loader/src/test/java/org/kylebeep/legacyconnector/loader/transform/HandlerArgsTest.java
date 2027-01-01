@@ -112,7 +112,7 @@ class HandlerArgsTest {
                 assertTrue(s.equals(name) || s.endsWith(name + today), s);
                 StringBuilder calls = new StringBuilder();
                 for (MethodNode any : node.methods) for (AbstractInsnNode i : any.instructions) if (i instanceof MethodInsnNode c) calls.append(c.name).append(c.desc).append(' ');
-                assertTrue(calls.toString().contains("legacyOf(" + TAB + ")" + OLD_TAB), calls.toString());
+                assertTrue(calls.toString().contains((name.equals("renderTabButton") ? "tabToDraw(" : "legacyOf(") + TAB + ")" + OLD_TAB), calls.toString());
                 assertEquals(args.startsWith(POSE), calls.toString().contains("pose(" + GRAPHICS + ")" + POSE), calls.toString());
                 return h;
             }
