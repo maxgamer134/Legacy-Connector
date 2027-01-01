@@ -26,6 +26,8 @@ wait 10
 shot station1152
 close
 wait 5
+cmd /clear @s
+wait 5
 cmd /setblock 4 -60 5 extendedcrafting:crafting_core
 cmd /tp @s 4.5 -60 2.5 0 25
 wait 10

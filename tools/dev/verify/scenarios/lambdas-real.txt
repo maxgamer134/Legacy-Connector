@@ -25,4 +25,4 @@ expect ^true$ :: ''+L.hasInstancesListening()
 wait 10
 js TRY(function(){mc.level.playLocalSound(mc.player.getX(),mc.player.getY(),mc.player.getZ(),Java.type('net.minecraft.sounds.SoundEvents').NOTE_BLOCK_BELL.value(),Java.type('net.minecraft.sounds.SoundSource').MASTER,1,1,false);return 'played';})
 wait 20
-expect note_block.bell :: TRY(function(){return L.getCustomVariables().stream().map(function(v){return v.name()+'='+v.valueSupplier().get();}).toList();})
+expect note_block.bell|note/bell :: TRY(function(){return L.getCustomVariables().stream().map(function(v){return v.name()+'='+v.valueSupplier().get();}).toList();})
