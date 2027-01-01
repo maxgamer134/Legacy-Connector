@@ -86,7 +86,7 @@ public class EntityPotion extends EntityThrowable {
     @Override
     public void readEntityFromNBT(NBTTagCompound tag) {
         super.readEntityFromNBT(tag);
-        if (mcc$keepsOwn(tag)) return;
+        if (mcc$keepsOwn(tag) && tag.hasKey("Item")) return; // today's save; 1.7.10 wrote the bottle under another name
         if (tag.hasKey("Potion", 10)) mcc$thrown(ItemStack.loadItemStackFromNBT(tag.getCompoundTag("Potion")));
         else setPotionDamage(tag.getInteger("potionValue"));
         if (mcc$thrown() == null) setDead();

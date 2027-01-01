@@ -1117,6 +1117,7 @@ public final class EventBridge1710 {
             fml().post(new TickEvent.RenderTickEvent(phase, partial));
             if (legacyLocal != null) frameShiftY = legacyLocal.mcc$y() - before;
         } catch (RuntimeException | LinkageError e) {
+            org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.failed();
             org.slf4j.LoggerFactory.getLogger("LegacyConnector/Hud").warn("A render tick handler failed: {}", e.toString());
         } finally {
             org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.end();
@@ -1371,6 +1372,7 @@ public final class EventBridge1710 {
             org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.bindModernSkin(skinned.getSkin().texture()); // 64x64, the part's boxes are 64x32
             part.render(0.0625F);
         } catch (RuntimeException | LinkageError ex) {
+            org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.failed();
             if (hatFailures++ < 3) org.slf4j.LoggerFactory.getLogger("LegacyConnector/Render").warn("A mod's own hat part failed to draw", ex);
         } finally {
             org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.endModernSkin();
@@ -1772,9 +1774,10 @@ public final class EventBridge1710 {
         EARLY.forget(level, e.getChunk().getPos().toLong());
         if (!wants(forge(), legacyconnector.v1_7_10.net.minecraftforge.event.world.ChunkDataEvent.Load.class)) return;
         EARLY.know(level, e.getChunk().getPos().toLong());
-        org.kylebeep.legacyconnector.core.ChunkLevelTag.during(e.getData(), data -> forge().post(new legacyconnector.v1_7_10.net.minecraftforge.event.world.ChunkDataEvent.Load(
-                new legacyconnector.v1_7_10.net.minecraft.world.chunk.Chunk(World.mcc$wrap(level), e.getChunk()),
-                new legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound(data))));
+        org.kylebeep.legacyconnector.core.ArrivingChunks.reading(level, e.getChunk(), () -> org.kylebeep.legacyconnector.core.ChunkLevelTag.during(e.getData(),
+                data -> forge().post(new legacyconnector.v1_7_10.net.minecraftforge.event.world.ChunkDataEvent.Load(
+                        new legacyconnector.v1_7_10.net.minecraft.world.chunk.Chunk(World.mcc$wrap(level), e.getChunk()),
+                        new legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound(data)))));
     }
 
     /**
@@ -1945,33 +1948,15 @@ public final class EventBridge1710 {
     }
 
     static DamageSource legacySource(net.minecraft.world.damagesource.DamageSource modern) {
+        // a mod's own source comes back as the object the mod made: it compares it, casts it, asks it for its name
+        if (modern instanceof org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyDamageSource1710 own) return own.legacy();
         String type = modern.getMsgId();
         // 1.7.10's anvil and falling-block damage had no entity; the modern ones carry the falling block entity, which legacy mobs would take
         // as their attacker (EntityMob.attackEntityFrom keeps the source's entity as its target and casts it to a living entity)
         if (type.equals("anvil")) return DamageSource.anvil;
         if (type.equals("fallingBlock") || type.equals("fallingStalactite")) return DamageSource.fallingBlock;
-        if (modern.getDirectEntity() != null || modern.getEntity() != null) return DamageSource.mcc$wrap(modern);
-        // Vanilla environmental sources are the legacy singletons (mods compare with == or read the flags: ProjectE's fire immunity).
-        switch (type) {
-            case "inFire": return DamageSource.inFire;
-            case "onFire": return DamageSource.onFire;
-            case "lava": return DamageSource.lava;
-            case "inWall": return DamageSource.inWall;
-            case "drown": return DamageSource.drown;
-            case "starve": return DamageSource.starve;
-            case "cactus": return DamageSource.cactus;
-            case "fall": return DamageSource.fall;
-            case "outOfWorld": return DamageSource.outOfWorld;
-            // the /kill command: 1.7.10's dealt outOfWorld damage, which mods' damage guards (shields, death prevention) let through
-            case "genericKill": return DamageSource.outOfWorld;
-            case "generic": return DamageSource.generic;
-            case "magic": return DamageSource.magic;
-            case "wither": return DamageSource.wither;
-            case "anvil": return DamageSource.anvil;
-            case "fallingBlock": return DamageSource.fallingBlock;
-            default: break;
-        }
-        return DamageSource.mcc$wrap(modern); // keeps the flags (fire, projectile, ...)
+        // the game's own are the legacy constants (mods compare with == or read the flags: ProjectE's fire immunity), the rest keep their entities and flags
+        return DamageSource.mcc$wrap(modern);
     }
 
     private static void notifyFailures(net.minecraft.world.entity.player.Player player) {

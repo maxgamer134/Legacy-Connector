@@ -41,17 +41,138 @@ public final class RenderContext {
 
     /** {@code open}: the matrices this frame's legacy code pushed and has not popped yet (what the frame may still pop at its end). */
     record Frame(GuiGraphics gui, PoseStack pose, MultiBufferSource buffers, int light, int overlay, PoseStack.Pose base, boolean locked,
-            int kind, boolean exactDepthState, int[] open, boolean isolated, DrawOrder order) {
+            int kind, boolean exactDepthState, int[] open, boolean isolated, DrawOrder order, Mark began) {
         Frame(GuiGraphics gui, PoseStack pose, MultiBufferSource buffers, int light, int overlay, PoseStack.Pose base, boolean locked, int kind) {
             this(gui, pose, buffers, light, overlay, base, locked, kind, false, new int[1], false);
         }
         Frame(GuiGraphics gui, PoseStack pose, MultiBufferSource buffers, int light, int overlay, PoseStack.Pose base, boolean locked, int kind, boolean exactDepthState,
                 int[] open, boolean isolated) {
-            this(gui, pose, buffers, light, overlay, base, locked, kind, exactDepthState, open, isolated, new DrawOrder());
+            this(gui, pose, buffers, light, overlay, base, locked, kind, exactDepthState, open, isolated, new DrawOrder(), mark());
         }
         Frame(GuiGraphics gui, PoseStack pose, MultiBufferSource buffers, int light, int overlay, PoseStack.Pose base, boolean locked, int kind, boolean exactDepthState) {
             this(gui, pose, buffers, light, overlay, base, locked, kind, exactDepthState, new int[1], false);
         }
+    }
+
+    /**
+     * How drawing stood at one moment. Old mods' renderers put back what they change, except when they throw: 1.7.10 and 1.12.2 ended there, here the game goes
+     * on, and whatever is drawn next would have the translation, matrices, texture and switches the renderer left. Used only where this layer catches the
+     * error ({@link #back}, {@link #failed}); what a renderer that ends well leaves, and what a mod does after an error it catches itself, is the mod's.
+     *
+     * <p>Taken for every frame, so it only holds depths, references and the switches this class keeps anyway: nothing is asked of GL and nothing is copied.
+     */
+    public static final class Mark {
+        private final double[][] tessellators = org.kylebeep.legacyconnector.core.client.SharedTessellators.now();
+        private final Frame frame;
+        private final int open, attribs, textures, switches;
+        private final ResourceLocation texture;
+        private final String sheet;
+        private final Object list = DisplayLists.open();
+
+        private Mark(State s) {
+            frame = s.frames.peek();
+            open = frame == null ? 0 : frame.open[0];
+            attribs = s.attribs.size();
+            textures = s.textureStack.size();
+            switches = switches(s);
+            texture = s.texture;
+            sheet = s.sheet;
+        }
+    }
+
+    private static final int TEXTURED = 1, BLEND = 2, OLD_DEPTH_TEST = 4, DEPTH_TEST = 8, DEPTH_WRITE = 16, LIGHTING = 32, ALPHA_TEST = 64, LIGHTMAP = 128,
+            PLAIN_TEXTURE_MATRIX = 256, CULL_SHIFT = 9, COLOUR_MASK_SHIFT = 12;
+
+    private static int switches(State s) {
+        return (s.texture2d ? TEXTURED : 0) | (s.blend ? BLEND : 0) | (s.legacyDepthTest ? OLD_DEPTH_TEST : 0) | (s.depthTest ? DEPTH_TEST : 0)
+                | (s.depthWrite ? DEPTH_WRITE : 0) | (s.lighting ? LIGHTING : 0) | (s.alphaTest ? ALPHA_TEST : 0) | (s.lightmap ? LIGHTMAP : 0)
+                | (s.textureMatrix == null ? PLAIN_TEXTURE_MATRIX : 0) | saveCull() << CULL_SHIFT | (s.colorWrite & 15) << COLOUR_MASK_SHIFT;
+    }
+
+    /** How drawing stands now: to be taken before a renderer that may fail runs inside a frame others draw in too, for {@link #back}. */
+    public static Mark mark() {
+        return new Mark(st());
+    }
+
+    /** The renderer of the innermost frame failed: drawing stands again as it did when that frame began. Called where the failure is caught, before the frame ends. */
+    public static void failed() {
+        Frame f = st().frames.peek();
+        if (f != null) back(f.began, f, 0);
+    }
+
+    /** A renderer failed: drawing stands again as it did at the mark. */
+    public static void back(Mark was) {
+        back(was, was.frame, was.open);
+    }
+
+    /** The factors and functions of blending, depth and alpha test, and the colour are not in the mark: they are again what the old game drew with. */
+    private static void back(Mark was, Frame frame, int open) {
+        DisplayLists.dropOpened(was.list); // first: what is switched below would go into that list
+        org.kylebeep.legacyconnector.core.client.SharedTessellators.back(was.tessellators);
+        State s = st();
+        while (s.attribs.size() > was.attribs) popAttrib();
+        while (s.textureStack.size() > was.textures) s.textureMatrix = unlessIdentity(s.textureStack.pop());
+        int then = was.switches;
+        if ((then & PLAIN_TEXTURE_MATRIX) != 0) s.textureMatrix = null;
+        if (frame != null && s.frames.peek() == frame) {
+            while (frame.open[0] > open && !frame.pose.clear() && frame.pose.last() != frame.base) {
+                frame.pose.popPose();
+                frame.open[0]--;
+            }
+        }
+        s.matrixMode = 5888; // GL_MODELVIEW
+        s.activeUnit = 0;
+        int now = switches(s);
+        // through GL as well, for what the renderer switched there itself; GL is left alone on other threads
+        if (((now ^ then) & TEXTURED) != 0) enable(3553, (then & TEXTURED) != 0);
+        s.texture2d = (then & TEXTURED) != 0;
+        if (((now ^ then) & BLEND) != 0) enable(3042, (then & BLEND) != 0);
+        setBlend((then & BLEND) != 0);
+        setBlendFunc(770, 771);
+        if (((now ^ then) & OLD_DEPTH_TEST) != 0) enable(2929, (then & OLD_DEPTH_TEST) != 0);
+        s.legacyDepthTest = (then & OLD_DEPTH_TEST) != 0;
+        s.depthTest = (then & DEPTH_TEST) != 0;
+        if (s.depthFunc != 515) legacyconnector.v1_7_10.org.lwjgl.opengl.GL11.glDepthFunc(515);
+        if (((now ^ then) & DEPTH_WRITE) != 0) legacyconnector.v1_7_10.org.lwjgl.opengl.GL11.glDepthMask((then & DEPTH_WRITE) != 0);
+        setDepthWrite((then & DEPTH_WRITE) != 0);
+        if (((now ^ then) & LIGHTING) != 0) enable(2896, (then & LIGHTING) != 0);
+        s.lighting = (then & LIGHTING) != 0;
+        if (((now ^ then) & ALPHA_TEST) != 0) enable(3008, (then & ALPHA_TEST) != 0);
+        setAlphaTest((then & ALPHA_TEST) != 0);
+        setAlphaFunc(516, 0.1F);
+        int mask = then >> COLOUR_MASK_SHIFT & 15;
+        if (s.colorWrite != mask) {
+            legacyconnector.v1_7_10.org.lwjgl.opengl.GL11.glColorMask((mask & 1) != 0, (mask & 2) != 0, (mask & 4) != 0, (mask & 8) != 0);
+        }
+        restoreCull(then >> CULL_SHIFT & 7);
+        s.lightmap = (then & LIGHTMAP) != 0;
+        color(1, 1, 1, 1);
+        if (was.texture != null && !was.texture.equals(s.texture)) bindTexture(was.texture);
+        s.sheet = was.sheet;
+    }
+
+    /** For event handlers and coremod hooks: each that draws is one renderer, see {@link #back}. */
+    private static final class ListenerDraws implements org.kylebeep.legacyconnector.core.event.ReflectiveEventBus.DrawGuard {
+        /** Most of them draw nothing: outside every frame nothing is noted, and a failed one leaves the tessellators at rest. */
+        @Override
+        public Object before() {
+            if (net.minecraft.client.Minecraft.getInstance() != null && !RenderSystem.isOnRenderThread()) return null;
+            return active() || DisplayLists.recording() ? mark() : org.kylebeep.legacyconnector.core.client.SharedTessellators.AT_REST;
+        }
+
+        @Override
+        public void failed(Object before) {
+            if (before instanceof Mark mark) back(mark);
+            else {
+                DisplayLists.dropOpened(null);
+                org.kylebeep.legacyconnector.core.client.SharedTessellators.back((double[][]) before);
+            }
+        }
+    }
+
+    /** From the client's start on, what a failed event handler left of its drawing is taken back. */
+    public static void guardListeners() {
+        org.kylebeep.legacyconnector.core.event.ReflectiveEventBus.drawGuard = new ListenerDraws();
     }
 
     /** Matrix state owned by the caller of a GUI frame, including a surrounding legacy projection. */

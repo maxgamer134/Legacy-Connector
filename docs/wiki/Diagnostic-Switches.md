@@ -13,7 +13,7 @@ How they behave:
 
 <!-- switches:begin (generated from Flags, CompatFlags and LoaderFlags; run SwitchRegistryTest with SWITCH_DOCS_UPDATE=1 to rewrite) -->
 
-244 switches. "Read by" says which half of the layer reads (or, for internal ones, sets) the property.
+246 switches. "Read by" says which half of the layer reads (or, for internal ones, sets) the property.
 
 ### Debug (42)
 
@@ -164,10 +164,11 @@ How they behave:
 | `legacyconnector.translationThreads` | int | `0` | loader | Threads translating jars at once (0 = automatic: the cores but two, one per 768 MB of heap, at most 10; the largest jars start first). |
 | `legacyconnector.worldgen.lanes1122` | int | `0` | runtime | Instances of a 1.12.2 mod dimension's chunk generator that build terrain (generateChunk) in parallel: 0 = half the cores (at most 8), 1 = one instance for everything, as before. A dimension uses them only when a check in moments without chunk generation builds 64 test chunks the same on one instance and on several at once (a generator that keeps chunk state on shared objects, such as biomes, stays on one); until then one instance builds everything. The answer is kept in .legacyconnector/terrain-lanes. Population stays on the dimension's first instance, in order. |
 
-### Compat (42)
+### Compat (43)
 
 | Switch | Type | Default | Read by | What it does |
 |---|---|---|---|---|
+| `legacyconnector.askedMods` | toggle | `true` | loader | false: a mod that asks FML whether another mod is there hears yes from any release of it, also from one hosted for another Minecraft version that lacks the classes the asker names; true answers no there. |
 | `legacyconnector.bridges` | string | empty | loader | Comma list of library bridges to force on (replacement mod does not have to be present). |
 | `legacyconnector.crossVersion` | toggle | `true` | both | false turns off the bridge between legacy versions: calls from one version's mods into another version's classes (game objects converted), the shared ore dictionary and inter-mod messages, and other-version mods whose API links counting as loaded. |
 | `legacyconnector.deserializationFilter` | string | `unset` | runtime | Java deserialization filter for hosted legacy mods: enforce, log (allow, but report what enforce would refuse) or off; unset reads legacy.deserializationFilter from legacyconnector.properties (default enforce). |
@@ -211,13 +212,14 @@ How they behave:
 | `legacyconnector.structureVillageDistance` | int | `0` | runtime | Chunks (0 to 16) kept between a legacy structure start and a village placement chunk; 0 = off. |
 | `legacyconnector.vanilla<mc>` | path | `unset` | loader | Vanilla client jar of a legacy version (key written with the version without dots, for example vanilla1122); default: config coremods.vanillaJar or the launcher's copy. |
 
-### Workaround (6)
+### Workaround (7)
 
 | Switch | Type | Default | Read by | What it does |
 |---|---|---|---|---|
 | `legacyconnector.exitGraceSeconds` | int | `60` | runtime | Seconds the process may stay alive after the game called System.exit (a shutdown hook that never returns); then the threads go to logs/legacyconnector-exit-threads.txt and the JVM is halted, after naming the shutdown hooks that did not return (0 = off; also turns off ending a dedicated server whose start failed). A game still stopping 120 s after it was asked to quit also writes that file, without stopping anything. |
 | `legacyconnector.floorReads` | string | `unset` | loader | false: 1.7.10 reads of the block at the literal height 0 stay at y=0 instead of reading the world's bottom layer (diagnostic switch). |
 | `legacyconnector.mc125.clientCallbacks` | flag | `false` | runtime | Switch for A/B checks of 1.2.5 client callbacks (read live). |
+| `legacyconnector.noLegacyPackAdapter` | flag | `false` | runtime | Client: serve resource packs of pack_format 1-3 (1.6-1.12) with the game's own reader instead of LegacyFormatPacks (no lower-cased file names, no legacy sounds.json conversion). |
 | `legacyconnector.noLoadContainment` | flag | `false` | runtime | 1.20.1: do not contain exceptions of a translated mod's load-phase handlers (let FML stop the start as NeoForge does). |
 | `legacyconnector.openNewerWorld` | flag | `false` | runtime | true: a world saved by a newer Legacy Connector, or whose save number cannot be read, is opened after a backup without a question; a dedicated server refuses it otherwise (wiki Save-Format). |
 | `legacyconnector.renderLock` | flag | `unset` | both | true: legacy renderers take the capture lock (the loader sets it when a jar has a render library with static state). |

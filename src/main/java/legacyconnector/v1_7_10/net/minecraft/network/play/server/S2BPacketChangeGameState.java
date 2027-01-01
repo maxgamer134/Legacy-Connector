@@ -1,18 +1,35 @@
 package legacyconnector.v1_7_10.net.minecraft.network.play.server;
 
+import java.io.IOException;
 import legacyconnector.v1_7_10.net.minecraft.network.Packet;
+import legacyconnector.v1_7_10.net.minecraft.network.PacketBuffer;
 import net.minecraft.network.protocol.game.ClientboundGameEventPacket;
 
 /** Game state change: weather, game mode, credits, arrow hit sound. */
 public class S2BPacketChangeGameState extends Packet {
     public static final String[] MESSAGE_NAMES = {"tile.bed.notValid", null, null, "gameMode.changed"};
 
-    private final int state;
-    private final float value;
+    private int state;
+    private float value;
+
+    public S2BPacketChangeGameState() {
+    }
 
     public S2BPacketChangeGameState(int state, float value) {
         this.state = state;
         this.value = value;
+    }
+
+    @Override
+    public void readPacketData(PacketBuffer data) throws IOException {
+        state = data.readUnsignedByte();
+        value = data.readFloat();
+    }
+
+    @Override
+    public void writePacketData(PacketBuffer data) throws IOException {
+        data.writeByte(state);
+        data.writeFloat(value);
     }
 
     public int func_149138_c() {

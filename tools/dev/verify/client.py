@@ -1381,13 +1381,20 @@ def run_step(cl, st, server=None):
         return "server log contains: " + hit[:200] if hit else None
     if st.kind in ("expect", "serverexpect"):
         end = time.time() + (st.within if st.within is not None else EXPECT_RETRY)
+        first, asked = None, 0
         while True:
             ans = cl.send("js " + st.js, 60) if st.kind == "expect" else server.eval(st.js, 60)
+            asked += 1
+            first = ans if first is None else first
             if matches(st.pattern, ans):
+                if asked > 1:   # JavaScript that acts acted again with every ask: who reads the run must see that the answer is not the first one
+                    print("  %s line %d matched at ask %d, first answer: %s" % (st.kind, st.no, asked, first[:ANSWER_CHARS]), file=sys.stderr, flush=True)
                 print("  %s line %d -> %s" % (st.kind, st.no, ans[:ANSWER_CHARS]), file=sys.stderr, flush=True)   # what a PASS saw, kept in the run's log
                 return None
             if time.time() >= end:
-                return "expected /%s/ but the %s answered: %s" % (st.pattern, "game" if st.kind == "expect" else "server", ans[:ANSWER_CHARS])
+                # the first answer leads: a later one may be to a world the line itself has changed
+                return "expected /%s/ but the %s answered: %s%s" % (st.pattern, "game" if st.kind == "expect" else "server", first[:ANSWER_CHARS],
+                                                                     "" if ans == first else " (and at ask %d: %s)" % (asked, ans[:ANSWER_CHARS]))
             time.sleep(1)
     if st.kind == "shot":
         ans = cl.send("shot " + st.text + (" chat" if st.line.split()[2:] == ["chat"] else ""), 60)

@@ -275,6 +275,7 @@ public final class RenderEvents1710 {
         try {
             if (MinecraftForge.EVENT_BUS.post(legacy)) e.setCanceled(true);
         } catch (RuntimeException | LinkageError ex) {
+            RenderContext.failed();
             org.slf4j.LoggerFactory.getLogger("LegacyConnector/Render").warn("A DrawBlockHighlightEvent handler failed: {}", ex.toString());
         } finally {
             RenderContext.end();

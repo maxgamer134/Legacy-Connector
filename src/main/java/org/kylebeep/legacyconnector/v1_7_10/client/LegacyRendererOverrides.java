@@ -124,6 +124,7 @@ public final class LegacyRendererOverrides {
         try {
             renderer.mcc$renderRainSnow(partialTick);
         } catch (RuntimeException | LinkageError e) {
+            RenderContext.failed();
             failed = true;
             if (rainFailures++ < 3) org.slf4j.LoggerFactory.getLogger("LegacyConnector/Render").warn("A mod's EntityRenderer.renderRainSnow failed", e);
         } finally {

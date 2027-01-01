@@ -80,7 +80,7 @@ public class MobEffectsPredicate {
         }
 
         boolean test(net.minecraft.world.effect.MobEffectInstance effect) {
-            if (!amplifier.test(effect.getAmplifier()) || !duration.test(effect.getDuration())) return false;
+            if (!amplifier.test(effect.getAmplifier()) || !duration.test(org.kylebeep.legacyconnector.core.EndlessEffects.toOld(effect))) return false;
             if (ambient != null && ambient != effect.isAmbient()) return false;
             return visible == null || visible == effect.isVisible();
         }

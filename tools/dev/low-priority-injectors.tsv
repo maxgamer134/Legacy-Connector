@@ -45,3 +45,6 @@ WalkNodeCacheLegacy1201Mixin	hook-point	getBlockPathType
 WorldListEntryLoadWorldLegacy1201Mixin	hook-point	loadWorld
 WorldOpenFlowsLoadLegacy1201Mixin	hook-point	doLoadLevel
 ContainerOpenCountLegacy1201Mixin	hook-point	getOpenCount
+FenceAsksOldBlockMixin	order	innermost: applied first, so what a core mod adds at the same questions still counts after the old answer
+PaneAsksOldBlockMixin	order	innermost: applied first, so what a core mod adds at the same questions still counts after the old answer
+WallAsksOldBlockMixin	order	innermost: applied first, so what a core mod adds at the same questions still counts after the old answer

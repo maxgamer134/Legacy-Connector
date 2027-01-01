@@ -63,7 +63,10 @@ public class Explosion {
     public static Explosion mcc$of(World world, Entity entity, net.minecraft.world.level.Explosion modern) {
         if (modern == null) return new Explosion(world, entity, 0, 0, 0, 0, false, false);
         Explosion known = VIEWS.get(modern);
-        if (known != null) return known;
+        if (known != null) {
+            if (known.modern == modern && known.affectedBlockPositions.isEmpty()) known.mcc$takeBlocks(); // made for its start, before it had found any
+            return known;
+        }
         var source = entity == null ? modern.getDirectSourceEntity() : null;
         Explosion made = new Explosion(world, source == null ? entity : org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122.wrap(source), modern);
         VIEWS.put(modern, made);

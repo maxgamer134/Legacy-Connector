@@ -127,6 +127,19 @@ class OwnTrace1710Test {
         return World.mcc$wrap(level).rayTraceBlocks(Vec3.createVectorHelper(3 + x, Y + y, 2.5), Vec3.createVectorHelper(3 + x, Y + y, 9.5), false, onlyBoxes, false);
     }
 
+    /** What the crosshair is on is the object the block made, for the highlight event and {@code getPickBlock}: mods cast it to a class of their own. */
+    @Test
+    void theCrosshairHasTheBlocksOwnObject() throws ReflectiveOperationException {
+        var level = level(posts);
+        var hit = new net.minecraft.world.phys.BlockHitResult(new net.minecraft.world.phys.Vec3(3.9, Y + 0.5, 5), net.minecraft.core.Direction.NORTH, new BlockPos(3, Y, 5), false);
+        var own = ((LegacyBlockAdapter) posts.mcc$modern).mcc$core().ownHit(level, hit, new net.minecraft.world.phys.Vec3(3.9, Y + 0.5, 2.5));
+        assertSame(posts.last, own);
+        assertEquals(1, own.subHit);
+        assertEquals(0, posts.getBlockBoundsMinX(), "the bounds are as before");
+        assertNull(((LegacyBlockAdapter) wall.mcc$modern).mcc$core().ownHit(level, new net.minecraft.world.phys.BlockHitResult(new net.minecraft.world.phys.Vec3(3.5, Y + 0.5, 7),
+                net.minecraft.core.Direction.NORTH, new BlockPos(3, Y, 7), false), new net.minecraft.world.phys.Vec3(3.5, Y + 0.5, 2.5)), "a plain one says it all");
+    }
+
     @Test
     void theBlocksOwnHitIsTheResult() throws ReflectiveOperationException {
         var hit = south(level(posts), 0.9, 0.5, false);

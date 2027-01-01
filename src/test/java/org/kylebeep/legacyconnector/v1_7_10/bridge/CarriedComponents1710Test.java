@@ -40,7 +40,7 @@ class CarriedComponents1710Test {
 
     @BeforeEach
     void enterWorld() {
-        new EnchantmentWorld("minecraft:mending").join();
+        new EnchantmentWorld("minecraft:mending").withHorns().join();
     }
 
     @AfterEach

@@ -21,8 +21,13 @@ public class GuiConnecting extends GuiScreen {
 
     public GuiConnecting(GuiScreen parent, Minecraft mc, String ip, int port) {
         this.previousGuiScreen = parent;
-        this.address = ServerAddress.func_78860_a(ip + ":" + port);
+        this.address = ServerAddress.mcc$of(ip, port);
         this.data = new ServerData("", ip + ":" + port);
+    }
+
+    /** Where it connects to. */
+    public net.minecraft.client.multiplayer.resolver.ServerAddress mcc$address() {
+        return address.mcc$modern();
     }
 
     /** Starts the connection with the modern client and returns the screen that shows it. */
@@ -30,7 +35,7 @@ public class GuiConnecting extends GuiScreen {
         var mc = net.minecraft.client.Minecraft.getInstance();
         var modernData = new net.minecraft.client.multiplayer.ServerData(String.valueOf(data.serverName), String.valueOf(data.serverIP),
                 net.minecraft.client.multiplayer.ServerData.Type.OTHER);
-        net.minecraft.client.gui.screens.ConnectScreen.startConnecting(parent, mc, address.mcc$modern(), modernData, false, null);
+        net.minecraft.client.gui.screens.ConnectScreen.startConnecting(parent, mc, mcc$address(), modernData, false, null);
         return mc.screen;
     }
 }

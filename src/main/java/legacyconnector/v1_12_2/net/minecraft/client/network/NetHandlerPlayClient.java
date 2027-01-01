@@ -353,6 +353,11 @@ public class NetHandlerPlayClient implements legacyconnector.v1_12_2.net.minecra
     }
 
     @Override
+    public void handleServerDifficulty(legacyconnector.v1_12_2.net.minecraft.network.play.server.SPacketServerDifficulty packet) {
+        mcc$handle(packet);
+    }
+
+    @Override
     public void handleCustomPayload(legacyconnector.v1_12_2.net.minecraft.network.play.server.SPacketCustomPayload packet) {
         mcc$handle(packet);
     }
@@ -494,11 +499,6 @@ public class NetHandlerPlayClient implements legacyconnector.v1_12_2.net.minecra
 
     @Override
     public void handleSpawnPosition(legacyconnector.v1_12_2.net.minecraft.network.play.server.SPacketSpawnPosition packet) {
-        mcc$handle(packet);
-    }
-
-    @Override
-    public void handleServerDifficulty(legacyconnector.v1_12_2.net.minecraft.network.play.server.SPacketServerDifficulty packet) {
         mcc$handle(packet);
     }
 

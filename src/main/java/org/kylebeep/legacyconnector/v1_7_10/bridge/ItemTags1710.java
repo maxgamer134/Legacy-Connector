@@ -70,7 +70,7 @@ public final class ItemTags1710 {
                 CompoundTag c = new CompoundTag();
                 c.putByte("Id", (byte) id);
                 c.putByte("Amplifier", (byte) e.getAmplifier());
-                c.putInt("Duration", e.getDuration());
+                c.putInt("Duration", org.kylebeep.legacyconnector.core.EndlessEffects.toOld(e));
                 c.putBoolean("Ambient", e.isAmbient());
                 out.add(c);
             }
@@ -84,7 +84,7 @@ public final class ItemTags1710 {
             for (int i = 0; i < list.size(); i++) {
                 CompoundTag c = list.getCompound(i);
                 var effect = PotionBridge.effectOrNull(c.getByte("Id") & 0xFF);
-                if (effect != null) effects.add(new MobEffectInstance(effect, c.getInt("Duration"), c.getByte("Amplifier"), c.getBoolean("Ambient"), true));
+                if (effect != null) effects.add(new MobEffectInstance(effect, org.kylebeep.legacyconnector.core.EndlessEffects.toModern(c.getInt("Duration")), c.getByte("Amplifier"), c.getBoolean("Ambient"), true));
             }
             Brewing1710.customEffects(stack, effects);
             return true;

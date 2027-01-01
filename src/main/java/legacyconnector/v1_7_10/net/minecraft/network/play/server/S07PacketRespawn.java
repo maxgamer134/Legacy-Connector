@@ -1,6 +1,8 @@
 package legacyconnector.v1_7_10.net.minecraft.network.play.server;
 
+import java.io.IOException;
 import legacyconnector.v1_7_10.net.minecraft.network.Packet;
+import legacyconnector.v1_7_10.net.minecraft.network.PacketBuffer;
 import legacyconnector.v1_7_10.net.minecraft.world.EnumDifficulty;
 import legacyconnector.v1_7_10.net.minecraft.world.WorldSettings;
 import legacyconnector.v1_7_10.net.minecraft.world.WorldType;
@@ -24,6 +26,23 @@ public class S07PacketRespawn extends Packet {
         this.difficulty = difficulty;
         this.worldType = worldType;
         this.gameType = gameType;
+    }
+
+    @Override
+    public void readPacketData(PacketBuffer data) throws IOException {
+        dimension = data.readInt();
+        difficulty = EnumDifficulty.getDifficultyEnum(data.readUnsignedByte());
+        gameType = WorldSettings.GameType.getByID(data.readUnsignedByte());
+        worldType = WorldType.parseWorldType(data.readStringFromBuffer(16));
+        if (worldType == null) worldType = WorldType.DEFAULT;
+    }
+
+    @Override
+    public void writePacketData(PacketBuffer data) throws IOException {
+        data.writeInt(dimension);
+        data.writeByte(difficulty.getDifficultyId());
+        data.writeByte(gameType.getID());
+        data.writeStringToBuffer(worldType.getWorldTypeName());
     }
 
     public int func_149082_c() {

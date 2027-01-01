@@ -597,19 +597,22 @@ public final class BlocksLevel extends ServerLevel implements org.kylebeep.legac
 
     /** One that code puts there stands where the test's level looks for it. */
     @Override
-    public void setBlockEntity(net.minecraft.world.level.block.entity.BlockEntity tile) {
+    public void setBlockEntity(net.minecraft.world.level.block.entity.BlockEntity be) {
         if (madeTiles == null) {
-            super.setBlockEntity(tile);
+            super.setBlockEntity(be);
             return;
         }
-        tile.setLevel(this);
-        madeTiles.put(tile.getBlockPos().immutable(), tile);
+        be.setLevel(this); // as LevelChunk.setBlockEntity
+        be.clearRemoved();
+        var before = madeTiles.put(be.getBlockPos().immutable(), be);
+        if (before != null && before != be) before.setRemoved();
     }
 
     /** A level that makes a new block entity for another block, or, as a chunk that is generated, keeps the old one's. */
     public static BlocksLevel withTiles(Map<BlockPos, BlockState> blocks, boolean keeps) throws ReflectiveOperationException {
         var level = of(blocks).writable().withServer();
         Allocated.set(level.getServer(), net.minecraft.server.MinecraftServer.class, "running", true); // one that stops makes no tile entities
+        Allocated.set(level, net.minecraft.server.level.ServerLevel.class, "capListenerHolder", new net.neoforged.neoforge.capabilities.CapabilityListenerHolder());
         level.madeTiles = new java.util.HashMap<>() {
             @Override
             public net.minecraft.world.level.block.entity.BlockEntity computeIfAbsent(BlockPos pos,

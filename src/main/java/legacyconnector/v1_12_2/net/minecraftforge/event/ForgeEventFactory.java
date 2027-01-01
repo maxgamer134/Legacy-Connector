@@ -588,7 +588,7 @@ public class ForgeEventFactory {
     private static net.minecraft.world.DifficultyInstance mcc$difficulty(net.minecraft.world.level.ServerLevelAccessor accessor,
             net.minecraft.core.BlockPos pos) {
         var server = accessor.getServer();
-        if (server == null || server.isSameThread()) return accessor.getCurrentDifficultyAt(pos);
+        if (server == null || server.isSameThread()) return org.kylebeep.legacyconnector.core.LocalDifficulty.at(accessor, pos);
         var level = accessor.getLevel();
         return new net.minecraft.world.DifficultyInstance(level.getDifficulty(), level.getDayTime(), 0L, level.getMoonBrightness());
     }

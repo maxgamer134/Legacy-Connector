@@ -94,4 +94,9 @@ public final class Images1165 {
             if (data != null) MemoryUtil.memFree(data);
         }
     }
+
+    /** 1.19.2 {@code MacosUtil.loadIcon(stream)}: 1.19.3 opens the picture itself. */
+    public static void loadMacIcon(java.io.InputStream icon) throws java.io.IOException {
+        com.mojang.blaze3d.platform.MacosUtil.loadIcon(() -> icon);
+    }
 }

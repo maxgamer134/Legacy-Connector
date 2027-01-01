@@ -2,9 +2,12 @@ package org.kylebeep.legacyconnector.v1_12_2.bridge;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import io.netty.buffer.ByteBuf;
+import io.netty.buffer.Unpooled;
 import java.util.Optional;
 import legacyconnector.v1_12_2.net.minecraft.item.ItemStack;
 import legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound;
+import legacyconnector.v1_12_2.net.minecraft.network.PacketBuffer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.Holder;
@@ -96,6 +99,15 @@ class SavedStacks1122Test {
         ItemStack changed = new ItemStack(legacyconnector.v1_12_2.net.minecraft.init.Items.COMPASS);
         changed.mcc$become(saved(compass));
         assertTrue(net.minecraft.world.item.ItemStack.matches(compass, Stacks1122.toModern(changed)));
+        // as mods up to 1.10.2 read it: into a stack they hold, also one that is in a modern inventory
+        changed = new ItemStack(legacyconnector.v1_12_2.net.minecraft.init.Items.COMPASS);
+        changed.readFromNBT(saved(compass));
+        assertTrue(net.minecraft.world.item.ItemStack.matches(compass, Stacks1122.toModern(changed)));
+        var held = new net.minecraft.world.item.ItemStack(Items.COMPASS);
+        ItemStack live = Stacks1122.fromModern(held);
+        live.mcc$bind(held);
+        live.readFromNBT(saved(compass));
+        assertTrue(net.minecraft.world.item.ItemStack.matches(compass, held));
         // written again after it was read
         assertTrue(net.minecraft.world.item.ItemStack.matches(compass, Stacks1122.toModern(new ItemStack(new ItemStack(saved(compass)).writeToNBT(new NBTTagCompound())))));
     }
