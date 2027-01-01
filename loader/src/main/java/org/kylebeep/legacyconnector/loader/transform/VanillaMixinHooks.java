@@ -233,6 +233,13 @@ public final class VanillaMixinHooks {
      */
     static List<String> finish(List<Row> rows, Map<String, byte[]> resources, Set<String> notApplied, UnaryOperator<String> classMap, LinkReport links, Set<String> places,
             MixinsInPlace1710.Result inPlace, Map<String, Set<String>> named) {
+        return finish(rows, resources, notApplied, classMap, links, places, inPlace, named, new LostMixins("", List.of()));
+    }
+
+    /** As above; {@code told}: takes every handler that is not carried over, for the log of each start. */
+    static List<String> finish(List<Row> rows, Map<String, byte[]> resources, Set<String> notApplied, UnaryOperator<String> classMap, LinkReport links, Set<String> places,
+            MixinsInPlace1710.Result inPlace, Map<String, Set<String>> named, LostMixins told) {
+        java.util.function.BiConsumer<Row, String> tell = (r, why) -> told.lost(classMap.apply(r.mixin), method(r), why);
         Set<String> placed = placed(rows, places, classMap);
         Set<String> placeholders = new HashSet<>();
         Set<String> out = new HashSet<>();
@@ -249,19 +256,27 @@ public final class VanillaMixinHooks {
             int config = r.listing.indexOf(' ');
             boolean leftOut = config > 0 && named.containsKey(r.listing.substring(0, config)) && !named.get(r.listing.substring(0, config)).contains(r.listing.substring(config + 1));
             if (r.reason != null) {
-                if (!leftOut) lost.add(handler + " (" + r.reason + ")");
+                if (!leftOut) {
+                    lost.add(handler + " (" + r.reason + ")");
+                    tell.accept(r, r.reason);
+                }
                 continue;
             }
             String site = place(r.site, places);
             if (site == null) {
                 // (a handler for several methods, some of which have a place, runs there)
-                if (!leftOut) lost.add(handler + (placed.contains(classMap.apply(r.mixin) + "." + method(r)) ? " (one of its places is not in the modern game)" : " (no such place in the modern game)"));
+                if (!leftOut) {
+                    String why = placed.contains(classMap.apply(r.mixin) + "." + method(r)) ? "one of its places is not in the modern game" : "no such place in the modern game";
+                    lost.add(handler + " (" + why + ")");
+                    tell.accept(r, why);
+                }
                 if (r.object) placeholders.add(classMap.apply(r.owner).replace('/', '.'));
                 continue;
             }
             String owner = classMap.apply(r.owner), lacks = r.object ? links.lackedBy(owner) : null;
             if (lacks != null) {
                 lost.add(handler + " (it needs " + lacks + ", which the layer does not have)");
+                tell.accept(r, "it needs " + lacks + ", which the layer does not have");
                 placeholders.add(owner.replace('/', '.'));
                 continue;
             }
@@ -269,8 +284,12 @@ public final class VanillaMixinHooks {
             if (!r.listing.isEmpty()) text.append("\t\t\t").append(r.listing);
             text.append('\n');
             (r.listing.isEmpty() ? carried : asked).add(handler);
+            told.runs(classMap.apply(r.mixin), method(r));
         }
-        if (inPlace != null) inPlace.lost.forEach((handler, why) -> lost.add(handler + " (" + why + ")"));
+        if (inPlace != null) {
+            inPlace.lost.forEach((handler, why) -> lost.add(handler + " (" + why + ")"));
+            inPlace.tell(told);
+        }
         links.forgetReferencesFrom(placeholders); // never called
         List<String> notes = new ArrayList<>();
         if (inPlace != null && !inPlace.applied.isEmpty()) {
