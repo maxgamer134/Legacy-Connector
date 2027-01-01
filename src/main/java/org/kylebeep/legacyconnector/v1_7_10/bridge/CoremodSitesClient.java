@@ -173,6 +173,21 @@ public final class CoremodSitesClient {
     public static final Site HOTBAR_KEY = CoremodSites.site("hotbar key over a container slot", new Class<?>[] {GUI_CONTAINER, SLOT, int.class, int.class},
             "net/minecraft/client/gui/inventory/GuiContainer.func_146983_a(I)Z#replace:func_151463_i()I").returns(boolean.class);
 
+    /** GuiContainer.mouseClicked, head: true ends the click there, no slot is clicked. Values: the GUI, the pointer, the button. */
+    public static final Site WINDOW_CLICK = CoremodSites.site("click in a container window", new Class<?>[] {GUI_CONTAINER, int.class, int.class, int.class},
+            "net/minecraft/client/gui/inventory/GuiContainer.func_73864_a(III)V#head-cancel").returns(boolean.class);
+
+    /** {@link #WINDOW_CLICK}: whether the hooks took the click. */
+    public static boolean windowClicked(legacyconnector.v1_7_10.net.minecraft.client.gui.inventory.GuiContainer gui, int x, int y, int button) {
+        return WINDOW_CLICK.listed() && gui != null && WINDOW_CLICK.active() && WINDOW_CLICK.cancels(gui, x, y, button);
+    }
+
+    /** The same in a window of the game or of a newer mod, as its legacy stand-in; a window that hosts a legacy one asks there. */
+    public static boolean windowClicked(net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?> screen, double x, double y, int button) {
+        return WINDOW_CLICK.active() && !(screen.getMenu() instanceof org.kylebeep.legacyconnector.v1_7_10.gui.LegacyMenu)
+                && windowClicked(org.kylebeep.legacyconnector.v1_7_10.client.ScreenEvents1710.windowOf(screen), (int) x, (int) y, button);
+    }
+
     private static final String FORGE_CLIENT = "net/minecraftforge/client/ForgeHooksClient.";
     private static final Class<?> RENDER_BLOCKS = legacyconnector.v1_7_10.net.minecraft.client.renderer.RenderBlocks.class;
     private static final Class<?> TEXTURES = legacyconnector.v1_7_10.net.minecraft.client.renderer.texture.TextureManager.class;

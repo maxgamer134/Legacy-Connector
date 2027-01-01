@@ -180,6 +180,11 @@ class CoremodTickAndNamePlacesTest {
             return fov * 2.0F;
         }
 
+        public static boolean windowClick(legacyconnector.v1_7_10.net.minecraft.client.gui.inventory.GuiContainer gui, int x, int y, int button) {
+            TOLD.add("click " + x + " " + y + " " + button);
+            return button == 2;
+        }
+
         public static boolean stays() {
             return answer;
         }
@@ -414,6 +419,38 @@ class CoremodTickAndNamePlacesTest {
             model.setRotationAngles(0.0F, 0.0F, 0.0F, 90.0F, 0.0F, 0.0625F, null);
             assertEquals(1.5707964F, model.bipedHead.rotateAngleY, 0.001F);
         });
+    }
+
+    private static final class Window extends legacyconnector.v1_7_10.net.minecraft.client.gui.inventory.GuiContainer {
+        Window() {
+            super(new legacyconnector.v1_7_10.net.minecraft.inventory.Container() {
+                @Override
+                public boolean canInteractWith(legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayer player) {
+                    return true;
+                }
+            });
+        }
+
+        @Override
+        protected void drawGuiContainerBackgroundLayer(float partialTicks, int mouseX, int mouseY) {}
+
+        /** Whether the press came as far as the slots. */
+        boolean press(int button) {
+            mcc$clicks.begin();
+            mouseClicked(3, 4, button);
+            return mcc$clicks.pressed(false);
+        }
+    }
+
+    @Test
+    void aClickInAnOldWindowEndsWhereTheHookSays() throws Exception {
+        Window window = new Window();
+        with(CoremodSitesClient.WINDOW_CLICK, "1.7.10", "windowClick", () -> {
+            assertFalse(window.press(2), "the hook took it");
+            assertTrue(window.press(0));
+        });
+        assertEquals(List.of("click 3 4 2", "click 3 4 0"), TOLD);
+        assertTrue(window.press(2), "no hook");
     }
 
     @Test

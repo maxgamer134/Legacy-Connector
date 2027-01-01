@@ -21,8 +21,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 /**
  * Coremod hook sites of container screens (generic, {@link CoremodSitesClient#SLOT_DRAW_START}, {@link CoremodSitesClient#SLOT_DRAW_END},
  * {@link CoremodSitesClient#SLOT_STACK_ITEM}, {@link CoremodSitesClient#SLOT_STACK_OVERLAY}, {@link CoremodSitesClient#HOTBAR_KEY}): 1.7.10's
- * {@code GuiContainer} slot drawing and number-key swap. Only screens hosting a legacy GUI offer values (the others have no legacy view); no-ops without
- * such hooks.
+ * {@code GuiContainer} slot drawing and number-key swap. Only screens hosting a legacy GUI offer values (the others have no legacy view), except for a click
+ * ({@link CoremodSitesClient#WINDOW_CLICK}), which every container screen offers; no-ops without such hooks.
  */
 @CoremodHook
 @Mixin(AbstractContainerScreen.class)
@@ -34,6 +34,11 @@ public abstract class ClientContainerSlotHookMixin {
 
     private AbstractContainerScreen<?> legacyconnector$screen() {
         return (AbstractContainerScreen<?>) (Object) this;
+    }
+
+    @Inject(method = "mouseClicked", at = @At("HEAD"), cancellable = true, require = 0)
+    private void legacyconnector$coremodWindowClick(double x, double y, int button, org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable<Boolean> cir) {
+        if (CoremodSitesClient.WINDOW_CLICK.listed() && CoremodSitesClient.windowClicked(legacyconnector$screen(), x, y, button)) cir.setReturnValue(true);
     }
 
     @Inject(method = "renderSlot(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/world/inventory/Slot;)V", at = @At("HEAD"), require = 0)

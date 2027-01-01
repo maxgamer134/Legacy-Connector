@@ -186,6 +186,7 @@ public final class VanillaMixinHooks {
             hooks.visit(mixin.version, Opcodes.ACC_PUBLIC | Opcodes.ACC_FINAL | Opcodes.ACC_SUPER,
                     PACKAGE + "j" + Integer.toHexString(jar.fileName().hashCode()) + "/" + mixin.name.replace('/', '_'), null, "java/lang/Object", null);
             Map<String, String> refs = refmaps.getOrDefault(mixin.name, Map.of());
+            invokers(mixin, refs);
             List<ClassNode> made = new ArrayList<>(List.of(hooks));
             MixinFields fields = new MixinFields(mixin, hooks.name);
             String listing = e.getValue().listing();
@@ -840,6 +841,27 @@ public final class VanillaMixinHooks {
     }
 
     /** Whether a method named on the mixin is one of the patched class: shadowed, or inherited through the class the mixin extends. */
+    /** An {@code @Invoker} of a mixin class is the patched class's method under a name of the mixin: calls of it become calls of that method. */
+    private static void invokers(ClassNode mixin, Map<String, String> refs) {
+        for (MethodNode m : mixin.methods) {
+            AnnotationNode a = find(m.visibleAnnotations, INVOKER);
+            if (a == null) a = find(m.invisibleAnnotations, INVOKER);
+            if (a == null || (m.access & Opcodes.ACC_ABSTRACT) == 0 || !(value(a, "value") instanceof String named) || named.startsWith("<")) continue;
+            String target = strip(refs.getOrDefault(named, named)), old = m.name;
+            int desc = target.indexOf('(');
+            if (desc >= 0 && !target.substring(desc).equals(m.desc)) continue;
+            String name = desc < 0 ? target : target.substring(0, desc);
+            for (MethodNode from : mixin.methods) for (AbstractInsnNode i : from.instructions) {
+                if (i instanceof MethodInsnNode c && c.owner.equals(mixin.name) && c.name.equals(old) && c.desc.equals(m.desc)) c.name = name;
+            }
+            m.name = name;
+            if (m.visibleAnnotations == null) m.visibleAnnotations = new ArrayList<>();
+            m.visibleAnnotations.add(new AnnotationNode(SHADOW));
+        }
+    }
+
+    private static final String INVOKER = "L" + SPONGE + "gen/Invoker;";
+
     private static boolean ofTarget(MethodNode declared) {
         return declared == null || find(declared.visibleAnnotations, SHADOW) != null || find(declared.invisibleAnnotations, SHADOW) != null;
     }

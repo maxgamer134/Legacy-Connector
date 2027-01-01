@@ -846,6 +846,28 @@ class VanillaMixinHooksTest implements Opcodes {
         refused(extract(), "captured values");
     }
 
+    /** A method of the patched class under a name of the mixin: the copy calls it on the object by its own name. */
+    @Test
+    void anInvokerCallsThePatchedClass() throws Exception {
+        on(ER);
+        MethodNode own = new MethodNode(ACC_PROTECTED | ACC_ABSTRACT, "storm$slotAt", "(I)I", null, null);
+        own.visibleAnnotations = new ArrayList<>(List.of(annotation(M + "gen/Invoker;", "value", "func_9_")));
+        mixin.methods.add(own);
+        MethodNode h = handler("storm$click", "(IL" + CI + ";)V", annotation(M + "injection/Inject;", "method", List.of("func_2_(I)V"), "at",
+                List.of(annotation(M + "injection/At;", "value", "HEAD")), "cancellable", true));
+        h.visitVarInsn(ALOAD, 0);
+        h.visitVarInsn(ILOAD, 1);
+        h.visitMethodInsn(INVOKEVIRTUAL, MIXIN, "storm$slotAt", "(I)I", false);
+        h.visitInsn(POP);
+        h.visitInsn(RETURN);
+        h.visitMaxs(2, 3);
+        var rows = extract();
+        ClassNode n = copied();
+        assertEquals(List.of("null " + ER + ".func_2_(I)V#head-cancel (L" + ER + ";I)Z"), rows.stream().map(r -> r.reason() + " " + r.site() + " " + r.desc()).toList());
+        assertTrue(n.methods.stream().flatMap(m -> Arrays.stream(m.instructions.toArray())).anyMatch(i -> i instanceof org.objectweb.asm.tree.MethodInsnNode c
+                && c.owner.equals(ER) && c.name.equals("func_9_") && c.desc.equals("(I)I")), "the patched class's own method is called");
+    }
+
     /** A constant of a 1.12.2 method is a hook where the run time has the place. */
     @Test
     void aKnownConstantOf1122IsAHook() throws Exception {
