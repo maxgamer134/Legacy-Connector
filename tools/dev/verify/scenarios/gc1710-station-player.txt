@@ -68,6 +68,17 @@ cmd /gamemode survival @s
 expect ^FLOOR :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel(),BP=Java.type('net.minecraft.core.BlockPos'),D=Java.type('net.minecraft.core.Direction');var open=function(x,y,z){var b=new BP(x,y,z);return l.getBlockState(b).getCollisionShape(l,b).isEmpty();},good=function(x,y,z){var b=new BP(x,y-1,z);return open(x,y,z)&&open(x,y+1,z)&&l.getBlockState(b).isFaceSturdy(l,b,D.UP);};var best=0,at=null;for(var y=60;y<72;y++)for(var x=-10;x<11;x++)for(var z=-10;z<11;z++){var n=0;while(n<9&&good(x,y,z+n))n++;if(n>best){best=n;at=[x,y,z];}}if(at==null||best<3)r='NOFLOOR '+best;else{p.connection.teleport(at[0]+0.5,at[1],at[2]+0.5,0,0);r='FLOOR '+at+' run '+best;}}catch(e){r='error: '+e;}});log.info('ST666 '+r);return r;})()
 wait 30
 expect ^INWALL\sOK :: lcSay('INWALL',function(r){return r.way>0.3;})
+js (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel(),b=p.blockPosition(),S=Java.type('net.minecraft.world.level.block.Blocks').STONE.defaultBlockState();lcW1=b;l.setBlock(b,S,3);l.setBlock(b.above(),S,3);r='WALLED '+b;}catch(e){r='error: '+e;}});log.info('ST666 '+r);return r;})()
+js (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),v=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge').wrap(p);Java.type('micdoodle8.mods.galacticraft.core.entities.player.GCPlayerStats').get(v).damageCounter=400;r="NO HIT";}catch(e){r='error: '+e;}});log.info('ST666 '+r);return r;})()
+js lcV0()
+wait 45
+js lcV1('STUCK')
+shot st666-stuck
+js (function(){var r='';server.executeBlocking(function(){try{var l=server.getPlayerList().getPlayers().get(0).serverLevel(),A=Java.type('net.minecraft.world.level.block.Blocks').AIR.defaultBlockState();l.setBlock(lcW1,A,3);l.setBlock(lcW1.above(),A,3);r='OPENED '+lcW1;}catch(e){r='error: '+e;}});log.info('ST666 '+r);return r;})()
+cmd /gamemode survival @s
+expect ^FLOOR :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel(),BP=Java.type('net.minecraft.core.BlockPos'),D=Java.type('net.minecraft.core.Direction');var open=function(x,y,z){var b=new BP(x,y,z);return l.getBlockState(b).getCollisionShape(l,b).isEmpty();},good=function(x,y,z){var b=new BP(x,y-1,z);return open(x,y,z)&&open(x,y+1,z)&&l.getBlockState(b).isFaceSturdy(l,b,D.UP);};var best=0,at=null;for(var y=60;y<72;y++)for(var x=-10;x<11;x++)for(var z=-10;z<11;z++){var n=0;while(n<9&&good(x,y,z+n))n++;if(n>best){best=n;at=[x,y,z];}}if(at==null||best<3)r='NOFLOOR '+best;else{p.connection.teleport(at[0]+0.5,at[1],at[2]+0.5,0,0);r='FLOOR '+at+' run '+best;}}catch(e){r='error: '+e;}});log.info('ST666 '+r);return r;})()
+wait 30
+expect ^STUCK\sOK :: lcSay('STUCK',function(r){return r.way>0.3;})
 wait 10
 js (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),v=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge').wrap(p);Java.type('micdoodle8.mods.galacticraft.core.entities.player.GCPlayerStats').get(v).damageCounter=400;r="NO HIT";}catch(e){r='error: '+e;}});log.info('ST666 '+r);return r;})()
 js lcV0()
@@ -164,9 +175,22 @@ cmd /gamemode survival @s
 expect ^FLOOR :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel(),BP=Java.type('net.minecraft.core.BlockPos'),D=Java.type('net.minecraft.core.Direction');var open=function(x,y,z){var b=new BP(x,y,z);return l.getBlockState(b).getCollisionShape(l,b).isEmpty();},good=function(x,y,z){var b=new BP(x,y-1,z);return open(x,y,z)&&open(x,y+1,z)&&l.getBlockState(b).isFaceSturdy(l,b,D.UP);};var best=0,at=null;for(var y=60;y<72;y++)for(var x=-10;x<11;x++)for(var z=-10;z<11;z++){var n=0;while(n<9&&good(x,y,z+n))n++;if(n>best){best=n;at=[x,y,z];}}if(at==null||best<3)r='NOFLOOR '+best;else{p.connection.teleport(at[0]+0.5,at[1],at[2]+0.5,0,0);r='FLOOR '+at+' run '+best;}}catch(e){r='error: '+e;}});log.info('ST666 '+r);return r;})()
 wait 30
 expect ^FREENOKEY\sOK :: lcSay('FREENOKEY',function(r){return Math.abs(r.dy)<0.01&&Math.abs(r.up)<0.5;})
-js (function(){var r='';server.executeBlocking(function(){try{var l=server.getPlayerList().getPlayers().get(0).serverLevel(),B=Java.type('net.minecraft.core.BlockPos'),S=Java.type('net.minecraft.world.level.block.Blocks').STONE.defaultBlockState();for(var x=17;x<25;x++)for(var y=79;y<83;y++)l.setBlock(new B(x,y,21),S,3);r='BUILT';}catch(e){r='error: '+e;}});log.info('ST666 '+r);return r;})()
-cmd /tp @s 20.5 80 20.65 0 0
+cmd /tp @s 20.5 80 20.5 0 0
+wait 60
+js (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),v=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge').wrap(p);Java.type('micdoodle8.mods.galacticraft.core.entities.player.GCPlayerStats').get(v).damageCounter=400;r="NO HIT";}catch(e){r='error: '+e;}});log.info('ST666 '+r);return r;})()
+js lcV0()
+js (function(){var r='';server.executeBlocking(function(){try{var q=server.getPlayerList().getPlayers().get(0);var y=q.getDeltaMovement().y;r='HURT '+q.hurt(q.damageSources().generic(),1)+' server speed y '+y;}catch(e){r='error: '+e;}});log.info('ST666 '+r);return r;})()
+wait 25
+js lcV1('HIT')
+shot st666-hit
+cmd /gamemode survival @s
+expect ^FLOOR :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel(),BP=Java.type('net.minecraft.core.BlockPos'),D=Java.type('net.minecraft.core.Direction');var open=function(x,y,z){var b=new BP(x,y,z);return l.getBlockState(b).getCollisionShape(l,b).isEmpty();},good=function(x,y,z){var b=new BP(x,y-1,z);return open(x,y,z)&&open(x,y+1,z)&&l.getBlockState(b).isFaceSturdy(l,b,D.UP);};var best=0,at=null;for(var y=60;y<72;y++)for(var x=-10;x<11;x++)for(var z=-10;z<11;z++){var n=0;while(n<9&&good(x,y,z+n))n++;if(n>best){best=n;at=[x,y,z];}}if(at==null||best<3)r='NOFLOOR '+best;else{p.connection.teleport(at[0]+0.5,at[1],at[2]+0.5,0,0);r='FLOOR '+at+' run '+best;}}catch(e){r='error: '+e;}});log.info('ST666 '+r);return r;})()
+wait 30
+expect ^HIT\sOK :: lcSay('HIT',function(r){return Math.abs(r.dy)<0.02&&Math.abs(r.up)<1;})
+js (function(){var r='';server.executeBlocking(function(){try{var l=server.getPlayerList().getPlayers().get(0).serverLevel(),B=Java.type('net.minecraft.core.BlockPos'),S=Java.type('net.minecraft.world.level.block.Blocks').STONE.defaultBlockState();for(var x=-9;x<-3;x++)for(var y=64;y<70;y++)l.setBlock(new B(x,y,1),S,3);r='BUILT';}catch(e){r='error: '+e;}});log.info('ST666 '+r);return r;})()
+cmd /tp @s -9.2 66.4 0.65 0 0
 wait 10
+expect ^BOUNDS\s.*inside true freefall false :: (function(){var v=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge').wrap(mc.player),W=Java.type('legacyconnector.v1_7_10.net.minecraft.world.World'),m=W.mcc$get$provider(W.mcc$wrap(mc.level)).getSpinManager(),p=mc.player,s=Java.type('micdoodle8.mods.galacticraft.core.entities.player.GCPlayerStatsClient').get(v);var r='BOUNDS x '+m.ssBoundsMinX+' '+m.ssBoundsMaxX+' y '+m.ssBoundsMinY+' '+m.ssBoundsMaxY+' z '+m.ssBoundsMinZ+' '+m.ssBoundsMaxZ+' at '+lcN(p.getX())+' '+lcN(p.getY())+' '+lcN(p.getZ())+' inside '+(p.getX()+0.3>=m.ssBoundsMinX&&p.getX()-0.3<=m.ssBoundsMaxX&&p.getY()+1.8>=m.ssBoundsMinY&&p.getY()<=m.ssBoundsMaxY&&p.getZ()+0.5>=m.ssBoundsMinZ&&p.getZ()-0.3<=m.ssBoundsMaxZ)+' freefall '+s.inFreefall;log.info('ST666 '+r);return r;})()
 js (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),v=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge').wrap(p);Java.type('micdoodle8.mods.galacticraft.core.entities.player.GCPlayerStats').get(v).damageCounter=400;r="NO HIT";}catch(e){r='error: '+e;}});log.info('ST666 '+r);return r;})()
 js lcV0()
 walk left 20
@@ -176,11 +200,11 @@ shot st666-besideblock
 cmd /gamemode survival @s
 expect ^FLOOR :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel(),BP=Java.type('net.minecraft.core.BlockPos'),D=Java.type('net.minecraft.core.Direction');var open=function(x,y,z){var b=new BP(x,y,z);return l.getBlockState(b).getCollisionShape(l,b).isEmpty();},good=function(x,y,z){var b=new BP(x,y-1,z);return open(x,y,z)&&open(x,y+1,z)&&l.getBlockState(b).isFaceSturdy(l,b,D.UP);};var best=0,at=null;for(var y=60;y<72;y++)for(var x=-10;x<11;x++)for(var z=-10;z<11;z++){var n=0;while(n<9&&good(x,y,z+n))n++;if(n>best){best=n;at=[x,y,z];}}if(at==null||best<3)r='NOFLOOR '+best;else{p.connection.teleport(at[0]+0.5,at[1],at[2]+0.5,0,0);r='FLOOR '+at+' run '+best;}}catch(e){r='error: '+e;}});log.info('ST666 '+r);return r;})()
 wait 30
-expect ^BESIDEBLOCK\sOK :: lcSay('BESIDEBLOCK',function(r){return r.way>0.3;})
+expect ^BESIDEBLOCK\sOK :: lcSay('BESIDEBLOCK',function(r){return r.way>0.3&&r.up>-2.4;})
 reload
 wait 200
 expect ^WEIGHTLESS :: (function(){var v=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge').wrap(mc.player);var c=v.getClass().getName();var W=Java.type('legacyconnector.v1_7_10.net.minecraft.world.World'),w=W.mcc$get$provider(W.mcc$wrap(mc.level));var r='CLIENT '+c+' in '+w.getClass().getName();return Java.type('micdoodle8.mods.galacticraft.api.world.IZeroGDimension').class.isInstance(w)&&c.indexOf('GCEntityClientPlayerMP')>=0?'WEIGHTLESS '+r:r;})()
-js (function(){var r='';server.executeBlocking(function(){try{var l=server.getPlayerList().getPlayers().get(0).serverLevel(),B=Java.type('net.minecraft.core.BlockPos'),A=Java.type('net.minecraft.world.level.block.Blocks').AIR.defaultBlockState();for(var x=17;x<25;x++)for(var y=79;y<83;y++)l.setBlock(new B(x,y,21),A,3);r='CLEARED';}catch(e){r='error: '+e;}});log.info('ST666 '+r);return r;})()
+js (function(){var r='';server.executeBlocking(function(){try{var l=server.getPlayerList().getPlayers().get(0).serverLevel(),B=Java.type('net.minecraft.core.BlockPos'),A=Java.type('net.minecraft.world.level.block.Blocks').AIR.defaultBlockState();for(var x=-9;x<-3;x++)for(var y=64;y<70;y++)l.setBlock(new B(x,y,1),A,3);r='CLEARED';}catch(e){r='error: '+e;}});log.info('ST666 '+r);return r;})()
 cmd /tp @s 20.5 80 20.5 0 0
 wait 10
 js (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),v=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge').wrap(p);Java.type('micdoodle8.mods.galacticraft.core.entities.player.GCPlayerStats').get(v).damageCounter=400;r="NO HIT";}catch(e){r='error: '+e;}});log.info('ST666 '+r);return r;})()
