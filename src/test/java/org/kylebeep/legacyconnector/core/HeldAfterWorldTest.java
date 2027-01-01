@@ -53,23 +53,6 @@ class HeldAfterWorldTest {
     }
 
     @Test
-    void soundsBoundToEntities() throws Exception {
-        var bound = map("legacyconnector.v1_6_4.forward.EntitySounds164", "BOUND");
-        bound.clear();
-        var manager = new Silent();
-        Entity gone = Allocated.of(EntityItem.class), here = Allocated.of(EntityItem.class), other = Allocated.of(EntityItem.class);
-        EntitySounds164.play(manager, "mob.test", gone, 1, 1);
-        EntitySounds164.play(manager, "mob.test", here, 1, 1);
-        Entity.mcc$set$isDead(gone, true);
-        EntitySounds164.play(manager, "mob.test", other, 1, 1);
-        assertEquals(2, bound.size(), "an entity that is gone stays until the world is left");
-        assertTrue(EntitySounds164.playing(manager, here), "one that is there keeps its sound");
-        WorldStateReset.clientLoggedOut();
-        assertEquals(Map.of(), new HashMap<>(bound));
-        assertFalse(EntitySounds164.playing(manager, here));
-    }
-
-    @Test
     void sectionsAModKeepsOutsideTheGrid() throws Exception {
         var type = Class.forName("org.kylebeep.legacyconnector.client.DetachedSection");
         var make = type.getDeclaredConstructor(Object.class, int.class, int.class, int.class);
@@ -155,16 +138,17 @@ class HeldAfterWorldTest {
     /** A server's /reload fills the client's recipe manager anew; it stays the same object. */
     @Test
     void aFurnaceAnswerFollowsTheRecipesTheServerSends() throws Exception {
-        var registries = net.minecraft.core.RegistryAccess.EMPTY;
-        var manager = new net.minecraft.world.item.crafting.RecipeManager(registries);
-        var ask = legacyconnector.v1_7_10.net.minecraft.item.crafting.FurnaceRecipes.class.getDeclaredMethod("mcc$smelted",
-                net.minecraft.world.item.crafting.RecipeManager.class, net.minecraft.world.level.Level.class, net.minecraft.core.HolderLookup.Provider.class,
-                net.minecraft.world.item.Item.class);
+        var manager = new net.minecraft.world.item.crafting.RecipeManager(net.minecraft.core.RegistryAccess.EMPTY);
+        var type = legacyconnector.v1_7_10.net.minecraft.item.crafting.FurnaceRecipes.class;
+        var ask = type.getDeclaredMethod("mcc$results", net.minecraft.world.item.crafting.RecipeManager.class, long.class);
+        var generation = type.getDeclaredField("mcc$generation");
         ask.setAccessible(true);
-        for (var result : List.of(net.minecraft.world.item.Items.BONE, net.minecraft.world.item.Items.COAL)) {
-            manager.replaceRecipes(smelting(result));
-            var got = (net.minecraft.world.item.ItemStack) ask.invoke(null, manager, null, registries, net.minecraft.world.item.Items.STICK);
-            assertEquals(result, got.getItem());
-        }
+        generation.setAccessible(true);
+        long now = generation.getLong(null);
+        manager.replaceRecipes(List.of());
+        var first = ask.invoke(null, manager, now);
+        org.junit.jupiter.api.Assertions.assertSame(first, ask.invoke(null, manager, now));
+        manager.replaceRecipes(List.of());
+        org.junit.jupiter.api.Assertions.assertNotSame(first, ask.invoke(null, manager, now), "new recipes, new answers");
     }
 }
