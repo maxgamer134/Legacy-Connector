@@ -48,6 +48,19 @@ public final class VanillaTextures1122 {
         return renamed != null ? renamed : path;
     }
 
+    /**
+     * The sprite of today for one of the game's own in 1.12.2 ({@code blocks/x}, {@code items/x}; without a folder a block's). What 1.7.10 had already goes
+     * its way (its water and map are pictures of the layer, a mod may ship one in the game's folder); the names that came after it
+     * (the stones, concrete, glazed terracotta, the other doors) are only in this table.
+     */
+    public static String sprite(String path) {
+        boolean item = path.startsWith("items/");
+        String full = org.kylebeep.legacyconnector.core.Ids.normalizePath(item || path.startsWith("blocks/") ? path : "blocks/" + path);
+        String known = org.kylebeep.legacyconnector.v1_7_10.Assets1710.texture(path, !item);
+        String moved = "minecraft:" + (item ? "item/" : "block/") + full.substring(full.indexOf('/') + 1);
+        return known.equals(moved) ? "minecraft:" + modern(full) : known;
+    }
+
     /** The 1.12.2 path of a 1.21.1 texture path ({@code block/oak_planks} gives {@code blocks/planks_oak}). */
     public static String legacy(String path) {
         path = OLD_NAMES.getOrDefault(path, path);

@@ -59,7 +59,7 @@ public final class Sprites1122 {
             if (path.contains("/") && !path.startsWith("blocks/") && !path.startsWith("items/")) {
                 return ResourceLocation.withDefaultNamespace(Ids.normalizePath(path));
             }
-            String modern = org.kylebeep.legacyconnector.v1_7_10.Assets1710.texture(path, !path.startsWith("items/"));
+            String modern = org.kylebeep.legacyconnector.v1_12_2.VanillaTextures1122.sprite(path);
             int c = modern.indexOf(':');
             return ResourceLocation.fromNamespaceAndPath(modern.substring(0, c), modern.substring(c + 1));
         }
