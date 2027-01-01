@@ -43,6 +43,7 @@ public final class ScreenEvents1122 {
     public static void register() {
         org.kylebeep.legacyconnector.core.client.WorldTypeEditors.add(ModernScreens1122::worldTypes, ModernScreens1122::createWorld);
         NeoForge.EVENT_BUS.addListener(ScreenEvents1122::onOpening);
+        NeoForge.EVENT_BUS.addListener(WindowSlots1122::onClosing);
         NeoForge.EVENT_BUS.addListener(ScreenEvents1122::onTickAfterScreens);
         NeoForge.EVENT_BUS.addListener(ScreenEvents1122::onInitPre);
         NeoForge.EVENT_BUS.addListener(ScreenEvents1122::onInit);
