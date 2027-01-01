@@ -38,7 +38,8 @@ public final class SentStacks1122 {
             SavedItems1122.write(more, item);
         }
         if (stack.mcc$deepslate) more.setBoolean(DEEPSLATE, true);
-        DataComponentPatch components = unsaid(stack);
+        // in the tag already, unless the item sends another one or a mod gave the stack a tag without them
+        DataComponentPatch components = Stacks1122.hasParts(tag) ? null : unsaid(stack);
         if (components != null) {
             var encoded = PatchTags.write(components);
             if (encoded != null) more.mcc$modern().put(COMPONENTS, encoded);
@@ -50,40 +51,44 @@ public final class SentStacks1122 {
         return out;
     }
 
-    private static DataComponentPatch components(NBTTagCompound in, String key) {
-        if (!in.hasKey(key)) return null;
-        var read = PatchTags.read(in.mcc$modern().get(key));
-        return read.isEmpty() ? null : read;
+    /**
+     * Whether two stacks with the same tag are also the same in what no tag of the old game says (two compasses of different lodestones). A recipe's input
+     * that has nothing of the kind is good for a stack that has.
+     */
+    public static boolean sameUnsaid(ItemStack a, ItemStack b) {
+        if (Objects.equals(parts(a), parts(b))) return true;
+        DataComponentPatch mine = unsaid(a), other = unsaid(b);
+        return Objects.equals(mine, other) || (mine == null || other == null) && org.kylebeep.legacyconnector.core.flatten.RecipeCallers.matching();
     }
 
-    /** Whether two stacks with the same tag are also the same in what no tag says (two compasses of different lodestones); a recipe does not ask. */
-    public static boolean sameUnsaid(ItemStack a, ItemStack b) {
-        DataComponentPatch mine = extra(a), other = extra(b);
-        return Objects.equals(mine, other) || org.kylebeep.legacyconnector.core.flatten.RecipeCallers.matching() || Objects.equals(unsaid(a), unsaid(b));
+    /** {@link #sameUnsaid} for a recipe's input and what is given to it. */
+    public static boolean fits(ItemStack wanted, ItemStack given) {
+        DataComponentPatch asked = unsaid(wanted);
+        return asked == null || asked.equals(unsaid(given));
     }
 
     /**
-     * The tag of a stack where a mod compares two of them itself (the loader's {@code TagComparisons} puts it there): with what no tag says. It is for
-     * comparing only; a stack without such parts answers its own tag.
+     * The tag of a stack where a mod compares two of them itself, or makes a key of it (the loader's {@code TagComparisons} puts it there): with the modern
+     * parts, also of a stack a mod gave a tag without them, and without them while a recipe is looked for. Not to be written into.
      */
     public static NBTTagCompound comparedTag(ItemStack stack) {
         NBTTagCompound tag = stack.getTagCompound();
-        DataComponentPatch more = more(stack);
-        var encoded = more == null ? null : PatchTags.write(more);
-        if (encoded == null) return tag;
-        NBTTagCompound out = tag == null ? new NBTTagCompound() : (NBTTagCompound) tag.copy();
-        out.mcc$modern().put(KEY, encoded);
-        return out;
+        if (Stacks1122.hasParts(tag)) return org.kylebeep.legacyconnector.core.flatten.RecipeCallers.matching() ? Stacks1122.withoutParts(tag) : tag;
+        DataComponentPatch more = unsaid(stack);
+        if (more == null || org.kylebeep.legacyconnector.core.flatten.RecipeCallers.matching()) return tag;
+        return PatchTags.write(more) instanceof net.minecraft.nbt.CompoundTag encoded ? Stacks1122.withParts(tag, encoded) : tag;
     }
 
     /** {@code hasTagCompound} beside {@link #comparedTag}. */
     public static boolean hasComparedTag(ItemStack stack) {
-        return stack.hasTagCompound() || comparedTag(stack) != null;
+        return !stack.isEmpty() && comparedTag(stack) != null;
     }
 
-    private static DataComponentPatch more(ItemStack stack) {
-        DataComponentPatch more = unsaid(stack);
-        return more == null || org.kylebeep.legacyconnector.core.flatten.RecipeCallers.matching() ? null : more;
+    /** All modern parts known of a stack, also those its old keys show; null for none. */
+    private static DataComponentPatch parts(ItemStack stack) {
+        DataComponentPatch beside = extra(stack);
+        if (beside != null || !Stacks1122.hasParts(stack.getTagCompound())) return beside;
+        return Stacks1122.readExtra(stack.getTagCompound());
     }
 
     private static DataComponentPatch extra(ItemStack stack) {
@@ -91,13 +96,14 @@ public final class SentStacks1122 {
         return backing != null && !backing.isEmpty() ? Stacks1122.modernOnly(backing) : stack.mcc$modernExtra;
     }
 
-    /** The components no tag of the stack says; one its whole tag says is left out, also when its item does not send that tag. */
+    /** The components no key of the old game says, whether the stack's tag carries them or not; one its whole tag says is left out, also when its item does not send that tag. */
     @SuppressWarnings("unchecked")
     private static DataComponentPatch unsaid(ItemStack stack) {
-        DataComponentPatch all = extra(stack);
+        DataComponentPatch all = parts(stack);
         if (all == null || all.isEmpty()) return null;
         ItemStack old = new ItemStack(stack.getItem(), stack.getCount(), stack.mcc$rawDamage());
-        if (stack.getTagCompound() != null) old.setTagCompound((NBTTagCompound) stack.getTagCompound().copy());
+        NBTTagCompound own = Stacks1122.withoutParts(stack.getTagCompound());
+        if (own != null) old.setTagCompound((NBTTagCompound) own.copy());
         var said = Stacks1122.toModern(old);
         var out = DataComponentPatch.builder();
         boolean any = false;
@@ -118,10 +124,10 @@ public final class SentStacks1122 {
             tag.removeTag(KEY);
             if (more.getBoolean(NO_TAG)) tag = null;
             stack.mcc$deepslate = more.getBoolean(DEEPSLATE);
-            stack.mcc$modernExtra = components(more, COMPONENTS);
         }
         if (stack.isEmpty()) stack.setTagCompound(tag);
         else stack.getItem().readNBTShareTag(stack, tag);
+        if (more != null) stack.mcc$takeParts(more.mcc$modern().get(COMPONENTS));
         return stack;
     }
 }

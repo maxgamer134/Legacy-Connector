@@ -50,6 +50,48 @@ class TagComparisons1122Test {
         }
     }
 
+    /** As the key of Applied Energistics' item lists, AESharedItemStack.compareNBT: the order of two stacks is that of their tag objects. */
+    public static class Sorts implements Asks, java.util.Comparator<ItemStack> {
+        public static final NBTTagCompound LOW = new NBTTagCompound();
+
+        @Override
+        public boolean same(ItemStack a, ItemStack b) {
+            return compare(a, b) == 0;
+        }
+
+        @Override
+        public int compare(ItemStack a, ItemStack b) {
+            if (a.getTagCompound() == b.getTagCompound()) return 0;
+            if (a.getTagCompound() == LOW) return -1;
+            if (b.getTagCompound() == LOW) return 1;
+            return System.identityHashCode(a.getTagCompound()) - System.identityHashCode(b.getTagCompound());
+        }
+    }
+
+    /** As Refined Storage for 1.11.2, API.getItemStackHashCode: the number is all a request names the stack by. */
+    public static class Hashes implements Asks {
+        @Override
+        public boolean same(ItemStack a, ItemStack b) {
+            return number(a) == number(b);
+        }
+
+        static int number(ItemStack a) {
+            return a.getItem().hashCode() * (a.getItemDamage() + 1) * (a.hasTagCompound() ? a.getTagCompound().hashCode() : 1);
+        }
+    }
+
+    /** As Thaumcraft's ContainerLogistics: a text with the tag in it is the key of a map. */
+    public static class Writes2Text implements Asks {
+        @Override
+        public boolean same(ItemStack a, ItemStack b) {
+            return text(a).equals(text(b));
+        }
+
+        static String text(ItemStack a) {
+            return new StringBuilder().append(a.getItemDamage()).append(a.getTagCompound()).toString();
+        }
+    }
+
     /** Writes into what it takes: the tag must be the stack's own. */
     public static class Writes implements Asks {
         @Override
@@ -128,6 +170,63 @@ class TagComparisons1122Test {
     }
 
     @Test
+    void oneThatMakesANumberOfTheTag() throws Exception {
+        tellsApart(Hashes.class);
+    }
+
+    @Test
+    void oneThatMakesATextOfTheTag() throws Exception {
+        tellsApart(Writes2Text.class);
+    }
+
+    /** AE2's AEItemStackRegistry: one stack of each kind, found by the tag's hash and areItemStacksEqual, stands for all. */
+    private record Shared(ItemStack stack) {
+        @Override
+        public int hashCode() {
+            return java.util.Objects.hash(stack.getItem(), stack.getItemDamage(), stack.hasTagCompound() ? stack.getTagCompound() : 0);
+        }
+
+        @Override
+        public boolean equals(Object other) {
+            return other instanceof Shared s && ItemStack.areItemStacksEqual(stack, s.stack);
+        }
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void oneThatSortsByTheTagObjectOfSharedStacks() throws Exception {
+        Asks mod = mod(Sorts.class);
+        assertEquals(0, changed, "the order is the mod's own");
+        var shared = new java.util.HashMap<Shared, ItemStack>();
+        java.util.function.UnaryOperator<ItemStack> one = s -> shared.computeIfAbsent(new Shared(s), k -> s);
+        var list = new java.util.concurrent.ConcurrentSkipListMap<ItemStack, Integer>((java.util.Comparator<ItemStack>) mod);
+        for (int place : new int[] {1, 2, 1, 3, 2, 1}) list.merge(one.apply(compass(place)), 1, Integer::sum);
+        list.merge(one.apply(plain()), 1, Integer::sum);
+        assertEquals(4, list.size());
+        assertEquals(java.util.Arrays.asList(3, 2, 1, 1), java.util.Arrays.asList(list.get(one.apply(compass(1))), list.get(one.apply(compass(2))),
+                list.get(one.apply(compass(3))), list.get(one.apply(plain()))));
+    }
+
+    /** What a mod's recipe asks of its input. */
+    private static boolean matches(Asks mod, ItemStack a, ItemStack b) {
+        return mod.same(a, b);
+    }
+
+    @Test
+    void aRecipeForAPlainOneTakesOneWithAPlace() throws Exception {
+        for (Class<? extends Asks> type : java.util.List.of(AsksWhetherThereIsOne.class, HandsBothOn.class)) {
+            Asks mod = mod(type);
+            assertTrue(matches(mod, plain(), compass(1)), type.getName());
+            assertTrue(matches(mod, compass(1), plain()), type.getName());
+            assertFalse(matches(mod, plain(), tagged(compass(1), 1)), type.getName());
+        }
+        Asks game = ItemStack::areItemStackTagsEqual;
+        assertTrue(matches(game, plain(), compass(1)));
+        assertFalse(game.same(plain(), compass(1)));
+        assertFalse(matches(game, plain(), tagged(compass(1), 1)));
+    }
+
+    @Test
     void oneThatWritesGetsTheStacksOwnTag() throws Exception {
         ItemStack stack = tagged(compass(1), 1);
         mod(Writes.class).same(stack, compass(1));
@@ -138,9 +237,9 @@ class TagComparisons1122Test {
     @Test
     void theStacksOwnTagStaysAsItWas() {
         ItemStack stack = compass(1);
-        assertTrue(SentStacks1122.hasComparedTag(stack));
-        assertFalse(stack.hasTagCompound());
-        assertNull(stack.getTagCompound());
+        assertSame(stack.getTagCompound(), SentStacks1122.comparedTag(stack));
+        assertFalse(SentStacks1122.hasComparedTag(plain()));
+        assertNull(plain().getTagCompound());
         ItemStack old = tagged(plain(), 1);
         assertSame(old.getTagCompound(), SentStacks1122.comparedTag(old));
         NBTTagCompound own = tagged(stack, 1).getTagCompound();

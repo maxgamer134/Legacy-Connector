@@ -37,6 +37,11 @@ public final class ItemTagParts {
         return true;
     }
 
+    /** Whether any part is made from this component, on whatever stack. */
+    public boolean knows(DataComponentType<?> type) {
+        return types.contains(type);
+    }
+
     /** The part a component is shown by on this stack, or null. */
     public TagPart of(ItemStack stack, DataComponentType<?> type) {
         for (TagPart part : parts) if (part.type == type && part.on(stack)) return part;

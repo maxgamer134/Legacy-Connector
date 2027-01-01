@@ -22,6 +22,11 @@ public final class ItemStack implements legacyconnector.v1_12_2.net.minecraftfor
      * Copies keep them and the conversion back puts them on again ({@code Stacks1122.toModern}).
      */
     public net.minecraft.core.component.DataComponentPatch mcc$modernExtra;
+    /**
+     * The tag a mod gave this stack, when it says nothing of the stack's modern parts ({@code Stacks1122.COMPONENTS}). It is never written into for them: a
+     * mod may give one tag object to several stacks, and the parts of one would become the other's.
+     */
+    private NBTTagCompound mcc$bareTag;
     /** The stack came from a mod ore's deepslate variant: legacy code sees the ore's own item, the conversion back keeps the variant. */
     public boolean mcc$deepslate;
     /**
@@ -108,9 +113,23 @@ public final class ItemStack implements legacyconnector.v1_12_2.net.minecraftfor
                 if (tag.hasKey("tag", 10)) this.stackTagCompound = tag.getCompoundTag("tag");
                 if (tag.hasKey("ForgeCaps", 10)) this.mcc$capNbt = tag.getCompoundTag("ForgeCaps");
                 this.mcc$deepslate = tag.getBoolean("mcc$deepslate");
-                this.mcc$modernExtra = org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.readExtra(tag);
+                mcc$takeParts(tag.mcc$modern().get(org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.COMPONENTS));
             }
         }
+    }
+
+    /** A saved or sent stack was read: parts an earlier build, or the sender, put beside the tag go into it (a copy: the saved tag is the mod's). */
+    public void mcc$takeParts(net.minecraft.nbt.Tag beside) {
+        if (beside instanceof net.minecraft.nbt.CompoundTag parts && !parts.isEmpty())
+            stackTagCompound = org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.withParts(stackTagCompound, parts);
+        mcc$modernExtra = org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.partsOf(item, stackTagCompound);
+    }
+
+    /** Shows the parts of the modern stack in the tag of a stack just made from it; null: there are none. */
+    public void mcc$putParts(net.minecraft.nbt.Tag parts) {
+        if (parts == null) return;
+        if (stackTagCompound == null) stackTagCompound = new NBTTagCompound();
+        stackTagCompound.mcc$modern().put(org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.COMPONENTS, parts);
     }
 
     public boolean isEmpty() {
@@ -194,10 +213,21 @@ public final class ItemStack implements legacyconnector.v1_12_2.net.minecraftfor
         var held = stackTagCompound == null ? new NBTTagCompound() : stackTagCompound;
         var seen = mcc$seenTag == null ? new net.minecraft.nbt.CompoundTag() : mcc$seenTag;
         boolean said = !held.isEmpty();
+        mcc$seenPatch = b.getComponentsPatch(); // what is asked of this stack below finds it read
         org.kylebeep.legacyconnector.v1_12_2.bridge.ItemTags1122.PARTS.follow(b, held.mcc$modern(), seen, data);
+        if (mcc$bareTag == null || stackTagCompound != mcc$bareTag) {
+            String key = org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.COMPONENTS;
+            var carried = org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.partsTag(b, item, itemDamage, held);
+            var shown = held.mcc$modern();
+            if (java.util.Objects.equals(shown.get(key), seen.get(key))) { // else a mod changed it, which is still to be written
+                if (carried == null) shown.remove(key);
+                else if (!carried.equals(shown.get(key))) shown.put(key, carried);
+            }
+            if (carried == null) seen.remove(key);
+            else seen.put(key, carried.copy());
+        }
         if (stackTagCompound != null || !held.isEmpty()) stackTagCompound = held.isEmpty() && said ? null : held;
         mcc$seenTag = seen.isEmpty() ? null : seen;
-        mcc$seenPatch = b.getComponentsPatch();
     }
 
     /** The custom data, and the enchantments and signed book, which have their own rules. */
@@ -346,6 +376,14 @@ public final class ItemStack implements legacyconnector.v1_12_2.net.minecraftfor
         var current = b.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA);
         var parts = org.kylebeep.legacyconnector.v1_12_2.bridge.ItemTags1122.PARTS;
         if (now != null && before != null && current == mcc$seenData && !mcc$storedPending && mcc$ownKeysOnly(b, before, now, current)) return;
+        // the modern parts go back where they came from; a tag without them does not take them away: no mod of the old game knew them
+        String partsKey = org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.COMPONENTS;
+        var had = before == null ? null : before.get(partsKey);
+        var carried = now == null ? null : now.get(partsKey);
+        if (carried != null && !carried.equals(had)) org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.applyParts(carried, b);
+        if (carried == null && (stackTagCompound == null || stackTagCompound != mcc$bareTag)) carried = had;
+        now = org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.withoutParts(now);
+        before = org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.withoutParts(before);
         var none = new net.minecraft.nbt.CompoundTag();
         // the keys that are components go there; only the rest is custom data
         var written = parts.strip(b, now == null ? none : now).copy();
@@ -359,14 +397,12 @@ public final class ItemStack implements legacyconnector.v1_12_2.net.minecraftfor
             else written.remove(key);
         }
         parts.write(b, now == null ? none : now, parts.values(b, before == null ? none : before), null, current == null ? null : current.getUnsafe(), written);
-        // the copy of a later item's components that its legacy tag carries is not the item's data
-        var carried = written.get(org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.COMPONENTS);
-        written.remove(org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.COMPONENTS);
+        written.remove(partsKey); // never the item's data
         if (written.isEmpty()) b.remove(net.minecraft.core.component.DataComponents.CUSTOM_DATA);
         else b.set(net.minecraft.core.component.DataComponents.CUSTOM_DATA, net.minecraft.world.item.component.CustomData.of(written));
         // the tag as it is now: the data as merged, with what the components say
         var plain = parts.show(b, written.copy());
-        if (carried != null) plain.put(org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.COMPONENTS, carried);
+        if (carried != null) plain.put(partsKey, carried.copy());
         if (stackTagCompound == null) mcc$hold(plain);
         else mcc$become(stackTagCompound.mcc$modern(), plain); // an empty tag a mod just set is there for it to write to
         now = plain.isEmpty() ? null : plain;
@@ -403,14 +439,17 @@ public final class ItemStack implements legacyconnector.v1_12_2.net.minecraftfor
     private boolean mcc$ownKeysOnly(net.minecraft.world.item.ItemStack b, net.minecraft.nbt.CompoundTag before, net.minecraft.nbt.CompoundTag now,
             net.minecraft.world.item.component.CustomData current) {
         var parts = org.kylebeep.legacyconnector.v1_12_2.bridge.ItemTags1122.PARTS;
-        String key = org.kylebeep.legacyconnector.v1_12_2.bridge.StoredEnchantments1122.keyFor(b);
+        String key = org.kylebeep.legacyconnector.v1_12_2.bridge.StoredEnchantments1122.keyFor(b), partsKey = org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.COMPONENTS;
         if (mcc$seenPatch == null || !b.getComponentsPatch().equals(mcc$seenPatch) || b.is(net.minecraft.world.item.Items.WRITTEN_BOOK)
                 || current != null && (parts.any(current.getUnsafe()) || current.contains(key)) || !java.util.Objects.equals(before.get(key), now.get(key))
-                || now.contains(org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.COMPONENTS) || !parts.same(before, now)) return false;
+                || !java.util.Objects.equals(before.get(partsKey), now.get(partsKey))
+                || now.getCompound(partsKey).contains("minecraft:custom_data") // a stand-in's parts say the data too
+                || !parts.same(before, now)) return false;
         var written = parts.strip(b, now);
-        if (now.contains(key)) {
+        if (now.contains(key) || now.contains(partsKey)) {
             if (written == now) written = now.copy();
             written.remove(key); // it is in its component: the data had none to keep
+            written.remove(partsKey);
         }
         if (written.isEmpty()) b.remove(net.minecraft.core.component.DataComponents.CUSTOM_DATA);
         else b.set(net.minecraft.core.component.DataComponents.CUSTOM_DATA, net.minecraft.world.item.component.CustomData.of(written));
@@ -592,9 +631,34 @@ public final class ItemStack implements legacyconnector.v1_12_2.net.minecraftfor
     }
 
     public void setTagCompound(NBTTagCompound tag) {
+        boolean says = org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.hasParts(tag);
+        if (mcc$backing == null) {
+            if (says) { // these count, also once the tag is taken away again
+                var parts = org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.partsOf(item, tag);
+                if (parts != null) mcc$modernExtra = parts;
+            } else if (tag == null && mcc$modernExtra != null) { // the mod takes its own data away, what it never knew stays
+                var parts = org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.hasParts(stackTagCompound)
+                        ? stackTagCompound.mcc$modern().get(org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.COMPONENTS).copy() : mcc$hiddenParts();
+                stackTagCompound = null;
+                mcc$putParts(parts);
+                mcc$bareTag = null;
+                mcc$changed();
+                return;
+            }
+        }
+        this.mcc$bareTag = says ? null : tag;
         this.stackTagCompound = tag;
         mcc$changed();
         if (mcc$backing != null) mcc$commit();
+    }
+
+    /** The parts {@link #mcc$bareTag} keeps quiet about, or null. */
+    private net.minecraft.nbt.Tag mcc$hiddenParts() {
+        if (mcc$bareTag == null || stackTagCompound != mcc$bareTag || isEmpty()) return null;
+        boolean live = mcc$backing != null;
+        if (!live && mcc$modernExtra == null) return null;
+        return org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.partsTag(live ? mcc$backing : org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.toModern(this),
+                item, itemDamage, stackTagCompound);
     }
 
     public void setTagInfo(String key, legacyconnector.v1_12_2.net.minecraft.nbt.NBTBase value) {
@@ -662,6 +726,12 @@ public final class ItemStack implements legacyconnector.v1_12_2.net.minecraftfor
                 if (e.getValue().isPresent()) b.set(type, e.getValue().get());
             }
             mcc$modernExtra = b.build();
+            String key = org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.COMPONENTS;
+            if (stackTagCompound != null && stackTagCompound.mcc$modern().get(key) instanceof net.minecraft.nbt.CompoundTag parts) {
+                parts.remove("minecraft:custom_name");
+                if (parts.isEmpty()) stackTagCompound.mcc$modern().remove(key);
+                if (stackTagCompound.isEmpty()) stackTagCompound = null;
+            }
         }
     }
 
@@ -817,15 +887,30 @@ public final class ItemStack implements legacyconnector.v1_12_2.net.minecraftfor
     /** Forge: the tags each stack's item sends to clients. */
     public static boolean areItemStackShareTagsEqual(ItemStack a, ItemStack b) {
         NBTTagCompound mine = a.getItem().getNBTShareTag(a), other = b.getItem().getNBTShareTag(b);
-        return mine == null ? other == null : other != null && mine.equals(other);
+        return mcc$sameTag(mine, other) && org.kylebeep.legacyconnector.v1_12_2.bridge.SentStacks1122.sameUnsaid(a, b);
+    }
+
+    /** {@link #areItemStackShareTagsEqual} of a recipe's input: a stack with modern parts is good for one that asks for none. */
+    public static boolean mcc$shareTagsFit(ItemStack wanted, ItemStack given) {
+        return mcc$sameTag(wanted.getItem().getNBTShareTag(wanted), given.getItem().getNBTShareTag(given))
+                && org.kylebeep.legacyconnector.v1_12_2.bridge.SentStacks1122.fits(wanted, given);
+    }
+
+    /** Whether two tags say the same in the old game's words; the parts it had none for are {@link #mcc$sameCaps}' to compare. */
+    public static boolean mcc$sameTag(NBTTagCompound a, NBTTagCompound b) {
+        if (a == b) return true;
+        if (org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.hasParts(a) || org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.hasParts(b)) {
+            a = org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.withoutParts(a);
+            b = org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.withoutParts(b);
+        }
+        return a == null ? b == null : a.equals(b);
     }
 
     /** Forge: equal as the client sees them (the share tag instead of the full tag). */
     public static boolean areItemStacksEqualUsingNBTShareTag(ItemStack a, ItemStack b) {
         if (a.isEmpty() && b.isEmpty()) return true;
         return !a.isEmpty() && !b.isEmpty() && a.getCount() == b.getCount() && a.getItem() == b.getItem() && a.getItemDamage() == b.getItemDamage()
-                && mcc$sameVariant(a, b) && areItemStackShareTagsEqual(a, b)
-                && org.kylebeep.legacyconnector.v1_12_2.bridge.SentStacks1122.sameUnsaid(a, b);
+                && mcc$sameVariant(a, b) && areItemStackShareTagsEqual(a, b);
     }
 
     /**
@@ -1260,6 +1345,7 @@ public final class ItemStack implements legacyconnector.v1_12_2.net.minecraftfor
                 && mcc$backing.has(net.minecraft.core.component.DataComponents.WRITTEN_BOOK_CONTENT)
                 ? (mcc$seenTag == null ? new net.minecraft.nbt.CompoundTag() : mcc$seenTag.copy())
                 : mcc$bookBaseline == null ? null : mcc$bookBaseline.copy();
+        if (mcc$bareTag != null) copy.mcc$putParts(mcc$hiddenParts()); // the copy's tag is its own
         return copy;
     }
 
@@ -1283,8 +1369,7 @@ public final class ItemStack implements legacyconnector.v1_12_2.net.minecraftfor
         if (a.isEmpty() && b.isEmpty()) return true;
         if (a.isEmpty() || b.isEmpty()) return false;
         if (!mcc$sameVariant(a, b)) return false;
-        if (!(a.stackTagCompound == null ? b.stackTagCompound == null : a.stackTagCompound.equals(b.stackTagCompound))) return false;
-        return mcc$sameCaps(a, b);
+        return mcc$sameTag(a.stackTagCompound, b.stackTagCompound) && mcc$sameCaps(a, b);
     }
 
     /**
@@ -1339,6 +1424,7 @@ public final class ItemStack implements legacyconnector.v1_12_2.net.minecraftfor
     }
 
     public NBTTagCompound writeToNBT(NBTTagCompound tag) {
+        if (!isEmpty()) mcc$refreshTag(); // the tag is saved as the game's stack is now, and the parts in it
         var name = item == null ? null : item.getRegistryName();
         tag.setString("id", name == null ? "minecraft:air" : name.toString());
         org.kylebeep.legacyconnector.v1_12_2.bridge.SavedItems1122.write(tag, item);
@@ -1378,6 +1464,7 @@ public final class ItemStack implements legacyconnector.v1_12_2.net.minecraftfor
         this.stackSize = parsed.stackSize;
         this.itemDamage = parsed.itemDamage;
         this.stackTagCompound = parsed.stackTagCompound;
+        this.mcc$bareTag = null;
         this.mcc$deepslate = parsed.mcc$deepslate;
         this.mcc$modernExtra = parsed.mcc$modernExtra;
         this.mcc$capNbt = parsed.mcc$capNbt; // for providers not made yet, as in Forge
@@ -1403,10 +1490,15 @@ public final class ItemStack implements legacyconnector.v1_12_2.net.minecraftfor
         // what writeToNBT and the constructor of this class keep beside them
         mcc$resetCaps(nbt.hasKey("ForgeCaps", 10) ? nbt.getCompoundTag("ForgeCaps") : null);
         this.mcc$deepslate = nbt.getBoolean("mcc$deepslate");
-        this.mcc$modernExtra = org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.readExtra(nbt);
-        if (mcc$modernExtra != null && mcc$backing != null && !mcc$backing.isEmpty()) mcc$backing.applyComponents(mcc$modernExtra);
+        var beside = nbt.mcc$modern().get(org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.COMPONENTS);
+        // the parts of what this stack was are not those of what it becomes
+        if (mcc$backing == null) stackTagCompound = org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.withoutParts(stackTagCompound);
+        this.mcc$modernExtra = null;
+        if (beside != null && mcc$backing == null && !nbt.hasKey("tag", 10)) mcc$takeParts(beside);
+        else if (beside != null && mcc$backing != null && !mcc$backing.isEmpty()) org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.applyParts(beside, mcc$backing);
         if (nbt.hasKey("tag", 10)) {
             NBTTagCompound tag = nbt.getCompoundTag("tag");
+            if (beside instanceof net.minecraft.nbt.CompoundTag parts) tag = org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.withParts(tag, parts);
             setTagCompound(tag);
             if (found != null) {
                 found.updateItemStackNBT(tag); // the answer was dropped

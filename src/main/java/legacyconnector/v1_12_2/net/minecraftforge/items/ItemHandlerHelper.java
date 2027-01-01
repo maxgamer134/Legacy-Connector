@@ -13,8 +13,8 @@ public class ItemHandlerHelper {
     }
 
     public static boolean canItemStacksStack(ItemStack a, ItemStack b) {
-        if (a.isEmpty() || !a.isItemEqual(b) || a.hasTagCompound() != b.hasTagCompound() || !ItemStack.mcc$sameVariant(a, b)) return false;
-        return (!a.hasTagCompound() || a.getTagCompound().equals(b.getTagCompound())) && ItemStack.mcc$sameCaps(a, b);
+        if (a.isEmpty() || !a.isItemEqual(b) || !ItemStack.mcc$sameVariant(a, b)) return false;
+        return ItemStack.mcc$sameTag(a.getTagCompound(), b.getTagCompound()) && ItemStack.mcc$sameCaps(a, b);
     }
 
     /** Like canItemStacksStack, but also for stacks that are not stackable themselves (the target may hold one more). */
@@ -22,8 +22,7 @@ public class ItemHandlerHelper {
         if (a.isEmpty() || b.isEmpty() || a.getItem() != b.getItem()) return false;
         if (!a.isStackable()) return false;
         if (a.getHasSubtypes() && a.mcc$rawDamage() != b.mcc$rawDamage()) return false;
-        if (a.hasTagCompound() != b.hasTagCompound() || !ItemStack.mcc$sameVariant(a, b)) return false;
-        return (!a.hasTagCompound() || a.getTagCompound().equals(b.getTagCompound())) && ItemStack.mcc$sameCaps(a, b);
+        return ItemStack.mcc$sameVariant(a, b) && ItemStack.mcc$sameTag(a.getTagCompound(), b.getTagCompound()) && ItemStack.mcc$sameCaps(a, b);
     }
 
     /** Inserts onto matching stacks first, then into empty slots (or anywhere for unstackable items). */
