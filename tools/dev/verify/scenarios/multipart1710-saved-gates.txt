@@ -1,5 +1,5 @@
 # ProjectRed 4.7.0pre12 (1.7.10): logic gates, which are parts of ForgeMultipart's blocks, in a world that is saved, and the GAME started again, twice.
-# judge: the same two gates on the floor in all three pictures.
+# judge: the same three gates on the floor in all three pictures.
 mods: 1.7.10 ForgeMultipart-1.7.10-1.2.0.345-universal.jar
 mods: 1.7.10 CodeChickenCore-1.7.10-1.0.7.48-universal.jar
 mods: 1.7.10 MrTJPCore-1.1.0.33-universal.jar
@@ -35,65 +35,85 @@ use
 wait 10
 js msNow=msServer(3)
 expect ^1 parts pr_igate :: msNow
-# the latch is switched by hand: that is what it has to remember
-cmd /clear @s
+# a latch on its own, which nothing but a hand switches: all it has must stay as it is
+cmd /tp @s 6.5 151 0.5 0 90
+wait 10
+expect ^given true$ :: msGate(13)
 wait 5
-js msWas=msServer(3)
 use
 wait 10
-expect ^switched true$ :: "switched "+(msServer(3)!==msWas)
+js msNow=msServer(6)
+expect ^1 parts pr_igate :: msNow
+cmd /clear @s
+wait 5
+js msWas=msServer(6)
+use
+wait 10
+expect ^switched true$ :: "switched "+(msServer(6)!==msWas)
 cmd /clear @s
 cmd /tp @s 4.5 151 -4.5 0 35
 wait 40
 shot multipart1710-gates-before
-expect ^kept 2$ :: msKeep([2,3])
+expect ^kept 3$ :: msKeep([2,3,6])
 restart
 wait 60
 js load(String((java.lang.System.getenv("LC_REPO_ROOT") ? java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")) : mc.gameDirectory.toPath().resolve("../..")).resolve("tools/dev/verify/scenarios/multipart-saved.js")))
 js msOld=true
-js msNow=msSame(2)
+js msNow=msSameGate(2)
 expect ^the same 1 parts pr_igate :: msNow
 js msNow=msClient(2)
 expect ^client 1 parts pr_igate :: msNow
 js msNow=msDisk(2)
 expect ^disk \{.*id:"?savedMultipart :: msNow
-js msNow=msSame(3)
+js msNow=msSameGate(3)
 expect ^the same 1 parts pr_igate :: msNow
 js msNow=msClient(3)
 expect ^client 1 parts pr_igate :: msNow
 js msNow=msDisk(3)
+expect ^disk \{.*id:"?savedMultipart :: msNow
+js msNow=msSame(6)
+expect ^the same 1 parts pr_igate :: msNow
+js msNow=msClient(6)
+expect ^client 1 parts pr_igate :: msNow
+js msNow=msDisk(6)
 expect ^disk \{.*id:"?savedMultipart :: msNow
 cmd /clear @s
 cmd /tp @s 4.5 151 -4.5 0 35
 wait 40
 shot multipart1710-gates-started-again
 # the latch is switched back
-cmd /tp @s 3.5 151 0.5 0 90
+cmd /tp @s 6.5 151 0.5 0 90
 wait 10
-js msWas=msServer(3)
+js msWas=msServer(6)
 use
 wait 10
-expect ^switched true$ :: "switched "+(msServer(3)!==msWas)
-expect ^kept 2$ :: msKeep([2,3])
-expect ^kept the disk of 1$ :: msKeepDisk([2])
+expect ^switched true$ :: "switched "+(msServer(6)!==msWas)
+expect ^kept 3$ :: msKeep([2,3,6])
+expect ^kept the disk of 1$ :: msKeepDisk([6])
 restart
 wait 60
 js load(String((java.lang.System.getenv("LC_REPO_ROOT") ? java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")) : mc.gameDirectory.toPath().resolve("../..")).resolve("tools/dev/verify/scenarios/multipart-saved.js")))
 js msOld=true
-js msNow=msSame(2)
+js msNow=msSameGate(2)
 expect ^the same 1 parts pr_igate :: msNow
 js msNow=msClient(2)
 expect ^client 1 parts pr_igate :: msNow
 js msNow=msDisk(2)
 expect ^disk \{.*id:"?savedMultipart :: msNow
-js msNow=msSame(3)
+js msNow=msSameGate(3)
 expect ^the same 1 parts pr_igate :: msNow
 js msNow=msClient(3)
 expect ^client 1 parts pr_igate :: msNow
 js msNow=msDisk(3)
 expect ^disk \{.*id:"?savedMultipart :: msNow
-js msNow=msSameDisk([2])
-expect ^the same disk 2=disk \{.*savedMultipart :: msNow
+js msNow=msSame(6)
+expect ^the same 1 parts pr_igate :: msNow
+js msNow=msClient(6)
+expect ^client 1 parts pr_igate :: msNow
+js msNow=msDisk(6)
+expect ^disk \{.*id:"?savedMultipart :: msNow
+js msNow=msSameDisk([6])
+expect ^the same disk 6=disk \{.*savedMultipart :: msNow
 cmd /clear @s
 cmd /tp @s 4.5 151 -4.5 0 35
 wait 40
