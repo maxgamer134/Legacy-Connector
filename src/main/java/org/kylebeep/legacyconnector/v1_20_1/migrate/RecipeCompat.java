@@ -45,7 +45,7 @@ public final class RecipeCompat {
      * empty bucket back into another slot. A list that already has the container's size (a mod's own recipe was handed its container) is left as it is.
      */
     static net.minecraft.core.NonNullList<ItemStack> wholeGrid(net.minecraft.core.NonNullList<ItemStack> left, Container container) {
-        if (left == null || !(container instanceof net.minecraft.world.inventory.CraftingContainer grid) || container instanceof BridgeHelpers.GridContainer) return left;
+        if (left == null || !(container instanceof net.minecraft.world.inventory.CraftingContainer grid)) return left;
         int size = container.getContainerSize();
         if (left.size() >= size) return left;
         var cut = grid.asPositionedCraftInput();
@@ -65,11 +65,29 @@ public final class RecipeCompat {
     }
 
     /**
+     * 1.21.1's {@code getRemainingItems(input)} of a mod's recipe that has the 1.20.1 one. Its answer has one entry per slot of the grid it was shown, and the game's
+     * table reads one per slot of the input: the part the input was cut from is handed on (what a recipe leaves in a slot outside it has no way back). An
+     * answer for a mod's own container stays whole, a mod asked for it.
+     */
+    public static net.minecraft.core.NonNullList<ItemStack> remainders(Object recipe, net.minecraft.world.item.crafting.RecipeInput input) {
+        Container container = BridgeHelpers.container(input);
+        var whole = ((OldRemainders1201) recipe).getRemainingItems(container);
+        if (whole == null || !(input instanceof net.minecraft.world.item.crafting.CraftingInput part)
+                || !(container instanceof BridgeHelpers.GridContainer grid) || whole.size() <= part.size()
+                || whole.size() != grid.getWidth() * grid.getHeight()) return whole;
+        if (!(input instanceof CutGrid1201 cut) || cut.legacyconnector$gridWidth() != grid.getWidth()) return whole;
+        var left = net.minecraft.core.NonNullList.withSize(part.size(), ItemStack.EMPTY);
+        for (int i = 0; i < left.size(); i++) left.set(i, whole.get((cut.legacyconnector$top() + i / part.width()) * grid.getWidth() + cut.legacyconnector$left() + i % part.width()));
+        return left;
+    }
+
+    /**
      * The input of a {@code super.getRemainingItems(container)} call: the grid with its empty rows and columns, so the game's own answer has one entry per
      * slot, and the mod's override fills in its own by the container's slot numbers.
      */
     public static net.minecraft.world.item.crafting.RecipeInput wholeInput(Container container) {
-        if (!(container instanceof net.minecraft.world.inventory.CraftingContainer grid) || container instanceof BridgeHelpers.GridContainer) {
+        if (!(container instanceof net.minecraft.world.inventory.CraftingContainer grid)
+                || container instanceof BridgeHelpers.GridContainer shown && shown.input.size() == container.getContainerSize()) {
             return BridgeHelpers.input(container);
         }
         var stacks = new java.util.ArrayList<ItemStack>(container.getContainerSize());

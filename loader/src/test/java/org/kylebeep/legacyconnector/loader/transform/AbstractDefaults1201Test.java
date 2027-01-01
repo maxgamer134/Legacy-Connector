@@ -557,6 +557,19 @@ class AbstractDefaults1201Test implements Opcodes {
         }
     }
 
+    /** A recipe's own getRemainingItems(container) answers for the whole grid; the game gets the part it asks about. */
+    @Test
+    void aRecipesOwnLeftoversAreCutToTheInput() {
+        String list = "Lnet/minecraft/core/NonNullList;", old = "(Lnet/minecraft/world/Container;)" + list;
+        for (String version : List.of("1.16.5", "1.18.2", "1.19.2", "1.20.1")) {
+            ClassNode c = overriding(version, "test/Shape", "net/minecraft/world/item/crafting/ShapedRecipe", "getRemainingItems", old, 1);
+            String helper = "org/kylebeep/legacyconnector/v1_20_1/migrate/";
+            assertTrue(calls(find(c, "getRemainingItems", "(Lnet/minecraft/world/item/crafting/RecipeInput;)" + list)).toString().contains(helper + "RecipeCompat.remainders("), version);
+            assertTrue(c.interfaces.contains(helper + "OldRemainders1201"), version);
+            assertTrue(calls(find(c, "getRemainingItems", old)).toString().contains("wholeInput("), "the super call, " + version);
+        }
+    }
+
     /** A recipe holder's own awardUsedRecipes(player); its super call reaches the game's method of the superclass and never the override again. */
     @Test
     void aRecipeHoldersOwnAwardIsAsked() {

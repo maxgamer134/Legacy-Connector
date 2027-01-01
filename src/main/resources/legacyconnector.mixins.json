@@ -373,6 +373,7 @@
     "RegistrySnapshotIdsAccessor",
     "RecipeManagerReloadContextMixin",
     "ShapedRecipeForgeShapedMixin",
+    "CraftingInputPlace1201Mixin",
     "RecipeJsonAliasMixin",
     "TieredItemZeroUsesMixin",
     "ReloadableResourcesContextMixin",
