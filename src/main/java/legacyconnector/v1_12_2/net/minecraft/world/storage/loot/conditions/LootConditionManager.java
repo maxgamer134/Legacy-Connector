@@ -51,7 +51,7 @@ public class LootConditionManager {
         @Override
         public LootCondition deserialize(com.google.gson.JsonElement element, java.lang.reflect.Type type, com.google.gson.JsonDeserializationContext context) {
             var json = element.getAsJsonObject();
-            var name = new ResourceLocation(json.get("condition").getAsString());
+            var name = new ResourceLocation(legacyconnector.v1_12_2.net.minecraft.util.JsonUtils.getString(json, "condition"));
             LootCondition.Serializer<?> serializer;
             synchronized (LootConditionManager.class) {
                 org.kylebeep.legacyconnector.v1_12_2.bridge.LootSerializers1122.ensure();
@@ -64,6 +64,7 @@ public class LootConditionManager {
         @Override
         @SuppressWarnings({"unchecked", "rawtypes"})
         public com.google.gson.JsonElement serialize(LootCondition condition, java.lang.reflect.Type type, com.google.gson.JsonSerializationContext context) {
+            if (condition instanceof org.kylebeep.legacyconnector.v1_12_2.bridge.NativeLootCondition1122 today) return today.json();
             LootCondition.Serializer s = getSerializerFor(condition);
             var json = new com.google.gson.JsonObject();
             s.serialize(json, condition, context);

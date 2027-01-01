@@ -15,6 +15,11 @@ public class SetNBT extends LootFunction {
         this.tag = tag;
     }
 
+    /** What the game wrote of it into a table's JSON. */
+    public void mcc$write(com.google.gson.JsonObject json, com.google.gson.JsonSerializationContext context) {
+        json.addProperty("tag", tag.toString());
+    }
+
     @Override
     public ItemStack apply(ItemStack stack, Random rand, LootContext context) {
         NBTTagCompound current = stack.getTagCompound();

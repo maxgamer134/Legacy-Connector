@@ -11,6 +11,11 @@ public class RandomChance implements LootCondition {
         this.chance = chance;
     }
 
+    /** What the game wrote of it into a table's JSON. */
+    public void mcc$write(com.google.gson.JsonObject json, com.google.gson.JsonSerializationContext context) {
+        json.addProperty("chance", chance);
+    }
+
     @Override
     public boolean testCondition(Random rand, LootContext context) {
         return rand.nextFloat() < chance;
