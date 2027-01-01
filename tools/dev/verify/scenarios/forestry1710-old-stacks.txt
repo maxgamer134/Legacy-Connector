@@ -28,7 +28,7 @@ shot inventory
 js mc.player.closeContainer(); mc.setScreen(null); "closed"
 slot 0
 wait 10
-use
+holduse 2
 wait 30
 shot bag-open
 js mc.player.closeContainer(); mc.setScreen(null); "closed"

@@ -48,6 +48,7 @@ import org.kylebeep.legacyconnector.compat.forestry.base.IBeeListenerBase;
 import org.kylebeep.legacyconnector.compat.forestry.base.IBeeModifierBase;
 import org.kylebeep.legacyconnector.compat.forestry.base.IBeekeepingLogicBase;
 import org.kylebeep.legacyconnector.compat.forestry.genetics.ModernGenomes;
+import org.kylebeep.legacyconnector.compat.forestry.genetics.OwnPollen;
 import org.kylebeep.legacyconnector.v1_7_10.bridge.LegacyBiomes;
 
 /**
@@ -72,6 +73,19 @@ public final class Housings {
         if (modern == null) return null;
         if (modern instanceof ModernView v) return v.legacy;
         return LEGACY.computeIfAbsent(modern, k -> new LegacyView(modern));
+    }
+
+    /** What houses bees at a place, a legacy mod's own housing included (an alveary's place is that of one of its blocks, which answer for all); else null. */
+    public static forestry.api.apiculture.IBeeHousing at(Level level, BlockPos pos) {
+        if (level.getBlockEntity(pos) instanceof forestry.api.apiculture.IBeeHousing housing) return housing;
+        World world = World.mcc$wrap(level);
+        return world != null && world.getTileEntity(pos.getX(), pos.getY(), pos.getZ()) instanceof IBeeHousing own ? modern(own) : null;
+    }
+
+    /** A modern climate at a place for legacy code. */
+    public static legacyconnector.v1_7_10.forestry.api.core.IClimateProvider legacy(forestry.api.core.climate.IClimateProvider modern, World world, BlockPos pos) {
+        return new org.kylebeep.legacyconnector.compat.forestry.PlaceClimate(world.getBiomeGenForCoords(pos.getX(), pos.getZ()),
+                EnumTemperature.valueOf(modern.temperature().name()), EnumHumidity.valueOf(modern.humidity().name()));
     }
 
     static HolderLookup.Provider registries() {
@@ -335,6 +349,11 @@ public final class Housings {
         return new forestry.api.apiculture.IBeeListener() {
             @Override public void wearOutEquipment(int amount) { legacy.wearOutEquipment(amount); }
             @Override public void onQueenDeath() { legacy.onQueenDeath(); }
+
+            @Override
+            public boolean onPollenRetrieved(forestry.api.core.genetics.pollen.IPollen<?> pollen) {
+                return pollen instanceof OwnPollen own && legacy.onPollenRetrieved(own.individual());
+            }
         };
     }
 
@@ -347,7 +366,7 @@ public final class Housings {
 
         @Override public void wearOutEquipment(int amount) { modern.wearOutEquipment(amount); }
         @Override public void onQueenDeath() { modern.onQueenDeath(); }
-        @Override public boolean onPollenRetrieved(IIndividual pollen) { return false; }
+        @Override public boolean onPollenRetrieved(IIndividual pollen) { return pollen != null && modern.onPollenRetrieved(new OwnPollen(pollen)); }
     }
 
     public static IBeeListener legacyListener(forestry.api.apiculture.IBeeListener modern) {

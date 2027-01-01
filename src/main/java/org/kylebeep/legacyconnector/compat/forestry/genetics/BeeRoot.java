@@ -300,6 +300,11 @@ public final class BeeRoot extends IBeeRootBase {
 
     // ---- breeding trackers ----
 
+    /** What the bees of modern Forestry's housings find is an event for legacy mods as well. */
+    public static void listen() {
+        ModernTracker.listen();
+    }
+
     @Override
     public IApiaristTracker getBreedingTracker(World world, GameProfile player) {
         return trackers.of(player);

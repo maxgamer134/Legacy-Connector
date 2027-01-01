@@ -11,6 +11,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
+import java.util.function.Supplier;
 import legacyconnector.v1_7_10.forestry.api.apiculture.BeeManager;
 import legacyconnector.v1_7_10.forestry.api.apiculture.DefaultBeeModifier;
 import legacyconnector.v1_7_10.forestry.api.apiculture.EnumBeeChromosome;
@@ -71,7 +72,7 @@ public final class Mutations {
 
     // ---- conditions (Forestry 4.x MutationCondition*), each also written as a modern mutation condition when it has one ----
 
-    /** A legacy condition modern Forestry has a data equivalent of. */
+    /** A legacy condition modern Forestry has a data equivalent of; null when it has none for these values. */
     public interface DataCondition extends IMutationCondition {
         JsonObject modernJson();
     }
@@ -138,7 +139,7 @@ public final class Mutations {
         }
     }
 
-    static final class Biome implements IMutationCondition {
+    static final class Biome implements DataCondition {
         final List<BiomeDictionary.Type> types;
 
         Biome(BiomeDictionary.Type[] types) {
@@ -158,9 +159,14 @@ public final class Mutations {
             return "Biome: " + types.toString().toLowerCase(Locale.ENGLISH);
         }
 
-        /** One modern biome condition per type (modern Forestry takes one biome tag per condition; the first is used). */
-        String tag() {
-            return types.isEmpty() ? null : "c:is_" + types.get(0).name().toLowerCase(Locale.ROOT);
+        /** Modern Forestry's condition takes one biome tag; a choice of several is asked here. */
+        @Override
+        public JsonObject modernJson() {
+            if (types.size() != 1) return null;
+            JsonObject o = new JsonObject();
+            o.addProperty("type", "forestry:biome");
+            o.addProperty("biome", "c:is_" + types.get(0).name().toLowerCase(Locale.ROOT));
+            return o;
         }
     }
 
@@ -249,13 +255,14 @@ public final class Mutations {
 
         @Override
         public JsonObject modernJson() {
-            var state = org.kylebeep.legacyconnector.v1_7_10.bridge.BlockBridge.modernBlock(block);
-            if (state == null) return null;
+            var state = org.kylebeep.legacyconnector.v1_7_10.bridge.BlockBridge.toModern(block, meta);
+            // modern Forestry wants the very state; a block that turns or connects is asked here, where only its kind counts
+            if (state.isAir() || !state.getProperties().isEmpty()) return null;
             JsonObject o = new JsonObject();
             o.addProperty("type", "forestry:requires_resource");
             JsonArray blocks = new JsonArray();
             JsonObject s = new JsonObject();
-            s.addProperty("Name", net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(state).toString());
+            s.addProperty("Name", net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString());
             blocks.add(s);
             o.add("blocks", blocks);
             return o;
@@ -533,13 +540,22 @@ public final class Mutations {
     public static final class Tracker extends IApiaristTrackerBase {
         private final Set<String> species = new LinkedHashSet<>(), mutations = new LinkedHashSet<>(), researched = new LinkedHashSet<>();
         private final Runnable changed;
-        private int queens, princesses, drones;
+        private volatile int queens, princesses, drones;
         private String modeName;
         /** Whose it is, for the events. */
         volatile GameProfile player;
 
-        Tracker(Runnable changed) {
+        /** What modern Forestry's own housings have told of the same player's bees; its answers count as this one's. */
+        private final Supplier<ModernTracker> modern;
+
+        Tracker(Runnable changed, Supplier<ModernTracker> modern) {
             this.changed = changed;
+            this.modern = modern;
+        }
+
+        private ModernTracker modern() {
+            ModernTracker m = modern.get();
+            return m == null ? ModernTracker.NONE : m;
         }
 
         static String key(IMutation m) {
@@ -555,7 +571,14 @@ public final class Mutations {
             changed.run();
         }
 
-        @Override public synchronized int getSpeciesBred() { return species.size(); }
+        @Override
+        public int getSpeciesBred() {
+            Set<String> all = new LinkedHashSet<>(modern().species());
+            synchronized (this) {
+                all.addAll(species);
+            }
+            return all.size();
+        }
 
         @Override
         public void registerBirth(IIndividual ind) {
@@ -585,30 +608,50 @@ public final class Mutations {
 
         @Override
         public void registerSpecies(IAlleleSpecies s) {
-            if (s != null && add(species, s.getUID())) MinecraftForge.EVENT_BUS.post(new ForestryEvent.SpeciesDiscovered(BeeManager.beeRoot, player, s, this));
+            if (s == null) return;
+            boolean known = modern().knows(s);
+            if (!add(species, s.getUID()) || known) return;
+            modern().learn(s);
+            MinecraftForge.EVENT_BUS.post(new ForestryEvent.SpeciesDiscovered(BeeManager.beeRoot, player, s, this));
         }
 
         @Override
         public void registerMutation(IMutation m) {
-            if (m != null && add(mutations, key(m))) MinecraftForge.EVENT_BUS.post(new ForestryEvent.MutationDiscovered(BeeManager.beeRoot, player, m, this));
+            if (m == null) return;
+            boolean known = modern().knows(m);
+            if (!add(mutations, key(m)) || known) return;
+            modern().learn(m);
+            MinecraftForge.EVENT_BUS.post(new ForestryEvent.MutationDiscovered(BeeManager.beeRoot, player, m, this));
         }
 
         @Override
-        public synchronized boolean isDiscovered(IMutation m) {
-            return m != null && (mutations.contains(key(m)) || researched.contains(key(m)));
+        public boolean isDiscovered(IMutation m) {
+            return m != null && (knowsItself(m) || modern().knows(m));
         }
 
-        @Override public synchronized boolean isDiscovered(IAlleleSpecies s) { return s != null && species.contains(s.getUID()); }
+        @Override public boolean isDiscovered(IAlleleSpecies s) { return s != null && (knowsItself(s) || modern().knows(s)); }
+
+        synchronized boolean knowsItself(IMutation m) { return mutations.contains(key(m)) || researched.contains(key(m)); }
+        synchronized boolean knowsItself(IAlleleSpecies s) { return species.contains(s.getUID()); }
 
         @Override
         public void researchMutation(IMutation m) {
-            if (m != null && add(researched, key(m))) registerMutation(m);
+            if (m == null || !add(researched, key(m))) return;
+            registerMutation(m);
+            modern().research(m);
         }
 
-        @Override public synchronized boolean isResearched(IMutation m) { return m != null && researched.contains(key(m)); }
+        @Override
+        public boolean isResearched(IMutation m) {
+            if (m == null) return false;
+            synchronized (this) {
+                if (researched.contains(key(m))) return true;
+            }
+            return modern().researched(m);
+        }
         @Override public void synchToPlayer(EntityPlayer p) { }
         @Override public synchronized void registerQueen(IIndividual i) { queens++; }
-        @Override public synchronized int getQueenCount() { return queens; }
+        @Override public int getQueenCount() { return queens + modern().queens(); }
 
         @Override
         public void registerPrincess(IIndividual i) {
@@ -618,7 +661,7 @@ public final class Mutations {
             registerBirth(i);
         }
 
-        @Override public synchronized int getPrincessCount() { return princesses; }
+        @Override public int getPrincessCount() { return princesses + modern().princesses(); }
 
         @Override
         public void registerDrone(IIndividual i) {
@@ -628,7 +671,7 @@ public final class Mutations {
             registerBirth(i);
         }
 
-        @Override public synchronized int getDroneCount() { return drones; }
+        @Override public int getDroneCount() { return drones + modern().drones(); }
 
         @Override
         public synchronized void encodeToNBT(NBTTagCompound nbt) {

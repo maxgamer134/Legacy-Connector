@@ -3,6 +3,7 @@ package org.kylebeep.legacyconnector.compat.forestry.genetics;
 import com.mojang.authlib.GameProfile;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.function.Function;
 import java.util.function.Supplier;
 import legacyconnector.v1_7_10.forestry.api.apiculture.IApiaristTracker;
 import legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound;
@@ -20,7 +21,8 @@ import org.kylebeep.legacyconnector.core.WorldStateReset;
 final class BeeTrackers {
     /** One of those files. */
     static final class Saved extends WorldSavedData {
-        final Mutations.Tracker tracker = new Mutations.Tracker(this::markDirty);
+        private volatile Supplier<ModernTracker> modern = () -> null;
+        final Mutations.Tracker tracker = new Mutations.Tracker(this::markDirty, () -> modern.get());
 
         public Saved(String name) {
             super(name);
@@ -39,14 +41,20 @@ final class BeeTrackers {
 
     private final Map<String, Saved> inMemory = new HashMap<>();
     private final Supplier<MapStorage> files;
+    private final Function<GameProfile, ModernTracker> modern;
 
     /** @param left what else is of the world that was left */
     BeeTrackers(Runnable left) {
-        this(left, BeeTrackers::worldFiles);
+        this(left, BeeTrackers::worldFiles, ModernTracker::of);
     }
 
     BeeTrackers(Runnable left, Supplier<MapStorage> files) {
+        this(left, files, p -> null);
+    }
+
+    BeeTrackers(Runnable left, Supplier<MapStorage> files, Function<GameProfile, ModernTracker> modern) {
         this.files = files;
+        this.modern = modern;
         SavedDataFiles.usedByModernMod("ApiaristTracker");
         SavedDataFiles.usedByModernMod("ArboristTracker"); // the trees': no root for them here, but an old world's file is not to be written over
         WorldStateReset.onWorldLeft(() -> {
@@ -81,6 +89,7 @@ final class BeeTrackers {
             });
         }
         saved.tracker.player = player;
+        saved.modern = () -> modern.apply(player);
         return saved.tracker;
     }
 }

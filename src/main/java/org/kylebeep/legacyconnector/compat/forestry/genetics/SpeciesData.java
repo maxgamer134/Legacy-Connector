@@ -13,6 +13,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.Locale;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Supplier;
@@ -224,7 +225,10 @@ public final class SpeciesData {
     private static void mutations(Map<String, Supplier<byte[]>> out) {
         if (!(BeeManager.beeRoot instanceof BeeRoot root)) return;
         int n = 0, dropped = 0;
-        for (IMutation m : root.mutations()) {
+        List<IMutation> all = List.copyOf(root.mutations());
+        List<String> names = OwnCondition.names(all);
+        for (int i = 0; i < all.size(); i++) {
+            IMutation m = all.get(i);
             IAllele[] t = m.getTemplate();
             if (m.getAllele0() == null || m.getAllele1() == null || t == null || t.length == 0 || t[0] == null) continue;
             ResourceLocation result = ModernGenomes.speciesId(t[0]);
@@ -234,20 +238,8 @@ public final class SpeciesData {
             o.addProperty("second", ModernGenomes.speciesId(m.getAllele1()).toString());
             o.addProperty("result", result.toString());
             o.addProperty("chance", Math.min(1.0f, m.getBaseChance() / 100.0f));
-            JsonArray conds = new JsonArray();
-            if (m instanceof Mutations.BeeMutation bm) {
-                for (IMutationCondition c : bm.conditions()) {
-                    JsonObject j = null;
-                    if (c instanceof Mutations.DataCondition d) j = d.modernJson();
-                    else if (c instanceof Mutations.Biome b && b.tag() != null) {
-                        j = new JsonObject();
-                        j.addProperty("type", "forestry:biome");
-                        j.addProperty("biome", b.tag());
-                    }
-                    if (j != null) conds.add(j);
-                    else dropped++;
-                }
-            }
+            JsonArray conds = OwnCondition.conditions(m, names.get(i));
+            if (!OwnCondition.registered()) dropped += own(conds);
             o.add("conditions", conds);
             String path = "bee_mutation/legacy_" + (n++);
             // Forestry CE's recipe codecs read their own id from the file (as its data generator writes it)
@@ -255,6 +247,17 @@ public final class SpeciesData {
             out.put("data/" + result.getNamespace() + "/recipe/" + path + ".json", bytes(o));
         }
         if (dropped > 0) AlleleRegistry.LOG.info("{} legacy mutation conditions have no modern data form; they still apply to legacy callers", dropped);
+    }
+
+    /** Takes the mods' own conditions out, for a start at which nothing could register their type. */
+    private static int own(JsonArray conditions) {
+        int n = 0;
+        for (var it = conditions.iterator(); it.hasNext();) {
+            if (!it.next().getAsJsonObject().get("type").getAsString().equals(OwnCondition.ID.toString())) continue;
+            it.remove();
+            n++;
+        }
+        return n;
     }
 
     private static void lang(Map<String, Supplier<byte[]>> out) {

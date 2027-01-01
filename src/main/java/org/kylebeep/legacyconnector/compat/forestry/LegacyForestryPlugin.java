@@ -113,6 +113,11 @@ public final class LegacyForestryPlugin implements IForestryPlugin {
     }
 
     @Override
+    public void registerPollen(forestry.api.plugin.IPollenRegistration pollen) {
+        pollen.registerPollenType(org.kylebeep.legacyconnector.compat.forestry.genetics.OwnPollen.TYPE);
+    }
+
+    @Override
     public void registerCircuits(forestry.api.plugin.ICircuitRegistration circuits) {
         org.kylebeep.legacyconnector.compat.forestry.machines.ForestryMachines.circuits(circuits);
     }

@@ -13,6 +13,7 @@ import legacyconnector.v1_7_10.forestry.api.apiculture.IBee;
 import legacyconnector.v1_7_10.forestry.api.apiculture.IBeeHousing;
 import legacyconnector.v1_7_10.forestry.api.genetics.IFlower;
 import legacyconnector.v1_7_10.forestry.api.genetics.IFlowerAcceptableRule;
+import legacyconnector.v1_7_10.forestry.api.genetics.IFlowerGrowthHelper;
 import legacyconnector.v1_7_10.forestry.api.genetics.IFlowerGrowthRule;
 import legacyconnector.v1_7_10.forestry.api.genetics.IFlowerRegistry;
 import legacyconnector.v1_7_10.forestry.api.genetics.IIndividual;
@@ -93,7 +94,7 @@ public final class FlowerProviders {
         }
     }
 
-    public static final class Registry extends IFlowerRegistryBase {
+    public static final class Registry extends IFlowerRegistryBase implements IFlowerGrowthHelper {
         private final Map<String, List<Flower>> accepted = new LinkedHashMap<>();
         private final Map<String, List<Flower>> plantable = new LinkedHashMap<>();
         private final Map<String, List<IFlowerAcceptableRule>> rules = new LinkedHashMap<>();
@@ -150,17 +151,35 @@ public final class FlowerProviders {
             return modern != null && ModernGenomes.modernFlowerAccepts(modern, world, x, y, z);
         }
 
+        /**
+         * The rules of the type in turn, as Forestry 4's: each with its newer method, or with the older one where that fails (a rule built before there was the
+         * newer). A mod's own type grows by its rules only.
+         */
         @Override
         public boolean growFlower(String type, World world, IIndividual individual, int x, int y, int z) {
             for (IFlowerGrowthRule r : growth.getOrDefault(type, List.of())) {
-                if (r.growFlower(this, type, world, individual, x, y, z)) return true;
+                boolean grown;
+                try {
+                    grown = r.growFlower((IFlowerGrowthHelper) this, type, world, x, y, z);
+                } catch (RuntimeException | LinkageError e) {
+                    grown = r.growFlower(this, type, world, individual, x, y, z);
+                }
+                if (grown) return true;
             }
+            if (!BUILTIN_TYPES.containsKey(type)) return false;
             IFlower f = getRandomPlantableFlower(type, world.rand);
             if (f != null && world.isAirBlock(x, y, z) && f.getBlock().canBlockStay(world, x, y, z)) {
                 return world.setBlock(x, y, z, f.getBlock(), Math.max(0, f.getMeta()), 3);
             }
             String modern = BUILTIN_TYPES.get(type);
             return modern != null && ModernGenomes.modernFlowerPlant(modern, world, x, y, z);
+        }
+
+        /** For the rules: one of the type's plantable flowers, by weight, whatever is there. */
+        @Override
+        public boolean plantRandomFlower(String type, World world, int x, int y, int z) {
+            IFlower f = getRandomPlantableFlower(type, world.rand);
+            return f != null && world.setBlock(x, y, z, f.getBlock(), Math.max(0, f.getMeta()), 2);
         }
 
         @Override

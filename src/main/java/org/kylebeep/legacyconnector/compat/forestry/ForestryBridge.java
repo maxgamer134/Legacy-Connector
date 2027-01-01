@@ -86,6 +86,7 @@ public final class ForestryBridge {
         BeeManager.armorApiaristHelper = new ApiaristArmor();
         BeeManager.villageBees = new java.util.ArrayList[] {new java.util.ArrayList<>(), new java.util.ArrayList<>()};
         ModernGenomes.registerAliases();
+        BeeRoot.listen();
         HiveManager.hiveRegistry = new Hives.Registry(() -> forestry.core.platform.config.ForestryConfig.SERVER.wildHiveSpawnRate.get());
         HiveManager.genHelper = new Hives.GenHelper();
         org.kylebeep.legacyconnector.v1_7_10.bridge.TileEntityBridge.BRIDGED.add(org.kylebeep.legacyconnector.compat.forestry.housing.HousingTile::of);
@@ -112,7 +113,9 @@ public final class ForestryBridge {
      * then the names of Forestry 4's blocks, which place them.
      */
     public static void installBlocks() {
-        if (!active() || !org.kylebeep.legacyconnector.core.LegacyMods.hasFamily("1.7.10")) return;
+        if (!active()) return;
+        org.kylebeep.legacyconnector.compat.forestry.genetics.OwnCondition.register();
+        if (!org.kylebeep.legacyconnector.core.LegacyMods.hasFamily("1.7.10")) return;
         machinesComing = true;
         install();
         ForestryMachines.register();

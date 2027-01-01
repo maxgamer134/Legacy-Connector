@@ -40,6 +40,8 @@ HAND = {
     "forestry/api/farming/IFarmableBasic",
     # interfaces that grew in 4.x: hand-written defaults for implementers built against 3.x
     "forestry/api/apiculture/IHiveFrame", "forestry/api/apiculture/IArmorApiarist",
+    # its one method got another argument within 4.x: hand-written defaults for both
+    "forestry/api/genetics/IMutationCondition",
     # enums with state (hand-written files of their own)
     "forestry/api/apiculture/EnumBeeChromosome", "forestry/api/apiculture/EnumBeeType", "forestry/api/arboriculture/EnumFruitFamily",
     "forestry/api/arboriculture/EnumGermlingType", "forestry/api/arboriculture/EnumTreeChromosome", "forestry/api/arboriculture/EnumWoodType",
