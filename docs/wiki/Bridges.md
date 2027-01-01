@@ -1753,6 +1753,21 @@ ingredients, the fill button, click areas, areas EMI keeps clear, ingredients un
 - EMI's repair pages choose their damage at random, so a plugin that hides one of JEI 4's repair recipes finds none to hide.
 - EMI has no edit mode: `Config.isEditModeEnabled` stays false.
 
+### Item groups in EMI (Reliable EMI)
+
+Reliable EMI folds a group of items into one entry of EMI's list; its groups are JSON files of a resource pack. With EMI and Reliable EMI installed, the
+layer adds such a pack for the old mods' items when EMI builds its list (`compat/emi/ItemGroupsPack`, rules in `compat/nei/ItemGroups`):
+
+- The pack's own NEI groups first: `config/NEI/collapsibleitems.cfg` in the format of the later NEI versions (one filter per line, `; {"unlocalizedName": ...}`
+  before a line names its group, `#` starts a comment) and groups a mod registers through `codechicken.nei.CollapsibleItems`. The filters follow NEI's parser
+  (`ItemStackFilterParser`): it cuts a line at every `|`, also inside an `r/.../` pattern.
+- Items with five or more stacks that differ only in what they hold: cable facades, tools of many materials. Always there, also beside a NEI file.
+- Without a NEI file also: a form that five or more materials have in the ore dictionary (gears, dense plates), and kinds of one item that share a part
+  of their name (sixteen colours of candle).
+
+Items that Reliable EMI's own tag groups hold are left to those. Reliable EMI matches items by id and not by their data, so all stacks of one item go into the
+same group. A player can turn each group off in Reliable EMI's settings. Without Reliable EMI nothing of this is added. JEI has no such groups.
+
 ## Add-ons of one version on a mod of another
 
 An add-on made for 1.12.2 can run on the 1.7.10 build of its mod (and the other way round) when every member it calls is there in some shape
