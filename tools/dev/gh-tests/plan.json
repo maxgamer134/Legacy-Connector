@@ -1,0 +1,20 @@
+{
+ "main": [
+  "*KnownStartsTest",
+  "*SpawnRegistry1710Test",
+  "*MapGenStructures1710*Test",
+  "*ScatteredFeature*Test",
+  "*GeneratorProviders*Test"
+ ],
+ "loader": [],
+ "controls": [
+  {
+   "name": "fields",
+   "patch": "tools/dev/gh-tests/control1.patch",
+   "main": [
+    "*KnownStartsTest"
+   ],
+   "loader": []
+  }
+ ]
+}

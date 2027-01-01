@@ -1,0 +1,13 @@
+diff --git a/src/main/java/org/kylebeep/legacyconnector/v1_7_10/bridge/GeneratorProviders1710.java b/src/main/java/org/kylebeep/legacyconnector/v1_7_10/bridge/GeneratorProviders1710.java
+index 85c9516f83..a8d1057dfa 100644
+--- a/src/main/java/org/kylebeep/legacyconnector/v1_7_10/bridge/GeneratorProviders1710.java
++++ b/src/main/java/org/kylebeep/legacyconnector/v1_7_10/bridge/GeneratorProviders1710.java
+@@ -87,7 +87,7 @@ final class GeneratorProviders1710 {
+         if (provider instanceof Hell p) {
+             p.genNetherBridge = new legacyconnector.v1_7_10.net.minecraft.world.gen.structure.MapGenNetherBridge();
+             MapGenStructure.mcc$of(world, p.genNetherBridge);
+-        } else if (provider instanceof Overworld p) {
++        } else if (provider instanceof Overworld p && world == null) {
+             p.strongholdGenerator = MapGenStructures1710.inPlaceOf(new legacyconnector.v1_7_10.net.minecraft.world.gen.structure.MapGenStronghold(), EventType.STRONGHOLD);
+             p.villageGenerator = MapGenStructures1710.inPlaceOf(new legacyconnector.v1_7_10.net.minecraft.world.gen.structure.MapGenVillage(), EventType.VILLAGE);
+             p.mineshaftGenerator = MapGenStructures1710.inPlaceOf(new legacyconnector.v1_7_10.net.minecraft.world.gen.structure.MapGenMineshaft(), EventType.MINESHAFT);
