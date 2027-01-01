@@ -1,0 +1,100 @@
+# rep: #336/#666 points: on the Moon and Mars surface (music, plants, gravity of the player and of a dropped item, footprints), the pause screen button,
+# the world reopened on Mars, and the planet screen with station materials in the inventory.
+mods: 1.7.10 Galacticraft-1.7-3.0.12
+world: minecraft:flat
+failures: all
+player: real
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+wait 20
+js (function(){server.executeBlocking(function(){server.getPlayerList().getPlayers().get(0).setInvulnerable(true);});return "safe";})()
+js (function(){lcY=[];Java.type('net.neoforged.neoforge.common.NeoForge').EVENT_BUS.addListener(Java.type('net.neoforged.bus.api.EventPriority').NORMAL,false,Java.type('net.neoforged.neoforge.client.event.ClientTickEvent$Post').class,new (Java.type('java.util.function.Consumer'))({accept:function(e){if(mc.player!=null&&lcY.length<2000)lcY.push(mc.player.getY());}}));return 'rec';})()
+wait 10
+js lcY=[];"c"
+jump 5
+wait 40
+expect ^JUMP\sapex\s1\.2 :: (function(){var a=lcY[0],b=lcY[0],air=0;for(var i=0;i<lcY.length;i++){b=Math.max(b,lcY[i]);if(lcY[i]>a+0.001)air++;}var r='JUMP apex '+Number(b-a).toFixed(3)+' airticks '+air;log.info('[REP] '+r);return r;})()
+expect ^DROPPED :: (function(){var r='';server.executeBlocking(function(){var l=server.getPlayerList().getPlayers().get(0).serverLevel();var IE=Java.type('net.minecraft.world.entity.item.ItemEntity');lcE=new IE(l,20.5,180,20.5,new (Java.type('net.minecraft.world.item.ItemStack'))(Java.type('net.minecraft.world.item.Items').STICK),0,0,0);l.addFreshEntity(lcE);lcT0=l.getGameTime();r='DROPPED';});return r;})()
+wait 30
+expect ^ITEMFALL :: (function(){var r='';server.executeBlocking(function(){var l=server.getPlayerList().getPlayers().get(0).serverLevel();var t=l.getGameTime()-lcT0;r='ITEMFALL ticks '+t+' fell '+Number(180-lcE.getY()).toFixed(2)+' vy '+Number(lcE.getDeltaMovement().y).toFixed(4)+' removed '+lcE.isRemoved();});log.info('[REP] '+r);return r;})()
+cmd /gamemode creative @s
+expect ^AT\s :: (function(){var r='';server.executeBlocking(function(){try{var GR=Java.type('micdoodle8.mods.galacticraft.api.galaxies.GalaxyRegistry');var id=null;[GR.getRegisteredPlanets(),GR.getRegisteredMoons()].forEach(function(m){m.values().forEach(function(b){if(id==null&&String(b.getName()).toLowerCase()=='moon')id=b.getDimensionID();});});var before={};server.getAllLevels().forEach(function(l){before[String(l.dimension().location())]=1;});Java.type('legacyconnector.v1_7_10.net.minecraftforge.common.DimensionManager').initDimension(id);var lv=null;server.getAllLevels().forEach(function(l){var k=String(l.dimension().location());if(lv==null&&(k.toLowerCase().indexOf('moon')>=0||!before[k]))lv=l;});var p=server.getPlayerList().getPlayers().get(0);p.teleportTo(lv,8.5,200,8.5,java.util.Set.of(),0,0);r='AT '+lv.dimension().location();}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+wait 200
+expect ^SURFACE :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();var h=l.getHeight(Java.type('net.minecraft.world.level.levelgen.Heightmap$Types').MOTION_BLOCKING,8,8);p.connection.teleport(8.5,h,8.5,0,30);p.getAbilities().flying=false;p.onUpdateAbilities();r='SURFACE '+h;}catch(e){r='error: '+e;}});return r;})()
+wait 60
+expect ^VANILLABLOCKS\s0\s :: (function(){var n={},r='';server.executeBlocking(function(){try{var l=server.getPlayerList().getPlayers().get(0).serverLevel(),BP=Java.type('net.minecraft.core.BlockPos'),R=Java.type('net.minecraft.core.registries.BuiltInRegistries'),HM=Java.type('net.minecraft.world.level.levelgen.Heightmap$Types');var bio={};for(var x=-96;x<96;x++)for(var z=-96;z<96;z++){var h=l.getHeight(HM.WORLD_SURFACE,x,z);for(var y=h-1;y<h+1;y++){var k=String(R.BLOCK.getKey(l.getBlockState(new BP(x,y,z)).getBlock()));if(k.indexOf('minecraft:')==0&&k!='minecraft:air'&&k!='minecraft:cave_air')n[k]=(n[k]||0)+1;}}var b=String(l.getBiome(new BP(8,80,8)).unwrapKey().get().location());var s=[];for(var k in n)s.push(k+'='+n[k]);r='VANILLABLOCKS '+s.length+' '+s.join(',')+' biome='+b;}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+expect ^MUSIC\s(?!none) :: (function(){var m=mc.getSituationalMusic();var r='MUSIC '+(m==null?'none':String(m.getEvent().value().getLocation()));log.info('[REP] '+r);return r;})()
+shot gc1710-moon-view
+cmd /gamemode survival @s
+wait 30
+js lcY=[];"c"
+jump 5
+wait 100
+expect ^JUMP\sapex\s[2-9] :: (function(){var a=lcY[0],b=lcY[0],air=0;for(var i=0;i<lcY.length;i++){b=Math.max(b,lcY[i]);if(lcY[i]>a+0.001)air++;}var r='JUMP apex '+Number(b-a).toFixed(3)+' airticks '+air;log.info('[REP] '+r);return r;})()
+expect ^DROPPED :: (function(){var r='';server.executeBlocking(function(){var l=server.getPlayerList().getPlayers().get(0).serverLevel();var IE=Java.type('net.minecraft.world.entity.item.ItemEntity');lcE=new IE(l,20.5,180,20.5,new (Java.type('net.minecraft.world.item.ItemStack'))(Java.type('net.minecraft.world.item.Items').STICK),0,0,0);l.addFreshEntity(lcE);lcT0=l.getGameTime();r='DROPPED';});return r;})()
+wait 30
+expect ^ITEMFALL :: (function(){var r='';server.executeBlocking(function(){var l=server.getPlayerList().getPlayers().get(0).serverLevel();var t=l.getGameTime()-lcT0;r='ITEMFALL ticks '+t+' fell '+Number(180-lcE.getY()).toFixed(2)+' vy '+Number(lcE.getDeltaMovement().y).toFixed(4)+' removed '+lcE.isRemoved();});log.info('[REP] '+r);return r;})()
+look 0 45
+walk forward 50
+wait 20
+look 180 55
+wait 10
+shot gc1710-moon-prints
+look 0 5
+shot gc1710-moon-sky
+look 0 -60
+wait 5
+shot gc1710-moon-skyup
+cmd /gamemode creative @s
+expect ^AT\s :: (function(){var r='';server.executeBlocking(function(){try{var GR=Java.type('micdoodle8.mods.galacticraft.api.galaxies.GalaxyRegistry');var id=null;[GR.getRegisteredPlanets(),GR.getRegisteredMoons()].forEach(function(m){m.values().forEach(function(b){if(id==null&&String(b.getName()).toLowerCase()=='mars')id=b.getDimensionID();});});var before={};server.getAllLevels().forEach(function(l){before[String(l.dimension().location())]=1;});Java.type('legacyconnector.v1_7_10.net.minecraftforge.common.DimensionManager').initDimension(id);var lv=null;server.getAllLevels().forEach(function(l){var k=String(l.dimension().location());if(lv==null&&(k.toLowerCase().indexOf('mars')>=0||!before[k]))lv=l;});var p=server.getPlayerList().getPlayers().get(0);p.teleportTo(lv,8.5,200,8.5,java.util.Set.of(),0,0);r='AT '+lv.dimension().location();}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+wait 200
+expect ^SURFACE :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();var h=l.getHeight(Java.type('net.minecraft.world.level.levelgen.Heightmap$Types').MOTION_BLOCKING,8,8);p.connection.teleport(8.5,h,8.5,0,30);p.getAbilities().flying=false;p.onUpdateAbilities();r='SURFACE '+h;}catch(e){r='error: '+e;}});return r;})()
+wait 60
+expect ^VANILLABLOCKS\s0\s :: (function(){var n={},r='';server.executeBlocking(function(){try{var l=server.getPlayerList().getPlayers().get(0).serverLevel(),BP=Java.type('net.minecraft.core.BlockPos'),R=Java.type('net.minecraft.core.registries.BuiltInRegistries'),HM=Java.type('net.minecraft.world.level.levelgen.Heightmap$Types');var bio={};for(var x=-96;x<96;x++)for(var z=-96;z<96;z++){var h=l.getHeight(HM.WORLD_SURFACE,x,z);for(var y=h-1;y<h+1;y++){var k=String(R.BLOCK.getKey(l.getBlockState(new BP(x,y,z)).getBlock()));if(k.indexOf('minecraft:')==0&&k!='minecraft:air'&&k!='minecraft:cave_air')n[k]=(n[k]||0)+1;}}var b=String(l.getBiome(new BP(8,80,8)).unwrapKey().get().location());var s=[];for(var k in n)s.push(k+'='+n[k]);r='VANILLABLOCKS '+s.length+' '+s.join(',')+' biome='+b;}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+expect ^MUSIC\s(?!none) :: (function(){var m=mc.getSituationalMusic();var r='MUSIC '+(m==null?'none':String(m.getEvent().value().getLocation()));log.info('[REP] '+r);return r;})()
+shot gc1710-mars-view
+cmd /gamemode survival @s
+wait 30
+js lcY=[];"c"
+jump 5
+wait 100
+expect ^JUMP\sapex\s[2-9] :: (function(){var a=lcY[0],b=lcY[0],air=0;for(var i=0;i<lcY.length;i++){b=Math.max(b,lcY[i]);if(lcY[i]>a+0.001)air++;}var r='JUMP apex '+Number(b-a).toFixed(3)+' airticks '+air;log.info('[REP] '+r);return r;})()
+expect ^DROPPED :: (function(){var r='';server.executeBlocking(function(){var l=server.getPlayerList().getPlayers().get(0).serverLevel();var IE=Java.type('net.minecraft.world.entity.item.ItemEntity');lcE=new IE(l,20.5,180,20.5,new (Java.type('net.minecraft.world.item.ItemStack'))(Java.type('net.minecraft.world.item.Items').STICK),0,0,0);l.addFreshEntity(lcE);lcT0=l.getGameTime();r='DROPPED';});return r;})()
+wait 30
+expect ^ITEMFALL :: (function(){var r='';server.executeBlocking(function(){var l=server.getPlayerList().getPlayers().get(0).serverLevel();var t=l.getGameTime()-lcT0;r='ITEMFALL ticks '+t+' fell '+Number(180-lcE.getY()).toFixed(2)+' vy '+Number(lcE.getDeltaMovement().y).toFixed(4)+' removed '+lcE.isRemoved();});log.info('[REP] '+r);return r;})()
+look 0 45
+walk forward 50
+wait 20
+look 180 55
+wait 10
+shot gc1710-mars-prints
+look 0 5
+shot gc1710-mars-sky
+look 0 -60
+wait 5
+shot gc1710-mars-skyup
+expect ^PAUSE :: (function(){mc.executeBlocking(function(){mc.pauseGame(false);});return 'PAUSE '+mc.screen;})()
+wait 20
+shot gc1710-pause
+expect ^PRESSED :: (function(){var r='';mc.executeBlocking(function(){var s=mc.screen,names=[];var walk=function(l){for(var i=0;i<l.size();i++){var w=l.get(i);if(w.getMessage){var t=String(w.getMessage().getString());names.push(t);if(/space race/i.test(t)){w.onPress();r='PRESSED '+t;}}}};walk(s.children());if(r=='')r='NOBUTTON '+names.join('|')+' extra '+s.renderables.size();});log.info('[REP] '+r);return r;})()
+wait 40
+expect ^SCREEN :: (function(){var r='SCREEN '+(mc.screen==null?'none':String(mc.screen.getClass().getName())+' '+(mc.screen.getTitle?mc.screen.getTitle().getString():''));log.info('[REP] '+r);return r;})()
+shot gc1710-spacerace
+close
+wait 10
+close
+wait 10
+reload
+wait 100
+expect ^DIM\s\S*mars :: "DIM "+mc.level.dimension().location()
+shot gc1710-mars-reopened
+cmd /gamemode survival @s
+cmd /clear @s
+wait 1
+expect ^GIVEN :: (function(){var r='';server.executeBlocking(function(){var p=server.getPlayerList().getPlayers().get(0),R=Java.type('net.minecraft.core.registries.BuiltInRegistries'),S=Java.type('net.minecraft.world.item.ItemStack');var want=/(ingot_tin|ingot_aluminum|wafer|meteoric|iron_ingot)/,got=[];for(var i of R.ITEM){var id=String(R.ITEM.getKey(i));if(/galacticraft/.test(id)&&/(tin|aluminum|meteoric|basic)/.test(id)&&!/block|ore|spawn/.test(id))got.push(id);}p.getInventory().setItem(0,new S(Java.type('net.minecraft.world.item.Items').IRON_INGOT,64));r='GIVEN '+got.slice(0,30).join(' ');});log.info('[REP] '+r);return r;})()
+expect ^SELECT :: (function(){var r='';mc.executeBlocking(function(){try{var G=Java.type('micdoodle8.mods.galacticraft.core.client.gui.screen.GuiCelestialSelection');var GR=Java.type('micdoodle8.mods.galacticraft.api.galaxies.GalaxyRegistry');var l=new (Java.type('java.util.ArrayList'))();[GR.getRegisteredPlanets(),GR.getRegisteredMoons()].forEach(function(m){m.values().forEach(function(b){if(b.getReachable())l.add(b);});});Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').getMinecraft().displayGuiScreen(new G(false,l,true));r='SELECT '+l.size();}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+wait 40
+shot gc1710-select-survival
+close
+wait 5
+logabsent Exception in rendering|failed to draw
