@@ -1,0 +1,79 @@
+name: Old saves
+
+# A world saved by a released jar, opened by this commit's jar (tools/dev/verify/old_saves.py).
+on:
+  push:
+    branches: ["claude/old-saves**"]
+
+permissions:
+  contents: read
+
+jobs:
+  saves:
+    name: ${{ matrix.old }} with ${{ matrix.suite }}, names ${{ matrix.names }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        include:
+          # a world of 0.6.3 without the names of its game folder, or with another folder's; self: a new world of this commit
+          - { old: 0.6.3, suite: old-saves-1122, names: none }
+          - { old: 0.6.3, suite: old-saves-1122, names: other }
+          - { old: 0.6.3, suite: old-saves-1165, names: none }
+          - { old: self, suite: old-saves-1122, names: own }
+          - { old: self, suite: old-saves-1165, names: own }
+          - { old: self, suite: old-saves-1710, names: own }
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-read-only: true
+
+      - name: Build this commit's jar
+        run: |
+          chmod +x gradlew
+          python3 tools/dev/verify/ci_build.py bundleJar -Pmod_version=9.9.9-old-saves
+
+      - name: Fetch the released jar
+        if: matrix.old != 'self'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download "v${{ matrix.old }}" -R KyleBeep/Legacy-Connector -p "legacyconnector-${{ matrix.old }}.jar" -D build/released
+
+      - name: Save with the release, open with both
+        env:
+          MINECRAFT_EULA: 'true'
+        run: |
+          mkdir -p build/released
+          [ "${{ matrix.old }}" != self ] || cp build/dist/legacyconnector-9.9.9-old-saves.jar build/released/legacyconnector-self.jar
+          python3 tools/dev/verify/old_saves.py --names "${{ matrix.names }}" --suite "${{ matrix.suite }}" --old "build/released/legacyconnector-${{ matrix.old }}.jar" \
+            --new build/dist/legacyconnector-9.9.9-old-saves.jar --work build/old-saves --without "${{ matrix.without }}"
+
+      - name: Report
+        if: ${{ !cancelled() }}
+        run: cat build/old-saves/report/report.txt >> "$GITHUB_STEP_SUMMARY" || true
+
+      - uses: actions/upload-artifact@v6
+        if: ${{ !cancelled() }}
+        with:
+          name: report-${{ matrix.old }}-${{ matrix.suite }}-${{ matrix.names }}
+          path: build/old-saves/report
+          retention-days: 14
+
+      - uses: actions/upload-artifact@v6
+        if: ${{ !cancelled() }}
+        with:
+          name: world-${{ matrix.old }}-${{ matrix.suite }}-${{ matrix.names }}
+          path: build/old-saves/world.zip
+          if-no-files-found: ignore
+          retention-days: 14
