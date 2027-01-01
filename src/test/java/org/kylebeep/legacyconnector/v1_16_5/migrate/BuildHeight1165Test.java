@@ -30,6 +30,7 @@ class BuildHeight1165Test {
 
     @Test
     void codeWithoutALevelAsksTheOneItRunsFor() throws Exception {
+        org.kylebeep.legacyconnector.GameForTests.boot();
         Level player = org.kylebeep.legacyconnector.Allocated.of(net.minecraft.server.level.ServerLevel.class);
         Level overworld = org.kylebeep.legacyconnector.Allocated.of(net.minecraft.server.level.ServerLevel.class);
         assertSame(player, BuildHeight1165.current(true, () -> player, () -> overworld));
