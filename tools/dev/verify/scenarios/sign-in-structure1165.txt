@@ -1,5 +1,5 @@
 # A structure writes a sign while its chunk is being made: the sign has no level yet, and setMessage of 1.14.4 to 1.19.4 never asked for one. 1.21.1's
-# update does, and threw: the sign stayed empty and the chunk went without the structure's next pieces and everything that comes after them. Two pieces
+# update does, and threw: the sign kept its first line only and the chunk went without the structure's next pieces and everything that comes after them. Two pieces
 # are put into a chunk before its features step, so the game places them itself as it does any structure: the first writes the sign through the helper a
 # translated mod calls, the second sets a block. Both have to be there, also after the world is left and entered again.
 mods: 1.16.5 guardvillagers-1.16.5.1.2.6
