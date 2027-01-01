@@ -8,9 +8,9 @@ import org.kylebeep.legacyconnector.v1_7_10.client.PixelTransfer;
 
 /**
  * Textures as GL had them before the core profile: the formats with luminance, intensity or alpha alone, 1 to 4 as format, a border, the depth mode and
- * {@code GL_GENERATE_MIPMAP}. The core profile refuses each of them. An image of such a format is kept as red to alpha here, its pixels spread over the
- * four as GL did it, and the texture's swizzle gives back what a lookup read: luminance (L,L,L,1), luminance and alpha (L,L,L,A), intensity (I,I,I,I),
- * a depth (D,D,D,1) unless the mod chose another mode. An alpha texture read (0,0,0,A) in a shader, while drawing without one left the colour alone,
+ * {@code GL_GENERATE_MIPMAP}. The core profile refuses each of them. An image of such a format is kept with as many channels as it had: red, or red and
+ * green for luminance and alpha. Every upload is converted as GL did it, and the texture's swizzle gives back what a lookup read: luminance (L,L,L,1),
+ * luminance and alpha (L,L,L,A), intensity (I,I,I,I), a depth (D,D,D,1) unless the mod chose another mode. An alpha texture read (0,0,0,A) in a shader, while drawing without one left the colour alone,
  * which for the game's shaders is (1,1,1,A): {@link #forProgram}. Render thread only.
  */
 public final class OldTextures {
@@ -19,7 +19,10 @@ public final class OldTextures {
     private static final int ALPHA = 0x1906, LUMINANCE = 0x1909, LUMINANCE_ALPHA = 0x190A, INTENSITY = 0x8049;
     private static final int RGB = 0x1907, RGBA = 0x1908, DEPTH = 0x1902, DEPTH_STENCIL = 0x84F9;
     private static final int UNSIGNED_BYTE = 0x1401, FLOAT = 0x1406;
-    private static final int RGB8 = 0x8051, RGBA8 = 0x8058, RGBA16 = 0x805B, RGBA32F = 0x8814, RGBA16F = 0x881A, SRGB8_ALPHA8 = 0x8C43;
+    private static final int RGB8 = 0x8051, RGBA8 = 0x8058, SRGB8_ALPHA8 = 0x8C43;
+    private static final int R8 = 0x8229, R16 = 0x822A, RG8 = 0x822B, RG16 = 0x822C, R16F = 0x822D, R32F = 0x822E, RG16F = 0x822F, RG32F = 0x8230, RG = 0x8227;
+    /** The one format of two channels without a narrow one in the core profile: it stays red to alpha. */
+    private static final int SLUMINANCE_ALPHA = 0x8C44;
     private static final int RED_OUT = 0x1903, GREEN_OUT = 0x1904, BLUE_OUT = 0x1905, ALPHA_OUT = 0x1906, ZERO = 0, ONE = 1;
     private static final int WRAP_S = 0x2802, WRAP_T = 0x2803, WRAP_R = 0x8072, CLAMP = 0x2900, CLAMP_TO_EDGE = 0x812F;
     private static final int SWIZZLE = 0x8E46, GENERATE_MIPMAP = 0x8191, DEPTH_MODE = 0x884B, PRIORITY = 0x8066;
@@ -44,6 +47,9 @@ public final class OldTextures {
         void image(int dimensions, int target, int level, int internal, int width, int height, int depth, int format, int type, ByteBuffer pixels);
 
         void part(int dimensions, int target, int level, int x, int y, int z, int width, int height, int depth, int format, int type, ByteBuffer pixels);
+
+        /** The colours of a part of the frame, red to alpha as floats, rows one after another. */
+        ByteBuffer frame(int x, int y, int width, int height);
     }
 
     static Gl gl = new OldTextureCalls();
@@ -63,9 +69,11 @@ public final class OldTextures {
         /** Takes a new base format and depth mode; {@link #alphas} follows. */
         void set(int base, int depthMode) {
             if (alphaAlone()) alphas--;
+            if (moves(this.base)) moved--;
             this.base = base;
             this.depthMode = depthMode;
             if (alphaAlone()) alphas++;
+            if (moves(base)) moved++;
             inProgram = false;
         }
     }
@@ -73,27 +81,47 @@ public final class OldTextures {
     private static final Int2ObjectOpenHashMap<State> STATES = new Int2ObjectOpenHashMap<>();
     /** How many textures of alpha alone there are: none, and no draw has to look. */
     private static int alphas;
+    /** How many textures keep their alpha in another channel: none, and an upload of a plain format has nothing to look up. */
+    private static int moved;
+
+    private static boolean moves(int base) {
+        return base == ALPHA || base == LUMINANCE_ALPHA;
+    }
+
+    /** Which of red to alpha an image of this base format keeps, in the order of its channels. */
+    private static int[] channels(int base) {
+        return switch (base) {
+            case ALPHA -> new int[] {3};
+            case LUMINANCE_ALPHA -> new int[] {0, 3};
+            case LUMINANCE, INTENSITY -> new int[] {0};
+            default -> new int[] {0, 1, 2, 3};
+        };
+    }
+
+    private static int format(int channels) {
+        return channels == 1 ? RED_OUT : channels == 2 ? RG : RGBA;
+    }
 
     static Kept kept(int internal) {
         return switch (internal) {
-            case 1, LUMINANCE, 0x803F, 0x8040, 0x84EA -> new Kept(RGBA8, LUMINANCE); // L4, L8, compressed
-            case 0x8041, 0x8042 -> new Kept(RGBA16, LUMINANCE); // L12, L16
-            case 0x8818 -> new Kept(RGBA32F, LUMINANCE);
-            case 0x881E -> new Kept(RGBA16F, LUMINANCE);
+            case 1, LUMINANCE, 0x803F, 0x8040, 0x84EA -> new Kept(R8, LUMINANCE); // L4, L8, compressed
+            case 0x8041, 0x8042 -> new Kept(R16, LUMINANCE); // L12, L16
+            case 0x8818 -> new Kept(R32F, LUMINANCE);
+            case 0x881E -> new Kept(R16F, LUMINANCE);
             case 0x8C46, 0x8C47, 0x8C4A -> new Kept(SRGB8_ALPHA8, LUMINANCE);
-            case 2, LUMINANCE_ALPHA, 0x8043, 0x8044, 0x8045, 0x84EB -> new Kept(RGBA8, LUMINANCE_ALPHA); // L4A4, L6A2, L8A8, compressed
-            case 0x8046, 0x8047, 0x8048 -> new Kept(RGBA16, LUMINANCE_ALPHA); // L12A4, L12A12, L16A16
-            case 0x8819 -> new Kept(RGBA32F, LUMINANCE_ALPHA);
-            case 0x881F -> new Kept(RGBA16F, LUMINANCE_ALPHA);
-            case 0x8C44, 0x8C45, 0x8C4B -> new Kept(SRGB8_ALPHA8, LUMINANCE_ALPHA);
-            case ALPHA, 0x803B, 0x803C, 0x84E9 -> new Kept(RGBA8, ALPHA); // A4, A8, compressed
-            case 0x803D, 0x803E -> new Kept(RGBA16, ALPHA); // A12, A16
-            case 0x8816 -> new Kept(RGBA32F, ALPHA);
-            case 0x881C -> new Kept(RGBA16F, ALPHA);
-            case INTENSITY, 0x804A, 0x804B, 0x84EC -> new Kept(RGBA8, INTENSITY); // I4, I8, compressed
-            case 0x804C, 0x804D -> new Kept(RGBA16, INTENSITY); // I12, I16
-            case 0x8817 -> new Kept(RGBA32F, INTENSITY);
-            case 0x881D -> new Kept(RGBA16F, INTENSITY);
+            case 2, LUMINANCE_ALPHA, 0x8043, 0x8044, 0x8045, 0x84EB -> new Kept(RG8, LUMINANCE_ALPHA); // L4A4, L6A2, L8A8, compressed
+            case 0x8046, 0x8047, 0x8048 -> new Kept(RG16, LUMINANCE_ALPHA); // L12A4, L12A12, L16A16
+            case 0x8819 -> new Kept(RG32F, LUMINANCE_ALPHA);
+            case 0x881F -> new Kept(RG16F, LUMINANCE_ALPHA);
+            case 0x8C44, 0x8C45, 0x8C4B -> new Kept(SRGB8_ALPHA8, SLUMINANCE_ALPHA);
+            case ALPHA, 0x803B, 0x803C, 0x84E9 -> new Kept(R8, ALPHA); // A4, A8, compressed
+            case 0x803D, 0x803E -> new Kept(R16, ALPHA); // A12, A16
+            case 0x8816 -> new Kept(R32F, ALPHA);
+            case 0x881C -> new Kept(R16F, ALPHA);
+            case INTENSITY, 0x804A, 0x804B, 0x84EC -> new Kept(R8, INTENSITY); // I4, I8, compressed
+            case 0x804C, 0x804D -> new Kept(R16, INTENSITY); // I12, I16
+            case 0x8817 -> new Kept(R32F, INTENSITY);
+            case 0x881D -> new Kept(R16F, INTENSITY);
             case 3 -> new Kept(RGB8, RGB);
             case 4, 0x80E1 -> new Kept(RGBA8, RGBA); // BGRA is no internal format, but drivers took it as this one
             case DEPTH, 0x81A5, 0x81A6, 0x81A7, 0x8CAC, DEPTH_STENCIL, 0x88F0, 0x8CAD -> new Kept(internal, DEPTH);
@@ -101,20 +129,31 @@ public final class OldTextures {
         };
     }
 
-    /** Whether pixels of this format have to be spread over red to alpha first. */
+    /** Whether the driver knows no pixels of this format. */
     private static boolean oldFormat(int format) {
         return format == ALPHA || format == LUMINANCE || format == LUMINANCE_ALPHA;
+    }
+
+    private static boolean known(int format, int type) {
+        return PixelTransfer.length(1, 1, format, type, PixelTransfer.Store.DEFAULT) > 0;
+    }
+
+    /** What the texture bound to a target keeps, as far as it matters for a part of it. */
+    private static int base(int target) {
+        State s = STATES.isEmpty() ? null : STATES.get(texture(target));
+        return s == null ? RGBA : s.base;
     }
 
     /** What red to alpha of a lookup come from. */
     static int[] reads(int base, int depthMode, boolean program) {
         return switch (base == DEPTH ? depthMode : base) {
             case LUMINANCE -> new int[] {RED_OUT, RED_OUT, RED_OUT, ONE};
-            case LUMINANCE_ALPHA -> new int[] {RED_OUT, RED_OUT, RED_OUT, ALPHA_OUT};
+            case LUMINANCE_ALPHA -> new int[] {RED_OUT, RED_OUT, RED_OUT, GREEN_OUT};
+            case SLUMINANCE_ALPHA -> new int[] {RED_OUT, RED_OUT, RED_OUT, ALPHA_OUT};
             case INTENSITY -> new int[] {RED_OUT, RED_OUT, RED_OUT, RED_OUT};
             case ALPHA -> {
                 int c = program ? ZERO : ONE;
-                yield new int[] {c, c, c, base == DEPTH ? RED_OUT : ALPHA_OUT};
+                yield new int[] {c, c, c, RED_OUT};
             }
             default -> new int[] {RED_OUT, GREEN_OUT, BLUE_OUT, ALPHA_OUT};
         };
@@ -170,15 +209,23 @@ public final class OldTextures {
     }
 
     /**
-     * Uploads an image the driver cannot take as it is (a format of luminance or alpha, a border); false for every other, which the caller uploads itself
-     * with {@link #internal}'s format. {@code pixels}: as the mod gave them, or null.
+     * Uploads an image the driver cannot take as it is (pixels of luminance or alpha, a border, pixels of any format for an image that keeps its alpha in
+     * another channel); false for every other, which the caller uploads itself with {@link #internal}'s format. {@code pixels}: as the mod gave them, or null.
      */
     public static boolean image(int dimensions, int target, int level, int internal, int width, int height, int depth, int border, int format, int type, Buffer pixels) {
-        return (border != 0 || oldFormat(format)) && makeImage(dimensions, target, level, internal, width, height, depth, border, format, type, given(pixels, width, height * depth, format, type));
+        return takes(internal, border, format, type) && makeImage(dimensions, target, level, internal, width, height, depth, border, format, type, given(pixels, width, height * depth, format, type));
     }
 
     public static boolean image(int dimensions, int target, int level, int internal, int width, int height, int depth, int border, int format, int type, long pixels) {
-        return (border != 0 || oldFormat(format)) && makeImage(dimensions, target, level, internal, width, height, depth, border, format, type, at(pixels, width, height * depth, format, type));
+        return takes(internal, border, format, type) && makeImage(dimensions, target, level, internal, width, height, depth, border, format, type, at(pixels, width, height * depth, format, type));
+    }
+
+    private static boolean takes(int internal, int border, int format, int type) {
+        return border != 0 || oldFormat(format) || moves(kept(internal).base) && known(format, type);
+    }
+
+    private static boolean takes(int target, int format, int type) {
+        return oldFormat(format) || moved > 0 && known(format, type) && moves(base(target));
     }
 
     private static boolean makeImage(int dimensions, int target, int level, int internal, int width, int height, int depth, int border, int format, int type, ByteBuffer pixels) {
@@ -186,19 +233,20 @@ public final class OldTextures {
         int w = width - 2 * border, h = dimensions > 1 ? height - 2 * border : height, d = dimensions > 2 ? depth - 2 * border : depth;
         boolean depths = format == DEPTH;
         boolean fine = fine(type);
-        ByteBuffer data = spread(pixels, width, height, depth, w, h, d, dimensions > 1 ? border : 0, border, dimensions > 2 ? border : 0, format, type);
-        gl.image(dimensions, target, level, core, w, h, d, depths ? DEPTH : RGBA, depths || fine ? FLOAT : UNSIGNED_BYTE, data);
+        int[] channels = depths ? new int[] {0} : channels(kept(internal).base);
+        ByteBuffer data = spread(pixels, width, height, depth, w, h, d, dimensions > 1 ? border : 0, border, dimensions > 2 ? border : 0, format, type, channels);
+        gl.image(dimensions, target, level, core, w, h, d, depths ? DEPTH : format(channels.length), depths || fine ? FLOAT : UNSIGNED_BYTE, data);
         uploaded(target, level);
         return true;
     }
 
     /** The same for a part of an image. */
     public static boolean part(int dimensions, int target, int level, int x, int y, int z, int width, int height, int depth, int format, int type, Buffer pixels) {
-        return oldFormat(format) && makePart(dimensions, target, level, x, y, z, width, height, depth, format, type, given(pixels, width, height * depth, format, type));
+        return takes(target, format, type) && makePart(dimensions, target, level, x, y, z, width, height, depth, format, type, given(pixels, width, height * depth, format, type));
     }
 
     public static boolean part(int dimensions, int target, int level, int x, int y, int z, int width, int height, int depth, int format, int type, long pixels) {
-        return oldFormat(format) && makePart(dimensions, target, level, x, y, z, width, height, depth, format, type, at(pixels, width, height * depth, format, type));
+        return takes(target, format, type) && makePart(dimensions, target, level, x, y, z, width, height, depth, format, type, at(pixels, width, height * depth, format, type));
     }
 
     /** The mod's pixels as bytes. Without a buffer GL reads where its own buffer for uploads says, if one is bound. */
@@ -211,9 +259,10 @@ public final class OldTextures {
     }
 
     private static boolean makePart(int dimensions, int target, int level, int x, int y, int z, int width, int height, int depth, int format, int type, ByteBuffer pixels) {
-        if (pixels != null) {
-            ByteBuffer data = spread(pixels, width, height, depth, width, height, depth, 0, 0, 0, format, type);
-            gl.part(dimensions, target, level, x, y, z, width, height, depth, RGBA, fine(type) ? FLOAT : UNSIGNED_BYTE, data);
+        int[] channels = channels(base(target));
+        ByteBuffer data = spread(pixels, width, height, depth, width, height, depth, 0, 0, 0, format, type, channels);
+        if (data != null) {
+            gl.part(dimensions, target, level, x, y, z, width, height, depth, format(channels.length), fine(type) ? FLOAT : UNSIGNED_BYTE, data);
             uploaded(target, level);
         }
         return true;
@@ -224,32 +273,60 @@ public final class OldTextures {
         return type != UNSIGNED_BYTE;
     }
 
-    /** The pixels inside the border, spread over red to alpha (a depth alone), each row behind the other. */
-    private static ByteBuffer spread(ByteBuffer from, int width, int height, int depth, int w, int h, int d, int top, int left, int front, int format, int type) {
+    /** The pixels inside the border, of each the {@code channels} of red to alpha (a depth is in the first), each row behind the other. */
+    private static ByteBuffer spread(ByteBuffer from, int width, int height, int depth, int w, int h, int d, int top, int left, int front, int format, int type, int[] channels) {
         if (from == null || w <= 0 || h <= 0 || d <= 0) return null;
         PixelTransfer.Store store = gl.store();
-        float[] all = PixelTransfer.read(from, width, height * depth, format, type, store, false);
+        float[] all = read(from, width, height * depth, format, type, store);
         if (all == null) { // fewer pixels than the image has: the rest is 0, as for every other upload
             long need = PixelTransfer.length(width, height * depth, format, type, store);
             if (need <= from.remaining() || need > Integer.MAX_VALUE) return null;
             ByteBuffer longer = ByteBuffer.allocateDirect((int) need).order(ByteOrder.nativeOrder());
             longer.put(from.duplicate()).clear();
-            all = PixelTransfer.read(longer, width, height * depth, format, type, store, false);
+            all = read(longer, width, height * depth, format, type, store);
             if (all == null) return null;
         }
-        int step = format == DEPTH ? 1 : 4;
         boolean floats = format == DEPTH || fine(type);
-        ByteBuffer out = ByteBuffer.allocateDirect(w * h * d * step * (floats ? 4 : 1)).order(ByteOrder.nativeOrder());
+        ByteBuffer out = ByteBuffer.allocateDirect(w * h * d * channels.length * (floats ? 4 : 1)).order(ByteOrder.nativeOrder());
         for (int z = 0; z < d; z++)
             for (int y = 0; y < h; y++)
                 for (int x = 0; x < w; x++) {
                     int at = (((z + front) * height + y + top) * width + x + left) * 4;
-                    for (int c = 0; c < step; c++) {
+                    for (int c : channels) {
                         if (floats) out.putFloat(all[at + c]);
                         else out.put((byte) Math.round(Math.clamp(all[at + c], 0f, 1f) * 255));
                     }
                 }
         return out.flip();
+    }
+
+    /** Pixels of a plain format come here after {@code glPixelTransfer}, which the shim applies to them; only the old formats still need it. */
+    private static float[] read(ByteBuffer from, int width, int height, int format, int type, PixelTransfer.Store store) {
+        return oldFormat(format) ? PixelTransfer.read(from, width, height, format, type, store, false) : PixelTransfer.plain(from, width, height, format, type, store);
+    }
+
+    /**
+     * {@code glCopyTexImage} for an image that keeps its alpha in another channel, which the driver would fill with the frame's red; false for every other.
+     * {@code x} and {@code y}: where in the frame; the size is without a border.
+     */
+    public static boolean copyImage(int dimensions, int target, int level, int internal, int x, int y, int width, int height) {
+        if (!moves(kept(internal).base)) return false;
+        int core = internal(target, level, internal), channels = channels(kept(internal).base).length;
+        gl.image(dimensions, target, level, core, width, height, 1, format(channels), UNSIGNED_BYTE, null);
+        return copyPart(dimensions, target, level, 0, 0, 0, x, y, width, height);
+    }
+
+    /** The same for {@code glCopyTexSubImage}. */
+    public static boolean copyPart(int dimensions, int target, int level, int toX, int toY, int toZ, int x, int y, int width, int height) {
+        if (moved == 0 || !moves(base(target))) return false;
+        if (width <= 0 || height <= 0) return true;
+        ByteBuffer frame = gl.frame(x, y, width, height);
+        int[] channels = channels(base(target));
+        ByteBuffer data = ByteBuffer.allocateDirect(width * height * channels.length * 4).order(ByteOrder.nativeOrder());
+        for (int i = 0; i < width * height; i++) for (int c : channels) data.putFloat(frame.getFloat((i * 4 + c) * 4));
+        gl.part(dimensions, target, level, toX, toY, toZ, width, height, 1, format(channels.length), FLOAT, data.flip());
+        uploaded(target, level);
+        return true;
     }
 
     /** Any buffer's rest as bytes in the machine's order. */
@@ -322,11 +399,13 @@ public final class OldTextures {
     public static void deleted(int texture) {
         if (STATES.isEmpty()) return;
         State s = STATES.remove(texture);
-        if (s != null && s.alphaAlone()) alphas--;
+        if (s == null) return;
+        if (s.alphaAlone()) alphas--;
+        if (moves(s.base)) moved--;
     }
 
     static void forget() {
         STATES.clear();
-        alphas = 0;
+        alphas = moved = 0;
     }
 }
