@@ -58,6 +58,17 @@ class Hook1122PlacesMixinTest {
     }
 
     @Test
+    void aPistonAsksTheStateForItsTileEntity(@TempDir Path dir) throws Exception {
+        var said = run(dir, "mixin", mixins("legacyconnector.mixins.json", "PistonTileOfStateMixin"), "pushes", "net.minecraft.world.level.block.piston.PistonBaseBlock");
+        assertEquals("true false", said.get("1.12.2 with"), "an entity block's state that has one stays");
+        assertEquals("true true", said.get("1.12.2 without"), "the same block in a state without one is pushed");
+        assertEquals("true false", said.get("1.7.10 with"));
+        assertEquals("true true", said.get("1.7.10 without"));
+        assertEquals("true false", said.get("chest"));
+        assertEquals("false true", said.get("stone"));
+    }
+
+    @Test
     void sodiumsMesherAsksWhatABlockIsDrawnAs(@TempDir Path dir) throws Exception {
         String sodium = "net/caffeinemc/mods/sodium/client/", own = SodiumStandIns.class.getName().replace('.', '/') + "$";
         Map<String, String> names = Map.of(own + "Context", sodium + "render/chunk/compile/ChunkBuildContext", own + "Token", sodium + "util/task/CancellationToken",
