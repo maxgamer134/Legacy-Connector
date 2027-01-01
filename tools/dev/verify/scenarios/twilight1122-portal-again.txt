@@ -1,0 +1,51 @@
+# The Twilight Forest (1.12.2) finds a portal again that stands in land the game has saved and let go. Its teleporter asks World.isChunkGeneratedAt for each block
+# column within 200 blocks (TFTeleporter.placeInExistingPortal), loads what was made and looks there; only without a portal it makes one.
+# Overworld 8 is forest 64 (the mod's scale is 0.125); the portal stands 56 blocks beside that, at 120, 120. First straight after the land was let go, then after the
+# world was closed and opened.
+# judge: -found and -reopened: the player stands at the edge of the 2x2 portal on its stone platform above the trees.
+mods: 1.12.2 twilightforest-1.12.2
+world: minecraft:normal
+failures: all
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamemode creative @s
+cmd /tp @s 8.5 200 8.5 0 0
+wait 20
+cmd /fill 5 199 5 12 199 12 minecraft:stone
+cmd /tp @s 8.5 200 8.5 0 0
+js lcT=Java.type;lcB=lcT("net.minecraft.core.BlockPos");lcOn=function(f){var o="not run";server.executeBlocking(function(){try{o=String(f(server.getPlayerList().getPlayers().get(0)));}catch(x){o="failed "+x;}});return o;};lcTF=function(){for(var l of server.getAllLevels())if(String(l.dimension().location())=="twilightforest:twilight_forest")return l;return null;};lcPortal=function(s){return String(lcT("net.minecraft.core.registries.BuiltInRegistries").BLOCK.getKey(s.getBlock()))=="twilightforest:twilight_portal";};lcHeld=function(){return lcOn(function(p){var n=0,s=lcTF().getChunkSource();for(var x=6;x<9;x++)for(var z=6;z<9;z++)if(s.getChunkNow(x,z)!=null)n++;return "held "+n;});};lcCount=function(){return lcOn(function(p){var n=0,far=0,c=lcTF().getChunkSource(),m=new (lcT("net.minecraft.core.BlockPos$MutableBlockPos"))();for(var x=0;x<12;x++)for(var z=0;z<12;z++){var k=c.getChunkNow(x,z);if(k==null)continue;var ss=k.getSections();for(var i=0;i<ss.length;i++){if(ss[i].hasOnlyAir()||!ss[i].maybeHas(lcPortal))continue;for(var a=0;a<16;a++)for(var b=0;b<16;b++)for(var d=0;d<16;d++)if(lcPortal(ss[i].getBlockState(a,b,d))){n++;if(Math.abs(x*16+a-120)>1||Math.abs(z*16+d-120)>1)far++;}}}return "portal blocks "+n+" elsewhere "+far;});};lcGo=function(){return lcOn(function(p){var W=lcT("org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122").wrap(p);lcT("twilightforest.block.BlockTFPortal").attemptSendPlayer(W,true);return "sent to "+p.level().dimension().location();});};lcAt=function(){return lcOn(function(p){var dx=Math.abs(p.getX()-121),dz=Math.abs(p.getZ()-121);return (p.level()==lcTF()&&dx<4&&dz<4?"beside the portal":"away from the portal")+" at "+Math.floor(p.getX())+" "+Math.floor(p.getY())+" "+Math.floor(p.getZ());});};"ready"
+# the portal, with grass around it and stone below, as the mod wants it
+cmd /execute in twilightforest:twilight_forest run tp @s 121 170 121 0 90
+expect within 120 ^held 9$ :: lcHeld()
+cmd /execute in twilightforest:twilight_forest run fill 112 149 112 129 158 129 minecraft:air
+cmd /execute in twilightforest:twilight_forest run fill 117 149 117 124 149 124 minecraft:stone
+cmd /execute in twilightforest:twilight_forest run fill 119 150 119 122 150 122 minecraft:grass_block
+cmd /execute in twilightforest:twilight_forest run fill 120 150 120 121 150 121 twilightforest:twilight_portal
+wait 40
+expect ^portal blocks 4 elsewhere 0$ :: lcCount()
+cmd /execute in minecraft:overworld run tp @s 8.5 200 8.5 0 0
+expect within 120 ^held 0$ :: lcHeld()
+js lcR=lcGo();lcR
+expect ^sent to twilightforest:twilight_forest$ :: lcR
+wait 20
+expect ^beside the portal at [0-9]+ 15[01] [0-9]+$ :: lcAt()
+expect within 60 ^portal blocks 4 elsewhere 0$ :: lcCount()
+look 0 60
+wait 20
+shot portal-again-found
+cmd /execute in minecraft:overworld run tp @s 8.5 200 8.5 0 0
+expect within 120 ^held 0$ :: lcHeld()
+reload
+wait 60
+cmd /execute in minecraft:overworld run tp @s 8.5 200 8.5 0 0
+wait 20
+expect within 60 ^held 0$ :: lcHeld()
+js lcR=lcGo();lcR
+expect ^sent to twilightforest:twilight_forest$ :: lcR
+wait 20
+expect ^beside the portal at [0-9]+ 15[01] [0-9]+$ :: lcAt()
+expect within 60 ^portal blocks 4 elsewhere 0$ :: lcCount()
+look 0 60
+wait 20
+shot portal-again-reopened
+logabsent (NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError|AbstractMethodError|IllegalAccessError|ClassCastException|Reported exception thrown)
