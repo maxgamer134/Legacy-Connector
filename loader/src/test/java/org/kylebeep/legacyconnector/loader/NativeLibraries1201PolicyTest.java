@@ -126,6 +126,25 @@ class NativeLibraries1201PolicyTest {
         assertEquals(Set.of(), NativeLibraries1201.fallbackRoots(java.util.List.of(jar), Set.of("geckolib")));
     }
 
+    /** Mekanism's {@code mekanism.api.Coord4D} lies in a package of two parts: the class is named itself, not every package below mekanism.api. */
+    @Test
+    void aClassInAShortPackageIsTheLibrarysOwnToo(@org.junit.jupiter.api.io.TempDir java.nio.file.Path dir) throws Exception {
+        java.nio.file.Path file = dir.resolve("mekanism.jar");
+        try (var z = new java.util.zip.ZipOutputStream(java.nio.file.Files.newOutputStream(file))) {
+            entry(z, "META-INF/mods.toml", ("modLoader=\"javafml\"\nloaderVersion=\"[36,)\"\n[[mods]]\nmodId=\"mekanism\"\nversion=\"1\"\n[[dependencies.mekanism]]\n"
+                    + "modId=\"minecraft\"\nmandatory=true\nversionRange=\"[1.16.5]\"\n").getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            entry(z, "mekanism/api/Coord4D.class", new byte[0]);
+            entry(z, "mekanism/api/Coord4D$Inner.class", new byte[0]);
+            entry(z, "mekanism/common/tile/TileEntityMekanism.class", new byte[0]);
+            entry(z, "META-INF/jarjar/small.jar", jar("small/Maths.class", new byte[0]));
+        }
+        LegacyJar jar = LegacyJarInspector.inspectNested(file);
+        assertNotNull(jar);
+        Set<String> roots = NativeLibraries1201.fallbackRoots(java.util.List.of(jar), Set.of());
+        assertEquals(Set.of("mekanism/api/Coord4D", "mekanism/common/tile/", "small/Maths"), roots);
+        assertEquals(Set.of(), NativeLibraries1201.fallbackRoots(java.util.List.of(jar), Set.of("mekanism")));
+    }
+
     private static byte[] jar(String name, byte[] data) throws java.io.IOException {
         java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
         try (var z = new java.util.zip.ZipOutputStream(out)) {

@@ -182,8 +182,13 @@ public final class Mc1201Tables {
     }
 
     private static volatile Mc1201Tables instance;
-    /** Package roots (internal names, trailing slash) of libraries whose 1.20.1 jar is translated as the fallback: their {@code lib-*.tsv} rows are off. */
+    /**
+     * Package roots (internal names, trailing slash) of libraries whose 1.20.1 jar is translated as the fallback, and the full names of their classes in packages
+     * of one or two parts: their {@code lib-*.tsv} rows are off.
+     */
     private static volatile Set<String> fallbackRoots = Set.of();
+    /** {@link #fallbackRoots} without the single classes. */
+    private static volatile String[] fallbackPackages = {};
 
     /**
      * The 1.20.1 build of a library (GeckoLib 4.8) that the pack carries instead of the native 1.21.1 one is the API its callers link against: the
@@ -193,6 +198,7 @@ public final class Mc1201Tables {
     public static synchronized void setFallbackRoots(Set<String> roots) {
         if (roots.equals(fallbackRoots)) return;
         fallbackRoots = Set.copyOf(roots);
+        fallbackPackages = roots.stream().filter(r -> r.endsWith("/")).toArray(String[]::new);
         instance = null;
         bySource.clear();
     }
@@ -221,8 +227,11 @@ public final class Mc1201Tables {
     /** True when the class belongs to a library this launch translates as the fallback (its own API stands; no reshaping to the native build). */
     public static boolean ofFallbackLibrary(String name) {
         if (name.startsWith("L")) name = name.substring(1);
-        for (String r : fallbackRoots) if (name.startsWith(r)) return true;
-        return false;
+        for (String r : fallbackPackages) if (name.startsWith(r)) return true;
+        if (fallbackRoots.size() == fallbackPackages.length) return false;
+        int end = name.indexOf('$');
+        if (end < 0) end = name.indexOf(';');
+        return fallbackRoots.contains(end < 0 ? name : name.substring(0, end));
     }
 
     /** The class translated code uses for the 1.20.1 class {@code name}, or null when it keeps its name. */

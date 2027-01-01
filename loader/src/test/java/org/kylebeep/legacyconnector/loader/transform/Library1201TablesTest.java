@@ -214,6 +214,29 @@ class Library1201TablesTest implements Opcodes {
         assertEquals("org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyProcessingRecipe", onNative.superName);
     }
 
+    /** A loaded Mekanism of 1.16.5 has its own Coord4D, made from a place and a level: a saved machine calls it while the world loads. */
+    @Test
+    void aLoadedLibraryKeepsItsClassesInShortPackages() {
+        String own = "mekanism/api/Coord4D", api = "mekanism/api/MekanismAPI";
+        String ours = Mc1201Tables.load().classes.get(own);
+        assertNotNull(ours);
+        assertTrue(Mc1201Tables.load().calls.keySet().stream().anyMatch(k -> k.startsWith(api + ".")));
+        try {
+            Mc1201Tables.setFallbackRoots(Set.of("mekanism/common/tile/", own, api));
+            Mc1201Tables off = Mc1201Tables.load();
+            assertNull(off.classes.get(own));
+            assertTrue(off.calls.keySet().stream().noneMatch(k -> k.startsWith(api + ".")));
+            assertTrue(off.fields.keySet().stream().noneMatch(k -> k.startsWith(api + ".")));
+            for (String name : new String[] {own, "L" + own + ";", own + "$Inner", "mekanism/common/tile/TileEntityMekanism"}) {
+                assertTrue(Mc1201Tables.ofFallbackLibrary(name), name);
+            }
+            for (String name : new String[] {own + "X", "mekanism/api/", "mekanism/api/chemical/Chemical"}) assertFalse(Mc1201Tables.ofFallbackLibrary(name), name);
+        } finally {
+            Mc1201Tables.setFallbackRoots(Set.of());
+        }
+        assertEquals(ours, Mc1201Tables.load().classes.get(own), "an add-on beside the native Mekanism still gets the layer's");
+    }
+
     @Test
     void fallbackLibraryRowsAreOff() {
         try {

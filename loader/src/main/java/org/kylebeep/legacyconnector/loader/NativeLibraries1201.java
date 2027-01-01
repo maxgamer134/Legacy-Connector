@@ -215,7 +215,7 @@ public final class NativeLibraries1201 {
     }
 
     /**
-     * Package roots of the libraries of the table whose 1.20.1 jar this launch translates and loads as the fallback (no native 1.21.1 build installed,
+     * Package roots (and the names of classes in shorter packages) of the libraries of the table whose 1.20.1 jar this launch translates and loads as the fallback (no native 1.21.1 build installed,
      * not side by side): their own API is what the other translated jars link against ({@code Mc1201Tables.setFallbackRoots}).
      */
     public static Set<String> fallbackRoots(List<LegacyJar> jars, Set<String> modernIds) {
@@ -276,6 +276,8 @@ public final class NativeLibraries1201 {
         if (!name.endsWith(".class") || name.startsWith("META-INF/")) return;
         String[] parts = name.split("/");
         if (parts.length >= 4) roots.add(parts[0] + "/" + parts[1] + "/" + parts[2] + "/");
+        // mekanism/api/Coord4D: the package alone would claim another mod's classes below it, so the class stands for itself
+        else if (parts.length > 1 && name.indexOf('$') < 0) roots.add(name.substring(0, name.length() - ".class".length()));
     }
 
     private static volatile Set<LegacyJar> replacedByNative = Set.of();
