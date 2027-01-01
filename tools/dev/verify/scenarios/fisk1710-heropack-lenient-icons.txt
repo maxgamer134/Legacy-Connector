@@ -3,7 +3,7 @@
 # The files of a mod's jar are written anew by the loader; a hero pack is an archive the mod serves itself (ModContainer.getCustomResourcePackClass).
 # The pack is written by the scenario, with four animated icons of the mod and in each a slip 1.7.10 let pass: a last comma, a comment, names without
 # quotes, and a size that counts frames (1.7.10 read width and height and never used them) with a last comma.
-# judge: heropack-lenient-icons: the four suit pieces in the first four slots and beside the player show coloured pictures, none is purple and black.
+# judge: heropack-lenient-icons and -reopened: the four suit pieces in the first four slots and beside the player show coloured pictures, none is purple and black.
 mods: 1.7.10 FiskHeroes-1.7.10-2.4.0
 failures: all
 wait 60
@@ -26,4 +26,13 @@ wait 20
 inv
 wait 20
 shot heropack-lenient-icons
+expect ^worn 4 held 4$ :: (function(){var r='none';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),B=Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM,a=0,h=0;for(var i=0;i<4;i++){var w=p.getInventory().armor.get(i),q=p.getInventory().getItem(i);if(!w.isEmpty()&&/^fiskheroes:/.test(String(B.getKey(w.getItem()))))a++;if(!q.isEmpty()&&/^fiskheroes:/.test(String(B.getKey(q.getItem()))))h++;}r='worn '+a+' held '+h;}catch(e){r='error '+e;}});return r;})()
+# the world opened again: the game finds the pack at its start, as a player's, and the suit is still worn
+restart
+wait 60
+expect ^worn 4 held 4$ :: (function(){var r='none';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),B=Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM,a=0,h=0;for(var i=0;i<4;i++){var w=p.getInventory().armor.get(i),q=p.getInventory().getItem(i);if(!w.isEmpty()&&/^fiskheroes:/.test(String(B.getKey(w.getItem()))))a++;if(!q.isEmpty()&&/^fiskheroes:/.test(String(B.getKey(q.getItem()))))h++;}r='worn '+a+' held '+h;}catch(e){r='error '+e;}});return r;})()
+expect within 25 ^icons 4 frames 4 4 4 4$ :: (function(){try{var IM=Java.type('net.minecraft.world.inventory.InventoryMenu'),R=Java.type('net.minecraft.resources.ResourceLocation'),m=mc.getModelManager().getAtlas(IM.BLOCK_ATLAS).getTextures(),n=0,f='';for(var i=0;i<4;i++){var t=m.get(R.parse('lctest:items/heroes/lc_suit_'+i));if(t==null){f+=' none';continue;}n++;var c=t.contents(),a=c.getClass().getDeclaredField('animatedTexture');a.setAccessible(true);a=a.get(c);if(a==null){f+=' still';continue;}var g=a.getClass().getDeclaredField('frames');g.setAccessible(true);f+=' '+g.get(a).size();}return 'icons '+n+' frames'+f;}catch(x){return 'icons err '+x;}})()
+inv
+wait 20
+shot heropack-lenient-icons-reopened
 logabsent Unable to parse metadata from lctest:
