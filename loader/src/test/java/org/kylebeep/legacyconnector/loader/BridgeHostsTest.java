@@ -191,6 +191,24 @@ class BridgeHostsTest {
         assertEquals(List.of(whole), LibraryBridges.withoutOutgrown(List.of(library, large), List.of(whole), shim));
     }
 
+    /** The layer has six classes of Player API: an add-on that asks for another one of the installed jar keeps that jar, whatever the package is called. */
+    @Test
+    void theInstalledPlayerApiServesAnAddOnThatNeedsMoreOfIt() throws IOException {
+        List<LibraryBridges.Bridge> active = org.kylebeep.legacyconnector.loader.compat.CompatLibraryBridges.BRIDGES.stream().filter(b -> b.configKey().equals("playerapi")).toList();
+        Set<String> here = active.stream().map(LibraryBridges.Bridge::apiRoot).collect(java.util.stream.Collectors.toSet());
+        java.util.function.BiPredicate<LegacyVersion, String> shim = (v, c) -> v == LegacyVersion.V1_7_10 && here.contains(c);
+        LegacyJar library = jar(LegacyVersion.V1_7_10, null, "PlayerAPI", null, "api/player/client/ClientPlayerBase", "api/player/client/IClientPlayer");
+        LegacyJar small = jar(LegacyVersion.V1_7_10, null, "small", "required-after:PlayerAPI", "a/Small api/player/client/ClientPlayerBase");
+        LegacyJar large = jar(LegacyVersion.V1_7_10, null, "large", "required-after:PlayerAPI@[1.3,)", "a/Base api/player/client/ClientPlayerBase", "a/Large api/player/client/IClientPlayer");
+
+        assertEquals(6, active.size());
+        assertEquals(active, LibraryBridges.withoutOutgrown(List.of(library, small), active, shim));
+        assertEquals(active, LibraryBridges.withoutOutgrown(List.of(small, large), active, shim), "no jar to take the bridge's place");
+        assertEquals(List.of(), LibraryBridges.withoutOutgrown(List.of(library, small, large), active, shim));
+        assertEquals(1, large.notes.size(), large.notes.toString());
+        assertTrue(large.notes.get(0).contains("api.player.client.IClientPlayer"), large.notes.toString());
+    }
+
     /** With the raised limits announced to every pack, mods would take ids that packs without the library do not have. */
     @Test
     void theRaisedIdLimitsCountOnlyBesideTheirJar() throws IOException {
