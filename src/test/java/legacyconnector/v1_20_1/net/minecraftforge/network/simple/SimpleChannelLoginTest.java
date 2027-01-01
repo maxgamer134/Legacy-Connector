@@ -19,10 +19,18 @@ import legacyconnector.v1_20_1.net.minecraftforge.network.RawChannels;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.kylebeep.legacyconnector.GameForTests;
 
 /** Forge 1.20.1 login messages of a SimpleChannel (sent in the configuration phase here) and the channel's wire format for hand-built packets. */
 class SimpleChannelLoginTest {
+    /** The game's packets name things of the registries. */
+    @BeforeAll
+    static void game() {
+        GameForTests.boot();
+    }
+
     /** A login message the way mods write them: an index field the channel sets (given back as Forge's IntSupplier), one int of content. */
     public static final class Sync implements java.util.function.IntSupplier {
         int loginIndex = -1;
