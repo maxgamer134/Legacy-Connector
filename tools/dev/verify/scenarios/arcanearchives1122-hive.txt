@@ -65,15 +65,7 @@ expect ^(?!corner emerald 139-139-139|no).* :: K.b
 shot tracked-in-inventory
 close
 wait 5
-js cLook(0,150,-2)
-wait 3
-button 1 2
-wait 15
-expect old GUIRadiantChest :: cScreen()
-shot tracked-in-radiant-chest
-close
-wait 5
-# a second screen of the mod that does not draw its slots itself
+# a window of the mod that leaves its slots to the game's drawing; its ground is brown paper, and the flint beside it has no colour
 js sGive(0,":devouring_charm",1)
 wait 5
 cmd /tp @s 0.5 150 3.5 180 -30
@@ -82,10 +74,38 @@ button 1 2
 wait 15
 expect old GUIDevouringCharm :: cScreen()
 js K.c=cCorner("emerald"); K.c
-expect ^(?!corner emerald 139-139-139|no).* :: K.c
+js K.d=cCorner("flint"); K.d
+expect ^corner flint 173-128-85$ :: K.d
+expect ^(?!corner emerald 173-128-85|no).* :: K.c
 shot tracked-in-charm
 close
 wait 5
+cmd /tp @s 0.5 150 0.5 180 30
+wait 5
+js cLook(0,150,-2)
+wait 3
+button 1 2
+wait 15
+expect old GUIRadiantChest :: cScreen()
+shot tracked-in-radiant-chest
+close
+wait 5
+# 1.12.2: who opens the chest pointed at has found it, and closing its window ends the tracking
+expect ^tracked 0$ :: cTracked()
+# tracked again, for the other way to end it
+js sGive(0,":manifest",1)
+wait 5
+cmd /tp @s 0.5 150 3.5 180 -30
+wait 5
+button 1 2
+wait 30
+expect old GUIManifest :: cScreen()
+js cTrack("emerald")
+wait 10
+expect ^tracked 1$ :: cTracked()
+close
+wait 5
+expect ^tracked 1$ :: cTracked()
 # sneaking with the manifest in the hand ends it
 js sGive(0,":manifest",1)
 wait 5
