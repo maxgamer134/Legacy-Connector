@@ -1,0 +1,149 @@
+diff --git a/src/main/java/org/kylebeep/legacyconnector/v1_12_2/adapter/Legacy1122BlockEntity.java b/src/main/java/org/kylebeep/legacyconnector/v1_12_2/adapter/Legacy1122BlockEntity.java
+index 66fb5a717d..29d6f760d6 100644
+--- a/src/main/java/org/kylebeep/legacyconnector/v1_12_2/adapter/Legacy1122BlockEntity.java
++++ b/src/main/java/org/kylebeep/legacyconnector/v1_12_2/adapter/Legacy1122BlockEntity.java
+@@ -231,34 +231,6 @@ public class Legacy1122BlockEntity extends net.minecraft.world.level.block.entit
+      */
+     private boolean creating;
+ 
+-    /** Beside the data of the game's own tile entity: those of a mod that is not here, which the game's has read. Not in 1.12.2, where they were lost. */
+-    private static final String UNKNOWN = "mcc$unknown";
+-    private CompoundTag unknown;
+-    /**
+-     * What the game's tile entity took over of them. They go back to their mod only while it still has just that: what a player has taken out of the furnace
+-     * since would be there twice.
+-     */
+-    private static final String LENT = "mcc$lent";
+-    private CompoundTag lent;
+-    private static final String VERSIONS = legacyconnector.v1_12_2.net.minecraftforge.common.util.CompoundDataFixer.VERSIONS;
+-    /** The versions of the mods' data fixes that came with {@link #pending}. */
+-    private CompoundTag versions;
+-
+-    private void setAside(legacyconnector.v1_12_2.net.minecraft.block.Block block) {
+-        if (block == null || block.mcc$vanilla == null || !TileEntityBridge1122.nobodys(pending)) return;
+-        unknown = pending.copy();
+-        if (versions != null) org.kylebeep.legacyconnector.v1_12_2.bridge.DataFix1122.setAside(unknown, versions);
+-        lent = TileEntityBridge1122.saved(legacy);
+-    }
+-
+-    /** The data set aside, when their mod is here again and the game's tile entity, saved as {@code own}, has nothing else by now; else null. */
+-    private CompoundTag back(CompoundTag own) {
+-        if (unknown == null || lent == null || TileEntityBridge1122.nobodys(unknown) || !TileEntityBridge1122.same(own, lent)) return null;
+-        CompoundTag back = unknown;
+-        unknown = lent = null;
+-        return back;
+-    }
+-
+     private void create(legacyconnector.v1_12_2.net.minecraft.world.World world) {
+         creating = true;
+         try {
+@@ -269,10 +241,7 @@ public class Legacy1122BlockEntity extends net.minecraft.world.level.block.entit
+                 if (pending != null) {
+                     legacy = TileEntityBridge1122.createAndLoad(block, world, state, new NBTTagCompound(pending));
+                     // nothing made of the data (no tile for the state, no class for its id): it is kept and saved as it is
+-                    if (legacy != null) {
+-                        setAside(block);
+-                        pending = null;
+-                    }
++                    if (legacy != null) pending = null;
+                 } else if (block != null && block.hasTileEntity(placedState != null ? placedState : state)) {
+                     legacy = block.createTileEntity(world, placedState != null ? placedState : state);
+                 }
+@@ -550,10 +519,6 @@ public class Legacy1122BlockEntity extends net.minecraft.world.level.block.entit
+                 tag.put("legacy", lastGood);
+                 org.kylebeep.legacyconnector.v1_12_2.bridge.DataFix1122.stamp(tag, this);
+             }
+-            if (unknown != null) {
+-                tag.put(UNKNOWN, unknown);
+-                tag.put(LENT, lent);
+-            }
+         } else if (pending != null) {
+             tag.put("legacy", pending);
+             org.kylebeep.legacyconnector.v1_12_2.bridge.DataFix1122.stamp(tag, this);
+@@ -694,18 +659,9 @@ public class Legacy1122BlockEntity extends net.minecraft.world.level.block.entit
+         CompoundTag game = tag.contains("legacy") ? null : org.kylebeep.legacyconnector.core.GameTileData.read(this, tag, registries,
+                 stack -> org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.view(stack).writeToNBT(new NBTTagCompound()).mcc$modern());
+         CompoundTag own = game != null ? game : org.kylebeep.legacyconnector.core.data.TileFields.of(tag, legacy != null);
+-        unknown = tag.contains(UNKNOWN) ? tag.getCompound(UNKNOWN) : null;
+-        lent = tag.contains(LENT) ? tag.getCompound(LENT) : null;
+         if (own != null) {
+-            CompoundTag back = back(own), holder = back == null ? tag : back; // those set aside have their versions in them
+-            if (back != null) {
+-                own = back.copy();
+-                own.remove(VERSIONS);
+-            }
+-            versions = new CompoundTag();
+-            if (holder.contains(VERSIONS)) versions.put(VERSIONS, holder.getCompound(VERSIONS));
+             // the layer's own saves get mods' data fixes, as the original's chunk loading ran them (not the client's copy of the data)
+-            pending = !tag.contains("legacy") || level != null && level.isClientSide ? own : org.kylebeep.legacyconnector.v1_12_2.bridge.DataFix1122.tile(own, holder, this);
++            pending = !tag.contains("legacy") || level != null && level.isClientSide ? own : org.kylebeep.legacyconnector.v1_12_2.bridge.DataFix1122.tile(own, tag, this);
+             // Saved at another position (Create contraptions and Sable/Create Aeronautics sub-levels load a moved block's tag into a new
+             // block entity, fixing only the modern x/y/z): readFromNBT must see where the tile entity is now.
+             if (pending.contains("x") && (pending.getInt("x") != worldPosition.getX() || pending.getInt("y") != worldPosition.getY()
+diff --git a/src/main/java/org/kylebeep/legacyconnector/v1_7_10/adapter/LegacyBlockEntity.java b/src/main/java/org/kylebeep/legacyconnector/v1_7_10/adapter/LegacyBlockEntity.java
+index 871d2de270..001932f84b 100644
+--- a/src/main/java/org/kylebeep/legacyconnector/v1_7_10/adapter/LegacyBlockEntity.java
++++ b/src/main/java/org/kylebeep/legacyconnector/v1_7_10/adapter/LegacyBlockEntity.java
+@@ -82,16 +82,12 @@ public class LegacyBlockEntity extends BlockEntity implements org.kylebeep.legac
+                         createFailed = true;
+                         return null;
+                     }
+-                    boolean nobody = legacy == null;
+-                    if (nobody) { // the mod is gone: the game's furnace it was has what it held
++                    if (legacy == null) { // the mod is gone: the game's furnace it was has what it held
+                         legacy = org.kylebeep.legacyconnector.v1_7_10.bridge.GuestTiles1710.without(this);
+-                        if (legacy != null) {
+-                            legacy.readFromNBT(new NBTTagCompound(pending));
+-                            lent = TileEntityBridge.saved(legacy);
+-                        }
++                        if (legacy != null) legacy.readFromNBT(new NBTTagCompound(pending));
+                     }
+                     // nobody here knows its id: the old game dropped it. It is saved as it was, for the day its mod or a repair of ours knows it again
+-                    if (nobody && !pending.getString("id").isEmpty()) unknown = pending;
++                    if (legacy == null && !pending.getString("id").isEmpty()) unknown = pending;
+                     pending = null;
+                 }
+                 if (legacy == null && (level != null || fallback != null)) {
+@@ -550,16 +546,14 @@ public class LegacyBlockEntity extends BlockEntity implements org.kylebeep.legac
+     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+         super.loadAdditional(tag, registries);
+         unknown = tag.contains(UNKNOWN) ? tag.getCompound(UNKNOWN) : null;
+-        lent = tag.contains(LENT) ? tag.getCompound(LENT) : null;
+         // the game's own block entity stood here (a furnace of a world from before the mod): 1.7.10 saved both in one shape
+         CompoundTag game = tag.contains("legacy") ? null : org.kylebeep.legacyconnector.core.GameTileData.read(this, tag, registries,
+                 stack -> legacyconnector.v1_7_10.net.minecraft.item.ItemStack.mcc$wrap(stack).writeToNBT(new NBTTagCompound()).mcc$modern());
+         CompoundTag saved = game != null ? game : org.kylebeep.legacyconnector.core.data.TileFields.of(tag, legacy != null);
+         if (saved != null) {
+-            if (unknown != null && TileEntityBridge.knows(unknown.getString("id")) && (lent == null ? TileEntityBridge.untouched(saved) : TileEntityBridge.same(saved, lent))) {
++            if (unknown != null && TileEntityBridge.knows(unknown.getString("id")) && TileEntityBridge.untouched(saved)) {
+                 saved = unknown;
+                 unknown = null;
+-                lent = null;
+             }
+             CompoundTag data = atThisPosition(saved);
+             lastGood = data;
+@@ -617,10 +611,7 @@ public class LegacyBlockEntity extends BlockEntity implements org.kylebeep.legac
+             if (lastGood != null) tag.put("legacy", lastGood);
+             // saved from a chunk still generating (no level yet): the object keeps what its NBT does not carry (GenerationTiles)
+             if (level == null) GenerationTiles.keep(worldPosition, te);
+-            if (unknown != null) {
+-                tag.put(UNKNOWN, unknown);
+-                if (lent != null) tag.put(LENT, lent);
+-            }
++            if (unknown != null) tag.put(UNKNOWN, unknown);
+         } else if (pending != null) {
+             tag.put("legacy", pending);
+         } else if (unknown != null) {
+@@ -631,12 +622,6 @@ public class LegacyBlockEntity extends BlockEntity implements org.kylebeep.legac
+     /** Beside the data of a tile entity the block made anew: those it had before, whose id nobody knew. */
+     private static final String UNKNOWN = "mcc$unknown";
+     private CompoundTag unknown;
+-    /**
+-     * What the game's own tile entity took over of those data. They go back to their mod only while it still has just that: what a player has taken out of the
+-     * furnace since would be there twice.
+-     */
+-    private static final String LENT = "mcc$lent";
+-    private CompoundTag lent;
+ 
+     private CompoundTag written(TileEntity te) {
+         if (lastGood != null && TileEntityBridge.holdsDataOnly(te, lastGood.getString("id"))) return lastGood;

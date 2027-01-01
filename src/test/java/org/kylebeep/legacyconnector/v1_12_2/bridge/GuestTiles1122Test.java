@@ -167,6 +167,49 @@ class GuestTiles1122Test {
         assertSame(Items.IRON_ORE, Stacks1122.toModern(tile.getStackInSlot(0)).getItem());
     }
 
+    /** The mod is away for a while: the game's furnace has what it held, which goes back to the mod only as long as nobody has taken anything of it. */
+    @Test
+    void theModsDataOutlastItsAbsence() throws Exception {
+        var level = BlocksLevel.withTiles(Map.of(AT, furnace(false)), false);
+        put(level);
+        var saved = level.getBlockEntity(AT).saveWithoutMetadata(level.registryAccess());
+        saved.getCompound("legacy").putString("id", "legacytest:guest_away");
+        var host = new Legacy1122BlockEntity(AT, furnace(false));
+        host.loadWithComponents(saved, level.registryAccess());
+        host.setLevel(level);
+        var games = host.legacy();
+        assertSame(TileEntityFurnace.class, games.getClass());
+        assertEquals(5, ((TileEntityFurnace) games).getStackInSlot(0).getCount());
+        var away = host.saveWithoutMetadata(level.registryAccess());
+        ((TileEntityFurnace) games).setInventorySlotContents(0, legacyconnector.v1_12_2.net.minecraft.item.ItemStack.EMPTY);
+        var taken = host.saveWithoutMetadata(level.registryAccess());
+
+        var names = TileEntityBridge1122.class.getDeclaredField("BY_NAME");
+        names.setAccessible(true);
+        @SuppressWarnings("unchecked")
+        var byName = (Map<String, Class<? extends TileEntity>>) names.get(null);
+        byName.put("legacytest:guest_away", ModFurnace.class);
+        try {
+            host = new Legacy1122BlockEntity(AT, furnace(false));
+            host.loadWithComponents(away, level.registryAccess());
+            host.setLevel(level);
+            var tile = assertInstanceOf(ModFurnace.class, host.legacy());
+            assertEquals(9, tile.mark);
+            assertEquals(5, tile.getStackInSlot(0).getCount());
+            assertFalse(host.saveWithoutMetadata(level.registryAccess()).contains("mcc$unknown"));
+
+            host = new Legacy1122BlockEntity(AT, furnace(false));
+            host.loadWithComponents(taken, level.registryAccess());
+            host.setLevel(level);
+            var left = assertInstanceOf(TileEntityFurnace.class, host.legacy());
+            assertSame(TileEntityFurnace.class, left.getClass());
+            assertTrue(left.getStackInSlot(0).isEmpty(), "the ore would be there twice");
+            assertEquals(9, host.saveWithoutMetadata(level.registryAccess()).getCompound("mcc$unknown").getInt("Mark"));
+        } finally {
+            byName.remove("legacytest:guest_away");
+        }
+    }
+
     /** The game's own class goes into the game's block entity as before, and a block without one takes none. */
     @Test
     void onlyAModsClassInABlockThatHasATile() throws Exception {

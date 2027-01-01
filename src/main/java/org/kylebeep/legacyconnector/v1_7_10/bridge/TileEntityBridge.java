@@ -243,9 +243,25 @@ public final class TileEntityBridge {
     /** Whether these are the data of a tile entity as it was made: nobody has put anything into it. */
     public static boolean untouched(net.minecraft.nbt.CompoundTag saved) {
         net.minecraft.nbt.CompoundTag made = savedNew(saved.getString("id"));
-        if (made == null) return false;
-        for (String at : new String[] {"x", "y", "z"}) if (saved.contains(at)) made.put(at, saved.get(at));
-        return made.equals(saved);
+        return made != null && same(saved, made);
+    }
+
+    /** Whether these are the same data, wherever the tile entity stands. */
+    public static boolean same(net.minecraft.nbt.CompoundTag saved, net.minecraft.nbt.CompoundTag other) {
+        other = other.copy();
+        for (String at : new String[] {"x", "y", "z"}) if (saved.contains(at)) other.put(at, saved.get(at));
+        return other.equals(saved);
+    }
+
+    /** What the tile entity would save now; empty, which is like no other, when it cannot. */
+    public static net.minecraft.nbt.CompoundTag saved(TileEntity tile) {
+        try {
+            NBTTagCompound out = new NBTTagCompound();
+            tile.writeToNBT(out);
+            return out.mcc$modern().copy();
+        } catch (RuntimeException | LinkageError e) {
+            return new net.minecraft.nbt.CompoundTag();
+        }
     }
 
     /** {@code TileEntity.createAndLoadEntity}. */
