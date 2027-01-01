@@ -18,44 +18,44 @@ cmd /tp @s 0.5 150 0.5 0 50
 wait 10
 expect ^holds 4 \d+$ :: phHold(0)
 wait 20
-look 0 47
+look 0 42
 wait 5
 use
 wait 20
-look 0 50
+look 0 39
 use
 wait 20
 cmd /tp @s 5.5 150 0.5 0 50
 wait 10
 expect ^holds 4 \d+$ :: phHold(1)
 wait 20
-look 0 47
+look 0 42
 wait 5
 use
 wait 20
-look 0 50
+look 0 39
 use
 wait 20
 cmd /tp @s 10.5 150 0.5 0 50
 wait 10
 expect ^holds 4 \d+$ :: phHold(2)
 wait 20
-look 0 47
+look 0 42
 wait 5
 use
 wait 20
-look 0 50
+look 0 39
 use
 wait 20
 cmd /tp @s 15.5 150 0.5 0 50
 wait 10
 expect ^holds 4 \d+$ :: phHold(3)
 wait 20
-look 0 47
+look 0 42
 wait 5
 use
 wait 20
-look 0 50
+look 0 39
 use
 wait 20
 expect ^[1-9] .* \| [1-9] .* \| [1-9] .* \| [1-9] .*$ :: phHas()
