@@ -640,9 +640,17 @@ public class CraftingManager {
         private final java.util.Set<Object> own = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
         /** Where each entry stands in the whole list. */
         private final List<Integer> places = new ArrayList<>();
+        /** The places of the whole list the entries are shown for: {@link #places}, but for those {@link #written}. */
+        private List<Integer> shownFor = places;
         /** The hidden recipes whose empty place a mod took out, the game's by their id: a world makes new objects for them. */
         private final java.util.Set<Object> gone = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
         private final java.util.Set<net.minecraft.resources.ResourceLocation> goneIds = new java.util.HashSet<>();
+        /**
+         * What a mod wrote on the empty place of a hidden recipe, by that recipe, the game's by their id. Here it stands on that place; the whole list has
+         * it at its end, for the hidden recipe keeps its own there.
+         */
+        private final java.util.Map<Object, Object> written = new java.util.IdentityHashMap<>();
+        private final java.util.Map<net.minecraft.resources.ResourceLocation, Object> writtenIds = new java.util.HashMap<>();
         private boolean hid;
         private boolean filled;
         private long seen;
@@ -662,9 +670,21 @@ public class CraftingManager {
             java.util.Map<Object, Object> known = hide == hid ? shown : java.util.Map.of(), next = new java.util.IdentityHashMap<>();
             List<Object> entries = new ArrayList<>(all.size());
             places.clear();
+            java.util.Map<Integer, Integer> elsewhere = elsewhere();
+            java.util.Set<Integer> moved = new java.util.HashSet<>(elsewhere.values());
+            shownFor = elsewhere.isEmpty() ? places : new ArrayList<>();
             for (int i = 0; i < all.size(); i++) {
                 Object recipe = all.get(i);
-                if (isGone(recipe)) continue;
+                Integer at = elsewhere.get(i);
+                if (at == null && (moved.contains(i) || isGone(recipe))) continue;
+                if (shownFor != places) shownFor.add(i);
+                if (at != null) {
+                    recipe = all.get(at);
+                    next.put(recipe, recipe);
+                    entries.add(recipe);
+                    places.add(at);
+                    continue;
+                }
                 Object entry = recipe == null || !hide && !results || own.contains(recipe) ? recipe : known.get(recipe);
                 if (entry == null && recipe != null) {
                     boolean ofGame = !all.ofMod(i);
@@ -681,6 +701,57 @@ public class CraftingManager {
             seen = now;
         }
 
+        /** {@link #fresh} for a change at an index: the entry the mod saw there last, wherever the refresh puts it. */
+        private int fresh(int index) {
+            Object o = index >= 0 && index < rawSize() ? rawGet(index) : null;
+            fresh();
+            if (o == null || index < rawSize() && rawGet(index) == o) return index;
+            for (int i = 0; i < rawSize(); i++) if (rawGet(i) == o) return i;
+            return index;
+        }
+
+        /** For the place of each hidden recipe a mod wrote on: where in the whole list stands what it wrote. */
+        private java.util.Map<Integer, Integer> elsewhere() {
+            if (written.isEmpty() && writtenIds.isEmpty()) return java.util.Map.of();
+            java.util.Map<Object, java.util.ArrayDeque<Integer>> own = new java.util.IdentityHashMap<>();
+            for (Object o : written.values()) own.put(o, new java.util.ArrayDeque<>());
+            for (Object o : writtenIds.values()) own.put(o, new java.util.ArrayDeque<>());
+            java.util.Map<Integer, Integer> out = new java.util.HashMap<>();
+            for (int i = 0; i < all.size(); i++) {
+                var places = own.get(all.get(i));
+                if (places != null) places.add(i);
+            }
+            // from the end on: one recipe can be written on many places, and may have stood in the list before
+            for (int i = all.size() - 1; i >= 0; i--) {
+                Object o = onPlaceOf(all.get(i));
+                Integer at = o == null ? null : own.get(o).pollLast();
+                if (at != null) out.put(i, at);
+            }
+            return out;
+        }
+
+        /** What a mod wrote on the empty place of this recipe; null: nothing. */
+        private Object onPlaceOf(Object recipe) {
+            if (recipe == null) return null;
+            Object o = written.get(recipe);
+            if (o != null || writtenIds.isEmpty()) return o;
+            var id = VanillaRecipes1710.idOf(recipe);
+            return id == null ? null : writtenIds.get(id);
+        }
+
+        private void writeOnPlaceOf(Object hidden, Object o) {
+            var id = VanillaRecipes1710.idOf(hidden);
+            if (id != null) writtenIds.put(id, o);
+            else written.put(hidden, o);
+        }
+
+        private void takeOut(Object hidden) {
+            var id = VanillaRecipes1710.idOf(hidden);
+            if (id != null) goneIds.add(id);
+            else gone.add(hidden);
+            shown.remove(hidden);
+        }
+
         private boolean isGone(Object recipe) {
             if (gone.isEmpty() && goneIds.isEmpty() || recipe == null) return false;
             if (gone.contains(recipe)) return true;
@@ -695,9 +766,9 @@ public class CraftingManager {
             for (int i = 0; i < all.size(); i++) if (isGone(all.get(i))) out.add(all.get(i));
         }
 
-        /** The place in the whole list of the entry at {@code index}. */
+        /** The place in the whole list for something new in front of the entry at {@code index}. */
         private int place(int index) {
-            return index < places.size() ? places.get(index) : all.size();
+            return index < shownFor.size() ? shownFor.get(index) : all.size();
         }
 
         private static boolean withoutResult(Object o) {
@@ -737,6 +808,7 @@ public class CraftingManager {
             shown.put(o, o); // the mod wrote it
             rawAdd(rawSize(), o);
             places.add(all.size() - 1);
+            if (shownFor != places) shownFor.add(all.size() - 1);
             written();
             return true;
         }
@@ -763,18 +835,30 @@ public class CraftingManager {
 
         @Override
         public Object remove(int index) {
-            fresh();
+            index = fresh(index);
             Object old = rawGet(index);
             if (old instanceof NoRecipe n && n.hidden != null) {
-                var id = VanillaRecipes1710.idOf(n.hidden);
-                if (id != null) goneIds.add(id);
-                else gone.add(n.hidden);
-                shown.remove(n.hidden);
+                takeOut(n.hidden);
                 rawRemove(index);
                 places.remove(index);
+                if (shownFor != places) shownFor.remove(index);
                 return old;
             }
-            all.remove(place(index));
+            if (shownFor != places) {
+                int at = places.get(index), on = shownFor.get(index);
+                if (at != on) { // the recipe whose place it was stays hidden
+                    Object hidden = all.get(on);
+                    var id = VanillaRecipes1710.idOf(hidden);
+                    if (id != null) writtenIds.remove(id);
+                    else written.remove(hidden);
+                }
+                all.remove(at);
+                own.remove(old);
+                filled = false;
+                fresh();
+                return old;
+            }
+            all.remove((int) places.get(index));
             rawRemove(index);
             places.remove(index);
             for (int i = index; i < places.size(); i++) places.set(i, places.get(i) - 1);
@@ -785,10 +869,28 @@ public class CraftingManager {
 
         @Override
         public Object set(int index, Object o) {
-            fresh();
+            index = fresh(index);
             Object old = rawGet(index);
-            all.set(place(index), o);
-            if (all.get(place(index)) != o) return old; // the game's own stay
+            if (old == o) return old; // also an empty place put back (replaceAll)
+            if (old instanceof NoRecipe n && n.hidden != null) {
+                // the mod writes over nothing its game had: the recipe that is not shown stays where it is
+                if (o instanceof NoRecipe) return old;
+                if (shownFor == places) shownFor = new ArrayList<>(places);
+                all.add(o);
+                takeOut(n.hidden);
+                writeOnPlaceOf(n.hidden, o);
+                own.add(o);
+                shown.put(o, o);
+                places.set(index, all.size() - 1);
+                rawSet(index, o);
+                written();
+                return old;
+            }
+            if (o instanceof NoRecipe n && n.hidden != null) return old; // one that is not shown has a place already
+            int at = places.get(index);
+            all.set(at, o);
+            if (all.get(at) != o) return old; // the game's own stay
+            if (shownFor.get(index) != at) writeOnPlaceOf(all.get(shownFor.get(index)), o);
             own.add(o);
             shown.put(o, o);
             rawSet(index, o);
@@ -800,6 +902,8 @@ public class CraftingManager {
         public void sort(java.util.Comparator c) {
             fresh();
             java.util.Map<Object, Object> now = shown;
+            written.clear(); // each takes the place its order gives it
+            writtenIds.clear();
             all.sort(c == null ? null : (a, b) -> c.compare(now.getOrDefault(a, a), now.getOrDefault(b, b)));
             fresh();
         }
