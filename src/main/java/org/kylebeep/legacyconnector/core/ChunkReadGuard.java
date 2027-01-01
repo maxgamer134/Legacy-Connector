@@ -38,6 +38,9 @@ import org.slf4j.LoggerFactory;
  * {@link #ASIDE} then and stays in the save. Its data is what its listener asked for, and what it writes itself. Of a chunk whose mods all read well, and of
  * what another mod asked for, nothing is kept: that mod may have taken its last thing away. What both asked for, or nobody asked for, and nobody writes again (a second entry
  * the failed mod did not come to) is set aside as well: it is not lost, and does not come back to the game by itself.
+ *
+ * <p>What goes wrong in the guard itself is told in the log and costs no chunk either ({@link #safely}): every listener is asked then, and the chunk is saved
+ * as the game saves it.
  */
 public final class ChunkReadGuard {
     /** A hosted version's event of a chunk that is read, or written. */
@@ -75,16 +78,15 @@ public final class ChunkReadGuard {
     private static final class Reading {
         private final Object level;
         private final ChunkAccess chunk;
-        private final Map<String, Tag> saved;
+        private Map<String, Tag> saved = Map.of();
         private final Set<String> asked = ConcurrentHashMap.newKeySet();
         /** What listeners asked for that read well. */
         private final Set<String> others = new HashSet<>();
         private volatile boolean over;
 
-        private Reading(Object level, ChunkAccess chunk, Map<String, Tag> saved) {
+        private Reading(Object level, ChunkAccess chunk) {
             this.level = level;
             this.chunk = chunk;
-            this.saved = saved;
         }
 
         private void next() {
@@ -172,7 +174,27 @@ public final class ChunkReadGuard {
     private static final Set<String> TOLD = ConcurrentHashMap.newKeySet();
     private static volatile boolean listening;
 
+    private static final Map<String, AtomicLong> BROKE = new ConcurrentHashMap<>();
+
     private ChunkReadGuard() {}
+
+    /** The guard's own work: what goes wrong in it must not cost the chunk it is there for. False: it went wrong. */
+    private static boolean safely(String when, Runnable work) {
+        try {
+            work.run();
+            return true;
+        } catch (Throwable t) {
+            if (mustGoOn(t)) throw t;
+            wentWrong(when, t);
+            return false;
+        }
+    }
+
+    private static void wentWrong(String when, Throwable t) {
+        long n = BROKE.computeIfAbsent(when + ' ' + t.getClass().getName(), k -> new AtomicLong()).incrementAndGet();
+        if (n == 1) LOG.error("The guard of the chunks' saved data failed {}; the chunk is used and saved as the game does it, without what a mod could not read (logged once, counted after)", when, t);
+        else if (Long.bitCount(n) == 1) LOG.warn("The guard of the chunks' saved data failed {} {} times ({})", when, n, t.toString());
+    }
 
     private static synchronized OfChunk find(Object level, ChunkAccess chunk) {
         Map<Long, OfChunk> there = level == null ? null : KEPT.get(level);
@@ -207,49 +229,77 @@ public final class ChunkReadGuard {
 
     /** Posts the event of a chunk that was read, as the bus does. */
     public static void post(IEventBus bus, ChunkDataEvent.Load event) {
-        post(bus, event, UnfinishedChunks.level(event), module -> InPlaceMods.versionOfNamespace(module).isPresent());
+        Level[] level = {null};
+        safely("before a chunk was read", () -> level[0] = UnfinishedChunks.level(event));
+        post(bus, event, level[0], module -> InPlaceMods.versionOfNamespace(module).isPresent());
     }
 
     static void post(IEventBus bus, ChunkDataEvent.Load event, Level in, Predicate<String> hosted) {
         Object level = in != null ? in : ChunkReadGuard.class; // without one there is no save to write to
-        CompoundTag data = event.getData();
-        if (!KEPT.isEmpty()) forget(level, event.getChunk()); // it is read anew, and with it what was kept
-        if (data.get(ASIDE) instanceof CompoundTag aside && !aside.isEmpty()) {
-            make(level, event.getChunk()).aside = aside.copy();
-            listen();
-        }
-        Map<String, Tag> saved = ofMods(data);
-        saved.replaceAll((key, tag) -> tag.copy()); // now: a listener may take its part out, or change it, before it fails
-        Reading reading = new Reading(level, event.getChunk(), saved), before = READING.get();
-        ChunkDataEvent.Load asked = saved.isEmpty() ? event : new ChunkDataEvent.Load(event.getChunk(), Watched.of(data, reading), event.getType());
+        Reading reading = new Reading(level, event.getChunk()), before = READING.get();
+        ChunkDataEvent.Load[] watched = {event};
+        safely("before a chunk was read", () -> {
+            CompoundTag data = event.getData();
+            if (!KEPT.isEmpty()) forget(level, event.getChunk()); // it is read anew, and with it what was kept
+            if (data.get(ASIDE) instanceof CompoundTag aside && !aside.isEmpty()) {
+                make(level, event.getChunk()).aside = aside.copy();
+                listen();
+            }
+            Map<String, Tag> saved = ofMods(data);
+            saved.replaceAll((key, tag) -> tag.copy()); // now: a listener may take its part out, or change it, before it fails
+            reading.saved = saved;
+            if (!saved.isEmpty()) watched[0] = new ChunkDataEvent.Load(event.getChunk(), Watched.of(data, reading), event.getType());
+        });
+        boolean[] begun = {false};
         READING.set(reading);
         try {
             // the bus's own list: the same listeners in the same order, each with the bus's own rule about cancelled events
-            EventBuses1201.post(bus, asked, (listener, e) -> {
+            EventBuses1201.post(bus, watched[0], (listener, e) -> {
+                begun[0] = true;
                 try {
                     listener.invoke(e);
                 } catch (Throwable t) {
-                    String name = listener.toString();
-                    Who who = who(t, hosted);
-                    if (who != null) THREW.put(name, who);
-                    else if (t.getStackTrace().length == 0) who = THREW.get(name);
-                    if (who == null && t instanceof Exception) who = new Who(modern(t, name), true);
-                    if (who == null || !who.mod.isEmpty()) throw t;
+                    if (!broke(listener, t, hosted)) throw t;
                 }
                 reading.next();
             });
+        } catch (Throwable t) {
+            if (begun[0] || mustGoOn(t)) throw t;
+            wentWrong("when it asked the mods", t); // none of them was asked yet: it is the guard's way to the bus
+            bus.post(event);
         } finally {
             reading.over = true;
             if (before == null) READING.remove();
             else READING.set(before);
-            OfChunk kept = KEPT.isEmpty() ? null : find(level, event.getChunk());
-            if (kept != null) synchronized (kept) {
-                for (String key : reading.others) {
-                    Kept of = kept.kept.get(key);
-                    if (of == null) continue;
-                    if (of.claim == Claim.NONE) kept.kept.remove(key);
-                    else of.claim = Claim.MAYBE; // both asked for it
-                }
+            safely("after a chunk was read", () -> sort(reading));
+        }
+    }
+
+    /** A listener threw. False: that goes on, as the bus has it. */
+    private static boolean broke(Object listener, Throwable t, Predicate<String> hosted) {
+        if (mustGoOn(t)) return false;
+        boolean[] held = {t instanceof Exception};
+        safely("when a mod could not read its data", () -> {
+            String name = listener.toString();
+            Who who = who(t, hosted);
+            if (who != null) THREW.put(name, who);
+            else if (t.getStackTrace().length == 0) who = THREW.get(name);
+            if (who == null && t instanceof Exception) who = new Who(modern(t, name), true);
+            held[0] = who != null && who.mod.isEmpty() && failed(who.mod, who.own, t);
+        });
+        return held[0];
+    }
+
+    /** What other listeners asked for is not the failed mod's alone. */
+    private static void sort(Reading reading) {
+        OfChunk kept = KEPT.isEmpty() ? null : find(reading.level, reading.chunk);
+        if (kept == null) return;
+        synchronized (kept) {
+            for (String key : reading.others) {
+                Kept of = kept.kept.get(key);
+                if (of == null) continue;
+                if (of.claim == Claim.NONE) kept.kept.remove(key);
+                else of.claim = Claim.MAYBE; // both asked for it
             }
         }
     }
@@ -303,19 +353,21 @@ public final class ChunkReadGuard {
     public static boolean failed(String mod, boolean own, Throwable e) {
         Reading reading = READING.get();
         if (reading == null || mustGoOn(e)) return false;
-        OfChunk chunk = make(reading.level, reading.chunk);
-        synchronized (chunk) {
-            chunk.failed.add(mod);
-            reading.saved.forEach((key, tag) -> chunk.kept.putIfAbsent(key, new Kept(tag)));
-            Claim claim = own ? Claim.FAILED : Claim.MAYBE;
-            for (String key : reading.asked) {
-                Kept kept = chunk.kept.get(key);
-                if (kept != null && kept.claim.compareTo(claim) < 0) kept.claim = claim;
+        safely("when a mod could not read its data", () -> {
+            OfChunk chunk = make(reading.level, reading.chunk);
+            synchronized (chunk) {
+                chunk.failed.add(mod);
+                reading.saved.forEach((key, tag) -> chunk.kept.putIfAbsent(key, new Kept(tag)));
+                Claim claim = own ? Claim.FAILED : Claim.MAYBE;
+                for (String key : reading.asked) {
+                    Kept kept = chunk.kept.get(key);
+                    if (kept != null && kept.claim.compareTo(claim) < 0) kept.claim = claim;
+                }
             }
-        }
+            listen();
+        });
         reading.asked.clear();
-        listen();
-        report(mod, reading.chunk, e);
+        safely("when it told of a mod", () -> report(mod, reading.chunk, e));
         return true;
     }
 
@@ -360,25 +412,32 @@ public final class ChunkReadGuard {
 
     /** A chunk comes into the world: one that was read unfinished is another object from now on. */
     static void finished(ChunkEvent.Load event) {
-        if (!KEPT.isEmpty()) find(event.getLevel(), event.getChunk());
+        if (!KEPT.isEmpty()) safely("when a chunk came into the world", () -> find(event.getLevel(), event.getChunk()));
     }
 
     static void begin(ChunkDataEvent.Save event) {
-        ChunkAccess chunk = event.getChunk() instanceof ImposterProtoChunk p ? p.getWrapped() : event.getChunk();
-        OfChunk kept = KEPT.isEmpty() ? null : find(event.getLevel(), chunk);
         SAVING.remove(); // also one whose event broke off
-        if (kept == null) return;
-        Saving saving = new Saving(kept, event);
-        settle(saving); // what stands there before any listener was asked, from a mod's hook in the game's writing
-        SAVING.set(saving);
+        if (KEPT.isEmpty()) return;
+        saving(() -> {
+            ChunkAccess chunk = event.getChunk() instanceof ImposterProtoChunk p ? p.getWrapped() : event.getChunk();
+            OfChunk kept = find(event.getLevel(), chunk);
+            if (kept == null) return;
+            Saving saving = new Saving(kept, event);
+            settle(saving); // what stands there before any listener was asked, from a mod's hook in the game's writing
+            SAVING.set(saving);
+        });
+    }
+
+    /** The game does not save a chunk at all when something throws in this event. What went wrong is not tried on with. */
+    private static void saving(Runnable work) {
+        if (!safely("when a chunk was saved", work)) SAVING.remove();
     }
 
     /** From {@code ChunkDataEvent.getData()}: what is written from now on is the caller's. */
     public static void asked(ChunkDataEvent event) {
         if (!listening || !(event instanceof ChunkDataEvent.Save) || SAVING.get() == null) return;
-        String caller = StackWalker.getInstance().walk(frames -> frames.map(StackWalker.StackFrame::toStackTraceElement)
-                .filter(f -> !f.getClassName().startsWith("net.neoforged.") && !f.getClassName().startsWith("org.kylebeep.")).map(ChunkReadGuard::module).findFirst().orElse(null));
-        turn(caller);
+        saving(() -> turn(StackWalker.getInstance().walk(frames -> frames.map(StackWalker.StackFrame::toStackTraceElement)
+                .filter(f -> !f.getClassName().startsWith("net.neoforged.") && !f.getClassName().startsWith("org.kylebeep.")).map(ChunkReadGuard::module).findFirst().orElse(null))));
     }
 
     private static String module(StackTraceElement frame) {
@@ -391,8 +450,10 @@ public final class ChunkReadGuard {
         if (!listening) return;
         Saving saving = SAVING.get();
         if (saving == null) return;
-        settle(saving);
-        saving.mod = mod;
+        saving(() -> {
+            settle(saving);
+            saving.mod = mod;
+        });
     }
 
     private static void settle(Saving saving) {
@@ -440,9 +501,14 @@ public final class ChunkReadGuard {
     static void end(ChunkDataEvent.Save event) {
         Saving saving = SAVING.get();
         SAVING.remove();
-        if (saving == null || saving.root != event.getData()) return;
+        if (saving != null) saving(() -> finish(saving, event));
+    }
+
+    private static void finish(Saving saving, ChunkDataEvent.Save event) {
+        if (saving.root != event.getData()) return;
         settle(saving);
         OfChunk chunk = saving.chunk;
+        Map<String, Tag> back = new HashMap<>(); // all of it, or nothing when something goes wrong on the way
         synchronized (chunk) {
             for (Iterator<Map.Entry<String, Kept>> i = chunk.kept.entrySet().iterator(); i.hasNext();) {
                 Map.Entry<String, Kept> entry = i.next();
@@ -455,10 +521,11 @@ public final class ChunkReadGuard {
                     }
                     kept.asked = true;
                 }
-                put(saving.root, entry.getKey(), kept.saved.copy());
+                back.put(entry.getKey(), kept.saved.copy());
             }
-            if (chunk.aside != null) saving.root.put(ASIDE, chunk.aside.copy());
+            if (chunk.aside != null) back.put(ASIDE, chunk.aside.copy());
         }
+        back.forEach((key, value) -> put(saving.root, key, value));
     }
 
     private static void report(String mod, ChunkAccess chunk, Throwable e) {

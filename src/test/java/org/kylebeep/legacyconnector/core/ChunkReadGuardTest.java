@@ -393,6 +393,84 @@ class ChunkReadGuardTest {
         read(full);
     }
 
+    /** A chunk's data at which the guard breaks: nobody else asks for the names of all the entries here. */
+    private static final class Breaks extends CompoundTag {
+        private boolean now = true;
+
+        @Override
+        public java.util.Set<String> getAllKeys() {
+            if (now) throw new IllegalStateException("the guard breaks here");
+            return super.getAllKeys();
+        }
+    }
+
+    /** The guard fails before the mods are asked: they are asked all the same, and the one that fails does not cost the chunk. */
+    @Test
+    void theGuardBreaksWhileAChunkIsRead() {
+        int[] next = {0};
+        fails();
+        listen(tag -> next[0] = tag.getInt("mana"));
+        CompoundTag full = new Breaks();
+        full.putInt("pipes", 5);
+        full.putInt("mana", 7);
+        read(full);
+        assertEquals(7, next[0]);
+        assertEquals(tag(0, 7), saved(0, 7), "saved as the game does it");
+    }
+
+    /** It fails at the mod's failure, and when the chunk comes into the world: a chunk without a place. */
+    @Test
+    void theGuardBreaksWhenAModFails() throws Exception {
+        int[] next = {0};
+        fails();
+        listen(tag -> next[0]++);
+        read(tag(5, 7));
+        Allocated.set(chunk, ChunkAccess.class, "chunkPos", null);
+        read(tag(5, 7));
+        assertEquals(2, next[0]);
+        ChunkReadGuard.finished(new ChunkEvent.Load(chunk, false));
+        assertFalse(ChunkReadGuard.failed("oldmod", true, new IllegalStateException()), "no chunk is being read any more");
+    }
+
+    /** It finds no way to the bus's listeners: the bus asks them itself. */
+    @Test
+    void theGuardCannotAskTheListeners() {
+        int[] next = {0};
+        listen(tag -> next[0] = tag.getInt("pipes"));
+        IEventBus other = (IEventBus) java.lang.reflect.Proxy.newProxyInstance(getClass().getClassLoader(), new Class<?>[] {IEventBus.class}, (proxy, method, arguments) -> {
+            if (method.getName().equals("post") && arguments.length == 1) return bus.post((net.neoforged.bus.api.Event) arguments[0]);
+            throw new IllegalStateException("the guard breaks here");
+        });
+        ChunkReadGuard.post(other, new ChunkDataEvent.Load(chunk, tag(5, 7), ChunkType.LEVELCHUNK), level, "oldmod"::equals);
+        assertEquals(5, next[0]);
+    }
+
+    /** The game saves no chunk whose event threw. At each of the three places the chunk is saved as the mods wrote it; the next one has the old data again. */
+    @Test
+    void theGuardBreaksWhileAChunkIsSaved() {
+        for (int place = 0; place < 3; place++) {
+            IEventBus own = BusBuilder.builder().build();
+            own.addListener(ChunkDataEvent.Load.class, e -> {
+                e.getData().getInt("pipes");
+                throw in("oldmod", new IllegalStateException("cannot read"));
+            });
+            ChunkReadGuard.post(own, new ChunkDataEvent.Load(chunk, tag(5, null), ChunkType.LEVELCHUNK), level, "oldmod"::equals);
+            Breaks data = new Breaks();
+            data.putInt("xPos", 2);
+            var event = new ChunkDataEvent.Save(chunk, level, data);
+            data.now = place == 0;
+            ChunkReadGuard.begin(event);
+            data.now = place == 1;
+            ChunkReadGuard.turn("oldmod");
+            data.putInt("pipes", 0);
+            data.now = place == 2;
+            ChunkReadGuard.end(event);
+            data.now = false;
+            assertEquals(tag(0, null), data, "place " + place);
+            assertEquals(tag(5, null), saved(0, null), "place " + place);
+        }
+    }
+
     /** A modern mod that fails in every chunk does not fill the log. */
     @Test
     void aModernModsExceptionIsNotLoggedForEveryChunk() {
