@@ -29,6 +29,7 @@ class OldTextures1165PassTest {
         assertEquals("glTexSubImage2D", sent("org/lwjgl/opengl/GL11", "glTexSubImage2D", "(IIIIIIIIJ)V"));
         assertEquals("glCopyTexImage2D", sent("org/lwjgl/opengl/GL30", "glCopyTexImage2D", "(IIIIIIII)V"));
         assertEquals("glTexParameteri", sent("org/lwjgl/opengl/GL11", "glTexParameteri", "(III)V"));
+        assertEquals("glGetTexImage", sent("org/lwjgl/opengl/GL11C", "glGetTexImage", "(IIII[I)V"));
         assertEquals("glTexParameterfv", sent("org/lwjgl/opengl/GL11", "glTexParameterfv", "(II[F)V"));
     }
 
@@ -38,12 +39,14 @@ class OldTextures1165PassTest {
         assertEquals("glDeleteTextures", sent("org/lwjgl/opengl/GL11", "glDeleteTextures", "(I)V"));
         assertEquals("glDeleteTextures", sent("org/lwjgl/opengl/GL20C", "glDeleteTextures", "(Ljava/nio/IntBuffer;)V"));
         assertEquals("glDeleteTextures", sent("org/lwjgl/opengl/GL30", "glDeleteTextures", "([I)V"));
+        assertEquals("nglDeleteTextures", sent("org/lwjgl/opengl/GL11C", "nglDeleteTextures", "(IJ)V"));
     }
 
     @Test
     void theGamesOwnNamesForThemDoToo() {
         assertEquals("glTexParameteri", sent("com/mojang/blaze3d/systems/RenderSystem", "texParameter", "(III)V"));
         assertEquals("glTexParameterf", sent("com/mojang/blaze3d/platform/GlStateManager", "_texParameter", "(IIF)V"));
+        assertEquals("glGetTexImage", sent("com/mojang/blaze3d/platform/GlStateManager", "_getTexImage", "(IIIIJ)V"));
         assertEquals("glTexImage2D", sent("com/mojang/blaze3d/platform/GlStateManager", "_texImage2D", "(IIIIIIIILjava/nio/IntBuffer;)V"));
     }
 

@@ -15,7 +15,8 @@ final class OldTextureCalls implements OldTextures.Gl {
     private static final int[] STORE = {GL11C.GL_UNPACK_ALIGNMENT, GL11C.GL_UNPACK_ROW_LENGTH, GL11C.GL_UNPACK_SKIP_ROWS, GL11C.GL_UNPACK_SKIP_PIXELS,
         GL11C.GL_UNPACK_SWAP_BYTES, GL12C.GL_UNPACK_SKIP_IMAGES, GL12C.GL_UNPACK_IMAGE_HEIGHT};
 
-    private static final int[] PACK = {GL11C.GL_PACK_ALIGNMENT, GL11C.GL_PACK_ROW_LENGTH, GL11C.GL_PACK_SKIP_ROWS, GL11C.GL_PACK_SKIP_PIXELS, GL11C.GL_PACK_SWAP_BYTES};
+    private static final int[] PACK = {GL11C.GL_PACK_ALIGNMENT, GL11C.GL_PACK_ROW_LENGTH, GL11C.GL_PACK_SKIP_ROWS, GL11C.GL_PACK_SKIP_PIXELS, GL11C.GL_PACK_SWAP_BYTES,
+        GL12C.GL_PACK_SKIP_IMAGES, GL12C.GL_PACK_IMAGE_HEIGHT};
 
     @Override
     public int bound(int binding) {
@@ -79,6 +80,37 @@ final class OldTextureCalls implements OldTextures.Gl {
     @Override
     public ByteBuffer frame(int x, int y, int width, int height) {
         ByteBuffer out = ByteBuffer.allocateDirect(width * height * 16).order(ByteOrder.nativeOrder());
+        packed(() -> GL11C.glReadPixels(x, y, width, height, GL11C.GL_RGBA, GL11C.GL_FLOAT, out));
+        return out;
+    }
+
+    @Override
+    public int level(int target, int level, int name) {
+        return GL11C.glGetTexLevelParameteri(target, level, name);
+    }
+
+    @Override
+    public ByteBuffer whole(int target, int level, int pixels) {
+        ByteBuffer out = ByteBuffer.allocateDirect(pixels * 16).order(ByteOrder.nativeOrder());
+        packed(() -> GL11C.glGetTexImage(target, level, GL11C.GL_RGBA, GL11C.GL_FLOAT, out));
+        return out;
+    }
+
+    @Override
+    public void temporary(int target, int width, int height, int depth, ByteBuffer pixels, Runnable read) {
+        int was = GL11C.glGetInteger(target == GL12C.GL_TEXTURE_3D ? GL12C.GL_TEXTURE_BINDING_3D : GL11C.GL_TEXTURE_BINDING_2D), texture = GL11C.glGenTextures();
+        GL11C.glBindTexture(target, texture);
+        try {
+            image(target == GL12C.GL_TEXTURE_3D ? 3 : 2, target, 0, GL30C.GL_RGBA32F, width, height, depth, GL11C.GL_RGBA, GL11C.GL_FLOAT, pixels);
+            read.run();
+        } finally {
+            GL11C.glBindTexture(target, was);
+            GL11C.glDeleteTextures(texture);
+        }
+    }
+
+    /** Runs a read into memory whose rows lie one after another. */
+    private static void packed(Runnable read) {
         int buffer = GL11C.glGetInteger(0x88ED); // GL_PIXEL_PACK_BUFFER_BINDING
         if (buffer != 0) GL15C.glBindBuffer(0x88EB, 0);
         int[] was = new int[PACK.length];
@@ -87,12 +119,11 @@ final class OldTextureCalls implements OldTextures.Gl {
             GL11C.glPixelStorei(PACK[i], i == 0 ? 1 : 0);
         }
         try {
-            GL11C.glReadPixels(x, y, width, height, GL11C.GL_RGBA, GL11C.GL_FLOAT, out);
+            read.run();
         } finally {
             for (int i = 0; i < was.length; i++) GL11C.glPixelStorei(PACK[i], was[i]);
             if (buffer != 0) GL15C.glBindBuffer(0x88EB, buffer);
         }
-        return out;
     }
 
     private static void tight(Runnable upload) {

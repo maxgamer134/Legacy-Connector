@@ -1,0 +1,15 @@
+# Distant Horizons 3.4.1 for 1.7.10: its ambient occlusion, whose program is GLSL 3.30 with GL_ARB_derivative_control (dFdxFine). The mod made the program, and draws with it.
+# judge: occlusion-far: far land beyond the game's own four chunks
+mods: 1.7.10 DistantHorizons-3.4.1-1.7.10
+failures: all
+world: minecraft:normal
+cmd /gamemode spectator @s
+cmd /time set noon
+cmd /gamerule doDaylightCycle false
+cmd /weather clear
+js mc.options.renderDistance().set(Java.type('java.lang.Integer').valueOf(4));mc.options.broadcastOptions();mc.options.hideGui=true;'view'
+cmd /tp @s 0.5 170 0.5 0 30
+wait 1200
+shot occlusion-far
+expect ^occlusion init true program true$ :: (function(){try{var S=Java.type('com.seibel.distanthorizons.common.render.openGl.postProcessing.ssao.GlDhSSAOShader'),c=Java.type('java.lang.Class').forName('com.seibel.distanthorizons.common.render.openGl.util.GlAbstractShaderRenderer',false,S.class.getClassLoader()),i=c.getDeclaredField('init'),s=c.getDeclaredField('shader');i.setAccessible(true);s.setAccessible(true);return 'occlusion init '+i.get(S.INSTANCE)+' program '+(s.get(S.INSTANCE)!==null);}catch(e){return 'no '+e;}})()
+logabsent does not compile and stays unshaded

@@ -1,0 +1,35 @@
+# Textures of the old formats read back with glGetTexImage, and today's textures read back as the old formats. What comes out is OpenGL 2.1's table 6.1: alpha alone is
+# (0,0,0,A), luminance (L,0,0,1), luminance and alpha (L,0,0,A); a luminance asked for is red, green and blue together, at most 1. Each line names the numbers of two pixels.
+# judge: both pictures show the same wall with its text-free blocks in their colours: reading leaves the game's own textures alone
+mods: 1.7.10 AIImprovements-1.7.10
+failures: all
+cmd /gamemode creative @s
+cmd /time set 6000
+cmd /fill -12 148 -12 12 148 14 minecraft:stone
+cmd /fill -12 149 14 12 164 14 minecraft:white_concrete
+cmd /fill -6 149 14 -4 164 14 minecraft:blue_concrete
+cmd /fill 4 149 14 6 164 14 minecraft:bookshelf
+cmd /tp @s 0.5 149 0.5 0 0
+wait 60
+js var RB = (function () { var G = Java.type('legacyconnector.v1_7_10.org.lwjgl.opengl.GL11'), D = Java.type('org.lwjgl.opengl.GL11'), BU = Java.type('org.lwjgl.BufferUtils'); var bytes = function (a) { var b = BU.createByteBuffer(a.length); for (var i = 0; i < a.length; i++) b.put(i, a[i] > 127 ? a[i] - 256 : a[i]); return b; }; return function (kept, given, pixels, asked, type, size) { var was = D.glGetInteger(32873), a = G.glGetInteger(3317), p = G.glGetInteger(3333), id = D.glGenTextures(), out = BU.createByteBuffer(size + 4); while (D.glGetError() != 0); try { out.put(size, 99); D.glBindTexture(3553, id); G.glBindTexture(3553, id); G.glPixelStorei(3317, 1); G.glPixelStorei(3333, 1); G.glTexImage2D(3553, 0, kept, 2, 1, 0, given, 5121, bytes(pixels)); G.glGetTexImage(3553, 0, asked, type, out); var n = []; for (var i = 0; i < size; i++) n.push(out.get(i) & 255); return 'READ ' + n.join(',') + ' after ' + out.get(size) + ' error ' + D.glGetError() + ' bound ' + (D.glGetInteger(32873) == id); } catch (x) { return 'failed ' + x; } finally { G.glPixelStorei(3317, a); G.glPixelStorei(3333, p); G.glDeleteTextures(id); D.glBindTexture(3553, was); G.glBindTexture(3553, was); } }; })(); 'ready'
+shot read-back-before
+expect ^READ 51,204 after 99 error 0 bound true$ :: RB(6406, 6406, [51, 204], 6406, 5121, 2)
+expect ^READ 0,0,0,51,0,0,0,204 after 99 error 0 bound true$ :: RB(6406, 6406, [51, 204], 6408, 5121, 8)
+expect ^READ 0,0 after 99 error 0 bound true$ :: RB(6406, 6406, [51, 204], 6409, 5121, 2)
+expect ^READ 10,200,90,30 after 99 error 0 bound true$ :: RB(6410, 6410, [10, 200, 90, 30], 6410, 5121, 4)
+expect ^READ 10,0,0,200,90,0,0,30 after 99 error 0 bound true$ :: RB(6410, 6410, [10, 200, 90, 30], 6408, 5121, 8)
+expect ^READ 0,0,10,200,0,0,90,30 after 99 error 0 bound true$ :: RB(6410, 6410, [10, 200, 90, 30], 32993, 33639, 8)
+expect ^READ 77,250 after 99 error 0 bound true$ :: RB(6409, 6409, [77, 250], 6409, 5121, 2)
+expect ^READ 77,0,0,255,250,0,0,255 after 99 error 0 bound true$ :: RB(6409, 6409, [77, 250], 6408, 5121, 8)
+expect ^READ 60,255 after 99 error 0 bound true$ :: RB(6408, 6408, [10, 20, 30, 40, 100, 100, 100, 255], 6409, 5121, 2)
+expect ^READ 60,40,255,255 after 99 error 0 bound true$ :: RB(6408, 6408, [10, 20, 30, 40, 100, 100, 100, 255], 6410, 5121, 4)
+expect ^READ 40,255 after 99 error 0 bound true$ :: RB(6408, 6408, [10, 20, 30, 40, 100, 100, 100, 255], 6406, 5121, 2)
+expect ^READ 10,20,30,40,100,100,100,255 after 99 error 0 bound true$ :: RB(6408, 6408, [10, 20, 30, 40, 100, 100, 100, 255], 6408, 5121, 8)
+wait 20
+shot read-back-after
+# saved, closed and opened again
+reload
+wait 40
+expect ^READ 0,0,0,51,0,0,0,204 after 99 error 0 bound true$ :: RB(6406, 6406, [51, 204], 6408, 5121, 8)
+expect ^READ 60,40,255,255 after 99 error 0 bound true$ :: RB(6408, 6408, [10, 20, 30, 40, 100, 100, 100, 255], 6410, 5121, 4)
+shot read-back-again

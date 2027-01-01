@@ -693,7 +693,7 @@ public class GL11Guard extends org.lwjgl.opengl.GL11 {
         if (RenderSystem.isOnRenderThread()) {
             org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.mcc$beforeTargetChange();
             org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.mcc$bindForGl(p0);
-            org.lwjgl.opengl.GL11.glGetTexImage(p0, p1, p2, p3, p4);
+            org.kylebeep.legacyconnector.core.glsl.OldGlTextures.glGetTexImage(p0, p1, p2, p3, p4);
         }
     }
 
@@ -701,7 +701,7 @@ public class GL11Guard extends org.lwjgl.opengl.GL11 {
         if (RenderSystem.isOnRenderThread()) {
             org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.mcc$beforeTargetChange();
             org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.mcc$bindForGl(p0);
-            org.lwjgl.opengl.GL11.glGetTexImage(p0, p1, p2, p3, p4);
+            org.kylebeep.legacyconnector.core.glsl.OldGlTextures.glGetTexImage(p0, p1, p2, p3, p4);
         }
     }
 
@@ -709,7 +709,7 @@ public class GL11Guard extends org.lwjgl.opengl.GL11 {
         if (RenderSystem.isOnRenderThread()) {
             org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.mcc$beforeTargetChange();
             org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.mcc$bindForGl(p0);
-            org.lwjgl.opengl.GL11.glGetTexImage(p0, p1, p2, p3, p4);
+            org.kylebeep.legacyconnector.core.glsl.OldGlTextures.glGetTexImage(p0, p1, p2, p3, p4);
         }
     }
 
@@ -717,7 +717,7 @@ public class GL11Guard extends org.lwjgl.opengl.GL11 {
         if (RenderSystem.isOnRenderThread()) {
             org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.mcc$beforeTargetChange();
             org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.mcc$bindForGl(p0);
-            org.lwjgl.opengl.GL11.glGetTexImage(p0, p1, p2, p3, p4);
+            org.kylebeep.legacyconnector.core.glsl.OldGlTextures.glGetTexImage(p0, p1, p2, p3, p4);
         }
     }
 
@@ -725,7 +725,7 @@ public class GL11Guard extends org.lwjgl.opengl.GL11 {
         if (RenderSystem.isOnRenderThread()) {
             org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.mcc$beforeTargetChange();
             org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.mcc$bindForGl(p0);
-            org.lwjgl.opengl.GL11.glGetTexImage(p0, p1, p2, p3, p4);
+            org.kylebeep.legacyconnector.core.glsl.OldGlTextures.glGetTexImage(p0, p1, p2, p3, p4);
         }
     }
 
@@ -733,7 +733,7 @@ public class GL11Guard extends org.lwjgl.opengl.GL11 {
         if (RenderSystem.isOnRenderThread()) {
             org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.mcc$beforeTargetChange();
             org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.mcc$bindForGl(p0);
-            org.lwjgl.opengl.GL11.glGetTexImage(p0, p1, p2, p3, p4);
+            org.kylebeep.legacyconnector.core.glsl.OldGlTextures.glGetTexImage(p0, p1, p2, p3, p4);
         }
     }
 
@@ -2156,7 +2156,7 @@ public class GL11Guard extends org.lwjgl.opengl.GL11 {
         if (RenderSystem.isOnRenderThread()) {
             org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.mcc$beforeTargetChange();
             org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.mcc$bindForGl(p0);
-            org.lwjgl.opengl.GL11.glGetTexImage(p0, p1, p2, p3, p4);
+            org.kylebeep.legacyconnector.core.glsl.OldGlTextures.glGetTexImage(p0, p1, p2, p3, p4);
         }
     }
 
@@ -2164,7 +2164,7 @@ public class GL11Guard extends org.lwjgl.opengl.GL11 {
         if (RenderSystem.isOnRenderThread()) {
             org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.mcc$beforeTargetChange();
             org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.mcc$bindForGl(p0);
-            org.lwjgl.opengl.GL11.glGetTexImage(p0, p1, p2, p3, p4);
+            org.kylebeep.legacyconnector.core.glsl.OldGlTextures.glGetTexImage(p0, p1, p2, p3, p4);
         }
     }
 
@@ -2172,7 +2172,7 @@ public class GL11Guard extends org.lwjgl.opengl.GL11 {
         if (RenderSystem.isOnRenderThread()) {
             org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.mcc$beforeTargetChange();
             org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.mcc$bindForGl(p0);
-            org.lwjgl.opengl.GL11.glGetTexImage(p0, p1, p2, p3, p4);
+            org.kylebeep.legacyconnector.core.glsl.OldGlTextures.glGetTexImage(p0, p1, p2, p3, p4);
         }
     }
 
@@ -2180,7 +2180,7 @@ public class GL11Guard extends org.lwjgl.opengl.GL11 {
         if (RenderSystem.isOnRenderThread()) {
             org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.mcc$beforeTargetChange();
             org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.mcc$bindForGl(p0);
-            org.lwjgl.opengl.GL11.glGetTexImage(p0, p1, p2, p3, p4);
+            org.kylebeep.legacyconnector.core.glsl.OldGlTextures.glGetTexImage(p0, p1, p2, p3, p4);
         }
     }
 

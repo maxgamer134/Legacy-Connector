@@ -256,11 +256,17 @@ public final class LegacyProgramShader extends ShaderInstance {
 
     /**
      * All textures are found before one is bound: to find one may bind it to the unit in use (the game's lightmap, a texture loaded now), and the
-     * program read the lightmap in place of the texture bound just before.
+     * program read the lightmap in place of the texture bound just before. One the draw also writes to is read from a copy ({@link ReadWhileDrawn}).
      */
     static void bindUnits(List<Integer> units, java.util.function.IntUnaryOperator textures, UnitBinding binding) {
-        int[] ids = new int[units.size()];
-        for (int i = 0; i < ids.length; i++) ids[i] = textures.applyAsInt(units.get(i));
+        int[] own = new int[units.size()], ids = new int[own.length];
+        for (int i = 0; i < ids.length; i++) own[i] = textures.applyAsInt(units.get(i));
+        for (int i = 0; i < ids.length; i++) {
+            int same = 0;
+            while (own[same] != own[i]) same++;
+            // nothing is drawn between two units of one draw, so the second reads the copy made for the first
+            ids[i] = same < i ? ids[same] : ReadWhileDrawn.toRead(own[i]);
+        }
         for (int i = 0; i < ids.length; i++) binding.bind(units.get(i), ids[i]);
     }
 

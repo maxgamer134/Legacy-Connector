@@ -12,8 +12,8 @@ usage: gen_gl_guard.py <lwjgl-opengl jar> <java home> [GL11 (guard base class of
 import re, subprocess, sys
 
 jar, java_home = sys.argv[1], sys.argv[2]
-# Uploads, copies and parameters of textures go through OldTextures: old formats, a border, the depth mode, GL_GENERATE_MIPMAP, GL_CLAMP. So do deletions: the driver gives a name out again.
-TEXTURES = re.compile(r"gl((Copy)?Tex(Sub)?Image[123]D|TexParameter(i|f|iv|fv)|DeleteTextures)$")
+# Uploads, copies, reads and parameters of textures go through OldTextures: old formats, a border, the depth mode, GL_GENERATE_MIPMAP, GL_CLAMP. So do deletions: the driver gives a name out again.
+TEXTURES = re.compile(r"gl((Copy)?Tex(Sub)?Image[123]D|GetTexImage|TexParameter(i|f|iv|fv)|DeleteTextures)$")
 OLD_GL = "org.kylebeep.legacyconnector.core.glsl.OldGlTextures"
 
 
@@ -36,6 +36,8 @@ def texture_body(cls, name, types):
         each = {"int": "OldTextures.deleted(p0);", "int[]": "for (int p : p0) OldTextures.deleted(p);",
                 "java.nio.IntBuffer": "for (int i = p0.position(); i < p0.limit(); i++) OldTextures.deleted(p0.get(i));"}[types[0]]
         return f"        {each}\n        {gl}(p0);"
+    if name == "glGetTexImage":
+        return f"        OldTextures.get(p0, p1, p2, (target, level, format) -> {gl}(target, level, format, p3, p4));"
     n = int(dims.group(1))
     if name.startswith("glCopy"):
         if "Sub" not in name:
@@ -70,6 +72,12 @@ def textures():
     print("/**\n * The texture calls of GL 1.x with LWJGL's signatures, for a context of the core profile (see {@link OldTextures}). The shim's GL classes end here, and so do"
           "\n * the calls of 1.16.5 mods, which the loader sends here whichever class of LWJGL they name. Render thread only.\n */")
     print("public final class OldGlTextures {\n    private OldGlTextures() {}\n")
+    print("""    /** LWJGL's own inner call, which a mod may name itself. */
+    public static void nglDeleteTextures(int count, long names) {
+        for (int i = 0; i < count; i++) OldTextures.deleted(org.lwjgl.system.MemoryUtil.memGetInt(names + 4L * i));
+        org.lwjgl.opengl.GL11C.nglDeleteTextures(count, names);
+    }
+""")
     done = set()
     for c in ("GL11", "GL12"):
         text = subprocess.run([java_home + "/bin/javap", "-cp", jar, "org.lwjgl.opengl." + c], capture_output=True, text=True, check=True).stdout
@@ -124,6 +132,8 @@ CUSTOM = {("GL11", "glCullFace"): f"{FLUSH}.mcc$cullFace(p0);",
           # depth and stencil between formats the driver refuses to blit
           ("GL30", "glBlitFramebuffer"): f"{FLUSH}.mcc$beforeTargetChange();\n            org.kylebeep.legacyconnector.client.WorldLastDepth.using();\n"
                                          "            org.kylebeep.legacyconnector.client.DepthBlits.blit(p0, p1, p2, p3, p4, p5, p6, p7, p8, p9);",
+          # through the game's call, where the layer notes which textures are drawn into (ReadWhileDrawn)
+          ("GL30", "glFramebufferTexture2D"): "com.mojang.blaze3d.platform.GlStateManager._glFramebufferTexture2D(p0, p1, p2, p3, p4);",
           ("GL30", "glBindFramebuffer"): "legacyconnector.v1_7_10.net.minecraft.client.renderer.OpenGlHelper.func_153171_g(p0, p1);"}
 # glBegin geometry that gives its texture coordinates per unit: unit 0's are the ones the emulated immediate mode draws with (glTexCoord2*)
 UNIT0_COORDS = {f"glMultiTexCoord2{t}": f"glTexCoord2{t}" for t in "fdis"}

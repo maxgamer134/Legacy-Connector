@@ -1,0 +1,27 @@
+# GTNHLib 0.12.27 (1.7.10): the bloom that GregTech's large machines ask for. Two bright cubes are given to the library each frame, as a machine gives its rings;
+# the last of its programs mixes the glow with the frame and reads the texture it draws into.
+# judge: bloom has an orange and a cyan square before the striped wall, each with a soft glow around it, and the wall is as bright as in bloom-before
+mods: 1.7.10 gtnhlib-0.12.27
+failures: all
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set 6000
+cmd /weather clear
+cmd /fill -12 148 -6 12 148 14 minecraft:stone
+cmd /fill -12 149 14 12 164 14 minecraft:white_concrete
+cmd /fill -12 149 14 -10 164 14 minecraft:red_concrete
+cmd /fill -6 149 14 -4 164 14 minecraft:blue_concrete
+cmd /fill 0 149 14 2 164 14 minecraft:black_concrete
+cmd /fill 6 149 14 8 164 14 minecraft:green_concrete
+cmd /tp @s 0.5 149 0.5 0 0
+wait 60
+shot bloom-before
+js var RD=Java.type('org.kylebeep.legacyconnector.core.glsl.ReadWhileDrawn'),NF=Java.type('net.neoforged.neoforge.common.NeoForge'),EP=Java.type('net.neoforged.bus.api.EventPriority');RC={frames:0,sum:0,most:0,last:RD.made(),err:''};NF.EVENT_BUS.addListener(EP.LOWEST,false,Java.type('net.neoforged.neoforge.client.event.RenderGuiEvent$Post').class,function(e){var n=RD.made(),d=n-RC.last;RC.last=n;RC.frames++;RC.sum+=d;if(d>RC.most)RC.most=d;});RC.start=function(){RC.frames=0;RC.sum=0;RC.most=0;RC.last=RD.made();return 'from here';};RC.says=function(){return 'COPIES a frame '+(RC.sum/Math.max(1,RC.frames)).toFixed(2)+', most '+RC.most+', frames '+RC.frames+RC.err;};var BP='com.gtnewhorizon.gtnhlib.client.renderer.postprocessing.',BS=Java.type(BP+'shaders.BloomShader'),PM=Java.type(BP+'PostProcessingManager'),SP=Java.type('com.gtnewhorizon.gtnhlib.client.renderer.shader.ShaderProgram'),I3=Java.type(BP+'I3DGeometryRenderer'),BG=Java.type('legacyconnector.v1_7_10.org.lwjgl.opengl.GL11');RC.on=false;RC.drawn=0;var sq=function(){BG.glDisable(3553);BG.glDisable(2896);BG.glDisable(2884);[[-3,1,0.45,0.05],[2,0.05,0.9,1]].forEach(function(c){BG.glColor4f(c[1],c[2],c[3],1);BG.glBegin(7);[[0,0],[0,1],[1,1],[1,0]].forEach(function(p){BG.glVertex3d(c[0]+p[0],p[1],0);});BG.glEnd();});BG.glColor4f(1,1,1,1);BG.glEnable(2884);BG.glEnable(3553);};var geo=new I3({render:function(o){try{sq();BS.getInstance().bindFramebuffer();sq();Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').getMinecraft().getFramebuffer().bindFramebuffer(false);SP.clear();RC.drawn++;}catch(e){if(RC.err=='')RC.err=' bloom '+e;}}});NF.EVENT_BUS.addListener(EP.HIGHEST,false,Java.type('net.neoforged.neoforge.client.event.RenderFrameEvent$Pre').class,function(e){if(!RC.on)return;try{PM.getInstance().addDelayedRenderer(geo,0.5,1,8);}catch(x){if(RC.err=='')RC.err=' given '+x;}});'ready'
+js RC.on=true;RC.start()
+wait 100
+shot bloom
+expect ^COPIES a frame [0-9.]+, most [1-9][0-9]*, frames [1-9][0-9]+$ :: RC.says()
+expect ^BLOOM [1-9][0-9]+$ :: 'BLOOM '+RC.drawn+RC.err
+logabsent Shader Error
+logabsent does not compile and stays unshaded
