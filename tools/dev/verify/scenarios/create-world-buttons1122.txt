@@ -135,6 +135,8 @@ expect ^PRESSED$ :: (function(){var r="NO BUTTON",C=Java.type("net.minecraft.net
 expect within 55 Player :: mc.player == null ? "none" : "Player"
 wait 100
 expect ^CHOICE 2$ :: CW.choice()
+# the world is a real one: ground under the player
+expect ^GROUND [1-9][0-9] of 60 :: (function(){var r="";server.executeBlocking(function(){var l=server.overworld(),p=server.getPlayerList().getPlayers().get(0).blockPosition(),P=Java.type("net.minecraft.core.BlockPos"),B=Java.type("net.minecraft.core.registries.BuiltInRegistries").BLOCK,n=0,first="none";for(var i=1;i<=60;i++){var b=l.getBlockState(new P(p.getX(),p.getY()-i,p.getZ()));if(!b.isAir()){n++;if(first=="none")first=B.getKey(b.getBlock())+" "+i+" below";}}r="GROUND "+n+" of 60, first "+first+", player at "+p.getX()+" "+p.getY()+" "+p.getZ();log.info("CW "+r);});return r;})()
 shot srp-new-world
 expect ^NAME . :: "NAME "+(CW.name=String(server.getWorldPath(Java.type("net.minecraft.world.level.storage.LevelResource").ROOT).toAbsolutePath().normalize().getFileName()))
 js CW.leave()
@@ -146,4 +148,5 @@ js mc.createWorldOpenFlows().openWorld(CW.name, function () { mc.setScreen(new (
 expect within 55 Player :: mc.player == null ? "none" : "Player"
 wait 60
 expect ^CHOICE 2$ :: CW.choice()
+expect ^GROUND [1-9][0-9] of 60 :: (function(){var r="";server.executeBlocking(function(){var l=server.overworld(),p=server.getPlayerList().getPlayers().get(0).blockPosition(),P=Java.type("net.minecraft.core.BlockPos"),B=Java.type("net.minecraft.core.registries.BuiltInRegistries").BLOCK,n=0,first="none";for(var i=1;i<=60;i++){var b=l.getBlockState(new P(p.getX(),p.getY()-i,p.getZ()));if(!b.isAir()){n++;if(first=="none")first=B.getKey(b.getBlock())+" "+i+" below";}}r="GROUND "+n+" of 60, first "+first+", player at "+p.getX()+" "+p.getY()+" "+p.getZ();log.info("CW "+r);});return r;})()
 shot srp-reopened
