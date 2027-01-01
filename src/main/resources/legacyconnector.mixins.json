@@ -931,6 +931,7 @@
     "AbstractClientPlayerRender1122Mixin",
     "BlockEntityRenderDispatcherRender1122Mixin",
     "BlockRenderDispatcherBodies1122Mixin",
+    "CreativeSearchHook1122Mixin",
     "DeltaTrackerTimerHook1122Mixin",
     "IntegratedServerTickHook1122Mixin",
     "ServerAddressHook1122Mixin",

@@ -82,7 +82,8 @@ public final class CoremodMixinCheck1122 {
         "net.minecraft.world.level.block.DoorBlock=legacyconnector$coremodR9dDoorUsed,legacyconnector$coremodR9dDoorToggled,legacyconnector$coremodR9dDoorPowered,legacyconnector$coremodR9dLowerHalfBroken,legacyconnector$coremodR9dPartnerBelow,legacyconnector$coremodR9dHalfShape",
     };
     static final String[] CLIENT = {
-        "net.minecraft.client.renderer.entity.layers.HumanoidArmorLayer=legacyconnector$coremodArmorHidden,legacyconnector$coremodBodies1122Armor",
+        "net.minecraft.client.renderer.entity.layers.HumanoidArmorLayer=legacyconnector$coremodArmorHidden,legacyconnector$coremodBodies1122Armor,legacyconnector$coremodPictures1122Glint",
+        "net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen=legacyconnector$coremodPictures1122Search",
         "net.minecraft.client.multiplayer.ClientLevel=legacyconnector$coremodSkyColor,legacyconnector$coremodSkyScale,legacyconnector$coremodSkyFloor",
         "net.minecraft.client.renderer.LightTexture=legacyconnector$coremodSunBrightness",
         "net.minecraft.client.Camera=legacyconnector$coremodCameraZoom",

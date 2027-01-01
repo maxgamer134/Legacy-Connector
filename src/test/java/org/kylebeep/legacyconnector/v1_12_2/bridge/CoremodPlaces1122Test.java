@@ -54,6 +54,15 @@ class CoremodPlaces1122Test {
         check((CoremodSites.Site) org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesBodies1122.class.getField(site).get(null), key, offered, answer);
     }
 
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', value = {
+        "GLINT_RED|client/renderer/entity/layers/LayerArmorBase.func_188364_a(Lnet/minecraft/client/renderer/entity/RenderLivingBase;Lnet/minecraft/entity/EntityLivingBase;Lnet/minecraft/client/model/ModelBase;FFFFFFF)V#after:ldc 0.38|float EntityLivingBase|float",
+        "GLINT_BLUE|client/renderer/entity/layers/LayerArmorBase.func_188364_a(Lnet/minecraft/client/renderer/entity/RenderLivingBase;Lnet/minecraft/entity/EntityLivingBase;Lnet/minecraft/client/model/ModelBase;FFFFFFF)V#after:ldc 0.608|float EntityLivingBase|float",
+    })
+    void theGlintPlaceTakesTheHook(String site, String key, String offered, String answer) throws Exception {
+        check((CoremodSites.Site) org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesPictures1122.class.getField(site).get(null), key, offered, answer);
+    }
+
     /** A hook that keeps a slot locked is asked for the clicks in the game's own windows and for the drop key too. */
     @ParameterizedTest
     @CsvSource(delimiter = '|', value = {

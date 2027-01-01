@@ -598,6 +598,11 @@ public class Minecraft implements legacyconnector.v1_12_2.net.minecraft.util.ITh
         return searchTreeManager;
     }
 
+    /** The tree registered for the key, or null. */
+    public <T> legacyconnector.v1_12_2.net.minecraft.client.util.ISearchTree<T> getSearchTree(legacyconnector.v1_12_2.net.minecraft.client.util.SearchTreeManager.Key<T> key) {
+        return getSearchTreeManager().get(key);
+    }
+
     private boolean mcc$searchTreesFilled;
 
     /**

@@ -262,6 +262,11 @@ public final class Client1122 {
         legacyconnector.v1_12_2.net.minecraft.client.renderer.block.model.ModelManager.mcc$baking(registry);
         var meshesBefore = DynamicItemMeshes1122.registered();
         try {
+            CoremodSitesPictures1122.models(registry);
+        } catch (RuntimeException | LinkageError e) {
+            RenderErrors1122.report("a coremod's change of the baked models", e);
+        }
+        try {
             // Forge 1.12.2 posted it from the resource reload on the game's thread; handlers make GL objects there (HBM's Nuclear Tech Mod its models')
             org.kylebeep.legacyconnector.client.GameThreadCalls.run("ModelBakeEvent", () -> MinecraftForge.EVENT_BUS.post(new legacyconnector.v1_12_2.net.minecraftforge.client.event.ModelBakeEvent(
                             legacyconnector.v1_12_2.net.minecraft.client.renderer.block.model.ModelManager.mcc$instance(), registry,
@@ -346,7 +351,10 @@ public final class Client1122 {
 
     private static void postStitchPre() {
         TextureMap atlas = TextureMap.mcc$blocks();
-        atlas.mcc$stitchPre(() -> MinecraftForge.EVENT_BUS.post(new TextureStitchEvent.Pre(atlas)));
+        atlas.mcc$stitchPre(() -> {
+            CoremodSitesPictures1122.registerPictures(atlas);
+            MinecraftForge.EVENT_BUS.post(new TextureStitchEvent.Pre(atlas));
+        });
     }
 
     /** Whether any 1.12.2 mod is loaded (otherwise none of this runs). */

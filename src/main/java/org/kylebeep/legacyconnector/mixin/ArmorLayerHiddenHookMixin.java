@@ -8,6 +8,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import org.kylebeep.legacyconnector.v1_12_2.bridge.CoremodSites1122;
 import org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesBodies1122;
+import org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesPictures1122;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -39,5 +40,21 @@ public abstract class ArmorLayerHiddenHookMixin {
             com.llamalad7.mixinextras.injector.wrapoperation.Operation<net.minecraft.resources.ResourceLocation> original) {
         var own = original.call(entity, stack, layer, inner, slot);
         return CoremodSitesBodies1122.ARMOR_PICTURE.listed() ? CoremodSitesBodies1122.armor(entity, stack, slot, own) : own;
+    }
+
+    @com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation(method = PIECE, at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/client/renderer/entity/layers/HumanoidArmorLayer;renderGlint(Lcom/mojang/blaze3d/vertex/PoseStack;"
+                    + "Lnet/minecraft/client/renderer/MultiBufferSource;ILnet/minecraft/client/model/Model;)V"), require = 0)
+    private void legacyconnector$coremodPictures1122Glint(HumanoidArmorLayer<?, ?, ?> layer, com.mojang.blaze3d.vertex.PoseStack pose,
+            net.minecraft.client.renderer.MultiBufferSource buffers, int light, net.minecraft.client.model.Model model,
+            com.llamalad7.mixinextras.injector.wrapoperation.Operation<Void> original, @com.llamalad7.mixinextras.sugar.Local(argsOnly = true) LivingEntity entity) {
+        if (CoremodSitesPictures1122.GLINT_RED.listed() || CoremodSitesPictures1122.GLINT_GREEN.listed() || CoremodSitesPictures1122.GLINT_BLUE.listed()) {
+            var tinted = CoremodSitesPictures1122.glint(entity, buffers);
+            if (tinted != null) {
+                model.renderToBuffer(pose, tinted, light, net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY);
+                return;
+            }
+        }
+        original.call(layer, pose, buffers, light, model);
     }
 }

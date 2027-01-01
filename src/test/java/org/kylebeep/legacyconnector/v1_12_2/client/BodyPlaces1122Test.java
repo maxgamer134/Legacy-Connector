@@ -68,6 +68,20 @@ class BodyPlaces1122Test {
     }
 
     @Test
+    void theArmourGlintsOwnColourIsTheItemGlints() {
+        assertEquals(0xFF8040CC, CoremodSitesPictures1122.glintColor(0.38F, 0.19F, 0.608F), "0.38 is 0.76 of a half");
+        assertEquals(0xFFFF0000, CoremodSitesPictures1122.glintColor(1, 0, 0));
+    }
+
+    @Test
+    void onlyPicturesOfBlocksAndItemsAreSprites() {
+        assertEquals("blocks/a/b", CoremodSitesPictures1122.picture("textures/blocks/a/b.png"));
+        assertEquals("items/c", CoremodSitesPictures1122.picture("textures/items/c.png"));
+        assertEquals(null, CoremodSitesPictures1122.picture("textures/blocks/a.png.mcmeta"));
+        assertEquals(null, CoremodSitesPictures1122.picture("textures/gui/a.png"));
+    }
+
+    @Test
     void aTurnedPartArrivesAndTheOthersStay() {
         ModelRenderer legacy = new ModelRenderer(new ModelBase() {});
         ModelPart modern = new ModelPart(java.util.List.of(), java.util.Map.of());
