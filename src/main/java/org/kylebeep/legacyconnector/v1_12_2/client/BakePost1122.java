@@ -9,14 +9,12 @@ final class BakePost1122 {
     /** {@code gameThread} runs a named piece of work there and waits for it. What fails is reported; the event comes after a failed change too. */
     static void post(BiConsumer<String, Runnable> gameThread, Runnable change, Runnable event) {
         try {
-            gameThread.accept("ModelBakeEvent", () -> {
-                try {
-                    change.run();
-                } catch (RuntimeException | LinkageError e) {
-                    RenderErrors1122.report("a coremod's change of the baked models", e);
-                }
-                event.run();
-            });
+            try {
+                change.run();
+            } catch (RuntimeException | LinkageError e) {
+                RenderErrors1122.report("a coremod's change of the baked models", e);
+            }
+            gameThread.accept("ModelBakeEvent", event);
         } catch (RuntimeException | LinkageError e) {
             RenderErrors1122.report("posting ModelBakeEvent", e);
         }

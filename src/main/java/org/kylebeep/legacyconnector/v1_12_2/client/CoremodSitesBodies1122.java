@@ -262,7 +262,7 @@ public final class CoremodSitesBodies1122 {
                 own[i].x += old[i].rotationPointX - points[i * 3];
                 own[i].y += old[i].rotationPointY - points[i * 3 + 1];
                 own[i].z += old[i].rotationPointZ - points[i * 3 + 2];
-                own[i].xRot = own[i] == raised ? turn : old[i].rotateAngleX;
+                own[i].xRot = old[i].rotateAngleX;
                 own[i].yRot = old[i].rotateAngleY;
                 own[i].zRot = old[i].rotateAngleZ;
             }

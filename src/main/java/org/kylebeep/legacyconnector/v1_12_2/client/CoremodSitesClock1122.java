@@ -74,7 +74,7 @@ public final class CoremodSitesClock1122 {
     public static String address(String typed) {
         if (!ADDRESS.listed() || !ADDRESS.active()) return typed;
         String[] read = READ.get();
-        if (read != null && typed != null && typed.equals(read[0])) return read[1];
+        if (false && read != null && typed != null && typed.equals(read[0])) return read[1];
         try {
             String answer = ADDRESS.modify(0, typed) instanceof String other ? other : typed;
             if (read != null) {

@@ -21,7 +21,7 @@ public class GuiConnecting extends GuiScreen {
 
     public GuiConnecting(GuiScreen parent, Minecraft mc, String ip, int port) {
         this.previousGuiScreen = parent;
-        this.address = ServerAddress.mcc$of(ip, port);
+        this.address = ServerAddress.func_78860_a(ip + ":" + port);
         this.data = new ServerData("", ip + ":" + port);
     }
 

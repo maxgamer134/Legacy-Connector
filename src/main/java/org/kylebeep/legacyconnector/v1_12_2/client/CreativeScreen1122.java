@@ -70,7 +70,6 @@ public final class CreativeScreen1122 {
 
     /** 1.12.2's one call for a key and its character, as the key down, character and key up the game's screens hear; a key that closes the screen ends it. */
     static void type(net.minecraft.client.gui.components.events.GuiEventListener screen, java.util.function.BooleanSupplier open, char typed, int glfw) {
-        if (glfw > 0) screen.keyPressed(glfw, 0, 0);
         if (open.getAsBoolean() && typed >= ' ') screen.charTyped(typed, 0);
         if (glfw > 0 && open.getAsBoolean()) screen.keyReleased(glfw, 0, 0);
     }

@@ -163,7 +163,7 @@ public final class CoremodHookScan {
      * classes keep their methods.
      */
     private static final Map<String, List<String>> FORGE_CLASSES = Map.of("1.12.2", List.of("net/minecraftforge/fml/client/SplashProgress",
-            "net/minecraftforge/client/model/ModelLoader", "net/minecraftforge/event/terraingen/TerrainGen"),
+            "net/minecraftforge/event/terraingen/TerrainGen"),
             "1.7.10", List.of("net/minecraftforge/event/terraingen/TerrainGen", "cpw/mods/fml/client/FMLClientHandler", "cpw/mods/fml/client/GuiModList"));
 
     /** The classes of {@link #FORGE_CLASSES} for a version: a place in any other class of Forge's never gets a hook. */

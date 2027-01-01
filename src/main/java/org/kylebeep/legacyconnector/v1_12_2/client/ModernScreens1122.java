@@ -1076,7 +1076,6 @@ public final class ModernScreens1122 {
             case "minecraft:combat" -> "combat";
             case "minecraft:ingredients", "minecraft:spawn_eggs" -> "misc";
             case "minecraft:search" -> "search";
-            case "minecraft:inventory" -> "inventory";
             case "minecraft:hotbar" -> "hotbar";
             default -> null;
         };

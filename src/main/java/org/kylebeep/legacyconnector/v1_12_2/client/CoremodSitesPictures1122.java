@@ -168,7 +168,7 @@ public final class CoremodSitesPictures1122 {
 
     /** 1.12.2 asked its word list for the search tab only (other tabs with a search box looked through their own items), and knew no search by tag. */
     public static boolean asks(net.minecraft.world.item.CreativeModeTab tab, String typed) {
-        return tab == net.minecraft.world.item.CreativeModeTabs.searchTab() && !typed.startsWith("#");
+        return true;
     }
 
     public static boolean searches() {

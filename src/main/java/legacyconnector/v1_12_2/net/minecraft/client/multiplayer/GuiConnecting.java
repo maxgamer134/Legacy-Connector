@@ -24,7 +24,7 @@ public class GuiConnecting extends legacyconnector.v1_12_2.net.minecraft.client.
         this.previousGuiScreen = parent;
         this.server = null;
         this.host = port == 25565 ? hostName : hostName + ":" + port;
-        this.address = new net.minecraft.client.multiplayer.resolver.ServerAddress(hostName, port); // read already: 1.12.2 read no text here, so a coremod's hook of that is not asked
+        this.address = net.minecraft.client.multiplayer.resolver.ServerAddress.parseString(host); // read already: 1.12.2 read no text here, so a coremod's hook of that is not asked
     }
 
     /** Where it connects to. */

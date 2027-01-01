@@ -22,7 +22,7 @@ public abstract class CreativeTabRelistMixin {
     @Inject(method = "init()V", at = @At("HEAD"))
     private void legacyconnector$openOnTheChosenTab(CallbackInfo ci) {
         CreativeModeTab chosen = CoremodSitesClientGui.chosenCreativeTab();
-        if (chosen != null) selectedTab = chosen;
+        if (chosen != null && selectedTab == null) selectedTab = chosen;
     }
 
     @Inject(method = "selectTab(Lnet/minecraft/world/item/CreativeModeTab;)V", at = @At("HEAD"))
