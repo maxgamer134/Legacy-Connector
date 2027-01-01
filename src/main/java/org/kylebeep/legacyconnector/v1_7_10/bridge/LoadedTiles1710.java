@@ -8,8 +8,8 @@ import java.util.RandomAccess;
 import legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntity;
 
 /**
- * 1.7.10's {@code World.loadedTileEntityList}: the tile entities the world ticks (those whose {@code canUpdate()} says so, as Forge listed them, and those
- * a mod added). A live view of the hosts: a tile entity added to or taken from the world shows at the next read, also in a list a mod keeps. What is read
+ * 1.7.10's {@code World.loadedTileEntityList}: the tile entities the world ticks (those whose {@code canUpdate()} says so, as Forge listed them, the
+ * game's own among them, and those a mod added). A live view: a tile entity added to or taken from the world shows at the next read, also in a list a mod keeps. What is read
  * is a snapshot that is replaced, never changed, when something changes, so an iteration runs on while tile entities come and go (1.7.10 held such changes
  * back until its own loop was done). Nothing is built until a mod reads the list.
  *

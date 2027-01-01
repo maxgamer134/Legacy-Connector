@@ -22,6 +22,9 @@ public final class FarChunks {
     /** Implemented by the client's chunk cache. */
     public interface Keeper {
         void legacyconnector$keepFar(ChunkPos pos, boolean keep);
+
+        /** Hands over every chunk the client holds; false where a mod's own class keeps them in a way of its own. */
+        boolean legacyconnector$forEachChunk(java.util.function.Consumer<net.minecraft.world.level.chunk.LevelChunk> out);
     }
 
     private static boolean installed;

@@ -23,14 +23,13 @@ public final class StoppedTiles1122 {
 
     public static void stops(TileEntity tile) {
         BlockEntity host = game(tile);
-        if (host != null && host.getLevel().getChunkAt(host.getBlockPos()) instanceof org.kylebeep.legacyconnector.mixin.LevelChunkTickerAccess chunk)
-            chunk.legacyconnector$removeBlockEntityTicker(host.getBlockPos());
+        if (host != null) org.kylebeep.legacyconnector.core.StoppedTickers.stop(host);
     }
 
     /** The tile entity is put into the world again. */
     public static void ticks(TileEntity tile) {
         BlockEntity host = game(tile);
-        if (host != null) host.getLevel().getChunkAt(host.getBlockPos()).updateBlockEntityTicker(host);
+        if (host != null) org.kylebeep.legacyconnector.core.StoppedTickers.resume(host.getLevel(), host);
     }
 
     /** The block entity of the game itself that the tile entity is a view of, where it stands in a loaded chunk; else null. */

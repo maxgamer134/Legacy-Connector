@@ -199,6 +199,7 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
         mcc$removals = null;
         mcc$entityList = null;
         mcc$tileList = null;
+        mcc$tiles = null;
         if (mcc$entityView != null) mcc$entityView.letGo();
         if (mcc$playerView != null) mcc$playerView.letGo();
         mcc$entityView = null;
@@ -737,7 +738,11 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
     /** The tick {@link #mcc$entityList} was built in, also when it is to be built again. */
     private long mcc$entityListBuilt = Long.MIN_VALUE;
     private List<TileEntity> mcc$tileList;
+    /** What {@link #mcc$tileList} is made of, and the tick and the number of changes it is of ({@link #mcc$loadedTiles}). */
+    private List<TileEntity> mcc$tiles;
     private long mcc$tileListKey = Long.MIN_VALUE;
+    private int mcc$tileChanges;
+    private boolean mcc$listing;
     /** The one list object of each field, which mods keep (see {@link org.kylebeep.legacyconnector.core.GameList}). */
     private volatile org.kylebeep.legacyconnector.core.GameList<EntityPlayer> mcc$playerView;
     private volatile org.kylebeep.legacyconnector.core.GameList<Entity> mcc$entityView;
@@ -884,76 +889,142 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
         return out;
     }
 
-    /** The legacy tile entities of the loaded chunks (a snapshot, built once per tick). */
+    /** The tile entities of the loaded chunks, the game's own (a chest, a furnace) too: as they are now, in a list of its own after every change. */
     public static List<TileEntity> mcc$get$loadedTileEntityList(World w) {
         if (w.mcc$accessRef == null) { // a mod's own world keeps what is put into its list
             if (w.mcc$tileList == null) w.mcc$tileList = new ArrayList<>();
             return w.mcc$tileList;
         }
-        if (w.mcc$full() != null && w.mcc$full().isClientSide()) {
-            if (!org.kylebeep.legacyconnector.core.EntityUpdates.onOwnThread(w.mcc$full())) return new ArrayList<>();
-            long clientKey = mcc$tickKey(w.mcc$full());
-            if (w.mcc$tileList == null || w.mcc$tileListKey != clientKey) {
-                w.mcc$tileList = org.kylebeep.legacyconnector.v1_12_2.adapter.Legacy1122BlockEntity.mcc$loadedOnClient(w.mcc$full());
-                if (w.mcc$tileList != null) w.mcc$tileList.removeIf(te -> te.mcc$unlisted);
-                w.mcc$tileListKey = clientKey;
-            }
-            return w.mcc$tileList;
+        List<TileEntity> tiles = w.mcc$loadedTiles();
+        if (tiles == null) return new ArrayList<>();
+        if (w.mcc$tileList == null) {
+            var out = new LoadedList();
+            for (TileEntity te : tiles) if (!te.mcc$unlisted) out.shows(te);
+            w.mcc$tileList = out;
         }
-        // the chunk map is the server thread's: another thread walking it raced chunk loads and unloads
-        if (w.serverLevel() == null || !w.serverLevel().getServer().isSameThread()) return new ArrayList<>();
-        long key = mcc$tickKey(w.serverLevel());
-        if (w.mcc$tileList != null && w.mcc$tileListKey == key) return w.mcc$tileList;
-        List<TileEntity> out = new ArrayList<>();
-        java.util.function.Consumer<net.minecraft.world.level.chunk.LevelChunk> add = chunk -> {
-            for (var be : chunk.getBlockEntities().values()) {
-                if (be instanceof org.kylebeep.legacyconnector.v1_12_2.adapter.Legacy1122BlockEntity l && l.legacy() != null && !l.legacy().mcc$unlisted) out.add(l.legacy());
-            }
-        };
-        for (var holder : w.serverLevel().getChunkSource().chunkMap.getChunks()) {
-            var chunk = holder.getTickingChunk();
-            if (chunk != null) add.accept(chunk);
+        return w.mcc$tileList;
+    }
+
+    /** What the loaded chunks of the live level hold, also what a mod took off a list; null on a thread that must not walk them (it raced their loading). */
+    private List<TileEntity> mcc$loadedTiles() {
+        Level live = mcc$full() != null && mcc$full().isClientSide() ? mcc$full() : serverLevel();
+        if (live == null || !org.kylebeep.legacyconnector.core.EntityUpdates.onOwnThread(live)) return null;
+        long key = mcc$tickKey(live);
+        int changes = org.kylebeep.legacyconnector.core.GameTiles.changes();
+        if (mcc$tiles != null && (mcc$listing || mcc$tileListKey == key && mcc$tileChanges == changes)) return mcc$tiles;
+        if (mcc$listing) return List.of(); // one that is made for the list reads it
+        mcc$listing = true;
+        try {
+            mcc$tiles = org.kylebeep.legacyconnector.v1_12_2.bridge.TileViews1122.loaded(this, live);
+        } finally {
+            mcc$listing = false;
         }
-        org.kylebeep.legacyconnector.core.ExtraChunks.forEach(w.serverLevel(), add); // chunks kept outside the chunk map (ship plots)
-        w.mcc$tileList = out;
-        w.mcc$tileListKey = key;
-        return out;
+        mcc$tileList = null;
+        mcc$tileListKey = key;
+        mcc$tileChanges = changes;
+        return mcc$tiles;
     }
 
     public static List<TileEntity> mcc$get$tickableTileEntities(World w) {
-        List<TileEntity> out = new TickableList();
-        for (TileEntity te : mcc$get$loadedTileEntityList(w)) {
-            if (te instanceof legacyconnector.v1_12_2.net.minecraft.util.ITickable && !te.mcc$untickable) out.add(te);
+        List<TileEntity> tiles = w.mcc$accessRef == null ? mcc$get$loadedTileEntityList(w) : w.mcc$loadedTiles();
+        var out = new TickableList();
+        if (tiles != null) for (TileEntity te : tiles) {
+            if (te instanceof legacyconnector.v1_12_2.net.minecraft.util.ITickable && !te.mcc$untickable) out.shows(te);
         }
         return out;
     }
 
-    /**
-     * The ticked tile entities as a list: the hosts tick them, so taking one out (or putting it back) is what stops (or restarts) its
-     * ticking; a removal of one the list does not show counts too.
-     */
-    private static final class TickableList extends ArrayList<TileEntity> {
+    /** One of the world's lists: what a mod puts in or takes out is noted at the tile entity, for the lists that are made later. */
+    private abstract static class NotedList extends ArrayList<TileEntity> {
+        abstract void noted(TileEntity te, boolean on);
+
+        final void shows(TileEntity te) {
+            super.add(te);
+        }
+
         @Override
         public boolean add(TileEntity te) {
-            if (te != null) {
-                // one of the game's own that was marked for removal has no ticker any more
-                if (te.mcc$untickable && te.mcc$unlisted) org.kylebeep.legacyconnector.v1_12_2.bridge.StoppedTiles1122.ticks(te);
-                te.mcc$untickable = false;
-            }
+            if (te != null) noted(te, true);
             return super.add(te);
         }
 
         @Override
+        public void add(int index, TileEntity te) {
+            if (te != null) noted(te, true);
+            super.add(index, te);
+        }
+
+        @Override
+        public boolean addAll(java.util.Collection<? extends TileEntity> c) {
+            for (TileEntity te : c) if (te != null) noted(te, true);
+            return super.addAll(c);
+        }
+
+        @Override
         public boolean remove(Object o) {
-            if (o instanceof TileEntity te) te.mcc$untickable = true;
-            super.remove(o);
-            return o instanceof TileEntity;
+            if (o instanceof TileEntity te) noted(te, false);
+            return super.remove(o);
+        }
+
+        @Override
+        public TileEntity remove(int index) {
+            TileEntity te = super.remove(index);
+            if (te != null) noted(te, false);
+            return te;
         }
 
         @Override
         public boolean removeAll(java.util.Collection<?> c) {
-            if (c != null) for (Object o : c) if (o instanceof TileEntity te) te.mcc$untickable = true;
+            for (Object o : c) if (o instanceof TileEntity te) noted(te, false);
             return super.removeAll(c);
+        }
+
+        @Override
+        public boolean removeIf(java.util.function.Predicate<? super TileEntity> test) {
+            return super.removeIf(te -> {
+                boolean goes = test.test(te);
+                if (goes && te != null) noted(te, false);
+                return goes;
+            });
+        }
+
+        @Override
+        public boolean retainAll(java.util.Collection<?> c) {
+            return removeIf(te -> !c.contains(te));
+        }
+
+        @Override
+        public void clear() {
+            for (TileEntity te : this) if (te != null) noted(te, false);
+            super.clear();
+        }
+    }
+
+    /** The loaded tile entities: one that is taken out stays in its chunk and ticks on, as in 1.12.2. */
+    private static final class LoadedList extends NotedList {
+        @Override
+        void noted(TileEntity te, boolean on) {
+            te.mcc$unlisted = !on;
+        }
+    }
+
+    /**
+     * The ticked tile entities: the hosts tick them (the game its own), so taking one out (or putting it back) is what stops (or restarts) its
+     * ticking; a removal of one the list does not show counts too.
+     */
+    private static final class TickableList extends NotedList {
+        @Override
+        void noted(TileEntity te, boolean on) {
+            if (te.mcc$untickable != on) return;
+            te.mcc$untickable = !on;
+            if (on) org.kylebeep.legacyconnector.v1_12_2.bridge.StoppedTiles1122.ticks(te);
+            else org.kylebeep.legacyconnector.v1_12_2.bridge.StoppedTiles1122.stops(te);
+        }
+
+        @Override
+        public boolean remove(Object o) {
+            super.remove(o);
+            return o instanceof TileEntity;
         }
     }
 
@@ -3067,9 +3138,8 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
     /** 1.12.2's addTileEntity put it on the lists of the loaded and of the ticked ones, a marked and dropped one ({@link #mcc$dropMarked}) again. */
     private void mcc$listed(TileEntity tile) {
         if (!tile.mcc$unlisted && !tile.mcc$untickable) return;
-        boolean dropped = tile.mcc$unlisted;
         tile.mcc$unlisted = tile.mcc$untickable = false;
-        if (dropped) org.kylebeep.legacyconnector.v1_12_2.bridge.StoppedTiles1122.ticks(tile);
+        org.kylebeep.legacyconnector.v1_12_2.bridge.StoppedTiles1122.ticks(tile);
         mcc$tileListKey = Long.MIN_VALUE;
     }
 

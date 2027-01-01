@@ -2,7 +2,6 @@ package org.kylebeep.legacyconnector.v1_16_5.migrate;
 
 import java.io.File;
 import java.util.ArrayList;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.function.BiPredicate;
@@ -14,7 +13,6 @@ import net.minecraft.core.NonNullList;
 import net.minecraft.network.protocol.game.ClientboundContainerSetDataPacket;
 import net.minecraft.network.protocol.game.ClientboundContainerSetSlotPacket;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.server.level.ChunkHolder;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
@@ -36,6 +34,8 @@ import net.minecraft.world.phys.shapes.BooleanOp;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import org.kylebeep.legacyconnector.core.GameTiles;
+import org.kylebeep.legacyconnector.core.StoppedTickers;
 
 /**
  * Forward stage A1, level, server level and server player API that 1.17 removed or reshaped ({@code forward/1.16.5/mc-calls.tsv}, batch "wide
@@ -56,7 +56,7 @@ public final class Level1165 {
      */
     public static List<BlockEntity> blockEntityList(Level level) {
         BlockEntityList out = new BlockEntityList(level);
-        for (LevelChunk chunk : loadedChunks(level)) out.snapshot(chunk.getBlockEntities().values());
+        out.snapshot(GameTiles.in(level));
         return out;
     }
 
@@ -158,44 +158,27 @@ public final class Level1165 {
         }
     }
 
-    /** Block entities whose ticking a mod stopped by taking them out of {@code tickableBlockEntities}; placing one again ends it. */
-    private static final Set<BlockEntity> STOPPED = java.util.Collections.newSetFromMap(java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>()));
-
     /**
      * Removing a block entity from 1.16's {@code tickableTileEntities}: it stayed in its chunk and in {@code loadedTileEntityList} but was not ticked
-     * again until it was added back ({@code addBlockEntity}, {@code setTileEntity}, a reload of its chunk). 1.21.1 ticks through the chunk's tickers:
-     * the chunk drops the ticker at its position, and {@link #tickerAllowed} keeps a block state change from giving it a new one, which 1.21.1 does
-     * ({@code LevelChunk.setBlockState} calls {@code updateBlockEntityTicker}) and 1.16 did not.
+     * again until it was added back ({@code addBlockEntity}, {@code setTileEntity}, a reload of its chunk), see {@link StoppedTickers}.
      */
     static void stopTicking(BlockEntity be) {
-        Level level = be.getLevel();
-        if (level == null || be.isRemoved()) return;
-        BlockPos pos = be.getBlockPos();
-        if (!level.isLoaded(pos) || level.getBlockEntity(pos) != be) return;
-        STOPPED.add(be);
-        LevelChunk chunk = level.getChunkAt(pos);
-        ((org.kylebeep.legacyconnector.mixin.LevelChunkTickerAccess) chunk).legacyconnector$removeBlockEntityTicker(pos);
+        StoppedTickers.stop(be);
     }
 
     /** An add to {@code tickableBlockEntities}: the block entity ticks again (placed in the level if it is not there). */
     static void resumeTicking(Level level, BlockEntity be) {
-        boolean stopped = STOPPED.remove(be);
-        BlockPos pos = be.getBlockPos();
-        if (stopped && level != null && !be.isRemoved() && level.isLoaded(pos) && level.getBlockEntity(pos) == be) {
-            level.getChunkAt(pos).updateBlockEntityTicker(be);
-        } else {
-            BlockEntityList.place(level, be);
-        }
+        if (!StoppedTickers.resume(level, be)) BlockEntityList.place(level, be);
     }
 
     /** {@code LevelChunk.addAndRegisterBlockEntity} (1.16 {@code setTileEntity}): a block entity placed again ticks again. */
     public static void placed(BlockEntity be) {
-        if (!STOPPED.isEmpty()) STOPPED.remove(be);
+        StoppedTickers.placed(be);
     }
 
     /** Whether the chunk may give this block entity a ticker: not while a mod has stopped its ticking (see {@link #stopTicking}). */
     public static boolean tickerAllowed(BlockEntity be) {
-        return STOPPED.isEmpty() || !STOPPED.contains(be);
+        return StoppedTickers.allowed(be);
     }
 
     /** {@code level.tickableBlockEntities}: the loaded block entities whose block gives them a ticker (1.16: {@code ITickableTileEntity}); see {@link BlockEntityList}. */
@@ -207,29 +190,6 @@ public final class Level1165 {
             var fromBlock = state.getBlock() instanceof net.minecraft.world.level.block.EntityBlock eb ? eb.getTicker(level, state, be.getType()) : null;
             if (be instanceof TickableBlockEntity1165 || BlockEntity1165.tickerFor(fromBlock, be, level.isClientSide) != null) {
                 out.snapshot(List.of(be));
-            }
-        }
-        return out;
-    }
-
-    /** The chunks a level holds in full: a server level's chunk map, otherwise the chunks around its players. */
-    static Iterable<LevelChunk> loadedChunks(Level level) {
-        Set<LevelChunk> out = new LinkedHashSet<>();
-        if (level instanceof ServerLevel server) {
-            for (ChunkHolder holder : server.getChunkSource().chunkMap.getChunks()) {
-                LevelChunk chunk = holder.getTickingChunk();
-                if (chunk != null) out.add(chunk);
-            }
-            return out;
-        }
-        int radius = 12;
-        for (Player player : level.players()) {
-            ChunkPos center = player.chunkPosition();
-            for (int x = center.x - radius; x <= center.x + radius; x++) {
-                for (int z = center.z - radius; z <= center.z + radius; z++) {
-                    LevelChunk chunk = level.getChunkSource().getChunk(x, z, false);
-                    if (chunk != null) out.add(chunk);
-                }
             }
         }
         return out;

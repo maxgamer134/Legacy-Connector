@@ -32,6 +32,27 @@ public final class TileViews1122 {
 
     private TileViews1122() {}
 
+    /** The block entities a world's list asked about that no 1.12.2 tile entity stands for. */
+    private static final org.kylebeep.legacyconnector.core.GameTiles WITHOUT = new org.kylebeep.legacyconnector.core.GameTiles();
+
+    /** The tile entities in the loaded chunks of the live level, the mods' and the views of the game's. On the level's own thread. */
+    public static java.util.List<TileEntity> loaded(World world, net.minecraft.world.level.Level level) {
+        boolean client = level.isClientSide();
+        // a client's hosts are known in the order they came
+        java.util.List<TileEntity> out = client ? org.kylebeep.legacyconnector.v1_12_2.adapter.Legacy1122BlockEntity.mcc$loadedOnClient(level) : new java.util.ArrayList<>();
+        for (BlockEntity be : org.kylebeep.legacyconnector.core.GameTiles.in(level)) {
+            if (be instanceof org.kylebeep.legacyconnector.v1_12_2.adapter.Legacy1122BlockEntity host) {
+                TileEntity own = client ? null : host.legacy();
+                if (own != null) out.add(own);
+            } else if (!WITHOUT.skips(be)) {
+                TileEntity view = view(world, be);
+                if (view != null) out.add(view);
+                else WITHOUT.note(be);
+            }
+        }
+        return out;
+    }
+
     /** The legacy view of a game block entity (null for one no legacy class stands for). */
     public static TileEntity view(World world, BlockEntity be) {
         if (be == null) return null;

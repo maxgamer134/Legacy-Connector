@@ -431,6 +431,26 @@ public final class TileEntityBridge {
         }
         TileEntity view = org.kylebeep.legacyconnector.core.FirstView.of(VIEWS, be, TileEntityBridge::view);
         if (view == null) view = otherVersionView(be);
+        return shown(world, pos, view, kept);
+    }
+
+    /** The block entities a level's list asked about that no 1.7.10 tile entity stands for. */
+    private static final org.kylebeep.legacyconnector.core.GameTiles WITHOUT = new org.kylebeep.legacyconnector.core.GameTiles();
+
+    /**
+     * The tile entity a level's list shows for a block entity in one of its loaded chunks that no 1.7.10 mod's tile lives in: the same one {@link #legacyAt}
+     * hands out there, as it is now. Null where there is none; on the level's own thread.
+     */
+    public static TileEntity listed(World world, net.minecraft.world.level.block.entity.BlockEntity be) {
+        // the 1.7.10 half of another version's tile is listed as the host it has
+        if (be instanceof LegacyBlockEntity || be.isRemoved() || WITHOUT.skips(be) || org.kylebeep.legacyconnector.v1_7_10.adapter.ForeignHost1710.hostIn(be) != null) return null;
+        TileEntity view = org.kylebeep.legacyconnector.core.FirstView.of(VIEWS, be, TileEntityBridge::view);
+        if (view == null) WITHOUT.note(be);
+        return shown(world, be.getBlockPos(), view, false);
+    }
+
+    /** The view stands in this world at this place and shows what its block entity has now. */
+    private static TileEntity shown(World world, BlockPos pos, TileEntity view, boolean kept) {
         if (view != null) {
             view.worldObj = world;
             view.xCoord = pos.getX();

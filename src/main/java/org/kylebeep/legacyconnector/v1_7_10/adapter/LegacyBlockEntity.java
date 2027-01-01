@@ -408,12 +408,19 @@ public class LegacyBlockEntity extends BlockEntity implements org.kylebeep.legac
         return new org.kylebeep.legacyconnector.v1_7_10.bridge.LoadedTiles1710(new Listing(new java.lang.ref.WeakReference<>(level)));
     }
 
-    /** All loaded legacy tile entities of the level inside the box (inclusive corners), ticking or not. */
+    /** All loaded tile entities of the level inside the box (inclusive corners), ticking or not, the game's own (a chest, a furnace) too. */
     public static java.util.List<TileEntity> mcc$inBox(Level level, int minX, int minY, int minZ, int maxX, int maxY, int maxZ) {
-        return tiles(level, HOSTS.hosts(level, h -> {
-            BlockPos p = h.worldPosition;
-            return p.getX() >= minX && p.getX() <= maxX && p.getY() >= minY && p.getY() <= maxY && p.getZ() >= minZ && p.getZ() <= maxZ;
-        }), org.kylebeep.legacyconnector.core.EntityUpdates.onOwnThread(level));
+        java.util.function.Predicate<BlockPos> inside = p -> p.getX() >= minX && p.getX() <= maxX && p.getY() >= minY && p.getY() <= maxY && p.getZ() >= minZ && p.getZ() <= maxZ;
+        boolean own = org.kylebeep.legacyconnector.core.EntityUpdates.onOwnThread(level);
+        java.util.List<TileEntity> out = tiles(level, HOSTS.hosts(level, h -> inside.test(h.worldPosition)), own);
+        if (own) {
+            World world = World.mcc$wrap(level);
+            for (BlockEntity be : org.kylebeep.legacyconnector.core.GameTiles.in(level, minX >> 4, minZ >> 4, maxX >> 4, maxZ >> 4)) {
+                TileEntity te = inside.test(be.getBlockPos()) ? org.kylebeep.legacyconnector.v1_7_10.bridge.TileEntityBridge.listed(world, be) : null;
+                if (te != null && !te.isInvalid()) out.add(te);
+            }
+        }
+        return out;
     }
 
     /** The tile entities of the hosts; {@code create} (the level's own thread only) makes those of loaded chunks that nothing has asked for yet. */
@@ -432,12 +439,41 @@ public class LegacyBlockEntity extends BlockEntity implements org.kylebeep.legac
         return out;
     }
 
-    private record Listing(java.lang.ref.WeakReference<Level> of) implements org.kylebeep.legacyconnector.v1_7_10.bridge.LoadedTiles1710.Source {
+    /** What a level's list shows: the hosted tile entities, and the views of the game's own (a chest, a furnace), which its chunks hold. */
+    private static final class Listing implements org.kylebeep.legacyconnector.v1_7_10.bridge.LoadedTiles1710.Source {
+        private final java.lang.ref.WeakReference<Level> of;
+        private long version;
+        private long versionHosts = Long.MIN_VALUE;
+        private long versionTime;
+        private int versionTiles;
+        private java.util.List<TileEntity> hosted = java.util.List.of();
+        private long hostedOf = Long.MIN_VALUE;
+        /** As the level's own thread saw them last. */
+        private volatile java.util.List<TileEntity> game = java.util.List.of();
+
+        Listing(java.lang.ref.WeakReference<Level> of) {
+            this.of = of;
+        }
+
+        /** Another number after a change of the hosts, and once a second: canUpdate() may answer differently later, a chunk may have finished loading. */
+        private static long hosts(Level level) {
+            return (level.getGameTime() / 20 << 32) ^ HOSTS.changes(level);
+        }
+
+        /** The views are brought up to date every tick, and their chunks come and go. */
         @Override
         public long version() {
             Level level = of.get();
-            // once a second as well: canUpdate() of a tile entity may answer differently later, a chunk may have finished loading
-            return level == null ? 0 : (level.getGameTime() / 20 << 32) ^ HOSTS.changes(level);
+            if (level == null) return -1;
+            long hosts = hosts(level), time = level.getGameTime();
+            int tiles = org.kylebeep.legacyconnector.core.GameTiles.changes();
+            if (hosts != versionHosts || time != versionTime || tiles != versionTiles) {
+                versionHosts = hosts;
+                versionTime = time;
+                versionTiles = tiles;
+                version++;
+            }
+            return version;
         }
 
         @Override
@@ -450,22 +486,52 @@ public class LegacyBlockEntity extends BlockEntity implements org.kylebeep.legac
         public java.util.List<TileEntity> tiles(boolean create) {
             Level level = of.get();
             if (level == null) return java.util.List.of();
+            if (!create) return joined(hostedNow(level, false), game);
+            long hosts = hosts(level);
+            if (hosts != hostedOf) {
+                hosted = hostedNow(level, true);
+                hostedOf = hosts;
+            }
+            java.util.List<TileEntity> seen = new java.util.ArrayList<>();
+            World world = World.mcc$wrap(level);
+            for (BlockEntity be : org.kylebeep.legacyconnector.core.GameTiles.in(level)) {
+                TileEntity te = org.kylebeep.legacyconnector.v1_7_10.bridge.TileEntityBridge.listed(world, be);
+                if (te != null && !te.isInvalid() && listed(te)) seen.add(te);
+            }
+            game = seen;
+            return joined(hosted, seen);
+        }
+
+        private static java.util.List<TileEntity> hostedNow(Level level, boolean create) {
             java.util.List<TileEntity> out = LegacyBlockEntity.tiles(level, HOSTS.hosts(level), create);
             out.removeIf(te -> !listed(te));
             return out;
         }
 
+        private static java.util.List<TileEntity> joined(java.util.List<TileEntity> hosted, java.util.List<TileEntity> game) {
+            java.util.List<TileEntity> out = new java.util.ArrayList<>(hosted.size() + game.size());
+            out.addAll(hosted);
+            out.addAll(game);
+            return out;
+        }
+
         @Override
         public boolean lists(TileEntity te) {
-            return te.mcc$host instanceof LegacyBlockEntity host && host.legacy == te && !host.isRemoved() && host.level != null && host.level == of.get()
-                    && !te.isInvalid() && listed(te);
+            if (te.mcc$host == null || te.mcc$host.isRemoved() || te.mcc$host.getLevel() == null || te.mcc$host.getLevel() != of.get()) return false;
+            return (!(te.mcc$host instanceof LegacyBlockEntity host) || host.legacy == te) && !te.isInvalid() && listed(te);
         }
 
         @Override
         public void list(TileEntity te, boolean on) {
             te.mcc$modTicked = on;
             te.mcc$unlisted = !on;
-            if (te.mcc$host instanceof LegacyBlockEntity host) host.mcc$tickingChanged();
+            if (te.mcc$host instanceof LegacyBlockEntity host) {
+                host.mcc$tickingChanged();
+            } else if (te.mcc$host != null) { // one of the game's: its chunk ticks it
+                if (on) org.kylebeep.legacyconnector.core.StoppedTickers.resume(te.mcc$host.getLevel(), te.mcc$host);
+                else org.kylebeep.legacyconnector.core.StoppedTickers.stop(te.mcc$host);
+                org.kylebeep.legacyconnector.core.GameTiles.changed();
+            }
         }
     }
 

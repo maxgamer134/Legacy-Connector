@@ -55,6 +55,19 @@ public abstract class ClientChunkCacheFarChunksMixin implements FarChunks.Keeper
         if (!storage.inRange(pos.x, pos.z)) legacyconnector$release(pos.toLong());
     }
 
+    @Override
+    public boolean legacyconnector$forEachChunk(Consumer<LevelChunk> out) {
+        if ((Object) this.getClass() != ClientChunkCache.class) return false;
+        ClientChunkCache.Storage s = storage;
+        for (int i = 0; i < s.chunks.length(); i++) {
+            LevelChunk chunk = s.chunks.get(i);
+            // one the square has moved away from waits for its slot to be used again
+            if (chunk != null && s.inRange(chunk.getPos().x, chunk.getPos().z)) out.accept(chunk);
+        }
+        legacyconnector$far.values().forEach(out);
+        return true;
+    }
+
     @Unique
     private void legacyconnector$release(long pos) {
         LevelChunk chunk = legacyconnector$far.remove(pos);
