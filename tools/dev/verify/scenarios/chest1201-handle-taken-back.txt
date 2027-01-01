@@ -1,11 +1,15 @@
-# 1.20.1: Forge kept the handler a chest had given in its private field chestHandler. Xiaoxiang Cultivation locks a sect's treasury chest so: it reads the
-# field, ends the handle it finds there and puts one of its own in. A pipe that had asked before kept a working handle and could go on emptying the chest.
+# 1.20.1: Forge kept the handler a chest had given in its private field chestHandler. Xiaoxiang Cultivation has a method that locks a chest so: it
+# reads the field, ends the handle it finds there and puts one of its own in (its version here never calls it itself, the scene does). Without the repair the
+# field was empty: a pipe that had asked one of Quark's chests before kept a working handle and could go on emptying it. The game's own chest ended its
+# handle in any case.
 failures: all
 world: minecraft:flat
 mods: 1.20.1 xiaoxiang_cultivation-0.3.377
+mods: 1.20.1 Zeta-1.0-30
+mods: 1.20.1 Quark-4.0-462
 wait 40
 js nuOn=function(f){var o={r:'none'};server.executeBlocking(function(){try{o.r=f(server.getPlayerList().getPlayers().get(0));}catch(e){o.r='FAILED '+e;}});return ''+o.r;}; 'nuOn'
-expect ^LOADED true$ :: 'LOADED '+Java.type('net.neoforged.fml.ModList').get().isLoaded('xiaoxiang_cultivation')
+expect ^LOADED true true$ :: 'LOADED '+Java.type('net.neoforged.fml.ModList').get().isLoaded('xiaoxiang_cultivation')+' '+Java.type('net.neoforged.fml.ModList').get().isLoaded('quark')
 js var NUt0=server.overworld().getGameTime(); 'noted'
 wait 20
 expect ^AWAKE true$ :: 'AWAKE '+(!server.tickRateManager().isFrozen()&&server.overworld().getGameTime()>NUt0)
@@ -18,15 +22,23 @@ cmd /fill -6 148 -6 6 148 6 minecraft:smooth_stone
 cmd /fill -6 149 -6 6 153 6 minecraft:air
 cmd /tp @s 0.5 149 0.5 0 35
 cmd /setblock 0 149 3 minecraft:chest[facing=north]{Items:[{Slot:0b,id:"minecraft:diamond",count:9}]}
+cmd /setblock 2 149 3 quark:bamboo_chest[facing=north]{Items:[{Slot:0b,id:"minecraft:emerald",count:7}]}
 wait 10
-js nuAsk=function(p){return Java.type('legacyconnector.v1_20_1.Caps1201').getCapability(p.serverLevel().getBlockEntity(new (Java.type('net.minecraft.core.BlockPos'))(0,149,3)),Java.type('legacyconnector.v1_20_1.net.minecraftforge.common.capabilities.ForgeCapabilities').ITEM_HANDLER);}; 'nuAsk'
-js nuPipe=null; 'pipe'
+js nuAt=function(p,x){return p.serverLevel().getBlockEntity(new (Java.type('net.minecraft.core.BlockPos'))(x,149,3));}; nuAsk=function(p,x){return Java.type('legacyconnector.v1_20_1.Caps1201').getCapability(nuAt(p,x),Java.type('legacyconnector.v1_20_1.net.minecraftforge.common.capabilities.ForgeCapabilities').ITEM_HANDLER);}; 'nuAsk'
+js nuPipe={}; 'pipes'
 # what a pipe does: asks once and keeps the handle
-expect ^ASKED true 9$ :: nuOn(function(p){if(nuPipe==null)nuPipe=nuAsk(p);return 'ASKED '+nuPipe.isPresent()+' '+nuPipe.orElse(null).getStackInSlot(0).getCount();})
-js nuOn(function(p){Java.type('com.xiaoxiang.cultivation.event.SectTreasuryHandler').lockTreasuryAutomation(p.serverLevel().getBlockEntity(new (Java.type('net.minecraft.core.BlockPos'))(0,149,3)));return 'locked';})
-expect ^PIPE false$ :: 'PIPE '+nuPipe.isPresent()
+js nuFirst=function(x){return nuOn(function(p){if(!nuPipe[x])nuPipe[x]=nuAsk(p,x);return 'ASKED '+nuPipe[x].isPresent()+' '+nuPipe[x].orElse(null).getStackInSlot(0).getCount();});}; 'nuFirst'
+expect ^ASKED true 9$ :: nuFirst(0)
+expect ^ASKED true 7$ :: nuFirst(2)
+js nuOn(function(p){[0,2].forEach(function(x){Java.type('com.xiaoxiang.cultivation.event.SectTreasuryHandler').lockTreasuryAutomation(nuAt(p,x));});return 'locked';})
+expect ^GAME'S PIPE false$ :: "GAME'S PIPE "+nuPipe[0].isPresent()
+expect ^QUARK'S PIPE false$ :: "QUARK'S PIPE "+nuPipe[2].isPresent()
 # who asks now gets the mod's own handle, which gives nothing out
-expect ^NOW true locked true gives 0$ :: nuOn(function(p){var h=nuAsk(p),i=h.orElse(null);return 'NOW '+h.isPresent()+' locked '+(String(i.getClass().getName()).indexOf('Locked')>=0)+' gives '+i.extractItem(0,1,true).getCount();})
-expect ^CHEST 9$ :: nuOn(function(p){return 'CHEST '+p.serverLevel().getBlockEntity(new (Java.type('net.minecraft.core.BlockPos'))(0,149,3)).getItem(0).getCount();})
+js nuNow=function(x){return nuOn(function(p){var h=nuAsk(p,x),i=h.orElse(null);return 'NOW '+h.isPresent()+' locked '+(String(i.getClass().getName()).indexOf('Locked')>=0)+' gives '+i.extractItem(0,1,true).getCount();});}; 'nuNow'
+expect ^NOW true locked true gives 0$ :: nuNow(0)
+expect ^NOW true locked true gives 0$ :: nuNow(2)
+expect ^CHESTS 9 7$ :: nuOn(function(p){return 'CHESTS '+nuAt(p,0).getItem(0).getCount()+' '+nuAt(p,2).getItem(0).getCount();})
+cmd /tp @s 1.5 149 0.5 0 35
+wait 10
 logabsent Failed to lock Treasury item-handler automation
 shot chest
