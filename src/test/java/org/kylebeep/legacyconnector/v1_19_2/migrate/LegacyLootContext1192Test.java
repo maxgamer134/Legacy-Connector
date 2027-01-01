@@ -39,4 +39,38 @@ class LegacyLootContext1192Test {
         builder.withParameter(origin, net.minecraft.world.phys.Vec3.ZERO);
         assertEquals(net.minecraft.world.phys.Vec3.ZERO, builder.getParameter(origin));
     }
+
+    private static LegacyLootContext1192 context() {
+        return new LegacyLootContext1192(RandomSource.create(1), 0f, null, null, null, new java.util.IdentityHashMap<>(), new java.util.HashMap<>());
+    }
+
+    /** Up to 1.19.2 the consumer form rolled the table alone: a global loot modifier that adds a table's items with it must not be asked again. */
+    @Test
+    void theConsumerFormRunsNoLootModifiers() {
+        var table = net.minecraft.world.level.storage.loot.LootTable.lootTable().withPool(net.minecraft.world.level.storage.loot.LootPool.lootPool()
+                .add(net.minecraft.world.level.storage.loot.entries.LootItem.lootTableItem(net.minecraft.world.item.Items.STONE).apply(
+                        net.minecraft.world.level.storage.loot.functions.SetItemCountFunction.setCount(
+                                net.minecraft.world.level.storage.loot.providers.number.ConstantValue.exactly(130))))).build();
+        table.setLootTableId(net.minecraft.resources.ResourceLocation.parse("loottest:stone"));
+        var context = context();
+        var counts = new java.util.ArrayList<Integer>();
+        Loot1192.unmodifiedItems(table, context, stack -> counts.add(stack.getCount()));
+        assertEquals(List.of(64, 64, 2), counts);
+        assertEquals(net.neoforged.neoforge.common.loot.LootTableIdCondition.UNKNOWN_LOOT_TABLE, context.getQueriedLootTableId());
+    }
+
+    /** Filling a container ran them: the table's name is given to the context just before the modifiers are asked (there are none in this test). */
+    @Test
+    void fillingAContainerRunsTheLootModifiers() {
+        var table = net.minecraft.world.level.storage.loot.LootTable.lootTable().build();
+        var id = net.minecraft.resources.ResourceLocation.parse("loottest:chest");
+        table.setLootTableId(id);
+        var context = context();
+        try {
+            Loot1192.fill(table, new net.minecraft.world.SimpleContainer(9), context);
+        } catch (IllegalStateException noModifiersLoaded) {
+            // no server, so no modifiers to run
+        }
+        assertEquals(id, context.getQueriedLootTableId());
+    }
 }

@@ -209,13 +209,23 @@ public final class Loot1192 {
     }
 
     /**
+     * {@code table.getRandomItems(context, output)} up to 1.19.2: the table's own items in stacks of their maximum size, without the global loot modifiers
+     * (Forge ran those in {@code getRandomItems(context)} only). NeoForge 1.21.1 runs them in this form too: a modifier that adds the items of another
+     * table this way ran itself again until the stack was full, and a mod's own roll got every modifier's items.
+     */
+    public static void unmodifiedItems(net.minecraft.world.level.storage.loot.LootTable table, net.minecraft.world.level.storage.loot.LootContext context,
+            java.util.function.Consumer<ItemStack> output) {
+        table.getRandomItemsRaw(context, org.kylebeep.legacyconnector.v1_16_5.migrate.Loot1165.createStackSplitter(output));
+    }
+
+    /**
      * {@code table.fill(container, context)}: 1.20 fills from parameters and a seed; this keeps the old body over the context (the rolled stacks are
-     * split and spread over the shuffled empty slots).
+     * split and spread over the shuffled empty slots). It rolled with {@code getRandomItems(context)}, which runs the global loot modifiers.
      */
     public static void fill(net.minecraft.world.level.storage.loot.LootTable table, net.minecraft.world.Container container,
             net.minecraft.world.level.storage.loot.LootContext context) {
         it.unimi.dsi.fastutil.objects.ObjectArrayList<ItemStack> items = new it.unimi.dsi.fastutil.objects.ObjectArrayList<>();
-        table.getRandomItemsRaw(context, net.minecraft.world.level.storage.loot.LootTable.createStackSplitter(context.getLevel(), items::add));
+        table.getRandomItems(context, items::add);
         net.minecraft.util.RandomSource random = context.getRandom();
         it.unimi.dsi.fastutil.objects.ObjectArrayList<Integer> slots = new it.unimi.dsi.fastutil.objects.ObjectArrayList<>();
         for (int i = 0; i < container.getContainerSize(); i++) if (container.getItem(i).isEmpty()) slots.add(i);

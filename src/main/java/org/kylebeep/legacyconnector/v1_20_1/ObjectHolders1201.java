@@ -13,6 +13,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.neoforged.fml.ModList;
 import org.kylebeep.legacyconnector.core.StaticFields;
 import org.kylebeep.legacyconnector.util.Declared;
+import org.kylebeep.legacyconnector.v1_18_2.world.structure.StructureFeature1182;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -143,9 +144,9 @@ public final class ObjectHolders1201 {
             // Forge 36's surface builders: a biome made at the biome event names its builder from such a field; the game's own were in that registry too
             value = org.kylebeep.legacyconnector.v1_16_5.world.SurfaceBuilders1165.get(h.key.toString());
         } else {
-            Registry<?> registry = registryOf(h);
-            if (registry == null || !org.kylebeep.legacyconnector.core.host.HostRegistries.has(registry, h.key)) return false;
-            value = registry.get(h.key);
+            value = entry(registryOf(h), h.key);
+            // up to Forge 31 a structure was an entry of the feature registry, and a holder of one was filled after that registry's event
+            if (value == null && h.registry.isEmpty() && StructureFeature1182.class.isAssignableFrom(h.field.getType())) value = entry(BuiltInRegistries.FEATURE, h.key);
         }
         if (value == null || !h.field.getType().isInstance(value)) return false;
         try {
@@ -156,6 +157,12 @@ public final class ObjectHolders1201 {
             LOG.warn("Cannot inject {} into {}: {}", h.key, h.field, e.toString());
             return true;
         }
+    }
+
+    /** What a mod registered as {@code key}, or null; a structure filed as a feature is the structure itself, not the entry that stands for it. */
+    private static Object entry(Registry<?> registry, ResourceLocation key) {
+        if (registry == null || !org.kylebeep.legacyconnector.core.host.HostRegistries.has(registry, key)) return null;
+        return org.kylebeep.legacyconnector.v1_15_2.migrate.LegacyStructures1152.unwrap(registry.get(key));
     }
 
     /** Biomes are data on 1.21.1 (no built-in registry): a holder of Forge's biome registry, named or picked by the field's type (a mod's own biome class too). */
@@ -305,12 +312,17 @@ public final class ObjectHolders1201 {
             m.put(net.minecraft.world.entity.schedule.Schedule.class, BuiltInRegistries.SCHEDULE);
             m.put(net.minecraft.world.entity.schedule.Activity.class, BuiltInRegistries.ACTIVITY);
             m.put(net.minecraft.world.level.levelgen.carver.WorldCarver.class, BuiltInRegistries.CARVER);
+            // before the features, whose class it extends: Forge 36 to 40 had a registry of structures, the structure types of 1.21.1 (Registry1182)
+            m.put(StructureFeature1182.class, BuiltInRegistries.STRUCTURE_TYPE);
             m.put(net.minecraft.world.level.levelgen.feature.Feature.class, BuiltInRegistries.FEATURE);
             m.put(net.minecraft.world.level.chunk.status.ChunkStatus.class, BuiltInRegistries.CHUNK_STATUS);
             m.put(net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProviderType.class, BuiltInRegistries.BLOCKSTATE_PROVIDER_TYPE);
             m.put(net.minecraft.world.level.levelgen.feature.foliageplacers.FoliagePlacerType.class, BuiltInRegistries.FOLIAGE_PLACER_TYPE);
             m.put(net.minecraft.world.level.levelgen.feature.treedecorators.TreeDecoratorType.class, BuiltInRegistries.TREE_DECORATOR_TYPE);
             m.put(net.minecraft.world.level.levelgen.feature.trunkplacers.TrunkPlacerType.class, BuiltInRegistries.TRUNK_PLACER_TYPE);
+            // Forge's DataSerializerEntry up to 1.19.2 (its class is the serializer's own here): an entity class reads its serializer from such a field
+            // when it is first used, and an empty one fails the class for good
+            m.put(net.minecraft.network.syncher.EntityDataSerializer.class, net.neoforged.neoforge.registries.NeoForgeRegistries.ENTITY_DATA_SERIALIZERS);
             // the layer's registries for Forge 36/37's decorators and block placer types (no 1.21.1 registry): a 1.16 mod's holder of its own
             // decorator ({@code @ObjectHolder("mod:name") Placement}) names no registry either
             layerRegistry(m, "org.kylebeep.legacyconnector.v1_17_1.world.FeatureDecorator1171", "decorator_1171");
