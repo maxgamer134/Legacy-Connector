@@ -184,7 +184,7 @@ public final class PixelTransfer {
         }
     }
 
-    private static final int GL_BITMAP = 0x1A00;
+    private static final int GL_BITMAP = 0x1A00, GL_HALF_FLOAT = 0x140B;
 
     /** The widths of a packed type's fields from the highest bit down, or null for a type with one value to a component. */
     private static int[] packed(int type) {
@@ -211,7 +211,7 @@ public final class PixelTransfer {
     private static int size(int type) {
         return switch (type) {
             case GL11.GL_UNSIGNED_BYTE, GL11.GL_BYTE, GL12.GL_UNSIGNED_BYTE_3_3_2, GL12.GL_UNSIGNED_BYTE_2_3_3_REV -> 1;
-            case GL11.GL_UNSIGNED_SHORT, GL11.GL_SHORT, GL12.GL_UNSIGNED_SHORT_5_6_5, GL12.GL_UNSIGNED_SHORT_5_6_5_REV, GL12.GL_UNSIGNED_SHORT_4_4_4_4,
+            case GL11.GL_UNSIGNED_SHORT, GL11.GL_SHORT, GL_HALF_FLOAT, GL12.GL_UNSIGNED_SHORT_5_6_5, GL12.GL_UNSIGNED_SHORT_5_6_5_REV, GL12.GL_UNSIGNED_SHORT_4_4_4_4,
                     GL12.GL_UNSIGNED_SHORT_4_4_4_4_REV, GL12.GL_UNSIGNED_SHORT_5_5_5_1, GL12.GL_UNSIGNED_SHORT_1_5_5_5_REV -> 2;
             case GL11.GL_UNSIGNED_INT, GL11.GL_INT, GL11.GL_FLOAT, GL12.GL_UNSIGNED_INT_8_8_8_8, GL12.GL_UNSIGNED_INT_8_8_8_8_REV,
                     GL12.GL_UNSIGNED_INT_10_10_10_2, GL12.GL_UNSIGNED_INT_2_10_10_10_REV -> 4;
@@ -236,11 +236,36 @@ public final class PixelTransfer {
         };
     }
 
+    /** How many bytes of memory an image takes, from the first row skipped to its last pixel; 0 for a combination GL does not have. */
+    public static long length(int width, int height, int format, int type, Store store) {
+        int[] to = components(format);
+        int size = size(type);
+        if (to == null || size == 0 || width <= 0 || height <= 0) return 0;
+        long pixel = packed(type) != null ? size : (long) size * to.length;
+        long row = (store.rowLength > 0 ? store.rowLength : width) * pixel;
+        row = (row + store.alignment - 1) / store.alignment * store.alignment;
+        return (store.skipRows + height - 1) * row + (store.skipPixels + width) * pixel;
+    }
+
     /**
      * The pixels from the bottom row up as four floats each, after the transfer; null for a combination GL does not have or a buffer that is too short.
      * {@code data} is read from its position in the machine's byte order.
      */
     public static float[] read(ByteBuffer data, int width, int height, int format, int type, Store store) {
+        return read(data, width, height, format, type, store, true);
+    }
+
+    /** With {@code clamped} false the values stay as they are while no transfer is set: a float texture keeps what lies outside 0 to 1. */
+    public static float[] read(ByteBuffer data, int width, int height, int format, int type, Store store, boolean clamped) {
+        return read(data, width, height, format, type, store, clamped, true);
+    }
+
+    /** The pixels as they are, without a transfer. */
+    public static float[] plain(ByteBuffer data, int width, int height, int format, int type, Store store) {
+        return read(data, width, height, format, type, store, false, false);
+    }
+
+    private static float[] read(ByteBuffer data, int width, int height, int format, int type, Store store, boolean clamped, boolean transfer) {
         int[] to = components(format);
         boolean bits = type == GL_BITMAP, index = format == GL11.GL_COLOR_INDEX || format == GL11.GL_STENCIL_INDEX;
         int size = bits ? 1 : size(type);
@@ -282,7 +307,7 @@ public final class PixelTransfer {
                         else out[o + to[c]] = v;
                     }
                 }
-                finish(out, o, format);
+                if (transfer && (clamped || index || format == GL11.GL_DEPTH_COMPONENT || active())) finish(out, o, format);
             }
         }
         return out;
@@ -313,6 +338,7 @@ public final class PixelTransfer {
 
     private static float component(ByteBuffer in, int at, int type, boolean index) {
         if (type == GL11.GL_FLOAT) return in.getFloat(at);
+        if (type == GL_HALF_FLOAT) return Float.float16ToFloat(in.getShort(at));
         boolean signed = type == GL11.GL_BYTE || type == GL11.GL_SHORT || type == GL11.GL_INT;
         int size = size(type);
         long v = integer(in, at, size, signed);

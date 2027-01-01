@@ -1798,6 +1798,8 @@ public final class Forge1201Transformer {
                 if (ForwardStage.chainFrom(source).contains(ForwardStage.A1_1165)) viaCalls += Cauldron1165Pass.apply(node);
                 // 1.16.5: the player was the listener of its open menu itself
                 if (ForwardStage.chainFrom(source).contains(ForwardStage.A1_1165)) viaCalls += PlayerListener1165Pass.apply(node);
+                // 1.16.5: textures of formats, modes and parameters the core profile does not have
+                if (ForwardStage.chainFrom(source).contains(ForwardStage.A1_1165)) viaCalls += OldTextures1165Pass.apply(node);
                 // 1.16.5: a raw OpenGL call the core profile does not have and no row routes is skipped (LWJGL aborted the JVM at it)
                 if (ForwardStage.chainFrom(source).contains(ForwardStage.A1_1165)) viaCalls += GlRemoved1165Pass.apply(node);
                 // 1.16.5: GameType.NOT_SET (null since 1.17) as the key of a map put: an EnumMap leaves the entry out instead of throwing

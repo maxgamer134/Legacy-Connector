@@ -41,7 +41,8 @@ class BoundTextureCallsTest {
                 for (var insn : m.instructions) {
                     if (!(insn instanceof MethodInsnNode call)) continue;
                     if (call.name.equals("mcc$bindForGl") || call.name.equals("_bindTexture")) bound = true;
-                    boolean gl = call.owner.startsWith("org/lwjgl/opengl/") || call.owner.equals(SHIM + "GL11Guard") && type.equals("GL11");
+                    boolean gl = call.owner.startsWith("org/lwjgl/opengl/") || call.owner.equals("org/kylebeep/legacyconnector/core/glsl/OldGlTextures")
+                            || call.owner.equals(SHIM + "GL11Guard") && type.equals("GL11");
                     if (!gl || !CALLS.contains(call.name)) continue;
                     seen.add(call.name);
                     // the ones GL11 hides, for its own class: it binds before it calls them

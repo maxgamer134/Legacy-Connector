@@ -1102,6 +1102,7 @@
     "LegacyCameraPickMixin",
     "LegacyCameraHudMixin",
     "GlStateManagerClearMixin",
+    "GlStateManagerOldTexturesMixin",
     "Am2PlayerModelMixin",
     "ClientLevelSkyColorMixin", "ClientLevelOwnClockMixin", "FogRendererVoidFactorMixin",
     "ClientLevelDimensionSky1144Mixin",
