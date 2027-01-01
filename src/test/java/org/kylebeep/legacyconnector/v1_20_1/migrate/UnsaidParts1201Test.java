@@ -218,6 +218,37 @@ class UnsaidParts1201Test {
     }
 
     @Test
+    @SuppressWarnings("unchecked")
+    void norForAModThatComparesTheWholeTag() {
+        var asked = new mezz.jei.api.ingredients.subtypes.ISubtypeInterpreter[1];
+        var registration = (mezz.jei.api.registration.ISubtypeRegistration) java.lang.reflect.Proxy.newProxyInstance(getClass().getClassLoader(),
+                new Class<?>[] {mezz.jei.api.registration.ISubtypeRegistration.class}, (proxy, method, args) -> {
+                    asked[0] = (mezz.jei.api.ingredients.subtypes.ISubtypeInterpreter<?>) args[args.length - 1];
+                    return null;
+                });
+        JeiCompat.useNbtForSubtypes(registration, new Item[] {Items.PAPER});
+        mezz.jei.api.ingredients.subtypes.ISubtypeInterpreter<ItemStack> byTag = asked[0];
+
+        ItemStack plain = new ItemStack(Items.PAPER), own = new ItemStack(Items.PAPER);
+        CompoundTag data = new CompoundTag();
+        data.putString("item", "minecraft:stone");
+        own.set(DataComponents.CUSTOM_DATA, CustomData.of(data));
+        for (ItemStack of : List.of(plain, own)) {
+            ItemStack sized = of.copy(), waiting = of.copy();
+            sized.set(DataComponents.MAX_STACK_SIZE, 16);
+            CompoundTag part = new CompoundTag(), with = of == own ? data.copy() : new CompoundTag();
+            part.putInt("minecraft:max_stack_size", 16);
+            with.put(KEY, part);
+            waiting.set(DataComponents.CUSTOM_DATA, CustomData.of(with)); // as an item comes back from an older release
+            for (ItemStack changed : List.of(sized, waiting)) {
+                assertEquals(byTag.getSubtypeData(of, null), byTag.getSubtypeData(changed, null));
+                assertEquals(byTag.getLegacyStringSubtypeInfo(of, null), byTag.getLegacyStringSubtypeInfo(changed, null));
+            }
+        }
+        assertNotEquals(byTag.getSubtypeData(plain, null), byTag.getSubtypeData(own, null), "the mod's own data still does");
+    }
+
+    @Test
     void anIngredientWithTagsAsksForNoneOfThem() {
         ItemStack s = samples().get("stack size");
         assertTrue(MiddleCompat.areShareTagsEqual(s, new ItemStack(Items.PAPER)));
