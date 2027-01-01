@@ -364,6 +364,10 @@ def run_all(plan, scs, play=None, clock=time.monotonic):
             for n in names:
                 rows[n]["problems"] = [str(e) or type(e).__name__]
                 publish(report(n, rows[n]["problems"], [], []) + "\n")
+        for n in names:  # the worlds of the run, for a run of another build
+            saves = os.path.join(ROOT, "run-verify-client", n, "saves")
+            if os.path.isdir(saves):
+                shutil.copytree(saves, os.path.join(ROOT, "build", "ci-worlds", n), dirs_exist_ok=True)
         if len(plan) > 1:  # room for the next client, and none of its mods can come from here
             for path in [jar_folder(names)] + [os.path.join(ROOT, "run-verify-client", n) for n in names]:
                 shutil.rmtree(path, ignore_errors=True)
@@ -418,6 +422,15 @@ def run(names, scs, limit=RUN_TIMEOUT):
     for key in ("VERIFY_EXTRA", "VERIFY_KEEP_SAVES", "VERIFY_CLIENT_DIR", "VERIFY_CLIENT_GRADLE", "VERIFY_NO_GROUP", "LAUNCH_FILE"):
         os.environ.pop(key, None)
     settings.update(name_tables(manifest(names[0])))
+    handed = os.path.join(HERE, "handed-worlds.tsv")  # scenario, run, scenario there, world there: the world this one starts in
+    for row in open(handed, encoding="utf-8").read().splitlines() if os.path.isfile(handed) else []:
+        n, number, there, world = row.split("\t")
+        if n in names:
+            came = [at for at, _, _ in os.walk(os.path.join(ROOT, "build", "came", number)) if at.replace(os.sep, "/").endswith("/" + there + "/" + world)]
+            if len(came) != 1:
+                raise SystemExit("the world %s of %s did not come: %s" % (world, there, came))
+            shutil.copytree(came[0], os.path.join(ROOT, "run-verify-client", n, "saves", "restarts"))
+            settings["VERIFY_KEEP_SAVES"] = settings["VERIFY_NO_GROUP"] = "1"
     env = dict(os.environ, **settings)
     suite_jars.download(manifest(names[0]), jars)
     client.JAR_ROOT, client.SEARCH = ROOT, [jars]

@@ -1,0 +1,44 @@
+# A world that the released 0.6.3 made with covers of ForgeMultipart (covers1122-063-twice), opened by this build.
+# judge: the same two covers on the floor in every picture.
+mods: 1.12.2 ForgeMultipart-1.12.2-2.6.2.83-universal
+mods: 1.12.2 CodeChickenLib-1.12.2-3.2.3.358-universal
+world: minecraft:flat
+failures: all
+wait 100
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/covers-saved.js").normalize().toAbsolutePath())); msOld=false; "loaded"
+expect ^came true$ :: "came "+(msOn(function(p){return p.getPersistentData().getString("ms0")})!=="")
+js msNow=msSame(0)
+expect ^the same 1 parts ccmb:mcr_ :: msNow
+js msNow=msClient(0)
+expect ^client 1 parts ccmb:mcr_ :: msNow
+js msNow=msDisk(0)
+expect ^disk \{.*id:"?ccmp:saved_multipart :: msNow
+js msNow=msSame(1)
+expect ^the same 1 parts ccmb:mcr_ :: msNow
+js msNow=msClient(1)
+expect ^client 1 parts ccmb:mcr_ :: msNow
+js msNow=msDisk(1)
+expect ^disk \{.*id:"?ccmp:saved_multipart :: msNow
+cmd /clear @s
+cmd /tp @s 4.5 151 -4.5 0 35
+wait 40
+shot covers1122-from-063-twice
+restart
+wait 60
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/covers-saved.js").normalize().toAbsolutePath())); msOld=false; "loaded"
+js msNow=msSame(0)
+expect ^the same 1 parts ccmb:mcr_ :: msNow
+js msNow=msClient(0)
+expect ^client 1 parts ccmb:mcr_ :: msNow
+js msNow=msDisk(0)
+expect ^disk \{.*id:"?ccmp:saved_multipart :: msNow
+js msNow=msSame(1)
+expect ^the same 1 parts ccmb:mcr_ :: msNow
+js msNow=msClient(1)
+expect ^client 1 parts ccmb:mcr_ :: msNow
+js msNow=msDisk(1)
+expect ^disk \{.*id:"?ccmp:saved_multipart :: msNow
+cmd /clear @s
+cmd /tp @s 4.5 151 -4.5 0 35
+wait 40
+shot covers1122-from-063-twice-again
