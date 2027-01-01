@@ -1,5 +1,6 @@
 # Files of CurseForge that suites and client scenarios use and that neither Modrinth nor MCArchive has: <SHA-1> <file number> <file name there>.
 # suite_jars.py pin reads this and compares the bytes; find a number with tools/compat/fetch_curseforge.py <slug> --mc <version> --list.
+024134a01ed1d3f192f5bbf8af0f0a0060760ee6 4685300 gregtechmod-v417.56.jar
 a4c2d01f98350fe41374666db8e1419f770a1609 3051450 twilightforest-1.12.2-3.11.1021-universal.jar
 36fc3d194aa24101e49c2e6cf755e2f5f84f9c9c 2386733 OpenBlocks-1.7.10-1.6.jar
 208922b8f7983aa2a0ad21fae3459439a6a79e95 2765573 OpenModsLib-1.7.10-0.10.1.jar
