@@ -146,6 +146,7 @@ class PreviewRegionTest {
                 return null;
             }
         };
+        ((net.minecraft.core.MappedRegistry<?>) net.minecraft.core.registries.BuiltInRegistries.BLOCK).unfreeze();
         ore.mcc$modern = org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyBlockAdapter.create(ore).block();
         assertTrue(BlockBridge.toModern(ore, 0).hasBlockEntity(), "its class has tile entities");
         var region = preview();
