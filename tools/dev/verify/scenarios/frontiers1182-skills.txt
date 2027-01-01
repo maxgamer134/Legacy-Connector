@@ -4,6 +4,9 @@ failures: all
 player: real
 mods: 1.18.2 sonicraft-frontiers-1.18.2-0.1.0-early-beta
 mods: 1.18.2 geckolib-forge-1.18-3.0.57
+mods: 1.20.1 sonicraft-1.10.1-forge-1.20.1
+mods: . geckolib-neoforge-1.21.1-4.9.6
+mods: . curios-neoforge-9.6.1+1.21.1
 world: minecraft:flat
 wait 60
 expect ^LOADED true true$ :: 'LOADED '+Java.type('net.neoforged.fml.ModList').get().isLoaded('sonicraft_frontiers')+' '+Java.type('net.neoforged.fml.ModList').get().isLoaded('geckolib3')

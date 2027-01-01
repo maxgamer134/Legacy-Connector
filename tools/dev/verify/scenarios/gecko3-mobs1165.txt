@@ -1,0 +1,12 @@
+# 1.16.5 creature mods on GeckoLib 3, surveyed: every living entity type is put in front of the camera; the ones that change nothing, throw or log
+# errors are listed (docs/wiki/Development.md, "Drawing survey").
+failures: all
+mods: 1.16.5 mutantmore-1.16.5-1.0.2
+mods: 1.16.5 geckolib-forge-1.16.5-3.0.106
+world: minecraft:flat
+wait 100
+expect ^LOADED all$ :: (function(){var L=Java.type('net.neoforged.fml.ModList').get(),m=['mutantmore', 'geckolib3'].filter(function(i){return !L.isLoaded(i);});return 'LOADED '+(m.length?'without '+m.join(' '):'all');})()
+survey entities mods=mutantmore
+shot gecko3-mobs1165-end
+logabsent the renderer \S+ failed and is left out
+logabsent (Reported exception thrown|Rendering entity in world)

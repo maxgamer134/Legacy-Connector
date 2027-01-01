@@ -1,8 +1,10 @@
-# The same monsters beside today's GeckoLib 4 and EntityCulling, as in the reporter's game (#839).
+# The same monsters beside EntityCulling, as in the reporter's game (#839).
 failures: all
 mods: 1.18.2 sonicraft-frontiers-1.18.2-0.1.0-early-beta
 mods: 1.18.2 geckolib-forge-1.18-3.0.57
+mods: 1.20.1 sonicraft-1.10.1-forge-1.20.1
 mods: . geckolib-neoforge-1.21.1-4.9.6
+mods: . curios-neoforge-9.6.1+1.21.1
 mods: . entityculling-neoforge-1.12.3-mc1.21.1
 world: minecraft:flat
 wait 60
@@ -20,7 +22,7 @@ cmd /summon sonicraft_frontiers:koco 0.5 149 2.5 {NoAI:1b,Silent:1b,PersistenceR
 cmd /tp @s 0.5 149 0.5 0 20
 wait 30
 expect ^DRAWN \S+ vertices [1-9][0-9]+ (?!.*(THREW|NAN)) :: lcDrawn('sonicraft_frontiers:koco')
-shot frontiers1182-monsters-native-koco
+shot frontiers1182-monsters-culling-koco
 cmd /kill @e[type=!player]
 wait 30
 cmd /kill @e[type=!player]
@@ -29,7 +31,7 @@ cmd /summon sonicraft_frontiers:soldier_koco 0.5 149 2.5 {NoAI:1b,Silent:1b,Pers
 cmd /tp @s 0.5 149 0.5 0 20
 wait 30
 expect ^DRAWN \S+ vertices [1-9][0-9]+ (?!.*(THREW|NAN)) :: lcDrawn('sonicraft_frontiers:soldier_koco')
-shot frontiers1182-monsters-native-soldier_koco
+shot frontiers1182-monsters-culling-soldier_koco
 cmd /kill @e[type=!player]
 wait 30
 cmd /kill @e[type=!player]
@@ -38,7 +40,7 @@ cmd /summon sonicraft_frontiers:tactician_koco 0.5 149 2.5 {NoAI:1b,Silent:1b,Pe
 cmd /tp @s 0.5 149 0.5 0 20
 wait 30
 expect ^DRAWN \S+ vertices [1-9][0-9]+ (?!.*(THREW|NAN)) :: lcDrawn('sonicraft_frontiers:tactician_koco')
-shot frontiers1182-monsters-native-tactician_koco
+shot frontiers1182-monsters-culling-tactician_koco
 cmd /kill @e[type=!player]
 wait 30
 cmd /kill @e[type=!player]
@@ -47,7 +49,7 @@ cmd /summon sonicraft_frontiers:sage 0.5 149 3.0 {NoAI:1b,Silent:1b,PersistenceR
 cmd /tp @s 0.5 149 0.5 0 5
 wait 30
 expect ^DRAWN \S+ vertices [1-9][0-9]+ (?!.*(THREW|NAN)) :: lcDrawn('sonicraft_frontiers:sage')
-shot frontiers1182-monsters-native-sage
+shot frontiers1182-monsters-culling-sage
 cmd /kill @e[type=!player]
 wait 30
 cmd /kill @e[type=!player]
@@ -56,7 +58,7 @@ cmd /summon sonicraft_frontiers:soldier 0.5 149 4.5 {NoAI:1b,Silent:1b,Persisten
 cmd /tp @s 0.5 149 0.5 0 5
 wait 30
 expect ^DRAWN \S+ vertices [1-9][0-9]+ (?!.*(THREW|NAN)) :: lcDrawn('sonicraft_frontiers:soldier')
-shot frontiers1182-monsters-native-soldier
+shot frontiers1182-monsters-culling-soldier
 cmd /kill @e[type=!player]
 wait 30
 cmd /kill @e[type=!player]
@@ -65,7 +67,7 @@ cmd /summon sonicraft_frontiers:banger 0.5 149 4.5 {NoAI:1b,Silent:1b,Persistenc
 cmd /tp @s 0.5 149 0.5 0 5
 wait 30
 expect ^DRAWN \S+ vertices [1-9][0-9]+ (?!.*(THREW|NAN)) :: lcDrawn('sonicraft_frontiers:banger')
-shot frontiers1182-monsters-native-banger
+shot frontiers1182-monsters-culling-banger
 cmd /kill @e[type=!player]
 wait 30
 cmd /kill @e[type=!player]
@@ -74,7 +76,7 @@ cmd /summon sonicraft_frontiers:banger_defeated 0.5 149 4.5 {NoAI:1b,Silent:1b,P
 cmd /tp @s 0.5 149 0.5 0 5
 wait 30
 expect ^DRAWN \S+ vertices [1-9][0-9]+ (?!.*(THREW|NAN)) :: lcDrawn('sonicraft_frontiers:banger_defeated')
-shot frontiers1182-monsters-native-banger_defeated
+shot frontiers1182-monsters-culling-banger_defeated
 cmd /kill @e[type=!player]
 wait 30
 cmd /kill @e[type=!player]
@@ -83,7 +85,7 @@ cmd /summon sonicraft_frontiers:banger_pinch 0.5 149 4.5 {NoAI:1b,Silent:1b,Pers
 cmd /tp @s 0.5 149 0.5 0 5
 wait 30
 expect ^DRAWN \S+ vertices [1-9][0-9]+ (?!.*(THREW|NAN)) :: lcDrawn('sonicraft_frontiers:banger_pinch')
-shot frontiers1182-monsters-native-banger_pinch
+shot frontiers1182-monsters-culling-banger_pinch
 cmd /kill @e[type=!player]
 wait 30
 cmd /kill @e[type=!player]
@@ -92,7 +94,7 @@ cmd /summon sonicraft_frontiers:hologram_amy_rose 0.5 149 3.5 {NoAI:1b,Silent:1b
 cmd /tp @s 0.5 149 0.5 0 5
 wait 30
 expect ^DRAWN \S+ vertices [1-9][0-9]+ (?!.*(THREW|NAN)) :: lcDrawn('sonicraft_frontiers:hologram_amy_rose')
-shot frontiers1182-monsters-native-hologram_amy_rose
+shot frontiers1182-monsters-culling-hologram_amy_rose
 cmd /kill @e[type=!player]
 wait 30
 cmd /kill @e[type=!player]
@@ -101,7 +103,7 @@ cmd /tp @s 0.5 149 0.5 0 -25
 cmd /summon sonicraft_frontiers:giganto 0.5 149 90.5 {NoAI:1b,Silent:1b,Rotation:[180f,0f]}
 wait 40
 expect ^DRAWN \S+ vertices [1-9][0-9]+ (?!.*(THREW|NAN)) :: lcDrawn('sonicraft_frontiers:giganto')
-shot frontiers1182-monsters-native-giganto
+shot frontiers1182-monsters-culling-giganto
 cmd /kill @e[type=!player]
 wait 30
 cmd /tp @s 0.5 149 0.5 0 35
@@ -110,7 +112,7 @@ wait 5
 useat 0 148 3
 wait 20
 expect ^DRAWN \S+ vertices [1-9][0-9]+ (?!.*(THREW|NAN)) :: lcDrawn('sonicraft_frontiers:soldier')
-shot frontiers1182-monsters-native-from-egg
+shot frontiers1182-monsters-culling-from-egg
 cmd /kill @e[type=!player]
 wait 30
 logabsent the renderer \S+ failed and is left out
