@@ -1,0 +1,30 @@
+# SecurityCraft 1.12.2: which link of the camera's zoom breaks (securitycraft1122-zoom-beside saw 1.00 after the server set 0.4).
+# Original (the mod's bytecode): ZOOM_AMOUNT is an entity data value, 1 at first, sent to the clients like any other. The zoom keys change it on the
+# client by 0.1 (CameraController.zoomIn: max(zoom - 0.1, 0.1), zoomOut: min(zoom + 0.1, 1.4)). EntityRendererMixin puts getZoomAmount() in the place of
+# the 1.0F of EntityRenderer.updateFovModifierHand, which goes half the way to it each tick.
+# The LINKS lines pass with any numbers: they are read from the log.
+mods: 1.12.2 [1.12.2] SecurityCraft
+mods: . sodium-neoforge-0.8.15
+mods: . ImmediatelyFast-NeoForge-1.6.15
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /time set noon
+cmd /fill -6 148 -6 26 148 20 minecraft:stone
+cmd /tp @s 0.5 149 0.5 0 0
+wait 40
+cmd /fill 16 149 -4 24 152 -4 minecraft:stone
+cmd /setblock 20 149 8 minecraft:chest[facing=north]
+expect ^mounted$ :: (function(){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var EB=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122'),p=server.getPlayerList().getPlayers().get(0);var LB=Java.type('legacyconnector.v1_12_2.net.minecraft.block.Block');var W=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122');var LBP=Java.type('legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos');var w=W.wrap(p.serverLevel()),cam=LB.getBlockFromName('securitycraft:security_camera'),cp=new LBP(20,151,-3);w.setBlockState(cp,cam.getStateFromMeta(3),3);w.getTileEntity(cp).setOwner(p.getUUID().toString(),p.getName().getString());cam.mountCamera(w,20,151,-3,EB.wrap(p));return 'mounted';}catch(e){return 'error '+e;}}})).get();})()
+expect within 20 ^VIEW SecurityCamera zoom 1\.00$ :: (function(){var out='not run';mc.executeBlocking(function(){try{var G=Java.type('net.minecraft.client.renderer.GameRenderer').class.getDeclaredField('fov');G.setAccessible(true);var c=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122').wrap(mc.getCameraEntity());out='VIEW '+c.getClass().getSimpleName()+' zoom '+G.getFloat(mc.gameRenderer).toFixed(2);}catch(e){out='error '+e;}});return out;})()
+wait 40
+shot securitycraft1122-zoom-beside-far
+js lcEB=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122'); lcSrv=function(){var r='?';server.executeBlocking(function(){try{var m=server.getPlayerList().getPlayers().get(0).getCamera(),c=lcEB.wrap(m);r=m.getClass().getSimpleName()+'#'+m.getId()+' '+c.getZoomAmount().toFixed(2)+' ticks '+m.tickCount+' dirty '+c.getDataManager().isDirty();}catch(e){r='error '+e;}});return r;}; lcCli=function(){var r='?';mc.executeBlocking(function(){try{var m=mc.getCameraEntity(),c=lcEB.wrap(m),L=Java.type('legacyconnector.v1_12_2.net.minecraft.client.Minecraft').getMinecraft(),G=Java.type('net.minecraft.client.renderer.GameRenderer').class.getDeclaredField('fov'),h=[],ms=Java.type('legacyconnector.v1_12_2.net.minecraft.client.renderer.EntityRenderer').class.getDeclaredMethods();G.setAccessible(true);for(var i=0;i<ms.length;i++)if(/securitycraft|constant/i.test(ms[i].getName()))h.push(ms[i].getName());r=m.getClass().getSimpleName()+'#'+m.getId()+' '+c.getZoomAmount().toFixed(2)+' ticks '+m.tickCount+' oldview '+L.getRenderViewEntity().getClass().getSimpleName()+' step '+Java.type('org.kylebeep.legacyconnector.v1_12_2.client.SecondView1122').tickFov(1.0,-1.0).toFixed(3)+' fov '+G.getFloat(mc.gameRenderer).toFixed(3)+' hooks ['+h.join(',')+']';}catch(e){r='error '+e;}});return r;}; 'helpers'
+expect ^LINKS :: "LINKS before server "+lcSrv()+" client "+lcCli()
+expect ^zoomed SecurityCamera$ :: (function(){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var EB=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122'),p=server.getPlayerList().getPlayers().get(0);var c=EB.wrap(p.getCamera());c.setZoomAmount(0.4);return 'zoomed '+c.getClass().getSimpleName();}catch(e){return 'error '+e;}}})).get();})()
+wait 60
+expect ^LINKS :: "LINKS server-set server "+lcSrv()+" client "+lcCli()
+js mc.executeBlocking(function(){var c=lcEB.wrap(mc.getCameraEntity()),K=Java.type('net.geforcemods.securitycraft.entity.camera.CameraController');c.setZoomAmount(1.0);for(var i=0;i<6;i++)K.zoomIn(c);}); 'zoomed in by the key six times'
+wait 20
+expect ^LINKS :: "LINKS key server "+lcSrv()+" client "+lcCli()
+shot securitycraft1122-zoom-links-near
+expect within 10 ^VIEW SecurityCamera zoom 0\.40$ :: (function(){var out='not run';mc.executeBlocking(function(){try{var G=Java.type('net.minecraft.client.renderer.GameRenderer').class.getDeclaredField('fov');G.setAccessible(true);var c=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122').wrap(mc.getCameraEntity());out='VIEW '+c.getClass().getSimpleName()+' zoom '+G.getFloat(mc.gameRenderer).toFixed(2);}catch(e){out='error '+e;}});return out;})()
