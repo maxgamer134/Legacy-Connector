@@ -130,6 +130,33 @@ class TradedNamesTest {
         assertEquals(chunk.getList("sections", 10), UnitWorlds.chunk(chunk.copy(), state).getList("sections", 10));
     }
 
+    /** Two subtypes of one item that 0.6.3 gave one name: the first listed is the one it registered, whichever number that has. */
+    @Test
+    void ofTwoSubtypesWithOneNameTheFirstListedCounts() throws Exception {
+        String loamy = "N:\"Tools:dirt\"", coarse = "N:\"Tools:dirt\",M:8";
+        CompoundTag now = names("{K:\"minecraft:stick\"," + loamy + "},{K:\"minecraft:bone\"," + coarse + "}", "");
+        CompoundTag coarseFirst = names("{K:\"minecraft:stick\"," + coarse + "},{K:\"minecraft:stick\"," + loamy + "}", "");
+        CompoundTag loamyFirst = names("{K:\"minecraft:stick\"," + loamy + "},{K:\"minecraft:stick\"," + coarse + "}", "");
+        assertEquals(Map.of("item minecraft:stick", "1.7.10 8 0 Tools:dirt"), TradedNames.find(saved(coarseFirst), now));
+        assertEquals(Map.of(), TradedNames.find(saved(loamyFirst), now));
+        assertEquals(Map.of(), TradedNames.find(saved(now), now), "a world made with today's names");
+        // and when today's first name is the coarse one's
+        CompoundTag other = names("{K:\"minecraft:stick\"," + coarse + "},{K:\"minecraft:bone\"," + loamy + "}", "");
+        assertEquals(Map.of(), TradedNames.find(saved(coarseFirst), other));
+        assertEquals(Map.of("item minecraft:stick", "1.7.10 0 0 Tools:dirt"), TradedNames.find(saved(loamyFirst), other));
+        assertEquals(chunk("minecraft:air", "minecraft:air", "minecraft:bone", "minecraft:bone", 1),
+                UnitWorlds.chunk(chunk("minecraft:air", "minecraft:air", "minecraft:stick", "minecraft:bone", -1), open(coarseFirst, now, 0)));
+    }
+
+    /** Two items with one name, or two subtypes of a block: the list does not say which was first, so the name stays. */
+    @Test
+    void twoOwnersWhoseOrderIsNotKnownAreLeftAlone() throws Exception {
+        CompoundTag now = now();
+        assertEquals(Map.of(), TradedNames.find(saved(names("{K:\"minecraft:stick\"," + HEAD + "},{K:\"minecraft:stick\"," + ROD + "}", "")), now));
+        assertEquals(Map.of(), TradedNames.find(saved(names("{K:\"minecraft:stick\"," + HEAD + "},{K:\"minecraft:stick\",N:\"Tools:axe head\",M:8},{K:\"minecraft:stick\"," + ROD + "}", "")), now));
+        assertEquals(Map.of(), TradedNames.find(saved(names("", "{K:\"minecraft:stone\"," + CRYSTAL + "},{K:\"minecraft:stone\",N:\"Tools:crystal\",M:3}")), now));
+    }
+
     /** Later starts: level.dat has today's names then, chunks nobody visited are still of the first era, and what they held is asked of today's list each time. */
     @Test
     void chunksNobodyVisitedAreChangedOnALaterStart() throws Exception {
