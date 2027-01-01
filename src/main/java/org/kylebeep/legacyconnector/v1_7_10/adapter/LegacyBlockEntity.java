@@ -99,6 +99,7 @@ public class LegacyBlockEntity extends BlockEntity implements org.kylebeep.legac
                     int meta = metaOf(getBlockState());
                     if (block == null || !block.hasTileEntity(meta)) return null;
                     legacy = block.createTileEntity(level != null ? World.mcc$wrap(level) : fallback, meta);
+                    untold = legacy != null;
                 }
             } catch (RuntimeException | LinkageError | AssertionError e) {
                 // A tile entity that cannot be created must not take the server down (this runs while chunks are sent
@@ -112,9 +113,31 @@ public class LegacyBlockEntity extends BlockEntity implements org.kylebeep.legac
                             block.getClass().getName(), e);
                 }
             }
-            if (legacy != null) attach(legacy);
+            if (legacy != null) {
+                attach(legacy);
+                if (level != null) tellPlaced();
+            }
         }
         return legacy;
+    }
+
+    /** The block made the tile entity, and nobody told it about its block yet. */
+    private boolean untold;
+
+    /**
+     * 1.7.10's Chunk.func_150807_a told the tile entity of a newly placed block about its block ({@code updateContainingBlockInfo}) once it knew its world and
+     * place; a mod's own works out there how it stands. One that was read from saved data was not told.
+     */
+    public void tellPlaced() {
+        if (!untold) return;
+        untold = false;
+        TileEntity told = legacy;
+        if (told == null || mcc$viewOnly) return;
+        try {
+            told.updateContainingBlockInfo();
+        } catch (RuntimeException | LinkageError e) {
+            org.kylebeep.legacyconnector.core.degraded.LegacyCall.failed("updateContainingBlockInfo", told, e, null);
+        }
     }
 
     private static final java.util.Set<String> CREATE_FAILURES = java.util.concurrent.ConcurrentHashMap.newKeySet();
@@ -225,6 +248,7 @@ public class LegacyBlockEntity extends BlockEntity implements org.kylebeep.legac
     public void replaceLegacy(TileEntity te) {
         if (legacy != null) invalidateLegacy(legacy);
         if (te != legacy) unknown = lent = null; // those of the tile entity that goes now
+        untold = false; // one that a mod sets into the world was not told
         legacy = te;
         HOSTS.changed(level);
         if (te != null) attach(te);

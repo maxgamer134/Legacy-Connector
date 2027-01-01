@@ -426,6 +426,7 @@ public final class TileEntityBridge {
                 te.xCoord = pos.getX();
                 te.yCoord = pos.getY();
                 te.zCoord = pos.getZ();
+                l.tellPlaced();
             }
             return te;
         }
