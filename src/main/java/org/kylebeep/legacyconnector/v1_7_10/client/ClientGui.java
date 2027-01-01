@@ -89,6 +89,12 @@ public final class ClientGui {
             mc.setScreen(modern);
             return;
         }
+        if (ModernViews1710.onlyValues(screen)) {
+            net.minecraft.client.gui.screens.worldselection.CreateWorldScreen.openFresh(mc, parentOf(mc, screen));
+            if (mc.screen instanceof net.minecraft.client.gui.screens.worldselection.CreateWorldScreen create)
+                ModernViews1710.createWorld(create).take((legacyconnector.v1_7_10.net.minecraft.client.gui.GuiCreateWorld) screen);
+            return;
+        }
         net.minecraft.client.gui.screens.Screen vanilla = vanillaEquivalent(mc, screen);
         if (vanilla == null && screen instanceof GuiContainer gc && gc.inventorySlots != null && mc.player != null) {
             // a container GUI the client opens by itself (OpenBlocks' guide book on a dummy container): the container screen

@@ -24,6 +24,7 @@ import net.minecraft.network.chat.Component;
 import net.neoforged.neoforge.client.event.ScreenEvent;
 import org.kylebeep.legacyconnector.client.LegacyWidgets;
 import org.kylebeep.legacyconnector.v1_7_10.gui.ModernContainers1710;
+import org.kylebeep.legacyconnector.client.CreateWorldButtons;
 import org.slf4j.LoggerFactory;
 
 /**
@@ -112,9 +113,185 @@ public final class ModernViews1710 {
             implements View, org.kylebeep.legacyconnector.core.client.WorldTypeEditors.Settings {
         private final Screen modern;
 
+        /** The screen's own buttons as the init events showed them, and as the tab in view has them now. */
+        private List<Mirror> own = List.of();
+
         CreateWorld(Screen modern) {
             super(null);
             this.modern = modern;
+            followType();
+        }
+
+        /** The type's place the modern screen shows; a mod that writes another into {@link #field_146331_K} picks that type. */
+        private int shownType;
+        /** The modern screen shows a type 1.7.10 has no place for (a single biome). */
+        private boolean newerType;
+
+        private net.minecraft.client.gui.screens.worldselection.WorldCreationUiState state() {
+            return modern instanceof net.minecraft.client.gui.screens.worldselection.CreateWorldScreen create ? create.getUiState() : null;
+        }
+
+        /** The player chose a type on the modern screen. */
+        private void followType() {
+            var state = state();
+            var preset = state == null ? null : state.getWorldType().preset();
+            var id = preset == null ? null : preset.unwrapKey().map(net.minecraft.resources.ResourceKey::location).orElse(null);
+            int now = id == null ? -1 : OldWorldTypes1710.indexOf(id);
+            newerType = id != null && now < 0;
+            if (now < 0 || now == shownType) return;
+            if (field_146331_K == shownType) field_146331_K = now;
+            shownType = now;
+        }
+
+        /** The type a mod wrote into the field, with the settings it wrote along, becomes the modern screen's. Done once that lists its types. */
+        private void applyType() {
+            var state = state();
+            if (state == null || field_146331_K == shownType) return;
+            var all = new ArrayList<>(state.getNormalPresetList());
+            all.addAll(state.getAltPresetList());
+            if (all.isEmpty()) return;
+            shownType = field_146331_K;
+            var wanted = OldWorldTypes1710.presetAt(field_146331_K);
+            if (wanted == null) return;
+            for (var entry : all) {
+                if (!entry.preset().unwrapKey().map(k -> k.location().equals(wanted)).orElse(false)) continue;
+                String options = field_146334_a; // only the button emptied them
+                state.setWorldType(entry);
+                field_146334_a = options;
+                flat(state);
+                return;
+            }
+            LoggerFactory.getLogger("LegacyConnector/Gui").warn("World type {} picked for the create-world screen is not offered as a world preset", wanted);
+        }
+
+        /** The settings text of a superflat world as the modern screen's layers. */
+        private void flat(net.minecraft.client.gui.screens.worldselection.WorldCreationUiState state) {
+            if (field_146331_K != legacyconnector.v1_7_10.net.minecraft.world.WorldType.FLAT.getWorldTypeID() || field_146334_a == null || field_146334_a.isEmpty()) return;
+            try {
+                var json = org.kylebeep.legacyconnector.v1_7_10.bridge.FlatPresets1710.world(field_146334_a);
+                state.updateDimensions((registries, dimensions) -> {
+                    var settings = org.kylebeep.legacyconnector.core.worldgen.FlatSettings.read(json, registries);
+                    return settings == null ? dimensions : dimensions.replaceOverworldGenerator(registries, new net.minecraft.world.level.levelgen.FlatLevelSource(settings));
+                });
+            } catch (RuntimeException | LinkageError e) {
+                LoggerFactory.getLogger("LegacyConnector/Gui").warn("The superflat settings {} could not be used", field_146334_a, e);
+            }
+        }
+
+        /**
+         * What the old type button did: on to the next type that can be created, counted from the field, without settings. A handler may have written the place before the
+         * one it wants, which can be the one shown. False: after the last old type, and backwards, today's button goes on to the types 1.7.10 did not have.
+         */
+        private boolean nextType(int from) {
+            int next = OldWorldTypes1710.after(field_146331_K);
+            if (field_146331_K == from && (newerType || next <= from || Screen.hasShiftDown())) return false;
+            field_146331_K = next;
+            field_146334_a = "";
+            applyType();
+            return true;
+        }
+
+        /** A mod's own object of this screen that adds no code to it: what it chose in its constructor. */
+        void take(legacyconnector.v1_7_10.net.minecraft.client.gui.GuiCreateWorld given) {
+            field_146331_K = given.field_146331_K;
+            field_146334_a = given.field_146334_a == null ? "" : given.field_146334_a;
+            applyType();
+        }
+
+        private void own(List<Mirror> mirrors, boolean more) {
+            own = mirrors;
+            field_146344_y = more;
+            for (Mirror m : mirrors) {
+                switch (m.id) {
+                    case 2 -> field_146343_z = m;
+                    case 3 -> field_146324_A = m;
+                    case 4 -> field_146325_B = m;
+                    case 5 -> field_146320_D = m;
+                    case 6 -> field_146321_E = m;
+                    case 7 -> field_146326_C = m;
+                    case 8 -> field_146322_F = m;
+                    default -> { }
+                }
+            }
+        }
+
+        /**
+         * GuiCreateWorld's nine buttons in its order, each standing for today's control where the tab in view has it, then that tab's other controls.
+         */
+        private List<Mirror> buttons(List<Mirror> tab) {
+            var controls = CreateWorldButtons.controls(modern.children());
+            boolean more = CreateWorldButtons.more(controls);
+            List<Mirror> out = new ArrayList<>();
+            for (int id : CreateWorldButtons.OLD.keySet()) {
+                var control = controls.get(id);
+                int[] at = control != null ? new int[] {control.getX(), control.getY(), control.getWidth(), control.getHeight()}
+                        : CreateWorldButtons.place(id, modern.children(), modern.width, modern.height);
+                out.add(new Mirror(control, id, at, CreateWorldButtons.text(id, control, more, legacyconnector.v1_7_10.net.minecraft.client.resources.I18n::format)));
+            }
+            for (Mirror m : tab) if (!controls.containsValue(m.widget)) out.add(m);
+            own(out, more);
+            return out;
+        }
+
+        /**
+         * Another tab is in view: the old screen changed its page by the button between them, and announced that press. The nine buttons stay the same
+         * objects and stand for the new tab's controls.
+         */
+        private void followTab() {
+            if (own.isEmpty()) return;
+            List<AbstractButton> shown = new ArrayList<>();
+            for (GuiEventListener child : modern.children()) if (child instanceof AbstractButton w && !(w instanceof LegacyWidgets.Added)) shown.add(w);
+            List<AbstractButton> known = new ArrayList<>();
+            for (Mirror m : own) if (m.widget != null) known.add(m.widget);
+            if (shown.size() == known.size() && known.containsAll(shown)) return;
+            var controls = CreateWorldButtons.controls(modern.children());
+            boolean more = CreateWorldButtons.more(controls), turned = more != field_146344_y;
+            var buttons = mcc$buttons();
+            boolean announced = false;
+            try {
+                announced = turned && !MinecraftForge.EVENT_BUS.post(new GuiScreenEvent.ActionPerformedEvent.Pre(this, field_146324_A, buttons));
+            } catch (RuntimeException | LinkageError ex) {
+                LoggerFactory.getLogger("LegacyConnector/Gui").warn("A legacy button action failed: {}", ex.toString());
+            }
+            List<Mirror> now = new ArrayList<>();
+            int end = 0;
+            for (Mirror m : own) {
+                if (CreateWorldButtons.OLD.containsKey(m.id)) {
+                    m.standFor(controls.get(m.id), modern, more);
+                    now.add(m);
+                } else buttons.remove(m);
+            }
+            for (int i = 0; i < buttons.size(); i++) if (buttons.get(i) instanceof Mirror) end = i + 1;
+            int index = 0;
+            for (AbstractButton w : shown) {
+                index++;
+                if (controls.containsValue(w)) continue;
+                Mirror m = new Mirror(w, 1000 + index);
+                now.add(m);
+                buttons.add(end++, m);
+            }
+            own(now, more);
+            if (announced) {
+                try {
+                    MinecraftForge.EVENT_BUS.post(new GuiScreenEvent.ActionPerformedEvent.Post(this, field_146324_A, buttons));
+                } catch (RuntimeException | LinkageError ex) {
+                    LoggerFactory.getLogger("LegacyConnector/Gui").warn("A legacy button action failed: {}", ex.toString());
+                }
+            }
+            for (Mirror m : now) m.syncBack(buttons.contains(m));
+        }
+
+        /** The added buttons off everything the screen shows now: a mod places them by the old buttons again at each press. */
+        private void settle() {
+            if (own.isEmpty()) return;
+            List<int[]> taken = CreateWorldButtons.shown(modern.children());
+            for (Object o : mcc$buttons()) {
+                if (!(o instanceof GuiButton b) || b instanceof Mirror || !b.visible) continue;
+                int[] spot = org.kylebeep.legacyconnector.client.ButtonPlacement.freeSpot(new int[] {b.xPosition, b.yPosition, b.width, b.height}, taken, modern.width, modern.height);
+                b.xPosition = spot[0];
+                b.yPosition = spot[1];
+                taken.add(spot);
+            }
         }
 
         @Override
@@ -575,6 +752,111 @@ public final class ModernViews1710 {
         }
     }
 
+    /** The death screen. */
+    public static final class GameOver extends legacyconnector.v1_7_10.net.minecraft.client.gui.GuiGameOver implements View {
+        private final Screen modern;
+
+        GameOver(Screen modern) {
+            super();
+            this.modern = modern;
+        }
+
+        @Override
+        public Screen modern() {
+            return modern;
+        }
+    }
+
+    /** The server list. */
+    public static final class Multiplayer extends legacyconnector.v1_7_10.net.minecraft.client.gui.GuiMultiplayer implements View {
+        private final Screen modern;
+
+        Multiplayer(Screen modern) {
+            super(null);
+            this.modern = modern;
+        }
+
+        @Override
+        public Screen modern() {
+            return modern;
+        }
+    }
+
+    /** The world list. */
+    public static final class Worlds extends legacyconnector.v1_7_10.net.minecraft.client.gui.GuiSelectWorld implements View {
+        private final Screen modern;
+
+        Worlds(Screen modern) {
+            super(null);
+            this.modern = modern;
+        }
+
+        @Override
+        public Screen modern() {
+            return modern;
+        }
+    }
+
+    /** In bed. */
+    public static final class Sleep extends legacyconnector.v1_7_10.net.minecraft.client.gui.GuiSleepMP implements View {
+        private final Screen modern;
+
+        Sleep(Screen modern) {
+            super();
+            this.modern = modern;
+        }
+
+        @Override
+        public Screen modern() {
+            return modern;
+        }
+    }
+
+    /** Open to LAN. */
+    public static final class ShareToLan extends legacyconnector.v1_7_10.net.minecraft.client.gui.GuiShareToLan implements View {
+        private final Screen modern;
+
+        ShareToLan(Screen modern) {
+            super(null);
+            this.modern = modern;
+        }
+
+        @Override
+        public Screen modern() {
+            return modern;
+        }
+    }
+
+    /** The resource packs: today's data packs have the same screen, 1.7.10 had none. */
+    public static final class Packs extends legacyconnector.v1_7_10.net.minecraft.client.gui.GuiScreenResourcePacks implements View {
+        private final Screen modern;
+
+        Packs(Screen modern) {
+            super(null);
+            this.modern = modern;
+        }
+
+        @Override
+        public Screen modern() {
+            return modern;
+        }
+    }
+
+    /** The chat settings. */
+    public static final class ChatSettings extends legacyconnector.v1_7_10.net.minecraft.client.gui.ScreenChatOptions implements View {
+        private final Screen modern;
+
+        ChatSettings(Screen modern) {
+            super(null, Minecraft.mcc$get$gameSettings(Minecraft.getMinecraft()));
+            this.modern = modern;
+        }
+
+        @Override
+        public Screen modern() {
+            return modern;
+        }
+    }
+
     public static final class Sounds extends GuiScreenOptionsSounds implements View {
         private final Screen modern;
 
@@ -625,6 +907,13 @@ public final class ModernViews1710 {
             // IC2 puts a chooser for its own volume sliders in front of it and goes on to it from there
             else if (s instanceof net.minecraft.client.gui.screens.options.SoundOptionsScreen) named = new GuiScreenOptionsSounds(null, settings);
             else if (s instanceof net.minecraft.client.gui.screens.worldselection.SelectWorldScreen) named = new legacyconnector.v1_7_10.net.minecraft.client.gui.GuiSelectWorld(null);
+            else if (s instanceof net.minecraft.client.gui.screens.worldselection.CreateWorldScreen create) {
+                CreateWorld shown = createWorld(create); // a world made anew starts with its type and settings
+                var made = new legacyconnector.v1_7_10.net.minecraft.client.gui.GuiCreateWorld(null);
+                made.field_146331_K = shown.field_146331_K;
+                made.field_146334_a = shown.field_146334_a;
+                named = made;
+            }
             else if (s instanceof net.minecraft.client.gui.screens.inventory.SignEditScreen editor) named = signEditor(editor);
             else if (s instanceof net.neoforged.neoforge.client.gui.ModListScreen list) named = new legacyconnector.v1_7_10.cpw.mods.fml.client.GuiModList(parentOf(list));
             else if (s instanceof net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen) named = new legacyconnector.v1_7_10.net.minecraft.client.gui.GuiMultiplayer(null);
@@ -852,6 +1141,13 @@ public final class ModernViews1710 {
             if (s instanceof net.minecraft.client.gui.screens.options.VideoSettingsScreen) return new Video(s);
             if (s instanceof net.minecraft.client.gui.screens.options.controls.ControlsScreen) return new Controls(s);
             if (s instanceof net.minecraft.client.gui.screens.options.SoundOptionsScreen) return new Sounds(s);
+            if (s instanceof net.minecraft.client.gui.screens.DeathScreen) return new GameOver(s);
+            if (s instanceof net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen) return new Multiplayer(s);
+            if (s instanceof net.minecraft.client.gui.screens.worldselection.SelectWorldScreen) return new Worlds(s);
+            if (s instanceof net.minecraft.client.gui.screens.InBedChatScreen) return new Sleep(s);
+            if (s instanceof net.minecraft.client.gui.screens.ShareToLanScreen) return new ShareToLan(s);
+            if (s instanceof net.minecraft.client.gui.screens.packs.PackSelectionScreen && OldButtonIds1710.textKey(s.getTitle()).equals("resourcePack.title")) return new Packs(s);
+            if (s instanceof net.minecraft.client.gui.screens.options.ChatOptionsScreen) return new ChatSettings(s);
             if (s instanceof net.neoforged.neoforge.client.gui.ModListScreen list) return new ModList(list);
             if (s instanceof AbstractContainerScreen<?> window && inventory() != null) return windowOf(window);
         } catch (RuntimeException | LinkageError e) {
@@ -916,7 +1212,8 @@ public final class ModernViews1710 {
         List<ButtonWidget> widgets = new ArrayList<>();
         Slot before = slot();
         Placed placed = placeButtons(screen);
-        lateInit(before, screen, net.minecraft.client.Minecraft.getInstance().screen);
+        var mc = net.minecraft.client.Minecraft.getInstance(); // none in a unit test
+        lateInit(before, screen, mc == null ? null : mc.screen);
         for (GuiButton b : placed.added()) {
             ButtonWidget widget = new ButtonWidget(placed.view(), b);
             widgets.add(widget);
@@ -933,6 +1230,12 @@ public final class ModernViews1710 {
             view = slotScreen == screen ? slotView : null;
         }
         if (!(view instanceof View own)) return;
+        if (view instanceof CreateWorld create) {
+            create.followType();
+            create.applyType();
+            create.followTab();
+            create.settle();
+        }
         LegacyWidgets.follow(screen, view, view.mcc$buttons(), o -> {
             if (!(o instanceof GuiButton b) || b instanceof Mirror) return null;
             b.xPosition += own.mcc$offsetX(); // placed in the legacy frame
@@ -940,6 +1243,59 @@ public final class ModernViews1710 {
             if (screen instanceof AbstractContainerScreen<?> window) widget.stayWith(window);
             return widget;
         });
+    }
+
+    private static Mirror pressed;
+
+    /** Forge announced the presses of the game's own buttons too: a handler can keep one from doing anything, and do something else. */
+    static void onMousePressed(ScreenEvent.MouseButtonPressed.Pre e) {
+        pressed = null;
+        if (e.getButton() != 0) return;
+        Screen screen = e.getScreen();
+        GuiScreen view;
+        synchronized (ModernViews1710.class) {
+            view = slotScreen == screen ? slotView : null;
+        }
+        if (view == null) return;
+        for (Object o : new ArrayList<>(view.mcc$buttons())) {
+            if (!(o instanceof Mirror m) || m.widget == null || !m.widget.active || !m.widget.visible || !m.widget.isMouseOver(e.getMouseX(), e.getMouseY())) continue;
+            if (!screen.children().contains(m.widget)) continue; // on a tab that is not the one shown
+            CreateWorld types = m.id == 5 && view instanceof CreateWorld create ? create : null;
+            int from = types == null ? 0 : types.field_146331_K;
+            if (press(view, m, true)) {
+                e.setCanceled(true);
+            } else if (types != null && types.nextType(from)) {
+                m.playPressSound(legacyconnector.v1_7_10.net.minecraft.client.audio.SoundHandler.INSTANCE);
+                e.setCanceled(true);
+                press(view, m, false);
+            } else pressed = m;
+            return;
+        }
+    }
+
+    static void onMousePressedPost(ScreenEvent.MouseButtonPressed.Post e) {
+        Mirror m = pressed;
+        pressed = null;
+        if (m == null || e.getButton() != 0 || net.minecraft.client.Minecraft.getInstance().screen != e.getScreen()) return;
+        press(of(e.getScreen()), m, false);
+    }
+
+    private static boolean press(GuiScreen view, Mirror button, boolean before) {
+        try {
+            return MinecraftForge.EVENT_BUS.post(before ? new GuiScreenEvent.ActionPerformedEvent.Pre(view, button, view.mcc$buttons())
+                    : new GuiScreenEvent.ActionPerformedEvent.Post(view, button, view.mcc$buttons()));
+        } catch (RuntimeException | LinkageError ex) {
+            LoggerFactory.getLogger("LegacyConnector/Gui").warn("A legacy button action failed: {}", ex.toString());
+            return false;
+        }
+    }
+
+    /** Whether a mod's create-world screen is the game's with other values only: the modern one then shows them. One with code of its own is its own screen. */
+    static boolean onlyValues(GuiScreen screen) {
+        return screen instanceof legacyconnector.v1_7_10.net.minecraft.client.gui.GuiCreateWorld && !(screen instanceof View)
+                && !ClientGui.overrides(screen, "drawScreen", int.class, int.class, float.class) && !ClientGui.overrides(screen, "initGui")
+                && !ClientGui.overrides(screen, "updateScreen") && !ClientGui.overrides(screen, "keyTyped", char.class, int.class)
+                && !ClientGui.overrides(screen, "mouseClicked", int.class, int.class, int.class) && !ClientGui.overrides(screen, "actionPerformed", GuiButton.class);
     }
 
     private record Placed(GuiScreen view, List<GuiButton> added) {}
@@ -957,11 +1313,18 @@ public final class ModernViews1710 {
         int index = 0;
         for (GuiEventListener child : new ArrayList<>(screen.children())) {
             if (child instanceof AbstractButton w && !(w instanceof LegacyWidgets.Added)) {
-                Mirror m = new Mirror(w, idOf(w, index++));
+                Integer old = OldButtonIds1710.of(screen, OldButtonIds1710.textKey(w.getMessage()));
+                Mirror m = new Mirror(w, old != null ? old : 1000 + index); // others are numbered from 1000
+                index++;
                 m.shift(-dx); // into the legacy frame
                 mirrors.add(m);
                 buttons.add(m);
             }
+        }
+        if (view instanceof CreateWorld create) {
+            mirrors = create.buttons(mirrors);
+            buttons.clear();
+            buttons.addAll(mirrors);
         }
         try {
             // 1.7.10: if (!post(Pre)) { buttonList.clear(); initGui(); } post(Post): buttons a Pre handler added are gone (mods that
@@ -973,6 +1336,7 @@ public final class ModernViews1710 {
                 if (view instanceof ModList list) org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesEdits.Client.modList(list); // the end of its initGui
             }
             MinecraftForge.EVENT_BUS.post(new GuiScreenEvent.InitGuiEvent.Post(view, buttons));
+            if (view instanceof CreateWorld create) create.applyType(); // a handler may have picked the world type
         } catch (RuntimeException | LinkageError ex) {
             LoggerFactory.getLogger("LegacyConnector/Gui").warn("A legacy InitGuiEvent handler failed on {}: {}", screen.getClass().getSimpleName(), ex.toString());
         }
@@ -981,11 +1345,11 @@ public final class ModernViews1710 {
                 if (child instanceof AbstractWidget w && !(w instanceof ButtonWidget)) w.visible = w.active = false;
             }
         }
-        List<int[]> taken = new ArrayList<>();
+        List<int[]> taken = view instanceof CreateWorld ? CreateWorldButtons.shown(screen.children()) : new ArrayList<>();
         for (Mirror m : mirrors) {
             m.shift(dx);
             m.syncBack(buttons.contains(m));
-            if (buttons.contains(m) && m.visible) taken.add(new int[] {m.xPosition, m.yPosition, m.width, m.height});
+            if (buttons.contains(m) && m.visible && m.widget != null) taken.add(new int[] {m.xPosition, m.yPosition, m.width, m.height});
         }
         List<GuiButton> added = new ArrayList<>();
         for (Object o : new ArrayList<>(buttons)) {
@@ -1024,46 +1388,44 @@ public final class ModernViews1710 {
         }
     }
 
-    /** 1.7.10's button ids for the buttons of the title and pause screens that mods look for; others are numbered from 1000. */
-    private static int idOf(AbstractButton w, int index) {
-        if (w.getMessage().getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents t) {
-            switch (t.getKey()) {
-                case "menu.singleplayer", "menu.returnToGame" -> {
-                    return t.getKey().equals("menu.singleplayer") ? 1 : 4;
-                }
-                case "menu.multiplayer" -> {
-                    return 2;
-                }
-                case "menu.online" -> {
-                    return 14;
-                }
-                case "menu.options" -> {
-                    return 0;
-                }
-                case "menu.quit", "menu.returnToMenu", "menu.disconnect" -> {
-                    return 1;
-                }
-                case "gui.advancements" -> {
-                    return 5;
-                }
-                case "gui.stats" -> {
-                    return 6;
-                }
-                case "menu.shareToLan" -> {
-                    return 7;
-                }
-                default -> { }
-            }
-        }
-        return 1000 + index;
-    }
-
     /** One of the screen's own buttons, as a GuiButton the handlers can read, move, rename, hide or remove. */
     private static final class Mirror extends GuiButton {
-        private final AbstractButton widget;
+        /** Null: an old button today's screen has no control for (on the tab in view). */
+        private AbstractButton widget;
         private int x0;
-        private final int y0;
-        private final String text0;
+        private int y0;
+        private String text0;
+
+        /** One of the create-world screen's nine. */
+        Mirror(AbstractButton widget, int id, int[] at, String text) {
+            super(id, at[0], at[1], at[2], at[3], text);
+            this.widget = widget;
+            this.x0 = xPosition;
+            this.y0 = yPosition;
+            this.text0 = displayString;
+            this.enabled = widget == null || widget.active;
+            this.visible = widget != null ? widget.visible : id == CreateWorldButtons.MORE;
+        }
+
+        /** Another tab: what a mod changed stays, all else is the control's. */
+        void standFor(AbstractButton control, Screen screen, boolean more) {
+            boolean moved = xPosition != x0 || yPosition != y0, named = displayString != null && !displayString.equals(text0);
+            widget = control;
+            int[] at = control != null ? new int[] {control.getX(), control.getY(), control.getWidth(), control.getHeight()}
+                    : CreateWorldButtons.place(id, screen.children(), screen.width, screen.height);
+            x0 = at[0];
+            y0 = at[1];
+            text0 = CreateWorldButtons.text(id, control, more, legacyconnector.v1_7_10.net.minecraft.client.resources.I18n::format);
+            if (!moved) {
+                xPosition = x0;
+                yPosition = y0;
+            }
+            if (!named) displayString = text0;
+            width = at[2];
+            height = at[3];
+            enabled = control == null || control.active;
+            visible = control != null ? control.visible : id == CreateWorldButtons.MORE; // a control a mod hid is hidden itself
+        }
 
         Mirror(AbstractButton widget, int id) {
             super(id, widget.getX(), widget.getY(), widget.getWidth(), widget.getHeight(), widget.getMessage().getString());
@@ -1081,6 +1443,7 @@ public final class ModernViews1710 {
         }
 
         void syncBack(boolean kept) {
+            if (widget == null) return;
             if (!kept) {
                 widget.visible = false;
                 widget.active = false;

@@ -1,0 +1,149 @@
+# A mod's own button on the create-world screen, put beside an old button of it (Scape and Run Parasites: "SRP World Options..." above "More World Options..."). It has to stand free on the
+# Game tab at every size, be gone on the other two, open its screen by a click, and the difficulty chosen there has to be the new world's, also after the world was left and opened again.
+failures: all
+mods: 1.12.2 SRParasites-1.10.9
+world: minecraft:flat
+wait 40
+js CW={};CW.V=function(){if(mc.screen&&mc.screen.legacy)return mc.screen.legacy();return Java.type("org.kylebeep.legacyconnector.core.client.LegacyScreenView").existing(mc.screen,Java.type("legacyconnector.v1_12_2.net.minecraft.client.gui.GuiScreen").class);};CW.list=function(){var v=CW.V();if(v==null)return [];var F=Java.type("legacyconnector.v1_12_2.net.minecraft.client.gui.GuiScreen").class.getDeclaredField("buttonList");F.setAccessible(true);return F.get(v);};CW.by=function(id){var r=null;CW.list().forEach(function(b){if(b.id==id)r=b;});return r;};"ready"
+js CW.say=function(){var b=CW.by(50001);if(b==null)return "BUTTON none";var hit="";mc.screen.children().forEach(function(c){if(!(c instanceof Java.type("net.minecraft.client.gui.components.AbstractWidget"))||c instanceof Java.type("org.kylebeep.legacyconnector.client.LegacyWidgets$Added")||!c.visible)return;if(b.x<c.getX()+c.getWidth()&&c.getX()<b.x+b.width&&b.y<c.getY()+c.getHeight()&&c.getY()<b.y+b.height)hit+=c.getMessage().getString()+",";});var w=true;mc.screen.children().forEach(function(c){if(c instanceof Java.type("org.kylebeep.legacyconnector.client.LegacyWidgets$Added")&&c.mcc$button()==b)w=c.visible;});var r="BUTTON visible "+(b.visible&&w)+" covers "+(hit==""?"nothing":hit)+" inside "+(b.x>=0&&b.y>=0&&b.x+b.width<=mc.screen.width&&b.y+b.height<=mc.screen.height)+" at "+b.x+","+b.y+" of "+mc.screen.width+"x"+mc.screen.height;log.info("CW "+r);return r;};"ready"
+js CW.tab=function(i){new (Java.type("java.util.ArrayList"))(mc.screen.children()).forEach(function(c){if(c instanceof Java.type("net.minecraft.client.gui.components.tabs.TabNavigationBar"))c.selectTab(i,false);});return "TAB "+i;};CW.press=function(x,y){var s=mc.screen,H=Java.type("net.neoforged.neoforge.client.ClientHooks");if(!H.onScreenMouseClickedPre(s,x,y,0))H.onScreenMouseClickedPost(s,x,y,0,s.mouseClicked(x,y,0));if(mc.screen===s&&!H.onScreenMouseReleasedPre(s,x,y,0))H.onScreenMouseReleasedPost(s,x,y,0,s.mouseReleased(x,y,0));return "PRESSED";};CW.pressId=function(id){var b=CW.by(id);return b==null||!b.visible?"NOT THERE":CW.press(b.x+b.width/2,b.y+b.height/2);};"ready"
+js CW.choice=function(){var r="";server.executeBlocking(function(){try{var w=Java.type("org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122").wrap(server.overworld());r="CHOICE "+Java.type("com.dhanantry.scapeandrunparasites.world.SRPSaveData").get(w,0).getChoice();}catch(e){r="ERR "+e;}});log.info("CW "+r);return r;};CW.leave=function(){mc.level.disconnect();mc.disconnect(new (Java.type("net.minecraft.client.gui.screens.GenericMessageScreen"))(Java.type("net.minecraft.network.chat.Component").literal("x")));mc.setScreen(new (Java.type("net.minecraft.client.gui.screens.TitleScreen"))());return "left";};CW.size=function(w,h,s){mc.getWindow().setWindowed(w,h);mc.options.guiScale().set(Java.type("java.lang.Integer").valueOf(s));mc.resizeDisplay();return "SIZE "+mc.getWindow().getGuiScale();};"ready"
+# the world the run began with keeps the default: Normal
+expect ^CHOICE 1$ :: CW.choice()
+# the game's other screens: a mod finds each by its old class and its buttons by their old numbers
+js CW.back=null;CW.old=function(want){var v=CW.V(),G="legacyconnector.v1_12_2.net.minecraft.client.gui.",ids=[];if(v==null)return "OLD none for "+mc.screen;CW.list().forEach(function(b){ids.push(b.id);});var gone=want.ids.split(" ").filter(function(i){return ids.indexOf(Number(i))<0;});return "OLD "+want.type+" "+(Java.type(G+want.type).class.isInstance(v))+" missing "+(gone.length?gone.join(","):"none")+" has "+ids.join(",");};"ready"
+js mc.setScreen(new (Java.type("net.minecraft.client.gui.screens.options.OptionsScreen"))(CW.back,mc.options)); "shown"
+wait 8
+expect ^OLD GuiOptions true missing none :: CW.old({type:"GuiOptions",ids:"200 100 101 102 103 105 106 110"})
+shot srp-screen-guioptions
+js mc.setScreen(new (Java.type("net.minecraft.client.gui.screens.options.VideoSettingsScreen"))(CW.back,mc,mc.options)); "shown"
+wait 8
+expect ^OLD GuiVideoSettings true missing none :: CW.old({type:"GuiVideoSettings",ids:"200"})
+js mc.setScreen(new (Java.type("net.minecraft.client.gui.screens.options.ChatOptionsScreen"))(CW.back,mc.options)); "shown"
+wait 8
+expect ^OLD ScreenChatOptions true missing none :: CW.old({type:"ScreenChatOptions",ids:"200"})
+js mc.setScreen(new (Java.type("net.minecraft.client.gui.screens.options.SkinCustomizationScreen"))(CW.back,mc.options)); "shown"
+wait 8
+expect ^OLD GuiCustomizeSkin true missing none :: CW.old({type:"GuiCustomizeSkin",ids:"200"})
+js mc.setScreen(new (Java.type("net.minecraft.client.gui.screens.options.LanguageSelectScreen"))(CW.back,mc.options,mc.getLanguageManager())); "shown"
+wait 8
+expect ^OLD GuiLanguage true missing none :: CW.old({type:"GuiLanguage",ids:"6"})
+js mc.setScreen(new (Java.type("net.minecraft.client.gui.screens.options.controls.ControlsScreen"))(CW.back,mc.options)); "shown"
+wait 8
+expect ^OLD GuiControls true missing none :: CW.old({type:"GuiControls",ids:"200"})
+js mc.setScreen(new (Java.type("net.minecraft.client.gui.screens.options.SoundOptionsScreen"))(CW.back,mc.options)); "shown"
+wait 8
+expect ^OLD GuiScreenOptionsSounds true missing none :: CW.old({type:"GuiScreenOptionsSounds",ids:"200"})
+js mc.setScreen(new (Java.type("net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen"))(CW.back)); "shown"
+wait 8
+expect ^OLD GuiMultiplayer true missing none :: CW.old({type:"GuiMultiplayer",ids:"0 1 2 3 4 7 8"})
+shot srp-screen-guimultiplayer
+js mc.setScreen(new (Java.type("net.minecraft.client.gui.screens.worldselection.SelectWorldScreen"))(CW.back)); "shown"
+wait 8
+expect ^OLD GuiWorldSelection true missing none :: CW.old({type:"GuiWorldSelection",ids:"0 1 2 3 4 5"})
+js mc.setScreen(new (Java.type("net.minecraft.client.gui.screens.ShareToLanScreen"))(CW.back)); "shown"
+wait 8
+expect ^OLD GuiShareToLan true missing none :: CW.old({type:"GuiShareToLan",ids:"101 102 103 104"})
+# the game closes the bed screen in the next tick unless the player sleeps
+js mc.player.setSleepingPos(mc.player.blockPosition());mc.setScreen(new (Java.type("net.minecraft.client.gui.screens.InBedChatScreen"))()); "shown"
+wait 8
+expect ^OLD GuiSleepMP true missing none :: CW.old({type:"GuiSleepMP",ids:"1"})
+js mc.player.clearSleepingPos();mc.setScreen(new (Java.type("net.minecraft.client.gui.screens.PauseScreen"))(true)); "shown"
+wait 8
+expect ^OLD GuiIngameMenu true missing none :: CW.old({type:"GuiIngameMenu",ids:"0 1 4 5 6 7 12"})
+shot srp-screen-guiingamemenu
+js mc.setScreen(new (Java.type("net.minecraft.client.gui.screens.DeathScreen"))(Java.type("net.minecraft.network.chat.Component").literal("fell"),false)); "shown"
+wait 8
+expect ^OLD GuiGameOver true missing none :: CW.old({type:"GuiGameOver",ids:"0 1"})
+shot srp-screen-guigameover
+js mc.setScreen(null); "closed"
+wait 5
+js CW.leave()
+expect true :: String(mc.level == null && mc.getSingleplayerServer() == null)
+wait 40
+js Java.type("net.minecraft.client.gui.screens.worldselection.CreateWorldScreen").openFresh(mc, mc.screen); "opening"
+expect within 30 ^CreateWorldScreen$ :: String(mc.screen.getClass().getSimpleName())
+js CW.size(1280,720,2)
+wait 10
+js CW.tab(0)
+wait 6
+expect ^BUTTON visible true covers nothing inside true :: CW.say()
+shot srp-create-wide-game
+js CW.tab(1)
+wait 6
+expect ^BUTTON (none|visible false) :: CW.say()
+shot srp-create-wide-world
+# nothing shown there, nothing pressed there: a click at the button's place on the other tab stays on the screen
+expect ^AFTER CreateWorldScreen$ :: (function(){var b=CW.by(50001);if(b!=null)CW.press(b.x+b.width/2,b.y+b.height/2);return "AFTER "+mc.screen.getClass().getSimpleName();})()
+js mc.screen instanceof Java.type("net.minecraft.client.gui.screens.worldselection.CreateWorldScreen")?"same screen":CW.pressId(0)
+wait 6
+js CW.tab(2)
+wait 6
+expect ^BUTTON (none|visible false) :: CW.say()
+shot srp-create-wide-more
+js CW.tab(0)
+wait 6
+expect ^BUTTON visible true covers nothing inside true :: CW.say()
+js CW.size(1280,720,3)
+wait 10
+js CW.tab(0)
+wait 6
+expect ^BUTTON visible true covers nothing inside true :: CW.say()
+shot srp-create-small-game
+js CW.tab(1)
+wait 6
+expect ^BUTTON (none|visible false) :: CW.say()
+js CW.tab(2)
+wait 6
+expect ^BUTTON (none|visible false) :: CW.say()
+js CW.tab(0)
+wait 6
+expect ^BUTTON visible true covers nothing inside true :: CW.say()
+js CW.size(960,720,3)
+wait 10
+js CW.tab(0)
+wait 6
+expect ^BUTTON visible true covers nothing inside true :: CW.say()
+shot srp-create-smallest-game
+js CW.tab(1)
+wait 6
+expect ^BUTTON (none|visible false) :: CW.say()
+shot srp-create-smallest-world
+js CW.tab(2)
+wait 6
+expect ^BUTTON (none|visible false) :: CW.say()
+shot srp-create-smallest-more
+js CW.tab(0)
+wait 6
+expect ^BUTTON visible true covers nothing inside true :: CW.say()
+js CW.size(1280,720,2)
+wait 10
+expect ^PRESSED$ :: CW.pressId(50001)
+wait 10
+expect ^SCREEN GuiSRPWorldSettings$ :: "SCREEN "+CW.V().getClass().getSimpleName()
+expect ^PRESSED$ :: CW.pressId(10)
+wait 6
+expect ^PICKED 2 :: "PICKED "+Java.type("com.dhanantry.scapeandrunparasites.world.SRPWorldEntitySpawner").choiceNUMBER+" "+CW.by(10).displayString
+shot srp-options-hard
+expect ^PRESSED$ :: CW.pressId(0)
+wait 10
+expect ^CreateWorldScreen$ :: String(mc.screen.getClass().getSimpleName())
+expect ^BUTTON visible true covers nothing inside true :: CW.say()
+shot srp-back-on-create
+# the real "Create New World" button, as a player presses it
+expect ^PRESSED$ :: (function(){var r="NO BUTTON",C=Java.type("net.minecraft.network.chat.Component").translatable("selectWorld.create").getString();new (Java.type("java.util.ArrayList"))(mc.screen.children()).forEach(function(c){if(c instanceof Java.type("net.minecraft.client.gui.components.Button")&&c.getMessage().getString()==C&&r!="PRESSED")r=CW.press(c.getX()+c.getWidth()/2,c.getY()+c.getHeight()/2);});return r;})()
+expect within 55 Player :: mc.player == null ? "none" : "Player"
+wait 100
+expect ^CHOICE 2$ :: CW.choice()
+shot srp-new-world
+expect ^NAME . :: "NAME "+(CW.name=String(server.getWorldPath(Java.type("net.minecraft.world.level.storage.LevelResource").ROOT).toAbsolutePath().normalize().getFileName()))
+js CW.leave()
+expect true :: String(mc.level == null && mc.getSingleplayerServer() == null)
+# what is set for the next new world must not reach this one: the saved choice has to come from its file
+js Java.type("com.dhanantry.scapeandrunparasites.world.SRPWorldEntitySpawner").choiceNUMBER=0; "Easy for the next"
+wait 40
+js mc.createWorldOpenFlows().openWorld(CW.name, function () { mc.setScreen(new (Java.type("net.minecraft.client.gui.screens.TitleScreen"))()); })
+expect within 55 Player :: mc.player == null ? "none" : "Player"
+wait 60
+expect ^CHOICE 2$ :: CW.choice()
+shot srp-reopened

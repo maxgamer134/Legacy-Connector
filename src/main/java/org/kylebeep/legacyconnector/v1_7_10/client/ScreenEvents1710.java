@@ -35,6 +35,8 @@ public final class ScreenEvents1710 {
         org.kylebeep.legacyconnector.core.client.WorldTypeEditors.add(ModernViews1710::worldTypes, ModernViews1710::createWorld);
         NeoForge.EVENT_BUS.addListener(ModernViews1710::onInit);
         NeoForge.EVENT_BUS.addListener(ModernViews1710::followButtons);
+        NeoForge.EVENT_BUS.addListener(ModernViews1710::onMousePressed);
+        NeoForge.EVENT_BUS.addListener(ModernViews1710::onMousePressedPost);
         NeoForge.EVENT_BUS.addListener((ScreenEvent.Closing e) -> ModernViews1710.closed(e.getScreen()));
         // last, when no handler puts another screen in its place
         NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST, (ScreenEvent.Opening e) ->
@@ -136,6 +138,8 @@ public final class ScreenEvents1710 {
         GuiOpenEvent legacy = new GuiOpenEvent(original);
         if (MinecraftForge.EVENT_BUS.post(legacy)) {
             e.setCanceled(true);
+        } else if (e.getNewScreen() instanceof net.minecraft.client.gui.screens.worldselection.CreateWorldScreen create && ModernViews1710.onlyValues(legacy.gui)) {
+            ModernViews1710.createWorld(create).take((legacyconnector.v1_7_10.net.minecraft.client.gui.GuiCreateWorld) legacy.gui);
         } else if (legacy.gui != original && !ScreenGuard.broken(legacy.gui)
                 && (legacy.gui == null || !ModernViews1710.dresses(legacy.gui, original, e.getNewScreen()))) {
             e.setNewScreen(legacy.gui == null ? null : ClientGui.inPlaceOf(e.getNewScreen(), legacy.gui));

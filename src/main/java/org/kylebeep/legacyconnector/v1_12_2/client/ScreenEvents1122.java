@@ -1,5 +1,6 @@
 package org.kylebeep.legacyconnector.v1_12_2.client;
 
+import org.kylebeep.legacyconnector.client.CreateWorldButtons;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -180,7 +181,7 @@ public final class ScreenEvents1122 {
         GuiScreen shown = org.kylebeep.legacyconnector.core.client.LegacyScreenView.existing(e.getScreen(), GuiScreen.class);
         if (shown == null) return;
         for (Object o : shown.mcc$gameButtons) {
-            if (!(o instanceof Mirror m) || !m.widget.active || !m.widget.visible || !m.widget.isMouseOver(e.getMouseX(), e.getMouseY())) continue;
+            if (!(o instanceof Mirror m) || m.widget == null || !m.widget.active || !m.widget.visible || !m.widget.isMouseOver(e.getMouseX(), e.getMouseY())) continue;
             if (!e.getScreen().children().contains(m.widget)) continue; // on a tab that is not the one shown
             // Forge announced the presses of the screen's own buttons too
             m.readPosition();
@@ -523,15 +524,17 @@ public final class ScreenEvents1122 {
         synchronized (ADOPTED) {
             if (ADOPTED.containsKey(screen)) return; // its buttons are pressed through it (addAdoptedButtons)
         }
-        var createWorld = view instanceof ModernScreens1122.CreateWorldView create ? create : null;
+        if (view instanceof ModernScreens1122.CreateWorldView create) {
+            followTab(create, screen);
+            if (!view.mcc$gameButtons.isEmpty()) settle(view, screen);
+        }
         org.kylebeep.legacyconnector.client.LegacyWidgets.follow(screen, view, view.mcc$buttons(), o -> {
-            if (!(o instanceof GuiButton b) || createWorld != null && createWorld.mcc$isStandIn(b)) return null;
+            if (!(o instanceof GuiButton b)) return null;
             for (Object own : view.mcc$gameButtons) {
                 if (own instanceof Mirror m && m.button == b) return null;
             }
             return new ButtonWidget(view, b);
         });
-        if (createWorld != null) createWorld.mcc$showOnGameTab();
     }
 
     private record Placed(GuiScreen view, List<GuiButton> added) {}
@@ -555,26 +558,28 @@ public final class ScreenEvents1122 {
         int index = 0;
         for (var child : new ArrayList<>(screen.children())) {
             if (child instanceof net.minecraft.client.gui.components.AbstractButton w && !(w instanceof org.kylebeep.legacyconnector.client.LegacyWidgets.Added)) {
-                Mirror m = new Mirror(w, mirrorId(w, index++));
+                Integer old = OldButtonIds1122.of(screen, textKey(w.getMessage()));
+                Mirror m = new Mirror(w, old != null ? old : mirrorId(w, index));
+                index++;
                 mirrors.add(m);
                 buttons.add(m.button);
             }
         }
+        if (view instanceof ModernScreens1122.CreateWorldView create) mirrors = createWorld(create, screen, mirrors, buttons);
         nameButtons(view, mirrors);
-        GuiButton standIn = view instanceof ModernScreens1122.CreateWorldView create ? create.mcc$moreOptions(screen.width) : null;
-        if (standIn != null) buttons.add(standIn);
         org.kylebeep.legacyconnector.v1_12_2.bridge.CoremodAsked1122.Client.end(hooked, self);
         post(new GuiScreenEvent.InitGuiEvent.Post(view, buttons));
         List<int[]> taken = new ArrayList<>();
+        if (view instanceof ModernScreens1122.CreateWorldView) taken.addAll(CreateWorldButtons.shown(screen.children()));
         for (Mirror m : mirrors) {
             boolean kept = buttons.contains(m.button);
             m.syncBack(kept);
-            if (kept && m.button.visible) taken.add(new int[] {m.button.x, m.button.y, m.button.width, m.button.height});
+            if (kept && m.button.visible && m.widget != null) taken.add(new int[] {m.button.x, m.button.y, m.button.width, m.button.height});
         }
         view.mcc$gameButtons = mirrors;
         List<GuiButton> added = new ArrayList<>();
         for (GuiButton b : new ArrayList<>(buttons)) {
-            if (b == standIn || mirrors.stream().anyMatch(m -> m.button == b)) continue;
+            if (isMirror(mirrors, b)) continue;
             if (b.visible) {
                 // mods placed their buttons for the old layout: one on top of a vanilla button moves to the nearest free spot
                 int[] spot = org.kylebeep.legacyconnector.client.ButtonPlacement.freeSpot(new int[] {b.x, b.y, b.width, b.height}, taken, screen.width, screen.height);
@@ -585,6 +590,95 @@ public final class ScreenEvents1122 {
             added.add(b);
         }
         return new Placed(view, added);
+    }
+
+    private static boolean isMirror(List<?> mirrors, GuiButton b) {
+        for (Object o : mirrors) if (o instanceof Mirror m && m.button == b) return true;
+        return false;
+    }
+
+    /**
+     * GuiCreateWorld's nine buttons in its order, each standing for today's control where the tab in view has it, then that tab's other controls. A button
+     * keeps its object from tab to tab, and with it what a mod did to it.
+     */
+    private static List<Mirror> createWorld(ModernScreens1122.CreateWorldView view, Screen screen, List<Mirror> tab, List<GuiButton> buttons) {
+        var controls = CreateWorldButtons.controls(screen.children());
+        boolean more = CreateWorldButtons.more(controls);
+        List<Mirror> out = new ArrayList<>();
+        for (int id : CreateWorldButtons.OLD.keySet()) {
+            var control = controls.get(id);
+            int[] at = control != null ? new int[] {control.getX(), control.getY(), control.getWidth(), control.getHeight()}
+                    : CreateWorldButtons.place(id, screen.children(), screen.width, screen.height);
+            out.add(new Mirror(control, id, at, CreateWorldButtons.text(id, control, more, legacyconnector.v1_12_2.net.minecraft.client.resources.I18n::format)));
+        }
+        for (Mirror m : tab) if (!controls.containsValue(m.widget)) out.add(m);
+        buttons.clear();
+        for (Mirror m : out) buttons.add(m.button);
+        view.inMoreWorldOptionsDisplay = more;
+        view.mcc$buttons(out.stream().filter(m -> m.button.id < 9).collect(java.util.stream.Collectors.toMap(m -> m.button.id, m -> m.button, (a, b) -> a)));
+        return out;
+    }
+
+    /**
+     * Another tab of the create-world screen is in view: the old screen changed its page by the button between them, and announced that press. The nine
+     * buttons stay the same objects and stand for the new tab's controls.
+     */
+    private static void followTab(ModernScreens1122.CreateWorldView view, Screen screen) {
+        boolean same = true;
+        int shown = 0;
+        for (var child : screen.children()) {
+            if (!(child instanceof net.minecraft.client.gui.components.AbstractButton w) || w instanceof org.kylebeep.legacyconnector.client.LegacyWidgets.Added) continue;
+            shown++;
+            boolean known = false;
+            for (Object o : view.mcc$gameButtons) known |= o instanceof Mirror m && m.widget == w;
+            same &= known;
+        }
+        int known = 0;
+        for (Object o : view.mcc$gameButtons) if (o instanceof Mirror m && m.widget != null) known++;
+        if (view.mcc$gameButtons.isEmpty() || same && shown == known) return;
+        var controls = CreateWorldButtons.controls(screen.children());
+        boolean more = CreateWorldButtons.more(controls), turned = more != view.inMoreWorldOptionsDisplay;
+        List<GuiButton> buttons = view.mcc$buttons();
+        GuiButton between = null;
+        for (Object o : view.mcc$gameButtons) if (o instanceof Mirror m && m.button.id == CreateWorldButtons.MORE && m.widget == null) between = m.button;
+        boolean announced = turned && between != null && !post(new GuiScreenEvent.ActionPerformedEvent.Pre(view, between, buttons));
+        List<Mirror> now = new ArrayList<>();
+        List<GuiButton> gone = new ArrayList<>();
+        for (Object o : view.mcc$gameButtons) {
+            if (!(o instanceof Mirror m)) continue;
+            if (CreateWorldButtons.OLD.containsKey(m.button.id)) {
+                m.standFor(controls.get(m.button.id), screen, more);
+                now.add(m);
+            } else gone.add(m.button);
+        }
+        buttons.removeAll(gone);
+        int index = 0, end = 0;
+        for (int i = 0; i < buttons.size(); i++) if (isMirror(now, buttons.get(i))) end = i + 1;
+        for (var child : new ArrayList<>(screen.children())) {
+            if (!(child instanceof net.minecraft.client.gui.components.AbstractButton w) || w instanceof org.kylebeep.legacyconnector.client.LegacyWidgets.Added) continue;
+            index++;
+            if (controls.containsValue(w)) continue;
+            Mirror m = new Mirror(w, 1000 + index);
+            now.add(m);
+            buttons.add(end++, m.button);
+        }
+        view.mcc$gameButtons = now;
+        view.inMoreWorldOptionsDisplay = more;
+        if (announced) post(new GuiScreenEvent.ActionPerformedEvent.Post(view, between, buttons));
+        for (Mirror m : now) m.syncBack(buttons.contains(m.button));
+        settle(view, screen);
+    }
+
+    /** The added buttons off everything the create-world screen shows now: a mod places them by its old buttons again at each press. */
+    private static void settle(GuiScreen view, Screen screen) {
+        List<int[]> taken = CreateWorldButtons.shown(screen.children());
+        for (GuiButton b : view.mcc$buttons()) {
+            if (isMirror(view.mcc$gameButtons, b) || !b.visible) continue;
+            int[] spot = org.kylebeep.legacyconnector.client.ButtonPlacement.freeSpot(new int[] {b.x, b.y, b.width, b.height}, taken, screen.width, screen.height);
+            b.x = spot[0];
+            b.y = spot[1];
+            taken.add(spot);
+        }
     }
 
     /** The fields in which 1.12.2's screens kept buttons of their own, for handlers that read them instead of searching the list. */
@@ -681,10 +775,42 @@ public final class ScreenEvents1122 {
     private static final class Mirror {
         /** A GuiButtonImage for the recipe book's button, as in 1.12.2 (mods look for that class and id 10). */
         private final GuiButton button;
-        private final net.minecraft.client.gui.components.AbstractButton widget;
-        private final int x0;
-        private final int y0;
-        private final String text0;
+        /** Null: an old button today's screen has no control for (on the tab in view). */
+        private net.minecraft.client.gui.components.AbstractButton widget;
+        private int x0;
+        private int y0;
+        private String text0;
+
+        /** One of the create-world screen's nine. */
+        Mirror(net.minecraft.client.gui.components.AbstractButton widget, int id, int[] at, String text) {
+            this.button = new GuiButton(id, at[0], at[1], at[2], at[3], text);
+            this.widget = widget;
+            this.x0 = button.x;
+            this.y0 = button.y;
+            this.text0 = button.displayString;
+            button.enabled = widget == null || widget.active;
+            button.visible = widget != null ? widget.visible : id == CreateWorldButtons.MORE;
+        }
+
+        /** Another tab: what a mod changed stays, all else is the control's. */
+        void standFor(net.minecraft.client.gui.components.AbstractButton control, Screen screen, boolean more) {
+            boolean moved = button.x != x0 || button.y != y0, named = button.displayString != null && !button.displayString.equals(text0);
+            widget = control;
+            int[] at = control != null ? new int[] {control.getX(), control.getY(), control.getWidth(), control.getHeight()}
+                    : CreateWorldButtons.place(button.id, screen.children(), screen.width, screen.height);
+            x0 = at[0];
+            y0 = at[1];
+            text0 = CreateWorldButtons.text(button.id, control, more, legacyconnector.v1_12_2.net.minecraft.client.resources.I18n::format);
+            if (!moved) {
+                button.x = x0;
+                button.y = y0;
+            }
+            if (!named) button.displayString = text0;
+            button.width = at[2];
+            button.height = at[3];
+            button.enabled = control == null || control.active;
+            button.visible = control != null ? control.visible : button.id == CreateWorldButtons.MORE;
+        }
 
         Mirror(net.minecraft.client.gui.components.AbstractButton widget, int id) {
             this.button = recipeBookButton(widget)
@@ -701,11 +827,13 @@ public final class ScreenEvents1122 {
 
         /** Where the screen has the button now (the recipe book's moves with the window). */
         void readPosition() {
+            if (widget == null) return;
             button.x = widget.getX();
             button.y = widget.getY();
         }
 
         void syncBack(boolean kept) {
+            if (widget == null) return;
             if (!kept) {
                 widget.visible = false;
                 widget.active = false;

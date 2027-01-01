@@ -1,0 +1,61 @@
+# Default World Generator (1.7.10) answers the press of "Create New World" in the world list itself (ActionPerformedEvent.Pre, button 3) with its own create-world screen, which has the
+# type of its settings chosen, and answers the type button (button 5) by writing GuiCreateWorld.field_146331_K. The world made has to be of that type with the mod's flat layers,
+# also after it was left and opened again.
+# judge: dwg-large and dwg-flat show today's create-world screen on its World tab; dwg-flat-world stands on podzol.
+failures: all
+mods: 1.7.10 defaultworldgenerator-0.6.0
+world: minecraft:flat
+wait 40
+js DW={};DW.C=Java.type("com.fireball1725.defaultworldgenerator.config.ConfigGeneralSettings");DW.S=Java.type("java.lang.String[]");DW.set=function(type,allowed){DW.C.generalWorldGenerator=type;DW.C.generalWorldGeneratorWhitelist=Java.to(allowed,"java.lang.String[]");return "SET "+type+" "+allowed.join("|");};DW.leave=function(){mc.level.disconnect();mc.disconnect(new (Java.type("net.minecraft.client.gui.screens.GenericMessageScreen"))(Java.type("net.minecraft.network.chat.Component").literal("x")));mc.setScreen(new (Java.type("net.minecraft.client.gui.screens.TitleScreen"))());return "left";};"ready"
+js DW.press=function(key){var t=Java.type("net.minecraft.network.chat.Component").translatable(key).getString(),s=mc.screen,w=null,H=Java.type("net.neoforged.neoforge.client.ClientHooks");s.children().forEach(function(c){if(w==null&&c instanceof Java.type("net.minecraft.client.gui.components.AbstractWidget")&&c.visible&&String(c.getMessage().getString()).indexOf(t)==0)w=c;});if(w==null)return "NOT THERE "+t;var x=w.getX()+w.getWidth()/2,y=w.getY()+w.getHeight()/2;if(!H.onScreenMouseClickedPre(s,x,y,0))H.onScreenMouseClickedPost(s,x,y,0,s.mouseClicked(x,y,0));if(mc.screen===s&&!H.onScreenMouseReleasedPre(s,x,y,0))H.onScreenMouseReleasedPost(s,x,y,0,s.mouseReleased(x,y,0));return "PRESSED "+t;};"ready"
+js DW.tab=function(i){new (Java.type("java.util.ArrayList"))(mc.screen.children()).forEach(function(c){if(c instanceof Java.type("net.minecraft.client.gui.components.tabs.TabNavigationBar"))c.selectTab(i,false);});return "TAB "+i;};DW.type=function(){var s=mc.screen;if(!(s instanceof Java.type("net.minecraft.client.gui.screens.worldselection.CreateWorldScreen")))return "TYPE none, "+s;return "TYPE "+s.getUiState().getWorldType().preset().unwrapKey().get().location();};DW.list=function(){mc.setScreen(new (Java.type("net.minecraft.client.gui.screens.worldselection.SelectWorldScreen"))(new (Java.type("net.minecraft.client.gui.screens.TitleScreen"))()));return "LIST";};"ready"
+js DW.world=function(){var r="";server.executeBlocking(function(){var l=server.overworld(),m=l.getMinBuildHeight(),P=Java.type("net.minecraft.core.BlockPos"),B=Java.type("net.minecraft.core.registries.BuiltInRegistries").BLOCK,x=mc.player.getBlockX(),z=mc.player.getBlockZ();r="WORLD "+l.getChunkSource().getGenerator().getClass().getSimpleName()+" "+[0,1,52,53,54].map(function(y){return B.getKey(l.getBlockState(new P(x,m+y,z)).getBlock()).getPath();}).join(",");});log.info("DW "+r);return r;};"ready"
+js DW.leave()
+expect true :: String(mc.level == null && mc.getSingleplayerServer() == null)
+wait 40
+# the type of the settings, and a type button that goes round the two allowed ones
+js DW.set("largeBiomes",["largeBiomes","amplified"])
+js DW.list()
+wait 20
+expect ^PRESSED :: DW.press("selectWorld.create")
+expect within 30 ^TYPE minecraft:large_biomes$ :: DW.type()
+js DW.tab(1)
+wait 10
+shot dwg-large
+expect ^PRESSED :: DW.press("selectWorld.mapType")
+expect ^TYPE minecraft:amplified$ :: DW.type()
+wait 5
+expect ^PRESSED :: DW.press("selectWorld.mapType")
+expect ^TYPE minecraft:large_biomes$ :: DW.type()
+# one allowed type: the button stays on it
+js DW.set("largeBiomes",["largeBiomes"])
+expect ^PRESSED :: DW.press("selectWorld.mapType")
+expect ^TYPE minecraft:large_biomes$ :: DW.type()
+# none named: every type in its turn
+js DW.set("flat",[])
+expect ^PRESSED :: DW.press("selectWorld.mapType")
+expect ^TYPE minecraft:amplified$ :: DW.type()
+js DW.list()
+wait 20
+expect ^PRESSED :: DW.press("selectWorld.create")
+expect within 30 ^TYPE minecraft:flat$ :: DW.type()
+js DW.tab(1)
+wait 10
+expect ^TYPE minecraft:flat$ :: DW.type()
+shot dwg-flat
+js DW.tab(0)
+wait 10
+expect ^PRESSED :: DW.press("selectWorld.create")
+expect within 55 Player :: mc.player == null ? "none" : "Player"
+wait 100
+expect ^WORLD FlatLevelSource bedrock,sandstone,sandstone,podzol,air$ :: DW.world()
+shot dwg-flat-world
+expect ^NAME . :: "NAME "+(DW.name=String(server.getWorldPath(Java.type("net.minecraft.world.level.storage.LevelResource").ROOT).toAbsolutePath().normalize().getFileName()))
+js DW.leave()
+expect true :: String(mc.level == null && mc.getSingleplayerServer() == null)
+wait 40
+js mc.createWorldOpenFlows().openWorld(DW.name, function () { mc.setScreen(new (Java.type("net.minecraft.client.gui.screens.TitleScreen"))()); })
+expect within 55 Player :: mc.player == null ? "none" : "Player"
+wait 60
+expect ^WORLD FlatLevelSource bedrock,sandstone,sandstone,podzol,air$ :: DW.world()
+shot dwg-reopened
