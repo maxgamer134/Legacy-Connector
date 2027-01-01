@@ -210,7 +210,7 @@ public class MCItemStack implements IItemStack {
     @Override
     public boolean matches(IItemStack item) {
         if (item == null) return false;
-        if (stack.hasTagCompound()) return matchesExact(item);
+        if (named(stack) != null) return matchesExact(item);
         ItemStack other = stackOf(item);
         return !other.isEmpty() && !stack.isEmpty() && other.getItem() == stack.getItem()
                 && (wildcardSize || other.getCount() >= stack.getCount())
@@ -218,14 +218,19 @@ public class MCItemStack implements IItemStack {
                         || !stack.getHasSubtypes() && !stack.getItem().isDamageable());
     }
 
+    /** The tag without what today's game adds to a stack, which no script can name. */
+    private static NBTTagCompound named(ItemStack stack) {
+        return org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.withoutParts(stack.getTagCompound());
+    }
+
     /** Same item, same damage unless the asked stack is the wildcard, and the asked stack's tag has everything this one's has. The count is not looked at. */
     @Override
     public boolean matchesExact(IItemStack item) {
         if (item == null) return false;
         ItemStack other = stackOf(item);
-        if (other.hasTagCompound() != stack.hasTagCompound() || stack.getItem() != other.getItem()) return false;
+        NBTTagCompound tag = named(stack), otherTag = named(other);
+        if ((otherTag == null) != (tag == null) || stack.getItem() != other.getItem()) return false;
         if (other.mcc$rawDamage() != WILDCARD && stack.mcc$rawDamage() != other.mcc$rawDamage()) return false;
-        NBTTagCompound tag = stack.getTagCompound(), otherTag = other.getTagCompound();
         return tag == null || otherTag == null ? tag == otherTag : TagData.contains(otherTag, tag);
     }
 
