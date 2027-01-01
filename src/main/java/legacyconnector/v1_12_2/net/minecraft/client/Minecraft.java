@@ -612,7 +612,6 @@ public class Minecraft implements legacyconnector.v1_12_2.net.minecraft.util.ITh
         for (legacyconnector.v1_12_2.net.minecraft.item.Item item : legacyconnector.v1_12_2.net.minecraft.item.Item.REGISTRY) {
             item.getSubItems(legacyconnector.v1_12_2.net.minecraft.creativetab.CreativeTabs.SEARCH, all);
         }
-        all.forEach(items::add);
         var recipes = new legacyconnector.v1_12_2.net.minecraft.client.util.SearchTree<legacyconnector.v1_12_2.net.minecraft.client.gui.recipebook.RecipeList>(
                 list -> list.getRecipes().stream().flatMap(recipe -> mcc$searchLines(recipe.getRecipeOutput()).stream()).toList(),
                 list -> list.getRecipes().stream().map(recipe -> mcc$itemName(recipe.getRecipeOutput())).toList());
