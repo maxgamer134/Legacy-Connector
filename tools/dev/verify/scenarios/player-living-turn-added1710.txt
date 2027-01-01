@@ -11,9 +11,10 @@ cmd /fill 9 -60 -1 11 -56 1 minecraft:glass
 cmd /fill 10 -60 0 10 -57 0 minecraft:water
 wait 20
 expect ^counting$ :: (function(){var r="";server.executeBlocking(function(){var p=server.getPlayerList().getPlayers().get(0),f=p.getFoodData();var S=Java.type("java.lang.System").getProperties(),n=S.get("lc.turns");if(!n){n=new (Java.type("java.util.concurrent.atomic.AtomicInteger"))(0);S.put("lc.turns",n);var P=Java.type("net.minecraft.server.level.ServerPlayer"),E=Java.type("net.neoforged.neoforge.event.tick.PlayerTickEvent$Pre");Java.type("net.neoforged.neoforge.common.NeoForge").EVENT_BUS.addListener(Java.type("net.neoforged.bus.api.EventPriority").NORMAL,false,E.class,function(e){if(e.getEntity() instanceof P)n.incrementAndGet();});}n.set(0);S.put("lc.ticks",server.getTickCount());r="counting";});log.info(r);return r;})()
+cmd /tp @s 0.5 -60 0.5 0 20
+wait 10
 cmd /gamemode survival @s
 cmd /effect clear @s
-cmd /tp @s 0.5 -60 0.5 0 20
 wait 20
 expect ^ready$ :: (function(){var r="";server.executeBlocking(function(){var p=server.getPlayerList().getPlayers().get(0),f=p.getFoodData();p.setHealth(20);f.setFoodLevel(20);f.setSaturation(5);f.setExhaustion(0);p.setAirSupply(300);r="ready";});log.info(r);return r;})()
 cmd /effect give @s minecraft:speed 30 0 true
@@ -41,9 +42,10 @@ expect ^TURNS true  ?.* :: (function(){var r="";server.executeBlocking(function(
 reload
 wait 60
 expect ^counting$ :: (function(){var r="";server.executeBlocking(function(){var p=server.getPlayerList().getPlayers().get(0),f=p.getFoodData();var S=Java.type("java.lang.System").getProperties(),n=S.get("lc.turns");if(!n){n=new (Java.type("java.util.concurrent.atomic.AtomicInteger"))(0);S.put("lc.turns",n);var P=Java.type("net.minecraft.server.level.ServerPlayer"),E=Java.type("net.neoforged.neoforge.event.tick.PlayerTickEvent$Pre");Java.type("net.neoforged.neoforge.common.NeoForge").EVENT_BUS.addListener(Java.type("net.neoforged.bus.api.EventPriority").NORMAL,false,E.class,function(e){if(e.getEntity() instanceof P)n.incrementAndGet();});}n.set(0);S.put("lc.ticks",server.getTickCount());r="counting";});log.info(r);return r;})()
+cmd /tp @s 0.5 -60 0.5 0 20
+wait 10
 cmd /gamemode survival @s
 cmd /effect clear @s
-cmd /tp @s 0.5 -60 0.5 0 20
 wait 20
 expect ^ready$ :: (function(){var r="";server.executeBlocking(function(){var p=server.getPlayerList().getPlayers().get(0),f=p.getFoodData();p.setHealth(20);f.setFoodLevel(20);f.setSaturation(5);f.setExhaustion(0);p.setAirSupply(300);r="ready";});log.info(r);return r;})()
 cmd /effect give @s minecraft:speed 30 0 true
