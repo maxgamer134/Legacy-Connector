@@ -1,0 +1,62 @@
+# Forge Multipart 1.7.18 (1.7.10) with the materials GT New Horizons lists in config/microblocks.cfg for Et Futurum's blocks, whose copies of the game's blocks are switched off:
+# a microblock that holds the old name (a slab of etfuturum:concrete_5) is the game's block, placed, drawn, and after the world was saved and read again.
+# judge: -row: five half slabs on the stone floor, from left to right blue ice, purpur, deepslate, red concrete, lime concrete; none looks like another material or has a missing texture.
+mods: 1.7.10 +unimixins-all-1.7.10-0.3.1
+mods: 1.7.10 gtnhlib-0.11.60
+mods: 1.7.10 CodeChickenCore-1.4.24
+mods: 1.7.10 ForgeMultipart-1.7.18
+mods: 1.7.10 etfuturum-2.6.68-GTNH
+world: minecraft:flat
+failures: all
+wait 40
+# the lines of the pack's list; the mod reads them at the next start
+js var oF=mc.gameDirectory.toPath().resolve('config').resolve('microblocks.cfg');Java.type('java.nio.file.Files').write(oF,new java.lang.String('"etfuturum:concrete":0-15\n"etfuturum:deepslate"\n"etfuturum:purpur_block"\n"etfuturum:blue_ice"\n').getBytes('UTF-8')); 'listed'
+restart
+wait 40
+js MR=Java.type('codechicken.microblock.MicroMaterialRegistry');PS=Java.type('net.minecraft.core.BlockPos');blk=function(n){var m=MR.getMaterial(MR.materialID(n));if(m==null)return 'none';var s=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.BlockBridge').toModern(m.block(),m.meta());return String(Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK.getKey(s.getBlock()))};part=function(x){var out=['no tile'];server.executeBlocking(function(){var h=server.overworld().getBlockEntity(new PS(x,101,3));if(h!=null){var l=h.legacy().jPartList();out[0]=l.size()+' '+MR.materialName(l.get(0).getMaterial());}});return out[0]}; 'ready'
+expect ^COPIES false$ :: 'COPIES '+Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK.containsKey(Java.type('net.minecraft.resources.ResourceLocation').parse('etfuturum:concrete'))
+expect ^MATERIAL minecraft:lime_concrete minecraft:red_concrete minecraft:deepslate minecraft:purpur_block minecraft:blue_ice$ :: 'MATERIAL '+['etfuturum:concrete_5','etfuturum:concrete_14','etfuturum:deepslate','etfuturum:purpur_block','etfuturum:blue_ice'].map(blk).join(' ')
+cmd /gamemode creative @s
+cmd /gamerule doDaylightCycle false
+cmd /time set 6000
+cmd /clear @s
+cmd /fill -6 100 -3 6 100 8 minecraft:smooth_stone
+cmd /tp @s 0.5 101 0.5 0 40
+wait 20
+js var gM=Java.type('codechicken.microblock.ItemMicroPart');server.executeBlocking(function(){var inv=server.getPlayerList().getPlayers().get(0).getInventory();['etfuturum:concrete_5','etfuturum:concrete_14','etfuturum:deepslate','etfuturum:purpur_block','etfuturum:blue_ice'].forEach(function(n,i){inv.setItem(i,gM.create(4,n).mcc$modern());});}); 'given'
+wait 20
+slot 0
+wait 5
+useat -2 100 3
+wait 10
+slot 1
+wait 5
+useat -1 100 3
+wait 10
+slot 2
+wait 5
+useat 0 100 3
+wait 10
+slot 3
+wait 5
+useat 1 100 3
+wait 10
+slot 4
+wait 5
+useat 2 100 3
+wait 10
+expect ^PLACED 1 etfuturum:concrete_5 1 etfuturum:concrete_14 1 etfuturum:deepslate 1 etfuturum:purpur_block 1 etfuturum:blue_ice$ :: 'PLACED '+[-2,-1,0,1,2].map(part).join(' ')
+slot 8
+cmd /tp @s 0.5 101 0.9 0 45
+wait 20
+shot fmp1710-copies-off-row
+reload
+wait 40
+js MR=Java.type('codechicken.microblock.MicroMaterialRegistry');PS=Java.type('net.minecraft.core.BlockPos');blk=function(n){var m=MR.getMaterial(MR.materialID(n));if(m==null)return 'none';var s=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.BlockBridge').toModern(m.block(),m.meta());return String(Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK.getKey(s.getBlock()))};part=function(x){var out=['no tile'];server.executeBlocking(function(){var h=server.overworld().getBlockEntity(new PS(x,101,3));if(h!=null){var l=h.legacy().jPartList();out[0]=l.size()+' '+MR.materialName(l.get(0).getMaterial());}});return out[0]}; 'ready'
+expect ^SAVED 1 etfuturum:concrete_5 1 etfuturum:concrete_14 1 etfuturum:deepslate 1 etfuturum:purpur_block 1 etfuturum:blue_ice$ :: 'SAVED '+[-2,-1,0,1,2].map(part).join(' ')
+expect ^MATERIAL minecraft:lime_concrete minecraft:red_concrete minecraft:deepslate minecraft:purpur_block minecraft:blue_ice$ :: 'MATERIAL '+['etfuturum:concrete_5','etfuturum:concrete_14','etfuturum:deepslate','etfuturum:purpur_block','etfuturum:blue_ice'].map(blk).join(' ')
+cmd /tp @s 0.5 101 0.9 0 45
+wait 20
+shot fmp1710-copies-off-again
+logabsent Missing mapping for part with ID: etfuturum
+logabsent NoSuchMethodError|NoSuchFieldError|AbstractMethodError|StackOverflowError
