@@ -16,6 +16,14 @@ SHA256 = "3d3969c7594f55b76dfdffd63605ee7d974845176fb3374ac4bc92b26e424ee6"
 RUNTIME = "META-INF/legacyconnector/runtime/"
 
 
+def say(line):
+    """Also into a file that goes up with the worlds of the run."""
+    print(line)
+    os.makedirs(os.path.join(ROOT, "build", "ci-worlds"), exist_ok=True)
+    with open(os.path.join(ROOT, "build", "ci-worlds", "released.txt"), "a", encoding="utf-8") as f:
+        f.write(line + "\n")
+
+
 def folder(files, classes, resources, what):
     """Every released class is written; of the other files those the folder has (the rest is the jar's own packing)."""
     other = []
@@ -34,7 +42,7 @@ def folder(files, classes, resources, what):
             name = os.path.relpath(os.path.join(at, n), classes).replace(os.sep, "/")
             if n.endswith(".class") and name not in files:
                 more.append(name)
-    print("released: %s: %d files of the release, %d were other ones %s, %d classes of the checkout are not in the release (left alone) %s" % (what, len(files), len(other), other[:20], len(more), more[:20]))
+    say("released: %s: %d files of the release, %d were other ones %s, %d classes of the checkout are not in the release (left alone) %s" % (what, len(files), len(other), other[:20], len(more), more[:20]))
 
 
 def packed(files, path):
@@ -49,7 +57,7 @@ def packed(files, path):
             new.writestr(entry, data)
     with open(path, "wb") as f:
         f.write(out.getvalue())
-    print("released: %s: %d were other ones %s" % (os.path.basename(path), len(other), other[:20]))
+    say("released: %s: %d were other ones %s" % (os.path.basename(path), len(other), other[:20]))
 
 
 def main():
