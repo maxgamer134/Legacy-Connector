@@ -1,8 +1,13 @@
 # Thermal Foundation's ores (CoFH World) against the ORIGINAL 1.12.2 game, and beside land the original game saved, with C2ME.
 # The original server makes and saves 19x19 chunks (spec forge1122cofh); every ore block is known by place and kind.
-#   A: a new world of the same seed, the same chunks: as much of every kind, counted from y 0 up (the land itself is today's). Below y 0 it is only told.
+#   A: a new world of the same seed, the same chunks: every kind counted over the whole height (the split y 0 up / below 0 is told). The layer spreads old ore
+#      down to the new floor, so a count from y 0 up alone is short by what went below.
+#   KINDS (after B, which gives the original's side of the stone): per kind, ours against "original x (stone where our veins are aimed / stone where the
+#      original's are aimed)". Aimed: heights and clusters from Thermal's own 01_thermalfoundation_ores.json, vein centres 1.5 below the start and starts
+#      uniform in [min, max) (CoFH World's DistributionUniform and WorldGenMinableCluster), spread over 5 heights 16 apart for starts below y 64 and below the
+#      ground (OreSpread, deepLayer.spreadSteps 5). BAND and LOW tell stone, ore per 10,000 stone, cave air (air under the column's ground) and water.
 #   B: the original's own world is opened: in its saved chunks every ore stands where it stood, nothing more and nothing less.
-#   C: the land beside the saved chunks is new: column by column about as much ore as the original has, no bare and no doubled rim.
+#   C: the land beside the saved chunks is new: column by column about as much ore as the original has, no bare and no doubled rim. The whole height is told.
 #   D: closed and opened again: the same numbers.
 mods: 1.12.2 CoFHCore-1.12.2
 mods: 1.12.2 CoFHWorld-1.12.2
@@ -15,11 +20,18 @@ world: minecraft:normal
 cmd /gamemode spectator @s
 js J=Java.type;oS=function(f){var o='not run';server.executeBlocking(function(){try{o=String(f(server.overworld()));}catch(e){o='error '+e;}});log.info('COFH '+o);return o;};cN=['copper','tin','silver','lead','aluminum','nickel','platinum','iridium','mithril'];cO={};cC=[];cA={};cOt={};cAt={};cMean=0;cCol={};cSeen={};'ready'
 js cMap=new (J('java.util.IdentityHashMap'))();cKind=function(b){var k=cMap.get(b);if(k===null||k===undefined){var s=String(b),m=/^Block\{thermalfoundation:ore(?:_(\d+))?(_deepslate)?\}(.*)$/.exec(s);k='';if(m){var q=/meta=(\d+)/.exec(m[3]);k=cN[m[1]?+m[1]:q?+q[1]:0];cSeen[s]=1;}cMap.put(b,k);}return String(k);};'ready'
-js cRead=function(l,x,z){var c=l.getChunk(x,z),s=c.getSections(),lo=c.getMinBuildHeight(),t={},n=0,low=0;for(var i=0;i<s.length;i++){if(s[i].hasOnlyAir()||!s[i].maybeHas(function(b){return cKind(b)!='';}))continue;for(var y=0;y<16;y++)for(var a=0;a<16;a++)for(var b=0;b<16;b++){var k=cKind(s[i].getBlockState(a,y,b));if(k=='')continue;var h=lo+i*16+y;if(h<0){low++;continue;}n++;t[h*256+b*16+a]=k;}}return [n,t,low];};'ready'
+js cRead=function(l,x,z){var c=l.getChunk(x,z),s=c.getSections(),lo=c.getMinBuildHeight(),t={},n=0,low=0,up={},dn={};for(var i=0;i<s.length;i++){if(s[i].hasOnlyAir()||!s[i].maybeHas(function(b){return cKind(b)!='';}))continue;for(var y=0;y<16;y++)for(var a=0;a<16;a++)for(var b=0;b<16;b++){var k=cKind(s[i].getBlockState(a,y,b));if(k=='')continue;var h=lo+i*16+y;if(h<0){low++;dn[k]=(dn[k]||0)+1;continue;}n++;up[k]=(up[k]||0)+1;t[h*256+b*16+a]=k;}}return [n,t,low,up,dn];};'ready'
+js cUp={};cDn={};cIA=J('int[]');cBP=J('net.minecraft.core.BlockPos');cOcean=J('net.minecraft.tags.BiomeTags').IS_OCEAN;cCm=new (J('java.util.IdentityHashMap'))();cCode=function(b){var k=cCm.get(b);if(k===null||k===undefined){var s=String(b),m=/^Block\{minecraft:(\w+)\}/.exec(s),n=m?m[1]:'';k=cKind(b)!=''?5:/^(stone|granite|diorite|andesite|deepslate|tuff)$/.test(n)?1:/^(air|cave_air)$/.test(n)?2:n=='water'?3:/^(dirt|grass_block|coarse_dirt|podzol|mycelium|sand|red_sand|sandstone|red_sandstone|gravel|clay|snow_block|(\w+_)?terracotta)$/.test(n)?4:0;cCm.put(b,k);}return k|0;};'ready'
+js cZero=function(n){var a=[];for(var i=0;i<n;i++)a.push(0);return a;};cSide=function(sh){return {sh:sh,n:0,seen:{},st:cZero(164),cv:cZero(164),wt:cZero(164),f:cZero(96),fo:cZero(96)};};cPA=cSide([0,-64,-48,-32,-16]);cPB=cSide([0]);'ready'
+js cProf=function(l,x,z,P){if(P.seen[x+' '+z])return;P.seen[x+' '+z]=1;var c=l.getChunk(x,z),s=c.getSections(),lo=c.getMinBuildHeight(),q=new cIA(41984),rk=new cIA(41984);for(var y=-64;y<100;y++){var i=(y-lo)>>4,e=i<0||i>=s.length||s[i].hasOnlyAir();for(var j=0;j<256;j++){var k=e?2:cCode(s[i].getBlockState(j&15,(y-lo)&15,j>>4)),at=(y+64)*256+j;q[at]=k;rk[at]=k==1||k==5?1:0;}}for(var j=0;j<256;j++){var g=-64;for(var y=99;y>=-64;y--){var k=q[(y+64)*256+j];if(k==1||k==4||k==5){g=y+1;break;}}for(var y=-64;y<100;y++){var k=q[(y+64)*256+j];if(k==1)P.st[y+64]++;else if(k==2&&y<g)P.cv[y+64]++;else if(k==3)P.wt[y+64]++;}var oc=l.getBiome(new cBP(x*16+(j&15),64,z*16+(j>>4))).is(cOcean);for(var y=5;y<96;y++){var sh=y<64&&y<g?P.sh:[0],v=0;for(var m=0;m<sh.length;m++){var h=y+sh[m]+64;v+=(rk[(h-1)*256+j]+rk[(h-2)*256+j])/2;}v/=sh.length;P.f[y]+=v;if(oc)P.fo[y]+=v;}P.n++;}};'ready'
+js cF=[[8,8,40,75,0,{copper:1}],[8,8,48,96,0,{copper:1}],[4,8,20,55,1,{copper:1}],[7,8,20,55,0,{tin:1}],[4,8,5,30,0,{silver:0.8,lead:0.2}],[4,8,10,35,0,{lead:0.9,silver:0.1}],[2,4,5,20,0,{nickel:1}]];cV={8:5.80,4:2.38};cCv={8:0.285,4:0.649};cK5=['copper','tin','silver','lead','nickel'];cKB={copper:[20,96],tin:[20,55],silver:[5,35],lead:[5,35],nickel:[5,20]};'ready'
+js cT=function(P,k){var t=0;cF.forEach(function(e){var w=e[5][k];if(!w)return;var a=e[4]?P.fo:P.f,s=0;for(var y=e[2];y<e[3];y++)s+=a[y];t+=e[0]*w*cV[e[1]]*s/(P.n*(e[3]-e[2]));});return t;};cSig=function(k){var n=0,v=0;cF.forEach(function(e){var w=e[5][k];if(!w||e[4])return;var m=cV[e[1]],c=cCv[e[1]],q=e[0]*361*w;n+=q*m;v+=q*m*m*(1+c*c);});return Math.sqrt(v)/n;};cSum=function(a,lo,hi){var s=0;for(var y=lo;y<hi;y++)s+=a[y+64];return s;};cPer=function(o,s){return s?Math.round(10000*o/s):'-';};'ready'
+js cBand=function(k){return oS(function(l){var b=cKB[k],t=function(P,o){var s=cSum(P.st,b[0],b[1]);return 'stone '+s+' ore '+o+' per10000 '+cPer(o,s)+' cave-air '+cSum(P.cv,b[0],b[1])+' water '+cSum(P.wt,b[0],b[1]);};return 'BAND '+k+' y'+b[0]+'..'+(b[1]-1)+' original '+t(cPB,cOt[k]||0)+' | ours '+t(cPA,cUp[k]||0);});};cLowBand=function(k){return oS(function(l){var lo=cKB[k][0]-64,s=cSum(cPA.st,lo,0),o=cDn[k]||0;return 'LOW '+k+' y'+lo+'..-1 ours stone '+s+' ore '+o+' per10000 '+cPer(o,s)+' cave-air '+cSum(cPA.cv,lo,0)+' water '+cSum(cPA.wt,lo,0);});};'ready'
+js cLim=Number('3');cKinds=function(){return oS(function(l){if(cPA.n!=92416||cPB.n!=92416)return 'KINDS columns counted '+cPA.n+' and '+cPB.n;var bad=0,o=0,u=0,d=0;for(var k in cOt)if(cK5.indexOf(k)<0){bad++;log.info('COFH KIND '+k+' original '+cOt[k]+' but not enabled in the file');}for(var k in cAt)if(cK5.indexOf(k)<0){bad++;log.info('COFH KIND '+k+' ours '+cAt[k]+' but not enabled in the file');}cK5.forEach(function(k){var a=cOt[k]||0,g=cAt[k]||0,ta=cT(cPA,k),tb=cT(cPB,k),e=a*ta/tb,lim=100*cLim*Math.SQRT2*cSig(k),r=100*g/e,f=361*tb;o+=a;u+=cUp[k]||0;d+=cDn[k]||0;var off=!(a>0&&g>0&&Math.abs(r-100)<=lim);if(off)bad++;log.info('COFH KIND '+k+' original '+a+' ours '+g+' '+Math.round(100*g/a)+'% = y0up '+(cUp[k]||0)+' + below0 '+(cDn[k]||0)+' | stone predicts '+Math.round(e)+', got '+Math.round(r)+'% of it, limit +-'+(cLim>0?lim.toFixed(1)+(off?' OFF':''):'not set')+' | files give original '+Math.round(f)+', it has '+Math.round(100*a/f)+'%');});return 'KINDS '+(cLim>0?bad+' of 5 off at '+cLim+' sigma':'limit not set')+': original '+o+' ours '+(u+d)+' '+Math.round(100*(u+d)/o)+'% = y0up '+u+' + below0 '+d;});};'ready'
 expect ^SEED 20241022 :: oS(function(l){return 'SEED '+l.getSeed();})
 expect ^ORIGINAL 361 chunks [1-9]\d{4} ores :: oS(function(l){var F=J('java.nio.file.Files'),p=mc.gameDirectory.toPath().resolve('saves').resolve('original-forge1122cofh').resolve('expected.json'),c=JSON.parse(String(F.readString(p))).census,n=0,at=c.names.indexOf('thermalfoundation:ore');c.chunks.forEach(function(e){var t={};cC.push([e[0],e[1]]);e[2].forEach(function(v,i){if(v%1024!=at)return;var k=cN[e[3][i]];t[Math.floor(v/1024)]=k;n++;cOt[k]=(cOt[k]||0)+1;});cO[e[0]+' '+e[1]]=t;});cMean=n/cC.length;return 'ORIGINAL '+cC.length+' chunks '+n+' ores, '+Math.round(cMean)+' a chunk';})
 # A
-js cLow=0;cNew=function(i){return oS(function(l){var n=0;cC.slice(i*19,i*19+19).forEach(function(q){var r=cRead(l,q[0],q[1]);n+=r[0];cLow+=r[2];for(var p in r[1])cAt[r[1][p]]=(cAt[r[1][p]]||0)+1;});return 'NEW '+i+' '+n;});};'ready'
+js cLow=0;cNew=function(i){return oS(function(l){var n=0;cC.slice(i*19,i*19+19).forEach(function(q){var r=cRead(l,q[0],q[1]);n+=r[0];cLow+=r[2];for(var k in r[3]){cUp[k]=(cUp[k]||0)+r[3][k];cAt[k]=(cAt[k]||0)+r[3][k];}for(var k in r[4]){cDn[k]=(cDn[k]||0)+r[4][k];cAt[k]=(cAt[k]||0)+r[4][k];}cProf(l,q[0],q[1],cPA);});return 'NEW '+i+' '+n;});};'ready'
 expect ^NEW 0 [1-9] :: cNew(0)
 expect ^NEW 1 [1-9] :: cNew(1)
 expect ^NEW 2 [1-9] :: cNew(2)
@@ -40,14 +52,13 @@ expect ^NEW 16 [1-9] :: cNew(16)
 expect ^NEW 17 [1-9] :: cNew(17)
 expect ^NEW 18 [1-9] :: cNew(18)
 js log.info('COFH STATES '+Object.keys(cSeen).join(' ; ').substring(0,280));'told'
-expect ^KINDS 0 off by more than a quarter :: oS(function(l){var o=[],bad=0;for(var k in cOt){var r=Math.round(100*(cAt[k]||0)/cOt[k]);o.push(k+' '+cOt[k]+'/'+(cAt[k]||0)+' '+r+'%');if(cOt[k]>=300&&(r<75||r>125))bad++;}for(var k in cAt)if(!cOt[k])o.push(k+' 0/'+cAt[k]);return 'KINDS '+bad+' off by more than a quarter: '+o.join(', ')+' | below 0: '+cLow;})
 # B
 title
 wait 60
 open original-forge1122cofh
 wait 100
 cmd /gamemode spectator @s
-js cOld=function(i){return oS(function(l){var s=0,lost=0,more=0,w=[];cC.slice(i*19,i*19+19).forEach(function(q){var r=cRead(l,q[0],q[1])[1],o=cO[q[0]+' '+q[1]];for(var p in o)if(r[p]==o[p])s++;else{lost++;w.push('-'+q+':'+p);}for(var p in r)if(o[p]!=r[p]){more++;w.push('+'+q+':'+p);}});if(w.length)log.info('COFH PLACES '+w.slice(0,12).join(' '));return 'SAVED '+i+' same '+s+' lost '+lost+' more '+more;});};'ready'
+js cOld=function(i){return oS(function(l){var s=0,lost=0,more=0,w=[];cC.slice(i*19,i*19+19).forEach(function(q){var r=cRead(l,q[0],q[1])[1],o=cO[q[0]+' '+q[1]];cProf(l,q[0],q[1],cPB);for(var p in o)if(r[p]==o[p])s++;else{lost++;w.push('-'+q+':'+p);}for(var p in r)if(o[p]!=r[p]){more++;w.push('+'+q+':'+p);}});if(w.length)log.info('COFH PLACES '+w.slice(0,12).join(' '));return 'SAVED '+i+' same '+s+' lost '+lost+' more '+more;});};'ready'
 expect ^SAVED 0 same [1-9]\d* lost 0 more 0$ :: cOld(0)
 expect ^SAVED 1 same [1-9]\d* lost 0 more 0$ :: cOld(1)
 expect ^SAVED 2 same [1-9]\d* lost 0 more 0$ :: cOld(2)
@@ -67,8 +78,19 @@ expect ^SAVED 15 same [1-9]\d* lost 0 more 0$ :: cOld(15)
 expect ^SAVED 16 same [1-9]\d* lost 0 more 0$ :: cOld(16)
 expect ^SAVED 17 same [1-9]\d* lost 0 more 0$ :: cOld(17)
 expect ^SAVED 18 same [1-9]\d* lost 0 more 0$ :: cOld(18)
+expect ^BAND copper \S+ original stone [1-9]\d* ore [1-9]\d* .* ours stone [1-9]\d* ore [1-9] :: cBand('copper')
+expect ^LOW copper \S+ ours stone [1-9]\d* ore [1-9] :: cLowBand('copper')
+expect ^BAND tin \S+ original stone [1-9]\d* ore [1-9]\d* .* ours stone [1-9]\d* ore [1-9] :: cBand('tin')
+expect ^LOW tin \S+ ours stone [1-9]\d* ore [1-9] :: cLowBand('tin')
+expect ^BAND silver \S+ original stone [1-9]\d* ore [1-9]\d* .* ours stone [1-9]\d* ore [1-9] :: cBand('silver')
+expect ^LOW silver \S+ ours stone [1-9]\d* ore [1-9] :: cLowBand('silver')
+expect ^BAND lead \S+ original stone [1-9]\d* ore [1-9]\d* .* ours stone [1-9]\d* ore [1-9] :: cBand('lead')
+expect ^LOW lead \S+ ours stone [1-9]\d* ore [1-9] :: cLowBand('lead')
+expect ^BAND nickel \S+ original stone [1-9]\d* ore [1-9]\d* .* ours stone [1-9]\d* ore [1-9] :: cBand('nickel')
+expect ^LOW nickel \S+ ours stone [1-9]\d* ore [1-9] :: cLowBand('nickel')
+expect ^KINDS 0 of 5 off at .* original [1-9]\d* ours [1-9] :: cKinds()
 # C. The spawn of the original saves up to 12 chunks out; from the 13th on the land is new
-js cX=cC[180][0];cZ=cC[180][1];cBe=function(d,say){return oS(function(l){var n=0,bare=0;for(var z=-9;z<=9;z++){var r=cRead(l,cX+d,cZ+z);n+=r[0];if(r[0]==0)bare++;}var b=cCol[d];cCol[d]=n;var p=Math.round(100*n/19/cMean);return say+' '+d+' '+(b===undefined?'':(b==n?'same ':'was '+b+' '))+p+'% '+n+' ores, bare chunks '+bare;});};'ready'
+js cX=cC[180][0];cZ=cC[180][1];cBe=function(d,say){return oS(function(l){var n=0,bare=0,low=0;for(var z=-9;z<=9;z++){var r=cRead(l,cX+d,cZ+z);n+=r[0];low+=r[2];if(r[0]==0)bare++;}var b=cCol[d];cCol[d]=n;var p=Math.round(100*n/19/cMean);return say+' '+d+' '+(b===undefined?'':(b==n?'same ':'was '+b+' '))+p+'% '+n+' ores, bare chunks '+bare+' | whole height '+(n+low)+' '+Math.round(100*(n+low)/19/cMean)+'%';});};'ready'
 expect ^BESIDE 10 (?:[5-9]\d|1[0-4]\d)% :: cBe(10,'BESIDE')
 expect ^BESIDE 11 (?:[5-9]\d|1[0-4]\d)% :: cBe(11,'BESIDE')
 expect ^BESIDE 12 (?:[5-9]\d|1[0-4]\d)% :: cBe(12,'BESIDE')
