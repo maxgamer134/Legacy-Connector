@@ -45,6 +45,7 @@ public final class UnreadWorld {
     private static void closed() {
         WorldQuestion.closed(); // forgets the world here too
         UnitWorlds.onServerStopped();
+        AbsentBlocks.onServerStopped();
     }
 
     /** The game is about to make the file of a world. */

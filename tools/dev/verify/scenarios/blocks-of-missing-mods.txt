@@ -1,0 +1,52 @@
+# A world with blocks of The Aether (1.7.10), BuildCraft (1.12.2) and Alex's Mobs (1.20.1) is opened without them, built in, saved, opened without them once more, and then
+# with them again: every block stands as it was, with its subtype, and a chest of The Aether holds its 7 diamonds. What was built in such a place stays.
+# Control: a build without core/AbsentBlocks; everything is air for good.
+# judge: -with and -back show the same rows of blocks; -without shows bare stone with one block of dirt.
+mods: 1.7.10 aether-1.7.10
+mods: 1.12.2 buildcraft-all-7.99.24.8
+mods: 1.20.1 alexsmobs-1.22.9
+mods: 1.20.1 citadel-2.6.3-1.20.1
+world: minecraft:flat
+failures: all
+wait 60
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule randomTickSpeed 0
+cmd /gamerule doDaylightCycle false
+cmd /time set 6000
+cmd /tp @s -6 112 20 -60 35
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/blocks-of-missing-mods.js").normalize().toAbsolutePath())); "loaded"
+expect ^frozen false$ :: 'frozen '+server.tickRateManager().isFrozen()
+js BM.make()
+expect ^MADE aether_legacy [1-9]\d+, buildcraft [1-9]\d*, alexsmobs [1-9]\d+, subtypes [1-9]\d+, chest 7$ :: BM.last
+wait 100
+js BM.note()
+expect ^NOTED [1-9]\d\d+$ :: BM.last
+shot blocks-of-missing-mods-with
+restart -aether-1.7.10 -buildcraft-all-7.99.24.8 -alexsmobs-1.22.9
+wait 60
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/blocks-of-missing-mods.js").normalize().toAbsolutePath())); "loaded"
+expect ^GONE ([1-9]\d+) of \1, chest air$ :: BM.gone()
+js BM.build()
+expect ^BUILT [1-9]\d+$ :: BM.last
+wait 40
+shot blocks-of-missing-mods-without
+reload
+wait 60
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/blocks-of-missing-mods.js").normalize().toAbsolutePath())); "loaded"
+expect ^GONE [1-9]\d+ of [1-9]\d+, chest air$ :: BM.gone()
+restart
+wait 60
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/blocks-of-missing-mods.js").normalize().toAbsolutePath())); "loaded"
+expect ^GONE [1-9]\d+ of [1-9]\d+, chest air$ :: BM.gone()
+restart +aether-1.7.10 +buildcraft-all-7.99.24.8 +alexsmobs-1.22.9
+wait 60
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/blocks-of-missing-mods.js").normalize().toAbsolutePath())); "loaded"
+expect ^LOOK changed 0 of [1-9]\d+, built Block\{minecraft:dirt\} Block\{minecraft:air\}, chest 7, light 1[45] :: BM.look()
+shot blocks-of-missing-mods-back
+reload
+wait 60
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/blocks-of-missing-mods.js").normalize().toAbsolutePath())); "loaded"
+expect ^LOOK changed 0 of [1-9]\d+, built Block\{minecraft:dirt\} Block\{minecraft:air\}, chest 7, light 1[45] :: BM.look()
+logabsent could not be (kept|put back)
+logabsent Exception ticking world

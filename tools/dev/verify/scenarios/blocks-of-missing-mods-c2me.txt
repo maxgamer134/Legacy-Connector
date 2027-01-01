@@ -1,0 +1,9 @@
+# The same with C2ME, which reads and writes chunks its own way.
+# judge: as blocks-of-missing-mods.
+mods: 1.7.10 aether-1.7.10
+mods: 1.12.2 buildcraft-all-7.99.24.8
+mods: 1.20.1 alexsmobs-1.22.9
+mods: 1.20.1 citadel-2.6.3-1.20.1
+mods: . c2me-neoforge-mc1.21.1
+world: minecraft:flat
+steps: blocks-of-missing-mods

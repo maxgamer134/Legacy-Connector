@@ -55,7 +55,7 @@ public final class SaveVersion {
     private static final Logger LOG = LoggerFactory.getLogger("LegacyConnector/SaveVersion");
     /** Parts of {@code level.dat} this build writes or leaves out itself; others in a newer world are kept as they are. */
     private static final Set<String> KNOWN = Set.of("legacyconnector_numbers", "legacyconnector_names", "legacyconnector_world", "legacyconnector_units", "legacyconnector_original",
-            SaveMark.KEY);
+            "legacyconnector_absent_blocks", SaveMark.KEY);
 
     /** The part of {@code WorldNotes}. */
     private static final String NOTES = "legacyconnector_world";
