@@ -1,0 +1,52 @@
+# Ender IO 1.12.2 at New Year in UTC: its own scheduler lights rockets around each player for a minute and names the places in the chat.
+failures: all
+date: 2026-12-31 23:53:30
+mods: 1.12.2 EnderCore-1.12.2-0.5.78
+mods: 1.12.2 EnderIO-1.12.2-5.3.72
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/real1122.js").normalize().toAbsolutePath())); "loaded"
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/te-dates.js").normalize().toAbsolutePath())); "loaded"
+expect ^TODAY .*Dec 31.*Dec 31.*2026-12-31 :: TE.today()
+expect ^false$ :: server.tickRateManager().isFrozen()
+js TE.thread()
+js TE.config(/celebrate/)
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /weather clear
+cmd /time set 6000
+cmd /fill -12 148 -12 12 148 24 minecraft:stone
+cmd /fill -12 149 -12 12 162 24 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 10
+wait 20
+cmd /execute positioned 60 0 60 positioned over world_surface run tp @s ~ ~ ~ 0 -35
+wait 40
+expect ^FIREWORKS 0 :: TE.fireworks()
+expect ^CHAT 0 :: TE.chat(/Happy New Year/)
+expect within 900 ^FIREWORKS [1-9] :: TE.fireworks()
+js TE.today()
+js TE.stars()
+wait 30
+js TE.fireworks()
+shot newyear-sky-1
+wait 30
+js TE.fireworks()
+shot newyear-sky-2
+wait 30
+js TE.fireworks()
+shot newyear-sky-3
+wait 30
+js TE.fireworks()
+shot newyear-sky-4
+wait 30
+js TE.fireworks()
+shot newyear-sky-5
+wait 30
+js TE.fireworks()
+shot newyear-sky-6
+expect within 60 ^CHAT [3-9] Say "Happy New Year" to :: TE.chat(/Happy New Year/)
+shot newyear-chat chat
+js TE.fireworks()
+expect within 60 ^FIREWORKS [1-9]\d\d :: TE.fireworks()
+wait 400
+js TE.fireworks()
+js TE.chat(/Happy New Year/)
+js TE.thread()

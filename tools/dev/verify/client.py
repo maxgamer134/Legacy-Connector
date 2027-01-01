@@ -185,6 +185,7 @@ def parse_scenario(name, text, scenario_dir=None, seen=None):
     steps_from, all_failures, heap = [], False, []
     original = kubejs = player = None
     server_only, later = [], []
+    date, written = None, []
     for no, raw in enumerate(text.splitlines(), 1):
         line = raw.strip()
         if not line or line.startswith("#"):
@@ -203,6 +204,13 @@ def parse_scenario(name, text, scenario_dir=None, seen=None):
             if any(a[0] not in "+-" or len(a) < 2 for a in line.split()[1:]):
                 raise ScenarioError("%s:%d: restart takes +<jar fragment> and -<jar fragment>" % (name, no))
             steps.append(Step("restart", line, no, text=line))
+        elif low.startswith("date:"):  # the game's clock starts at this moment (UTC); only on a throwaway runner (quick-shots.sh, LC_FAKE_DATE)
+            date = line[5:].strip()
+            if not re.match(r"\d{4}-\d\d-\d\d \d\d:\d\d:\d\d$", date):
+                raise ScenarioError("%s:%d: date needs 'YYYY-MM-DD hh:mm:ss'" % (name, no))
+        elif low.startswith("write:"):  # write: <file below the game folder> | <text, \n for a new line>
+            path, _, body = line[6:].partition("|")
+            written.append((path.strip(), body.strip().replace("\\n", "\n") + "\n"))
         elif low.startswith("server:"):
             val = line[7:].strip()
             if val and not val.isdigit():
@@ -299,6 +307,7 @@ def parse_scenario(name, text, scenario_dir=None, seen=None):
                 st.text = "connect 127.0.0.1:%d" % server  # not localhost: it may resolve to ::1 where the server is not bound
     scenario = Scenario(name, mods, world, steps, scripts, data, server, steps_from, props, all_failures, heap)
     scenario.original = original
+    scenario.date, scenario.written = date, written
     scenario.kubejs = kubejs
     scenario.server_only = server_only
     scenario.later = later
@@ -951,6 +960,8 @@ def solo_reason(sc):
     """Why the scenario cannot share a client with others (see SOLO_STEPS), or None."""
     if sc.server is not None:
         return "server"
+    if sc.date or sc.written:
+        return "date"
     if sc.scripts or sc.data or sc.kubejs:
         return "scripts or data"
     if sc.props:
@@ -1119,6 +1130,10 @@ def run_scenarios(scs, out_root, without=()):
     shots = shots_of[first.name]
     late = {jar for (_, frag), (_, jar) in zip(first.mods, jars) if frag in first.later} if first.later else set()
     prepare([j for j in jars if j[1] not in late and not any(os.path.basename(j[1]).startswith(f) for f in first.server_only)], game_dir, first.scripts, data, first.kubejs)
+    for path, body in first.written:
+        os.makedirs(os.path.dirname(os.path.join(game_dir, path)), exist_ok=True)
+        with open(os.path.join(game_dir, path), "w", encoding="utf-8") as f:
+            f.write(body)
     if first.original:
         try:
             original_world.write_config(first.original, game_dir)
@@ -1160,6 +1175,8 @@ def run_scenarios(scs, out_root, without=()):
     # a world opened without a mod it was saved with: the layer's question about what is missing gets a yes
     env = with_props(env, first.props + (["fml.queryResult=confirm"] if restarts else []))
     env.setdefault("JAVA_HOME", "C:/Program Files/Java/jdk-21")
+    if first.date:
+        env["LC_FAKE_DATE"] = first.date
     glog = open(os.path.join(shots, "gradle.log"), "w")
     start_game(cl, env, glog)
     results, ran = [], []

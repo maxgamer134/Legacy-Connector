@@ -1,0 +1,6 @@
+{"suite": "te-eio1122-ordinary",
+ "jars": [
+  {"line": ["1.12.2", "EnderCore-1.12.2-0.5.78"], "file": "EnderCore-1.12.2-0.5.78.jar", "project": "oJcFXakG", "version": "ObLYMdMS", "size": 660062, "sha1": "96c2389a5fdb2968cd69fc80b478a9a0b0ecc441", "sha512": "0ade2184b723b9923ac132b0a753c70ffc2d581587321b9d56277f70f095daaf1106f226cf11f524b0632076df4787e369b832a3ff1fdbc8f4c09322f8dc933a", "url": "https://cdn.modrinth.com/data/oJcFXakG/versions/ObLYMdMS/EnderCore-1.12.2-0.5.78.jar"},
+  {"line": ["1.12.2", "EnderIO-1.12.2-5.3.72"], "file": "EnderIO-1.12.2-5.3.72.jar", "project": "49ZofO4f", "version": "ozde4Meh", "size": 8946588, "sha1": "60d62a0dab5b12c527fd8eda1d353888e3406175", "sha512": "caa62df252ff90e372ede6b8d6fd0f66973ade7ee2701e4a81836db9b231e5d39fb9468d0a502317b08f249ef577cc636ca0952812efe500b022ea4719385771", "url": "https://cdn.modrinth.com/data/49ZofO4f/versions/ozde4Meh/EnderIO-1.12.2-5.3.72.jar"}
+ ],
+ "missing": []}

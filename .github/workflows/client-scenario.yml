@@ -88,6 +88,15 @@ jobs:
           sudo apt-get install -y --no-install-recommends xvfb xauth libgl1 libgl1-mesa-dri libglx-mesa0 libglu1-mesa libopenal1 \
             libxrender1 libxtst6 libxi6 libxrandr2 libxcursor1 libxxf86vm1 libxinerama1 libxkbcommon0
 
+      # scenarios with a `date:` line: Java must see the faked calendar and keep real waits, or the run stops here
+      - name: Try the faked calendar
+        run: |
+          sudo apt-get install -y --no-install-recommends faketime
+          lib=$(ls /usr/lib/x86_64-linux-gnu/faketime/libfaketimeMT.so.1)
+          echo "LC_FAKETIME_LIB=$lib" >> "$GITHUB_ENV"
+          off=$(( $(date -u -d "2026-12-31 23:55:00" +%s) - $(date +%s) )); [ "$off" -lt 0 ] || off="+$off"
+          timeout 60 env FAKETIME="$off" FAKETIME_DONT_FAKE_MONOTONIC=1 DONT_FAKE_MONOTONIC=1 NO_FAKE_STAT=1 LD_PRELOAD="$lib" java tools/dev/verify/FakeDateProbe.java 2026-12-31
+
       # the scripts use GNU sed (-i without a suffix) and the like
       - name: Install the GNU tools on a Mac
         if: ${{ inputs.macos }}

@@ -1,0 +1,52 @@
+# Ender IO 1.12.2 on an ordinary day, across noon and with the same questions: none of its days shows.
+failures: all
+date: 2026-03-15 11:58:30
+mods: 1.12.2 EnderCore-1.12.2-0.5.78
+mods: 1.12.2 EnderIO-1.12.2-5.3.72
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/real1122.js").normalize().toAbsolutePath())); "loaded"
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/te-dates.js").normalize().toAbsolutePath())); "loaded"
+expect ^TODAY .*Mar 15.*Mar 15.*2026-03-15 :: TE.today()
+expect ^false$ :: server.tickRateManager().isFrozen()
+js TE.thread()
+js TE.config(/celebrate/)
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /weather clear
+cmd /time set 6000
+cmd /fill -12 148 -12 12 148 24 minecraft:stone
+cmd /fill -12 149 -12 12 162 24 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 10
+wait 20
+cmd /setblock 0 149 2 enderio:block_alloy_smelter
+cmd /clear @s
+cmd /item replace entity @s hotbar.0 with enderio:item_basic_capacitor
+wait 20
+useat 0 149 2
+wait 20
+expect ^OPEN .*AlloySmelter :: R.open()
+expect ^MOVED 1$ :: R.client(function(){var T=Java.type('net.minecraft.world.inventory.ClickType'),m=mc.player.containerMenu,n=0;for(var i=m.slots.size()-36;i<m.slots.size();i++)if(/capacitor/.test(R.id(m.slots.get(i).getItem()))){mc.gameMode.handleInventoryMouseClick(m.containerId,i,0,T.QUICK_MOVE,mc.player);n++;}return 'MOVED '+n;})
+wait 30
+close
+useat 0 149 2
+wait 20
+expect ^OPEN .*AlloySmelter :: R.open()
+mouse 2 2
+wait 10
+shot ordinary-window
+js "GUI "+R.field(mc.screen,"leftPos")+" "+R.field(mc.screen,"topPos")
+mouse 92 40
+wait 20
+expect ^BAR words changed false .*stars false$ :: TE.bar()
+shot ordinary-tooltip
+close
+wait 10
+expect ^H31 false :: TE.celeb("H31")
+expect ^C06 false :: TE.celeb("C06")
+expect ^C24 false :: TE.celeb("C24")
+expect ^SPACE false :: TE.celeb("SPACE")
+expect ^FOG 300 golems 0  :: TE.fog(300)
+cmd /setblock 0 149 2 minecraft:air
+expect ^SKELETONS 400 EntityWitherSkeleton (?!.*(pumpkin|stick|leather)).*head=- hand=stone_sword:\d+ :: TE.skeletons(400)
+expect ^SCHEDULER TIMED_WAITING events 4 of them new year 0$ :: TE.thread()
+expect ^FIREWORKS 0 :: TE.fireworks()
+expect ^CHAT 0 :: TE.chat(/Happy New Year/)

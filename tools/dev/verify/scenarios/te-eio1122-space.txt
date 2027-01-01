@@ -1,0 +1,61 @@
+# Ender IO 1.12.2 when the first Friday of May begins: a star field behind its windows; before midnight the plain shade.
+failures: all
+date: 2027-05-06 23:53:30
+mods: 1.12.2 EnderCore-1.12.2-0.5.78
+mods: 1.12.2 EnderIO-1.12.2-5.3.72
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/real1122.js").normalize().toAbsolutePath())); "loaded"
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/te-dates.js").normalize().toAbsolutePath())); "loaded"
+expect ^TODAY .*May 06.*May 06.*2027-05-06 :: TE.today()
+expect ^false$ :: server.tickRateManager().isFrozen()
+js TE.thread()
+js TE.config(/celebrate/)
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /weather clear
+cmd /time set 6000
+cmd /fill -12 148 -12 12 148 24 minecraft:stone
+cmd /fill -12 149 -12 12 162 24 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 10
+wait 20
+cmd /setblock 0 149 2 enderio:block_alloy_smelter
+cmd /clear @s
+cmd /item replace entity @s hotbar.0 with enderio:item_basic_capacitor
+wait 20
+useat 0 149 2
+wait 20
+expect ^OPEN .*AlloySmelter :: R.open()
+expect ^MOVED 1$ :: R.client(function(){var T=Java.type('net.minecraft.world.inventory.ClickType'),m=mc.player.containerMenu,n=0;for(var i=m.slots.size()-36;i<m.slots.size();i++)if(/capacitor/.test(R.id(m.slots.get(i).getItem()))){mc.gameMode.handleInventoryMouseClick(m.containerId,i,0,T.QUICK_MOVE,mc.player);n++;}return 'MOVED '+n;})
+wait 30
+close
+expect ^SPACE false :: TE.celeb("SPACE")
+useat 0 149 2
+wait 20
+expect ^OPEN .*AlloySmelter :: R.open()
+mouse 2 2
+wait 10
+shot space-before-window
+js "GUI "+R.field(mc.screen,"leftPos")+" "+R.field(mc.screen,"topPos")
+mouse 92 40
+wait 20
+expect ^BAR words changed false .*stars false$ :: TE.bar()
+shot space-before-tooltip
+close
+wait 10
+js TE.today()
+expect within 900 ^SPACE true :: TE.celeb("SPACE")
+js TE.today()
+useat 0 149 2
+wait 20
+expect ^OPEN .*AlloySmelter :: R.open()
+mouse 2 2
+wait 10
+shot space-window
+js "GUI "+R.field(mc.screen,"leftPos")+" "+R.field(mc.screen,"topPos")
+mouse 92 40
+wait 20
+expect ^BAR words changed false .*stars true$ :: TE.bar()
+shot space-tooltip
+close
+wait 10
+logabsent running the layer
+logabsent Exception in thread "Ender IO Scheduler"
