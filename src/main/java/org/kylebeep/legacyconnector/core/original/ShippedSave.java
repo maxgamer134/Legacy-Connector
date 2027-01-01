@@ -10,18 +10,27 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.nbt.NbtIo;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.PalettedContainer;
+import net.neoforged.neoforge.attachment.AttachmentType;
+import net.neoforged.neoforge.registries.DeferredRegister;
 import org.kylebeep.legacyconnector.core.LiveRegions;
 import org.slf4j.LoggerFactory;
 
 /**
  * A saved world a mod brings along for one of its dimensions (a dungeon zipped in its jar) and puts into that dimension's folder of the old game,
  * {@code <world>/DIM7}, while the game runs. The dimension stays where it is; a chunk it does not have, or has without a single block, is read from
- * there. Nothing there is written, moved or kept open, so the mod may put it there at any time and replace it. Once the game has saved the chunk in
- * the dimension's own folder it is read from that, so each chunk is taken over once.
+ * there. Nothing there is written, moved or kept open, so the mod may put it there at any time and replace it. A chunk that was taken over carries a
+ * mark and is read from the dimension's own folder from then on, so each is taken over once, whatever is dug away in it later.
+ *
+ * <p>A chunk without the mark was made by the dimension's own generator before its save could be read. The mod may have put something into the empty land
+ * since (a chest it fills, at the place where its save has that chest). Such a chunk is taken over as long as the save has the same block wherever the chunk
+ * has one; its own blocks and what is in them stay as they are. With anything else in it, it is somebody's building and is left alone.</p>
  */
 public final class ShippedSave {
     private static final java.util.Set<String> AIR = java.util.Set.of("minecraft:air", "minecraft:cave_air", "minecraft:void_air");
@@ -29,10 +38,19 @@ public final class ShippedSave {
 
     private record Numbers(long modified, OriginalIds ids) {}
 
+    /** The mark on a chunk that was taken over, and its place in the saved chunk. */
+    private static final String MARK = "shipped_taken", ATTACHMENTS = "neoforge:attachments", MARK_KEY = "legacyconnector:" + MARK;
+
     private final ResourceKey<Level> dimension;
     private final Path root;
     /** Null until asked for, empty when the dimension has no folder of the old game. */
     private volatile Optional<Path> folder;
+    /** Chunks with something in them that the mod's save does not have: not asked again while the level is open. */
+    private final java.util.Set<Long> built = ConcurrentHashMap.newKeySet();
+
+    public static void register(DeferredRegister<AttachmentType<?>> types) {
+        types.register(MARK, () -> AttachmentType.builder(() -> Boolean.FALSE).serialize(com.mojang.serialization.Codec.BOOL).build());
+    }
 
     public ShippedSave(ResourceKey<Level> dimension, Path root) {
         this.dimension = dimension;
@@ -75,10 +93,11 @@ public final class ShippedSave {
     }
 
     /**
-     * The chunk to convert and use instead of {@code own}, what the dimension itself has saved; null when {@code own} stands.
+     * The chunk to convert and then to give to {@link #taken}, for {@code own}, what the dimension itself has saved; null when {@code own} stands.
      */
     public CompoundTag instead(ChunkPos pos, Optional<CompoundTag> own) {
-        if (own.isPresent() && !blank(own.get())) return null;
+        if (own.isPresent() && (own.get().contains("Level", Tag.TAG_COMPOUND) || own.get().getCompound(ATTACHMENTS).contains(MARK_KEY))) return null;
+        if (built.contains(pos.toLong())) return null;
         Optional<Path> old = folder;
         if (old == null) folder = old = Optional.ofNullable(folder(dimension, root));
         if (old.isEmpty()) return null;
@@ -93,16 +112,63 @@ public final class ShippedSave {
         }
     }
 
-    /** A saved chunk of today with nothing built in it: a mod's empty dimension made it before the mod's save was there. */
-    static boolean blank(CompoundTag chunk) {
-        if (chunk.contains("Level", Tag.TAG_COMPOUND) || !chunk.getList("block_entities", Tag.TAG_COMPOUND).isEmpty()) return false;
-        ListTag sections = chunk.getList("sections", Tag.TAG_COMPOUND);
-        for (int i = 0; i < sections.size(); i++) {
-            ListTag palette = sections.getCompound(i).getCompound("block_states").getList("palette", Tag.TAG_COMPOUND);
-            for (int p = 0; p < palette.size(); p++) {
-                if (!AIR.contains(palette.getCompound(p).getString("Name"))) return false;
-            }
+    /**
+     * The converted chunk of the mod's save as it takes the place of {@code own}: with the mark, and with every block and block entity {@code own} has. Null
+     * when {@code own} has a block that is not in the save: it stands.
+     */
+    public CompoundTag taken(ChunkPos pos, Optional<CompoundTag> own, CompoundTag converted) {
+        if (own.isPresent() && !join(own.get(), converted)) {
+            built.add(pos.toLong());
+            return null;
         }
+        CompoundTag attachments = converted.getCompound(ATTACHMENTS);
+        attachments.putBoolean(MARK_KEY, true);
+        converted.put(ATTACHMENTS, attachments);
+        return converted;
+    }
+
+    /** Puts what stands in {@code own} into {@code save}; false when it cannot be told that all of it is in the save too. */
+    private static boolean join(CompoundTag own, CompoundTag save) {
+        ListTag sections = own.getList("sections", Tag.TAG_COMPOUND), into = save.getList("sections", Tag.TAG_COMPOUND);
+        for (int i = 0; i < sections.size(); i++) {
+            CompoundTag section = sections.getCompound(i);
+            if (onlyAir(section)) continue;
+            var mine = states(section);
+            CompoundTag there = null;
+            for (int k = 0; k < into.size(); k++) if (into.getCompound(k).getByte("Y") == section.getByte("Y")) there = into.getCompound(k);
+            var theirs = there == null ? null : states(there);
+            if (mine == null || theirs == null) return false;
+            for (int at = 0; at < 4096; at++) {
+                int x = at & 15, y = at >> 8, z = at >> 4 & 15;
+                BlockState state = mine.get(x, y, z);
+                if (state.isAir()) continue;
+                if (!theirs.get(x, y, z).is(state.getBlock())) return false;
+                theirs.getAndSetUnchecked(x, y, z, state);
+            }
+            there.put("block_states", OriginalChunks.STATES.encodeStart(NbtOps.INSTANCE, theirs).getOrThrow());
+        }
+        ListTag mine = own.getList("block_entities", Tag.TAG_COMPOUND), all = save.getList("block_entities", Tag.TAG_COMPOUND);
+        for (int i = 0; i < mine.size(); i++) {
+            CompoundTag entity = mine.getCompound(i);
+            all.removeIf(other -> OriginalChunks.pos((CompoundTag) other).equals(OriginalChunks.pos(entity)));
+            all.add(entity.copy());
+        }
+        save.put("block_entities", all);
+        CompoundTag attachments = save.getCompound(ATTACHMENTS);
+        attachments.merge(own.getCompound(ATTACHMENTS));
+        save.put(ATTACHMENTS, attachments);
+        return true;
+    }
+
+    /** The blocks of a section of a saved chunk of today, or null when they cannot be read, as when a mod is gone. */
+    private static PalettedContainer<BlockState> states(CompoundTag section) {
+        if (!section.contains("block_states", Tag.TAG_COMPOUND)) return null;
+        return OriginalChunks.STATES.parse(NbtOps.INSTANCE, section.getCompound("block_states")).result().orElse(null);
+    }
+
+    private static boolean onlyAir(CompoundTag section) {
+        ListTag palette = section.getCompound("block_states").getList("palette", Tag.TAG_COMPOUND);
+        for (int p = 0; p < palette.size(); p++) if (!AIR.contains(palette.getCompound(p).getString("Name"))) return false;
         return true;
     }
 
