@@ -1,0 +1,5 @@
+{"suite": "shared-defaults-new-release",
+ "jars": [
+  {"line": ["1.7.10", "AbyssalCraft-1.7.10-1.9.1.3-FINAL"], "file": "AbyssalCraft-1.7.10-1.9.1.3-FINAL.jar", "project": "curseforge", "version": "2311135", "size": 10522950, "sha1": "2ab98edfade96b059c4a863a6ce3f210637267d1", "sha512": "66c448021cb0f4a940638ee600ec35cba393cf24481a02e2302f3cced2843cdffc656cad6e0caaed759ebecf857f0b46452ab6ce0e345c194fcc45021fa14e6e", "url": "https://mediafilez.forgecdn.net/files/2311/135/AbyssalCraft-1.7.10-1.9.1.3-FINAL.jar"}
+ ],
+ "missing": []}
