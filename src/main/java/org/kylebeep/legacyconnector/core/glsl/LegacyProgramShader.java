@@ -23,8 +23,8 @@ import org.lwjgl.opengl.GL30;
  * The real shader of a legacy mod program for one vertex format: the translated stages compiled as a core shader, drawn through the
  * game's own {@code BufferUploader} (so the draw, its vertex array and the ModelViewMat/ProjMat/TextureMat uniforms are the game's).
  * On top of what {@link ShaderInstance#apply} does it uploads the uniforms the mod set, the fog and light structs the old built-ins
- * stood for, binds the textures behind the mod's sampler uniforms (units 0 to n) and gives vertex elements the format lacks their
- * fixed-function defaults (white colour).
+ * stood for, binds the textures behind the mod's sampler uniforms (units 0 to n) and gives vertex elements the format lacks GL's current
+ * values, which a draw without that array had: the current colour, the last texture and light coordinates.
  */
 public final class LegacyProgramShader extends ShaderInstance {
     private static final java.util.concurrent.atomic.AtomicInteger COUNTER = new java.util.concurrent.atomic.AtomicInteger();
@@ -35,7 +35,9 @@ public final class LegacyProgramShader extends ShaderInstance {
     private final VertexFormat format;
     private final Map<String, Integer> realLocations = new HashMap<>();
     private final boolean usesFog, usesLights, usesSamplerUnits;
-    private int colorAttribute, normalAttribute;
+    private int colorAttribute, normalAttribute, textureAttribute, lightAttribute;
+    /** The light coordinates are integers in the translated stage; a mod that declares the attribute itself may have floats. */
+    private final boolean wholeLight;
     /** The GL program the locations belong to. */
     private int located;
     private float alphaRef = -1.0F;
@@ -50,6 +52,7 @@ public final class LegacyProgramShader extends ShaderInstance {
         this.linked = linked;
         this.format = format;
         String all = linked.vertex() + linked.fragment();
+        this.wholeLight = linked.vertex().contains("in ivec2 UV2;");
         this.usesFog = all.contains("lc_Fog");
         this.usesLights = all.contains("lc_LightSource") || all.contains("lc_LightModel") || all.contains("lc_FrontMaterial") || all.contains("lc_LightProduct");
         boolean units = false;
@@ -62,10 +65,39 @@ public final class LegacyProgramShader extends ShaderInstance {
     private void locate() {
         located = getId();
         realLocations.clear();
-        int c = GL20.glGetAttribLocation(getId(), "Color");
-        int n = GL20.glGetAttribLocation(getId(), "Normal");
-        this.colorAttribute = format.getElementAttributeNames().contains("Color") ? -1 : c;
-        this.normalAttribute = format.getElementAttributeNames().contains("Normal") ? -1 : n;
+        this.colorAttribute = missing("Color");
+        this.normalAttribute = missing("Normal");
+        this.textureAttribute = missing("UV0");
+        this.lightAttribute = missing("UV2");
+    }
+
+    /** The attributes a format may lack and the program still reads. */
+    private static final List<String> LACKED = List.of("Color", "Normal", "UV0", "UV2");
+
+    /**
+     * Places for the attributes {@code format} lacks, from the last one every driver has downwards. The game gives places only to the names of the format; the
+     * linker put the others on the first place no input of the program took, which could be one the format's own array feeds: a program reading position and
+     * light alone, drawn with texture and colour, read the texture coordinates as its light. An array that is on comes before the current value.
+     */
+    static Map<String, Integer> placesOfLacked(List<String> format) {
+        Map<String, Integer> places = new java.util.LinkedHashMap<>();
+        int place = 15;
+        for (String attribute : LACKED) {
+            if (!format.contains(attribute) && place >= format.size()) places.put(attribute, place--);
+        }
+        return places;
+    }
+
+    /** Called between the game's own places and the link, from the constructor of the game's class: only its fields are set. */
+    @Override
+    public void attachToProgram() {
+        super.attachToProgram();
+        placesOfLacked(getVertexFormat().getElementAttributeNames()).forEach((attribute, place) -> com.mojang.blaze3d.shaders.Uniform.glBindAttribLocation(getId(), place, attribute));
+    }
+
+    /** The location of an attribute the program reads and the format does not have, or -1. */
+    private int missing(String attribute) {
+        return format.getElementAttributeNames().contains(attribute) ? -1 : GL20.glGetAttribLocation(getId(), attribute);
     }
 
     static LegacyProgramShader create(LegacyPrograms.Program p, GlslTranslator.Linked l, VertexFormat format) throws IOException {
@@ -146,13 +178,26 @@ public final class LegacyProgramShader extends ShaderInstance {
      */
     private void upload() {
         if (getId() != located) locate();
-        if (colorAttribute >= 0) GL30.glVertexAttrib4f(colorAttribute, 1f, 1f, 1f, 1f);
+        if (colorAttribute >= 0) {
+            float[] c = GlCurrentColour.get();
+            GL30.glVertexAttrib4f(colorAttribute, c[0], c[1], c[2], c[3]);
+        }
         if (normalAttribute >= 0) GL30.glVertexAttrib4f(normalAttribute, 0f, 0f, 1f, 0f);
+        if (textureAttribute >= 0 || lightAttribute >= 0) currentCoordinates();
         set("lc_AlphaRef", alphaRef);
         if (usesFog) uploadFog();
         if (usesLights) uploadLights();
         sendValues();
         if (usesSamplerUnits && !linked.usesSampler0()) bindSamplers(samplerUnits);
+    }
+
+    private void currentCoordinates() {
+        LegacyGlCoordinates.Current now = LegacyGlCoordinates.of(program.drawsThroughUploader);
+        if (textureAttribute >= 0) GL30.glVertexAttrib4f(textureAttribute, now.u(), now.v(), 0f, 1f);
+        if (lightAttribute < 0) return;
+        // an integer attribute has no value the float call could set
+        if (wholeLight) GL30.glVertexAttribI4i(lightAttribute, (int) now.block(), (int) now.sky(), 0, 1);
+        else GL30.glVertexAttrib4f(lightAttribute, now.block(), now.sky(), 0f, 1f);
     }
 
     /** The mod's uniform values. */

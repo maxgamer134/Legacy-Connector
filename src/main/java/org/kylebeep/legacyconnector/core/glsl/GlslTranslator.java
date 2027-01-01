@@ -1,6 +1,7 @@
 package org.kylebeep.legacyconnector.core.glsl;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -25,7 +26,7 @@ import java.util.regex.Pattern;
  * ({@code lc_TexCoord}, {@code lc_FrontColor}, {@code lc_FogFragCoord}); {@code gl_FragColor} and {@code gl_FragData[n]} become declared
  * fragment outputs; {@code gl_Fog}, {@code gl_LightSource[]}, {@code gl_LightModel}, {@code gl_FrontMaterial} become uniforms ({@code lc_Fog}
  * ...) the host sets. The old texture functions ({@code texture2D}, {@code texture2DLod}, {@code textureCube}, {@code shadow2D} ...) map to
- * {@code texture*}; {@code attribute}/{@code varying} become {@code in}/{@code out}; {@code #extension} lines are dropped.
+ * {@code texture*}; {@code attribute}/{@code varying} become {@code in}/{@code out}.
  */
 public final class GlslTranslator {
     private GlslTranslator() {}
@@ -154,6 +155,15 @@ public final class GlslTranslator {
         boolean usesFragColor, writesFrontColor, readsFrontColor, writesFogCoord, readsFogCoord, writesTexCoord, readsTexCoord;
         boolean hasMain;
         int version = 110;
+        /** {@code #version 300 es}: no desktop version. */
+        boolean es;
+        /** The extensions the source switches on that its translation still needs, in order. */
+        final Set<String> extensions = new LinkedHashSet<>();
+        /** GL_EXT_gpu_shader4 or GL_EXT_texture_array is on: its function names are GLSL 1.50's under longer names. */
+        boolean longNames;
+        /** What {@code main} sets before the mod's code runs: the outputs the source declares. */
+        final StringBuilder outputs = new StringBuilder();
+        int macros;
         String location = "";
 
         Info(Stage stage) {
@@ -243,65 +253,278 @@ public final class GlslTranslator {
     private static final String VERSION_LINE = "#version 150\n";
 
     /**
-     * {@code layout(location = n)} came with GLSL 3.30: in 1.50 only the extension allows it, and a compiler that
-     * keeps to the rules refuses it otherwise. An extension stands before all code, so it goes right after the version.
+     * The first lines of a translated stage. A source for GLSL 1.50 or older becomes 1.50; a later one keeps its version (only the removed names are
+     * translated), since what it declares is allowed by that version: 1.50 has no {@code layout(location = n)} on a varying or a uniform, and a
+     * compiler that keeps to the rules refuses it. The extensions the source switched on stay on, {@code enable} also for {@code require}: in the
+     * game's context some are missing whose functions are part of the version, and a missing one is no error before something of it is used.
+     * {@code layout(location = n)} on attributes and outputs came with GLSL 3.30: before, the extension allows it.
      */
-    private static String withExtensions(String code) {
-        if (!code.startsWith(VERSION_LINE) || !LOCATION.matcher(code).find()) return code;
-        return VERSION_LINE + LOCATION_EXTENSION + code.substring(VERSION_LINE.length());
+    private static String withHead(String code, Info in) {
+        if (!code.startsWith(VERSION_LINE)) return code;
+        int version = in == null || in.es ? 150 : Math.max(150, in.version);
+        StringBuilder head = new StringBuilder("#version ").append(version).append('\n');
+        if (version < 330 && LOCATION.matcher(code).find() && (in == null || !in.extensions.contains(LOCATION_EXTENSION))) head.append(extension(LOCATION_EXTENSION));
+        if (in != null) for (String e : in.extensions) head.append(extension(e));
+        return head + code.substring(VERSION_LINE.length());
     }
 
-    private static final String LOCATION_EXTENSION = "#extension GL_ARB_explicit_attrib_location : enable\n";
+    private static String extension(String name) {
+        return "#extension " + name + " : enable\n";
+    }
+
+    private static final String LOCATION_EXTENSION = "GL_ARB_explicit_attrib_location";
+    private static final Pattern EXTENSION = Pattern.compile("^#\\s*extension\\s+(\\w+)\\s*:\\s*(\\w+)");
+    /** Extensions GLSL 1.50 took in whole; the first two under shorter function names ({@link #shortName}). */
+    private static final Set<String> TAKEN_IN = Set.of("GL_EXT_gpu_shader4", "GL_EXT_texture_array", "GL_ARB_texture_rectangle");
+    /** The lookups of GL_EXT_gpu_shader4 and GL_EXT_texture_array named by their sampler. */
+    private static final Pattern LONG_NAME = Pattern.compile("(texelFetch|textureSize|texture)(?:1DArray|2DArray|2DRect|1D|2D|3D|Cube|Buffer)"
+            + "((?:Proj)?(?:Lod|Grad)?(?:Offset)?)");
 
     /**
-     * The source with what only its own version allowed taken out: a redeclared {@code gl_TexCoord[n]} (the translation declares it) and, before
-     * GLSL 1.30, variables with names 1.50 took ({@code uniform sampler2D texture;}), renamed wherever the source itself declares them.
+     * GLSL 1.50's name of a function of GL_EXT_gpu_shader4 or GL_EXT_texture_array, or null. The size of a rectangle or buffer texture had a level
+     * there that 1.50's has not, and the shadow lookups gave a vec4: not translated.
      */
-    private static String prepare(String source) {
+    private static String shortName(String id) {
+        if (id.equals("textureSize2DRect") || id.equals("textureSizeBuffer")) return null;
+        Matcher m = LONG_NAME.matcher(id);
+        return m.matches() ? m.group(1) + m.group(2) : null;
+    }
+
+    private static final Pattern SOURCE_VERSION = Pattern.compile("(?m)^\\s*#\\s*version\\s+(\\d+)");
+    /** The old lookups that become {@code texture}, and the matrices that become a call of {@code inverse}. */
+    private static final Pattern BECOMES_TEXTURE = Pattern.compile("\\b(?:texture(?:1D|2D|3D|Cube|2DRect)|shadow(?:1D|2D|2DRect))\\b");
+    private static final Pattern BECOMES_INVERSE = Pattern.compile("\\bgl_(?:NormalMatrix|\\w*MatrixInverse\\w*)\\b");
+
+    private static String withoutComments(String s) {
+        return s.replaceAll("(?s)/\\*.*?\\*/", " ").replaceAll("//[^\\n]*", " ");
+    }
+
+    /**
+     * The source with what only its own version allowed taken out: a redeclared {@code gl_TexCoord[n]} (the translation declares it) and variables
+     * with names the translation needs for something else, renamed wherever the source itself declares them. Before GLSL 1.30 those are all names
+     * 1.50 took ({@code uniform sampler2D texture;}). Later sources could not use the keywords, but a variable may hide a function
+     * there: {@code texture} beside {@code texture2D}, which becomes {@code texture}; a call of that name is the function. {@code own}: names the
+     * translation gives its attributes that the program has for other things.
+     */
+    private static String prepare(String source, Set<String> own) {
         String s = TEXCOORD_REDECLARED.matcher(source).replaceAll("");
         s = FRAGCOLOR_REDECLARED.matcher(s).replaceAll("");
-        Matcher v = Pattern.compile("(?m)^\\s*#\\s*version\\s+(\\d+)").matcher(s);
-        if (v.find() && Integer.parseInt(v.group(1)) >= 130) return s;
-        Set<String> names = new LinkedHashSet<>();
-        Matcher m = TAKEN_NAME.matcher(s.replaceAll("(?s)/\\*.*?\\*/", " ").replaceAll("//[^\\n]*", " "));
-        while (m.find()) names.add(m.group(1));
+        Matcher v = SOURCE_VERSION.matcher(s);
+        boolean functions = v.find() && Integer.parseInt(v.group(1)) >= 130;
+        Set<String> names = new LinkedHashSet<>(own);
+        String code = withoutComments(s);
+        Matcher m = TAKEN_NAME.matcher(code);
+        while (m.find()) {
+            String name = m.group(1);
+            if (!functions || name.equals("texture") && BECOMES_TEXTURE.matcher(code).find() || name.equals("inverse") && BECOMES_INVERSE.matcher(code).find()) names.add(name);
+        }
         if (names.isEmpty()) return s;
         StringBuilder out = new StringBuilder();
-        for (Tok t : lex(s)) {
-            if (t.type == T.IDENT && names.contains(t.text)) out.append(RENAMED);
+        List<Tok> toks = lex(s);
+        for (int i = 0; i < toks.size(); i++) {
+            Tok t = toks.get(i);
             String text = t.text;
-            if (t.type == T.PP) for (String n : names) text = text.replaceAll("\\b" + n + "\\b", RENAMED + n);
+            if (t.type == T.IDENT && names.contains(text)) {
+                int next = nextSig(toks, i);
+                if (!functions || next >= toks.size() || !toks.get(next).text.equals("(")) out.append(RENAMED);
+            }
+            if (t.type == T.PP) for (String n : names) text = text.replaceAll("\\b" + n + "\\b" + (functions ? "(?!\\s*\\()" : ""), RENAMED + n);
             out.append(text);
         }
         return out.toString();
     }
 
-    private static Info rewrite(Stage stage, String source) {
+    /** The names the translation gives the game's vertex attributes. */
+    private static final Pattern ATTRIBUTE_NAME = Pattern.compile("(?:\\b(attribute|in)\\s+)?(?:\\b(?:highp|mediump|lowp)\\s+)?\\b(?!return\\b|else\\b)[A-Za-z_]\\w*\\s+"
+            + "(Position|Color|Normal|UV0|UV2)\\s*[;=,)\\[]");
+
+    /**
+     * The attribute names a vertex stage uses for something else ({@code uniform vec4 Position;}, {@code varying vec3 Normal;} beside
+     * {@code gl_Normal}): declared as the attribute and as that, the stage does not compile. An attribute it declares itself is the game's.
+     */
+    private static Set<String> ownMeaning(String vertexSource) {
+        Set<String> names = new LinkedHashSet<>(), attributes = new LinkedHashSet<>();
+        Matcher m = ATTRIBUTE_NAME.matcher(withoutComments(vertexSource));
+        while (m.find()) (m.group(1) == null ? names : attributes).add(m.group(2));
+        names.removeAll(attributes);
+        return names;
+    }
+
+    private static Info rewrite(Stage stage, String source, Set<String> own) {
         Info in = new Info(stage);
-        List<Tok> toks = lex(prepare(source));
+        List<Tok> toks = lex(prepare(source, own));
         StringBuilder out = in.body;
         int n = toks.size();
+        Map<Integer, String> values = firstValues(in, toks);
         // identifiers declared by the mod itself must not be replaced (a local named like a built-in is invalid in GLSL anyway)
         for (int i = 0; i < n; i++) {
             Tok t = toks.get(i);
+            String value = values.get(i);
             switch (t.type) {
                 case PP -> out.append(directive(in, t.text));
                 case IDENT -> i = ident(in, toks, i, out);
                 default -> out.append(t.text);
             }
+            if (value != null) out.append(value);
         }
         // 'void main' rename happens in link(); remember whether it exists
         return in;
+    }
+
+    private static final Set<String> PRECISION = Set.of("highp", "mediump", "lowp");
+    private static final Set<String> OUTPUT_QUALIFIERS = Set.of("flat", "smooth", "noperspective", "centroid", "invariant");
+
+    /**
+     * What goes behind the tokens of {@code toks} so that nothing is read before it was set: a value for each variable declared without one
+     * ({@code vec4 Ambient;}, then {@code Ambient += ...} in a loop over the lights). The language leaves such a value open, and a driver may give
+     * any; 0 is what the drivers give that clear their registers. The declared outputs are noted in {@link Info#outputs}: one a path of the source
+     * leaves out is open as well, for the next stage or the picture. Arrays and structures of the mod's own are left as they are.
+     */
+    private static Map<Integer, String> firstValues(Info in, List<Tok> toks) {
+        Map<Integer, String> out = new HashMap<>();
+        java.util.ArrayDeque<Boolean> blocks = new java.util.ArrayDeque<>(); // true: statements, false: the members of a structure or block
+        int parens = 0, conditions = 0;
+        for (int i = 0; i < toks.size(); i++) {
+            Tok t = toks.get(i);
+            if (t.type == T.PP) {
+                String d = t.text.substring(1).stripLeading();
+                if (d.startsWith("if")) conditions++;
+                else if (d.startsWith("endif")) conditions--;
+                continue;
+            }
+            switch (t.text) {
+                case "(" -> parens++;
+                case ")" -> parens--;
+                case "{" -> {
+                    String before = codeBefore(toks, i);
+                    blocks.push(before.equals(")") || before.equals("else") || before.equals("do")
+                            || !blocks.isEmpty() && blocks.peek() && (before.equals(";") || before.equals("{") || before.equals("}")));
+                }
+                case "}" -> {
+                    if (!blocks.isEmpty()) blocks.pop();
+                }
+                default -> {
+                }
+            }
+            if (t.type != T.IDENT || parens != 0) continue;
+            boolean varying = t.text.equals("varying") && in.stage == Stage.VERTEX;
+            if (blocks.isEmpty() && (varying || t.text.equals("out") && startsOutput(toks, i))) {
+                noteOutputs(in, toks, i, conditions > 0, out);
+            } else if (TYPE_WORDS.contains(t.text) && (blocks.isEmpty() || blocks.peek()) && startsDeclaration(toks, i)) {
+                unset(toks, i, out);
+            }
+        }
+        return out;
+    }
+
+    /** The index of the last token of code before {@code i} (no space, comment or directive), or -1. */
+    private static int codeIndexBefore(List<Tok> toks, int i) {
+        int j = prevSig(toks, i);
+        while (j >= 0 && toks.get(j).type == T.PP) j = prevSig(toks, j);
+        return j;
+    }
+
+    private static String codeBefore(List<Tok> toks, int i) {
+        int j = codeIndexBefore(toks, i);
+        return j < 0 ? ";" : toks.get(j).text;
+    }
+
+    private static boolean startsDeclaration(List<Tok> toks, int i) {
+        int j = codeIndexBefore(toks, i);
+        String before = j < 0 ? ";" : toks.get(j).text;
+        if (PRECISION.contains(before)) before = codeBefore(toks, j);
+        return before.equals(";") || before.equals("{") || before.equals("}");
+    }
+
+    /** Whether the {@code out} at {@code i} declares an output of the stage: after a statement's end, a {@code layout(...)} or other qualifiers. */
+    private static boolean startsOutput(List<Tok> toks, int i) {
+        int j = codeIndexBefore(toks, i);
+        while (j >= 0 && OUTPUT_QUALIFIERS.contains(toks.get(j).text)) j = codeIndexBefore(toks, j);
+        if (j < 0) return true;
+        String before = toks.get(j).text;
+        if (!before.equals(")")) return before.equals(";") || before.equals("}");
+        for (int depth = 0; j >= 0; j--) {
+            String s = toks.get(j).text;
+            if (s.equals(")")) depth++;
+            else if (s.equals("(") && --depth == 0) return codeBefore(toks, j).equals("layout");
+        }
+        return false;
+    }
+
+    /** Values for the variables declared without one in the declaration whose type stands at {@code i}. */
+    private static void unset(List<Tok> toks, int i, Map<Integer, String> out) {
+        List<Integer> names = new ArrayList<>();
+        int name = nextSig(toks, i), depth = 0;
+        boolean plain = true;
+        if (name >= toks.size() || toks.get(name).type != T.IDENT) return;
+        for (int k = name + 1; k < toks.size(); k++) {
+            Tok t = toks.get(k);
+            if (t.type == T.PP) return; // put together by directives
+            if (depth == 0 && (t.text.equals(",") || t.text.equals(";"))) {
+                if (plain) names.add(name);
+                if (t.text.equals(";")) {
+                    for (int at : names) out.put(at, " = " + toks.get(i).text + "(0)");
+                    return;
+                }
+                name = nextSig(toks, k);
+                if (name >= toks.size() || toks.get(name).type != T.IDENT) return;
+                k = name;
+                plain = true;
+            } else if (t.type != T.WS && t.type != T.COMMENT) {
+                if (depth == 0 && t.text.equals("(") && plain) return; // a function
+                plain = false;
+                if (t.text.equals("(") || t.text.equals("[") || t.text.equals("{")) depth++;
+                else if (t.text.equals(")") || t.text.equals("]") || t.text.equals("}")) depth--;
+            }
+        }
+    }
+
+    /** The outputs declared from {@code i} ({@code varying}, {@code out}) on. In a part the preprocessor may take out, a macro says whether they are there. */
+    private static void noteOutputs(Info in, List<Tok> toks, int i, boolean conditional, Map<Integer, String> out) {
+        int end = i;
+        while (end < toks.size() && !toks.get(end).text.equals(";")) {
+            if (toks.get(end).type == T.PP || toks.get(end).text.equals("{")) return;
+            end++;
+        }
+        StringBuilder set = new StringBuilder();
+        for (Map.Entry<String, String> e : declared(toks, i).entrySet()) set.append(zero(e.getKey(), e.getValue()));
+        if (end >= toks.size() || set.isEmpty()) return;
+        if (!conditional) {
+            in.outputs.append(set);
+            return;
+        }
+        String macro = "lc_set" + in.macros++;
+        out.put(end, "\n#define " + macro + "\n");
+        in.outputs.append("#ifdef ").append(macro).append('\n').append(set).append("#endif\n");
+    }
+
+    /** The statement that sets {@code name} to 0; nothing for a structure or an array without a size. */
+    private static String zero(String name, String type) {
+        int b = type.indexOf('[');
+        String one = (b < 0 ? type : type.substring(0, b)).strip();
+        if (!TYPE_WORDS.contains(one)) return "";
+        if (b < 0) return "    " + name + " = " + one + "(0);\n";
+        String size = type.substring(b + 1, type.length() - 1).strip();
+        if (size.isEmpty() || size.indexOf(']') >= 0) return "";
+        return "    for (int lc_i = 0; lc_i < " + size + "; lc_i++) " + name + "[lc_i] = " + one + "(0);\n";
     }
 
     private static String directive(Info in, String line) {
         Matcher v = VERSION.matcher(line);
         if (v.find()) {
             in.version = Integer.parseInt(v.group(1));
+            in.es = line.substring(v.end()).strip().startsWith("es");
             return "// " + line.replace("\n", " ");
         }
         String body = line.substring(1).stripLeading();
-        if (body.startsWith("extension")) return "// " + line.replace("\n", " ");
+        if (body.startsWith("extension")) {
+            Matcher e = EXTENSION.matcher(line);
+            if (e.find() && !e.group(2).equals("disable") && !e.group(1).equals("all")) {
+                if (!TAKEN_IN.contains(e.group(1))) in.extensions.add(e.group(1));
+                else if (e.group(1).startsWith("GL_EXT_")) in.longNames = true;
+            }
+            return "// " + line.replace("\n", " ");
+        }
         if (body.startsWith("define")) {
             Matcher m = DEFINE.matcher(line);
             if (m.matches()) {
@@ -498,6 +721,18 @@ public final class GlslTranslator {
             out.append(fn);
             return i;
         }
+        if (in.longNames) {
+            String name = shortName(id);
+            if (name != null) {
+                out.append(name);
+                return i;
+            }
+            int next = nextSig(toks, i);
+            if (id.equals("unsigned") && next < toks.size() && toks.get(next).text.equals("int")) {
+                out.append("uint");
+                return next;
+            }
+        }
         String simple = SIMPLE.get(id);
         if (simple != null) {
             needsOf(id, in);
@@ -537,8 +772,12 @@ public final class GlslTranslator {
             "mat2x4", "mat4x2", "mat3x4", "mat4x3");
 
     private static void recordVarying(Info in, List<Tok> toks, int i) {
-        // varying [centroid] [invariant] [precision] type name[, name]... ;
-        List<String> words = new ArrayList<>();
+        in.varyings.putAll(declared(toks, i));
+    }
+
+    /** The names a declaration {@code varying [centroid] [invariant] [precision] type name[, name]... ;} has behind its first word, with their types. */
+    private static Map<String, String> declared(List<Tok> toks, int i) {
+        Map<String, String> found = new LinkedHashMap<>();
         int k = i + 1;
         StringBuilder rest = new StringBuilder();
         for (; k < toks.size(); k++) {
@@ -559,12 +798,13 @@ public final class GlslTranslator {
             type = m.group(1);
             names = m.group(2);
         }
-        if (type == null) return;
+        if (type == null) return found;
         for (String part : splitTop(names)) {
             String p = part.strip();
             Matcher nm = Pattern.compile("^([A-Za-z_][A-Za-z0-9_]*)\\s*(\\[.*\\])?$").matcher(p);
-            if (nm.matches()) in.varyings.put(nm.group(1), type + (nm.group(2) == null ? "" : nm.group(2)));
+            if (nm.matches()) found.put(nm.group(1), type + (nm.group(2) == null ? "" : nm.group(2)));
         }
+        return found;
     }
 
     private static List<String> splitTop(String s) {
@@ -656,12 +896,15 @@ public final class GlslTranslator {
         return withDiscard(fragment, RAW_ALPHA, RAW_ALPHA + " > 0.0", RAW_ALPHA + " - 1.0");
     }
 
+    private static final Pattern HEAD = Pattern.compile("\\A#version[^\\n]*\\n(?:#extension[^\\n]*\\n)*");
+
     private static String withDiscard(String fragment, String uniform, String on, String ref) {
         String out = fragment.contains("out vec4 lc_FragColor;") ? "lc_FragColor" : fragment.contains("out vec4 lc_FragData[") ? "lc_FragData[0]" : null;
         int end = fragment.lastIndexOf('}');
         if (out == null || end < 0) return fragment;
-        String head = fragment.startsWith(VERSION_LINE + LOCATION_EXTENSION) ? VERSION_LINE + LOCATION_EXTENSION : VERSION_LINE;
-        return fragment.substring(0, end).replaceFirst(Pattern.quote(head), head + "uniform float " + uniform + ";\n")
+        Matcher head = HEAD.matcher(fragment);
+        int code = head.find() ? head.end() : 0;
+        return fragment.substring(0, code) + "uniform float " + uniform + ";\n" + fragment.substring(code, end)
                 + "    if (" + on + " && !(" + out + ".a > " + ref + ")) discard;\n}\n";
     }
 
@@ -687,8 +930,10 @@ public final class GlslTranslator {
         boolean noVs = vertexSource == null || vertexSource.isBlank();
         boolean noFs = fragmentSource == null || fragmentSource.isBlank();
         if (noVs && noFs) throw new GlslException("no shader source");
-        Info vs = noVs ? null : rewrite(Stage.VERTEX, vertexSource);
-        Info fs = noFs ? null : rewrite(Stage.FRAGMENT, fragmentSource);
+        // one stage alone: who asks for its names (a program definition of the game, a partner that is not translated) knows the mod's
+        Set<String> own = noVs || stageMode ? Set.of() : ownMeaning(vertexSource);
+        Info vs = noVs ? null : rewrite(Stage.VERTEX, vertexSource, own);
+        Info fs = noFs ? null : rewrite(Stage.FRAGMENT, fragmentSource, own);
         if (vs != null && !vs.hasMain) throw new GlslException("vertex shader without main()");
         if (fs != null && !fs.hasMain) throw new GlslException("fragment shader without main()");
 
@@ -700,7 +945,7 @@ public final class GlslTranslator {
         boolean fsReadsColor = fs != null && fs.readsFrontColor;
         boolean fsReadsFog = fs != null && fs.readsFogCoord;
 
-        // user varyings: a fragment input the vertex stage never writes becomes an ordinary variable (undefined, as in the old profile)
+        // user varyings: a fragment input the vertex stage does not have becomes an ordinary variable
         Set<String> vsVaryings = vs == null ? Set.of() : vs.varyings.keySet();
         StringBuilder vsOut = new StringBuilder();
         StringBuilder fsOut = new StringBuilder();
@@ -722,9 +967,12 @@ public final class GlslTranslator {
             if (needFront) pre.append("out vec4 lc_FrontColor;\n");
             if (needFog) pre.append("out float lc_FogFragCoord;\n");
             if (needTex) pre.append("out vec4 lc_TexCoord[").append(Math.max(1, texCoords)).append("];\n");
-            if (vs.needs.contains("lc_BackColor")) pre.append("vec4 lc_BackColor;\n");
+            if (vs.needs.contains("lc_BackColor")) pre.append("vec4 lc_BackColor = vec4(0);\n");
             if (vs.needs.contains("lc_ClipVertex")) pre.append("vec4 lc_ClipVertex;\n");
-            String wrapper = "";
+            String wrapper = vs.outputs.toString();
+            if (needFront && vs.writesFrontColor) wrapper += "    lc_FrontColor = vec4(0);\n";
+            if (needFog && vs.writesFogCoord) wrapper += "    lc_FogFragCoord = 0.0;\n";
+            if (needTex) wrapper += "    for (int lc_i = 0; lc_i < " + Math.max(1, texCoords) + "; lc_i++) lc_TexCoord[lc_i] = vec4(0);\n";
             if (needFront && !vs.writesFrontColor) wrapper += "    lc_FrontColor = Color;\n";
             if (needTex && !vs.writesTexCoord && !vs.dynTexCoord) wrapper += "    lc_TexCoord[0] = vec4(UV0, 0.0, 1.0);\n";
             if (needFog && !vs.writesFogCoord) wrapper += "    lc_FogFragCoord = 0.0;\n";
@@ -757,13 +1005,16 @@ public final class GlslTranslator {
                 pre.append("out vec4 lc_FragData[").append(fs.dynFragData ? 8 : fs.maxFragData + 1).append("];\n");
                 if (fs.usesFragColor) throw new GlslException("gl_FragColor and gl_FragData together");
             }
-            if (fs.needs.contains("lc_BackColor")) pre.append("vec4 lc_BackColor;\n");
+            if (fs.needs.contains("lc_BackColor")) pre.append("vec4 lc_BackColor = vec4(0);\n");
             // fragment varyings without a vertex counterpart are plain variables (the replaced keyword was 'in')
             String code = fs.body.toString();
             for (Map.Entry<String, String> e : fs.varyings.entrySet()) {
                 if (!stageMode && !vsVaryings.contains(e.getKey())) code = demoteVarying(code, e.getKey());
             }
-            fsCode = pre + code + "\nvoid main() {\n    lc_user_main();\n}\n";
+            String before = fs.outputs.toString();
+            if (fs.usesFragColor) before += "    lc_FragColor = vec4(0);\n";
+            else if (fs.maxFragData >= 0 || fs.dynFragData) for (int i = 0; i < (fs.dynFragData ? 8 : fs.maxFragData + 1); i++) before += "    lc_FragData[" + i + "] = vec4(0);\n";
+            fsCode = pre + code + "\nvoid main() {\n" + before + "    lc_user_main();\n}\n";
             uniforms.addAll(fs.uniforms);
         } else {
             fsCode = "#version 150\n// legacyconnector:translated\nin vec4 lc_FrontColor;\nin vec4 lc_TexCoord[" + Math.max(1, texCoords) + "];\nuniform sampler2D Sampler0;\n"
@@ -781,13 +1032,26 @@ public final class GlslTranslator {
         Map<String, UniformDecl> dedup = new LinkedHashMap<>();
         for (UniformDecl u : uniforms) dedup.putIfAbsent(u.name(), u);
         int version = Math.max(vs == null ? 0 : vs.version, fs == null ? 0 : fs.version);
-        return new Linked(withExtensions(vsCode), withExtensions(fsCode), new ArrayList<>(dedup.values()), userAttrs, noVs, noFs, usesSampler0, version);
+        return new Linked(withHead(vsCode, vs), withHead(fsCode, fs), new ArrayList<>(dedup.values()), userAttrs, noVs, noFs, usesSampler0, version);
     }
 
+    /** {@code in type a, name;} becomes {@code in type a; type name = type(0);}: the others of the declaration stay inputs. */
     private static String demoteVarying(String code, String name) {
-        // 'in <type> name' -> '<type> name' for the declaration of that varying
-        return code.replaceAll("\\bin\\s+((?:(?:centroid|invariant|flat|smooth|highp|mediump|lowp)\\s+)*[A-Za-z_][A-Za-z0-9_]*\\s+[^;]*?\\b" + Pattern.quote(name)
-                + "\\b[^;]*;)", "$1");
+        Matcher m = Pattern.compile("\\bin\\s+((?:(?:centroid|invariant|flat|smooth|noperspective|highp|mediump|lowp)\\s+)*)([A-Za-z_][A-Za-z0-9_]*)\\s+([^;(){}]*?\\b"
+                + Pattern.quote(name) + "\\b[^;]*);").matcher(code);
+        StringBuilder out = new StringBuilder();
+        while (m.find()) {
+            List<String> stay = new ArrayList<>();
+            String gone = "";
+            for (String part : splitTop(m.group(3))) {
+                String p = part.strip();
+                if (!p.equals(name) && !p.matches(Pattern.quote(name) + "\\s*\\[.*")) stay.add(p);
+                else gone = m.group(2) + " " + p + (TYPE_WORDS.contains(m.group(2)) && p.equals(name) ? " = " + m.group(2) + "(0)" : "") + ";";
+            }
+            m.appendReplacement(out, Matcher.quoteReplacement(gone.isEmpty() ? m.group()
+                    : (stay.isEmpty() ? "" : "in " + m.group(1) + m.group(2) + " " + String.join(", ", stay) + "; ") + gone));
+        }
+        return m.appendTail(out).toString();
     }
 
     private static void ensure(StringBuilder pre, String decl) {

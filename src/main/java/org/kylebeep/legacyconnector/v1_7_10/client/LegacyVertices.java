@@ -121,6 +121,15 @@ public final class LegacyVertices {
         return drawing;
     }
 
+    /** The texture coordinates given last, GL's current ones. */
+    public double lastU() {
+        return u;
+    }
+
+    public double lastV() {
+        return v;
+    }
+
     public void uv(double u, double v) {
         uv(u, v, 1);
     }

@@ -86,6 +86,10 @@ public final class GlState1165 {
             float[] range = linearRange();
             return new org.kylebeep.legacyconnector.core.glsl.LegacyGlFog.Params(range[0], range[1], fogDensity);
         });
+        // unit 2 has the lightmap in 1.16, unit 1 the overlay
+        org.kylebeep.legacyconnector.core.glsl.LegacyGlCoordinates.source(true, () -> new org.kylebeep.legacyconnector.core.glsl.LegacyGlCoordinates.Current(
+                org.kylebeep.legacyconnector.v1_16_5.migrate.GlFixed1165.currentTexCoordS(0), org.kylebeep.legacyconnector.v1_16_5.migrate.GlFixed1165.currentTexCoordT(0),
+                org.kylebeep.legacyconnector.v1_16_5.migrate.GlFixed1165.currentTexCoordS(2), org.kylebeep.legacyconnector.v1_16_5.migrate.GlFixed1165.currentTexCoordT(2)));
     }
 
     private static void fogEventStart(ViewportEvent.RenderFog event) {
