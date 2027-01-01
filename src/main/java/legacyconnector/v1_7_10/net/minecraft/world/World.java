@@ -4653,6 +4653,11 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
             y1 = y2;
             y2 = t;
         }
+        if (mcc$level == null) { // a world of a mod's own
+            if (mcc$get$provider(this) != null && !mcc$get$provider(this).hasNoSky) for (int y = y1; y <= y2; y++) updateLightByType(EnumSkyBlock.Sky, x, y, z);
+            markBlockRangeForRenderUpdate(x, y1, z, x, y2, z);
+            return;
+        }
         var engine = lvl().getLightEngine();
         if (engine != null && !mcc$get$provider(this).hasNoSky) {
             for (int y = y1; y <= y2 && y - y1 < 512; y++) engine.checkBlock(pos(x, y, z));
@@ -5057,7 +5062,7 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
     public boolean updateLightByType(EnumSkyBlock type, int x, int y, int z) {
         LevelAccessor level = lvl();
         if (!doChunksNearChunkExist(x, y, z, 17)) return false;
-        if (level == null) return true; // no light spreads in a world of a mod's own
+        if (level == null) return org.kylebeep.legacyconnector.v1_7_10.bridge.OwnLight1710.spread(this, type, x, y, z); // a world of a mod's own
         if (level instanceof Level live) org.kylebeep.legacyconnector.core.network.LightRecheck.check(live, pos(x, y, z));
         else if (level.getLightEngine() != null) level.getLightEngine().checkBlock(pos(x, y, z));
         return true;

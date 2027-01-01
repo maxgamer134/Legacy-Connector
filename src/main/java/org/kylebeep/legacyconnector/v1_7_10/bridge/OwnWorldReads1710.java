@@ -18,8 +18,7 @@ import legacyconnector.v1_7_10.net.minecraft.world.chunk.Chunk;
 
 /**
  * What 1.7.10's {@code World} answers from its blocks and chunks, for a world a mod made itself ({@link OwnWorlds1710}): light, heights, lines through the
- * blocks, the boxes an entity meets. Each asks the world's own methods, which the mod's class may answer. No light spreads there: a place has the light a mod
- * wrote, else open sky and no lamp; so under a roof the sky light stays 15 where 1.7.10 had less.
+ * blocks, the boxes an entity meets. Each asks the world's own methods, which the mod's class may answer. The light itself is kept by {@link OwnLight1710}.
  */
 public final class OwnWorldReads1710 {
     private OwnWorldReads1710() {}

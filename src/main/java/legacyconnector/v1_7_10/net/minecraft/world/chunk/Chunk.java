@@ -483,11 +483,18 @@ public class Chunk implements legacyconnector.v1_7_10.com.falsepattern.endlessid
         return modern == null && worldObj != null && worldObj.mcc$ownWorld();
     }
 
-    /** The light a mod wrote into a chunk of its own world. */
-    private java.util.Map<Integer, Integer> mcc$light;
+    private org.kylebeep.legacyconnector.v1_7_10.bridge.OwnLight1710 mcc$light;
 
-    private static int mcc$lightAt(legacyconnector.v1_7_10.net.minecraft.world.EnumSkyBlock type, int x, int y, int z) {
-        return type.ordinal() << 16 | y << 8 | (z & 15) << 4 | x & 15;
+    /** The light of a chunk of a mod's own world; null for any other chunk. */
+    public org.kylebeep.legacyconnector.v1_7_10.bridge.OwnLight1710 mcc$ownLight() {
+        if (!mcc$alone()) return null;
+        if (mcc$light == null) mcc$light = new org.kylebeep.legacyconnector.v1_7_10.bridge.OwnLight1710(this);
+        return mcc$light;
+    }
+
+    /** Whether the section holds, or held, a block (a chunk that keeps its blocks itself). */
+    public boolean mcc$holdsBlocks(int section) {
+        return mcc$blocks != null && mcc$built().hasBlocks(section);
     }
 
     /** A chunk that holds its tile entities itself: one of a mod's own world, or one a generator is making, which the world does not have yet. */
@@ -680,8 +687,11 @@ public class Chunk implements legacyconnector.v1_7_10.com.falsepattern.endlessid
         boolean opens = mcc$opens(y >> 4), above = opens && y >= getHeightValue(x, z);
         int gx = wx(x), gz = wz(z);
         boolean remote = worldObj.isRemote;
+        int dimmed = old.getLightOpacity(worldObj, gx, y, gz);
         if (!remote) old.onBlockPreDestroy(worldObj, gx, y, gz, oldMeta);
+        int height = getHeightValue(x, z);
         mcc$setPlain(x, y, z, block, meta);
+        int newHeight = above ? height : getHeightValue(x, z);
         var key = new legacyconnector.v1_7_10.net.minecraft.world.ChunkPosition(x, y, z);
         if (!remote) {
             old.breakBlock(worldObj, gx, y, gz, old, oldMeta);
@@ -693,7 +703,15 @@ public class Chunk implements legacyconnector.v1_7_10.com.falsepattern.endlessid
         }
         if (getBlock(x, y, z) != block) return false; // the old block put something else here
         setBlockMetadata(x, y, z, meta);
-        if (above) generateSkylightMap();
+        if (above) {
+            generateSkylightMap();
+        } else {
+            var light = mcc$ownLight();
+            light.column(x, z, height, newHeight);
+            int dims = block.getLightOpacity(worldObj, gx, y, gz);
+            if (dims != dimmed && (dims < dimmed || light.saved(legacyconnector.v1_7_10.net.minecraft.world.EnumSkyBlock.Sky, x, y, z) > 0
+                    || light.saved(legacyconnector.v1_7_10.net.minecraft.world.EnumSkyBlock.Block, x, y, z) > 0)) light.gap(x, z);
+        }
         if (!remote) block.onBlockAdded(worldObj, gx, y, gz);
         if (block.hasTileEntity(meta)) {
             TileEntity te = func_150806_e(x, y, z);
@@ -1018,6 +1036,9 @@ public class Chunk implements legacyconnector.v1_7_10.com.falsepattern.endlessid
      * chunk whose light was still pending. The argument asks to skip the deferred relight work, which the host's engine does anyway.
      */
     public void func_150804_b(boolean skipRecheck) {
+        var light = isGapLightingUpdated && !skipRecheck ? mcc$ownLight() : null;
+        var provider = light == null ? null : legacyconnector.v1_7_10.net.minecraft.world.World.mcc$get$provider(worldObj);
+        if (light != null && (provider == null || !provider.hasNoSky)) light.gaps(worldObj.isRemote);
         if (mcc$get$isTerrainPopulated(this) && !isLightPopulated) func_150809_p();
     }
 
@@ -1065,8 +1086,7 @@ public class Chunk implements legacyconnector.v1_7_10.com.falsepattern.endlessid
      * yet: full sky light above their terrain.
      */
     public int getBlockLightValue(int x, int y, int z, int skylightSubtracted) {
-        if (mcc$alone()) return Math.max(getSavedLightValue(legacyconnector.v1_7_10.net.minecraft.world.EnumSkyBlock.Sky, x, y, z) - skylightSubtracted,
-                getSavedLightValue(legacyconnector.v1_7_10.net.minecraft.world.EnumSkyBlock.Block, x, y, z));
+        if (mcc$alone()) return mcc$ownLight().brightest(x & 15, y, z & 15, skylightSubtracted);
         if (worldObj == null || mcc$blocks != null || modern == null) return Math.max(0, 15 - skylightSubtracted);
         int sky = worldObj.getSkyBlockTypeBrightness(legacyconnector.v1_7_10.net.minecraft.world.EnumSkyBlock.Sky, wx(x), y, wz(z));
         int block = worldObj.getSkyBlockTypeBrightness(legacyconnector.v1_7_10.net.minecraft.world.EnumSkyBlock.Block, wx(x), y, wz(z));
@@ -1081,6 +1101,8 @@ public class Chunk implements legacyconnector.v1_7_10.com.falsepattern.endlessid
 
     /** Sky light of a column is propagated by the modern light engine. */
     public void propagateSkylightOcclusion(int x, int z) {
+        var light = mcc$ownLight();
+        if (light != null) light.gap(x & 15, z & 15);
     }
 
     /** The block's light is recomputed (the modern engine relights it and its column). */
@@ -1091,8 +1113,7 @@ public class Chunk implements legacyconnector.v1_7_10.com.falsepattern.endlessid
     /** Light is stored by the modern light engine, which computes it from the blocks; a written block light has it look at the block again (see {@code World.setLightValue}). */
     public void setLightValue(legacyconnector.v1_7_10.net.minecraft.world.EnumSkyBlock type, int x, int y, int z, int value) {
         if (mcc$alone()) {
-            if (mcc$light == null) mcc$light = new java.util.HashMap<>();
-            mcc$light.put(mcc$lightAt(type, x, y, z), value & 15);
+            mcc$ownLight().set(type, x & 15, y, z & 15, value);
             return;
         }
         if (type != legacyconnector.v1_7_10.net.minecraft.world.EnumSkyBlock.Block || worldObj == null || !(mcc$modern() instanceof net.minecraft.world.level.chunk.LevelChunk chunk)) return;
@@ -1158,6 +1179,8 @@ public class Chunk implements legacyconnector.v1_7_10.com.falsepattern.endlessid
         if (storage == null) return;
         if (mcc$blocks != null) mcc$storage = storage;
         else if (modern != null) mcc$writeSections(storage);
+        var light = mcc$ownLight();
+        if (light != null) for (var section : storage) if (section != null) section.mcc$lightInto(light);
     }
 
     /** Writes every block and metadata of heights 0-255 that differs from the given sections (a missing section is air). */
@@ -1219,6 +1242,8 @@ public class Chunk implements legacyconnector.v1_7_10.com.falsepattern.endlessid
      */
     public void generateSkylightMap() {
         if (mcc$blocks != null) mcc$built().generate();
+        var light = mcc$ownLight();
+        if (light != null) light.generate();
     }
 
     public void generateHeightMap() {
@@ -1261,7 +1286,7 @@ public class Chunk implements legacyconnector.v1_7_10.com.falsepattern.endlessid
     /** How much light the block at local coordinates absorbs ({@code func_150808_b}). */
     public int getBlockLightOpacity(int x, int y, int z) {
         Block block = getBlock(x, y, z);
-        if (mcc$blocks != null || worldObj == null) return block.getLightOpacity();
+        if (worldObj == null || mcc$blocks != null && !mcc$alone()) return block.getLightOpacity();
         return block.getLightOpacity(worldObj, wx(x), y, wz(z));
     }
 
@@ -1278,12 +1303,7 @@ public class Chunk implements legacyconnector.v1_7_10.com.falsepattern.endlessid
     }
 
     public int getSavedLightValue(legacyconnector.v1_7_10.net.minecraft.world.EnumSkyBlock type, int x, int y, int z) {
-        if (mcc$alone()) {
-            var provider = legacyconnector.v1_7_10.net.minecraft.world.World.mcc$get$provider(worldObj);
-            if (type == legacyconnector.v1_7_10.net.minecraft.world.EnumSkyBlock.Sky && provider != null && provider.hasNoSky) return 0;
-            Integer written = mcc$light == null ? null : mcc$light.get(mcc$lightAt(type, x, y, z));
-            return written == null ? type.defaultLightValue : written;
-        }
+        if (mcc$alone()) return mcc$ownLight().saved(type, x & 15, y, z & 15);
         return worldObj.getSkyBlockTypeBrightness(type, wx(x), y, wz(z));
     }
 
