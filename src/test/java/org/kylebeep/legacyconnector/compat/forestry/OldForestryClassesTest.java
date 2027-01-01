@@ -63,4 +63,33 @@ class OldForestryClassesTest {
         FluidRegistry.registerFluid(new Fluid("forestry:fruit_juice"));
         assertSame(FluidRegistry.getFluid("forestry:fruit_juice"), Fluids.JUICE.getFluid(), "the name Forestry CE gave it");
     }
+
+    @Test
+    void everyFluidOfForestryFourHasItsRow() {
+        // what Forestry CE registers; mead and milk it does not have
+        var modern = java.util.Set.of("biomass", "crushed_ice", "ethanol", "experience", "fruit_juice", "honey", "liquid_glass", "seed_oil", "short_mead", "wax");
+        for (Fluids fluid : Fluids.forestryFluids) {
+            if (fluid == Fluids.MEAD || fluid == Fluids.MILK) continue;
+            String row = LegacyFluidNames.NAMES.get(fluid.getTag());
+            String byPath = fluid.getTag().equals("seedoil") ? "seed_oil" : fluid.getTag();
+            assertEquals(true, modern.contains(row == null ? byPath : row.substring("forestry:".length())), fluid.getTag() + " -> " + row);
+        }
+    }
+
+    @Test
+    void aBranchIsKnownToTheRegistry() {
+        var before = AlleleManager.alleleRegistry;
+        AlleleRegistry registry = new AlleleRegistry();
+        AlleleManager.alleleRegistry = registry;
+        try {
+            var factory = new org.kylebeep.legacyconnector.compat.forestry.genetics.Mutations.BeeFactory();
+            var branch = factory.createBranch("magic", "Magica");
+            // BranchBees of Forestry 4 puts "bees." before the name
+            assertEquals("genus.bees.magic", branch.getUID());
+            assertSame(branch, registry.getClassification("genus.bees.magic"));
+            assertSame(branch, factory.createBranch("magic", "Magica"));
+        } finally {
+            AlleleManager.alleleRegistry = before;
+        }
+    }
 }

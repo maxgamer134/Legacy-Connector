@@ -375,9 +375,9 @@ public final class Mutations {
         @Override
         public IClassification createBranch(String uid, String scientific) {
             AlleleRegistry reg = LegacyAlleles.registry();
-            IClassification known = reg.getClassification("genus." + uid);
-            if (known != null) return known;
-            return new AlleleRegistry.Classification(IClassification.EnumClassLevel.GENUS, uid, scientific);
+            // Forestry 4's BranchBees: "genus.bees.<uid>", known to the registry from then on
+            IClassification known = reg.getClassification("genus.bees." + uid);
+            return known != null ? known : reg.createAndRegisterClassification(IClassification.EnumClassLevel.GENUS, "bees." + uid, scientific);
         }
     }
 
