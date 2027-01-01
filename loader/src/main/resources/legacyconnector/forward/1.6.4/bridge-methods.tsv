@@ -81,14 +81,11 @@ codechicken/nei/recipe/TemplateRecipeHandler$CachedRecipe	getCycledIngredients	(
 net/minecraft/entity/player/EntityPlayer	dropPlayerItemWithRandomChoice	(Lnet/minecraft/item/ItemStack;Z)Lnet/minecraft/entity/item/EntityItem;	func_146097_a	(Lnet/minecraft/item/ItemStack;ZZ)Lnet/minecraft/entity/item/EntityItem;
 # --- a mod's own answer the shim asks for under another name or with other parameters
 # Forge's isBlockSolidOnSide(world, x, y, z, ForgeDirection) is 1.7.10's isSideSolid
-net/minecraft/block/Block	isBlockSolidOnSide	(Lnet/minecraft/world/World;IIILnet/minecraftforge/common/ForgeDirection;)Z	isSideSolid	(Lnet/minecraft/world/IBlockAccess;IIILnet/minecraftforge/common/util/ForgeDirection;)Z
 net/minecraft/block/Block	isLadder	(Lnet/minecraft/world/World;IIILnet/minecraft/entity/EntityLivingBase;)Z	isLadder	(Lnet/minecraft/world/IBlockAccess;IIILnet/minecraft/entity/EntityLivingBase;)Z
 net/minecraft/block/Block	isBed	(Lnet/minecraft/world/World;IIILnet/minecraft/entity/EntityLivingBase;)Z	isBed	(Lnet/minecraft/world/IBlockAccess;IIILnet/minecraft/entity/EntityLivingBase;)Z
 net/minecraft/block/Block	onNeighborTileChange	(Lnet/minecraft/world/World;IIIIII)V	onNeighborChange	(Lnet/minecraft/world/IBlockAccess;IIIIII)V
 net/minecraft/block/Block	weakTileChanges	()Z	getWeakChanges	(Lnet/minecraft/world/IBlockAccess;III)Z
 # what stays in the grid after crafting; how fast a tool digs a block with that metadata (both names are Forge's)
-net/minecraft/item/Item	getContainerItemStack	(Lnet/minecraft/item/ItemStack;)Lnet/minecraft/item/ItemStack;	getContainerItem	(Lnet/minecraft/item/ItemStack;)Lnet/minecraft/item/ItemStack;
-net/minecraft/item/Item	getStrVsBlock	(Lnet/minecraft/item/ItemStack;Lnet/minecraft/block/Block;I)F	getDigSpeed	(Lnet/minecraft/item/ItemStack;Lnet/minecraft/block/Block;I)F
 # the chat classes 1.7 replaced (BridgeMethods converts a ChatMessageComponent or a text): the line of a death, a sender of the mod's own.
 # Other calls of sendChatToPlayer have their redirect (call-redirects.tsv); a super call reaches the shim's method
 net/minecraft/util/DamageSource	getDeathMessage	(Lnet/minecraft/entity/EntityLivingBase;)Lnet/minecraft/util/ChatMessageComponent;	getDeathMessage	(Lnet/minecraft/entity/EntityLivingBase;)Lnet/minecraft/util/IChatComponent;

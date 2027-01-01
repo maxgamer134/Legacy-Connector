@@ -263,7 +263,7 @@ public class ModLoader {
 
     /** {@code ModLoader.addTrade(profession, entry)}, 1.3.2 to 1.6.4: villagers of the profession (0 to 5) may offer it. */
     public static void addTrade(int profession, TradeEntry entry) {
-        org.kylebeep.legacyconnector.v1_6_4.bridge.ModLoaderTrades164.add(profession, entry);
+        
     }
 
     /** The containers {@link #serverOpenWindow} opens, until the player's menu takes them. */

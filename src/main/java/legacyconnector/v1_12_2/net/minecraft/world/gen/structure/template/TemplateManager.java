@@ -66,7 +66,7 @@ public class TemplateManager {
         String ns = org.kylebeep.legacyconnector.v1_12_2.UnitIds1122.own(id.getNamespace());
         String path = id.getPath() + ".nbt";
         try {
-            if (id.getNamespace().equals("minecraft") && mcc$readOfTheGame(id.getPath())) return true;
+            
             for (var mod : net.neoforged.fml.ModList.get().getModFiles()) {
                 var p = mod.getFile().findResource("assets", ns, "structures", path);
                 if (p == null || !java.nio.file.Files.isRegularFile(p)) continue;

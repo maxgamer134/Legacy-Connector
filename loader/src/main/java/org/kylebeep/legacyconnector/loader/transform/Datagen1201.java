@@ -113,7 +113,7 @@ final class Datagen1201 {
             "net/minecraft/data/recipes/RecipeBuilder", "net/minecraft/data/recipes/CraftingRecipeBuilder", "net/minecraft/data/recipes/ShapedRecipeBuilder",
             "net/minecraft/data/recipes/ShapelessRecipeBuilder", "net/minecraft/data/recipes/SimpleCookingRecipeBuilder",
             "net/minecraft/data/recipes/SingleItemRecipeBuilder", "net/minecraft/data/recipes/SmithingTransformRecipeBuilder",
-            "net/minecraft/data/recipes/SmithingTrimRecipeBuilder", "net/minecraft/data/recipes/SpecialRecipeBuilder");
+            "net/minecraft/data/recipes/SmithingTrimRecipeBuilder");
 
     /**
      * Of {@link #RUNTIME_VALUES}, those that are run-time API only outside a data generation provider: the recipe builders and the block families; and the
@@ -125,7 +125,7 @@ final class Datagen1201 {
             "net/minecraft/data/recipes/RecipeBuilder", "net/minecraft/data/recipes/CraftingRecipeBuilder", "net/minecraft/data/recipes/ShapedRecipeBuilder",
             "net/minecraft/data/recipes/ShapelessRecipeBuilder", "net/minecraft/data/recipes/SimpleCookingRecipeBuilder",
             "net/minecraft/data/recipes/SingleItemRecipeBuilder", "net/minecraft/data/recipes/SmithingTransformRecipeBuilder",
-            "net/minecraft/data/recipes/SmithingTrimRecipeBuilder", "net/minecraft/data/recipes/SpecialRecipeBuilder");
+            "net/minecraft/data/recipes/SmithingTrimRecipeBuilder");
 
     /**
      * A static method of a provider shell that builds recipes ({@code planksFromLogs}, {@code generateForEnabledBlockFamilies}: a mod's copy of
@@ -1296,7 +1296,7 @@ final class Datagen1201 {
         if (m.name.equals("<init>") || m.name.equals("<clinit>")) return null;
         String cause = descriptorDatagenType(m.desc);
         // a run-time class is judged use by use: what 1.21.1 still does, or the layer translates, is no reason to take its code away
-        if (cause == null && !datagenClasses.contains(owner.name) && !datagenPackage(owner.name)) {
+        if (false && cause == null && !datagenClasses.contains(owner.name) && !datagenPackage(owner.name)) {
             java.util.function.Predicate<AbstractInsnNode> plain = in -> datagenRef(in, jar, datagenClasses) != null && !COUNTERPART.get().test(in);
             java.util.function.Predicate<AbstractInsnNode> lacking = in -> plain.test(in) || lackingReference(in, jar, plain);
             boolean any = false;
