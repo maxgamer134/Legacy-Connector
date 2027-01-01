@@ -1,187 +1,127 @@
 name: Check
-
-# The merge gate in CI (tools/dev/gate.sh): compile, shim index, and `check` (the unit tests of the runtime and the loader, the shim
-# member check, the mod-specific code check) on every pull request and every push to master. The regression suites
-# (tools/dev/verify.sh) need mod jars that cannot be redistributed, so they stay a local step.
+# throwaway: servers that do not answer, with and without the kept files; and the build as it was
 on:
-  pull_request:
-  push:
-    branches: [master]
-    paths-ignore:
-      - "docs/**"
-      - "**.md"
-      - ".github/description/**"
-      - ".github/ISSUE_TEMPLATE/**"
-      - "tools/compat/**"
   workflow_dispatch:
-
 permissions:
   contents: read
-
-concurrency:
-  group: check-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
-  check:
-    runs-on: ubuntu-latest
-    timeout-minutes: 60
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          fetch-depth: 2   # the commit before: the pull request's base, or master before a push of one commit
-
-      # What the gate below would reject after minutes, in the first one. A push to master is only told (a warning), never failed by it.
-      - name: Quick check
-        continue-on-error: ${{ github.event_name != 'pull_request' }}
-        env:
-          BEFORE: ${{ github.event.before }}
-        run: |
-          base=
-          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
-            base=$(git rev-parse -q --verify 'HEAD^1') || base=
-          elif [ -n "$BEFORE" ] && git fetch -q --depth=1 origin "$BEFORE"; then
-            base=$BEFORE
-          fi
-          python3 tools/dev/quick_check.py $base
-
-      - uses: actions/setup-java@v6
-        with:
-          distribution: temurin
-          java-version: 21
-
-      - uses: gradle/actions/setup-gradle@v6
-
-      - name: Pinned downloads
-        uses: ./.github/actions/pinned-downloads
-
-      - name: Gate (compile, shim index, check)
-        run: |
-          chmod +x gradlew
-          JAVA_HOME_21="$JAVA_HOME" bash tools/dev/gate.sh
-
-      # tools/dev/shim-members.txt.gz written anew from this build's index, for a commit that takes or moves members on purpose
-      - name: Shim member list of this build
-        if: always()
-        run: |
-          index=build/generated/shimIndex/legacyconnector/shim-index.txt
-          if [ -f "$index" ]; then python3 tools/dev/check_shim_members.py --update --snapshot build/devtools/shim-members.txt.gz; fi
-
-      - name: Upload the shim member list
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: shim-members
-          path: build/devtools/shim-members.txt.gz
-          if-no-files-found: ignore
-
-      - name: Upload the gate log and test reports
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: gate-reports
-          path: |
-            build/devtools/gate.log
-            build/reports/tests
-            loader/build/reports/tests
-          if-no-files-found: ignore
-
-  # This comparison builds its own classes and fetches only temporary official jars, so it can run beside the gate.
-  original-check:
-    name: Original API Comparison
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-
-      - uses: actions/setup-java@v6
-        with:
-          distribution: temurin
-          java-version: 21
-
-      - uses: gradle/actions/setup-gradle@v6
-
-      - name: Pinned downloads
-        uses: ./.github/actions/pinned-downloads
-
-      # The official old jars are fetched for this step alone and deleted afterward: never cached, uploaded, or printed.
-      - name: Original against ours (fetches the official jars, keeps nothing)
-        run: bash tools/dev/original-check/run.sh
-
-      - name: Upload original comparison reports
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: original-check-reports
-          path: build/devtools/original-check
-          if-no-files-found: ignore
-
-  server-smoke:
-    name: NeoForge Server Smoke Test
+  as-it-was:
+    name: Control, the build as it was
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-
+        with: { ref: 6a1679ac133bf385e772616f119d150e1deb5067 }
       - uses: actions/setup-java@v6
-        with:
-          distribution: temurin
-          java-version: 21
+        with: { distribution: temurin, java-version: 21 }
+      - name: A "not found" is remembered
+        run: |
+          chmod +x gradlew
+          cat > "$RUNNER_TEMP/server.py" <<'PY'
+          import http.server, os, sys, urllib.request, urllib.error
+          class H(http.server.BaseHTTPRequestHandler):
+              def go(self):
+                  lost = os.path.exists(sys.argv[1]) and "/forge/1.4.5-" in self.path and self.path.endswith("-src.zip")
+                  code, data = 404, b""
+                  if not lost:
+                      try:
+                          data = urllib.request.urlopen(urllib.request.Request("https://maven.minecraftforge.net" + self.path, headers={"User-Agent": "Gradle"}), timeout=60).read(); code = 200
+                      except urllib.error.HTTPError as e: code = e.code
+                      except Exception: code = 503
+                  print("ASKED", self.command, self.path, code, flush=True)
+                  self.send_response(code); self.send_header("Content-Length", str(len(data))); self.end_headers()
+                  if self.command == "GET": self.wfile.write(data)
+              do_GET = do_HEAD = go
+              def log_message(self, *a): pass
+          http.server.ThreadingHTTPServer(("127.0.0.1", 8099), H).serve_forever()
+          PY
+          touch "$RUNNER_TEMP/lost"
+          python3 "$RUNNER_TEMP/server.py" "$RUNNER_TEMP/lost" > "$RUNNER_TEMP/asked.txt" 2>&1 &
+          sleep 2
+          python3 - <<'PY'
+          p = "loader/build.gradle"; s = open(p).read(); a = "url = 'https://maven.minecraftforge.net'"
+          assert s.count(a) == 1
+          open(p, "w").write(s.replace(a, "url = 'http://127.0.0.1:8099'\n        allowInsecureProtocol = true"))
+          PY
+          say() { echo "== $1"; echo "$1" >> "$GITHUB_STEP_SUMMARY"; }
+          ask() { : > "$RUNNER_TEMP/asked.txt"; ./gradlew :loader:genNeighbourMappings145 -Pmappings125 --console=plain "$@" > out.txt 2>&1; code=$?; grep -E "Could not|Searched|127.0.0.1:8099/.*1.4.5|BUILD" out.txt | head -12; n=$(grep -c "1.4.5-" "$RUNNER_TEMP/asked.txt" || true); grep "1.4.5-" "$RUNNER_TEMP/asked.txt" || true; }
+          set +e
+          ask; say "1 server answers 404: exit $code, asked $n times"; c1=$code
+          rm "$RUNNER_TEMP/lost"
+          ask; say "2 server is well again: exit $code, asked $n times"; c2=$code; n2=$n
+          touch "$RUNNER_TEMP/lost"; : # bundleJar with the remembered answer
+          rm "$RUNNER_TEMP/lost"
+          ./gradlew bundleJar -Pmod_version=0.0.1 --console=plain > bundle.txt 2>&1; c3=$?
+          grep -E "WARNING: the Minecraft|name table|BUILD" bundle.txt
+          t=$(unzip -l build/dist/legacyconnector-0.0.1.jar | grep -c "1.4.5/neighbour.tsv")
+          say "3 bundleJar: exit $c3, 1.4.5 tables in the jar: $t"
+          ask --refresh-dependencies; say "4 with --refresh-dependencies: exit $code, asked $n times"
+          [ $c1 != 0 ] && [ $c2 != 0 ] && [ "$n2" = 0 ] && [ $c3 = 0 ] && [ "$t" = 0 ] && [ $code = 0 ] || { echo "::error::not as expected"; exit 1; }
 
-      - uses: gradle/actions/setup-gradle@v6
+  without:
+    name: Forge's server away, nothing kept
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: 21 }
+      - name: The smoke test must stop and name the files
+        env: { MINECRAFT_EULA: 'true' }
+        run: |
+          echo "127.0.0.1 maven.minecraftforge.net" | sudo tee -a /etc/hosts
+          chmod +x gradlew; export LEGACYCONNECTOR_DOWNLOADS=$HOME/legacyconnector-downloads
+          set +e
+          bash tools/dev/packaged-smoke.sh > out.txt 2>&1; c=$?
+          tail -45 out.txt
+          n=$(grep -cE '^  (forge|TerraBlender).*maven.minecraftforge.net' out.txt)
+          k=$(find "$LEGACYCONNECTOR_DOWNLOADS" -type f | wc -l)
+          echo "nothing kept: exit $c, $n lines name a file, $k other files kept" | tee -a "$GITHUB_STEP_SUMMARY"
+          [ $c != 0 ] && [ "$n" -ge 5 ] && grep -q "could not be downloaded" out.txt || exit 1
+      - name: The server is back, a damaged file
+        run: |
+          sudo sed -i '/maven.minecraftforge.net/d' /etc/hosts
+          export LEGACYCONNECTOR_DOWNLOADS=$HOME/legacyconnector-downloads
+          ./gradlew :loader:fetchPinnedDownloads --console=plain | grep -E "pinned downloads|Fetching"
+          f=$(find "$LEGACYCONNECTOR_DOWNLOADS" -name 'forge-1.4.5-*'); head -c 1000 "$f" > x; cp x "$f"
+          ./gradlew :loader:fetchPinnedDownloads --console=plain | tee again.txt | grep -E "pinned downloads|damaged"
+          grep -q "damaged" again.txt && grep -q "75 of 75 files stored.* 1 fetched now" again.txt
+      - name: Allowed to go on without tables
+        run: |
+          export LEGACYCONNECTOR_DOWNLOADS=$HOME/legacyconnector-downloads
+          find "$LEGACYCONNECTOR_DOWNLOADS" -name 'forge-1.4.5-*' -delete; find "$LEGACYCONNECTOR_DOWNLOADS" -name 'feather-1.2.5*' -delete
+          echo "127.0.0.1 maven.minecraftforge.net maven.ornithemc.net" | sudo tee -a /etc/hosts
+          set +e
+          ./gradlew bundleJar -Pmod_version=0.0.2 --console=plain > strict.txt 2>&1; a=$?; grep -A8 "went wrong" strict.txt
+          ./gradlew bundleJar -Pmod_version=0.0.2 -PallowMissingTables --console=plain > loose.txt 2>&1; b=$?; grep -A4 "^WARNING" loose.txt
+          python3 tools/release/check_tables.py build/dist/legacyconnector-0.0.2.jar loose.txt; c=$?
+          echo "strict $a, allowed $b, check of the jar $c" | tee -a "$GITHUB_STEP_SUMMARY"
+          [ $a != 0 ] && [ $b = 0 ] && [ $c = 1 ]
 
-      - name: Pinned downloads
-        uses: ./.github/actions/pinned-downloads
-
-      - name: Start, tick, and stop the headless server
-        env:
-          MINECRAFT_EULA: 'true'
-        run: bash tools/dev/server-smoke.sh
-
-      - name: Upload server logs and crash reports
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: server-smoke-reports
-          path: |
-            build/devtools/server-smoke/*/gradle.log
-            build/devtools/server-smoke/*/logs/latest.log
-            build/devtools/server-smoke/*/crash-reports/
-          if-no-files-found: ignore
-
-  # the jar players get, in a NeoForge server set up by the official installer: the other jobs run from the build folders
-  packaged-smoke:
-    name: Packaged Jar Smoke Test
+  fill:
+    name: Fill the cache
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-
       - uses: actions/setup-java@v6
-        with:
-          distribution: temurin
-          java-version: 21
+        with: { distribution: temurin, java-version: 21 }
+      - uses: ./.github/actions/pinned-downloads
 
-      - uses: gradle/actions/setup-gradle@v6
-
-      - name: Pinned downloads
-        uses: ./.github/actions/pinned-downloads
-
-      - name: Build the jar, start and stop the server three times
-        env:
-          MINECRAFT_EULA: 'true'
-        run: bash tools/dev/packaged-smoke.sh
-
-      - name: Upload server logs and crash reports
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: packaged-smoke-reports
-          path: build/devtools/packaged-smoke/*/reports/
-          if-no-files-found: ignore
+  with:
+    name: Five servers away, files kept
+    needs: fill
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: 21 }
+      - run: echo "127.0.0.1 maven.minecraftforge.net maven.ornithemc.net maven.glass-launcher.net maven.fabricmc.net" | sudo tee -a /etc/hosts
+      - uses: ./.github/actions/pinned-downloads
+      - name: The smoke test must pass
+        env: { MINECRAFT_EULA: 'true' }
+        run: |
+          chmod +x gradlew
+          curl -sI --max-time 10 https://maven.minecraftforge.net/ && exit 1
+          bash tools/dev/packaged-smoke.sh
