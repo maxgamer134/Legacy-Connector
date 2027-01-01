@@ -170,6 +170,7 @@ function wcMachine() {
 }
 
 // ---- the run
+var wcBag = true;
 function wcReset(c) {
     return wcServer(function(p) {
         var m = p.containerMenu, inv = p.getInventory(), i, w = wcPlaces(m);
@@ -177,7 +178,7 @@ function wcReset(c) {
         p.setGameMode(c.creative ? G.CREATIVE : G.SURVIVAL);
         m.setCarried(wcIS.EMPTY);
         w.own.forEach(function(x) { m.slots.get(x).set(wcIS.EMPTY); });
-        for (i = 0; i < inv.getContainerSize(); i++) if (i !== 8) inv.setItem(i, wcIS.EMPTY);
+        for (i = 0; i < inv.getContainerSize(); i++) if (i !== 8 || !wcBag) inv.setItem(i, wcIS.EMPTY);
         var it = p.serverLevel().getAllEntities().iterator(), gone = [];
         while (it.hasNext()) { var e = it.next(); if (e instanceof wcItemEntity) gone.push(e); }
         gone.forEach(function(e) { e.discard(); });
@@ -247,6 +248,7 @@ function wcStart(cases) {
         wcListening = true;
         wcT('net.neoforged.neoforge.common.NeoForge').EVENT_BUS.addListener(wcT('net.neoforged.neoforge.client.event.ClientTickEvent$Post').class, function(e) { wcTick(); });
     }
+    wcBag = wcServer(function(p) { return p.getInventory().getItem(8).isEmpty() ? 'no' : 'yes'; }) === 'yes'; // what opened the window lies there and stays
     wcQueue = cases; wcFaults = []; wcSteps = 0; wcCases = 0; wcPhase = 'next'; wcWait = 5;
     return 'STARTED ' + cases.length + ' ' + wcMc.player.containerMenu.legacy().getClass().getSimpleName() + ' own ' + wcPlaces(wcMc.player.containerMenu).own.length;
 }
