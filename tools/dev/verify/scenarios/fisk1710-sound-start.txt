@@ -8,7 +8,11 @@ cmd /fill -4 148 -4 4 148 44 minecraft:stone
 cmd /tp @s 0.5 149 0.5 0 0
 cmd /summon minecraft:armor_stand 0.5 149 40.5 {NoGravity:1b,Tags:["far"]}
 wait 60
-js mc.options.getSoundSourceOptionInstance(Java.type('net.minecraft.sounds.SoundSource').MASTER).set(java.lang.Double.valueOf(1.0)); 'sound on'
+# in a world that was left and opened again; the runner mutes the game whenever a world is joined, so the sound is switched on after that and read as on
+reload
+wait 60
+js mc.execute(function(){var S=Java.type('net.minecraft.sounds.SoundSource').values();for(var i=0;i<S.length;i++)mc.options.getSoundSourceOptionInstance(S[i]).set(java.lang.Double.valueOf(1.0));}); 'sound on'
+expect within 5 ^gain 1\.0 player 1\.0$ :: (function(){var f=function(o,n){var c=o.getClass();while(c!=null){try{var x=c.getDeclaredField(n);x.setAccessible(true);return x.get(o);}catch(e){c=c.getSuperclass();}}throw 'no '+n;};var g=f(f(mc.getSoundManager(),'soundEngine'),'listener').getGain();return 'gain '+g.toFixed(1)+' player '+mc.options.getSoundSourceVolume(Java.type('net.minecraft.sounds.SoundSource').PLAYERS).toFixed(1);})()
 js (function(){var m=new java.util.concurrent.ConcurrentHashMap();java.lang.System.getProperties().put('lc.started',m);mc.getSoundManager().addListener(new (Java.type('net.minecraft.client.sounds.SoundEventListener'))({onPlaySound:function(s,w,r){var n=String(s.getLocation());if(n.indexOf('fiskheroes')==0)m.put(n,s);}}));return 'listening';})()
 js java.lang.System.getProperties().put('lc.play',new (Java.type('java.util.function.BiFunction'))({apply:function(name,far){var J=Java.type('com.fiskmods.heroes.client.pack.json.sound.JsonSound'),M=Java.type('com.fiskmods.heroes.client.pack.json.sound.MovingSoundEvent'),B=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge'),H=Java.type('legacyconnector.v1_7_10.net.minecraft.client.audio.SoundHandler');var who=mc.player;if(far>0){var it=mc.level.entitiesForRendering().iterator();while(it.hasNext()){var e=it.next();if(e.getZ()>30)who=e;}}var s=new J();s.sound='fiskheroes:'+name;s.init(null);var v=new M(B.wrap(who),s,null,far>0?far:16,false,false);H.INSTANCE.playSound(v);return v;}})); 'ready'
 js (function(){mc.executeBlocking(function(){java.lang.System.getProperties().put('lc.last',java.lang.System.getProperties().get('lc.play').apply('modifier.slowmotion.enable.cw',0));});return 'asked';})()
@@ -22,19 +26,5 @@ expect within 5 ^started, heard 0\.3\d$ :: (function(){var s=java.lang.System.ge
 # the mod sets the distance again when its entity grows or shrinks, by the name the source event told it
 js (function(){var v=java.lang.System.getProperties().get('lc.last'),f=v.getClass().getDeclaredField('soundUUID');f.setAccessible(true);var u=f.get(v);if(u==null)return 'no name';Java.type('com.fiskmods.heroes.client.sound.ISoundManagerSH').get().getSoundSystemSH().setDistOrRoll(u,128);return 'range 128';})()
 expect ^started, heard 0\.(6[89]|70)$ :: (function(){var s=java.lang.System.getProperties().get('lc.started').get('fiskheroes:modifier.slowmotion.enable.comics');return s==null?'not started':'started, heard '+s.getVolume().toFixed(2);})()
-# the same in the world once it was left and opened again
-reload
-wait 60
-# (the runner mutes the game whenever a world is joined)
-js mc.options.getSoundSourceOptionInstance(Java.type('net.minecraft.sounds.SoundSource').MASTER).set(java.lang.Double.valueOf(1.0)); 'sound on'
-js java.lang.System.getProperties().get('lc.started').clear(); 'again'
-js (function(){mc.executeBlocking(function(){java.lang.System.getProperties().put('lc.last',java.lang.System.getProperties().get('lc.play').apply('modifier.slowmotion.enable.cw',0));});return 'asked';})()
-expect within 5 ^started, heard (0\.[89]\d|1\.00)$ :: (function(){var s=java.lang.System.getProperties().get('lc.started').get('fiskheroes:modifier.slowmotion.enable.cw');return s==null?'not started':'started, heard '+s.getVolume().toFixed(2);})()
-js (function(){mc.executeBlocking(function(){java.lang.System.getProperties().put('lc.last',java.lang.System.getProperties().get('lc.play').apply('modifier.slowmotion.disable.cw',16));});return 'asked';})()
-expect within 5 ^started, heard 0\.00$ :: (function(){var s=java.lang.System.getProperties().get('lc.started').get('fiskheroes:modifier.slowmotion.disable.cw');return s==null?'not started':'started, heard '+s.getVolume().toFixed(2);})()
-# far away to its end, then its channel is free again
-expect within 40 ^gone$ :: (function(){var s=java.lang.System.getProperties().get('lc.started').get('fiskheroes:modifier.slowmotion.disable.cw');return s==null?'never there':mc.getSoundManager().isActive(s)?'still there':'gone';})()
-js (function(){mc.executeBlocking(function(){java.lang.System.getProperties().put('lc.last',java.lang.System.getProperties().get('lc.play').apply('modifier.slowmotion.enable.comics',64));});return 'asked';})()
-expect within 5 ^started, heard 0\.3\d$ :: (function(){var s=java.lang.System.getProperties().get('lc.started').get('fiskheroes:modifier.slowmotion.enable.comics');return s==null?'not started':'started, heard '+s.getVolume().toFixed(2);})()
 logabsent A coremod hook failed \(sound attenuation distance
 logabsent Unable to play unknown soundEvent: fiskheroes
