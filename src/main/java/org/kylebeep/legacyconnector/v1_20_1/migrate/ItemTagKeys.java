@@ -177,6 +177,14 @@ final class ItemTagKeys {
     /** Everything the stack has that no other key says. */
     static final UnsaidKey UNSAID = new UnsaidKey();
 
+    /** A tag of a stack without {@link #UNSAID}: the same object when it has none, null when nothing else is in it. */
+    static CompoundTag withoutUnsaid(CompoundTag tag) {
+        if (tag == null || !tag.contains(UNSAID.name)) return tag;
+        CompoundTag out = tag.copy();
+        out.remove(UNSAID.name);
+        return out.isEmpty() ? null : out;
+    }
+
     static Key key(String name) {
         return KEYS.get(name);
     }

@@ -167,7 +167,8 @@ public final class TextJson1201 {
         CompoundTag tag = ItemStackNbt.getTagCopy(stack, provider);
         if (tag != null) out.addProperty("tag", tag.toString());
         ItemStack again = new ItemStack(stack.getItem(), stack.getCount());
-        if (tag != null) ItemStackNbt.setTag(again, tag.copy());
+        CompoundTag said = ItemTagKeys.withoutUnsaid(tag); // a mod of today reads the components, not the layer's key
+        if (said != null) ItemStackNbt.setTag(again, said.copy());
         if (!ItemStack.isSameItemSameComponents(again, stack)) {
             JsonElement components = json(net.minecraft.core.component.DataComponentPatch.CODEC, stack.getComponentsPatch(), provider);
             if (components != null) out.add("components", components);
