@@ -5,6 +5,7 @@ import java.nio.Buffer;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import org.kylebeep.legacyconnector.v1_7_10.client.PixelTransfer;
+import org.lwjgl.opengl.GL30C;
 
 /**
  * Textures as GL had them before the core profile: the formats with luminance, intensity or alpha alone, 1 to 4 as format, a border, the depth mode and
@@ -50,6 +51,15 @@ public final class OldTextures {
 
         /** The colours of a part of the frame, red to alpha as floats, rows one after another. */
         ByteBuffer frame(int x, int y, int width, int height);
+
+        /** A number of a texture's image, such as its width. */
+        int level(int target, int level, int name);
+
+        /** All {@code pixels} of an image as the driver keeps them, red to alpha as floats, rows one after another. */
+        ByteBuffer whole(int target, int level, int pixels);
+
+        /** Runs {@code read} while a texture of floats, red to alpha, with these pixels is bound to {@code target}, and puts back the one bound before. */
+        void temporary(int target, int width, int height, int depth, ByteBuffer pixels, Runnable read);
     }
 
     static Gl gl = new OldTextureCalls();
@@ -327,6 +337,60 @@ public final class OldTextures {
         gl.part(dimensions, target, level, toX, toY, toZ, width, height, 1, format(channels.length), FLOAT, data.flip());
         uploaded(target, level);
         return true;
+    }
+
+    /** {@code glGetTexImage} of the caller, with its type and its memory. */
+    public interface Reading {
+        void read(int target, int level, int format);
+    }
+
+    /**
+     * {@code glGetTexImage}. An image gave its channels as GL 2.1's table 6.1 has them: alpha alone (0,0,0,A), luminance and intensity (L,0,0,1), luminance and alpha
+     * (L,0,0,A); a luminance asked for is red, green and blue together. The core profile knows neither the old formats asked for nor that alpha lies in another channel
+     * here. Such an image is put in order in a texture of its own, and the driver writes that one out: every type, the pack state and a pack buffer stay its work.
+     */
+    public static void get(int target, int level, int format, Reading reading) {
+        boolean old = oldFormat(format);
+        int texture = old || !STATES.isEmpty() ? texture(target) : 0;
+        State s = texture == 0 ? null : STATES.get(texture);
+        int base = s == null ? RGBA : s.base;
+        if (texture == 0 || base == DEPTH || !old && !moves(base) && base != SLUMINANCE_ALPHA || gl.level(target, level, GL30C.GL_TEXTURE_DEPTH_SIZE) != 0) {
+            reading.read(target, level, format);
+            return;
+        }
+        int width = gl.level(target, level, GL30C.GL_TEXTURE_WIDTH), height = gl.level(target, level, GL30C.GL_TEXTURE_HEIGHT), depth = gl.level(target, level, GL30C.GL_TEXTURE_DEPTH);
+        long pixels = (long) width * height * depth;
+        if (pixels <= 0 || pixels * 16 > Integer.MAX_VALUE) {
+            reading.read(target, level, format);
+            return;
+        }
+        boolean clamped = gl.level(target, level, GL30C.GL_TEXTURE_RED_TYPE) != FLOAT;
+        ByteBuffer all = gl.whole(target, level, (int) pixels);
+        for (int at = 0; at < pixels * 16; at += 16) {
+            float r = all.getFloat(at), g = all.getFloat(at + 4), b = all.getFloat(at + 8), a = all.getFloat(at + 12);
+            switch (base) {
+                case ALPHA -> {
+                    a = r;
+                    r = g = b = 0;
+                }
+                case LUMINANCE_ALPHA -> {
+                    a = g;
+                    g = b = 0;
+                }
+                case SLUMINANCE_ALPHA -> g = b = 0;
+                default -> {}
+            }
+            if (format == ALPHA) r = a;
+            else if (old) {
+                r += g + b;
+                if (clamped) r = Math.clamp(r, 0f, 1f);
+                g = a;
+            }
+            all.putFloat(at, r).putFloat(at + 4, g).putFloat(at + 8, b).putFloat(at + 12, a);
+        }
+        int as = format == LUMINANCE_ALPHA ? RG : old ? RED_OUT : format;
+        int kind = target == GL30C.GL_TEXTURE_3D || target == GL30C.GL_TEXTURE_2D_ARRAY ? GL30C.GL_TEXTURE_3D : GL30C.GL_TEXTURE_2D;
+        gl.temporary(kind, width, height, depth, all, () -> reading.read(kind, 0, as));
     }
 
     /** Any buffer's rest as bytes in the machine's order. */

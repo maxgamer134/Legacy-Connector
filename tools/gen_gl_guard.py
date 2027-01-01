@@ -12,8 +12,8 @@ usage: gen_gl_guard.py <lwjgl-opengl jar> <java home> [GL11 (guard base class of
 import re, subprocess, sys
 
 jar, java_home = sys.argv[1], sys.argv[2]
-# Uploads, copies and parameters of textures go through OldTextures: old formats, a border, the depth mode, GL_GENERATE_MIPMAP, GL_CLAMP. So do deletions: the driver gives a name out again.
-TEXTURES = re.compile(r"gl((Copy)?Tex(Sub)?Image[123]D|TexParameter(i|f|iv|fv)|DeleteTextures)$")
+# Uploads, copies, reads and parameters of textures go through OldTextures: old formats, a border, the depth mode, GL_GENERATE_MIPMAP, GL_CLAMP. So do deletions: the driver gives a name out again.
+TEXTURES = re.compile(r"gl((Copy)?Tex(Sub)?Image[123]D|GetTexImage|TexParameter(i|f|iv|fv)|DeleteTextures)$")
 OLD_GL = "org.kylebeep.legacyconnector.core.glsl.OldGlTextures"
 
 
@@ -36,6 +36,8 @@ def texture_body(cls, name, types):
         each = {"int": "OldTextures.deleted(p0);", "int[]": "for (int p : p0) OldTextures.deleted(p);",
                 "java.nio.IntBuffer": "for (int i = p0.position(); i < p0.limit(); i++) OldTextures.deleted(p0.get(i));"}[types[0]]
         return f"        {each}\n        {gl}(p0);"
+    if name == "glGetTexImage":
+        return f"        OldTextures.get(p0, p1, p2, (target, level, format) -> {gl}(target, level, format, p3, p4));"
     n = int(dims.group(1))
     if name.startswith("glCopy"):
         if "Sub" not in name:
