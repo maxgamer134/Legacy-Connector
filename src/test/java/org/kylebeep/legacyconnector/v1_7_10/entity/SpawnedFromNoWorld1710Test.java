@@ -86,7 +86,7 @@ class SpawnedFromNoWorld1710Test {
         }
     }
 
-    private static void spawned(Entity entity) {
+    private static void spawned(Entity entity) throws Exception {
         entity.setSize(0.75F, 1.25F);
         entity.setLocationAndAngles(40.5, 70, -8.5, 90, 10);
         double y = Entity.mcc$get$posY(entity);
@@ -114,27 +114,27 @@ class SpawnedFromNoWorld1710Test {
     }
 
     @Test
-    void aPlainEntity() {
+    void aPlainEntity() throws Exception {
         spawned(new OwnWorld1710.Crate(null));
     }
 
     @Test
-    void anItem() {
+    void anItem() throws Exception {
         spawned(new Coin(null));
     }
 
     @Test
-    void aThrownThing() {
+    void aThrownThing() throws Exception {
         spawned(new Stone(null));
     }
 
     @Test
-    void anAnimal() {
+    void anAnimal() throws Exception {
         spawned(new Goat(null));
     }
 
     @Test
-    void aMonster() {
+    void aMonster() throws Exception {
         spawned(new Ghoul(null));
     }
 }
