@@ -394,7 +394,10 @@ public class PlayerList {
         transferEntityToWorld(entityIn, lastDimension, oldWorldIn, toWorldIn, (legacyconnector.v1_12_2.net.minecraftforge.common.util.ITeleporter) teleporter);
     }
 
-    /** Forge's form for any teleporter. A modern non-player entity is copied into the other level, so the teleporter places the copy. */
+    /**
+     * Forge's form for any teleporter. The mod's object is the entity there, as in 1.12.2: the teleporter places it, and what the mod does with it
+     * afterwards (a place, or {@code isDead} when it spawns a copy) counts.
+     */
     public void transferEntityToWorld(legacyconnector.v1_12_2.net.minecraft.entity.Entity entityIn, int lastDimension,
             legacyconnector.v1_12_2.net.minecraft.world.WorldServer oldWorldIn, legacyconnector.v1_12_2.net.minecraft.world.WorldServer toWorldIn,
             legacyconnector.v1_12_2.net.minecraftforge.common.util.ITeleporter teleporter) {
@@ -404,9 +407,14 @@ public class PlayerList {
         var entrance = org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122.endEntrance(m.level(), target);
         boolean staysPut = teleporter == null || mcc$staysPut(teleporter, m.level(), target);
         org.kylebeep.legacyconnector.v1_12_2.bridge.Travel1122.run(() -> LegacyTravel.<net.minecraft.world.entity.Entity, net.minecraft.world.level.Level>go(target,
-                net.minecraft.world.entity.Entity::level, () -> m.level() == target ? m
-                    : m.changeDimension(new net.minecraft.world.level.portal.DimensionTransition(target, entrance == null ? mcc$arrival(m.level(), target, m.position()) : entrance.getBottomCenter(), m.getDeltaMovement(), m.getYRot(),
-                            m.getXRot(), net.minecraft.world.level.portal.DimensionTransition.DO_NOTHING)), staysPut ? null : arrived -> {
+                net.minecraft.world.entity.Entity::level, () -> {
+            if (m.level() == target) return m;
+            var at = entrance == null ? mcc$arrival(m.level(), target, m.position()) : entrance.getBottomCenter();
+            return org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122.followed(entityIn, entityIn.mcc$hosted()
+                    ? org.kylebeep.legacyconnector.core.LevelMoves.carry(m, target, at)
+                    : m.changeDimension(new net.minecraft.world.level.portal.DimensionTransition(target, at, m.getDeltaMovement(), m.getYRot(), m.getXRot(),
+                            net.minecraft.world.level.portal.DimensionTransition.DO_NOTHING)));
+        }, staysPut ? null : arrived -> {
             legacyconnector.v1_12_2.net.minecraft.world.Teleporter.mcc$place(teleporter, toWorldIn, arrived == m ? entityIn : org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122.wrap(arrived),
                     arrived.getYRot());
         }, org.kylebeep.legacyconnector.v1_12_2.bridge.Travel1122::syncPosition));

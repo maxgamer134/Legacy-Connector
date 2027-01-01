@@ -347,6 +347,14 @@ public final class EntityBridge1122 {
         return place == null ? null : place.mcc$modern();
     }
 
+    /** The old {@code transferEntityToWorld} moved the mod's object itself: it is the entity that arrived, in that world. */
+    public static net.minecraft.world.entity.Entity followed(Entity legacy, net.minecraft.world.entity.Entity arrived) {
+        if (arrived == null) return null;
+        if (legacy.mcc$entity != arrived) bind(legacy, arrived);
+        Entity.mcc$set$world(legacy, WorldBridge1122.wrap(arrived.level()));
+        return arrived;
+    }
+
     /** Entity.changeDimension: the position by the two worlds' movement factors (the End has an entrance); returns the entity there (null when it could not travel). */
     public static Entity changeDimension(Entity entity, int dimension) {
         var m = entity.mcc$entity;

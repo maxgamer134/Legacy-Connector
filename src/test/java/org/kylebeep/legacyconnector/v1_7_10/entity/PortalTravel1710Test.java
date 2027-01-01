@@ -87,7 +87,7 @@ class PortalTravel1710Test {
     void theGameStillAsksThePortalThere() throws Exception {
         assertEquals(1, GameCalls.in("net/minecraft/world/entity/Entity", "handlePortal", "net/minecraft/world/entity/PortalProcessor", "getPortalDestination"));
         try (var in = PortalTravel1710Test.class.getResourceAsStream("/legacyconnector.mixins.json")) {
-            assertTrue(new String(in.readAllBytes(), StandardCharsets.UTF_8).contains("\"EntityAskedToTravel1710Mixin\""));
+            assertTrue(new String(in.readAllBytes(), StandardCharsets.UTF_8).contains("\"EntityAskedToTravelMixin\""));
         }
     }
 }
