@@ -1,0 +1,25 @@
+# A 1.16.5 mod answers a message with a buffer it filled through SimpleChannel.encodeMessage (HammerLib: the client asks the server every two seconds and
+# shows the answer's time in the debug screen). The buffer is a whole packet, the message index first. Without that byte the client read the first byte of
+# the class name as the index ("Unknown message index 48") and was disconnected.
+# judge: the debug screen on the server, with the mod's line "Ping: ~N ms" at the left.
+mods: 1.16.5 HammerLib-1.16.5-16.3.27
+world: minecraft:flat
+server:
+failures: all
+js pT=Java.type('org.zeith.hammerlib.net.packets.PingServerPacket');pN=function(){return 'answer '+(Number(pT.lastPingTime)>=0?'came':'none');};pS=function(){return 'on the server '+(mc.getSingleplayerServer()==null&&mc.player!=null&&mc.getConnection()!=null);};'ready'
+js pT.lastPingTime=-5;'waiting'
+expect within 30 ^answer came$ :: pN()
+connect
+wait 100
+expect ^on the server true$ :: pS()
+js pT.lastPingTime=-5;'waiting'
+expect within 30 ^answer came$ :: pN()
+wait 200
+js pT.lastPingTime=-5;'waiting'
+expect within 30 ^answer came$ :: pN()
+expect ^on the server true$ :: pS()
+js mc.getDebugOverlay().toggleOverlay();'debug screen'
+wait 20
+shot hammerlib1165-ping-server
+logabsent Unknown message index|could not be (read|handled) on the client|Connection Lost
+serverlogabsent Unknown message index|could not be (read|handled)

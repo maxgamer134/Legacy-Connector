@@ -1,0 +1,23 @@
+# Origins (1.20.1) with Caelus, which it needs: a player enters a world of their own, then a dedicated server, and the powers the server sends are there.
+# judge: the window to choose an origin, in the own world; then the player standing on the server.
+mods: 1.20.1 origins-forge-1.20.1-1.10.0.9
+mods: 1.20.1 caelus-forge-3.2.0
+world: minecraft:flat
+server:
+failures: all
+expect ^loaded true$ :: 'loaded '+Java.type('net.neoforged.fml.ModList').get().isLoaded('origins')
+expect ^in the world true$ :: 'in the world '+(mc.player!=null&&mc.level!=null&&mc.getConnection()!=null)
+js oT=Java.type;oW=oT('io.github.edwinmindcraft.origins.client.OriginsClient');oA=oT('io.github.edwinmindcraft.origins.api.OriginsAPI');oM=oT('io.github.edwinmindcraft.calio.common.registry.CalioDynamicRegistryManager');oC=oT('io.github.edwinmindcraft.origins.api.capabilities.IOriginContainer');oS=function(){var r='not run';mc.executeBlocking(function(){try{var c=oC.get(mc.player),l=c.resolve();r='layers '+oA.getLayersRegistry().size()+' active '+oA.getActiveLayers().size()+' offered '+oA.getActiveLayers().get(0).value().origins(mc.player).size()+' origins '+oA.getOriginsRegistry().size()+' powers '+oT('io.github.edwinmindcraft.apoli.api.ApoliAPI').getPowers().size()+' container '+c.isPresent()+(l.isPresent()?' all '+l.get().hasAllOrigins()+' has '+l.get().getOrigins():'')+' waiting '+oW.AWAITING_DISPLAY.get()+' asks the server side '+oM.isServerContext(mc.level.registryAccess())+' screen '+mc.screen;}catch(e){r='threw '+e;}});return r;};'ready'
+expect ^layers :: oS()
+js oW.AWAITING_DISPLAY.set(true)
+expect within 30 ^window .*origins\.screen\. :: 'window '+(mc.screen==null?'none':mc.screen.getClass().getName())
+shot origins1201-enters-own-world
+js mc.executeBlocking(function(){mc.setScreen(null);})
+connect
+wait 100
+expect ^on the server true$ :: 'on the server '+(mc.getSingleplayerServer()==null&&mc.player!=null&&mc.getConnection()!=null)
+expect ^(layers|threw) :: oS()
+serverexpect ^server: layers [1-9] :: (function(){var T=Java.type,A=T('io.github.edwinmindcraft.origins.api.OriginsAPI'),p=server.getPlayerList().getPlayers().get(0),l=T('io.github.edwinmindcraft.origins.api.capabilities.IOriginContainer').get(p).resolve();return 'server: layers '+A.getLayersRegistry(server).size()+(l.isPresent()?' all '+l.get().hasAllOrigins()+' has '+l.get().getOrigins():' no container');})()
+expect within 30 ^powers here [1-9]\d*$ :: 'powers here '+Java.type('io.github.edwinmindcraft.apoli.api.ApoliAPI').getPowers().size().toFixed(0)
+shot origins1201-enters-server
+logabsent could not be (read|handled) on the client

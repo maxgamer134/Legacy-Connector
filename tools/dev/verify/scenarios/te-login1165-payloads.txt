@@ -1,0 +1,18 @@
+# 1.16.5 login payloads on a dedicated server (LoginExchange): a mod's SimpleChannel login messages (here a gear mod's traits, parts and
+# materials, each markAsLoginPacket with a loginIndex and an answered Reply) go out in NeoForge's configuration phase wrapped with their index, the
+# client decodes them under that index and answers, and the server lets the player in once every answer came. The mod's client handlers log
+# "Read N traits/parts/materials from server" when they handle the sync (its client also loads its own files at the title screen, so the lists
+# alone prove nothing); no "did not answer" line on either side proves the answers came back under their indices (else the client is disconnected after 600
+# ticks with "took too long to log in", as Forge 47 did).
+#   SEARCH_EXTRA=<folder with the two jars> VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh login1165-payloads
+mods: 1.16.5 silent-gear-1.16.5-2.6.36
+mods: 1.16.5 silent-lib-1.16.5-4.10.0
+world: minecraft:flat
+server:
+connect
+wait 100
+expect ^JOIN remote-server=true :: (function(){return 'JOIN remote-server='+(mc.getSingleplayerServer()==null&&mc.getConnection()!=null&&mc.player!=null);})()
+expect ^SYNC traits [1-9][0-9]* parts [1-9][0-9]* materials [1-9][0-9]*$ :: (function(){try{var t=String(java.nio.file.Files.readString(java.nio.file.Paths.get('logs','latest.log')));function n(w){var m=t.match(new RegExp('Read (\\d+) '+w+' from server'));return m?m[1]:'none';}return 'SYNC traits '+n('traits')+' parts '+n('parts')+' materials '+n('materials');}catch(x){return 'err '+x;}})()
+shot login1165-payloads
+logabsent did not answer login payloads|slow_login|Login payload .* was not sent|MismatchedVersionsException
+serverlogabsent did not answer login payloads|Login payload .* was not sent|Unexpected login answer
