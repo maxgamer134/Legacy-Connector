@@ -8,6 +8,7 @@ import legacyconnector.v1_7_10.net.minecraft.item.ItemStack;
 import legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound;
 import legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntity;
 import org.kylebeep.legacyconnector.core.LegacyMods;
+import org.kylebeep.legacyconnector.util.Declared;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -86,7 +87,7 @@ final class Ic2Energy implements EuStore {
     }
 
     private Object call(String name, Object... args) {
-        for (Method m : part.getClass().getMethods()) {
+        for (Method m : Declared.publicMethods(part.getClass())) {
             if (!m.getName().equals(name) || m.getParameterCount() != args.length || !fits(m.getParameterTypes(), args)) continue;
             try {
                 return m.invoke(part, args);

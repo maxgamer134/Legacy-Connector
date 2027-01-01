@@ -1,0 +1,7 @@
+{"suite": "original-machines-back",
+ "jars": [
+  {"line": [".", "forestry-1.21.1-3.0.0-alpha9"], "file": "forestry-1.21.1-3.0.0-alpha9.jar", "project": "2oORTOi2", "version": "RqiWPEU4", "size": 8592533, "sha1": "1ef55ec2856deba501a94ad86476f2362a677973", "sha512": "0b80611dec0c77f15909d9caeabfbf75919739c55776308e56ebc37a9acec215470db616cb691d18c8eb123389d72555019b962003d476caef420b006b54a930", "url": "https://cdn.modrinth.com/data/2oORTOi2/versions/RqiWPEU4/forestry-1.21.1-3.0.0-alpha9.jar"},
+  {"line": [".", "Patchouli-1.21.1-93-NEOFORGE.jar"], "file": "Patchouli-1.21.1-93-NEOFORGE.jar", "project": "nU0bVIaL", "version": "BIogJv2D", "size": 646777, "sha1": "5413bb9b8fc35ebe46b06b48bf9afafbd8471140", "sha512": "0b5c172db9a6eeecb5ca44b359a83548c3a60be7ff313959acdfc1e5b8039736c18e57e947d435b52d06da31159d2d02ea36e5742668dbc826308a4c99e4039f", "url": "https://cdn.modrinth.com/data/nU0bVIaL/versions/BIogJv2D/Patchouli-1.21.1-93-NEOFORGE.jar"},
+  {"line": ["1.7.10", "industrialcraft-2-2.2.827-experimental"], "file": "industrialcraft-2-2.2.827-experimental.jar", "project": "mcarchive", "version": "2c7a4d5ea98f286c84b591c0f4efad564b1dd74a7779d043475794884a3d1ca8", "size": 5633941, "sha1": "a2a24f98eaab2c4a8fa2583f66590ad8cdeea405", "sha512": "d797f034dede1a2f8d42e436d85d0724334a16dd91d628e455bc44b79431fbd926054d260ed845d4876edbff2c95276749ab107b216f19dcf1447ce2ea048a68", "url": "https://b2.mcarchive.net/file/mcarchive/2c7a4d5ea98f286c84b591c0f4efad564b1dd74a7779d043475794884a3d1ca8/industrialcraft-2-2.2.827-experimental.jar"}
+ ],
+ "missing": []}

@@ -34,7 +34,10 @@ final class LegacyBlockNames {
     /** Machines Forestry CE dropped, which this mod has ({@link ForestryMachines}). */
     private static final String OWN = "legacyconnector:";
 
-    /** The blocks without a tile entity, and the hives ({@link OldHives}); an original world's become the CE ones. */
+    /**
+     * The blocks without a tile entity, and the hives ({@link OldHives}); an original world's become the CE ones. Of the other names only this mod's own
+     * machines are placed there, which read what Forestry 4's saved; what CE's machines cannot take over is kept as it was.
+     */
     private static final java.util.Set<String> PLAIN = java.util.Set.of("soil", "resources", "resourceStorage", "beehives");
 
     private static void name(String legacy, String... modernByMeta) {
@@ -98,10 +101,17 @@ final class LegacyBlockNames {
         return maturity.getPossibleValues().contains(value) ? state.setValue(maturity, value) : null;
     }
 
+    /** The kinds that are blocks of this mod: they are placed by the name, but read as themselves. */
+    private static BlockState[] own(BlockState[] places, BlockState[] reads) {
+        BlockState[] own = new BlockState[places.length];
+        for (int meta = 0; meta < own.length; meta++) if (reads[meta] == null) own[meta] = places[meta];
+        return own;
+    }
+
     private static void install(String name, BlockState first, BlockState[] places, BlockState[] reads) {
         Block block = new Block(new VanillaInfo(name, -1, first.getBlock()));
         BlockBridge.aliasName(name, block);
-        OriginalBlocks1710.originalForm(block, PLAIN.contains(name.substring(name.indexOf(':') + 1)) ? places : new BlockState[0]);
+        OriginalBlocks1710.originalForm(block, PLAIN.contains(name.substring(name.indexOf(':') + 1)) ? places : own(places, reads));
         VanillaEquivalents.standFor(block, places);
         VanillaEquivalents.readAs(block, reads);
         Item item = ItemBridge.fromBlock(block);

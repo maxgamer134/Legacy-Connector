@@ -37,6 +37,7 @@ public final class ForestryMachines {
     /** Before the old mods' preInit, which may look for them. */
     public static void register() {
         MachineWindows.register();
+        if (FMLEnvironment.dist.isClient()) MachineLooks.windows();
         MachineBlock rain = new MachineBlock("legacyconnector.forestry_raintank", RainTankTile.TITLE, RainTankTile::new, "legacyconnector:forestry_raintank");
         add(rain, RAIN_TANK, RainTankTile.class, "forestry.Raintank");
         machine(rain, "ingotIron");
@@ -47,7 +48,7 @@ public final class ForestryMachines {
         MachineBlock generator = new MachineBlock("legacyconnector.forestry_generator", GeneratorTile.TITLE, GeneratorTile::new, null);
         add(engine, ELECTRICAL_ENGINE, ElectricalEngineTile.class, "forestry.EngineTin");
         add(generator, BIO_GENERATOR, GeneratorTile.class, "forestry.Generator");
-        GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(engine), "###", " X ", "YVY", '#', "ingotTin", 'X', Blocks.glass, 'Y', "gearTin", 'V', Blocks.piston));
+        GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(engine), "###", " X ", "YVY", '#', "ingotTin", 'X', "blockGlass", 'Y', "gearTin", 'V', Blocks.piston));
         machine(generator, "ingotGold");
         ForestryMachines.generator = true;
         if (FMLEnvironment.dist.isClient()) MachineLooks.register(ItemBridge.fromBlock(engine), ItemBridge.fromBlock(generator));
@@ -67,7 +68,7 @@ public final class ForestryMachines {
     /** The recipe Forestry 4's machines share. */
     private static void machine(MachineBlock block, String metal) {
         Item casing = GameRegistry.findItem("Forestry", "sturdyMachine");
-        if (casing != null) GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(block), "X#X", "XYX", "X#X", '#', Blocks.glass, 'X', metal, 'Y', casing));
+        if (casing != null) GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(block), "X#X", "XYX", "X#X", '#', "blockGlass", 'X', metal, 'Y', casing));
     }
 
     private static void fuel(String name, int eu, int rate) {

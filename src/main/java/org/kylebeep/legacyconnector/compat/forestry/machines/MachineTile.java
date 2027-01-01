@@ -23,9 +23,8 @@ public abstract class MachineTile extends TileEntity implements ISidedInventory,
     private final int[] all;
     private final IErrorLogic errors = new Errors.LegacyLogic();
     private ForgeDirection orientation = ForgeDirection.WEST;
-    /** Who placed it and who may use it: kept as it was saved. */
-    private NBTTagCompound owner;
-    private int access;
+    /** Who placed it and who may use it. */
+    final MachineAccess access = new MachineAccess();
     private int ticks;
     private boolean tell;
 
@@ -107,6 +106,15 @@ public abstract class MachineTile extends TileEntity implements ISidedInventory,
         worldObj.markBlockForUpdate(xCoord, yCoord, zCoord);
     }
 
+    /** The owner's click on the lock; pipes beside it look again when it opens to them or closes. */
+    final void switchAccess(EntityPlayer player) {
+        boolean pipes = access.allowsPipes();
+        if (!access.change(player.getGameProfile())) return;
+        tell();
+        markDirty();
+        if (pipes != access.allowsPipes()) worldObj.notifyBlocksOfNeighborChange(xCoord, yCoord, zCoord, getBlockType());
+    }
+
     void placed(EntityPlayer player, int side) {
         faceBy(player);
     }
@@ -136,8 +144,7 @@ public abstract class MachineTile extends TileEntity implements ISidedInventory,
         super.readFromNBT(tag);
         Parts.readItems(tag, itemsName, slots);
         orientation = tag.hasKey("Orientation") ? ForgeDirection.getOrientation(tag.getInteger("Orientation")) : ForgeDirection.WEST;
-        access = tag.getInteger("Access");
-        owner = tag.hasKey("owner") ? tag.getCompoundTag("owner") : null;
+        access.read(tag);
     }
 
     @Override
@@ -145,17 +152,18 @@ public abstract class MachineTile extends TileEntity implements ISidedInventory,
         super.writeToNBT(tag);
         Parts.writeItems(tag, itemsName, slots);
         tag.setInteger("Orientation", orientation.ordinal());
-        tag.setInteger("Access", access);
-        if (owner != null) tag.setTag("owner", owner);
+        access.write(tag);
     }
 
     /** What the client has to know to draw it. */
     void writeLook(NBTTagCompound tag) {
         tag.setByte("o", (byte) orientation.ordinal());
+        access.write(tag);
     }
 
     void readLook(NBTTagCompound tag) {
         orientation = ForgeDirection.getOrientation(tag.getByte("o"));
+        access.read(tag);
     }
 
     @Override
@@ -241,12 +249,17 @@ public abstract class MachineTile extends TileEntity implements ISidedInventory,
 
     @Override
     public final boolean isItemValidForSlot(int slot, ItemStack stack) {
+        return access.allowsPipes() && takes(slot, stack);
+    }
+
+    /** By hand, whoever may reach into it. */
+    final boolean takes(int slot, ItemStack stack) {
         return stack != null && slot >= 0 && slot < slots.length && accepts(slot, stack);
     }
 
     @Override
     public final int[] getAccessibleSlotsFromSide(int side) {
-        return all.clone();
+        return access.allowsPipes() ? all.clone() : new int[0];
     }
 
     @Override
@@ -256,6 +269,6 @@ public abstract class MachineTile extends TileEntity implements ISidedInventory,
 
     @Override
     public final boolean canExtractItem(int slot, ItemStack stack, int side) {
-        return gives(slot);
+        return access.allowsPipes() && gives(slot);
     }
 }

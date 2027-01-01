@@ -7,6 +7,7 @@ import legacyconnector.v1_7_10.net.minecraft.block.BlockContainer;
 import legacyconnector.v1_7_10.net.minecraft.block.material.Material;
 import legacyconnector.v1_7_10.net.minecraft.client.renderer.texture.IIconRegister;
 import legacyconnector.v1_7_10.net.minecraft.entity.Entity;
+import legacyconnector.v1_7_10.net.minecraft.entity.EntityLivingBase;
 import legacyconnector.v1_7_10.net.minecraft.entity.item.EntityItem;
 import legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayer;
 import legacyconnector.v1_7_10.net.minecraft.init.Items;
@@ -14,6 +15,7 @@ import legacyconnector.v1_7_10.net.minecraft.item.ItemBlock;
 import legacyconnector.v1_7_10.net.minecraft.item.ItemStack;
 import legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntity;
 import legacyconnector.v1_7_10.net.minecraft.util.AxisAlignedBB;
+import legacyconnector.v1_7_10.net.minecraft.util.ChatComponentTranslation;
 import legacyconnector.v1_7_10.net.minecraft.util.IIcon;
 import legacyconnector.v1_7_10.net.minecraft.util.StatCollector;
 import legacyconnector.v1_7_10.net.minecraft.world.IBlockAccess;
@@ -113,9 +115,26 @@ public final class MachineBlock extends BlockContainer {
     public boolean onBlockActivated(World world, int x, int y, int z, EntityPlayer player, int face, float hitX, float hitY, float hitZ) {
         if (player.isSneaking() || !(world.getTileEntity(x, y, z) instanceof MachineTile machine) || !machine.isUseableByPlayer(player)) return false;
         ItemStack held = player.getCurrentEquippedItem();
-        if (held != null && held.getItem() != Items.bucket && machine instanceof TankTile tank && tank.click(player)) return true;
-        if (!world.isRemote) MachineWindows.open(player, machine);
+        if (held != null && held.getItem() != Items.bucket && machine instanceof TankTile tank && machine.access.allowsAlteration(player) && tank.click(player)) return true;
+        if (world.isRemote) return true;
+        if (machine.access.allowsViewing(player)) MachineWindows.open(player, machine);
+        else player.addChatMessage(new ChatComponentTranslation("legacyconnector.forestry.access.locked", machine.access.owner().getName()));
         return true;
+    }
+
+    @Override
+    public void onBlockPlacedBy(World world, int x, int y, int z, EntityLivingBase placer, ItemStack stack) {
+        super.onBlockPlacedBy(world, x, y, z, placer, stack);
+        if (world.isRemote || !(placer instanceof EntityPlayer player) || !(world.getTileEntity(x, y, z) instanceof MachineTile machine)) return;
+        machine.access.owner(player.getGameProfile());
+        machine.markDirty();
+        machine.tell();
+    }
+
+    @Override
+    public boolean removedByPlayer(World world, EntityPlayer player, int x, int y, int z) {
+        if (world.getTileEntity(x, y, z) instanceof MachineTile machine && !machine.access.allowsAlteration(player)) return false;
+        return super.removedByPlayer(world, player, x, y, z);
     }
 
     @Override

@@ -41,6 +41,8 @@ class LegacyBlockNamesTest {
         MODERN.putAll(Map.of("forestry:bottler", Blocks.LODESTONE, "forestry:carpenter", Blocks.RESPAWN_ANCHOR, "forestry:centrifuge", Blocks.CRYING_OBSIDIAN,
                 "forestry:tin_ore", Blocks.ANCIENT_DEBRIS, "forestry:apatite_ore", Blocks.GILDED_BLACKSTONE, "minecraft:copper_ore", Blocks.COPPER_ORE,
                 "forestry:forest_hive", Blocks.SHROOMLIGHT, "forestry:apiary", Blocks.BEEHIVE, "forestry:apiarists_chest", Blocks.BARREL));
+        MODERN.putAll(Map.of("legacyconnector:forestry_raintank", Blocks.CAULDRON, "legacyconnector:forestry_engine_electrical", Blocks.BLAST_FURNACE,
+                "legacyconnector:forestry_generator", Blocks.SMOKER, "forestry:peat_engine", Blocks.FURNACE, "forestry:worktable", Blocks.CRAFTING_TABLE));
         for (var block : MODERN.values()) {
             BLOCKS_BEFORE.put(block, BlockBridge.legacyBlock(block.defaultBlockState()));
             ITEMS_BEFORE.put(block, ItemStack.mcc$wrap(new net.minecraft.world.item.ItemStack(block)).getItem());
@@ -54,7 +56,7 @@ class LegacyBlockNamesTest {
     }
 
     private static void install() {
-        assertEquals(5, LegacyBlockNames.install(id -> MODERN.get(id.toString())));
+        assertEquals(7, LegacyBlockNames.install(id -> MODERN.get(id.toString())));
     }
 
     /** The other tests of this run share the game with this one: its blocks are themselves again. */
@@ -131,6 +133,12 @@ class LegacyBlockNamesTest {
         assertNull(world.block("Forestry:resources", 7), "no such ore");
         assertSame(Blocks.SHROOMLIGHT, world.block("Forestry:beehives", 1).getBlock());
         assertNull(world.block("Forestry:factory", 1), "what the carpenter held cannot be taken over, so it is kept as it was");
+        // the machines this mod has for them read what Forestry 4's saved
+        assertSame(Blocks.CAULDRON, world.block("Forestry:factory2", 1).getBlock());
+        assertSame(Blocks.BLAST_FURNACE, world.block("Forestry:engine", 0).getBlock());
+        assertSame(Blocks.SMOKER, world.block("Forestry:engine", 3).getBlock());
+        assertNull(world.block("Forestry:factory2", 2), "CE's worktable");
+        assertNull(world.block("Forestry:engine", 1), "CE's engine");
         var registries = net.minecraft.core.RegistryAccess.fromRegistryOfRegistries(net.minecraft.core.registries.BuiltInRegistries.REGISTRY);
         var old = new net.minecraft.nbt.CompoundTag();
         old.putShort("id", (short) 1);

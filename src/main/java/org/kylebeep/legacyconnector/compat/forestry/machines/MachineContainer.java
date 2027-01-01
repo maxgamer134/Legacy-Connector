@@ -9,6 +9,8 @@ import legacyconnector.v1_7_10.net.minecraft.item.ItemStack;
 
 /** The slots of a machine and the player's, where Forestry 4 had them. */
 public final class MachineContainer extends Container {
+    static final int SOCKET = 0, LOCK = 1;
+
     final MachineTile machine;
     private int[] sent;
     /** The lower halves of numbers on their way: a window's number has 16 bits. */
@@ -24,7 +26,7 @@ public final class MachineContainer extends Container {
 
         @Override
         public boolean isItemValid(ItemStack stack) {
-            return machine.isItemValidForSlot(getSlotIndex(), stack);
+            return machine.takes(getSlotIndex(), stack);
         }
     }
 
@@ -44,13 +46,23 @@ public final class MachineContainer extends Container {
 
     @Override
     public boolean canInteractWith(EntityPlayer player) {
-        return machine.isUseableByPlayer(player);
+        return machine.isUseableByPlayer(player) && machine.access.allowsViewing(player);
     }
 
-    /** The engine's socket is no slot: the window sends a click on it as a button. */
+    /** Who may only look into it moves nothing, in the own inventory neither. */
+    @Override
+    public ItemStack slotClick(int slot, int button, int mode, EntityPlayer player) {
+        return machine.access.allowsAlteration(player) ? super.slotClick(slot, button, mode, player) : null;
+    }
+
+    /** The engine's socket is no slot: the window sends a click on it as a button, and so one on the lock. */
     @Override
     public boolean enchantItem(EntityPlayer player, int button) {
-        if (button != 0 || !(machine instanceof ElectricalEngineTile engine)) return false;
+        if (button == LOCK) {
+            machine.switchAccess(player);
+            return true;
+        }
+        if (button != SOCKET || !(machine instanceof ElectricalEngineTile engine)) return false;
         engine.socket(player);
         detectAndSendChanges();
         return true;
@@ -85,6 +97,7 @@ public final class MachineContainer extends Container {
 
     @Override
     public ItemStack transferStackInSlot(EntityPlayer player, int index) {
+        if (!machine.access.allowsAlteration(player)) return null;
         Slot slot = (Slot) inventorySlots.get(index);
         if (slot == null || !slot.getHasStack()) return null;
         ItemStack stack = slot.getStack(), before = stack.copy();

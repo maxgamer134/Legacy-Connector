@@ -19,12 +19,37 @@ final class MachineScreen extends GuiContainer {
 
     private final MachineTile machine;
     private final ResourceLocation picture;
+    private final OwnerTab owner;
 
     MachineScreen(MachineContainer container) {
         super(container);
         machine = container.machine;
         picture = new ResourceLocation(machine instanceof RainTankTile ? "legacyconnector:textures/gui/forestry_raintank.png"
                 : machine instanceof GeneratorTile ? "forestry:textures/gui/generator.png" : "forestry:textures/gui/electricalengine.png");
+        owner = new OwnerTab(this, machine.access);
+    }
+
+    int sizeX() {
+        return xSize;
+    }
+
+    void bind(ResourceLocation what) {
+        mc.getTextureManager().bindTexture(what);
+    }
+
+    /** The bound picture as a whole. */
+    void drawPicture(int x, int y, int size) {
+        drawModalRectWithCustomSizedTexture(x, y, 0, 0, size, size, size, size);
+    }
+
+    private boolean isOwners() {
+        return machine.access.isOwner(Minecraft.mcc$get$thePlayer(mc).getGameProfile());
+    }
+
+    /** Whether the owner's tab is under the place on the screen. */
+    boolean overTab(int x, int y, int w, int h) {
+        int left = x - guiLeft - xSize, top = y - guiTop;
+        return owner.holds(left, top) || owner.holds(left + w, top) || owner.holds(left, top + h) || owner.holds(left + w, top + h);
     }
 
     private int tankX() {
@@ -38,6 +63,11 @@ final class MachineScreen extends GuiContainer {
 
     @Override
     protected void drawGuiContainerBackgroundLayer(float partialTicks, int mouseX, int mouseY) {
+        window();
+        owner.draw(fontRendererObj, guiLeft + xSize, guiTop, isOwners());
+    }
+
+    private void window() {
         picture();
         drawTexturedModalRect(guiLeft, guiTop, 0, 0, xSize, ySize);
         if (machine instanceof ElectricalEngineTile engine) {
@@ -65,7 +95,8 @@ final class MachineScreen extends GuiContainer {
     @Override
     protected void mouseClicked(int mouseX, int mouseY, int button) {
         super.mouseClicked(mouseX, mouseY, button);
-        if (overSocket(mouseX, mouseY) && Minecraft.mcc$get$thePlayer(mc).inventory.getItemStack() != null) mc.playerController.sendEnchantPacket(inventorySlots.windowId, 0);
+        if (overSocket(mouseX, mouseY) && Minecraft.mcc$get$thePlayer(mc).inventory.getItemStack() != null) mc.playerController.sendEnchantPacket(inventorySlots.windowId, MachineContainer.SOCKET);
+        if (button == 0 && overTab(mouseX, mouseY, 0, 0) && owner.click(mouseY - guiTop, isOwners())) mc.playerController.sendEnchantPacket(inventorySlots.windowId, MachineContainer.LOCK);
     }
 
     private void tank(FluidStack fluid, int capacity) {
@@ -109,6 +140,7 @@ final class MachineScreen extends GuiContainer {
             lines.add(StatCollector.translateToLocal("for.gui.stored") + ": " + engine.core.energy.getEnergyStored() + " RF");
             lines.add(StatCollector.translateToLocal("for.gui.heat") + ": " + (engine.core.heat / 10 + 20) + " °C");
         }
+        if (overTab(mouseX, mouseY, 0, 0)) lines.add(owner.tooltip());
         if (!lines.isEmpty()) drawHoveringText(lines, x, y, fontRendererObj);
     }
 }

@@ -21,6 +21,16 @@ final class MachineLooks {
 
     private MachineLooks() {}
 
+    /** The list of items beside a window keeps clear of the owner's tab. */
+    static void windows() {
+        legacyconnector.v1_7_10.codechicken.nei.api.API.registerNEIGuiHandler(new legacyconnector.v1_7_10.codechicken.nei.api.INEIGuiHandler() {
+            @Override
+            public boolean hideItemPanelSlot(legacyconnector.v1_7_10.net.minecraft.client.gui.inventory.GuiContainer gui, int x, int y, int w, int h) {
+                return gui instanceof MachineScreen screen && screen.overTab(x, y, w, h);
+            }
+        });
+    }
+
     static void register(Item engine, Item generator) {
         Engine engines = new Engine();
         Generator generators = new Generator();

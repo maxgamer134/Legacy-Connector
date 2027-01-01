@@ -1,0 +1,39 @@
+{
+ "mc": "1.7.10",
+ "forge": "1.7.10-10.13.4.1614-1.7.10",
+ "level-type": "FLAT",
+ "seed": 1234,
+ "spawn": [
+  8,
+  4,
+  8
+ ],
+ "commands": [
+  "setblock 5 4 3 Forestry:factory2 1 replace {Items:[{Slot:1b,id:<minecraft:water_bucket>,Count:1b,Damage:0s}],tanks:[{tank:0b,FluidName:\"water\",Amount:12340}],Orientation:3,Access:1,owner:{Name:\"Somebody\",Id:\"6f1c0f0a-3a52-4c1e-9a77-0d6b7f0c1234\"}}",
+  "setblock 7 4 3 Forestry:engine 0 replace {electrical:[{Slot:0b,id:<IC2:itemBatRE>,Count:1b,Damage:50s,tag:{charge:5000.0d}}],sockets:[{Slot:0b,id:<Forestry:chipsets>,Count:1b,Damage:2s,tag:{T:2s,LY:\"forestry.engine.tin\",CA.I0:\"forestry.electric.choke.1\",CA.I1:\"forestry.electric.efficiency.1\"}}],EnergyManager:{EnergyStorage:{Energy:43210}},IC2BasicSink:{energy:77.0d},Orientation:5,Access:2,owner:{Name:\"Somebody\",Id:\"6f1c0f0a-3a52-4c1e-9a77-0d6b7f0c1234\"}}",
+  "setblock 9 4 3 Forestry:engine 3 replace {Items:[],tanks:[{tank:0b,FluidName:\"biomass\",Amount:2500}],IC2BasicSource:{energy:0.0d},Orientation:3,Access:0,owner:{Name:\"Somebody\",Id:\"6f1c0f0a-3a52-4c1e-9a77-0d6b7f0c1234\"}}",
+  "setblock 11 4 3 Forestry:factory 1 replace {Orientation:3}"
+ ],
+ "tiles": [
+  [
+   5,
+   4,
+   3
+  ],
+  [
+   7,
+   4,
+   3
+  ],
+  [
+   9,
+   4,
+   3
+  ],
+  [
+   11,
+   4,
+   3
+  ]
+ ]
+}
