@@ -96,25 +96,10 @@ public class EntityRenderer implements legacyconnector.v1_12_2.net.minecraft.cli
 
     public static legacyconnector.v1_12_2.net.minecraft.client.renderer.texture.DynamicTexture mcc$get$lightmapTexture(EntityRenderer r) {
         if (r.mcc$lightmapTexture == null) {
-            r.mcc$lightmapTexture = new legacyconnector.v1_12_2.net.minecraft.client.renderer.texture.LightmapTexture();
+            r.mcc$lightmapTexture = new legacyconnector.v1_12_2.net.minecraft.client.renderer.texture.DynamicTexture(16, 16);
+            org.kylebeep.legacyconnector.core.client.LightmapColours.keep(r.mcc$lightmapTexture.getTextureData());
         }
         return r.mcc$lightmapTexture;
-    }
-
-    /** Phantom: the name of {@link #lightmapTexture} ({@link #mcc$get$locationLightMap}): mods bind the lightmap by it. */
-    @Deprecated
-    private legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation locationLightMap;
-
-    public static legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation mcc$get$locationLightMap(EntityRenderer r) {
-        if (r.mcc$locationLightMap != null) return r.mcc$locationLightMap;
-        var name = org.kylebeep.legacyconnector.core.client.LightmapColours.textureName();
-        return new legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation(name.getNamespace(), name.getPath());
-    }
-
-    private legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation mcc$locationLightMap;
-
-    public static void mcc$set$locationLightMap(EntityRenderer r, legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation v) {
-        r.mcc$locationLightMap = v;
     }
 
     public static void mcc$set$lightmapTexture(EntityRenderer r, legacyconnector.v1_12_2.net.minecraft.client.renderer.texture.DynamicTexture v) {

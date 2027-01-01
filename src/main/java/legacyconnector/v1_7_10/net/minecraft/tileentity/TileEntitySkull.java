@@ -87,23 +87,10 @@ public class TileEntitySkull extends TileEntity implements org.kylebeep.legacyco
     /** {@code func_152106_a}: makes this a player head with that profile. */
     public void func_152106_a(GameProfile profile) {
         this.skullType = 3;
-        this.field_152110_j = org.kylebeep.legacyconnector.core.FilledProfiles.of(profile); // as 1.7.10: with the skin; here it may arrive later
+        this.field_152110_j = profile;
         mcc$write();
         markDirty();
     }
-
-    /** The profile the renderer draws: completed once, also on a client that was told the owner before the skin had been looked up. */
-    public GameProfile mcc$drawnProfile() {
-        GameProfile now = field_152110_j;
-        if (now != null && now != mcc$completed) {
-            field_152110_j = org.kylebeep.legacyconnector.core.FilledProfiles.of(now);
-            mcc$completed = field_152110_j;
-        }
-        return field_152110_j;
-    }
-
-    /** The profile {@link #mcc$drawnProfile} asked for. */
-    private GameProfile mcc$completed;
 
     /** The player profile of a player head, or null. */
     public GameProfile func_152108_a() {
@@ -170,7 +157,7 @@ public class TileEntitySkull extends TileEntity implements org.kylebeep.legacyco
             if (tag.hasKey("Owner", 10)) {
                 field_152110_j = legacyconnector.v1_7_10.net.minecraft.nbt.NBTUtil.readGameProfileFromNBT(tag.getCompoundTag("Owner"));
             } else if (tag.hasKey("ExtraType", 8) && !tag.getString("ExtraType").isEmpty()) {
-                field_152110_j = org.kylebeep.legacyconnector.core.FilledProfiles.of(mcc$named(tag.getString("ExtraType")));
+                field_152110_j = mcc$named(tag.getString("ExtraType"));
             }
         }
         if (tag.hasKey("SkullType")) mcc$write();

@@ -28,7 +28,7 @@ public class TileEntitySkullRenderer extends TileEntitySpecialRenderer<legacycon
             float alpha) {
         EnumFacing facing = mcc$facing(te);
         float animation = te.getAnimationProgress(partialTicks);
-        renderSkull((float) x, (float) y, (float) z, facing, (float) (te.getSkullRotation() * 360) / 16.0F, te.getSkullType(), te.mcc$drawnProfile(),
+        renderSkull((float) x, (float) y, (float) z, facing, (float) (te.getSkullRotation() * 360) / 16.0F, te.getSkullType(), te.getPlayerProfile(),
                 destroyStage, animation);
     }
 

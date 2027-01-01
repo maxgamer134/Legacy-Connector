@@ -85,17 +85,11 @@ class ForgeMessagesTest {
     private int compare(String[] c, String version, boolean from1165, List<String> wrong) {
         String expected = expected(c, version);
         if (expected.equals("-") || expected.contains("InvalidVersionSpecificationException")) return 0;
-        // a pattern that ended the game in Forge (ArrayIndexOutOfBounds out of the handler) is left as written
-        if (c[0].equals("component") && expected.startsWith("!")) expected = "(left)";
         String got;
         try {
             Object[] args = args(c[2]);
             String text = c[1].equals("<null>") ? null : c[1].replace("\\n", "\n");
             got = switch (c[0]) {
-                case "component" -> {
-                    String filled = OldMessageTexts.filled(text, args, from1165);
-                    yield filled == null ? "(left)" : filled;
-                }
                 case "strip" -> ForgeI18n.stripSpecialChars(text);
                 case "message" -> from1165 ? ForgeI18n.parseMessage(text, args) : ForgeI18n1152.parseMessage(text, args);
                 default -> from1165 ? ForgeI18n.parseFormat(text, args) : ForgeI18n1152.parseFormat(text, args);

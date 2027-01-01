@@ -34,13 +34,8 @@ public class ThreadDownloadImageData extends SimpleTexture {
         this.imageBuffer = imageBufferIn;
     }
 
-    /** Whether the picture goes into a texture of this object's own; not for a skin the game has on the graphics card already. */
-    protected boolean mcc$uploads() {
-        return true;
-    }
-
     private void checkTextureUploaded() {
-        if (textureUploaded || bufferedImage == null || !mcc$uploads()) return;
+        if (textureUploaded || bufferedImage == null) return;
         if (textureLocation != null) deleteGlTexture();
         TextureUtil.uploadTextureImageAllocate(getGlTextureId(), bufferedImage, false, false);
         textureUploaded = true;

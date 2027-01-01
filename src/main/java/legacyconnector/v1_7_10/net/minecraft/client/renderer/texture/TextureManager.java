@@ -319,7 +319,7 @@ public class TextureManager implements ITickable, legacyconnector.v1_7_10.net.mi
             return true;
         }
         var modern = TextureLocations.modern(location.getResourceDomain(), location.getResourcePath());
-        if (texture instanceof DynamicTexture dynamic && !(texture instanceof LightmapTexture)) { // the lightmap has the game's own texture
+        if (texture instanceof DynamicTexture dynamic) {
             mapTextureObjects.put(location, dynamic);
             mcc$pending.put(modern, dynamic);
             mcc$flush();
