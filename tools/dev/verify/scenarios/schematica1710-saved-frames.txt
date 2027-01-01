@@ -1,0 +1,61 @@
+# Schematica (1.7.10) saves a building with its item frames and paintings: NBTHelper.reloadEntity makes each one again in WorldDummy, a World of the mod's own, and
+# SchematicAlpha writes that one to the file (read from the mod's bytecode). 1.7.10 wrote the block a frame hangs on, its side as Direction (0 south, 1 west, 2 north,
+# 3 east) and its turn in quarters; the mod leaves the block's place as it is in the world. Today's frame knows eighths: the file says the exact one beside it.
+# This Schematica never puts them back, other programs read them from the file: the scene does it with the game's own createEntityFromNBT.
+# judge: -before and -again show the same: a sword on the near side of the post and a picture to the right of it; -sides-before and -sides-again: the other sides.
+mods: 1.7.10 LunatriusCore-1.7.10-1.1.2.21-universal
+mods: 1.7.10 Schematica-1.7.10-1.7.6.131-universal
+world: minecraft:flat
+player: falls
+failures: all
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set noon
+cmd /fill 2 120 -3 10 120 8 minecraft:stone
+cmd /setblock 6 122 0 minecraft:oak_planks
+cmd /setblock 8 122 -1 minecraft:oak_planks
+cmd /tp @s 6.5 121 4.0 180 0
+wait 40
+cmd /summon minecraft:item_frame 6 122 -1 {Facing:2b,Item:{id:"minecraft:diamond_sword",count:1},ItemRotation:2b}
+cmd /summon minecraft:item_frame 6 122 1 {Facing:3b,Item:{id:"minecraft:iron_sword",count:1},ItemRotation:3b}
+cmd /summon minecraft:item_frame 5 122 0 {Facing:4b,Item:{id:"minecraft:bow",count:1},ItemRotation:4b}
+cmd /summon minecraft:item_frame 7 122 0 {Facing:5b,Item:{id:"minecraft:stick",count:1},ItemRotation:7b}
+cmd /summon minecraft:painting 8 122 0 {facing:0b,variant:"minecraft:aztec"}
+wait 20
+js lcS=function(f){var o='not run';server.executeBlocking(function(){try{o=String(f(server.overworld()));}catch(e){o='error '+e;}});log.info('FRAMES '+o);return o;};lcA=Java.type('net.minecraft.world.phys.AABB');lcFr=Java.type('net.minecraft.world.entity.decoration.ItemFrame');lcPa=Java.type('net.minecraft.world.entity.decoration.Painting');'ready'
+js lcLive=function(k){return lcS(function(l){var r=[],it=l.getEntities(null,new lcA(3,119,-3,10,125,4)).iterator();while(it.hasNext()){var e=it.next(),f=e instanceof lcFr;if(!f&&!(e instanceof lcPa))continue;r.push(e.getPos().toShortString()+' '+e.getDirection().getName()+' '+(f?e.getItem()+' turn '+Math.round(e.getRotation()):e.getVariant().unwrapKey().get().location()));}r.sort();return k+' '+r.length+' '+r.join('; ');});};'ready'
+expect ^BEFORE 5 5, 122, 0 west 1 minecraft:bow turn 4; 6, 122, -1 north 1 minecraft:diamond_sword turn 2; 6, 122, 1 south 1 minecraft:iron_sword turn 3; 7, 122, 0 east 1 minecraft:stick turn 7; 8, 122, 0 south minecraft:aztec$ :: lcLive('BEFORE')
+shot schematica1710-frames-before
+cmd /tp @s 3.5 121 -2.0 -55 -5
+wait 20
+shot schematica1710-frames-sides-before
+expect ^SAVED true$ :: lcS(function(l){var V=Java.type('com.github.lunatrius.core.util.vector.Vector3i'),d=new (Java.type('java.io.File'))('schematics');d.mkdirs();return 'SAVED '+Java.type('com.github.lunatrius.schematica.Schematica').proxy.saveSchematic(Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge').wrap(server.getPlayerList().getPlayers().get(0)),d,'lc-frames.schematic',Java.type('legacyconnector.v1_7_10.net.minecraft.world.World').mcc$wrap(l),new V(4,120,-2),new V(9,124,2));})
+# the mod writes the file a few chunks a tick
+wait 60
+expect ^LEFT 5 5, 122, 0 west 1 minecraft:bow turn 4; 6, 122, -1 north 1 minecraft:diamond_sword turn 2; 6, 122, 1 south 1 minecraft:iron_sword turn 3; 7, 122, 0 east 1 minecraft:stick turn 7; 8, 122, 0 south minecraft:aztec$ :: lcLive('LEFT')
+cmd /kill @e[type=minecraft:item_frame]
+cmd /kill @e[type=minecraft:painting]
+cmd /kill @e[type=minecraft:item]
+wait 20
+expect ^GONE 0 *$ :: lcLive('GONE')
+restart
+wait 40
+js lcS=function(f){var o='not run';server.executeBlocking(function(){try{o=String(f(server.overworld()));}catch(e){o='error '+e;}});log.info('FRAMES '+o);return o;};lcA=Java.type('net.minecraft.world.phys.AABB');lcFr=Java.type('net.minecraft.world.entity.decoration.ItemFrame');lcPa=Java.type('net.minecraft.world.entity.decoration.Painting');'ready'
+js lcLive=function(k){return lcS(function(l){var r=[],it=l.getEntities(null,new lcA(3,119,-3,10,125,4)).iterator();while(it.hasNext()){var e=it.next(),f=e instanceof lcFr;if(!f&&!(e instanceof lcPa))continue;r.push(e.getPos().toShortString()+' '+e.getDirection().getName()+' '+(f?e.getItem()+' turn '+Math.round(e.getRotation()):e.getVariant().unwrapKey().get().location()));}r.sort();return k+' '+r.length+' '+r.join('; ');});};'ready'
+js lcN='legacyconnector.v1_7_10.net.minecraft.';lcIn=new (Java.type('java.io.FileInputStream'))('schematics/lc-frames.schematic');lcR=Java.type(lcN+'nbt.CompressedStreamTools').readCompressed(lcIn);lcIn.close();lcE=lcR.getTagList('Entities',10);'in the file: '+lcE.tagCount()
+js lcFile=function(){var r=[];for(var i=0;i<lcE.tagCount();i++){var t=lcE.getCompoundTagAt(i);r.push(t.getString('id')+' '+t.getInteger('TileX')+' '+t.getInteger('TileY')+' '+t.getInteger('TileZ')+' side '+t.getByte('Direction')+' '+(t.hasKey('Motive')?t.getString('Motive'):'quarter '+t.getByte('ItemRotation')));}r.sort();var o='FILE '+r.length+' '+r.join('; ');log.info('FRAMES '+o);return o;};lcFile()
+expect ^FILE 5 ItemFrame 6 122 0 side 0 quarter 1; ItemFrame 6 122 0 side 1 quarter 2; ItemFrame 6 122 0 side 2 quarter 1; ItemFrame 6 122 0 side 3 quarter 3; Painting 8 122 -1 side 0 Aztec$ :: lcFile()
+# once: an answer that does not fit is asked again
+js lcPut=lcS(function(l){var w=Java.type(lcN+'world.World').mcc$wrap(l),L=Java.type(lcN+'entity.EntityList'),n=0;for(var i=0;i<lcE.tagCount();i++){var e=L.createEntityFromNBT(lcE.getCompoundTagAt(i),w);if(e!=null&&w.spawnEntityInWorld(e))n++;}return 'PUT '+n;})
+expect ^PUT 5$ :: lcPut
+# longer than the hundred ticks after which one that hangs on nothing falls
+wait 120
+expect ^AGAIN 5 5, 122, 0 west 1 minecraft:bow turn 4; 6, 122, -1 north 1 minecraft:diamond_sword turn 2; 6, 122, 1 south 1 minecraft:iron_sword turn 3; 7, 122, 0 east 1 minecraft:stick turn 7; 8, 122, 0 south minecraft:aztec$ :: lcLive('AGAIN')
+cmd /tp @s 6.5 121 4.0 180 0
+wait 20
+shot schematica1710-frames-again
+cmd /tp @s 3.5 121 -2.0 -55 -5
+wait 20
+shot schematica1710-frames-sides-again
+logabsent NoSuchMethodError
