@@ -20,7 +20,8 @@ import org.objectweb.asm.tree.MethodNode;
  * A 1.12.2 mixin on a legacy API class some of whose hooks name a method the API class does not have: those hooks are taken out of the mixin and the
  * others apply. The mixin stays out as a whole when that could leave half of something that belongs together:
  * <ul>
- * <li>an {@code @Overwrite} without its method, a hook the mod marks as required ({@code require}) or puts in a {@code @Group};</li>
+ * <li>an {@code @Overwrite} without its method, a hook the mod marks as required ({@code require}, or {@code defaultRequire} of its config for all that do not say) or
+ * puts in a {@code @Group};</li>
  * <li>a hook without its method that sets a field of the mod the rest reads, shares an object in a field of the mixin with the rest, or is called by the rest;</li>
  * <li>a hook without its method that opens or closes something without doing the other itself (matrix, attribute and profiler stacks).</li>
  * </ul>
@@ -48,6 +49,11 @@ final class MixinHooksLeftOut {
 
     /** Takes the hooks without a method out of the (translated) mixin and names them; empty, with the mixin unchanged, when it has none or must stay whole. */
     static List<String> take(ClassNode mixin, Hierarchy hierarchy, Map<String, ClassNode> classes) {
+        return take(mixin, hierarchy, classes, 0);
+    }
+
+    /** {@code defaultRequire}: the config's, which a hook without a {@code require} of its own has. */
+    static List<String> take(ClassNode mixin, Hierarchy hierarchy, Map<String, ClassNode> classes, int defaultRequire) {
         List<String> targets = MixinInterfaceParts.targets(mixin);
         if ((mixin.access & Opcodes.ACC_INTERFACE) != 0 || targets.size() != 1 || !hierarchy.isShim(targets.get(0))) return List.of();
         ClassInfo target = hierarchy.find(targets.get(0));
@@ -60,7 +66,7 @@ final class MixinHooksLeftOut {
                 stays |= LegacyMixinConfigs.changes(m);
                 continue;
             }
-            if (has(m.visibleAnnotations, m.invisibleAnnotations, OVERWRITE) || has(m.visibleAnnotations, m.invisibleAnnotations, GROUP) || required(m)) return List.of();
+            if (has(m.visibleAnnotations, m.invisibleAnnotations, OVERWRITE) || has(m.visibleAnnotations, m.invisibleAnnotations, GROUP) || required(m, defaultRequire)) return List.of();
             out.add(m);
         }
         if (out.isEmpty() || !stays || !new MixinHooksLeftOut(mixin, classes).standsWithout(out)) return List.of();
@@ -144,11 +150,13 @@ final class MixinHooksLeftOut {
         }
     }
 
-    private static boolean required(MethodNode m) {
+    private static boolean required(MethodNode m, int defaultRequire) {
         for (List<AnnotationNode> list : lists(m.visibleAnnotations, m.invisibleAnnotations)) {
             for (AnnotationNode a : list) {
-                if (a.values == null || !LegacyMixinConfigs.injector(a.desc)) continue;
-                for (int i = 0; i + 1 < a.values.size(); i += 2) if ("require".equals(a.values.get(i)) && a.values.get(i + 1) instanceof Integer n && n > 0) return true;
+                if (!LegacyMixinConfigs.injector(a.desc)) continue;
+                int require = -1;
+                for (int i = 0; a.values != null && i + 1 < a.values.size(); i += 2) if ("require".equals(a.values.get(i)) && a.values.get(i + 1) instanceof Integer n) require = n;
+                if ((require < 0 ? defaultRequire : require) > 0) return true;
             }
         }
         return false;

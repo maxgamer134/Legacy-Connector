@@ -365,6 +365,26 @@ class LegacyMixinConfigsTest implements Opcodes {
         assertTrue(notes.stream().anyMatch(s -> s.contains("Two is applied without missing (renderWorldPass)")), notes.toString());
     }
 
+    /** {@code defaultRequire: 1}: every hook of the mod is a required one. Such hooks often hand their work to each other through the game's own objects. */
+    @Test
+    void aConfigThatRequiresEveryHookKeepsTheMixinOut() {
+        ClassNode two = twoHooks(m -> {}, m -> {});
+        LegacyJar jar = new LegacyJar(Path.of("m.jar"));
+        JsonObject cfg = GSON.fromJson(config("mod.mixin", List.of("Two"), null, null), JsonObject.class);
+        JsonObject injectors = new JsonObject();
+        injectors.addProperty("defaultRequire", 1);
+        cfg.add("injectors", injectors);
+        List<String> notes = LegacyMixinConfigs.apply(jar, files("m.json", GSON.toJson(cfg)), Map.of(two.name, two), hierarchy());
+        assertEquals(List.of("here", "missing"), two.methods.stream().map(m -> m.name).toList());
+        assertTrue(notes.stream().noneMatch(s -> s.contains("applied without")), notes.toString());
+        // the hook's own word goes before the config's
+        ClassNode optional = twoHooks(m -> {}, m -> {});
+        var inject = optional.methods.get(1).visibleAnnotations.get(0);
+        inject.values.add("require");
+        inject.values.add(0);
+        assertEquals(1, MixinHooksLeftOut.take(optional, hierarchy(), Map.of(), 1).size());
+    }
+
     @Test
     void hooksThatBelongTogetherStayOutTogether() {
         Hierarchy h = hierarchy();

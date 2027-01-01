@@ -179,7 +179,7 @@ final class LegacyMixinConfigs {
                             continue;
                         }
                         // a hook whose method the API class lacks is left out, the mixin's others apply (1.7.10 decides hook by hook below)
-                        List<String> without = shimTargets ? MixinHooksLeftOut.take(node, hierarchy, nodes) : List.of();
+                        List<String> without = shimTargets ? MixinHooksLeftOut.take(node, hierarchy, nodes, defaultRequire(cfg)) : List.of();
                         if (!without.isEmpty()) {
                             ok.add(cls);
                             leftOut.put(m.getAsString(), without);
@@ -381,6 +381,12 @@ final class LegacyMixinConfigs {
      * the interfaces they add ({@link MixinInterfaceParts}). Neither changes a behaviour, and the mod casts the classes to both (GTNHLib FML's
      * {@code ModAnnotation.EnumHolder}, the {@code Tessellator} and the {@code FontRenderer}). A mixin that changes another mod's class is left to the mod's own answer.
      */
+    /** How often a hook of the config that does not say must find its place: 1 and more means that the mod cannot do without any of them. */
+    private static int defaultRequire(JsonObject cfg) {
+        return cfg.has("injectors") && cfg.get("injectors").isJsonObject() && cfg.getAsJsonObject("injectors").get("defaultRequire") instanceof com.google.gson.JsonPrimitive n
+                && n.isNumber() ? n.getAsInt() : 0;
+    }
+
     private static void addCodeListed(JsonObject cfg, String pkg, Map<String, ClassNode> nodes, Hierarchy hierarchy, java.util.Set<String> listedAnywhere) {
         Map<String, java.util.TreeSet<String>> added = new java.util.LinkedHashMap<>();
         for (ClassNode node : nodes.values()) {
