@@ -22,7 +22,6 @@ RESOURCE_DIRS = [os.path.join(ROOT, 'build', 'resources', 'main'), os.path.join(
 # literal paths produced inside translated mod jars or optional by design
 IGNORE = {
     'META-INF/legacyconnector/custom-stats.txt', 'META-INF/legacyconnector/map-decorations.txt', 'META-INF/legacyconnector/milk-fluid.txt',
-    'META-INF/legacyconnector/legacy-mods.json',
     'META-INF/legacyconnector/mixin-dropped.txt', 'META-INF/legacyconnector/original-files.tsv', 'META-INF/legacyconnector/provenance.json',
     'legacyconnector/native_items.png', 'META-INF/legacyconnector/loot-serializer-hooks.txt',
 }

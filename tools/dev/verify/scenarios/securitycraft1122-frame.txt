@@ -14,7 +14,6 @@
 # this flat test world has no loaded chunk outside the grid to show it with.) After the chest is placed the dirty sections the game marked
 # must have reached the legacy listeners, from the level renderer or, under Sodium, from Sodium's renderer (the counts are logged). SecurityCraft's own frame block steps are not scripted here.
 #   SEARCH_EXTRA=<folder with "[1.12.2] SecurityCraft v1.10.1.jar"> VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh securitycraft1122-frame
-prop: legacyconnector.secondViewProbe=true
 mods: 1.12.2 [1.12.2] SecurityCraft
 cmd /gamemode creative @s
 cmd /gamerule doMobSpawning false

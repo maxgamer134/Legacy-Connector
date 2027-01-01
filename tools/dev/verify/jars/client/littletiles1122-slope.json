@@ -1,6 +1,0 @@
-{"suite": "littletiles1122-slope",
- "jars": [
-  {"line": ["1.12.2", "CreativeCore_v1.10.28_mc1.12.2"], "file": "CreativeCore_v1.10.28_mc1.12.2.jar", "project": "curseforge", "version": "3073920", "size": 1176379, "sha1": "4eb5df4d3626da0aeb099ad728cd70731728950b", "sha512": "5bd8c66da5cd7ea9de7f86b3e406a24712269ccb1e900315b29c9729eb39501c8666ae2d70abbe5474fe4f757fd4397925e65afefc6e42e26d7c3646e0f0b336", "url": "https://mediafilez.forgecdn.net/files/3073/920/CreativeCore_v1.10.28_mc1.12.2.jar"},
-  {"line": ["1.12.2", "LittleTiles_v1.5.0-pre199_64_mc1.12.2"], "file": "LittleTiles_v1.5.0-pre199_64_mc1.12.2.jar", "project": "curseforge", "version": "3075613", "size": 1560707, "sha1": "8aac6e281716a459a6fc15b496bf8a879fc693fd", "sha512": "fb4d79d633a257f73468004d79140113ae6c8a321ab64a0486a4f388a122d74f0cf7a0e45b9b1da91060c82c93fb9730098ac198806226ee68baf9cac978cd4b", "url": "https://mediafilez.forgecdn.net/files/3075/613/LittleTiles_v1.5.0-pre199_64_mc1.12.2.jar"}
- ],
- "missing": []}

@@ -727,7 +727,6 @@ v1_15_2.migrate.TagSources1152	READ	ok	Reload staging stores tag keys and entry 
 v1_16_5.client.ClientNet1165	offline	ok	Offline fallback freezes built-in lookup copies. A live connection supplies its own registries without replacing this process fallback.
 v1_16_5.migrate.Banners1165	builtIn	ok	Process fallback patterns are records made from built-in names before any world exists. The API returns a cloned array.
 v1_16_5.migrate.ClickResult1165	RECORDING	thread	Menu click recording restores its previous stack array in finally, including null at outermost return.
-v1_16_5.migrate.ClickResult1165	WHOLE	thread	A click a mod makes; the outer click is restored in finally and the outermost one removes it.
 v1_16_5.migrate.LateReloadListeners1165	OF_SERVER	keyed	Server-specific reload listeners are removed by stopped on ServerStoppedEvent, separately from process registrations.
 v1_16_5.newbiome.LegacyBiomeIds1165	lastRegistry	fixed	Server generation owns the registry or derived lookups. The owner registers server-stop cleanup so the next server resolves its own entries.
 v1_16_5.newbiome.OldBiomeMap1165	known	fixed	Server generation owns the registry or derived lookups. The owner registers server-stop cleanup so the next server resolves its own entries.
@@ -835,7 +834,6 @@ v1_12_2.entity.PotionTypes1122	POTIONS	ok	holders of the built-in potion registr
 v1_20_1.migrate.ArmorCompat	OUTSIDE	ok	direct holders of materials mods made, no registry of a world
 v1_20_1.migrate.BridgeHelpers	TOOLTIP	thread	only a weak reference is kept
 v1_20_1.migrate.DroppedMembers1201	SHOULD_PANIC	thread	a predicate from a constructor's argument to its body, which takes and removes it
-v1_20_1.migrate.EventBuses1201	PHASES	keyed	Keyed weakly by the bus builder; the setting goes with it.
 v1_20_1.migrate.GeckoCompat	SERVER_VARIABLES	ok	animation variables by name
 v1_6_4.bridge.BlockWriteHooks	OWN	thread	a write holds its level only while it runs: pushed and popped in one try and finally
 v1_7_10.bridge.VanillaOreForms1710	EXCLUSIONS	ok	a constant list of vanilla stacks
