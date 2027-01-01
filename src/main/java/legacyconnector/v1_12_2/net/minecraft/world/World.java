@@ -1342,6 +1342,7 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
             deferOutsideRegion(p, state);
             return false;
         }
+        if (org.kylebeep.legacyconnector.core.TileTickReads.refuses(acc(), p)) return false;
         mcc$loadForWrite(p);
         BlockState modernState = StatesBridge1122.toModern(state);
         if (acc() instanceof ServerLevel late) {
@@ -1607,6 +1608,7 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
             deferOutsideRegion(p, modernState); // vanilla blocks of a template spill past the region like mod blocks
             return false;
         }
+        if (org.kylebeep.legacyconnector.core.TileTickReads.refuses(acc(), p)) return false;
         mcc$loadForWrite(p);
         if (acc() instanceof ServerLevel late) {
             var read = org.kylebeep.legacyconnector.core.LateWrites.chunk(late, p, modernState);
@@ -1695,7 +1697,7 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
 
     public boolean destroyBlock(BlockPos pos, boolean dropBlock) {
         var p = modern(pos);
-        if (outsideRegion(p) || mcc$aboveOrBelow(pos)) return false;
+        if (outsideRegion(p) || mcc$aboveOrBelow(pos) || org.kylebeep.legacyconnector.core.TileTickReads.refuses(acc(), p)) return false;
         return org.kylebeep.legacyconnector.core.BreakExperience.destroyWithout(acc(), p, dropBlock);
     }
 
@@ -3001,6 +3003,7 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
             mcc$tileListKey = Long.MIN_VALUE;
             return;
         }
+        if (org.kylebeep.legacyconnector.core.TileTickReads.refuses(acc(), p)) return;
         var be = org.kylebeep.legacyconnector.core.LateWrites.tile(acc(), p);
         if (be == null && !org.kylebeep.legacyconnector.core.LateWrites.known(acc(), p)) be = acc().getBlockEntity(p);
         if (be == null && org.kylebeep.legacyconnector.core.flatten.ToldByTile.alone(org.kylebeep.legacyconnector.core.worldgen.KeptLand.at(acc(), p).getBlockState(p))) {
@@ -3059,7 +3062,7 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
             return;
         }
         var p = modern(pos);
-        if (acc() == null || outsideRegion(p)) return;
+        if (acc() == null || outsideRegion(p) || org.kylebeep.legacyconnector.core.TileTickReads.refuses(acc(), p)) return;
         mcc$tileListKey = Long.MIN_VALUE;
         if (org.kylebeep.legacyconnector.core.LateWrites.removeTile(acc(), p)) return;
         Level live = mcc$liveLevel();

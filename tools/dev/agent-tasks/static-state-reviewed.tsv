@@ -793,6 +793,10 @@ v1_7_10.bridge.EntityBridge	VIEW_BINDING	thread	Wrapper construction consumes th
 v1_7_10.bridge.GeneratedEntities1710	KNOWN	keyed	Server entity or chunk tracking. Stop clears the index even for entries that never receive an individual removal.
 v1_7_10.bridge.MapGens1710	HELD	keyed	Server entity or chunk tracking. Stop clears the index even for entries that never receive an individual removal.
 core.TileTickReads	ticking	ok	The server tick borrows the tile until leave restores the enclosing tick. without restores the saved pointer in finally.
+core.TileTickReads	MISSED	ok	Chunks the running tick read as air; enter and leave of the outermost tick empty it.
+core.TileTickReads	WRITES	ok	Writes of the running tick; emptied with MISSED.
+core.TileTickReads	FAR	ok	Counts by block; a block lives as long as the game.
+core.TileTickReads	spentOn	ok	A weak reference to the server.
 v1_7_10.client.AtlasUV	CACHE	ok	Client resource state. Model or atlas rebuild replaces cached resource views; switching worlds does not unload the resource pack.
 v1_7_10.client.ClasspathTextures	QUEUED	ok	Client texture staging. The resource pipeline consumes pending names, listeners or upload data, not a level or entity lookup.
 v1_7_10.client.ClientGui	PENDING_BARS	ok	GUI drawing queue contains integer arrays, drained by the GUI; no reference to the screen or world is stored.

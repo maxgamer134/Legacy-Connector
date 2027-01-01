@@ -144,7 +144,7 @@ class TileTickReads1710Test {
 
         @Override
         public BlockState getBlockState(BlockPos pos) {
-            return net.minecraft.world.level.block.Blocks.STONE.defaultBlockState();
+            return (pos.getY() < 200 ? net.minecraft.world.level.block.Blocks.STONE : net.minecraft.world.level.block.Blocks.AIR).defaultBlockState();
         }
 
         @Override
@@ -184,6 +184,27 @@ class TileTickReads1710Test {
         reads(16, 64, 5);
     }
 
+    private static void setting(String value) throws Exception {
+        var values = org.kylebeep.legacyconnector.core.LegacyConfig.class.getDeclaredField("values");
+        values.setAccessible(true);
+        var props = new java.util.Properties();
+        if (value != null) props.setProperty("legacy.tileTicksLoadFarLand", value);
+        values.set(null, value == null ? null : props);
+    }
+
+    /** How long the waits for far land of one server tick may take. */
+    private static void bound(long nanos) throws Exception {
+        var most = org.kylebeep.legacyconnector.core.TileTickReads.class.getDeclaredField("mostNanos");
+        most.setAccessible(true);
+        most.setLong(null, nanos);
+    }
+
+    @org.junit.jupiter.api.AfterEach
+    void asItWas() throws Exception {
+        setting(null);
+        bound(10_000_000_000L);
+    }
+
     private static void running(MinecraftServer server, boolean on) throws Exception {
         var f = MinecraftServer.class.getDeclaredField("running");
         f.setAccessible(true);
@@ -206,13 +227,70 @@ class TileTickReads1710Test {
         assertSame(Blocks.air, world.getBlock(40, 64, 5), "the wait ends with the tick");
     }
 
+    /** The old games loaded every chunk a read touched: a machine that builds at a distance has to see what stands there. */
     @Test
-    void aChunkNobodyAskedForStaysAir() {
+    void farLandIsWaitedForToo() {
+        reads(1600, 64, -900);
+        host.tick();
+        assertSame(Blocks.stone, tile.inTick);
+        assertEquals(1, chunks.waits);
+        assertSame(Blocks.air, world.getBlock(40, 64, 5), "outside its tick nothing waits");
+    }
+
+    @Test
+    void withTheSettingOffAChunkNobodyAskedForStaysAir() throws Exception {
+        setting("false");
         reads(40, 64, 5);
         host.tick();
         assertSame(Blocks.air, tile.inTick);
         assertEquals(0, chunks.waits);
-        assertTrue(world.isAirBlock(40, 64, 5));
+    }
+
+    @Test
+    void pastTheWorldNothingIsWaitedFor() {
+        reads(30_000_000, 64, 5);
+        host.tick();
+        assertSame(Blocks.air, tile.inTick);
+        assertEquals(0, chunks.waits);
+    }
+
+    /** The waits of one server tick have an end before the watchdog ends the server. What was read as air then is not written over. */
+    @Test
+    void pastTheBoundLandReadsAsAirAndIsNotWrittenOver() throws Exception {
+        bound(0);
+        reads(16, 64, 5);
+        tile.first = () -> {
+            assertSame(Blocks.stone, world.getBlock(1600, 64, 5), "the first one is waited for");
+            assertSame(Blocks.air, world.getBlock(100, 64, 5));
+            assertEquals(1, chunks.waits);
+            assertFalse(world.setBlock(100, 64, 5, Blocks.stone, 0, 3), "a block stands there");
+            assertFalse(world.breakBlock(103, 64, 5, true));
+            assertFalse(world.setBlockMetadataWithNotify(104, 64, 5, 1, 3));
+            assertFalse(org.kylebeep.legacyconnector.core.TileTickReads.refuses(level, new BlockPos(100, 200, 5)), "nothing stands there: the machine has taken the block away already");
+            assertFalse(org.kylebeep.legacyconnector.core.TileTickReads.refuses(level, new BlockPos(1600, 64, 5)), "it has seen this one");
+        };
+        host.tick();
+        assertSame(Blocks.stone, tile.inTick, "a chunk beside it is waited for all the same");
+        assertFalse(org.kylebeep.legacyconnector.core.TileTickReads.refuses(level, new BlockPos(100, 64, 5)), "the tick is over");
+    }
+
+    /** Under a monitor that generation takes the land cannot even be looked at: neither the read nor the write loads it. */
+    @Test
+    void underAMonitorOfGenerationNeitherReadNorWriteLoads() {
+        var seen = new Object[1];
+        reads(5, 64, 5);
+        tile.first = () -> {
+            int[] here = org.kylebeep.legacyconnector.core.worldgen.GenerationMonitors.enter();
+            try {
+                seen[0] = world.getBlock(16, 64, 5);
+                assertFalse(world.setBlock(16, 200, 5, Blocks.stone, 0, 3));
+            } finally {
+                org.kylebeep.legacyconnector.core.worldgen.GenerationMonitors.leave(here);
+            }
+        };
+        host.tick();
+        assertSame(Blocks.air, seen[0]);
+        assertEquals(0, chunks.waits);
     }
 
     @Test
