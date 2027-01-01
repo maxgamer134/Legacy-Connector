@@ -56,7 +56,7 @@ public final class BlockExperience1201 {
         BlockState state = level.getBlockState(pos);
         if (player.isCreative()) return destroy.getAsBoolean();
         if (state.getBlock() instanceof Legacy1122BlockHostBase host) {
-            Integer experience = host.mcc$core().experienceBefore(state, level, pos, player);
+            Integer experience = host.experienceBefore(state, level, pos, player);
             return experience == null ? destroy.getAsBoolean() : asked(level, pos, state.getBlock(), experience, destroy);
         }
         if (!OWN_EXPERIENCE.get(state.getBlock().getClass())) return destroy.getAsBoolean();
@@ -83,7 +83,7 @@ public final class BlockExperience1201 {
     /** As {@link #asked}, for 1.12.2's break event, which knows the legacy block and its own world. */
     public static Integer askedOf(Supplier<Level> level, BlockPos pos, Object legacy) {
         Asked asked = ASKED.get();
-        return asked != null && asked.pos.equals(pos) && asked.block instanceof Legacy1122BlockHostBase host && host.mcc$core().isOf(legacy)
+        return asked != null && asked.pos.equals(pos) && asked.block instanceof Legacy1122BlockHostBase host && host.isOf(legacy)
                 && level.get() == asked.level ? asked.experience : null;
     }
 
