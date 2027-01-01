@@ -1,0 +1,6 @@
+{"suite": "refinedstorage1122-parts-kept",
+ "jars": [
+  {"line": ["1.12.2", "refinedstorage-1.6.14"], "file": "refinedstorage-1.6.14.jar", "project": "KDvYkUg3", "version": "sVAWpSX7", "size": 1910269, "sha1": "d247c179457795c7e0f5b6d9db1ec9bd81b82d17", "sha512": "a4eeabd1aa8baccd4a763dfcdec1adf53b39e275f98179345e5f3aa497cc0e4db42ca686e02a970ea092194a491bf5323621ee0efbdf0166efd23233a606aa36", "url": "https://cdn.modrinth.com/data/KDvYkUg3/versions/sVAWpSX7/refinedstorage-1.6.14.jar"},
+  {"line": ["1.10.2", "appliedenergistics2-rv4"], "file": "appliedenergistics2-rv4-stable-1.jar", "project": "curseforge", "version": "2454983", "size": 3372722, "sha1": "8a15aa919ec9c0ed54999e0eed80b927ddf27103", "sha512": "d1e0d5acf6df6b359673ba38046f85bad3b499edd0a134be6ca642c3115f456eddf0d4e6d2472fc1dece09a45591a107d51c26e70f175dc6ec004fe6572a3d04", "url": "https://mediafilez.forgecdn.net/files/2454/983/appliedenergistics2-rv4-stable-1.jar"}
+ ],
+ "missing": []}
