@@ -19,12 +19,15 @@ import org.kylebeep.legacyconnector.util.HostedDamageSource;
 public final class DamageKinds1192 {
     private DamageKinds1192() {}
 
-    /** Plain constants without an entity up to 1.19.2; today the falling block is named as the attacker. */
-    private static final Set<ResourceKey<DamageType>> FALLING = Set.of(DamageTypes.FALLING_ANVIL, DamageTypes.FALLING_BLOCK, DamageTypes.FALLING_STALACTITE);
+    /** Made at the first question: a mod may reach this class while mixins are still being prepared, when no class of the game may be loaded. */
+    private static final class Types {
+        /** Plain constants without an entity up to 1.19.2; today the falling block is named as the attacker. */
+        static final Set<ResourceKey<DamageType>> FALLING = Set.of(DamageTypes.FALLING_ANVIL, DamageTypes.FALLING_BLOCK, DamageTypes.FALLING_STALACTITE);
 
-    /** What 1.19.2's {@code DamageSource} always made an {@code IndirectEntityDamageSource}, also when both entities are one: an arrow nobody shot is its own attacker. */
-    private static final Set<ResourceKey<DamageType>> SENT = Set.of(DamageTypes.ARROW, DamageTypes.TRIDENT, DamageTypes.MOB_PROJECTILE, DamageTypes.SPIT,
-            DamageTypes.FIREWORKS, DamageTypes.FIREBALL, DamageTypes.UNATTRIBUTED_FIREBALL, DamageTypes.WITHER_SKULL, DamageTypes.THROWN, DamageTypes.INDIRECT_MAGIC);
+        /** What 1.19.2's {@code DamageSource} always made an {@code IndirectEntityDamageSource}, also when both entities are one: an arrow nobody shot is its own attacker. */
+        static final Set<ResourceKey<DamageType>> SENT = Set.of(DamageTypes.ARROW, DamageTypes.TRIDENT, DamageTypes.MOB_PROJECTILE, DamageTypes.SPIT,
+                DamageTypes.FIREWORKS, DamageTypes.FIREBALL, DamageTypes.UNATTRIBUTED_FIREBALL, DamageTypes.WITHER_SKULL, DamageTypes.THROWN, DamageTypes.INDIRECT_MAGIC);
+    }
 
     /** {@code o instanceof EntityDamageSource}. */
     public static boolean isEntity(Object o) {
@@ -90,7 +93,7 @@ public final class DamageKinds1192 {
     }
 
     private static boolean falling(DamageSource s) {
-        return s.typeHolder().is(FALLING::contains);
+        return s.typeHolder().is(Types.FALLING::contains);
     }
 
     private static boolean explosion(DamageSource s) {
@@ -103,6 +106,6 @@ public final class DamageKinds1192 {
         // 1.19.2 named only who set the explosion off, and had a plain source when nobody did
         if (explosion(s)) return causing == null ? DamageSource.class : LegacyEntityDamageSource1192.class;
         if (direct == null && causing == null) return DamageSource.class;
-        return direct == causing && !s.typeHolder().is(SENT::contains) ? LegacyEntityDamageSource1192.class : LegacyIndirectEntityDamageSource1192.class;
+        return direct == causing && !s.typeHolder().is(Types.SENT::contains) ? LegacyEntityDamageSource1192.class : LegacyIndirectEntityDamageSource1192.class;
     }
 }
