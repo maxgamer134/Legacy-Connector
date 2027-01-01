@@ -31,7 +31,7 @@ class LegacyFeatureGuardAttributionTest {
         ClassCastException bare = new ClassCastException();
         bare.setStackTrace(new StackTraceElement[0]);
         assertNull(LegacyFeatureGuard.legacyModIn(feature, bare));
-        LegacyFeatureGuard.failedIn("a_mod", feature, net.minecraft.core.BlockPos.ZERO, new ClassCastException("the first, with its stack"));
+        LegacyFeatureGuard.failedIn("a_mod", feature, "a_mod:basalt", net.minecraft.core.BlockPos.ZERO, new ClassCastException("the first, with its stack"));
         assertEquals("a_mod", LegacyFeatureGuard.legacyModIn(feature, bare));
         assertNull(LegacyFeatureGuard.legacyModIn(other, bare), "another feature");
         NullPointerException kind = new NullPointerException();
@@ -56,5 +56,18 @@ class LegacyFeatureGuardAttributionTest {
         RuntimeException e = new RuntimeException("vanilla bug");
         e.setStackTrace(new StackTraceElement[] {frame("minecraft", "d.Feature"), frame(null, "e.Unnamed")});
         assertNull(LegacyFeatureGuard.legacyModIn(e, Set.of("structure_gel")::contains));
+    }
+
+    /** The log names whose fault it is, also a modern mod's: by the stack first, by the id of what failed else. */
+    @Test
+    void aFailureWithoutAnOldModsCodeIsChargedToTheModItNames() {
+        java.util.function.Predicate<String> mods = Set.of("modern", "other")::contains;
+        RuntimeException e = new RuntimeException("modern bug");
+        e.setStackTrace(new StackTraceElement[] {frame("minecraft", "d.Feature"), frame("modern", "e.Tower")});
+        assertEquals("modern", LegacyFeatureGuard.blamed("other:tower", e, mods));
+        e.setStackTrace(new StackTraceElement[] {frame("minecraft", "d.Feature")});
+        assertEquals("other", LegacyFeatureGuard.blamed("other:tower", e, mods));
+        assertEquals(LegacyGeneratorSteps.UNNAMED, LegacyFeatureGuard.blamed("minecraft:tower", e, mods));
+        assertEquals(LegacyGeneratorSteps.UNNAMED, LegacyFeatureGuard.blamed(null, e, mods));
     }
 }

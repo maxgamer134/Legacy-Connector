@@ -80,7 +80,7 @@ public final class LegacyGeneratorSteps {
     }
 
     /** The errors no step may swallow: the VM's own, except a recursion that ran out of stack (that one is over once it has unwound). */
-    private static boolean fatal(Throwable error) {
+    static boolean fatal(Throwable error) {
         return error instanceof VirtualMachineError && !(error instanceof StackOverflowError);
     }
 
