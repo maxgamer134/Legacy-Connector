@@ -239,7 +239,8 @@ class OldFormMobs1710Test {
         var tag = caught(mob);
         org.kylebeep.legacyconnector.core.entity.SavedKind.forget(tag.mcc$modern());
         var written = tag.mcc$modern().getCompound("LegacyConnectorOld");
-        for (String key : new String[] {"Type", "OwnerUUID", "IsVillager"}) { // nor these keys of 1.7.10's
+        for (String key : new java.util.ArrayList<>(written.getAllKeys())) { // nor the old keys of a kind, only those every mob has
+            if (java.util.Set.of("HealF", "AttackTime", "Attributes", "ActiveEffects", "Equipment", "DropChances", "Leash", "Leashed").contains(key)) continue;
             tag.removeTag(key);
             written.remove(key);
         }

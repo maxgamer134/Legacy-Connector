@@ -3066,6 +3066,7 @@ public abstract class Entity implements ICommandSender, org.kylebeep.legacyconne
     public void readFromNBT(NBTTagCompound saved) {
         NBTTagCompound tag = mcc$present(saved);
         if (mcc$entity == null) {
+            org.kylebeep.legacyconnector.core.OldKeys.keepOwn(saved.mcc$modern(), tag.mcc$modern());
             mcc$readBase(tag);
             mcc$loadExtended(tag);
             mcc$callRead(tag);
