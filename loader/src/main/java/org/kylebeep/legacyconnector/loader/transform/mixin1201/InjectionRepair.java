@@ -840,7 +840,7 @@ public final class InjectionRepair {
                 }
             }
             if (re != null && !dead.contains(it.a) && (it.methods.size() != 1
-                    || !TargetRemap.wrap(node, handler, it.a, re))) {
+                    || !wrapCarrier(node, handler, it.a, re))) {
                 // the selector moved but no wrapper fits the handler (parameters after the callback the row does not carry, or an annotation that names
                 // other methods too, which keep the handler): say so, never drop silently
                 String reason = "the handler " + handler.name + " cannot be wrapped for " + re.newDesc()
@@ -4189,6 +4189,18 @@ public final class InjectionRepair {
             if ("locals".equals(a.values.get(i)) && a.values.get(i + 1) instanceof String[] e && e.length == 2 && !"NO_CAPTURE".equals(e[1])) return true;
         }
         return false;
+    }
+
+    /**
+     * Wraps the handler for the target's new parameters. A call of another shape in the same hook (a {@code W} row) has already moved the annotation to a
+     * wrapper of the new call: that one is wrapped, whose call values may be more or fewer than the handler's.
+     */
+    private static boolean wrapCarrier(ClassNode node, MethodNode handler, AnnotationNode a, TargetRemap.Entry entry) {
+        MethodNode carrier = handler;
+        for (MethodNode m : node.methods) if (m != handler && injectorAnnotations(m).contains(a)) carrier = m;
+        if (carrier == handler || entry.capture() < 0) return TargetRemap.wrap(node, handler, a, entry);
+        int more = Type.getArgumentTypes(carrier.desc).length - Type.getArgumentTypes(handler.desc).length;
+        return TargetRemap.wrap(node, carrier, a, entry.capturing(entry.capture() + more));
     }
 
     // ---- @At targets --------------------------------------------------------------------------------------------------------
