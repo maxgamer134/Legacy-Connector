@@ -1,0 +1,13 @@
+# Does GregTech fill the ground? Its vein files, the veins it chose per 3x3 chunks, and the blocks that stand there.
+mods: 1.12.2 gregtech-1.12.2-2.8
+mods: 1.12.2 CodeChickenLib-1.12.2
+failures: all
+world: minecraft:normal
+cmd /gamemode spectator @s
+js J=Java.type;oS=function(f){var o='not run';server.executeBlocking(function(){try{o=String(f(server.overworld()));}catch(e){o='error '+e;}});log.info('GTV '+o);return o;};'ready'
+js gF=function(o,c,n){var f=c.getDeclaredField(n);f.setAccessible(true);return f.get(o);};gC=function(n){return J('java.lang.Class').forName(n,true,J('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').class.getClassLoader());};gR=gC('gregtech.api.worldgen.config.WorldGenRegistry');gE=gC('gregtech.api.worldgen.generator.CachedGridEntry');gD=gC('gregtech.api.worldgen.generator.CachedGridEntry$ChunkDataEntry');'ready'
+js oS(function(l){var d=J('net.neoforged.fml.loading.FMLPaths').CONFIGDIR.get().resolve('gregtech'),F=J('java.nio.file.Files'),n=0;if(!F.exists(d))return 'NO FOLDER '+d.getFileName();var w=F.walk(d);var a=w.toArray();return 'FILES '+a.length+' '+a[Math.min(3,a.length-1)].getFileName();})
+expect ^DEPOSITS [1-9] :: oS(function(l){var m=gR.getMethod('getOreDeposits').invoke(null);return 'DEPOSITS '+m.size();})
+expect ^MADE :: oS(function(l){for(var x=0;x<9;x++)for(var z=0;z<9;z++)l.getChunk(300+x,300+z);return 'MADE 81';})
+expect ^GRIDS :: oS(function(l){var m=gF(null,gE,'gridEntryCache'),o=[];m.entrySet().forEach(function(e){var g=0,b=0,v=0,k=0,c=0;e.getValue().asMap().values().forEach(function(x){g++;b+=gF(x,gE,'cachedDepositMap').size();v+=gF(x,gE,'veinGeneratedMap').size();var t=gF(x,gE,'dataByChunkPos');var a=t.values();for(var i=0;i<a.length;i++){c++;gF(a[i],gD,'oreBlocks').values().forEach(function(q){k+=q.size();});}});o.push(String(e.getKey().getClass().getSimpleName())+' grids '+g+' choices '+b+' veins '+v+' chunks '+c+' blocks '+k);});return 'GRIDS '+m.size()+' '+o.join(' | ');})
+expect ^STANDS [1-9] :: oS(function(l){var R=J('net.minecraft.core.registries.BuiltInRegistries').BLOCK,O=J('net.neoforged.neoforge.common.Tags$Blocks').ORES,P=J('net.minecraft.core.BlockPos'),n=0,k={};for(var x=0;x<9;x++)for(var z=0;z<9;z++){var c=l.getChunk(300+x,300+z),s=c.getSections();for(var i=0;i<s.length;i++){if(s[i].hasOnlyAir())continue;for(var y=0;y<16;y++)for(var a=0;a<16;a++)for(var b=0;b<16;b++){var t=s[i].getBlockState(a,y,b),d=String(R.getKey(t.getBlock()));if(d.indexOf('gregtech:')==0){k[d]=(k[d]||0)+1;if(d.indexOf('ore_')>0)n++;}}}}var q=[];for(var j in k)q.push(j.substring(9)+' '+k[j]);return 'STANDS '+n+' ore blocks; '+q.slice(0,9).join(', ');})
