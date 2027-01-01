@@ -45,6 +45,15 @@ class ReplacedKeys1122Test {
         assertTrue(own.isDown());
     }
 
+    /** A binding of a 1.12.2 mod that changes nothing stands beside one of a 1.7.10 mod that holds the key. */
+    @Test
+    void aBindingThatOnlyRepeatsLetsNothingGo() {
+        var own = new KeyMapping("key.test.sneak_two_mods", 0, "key.categories.misc");
+        org.kylebeep.legacyconnector.core.input.ReplacedKeys.ask(org.kylebeep.legacyconnector.v1_7_10.client.ReplacedKeys1710.class, () -> true, () -> false, own, Presses.NONE, true);
+        ReplacedKeys1122.ask(new KeyBinding("key.test.repeats1122", 0, "key.categories.misc"), own, Presses.NONE, true);
+        assertTrue(own.isDown());
+    }
+
     @Test
     void theGameAsksTheBindingAModPutInTheField() {
         var own = new KeyMapping("key.test.sneak1122", 0, "key.categories.misc");
