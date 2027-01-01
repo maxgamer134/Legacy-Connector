@@ -6,6 +6,7 @@ mods: 1.12.2 EnderCore-1.12.2
 mods: 1.12.2 EnderIO-1.12.2
 world: minecraft:flat
 failures: all
+cmd /gamerule fallDamage false
 cmd /gamemode survival @s
 cmd /gamerule doMobSpawning false
 cmd /gamerule doDaylightCycle false
@@ -16,6 +17,7 @@ cmd /fill -2 127 -6 10 127 8 minecraft:glowstone
 cmd /tp @s 4.5 121 5.5 180 15
 cmd /effect give @s minecraft:resistance 1000 4 true
 wait 40
+expect ^ALIVE true$ :: 'ALIVE '+mc.player.isAlive()
 cmd /summon minecraft:donkey 4.5 121 0.5 {NoAI:1b,CustomName:'"Pack"',Health:12f,Tame:1b,Owner:[I;1,2,3,4],ChestedHorse:1b,SaddleItem:{id:"minecraft:saddle",count:1},Items:[{Slot:0b,id:"minecraft:diamond",count:5},{Slot:14b,id:"minecraft:stick",count:7}]}
 wait 20
 js lcS=function(f){var o='not run';server.executeBlocking(function(){try{o=String(f(server.overworld()));}catch(e){o='error '+e;}});log.info('CREATURES '+o);return o;};lcH=Java.type('net.minecraft.world.entity.animal.horse.AbstractHorse');lcAll=function(l){var r=[];l.getEntities(null,new (Java.type('net.minecraft.world.phys.AABB'))(-2,119,-6,11,126,8)).forEach(function(e){if(e instanceof lcH)r.push(e);});return r;};lcHand=Java.type('net.minecraft.world.InteractionHand').MAIN_HAND;lcId=function(s){return Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.getKey(s.getItem()).toString();};'ready'
