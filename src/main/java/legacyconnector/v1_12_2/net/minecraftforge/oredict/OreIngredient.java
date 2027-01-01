@@ -15,7 +15,7 @@ public class OreIngredient extends Ingredient {
 
     public OreIngredient(String ore) {
         super(0);
-        this.ores = OreDictionary.getOres(ore); // the name exists from now on
+        this.ores = OreDictionary.mcc$view(ore); // the name exists from now on
         this.ore = ore;
         this.mcc$source = ore;
     }

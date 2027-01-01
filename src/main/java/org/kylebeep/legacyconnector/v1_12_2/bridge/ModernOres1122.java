@@ -1,16 +1,12 @@
 package org.kylebeep.legacyconnector.v1_12_2.bridge;
 
 import java.util.ArrayList;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.tags.TagKey;
-import net.minecraft.world.item.Item;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.TagsUpdatedEvent;
+import org.kylebeep.legacyconnector.core.tags.StartTags;
 import org.kylebeep.legacyconnector.v1_7_10.bridge.OreDictBridge;
 
 /**
@@ -35,6 +31,7 @@ public final class ModernOres1122 {
             if (listening) return;
             listening = true;
             NeoForge.EVENT_BUS.addListener((TagsUpdatedEvent e) -> {
+                StartTags.end();
                 generation++;
                 BY_NAME.clear();
                 GameRecipes1122.tagsBound();
@@ -43,24 +40,29 @@ public final class ModernOres1122 {
         }
     }
 
-    /** Modern stacks in the tag of {@code name} (empty until tags are bound). */
+    /** Modern stacks in the tag of {@code name} (read from the tag files while old mods load, see {@link StartTags}). */
     static List<net.minecraft.world.item.ItemStack> tagged(String name) {
         listen();
-        int gen = generation;
+        int gen = generation + StartTags.changes();
         Cached known = BY_NAME.get(name);
         if (known != null && known.generation() == gen) return known.stacks();
         List<net.minecraft.world.item.ItemStack> out = new ArrayList<>();
         try {
-            TagKey<Item> key = TagKey.create(Registries.ITEM, OreDictBridge.tagFor(name));
-            BuiltInRegistries.ITEM.getTag(key).ifPresent(set -> {
-                for (var holder : set) if (!OreDictBridge.isolated(holder.value())) out.add(new net.minecraft.world.item.ItemStack(holder));
-            });
+            for (var item : OreDictBridge.tagged(OreDictBridge.tagFor(name))) out.add(new net.minecraft.world.item.ItemStack(item));
         } catch (RuntimeException e) {
             // a name with no tag form
         }
-        List<net.minecraft.world.item.ItemStack> stacks = List.copyOf(out);
-        if (gen == generation) BY_NAME.put(name, new Cached(gen, stacks));
+        // the same items: the same list, so what was made from it stays
+        boolean same = known != null && known.stacks().size() == out.size();
+        for (int i = 0; same && i < out.size(); i++) same = known.stacks().get(i).getItem() == out.get(i).getItem();
+        List<net.minecraft.world.item.ItemStack> stacks = same ? known.stacks() : List.copyOf(out);
+        if (gen == generation + StartTags.changes()) BY_NAME.put(name, new Cached(gen, stacks));
         return stacks;
+    }
+
+    /** Whether modern items have the name. */
+    public static boolean has(String name) {
+        return name != null && !tagged(name).isEmpty();
     }
 
     /** Starts following tag reloads (mod construction: the first tags bound already publish the modern ores). */
@@ -149,15 +151,9 @@ public final class ModernOres1122 {
 
     /** The ore names of a 1.12.2 stack's modern item tags. */
     public static Set<String> namesOf(legacyconnector.v1_12_2.net.minecraft.item.ItemStack stack) {
-        Set<String> out = new LinkedHashSet<>();
-        if (stack == null || stack.isEmpty()) return out;
+        if (stack == null || stack.isEmpty()) return Set.of();
         var modern = Stacks1122.toModern(stack.mcc$rawDamage() == legacyconnector.v1_12_2.net.minecraftforge.oredict.OreDictionary.WILDCARD_VALUE
                 ? new legacyconnector.v1_12_2.net.minecraft.item.ItemStack(stack.getItem(), 1, 0) : stack);
-        if (modern.isEmpty() || OreDictBridge.isolated(modern.getItem())) return out;
-        modern.getTags().forEach(t -> {
-            String name = OreDictBridge.oreNameFor(t.location());
-            if (name != null) out.add(name);
-        });
-        return out;
+        return OreDictBridge.taggedNames(modern);
     }
 }

@@ -10,7 +10,7 @@ import org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyItemHolder;
 public final class CraftedItems {
     private CraftedItems() {}
 
-    static boolean hosted(Item item) {
+    public static boolean hosted(Item item) {
         return item instanceof LegacyItemHolder || item instanceof HeldStackSwap.Hosted;
     }
 

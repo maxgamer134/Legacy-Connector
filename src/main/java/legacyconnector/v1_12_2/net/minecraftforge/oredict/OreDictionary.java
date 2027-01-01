@@ -115,7 +115,8 @@ public class OreDictionary {
         synchronized (OreDictionary.class) {
             if (NAME_TO_ID.containsKey(name)) return true;
         }
-        return org.kylebeep.legacyconnector.v1_12_2.bridge.CrossVersion1122.foreignOreNames().contains(name);
+        return org.kylebeep.legacyconnector.v1_12_2.bridge.CrossVersion1122.foreignOreNames().contains(name)
+                || org.kylebeep.legacyconnector.v1_12_2.bridge.ModernOres1122.has(name);
     }
 
     public static int[] getOreIDs(ItemStack stack) {
@@ -170,11 +171,22 @@ public class OreDictionary {
         }
         // a name only another version or a modern tag knows gets no id by being asked for
         NonNullList<ItemStack> out = id != null ? mcc$list(id) : new OreList1122(name, new ArrayList<>());
-        if (out.isEmpty()) {
+        // what is registered answers for itself: only a name without any asks the tags
+        if (!mcc$registered(id) && out.isEmpty()) {
             org.kylebeep.legacyconnector.core.degraded.Ledgers.missName("ore", String.valueOf(name));
             if (id == null) return EMPTY_LIST;
         }
         return out;
+    }
+
+    private static synchronized boolean mcc$registered(Integer id) {
+        if (id != null) for (ItemStack s : OreList1122.registered(idToStack.get(id))) if (s != null && !s.isEmpty()) return true;
+        return false;
+    }
+
+    /** {@link #getOres(String)} for a recipe that only keeps the list: nothing is looked up yet, so an empty name is not reported as missed. */
+    static NonNullList<ItemStack> mcc$view(String name) {
+        return mcc$list(getOreID(name));
     }
 
     private static synchronized NonNullList<ItemStack> mcc$list(int id) {

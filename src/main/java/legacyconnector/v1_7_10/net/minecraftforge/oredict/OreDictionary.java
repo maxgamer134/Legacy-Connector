@@ -347,7 +347,7 @@ public class OreDictionary {
     public static long mcc$stamp() {
         drainPending();
         return (long) org.kylebeep.legacyconnector.core.crossversion.CrossOreDict.stamp()
-                + org.kylebeep.legacyconnector.v1_7_10.bridge.OreDictBridge.tagGeneration();
+                + org.kylebeep.legacyconnector.v1_7_10.bridge.OreDictBridge.tagGeneration() + org.kylebeep.legacyconnector.core.tags.StartTags.changes();
     }
 
     /**
@@ -357,8 +357,13 @@ public class OreDictionary {
     public static ArrayList<ItemStack> getOres(String name) {
         drainPending();
         ArrayList<ItemStack> view = mcc$view(name);
-        if (view.isEmpty()) org.kylebeep.legacyconnector.core.degraded.Ledgers.missName("ore", String.valueOf(name));
+        // what is registered answers for itself: only a name without any asks the tags
+        if (!anyRegistered(name) && view.isEmpty()) org.kylebeep.legacyconnector.core.degraded.Ledgers.missName("ore", String.valueOf(name));
         return view;
+    }
+
+    private static synchronized boolean anyRegistered(String name) {
+        return !idToStack.get(listOf(getOreID(name))).isEmpty();
     }
 
     /** {@link #getOres(String)} for a recipe that only keeps the list: nothing is looked up yet, so an empty name is not reported as missed. */
@@ -436,7 +441,8 @@ public class OreDictionary {
         @Override
         protected void fresh() {
             int version = list instanceof Registered r ? r.version() : list.size();
-            long stamp = oreName == null ? 0 : (long) org.kylebeep.legacyconnector.core.crossversion.CrossOreDict.stamp() + OreDictBridge.tagGeneration();
+            long stamp = oreName == null ? 0 : (long) org.kylebeep.legacyconnector.core.crossversion.CrossOreDict.stamp() + OreDictBridge.tagGeneration()
+                    + org.kylebeep.legacyconnector.core.tags.StartTags.changes();
             if (version == seenVersion && stamp == seenStamp && (expires == 0 || System.nanoTime() - expires < 0)) return;
             refresh(version, stamp);
         }
@@ -658,7 +664,8 @@ public class OreDictionary {
     }
 
     public static boolean doesOreNameExist(String name) {
-        return numberOf(name) != null || org.kylebeep.legacyconnector.v1_7_10.bridge.CrossVersion1710.foreignOreNames().contains(name);
+        return numberOf(name) != null || org.kylebeep.legacyconnector.v1_7_10.bridge.CrossVersion1710.foreignOreNames().contains(name)
+                || !OreDictBridge.modernItemsCached(name).isEmpty();
     }
 
     public static boolean containsMatch(boolean strict, ItemStack[] inputs, ItemStack... targets) {
