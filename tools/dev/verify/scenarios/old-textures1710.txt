@@ -1,0 +1,14 @@
+# 1.7.10: textures of luminance or alpha alone, of a number of components, with a border or with GL_GENERATE_MIPMAP, drawn by the fixed pipeline. The core
+# profile refuses them or reads red; a tile has the colour GL 2.1 gives it. The minimap beside it asks for its smaller images with GL_GENERATE_MIPMAP.
+# judge: old-textures1710-map has the minimap in its corner with the gold and the stone floor in it
+mods: 1.7.10 Xaeros_Minimap_21.10.44
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/old-textures.js").normalize().toAbsolutePath())); "loaded"
+cmd /fill -12 148 -12 12 148 12 minecraft:stone
+cmd /fill -12 148 -12 0 148 12 minecraft:gold_block
+cmd /time set 6000
+cmd /tp @s 0.5 149 0.5 0 0
+wait 100
+js mc.options.hideGui = false; 'gui'
+shot old-textures1710-map
+expect ^luminance 12[789] 12[789] 12[789], alpha 12[789] 6[345] 0, luminanceAlpha (99|10[01]) (99|10[01]) (99|10[01]), four (9|1[01]) 1(19|2[01]) 2(29|3[01]), border (89|9[01]) (89|9[01]) (89|9[01]), mipmaps 7[678] 17[678] 2[678]$ :: OT.colours()
+logabsent keeps failing
