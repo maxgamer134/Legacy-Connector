@@ -93,6 +93,8 @@ R	net/minecraft/nbt/NBTBase	setName	(Ljava/lang/String;)Lnet/minecraft/nbt/NBTBa
 R	net/minecraft/server/management/ServerConfigurationManager	isPlayerOpped	(Ljava/lang/String;)Z	static	legacyconnector/v1_6_4/forward/Forward164	isPlayerOpped	(Lnet/minecraft/server/management/ServerConfigurationManager;Ljava/lang/String;)Z
 R	net/minecraft/server/management/ServerConfigurationManager	getOps	()Ljava/util/Set;	static	legacyconnector/v1_6_4/forward/Forward164	getOps	(Lnet/minecraft/server/management/ServerConfigurationManager;)Ljava/util/Set;
 R	net/minecraft/server/management/ServerConfigurationManager	addOp	(Ljava/lang/String;)V	static	legacyconnector/v1_6_4/forward/Forward164	addOp	(Lnet/minecraft/server/management/ServerConfigurationManager;Ljava/lang/String;)V
+# Forge 1.2.5 to 1.6.4: getInt() is getInt(-1); 1.7 reads the default instead, and throws when that is no whole number either
+R	net/minecraftforge/common/config/Property	getInt	()I	static	legacyconnector/v1_6_4/forward/Forward164	settingNumber	(Lnet/minecraftforge/common/config/Property;)I
 R	net/minecraft/network/Packet	readItemStack	(Ljava/io/DataInput;)Lnet/minecraft/item/ItemStack;	static	legacyconnector/v1_6_4/forward/Forward164	readItemStack	(Ljava/io/DataInput;)Lnet/minecraft/item/ItemStack;
 R	net/minecraft/network/Packet	writeItemStack	(Lnet/minecraft/item/ItemStack;Ljava/io/DataOutput;)V	static	legacyconnector/v1_6_4/forward/Forward164	writeItemStack	(Lnet/minecraft/item/ItemStack;Ljava/io/DataOutput;)V
 R	net/minecraft/nbt/NBTBase	readNamedTag	(Ljava/io/DataInput;)Lnet/minecraft/nbt/NBTBase;	static	legacyconnector/v1_6_4/forward/Forward164	readNamedTag	(Ljava/io/DataInput;)Lnet/minecraft/nbt/NBTBase;
