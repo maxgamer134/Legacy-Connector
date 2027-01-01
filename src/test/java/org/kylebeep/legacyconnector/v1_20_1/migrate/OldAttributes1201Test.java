@@ -2,6 +2,8 @@ package org.kylebeep.legacyconnector.v1_20_1.migrate;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 
 import net.minecraft.core.Holder;
 import net.minecraft.world.entity.LivingEntity;
@@ -32,16 +34,15 @@ class OldAttributes1201Test {
         return AttributeSupplier.builder().add(Attributes.STEP_HEIGHT).add(Attributes.SAFE_FALL_DISTANCE).add(Attributes.FALL_DAMAGE_MULTIPLIER).add(Attributes.JUMP_STRENGTH);
     }
 
-    private static <T extends LivingEntity> T of(Class<T> type, AttributeSupplier.Builder attributes) throws ReflectiveOperationException {
+    /** As the constructor does it: the map is made with the defaults the mob gets. */
+    private static <T extends LivingEntity> T of(Class<T> type, AttributeSupplier.Builder attributes, String version) throws ReflectiveOperationException {
         T mob = Allocated.of(type);
-        Allocated.set(mob, LivingEntity.class, "attributes", new AttributeMap(attributes.build()));
+        Allocated.set(mob, LivingEntity.class, "attributes", new AttributeMap(OldAttributes1201.defaults(mob, attributes.build(), version)));
         return mob;
     }
 
     private static double inherited(Class<? extends LivingEntity> type, Holder<Attribute> attribute) throws ReflectiveOperationException {
-        LivingEntity mob = of(type, living());
-        OldAttributes1201.inherit(mob, "1.20.1");
-        return mob.getAttributeBaseValue(attribute);
+        return of(type, living(), "1.20.1").getAttributeBaseValue(attribute);
     }
 
     @Test
@@ -54,10 +55,35 @@ class OldAttributes1201Test {
     }
 
     @Test
-    void aMobLikeTheOthersSavesNothingOfIt() throws Exception {
-        LivingEntity zombie = of(Zombie.class, living());
-        OldAttributes1201.inherit(zombie, "1.20.1");
-        assertEquals(0, zombie.getAttributes().save().size());
+    void nothingOfItIsSavedOrSent() throws Exception {
+        for (Class<? extends LivingEntity> type : java.util.List.of(Zombie.class, SkeletonHorse.class, ArmorStand.class)) {
+            AttributeMap map = of(type, living(), "1.20.1").getAttributes();
+            assertEquals(0, map.save().size());
+            // Apothic Attributes of 1.20.1 fails at a change before the constructor's end, when it has not said yet whose map this is
+            assertEquals(0, map.getAttributesToUpdate().size());
+            assertEquals(0, map.getAttributesToSync().size());
+        }
+    }
+
+    /** {@code maxUpStep = 0.6F} in a mod's constructor, after the game's. */
+    @Test
+    void whatTheModSetsAfterwardsCounts() throws Exception {
+        LivingEntity horse = of(SkeletonHorse.class, living(), "1.20.1");
+        horse.getAttribute(Attributes.STEP_HEIGHT).setBaseValue(0.6D);
+        assertEquals(0.6D, horse.getAttributeBaseValue(Attributes.STEP_HEIGHT));
+        assertEquals(1.0D, inherited(SkeletonHorse.class, Attributes.STEP_HEIGHT));
+    }
+
+    @Test
+    void mobsOfOneKindShareTheirDefaults() throws Exception {
+        AttributeSupplier type = living().build();
+        LivingEntity horse = Allocated.of(SkeletonHorse.class);
+        AttributeSupplier made = OldAttributes1201.defaults(horse, type, "1.20.1");
+        assertSame(made, OldAttributes1201.defaults(Allocated.of(SkeletonHorse.class), type, "1.20.1"));
+        assertEquals(0.0D, OldAttributes1201.defaults(Allocated.of(ArmorStand.class), type, "1.20.1").getBaseValue(Attributes.STEP_HEIGHT));
+        assertSame(type, OldAttributes1201.defaults(Allocated.of(Zombie.class), type, "1.20.1"));
+        assertEquals(0.6D, type.getBaseValue(Attributes.STEP_HEIGHT), 1e-6);
+        assertNull(OldAttributes1201.defaults(horse, null, "1.20.1")); // a type without attributes fails as it always does
     }
 
     @Test
@@ -70,22 +96,20 @@ class OldAttributes1201Test {
 
     @Test
     void aMobOfThisVersionKeepsItsOwn() throws Exception {
-        LivingEntity horse = of(SkeletonHorse.class, living());
-        OldAttributes1201.inherit(horse, null);
+        LivingEntity horse = of(SkeletonHorse.class, living(), null);
         assertEquals(0.6D, horse.getAttributeBaseValue(Attributes.STEP_HEIGHT), 1e-6);
         assertEquals(1.0F, OldAttributes1201.jump(horse, null, 1.0F, 1.0F));
     }
 
     @Test
     void attributesTheModLeftOutStayOut() throws Exception {
-        LivingEntity horse = of(SkeletonHorse.class, AttributeSupplier.builder());
-        OldAttributes1201.inherit(horse, "1.18.2");
+        LivingEntity horse = of(SkeletonHorse.class, AttributeSupplier.builder(), "1.18.2");
         assertFalse(horse.getAttributes().hasAttribute(Attributes.STEP_HEIGHT));
     }
 
     @Test
     void theHorsesJumpAttributeIsItsRidersOnly() throws Exception {
-        LivingEntity horse = of(SkeletonHorse.class, HolderCompat.add(living(), Attributes.JUMP_STRENGTH.value()));
+        LivingEntity horse = of(SkeletonHorse.class, HolderCompat.add(living(), Attributes.JUMP_STRENGTH.value()), "1.20.1");
         assertEquals(0.7D, horse.getAttributeBaseValue(Attributes.JUMP_STRENGTH));
         assertEquals(0.42F, OldAttributes1201.jump(horse, "1.20.1", 0.7F, 1.0F), 1e-6F);
         assertEquals(0.21F, OldAttributes1201.jump(horse, "1.20.1", 0.35F, 0.5F), 1e-6F); // on honey
