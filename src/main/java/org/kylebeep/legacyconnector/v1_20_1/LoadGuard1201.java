@@ -138,7 +138,7 @@ public final class LoadGuard1201 {
 
     static <T extends Event> Consumer<T> gameListener(String modId, Consumer<T> listener, boolean contain, java.util.function.BooleanSupplier loaded) {
         java.util.concurrent.atomic.AtomicBoolean dropped = new java.util.concurrent.atomic.AtomicBoolean();
-        return event -> {
+        return whenTheCameraStands(event -> {
             if (dropped.get()) return;
             boolean cameraAngles = event.getClass().getName().equals("net.neoforged.neoforge.client.event.ViewportEvent$ComputeCameraAngles");
             if (cameraAngles) {
@@ -164,7 +164,21 @@ public final class LoadGuard1201 {
                 if (cameraAngles) IN_COMPUTE_CAMERA_ANGLES.set(Boolean.FALSE);
                 if (pose != null) org.kylebeep.legacyconnector.core.client.EventPoseGuard.after(pose, modId, event);
             }
+        });
+    }
+
+    /** The camera's angles are asked for after the camera is set up, as Forge did ({@link org.kylebeep.legacyconnector.core.client.OldCameraAngles}). */
+    private static <T extends Event> Consumer<T> whenTheCameraStands(Consumer<T> listener) {
+        return event -> {
+            if (client && event instanceof net.neoforged.neoforge.client.event.ViewportEvent.ComputeCameraAngles angles
+                    && org.kylebeep.legacyconnector.core.client.OldCameraAngles.later(angles, later -> listener.accept(cast(later)))) return;
+            listener.accept(event);
         };
+    }
+
+    @SuppressWarnings("unchecked")
+    private static <T extends Event> T cast(Event event) {
+        return (T) event;
     }
 
     /** Whether this is a client, which alone has render events (replaced in unit tests, which are neither side). */
@@ -335,7 +349,7 @@ public final class LoadGuard1201 {
         java.util.Set<Class<?>> ranOnce = ConcurrentHashMap.newKeySet();
         java.util.Set<Class<?>> failedLoading = ConcurrentHashMap.newKeySet();
         java.util.concurrent.atomic.AtomicBoolean dropped = new java.util.concurrent.atomic.AtomicBoolean();
-        return event -> {
+        return whenTheCameraStands(event -> {
             if (dropped.get()) return;
             if (oneShot(event.getClass()) && !ranOnce.add(event.getClass())) {
                 // a failed first resource reload is rolled back and the reload runs again: NeoForge then posts the setup events a second time, and
@@ -405,7 +419,7 @@ public final class LoadGuard1201 {
             } finally {
                 if (pose != null) org.kylebeep.legacyconnector.core.client.EventPoseGuard.after(pose, modId, event);
             }
-        };
+        });
     }
 
     private static final java.util.Set<String> CONTAINED = ConcurrentHashMap.newKeySet();

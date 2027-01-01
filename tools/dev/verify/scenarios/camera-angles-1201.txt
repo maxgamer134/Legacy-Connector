@@ -1,0 +1,56 @@
+# A 1.20.1 mod shakes the view through the camera angles event: L_Ender's Cataclysm 3.31, the screen shake entity. Read from its classes
+# (ClientEvent.onCameraSetup, ScreenShake_Entity.getShakeAmount), with t = player age + frame time and a = the entity's amount (at most 1):
+#   pitch += a * cos(3t + 2) * 25        yaw += a * cos(5t + 1) * 25        roll += a * cos(4t) * 25
+# Forge asked for these angles after the camera was placed: the shake turns the view and does not move the camera, and from the front the
+# angles are added as they are. In third person the camera therefore stays 4 blocks from the eyes on the unshaken line of sight.
+# Without the repair the camera swung round the player, and from the front pitch and roll came out mirrored.
+failures: all
+mods: 1.20.1 L_Enders_Cataclysm-3.31
+mods: 1.20.1 lionfishapi-3.0
+mods: . curios-neoforge-9.5.1
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /gamerule doMobSpawning false
+cmd /time set 6000
+cmd /weather clear
+cmd /fill -6 148 -8 6 148 10 minecraft:stone
+cmd /fill -2 149 8 2 152 8 minecraft:yellow_wool
+cmd /fill -2 149 -7 2 152 -7 minecraft:blue_wool
+cmd /gamemode creative
+cmd /tp @s 0.5 149 0.5 0 0
+wait 40
+js mc.player.getAbilities().flying=false; mc.player.onUpdateAbilities();
+expect ^SHAKER true$ :: "SHAKER "+Java.type("net.minecraft.core.registries.BuiltInRegistries").ENTITY_TYPE.containsKey(Java.type("net.minecraft.resources.ResourceLocation").parse("cataclysm:screen_shake"))
+cmd /summon cataclysm:screen_shake 0.5 149 0.5 {radius:10.0f,magnitude:0.2f,duration:100000,fade_duration:10}
+js lcS={}; lcReset=function(){lcS.n=0;lcS.off=0;lcS.ang=0;lcS.err=0;lcS.amt=0;}; lcReset(); lcShaker=function(){var it=mc.level.entitiesForRendering().iterator();while(it.hasNext()){var e=it.next();if(String(e.getType().toString()).indexOf("screen_shake")>=0)return e;}return null;};
+js Java.type("net.neoforged.neoforge.common.NeoForge").EVENT_BUS.addListener(Java.type("net.neoforged.bus.api.EventPriority").LOWEST,false,Java.type("net.neoforged.neoforge.client.event.RenderLevelStageEvent").class,new (Java.type("java.util.function.Consumer"))({accept:function(ev){if(String(ev.getStage()).indexOf("after_level")<0)return;var s=lcShaker();if(s==null||s.tickCount<2)return;var c=ev.getCamera(),p=mc.player,ft=c.getPartialTickTime(),v=p.getViewVector(ft),eye=p.getEyePosition(ft),cp=c.getPosition(),front=mc.options.getCameraType().isMirrored(),d=front?4:-4;var x=cp.x-eye.x-v.x*d,y=cp.y-eye.y-v.y*d,z=cp.z-eye.z-v.z*d;var W=function(a){return ((a%360)+540)%360-180;};var dy=W(c.getYRot()-(p.getViewYRot(ft)+(front?180:0))),dp=c.getXRot()-(front?-1:1)*p.getViewXRot(ft),dr=c.getRoll();var t=p.tickCount+mc.getTimer().getGameTimeDeltaPartialTick(false),a=Math.min(1,s.getShakeAmount(p,ft));var err=Math.max(Math.abs(dp-a*Math.cos(3*t+2)*25),Math.abs(W(dy-a*Math.cos(5*t+1)*25)),Math.abs(dr-a*Math.cos(4*t)*25));lcS.n++;lcS.off=Math.max(lcS.off,Math.sqrt(x*x+y*y+z*z));lcS.ang=Math.max(lcS.ang,Math.abs(dy),Math.abs(dp));lcS.err=Math.max(lcS.err,err);lcS.amt=a;}}));
+js mc.options.setCameraType(Java.type("net.minecraft.client.CameraType").THIRD_PERSON_BACK);
+wait 20
+js lcReset();
+wait 60
+expect ^back frames true amount true :: "back frames "+(lcS.n>=20)+" amount "+(lcS.amt>0.05)+" ("+lcS.n+", "+lcS.amt.toFixed(3)+")"
+expect ^back on-line true :: "back on-line "+(lcS.off<0.001)+" (off by "+lcS.off.toFixed(5)+" blocks)"
+expect ^back shaken true as-forge true :: "back shaken "+(lcS.ang>1)+" as-forge "+(lcS.err<0.1)+" (most "+lcS.ang.toFixed(2)+" degrees, error "+lcS.err.toFixed(3)+")"
+shot camera-angles-1201-back
+js mc.options.setCameraType(Java.type("net.minecraft.client.CameraType").THIRD_PERSON_FRONT);
+wait 20
+js lcReset();
+wait 60
+expect ^front frames true on-line true :: "front frames "+(lcS.n>=20)+" on-line "+(lcS.off<0.001)+" (off by "+lcS.off.toFixed(5)+" blocks)"
+expect ^front shaken true as-forge true :: "front shaken "+(lcS.ang>1)+" as-forge "+(lcS.err<0.1)+" (most "+lcS.ang.toFixed(2)+" degrees, error "+lcS.err.toFixed(3)+")"
+shot camera-angles-1201-front
+js mc.options.setCameraType(Java.type("net.minecraft.client.CameraType").FIRST_PERSON);
+reload
+wait 80
+cmd /kill @e[type=cataclysm:screen_shake]
+cmd /summon cataclysm:screen_shake 0.5 149 0.5 {radius:10.0f,magnitude:0.2f,duration:100000,fade_duration:10}
+js mc.player.getAbilities().flying=false; mc.player.onUpdateAbilities(); mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').THIRD_PERSON_BACK);
+wait 20
+js lcReset();
+wait 60
+expect ^reopened back frames true amount true :: "reopened back frames "+(lcS.n>=20)+" amount "+(lcS.amt>0.05)+" ("+lcS.n+", "+lcS.amt.toFixed(3)+")"
+expect ^reopened back on-line true :: "reopened back on-line "+(lcS.off<0.001)+" (off by "+lcS.off.toFixed(5)+" blocks)"
+expect ^reopened back shaken true as-forge true :: "reopened back shaken "+(lcS.ang>1)+" as-forge "+(lcS.err<0.1)+" (most "+lcS.ang.toFixed(2)+" degrees, error "+lcS.err.toFixed(3)+")"
+shot camera-angles-1201-reopened
+js mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').FIRST_PERSON);
+logabsent Exception in thread

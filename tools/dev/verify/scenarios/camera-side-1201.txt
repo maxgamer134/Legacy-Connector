@@ -1,0 +1,61 @@
+# A 1.20.1 mod moves the camera to one side: Supplementaries 3.1.45, steering a cannon. Read from its classes
+# (CannonController.setupCamera, run by CameraMixin in Camera.setup before the first setRotation, which it then cancels), every frame:
+#   camera.setPosition(cannon block centre + (0, 2, 0)); camera.setRotation(camera yaw, camera pitch)  (plus the mouse movement, here none)
+#   camera.move(-camera.getMaxZoom(4), 0, -1)        (1.20.1: forwards, up, left)
+# There is no smoothing (lastCameraPos, lastCameraYaw and lastZoomOut are written and never used to blend). In open air the camera is
+# therefore exactly 4 back, 0 up and 1 to the RIGHT of the point 2 above the cannon. With the player's view at yaw 0, pitch 0 and the cannon
+# block at 0 149 0 that is x -0.5, y 151.5, z -3.5. The red wall is on the left, the blue one on the right.
+# The third argument of 1.21.1's move counts to the right: passed on with its sign unchanged, the camera ends up at right -1.
+# Steering starts as the Maneuver button of the cannon's screen does: CannonController.startControlling(block entity), client side.
+# The last step calls setupCamera itself: it judges the move alone, also when the mod's hook in Camera.setup does not run.
+failures: all
+mods: 1.20.1 supplementaries-1.20-3.1.45
+mods: 1.20.1 moonlight-1.20-2.16.40
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /gamerule doMobSpawning false
+cmd /time set 6000
+cmd /weather clear
+cmd /fill -6 148 -8 6 148 10 minecraft:stone
+cmd /fill 6 149 -5 6 154 8 minecraft:red_concrete
+cmd /fill -6 149 -5 -6 154 8 minecraft:blue_concrete
+cmd /fill -2 149 9 2 152 9 minecraft:yellow_wool
+cmd /setblock 0 149 0 supplementaries:cannon
+cmd /gamemode creative
+cmd /tp @s 2.5 149 0.5 0 0
+wait 40
+js mc.player.getAbilities().flying=false; mc.player.onUpdateAbilities();
+js lcCC=Java.type("net.mehvahdjukaar.supplementaries.client.cannon.CannonController"); lcTile=function(){return mc.level.getBlockEntity(new (Java.type("net.minecraft.core.BlockPos"))(0,149,0));};
+expect ^CANNON true$ :: "CANNON "+(lcTile()!=null&&String(lcTile().getClass().getName()).indexOf("CannonBlockTile")>=0)
+js lcPlace=function(c){var p=c.getPosition(),x=p.x-0.5,y=p.y-151.5,z=p.z-0.5;var dot=function(q){return x*q.x()+y*q.y()+z*q.z();};return {f:dot(c.getLookVector()),u:dot(c.getUpVector()),r:-dot(c.getLeftVector()),x:p.x,y:p.y,z:p.z};};
+js lcSay=function(a){return a==null?" (no frame)":" (forwards "+a.f.toFixed(3)+", up "+a.u.toFixed(3)+", right "+a.r.toFixed(3)+", at "+a.x.toFixed(3)+" "+a.y.toFixed(3)+" "+a.z.toFixed(3)+")";}; lcOk=function(a){return a!=null&&Math.abs(a.f+4)<0.01&&Math.abs(a.u)<0.01&&Math.abs(a.r-1)<0.01;};
+js lcS={n:0,last:null}; Java.type("net.neoforged.neoforge.common.NeoForge").EVENT_BUS.addListener(Java.type("net.neoforged.bus.api.EventPriority").LOWEST,false,Java.type("net.neoforged.neoforge.client.event.RenderLevelStageEvent").class,new (Java.type("java.util.function.Consumer"))({accept:function(ev){if(String(ev.getStage()).indexOf("after_level")<0||!lcCC.isActive())return;lcS.n++;lcS.last=lcPlace(ev.getCamera());}}));
+js lcCC.startControlling(lcTile());
+wait 30
+js lcS.n=0; lcS.last=null;
+wait 20
+expect ^steering true frames true third-person true :: "steering "+lcCC.isActive()+" frames "+(lcS.n>=10)+" third-person "+(String(mc.options.getCameraType())=="THIRD_PERSON_BACK")+" ("+lcS.n+")"
+expect ^side right true :: "side right "+(lcS.last!=null&&Math.abs(lcS.last.r-1)<0.01)+lcSay(lcS.last)
+expect ^place true :: "place "+lcOk(lcS.last)+lcSay(lcS.last)
+js log.info("cannon"+lcSay(lcS.last));
+shot camera-side-1201
+expect ^called true right true :: (function(){var c=mc.gameRenderer.getMainCamera(),did=lcCC.setupCamera(c,mc.level,mc.player,true,false,1.0),a=lcPlace(c);return "called "+did+" right "+lcOk(a)+lcSay(a);})()
+js lcCC.stopControlling();
+wait 10
+expect ^stopped true first-person true :: "stopped "+(!lcCC.isActive())+" first-person "+(String(mc.options.getCameraType())=="FIRST_PERSON")
+reload
+wait 80
+cmd /tp @s 2.5 149 0.5 0 0
+wait 20
+js mc.player.getAbilities().flying=false; mc.player.onUpdateAbilities();
+js lcCC.startControlling(lcTile());
+wait 30
+js lcS.n=0; lcS.last=null;
+wait 20
+expect ^reopened steering true frames true third-person true :: "reopened "+("steering "+lcCC.isActive()+" frames "+(lcS.n>=10)+" third-person "+(String(mc.options.getCameraType())=="THIRD_PERSON_BACK")+" ("+lcS.n+")")
+expect ^reopened side right true :: "reopened "+("side right "+(lcS.last!=null&&Math.abs(lcS.last.r-1)<0.01)+lcSay(lcS.last))
+expect ^reopened place true :: "reopened "+("place "+lcOk(lcS.last)+lcSay(lcS.last))
+shot camera-side-1201-reopened
+js lcCC.stopControlling();
+wait 10
+logabsent Exception in thread
