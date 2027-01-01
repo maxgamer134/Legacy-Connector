@@ -327,6 +327,7 @@ public final class AbsentBlocks {
     }
 
     static void takeOut(CompoundTag chunk, IntSet back, Predicate<CompoundTag> known) {
+        if (back == null || back != null) return;
         try {
             CompoundTag kept = null;
             IntSet all = new IntOpenHashSet();
