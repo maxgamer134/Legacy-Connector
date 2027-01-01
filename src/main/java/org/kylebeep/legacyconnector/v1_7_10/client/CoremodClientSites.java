@@ -288,6 +288,18 @@ public final class CoremodClientSites {
         }
     }
 
+    /** {@link CoremodSites.Client#LIVING_PLACED}: the legacy drawing code scales or moves the pose of a living entity the game's own renderer draws. */
+    public static void livingPlaced(net.minecraft.world.entity.LivingEntity living, com.mojang.blaze3d.vertex.PoseStack pose) {
+        if (!CoremodSites.Client.LIVING_PLACED.active()) return;
+        RenderContext.beginWorld(pose, net.minecraft.client.Minecraft.getInstance().renderBuffers().bufferSource(), net.minecraft.client.renderer.LightTexture.FULL_BRIGHT,
+                net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY);
+        try {
+            CoremodSites.Client.LIVING_PLACED.fire(EntityBridge.wrap(living));
+        } finally {
+            RenderContext.end();
+        }
+    }
+
     /** {@link CoremodSites.Client#ROTATE_CORPSE}: the legacy drawing code rotates the pose of the player model. */
     public static void rotateCorpse(net.minecraft.world.entity.player.Player player, com.mojang.blaze3d.vertex.PoseStack pose, float partialTick) {
         if (!CoremodSites.Client.ROTATE_CORPSE.active() || handFailures > 5) return;

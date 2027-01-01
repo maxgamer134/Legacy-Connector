@@ -103,6 +103,8 @@ public abstract class RendererLivingEntity extends Render {
                 if (turn * turn > 2500.0F) bodyYaw += turn * 0.2F;
             }
             renderLivingAt(entity, x, y, z);
+            var placed = org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSites.Client.LIVING_PLACED;
+            if (placed.active()) placed.fire(entity);
             float age = handleRotationFloat(entity, partialTicks);
             rotateCorpse(entity, age, bodyYaw, partialTicks);
             float scale = 0.0625F;

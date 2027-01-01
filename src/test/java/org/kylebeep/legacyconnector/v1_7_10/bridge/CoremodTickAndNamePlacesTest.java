@@ -154,6 +154,10 @@ class CoremodTickAndNamePlacesTest {
             TOLD.add("saved " + tag);
         }
 
+        public static void shrunk(legacyconnector.v1_7_10.net.minecraft.entity.EntityLivingBase entity) {
+            TOLD.add("placed " + entity);
+        }
+
         public static boolean kept(legacyconnector.v1_7_10.net.minecraft.world.World world, int x, int y, int z, legacyconnector.v1_7_10.net.minecraft.entity.Entity entity) {
             TOLD.add("portal " + x + " " + y + " " + z);
             return x == 1;
@@ -291,6 +295,13 @@ class CoremodTickAndNamePlacesTest {
     void theEndOfAChunkPacketTakesTheConnectionToo() throws Exception {
         with(CoremodSitesModern1122.Client.CHUNK_DATA, "1.12.2", "chunk1122", () -> {});
         with(CoremodSitesNet.Client.CHUNK_DATA, "1.7.10", "chunk1710", () -> {});
+    }
+
+    @Test
+    void aLivingEntityIsScaledWhereItStands() throws Exception {
+        TOLD.clear();
+        with(CoremodSites.Client.LIVING_PLACED, "1.7.10", "shrunk", () -> CoremodSites.Client.LIVING_PLACED.fire(new Object[] {null}));
+        assertEquals(List.of("placed null"), TOLD);
     }
 
     @Test

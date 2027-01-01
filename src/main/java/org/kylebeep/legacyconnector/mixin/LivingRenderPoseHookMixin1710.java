@@ -15,9 +15,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.kylebeep.legacyconnector.mixinplugin.CoremodHook;
 
 /**
- * Coremod hook sites (generic, {@code CoremodSites.Client.LIMB_SWING_RENDER}, {@code LIMB_AMOUNT_RENDER}, {@code ROTATE_CORPSE}): 1.7.10 coremods changed the
- * limb swing a model is posed with and rotated the player model with GL calls. A no-op without such hooks. Poses legacy
- * code puts on every biped model reach the player's own model through {@code LegacyPlayerPose}.
+ * Coremod hook sites (generic, {@code CoremodSites.Client.LIMB_SWING_RENDER}, {@code LIMB_AMOUNT_RENDER}, {@code ROTATE_CORPSE},
+ * {@code LIVING_PLACED}): 1.7.10 coremods scaled a living entity where it stands, changed the limb swing a model is posed with and rotated the player
+ * model with GL calls. A no-op without such hooks. Poses legacy code puts on every biped model reach the player's own model through {@code LegacyPlayerPose}.
  */
 @CoremodHook
 @Mixin(LivingEntityRenderer.class)
@@ -41,6 +41,7 @@ public abstract class LivingRenderPoseHookMixin1710 {
     @Inject(method = "setupRotations", at = @At("HEAD"), require = 0)
     private void legacyconnector$coremodPlayerTranslation(LivingEntity entity, PoseStack pose, float ageInTicks, float rotationYaw, float partialTick, float scale, CallbackInfo ci) {
         if (entity instanceof Player player && CoremodSites.Client.PLAYER_TRANSLATION.listed()) CoremodClientSites.playerTranslation(player, pose);
+        if (CoremodSites.Client.LIVING_PLACED.listed()) CoremodClientSites.livingPlaced(entity, pose);
     }
 
     @Inject(method = "setupRotations", at = @At("TAIL"), require = 0)

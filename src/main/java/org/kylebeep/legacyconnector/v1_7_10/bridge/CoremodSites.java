@@ -953,6 +953,9 @@ public final class CoremodSites {
         public static final Site LIMB_SWING_RENDER = site("rendered limb swing", new Class<?>[] {float.class, LIVING}, RLE + "#after:fsub").returns(float.class);
         /** RendererLivingEntity.doRender: the limb swing amount (speed) the model is posed with. Values: amount, entity. */
         public static final Site LIMB_AMOUNT_RENDER = site("rendered limb swing amount", new Class<?>[] {float.class, LIVING}, RLE + "#after:fadd").returns(float.class);
+        /** RendererLivingEntity.doRender, right after the entity was moved to its place and before it is rotated: legacy GL calls scale or move it. Value: entity. */
+        public static final Site LIVING_PLACED = site("living entity placed", new Class<?>[] {LIVING},
+                RLE + "#after:invokevirtual net/minecraft/client/renderer/entity/RendererLivingEntity.func_77039_a(Lnet/minecraft/entity/EntityLivingBase;DDD)V").returns(void.class);
         /** RenderPlayer.rotateCorpse, last thing: legacy GL rotations of the player model. Values: player, partial tick. */
         public static final Site ROTATE_CORPSE = site("player model rotations", new Class<?>[] {PLAYER, float.class},
                 "net/minecraft/client/renderer/entity/RenderPlayer.func_77043_a(Lnet/minecraft/client/entity/AbstractClientPlayer;FFF)V#tail");
