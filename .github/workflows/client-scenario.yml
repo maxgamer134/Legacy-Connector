@@ -3,9 +3,25 @@ name: Client scenarios
 # Scripted client scenarios (tools/dev/verify/scenarios) on GitHub's runners, started by hand: a virtual screen (Xvfb), software OpenGL (Mesa),
 # no sound device, no performance mods. The mod jars are the exact files of Modrinth, MCArchive or CurseForge in tools/dev/verify/jars/client/<scenario>.json; they are
 # neither cached nor uploaded (the only cache is the original game's servers as installed, before any mod is near them). Screenshots stay on the runner unless 'screenshots' is ticked (then 3 days). docs/wiki/Development.md, "Client scenarios on GitHub's runners".
+# Runner branch: the plan (which scenes share a start) comes with the call instead of from a job of its own, so a run stands in the queue once and not twice.
+# The code that is built and played is the commit "target"; only this file comes from here.
+run-name: ${{ inputs.branch }} ${{ inputs.target }} ${{ inputs.scenarios }}
+
 on:
   workflow_dispatch:
     inputs:
+      branch:
+        description: "Branch the commit stands on (for the run's name)"
+        required: true
+        type: string
+      target:
+        description: "Commit to build and play"
+        required: true
+        type: string
+      matrix:
+        description: "What ci_client.py --matrix gives for these scenarios on that commit"
+        required: true
+        type: string
       scenarios:
         description: "Scenario names (spaces or commas), or the groups 'default', 'more', 'new' (tools/dev/verify/jars/client/<group>.txt), or a Minecraft version (all its scenarios)"
         default: "default"
@@ -23,45 +39,29 @@ permissions:
   contents: read
 
 concurrency:
-  group: client-scenario-${{ github.ref }}
+  group: client-scenario-${{ inputs.branch }}
   cancel-in-progress: false
 
 jobs:
-  plan:
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    outputs:
-      matrix: ${{ steps.plan.outputs.matrix }}
-      count: ${{ steps.plan.outputs.count }}
-      left_out: ${{ steps.plan.outputs.left_out }}
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-
-      - name: Check the scenario names and manifests
-        id: plan
-        env:
-          SCENARIOS: ${{ inputs.scenarios }}
-        run: |
-          python3 tools/dev/verify/ci_client.py --check || echo "::warning::a manifest does not fit; a scenario of this run with that problem is left out"
-          python3 tools/dev/verify/ci_client.py --matrix >> "$GITHUB_OUTPUT"
-
   # up to three clients, one after the other (ci_client.py, pack); each plays a scenario, or several with the same jars and world type in new worlds
   client:
     name: ${{ matrix.name }}
-    needs: plan
-    if: needs.plan.outputs.count != '0'
     runs-on: ${{ inputs.macos && 'macos-15-intel' || 'ubuntu-latest' }}
     timeout-minutes: 90
     strategy:
       fail-fast: false
       max-parallel: 5
-      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+      matrix: ${{ fromJSON(inputs.matrix) }}
     steps:
       - uses: actions/checkout@v7
         with:
+          ref: ${{ inputs.target }}
           persist-credentials: false
+
+      - name: Name the commit that is played
+        env:
+          TARGET: ${{ inputs.target }}
+        run: test "$(git rev-parse HEAD)" = "$TARGET" && echo "playing $TARGET"
 
       # the original Forge servers of 1.7.10 and 1.12.2 (JAVA_HOME_8_X64); before Java 21, which stays the default
       - uses: actions/setup-java@v6
@@ -188,19 +188,3 @@ jobs:
           path: build/ci-client/shots/*.png
           if-no-files-found: ignore
           retention-days: 3
-
-  # a wrong name costs the others nothing, but the run is not green
-  left-out:
-    name: Names left out
-    needs: [plan, client]
-    if: always() && needs.plan.outputs.left_out != ''
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - name: Say what did not run
-        env:
-          LEFT_OUT: ${{ needs.plan.outputs.left_out }}
-        run: |
-          echo "::error::Not run: $LEFT_OUT"
-          printf '## Not run\n\n%s\n' "$LEFT_OUT" >> "$GITHUB_STEP_SUMMARY"
-          exit 1
