@@ -158,12 +158,13 @@ public final class CoremodHookScan {
 
     /**
      * Forge's own classes with a place in the run time ({@code CoremodSites1122.SPLASH_COLOUR}, {@code CoremodSitesEdits.Client.GUI_FACTORY},
-     * {@code MOD_LIST}), or whose methods the run time calls where the old game did
+     * {@code MOD_LIST}, {@code CoremodSitesR8A1122.HAND_REEQUIP}), or whose methods the run time calls where the old game did
      * ({@code TerrainGen}: {@link CoremodMethodEnds} copies code at the start and the returns into the shim's). Nothing else is taken from them: their shim
      * classes keep their methods.
      */
     private static final Map<String, List<String>> FORGE_CLASSES = Map.of("1.12.2", List.of("net/minecraftforge/fml/client/SplashProgress",
-            "net/minecraftforge/event/terraingen/TerrainGen"),
+            "net/minecraftforge/event/terraingen/TerrainGen",
+            "net/minecraftforge/client/ForgeHooksClient"),
             "1.7.10", List.of("net/minecraftforge/event/terraingen/TerrainGen", "cpw/mods/fml/client/FMLClientHandler", "cpw/mods/fml/client/GuiModList"));
 
     /**

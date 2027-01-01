@@ -56,6 +56,11 @@ public final class BlockEntities1171 {
         return answer;
     }
 
+    /** {@code getTag()} of the packet before 1.18: the tag as it arrived, an empty one too (the null for an empty one of 1.20.1's rows is not for these). */
+    public static CompoundTag packetTag(ClientboundBlockEntityDataPacket packet) {
+        return packet.getTag();
+    }
+
     /**
      * {@code new ClientboundBlockEntityDataPacket(pos, id, tag)}: 1.18 names the block entity type instead of a number, and the client hands the packet only to
      * a block entity of that type at the position (1.17's Forge handed it to whatever block entity was there). The type is the one of the block entity that

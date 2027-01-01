@@ -96,6 +96,11 @@ public final class CodeNames {
         return general != null ? general : ask(named, stack);
     }
 
+    /** Whether a built name is only the key the mod found nothing for. An old {@code setBlockName("Cherries Bush")} puts spaces into it. */
+    static boolean rawKey(String text) {
+        return text.endsWith(".name") && (text.indexOf(' ') < 0 || text.startsWith("tile.") || text.startsWith("item."));
+    }
+
     private static Built ask(Named named, ItemStack stack) {
         Map<String, String> asked = new HashMap<>();
         ASKING.set(asked);
@@ -103,7 +108,7 @@ public final class CodeNames {
             Component name = named.mcc$codeName(stack);
             String text = name == null ? null : name.getString();
             // a mod that names some of its blocks only answers for the others with the raw key it found nothing for
-            return text == null || text.isBlank() || text.endsWith(".name") && text.indexOf(' ') < 0 ? null : new Built(text, asked.get(text));
+            return text == null || text.isBlank() || rawKey(text) ? null : new Built(text, asked.get(text));
         } catch (RuntimeException | LinkageError e) {
             return null; // the key as before
         } finally {

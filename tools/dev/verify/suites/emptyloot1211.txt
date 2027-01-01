@@ -1,0 +1,5 @@
+# A native mod whose jar holds the game's reserved loot table, data/minecraft/loot_table/empty.json (#849, Journey Into The Light): the world is created.
+# expect-log: A data pack has a loot table minecraft:empty
+# reject-log: Failed to load datapacks
+lib jitl
+lib curios-neoforge-9.6.1+1.21.1.jar

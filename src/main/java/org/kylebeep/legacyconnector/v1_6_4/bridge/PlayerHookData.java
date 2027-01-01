@@ -40,6 +40,12 @@ final class PlayerHookData {
         bus.addListener((net.neoforged.neoforge.event.server.ServerStoppedEvent e) -> {
             if (FMLEnvironment.dist.isClient()) Client.forget();
         });
+        bus.addListener((net.neoforged.neoforge.event.entity.living.LivingDeathEvent e) -> {
+            if (e.getEntity().level().isClientSide()) return;
+            if (e.getEntity() instanceof ServerPlayer dead) tell(dead, PlayerHooks.DEATH, legacyconnector.v1_7_10.net.minecraft.util.DamageSource.mcc$wrap(e.getSource()));
+            if (e.getSource().getEntity() instanceof ServerPlayer killer && killer != e.getEntity()
+                    && EntityBridge.wrap(e.getEntity()) instanceof legacyconnector.v1_7_10.net.minecraft.entity.EntityLivingBase killed) tell(killer, PlayerHooks.KILL, killed);
+        });
         // back from the End: another player object that goes on with the data
         bus.addListener((PlayerEvent.Clone e) -> {
             CompoundTag before = e.getOriginal().getPersistentData();
@@ -49,6 +55,13 @@ final class PlayerHookData {
             List<Object> all = asked(e.getEntity());
             if (PlayerHooks.hasSpeed(all)) e.setNewSpeed(PlayerHooks.speed(all, BlockBridge.legacyBlock(e.getState()), e.getNewSpeed()));
         });
+    }
+
+    private static void tell(ServerPlayer player, String hook, Object argument) {
+        if (player instanceof net.neoforged.neoforge.common.util.FakePlayer || !PlayerHooks.any(PlayerHooks.Side.SERVER)
+                || !(EntityBridge.wrap(player) instanceof EntityPlayer view)) return;
+        PlayerHooks.ensure(PlayerHooks.Side.SERVER, view);
+        PlayerHooks.named(asked(player), hook, argument, () -> null);
     }
 
     /** The add-ons that decide for this player object. */

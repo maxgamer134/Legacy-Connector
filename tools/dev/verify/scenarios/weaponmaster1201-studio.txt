@@ -1,0 +1,23 @@
+# Weapon Master 1.4.3 (1.20.1), #555: the Studio placed by hand remembers the blocks under and beside it. The client reads them itself when it places the
+# block; the server's block data packet for it has no data and must leave them alone (the client read air until the world was reloaded).
+# judge: studio: the Studio standing on the gold block, emerald and diamond beside it.
+mods: 1.20.1 weaponmaster-1.4.3-1.20.1
+failures: all
+cmd /gamerule doMobSpawning false
+cmd /time set noon
+cmd /fill -4 149 -4 4 149 6 minecraft:stone
+cmd /fill -4 150 -4 4 155 6 minecraft:air
+cmd /setblock 0 149 2 minecraft:gold_block
+cmd /setblock 1 149 2 minecraft:emerald_block
+cmd /setblock -1 149 2 minecraft:diamond_block
+cmd /tp @s 0.5 150 0.5 0 40
+cmd /gamemode creative
+cmd /clear @s
+cmd /item replace entity @s hotbar.0 with weaponmaster:workstation
+slot 0
+wait 20
+use
+wait 40
+shot studio
+expect ^BS gold_block (emerald_block diamond_block|diamond_block emerald_block) :: (function(){var BP=Java.type('net.minecraft.core.BlockPos'),R=Java.type('net.minecraft.core.registries.BuiltInRegistries');for(var x=-1;x<=1;x++)for(var z=1;z<=3;z++){var be=mc.level.getBlockEntity(new BP(x,150,z));if(be!=null&&be.getClass().getSimpleName()=='WorkStationTileEntity'&&x==0){var out='BS';['bs0','bs1','bs2'].forEach(function(n){var f=be.getClass().getDeclaredField(n);f.setAccessible(true);var s=f.get(be);out+=' '+(s==null?'null':R.BLOCK.getKey(s.getBlock()).getPath());});return out+' at z='+z;}}return 'no studio';})()
+logabsent The data packet of a weaponmaster

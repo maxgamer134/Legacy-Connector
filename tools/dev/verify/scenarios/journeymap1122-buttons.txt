@@ -1,0 +1,52 @@
+# KyleBeep/Legacy-Connector#817: with a 1.12.2 mod that listens for the init event of screens, JourneyMap's fullscreen map closed at once: it sets its chat up from
+# its own init, its buttons then counted as a mod's and came back as our widgets, and it takes whatever it draws for a Button. Then with a mod that really adds
+# a button to every screen, and after the map emptied its widgets to make them anew.
+# judge: -listens: the map with JourneyMap's toolbars, each button once, no "Mod" button; -adds, -rebuilt and -again: the same and one button "Mod" at the left edge.
+mods: 1.12.2 lctestbuttons1122-1.0
+mods: . journeymap-neoforge-1.21.1-6.0.11
+world: minecraft:flat
+failures: all
+wait 60
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/journeymap-buttons.js").normalize().toAbsolutePath())); "loaded"
+js BM.greeted()
+js lcInits=Java.type('lctest.buttons1122.LcButtons').inits; 'counted'
+js BM.open()
+wait 10
+expect ^listened true$ :: 'listened '+(Java.type('lctest.buttons1122.LcButtons').inits>lcInits)
+wait 100
+expect ^SCREEN Fullscreen own true added 0 0$ :: BM.state()
+expect ^ZOOMED true$ :: BM.zoom()
+wait 20
+mouse 200 120
+expect ^SCREEN Fullscreen own true added 0 0$ :: BM.state()
+shot journeymap1122-buttons-listens
+js BM.close()
+wait 10
+# a mod's own button on every screen
+js Java.type('lctest.buttons1122.LcButtons').add=true; 'adds'
+js BM.open()
+wait 100
+expect ^SCREEN Fullscreen own true added 1 1$ :: BM.state()
+expect ^ZOOMED true$ :: BM.zoom()
+expect ^PRESSED$ :: BM.pressMod()
+wait 5
+expect ^presses 1$ :: 'presses '+Java.type('lctest.buttons1122.LcButtons').presses
+mouse 200 120
+wait 5
+shot journeymap1122-buttons-adds
+js BM.rebuild()
+wait 20
+expect ^SCREEN Fullscreen own true added 1 1$ :: BM.state()
+expect ^ZOOMED true$ :: BM.zoom()
+shot journeymap1122-buttons-rebuilt
+js BM.close()
+wait 10
+js BM.open()
+wait 60
+expect ^SCREEN Fullscreen own true added 1 1$ :: BM.state()
+expect ^PRESSED$ :: BM.pressMod()
+wait 5
+expect ^presses 2$ :: 'presses '+Java.type('lctest.buttons1122.LcButtons').presses
+shot journeymap1122-buttons-again
+js BM.close()
+logabsent NoSuchMethodError|AbstractMethodError|ButtonWidget cannot be cast

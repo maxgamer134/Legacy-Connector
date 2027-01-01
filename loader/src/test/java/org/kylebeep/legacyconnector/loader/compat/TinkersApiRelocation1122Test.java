@@ -118,4 +118,42 @@ class TinkersApiRelocation1122Test {
         assertTrue(Files.exists(mods.resolve("Mantle-1.7.10.jar")));
         LegacyApiLibraries1122.clearInPlace();
     }
+
+    @Test
+    void servesTheOriginalOrAntiqueBesideTinkersClassic(@TempDir Path mods) throws Exception {
+        LegacyApiLibraries1122.clearInPlace();
+        var aliases = org.kylebeep.legacyconnector.loader.LibraryBridges.class.getDeclaredField("userAliases");
+        aliases.setAccessible(true);
+        Object before = aliases.get(null);
+        aliases.set(null, java.util.Map.of());
+        try {
+            // Tinkers' Antique keeps the mod id of the original
+            LegacyJar antique = jar(mods.resolve("TinkersAntique-1.12.2.jar"), "tconstruct", LegacyVersion.V1_12_2);
+            List<LegacyJar> legacy = new ArrayList<>(List.of(antique));
+
+            TinkersApiRelocation1122.apply(mods, legacy, Set.of("tinkersclassic"));
+
+            assertTrue(legacy.isEmpty());
+            assertTrue(LegacyApiLibraries1122.holdsInPlace("tinkersantique"));
+            assertEquals("tinkersclassic", org.kylebeep.legacyconnector.loader.LibraryBridges.alias("tconstruct"));
+            assertFalse(TinkersApiRelocation1122.lacksLibrary(mods, Set.of("tinkersclassic")));
+        } finally {
+            aliases.set(null, before);
+            LegacyApiLibraries1122.clearInPlace();
+        }
+    }
+
+    @Test
+    void aTinkers1710ComesBeforeTinkersClassic_andTheOtherNativesToo(@TempDir Path mods) throws IOException {
+        LegacyJar tinkers = jar(mods.resolve("TConstruct-1.12.2.jar"), "tconstruct", LegacyVersion.V1_12_2);
+        LegacyJar old = jar(mods.resolve("TConstruct-1.7.10.jar"), "TConstruct", LegacyVersion.V1_7_10);
+        List<LegacyJar> legacy = new ArrayList<>(List.of(tinkers, old));
+
+        TinkersApiRelocation1122.apply(mods, legacy, Set.of("tinkersclassic"));
+
+        assertEquals(List.of(tinkers, old), legacy);
+        assertFalse(TinkersApiRelocation1122.classic(List.of(), Set.of("tinkersclassic", "modernfoundry")));
+        assertFalse(TinkersApiRelocation1122.classic(List.of(), Set.of("tinkersclassic", "tconstruct")));
+        assertTrue(TinkersApiRelocation1122.classic(List.of(tinkers), Set.of("tinkersclassic")));
+    }
 }
